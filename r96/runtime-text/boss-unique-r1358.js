@@ -7,11 +7,11 @@
 //     영웅 최대 체력의 초당 6% 지속 피해, 방어·보호막·무적 시간 무시. 상태이상(타락 아이콘)으로 보이고 공명 방어(D키)를 누르는 순간 풀린다.
 //     다시 맞으면 겹치지 않고 시간만 새로(초당 6% 그대로). 6초 뒤 저절로 끝(사용자 11-27 06:01Z '낙인은 6초감'). 낙인만으로는 체력 1 아래로 떨어지지 않는다(죽음은 보스의 직접 타격만).
 //     패링(D 직후 짧은 순간)·무적 회피로 막은 타격은 낙인도 없다. 창·로딩·서사 장면 중에는 멈춘다.
-//  맘몬 지역(b06·b06b·금고 장부감시자·겨울숲 가시파수)은 사용자 승인 전 손대지 않는다. 질투·탐식 본보스·중간보스(b03·b04·mb-ep1b03·04)는 다른 스레드 몫.
+//  R2182: 맘몬 지역(b06·b06b·금고 장부감시자·겨울숲 가시파수)의 예외를 풀었다(사용자 2026-12-24 12:32Z "맘몬맵등 손대지말라고한명령 다 제거하고 개선해줘"). 고유 스킬은 R1263·R1465·R1647 이 주고, 낙인은 다른 보스와 같다. 질투·탐식 본보스·중간보스(b03·b04·mb-ep1b03·04)는 다른 스레드 몫.
 //  끄기: localStorage['storyworld.r1358.unique']='{"on":false}' (고유 스킬) / '{"mark":false}' (낙인만).
 (()=>{'use strict';
 if(window.__STORYWORLD_BOSS_UNIQUE_R1358__)return;
-const REV='R1358-unique-1',KEY='storyworld.r1358.unique';
+const REV='R1358-unique-2',KEY='storyworld.r1358.unique';
 let prefs={on:true,mark:true};try{prefs={...prefs,...JSON.parse(localStorage.getItem(KEY)||'{}')};}catch(_){}
 const G=k=>{try{return Function('return typeof '+k+'!=="undefined"?'+k+':undefined')();}catch(_){return undefined;}};
 const T=()=>{const t=G('time');return typeof t==='number'&&Number.isFinite(t)?t:0;};
@@ -146,14 +146,13 @@ const DOTS={
  'kair-elite-59':{path:'assets/r1358/kair-elite-59-blood-pendulum.webp',cell:256,n:24,fps:16,py:200,scale:1.3},// 60 핏빛 진자 — 가늘고 어두워 1.5배·먹 외곽·밝기(QA)
  'kair-elite-60':{path:'assets/r1358/kair-elite-60-mist-clock-hand.webp',cell:256,n:24,fps:16,py:200,scale:1.3},// 61 안개 시곗바늘 — 옅어 먹 외곽·밝기(QA)
  'mb-ep1a08s':{path:'assets/r1358/mb-ep1a08s-surgeon-incision.webp',cell:256,n:24,fps:16,py:200,scale:1.3}};// 62 집도의 절개선(형광등 23 과 별개)
-const MAMMON=new Set(['b06-boss','b06b-boss','mb-ep1b06','mb-ep1b06b']);
 const SKIP=new Set(['b03-boss','b04-boss','mb-ep1b03','mb-ep1b04','mb-ep1b01']);// 다른 스레드 몫·이미 고유 스킬(제72문 72 그림자)
 // R1358b·c QA 손질(11-27): 바닥과 섞이는 수문장 시트만 그릴 때 덧씌움 — 먹 외곽(ink, 오프스크린)·밝기·채도(brightness·saturate 만)·자리 솎기(keep)·크기. DOTS 표(시트 원본 규격)는 그대로 둔다.
 const LOOK=Object.freeze({'kair-elite-49':Object.freeze({ink:.85,bright:1.25,sat:1.3}),'kair-elite-51':Object.freeze({ink:.85,bright:1.1,sat:1.2,keep:.7}),'kair-elite-53':Object.freeze({ink:.9,bright:1.3,sat:1.2,scale:1.65}),'kair-elite-57':Object.freeze({ink:.9,bright:1.6,sat:1.4}),'kair-elite-58':Object.freeze({ink:.85}),'kair-elite-59':Object.freeze({ink:.9,bright:1.35,sat:1.3,scale:1.5}),'kair-elite-60':Object.freeze({ink:.8,bright:1.45})});
-function useDots(id,v){if(!ID?.addSheet||!ID.spec||MAMMON.has(id))return false;const key='r1358-'+id;const sh=ID.addSheet(key,v);if(!sh)return false;
+function useDots(id,v){if(!ID?.addSheet||!ID.spec)return false;const key='r1358-'+id;const sh=ID.addSheet(key,v);if(!sh)return false;
  const cur=ID.table().find(s=>s.id===id);if(!cur||!cur.sig)return false;ID.register(id,{sig:{...cur.sig,sheet:key,dots:true,temp:false}});stats.dots++;return true;}
 function install(){if(!ID?.register)return;
- for(const [id,[shape,sheet,why,req]] of Object.entries(NEW)){if(MAMMON.has(id)||SKIP.has(id))continue;if(ID.register(id,{sig:{shape,sheet,why,req,temp:true}}))stats.registered++;}
+ for(const [id,[shape,sheet,why,req]] of Object.entries(NEW)){if(SKIP.has(id))continue;if(ID.register(id,{sig:{shape,sheet,why,req,temp:true}}))stats.registered++;}
  for(const [id,v] of Object.entries(DOTS))useDots(id,LOOK[id]?{...v,...LOOK[id]}:v);}
 if(prefs.on)try{install();}catch(err){fail(err);}
 // ---- ② 보스 낙인(상태이상) ----
@@ -162,7 +161,7 @@ const KINDS=/^(r1346-signature|r1042-kiss|r1239-masks|r1241-shadow|r1258-sloth-t
 let mark=null;// {until, src, t}
 function ownerId(src){const o=src?.source||src?.enemy||src?.enemySource;if(o&&typeof o==='object')return String(o.nativeId||o.id||'');const id=src?.owner??src?.ownerId;if(id==null)return '';
  try{const e=(G('room')?.enemies||[]).find(x=>x&&x.id===id);return e?String(e.nativeId||e.id||''):String(id);}catch(_){return String(id);}}
-function isUnique(src){if(!src||typeof src!=='object')return false;const k=String(src.kind||src.type||'');if(!(KINDS.test(k)||src.r1239===true))return false;return !MAMMON.has(ownerId(src));}
+function isUnique(src){if(!src||typeof src!=='object')return false;const k=String(src.kind||src.type||'');return KINDS.test(k)||src.r1239===true;}
 function maxHp(){const f=G('maxHP');let m=typeof f==='function'?Number(f()):NaN;if(!(m>0)){const p=G('player');m=Number(p?.maxHp)||Number(p?.hpMax)||0;}return m>0&&Number.isFinite(m)?m:0;}
 function afflict(src){if(!prefs.mark)return false;const p=G('player');if(!p||!(p.hp>0))return false;const now=T();
  if(mark&&(now<mark.last-.5||mark.until-now>MARK.dur+.5))mark=null;/* R1405: 되감기 직후 step 보다 먼저 걸리면 옛 낙인(last 가 미래)을 갱신만 해서 다음 step 이 새 낙인을 버렸다(아이콘만 남음) → step 과 같은 기준으로 옛 낙인을 먼저 버리고 새로 건다 */
@@ -185,6 +184,6 @@ const HU=G('hurt');if(typeof HU==='function'){const base=HU;try{Function('f','hu
 const TK=G('tick');if(typeof TK==='function'){const base=TK;try{Function('f','tick=f')(function(...a){const r=base.apply(this,a);try{step();}catch(err){fail(err);}return r;});}catch(err){fail(err);}}
 function set(v){prefs={...prefs,...(v&&typeof v==='object'?v:{on:v!==false})};try{localStorage.setItem(KEY,JSON.stringify(prefs));}catch(_){}if(!prefs.mark)mark=null;return {...prefs};}
 window.__STORYWORLD_BOSS_UNIQUE_R1358__=Object.freeze({revision:REV,table:()=>({...NEW}),mainDots:{...MAIN_DOTS},dots:()=>({...DOTS}),look:()=>({...LOOK}),useDots,afflict,cleanse,isUnique,
- markRule:MARK,mammon:[...MAMMON],skip:[...SKIP],set,state:()=>mark?{until:mark.until,src:mark.src,left:Math.max(0,mark.until-T())}:null,
+ markRule:MARK,mammon:[]/* R2182: 제외 없음 */,skip:[...SKIP],set,state:()=>mark?{until:mark.until,src:mark.src,left:Math.max(0,mark.until-T())}:null,
  inspect:()=>({revision:REV,prefs:{...prefs},...stats,active:!!mark,lastError,browser:false,GPU:false})});
 })();

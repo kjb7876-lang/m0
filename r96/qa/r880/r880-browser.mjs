@@ -5,7 +5,7 @@ const OUT=process.argv[2]||'/tmp/r880-shots';fs.mkdirSync(OUT,{recursive:true});
 let pass=0,total=0;const ok=(n,c,d)=>{total++;if(c)pass++;console.log(c?'PASS':'FAIL',n,d===undefined?'':JSON.stringify(d));};
 const b=await chromium.launch();const {p}=await boot(b,{vp:{width:1280,height:720}});const errs=[];p.on('pageerror',e=>errs.push(String(e).slice(0,160)));
 const A=()=>p.evaluate(()=>window.__STORYWORLD_LINEART_R880__.inspect());
-ok('API present, 54 zones (11+8+6, 5부 10, 6·7부 7, 8부 6, 쉼터 6)',await p.evaluate(()=>window.__STORYWORLD_LINEART_R880__.zones().length)===54);
+ok('API present, 56 zones (11+10+6, 5부 10, 6·7부 7, 8부 6, 쉼터 6)',await p.evaluate(()=>window.__STORYWORLD_LINEART_R880__.zones().length)===56);
 await p.evaluate(()=>window.__STORYWORLD_LINEART_R880__.set({on:true,resetSeen:true}));
 await p.evaluate(()=>{enterRegion('dist01',null,{layer:'STORY',restore:true});});await p.waitForFunction(()=>!loading&&room?.id==='dist01',null,{timeout:150000});await skip(p);
 let shown=true;try{await p.waitForSelector('#r880',{timeout:60000});}catch(_){shown=false;}

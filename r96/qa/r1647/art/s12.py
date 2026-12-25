@@ -81,7 +81,7 @@ def inkhook(f): # 스토리텔러: 낚싯바늘이 원고 한 장을 꿰어 낚�
         k2=eo(ramp(f,10.2+.2*i,13))*(1-ramp(f,15.5,19)); a=i*.9; b=Vector((hx_+.02+math.cos(a)*.10,hy+math.sin(a)*.04,max(.10,zz-.10+.06*abs(math.cos(a))))); L=min(b.z-.02,(.35+.12*(i%3))*k2)
         if k2>.05 and L>.05: tube('dr',[b,b+Vector((.02*math.sin(i),0,-L*.5)),b+Vector((.03*math.sin(i),0,-L))],[.022,.014,.030],ink,8)
 def sleevehorn(f): # 일곱 번째 나팔: 나팔은 텅 빈 채 펄럭이는 거대한 소매였다. 이름표를 빨아들이다 '턱' 다물리고, 이름들이 작은 불빛으로 흩어진다
-    cl_=m_plain('#121016',.92,spec=.15); li=m_plain('#5a0c16',.8); tr=m_gold('#1c1208','#7a5a28','#d8b468',.32); fi=m_emit('#e0481a',.10+1.9*ramp(f,5,9.6)*(1-ramp(f,10.6,13.5)),'#200604'); pa=m_plain('#cbbf a6'.replace(' ',''),.85); tk=m_plain('#1a1210',.9); lt=m_emit('#ffd89a',2.2*(1-ramp(f,15,20))+.05,'#7a5020'); up=eo(ramp(f,.2,4.6),2); sn=ei(ramp(f,8.2,10.2),2.2); wh=eo(ramp(f,10.2,15),1.6)*(f>10.2); fall=ei(ramp(f,16.5,23)); inh=ramp(f,2.5,8.5)*(1-sn)
+    cl_=m_liquid('#0a0b13','#141728','#2c365c',.66,scale=2.4); cl_.b.inputs['Coat Weight'].default_value=.10; cl_.b.inputs['Coat Roughness'].default_value=.45; cl_.b.inputs['Specular IOR Level'].default_value=.35; li=m_plain('#5a0c16',.8); tr=m_gold('#1c1208','#7a5a28','#d8b468',.32); fi=m_emit('#e0481a',.10+1.9*ramp(f,5,9.6)*(1-ramp(f,10.6,13.5)),'#200604'); pa=m_plain('#cbbf a6'.replace(' ',''),.85); tk=m_plain('#1a1210',.9); lt=m_emit('#ffd89a',2.2*(1-ramp(f,15,20))+.05,'#7a5020'); up=eo(ramp(f,.2,4.6),2); sn=ei(ramp(f,8.2,10.2),2.2); wh=eo(ramp(f,10.2,15),1.6)*(f>10.2); fall=ei(ramp(f,16.5,23)); inh=ramp(f,2.5,8.5)*(1-sn)
     # 소매: 바닥 어둠에서 솟아 굽어 앞으로 벌어진 옷자락
     C=spline([(.66,.40,-.40),(.70,.34,.40),(.46,.24,1.06),(.04,.06,1.36),(-.30,-.16,1.14)],60); n=60
     def ring(i,v,f=f):
@@ -90,7 +90,7 @@ def sleevehorn(f): # 일곱 번째 나팔: 나팔은 텅 빈 채 펄럭이는 �
         if p.z<.03 and u>.25: p.z=.03+.02*math.sin(a*5+i)
         return p
     q=grid('sl',lambda a,b:tuple(ring(min(n-1,int(round(a*(n-1)))),b)),n-1,72,cl_,True); solidify(q,.022); q2=grid('ln',lambda a,b:tuple(ring(min(n-1,20+int(round(a*(n-21)))),b).lerp(C[min(n-1,20+int(round(a*(n-21))))]+Vector((0,0,-1.05*ei(ramp(f,12.5,19),1.4)*(20+a*(n-21))/n-1.5*(1-up)-1.2*fall)),.055)),n-21,72,li,True)
-    tube('tm',[ring(n-1,j/72) for j in range(73)],.026,tr,8); tube('tm',[ring(n-5,j/72) for j in range(73)],.013,tr,6)
+    tube('tm',[ring(n-1,j/72) for j in range(73)],.040,tr,10); tube('tm',[ring(n-4,j/72) for j in range(73)],.020,tr,8); cu=[[ring(n-4+k,j/72) for j in range(73)] for k in range(4)]; solidify(grid('cu',lambda a,b:tuple(cu[min(3,int(round(a*3)))][min(72,int(round(b*72)))]),3,72,m_gold('#140d06','#5a3f1c','#a8843c',.42)),.034)
     for k in range(5): # 안쪽에서 달아오르는 빛
         i=44-k*7; c=C[i]+Vector((0,0,-1.5*(1-up)-1.2*fall-1.05*ei(ramp(f,12.5,19),1.4)*i/n)); 
         if f<14: s=(.115-.012*k)*(1-.7*sn); q=prim('sph',fi,radius=max(.004,s),location=c,segments=14,ring_count=10)

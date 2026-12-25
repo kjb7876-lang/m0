@@ -1,0 +1,8 @@
+// 글자판을 한 번만 그린다: 위 이름줄(1920x72)과 아래 동작 이름(1920x60)
+import {createRequire} from 'node:module';import fs from 'fs';const {chromium}=createRequire(import.meta.url)('playwright');
+const F='/tmp/gt/node_modules/@fontsource/',u=p=>'data:font/woff2;base64,'+fs.readFileSync(F+p).toString('base64');
+const css=[['G',700,'nanum-gothic/files/nanum-gothic-korean-700-normal.woff2','U+1100-11FF,U+3130-318F,U+AC00-D7A3'],['G',700,'nanum-gothic/files/nanum-gothic-latin-700-normal.woff2','U+0000-00FF']].map(([n,w,p,r])=>`@font-face{font-family:${n};font-weight:${w};src:url(${u(p)}) format('woff2');unicode-range:${r}}`).join('');
+const names=JSON.parse(process.argv[2]),caps=JSON.parse(process.argv[3]);
+const b=await chromium.launch();const p=await b.newPage({viewport:{width:1920,height:400}});
+await p.setContent(`<style>${css}*{margin:0;box-sizing:border-box}body{background:#1b1a1e;font:700 30px G}.t{display:flex;width:1920px;height:72px;background:#1b1a1e}.t div{flex:1;line-height:72px;padding-left:22px;color:#b9b3ac}.t div:last-child{color:#f0e6d6}.c{width:1920px;height:60px;line-height:60px;background:#1b1a1e;color:#e9e3da;font-size:27px;text-align:center}.c i{font-style:normal;color:#cfa96a;margin-left:16px}</style><div class=t>${names.map(n=>`<div>${n}</div>`).join('')}</div>${caps.map(([a,s])=>`<div class=c>${a}${s?`<i>${s}</i>`:''}</div>`).join('')}`);
+await p.evaluate(()=>document.fonts.ready);await p.locator('.t').screenshot({path:'top.png'});const n=await p.locator('.c').count();for(let i=0;i<n;i++)await p.locator('.c').nth(i).screenshot({path:`cap${i}.png`});await b.close();console.log(n);

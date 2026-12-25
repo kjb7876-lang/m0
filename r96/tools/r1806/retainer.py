@@ -360,11 +360,11 @@ def armplate(t0,t1,b0,b1,rad,W,g,seed,jag=.3,nu=9,nv=5,flare=.10,curve=0.,p=sL,q
         for j in range(nu):
             u=j/(nu-1);b=D_(b0+(b1-b0)*u);o=xx*math.sin(b)+ff*math.cos(b);t=t0+(t1-t0)*(jk[j]*(1-v)+v*(1-jj[j]*v*v))+curve*(2*u-1)**2;P[i,j]=lerp(p,q,t)+off+o*rad*(1+flare*v**2);O[i,j]=o
     M.add(P,W,P_iron(g,rim=.75),O,tag='armplate')
-armplate(.10,.68,-80,125,.222,lambda p,i,j:{'armL':1.},1.06,61,jag=.25,nu=12,nv=6,flare=.13,curve=-.18)
+armplate(.10,.68,-80,125,.222,lambda p,i,j:{'armL':1.},1.20,61,jag=.25,nu=12,nv=6,flare=.13,curve=-.18)
 armplate(.08,.55,130,236,.218,lambda p,i,j:{'armL':1.},.95,62,jag=.4,nu=7,nv=5,flare=.10)
 armplate(.84,1.44,-60,95,.200,lambda p,i,j:{'foreL':1.},1.06,63,jag=.45,nu=7,nv=5,flare=.05)
-armplate(.10,.95,30,165,.196,lambda p,i,j:{'foreL':1.},1.16,64,jag=.30,nu=10,nv=6,flare=.16,p=eL,q=wL,off=V(.012,0,0))
-armplate(.46,1.02,20,170,.232,lambda p,i,j:ramp(p[1],[(1.00,'foreL'),(1.10,'armL')]),1.14,65,jag=.30,nu=11,nv=6,flare=.14,off=V(.022,0,0))
+armplate(.10,.95,30,165,.196,lambda p,i,j:{'foreL':1.},1.40,64,jag=.30,nu=10,nv=6,flare=.16,p=eL,q=wL,off=V(.012,0,0))
+armplate(.46,1.02,20,170,.232,lambda p,i,j:ramp(p[1],[(1.00,'foreL'),(1.10,'armL')]),1.38,65,jag=.30,nu=11,nv=6,flare=.14,off=V(.022,0,0))
 # ================= 잎과 꽃 =================
 def leafp(o,H,W,hm,wm,r):
     y,x=np.mgrid[0:H,0:W];u=np.abs((x+.5)/W*2-1);v=(y+.5)/H;c=np.array([98,97,66.])*(1+.09*r.normal())+np.array([3,0,-2.])*r.normal();sh=.80+.30*u-.10*v;vein=np.exp(-(u/.07)**2)*.45+(np.abs(((v*5.2-u*1.1)%1)-.5)<.07)*.20*(u<.85);edge=np.clip((u-.78)/.2,0,1)*.30;n=cv2.GaussianBlur(r.normal(size=(H,W)).astype(np.float32),(0,0),2.2);n/=n.std()+1e-6;return c[None,None]*(sh+vein-edge+.07*n)[...,None]

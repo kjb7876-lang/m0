@@ -109,14 +109,14 @@ function onHit(base,self,e,value,rest){
  const ef=cur();let v=value*(1+ef.damage),crit=false;if(has('rose')&&rnd()<ef.critChance){crit=true;v*=ef.critMult;}
  if(!Number.isFinite(v)||v<=0)return base.apply(self,[e,value,...rest]);
  const hp0=+e?.hp,r=base.apply(self,[e,v,...rest]);
- if(r){try{if(crit){stats.crits++;const t=T();if(e&&e.hp>0){if(queue.length<ECHO_MAX)queue.push({e,v:v*ef.echo,at:t+ECHO_DELAY});else stats.echoDropped++;}
+ if(r){try{if(crit){stats.crits++;const t=T();if(e&&e.hp>0){if(queue.length<ECHO_MAX)queue.push({e,v:v*ef.echo,at:t+ECHO_DELAY,who:window.__STORYWORLD_ACTING_ALLY_R720__||null/* R1788: 배치 영웅의 탄이면 재발동 그림도 그 영웅 것 */});else stats.echoDropped++;}
     if(t-critTextAt>.3&&typeof floatText==='function'&&e){critTextAt=t;floatText('치명 '+Math.round(v),e.x,e.y,'#ffd36a');}}
   if(has('seal')){const p=P(),dealt=Number.isFinite(hp0)?Math.max(0,hp0-Math.max(0,+e.hp||0)):v;if(lsBudget==null)lsBudget=lsCap();
    const heal=Math.min(dealt*ef.lifesteal,lsBudget),m=G(()=>maxHP(),0);if(p&&p.hp>0&&heal>0&&Number.isFinite(heal)&&m>0){const h2=Math.min(m,p.hp+heal);lsBudget-=Math.max(0,h2-p.hp);stats.heal+=Math.max(0,h2-p.hp);p.hp=h2;}}}catch(err){fail(err);}}
  return r;}
 function echoTick(dt){echoBudget=Math.min(ECHO_MAX,echoBudget+ECHO_MAX*dt);if(lsBudget!=null)lsBudget=Math.min(lsCap(),lsBudget+lsCap()*dt);if(!queue.length)return;const t=T();
  for(let i=0;i<queue.length;){const q=queue[i];if(q.at>t){i++;continue;}queue.splice(i,1);if(!q.e||!(q.e.hp>0)||!(q.v>0)||!Number.isFinite(q.v))continue;
-  if(echoBudget<1){stats.echoDropped++;continue;}echoBudget-=1;echoing=true;try{if(hitEnemy(q.e,q.v))stats.echoes++;}catch(e){fail(e);}finally{echoing=false;}}}
+  if(echoBudget<1){stats.echoDropped++;continue;}echoBudget-=1;echoing=true;const again=()=>hitEnemy(q.e,q.v),D=window.__STORYWORLD_HERO_DEFENSE_R720__;try{if(q.who&&typeof D?.hitAs==='function'?D.hitAs(q.who,q.e,again):again())stats.echoes++;}catch(e){fail(e);}finally{echoing=false;}}}
 function cdTick(dt){const ef=cur();if(!(ef.cdr>0)||!active())return;const k=dt*ef.cdr/(1-ef.cdr);if(!(k>0)||!Number.isFinite(k))return;const p=P();
  for(const f of ['specialCD','egoCD']){const v=+p[f];if(v>0)p[f]=Math.max(0,v-k);}
  const rd=p.storyWER?.ready,t=T();if(rd)for(const key of Object.keys(rd)){if(!key.startsWith(p.hero+':'))continue;const v=+rd[key];if(v>t)rd[key]=Math.max(t,v-k);}}

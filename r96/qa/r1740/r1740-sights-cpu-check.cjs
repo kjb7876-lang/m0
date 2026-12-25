@@ -5,14 +5,14 @@ const fs=require('fs'),path=require('path');
 const {R,ROOT,src,engine,cellSet}=require('./lib.cjs');
 const rows=[];const ok=(n,p,d)=>{rows.push(!!p);console.log((p?'ok   ':'FAIL ')+n+(p||d===undefined?'':' :: '+JSON.stringify(d).slice(0,500)));};
 const OLD={giant:242,core:235.5};// 심사받은 판의 게임 높이(px)
-const IDS=['u203','u206','u205','u204','u202','u201','last304','last305','last301','last302','last303','restLast3','restU2','kair01','kair04','kair05','kair06','kair07','kair08','kair09','kair10','kair02','kair03','restKairo','hando01','hando02','hando03','restHando','murder01','murder02','murder04','murder03','cult01','cult02','cult05','cult06','cult03','cult04','village'],EMPTY=6.6;// 빈 둥근 자리의 반지름(칸) 한도: 화면 세로가 20칸쯤이라 이보다 크면 화면 하나가 통째로 빈다
+const IDS=['ep1a11','ep1a10','ep1a09b','ep1a09','ep1a08','dist06','dist05','dist04','dist03','dist02','dist01','dist00','ep1b09','ep1b08','ep1b07','ep1b05','ep1b04','ep1b03','ep1b02','ep1b01','restEp1b','dreamRest','u203','u206','u205','u204','u202','u201','last304','last305','last301','last302','last303','restLast3','restU2','kair01','kair04','kair05','kair06','kair07','kair08','kair09','kair10','kair02','kair03','restKairo','hando01','hando02','hando03','restHando','murder01','murder02','murder04','murder03','cult01','cult02','cult05','cult06','cult03','cult04','village'],EMPTY=6.6;// 빈 둥근 자리의 반지름(칸) 한도: 화면 세로가 20칸쯤이라 이보다 크면 화면 하나가 통째로 빈다
 (async()=>{const{createHarness}=require(path.join(R,'qa','harness.cjs')),h=createHarness({timeoutMs:300000});await h.boot();await h.start();
  const LAY=JSON.parse(await h.run(`(async()=>{const out={};closePanel(true);for(let i=0;i<80&&storyScene;i++)advanceScene();for(const k of Object.keys(regionById))if(k!=='hub')progress.STORY[k]=true;
   for(const id of ${JSON.stringify(IDS)}){const r=getRoom(id,'STORY'),L=r.exploration;out[id]={type:L.type,planR1740:L.planR1740||null,floorCells:L.floorCells,doors:(L.worldR74?.doors||[]).map(d=>({x:d.x,y:d.y})),old:(r.props||[]).filter(p=>!p.r1740).map(p=>({id:p.id,kind:p.kind,solid:p.solid,x:p.x,y:p.y}))};}return JSON.stringify(out);})()`));
  const E=engine(),D=E.A.data,box=(x,y,b)=>Math.hypot(Math.max(b[0]-x,0,x-b[2]),Math.max(b[1]-y,0,y-b[3]));
  for(const id of IDS){const z=D.zone[id],L=LAY[id],m=E.A.rowsOf({id,layer:'STORY',exploration:L,props:[]}),cells=cellSet(L);
   // ① 큰 방
-  const pic=(z.decal||[]).filter(d=>!d[5]?.glow&&!/-(wood|vinyl)\.|\/p4-(g-|sea)/.test(d[0])).map(d=>[d[1],d[2],d[3],d[4]]),things=[...m.rows.filter(p=>!p.up).map(p=>[p.gx-.4,p.gy-.4,p.gx+.4,p.gy+.4]),...pic];
+  const pic=(z.decal||[]).filter(d=>!d[5]?.glow&&!/-(wood|vinyl)\.|\/p\d-(g-|sea\b)/.test(d[0])).map(d=>[d[1],d[2],d[3],d[4]]),things=[...m.rows.filter(p=>!p.up).map(p=>[p.gx-.4,p.gy-.4,p.gx+.4,p.gy+.4]),...pic];
   let worst=[0];const xs=[...cells].map(k=>k.split(':').map(Number)),edge=xs.filter(([x,y])=>!cells.has(x+1+':'+y)||!cells.has(x-1+':'+y)||!cells.has(x+':'+(y+1))||!cells.has(x+':'+(y-1)));
   for(const[x,y]of xs){if((x+y)%2)continue;let d=99;for(const b of things){d=Math.min(d,box(x+.5,y+.5,b));if(d<worst[0])break;}if(d<=worst[0])continue;for(const[a,b]of edge){d=Math.min(d,Math.hypot(a-x,b-y));if(d<worst[0])break;}if(d>worst[0])worst=[+d.toFixed(1),x,y];}
   ok(id+' 아무것도 없는 둥근 빈 자리가 반지름 '+EMPTY+'칸을 넘지 않는다',worst[0]<=EMPTY,worst);

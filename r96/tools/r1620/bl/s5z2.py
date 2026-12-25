@@ -151,7 +151,7 @@ def dustbin():
     """쓰레기통과 빈 술병 상자"""
     w=OLD('hc5',(.23,.16,.11));box(.60,.52,.62,(-.32,0,0),w,.012);box(.66,.58,.05,(-.32,0,.62),w,.01,0,(4,0));snowbar(.60,.50,.09,(-.32,0,.68),2);box(.62,.44,.05,(.38,.04,0),w,.006);[box(.62,.025,.22,(.38,.04+s*.21,.05),w,.006) for s in(-1,1)];[box(.025,.44,.22,(.38+s*.30,.04,.05),w,.006) for s in(-1,1)];[bottle(.16+.15*a,-.08+.12*b,.05,((.05,.09,.06),(.17,.075,.025))[(a+b)%2]) for a in range(4) for b in range(3) if (a,b) not in((1,2),(3,0))]
 TS=('x',[-3.6,-2.4,-1.2,0,1.2,2.4,3.6],0.0,[-1.02,1.02]);J['s5_tram']=(lambda:move(grp(lambda:tram(0)),(0,0,0),0),{'slice':TS});J['s5_burntram']=(lambda:move(grp(lambda:tram(1)),(0,0,0),0),{'slice':TS})
-[one('s5_epole%d'%k,lambda k=k:epole(k),(0,0,-20)[k]) for k in range(3)];one('s5_lamppost',lamppost,0);[both('s5_shop%d'%k,lambda k=k:shop(k)) for k in range(4)];one('s5_rickshaw',rickshaw,-30);one('s5_policebox',policebox,0);both('s5_bicycle',bicycle);[one('s5_snowheap%d'%k,lambda k=k:snowheap(k),0) for k in range(2)];one('s5_jars',jars,0)
+[one('s5_epole%d'%k,lambda k=k:epole(k),(0,0,-20)[k]) for k in range(3)];one('s5_lamppost',lamppost,0);[both('s5_shop%d'%k,lambda k=k:shop(k)) for k in range(4)];one('s5_rickshaw',rickshaw,-30);one('s5_policebox',policebox,0);both('s5_bicycle',bicycle);[one('s5_snowheap%d'%k,lambda k=k:snowheap(k),0,outline=0,line=.45,ink=.45) for k in range(2)];one('s5_jars',jars,0)
 one('s5_laundry',laundry,0);one('s5_pump',pump,-30);both('s5_woodpile',woodpile);both('s5_noticeboard',noticeboard);one('s5_handcart',handcart,-15);both('s5_residgate',residgate);both('s5_residwall',residwall);both('s5_eaves',eaves);both('s5_dustbin',dustbin)
 if __name__=='__main__':
     import jobs;jobs.run('s5z2',sys.argv[1:])

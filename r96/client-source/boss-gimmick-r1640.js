@@ -158,8 +158,30 @@ function frameOf(s,t){if(s.broke!=null)return Math.min(23,14+Math.floor((t-s.bro
 /* 엔진은 보스 이름 한 줄(11px 글자)을 기준 키(영웅 키 × 2.05) 위 8px 에 쓴다. 이름표가 그 줄에 걸리면 바로 위로 비켜 선다 */
 /* 엔진이 보스 이름(11px 한 줄)을 쓰는 자리. 자세마다 몸 그림 크기를 맞추는 덧씌우기 때문에 줄이 오르내려서, 방금 그린 글자 명령에서 잰다(내려올 때는 초당 60px 까지만). 잰 것이 없으면 엔진 식(영웅 키 × spriteRect 높이 × defScale 위 6px). 이름은 boss 인 적에게만 쓴다 */
 const seen=new WeakMap();
-function noteName(e,C,n){for(let i=C.length-1;i>=n;i--){const c=C[i];if(c?.kind!=='text'||c.text!==e.name||!fin(c.point?.[1]))continue;const t=T(),b=seen.get(e),up=project(e.x,e.y).y-c.point[1];seen.set(e,{t,up:b&&t>=b.t&&t-b.t<.5?Math.max(up,b.up-(t-b.t)*60):up});
-  /* 휴대폰처럼 낮은 화면에서는 이 줄이 보스 체력 막대 뒤로 반쯤 들어간다. 막대에 같은 이름이 있으니 겹치는 동안은 쓰지 않는다 */const [x,y]=c.point,half=String(e.name||'').length*5.6;if(prefs.on&&covered(x-half,y-11,x+half,y+3))c.style={...c.style,globalAlpha:0};return;}}
+/* R1652: 자세마다 몸 그림의 키가 달라, 엔진이 쓴 이름 줄이 얼굴이나 가슴을 가로지른다. 방금 쌓인 몸 그림에서 머리 꼭대기를 재어 그 위로 올린다. 올라갈 때는 빠르게, 내려올 때는 천천히 움직여 자세가 바뀔 때마다 튀지 않는다 */
+const LIFT={gap:5,up:480,down:36,max:120,cell:40,run:4},lifts=new WeakMap(),cuts=new WeakMap();let bossAt=-9,readAt=-1,pad=null;
+/* 그림 한 칸에서 몸의 꼭대기·머리·바닥이 놓인 자리(0~1). 머리 = 진한 점이 칸 폭의 1/10 넘게 이어지는 첫 줄(치켜든 가는 무기와 옅은 빛은 넘긴다). 칸마다 한 번, 한 장면에 하나만 읽는다. 아직 모르면 null */
+function cut(im,r){let m=cuts.get(im);if(!m)cuts.set(im,m=new Map());const k=r.join();if(m.has(k))return m.get(k);if(im.complete===false||!(im.naturalWidth||im.width)||readAt===T())return null;readAt=T();const N=LIFT.cell;
+ if(!pad){const c=document.createElement('canvas');c.width=c.height=N;pad=c.getContext('2d',{willReadFrequently:true});}pad.clearRect(0,0,N,N);pad.drawImage(im,...r,0,0,N,N);const d=pad.getImageData(0,0,N,N).data;let top=-1,head=-1,low=-1;
+ for(let y=0;y<N;y++)for(let x=0,run=0;x<N;x++){const a=d[(y*N+x)*4+3];if(a>40){if(top<0)top=y;low=y;}if(head<0){run=a>110?run+1:0;if(run>=LIFT.run)head=y;}}
+ const v=top<0?{none:true}:{top:top/N,head:(head<0?top:head)/N,low:(low+1)/N};m.set(k,v);return v;}
+/* 화면에 보일 머리 꼭대기(px). 발록만은 렌더 단계(R1229)가 몸을 영웅 키의 2.04배(크게 그리기면 다시 1.66배)로 발에 맞춰 다시 놓으므로 그 키로 바꿔 잰다(오라 R1357 과 같은 값) */
+function headOf(e,C,n){const own='enemy:'+e.id;let b=null,H=0;for(let i=n;i<C.length;i++){const c=C[i],P=c?.points;if(c?.kind!=='image'||c.owner?.id!==own||!c.image||!Array.isArray(P)||P.length<4||c.r760Ghost||(c.style?.globalAlpha??1)<=.3||/\/fx\/|effects/.test(c.sourcePath||''))continue;const h=Math.abs(P[3][1]-P[0][1]);if(h>H){H=h;b=c;}}
+ if(!b)return null;const im=b.image,v=cut(im,(b.sourceRect||[0,0,im.naturalWidth||im.width,im.naturalHeight||im.height]).slice(0,4));if(!v||v.none)return null;const y=Math.min(...b.points.map(p=>p[1])),head=y+H*v.head;
+ const M=window.__STORYWORLD_MOTION_FX_R1229__,big=G(()=>{if(!M?.isBalrog?.(e))return 0;const p=M.inspect().prefs||{};return p.balrog===false?0:2.04*(p.balrogBig===false?1:1.66)*actorHeight();},0);if(!(big>0))return head;
+ const foot=Array.isArray(b.r1377Foot)&&b.r1377Vis>0?b.r1377Foot[1]:y+H*v.low,tall=b.r1377Vis>0?b.r1377Vis:H*(v.low-v.top);return tall>1?foot-(foot-head)*clamp(big/tall,.4,3.4):head;}
+function put(q,C,n){const head=G(()=>headOf(q.e,C,n),null);if(!fin(head)&&q.k!==undefined)return;const want=fin(head)?clamp(q.y-(head-LIFT.gap*zoom),0,LIFT.max*zoom):0,b=q.b;let k=want;
+  if(b&&q.t>=b.t&&q.t-b.t<.5){const d=q.t-b.t;k=want>b.k?Math.min(want,b.k+LIFT.up*zoom*d):Math.max(want,b.k-LIFT.down*zoom*d);}q.k=k;lifts.set(q.e,{t:q.t,k});q.c.point=[q.c.point[0],q.y-k,...q.c.point.slice(2)];}
+function raise(e,c,C,n){const q={e,c,t:T(),y:c.point[1],b:lifts.get(e),style:c.style};put(q,C,n);if(pend.size>8)pend.clear();pend.set(e,q);return q;}
+/* 이 파일보다 바깥에서 도는 층(보스 크기 맞춤 R1435)은 이름을 쓴 뒤에 몸 그림만 키운다 → 화면으로 넘어가는 순간 마지막 몸으로 한 번 더 맞춘다. 렌더러마다 한 번만 감싼다 */
+const pend=new Map(),drawn=new WeakSet();
+function settle(C){for(const [e,q] of pend)if(C.includes(q.c)){put(q,C,0);if(q.c.style===q.mine)q.c.style=q.style;/* 막대에 가려 이 파일이 비운 것만 되돌려 다시 잰다. 스킬 이름이 떠서 다른 층이 비운 것은 그대로 둔다 */line(e,q.c);}pend.clear();}
+function atRender(){const S=G(()=>window.__STORYWORLD_PHASE1__.controller.state.three,null);if(!S||typeof S.render!=='function'||drawn.has(S))return;drawn.add(S);const base=S.render;S.render=like(function(f,...a){if(pend.size&&Array.isArray(f?.commands))try{settle(f.commands);}catch(x){fail(x);}return base.call(this,f,...a);},base);}
+/* 보스가 나타나 싸우는 동안 단상의 'C · 기억의 전투' 안내는 할 일이 없고 보스 몸과 겹치므로 쉰다 */
+function rest(C,n){const d=T()-bossAt;if(d<0||d>.5)return;for(let i=n;i<C.length;i++){const c=C[i];if(c?.kind==='text'&&HINT.test(c.text||''))c.style={...c.style,globalAlpha:0};}}
+function noteName(e,C,n){for(let i=C.length-1;i>=n;i--){const c=C[i];if(c?.kind!=='text'||c.text!==e.name||!fin(c.point?.[1]))continue;let q=null;if(alive(e)){bossAt=T();q=raise(e,c,C,n);}line(e,c);if(q&&c.style!==q.style)q.mine=c.style;return;}}
+function line(e,c){const t=T(),b=seen.get(e),up=project(e.x,e.y).y-c.point[1];seen.set(e,{t,up:b&&t>=b.t&&t-b.t<.5?Math.max(up,b.up-(t-b.t)*60):up});
+  /* 휴대폰처럼 낮은 화면에서는 이 줄이 보스 체력 막대 뒤로 반쯤 들어간다. 막대에 같은 이름이 있으니 겹치는 동안은 쓰지 않는다 */const [x,y]=c.point,half=String(e.name||'').length*5.6;if(prefs.on&&covered(x-half,y-11,x+half,y+3))c.style={...c.style,globalAlpha:0};}
 /* 지금 풀 물건을 앞에서 덮는 몹은 그림만 옅게 한다(때리려는 몹은 공격이 읽히게 덜). 여럿이 한자리에 겹치면 뒤에 겹친 몹을 겹친 수만큼 더 옅게 해야 물건이 비친다. 맨 앞 하나는 혼자일 때만큼 남겨 적이 있는 줄 알게 한다(앞이던 몹은 뒤집힐 만큼 앞서야 바뀐다). 보스·중간보스와 체력 막대는 그대로. 툭 바뀌지 않게 1초에 VEIL.speed 만큼씩 옮긴다 */
 const VEIL={over:[.42,.29,.25],swing:[.75,.68,.55],speed:3},veils=new WeakMap(),bodies=new WeakMap();let pile={t:-1,n:0,front:null};
 /* 몹이 지난번에 실제로 그려진 키와 반폭(발 자리 기준, 화면 배율로 나눔). 키가 영웅의 두 배 가까운 몹은 발이 한참 아래여도 몸으로 물건을 덮는다. 칸의 빈 여백만큼 줄여 잡는다 */
@@ -197,9 +219,10 @@ function install(){if(installed)return;installed=true;
  {const base=tickEnemies;tickEnemies=like(function(...a){if(!holds.size)return base.apply(this,a);const was=[];try{const t=T();for(const [e,h] of holds)if(h.until>t&&alive(e)){was.push([e,e.graceUntil,h]);halt(e);e.graceUntil=t+1;}}catch(e){fail(e);}
   try{return base.apply(this,a);}finally{for(const [e,g,h] of was){e.graceUntil=g;e.x=h.x;e.y=h.y;}}},base);}
  if(typeof drawEnemy==='function'){const base=drawEnemy;drawEnemy=like(function(e,...a){const C=e&&Array.isArray(ctx?.commands)?ctx.commands:null,n=C?C.length:0,out=base.call(this,e,...a);if(C)try{if(e.boss)noteName(e,C,n);else{const k=veil(e);if(act?.phase==='live'&&prefs.on)measure(e,C,n);if(k<1)thin(C,n,k);}}catch(x){fail(x);}return out;},base);}
+ if(typeof drawObjective==='function'){const base=drawObjective;drawObjective=like(function(...a){const C=Array.isArray(ctx?.commands)?ctx.commands:null,n=C?C.length:0,out=base.apply(this,a);if(C)try{rest(C,n);}catch(x){fail(x);}return out;},base);}
  const R=window.__STORYWORLD_PERF_GROUPS_R266__;if(typeof R?.registerPropRenderer==='function')R.registerPropRenderer(paint);else{const base=drawProp;drawProp=like(function(p,...a){return paint(p)?undefined:base.call(this,p,...a);},base);}}
-if(typeof tick==='function'){const base=tick;tick=like(function(...a){const out=base.apply(this,a);try{if(!installed)install();step();}catch(e){fail(e);}return out;},base);}
-window.__STORYWORLD_BOSS_GIMMICK_R1640__=Object.freeze({revision:REV,RULE,on:f=>{if(typeof f==='function')heard.push(f);},open:e=>openOf(e,true),stagger:e=>openOf(e,false),nameLine:e=>nameLine(e),under,
+if(typeof tick==='function'){const base=tick;tick=like(function(...a){const out=base.apply(this,a);try{if(!installed)install();atRender();step();}catch(e){fail(e);}return out;},base);}
+window.__STORYWORLD_BOSS_GIMMICK_R1640__=Object.freeze({revision:REV,RULE,on:f=>{if(typeof f==='function')heard.push(f);},open:e=>openOf(e,true),stagger:e=>openOf(e,false),nameLine:e=>nameLine(e),nameLift:e=>lifts.get(e)?.k||0,under,
  /* 이 구역의 조작 안내(물건 이름표와 같은 말). 기믹을 쓰지 않는 방이면 null */how:id=>allowed()&&artOf(DATA().rowOf(room))&&DATA().HOW[id]||null,
  active:()=>act&&act.phase==='live'?{stage:act.stage,zone:act.room.id,label:name(act.row),verb:act.row.verb,left:act.left,progress:act.held/RULE.stand,until:act.until,spots:act.spots.map(s=>({x:s.x,y:s.y,hits:s.hits,need:s.need,done:s.broke!=null}))}:null,
  finish:()=>solve(false),giveUp,set:v=>{prefs.on=typeof v==='boolean'?v:v?.on!==false;if(!prefs.on)forget();try{localStorage.setItem(KEY,JSON.stringify(prefs));}catch(_){}return {...prefs};},

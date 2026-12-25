@@ -1,0 +1,4 @@
+"""2부 보스 목록: 순서 번호 → (원화 번호, 이름표)"""
+B={16:('004','echo-of-pride-gate72'),17:('006','sloth-shell-warden'),18:('005','man-consumed-by-sloth'),19:('008','cracked-comparison-afterimage'),20:('007','leviathan-hotel-assistant-manager'),21:('010','waste-kitchen-overseer'),22:('009','beelzebub-head-chef'),23:('012','heartlight-stage-director'),24:('011','seoyun-red-heels'),25:('014','vault-ledger-watcher'),26:('013','mammon-adult-general-manager'),27:('016','winter-forest-thorn-warden'),28:('015','mammon-boy-general-manager'),29:('018','hotel-flame-knight'),30:('017','wrath-janitor'),31:('020','black-mage-corpse-warden'),32:('019','white-suit-hotel-chairman'),33:('022','bio-bootloader-core'),34:('021','cyborg-chairman-bio-bootloader')}
+RT='/home/user/m0/r96/runtime-text/assets/r1395/'
+SHEETS=dict(walk_side6=6,walk_down4=4,walk_up4=4,atk_side6=6,atk_down6=6,atk_up6=6)

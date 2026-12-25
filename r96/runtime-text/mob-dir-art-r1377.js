@@ -76,7 +76,10 @@ const core1452=(s,keep)=>{let t=String(s||'').replace(/^(중간보스|출현 둥
 /* '기계화 감옥 공명기사'(kair07)처럼 '기계화' 가 붙은 이름은 그 이름 표를 먼저 — 기계화 아닌 '감옥 공명기사'(u202)는 제 그림 */
 const named1452=(D,nm)=>{const k1=core1452(nm,1),k=core1452(nm);return (k1.length>=2&&D['@name:'+k1])||(k.length>=2&&D['@name:'+k])||null;};
 function foreign1452(R,e,nm){if(R.game||!R.name)return false;const a=core1452(nm),b=core1452(R.name);return a.length>=2&&b.length>=2&&!a.includes(b)&&!b.includes(a);}
-function entry(e){if(!prefs.on||!e||!(e.hp>0)||e.persona||e.disabled)return null;const D=DATA(),n=smName(e);if(n&&e.boss&&D['@samongboss:'+n])return D['@samongboss:'+n];/* R1464 사몽 보스 전용 몸(같은 이름 일반 몹과 따로) */if(n&&D['@samong:'+n])return D['@samong:'+n];const id=String(e.nativeId||''),z=typeof room!=='undefined'&&room?.id?String(room.id):'',nm=String(e.name||'');
+/* R1736: 말없이 사라지는 적(사몽 코어에 닿음·구역 정리 — killEnemy·R462 재 소멸을 안 거치고 hp 0·deadAt 만 적힘)은 엔진 drawEnemy 가 0.8초 동안 흐려지게 그린다.
+   그때 '죽은 적'이라고 손을 떼면 옛 그림(다른 몹 모습)으로 바뀌어 보였다 → 방금(1초 안)까지 새 그림으로 그린 적은 흐려지는 동안에도 같은 표로 그린다 */
+function falling(e){const L=LOOKS.get(e.id);return !!(L&&L.path&&T()-L.t>=0&&T()-L.t<1);}
+function entry(e){if(!prefs.on||!e||!(e.hp>0)&&!falling(e)||e.persona||e.disabled)return null;const D=DATA(),n=smName(e);if(n&&e.boss&&D['@samongboss:'+n])return D['@samongboss:'+n];/* R1464 사몽 보스 전용 몸(같은 이름 일반 몹과 따로) */if(n&&D['@samong:'+n])return D['@samong:'+n];const id=String(e.nativeId||''),z=typeof room!=='undefined'&&room?.id?String(room.id):'',nm=String(e.name||'');
  /* R1392 교단: 같은 엔진 id 를 다른 몹(기계화 복종 봉인구·자비 교정관·태엽 수집자·설원 아래의 기계 다리 등)이 같이 쓴다 → 표 game(게임 이름 줄기)이 이름에 있을 때만 */
  const fit=R=>R&&!(R.game&&!nm.includes(R.game))&&!foreign1452(R,e,nm)?R:null;
  const Z=z?D[id+'@'+z]:null;if(Z)return fit(Z)||byName(D,z,nm)||named1452(D,nm);/* 지역 표가 다른 몹 것이면 지역 없는 옛 id 표로 내려가지 않는다(R1392 ③) */return byName(D,z,nm)||named1452(D,nm)||fit(D[id])||null;}
@@ -170,12 +173,13 @@ function holdIdle(e,s,c,cmds,st0,mode,a){const A=s.art;if(!A||!A.image)return fa
 // 시트가 없는 방향은 엔진 그림을 그대로 두되, 그 그림 파일(같은 인물)의 실제 몸 키 중앙값·발 줄을 기억한 대기 몸통 키·발 줄에 맞춘다
 //  (엔진이 상태마다 다른 배율로 그려 몸이 커졌다 작아졌다 하던 것 — 칸마다 배우지 않아 자세 차이는 그대로 남는다).
 const ABOX=new Map(),PATHB=new Map();
+const AHEAD=()=>window.__STORYWORLD_DECODE_AHEAD_R1714__,canRead=im=>{const A=AHEAD();return !A?.ready||A.ready(im);},readTo=(g,...a)=>{const A=AHEAD();if(A?.read)A.read(g,...a);else g.drawImage(...a);};/* R1718: 아직 안 풀린 그림은 뒤에서 풀릴 때까지 '아직 모름'으로 지나간다 */
 function abox(c){const r=Array.isArray(c.sourceRect)&&c.sourceRect.length>=4?c.sourceRect:null,p=srcOf(c).split('?')[0],k=p+'|'+(r?r.join(','):'');
  if(ABOX.has(k))return ABOX.get(k);let v=null;
- /* R1408: 그림이 아직 안 실린 순간의 '모름'을 캐시하지 않는다(그 칸은 영영 기준을 못 배웠다) */if(c.image&&c.image.complete===false)return null;
+ /* R1408: 그림이 아직 안 실린 순간의 '모름'을 캐시하지 않는다(그 칸은 영영 기준을 못 배웠다) */if(c.image&&c.image.complete===false||!canRead(c.image))return null;
  try{const im=c.image;if(im&&im.complete!==false&&r&&r[2]>0&&r[3]>0&&typeof document!=='undefined'&&document.createElement){
   const Hh=64,Ww=Math.max(4,Math.min(128,Math.round(Hh*r[2]/r[3]))),cv=document.createElement('canvas');cv.width=Ww;cv.height=Hh;const g=cv.getContext('2d',{willReadFrequently:true});
-  g.drawImage(im,r[0],r[1],r[2],r[3],0,0,Ww,Hh);const d=g.getImageData(0,0,Ww,Hh).data,rows=[];let m=0;
+  readTo(g,im,r[0],r[1],r[2],r[3],0,0,Ww,Hh);const d=g.getImageData(0,0,Ww,Hh).data,rows=[];let m=0;
   for(let y=0;y<Hh;y++){let n=0;for(let x=0;x<Ww;x++)if(d[(y*Ww+x)*4+3]>24)n++;rows.push(n);if(n>m)m=n;}
   if(m>0){let t=-1,b=-1;for(let y=0;y<Hh;y++)if(rows[y]>=m*.12){if(t<0)t=y;b=y;}if(t>=0)v={h:(b-t+1)/Hh,b:(b+1)/Hh};}}}catch(_){v=null;}
  ABOX.set(k,v);if(v){let L=PATHB.get(p);if(!L)PATHB.set(p,L=[]);if(L.length<24)L.push(v);}return v;}
@@ -193,6 +197,12 @@ function formOf(e,t){const r=e&&e.maxHp>0&&Number.isFinite(e.hp)?e.hp/e.maxHp:1;
 /* R1504: 새 시트가 아직 안 읽혔을 때(처음 나온 몹·일기토 보스 등장 직후) 엔진 옛 그림이 1~8프레임 보이던 것 → 처음 1.5초 동안은 옛 몸 그림을 투명하게(alpha 0, 명령은 그대로 둬 기존 '시트 안 읽힘 → 엔진 그림' 검사와 맞음) 비운다(시트가 끝내 안 오면 1.5초 뒤 옛 그림으로 되돌려 사라지지 않게). */
 const LOADT=new WeakMap();
 function loadBlank(e,cmds,st0,c){const t=T();let t0=LOADT.get(e);if(t0==null){t0=t;LOADT.set(e,t0);}if(t-t0>1.5)return;if(!c||c.r1504Blank)return;c.style={...(c.style||{}),globalAlpha:0};c.r1504Blank=1;stats.loadBlank=(stats.loadBlank||0)+1;}
+/* R1649(대수문장 01·02·04·06 공격 그림에서 망토가 직선으로 잘리던 것): 한 장에 네 자세가 붙은 옛 엔진 그림은 자세마다 테두리 다각형으로 오려 그린다(기록기 clips).
+   그 선은 옛 그림에만 맞으므로 새 그림으로 바꾼 명령에서는 빼고, 옛 그림을 보스 배율로 키울 때는 같은 배율로 옮긴다. 몸을 그리기 전부터 걸려 있던 바깥 오려내기는 그대로 둔다.
+   목록 안의 것은 다른 명령도 함께 쓰므로 고치지 않고 새로 만든다 */
+const outerClips=()=>typeof ctx!=='undefined'&&Array.isArray(ctx?.clips)?ctx.clips.length:0;
+function dropClips(c){const n=outerClips();if(Array.isArray(c.clips)&&c.clips.length>n)c.clips=c.clips.slice(0,n);}
+function moveClips(c,f){const n=outerClips();if(Array.isArray(c.clips)&&c.clips.length>n)c.clips=c.clips.map((q,i)=>i<n?q:{...q,paths:q.paths.map(p=>({...p,points:p.points.map(f)}))});}
 function place(e,s,D,c,S,f,sg,cmds,st0){let im=img(S.path);if(!im){stats.waiting++;try{loadBlank(e,cmds,st0,c);}catch(_){}return false;}
  if(Array.isArray(D.darkBy)){const k=DARK_K[formOf(e,D.darkBy)];if(k<1)im=darkImg(im,S.path,k)||im;}
  /* R1392m: 표 phaseDark='<폴더>/' 면 보스 단계(e.phase) 1 이상(루시퍼 가면 공개·거짓 빛 붕괴)에 같은 이름의 '흰 날개가 검게 물든' 시트로 —
@@ -204,7 +214,7 @@ function place(e,s,D,c,S,f,sg,cmds,st0){let im=img(S.path);if(!im){stats.waiting
  /* 칸마다 실제 몸 아래 끝(표 feet)을 대기 발 줄에 — Dots 칸끼리 발이 12~15px 오르내리던 것(R1377b QA) */const fr=Array.isArray(S.feet)?Number(S.feet[f]):NaN,y0=foot-(fr>0&&fr<=cell?fr:D.foot)*kk;
  if(![kk,x0,y0,w].every(Number.isFinite)||kk<=0)return false;
  for(let i=cmds.length-1;i>=st0;i--){const k=cmds[i];if(k!==c&&k?.kind==='image'&&k.r620Ghost&&k.owner?.kind==='enemy')cmds.splice(i,1);}
- c.points=[[x0,y0],[x0+sg*w,y0],[x0+sg*w,y0+w],[x0,y0+w]];c.image=im;c.sourcePath=ip;c.imageSize=[cell*S.n,cell];c.sourceRect=[f*cell,0,cell,cell];c.r1377=true;
+ c.points=[[x0,y0],[x0+sg*w,y0],[x0+sg*w,y0+w],[x0,y0+w]];c.image=im;c.sourcePath=ip;c.imageSize=[cell*S.n,cell];c.sourceRect=[f*cell,0,cell,cell];c.r1377=true;dropClips(c);
  /* 뒤 단계(R1229 발록 크기 고정)가 이 칸을 몸으로 알아보고 한 배율로 맞추게 몸 키·발 자리를 남긴다 */c.r1377Vis=vis;c.r1377Foot=[cx,foot];c.r1435B=bk;c.r1435H=w;
  /* R1416: 죽음 연출(R462)이 이 칸을 그대로 쓰게 지금 그린 새 그림 칸을 남긴다(발 기준점·몸 키·좌우 포함) */try{keepLook(e,ip,[f*cell,0,cell,cell],[D.cx,fr>0&&fr<=cell?fr:D.foot],(S.vis||D.vis)/sk,vis,sg<0,c,cell,deathOf(D));}catch(_){}
  stats.swapped++;return true;}
@@ -246,12 +256,13 @@ function want35(e){if(!u35||!e||e.persona||e.disabled)return false;if(e.boss||e.
 function post35(e,cmds,st0){if(!u35||!e||e.persona||e.disabled)return;const D=entry(e),s=ST.get(e);
  /* 몸 키는 표의 기준 값(visU)이 아니라 마지막에 실제로 그린 칸의 알파 키로 잰다 — 표 vis 가 시트의 실제 몸 키와 다른 몹(코어 오염체: 기준 3.9, 실제 2.9)에서 보스가 덜 커지던 것 */
  if(!(e.boss||e.midboss)){if(!(e.hp>0)||e.r170Tower)return;/* R1829: 움직이지 않는 탑형 적(일곱 기둥 등)은 몸이 아니라 조형물이라 '지역 일반 몹 키'에 넣지 않는다 — 기둥만 먼저 재지면 dist05 값이 2.22→6.32 가 되어 보스가 2.8배로 커졌다 */ownH(e,cmds,st0,true,D?typeKey(e,D):null,!!D);return;}
- const h=ownH(e,cmds,st0,false,null,!!D),q=BK.get(e);if(q)q.h=h;const k=D&&s&&s.ref?(q?q.k:1)||1:bossK(e,h);if(!(k>1.001))return;const G=project(e.x,e.y);if(!G)return;
- for(let i=st0;i<cmds.length;i++){const c=cmds[i];if(!c||c.r1435B||c.owner?.kind!=='enemy'||!Array.isArray(c.points))continue;c.points=c.points.map(p=>[G.x+(p[0]-G.x)*k,G.y+(p[1]-G.y)*k]);c.r1435B=k;
+ const h=ownH(e,cmds,st0,false,null,!!D),q=BK.get(e);if(q)q.h=h;const k=D&&s&&s.ref?(q?q.k:1)||1:bossK(e,h);if(!(k>1.001))return;const G=project(e.x,e.y);if(!G)return;const grow=p=>[G.x+(p[0]-G.x)*k,G.y+(p[1]-G.y)*k];
+ for(let i=st0;i<cmds.length;i++){const c=cmds[i];if(!c||c.r1435B||c.owner?.kind!=='enemy'||!Array.isArray(c.points))continue;c.points=c.points.map(grow);moveClips(c,grow);c.r1435B=k;
   if(c.r1377Vis>0){c.r1377Vis*=k;if(Array.isArray(c.r1377Foot))c.r1377Foot=[G.x+(c.r1377Foot[0]-G.x)*k,G.y+(c.r1377Foot[1]-G.y)*k];}}}
 function post(e,cmds,st0){const D=entry(e);if(!D)return;stats.posts++;const s=stOf(e),t=T();track(e,s);
  /* 처음 본 몹이면 시트를 모두 미리 불러 둔다(첫 위 공격이 엔진 그림으로 새지 않게) */if(!s.pre){s.pre=1;for(const S of Object.values(D.sheets||{})){img(S.path);if(D.phaseDark)img(D.phaseDark+String(S.path).slice(String(S.path).lastIndexOf('/')+1));}}
  const c=bodyCmd(cmds,st0);if(!c)return;
+ if(!(e.hp>0)){/* R1736 흐려지는 동안은 마지막 자세·좌우 그대로 */if(s.fin&&s.ref&&place(e,s,D,c,...s.fin,cmds,st0))stats.falling=(stats.falling||0)+1;return;}
  // 엔진이 e.attack 없이 공격 그림만 바꾸는 몹(표 atkArt) — 그 그림이 보이는 동안을 한 번의 공격으로 읽는다
  const src=srcOf(c),aa=Array.isArray(D.atkArt)&&D.atkArt.some(b=>src.includes(b));if(aa&&!s.artAtk)s.artT0=t;s.artAtk=aa;
  const a=attackOf(e,s,t),hurt=!a&&e.hitTimer>0&&!(!D.sheets.hit_side&&s.move>.5&&!(e.stunned>0||e.frozen>0)&&D.sheets['walk_'+s.dir]);/* R1439 피격 시트 없는 몹이 걷는 중 맞으면 대기 시트로 미끄러지지 않고 걷기 유지 */if(u35&&s.ref&&s.ref.prov)adopt35(e,s,D);
@@ -275,7 +286,7 @@ function post(e,cmds,st0){const D=entry(e);if(!D)return;stats.posts++;const s=st
  /* 대기 시트가 없는 보스가 서 있는데 엔진이 대기 그림이 아닌 그림(패턴 연출 그림 — 분노의 귀 p2 연기 손 같은 다른 형체)을 몸으로 그리면 마지막 대기 그림 유지(R1377b QA) */
  const odd=!D.anyRef&&!a&&!hurt&&k==='idle_side'&&!idleOf(D,c);
  if(!S){if((odd||blocked(D,c))&&holdIdle(e,s,c,cmds,st0,k.split('_')[0],a)){last={id:e.nativeId,k,hold:true};return;}const fit=!idleOf(D,c)&&fitEngine(e,s,c);last={id:e.nativeId,why:'no-sheet',k,fit};return;}
- if(place(e,s,D,c,S,f,sg,cmds,st0)){if(D.full)juice(e,s,c,a,hurt,k,sg,t);/* R1472 맞는 순간 멈칫(몸만 90ms 떪) */try{const M=M72();if(M)M.after(e,c,k.startsWith('atk')?a:null,k.startsWith('hit')&&hurt,t);}catch(_){}stats[k.split('_')[0]]++;last={id:e.nativeId,k,f,flip:sg<0};}}
+ if(place(e,s,D,c,S,f,sg,cmds,st0)){s.fin=[S,f,sg];if(D.full)juice(e,s,c,a,hurt,k,sg,t);/* R1472 맞는 순간 멈칫(몸만 90ms 떪) */try{const M=M72();if(M)M.after(e,c,k.startsWith('atk')?a:null,k.startsWith('hit')&&hurt,t);}catch(_){}stats[k.split('_')[0]]++;last={id:e.nativeId,k,f,flip:sg<0};}}
 /* R1395 7분야 QA(#1145): full 몹은 칸 위에 몸짓을 더한다(발 줄 고정) — 대기 숨쉬기(키 ±1.2%), 피격 뒤로 젖힘(7°·키 4% 밀림, 0.15초에 걸쳐 풀림),
    공격 앞으로 들이밂(준비 때 살짝 물러났다가 때리는 순간 키 6% 영웅 쪽, 위·아래는 4%). 시트 칸만으로는 0.3·0.7 이 비슷해 보이던 것 */
 function juice(e,s,c,a,hurt,k,sg,t){const V=c.r1377Vis,F=c.r1377Foot;if(!(V>0)||!F)return;const fx=F[0],fy=F[1];let ang=0,dx=0,dy=0,sy=1,sx=1;

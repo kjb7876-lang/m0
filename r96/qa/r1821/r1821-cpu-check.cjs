@@ -64,7 +64,7 @@ const shown=async(S,e,kid)=>{for(let i=0;i<80;i++){S.draw(dt,e,{path:ART});await
  // 앞뒤 순서: 영웅이 보스보다 카메라에 가까이 서면 영웅이 앞에 보여야 한다. 카드는 깊이를 재지 않고 덧그리므로, 그때만 영웅 바로 뒤 깊이로 재고 영웅 둘레 밖에서는 지금처럼 늘 위에 그린다
  {const S=await stage({kid:'zzTest',room:room('zz1'),storage:ON,kinds:[{zzTest:row()}]}),e=S.boss({name:'시험 보스'}),T=S.T;e.x=6;e.y=6;const P=S.W.player;Object.assign(P,{x:7.2,y:4.8});await shown(S,e,'zzTest');
   const q=S.card(),cam=S.r.camera,ndc=(x,h,y)=>{const v=new T.Vector3(x,h,y).project(cam);return [v.x,v.y,v.z*.5+.5];},at=(x,y)=>{P.x=x;P.y=y;S.draw(dt,e,{path:ART});},
-   deep=n=>{const b=q.material.uniforms.uHb?.value,d=q.material.uniforms.uHd?.value;if(!b||!d)return 0;return n[0]>b.x&&n[0]<b.z&&n[1]>b.y&&n[1]<b.w?Math.min(1,Math.max(0,d.x+Math.min(0,(n[1]-d.y)*d.z))):0;},hides=p=>q.material.depthTest===true&&ndc(...p)[2]<deep(ndc(...p));
+   deep=n=>{const b=q.material.uniforms.uHb?.value,d=q.material.uniforms.uHz?.value;if(!b||!d)return 0;return n[0]>b.x&&n[0]<b.z&&n[1]>b.y&&n[1]<b.w?Math.min(1,Math.max(0,d.x+Math.min(0,(n[1]-d.y)*d.z))):0;},hides=p=>q.material.depthTest===true&&ndc(...p)[2]<deep(ndc(...p));
   // 거의 같은 줄에 나란히 서면 영웅 몸은 온전히 앞에 보이고, 보스 그림은 영웅 가슴 위에만 옅게 겹쳐 무기가 닿은 것이 읽힌다(반듯한 금 없이 서서히)
   const over=()=>S.r.scene.getObjectByName('r1590-boss3d-over'),veil=(x,h,y)=>{const o=over();if(!o?.visible)return 0;const v=o.material.uniforms.uOv.value,n=ndc(x,h,y);if(!(n[2]<deep(n)))return 0;const t=Math.min(1,Math.max(0,(n[1]-v.x)/(v.y-v.x)));return v.z*t*t*(3-2*t);};
   {const x=7.2,y=4.8,H=[.05,.5,.9,1.2,1.4,1.7],V=H.map(h=>veil(x,h,y));ok(H.every(h=>hides([x,h,y])),'옆에 선 영웅: 머리까지 온전히 앞에 보임',H.map(h=>hides([x,h,y])));
@@ -75,13 +75,13 @@ const shown=async(S,e,kid)=>{for(let i=0;i<80;i++){S.draw(dt,e,{path:ART});await
    at(4.8,7.2);ok(hides([4.8,.4,7.2])&&hides([4.8,1.6,7.2])&&veil(4.8,1.7,7.2)>.3,'왼쪽 옆도 같음');}
   at(4.8,4.8);ok(q.material.depthTest===false&&!over()?.visible,'보스 뒤에 선 영웅: 보스가 위');
   for(const g of [.7,1.2,2.4]){at(6+g,6+g);ok(!over()?.visible,'앞에 선 영웅에는 겹치는 그림이 없음 '+g);const x=6+g,y=6+g,body=[[x,.05,y],[x,.9,y],[x,1.75,y],[x-.2,1.2,y-.2],[x+.25,.05,y+.25],[x+.4,1.1,y-.4],[x-.5,.8,y+.5]];ok(body.every(hides),'앞에 선 영웅의 몸이 보스를 가림 '+g,body.map(hides));
-   const D=q.material.uniforms.uHd?.value.x;ok(D>0&&D<=ndc(6,0,6)[2]+1e-3||g<.7,'재는 깊이가 보스 자리보다 멀지 않음 '+g,D);
+   const D=q.material.uniforms.uHz?.value.x;ok(D>0&&D<=ndc(6,0,6)[2]+1e-3||g<.7,'재는 깊이가 보스 자리보다 멀지 않음 '+g,D);
    const floor=[];for(let i=-3;i<=3;i+=.5)for(let j=-3;j<=3;j+=.5)floor.push([x+i,0,y+j]);ok(!floor.some(hides),'바닥은 보스를 자르지 않음 '+g,floor.filter(hides).length);
    ok(!hides([x+3,2,y-3])&&!hides([x-3,2,y+3]),'영웅 둘레 밖의 벽은 보스를 자르지 않음 '+g);}
   const chest=g=>hides([6+g,1.4,6+g]),thin=()=>!!over()?.visible;at(6.35,6.35);ok(chest(.35)&&!thin(),'조금만 앞이어도 영웅이 앞');at(6.16,6.16);ok(chest(.16)&&!thin(),'경계에서 앞뒤가 깜빡이지 않음(들어간 뒤)');at(6.05,6.05);ok(chest(.05)&&thin(),'거의 같은 줄이면 영웅 앞에 무기가 옅게 겹침');at(6.16,6.16);ok(thin(),'경계에서 앞뒤가 깜빡이지 않음(나온 뒤)');
   at(5.9,5.9);ok(chest(-.1)&&thin(),'아주 조금 뒤여도 영웅이 앞');at(5.7,5.7);ok(!chest(-.3)&&!thin()&&q.material.depthTest===false,'뒤로 물러나면 모두 보스가 위');at(5.86,5.86);ok(q.material.depthTest===false&&!thin(),'뒤쪽 경계도 깜빡이지 않음');at(6,6);ok(chest(0)&&thin(),'같은 자리');
   at(7,7);const h=S.W.player;for(const bad of [null,{x:NaN,y:7},{x:7,y:7,visible:false}]){S.W.player=bad;S.draw(dt,e,{path:ART});ok(q.visible&&q.material.depthTest===false&&!thin(),'영웅 자리를 모르거나 숨은 영웅이면 지금처럼',bad);}S.W.player=h;at(7,7);
-  let g=null;const go=(n,s)=>{e.moving=true;e.state='chase';for(let i=0;i<n;i++){e.x+=s*1.2*dt;e.y-=s*1.2*dt;at(e.x+1,e.y+1);const o=S.r.scene.getObjectByName('r1590-boss3d-ghost');if(o?.visible)g=o.material;}};go(90,1);go(90,-1);ok(g&&g.depthTest===true&&g.uniforms.uHd?.value.x===q.material.uniforms.uHd?.value.x,'좌우를 바꿀 때 남는 앞 그림도 영웅 뒤');
+  let g=null;const go=(n,s)=>{e.moving=true;e.state='chase';for(let i=0;i<n;i++){e.x+=s*1.2*dt;e.y-=s*1.2*dt;at(e.x+1,e.y+1);const o=S.r.scene.getObjectByName('r1590-boss3d-ghost');if(o?.visible)g=o.material;}};go(90,1);go(90,-1);ok(g&&g.depthTest===true&&g.uniforms.uHz?.value.x===q.material.uniforms.uHz?.value.x,'좌우를 바꿀 때 남는 앞 그림도 영웅 뒤');
   at(6,6);const o9=over();ok(o9.visible,'나란히 서 있음');for(let i=0;i<3;i++){S.W.time+=dt;S.pump();S.r.render({time:S.W.time,commands:[]});}ok(!q.visible&&!o9.visible,'보스가 그려지지 않으면 겹친 그림도 사라짐',[q.visible,o9.visible]);at(6,6);ok(q.visible&&o9.visible,'다시 그려지면 돌아옴');S.W.player=h;
   ok(/gl_FragDepth/.test(q.material.fragmentShader)&&q.material.depthWrite===false,'깊이는 재기만 하고 남기지 않음');ok(!S.api.inspect().lastError,'오류 없음',S.api.inspect().lastError);}
  // 가는 무기(도끼·갈고리·메스)는 옅으면 영웅 뒤에 숨어 보인다. 표에 over 를 적은 보스만 허리부터 더 진하게 겹친다

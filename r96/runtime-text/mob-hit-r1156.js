@@ -52,7 +52,7 @@ function hitFrame(e,base){if(!on||!e||!base||typeof base!=='object'||base.r1156H
  return {...base,path:S.path,assetFrame:{...af,sourceRect:[k*cw,0,cw,ch]},sourceAlphaCore:[k*cw,0,cw,ch],flip,r1156Hit:k};}
 // 감싸기: 모든 스크립트가 frameFor 를 감싼 뒤(첫 틱 뒤) 한 번 맨 바깥에 감싼다. 나중에 다른 덧씌우기(R1065 처럼 안쪽을 부르는 것)가 감싸면
 // 그 안에 남아 있어도 되므로 다시 감싸지 않는다(서로 번갈아 감싸 사슬이 길어지는 핑퐁 방지). 안쪽을 안 부르는 덧씌우기에 밀려났을 때만 다시 감싼다(최대 20번).
-let mine=null,pass=0;const PROBE=Object.freeze({__r1156probe:true,id:'r1156-probe',hp:0});
+let mine=null,pass=0;const PROBE={__r1156probe:true,id:'r1156-probe',hp:0};/* R2160: 얼려 두면 안쪽 그림 고르기 네 곳(R208·R374·R375·R380)이 표시를 못 적어 1초마다 숨은 오류를 냈다 */
 // 자기 몹만 안쪽을 안 부르고 자기 그림을 내는 덧씌우기(R208·R374·R375·R380, 한 번만 감쌈)가 내 뒤에 감쌌으면 시험 호출로는 못 알아본다 → 표식 순서로 본다.
 const OWNERS=['__r208','__r374','__r375','__r380'];
 function ownerOutside(S){const k=Object.keys(S),i=k.indexOf('__r1156');return i<0||OWNERS.some(o=>k.indexOf(o)>i);}

@@ -12,10 +12,11 @@ const stats={frames:0,limited:0,maps:0,peakBefore:0,peakAfter:0,errors:0};let la
 const ADD=new Set(['lighter','screen','plus-lighter']),KINDS=new Set(['effect','scene','hazard','contact']),maps=new WeakMap();let cv=null,budget=0;
 /* 칸의 열쇠: 자리가 모두 0~8191 사이 정수면 네 수를 13자리씩 이어 붙인 수 하나, 아니면 글자 */
 const slot=v=>v>=0&&v<8192&&Number.isInteger(v),cellKey=r=>r.length===4&&slot(r[0])&&slot(r[1])&&slot(r[2])&&slot(r[3])?((r[3]*8192+r[2])*8192+r[1])*8192+r[0]:r.join(',');
+const AHEAD=()=>window.__STORYWORLD_DECODE_AHEAD_R1714__,canRead=im=>{const A=AHEAD();return !A?.ready||A.ready(im);},readTo=(g,...a)=>{const A=AHEAD();if(A?.read)A.read(g,...a);else g.drawImage(...a);};/* R1718: 아직 안 풀린 그림은 뒤에서 풀릴 때까지 '아직 모름'으로 지나간다 */
 function whiteOf(c){const im=c.image,r=c.sourceRect;if(!im||typeof im!=='object'||!Array.isArray(r)||c.mutable)return null;
- let m=maps.get(im);if(!m)maps.set(im,m=new Map());const k=cellKey(r),had=m.get(k);if(had!==undefined)return had;if(budget<=0)return null;budget--;let out=null;
+ let m=maps.get(im);if(!m)maps.set(im,m=new Map());const k=cellKey(r),had=m.get(k);if(had!==undefined)return had;if(budget<=0||!canRead(im))return null;budget--;let out=null;
  /* 칸 평균은 가늘고 센 심지를 놓치므로 칸 안 4×4 점의 제곱평균으로 잰다 */
- try{const R=N*SUB;if(!cv){cv=document.createElement('canvas');cv.width=cv.height=R;}const g=cv.getContext('2d',{willReadFrequently:true});g.clearRect(0,0,R,R);g.drawImage(im,r[0],r[1],r[2],r[3],0,0,R,R);
+ try{const R=N*SUB;if(!cv){cv=document.createElement('canvas');cv.width=cv.height=R;}const g=cv.getContext('2d',{willReadFrequently:true});g.clearRect(0,0,R,R);readTo(g,im,r[0],r[1],r[2],r[3],0,0,R,R);
   const d=g.getImageData(0,0,R,R).data;out=new Float32Array(N*N);for(let y=0;y<R;y++)for(let x=0;x<R;x++){const i=(y*R+x)*4,w=Math.min(d[i],d[i+1],d[i+2])*d[i+3]/65025;out[(y/SUB|0)*N+(x/SUB|0)]+=w*w;}
   for(let i=0;i<N*N;i++)out[i]=Math.sqrt(out[i]/(SUB*SUB));stats.maps++;}catch(e){out=null;stats.errors++;lastError=String(e?.message||e).slice(0,160);}
  if(m.size>400)m.clear();m.set(k,out);return out;}
