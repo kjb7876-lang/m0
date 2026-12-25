@@ -72,6 +72,11 @@ function settleClone(rec,st){const list=rec?.commands;if(!Array.isArray(list)||!
  part=part.map(c=>c?.kind==='image'&&c.owner?.kind==='hero'&&CLONE_SIGIL.test(String(c.sourcePath||''))?{kind:'r1785',key:c.key,order:c.order,owner:{id:c.owner.id,kind:'r1785'},style:c.style,clips:[],r1785:null}:c);/* 빈 자리표로 두어 뒤 명령의 순서 번호가 겹치지 않게 */
  for(const c of part)if(c?.owner?.kind==='hero')c.owner={...c.owner,r350:true,r767Clone:true};
  list.splice(st,list.length-st,...part);shield(rec,st);}
+// R1788: 영웅의 것이 아닌 그림(몹 죽음 R91·보스 소멸 R92)도 '영웅 그리기는 한 프레임에 한 번'이라 믿고 drawHero 뒤에 붙어 있다. 배치·소환 영웅과 분신마다 drawHero 가 또 불려 그 수만큼 겹쳤다 →
+//  조종 영웅 차례에 한 번만 그린다. 이번 프레임 명령 목록에 앞서 그린 첫 명령이 남아 있으면 그린 것이다(시간이 아니라 목록으로 — 멈춘 화면에서도 그리고, 버려진 그림은 다시 그린다. R1433 등불과 같은 규칙).
+const painted=new Map();
+function once(key,draw){if(cloneBusy||typeof player==='object'&&player?.r720Ally===true)return false;const l=typeof ctx==='object'&&ctx&&Array.isArray(ctx.commands)?ctx.commands:null;if(!l){draw();return true;}
+ const m=painted.get(key);if(m&&m.l===l&&(l[m.at]===m.c||l.includes(m.c)))return false;painted.delete(key);const at=l.length;draw();if(l.length>at)painted.set(key,{l,at,c:l[at]});return true;}
 function spawnClone(x,y,opt={}){if(!Number.isFinite(x)||!Number.isFinite(y))return false;if(clones.length>=6)clones.shift();clones.push({x,y,t0:now(),life:opt.life||.3,alpha:opt.alpha??.62,dir:opt.dir||null});return true;}
 /* R706(dance-free) 이 켜져 있으면 실검무 고정점을 쓰지 않는다 — 그쪽 모듈이 본체 자리를 따로 관리 */
 const anchorHero=p=>!!p&&!window.__STORYWORLD_DANCE_FREE_R706__?.on?.()&&(isRanged(p)||prefs.cloneDance!==false);
@@ -166,10 +171,13 @@ function onPop(b,x,y){if(typeof b.r114OnPop==='function')try{b.r114OnPop(x,y);}c
 
 // ---- ③ 조형물 접지(three 기록기) -------------------------------------------------------------------
 const bottoms=new Map();let scanBudget=0,scanCanvas=null;
+const AHEAD=()=>window.__STORYWORLD_DECODE_AHEAD_R1714__,canRead=im=>{const A=AHEAD();return !A?.ready||A.ready(im);},readTo=(g,...a)=>{const A=AHEAD();if(A?.read)A.read(g,...a);else g.drawImage(...a);};/* R1718: 아직 안 풀린 그림은 뒤에서 풀릴 때까지 '아직 모름'으로 지나간다 */
 // 그림 발자국: 아래에서부터 불투명 픽셀이 충분한 첫 줄(f, 0~1)과 그 근처 줄들의 가로 범위(가운데 cx·너비 w, 0~1).
-function footprintOf(image,sr,fixed){const key=fixed||(image.src||image.__r113id||(image.__r113id='c'+Math.random()))+'#'+sr.join(',');if(bottoms.has(key))return bottoms.get(key);if(scanBudget<=0)return null;scanBudget--;let out=null;
+/* R2086: 색만 다른 사본(엔진 색 보정 상자)은 모양이 원본과 같다 → 원본으로 잰다. 사본은 그래픽 카드에 있어 도로 읽어 오는 데 한 번에 4ms(최대 0.2초)였다 */
+const originOf=im=>{try{return window.__STORYWORLD_ALPHA_BOX_R1172__?.origin?.(im)||im;}catch(_){return im;}};
+function footprintOf(image,sr,fixed){image=originOf(image);const key=fixed||(image.src||image.__r113id||(image.__r113id='c'+Math.random()))+'#'+sr.join(',');if(bottoms.has(key))return bottoms.get(key);if(scanBudget<=0||!canRead(image))return null;scanBudget--;let out=null;
  try{const[sx,sy,sw,sh]=sr;if(sw>3&&sh>3){const W=64,H=Math.max(8,Math.min(192,Math.round(64*sh/sw)));scanCanvas??=document.createElement('canvas');scanCanvas.width=W;scanCanvas.height=H;
-  const c=scanCanvas.getContext('2d',{willReadFrequently:true});c.clearRect(0,0,W,H);c.drawImage(image,sx,sy,sw,sh,0,0,W,H);const d=c.getImageData(0,0,W,H).data,need=Math.max(2,Math.round(W*.05)),rows=[];let fy=-1;
+  const c=scanCanvas.getContext('2d',{willReadFrequently:true});c.clearRect(0,0,W,H);readTo(c,image,sx,sy,sw,sh,0,0,W,H);const d=c.getImageData(0,0,W,H).data,need=Math.max(2,Math.round(W*.05)),rows=[];let fy=-1;
   for(let y=H-1;y>=Math.floor(H*.35);y--){let n=0;for(let x=0;x<W;x++)if(d[(y*W+x)*4+3]>90)n++;if(n>=need){fy=y;break;}}
   for(let y=0;y<H;y++){let n=0;for(let x=0;x<W;x++)if(d[(y*W+x)*4+3]>90)n++;rows.push(n/W);}
   if(fy>=0){let lo=W,hi=-1;const y0=Math.max(0,fy-Math.max(3,Math.round(H*.2)));for(let y=y0;y<=fy;y++)for(let x=0;x<W;x++)if(d[(y*W+x)*4+3]>90){if(x<lo)lo=x;if(x>hi)hi=x;}
@@ -265,6 +273,6 @@ function install(){
  if(!installGround())setTimeout(()=>{try{installGround();}catch(e){fail(e);}},0);
 }
 try{install();}catch(e){fail(e);}
-window.__STORYWORLD_CLONE_R767__=Object.freeze({spawn:spawnClone,shield,busy:()=>cloneBusy,live:()=>clones.length,list:()=>clones.map(c=>({...c}))});
+window.__STORYWORLD_CLONE_R767__=Object.freeze({spawn:spawnClone,shield,once,busy:()=>cloneBusy,live:()=>clones.length,list:()=>clones.map(c=>({...c}))});
 window.__STORYWORLD_PLAY_R113__=Object.freeze({revision:REV,set,prefs:()=>({...prefs}),stats:()=>({...stats,parts:parts.length,failures,lastError}),dance:()=>({...dance}),particles:()=>parts.length,popAt,knock,sinkPlan});
 })();

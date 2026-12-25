@@ -18,10 +18,11 @@ const level=()=>{try{const v=+window.__STORYWORLD_HIT_TRANSLUCENT_R1271__?.level
 
 // 그림 칸이 실제로 불투명한 곳(16×16). 한 장면에 새로 재는 것은 BUDGET 개까지, 아직 못 잰 칸은 GUESS
 const maps=new WeakMap();let cv=null,budget=0;
+const AHEAD=()=>window.__STORYWORLD_DECODE_AHEAD_R1714__,canRead=im=>{const A=AHEAD();return !A?.ready||A.ready(im);},readTo=(g,...a)=>{const A=AHEAD();if(A?.read)A.read(g,...a);else g.drawImage(...a);};/* R1718: 아직 안 풀린 그림은 뒤에서 풀릴 때까지 '아직 모름'으로 지나간다 */
 /* 칸의 열쇠: 자리가 모두 0~8191 사이 정수면 네 수를 13자리씩 이어 붙인 수 하나, 아니면 글자 */
 const slot=v=>v>=0&&v<8192&&Number.isInteger(v),cellKey=r=>r.length===4&&slot(r[0])&&slot(r[1])&&slot(r[2])&&slot(r[3])?((r[3]*8192+r[2])*8192+r[1])*8192+r[0]:r.join(',');
-function alphaMap(c){const im=c.image,r=c.sourceRect;if(!im||typeof im!=='object'||!Array.isArray(r)||c.mutable)return null;let m=maps.get(im);if(!m)maps.set(im,m=new Map());const k=cellKey(r),had=m.get(k);if(had!==undefined)return had;if(budget<=0)return null;budget--;let out=null;
- try{if(!cv){cv=document.createElement('canvas');cv.width=cv.height=M;}const g=cv.getContext('2d',{willReadFrequently:true});g.clearRect(0,0,M,M);g.drawImage(im,r[0],r[1],r[2],r[3],0,0,M,M);const d=g.getImageData(0,0,M,M).data;out=new Float32Array(M*M);for(let i=0;i<M*M;i++)out[i]=d[i*4+3]/255;stats.maps++;}catch(e){out=null;fail(e);}
+function alphaMap(c){const im=c.image,r=c.sourceRect;if(!im||typeof im!=='object'||!Array.isArray(r)||c.mutable)return null;let m=maps.get(im);if(!m)maps.set(im,m=new Map());const k=cellKey(r),had=m.get(k);if(had!==undefined)return had;if(budget<=0||!canRead(im))return null;budget--;let out=null;
+ try{if(!cv){cv=document.createElement('canvas');cv.width=cv.height=M;}const g=cv.getContext('2d',{willReadFrequently:true});g.clearRect(0,0,M,M);readTo(g,im,r[0],r[1],r[2],r[3],0,0,M,M);const d=g.getImageData(0,0,M,M).data;out=new Float32Array(M*M);for(let i=0;i<M*M;i++)out[i]=d[i*4+3]/255;stats.maps++;}catch(e){out=null;fail(e);}
  if(m.size>400)m.clear();m.set(k,out);return out;}
 /* 화면 점 → 그림 칸. 기울거나 뒤집힌 네모도 네 귀퉁이로 푼다. 겹침을 셀 때 쓰는 자리(a: 투명도, k: 남길 몫, map: 그림 칸, age: 나이)도 함께 둔다 */
 const corner=q=>Array.isArray(q)&&fin(q[0])&&fin(q[1]);

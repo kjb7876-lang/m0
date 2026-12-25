@@ -10,7 +10,7 @@
 (()=>{'use strict';
 if(typeof window==='undefined'||window.__STORYWORLD_DOTS_STATUS_R1153__)return;
 const REV='R1153-dots-status-sigil-1',KEY='storyworld.r1153.dots',DIR='assets/r1153/';
-const P={icons:DIR+'status-icons.webp',overlay:DIR+'status-overlay.webp',brand:DIR+'slayer-brand.webp',reticle:DIR+'gunner-reticle.webp',chain:DIR+'gunner-chain.webp',gears:DIR+'seoha-clockwork.webp',deploy:DIR+'deploy-ring.webp'};
+const P={icons:DIR+'status-icons.webp',overlay:DIR+'status-overlay.webp',brand:DIR+'slayer-brand.webp',reticle:DIR+'gunner-reticle.webp',chain:DIR+'gunner-chain.webp',gears:DIR+'seoha-clockwork.webp',deploy:DIR+'deploy-ring.webp',foot:'assets/r2180/foot-ring.webp'};
 const ORDER=Object.freeze(['burn','poison','disease','chill','bind','shock','warp','curse','hellfire']);
 const NAME=Object.freeze({burn:'화상',poison:'중독',disease:'질병',chill:'빙결',bind:'속박',shock:'감전',warp:'시간 왜곡',curse:'타락',hellfire:'흑염 화상'});
 const ALIAS=Object.freeze({burn:'burn',fire:'burn',fireOpen:'burn',fissure:'burn',ignite:'burn','화상':'burn',
@@ -114,6 +114,16 @@ function gears(cx,cy,R,t,alpha,dir,wx,wy){if(!prefs.mix||![cx,cy,R].every(fin)||
 function deploy(x,y,unit,col,t,i){if(!prefs.mix||!fin(x)||!fin(y)||!fin(unit)||!(unit>0))return false;const im=image(P.deploy);if(!im)return false;
  const fr=Math.floor((fin(t)?t:T())*8+(fin(i)?i:0))%8,s=unit*1.25/218;ctx.save();try{ctx.globalAlpha=.9;ctx.globalCompositeOperation='lighter';ctx.drawImage(im,fr*256,0,256,256,x-128*s,y-170*s*1.4,256*s,256*s*1.4);}finally{ctx.restore();}stats.deploy++;return true;}
 
+// R2180: 배치 영웅 발밑 고리 한 벌(빛 웅덩이·영웅색 고리·도는 빛). 코드 타원 선은 계단이 지고 deploy 시트는 8배 줄어 톱니로 보여서,
+//  부드러운 시트(scripts/r2180-foot-ring.py)를 영웅색으로 한 번 칠해 쓴다. 표지(__storyworldStaticTint)가 있어야 Three 기록기가 캔버스를 받는다. 못 그리면 false → R720 의 예전 고리.
+const footTints=new Map();
+function footTint(im,col){let c=footTints.get(col);if(c)return c;c=document.createElement('canvas');c.width=1280;c.height=64;const g=c.getContext('2d');if(!g)return null;
+ g.drawImage(im,0,0);g.globalCompositeOperation='source-atop';g.fillStyle=col;g.fillRect(0,0,1280,64);g.globalAlpha=.6;g.fillStyle='#fff';g.fillRect(256,0,1024,64);/* 도는 빛은 영웅색이 도는 흰빛 */
+ c.naturalWidth=1280;c.naturalHeight=64;c.__storyworldStaticTint=Object.freeze({path:'r2180:foot-ring:'+col,immutable:true});if(footTints.size>=16)footTints.delete(footTints.keys().next().value);footTints.set(col,c);return c;}
+function foot(x,y,unit,col,t,i){if(!prefs.mix||!fin(x)||!fin(y)||!fin(unit)||!(unit>0)||typeof col!=='string'||!col)return false;const im=image(P.foot);if(!im)return false;
+ let c=null;try{c=footTint(im,col);}catch(e){fail(e);}if(!c)return false;const tt=fin(t)?t:T(),n=fin(i)?i:0,fr=((Math.floor(tt*8+n)%8)+8)%8,w=unit*2,h=unit,cell=(k,a,op)=>{ctx.globalAlpha=a;ctx.globalCompositeOperation=op;ctx.drawImage(c,k*128,0,128,64,x-w/2,y-h/2,w,h);};
+ ctx.save();try{cell(0,.2+.05*Math.sin(tt*2.4+n),'source-over');cell(1,.78,'source-over');cell(2+fr,.55,'lighter');}finally{ctx.restore();}stats.foot=(stats.foot||0)+1;return true;}
+
 // ---- 연결 --------------------------------------------------------------------------------------
 function tickNow(){try{patchSigils();}catch(e){fail(e);}try{cache=prefs.status?collect():[];arm(cache.length>0);if(cache.length){image(P.icons);if(!lowFx())image(P.overlay);}}catch(e){fail(e);cache=[];}}
 try{const H=window.__STORYWORLD_POST_HOOKS__;if(H&&typeof H.register==='function')H.register('__r1153',{tick:tickNow},fail);
@@ -121,7 +131,7 @@ try{const H=window.__STORYWORLD_POST_HOOKS__;if(H&&typeof H.register==='function
 try{if(typeof draw==='function'){const base=draw;draw=function(...a){let r;try{r=base.apply(this,a);}finally{try{updateHud();}catch(e){fail(e);}}return r;};}}catch(e){fail(e);}
 try{if(typeof drawEffect==='function'){const base=drawEffect;drawEffect=function(e,...a){if(e===SENT||(e&&e.type==='r1153-status')){try{drawAll();}catch(err){fail(err);}return;}return base.apply(this,[e,...a]);};}}catch(e){fail(e);}
 function set(v){prefs={...prefs,...(v&&typeof v==='object'?v:{})};try{localStorage.setItem(KEY,JSON.stringify(prefs));}catch(_){}if(!prefs.status){cache=[];arm(false);}return{...prefs};}
-window.__STORYWORLD_DOTS_STATUS_R1153__=Object.freeze({revision:REV,ORDER,NAME,paths:P,keyOf,mark,collect,tickNow,paintHud,brandFrame,brand,reticle,chain,gears,deploy,set,
+window.__STORYWORLD_DOTS_STATUS_R1153__=Object.freeze({revision:REV,ORDER,NAME,paths:P,keyOf,mark,collect,tickNow,paintHud,brandFrame,brand,reticle,chain,gears,deploy,foot,set,
  status:a=>{const r=collect().find(x=>x.actor===(a||G(()=>player,null)));return r?r.list.map(s=>({...s,name:NAME[s.key]})):[];},
  inspect:()=>({revision:REV,prefs:{...prefs},active:cache.map(r=>({id:idOf(r.actor),keys:r.list.map(s=>s.key)})),stats:{...stats},lastError,GPU:false})});
 })();

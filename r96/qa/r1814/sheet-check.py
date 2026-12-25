@@ -38,6 +38,20 @@ for k, m in sorted(rows.items()):
     s = lambda y0, y1: (mid(y1) - mid(y0)) / (y1 - y0)
     kink = s(c0 - 26, c0 - 4) - s(c0 + 4, c0 + 26)
     ok(f'{k}: 앞날 한가운데가 화살촉처럼 꺾이지 않는다(위아래 기울기 차 .36 아래)', kink < .36, round(kink, 3))
+    # 앞날 한가운데에 가시가 없다(심사 권고): 알파 .5 자리를 화소보다 잘게 재어 위아래 8줄의 가운데보다 얼마나 튀는지, 바로 뒤 5칸의 빛이 4줄 사이에 얼마나 뛰는지(모두 칸 높이 288 기준)
+    q = ch / 288; tips, jumps = [], []
+    for i in range(5, 15):
+        d = im.crop((i % cols * cw, i // cols * ch, i % cols * cw + cw, i // cols * ch + ch)).load(); E, L = {}, {}
+        for y in range(c0 - round(40 * q), c0 + round(40 * q) + 1):
+            x = max((x for x in range(cw - 1) if d[x, y][3] > 127), default=None)
+            if x is None: continue
+            E[y] = x + (d[x, y][3] - 127.5) / max(1, d[x, y][3] - d[x + 1, y][3]); w = round(5 * q)
+            L[y] = sum(sum(d[u, y][:3]) / 3 * d[u, y][3] / 255 for u in range(x - w, x)) / w
+        k8, k4, near = round(8 * q), round(4 * q), lambda y: abs(y - c0) <= round(28 * q)
+        tips.append(max(E[y] - (E[y - k8] + E[y + k8]) / 2 for y in E if near(y) and y - k8 in E and y + k8 in E) / q)
+        jumps.append(max(abs(L[y + k4] - L[y]) for y in L if near(y) and y + k4 in L))
+    ok(f'{k}: 앞날 한가운데가 한 점에서 뾰족하게 튀지 않는다(열 칸의 가운데값 .8 아래)', sorted(tips)[5] < .8, [round(v, 2) for v in tips])
+    ok(f'{k}: 앞날의 흰 빛이 한 점에 몰리지 않고 날을 따라 고르게 번진다(4줄 사이 밝기 차 50 아래)', max(jumps) < 50, [round(v) for v in jumps])
     t = o.get('tip', 0); h = round(ch * (t - .02)); drop = lambda y: sum(mid(v) for v in range(y - 3, y + 4)) / 7
     bow = (top - (drop(c0 - h) + drop(c0 + h)) / 2) / cw if t else 9
     ok(f'{k}: 표에 적은 활 깊이(bow)와 날 끝 자리(tip)가 그림과 맞는다', t > .3 and abs(bow - o.get('bow', 9)) < .05, dict(bow=round(bow, 3), 표=o))
@@ -68,6 +82,41 @@ for k, m in sorted(ig.items()):
     if k == 'if':
         body = max(sum(c.crop((round(cw * .36), round(ch * .2), round(cw * .64), round(ch * .6))).tobytes()) / (cw * .28 * ch * .4) for c in cell)
         ok('if: 앞장은 얼굴과 가슴 자리를 비워 둔다(평균 알파 6 아래)', body < 6, round(body, 1))
+
+# R 의 굵은 회오리(Q 회오리의 띠를 두껍게 하고 뒤·앞과 속살을 한 장에 담은 시트): 가는 S 자 줄이 아니라 몸통이 찬 소용돌이다
+WH = re.compile(r"\bwh:sheetOf\('(assets/r1814/[^']+)',(\d+),(\d+),(\d+),(\d+),([.\d]+),([.\d]+),\{([^}]*)\}").search(JS)
+def bands(al, cw, ch, cols, foot):
+    """발치 위에서 진하게(알파 190 넘게) 찬 띠의 세로 굵기(칸 너비 기준)의 가운데값과, 칸마다 칠해진 상자의 높이/너비."""
+    run, box = [], []
+    for i in range(20):
+        c = al.crop((i % cols * cw, i // cols * ch, i % cols * cw + cw, i // cols * ch + ch)); d = c.load()
+        for x in range(round(cw * .2), round(cw * .8), 2):
+            r = 0
+            for y in range(round(foot * ch) + 1):
+                if y < round(foot * ch) and d[x, y] > 190: r += 1
+                elif r: run.append(r / cw) if r > 1 else None; r = 0
+        b = c.point(lambda v: 255 if v > 60 else 0).getbbox(); box.append((b[3] - b[1]) / (b[2] - b[0]))
+    return sorted(run)[len(run) // 2], box
+ok('표: R 의 회오리(wh)가 assets/r1814 의 시트 한 장을 가리킨다', bool(WH), WH and WH[1])
+ok('표: 무한의 탑도 회오리에 본편과 같은 시트와 칸 나눔을 쓴다', bool(WH) and re.sub(r'\s', '', ','.join(f"'{WH[1]}'" if i == 1 else WH[i] for i in range(1, 8))) in re.sub(r'\s', '', TW))
+if WH:
+    cw, ch, cols, frames, px, py = int(WH[2]), int(WH[3]), int(WH[4]), int(WH[5]), float(WH[6]), float(WH[7]); wide = float(re.search(r'wide:([.\d]+)', WH[8])[1])
+    al = Image.open(R / 'runtime-text' / WH[1]).convert('RGBA').getchannel('A')
+    ok(f'wh: 시트 크기가 칸 {cw}×{ch} × {frames} 와 맞는다', al.size == (cw * cols, ch * -(-frames // cols)), al.size)
+    cell = [al.crop((i % cols * cw, i // cols * ch, i % cols * cw + cw, i // cols * ch + ch)) for i in range(frames)]
+    edge = max(max(c.crop(b).getextrema()[1] for b in ((0, 0, cw, 2), (0, ch - 2, cw, ch), (0, 0, 2, ch), (cw - 2, 0, cw, ch))) for c in cell)
+    ok('wh: 어느 칸도 가장자리에서 잘리지 않는다', edge <= 3, edge)
+    q = Image.new('RGBA', (1152, 768))
+    for k in ('back', 'front'): q.alpha_composite(Image.open(R / f'runtime-text/assets/r585/slayer-q-tornado-{k}.webp').convert('RGBA'))
+    (now, box), (was, _) = bands(al, cw, ch, cols, py - .08), bands(q.getchannel('A'), 192, 192, 6, .8)
+    ok('wh: 가는 줄이 아니라 굵은 띠다(진하게 찬 띠의 굵기가 칸 너비의 .1 넘고, 원래 Q 그림의 두 배가 넘는다)', now > .1 and now > 2 * was, dict(now=round(now, 3), was=round(was, 3)))
+    ok('wh: 낮고 굵다(칠해진 상자의 높이/너비 .95 아래)', max(box) < .95, [round(min(box), 2), round(max(box), 2)])
+    span = sorted((b[2] - b[0]) / cw for b in (c.point(lambda v: 255 if v > 90 else 0).getbbox() for c in cell))[frames // 2]
+    ok('wh: 표에 적은 그림 너비(wide)가 그림과 맞는다', abs(span - wide) < .04, [round(span, 3), wide])
+    foot = [c.point(lambda v: 255 if v > 90 else 0).getbbox()[3] / ch for c in cell]
+    ok('wh: 피웅덩이가 발 자리에 닿는다', all(-.02 < f - py < .05 for f in foot), [round(min(foot), 3), round(max(foot), 3), py])
+    step = [sum(abs(i - j) for i, j in zip(cell[k].tobytes()[::5], cell[(k + 1) % frames].tobytes()[::5])) for k in range(frames)]
+    ok('wh: 마지막 칸에서 첫 칸으로 튀지 않고(다른 칸 사이의 1.3배 안), 칸마다 돈다', step[-1] <= 1.3 * sorted(step)[frames // 2] and min(step) > .1 * sum(cell[0].tobytes()[::5]), round(step[-1] / sorted(step)[frames // 2], 2))
 
 # 7초 동안 발밑에 이는 고리: 바닥에 누운 원(화면에서 가로세로 2:1 둘레)이고, 한가운데는 비었고, 끊김 없이 되풀이된다
 PL = re.compile(r"\bpool:sheetOf\((DIR\+)?'([^']+)',(\d+),(\d+),(\d+),(\d+),([.\d]+),([.\d]+)").search(JS)

@@ -42,6 +42,12 @@ for(const hero of HEROES){try{
  const see=async(tag,want,limit)=>{const s=await p.evaluate(([want,limit])=>{const q=window.__r1811,hit=q.run(want,limit),b=q.body(),e=q.foes[0];
    return {hit,phase:b?.phase,stage:b?.finish?.stage,field:!!b?.field,hero:b?Math.hypot(b.x-player.x,b.y-player.y):null,foe:b?Math.hypot(b.x-e.x,b.y-e.y):null};},[want,limit]);
   await p.waitForTimeout(260);await p.screenshot({path:`${OUT}/${hero}-${tag}.png`});shots++;return s;};
+ // R1811b: 같은 순간을 영물 그림만 빼고 한 번 더 찍어, 달라진 화소(RGB 평균 차 15 초과)를 센다
+ const seen=async()=>{const on=await p.screenshot();await p.evaluate(()=>{const r=window.SpiritBeastRender;window.__r1811.render=r;window.SpiritBeastRender={...r,draw(){}};});await p.waitForTimeout(260);
+  const off=await p.screenshot();await p.evaluate(()=>{window.SpiritBeastRender=window.__r1811.render;});await p.waitForTimeout(120);
+  return p.evaluate(async([a,b])=>{const read=async t=>{const im=new Image();im.src='data:image/png;base64,'+t;await im.decode();const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const g=c.getContext('2d');g.drawImage(im,0,0);return g.getImageData(0,0,c.width,c.height).data;};
+   const [x,y]=[await read(a),await read(b)];let n=0;for(let i=0;i<x.length;i+=4)if((Math.abs(x[i]-y[i])+Math.abs(x[i+1]-y[i+1])+Math.abs(x[i+2]-y[i+2]))/3>15)n++;return n;},[on.toString('base64'),off.toString('base64')]);};
+ if(hero==='michaela')await p.evaluate(()=>{player.hp=maxHP()*.5;});
  let s=await see('1-arrive','b&&b.age>=.4',1);ok(s.hit&&!s.field&&s.hero<1.2,hero+' 영웅 곁 등장 '+s.hero?.toFixed(2));
  s=await see('2-blink','b&&b.field&&b.age-b.blink.at>=.06',1.2);ok(s.hit&&s.foe<2.4,hero+' 적 곁으로 블링크 '+s.foe?.toFixed(2));
  s=await see('3-echo','SpiritBeastPassive.visuals().some(v=>v.phase==="travel"&&v.age>.24)',2);ok(s.hit,hero+' 잔상');
@@ -49,11 +55,14 @@ for(const hero of HEROES){try{
  s=await see('5-flank','b&&b.sent===1&&b.flank===1&&b.age-b.blink.at>=.06',2);ok(s.hit&&s.foe<2.4,hero+' 반대편으로 블링크');
  s=await see('6-wind','b&&b.phase==="finish"&&b.finish.stage==="wind"&&b.finish.u>.8',5);ok(s.hit,hero+' 고유 스킬 준비');
  s=await see('7-dash','b&&b.phase==="finish"&&b.finish.stage==="dash"&&b.finish.u>.6',1);ok(s.hit,hero+' 고유 스킬 돌입');
- s=await see('8-strike','SpiritBeastPassive.visuals().some(v=>v.finisher&&v.age>.16)',1.2);ok(s.hit,hero+' 고유 스킬 적중');
+ s=await see('8-strike','SpiritBeastPassive.visuals().some(v=>v.finisher&&v.age>.045)',1.2);let px=await seen();ok(s.hit&&px>2500,hero+' 고유 스킬 적중 0.05초 화소 '+px);const first=px;
+ s=await see('8b-burst','SpiritBeastPassive.visuals().some(v=>v.finisher&&v.age>.26)',1);px=await seen();ok(s.hit&&px>1200,hero+' 고유 스킬 적중 0.26초 화소 '+px);console.log('화소 '+hero+' '+first+' '+px);
+ if(hero==='seoha')ok(await p.evaluate(()=>window.__STORYWORLD_DOTS_STATUS_R1153__.collect().some(r=>r.actor===window.__r1811.foes[0]&&r.list.some(x=>x.key==='warp'))),'윤서하 둔화 표시가 적 머리 위에 있음');
+ if(hero==='michaela')ok(await p.evaluate(()=>effects.some(e=>e.asset===VFX.heal)&&effects.some(e=>e.type==='text'&&/^\+\d/.test(e.text))&&player.hp>maxHP()*.5),'미카엘라 회복 문양과 숫자');
  s=await see('9-gone','!SpiritBeastPassive.visuals().length',2);ok(s.hit&&!s.phase,hero+' 사라짐');
  const end=await p.evaluate(()=>{const a=SpiritBeastPassive.inspect(),b=window.__r1811.before;return Object.fromEntries(['launches','blinks','finishers','impacts','damagingHits','misses'].map(k=>[k,a[k]-b[k]]));});
  ok(end.launches===3&&end.finishers===1&&end.misses===0&&end.impacts>=4&&end.damagingHits>=4,hero+' '+JSON.stringify(end));
 }catch(e){ok(false,hero+' STOP '+String(e?.message||e).replace(/\s+/g,' ').slice(0,300));}}
 const log=await p.evaluate(()=>Array.from(typeof errors==='undefined'?[]:errors).map(String).slice(0,3));
 ok(!errs.length&&!log.length,'페이지 오류 0 '+[...errs.slice(0,2),...log].join(' | '));
-await b.close();ok(shots===HEROES.length*9,'그림 '+shots+'장');console.log(fail?'R1811 shots FAIL '+fail:'R1811 shots PASS');process.exit(fail?1:0);
+await b.close();ok(shots===HEROES.length*10,'그림 '+shots+'장');console.log(fail?'R1811 shots FAIL '+fail:'R1811 shots PASS');process.exit(fail?1:0);

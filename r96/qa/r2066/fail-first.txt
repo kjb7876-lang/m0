@@ -1,0 +1,26 @@
+FAIL 맨 처음 준비 화면에 개발 말이 안 보임 "READ-ONLY"
+FAIL 맨 처음 화면부터 붓글씨 제목이 뜸 false
+FAIL 첫 화면을 ↑↓ 키로 고를 수 있음 ["","",""]
+FAIL pc 첫 화면이 화면을 가득 채우고 뒤 그림이 보임 {"w":0.5,"h":0.6600911458333333,"art":0,"sx":6,"ps":0}
+FAIL pc 첫 화면에 스크롤이 없음 {"w":0.5,"h":0.6600911458333333,"art":0,"sx":6,"ps":0}
+FAIL pc 첫 화면에 종이 판이 없음(그림을 가리지 않음) {"bg":"rgb(228, 218, 194)","lum":218.6,"img":true}
+FAIL pc 붓글씨 제목 그림이 크게 뜸(글은 그대로 남아 읽어 주기 됨) {"w":300,"l":353,"t":161.359375,"r":927,"b":224.359375,"vw":0.4484375,"txt":"합일몽세"}
+ok   pc 단추 여덟 개가 화면 안에서 모두 눌림 
+ok   pc 단추끼리·제목과 안 겹침 
+ok   pc 단추가 누르기 좋은 크기 
+FAIL pc 글과 단추가 왼쪽에 모여 가운데 인물을 가리지 않음 [0.49609375,0.72421875,0.49609375,0.72421875,0.72421875,0.40516357421875,0.49892578125,0.56953125]
+ok   pc 첫 화면에 개발 말이 안 보임 
+ok   pc 더 보기를 열면 함께 하기 단추 셋이 화면 안에서 눌림 
+ok   pc 다른 창으로 바뀌면 첫 화면 모습이 남지 않음 
+FAIL Enter 로 처음부터 시작 
+FAIL 흐름 예외 "Error: page.evaluate: TypeError: Cannot read properties of null (reading 'click')\n    at eval (eval at evaluate (:311:30), <anonymous>:1:45)\n    at UtilityScript.evaluate (<anonymous>:313:16)\n    at UtilityScript.<anonymous> (<anonymous>:1:44)"
+FAIL pc 불러오는 화면이 화면을 가득 채움 {"w":0.8125,"h":0.26762152777777776,"name":"마수궁 피난 거점","fs":24,"ff":"\"Nanum Myeongjo\", \"Noto Serif KR\", \"Noto Serif CJK KR\", AppleMyungjo, Batang, serif","in":true,"art":"","part":"","bar":5,"col":"rgb(30, 26, 24)"}
+FAIL pc 지역 이름이 큰 붓글씨로 뜸 {"w":0.8125,"h":0.26762152777777776,"name":"마수궁 피난 거점","fs":24,"ff":"\"Nanum Myeongjo\", \"Noto Serif KR\", \"Noto Serif CJK KR\", AppleMyungjo, Batang, serif","in":true,"art":"","part":"","bar":5,"col":"rgb(30, 26, 24)"}
+FAIL pc 그 지역 그림과 부 이름이 함께 뜸 {"w":0.8125,"h":0.26762152777777776,"name":"마수궁 피난 거점","fs":24,"ff":"\"Nanum Myeongjo\", \"Noto Serif KR\", \"Noto Serif CJK KR\", AppleMyungjo, Batang, serif","in":true,"art":"","part":"","bar":5,"col":"rgb(30, 26, 24)"}
+ok   pc 불러오는 화면에 개발 말이 안 보임 
+FAIL pc 난이도 창이 화면을 채우고 스크롤이 없음 {"w":0.8125,"h":0.6135416666666667,"ps":0}
+ok   pc 난이도 카드 셋과 입장·취소가 모두 눌리고 안 겹침 
+FAIL pc 난이도 글이 쉬운 말이고 보상이 보임 "악마화 나무의 정원 · 난이도 선택 ¦ 원하는 난이도를 고른 뒤 확인을 눌러 적용하세요. 일반 적과 보스 체력은 이전 공개판보다 66% 높습니다. 난이도별 일반 적 기본 체력과 받는 피해, 첫 클리어 포인트가 표시된 값으로 적용됩니다. 기존 지역의 난이도 변경은 현재 적 체력 비율을 보존합니다. ¦ 이지 ¦ 일반 적 기본 체력 33.2% · 받는 피해 40% ¦ 첫 클리어 +1점 ¦ 노말 ¦ 일반 적 기본 체력 41.5% · 받는 피해 100% ¦ 첫 클리어 +3점 ¦ 하드 ¦ 일반 적 기본 체력 66.4% · 받는 피해 120% ¦ 첫 클리어 +7점 ¦ 선택됨: 노말 · 첫 클리어 보상 3점 ¦ 노말 난이도로 입장 · 첫 클리어 +3점 ¦ 취소 ¦ 선택은 확인을 누를 때까지 적용되지 않습니다. 첫 클리어 "
+ok   pc 카드를 누르면 고른 난이도가 바뀜 
+ok   pc 화면 오류 0 
+R2066 browser 10/25

@@ -76,20 +76,22 @@ const BODY_SRC=/assets\/r1048\/ego\/attack-([a-z]{1,2})\.webp/,SLASH_SRC=/r1048\
 const srcOf=c=>G(()=>String(c.sourcePath||''),'');
 const sizeOf=im=>[im.naturalWidth||im.width,im.naturalHeight||im.height];
 function swap(c,im,path,frame,cell,pts){c.image=im;c.sourcePath=path;c.sourceRect=[frame*cell,0,cell,cell];c.imageSize=sizeOf(im);c.points=pts;c.immutableTint=null;c.mutable=false;c.egoDotsR1139b=true;}
+// R1788: 담묵(R1090, 채도 절반)이 이 파일보다 먼저 도는 판이 있다(감싸는 차례가 켤 때마다 다름) → 옛 몸·방벽에 이미 붙은 조각만 뗀다. 뒤에 도는 판은 r1090 표시로 막는다(R1099·R1097 과 같은 길)
+function ownInk(c){const F=G(()=>window.__STORYWORLD_INK_CHARS_R1090__?.FILTER,null)||'saturate(.5) contrast(1.08)',f=c.style?.filter;if(typeof f==='string'&&f.endsWith(F))c.style={...c.style,filter:f.slice(0,-F.length).trim()||'none'};c.r1090=true;}
 function process(cmds){if(!active()||!Array.isArray(cmds))return 0;stats.frames++;let n=0,tpl=null,top=-Infinity;
  const m=motion(),basic=basicOf(m),t=now();
  for(const c of cmds){if(!c||typeof c!=='object')continue;if(fin(c.order)&&c.order>top)top=c.order;
-  if(c.kind!=='image'||c.owner?.kind!=='hero'||c.egoDotsR1139b)continue;const s=srcOf(c);
+  if(c.kind!=='image'||c.owner?.kind!=='hero'||c.egoDotsR1139b||(c.r720Hero||c.owner.r720Hero||'ego')!=='ego')continue;/* R1788: 배치 영웅의 방벽까지 EGO 방패 그림으로 바뀌었다 */const s=srcOf(c);
   if(c.r1048==='attack'){const d=BODY_SRC.exec(s);if(!tpl&&d&&!cloneInk(c.style?.filter))tpl=c;if(!basic||!d)continue;
    const sh=sheetFor(d[1]),im=sh&&img(sh.path),q=sh&&bodyQuad(c.points,sh.flip),w=+c.sourceRect?.[2];if(!sh||!q||!(w>0))continue;if(!im){stats.noImage++;continue;}
-   swap(c,im,sh.path,bodyFrame(c.sourceRect[0]/w),FX.body.cell,q);c.owner={...c.owner,r409:true};{const f0=typeof c.style?.filter==='string'&&c.style.filter!=='none'?c.style.filter.trim():'';if(!f0.includes(FX.body.lift))c.style={...c.style,filter:(f0?f0+' ':'')+FX.body.lift};}/* 밤 맵에서 대기 몸(R1099 수묵, 같은 밝기 올림)과 밝기가 어긋나지 않게 */c.r1090=true;/* 이미 수묵풍으로 그린 그림 — R1090 담묵(채도 절반)을 또 걸면 언주색이 죽는다 */stats.body++;n++;continue;}
+   swap(c,im,sh.path,bodyFrame(c.sourceRect[0]/w),FX.body.cell,q);ownInk(c);c.owner={...c.owner,r409:true};{const f0=typeof c.style?.filter==='string'&&c.style.filter!=='none'?c.style.filter.trim():'';if(!f0.includes(FX.body.lift))c.style={...c.style,filter:(f0?f0+' ':'')+FX.body.lift};}/* 밤 맵에서 대기 몸(R1099 수묵, 같은 밝기 올림)과 밝기가 어긋나지 않게 */c.r1090=true;/* 이미 수묵풍으로 그린 그림 — R1090 담묵(채도 절반)을 또 걸면 언주색이 죽는다 */stats.body++;n++;continue;}
   if(c.r1048==='fx'&&SLASH_SRC.test(s)){if(!basic||!okPts(c.points))continue;const im=img(FX.trail.path);if(!im){stats.noImage++;continue;}
    if(/r1048s1$/.test(String(c.key||''))){c.style={...c.style,globalAlpha:0};c.egoDotsR1139b=true;n++;continue;}
    const tf=trailFrame(m?.state?.frame),[cx,cy]=centre(c.points),side=Math.abs(c.points[1][0]-c.points[0][0])*FX.trail.k,q=squareAt(cx,cy,side,!(c.points[0][0]>c.points[1][0]));if(!q)continue;
    swap(c,im,FX.trail.path,Math.max(0,tf),FX.trail.cell,q);/* R1336: R1048 베기 띠는 두 쪽(s0·s1)마다 반쪽 자르기 상자를 건다 — s1 을 끄고 s0 을 궤적 한 장으로 바꿀 때 그 상자를 물려받으면 초승달 앞쪽이 잘린다(사용자 영상 'EGO 공격 이펙트 잘림') */c.clips=[];c.style={...c.style,globalAlpha:tf<0?0:clamp(+(c.style?.globalAlpha??1),0,1)*FX.trail.alpha,globalCompositeOperation:'source-over'};stats.trail++;n++;continue;}
   if(kitShield&&BARRIER_SRC.test(s)&&okPts(c.points)&&!cloneInk(c.style?.filter)){const im=img(FX.shield.path);if(!im){stats.noImage++;continue;}
    const [cx,cy]=centre(c.points),q=squareAt(cx,cy,Math.abs(c.points[1][0]-c.points[0][0])*FX.shield.k,false);if(!q)continue;
-   swap(c,im,FX.shield.path,shieldFrame(t),FX.shield.cell,q);c.owner={...c.owner,r409:true,r350:true,r448:true};c.style={...c.style,globalAlpha:clamp(+(c.style?.globalAlpha??1)*2.2,.55,.95)};stats.shield++;n++;}}
+   swap(c,im,FX.shield.path,shieldFrame(t),FX.shield.cell,q);ownInk(c);c.owner={...c.owner,r409:true,r350:true,r448:true};c.style={...c.style,globalAlpha:clamp(+(c.style?.globalAlpha??1)*2.2,.55,.95)};stats.shield++;n++;}}
  // ④ 적중 먹 튐: 영웅 몫 명령 하나를 틀로 삼아 맨 위에 한 장
  if(impact){const f=impactFrame(impact.t0,t);if(f<0)impact=null;else{const im=img(FX.impact.path),base=tpl||cmds.find(c=>c&&c.kind==='image'&&c.owner?.kind==='hero'&&okPts(c.points));
    const pr=G(()=>project(impact.x,impact.y),null),ah=G(()=>{const h=actorHeight();return fin(h)&&h>0?h:60;},60);

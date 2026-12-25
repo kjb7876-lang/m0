@@ -10,7 +10,7 @@ r96/client-source/sin-boss-art-r463-data.js:
   vis       visible body height (source px) of each drawn art family, measured on the
             family's standing frame: actors-normalized phase-0 idle alpha box,
             R104 key poses (scaled so pose 4 = 400 px), R380 sheet visibleHeight.
-Mammon (b06/b06b) is left out on purpose (Codex owns it).
+Mammon (b06 general manager, b06b boy) was added by R2184 (user 2026-12-24 12:32Z).
 usage: python3 scripts/r463-sin-boss-art.py"""
 import json,re
 from pathlib import Path
@@ -19,7 +19,7 @@ ROOT=Path(__file__).resolve().parents[1]
 HTML=ROOT/'r96/runtime-text/index.html'
 ASSETS=ROOT/'r96/runtime-text'
 OUT=ROOT/'r96/client-source/sin-boss-art-r463-data.js'
-BOSSES={'b02-boss':'ep1b02','b03-boss':'ep1b03','b04-boss':'ep1b04','b05-boss':'ep1b05','b07-boss':'ep1b07','b08-boss':'ep1b08'}
+BOSSES={'b02-boss':'ep1b02','b03-boss':'ep1b03','b04-boss':'ep1b04','b05-boss':'ep1b05','b06-boss':'ep1b06','b06b-boss':'ep1b06b','b07-boss':'ep1b07','b08-boss':'ep1b08'}
 IDLE={'idle','move','hit','stagger','death'}
 def norm(p):return re.sub(r'^\./','',p)
 def alpha_h(path):

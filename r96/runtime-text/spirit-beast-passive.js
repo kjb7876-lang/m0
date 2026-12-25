@@ -8,8 +8,8 @@
   'use strict';
   if (window.SpiritBeastPassive) return;
 
-  const CHANCE = .0777, COOLDOWN = 7, WINDUP = .16, AFTERGLOW = .46;
-  const LIFETIME = 7, ARRIVE = .6, VOLLEY = [.85, 2.4, 3.95], FINISH = 5.4;
+  const CHANCE = .0777, COOLDOWN = 7, WINDUP = .16, AFTERGLOW = .46, FINISH_GLOW = .56;
+  const LIFETIME = 7, ARRIVE = .6, VOLLEY = [.85, 2.4, 3.95], FINISH = 5.3;
   const SHOT_SHARE = .2, FINISH_SHARE = 1 - SHOT_SHARE * VOLLEY.length;
   // A blink settles for LEAD before the beast attacks. LOST / GUARD keep it from flickering between spots.
   const LEAD = .25, SHOT_GAP = 1, BLINK_GAP = .3, LOST = .45, GUARD = 1.2, LEASH = 14, FADE = .3, LATEST = 6;
@@ -346,6 +346,15 @@
   // an already-resolved AoE so R118 won't expand it into a second splash.
   const sourceOf = v => ({kind: 'spirit-beast', spiritBeast: true, owner: 'ally', ally: true, friendly: true,
     sourceHero: v.id, casterHero: v.hero, r118Splash: true, attackId: 'spirit:' + v.serial});
+  // R1811b: the healed amount rises from the hero, and the finisher adds the game's own healing sigil at the feet.
+  function showHeal(v, healed) {
+    const p = v.owner;
+    try {
+      if (healed >= .5 && typeof floatText === 'function') floatText('+' + Math.round(healed), p.x, p.y, '#ffe3a6');
+      if (v.finisher && healed > 0 && typeof fx === 'function' && typeof VFX === 'object' && VFX?.heal)
+        fx('sigil', p.x, p.y, {asset: VFX.heal, size: 1.7, life: .8});
+    } catch (_) { /* The heal itself never depends on its art. */ }
+  }
   function impact(v, core) {
     v.phase = 'impact'; v.progress = 0; v.age = 0; v.lift = 0; v.target = core;
     stats.impacts++;
@@ -357,7 +366,11 @@
       const ok = hitEnemy(e, amount, source);
       if (ok === false || !(e.hp < before)) return;
       hits++; stats.damagingHits++;
-      if (v.hero === 'seoha' && e.hp > 0) e.r75ArveliaSlowUntil = Math.max(e.r75ArveliaSlowUntil || 0, now() + v.slow);
+      if (v.hero === 'seoha' && e.hp > 0) {
+        // R1811b: the existing broken-clock status icon over the enemy shows the slow while it lasts.
+        try { window.__STORYWORLD_DOTS_STATUS_R1153__?.mark?.(e, 'warp', v.slow); } catch (_) { /* optional art */ }
+        e.r75ArveliaSlowUntil = Math.max(e.r75ArveliaSlowUntil || 0, now() + v.slow);
+      }
     }
     dealing = true;
     try {
@@ -370,7 +383,11 @@
       }
       if (hits && v.hero === 'michaela' && scene() === v.scene && current() === v.owner && v.owner.hp > 0 && typeof maxHP === 'function') {
         const max = maxHP();
-        if (Number.isFinite(max) && max > v.owner.hp) v.owner.hp = Math.min(max, v.owner.hp + Math.min(max * .025 * v.share, v.damage * .16));
+        if (Number.isFinite(max) && max > v.owner.hp) {
+          const before = v.owner.hp;
+          v.owner.hp = Math.min(max, before + Math.min(max * .025 * v.share, v.damage * .16));
+          showHeal(v, v.owner.hp - before);
+        }
       }
     } finally { dealing = false; }
     // A single audible contact even when all eight targets take damage.
@@ -379,7 +396,7 @@
   function advance(v, dt) {
     v.age += dt;
     if (v.phase === 'impact') {
-      v.progress = Math.min(1, v.age / AFTERGLOW);
+      v.progress = Math.min(1, v.age / (v.finisher ? FINISH_GLOW : AFTERGLOW));
       return v.progress < 1;
     }
     if (v.age <= WINDUP) return true;
@@ -431,7 +448,10 @@
       dx: c.dx, dy: c.dy, radius: c.spec.radius * f.move.reach, damage: c.damage * share, share, slow: f.move.slow,
       owner: c.owner, scene: c.scene};
     f.pulses++;
-    live.unshift(v);
+    // Drawn over the beast's own body. Only the newest burst of a volley may cover the struck bodies.
+    if (f.burst) f.burst.stale = true;
+    f.burst = v;
+    live.push(v);
     impact(v, core);
     if (f.pulses === 1) for (const e of c.scene.enemies)
       if (positioned(e) && (hitX(e) - v.x) ** 2 + (hitY(e) - v.y) ** 2 <= (v.radius + radius(e)) ** 2) f.struck.add(e);

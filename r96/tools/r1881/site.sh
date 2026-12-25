@@ -1,0 +1,3 @@
+#!/bin/bash
+# site.sh <자산…> : 목록 맞추기(sync) → 게임 짓기 → 시험 서버(4419) 갈아 끼우기. 기록은 /tmp/bk/site.log
+cd /home/user/m0; { date -u; python3 scripts/sync-r99.py $(for a in "$@"; do case $a in *.glb) echo assets/r1590/$(basename $a);; *) echo $a;; esac; done) && rm -rf /tmp/site-old && mv r96/hospital-three-pc/site /tmp/site-old && python3 scripts/build-r96.py | tail -3 && git checkout HEAD -- r96/build-result.json && rm -rf /tmp/srv9/m0.new /tmp/srv9/m0.old && cp -al r96/hospital-three-pc/site /tmp/srv9/m0.new && mv /tmp/srv9/m0 /tmp/srv9/m0.old && mv /tmp/srv9/m0.new /tmp/srv9/m0 && rm -rf /tmp/srv9/m0.old && echo SITE_OK; date -u; } > /tmp/bk/site.log 2>&1
