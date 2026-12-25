@@ -72,7 +72,7 @@ class Zone:
     def solid(s,x0,y0,x1,y1): s.d['solid'].append([round(v,2) for v in(x0,y0,x1,y1)]);return s
     def line(s,color,w,a,pts,tip=0,n=6): s.d['line'].append([color,round(w,3),a,[round(v,2) for p in cr(pts,n) for v in p]]+([tip] if tip else []));return s
     def beam(s,color,w,a,pts,tip=0,n=6): s.d.setdefault('beam',[]).append([color,round(w,3),a,[round(v,2) for p in cr(pts,n) for v in p]]+([tip] if tip else []));return s
-    def flow(s,path,color,w,a,pts,speed=.05,n=8,solid=0,fade=0): s.d.setdefault('flow',[]).append([path,color,round(w,3),a,[round(v,2) for p in cr(pts,n) for v in p],speed]+([1 if solid else 0,fade] if fade else [1] if solid else []));return s
+    def flow(s,path,color,w,a,pts,speed=.05,n=8,solid=0,fade=0,tip=0): s.d.setdefault('flow',[]).append([path,color,round(w,3),a,[round(v,2) for p in cr(pts,n) for v in p],speed]+([1 if solid else 0,fade,tip] if tip else [1 if solid else 0,fade] if fade else [1] if solid else []));return s
     def wall(s,path,x0,y0,x1,y1): s.d.setdefault('walls',[]).append([path,round(x0,2),round(y0,2),round(x1,2),round(y1,2)]);return s
     def decal(s,path,x0,y0,x1,y1,**o): s.d['decal'].append([path,round(x0,2),round(y0,2),round(x1,2),round(y1,2)]+([o] if o else []));return s
     def shade(s,x0,y0,x1,y1,a=1): s.d['shade'].append([round(v,2) for v in(x0,y0,x1,y1)]+([a] if a!=1 else []));return s

@@ -34,6 +34,12 @@ def ribbon(M,R,names,w0=.044,twist=1.7,side=1.,tag='rib',phase=0.):
     for i in range(k):
         for e in (-1,0,1):P.append(C[i]+ax[i]*e*w[i]*.5+nn[i]*(.0055*(1-abs(e))));U.append(uv('rib',.5+.5*e,q[i]));W.append(wt(t[i]))
     P=np.array(P);F=quads(k,3);N=normals(P,F);M.add(P,F,np.array(U),W,N,tag=tag)
+def strand(M,R,names,r0,phase=0.):
+    """방의 검은 줄과 같은 가는 끈: 손목에서 끝으로 갈수록 가늘어진다"""
+    J=R.J;n=len(names);pts=np.array([J[b] for b in names]+[R.T[names[-1]]]);k=3*n+1;t=np.linspace(0,n,k);i=np.clip(t.astype(int),0,n-1);f=(t-i)[:,None];C=pts[i]*(1-f)+pts[i+1]*f;d=nz(pts[-1]-pts[0]);x=nz(np.cross(d,[0,1,0.]));y=np.cross(x,d);q=t/n;C=C+x*(.012*np.sin(q*7+phase)*np.minimum(1,q*5))[:,None]+y*(.014*np.sin(q*5+1.3+phase)*q)[:,None]
+    def wt(e):
+        s=np.clip(e*n-.5,0,n-1.);a=int(s);b=min(a+1,n-1);g=float(smooth(s-a));return {names[a]:1-g,names[b]:g} if b>a and g>.01 else {names[a]:1.}
+    tube(M,C,r0*np.interp(q,[0,.06,.5,.85,1],[.9,1.,.88,.62,.18]),wt,'rope',5,'rib',(0,1))
 def build(R):
     """(P,N,UV,무게,F,꼬리표)"""
     M=Mesh();J=R.J;an={}
@@ -45,7 +51,7 @@ def build(R):
         for q in (-1,1):
             a=np.linspace(-.4,2*np.pi-1.2,13);C=c+np.outer(np.cos(a)*.019+.017,e*q)+np.outer(np.sin(a)*.013,d)+np.outer(.006*np.sin(a*.5),o);tube(M,C,np.interp(a,[-.4,1,4,5.2],[.007,.0085,.0085,.006]),W,'rope',5,'knot',(.2,.7))
         C=c+np.outer(np.linspace(-.019,.019,6),d+e*.35);tube(M,C,[.004,.0125,.0155,.0155,.0125,.004],W,'rope',7,'knot',(.1,.4))
-        for q in range(2):ribbon(M,R,[f'cd{k}{q}{j}' for j in range(5)],.046-.006*q,1.5+.7*q,s*(1 if q else -1),phase=1.7*q+(.6 if s>0 else 0))
+        for q in range(2):strand(M,R,[f'cd{k}{q}{j}' for j in range(5)],.0098-.0012*q,phase=1.7*q+(.6 if s>0 else 0))
     # 바늘: 뿌리와 끝, 두 뼈 사이에서 늘어난다
     a,b=J['ndl'],J['ndt'];q=np.array([0,.05,.16,.4,.7,.9,1.]);C=a+np.outer(q,b-a);tube(M,C,[.006,.019,.0225,.0205,.0155,.0088,.0010],lambda t:(lambda e:{'ndl':1-e,'ndt':e} if 0<e<1 else {'ndl':1.} if e<=0 else {'ndt':1.})(float(np.interp(t*6,range(7),q))),'ndl',6,'ndl')
     P,N,U,_,W,F=M.arrays();T=np.empty(len(P),object)

@@ -13,7 +13,9 @@ def times(d):
     for x in json.load(open(f'{W}{d}/log.json'))['log']:
         if isinstance(x[1],str):
             cur=x[1] if x[1] not in ev else x[1]+'2';ev[cur]=x[0];continue
-        if len(x)>8 and x[8] and cur in('atkA','atkB') and cur not in wu:wu[cur]=x[8];ps[cur]=x[7]
+        if len(x)>8 and x[8] and cur in('atkA','atkB') and cur not in wu:
+            wu[cur]=x[8];ps[cur]=x[7]
+            if x[6] is not None and x[0]-x[6]>ev[cur]+.05:ev[cur]=round(x[0]-x[6],3)      # 시킨 때보다 늦게 시작한 공격(25번 옆): 정말 시작한 때를 쓴다
     return ev,wu,ps
 def near(ds,t):
     """ds 폴더 모두에 있는 그림 중 t 초에 가장 가까운 번호"""
@@ -76,7 +78,7 @@ def video(n,o,still=None):
     c=C[n];ev,wu,ps=times(f'p{n}_3s');ef,wf,pf=times(f'p{n}_3f');nm=dict(atk1=c['a1'],atk2=c['a2']);a,b=ev['atkA'],ev['atkB'];D=ev['die'];s,f=c['s'],c['f'];ws,wf_=(s[2]-s[0])+40,(f[2]-f[0])+110
     mid=lambda x,w,y1:[round(x-w/2),round(y1-w*.75)];x0,y0=mid((s[0]+s[2])/2,ws,s[3]+8);xw,yw=mid((s[0]+s[2])/2-10,ws+90,s[3]+30);dx=c.get('sx',{}).get('die',(0,0))[0];fx,fy=mid((f[0]+f[2])/2+10,wf_,f[3]+14)
     e=dict(SRC=[[f'p{n}_2s','지금 2D'],[f'p{n}_3s','새 3D']],CAP=[[0,'서 있기'],[ev['walk'],c['go']],[a,nm[ps['atkA']]],[b,nm[ps['atkB']]],[ev['hitB'],'맞음'],[ev['cast'],c['cast']],[ev['turn'],'돌아서기'],[D,'쓰러짐']],WIN=[[0,xw,yw,ws+90],[1.7,xw,yw,ws+90],[2.8,x0,y0,ws],[ev['turn'],x0,y0,ws],[ev['turn']+.7,x0+dx,y0,ws],[22,x0+dx,y0,ws]],
-     SL=[[round(a+wa_,2),round(a+wa_+.62,2),2] for wa_ in[wu['atkA']-.12]]+[[round(b+wu['atkB']-.5,2),round(min(b+wu['atkB']+.12,6.25),2),3],[ev['hitB'],round(ev['hitB']+.3,2),4],[round(ev['cast']+.85,2),round(ev['cast']+1.45,2),5],[round(D+.2,2),round(D+1.3,2),7]],
+     SL=[[round(a+wa_,2),round(a+wa_+.62,2),2] for wa_ in[wu['atkA']-.12]]+[[round(b+wu['atkB']-.5,2),round(min(b+wu['atkB']+.12,6.25),2),3] if b+wu['atkB']<6.3 else [round(b+wu['atkB']-.35,2),round(b+wu['atkB']+.2,2),3],[ev['hitB'],round(ev['hitB']+.3,2),4],[round(ev['cast']+.85,2),round(ev['cast']+1.45,2),5],[round(D+.2,2),round(D+1.3,2),7]],
      EXTRA=dict(src=[[f'p{n}_2f','지금 2D'],[f'p{n}_3f','새 3D']],win=[fx,fy,wf_],seg=[[.5,2.6,0,'앞에서 본 '+nm[pf['atkA']]],[round(ef['atkA']+wf['atkA']-.14,2),round(ef['atkA']+wf['atkA']+.5,2),1,'앞에서 본 '+nm[pf['atkA']]],[3.4,5.7,0,'뒤에서 본 '+nm[pf['atkB']]],[round(ef['atkB']+wf['atkB']-.5,2),round(min(ef['atkB']+wf['atkB']+.1,4.75),2),1,'뒤에서 본 '+nm[pf['atkB']]],[6.2,9.4,0,'앞에서 본 쓰러짐'],[6.6,7.7,1,'앞에서 본 쓰러짐']]))
     v=f'{o}/vid';os.makedirs(v,exist_ok=True)
     for q in('lab.mjs','cut4.py'):shutil.copy(f'/tmp/b2/pack/{q}',v)

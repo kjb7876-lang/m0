@@ -7,11 +7,12 @@
 //  · 색: 몸(R764 Dots 시트·엔진 4자세·죽음 시트)을 그리는 동안만 회백색으로(grayscale·brightness·contrast — 3D 기록기가 받는 필터만).
 //    본체의 호박색 눈빛·보라 핵이 사라져 '형체 없는 안개'로 읽힌다. 본체만의 겹 잔상(R760 1겹)도 뗀다.
 //  · 실: 몸에서 둘레 주민(잠식된 주민 몹) 가장 가까운 여섯에게 가는 실이 흔들리며 이어진다(정본 34장 "보이지 않는 실").
+//  · R1655: 기믹 '당겨진 실'의 장승이 서 있으면 그쪽으로도 한 가닥 잇고(조종하는 힘이 묶인 자리), 끊긴 뒤 빈틈 동안에는 실을 그리지 않는다.
 //  · 자막: 처음 모습을 드러낼 때·쓰러질 때 짧은 토스트(정본 문장은 고치지 않음, 게임 안내 글).
 //  판정·피해·체력·AI·패턴·효과음 종류는 그대로. 끄기: localStorage['storyworld.r981.puppet']='{"on":false}'. 점검: window.__STORYWORLD_PUPPET_R981__.inspect()
 (()=>{'use strict';
 if(window.__STORYWORLD_PUPPET_R981__)return;
-const REV='R981-puppet-1',KEY='storyworld.r981.puppet',ZONE='last302',NID='mb-last302-v31231';
+const REV='R981-puppet-2',KEY='storyworld.r981.puppet',ZONE='last302',NID='mb-last302-v31231';
 const NAME='꼭두각시 실안개',OLD=/검은 안개 심장 · 불면의 기억|검은 안개 심장|불면의 기억/;
 const FILTER='grayscale(1) brightness(1.22) contrast(.9)';
 const CAP_IN=NAME+' — 주민들을 끌던 보이지 않는 실이 한데 엉긴 안개다.',CAP_OUT='실이 끊기자 안개가 흩어져 포구 너머로 흘러간다.';
@@ -48,15 +49,17 @@ function tinted(fn,self,args){const c=typeof ctx!=='undefined'?ctx:null;if(!c||t
 // ── 실: 몸 → 둘레 주민 어깨 ──
 const VILLAGER=/^l302-e[13]$/;
 function tileLen(e){try{const a=project(e.x,e.y),b=project(e.x+1,e.y+1),d=Math.hypot(b.x-a.x,b.y-a.y);if(d>1e-3&&fin(d))return clamp(d,4,400);}catch(_){}return 32;}
-function threads(e){if(typeof project!=='function'||typeof ctx==='undefined'||!ctx||!(e.hp>0)||e.spawnState==='hidden')return 0;
+function threads(e){if(typeof project!=='function'||typeof ctx==='undefined'||!ctx||!(e.hp>0)||e.spawnState==='hidden'||+e.r1640Open>T())return 0;
  const list=Array.isArray(room?.enemies)?room.enemies:[];const near=[];
  for(const v of list){if(!v||v===e||!(v.hp>0)||v.boss||v.midboss||v.spawnState==='hidden'||!VILLAGER.test(String(v.nativeId||'')))continue;
   const d=Math.hypot(v.x-e.x,v.y-e.y);if(fin(d)&&d<=10)near.push([d,v]);}
- if(!near.length)return 0;near.sort((a,b)=>a[0]-b[0]);
+ near.sort((a,b)=>a[0]-b[0]);near.splice(6);
+ try{for(const s of window.__STORYWORLD_BOSS_GIMMICK_R1640__?.active?.()?.spots||[])if(!s.done&&fin(s.x)&&fin(s.y))near.push([Math.hypot(s.x-e.x,s.y-e.y),{...s,id:'post'}]);}catch(_){}
+ if(!near.length)return 0;
  const q=project(e.x,e.y),tl=tileLen(e),t=T();if(!fin(q?.x)||!fin(q?.y))return 0;
  const sx=q.x,sy=q.y-tl*1.45;let n=0;
  ctx.save();try{ctx.lineCap='round';
-  for(const [d,v] of near.slice(0,6)){const p=project(v.x,v.y);if(!fin(p?.x)||!fin(p?.y))continue;const ex=p.x,ey=p.y-tl*.95;
+  for(const [d,v] of near){const p=project(v.x,v.y);if(!fin(p?.x)||!fin(p?.y))continue;const ex=p.x,ey=p.y-tl*.95;
    const seed=(String(v.id||'').length*7+n*13)%17,wob=Math.sin(t*1.7+seed)*tl*.18,sag=clamp(Math.hypot(ex-sx,ey-sy)*.12,2,90);
    const mx=(sx+ex)/2+wob,my=(sy+ey)/2+sag;const a=clamp(.42-d*.025+.08*Math.sin(t*2.3+seed),.12,.5);
    ctx.globalAlpha=a;ctx.strokeStyle='rgba(232,226,212,1)';ctx.lineWidth=clamp(tl*.035,1,2.4);

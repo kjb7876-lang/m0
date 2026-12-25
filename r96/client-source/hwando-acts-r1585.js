@@ -14,7 +14,7 @@ let on=G(()=>localStorage.getItem(KEY),null)!=='off';{const m=/[?&]acts85=([01])
 
 // ── 동작표 ── 몸 기준 +x 왼쪽, +y 위, +z 겨눈 쪽. 길이 m, 각 [왼쪽으로 돌기, 숙이기, 왼쪽 기울기]°. pel [왼쪽, 낮춤, 앞], at 오른 어깨에서 본 칼자루, dir 칼날, spine 칼등, pole 오른 팔꿈치,
 //  hand 왼 어깨에서 본 빈 왼손, grab 1 왼손이 칼집을 쥠, pair 1 두 손으로 칼자루, stow 1 칼이 칼집 축에 놓임(out 입구에서 뽑힌 길이), loose 1 칼날 지키기를 쉼, pair 1 에서 palm 은 왼손이 받칠 칼 위 자리(오른주먹에서 칼끝 쪽 m), plant 1 칼자루가 fix(발밑에서 본 자리)에 머묾.
-const SHEATH=[.55,-.1,-1],GUARD={pel:[0,.06,.008],p:[13,2,0],c:[6,6,0],h:[0,3,0],at:[.06,-.35,.29],dir:[.22,.78,.60],spine:[0,1,0],pole:[-.5,-.6,-.6],hand:[.1,-.3,.1],poleL:SHEATH,grab:1,pair:0,stow:0,out:0,loose:0,palm:-.102,plant:0,fix:[-.30,.88,.42]};
+const SHEATH=[.55,-.1,-1],GUARD={pel:[0,.06,.008],p:[13,2,0],c:[6,6,0],h:[0,3,0],at:[.06,-.35,.29],dir:[.22,.78,.60],spine:[0,1,0],pole:[-.5,-.6,-.6],hand:[.1,-.3,.1],poleL:SHEATH,grab:1,pair:0,stow:0,out:0,loose:0,palm:-.102,plant:0,fix:[-.30,.88,.42],drop:0};
 // 자세 줄: 앞 줄에서 바뀐 것만 적는다. via = 멈추지 않고 지나감
 const keys=(...L)=>{let p=GUARD;return L.map(([t,o,via])=>(p={...p,...o,t,via:!!via}));};
 // 이미 다듬은 베기의 팔 자세(닿은 순간). 베기에서 자세로 이어 갈 때 첫 줄로 쓴다
@@ -51,13 +51,14 @@ const ACTS={
  d:{lock:0,len:9,stand:true/* 발은 선 자세처럼: 몸이 제자리로 물러나는 동안 붙박여 있으면 다리가 늘어나 골반이 11cm 끌려 내려갔다 */,phases:[{to:9,pace:34,keys:keys([0,{pel:[0,.13,-.05],p:[4,4,0],c:[2,8,0],h:[0,6,0],at:[-.14,.02,.27],dir:[.95,.10,.28],spine:[.28,0,-.96],pole:[-.8,-.5,0],grab:0,pair:1,palm:.46,loose:.4}],[.30,{pel:[0,.12,-.04]}],[9,{}])}],
   feet:[{k:'R',t0:0,t1:.09,x:-.15,z:.32,yaw:-6,h:.03},{k:'L',t0:.05,t1:.15,x:.21,z:-.20,yaw:42,h:.03}]},
  // 쓰러짐: 젖혀졌다가 무릎이 꺾이고, 칼을 땅에 짚어 버티다가 한 무릎을 꿇은 채 고개가 떨어진다. 게임 시간은 멈춰 있어 실제 시간으로 흐른다(clock)
- x:{lock:0,len:1e9,phases:[{to:1e9,pace:13,keys:keys([0,{pel:[0,.08,-.09],p:[-4,-7,0],c:[-14,-15,5],h:[0,-12,2],at:[-.10,-.30,.24],dir:[-.15,.35,.92],pole:[-.6,-.6,-.4],hand:[.22,-.30,.10],poleL:[.7,-.4,-.6],grab:0,loose:.3}],
-   [.16,{pel:[0,.12,-.08]}],[.36,{pel:[.01,.27,.02],p:[0,12,0],c:[4,24,3],h:[0,12,0],at:[-.06,-.14,.40],dir:[-.08,-.80,.60],spine:[0,.6,.8],plant:.5,loose:1},1],[.56,{pel:[.01,.375,-.02],p:[2,9,0],c:[6,20,3],h:[2,14,2],dir:[.06,-.90,.43],plant:1}],
-   [.72,{pel:[.01,.39,-.02],c:[7,25,4],h:[3,18,3]}],[1.7,{pel:[.01,.395,-.015],p:[3,12,1],c:[10,36,6],h:[8,34,7],hand:[.10,-.42,.10]}],[2.4,{h:[9,36,8]}],[1e9,{}])}],
-  feet:[{k:'L',t0:.12,t1:.40,x:.13,z:-.44,yaw:8,h:.05,heel:62},{k:'R',t0:.26,t1:.46,x:-.15,z:.24,yaw:-6,h:.03}]},
+ x:{lock:0,len:1e9,phases:[{to:1e9,pace:13,keys:keys([0,{pel:[0,.08,-.09],p:[-4,-7,0],c:[-14,-15,5],h:[0,-12,2],at:[-.06,-.32,.27],dir:[.35,.55,.76],pole:[-.6,-.6,-.4],hand:[.10,-.36,.16],poleL:[.7,-.4,-.6],grab:0,loose:.3}],
+   [.16,{pel:[0,.12,-.08],at:[-.06,-.26,.33],dir:[.80,.10,.58],hand:[-.06,-.40,.20],loose:1},1],[.27,{pel:[.01,.20,-.02],p:[0,4,0],c:[-3,8,4],h:[0,2,1],at:[-.08,-.18,.38],dir:[.62,-.52,.58],spine:[-.2,.2,-.9],hand:[-.12,-.38,.19],plant:.2},1],[.38,{pel:[.01,.29,.02],p:[0,12,0],c:[4,24,3],h:[0,12,0],at:[-.06,-.14,.40],dir:[.20,-.86,.47],spine:[-.1,.45,-.9],plant:.7},1],[.52,{pel:[.01,.375,-.02],p:[2,9,0],c:[6,20,3],h:[2,14,2],dir:[.05,-.93,.36],plant:1}],
+   [.72,{pel:[.01,.39,-.02],c:[7,25,4],h:[3,18,3]}],[.92,{pel:[.02,.395,-.01],p:[3,13,2],c:[9,34,7],h:[8,32,8],hand:[-.12,-.38,.17]},1],
+   [.96,{drop:1}],[1.39,{pel:[.30,.672,.10],p:[-38,46,82],c:[-46,56,86],h:[-50,50,78],at:[.12,-.24,.34],pole:[-.3,.4,-.6],hand:[.38,.06,.24],poleL:[.2,.3,-.9],plant:0},1],[1.47,{pel:[.31,.652,.11],c:[-47,54,84],h:[-52,46,75]}],[1.6,{pel:[.31,.666,.11],c:[-46,57,87],h:[-50,53,80]}],[1e9,{}])}],
+  feet:[{k:'L',t0:.12,t1:.40,x:.13,z:-.44,yaw:8,h:.05,heel:62},{k:'R',t0:.26,t1:.46,x:-.15,z:.24,yaw:-6,h:.03},{k:'R',t0:1.02,t1:1.36,x:-.12,z:-.30,yaw:-10,h:.04,heel:62},{k:'L',t0:.92,t1:1.2,x:.06,z:-.68,yaw:10,h:.02,heel:62}]},
  // 되살아남: 짚은 칼을 밀며 일어선다
- u:{lock:.2,len:.85,phases:[{to:.85,pace:14,keys:keys([0,{pel:[.01,.36,.0],p:[3,14,1],c:[8,34,4],h:[4,16,3],at:[-.06,-.14,.40],dir:[.06,-.90,.43],spine:[0,.6,.8],pole:[-.6,-.6,-.4],hand:[.10,-.40,.14],poleL:[.7,-.4,-.6],grab:0,plant:1,loose:1}],[.18,{pel:[0,.28,.06],c:[8,38,3],h:[4,8,2]}],[.40,{pel:[0,.12,.03],p:[8,8,0],c:[10,16,1],h:[2,2,0],plant:0,at:[-.02,-.34,.34],dir:[.10,-.30,.95],grab:.5},1],[.85,GUARD])}],
-  feet:[{k:'L',t0:.10,t1:.34,x:.20,z:-.11,yaw:38,h:.07},{k:'R',t0:.36,t1:.50,x:-.12,z:.28,yaw:-3,h:.03}]}
+ u:{lock:.2,len:.85,base:{L:[.13,-.44,8,62,.2],R:[-.15,.24,-6]},phases:[{to:.85,pace:14,keys:keys([0,{pel:[.01,.36,.0],p:[3,14,1],c:[8,34,4],h:[4,16,3],at:[-.06,-.14,.40],dir:[.06,-.90,.43],spine:[0,.6,.8],pole:[-.6,-.6,-.4],hand:[.10,-.40,.14],poleL:[.7,-.4,-.6],grab:0,plant:1,loose:1}],[.18,{pel:[0,.28,.06],c:[8,38,3],h:[4,8,2]}],[.40,{pel:[0,.12,.03],p:[8,8,0],c:[10,16,1],h:[2,2,0],plant:0,at:[-.02,-.34,.34],dir:[.10,-.30,.95],grab:.5},1],[.85,GUARD])}],
+  feet:[{k:'L',t0:.20,t1:.42,x:.20,z:-.11,yaw:38,h:.07},{k:'R',t0:.36,t1:.50,x:-.12,z:.28,yaw:-3,h:.03}]}
 };
 // 유영보 둘째 판: 뛴 자리 가까이에 보스가 있으면 게임이 .46초부터 .07초마다 일곱 번 벤다(R975) → 몸을 보스 쪽으로 돌려 좌우로 일곱 번, 끝은 두 손으로 내려친다
 const E7_CUTS=[['sweep',.483,1.486,57.5],['backsweep',.542,1.275,52.2],['sweep',.632,1.259,30.8],['backsweep',.697,1.503,52.3],['sweep',.764,1.1,40.1],['backsweep',.832,1.508,63.7]];
@@ -96,7 +97,7 @@ function start(name,p,now,r){stats.casts[name]=(stats.casts[name]||0)+1;const A=
 function update(){const p=G(()=>player,null),now=clock();if(!p||!fin(now))return null;if(was&&was.now===now&&was.p===p&&was.hp===p.hp&&was.guard===!!p.guard)return p;
  if(p.hero!=='hwando'){act=slide=rest=null;down=false;M=memory();was={p,now};return null;}
  const old=was&&was.p===p&&now>=was.now&&now-was.now<.3?was:null,dt=old?now-old.now:0,jump=old?[p.x-old.x,p.y-old.y]:[0,0],leapt=Math.hypot(...jump)>LEAP&&Math.hypot(...jump)<9,n=sense(M,snapshot(p,now-extra)),alive=p.hp>0;
- if(!alive){if(!down&&old){slide=null;start('x',p,now,{stay:true});}down=true;}else if(down){down=false;if(act&&act.name==='x')start('u',p,now,{stay:true});}
+ if(!alive){if(!down&&old)start('x',p,now,{stay:true});down=true;}else if(down){down=false;if(act&&act.name==='x')start('u',p,now,{stay:true});}
  else if(n){const r=n==='f'?{yaw:leapt?Math.atan2(jump[0],jump[1]):NaN}:record(p,now-extra)||{};if(!fin(r.yaw)&&n!=='f')r.yaw=aimYaw();start(n,p,now,r);}
  else if(p.guard&&!(act&&act.name!=='d')&&!p.moving){if(!act)start('d',p,now,{stay:!!rest});}else if(act&&act.name==='d'&&(!p.guard||p.moving))act=null;
  if(act&&(act.p!==p||now<act.at-1e-6||!alive&&act.name!=='x'))act=null;
@@ -122,6 +123,6 @@ function current(x){try{const p=update();if(!p)return null;if(!act){if(rest&&(re
   if(act.stay&&!act.run)more=wrap(act.from-x.base);/* 쓰러질 때·일어날 때는 보던 쪽 그대로 */else if(act.run||act.face===null&&!act.boss)more=wrap(x.extra)*Math.exp(-14*dt);/* 달리는 중이거나 겨눈 쪽이 없으면 게임이 정한 방향으로 */
   else{let face=act.face;if(act.boss&&t>.15){const e=act.boss;act.goal=Math.atan2(e.x-p.x,e.y-p.y);if(act.turn===undefined){act.turn=t;act.face0=face;}face=act.face0+turned(t);}
    const by=wrap(face-act.from);if(act.in===undefined){act.in=TURN(by,act.name);act.lag=LAG(by,act.name);t=T-act.lag;}more=wrap(act.from+by*smooth(0,act.in,T)-x.base)+spin(t);}
-  return {id:act.id,tau:t,extra:more,yawAt:act.run?null:A.yaw?spin:act.boss?turned:null,feet:A.feet,stand:!!A.stand,gap:A.gap,...pick(A,t,act.id)};}catch(e){fail(e);act=null;return null;}}
-window.__STORYWORLD_HWANDO_ACTS_R1585__=Object.freeze({revision:REV,current,clock,drift:()=>{try{return on&&update()?drift():null;}catch(e){fail(e);return null;}},/* 달리다 뛴 것인가: 그러면 다리는 게임 빠르기로 그냥 달린다 */gliding:()=>!!(on&&slide&&slide.run),on:()=>on,set:v=>{on=!!v;G(()=>localStorage.setItem(KEY,on?'on':'off'));act=slide=rest=null;return on;},pure:Object.freeze({sense,memory,pick,curve,ACTS,keys,ARMS,CHOPPED,GUARD}),inspect:()=>({revision:REV,on,...stats,act:act&&{id:act.id,name:act.name,at:act.at,face:act.face},lastError})});
+  return {id:act.id,tau:t,extra:more,yawAt:act.run?null:A.yaw?spin:act.boss?turned:null,feet:A.feet,base:A.base,stand:!!A.stand,gap:A.gap,...pick(A,t,act.id)};}catch(e){fail(e);act=null;return null;}}
+window.__STORYWORLD_HWANDO_ACTS_R1585__=Object.freeze({revision:REV,current,clock,drift:()=>{try{return on&&update()?drift():null;}catch(e){fail(e);return null;}},/* 달리다 뛴 것인가: 그러면 다리는 게임 빠르기로 그냥 달린다 */gliding:()=>!!(on&&slide&&slide.run),on:()=>on,get falls(){return on;},set:v=>{on=!!v;G(()=>localStorage.setItem(KEY,on?'on':'off'));act=slide=rest=null;return on;},pure:Object.freeze({sense,memory,pick,curve,ACTS,keys,ARMS,CHOPPED,GUARD}),inspect:()=>({revision:REV,on,...stats,act:act&&{id:act.id,name:act.name,at:act.at,face:act.face},lastError})});
 })();

@@ -76,7 +76,7 @@ def sides(s,W,K,x,cover_=.58,skip=()):
             if b[2]-b[0]>=2.4:s.fill(b,M,cover=cover_ if min(w,h)>8 else .42,cap=5)
 # ── 성 안에 소환된 의목사: 두 몽세가 한 줄로 맞붙은 성 ─────────────────────────────
 def hando01():
-    s=Auto('hando01','p6a',31,most={**MOSTW,**MOSTK,'c_gate':1,'c_seats':1,'c_plan':1,'c_core':1},cap=0x3c4048,**HAN,tone={'floor':[1.50,1.48,1.50],'wall':[1.46,1.42,1.42],'cap':[1,1,1.05]});z=s.z
+    s=Auto('hando01','p6a',31,most={**MOSTW,**MOSTK,'c_gate':1,'c_seats':1,'c_plan':1,'c_core':1},cap=0x3c4048,**HAN,hue=[.99,.95,1.42],split={'x':XS,'soft':1.4,'a':[1.0,1.0,1.0],'b':[1.0,.85,.46]},tone={'floor':[1.50,1.48,1.50],'wall':[1.46,1.42,1.42],'cap':[1,1,1.05]});z=s.z
     for x,y in((45,110),(46.5,110),(45,111),(47.6,111)):s.keep.append((x,y,1.4))
     cover(s,'p6-jeon',lambda x,y:x>=XS,color=0xfff0dc);seam(s,XS);z.wall(A+'p6-w-seam.webp',41.9,0,46.7,111.6);z.wall(A+'p6-w-han.webp',XS,0,99,120)
     # 두 창문 너머의 하늘이 서로 전혀 달랐다
@@ -95,7 +95,7 @@ def hando01():
     fillin(s,XS,[[('v_table',0,0),glow_pt(2.0,.30,GD)],[('v_wheel',0,0)],[('v_armor',-1.1,0),('v_armor',1.1,0)],[('v_rack',0,0)],[('v_lantern',0,0),glow_pt(2.0,.34,GD)]],[[('k_dol',0,0),('k_sot',1.5,-.4)],[('k_buk',0,0)],[('k_jar',0,0),('k_lant',1.4,.1),glow_pt(2.0,.34,CK)],[('k_haetae',0,0)],[('k_spear',0,0)],[('k_dol',0,0)]],WS,KS,n_=7);return s
 # ── 두 주인의 각성: 함락된 성, 양쪽으로 나뉘어 봉인을 푼다 ───────────────────────────
 def hando02():
-    s=Auto('hando02','p6b',32,most={'c_gateb':1,'c_ped':1,'c_seal':8,'c_tower':3,'c_barr':9,'c_rubw':18,'c_rubk':18,'v_armor':3,'v_knight':1,'v_rack':4,'v_lantern':8,'k_lant':8,'k_spear':4,'k_jar':3,'k_jang':1,'k_haetae':2,'v_tap':3,'k_tal':2,'c_winw':4,'c_wink':4,'k_buk':1,'v_wheel':2},cap=0x34343a,**HAN,tone={'floor':[1.56,1.46,1.38],'wall':[1.40,1.32,1.24],'cap':[1,.98,.96]});z=s.z;X=44
+    s=Auto('hando02','p6b',32,most={'c_gateb':1,'c_ped':1,'c_seal':8,'c_tower':3,'c_barr':9,'c_rubw':18,'c_rubk':18,'v_armor':3,'v_knight':1,'v_rack':4,'v_lantern':8,'k_lant':8,'k_spear':4,'k_jar':3,'k_jang':1,'k_haetae':2,'v_tap':3,'k_tal':2,'c_winw':4,'c_wink':4,'k_buk':1,'v_wheel':2},cap=0x34343a,**HAN,hue=[1.16, 0.96, 0.92],tone={'floor':[1.56,1.46,1.38],'wall':[1.40,1.32,1.24],'cap':[1,.98,.96]});z=s.z;X=44
     for x,y in((17,106.3),(70,106.3),(45,111),(47.6,111)):s.keep.append((x,y,1.5))
     z.wall(A+'p6-w-seam.webp',36.5,29,51.5,75.6);z.wall(A+'p6-w-han.webp',57,0,99,120)
     # 돌이 빠져나간 벽은 세 곳에 하나쯤: 모든 벽이 같은 자리에서 부서지면 무늬처럼 보인다
@@ -128,7 +128,7 @@ def fillin(s,x,IW,IK,GW,GK,limit=6.2,n_=6):
     print(s.id,'빈 자리',n,'못 메움',lost,tuple(round(float(v),1) for v in s.hole()))
 # ── 함께 되찾은 코어: 두 양식이 한 칸씩 짜인 안채 ─────────────────────────────────
 def hando03():
-    s=Auto('hando03','p6c',33,most={'c_corech':1,'c_seats':1,'c_twin':12,'c_rack3':3,'c_plan':1,'v_armor':7,'v_tap':4,'v_lantern':8,'v_table':2,'v_rack':3,'v_knight':2,'v_book':1,'k_byeong':3,'k_altar':3,'k_lant':8,'k_spear':3,'k_jar':5,'k_buk':2,'k_haetae':3,'k_tal':3,'c_winw':6,'c_wink':6,'k_sot':3},cap=0x40383a,**HAN,tone={'floor':[1.46,1.36,1.26],'wall':[1.46,1.36,1.26],'cap':[1.05,1,1]});z=s.z;X=44
+    s=Auto('hando03','p6c',33,most={'c_corech':1,'c_seats':1,'c_twin':12,'c_rack3':3,'c_plan':1,'v_armor':7,'v_tap':4,'v_lantern':8,'v_table':2,'v_rack':3,'v_knight':2,'v_book':1,'k_byeong':3,'k_altar':3,'k_lant':8,'k_spear':3,'k_jar':5,'k_buk':2,'k_haetae':3,'k_tal':3,'c_winw':6,'c_wink':6,'k_sot':3},cap=0x40383a,**HAN,hue=[1.142, 0.992, 0.661],tone={'floor':[1.46,1.36,1.26],'wall':[1.46,1.36,1.26],'cap':[1.05,1,1]});z=s.z;X=44
     for x,y in((17,106.3),(70,106.3)):s.keep.append((x,y,1.5))
     # 나란히 선 두 자리와 쌍둥이 기사의 문장(셋째 자리는 비어 있다)
     back(s,'c_seats',43.5,46.0,[glow_pt(3.4,.34,GD)]);emb(s,'p6-twin',44,51.4,4.3,GD,.24);s.near(38.6,47.0,[('c_twin',0,0)],1.5);s.near(48.8,47.0,[('c_twin',0,0)],1.5)
@@ -145,7 +145,7 @@ def hando03():
     fillin(s,X,[[('v_armor',-1.1,0),('v_armor',1.1,0)],[('v_table',0,0),glow_pt(2.0,.30,GD)],[('c_twin',0,0)],[('v_lantern',0,0),glow_pt(2.0,.34,GD)]],[[('k_haetae',0,0)],[('c_twin',0,0)],[('k_jar',0,0),('k_lant',1.4,.1),glow_pt(2.0,.34,CK)],[('k_buk',0,0)]],[[('v_lantern',0,0),glow_pt(2.0,.34,GD)],[('v_armor',0,0)]],[[('k_lant',0,0),glow_pt(2.0,.34,CK)],[('k_jar',0,0)],[('k_haetae',0,0)]]);return s
 # ── 잘못 이어진 기록: 미카엘라의 기록실 ───────────────────────────────────────
 def restHando():
-    s=Auto('restHando','p6r',34,most={'g_ledger':1,'g_cups':1,'g_link':1,'g_monitor':3,'g_loop':3,'g_shelf':14,'g_boxes':9,'g_lamp':8},cap=0x2b231d,awake=1,day=0,apron=[7,5,59,39,.6,5],**HAN,tone={'floor':[1.56,1.44,1.28],'wall':[1.44,1.36,1.22],'cap':[1.1,1.04,.96]});z=s.z
+    s=Auto('restHando','p6r',34,most={'g_ledger':1,'g_cups':1,'g_link':1,'g_monitor':3,'g_loop':3,'g_shelf':14,'g_boxes':9,'g_lamp':8},cap=0x2b231d,awake=1,day=0,apron=[7,5,59,39,.6,5],**HAN,hue=[0.977, 1.027, 0.798],tone={'floor':[1.56,1.44,1.28],'wall':[1.44,1.36,1.22],'cap':[1.1,1.04,.96]});z=s.z
     for x,y in((17,20),(18.5,20)):s.keep.append((x,y,1.4))
     # 미카엘라 곁: 명부를 펴 둔 책상, 물컵 셋, 접속 의자. 바닥에 검은 줄이 그어진 기록
     lamp=[('g_lamp',0,0),glow_pt(2.6,.44,PAP)]

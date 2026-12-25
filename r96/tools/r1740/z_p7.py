@@ -38,7 +38,7 @@ def cross(s,x,y,turn=0,k=4):
     o={'turn':1} if turn else {};s.z.decal(A+'p7-cross.webp',x-k,y-k,x+k,y+k,z=2,a=.96,**o);s.z.decal(A+'p7-cross.webp',x-k,y-k,x+k,y+k,z=4,a=.26,glow=1,color=0xcfe2ff,**o)
 # ── 윤하람: 비 그친 저녁의 교차로 ─────────────────────────────────────
 def murder01():
-    s=Auto('murder01','p7road',21,any=1,most={'w_car':1,'w_carb':4,'w_carc':4,'w_stop':5,'w_vend':8,'w_barrier':10,'w_signal':16,'w_umbrella':4,'w_pole':14,'w_lamp':22},cap=0x3a3c42,**CITY,tone={'floor':[1.34,1.36,1.44],'wall':[1.40,1.32,1.24],'cap':[1,1,1.05]});z=s.z
+    s=Auto('murder01','p7road',21,any=1,most={'w_car':1,'w_carb':4,'w_carc':4,'w_stop':5,'w_vend':8,'w_barrier':10,'w_signal':16,'w_umbrella':4,'w_pole':14,'w_lamp':22},cap=0x3a3c42,**CITY,hue=[0.861, 1.001, 1.401],tone={'floor':[1.34,1.36,1.44],'wall':[1.40,1.32,1.24],'cap':[1,1,1.05]});z=s.z
     for n in(20,21,13,10,7,12):wall(s,room(s,n),'p7-w-brick')
     for n in(18,6,45,23):wall(s,room(s,n),'p7-w-hoard')
     # 사고가 난 자리: 집결지 앞 횡단보도, 미끄러진 바퀴 자국, 흩어진 교정지와 접힌 우산
@@ -55,13 +55,13 @@ def murder01():
         if max(w,h)>30:continue
         s.fill(r[1:],M if min(w,h)>8 else M[2:6],cover=.50 if min(w,h)>8 else .3,cap=5)
     for b in s.mids(9):s.solo(b,[sig,lamp,[('w_cones',0,0)]],2)
-    I=[[('w_barrier',0,0),('w_cones',1.7,.6),D('p7-puddle-a',5,dy=1.2),glow_pt(2.0,.30,0xffd070)],[D('p7-puddle-a',6.4)],[('w_carc',0,0),D('p7-puddle-b',5.4,dy=1.6,z=1)],[D('p7-puddle-b',6.0)],[('w_umbrella',0,0),D('p7-proof',5.2,dy=1.4,z=3)]]
+    I=[[('w_barrier',0,0),('w_cones',1.7,.6),D('p7-puddle-a',5,dy=1.2),glow_pt(2.0,.30,0xffd070)],[D('p7-puddle-a',6.4)],[('w_carc',0,0),D('p7-puddle-b',5.4,dy=.25,z=1)],[D('p7-puddle-b',6.0)],[('w_umbrella',0,0),D('p7-proof',5.2,dy=1.4,z=3)]]
     s.sights([],I,npic=0);s.solo(s.all(),[lamp,sig,[('w_pole',0,0)],[('w_trash',0,0)],[('w_cones',0,0)]],12,sep=8,lim=0)
     lanes(s,[r[1:] for r in s.rooms if r[0] not in(1,18,16) and min(r[3]-r[1],r[4]-r[2])>=7])
     return s
 # ── 장민재와 새빛호텔: 불탄 채 닫힌 호텔 ───────────────────────────────
 def murder02():
-    s=Auto('murder02','p7hotel',22,any=1,most={'n_desk':2,'n_sign':10,'n_cctv':5,'n_bed':14,'n_debris':22,'n_panel':14,'n_alarm':12,'n_sofa':12,'n_cart':12},cap=0x33241f,**CITY,tone={'floor':[1.42,1.26,1.18],'wall':[1.40,1.28,1.14],'cap':[1.1,1,.95]});z=s.z;G=0x7dffb0
+    s=Auto('murder02','p7hotel',22,any=1,most={'n_desk':2,'n_sign':10,'n_cctv':5,'n_bed':14,'n_debris':22,'n_panel':14,'n_alarm':12,'n_sofa':12,'n_cart':12},cap=0x33241f,**CITY,hue=[1.265, 0.953, 0.682],tone={'floor':[1.42,1.26,1.18],'wall':[1.40,1.28,1.14],'cap':[1.1,1,.95]});z=s.z;G=0x7dffb0
     lob,sec,mac=(3,21),(10,),(9,8,17)
     for n in lob:floor(s,room(s,n),'p7-lobby')
     for n in sec+mac:wall(s,room(s,n),'p7-w-serv');floor(s,room(s,n),'p7-serv')
@@ -94,7 +94,7 @@ def murder02():
     return s
 # ── 고서진과 청록빌라: 낡은 다세대. 필로티 주차장, 복도, 열두 집 ─────────────────
 def murder04():
-    s=Auto('murder04','p7villa',23,most={'v_door':16,'v_meter':8,'v_mail':4,'v_desk':8,'v_sink':8,'w_carb':4,'w_carc':3,'v_bike':14,'v_shoe':16,'v_dry':15,'v_jars':18},cap=0x4c5450,**CITY,keep_=0,tone={'floor':[1.30,1.30,1.22],'wall':[1.32,1.30,1.16],'cap':[1,1.05,1.02]});z=s.z;Y=0xffd890
+    s=Auto('murder04','p7villa',23,most={'v_door':16,'v_meter':8,'v_mail':4,'v_desk':8,'v_sink':8,'w_carb':4,'w_carc':3,'v_bike':14,'v_shoe':16,'v_dry':15,'v_jars':18},cap=0x4c5450,**CITY,keep_=0,hue=[0.743, 1.074, 1.024],tone={'floor':[1.30,1.30,1.22],'wall':[1.32,1.30,1.16],'cap':[1,1.05,1.02]});z=s.z;Y=0xffd890
     s.z.d.pop('keep_',None)
     # 바깥: 빌라 바로 옆 횡단보도와 필로티 주차장
     for n in(3,32):floor(s,room(s,n),'p7-asph')
@@ -130,7 +130,7 @@ def murder04():
     return s
 # ── 옥상의 순환: 초록 옥상과 젖은 도로가 한 고리로 이어진다 ───────────────────────
 def murder03():
-    s=Auto('murder03','p7roof',24,most={'r_head':4,'r_tank':9,'r_ac':18,'r_vent':18,'r_line':11,'r_pots':15,'r_rail':20,'w_signal':12,'w_car':1,'w_carb':2,'w_carc':2,'w_umbrella':2,'w_lamp':10,'v_jars':10},cap=0x4a4d4c,**CITY,tone={'floor':[1.36,1.38,1.36],'wall':[1.30,1.28,1.24],'cap':[1,1,1]});z=s.z
+    s=Auto('murder03','p7roof',24,most={'r_head':4,'r_tank':9,'r_ac':18,'r_vent':18,'r_line':11,'r_pots':15,'r_rail':20,'w_signal':12,'w_car':1,'w_carb':2,'w_carc':2,'w_umbrella':2,'w_lamp':10,'v_jars':10},cap=0x4a4d4c,**CITY,hue=[0.912, 1.061, 0.654],tone={'floor':[1.36,1.38,1.36],'wall':[1.30,1.28,1.24],'cap':[1,1,1]});z=s.z
     # 가운데 고리: 구덩이 둘레의 순환, 그 속에 도는 신호등
     cx,cy=38.5,68.5;z.decal(A+'p7-loop.webp',cx-13.2,cy-13.2,cx+13.2,cy+13.2,z=3,a=.95);z.decal(A+'p7-loop.webp',cx-13.2,cy-13.2,cx+13.2,cy+13.2,z=4,a=.42,glow=1,color=0x8ff4f4)
     z.put('r_loop',cx+.4,cy+1.0,free=True,up=66);glow_at(z,cx,cy,7.0,.40,TEAL)
@@ -151,7 +151,7 @@ def murder03():
         w,h=r[3]-r[1],r[4]-r[2]
         if r[0] in(24,12,23) or max(w,h)>30:continue
         s.fill(r[1:],[sig,lam,car,car2,bol,rail] if r[0] in(11,18,15,5,9) else [rail,rail2,ac,ac2,vent,pots,tank,line,head,jar],cover=.56 if min(w,h)>8 else .4,cap=5)
-    I=[[('r_line',0,0),('r_pots',1.9,.9)],[('r_tank',0,0),('r_vent',1.9,.5)],[('r_vent',-.9,0),('r_vent',.9,.3)],[('w_car',0,0),D('p7-puddle-b',5.4,dy=1.5,z=2),glow_pt(2.8,.30,0xffe2a8,.8)],[('r_head',0,0),glow_pt(2.4,.36,0xffcf90,1.4)],[('w_umbrella',0,0),D('p7-proof',5.0,dy=1.4,z=3)],[('r_ac',-.8,0),('r_ac',.8,0)],[D('p7-puddle-a',6.0)]]
+    I=[[('r_line',0,0),('r_pots',1.9,.9)],[('r_tank',0,0),('r_vent',1.9,.5)],[('r_vent',-.9,0),('r_vent',.9,.3)],[('w_car',0,0),D('p7-puddle-b',5.4,dy=.25,z=2),glow_pt(2.8,.30,0xffe2a8,.8)],[('r_head',0,0),glow_pt(2.4,.36,0xffcf90,1.4)],[('w_umbrella',0,0),D('p7-proof',5.0,dy=1.4,z=3)],[('r_ac',-.8,0),('r_ac',.8,0)],[D('p7-puddle-a',6.0)]]
     s.sights([],I,npic=0)
     for b in s.mids(9):s.solo(b,[[('r_vent',0,0)],[('r_pots',0,0)],[('w_signal',0,0),glow_pt(2.0,.40,TEAL,.9)]],1)
     s.solo(s.all(),[[('r_ac',0,0)],[('r_vent',0,0)],[('w_signal',0,0),glow_pt(2.0,.40,TEAL,.9)],[('r_pots',0,0)]],8,sep=8,lim=0)

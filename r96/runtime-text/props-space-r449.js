@@ -20,7 +20,7 @@
 //      (r303Hide='r449' — 객체·id 는 배열에 그대로, 그림자·R92·R412 도 따라 쉰다). R224 객체를 다시 쓰지 않는 까닭: R224 는 그 순간 있던
 //      소품에 따라 자리를 건너뛰어, 같은 지역도 불러오기 때 개수·자리가 달라졌다(질투 지역 측정).
 //      보스 전투실·중앙 전투실(보스방·모이는 방)은 보스방 작업(R438·sin-room-art) 몫이라 손대지 않는다. 칠죄 지역 그림 제한(R438)은 지킨다.
-//      맘몬 지역(ep1b06)·사몽·꿈 층은 손대지 않는다.
+//      사몽·꿈 층은 손대지 않는다(맘몬의 금고도 2026-12-24 사용자 지시로 다른 지역과 같게).
 //   B. 남긴 가구 그림은 바로 읽고, 그릴 때 아직 없으면 1.5초 간격으로 다시 읽는다 → 방문·저장 불러오기마다 같은 모습.
 //   C. 키 큰 조형물(키 56px↑)이 그 뒤의 살아 있는 몹·보스, 문·제단·목표·상자를 화면에서 덮으면 엔진 영웅 규칙처럼 옅게(.4~.5) 그린다.
 //  결정성: 계획은 방을 처음 볼 때 한 번(지도·방 이름·바닥·문·입구·목표·제단·R169 길·처음 본 조형물 자리·지역 계열만 씀, 몹·난수·R224 자리 없음).
@@ -128,7 +128,7 @@ const inRect=(rc,x,y,m=0)=>x>=rc.x0-m&&x<=rc.x1+m&&y>=rc.y0-m&&y<=rc.y1+m;
 const overlap=(rc,b)=>Array.isArray(b)&&b.length===4&&!(rc.x1<=b[0]||rc.x0>=b[2]||rc.y1<=b[1]||rc.y0>=b[3]);
 // ---- 대상 지역 -------------------------------------------------------------------------------------
 function eligible(r){return !!(prefs.on&&prefs.furnish&&r&&r.exploration&&Array.isArray(r.props)&&Array.isArray(r.exploration.r224Rooms)&&r.exploration.r224Rooms.length&&
- (!r.layer||r.layer==='STORY')&&!r.exploration.samongR103&&!r.exploration.samongR115&&!r.samongR103&&r.id!=='ep1b06');}
+ (!r.layer||r.layer==='STORY')&&!r.exploration.samongR103&&!r.exploration.samongR115&&!r.samongR103);}
 const MINE=p=>!!p&&p.r449Furniture===true;
 // 방을 처음 볼 때 한 번 찍어 두는 다른 조형물 자리(이후 소품이 붙거나 옮겨져도 계획은 그대로). 몹은 쓰지 않는다(저장 불러오기 때 집 자리가 바뀜).
 function snapshot(r){const others=[];for(const p of r.props)if(p&&!p.r224Furniture&&!MINE(p)&&p.path&&fin(p.x+p.y)&&!DOORISH(p)&&!KEYISH(p))others.push([+p.x,+p.y]);
@@ -244,7 +244,7 @@ function spotOf(p){const t=p.r111To;let on=true;try{on=window.__STORYWORLD_PLAY_
 function coverAlpha(p){if(!prefs.on||!prefs.fade||!p||p.r303Hide||!(+p.height>=56)||typeof project!=='function'||typeof room==='undefined'||!room||!eligible(room))return 1;
  const st=done.get(room);if(!st||!st.planned||st.L!==room.exploration)return 1;
  const s=spotOf(p),sx=+s.x,sy=+s.y,depth=sx+sy-.15;if(!fin(depth))return 1;
- if(inBoss(st,{x:sx,y:sy}))return 1;/* 배치를 맡은 방에서만 옅게 — 보스방·모이는 방(보스방 스레드 몫, 색욕 고정 배치 포함)·맘몬·사몽·꿈은 그대로 */
+ if(inBoss(st,{x:sx,y:sy}))return 1;/* 배치를 맡은 방에서만 옅게 — 보스방·모이는 방(보스방 스레드 몫, 색욕 고정 배치 포함)·사몽·꿈은 그대로 */
  // 먼저 세계 좌표로 거른다(뒤쪽·5칸 안) — 후보가 없으면 그림 크기·투영을 셈하지 않는다(매 프레임 키 큰 소품마다 도는 곳이라 할당·투영을 줄임)
  let cand=null;
  for(const e of room.enemies||[]){if(!e||!(e.hp>0)||e.visible===false||e.spawnState==='hidden')continue;const x=+e.x,y=+e.y;if(!(x+y<depth)||Math.abs(x-sx)>5||Math.abs(y-sy)>5)continue;(cand||(cand=[])).push(x,y,e.boss?2.05:1,.4);}

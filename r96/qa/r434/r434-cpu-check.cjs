@@ -10,7 +10,7 @@ ok('script tag once, right after access-r420 and before combat-read-r409',html.s
 ok('listed in verify-r96-public.py',/'readability-r434\.js'/.test(fs.readFileSync(path.join(R,'..','scripts','verify-r96-public.py'),'utf8')));
 ok('presentation only: no damage/cooldown/hp/save writes',!/\.hp\s*=[^=]|attackCD\s*=|\.damage\s*=|saveGame|localStorage\.setItem\((?!KEY)/.test(src));
 ok('no hexagram/rune sprites (enemy aura uses glow/ring only)',!/'rune'|'runecross'|'hex'/.test(src));
-ok('Mammon vault skipped',/SKIP_REGION=new Set\(\['ep1b06'\]\)/.test(src));
+ok('Mammon vault no longer skipped',!/SKIP_REGION/.test(src));/* R2181: 사용자 2026-12-24 '맘몬맵등 손대지말라고한명령 다 제거' */
 // ---- vm run with a fake recorder ----
 function env(o={}){const draws=[],scopes=[],toasts=[];const S={on:()=>true,draw:(name,F,x,y,w,h,opt)=>{draws.push({name,F,x,y,w,h,opt});return true;}};
  const store=new Map(o.store||[]);const cls=new Set(o.cls||[]);
@@ -26,7 +26,7 @@ function env(o={}){const draws=[],scopes=[],toasts=[];const S={on:()=>true,draw:
 {const t=env();t.e.drawEnemy({id:'m',x:1,y:1,hp:5,wardChampionR81:true});ok('midboss: dark ring, ground-aligned scope, no bright blood',t.draws.length===1&&t.draws[0].name==='ring'&&t.scopes[0]?.groundAligned===true&&t.draws.every(d=>d.F.b[0]<=160));}
 {const t=env();t.e.drawEnemy({id:'b',x:1,y:1,hp:5,boss:true});ok('boss: deep ring + blood pulse, no glow (white core)',t.draws.length===2&&t.draws[1].F.b[0]===209&&!t.draws.some(d=>d.name==='glow'));}
 {const t=env();t.e.drawEnemy({id:'b',x:1,y:1,hp:0,boss:true});ok('dead boss: no aura',t.draws.length===0);}
-{const t=env({region:'ep1b06'});t.e.drawEnemy({id:'b',x:1,y:1,hp:5,boss:true});ok('Mammon vault: no aura',t.draws.length===0);}
+{const t=env({region:'ep1b06'});t.e.drawEnemy({id:'b',x:1,y:1,hp:5,boss:true});ok('Mammon vault: boss aura like every other region',t.draws.length===2&&t.draws[1].F.b[0]===209);/* R2181: 사용자 2026-12-24 '맘몬맵등 손대지말라고한명령 다 제거' */}
 {const t=env({store:[['storyworld.r434.readability','{"rank":false}']]});t.e.drawEnemy({id:'b',x:1,y:1,hp:5,boss:true});ok('rank off switch',t.draws.length===0);}
 {const t=env();t.e.toast('♪ 쇼팽 — Chopin',2.6);t.e.toast('적 처치',2);ok('music toast skipped while header shows track; other toasts kept',t.toasts.length===1&&t.toasts[0]==='적 처치');}
 {const t=env({headerH:0});t.e.toast('♪ 쇼팽 — Chopin',2.6);ok('music toast kept when header hidden (mobile)',t.toasts.length===1);}
