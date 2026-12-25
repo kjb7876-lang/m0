@@ -38388,9 +38388,9 @@
       "sha256": "8e960ab185ffa9749345f75b3a8ed2e102eb0ec8e74ae1da4b70f10be8006bf0"
     },
     {
-      "path": "assets/r1620/decal/xe_railcross.webp",
-      "bytes": 54976,
-      "sha256": "749c60bd249b1f52c914818a23c4b43c27f39c61101bc62f83075d5d4a0e8c10"
+      "path": "assets/r1620/decal/xe_railcross2.webp",
+      "bytes": 82590,
+      "sha256": "1f58ab615bfd908270e1dae5f2e52bfe57057bd2f36cb0c93d64a4c937e05ddd"
     },
     {
       "path": "assets/r1620/decal/xe_relicpool.webp",
@@ -38443,9 +38443,9 @@
       "sha256": "fac409396a9c7bbe295badf73e55d9551f4d151f550f15e80237123668a949e9"
     },
     {
-      "path": "assets/r1620/decal/xe_waitring.webp",
-      "bytes": 14722,
-      "sha256": "d7139b8674138c78896297cf99660fe2eef9ec7f443a2e7d6c3ad58dc68a2a39"
+      "path": "assets/r1620/decal/xe_waitring2.webp",
+      "bytes": 14088,
+      "sha256": "d6836db61b3c86f981b4d187b243f094926b9dadd0f4528f076941df161a0311"
     },
     {
       "path": "assets/r1620/decal/xe_whitenews.webp",
@@ -98884,8 +98884,8 @@
     },
     {
       "path": "samong-set-r1638-c.js",
-      "bytes": 33406,
-      "sha256": "dcbc31e828e002548aa83b51c9cb1c5f34a85ac087fc9ecb480478811b390ca1"
+      "bytes": 33408,
+      "sha256": "9c484fee06fbae0b9529c2fdc3c84a0bdaedfc16a309b4d4da4ff3533d968abf"
     },
     {
       "path": "samong-shades-r200.js",
@@ -99834,7 +99834,7 @@
     }
   ],
   "fileCount": 19966,
-  "totalBytes": 2807627262,
+  "totalBytes": 2807654244,
   "webHTMLSha256": "1d36892645111d30f15048712932f9aacd3b17a3c07c33c2a984a2df1216d9f1",
   "largest": [
     {
