@@ -19088,7 +19088,14 @@
     "hit-number-r1693.js",
     "strike-left-r1684.js",
     "boss-rooms-r1741.js",
-    "story-set-r1740-seats.js"
+    "story-set-r1740-seats.js",
+    "assets/r1590/samong-s07-boss-persona-gunner.glb",
+    "assets/r1590/samong-s07-boss-persona-hunter.glb",
+    "assets/r1590/samong-s07-boss-persona-lauren.glb",
+    "assets/r1590/samong-s07-boss-persona-michaela.glb",
+    "assets/r1590/samong-s07-boss-persona-neon.glb",
+    "assets/r1590/samong-s07-boss-persona-seoha.glb",
+    "assets/r1590/samong-s07-boss-persona-slayer.glb"
   ],
   "mediaPaths": [
     "assets/final42-r88/effects/081/atlas.png",
@@ -20163,5 +20170,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "25ccff77dee87646e685b54f72c1dfd2e8c01fe548fd3c795f87c4cc32216db3"
+  "runtimeManifestSHA256": "4d4776da21489a66c6162796b265bf74a3314efe1694bee4c66e026ca9684ab5"
 }

@@ -10,7 +10,7 @@
  // 숨이 끊긴 전령의 그림자(R1827): 발이 보이지 않는 옷자락. 소매에서 팔뼈가 길게 나와 움켜쥐기, 두루마리를 채찍처럼 펴기, 귀를 대고 듣다가 전갈 읽기, 옷만 비어 내려앉는 끝
  messenger:{name:'숨이 끊긴 전령의 그림자',zone:'dist05',glb:'assets/r1590/dist05-boss-messenger.glb',fit:2.32,pace:.9,size:/mb-dist05/,melee:['atk1','atk2'],cast:'cast',low:.23,box:6.4,mid:1.3,tight:3.9,max:1536,ash:[2.35,1.05],hold:3.8,gone:'saturate(.92) contrast(1.03)'},
  // 병원 심부의 집도의(R1823): 등에서 돋은 뼈 팔 넷이 저마다 따로 논다. 파고들어 긋기, 모아 찌르기, 뒤 팔을 부채처럼 펴기
- deepsurgeon:{name:'병원 심부의 집도의',zone:'ep1a08',old:'r1322c:surgeon',glb:'assets/r1590/ep1a08-boss-deep-surgeon.glb',fit:2.38,pace:.92,size:/462-hospital-deep-surgeon/,melee:['atk1','atk2'],cast:'cast',low:.2,box:5.8,mid:1.25,tight:3.5,max:1536,ash:[2.5,1.1],hold:3.9,gone:'saturate(.92) contrast(1.03)'},
+ deepsurgeon:{name:'병원 심부의 집도의',zone:'ep1a08',old:'r1322c:surgeon',glb:'assets/r1590/ep1a08-boss-deep-surgeon.glb',fit:2.38,pace:.92,size:/462-hospital-deep-surgeon/,melee:['atk1','atk2'],cast:'cast',low:.2,lamp:.6,shade:.85,box:5.8,mid:1.25,tight:3.5,max:1536,ash:[2.5,1.1],hold:3.9,gone:'saturate(.92) contrast(1.03)'},
  // 중독을 부르는 주사기 환영체(R1824): 두 손으로 쥔 큰 주사기, 땅에 닿지 않는 몸(발 없음). 화살처럼 찌르기, 거꾸로 쥐고 내리꽂기, 밀대를 누르면 약물이 실제로 줄어든다, 빈 옷이 주사기 위로 내려앉는 끝
  syringewraith:{name:'중독을 부르는 주사기 환영체',zone:'ep1a09',old:'r1322c:syringe',glb:'assets/r1590/ep1a09-boss-syringe-wraith.glb',fit:2.69,pace:.9,size:/002-syringe-apparition/,melee:['atk1','atk2'],cast:'cast',low:{atk1:.2},box:6.4,mid:1.45,tight:4.2,max:1536,ash:[2.35,1.05],hold:3.8,gone:'saturate(.92) contrast(1.03)'},
  // 오만의 폐허핵(R1825): 가슴에 푸른 핵이 박힌 돌갑옷 거인. 한 발마다 내려앉아 멈칫하는 걸음, 두 주먹으로 땅 내려찍기, 한 팔을 감았다 옆으로 후려치기, 두 팔을 벌려 핵을 밝히기, 핵이 먼저 꺼지고 무릎과 주먹으로 버티다 무너지는 끝
@@ -26,7 +26,7 @@
  // 대수문장 05(R1833): 무기 없이 몸에서 돋은 뿌리로 싸운다. 해파리처럼 울컥 떠서 다가오기, 등 뒤에서 솟는 큰 뿌리 손으로 내려찍기, 두 갈고리로 조이기, 꺼진 수정을 하나씩 밝혀 터뜨리기, 수정이 꺼져 떨어지고 가라앉는 끝
  gate05:{name:'대수문장 05',zone:'kair08',old:'r1410:greatGatekeeper05',glb:'assets/r1590/kair08-boss-gate05.glb',fit:2.62,pace:.9,size:/035-great-gatekeeper-05/,melee:['atk1','atk2'],cast:'cast',box:6.4,mid:1.45,tight:4.2,max:1536,ash:[2.35,1.05],hold:3.8,gone:'saturate(.92) contrast(1.03)'},
  // 망각 묘지기 · 삭제된 선택(R1834): 얼음 초승달 지팡이와 푸른 마름모 방패. 지팡이를 짚는 걸음, 머리 뒤로 넘겼다 걸어 내리기, 방패 뒤에 웅크렸다 발목 높이로 후리기, 방패를 꽂고 두 손으로 치켜들기, 방패에 기대 무너지는 끝
- gravekeeper:{name:'망각 묘지기 · 삭제된 선택',zone:'kair09',old:'r1410:oblivionGravekeeper',glb:'assets/r1590/kair09-boss-oblivion-gravekeeper.glb',fit:2.55,pace:.9,size:/036-oblivion-gravekeeper/,melee:['atk1','atk2'],cast:'cast',low:{atk1:.15,atk2:.06},over:.7,box:5.8,mid:1.3,tight:3.5,max:1536,ash:[2.35,1.05],hold:3.8,gone:'saturate(.95) contrast(1.03)'},
+ gravekeeper:{name:'망각 묘지기 · 삭제된 선택',zone:'kair09',old:'r1410:oblivionGravekeeper',glb:'assets/r1590/kair09-boss-oblivion-gravekeeper.glb',fit:2.55,pace:.9,size:/036-oblivion-gravekeeper/,melee:['atk1','atk2'],cast:'cast',shade:1.3,low:{atk1:.15,atk2:.06},over:.7,box:5.8,mid:1.3,tight:3.5,max:1536,ash:[2.35,1.05],hold:3.8,gone:'saturate(.95) contrast(1.03)'},
  // 대수문장 06(R1835): 양날 봉과 뿔에 매단 수정 줄, 머리 뒤의 초승달. 서 있다가 봉을 반 바퀴 고쳐 쥐기, 한 손을 놓고 끝까지 찌르기, 머리 위로 돌려 반대쪽 날로 내려 베기, 봉을 세우면 수정 줄이 떠오르기, 초승달이 꺼지고 봉에 기대 무릎 꿇는 끝
  gate06:{name:'대수문장 06',zone:'kair10',glb:'assets/r1590/kair10-boss-gate06.glb',fit:2.6,pace:.9,size:/037-great-gatekeeper-06/,melee:['atk1','atk2'],cast:'cast',low:.1,over:.7,box:6.0,mid:1.3,tight:3.9,max:1536,ash:[2.35,1.05],hold:3.8,gone:'saturate(.95) contrast(1.03)'},
 });
