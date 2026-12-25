@@ -1,0 +1,93 @@
+[표]
+  실패 · 규칙 파일이 있다
+[물건이 있는 동안 단단하다]
+  실패 · easy 받는 피해가 줄고, 난이도가 높을수록 더 준다(1.00) → 1
+  실패 · easy 풀면 빈틈: 받는 피해 1.5배 → 12.5
+  실패 · normal 받는 피해가 줄고, 난이도가 높을수록 더 준다(1.00) → 1
+  실패 · normal 풀면 빈틈: 받는 피해 1.5배 → 12.5
+  실패 · hard 받는 피해가 줄고, 난이도가 높을수록 더 준다(1.00) → 1
+  실패 · hard 풀면 빈틈: 받는 피해 1.5배 → 12.5
+  실패 · nightmare 받는 피해가 줄고, 난이도가 높을수록 더 준다(1.00) → 1
+  실패 · nightmare 풀면 빈틈: 받는 피해 1.5배 → 12.5
+[쉬움: 만회할 수 있다]
+[보통부터: 풀 때까지 남는다]
+  실패 · normal 1분을 버텨도 물건이 그대로 있다 → null
+  실패 · normal 화살표가 계속 가리킨다
+  실패 · normal 늦게라도 풀면 단단함이 걷힌다 → [1,10]
+  실패 · 예외 TypeError: Cannot read properties of undefined (reading 'inspect')
+    at /home/user/m0/r96/qa/r2510/r2510-cpu-check.cjs:29:365
+    at T (/home/user/m0/r96/qa/r2510/r2510-cpu-check.cjs:5:74)
+    at Object.<anonymous> (/home/user/m0/r96/qa/r2510/r2510-cpu-check.cjs:29:1)
+    at Module._compile (node:internal/modules/cjs/loader:1781:14)
+    at Object..js (node:internal/modules/cjs/loader:1913:10)
+    at Module.load (node:internal/modules/cjs/loader:1505:32)
+    at Function._load (node:internal/mod
+[벌: 더 단단해짐]
+  실패 · normal 벌마다 더 단단해진다 → [1,1,1,1]
+  실패 · 예외 TypeError: Cannot read properties of undefined (reading 'RULES')
+    at /home/user/m0/r96/qa/r2510/r2510-cpu-check.cjs:31:314
+    at T (/home/user/m0/r96/qa/r2510/r2510-cpu-check.cjs:5:74)
+    at Object.<anonymous> (/home/user/m0/r96/qa/r2510/r2510-cpu-check.cjs:31:1)
+    at Module._compile (node:internal/modules/cjs/loader:1781:14)
+    at Object..js (node:internal/modules/cjs/loader:1913:10)
+    at Module.load (node:internal/modules/cjs/loader:1505:32)
+    at Function._load (node:internal/modul
+[벌: 상처가 아묾]
+  실패 · 예외 TypeError: Cannot read properties of undefined (reading 'RULES')
+    at /home/user/m0/r96/qa/r2510/r2510-cpu-check.cjs:32:198
+    at T (/home/user/m0/r96/qa/r2510/r2510-cpu-check.cjs:5:74)
+    at Object.<anonymous> (/home/user/m0/r96/qa/r2510/r2510-cpu-check.cjs:32:1)
+    at Module._compile (node:internal/modules/cjs/loader:1781:14)
+    at Object..js (node:internal/modules/cjs/loader:1913:10)
+    at Module.load (node:internal/modules/cjs/loader:1505:32)
+    at Function._load (node:internal/modul
+[벌: 공격이 거세짐]
+  실패 · 예외 TypeError: Cannot read properties of undefined (reading 'RULES')
+    at /home/user/m0/r96/qa/r2510/r2510-cpu-check.cjs:34:372
+    at T (/home/user/m0/r96/qa/r2510/r2510-cpu-check.cjs:5:74)
+    at Object.<anonymous> (/home/user/m0/r96/qa/r2510/r2510-cpu-check.cjs:34:1)
+    at Module._compile (node:internal/modules/cjs/loader:1781:14)
+    at Object..js (node:internal/modules/cjs/loader:1913:10)
+    at Module.load (node:internal/modules/cjs/loader:1505:32)
+    at Function._load (node:internal/modul
+[벌의 간격]
+  실패 · 벌이 고르게 온다 → []
+  실패 · 보스에게서 멀리 물러나 있는 동안은 시간이 안 간다 → [6.866666666666411,0.8666666666667382]
+  실패 · 창이 떠 있는 동안은 시간이 안 간다
+[닿을 수 없는 물건]
+  실패 · normal 닿을 수 없게 되면 갈 수 있는 자리로 옮긴다 → [{"x":12.539291212411268,"y":17.346254944093584,"hits":0,"need":3,"done":false},{"x":12.539291212411268,"y":17.346254944093584,"hits":0,"need":3,"done":false}]
+  실패 · nightmare 닿을 수 없게 되면 갈 수 있는 자리로 옮긴다 → [{"x":12.539291212411268,"y":17.346254944093584,"hits":0,"need":3,"done":false},{"x":12.539291212411268,"y":17.346254944093584,"hits":0,"need":3,"done":false}]
+  실패 · 둘 자리가 하나도 없으면 물건을 치우고 단단함도 걷는다 → {"stage":1,"zone":"dist00","label":"굵은 뿌리 베기","verb":"cut","left":1,"progress":0,"until":22.721666666666714,"spots":[{"x":12.539291212411268,"y":17.346254944093584,"hits":0,"need":3,"done":false}]}
+  실패 · 자리가 생기면 다시 나온다
+  실패 · 싸움이 멀리 옮겨 가면 물건도 따라온다 → [{"x":12.539291212411268,"y":17.346254944093584,"hits":0,"need":3,"done":false},{"x":12.539291212411268,"y":17.346254944093584,"hits":0,"need":3,"done":false}]
+[여러 개짜리 물건]
+  실패 · 하나를 부숴도 아직 단단하다 → {"stage":1,"zone":"dist01","label":"거미 다리 베기","verb":"cut","left":1,"progress":0,"until":22.721666666666714,"spots":[{"x":12.539291212411268,"y":17.346254944093584,"hits":2,"need":2,"done":true},{"x":12.653745055906416,"y":12.539291212411268,"hits":0,"need":2,"done":false}]}
+[정리]
+  실패 · 그래도 쓰러뜨리면 바로 걷힌다
+  실패 · 쉬움의 벌은 사라진 뒤 잠깐 남는다
+[벌이 없는 곳]
+[길잡이]
+[결과: 난이도마다 풀 때와 안 풀 때]
+  ward ["easy 37초/38초","normal 37초/38초","hard 37초/38초","nightmare 37초/38초"]
+  실패 · ward 보통은 안 풀면 1.3배 넘게 걸리지만 깨진다 → [36.6,38.43333333333333]
+  실패 · ward 어려움은 안 풀면 5분 안에 못 깬다 → [36.6,38.43333333333333]
+  실패 · ward 악몽은 안 풀면 5분 안에 못 깬다 → [36.6,38.43333333333333]
+  mend ["easy 37초/38초","normal 37초/38초","hard 37초/38초","nightmare 37초/38초"]
+  실패 · mend 보통은 안 풀면 1.3배 넘게 걸리지만 깨진다 → [36.6,38.43333333333333]
+  실패 · mend 어려움은 안 풀면 5분 안에 못 깬다 → [36.6,38.43333333333333]
+  실패 · mend 악몽은 안 풀면 5분 안에 못 깬다 → [36.6,38.43333333333333]
+  rage ["easy 37초/38초","normal 37초/38초","hard 37초/38초","nightmare 37초/38초"]
+  실패 · rage 보통은 안 풀면 1.3배 넘게 걸리지만 깨진다 → [36.6,38.43333333333333]
+  실패 · rage 어려움은 안 풀면 5분 안에 못 깬다 → [36.6,38.43333333333333]
+  실패 · rage 악몽은 안 풀면 5분 안에 못 깬다 → [36.6,38.43333333333333]
+[화면에서 읽히기]
+  실패 · 물건과 보스를 잇는 줄을 프레임 시트로 그린다 → ["assets/r1640/root.webp"]
+  실패 · 예외 TypeError: Cannot read properties of undefined (reading 'notice')
+    at /home/user/m0/r96/qa/r2510/r2510-cpu-check.cjs:62:14
+    at T (/home/user/m0/r96/qa/r2510/r2510-cpu-check.cjs:5:74)
+    at Object.<anonymous> (/home/user/m0/r96/qa/r2510/r2510-cpu-check.cjs:61:1)
+    at Module._compile (node:internal/modules/cjs/loader:1781:14)
+    at Object..js (node:internal/modules/cjs/loader:1913:10)
+    at Module.load (node:internal/modules/cjs/loader:1505:32)
+    at Function._load (node:internal/modul
+R2510 CPU 56/95 통과

@@ -45583,6 +45583,11 @@
       "sha256": "c443e41269c45507125e28dd7807eb181ead259aada0a4864f7ead3ddcaf40ea"
     },
     {
+      "path": "assets/r2510/tether.webp",
+      "bytes": 102848,
+      "sha256": "7c9f70902f62f052de4f93790a12d7ede277623c07f92dabe3dd03bb7f1ddd5b"
+    },
+    {
       "path": "assets/r257/props/armor.webp",
       "bytes": 63298,
       "sha256": "3a3df126e2e07915b06cd71a465e8739136a8422df05293a27fc09264dc243cd"
@@ -95664,8 +95669,8 @@
     },
     {
       "path": "boss-gimmick-r1640.js",
-      "bytes": 49387,
-      "sha256": "2432a0a045b4a62de1a3367e26317a221e0326cb6de0554d322e5847db20cf4e"
+      "bytes": 52053,
+      "sha256": "aa7a4e453257e225cc5fb9d64540377005c13a399b487b1055aa9f120f882792"
     },
     {
       "path": "boss-identity-r1346.js",
@@ -97033,6 +97038,11 @@
       "sha256": "eebe189f1969478ac46d3a95a1946e781c3dedb6c46bda6ec4b6d1bab938048a"
     },
     {
+      "path": "gimmick-must-r2510.js",
+      "bytes": 12333,
+      "sha256": "a7092054aedabc2e6b212b2e9e93a1c8eb98e1ca1ce6212b58c5ff8c37a5460c"
+    },
+    {
       "path": "gimmick-nav-r1670.js",
       "bytes": 7048,
       "sha256": "010a729fbe503c088d1bc4bbac649c9768f65636fcc9cff4f359e54e0f72a17a"
@@ -97559,8 +97569,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 6619880,
-      "sha256": "b4efc7bd12cea34d9f8577437c7a524fc0661bb82fddeeff1a8f6a0824c60b64"
+      "bytes": 6619928,
+      "sha256": "35e86da968aebb8f23720c86e710c902628feeadc01f41e8fc9a365a43afa407"
     },
     {
       "path": "ink-chars-r1090.js",
@@ -99903,9 +99913,9 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 19980,
-  "totalBytes": 2816448093,
-  "webHTMLSha256": "b4efc7bd12cea34d9f8577437c7a524fc0661bb82fddeeff1a8f6a0824c60b64",
+  "fileCount": 19982,
+  "totalBytes": 2816565988,
+  "webHTMLSha256": "35e86da968aebb8f23720c86e710c902628feeadc01f41e8fc9a365a43afa407",
   "largest": [
     {
       "path": "index.html",
