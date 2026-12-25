@@ -5,11 +5,11 @@
 (()=>{'use strict';
 if(window.__STORYWORLD_HERO_BLINK_R2573__)return;const Q=window.__STORYWORLD_HERO_SHADE_R1617__?.kit;if(!Q)return;
 const REV='R2573-hero-blink-1',KEY='storyworld.r2573.blink',{min,max,hypot,random}=Math,{clamp,G,host,clock,weak,level,usable,actor,casting,KIN}=Q;
-const POOL=3,GROW=1.9/* 판은 그림판보다 넓다: 늘어난 붓털이 잘리지 않게 */,SIZE=384,WEAK=256,LIFE=.42,TOP=.666,HUSK=-10.4,STROKE=-10.45,REST=1.2,FAR=.8/* 이만큼(m) 못 간 점멸은 허물을 남기지 않는다 */,NEAR=8/* 이보다 멀면 방이 바뀐 것 */,FOOT=.22,FRONT=.62/* 판을 카메라 쪽으로 세우는 거리: 앞으로 내민 발이 땅에 묻히지 않게 */;
+const POOL=3,GROW=1.9/* 판은 그림판보다 넓다: 늘어난 붓털이 잘리지 않게 */,SIZE=384,WEAK=256,LIFE=.42,TOP=.666,HUSK=-10.4,STROKE=-10.45,REST=1.2,FAR=.8/* 이만큼(m) 못 간 점멸은 허물을 남기지 않는다 */,NEAR=8/* 이보다 멀면 방이 바뀐 것 */,PAIR=.12,FOOT=.22,FRONT=.62/* 판을 카메라 쪽으로 세우는 거리: 앞으로 내민 발이 땅에 묻히지 않게 */;
 // 풀밭의 초록이 비쳐도 올리브색으로 뜨지 않게, 먹에 영웅의 색을 조금 섞는다(R1618 칼바람과 같은 까닭)
 const INK=Object.freeze({slayer:[.20,0,.115],hwando:[.060,.028,.066],ego:[.165,0,.075],lauren:[.095,.008,.155],neon:[.006,.050,.058],persona:[.175,.004,.055],seoha:[.034,.034,.135],michaela:[.155,.008,.105],hunter:[.155,.004,.055],gunner:[.024,.024,.145]});
 const BAND='assets/r1618/ink-band.webp',STEPS=14,WIDE=1.2,WAIST=.78;
-let on=G(()=>localStorage.getItem(KEY),null)!=='off',L=null,seen=null,was=null,jump=null,mark=null,alive=NaN;const stats={shown:0,warmed:0,ghosts:0,errors:0,ms:0};let lastError=null;const fail=e=>{stats.errors++;lastError=String(e&&e.stack||e).slice(0,300);},ready=()=>on&&stats.errors<3;
+let on=G(()=>localStorage.getItem(KEY),null)!=='off',L=null,seen=null,was=null,jump=null,mark=null,want=NaN,alive=NaN;const stats={shown:0,warmed:0,ghosts:0,errors:0,ms:0};let lastError=null;const fail=e=>{stats.errors++;lastError=String(e&&e.stack||e).slice(0,300);},ready=()=>on&&stats.errors<3;
 const NOISE=`
 #define LIFE ${LIFE}
 #define GROW ${GROW}
@@ -79,10 +79,10 @@ function warm(r,A,now){if(!seen||seen.g!==A.g||seen.id!==A.id){seen={id:A.id,g:A
 // 막 점멸했는가: 아홉 영웅은 뼈대(R1600)의 Dash, 환도는 제 동작표(R1585)의 f
 const dash=A=>{if(A.id==='hwando'){const a=G(()=>window.__STORYWORLD_HWANDO_ACTS_R1585__.inspect().act,null);return a&&a.name==='f'?{key:'h'+a.id,t:clock()-a.at}:null;}const s=G(()=>A.look.rig.state,null);return s&&s.kind==='skill'&&s.clip==='Dash'?{key:'r',t:s.t}:null;};
 function step(scene){const r=host(),now=clock();if(!r||!ready()||!Number.isFinite(now))return;const where=G(()=>room,null),A=actor(),dead=!A||G(()=>player.hp<=0,false);if(L)for(const s of L.slots)if(s.at===s.at&&(dead||s.room!==where||now-s.at>=LIFE||now<s.at))hide(s);
- if(dead||!KIN[A.id]){was=jump=mark=null;seen=null;alive=NaN;return;}alive=now;const o=A.g.position,P=[o.x,o.y,o.z];
+ if(dead||!KIN[A.id]){was=jump=mark=seen=null;want=alive=NaN;return;}alive=now;const o=A.g.position,P=[o.x,o.y,o.z];
  if(was&&was.g===A.g&&was.room===where){const d=hypot(P[0]-was.P[0],P[2]-was.P[2]);if(d>=FAR&&d<=NEAR)jump={from:was.P,to:P,at:now};}else jump=null;was={g:A.g,room:where,P};
- const D=dash(A),fresh=D&&(!mark||mark.key!==D.key||D.t<mark.t-1e-3);mark=D;if(fresh)leave.want=now;if(leave.want===undefined||now-leave.want>.08||now<leave.want)leave.want=undefined;
- if(jump&&(now-jump.at>.08||now<jump.at))jump=null;if(jump&&leave.want!==undefined){const J=jump;jump=null;leave.want=undefined;leave(r,scene,A,J.from,J.to,now,where);}
+ const D=dash(A),fresh=D&&(!mark||mark.key!==D.key||D.t<mark.t-1e-3);mark=D;/* 자리가 옮겨진 때와 동작이 시작한 때가 한두 장면 어긋나도 한 번의 점멸로 본다 */const near=t=>now>=t&&now-t<=PAIR;if(fresh)want=now;if(!near(want))want=NaN;if(jump&&!near(jump.at))jump=null;
+ if(jump&&want===want){const J=jump;jump=null;want=NaN;leave(r,scene,A,J.from,J.to,now,where);}
  let live=0;if(L)for(const s of L.slots)if(s.at===s.at){live++;const t=(now-s.at)/LIFE,a=min(level(),TOP);for(const m of [s.husk,s.stroke]){m.material.uniforms.uAge.value=t*LIFE;m.material.uniforms.uA.value=a;m.visible=true;m.updateMatrixWorld(true);}const tx=bandOf(r.T);s.stroke.material.uniforms.tB.value=tx;s.stroke.material.uniforms.uOn.value=tx?1:0;Q.decor(scene,s.husk.position.set(s.husk.matrix.elements[12],0,s.husk.matrix.elements[14]));}
  if(!live&&!casting())warm(r,A,now);}
 Q.each(scene=>{try{step(scene);}catch(e){fail(e);if(L)for(const s of L.slots)hide(s);}});

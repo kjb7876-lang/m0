@@ -97139,8 +97139,8 @@
     },
     {
       "path": "hero-blink-r2573.js",
-      "bytes": 16651,
-      "sha256": "659760fcc6000783502005348596f10190e3b2b7afa937f2941a0f6555a67012"
+      "bytes": 16713,
+      "sha256": "874977fb4beb3bbf15a795ab2ec33f7a8140833dba02c9d31040c3caaadd7be0"
     },
     {
       "path": "hero-blocked-r1238.js",
@@ -99924,7 +99924,7 @@
     }
   ],
   "fileCount": 19984,
-  "totalBytes": 2816691329,
+  "totalBytes": 2816691391,
   "webHTMLSha256": "9d3db38c1325c989c56a0ec05578d8955c1afa2cab0c80c9466cd299694d5ac7",
   "largest": [
     {
