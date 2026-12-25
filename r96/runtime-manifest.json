@@ -35260,7 +35260,7 @@
     {
       "path": "assets/r1590/dist01-boss-violet-angel.glb",
       "bytes": 1199540,
-      "sha256": "b4bb3fff3bc7da74b479776b0b3562ba6cfa5d5c604da08df8432eab2f2c921f"
+      "sha256": "c080a4f293c459b11138744a0c44d933e39a17de4123b68aadedd531e2f86b1e"
     },
     {
       "path": "assets/r1590/dist02-boss-swamplord.glb",
@@ -35270,7 +35270,7 @@
     {
       "path": "assets/r1590/dist03-boss-bloodhunter.glb",
       "bytes": 1385044,
-      "sha256": "fe4b0a2e8f075bada99f9b1c02801fd7561e7917bf28bc47159b784621baf061"
+      "sha256": "c13e5b96351ede16cafc65cb955bc8a7726a7a6893de9db93992d07b7e78ed3b"
     },
     {
       "path": "assets/r1590/dist04-boss-fallen-comrade.glb",
@@ -35314,8 +35314,8 @@
     },
     {
       "path": "assets/r1590/ep1a11-boss-lucifer.glb",
-      "bytes": 1069912,
-      "sha256": "137fcabb03564a54f0070d45e7bcf22681a3159f8cd56ddfdbe2c631e5f3b0ee"
+      "bytes": 1069948,
+      "sha256": "3e87c8f86ebe0b8be708839ece983d2cc9dd82e57b50d6a783624114697af154"
     },
     {
       "path": "assets/r1590/ep1a11-boss-smiling-mask.glb",
@@ -95879,8 +95879,8 @@
     },
     {
       "path": "boss3d-atelier-r1590.js",
-      "bytes": 172621,
-      "sha256": "459f2d04d357a2f2569098aab91836734d7e0df1859982819b6d330abbd02352"
+      "bytes": 173430,
+      "sha256": "5d72020b7bd592d46aaefbcb52e29c2f8376993665db0fb64332a1d7a5486c3b"
     },
     {
       "path": "boss3d-kinds-a.js",
@@ -100059,7 +100059,7 @@
     }
   ],
   "fileCount": 20011,
-  "totalBytes": 2823621704,
+  "totalBytes": 2823622549,
   "webHTMLSha256": "830e38de4b59ce2b23cd853c4237a48ae50e08901667c041690742890e3295d1",
   "largest": [
     {

@@ -328,32 +328,39 @@ root.BOSS_ACTOR_R1590={make};
 (function(root){
 'use strict';
 /** 쓰러짐 동작에서 무릎을 꿇고 멈춘 때(1/100초). 모델의 뼈 자리를 재서 골랐다. 안 적힌 보스는 1.00초, 0 은 무릎 꿇을 몸이 아닌 보스(기계·기둥): 예전처럼 비틀거린다 */
-const AT={0:"blackpillar chipfirewall computeCore coreroot incubseat",55:"patroller",65:"blueexecutor corecarrier fallencomrade rooftopcustodian slothShell",75:"crackedEcho kitchenOverseer ledgerWatcher leviathan wrongwaywitness",80:"gate54 nightmareking",85:"blackloop gate72 gravekeeper hostess paperking phantomreplica slothMan whiteguest",90:"gate04 sirenmor upper57 upper59",95:"beelzebub bulmyeongwi cmdwire gate01 rivalsuper ruincore",105:"bloodhunter firsttrumpet messenger swamplord syringewraith violetangel",110:"deepsurgeon firstcmd gate52 judge netchoir stabilizer whiteshooter",115:"seoyun",120:"fallenKnight gate53 kangjaeheon",125:"grandmanager stageDirector",130:"arbelia gate02",145:"cmdentity lucifer seventhtrumpet",150:"michaela",155:"signaldevourer smilingmask",160:"cmdcraft",185:"persona personaGunner personaHunter personaLauren personaMichaela personaNeon personaSeoha personaSlayer",190:"core",195:"balrog",325:"rootkeeper"},KN={};for(const v in AT)for(const k of AT[v].split(' '))KN[k]=+v/100;
+const AT={0:"blackpillar chipfirewall computeCore coreroot incubseat",55:"patroller",65:"blueexecutor corecarrier fallencomrade rooftopcustodian slothShell",45:"ledgerWatcher",75:"crackedEcho kitchenOverseer leviathan wrongwaywitness",80:"gate54 nightmareking",85:"blackloop gate72 gravekeeper hostess paperking phantomreplica slothMan whiteguest",90:"gate04 sirenmor upper57 upper59",95:"beelzebub bulmyeongwi cmdwire gate01 rivalsuper ruincore",105:"bloodhunter firsttrumpet messenger swamplord syringewraith violetangel",110:"deepsurgeon firstcmd gate52 judge netchoir stabilizer whiteshooter",115:"seoyun",120:"fallenKnight gate53 kangjaeheon",125:"grandmanager stageDirector",130:"arbelia gate02",145:"cmdentity lucifer seventhtrumpet",150:"michaela",155:"signaldevourer smilingmask",160:"cmdcraft",185:"persona personaGunner personaHunter personaLauren personaMichaela personaNeon personaSeoha personaSlayer",190:"core",195:"balrog",325:"rootkeeper"},KN={};for(const v in AT)for(const k of AT[v].split(' '))KN[k]=+v/100;
 const kneelAt=id=>KN[id]??1;
 /** 시전이 '치켜들었다가 내리치는' 보스: 포효는 내리친 자세가 아니라 치켜든 자세에서 터진다 */
-const UP=new Set('controller cultseal deepsurgeon fallencomrade gate04 gate49 gate51 gateframe judge memcensor mercy messenger patroller restharvest reversal stabilizer warmanager'.split(' '));
+const UP=new Set('controller cultseal deepsurgeon fallencomrade gate04 gate49 gate51 gateframe judge memcensor mercy messenger restharvest reversal stabilizer warmanager'.split(' '));
+/** 시전이 한 발로 매달리듯 뻗는 보스: 포효도 선 자세 그대로, 고개만 천천히 든다 */
+const STILL=new Set(['patroller']);
+/** 젖힐 때 가슴이 따라가는 몫(안 적으면 1): 어깨판이 큰 보스는 머리가 그 뒤로 숨는다 */
+const ARCH={reversal:.5};
 const cl=x=>x<0?0:x>1?1:x,ss=x=>{x=cl(x);return x*x*(3-2*x);},mix=(a,b,u)=>a+(b-a)*u,hit9=(u,w,z)=>u<0?0:Math.exp(-z*u)*Math.sin(w*u);
 const NONE={lean:0,chest:0,head:0,sc:1,up:0,shake:0,flash:0};
 /** 포효: 움츠리며 모았다가(g) 터지고(b) 젖힌 채 떨다가(h) 풀린다(r). pow 는 세기 */
-function roar(C,pow,h0,up){const c=C.cast,m=c.m,sn=m.snap,ht=m.hit,g=.46,b=up?.12:.08,h=h0,r=.60,end=Math.min(c.dur*.98,ht+.62),B=g+b;
+function roar(C,pow,h0,up,arch=1){const c=C.cast,m=c.m,sn=m.snap,ht=m.hit,g=.46,b=up?.12:.08,h=h0,r=.60,end=Math.min(c.dur*.98,ht+.62),B=g+b;
  return {dur:B+h+r,hit:B,marks:{roar:B},at(el){let t;if(up)t=el<g?.26*sn*ss(el/g):el<B?mix(.26*sn,.97*sn,ss((el-g)/b)):el<B+h?sn*(.97-.04*(el-B)/h):mix(.93*sn,.16*sn,ss((el-B-h)/r));else if(el<g)t=sn*(1-(1-cl(el/g))**1.7);else if(el<B)t=mix(sn,ht,(el-g)/b);else if(el<B+h)t=ht+.10*(el-B)/h;else t=mix(ht+.10,end,cl((el-B-h)/r));
   const u=el-B,k=ss(el/g)*(1-cl((el-g)/b)),o=u<0?cl((el-g)/b):1-ss((u-h)/(r*.8)),w=u<0?0:Math.exp(-3.2*u),sp=u<0?0:Math.exp(-7*u)*Math.cos(17*u);
-  return {i:0,c:'cast',t,b:.12,lean:(9*k-7*o-4*sp)*pow,chest:(8*k-8*o-5*sp)*pow,head:(13*k-17*o-7*sp+2.2*o*Math.sin(u*31))*pow,sc:1-.034*k+(u<0?0:(.028*o+.052*Math.exp(-5.5*u))*pow),up:-.03*k,shake:(u<0?.006*k:.034*w*o)*pow,flash:u<0?0:.30*Math.exp(-9*u)*pow};}};}
+  return {i:0,c:'cast',t,b:.12,lean:(9*k-7*o-4*sp)*pow,chest:(8*k-(8*o+5*sp)*arch)*pow,head:(13*k-17*o-7*sp+2.2*o*Math.sin(u*31))*pow,sc:1-.034*k+(u<0?0:(.028*o+.052*Math.exp(-5.5*u))*pow),up:-.03*k,shake:(u<0?.006*k:.034*w*o)*pow,flash:u<0?0:.30*Math.exp(-9*u)*pow};}};}
+/** 선 채로 하는 포효: 때와 부푸는 몸은 roar 와 같고, 팔다리는 서 있는 그대로 고개만 천천히 든다 */
+function still(C,pow,h0){const R=roar(C,pow,h0,false),B=R.hit,at=R.at;return {...R,at(el){const q=at(el),k=ss(el/B)*(1-ss((el-B+.05)/.30)),o=ss((el-B+.05)/.34)*(1-ss((el-B-h0+.1)/.60));return {...q,c:'idle',t:null,lean:1.5*k-1.5*o,chest:3*k-3.5*o,head:6*k-(11+.5*Math.sin(Math.max(0,el-B)*21))*o};}};}
+const cry=(id,C,pow,h0)=>STILL.has(id)?still(C,pow,h0):roar(C,pow,h0,UP.has(id),ARCH[id]);
 /** 무릎 꿇기: 맞고 휘청(0~.3) → 무너져 무릎이 땅에 닿음(down) → 고개를 떨구고 거친 숨(버티는 동안) → 이를 악물고 일어남 */
 function kneel(C,tk,H){const d=C.death,down=.72,upT=.84,ta=Math.min(.42,tk*.45),t1=Math.min(.10,ta*.4),U=down+H;
  return {dur:U+upT,hit:null,marks:{down,up:U},at(el){let t;if(el<.30)t=mix(.02,ta,ss(el/.30));else if(el<down)t=mix(ta,tk,((el-.30)/(down-.30))**1.8);else if(el<U)t=tk;else t=mix(tk,t1,ss((el-U)/upT));
   const u=el-down,o=u<0?0:1-ss((el-U)/(upT*.6)),q=u<0?0:ss(u/.5)*o,br=Math.sin(Math.max(0,u)*4.1),v=el-U,gl=v<0?0:Math.sin(Math.PI*cl(v/upT));
   return {i:0,c:'death',t:t+(q?.012*br*q:0),b:.09,lean:1.2*br*q+4*hit9(u,16,7),chest:(3+2.4*br)*q+5*hit9(u-.04,15,6),head:(9+3*Math.sin(Math.max(0,u-.12)*4.1))*q+9*hit9(u-.07,14,5)-11*gl,sc:1,up:u<0?0:-.045*Math.exp(-16*u)*Math.cos(20*u)*o,shake:u<0?0:.022*Math.exp(-11*u)+(v<0?0:.007*gl),flash:0};}};}
 /** 등장: 꿇은 채 고개를 숙이고 있다가 일어나 포효한다 */
-function intro(C,tk,wait,up9){const kn=tk>0?kneel(C,tk,0):null,R=roar(C,1,.62,up9),k0=wait,up=.95,S=kn?k0+up:.35,U=.72;
+function intro(C,tk,wait,id){const kn=tk>0?kneel(C,tk,0):null,R=cry(id,C,1,.62),k0=wait,up=.95,S=kn?k0+up:.35,U=.72;
  return {dur:S+R.dur,hit:S+R.hit,marks:{rise:kn?k0:0,snap:kn?k0:0,roar:S+R.hit},at(el){if(el>=S){const q=R.at(el-S);q.i=1;q.b=.30;return q;}if(!kn)return {...NONE,i:0,c:'idle',t:null,b:.2};
   if(el<k0){const br=Math.sin(el*3.4);return {...NONE,i:0,c:'death',t:tk,b:0,lean:1*br,chest:4+2*br,head:14+2*Math.sin(el*3.4-.5)-10*ss((el-k0+.28)/.28)};}
   const q=kn.at(U+cl((el-k0)/up)*.84);q.i=0;q.b=0;return q;}};}
 /** 큰 기술: 모아서 터뜨린 채 hold 초 버틴다 */
-function ult(C,H,up){const R=roar(C,1.1,H,up);return {...R,marks:{down:R.hit,roar:R.hit,burst:R.hit+H}};}
+function ult(C,H,id){const R=cry(id,C,1.1,H);return {...R,marks:{down:R.hit,roar:R.hit,burst:R.hit+H}};}
 /** 이름으로 짓는다. 없는 이름이거나 지을 수 없는 보스면 null */
 function make(id,C,name,hold){const h=typeof hold==='number'&&Number.isFinite(hold)?Math.max(.3,Math.min(12,hold)):null,tk=Math.min(kneelAt(id),(C.death?.dur||0)*.72);if(!C.cast?.m?.hit||!C.death)return null;
- if(name==='kneel')return tk>0?kneel(C,tk,h??1.4):null;const up=UP.has(id);if(name==='roar'||name==='form1')return roar(C,1,.55,up);if(name==='form2')return roar(C,1.18,.72,up);if(name==='ult')return ult(C,h??1.2,up);if(name==='intro')return intro(C,tk,h??.5,up);return null;}
+ if(name==='kneel')return tk>0?kneel(C,tk,h??1.4):null;if(name==='roar'||name==='form1')return cry(id,C,1,.55);if(name==='form2')return cry(id,C,1.18,.72);if(name==='ult')return ult(C,h??1.2,id);if(name==='intro')return intro(C,tk,h??.5,id);return null;}
 /** 닿을 거리에 맞춘 걸음(모델 m, R1839). w=[가까운 끝, 먼 끝] 은 이 동작의 무기가 영웅 몸통에 닿아 보이는 거리, d 는 영웅까지: 모자라면 그만큼 파고들고, 너무 붙었으면 조금 물러나고, 이미 멀리 피한 영웅은 쫓지 않는다 */
 function step(w,d){if(!(w&&w.length===2&&w[1]>w[0]&&Number.isFinite(d)))return .17;const a=w[0],o=d-w[1];if(d<a)return Math.max(-.22,d-a);return o>.6?mix(.6,.3,cl((o-.6)/.4)):Math.max(Math.min(.12,d-a),o);}
 /** 때리는 순간의 무게: 닿은 자세로 .055초 멈췄다가 .3초까지 따라잡는다(닿는 때와 전체 길이는 그대로). fwd = 몸이 쏠리는 거리(m, st 는 닿는 순간의 걸음: 클수록 천천히 돌아온다), shake = 치기 직전의 떨림 */
@@ -752,7 +759,7 @@ function hero9(L,u,q,W,el){const p=typeof player==='object'&&player,h=u.uHr.valu
  h.set(x/W+.5,y/W+.5,HEROW/W,HEROH*Math.cos(el)/W);d.set(z,y,Math.tan(el),veilOf(L));}
 // ── 영웅이 비치는 창(R1849) ── 전에는 보스가 영웅 앞에 서면 몸이 통째로 반쯤 비쳐(R110·R1685) 큰 동작이 귀신처럼 흐려졌다. 새 3D 보스는 몸을 진하게 두고 영웅이 있는 자리에만 작은 창을 낸다.
 //  open: 보스가 영웅보다 이만큼(칸) 앞에 나오면 열리기 시작해 다 열리는 거리, core: 가장 세게 비치는 정도, side: 나란히 서도 보스 몸 너비 안(키 1 m 에 이만큼부터 옅어져 이만큼에서 닫힘)이면 여는 몫, size: 창의 반너비·반높이(칸), rate: 여닫는 빠르기
-const SEE9=Object.freeze({open:[.1,.45],core:.68,side:[.55,.85,.72],size:[.46,.84],rate:7});
+const SEE9=Object.freeze({open:[.1,.45],core:.80,side:[.55,.85,.66],size:[.46,.84],rate:7});
 function see9(L,q,W,mr,dead,dt){const u=q.material.uniforms,p=typeof player==='object'&&player;let to=0;
  if(!dead&&p&&p.hp>0&&p.visible!==false&&Number.isFinite(p.x+p.y)){const v=CV.h0||(CV.h0=new T.Vector3()),a=CV.h1||(CV.h1=new T.Vector3());v.set(p.x,L.h+HEROY,p.y).sub(q.position);const x=v.dot(a.set(1,0,0).applyQuaternion(CV.q))/(W*mr)+.5,y=v.dot(a.set(0,1,0).applyQuaternion(CV.q))/W+.5,d=(L.x+L.y-p.x-p.y)*Math.SQRT1_2,w=Math.abs(L.x-L.y-p.x+p.y)*Math.SQRT1_2/L.scale,g=x9=>{x9=Math.max(0,Math.min(1,x9));return x9*x9*(3-2*x9);},f=Math.max(g((d-SEE9.open[0])/(SEE9.open[1]-SEE9.open[0])),g((d+.3)/.3)*(1-g((w-SEE9.side[0])/(SEE9.side[1]-SEE9.side[0])))*SEE9.side[2]);
   u.uWv.value.set(x,y,SEE9.size[0]/W,SEE9.size[1]/W);if(x>-.05&&x<1.05&&y>-.05&&y<1.05)to=Math.max(0,SEE9.core-(deepOf(L)!==null?veilOf(L)*.5:0))*f;}
