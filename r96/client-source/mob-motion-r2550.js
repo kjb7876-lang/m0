@@ -8,6 +8,7 @@
 //     걷기 시작·멈춤·방향 바꿈에도 윗몸이 늦게 따라오고, 걷는 동안 가는 쪽으로 조금 숙인다. 늘이거나 찌그러뜨리지 않는다(R109 "꿀렁임으로 대체하지 말고").
 //  ③ 멈칫: 맞은 순간 자세를 .045초 붙든다. 부조 인형은 피격 동작의 가장 센 자세에서 붙든다. 공격 중에는 하지 않는다(닿는 순간이 밀리면 안 됨).
 //  ④ 쓰러짐(fall): 무너지는 앞부분을 1.55배 빨리 떨어뜨리고 바닥에서 천천히 멎는다. 쓰러뜨린 한 방은 더 크게 휜다.
+//     동작이 거의 서 있던 알집지기는 뒤집혀 다리를 오므린다(ROLL 표).
 //  ⑤ 엇박: 같은 몹이 함께 나와도 숨쉬기·걷기 박자가 몹마다 다르다.
 //  하지 않는 것: 보스(보스 3D 는 R1590 이 맡음)·탑·2D 몹. 중간보스는 무거우므로 절반만 휜다. 판정·피해·AI·이동·밀림은 읽기만 한다.
 //  끄기: localStorage storyworld.r2550.motion = 'off'. 검사 qa/r2550.
@@ -19,7 +20,9 @@ const C=Object.freeze({AIM:.56,CREEP:.74,AIM_BY:.4,SNAP:.1,SNAP_MAX:.4,REST:.06,
  LEAN:.034,LEAN_MAX:.055,LAG:1.3,VEL_TAU:.05,LEAN_TAU:.16, // 걷기: 빠르기 1칸/초마다 숙임, 출발·멈춤에 처지는 정도
  HOLD:.045,HOLD_GAP:.25,PEAK:.07, // 멈칫(초), 다시 멈추기까지, 부조 인형 피격 동작의 가장 센 순간
  FALL:.62,FAST:1.55, // 쓰러짐: 동작의 이 비율까지 이 배로 빨리(나머지는 그만큼 천천히, 전체 길이는 넘지 않음)
+ ROLL:.1,ROLL_BY:.55, // 뒤집혀 죽는 몹(ROLL 표): 뒤집히기 시작하고 등이 닿는 때(초)
  TILT:.6,CHAIN:1.8}); // 사람 뼈대: 온몸 기울기와 등뼈 굽힘의 몫
+const ROLL=Object.freeze({eggKeeper:Object.freeze({deg:126,top:1.06,half:1.05,back:.62})}); // 쓰러짐 동작이 거의 서 있는 몹: 이만큼(도) 카메라 쪽으로 굴러 등을 보이고 눕는다(더 돌리면 검은 배만 보인다). top·half·back 은 쓰러짐 동작의 등 높이, 다리까지 반너비, 둥근 등의 반너비(모델 단위)
 const fin=v=>typeof v==='number'&&Number.isFinite(v),clamp=(v,a,b)=>v<a?a:v>b?b:v,G=(f,d)=>{try{const v=f();return v===undefined?d:v;}catch(_){return d;}};
 let on=G(()=>localStorage.getItem(KEY),null)!=='off';
 const calm=()=>typeof settings!=='undefined'&&!!settings?.reducedMotion;// 설정 '동작 줄이기'
@@ -36,12 +39,14 @@ function fall(t,d){if(!fin(t)||!(d>0)||t<=0)return t;const a=C.FALL*d,b=a/C.FAST
 
 const S=new WeakMap();
 function hash(id){let h=2166136261;for(const c of String(id))h=Math.imul(h^c.charCodeAt(0),16777619);h^=h>>>13;return ((Math.imul(h,1540483477)>>>0)%9973)/9973;}
+/** 몸통 크기: 납작하고 넓은 몸(거미)은 기울이면 먼 발이 바닥을 뚫으므로 덜 기울인다 */
+function shape(i){const a=[1/0,1/0,1/0],b=[-1/0,-1/0,-1/0];i.model?.traverse?.(o=>{if(!o.isBone)return;const M=o.matrixWorld.elements;for(let k=0;k<3;k++){a[k]=Math.min(a[k],M[12+k]);b[k]=Math.max(b[k],M[12+k]);}});const h=b[1]-a[1],w=Math.max(b[0]-a[0],b[2]-a[2]);return h>1e-6&&w>1e-6&&Number.isFinite(w)?clamp(1.15*h/w,.3,1):1;}
 /** 휘어질 뼈 찾기: 부조 인형의 격자(g00~)는 높이만큼 밀고, 등뼈·목·머리가 있으면 굽히고, 둘 다 없으면 온몸을 기울인다 */
 function rig(i){const grid=[],chain=[];i.model?.traverse?.(o=>{if(!o.isBone&&!/^g\d\d$/.test(o.name))return;if(/^g\d\d$/.test(o.name))grid.push(o);else if(/spine|chest|torso|neck|head/i.test(o.name)&&!/_(l|r)$|end$/i.test(o.name))chain.push(o);});
  if(grid.length>=20){const y=grid.map(b=>b.position.y),lo=Math.min(...y),h=Math.max(...y)-lo;if(h>1e-3)return {grid:grid.map((b,k)=>({b,f:Math.pow((y[k]-lo)/h,1.5)*h,x:0,y:0,z:0})),up:grid[0].parent};}
  const line=chain.filter(b=>{for(let p=b.parent;p;p=p.parent)if(chain.includes(p))return true;return chain.some(c=>{for(let p=c.parent;p;p=p.parent)if(p===b)return true;return false;});});
  return {chain:line.slice(0,4).map(b=>({b,x:0,y:0,z:0,w:1}))};}
-function state(i,t){let s=S.get(i);if(!s){s={t,x:0,z:0,vx:0,vz:0,ux:0,uz:0,mx:0,mz:0,kick:i.r1484?.kick,hp:NaN,hold:-1,held:-9,dead:false,e:null,add:false,rig:rig(i)};S.set(i,s);}return s;}
+function state(i,t){let s=S.get(i);if(!s){s={t,x:0,z:0,vx:0,vz:0,ux:0,uz:0,mx:0,mz:0,kick:i.r1484?.kick,hp:NaN,hold:-1,held:-9,dead:false,died:-1,slim:0,e:null,add:false,rig:rig(i)};S.set(i,s);}return s;}
 /** 엇박: 처음 볼 때 한 번만 숨쉬기·걷기 시각을 몹마다 다르게 민다(걷는 중인 부조 인형은 그림이 시각을 따라가므로 두고 본다) */
 function mix(i,s){s.mixed=true;const h=hash(i.id);for(const k of ['idle','walk']){const A=i.actions?.[k];if(A?.a&&A.clip?.duration>0&&!(k==='walk'&&i.card&&i.pose==='walk'))A.a.time=(A.a.time+h*A.clip.duration)%A.clip.duration;}}
 const skip=e=>!e||e.boss===true||!!e.persona||G(()=>room.towerR1431===true,false);
@@ -53,6 +58,7 @@ function restore(i,s){if(!s.add)return;s.add=false;for(const q of s.rig.grid||[]
 function before(i,pose,t){const s=state(i,t);restore(i,s);const e=s.e,dt=clamp(t-s.t,0,.1);if(t<s.t||t-s.t>1){s.x=s.z=s.vx=s.vz=s.ux=s.uz=s.mx=s.mz=0;s.hold=-1;}s.t=t;
  if(!on||skip(e)){s.x=s.z=s.vx=s.vz=0;s.kick=i.r1484?.kick;s.hp=NaN;return;}
  if(!s.mixed)mix(i,s);const hp=Number(e.hp),mx=Number(e.maxHp),k=i.r1484?.kick,dead=pose==='death';
+ if(!dead)s.died=-1;else if(s.died<0)s.died=t;
  if(dead&&!s.dead){if(knock(s,e,C.HIT*C.DEAD))stats.deaths++;}
  else if(!dead&&fin(k)&&k!==s.kick&&t-k<.12){const r=(s.hp-hp)/mx,z=clamp(fin(r)&&r>=0?.75+1.1*Math.sqrt(r):.9,.75,C.HIT_TOP);if(knock(s,e,C.HIT*z*(pose==='attack'?C.IN_ATTACK:1)))stats.hits++;if(pose!=='attack'&&t-s.held>=C.HOLD_GAP){s.held=t;s.hold=t+C.HOLD;stats.holds++;}}
  s.kick=k;s.hp=hp;s.dead=dead;
@@ -65,13 +71,18 @@ function before(i,pose,t){const s=state(i,t);restore(i,s);const e=s.e,dt=clamp(t
  if(t<s.hold)return;const heavy=(e.midboss||e.miniBoss?C.HEAVY:1)*(calm()?.4:1),lx=clamp(s.mx*C.LEAN,-C.LEAN_MAX,C.LEAN_MAX)*heavy,lz=clamp(s.mz*C.LEAN,-C.LEAN_MAX,C.LEAN_MAX)*heavy;
  s.vx-=ax*C.LAG*heavy;s.vz-=az*C.LAG*heavy;const w=C.HZ*2*Math.PI,n=Math.max(1,Math.ceil(dt*240)),h=dt/n;for(let q=0;q<n;q++){s.vx+=(-w*w*(s.x-lx)-2*C.DAMP*w*s.vx)*h;s.vz+=(-w*w*(s.z-lz)-2*C.DAMP*w*s.vz)*h;s.x+=s.vx*h;s.z+=s.vz*h;}
  const m=Math.hypot(s.x,s.z);if(!Number.isFinite(m)||!Number.isFinite(s.vx+s.vz)){s.x=s.z=s.vx=s.vz=s.ux=s.uz=s.mx=s.mz=0;}else if(m>C.MAX){s.x*=C.MAX/m;s.z*=C.MAX/m;}}
+/** 뒤집혀 죽기: 몸 가운데를 축으로 보는 방향 둘레를 굴러 등이 바닥에 닿는다. 자리(place)는 장면마다 새로 정해지고 기울기는 restore 가 되돌린다 */
+function roll(i,s,t){const R=Object.hasOwn(ROLL,i.kind)?ROLL[i.kind]:null;if(!R||s.died<0||!i.g?.position)return;const u=clamp((t-s.died-C.ROLL)/C.ROLL_BY,0,1);if(!(u>0))return;
+ const p=u<.8?Math.pow(u/.8,1.6):1+.06*Math.sin((u-.8)/.2*Math.PI),a=R.deg*Math.PI/180*p,y=i.g.rotation.y,n=Math.sin(y)>=Math.cos(y)?1:-1,ax=n*Math.sin(y),az=n*Math.cos(y),k=i.g.scale.y,c=R.top/2*k,q=i.g.quaternion.clone().setFromAxisAngle({x:ax,y:0,z:az},a);
+ // 축은 땅 위(보는 방향). 도는 동안 가장 낮은 점이 바닥에 닿게 가운데를 올린다: 반 바퀴 전에는 발끝(네모), 그 뒤에는 둥근 등(타원)이 가장 낮다
+ const y0=c*Math.abs(Math.cos(a)),x0=R.half*k*Math.abs(Math.sin(a)),b=clamp((a-1.5)/.6,0,1);i.g.position.y+=(y0+x0)*(1-b)+Math.hypot(y0,x0*R.back/R.half)*b-c*Math.cos(a);i.g.quaternion.premultiply(q);s.add=s.tilt=true;}
 /** 자리까지 정한 뒤: 휨을 뼈에 더한다(뼈의 원래 값은 적어 두었다가 다음 장면에 되돌린다) */
-function after(i,e,t){const s=S.get(i);if(!s)return;s.e=e||null;if(!on||skip(e))return;const m=Math.hypot(s.x,s.z);if(!(m>4e-4))return;const wx=s.x/m,wz=s.z/m,r=s.rig;s.add=true;
+function after(i,e,t){const s=S.get(i);if(!s)return;s.e=e||null;if(!on||skip(e))return;roll(i,s,t);const m=Math.hypot(s.x,s.z);if(!(m>4e-4))return;s.slim||=shape(i);const wx=s.x/m,wz=s.z/m,r=s.rig;s.add=true;
  if(r.grid){r.up.updateWorldMatrix(true,false);const M=r.up.matrixWorld.elements,c=k=>{const L=Math.hypot(M[k],M[k+1],M[k+2]);return L>1e-9?(M[k]*wx+M[k+2]*wz)/L*m:0;},x=c(0),z=c(8);for(const q of r.grid){const p=q.b.position;q.x=p.x;q.y=p.y;q.z=p.z;p.x+=x*q.f;p.z+=z*q.f;p.y-=.5*m*m*q.f;}return;}
  const q0=i.g.quaternion.clone(),n=r.chain.length;for(const q of r.chain){const b=q.b,o=b.quaternion,M=b.parent.matrixWorld.elements;q.x=o.x;q.y=o.y;q.z=o.z;q.w=o.w;
   // 세계의 굽힘 축(위×방향)을 부모 뼈의 축으로 옮긴다. 거울로 뒤집힌 몸은 도는 쪽이 반대
   let ax=M[0]*wz-M[2]*wx,ay=M[4]*wz-M[6]*wx,az=M[8]*wz-M[10]*wx;const l=Math.hypot(ax,ay,az),det=M[0]*(M[5]*M[10]-M[6]*M[9])-M[4]*(M[1]*M[10]-M[2]*M[9])+M[8]*(M[1]*M[6]-M[2]*M[5]);if(!(l>1e-9))continue;const g=(det<0?-1:1)/l;o.premultiply(q0.setFromAxisAngle({x:ax*g,y:ay*g,z:az*g},m*C.CHAIN/n));}
- s.tilt=true;i.g.quaternion.premultiply(q0.setFromAxisAngle({x:wz,y:0,z:-wx},m*(n?C.TILT:1)));}
+ s.tilt=true;i.g.quaternion.premultiply(q0.setFromAxisAngle({x:wz,y:0,z:-wx},m*(n?C.TILT:1)*s.slim));}
 const held=(i,t)=>{const s=S.get(i);return !!s&&on&&!i.card&&t<s.hold&&i.pose!=='attack'&&!skip(s.e);};
 
 function wrapStyle(){const X=window[STYLE];if(!X||X.r2550||typeof X.hold!=='function')return;window[STYLE]=Object.freeze({...X,r2550:true,hold:(i,t)=>{const r=X.hold(i,t);return held(i,t)||r;}});}
