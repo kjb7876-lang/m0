@@ -34813,9 +34813,44 @@
       "sha256": "560af00f8bfe536fb09dda37e9a1ae398574dfc090aa3921beff8a9afad14ba2"
     },
     {
+      "path": "assets/r1590/dist04-boss-fallen-comrade.glb",
+      "bytes": 1211112,
+      "sha256": "72d78c51a73e5358a564543b3a544c9080ae8153ea57f12c96228d249f747dcf"
+    },
+    {
+      "path": "assets/r1590/dist05-boss-messenger.glb",
+      "bytes": 1417536,
+      "sha256": "d1c48a56c9cebb50862cb2accd4510e18a04a64cd0e9464973561063d3bc0604"
+    },
+    {
       "path": "assets/r1590/dist06-boss-balrog.glb",
       "bytes": 987264,
       "sha256": "d4dfdede1788eef4b4ead56f865d140bd044e4be84ece9813b4f69002126437e"
+    },
+    {
+      "path": "assets/r1590/dist06-boss-black-pillar.glb",
+      "bytes": 1220256,
+      "sha256": "8f0da04cc2bf2b9fe87eb3d52a0c8e48511846eaac2f2e1269cdd3844b203abf"
+    },
+    {
+      "path": "assets/r1590/ep1a08-boss-deep-surgeon.glb",
+      "bytes": 1447424,
+      "sha256": "0bd4f9a129e972c77ac9cb0149e9f15c9eaddfcb436c9cf7a37faef0884349b5"
+    },
+    {
+      "path": "assets/r1590/ep1a08-boss-stabilizer.glb",
+      "bytes": 1022196,
+      "sha256": "6a2c7c8b6ca81812149ee5075f87ff136ec8601fe843d8d5cf61e9c7a19e1095"
+    },
+    {
+      "path": "assets/r1590/ep1a09-boss-syringe-wraith.glb",
+      "bytes": 1305832,
+      "sha256": "500d1a66d07d8f389dadc25b10d225a2b236601e820ef626692433f097a44b68"
+    },
+    {
+      "path": "assets/r1590/ep1a10-boss-ruin-core.glb",
+      "bytes": 1942064,
+      "sha256": "3d108f2eb8f83918d1b63bcc94414c4e4c960424dc024d38f1e3b31762126f27"
     },
     {
       "path": "assets/r1590/ep1a11-boss-lucifer.glb",
@@ -34824,8 +34859,8 @@
     },
     {
       "path": "assets/r1590/ep1a11-boss-smiling-mask.glb",
-      "bytes": 1546860,
-      "sha256": "ee0d89f75b9bd0d4ef53fa6307f5d2bcc00ff1b40dabfdb80c85f9895f94a732"
+      "bytes": 1460244,
+      "sha256": "b70fe87f79d7fdcd43b0f50de6c238f0a5b5eae1a00ed2de5f7f61a8c7505bce"
     },
     {
       "path": "assets/r1590/ep1b01-boss-gate72.glb",
@@ -94949,13 +94984,13 @@
     },
     {
       "path": "boss3d-atelier-r1590.js",
-      "bytes": 124443,
-      "sha256": "c07a4fa713a71c1a00cf77a4757cdd7fb68232c0f8860ad8dd89a39d7fc510c5"
+      "bytes": 128630,
+      "sha256": "4037c0f0167a3161979ee469ba5cb3580a59bed7889d1b826d8b7704a080b324"
     },
     {
       "path": "boss3d-kinds-a.js",
-      "bytes": 983,
-      "sha256": "e3edcc0097e08096115377e1e22556d1c90964cc422040ea292aa225f8797347"
+      "bytes": 4910,
+      "sha256": "a99f9c6568e9e07d4c97b3466c3271f522ac9328a3b18bf57caf14f043dab04b"
     },
     {
       "path": "boss3d-kinds-b.js",
@@ -97159,8 +97194,8 @@
     },
     {
       "path": "mob-dir-art-r1377.js",
-      "bytes": 58025,
-      "sha256": "15d0c80c7fff0993933e17b913f55cf4cfad20ef46ad9465f6e7e7d6b62bb5a3"
+      "bytes": 58291,
+      "sha256": "b407aed9e59b6b9b0d703ebea3e218de3059e8298278fa94b85904d2f567e908"
     },
     {
       "path": "mob-dots-motion-r1349.js",
@@ -99073,8 +99108,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 19814,
-  "totalBytes": 2719277765,
+  "fileCount": 19821,
+  "totalBytes": 2728765949,
   "webHTMLSha256": "dcd11712c9db2a04b6a77f1e641dfa67bb7846b41f4169bf434878f0ce81fb5f",
   "largest": [
     {
