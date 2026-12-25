@@ -4,11 +4,17 @@ H=Hero('seoha','/tmp/w/rig/seoha-clean.npz');c=H.c
 T=.51;HIT=.16;F=360
 FL,FR=(.105,.17,10),(-.135,-.13,-34)
 OPEN=(8,14,4,6);SOFT=(16,24,10,12);FLAT=(-4,2,-4,0);CLAW=(22,34,14,16)
+from ctrl import ypr
 _new=new
 def new(c,T,cyc=False):
     """the left wrist frame turns the other way: write its bend with the opposite sign, so both palms push the same way (R1616)"""
-    m=_new(c,T,cyc=cyc);k=m.key
+    m=_new(c,T,cyc=cyc);k=m.key;bend={}
     def key(t,**q):
+        # wR/wL: where the hand should be in the hero's own frame (x left, y up, z straight at the target), measured from the chest; turned into the chest frame with the bend of this key, of at=(pelvis, spine), or of the last one (R2574)
+        for z,v in zip(('pr','sp'),q.pop('at',())):bend[z]=v
+        for z in 'pr','sp':bend[z]=q.get(z,bend.get(z))
+        for z in 'RL':
+            if 'w'+z in q:q['fp'+z]=tuple((ypr(*bend['pr'])@ypr(*bend['sp'])).T@np.array(q.pop('w'+z),float))
         if 'ftL' in q:q['ftL']=np.array(q['ftL'],float)*[1,1,-1,1]
         return k(t,**q)
     m.key=key;return m
@@ -21,16 +27,16 @@ def feet(m):return m.foot('L',*FL),m.foot('R',*FR)
 def chain():
     m=new(c,T*4,cyc=True);m.smooth=False;m.lead=LEAD;m.wrap=F;K=lambda i,t,**k:m.key(i*T+t,**k)
     g_(m,0)
-    # 1 right palm
-    K(0,.070,pel=(-.035,-.085,-.075),pr=(-40,2,-3),sp=(-26,2,-3),hd=(4,4,0),fpR=(-.235,-.13,.03),ftR=(20,0,-30,0),fistR=CLAW,eR=(.55,-.35,-.8),fpL=(.05,-.05,.36),ftL=PALM(0,-40),fistL=OPEN,eL=(.75,-.65,-.1))
-    K(0,.158,pel=(.020,-.115,.115),pr=(16,7,1),sp=(24,7,2),hd=(0,5,0),fpR=(-.025,-.020,.400),ftR=PALM(-6),fistR=FLAT,eR=(.7,-.7,-.1),shrug=1);K(0,.182,fpL=(.27,-.25,-.09),ftL=(-10,0,-10,0),fistL=SOFT,eL=(.7,-.2,-.75))
-    K(0,.215,pel=(.025,-.120,.130),pr=(20,8,1),sp=(28,8,2),fpR=(-.015,-.022,.404));K(0,.330,pel=(.018,-.100,.105),pr=(12,5,1),sp=(18,5,1),hd=(0,4,0),fpR=(-.045,-.030,.370),ftR=PALM(-6,-50),fistR=OPEN,fpL=(.24,-.27,-.03),shrug=0)
-    # 2 left hand is drawn from the right hip and swept open
-    K(1,-.055,pel=(-.005,-.105,.060),pr=(-10,5,0),sp=(-8,5,1),hd=(0,4,0),fpL=(.06,-.27,.24),ftL=(20,0,0,0),fistL=SOFT,eL=(.6,-.7,.1),fpR=(-.17,-.10,.28),ftR=(0,0,-20,0),eR=(.75,-.6,-.2))
-    K(1,.060,pel=(-.025,-.140,.020),pr=(-34,7,3),sp=(-32,9,4),hd=(4,4,0),fpL=(-.11,-.23,.215),ftL=(35,0,0,0),fistL=CLAW,fpR=(-.24,-.13,.13),ftR=(0,0,-10,0))
-    K(1,.112,fpL=(-.085,-.150,.270))
-    K(1,.158,pel=(.010,-.060,.085),pr=(-28,2,-2),sp=(-4,-2,-4),hd=(0,3,0),fpL=(.070,.032,.402),ftL=PALM(-10,-50),fistL=FLAT,eL=(.8,-.5,-.1),fpR=(-.29,-.22,-.07),ftR=(-10,0,-10,0),fistR=SOFT,eR=(.65,-.3,-.75),shrug=1)
-    K(1,.225,pel=(.018,-.050,.090),pr=(-20,0,-3),sp=(14,-4,-5),fpL=(.165,.060,.370));K(1,.285,fpL=(.27,.065,.300),fistL=OPEN);K(1,.340,pel=(.005,-.070,.055),pr=(-18,2,-1),sp=(10,0,-3),hd=(0,3,0),fpL=(.31,-.02,.200),ftL=(-10,0,-30,0),fpR=(-.28,-.28,-.02),shrug=0)
+    # 1 right palm: the arm is cocked behind the ear while the left hand takes aim, then the whole body falls into a long lunge and the back arm answers (R2574)
+    K(0,.070,pel=(-.045,-.075,-.115),pr=(-54,-6,-6),sp=(-30,-15,-6),hd=(4,6,0),wR=(-.14,.14,-.32),ftR=(20,0,-30,0),fistR=CLAW,eR=(.75,-.20,-.70),ftL=PALM(0,-40),fistL=OPEN,eL=(.75,-.65,-.1));K(0,.052,wL=(.02,.04,.51),at=((-46,-4,-5),(-26,-10,-5)));K(0,.100,wL=(.17,-.13,.36),at=((-28,2,-2),(-8,-2,-2)));K(0,.145,eL=(.45,-.10,-.90),wL=(.31,-.25,.05),at=((10,13,0),(18,14,2)))
+    K(0,.158,pel=(.022,-.175,.205),pr=(22,12,1),sp=(30,11,3),hd=(0,9,0),wR=(-.06,.02,.53),ftR=PALM(-6),fistR=FLAT,eR=(.7,-.7,-.1),shrug=1);K(0,.195,wL=(.30,-.09,-.33),at=((24,15,1),(32,14,3)),ftL=(-10,0,-10,0),fistL=SOFT);K(0,.245,eL=(.55,.75,-.35),wL=(.24,.09,-.49),at=((26,16,1),(34,14,3)))
+    K(0,.215,pel=(.026,-.188,.225),pr=(26,14,1),sp=(34,12,3),wR=(-.06,.01,.54));K(0,.330,pel=(.018,-.145,.165),pr=(16,11,1),sp=(22,11,2),hd=(0,4,0),wR=(-.08,-.02,.46),ftR=PALM(-6,-50),fistR=OPEN,wL=(.38,-.10,-.26),shrug=0);K(0,.400,wL=(.32,-.33,-.03),eL=(.45,-.10,-.90),at=((4,9,0),(8,9,2)))
+    # 2 the front foot is drawn in and both hands gather low at the right hip; then the left arm is swept open at shoulder height with the whole body behind it (R2574)
+    K(1,-.060,pel=(-.005,-.130,.088),pr=(0,6,0),sp=(2,6,1),hd=(0,4,0),fpL=(.08,-.27,.20),ftL=(20,0,0,0),fistL=SOFT,eL=(.6,-.7,.1),fpR=(-.20,-.08,.26),ftR=(0,0,-20,0),eR=(.75,-.6,-.2))
+    K(1,.055,pel=(-.040,-.215,-.040),pr=(-50,9,4),sp=(-36,13,5),hd=(4,2,0),wL=(-.27,-.25,.06),ftL=(35,0,0,0),fistL=CLAW,wR=(-.12,.00,-.46),ftR=(0,0,-10,0),eR=(.35,.75,-.55))
+    K(1,.112,pr=(-34,9,0),sp=(-18,10,0),wL=(-.20,-.12,.34))
+    K(1,.158,pel=(.028,-.175,.175),pr=(-6,10,-4),sp=(8,8,-7),hd=(0,2,0),wL=(.03,.05,.46),ftL=PALM(-10,-50),fistL=FLAT,eL=(.8,-.5,-.1),wR=(-.32,.05,-.38),ftR=(-10,0,-10,0),fistR=SOFT,eR=(.40,.85,-.30),shrug=1)
+    K(1,.225,pel=(.040,-.182,.190),pr=(20,9,-5),sp=(28,4,-9),wL=(.39,.10,.25));K(1,.290,wL=(.46,.10,-.02),fistL=OPEN);K(1,.345,pel=(.020,-.130,.110),pr=(12,4,-1),sp=(18,2,-3),hd=(0,3,0),wL=(.42,-.02,.06),ftL=(-10,0,-30,0),wR=(-.32,-.12,-.26),eR=(.45,.55,-.70),shrug=0)
     # 3 low, then the right hand cuts upward and the heels leave the floor
     K(2,-.045,pel=(-.010,-.120,.020),pr=(-26,6,-1),sp=(-4,8,-2),hd=(2,3,0),fpL=(.20,-.08,.30),fpR=(-.28,-.34,.02))
     K(2,.070,pel=(-.020,-.235,-.010),pr=(-36,14,-4),sp=(-22,18,-6),hd=(4,-6,0),fpR=(-.22,-.385,.10),ftR=(-20,0,0,0),fistR=CLAW,eR=(.8,-.4,-.4),fpL=(.09,-.06,.36),ftL=PALM(0,-40),eL=(.75,-.6,-.1))
@@ -48,8 +54,8 @@ def chain():
     for t in(0.,):m.key(t,kL=6,kR=8)
     m.key(2*T+.3,kL=4,kR=4);m.key(3*T+.16,kL=8,kR=10)
     yaw=lambda t:float(m.ch['pr'](t+m.lead['pr'])[0]);L,R=feet(m)
-    L.step(.045,.155,.115,.375,6,h=.05,heel=14);R.pivot(.08,.20,-22);R.heel((0,0),(.07,0),(.158,26),(.33,18),(.45,0),(2*T+.07,6),(2*T+.158,34),(2*T+.225,44),(2*T+.27,10),(2*T+.30,0),(3*T+.10,0),(3*T+.17,30),(3*T+.34,14),(3*T+.42,0),(4*T,0))
-    R.step(T-.04,T+.10,-.150,-.040,-40,h=.04);L.step(2*T-.06,2*T+.05,.115,.250,8,h=.035)
+    L.step(.035,.155,.115,.500,6,h=.13,heel=16);R.pivot(.08,.20,-22);R.heel((0,0),(.07,0),(.158,34),(.33,26),(.45,0),(T+.06,0),(T+.158,30),(T+.30,24),(T+.40,8),(2*T+.07,6),(2*T+.158,34),(2*T+.225,44),(2*T+.27,10),(2*T+.30,0),(3*T+.10,0),(3*T+.17,30),(3*T+.34,14),(3*T+.42,0),(4*T,0))
+    L.step(T-.075,T+.040,.095,.215,4,h=.03);R.step(T-.02,T+.075,-.150,-.120,-40,h=.03);L.step(T+.062,T+.156,.150,.470,14,h=.06,heel=14);L.step(2*T-.06,2*T+.05,.115,.250,8,h=.035)
     L.heel((0,0),(2*T+.07,0),(2*T+.17,22),(2*T+.25,34),(3*T+.0,30),(3*T+.09,0),(4*T,0))
     a,b=2*T+.235,3*T+.060;L.spin(a+.02,b,yaw,about=(.05,.13),h=.20,heel=34,to=(.115,.230));R.spin(a,b-.010,yaw,about=(.05,.13),h=.27,heel=44,to=(-.150,-.120))
     L.step(3*T+.076,3*T+.156,.125,.560,F+4,h=.075,heel=10);R.pivot(3*T+.080,3*T+.160,F-26);L.step(3*T+.325,3*T+.455,*FL[:2],F+FL[2],h=.05);R.step(3*T+.400,3*T+.505,*FR[:2],F+FR[2],h=.035)
