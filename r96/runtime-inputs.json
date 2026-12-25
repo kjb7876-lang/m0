@@ -19225,7 +19225,8 @@
     "combat-feel-r2461.js",
     "gimmick-must-r2510.js",
     "assets/r2510/tether.webp",
-    "assets/r2510/tether-cable.webp"
+    "assets/r2510/tether-cable.webp",
+    "tower-boss3d-r2490.js"
   ],
   "mediaPaths": [
     "assets/final42-r88/effects/081/atlas.png",
@@ -20300,5 +20301,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "088d7c538cf1c3d6c5d36d63e4e25ec509ce82d0b3a91028e8cf5aad0a6f7139"
+  "runtimeManifestSHA256": "6f5b60df67ab584d1f3ca23f8713a369bd669b81e4198cdaf87073c0026f897d"
 }

@@ -1398,6 +1398,7 @@ jobs:
           node r96/qa/r1788/r1788-form-color-cpu-check.cjs
           node r96/qa/r1788/r1788-once-cpu-check.cjs
           node r96/qa/r1789/r1789-cpu-check.cjs
+          node r96/qa/r2480/r2480-cpu-check.cjs
           node r96/qa/r2180/r2180-cpu-check.cjs
           python3 r96/qa/r2180/r2180-asset-check.py
           node r96/qa/r2180/r2180-apart-cpu-check.cjs
@@ -1621,6 +1622,10 @@ jobs:
           node r96/qa/r1837/sheet-cpu-check.cjs
           node r96/qa/r1838/boss-size-cpu-check.cjs
           node r96/qa/r1840/big-act-cpu-check.cjs
+          node r96/qa/r1841/common-act-cpu-check.cjs
+          node r96/qa/r1839/reach-cpu-check.cjs
+          node r96/qa/r1843/own-act-cpu-check.cjs
+          node r96/qa/r1849/see-through-cpu-check.cjs
           # R1921 bosses of parts 6-8: same-named ordinary mobs keep their own look, model files match the tables
           node r96/qa/r1921/r1921-cpu-check.cjs
           node r96/qa/r1921/strike-floor.cjs
@@ -1727,7 +1732,7 @@ jobs:
       - name: R1501 tower full-3D easier (EASE3D boss x.5 hero x2.5 on real damage; tables, normal x1, 6%/s cap, difficulty order and enrage kept) CPU check
         run: node r96/qa/r1501/r1501-cpu-check.cjs
       - name: R1503 tower full-3D motion (hero combo/skill/roll/hurt poses, boss strike sync, slam lift, walk rate) CPU check
-        run: node r96/qa/r1503/r1503-cpu-check.cjs
+        run: node r96/qa/r1503/r1503-cpu-check.cjs && node r96/qa/r2490/r2490-cpu-check.cjs
       - name: R1509 tower full-3D heroes use the main-game 3D hero model (R1306 attack, hidden old held weapon, hanji tone, ink outline, Drive weapons) CPU check
         run: node r96/qa/r1509/r1509-cpu-check.cjs
       - name: R1511 tower full-3D hero attack and skill effects as frame-animation sheets (per-hero table, sheet files and cells, frame math, alpha caps, wiring) CPU check
