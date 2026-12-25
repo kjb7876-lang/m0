@@ -1,0 +1,49 @@
+// R1693 피해 숫자가 타격처럼 읽히게 — 사용자 2026-12-24 "전투연출만 역동성있고 액션감있으면 될듯", 12-25 "aaa급으로 완성부탁"
+//  실측(헤드리스 dist01): 내가 준 피해가 11px 회색 글자로 떠서 바닥 무늬에 묻혔고, 센 한 방과 약한 한 방이 똑같아 보였다(R2069 가 엔진 글자층을 모두 11px 로 맞춘다).
+//  · 내가 준 피해: 크게, 튀어 올랐다가 옆으로 흩어지며 사라진다. 그 싸움의 보통 한 방보다 1.7배 넘게 세면 더 크게 금빛, 장미 인장의 치명은 가장 크게 붉은 금빛.
+//  · 내가 받은 피해(-숫자)는 붉게, 조금만 키운다. 상태 이름·적 이름·안내 글은 그대로다.
+//  · 값·판정·숫자가 뜨는 횟수와 합치기(R119)·자리(R259)는 건드리지 않는다. 엔진 글자 칸의 모습만 바꾼다.
+//  · 한 화면에 열 개를 넘으면 모두 조금 작게, 오래된 것부터 빨리 옅어진다(무한생존·사몽). 모션 줄이기는 튐과 흩어짐이 없다.
+//  끄기: localStorage['storyworld.r1693.numbers']='off'. 점검: window.__STORYWORLD_HIT_NUMBER_R1693__.inspect()
+// Canonical source; copied to runtime-text by scripts/sync-r99.py.
+(()=>{'use strict';
+if(typeof window==='undefined'||window.__STORYWORLD_HIT_NUMBER_R1693__)return;
+const REV='R1693-hit-number-1',KEY='storyworld.r1693.numbers',DEALT='#eddfbf';
+const RULE=Object.freeze({hit:19,big:28,crit:33,hurt:14,heavy:1.7,pop:.09,hold:.45,drift:16,hop:9,crowd:10,small:.8,phone:.86,keep:24,near:1.1,leave:.14});
+let on=true;try{on=localStorage.getItem(KEY)!=='off';}catch(_){}
+const stats={styled:0,big:0,crit:0,errors:0};let lastError=null;const fail=e=>{stats.errors++;lastError=String(e?.message||e).slice(0,200);};
+const G=(f,d)=>{try{const v=f();return v===undefined?d:v;}catch(_){return d;}},clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const calm=()=>G(()=>settings.reducedMotion===true,false)||G(()=>matchMedia('(prefers-reduced-motion: reduce)').matches,false);
+/* 글의 갈래. 앞의 숫자만 있는 글이 피해이고, 영웅을 되살린 양(+)이나 '24 낙인' 같은 상태 글은 갈래가 없다 */
+function kindOf(text,color){const s=String(text??'').trim();if(/^치명 [\d,]+$/.test(s))return 'crit';if(/^-\d[\d,]*$/.test(s))return 'hurt';return /^\d[\d,]*$/.test(s)&&(color===undefined||String(color).toLowerCase()===DEALT)?'hit':null;}
+const valueOf=t=>Number(String(t).replace(/[^\d]/g,''))||0;
+/* 요즘 한 방의 가운데 값. 센 한 방인지는 이것과 견준다(지역·성장이 달라도 맞게) */
+let recent=[],where=null;const middle=()=>{if(recent.length<5)return 0;const a=[...recent].sort((x,y)=>x-y);return a[a.length>>1];};
+const born=new WeakMap();let serial=0,live=[];
+/* 같은 자리에 새 숫자가 뜨면 앞 숫자는 자리를 비켜 곧 사라진다(겹쳐서 둘 다 못 읽던 것) */
+function yieldTo(e,b){live=live.filter(q=>q.e.age<q.e.life);if(b.kind!=='hurt'){for(const q of live)if(q.b.kind!=='hurt'&&q.b.late===undefined&&Math.hypot(q.e.x-e.x,q.e.y-e.y)<RULE.near)q.b.late=q.e.age;live.push({e,b});}}
+const heavyNow=(b,v)=>{const m=b.mid;if(!b.heavy&&m>0&&v>=m*RULE.heavy){b.heavy=true;stats.big++;}};
+function note(e){let b=born.get(e);/* 한 번에 여러 대를 때리면 R119 가 숫자를 더해 간다 → 불어난 값으로 다시 본다 */if(b){if(b.kind==='hit'&&b.text!==e.text){b.text=e.text;heavyNow(b,valueOf(e.text));}return b;}const kind=kindOf(e.text,e.color);b={kind,n:serial++,heavy:false,text:e.text,mid:0,late:undefined};born.set(e,b);if(kind)yieldTo(e,b);if(kind==='hit'){const r=G(()=>room.id,null);if(r!==where){where=r;recent=[];}const v=valueOf(e.text);b.mid=middle();heavyNow(b,v);recent.push(v);if(recent.length>RULE.keep)recent.shift();}else if(kind==='crit')stats.crit++;return b;}
+/* 나이 a(초)·수명 l 에서의 모습. x·y 는 엔진 자리에서 더 옮길 px, s 는 배율, o 는 짙기 */
+function look(b,a,l,{still=false,many=0,phone=false}={}){const f=b.kind,size=RULE[f==='hit'&&b.heavy?'big':f]*(phone?RULE.phone:1)*(many>RULE.crowd&&f==='hit'&&!b.heavy?RULE.small:1),t=clamp(a/Math.max(.05,l),0,1);
+ const hold=many>RULE.crowd&&f==='hit'&&!b.heavy?RULE.hold*.6:RULE.hold,o=(t<hold?1:clamp(1-(t-hold)/(1-hold),0,1))*(b.late===undefined?1:clamp(1-(a-b.late)/RULE.leave,0,1));if(still||f==='hurt')return {size,x:0,y:0,s:1,o};
+ const side=b.n%2?1:-1,spread=.35+.65*((b.n*7)%5)/4,peak=b.heavy||f==='crit'?1.7:1.45,p=clamp(a/RULE.pop,0,1);
+ return {size,x:side*spread*RULE.drift*(1-(1-t)**2),y:-RULE.hop*4*t*(1-t),s:peak-(peak-1)*(1-(1-p)**3),o};}
+// ── 엔진 연결 ──
+const CLS={hit:'n93',big:'n93 n93b',crit:'n93 n93c',hurt:'n93 n93h'},H='html:not(#_n):not(#_u):not(#_m):not(#_b) #phase1-labels>';
+const CSS=`${H}.n93{font:700 var(--n)/1 "Nanum Myeongjo","SWFace","Noto Serif KR",AppleMyungjo,Batang,serif!important;font-variant-numeric:lining-nums tabular-nums;color:#fff3d6!important;opacity:var(--o)!important;translate:var(--x) var(--y);scale:var(--s);letter-spacing:-.02em;text-shadow:0 0 2px #0b0807,0 1px 2px #0b0807,0 0 7px rgba(8,5,4,.85)!important}`
+ +`${H}.n93b{color:#ffd884!important;font-weight:800!important;text-shadow:0 0 2px #1a0a04,0 2px 2px #1a0a04,0 0 9px rgba(120,48,8,.9)!important}`
+ +`${H}.n93c{color:#ffc36a!important;font-weight:800!important;text-shadow:0 0 2px #250504,0 2px 2px #250504,0 0 12px rgba(178,28,16,.95)!important}`
+ +`${H}.n93h{color:#ff9a90!important}`;
+function css(){if(document.getElementById('r1693Css'))return;const s=document.createElement('style');s.id='r1693Css';s.textContent=CSS;(document.head||document.documentElement).appendChild(s);}
+const put=(n,k,v)=>{const c=n.__r1693??={};if(c[k]!==v){c[k]=v;n.style.setProperty(k,v);}};
+const cls=(n,v)=>{if((n.__r1693c||'')!==v){n.__r1693c=v;n.className=v;}};
+let many=0,next=0;
+function dress(node,c){const m=on&&c?.r1693;if(!m){cls(node,'');return;}const L=look(m.b,m.age,m.life,{still:m.still,many,phone:m.phone});cls(node,CLS[m.b.kind==='hit'&&m.b.heavy?'big':m.b.kind]);put(node,'--n',L.size.toFixed(1)+'px');put(node,'--x',L.x.toFixed(1)+'px');put(node,'--y',L.y.toFixed(1)+'px');put(node,'--s',L.s.toFixed(3));put(node,'--o',(L.o*m.dim).toFixed(3));stats.styled++;}
+/* 엔진은 글자 칸을 돌려 쓴다 → 숫자가 아닌 글이 들어오면 옷을 벗긴다 */
+function hook(){const S=G(()=>window.__STORYWORLD_PHASE1__.controller.state.three.commands,null);if(!S||typeof S.label!=='function'||S.label.r1693)return;css();const base=S.label;S.label=Object.assign(function(c){const r=base.apply(this,arguments);try{const n=this.labels?.[(this.labelCursorR67||0)-1];if(n)dress(n,c);}catch(e){fail(e);}return r;},base,{r1693:true});}
+if(typeof drawEffect==='function'){const base=drawEffect;drawEffect=Object.assign(function(e,...a){if(!on||e?.type!=='text')return base.call(this,e,...a);let b=null,n=0;try{b=note(e);n=ctx.commands?.length||0;}catch(x){fail(x);}const r=base.call(this,e,...a);
+ try{if(b?.kind&&Array.isArray(ctx.commands)){const t=clamp(e.age/e.life,0,1),still=calm(),phone=G(()=>document.body.classList.contains('mobile-live-r63'),false);for(let i=n;i<ctx.commands.length;i++){const c=ctx.commands[i];if(c?.kind!=='text')continue;/* 다른 겹이 이 글을 옅게 했으면 그 몫은 지킨다 */const plain=1-t,al=c.style?.globalAlpha;c.r1693={b,age:e.age,life:e.life,still,phone,dim:plain>.02&&Number.isFinite(al)?clamp(al/plain,0,1):1};if(b.kind==='hit')next++;}}}catch(x){fail(x);}return r;},base);}
+if(typeof draw==='function'){const base=draw;draw=Object.assign(function(...a){try{hook();many=next;next=0;}catch(e){fail(e);}return base.apply(this,a);},base);}
+window.__STORYWORLD_HIT_NUMBER_R1693__=Object.freeze({revision:REV,RULE,kindOf,look,css:CSS,set:v=>{on=v!==false;try{localStorage.setItem(KEY,on?'on':'off');}catch(_){}return on;},inspect:()=>({revision:REV,on,many,middle:middle(),stats:{...stats},lastError})});
+})();
