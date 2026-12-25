@@ -1712,6 +1712,23 @@ function boundingSphereR1703(T,g){
   if(Number.isNaN(far)){g.computeBoundingSphere();return;}// Three reports non-finite vertices itself
   g.boundingSphere??=new T.Sphere();g.boundingSphere.center.set(cx,cy,cz);g.boundingSphere.radius=Math.sqrt(far);
 }
+// SkinnedMesh.computeBoundingSphere() with each bone's matrix multiplied once instead of once per vertex and influence. Three calls it
+// while sorting the first frame a skinned model appears in; the vertex steps are Three's own, so the sphere is identical.
+function skinSphereR2094(T){
+  const P=T.SkinnedMesh?.prototype,base=P?.computeBoundingSphere;if(!base||base.r2094)return;
+  const {applyBoneTransform,getVertexPosition}=P,v=new T.Vector3(),part=new T.Vector3(),sum=new T.Vector3(),at=new T.Vector4(),weight=new T.Vector4();
+  P.computeBoundingSphere=function(){
+    const g=this.geometry,position=g.getAttribute('position'),index=g.getAttribute('skinIndex'),weights=g.getAttribute('skinWeight'),{bones,boneInverses}=this.skeleton||{};
+    if(!position||!index||!weights||!bones||this.applyBoneTransform!==applyBoneTransform||this.getVertexPosition!==getVertexPosition)return base.call(this);
+    const matrices=bones.map((bone,i)=>new T.Matrix4().multiplyMatrices(bone.matrixWorld,boneInverses[i])),sphere=this.boundingSphere??=new T.Sphere(),mesh=T.Mesh.prototype;sphere.makeEmpty();
+    for(let i=0;i<position.count;i++){
+      mesh.getVertexPosition.call(this,i,v);v.applyMatrix4(this.bindMatrix);sum.set(0,0,0);at.fromBufferAttribute(index,i);weight.fromBufferAttribute(weights,i);
+      for(let k=0;k<4;k++){const w=weight.getComponent(k);if(w!==0)sum.addScaledVector(part.copy(v).applyMatrix4(matrices[at.getComponent(k)]),w);}
+      sphere.expandByPoint(sum.applyMatrix4(this.bindMatrixInverse));
+    }
+  };
+  P.computeBoundingSphere.r2094=true;
+}
 class CommandScene {
   constructor(T,{projection,scene=new T.Scene(),camera=new T.OrthographicCamera(),makeCanvas,createLabelRoot,spatial=false}={}){Object.assign(this,{T,projection,scene,camera,makeCanvas,createLabelRoot,spatial});this.rows=new Map();this.textures=new Map();this.labels=[];this.seenKeys=new Set();this.sightOwnerCache=new Map();this.parkedR1704=new Map();this.parkedCountR1704=0;this.frameR1704=0;this.disposed=false;this.stats={created:0,removed:0,texturesCreated:0,texturesDisposed:0,geometryComparisons:0,cameraTranslationComparisons:0,geometryUpdates:0,cameraTranslationSkips:0,screenPositionUpdates:0,sightCacheHits:0,styleReplacements:0,filterUpdates:0};}
   texture(image,mutable){let r=this.textures.get(image);if(!r){const texture=new this.T.Texture(image);texture.colorSpace=this.T.SRGBColorSpace;texture.needsUpdate=true;r={texture,refs:0};this.textures.set(image,r);this.stats.texturesCreated++;}r.refs++;if(mutable)r.texture.needsUpdate=true;return r.texture;}
@@ -2418,7 +2435,7 @@ class ThreeRenderer {
   constructor(T,{canvas,projection,loadImage,loadDescriptor,readChunkState,createLabelRoot,fixture=false}){
     if(String(T.REVISION)!=='186')throw Error('Expected pinned official three r186');
     const context=canvas.getContext('webgl2',{alpha:false,antialias:true,premultipliedAlpha:true});if(!context)throw Error('WebGL2 context unavailable');
-    Object.assign(this,{T,canvas,projection,fixture});
+    Object.assign(this,{T,canvas,projection,fixture});skinSphereR2094(T);
     this.renderer=new T.WebGLRenderer({canvas,context,antialias:true});this.renderer.outputColorSpace=T.SRGBColorSpace;this.renderer.toneMapping=T.NoToneMapping;this.renderer.setClearColor(0x080e16,1);this.renderer.autoClear=false;
     // R2092: while a scene is only being built, the page canvas stays untouched. Overlays wrapped around renderer.render() still run.
     const paint=this.renderer.render;this.renderer.render=(scene,camera,...rest)=>{if(this.quietR2092&&scene===this.scene&&camera===this.camera)return;return paint.call(this.renderer,scene,camera,...rest);};

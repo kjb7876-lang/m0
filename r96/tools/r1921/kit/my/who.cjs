@@ -1,0 +1,2 @@
+// 보스 줄에 쓸 값: 게임 속 이름·지역·원화 묶음·키
+const fs=require('fs');const q=process.argv.slice(2);const F=fs.readdirSync('r96/client-source').filter(f=>f.endsWith('.js'));for(const s of q){console.log('==',s);for(const f of [...F.map(f=>'r96/client-source/'+f),'r96/runtime-text/index.html']){const t=fs.readFileSync(f,'utf8');let i=-1,c=0;while((i=t.indexOf(s,i+1))>=0&&c++<3)console.log(f.split('/').pop(),i,JSON.stringify(t.slice(Math.max(0,i-90),i+130)));}}

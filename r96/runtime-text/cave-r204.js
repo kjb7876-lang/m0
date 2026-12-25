@@ -488,9 +488,9 @@ const layoutDoorPoints=L=>{const out=[],pt=(q,rad)=>{if(q&&Number.isFinite(q.x)&
 const widened=new WeakMap();
 // R1740: 유기 지형은 칸만 보고 절벽을 그리지만, 제 벽을 보이는 지역(keepRooms)은 엔진이 floorRects·walls 를 그린다 → 통로를 넓힌 뒤 바닥 판과 벽을 새 칸대로 다시 짓는다(칸은 그대로).
 //  통로를 넓히다 남은 다섯 칸 이하의 구멍은 바닥으로 메운다(뜻 없는 작은 벽 토막이 방 한가운데 서지 않게).
-function plug(L){const[bx,by,W,H]=L.bounds,S=new Set(L.floorCells.map(c=>c[0]+','+c[1])),seen=new Set(),add=[];for(const[x,y]of L.floorCells)for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const k0=(x+a)+','+(y+b);if(S.has(k0)||seen.has(k0))continue;const q=[[x+a,y+b]];let open=false;seen.add(k0);
+function plug(L,id){const post=id==='kair10',/* 붕괴 의식장: 검은 모래가 솟는 한 칸 돌기둥(R1300)은 메울 구멍이 아니다 */[bx,by,W,H]=L.bounds,S=new Set(L.floorCells.map(c=>c[0]+','+c[1])),seen=new Set(),add=[];for(const[x,y]of L.floorCells)for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const k0=(x+a)+','+(y+b);if(S.has(k0)||seen.has(k0))continue;const q=[[x+a,y+b]];let open=false;seen.add(k0);
   // 빈 칸 덩어리를 끝까지 잇는다(도중에 끊으면 큰 바깥 빈터의 끄트머리를 작은 구멍으로 잘못 봐 문 옆을 뚫는다). 맵 밖에 닿으면 구멍이 아니다.
-  for(let h=0;h<q.length;h++){const[i0,j0]=q[h];if(i0<bx||j0<by||i0>=bx+W||j0>=by+H){open=true;continue;}for(const[i,j]of[[1,0],[-1,0],[0,1],[0,-1]]){const k=(i0+i)+','+(j0+j);if(!S.has(k)&&!seen.has(k)){seen.add(k);q.push([i0+i,j0+j]);}}}if(!open&&q.length<=5)add.push(...q);}
+  for(let h=0;h<q.length;h++){const[i0,j0]=q[h];if(i0<bx||j0<by||i0>=bx+W||j0>=by+H){open=true;continue;}for(const[i,j]of[[1,0],[-1,0],[0,1],[0,-1]]){const k=(i0+i)+','+(j0+j);if(!S.has(k)&&!seen.has(k)){seen.add(k);q.push([i0+i,j0+j]);}}}if(!open&&q.length<=5&&!(post&&q.length===1))add.push(...q);}
  return add.length?grown(L,add,S):L;}
 // 새로 난 칸을 바닥에 더하고, 그 칸을 두르던 벽도 함께 뺀다. 남기면 양쪽이 바닥인 칸막이로 읽혀, 보스 방 한가운데에 들어갈 수 없는 네 칸짜리 상자가 선다(dist03·dist05·ep1b01·ep1b08 의 (20,15)).
 function grown(L,add,S){const A=new Set(add.map(c=>c[0]+','+c[1])),inner=w=>{const e=w.endpoints;if(e?.length!==2)return false;const[[ax,ay],[ex,ey]]=e,x0=Math.min(ax,ex),x1=Math.max(ax,ex),y0=Math.min(ay,ey),y1=Math.max(ay,ey),v=x0===x1;if(!v&&y0!==y1)return false;let hit=false;
@@ -527,7 +527,7 @@ function teeth(L){const cells=L?.floorCells||[],B=L?.bounds;if(!cells.length||!B
 // 대각선으로 선 얇은 벽 끄트머리 두 곳은 펼 벽이 없다(한두 칸 두께) → 거꾸로 벽을 세 칸 두께로 세운다. {지역:[[x0,y0,x1,y1]…]}
 const THICK={dist06:[[28,61,31,65],[26,65,29,70]],ep1b01:[[53,12,56,15],[51,15,54,19]]};
 const thicken=(L,id)=>{const R=THICK[id];return R?{...L,floorCells:L.floorCells.filter(([x,y])=>!R.some(q=>x>=q[0]&&x<q[2]&&y>=q[1]&&y<q[3]))}:L;};
-function reshell(L,id){const src=L.r204Source||L,T=[];let P=thicken(plug(L),id);for(let i=0;i<3;i++){const t=teeth(P);if(!t.length)break;T.push(...t);P=grown(P,t,new Set(P.floorCells.map(c=>c[0]+','+c[1])));}/* 편 자리 옆에 남은 토막까지 한두 번 더 본다 */
+function reshell(L,id){const src=L.r204Source||L,T=[];let P=thicken(plug(L,id),id);for(let i=0;i<3;i++){const t=teeth(P);if(!t.length)break;T.push(...t);P=grown(P,t,new Set(P.floorCells.map(c=>c[0]+','+c[1])));}/* 편 자리 옆에 남은 토막까지 한두 번 더 본다 */
  const out={...inflate(P,{depth:0}),teethR1740:T};Object.defineProperty(out,'r204Source',{value:src});Object.defineProperty(out,'r219Source',{value:src});return out;}
 window.__STORYWORLD_LAYOUT_HOOK_R204__=(id,L)=>{try{if(!prefs.on||!solo()||!L?.floorCells?.length||L.r204Widened||L.r219)return null;if(widened.has(L))return widened.get(L);
  if(L.buildingR1740&&L.r1740Rooms){const nx=inflate(L,{depth:1,rooms:true,exact:L.r1740Rooms,wallH:window.__R224_WALLH||1.3});widened.set(L,nx);return nx;}

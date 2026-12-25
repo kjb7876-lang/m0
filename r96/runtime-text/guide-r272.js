@@ -66,7 +66,17 @@ function wardRoute(dt){try{if(typeof room==='undefined'||!room||room.id==='ep1a0
  if(wPlan&&route===wPlan.route&&route.length>0&&wPlan.x===a.x&&wPlan.y===a.y&&wTime-wPlan.at<3){const d=Math.hypot(route[0].x-player.x,route[0].y-player.y);if(route.length!==wPlan.n){wPlan.n=route.length;wPlan.d=Math.hypot(route[0].x-wPlan.p0.x,route[0].y-wPlan.p0.y);}/* 길목을 지났으면 기준 = 지난 길목→다음 길목 거리 */
   if(d<=wPlan.d+1){wPlan.d=Math.min(wPlan.d,d);wPlan.p0={x:route[0].x,y:route[0].y};wTime+=.5;stats.wardKeep=(stats.wardKeep||0)+1;return true;}}
  const p=findPath(player,{x:a.x,y:a.y},room,.31);if(!p.length){stats.noPath++;wPlan=null;return false;}route=p;command=null;wPlan={route:p,x:a.x,y:a.y,at:wTime,n:p.length,d:Math.hypot(p[0].x-player.x,p[0].y-player.y),p0:{x:p[0].x,y:p[0].y}};wTime+=.5;stats.ward=(stats.ward||0)+1;return true;}catch(e){fail(e);return false;}}
-function step(dt){if(forward(dt))return true;if(wardRoute(dt))return true;if(objectiveDoor(dt))return true;const ph=phase();if(!ph)return false;
+// (7) R1742 성문 수비(hando01~03) 도중 보스방 문이 닫혀 있어 제단까지 길이 없으면, polish-r101 이 '목표가 문 너머'로 보고 수비 자리(서문·동문) 대신
+//   지도 반대쪽 보스방 문으로 걸어갔다(닫힌 문을 돌아 들어가던 옆길을 막은 뒤에 드러남). 수비 중 안내 목표는 수비 자리이므로 그 자리로 가고, 닿으면 그대로 지킨다.
+//   제단까지 길이 있으면(문이 열려 있으면) 아무것도 하지 않는다.
+let dTimer=0,dKey='',dAt=-9,dTime=0,dShut=false;
+function defenseRole(o){/* 순수 */if(!o.guide||o.modal||o.loading||!(o.hp>0)||o.enemyNear||o.goal!=='defense-position'||!Number.isFinite(o.distance)||!o.shut)return null;return o.distance<=1?'hold':'go';}
+function defenseRoute(dt){const g=window.__STORYWORLD_GUIDE_R75__?.currentGoal?.();if(g?.kind!=='defense-position'||!g.point||!room?.objective||storyScene)return false;
+ const o={guide,modal,loading,hp:player?.hp,enemyNear:!!nearestEnemy(8),goal:g.kind,distance:Math.hypot(player.x-g.point.x,player.y-g.point.y),shut:true};if(!defenseRole(o))return false;
+ dTimer-=dt;if(dTimer>0)return dShut;dTimer=.5;dTime+=.5;const key=objKey(room.objective);if(key!==dKey||dTime-dAt>=3){dKey=key;dAt=dTime;dShut=!findPath(player,room.objective,room,.31).length;}
+ const act=defenseRole({...o,shut:dShut});if(!act)return false;if(act==='hold'){route=[];command=null;return true;}
+ const p=findPath(player,{x:g.point.x,y:g.point.y},room,.31);if(!p.length){stats.noPath++;return dShut=false;}route=p;command=null;stats.defense=(stats.defense||0)+1;return true;}
+function step(dt){if(forward(dt))return true;if(defenseRoute(dt))return true;if(wardRoute(dt))return true;if(objectiveDoor(dt))return true;const ph=phase();if(!ph)return false;
  const act=decide(ph,{guide,modal,loading,hp:player?.hp,enemyNear:!!nearestEnemy(40),px:player.x,py:player.y,merge:L()?.merge});if(!act)return false;
  timer-=dt;if(timer>0)return true;timer=.5;
  if(act==='merge'){const m=L().merge,p=findPath(player,{x:m.x,y:m.y},room,.31);if(!p.length){stats.noPath++;return false;}route=p;command=null;stats.merge++;return true;}
@@ -92,5 +102,5 @@ const npcSeen=new Set();
 function npcInfoOnly(h){/* 순수 */h=String(h||'');return h.includes('narrativeNPCBackR75')&&(h.match(/<button/g)||[]).length===1;}
 if(typeof openPanel==='function')try{const op=openPanel;openPanel=function(h,...a){try{if(typeof guide!=='undefined'&&guide&&npcInfoOnly(h)){const t=String(h).match(/<h2>([^<]*)<\/h2>/)?.[1]||'';const k=(typeof zone!=='undefined'?zone:'')+'|'+t;
  stats.npcPanel=(stats.npcPanel||0)+1;if(!npcSeen.has(k)){npcSeen.add(k);try{toast(t.replace(/&[^;]+;/g,' ')+' · 길잡이 진행 중');}catch(_){}}return;}}catch(e){fail(e);}return op.apply(this,[h,...a]);};}catch(e){fail(e);}
-window.__STORYWORLD_GUIDE_R272__=Object.freeze({revision:REV,decide,forwardRole,npcInfoOnly,wardRole,inspect:()=>({revision:REV,phase:phase(),stats:{...stats},lastError,browserVerified:false,GPUVerified:false})});
+window.__STORYWORLD_GUIDE_R272__=Object.freeze({revision:REV,decide,forwardRole,npcInfoOnly,wardRole,defenseRole,inspect:()=>({revision:REV,phase:phase(),stats:{...stats},lastError,browserVerified:false,GPUVerified:false})});
 })();

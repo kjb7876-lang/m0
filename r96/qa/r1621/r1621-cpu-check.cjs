@@ -61,7 +61,9 @@ ok('두 사람의 성: 성문을 미는 두 기사, 내려놓은 빗장, 나란�
   ok('갈아 끼운 표식 물건에는 옛 그림을 부르는 표식이 없고, 원래 물건에는 남는다',!!q?.path&&q.samongR103===undefined&&b.samongR103==='back',q);
   for(const[k,w,ko]of[['portal','next','다음 자리로 가는 문'],['save','save','저장하는 등'],['lamp','lamp','길목의 등']]){const m={id:'r103:'+k+':1:2',samongR103:k,r74Prop:k==='portal'?'obelisk':'brazier',label:ko,x:9,y:9},before=JSON.stringify(m),g=see(un,[m]).seen[0];ok(ko+': '+m.r74Prop+' 대신 새 그림(사람 두 배보다 낮고, 원래 물건은 그대로)',!!C[w]&&g?.path===C[w][0]&&g.height<=110&&g.samongR103===undefined&&JSON.stringify(m)===before,g);}}
  {const st={...clueP('workbench'),r115Clue:undefined,r115Stmt:0,id:'r115:z:stmt:0'},bk={...st,r115Stmt:undefined,r115Book:true,id:'r115:z:book'};ok('진술과 마지막 책도 작업대가 아니라 그 구역의 받침 위에',see(un,[st]).seen[0]?.path===C.wood?.[0]&&see(un,[bk]).seen[0]?.path===C.wood?.[0]&&see('sz115-RG-3',[st]).seen.find(q=>/stmt/.test(q.id))?.path===C[D.zone['sz115-RG-3'].clue||'wood'][0]);}
- ok('경계: 이름 있는 다른 물건(빈 침상)과 맘몬 지역 단서는 바꾸지 않는다',see(un,[clueP('empty-bed')]).seen[0]?.path===undefined&&(!rb||see(rb,[clueP('crate')]).seen[0]?.path===undefined));
+ ok('경계: 이름 있는 다른 물건(빈 침상)은 바꾸지 않는다',see(un,[clueP('empty-bed')]).seen[0]?.path===undefined);
+ // 2026-12-24 12:32Z 사용자가 맘몬 맵 규칙을 풀어, 맘몬 구역(RB) 단서도 그 구역의 받침 위에 선다
+ ok('사몽역행 맘몬 구역(RB)의 단서도 그 구역의 받침 위에',!!rb&&!!D.zone[rb]&&see(rb,[clueP('crate')]).seen.find(q=>/clue/.test(q.id))?.path===C[D.zone[rb].clue]?.[0]);
  ok('경계: 받침 그림을 아직 못 읽었으면 원래 그림',see(un,[clueP('crate')],{ready:()=>false}).seen[0]?.path===undefined);
  ok('회귀: 단서가 아닌 궤짝, 본편 지역, 끄기는 그대로',see(un,[{id:'x',r74Prop:'crate',x:1,y:1,r115Clue:null,r1282:1}]).seen[0]?.path===undefined&&(()=>{const e=engine({ready:()=>true});e.sb.room={id:'dist04',layer:'STORY',exploration:{floorCells:[[0,0]]},props:[clueP('crate')],enemies:[]};e.sb.draw();return e.log.drawn[0]?.path===undefined;})()&&see(un,[clueP('crate')],{pref:'{"on":false}'}).seen[0]?.path===undefined);}
 //  벽에 건 것은 그 자리 벽 높이 안에 들어온다(낮은 담 위로 창문이 솟지 않게)

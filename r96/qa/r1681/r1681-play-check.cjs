@@ -1,4 +1,4 @@
-// R1681 길 위의 장치 66곳 — 진짜 게임(빌드된 site)을 Node 안에서 켜서, 장치마다 세 번 쳐서 풀고 적에게 실제로 무슨 일이 일어나는지 본다. 그림·GPU·손맛 검증은 아니다.
+// R1681 길 위의 장치 67곳 — 진짜 게임(빌드된 site)을 Node 안에서 켜서, 장치마다 세 번 쳐서 풀고 적에게 실제로 무슨 일이 일어나는지 본다. 그림·GPU·손맛 검증은 아니다.
 //  node r1681-play-check.cjs [story|dream] [i/n]  (없으면 모두. i/n 은 n 묶음 가운데 i 째만)
 const fs=require('fs'),path=require('path'),{openGame,hyp}=require('../r1672/real-engine.cjs');
 const checks=[],ok=(n,p,d)=>{checks.push({n,p:!!p});console.log((p?'PASS ':'FAIL ')+n+(p||d===undefined?'':' '+JSON.stringify(d).slice(0,1400)));},r1=v=>+(+v).toFixed(1),r2=v=>+(+v).toFixed(2),only=process.argv[2]||'',[pi,pn]=(process.argv[3]||'0/1').split('/').map(Number),share=l=>l.filter((v,i)=>i%pn===pi);
@@ -32,7 +32,7 @@ const checks=[],ok=(n,p,d)=>{checks.push({n,p:!!p});console.log((p?'PASS ':'FAIL
  if(only!=='story')for(const [z,eff] of share(dreams)){const way=rows[z].way;let on=false;for(let i=0;i<3&&!on;i++)on=await goDream(z);await step(4.2);const p=dev();if(!on||!p){bad.spent.push([z,on,'장치 없음']);continue;}h.context.__toasts.length=0;let l=[];
   if(eff==='hold'){/* 꿈의 몹은 스스로 다가와 영웅의 자동 공격을 부르므로, 데려온 뒤 세 번을 이어서 친다 */const sel='e=>e.samongSurvival&&e.spawnState==="active"&&!e.boss&&!e.midboss&&!e.r170Tower&&!e.samongMidR162&&!e.samongSubR170&&!e.samongPatrolR115';await stand(p);bring(sel,p);l=run('room.enemies').filter(e=>e.hp>0&&e.samongSurvival&&!e.boss&&!e.midboss&&!e.r170Tower&&!e.samongMidR162&&!e.samongSubR170&&!e.samongPatrolR115&&hyp(e,p)<9).slice(0,7);await hold(z,way,l);}else{for(let k=0;k<3&&N().inspect().state==='up';k++)await swing();await step(1);say.push([z,way,0]);}
   common(z,way,l);}
- console.log('   '+say.map(s=>s.join(' ')).join(' · '));const n=(only==='dream'?0:share(story).length)+(only==='story'?0:share(dreams).length);ok('표: 본편 41곳·꿈 25곳',story.length===41&&dreams.length===25,[story.length,dreams.length]);
+ console.log('   '+say.map(s=>s.join(' ')).join(' · '));const n=(only==='dream'?0:share(story).length)+(only==='story'?0:share(dreams).length);ok('표: 본편 42곳·꿈 25곳',story.length===42&&dreams.length===25,[story.length,dreams.length]);
  ok(`장치 ${n}곳 모두 세 번 치면 풀린다`,say.length===n&&!bad.spent.length,[say.length,bad.spent]);ok('안내 글이 그 지역의 결과와 맞는다(한 줄)',!bad.say.length,bad.say);ok('멎음 갈래: 풀린 뒤 3초 동안 새로 치는 적이 없다',!bad.hold.length,bad.hold);ok('풀림 갈래: 남은 분대가 덤비지 않는다',!bad.calm.length,bad.calm);
  ok('적이 그 지역에 적힌 모습대로 된다(멎음·헤맴·밀려남·엉킴·물러섬·돌아섬·비켜섬·흩어짐)',!bad.form.length,bad.form);ok('벽에 끼는 적이 없다',!bad.wall.length,bad.wall);ok('칠 때마다 조각이 튄다',!bad.piece.length,bad.piece);ok('도는 동안 오류 0',!bad.err.length,bad.err.slice(0,3));
  const f=checks.filter(c=>!c.p).length;console.log(`R1681 play ${checks.length-f}/${checks.length} 통과`);process.exit(f?1:0);

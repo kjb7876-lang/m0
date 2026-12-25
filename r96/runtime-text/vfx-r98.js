@@ -164,7 +164,10 @@
  function drawChargeAir(e,t){const k=clamp(t,0,1),M=e.major,p=paintFor(e);
   if(sigStrip('aura',e,e.x,e.y,k,actorHeight()*(M?2.3:1.55),{loop:true,alpha:.3+.65*k,ay:.66,glow:.35*k}))return;
   if(!paint(p.aura,e.x,e.y,{loop:true,key:e,scale:M?1.8:1.15,alpha:.25+.7*k}))glow(e.x,e.y,actorHeight()*.5,(14+16*k)*zoom*(M?1.5:1),e.th,.4+.6*k);}
- function drawImpactAir(e,t){const M=e.major,p=paintFor(e),k0=clamp(t,0,1),sp=spots(e.g),many=sp.length>1;
+ // R1682: 땅을 치는 적이면 그 바닥(진흙·눈·마루…)이 대신 튄다 — 그 한 방의 꽃 불꽃은 쉬고 땅의 고리만 남는다. R1684: 베거나 부딪치는 적이면 맞은 자리에 그 적의 조각이 남는다.
+ const heldR1682=e=>{try{return !!(e.by&&window.__STORYWORLD_GROUND_ANSWER_R1682__?.took(e.by));}catch(_){return false;}};
+ const leftR1684=e=>{try{return !!(e.by&&window.__STORYWORLD_STRIKE_LEFT_R1684__?.holds(e.from));}catch(_){return false;}};
+ function drawImpactAir(e,t){if(heldR1682(e))return;if(leftR1684(e))return;const M=e.major,p=paintFor(e),k0=clamp(t,0,1),sp=spots(e.g),many=sp.length>1;
   for(const o of sp){const k=lagged(k0,o.d);if(k<=0||k>=1&&many)continue;const E=many?o.ext:extent(e.g),c=o;
   const scale=clamp(1.3+E*.6,1.4,M?3.2:2.2)*(e.heavy?1.15:1)*(many?.9:1),s=e.g?.shape,slash=false&&(s==='arc'||s==='cone'||s==='capsule'||s==='line');// R121: 적 베기형 공격의 사선(/) 표식이 영웅 위에 겹쳐 기억사수 적중처럼 보였다(사용자) — 둥근 타격 표식으로 통일
   const sig=slash?sigStrip('slash',e,c.x,c.y,k,actorHeight()*scale*.95,{lift:actorHeight()*.38,angle:screenAngle(e.g.angle||0)+Math.PI,glow:.4*(1-k)}):sigStrip('hit',e,c.x,c.y,k,actorHeight()*scale*.9,{lift:actorHeight()*.3,glow:.45*(1-k)});
@@ -229,7 +232,7 @@
   for(const e of room.enemies||[]){if(!(e.hp>0)||e.spawnState!=='active')continue;const th=themeFor(e),M=major(e);
    const a=e.attack;
    if(a&&a.footprint154){if(!seenAttack.has(a)){seenAttack.add(a);const windup=Math.max(.12,a.castWindup150??a.shape154?.windup??.5);add({kind:'charge',x:e.x,y:e.y,follow:e,attack:a,until:time+windup,th,radius:(M?1.0:.55)*(e.defScale||1),major:M,seed:hash(e.id)%628/100});stats.charges++;}
-    if(a.committed&&!struck.has(a)){struck.add(a);const s=a.shape154||e.combatProfile?.attackShape||{};add({kind:'impact',g:a.footprint154,x:a.footprint154.x,y:a.footprint154.y,life:.62,th,heavy:s.shape==='circle'||e.weapon==='heavy'||e.weapon==='caster',major:M,seed:hash(a.id||e.id)%628/100});stats.impacts++;}}
+    if(a.committed&&!struck.has(a)){struck.add(a);const s=a.shape154||e.combatProfile?.attackShape||{};add({kind:'impact',by:a,from:e,g:a.footprint154,x:a.footprint154.x,y:a.footprint154.y,life:.62,th,heavy:s.shape==='circle'||e.weapon==='heavy'||e.weapon==='caster',major:M,seed:hash(a.id||e.id)%628/100});stats.impacts++;}}
    if(e.rangedWindup>0){if(!casting.has(e)){casting.set(e,add({kind:'cast',x:e.x,y:e.y,follow:e,until:time+e.rangedWindup,th,major:M,seed:hash(e.id)%628/100}));stats.casts++;}}
    else if(casting.has(e)){casting.delete(e);add({kind:'release',x:e.x,y:e.y,life:.4,th,major:M});stats.releases++;}
   }
@@ -265,5 +268,5 @@
   host.parentNode.insertBefore(s,host.nextSibling);for(const k of Object.keys(DEFAULTS)){const el=s.querySelector('#r98v-'+k);el.checked=prefs[k];el.onchange=()=>set({[k]:el.checked});}}
  if(typeof showSettings==='function'){const sb=showSettings;showSettings=function(...args){const result=sb.apply(this,args);try{settingsSection();}catch(e){fail(e);}return result;};}
 
- window.__STORYWORLD_VFX_R98__=Object.freeze({prefs:()=>({...prefs}),set,themes:THEMES,active:()=>list.map(e=>({kind:e.kind,x:e.x,y:e.y,t:progress(e)})),inspect:()=>({revision:'R99-painted-enemy-skill-presentation',prefs:{...prefs},stats:{...stats},painted:{...paintStats},active:list.length,lastError,attackTimingChanged:false,footprintsChanged:false,damageChanged:false,savesTouched:false})});
+ window.__STORYWORLD_VFX_R98__=Object.freeze({prefs:()=>({...prefs}),set,themes:THEMES,active:()=>list.map(e=>({kind:e.kind,x:e.x,y:e.y,t:progress(e),...(heldR1682(e)||leftR1684(e)?{held:true}:{})})),inspect:()=>({revision:'R99-painted-enemy-skill-presentation',prefs:{...prefs},stats:{...stats},painted:{...paintStats},active:list.length,lastError,attackTimingChanged:false,footprintsChanged:false,damageChanged:false,savesTouched:false})});
 })();

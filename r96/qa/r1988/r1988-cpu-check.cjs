@@ -1,5 +1,6 @@
 // 순서표 119~131번 가운데 부조 인형(표의 card:true)으로 만든 몹의 CPU 검사. 재는 것은 ../mob3d/card.cjs 에 있고, 여기에는 몹마다 다른 값만 적는다. 한 종만: node r1988-cpu-check.cjs <종류>
 require('../mob3d/card.cjs')('R1988',__filename,[
+ {kind:'relief119',name:'기계화 감옥 공명기사',zone:'kair07',glb:'assets/mob3d/r1988-mechanized-prison-knight.glb',art:'assets/r1452/15-mechanized-prison-knight/',steps:true},// R1988 순서표 119
  {kind:'gate19',name:'시간수문장 19',zone:'kair07',glb:'assets/r1989/kair07-time-gatekeeper-19.glb',art:'assets/r1395/145-kair07-time-gatekeeper-19/',others:['상위수문장 49','대수문장 01']},// R1989 순서표 120
  {kind:'gate21',name:'시간수문장 21',zone:'kair07',glb:'assets/r1991/kair07-time-gatekeeper-21.glb',art:'assets/r1395/147-kair07-time-gatekeeper-21/',others:['상위수문장 49','대수문장 01']},// R1991 순서표 122
  {kind:'gate23',name:'시간수문장 23',zone:'kair07',glb:'assets/r1993/kair07-time-gatekeeper-23.glb',art:'assets/r1395/149-kair07-time-gatekeeper-23/',others:['상위수문장 49','대수문장 01']},// R1993 순서표 124
