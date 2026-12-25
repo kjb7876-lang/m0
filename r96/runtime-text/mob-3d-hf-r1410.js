@@ -250,7 +250,6 @@ const NEW3D={
  relief220:{glb:'assets/mob3d/r2241-alien-invader.glb',name:'외계 침공군',size:/05-alien-invader/,eye:12,card:true,samong:true},// R2241 u201
  relief227:{glb:'assets/mob3d/r2242-bomb-memory-cyber-hound.glb',name:'폭격기억 사이보그 사냥개',size:/20-bomb-memory-cyber-hound/,eye:12,card:true,samong:true},// R2242 u201
  relief231:{glb:'assets/mob3d/r2243-red-correction-mark.glb',name:'붉은 교정 표시',size:/15-red-correction-mark/,eye:12,card:true,samong:true},// R2243 ep1a10
- relief233:{glb:'assets/mob3d/r2244-late-footsteps.glb',name:'정해진 시각에 도착하지 못한 발자국',size:/06-late-footsteps/,eye:12,card:true,samong:true},// R2244 ep1a10
  relief235:{glb:'assets/mob3d/r2245-stand-gaze.glb',name:'관람석의 시선',size:/07-stand-gaze/,eye:12,card:true,samong:true},// R2245 ep1a10
  relief238:{glb:'assets/mob3d/r2246-torn-photo-wraith.glb',name:'찢어진 사진의 망령',size:/08-torn-photo-wraith/,eye:12,card:true,samong:true},// R2246 ep1a10
  relief239:{glb:'assets/mob3d/r2247-ending-splice.glb',name:'결말 접합체',size:/11-ending-splice/,eye:12,card:true,samong:true},// R2247 ep1a10

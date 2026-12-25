@@ -11,7 +11,6 @@ require('../mob3d/card.cjs')('R2234',__filename,[
  {kind:'relief220',name:'외계 침공군',zone:'u201',glb:'assets/mob3d/r2241-alien-invader.glb',art:'assets/r1394/05-alien-invader/',steps:true,samong:true},// R2241 순서표 220
  {kind:'relief227',name:'폭격기억 사이보그 사냥개',zone:'u201',glb:'assets/mob3d/r2242-bomb-memory-cyber-hound.glb',art:'assets/r1452/20-bomb-memory-cyber-hound/',steps:true,samong:true},// R2242 순서표 227
  {kind:'relief231',name:'붉은 교정 표시',zone:'ep1a10',glb:'assets/mob3d/r2243-red-correction-mark.glb',art:'assets/r1394/15-red-correction-mark/',samong:true},// R2243 순서표 231
- {kind:'relief233',name:'정해진 시각에 도착하지 못한 발자국',zone:'ep1a10',glb:'assets/mob3d/r2244-late-footsteps.glb',art:'assets/r1394/06-late-footsteps/',samong:true},// R2244 순서표 233
  {kind:'relief235',name:'관람석의 시선',zone:'ep1a10',glb:'assets/mob3d/r2245-stand-gaze.glb',art:'assets/r1394/07-stand-gaze/',steps:true,samong:true},// R2245 순서표 235
  {kind:'relief238',name:'찢어진 사진의 망령',zone:'ep1a10',glb:'assets/mob3d/r2246-torn-photo-wraith.glb',art:'assets/r1394/08-torn-photo-wraith/',samong:true},// R2246 순서표 238
  {kind:'relief239',name:'결말 접합체',zone:'ep1a10',glb:'assets/mob3d/r2247-ending-splice.glb',art:'assets/r1394/11-ending-splice/',steps:true,samong:true},// R2247 순서표 239
