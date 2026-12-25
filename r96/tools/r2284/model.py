@@ -2,7 +2,7 @@
 무한궤도 두 줄 위의 쇠 차체에 키가 다른 배양관이 층층이 서고, 등에서 붉은 호스가 넘어온다. 앞에는 집게 팔 하나. 원화에는 옆모습만 있어 가운데 관은 좌우 한 쌍으로 세웠다."""
 from mech import *
 D_='r380/mobs/dys-engineer-v2';A=ArtX(D_,(256,320),0,0);O_=ArtX(D_,(256,320),3,1)
-for q in (A,O_):q.layer('all',None,soft=6,er=1)
+for q in (A,O_):q.layer('all',None,soft=6,er=1);glass(q,[(240,306,298,406),(304,348,344,412),(350,378,378,420)],1.12,1.75,1.04)
 CX,GY=320.,598.;K=Mech(A,CX,GY);M=K.M;p=K.p;KO=Mech(O_,CX,GY);KO.M=M
 T=Track(p(240,0)[2],p(394,0)[2],p(0,562)[1],.182);TX,TW=.325,.095;NC=8;CU=[(i+.35)/NC for i in range(NC)]
 LK=(258,529,280,546);WL=(229,529,252,546)

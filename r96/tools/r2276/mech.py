@@ -19,6 +19,12 @@ class Mech:
         """세운 원통(유리관·통·돔): L = [(y, 반폭 화소)…] 원화의 윤곽. 앞·뒤에서도 같은 그림이 보인다"""
         st=[(x,y,r) for y,r in L];C=[s.p(x,L[0][0],X),s.p(x,L[-1][0],X)];ys=np.array([q[0] for q in L],float);rs=np.array([q[1] for q in L],float);t=np.linspace(ys[0],ys[-1],nv);r=np.interp(t,ys,rs)/KG
         limb(s.M,C,{v:(s.A,'all',st) for v in 'FSB'},W,nu=nu,nv=nv,wide=r*wide,deep=r,g=g,ao=ao,top=.25,tag=tag,cap=cap,dens=k.pop('dens',1.7),pw=9.,**k)
+def glass(A,rects,g=1.4,sat=1.4,green=1.,soft=5,name='all'):
+    """원화의 유리통 자리(x0,y0,x1,y1)만 g 배 밝히고 sat 배 진하게. green = 초록 배수. 틀은 그대로 둔다"""
+    from art import K as Q
+    b,ok=A.lay[name];m=np.zeros(b.shape[:2],np.float32)
+    for x0,y0,x1,y1 in rects:cv2.rectangle(m,(int(x0*Q),int(y0*Q)),(int(x1*Q),int(y1*Q)),1.,-1)
+    m=cv2.GaussianBlur(m,(0,0),soft*Q)[...,None];y=b.mean(2,keepdims=True);c=np.clip((y+(b-y)*sat)*g*np.array([1,green,1],np.float32),0,255);A.lay[name]=(b*(1-m)+c*m,ok)
 class Track:
     """무한궤도: 두 바퀴 사이를 도는 고리. zr·zf = 뒤·앞 바퀴 자리(m), y = 바퀴 가운데 높이, r = 고리 바깥 반지름"""
     def __init__(s,zr,zf,y,r):s.zr,s.zf,s.y,s.r=zr,zf,y,r;s.L=zf-zr;s.P=2*s.L+2*pi*r

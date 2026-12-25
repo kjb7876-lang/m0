@@ -1,5 +1,6 @@
 // R2283 CPU 검사: 방벽 돌진체(사몽 S-06) — 원화 그대로 소라 껍데기·겹친 등판·땅까지 내려온 쟁기 머리·넓적한 발 넷. 공용 판정과 모델 검사는 qa/mob3d/lib.cjs.
-require('../mob3d/lib.cjs')({round:'R2283',kind:'bulwarkCharger',name:'방벽 돌진체',zone:'u201',samong:'sz115-S06-1',glb:'assets/r2283/s06-bulwark-charger.glb',art:'assets/r380/mobs/',artFile:'dys-bulwark-v2.webp',others:['막익 급습체','낫팔 잠복체','외계 침공군'],eye:[8,16],turn:14,rim:true,H:[1.05,1.3],low:.08,deathLow:.09,flat:.9,reach:[1.05,1.55],hitY:[.05,.75]},
+// reach: 게임에서 잰 영웅 자리는 모델 0.80 m 앞(px 160 이라 다른 몹보다 크게 그려짐), 영웅 앞면은 약 0.6 m. 처음 판의 1.05~1.55 는 영웅 뒤까지 지나가는 값이라 같은 폭으로 옮겼다.
+require('../mob3d/lib.cjs')({round:'R2283',kind:'bulwarkCharger',name:'방벽 돌진체',zone:'u201',samong:'sz115-S06-1',glb:'assets/r2283/s06-bulwark-charger.glb',art:'assets/r380/mobs/',artFile:'dys-bulwark-v2.webp',others:['막익 급습체','낫팔 잠복체','외계 침공군'],eye:[8,16],turn:14,rim:true,H:[1.05,1.3],low:.08,deathLow:.09,flat:.9,reach:[.72,1.22],hitY:[.05,.75]},
 ({M,dur,rest,range,mm,span,ok})=>{
  const z=mm(rest,2),x=mm(rest,0);ok(z[1]-z[0]>1.5*(x[1]-x[0]),'앞뒤로 긴 몸 '+((z[1]-z[0])/(x[1]-x[0])).toFixed(2));
  // 발 넷: 네 귀퉁이에 디디고 배 밑은 비어 있다

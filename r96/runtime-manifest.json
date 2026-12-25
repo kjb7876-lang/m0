@@ -42154,13 +42154,13 @@
     },
     {
       "path": "assets/r2280/s06-scythe-lurker.glb",
-      "bytes": 374876,
-      "sha256": "5be6ed4f13cc56289e0ca4d97b2a08e4de8a993ff4f934e207652c372bdc44de"
+      "bytes": 375284,
+      "sha256": "6aa7b7b10f35391064ff9b75ff09782424209181363f0a3777480ffe812660fa"
     },
     {
       "path": "assets/r2281/s06-cephalopod-soldier.glb",
-      "bytes": 439252,
-      "sha256": "1ed0e5e5d3444b8f037f1647f599892ff33f772791c87330ad818551189de9f5"
+      "bytes": 439528,
+      "sha256": "eb1faf1c00376c327bd0c3cf7249c19fed1947025589b5eecd64e82132ad1230"
     },
     {
       "path": "assets/r2282/s06-membrane-raider.glb",
@@ -42169,23 +42169,23 @@
     },
     {
       "path": "assets/r2283/s06-bulwark-charger.glb",
-      "bytes": 470084,
-      "sha256": "d88a902ba9cc80f6885a209d0457b629736cece39676a3bc3879d5b7654a730d"
+      "bytes": 469080,
+      "sha256": "5caf2d93ad3de67b56fba19204718ecc1add21b2de708793f3e7a1167d1969cf"
     },
     {
       "path": "assets/r2284/s06-culture-engineer.glb",
-      "bytes": 432888,
-      "sha256": "a7820f07ac762b814eef7a934889d4615b01ca478e56c84de9bce1bcfcbc61eb"
+      "bytes": 437036,
+      "sha256": "fd6625ce9835873bfe39e9ae08607bff93fa449ad5528cbb6f97e94d364f0e4b"
     },
     {
       "path": "assets/r2285/s06-mutant-hound.glb",
-      "bytes": 412004,
-      "sha256": "1f8880cec816e8705684dcbfe42020c073d1c5aea7184a5bd62219b3eaa960e8"
+      "bytes": 411740,
+      "sha256": "4096dcfb687ff5ab777397fb2ecdf3d289a6196aff632584303a21bec88a4e2f"
     },
     {
       "path": "assets/r2286/s06-abyss-behemoth.glb",
-      "bytes": 470972,
-      "sha256": "b79f5d4c7c7095007c48209292006b89eac2e01786bdb6c4c5ebd40a08d434cb"
+      "bytes": 473708,
+      "sha256": "3a2154e94674fac8cea9e5742c60e9ea99c18bc68a2fc1517499bd945e8e574c"
     },
     {
       "path": "assets/r229/michaela/index.json",
@@ -97034,7 +97034,7 @@
     }
   ],
   "fileCount": 19406,
-  "totalBytes": 2648655620,
+  "totalBytes": 2648661920,
   "webHTMLSha256": "3b3d3c6575c62f92d0aebe5cdbd636efa785e96757dc18461448b411bffc47af",
   "largest": [
     {
