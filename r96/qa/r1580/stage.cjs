@@ -78,4 +78,4 @@ async function stage(opt={}){
 // 바닥에 1.5cm 안으로 닿아 있는 밑창 꼭짓점이 세계에서 움직인 빠르기(m/초). 닿은 장면이 이어진 길이도 센다.
 function skate(F,dt){const R={};for(const k of 'LR'){const sl=[],runs=[];let c=0;for(let i=1;i<F.length;i++){const A=F[i-1][k],B=F[i][k],V=[];for(let j=0;j<A.length;j++)if(A[j][1]<.015&&B[j][1]<.015)V.push(Math.hypot(B[j][0]-A[j][0],B[j][2]-A[j][2])/dt);
   if(V.length>=3){V.sort((x,y)=>x-y);sl.push(V[V.length>>1]);c++;}else if(c){runs.push(c);c=0;}}if(c)runs.push(c);R[k]={contact:sl.length,mean:sl.length?sl.reduce((x,y)=>x+y,0)/sl.length:Infinity,max:sl.length?Math.max(...sl):Infinity,runs};}return R;}
-module.exports={stage,skate,FILES,BODY,ROOT,SITE,SRC,SCALE,CAM};
+module.exports={stage,skate,modules,FILES,BODY,ROOT,SITE,SRC,SCALE,CAM};

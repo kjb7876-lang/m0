@@ -1,0 +1,3 @@
+// R2185 R1464 시전 자세(cast_side6)를 손질한 새 파일로 바꿈(순찰자 얼굴 비우기·검은 뿌리 위쪽 결 밝게) — scripts/r2185-dots-apply.py 가 만든다.
+// samong-boss-dots-r1464-data.js 뒤에 불러온다(그 표의 cast 객체 경로만 바꿈; 원본 R1464 파일은 그대로).
+(function(){'use strict';const C={"코어 아래의 검은 뿌리":"assets/r2185/black-root/cast_side6.webp","순찰자":"assets/r2185/patroller/cast_side6.webp"};const R=window.__STORYWORLD_SAMONG_BOSS_DOTS_R1464__,T=window.__STORYWORLD_MOB_DIR_ART_R1377_DATA__;for(const n in C){const a=R&&R.cast&&R.cast[n],b=T&&T.enemies&&T.enemies['@samongboss:'+n]&&T.enemies['@samongboss:'+n].sheets&&T.enemies['@samongboss:'+n].sheets.cast_side;if(a)a.path=C[n];if(b&&b!==a)b.path=C[n];}})();

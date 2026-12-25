@@ -1,0 +1,10 @@
+# R1653 마지막 실행 (12-24, 헤드리스 CPU)
+R1653 CPU 80/80 ok
+
+# 시트 읽힘 검사 qa/r1650/read-check.py
+PASS blood-footprint  가장자리 0.38 (0.38 이상) 가장자리÷속 1.67
+PASS sand-scythe      가장자리 0.44 (0.42 이상) 가장자리÷속 1.70
+PASS iron-numerals    가장자리 0.65 (0.46 이상) 가장자리÷속 1.25
+PASS clock-shatter    가장자리 0.40 (0.38 이상) 가장자리÷속 1.28 (1.20 이상)
+PASS bone-ribs        가장자리 0.55 (0.52 이상) 가장자리÷속 1.40 (1.30 이상)
+PASS polar-wreck      닿기 전 바닥 자리 0.77 (.50 이상)

@@ -1,0 +1,9 @@
+// node look.mjs <glb> <out.png> <spec>  spec: 'clip,frac,yaw,el,cell,pxm;…' cols
+import {createRequire} from 'module';const require=createRequire(import.meta.url);const {chromium}=require('playwright');import fs from 'fs';
+const [,,glb,out,spec,cols='4',mode='color']=process.argv;fs.copyFileSync(glb,'/tmp/w/srv/g/look.glb');
+const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-unsafe-swiftshader']});const p=await b.newPage();p.on('pageerror',e=>console.log('E',e.message));p.on('console',m=>m.type()==='error'&&console.log(m.text().slice(0,300)));
+await p.route('**/m0/vendor/three/build/*',r=>r.fulfill({path:'/home/user/m0/docs/vendor/three/build/'+r.request().url().split('/').pop(),contentType:'text/javascript'}));
+await p.goto('http://127.0.0.1:4410/look.html');await p.waitForFunction(()=>window.ready,null,{timeout:20000});const info=await p.evaluate(u=>open3(u),'/g/look.glb?'+Date.now());console.log(JSON.stringify({tri:info.tri,H:info.H,W:info.W,D:info.D,minY:info.minY,clips:Object.fromEntries(Object.entries(info.clips).map(([k,v])=>[k,v&&[v.dur,v.minY]]))}));
+const S=spec.split(';').map(s=>s.split(','));const im=[];for(const [c,f,y,e,cell,px] of S)im.push([await p.evaluate(a=>view(...a),[c,+f,+y,+e,+cell,+cell,+px,mode,+cell*.86]),+cell]);
+const d=await p.evaluate(async([im,cols])=>{const C=Math.max(...im.map(x=>x[1])),c=document.createElement('canvas');c.width=C*cols;c.height=C*Math.ceil(im.length/cols);const g=c.getContext('2d');g.fillStyle='#4c4c50';g.fillRect(0,0,c.width,c.height);for(let i=0;i<im.length;i++){const q=new Image();q.src=im[i][0];await q.decode();g.drawImage(q,(i%cols)*C+(C-im[i][1])/2,Math.floor(i/cols)*C+(C-im[i][1])/2);}return c.toDataURL('image/png');},[im,+cols]);
+fs.writeFileSync(out,Buffer.from(d.split(',')[1],'base64'));await b.close();

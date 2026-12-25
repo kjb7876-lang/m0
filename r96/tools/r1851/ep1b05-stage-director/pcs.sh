@@ -1,0 +1,3 @@
+#!/bin/bash
+# 조각 보기: pcs.sh out.jpg 이름…
+python3 /tmp/b2/lib/pcv.py 23 "$@"

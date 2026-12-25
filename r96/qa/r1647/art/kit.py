@@ -23,13 +23,24 @@ def grow(name,ctrl,r0,g,mat,seed=0,n=64,tip=.03,power=.8,seg=16,lump=.10,scale=5
     o=tube(name,P,R,mat,seg,shape=lambda u,a:1+.10*math.sin(a*3+u*17+seed)+.05*math.sin(a*7-u*23)); displace(o,lump*r0,scale,seed); return o
 def thorn(at,d,l,r,mat): d=Vector(d).normalized(); at=Vector(at); return tube('th',[at-d*r*.6,at+d*l*.45,at+d*l],[r,r*.55,.004],mat,8)
 def rock(at,size,mat,seed,rot=0.0,flat=1.0):
-    o=prim('ico',mat,subdivisions=2,radius=size,location=at); displace(o,size*.55,2.2/max(size,.05)*.5,seed); q=Vector((1.3+seed*1.7%4,1.1+seed*2.3%4,.9+seed*.9%4)); e=Euler((rot*1.3+seed,rot*.8,rot+seed*2))
-    for v in o.data.vertices: v.co+=q  # 무늬를 돌마다 다른 자리에서 뜬다(원점 한 점의 색으로 칠해지지 않게)
-    o.scale=(1,1,flat); o.rotation_euler=e; q2=Vector((q.x,q.y,q.z*flat)); q2.rotate(e); o.location=Vector(at)-q2
+    # 깨진 돌: 공을 아무 방향의 평면으로 쳐 내 모서리를 세운다(둥근 조약돌로 보이던 것 — 심사 권고 2026-12-24). 무늬는 S 배 잘게
+    S=2.8; o=prim('ico',mat,subdivisions=3,radius=size*1.16,location=at); q=Vector((1.3+seed*1.7%4,1.1+seed*2.3%4,.9+seed*.9%4)); e=Euler((rot*1.3+seed,rot*.8,rot+seed*2)); r=random.Random(seed*131+7); k3=(r.uniform(.86,1.24),r.uniform(.80,1.08),r.uniform(.82,1.10)); PL=[]
+    while len(PL)<8: # 서로 비슷한 방향의 면은 버린다
+        n=Vector((r.gauss(0,1),r.gauss(0,1),r.gauss(0,1))).normalized()
+        if all(n.dot(m)<.72 for m,_ in PL): PL.append((n,size*r.uniform(.42,.78)))
+    for v in o.data.vertices:
+        c=Vector((v.co.x*k3[0],v.co.y*k3[1],v.co.z*k3[2]))
+        for _ in range(2):
+            for n,d in PL:
+                u=c.dot(n)-d
+                if u>0: c-=n*u
+        v.co=c*S+q  # 무늬를 돌마다 다른 자리에서 뜬다(원점 한 점의 색으로 칠해지지 않게)
+    o.scale=(1/S,1/S,flat/S); o.rotation_euler=e; q2=Vector((q.x/S,q.y/S,q.z*flat/S)); q2.rotate(e); o.location=Vector(at)-q2
     for p in o.data.polygons: p.use_smooth=False
     return o
 def chunks(f,f0,n,seed,mat,size=(.05,.13),speed=(1.5,3.2),up=(2.2,4.4),src=.25,g=9.0,life=11,flat=1.0,make=None):
     """터지며 튀는 조각: 포물선, 바닥에 닿으면 구르다 가라앉음"""
+    if g<=9: g=18.0; up=(up[0]*1.2,up[1]*1.2); speed=(speed[0]*1.25,speed[1]*1.25)  # 돌이 풍선처럼 떠 있지 않게: 높이는 .72 배, 떨어지는 시간은 .6 배
     r=random.Random(seed); t=(f-f0)/16
     for i in range(n):
         a=r.uniform(0,6.283); s=r.uniform(*size); v=r.uniform(*speed)*.55; vz=r.uniform(*up); q=r.uniform(.3,1)*src; k=r.uniform(.7,1.1)*life

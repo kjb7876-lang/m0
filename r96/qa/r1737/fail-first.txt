@@ -1,0 +1,13 @@
+본 구역 56곳: dist00 dist01 dist02 dist03 dist04 dist05 dist06 ep1a08 ep1a09 ep1a09b ep1a10 ep1a11 ep1b01 ep1b02 ep1b03 ep1b04 ep1b05 ep1b06 ep1b06b ep1b07 ep1b08 ep1b09 u201 u202 u204 u205 u206 u203 last304 last305 last301 last302 last303 kair01 kair04 kair05 kair06 kair07 kair08 kair09 kair10 kair02 kair03 hando01 hando02 hando03 murder01 murder02 murder04 murder03 cult01 cult02 cult05 cult06 cult03 cult04
+PASS 구역 지도와 병원을 빠짐없이 봤다(48곳 이상)
+PASS 안 깬 곳에서는 다음 문이 전처럼 숨어 있다
+FAIL 깬 곳이면 방을 새로 만들어도 다음 문이 보이고 열려 있다 [["dist00",{"zone":"dist00","cleared":false,"done":true,"visible":false,"open":false,"to":"dist01","point":null,"goal":null}],["dist00","새 방",{"zone":"dist00","cleared":false,"done":true,"visible":false,"open":false,"to":"dist01","point":null,"goal":null}],["dist01",{"zone":"dist01","cleared":false,"done":true,"visible":false,"open":false,"to":"dist02","point":null,"goal":null}],112]
+FAIL 길잡이 목표가 다음 문이 된다 [["dist00",null],["dist01",null],["dist02",null],["dist03",null],["dist04",null],56]
+FAIL 들어온 자리에서 다음 문까지 걸어갈 수 있다 ["dist00","dist01","dist02","dist03","dist04","dist05","dist06","ep1a08","ep1a09","ep1a09b","ep1a10","ep1a11","ep1b01","ep1b02","ep1b03","ep1b04","ep1b05","ep1b06","ep1b06b","ep1b07","ep1b08","ep1b09","u201","u202","u204","u205","u206","u203","last304","last305","last301","last302","last303","kair01","kair04","kair05","kair06","kair07","kair08","kair09","kair10","kair02","kair03","hando01","hando02","hando03","murder01","murder02","murder04","murder03","cult01","cult02","cult05","cult06","cult03","cult04"]
+FAIL dist00 길잡이가 다음 문 앞까지 걸어간다 {"t":-1}
+FAIL ep1a08 길잡이가 다음 문 앞까지 걸어간다 {"t":-1}
+FAIL u201 길잡이가 다음 문 앞까지 걸어간다 {"t":-1}
+FAIL 병원 안쪽 문을 연 그 순간부터 길이 이어진다 {"shut":0,"isOpen":true,"open":0}
+PASS 새 창에서 불러와도 다음 문이 보인다
+FAIL 정말로 깬 방과 다음 문 자리가 같다 [null,{"x":5,"y":3.5}]
+3/11 통과

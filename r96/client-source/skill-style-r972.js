@@ -64,13 +64,16 @@ function classify(s){
  }else if(s==null&&qDepth>0)slot='q';
  if(!slot||!hero||!TABLE[hero])return null;const type=TABLE[hero][slot];return type?{hero,slot,type}:null;}
 function follow(s,type,hero,slot,dot){const o={kind:dot?'r972-dot':'r972-multi',friendly:true,owner:'hero',attackKind9:dot?'dot':'skill',sourceHero:hero,sourceSlot:slot,r972:type};
- if(s&&typeof s==='object'){for(const k of ['storyWER','visualAngleOct11'])if(k in s)o[k]=s[k];if(s.attackId9)o.attackId9=String(s.attackId9)+':r972';}return o;}
+ if(s&&typeof s==='object'){for(const k of ['storyWER','visualAngleOct11'])if(k in s)o[k]=s[k];if(s.attackId9)o.attackId9=String(s.attackId9)+':r972';}
+ // R1788: 뒤이은 몫은 조종 영웅 차례(tick)에 들어가므로, 처음 때린 배치 영웅(R720) 이름을 적어 둔다 — 그림의 주인 표시일 뿐 피해·판정과는 무관하다
+ const who=window.__STORYWORLD_ACTING_ALLY_R720__||(s&&s.r720Hero);if(typeof who==='string'&&who)o.r720Hero=who;return o;}
+function hitAs(src,e,fn){const D=window.__STORYWORLD_HERO_DEFENSE_R720__;return D&&typeof D.hitAs==='function'?D.hitAs(src&&src.r720Hero||null,e,fn):fn();}
 function push(job){if(queue.length>=CAP){stats.dropped++;return false;}queue.push(job);return true;}
 function play(type){try{const k=KINDS[type],t=now();if(t-(soundAt[type]??-1e9)<k.sgap){stats.soundGated++;return;}soundAt[type]=t;
   if(typeof sound==='function'&&typeof soundProfiles!=='undefined'&&soundProfiles['r972_'+type]?.length){sound('r972_'+type);stats.sounds++;
    // 엔진 sound() 의 종류별 .38초 간격 대신 R972 자체 간격을 쓴다(다단히트가 한 소리로 뭉개지지 않게).
    try{if(typeof sfxCooldown!=='undefined'&&sfxCooldown?.set)sfxCooldown.set('r972_'+type,0);}catch(_){}}}catch(e){fail(e);}}
-function land(e,v,src,type){if(!(v>0)||!Number.isFinite(v)||!e||!(e.hp>0))return false;const ok=base.call(window,e,v,src);if(ok){stats.delivered+=v;play(type);}return ok;}
+function land(e,v,src,type){if(!(v>0)||!Number.isFinite(v)||!e||!(e.hp>0))return false;const ok=hitAs(src,e,()=>base.call(window,e,v,src));if(ok){stats.delivered+=v;play(type);}return ok;}
 function apply(e,v,s,c){const k=KINDS[c.type],t=now();stats.received+=v;
  if(k.dot){const first=v*(1-k.share),rest=v-first;const r=base.call(window,e,first,s);if(!r){stats.received-=v;return r;}stats.delivered+=first;stats.dots++;stats.split++;
   let m=streams.get(e);if(!m){m=new Map();streams.set(e,m);}const st=m.get(c.type);
