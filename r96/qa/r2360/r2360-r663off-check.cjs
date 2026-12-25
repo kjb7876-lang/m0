@@ -1,7 +1,8 @@
 'use strict';
 // R663(스킬 성장)을 꺼 둔 기기에서도 네 기술이 똑같이 +30%. 전에는 Q 만 늘고 W·E·R 은 그대로라 평타 배율과 어긋났다(제미나이·닷츠 확인 요청 2026-12-25).
-//  R663 은 읽힐 때 저장값만 보므로 게임을 켜기 전에 적어 둔다. 실제 빌드(site)를 Node 에서 돌린다.
-const H=require('../harness.cjs'),make=H.createHarness;H.createHarness=o=>make({...o,storage:{'storyworld.r663.skillgrowth':'{"on":false}'}});
+//  R663 은 읽힐 때 저장값만 보므로 게임 스크립트가 돌기 전에 적어 둔다. 실제 빌드(site)를 Node 에서 돌린다.
+//  qa/harness.cjs 는 CI 가 고정본(prepare-r96-ci.py)으로 덮으므로 고치지 않고, 게임 칸(vm context)이 만들어지는 순간에 넣는다.
+const vm=require('vm'),create=vm.createContext;vm.createContext=(s,...a)=>{if(s&&s.localStorage)s.localStorage.setItem('storyworld.r663.skillgrowth','{"on":false}');return create.call(vm,s,...a);};
 const {openGame}=require('../r1672/real-engine.cjs');let passed=0,failed=0;const check=(m,ok,d)=>{console.log((ok?'PASS ':'FAIL ')+m+(ok?'':' '+JSON.stringify(d)));ok?passed++:failed++;},near=(a,b,t=.02)=>Math.abs(a-b)<=t;
 (async()=>{const {run,skip,settle}=await openGame({seed:7});await settle();
  await run("enterRegion('last305',null,{layer:'STORY',travel777R72:true,noStory:true,difficultyR63:'normal'})");await new Promise(r=>setImmediate(r));skip();
