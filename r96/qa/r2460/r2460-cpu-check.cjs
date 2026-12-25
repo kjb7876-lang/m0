@@ -119,4 +119,7 @@ for(const[m,o]of[['끔',{store:{'storyworld.r2460.firstboss':'off'}}],['자동 �
  w=world();w.run(8);w.c.log.kills=0;w.boss.hp=304;w.run(.02);ok(w.F.inspect().stage===1&&w.boss.hp===304,'지속 피해로 넘은 체력은 되돌리지 않고 국면만 차례로');
  w=world({zone:'dist01'});go(w,100);go(w,900);ok(w.c.log.kills===1,'다른 방은 그대로');w=world();w.run(8);w.F.set(false);for(let i=0;i<10;i++)go(w,100);ok(w.c.log.kills===1,'끄면 버팀도 없다');
  w=world({calm:true});w.run(8);for(let i=0;i<12;i++)go(w,100);ok(near(w.boss.hp,305),'움직임 줄이기에서도 싸움 차례는 같다');}
+// ── 변신의 깃 ── 몸을 가리지 않게 날개 쪽(문지기 뒤, 양옆)에서 바깥으로 흩어진다
+{const f=world().F.pure.moult||(()=>[{x:0,y:0,vx:0,vy:0,s:1}]);let ok1=true,ok2=true,ok3=true,L=0,R=0;for(let k=0;k<50;k++){const l=f();if(l.length>8)ok3=false;for(const b of l){const side=(b.x-b.y)*Math.SQRT1_2,vs=(b.vx-b.vy)*Math.SQRT1_2;if(!(b.x+b.y<-.3&&b.vx+b.vy<=.01))ok1=false;if(!(Math.abs(side)>=.6&&side*vs>0&&Math.abs(vs)>=1.2))ok2=false;if(!(b.s<=.3))ok3=false;side>0?R++:L++;}}
+ ok(ok1,'깃은 문지기 뒤에서 나와 앞으로 오지 않는다');ok(ok2&&L===R&&L>0,'양옆으로 고르게, 바깥으로 흩어진다');ok(ok3,'여덟 장 이하, 등장 때의 절반 크기');}
 console.log(`R2460 ${n-bad}/${n}`);process.exit(bad?1:0);

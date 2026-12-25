@@ -25,7 +25,9 @@ function ultPlan(stage,weak,seed,aim=0){const U=RULE.ult,n=(stage>=2?4:3)-(weak?
 const inGap=(q,a)=>{const d=Math.abs(wrap(a-q.a));return Math.min(d,Math.PI-d)<=q.gap;};
 const ringHit=(q,x,y,t)=>{if(t<q.at||t>q.at+RULE.ult.live)return false;const d=Math.hypot(x,y);return Math.abs(d-q.r)<=q.half&&!inGap(q,Math.atan2(y,x));};
 const ultEnd=plan=>plan[plan.length-1].at+.95;
-const pure=Object.freeze({RULE,stageOf,pulse,ultPlan,inGap,ringHit,ultEnd});
+/* 변신할 때 날개에서 빠지는 깃: 화면에서 몸 뒤 양옆에 나서 바깥으로 (앞 = x+y 가 커지는 쪽, 옆 = x-y) */
+const moult=()=>Array.from({length:8},(_,i)=>{const d=(i%2?1:-1)*Math.SQRT1_2,o=.75+Math.random()*.5,b=(.4+Math.random()*.4)*Math.SQRT1_2,v=1.5+Math.random()*1.6,w=Math.random()*.6;return{x:d*o-b,y:-d*o-b,vx:d*v-w,vy:-d*v-w,vh:2.4+Math.random()*1.6,s:.17+Math.random()*.13};});
+const pure=Object.freeze({moult,RULE,stageOf,pulse,ultPlan,inGap,ringHit,ultEnd});
 
 // ── 켜고 끄기 ──
 const DEF=()=>!G(()=>navigator.webdriver===true,false);
@@ -156,7 +158,7 @@ function undress(){roots.length=wings.length=bits.length=0;tree=[];ring=[];bind=
 function burst(){const e=S.e;rumble(1,1.3);S.wave=[0,1.8];shake(1);thump(1);slowmo(.25,.3);
  for(const r of bind){r.life=r.age+1.5;r.petAt=.35;kick(r,(r.p[0][0]-e.x)*7,6,(r.p[0][2]-e.y)*7);}bind=[];
  ring.forEach((r,i)=>{r.to=1;r.wait=.05+Math.abs(i-5.5)*.055;});spray(e.x,1.5,e.y,'feather',34,4.6);spray(e.x,.8,e.y,'chip',30,6);nameCard();}
-function turnArt(n){const e=S.e;rumble(.9,1.1);for(const r of ring)kick(r,(r.p[3][0]-LAYOUT.cx)*1.6,4.5,(r.p[3][2]-LAYOUT.cy)*1.6);spray(e.x,1.6,e.y,'feather',26,4.4);spray(e.x,.6,e.y,'ember',24,4);
+function turnArt(n){const e=S.e;rumble(.9,1.1);for(const r of ring)kick(r,(r.p[3][0]-LAYOUT.cx)*1.6,4.5,(r.p[3][2]-LAYOUT.cy)*1.6);for(const f of moult())if(bits.length<CAP)bits.push({kind:'feather',x:e.x+f.x,h:1.7,y:e.y+f.y,vx:f.vx,vy:f.vy,vh:f.vh,r:Math.random()*TAU,w:(Math.random()-.5)*5,age:0,life:2.2+Math.random()*1.4,s:f.s});spray(e.x,.6,e.y,'ember',24,4);
  const k=9;for(let i=0;i<k;i++){const a=i/k*TAU+n,c=Math.cos(a),s=Math.sin(a);add({p:[V(e.x+c*1.2,-.2,e.y+s*1.2),V(e.x+c*1.5,1.1,e.y+s*1.5),V(e.x+c*2.2,1.7,e.y+s*2.2),V(e.x+c*2.9,.9+(i%3)*.3,e.y+s*2.9)],r0:.2,r1:.03,curl:.8,glow:1,speed:7,wait:.35+i*.02,life:1.7,kind:'spike'});}}
 /* 고리 하나가 솟는다: 틈을 뺀 둘레를 따라 뿌리 창이 바깥으로 기울어 뚫고 나온다 */
 function ringArt(q){const gapless=[],n=Math.round(q.r*TAU/(low()?.95:.62)),r=rng(q.i*31+7);for(let i=0;i<n;i++){const a=i/n*TAU+(r()-.5)*.06;if(!inGap({...q,gap:q.gap+.06},a))gapless.push(a);}
