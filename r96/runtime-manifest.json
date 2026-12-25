@@ -45793,6 +45793,16 @@
       "sha256": "c443e41269c45507125e28dd7807eb181ead259aada0a4864f7ead3ddcaf40ea"
     },
     {
+      "path": "assets/r2510/tether-cable.webp",
+      "bytes": 88214,
+      "sha256": "b745de0657165cc557e3fb1a35313b50ec0d78a9863672cfe3fc7feaf87ec83f"
+    },
+    {
+      "path": "assets/r2510/tether.webp",
+      "bytes": 108896,
+      "sha256": "53a1a2a2d14949b82b61c6f73966ba3a9fbf4c581d05be4ab0820603f82f3bf5"
+    },
+    {
       "path": "assets/r257/props/armor.webp",
       "bytes": 63298,
       "sha256": "3a3df126e2e07915b06cd71a465e8739136a8422df05293a27fc09264dc243cd"
@@ -95874,8 +95884,8 @@
     },
     {
       "path": "boss-gimmick-r1640.js",
-      "bytes": 49387,
-      "sha256": "2432a0a045b4a62de1a3367e26317a221e0326cb6de0554d322e5847db20cf4e"
+      "bytes": 52988,
+      "sha256": "eb4b62e8c28fb246670ce9089d7230092afda123448dcf318a867b536dec9ea4"
     },
     {
       "path": "boss-identity-r1346.js",
@@ -95939,8 +95949,8 @@
     },
     {
       "path": "boss-stage-r1641.js",
-      "bytes": 31224,
-      "sha256": "96b73efabee3c560d542776cd41b446a141fc29e7a6309ef2e58a8aebb8f5376"
+      "bytes": 31550,
+      "sha256": "bf2d7dfeec10951d5471a895bc75a12fafb286ddb61b689cf3074f6357fa01ed"
     },
     {
       "path": "boss-unique-r1358.js",
@@ -97253,6 +97263,11 @@
       "sha256": "eebe189f1969478ac46d3a95a1946e781c3dedb6c46bda6ec4b6d1bab938048a"
     },
     {
+      "path": "gimmick-must-r2510.js",
+      "bytes": 15649,
+      "sha256": "17bbdc2de51b78d1070eae5141d4e1ab4c5806788940a194f2ac299c38edaeb9"
+    },
+    {
       "path": "gimmick-nav-r1670.js",
       "bytes": 7048,
       "sha256": "010a729fbe503c088d1bc4bbac649c9768f65636fcc9cff4f359e54e0f72a17a"
@@ -97799,8 +97814,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 6621398,
-      "sha256": "dacf682cd33fb9c814d51aff8a583f31735fc19ba23f483c23f2a8ec61f42905"
+      "bytes": 6621446,
+      "sha256": "45725f759022f4b4955d3088772dac38310fde8283897c0188bc17c6d0f314e4"
     },
     {
       "path": "ink-chars-r1090.js",
@@ -100163,9 +100178,9 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 20032,
-  "totalBytes": 2823874890,
-  "webHTMLSha256": "dacf682cd33fb9c814d51aff8a583f31735fc19ba23f483c23f2a8ec61f42905",
+  "fileCount": 20035,
+  "totalBytes": 2824091624,
+  "webHTMLSha256": "45725f759022f4b4955d3088772dac38310fde8283897c0188bc17c6d0f314e4",
   "largest": [
     {
       "path": "index.html",

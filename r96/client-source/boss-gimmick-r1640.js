@@ -2,7 +2,7 @@
 //  보스 하나에 기믹 하나, 동작은 셋뿐이다: 베기(다가가 벤다) · 밟기(그 자리를 밟는다) · 서기(그 자리에 잠깐 선다). 어느 보스가 무엇인지는 boss-gimmick-data-r1640.js 표가 정한다.
 //  · 언제: 보스 체력 65% 와 30%(또는 광폭화)에서 한 번씩. 물건이 보스 곁 빈 바닥에 솟고 길찾기 화살표(gimmick-nav-r1670)가 그 자리를 가리킨다.
 //  · 풀면: 보스가 3초 동안 멈춰 빈틈을 보이고, 그동안 받는 피해가 1.25배다. 화살표는 원래 목표로 돌아간다.
-//  · 못 풀면: 12초 뒤 스스로 사라진다. 벌은 없고 20초 뒤 다시 나온다.
+//  · 못 풀면: R2510(gimmick-must-r2510.js)이 정한다. 물건이 있는 동안 보스가 단단하고, 시간이 지날 때마다 벌이 오며, 보통 난이도부터는 풀 때까지 남는다(쉬움·영화 모드는 12초 뒤 사라지고 20초 뒤 다시).
 //  · 패링·저스트 회피: 기믹이 나와 있으면 한 칸 나아가고, 없으면 보스가 .8초 비틀거린다(6초에 한 번). 저스트 회피에도 반격 기회가 붙는다.
 //  · 새 키 없음. 물건이 2.3칸 안이면 칼이 적보다 물건을 먼저 겨눈다(원거리 영웅은 4.5칸, 더 가까운 적이 없을 때). 곁에서 쓴 스킬은 두 번 벤 것으로 친다.
 //  · 길잡이(영화 모드 포함)는 화살표 창구가 데려가 스스로 푼다. 갈 수 없으면 풀린 것으로 치고 넘어간다 → 진행이 막히지 않는다.
@@ -13,15 +13,15 @@
 // Canonical source; copied to runtime-text by scripts/sync-r99.py.
 (()=>{'use strict';
 if(typeof window==='undefined'||window.__STORYWORLD_BOSS_GIMMICK_R1640__)return;
-const REV='R1640-boss-gimmick-3',KEY='storyworld.r1640.gimmick',OWNER='boss-gimmick-r1640';
+const REV='R2510-boss-gimmick-4',KEY='storyworld.r1640.gimmick',OWNER='boss-gimmick-r1640';
 const RULE=Object.freeze({delay:.6,life:12,retry:20,tries:4,skip:4,skips:15,hold:3,mul:1.25,quiet:5,
- near:2.3,far:4.5,sight:12,skill:2,shot:14,mark:2,after:.7,uses:3,rest:10,dim:.5,crowd:7,pack:16,shotCap:.35,aim:1.2,step:.9,stand:1.2,standR:1.2,decay:.5,cover:.12,parryStand:.6,
+ look:3,reach:12,near:2.3,far:4.5,sight:12,skill:2,shot:14,mark:2,after:.7,uses:3,rest:10,dim:.5,crowd:7,pack:16,shotCap:.35,aim:1.2,step:.9,stand:1.2,standR:1.2,decay:.5,cover:.12,parryStand:.6,
  stagger:.8,staggerGap:6,counter:2,blink:.38,just:.25,emerge:.5,leave:.8,fade:.5,fps:8});
 let prefs={on:true};try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(typeof s?.on==='boolean')prefs.on=s.on;}catch(_){}
 const stats={started:0,hits:0,solved:0,missed:0,forced:0,skipped:0,staggers:0,draws:0,errors:0};let lastError=null;
 const fail=e=>{stats.errors++;lastError=String(e?.stack||e).slice(0,240);};
 const G=(f,d)=>{try{const v=f();return v===undefined?d:v;}catch(_){return d;}},fin=v=>typeof v==='number'&&Number.isFinite(v),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),gap=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
-const T=()=>G(()=>fin(time)?time:0,0),DATA=()=>window.__STORYWORLD_BOSS_GIMMICK_DATA_R1640__,NAV=()=>window.__STORYWORLD_GIMMICK_NAV_R1670__,SYNC=()=>window.__STORYWORLD_HIT_SYNC_R1552__;
+const T=()=>G(()=>fin(time)?time:0,0),DATA=()=>window.__STORYWORLD_BOSS_GIMMICK_DATA_R1640__,NAV=()=>window.__STORYWORLD_GIMMICK_NAV_R1670__,SYNC=()=>window.__STORYWORLD_HIT_SYNC_R1552__,MUST=()=>window.__STORYWORLD_GIMMICK_MUST_R2510__;
 const solo=()=>{const m=G(()=>window.__STORYWORLD_COOP_SIM_R62__.mode(),null);return !m||m==='off';},calm=()=>G(()=>settings.reducedMotion===true,false)||G(()=>matchMedia('(prefers-reduced-motion: reduce)').matches,false);
 const cinema=()=>G(()=>window.__STORYWORLD_CINEMA_MODE_R370__.prefs().on===true,false),waiting=()=>G(()=>!!(modal||loading||typeof storyScene!=='undefined'&&storyScene),false);
 const alive=e=>!!e&&e.hp>0&&!e.deadRecorded&&(!e.spawnState||e.spawnState==='active');
@@ -32,13 +32,13 @@ let act=null,todo=null,lastT=-1,book=new WeakMap();const gone=[],holds=new Map()
 const rec=e=>{let b=book.get(e);if(!b)book.set(e,b={fired:0,wait:0,tries:0,skips:0,next:0});return b;};
 function strip(list){for(const s of list){if(s.mark&&!s.used){delete s.prop.r1640;continue;}/* 아직 넘어가지 않은 대면 표식은 원래 모습으로 돌려놓을 뿐 지우지 않는다 */const a=s.room.props,i=a?a.indexOf(s.prop):-1;if(i>=0)a.splice(i,1);}}
 function drop(){const a=act;act=null;todo=null;aim=null;shots.length=0;NAV()?.clear?.(OWNER);if(a)strip(a.spots);strip(gone.splice(0));}
-function forget(){drop();undress(G(()=>room,null));book=new WeakMap();holds.clear();for(const e of G(()=>room.enemies,[])||[])if(e){if(e.r1640Open)e.r1640Open=0;if(e.r1640Quiet)e.r1640Quiet=0;}}
+function forget(){drop();G(()=>MUST().forget(),null);undress(G(()=>room,null));book=new WeakMap();holds.clear();for(const e of G(()=>room.enemies,[])||[])if(e){if(e.r1640Open)e.r1640Open=0;if(e.r1640Quiet)e.r1640Quiet=0;}}
 function sweep(t){for(let i=gone.length-1;i>=0;i--)if(t>=gone[i].end){strip([gone[i]]);gone.splice(i,1);}}
 // ── 그림 ──
 const asked=new Map();
 function ask(p){try{const r=typeof readyImage==='function'?readyImage(p):null;if(r?.image)return r.image;const n=G(()=>performance.now(),0);if(n-(asked.get(p)??-1e9)>1500){asked.set(p,n);if(typeof ensureImages==='function')Promise.resolve(ensureImages([p])).catch(()=>{});else if(typeof addImage==='function')addImage(p,'R1640 보스 기믹');}}catch(e){fail(e);}return null;}
 const artOf=row=>row&&row.art?DATA().ART?.[row.art]||null:null;
-function preload(row){ask(artOf(row).path);if(row.verb!=='cut'&&DATA().ART.pool)ask(DATA().ART.pool.path);}
+function preload(row){ask(artOf(row).path);const tie=G(()=>MUST().pathOf(room),null);if(tie)ask(tie);if(row.verb!=='cut'&&DATA().ART.pool)ask(DATA().ART.pool.path);}
 // ── 자리 ── 영웅 둘레에서 보스·문·제단·소품과 떨어진 빈 바닥을 고른다. 화면 안, 걸어갈 수 있는 곳 먼저. 두 번째부터는 서로 떨어뜨린다.
 const off=row=>artOf(row)?.off||[0,0];
 /* R1655: 새로 꾸민 맵(사몽 R1620·본편 R1740)의 조형물은 room.props 가 아니라 제 목록에 있다. 천장에 매달린 것(up)은 자리를 막지 않는다 */
@@ -51,6 +51,7 @@ function screen(){const n=G(()=>performance.now(),0);if(n-panelsAt<1000&&n>=pane
 const covered=(l,t,r,b)=>screen().some(q=>l<q[2]+4&&r>q[0]-4&&t<q[3]+4&&b>q[1]-4);
 /* 층 이름이 크게 떠 있는 3.6초 동안 그 자리에 놓인 물건 이름은 쉰다. 둘이 겹치면 둘 다 읽기 어렵다 */
 let title=null,titleAt=-1e9;
+/* R2510: 휴대폰에서는 체력 줄 아래 안내가 물건 이름까지 말하므로, 겹치는 물건 이름은 쉰다 */let chipAt=-1e9,chip=null;function chipped(x,y,w,k){const m=G(()=>MUST().sign(),null);if(m){/* 벌 글자가 떠 있는 1.8초 동안 보스 머리 둘레의 물건 이름은 비켜 선다 */const q=project(m.e.x,m.e.y);if(Math.abs(x-q.x)<w/2+100*k&&y<q.y&&y>q.y-TILE*5.5*zoom)return true;}const el=G(()=>document.getElementById('r2510Must'),null);if(!el){chipAt=-1e9;return false;}const n=G(()=>performance.now(),0);if(!(n-chipAt<500&&n>=chipAt)){chipAt=n;chip=boxes([el])[0]||null;}return !!chip&&x-w/2<chip[2]&&x+w/2>chip[0]&&y-13*k<chip[3]+3&&y+4*k>chip[1];}
 function titled(x,y,w,k){const el=G(()=>document.getElementById('moodBannerR123'),null);if(!el||el.style?.opacity!=='1'){titleAt=-1e9;return false;}const n=G(()=>performance.now(),0);if(!(n-titleAt<500&&n>=titleAt)){titleAt=n;title=boxes([el])[0]||null;}return !!title&&x-w/2<title[2]&&x+w/2>title[0]&&y-13*k<title[3]&&y+9*k>title[1];}
 /* 글자 한 줄(가운데 x, 밑줄 y, 너비 w)이 위쪽 막대 뒤로 들어가면 막대 바로 아래로 내린다 */
 function under(x,y,w,k){for(const q of screen())if(q[1]<H*.2&&q[2]-q[0]>W*.25&&x-w/2<q[2]&&x+w/2>q[0]&&y-13*k<q[3]+10)y=q[3]+10+13*k;return y;}
@@ -75,15 +76,22 @@ function spawn(t){const a=act,at=place(a.row,a.e);if(!at.length){/* 둘 자리�
  const [ox,oy]=off(a.row),art=artOf(a.row),need=a.row.verb!=='cut'?1:a.row.n===1?3:a.row.n<=3?2:1;
  a.spots=at.map((q,i)=>{const s={i,x:q.x,y:q.y,ox,oy,need,hits:0,born:t,hitAt:-9,broke:null,end:Infinity,room:a.room,row:a.row,flip:!!(art.flip&&i%2)};
   s.prop={id:'r1640:'+a.room.id+':'+a.stage+':'+i,x:q.x+ox,y:q.y+oy,path:art.path,height:60,name:a.row.label,label:a.row.label,solid:false,visible:true,enabled:true,interactive:false,autoTargetEligible6:false,r80PresentationOnly:true,r1640:s};a.room.props.push(s.prop);return s;});
- a.phase='live';a.left=a.spots.length;a.until=t+RULE.life;a.e.r1640Quiet=Math.max(+a.e.r1640Quiet||0,t+RULE.quiet);stats.started++;snd('swMetal');
- if(!cinema()&&a.stage===1)G(()=>toast(name(a.row)+' · 성공하면 빈틈이 열린다'));emit('start',{e:a.e,row:a.row,stage:a.stage,spots:a.spots.map(s=>({x:s.x,y:s.y}))});}
-function retry(a,t){const b=rec(a.e);if(++b.tries<RULE.tries){b.fired=a.stage-1;b.wait=t+RULE.retry;}}
+ a.phase='live';a.left=a.spots.length;a.n=0;a.lookAt=t+RULE.look;a.until=t+(G(()=>MUST().ruleOf(a).every,0)||RULE.life);a.e.r1640Quiet=Math.max(+a.e.r1640Quiet||0,t+RULE.quiet);stats.started++;snd('swMetal');
+ const ruled=G(()=>MUST().ruleOf(a),null);if(!cinema()&&a.stage===1&&!(ruled&&taught))G(()=>toast(name(a.row)+(ruled?' · 풀기 전에는 보스가 단단하다':' · 성공하면 빈틈이 열린다')));if(ruled)taught=true;/* 아래쪽 알림은 첫 기믹에서만. 그 뒤로는 체력 줄 안내가 말한다 */emit('start',{e:a.e,row:a.row,stage:a.stage,spots:a.spots.map(s=>({x:s.x,y:s.y}))});}
+function retry(a,t){const b=rec(a.e);if(++b.tries<RULE.tries){b.fired=a.stage-1;b.wait=t+RULE.retry;b.owe=a.stage;}}/* owe: 상처가 아물어(R2510) 체력이 경계 위로 돌아가도 아직 못 푼 단계는 그대로 남는다 */
 function leave(a,t,sec){for(const s of a.spots){s.end=t+sec;gone.push(s);}act=null;aim=null;shots.length=0;NAV()?.clear?.(OWNER);}
 function solve(forced){const a=act;if(!a||a.phase!=='live')return false;const t=T();if(a.dream)return cleared(a,t,true);for(const s of a.spots)if(s.broke==null)s.broke=t;leave(a,t,RULE.leave);stats.solved++;if(forced)stats.forced++;const b=rec(a.e);b.wait=t+RULE.hold+1;b.tries=0;
- const at=a.row.crowd?a.spots[0]:a.e;if(a.row.crowd)near(at).forEach(q=>hold(q,RULE.hold,RULE.mul));else{hold(a.e,RULE.hold,RULE.mul);if(a.row.thralls)near(a.e).forEach(q=>{if(q!==a.e&&a.row.thralls.test(String(q.nativeId||'')))hold(q,RULE.hold,1);});}snd('parry');if(a.row.crowd||window.__STORYWORLD_BOSS_STAGE_R1641__?.inspect().prefs.on!==true)G(()=>floatText('빈틈',at.x,at.y-.4,'#f3dfa8'));/* 보스전 연출이 켜져 있으면 그쪽이 머리 위에 남은 시간과 함께 띄운다 */emit('solve',{e:a.e,row:a.row,stage:a.stage});return true;}
+ const at=a.row.crowd?a.spots[0]:a.e,mul=G(()=>MUST().open(a),0)||RULE.mul;if(a.row.crowd)near(at).forEach(q=>hold(q,RULE.hold,RULE.mul));else{hold(a.e,RULE.hold,mul);if(a.row.thralls)near(a.e).forEach(q=>{if(q!==a.e&&a.row.thralls.test(String(q.nativeId||'')))hold(q,RULE.hold,1);});}snd('parry');if(a.row.crowd||window.__STORYWORLD_BOSS_STAGE_R1641__?.inspect().prefs.on!==true)G(()=>floatText('빈틈',at.x,at.y-.4,'#f3dfa8'));/* 보스전 연출이 켜져 있으면 그쪽이 머리 위에 남은 시간과 함께 띄운다 */emit('solve',{e:a.e,row:a.row,stage:a.stage});return true;}
 /* 그 자리에서 가까운 적부터(보스가 없는 고비는 부순 물건, 부리는 몹이 있는 보스는 보스 곁) */
 const near=c=>(G(()=>room.enemies,[])||[]).filter(q=>alive(q)&&gap(q,c)<=RULE.crowd).sort((a,b)=>gap(a,c)-gap(b,c)).slice(0,RULE.pack);
 function miss(t){const a=act;for(const s of a.spots)if(s.broke==null)s.fade=t;stats.missed++;retry(a,t);leave(a,t,RULE.fade);emit('miss',{e:a.e,row:a.row,stage:a.stage});}
+/* R2510: 벌이 온 순간을 알린다({n 몇 번째, kind 무엇}). 벌이 없는 곳에서는 부르지 않는다 */
+let taught=false;function pulse(a){if(a.n>0&&a.n!==a.told){a.told=a.n;snd('swMetal');emit('pulse',{e:a.e,row:a.row,stage:a.stage,n:a.n,kind:G(()=>MUST().kindOf(a.room.layer==='DREAM'?a.room.samongR103.zone:a.room.id),null)});}}
+/* R2510: 물건이 풀 때까지 남으므로, 문이 닫히거나 싸움이 멀리 옮겨 가 닿을 수 없게 되면 남은 것을 갈 수 있는 자리로 옮긴다. 둘 자리가 없으면 치우고 곧 다시 찾는다 */
+function check(a,t){const p=player;if(gap(a.e,p)>RULE.sight||!(p.hp>0))return true;const lost=a.spots.filter(s=>{if(s.broke!=null)return false;if(gap(s,p)<=RULE.near)return false;if(gap(s,p)>RULE.reach)return true;const w=G(()=>findPath(p,{x:s.x,y:s.y},room,.29),[]);return !w?.length||gap(w[w.length-1],s)>.9;});if(!lost.length)return true;
+ const at=place({...a.row,n:lost.length},a.e).filter(q=>!a.spots.some(s=>s.broke==null&&!lost.includes(s)&&gap(s,q)<1.6));NAV()?.clear?.(OWNER);a.goal=null;G(()=>MUST().moved(),null);
+ if(!at.length){const b=rec(a.e);strip(a.spots.filter(s=>s.broke==null));for(const s of a.spots)if(s.broke!=null&&!gone.includes(s)){s.end=t+RULE.leave;gone.push(s);}act=null;aim=null;shots.length=0;if(++b.skips<RULE.skips){b.fired=a.stage-1;b.wait=t+RULE.skip;b.owe=a.stage;}return false;}
+ lost.forEach((s,i)=>{const q=at[i];if(!q){strip([s]);a.spots.splice(a.spots.indexOf(s),1);a.left--;return;}s.x=q.x;s.y=q.y;s.prop.x=q.x+s.ox;s.prop.y=q.y+s.oy;s.born=t;});return true;}
 const name=row=>row.label+' '+DATA().VERBS[row.verb];
 function snd(k){try{if(typeof sound==='function')Promise.resolve(sound(k)).catch(()=>{});}catch(_){}}
 // ── 물건 치기 ──
@@ -135,7 +143,7 @@ function steps(dt,t,r,row,e){if(typeof SM()?.useProp!=='function'||!artOf(row))r
  act.e=e;live(dt);}
 // ── 한 틱 ──
 let edge={skill:0,ult:0};
-function live(dt){const a=act,p=player,t=T(),row=a.row;if(t>=a.until){miss(t);return;}
+function live(dt){const a=act,p=player,t=T(),row=a.row;if(t>=a.until){if(G(()=>MUST().due(a),false)!==true){pulse(a);miss(t);return;}pulse(a);}else if(a.n!==undefined&&gap(a.e,p)>RULE.sight&&!a.dream)a.until+=dt;/* 싸움에서 물러나 있는 동안은 벌의 시계가 멈춘다 */if(!a.dream&&t>=a.lookAt){a.lookAt=t+RULE.look;if(!check(a,t))return;}
  for(let i=shots.length-1;i>=0;i--)if(t>=shots[i].at){const q=shots.splice(i,1)[0];land(q.s,1);if(act!==a)return;}
  if(row.verb==='cut'){
   if(aim){const q=aim;if(landed()!==q.n){aim=null;arrive(q.s);if(act!==a)return;}else if(!waitingSwing())aim=null;}
@@ -149,9 +157,9 @@ function nearestSpot(p){let best=null,bd=Infinity;for(const s of act.spots)if(s.
 function giveUp(){if(act?.dream)act.rest=T()+RULE.rest;/* 대면 표식은 억지로 풀지 않는다: 잠시 원래 길잡이(표식까지 걸어가 C)에 맡긴다 */else solve(true);}
 function step(){const t=T(),dt=clamp(t-lastT,0,.1);if(t<lastT-.001)forget();lastT=t;sweep(t);if(holds.size)pin(t);
  if(!allowed()){if(act||todo||gone.length)drop();return;}const r=room,D=DATA(),row=D.rowOf(r),e=row&&D.bossOf(r);if(row?.steps){steps(dt,t,r,row,e);edge.skill=+player.skillAnim||0;edge.ult=+player.ultimateAnim||0;return;}if(row?.hold)return;if(act&&(act.room!==r||act.e!==e||!alive(act.e)))drop();if(!e||!alive(e))return;
- const b=rec(e),f=e.hp/Math.max(1,+e.maxHp||1),want=D.stageOf(row,e,f,!!r.engaged,t);if((b.fired||b.wait)&&D.isFresh(row,e,f)){if(act)drop();b.fired=b.tries=b.skips=0;b.wait=0;}
+ const b=rec(e),f=e.hp/Math.max(1,+e.maxHp||1),want=Math.max(D.stageOf(row,e,f,!!r.engaged,t),b.owe||0);if((b.fired||b.wait)&&D.isFresh(row,e,f)){if(act)drop();b.fired=b.tries=b.skips=b.owe=0;b.wait=0;}
  if(!artOf(row))return;if((r.engaged||f<1)&&gap(e,player)<16)preload(row);
- if(!act){if(want>b.fired&&t>=b.wait&&!waiting()&&player.hp>0&&gap(e,player)<=RULE.sight){b.fired=want;act={room:r,e,row,stage:want,phase:'cue',at:t+RULE.delay,spots:[],left:0,held:0,until:Infinity};}}
+ if(!act){if(want>b.fired&&t>=b.wait&&!waiting()&&player.hp>0&&gap(e,player)<=RULE.sight){b.fired=want;b.owe=0;act={room:r,e,row,stage:want,phase:'cue',at:t+RULE.delay,spots:[],left:0,held:0,until:Infinity};}}
  else if(act.phase==='cue'){if(gap(e,player)>RULE.sight){b.fired=act.stage-1;act=null;}/* 싸움에서 물러난 영웅에게는 내지 않고, 돌아오면 낸다 */else if(t>=act.at&&!waiting())spawn(t);}else live(dt);
  edge.skill=+player.skillAnim||0;edge.ult=+player.ultimateAnim||0;}
 // ── 그리기 ── 시트 24칸: 솟기 0~5 · 가만히 6~13 · 부서지기 14~23. 안전한 자리(밟기·서기)에는 따뜻한 빛 웅덩이를 먼저 깐다.
@@ -228,7 +236,7 @@ function clear(x,y,w,k){const e=act?.e,line=alive(e)?nameLine(e):null;if(line===
 /* 단상 위에 선 물건의 이름은 엔진이 단상에 쓰는 'C · 기억 표식' 과 같은 자리다. 먼저 그려진 그 안내가 이름과 겹치면 쉰다 */
 const HINT=/ · (?:기억의 전투|기억 표식|복원한 기억)$/;
 function hush(x,y,w,k){const C=ctx.commands;if(!Array.isArray(C))return;for(const c of C)if(c?.kind==='text'&&Array.isArray(c.point)&&HINT.test(c.text||'')&&Math.abs(c.point[0]-x)<w/2+c.text.length*4+6&&Math.abs(c.point[1]-y)<16*k)c.style={...c.style,globalAlpha:0};}
-function text(s,x,y){const row=s.row,k=clamp(zoom,.8,1.3);ctx.save();try{ctx.font='800 '+Math.round(15*k)+'px "Nanum Myeongjo","Malgun Gothic",serif';ctx.textAlign='center';ctx.fillStyle='#f6dc98';ctx.shadowColor='#000';ctx.shadowBlur=5;const wide=ctx.measureText(name(row)).width;y=under(x,clear(x,y,wide,k),wide,k);if(!titled(x,y,wide,k)){hush(x,y,wide,k);ctx.fillText(name(row),x,y);}ctx.shadowBlur=0;
+function text(s,x,y){const row=s.row,k=clamp(zoom,.8,1.3);ctx.save();try{ctx.font='800 '+Math.round(15*k)+'px "Nanum Myeongjo","Malgun Gothic",serif';ctx.textAlign='center';ctx.fillStyle='#f6dc98';ctx.shadowColor='#000';ctx.shadowBlur=5;const wide=ctx.measureText(name(row)).width;y=under(x,clear(x,y,wide,k),wide,k);if(!titled(x,y,wide,k)&&!chipped(x,y,wide,k)){hush(x,y,wide,k);ctx.fillText(name(row),x,y);}ctx.shadowBlur=0;
   const v=row.verb==='stand'?(act?.held||0)/RULE.stand:s.hits/s.need;if(row.verb!=='step'&&v>0){const w=44*k,h=3*k;ctx.fillStyle='rgba(8,10,14,.8)';ctx.fillRect(x-w/2-1,y+5*k-1,w+2,h+2);ctx.fillStyle='#f3dfa8';ctx.fillRect(x-w/2,y+5*k,w*clamp(v,0,1),h);}}finally{ctx.restore();}}
 /* R1655: 3D 기록기는 물건 그림(bodyPath)을 발 자리에 똑바로 세우고 바닥과 앞뒤를 견준다 → 발 줄 아래쪽(받침 앞쪽·앞쪽 말뚝·바닥 무늬의 아래 절반)이 바닥 속으로 들어가 반듯하게 잘렸다.
    방금 그린 명령을 발 줄에서 둘로 나눠 아래쪽만 바닥에 눕힌다. 화면 자리·크기·투명도는 그대로다.
@@ -242,7 +250,7 @@ function paint(p){const s=p?.r1640;if(!s)return false;if(!prefs.on)return !s.mar
   const shake=!calm()&&t-s.hitAt<.16&&s.broke==null?Math.sin((t-s.hitAt)*90)*3*z:0;
   const draw=()=>{if(s.row.verb!=='cut'&&!wait&&pool&&ask(pool.path))cell(pool,f,q.x,q.y,al*(s.row.verb==='stand'?.7+.3*clamp((act?.held||0)/RULE.stand,0,1):.85),false,s.row.verb==='stand'?1:.8);
    if(ready){const C=Array.isArray(ctx.commands)?ctx.commands:null,n=C?C.length:0;cell(a,f,o.x+shake,o.y,al,s.flip);if(C)lay(C,n,o.y,a.path);}if(s.broke==null&&s.fade==null&&!wait&&!cinema()){const y=o.y-(a.top||1)*Math.SQRT2*TILE*z-8*z;/* 서는 물건은 거기 선 영웅이 이름을 덮지 않게 머리 위에 쓴다 */text(s,o.x,s.row.verb==='stand'?Math.min(y,q.y-G(()=>actorHeight(),66*z)-8*z):y);}};
-  if(typeof ctx.scope==='function')ctx.scope({id:'prop:'+p.id,kind:'prop',x:s.x+s.ox,y:s.y+s.oy,bodyPath:a.path,alive:true},draw);else draw();stats.draws++;}catch(e){fail(e);}return true;}
+  if(!s.mark)MUST()?.tether?.(s,act);if(typeof ctx.scope==='function')ctx.scope({id:'prop:'+p.id,kind:'prop',x:s.x+s.ox,y:s.y+s.oy,bodyPath:a.path,alive:true},draw);else draw();stats.draws++;}catch(e){fail(e);}return true;}
 // ── 얹기 ── 첫 tick 뒤에 얹어 다른 덧씌우기보다 바깥에서 본다
 let installed=false;
 const like=(w,b)=>{for(const k of Object.keys(b))try{w[k]=b[k];}catch(_){}return w;};
@@ -251,8 +259,8 @@ function install(){if(installed)return;installed=true;
  {const base=nearestEnemy;nearestEnemy=like(function(...a){return turned()?null:base.apply(this,a);},base);}
  {const base=liveEnemies;liveEnemies=like(function(...a){return turned()?[]:base.apply(this,a);},base);}
  {const base=storyAim22;storyAim22=like(function(...a){return aim&&turned()?angleTo(aim.s):base.apply(this,a);},base);}
- {const base=hitEnemy;hitEnemy=like(function(e,v,...a){let n=v;if(holds.size)try{const h=holds.get(e);if(h&&h.mul>1&&h.until>T()&&v>0)n=v*h.mul;}catch(x){fail(x);}return base.call(this,e,n,...a);},base);}
- {const base=hurt;hurt=like(function(d,src,...a){const inv=+player?.invincible||0,why=String(player?.invReason||''),r=base.call(this,d,src,...a);try{if(r==='parried')reward(src,false);else if(r==='invulnerable'&&why==='블링크 회피'&&inv>=RULE.blink-RULE.just)reward(src,true);}catch(e){fail(e);}return r;},base);}
+ {const base=hitEnemy;hitEnemy=like(function(e,v,...a){let n=v;if(holds.size)try{const h=holds.get(e);if(h&&h.mul>1&&h.until>T()&&v>0)n=v*h.mul;}catch(x){fail(x);}if(v>0&&e)n=G(()=>MUST().take(act,e,n),n);return base.call(this,e,n,...a);},base);}
+ {const base=hurt;hurt=like(function(d,src,...a){const inv=+player?.invincible||0,why=String(player?.invReason||''),who=src?G(()=>{const e=act?.e||DATA().bossOf(room);return e&&by(src,e)?e:null;},null):null,r=base.call(this,who?G(()=>MUST().deal(act,who,d),d):d,src,...a);try{if(r==='parried')reward(src,false);else if(r==='invulnerable'&&why==='블링크 회피'&&inv>=RULE.blink-RULE.just)reward(src,true);}catch(e){fail(e);}return r;},base);}
  {const base=tickEnemies;tickEnemies=like(function(...a){if(!holds.size)return base.apply(this,a);const was=[];try{const t=T();for(const [e,h] of holds)if(h.until>t&&alive(e)){was.push([e,e.graceUntil,h]);halt(e);e.graceUntil=t+1;}}catch(e){fail(e);}
   try{return base.apply(this,a);}finally{for(const [e,g,h] of was){e.graceUntil=g;e.x=h.x;e.y=h.y;}}},base);}
  if(typeof drawEnemy==='function'){const base=drawEnemy;drawEnemy=like(function(e,...a){const C=e&&Array.isArray(ctx?.commands)?ctx.commands:null,n=C?C.length:0,out=base.call(this,e,...a);if(C)try{if(e.boss)noteName(e,C,n);else{const k=veil(e);if(e.midboss||act?.phase==='live'&&prefs.on)measure(e,C,n);if(k<1)thin(C,n,k);}}catch(x){fail(x);}return out;},base);}
@@ -261,7 +269,7 @@ function install(){if(installed)return;installed=true;
 if(typeof tick==='function'){const base=tick;tick=like(function(...a){const out=base.apply(this,a);try{if(!installed)install();atRender();step();}catch(e){fail(e);}G(study,null);return out;},base);}
 window.__STORYWORLD_BOSS_GIMMICK_R1640__=Object.freeze({revision:REV,RULE,on:f=>{if(typeof f==='function')heard.push(f);},open:e=>openOf(e,true),stagger:e=>openOf(e,false),nameLine:e=>nameLine(e),nameLift:e=>lifts.get(e)?.k||0,under,
  /* 이 구역의 조작 안내(물건 이름표와 같은 말). 기믹을 쓰지 않는 방이면 null */how:id=>allowed()&&artOf(DATA().rowOf(room))&&DATA().HOW[id]||null,
- active:()=>act&&act.phase==='live'?{stage:act.stage,zone:act.room.id,label:name(act.row),verb:act.row.verb,left:act.left,progress:act.held/RULE.stand,until:act.until,spots:act.spots.map(s=>({x:s.x,y:s.y,hits:s.hits,need:s.need,done:s.broke!=null}))}:null,
- finish:()=>solve(false),giveUp,set:v=>{prefs.on=typeof v==='boolean'?v:v?.on!==false;if(!prefs.on)forget();try{localStorage.setItem(KEY,JSON.stringify(prefs));}catch(_){}return {...prefs};},
+ active:()=>act&&act.phase==='live'?{stage:act.stage,zone:act.room.id,label:name(act.row),verb:act.row.verb,left:act.left,progress:act.held/RULE.stand,until:act.until,n:act.n||0,spots:act.spots.map(s=>({x:s.x,y:s.y,hits:s.hits,need:s.need,done:s.broke!=null}))}:null,
+ peek:()=>act,finish:()=>solve(false),giveUp,set:v=>{prefs.on=typeof v==='boolean'?v:v?.on!==false;if(!prefs.on)forget();try{localStorage.setItem(KEY,JSON.stringify(prefs));}catch(_){}return {...prefs};},
  inspect:()=>({revision:REV,prefs:{...prefs},installed,phase:act?.phase||null,holds:holds.size,stats:{...stats},lastError})});
 })();
