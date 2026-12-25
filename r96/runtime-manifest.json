@@ -97264,8 +97264,8 @@
     },
     {
       "path": "hero-shade-r1617.js",
-      "bytes": 19236,
-      "sha256": "75cbf1a83fae13c265c51a858beeeda1ab8f3ddce3bf8cd70732dd1d4af3da7d"
+      "bytes": 21322,
+      "sha256": "fbd2e4e4d60c4fa367616c17e261fc1ff79e9442a6ec365d9486c3ff9766ff28"
     },
     {
       "path": "hero-skills-r269.js",
@@ -99919,7 +99919,7 @@
     }
   ],
   "fileCount": 19983,
-  "totalBytes": 2816667072,
+  "totalBytes": 2816669158,
   "webHTMLSha256": "c0a4be7eb02a911e47b8134942c8cb5ed95ccc339ba11ad017f5f27b36d28ed7",
   "largest": [
     {
