@@ -596,7 +596,8 @@ function choosePose(i,e,dead,t){
  if(e?.r1343Cast&&i.actions.cast)return 'cast';
  if(e?.state==='attack'||shotR1210(e,i.kind))return 'attack';
  // R2054: 엔진 원거리 공격은 쏘는 순간 상태가 곧바로 바뀌어 새 3D 가 쏘는 자세를 한 칸도 못 보이고 섰다 → 준비를 끝까지 마친 몹은 잠깐 그 자세를 잇는다(2D 와 같게). 끊긴 준비는 잇지 않는다. 표(NEW3D)의 몹만 — 먼저 심사를 통과한 몹은 심사받은 그대로 둔다.
- if(!i.card&&Object.hasOwn(NEW3D,i.kind)&&i.pose==='attack'&&t<i.shotUntil)return 'attack';
+ // R2550: 앞쪽 몹(염소머리 악마 등 STRIKE 표)도 잇는다. 내리친 자세를 한 장면도 못 보이고 등을 돌려 걸어갔다. R2550 을 끄면 예전 그대로.
+ if(!i.card&&(Object.hasOwn(NEW3D,i.kind)||window.__STORYWORLD_MOB_MOTION_R2550__?.on?.()&&Object.hasOwn(STRIKE,i.kind))&&i.pose==='attack'&&t<i.shotUntil)return 'attack';
  if(i.card&&i.pose==='attack'&&i.shot&&i.strikeT>=.4&&i.strikeT<.92)return 'attack';// R1988: 멀리서 쏘는 공격은 닿는 순간 상태가 사라진다 → 뻗은 자세와 거두는 동작까지 잇는다(준비 중에 끊긴 것은 바로 그침)
  const mv=e&&((e.moving===true||Math.hypot(Number(e.moveDX)||0,Number(e.moveDY)||0)>1e-4)&&e.state!=='idle'||e.r1439Moving===true);/* R1439: 실제로 걷는데 상태가 idle 로 남은 몹도 걷기 클립 */
  if(mv&&window.__STORYWORLD_WALK_PACE_R2380__?.walking?.(e))window.__STORYWORLD_BOSS_LIFE_R1484__?.walk?.(i,true,t,true);/* R2380: 스스로 걷는 것이 확실하면 .22초를 기다리지 않는다 */
@@ -621,7 +622,7 @@ function strikeTime(i,e,d,s,dt){const hit=d*s,num=v=>typeof v==='number'&&Number
   t=el<W?hit*el/W:hit+(el-W)*Math.max(1,(d-hit)/rest);}
  else if(q&&typeof time==='number'&&num(q.t0)){const el=Math.max(0,time-q.t0),W=Math.max(.05,num(q.windup)?q.windup:.6);i.strikeLeft=q.mode==='windup'?Math.max(0,W-el):-el;i.strikeWind=W;t=q.mode==='windup'?hit*Math.min(1,el/W):hit+el;}// 멀리서 쏘기(R1210): 준비가 끝나 쏘는 순간에 닿는다
  else if(rw>0){if(!(i.strikeRw>0)||rw>i.strikeRw+1e-3)i.strikeWind=rw;i.strikeLeft=rw;const from=rw>(i.strikeRw||0)+1e-3?0:Math.min(i.strikeT||0,hit);t=Math.max(from,hit-rw);if(rw<=.12&&typeof time==='number')i.shotUntil=time+rw+SHOT_HOLD;else i.shotUntil=0;}// 남은 준비 시간이 0 이 되는 순간에 닿는다
- else t=((i.strikeT||0)+(num(dt)?dt:0))%(d+.25);
+ else{t=((i.strikeT||0)+(num(dt)?dt:0))%(d+.25);if(!i.card&&typeof time==='number'&&time<i.shotUntil)i.strikeLeft=i.shotUntil-SHOT_HOLD-time;}// R2550: 닿은 뒤 지난 시간
  if(a||q||rw>0)i.shot=!a;i.strikeRw=a?0:rw;return i.strikeT=Math.max(0,Math.min(d*.999,t));}
 // R2550: 공격 박자(겨눔을 빨리 보이고 버티다 짧게 휘두름). 파일이 없으면 예전 시각 그대로. 닿는 순간은 같다
 const paced=(i,t,d)=>window.__STORYWORLD_MOB_MOTION_R2550__?.strike?.(t,d,STRIKE[i.kind],i.strikeLeft,i.strikeWind)??t;
