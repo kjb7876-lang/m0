@@ -12,19 +12,30 @@ ax=lambda a,t:np.array([[1,0,0],[0,math.cos(t),-math.sin(t)],[0,math.sin(t),math
 def pull(P,mx):   # 두건 앞을 뒤로 젖혀 가면이 드러나게: 귀 뒤를 지나는 가로축을 돌린다
     c=V3(0,1.50,-.045);k=smooth((P[:,2]+.02)/.15)*smooth((P[:,1]-1.43)/.05);r=P-c;t=-mx*k;y=r[:,1]*np.cos(t)-r[:,2]*np.sin(t);z=r[:,1]*np.sin(t)+r[:,2]*np.cos(t);return np.stack([P[:,0]*(1+.05*k),y+c[1],z+c[2]],1)
 h=np.isin(cv,[HOOD,LINE]);V[h]=pull(V[h],math.radians(27));V[h&(V[:,1]>1.70)]-=0
+def trim(P):   # 두건 앞자락을 걷어 옆에서도 가면의 뺨과 콧날이 보이게: 볼 옆 천은 가면 가장자리까지만 나오고, 이마 위 챙만 앞으로 남는다
+    zl=.058+.068*smooth((P[:,1]-1.625)/.07);z=P[:,2];o=np.maximum(z-zl,0);return np.stack([P[:,0]*(1+.10*smooth(o/.05)*(1-smooth((P[:,1]-1.66)/.05))),P[:,1],np.where(z>zl,zl+.014*(1-np.exp(-o/.03)),z)],1)
+V[h]=trim(V[h])
+g=cv==FACE;_c=V3(0,1.56,-.01);_k=(smooth((V[g][:,1]-1.545)/.04)*.13)[:,None];V[g]=V[g]*(1-_k)+_c*_k   # 가면과 두건 속에 가려진 머리는 줄여서 두건 밖으로 비어져 나오지 않게
 # ---------- 뼈대 ----------
 R=kit.Rig();ad=R.add;ad('root',(0,0,0),(0,.1,0));ad('hips',(0,.90,0),(0,1.0,0),'root');ad('spine',(0,1.01,0),(0,1.13,0),'hips');ad('chest',(0,1.14,0),(0,1.42,0),'spine');ad('neck',(0,1.42,-.015),(0,1.47,-.01),'chest');ad('head',(0,1.475,-.005),(0,1.68,0),'neck')
 AR={}
 for k,s in (('R',-1),('L',1)):
     a,f,w=NP['Arm_'+k],NP['Forearm_'+k],NP['Weapon_SocketHand_'+k];d=nz(w-f);ad('arm'+k,a,f,'chest');ad('lif'+k,a,f,'chest');ad('fore'+k,f,w,'arm'+k);ad('elb'+k,f,w,'arm'+k);ad('cuf'+k,NP['Cuff_'+k],NP['Cuff_'+k]+V3(0,-.16,0),'fore'+k);ad('hand'+k,w,w+d*.09,'fore'+k)
     t,q=NP['Thigh_'+k],NP['Shin_'+k];ad('th'+k,t,q,'hips');ad('hph'+k,t,q,'hips');ad('si'+k,q,V3(q[0],.1,-.012),'th'+k);ad('kne'+k,q,V3(q[0],.1,-.012),'th'+k);ad('ft'+k,(s*.112,.10,-.012),(s*.120,0,.095),'si'+k)
-NS=8;NJ=4;YS=[.965,.82,.675,.535,.40];ang=[math.radians(22.5+45*i) for i in range(NS)]   # 0 = 앞, 시계 반대로 왼쪽(+x)
-SP=lambda i,j:V3(math.sin(ang[i])*(.165+.028*j),YS[j],math.cos(ang[i])*(.140+.030*j)-.004*j)
+NS=8;NJ=4;YS=[.965,.82,.66,.49,.30];ang=[math.radians(22.5+45*i) for i in range(NS)]   # 0 = 앞, 시계 반대로 왼쪽(+x)
+def trail(y,c):   # 뒷자락은 아래로 갈수록 뒤로 길게 끌린다(걷지 않을 때도 2D 처럼). c = 앞(1)~뒤(-1)
+    return -.41*np.clip((.97-y)/.66,0,1.15)**1.7*np.clip(.25-c,0,1.25)/1.25
+SP=lambda i,j:V3(math.sin(ang[i])*(.165+.034*j),YS[j],math.cos(ang[i])*(.140+.032*j)-.004*j+trail(YS[j],math.cos(ang[i])))
 for i in range(NS):
     for j in range(NJ):ad(f'sk{i}{j}',SP(i,j),SP(i,j+1),'hips' if j==0 else f'sk{i}{j-1}')
-NC=8;CY=[1.385,1.305,1.215];CP=lambda i,j:V3(math.sin(ang[i])*(.235+.045*j),CY[j]-.02*abs(math.sin(ang[i]))*0,math.cos(ang[i])*(.125+.022*j)-.022)
+NC=8;CY=[1.385,1.285,1.140,.960];CP=lambda i,j:V3(math.sin(ang[i])*(.225+.024*j),CY[j],math.cos(ang[i])*(.130+.018*j)-.022-(.030*j if math.cos(ang[i])<0 else 0))
 for i in range(NC):
-    for j in range(2):ad(f'cp{i}{j}',CP(i,j),CP(i,j+1),'chest' if j==0 else f'cp{i}{j-1}')
+    for j in range(3):ad(f'cp{i}{j}',CP(i,j),CP(i,j+1),'chest' if j==0 else f'cp{i}{j-1}')
+for k,s in (('R',-1),('L',1)):   # 팔 아래로 늘어진 찢긴 소매: 팔꿈치 쪽 줄과 손목 쪽 줄
+    a,b=R.J['fore'+k],R.J['hand'+k]
+    for c,q in enumerate((.02,.80)):
+        p=a+(b-a)*q
+        for j,ln in enumerate((.11,.12,.12)):e=p+V3(s*.012,-ln,-.018);ad(f'sv{k}{c}{j}',p,e,'fore'+k if j==0 else f'sv{k}{c}{j-1}');p=e
 ad('scb',(.215,.93,.0),(.215,.70,-.38),'hips')
 # 칼: 오른손 주먹 한가운데에 세워 둔 채로 단다(동작에서 손이 칼을 따라 돈다)
 hr=cv==0;FC=(V[hr].min(0)+V[hr].max(0))/2;FC=V[hr&(V[:,1]<.90)].mean(0);G=np.array(me['nodes']['Grip_R']['m']).reshape(4,4).T[:3,:3];Ry90=np.array([[0,0,1.],[0,1,0],[-1,0,0]]);XG=G@Ry90;GP=.062;ad('sp',FC+XG@V3(0,GP,0),FC+XG@V3(0,GP,0)+V3(0,1.1,0),'handR')   # 날은 손마디 쪽(팔에서 먼 쪽)
@@ -51,7 +62,7 @@ def chain(sel,pre,n,nj,ys,top,center):
     for ii,wu in ((i0,1-fu),((i0+1)%n,fu)):
         for jj,wj in ((j0,1-fj),(j1,fj)):np.add.at(WM,(S,np.array([ix[f'{pre}{a}{b}'] for a,b in zip(ii,jj)])),kk*wu*wj)
 chain(np.isin(cv,list(SK)),'sk',NS,NJ,YS,(.965,.90),(0,0,1.))
-cp=(cv==CAPE);chain(cp,'cp',NC,2,CY,(1.375,1.31),(0,-.02,.6))
+cp=(cv==CAPE);chain(cp,'cp',NC,3,CY,(1.375,1.31),(0,-.02,.6))
 S=np.nonzero(cv==122)[0];WM[S]=0;WM[S,ix['scb']]=1
 for c in (10,8):
     S=np.nonzero(cv==c)[0];kk=smooth((.93-V[S,1])/.08)*.7;WM[S]*=(1-kk)[:,None];th=np.arctan2(V[S,0],V[S,2]);q=np.round((th-ang[0])/(math.pi/4)).astype(int)%8;WM[S,np.array([ix[f'sk{a}0'] for a in q])]+=kk

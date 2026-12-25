@@ -30,7 +30,7 @@ for k,s in (('R',-1),('L',1)):
     H=J['hand'+k];D=nz(H-J['fore'+k])
     for c in range(2):
         a=H-D*.012;d=nz(V3(s*(.10+.16*c),.22-.26*c,-1.))
-        for j in range(5):R.add(f'cd{k}{c}{j}',a+d*.15*j,a+d*.15*(j+1),('hand'+k) if j==0 else f'cd{k}{c}{j-1}')
+        for j in range(5):R.add(f'cd{k}{c}{j}',a+d*.225*j,a+d*.225*(j+1),('hand'+k) if j==0 else f'cd{k}{c}{j-1}')
 HR=J['handR'];fd=nz(J['md1R']-HR);R.add('ndl',HR+fd*.085,HR+fd*.10,'handR');R.add('ndt',HR+fd*.70,HR+fd*.71,'ndl')
 # ---------- 조각: 등짐은 뺀다(원화에 없음). 등짐에 가려 있던 외투의 구멍은 둘레 곡면을 이어 메운다 ----------
 keep=L!=10;F=F[keep];UV=UV[keep];L=L[keep]
@@ -51,8 +51,9 @@ MIR=mirror_back()
 ds=(UV.max(1)-UV.min(1)).max(1);DARK=np.array([.70,.225]);UV=UV.copy();UV[ds>.15]=DARK
 # ---------- 외투 주름: 아래로 갈수록 깊은 골 ----------
 def fold(p):
-    a=np.arctan2(p[...,0],-(p[...,2]+.02));return .62*np.sin(9*a+1.7*np.sin(3*a+.8))+.38*np.sin(21*a+2.1*np.sin(5*a)+p[...,1]*4)
-cv=np.unique(F[L==0]);p=V[cv];k=np.clip((.86-p[:,1])/.62,0,1)**1.2;r=nz(p*V3(1,0,1)-V3(0,0,-.02));V[cv]=p+r*(fold(p)*k*.021)[:,None]
+    """큰 주름 열 줄: 등은 둥글고 골은 좁고 깊다(1 = 등, -1 = 골 바닥). 아래로 갈수록 골이 벌어진다"""
+    a=np.arctan2(p[...,0],-(p[...,2]+.02));y=p[...,1];s=np.sin(5*a+.85*np.sin(2*a+.8)+.35*np.sin(6*y+1.3*a));w=.17+.20*np.clip((.95-y)/.65,0,1);g=np.exp(-(s/w)**2);return 1-2*g+.10*np.sin(23*a+y*5)*(1-g)
+cv=np.unique(F[L==0]);p=V[cv];k=np.clip((.90-p[:,1])/.60,0,1)**1.1;r=nz(p*V3(1,0,1)-V3(0,0,-.02));V[cv]=p+r*((fold(p)-.25)*k*.036)[:,None]
 if __name__=='__main__':
     o9=len(F)-MIR;os.path.exists('/tmp/s98/uv2.npz') and os.environ.get('NEWUV') and os.remove('/tmp/s98/uv2.npz');m=bake(V,F[:o9],UV[:o9],kit.normals(V,F),2048,'/tmp/s98/uv2.npz')
     im=np.asarray(Image.open('/tmp/mk9/tex/michaela-map.webp').convert('RGB'));rgb,al=paint(m,im,L,J,Y0,fold);png=np.dstack([rgb,al]);np.save('/tmp/s98/png.npy',png);Image.fromarray(rgb).resize((1000,1000)).save('/tmp/s98/out/map2.jpg',quality=88)

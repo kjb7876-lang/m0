@@ -112,12 +112,12 @@ HC=V(0,1.672,-.012)
 def cap():
     """두피를 덮는 머리 덩어리: 가르마에서 뒤통수까지"""
     P=[];O=[];G=[]
-    for i,v in enumerate(np.linspace(0,1,11)):
+    for i,v in enumerate(np.linspace(0,1,13)):
         rowp=[];rowo=[];g=[]
         for j,u in enumerate(np.linspace(-pi,pi,25)):
-            fr=math.cos(u);ph=v*(1.05 if fr>.55 else 1.05+.95*smooth((.55-fr)/.9));d=V(math.sin(ph)*math.sin(u),math.cos(ph),math.sin(ph)*math.cos(u));q=HC+d*V(.094,.118,.108)*(1+.030*math.sin(u*7+v*5)*smooth(v/.3));rowp.append(q);rowo.append(d);y=30+150*ph/2.0;x=640-95*math.sin(u if abs(u)<pi/2 else pi-u)*math.sin(ph) if False else 640+75*fr*math.sin(ph);g.append((x,52+120*ph/2.))
+            fr=math.cos(u);ph=v*(1.05 if fr>.55 else 1.05+1.85*smooth((.55-fr)/1.35));d=V(math.sin(ph)*math.sin(u),math.cos(ph),math.sin(ph)*math.cos(u));q=HC+d*V(.094,.118,.108)*(1+.030*math.sin(u*7+v*5)*smooth(v/.3));rowp.append(q);rowo.append(d);y=30+150*ph/2.0;x=640-95*math.sin(u if abs(u)<pi/2 else pi-u)*math.sin(ph) if False else 640+75*fr*math.sin(ph);g.append((x,52+120*min(ph,2.)/2.))
         P.append(rowp);O.append(rowo);G.append(g)
-    G=np.array(G,float);w=lambda p,i,j:mix((1-.4*float(smooth((1.66-p[1])/.12))*(p[2]<-.02),{'head':1.}),(.4*float(smooth((1.66-p[1])/.12))*(p[2]<-.02),{'hb':1.}));M.add(np.array(P),w,art([(S,'hai',G,np.ones(G.shape[:2]))],1.0,.4),np.array(O),True,1.6,'hair')
+    G=np.array(G,float);M.add(np.array(P),HD,art([(S,'hai',G,np.ones(G.shape[:2]))],1.0,.4),np.array(O),True,1.6,'hair')
 cap()
 HS={'bang':[(733,90,7),(716,96,9),(705,116,10),(700,142,8),(688,168,4)],'side':[(712,74,10),(690,92,13),(662,118,13),(646,146,11),(652,176,6)],'top':[(694,58,9),(660,62,12),(622,78,13),(590,98,11),(566,92,4)],'mid':[(662,98,8),(632,110,10),(600,122,10),(570,132,8),(548,130,3)],'nape':[(592,150,9),(598,168,11),(606,188,11),(616,208,9),(624,222,4)]}
 def lock(P,r,W,st,g=1.,flat=.42,out=None,nv=9,nu=6,A=S):
@@ -138,6 +138,10 @@ for sx in (1,-1):
         q=[MI(v,sx) for v in q];q[-1]=q[-1]+V(0,(.012 if sx>0 else -.008)*(i%2*2-1),0);lock(q,r,w,st,g)
 lock([V(-.004,1.768,.072),V(-.026,1.776,.098),V(-.054,1.746,.102),V(-.072,1.708,.086),V(-.076,1.672,.074)],[.007,.011,.011,.007,.0018],wf,'bang',1.12)   # 이마에 흐른 한 가닥
 lock([V(.008,1.770,.066),V(.042,1.780,.086),V(.076,1.750,.080),V(.092,1.716,.058),V(.098,1.688,.040)],[.007,.012,.012,.008,.0018],wf,'bang',1.15)
+# 옆머리 끝을 갈라 투구처럼 한 덩어리로 보이지 않게 한다
+for sx in (1,-1):
+    for q,r in (([(.100,1.738,.018),(.116,1.700,.010),(.126,1.660,.002),(.140,1.628,.010)],[.010,.013,.010,.0018]),([(.104,1.728,-.034),(.122,1.672,-.052),(.134,1.622,-.062),(.150,1.586,-.058)],[.011,.014,.010,.0018]),([(.100,1.716,-.062),(.118,1.650,-.082),(.126,1.600,-.098),(.140,1.560,-.102)],[.011,.014,.010,.0018])):
+        lock([MI(v,sx) for v in q],[k*1. for k in r],ws_,'side',1.12,nv=8)
 # 뒤통수: 정수리에서 겹겹이 내려와 끝이 삐친다
 for row,(n,ph0,y1,k1,rr,st,ks) in enumerate(((8,.06,1.612,1.20,.033,'top',(1.,1.13,1.17)),(7,.70,1.566,1.14,.031,'mid',(.92,1.02,1.10)),(6,1.05,1.520,1.03,.028,'nape',(.90,.99,1.04)))):
     for i in range(n):
@@ -209,6 +213,7 @@ if __name__=='__main__':
         if p['tag'] in('fac','ear'):p['sh']=1.26   # 빈 얼굴은 게임 거리에서도 희게
         elif p['tag'] in('hand','finger'):p['sh']=.90
         elif p['tag']=='hair':p['sh']=.74   # 밝은 결이 게임 거리에서 흰 머리처럼 보이지 않게
-        elif p['tag'] in('jkt','hem','slv','cuf','trs','col'):p['sh']=.80
+        elif p['tag'] in('jkt','hem','slv','cuf','col'):p['sh']=.90   # 남색 천으로 읽히게 바지보다 밝게
+        elif p['tag']=='trs':p['sh']=.83
     r,D,K=finish(M,R,'/tmp/s86/out/root.glb',clips,X,size=(2048,1024),gloss=GL,lift=dict(fac=.93,iron=.80,crk=1.,hand=.7,finger=.7),cache='/tmp/s86/ao.npz',noself=('iron','crk'),tone=shards,png='/tmp/s86/atlas.png')
     print('면',M.tris(),'조각',len(M.parts),'화소/m',D,r)

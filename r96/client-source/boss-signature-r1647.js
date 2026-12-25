@@ -9,11 +9,13 @@
 //   피와 벤 자리는 15세 눈높이에 맞춰 먹에 가까운 검붉은 색으로만 그린다(메스·피 발자국).
 //  R1650: 빼 두었던 맘몬 지역 셋도 새로 그리고(사용자 2026-12-24 "맘몬맵등 손대지말라고한명령 다 제거하고 개선해줘 사몽역행처럼 서사와분위기맞게"),
 //   배경에 묻히던 여섯(장화·모래낫·부서진 시계·뼈 갈비·얼음 난파·쇠숫자)은 가장자리 빛과 속 명암을 더했다(2차 심사 권고).
+//  R1654: 고유 스킬이 아예 없던 중간보스 둘에게 줄을 새로 준다(사용자 2026-12-10 "모든 보스들은 각자 고유의 프레임애니메이션 스킬이 1개이상은 있어야함").
+//   피해·재사용·예고는 적지 않아 다른 중간보스와 같은 기본값이고, 재해 종류는 지금 쓰는 것 그대로다.
 //  끄기: localStorage['storyworld.r1647.signature']='{"on":false}'. 점검: window.__STORYWORLD_BOSS_SIGNATURE_R1647__.inspect()
 // Canonical source; copied to runtime-text by scripts/sync-r99.py.
 (()=>{'use strict';
 if(typeof window==='undefined'||window.__STORYWORLD_BOSS_SIGNATURE_R1647__)return;
-const REV='R1647-boss-signature-3',KEY='storyworld.r1647.signature',D='sm1464:';
+const REV='R1647-boss-signature-4',KEY='storyworld.r1647.signature',D='sm1464:';
 let on=true;try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(typeof s?.on==='boolean')on=s.on;}catch(_){}
 // 보스 → 새 그림. scale 은 닿은 뒤의 그림 폭을 판정 원(지름 1.9칸)에 맞춘 값, tall 은 닿는 순간 바닥 위로 솟은 키(화면 한 칸 단위, R1642 와 같은 뜻)
 //  face·inner 는 위 설명과 같다. keep:.5 는 세 겹 고리로 마흔 곳 가까이 솟는 첫 번째 나팔만: 하나씩 걸러 그림이 뭉치지 않고 사이에 설 틈이 보인다(한 번 피해·상한·재사용은 그대로). 이야기 보스는 R1642 의 자리 수를 이어받는다
@@ -45,7 +47,16 @@ const ART=Object.freeze({
  'h103-boss':{art:'ego-claw',scale:1.95,tall:1.8},'c103-boss':{art:'gold-gate',scale:1.55,tall:1.9},'mb-hando01':{art:'false-compass',scale:2,tall:2.3},'mb-hando02':{art:'silver-nail',scale:1.65,tall:1.6},'mb-hando03':{art:'mimic-blade',scale:1.95,tall:1.9},
  'mb-murder01':{art:'wrong-way-car',scale:1.55,tall:1.2,face:-1},'mb-murder02':{art:'vacant-room-key',scale:2.3,tall:2.8},'blue-executor':{art:'blue-signal',scale:1.85,tall:1.8,face:-1},'murder04-mid':{art:'causal-rings',scale:1.95,tall:1.6},'c101-mid':{art:'chip-plinth',scale:1.8,tall:1.6},
  'c103-mid':{art:'three-faces',scale:2.15,tall:2.3},'c104-mid':{art:'polar-wreck',scale:1.6,tall:1.9},'c105-mid':{art:'bio-tank',scale:1.55,tall:1.8},'c106-mid':{art:'machine-gavel',scale:1.8,tall:2.2,face:-1}});
-let drawn=0,lastError=null,missing=Object.keys(ART);
+// 줄이 없던 중간보스(R1654). keep 은 위와 같다. thin = 영웅과 겹치는 그림의 짙기, open = 보스와 사이에 벽이 있는 자리에는 솟지 않는다. art 는 assets/r1647(그림 검사 sheet-motion-check.py 가 같이 본다), alt 는 그림을 못 받았을 때 대신 쓰는 이미 있는 시트
+//  꼭두각시 실안개: "마치 보이지 않는 실에 끌리는 것처럼 내게 달려들고 있었다" — 막대에 매달린 젖은 한지 인형이 끌려 올라가 두 소매로 바닥을 내리친다
+//  최초명령 코어 오염체: "최초명령만 오염시켜, 인간의 미래를 결정짓는 첫 문장을 자기들 것으로" — 하얀 코어를 검은 모래가 덮치고, 빛이 붉게 죽으며 가시로 터진다
+const OWN=Object.freeze({
+ 'mb-last302-v31231':{art:'strung-puppet',scale:1.29,tall:1.79,thin:.38,alt:'boss-tentacle-bind',row:{burst:'void',r411:['boss-tentacle-bind','boss-gravity-well'],disaster:'flood',sig:{shape:'wall',why:'보이지 않는 실'}}},
+ 'mb-kair01-v31231':{art:'blackened-core',scale:1.3,tall:1.43,keep:.5,open:true,alt:'boss-gravity-well',row:{burst:'blackburst',r411:['boss-gravity-well','boss-ground-fissure'],disaster:'bomb',sig:{shape:'expand',why:'오염된 첫 문장'}}}});
+let drawn=0,given=0,lastError=null,missing=Object.keys(ART);
+function own(){const A=window.__STORYWORLD_BOSS_IDENTITY_R1346__;if(!A?.addSheet||!A.register||!A.table)return;const has=new Set(A.table().map(r=>r.id));
+ for(const [id,v] of Object.entries(OWN)){if(has.has(id)||!A.sheetOf(v.alt))continue;const key='r1654-'+v.art;if(!A.sheetOf(key))A.addSheet(key,{path:'assets/r1647/'+v.art+'.webp',cell:256,n:24,cols:6,fps:16,py:200,scale:v.scale,tall:v.tall,tail:12,alt:v.alt,...(v.keep?{keep:v.keep}:{}),...(v.thin?{thin:v.thin}:{}),...(v.open?{open:true}:{})});
+  if(A.sheetOf(key)&&A.register(id,{...v.row,sig:{...v.row.sig,sheet:key}}))given++;}}
 // 지금 걸린 줄을 읽어 그림만 바꾼 줄로 다시 건다. 사몽 줄은 R1464 가 첫 틱에 거므로 여기서 먼저 부른다(한 번만 걸린다)
 function put(){const A=window.__STORYWORLD_BOSS_IDENTITY_R1346__;if(!A?.addSheet||!A.register||!A.table)return;window.__STORYWORLD_SAMONG_BOSS_OWN_R1464__?.registerAll?.();
  const now=Object.fromEntries(A.table().map(r=>[r.id,r])),left=[];
@@ -53,6 +64,6 @@ function put(){const A=window.__STORYWORLD_BOSS_IDENTITY_R1346__;if(!A?.addSheet
   const key='r1647-'+v.art,{temp,req,...sig}=cur.sig;if(!A.sheetOf(key))A.addSheet(key,{path:'assets/r1647/'+v.art+'.webp',cell:256,n:24,cols:6,fps:16,py:200,scale:v.scale,tall:v.tall,tail:12,alt:cur.sig.sheet,...(v.keep||old.keep?{keep:v.keep||old.keep}:{}),...(v.face?{face:v.face}:{}),...(v.inner?{inner:v.inner}:{}),...(old.clear?{clear:old.clear}:{})});
   if(A.sheetOf(key)&&A.register(id,{burst:cur.burst,r411:cur.r411,disaster:cur.disaster,own:cur.own,sig:{...sig,sheet:key}}))drawn++;else left.push(id);}
  missing=left;}
-if(on)try{put();}catch(e){lastError=String(e?.stack||e).slice(0,240);}
-window.__STORYWORLD_BOSS_SIGNATURE_R1647__=Object.freeze({revision:REV,ART,set:v=>{on=typeof v==='boolean'?v:v?.on!==false;try{localStorage.setItem(KEY,JSON.stringify({on}));}catch(_){}return {on};},inspect:()=>({revision:REV,on,drawn,missing:[...missing],lastError})});
+if(on)try{put();own();}catch(e){lastError=String(e?.stack||e).slice(0,240);}
+window.__STORYWORLD_BOSS_SIGNATURE_R1647__=Object.freeze({revision:REV,ART,OWN,set:v=>{on=typeof v==='boolean'?v:v?.on!==false;try{localStorage.setItem(KEY,JSON.stringify({on}));}catch(_){}return {on};},inspect:()=>({revision:REV,on,drawn,given,missing:[...missing],lastError})});
 })();

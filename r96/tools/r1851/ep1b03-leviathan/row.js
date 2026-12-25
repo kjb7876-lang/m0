@@ -1,0 +1,1 @@
+ leviathan:{name:'호텔 부매니저 · 레비아탄',zone:'ep1b03',old:'r1343:leviathan',glb:'assets/r1590/ep1b03-boss-leviathan.glb',fit:2.45,pace:1.05,size:/007-leviathan-hotel-assistant-manager|b03-boss/,melee:['atk1','atk2'],cast:'cast',box:6.0,mid:1.3,tight:3.6,max:1536,ash:[2.35,1.05],hold:3.8,gone:'saturate(.95) contrast(1.03)'},

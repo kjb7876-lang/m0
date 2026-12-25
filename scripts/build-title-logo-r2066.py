@@ -101,18 +101,20 @@ FACE = '''처음부터 시작이어하기게임으로 돌아가기무한 생존�
 기억을 지나, 각자의 세계를 남기다.레벨 난이도로 입장 적용 첫 클리어 취소 이지 노말 하드 점 배 기본
 처음부터 시작하면 환도로 첫 기억 앞에서 시작합니다. 기존 진행은 한 번 백업합니다. 사몽은 스토리의 마지막 기억을 완료하면 열립니다. 저장 슬롯 다른 슬롯은 저장 슬롯 메뉴에서 선택 혼자 하기 온라인 방 만들기 방 코드로 참가 함께 하기 안내'''
 
+FALL = '꿈속에서의 죽음은 곧 장면의 전환'  # 쓰러졌을 때의 정본 문장(R2076)
 LEARN = '걷기 건너가기 베기 쏘기 막기 비키기 지금 받아쳤다 막았다 비켰다'  # 처음 배우는 안내(R2071)의 큰 글씨
 
 def fonts():
     import json, re, subprocess
     names = ''.join(sum(json.loads((ROOT / 'r96/qa/r2066/region-names.json').read_text()), []))
     more = ''.join(json.loads((ROOT / 'r96/qa/r2069/samong-names.json').read_text()))  # 사몽 구역 이름(R2069 이름 카드·위 띠)
+    boss = ''.join(json.loads((ROOT / 'r96/qa/r2076/boss-names.json').read_text())) + FALL  # 보스 등장 그림의 이름(R2076)
     src = ''.join(re.findall('[가-힣]', ''.join(re.sub(r'/\*INK\*/.*?/\*END\*/', '', p.read_text(), flags=re.S) for p in sorted((ROOT / 'r96/client-source').glob('first-*-r20*.js')))))
     # 오프닝 위에 얹는 프롤로그 원문(R2067) — 정본 자료에서 바로 읽는다
     canon = (ROOT / 'r96/client-source/story-canon-r106-data.js').read_text(); tale = json.loads(re.search(r'"prologue":(\{.*?\})', canon, re.S).group(1))
     src += tale['pre'] + tale['post']
     ascii_ = ''.join(map(chr, range(32, 127))) + '·—–…×+←→↑↓“”‘’'
-    for out, font, text in (('ink', 'EastSeaDokdo-Regular', names + more + '이지노말하드기억을 잇는 중' + LEARN + ascii_), ('face', 'NanumMyeongjo-Bold', names + FACE + src + ascii_)):
+    for out, font, text in (('ink', 'EastSeaDokdo-Regular', names + more + boss + '이지노말하드기억을 잇는 중' + LEARN + ascii_), ('face', 'NanumMyeongjo-Bold', names + FACE + src + ascii_)):
         chars = ''.join(sorted(set(text) - {'\n'})); f = OUT / f'{out}.woff2'
         subprocess.run([sys.executable, '-m', 'fontTools.subset', str(FD / f'{font}.ttf'), '--text=' + chars, '--flavor=woff2', '--layout-features=*', '--obfuscate-names', f'--output-file={f}'], check=True)
         print(out, len(chars), f.stat().st_size)

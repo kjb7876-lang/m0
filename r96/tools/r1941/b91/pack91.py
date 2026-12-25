@@ -37,6 +37,15 @@ def maskmesh(nu=20,nv=22):
 def slim(target):
     import subprocess;d='/tmp/s91/slim';os.makedirs(d,exist_ok=True);u,inv=np.unique(F,return_inverse=True);f=inv.reshape(-1,3);P=V[u];n=kit.normals(V,F)[u];c=cv[u];lock=np.isin(c,[0,121,FACE,HOOD,CAPE]).astype(np.uint8)
     P.astype(np.float32).tofile(d+'/pos.bin');np.concatenate([n,uvb[u]*4.],1).astype(np.float32).tofile(d+'/att.bin');f.astype(np.uint32).tofile(d+'/idx.bin');lock.tofile(d+'/lock.bin');print(subprocess.run(['node','/tmp/gt/slim98.mjs',d,str(target)],capture_output=True,text=True,cwd='/tmp/gt'));G=np.fromfile(d+'/idx2.bin',np.uint32).reshape(-1,3).astype(int);w,inv=np.unique(G,return_inverse=True);return u[w],inv.reshape(-1,3),n[w]
+F=F[~np.isin(cv[F[:,0]],(SKIRT,80,6))]   # 새 자락 밑에 묻힌 옛 치마는 뺀다: 꿇을 때 새 자락과 따로 처져 바닥을 뚫던 조각
+def sink():
+    """옛 옷(윗옷·앞섶·띠·주머니)이 새 자락 틈으로 조각처럼 비치지 않게 자락 안쪽으로 물린다. 팔·칼집·망토는 그대로"""
+    T=np.isin(cv,(7,8,10,11,43,44,46,56,65,70,71,73));y=V[:,1]
+    lo=(np.interp(y,[.20,.40,.70,.96],[.300,.280,.236,.172]),np.interp(y,[.20,.40,.70,.96],[.262,.246,.206,.142]));up=(np.interp(y,[.80,.92,1.04,1.20,1.32],[.262,.258,.248,.236,.205]),np.interp(y,[.80,.92,1.04,1.20,1.32],[.238,.224,.196,.172,.142]))
+    g=smooth((y-.58)/.10)*smooth((np.where(np.isin(cv,(43,46,71)),1.43,1.32)-y)/.05);h=smooth((y-.90)/.06);n=0
+    ex=(lo[0]-.045)*(1-h)+(np.minimum(lo[0]*0+up[0],.20)-.06)*h;ez=(lo[1]-.045)*(1-h)+(up[1]-.062)*h;z=V[:,2]+.02*h;r=np.hypot(V[:,0]/ex,z/ez);k=np.where((r>1)&T,1/np.maximum(r,1e-6),1.);k=1-(1-k)*g
+    V[:,0]*=k;V[:,2]=z*k-.02*h;print('물린 점',int((k<.999).sum()))
+sink()
 sel,Fn,Nn=slim(int(os.environ.get('TRIS','27000')))
 top=np.argsort(-WM[sel],1)[:,:4];W=[]
 for i,v in enumerate(sel):
@@ -50,8 +59,8 @@ def ao(P,N,F,cache):
     key=hashlib.sha1(np.round(P,4).tobytes()).hexdigest()
     if os.path.exists(cache) and str(np.load(cache)['k'])==key:return np.load(cache)['q']
     q=vox_ao(P,N,F,h=.011,far=.26);np.savez(cache,q=q,k=key);return q
-q=ao(P,Nn,Fn,'/tmp/s91/ao.npz');s=np.clip(.26+.80*q,0,1.02);s=np.where(lb==201,np.maximum(s*1.12,1.12),s);s=np.where(lb==LINE,s*.45,s);s=np.where(lb==FACE,np.maximum(s,.55),s);s=np.where(lb==200,np.maximum(s,.80),s)
-TI=np.concatenate([np.repeat(np.clip(.72*s,0,1)[:,None],3,1),np.where(lb==200,.5,np.where(lb==201,.30,.10))[:,None]],1)
+q=ao(P,Nn,Fn,'/tmp/s91/ao.npz');s=np.clip(.26+.80*q,0,1.02);s=np.where(lb==201,np.maximum(s*1.12,1.12),s);s=np.where(lb==LINE,s*.45,s);s=np.where(lb==FACE,np.maximum(s,.55),s);s=np.where(lb==200,np.maximum(s,.80),s);s=np.where((lb==0)|(lb==128),np.maximum(s,.72),s)
+TI=np.concatenate([np.repeat(np.clip(np.where(lb==200,1.04,.72)*s,0,1)[:,None],3,1),np.where(lb==200,.5,np.where(lb==201,.12,.0))[:,None]],1)
 class Mx:SET=None
 def out(path,clips,X):
     M=Mx();M.arrays=lambda:(P,Nn,uv,TI,W,Fn);b=io.BytesIO();Image.fromarray(png).save(b,'PNG',compress_level=1);return kit.glb(path,R,M,b.getvalue(),clips,X)
