@@ -9,20 +9,16 @@
 (()=>{'use strict';
 if(window.__STORYWORLD_DEATH_R151__)return;
 const REV='R151-death-1',KEY='storyworld.r151.death',FRAME_MS=170,HOLD_MS=1500,FOOT_Y=227;
-const HEROES=['lauren','hwando','seoha','neon','michaela','hunter','slayer','gunner','persona','ego'],ONLY_E=new Set([]),E_ONLY=new Set(['persona']);/* R1117d: E_ONLY = 페르소나 영웅(라우렌 형상 켜짐)은 Dots 옆 쓰러짐 한 방향만, 왼쪽은 반전 *//* R194: 환도도 5방향(드라이브 Hwando 49/276 묶음 death s·se·e·ne·n → assets/r194/death/hwando) */
+const HEROES=['lauren','hwando','seoha','neon','michaela','hunter','slayer','gunner','persona'],ONLY_E=new Set([]),E_ONLY=new Set(['persona']);/* R1117d: E_ONLY = 페르소나 영웅(라우렌 형상 켜짐)은 Dots 옆 쓰러짐 한 방향만, 왼쪽은 반전 *//* R194: 환도도 5방향(드라이브 Hwando 49/276 묶음 death s·se·e·ne·n → assets/r194/death/hwando) */
 const DIR8=['e','se','s','sw','w','nw','n','ne'],SHEET={s:['s',0],se:['se',0],e:['e',0],ne:['ne',0],n:['n',0],sw:['se',1],w:['e',1],nw:['ne',1]},FOUR={front:'s',back:'n',left:'w',right:'e'};
 const BODY_ART=/hero_direction|hero-authored|assets\/heroes\/|r91\/walk\/|r93\/idle\/|r119\/heroes\/|r121\/(?:heroes|walk)\/|r128\/gunner\/|r130\/[a-z]+\/|r143\/(?:attack|hit)\/|r144\/walk\/|r710\/|awakening|^blob:/;
 let prefs={on:true};try{prefs={...prefs,...JSON.parse(localStorage.getItem(KEY)||'{}')};}catch(_){}
 const stats={plays:0,frames:0,panels:0,immediate:0,skipped:0,errors:0,lastFrame:null};let lastError=null,dying=null,lying=null,preTick=0;
 const fail=e=>{stats.errors++;lastError=String(e?.message||e).slice(0,160);};
-// EGO 는 hero 가 'hwando' 이지만 다른 몸이다. 환도 그림을 넘기면 R1100 가드가 투명하게 만들고 3D 몸까지 함께 사라진다(R2076 에서 찾음).
-//  눕는 2D 그림은 아직 없어 피격 시트의 휘청이는 칸까지만 쓰고, 쓰러지는 동작은 R2061 새 3D 몸이 맡는다.
-const EGO=Object.freeze({w:160,h:160,cx:80,fy:140.8,body:96,last:2}),MAN=Object.freeze({w:192,h:256,cx:96,fy:FOOT_Y});
-const isEgo=()=>{if(player?.hero!=='hwando'||player.egoSovereignR1046!==true)return false;try{return window.__STORYWORLD_EGO_SOVEREIGN_R1046__?.formActive?.()!==false;}catch(_){return true;}};
-const hk=()=>isEgo()?'ego':player&&player.personaHeroR1113===true&&player.hero==='lauren'?'persona':(player&&player.hero);
+const hk=()=>player&&player.personaHeroR1113===true&&player.hero==='lauren'?'persona':(player&&player.hero);
 const solo=()=>{const m=window.__STORYWORLD_COOP_SIM_R62__?.mode?.();return !m||m==='off';};
-const pathOf=(h,d)=>h==='ego'?'assets/r1048/ego/hit-'+d+'.webp':h==='hwando'?'assets/r196/hwando/death-'+d+'.webp'/* R196: r194 드라이브 쓰러짐을 걷기·공격 색감에 맞춘 파생본 */:'assets/r151/death/'+h+'/death-'+d+'.webp';
-const sheetOf=(h,d8)=>h==='ego'?[d8,0]:ONLY_E.has(h)||E_ONLY.has(h)?(['w','nw','sw'].includes(d8)?['e',1]:['e',0]):(SHEET[d8]||SHEET.s);
+const pathOf=(h,d)=>h==='hwando'?'assets/r196/hwando/death-'+d+'.webp'/* R196: r194 드라이브 쓰러짐을 걷기·공격 색감에 맞춘 파생본 */:'assets/r151/death/'+h+'/death-'+d+'.webp';
+const sheetOf=(h,d8)=>ONLY_E.has(h)||E_ONLY.has(h)?(['w','nw','sw'].includes(d8)?['e',1]:['e',0]):(SHEET[d8]||SHEET.s);
 const asked=new Map();
 function image(p){try{const row=typeof readyImage==='function'?readyImage(p):null;if(row?.image)return row.image;const t=Date.now();if(t-(asked.get(p)||0)>1000){asked.set(p,t);if(typeof ensureImages==='function')Promise.resolve(ensureImages([p])).catch(()=>{});}}catch(e){fail(e);}return null;}
 function facing(){try{const w=window.__STORYWORLD_VISUAL_R119__?.inspect?.()?.stats?.walkDir;if(DIR8.includes(w))return w;}catch(_){}return FOUR[player?.direction]||'s';}
@@ -30,20 +26,22 @@ const bodyMemo=new WeakMap();// 쓰러짐 첫 칸(서 있는 자세)의 머리 �
 function bodyOf(im){let v=bodyMemo.get(im);if(v)return v;v=180;try{const c=document.createElement('canvas');c.width=192;c.height=256;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0,192,256,0,0,192,256);const d=g.getImageData(0,0,192,256).data;
  for(let y=0;y<256;y++){let hit=false;for(let x=46;x<146;x+=2)if(d[(y*192+x)*4+3]>24){hit=true;break;}if(hit){const m=FOOT_Y-y;if(m>=150&&m<=240)v=m;break;}}}catch(_){}bodyMemo.set(im,v);return v;}
 // 환도 3D 새 몸에는 본편 쓰러짐 동작이 아직 없어 체력이 0 이어도 서 있다(R2076 에서 찾음) → 그동안은 몸을 'fallen' 으로 넘겨 3D 가 물러나고 이 그림이 보이게 한다. 동작이 생기면(falls:true) 저절로 3D 로.
-const flat=()=>hk()==='hwando'&&window.__STORYWORLD_HWANDO3D_R1302__?.on?.()===true&&window.__STORYWORLD_HWANDO_ACTS_R1585__?.falls!==true;
+//  EGO 는 hero 가 'hwando' 이지만 다른 몸이라 뺀다(제 쓰러짐 동작은 R2061 새 3D 에 있음).
+const isEgo=()=>{if(player?.egoSovereignR1046!==true)return false;try{return window.__STORYWORLD_EGO_SOVEREIGN_R1046__?.formActive?.()!==false;}catch(_){return true;}};
+const flat=()=>hk()==='hwando'&&!isEgo()&&window.__STORYWORLD_HWANDO3D_R1302__?.on?.()===true&&window.__STORYWORLD_HWANDO_ACTS_R1585__?.falls!==true;
 function rest(){const L=lying,im=L&&image(L.path);return im?{t0:-1e9,im,...L}:null;}
 function lay(){lying=null;try{if(prefs.on&&solo()&&player&&player.hp<=0&&HEROES.includes(hk())&&typeof project==='function'){const[sd,mir]=sheetOf(hk(),facing());lying={path:pathOf(hk(),sd),mir};image(lying.path);}}catch(e){fail(e);}}
 function draw(rec,st,D=dying){if(!D||!player)return;let best=null,bh=0;
  for(let i=st;i<rec.commands.length;i++){const c=rec.commands[i];if(c.kind!=='image'||c.owner?.kind!=='hero'||!c.points||!BODY_ART.test(String(c.sourcePath||c.image?.src||'')))continue;const h=Math.abs(c.points[3][1]-c.points[0][1]);if(h>bh){bh=h;best=c;}}
- const G=/r1048\/ego\//.test(D.path)?EGO:MAN,im=D.im,n=Math.max(1,Math.round((im.naturalWidth||im.width)/G.w)),fr=Math.min(n-1,G.last??n,Math.floor((performance.now()-D.t0)/FRAME_MS));
+ const im=D.im,n=Math.max(1,Math.round((im.naturalWidth||im.width)/192)),fr=Math.min(n-1,Math.floor((performance.now()-D.t0)/FRAME_MS));
  let ratio=.98;try{ratio=window.__STORYWORLD_VISUAL_R119__?.inspect?.()?.stats?.standRatio||.98;}catch(_){}
- const want=(typeof actorHeight==='function'?actorHeight():bh||54)*ratio,k=want/(G.body||bodyOf(im)),q=project(player.x,player.y),f=D.mir?-1:1,X=v=>q.x+f*(v-G.cx)*k,Y=v=>q.y+(v-G.fy)*k;
+ const want=(typeof actorHeight==='function'?actorHeight():bh||54)*ratio,k=want/bodyOf(im),q=project(player.x,player.y),f=D.mir?-1:1,X=v=>q.x+f*(v-96)*k,Y=v=>q.y+(v-FOOT_Y)*k;
  // 체력 0 이면 본편은 영웅 몸을 그리지 않는다 — 바꿔 낄 몸 그림이 없으면 같은 자리(영웅 그리기 순서)에 직접 그린다.
- if(!best){const paint=()=>{rec.save();rec.globalAlpha=1;rec.translate(q.x,Y(0));rec.scale(f*k,k);rec.drawImage(im,fr*G.w,0,G.w,G.h,-G.cx,0,G.w,G.h);rec.restore();};
+ if(!best){const paint=()=>{rec.save();rec.globalAlpha=1;rec.translate(q.x,Y(0));rec.scale(f*k,k);rec.drawImage(im,fr*192,0,192,256,-96,0,192,256);rec.restore();};
   if(typeof rec.scope==='function')rec.scope({id:'hero:'+(player.id||'p')+':r151',kind:flat()?'fallen':'hero',x:player.x,y:player.y,alive:false,bodyPath:D.path,groundAligned:false},paint);else paint();
   stats.frames++;stats.drawn=(stats.drawn||0)+1;stats.lastFrame=fr;return;}
  const before=best.image;
- Object.assign(best,{image:im,sourcePath:D.path,immutableTint:null,sourceRect:[fr*G.w,0,G.w,G.h],imageSize:[im.naturalWidth||im.width,im.naturalHeight||im.height],points:[[X(0),Y(0)],[X(G.w),Y(0)],[X(G.w),Y(G.h)],[X(0),Y(G.h)]],r151Death:true});
+ Object.assign(best,{image:im,sourcePath:D.path,immutableTint:null,sourceRect:[fr*192,0,192,256],imageSize:[im.naturalWidth||im.width,im.naturalHeight||im.height],points:[[X(0),Y(0)],[X(192),Y(0)],[X(192),Y(256)],[X(0),Y(256)]],r151Death:true});
  if(best.style&&best.style.globalAlpha<1)best.style.globalAlpha=1;
  for(let i=rec.commands.length-1;i>=st;i--){const c=rec.commands[i];if(c!==best&&c.kind==='image'&&c.owner?.kind==='hero'&&(c.image===before||BODY_ART.test(String(c.sourcePath||c.image?.src||''))))rec.commands.splice(i,1);}
  stats.frames++;stats.lastFrame=fr;}
