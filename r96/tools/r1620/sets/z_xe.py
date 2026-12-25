@@ -30,10 +30,11 @@ def W_(S,z,a,near,side,**k):
 def pol(a,r): t=math.radians(a);return round(C+r*math.cos(t),2),round(C+r*math.sin(t),2)
 def over(z,n,cx,cy,w,h,**k): z.decal(D+n+'.webp',cx-w/2,cy-h/2,cx+w/2,cy+h/2,raw=1,z=1,**k)
 def lane(t,d): return round(t+d/2,2),round(t-d/2,2)          # 길: t = 아래로 갈수록 커지는 자리, d = 화면 오른쪽(+)·왼쪽(-)
-def dia(z,name,t0,t1,step,L,**k):
+def dia(z,name,t0,t1,step,L,put=None,**k):              # put=over 면 큰 깔개(눈) 위에 덮는다: z 가 같으면 화면 위쪽 깔개가 먼저 그려져 눈에 묻힌다
     t=t0
-    while t<=t1+.01: mat_(z,name,t,t,L,L,raw=1,**k);t+=step
+    while t<=t1+.01: (put or mat_)(z,name,t,t,L,L,**({} if put else {'raw':1}),**k);t+=step
 def snow(z,k):                                        # 구역 바닥을 통째로 덮은 눈 한 장(다닌 자리만 녹았다)
+    if k=='dawn': z.decal(D+'xe_gravelway.webp',3,3,67,67,raw=1,z=-1)      # 눈 밑의 자갈길
     z.decal(D+'xe_snow%s.webp'%k,3,3,67,67,raw=1)
 def end(z,e,dark,w=3.4,clue='wood'): z.d['clue']=clue;z.edge(w,e);z.d['dark']=dark;return z
 # ---- S-05 지현을 기다리는 밤 ------------------------------------------------------------------------------
@@ -68,8 +69,8 @@ def s5g():
     """불 켜진 창으로 가는 눈길: 구두와 군화가 나란히 올라가다 가방 하나가 놓인 데서 한 사람 발자국만 남는다"""
     z=Z('S-05-G');K=keepof(z);S=Slots(z,K);H=Slots(z)
     snow(z,'dawn')
-    dia(z,'xe_twosteps',29,61,8,11.17);dia(z,'xe_onesteps',21,21,8,11.17);z.decal(D+'xe_stepsdoor.webp',9.0,3.4,24.0,18.4,raw=1)      # 마지막 발자국은 불 켜진 문 앞에서 멎는다
-    W_(S,z,'litresid',(13.4,3),'n',maxd=3.6,gap=.02);light(z,13.4,5.9,5.0,.34,HOME);mat_(z,'xb_spill',14.6,5.9,4.6,4.2,raw=1,a=.42,color=0xffb46a)
+    dia(z,'xe_twosteps',29,61,8,11.17,over);dia(z,'xe_onesteps',21,21,8,11.17,over);z.decal(D+'xe_stepsdoor.webp',9.0,3.4,24.0,18.4,raw=1,z=1)      # 마지막 발자국은 불 켜진 문 앞에서 멎는다
+    W_(S,z,'litresid',(13.4,3),'n',maxd=3.6,gap=.02);light(z,13.4,5.9,5.0,.34,HOME);over(z,'xb_spill',14.6,5.9,4.6,4.2,a=.42,color=0xffb46a)
     obj(z,'xe_suitcase',*lane(26.6,6.4),pad=-.02);light(z,*lane(27.0,5.2),2.8,.28,SNOWM)
     W_(S,z,'snowwall',(3,13.6),'w',maxd=3.4);W_(S,z,'darkresid',(3,19.4),'w',maxd=3.6);obj(z,'xe_sentrybox',*lane(20.8,10.8),pad=-.08);obj(z,'s5_snowheap0',*lane(18.0,-9.2),pad=-.12)
     W_(S,z,'darkresid',(30.6,11),'n',maxd=3.8);W_(S,z,'snowwall',(11,31.0),'w',maxd=3.6);W_(S,z,'snowwall',(42,22),'n',maxd=3.8);W_(S,z,'s5_woodpile',(18,38.6),'w',maxd=3.8);obj(z,'s5_epole0',*lane(33.4,-10.8),pad=-.05);obj(z,'s5_jars',*lane(41.8,-11.4),pad=-.08);obj(z,'s5_snowheap1',*lane(35.4,11.0),pad=-.12)
@@ -108,8 +109,8 @@ def s6g():
     """유도등 눈밭: 초록 등이 둘씩 짝지어 벙커의 따뜻한 문까지 데려간다. 하늘의 초록빛이 얼음에 어린다"""
     z=Z('S-06-G');K=keepof(z);S=Slots(z,K);H=Slots(z)
     snow(z,'auro')
-    dia(z,'xe_tracks',29,61,8,12.26);z.decal(D+'xe_trackbend.webp',5.2,5.1,27.6,27.5,raw=1)      # 궤도 자국은 같은 무늬 그대로 벙커 문 앞까지 굽어 간다
-    W_(S,z,'bunkermouth',(12.6,3),'n',maxd=3.6,gap=.02);light(z,12.8,6.6,5.2,.36,BUNK);mat_(z,'xb_spill',14.1,6.9,4.8,4.6,raw=1,a=.44,color=0xffb060)
+    dia(z,'xe_tracks',29,61,8,12.26,over);z.decal(D+'xe_trackbend.webp',5.2,5.1,27.6,27.5,raw=1,z=1)      # 궤도 자국은 같은 무늬 그대로 벙커 문 앞까지 굽어 간다
+    W_(S,z,'bunkermouth',(12.6,3),'n',maxd=3.6,gap=.02);light(z,12.8,6.6,5.2,.36,BUNK);over(z,'xb_spill',14.1,6.9,4.8,4.6,a=.44,color=0xffb060)
     for i,(t,d) in enumerate(((22.6,8.0),(22.6,-8.0),(34.0,8.0),(34.0,-8.0),(45.4,8.0),(45.4,-8.0),(56.8,8.0),(56.8,-8.0))): x,y=lane(t,d);obj(z,'xe_beacon%d'%(i%4//2),x,y,pad=.02);light(z,x+.2,y+.3,3.2,.32,BEAC)
     obj(z,'xe_iceblock1',*lane(17.0,-10.4),pad=-.10);obj(z,'s6_waterdrum_n',*lane(17.4,11.6),pad=-.06);W_(S,z,'s6_snowturret0',(3,18.6),'w') if 0 else obj(z,'s6_snowturret0',*lane(26.6,-12.4),pad=-.05);obj(z,'xe_sled',*lane(28.4,10.6),pad=-.10)
     obj(z,'xe_iceblock0',*lane(30.0,-11.6),pad=-.10);obj(z,'xe_sensormast',*lane(38.6,11.4),pad=-.08);obj(z,'xe_iceblock1',*lane(41.0,-11.6),pad=-.10);W_(S,z,'xe_iceblock0' if 0 else 's6_cover0',(18,38.8),'w',maxd=4.0)

@@ -117,7 +117,7 @@ def rfd():
 def rfg():
     """여섯 화폭: 저마다의 붓길이 바닥을 흘러 위 끝 빈 의자 하나로 모인다. 남의 이름으로 살지 않기로 한 자리"""
     z=Z('RF-G');K=keepof(z,[(9.6,9.6,1.0)]);S=Slots(z,K);H=Slots(z);s=8.697;t0=9.2
-    for p,L in enumerate((15.29,18.03,19.52,19.92,19.92)): c=t0+s*(p+.5);mat_(z,'xb_sixstroke%d'%p,c,c,L,L,raw=1,a=.95)
+    for p,L in enumerate((15.29,18.03,19.52,19.92,19.92)): c=t0+s*(p+.5);mat_(z,'xb_sixstroke%d'%p,c,c,L,L,raw=1)
     obj(z,'rf_guestchair',8.6,8.6,pad=.0);light(z,9.0,9.0,3.0,.46,CHAIR);z.hang('rf_bigsheet_n','n',7.2,.0,face=3.12);z.solid(5.5,3,8.9,3.8);obj(z,'rf_tablepic',11.4,7.0,pad=-.04)
     P=((0,(16.4,3),'n'),(1,(3,17.0),'w'),(2,(34.8,15),'n'),(3,(15,35.0),'w'),(4,(50.0,30),'n'),(5,(30,50.0),'w'))
     for k,near,sd in P:

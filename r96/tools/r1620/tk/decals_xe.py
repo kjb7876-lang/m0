@@ -210,7 +210,7 @@ def myshade(j,W=10.4,k=46,seed=255):
         a=G[...,3]/255*am
         if half: a*=np.clip((fx-half[0]-.05*np.sin(fy*3.1))/.03,0,1)*np.clip((half[1]+.05*np.sin(fy*3.1)-fx)/.03,0,1)
         c=np.where(a[...,None]>.004,G[...,:3]/np.maximum(G[...,3:]/255,.004),0);al2=a+al*(1-a);out=np.where(al2[...,None]>.004,(c*a[...,None]+out*(al*(1-a))[...,None])/np.maximum(al2,.004)[...,None],0);al=al2
-    f=np.interp(fy,[-.6,1.0,3.0,5.5,7.3],[.40,.58,.74,.86,.94]);out=mixc(np.clip((out-124)*1.32+130,14,250),np.full((N,N),.08,'f4'),(196,214,230));out*=(.95+.10*nb)[...,None];rim=np.exp(-((v+2.78)/.05)**2-((np.abs(u)-.26)/.20)**2)*.55*(j==2)
+    f=np.interp(fy,[-.6,1.0,3.0,5.5,7.3],[.40,.58,.74,.86,.94]);out=mixc(np.clip((out-124)*1.32+143,14,250),np.full((N,N),.08,'f4'),(196,214,230));out*=(.95+.10*nb)[...,None];rim=np.exp(-((v+2.78)/.05)**2-((np.abs(u)-.26)/.20)**2)*.55*(j==2)
     al=np.clip(al*f*(.95+.07*(n-.5)+.10*(gr-.5)),0,.93);out=mixc(out,rim,(236,244,250));save(out,np.maximum(al,rim),'xe_myshade%d'%j)
 def relicpool(W=7.2,name='xe_relicpool',seed=261):
     """유품이 바닥에 떨군 빛 웅덩이(흰 그림: 구역에서 물들인다). 여섯 갈래로 옅게 번진다"""
@@ -251,15 +251,17 @@ def blanket(kind,k=26):
         rid=_an(w,h,3.0*k,sd+5,-.785,2.6,.8);H=.9*G(rid,.35)+.35*G(n,.4)+.03*n2;gk=.80
     else:
         base=np.array((142,168,176),'f4');shade=np.array((66,98,116),'f4');hi=np.array((214,232,236),'f4');p=(x-y)/math.sqrt(2);t=(x+y)/2;
-        L=[lane38(a,d) for a in(22.6,34.0,45.4,56.8) for d in(8,-8)];b=np.maximum.reduce([sm01((1.5+wob*.8-np.hypot(x-a,y-q))/1.9)*.50 for a,q in L])                       # 궤도 자리는 녹이지 않는다: 자국은 xe_tracks 가 끝까지 같은 무늬로 그린다
+        L=[lane38(a,d) for a in(22.6,34.0,45.4,56.8) for d in(8,-8)];b=np.maximum.reduce([sm01((2.95+1.5*wob+.9*(n3-.5)-np.hypot(x-a,(y-q)))/2.3)*1.0 for a,q in L])                       # 등불 밑만 녹았다. 궤도 자리는 녹이지 않는다: 자국은 xe_tracks 가 끝까지 같은 무늬로 그린다
         rid=_an(w,h,.62*k,sd+5,.18,4.2,.8);H=.34*G(rid,.05)+.30*G(n,.3)+.05*n2;gk=.62
     big=noise(w,h,int(7*k),sd+7);b=np.maximum(b,sm01((big+.20*(n2-.5)+.05*(n3-.5)-.64)/.34)*{'night':.70,'dawn':.22,'auro':.30}[kind])   # 바람이 걷어 가 얇아진 자리
     dune=G(_an(w,h,int(4.2*k),sd+8,{'night':.35,'dawn':-.785,'auro':.18}[kind],2.4,.9),.5);H=H+1.25*dune
     pile=np.exp(-dw/.95)*(.7+.9*(n-.3));H=H+.55*pile-.30*b;b=b*np.clip(dw/.9-.25,0,1);H=G(H,.04);dy,dx=np.gradient(H);l=np.clip((1.25*dx+.75*dy)*k*gk,-1,1)
     rgb=base*(.90+.10*n3+.05*(n4-.5)+.10*(n-.5))[...,None];rgb=mixc(rgb,np.clip(l,0,1)*.62,hi);rgb=mixc(rgb,np.clip(-l,0,1)*.70,shade);rgb=mixc(rgb,sm01((b-.15)/.5)*.55,shade*.9);rs=np.random.RandomState(sd+9);sp=(rs.rand(h,w)>.9990)&(b<.3);rgb=mixc(rgb,sp*rs.uniform(.15,.7,(h,w)).astype('f4'),np.minimum(255,hi*1.08))
     al=.94-.92*sm01(b*1.02)+.34*(n3-.5)*4*b*(1-np.clip(b,0,1))
-    if kind=='dawn': rgb,al=wetroad(rgb,al,eg*np.where(dw>.05,1,1),x,y,n,n2,n3,k,sd)
-    fade=sm01(cv2.distanceTransform(255-M*255,cv2.DIST_L2,5)/k/.35);save(rgb,np.clip(al,0,.94)*(1-fade),'xe_snow%s'%kind);print(kind,round(float((al[M>0]>.5).mean()),3),round(float((al[M>0]<.35).mean()),3))
+    fade=sm01(cv2.distanceTransform(255-M*255,cv2.DIST_L2,5)/k/.35)
+    if kind=='dawn':                                                       # 자갈길은 눈 밑에 따로 깐다(xe_gravelway): 눈은 다닌 자리로 갈수록 얇아져 밑의 길이 드러난다
+        rgb,_=wetroad(rgb,al,eg,x,y,n,n2,n3,k,sd);save(rgb,.96*np.clip((1.0-eg)/.3,0,1)*(1-fade),'xe_gravelway');al=al*np.clip((eg+.12)/.72,0,1)
+    save(rgb,np.clip(al,0,.94)*(1-fade),'xe_snow%s'%kind);print(kind,round(float((al[M>0]>.5).mean()),3),round(float((al[M>0]<.35).mean()),3))
 def lane38(t,d): return t+d/2,t-d/2
 def beltend(name='xe_beltend',k=46,seed=295):
     """벨트가 땅 밑으로 말려 들어가는 끝: 쇠 문턱판 사이로 굴림대 하나가 보인다"""

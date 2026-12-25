@@ -54,4 +54,33 @@ ok('RE 정화의 길: 가운데 걷는 줄에는 검은 틈이 없고 두 선로
 # ⑩ RG 호위 길: 불 켜진 창
 P=[p for p in art('xb_stonelamp').getdata() if p[3]>200];lit=sum(1 for p in P if p[0]>225 and p[1]>150 and p[2]<175)
 ok('RG 호위 길 석등: 불 켜진 창이 또렷하다(몸의 백에 넷 넘게)',lit/len(P)>.04,round(lit/len(P),3))
+# ⑪ RF 호위 길: 다섯 붓길 토막을 게임 자리대로 놓았을 때 이음 금이 뜨지 않는다(두 토막이 경계를 넘어 불투명하게 겹친다)
+SRC=''.join(f.read_text(encoding='utf8') for f in sorted((R/'r96/client-source').glob('samong-set-r1637*.js')));T=[]
+for i in range(5):
+    m=re.search(r'\["assets/r1620/decal/xb_sixstroke%d\.webp",([\d.]+),([\d.]+),([\d.]+),([\d.]+),(\{[^}]*\})\]'%i,SRC);T.append((dec('xb_sixstroke%d'%i),[float(m[j]) for j in range(1,5)],json.loads(m[5]).get('a',1)))
+def at_(t,u,v):
+    """길을 따라 u 칸, 옆으로 v 칸 자리의 짙기(놓을 때 준 투명도까지). 그림 밖은 0"""
+    im,(x0,y0,x1,y1),a=t;x,y=u-v/math.sqrt(2),u+v/math.sqrt(2);X=int((x-x0)/(x1-x0)*im.width);Y=int((y-y0)/(y1-y0)*im.height);return im.getpixel((X,Y))[3]/255*a if 0<=X<im.width and 0<=Y<im.height else 0
+over=lambda a,b:1-(1-a)*(1-b);mid=[((t[1][0]+t[1][2])/2) for t in T];VS=[-6+.05*i for i in range(241)]
+for i in range(4):
+    e=(mid[i]+mid[i+1])/2;lo=hi=0;c=0
+    for v in VS:
+        inn=min(at_(T[i],e-.12,v),at_(T[i],e-.18,v),at_(T[i+1],e+.12,v),at_(T[i+1],e+.18,v))
+        if inn<.80: continue
+        c+=1;q=[over(at_(T[i],e+.01*d,v),at_(T[i+1],e+.01*d,v)) for d in range(-10,11)];lo+=min(q)<inn-.06;hi+=max(q)>max(at_(T[i],e-.18,v),at_(T[i+1],e+.18,v))+.06
+    ok('RF 호위 길 이음 %d-%d: 경계에서 바닥이 비치지 않는다(칠한 자리 스물에 하나 아래)'%(i,i+1),c>=20 and lo/c<.05,(c,lo))
+    ok('RF 호위 길 이음 %d-%d: 겹친 줄이 둘레보다 짙게 도드라지지도 않는다'%(i,i+1),c>=20 and hi/c<.05,(c,hi))
+# ⑫ RA 도화지 길: 물감 토막이 만나는 세 자리에서 가장자리가 계단처럼 튀지 않는다(길을 따라 .05 칸마다 폭이 .04 칸 넘게 바뀌지 않는다)
+SRC=''.join(f.read_text(encoding='utf8') for f in sorted((R/'r96/client-source').glob('samong-set-r1636*.js')));TL=[(dec(m[1]),[float(m[j]) for j in range(2,6)],1) for m in re.finditer(r'\["assets/r1620/decal/(xa_teal\w+)\.webp",([\d.]+),([\d.]+),([\d.]+),([\d.]+),\{[^}]*\}\]',SRC)]
+def edge(u,s):
+    v=0
+    while v<3.4:
+        a=1
+        for t in TL: a*=1-at_(t,u,s*v)
+        if 1-a<.30: break
+        v+=.01
+    return v
+for J in(25.2,37.2,49.2):
+    E=[[edge(J+.05*k,s) for k in range(-32,33)] for s in(-1,1)];mx=max(abs(b-a) for e in E for a,b in zip(e,e[1:]))
+    ok('RA 도화지 길 물감 이음 %.1f: 양쪽 가장자리가 매끈하게 이어진다'%J,len(TL)==4 and min(min(e) for e in E)>.4 and mx<.041,round(mx,3))
 print('R1635 심사 고침 그림 %d/%d 통과'%(n-bad,n));sys.exit(1 if bad else 0)

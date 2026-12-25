@@ -13,7 +13,7 @@ def decals(zone):
     for q in d:
         if q[0] not in _im: m=Image.open(A/q[0]).convert('RGBA');_im[q[0]]=(m,m.load())
         o.append(dict(k=q[0].split('/')[-1][:-5],im=_im[q[0]][0],px=_im[q[0]][1],b=q[1:5],o=q[5] if len(q)>5 else {}))
-    return o
+    return sorted(o,key=lambda d:(d['o'].get('z',0),sum(d['b'])))            # 게임이 그리는 차례: z 가 같으면 화면 뒤(위)쪽 깔개가 먼저 → 큰 깔개가 그 위의 것을 덮을 수 있다
 Z2=math.sqrt(2);lum=lambda p:p[0]*.3+p[1]*.59+p[2]*.11
 def look(ds,x,y,bg=150.):
     """그 자리의 밝기: 회색 바닥(bg) 위에 깔개를 차례로 겹친다"""
@@ -45,7 +45,7 @@ for s,nm in((1,'위'),(-1,'아래')):
     T=[tip(v,s) for v in[-1.5+.1*i for i in range(31)]];mid=[tip(-.9+.06*i,s) for i in range(31)];ok('S-07 검은 식탁보 %s쪽 끝: 가위로 자른 직선이 아니라 물결 단이고 모서리가 둥글다'%nm,max(T)<3 and max(mid)-min(mid)>.05 and mean([tip(-1.86,s),tip(1.86,s)])-mean(mid)>.12,(round(max(mid)-min(mid),2),round(tip(-1.86,s)-mean(mid),2)))
 ok('S-07 검은 식탁보: 같은 토막이 잇달아 놓이지 않는다',len(set(K))>=4 and all(a!=b for a,b in zip(K,K[1:])),K)
 # ---- S-05-G 눈길 ----
-D=[d for d in decals('sz173-S-05-G') if d['k']=='xe_snowdawn'];cut=lambda t,v0,v1,m=40:[look(D,*P(t,v0+(v1-v0)*i/m),110.) for i in range(m+1)];snow=mean([look(D,*P(t,v),110.) for t in(20,30,40,50) for v in(-7,-6,-5,5,6,7)]);rows=[]
+D=[d for d in decals('sz173-S-05-G') if d['k'] in('xe_gravelway','xe_snowdawn')];cut=lambda t,v0,v1,m=40:[look(D,*P(t,v0+(v1-v0)*i/m),110.) for i in range(m+1)];snow=mean([look(D,*P(t,v),110.) for t in(20,30,40,50) for v in(-7,-6,-5,5,6,7)]);rows=[]
 for t in(24,31,38,45,52,59):
     c=[x for q in(-.3,-.15,0,.15,.3) for x in cut(t+q,-.8,.8)];w=[max(cut(t,-3.2,-.9,60)),max(cut(t,.9,3.2,60))];rows.append((round(mean(c)/snow,2),round(std(c),1),round(min(w)/snow,2)))
 ok('S-05 눈길: 길 안쪽은 젖은 자갈(눈보다 뚜렷이 어둡고 돌마다 밝기가 다르다)',all(r[0]<.66 and r[1]>17 for r in rows),rows)
@@ -53,6 +53,9 @@ ok('S-05 눈길: 양쪽 가장자리에 둘레보다 밝은 눈 턱이 있다',a
 ok('S-05 눈길: 문으로 꺾인 뒤 벽 모서리로는 이어지지 않는다',all(mean(cut(t,-1.2,1.2))/snow>.84 for t in(7,8.5,10,11.5,13)),[round(mean(cut(t,-1.2,1.2))/snow,2) for t in(7,8.5,10,11.5,13)])
 door=[mean([look(D,15.0+.1*i,y,110.) for i in range(-6,7)])/snow for y in(5.6,7,8.5,10)];side=[mean([look(D,x,8.5,110.) for x in(c-.4,c,c+.4)])/snow for c in(11.6,18.6)]
 ok('S-05 눈길: 불 켜진 집 문 앞까지 한 갈래로 닿는다',max(door)<.70 and min(side)>.84,([round(v,2) for v in door],[round(v,2) for v in side]))
+# ---- 눈 위의 자국은 눈에 덮이지 않는다 ----
+for zone in('sz173-S-05-G','sz173-S-06-G'):
+    D=decals(zone);i=[k for k,d in enumerate(D) if d['k'].startswith('xe_snow')];late=[d['k'] for d in D[:i[0]] if d['k']!='xe_gravelway'];ok(zone[6:]+': 발자국·궤도·문 앞 빛이 눈보다 나중에 그려진다(눈에 덮여 사라지지 않는다)',len(i)==1 and len(D)-1-i[0]>=5 and not late,late)
 # ---- S-06-G 궤도 자국 ----
 D=[d for d in decals('sz173-S-06-G') if d['k'].startswith('xe_snow') or d['k'].startswith('xe_track')];TR=[d for d in D if d['k'].startswith('xe_track')]
 def lane(a,b,c,d,m=70): return [look(D,a+(c-a)*i/m,b+(d-b)*i/m,110.) for i in range(m+1)]

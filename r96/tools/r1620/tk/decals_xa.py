@@ -60,9 +60,9 @@ def tealstream(k=0,seed=5):
     """도화지 위를 흐르는 청록 물감 줄기: 굽이와 폭이 다른 두 토막. 양 끝은 같은 자리에서 만난다"""
     tau=2*math.pi
     def fn(s,v,x,y,w,h):
-        n=noise(w,h,40,seed+k);n2=noise(w,h,90,seed+1);n3=noise(w,h,14,seed+2);e=np.sin(math.pi*np.clip(s,0,1))
+        n=noise(w,h,40,seed+k);n2=noise(w,h,90,seed+1);n3=noise(w,h,14,seed+2);s0=s;s=np.clip((s-.092)/.816,0,1);e=np.sin(math.pi*s)       # 다음 토막과 겹치는 앞뒤 1.1 칸은 곧은 띠로 두어 가장자리가 어긋나지 않는다
         c=(.95*np.sin(tau*s)*e+.35*np.sin(tau*2*s)*e) if k==0 else (-1.25*np.sin(tau*s*.5)**2+.45*np.sin(tau*1.5*s)*e);hw=1.05+((.45*np.sin(tau*s*.5+.4)*e-.15*np.sin(tau*2*s)*e) if k==0 else (-.38*e+.55*np.exp(-((s-.70)/.10)**2)))+(.16*(n-.5)+.10*(n3-.5))*e;vv=(v-c)/hw;q=np.abs(vv);m=np.clip((1-q)*hw/.04,0,1)
-        for sx_,vy,R in((((.30,1.9,.34),(.36,2.4,.16),(.74,-2.2,.26)) if k==0 else ((.22,1.5,.20),(.52,-2.3,.30),(.57,-2.75,.13)))): d=np.hypot((s-sx_)*12*math.sqrt(2),v-vy)/(R*(1+.25*(n2-.5)));q=np.minimum(q,d);m=np.maximum(m,np.clip((1-d)*R/.04,0,1))        # 튄 방울
+        for sx_,vy,R in((((.30,1.9,.34),(.36,2.4,.16),(.74,-2.2,.26)) if k==0 else ((.22,1.5,.20),(.52,-2.3,.30),(.57,-2.75,.13)))): d=np.hypot((s0-sx_)*12*math.sqrt(2),v-vy)/(R*(1+.25*(n2-.5)));q=np.minimum(q,d);m=np.maximum(m,np.clip((1-d)*R/.04,0,1))        # 튄 방울
         return tealpaint(np.clip(q,0,1),vv,m,n,n2,w,h,seed,np.sin(tau*2*s))
     diagband(15,12,'xa_tealstream%d'%k,fn,seed)
 BX=(10.6,4.2,16.8,23.2)                                      # 꺾인 물감 그림이 놓이는 자리(왼쪽 위 x, y, 너비, 높이): sets/z_xa.py 와 같다
@@ -70,10 +70,10 @@ def tealbend(name='xa_tealbend',seed=5):
     """드럼 주둥이에서 쏟아진 물감이 웅덩이를 이루고 크게 꺾여 길로 접어들 때까지를 한 장에 그린다. 끝은 다음 줄기와 같은 자리·같은 폭으로 만난다"""
     W,H=BX[2:];w,h,x,y=_grid(W,H);n=noise(w,h,40,seed);n2=noise(w,h,90,seed+1);n3=noise(w,h,14,seed+2);X=x+BX[0];Y=y+BX[1]
     P=np.array(cr_([(17.05,6.5),(16.75,7.5),(15.9,8.9),(14.7,10.5),(13.95,12.3),(14.35,14.2),(16.0,15.9),(18.1,17.2),(19.9,19.1),(21.7,21.7),(23.4,23.4),(25.2,25.2),(26.3,26.3)],14));d_=np.linalg.norm(np.diff(P,axis=0),axis=1);L=np.r_[0,np.cumsum(d_)];end=L[-1]-1.1*math.sqrt(2);T=np.gradient(P,axis=0);T/=np.linalg.norm(T,axis=1)[:,None]
-    f=L/end;hw=np.interp(f,[0,.05,.14,.24,.36,.50,.62,.76,.90,1.0,2],[.46,.66,1.05,1.55,1.75,1.30,1.02,1.28,1.08,1.05,1.05]);best=np.full((h,w),9.,'f4');vv=np.zeros((h,w),'f4');along=np.zeros((h,w),'f4');wid=np.ones((h,w),'f4')
+    f=L/end;hw=np.interp(f,[0,.05,.14,.24,.36,.50,.62,.76,.90,1.0,2],[.46,.66,1.05,1.55,1.75,1.30,1.02,1.28,1.05,1.05,1.05]);best=np.full((h,w),9.,'f4');vv=np.zeros((h,w),'f4');along=np.zeros((h,w),'f4');wid=np.ones((h,w),'f4')
     for i in range(len(P)):
         dx=X-P[i,0];dy=Y-P[i,1];d=np.hypot(dx,dy);g=d<best+0;best=np.where(g,d,best);vv=np.where(g,(-dx*T[i,1]+dy*T[i,0]),vv);along=np.where(g,L[i],along);wid=np.where(g,hw[i],wid)
-    wid=cv2.GaussianBlur(wid.astype('f4'),(0,0),K*.12);fr=np.clip((end-along)/2.5,0,1);wid=wid+(.26*(n-.5)+.12*(n3-.5))*fr;q=best/wid;m=np.clip((1-q)*wid/.04,0,1)
+    wid=cv2.GaussianBlur(wid.astype('f4'),(0,0),K*.12);fr=np.clip((end-1.55-along)/2.5,0,1);wid=wid+(.26*(n-.5)+.12*(n3-.5))*fr;q=best/wid;m=np.clip((1-q)*wid/.04,0,1)
     for a,b,R in((18.7,8.0,.30),(19.2,8.7,.15),(12.1,9.6,.24),(12.0,14.6,.30),(11.75,15.5,.14),(17.9,14.9,.22),(20.9,17.7,.27),(19.0,21.6,.20)): d=np.hypot(X-a,Y-b)/(R*(1+.25*(n2-.5)));q=np.minimum(q,d);m=np.maximum(m,np.clip((1-d)*R/.04,0,1))
     rgb,al=tealpaint(np.clip(q,0,1),vv/wid,m,n,n2,w,h,seed,np.sin(along*.9));D=((X-25.2)+(Y-25.2))/2;save(rgb,al*np.where(along>end-4,sm(np.clip((1.05-D)/.5,0,1)),1),name)
 def sketch(k=0,W=9.5):

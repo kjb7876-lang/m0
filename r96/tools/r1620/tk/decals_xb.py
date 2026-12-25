@@ -6,10 +6,14 @@ from PIL import Image,ImageDraw,ImageFilter
 def pn(w,h,c,seed):
     """가로로 이어지는 얼룩(왼쪽 끝과 오른쪽 끝이 맞는다)"""
     n=noise(w*2,h,c,seed);t=np.clip((np.arange(w)/w-.6)/.4,0,1)[None,:];return n[:,:w]*(1-t)+n[:,w-1::-1][:,:w]*0+(n[:,:w]*0) if 0 else n[:,:w]*(1-t)+np.roll(n,w,1)[:,:w]*t
+def pw(w,h,c,seed):
+    """가로로 정말 이어지는 얼룩: 오른쪽 끝 다음 칸이 왼쪽 첫 칸이다(pn 은 이음매에서 밝기가 한 번 튄다)"""
+    n=noise(w*2,h,c,seed);t=np.clip((np.arange(w)/w-.6)/.4,0,1)[None,:];return n[:,w:2*w]*(1-t)+n[:,:w]*t
 def diag(rgb,al,L,name,k,am=1.0,ext=0):
     """가로 띠 그림(한 칸 k 픽셀)을 길 방향(오른쪽 아래)으로 45도 돌려 L 칸 네모에 담는다"""
     a=np.dstack([np.clip(rgb,0,255),np.clip(al*am,0,1)*255]).astype('u1')
-    if ext: e=int(.07*k)+1;a=np.concatenate([a[:,-e:],a,a[:,:e]],1)          # 이음매: 양 끝을 조금 겹쳐 실금이 뜨지 않게
+    if ext:                                                                  # 이음매: 양 끝을 조금 겹치되 두 토막의 짙기를 나눠 갖는다 → 겹친 자리의 짙기가 원래와 똑같아 반투명한 그늘에도 금이 안 뜬다
+        e=int(.07*k)+1;a=np.concatenate([a[:,-e:],a,a[:,:e]],1);g=(np.arange(2*e)+.5)/(2*e);q=np.minimum(a[...,3]/255.,.996);q[:,:2*e]=1-(1-q[:,:2*e])**g;q[:,-2*e:]=1-(1-q[:,-2*e:])**(1-g);a[...,3]=(q*255+.5).astype('u1')
     im=Image.fromarray(a,'RGBA');N=int(L*k)
     # 투명한 곳의 색이 가장자리에 검게 배지 않게 미리 곱해 돌린다
     f=np.asarray(im).astype('f4');p=f.copy();p[...,:3]*=f[...,3:]/255;chs=[Image.fromarray(p[...,c]).rotate(-45,Image.BICUBIC,expand=True) for c in range(4)];W,H=chs[0].size;x0,y0=(W-N)//2,(H-N)//2
@@ -124,9 +128,10 @@ SIXC=((44,92,150),(196,146,38),(92,64,126),(196,176,120),(58,118,98),(152,40,38)
 def sixstroke(k=44,parts=5):
     """여섯 붓길: 아래에서는 저마다 떨어져 흐르다가 위 끝에서 하나로 모인다. 다섯 토막을 이어 그린다"""
     S=61.5;W=15.6;w,h,x,q=strip(S,W,k);rgb=np.zeros((h,w,3),'f4');al=np.zeros((h,w),'f4');X=x[0]
+    WET=np.min([1-np.exp(-((X-p*S/parts)/1.1)**2) for p in range(1,parts)],0)          # 토막이 만나는 자리는 붓을 새로 적신 듯 결이 메워진다
     for i,c in enumerate(SIXC):
         t=X/S;sp=(1-np.exp(-3.0*t));c0=(i-2.5)*2.35*sp**1.15+(.85*np.sin(X*.21+i*1.9)+.30*np.sin(X*.55+i))*sp;wd=.30+.36*(.5+.5*np.sin(X*.33+i*2.1))*np.clip(t*3,0.25,1);v=q-c0[None,:];br=pn(w,h,14,50+i)
-        hair=noise(w*1,h,7,70+i);lines=np.random.RandomState(80+i).uniform(0,1,400)[np.clip(((v/wd[None,:]+1.4)*14).astype(int),0,399)];n=noise(w,h,60,60+i);n1=noise(w,h,5,90+i);dry=np.clip((np.sin(X*.42+i*2.7)-.15)*.9,0,1)[None,:];m=np.clip((1-np.abs(v)/wd[None,:])/.10,0,1)*np.clip((lines-dry*(.62+.30*(n1-.5)))/.10,0,1)
+        hair=noise(w*1,h,7,70+i);lines=np.random.RandomState(80+i).uniform(0,1,400)[np.clip(((v/wd[None,:]+1.4)*14).astype(int),0,399)];n=noise(w,h,60,60+i);n1=noise(w,h,5,90+i);dry=(np.clip((np.sin(X*.42+i*2.7)-.15)*.9,0,1)*WET)[None,:];m=np.clip((1-np.abs(v)/wd[None,:])/.10,0,1)*np.clip((lines+.12*(1-WET)[None,:]-dry*(.62+.30*(n1-.5)))/.10,0,1)
         col=np.array(c,'f4')*(.78+.40*lines+.12*n)[...,None];e=np.clip(m/np.maximum(m+al*(1-m),1e-4),0,1);rgb=rgb*(1-e[...,None])+col*e[...,None];al=m+al*(1-m)
     r=np.random.RandomState(9);im=Image.new('RGBA',(w*2,h*2),(0,0,0,0));d=ImageDraw.Draw(im)
     for _ in range(170):
@@ -134,7 +139,8 @@ def sixstroke(k=44,parts=5):
     a=np.asarray(im.resize((w,h),Image.LANCZOS)).astype('f4');m=a[...,3]/255*(al<.02);e=m/np.maximum(m+al,1e-4);rgb=rgb*(1-e[...,None])+a[...,:3]*e[...,None];al=np.maximum(al,m)
     al*=np.clip(x/.8,0,1)*np.clip((S-x)/3,0,1);Sx=S/parts
     for p in range(parts):
-        x0=int(p*Sx*k);x1=int((p+1)*Sx*k);xx=x[:,x0:x1]-p*Sx;qm=W/2*(1-math.exp(-3*((p+1)/parts)))+1.0;y0=max(0,int((W/2-qm)*k));y1=min(h,int((W/2+qm)*k));L=(Sx+(y1-y0)/k)/Z2+.2;o=al[:,x0:x1]*seamcut(xx,Sx,.05);diag(rgb[y0:y1,x0:x1],o[y0:y1],L,'xb_sixstroke%d'%p,k,.93);print('  L',p,round(L,2),'step',round(Sx/Z2,3))
+        # 이음: 토막마다 앞뒤로 석 줄씩 더 그려 불투명하게 겹친다(반쯤 비치면 바닥이 실선으로 뜨고, 덜 불투명하면 겹친 줄만 짙어진다). 바닥빛 7%를 미리 섞어 두어 물감은 예전만큼 가볍다
+        e=3;x0=int(p*Sx*k);x1=int((p+1)*Sx*k);ix=np.arange(x0-e,x1+e);ins=(ix>=0)&(ix<w);ix=np.clip(ix,0,w-1);qm=W/2*(1-math.exp(-3*((p+1)/parts)))+1.0;y0=max(0,int((W/2-qm)*k));y1=min(h,int((W/2+qm)*k));L=(Sx+(y1-y0)/k)/Z2+.2;diag(rgb[y0:y1][:,ix]*.93+np.array((112,106,103),'f4')*.07,al[y0:y1][:,ix]*ins,L,'xb_sixstroke%d'%p,k);print('  L',p,round(L,2),'step',round(Sx/Z2,3))
 def scramble(W=22,name='xb_scramble',k=44):
     """꺼진 교차로: 네 변의 건널목과 가운데를 엇갈려 건너는 넓은 가로지름. 흰 줄은 닳고 젖었다"""
     N=int(W*k);y,x=np.mgrid[0:N,0:N].astype('f4')/k;u,v=x-W/2,y-W/2;n=noise(N,N,28,31);n2=noise(N,N,90,32);n3=noise(N,N,10,33);m=np.zeros((N,N),'f4');E=lambda d,s=.03:np.clip(d/s,0,1)
