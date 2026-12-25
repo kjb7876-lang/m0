@@ -49,7 +49,7 @@ function rig(i){const grid=[],chain=[];i.model?.traverse?.(o=>{if(!o.isBone&&!/^
  if(grid.length>=20){const y=grid.map(b=>b.position.y),lo=Math.min(...y),h=Math.max(...y)-lo;if(h>1e-3)return {grid:grid.map((b,k)=>({b,f:Math.pow((y[k]-lo)/h,1.5)*h,x:0,y:0,z:0})),up:grid[0].parent};}
  const line=chain.filter(b=>{for(let p=b.parent;p;p=p.parent)if(chain.includes(p))return true;return chain.some(c=>{for(let p=c.parent;p;p=p.parent)if(p===b)return true;return false;});});
  return {chain:line.slice(0,4).map(b=>({b,x:0,y:0,z:0,w:1}))};}
-function state(i,t){let s=S.get(i);if(!s){s={t,x:0,z:0,vx:0,vz:0,ux:0,uz:0,mx:0,mz:0,kick:i.r1484?.kick,hp:NaN,hold:-1,held:-9,dead:false,died:-1,slim:0,e:null,add:false,rig:rig(i),ox:0,oz:0,aim:false,wall:false};S.set(i,s);}return s;}
+function state(i,t){let s=S.get(i);if(!s){s={t,x:0,z:0,vx:0,vz:0,ux:0,uz:0,mx:0,mz:0,kick:i.r1484?.kick,hp:NaN,hold:-1,held:-9,dead:false,died:-1,slim:0,e:null,add:false,rig:rig(i),ox:0,oz:0,far:null,near:null,ex:NaN,ey:NaN};S.set(i,s);}return s;}
 /** 엇박: 처음 볼 때 한 번만 숨쉬기·걷기 시각을 몹마다 다르게 민다(걷는 중인 부조 인형은 그림이 시각을 따라가므로 두고 본다) */
 function mix(i,s){s.mixed=true;const h=hash(i.id);for(const k of ['idle','walk']){const A=i.actions?.[k];if(A?.a&&A.clip?.duration>0&&!(k==='walk'&&i.card&&i.pose==='walk'))A.a.time=(A.a.time+h*A.clip.duration)%A.clip.duration;}}
 /** 닿는 순간 몸통 앞(꼭짓점 90%)이 몹 자리에서 얼마나 나가나(모델 단위). 몹 종류마다 한 번만 공격 자세로 바꿔 재고 되돌린다 */
@@ -59,11 +59,15 @@ function front(i,hit){const c=FRONT.get(i.kind);if(c!==undefined)return c;FRONT.
   i.model.traverse(o=>{const n=o.isSkinnedMesh?o.geometry.attributes.position.count:0,k=Math.max(1,Math.floor(n/1500));for(let q=0;q<n;q+=k){o.getVertexPosition(q,v);zs.push(v.applyMatrix4(o.matrixWorld).applyMatrix4(inv).z);}});
  }finally{for(const [a,en,w,t] of L){a.enabled=en;a.setEffectiveWeight(w);a.enabled=en;a.time=t;}i.mixer.update(0);}
  zs.sort((a,b)=>a-b);const z=zs[Math.floor(zs.length*.9)];if(fin(z))FRONT.set(i.kind,z);return FRONT.get(i.kind);}
-/** 물림: 겨누는 동안 물러났다가, 닿은 자세를 보인 뒤 돌아온다 */
+/** 그 자리가 벽인가. 물은 자리에서 .02칸 넘게 옮겨 갔을 때만 다시 묻는다(k = 답을 적어 두는 칸). 물을 수 없으면 비었다고 본다 */
+function solid(s,k,x,y,r){const c=s[k];if(c&&Math.hypot(c.x-x,c.y-y)<=.02)return c.v;const v=G(()=>typeof blocked==='function'&&!!blocked(x,y,r),false);s[k]={x,y,v};return v;}
+/** 물림: 겨누는 동안 물러났다가, 닿은 자세를 보인 뒤 돌아온다. 영웅이 돌아가면 물러나는 쪽도 바뀌므로 뒤가 비었는지 그때마다 본다(R2553) */
 function retreat(i,s,e,pose,t,dt){let x=0,z=0;const L=i.strikeLeft;if(pose==='attack'&&!i.card&&i.actions.attack?.clip&&fin(L)&&fin(i.strikeHit)&&L>-C.BACK_END){const d=away(e);if(d){const p=player,D=Math.hypot(e.x-p.x,e.y-p.y);
-   if(!s.aim){s.aim=true;s.wall=G(()=>typeof blocked==='function'&&!!blocked(e.x+d[0]*C.BACK,e.y+d[1]*C.BACK,.2),false);}
-   if(!s.wall&&D<2.5){const b=clamp(front(i,i.strikeHit)*i.g.scale.z-(D-C.HALF),0,C.BACK);x=d[0]*b;z=d[1]*b;}}}else s.aim=false;
- const f=1-Math.exp(-dt/C.BACK_TAU);s.ox+=(x-s.ox)*f;s.oz+=(z-s.oz)*f;if(!(Math.hypot(s.ox,s.oz)>1e-3))s.ox=s.oz=0;}
+   if(D<2.5&&!solid(s,'far',e.x+d[0]*C.BACK,e.y+d[1]*C.BACK,.2)){const b=clamp(front(i,i.strikeHit)*i.g.scale.z-(D-C.HALF),0,C.BACK);x=d[0]*b;z=d[1]*b;}}}else s.far=s.near=null;
+ const f=1-Math.exp(-dt/C.BACK_TAU);let nx=s.ox+(x-s.ox)*f,nz=s.oz+(z-s.oz)*f;
+ // 방향이 바뀌는 중이거나 몹이 밀렸으면 지나가는 자리도 본다: 막혔으면 오던 길로 줄이고, 그래도 막혔으면 제자리
+ if(Math.hypot(s.ox,s.oz)>1e-3&&(Math.abs(s.ox*z-s.oz*x)>1e-6||e.x!==s.ex||e.y!==s.ey)&&solid(s,'near',e.x+nx,e.y+nz,.12)){nx=s.ox*(1-f);nz=s.oz*(1-f);if(G(()=>!!blocked(e.x+nx,e.y+nz,.12),false))nx=nz=0;}
+ s.ex=e.x;s.ey=e.y;s.ox=nx;s.oz=nz;if(!(Math.hypot(nx,nz)>1e-3))s.ox=s.oz=0;}
 const skip=e=>!e||e.boss===true||!!e.persona||G(()=>room.towerR1431===true,false);
 /** 때린 쪽의 반대(땅 위 단위 벡터) */
 function away(e){const p=typeof player==='object'&&player?player:null,x=e.x-Number(p?.x),y=e.y-Number(p?.y),d=Math.hypot(x,y);return d>1e-4&&Number.isFinite(d)?[x/d,y/d]:null;}
