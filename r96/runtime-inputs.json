@@ -19220,7 +19220,8 @@
     "assets/r1620/decal/xe_railcross2.webp",
     "assets/r1620/decal/xe_waitring2.webp",
     "hero-aim-r2340.js",
-    "assets/r1600/soul-flame.webp"
+    "assets/r1600/soul-flame.webp",
+    "tower-boss3d-r2490.js"
   ],
   "mediaPaths": [
     "assets/final42-r88/effects/081/atlas.png",
@@ -20295,5 +20296,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "a90780a29e2abb56ee646d14751b8431ddb7592ef4a7f3704686c68d5464da33"
+  "runtimeManifestSHA256": "65905ae2320f7bd35299776e14aa63e0d620072b11034c36404b780ccfd26c2b"
 }
