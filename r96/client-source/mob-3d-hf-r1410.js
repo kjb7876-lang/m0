@@ -214,6 +214,10 @@ const NEW3D={
  gourmetScrap:{glb:'assets/r2007/ep1b04-discarded-ingredients.glb',name:'버려진 최고급 식재료',size:/067-ep1b04-discarded-ingredients/,eye:12,turn:25,px:200},// R2007 ep1b04
  banknoteBlade:{glb:'assets/r2013/ep1b06-banknote-blade.glb',name:'칼날이 된 지폐',size:/073-ep1b06-banknote-blade/,eye:12,turn:25,px:200},// R2013 ep1b06
  cursedSpearCoat:{glb:'assets/r2024/ep1b08-warlock-cursed-spear.glb',name:'흑마법사의 저주창',size:/082-ep1b08-warlock-cursed-spear/,eye:12,turn:25,px:200},// R2024 ep1b08
+ mechBlueEcho:{glb:'assets/r2038/u204-mech-first-blue-remnant.glb',name:'기계화 첫 기억 청람잔영',size:/u204-mech-01-v1/,eye:12,turn:36,px:200,rim:true},// R2038 u204
+ mechVoidShell:{glb:'assets/r2039/u204-mech-memory-void-shell.glb',name:'기계화 기억 공백 망령',size:/b92-mech-void-wraith/,eye:12,turn:50,px:222,rim:true},// R2039 u204
+ abuseVoidRing:{glb:'assets/r2041/u205-abuse-record-void.glb',name:'학대기록 공허체',size:/u205-e1-new/,eye:12,turn:44,px:168,rim:true},// R2041 u205
+ overseerHound:{glb:'assets/r2042/u205-overseer-tracker-hound.glb',name:'관리자 추적견',size:/u205-e2-new/,eye:12,turn:22,px:198,rim:true},// R2042 u205
 };// NEW3D 끝
 for(const [id,v] of Object.entries(NEW3D))TABLE[id]=[v.glb,/(?!)/,v.name,false];
 // R1450l(12-17): 보스 3D 품질 1·2단계 — 몸 구조별 동작 라이브러리(걸음 성격·고유 공격·예비동작·정점 멈춤·무기 1.3~1.5배) 5종.
