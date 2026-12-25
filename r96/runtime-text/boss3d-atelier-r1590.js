@@ -726,15 +726,20 @@ function ahead9(L,r,cam,dt){let p=null;try{p=player;}catch(_){}const V=CV.h||(CV
  const foot=at(V[3],0,0).y,[h0,h1,k]=thinOf(KINDS[L.id]);L.ho?.set(at(V[3],0,h0).y,at(V[3],0,h1).y,k);L.hd.set(d,y,(d-z(b))/(y-b.y),up);L.hb.set(x-half,foot-HERO9.low*2*(cam.zoom||1)/(cam.top-cam.bottom),x+half,top);if([d,y,L.hd.z,up,x,foot,top].every(Number.isFinite))return true;return pl.on=L.front=L.side=false;}
 // ── 다른 몹과의 앞뒤(R2604) ── 전에는 영웅 둘레 네모 안에서만 보스의 깊이를 재고 밖에서는 늘 맨 위에 그려서, 깊이를 적는 다른 몸(엔진의 2D 몸·새 3D 몹)과 뒤쪽 벽이 네모 금을 따라 반듯하게 잘려 보였다. 이제 앞뒤를 하나로 정한다:
 //  보스보다 앞에 선 2D 몸은 제 네모(그림 크기)를 하나씩 더 받아 어디서나 보스 앞에, 뒤에 선 것은 영웅 네모의 깊이를 영웅과 그것 사이로 당겨 어디서나 보스 뒤에. 앞에 선 3D 몹은 차례가 뒤라 본디 보스 위에 그려진다.
-//  gap·body·wall: 2D 판·3D 몸·벽 앞에 남기는 틈(칸), far·wide: 이만큼 뒤·옆까지 본다, cap·min: 깊이를 재는 판이 영웅 뒤로 물러나는 끝과 가장 가까운 끝, back·foot: 앞에 선 2D 몸의 판이 그 몸보다 뒤로·발밑으로 나가는 만큼, rate: 옮겨 가는 빠르기
-const ORDER9=Object.freeze({gap:.06,body:.4,wall:.04,far:2.2,wide:2.3,cap:1.1,min:.12,back:.05,foot:.1,rate:9}),STAND=[],BOX9=[0,0,0,0],none9=()=>new T.Vector4(2,2,-2,-2);
+//  gap·body·wall: 2D 판·3D 몸·벽 앞에 남기는 틈(칸), far·wide: 이만큼 뒤·옆까지 본다, cap·min: 깊이를 재는 판이 영웅 뒤로 물러나는 끝과 가장 가까운 끝, back·foot: 앞에 선 2D 몸의 판이 그 몸보다 뒤로·발밑으로 나가는 만큼, push: 보스 뒤에 선 몹의 곧은 판을 영웅에게서 더 물리는 만큼, rate: 옮겨 가는 빠르기
+const ORDER9=Object.freeze({gap:.06,body:.4,wall:.04,far:2.2,wide:2.3,cap:1.1,min:.12,back:.05,foot:.1,push:.3,rate:9}),STAND=[],BOX9=[0,0,0,0],none9=()=>new T.Vector4(2,2,-2,-2);
 /** 이번 장면에 깊이를 적는 엔진의 2D 몸(2층에 카메라를 보고 선 판): 자리와 화면 네모(px) */
 function stands(cmds){STAND.length=0;for(let i=0;i<cmds.length;i++){const c=cmds[i];if(c?.spatialRole!=='body'||c.kind!=='image')continue;const o=c.owner,k=o&&o.kind;if(k!=='enemy'&&k!=='prop'&&k!=='hero'||!Number.isFinite(o.x+o.y)||(c.style?.globalAlpha??1)<.98||!boxed(c.points))continue;STAND.push({c,x:o.x,y:o.y,h:Number(o.renderHeight)||0,prop:k==='prop',hero:k==='hero',a:0});}}
 function boxed(p){if(!Array.isArray(p)||p.length<3)return false;const B=BOX9;B[0]=B[1]=Infinity;B[2]=B[3]=-Infinity;for(let i=0;i<p.length;i++){const q=p[i];if(!q||!Number.isFinite(q[0]+q[1]))return false;if(q[0]<B[0])B[0]=q[0];if(q[0]>B[2])B[2]=q[0];if(q[1]<B[1])B[1]=q[1];if(q[1]>B[3])B[3]=q[1];}return B[2]>B[0]&&B[3]>B[1];}
 const mine9=(L,s)=>L.rows9?.includes(s.c);
 /** 영웅 네모 안에서 보스를 잴 깊이 판: [영웅 뒤 몇 칸, 서 있는 정도(0 같은 깊이, 1 똑바로 선 몸과 나란히)] */
-function behind9(L,r,f,near,p){const O=ORDER9,px=Number(p.x),py=Number(p.y),cap=Math.min(O.cap,Math.max(HERO9.back,near)),gap=(x,y)=>(x-px)*f.x+(y-py)*f.z,side=(x,y)=>Math.abs((y-py)*f.x-(x-px)*f.z),rear=(x,y)=>(x-L.x)*f.x+(y-L.y)*f.z>0;let lim=Infinity,tall=Infinity;
- for(const s of STAND){if(mine9(L,s))continue;const g=gap(s.x,s.y);if(g>0&&g<HERO9.back+O.gap+.01&&side(s.x,s.y)<HERO9.wide+O.wide&&(s.prop||rear(s.x,s.y))&&!(s.hero&&Math.hypot(s.x-px,s.y-py)<.05))lim=Math.min(lim,g-O.gap);}
+function behind9(L,r,f,near,p){const O=ORDER9,px=Number(p.x),py=Number(p.y),cap=Math.min(O.cap,Math.max(HERO9.back,near)),gap=(x,y)=>(x-px)*f.x+(y-py)*f.z,lat=(x,y)=>(y-py)*f.x-(x-px)*f.z,side=(x,y)=>Math.abs(lat(x,y)),rear=(x,y)=>(x-L.x)*f.x+(y-L.y)*f.z>0;let lim=Infinity,tall=Infinity;
+ for(const s of STAND){if(mine9(L,s)||side(s.x,s.y)>=HERO9.wide+O.wide||!s.prop&&!rear(s.x,s.y)||s.hero&&Math.hypot(s.x-px,s.y-py)<.05)continue;const q=s.c.owner.r83DoorPlane;
+  if(!q){const g=gap(s.x,s.y);if(g>0&&g<HERO9.back+O.gap+.01)lim=Math.min(lim,g-O.gap);continue;}
+  // 곧게 선 판(R1689 가 영웅 바로 뒤로 당긴 몹, 벽을 따라 선 가구): 보스도 곧은 판으로 재고, 몹의 판은 보스 판 바로 뒤로 물린다(제 발 자리보다 더 물리지는 않는다)
+  const a=gap(q.ax,q.ay),b=gap(q.bx,q.by),u=lat(q.ax,q.ay),v=lat(q.bx,q.by),at=t=>a+(b-a)*(Math.abs(v-u)<1e-6?0:Math.max(0,Math.min(1,(t-u)/(v-u))));let g=Infinity;const c=lat(L.x,L.y);for(const t of [0,c,c-.9,c+.9]){const z=at(t);if(z>0)g=Math.min(g,z);}if(!(g<O.far))continue;
+  if(!s.prop&&!q.r2604){const k=Math.min(gap(s.x,s.y),g+O.push)-g;if(k>0){s.c.owner.r83DoorPlane={ax:q.ax+f.x*k,ay:q.ay+f.z*k,bx:q.bx+f.x*k,by:q.by+f.z*k,r2604:true};g+=k;}}
+  tall=Math.min(tall,g-O.gap);}
  let near9=null;try{for(const e of room.enemies){if(!e||String(e.id)===L.eid||!Number.isFinite(e.x+e.y))continue;const g=gap(e.x,e.y);if(g>0&&g<O.far&&rear(e.x,e.y)&&side(e.x,e.y)<O.wide)(near9||(near9=new Map())).set(String(e.id),g);}}catch(_){}
  if(near9)for(const o of r.scene.children){const i=o.visible?o.name.indexOf('mob3d:'):-1,g=i>0?near9.get(o.name.slice(i+6)):undefined;if(g!==undefined)tall=Math.min(tall,g-O.body);}
  const w=L.wl||(L.wl={x:NaN,y:NaN,n:0,g:Infinity});if(!(Math.hypot(px-w.x,py-w.y)<.06)||++w.n>12){w.x=px;w.y=py;w.n=0;w.g=Infinity;try{if(typeof explorationBlocked==='function')look:for(let g=.25;g<=2;g+=.25)for(const b of [0,-.9,.9])if(explorationBlocked(px+f.x*g-f.z*b,py+f.z*g+f.x*b,.05)){w.g=g-.25-O.wall;break look;}}catch(_){w.g=Infinity;}}
@@ -743,7 +748,7 @@ function behind9(L,r,f,near,p){const O=ORDER9,px=Number(p.x),py=Number(p.y),cap=
 function front9(L,r,cam,W){const O=ORDER9,B=L.mb;for(const b of B)b.set(2,2,-2,-2);if(!STAND.length)return false;const V=CV.h||(CV.h=[0,1,2,3].map(()=>new T.Vector3())),f=V[0].set(0,0,-1).applyQuaternion(CV.q);f.y=0;f.normalize();
  const H=r.projection.height,wide=H*(cam.right-cam.left)/(cam.top-cam.bottom),pick=[null,null];if(!(H>0&&wide>0))return false;
  for(const s of STAND){if(s.prop||mine9(L,s)||s.hero)continue;const m=-((s.x-L.x)*f.x+(s.y-L.y)*f.z);if(!(m>0))continue;const a=Math.abs((s.y-L.y)*f.x-(s.x-L.x)*f.z);if(pick[1]&&a>=pick[1].a||a>W*.5+4||!boxed(s.c.points)||a>W*.5+(BOX9[2]-BOX9[0])*(cam.right-cam.left)/(cam.zoom||1)/wide*.5)continue;s.a=a;if(!pick[0]||a<pick[0].a){pick[1]=pick[0];pick[0]=s;}else if(!pick[1]||a<pick[1].a)pick[1]=s;}
- let n=0;for(const s of pick){if(!s)continue;boxed(s.c.points);const at=(v,back,h)=>v.set(s.x+f.x*back,s.h+h,s.y+f.z*back).project(cam),z=v=>v.z*.5+.5,d=z(at(V[1],O.back,0)),y=at(V[2],0,-O.foot).y,g=at(V[3],-1,-O.foot),k=(z(at(V[1],0,-O.foot))-z(g))/(y-g.y);if(![d,y,k].every(Number.isFinite))continue;L.mz[n].set(d,y,k,0);B[n++].set(BOX9[0]/wide*2-1,1-BOX9[3]/H*2,BOX9[2]/wide*2-1,1-BOX9[1]/H*2);}
+ let n=0;for(const s of pick){if(!s)continue;boxed(s.c.points);const q=s.c.owner.r83DoorPlane,X=q?(q.ax+q.bx)/2:s.x,Y=q?(q.ay+q.by)/2:s.y,at=(v,back,h)=>v.set(X+f.x*back,s.h+h,Y+f.z*back).project(cam),z=v=>v.z*.5+.5,e=at(V[1],O.back,q?-O.foot:0),d=z(e),t=at(V[2],O.back,1-O.foot),w=q?(d-z(t))/(t.y-e.y):0,y=q?e.y:at(V[2],0,-O.foot).y,c=at(V[3],0,-O.foot),cy=c.y,cz=z(c),g=at(V[3],-1,-O.foot),k=(cz-z(g))/(cy-g.y);if(![d,y,k,w].every(Number.isFinite))continue;L.mz[n].set(d,y,k,w);B[n++].set(BOX9[0]/wide*2-1,1-BOX9[3]/H*2,BOX9[2]/wide*2-1,1-BOX9[1]/H*2);}
  return n>0;}
 /** 이 보스를 깊이로 재야 하나(영웅이나 다른 몸이 앞에 섰나) */
 function order9(L,r,cam,W,dt){const h=ahead9(L,r,cam,dt),m=front9(L,r,cam,W);if(!h)L.hb.set(2,2,-2,-2);return h||m;}
