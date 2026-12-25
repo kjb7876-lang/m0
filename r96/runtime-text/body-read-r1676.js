@@ -13,7 +13,7 @@
 if(typeof window==='undefined'||window.__STORYWORLD_BODY_READ_R1676__)return;
 const REV='R1676-body-read-1',KEY='storyworld.r1676.bodyRead',NX=6,NY=8,M=16,BUDGET=8,GUESS=.35,PEAK=.1,FADE=.16,REARM=.35,TRIM=.2,TOUCH=.1,fin=Number.isFinite;
 let on=true;try{on=localStorage.getItem(KEY)!=='off';}catch(_){}
-const stats={frames:0,bodies:0,limited:0,softened:0,veiled:0,maps:0,errors:0};let lastError=null;const fail=e=>{stats.errors++;lastError=String(e?.stack||e?.message||e).slice(0,240);};
+const stats={frames:0,bodies:0,limited:0,softened:0,maps:0,errors:0};let veiled=0;let lastError=null;const fail=e=>{stats.errors++;lastError=String(e?.stack||e?.message||e).slice(0,240);};
 const level=()=>{try{const v=+window.__STORYWORLD_HIT_TRANSLUCENT_R1271__?.level?.();return fin(v)&&v>0?Math.min(1,v):.666;}catch(_){return .666;}};
 
 // 그림 칸이 실제로 불투명한 곳(16×16). 한 장면에 새로 재는 것은 BUDGET 개까지, 아직 못 잰 칸은 GUESS
@@ -46,7 +46,7 @@ function owners(cmds,classify){const E=[],R=(()=>{try{return typeof room==='obje
 const POINTS=NX*NY,PX=new Float64Array(POINTS),PY=new Float64Array(POINTS),Q=new Float64Array(POINTS);let A=new Float32Array(POINTS*64);
 const covered=N=>{let s=0;for(let n=0;n<N;n++)s+=1-Q[n];return s/N;};
 function limit(cmds,o={}){if(!on||!Array.isArray(cmds)||!cmds.length)return 0;const classify=typeof o.classify==='function'?o.classify:()=>null,ageOf=typeof o.ageOf==='function'?o.ageOf:()=>NaN,t=fin(o.t)?o.t:0;budget=BUDGET;
- try{const F=[];for(let i=0;i<cmds.length;i++){const c=cmds[i],w=c?.owner;if(!w||c.kind!=='image'||w.groundAligned===true||w.r350&&w.kind!=='scene'&&w.kind!=='effect'||typeof w.id==='string'&&w.id.startsWith('r350'))continue;const a=fin(c.style?.globalAlpha)?c.style.globalAlpha:1;if(!c.style||a<=.02)continue;const cat=classify(c);if(cat===null||cat===undefined||cat==='danger')continue;const f=frame(c,a,i);if(f)F.push(f);}
+ try{const F=[];for(let i=0;i<cmds.length;i++){const c=cmds[i],w=c?.owner;if(!w||c.kind!=='image'||w.groundAligned===true||w.r350&&!(w.r1034Ink||w.r945Sweep||w.r945Orchid)||typeof w.id==='string'&&w.id.startsWith('r350'))continue;const a=fin(c.style?.globalAlpha)?c.style.globalAlpha:1;if(!c.style||a<=.02)continue;const cat=classify(c);if(cat===null||cat===undefined||cat==='danger')continue;const f=frame(c,a,i);if(f)F.push(f);}
   if(F.length<2)return 0;stats.frames++;const X=level(),B=owners(cmds,classify);if(!B.length)return 0;
   const L=[],rows=[];
   for(let m=0;m<B.length;m++){const b=B[m],bf=b.f,{x0,x1,y0,y1}=bf,w=x1-x0,h=y1-y0;L.length=rows.length=0;for(let j=0;j<F.length;j++){const f=F[j];if((f.order>bf.order||f.order===bf.order&&f.i>bf.i)&&f.x0<x1&&f.x1>x0&&f.y0<y1&&f.y1>y0)L.push(f);}
@@ -76,11 +76,11 @@ function echoes(cmds,classify,t){let any=false;for(let i=0;i<cmds.length&&!any;i
   const at=k=>{for(let n=0;n<N;n++)Q[n]=1;for(let j=0;j<L.length;j++){const m=1-(1-k)*L[j].part;for(let n=0;n<N;n++)Q[n]*=1-A[j*POINTS+n]*m;}return covered(N);},w8=winding(b.e),cap=w8?ECHO_WIND:ECHO,low=w8?ECHO_LOW_WIND:ECHO_LOW;
   let k=1;if(at(1)>cap+.005){let lo=low,hi=1;if(at(lo)>=cap)k=lo;else{for(let i=0;i<9;i++){const m=(lo+hi)/2;if(at(m)>cap)hi=m;else lo=m;}k=lo;}}
   /* 분신이 막 나타난 장면은 바로, 그 뒤로는 툭 바뀌지 않게 따라간다 */
-  const s=veil.get(b.e);if(s&&t>=s.t&&t-s.t<ECHO_GAP){const d=ECHO_RATE*(t-s.t);k=Math.max(s.k-d,Math.min(s.k+d,k));}veil.set(b.e,{k,t});if(k>.995)continue;stats.veiled++;for(const {f,part} of L)f.k=Math.min(f.k,1-(1-k)*part);}
+  const s=veil.get(b.e);if(s&&t>=s.t&&t-s.t<ECHO_GAP){const d=ECHO_RATE*(t-s.t);k=Math.max(s.k-d,Math.min(s.k+d,k));}veil.set(b.e,{k,t});if(k>.995)continue;veiled++;for(const {f,part} of L)f.k=Math.min(f.k,1-(1-k)*part);}
  let n=0;for(const f of F)if(f.k<.995){f.c.style={...f.c.style,globalAlpha:f.a*f.k};n++;}return n;}
 function limitAll(cmds,o={}){const n=limit(cmds,o);if(!on||!Array.isArray(cmds))return n;try{return n+echoes(cmds,typeof o.classify==='function'?o.classify:()=>null,fin(o.t)?o.t:0);}catch(e){fail(e);return n;}}
 // 옅은 몸: 몸 그림의 평균 밝기가 .5 를 넘는 몹(옆걸음 시트 355장을 재어 고름, 보통은 .29). 엔진의 1.8배 번쩍임이 걸리면 새하얗게 타서 글씨·먹선이 사라지므로 hit-impact-r1553 이 그리는 동안만 그 번쩍임을 뺀다
 const PALE=['백의 구속자','제출되지 못한 문장','아르벨리아를 묶은 변조 명령','중립초원 슬라임','칠판을 벗어난 글씨','종이 형상','격리실 감염 의료인','장미이슬 슬라임','백색 정장의 호텔 그룹 회장','종이 왕','병원 심부의 집도의','SUPER EGO 절개결정','눈보라 속 여우 악마','보라검천사'],known=new Map();
 function pale(e){const n=e?.name;if(!on||typeof n!=='string'||!n)return false;let v=known.get(n);if(v===undefined){if(known.size>500)known.clear();known.set(n,v=PALE.some(p=>n===p||n.startsWith(p+' ')));}return v;}/* 우두머리·증원은 이름 뒤에 붙는다 */
-window.__STORYWORLD_BODY_READ_R1676__=Object.freeze({revision:REV,limit:limitAll,pale,paleNames:Object.freeze([...PALE]),set:v=>{on=!!v;try{localStorage.setItem(KEY,on?'on':'off');}catch(_){}return on;},inspect:()=>({on,stats:{...stats},lastError})});
+window.__STORYWORLD_BODY_READ_R1676__=Object.freeze({revision:REV,veiled:()=>veiled,limit:limitAll,pale,paleNames:Object.freeze([...PALE]),set:v=>{on=!!v;try{localStorage.setItem(KEY,on?'on':'off');}catch(_){}return on;},inspect:()=>({on,stats:{...stats},lastError})});
 })();

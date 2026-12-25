@@ -36,6 +36,8 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),num=(v,d=0)=>Number.isFinite(v)?v
 function save(){try{localStorage.setItem(KEY,JSON.stringify(prefs));}catch(_){}}
 function set(p){if(p&&typeof p==='object'){let ch=false;if(MODES.includes(p.mode)&&p.mode!==prefs.mode){prefs.mode=p.mode;ch=true;}if(typeof p.style==='string'&&STYLE_IDS.includes(p.style)&&p.style!==prefs.style){prefs.style=p.style;ch=true;}if(ch){save();scanSig=NaN;applyStyle();}}label();return {...prefs};}
 function wants(zoneId,layer){if(disposed||prefs.mode==='off'||typeof zoneId!=='string'||!zoneId)return false;if(prefs.mode==='all')return true;return layer==='STORY'&&ZONES.includes(zoneId);}
+const PAINTED=.4,EAST=.7,KEEP=[...ZONES,'u204'];// 동양 몽세 두 곳은 먹빛이 제 빛깔이고, 시스템의 거부권(u204)은 .4 에서 초록 기운이 사라져 이웃과 구별되지 않는다
+function strength(r){try{const S=window.__STORYWORLD_STORY_SET_R1740__;if(r&&S?.specOf?.(r)&&S.data?.look?.[S.keyOf(r)])return KEEP.includes(r.id)?EAST:PAINTED;}catch(_){}return 1;}
 // 성능 단계(R1043 1~7, 휴대폰 기본은 'auto'): 5 이상만 전체, 나머지는 종이 결만.
 function level(step){const s=typeof step==='number'&&Number.isFinite(step)?step:0;return s>=5?'full':s>=1&&s<=2?'off':'paper';}
 // 휴대폰 '자동' 은 R1023 이 지금 고른 단계(tier 0~3 → 2~5단계)로 읽는다.
@@ -88,8 +90,6 @@ const CALL='\n#define r1055Ink(c) r1055Wash(c)\ngl_FragColor.rgb=r1055Ink(gl_Fra
 // 지역 빛깔(R1740): 꾸민 지역이 고른 옅은 물감 한 겹. 먹빛 계산이 끝난 뒤에 곱해야 색이 남는다(앞에 곱하면 먹빛이 회갈색으로 되돌린다). 표에 없는 지역은 1.
 const HUE1=Object.freeze([1,1,1]);
 function hue(){let h=null;try{h=window.__STORYWORLD_STORY_SET_R1740__?.hue?.();}catch(e){fail(e);}return Array.isArray(h)&&h.length===3?h.map(v=>clamp(num(v,1),.5,1.7)):HUE1;}
-const PAINTED=.4,EAST=.7,KEEP=[...ZONES,'u204'];// 동양 몽세 두 곳은 먹빛이 제 빛깔이고, 시스템의 거부권(u204)은 .4 에서 초록 기운이 사라져 이웃과 구별되지 않는다
-function strength(r){try{const S=window.__STORYWORLD_STORY_SET_R1740__;if(r&&S?.specOf?.(r)&&S.data?.look?.[S.keyOf(r)])return KEEP.includes(r.id)?EAST:PAINTED;}catch(_){}return 1;}
 let U=null;
 const vec=(T,n,a)=>{const C=n===2?T?.Vector2:n===3?T?.Vector3:T?.Vector4;if(C)return new C(...a);const o={x:a[0],y:a[1],z:a[2],w:a[3],set(...v){this.x=v[0];this.y=v[1];this.z=v[2];this.w=v[3];return this;}};return o;};
 function uniforms(T){if(U)return U;const u=uniformsFor(prefs.style);

@@ -92984,8 +92984,8 @@
     },
     {
       "path": "body-read-r1676.js",
-      "bytes": 14062,
-      "sha256": "883cd1a5672f1364332210eae54e64e4bf5424fa969dc32f56d50ffc364b3040"
+      "bytes": 14083,
+      "sha256": "dc864f0ac8712d7ae71703e960136464a2ecf7498b55f4c0ae4fbcc3d5b5c144"
     },
     {
       "path": "boot-lean-r1038.js",
@@ -94930,7 +94930,7 @@
     {
       "path": "ink-wash-r1055.js",
       "bytes": 22022,
-      "sha256": "724222505463694ba080974457103ae1aab5895a4bee8983ea1d8ee94f32a430"
+      "sha256": "37f1e34aa8b7b52e0879e6070289b6d4f1d4741ab12b6ac111e9ae77f457405b"
     },
     {
       "path": "intro-r140.js",
@@ -97204,7 +97204,7 @@
     }
   ],
   "fileCount": 19440,
-  "totalBytes": 2648505529,
+  "totalBytes": 2648505550,
   "webHTMLSha256": "6680c297ae2934b6947fe1d96db8507c34e41a8298ea52a292b014972cf845a1",
   "largest": [
     {
