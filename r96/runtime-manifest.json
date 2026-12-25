@@ -97219,8 +97219,8 @@
     },
     {
       "path": "hero-motion-r1600.js",
-      "bytes": 37882,
-      "sha256": "c9220ad8bd4c2370ec03c2dbb1dfa101ae55e1fe834fc139a591e8f525f7fe5e"
+      "bytes": 38037,
+      "sha256": "5d99af1f05ba6645a729af3fc07325a1583af5203d121eac05596cb6bbea4079"
     },
     {
       "path": "hero-motion-r895.js",
@@ -97249,8 +97249,8 @@
     },
     {
       "path": "hero-rig-r1600.js",
-      "bytes": 142486,
-      "sha256": "36ce13170240e1260baa3f6f901854d937e01f207fda76a2c023291ab7a48fef"
+      "bytes": 142701,
+      "sha256": "2f971c3211fd8381f9dbba2e76bb494b3dc0e476f3de5e1cbff4e00cff48b903"
     },
     {
       "path": "hero-row-r1106.js",
@@ -97294,8 +97294,8 @@
     },
     {
       "path": "hero-sword-combo-3d-r1347.js",
-      "bytes": 51927,
-      "sha256": "ce0d4d748fbf2818cc68258b9346e601fad69526ac8d5e18df695bf3d281fa12"
+      "bytes": 53343,
+      "sha256": "6242e1a50f2fedc97e0dd811e2ec606ab516143f278d618b5dc0a0d52af37454"
     },
     {
       "path": "hero-threads-r174.js",
@@ -97814,8 +97814,8 @@
     },
     {
       "path": "michaela-wand-ink-r2577.js",
-      "bytes": 4799,
-      "sha256": "178c3865e785d03c5599b64b702ba1d5e921545bfec24ef530df89bc840ee62f"
+      "bytes": 5036,
+      "sha256": "4b0f249b40469c74393385dcef4ea558e3fc67620bc4ac9ca46afb27b711dafd"
     },
     {
       "path": "midboss-puppet-r981.js",
@@ -99934,7 +99934,7 @@
     }
   ],
   "fileCount": 19986,
-  "totalBytes": 2816708793,
+  "totalBytes": 2816710816,
   "webHTMLSha256": "a798e9b9d0ea9dec3ffd0ce306377465b436710a6cbfaf3d677878b1893f738c",
   "largest": [
     {

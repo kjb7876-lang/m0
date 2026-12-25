@@ -166,9 +166,13 @@ function body(hero,m,t){const z={hipYaw:0,chestYaw:0,fwd:0,drop:0,footF:0,lift:0
 function nextMove(prev,now,hero){const go=!!prev&&prev.hero===hero&&Number.isFinite(now)&&Number.isFinite(prev.at)&&now-prev.at>=0&&now-prev.at<=GAP;
  return {hero,at:Number.isFinite(now)?now:(prev?.at??0),idx:go?(prev.idx+1)%MOVES.length:0};}
 // 공격 진행도 읽기: hwando-3d-r1302.js action() 과 같은 규칙(그 파일은 해시 고정이라 값을 내놓지 않음).
-function tracker(){let atkT=-1,lastAtk=0,last=NaN;
- return {feed(now,a,moving){a=num(a,0);now=num(now,Number.isFinite(last)?last:0);const dt=Number.isFinite(last)?clamp(now-last,0,.1):0;last=now;let start=false;
-  if(a>lastAtk+1e-4&&(atkT<0||atkT>ATK_SEC*.7)){atkT=0;start=true;}lastAtk=a;if(a>0&&atkT<0){atkT=0;start=true;}
+// R2579: 누름 표(타격 맞춤 R1552 의 swing: 누른 때 at, 닿을 때까지 lead)를 함께 주면 그 박자를 그대로 따른다 — 누를 때마다 바로 다음 동작을 시작하고, 닿는 때에 벤 자리(strikeOf)에 온다.
+//  앞 베기가 .35초를 넘겨야 다음을 시작하던 옛 규칙은 공격 간격이 .35초 가까이로 줄면 누름을 놓쳐, 피해가 들어간 뒤에야 칼이 돌았다. 표가 없으면(군무·협동·맞춤 끔) 옛 규칙 그대로.
+function tracker(){let atkT=-1,lastAtk=0,last=NaN,beat=NaN,lead=0;
+ return {feed(now,a,moving,press,strikeOf){a=num(a,0);now=num(now,Number.isFinite(last)?last:0);const dt=Number.isFinite(last)?clamp(now-last,0,.1):0;last=now;let start=false;
+  const el=press&&press.lead>0?now-press.at:NaN;if(el>=0&&el<.3&&press.at!==beat){beat=press.at;lead=press.lead;atkT=el;lastAtk=a;start=true;}
+  else{if(lead&&atkT>=0&&now>=beat)atkT=now-beat;if(a>lastAtk+1e-4&&(atkT<0||atkT>ATK_SEC*.7)){atkT=0;lead=0;start=true;}lastAtk=a;if(a>0&&atkT<0){atkT=0;lead=0;start=true;}}
+  if(lead){const S=strikeOf?.(start)??.5,t=atkT<lead?atkT/lead*S:S+(atkT-lead)/ATK_SEC;if(atkT>=0&&t<1&&!(moving&&a<=0))return {active:true,start,t,sync:true};atkT=-1;lead=0;return {active:false,start:false,t:0};}
   let active=false,t=0;if(atkT>=0&&atkT<ATK_SEC&&!(moving&&a<=0)){active=true;t=atkT/ATK_SEC;atkT+=dt;}else{atkT=-1;start=false;}
   return {active,start,t};}};}
 
@@ -291,10 +295,11 @@ function spread(s,grip,lim){const cam=host()?.camera,tn=tipNode(s);if(!cam||!tn)
  setMount(s,new T.Quaternion().setFromUnitVectors(D0,D).multiply(s.mount.getWorldQuaternion(new T.Quaternion())),grip);stats.spread=(stats.spread|0)+1;return t/DEG;}
 function setMount(s,wq,grip){const m=s.mount,par=m.parent;par.getWorldQuaternion(Q(22));m.quaternion.copy(Q(22).invert().multiply(wq));m.updateMatrixWorld(true);
  const off=m.localToWorld(V(34).copy(s.gripLocal)).sub(m.getWorldPosition(V(35)));m.position.copy(par.worldToLocal(V(36).copy(grip).sub(off)));m.updateMatrixWorld(true);}
+const pressed=()=>{try{return window.__STORYWORLD_HIT_SYNC_R1552__?.swing()||null;}catch(_){return null;}};/* 지금 누른 기본 공격(없거나 맞춤을 껐으면 null) */
 function pose(s,api,info,now){
- const tr=track[s.id]||(track[s.id]=tracker());const pl=hero();const r=tr.feed(now,+pl?.attackAnim||0,!!pl?.moving);
+ const tr=track[s.id]||(track[s.id]=tracker());const pl=hero();const sw=pressed(),r=tr.feed(now,+pl?.attackAnim||0,!!pl?.moving,sw&&sw.hero===s.id?sw:null,go=>MOVES[(go?nextMove(combo[s.id],now,s.id):combo[s.id])?.idx??0].strike);
  if(r.start){combo[s.id]=nextMove(combo[s.id],now,s.id);stats.starts++;}
- const w8=info.weights||{},tot=num(w8.idle,0)+num(w8.walk,0)+num(w8.attack,0),wa=tot>1e-6?num(w8.attack,0)/tot:0;
+ const w8=info.weights||{},tot=num(w8.idle,0)+num(w8.walk,0)+num(w8.attack,0),wa=r.sync?1/* 밑에 깔린 클립(R1302)은 옛 규칙으로 한두 장면 늦게 시작하거나 쉬기도 한다 → 누름 표를 따르는 동안은 기다리지 않는다 */:tot>1e-6?num(w8.attack,0)/tot:0;
  if(forced){r.active=true;r.t=forced.t;}
  if(!r.active||!(wa>1e-3)){s.frz=null;curT[s.id]=null;stats.last[s.id]={w:0,move:null};return;}
  const idx=forced?forced.idx:combo[s.id]?.idx??0,sp=sample(s.id,idx,r.t);const w=clamp(wa*sp.env,0,1);curT[s.id]={idx,t:r.t};if(!(w>1e-3)){stats.last[s.id]={w:0,move:sp.move,t:+r.t.toFixed(3)};return;}
