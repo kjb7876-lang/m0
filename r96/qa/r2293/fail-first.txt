@@ -1,0 +1,226 @@
+FAIL 파일이 있다
+FAIL 문법 :: SyntaxError: Unexpected end of input
+FAIL 스크립트 줄이 정확히 하나, 한 줄에 하나만
+FAIL 한지 창·첫 화면·영웅 선택보다 뒤에 읽힌다
+FAIL 공개판 확인 목록에 있다
+FAIL 자동 검사에 들어 있다
+FAIL 실행 목록에 js 와 자산이 있다
+ok   자산 목록 8개 이상
+ok   자산 해시가 목록과 같다
+ok   자산 합계 600KB 이하
+ok   글꼴 허락 글(OFL)이 함께 있다
+FAIL 새 단축키를 붙이지 않는다
+FAIL 단추·입력·창을 display:none 으로 숨기지 않는다
+FAIL #panel 자체의 display 에 !important 를 쓰지 않는다(777 비밀 칸 숨김 보호)
+FAIL 화면 글씨 흐림(backdrop blur)을 쓰지 않는다
+FAIL 끄는 길이 있다
+ok   다른 모드를 권하는 글이 없다
+FAIL 붓글씨 글꼴에 창 제목 한글이 모두 있다(165자) :: 고유장비와기억조각패시브스킬미카엘라의처방확률발동영웅배치쪽지모음열린윤서하진료록은남아있습니다이선명해집정화코어가부졌끊겼얼마나깊버틸까요누구으로합일몽세필수그림을읽못했사걷는거점에변경계제단를강역작과행환설불러오인자산용실전체검프파만들생성완포저초소판새운여할상태투술형드적보않때잇중끝없협왔참연결함께난도택안삭슬롯터게임문재
+
+R2293 cpu 5/18
+
+ok   첫 화면은 고른 붓글씨 모습 그대로(새 가장자리를 씌우지 않음)
+ok   무한생존 난이도 창이 열린다
+FAIL 무한생존 난이도: 앞뒤 화면과 같은 어두운 붓글씨 :: {"dark":false,"font":"\"Malgun Gothic\"","n":4,"det":[0]}
+FAIL 접는 줄에 여백이 있다 :: [0]
+FAIL menu 뜯긴 한지 가장자리와 닥종이 바탕 :: [false,false]
+FAIL menu 제목이 붓글씨 :: Nanum Myeongjo 24
+FAIL menu 본문이 명조(고딕 섞임 없음) :: ["BUTTON \"Malgun Gothic\", \"Ap","menuClose \"Malgun Gothic\", \"Ap","BUTTON \"Malgun Gothic\", \"Ap","BUTTON \"Malgun Gothic\", \"Ap","BUTTON \"Malgun Gothic\", \"Ap"]
+ok   menu 읽히는 대비(4.5 이상)
+ok   menu 옆으로 넘치지 않음
+ok   menu 잘린 단추 글 없음
+ok   menu 화면 안에 들어옴
+ok   menu 끝까지 내려도 제목·닫기가 남음
+FAIL menu 너무 작은 글씨 없음(12px 안팎) :: ["6개 11","4개 11","5개 11","4개 11","3개 11"]
+FAIL settings 뜯긴 한지 가장자리와 닥종이 바탕 :: [false,false]
+FAIL settings 제목이 붓글씨 :: Nanum Myeongjo 24
+FAIL settings 본문이 명조(고딕 섞임 없음) :: ["settingsClose \"Malgun Gothic\", \"Ap","SPAN \"Malgun Gothic\", \"Ap","H3 \"Malgun Gothic\", \"Ap","B \"Malgun Gothic\", \"Ap","SPAN \"Malgun Gothic\", \"Ap"]
+ok   settings 읽히는 대비(4.5 이상)
+ok   settings 옆으로 넘치지 않음
+ok   settings 잘린 단추 글 없음
+ok   settings 화면 안에 들어옴
+FAIL settings 끝까지 내려도 제목·닫기가 남음 :: [false,false,1963]
+FAIL settings 너무 작은 글씨 없음(12px 안팎) :: ["직접 11","직접 11","Q 키 11","직접 11","자동 11"]
+FAIL world 뜯긴 한지 가장자리와 닥종이 바탕 :: [false,false]
+FAIL world 제목이 붓글씨 :: Nanum Myeongjo 24
+FAIL world 본문이 명조(고딕 섞임 없음) :: ["H3 \"Malgun Gothic\", \"Ap","P \"Malgun Gothic\", \"Ap","H3 \"Malgun Gothic\", \"Ap","small \"Malgun Gothic\", \"Ap","revisitCancel \"Malgun Gothic\", \"Ap"]
+ok   world 읽히는 대비(4.5 이상)
+ok   world 옆으로 넘치지 않음
+ok   world 잘린 단추 글 없음
+ok   world 화면 안에 들어옴
+FAIL world 끝까지 내려도 제목·닫기가 남음 :: [false,false,2234]
+FAIL world 너무 작은 글씨 없음(12px 안팎) :: ["마수궁 피난 거점 11","현재 위치동 악마화 나무의 정원 9","악마화 나무의 정원 11","열림 · 이동 가능서 마수궁 피난 거 9","잠김 · 악마화 나무의 정원의 서사를 9"]
+FAIL upgrades 뜯긴 한지 가장자리와 닥종이 바탕 :: [false,false]
+FAIL upgrades 제목이 붓글씨 :: Nanum Myeongjo 24
+FAIL upgrades 본문이 명조(고딕 섞임 없음) :: ["BUTTON \"Malgun Gothic\", \"Ap","r62PassiveClose \"Malgun Gothic\", \"Ap","SUMMARY \"Malgun Gothic\", \"Ap","spiritBeastPassiveInfo \"Malgun Gothic\", \"Ap","B \"Malgun Gothic\", \"Ap"]
+ok   upgrades 읽히는 대비(4.5 이상)
+ok   upgrades 옆으로 넘치지 않음
+ok   upgrades 잘린 단추 글 없음
+ok   upgrades 화면 안에 들어옴
+FAIL upgrades 끝까지 내려도 제목·닫기가 남음 :: [false,false,983]
+FAIL upgrades 너무 작은 글씨 없음(12px 안팎) :: ["0 / 4 배움 10.8333","아직 배우지 못해 쓸 수 없습니다. 11","잠김 11","🔒 레벨 2 해금 (지금 레벨 1) 11","아직 배우지 못해 쓸 수 없습니다. 11"]
+FAIL journal 뜯긴 한지 가장자리와 닥종이 바탕 :: [false,false]
+FAIL journal 제목이 붓글씨 :: Nanum Myeongjo 24
+FAIL journal 본문이 명조(고딕 섞임 없음) :: ["BUTTON \"Malgun Gothic\", \"Ap","journalClose \"Malgun Gothic\", \"Ap","small \"Malgun Gothic\", \"Ap","journalAll \"Malgun Gothic\", \"Ap","r169BookBtn \"Malgun Gothic\", \"Ap"]
+ok   journal 읽히는 대비(4.5 이상)
+ok   journal 옆으로 넘치지 않음
+ok   journal 잘린 단추 글 없음
+ok   journal 화면 안에 들어옴
+ok   journal 끝까지 내려도 제목·닫기가 남음
+ok   journal 너무 작은 글씨 없음(12px 안팎)
+FAIL help 뜯긴 한지 가장자리와 닥종이 바탕 :: [false,false]
+FAIL help 제목이 붓글씨 :: Nanum Myeongjo 24
+FAIL help 본문이 명조(고딕 섞임 없음) :: ["BUTTON \"Malgun Gothic\", \"Ap","helpClose \"Malgun Gothic\", \"Ap","B \"Malgun Gothic\", \"Ap","SPAN \"Malgun Gothic\", \"Ap","B \"Malgun Gothic\", \"Ap"]
+ok   help 읽히는 대비(4.5 이상)
+ok   help 옆으로 넘치지 않음
+ok   help 잘린 단추 글 없음
+ok   help 화면 안에 들어옴
+ok   help 끝까지 내려도 제목·닫기가 남음
+ok   help 너무 작은 글씨 없음(12px 안팎)
+FAIL gear 뜯긴 한지 가장자리와 닥종이 바탕 :: [false,false]
+FAIL gear 제목이 붓글씨 :: Nanum Myeongjo 24
+FAIL gear 본문이 명조(고딕 섞임 없음) :: ["r1032Close \"Malgun Gothic\", \"Ap","small \"Malgun Gothic\", \"Ap","B \"Malgun Gothic\", \"Ap","B \"Malgun Gothic\", \"Ap","lv \"Malgun Gothic\", \"Ap"]
+ok   gear 읽히는 대비(4.5 이상)
+ok   gear 옆으로 넘치지 않음
+ok   gear 잘린 단추 글 없음
+ok   gear 화면 안에 들어옴
+ok   gear 끝까지 내려도 제목·닫기가 남음
+ok   gear 너무 작은 글씨 없음(12px 안팎)
+FAIL passive 뜯긴 한지 가장자리와 닥종이 바탕 :: [false,false]
+FAIL passive 제목이 붓글씨 :: Nanum Myeongjo 24
+FAIL passive 본문이 명조(고딕 섞임 없음) :: ["r1032Close \"Malgun Gothic\", \"Ap","B \"Malgun Gothic\", \"Ap","SPAN \"Malgun Gothic\", \"Ap","EM \"Malgun Gothic\", \"Ap","B \"Malgun Gothic\", \"Ap"]
+ok   passive 읽히는 대비(4.5 이상)
+ok   passive 옆으로 넘치지 않음
+ok   passive 잘린 단추 글 없음
+ok   passive 화면 안에 들어옴
+ok   passive 끝까지 내려도 제목·닫기가 남음
+ok   passive 너무 작은 글씨 없음(12px 안팎)
+ok   창이 열리면 무한생존 윗줄이 비치지 않음
+FAIL region 뜯긴 한지 가장자리와 닥종이 바탕 :: [false,false]
+FAIL region 제목이 붓글씨 :: Nanum Myeongjo 24
+FAIL region 본문이 명조(고딕 섞임 없음) :: ["BUTTON \"Malgun Gothic\", \"Ap","P \"Malgun Gothic\", \"Ap","small \"Malgun Gothic\", \"Ap","small \"Malgun Gothic\", \"Ap","regionMap \"Malgun Gothic\", \"Ap"]
+ok   region 읽히는 대비(4.5 이상)
+ok   region 옆으로 넘치지 않음
+ok   region 잘린 단추 글 없음
+ok   region 화면 안에 들어옴
+ok   region 끝까지 내려도 제목·닫기가 남음
+ok   region 너무 작은 글씨 없음(12px 안팎)
+FAIL 영웅 배치 뜯긴 한지 가장자리와 닥종이 바탕 :: [false,false]
+FAIL 영웅 배치 제목이 붓글씨 :: Nanum Myeongjo 24
+FAIL 영웅 배치 본문이 명조(고딕 섞임 없음) :: ["small \"Malgun Gothic\", \"Ap","r720Cry \"Malgun Gothic\", \"Ap","r720Badge \"Malgun Gothic\", \"Ap","r720Spot \"Malgun Gothic\", \"Ap","small \"Malgun Gothic\", \"Ap"]
+ok   영웅 배치 읽히는 대비(4.5 이상)
+ok   영웅 배치 옆으로 넘치지 않음
+ok   영웅 배치 잘린 단추 글 없음
+ok   영웅 배치 화면 안에 들어옴
+FAIL 영웅 배치 끝까지 내려도 제목·닫기가 남음 :: [false,true,697]
+FAIL 영웅 배치 너무 작은 글씨 없음(12px 안팎) :: ["빈 슬롯 1 11","빈 슬롯 2 11","빈 슬롯 3 11","빈 슬롯 4 11","빈 슬롯 5 11"]
+ok   닫으면 윗줄이 돌아온다
+FAIL slots 뜯긴 한지 가장자리와 닥종이 바탕 :: [false,false]
+FAIL slots 제목이 붓글씨 :: Nanum Myeongjo 24
+FAIL slots 본문이 명조(고딕 섞임 없음) :: ["BUTTON \"Malgun Gothic\", \"Ap","slotsMessageR73 \"Malgun Gothic\", \"Ap","slotsBackR73 \"Malgun Gothic\", \"Ap"]
+ok   slots 읽히는 대비(4.5 이상)
+ok   slots 옆으로 넘치지 않음
+ok   slots 잘린 단추 글 없음
+ok   slots 화면 안에 들어옴
+ok   slots 끝까지 내려도 제목·닫기가 남음
+ok   slots 너무 작은 글씨 없음(12px 안팎)
+FAIL 메뉴: 지금 영웅 그림과 큰 붓글씨 목록이 한 화면에 :: {"art":0,"fs":14,"n":6,"fits":true}
+ok   메뉴: 접힌 묶음이 펼쳐지고 단추가 보인다
+FAIL 설정: 왼쪽 갈래로 바로 간다 :: {"n":0,"sw":13,"cn":154}
+FAIL 설정: 켜고 끄기가 스위치 모양 :: {"n":0,"sw":13,"cn":154}
+ok   설정: 스위치가 실제로 켜지고 꺼진다
+FAIL 지도: 제목이 맨 위, 지역 그림이 또렷한 크기 :: {"h":342.875,"ch":74.796875,"im":[98,98,98]}
+FAIL 지역 정보: 개발용 글(지역 ID·그림 경로)이 보이지 않음
+ok   지역 정보: 해금·길 안내는 남음
+FAIL 강화: 기술 그림이 먹 원판 위에 또렷
+FAIL 열두 번 열어도 덧붙인 것이 하나씩
+FAIL 끄기·켜기에서 단추가 하나도 사라지지 않고, 끄면 예전 모습 :: {"menu":true,"settings":true,"world":true,"gear":true}
+FAIL land menu 뜯긴 한지 가장자리와 닥종이 바탕 :: [false,false]
+FAIL land menu 제목이 붓글씨 :: Nanum Myeongjo 18
+FAIL land menu 본문이 명조(고딕 섞임 없음) :: ["BUTTON \"Malgun Gothic\", \"Ap","menuClose \"Malgun Gothic\", \"Ap","BUTTON \"Malgun Gothic\", \"Ap","BUTTON \"Malgun Gothic\", \"Ap","BUTTON \"Malgun Gothic\", \"Ap"]
+ok   land menu 읽히는 대비(4.5 이상)
+ok   land menu 옆으로 넘치지 않음
+ok   land menu 잘린 단추 글 없음
+ok   land menu 화면 안에 들어옴
+FAIL land menu 끝까지 내려도 제목·닫기가 남음 :: [false,false,88]
+FAIL land settings 뜯긴 한지 가장자리와 닥종이 바탕 :: [false,false]
+FAIL land settings 제목이 붓글씨 :: Nanum Myeongjo 18
+FAIL land settings 본문이 명조(고딕 섞임 없음) :: ["settingsClose \"Malgun Gothic\", \"Ap","SPAN \"Malgun Gothic\", \"Ap","H3 \"Malgun Gothic\", \"Ap","B \"Malgun Gothic\", \"Ap","SPAN \"Malgun Gothic\", \"Ap"]
+ok   land settings 읽히는 대비(4.5 이상)
+ok   land settings 옆으로 넘치지 않음
+ok   land settings 잘린 단추 글 없음
+ok   land settings 화면 안에 들어옴
+FAIL land settings 끝까지 내려도 제목·닫기가 남음 :: [false,false,2278]
+FAIL land world 뜯긴 한지 가장자리와 닥종이 바탕 :: [false,false]
+FAIL land world 제목이 붓글씨 :: Nanum Myeongjo 18
+FAIL land world 본문이 명조(고딕 섞임 없음) :: ["H3 \"Malgun Gothic\", \"Ap","P \"Malgun Gothic\", \"Ap","H3 \"Malgun Gothic\", \"Ap","small \"Malgun Gothic\", \"Ap","revisitCancel \"Malgun Gothic\", \"Ap"]
+ok   land world 읽히는 대비(4.5 이상)
+ok   land world 옆으로 넘치지 않음
+ok   land world 잘린 단추 글 없음
+ok   land world 화면 안에 들어옴
+FAIL land world 끝까지 내려도 제목·닫기가 남음 :: [false,false,2501]
+FAIL land upgrades 뜯긴 한지 가장자리와 닥종이 바탕 :: [false,false]
+FAIL land upgrades 제목이 붓글씨 :: Nanum Myeongjo 18
+FAIL land upgrades 본문이 명조(고딕 섞임 없음) :: ["BUTTON \"Malgun Gothic\", \"Ap","r62PassiveClose \"Malgun Gothic\", \"Ap","SUMMARY \"Malgun Gothic\", \"Ap","spiritBeastPassiveInfo \"Malgun Gothic\", \"Ap","B \"Malgun Gothic\", \"Ap"]
+ok   land upgrades 읽히는 대비(4.5 이상)
+ok   land upgrades 옆으로 넘치지 않음
+ok   land upgrades 잘린 단추 글 없음
+ok   land upgrades 화면 안에 들어옴
+FAIL land upgrades 끝까지 내려도 제목·닫기가 남음 :: [false,false,1510]
+FAIL land gear 뜯긴 한지 가장자리와 닥종이 바탕 :: [false,false]
+FAIL land gear 제목이 붓글씨 :: Nanum Myeongjo 18
+FAIL land gear 본문이 명조(고딕 섞임 없음) :: ["r1032Close \"Malgun Gothic\", \"Ap","small \"Malgun Gothic\", \"Ap","B \"Malgun Gothic\", \"Ap","B \"Malgun Gothic\", \"Ap","lv \"Malgun Gothic\", \"Ap"]
+ok   land gear 읽히는 대비(4.5 이상)
+ok   land gear 옆으로 넘치지 않음
+ok   land gear 잘린 단추 글 없음
+ok   land gear 화면 안에 들어옴
+FAIL land gear 끝까지 내려도 제목·닫기가 남음 :: [false,false,298]
+FAIL fhd menu 뜯긴 한지 가장자리와 닥종이 바탕 :: [false,false]
+FAIL fhd menu 제목이 붓글씨 :: Nanum Myeongjo 24
+FAIL fhd menu 본문이 명조(고딕 섞임 없음) :: ["BUTTON \"Malgun Gothic\", \"Ap","menuClose \"Malgun Gothic\", \"Ap","BUTTON \"Malgun Gothic\", \"Ap","BUTTON \"Malgun Gothic\", \"Ap","BUTTON \"Malgun Gothic\", \"Ap"]
+ok   fhd menu 읽히는 대비(4.5 이상)
+ok   fhd menu 옆으로 넘치지 않음
+ok   fhd menu 잘린 단추 글 없음
+ok   fhd menu 화면 안에 들어옴
+ok   fhd menu 끝까지 내려도 제목·닫기가 남음
+FAIL fhd menu 너무 작은 글씨 없음(12px 안팎) :: ["6개 11","4개 11","5개 11","4개 11","3개 11"]
+FAIL fhd settings 뜯긴 한지 가장자리와 닥종이 바탕 :: [false,false]
+FAIL fhd settings 제목이 붓글씨 :: Nanum Myeongjo 24
+FAIL fhd settings 본문이 명조(고딕 섞임 없음) :: ["settingsClose \"Malgun Gothic\", \"Ap","SPAN \"Malgun Gothic\", \"Ap","H3 \"Malgun Gothic\", \"Ap","B \"Malgun Gothic\", \"Ap","SPAN \"Malgun Gothic\", \"Ap"]
+ok   fhd settings 읽히는 대비(4.5 이상)
+ok   fhd settings 옆으로 넘치지 않음
+ok   fhd settings 잘린 단추 글 없음
+ok   fhd settings 화면 안에 들어옴
+FAIL fhd settings 끝까지 내려도 제목·닫기가 남음 :: [false,false,1631]
+FAIL fhd settings 너무 작은 글씨 없음(12px 안팎) :: ["직접 11","직접 11","Q 키 11","직접 11","자동 11"]
+FAIL fhd world 뜯긴 한지 가장자리와 닥종이 바탕 :: [false,false]
+FAIL fhd world 제목이 붓글씨 :: Nanum Myeongjo 24
+FAIL fhd world 본문이 명조(고딕 섞임 없음) :: ["H3 \"Malgun Gothic\", \"Ap","P \"Malgun Gothic\", \"Ap","H3 \"Malgun Gothic\", \"Ap","small \"Malgun Gothic\", \"Ap","revisitCancel \"Malgun Gothic\", \"Ap"]
+ok   fhd world 읽히는 대비(4.5 이상)
+ok   fhd world 옆으로 넘치지 않음
+ok   fhd world 잘린 단추 글 없음
+ok   fhd world 화면 안에 들어옴
+FAIL fhd world 끝까지 내려도 제목·닫기가 남음 :: [false,false,1902]
+FAIL fhd world 너무 작은 글씨 없음(12px 안팎) :: ["마수궁 피난 거점 11","현재 위치동 악마화 나무의 정원 9","악마화 나무의 정원 11","열림 · 이동 가능서 마수궁 피난 거 9","잠김 · 악마화 나무의 정원의 서사를 9"]
+FAIL fhd upgrades 뜯긴 한지 가장자리와 닥종이 바탕 :: [false,false]
+FAIL fhd upgrades 제목이 붓글씨 :: Nanum Myeongjo 24
+FAIL fhd upgrades 본문이 명조(고딕 섞임 없음) :: ["BUTTON \"Malgun Gothic\", \"Ap","r62PassiveClose \"Malgun Gothic\", \"Ap","SUMMARY \"Malgun Gothic\", \"Ap","spiritBeastPassiveInfo \"Malgun Gothic\", \"Ap","B \"Malgun Gothic\", \"Ap"]
+ok   fhd upgrades 읽히는 대비(4.5 이상)
+ok   fhd upgrades 옆으로 넘치지 않음
+ok   fhd upgrades 잘린 단추 글 없음
+ok   fhd upgrades 화면 안에 들어옴
+FAIL fhd upgrades 끝까지 내려도 제목·닫기가 남음 :: [false,false,651]
+FAIL fhd upgrades 너무 작은 글씨 없음(12px 안팎) :: ["0 / 4 배움 10.8333","아직 배우지 못해 쓸 수 없습니다. 11","잠김 11","🔒 레벨 2 해금 (지금 레벨 1) 11","아직 배우지 못해 쓸 수 없습니다. 11"]
+FAIL fhd gear 뜯긴 한지 가장자리와 닥종이 바탕 :: [false,false]
+FAIL fhd gear 제목이 붓글씨 :: Nanum Myeongjo 24
+FAIL fhd gear 본문이 명조(고딕 섞임 없음) :: ["r1032Close \"Malgun Gothic\", \"Ap","small \"Malgun Gothic\", \"Ap","B \"Malgun Gothic\", \"Ap","B \"Malgun Gothic\", \"Ap","lv \"Malgun Gothic\", \"Ap"]
+ok   fhd gear 읽히는 대비(4.5 이상)
+ok   fhd gear 옆으로 넘치지 않음
+ok   fhd gear 잘린 단추 글 없음
+ok   fhd gear 화면 안에 들어옴
+ok   fhd gear 끝까지 내려도 제목·닫기가 남음
+ok   fhd gear 너무 작은 글씨 없음(12px 안팎)
+FAIL 꾸미는 코드 오류 0 :: -1
+ok   페이지 오류 0
+
+R2293 browser 108/203

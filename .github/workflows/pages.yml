@@ -1981,6 +1981,7 @@ jobs:
           node r96/qa/r2066/r2066-cpu-check.cjs
           node r96/qa/r2067/r2067-cpu-check.cjs
           node r96/qa/r2069/r2069-cpu-check.cjs
+          node r96/qa/r2293/r2293-cpu-check.cjs
           node r96/qa/r2074/r2074-cpu-check.cjs
           node r96/qa/r2075/r2075-cpu-check.cjs
           node r96/qa/r2076/r2076-cpu-check.cjs
