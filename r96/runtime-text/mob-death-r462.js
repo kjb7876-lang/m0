@@ -89,10 +89,11 @@ function drawnLookH(C,n0,look,z){const a=look&&look.frame&&look.frame.assetFrame
 function matchDeathH(h,alive,df){if(!alive||!df||!(alive.frac>0)||!(df.frac>0)||!(alive.vh>0)||!(df.vh>0)||!(alive.sh>0)||!(df.sh>0))return h;
  const r=(alive.sh*alive.frac/alive.vh)/(df.sh*df.frac/df.vh);if(!Number.isFinite(r))return h;return h*Math.max(.5,Math.min(1.5,r));}
 const fracMemo=new Map();
+const AHEAD=()=>window.__STORYWORLD_DECODE_AHEAD_R1714__,canRead=im=>{const A=AHEAD();return !A?.ready||A.ready(im);},readTo=(g,...a)=>{const A=AHEAD();if(A?.read)A.read(g,...a);else g.drawImage(...a);};/* R1718: 아직 안 풀린 그림은 뒤에서 풀릴 때까지 '아직 모름'으로 지나간다 */
 function frameFrac(path,frame){const a=frame&&frame.assetFrame,sr=a&&a.sourceRect;if(!path||!sr||!(+a.visibleHeight>0))return null;const k=path+'|'+sr.map(v=>Math.round(v)).join(',');
  if(fracMemo.has(k))return fracMemo.get(k);const im=image(path);if(!im)return null;let v=null;
  try{const [sx,sy,sw,sh]=sr.map(Math.round),H=64,W=Math.max(4,Math.min(256,Math.round(64*sw/Math.max(1,sh))));const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d',{willReadFrequently:true});
-  g.drawImage(im,sx,sy,sw,sh,0,0,W,H);const d=g.getImageData(0,0,W,H).data;let y0=-1,y1=-1;for(let y=0;y<H;y++){let n=0;for(let x=0;x<W;x++)if(d[(y*W+x)*4+3]>90)n++;if(n>0){if(y0<0)y0=y;y1=y;}}
+  readTo(g,im,sx,sy,sw,sh,0,0,W,H);const d=g.getImageData(0,0,W,H).data;let y0=-1,y1=-1;for(let y=0;y<H;y++){let n=0;for(let x=0;x<W;x++)if(d[(y*W+x)*4+3]>90)n++;if(n>0){if(y0<0)y0=y;y1=y;}}
   v=y0<0?null:{sh,vh:+a.visibleHeight,frac:(y1-y0+1)/H};c.width=c.height=1;}catch(err){fail(err);v=null;}
  if(fracMemo.size>400)fracMemo.delete(fracMemo.keys().next().value);fracMemo.set(k,v);return v;}
 function dotsH(look,DF,h){if(!look||!look.drawnR1234)return h;/* 살아 있을 때 그 칸이 실제로 그려진 게 확인된 그림만(엔진이 고른 칸을 다른 오버레이가 가려 그린 몹은 칸 비율이 엉뚱함 — 재 나방 우두머리 0.68배) */try{const A=frameFrac(look.path,look.frame),D=frameFrac(DF.path,DF.frame);if(!A||!D)return h;const r=matchDeathH(h,A,D);if(r!==h)stats.dotsSized=(stats.dotsSized||0)+1;return r;}catch(err){fail(err);return h;}}

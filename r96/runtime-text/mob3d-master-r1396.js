@@ -16,7 +16,7 @@
 if(typeof window==='undefined'||window.__STORYWORLD_MOB3D_MASTER_R1396__)return;
 const base=window.__STORYWORLD_MOB_DIM_R1385__,zoneApi=window.__STORYWORLD_MOB3D_ZONE_R1326__;
 if(!base)return;
-const REV='R1396-mob3d-master-5',KEY='storyworld.r1396.mob3d';
+const REV='R1396-mob3d-master-6',KEY='storyworld.r1396.mob3d';
 const LOCK2D=new Set(['u204','u205','last302','last303']);
 const EXTRA={'r1315:glutton':'3d','r1382:wrathEar':'3d','r1382:slothMan':'3d','r1338:balrog':'3d','r1410:computeCore':'3d','r1410:fallenKnight':'3d','r1410:greatGatekeeper02':'3d','r1410:hanLian':'3d','r1410:networkChorus':'3d','r1410:baekion':'3d','r1410:cultLeader':'3d','r1410:execCore':'3d','r1410:violetAngel':'3d','r1410:restHarvester':'3d','r1410:greatGatekeeper04':'3d','r1410:greatGatekeeper05':'3d','r1410:oblivionGravekeeper':'3d','r1410:ledgerAuditor':'3d','r1410:blueExecutor':'3d','r1410:gate72':'3d','r1410:flameKnight':'3d','r1410:firstComradeShade':'3d','r1410:blackPillar':'3d','r1410:enemyCommandEntity':'3d','r1410:enemyCommandCraft':'3d','r1410:rootRetainer':'3d','r1410:erosionSentry':'3d','r1410:mudSpider':'3d','r1410:bogMage':'3d','r1410:mechCaster':'3d','r1410:fluteGoblin':'3d','r1410:steelJawDog':'3d','r1410:mechSpider1':'3d','r1410:prisonKnight':'3d','r1410:warDrone':'3d','r1410:trenchKnight':'3d','r1410:finalGateKnight':'3d','r1410:drillWaveLeader':'3d','r1410:orderWave5':'3d','r1410:upperGate49':'3d','r1410:upperGate50':'3d','r1410:timeGate05':'3d','r1410:orderWave1':'3d','r1410:timeGate01':'3d','r1410:timeGate06':'3d','r1410:timeGate02':'3d','r1410:timeGate04':'3d','r1410:upperGate51':'3d','r1410:timeGate03':'3d','r1410:timeGate08':'3d','r1410:timeGate10':'3d','r1410:timeGate11':'3d','r1410:upperGate52':'3d','r1410:timeGate13':'3d','r1410:timeGate14':'3d','r1410:timeGate16':'3d','r1410:timeGate21':'3d','r1410:upperGate54':'3d','r1410:timeGate23':'3d','r1410:timeGate09':'3d','r1410:timeGate12':'3d','r1410:timeGate19':'3d','r1410:timeGate22':'3d','r1410:timeGate15':'3d','r1410:timeGate17':'3d','r1410:timeGate18':'3d','r1410:upperGate53':'3d','r1410:upperGate55':'3d','r1410:collapseSentry':'3d','r1410:timeGate25':'3d','r1410:timeGate26':'3d','r1410:timeGate28':'3d','r1410:timeGate30':'3d','r1410:upperGate56':'3d','r1410:timeGate31':'3d','r1410:timeGate32':'3d','r1410:timeGate34':'3d','r1410:timeGate36':'3d','r1410:timeGate37':'3d','r1410:timeGate38':'3d','r1410:timeGate45':'3d','r1410:timeGate46':'3d','r1410:timeGate48':'3d','r1410:timeGate39':'3d','r1410:timeGate41':'3d','r1410:upperGate60':'3d','r1410:timeGate40':'3d','r1410:timeGate44':'3d','r1410:orderWave3':'3d','r1410:forestGoblin':'3d','r1410:roseDewSlime':'3d','r1410:timeGate43':'3d'};// R1410·R1411: QA 3D 9·7분야 통과 HF 보스·중간보스 2종(11-30, 제72문은 7분야 미달로 뺌)
 let mode='off',explicit=false;
@@ -40,6 +40,20 @@ EXTRA['r1410:ruinCore']='3d';// R1799 중독의 폐허핵 새 3D
 EXTRA['r1410:sealHeap']='3d';// R1801 일흔두 번째 인장 잔류체 새 3D
 EXTRA['r1410:signalOrb']='3d';// R1802 검은 실의 외부 신호 새 3D
 EXTRA['r1410:coatRestrainer']='3d';// R1963 백의 구속자 새 3D
+EXTRA['r1410:namelessDread']='3d';// R2001 이름 없던 공포 새 3D
+EXTRA['r1410:moldSack']='3d';// R2002 곰팡이와 오물 봉투 새 3D
+EXTRA['r1410:kilnStomach']='3d';// R2008 살아 있는 거대한 위장 새 3D
+EXTRA['r1410:scoutDrone']='3d';// R2031 전쟁기억 정찰드론 새 3D
+EXTRA['r1410:mechSpiderNew']='3d';// R2034 기계화 망각거미 새 3D
+EXTRA['r1410:prisonEcho']='3d';// R2036 감옥 공명기사 새 3D
+EXTRA['r1410:adoptedEcho']='3d';// R2046 입양기억 청람잔영 새 3D
+EXTRA['r1410:envyHusk']='3d';// R2004 질투로 얼룩진 망령 새 3D
+EXTRA['r1410:serpentUmbra']='3d';// R2005 긴 뱀의 그림자 새 3D
+EXTRA['r1410:lamentShroud']='3d';// R2006 추녀의 한탄 새 3D
+EXTRA['r1410:bileCrescent']='3d';// R2009 끓어오르는 검은 소화액 새 3D
+EXTRA['r1410:heelBlade']='3d';// R2011 붉은 하이힐 칼날 새 3D
+EXTRA['r1410:lipstickSlug']='3d';// R2012 공중을 가르는 립스틱 탄환 새 3D
+EXTRA['r1410:hexSubject']='3d';// R2025 육망성의 흑마술 실험체 새 3D
 const TABLE=Object.assign({},EXTRA,typeof base.table89==='function'?base.table89():{},SUPERSEDE);
 const HAS3D=new Set(Object.keys(TABLE).filter(k=>TABLE[k]==='3d').map(k=>k.split(':')[0]));
 const zone=()=>{try{return typeof room==='object'&&room?String(room.id||''):'';}catch(_){return '';}};
@@ -67,7 +81,13 @@ const GROW={'r1329:eggkeeper':1.3};
 const grow=(tag,i)=>survival3d()&&Number.isFinite(i?.targetU)?GROW[tag+':'+i.kind]||1:1;
 // 오버레이가 몸을 세우기 직전에 묻는다. false = 아직 크기를 못 쟀으니 이번 장면은 2D 그대로(못 재는 그림이면 60장면 뒤 3D)
 const BLIND=new Set();// 60장면 동안 못 잰 종류 — 새로 나올 때마다 다시 기다리지 않는다
-function prep(tag,i,e,dead,frame){trimInk(i);if(!survival3d())return true;const u=bodySize(tag,i,e);if(Number.isFinite(u))i.targetU=u;if(dead||Number.isFinite(i.targetU))return true;const k=tag+':'+i.kind;if(frame-(i.born||0)>=60)BLIND.add(k);return BLIND.has(k);}
+// R1651: 오버레이는 옛 그림 이름으로만 2D 키를 재서, 새 그림(R1377 표)을 가진 보스·몹은 처음 30장면쯤 기본 키(60px)로 작게 섰다가 갑자기 커졌다.
+//  새 그림의 몸 키는 R1377 lookOf 가 첫 장면부터 안다 → 오버레이가 스스로 잴 때까지 그 키를 쓴다. 값은 오버레이의 targetU 와 같은 단위(화면 px ÷ (tile·zoom·√1.5)).
+const SIZED={'r1317:seal':1.3};// 오버레이 표가 따로 가진 크기 배율(measure2D 와 같게)
+function lookSize(tag,i){try{const h=Number(window.__STORYWORLD_MOB_DIR_ART_R1377__?.lookOf?.(i.id)?.h),p=window.__STORYWORLD_PHASE1__?.controller?.state?.three?.projection,u=h*zoom/(p.tile*p.zoom*Math.sqrt(1.5))*(SIZED[tag+':'+i.kind]||1);return u>0&&Number.isFinite(u)?u:NaN;}catch(_){return NaN;}}
+function prep(tag,i,e,dead,frame){trimInk(i);if(mode==='legacy'&&!tower())return true;const pool=survival3d(),u=pool?bodySize(tag,i,e):NaN;if(Number.isFinite(u))i.targetU=u;
+ else if(!(i.hs?.length>0)){const v=lookSize(tag,i);if(Number.isFinite(v))i.targetU=v;}
+ if(!pool||dead||Number.isFinite(i.targetU))return true;const k=tag+':'+i.kind;if(frame-(i.born||0)>=60)BLIND.add(k);return BLIND.has(k);}
 // R1783: 단계에 들어가 모델이 한꺼번에 준비되면 수십 구를 한 장면에 만들고 텍스처를 올리느라 길게 멈췄다 → 무한생존에서는 한 장면에 3구, 처음 나오는 종류는 1가지까지만.
 //  frame = 묻는 오버레이의 장면 번호. 같은 오버레이가 다른 번호로 물으면 다음 장면이다.
 const MAKE={asked:new Map(),kinds:new Set(),room:null,n:0,fresh:0};

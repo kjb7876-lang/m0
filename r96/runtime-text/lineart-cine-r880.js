@@ -5,7 +5,7 @@
 //  · 글은 새로 쓰지 않는다. 자막은 정본(story-canon-r106-data) 그 지역 '보스 앞 서사' 문장 그대로(검사 r880 이 대조), 제목은 지역 데이터 제목.
 //  · 언제: STORY 층에서 장면이 등록된 지역에 처음 들어와, 로딩·서사창·다른 시네마틱이 닫힌 뒤 0.7초. 지역마다 한 번(이 기기 localStorage).
 //    그 지역 서사를 이미 마친 기록(옛 세이브)·협동·자동 검사(webdriver, ?cine880=1 이면 재생)에서는 틀지 않는다.
-//    이미 영상·컷신이 있는 곳(dist00·ep1a09b·ep1a10·ep1a11·last301·last302)과 맘몬(ep1b06·ep1b06b, 다른 작업 몫)은 장면을 등록하지 않는다.
+//    이미 영상·컷신이 있는 곳(dist00·ep1a09b·ep1a10·ep1a11·last301·last302)은 장면을 등록하지 않는다. 맘몬 두 지역(ep1b06·ep1b06b)은 R2184 에서 넣었다.
 //  · 재생 중 게임 시간은 멈춘다(엔진 tick 을 건너뜀 → 길잡이·자동 전투도 멈춤). 판정·체력·AI·세이브 진행·서사 순서는 바꾸지 않는다. BGM 은 그대로.
 //  · 영화 모드(R370): 그림만 깔고(자기 자막 숨김, z 8995) 영화 모드 자막(z 9000)·음성이 그 위에 그대로 흐른다.
 //  · 건너뛰기: 단추 · 화면 누르기 · Esc/Enter/Space. 다른 지역으로 가면 닫힌다. '흔들림 줄이기' 설정이면 가벼운 방식(선 떨림·카메라 흔들림 없음).
@@ -327,8 +327,9 @@ function stageKit(svg,scene,lite){
  const glowGrad=c=>{if(grads[c])return grads[c];const id='r880g'+Object.keys(grads).length,rg=el('radialGradient',{id},defs);
   el('stop',{offset:'0','stop-color':c,'stop-opacity':'0.85'},rg);el('stop',{offset:'0.35','stop-color':c,'stop-opacity':'0.28'},rg);el('stop',{offset:'1','stop-color':c,'stop-opacity':'0'},rg);return(grads[c]=`url(#${id})`);};
  const sky=el('linearGradient',{id:'r880sky',x1:0,y1:0,x2:0,y2:1},defs);scene.sky.forEach(([o,c])=>el('stop',{offset:o,'stop-color':c},sky));
- const vg=el('radialGradient',{id:'r880vig',cx:'50%',cy:'46%',r:'72%'},defs);el('stop',{offset:'0.55','stop-color':'#000','stop-opacity':'0'},vg);el('stop',{offset:'1','stop-color':'#000','stop-opacity':'0.62'},vg);
- el('rect',{x:-40,y:-40,width:W+80,height:H+80,fill:'url(#r880sky)'},svg);
+ const vg=el('radialGradient',{id:'r880vig',gradientUnits:'userSpaceOnUse',cx:0,cy:0,r:1,gradientTransform:'translate(320 167.8) scale(518.4 309.6)'},defs);el('stop',{offset:'0.55','stop-color':'#000','stop-opacity':'0'},vg);el('stop',{offset:'1','stop-color':'#000','stop-opacity':'0.62'},vg);
+ // 틀은 가로로 긴 휴대폰·21:9 화면의 양옆까지 덮는다(R2184, 예전에는 -40~680 이라 끝에 세로 띠가 보였다)
+ el('rect',{x:-240,y:-40,width:W+480,height:H+80,fill:'url(#r880sky)'},svg);
  const layers=[];
  const layer=(depth,attrs)=>{const g=grp(svg,attrs||{});layers.push({g,depth});return g;};
  const far=layer(0.35),back=layer(0.7,lite?{}:{filter:ink0.filter}),root=layer(1,lite?{}:{filter:ink0.filter});
@@ -338,8 +339,8 @@ function stageKit(svg,scene,lite){
  const dustG=grp(svg,{style:'pointer-events:none'}),dust=[];layers.push({g:dustG,depth:1.25});
  {const rnd=seeded(scene.zone?scene.zone.length*7+3:5);for(let i=0;i<14;i++)dust.push({c:el('circle',{r:f(0.5+rnd()*0.9),fill:scene.ink||'#e9e3d6',opacity:0},dustG),x:rnd()*W,y:20+rnd()*(H-70),vx:(rnd()-.5)*5,vy:-1.5-rnd()*3,ph:rnd()*6.28,o:0.1+rnd()*0.22});}
  const hud=grp(svg,{style:'pointer-events:none'});
- el('rect',{x:-40,y:-30,width:W+80,height:H+70,fill:'url(#r880vig)'},hud);
- const fade=el('rect',{x:-40,y:-40,width:W+80,height:H+90,fill:'#000',opacity:1},hud);
+ el('rect',{x:-240,y:-30,width:W+480,height:H+70,fill:'url(#r880vig)'},hud);
+ const fade=el('rect',{x:-240,y:-40,width:W+480,height:H+90,fill:'#000',opacity:1},hud);
  const glowAt=(cx,cy,r,c,parent)=>el('circle',{cx,cy,r,fill:glowGrad(c)},parent||glow);
  const cam={x:320,y:180,z:1};
  // 카메라 길: [초, x, y, 배율, 'cut'?] — 사이를 부드럽게 잇고 'cut' 은 그 순간 건너뜀
@@ -383,7 +384,7 @@ function figure(parent,o={}){
    cape.setAttribute('d',`M${f(S0[0]-5)} ${f(S0[1]+1)}Q${f(S0[0]-9+flow*0.5)} ${f(60+b)} ${f(28+flow*1.4)} ${f(tipY)}Q${f(33+flow)} ${f(tipY+3)} ${f(37+flow*0.4)} ${f(tipY-1)}L${f(S0[0]+1)} ${f(S0[1]+3)}Z`);
    capeTrim.setAttribute('d',`M${f(29.5+flow*1.4)} ${f(tipY-2)}Q${f(33+flow)} ${f(tipY+1)} ${f(36.4+flow*0.4)} ${f(tipY-2.6)}`);}
   const legSwing=p&&!s.legPts?(p.feet[0].ankle[0]-40)/12:0,shF=[S0[0]-1,S0[1]+2],shN=[S0[0]+1.6,S0[1]+2.4];
-  const armTo=(shp,tgt,i,sw,rest)=>{if(tgt){const e=joint(shp,tgt,17,16,-1);return[e,[tgt[0],tgt[1]]];}const a=armS[i].step(sw*go+rest,dt)*Math.PI/180,e=[shp[0]+17*Math.sin(a),shp[1]+17*Math.cos(a)];return[e,[e[0]+16*Math.sin(a+0.15),e[1]+16*Math.cos(a+0.15)]];};
+  const armTo=(shp,tgt,i,sw,rest)=>{if(tgt){const e=joint(shp,tgt,17,16,s.bend||-1);/* bend 1 = 팔꿈치가 앞으로(얼굴 앞을 가리는 팔, R2184) */return[e,[tgt[0],tgt[1]]];}const a=armS[i].step(sw*go+rest,dt)*Math.PI/180,e=[shp[0]+17*Math.sin(a),shp[1]+17*Math.cos(a)];return[e,[e[0]+16*Math.sin(a+0.15),e[1]+16*Math.cos(a+0.15)]];};
   const [eF,hF]=armTo(shF,s.farHand,0,-legSwing*16,o.restF??-4),[eN,hN]=armTo(shN,s.nearHand,1,legSwing*14,o.restN??6);
   farArm.draw([shF,eF,hF],[0.2,0.5]);nearArm.draw([shN,eN,hN],[0.2,0.4]);farArm.g.setAttribute('transform',`rotate(${f(lean)} 40 ${f(74+b)})`);
   setA(handN,{cx:hN[0],cy:hN[1]});setA(handF,{cx:hF[0],cy:hF[1],transform:`rotate(${f(lean)} 40 ${f(74+b)})`});

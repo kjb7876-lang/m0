@@ -46,6 +46,12 @@ class Kin9:
                 l=Rz(math.degrees(a)+d[0])
                 if len(d)>1:l=Ry(d[1])@Rx(d[2] if len(d)>2 else 0)@l
             if n=='hips':o=o+np.array([float(np.ravel(c.get('x',0.))[0]),float(np.ravel(c.get('y',0.))[0]),0.])
+            if '@'+n in c:o=o+np.asarray(c['@'+n],float)[:3]   # '@뼈': 쉬는 자리에서 옮길 만큼(m, 부모 기준). 몸 둘레를 떠도는 물건에 쓴다
+            if '#'+n in c:   # '#뼈': (몫, x, y, z, 도는 각도 z·y·x) 부모와 상관없이 화면 자리(m, 땅 위 y)에 바로 놓는다. 몸에서 떨어져 나간 물건에 쓴다
+                q=np.asarray(c['#'+n],float);k=q[0]
+                if k>1e-4:
+                    u=(1-k)*(P[pa]+W[pa]@o)+k*q[1:4];o=W[pa].T@(u-P[pa]);b=Ry(q[5])@Rx(q[6])@Rz(q[4]) if k>.999 else None
+                    if b is not None:l=W[pa].T@b
             Lq[n]=l;Lp[n]=o;W[n]=W[pa]@l;P[n]=P[pa]+W[pa]@o
         return Lq,Lp,W,P
 class Mo:
@@ -99,6 +105,8 @@ class Mo:
         if 'aimW' in c and 'wpn' in s.K.bn:
             q=np.r_[c['aimW'],0][:2]
             if q[0]>1e-3:_,_,W,P=s.K.solve(v,c);r=s.K.R.T['wpn'][:2]-s.K.R.J['wpn'][:2];cur=zang(W['wpn'])+math.atan2(r[1],r[0]);k9='handR' if s.rigid(v,'wpn') and 'handR' in s.K.bn else 'wpn';c[k9]=np.r_[c.get(k9,np.zeros(1))[0]+q[0]*deg(wrap(rad(q[1])-cur))]
+        if v in s.B.o('GRIP',()) and 'aL' in s.legb[v] and 'wpn' in s.K.bn:   # 두 손으로 쥔 무기: 왼손은 자루에서 원화에 그려진 자리를 따라가고 팔꿈치는 거기에 맞춰 굽는다
+            _,_,W,P=s.K.solve(v,c);W0,P0=s.base(v);r=W['wpn']@W0['wpn'].T;t=P['wpn']+r@(P0['handL']-P0['wpn']);c['handL']=np.zeros(1);s.chain(v,c,'aL',t[:2]-P0['handL'][:2],deg(zang(r)),1.,W,P)
         return c
     # ---- 자세 섞기
     def tl(s,keys,segs):
@@ -179,7 +187,7 @@ def bake1(K,dur,segs,fn,loop=False,fps=30):
     for k in range(N):
         c=fn(float(T[k]),ix[k])
         if loop and k==0:C0=c
-        if loop and k==N-1:c=C0
+        if loop and k==N-1:c={**C0,**{n:c[n] for n in getattr(K,'spin',()) if n in c}}   # spin: 한 바퀴를 돌아 같은 모양이 되는 바퀴는 마지막 칸에서 되감지 않는다
         Lq,Lp,W,P=K.solve(segs[ix[k]][1],c)
         for n in out:out[n][0].append(Lp[n]);q=m2q(Lq[n]);o=out[n][1];o.append(-q if o and q@o[-1]<0 else q)
     tr={}

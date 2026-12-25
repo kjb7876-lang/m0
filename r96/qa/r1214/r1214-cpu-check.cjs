@@ -45,8 +45,8 @@ for(const [r,L] of Object.entries(REG)){const ks=L.map(x=>A.kindFor(x));ok(ks.ev
 ok(GK.every(k=>used.has(k)),'귀신 네 종류 모두 쓰임',[...used]);
 for(const [nm,k] of [['복도 비명잔영 추격대','fear'],['유리 망령 우두머리','shadow'],['긴 뱀의 그림자 후속 증원','tentacle'],['잠식된 어부 3','tentacle'],['서로의 결말을 먹는 도시','radiation'],['다음 자리를 노리는 사격','laser']])ok(A.kindFor(nm)===k,'이름: '+nm+' → '+k,A.kindFor(nm));
 for(const nm of ['칼날이 된 지폐','박제된 여우의 악마','모든 면이 뒷면인 동전','숲 고블린','시간수문장 03'])ok(A.kindFor(nm)===null,'귀신·기계 몹 아님(맘몬·마법 쪽): '+nm);
-// 맘몬 지역은 '유리 망령'이라도 손대지 않음
-{const S=sandbox();S.sb.room.id='ep1b06';const e=mob('유리 망령');S.sb.room.enemies.push(e);step(S,4);ok(!S.A.eligible(e)&&!e.r1210?.mode&&S.calls.hurt.length===0,'맘몬 지역 ep1b06 은 그대로');}
+// R2183(사용자 12-24): 맘몬 지역의 '유리 망령'도 다른 지역처럼 원거리 공격을 한다
+{const S=sandbox();S.sb.room.id='ep1b06';const e=mob('유리 망령');S.sb.room.enemies.push(e);step(S,4);ok(S.A.eligible(e)&&S.A.effRole(e)==='ranged','맘몬 지역 ep1b06 도 다른 지역과 같음');}
 // ---- 수치 ----
 for(const k of GK){const u=A.tune[k];ok(u&&u.min>=2.4&&u.max<=7.5&&u.max>u.min&&u.dmg>0&&u.dmg<=.9&&u.windup>=.5&&u.windup<=1,k+': 사거리·한 번 피해·예고 띠',u);
  const dps=u.dmg/(u.cd+u.windup),engine=1/(2.1+.55);ok(dps<=engine*.5,k+': 원거리 압박 ≤ 엔진 원거리 몹의 절반',{dps,engine});}

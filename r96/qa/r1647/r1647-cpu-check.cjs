@@ -21,7 +21,9 @@ const STORY={'mb-dist03':'blood-footprint','l303-boss':'sleepless-eye','u203-bos
  'k103-boss':'siren-wave','h103-boss':'ego-claw','c103-boss':'gold-gate','mb-hando01':'false-compass','mb-hando02':'silver-nail','mb-hando03':'mimic-blade',
  'mb-murder01':'wrong-way-car','mb-murder02':'vacant-room-key','murder04-mid':'causal-rings','c101-mid':'chip-plinth','c103-mid':'three-faces','c104-mid':'polar-wreck',
  'c105-mid':'bio-tank','c106-mid':'machine-gavel','kair-elite-51':'noon-bell','kair-elite-52':'frozen-second','kair-elite-54':'cracked-dial','kair-elite-56':'red-hour-hand',
- 'kair-elite-57':'iron-numerals','kair-elite-58':'falling-clocktower','kair-elite-59':'blood-pendulum','kair-elite-60':'fog-hands'};
+ 'kair-elite-57':'iron-numerals','kair-elite-58':'falling-clocktower','kair-elite-59':'blood-pendulum','kair-elite-60':'fog-hands',
+ // R1650: 사용자가 맘몬 지역 제한을 풀어(2026-12-24 12:32Z) 셋을 더했다. 아래 모든 검사가 이 셋에도 걸린다
+ 'mb-ep1b06':'sealed-ledger','b06b-boss':'coin-coil','mb-ep1b06b':'frost-thorns'};
 const OLD=['boss-gimmick-data-r1640.js','boss-identity-r1346.js','boss-unique-r1358.js','boss-skill-mix-r1465.js','boss-signature-r1642.js','samong-boss-dots-r1464-data.js','samong-boss-own-r1464.js'],ALL=HAVE?[...OLD,NEW]:OLD;
 const api=x=>x.w.__STORYWORLD_BOSS_IDENTITY_R1346__,row=(x,id)=>api(x).table().find(r=>r.id===id),sheet=(x,id)=>{const s=row(x,id)?.sig;return s&&api(x).sheetOf(s.sheet);},lead=s=>Math.floor(s.n*.42)/s.fps;
 const mk=(files=ALL,o={})=>{const x=world({canon:true,files,...o});x.run(.2);return x;};
@@ -40,7 +42,7 @@ T('사몽 보스 그림',()=>{const x=mk(),was=mk(OLD);let b;
  ok('둘레로 번지는 스킬(첫 번째 나팔)은 하나씩 걸러 솟아 설 틈을 남긴다',HAVE&&sheet(x,'sm1464:첫 번째 나팔').keep===.5);
  ok('강재헌은 예전 물결 그림을 그대로 쓴다',HAVE&&KEPT.every(n=>JSON.stringify(row(x,'sm1464:'+n))===JSON.stringify(row(was,'sm1464:'+n))&&/r1464/.test(sheet(x,'sm1464:'+n).path)));
  ok('표에 없는 줄은 건드리지 않는다',HAVE&&!(b=api(was).table().filter(r=>!all.includes(r.id)&&JSON.stringify(row(x,r.id))!==JSON.stringify(r)).map(r=>r.id)).length,b);});
-T('이야기 보스 그림',()=>{const x=mk(),was=mk(OLD);let b;ok('비교할 예전 줄이 쉰 모두 있다',sids.length===50&&!(b=each(id=>sheet(was,id)?.path==='assets/r1642/'+STORY[id]+'.webp',sids)).length,b);
+T('이야기 보스 그림',()=>{const x=mk(),was=mk(OLD);let b;ok('비교할 예전 줄이 쉰셋 모두 있다',sids.length===53&&!(b=each(id=>sheet(was,id)?.path==='assets/r1642/'+STORY[id]+'.webp',sids)).length,b);
  ok('다시 그린 24칸 시트를 쓴다',!(b=each(id=>{const s=sheet(x,id);return s&&s.path==='assets/r1647/'+STORY[id]+'.webp'&&s.n===24&&s.cols===6&&s.cell===256&&s.py===200&&s.tail===12;},sids)).length,b);
  ok('모양·이름·한 번에 솟는 자리 수는 그대로다',!(b=each(id=>{const s=row(x,id).sig,o=row(was,id).sig;return s.shape===o.shape&&s.label===o.label&&sheet(x,id).keep===sheet(was,id).keep;},sids)).length,b);});
 T('차례와 끄기',()=>{const x=mk();x.run(2);let b;ok('게임이 돌아도 예전 줄로 되돌아가지 않는다',!(b=each(id=>/r1647/.test(sheet(x,id)?.path||''),all)).length,b);

@@ -35,7 +35,9 @@ ok('새 녹음마다 받아쓰기 대조 기록이 있음',fresh.length===1723&&
 ok('받아쓰기 글자 오차 0.25 이상  없음(영 점을 숫자로 적은 1건만 따로 확인)',asr.length>0&&!bad.length,bad.slice(0,4));
 ok('대조한 파일 = 게임에 넣은 파일(sha256)',asr.length>0&&asr.every(a=>fs.existsSync(file(a.id))&&crypto.createHash('sha256').update(fs.readFileSync(file(a.id))).digest('hex')===a.sha256));
 // ── 회귀: 예전 녹음은 그대로 ──
-const nw=new Set(asr.map(a=>a.id)),old=D.ids.filter(i=>!nw.has(i));
+//  R2121(사용자 2026-12-24 "24문장 모두 바꾸기"): 15세에 맞춰 바꾼 24문장의 새 녹음과, 그 때문에 쉬게 된 이 구역 옛 녹음 9개를 뺀 나머지가 예전 목록과 해시까지 같아야 한다.
+const R2121=JSON.parse(fs.readFileSync(path.join(R,'qa/r2121/asr-check.json'),'utf8')).map(a=>a.id),REST='af6acb4648f30972 14abea1d645a478e 2971bc7dad4c7f84 5bb2bae27a9fe5e1 17228f7ac0804be5 00d1e0c009f12838 69394a32449dfe24 010c266a386429cd a9aca99eb0e67599'.split(' ');
+const nw=new Set(asr.map(a=>a.id)),old=D.ids.filter(i=>!nw.has(i)&&!R2121.includes(i)&&!REST.includes(i));
 ok('예전 녹음 3,927개 목록 그대로',old.length===3927&&crypto.createHash('sha256').update(old.join(',')).digest('hex')==='385b7f34a6a8558c3be16ebe87b85d26ba70d4b6bbc31166350d76154ca7e00d',old.length);
 ok('목록 정렬·중복 없음',D.ids.every((x,i)=>!i||D.ids[i-1]<x));
 ok('목소리 그대로(1.7B CustomVoice · Sohee)',D.speaker==='Sohee'&&/1\.7B-CustomVoice$/.test(D.model));

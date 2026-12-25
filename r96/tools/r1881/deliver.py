@@ -23,7 +23,7 @@ if set(parts)&{'sheet','pairs','video','size'}:
     LG=[q for q in json.load(open(D3+'/log.json'))['log'] if len(q)==7]
     near=lambda t:int(SA[np.abs(SA-t*120).argmin()])
     J3=json.load(open(D3+'/log.json'));Q=[(q[0],q[1]) for q in J3['log'] if len(q)==3 and isinstance(q[1],str)];AT=[t for t,n in Q if n=='atkA'];DI=[t for t,n in Q if n=='die'];ev=dict(Q)
-    T0=dict(walk=ev.get('walk',.2),a=AT[0] if AT else 2.3,b=ev.get('atkB',4.3),hit=ev.get('hitA',6.4),cast=ev.get('cast',7.0),turn=ev.get('turn',9.1),die=DI[0] if DI else 9.9,front=ev.get('front',13.0),fa=AT[1] if len(AT)>1 else 13.5,back=ev.get('back',15.6),ba=AT[2] if len(AT)>2 else 16.1,fd=ev.get('frontdie',18.2),fdie=DI[1] if len(DI)>1 else 18.7,end=J3.get('end',21.2));SLOW=J3.get('sl') or [[2.55,3.55],[4.75,5.75],[6.4,6.9],[7.5,8.5],[9.9,11.7]]
+    T0=dict(walk=ev.get('walk',.2),a=AT[0] if AT else 2.3,b=ev.get('atkB',4.3),hit=ev.get('hitA',6.4),cast=ev.get('cast',7.0),turn=ev.get('turn',9.1),die=DI[0] if DI else 9.9,front=ev.get('front',13.0),fa=AT[1] if len(AT)>1 else 13.5,back=ev.get('back',15.6),ba=AT[2] if len(AT)>2 else 16.1,fd=ev.get('frontdie',18.2),fdie=DI[1] if len(DI)>1 else 18.7,end=J3.get('end',21.2));SLOW=J3.get('sl') or [[T0['a']+.25,T0['a']+1.25],[T0['b']+.45,T0['b']+1.45],[T0['hit'],T0['hit']+.5],[T0['cast']+.5,T0['cast']+1.5],[T0['die'],T0['die']+1.8]]   # 느린 구간: 촬영 기록에 없으면 사건 시각에서 센다(shift 로 늦춘 촬영도 맞는다)
     def at(t0,clip,ct):
         """t0 뒤에 새 3D 의 동작 clip 이 ct 초에 이른 첫 장"""
         for t,_,_,_,_,c,q in LG:
@@ -99,7 +99,7 @@ if 'video' in parts:
     caps=[[n,''] for _,n in CAP]+[[n,'2.5배 느리게'] for _,_,n in SL];subprocess.run(['node','/tmp/w/vid/lab.mjs',json.dumps(['지금 2D','새 3D']),json.dumps(caps)],check=True,cwd=D,capture_output=True)
     top=Image.open(D+'/top.png').convert('RGB');cp=[Image.open(f'{D}/cap{i}.png').convert('RGB') for i in range(len(caps))];seq=[]
     for n in range(int(T0['end']*24)+1):t=n/24;seq.append((near(t),max(k for k,(a,_) in enumerate(CAP) if t>=a-1e-6)))
-    for j,(a,b,_) in enumerate(SL):seq+=[(i,len(CAP)+j) for i in range(round(a*120),round(b*120)+1,2)]
+    for j,(a,b,_) in enumerate(SL):seq+=[(near(i/120),len(CAP)+j) for i in range(round(a*120),round(b*120)+1,2)]
     W,HH=960,786;h9=72+HH+60;wx=SH.get('vwin',(30,33,600,491));out=D+'/v.mp4'
     f=subprocess.Popen(['ffmpeg','-y','-loglevel','error','-f','rawvideo','-pix_fmt','rgb24','-s',f'1920x{h9}','-r','24','-i','-','-c:v','libx264','-preset','medium','-crf','21','-pix_fmt','yuv420p','-movflags','+faststart',out],stdin=subprocess.PIPE)
     im=Image.new('RGB',(1920,h9),(27,26,30));im.paste(top,(0,0));lc=None

@@ -49,7 +49,7 @@ ok('CI runs this check',/qa\/r1226\/r1226-cpu-check\.cjs/.test(fs.readFileSync(p
 ok('in runtime-inputs.json',fs.readFileSync(path.join(R,'runtime-inputs.json'),'utf8').includes(F));
 ok('no hp/damage/save/cooldown writes',!/saveGame|\.hp\s*=[^=]|\.hp-=|\.cd\s*=[^=]|\.attack\s*=[^=]/.test(src));
 ok('no drop-shadow/blur on game ctx (Three.js legacy trap)',!/ctx\.filter|drop-shadow|blur\(/.test(src));
-ok('Mammon excluded',/mammon/.test(src)&&/ep1b06/.test(src));
+ok('no Mammon exclusion left (R2183)',!/mammon|ep1b06/i.test(src.replace(/\/\/.*$/mg,'')));
 // ── 작은 세계 ──
 function env0(sheets){const g={localStorage:{_s:{},getItem(k){return this._s[k]??null;},setItem(k,v){this._s[k]=String(v);}},console,Math,JSON,Number,String,Object,Array,WeakMap,Map,Set,RegExp,setInterval:()=>0,setTimeout:()=>0};g.window=g;vm.createContext(g);
  g.__STORYWORLD_MOB_UNIQUE_R248_DATA__={sheets};vm.runInContext('var ctx={commands:[]};function drawEnemy(){}',g);vm.runInContext(src,g);return g;}
@@ -87,11 +87,11 @@ ok('M007 attack cells all R (faces right)',G7.join('')==='RRRR');
 // ⑤ 발 세로선 기준 반전: 반전 뒤 발 x(아래 두 점 가운데)가 project x 와 같다
 {const e=mob();const b=body('assets/r116/mobs/M008-hit.png',[0,0,142,173],{},e);b.points=b.points.map(p=>[p[0]+10,p[1]]);const L=draw(g,e,[b],false);const fx=q(e.x,e.y).x;const mid=(L[0].points[2][0]+L[0].points[3][0])/2;
  ok('mirror about foot x (offset body keeps mirrored offset)',Math.abs(mid-(fx-10))<1e-6);}
-// ⑥ 맡지 않는 것: 보스·중간보스·페르소나·맘몬·표에 없는 그림·R974 칸·NaN
+// ⑥ 맡지 않는 것: 보스·중간보스·페르소나·표에 없는 그림·R974 칸·NaN
 {const cases=[['boss',mob({boss:true})],['midboss',mob({midboss:true,name:'늪의 뿔악마 군주',nativeId:'mb-dist02'})],['persona',mob({persona:true})]];
  for(const [n,e] of cases){const b=body('assets/r92/mobs/M008-attack.png',[0,0,142,173],{},e);const before=JSON.stringify(b.points);draw(g,e,[b],false);ok(n+' untouched',JSON.stringify(b.points)===before);}
  const wc=mob({midboss:true,wardChampionR81:true,name:'중간보스 · 소환진 순례악마'});const b=body('assets/r92/mobs/M008-attack.png',[0,0,142,173],{},wc);draw(g,wc,[b],false);ok('R81 ward champion (mob art) handled',T.face['r92/mobs/M008-attack.png']==='L'?b.points[1][0]<b.points[0][0]:true);
- g.room.id='ep1b06';const e=mob();const b2=body('assets/r92/mobs/M008-attack.png',[0,0,142,173],{},e);const bf=JSON.stringify(b2.points);draw(g,e,[b2],false);ok('mammon zone untouched',JSON.stringify(b2.points)===bf);g.room.id='dist05';
+ g.room.id='ep1b06';const e=mob();const b2=body('assets/r92/mobs/M008-attack.png',[0,0,142,173],{},e);const bf=JSON.stringify(b2.points);draw(g,e,[b2],false);ok('mammon zone handled like any other zone (R2183)',JSON.stringify(b2.points)!==bf);g.room.id='dist05';
  const b3=body('assets/r999/mobs/unknown.png',[0,0,10,10],{},e);const bf3=JSON.stringify(b3.points);draw(g,e,[b3],false);ok('unknown art untouched',JSON.stringify(b3.points)===bf3);
  const b4=body('assets/r92/mobs/M008-attack.png',[0,0,142,173],{},e);b4.r974='side';const bf4=JSON.stringify(b4.points);draw(g,e,[b4],false);ok('R974 side cell untouched',JSON.stringify(b4.points)===bf4);
  const b5=body('assets/r92/mobs/M008-attack.png',[0,0,142,173],{},e);b5.points[0][0]=NaN;let threw=false;try{draw(g,e,[b5],false);}catch(_){threw=true;}ok('NaN points: no throw, no change',!threw&&Number.isNaN(b5.points[0][0]));
