@@ -85,4 +85,54 @@ ok('일제강점기 물건은 S-05 에만 있다',N.every(k=>all(k)&&(/^S-05/.te
  {const s=decal(k,/xe_shards/).map(d=>mid(d).x);ok('S-07 호위: 깨진 조각은 아래쪽에만 쌓이고 위 토막 바닥은 깨끗하다',s.length>=3&&Math.min(...s)>26,s);}
  ok('S-07 호위: 승강장으로 열린 문이 위 끝에 하나, 가장 밝고 차갑다',d.length===1&&far(d[0],T)<=12&&light(k,d[0],4,c=>!warm(c))&&glow(k).every(g=>far({x:g[0],y:g[1]},d[0])<=6||g[5]<=.40),d);
  ok('S-07 호위: 잃어버린 그림자가 길을 따라 되돌아온다(조각에서 온전한 모습으로)',decal(k,/xe_myshade0/).length===1&&decal(k,/xe_myshade1/).length===1&&decal(k,/xe_myshade2/).length===1&&mid(decal(k,/xe_myshade2/)[0]).x<mid(decal(k,/xe_myshade1/)[0]).x&&mid(decal(k,/xe_myshade1/)[0]).x<mid(decal(k,/xe_myshade0/)[0]).x);}
+// ---- 심사 전 다듬기: 눈·휜 레일·거울 길 (그림의 픽셀을 바닥 칸에 맞춰 잰다) ------------------------------------------------
+{const SNOW=['S-05-B','S-05-G','S-06-G'],J={rt:RT,snow:SNOW.map(k=>{const d=decal(k,/xe_snow(night|dawn|auro)/);return{k,d:d[0]||null,n:d.length,cells:L(k).floorCells.map(c=>[c[0],c[1]])};}),
+  rail:['xe_ashrail','xe_ashrail1'],tile:(l=>l&&l.dir+l.file+'.webp')(D.look[ID('S-07-G')]),shade:['xe_myshade0','xe_myshade1','xe_myshade2']},
+ PY=String.raw`
+import sys,json,math
+from pathlib import Path
+from PIL import Image
+J=json.load(sys.stdin);RT=Path(J['rt']);DE=RT/'assets/r1620/decal';out={'snow':{}}
+for q in J['snow']:
+    if not q['d']: continue
+    f,x0,y0,x1,y1=q['d'][:5];im=Image.open(RT/f).convert('RGBA');W,H=im.size;px=im.load();on={tuple(c) for c in q['cells']}
+    def at(x,y):
+        i,j=int((x-x0)/(x1-x0)*W),int((y-y0)/(y1-y0)*H);return px[i,j] if 0<=i<W and 0<=j<H else (0,0,0,0)
+    cov=[];wall=[];col=[];cut=0;n=0
+    for x,y in on:
+        inner=all((x+a,y+b) in on for a in(-1,0,1) for b in(-1,0,1))
+        for u in(.25,.75):
+            for v in(.25,.75):
+                p=at(x+u,y+v);cov.append(p[3]/255)
+                if not inner: wall.append(p[3]/255)
+                if p[3]>128: col.append(p[:3])
+        if inner:
+            a=[at(x+t/8,y+.5)[3]/255 for t in range(9)]+[at(x+.5,y+t/8)[3]/255 for t in range(9)];n+=2
+            for r in(a[:9],a[9:]): cut+=max(abs(r[i+2]-r[i]) for i in range(7))>.45
+    out['snow'][q['k']]={'all':x0<=min(c[0] for c in on)+.01 and y0<=min(c[1] for c in on)+.01 and x1>=max(c[0] for c in on)+.99 and y1>=max(c[1] for c in on)+.99,'cover':sum(a>=.5 for a in cov)/len(cov),'bare':sum(a<.35 for a in cov)/len(cov),'wall':sum(a>=.5 for a in wall)/max(1,len(wall)),'cut':cut/max(1,n),'col':[sum(c[i] for c in col)/max(1,len(col)) for i in range(3)]}
+out['rail']={}
+for n in J['rail']:
+    im=Image.open(DE/(n+'.webp')).convert('RGBA').rotate(45,Image.BICUBIC);W=im.size[0];L=12.36;k=W/L;px=im.load();bend=0;tot=0
+    for i in range(int(W/2-5.4*k),int(W/2+5.4*k),4):          # 레일 윗면(가장 밝은 줄)이 제자리에서 벗어난 토막
+        for s in(-1,1):
+            c=W/2+s*.80*k-.03*k;v=[(sum(px[i,j][:3])*px[i,j][3]/255,j) for j in range(int(c-.75*k),int(c+.75*k))];g=max(v)[0];b=[j for z,j in v if z>g*.86] if g>250 else [];tot+=1
+            if b: bend+=abs(sum(b)/len(b)-c)/k>.16
+    out['rail'][n]=bend/tot
+im=Image.open(RT/J['tile']).convert('L').crop((0,0,1024,1024)).resize((256,256),Image.BOX);b=im.tobytes();m=sum(b)/len(b)
+out['seam']=[max(abs(sum(b[j*256+(k+s*j)%256] for j in range(256))/256/m-1) for k in range(256)) for s in(1,-1)]
+out['shade']=[]
+for n in J['shade']:
+    v=[(.3*r+.59*g+.11*c) for r,g,c,a in Image.open(DE/(n+'.webp')).convert('RGBA').resize((160,160)).getdata() if a>90];out['shade'].append(sum(v)/max(1,len(v)))
+print(json.dumps(out))`;
+ let R={snow:{},rail:{},seam:[9,9],shade:[]};try{R=JSON.parse(require('child_process').execFileSync('python3',['-c',PY],{input:JSON.stringify(J),maxBuffer:1e7,stdio:['pipe','pipe','inherit']}).toString());}catch(e){ok('그림을 재는 파이썬(PIL)이 돌았다',false,String(e).slice(0,200));}
+ const S=SNOW.map(k=>[k,R.snow[k]]),every=f=>S.every(([,q])=>q&&f(q)),show=f=>S.map(([k,q])=>[k,q&&f(q)]);
+ ok('눈밭 셋: 조각 깔개가 아니라 구역 바닥을 통째로 덮는 눈 한 장이다',J.snow.every(q=>q.n===1)&&every(q=>q.all)&&N.every(k=>!decal(k,/xe_snowfield/).length),J.snow.map(q=>[q.k,q.n]));
+ ok('눈밭 셋: 눈이 주이고 드러난 맨바닥은 드물다(덮인 자리 72~96%, 다닌 자리는 조금 드러남 2~20%)',every(q=>q.cover>=.72&&q.cover<=.96&&q.bare>=.02&&q.bare<=.20),show(q=>[+q.cover.toFixed(3),+q.bare.toFixed(3)]));
+ ok('눈밭 셋: 가장자리가 넓게 풀어진다(반의반 칸 안에서 뚝 끊기는 칸 4% 이하)',every(q=>q.cut<=.04),show(q=>+q.cut.toFixed(3)));
+ ok('눈밭 셋: 벽 곁까지 눈이 이어져 벽 모서리에서 잘려 보이지 않는다(벽 곁 90% 넘게 덮임)',every(q=>q.wall>=.90),show(q=>+q.wall.toFixed(3)));
+ {const c=S.map(([,q])=>q?.col),df=(a,b)=>a&&b?Math.hypot(...a.map((v,i)=>v-b[i])):0;ok('눈밭 셋: 눈 빛깔이 서로 다르다',df(c[0],c[1])>=16&&df(c[1],c[2])>=16&&df(c[0],c[2])>=16,c.map(v=>v?.map(Math.round)));}
+ ok('S-05 길: 레일은 거의 곧고, 휜 토막은 세 곳을 넘지 않는다',R.rail.xe_ashrail<=.03&&R.rail.xe_ashrail1<=.25&&R.rail.xe_ashrail1>=.04&&decal('S-05-D',/xe_ashrail1/).length<=3&&decal('S-05-D',/xe_ashrail/).length>=5,[R.rail,decal('S-05-D',/xe_ashrail1/).length]);
+ ok('S-07 호위: 바닥 판에 비스듬한 이음 줄이 없다(대각선 줄의 밝기 차 3.5% 이하)',Math.max(...R.seam)<=.035,R.seam.map(v=>+v.toFixed(3)));
+ ok('S-07 호위: 바닥의 나는 검은 그림자가 아니라 은빛으로 비친 모습이다(S-07-D 의 그림자 막과 겹치지 않게)',R.shade.length===3&&R.shade.every(v=>v>=135),R.shade.map(Math.round));
+ {const d=P('S-07-G',/^xe_stationdoor/)[0],g=glow('S-07-G').filter(g=>d&&far({x:g[0],y:g[1]},d)<=5),sp=decal('S-07-G',/xb_spill/);ok('S-07 호위: 문 앞 빛이 하얗게 타지 않는다(세기 .38, 깔개 .6 아래)',g.length&&g.every(q=>q[5]<=.38)&&sp.every(q=>(q[5]?.a??1)<=.6)&&glow('S-07-G').every(q=>g.includes(q)||q[5]<Math.max(...g.map(v=>v[5]))),[g.map(q=>q[5]),sp.map(q=>q[5]?.a)]);}}
 console.log(bad?'R1638-c '+bad+'/'+n+' 실패':'R1638-c '+n+'/'+n+' 통과');process.exit(bad?1:0);

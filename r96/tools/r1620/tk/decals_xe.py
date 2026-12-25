@@ -27,10 +27,14 @@ def ashrail(d=8.0,name='xe_ashrail',k=46,seed=209,v=0):
     """불길에 휜 외줄 전차 선로(이어 붙인다): 벽돌 길에 박힌 레일 두 줄이 군데군데 물결로 휘고 재가 덮였다"""
     S=d*Z2;W=5.6;w,h,x,q=strip(S,W,k);n=pn(w,h,40,seed);n2=pn(w,h,11,seed+1);n3=pn(w,h,90,seed+2)
     if v: e=np.clip(np.minimum(x,S-x)/1.2,0,1);n,n2,n3=[m0*(1-e)+pn(w,h,c,seed+50+j)*e for j,(m0,c) in enumerate(((n,40),(n2,11),(n3,90)))]
-    kink=lambda c,wd,am:am*np.exp(-((x-c*S)/wd)**2)*np.cos((x-c*S)*2.1)
-    b,b1=(kink(.30,.95,.42),kink(.74,.60,-.26)) if not v else (kink(.66,.55,-.24),kink(.36,1.15,.50));D=np.where(np.abs(q-b-.80)<np.abs(q-b1+.80),q-b-.80,q-b1+.80);a=np.abs(D)
-    rgb=np.zeros((h,w,3),'f4')+np.array((24,21,21),'f4');bed=np.clip((1.75-np.abs(q)+.5*(n-.5))/.35,0,1);al=bed*.44;rgb=np.where((a<.30)[...,None],np.array((16,14,14),'f4'),rgb);al=np.where(a<.30,.93,al);m=a<.105;rgb=np.where(m[...,None],np.array((122,74,54),'f4')*(.55+.65*n2)[...,None],rgb);m=np.abs(D+.030)<.048;rgb=np.where(m[...,None],np.array((186,168,152),'f4')*(.60+.45*n)[...,None],rgb)
-    ash=np.clip((n3*.60+n*.40+.10*n2-.60)/.10,0,1)*np.clip((2.2-np.abs(q))/.6,0,1);rgb=mixc(rgb,ash,np.array((142,137,133),'f4'));rgb=np.where((ash>.4)[...,None],rgb*(.84+.28*n2)[...,None],rgb);al=np.maximum(al,ash*.82);gl=np.exp(-((a-.17)/.030)**2)*np.clip((n2-.62)/.10,0,1)*np.clip((n3-.45)/.15,0,1)*(1-ash);rgb=mixc(rgb,gl,(236,112,38));al=np.maximum(al,gl);diag(rgb,al,d+W/Z2+.4,name,k)
+    b,b1=(0*x,0*x) if not v else (.56*np.exp(-((x-.47*S)/.95)**2),.30*np.exp(-((x-.53*S)/.72)**2));D=np.where(np.abs(q-b-.80)<np.abs(q-b1+.80),q-b-.80,q-b1+.80);a=np.abs(D)
+    rgb=np.zeros((h,w,3),'f4')+np.array((24,21,21),'f4');bed=np.clip((1.80-np.abs(q)+.5*(n-.5))/.35,0,1);al=bed*.46
+    N=round(S/.78);ph=(x/S*N)%1;j=np.floor(x/S*N).astype(int)%N;r=np.random.RandomState(seed+5);tl=r.uniform(-.09,.09,N)[j];ln=r.uniform(1.32,1.58,N)[j];ok=(r.rand(N)>.14)[j];e=np.minimum((.16-np.abs((ph-.5)*.78+tl*q*.5)),(ln-np.abs(q))*1.);sl=np.clip(e/.018,0,1)*ok   # 숯이 된 침목: 몇 개는 다 타서 빠졌다
+    gr=.62+.40*n2+.22*np.sin((ph-.5)*46+n*5);rgb=np.where((sl>.02)[...,None],rgb*(1-sl[...,None])+(np.array((74,62,56),'f4')*gr[...,None])*sl[...,None],rgb);up=np.clip(1-np.abs(e-.02)/.02,0,1)*((ph-.5)<0)*ok;rgb=mixc(rgb,up*.5,(128,112,102));al=np.maximum(al,sl*.90);cr=ok*(np.abs((ph*7+q*3+n2*2)%1-.5)<.06)*np.clip((n3-.52)/.1,0,1)*(sl>.6);rgb=mixc(rgb,cr*.9,(214,92,34))
+    ash=np.clip((n3*.62+n*.40+.08*n2-.585)/.20,0,1)*np.clip((2.3-np.abs(q)+.5*(n-.5))/.9,0,1);ash=ash*ash*(3-2*ash);rgb=mixc(rgb,ash,np.array((132,127,124),'f4')*1.);rgb=np.where((ash>.4)[...,None],rgb*(.86+.24*n2)[...,None],rgb);al=np.maximum(al,ash*.80)
+    rc=ash*.45;m=(a<.21)&(D>-.12);rgb=np.where(m[...,None],rgb*.35,rgb);al=np.where(m,np.maximum(al,.80),al);m=a<.105;rgb=np.where(m[...,None],mixc(np.array((122,74,54),'f4')*(.55+.65*n2)[...,None],rc,(120,114,110)),rgb);m=np.abs(D+.030)<.048;rgb=np.where(m[...,None],np.array((190,174,160),'f4')*(.80+.22*n)[...,None],rgb);al=np.where(a<.105,.95,al)
+    if v: ht=np.exp(-((x-.5*S)/.9)**2)*np.exp(-((a-.16)/.05)**2)*np.clip((n2-.35)/.2,0,1);rgb=mixc(rgb,ht,(236,112,38));al=np.maximum(al,ht)
+    diag(rgb,al,d+W/Z2+.4,name,k)
 def emberseam(W=5.4,H=4.4,name='xe_emberseam',seed=213):
     """아직 식지 않은 자리: 숯이 된 바닥의 갈라진 금 속으로 불씨가 붉다"""
     w,h,x,y,u,v=_uv(W,H);r=np.random.RandomState(seed);P=r.uniform(-.1,1.1,(46,2))*(W,H);n=noise(w,h,30,seed);n2=noise(w,h,10,seed+1);d1=np.full((h,w),9.,'f4');d2=d1.copy()
@@ -125,26 +129,54 @@ def shards(W=4.4,H=3.6,name='xe_shards',seed=251):
         if s>.12: z=r.randint(N);m1=[(p[z][0]*.5+p[(z+1)%N][0]*.5,p[z][1]*.5+p[(z+1)%N][1]*.5),p[(z+1)%N],p[(z+2)%N]];d.polygon([(u*k,v*k) for u,v in m1],fill=tuple(min(255,int(v*1.32)) for v in c)+(255,));d.line([(u*k,v*k) for u,v in p+p[:1]],fill=(226,236,242,255),width=int(.012*k))
     _im(im,W,H,name,seed,.86,.96,18)
 def myshade(j,W=5.2,k=60,seed=255):
-    """길을 따라 달라지는 내 그림자(머리가 위쪽): 0 세 갈래로 찢겼다 · 1 둘로 겹쳐 흔들린다 · 2 하나로 또렷하다"""
+    """길을 따라 달라지는, 닦은 돌바닥에 비친 나(머리가 위쪽): 0 세 갈래로 찢겼다 · 1 둘로 겹쳐 흔들린다 · 2 하나로 또렷하다"""
     S2=3;K2=k*S2;N=int(W*K2);out=np.zeros((int(W*k),)*2,'f4');D_={0:((-.62,-.30,.44,1),(.0,.10,.56,2),(.66,-.12,.40,3)),1:((-.24,.0,.52,0),(.26,.10,.52,0)),2:((0,0,.92,0),)}[j]
     for ox,oy,al,cut in D_:
         im=Image.new('L',(N,N),0);d=ImageDraw.Draw(im);X=lambda a,b:((W/2+ox+a)*K2,(W/2+oy+b)*K2);d.ellipse([*X(-.25,-1.90),*X(.25,-1.28)],fill=255);d.polygon([X(a,b) for a,b in((-.13,-1.36),(.13,-1.36),(.19,-1.20),(.40,-1.10),(.52,-.92),(.60,-.30),(.62,.22),(.50,.26),(.47,-.10),(.50,.70),(.55,1.12),(.30,1.16),(.28,1.80),(.08,1.82),(.05,1.18),(-.05,1.18),(-.08,1.82),(-.28,1.80),(-.30,1.16),(-.55,1.12),(-.50,.70),(-.47,-.10),(-.50,.26),(-.62,.22),(-.60,-.30),(-.52,-.92),(-.40,-1.10),(-.19,-1.20))],fill=255)
         if cut: r=np.random.RandomState(seed+cut);[d.line([X(-1.0,b0),X(-.35,b0+r.uniform(-.2,.2)),X(.3,b0+r.uniform(-.2,.2)),X(1.0,b0+r.uniform(-.35,.35))],fill=0,width=int(r.uniform(.05,.12)*K2)) for b0 in(-1.05,-.35,.35,1.05)]
         im=im.rotate(-45+(0 if j==2 else (-6,5,9)[cut-1] if cut else (4 if ox<0 else -4)),Image.BICUBIC).filter(ImageFilter.GaussianBlur((.10,.07,.03)[j]*K2));a=np.asarray(im.resize(out.shape[::-1],Image.LANCZOS)).astype('f4')/255;out=1-(1-out)*(1-a*al)
-    n=noise(*out.shape,14,seed+j);out*=(.86+.14*n);out=np.rot90(out).copy();N_=out.shape[0];sx,sy=1.42,.92;A_=np.array(((sx+sy,sx-sy),(sx-sy,sx+sy)))/2;c_=np.array((N_/2,N_/2));out=cv2.warpAffine(out.astype('f4'),np.hstack([A_,(c_-A_@c_)[:,None]]),(N_,N_));save(np.zeros(out.shape+(3,),'f4')+np.array((12,16,28),'f4'),out*.72,'xe_myshade%d'%j)
+    n=noise(*out.shape,14,seed+j);out*=(.86+.14*n);out=np.rot90(out).copy();N_=out.shape[0];sx,sy=1.42,.92;A_=np.array(((sx+sy,sx-sy),(sx-sy,sx+sy)))/2;c_=np.array((N_/2,N_/2));out=cv2.warpAffine(out.astype('f4'),np.hstack([A_,(c_-A_@c_)[:,None]]),(N_,N_));h,w=out.shape;yy,xx=np.mgrid[0:h,0:w].astype('f4')/k;nn=noise(w,h,40,seed+20+j);rp=.5+.5*np.sin((xx+yy)*9+4*nn);ed=np.clip(out-cv2.GaussianBlur(out,(0,0),.10*k),0,1)*2.2;hal=cv2.GaussianBlur(out,(0,0),.16*k)
+    rgb=np.array((176,196,212),'f4')*(.93+.05*rp+.12*nn)[...,None];rgb=mixc(rgb,np.clip(ed,0,1)*.8,(238,246,250));save(rgb,np.clip(np.maximum(out*(.66+.05*rp),hal*.30),0,.86),'xe_myshade%d'%j)   # 검은 그림자가 아니라 닦은 돌에 은빛으로 비친 모습
 def relicpool(W=7.2,name='xe_relicpool',seed=261):
     """유품이 바닥에 떨군 빛 웅덩이(흰 그림: 구역에서 물들인다). 여섯 갈래로 옅게 번진다"""
     w,h,x,y=_grid(W,W);u,v=x-W/2,y-W/2;q=np.hypot(u,v);g=np.arctan2(v,u);n=noise(w,h,40,seed);m=np.clip(1-q/(3.1+.35*np.cos(g*6)+.4*(n-.5)),0,1);m=m**1.3;ring=np.exp(-((q-2.35-.16*np.cos(g*6))/.05)**2)*.42+np.exp(-((q-1.62)/.035)**2)*.30;save(np.zeros((h,w,3),'f4')+np.array((255,255,255),'f4'),np.clip(m*.56,0,.8),name)
-def snowfield(j=0,W=12,H=10,seed=271):
-    """쌓인 눈: 두께가 있는 눈밭 한 자락. 가장자리는 몽글몽글 끊기고 오른쪽 아래로 얇은 그늘이 지며, 겉은 고운 알갱이다"""
-    w,h,x,y,u,v=_uv(W,H);n=noise(w,h,150,seed+j*7);n2=noise(w,h,48,seed+1+j*7);n3=noise(w,h,12,seed+2+j*7);n4=noise(w,h,4,seed+3+j*7);G=lambda a,s_:cv2.GaussianBlur(a.astype('f4'),(0,0),s_)
-    q=np.hypot(u,v)+.95*(n-.5)+.42*(n2-.5)+.13*(n3-.5);f=.74-q-3*np.clip(np.maximum(np.abs(u),np.abs(v))-.84,0,1)+np.where(noise(w,h,30,seed+9+j)>.80,-.10,0);m=np.clip(f/.018+.5,0,1);t=G(np.clip(f/.16,0,1),3)+.10*G(n2,5)+.022*n3;dy,dx=np.gradient(t);l=np.clip((dx+dy)*16,-1,1)
-    rgb=np.array((158,171,193),'f4')*(.90+.09*n4+.05*n3+.26*l+.10*(n-.5))[...,None];sd=np.clip(np.roll(np.roll(G(m,2.2),4,0),4,1)-m,0,1);al=np.maximum(m*.93,sd*.55);rgb=np.where((m>.02)[...,None],rgb,np.array((14,17,24),'f4'));save(rgb,al*edgef(u,v,.04),'xe_snowfield%d'%j)
+def _an(w,h,c,seed,ang,sx,sy):
+    """한쪽으로 길게 늘인 얼룩: ang 방향으로 sx 배, 옆으로 sy 배"""
+    b=noise(w,h,max(2,int(c)),seed);y,x=np.mgrid[0:h,0:w].astype('f4');a,q=math.cos(ang),math.sin(ang);return cv2.remap(b.astype('f4'),(x*a+y*q)/sx,(y*a-x*q)/sy,cv2.INTER_LINEAR,borderMode=cv2.BORDER_REFLECT)
+def _floor(zid,k):
+    """구역 바닥 칸(3..67)을 k 픽셀 그림으로: 바닥이면 1, 벽까지의 거리(칸)"""
+    import json;m=np.zeros((64,64),'u1')
+    for a,b in json.load(open(__file__.replace('decals_xe.py','cells38.json')))[zid]['cells']: m[b-3,a-3]=1
+    M=cv2.resize(m,(64*k,64*k),interpolation=cv2.INTER_NEAREST);return M,cv2.distanceTransform(M,cv2.DIST_L2,5)/k
+def sm01(t): t=np.clip(t,0,1);return t*t*(3-2*t)
+def blanket(kind,k=26):
+    """구역 바닥을 통째로 덮은 눈 한 장. 눈이 주이고, 사람이 다닌 자리만 넓게 풀어지며 맨바닥이 비친다. 벽 밑은 바람이 몰아 도톰하다
+    night 경성 밤눈: 묵직하고 푸른 잿빛, 전찻길과 서성인 자리가 녹았다 · dawn 관사 새벽눈: 매끈하고 연보라, 두 사람이 걸은 좁은 길 · auro 유도등 눈밭: 바람이 깎은 결, 초록이 스민 얼음빛"""
+    zid={'night':'sz162-S-05-B','dawn':'sz173-S-05-G','auro':'sz173-S-06-G'}[kind];M,dw=_floor(zid,k);w=h=64*k;y,x=np.mgrid[0:h,0:w].astype('f4')/k+3;sd={'night':601,'dawn':621,'auro':641}[kind];C=30.5
+    G=lambda a,q:cv2.GaussianBlur(a.astype('f4'),(0,0),q*k);n=noise(w,h,max(2,int(3.2*k)),sd);n2=noise(w,h,max(2,int(.9*k)),sd+1);n3=noise(w,h,max(2,int(.26*k)),sd+2);n4=noise(w,h,max(2,int(3)),sd+3);seg=lambda ax,ay,bx,by:np.hypot(x-ax-(tt:=np.clip(((x-ax)*(bx-ax)+(y-ay)*(by-ay))/((bx-ax)**2+(by-ay)**2),0,1))*(bx-ax),y-ay-tt*(by-ay));wob=1.5*(n-.5)+.8*(n2-.5)
+    if kind=='night':
+        base=np.array((126,141,172),'f4');shade=np.array((62,76,108),'f4');hi=np.array((178,192,216),'f4');r=np.hypot(x-C,y-C);tr=np.minimum(np.abs(x-C),np.abs(y-C));a=math.radians(128);wx,wy=C+11.4*math.cos(a),C+11.4*math.sin(a)
+        b=np.maximum.reduce([sm01((1.9+wob-tr)/2.0)*(.62+.6*(n2-.3))*sm01((17.5-r)/4),sm01((3.1+wob*.6-np.hypot(x-wx,y-wy))/1.5)*.95,sm01((3.4+wob-r)/2.0)*.9,sm01((.8+wob-seg(62,62,39,39))/1.4)*.62,*[sm01((1.5+wob-np.hypot(x-p,y-q))/1.6)*.7 for p,q in((25.6,7.4),(35.2,7.4),(7.4,26.0),(7.4,35.2))]])
+        rid=_an(w,h,2.0*k,sd+5,.5,1.7,.9);H=.55*G(n,.3)+.55*G(rid,.12)+.12*n2;gk=.62
+    elif kind=='dawn':
+        base=np.array((160,157,177),'f4');shade=np.array((92,92,128),'f4');hi=np.array((214,204,208),'f4');p=(x-y)/math.sqrt(2);t=(x+y)/2;pc=.35*np.sin(t*.42)
+        two=np.clip((t-25)/4,0,1);b=np.maximum.reduce([sm01((1.25+.75*two+wob*.9-np.abs(p-pc-.02))/1.9)*(.74+.7*(n2-.4)),sm01((3.2+wob-np.hypot(x-14.2,y-8.8))/2.6)*.95,sm01((1.3+wob*.7-seg(14.2,9.0,14.2,14.2))/1.4)*.6,sm01((1.4+wob*.7-np.hypot(x-lane38(26.6,6.4)[0],y-lane38(26.6,6.4)[1]))/1.5)*.6])
+        rid=_an(w,h,3.0*k,sd+5,-.785,2.6,.8);H=.9*G(rid,.35)+.35*G(n,.4)+.03*n2;gk=.80
+    else:
+        base=np.array((142,168,176),'f4');shade=np.array((66,98,116),'f4');hi=np.array((214,232,236),'f4');p=(x-y)/math.sqrt(2);t=(x+y)/2;tk=np.abs(np.abs(p-.10*np.sin((t-9)/8*6.2832))-2.15)
+        L=[lane38(a,d) for a in(22.6,34.0,45.4,56.8) for d in(8,-8)];b=np.maximum.reduce([sm01((1.05+wob*.6-tk)/1.35)*(.70+.8*(n2-.4)),sm01((3.2+wob-np.hypot(x-13.0,y-8.4))/2.6)*.95,*[sm01((1.9+wob*.8-np.hypot(x-a,y-q))/1.9)*.85 for a,q in L]])
+        rid=_an(w,h,.62*k,sd+5,.18,4.2,.8);H=.34*G(rid,.05)+.30*G(n,.3)+.05*n2;gk=.62
+    big=noise(w,h,int(7*k),sd+7);b=np.maximum(b,sm01((big+.20*(n2-.5)+.05*(n3-.5)-.64)/.34)*{'night':.70,'dawn':.40,'auro':.46}[kind])   # 바람이 걷어 가 얇아진 자리
+    dune=G(_an(w,h,int(4.2*k),sd+8,{'night':.35,'dawn':-.785,'auro':.18}[kind],2.4,.9),.5);H=H+1.25*dune
+    pile=np.exp(-dw/.95)*(.7+.9*(n-.3));H=H+.55*pile-.30*b;b=b*np.clip(dw/.9-.25,0,1);H=G(H,.04);dy,dx=np.gradient(H);l=np.clip((1.25*dx+.75*dy)*k*gk,-1,1)
+    rgb=base*(.90+.10*n3+.05*(n4-.5)+.10*(n-.5))[...,None];rgb=mixc(rgb,np.clip(l,0,1)*.62,hi);rgb=mixc(rgb,np.clip(-l,0,1)*.70,shade);rgb=mixc(rgb,sm01((b-.15)/.5)*.55,shade*.9);rs=np.random.RandomState(sd+9);sp=(rs.rand(h,w)>.9990)&(b<.3);rgb=mixc(rgb,sp*rs.uniform(.15,.7,(h,w)).astype('f4'),np.minimum(255,hi*1.08))
+    al=.94-.92*sm01(b*1.02)+.34*(n3-.5)*4*b*(1-np.clip(b,0,1));fade=sm01(cv2.distanceTransform(255-M*255,cv2.DIST_L2,5)/k/.35);save(rgb,np.clip(al,0,.94)*(1-fade),'xe_snow%s'%kind);print(kind,round(float((al[M>0]>.5).mean()),3),round(float((al[M>0]<.35).mean()),3))
+def lane38(t,d): return t+d/2,t-d/2
 def beltend(name='xe_beltend',k=46,seed=295):
     """벨트가 땅 밑으로 말려 들어가는 끝: 쇠 문턱판 사이로 굴림대 하나가 보인다"""
     S=1.5;W=5.5;w,h,x,q=strip(S,W,k);n=noise(w,h,30,seed);n2=noise(w,h,9,seed+1);a=np.abs(q);rgb=np.array((112,120,120),'f4')*(.62+.34*n+.10*n2)[...,None];sl=(x>.42)&(x<1.12)&(a<2.45);g=np.clip(1-((x-.77)/.27)**2,0,1);rol=sl&(np.abs(x-.77)<.27);rgb=np.where(sl[...,None],np.array((9,10,12),'f4'),rgb);rgb=np.where(rol[...,None],np.array((86,92,94),'f4')*(.25+.85*np.sqrt(g)*(1-.45*(x-.5)/.54))[...,None]*(.85+.25*n2)[...,None],rgb);e=(np.abs(x-.40)<.02)|(np.abs(x-.03)<.02);rgb=np.where((e&(a<2.72))[...,None],np.array((178,186,186),'f4'),rgb)
     for c in np.linspace(-2.3,2.3,7): m=np.hypot(x-.21,q-c)<.055;rgb=np.where(m[...,None],np.array((38,42,44),'f4'),rgb)
     diag(rgb,np.clip((2.74-a)/.02,0,1),S/Z2+W/Z2+.4,name,k)
-ALLE=dict(beltend=beltend,snowfield=lambda:[snowfield(j) for j in range(3)],ashrail1=lambda:ashrail(name='xe_ashrail1',v=1),emberseam1=lambda:emberseam(4.6,4.8,'xe_emberseam1',seed=291),whitenews1=lambda:whitenews(4.0,3.3,'xe_whitenews1',seed=293),relicpool=relicpool,railcross=railcross,waitring=waitring,ashrail=ashrail,emberseam=emberseam,whitenews=whitenews,twosteps=lambda:steps('xe_twosteps',((-.62,1.55,1.12,.17,0,.14,.4),(.66,1.22,.92,.13,1,.18,1.1))),onesteps=lambda:steps('xe_onesteps',((-.10,1.22,.92,.13,1,.22,.8),),seed=223),impact=impact,glassfall=glassfall,belt=belt,tracks=tracks,seatring=seatring,clothroad=clothroad,shards=shards,myshade=lambda:[myshade(j) for j in range(3)])
+ALLE=dict(beltend=beltend,snownight=lambda:blanket('night'),snowdawn=lambda:blanket('dawn'),snowauro=lambda:blanket('auro'),ashrail1=lambda:ashrail(name='xe_ashrail1',v=1),emberseam1=lambda:emberseam(4.6,4.8,'xe_emberseam1',seed=291),whitenews1=lambda:whitenews(4.0,3.3,'xe_whitenews1',seed=293),relicpool=relicpool,railcross=railcross,waitring=waitring,ashrail=ashrail,emberseam=emberseam,whitenews=whitenews,twosteps=lambda:steps('xe_twosteps',((-.62,1.55,1.12,.17,0,.14,.4),(.66,1.22,.92,.13,1,.18,1.1))),onesteps=lambda:steps('xe_onesteps',((-.10,1.22,.92,.13,1,.22,.8),),seed=223),impact=impact,glassfall=glassfall,belt=belt,tracks=tracks,seatring=seatring,clothroad=clothroad,shards=shards,myshade=lambda:[myshade(j) for j in range(3)])
 if __name__=='__main__':
     for n in(sys.argv[1:] or ALLE): ALLE[n]()

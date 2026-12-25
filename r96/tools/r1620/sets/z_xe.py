@@ -33,15 +33,14 @@ def lane(t,d): return round(t+d/2,2),round(t-d/2,2)          # 길: t = 아래�
 def dia(z,name,t0,t1,step,L,**k):
     t=t0
     while t<=t1+.01: mat_(z,name,t,t,L,L,raw=1,**k);t+=step
-def snow(z,L,a=.9,c=None):                                        # 새로 쌓인 눈을 넓게 깐다
-    for i,(x,y,w,h) in enumerate(L):
-        w,h=w*1.22,h*1.22;z.decal(D+'xe_snowfield%d.webp'%(i%3),x-w/2,y-h/2,x+w/2,y+h/2,**{'raw':1,'a':a,**({'color':c} if c else {}),**({'turn':1} if (i//3)%2 else {})})
+def snow(z,k):                                        # 구역 바닥을 통째로 덮은 눈 한 장(다닌 자리만 녹았다)
+    z.decal(D+'xe_snow%s.webp'%k,3,3,67,67,raw=1)
 def end(z,e,dark,w=3.4,clue='wood'): z.d['clue']=clue;z.edge(w,e);z.d['dark']=dark;return z
 # ---- S-05 지현을 기다리는 밤 ------------------------------------------------------------------------------
 def s5b():
     """막차가 끊긴 눈 네거리: 전차 한 량이 엇갈린 선로 위에서 눈에 묻혔다. 가로등 하나 아래를 누가 밤새 맴돌았다"""
     z=Z('S-05-B');K=keepof(z);S=Slots(z,K);H=Slots(z)
-    snow(z,[(*pol(a,q),w,h) for a,q,w,h in((20,17,14,11),(66,16,12,10),(112,19,13,11),(158,16,14,10),(206,17,13,11),(250,17,14,11),(296,17,13,12),(338,16,12,10),(45,24,12,10),(90,9,10,8),(0,8,9,8),(225,8,10,8))]);mat_(z,'xe_railcross',C,C,30,30,raw=1,a=.95);obj(z,'xe_snowtram',C-.4,C,pad=-.25);light(z,31.4,33.6,5.0,.14,TRAM)
+    snow(z,'night');mat_(z,'xe_railcross',C,C,30,30,raw=1,a=.95);obj(z,'xe_snowtram',C-.4,C,pad=-.25);light(z,31.4,33.6,5.0,.14,TRAM)
     x,y=pol(128,11.4);mat_(z,'xe_waitring',x,y,6.4,6.4,raw=1);obj(z,'s5_lamppost',x,y,pad=-.06);light(z,x+.3,y+.5,5.0,.34,WIND)
     for k,p,s in((1,(25.4,3),'n'),(0,(35.0,3),'n'),(3,(3,26.0),'w'),(1,(3,35.2),'w'),(2,(58.4,52),'n')): W_(S,z,'s5_shop%d'%k,p,s,maxd=3.6)
     light(z,25.6,6.2,4.0,.36,WIND);light(z,35.2,6.2,4.0,.38,WIND);light(z,6.2,35.6,4.0,.32,WIND)
@@ -52,7 +51,7 @@ def s5b():
 def s5d():
     """불탄 전찻길: 양쪽 집이 다 타고 전찻줄은 엿가락이 되었다. 재 속에서 신문지 몇 장만 멀쩡하다"""
     z=Z('S-05-D');K=keepof(z);S=Slots(z,K);H=Slots(z)
-    dia(z,'xe_ashrail',11,59,16,12.36);dia(z,'xe_ashrail1',19,51,16,12.36);over(z,'ashdrift',7.0,7.0,6.4,5.2,a=1);over(z,'ashdrift',8.0,6.0,4.6,4.0,a=.9)
+    [mat_(z,'xe_ashrail1' if t in(27,51) else 'xe_ashrail',t,t,12.36,12.36,raw=1) for t in range(11,60,8)];over(z,'ashdrift',7.0,7.0,6.4,5.2,a=1);over(z,'ashdrift',8.0,6.0,4.6,4.0,a=.9)
     # 위: 가판이 있던 정류장
     W_(S,z,'charfront0',(11.8,3),'n',maxd=3.4);W_(S,z,'charfront1',(3,12.4),'w',maxd=3.4);obj(z,'xe_newsstand',*lane(21.6,9.8),pad=-.08);obj(z,'xe_bentwire1',*lane(19.4,-9.6),pad=-.10);obj(z,'s5_ashpile1',*lane(25.4,-11.6),pad=-.10)
     # 가운데: 무너진 집들
@@ -68,7 +67,7 @@ def s5d():
 def s5g():
     """불 켜진 창으로 가는 눈길: 구두와 군화가 나란히 올라가다 가방 하나가 놓인 데서 한 사람 발자국만 남는다"""
     z=Z('S-05-G');K=keepof(z);S=Slots(z,K);H=Slots(z)
-    snow(z,[(*lane(t,d),w,h) for t,d,w,h in((58,9,13,11),(58,-9,12,10),(48,7,12,11),(47,-9,13,10),(38,10,12,10),(37,-6,12,11),(27,8,13,10),(27,-9,12,10),(17,5,12,10),(17,-7,12,9),(64,0,10,9),(42,1,10,9),(32,1,10,9),(11.4,-3.6,10,8))])
+    snow(z,'dawn')
     dia(z,'xe_twosteps',29,61,8,11.17);dia(z,'xe_onesteps',13,21,8,11.17)
     W_(S,z,'litresid',(13.4,3),'n',maxd=3.6,gap=.02);light(z,14.0,6.8,5.4,.36,HOME);x=z.d['props'][-1];mat_(z,'xb_spill',14.2,8.8,5.0,6.0,raw=1,a=.55,color=0xffb46a)
     obj(z,'xe_suitcase',*lane(26.6,6.4),pad=-.02);light(z,*lane(27.0,5.2),2.8,.28,SNOWM)
@@ -108,15 +107,15 @@ def s6d():
 def s6g():
     """유도등 눈밭: 초록 등이 둘씩 짝지어 벙커의 따뜻한 문까지 데려간다. 하늘의 초록빛이 얼음에 어린다"""
     z=Z('S-06-G');K=keepof(z);S=Slots(z,K);H=Slots(z)
-    snow(z,[(*lane(t,d),w,h) for t,d,w,h in((60,9,13,11),(60,-9,12,10),(50,10,12,10),(50,-10,13,10),(40,9,12,11),(40,-10,12,10),(30,10,13,10),(30,-9,12,11),(20,9,12,10),(20,-8,12,10),(54,0,10,9),(35,0,10,9),(24,0,9,8))],a=.85,c=0xe6fff8)
+    snow(z,'auro')
     dia(z,'xe_tracks',13,61,8,12.83)
     W_(S,z,'bunkermouth',(12.6,3),'n',maxd=3.6,gap=.02);light(z,13.2,6.8,5.2,.36,BUNK);mat_(z,'xb_spill',13.0,8.6,4.8,5.6,raw=1,a=.5,color=0xffb060)
     for i,(t,d) in enumerate(((22.6,8.0),(22.6,-8.0),(34.0,8.0),(34.0,-8.0),(45.4,8.0),(45.4,-8.0),(56.8,8.0),(56.8,-8.0))): x,y=lane(t,d);obj(z,'xe_beacon%d'%(i%4//2),x,y,pad=.02);light(z,x+.2,y+.3,3.2,.32,BEAC)
     obj(z,'xe_iceblock1',*lane(17.0,-10.4),pad=-.10);obj(z,'s6_waterdrum_n',*lane(17.4,11.6),pad=-.06);W_(S,z,'s6_snowturret0',(3,18.6),'w') if 0 else obj(z,'s6_snowturret0',*lane(26.6,-12.4),pad=-.05);obj(z,'xe_sled',*lane(28.4,10.6),pad=-.10)
     obj(z,'xe_iceblock0',*lane(30.0,-11.6),pad=-.10);obj(z,'xe_sensormast',*lane(38.6,11.4),pad=-.08);obj(z,'xe_iceblock1',*lane(41.0,-11.6),pad=-.10);W_(S,z,'xe_iceblock0' if 0 else 's6_cover0',(18,38.8),'w',maxd=4.0)
     obj(z,'xe_iceblock0',*lane(50.6,11.6),pad=-.10);obj(z,'s6_railcart',*lane(51.6,-11.6),pad=-.08);obj(z,'xe_iceblock1',*lane(61.2,11.0),pad=-.10);obj(z,'xe_sensormast',*lane(58.6,-10.8),pad=-.08);W_(S,z,'s6_cover1',(46.4,26),'n',maxd=4.2)
-    for t,a in((61,.14),(39.6,.15),(28.4,.17)): light(z,t,t,8.0,a,AURO)
-    light(z,50.6,50.6,8.0,.16,AURO);light(z,18.4,18.4,7.6,.20,ICEL);over(z,'xe_snowfield0',9.6,9.6,8,7,a=.95,color=0xe6fff8)
+    for t,a in((61,.15),(39.6,.16),(28.4,.18)): light(z,t,t,8.0,a,ICEL)
+    light(z,50.6,50.6,8.0,.14,AURO);light(z,18.4,18.4,7.6,.20,ICEL)
     return end(z,.38,0x04100f,3.2,'steel')
 # ---- S-07 페르소나의 식탁 ------------------------------------------------------------------------------------
 def s7b():
@@ -144,16 +143,16 @@ def s7d():
 def s7g():
     """금 간 거울에서 열린 문까지: 비친 내가 셋에서 하나로 모이고, 깨진 유리는 줄어들고, 맨 끝 거울은 지하철로 열렸다"""
     z=Z('S-07-G');K=keepof(z);S=Slots(z,K);H=Slots(z)
-    W_(S,z,'stationdoor',(12.4,3),'n',maxd=3.6,gap=.02);light(z,13.0,6.4,5.4,.50,PLAT);mat_(z,'xb_spill',12.8,8.4,5.4,6.6,raw=1,a=1,color=0xf0fff8)
+    W_(S,z,'stationdoor',(12.4,3),'n',maxd=3.6,gap=.02);light(z,13.0,6.4,5.4,.36,PLAT);mat_(z,'xb_spill',12.8,8.4,5.4,6.6,raw=1,a=.55,color=0xe4f4ee)
     for k,t,d,s in((5,20.4,-10.0,'w'),(4,27.6,10.0,'n'),(3,34.8,-10.2,'w'),(2,42.0,10.2,'n'),(1,49.2,-10.2,'w'),(0,56.4,10.2,'n')):
-        x,y=lane(t,d);obj(z,'xe_mirror%d_%s'%(k,s),x,y,pad=-.04);n=s=='n';light(z,x+(.2 if n else 1.5),y+(1.5 if n else .2),3.4,(.22,.24,.27,.31,.35,.40)[k],SILV2)
+        x,y=lane(t,d);obj(z,'xe_mirror%d_%s'%(k,s),x,y,pad=-.04);n=s=='n';light(z,x+(.2 if n else 1.5),y+(1.5 if n else .2),3.4,(.16,.18,.20,.22,.25,.28)[k],SILV2)
     for t,d in((56.0,5.6),(48.6,-6.0),(60.0,-4.6),(51.6,6.4),(44.0,-6.6),(41.8,6.2)): mat_(z,'xe_shards',*lane(t,d),4.6,3.8,raw=1)
     for k,t in((0,52.6),(1,37.0),(2,21.0)): over(z,'xe_myshade%d'%k,t,t,9.6,9.6,a=(.72,.82,.92)[k])
     # 흰 천을 걷어 낸 자리와 끝내 덮어 둔 의자: 거울을 가리던 것들
     obj(z,'s7_heap0',*lane(60.4,-10.2),pad=-.12);obj(z,'s7_heap1',*lane(48.6,11.8),pad=-.12);W_(H,z,'s7_curtain1',(38.8,18),'n',hang=.0,maxd=4.0);W_(H,z,'s7_curtain0',(18,38.8),'w',hang=.0,maxd=4.0);obj(z,'s7_heap0',*lane(41.8,-11.0),pad=-.12);W_(S,z,'veilmirror',(3,11.6),'w',maxd=3.8);obj(z,'s7_split1',*lane(26.0,-9.0),pad=-.04);obj(z,'s7_split0',*lane(35.0,9.0),pad=-.04);W_(S,z,'veilmirror',(57.6,37),'n',maxd=4.2);W_(S,z,'veilmirror',(37,57.6),'w',maxd=4.2)
-    for t,a in((60,.15),(48,.17),(36,.20),(24,.24)): light(z,t,t,8.0,a,SILV)
+    for t,a in((60,.12),(45,.14),(29,.15)): light(z,t,t,8.0,a,SILV)
     return end(z,.36,0x0a1016,3.2,'stone')
-TONE={'S-05-B':(84,(.88,.98,1.18),(218,226,240)),'S-05-D':(80,(1.08,.99,.92),(232,214,200)),'S-05-G':(84,(.86,.98,1.22),(210,222,248)),'S-06-B':(82,(.93,1.0,1.08),(208,220,232)),'S-06-D':(82,(.94,1.05,1.0),(212,230,222)),'S-06-G':(84,(.88,1.03,1.08),(212,234,240)),'S-07-B':(80,(1.08,.98,.97),(236,216,206)),'S-07-D':(77,(.94,.99,1.12),(208,212,238)),'S-07-G':(84,(.95,1.01,1.06),(224,236,244))}
+TONE={'S-05-B':(84,(.88,.98,1.18),(218,226,240)),'S-05-D':(80,(1.08,.99,.92),(232,214,200)),'S-05-G':(84,(.86,.98,1.22),(210,222,248)),'S-06-B':(82,(.93,1.0,1.08),(208,220,232)),'S-06-D':(82,(.94,1.05,1.0),(212,230,222)),'S-06-G':(84,(.90,1.0,1.10),(214,230,242)),'S-07-B':(80,(1.08,.98,.97),(236,216,206)),'S-07-D':(77,(.94,.99,1.12),(208,212,238)),'S-07-G':(84,(.95,1.01,1.06),(224,236,244))}
 EXTRA={}
 FIX={'S-05-B':('snowtram','lamppost'),'S-05-D':('newsstand',),'S-05-G':('litresid','suitcase'),'S-06-B':('saucer',),'S-06-D':('stampgate',),'S-06-G':('beacon','bunkermouth'),'S-07-B':('roundtable','onechair','maskpole'),'S-07-D':('relic',),'S-07-G':('mirror','stationdoor')}
 F={'S-05-B':s5b,'S-05-D':s5d,'S-05-G':s5g,'S-06-B':s6b,'S-06-D':s6d,'S-06-G':s6g,'S-07-B':s7b,'S-07-D':s7d,'S-07-G':s7g}

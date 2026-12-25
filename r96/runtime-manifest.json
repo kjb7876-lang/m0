@@ -37054,13 +37054,13 @@
     },
     {
       "path": "assets/r1620/decal/xe_ashrail.webp",
-      "bytes": 28352,
-      "sha256": "bf964fc5f8d8fceffa748bbeffc73ef90d9a6d0a3d139c86fb93dbd6549c9218"
+      "bytes": 35508,
+      "sha256": "e27e93f0b204d71032fa13e97d2b1963accef7943b3ed7ea100b9826dd344e6d"
     },
     {
       "path": "assets/r1620/decal/xe_ashrail1.webp",
-      "bytes": 26882,
-      "sha256": "8ec394754788ac2da24379fec927a9d2991dba5e7f68a15037327bd1265437e3"
+      "bytes": 36254,
+      "sha256": "ecbeaf69266cd4ea651345a07435863afaaabbf0ec28b26f0f8d305c2c50062c"
     },
     {
       "path": "assets/r1620/decal/xe_belt.webp",
@@ -37099,18 +37099,18 @@
     },
     {
       "path": "assets/r1620/decal/xe_myshade0.webp",
-      "bytes": 8848,
-      "sha256": "ee1e3698cca1a93c2f42c15abae81b25ba3571416fc35446ae0a706abbf3ff18"
+      "bytes": 11202,
+      "sha256": "f90ce81660549be6b4f7c889be04d76b932c776d42733a9dec64d5e92622da72"
     },
     {
       "path": "assets/r1620/decal/xe_myshade1.webp",
-      "bytes": 6668,
-      "sha256": "93c45d939748b2f7099b5194f9f15a9cd2908824c099111bc2dca63f2342172f"
+      "bytes": 9110,
+      "sha256": "7c269855976e760dadfe3dfd9ace637a099c5ae4bfda1e3a1f4ddcfc002b6205"
     },
     {
       "path": "assets/r1620/decal/xe_myshade2.webp",
-      "bytes": 5308,
-      "sha256": "04279d85d6c34dab16773cfba843b49fd0f0f585a2de9ef2164b92d4347cba9c"
+      "bytes": 8910,
+      "sha256": "a1286345045b0608a3a184a28ab7fb77c3479b292496acd92825d595bedd44b0"
     },
     {
       "path": "assets/r1620/decal/xe_onesteps.webp",
@@ -37138,19 +37138,19 @@
       "sha256": "da5a62b2c302bda16b2a320aa67af9f14c32fbb5566f3d566e133d86234f0063"
     },
     {
-      "path": "assets/r1620/decal/xe_snowfield0.webp",
-      "bytes": 40654,
-      "sha256": "16b32c876b4c257d34a4433d1b5b688f1617906c5174333b9c116b01041b552a"
+      "path": "assets/r1620/decal/xe_snowauro.webp",
+      "bytes": 227128,
+      "sha256": "4d8186e670da22d499c96fc6d17f9b204c410c07dad78b2eae25fe6bae0fddf2"
     },
     {
-      "path": "assets/r1620/decal/xe_snowfield1.webp",
-      "bytes": 30682,
-      "sha256": "9103f7ff428e758f6bf9e065c8e1053cda2c2eb7ac873e69d956b639e7dbe6dd"
+      "path": "assets/r1620/decal/xe_snowdawn.webp",
+      "bytes": 171762,
+      "sha256": "bfc6eb0228bf13a4bb48fd1c005fdf11972a017e59561c433ee98974f6726a52"
     },
     {
-      "path": "assets/r1620/decal/xe_snowfield2.webp",
-      "bytes": 33950,
-      "sha256": "6f7f5449a3c70809e8a81705c4ec2ff2392cb14f8ad2916bed16518bca778a11"
+      "path": "assets/r1620/decal/xe_snownight.webp",
+      "bytes": 199384,
+      "sha256": "7a4d64ee1a4f2f41028e0168026f89e85229ea54d42ce3b4152131a02d552ad0"
     },
     {
       "path": "assets/r1620/decal/xe_tracks.webp",
@@ -37944,8 +37944,8 @@
     },
     {
       "path": "assets/r1620/tiles/xe_silverslab.webp",
-      "bytes": 123600,
-      "sha256": "2d5ca811c7949423925e7a6690f226734e48b727152b1fa908da335612476386"
+      "bytes": 120744,
+      "sha256": "04157e32e995e69b2e17985cf1075d4a2c93710652c904971b2bf961cdfbd953"
     },
     {
       "path": "assets/r1620/tiles/xe_tramsnow.webp",
@@ -95244,8 +95244,8 @@
     },
     {
       "path": "samong-set-r1638-c.js",
-      "bytes": 36921,
-      "sha256": "4c9fd4083b2b215180ced07e4d358d4ba95f23bc16a670d0766d1680fd7b3f92"
+      "bytes": 33326,
+      "sha256": "b7857357917c577fbd9176674b6a0768a899d84c7d5391018751b7e32d41a56d"
     },
     {
       "path": "samong-shades-r200.js",
@@ -96144,7 +96144,7 @@
     }
   ],
   "fileCount": 19228,
-  "totalBytes": 2580499000,
+  "totalBytes": 2581010463,
   "webHTMLSha256": "5a35e9e5576333d6bf90d5c655eb3a57cca5567365b3c4a021e5ab9ddb10dee2",
   "largest": [
     {

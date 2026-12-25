@@ -166,12 +166,13 @@ def indigodrape(seed,mean):
     s.box(0,.34,T,.40,0x9aa0b4,.008,.01,.8);[s.line([(x,.33),(x+.012*math.sin(x*40),.10)],.020,(0x8a90a6,0x6c7390)[i%2],.012,.9) for i,x in enumerate(np.arange(.01,T,.034))];s.tone(1-.34*np.clip((.16-yy)/.16,0,1))
     s.box(0,T-.26,T,T-.20,0x9a7a45,.06,.02);[(s.disc(x,T-.24,.062,0xb39355,.05,.02),s.disc(x,T-.24,.034,0x232842,-.04,.01)) for x in np.arange(T/28,T,T/14)];s.box(0,T-.14,T,T,0x232842,.03,.02);s.dirt(.18,2.4,3,0x12152a,lo=.48,hi=.95,stretch=(1,3));return s.finish(mean=mean,ao=.6)
 def silverslab(seed,mean):
-    """거울 문 길 바닥: 물처럼 닦은 은회색 돌. 긴 판을 어긋나게 깔고 판마다 비친 빛이 비스듬히 흐른다"""
+    """거울 문 길 바닥: 물처럼 닦은 은회색 돌. 긴 판을 어긋나게 깔고 판마다 비친 빛이 옅게 번진다"""
     s=Surf(0x4a5561,seed);w=T/4;r=s.rs;yy,xx=YX()
+    tab=[[rgb((0x7f8c99,0x74818e,0x8a96a2,0x6c7885)[r.randint(4)])*r.uniform(.96,1.04) for _ in range(4)] for _ in range(8)]   # 가장자리에서 잘린 판은 맞은쪽 토막과 같은 빛
     for j in range(8):
-        for i in range(-1,5): x,y=(i+.5*(j%2))*w,j*T/8;a,b=max(0,x+.007),min(T,x+w-.007);(s.box(a,y+.007,b,y+T/8-.007,rgb((0x7f8c99,0x74818e,0x8a96a2,0x6c7885)[r.randint(4)])*r.uniform(.96,1.04),.006,.008) if b-a>.03 else None)
+        for i in range(-1,5): x,y=(i+.5*(j%2))*w,j*T/8;a,b=max(0,x+.007),min(T,x+w-.007);(s.box(a,y+.007,b,y+T/8-.007,tab[j][i%4],.006,.008) if b-a>.03 else None)
     v=fbm(26,seed+1,5,(1,3));mixm(s,np.exp(-((v-.5)/.012)**2)*.32,0xc2ccd4)
-    for p,wd,k in((.15,.26,.13),(.42,.08,.10),(.70,.36,.12)): q=((xx+yy)/(T)+p)%1;s.tone(1+k*np.clip(1-np.abs(q-.5)*T/wd/2,0,1))
+    s.tone(.93+.14*fbm(4,seed+7,4))                       # 비친 빛은 줄이 아니라 넓은 얼룩으로(이어 깔아도 이음 줄이 서지 않게)
     s.tone(.95+.10*fbm(90,seed+3,2));scuff(s,14,seed+5,0x4f5b67,(.2,.6),.007,.3);s.dirt(.14,2.8,3,0x2c3641,lo=.5,hi=.95);return s.finish(mean=mean,ao=.4)
 def silverpane(seed,mean):
     """거울 문 길 벽: 은을 입힌 길쭉한 유리 판을 세 단으로 이어 붙였다. 판마다 비친 하늘빛이 조금씩 다르고 이음은 가는 납 줄"""
