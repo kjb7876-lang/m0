@@ -9,4 +9,4 @@ for n,a in((1501,'r1395/105-kair03-timecore-order-wave-1'),(1502,'r1395/106-kair
 TONE={};COOL={}
 if __name__=='__main__':
     for n in map(int,sys.argv[1:]):
-        o=O[n];w=o['kind'] in('legs','quad');c=Card(R[n][7],tone=TONE.get(n,(.76,1.,.89)),cool=COOL.get(n,.72),rima=.05,walk=w,step=16 if n==249 else 13 if w else 9,keep={207:900,208:2600}.get(n,60),flip=n in(171,175));m=Mob(c,**o);CL,sw=m.clips();m.report(CL);c.save(f'/tmp/w/g3/gate{n}.glb',CL,sw)
+        o=O[n];w=o['kind'] in('legs','quad');c=Card(R[n][7],tone=TONE.get(n,(.76,1.,.89)),cool=COOL.get(n,.72),rima=.05,walk=w,step=16 if n==249 else 13 if w else 9,keep={207:900,208:2600}.get(n,60),flip=n in(171,175),lk=looks(n),vs={});m=Mob(c,**{'headup':.8,**o});CL,sw=m.clips();m.report(CL);c.save(f'/tmp/w/g3/gate{n}.glb',CL,sw)
