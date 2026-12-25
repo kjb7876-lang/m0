@@ -157,13 +157,15 @@ function heartPath(x,y,s,flat){const v=flat||1;ctx.beginPath();ctx.moveTo(x,y+.5
 function glow(x,y,r,col,a){ctx.save();try{ctx.globalAlpha*=a;ctx.globalCompositeOperation='lighter';const g=ctx.createRadialGradient?ctx.createRadialGradient(x,y,0,x,y,r):null;
  if(g){g.addColorStop(0,`rgba(${col},.55)`);g.addColorStop(1,`rgba(${col},0)`);ctx.fillStyle=g;}else ctx.fillStyle=`rgba(${col},.2)`;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();}finally{ctx.restore();}}
 // 칠한 하트: 짙은 장미 테 → 장미 몸 → 분홍 속 → 왼쪽 위 밝은 점(광원 왼쪽 위) + 실버 가는 테
-function paintHeart(x,y,s,a,proj){if(proj)stats.minProjPx=Math.min(stats.minProjPx,s);glow(x,y,s*.95,PINK,a*.8);ctx.save();try{ctx.globalAlpha*=a;
+const HALO=()=>{try{return window.__STORYWORLD_HERO_HALO_R2406__||null;}catch(_){return null;}};/* R2406 붓 테두리 시트(없으면 아래 코드 그림) */
+const beatAt=()=>typeof time==='number'?time*10:0;
+function paintHeart(x,y,s,a,proj){if(proj)stats.minProjPx=Math.min(stats.minProjPx,s);const g=HALO()?.ready('gem');glow(x,y,s*(g?.7:.95),g?ROSE:PINK,a*(g?.45:.8));if(HALO()?.cell('gem',beatAt(),x,y,s*1.95,a))return;ctx.save();try{ctx.globalAlpha*=a;
  heartPath(x,y,s);ctx.fillStyle=`rgba(${ROSE_DK},.97)`;ctx.fill();heartPath(x,y-s*.02,s*.86);ctx.fillStyle=`rgba(${ROSE},.98)`;ctx.fill();
  heartPath(x-s*.04,y-s*.06,s*.58);ctx.fillStyle=`rgba(${PINK},.9)`;ctx.fill();
  ctx.fillStyle=`rgba(${PINK_HOT},.95)`;ctx.beginPath();ctx.ellipse(x-s*.22,y-s*.2,s*.11,s*.07,-.6,0,Math.PI*2);ctx.fill();
  heartPath(x,y,s);ctx.strokeStyle=`rgba(${SILVER},.85)`;ctx.lineWidth=Math.max(1,s*.045);ctx.stroke();}finally{ctx.restore();}}
 // 칠한 음표(8분음표): 장미 머리 + 실버 기둥·꼬리
-function paintNote(x,y,s,a,proj){if(proj)stats.minProjPx=Math.min(stats.minProjPx,s);glow(x,y,s*.9,PINK,a*.8);ctx.save();try{ctx.globalAlpha*=a;const hx=x-s*.14,hy=y+s*.3;
+function paintNote(x,y,s,a,proj){if(proj)stats.minProjPx=Math.min(stats.minProjPx,s);glow(x,y,s*.9,PINK,a*.8);if(HALO()?.ready('gem')&&gridCell(M07,6,pingPong(Math.floor(beatAt()),24),x,y,s*1.9,a,M07_PIV.x,M07_PIV.y))return;ctx.save();try{ctx.globalAlpha*=a;const hx=x-s*.14,hy=y+s*.3;
  ctx.strokeStyle=`rgba(${SILVER},.95)`;ctx.lineWidth=Math.max(1.5,s*.08);ctx.beginPath();ctx.moveTo(hx+s*.2,hy-s*.02);ctx.lineTo(hx+s*.2,y-s*.5);ctx.quadraticCurveTo(hx+s*.5,y-s*.3,hx+s*.42,y-s*.02);ctx.stroke();
  ctx.fillStyle=`rgba(${ROSE_DK},.97)`;ctx.beginPath();ctx.ellipse(hx,hy,s*.24,s*.17,-.45,0,Math.PI*2);ctx.fill();
  ctx.fillStyle=`rgba(${ROSE},.98)`;ctx.beginPath();ctx.ellipse(hx,hy-s*.01,s*.2,s*.13,-.45,0,Math.PI*2);ctx.fill();
@@ -189,13 +191,13 @@ function burstSheet(b,t,x,y,size){const u=Math.max(0,t-b.t0)*BURST_FPS,f=Math.mi
  if(f===2){if(!gridCell(BURST,BURST_COLS,2,x,y,size,1-w,126,piv(2)))return false;gridCell(BURST,BURST_COLS,3,x,y,size,w,126,piv(3),.45);glow(x,y-size*.02,size*.3,PINK_HOT,.5*w);return true;}
  return gridCell(BURST,BURST_COLS,f,x,y,size,1,126,piv(f),f>=3?.45:0);}
 // 시트(칠한 장미 꽃잎 소용돌이)를 몸으로 깔고, 하트 실루엣이 멀리서도 읽히게 칠한 하트를 가운데에 겹친다(7분야 심사: UX·연출).
-function flyHeart(x,y,s,a,ang,t,seed){glow(x,y,s*.9,PINK,a*.6);if(sheet(FLY,8,Math.floor(t*12+seed),x,y,s*1.15/FLY_BODY,ang,a,FLY_PIV)){stats.minProjPx=Math.min(stats.minProjPx,s);paintHeart(x,y,s*.78,a,false);return;}paintHeart(x,y,s,a,true);}
+function flyHeart(x,y,s,a,ang,t,seed){if(!HALO()?.ready('gem'))glow(x,y,s*.9,PINK,a*.6);if(sheet(FLY,8,Math.floor(t*12+seed),x,y,s*1.15/FLY_BODY,ang,a,FLY_PIV)){stats.minProjPx=Math.min(stats.minProjPx,s);paintHeart(x,y,s*.78,a,false);return;}paintHeart(x,y,s,a,true);}
 function screenAng(ux,uy){if(typeof project!=='function')return 0;const a=project(0,0),b=project(ux,uy);return Math.atan2(b.y-a.y,b.x-a.x);}
-function groundHeart(q,R,col,w,a,fillA){ctx.save();try{ctx.globalAlpha*=a;ctx.globalCompositeOperation='lighter';heartPath(q.x,q.y,R,.5);if(fillA){ctx.fillStyle=`rgba(${col},${fillA})`;ctx.fill();}ctx.lineWidth=w;ctx.strokeStyle=`rgba(${col},.9)`;ctx.stroke();}finally{ctx.restore();}}
-function ring(q,R,col,w,a){ctx.save();try{ctx.globalAlpha*=a;ctx.globalCompositeOperation='lighter';ctx.lineWidth=w;ctx.strokeStyle=`rgba(${col},.9)`;ctx.beginPath();ctx.ellipse(q.x,q.y,R,R*.5,0,0,Math.PI*2);ctx.stroke();}finally{ctx.restore();}}
+function groundHeart(q,R,col,w,a,fillA){if(HALO()?.draw('heart',q.x,q.y,R,a))return;ctx.save();try{ctx.globalAlpha*=a;ctx.globalCompositeOperation='lighter';heartPath(q.x,q.y,R,.5);if(fillA){ctx.fillStyle=`rgba(${col},${fillA})`;ctx.fill();}ctx.lineWidth=w;ctx.strokeStyle=`rgba(${col},.9)`;ctx.stroke();}finally{ctx.restore();}}
+function ring(q,R,col,w,a){if(HALO()?.draw('rose',q.x,q.y,R,a))return;ctx.save();try{ctx.globalAlpha*=a;ctx.globalCompositeOperation='lighter';ctx.lineWidth=w;ctx.strokeStyle=`rgba(${col},.9)`;ctx.beginPath();ctx.ellipse(q.x,q.y,R,R*.5,0,0,Math.PI*2);ctx.stroke();}finally{ctx.restore();}}
 function drawVolley(x,t){const {z,AH}=scale(),s=AH*.55,lift=AH*.5,id='r948:volley:'+x.t0.toFixed(2);
  x.hearts.forEach((h,i)=>{const fade=h.done?Math.max(0,1-(t-h.endAt)/.25):1;if(!(fade>0))return;const q=project(h.x,h.y),wob=Math.sin(t*14+i)*2*z;
-  sc({id:id+':h'+i,kind:'effect',pxfSide:'hero',x:h.x,y:h.y},()=>{for(let k=1;k<=3;k++){const p=project(h.x-h.ux*.28*k,h.y-h.uy*.28*k);glow(p.x,p.y-lift,s*(.5-.1*k),PINK,fade*(.5-.12*k));}
+  sc({id:id+':h'+i,kind:h.done?'effect':'projectile'/* R2409: 날아가는 하트는 투사체. 겹침 옅게(R1369)에 눌려 .27 로 흐려졌었다 */,pxfSide:'hero',x:h.x,y:h.y},()=>{for(let k=1;k<=3;k++){const p=project(h.x-h.ux*.28*k,h.y-h.uy*.28*k);glow(p.x,p.y-lift,s*(.5-.1*k),PINK,fade*(.5-.12*k)*(HALO()?.ready('gem')?.45:1));}
    if(h.done&&h.hit)return; // 맞은 하트는 팝(적중 시트)이 대신 그림
    flyHeart(q.x+wob,q.y-lift,s*(h.done?1+.4*(1-fade):1),fade,screenAng(h.ux,h.uy),t,i);});});}
 function drawBloom(x,t){const {z,T1,AH}=scale(),u=Math.max(0,t-x.t0),q=project(x.x,x.y),id='r948:bloom:'+x.t0.toFixed(2);
@@ -208,7 +210,7 @@ function drawBloom(x,t){const {z,T1,AH}=scale(),u=Math.max(0,t-x.t0),q=project(x
    if(f>.6){ctx.save();try{ctx.globalCompositeOperation='lighter';ctx.strokeStyle=`rgba(${PINK_HOT},${(f-.6)/.4})`;ctx.lineWidth=Math.max(1,2*z);for(let i=0;i<5;i++){const a=x.seed*.017+i*1.256;ctx.beginPath();ctx.moveTo(q.x,cy);ctx.lineTo(q.x+Math.cos(a)*s*.42,cy+Math.sin(a)*s*.36);ctx.stroke();}}finally{ctx.restore();}}});return;}
  const v=Math.min(1,Math.max(0,(u-BLOOM_CHARGE)/BLOOM_FLASH)),a=1-v, // 폭발 판정은 u≥2-1e-9 라 v 가 아주 작은 음수일 수 있다 → sqrt(NaN) 이면 3D 기록기가 화면 실패로 게임을 세운다
  R=BLOOM_R*x.k*T1*.5*(.35+.8*Math.sqrt(v));
- sc({id:id+':blast',kind:'effect',pxfSide:'hero',x:x.x,y:x.y,groundAligned:true},()=>{groundHeart(q,R*1.15,PINK_HOT,Math.max(2,9*z*a),a,.14*a);ring(q,R*.8,ROSE,Math.max(1,3*z),a);});
+ sc({id:id+':blast',kind:'effect',pxfSide:'hero',x:x.x,y:x.y,groundAligned:true},()=>{groundHeart(q,R*1.15,PINK_HOT,Math.max(2,9*z*a),a,.14*a);if(!HALO()?.ready('rose'))ring(q,R*.8,ROSE,Math.max(1,3*z),a);});
  sc({id:id+':flash',kind:'effect',pxfSide:'hero',x:x.x,y:x.y+.01},()=>{const cy=q.y-AH*.95;glow(q.x,cy,AH*(1.4+1.4*v),PINK_HOT,a);
   if(sheetReady(M04))return; // R988: 선 하트 충격파는 MH-04 시트가 drawBoom 에서 그림(바닥 충격파·빛은 그대로)
   // 위로 선 큰 하트 충격파 두 겹(속은 채우고 바깥은 굵은 테)

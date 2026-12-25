@@ -3,7 +3,7 @@ import sys,numpy as np
 from lib import *
 N=12;W=192
 PAL=dict(hwando=('#0d0f16','#7f8aa0','#D6DEEA','#ffffff','#FFC648'),seoha=('#0a1c33','#2f86c9','#78CEFF','#eaf9ff','#E2E8F2'),neon=('#04221f','#128a78','#3EE6C1','#dcfff6','#E2E8F2'),
- michaela=('#22030d','#7d1029','#B21A3E','#ffd9e2','#E2E8F2'),lauren=('#14062b','#5b2bb0','#A462FF','#f0e0ff','#E2E8F2'),hunter=('#2a0803','#b5310b','#FF6028','#ffe9b8','#E2E8F2'),slayer=('#1a0206','#7c0a1e','#DE1634','#ffd3d0','#E2E8F2'),ego=('#0b0608','#8c2019','#cc3428','#ffffff','#f4efe6'),gunner=('#07102f','#274fc4','#467CFF','#e4eeff','#E2E8F2'))
+ michaela=('#22030d','#7d1029','#B21A3E','#ffd9e2','#E2E8F2'),lauren=('#14062b','#5b2bb0','#A462FF','#f0e0ff','#E2E8F2'),hunter=('#2a0803','#b5310b','#FF6028','#ffe9b8','#E2E8F2'),slayer=('#1a0206','#7c0a1e','#DE1634','#ffd3d0','#E2E8F2'),ego=('#0b0608','#8c2019','#cc3428','#ffffff','#f4efe6'),persona=('#14060a','#7c1712','#cc3428','#ffd9cc','#efe4d6'),gunner=('#07102f','#274fc4','#467CFF','#e4eeff','#E2E8F2'))
 def kite(cx,cy,ang,l0,l1,wd):
     c,s=np.cos(ang),np.sin(ang); f=lambda a,b:(cx+c*a-s*b,cy+s*a+c*b); return [f(l0,0),f(l0+(l1-l0)*.36,wd),f(l1,0),f(l0+(l1-l0)*.36,-wd)]
 def shard(C,x,y,cx,cy,ang,l0,l1,wd,pal,al=1.,seed=0):
@@ -36,25 +36,28 @@ def neon(i):
     return C.grow(2.2,pal[0],.78).image()
 def lauren(i):
     u=(i+.6)/N; pal=PAL['lauren']; x,y=grid(W,W); C=Cell(W,W); r=np.hypot(x,y*1.12); t=np.arctan2(y*1.12,x)
-    inn=smooth(0,.38,u); pop=smooth(.38,1,u)
+    inn=smooth(0,.38,u); pop=smooth(.3,.96,u)
     # 안으로 감기는 초승달 다섯: 모였다가(핵) 한 번에 갈라진다
     if u<.5:
         rr=.88-.66*inn; ph=(t+np.log(r+.08)*2.1+u*9)/TAU*5; s=np.abs(np.mod(ph,1)-.5)*2; body=smooth(.46,.86,s+(noise(9,t/TAU*2,r*.8-u,5)-.5)*.55)*smooth(rr+.14,rr-.04,r)*smooth(rr-.52,rr-.22,r); C.over(ramp(np.clip(s*.75+(noise(10,t/TAU*3,r,6)-.5)*.5,0,1),[(0,pal[1]),(.55,pal[2]),(1,pal[3])]),body*.95)
-    cr=.21*smooth(0,.3,u)*(1-smooth(.36,.6,u))
+    cr=.21*smooth(0,.3,u)*(1-smooth(.3,.5,u))
     if cr>.01:
         b1=noise(12,t/TAU*2+u*.8,r*1.4+u*.3,5); b2=noise(13,t/TAU*5+u,r*.5,8,oct=3); rr=r*(1+(b1-.5)*.75+(b2-.5)*.32); hal=smooth(cr*2.1,cr*.9,rr)*(.35+.65*smooth(.3,.62,b2)); C.over(ramp(np.clip(b2*.9+.1,0,1),[(0,pal[1]),(.6,pal[2]),(1,'#cda6ff')]),hal*.9)
         k=smooth(cr*1.12,cr*.55,rr); C.over(ramp(np.clip(b1*1.1-.2,0,1),[(0,'#0b0418'),(.6,'#1c0b38'),(1,pal[1])]),k*.92)
     if pop>0:
-        R=np.random.default_rng(5); f=1-smooth(.62,1,u); ring=.2+.68*(1-(1-pop)**2.4); w=.15*(1-pop)+.045; nn=noise(11,t/TAU*2+u*.25,.3+r*.35,6); n3=noise(14,t/TAU*6+u*.4,r*1.6,8,oct=3); d=np.abs(r-ring-(nn-.5)*.2); m=smooth(w,w*.35,d)*smooth(.34+.2*pop,.6+.12*pop,nn*.7+n3*.45); C.over(ramp(np.clip(1-d/w+(n3-.5)*.5,0,1),[(0,pal[1]),(.45,pal[2]),(1,'#cfa8ff')]),m*f)
+        R=np.random.default_rng(5); f=1-smooth(.7,1,u); ring=.5+.34*(1-(1-pop)**2.2); w=.165*(1-pop)**1.2+.04; nn=noise(11,t/TAU*2+u*.25,.3+r*.35,6)-.5; n3=noise(14,t/TAU*9+u*.4,r*2.6,8,oct=3)-.5
+        for k_ in range(4): # 한 번에 갈라져 나가는 찢긴 초승달 넷: 앞은 두껍고 뒤는 실처럼 가늘다. 몸 자리(가운데)는 비운다
+            sp=(.62,.5,.58,.44)[k_]*(1-.25*pop); dl=(t-(k_*TAU/4+(.1,-.16,.2,-.05)[k_]+u*1.7)+np.pi)%TAU-np.pi; z=np.clip(dl/sp,-1,1); tp=np.clip(1-np.abs(z)**1.6,0,1)*(.45+.55*(z+1)/2)*1.25; rc=ring*(1.02-.11*z)+nn*.05; d=np.abs(r-rc)/np.maximum(w*tp,1e-3); m=smooth(1.05,.6,d+n3*.9*(.5+pop))*(np.abs(dl)<sp)*smooth(.3+.45*pop*pop,.12+.4*pop*pop,-n3-nn*.5+.1*pop)
+            C.over(ramp(np.clip(1.02-d*.75+n3*.8,0,1),[(0,pal[1]),(.62,pal[2]),(1,'#b684ff')]),m*f)
         for j in range(11):
-            a=R.uniform(-np.pi,np.pi); q=ring*R.uniform(.62,1.02); shard(C,x,y,np.cos(a)*q,np.sin(a)*q,a+R.uniform(-.7,.7),-.09*(1-pop*.6),.12*(1-pop*.6),.035,(pal[0],pal[1],pal[2],'#d9bcff'),f,j)
+            a=R.uniform(-np.pi,np.pi); q=ring*R.uniform(.72,1.05); shard(C,x,y,np.cos(a)*q,np.sin(a)*q,a+R.uniform(-.7,.7),-.09*(1-pop*.6),.12*(1-pop*.6),.035,(pal[0],pal[1],pal[2],'#b684ff'),f,j)
     return C.grow(2.,pal[0],.82).image()
 def flame(C,x,y,u,seed,pal,size,ang=0.,wide=.9,out=0.,bend=0.):
     """한 갈래 불혀: 끝이 뾰족하게 갈라진다. out 이 오르면 뿌리부터 비고, 남은 끝은 잡음을 따라 불티로 끊긴다(통째로 옅어지지 않는다)"""
     c,s=np.cos(ang),np.sin(ang); X=(x*c+y*s)/size; Y=(-x*s+y*c)/size; Y=Y+bend*np.clip(X,0,1.4)**2; q=np.clip(X,0,1.3); n=noise(seed,X*.22-u*.75,Y*.8,5); n2=noise(seed+1,X*.34-u*1.2,Y*1.7,8,oct=4)
     half=wide*.3*np.clip(1.06-q,0,1)**.8*(.3+1.25*q)*np.clip((X+.1)/.1,0,1)**.5; v=1-np.abs(Y+(n-.5)*.5*q)/np.maximum(half,.012); v=np.where((X<-.1)|(q>1.05),-1,v-(n2-.38)*1.7*q)
     root=out*1.12; v=v-smooth(root+.16,root-.12,X)*2.4*min(1.,out*6)-smooth(.16,1.,out)*(.35+1.5*smooth(.3,.62,noise(seed+2,X*.75-u*.5,Y*1.3,11,oct=3)))
-    C.over(ramp(np.clip(v,0,1),[(0,pal[0]),(.1,pal[1]),(.32,pal[2]),(.62,'#ffa03c'),(1,pal[3])]),smooth(.0,.16,v))
+    C.over(ramp(np.clip(v,0,1),[(0,pal[0]),(.1,'#8f1d0a'),(.26,'#d23a16'),(.5,pal[2]),(.8,'#ff9a45'),(1,pal[3])]),smooth(.0,.16,v))
 def hunter(i):
     u=(i+.6)/N; pal=PAL['hunter']; x,y=grid(W,W,cx=.44,unit=W*.52); C=Cell(W,W); g=1-(1-min(1,u/.2))**2.4; o=smooth(.08,.9,u)
     for j,(a,s,w,b) in enumerate(((2.35,.5,.8,.2),(-2.45,.5,.8,-.2),(1.25,.68,.78,.3),(-1.3,.72,.78,-.25),(.62,.9,.76,.2),(-.6,.92,.76,-.2),(0.02,1.08,.7,.06))): flame(C,x,y,u+j*.17,61+j*3,pal,s*(.45+.55*g)*.9,a,w*(1-.25*u),o,b)
@@ -99,6 +102,27 @@ def ego(i):
     c1,s1=np.cos(-.42),np.sin(-.42); X,Y=x*c1+y*s1,-x*s1+y*c1; v,k,q=crescent(X-.2,Y,.98,1.05,.32,41,p,.5+u*.8,ta); C.over(ramp(np.clip(q*1.1+(noise(42,k*.4,q*.8,8,oct=3)-.5)*.35,0,1),[(0,pal[3]),(.12,'#ffd9d0'),(.24,pal[2]),(.42,'#2a0d0c'),(1,'#080506')]),smooth(0,.2,v)*f)
     drops(C,x-.18,y,np.random.default_rng(6),16,u,('#060304','#120708','#241011'),.35,.8,.036,1.3,.3,2.2,'#4a2320'); drops(C,x-.18,y,np.random.default_rng(16),9,u,(pal[0],pal[1],pal[2]),.4,.8,.026,1.1,.1,3.,'#ffd9d0')
     return C.image()
+def persona(i):
+    """협주: 팽팽하던 붉은 현 다섯이 맞은 자리에서 끊어져 말려 올라가고, 금 간 흰 가면 조각이 튄다"""
+    u=(i+.6)/N; pal=PAL['persona']; x,y=grid(W,W); C=Cell(W,W); R=np.random.default_rng(17); f=1-smooth(.55,1,u); snap=smooth(.1,.75,u); g=min(1,.55+u*4)
+    # 활을 긋듯 지나간 짙은 언주 획
+    c1,s1=np.cos(-.2),np.sin(-.2); X,Y=x*c1+y*s1,-x*s1+y*c1; v,k,q=crescent(X-.42,Y,1.05,.9,.17,93,min(1.1,.5+u*5),.9+u*.8,smooth(.25,.9,u)*.95); C.over(ramp(np.clip(q*1.1+(noise(94,k*.4,q*.8,8,oct=3)-.5)*.4,0,1),[(0,pal[3]),(.14,'#ff6a4d'),(.32,pal[2]),(.6,pal[1]),(1,pal[0])]),smooth(0,.2,v)*f)
+    for j in range(5):
+        o=(j-2)*.24+R.uniform(-.03,.03); an=R.uniform(-.13,.13)+(j-2)*.09; ca,sa=np.cos(an),np.sin(an); X=x*ca+y*sa; Y=-x*sa+y*ca-o*.8; q=np.abs(X); ln=(.95-.1*abs(j-2))*g; gap=snap*.62
+        curl=snap*(.55+.1*j)*np.clip(1-(q-gap)/.45,0,1)**2*(-1 if j<2 or(j==2 and i%2) else 1); vib=.016*np.sin(X*34+u*60+j)*(1-snap)*np.clip(1-q/ln,0,1); d=np.abs(Y-curl*.42-vib); wd=(.017-.0025*abs(j-2))*(1-.45*u)*np.clip((ln-q)/.3,0,1)**.5; m=smooth(wd+.007,wd-.004,d)*(q<ln)*smooth(gap-.02,gap+.05,q)
+        C.over(ramp(np.clip(1-d/np.maximum(wd,.004),0,1),[(0,pal[1]),(.5,pal[2]),(1,pal[3])]),m*f)
+    b=smooth(.1*(1-u*.8),.02,np.hypot(x*.8,y*1.25)+(noise(91,x,y,6)-.5)*.3)*(1-smooth(.1,.34,u)); C.over(ramp(b,[(0,pal[2]),(1,pal[3])]),b)
+    # 가면 조각: 휜 흰 도자기, 붉은 금
+    for j in range(7):
+        a=R.normal(0,1.15); v=R.uniform(.45,.95); k=min(1,u/R.uniform(.85,1.05)); q=max(.24,v*(1-(1-k)**2.4)); s0=R.uniform(.07,.14)*min(1,u*8)*(1-.4*k); th=R.uniform(0,6)+k*3*R.choice([-1,1]); px,py=np.cos(a)*q+.04,np.sin(a)*q*.95+.22*k*k; n=5; P=[(px+np.cos(th+o*TAU/n)*s0*r0,py+np.sin(th+o*TAU/n)*s0*r0*.72) for o,r0 in enumerate(R.uniform(.6,1.15,n))]; P=[P[z] for z in range(n)]
+        d=poly(x,y,P); X=((x-px)*np.cos(th)+(y-py)*np.sin(th))/s0; Y=(-(x-px)*np.sin(th)+(y-py)*np.cos(th))/s0; cr=smooth(.09,.02,np.abs(Y-.25*np.sin(X*4+j)))*.8
+        C.over(ramp(np.clip(.62-Y*.5+(noise(92+j,X*.2,Y*.2,5)-.5)*.25,0,1),[(0,'#4a2a2a'),(.4,'#b79f92'),(.75,pal[4]),(1,'#fffaf2')]),smooth(-.004,.012,d)*f); C.over(hexc(pal[2]),cr*smooth(0,.012,d)*f)
+    # 반쪽 가면: 눈구멍이 뚫린 채 돌며 떨어진다
+    k=min(1,u/1.02); q=1-(1-k)**2.4; z=.21*min(1,.5+u*5)*(1-.25*k); th=.12-k*.75; px,py=.12+.42*q,-.3-.3*q+.42*k*k; X=((x-px)*np.cos(th)+(y-py)*np.sin(th))/z; Y=(-(x-px)*np.sin(th)+(y-py)*np.cos(th))/z
+    edge=.12*np.abs(((Y*2.6+.3)%1)*2-1)-.06; d=np.minimum(1-np.hypot(X*1.25,Y*(.86 if True else 1)),X+.18+edge); eye=np.hypot((X-.36)*2.3,(Y+.16+.35*(X-.36))*6.6); lip=smooth(.05,.01,np.abs(Y-.52-.1*np.sin(X*5)))*(X<.42)
+    C.over(ramp(np.clip(.95-.55*np.clip(X,0,1)-.25*np.abs(Y)+(noise(97,X*.2,Y*.2,5)-.5)*.2,0,1),[(0,'#5a3a36'),(.4,'#c3ad9f'),(.75,pal[4]),(1,'#fffaf2')]),smooth(-.01,.05,d)*f); C.over(hexc('#16060a'),smooth(1.05,.8,eye)*smooth(0,.05,d)*f); C.over(hexc(pal[2]),np.maximum(smooth(.28,.05,np.abs(eye-1.25))*.7,lip)*smooth(0,.05,d)*f)
+    drops(C,x,y,np.random.default_rng(29),12,u,(pal[0],pal[1],pal[2]),.4,.95,.022,1.8,.2,2.8,'#ff8a70')
+    return C.grow(.9,pal[0],.6).image()
 def michaela(i):
     u=(i+.6)/N; pal=PAL['michaela']; x,y=grid(W,W); C=Cell(W,W); R=np.random.default_rng(9); f=1-smooth(.6,1,u); r=np.hypot(x,y); 
     gl=smooth(.42,.05,r+(noise(51,x*.5,y*.5,5)-.5)*.35)*(1-smooth(.1,.5,u)); C.over(ramp(gl,[(0,pal[2]),(1,'#ff9db2')]),gl*.45)
@@ -107,7 +131,7 @@ def michaela(i):
         w=.62*np.sqrt(np.clip(1-X*X,0,1))*(1+.35*X)-.2*np.exp(-((X-1)/.16)**2); d=w-np.abs(Y); vein=smooth(.1,.0,np.abs(Y+.12*X*X))*.18; C.over(ramp(np.clip(.32+.42*(X*.5+.5)+.25*Y+vein+(noise(52+j%4,X*.3,Y*.3,5)-.5)*.25,0,1),[(0,pal[0]),(.3,pal[1]),(.66,pal[2]),(1,'#ff9db2')]),smooth(0,.1,d)*f); C.over(hexc('#2a0410'),smooth(.0,.05,d)*smooth(.16,.05,d)*.75*f)
     drops(C,x,y,np.random.default_rng(19),10,u,('#6d7688','#aab4c6',pal[4]),.6,1.05,.022,3.2,.05,2.6,'#ffffff')
     return C.grow(1.4,pal[0],.72).image()
-F=dict(seoha=seoha,neon=neon,lauren=lauren,hunter=hunter,gunner=gunner,hwando=hwando,michaela=michaela,slayer=slayer,ego=ego)
+F=dict(seoha=seoha,neon=neon,lauren=lauren,hunter=hunter,gunner=gunner,hwando=hwando,michaela=michaela,slayer=slayer,ego=ego,persona=persona)
 def clear(im,i):
     """맞은 몸이 보이게: .1초(셋째 칸)까지는 다 보이고, .16초부터 몸 자리(가운데)는 .4 로 옅어진다. 게임에서 .666 을 곱하면 .27 (R1369 몸 위 적중 .28 이하)"""
     k=[0,0,0,.5,.85][i] if i<5 else 1.; a=np.asarray(im).astype(np.float32); y,x=np.mgrid[0:W,0:W]; r=np.hypot(x-W/2+.5,y-W/2+.5)/(W/2); m=1-k*.6*smooth(.74,.51,r); a[...,3]*=m; return Image.fromarray((a+.5).clip(0,255).astype(np.uint8),'RGBA')

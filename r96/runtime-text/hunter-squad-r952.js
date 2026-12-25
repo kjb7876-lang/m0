@@ -196,7 +196,8 @@ function drawForm(sq){const t=T(),k=clamp((t-sq.t0)/.35,0,1)*clamp((sq.end-t)/CF
  const Q=s=>project(s.x,s.y),o=Q(p),q=sq.slots.map(Q),beat=.5+.5*Math.sin(t*5);
  ctx.save();try{ctx.lineCap='round';
   /* 진법 선: Dots 선 조각(HS-04 r1)을 헌터→앞 분신→뒤 분신 순으로 이어 붙인다. 시트가 아직 안 읽혔으면 아래 점선(임시 그림) */
-  let drawn=0;try{const SL=CFG.sheets.line,f=loopFrame(t,SL.fps,SL.frames,0),h=bodyH()*1.1,al=1*k;for(const wing of [[0,2],[1,3]]){let from=o,off=0;for(const i of wing){const d=lineAt(from,q[i],f,h,off,al);if(d>0){drawn++;off+=d;}from=q[i];}}}catch(e){fail(e);}
+  let drawn=0;const HL=window.__STORYWORLD_HERO_HALO_R2406__;/* R2410: 노란 선 조각 대신 불씨가 숨 쉬는 불탄 금 */if(HL?.ember&&HL.want('hunter')){for(const i of [2,3]){/* 날개마다 한 줄(안쪽 분신을 지난다). 몸에 다 가리지 않게 바깥으로 조금 더 뻗는다 */const dx=q[i].x-o.x,dy=q[i].y-o.y;HL.ember(o.x+dx*.12,o.y+dy*.12,o.x+dx*1.45,o.y+dy*1.45,Math.max(bodyH()*.4,Math.hypot(dx,dy)*.8),k,t+i*.13);}sq.state.stats.lineDraws+=2;return;}
+  try{const SL=CFG.sheets.line,f=loopFrame(t,SL.fps,SL.frames,0),h=bodyH()*1.1,al=1*k;for(const wing of [[0,2],[1,3]]){let from=o,off=0;for(const i of wing){const d=lineAt(from,q[i],f,h,off,al);if(d>0){drawn++;off+=d;}from=q[i];}}}catch(e){fail(e);}
   if(drawn)sq.state.stats.lineDraws+=drawn;
   else   for(const [w,a,dash] of [[7*ui,.2,null],[2*ui,.8,[8*ui,6*ui]]]){ctx.globalAlpha=a*k*(.8+.2*beat);ctx.strokeStyle='rgb('+HUNTER_RGB+')';ctx.lineWidth=w;if(dash)ctx.setLineDash?.(dash);
    for(const wing of [[0,2],[1,3]]){ctx.beginPath();ctx.moveTo(o.x,o.y);for(const i of wing)ctx.lineTo(q[i].x,q[i].y);ctx.stroke();}ctx.setLineDash?.([]);}
@@ -247,7 +248,7 @@ function drawUnit(p){if(p.r952Form){const sq=p.r952Squad;if(live.includes(sq))dr
  const S=sq.state.stats,SH=CFG.sheets,GS=SH.gate,gf=own?gateFrame(t-u.born):-1,gim=gf>=0&&G(()=>readyImage(GS.path),null);
  /* 발밑 문(기존 r535 시트, 따라다님). 슬레이어는 등장 문(HS-01)이 닫히기 시작할 때 발밑 문이 열린다 — 두 고리가 겹쳐 보이지 않게 */
  const lag=own&&gim?GS.openT+GS.holdT:0;
- ctx.save();try{/* 헌터 분신 발밑은 Dots 붉은 깃털 고리(HS-05 r2, 폭이 몸 키의 1.3배), 슬레이어는 기존 문 */const ring=!own&&sheetAt(SH.ring,loopFrame(t,SH.ring.fps,SH.ring.frames,u.i*3),q.x,q.y,bodyH()*.65,false,.9*k);if(ring)S.ringDraws++;
+ ctx.save();try{/* 헌터 분신 발밑은 Dots 붉은 깃털 고리(HS-05 r2, 폭이 몸 키의 1.3배), 슬레이어는 기존 문 */const HL=window.__STORYWORLD_HERO_HALO_R2406__,ring=!own&&HL?.scorch?.(q.x,q.y,bodyH()*.82,k,t+u.i*.37)||!own&&sheetAt(SH.ring,loopFrame(t,SH.ring.fps,SH.ring.frames,u.i*3),q.x,q.y,bodyH()*.65,false,.9*k);if(ring)S.ringDraws++;
   if(!ring&&t-u.born>=lag&&!gateAt(q,t-u.born-lag,sq.end-t,own?1.5:1.05,own?.95:.8))ringAt(q,own?SLAYER_RGB:HUNTER_RGB,k,Math.sin(t*3+u.i));ctx.globalAlpha=1;}catch(e){fail(e);}finally{ctx.restore();}
  /* 등장 문(HS-01): 슬레이어가 나타난 자리에 한 번 열렸다 닫힌다(몸 뒤에 핏빛 달). 따라다니지 않는다 */
  if(own){try{const f=gf;if(f>=0){if(!u.gateAt)u.gateAt={x:u.x,y:u.y};const g=project(u.gateAt.x,u.gateAt.y),gw=bodyH()*2.7;/* 몸 키의 2.7배: 고리 폭이 몸 두 명 남짓, 달이 머리 위로 뜬다 */if(sheetAt(SH.gate,f,g.x,g.y,gw,false,.95))S.gateDraws++;}}catch(e){fail(e);}}

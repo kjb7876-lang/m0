@@ -2,7 +2,7 @@
 import re,sys,colorsys,pathlib
 from PIL import Image,ImageDraw,ImageStat
 D=pathlib.Path(__file__).resolve().parents[2]/'runtime-text/assets/r2400';W=192;N=12
-HUE={'hwando':None,'seoha':200,'neon':165,'michaela':345,'lauren':265,'hunter':18,'slayer':350,'gunner':222,'ego':5}
+HUE={'hwando':None,'seoha':200,'neon':165,'michaela':345,'lauren':265,'hunter':18,'slayer':350,'gunner':222,'ego':5,'persona':7}
 SRC=(pathlib.Path(__file__).resolve().parents[2]/'client-source/hero-hit-r2400.js').read_text('utf8');SIZE={k:float(v) for k,v in re.findall(r'(\w+):([\d.]+)',re.search(r'SIZE=\{([^}]*)\}',SRC)[1])}
 bad=0;n=0
 def ok(name,p,d=''):

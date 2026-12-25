@@ -115,6 +115,11 @@ function nsDraw(k,im,fr,x,y,w,h,ax,ay){const g=NS[k];fr=Math.max(0,Math.floor(fr
 function line(pts){ctx.beginPath();ctx.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i++)ctx.lineTo(pts[i][0],pts[i][1]);ctx.stroke();}
 function bolt(x0,y0,x1,y1,seed,amp,n=7){const pts=[[x0,y0]],dx=x1-x0,dy=y1-y0,L=Math.hypot(dx,dy)||1,nx=-dy/L,ny=dx/L;for(let i=1;i<n;i++){const u=i/n,o=(hash(seed+i)-.5)*2*amp*Math.sin(Math.PI*u);pts.push([x0+dx*u+nx*o,y0+dy*u+ny*o]);}pts.push([x1,y1]);return pts;}
 function groundEll(q,rx,col,a,mode){ctx.save();try{ctx.globalAlpha=a;ctx.globalCompositeOperation=mode||'source-over';ctx.fillStyle=`rgba(${col},1)`;ctx.beginPath();ctx.ellipse(q.x,q.y,rx,rx*.5,0,0,Math.PI*2);ctx.fill();}finally{ctx.restore();}}
+// R2405(사용자 2026-12-25 "모든 스킬및 공격이펙트도 … 고품질로"): 영웅 발밑 육각 회로진·흰 타원·칼로 자른 원판·착지 고리를 그림으로 바꿈. 영웅은 마법진을 쓰지 않는다. 그림을 못 받았을 때만 아래 옛 도형.
+const VEIL={dark:'assets/r2405/veil-dark.webp',tox:'assets/r2405/veil-tox.webp',roots:'assets/r2401/neon-q.webp'};Object.assign(SH,VEIL);
+function veil(k,q,R,col,a){const im=sheetImg(k);if(!im){groundEll(q,R,col,a);return;}ctx.save();try{ctx.globalAlpha=a;ctx.globalCompositeOperation='source-over';ctx.drawImage(im,q.x-R*1.12,q.y-R*.56,R*2.24,R*1.12);stats.sheetDraws++;}finally{ctx.restore();}}
+/* 땅을 타고 번지는 전기 뿌리(네온 Q 그림 320×208, 여섯 칸씩 두 줄). 참이면 그렸다 */
+function roots(q,W,fr,a){const im=sheetImg('roots');if(!im)return false;fr=Math.max(0,Math.min(11,Math.floor(fr)));ctx.save();try{ctx.globalAlpha=a;ctx.globalCompositeOperation='source-over';ctx.drawImage(im,fr%6*320,Math.floor(fr/6)*208,320,208,q.x-W*.5,q.y-W*.65*.62,W,W*.65);stats.sheetDraws++;}finally{ctx.restore();}return true;}
 // 금빛 회로진(신성공학): 육각 고리 + 마디 + 안쪽으로 뻗는 회로선
 function circuit(q,R,z,t,a){ctx.save();try{ctx.globalAlpha=a;ctx.globalCompositeOperation='lighter';ctx.lineWidth=Math.max(1,1.6*z);ctx.strokeStyle=`rgba(${HOLY},.85)`;ctx.beginPath();
  for(let i=0;i<=6;i++){const an=t*.6+i*Math.PI/3,X=q.x+Math.cos(an)*R,Y=q.y+Math.sin(an)*R*.5;if(i)ctx.lineTo(X,Y);else ctx.moveTo(X,Y);}ctx.stroke();
@@ -124,8 +129,9 @@ function circuit(q,R,z,t,a){ctx.save();try{ctx.globalAlpha=a;ctx.globalComposite
 // ① 천공 낙뢰
 function drawStorm(x,t){const {z,T1,AH}=scale(),u=t-x.t0,c={x:x.cx??x.x,y:x.cy??x.y},q=project(c.x,c.y),id='r951:storm:'+x.t0.toFixed(2),
   dark=u<ST_CHARGE?u/ST_CHARGE:u>ST_LIFE-.4?Math.max(0,(ST_LIFE-u)/.4):1,R=SCREEN_R*x.k*T1*.5;
- sc({id:id+':veil',kind:'effect',pxfSide:'hero',x:c.x,y:c.y,groundAligned:true},()=>{groundEll(q,R,DARK,.3*dark);
-  for(const f of x.flashes){const v=(t-f)/.14;if(v>=0&&v<1)groundEll(q,R,MINT,.16*(1-v),'lighter');}
+ sc({id:id+':veil',kind:'effect',pxfSide:'hero',x:c.x,y:c.y,groundAligned:true},()=>{veil('dark',q,R,DARK,.3*dark);
+  for(const f of x.flashes){const v=(t-f)/.14;if(v>=0&&v<1&&!sheetImg('dark'))groundEll(q,R,MINT,.16*(1-v),'lighter');}
+  if(roots(q,T1*4.6,u<ST_CHARGE?u/ST_CHARGE*4:3+Math.floor(u*11)%4,.66*dark))return;
   circuit(q,T1*2.2*Math.min(1,u/.3),z,t,.95*dark);circuit(q,T1*1.2*Math.min(1,u/.3),z,-t*1.4,.7*dark);});
  const sky=sheetImg('skybeam');
  if(sky&&u<SKY_T+SKY_FADE)sc({id:id+':beam',kind:'effect',pxfSide:'hero',x:c.x,y:c.y+.01},()=>{ctx.save();try{ctx.globalAlpha=u<SKY_T?1:Math.max(0,1-(u-SKY_T)/SKY_FADE);ctx.globalCompositeOperation='lighter';
@@ -136,7 +142,7 @@ function drawStorm(x,t){const {z,T1,AH}=scale(),u=t-x.t0,c={x:x.cx??x.x,y:x.cy??
  // 새 파도부터 그린다(상한 12장에서 오래된 잔광이 새 낙뢰를 밀어내지 않게)
  for(let si=x.strikes.length-1;si>=0;si--){const s=x.strikes[si];if(++n>STRIKE_DRAW_MAX)break;const age=t-s.t0,p=project(s.x,s.y),H=AH*(s.big?3.1:2.4),fr=Math.min(23,Math.floor(age/STRIKE_LIFE*24));
   sc({id:id+':strike:'+s.t0.toFixed(2)+':'+s.x.toFixed(1)+':'+s.y.toFixed(1),kind:'effect',pxfSide:'hero',x:s.x,y:s.y},()=>{ctx.save();try{
-   if(age<.12){ctx.globalAlpha=1-age/.12;ctx.globalCompositeOperation='lighter';ctx.fillStyle=`rgba(${WHITE},.8)`;ctx.beginPath();ctx.ellipse(p.x,p.y,T1*.55,T1*.27,0,0,Math.PI*2);ctx.fill();}
+   if(age<.12&&!big){ctx.globalAlpha=1-age/.12;ctx.globalCompositeOperation='lighter';ctx.fillStyle=`rgba(${WHITE},.8)`;ctx.beginPath();ctx.ellipse(p.x,p.y,T1*.55,T1*.27,0,0,Math.PI*2);ctx.fill();}
    ctx.globalAlpha=s.big?1:.75;ctx.globalCompositeOperation='lighter';
    if(big){const h=AH*(s.big?4.4:3.3);ctx.globalCompositeOperation='source-over';ctx.globalAlpha=s.big?1:.8;nsDraw('bigStrike',big,Math.min(23,age/BIG_LIFE*24),p.x,p.y,h/3,h,.5,704/768);}
    else if(im)cellDraw(im,fr,p.x,p.y,H,H,.5,.86);
@@ -171,7 +177,7 @@ function drawLance(x,t){const {z,T1,AH}=scale(),L=AH*3.1,lim=sheetImg('lance'),i
   // 하늘에서 비스듬히(좌우 번갈아): 축 방향(ux,uy) = 아래쪽으로 기운 단위벡터
   const ang=Math.PI/2+l.side*.32,ux=Math.cos(ang),uy=Math.sin(ang);
   if(l.state==='fall'){const f=Math.min(1,(t-l.start)/LA_FALL),e=f*f,drop=(1-e)*AH*7,tx=q.x-ux*drop,ty=q.y-uy*drop;
-   sc({id:id+':mark',kind:'effect',pxfSide:'hero',x:l.x,y:l.y,groundAligned:true},()=>{ctx.save();try{ctx.globalAlpha=.4+.5*f;ctx.globalCompositeOperation='lighter';ctx.strokeStyle=`rgba(${MINT},.9)`;ctx.lineWidth=Math.max(1.2,2*z);const r=LA_R*x.k*T1*.5*(1.4-.4*f);
+   sc({id:id+':mark',kind:'effect',pxfSide:'hero',x:l.x,y:l.y,groundAligned:true},()=>{if(roots(q,LA_R*x.k*T1*2.2,f*4,.2+.4*f))return;ctx.save();try{ctx.globalAlpha=.4+.5*f;ctx.globalCompositeOperation='lighter';ctx.strokeStyle=`rgba(${MINT},.9)`;ctx.lineWidth=Math.max(1.2,2*z);const r=LA_R*x.k*T1*.5*(1.4-.4*f);
     ctx.beginPath();ctx.ellipse(q.x,q.y,r,r*.5,0,0,Math.PI*2);ctx.stroke();ctx.strokeStyle=`rgba(${HOLY},.8)`;ctx.beginPath();ctx.ellipse(q.x,q.y,r*.45,r*.22,0,0,Math.PI*2);ctx.stroke();}finally{ctx.restore();}});
    sc({id:id+':spear',kind:'effect',pxfSide:'hero',x:l.x,y:l.y+.02},()=>sp(tx,ty,ux,uy,Math.min(1,f*3),i));return;}
   const v=(t-l.hitAt)/LA_STAY,a=v<.6?1:Math.max(0,(1-v)/.4),dip=L*.12;
@@ -194,7 +200,7 @@ function drawFog(x,t){const {z,T1,AH}=scale(),u=t-x.t0,id='r951:fog:'+x.t0.toFix
   sc({id:id+':sign',kind:'effect',pxfSide:'hero',x:o.x,y:o.y+.03},()=>{ctx.save();try{ctx.globalAlpha=.55*f*out;ctx.globalCompositeOperation='lighter';ctx.fillStyle=`rgba(${TOX_D},1)`;ctx.beginPath();ctx.arc(q.x,q.y-AH*1.55,r*1.7,0,Math.PI*2);ctx.fill();}finally{ctx.restore();}
    hazard(q.x,q.y-AH*1.55-(1-f)*AH*.3,r,out,u*1.5);});}
  if(x.phase!=='fog')return;const v=u-FOG_SIGN,grow=Math.min(1,v/.6),fade=v>FOG_T?Math.max(0,1-(v-FOG_T)/FOG_FADE):1,c={x:x.cx??o.x,y:x.cy??o.y},q=project(c.x,c.y),R=SCREEN_R*x.k*T1*.5*grow;
- sc({id:id+':veil',kind:'effect',pxfSide:'hero',x:c.x,y:c.y,groundAligned:true},()=>{groundEll(q,R,TOX_D,FOG_VEIL*fade);
+ sc({id:id+':veil',kind:'effect',pxfSide:'hero',x:c.x,y:c.y,groundAligned:true},()=>{veil('tox',q,R,TOX_D,FOG_VEIL*fade);if(sheetImg('tox'))return;
   ctx.save();try{ctx.globalAlpha=.5*fade;ctx.globalCompositeOperation='lighter';ctx.strokeStyle=`rgba(${TOX},.8)`;ctx.lineWidth=Math.max(1.5,2.5*z);ctx.setLineDash&&ctx.setLineDash([10*z,8*z]);ctx.lineDashOffset=-t*30;ctx.beginPath();ctx.ellipse(q.x,q.y,R,R*.5,0,0,Math.PI*2);ctx.stroke();ctx.setLineDash&&ctx.setLineDash([]);}finally{ctx.restore();}
   hazard(q.x,q.y,T1*.7,.18*fade,t*.4);});
  const im=sheetImg('mist');if(!im)return;let n=0;

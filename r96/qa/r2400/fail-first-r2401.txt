@@ -1,0 +1,27 @@
+FAIL 기술 열아홉 가지가 저마다 제 시트 한 장만 낸다(예고 신호가 둘인 네온 R·서하 R 도 한 장)  skill-sig-r2401.js 없음
+FAIL 예고·적중·끝 신호와 다른 이의 신호로는 나오지 않는다  skill-sig-r2401.js 없음
+FAIL Q 는 실제로 쓴 때만: 재사용 대기 중에 다시 눌러도 한 장  skill-sig-r2401.js 없음
+FAIL 라우렌 W 는 표식이 붙은 적마다 한 장이고 자기 자리에는 안 나온다. 여덟 마리면 여섯 장까지  skill-sig-r2401.js 없음
+FAIL 한꺼번에 많이 써도 16장까지  skill-sig-r2401.js 없음
+FAIL 돌진 그림은 떠난 곳에서 닿은 곳까지 뻗고, 제자리면 나오지 않는다  skill-sig-r2401.js 없음
+FAIL 모든 그림이 .666 이하이고, 몸 뒤에 깔리며(groundAligned), 보통 합성만 쓴다  skill-sig-r2401.js 없음
+FAIL 칸을 차례로 쓰고 모두 .4~2.2초 안에 끝난다  skill-sig-r2401.js 없음
+FAIL 때맞춤: 라우렌 Q 핵은 1.25초(붕괴)에, 서하 R 결정은 시간이 다시 흐를 무렵(1.3~1.6초)에 부서지는 칸이 나온다  skill-sig-r2401.js 없음
+FAIL 성장으로 범위가 커지면 그림도 커지고 1.6배에서 멈춘다. 확대 배율도 따른다  skill-sig-r2401.js 없음
+FAIL EGO·페르소나·슬레이어는 예전 그대로  skill-sig-r2401.js 없음
+FAIL 그림을 못 받으면 아무것도 바꾸지 않는다  skill-sig-r2401.js 없음
+FAIL 방이 바뀌거나 시간이 되감기면 지워진다  skill-sig-r2401.js 없음
+FAIL 그림이 나온 동안 그 자리의 옛 시전 층만 뺀다: 밖·앞선 명령·동행·상태·독 웅덩이·장판은 남는다  skill-sig-r2401.js 없음
+FAIL 서하 R 의 옛 시계판과 기억사수 폭격의 옛 고리는 빠지고, 얼음 껍데기·총탄은 남는다  skill-sig-r2401.js 없음
+FAIL 끄면 나오지 않고 설정이 남는다  skill-sig-r2401.js 없음
+FAIL 표와 시트 크기가 같고 장마다 330KB, 모두 합쳐 4.2MB 아래  skill-sig-r2401.js 없음
+FAIL 원본=배포 사본=목록, 시트도 목록에, 타격 그림 뒤에 실린다  skill-sig-r2401.js 없음
+FAIL 폭격이 떨어지는 순간 기억사수 무장이 이 그림을 부른다(피해 식은 그대로)  false
+R2401 CPU 0/19
+
+# 미카엘라 W·E 를 더할 때(코드 고치기 전)
+FAIL 기술 스물한 가지가 저마다 제 시트 한 장만 낸다(예고 신호가 둘인 네온 R·서하 R 도 한 장)  [["michaela-w",[]],["michaela-e",[]]]
+FAIL 칸을 차례로 쓰고 모두 .4~2.2초 안에 끝난다  Cannot read properties of undefined (reading 'n')
+FAIL 미카엘라 W·E: 부른 이가 지금 그 영웅일 때만 참을 돌려주고, 기둥 열둘이 모두 나오며, 부풀린 값은 1.6배에서 멈춘다  Cannot read properties of undefined (reading 'r')
+FAIL 미카엘라 성흔 광시·성광주가 새 그림을 부르고, 못 부르면 옛 그림을 그린다(피해·회복 식은 그대로)  false
+R2401 CPU 18/22
