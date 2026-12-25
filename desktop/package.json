@@ -1,0 +1,19 @@
+{
+  "name": "storyworld-desktop",
+  "productName": "StoryWorld",
+  "version": "0.1.0",
+  "private": true,
+  "description": "StoryWorld Windows 실행 파일 시험판",
+  "main": "main.cjs",
+  "scripts": {
+    "test": "node --test test/serve.test.cjs test/pack.test.cjs",
+    "test:app": "node --test --test-timeout=1200000 test/app.test.cjs",
+    "start": "electron .",
+    "pack:win": "node pack.cjs --platform=win32 --arch=x64"
+  },
+  "devDependencies": {
+    "@electron/packager": "20.3.1",
+    "electron": "45.8.2",
+    "playwright-core": "1.56.0"
+  }
+}

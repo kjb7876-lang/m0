@@ -1,0 +1,72 @@
+name: StoryWorld Windows 시험판
+on:
+  pull_request:
+    branches: [main]
+    paths: ['desktop/**', '.github/workflows/desktop-win.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: desktop-win-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  pack:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          show-progress: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: 웹판 빌드
+        run: python3 scripts/build-r96.py
+      - name: 검사하고 묶기
+        working-directory: desktop
+        run: |
+          npm ci
+          npm test
+          npm run pack:win
+      - uses: actions/upload-artifact@v4
+        with:
+          name: StoryWorld-win32-x64
+          path: desktop/out/StoryWorld-win32-x64
+          retention-days: 7
+          compression-level: 1
+          if-no-files-found: error
+  # 실제 Windows 에서 묶은 exe 를 켠다. 러너에 그래픽 카드가 없어 소프트웨어 그래픽이다(속도·화질은 보지 않음).
+  run-windows:
+    needs: pack
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          show-progress: false
+          sparse-checkout: desktop
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/download-artifact@v4
+        with:
+          name: StoryWorld-win32-x64
+          path: app
+      - name: 켜기, 첫 맵, 저장, 다시 켜서 이어 하기
+        working-directory: desktop
+        shell: bash
+        env:
+          ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
+          SW_APP: ${{ github.workspace }}\app\StoryWorld.exe
+          SW_SHOT: ${{ github.workspace }}\first-map.png
+        run: |
+          npm ci
+          npm run test:app
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: first-map
+          path: first-map.png
+          retention-days: 7
