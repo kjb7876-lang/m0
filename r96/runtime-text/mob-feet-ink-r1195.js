@@ -68,14 +68,15 @@ function classify(alpha,sw,sh){
 
 // ---- 칸 읽기(캐시) ------------------------------------------------------------------------------------------
 const cache=new Map();let budget=0,scratch=null;
+const AHEAD=()=>window.__STORYWORLD_DECODE_AHEAD_R1714__,canRead=im=>{const A=AHEAD();return !A?.ready||A.ready(im);},readTo=(g,...a)=>{const A=AHEAD();if(A?.read)A.read(g,...a);else g.drawImage(...a);};/* R1718: 아직 안 풀린 그림은 뒤에서 풀릴 때까지 '아직 모름'으로 지나간다 */
 function keyOf(c){const r=c.sourceRect;return String(c.sourcePath||'')+'|'+r.map(v=>Math.round(v)).join(',');}
 function analyse(c){const r=c.sourceRect.map(v=>Math.round(v)),sw=r[2],sh=r[3];if(sw<8||sh<8||sw*sh>1200*1200)return{none:true};
  scratch=scratch||document.createElement('canvas');if(scratch.width<sw)scratch.width=sw;if(scratch.height<sh)scratch.height=sh;
- const g=scratch.getContext('2d',{willReadFrequently:true});g.clearRect(0,0,sw,sh);g.drawImage(c.image,r[0],r[1],sw,sh,0,0,sw,sh);
+ const g=scratch.getContext('2d',{willReadFrequently:true});g.clearRect(0,0,sw,sh);readTo(g,c.image,r[0],r[1],sw,sh,0,0,sw,sh);
  const d=g.getImageData(0,0,sw,sh).data,a=new Uint8Array(sw*sh);for(let i=0;i<a.length;i++)a[i]=d[i*4+3];stats.analysed++;
  return classify(a,sw,sh)||{none:true};}
 function verdict(c){const k=keyOf(c);let v=cache.get(k);if(v!==undefined)return v;
- if(budget<=0)return null;budget--;
+ if(budget<=0||!canRead(c.image))return null;budget--;
  try{v=analyse(c);}catch(e){v={none:true,err:true};fail(e);}
  if(cache.size>900)cache.delete(cache.keys().next().value);cache.set(k,v);
  if(v.bottom)stats.bottom++;if(v.left||v.right)stats.side++;return v;}

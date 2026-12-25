@@ -1,0 +1,18 @@
+FAIL skip Esc 는 한 번에 닫고 음성도 멈춤 [true,0,0]
+FAIL skip 건너뛴 글은 쪽지 모음에 남음 
+FAIL step Enter 는 건너뛰기가 아니라 다음 문장 []
+FAIL step 화면을 눌러도 다음 문장, 그림도 따라감 [null,null]
+ok   step 빨리 넘겨도 음성이 겹치지 않음 
+FAIL step 마지막 문장 뒤에는 곧 닫힘 [true,false,0]
+ok   step 화면 오류 0 
+ok   cinema 영화 모드에서는 끼어들지 않음(예전 그대로) 
+FAIL mute 음성을 꺼도 읽을 시간만큼 두고 글이 넘어감 [0,[]]
+FAIL mute 긴 문장은 더 오래 보임 []
+ok   off 끄면 예전 오프닝 그대로 
+ok   off 끄면 Enter 는 예전처럼 건너뛰기 
+FAIL land 휴대폰 가로에서 글이 화면 안에 크게, 건너뛰기와 안 겹침 null
+R2067 browser 5/13
+
+real	2m48.177s
+user	0m18.913s
+sys	0m8.983s

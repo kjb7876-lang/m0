@@ -150,13 +150,21 @@ if(window.__STORYWORLD_STORY_PLANS_R1740__?.prefs?.().on)Object.assign(ZONES,{
   tex:{floorA:['assets/r118/tiles/meadow.webp',0],floorB:['assets/r118/tiles/garden.webp',0],rock:['assets/r99/outdoor/surround-moss.webp',-1],face:['assets/r99/outdoor/ground-moss.webp',1]}}});
 // R1740 5부 — 정본 37 "카이로스 아카데미움에 들어갔다"·38 "층마다 거대한 수문장"·39 "관문마다 내리는 지시"·47 "최초명령 코어 앞에 섰다": 들판과 바위 언덕이 아니라 학교 안·요새 층·모래시계 홀이다 → 제 벽·바닥을 그대로 보인다.
 //  방과 길은 손대지 않는다(keepRooms: 방을 부풀리는 R219 를 건너뛰고, 지금까지와 같은 통로 넓히기 R256 만 그대로 둔다).
-const KEEP=(seed,kind)=>({...DECO(seed,kind),keepRooms:true,widen:true,widenHW:2,widenR:2.3});
+const KEEP=(seed,kind,o)=>({...DECO(seed,kind),keepRooms:true,widen:true,widenHW:2,widenR:2.3,...o});
 if(window.__STORYWORLD_STORY_PLANS_R1740__?.prefs?.().on)Object.assign(ZONES,{kair01:KEEP(0x5d5010,'machine'),kair04:KEEP(0x5d5040,'machine'),kair05:KEEP(0x5d5050,'machine'),restKairo:DECO(0x5d5099,'machine')});
 // R1740 4부 — 땅과 언덕 그림만 새로(언덕 모양·통로·씨앗은 예전 그대로): 젖은 풀밭과 흙둑(정본 31 "젖은 풀잎이 붙어 있었다"), 숲길(32), 젖은 모래와 돌담(34 "젖은 모래 해안"), 약초 마당과 담(35).
 //  성벽(33 "성의 잔해 뒤편으로 시꺼먼 바다")은 들판이 아니라 쌓은 성벽 위다 → 제 벽·바닥을 그대로 보인다.
 if(window.__STORYWORLD_STORY_PLANS_R1740__?.prefs?.().on){const T4=k=>{const q=(n,h)=>['assets/r1740/tiles/'+n+'.webp',h];return{floorA:q(k,0),floorB:q(k+'2',0),rock:q(k+'2',1),face:q(k,1)};},MIX=m=>({near:m.near.filter(q=>q[0]),open:m.open.filter(q=>q[0])}),/* 거미처럼 읽히는 균열(0번)은 뺀다(R810 과 같은 까닭) */G4=(id,k,o)=>({...ZONES[id],bulge:.45,patches:[],uprights:[],tex:T4(k),decalMix:MIX(ZONES[id].decalMix),...o});
  Object.assign(ZONES,{last304:G4('last304','p4n',{tint:[1.02,1.05,.98],hue:.6,topK:2.6,floorK:1.7}),last305:G4('last305','p4o',{tint:[1.04,1.02,.92],hue:.6,topK:2.6,floorK:1.7}),
   last302:G4('last302','p4j',{tint:[1,1.02,1.08],hue:.6,topK:3,floorK:1.7}),last303:G4('last303','p4i',{tint:[1.02,1.03,1],hue:.6,topK:2.9,floorK:1.7}),last301:KEEP(0x5d3010,'machine')});}
+// R1740 2부 — 솔로몬의 봉인식(정본 9 "검은 바다 위에 일흔두 개의 형상")·하늘에 서려는 자(16 "여섯 뿔 별"·신호선 일곱 가닥이 모이는 최상층): 흙바위 언덕이 아니라 인장 벽과 물 위, 저택의 최상층이다 → 제 벽·바닥을 그대로 보인다(통로 넓히기 R217·R256 은 그대로 켜 둔다).
+if(window.__STORYWORLD_STORY_PLANS_R1740__?.prefs?.().on)Object.assign(ZONES,{ep1b01:KEEP(0x5d1010,'machine'),ep1b08:KEEP(0x5d1080,'machine')});
+// R1740 1부 — 무너진 성(정본 5 "성 안에는 검은 기둥 일곱 개")·일곱 기둥(6 "기둥에서 나오는 빛")·추락(7 "궁전의 중심부"): 흙바위 언덕이 아니라 성과 궁전 안이다 → 제 벽·바닥을 그대로 보인다(통로 넓히기 R217·R256 은 그대로 켜 둔다).
+//  거미동굴·늪·묘지·정원은 땅과 언덕 그림만 새로(언덕 모양·통로·씨앗은 예전 그대로). 병원·거리 다섯 곳은 거미처럼 읽히는 균열(0번)만 뺀다.
+if(window.__STORYWORLD_STORY_PLANS_R1740__?.prefs?.().on){const T1=k=>{const q=(n,h)=>['assets/r1740/tiles/'+n+'.webp',h];return{floorA:q(k,0),floorB:q(k+'2',0),rock:q(k+'2',1),face:q(k,1)};},no0=m=>({near:m.near.filter(q=>q[0]),open:m.open.filter(q=>q[0])}),G1=(id,k,o)=>({...ZONES[id],bulge:.45,patches:[],uprights:[],tex:T1(k),decalMix:{near:[[5,2],[6,2],[7,.5]],open:[[5,1],[6,1],[7,.3]]}/* 잔돌만: 검은 얼룩·웅덩이 그림은 새 물·잔디 위에서 구멍처럼 읽혔다 */,decalDensity:24,...o});
+ Object.assign(ZONES,{hub:G1('hub','p1m',{bulge:.7,trees:null,tint:[1,1.02,1.05],hue:.95,topK:2.4,floorK:1.7})/* 첫 거점: 궁전의 무너진 흰 회랑 */,dist00:G1('dist00','p1l',{trees:null,tint:[1.02,1.05,.96],hue:.95,topK:2.6,floorK:1.7}),dist01:G1('dist01','p1k',{bulge:1.35,tint:[1.02,1,1.06],hue:.95,topK:2.6,floorK:1.7}),dist02:G1('dist02','p1j',{trees:null,tint:[.98,1.04,1.02],hue:.95,topK:2.6,floorK:1.7}),dist04:G1('dist04','p1h',{tint:[.98,1.02,1.08],hue:.95,topK:2.6,floorK:1.7}),
+  dist03:KEEP(0x5d0303,'machine'),dist05:KEEP(0x5d0505,'machine'),dist06:KEEP(0x5d0606,'machine')});
+ for(const id of['ep1a08','ep1a09','ep1a09b','ep1a10','ep1a11'])ZONES[id]={...ZONES[id],decalMix:no0(ZONES[id].decalMix)};}
                        // 칸당 거리장 점 수, 맵 바깥 여백(칸)
 const TEX={floorA:['assets/r118/tiles/cave.webp',0],floorB:['assets/r118/tiles/sandblack.webp',0],rock:['assets/r99/outdoor/ground-cliff.webp',0],
  face:['assets/r99/outdoor/ground-moss.webp',1],crack:['assets/r106/fx/crack.webp',-1],bones:['assets/r138/props/bones.webp',-1],root:['assets/r138/props/root.webp',-1]};
@@ -480,7 +488,11 @@ const widened=new WeakMap();
 function plug(L){const[bx,by,W,H]=L.bounds,S=new Set(L.floorCells.map(c=>c[0]+','+c[1])),seen=new Set(),add=[];for(const[x,y]of L.floorCells)for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const k0=(x+a)+','+(y+b);if(S.has(k0)||seen.has(k0))continue;const q=[[x+a,y+b]];let open=false;seen.add(k0);
   // 빈 칸 덩어리를 끝까지 잇는다(도중에 끊으면 큰 바깥 빈터의 끄트머리를 작은 구멍으로 잘못 봐 문 옆을 뚫는다). 맵 밖에 닿으면 구멍이 아니다.
   for(let h=0;h<q.length;h++){const[i0,j0]=q[h];if(i0<bx||j0<by||i0>=bx+W||j0>=by+H){open=true;continue;}for(const[i,j]of[[1,0],[-1,0],[0,1],[0,-1]]){const k=(i0+i)+','+(j0+j);if(!S.has(k)&&!seen.has(k)){seen.add(k);q.push([i0+i,j0+j]);}}}if(!open&&q.length<=5)add.push(...q);}
- return add.length?{...L,floorCells:[...L.floorCells,...add]}:L;}
+ if(!add.length)return L;
+ // 메운 칸을 두르던 벽도 함께 뺀다. 남기면 양쪽이 바닥인 칸막이로 읽혀, 보스 방 한가운데에 들어갈 수 없는 네 칸짜리 상자가 선다(dist03·dist05·ep1b01·ep1b08 의 (20,15)).
+ const A=new Set(add.map(c=>c[0]+','+c[1])),inner=w=>{const e=w.endpoints;if(e?.length!==2)return false;const[[ax,ay],[ex,ey]]=e,x0=Math.min(ax,ex),x1=Math.max(ax,ex),y0=Math.min(ay,ey),y1=Math.max(ay,ey),v=x0===x1;if(!v&&y0!==y1)return false;let hit=false;
+  for(let i=v?y0:x0;i<(v?y1:x1);i++){const p=v?(x0-1)+','+i:i+','+(y0-1),q=v?x0+','+i:i+','+y0;if(!(S.has(p)||A.has(p))||!(S.has(q)||A.has(q)))return false;if(A.has(p)||A.has(q))hit=true;}return hit;};
+ return{...L,floorCells:[...L.floorCells,...add],walls:L.walls.filter(w=>!inner(w))};}
 function reshell(L){const src=L.r204Source||L,out={...inflate(plug(L),{depth:0})};Object.defineProperty(out,'r204Source',{value:src});Object.defineProperty(out,'r219Source',{value:src});return out;}
 window.__STORYWORLD_LAYOUT_HOOK_R204__=(id,L)=>{try{if(!prefs.on||!solo()||!L?.floorCells?.length||L.r204Widened||L.r219)return null;if(widened.has(L))return widened.get(L);
  if(L.buildingR1740&&L.r1740Rooms){const nx=inflate(L,{depth:1,rooms:true,exact:L.r1740Rooms,wallH:window.__R224_WALLH||1.3});widened.set(L,nx);return nx;}

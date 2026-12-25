@@ -11,6 +11,7 @@ def emb(s,f,x,y,r,g=None,a=.32):
     c=s.cell;H,W=c.shape;q=[(i,j) for j in range(int(y-r),int(y+r)+1) for i in range(int(x-r),int(x+r)+1)];on=[(i,j) for i,j in q if 0<=i<W and 0<=j<H and c[j,i]]
     whole=all(0<=i<W and 0<=j<H and c[j,i] for i,j in q if math.hypot(max(abs(i+.5-x)-.5,0),max(abs(j+.5-y)-.5,0))<r*.98);k={} if whole else dict(win=[round(v,2) for v in(x-r,y-r,x+r,y+r)])
     for b in [(x-r,y-r,x+r,y+r)] if whole else [(max(p[0],x-r),max(p[1],y-r),min(p[2],x+r),min(p[3],y+r)) for p in rects(on)]:
+        if b[2]-b[0]<.15 or b[3]-b[1]<.15:continue
         s.z.decal(A+f+'.webp',*b,z=3,a=.95,**k)
         if g:s.z.decal(A+f+'.webp',*b,z=4,a=a,glow=1,color=g,**k)
 def up(x,y,d=2.6): return x-d,y-d            # 화면에서 바로 위쪽(뒤)

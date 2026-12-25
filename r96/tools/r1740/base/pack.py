@@ -15,11 +15,19 @@ def tidy(im,part=.012):
     n,lab,st,_=cv2.connectedComponentsWithStats((im[...,3]>24).astype(np.uint8),8)
     if n<=2:return im
     ar=st[:,4].copy();ar[0]=0;keep=ar>=ar.sum()*part;keep[0]=True;im=im.copy();im[~keep[lab]]=0;return im
+def crumbs(im,part=.012):
+    """검사와 같은 눈(긴 변 110칸으로 줄여 진한 자리만)으로 봐서 떨어져 보이는 작은 조각이 셋 이상이면 지운다: 실처럼 가는 가지 끝에 매달린 잎이 허공에 뜬 점으로 보이던 것"""
+    H,W=im.shape[:2];k=max(1,max(W,H)//110);w,h=max(1,W//k),max(1,H//k)
+    for _ in range(5):
+        m=(np.asarray(Image.fromarray(im[...,3]).resize((w,h),Image.BOX))>90).astype(np.uint8);n,lab,st,_c=cv2.connectedComponentsWithStats(m,8);ar=st[:,4].copy();ar[0]=0;bad=(ar>0)&(ar<ar.sum()*part)
+        if bad.sum()<=1 or (_==0 and bad.sum()<=2):break
+        g=cv2.dilate(bad[lab].astype(np.uint8),np.ones((3,3),np.uint8));g[(m>0)&~bad[lab]]=0;g=cv2.resize(g,(W,H),interpolation=cv2.INTER_NEAREST);im=im.copy();im[g>0]=0;im=tidy(im)
+    return im
 def load(key,k,flip=False):
     m=json.load(open(f'{FIN}/{key}.json'));im=cv2.imread(f'{FIN}/{key}.png',cv2.IMREAD_UNCHANGED);s=k/m['k'];h,w=im.shape[:2];W,H=max(1,round(w*s)),max(1,round(h*s))
     a=im.astype(np.float32);al=a[...,3:]/255;p=np.dstack([a[...,:3]*al,a[...,3:]]);r=cv2.resize(p,(W,H),interpolation=cv2.INTER_AREA) if s!=1 else p
     ra=r[...,3:]/255;c=np.where(ra>1/255,r[...,:3]/np.maximum(ra,1/255),0);o=np.dstack([np.clip(c,0,255),r[...,3:]]).astype(np.uint8);o[o[...,3]<10]=0
-    if not (m.get('x') or {}).get('bits'):o=tidy(o)
+    if not (m.get('x') or {}).get('bits'):o=crumbs(tidy(o))
     return bleed(o),m['ox']*W/w,m['oy']*H/h,m
 def cordfade(part=.55,lo=.0):
     """천장 줄: 위쪽 끝이 어둠 속으로 사라지게(위에서부터 part 비율)"""

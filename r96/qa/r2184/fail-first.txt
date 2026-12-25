@@ -1,0 +1,20 @@
+FAIL R438: the vault (ep1b06) is one of the tidied sin boss rooms ["ep1b02","ep1b03","ep1b04","ep1b05","ep1b07"]
+FAIL R438 vault: shared furniture piled around the desk, chair and drawers is removed ["r224:furn:0","r224:furn:1","r224:furn:2","r224:furn:3","r224:furn:far","r224:furn:edge","r224:furn:past","r81:scene:out","r81:scene:in","sin-art:ep1b06:desk","sin-art:ep1b06:trolley","r74:ep1b06:door-0","named","box"]
+FAIL R438 vault: boundary — furniture exactly 3 tiles outside the frame goes, just past it stays ["r224:furn:0","r224:furn:1","r224:furn:2","r224:furn:3","r224:furn:far","r224:furn:edge","r224:furn:past","r81:scene:out","r81:scene:in","sin-art:ep1b06:desk","sin-art:ep1b06:trolley","r74:ep1b06:door-0","named","box"]
+FAIL R438 vault: dressing half buried in the dark margin goes, dressing inside the frame stays 
+FAIL R463: both Mammon bosses are in the data ["b02-boss","b03-boss","b04-boss","b05-boss","b07-boss","b08-boss"]
+FAIL R463: generator script lists both 
+FAIL line art: the vault scene exists 
+FAIL line art: the snow lodge scene exists 
+FAIL line art: four captions each [0,0]
+FAIL line art: captions follow the order of the story text 
+FAIL line art: every caption has its recording length 
+FAIL line art: no lettering in the picture (no numbers or words on price tags) 
+FAIL line art: seeded, so the picture is the same every time 
+FAIL no leftover "Mammon left out" note: bossroom-tidy-r438.js 
+FAIL no leftover "Mammon left out" note: sin-boss-art-r463.js 
+FAIL no leftover "Mammon left out" note: lineart-cine-r880.js 
+FAIL no leftover "Mammon left out" note: lineart-scenes-r882.js 
+FAIL CI runs this check 
+R2184 CPU 12/30 ok
+바꾸기 전 실패 추가분(긴 휴대폰 틀·자막에 가린 발): R2184 CPU 47/52 → 고친 뒤 52/52

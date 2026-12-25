@@ -19,7 +19,7 @@ ok('boss placed first (takes the boss-room centre point)',/filter\(e=>alive\(e\)
 ok('R114 exposes throwInfo',/throwInfo:t=>\{const i=throwInfo\.get\(t\)/.test(C('combat-r114.js')));
 ok('status ticks marked periodic (no R71 re-normalisation)',/type:'r431-status'[^}]*periodic:true,dot:true/.test(fxs));
 ok('boss skill off in co-op (areas are not replicated to guests)',/co!=='off'/.test(fxs));
-ok('Mammon vault excluded (leash + skill)',/room\.id==='ep1b06'/.test(src)&&/id==='ep1b06'/.test(fxs));
+ok('Mammon vault included (leash + skill, R2182 user 2026-12-24)',!/['"]ep1b06['"]/.test(src)&&!/id==='ep1b06'/.test(fxs));
 // ---- 가짜 게임 ----
 let t=0;const effects=[],draws=[],hurts=[];
 const ctx={save(){},restore(){},translate(){},scale(){},rotate(){},beginPath(){},ellipse(){},fill(){},drawImage(im){draws.push(im.src);},scope(m,run){run();},globalAlpha:1,globalCompositeOperation:'',filter:'none',fillStyle:''};
@@ -39,7 +39,7 @@ const A=sb.window.__STORYWORLD_THEME_FX_R430__,B=sb.window.__STORYWORLD_BOSS_ARE
 ok('apis',A&&A.revision.includes('r431')&&B&&B.revision.startsWith('R431'));
 ok('every theme kind maps to a status',Object.keys(A.KIND).every(k=>A.ST[A.STATUS_OF[k]]));
 ok('status kinds: fire→burn, mist→poison, frost→chill(slow), arc→shock, tendril→bind',A.STATUS_OF.fire==='burn'&&A.STATUS_OF.mist==='poison'&&A.ST[A.STATUS_OF.frost].slow<1&&A.STATUS_OF.arc==='shock'&&A.ST.bind.slow<A.ST.chill.slow);
-ok('skill kind per zone (ep1b07 → open fire, ep1b06 none)',A.skillKind('ep1b07')==='fireOpen'&&A.skillKind('ep1b06')===null&&A.skillKind('kair03')==='rift'&&A.skillKind('hub')===null);
+ok('skill kind per zone (ep1b07 → open fire, ep1b06 → frost R2182)',A.skillKind('ep1b07')==='fireOpen'&&A.skillKind('ep1b06')==='frost'&&A.skillKind('kair03')==='rift'&&A.skillKind('hub')===null);
 // 보스 기술: 첫 시전은 4~6초 뒤, 1~2개, 6초
 const step=(s,dt=.05)=>{for(let k=0;k<s/dt;k++){t+=dt;sb.tick();}};
 step(.1);ok('no cast immediately',A.casts().length===0);
@@ -66,7 +66,7 @@ ok('no decorative damage when the decoration is not drawn (low graphics)',!A.sta
 boss.hp=1000;const g=B.clampGoal(boss,{x:16,y:24});ok('boss goal pulled into the 5-tile arena around the centre',Math.abs(Math.hypot(g.x-16,g.y-13)-5)<1e-6);
 ok('goal inside the arena unchanged',B.clampGoal(boss,{x:17,y:14}).x===17);
 const mid={id:'m',midboss:true,hp:5,x:16,y:13};ok('midboss not leashed',B.clampGoal(mid,{x:16,y:30}).y===30);
-room.id='ep1b06';const b2={id:'b2',boss:true,hp:5,x:16,y:13};room.enemies.push(b2);ok('Mammon vault boss not leashed',B.clampGoal(b2,{x:16,y:30}).y===30);room.id='ep1b07';
+room.id='ep1b06';const b2={id:'b2',boss:true,hp:5,x:16,y:13};room.enemies.push(b2);ok('Mammon vault boss leashed like the others (R2182)',B.clampGoal(b2,{x:16,y:30}).y<30);room.id='ep1b07';
 sb.moveAI3(boss,{x:16,y:30},.1);ok('moveAI3 wrapper clamps',Math.hypot(boss.lastGoal.x-16,boss.lastGoal.y-13)<=5+1e-9);
 // 검은 불꽃: 던진 조형물 폭발 → 검은 폭발 그리기 + 닿으면 흑염 화상
 let popped=0;const b={r114Throw:{kind:'prop',height:50,owner:boss},r114OnPop:()=>popped++,r61Shot:{flight:.6},x:20,y:20,vx:1,vy:0,age:.2};sb.projectiles.push(b);step(.1);

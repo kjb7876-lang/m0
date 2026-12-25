@@ -59,11 +59,13 @@ function scanHazards(){if(!prefs.boss||typeof hazards==='undefined'||!Array.isAr
   const rad=fin(h.radius)?h.radius:1.6;play(name,h.x,h.y,{size:Math.max(.7,Math.min(2.2,rad/1.6)),lead:Math.max(0,h.age-(warn-lead)),flip:(hash(h.id)&1)===1,owner:k});}}
 // ---- 영웅 적중 ----------------------------------------------------------------------------------------
 let lastHit=-9;const enemyHit=new WeakMap();
-function heroHit(e){if(!prefs.hero||typeof player!=='object'||!player)return;if(window.__STORYWORLD_NEON_LAUREN_R437__?.ownsHit?.(player.hero))return;/* R437: 네온 삼각 연쇄 시트 대신 민트 체인 */const name=HERO[player.hero];if(!name)return;const t=T();
+// R1788: 무한생존 배치 영웅의 탄은 조종 영웅 차례에 맞는다 → 때린 영웅(R720 이 알려 준다)을 player 자리에 넣어, 그 영웅의 그림을 그 영웅 쪽에서 뒤집어 그린다(없으면 조종 영웅).
+function striker(){const p=typeof player==='object'?player:null,h=window.__STORYWORLD_ACTING_ALLY_R720__;if(!h||!p)return p;const D=window.__STORYWORLD_HERO_DEFENSE_R720__,b=D?.bodies?.().find(b=>b&&D.heroOf?.(b)===h);return {hero:h,x:(b||p).x};}
+function heroHit(e,player){if(!prefs.hero||!player)return;if(window.__STORYWORLD_NEON_LAUREN_R437__?.ownsHit?.(player.hero))return;/* R437: 네온 삼각 연쇄 시트 대신 민트 체인 */const name=HERO[player.hero];if(!name)return;const t=T();
  if(t-lastHit<.22||t-(enemyHit.get(e)||-9)<.6){stats.throttled++;return;}lastHit=t;enemyHit.set(e,t);
  play(name,e.x+(Math.random()-.5)*.25,e.y+(Math.random()-.5)*.2,{size:e.boss||e.midboss?1.25:.85,flip:player.x>e.x});}
 try{
- if(typeof hitEnemy==='function'){const base=hitEnemy;hitEnemy=function(e,value,...a){const alive=!!(e&&e.hp>0);const r=base.call(this,e,value,...a);try{if(r&&alive&&prefs.on)heroHit(e);}catch(err){fail(err);}return r;};}
+ if(typeof hitEnemy==='function'){const base=hitEnemy;hitEnemy=function(e,value,...a){const alive=!!(e&&e.hp>0);const r=base.call(this,e,value,...a);try{if(r&&alive&&prefs.on)heroHit(e,striker());}catch(err){fail(err);}return r;};}
  if(typeof drawEffect==='function'){const base=drawEffect;drawEffect=function(e,...a){if(e&&e.type==='r411-sheet-fx'){try{drawAll();}catch(err){fail(err);}return;}return base.apply(this,[e,...a]);};}
  if(typeof tick==='function'){const base=tick;tick=function(...a){const r=base.apply(this,a);try{if(prefs.on){scanHazards();const t=T();
    for(let i=list.length-1;i>=0;i--){const e=list[i];if((t-e.t0)*e.speed>=DUR||t<e.t0-2)list.splice(i,1);}}

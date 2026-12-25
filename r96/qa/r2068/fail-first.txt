@@ -1,0 +1,21 @@
+ok   pc 창이 화면 안
+ok   pc 글이 원문 그대로 모두 들어 있음
+FAIL pc 첫 장면 글이 넘기지 않고 한눈에 다 보임  {"r":[55,302,477,562],"over":61,"size":14,"font":"\"Malgun Gothic\", \"Apple SD Got","fg":"rgb(239, 230, 208)","bg":"radial-gradient(120% 90% at 30% 10%, rgb(58, 24, 32), rgb(18, 10, 16))","ch":2
+FAIL pc 글은 명조, 읽기 좋은 크기  {"r":[55,302,477,562],"over":61,"size":14,"font":"\"Malgun Gothic\", \"Apple SD Got","fg":"rgb(239, 230, 208)","bg":"radial-gradient(120% 90% at 30% 10%, rgb(58, 24, 32), rgb(18, 10, 16))","ch":257,"full":true}
+FAIL pc 글과 종이의 대비 9 이상  {"r":[55,302,477,562],"over":61,"size":14,"font":"\"Malgun Gothic\", \"Apple SD Got","fg":"rgb(239, 230, 208)","bg":"radial-gradient(120% 90% at 30% 10%, rgb(58, 24, 32), rgb(18, 10, 16))","ch":257,"full":true}
+FAIL pc 장면 그림이 크게 보임(그림 높이의 절반 이상)  [0.17211274632077825,{"r":[55,152,477,267],"nat":[600,950]}]
+ok   pc 단추 넷이 모두 눌림
+FAIL pc 단추가 한 줄  [605,605,604.5,652]
+ok   pc 계속·건너뛰기는 누르기 좋은 크기
+FAIL pc 단추끼리 겹치지 않음  {"next":{"r":[196,586,302,624],"hit":true},"skip":{"r":[311,586,397,624],"hit":true},"voice":{"r":[63,594,179,615],"hit":true},"off":{"r":[55,633,191,671],"hit":true}}
+ok   pc 같은 글이 창 밖에 또 보이지 않음
+ok   pc 꼬리표가 있음
+ok   pc 제목·꼬리표·글·단추 줄이 서로 겹치지 않음
+ok   pc 긴 글: 창과 단추가 화면 안
+ok   pc 긴 글: 글과 단추 줄이 겹치지 않음
+FAIL pc 긴 글: 더 있다는 표시  {"r":[55,302,477,598],"over":0,"size":14,"font":"\"Malgun Gothic\", \"Apple SD Got","fg":"rgb(239, 230, 208)","bg":"radial-gradient(120% 90% at 30% 10%, rgb(58, 24, 32), rgb(18, 10, 16))","ch":294,"full":false}
+ok   pc 긴 글: 끝까지 내리면 표시가 사라짐
+ok   pc 계속으로 끝까지 가면 진행이 한 번 이어짐
+ok   pc 다른 창에는 모습이 남지 않음
+ok   pc 오류 없음
+R2068 browser 13/20

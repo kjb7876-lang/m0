@@ -78,8 +78,13 @@ def scorch(name,seed):
     for _ in range(46):
         q=pol(min(.92,abs(rs.normal(0,.42))),rs.uniform(0,6.28));a=rs.uniform(0,3.14);l=.040;e=(q[0]+l*math.cos(a),q[1]+l*math.sin(a));p.line([q,e],.030,INK);p.line([q,e],.018,0xb58f48);p.line([q,((q[0]+e[0])/2,(q[1]+e[1])/2)],.007,0xf0d890)
     p.save(name,.95)
+def stain(name,seed):
+    """장판에 배어 마른 얼룩: 테가 진하고 안쪽은 옅다. 벗겨진 자리 한둘"""
+    p=Pad(N=512,seed=seed);x,y=grd(p);r=np.hypot(x,y);R=lambda s,k,o=5:cv2.resize(fbm(s,seed+k,o),(p.K,p.K));n,n2,f=R(1.8,0),R(9,2,4),R(70,4,2);d=r+(n-.5)*.95+(n2-.5)*.10;ed=np.clip(1-np.abs(d-.52)/.045,0,1);ed2=np.clip(1-np.abs(d-.34)/.030,0,1)*.6;fl=np.clip((n2-.66)/.02,0,1)*np.clip((.42-d)/.05,0,1)
+    c=rgb(0x54431f)*np.ones((p.K,p.K,1),np.float32)*(.75+.5*n2[...,None]);c=c+(rgb(0x3a2d14)-c)*np.clip(ed+ed2,0,1)[...,None]*.8;c=c+(rgb(0x4d4a40)-c)*fl[...,None];p.c=(c*(.86+.28*f[...,None])).astype(np.float32);p.a=(np.clip(np.clip((.54-d)/.05,0,1)*(.30+.12*n2)+ed*.34+ed2*.2+fl*.5,0,.9)*np.clip((.985-r)/.10,0,1)).astype(np.float32);p.save(name,.9)
 if __name__=='__main__':
-    crater('p3-crater-a',131);crater('p3-crater-b',137);fort();target();gaze();shift();rewind();shoes();scorch('p3-shells',141)
+    if 'stain' in sys.argv:stain('p3-stain-a',151);stain('p3-stain-b',158);sys.exit()
+    stain('p3-stain-a',151);stain('p3-stain-b',158);crater('p3-crater-a',131);crater('p3-crater-b',137);fort();target();gaze();shift();rewind();shoes();scorch('p3-shells',141)
     from PIL import Image
     N=['p3-crater-a','p3-crater-b','p3-fort','p3-target','p3-gaze','p3-shift','p3-rewind','p3-steps','p3-shells'];o=Image.new('RGB',(5*380,2*380),(96,92,88))
     for i,n in enumerate(N):im=Image.open(f'/tmp/w/bl/decal/{n}.webp').convert('RGBA').resize((374,374));o.paste(im,((i%5)*380,(i//5)*380),im)

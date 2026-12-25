@@ -1,0 +1,21 @@
+ok   끄면 안내가 없다
+file:///home/user/m0/r96/qa/r2071/r2071-browser.mjs:59
+if(only.includes('off')){const p=await open(1280,720,{ls:{'storyworld.r2071.duel':'off'}});await p.waitForTimeout(6000);ok('끄면 안내가 없다',!(await tip(p)).on);await garden(p);await p.waitForTimeout(500);const f=await field(p);ok('끄면 정원 배치가 예전 그대로',!(await p.evaluate(API)).duelist&&f.e[0].d>9,f.e[0]);await p.context().close();}
+                                                                                                                                                                                                                                                                             ^
+
+TypeError: Cannot read properties of null (reading 'duelist')
+    at file:///home/user/m0/r96/qa/r2071/r2071-browser.mjs:59:270
+
+Node.js v22.24.0
+FAIL 거점: 이름 카드가 진 뒤 걷기 안내가 뜬다  {"on":false}
+FAIL 거점: 방향키 네 개를 보여 준다  {"on":false}
+FAIL 거점: 붓글씨 글꼴  {"on":false}
+FAIL 거점: 안내가 아래 띠와 겹치지 않고 가운데 있다  [{"on":false},606]
+ok   거점: 걸으면 안내가 사라진다
+file:///home/user/m0/r96/qa/r2071/r2071-browser.mjs:28
+ await p.keyboard.down('ArrowUp');const g=await gone(p,15000);await p.keyboard.up('ArrowUp');ok('거점: 걸으면 안내가 사라진다',g,await tip(p));await p.waitForTimeout(400);ok('거점: 걷기를 배운 것으로 적는다',(await p.evaluate(API)).mem.walk===1,await p.evaluate(API));
+                                                                                                                                                                                                               ^
+
+TypeError: Cannot read properties of null (reading 'mem')
+    at file:///home/user/m0/r96/qa/r2071/r2071-browser.mjs:28:208
+

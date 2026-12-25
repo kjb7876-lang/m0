@@ -30,7 +30,7 @@ const CLOUD_T=4,CLOUD_R=2.2,CLOUD_TICK=.5,CLOUD_K=.3;
 const TOWER_LIFE=7,TOWER_OFF=1.4,TOWER_FIRST=.3,TOWER_GAP=.9,TOWER_TARGETS=3,TOWER_RANGE=6.5,FLOAT_V=4.5,FLOAT_LIFE=3,STICK_T=.7,BURST_R=1.3,BURST_K=.4,FLOAT_CAP=14,RETARGET_R=4;
 const stats={rolls:0,procTotal:0,procs:{volley:0,tower:0,bloom:0},hits:0,charmed:0,stuck:0,bursts:0,draws:0,errors:0,lastError:null,minProjPx:Infinity,maxFloaters:0,burstCells:0,burstMaxPx:0,auraBack:0,auraFront:0,auraLast:null};
 const owners=new WeakMap();let ownerCount=0;
-let acts=[],floaters=[],charms=[],booms=[],lastRoom=null,lastT=null,prefAt=-1e9,prefOn=true,inner=0,forced=null,rng=null,shapeN=0,lastBurstSound=-1e9,preloaded=false;
+let acts=[],floaters=[],charms=[],booms=[],lead=null/* 조종 영웅(배치 영웅이 player 자리에 끼워진 동안에도 읽게) */,lastRoom=null,lastT=null,prefAt=-1e9,prefOn=true,inner=0,forced=null,rng=null,shapeN=0,lastBurstSound=-1e9,preloaded=false;
 const ORGEL=[0,1,2,3,4,5,6,7].map(i=>'assets/r378/orgel-'+i+'.webp');
 // Dots CX-0084PJ PJ-03 칠한 장미 하트 시트(드라이브 후보, assets/r948/index.json): 비행 8칸 12fps 루프(오른쪽을 향함) · 적중 6칸 14fps 한 번.
 const FLY='assets/r948/heart-fly8.webp',HIT='assets/r948/heart-hit6.webp',BURST='assets/r948/heart-burst16.webp',BURST_N=16,BURST_COLS=6,BURST_FPS=12.5,BURST_LIFE=BURST_N/BURST_FPS,
@@ -75,13 +75,23 @@ function runCharms(dt,t){charms=charms.filter(c=>{const e=c.e;if(hiddenActor(e)|
 // ---- 세 가지 발동 ---------------------------------------------------------------------------------
 function dirTo(o,tg){let ux,uy;if(tg){ux=tg.x-o.x;uy=tg.y-o.y;}const L=Math.hypot(ux||0,uy||0);if(!(L>1e-6)){const a=aim();return {ux:Math.cos(a),uy:Math.sin(a)};}return {ux:ux/L,uy:uy/L};}
 function towerOf(o){return acts.find(x=>x.kind==='tower'&&x.owner===o);}
-function fire(kind,o,tg){const t=T(),power=ap(),k=Math.min(2,Math.max(1,surge('range',1))),{ux,uy}=dirTo(o,tg),base={kind,owner:o,t0:t,power,k,ux,uy,seed:(stats.procTotal*7919)%360};
+// R1788: 오르골은 영웅 키 1.6배이고 맨 위 층에 그려진다. 적이 화면 옆에 있으면 옆자리가 화면 위·아래라 미카엘라를 통째로 덮었다
+//  → 곁 1.4칸을 15도씩 돌아보며 영웅들(과 겨눈 적)을 가장 덜 가리는 자리에 세운다. 비슷하면 예전처럼 적의 옆자리, 그다음은 적에게 가까운 쪽.
+const TOWER_TURNS=[90,-90,75,-75,60,-60,45,-45,30,-30,105,-105,120,-120,135,-135,150,-150,180];
+function towerSpot(o,tg,ux,uy){const L=[],add=p=>{if(p&&Number.isFinite(p.x+p.y)&&!L.some(q=>dist(p,q)<.05))L.push({x:p.x,y:p.y});};
+ add(o);add(lead);try{window.__STORYWORLD_HERO_DEFENSE_R720__?.allies?.().forEach(add);}catch(_){}add(tg);
+ const {AH}=scale(),w=AH*.585,h=AH*1.6,b=AH*.25,pr=(x,y)=>typeof project==='function'?project(x,y):{x:(x-y)*AH*.52,y:(x+y)*AH*.26},Q=L.map(p=>pr(p.x,p.y));
+ const over=(q,c)=>Math.max(0,Math.min(q.x+w,c.x+b)-Math.max(q.x-w,c.x-b))*Math.max(0,Math.min(q.y,c.y)-Math.max(q.y-h,c.y-AH))/(2*b*AH);
+ let best=null,low=Infinity;for(const turn of TOWER_TURNS){const a=turn*Math.PI/180,k=Math.cos(a),s=Math.sin(a),c={x:o.x+(ux*k-uy*s)*TOWER_OFF,y:o.y+(ux*s+uy*k)*TOWER_OFF};
+  if(wallAt(c.x,c.y)||!lineOk(o,c))continue;const q=pr(c.x,c.y),away=Math.abs(turn)-90,cost=Q.reduce((n,p)=>n+over(q,p),0)+Math.abs(away)*.001+(away>0?.05:0);if(cost<low-1e-6){low=cost;best=c;}}
+ return best||{x:o.x,y:o.y};}
+function fire(kind,o,tg){const t=T(),power=ap(),k=Math.min(2,Math.max(1,surge('range',1))),{ux,uy}=dirTo(o,tg),base={kind,owner:o,who:acting(),t0:t,power,k,ux,uy,seed:(stats.procTotal*7919)%360};
  stats.procTotal++;stats.procs[kind]++;C1033(HERO,kind,o);
  if(kind==='volley'){const a0=Math.atan2(uy,ux),hearts=[];for(let i=0;i<VOLLEY_N;i++){const a=a0+i*Math.PI*2/VOLLEY_N;hearts.push({x:o.x,y:o.y,ux:Math.cos(a),uy:Math.sin(a),trav:0,done:false,endAt:null});}
   acts.push({...base,x:o.x,y:o.y,ox:o.x,oy:o.y,hearts});play('r546Atk_'+HERO);shakeBy(2);return;}
  if(kind==='bloom'){let p=tg&&Math.hypot(tg.x-o.x,tg.y-o.y)<=BLOOM_FAR?{x:tg.x,y:tg.y}:{x:o.x+ux*BLOOM_AHEAD,y:o.y+uy*BLOOM_AHEAD};if(wallAt(p.x,p.y)||!lineOk(o,p))p={x:o.x,y:o.y};
   acts.push({...base,x:p.x,y:p.y,exploded:false});play('r546Sp_'+HERO);return;}
- if(kind==='tower'){const px=-uy,py=ux;let p=null;for(const s of [1,-1]){const c={x:o.x+px*TOWER_OFF*s,y:o.y+py*TOWER_OFF*s};if(!wallAt(c.x,c.y)&&lineOk(o,c)){p=c;break;}}if(!p)p={x:o.x,y:o.y};
+ if(kind==='tower'){const p=towerSpot(o,tg,ux,uy);
   acts.push({...base,x:p.x,y:p.y,shots:0});play('r546Sp_'+HERO);shakeBy(2);return;}}
 function pick(o,t){let k;if(forced){k=forced;forced=null;}else{const WS=W1025(HERO,WEIGHTS);let r=rnd()*WS.reduce((n,w)=>n+w[1],0);k=WS.length?WS[WS.length-1][0]:'volley';for(const [n,w] of WS){if(r<w){k=n;break;}r-=w;}}
  if(k==='tower'&&towerOf(o))k='volley';return k;}
@@ -93,14 +103,14 @@ function mine(src){const o=P();if(!o||o.hero!==HERO)return false;if(src&&typeof 
 if(typeof hitEnemy==='function'){const base=hitEnemy;hitEnemy=function(e,value,source,...a){const r=base.call(this,e,value,source,...a);
  try{if(!inner&&r!==false&&e&&on()&&mine(source))roll(e);}catch(err){fail(err);}return r;};}
 // ---- 매 틱 ------------------------------------------------------------------------------------------
-function boom(x,y,kind,big){booms.push({x,y,t0:T(),kind,big:!!big});if(booms.length>16)booms.shift();}
+function boom(x,y,kind,big,who){booms.push({x,y,t0:T(),kind,big:!!big,who});if(booms.length>16)booms.shift();}
 function burst(f,t){f.state='done';stats.bursts++;const c={x:f.x,y:f.y};
  for(const e of enemiesNow()){if(hiddenActor(e))continue;if(dist(e,c)>BURST_R*f.k+(e.radius||0)||!lineOk(c,e))continue;deal(e,f.power*BURST_K,'tower');}
- boom(c.x,c.y,'burst',false);if(t-lastBurstSound>=.25){lastBurstSound=t;play('r546Atk_'+HERO);}}
+ boom(c.x,c.y,'burst',false,f.who);if(t-lastBurstSound>=.25){lastBurstSound=t;play('r546Atk_'+HERO);}}
 function launchWave(x,t){const busy=new Set(floaters.filter(f=>f.state!=='done').map(f=>f.target));
  const foes=enemiesNow().filter(e=>!hiddenActor(e)&&dist(e,x)<=TOWER_RANGE*x.k&&lineOk(x,e)).sort((a,b)=>(busy.has(a)-busy.has(b))||dist(a,x)-dist(b,x)).slice(0,TOWER_TARGETS);
  for(const e of foes){if(floaters.length>=FLOAT_CAP)break;const shape=(shapeN++%2)?'note':'heart';
-  floaters.push({x:x.x,y:x.y,lift:1.15,target:e,shape,state:'fly',t0:t,power:x.power,k:x.k,seed:shapeN*1.7,stickAt:null});}
+  floaters.push({who:x.who,x:x.x,y:x.y,lift:1.15,target:e,shape,state:'fly',t0:t,power:x.power,k:x.k,seed:shapeN*1.7,stickAt:null});}
  stats.maxFloaters=Math.max(stats.maxFloaters,floaters.length);}
 function stepFloaters(t,dt){floaters=floaters.filter(f=>{if(f.state==='done')return false;
  if(f.state==='fly'){if(hiddenActor(f.target)){const near=enemiesNow().filter(e=>!hiddenActor(e)&&dist(e,f)<=RETARGET_R).sort((a,b)=>dist(a,f)-dist(b,f))[0];if(near)f.target=near;else{burst(f,t);return false;}}
@@ -112,19 +122,19 @@ function stepFloaters(t,dt){floaters=floaters.filter(f=>{if(f.state==='done')ret
 function stepAct(x,t,dt){const u=t-x.t0;
  if(x.kind==='volley'){let live=0;for(const h of x.hearts){if(h.done){if(t-h.endAt<.25)live++;continue;}live++;
    const s=VOLLEY_V*dt,nx=h.x+h.ux*s,ny=h.y+h.uy*s;if(wallAt(nx,ny)){h.done=true;h.endAt=t;continue;}h.x=nx;h.y=ny;h.trav+=s;
-   for(const e of enemiesNow()){if(hiddenActor(e))continue;if(dist(e,h)>VOLLEY_R*x.k+(e.radius||0)||!lineOk(x,e))continue;deal(e,x.power*VOLLEY_K,'volley');if(e.hp>0)charm(e,x.owner&&!(x.owner.hp<=0)?x.owner:{x:x.ox,y:x.oy});h.done=true;h.endAt=t;h.hit=true;boom(h.x,h.y,'pop',false);break;}
+   for(const e of enemiesNow()){if(hiddenActor(e))continue;if(dist(e,h)>VOLLEY_R*x.k+(e.radius||0)||!lineOk(x,e))continue;deal(e,x.power*VOLLEY_K,'volley');if(e.hp>0)charm(e,x.owner&&!(x.owner.hp<=0)?x.owner:{x:x.ox,y:x.oy});h.done=true;h.endAt=t;h.hit=true;boom(h.x,h.y,'pop',false,x.who);break;}
    if(!h.done&&h.trav>=VOLLEY_RANGE){h.done=true;h.endAt=t;}}
   return live>0;}
  if(x.kind==='bloom'){if(!x.exploded&&u>=BLOOM_CHARGE-1e-9){x.exploded=true;const c={x:x.x,y:x.y};
    for(const e of enemiesNow()){if(hiddenActor(e))continue;if(dist(e,c)>BLOOM_R*x.k+(e.radius||0)||!lineOk(c,e))continue;deal(e,x.power*(major(e)?BLOOM_BOSS_K:BLOOM_K),'bloom');if(!major(e)&&e.hp>0)e.cd=Math.max(Number(e.cd)||0,BLOOM_STUN);}
-   acts.push({kind:'cloud',owner:x.owner,t0:t,power:x.power,k:x.k,x:x.x,y:x.y,ticks:0,seed:x.seed});boom(x.x,x.y,'bloom',true);play('r546Sp_'+HERO);shakeBy(6);}
+   acts.push({kind:'cloud',owner:x.owner,who:x.who,t0:t,power:x.power,k:x.k,x:x.x,y:x.y,ticks:0,seed:x.seed});boom(x.x,x.y,'bloom',true,x.who);play('r546Sp_'+HERO);shakeBy(6);}
   return u<BLOOM_CHARGE+BLOOM_FLASH;}
  if(x.kind==='cloud'){while(x.ticks<CLOUD_T/CLOUD_TICK&&u>=(x.ticks+1)*CLOUD_TICK-1e-9){x.ticks++;for(const e of enemiesNow()){if(hiddenActor(e)||dist(e,x)>CLOUD_R*x.k+(e.radius||0))continue;deal(e,x.power*CLOUD_K,'cloud');}}
   return u<CLOUD_T+.3;}
  if(x.kind==='tower'){if(u>=TOWER_LIFE)return false;while(u>=TOWER_FIRST+x.shots*TOWER_GAP-1e-9&&TOWER_FIRST+x.shots*TOWER_GAP<TOWER_LIFE){x.shots++;launchWave(x,t);}return true;}
  return false;}
 function cancel(){acts=[];floaters=[];charms=[];booms=[];}
-function step(){const t=T(),rm=curRoom();if(rm!==lastRoom){if(lastRoom!==null)cancel();lastRoom=rm;}
+function step(){const t=T(),rm=curRoom(),me=P();if(me&&!me.r720Ally)lead=me;if(rm!==lastRoom){if(lastRoom!==null)cancel();lastRoom=rm;}
  const dt=lastT==null||t<lastT?0:Math.min(.1,t-lastT);lastT=t;
  if(!on()||blockedNow()){cancel();return;}
  const cur=acts.slice();acts=[];const keep=[];for(const x of cur){try{if(stepAct(x,t,dt))keep.push(x);}catch(err){fail(err);}}acts=keep.concat(acts);
@@ -135,7 +145,10 @@ if(typeof tick==='function'){const base=tick;tick=function(...a){const r=base.ap
 // ---- 그리기(효과 표지 하나, 3D 기록기에는 ctx.scope 로 자리 주인을 붙인다) -----------------------------------------
 // 색: 미카엘라 고유색 핏빛 장미 #B21A3E 의 명암(짙은 장미 → 분홍 → 연분홍) + 보조색 실버 #E2E8F2 (R302 두 색 규칙).
 const ROSE='178,26,62',ROSE_DK='92,10,34',PINK='236,96,136',PINK_HOT='255,206,222',SILVER='226,232,242';
-function sc(o,f){if(typeof ctx!=='undefined'&&ctx&&typeof ctx.scope==='function')ctx.scope(o,f);else f();}
+// R1788: 배치 미카엘라(무한생존)가 부른 것에는 주인 표시(r720Hero)를 붙인다. 그릴 때는 조종 영웅 차례라, 없으면 R1095 가 조종 환도·EGO 의 먹빛으로 물들인다(R1558c 와 같은 규칙).
+let painting=null;
+function acting(){try{return window.__STORYWORLD_ACTING_ALLY_R720__||null;}catch(_){return null;}}
+function sc(o,f){if(typeof ctx!=='undefined'&&ctx&&typeof ctx.scope==='function')ctx.scope(painting?{...o,r720Hero:painting}:o,f);else f();}
 function scale(){const z=typeof zoom==='number'&&zoom>0?zoom:1,TL=typeof TILE==='number'?TILE:34;return {z,T1:TL*z*Math.SQRT2,AH:typeof actorHeight==='function'?actorHeight():66*z};}
 function heartPath(x,y,s,flat){const v=flat||1;ctx.beginPath();ctx.moveTo(x,y+.5*s*v);
  ctx.bezierCurveTo(x-.12*s,y+.36*s*v,x-.52*s,y+.14*s*v,x-.5*s,y-.16*s*v);ctx.bezierCurveTo(x-.48*s,y-.46*s*v,x-.1*s,y-.52*s*v,x,y-.24*s*v);
@@ -257,9 +270,9 @@ function drawBoom(b,t){const {z,T1,AH}=scale(),life=b.big?1.0:.5,v=Math.min(1,(t
   if(sheet(HIT,6,Math.min(5,Math.floor((t-b.t0)*14)),q.x,cy,AH*(b.kind==='burst'?1.5:1.1),0,Math.min(1,a*1.6),null))return;
   const n=b.kind==='burst'?6:4;for(let i=0;i<n;i++){const an=i*Math.PI*2/n+b.t0,d=AH*.55*v;paintHeart(q.x+Math.cos(an)*d,cy+Math.sin(an)*d*.6-AH*.2*v,AH*.2*(1-.4*v),a,false);}});}
 function draw(){if(typeof project!=='function'||typeof ctx==='undefined'||!ctx)return;const t=T();
- for(const x of acts){try{if(x.kind==='volley')drawVolley(x,t);else if(x.kind==='bloom')drawBloom(x,t);else if(x.kind==='cloud')drawCloud(x,t);else if(x.kind==='tower')drawTower(x,t);}catch(err){fail(err);}}
- floaters.forEach((f,i)=>{try{drawFloater(f,t,i);}catch(err){fail(err);}});
- for(const b of booms){try{drawBoom(b,t);}catch(err){fail(err);}}stats.draws++;}
+ for(const x of acts){painting=x.who;try{if(x.kind==='volley')drawVolley(x,t);else if(x.kind==='bloom')drawBloom(x,t);else if(x.kind==='cloud')drawCloud(x,t);else if(x.kind==='tower')drawTower(x,t);}catch(err){fail(err);}}
+ floaters.forEach((f,i)=>{painting=f.who;try{drawFloater(f,t,i);}catch(err){fail(err);}});
+ for(const b of booms){painting=b.who;try{drawBoom(b,t);}catch(err){fail(err);}}painting=null;stats.draws++;}
 const SENT={type:'r948-heart',x:0,y:0,age:0,life:Infinity,r948Sentinel:true};
 function sentinel(want){try{if(typeof effects==='undefined'||!Array.isArray(effects))return;const i=effects.indexOf(SENT);if(want&&i<0)effects.push(SENT);else if(!want&&i>=0)effects.splice(i,1);SENT.age=0;
  const a=acts[0]||floaters[0];if(want&&a){SENT.x=a.x;SENT.y=a.y;}}catch(_){}}
