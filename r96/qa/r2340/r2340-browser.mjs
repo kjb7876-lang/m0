@@ -30,7 +30,7 @@ await p.evaluate(()=>{window.requestAnimationFrame=()=>0;Math.random=()=>.999;bl
   projectiles.length=effects.length=0;player.attackCD=player.specialCD=player.ultimateCD=0;player.combo=0;player.resonance=100;target=null;if(player.storyWER)player.storyWER.ready={};Q.first=null;Q.t0=time;Q.on=true;
   if(act==='A')basicAttack(true);else if(act==='Q')special();else window.__STORYWORLD_WER__.cast(act.toLowerCase());let yaw=0;
   let more=window.__QS.more;for(let i=0;i<20+more;i++){Q.calm(ga,d);if(act==='A')player.attackCD=Math.max(player.attackCD,.2);tick(S);draw();if(i>8){const y=Q.yaw(),w=Math.atan2(Math.cos(ga),Math.sin(ga));yaw=Math.max(yaw,Math.abs(Math.atan2(Math.sin(y-w),Math.cos(y-w)))*180/Math.PI);}if(stop&&Q.first&&!(more-->0))break;}
-  Q.on=false;return{first:Q.first,yaw,pic:stop?Q.pic():null};};
+  Q.on=false;const pic=stop?Q.pic():null;if(stop)for(let i=0;i<90;i++){Q.calm(ga,0);player.attackCD=9;tick(S);}/* 다음 장면에 이 기술이 남지 않게 끝까지 돌린다 */return{first:Q.first,yaw,pic};};
  // 겹쳐진 게임 캔버스에서 영웅 둘레만 오려 낸다(그린 바로 그 순간)
  window.__QS=window.__QS||{more:0,px:480,round:1.7};Q.pic=()=>{const c=document.createElement('canvas'),x=c.getContext('2d'),h=project(player.x,player.y),K=actorHeight(),r=K*window.__QS.round,P=window.__QS.px;c.width=c.height=P;for(const v of document.querySelectorAll('canvas'))if(v.width>=W*.5&&getComputedStyle(v).display!=='none'){const k=v.width/W;try{x.drawImage(v,(h.x-r)*k,(h.y-K*.6-r)*k,2*r*k,2*r*k,0,0,P,P);}catch(_){}}return c.toDataURL('image/jpeg',.9);};
 });
