@@ -35078,6 +35078,31 @@
       "sha256": "af4a7fbb5fea0aa4de00f5af0ba7b85658e8ccdd22a66dbe7bd67a976bc0ce82"
     },
     {
+      "path": "assets/r1590/samong-s07-boss-persona-lauren.glb",
+      "bytes": 1308212,
+      "sha256": "7f3fa8907aae281efc05cb78f2e8a813b196be1d8282009d90291a7a35c092d9"
+    },
+    {
+      "path": "assets/r1590/samong-s07-boss-persona-michaela.glb",
+      "bytes": 1481636,
+      "sha256": "a72732a1ee8a5687db0b62e3011071fdc75f1ddeada2cd645a8294681e73ba21"
+    },
+    {
+      "path": "assets/r1590/samong-s07-boss-persona-neon.glb",
+      "bytes": 1520584,
+      "sha256": "9d345cdd3b538c8addb6fb7b072c5d593a44c33059205eb7bff665766263df12"
+    },
+    {
+      "path": "assets/r1590/samong-s07-boss-persona-seoha.glb",
+      "bytes": 1358980,
+      "sha256": "674b9a4c74ab4f516474d1faab6bfbb8aa7e2e8c6660331181b83c1c0bbe9da8"
+    },
+    {
+      "path": "assets/r1590/samong-s07-boss-persona-slayer.glb",
+      "bytes": 1410564,
+      "sha256": "487dd907747cb36e79554c2df768a7996581176595d86d3cb165b5e3e3b8bce2"
+    },
+    {
       "path": "assets/r1590/u201-boss-war-manager.glb",
       "bytes": 961804,
       "sha256": "199b41f3d297d313d382c4fe862513002827039f3e63c896791fcad7105e7081"
@@ -93049,8 +93074,8 @@
     },
     {
       "path": "boss3d-kinds-e.js",
-      "bytes": 7030,
-      "sha256": "32f9b48c6894ccd527df968ef8430766c0e304bf63d470125182ce1338faef22"
+      "bytes": 10159,
+      "sha256": "7f50b632589b195aa02867f2c7a900e4d93f4cce7f3f21b64a1e837a64b0dd26"
     },
     {
       "path": "boss72-motion-r1342.js",
@@ -97098,8 +97123,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 19419,
-  "totalBytes": 2673367978,
+  "fileCount": 19424,
+  "totalBytes": 2680451083,
   "webHTMLSha256": "3b3d3c6575c62f92d0aebe5cdbd636efa785e96757dc18461448b411bffc47af",
   "largest": [
     {
