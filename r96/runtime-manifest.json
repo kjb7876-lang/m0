@@ -97214,8 +97214,8 @@
     },
     {
       "path": "hero-look-r1600.js",
-      "bytes": 84524,
-      "sha256": "4026040763ee6dd2bba221b804c576caf2d9c820ffe10b1b5bffb6202b600dda"
+      "bytes": 84562,
+      "sha256": "49417bafc95395c98af0f97acec97b82554f1de933f02522c9249f5901b9c8e2"
     },
     {
       "path": "hero-motion-r1600.js",
@@ -97528,6 +97528,11 @@
       "sha256": "da9f4ba30f67b1f67d1d3199da58e3fb6172b2ab1f6ccc6f56e0a0a3b8ef9a5a"
     },
     {
+      "path": "hwando-ink-band-r2576.js",
+      "bytes": 7190,
+      "sha256": "289a78822eaa80f715591b8d3c26834919a118366eee766752a9f900330ed6b9"
+    },
+    {
       "path": "hwando-ink-r945.js",
       "bytes": 51438,
       "sha256": "977d91ee47bfdad63625c9618d57b26ec495c6648aedd3978cd9e5db4b94ab4d"
@@ -97579,8 +97584,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 6619972,
-      "sha256": "9d3db38c1325c989c56a0ec05578d8955c1afa2cab0c80c9466cd299694d5ac7"
+      "bytes": 6620076,
+      "sha256": "a798e9b9d0ea9dec3ffd0ce306377465b436710a6cbfaf3d677878b1893f738c"
     },
     {
       "path": "ink-chars-r1090.js",
@@ -97806,6 +97811,11 @@
       "path": "michaela-shot-r1232.js",
       "bytes": 5768,
       "sha256": "a293a27aaf2dcf44c6e140312c3527da58c56f9641fc230fd8ec21af5b31f79b"
+    },
+    {
+      "path": "michaela-wand-ink-r2577.js",
+      "bytes": 4799,
+      "sha256": "178c3865e785d03c5599b64b702ba1d5e921545bfec24ef530df89bc840ee62f"
     },
     {
       "path": "midboss-puppet-r981.js",
@@ -99923,9 +99933,9 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 19984,
-  "totalBytes": 2816696662,
-  "webHTMLSha256": "9d3db38c1325c989c56a0ec05578d8955c1afa2cab0c80c9466cd299694d5ac7",
+  "fileCount": 19986,
+  "totalBytes": 2816708793,
+  "webHTMLSha256": "a798e9b9d0ea9dec3ffd0ce306377465b436710a6cbfaf3d677878b1893f738c",
   "largest": [
     {
       "path": "index.html",

@@ -19194,7 +19194,9 @@
     "assets/r1600/soul-flame.webp",
     "hero-shade-r1617.js",
     "assets/r1618/ink-band.webp",
-    "hero-blink-r2573.js"
+    "hero-blink-r2573.js",
+    "hwando-ink-band-r2576.js",
+    "michaela-wand-ink-r2577.js"
   ],
   "mediaPaths": [
     "assets/final42-r88/effects/081/atlas.png",
@@ -20269,5 +20271,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "043c96cf3467917a81abc7803e46a76c9d3ff816864b7bae085c584c3e015353"
+  "runtimeManifestSHA256": "8c3770db50bf6fb4e4d4376bfb7f013c5bc0554a6b9fedc7b49a17a0362a4c1b"
 }

@@ -1515,6 +1515,9 @@ jobs:
           node r96/qa/r2571/r2571-bold-moves-cpu-check.cjs
           node r96/qa/r2574/r2574-bold-strokes-cpu-check.cjs
           node r96/qa/r2575/r2575-heft-cpu-check.cjs
+          # R2576 환도 기본 베기의 굵은 먹 띠(칼이 지난 자리, 흰 날), R2577 미카엘라 지팡이의 장미 먹
+          node r96/qa/r2576/r2576-hwando-ink-cpu-check.cjs
+          node r96/qa/r2577/r2577-wand-ink-cpu-check.cjs
           node r96/qa/r2575/r2575-stop-now-cpu-check.cjs
           node r96/qa/r2571/r2571-ink-band-cpu-check.cjs
           node r96/qa/r2571/r2571-hwando-hurt-cpu-check.cjs
