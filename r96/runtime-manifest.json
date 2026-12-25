@@ -5423,6 +5423,11 @@
       "sha256": "9f0f21e8b89c63f7f7dcb00f83b3d0455a6810b135c3a1e1dc276044afd12e0d"
     },
     {
+      "path": "assets/mob3d/r2244-late-footsteps.glb",
+      "bytes": 475924,
+      "sha256": "859222e252467596a0e90e10e82b65398b11cce861ff7a67d0b04a3f364fb04d"
+    },
+    {
       "path": "assets/mob3d/r2245-stand-gaze.glb",
       "bytes": 778160,
       "sha256": "b298d6a4f1bafc995af08b36f9be398121e43c4f74bd1ca44e48255a6c69b0f1"
@@ -95714,8 +95719,8 @@
     },
     {
       "path": "mob-3d-hf-r1410.js",
-      "bytes": 101528,
-      "sha256": "10cf9d1214b15b37091c4fc2341bc11aaa9d1315d272a196550eec607922c688"
+      "bytes": 101712,
+      "sha256": "751c782528ad172a5b01deca51d61e2edcf064081fc8895cf704a9c1bc604979"
     },
     {
       "path": "mob-3d-hq-r1339.js",
@@ -96039,8 +96044,8 @@
     },
     {
       "path": "mob3d-master-r1396.js",
-      "bytes": 32118,
-      "sha256": "575db0375515458869bde91c290672b5f7baf0b60b25689a7a005ec19865b842"
+      "bytes": 32214,
+      "sha256": "56c2ba300393b343b4df2f5fa0e932767c4aaafa4c38ea9cf972dc982c2f5f98"
     },
     {
       "path": "mobile-bonus-r286.js",
@@ -97738,8 +97743,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 19547,
-  "totalBytes": 2715951579,
+  "fileCount": 19548,
+  "totalBytes": 2716427783,
   "webHTMLSha256": "4a6029342d1d9ab53cbf6454dea71360d6a10133d090e90089ac75ed76c18798",
   "largest": [
     {

@@ -18748,6 +18748,7 @@
     "assets/mob3d/r2241-alien-invader.glb",
     "assets/mob3d/r2242-bomb-memory-cyber-hound.glb",
     "assets/mob3d/r2243-red-correction-mark.glb",
+    "assets/mob3d/r2244-late-footsteps.glb",
     "assets/mob3d/r2245-stand-gaze.glb",
     "assets/mob3d/r2246-torn-photo-wraith.glb",
     "assets/mob3d/r2247-ending-splice.glb",
@@ -19832,5 +19833,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "3c83d39c38e63a34a5ed9a854fc3c21719ff66a4abdcbb9ba8f3ae26999f4208"
+  "runtimeManifestSHA256": "f87d4c577d849929ba1f840e100ee2913e386c8193f71b4fdb479a867e1577d3"
 }
