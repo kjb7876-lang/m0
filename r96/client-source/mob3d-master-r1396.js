@@ -97,6 +97,10 @@ EXTRA['r1410:portalWraith']='3d';// R2048 이동문 공허잔영 새 3D
 EXTRA['r1410:gateKnightNew']='3d';// R2049 최종문 공명기사 새 3D
 EXTRA['r1410:wrathHound']='3d';// R2022 분노의 사냥개 새 3D
 EXTRA['r1410:steelJawHound']='3d';// R2026 강철 턱의 사이보그 개 새 3D
+EXTRA['r1410:cultureEngineer']='3d';// R2284 배양 공병 새 3D
+EXTRA['r1410:bulwarkCharger']='3d';// R2283 방벽 돌진체 새 3D
+EXTRA['r1410:membraneRaider']='3d';// R2282 막익 급습체 새 3D
+EXTRA['r1410:tramPassenger']='3d';// R2277 물감 철로의 유령 승객 새 3D
 const TABLE=Object.assign({},EXTRA,typeof base.table89==='function'?base.table89():{},SUPERSEDE);
 const HAS3D=new Set(Object.keys(TABLE).filter(k=>TABLE[k]==='3d').map(k=>k.split(':')[0]));
 const zone=()=>{try{return typeof room==='object'&&room?String(room.id||''):'';}catch(_){return '';}};

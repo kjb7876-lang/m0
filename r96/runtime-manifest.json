@@ -42633,6 +42633,26 @@
       "sha256": "b78b22235fdc077bba101917fd0e89dbfdba350c596903892ab83e2997fded28"
     },
     {
+      "path": "assets/r2277/s05-tram-passenger.glb",
+      "bytes": 379936,
+      "sha256": "cff4caf2b75dbc0bb84b3a1ff65b451c358d72e32292993dfad145359e787af5"
+    },
+    {
+      "path": "assets/r2282/s06-membrane-raider.glb",
+      "bytes": 513656,
+      "sha256": "3224164077320024399489d717c883f3a6466d325592cf7227a3fca4fe6690ff"
+    },
+    {
+      "path": "assets/r2283/s06-bulwark-charger.glb",
+      "bytes": 469372,
+      "sha256": "2434574ba475dd3b41211c182efd82b9101ea83ac2f08a27f164df305aca3825"
+    },
+    {
+      "path": "assets/r2284/s06-culture-engineer.glb",
+      "bytes": 437036,
+      "sha256": "fd6625ce9835873bfe39e9ae08607bff93fa449ad5528cbb6f97e94d364f0e4b"
+    },
+    {
       "path": "assets/r229/michaela/index.json",
       "bytes": 861,
       "sha256": "b0edbc2c660e7457a481f6ded0d82e3e5d5f9375954c161850bd760b73b56774"
@@ -95474,8 +95494,8 @@
     },
     {
       "path": "mob-3d-hf-r1410.js",
-      "bytes": 90393,
-      "sha256": "afbb8e651cd96661e8de1228a1a6ab30247a9bc846bbcec292667d82fb71c70a"
+      "bytes": 91191,
+      "sha256": "89759ca4607009c8f671f31e2666d5ba9124fa294f65df80a8344de2efb8aeec"
     },
     {
       "path": "mob-3d-hq-r1339.js",
@@ -95794,8 +95814,8 @@
     },
     {
       "path": "mob3d-master-r1396.js",
-      "bytes": 28837,
-      "sha256": "d6435b683fe3fb0aa9aa082cc73806e25f266d2ffb2eace45650081bf4d40039"
+      "bytes": 29120,
+      "sha256": "10fc1583936b725e445b8e7b792df33058956ca15d366def692c61b40c2dffed"
     },
     {
       "path": "mobile-bonus-r286.js",
@@ -97483,8 +97503,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 19496,
-  "totalBytes": 2690605108,
+  "fileCount": 19500,
+  "totalBytes": 2692406189,
   "webHTMLSha256": "05364892307e7a976e97c1b44517692fa250bcf6860dbd55b437386f71414f9d",
   "largest": [
     {
