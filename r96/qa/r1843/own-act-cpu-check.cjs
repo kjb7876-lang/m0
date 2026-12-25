@@ -28,7 +28,10 @@ const SET={balrog:{name:'발록 · 지옥의 문지기',zone:'dist06',melee:['at
  beelzebub:{name:'최고급 호텔의 총주방장 · 탐식의 귀 베엘제붑',zone:'ep1b04',melee:['atk1','atk2']},
  stageDirector:{name:'심장빛 무대감독',zone:'ep1b05',melee:['atk1','atk2']},
  seoyun:{name:'붉은 하이힐의 서윤',zone:'ep1b05',melee:['atk1','atk2']},
- ledgerWatcher:{name:'금고 장부감시자',zone:'ep1b06',melee:['atk1','atk2']}};
+ ledgerWatcher:{name:'금고 장부감시자',zone:'ep1b06',melee:['atk1','atk2']},
+ mammonAdult:{name:'회장에게 고용된 총지배인 · 맘몬',zone:'ep1b06',melee:['atk1','atk2']},
+ thornWarden:{name:'겨울숲 가시파수',zone:'ep1b06b',melee:['atk1','atk2']},
+ mammonBoy:{name:'소년이 된 총지배인 · 맘몬',zone:'ep1b06b',melee:['atk1','atk2']}};
 const ONLY=(process.env.ONLY||'').split(',').filter(Boolean);
 const start=async(kid,q=SET[kid],o={})=>{const S=await stage({kid,room:{id:q.zone,layer:'STORY',enemies:[]},storage:ON,...o}),e=S.boss({name:q.name});S.W.player.x=e.x+2;S.W.player.y=e.y;await S.ready(e);S.run=(m,f)=>{for(let i=0;i<m;i++){S.draw(dt,e);if(f&&f(i)===false)return i;}return m;};S.run(40);return [S,e,S.live()];};
 const pose=L=>Object.fromEntries(Object.entries(L.A.bones).filter(([k])=>k!=='gnd'&&!(L.sim??=new Set((L.X.chains||[]).flatMap(c=>c.b))).has(k)/* 튀는 진흙과, 게임이 그때그때 흔드는 천·장식은 몸의 자세가 아니다 */).map(([k,b])=>[k,b.quaternion.toArray()]));

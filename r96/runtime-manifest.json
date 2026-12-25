@@ -35379,8 +35379,8 @@
     },
     {
       "path": "assets/r1590/ep1b06-boss-mammon.glb",
-      "bytes": 726648,
-      "sha256": "3cf81d52536750d91673bd24e9937eb46492e4651c54311bc561fbc7f33937a4"
+      "bytes": 750544,
+      "sha256": "aab4a73ce866b0c62362e34286f544310696f6f41e172054a3ade31cd2aa2910"
     },
     {
       "path": "assets/r1590/ep1b06-boss-white-guest.glb",
@@ -35394,8 +35394,8 @@
     },
     {
       "path": "assets/r1590/ep1b06b-boss-thorn-warden.glb",
-      "bytes": 1382308,
-      "sha256": "30851db69338583f52c7443bfbecb94135ea97f4636769fef0b4ec8528468f31"
+      "bytes": 1406112,
+      "sha256": "4c1749a9f28ecab6bca926814e309191a2afbccef715eb095e922209b43e987b"
     },
     {
       "path": "assets/r1590/ep1b07-boss-flame-knight.glb",
@@ -100059,7 +100059,7 @@
     }
   ],
   "fileCount": 20011,
-  "totalBytes": 2823609278,
+  "totalBytes": 2823656978,
   "webHTMLSha256": "830e38de4b59ce2b23cd853c4237a48ae50e08901667c041690742890e3295d1",
   "largest": [
     {
