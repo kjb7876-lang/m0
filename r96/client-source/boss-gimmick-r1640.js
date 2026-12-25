@@ -13,7 +13,7 @@
 // Canonical source; copied to runtime-text by scripts/sync-r99.py.
 (()=>{'use strict';
 if(typeof window==='undefined'||window.__STORYWORLD_BOSS_GIMMICK_R1640__)return;
-const REV='R1640-boss-gimmick-1',KEY='storyworld.r1640.gimmick',OWNER='boss-gimmick-r1640';
+const REV='R1640-boss-gimmick-1b',KEY='storyworld.r1640.gimmick',OWNER='boss-gimmick-r1640';
 const RULE=Object.freeze({delay:.6,life:12,retry:20,tries:4,skip:4,skips:15,hold:3,mul:1.25,quiet:5,
  near:2.3,far:4.5,sight:12,skill:2,shot:14,mark:2,after:.7,uses:3,rest:10,dim:.5,crowd:7,pack:16,shotCap:.35,aim:1.2,step:.9,stand:1.2,standR:1.2,decay:.5,cover:.12,parryStand:.6,
  stagger:.8,staggerGap:6,counter:2,blink:.38,just:.25,emerge:.5,leave:.8,fade:.5,fps:8});
@@ -170,17 +170,30 @@ function headOf(e,C,n){const own='enemy:'+e.id;let b=null,H=0;for(let i=n;i<C.le
  if(!b)return null;const im=b.image,v=cut(im,(b.sourceRect||[0,0,im.naturalWidth||im.width,im.naturalHeight||im.height]).slice(0,4));if(!v||v.none)return null;const y=Math.min(...b.points.map(p=>p[1])),head=y+H*v.head;
  const M=window.__STORYWORLD_MOTION_FX_R1229__,big=G(()=>{if(!M?.isBalrog?.(e))return 0;const p=M.inspect().prefs||{};return p.balrog===false?0:2.04*(p.balrogBig===false?1:1.66)*actorHeight();},0);if(!(big>0))return head;
  const foot=Array.isArray(b.r1377Foot)&&b.r1377Vis>0?b.r1377Foot[1]:y+H*v.low,tall=b.r1377Vis>0?b.r1377Vis:H*(v.low-v.top);return tall>1?foot-(foot-head)*clamp(big/tall,.4,3.4):head;}
-/* R1654: 3D 로 보이는 보스는 2D 그림과 키가 다르다(발록은 이름이 65px 떠 있고, 컨트롤러는 두건이 이름을 덮었다). 모델에서 머리 뼈와 그 아래 뼈에 붙은 점 가운데 여러 방향의 끝점만 한 번 골라 두고, 장면마다 그 몇 점을 뼈와 함께 옮겨 화면 높이를 잰다. 날개·무기는 머리 뼈가 아니라 빠진다. 머리에 붙은 점이 없는 모델은 몸 전체로 잰다 */
-const crowns=new WeakMap(),faces=new WeakMap(),TIPS=[[0,1,0],[1,1,0],[-1,1,0],[0,1,1],[0,1,-1],[1,0,0],[-1,0,0],[0,0,1],[0,0,-1]],EYE=Math.PI/10;
+/* R1654: 3D 로 보이는 보스는 2D 그림과 키가 다르다(발록은 이름이 65px 떠 있고, 컨트롤러는 두건이 이름을 덮었다). 모델의 점을 한 번만 훑어 머리(머리 뼈와 그 아래 뼈에 붙은 점의 여러 방향 끝점)와 나머지 몸(CELL 칸마다 한 점)을 골라 두고, 장면마다 뼈와 함께 옮겨 화면 자리를 잰다. 이름은 머리 바로 위가 기본이고, 날개·무기가 글자 폭 안으로 들어오면 그 위로 비켜 선다. 머리에 붙은 점이 없는 모델은 몸 전체로 잰다 */
+const crowns=new WeakMap(),faces=new WeakMap(),TIPS=[[0,1,0],[1,1,0],[-1,1,0],[0,1,1],[0,1,-1],[1,0,0],[-1,0,0],[0,0,1],[0,0,-1]],EYE=Math.PI/10,CELL=24,BESIDE={gap:4,wait:.6};
 function solid(e){const B=window.__STORYWORLD_BOSS3D_R1590__;if(!B?.kinds||typeof B.live!=='function')return null;const hit=k=>{const L=k&&B.live(k);return L&&L.eid===e.id&&L.quad?.visible&&L.mesh?.skeleton&&L.scale>0?L:null;};const was=hit(faces.get(e));if(was)return was;for(const k of Object.keys(B.kinds)){const L=hit(k);if(L){faces.set(e,k);return L;}}return null;}
-function crown(L){const M=L.mesh;if(crowns.has(M))return crowns.get(M);const S=M.skeleton,{position:P,skinIndex:I,skinWeight:W}=M.geometry.attributes,own=new Set(),v=new L.A.T.Vector3(),far=[new Map(),new Map()];L.A.bones?.head?.traverse(o=>own.add(o));
- for(let i=0;i<P.count;i++){let j=0,w=-1;for(let c=0;c<4;c++){const q=W.getComponent(i,c);if(q>w){w=q;j=I.getComponent(i,c);}}const b=S.bones[j];if(!b)continue;v.fromBufferAttribute(P,i).applyMatrix4(M.bindMatrix);const m=far[own.has(b)?0:1];let r=m.get(j);if(!r)m.set(j,r=TIPS.map(()=>null));for(let s=0;s<TIPS.length;s++){const d=v.x*TIPS[s][0]+v.y*TIPS[s][1]+v.z*TIPS[s][2];if(!r[s]||d>r[s].d)r[s]={d,x:v.x,y:v.y,z:v.z};}}
- const list=[];for(const [j,r] of far[0].size?far[0]:far[1])for(const p of new Set(r.map(q=>q.x+','+q.y+','+q.z)))list.push({b:S.bones[j],p:new L.A.T.Vector3(...p.split(',').map(Number)).applyMatrix4(S.boneInverses[j])});crowns.set(M,list);return list;}
-/* 카드 카메라는 눈높이를 18도로 낮춰 찍고(발은 제자리) 게임 카메라(30도)는 그 카드를 마주 본다 */
-function crownOf(e){const L=solid(e);if(!L)return null;const o=L.A.grp?.position||L.g.position,v=new L.A.T.Vector3();let top=-Infinity;for(const {b,p} of crown(L)){v.copy(p).applyMatrix4(b.matrixWorld);const h=(v.y-o.y)*Math.cos(EYE)-((v.x-o.x)+(v.z-o.z))*Math.SQRT1_2*Math.sin(EYE);if(h>top)top=h;}
- const h=((+L.h||0)+(+L.hv||0))*Math.cos(Math.PI/6)+top;return fin(h)&&h>0?project(e.x,e.y).y-h*TILE*zoom*Math.SQRT2:null;}
-function put(q,C,n){const deep=G(()=>crownOf(q.e),null),is3=fin(deep),head=is3?deep:G(()=>headOf(q.e,C,n),null);if(!fin(head)&&q.k!==undefined)return;const want=fin(head)?clamp(q.y-(head-LIFT.gap*zoom),is3?-LIFT.max*zoom:0,LIFT.max*zoom):0,b=q.b;let k=want;
-  if(b&&b.is3===is3&&q.t>=b.t&&q.t-b.t<.5){const d=q.t-b.t;k=want>b.k?Math.min(want,b.k+LIFT.up*zoom*d):Math.max(want,b.k-LIFT.down*zoom*d);}q.k=k;lifts.set(q.e,{t:q.t,k,is3});q.c.point=[q.c.point[0],q.y-k,...q.c.point.slice(2)];}
+/* 카드에 붙인 그림에서 그 자리가 보이는가. 투명한 곳이 없는 모델은 늘 보이고, 그림을 읽지 못하면 null */
+function sight(L){const m=L.mesh.material,M=m?.map,im=M?.image,N=256;if(!(m?.alphaTest>0)||!im||!L.mesh.geometry.attributes.uv)return ()=>true;try{const c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0,N,N);const d=x.getImageData(0,0,N,N).data,at=v=>Math.min(N-1,Math.floor((v-Math.floor(v===1?0:v))*N));return (u,v)=>d[(at(M.flipY?1-v:v)*N+at(u))*4+3]>=m.alphaTest*255;}catch(_){return null;}}
+/* 결과 [머리, 나머지] = 뼈마다 [뼈, 뼈 좌표로 옮긴 점들 x,y,z,x,y,z…]. 면의 안쪽도 CELL 칸마다 짚는다 */
+function crown(L){const M=L.mesh;if(crowns.has(M))return crowns.get(M);const S=M.skeleton,G3=M.geometry,{position:P,skinIndex:I,skinWeight:W,uv:U}=G3.attributes,own=new Set(),v=new L.A.T.Vector3(),n=P.count,at=new Float32Array(n*5),bone=new Int16Array(n).fill(-1),see=sight(L),far=new Map(),rest=new Map(),full=new Set();L.A.bones?.head?.traverse(o=>own.add(o));let lo=Infinity,hi=-Infinity;
+ for(let i=0;i<n;i++){let j=0,w=-1;for(let c=0;c<4;c++){const q=W.getComponent(i,c);if(q>w){w=q;j=I.getComponent(i,c);}}if(!S.bones[j])continue;v.fromBufferAttribute(P,i).applyMatrix4(M.bindMatrix);bone[i]=j;at.set([v.x,v.y,v.z,U?U.getX(i):0,U?U.getY(i):0],i*5);lo=Math.min(lo,v.y);hi=Math.max(hi,v.y);}
+ const cell=Math.max(1e-6,(hi-lo)/CELL);
+ const add=(j,x,y,z,u,w)=>{if(see&&!see(u,w))return;if(!own.has(S.bones[j])){const k=j+','+Math.floor(x/cell)+','+Math.floor(y/cell)+','+Math.floor(z/cell);if(full.has(k))return;full.add(k);let r=rest.get(j);if(!r)rest.set(j,r=[]);r.push(x,y,z);return;}
+  let r=far.get(j);if(!r)far.set(j,r=TIPS.map(()=>null));for(let s=0;s<TIPS.length;s++){const d=x*TIPS[s][0]+y*TIPS[s][1]+z*TIPS[s][2];if(!r[s]||d>r[s].d)r[s]={d,p:[x,y,z]};}};
+ for(let i=0;i<n;i++)if(bone[i]>=0)add(bone[i],...at.subarray(i*5,i*5+5));
+ const X=G3.index;if(X&&see)for(let t=0;t+2<X.count;t+=3){const f=[X.getX(t),X.getX(t+1),X.getX(t+2)];if(f.some(i=>bone[i]<0))continue;let long=0;for(let e=0;e<3;e++){const p=f[e]*5,q=f[(e+1)%3]*5;long=Math.max(long,Math.hypot(at[p]-at[q],at[p+1]-at[q+1],at[p+2]-at[q+2]));}const m=Math.min(CELL,Math.ceil(long/cell));if(m<2)continue;
+  for(let a=0;a<=m;a++)for(let b=0;b<=m-a;b++){const k=[a/m,b/m,1-(a+b)/m],c=k.indexOf(Math.max(...k)),g=o=>at[f[0]*5+o]*k[0]+at[f[1]*5+o]*k[1]+at[f[2]*5+o]*k[2];if(k[c]<1)add(bone[f[c]],g(0),g(1),g(2),g(3),g(4));}}
+ const local=m=>[...m].map(([j,l])=>{const o=[];for(let i=0;i<l.length;i+=3){v.set(l[i],l[i+1],l[i+2]).applyMatrix4(S.boneInverses[j]);o.push(v.x,v.y,v.z);}return [S.bones[j],o];}),head=new Map([...far].map(([j,r])=>[j,r.flatMap(q=>q.p)])),out=head.size?[local(head),see?local(rest):[]]:[local(rest),[]];crowns.set(M,out);return out;}
+/* 점들의 화면 높이(발에서 위로, 칸). half 를 주면 가로로 그 안에 든 점만. 카드 카메라는 눈높이를 18도로 낮춰 찍고(발은 제자리) 45도 돌아 있다 */
+function peak(list,o,dir,half=Infinity){const c=Math.cos(EYE),s=Math.sin(EYE)*Math.SQRT1_2,r=Math.SQRT1_2*dir;let top=-Infinity;for(const [b,l] of list){const m=b.matrixWorld.elements,h=[0,4,8].map(k=>c*m[k+1]-s*(m[k]+m[k+2])),u=[0,4,8].map(k=>r*(m[k]-m[k+2])),h0=c*(m[13]-o.y)-s*(m[12]-o.x+m[14]-o.z),u0=r*(m[12]-o.x-m[14]+o.z);
+  for(let i=0;i<l.length;i+=3){const y=h[0]*l[i]+h[1]*l[i+1]+h[2]*l[i+2]+h0;if(y>top&&(half===Infinity||Math.abs(u[0]*l[i]+u[1]*l[i+1]+u[2]*l[i+2]+u0)<half))top=y;}}return top;}
+/* [머리 꼭대기 y, 글자 폭 안에 든 날개·무기 꼭대기 y(없으면 null)] */
+function crownOf(e,half){const L=solid(e);if(!L)return null;const o=L.A.grp?.position||L.g.position,[head,rest]=crown(L),k=TILE*zoom*Math.SQRT2,lift=((+L.h||0)+(+L.hv||0))*Math.cos(Math.PI/6),foot=project(e.x,e.y).y,top=lift+peak(head,o,1);if(!fin(top)||!(top>0))return null;const side=lift+peak(rest,o,L.card&&L.A.mirror<0?-1:1,(half+BESIDE.gap*zoom)/k);return [foot-top*k,fin(side)&&side>top?foot-side*k:null];}
+/* 날개·무기는 BESIDE.wait 초 넘게 버틸 때만 피한다(휘두르느라 잠깐 치켜든 칼에 이름이 튀지 않게). 방금 나타난 보스는 바로 */
+function put(q,C,n){const deep=G(()=>crownOf(q.e,String(q.e.name||'').length*5.6),null),is3=!!deep;let head=is3?deep[0]:G(()=>headOf(q.e,C,n),null);if(!fin(head)&&q.k!==undefined)return;const b=q.b,on=b&&b.is3===is3&&q.t>=b.t&&q.t-b.t<.5;q.s=null;if(is3&&deep[1]!==null&&deep[1]<head){q.s=on?b.s??q.t:-9;if(q.t-q.s>=BESIDE.wait)head=deep[1];}
+  const want=fin(head)?clamp(q.y-(head-LIFT.gap*zoom),is3?-LIFT.max*zoom:0,LIFT.max*zoom):0;let k=want;
+  if(on){const d=q.t-b.t;k=want>b.k?Math.min(want,b.k+LIFT.up*zoom*d):Math.max(want,b.k-LIFT.down*zoom*d);}q.k=k;lifts.set(q.e,{t:q.t,k,is3,s:q.s});q.c.point=[q.c.point[0],q.y-k,...q.c.point.slice(2)];}
 function raise(e,c,C,n){const q={e,c,t:T(),y:c.point[1],b:lifts.get(e),style:c.style};put(q,C,n);if(pend.size>8)pend.clear();pend.set(e,q);return q;}
 /* 이 파일보다 바깥에서 도는 층(보스 크기 맞춤 R1435)은 이름을 쓴 뒤에 몸 그림만 키운다 → 화면으로 넘어가는 순간 마지막 몸으로 한 번 더 맞춘다. 렌더러마다 한 번만 감싼다 */
 const pend=new Map(),drawn=new WeakSet();

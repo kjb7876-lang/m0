@@ -181,6 +181,7 @@ function start(e,s,now){const p=hero();if(!p)return;e.r1346CastT=now;/* R1464: �
  const shape=v&&ARCH.includes(v.shape)?v.shape:s.sig.shape,sh=sheetOf(s.sig.sheet),lead=Math.floor(sh.n*TUNE.impact)/sh.fps;
  let pts=shape==='chase'?[]:layout(shape,e,p,id+(v&&v.salt?':'+v.salt:''),st.n);if(v&&shape!=='chase'){try{pts=MIX().shapeSpots(pts,v,e,p)||pts;}catch(err){fail(err);}}pts=pts.filter(q=>!blockedAt(q.x,q.y));
  if(sh.keep>0&&sh.keep<1)pts=pts.filter((q,i)=>Math.floor((i+1)*sh.keep)>Math.floor(i*sh.keep));/* R1358b: 너무 많아 산만한 시트는 자리 수를 keep 비율로 솎음 */
+ if(sh.open){const see=G('clearLine');if(typeof see==='function')pts=pts.filter(q=>Math.hypot(q.x-p.x,q.y-p.y)<=TUNE.radius||see(e,q));}/* R1654: 벽 너머 옆방 자리는 바닥이 벽에 가려 벽 위에 얹혀 보인다(영웅을 노리는 자리는 남긴다) */
  if(sh.tall>0)pts=unstack(pts.filter(q=>Math.hypot(q.x-p.x,q.y-p.y)<=TUNE.radius||!fronted(q.x,q.y)),p,sh.tall);
  const C={e,id,shape,sh,t0:now,lead,dmg:Math.max(1,(Number(e.damage)||20)*TUNE.dmgK),cap:Math.max(1,(Number(e.damage)||20)*TUNE.cap),dealt:0,rows:[],chase:shape==='chase'?{left:4+(hash(id)%3)+(v&&v.repeat>1?2:0),next:now,gap:.5+(hash(id)%3)*.08}:null};
  for(const q of pts)C.rows.push({x:q.x,y:q.y,t0:now+q.d,hit:false,near:Math.hypot(q.x-e.x,q.y-e.y)<2});
@@ -208,14 +209,15 @@ function turned(C,w,pr){if(!C.sh.face||!C.e)return false;if(w.flip===undefined){
 function covers(sh,f,q,W,U,H,flip=false){const bs=bands(sh,image(sh.path),f)||[[.5-U*.5/W,(sh.py/sh.cell)-U*sh.tall/W,.5+U*.5/W,sh.py/sh.cell]],X=q.x-W/2,Y=q.y-W*sh.py/sh.cell;let n=0;
  for(const [a,t,z,b] of bs){const l=flip?1-z:a,r=flip?1-a:z;n+=Math.max(0,Math.min(X+r*W,H[2])-Math.max(X+l*W,H[0]))*Math.max(0,Math.min(Y+b*W,H[3])-Math.max(Y+t*W,H[1]));}return n/((H[2]-H[0])*(H[3]-H[1]));}
 /* 영웅을 4분의 1 넘게 덮는 그림이 여럿이면 가장 가까운 하나만 또렷하고 나머지는 .3 으로 비켜 준다(판정은 그대로) */
-function backs(now,pr){const p=hero(),out=new Set();if(!p)return out;const h=pr(p.x,p.y),ah=(()=>{try{return +G('actorHeight')()||0;}catch(_){return 0;}})()||unit(p.x,p.y)*1.7,H=[h.x-ah*.25,h.y-ah*.95,h.x+ah*.25,h.y-ah*.05],on=[];
- for(const C of casts)if(C.sh.tall>0)for(const w of C.rows){const f=Math.floor((now-w.t0)*C.sh.fps);if(f<0||f>=C.sh.n)continue;const U=unit(w.x,w.y);if(covers(C.sh,f,pr(w.x,w.y),wide(C,w),U,H,turned(C,w,pr))>.2)on.push([Math.hypot(w.x-p.x,w.y-p.y),w]);}
- on.sort((a,b)=>a[0]-b[0]||a[1].t0-b[1].t0);for(const [,w] of on.slice(1))out.add(w);
+function backs(now,pr){const p=hero(),out=new Map();if(!p)return out;const h=pr(p.x,p.y),ah=(()=>{try{return +G('actorHeight')()||0;}catch(_){return 0;}})()||unit(p.x,p.y)*1.7,H=[h.x-ah*.25,h.y-ah*.95,h.x+ah*.25,h.y-ah*.05],on=[];
+ for(const C of casts)if(C.sh.tall>0)for(const w of C.rows){const f=Math.floor((now-w.t0)*C.sh.fps);if(f<0||f>=C.sh.n)continue;const U=unit(w.x,w.y),part=covers(C.sh,f,pr(w.x,w.y),wide(C,w),U,H,turned(C,w,pr));if(part>.2)on.push([Math.hypot(w.x-p.x,w.y-p.y),w]);
+   /* R1654: 영웅처럼 흰옷을 입은 사람 모양(sh.thin)은 조금이라도 겹치면 가장 가까운 것까지 비켜 준다 */if(C.sh.thin>0&&part>.06)out.set(w,C.sh.thin);}
+ on.sort((a,b)=>a[0]-b[0]||a[1].t0-b[1].t0);for(const [,w] of on.slice(1))out.set(w,.3);
  /* 여럿이 솟을 때 보스 몸을 덮는 것도 비켜 준다. 영웅 발밑을 노리는 것은 위협이 먼저라 그대로 둔다 */
- for(const C of casts)if(C.sh.tall>0&&C.rows.length>1&&C.e){const pe=pr(C.e.x,C.e.y),B=unit(C.e.x,C.e.y),box=[pe.x-B*.45,pe.y-B*1.6,pe.x+B*.45,pe.y-B*.08];for(const w of C.rows){const f=Math.floor((now-w.t0)*C.sh.fps);if(out.has(w)||f<0||f>=C.sh.n||Math.hypot(w.x-p.x,w.y-p.y)<=TUNE.radius)continue;const U=unit(w.x,w.y);if(covers(C.sh,f,pr(w.x,w.y),wide(C,w),U,box,turned(C,w,pr))>.2)out.add(w);}}return out;}
+ for(const C of casts)if(C.sh.tall>0&&C.rows.length>1&&C.e){const pe=pr(C.e.x,C.e.y),B=unit(C.e.x,C.e.y),box=[pe.x-B*.45,pe.y-B*1.6,pe.x+B*.45,pe.y-B*.08];for(const w of C.rows){const f=Math.floor((now-w.t0)*C.sh.fps);if(out.has(w)||f<0||f>=C.sh.n||Math.hypot(w.x-p.x,w.y-p.y)<=TUNE.radius)continue;const U=unit(w.x,w.y);if(covers(C.sh,f,pr(w.x,w.y),wide(C,w),U,box,turned(C,w,pr))>.2)out.set(w,.3);}}return out;}
 function draw(){const c=G('ctx'),pr=G('project');if(!c||typeof pr!=='function')return;const now=T(),back=backs(now,pr);
  for(const C of casts)for(const w of C.rows){const a=now-w.t0;if(a<0)continue;const f=Math.floor(a*C.sh.fps);if(f>=C.sh.n)continue;const q=pr(w.x,w.y),W=wide(C,w),flip=turned(C,w,pr);
-  let veil=back.has(w)?.3:1;if(C.sh.clear>0&&C.e&&Math.hypot(w.x-C.e.x,w.y-C.e.y)<C.sh.clear){const pe=pr(C.e.x,C.e.y),U=unit(C.e.x,C.e.y),hw=W*.3;if(q.x+hw>pe.x-U*.5&&q.x-hw<pe.x+U*.5&&q.y>pe.y-U*1.7&&q.y-W*.75<pe.y)veil=.3;}/* R1392e: 시전자 몸(화면 사각)과 겹치는 불길만 0.3 — 몸 위 겹침 ≤0.3(R1369, 효과는 배우 뒤 순서로 못 보냄), 판정·피해·자리는 그대로. QA 11-30 교단 04 방화벽 불길이 몸을 덮음 */
+  let veil=back.get(w)??1;if(C.sh.clear>0&&C.e&&Math.hypot(w.x-C.e.x,w.y-C.e.y)<C.sh.clear){const pe=pr(C.e.x,C.e.y),U=unit(C.e.x,C.e.y),hw=W*.3;if(q.x+hw>pe.x-U*.5&&q.x-hw<pe.x+U*.5&&q.y>pe.y-U*1.7&&q.y-W*.75<pe.y)veil=.3;}/* R1392e: 시전자 몸(화면 사각)과 겹치는 불길만 0.3 — 몸 위 겹침 ≤0.3(R1369, 효과는 배우 뒤 순서로 못 보냄), 판정·피해·자리는 그대로. QA 11-30 교단 04 방화벽 불길이 몸을 덮음 */
   const fn=()=>{const k=(f<3?.55+.15*f:C.sh.tail>0&&f>C.sh.tail?Math.max(0,1-(f-C.sh.tail)*.13):1)*veil;if(cellDraw(C.sh,f,q.x,q.y,W,k,flip)||!C.sh.alt)return;const o=sheetOf(C.sh.alt);if(o)cellDraw(o,Math.floor(a*o.fps),q.x,q.y,unit(w.x,w.y)*TUNE.size*(o.scale>0?o.scale:1),k);/* R1642: 새 그림을 못 받았으면 예전 그림. tail: 닿은 뒤 이 칸부터 빨리 걷혀 다음 자리의 예고를 가리지 않는다 */};
   if(typeof c.scope==='function')c.scope({id:'r1346:'+C.id+':'+C.t0+':'+w.x.toFixed(2),kind:'effect',x:w.x,y:w.y,groundAligned:false,enemy:true,ownerType:'enemy'},fn);else fn();}}
 const SENT={type:'r1346-fx',x:0,y:0,age:0,life:Infinity};

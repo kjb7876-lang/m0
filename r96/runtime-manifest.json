@@ -38269,8 +38269,8 @@
     },
     {
       "path": "assets/r1647/strung-puppet.webp",
-      "bytes": 226846,
-      "sha256": "9ad688eb81935b2923327aacdc938ca5dc395e6557252b5e68b1e76ab500f2fd"
+      "bytes": 212456,
+      "sha256": "1d126e810aed124395ff8159a41daac320be3f473a81d23e5d245a5ab335c6bb"
     },
     {
       "path": "assets/r1647/surgeon-scalpel.webp",
@@ -92304,13 +92304,13 @@
     },
     {
       "path": "boss-gimmick-r1640.js",
-      "bytes": 42845,
-      "sha256": "ad9526dbeb2c6d08cc205e1eb371617435eed57203c636cd47c1af414a2d359c"
+      "bytes": 45920,
+      "sha256": "1515738ebc60a95046d31045a43e3edc0c88080d0678c929f9dc3c6698de8380"
     },
     {
       "path": "boss-identity-r1346.js",
-      "bytes": 31687,
-      "sha256": "b46b07a21de153be01ba05025ef0555908f0da6771de1070c0e3f8b7c5dd0f65"
+      "bytes": 32156,
+      "sha256": "e5cae0e7ed453858d8c8c0842c02df988f391ef98507a29203d1f45a9a9603a2"
     },
     {
       "path": "boss-life-r1484.js",
@@ -92354,8 +92354,8 @@
     },
     {
       "path": "boss-signature-r1647.js",
-      "bytes": 10704,
-      "sha256": "879b8d9c3c739b9207e31d378956f5283b77f79bd10ac4b3d2e689d1b128908a"
+      "bytes": 10896,
+      "sha256": "5f5f0ddac9fde7d25e849af9bee51ce7e39078a6bbfde4091cfcbf96f2914ec9"
     },
     {
       "path": "boss-skill-mix-r1465.js",
@@ -96384,7 +96384,7 @@
     }
   ],
   "fileCount": 19276,
-  "totalBytes": 2607612360,
+  "totalBytes": 2607601706,
   "webHTMLSha256": "181bf4e434d3da11c5ca82835485eef5c4513b780cc7e1377b27167f7a7149ee",
   "largest": [
     {
