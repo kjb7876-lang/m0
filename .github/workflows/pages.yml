@@ -1515,6 +1515,7 @@ jobs:
           node r96/qa/r1612/r1612-ego-r-cpu-check.cjs
           node r96/qa/r1612/r1612-ego-sword-cpu-check.cjs
           node r96/qa/r1612/r1612-gunner-lie-cpu-check.cjs
+          node r96/qa/r1613/r1613-weight-cpu-check.cjs
           node r96/qa/r1607/r1607-body-pick-cpu-check.cjs
           node r96/qa/r1607/r1607-hand-light-cpu-check.cjs
           node r96/qa/r1607/r1607-front-cape-cpu-check.cjs

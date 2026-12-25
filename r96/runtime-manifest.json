@@ -35735,7 +35735,7 @@
     {
       "path": "assets/r1600/slayer-motion.bin",
       "bytes": 252100,
-      "sha256": "8f6bfc7dec9610a1da01882f88dec4166937e32946dcb6a68b9c912f45e70f5b"
+      "sha256": "859e6b1ed3b6a509c69ed396bca9fe06718068cbdfe491d3faad830e076c86bd"
     },
     {
       "path": "assets/r161/puppet/puppet-ego-walk-right-8.webp",
@@ -97134,8 +97134,8 @@
     },
     {
       "path": "hero-look-r1600.js",
-      "bytes": 67494,
-      "sha256": "b9250a78914ef9a9d9a5d837108dcd200e2a66146ad440b037bb74bb9635e687"
+      "bytes": 67619,
+      "sha256": "9a1070e706f137abe2ad008c14348fe73c536bb15484f866f3383bc9ce1c909b"
     },
     {
       "path": "hero-motion-r1600.js",
@@ -97169,8 +97169,8 @@
     },
     {
       "path": "hero-rig-r1600.js",
-      "bytes": 127755,
-      "sha256": "015afb97dfff9c9b11eaba45bae53ed6111cbd0763642c9563effc4f46204f1e"
+      "bytes": 128864,
+      "sha256": "e980002caff7d663f371af9e11549a91c3ba2cb9e6f7279264351b2075e59ef6"
     },
     {
       "path": "hero-row-r1106.js",
@@ -99839,7 +99839,7 @@
     }
   ],
   "fileCount": 19967,
-  "totalBytes": 2807840059,
+  "totalBytes": 2807841293,
   "webHTMLSha256": "1d36892645111d30f15048712932f9aacd3b17a3c07c33c2a984a2df1216d9f1",
   "largest": [
     {
