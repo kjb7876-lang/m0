@@ -5,14 +5,14 @@
  * 그림은 모두 여기서 만든 메시(뿌리·날개·심장)라 받을 파일이 없다. 그리기 호출은 열 번 안팎, 이 방을 벗어나면 모두 치운다.
  * 끄기: localStorage 'storyworld.r2460.firstboss'='off' 또는 설정 창. 자동 검사 브라우저(webdriver)에서는 'on' 을 적은 때만 켜진다. */
 (()=>{'use strict';
-const REV='R2460',KEY='storyworld.r2460.firstboss',SEEN='storyworld.r2460.seen',ZONE='dist00',BOSS='dist00-boss';
+const REV='R2460',KEY='storyworld.r2460.firstboss',SEEN='storyworld.r2460.seen',FELL='storyworld.r2460.fell',ZONE='dist00',BOSS='dist00-boss';
 const G=(f,d)=>{try{const v=f();return v===undefined?d:v;}catch(_){return d;}};
 const clamp=(v,a=0,b=1)=>v<a?a:v>b?b:v,mix=(a,b,k)=>a+(b-a)*k,ease=k=>{k=clamp(k);return k*k*(3-2*k);},out=k=>1-Math.pow(1-clamp(k),3),TAU=Math.PI*2;
 const rng=s=>()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};
 const wrap=a=>{a=(a+Math.PI)%TAU;return(a<0?a+TAU:a)-Math.PI;};
 
 // ── 셈(그림과 떨어져 검사할 수 있는 것) ──
-const RULE=Object.freeze({turn:[.65,.3],intro:5.4,snap:2.6,again:2.1,see:9.5,turnT:2.7,haul:Object.freeze({far:2.6,at:.15,over:.75,room:1.5}),dead:5.2,hold:5,
+const RULE=Object.freeze({turn:[.65,.3],intro:5.4,snap:2.6,again:2.1,see:9.5,turnT:2.7,haul:Object.freeze({far:2.6,at:.15,over:.75,room:1.5}),dead:5.2,hold:5,brisk:1.65,
  ult:Object.freeze({lead:1.05,first:1.25,step:.8,live:.24,half:.55,radii:Object.freeze([2.35,3.95,5.55,3.15]),gap:.55,hit:.35,cap:1.4,wait:3.5,late:9}),
  /* R2462 벨 때의 손맛: 이어 벤 다섯 번째(1.5초 안)와 기술에만 깊은 한 칼 */ cut:Object.freeze({chain:5,link:1.5,gap:.07,stop:.07}),
  /* R2463 마지막 버팀: 국면마다 큰 기술을 한 번 보이기 전에는 이 체력 아래로 내려가지 않는다(8초 만에 끝나 셋째 국면의 큰 기술을 못 보던 것). 한 방에 over 넘게 깎는 영웅은 막지 않는다 */ stand:Object.freeze({at:Object.freeze([.305,.305,.1]),over:.35})});
@@ -54,14 +54,14 @@ const GIM=()=>window.__STORYWORLD_BOSS_GIMMICK_R1640__;
 
 // ── 진행 ── 이 방, 이 보스 하나의 상태
 let S=null;const clock={game:0,real:0,pend:0},slow={k:1,left:0};
-function fresh(r,e){return{stood:false,braced:false,lastHp:e.hp,flinch:0,punch:0,pulsed:false,blow:{n:0,at:-9,deepAt:-9},room:r,e,mode:'sleep',t:0,stage:0,holdTo:0,hx:e.x,hy:e.y,ultAt:0,weak:false,ult:null,dealt:0,wave:[9,0],open:0,snapped:false,named:false,cut:null,later:null,snap:RULE.snap,end:RULE.intro,acted:false,seen:G(()=>localStorage.getItem(SEEN)==='1',false)};}
+function fresh(r,e){return{stood:false,braced:false,lastHp:e.hp,flinch:0,punch:0,pulsed:false,blow:{n:0,at:-9,deepAt:-9},room:r,e,mode:'sleep',t:0,stage:0,holdTo:0,hx:e.x,hy:e.y,ultAt:0,weak:false,ult:null,dealt:0,wave:[9,0],open:0,snapped:false,named:false,cut:null,later:null,pace:1,snap:RULE.snap,end:RULE.intro,acted:false,seen:G(()=>localStorage.getItem(SEEN)==='1',false)};}
 function slowmo(k,sec){if(calm())return;slow.k=k;slow.left=sec;}
 function hold(sec){S.holdTo=Math.max(S.holdTo,T()+sec);S.hx=S.e.x;S.hy=S.e.y;S.e.r1640Quiet=Math.max(+S.e.r1640Quiet||0,S.holdTo+.4);}
 function go(mode){S.mode=mode;S.t=0;}
 function begin(){const e=S.e,f=e.hp/Math.max(1,+e.maxHp||1);S.stage=stageOf(f);
  if(S.stage>0||f<.985){/* 이어 하기: 이미 지나간 등장·전환은 다시 보여 주지 않는다 */S.open=5+S.stage*1.6;go('fight');stageSet();form3(S.stage);return;}
  stats.intros++;go('intro');S.t=calm()||S.seen?RULE.again:0;hold(RULE.intro-S.t);G(()=>localStorage.setItem(SEEN,'1'));if(S.t<.01)thump(1);}
-function tickStage(dt,real){const e=S.e,t=T();S.t+=dt;
+function tickStage(dt,real){const e=S.e,t=T();S.t+=dt*S.pace;
  if(S.mode!=='dead'&&S.mode!=='gone'&&(e.hp<=0||e.deadRecorded)){die();return;}
  const f=e.hp/Math.max(1,+e.maxHp||1),n=stageOf(f);
  if(S.mode==='sleep'){const p=P();if(alive(e)&&p&&!busy()&&Math.hypot(e.x-p.x,e.y-p.y)<RULE.see)begin();return;}
@@ -101,7 +101,7 @@ function echoes(){const e=S.e,p=P(),L=LAYOUT;for(const v of S.room.enemies){if(!
   if(!best)continue;[v.x,v.y]=best;v.homeX=v.x;v.homeY=v.y;for(let i=0;i<5;i++){const a=i/5*TAU,c=Math.cos(a),s=Math.sin(a);add({p:[V(v.x+c*.5,-.3,v.y+s*.5),V(v.x+c*.7,.7,v.y+s*.7),V(v.x+c*.6,1.4,v.y+s*.6),V(v.x+c*.15,1.9+i*.08,v.y+s*.15)],r0:.15,r1:.02,glow:.9,speed:6,wait:i*.03,life:1.1,sway:0,kind:'spike'});}spray(v.x,.6,v.y,'chip',12,4);rumble(.4,.4);}}
 function strike(e){const d=Math.max(1,(Number(e.damage)||20)*RULE.ult.hit),cap=Math.max(1,(Number(e.damage)||20)*RULE.ult.cap);if(S.dealt+d>cap+1e-9)return;
  const r=G(()=>hurt(d,{r2460:'root-ring',source:e,enemy:e,kind:'r1346-signature'}),false);if(r==='ignored'||r==='invulnerable'||r==='parried'||r===false)return;S.dealt+=d;stats.hits++;}
-function die(){stats.deaths++;S.ult=null;S.ultAt=0;S.holdTo=0;go('dead');slowmo(.05,.2);shake(.9);thump(1);paper=calm()?0:.24;dieArt();}
+function die(){stats.deaths++;S.ult=null;S.ultAt=0;S.holdTo=0;go('dead');/* 처치 장면은 처음 한 번만 온전히, 다음부터는 3초 남짓 */S.pace=G(()=>localStorage.getItem(FELL)==='1',false)?RULE.brisk:1;G(()=>localStorage.setItem(FELL,'1'));slowmo(.05,.2);shake(.9);thump(1);paper=calm()?0:.24;dieArt();}
 /* R1346 고유 스킬 '검은 뿌리': 판정 자리·시각은 그대로, 그림만 진짜 뿌리로 */
 function sig(e,rows,lead){if(!S||!X||e!==S.e||!here())return false;const t=T();for(const w of rows){const a=Math.atan2(w.y-e.y,w.x-e.x),r=rng(Math.round(w.x*31+w.y*17));for(let i=0;i<3;i++){const b=a+(i-1)*.9+(r()-.5)*.4,c=Math.cos(b),s=Math.sin(b),h=(i===1?2.1:1.25)*(.85+r()*.3),o=i===1?0:.38,x=w.x+Math.cos(a+(i-1)*1.57)*o,y=w.y+Math.sin(a+(i-1)*1.57)*o;add({p:[V(x-c*.2,-.3,y-s*.2),V(x-c*.05,h*.4,y-s*.05),V(x+c*.3,h*.8,y+s*.3),V(x+c*.75,h,y+s*.75)],r0:i===1?.24:.17,r1:.015,glow:1,speed:10,wait:Math.max(0,w.t0+lead-t-.07),life:.7+r()*.12,sway:0,kind:'spike'});}}return true;}
 /* R1640 기믹과 맞물림: 시작하면 2D 뿌리 대신 진짜 뿌리가 문지기를 묶고, 베면 무릎을 꿇는다 */
@@ -263,6 +263,7 @@ void main(){float d=length(vP),who=max(smoothstep(2.7,1.1,length(vP-uWho.xy)),sm
  float glow=m.g*open*heat*.5;c+=vec3(.75,.08,.05)*glow*(1.-core);a=max(a,glow*.62);float wv=w*.22*(1.-uDie)*smoothstep(7.5,4.,d);c=mix(c,vec3(.9,.12,.08),wv*(1.-a));a=max(a,wv);
  for(int i=0;i<4;i++){vec4 r=uR[i],q=uQ[i];if(q.w<=0.)continue;vec2 v=vP-uO;float e=length(v),an=atan(v.y,v.x),df=abs(mod(an-r.z+3.14159265,6.2831853)-3.14159265);df=min(df,3.14159265-df);float gp=smoothstep(q.x-.035/r.x*2.,q.x+.035/r.x*2.,df),bd=abs(e-r.x)/r.y;if(bd>1.12)continue;
   float in1=smoothstep(1.,.93,bd)*gp,ed=smoothstep(.8,.94,bd)*in1+smoothstep(q.x+.1/r.x*2.,q.x,df)*in1;float hatch=.55+.45*sin((an*r.x*3.4+(e-r.x)*4.)+nz*5.);float fill=smoothstep(q.y*1.08,q.y*1.08-.16,bd);
+  /* 띠 아래 바닥 뿌리는 어둡게 눌러, 붉은 뿌리와 붉은 띠가 섞이지 않게 한다 */c=mix(c,vec3(.05,.02,.03),in1*q.w*.8);a=max(a,in1*q.w*.5);
   float A=in1*(.3+.4*fill*hatch)+ed*.7;A*=q.w;vec3 C=mix(vec3(.72,.03,.05),vec3(1.,.42,.24),clamp(ed*.9+fill*q.y*.6,0.,1.));c=mix(c,C,clamp(A*1.5,0.,1.));a=max(a,min(.72,A));}
  if(uCut.z>0.){float e=length(vP-uCut.xy);float ring=smoothstep(.09,0.,abs(e-1.05-.1*uBeat))*.8;c=mix(c,vec3(1.,.82,.48),ring);a=max(a,ring*uCut.z);}
  if(a<.01)discard;gl_FragColor=vec4(c,a);}`;
@@ -336,7 +337,7 @@ let bpm=54;function paint(r){const show=!!S&&here();if(!show){if(X)for(const m o
 // ── 화면 겹 ── 이름 붓글씨, 처치의 먹 한 획
 let inkOn=false,slash=null;let cineOn=false;function cine(v){if(v===cineOn)return;cineOn=v;css();G(()=>document.body.classList.toggle('r2460Cine',v));}
 function inkCss(v){if(v===inkOn)return;inkOn=v;const c=X?.r?.renderer?.domElement;if(c)c.style.filter=v?'grayscale(1) contrast(3.2) brightness(1.05)':'';const st=G(()=>document.getElementById('stage'),null);if(!st)return;if(v){if(!slash){slash=document.createElement('div');slash.id='r2460Slash';slash.setAttribute('aria-hidden','true');slash.innerHTML='<svg viewBox="0 0 1000 560" preserveAspectRatio="none"><filter id="r2460B" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".011 .09" numOctaves="3" seed="7"/><feDisplacementMap in="SourceGraphic" scale="26" xChannelSelector="R" yChannelSelector="G"/></filter><g fill="#C5162A" filter="url(#r2460B)"><path d="M22 492C210 392 470 262 985 40C760 190 520 322 232 452C150 488 60 512 22 492Z"/><path d="M96 512C300 424 420 372 610 270C470 372 330 440 150 520ZM560 232C690 176 800 122 930 52C820 132 700 192 590 240Z" opacity=".9"/><path d="M700 236l16 9-12 13-15-9ZM742 268l8 5-6 8-8-6ZM330 452l22 8-14 17-20-9ZM288 500l9 5-8 9-9-6ZM842 170l12 5-9 11-10-6Z"/></g></svg>';}st.appendChild(slash);}else slash?.remove?.();}
-function css(){if(document.getElementById('r2460Css'))return;const s=document.createElement('style');s.id='r2460Css';s.textContent="#stage::before,#stage::after{content:'';position:absolute;left:0;right:0;height:0;background:#050406;z-index:6;pointer-events:none;transition:height .45s cubic-bezier(.3,0,.2,1)}#stage::before{top:0}#stage::after{bottom:0}body.r2460Cine #stage::before,body.r2460Cine #stage::after{height:10%}body.r2460Cine #stage>*:not(canvas):not(#r2460Name):not(#r2460Slash):not(#vignetteR100):not(#ambienceR100):not(#darkR123):not(#r2130Veil):not(#hurtFlashR101):not(#passiveEnvironmentR62):not(#cinemaR114):not(#r182Cone),body.r2460Cine #hint,body.r2460Cine #r1141Narr.music,body.r2460Cine>header,body.r2460Cine>footer{opacity:0!important;transition:none!important}#r2460Slash{position:absolute;inset:0;z-index:4;pointer-events:none}#r2460Slash svg{width:100%;height:100%;display:block}#r2460Name{position:absolute;left:50%;top:60%;transform:translate(-50%,-50%);z-index:5;pointer-events:none;text-align:center;color:#f3ece0;font-family:'SWInk','Nanum Brush Script','Nanum Myeongjo',serif;line-height:1;white-space:nowrap}#r2460Name b{display:block;font-weight:400;font-size:clamp(44px,11.5vh,118px);text-shadow:0 0 2px #0a0709,0 3px 0 #0a0709,0 0 26px #0a0709,0 0 60px #7d0f18}#r2460Name i{display:block;height:3px;margin:.6em auto 0;width:74%;background:linear-gradient(90deg,transparent,#C5162A 18%,#C5162A 82%,transparent)}";document.head.appendChild(s);}
+function css(){if(document.getElementById('r2460Css'))return;const s=document.createElement('style');s.id='r2460Css';s.textContent="#stage::before,#stage::after{content:'';position:absolute;left:0;right:0;height:0;background:#050406;z-index:6;pointer-events:none;transition:height .45s cubic-bezier(.3,0,.2,1)}#stage::before{top:0}#stage::after{bottom:0}body.r2460Cine #stage::before,body.r2460Cine #stage::after{height:10%}body.r2460Cine #stage>*:not(canvas):not(#r2460Name):not(#r2460Slash):not(#vignetteR100):not(#ambienceR100):not(#darkR123):not(#r2130Veil):not(#hurtFlashR101):not(#passiveEnvironmentR62):not(#cinemaR114):not(#r182Cone),body.r2460Cine #hint,body.r2460Cine #r1141Narr.music,body.r2460Cine>header,body.r2460Cine>footer{opacity:0!important;transition:none!important}#r2460Slash{position:absolute;inset:0;z-index:4;pointer-events:none}#r2460Slash svg{width:100%;height:100%;display:block}#r2460Name{position:absolute;left:50%;top:56%;transform:translate(-50%,-50%);z-index:5;pointer-events:none;text-align:center;color:#f3ece0;font-family:'SWInk','Nanum Brush Script','Nanum Myeongjo',serif;line-height:1;white-space:nowrap}#r2460Name b{display:block;font-weight:400;font-size:clamp(44px,11.5vh,118px);text-shadow:0 0 2px #0a0709,0 3px 0 #0a0709,0 0 26px #0a0709,0 0 60px #7d0f18}#r2460Name i{display:block;height:3px;margin:.6em auto 0;width:74%;background:linear-gradient(90deg,transparent,#C5162A 18%,#C5162A 82%,transparent)}";document.head.appendChild(s);}
 let nameEl=null;function nameCard(){if(S.named||typeof document==='undefined')return;S.named=true;const st=G(()=>document.getElementById('stage'),null);if(!st)return;css();nameEl?.remove?.();const d=nameEl=document.createElement('div');d.id='r2460Name';d.setAttribute('aria-hidden','true');const b=document.createElement('b');b.textContent=String(S.e.name||'').replace(/\s*\([^)]*\)\s*$/,'')||'뿌리의 문지기';d.appendChild(b);d.appendChild(document.createElement('i'));d.style.opacity='0';st.appendChild(d);d.at=clock.real;}
 function nameTick(){const d=nameEl;if(!d)return;const t=clock.real-d.at,k=out(t/.26);if(t>2.1||!S){d.remove();nameEl=null;return;}d.style.opacity=(k*(1-ease((t-1.65)/.45))).toFixed(3);d.style.transform='translate(-50%,-50%) scale('+(mix(1.8,1,k)+t*.012).toFixed(4)+')';}
 

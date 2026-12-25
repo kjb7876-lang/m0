@@ -138,4 +138,9 @@ for(const[m,o]of[['끔',{store:{'storyworld.r2460.firstboss':'off'}}],['자동 �
   h(r,'fight',.7,H);ok(glow.layers.mask===0&&fog.layers.mask===0&&decal.layers.mask===4&&ground.layers.mask===4,'맵 묶음 속에 든 빛까지 찾아 쉬게 한다');h(r,'fight',.7,H);h(r,'dead',.4,H);ok(glow.layers.mask===4&&fog.layers.mask===0&&off.layers.mask===0,'쓰러지면 빛만 원래 값으로 돌아오고, 남이 꺼 둔 것은 켜지 않는다');h({scene:{children:[]}},'fight',.7,H);ok(true,'맵 묶음이 없어도 오류 없음');}
  const W=require('../r1640/world.cjs').world({canon:true}),e=W.E.mk('dist00-boss',18,15,{cd:99});e.hp=600;W.run(6);let n=0;const m0=W.E.ctx?.measureText;if(m0)W.E.ctx.measureText=t=>{n++;return m0(t);};const seen=()=>W.E.drawn.filter(d=>d.text&&/굵은 뿌리/.test(d.text)).map(d=>[d.text,d.x,d.y].join());
  W.E.draw();const a=seen();n=0;for(let i=0;i<30;i++)W.E.draw();ok(!!m0&&W.g.active()&&a.length===1&&n<=1,'굵은 뿌리 이름의 폭은 서른 장면에 많아야 한 번 잰다('+n+')');ok(seen().join()===a.join(),'이름 자리는 그대로');W.run(2.5);n=0;W.E.draw();ok(n===1,'글꼴이 늦게 와도 곧 다시 잰다('+n+')');}
+/* 처치 장면은 처음 한 번만 온전히(5초), 다음부터는 3초 남짓. 이야기는 어느 쪽이든 꼭 한 번 이어진다 */
+{const kill=o=>{const w=world(o);w.run(8);w.boss.hp=0;w.run(.05);vm.runInContext('finishEncounter()',w.c);let at=0;w.run(8,1/60,t=>{if(w.c.log.finish){at=t;return false;}});w.run(3);return{w,at,n:w.c.log.finish};};
+ const a=kill(),b=kill({store:Object.fromEntries(a.w.store)}),c=kill({store:{'storyworld.r2460.seen':'1'}});
+ ok(a.at>4.5&&a.at<6.5&&a.n===1,'처음 쓰러뜨리면 장면 전체('+a.at.toFixed(1)+'초)');ok(b.at>2.6&&b.at<3.6&&b.n===1,'두 번째부터는 3초 남짓('+b.at.toFixed(1)+'초)');
+ ok(Math.abs(c.at-a.at)<.2,'등장만 보고 아직 못 쓰러뜨렸으면 처치 장면은 처음 것 그대로');ok(b.w.F.inspect().mode==='dead'&&b.w.F.inspect().t>5.2,'짧은 장면도 뿌리가 가라앉는 데까지 간다');}
 console.log(`R2460 ${n-bad}/${n}`);process.exit(bad?1:0);
