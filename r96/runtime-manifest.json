@@ -93409,8 +93409,8 @@
     },
     {
       "path": "boss-rooms-r1741.js",
-      "bytes": 34727,
-      "sha256": "7ee21dda3ee25fec6f717fbe1c82bb188cf0ff0c1035d019f649c2361e2d530f"
+      "bytes": 34743,
+      "sha256": "22cebfb66a60b22ebb02393457d834e1ffc9f0b258252dd2d64490ca5d22138f"
     },
     {
       "path": "boss-root-bind-r1383.js",
@@ -95414,8 +95414,8 @@
     },
     {
       "path": "map-node-r1674.js",
-      "bytes": 28935,
-      "sha256": "95fd39ce8b9416240fd142bb478d6015b7808f6472a0f7d11291152ba7d4d9b0"
+      "bytes": 29248,
+      "sha256": "3f579b9f92b2089ed6bed7848e20a802ab8416fd2b71b946b56cd40ef70678fd"
     },
     {
       "path": "maps-palace-slum-r317.js",
@@ -97534,7 +97534,7 @@
     }
   ],
   "fileCount": 19506,
-  "totalBytes": 2692552046,
+  "totalBytes": 2692552375,
   "webHTMLSha256": "72d426117212970b4f40b2cfc534e55dad152cd458f9f19ed2a3c615e7d0ba25",
   "largest": [
     {
