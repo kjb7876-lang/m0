@@ -144,9 +144,9 @@ def s7d():
 def s7g():
     """금 간 거울에서 열린 문까지: 비친 내가 셋에서 하나로 모이고, 깨진 유리는 줄어들고, 맨 끝 거울은 지하철로 열렸다"""
     z=Z('S-07-G');K=keepof(z);S=Slots(z,K);H=Slots(z)
-    W_(S,z,'stationdoor',(12.4,3),'n',maxd=3.6,gap=.02);light(z,13.0,6.4,5.4,.36,PLAT);mat_(z,'xb_spill',12.8,8.4,5.4,6.6,raw=1,a=.55,color=0xe4f4ee)
+    W_(S,z,'stationdoor',(12.4,3),'n',maxd=3.6,gap=.02);light(z,13.0,6.4,5.4,.24,PLAT);mat_(z,'xb_spill',12.8,8.4,5.4,6.6,raw=1,a=.4,color=0xe4f4ee)
     for k,t,d,s in((5,20.4,-10.0,'w'),(4,27.6,10.0,'n'),(3,34.8,-10.2,'w'),(2,42.0,10.2,'n'),(1,49.2,-10.2,'w'),(0,56.4,10.2,'n')):
-        x,y=lane(t,d);obj(z,'xe_mirror%d_%s'%(k,s),x,y,pad=-.04);n=s=='n';light(z,x+(.2 if n else 1.5),y+(1.5 if n else .2),3.4,(.16,.18,.20,.22,.25,.28)[k],SILV2)
+        x,y=lane(t,d);obj(z,'xe_mirror%d_%s'%(k,s),x,y,pad=-.04);n=s=='n';light(z,x+(.2 if n else 1.5),y+(1.5 if n else .2),3.4,(.11,.12,.14,.15,.17,.19)[k],SILV2)
     for t,d in((56.0,5.6),(48.6,-6.0),(60.0,-4.6),(51.6,6.4),(44.0,-6.6),(41.8,6.2)): mat_(z,'xe_shards',*lane(t,d),4.6,3.8,raw=1)
     for k,t in((0,52.6),(1,37.0),(2,21.0)): over(z,'xe_myshade%d'%k,t,t,10.4,10.4,a=(.72,.82,.92)[k])
     # 흰 천을 걷어 낸 자리와 끝내 덮어 둔 의자: 거울을 가리던 것들
