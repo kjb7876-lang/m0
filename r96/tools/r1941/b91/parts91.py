@@ -95,8 +95,8 @@ def build(R):
     tier(M,R,rs,11,'sk',4,ys,.965,.43,lo,(.040,.082),'rag',off=.018,start=.30,jit=.08,W0='hips',front=.10,skip=((0.,.30),),flare=.05,tuck=.03)                 # 무릎까지(앞은 갈라져 속자락이 보인다)
     tier(M,R,rs,12,'sk',4,ys,.990,.68,lo,(.040,.074),'rag',off=.034,start=.0,jit=.06,W0='hips',front=.05,flare=.06,tuck=.05,cells=lambda th,rs:rs.randint(6))  # 엉덩이까지
     up=lambda y:(np.interp(y,[.80,.92,1.04,1.20,1.32],[.262,.258,.248,.236,.205]),np.interp(y,[.80,.92,1.04,1.20,1.32],[.238,.224,.196,.172,.142]))
-    tier(M,R,rs,12,'cp',3,cy,1.270,.860,up,(.046,.076),'rag',off=.0,start=.10,jit=.06,W0='chest',front=.04,flare=.06,cells=mix)                               # 가슴에서 허리 아래까지
-    tier(M,R,rs,12,'cp',3,cy,1.320,.985,up,(.048,.076),'rag',off=.016,start=.36,jit=.05,W0='chest',front=.10,flare=.07,skip=((0.,.36),))                      # 등과 옆의 가운데 깃
-    tier(M,R,rs,13,'cp',3,cy,1.360,1.120,up,(.050,.074),'rag',off=.034,start=.24,jit=.04,W0='chest',front=.02,flare=.07)                                      # 어깨 망토
+    tier(M,R,rs,12,'cp',3,cy,1.240,.860,up,(.046,.076),'rag',off=.0,start=.10,jit=.06,W0='chest',front=.04,flare=.06,cells=mix,tuck=.055)                               # 가슴에서 허리 아래까지
+    tier(M,R,rs,12,'cp',3,cy,1.320,.985,up,(.048,.076),'rag',off=.016,start=.36,jit=.05,W0='chest',front=.10,flare=.07,skip=((0.,.36),),tuck=.035)                      # 등과 옆의 가운데 깃
+    tier(M,R,rs,13,'cp',3,cy,1.360,1.120,up,(.050,.074),'rag',off=.034,start=.24,jit=.04,W0='chest',front=.02,flare=.07,tuck=.02)                                      # 어깨 망토
     for k,sg in (('R',-1),('L',1)):shoulder(M,R,k,sg)
     sleeves(M,R,rs);P,N,U,_,W,F=M.arrays();return P,N,U,W,F

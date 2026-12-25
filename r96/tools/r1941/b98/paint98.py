@@ -35,7 +35,7 @@ def paint(m,im,L,sk,Y0,fold=None):
             Q=P.copy();Q[...,0]=P[...,0]*math.cos(sd)-(P[...,2]+.02)*math.sin(sd);Q[...,2]=P[...,0]*math.sin(sd)+(P[...,2]+.02)*math.cos(sd)-.02;e=hem(Q,yt-.13);e=(e-(y-(yt-.13)))*.55+(y-(yt-.13));u9=(sm(-e,-.001,.004)*sm(.085+e,0,.085)*co9)[...,None];r9=(np.exp(-((e-.006)/.0045)**2)*co9)[...,None];w=w*(1-.66*u9);w=w*(1-.42*r9)+np.array([196,182,164],np.float32)*.42*r9
     w*=np.where(lab==0,.84,.80)[...,None]
     # ---- 분홍: 표식은 빛바랜 장미, 허리 병은 옅게 빛나는 분홍
-    vial=(lab==4)|(lab==9);pk=cv2.GaussianBlur((pink&~vial&(lab!=2)).astype(np.float32),(0,0),1.)[...,None];w=w*(1-pk)+(np.array([150,92,92],np.float32)*(.55+.55*l[...,None])*(1-.45*sm(n2,.05,.5))[...,None])*pk
+    vial=(lab==4)|(lab==9);pk=cv2.GaussianBlur((pink&~vial&(lab!=2)).astype(np.float32),(0,0),1.)[...,None];pk=pk*(1-.85*sm(n2,-.05,.22))[...,None];w=w*(1-pk)+(np.array([158,118,142],np.float32)*(.62+.55*l[...,None]))*pk      # 붉은 십자로 읽히지 않게 바랜 연보라 분홍, 닳아 끊긴 자국
     vk=cv2.GaussianBlur((pink&vial).astype(np.float32),(0,0),1.)[...,None];w=w*(1-vk)+np.clip(np.array([236,150,170],np.float32)*(.62+.55*l[...,None]),0,255)*vk
     cy=cv2.GaussianBlur(cyan.astype(np.float32),(0,0),1.2)[...,None];w=w*(1-cy)+np.array([44,38,42],np.float32)*(.7+.6*l[...,None])*cy
     # ---- 가죽 띠: 위팔 셋, 아래팔 하나, 허벅지 둘, 정강이 하나
@@ -52,4 +52,6 @@ def paint(m,im,L,sk,Y0,fold=None):
     other=((lab==2)&~hairm&~skin)[...,None];w=np.where(other,c*.92+g*.02,w)
     # ---- 밑단: 찢긴 자리는 비우고, 둘레는 어둡게 그을린 올
     a=np.full(P.shape[:2],255,np.uint8);co=lab==0;e=hem(P,Y0);low=co&(y<Y0+.30);k=(sm(.075-e,0,.075)*low)[...,None];w=w*(1-k*np.array([.62,.68,.68],np.float32));fr=(np.abs(e-.0035)<.0022)&low;w=np.where(fr[...,None],w*.6+np.array([168,154,140],np.float32)*.4,w);a[low&(e<0)]=0
+    # ---- 고른 잿빛: 2D 처럼 흰 외투는 조금 가라앉히고 검은 안쪽은 조금 들어 올린다(살·머리·약병은 그대로)
+    L9=w.mean(-1);q=sm(L9,28,140);k9=(1.32-.45*q)*L9+6*(1-q);keep=np.clip(np.maximum(hs[...,0],ss[...,0])+(vial|(lab==2)),0,1)[...,None];w=w*(keep+(1-keep)*(k9/np.maximum(L9,1))[...,None])
     return np.clip(w,0,255).astype(np.uint8),a

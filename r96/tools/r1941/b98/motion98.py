@@ -18,9 +18,13 @@ def drape(R,ts,P,W,loop,wind,floor=.014):
     def f(t):
         w=wind(t);o=np.zeros((8,4,3));o+=np.array([.4,.7,1.,1.25])[None,:,None]*w;fl=np.sin(2*math.pi*1.5*t+np.arange(8)*.9)[:,None]*np.array([.1,.35,.7,1.])[None]*np.linalg.norm(w)*.22;o+=fl[...,None]*nz(X*V(1,0,1))[:,None];return o
     return cloth.run(R,cs,ts,P,W,loop,'hips',(420,200,110,70),f,damp=4.2,caps=caps,links=lk,floor=floor)[0]
-def hair(R,ts,P,W,loop,wind):
-    f=lambda t:np.array([.3,.5,.8,1.,1.15,1.25])[None,:,None]*(wind(t)+(V(0,2.2,-7.) if loop else V(0,1.,-3.5)))*.8;cp=lambda P,W:[(P['head']+W['head']@V(0,.07,-.005),P['head']+W['head']@V(0,.12,-.005),.108,.108),(P['chest'],P['neck'],.105,.075)]
-    return cloth.run(R,[[f'tl{j}' for j in range(6)]],ts,P,W,loop,'head',(3600,2400,1300,800,520,400),f,damp=4.5,caps=cp,thick=.02)[0]
+def hair(R,ts,P,W,loop,wind,calm=0.):   # calm: 맞을 때 묶은 머리가 토끼 귀처럼 곧게 서지 않게 무겁고 뻑뻑하게
+    f=lambda t:np.array([.3,.5,.8,1.,1.15,1.25])[None,:,None]*(wind(t)+(V(0,2.2,-7.) if loop else V(0,1.-12.*calm,-3.5)))*.8;cp=lambda P,W:[(P['head']+W['head']@V(0,.07,-.005),P['head']+W['head']@V(0,.12,-.005),.108,.108),(P['chest'],P['neck'],.105,.075)]
+    o=cloth.run(R,[[f'tl{j}' for j in range(6)]],ts,P,W,loop,'head',(3600,2400,1300,800,520,400),f,damp=4.5,caps=cp,thick=.02)[0]
+    if calm:   # 머리가 갑자기 숙을 때의 관성을 calm 만큼 덜어, 서 있을 때의 모양 쪽으로 되돌린다
+        for b,(T,Q) in list(o.items()):
+            Q=np.asarray(Q,float);q0=Q[0];sg=np.where((Q@q0)<0,-1.,1.)[:,None];q=Q*sg*(1-calm)+q0*calm;o[b]=(T,q/np.linalg.norm(q,axis=1,keepdims=True))
+    return o
 def cords(R,ts,P,W,loop,pull,wob):
     cs=[[f'cd{k}{c}{j}' for j in range(5)] for k in 'RL' for c in (0,1)];ph=np.array([0,1.9,3.1,4.6]);sp=np.array([[-.30,.42,0],[-.62,-.26,0],[.30,.42,0],[.62,-.26,0]])
     def f(t):
@@ -121,7 +125,7 @@ def build(R,verbose=True,only=None):
 
 
     for n,_,d,l in CL:
-        ts,tr=out[n];P,W=LG[n];ts=np.asarray(ts);pf,wb=pull(n);wb=(round(wb*d)/d if l else wb);tr=dict(tr);tr.update(drape(R,ts,P,W,l,WD(n),.082 if n=='death' else .030));tr.update(hair(R,ts,P,W,l,WD(n)));tr.update(cords(R,ts,P,W,l,pf,wb));m=len(ts);base=R.J['ndt']-R.J['ndl'];g=np.array([float(track([(0,0.),(.26,0.),(.46,1.),(.70,1.),(.86,.64),(1.06,.64),(1.22,0.),(TA,0.)],t)[0]) if n=='atk1' else 0. for t in ts]);tr['ndt']=(np.outer(np.maximum(g,.002),base),np.tile(V(0,0,0,1),(m,1)));clips[n]=(ts,tr)
+        ts,tr=out[n];P,W=LG[n];ts=np.asarray(ts);pf,wb=pull(n);wb=(round(wb*d)/d if l else wb);tr=dict(tr);tr.update(drape(R,ts,P,W,l,WD(n),.082 if n=='death' else .030));tr.update(hair(R,ts,P,W,l,WD(n),.72 if n=='hit' else 0.));tr.update(cords(R,ts,P,W,l,pf,wb));m=len(ts);base=R.J['ndt']-R.J['ndl'];g=np.array([float(track([(0,0.),(.26,0.),(.46,1.),(.70,1.),(.86,.64),(1.06,.64),(1.22,0.),(TA,0.)],t)[0]) if n=='atk1' else 0. for t in ts]);tr['ndt']=(np.outer(np.maximum(g,.002),base),np.tile(V(0,0,0,1),(m,1)));clips[n]=(ts,tr)
     full=dict(idle=dict(loop=1),walk=dict(loop=1,speed=round(VW,3)),turn=dict(loop=1),atk1=dict(loop=0,hit=.86,snap=.66),atk2=dict(loop=0,hit=.86,snap=.66),cast=dict(loop=0,hit=.98,snap=.74),hit=dict(loop=0),death=dict(loop=0));meta={k:v for k,v in full.items() if k in clips};r4=lambda a:[round(float(x),4) for x in a];tl=lambda n:r4(R.T[n]-R.J[n])
     X=dict(turn=dict(b=[['chest',.25],['head',.85]],max=.34,atk=.30,root=.26,rootAtk=.25,rootWalk=.14),clips=meta,chains=[dict(b=['hrF'],w=15,c=4.2,g=.04,wind=.07,lim=9),dict(b=['hrL'],w=14,c=4.0,g=.04,wind=.08,lim=12),dict(b=['hrR'],w=14,c=4.0,g=.04,wind=.08,lim=12),dict(b=['viL'],w=13,c=3.0,g=.05,wind=.0,lim=10),dict(b=['viR'],w=13,c=3.0,g=.05,wind=.0,lim=10)],tails={b:tl(b) for b in ('hrF','hrL','hrR','viL','viR')},cols=[],
         kick=dict(hips=[.10,.10,.08,12,.30],spine=[.10,.08,.05,12,.3],chest=[.24,.24,.15,12,.28],head=[.34,.32,.22,10,.22]),reach={'ndt':r4([0,0,0]),'handL':r4([0,-.10,0]),'handR':r4([0,-.10,0]),'head':r4([0,.26,-.05]),'cdR04':tl('cdR04'),'cdL04':tl('cdL04'),'cdR14':tl('cdR14'),'cdL14':tl('cdL14')})
