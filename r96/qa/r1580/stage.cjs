@@ -57,19 +57,19 @@ async function stage(opt={}){
  const screen={projection:{tile:60*1.06/(1.75*Math.sqrt(1.5)*SCALE),zoom:1}};
  const S={T,W,scene,group,model,mesh,camera,player,owner,store,baked,sole,pump,scale:SCALE,frame:0,
   // in: {move:[칸/초 x,y], attack:공격 시작, foe:[x,y](영웅 기준 칸), hurt:{x,y,damage,result}(때린 쪽 자리, 영웅 기준 칸, 게임 hurt 의 결과 글자 — 없으면 'hit'), draws:한 시각에 그리는 횟수,
-  //  cast:'q'|'w'|'e'|'r'|'f'(점멸)|{k,boss,still(유영보가 몸을 옮기지 않는 기본 설정)}, guard:막고 있음, dead:쓰러짐(게임 시간이 멈추고 실제 시간만 dt 만큼 감), alive:되살아남}
+  //  cast:'q'|'w'|'e'|'r'|'f'(점멸)|{k,boss,still(유영보가 몸을 옮기지 않는 기본 설정),free(해방 중 점멸)}, guard:막고 있음, dead:쓰러짐(게임 시간이 멈추고 실제 시간만 dt 만큼 감), alive:되살아남}
   step(dt,inp={},look){if(inp.cast)bossy=!!inp.cast.boss;if(inp.dead){player.hp=0;idle+=dt;dt=0;}else if(inp.alive)player.hp=player.maxHp;const mv=inp.move&&Math.hypot(...inp.move)>1e-6?inp.move:null;W.time+=dt;for(const k of ['skillAnim','dashAnim','specialCD','blinkCD'])player[k]=Math.max(0,player[k]-dt);player.guard=!!inp.guard;
    player.moving=!!mv;player.moveVX150=mv?mv[0]:0;player.moveVY150=mv?mv[1]:0;if(mv){player.x+=mv[0]*dt;player.y+=mv[1]*dt;player.direction=facing(mv[0],mv[1]);}
    if(inp.jump){player.x+=inp.jump[0];player.y+=inp.jump[1];}
    if(inp.foe){const e={id:'e1',x:player.x+inp.foe[0],y:player.y+inp.foe[1],hp:99,...(bossy?{boss:true}:{})};W.room.enemies=[e];}else if(inp.foe===null)W.room.enemies=[];
    if(inp.cast){const k=inp.cast.k||inp.cast,e=W.room.enemies[0]||null,a=e?Math.atan2(e.y-player.y,e.x-player.x):W.storyAim22(),c=Math.cos(a),n=Math.sin(a);if(e){player.direction=facing(c,n);}
-    if(k==='f'){player.blinkCD=4;player.dashAnim=.21;player.skillAnim=.18;leaps.push([W.time,c*3.8,n*3.8]);}else{casts.push({state:'skill',at:W.time,origin:{x:player.x,y:player.y},target:e?{id:e.id,x:e.x,y:e.y}:null});player.skillAnim=.6;if(k==='q')player.specialCD=10;else player.storyWER.ready['hwando:'+k]=W.time+({w:6,e:5,r:16})[k];if(k==='e')leaps.push([W.time+.14,c*3.8,n*3.8,casts[casts.length-1],!!inp.cast.still]);}}
-   while(leaps.length&&W.time>=leaps[0][0]-1e-9){const [,x,y,c,still]=leaps.shift();/* 유영보가 뛰면 게임은 시전 기록을 뛴 끝점으로 바꿔 적는다(recordAction). still = '기술이 영웅을 순간이동시키기' 끔(R1194, 게임의 기본값): 끝점까지 피해를 내고 몸은 제자리로 되돌린다 */if(c)casts[casts.indexOf(c)]={...c,target:{x:player.x+x,y:player.y+y}};if(!still){player.x+=x;player.y+=y;}player.dashAnim=.18;}
+    if(k==='f'){const free=!!inp.cast.free;/* EGO 해방 중: 게임(R767)이 대기 시간을 같은 장면에 0 으로 되돌린다 */player.blinkCD=free?0:4;player.dashAnim=.21;player.skillAnim=.18;leaps.push([W.time,c*3.8,n*3.8,null,false,free]);}else{casts.push({state:'skill',at:W.time,origin:{x:player.x,y:player.y},target:e?{id:e.id,x:e.x,y:e.y}:null});player.skillAnim=.6;if(k==='q')player.specialCD=10;else player.storyWER.ready['hwando:'+k]=W.time+({w:6,e:5,r:16})[k];if(k==='e')leaps.push([W.time+.14,c*3.8,n*3.8,casts[casts.length-1],!!inp.cast.still]);}}
+   while(leaps.length&&W.time>=leaps[0][0]-1e-9){const [,x,y,c,still,free]=leaps.shift();/* 유영보가 뛰면 게임은 시전 기록을 뛴 끝점으로 바꿔 적는다(recordAction). still = '기술이 영웅을 순간이동시키기' 끔(R1194, 게임의 기본값): 끝점까지 피해를 내고 몸은 제자리로 되돌린다 */if(c)casts[casts.indexOf(c)]={...c,target:{x:player.x+x,y:player.y+y}};if(!still){player.x+=x;player.y+=y;}player.dashAnim=free?.26:.18;}
    player.attackAnim=Math.max(0,player.attackAnim-dt);player.hurtAnim=Math.max(0,player.hurtAnim-dt);if(inp.attack){player.attackAnim=.24;if(W.room.enemies[0])player.direction=facing(W.room.enemies[0].x-player.x,W.room.enemies[0].y-player.y);
     const e=W.room.enemies[0]||null;if(opt.lunge)swing={hero:'hwando',at:W.time,lead:W.__STORYWORLD_HIT_SYNC_R1552__.pure.leadFor('hwando',opt.interval??.48),angle:e?Math.atan2(e.y-player.y,e.x-player.x):0,target:e};}
    if(inp.hurt)W.hurt(inp.hurt.damage??10,{x:player.x+inp.hurt.x,y:player.y+inp.hurt.y,result:inp.hurt.result});
    if(S.frame%6===0||S.frame<8)pump();else{const q=rafs;rafs=[];for(const f of q)f(W.time*1000);}
-   for(let k=0;k<(inp.draws||1);k++){W.drawHero();st.drive(screen,owner,1,{time:W.time});for(const m of opt.passes?[2,4,8]:[0]){if(m)camera.layers.mask=m;scene.updateMatrixWorld(true);scene.onBeforeRender(null,scene,camera,null);scene.updateMatrixWorld(true);if(look&&(!m||m===4))look(S,k);scene.onAfterRender(null,scene,camera,null);}}
+   for(let k=0;k<(inp.draws||1);k++){W.drawHero();st.drive(screen,owner,1,{time:W.time});opt.dressed?.(S);/* 공용 3D 영웅(R1302)이 자세를 놓은 바로 뒤 — 어깨 빛을 적는 때(qa/r1587) */for(const m of opt.passes?[2,4,8]:[0]){if(m)camera.layers.mask=m;scene.updateMatrixWorld(true);scene.onBeforeRender(null,scene,camera,null);scene.updateMatrixWorld(true);if(look&&(!m||m===4))look(S,k);scene.onAfterRender(null,scene,camera,null);}}
    S.frame++;return S;},
   // 그려지는 순간의 밑창 꼭짓점(세계, 모델 m)
   soles(){const o={L:[],R:[]};for(const k of 'LR')for(const i of sole[k]){mesh.getVertexPosition(i,v).applyMatrix4(mesh.matrixWorld);o[k].push([v.x/SCALE,(v.y-group.position.y)/SCALE,v.z/SCALE]);}return o;},
@@ -78,4 +78,4 @@ async function stage(opt={}){
 // 바닥에 1.5cm 안으로 닿아 있는 밑창 꼭짓점이 세계에서 움직인 빠르기(m/초). 닿은 장면이 이어진 길이도 센다.
 function skate(F,dt){const R={};for(const k of 'LR'){const sl=[],runs=[];let c=0;for(let i=1;i<F.length;i++){const A=F[i-1][k],B=F[i][k],V=[];for(let j=0;j<A.length;j++)if(A[j][1]<.015&&B[j][1]<.015)V.push(Math.hypot(B[j][0]-A[j][0],B[j][2]-A[j][2])/dt);
   if(V.length>=3){V.sort((x,y)=>x-y);sl.push(V[V.length>>1]);c++;}else if(c){runs.push(c);c=0;}}if(c)runs.push(c);R[k]={contact:sl.length,mean:sl.length?sl.reduce((x,y)=>x+y,0)/sl.length:Infinity,max:sl.length?Math.max(...sl):Infinity,runs};}return R;}
-module.exports={stage,skate,FILES,BODY,ROOT,SITE,SRC,SCALE,CAM};
+module.exports={stage,skate,modules,FILES,BODY,ROOT,SITE,SRC,SCALE,CAM};

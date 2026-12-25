@@ -18,7 +18,7 @@ if(typeof window==='undefined'||window.__STORYWORLD_EGO_SUMMON_R1157__)return;
 const REV='R1157-ego-summon-1',KEY='storyworld.r1157.egoSummon',BASE='hwando',F_EGO='egoSovereignR1046',F_PERSONA='personaHeroR1113';
 const DUR=7,CD=.7,EXT=7,MAX_EXT=3,MAX_LIVE=2,HERO_K=.35,OFF=1.4,LEASH=3.2,FOLLOW=7,SPEED=3.6,SKILL_GAP=.18,FADE=.35;
 const SH={ring:{path:'assets/r100/sig-aura-red.webp',w:160,h:160,n:12,fps:12},gate:{path:'assets/r100/sig-gather-red.webp',w:192,h:192,n:12,dur:.6}};
-const SLOTS=['q','r','w','e'],TIMERS=['attackCD','attackAnim','skillAnim','blinkCD','specialCD','invincible','parry','ego','egoCD','samong','samongCD','grazeGuard','counter'],SHARED=['upgrades','progressionR62'];
+const SLOTS=['q','r','w','e'],TIMERS=['attackCD','attackAnim','skillAnim','hurtAnim','dashAnim','ultimateAnim','blinkCD','specialCD','invincible','parry','ego','egoCD','samong','samongCD','grazeGuard','counter'],SHARED=['upgrades','progressionR62'];/* R1788: 자세 시계 셋도 몸마다(까닭은 R720) */
 const fin=Number.isFinite,clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const G=(f,d)=>{try{const v=f();return v===undefined?d:v;}catch(_){return d;}};
 const stats={summons:0,ends:0,cancels:0,chains:0,chainCapped:0,casts:{basic:0,q:0,w:0,e:0,r:0},hits:0,draws:0,refused:0,errors:0};let lastError=null;
@@ -116,15 +116,32 @@ function act(s,t){const b=player;const cd=b.attackCD;if(!(cd>0)&&typeof basicAtt
  if(t>=s.next){for(let i=0;i<SLOTS.length;i++){const k=SLOTS[(s.rot+i)%SLOTS.length];if(t<(s.cd[k]||0))continue;const ok=k==='q'?tryQ(b):trySlot(b,k);if(ok){stats.casts[k]++;s.cd[k]=t+CD;s.next=t+SKILL_GAP;s.rot=(s.rot+i+1)%SLOTS.length;break;}}}
  clampCD(b,t);}
 function walk(a,dx,dy){try{if(typeof moveActor==='function')moveActor(a,dx,dy,.27);else{a.x+=dx;a.y+=dy;}}catch(e){fail(e);}}
+/* R2180: 적에게 사거리만큼 다가가 멈출 자리가 조종 영웅 몸 위면(적이 건너편일 때) 두 몸이 포개진 채 7초를 싸웠다.
+   비스듬한 화면이라 (x-y)가 좌우, (x+y)/2 가 앞뒤다 → 화면에서 몸 폭(SIDE)이나 몸 키(DEEP)만큼 떨어지는 자리 가운데, 적까지 멈출 거리 안이면서 가장 가까운 곳으로 간다.
+   한 번 닿으면 더 안 움직인다(그 자리는 이미 안 가린다). 벽으로 다 막혔으면 null(예전 자리). */
+const SIDE=1.2,DEEP=1.6,ROOM=1.3,LEAD=.6,EDGE=1.04,covers=(x,y)=>Math.abs(x-y)<SIDE&&Math.abs(x+y)/2<DEEP,hid=(x,y)=>x+y<0&&covers(x,y);/* hid: 몹 바로 뒤라 몹 몸에 가림 */
+function aside(o,s,tg,stop,reach){let dx=s.x-tg.x,dy=s.y-tg.y;const d=Math.hypot(dx,dy),R=Math.min(d,stop),k=d>1e-6?R/d:0,go=s.go,way=(x,y)=>{const l=Math.hypot(x-s.x,y-s.y);let n=0;for(let i=1;i<=4;i++){const f=i/4;if(covers(s.x+(x-s.x)*f-o.x-(s.vx||0)*l*f/SPEED,s.y+(y-s.y)*f-o.y-(s.vy||0)*l*f/SPEED))n++;}return n*l*.5;},later=(x,y,l,w=1)=>covers((x-o.x-(s.vx||0)*l/SPEED)/w,(y-o.y-(s.vy||0)*l/SPEED)/w);/* 거기 닿을 때(l칸 뒤) 가리는가 */
+ /* 한 번 고른 자리는 거기까지 간다. 매 칸 다시 고르면 조종 영웅이 걸을 때 멈췄다 걷기를 되풀이한다 */
+ if(go&&go.tg===tg&&Math.hypot(go.x-tg.x,go.y-tg.y)<=reach&&!later(go.x,go.y,Math.hypot(go.x-s.x,go.y-s.y))&&Math.hypot(go.x-s.x,go.y-s.y)>.03)return go;s.go=null;
+ /* 이 적 때문에 한 번 비켜 섰으면 안 가리고 사거리 안인 동안 그대로 선다(멈출 거리로 다시 당겨 가지 않는다) */
+ if(s.side!==tg||d>reach)s.side=null;else if(!covers(s.x-o.x,s.y-o.y)&&!hid(dx,dy))return {x:s.x,y:s.y};
+ if(!covers(tg.x+dx*k-o.x,tg.y+dy*k-o.y))return null;
+ if(d<=reach&&!covers(s.x-o.x,s.y-o.y)&&!hid(dx,dy)){s.side=tg;return {x:s.x,y:s.y};}/* 이미 안 가리고 사거리 안 */
+ const a0=d>1e-6?Math.atan2(dy,dx):Math.atan2(s.oy,s.ox);
+ for(const w of [ROOM,EDGE]){let best=null,bd=Infinity;/* 넉넉한 자리 먼저, 없으면 겨우 안 가리는 자리. 조종 영웅이 .6초 뒤에 갈 자리도 되도록 피한다. 몹 그림은 넓어서(좌우 2.2) 몹 앞쪽(화면 아래)을 조금 더 좋아한다 */
+  for(let m=0;m<=6;m++){const r=reach-.01-(reach-stop*.4)*m/6;for(let i=0;i<=48;i++)for(const q of i?[1,-1]:[1]){const a=a0+q*i*Math.PI/48,x=tg.x+Math.cos(a)*r,y=tg.y+Math.sin(a)*r,c=Math.hypot(x-s.x,y-s.y)+(hid((x-tg.x)/EDGE,(y-tg.y)/EDGE)?9:0)+way(x,y)+(x+y<tg.x+tg.y&&Math.abs(x-y-tg.x+tg.y)<2.2?1:0)+(Math.hypot(x-o.x-s.ox-(s.vx||0)*LEAD,y-o.y-s.oy-(s.vy||0)*LEAD)>LEASH-.05?1:0)+(covers(x-o.x-(s.vx||0)*LEAD,y-o.y-(s.vy||0)*LEAD)?2:0);if(c<bd-1e-9&&!covers((x-o.x)/w,(y-o.y)/w)&&!G(()=>wallAt(x,y,.3),false)){bd=c;best={x,y,tg};}}}
+  if(best&&(bd<(w===EDGE?Infinity:9))){s.side=tg;const ax=best.x-o.x,ay=best.y-o.y,al=Math.hypot(ax,ay),ol=Math.hypot(s.ox,s.oy);if(al>.1){s.ox=ax/al*ol;s.oy=ay/al*ol;}return s.go=best;}}
+ return null;}
 function stepOne(s,t,dt){const o=s.owner,b=s.body;if(!b)return;
  if(fin(b.x)&&fin(b.y)&&Math.hypot(b.x-s.x,b.y-s.y)<6){s.x=b.x;s.y=b.y;}
  if(Math.hypot(s.x-o.x,s.y-o.y)>FOLLOW){const p=spot(o,Math.atan2(s.oy,s.ox));s.x=p.x;s.y=p.y;s.born=t;}
  const h=G(()=>HEROES[s.hero],{})||{},range=+h.range||3,melee=!!(h.melee||h.type==='blade'||h.type==='heavy'),an={x:o.x+s.ox,y:o.y+s.oy};
+ if(dt>0){const k=.4;if(fin(s.lx)){s.vx=(s.vx||0)*(1-k)+(o.x-s.lx)/dt*k;s.vy=(s.vy||0)*(1-k)+(o.y-s.ly)/dt*k;if(Math.hypot(s.vx,s.vy)>9)s.vx=s.vy=0;/* 순간이동 */}s.lx=o.x;s.ly=o.y;}
  let tg=null,best=Infinity;for(const e of foes()){if(Math.hypot(e.x-an.x,e.y-an.y)>LEASH+range)continue;const d=Math.hypot(e.x-s.x,e.y-s.y);if(d<best){best=d;tg=e;}}
- let gx=an.x,gy=an.y,stop=.12;if(tg){gx=tg.x;gy=tg.y;stop=melee?Math.min(range*.8,1.4):range*.9;}
+ let gx=an.x,gy=an.y,stop=.12;if(tg){gx=tg.x;gy=tg.y;stop=melee?Math.min(range*.8,1.4):range*.9;const p=aside(o,s,tg,stop,Math.max(stop,melee?Math.min(range*.95,1.9):range*.95));if(p){gx=p.x;gy=p.y;stop=.02;}}
  const px=s.x,py=s.y,dx=gx-s.x,dy=gy-s.y,d=Math.hypot(dx,dy);if(d>stop+1e-6&&dt>0){const k=Math.min(SPEED*dt,d-stop)/d;walk(s,dx*k,dy*k);}
  const lx=s.x-an.x,ly=s.y-an.y,l=Math.hypot(lx,ly);if(l>LEASH&&dt>0){const k=Math.min(SPEED*dt*1.5,l-LEASH)/l;walk(s,-lx*k,-ly*k);}
- const mx=s.x-px,my=s.y-py,ml=Math.hypot(mx,my),moved=ml>1e-4;b.x=s.x;b.y=s.y;b.moving=moved;b.moveVX150=moved?mx/ml:0;b.moveVY150=moved?my/ml:0;
+ const mx=s.x-px,my=s.y-py,ml=Math.hypot(mx,my),moved=ml>Math.max(1e-4,SPEED*dt*.05);/* R1691: 벽에 비스듬히 밀려 거의 안 움직이면 선 자세(제자리걸음 막기) */b.x=s.x;b.y=s.y;b.moving=moved;b.moveVX150=moved?mx/ml:0;b.moveVY150=moved?my/ml:0;
  for(const k of TIMERS)b[k]=Math.max(0,(+b[k]||0)-dt);clampCD(b,t);
  if(moved&&!tg&&!(b.attackAnim>0)&&!(b.skillAnim>0)&&typeof facing==='function')b.direction=G(()=>facing(mx,my),b.direction);
  if(tg)as(s,()=>act(s,t));

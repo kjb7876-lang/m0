@@ -10,7 +10,7 @@
 //  끄기: localStorage storyworld.r1139.egoPolish = {"on":false}. 새 저장 필드·키 없음. tick 은 직접 감싸지 않고 __STORYWORLD_POST_HOOKS__.register 로.
 (()=>{'use strict';
 if(typeof window==='undefined'||window.__STORYWORLD_EGO_POLISH_R1139__)return;
-const REV='R1139-ego-polish-1',KEY='storyworld.r1139.egoPolish';
+const REV='R1139-ego-polish-2',KEY='storyworld.r1139.egoPolish';
 const fin=Number.isFinite,clamp=(v,a,b)=>fin(v)?Math.min(b,Math.max(a,v)):a;
 let on=true;try{const v=JSON.parse(localStorage.getItem(KEY)||'null');if(v&&v.on===false)on=false;}catch(_){}
 const stats={shots:0,cloneAura:0,recolored:0,baked:0,textLift:0,frames:0,errors:0};let lastError=null;
@@ -31,10 +31,15 @@ const AURA=/\/sig-(?:aura|gather)-[a-z]+\.webp|\/r1027\/barrier\.webp|fx-c4-grou
 const isCloneInk=f=>typeof f==='string'&&INK.test(f);
 const isAura=p=>typeof p==='string'&&AURA.test(p);
 const srcOf=c=>G(()=>String(c.sourcePath||''),'');
-function cleanClones(cmds){if(!Array.isArray(cmds))return 0;let n=0;for(const c of cmds){if(!c||c.kind!=='image'||c.egoCloneAuraR1139)continue;const f=c.style?.filter;if(!isCloneInk(f))continue;
+// R1788: 무한생존 배치 영웅의 것에는 이름이 적혀 있다 — EGO 것만 고른다(조종하는 EGO 의 것은 이름이 없다: own)
+const placed=()=>on&&G(()=>window.__STORYWORLD_HERO_DEFENSE_R720__.has('ego')===true,false),allied=(c,own)=>{const h=c.r720Hero||c.owner?.r720Hero;return h?h!=='ego':!own;};
+// 다시 구운 사본의 이름에는 옛 금·은 값(255.198.72)이 남아 있다 → 먹빛(R1095)이 그 이름을 읽고 금빛에 맞춘 필터를 또 얹으면 언주가 형광 분홍이 된다. 이 사본은 그대로 두라고 알리고, 먼저 입힌 색은 걷게 한다
+let told=false;const inkFx=()=>{const I=window.__STORYWORLD_INK_FX_R1095__;if(I&&!told){told=true;I.register?.(/^r1139:ego:/,'keep');}return I;};
+function cleanClones(cmds,own=true){if(!Array.isArray(cmds))return 0;let n=0;for(const c of cmds){if(!c||c.kind!=='image'||c.egoCloneAuraR1139||allied(c,own))continue;const f=c.style?.filter;if(!isCloneInk(f))continue;
   const s=srcOf(c);if(!(isAura(s)||(HALO.test(s)&&INK_SHADOW.test(f))))continue;if(!(+(c.style.globalAlpha??1)>0))continue;c.style={...c.style,globalAlpha:0};c.egoCloneAuraR1139=true;n++;}return n;}
 // ---- ③ 환도 은·금 → EGO 언주·흰(순수 계산) ----
-const HW_FX=/^r106fx:[a-z0-9-]+:(?:214\.222\.234:255\.198\.72|255\.198\.72:214\.222\.234)$/;
+// R2062: 환도 기술 셋(R348 W, R590 Q, R975 일섬)은 은·흰 짝(214,222,234·244,248,255)과 금·연금 짝(255,198,72·255,232,170)으로 굽는데 빠져 있어, EGO 가 써도 환도 금빛 별이 났다.
+const HW_FX=/^r106fx:[a-z0-9-]+:(?:214\.222\.234:(?:255\.198\.72|244\.248\.255)|255\.198\.72:(?:214\.222\.234|255\.232\.170))$/;
 const isHwandoFx=p=>typeof p==='string'&&HW_FX.test(p);
 const VERMILION=Object.freeze([222,58,42]),PAPER=Object.freeze([243,238,226]);
 // 화소 하나: 채도가 높을수록(금) 언주, 낮을수록(은·흰) 종이 흰색. 명도 차례는 그대로.
@@ -48,9 +53,9 @@ function bake(im){if(!im||typeof document==='undefined')return null;if(baked.has
    cv.naturalWidth=w;cv.naturalHeight=h;const tag=G(()=>im.__storyworldStaticTint,null),p='r1139:ego:'+String(tag?.path||'fx');
    try{Object.defineProperty(cv,'__storyworldStaticTint',{value:Object.freeze({path:p,immutable:true,r106:true,r1139:true})});}catch(_){}out=cv;stats.baked++;}}catch(e){fail(e);out=null;}
  baked.set(im,out);return out;}
-function recolorIn(cmds){if(!Array.isArray(cmds))return 0;let n=0;for(const c of cmds){if(!c||c.kind!=='image'||c.egoTintR1139)continue;const s=srcOf(c);if(!isHwandoFx(s))continue;if(isCloneInk(c.style?.filter))continue;
-  const cv=bake(c.image);if(!cv)continue;c.image=cv;c.sourcePath='r1139:ego:'+s;if(c.immutableTint)c.immutableTint=cv.__storyworldStaticTint;c.egoTintR1139=true;n++;}return n;}
-function process(cmds){if(!active()||!Array.isArray(cmds))return 0;stats.frames++;const a=cleanClones(cmds),b=recolorIn(cmds);stats.cloneAura+=a;stats.recolored+=b;return a+b;}
+function recolorIn(cmds,own=true){if(!Array.isArray(cmds))return 0;let n=0;for(const c of cmds){if(!c||c.kind!=='image'||c.egoTintR1139||allied(c,own))continue;const s=srcOf(c);if(!isHwandoFx(s))continue;if(isCloneInk(c.style?.filter))continue;
+  const cv=bake(c.image);if(!cv)continue;c.image=cv;c.sourcePath='r1139:ego:'+s;if(c.immutableTint)c.immutableTint=cv.__storyworldStaticTint;c.egoTintR1139=true;n++;inkFx()?.swapped?.(c);}return n;}
+function process(cmds){const own=active();if(!Array.isArray(cmds)||!(own||placed()))return 0;stats.frames++;const a=cleanClones(cmds,own),b=recolorIn(cmds,own);stats.cloneAura+=a;stats.recolored+=b;return a+b;}
 // ---- ④ 협주 기술 이름 글자(순수 계산) ----
 const LIFT=.3,LIFT_MAX=3,LIFT_WINDOW=.6;
 function textLift(k){k=Math.floor(+k);if(!(k>0))return 0;return Math.min(LIFT_MAX,k)*LIFT;}

@@ -1,0 +1,62 @@
+// R2061 영웅 어깨 빛(hero-spirit-light-batch) — 몸이 돌아도 늘 화면 왼쪽 어깨 옆에 떠 있고, 판이 카메라를 똑바로 보는가(Node, 그래픽 없음).
+//  빛 네모는 공용 3D 영웅(R1302)이 '그 장면을 그리기 시작할 때의 몸 방향'으로 꼭짓점을 적는다. 그 뒤 얼굴 방향(R1314)과 새 몸(R1600)이 몸을 더 돌리면
+//  네모도 몸에 붙어 같이 돌았다 → 달릴 때 ±15°, 때릴 때 80° 까지 어긋나 빛이 얼굴 앞으로 밀려오고(EGO 연타: 머리에서 가로 2cm) 옆으로 선 판이 되어 실처럼 보였다.
+//  진짜 R1302 의 빛 글(파일에서 그 부분을 그대로 잘라 실행)과 진짜 hero-motion 을 게임과 같은 차례로 돌리고, 그려지는 꼭짓점을 세계 좌표로 읽는다.
+//  ① 여덟 방향·멈춤·달리기 ② 때리는 동안 ③ 돌지 않으면 예전과 똑같은 자리 ④ 경계값(각도 넘김·배율·먼 자리·여러 번 그리기·새로 적지 않은 장면·다른 카메라·웅크린 머리) ⑤ 카메라가 없거나 빛이 꺼졌을 때, 예전 몸
+//  three 는 빌드된 site 것을 쓴다(먼저 python3 scripts/build-r96.py). SW_SRC=폴더 로 고치기 전 hero-motion-r1600.js 를 넣어 견줄 수 있다.
+const fs=require('fs'),path=require('path'),vm=require('vm'),{pathToFileURL}=require('url');const R=path.join(__dirname,'..','..');
+let fail=0,n=0;const ok=(c,m,x)=>{n++;console.log((c?'ok  ':'FAIL')+' '+m+(x===undefined?'':' '+JSON.stringify(x)));if(!c)fail++;};const rd=p=>{try{return fs.readFileSync(path.join(R,p));}catch(_){return null;}};
+const buf=b=>b.buffer.slice(b.byteOffset,b.byteOffset+b.length),{abs,max,min,PI,hypot}=Math,clamp=(v,a,b)=>max(a,min(b,v)),run=(src,g)=>vm.runInNewContext(String(src),g);
+const box=(x={})=>{const w={console,Math,Date,Map,WeakMap,WeakSet,Set,Object,Number,String,JSON,Promise,Error,Array,Float32Array,Float64Array,Int8Array,Int16Array,Uint8Array,Uint16Array,Uint32Array,DataView,ArrayBuffer,TextDecoder,Symbol,RegExp,isFinite,NaN,Infinity,...x};w.window=w;return w;};
+(async()=>{
+ok(String(fs.readFileSync(path.join(R,'../.github/workflows/pages.yml'))).includes('qa/r2061/r2061-light-cpu-check.cjs'),'배포 검사 목록에 있음');
+const T=await import(pathToFileURL(path.join(R,'hospital-three-pc/site/vendor/three/build/three.module.js')).href);
+const [rigSrc,lookSrc]=['hero-rig-r1600.js','hero-look-r1600.js'].map(f=>rd('client-source/'+f)),motSrc=process.env.SW_SRC?fs.readFileSync(path.join(process.env.SW_SRC,'hero-motion-r1600.js')):rd('client-source/hero-motion-r1600.js');
+const base=String(rd('client-source/hwando-3d-r1302.js')),a0=base.indexOf('const SPIRIT_ATLAS='),b0=base.indexOf('// 먹 테두리(뒤집은 껍질)');ok(a0>0&&b0>a0,'R1302 의 빛 글을 그대로 찾음');
+const surface=()=>({width:0,height:0,getContext:()=>({drawImage(){},globalAlpha:1})}),LB=box({HOST_LAYER:2,document:{createElement:surface},readyImage:p=>({image:/orb/.test(p)?{width:64,height:64}:{width:768,height:288}})});run(base.slice(a0,b0)+';window.LIGHT={makeSpirit,updateSpirit,SPIRIT_SHAPE};',LB);const {makeSpirit,updateSpirit,SPIRIT_SHAPE}=LB.LIGHT;
+const bin=id=>buf(rd(`runtime-text/assets/r1600/${id}-motion.bin`)),g0=box();run(rigSrc,g0);const RIG=g0.__STORYWORLD_HERO_RIG_R1600__;
+const raw=(id,tag='-body-r1600')=>{const d=RIG.readMotion(bin(id)).def,B=d.names.map((nm,i)=>{const b=new T.Bone();b.name=nm;b.position.fromArray(d.t[i]);if(d.q)b.quaternion.fromArray(d.q[i]);return b;}),root=new T.Group();d.parents.forEach((p,i)=>(p<0?root:B[p]).add(B[i]));root.updateMatrixWorld(true);const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(new Float32Array([0,0,0,.1,0,0,0,.1,0]),3));g.setAttribute('normal',new T.BufferAttribute(new Float32Array([0,0,1,0,0,1,0,0,1]),3));g.setIndex([0,1,2]);g.setAttribute('skinIndex',new T.BufferAttribute(new Uint16Array(12),4));g.setAttribute('skinWeight',new T.BufferAttribute(new Float32Array([1,0,0,0,1,0,0,0,1,0,0,0]),4));const s=new T.SkinnedMesh(g,new T.MeshStandardMaterial({name:'body'}));s.name=id+tag;root.add(s);s.bind(new T.Skeleton(B));s.layers.set(2);return{root,B:Object.fromEntries(B.map(b=>[b.name,b])),rest:B.map(b=>[b,b.position.clone(),b.quaternion.clone()])};};
+const KEYOF={persona:'lauren',ego:'hwando'},ids=['ego','persona','slayer','seoha','neon','michaela','lauren','hunter'].filter(id=>rd(`runtime-text/assets/r1600/${id}-motion.bin`));ok(ids.length===8,'새 몸 영웅 여덟',ids);
+// 게임 카메라: 45도로 돌아서서 30도 내려다봄
+const camera=(yaw=PI/4,pitch=PI/6)=>{const c=new T.PerspectiveCamera(30,1.6,.1,200);c.position.set(Math.sin(yaw)*Math.cos(pitch)*40,Math.sin(pitch)*40,Math.cos(yaw)*Math.cos(pitch)*40);c.lookAt(0,0,0);c.updateMatrixWorld(true);return c;};
+// 한 영웅을 게임과 같은 차례로: R1302(예전 자세·예전 방향 → 빛을 적음) → R1314(방향을 고침) → R1600(새 자세, 새 방향)
+async function stage(id,o={}){const k=o.k??.83,at=o.at||[5,7],scene=new T.Scene(),W=1280,H=720,tile=64,cam=o.cam===null?undefined:o.cam||camera(),projection={tile,zoom:1,width:W,height:H,camX:0,camY:0,worldToScreen:(x,y,h=0)=>({x:(x-y)*tile+W/2,y:(x+y)*tile*.5+H*.52-h*tile})},hero=KEYOF[id]||id;
+ const w=box({requestAnimationFrame(){return 0;},setInterval(){return 0;},performance:{now:()=>w.time*1000},Response:globalThis.Response,location:{search:''},localStorage:{getItem:()=>null,setItem(){}},time:1,room:{id:'dist00',enemies:[]},settings:{},HEROES:{[hero]:{interval:.5}},player:{hero,x:at[0],y:at[1],hp:100,moving:false,attackAnim:0,attackCD:0,skillAnim:0,specialCD:0,blinkCD:0,dashAnim:0,hurtAnim:0,storyWER:{ready:{}}}});
+ w.fetch=async u=>{const d=rd('runtime-text/'+String(u).replace(/^.*?assets\//,'assets/').replace(/[?#].*$/,''));return{ok:!!d,status:d?200:404,url:String(u),arrayBuffer:async()=>buf(d)};};const three={scene,T,projection,camera:cam,commands:{render(){}}};w.__STORYWORLD_PHASE1__={controller:{state:{three}}};let sw=null,shots=0,bow=null;w.__STORYWORLD_HIT_SYNC_R1552__={swing:()=>sw};w.__STORYWORLD_HUNTER_CYCLE_R1364__={inspect:()=>({lead:bow})};/* 활 영웅만 활 순환이 '당긴 순간'을 알려 준다 */
+ for(const s of [rigSrc,lookSrc,motSrc])run(s,w);await(await w.fetch(`assets/r1305/${id}-3d.glb`)).arrayBuffer();const HM=w.__STORYWORLD_HERO_R1600__,body=raw(id,o.tag),g=new T.Group();g.name=`r1305-${id}-3d-shared`;body.root.name=`r1305-${id}-3d-model`;g.add(body.root);scene.add(g);g.scale.setScalar(k);makeSpirit(T,g,body.root,id);const L=g.children.find(q=>q.name==='hero-spirit-light-batch'),Hd=body.B.Head,LC=o.writer||cam||camera();
+ const S={HM,w,g,L,three,body,k,sway:.10,old:0/* 예전 자세의 머리가 내려온 깊이 m */,act:'idle',atk:-1,
+  strike(){if(id==='hunter')bow={shots:++shots,req:w.time,rel:w.time+.16};else sw={at:w.time,lead:.16,cd:.48,hero:undefined,hitAt:NaN};},
+  // 머리와 빛 가운데를 카메라의 오른쪽·위·앞(카메라 쪽) 축으로 읽는다. 단위는 모델 m, 머리 높이는 R1302 가 하는 대로 1.02~1.75 로 자른다
+  read(c=three.camera||LC){g.updateMatrixWorld(true);const P=L.geometry.attributes.position,q=[0,1,2,3].map(i=>new T.Vector3().fromBufferAttribute(P,i).applyMatrix4(L.matrixWorld)),mid=q.reduce((s,v)=>s.add(v),new T.Vector3()).multiplyScalar(.25),h=Hd.getWorldPosition(new T.Vector3());g.worldToLocal(h);h.y=clamp(h.y,1.02,1.75);g.localToWorld(h);
+   const e=c.matrixWorld.elements,ax=[0,4,8].map(i=>new T.Vector3(e[i],e[i+1],e[i+2])),d=mid.clone().sub(h).multiplyScalar(1/k),nrm=q[1].clone().sub(q[0]).cross(q[3].clone().sub(q[0])).normalize(),xs=q.map(v=>v.clone().sub(h).dot(ax[0])/k);return{x:d.dot(ax[0]),y:d.dot(ax[1]),z:d.dot(ax[2]),cos:nrm.dot(ax[2]),in:min(...xs.map(abs))*(max(...xs)*min(...xs)<0?0:1)};},
+  // was = R1302 가 적은 순간의 자리(기준), now = 실제로 그려지는 자리
+  frame(aim,late=0,{write=true,times=1,dt=1/60}={}){w.time+=dt;if(write){g.rotation.y=aim+late;for(const [b,p,r] of body.rest){b.position.copy(p);b.quaternion.copy(r);}body.B.Pelvis.position.y-=S.old;body.B.Head.position.x+=S.sway*Math.sin(w.time*5)*.5;body.B.Head.position.z+=S.sway;g.position.set(w.player.x,.1,w.player.y);
+     const keep=[L.position.clone(),L.quaternion.clone()];g.updateMatrixWorld(true);if(o.light!==false)updateSpirit(T,g,LC,w.player,w.time,1,S.act,S.atk);L.position.set(0,0,0);L.quaternion.identity();S.was=S.read(LC);L.position.copy(keep[0]);L.quaternion.copy(keep[1]);}
+   g.rotation.y=aim;g.updateMatrixWorld(true);let out;for(let i=0;i<times;i++){scene.onBeforeRender(null,scene,three.camera,null);out=S.read();}return out;}};
+ return S;}
+const gap=(a,b)=>max(abs(a.x-b.x),abs(a.y-b.y),abs(a.z-b.z)),deg=PI/180,r3=v=>+v.toFixed(3),FACE=.12;/* 머리 가운데에서 옆으로 12cm 까지는 얼굴·두건 */
+// 장면마다 셋을 잰다: 적힌 자리와의 차이, 판이 카메라를 보는 정도, 얼굴 쪽 가장자리까지의 거리
+const watch=()=>{const m={far:0,cos:1,in:9,frames:0,face:0};return{m,see(q,was){m.frames++;m.far=max(m.far,gap(q,was));m.cos=min(m.cos,q.cos);m.in=min(m.in,q.in);if(q.in<FACE)m.face++;}};};
+
+// ── ① 여덟 방향, 멈춤·달리기. 공용 3D 영웅의 방향은 실제 게임처럼 15~20도 늦게 따라온다
+for(const id of ids){const s=await stage(id),c=watch();for(let i=0;i<20;i++)s.frame(0);for(let d=0;d<8;d++)for(const go of [false,true])for(let i=0;i<14;i++){s.w.player.moving=go;const aim=d*PI/4,late=(go?20:14)*deg*(i%2?1:-1)*(d%2?1:-1);if(go){s.w.player.x+=Math.sin(aim)*.06;s.w.player.y+=Math.cos(aim)*.06;}c.see(s.frame(aim,late),s.was);}
+ ok(c.m.far<.01&&c.m.cos>.999&&c.m.face===0&&s.HM.inspect().errors===0,`${id}: 여덟 방향으로 서고 달려도 빛이 어깨 옆 그 자리 [적힌 자리와의 차이 m, 카메라를 보는 정도, 얼굴 쪽 가장자리 m, 얼굴을 덮은 장면/전체]`,[r3(c.m.far),r3(c.m.cos),r3(c.m.in),c.m.face+'/'+c.m.frames]);}
+// ── ② 때리는 동안: 공용 3D 영웅의 방향이 80도까지 어긋난 채로 연타 여섯 번
+for(const id of ids){const s=await stage(id),c=watch();for(let i=0;i<20;i++)s.frame(.8);s.act='attack';let hop=0,p=null;for(let k=0;k<6;k++){s.strike();for(let i=0;i<29;i++){s.atk=i/60;const late=80*deg*Math.sin((k*29+i)/11),q=s.frame(.8,late);c.see(q,s.was);if(p)hop=max(hop,gap(q,p));p=q;}}
+ ok(c.m.far<.01&&c.m.cos>.999&&c.m.face===0&&hop<.03&&s.HM.inspect().events.attack===6,`${id}: 때리는 동안에도 얼굴 앞으로 오지 않고 옆으로 서지 않음 [차이, 보는 정도, 가장자리, 얼굴을 덮은 장면/전체, 한 장면에 움직인 거리]`,[r3(c.m.far),r3(c.m.cos),r3(c.m.in),c.m.face+'/'+c.m.frames,r3(hop)]);}
+// ── ③ 몸이 더 돌지 않은 장면은 예전 식(새 머리 - 예전 머리)과 똑같은 자리
+{let far=0,turn=0;for(const id of ids){const s=await stage(id);for(let i=0;i<24;i++){const q=s.frame(1.1),h=s.body.B.Head.getWorldPosition(new T.Vector3());s.g.worldToLocal(h);far=max(far,gap(q,s.was));turn=max(turn,abs(s.L.rotation.x),abs(s.L.rotation.y),abs(s.L.rotation.z));}}ok(far<.002&&turn<1e-3,'방향이 맞아 있으면 빛 자리는 예전 그대로(돌리지 않음) [차이 m, 돌린 각]',[+far.toFixed(4),+turn.toFixed(5)]);}
+// ── ④ 경계값
+{const s=await stage('ego'),c=watch();for(const aim of [PI-.05,-PI+.05,7.1,-9.4,3*PI,0])for(const late of [170,-170,180,-90,1])for(let i=0;i<4;i++)c.see(s.frame(aim,late*deg),s.was);ok(c.m.far<.01&&c.m.cos>.999&&c.m.face===0,'각도가 한 바퀴를 넘거나 정반대여도 그대로',[r3(c.m.far),r3(c.m.cos),r3(c.m.in)]);}
+{const got=[];for(const [k,at] of [[.55,[5,7]],[1.35,[5,7]],[.83,[188,143]],[.83,[-60,-90]]]){const s=await stage('ego',{k,at}),c=watch();for(let i=0;i<30;i++)c.see(s.frame(i*.21,.7*Math.sin(i)),s.was);got.push([r3(c.m.far),r3(c.m.cos),c.m.face]);}ok(got.every(v=>v[0]<.01&&v[1]>.999&&v[2]===0),'몸 크기가 다르거나 지도 끝에 서 있어도 그대로',got);}
+{const s=await stage('ego'),c=watch();for(let i=0;i<24;i++)c.see(s.frame(i*.3,.9,{times:3}),s.was);ok(c.m.far<.01&&c.m.cos>.999,'한 장면을 세 번 그려도 겹쳐 돌지 않음',[r3(c.m.far),r3(c.m.cos)]);}
+{const s=await stage('ego'),c=watch();for(let i=0;i<10;i++)s.frame(.4,.5);for(let i=0;i<30;i++)c.see(s.frame(.4+i*.1,0,{write:false}),s.was);ok(c.m.far<.01&&c.m.cos>.999,'빛을 새로 적지 않은 장면에서 몸만 돌아도 어깨 옆에 남음',[r3(c.m.far),r3(c.m.cos)]);}
+{const got=[];for(const [y,p] of [[10*deg,PI/6],[-120*deg,PI/6],[200*deg,.9],[PI/4,.05]]){const s=await stage('ego',{cam:camera(y,p)}),c=watch();for(let i=0;i<30;i++)c.see(s.frame(i*.21,.8*Math.sin(i)),s.was);got.push([r3(c.m.far),r3(c.m.cos),c.m.face]);}ok(got.every(v=>v[0]<.01&&v[1]>.999&&v[2]===0),'카메라가 어느 쪽에서 보든(영화 카메라) 그 카메라의 왼쪽 어깨 옆',got);}
+{const s=await stage('ego'),c=watch();s.old=.75;for(let i=0;i<30;i++)c.see(s.frame(.8,1.1),s.was);const h=s.body.B.Head.getWorldPosition(new T.Vector3());ok(c.m.far<.01&&c.m.cos>.999,'예전 자세가 웅크려 머리가 1.02m 아래로 내려가도 높이를 자른 만큼만 옮김',[r3(c.m.far),r3(c.m.cos),r3((h.y-.1)/s.k)]);}
+// ── ⑤ 카메라가 없을 때·빛이 꺼졌을 때·예전 몸
+{const s=await stage('ego',{cam:null});let bad=0;for(let i=0;i<20;i++){const q=s.frame(i*.2,.6);if(![q.x,q.y,q.z].every(Number.isFinite))bad++;}ok(bad===0&&s.HM.inspect().errors===0&&s.HM.inspect().actor?.id==='ego','카메라를 못 읽어도 오류 없이 새 몸이 섬',[bad,s.HM.inspect().lastError]);}
+{const s=await stage('ego',{light:false});for(let i=0;i<20;i++)s.frame(i*.2,.6);const v=[...s.L.position.toArray(),...s.L.quaternion.toArray()];ok(v.every(Number.isFinite)&&s.HM.inspect().errors===0&&s.L.visible===false,'빛이 아직 한 번도 적히지 않았으면(그림을 받는 중) 숫자가 깨지지 않음',v.map(r3));}
+{const s=await stage('ego',{tag:'-body'});let same=0;for(let i=0;i<12;i++){s.frame(i*.2,.6);if(s.L.position.length()===0&&s.L.quaternion.w===1)same++;}ok(same===12&&s.HM.inspect().actor===null,'새 몸이 아니면(예전 모델) 손대지 않음',same);}
+ok(Object.keys(SPIRIT_SHAPE).length>=10,'영웅마다 빛 모양 표가 있음',Object.keys(SPIRIT_SHAPE).length);
+console.log(fail?`실패 ${fail}/${n}`:`통과 ${n}/${n}`);process.exit(fail?1:0);
+})().catch(e=>{console.error(e);process.exit(1);});

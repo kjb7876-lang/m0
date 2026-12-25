@@ -1,0 +1,32 @@
+{
+"S": [
+"r96/runtime-text/assets/r1392/04-chip-altar-firewall/walk_side6.webp",
+0,
+6
+],
+"SA": [
+"r96/runtime-text/assets/r1392/04-chip-altar-firewall/atk_side6.webp",
+3,
+6
+],
+"F": [
+"r96/runtime-text/assets/r1392/04-chip-altar-firewall/walk_down6.webp",
+0,
+6
+],
+"FA": [
+"r96/runtime-text/assets/r1392/04-chip-altar-firewall/atk_down6.webp",
+3,
+6
+],
+"B": [
+"r96/runtime-text/assets/r1392/04-chip-altar-firewall/walk_up6.webp",
+0,
+6
+],
+"BA": [
+"r96/runtime-text/assets/r1392/04-chip-altar-firewall/atk_up6.webp",
+3,
+6
+]
+}

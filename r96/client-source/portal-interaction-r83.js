@@ -12,7 +12,9 @@
  const AUTO_DELAY=1.2,AUTO_RETRY=4,AUTO_WALK=1,JUMP=1.5;let sinceKey='',waitSince=0,lastDir='',autoAt=-1e9,lastPos=null,walked=0,lastZone='';
  function track(){if(!guide||!player){lastPos=null;walked=0;return;}const z=layer+':'+zone,p={x:player.x,y:player.y};
   const d=lastPos&&lastZone===z?Math.hypot(p.x-lastPos.x,p.y-lastPos.y):Infinity;lastPos=p;lastZone=z;
-  if(!(d<=JUMP))walked=0;else walked+=d;}
+  if(!(d<=JUMP)){walked=0;
+   // R2169: 포탈 위로 옮겨졌는데 옮겨지기 전 길이 남아 있으면 그 길로 되돌아갔다 와서 '걸어온 것'이 되어 저절로 건넜다 → 옛 길을 버리고 여기서 C 를 기다린다
+   if(d<Infinity&&route.length&&!command&&nearby())route=[];}else walked+=d;}
  function autoOn(){try{return localStorage.getItem('storyworld.guidePortalAuto')!=='0';}catch(_){return true;}}
  function autoDue(){return !!waitingKey&&autoOn()&&walked>=AUTO_WALK&&guide&&!modal&&!loading&&player?.hp>0&&time-waitSince>=AUTO_DELAY&&time-autoAt>=AUTO_RETRY;}
  function autoCross(direction){autoAt=time;walked=0;note('guide-auto-crosses',{direction});waitingKey='';sinceKey='';

@@ -10,7 +10,7 @@
 //     hit-center-r259 가 getTransform 으로 재므로 적중 이펙트도 바뀐 몸 가운데에 맞는다. 시트가 바뀐 첫 프레임만 명령을 다시 고친다.
 //  ② 타격감: 영웅 공격이 실제로 피해를 준 순간 그 몹이 0.12초 가로로 눌렸다 펴지고(최대 7%) 영웅 반대쪽으로 2px 밀린다(그림만).
 //  ③ 라우렌 창끝 보라 기운·네온 창끝 청록 기운(09:53 "네온 창끝도 청록색 기운 … 능력 막대기 느낌 강하게", 1.3배): 몸 그림 칸의 가장 위 불투명 점(창끝, 칸마다 한 번 재어 기억)에 보라 빛·불꽃 혀·솟는 불티를 그린다.
-//  맘몬 방(mammon*)·탑/인형(R193)·죽어 가는 몹은 크기를 새로 정하지 않는다. 판정·체력·피해·세이브는 바꾸지 않는다(그림만).
+//  탑/인형(R193)·죽어 가는 몹은 크기를 새로 정하지 않는다. 판정·체력·피해·세이브는 바꾸지 않는다(그림만).
 //  ④ 시선 3부류(X자·+자·둘 다) 이동·공격(거미류는 X자), ⑤ 이동 중 공격 때 발 딛기, ⑥ 헌터 공격 7프레임 좌·우 — 아래 설명.
 //  ⑦ 체력바·이름표(광폭화 보스는 머리 위로)·적 공격 예고 표시(기본 꺼짐, 설정 창 체크) — 아래 설명.
 //  ⑧ 사몽 레이저 십자가(사용자 11:49 "사몽 레이저에 닿아 소멸하는 적에게는 레이저 적중 시 플레이어 색에 맞는 십자가 이펙트가 적에게 생기고 소멸되게,
@@ -32,10 +32,11 @@ const FXSRC=/fx|effect|vfx|blood|pixel|glow|shadow|ring|halo|aura|mark|sigil|hex
 const srcOf=c=>String(c?.sourcePath||c?.image?.__path||c?.image?.src||'');
 // ---- 시트 대표 키: 같은 칸 크기로 자른 모든 칸의 불투명 높이(α>40) 중앙값 / 칸 높이, 머리 윗선(불투명 첫 줄)의 20% 분위 / 칸 높이 ----
 const SHEET=new WeakMap();let scanCv=null,budget=4,budgetT=-1;
+const AHEAD=()=>window.__STORYWORLD_DECODE_AHEAD_R1714__,canRead=im=>{const A=AHEAD();return !A?.ready||A.ready(im);},readTo=(g,...a)=>{const A=AHEAD();if(A?.read)A.read(g,...a);else g.drawImage(...a);};/* R1718: 아직 안 풀린 그림은 뒤에서 풀릴 때까지 '아직 모름'으로 지나간다 */
 function sheetInfo(im,sr){if(!im)return null;let m=SHEET.get(im);if(!m){m=new Map();SHEET.set(im,m);}const W=im.naturalWidth||im.width,H=im.naturalHeight||im.height;if(!W||!H)return null;
- const cw=sr?Math.round(sr[2]):W,ch=sr?Math.round(sr[3]):H,key=cw+'x'+ch;if(m.has(key))return m.get(key);if(budget<=0)return null;budget--;
+ const cw=sr?Math.round(sr[2]):W,ch=sr?Math.round(sr[3]):H,key=cw+'x'+ch;if(m.has(key))return m.get(key);if(budget<=0||!canRead(im))return null;budget--;
  let v=null;try{const cols=Math.max(1,Math.floor(W/cw)),rows=Math.max(1,Math.floor(H/ch)),N=48;scanCv??=document.createElement('canvas');scanCv.width=N;scanCv.height=N;const g=scanCv.getContext('2d',{willReadFrequently:true});const hs=[],tops=[];
-  for(let r=0;r<rows&&hs.length<48;r++)for(let c=0;c<cols&&hs.length<48;c++){g.clearRect(0,0,N,N);g.drawImage(im,c*cw,r*ch,cw,ch,0,0,N,N);const d=g.getImageData(0,0,N,N).data;let top=-1,bot=-1;
+  for(let r=0;r<rows&&hs.length<48;r++)for(let c=0;c<cols&&hs.length<48;c++){g.clearRect(0,0,N,N);readTo(g,im,c*cw,r*ch,cw,ch,0,0,N,N);const d=g.getImageData(0,0,N,N).data;let top=-1,bot=-1;
    for(let y=0;y<N;y++){let n=0;for(let x=0;x<N;x++)if(d[(y*N+x)*4+3]>40)n++;if(n>=1){if(top<0)top=y;bot=y;}}if(top>=0){hs.push((bot+1-top)/N);tops.push(top/N);}}
   hs.sort((a,b)=>a-b);tops.sort((a,b)=>a-b);if(hs.length)v={h:hs[hs.length>>1],top:tops[Math.floor((tops.length-1)*.2)]};stats.sheets++;}catch(e){fail(e);}
  m.set(key,v);return v;}
@@ -48,7 +49,7 @@ function enr(e){if(!e?.r205Enraged||!(e.hp>0))return false;const t=T();if(t!==en
 function band(e){const K=enr(e)?(+R205()?.constants?.ENRAGE_SIZE||2):1,b=major(e)?BANDS.boss:(e.midboss||e.wardChampionR81===true||/^중간보스\s*·/.test(String(e.name||'')))?BANDS.mid:/우두머리/.test(String(e.name||''))?BANDS.leader:BANDS.normal;return K===1?b:[b[0]*K,b[1]*K];}
 // R463(7대죄 보스 한 크기): sin-boss-art-r463 가 그 보스 그림 무리의 '보이는 키'(원본 px)와 한 점짜리 띠를 주면 시트 중앙값 대신 그것으로 맞춘다 — 대기·공격·자세가 바뀌어도 키가 튀지 않는다.
 const lock463=(e,b)=>{try{return window.__STORYWORLD_SIN_BOSS_ART_R463__?.sizeLock?.(e,b,enr(e)?(+R205()?.constants?.ENRAGE_SIZE||2):1)||null;}catch(_){return null;}};
-function excluded(e){try{const id=String(room?.id||'');if(/mammon/i.test(id)||e.mammon||e.mammonR||/mammon/i.test(String(e.nativeId||'')))return true;}catch(_){}return !!(e.samongDollR193||e.dollR193||e.towerR193||e.r193Doll||e.r193Tower||e.r170Tower||e.r75Tower||e.r251Circle||e.prop||e.object);}
+function excluded(e){return !!(e.samongDollR193||e.dollR193||e.towerR193||e.r193Doll||e.r193Tower||e.r170Tower||e.r75Tower||e.r251Circle||e.prop||e.object);}
 const ST=new WeakMap();// e -> {s, nat, hitAt, kx, barOff, barAt}
 function stOf(e){let s=ST.get(e);if(!s)ST.set(e,s={s:1,nat:0,hitAt:-9,kx:0});return s;}
 function bodyCmd(cmds,st){let best=null,bh=0;for(let i=st;i<cmds.length;i++){const c=cmds[i];if(c?.kind!=='image'||c.owner?.kind!=='enemy'||!c.points)continue;if(FXSRC.test(srcOf(c)))continue;const hh=Math.abs(c.points[3][1]-c.points[0][1]);if(hh>bh){bh=hh;best=c;}}return best;}
@@ -94,7 +95,7 @@ function post(e,C,st,fx,fy,SXe,SYe,SXs,SYs,teleOff,headBar,s){
   for(let i=st;i<C.length;i++){const c=C[i];if(c?.kind==='text'&&c.text===e.name&&Array.isArray(c.point))c.point=[c.point[0],ny];}stats.headBars=(stats.headBars||0)+1;}}
 // R596(사용자 2026-11-10 "아래 이런 예고선이 아직도 나오는 문제"): 일반 몹 체력 줄(R90 '절제된 체력 표시' — 발밑에 2px 검붉은 가로 선)이 바닥 예고선처럼 읽혔다
 // R786(사용자 2026-11-11 "모든 것들 기본 체력바 발아래쪽에 둬 … 영웅처럼"): 기본은 모두 발 아래(feetBars:true) — 아래 머리 위 줄은 '{"feetBars":false}' 로만 다시 켠다.
-//  → 광폭화 보스에만 쓰던 머리 위 체력 줄을 일반 몹·중간 보스에도 쓴다(큰 보스의 평소 줄·탑·인형·맘몬은 그대로). 끄기 '{"mobBar":false}'.
+//  → 광폭화 보스에만 쓰던 머리 위 체력 줄을 일반 몹·중간 보스에도 쓴다(큰 보스의 평소 줄·탑·인형은 그대로). 끄기 '{"mobBar":false}'.
 function wantHeadBar(e,ex){if(prefs.feetBars||ex||!(e?.hp>0))return false;if(e.boss)return !!prefs.bossBar&&enr(e);return !!prefs.mobBar||!!prefs.bossBar&&enr(e);}
 if(typeof drawEnemy==='function'){const base=drawEnemy;drawEnemy=function(e,...a){
  const rec=typeof ctx==='object'?ctx:null,cmds=Array.isArray(rec?.commands)?rec.commands:null;
@@ -126,8 +127,8 @@ if(typeof hitEnemy==='function'){const base=hitEnemy;hitEnemy=function(e,amount,
  try{if(prefs.punch&&e&&old>e.hp&&!(source&&source.friendly===false)&&typeof project==='function'&&typeof player==='object'&&player){const s=stOf(e);if(T()-s.hitAt>.09){s.hitAt=T();const a=project(player.x,player.y),b=project(e.x,e.y);s.kx=Math.sign(b.x-a.x||1)*2;stats.punches++;}}}catch(err){fail(err);}return r;};}
 // ---- 라우렌 창끝 보라 기운 ----
 const TIP=new WeakMap();
-function tipOf(im,sr){if(!im||!sr)return null;{const t=T();if(t!==budgetT){budgetT=t;budget=4;}}let m=TIP.get(im);if(!m){m=new Map();TIP.set(im,m);}const k=sr.map(Math.round).join(',');if(m.has(k))return m.get(k);if(budget<=0)return null;budget--;
- let v=null;try{const N=96,cw=sr[2],ch=sr[3],sc=N/Math.max(cw,ch),w=Math.max(1,Math.round(cw*sc)),h=Math.max(1,Math.round(ch*sc));scanCv??=document.createElement('canvas');scanCv.width=w;scanCv.height=h;const g=scanCv.getContext('2d',{willReadFrequently:true});g.clearRect(0,0,w,h);g.drawImage(im,sr[0],sr[1],cw,ch,0,0,w,h);const d=g.getImageData(0,0,w,h).data;
+function tipOf(im,sr){if(!im||!sr)return null;{const t=T();if(t!==budgetT){budgetT=t;budget=4;}}let m=TIP.get(im);if(!m){m=new Map();TIP.set(im,m);}const k=sr.map(Math.round).join(',');if(m.has(k))return m.get(k);if(budget<=0||!canRead(im))return null;budget--;
+ let v=null;try{const N=96,cw=sr[2],ch=sr[3],sc=N/Math.max(cw,ch),w=Math.max(1,Math.round(cw*sc)),h=Math.max(1,Math.round(ch*sc));scanCv??=document.createElement('canvas');scanCv.width=w;scanCv.height=h;const g=scanCv.getContext('2d',{willReadFrequently:true});g.clearRect(0,0,w,h);readTo(g,im,sr[0],sr[1],cw,ch,0,0,w,h);const d=g.getImageData(0,0,w,h).data;
   outer:for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(d[(y*w+x)*4+3]>60){v=[(x+.5)/w,(y+.5)/h];break outer;}}catch(e){fail(e);}m.set(k,v);return v;}
 const TIPS={lauren:{F:{a:[120,50,200],b:[214,170,255]},k:1},neon:{F:{a:[24,168,154],b:[184,255,240]},k:1.3,needR437:true}};/* R437: 네온은 칸마다 창끝 좌표가 있는 새 좌·우 공격 칸에서만(민트 #18A89A~#B8FFF0) */// 네온 창끝 기운은 창이 낮게 들린 칸에서 머리에 붙어 뺐다(R425 리뷰) — 칸마다 창끝 좌표가 생기면 다시 넣는다
 function laurenTip(rec,st,TP){const LP=TP.F,KK=TP.k;const S=window.__STORYWORLD_FX_SPRITES_R106__;if(!S?.draw)return;let best=null,bh=0;for(let i=st;i<rec.commands.length;i++){const c=rec.commands[i];if(c?.kind!=='image'||c.owner?.kind!=='hero'||!c.points)continue;if(FXSRC.test(srcOf(c)))continue;const hh=Math.abs(c.points[3][1]-c.points[0][1]);if(hh>bh){bh=hh;best=c;}}
@@ -264,7 +265,7 @@ function ahead(e,x0,y0,sx,sy,L,extra,p,t){let f=1;Q_BLK=null;const re=hurtR(e),r
 function standStill(e,x0,y0,q,t,key){e.x=x0;e.y=y0;e.moving=false;e.moveDX=0;e.moveDY=0;if(e.state==='move')e.state='idle';
  const p=typeof player==='object'?player:null;if(p&&typeof facing==='function'&&Math.hypot(p.x-x0,p.y-y0)<4.5){const f=facing(p.x-x0,p.y-y0);if(f==='left'||f==='right')e.direction=f;}
  if(!q.held){q.held=true;q.since=t;if(t-q.heldAt>1.5)q.first=t;stats[key]=(stats[key]||0)+1;}q.heldAt=t;const o=OWN.get(e);if(o)o.sp=0;return true;}
-const queued=(e,t)=>{const q=Q.get(e);return !!(q&&q.held&&t-q.last<.1);};/* 줄 서 있는 동안은 거미 X자 자리 기어가기(R441)도 쉰다: 밀릴 때마다 끊겨 떨려 보였다 */
+const queued=(e,t)=>{const q=Q.get(e);return !!(q&&q.held&&t-q.last<.1&&!window.__STORYWORLD_DEVICE_WAY_R1681__?.moves?.(e)/* 길 위의 장치에 밀려나거나 물러서는 동안은 붙잡지 않는다 */);};/* 줄 서 있는 동안은 거미 X자 자리 기어가기(R441)도 쉰다: 밀릴 때마다 끊겨 떨려 보였다 */
 /* R425-flow-10: 앞 몹이 '싸우는 줄'에 있는가 — 영웅 곁(2.6칸 안)에서 치는 중이거나 다음 공격을 기다리는(쿨다운·쉼) 근접 몹, 또는 그런 몹 뒤에 줄 선 몹(0.5초 안에 확인된 것).
    이런 줄에서는 6초가 지나도 밀고 들어가지 않는다: 밀고 들어가면 앞 몹 간격 안에 걸렸다가 되밀려 나와 작은 고리를 그렸다(dist01 서 있는 싸움, 난수 7, 6.5~8초).
    공격도 쿨다운도 없이 서 있기만 하는 앞 몹(굳은 몹)은 싸우는 줄이 아니다 → 예전처럼 6초 뒤 밀고 들어간다(쫓다 굳는 일 없게). */
@@ -406,10 +407,12 @@ if(typeof tick==='function'&&typeof moveActor==='function'){const base=tick;tick
 //  나가도록 — 지금은 공격 모션으로 이동하는 게 있어서 그냥 미끄러져서 이동하는 느낌, 특히 영웅들"). 실측: 환도(R271)·슬레이어(R351)는 이동 중에도
 //  휘두르기 0.35초를 공격 칸으로 그려 그동안 몸이 미끄러졌다. → 영웅 기본 공격이 새로 나간 순간부터 근접 0.24초·원거리 0.16초 동안
 //  걷기 이동(한 틱 0.3칸 미만, 돌진·블링크 제외)을 멈춰 그 자리에서 공격 칸이 나오게 한다. 공격 방향은 엔진이 겨눈 적 방향 그대로, 그 뒤 다시 걷기 모션.
+//  R1819(사용자 2026-12-24 "공격하다가 이동하면 이동모션안나가는거 … 동시에 작동하게"): 3D 몸은 다리가 달리고 상체가 마저 휘두르므로(R1818) 묶지 않는다 — 묶으면 0.1초 동안 몸은 제자리인데 다리만 달렸다. 2D 그림 영웅은 예전 그대로.
+const legs3d=()=>{try{return window.__STORYWORLD_HWANDO3D_R1302__?.inspect?.().shown===true;}catch(_){return false;}};
 const RANGED=new Set(['seoha','michaela','hunter','gunner','lauren','neon']);let plantUntil=-9,prevAtk=0;
 if(typeof tick==='function'){const base=tick;tick=function(dt,...a){const p=typeof player==='object'?player:null,x0=p?.x,y0=p?.y,a0=+p?.attackAnim||0;const r=base.apply(this,[dt,...a]);
  try{if(plantUntil-T()>.3)plantUntil=-9;if(prefs.plant&&p&&p.hp>0){const a1=+p.attackAnim||0;if(a1>a0+1e-6&&a1>prevAtk+1e-6){plantUntil=T()+(p.hero==='hunter'?.12:RANGED.has(p.hero)?.08:.1);stats.plants=(stats.plants||0)+1;}prevAtk=a1;
-   const d=Math.hypot(p.x-x0,p.y-y0);if(T()<plantUntil&&d>1e-5&&d<.3&&!(p.dashAnim>0)&&!(p.blinkAnim>0)){p.x=x0;p.y=y0;stats.planted=(stats.planted||0)+1;}}}catch(err){fail(err);}return r;};}
+   const d=Math.hypot(p.x-x0,p.y-y0);if(T()<plantUntil&&!legs3d()&&d>1e-5&&d<.3&&!(p.dashAnim>0)&&!(p.blinkAnim>0)){p.x=x0;p.y=y0;stats.planted=(stats.planted||0)+1;}}}catch(err){fail(err);}return r;};}
 // ---- ⑥ 헌터 공격 7프레임 좌·우(사용자 09:58 드라이브 hunter_attack7_lr_v001 — "헌터는 항상 공격 시 방향에 맞게 이거 사용") ----
 //  assets/r425/hunter/attack-{l,r}.webp(scripts/r425-hunter-attack.py, 우 = 좌 정확 반전 원화). 적이 화면 왼쪽이면 l, 오른쪽이면 r(가로 차이가 작으면 마지막 쪽).
 //  화살은 엔진이 누르는 순간 쏘므로 R351 과 같이 '놓기'(5번째 칸) 90ms 전부터 재생하고 다음 발사 전에 끝나도록 빠르게 돌린다. 키 = 서 있기 키(칸 몸 201px 기준), 발 = 시트 발 기준점.

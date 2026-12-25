@@ -5,7 +5,7 @@
  *  · zones: 지역마다 적이 어디서(from)·언제(beat)·어떤 차례로(order) 다가오는가 + 부술 장치(node) 하나. 세 값의 짝이 지역마다 다르다.
  *    why 는 정본(story-canon-r106-data) 그 지역 문장 그대로다 — 검사(qa/r1670)가 글자까지 대조한다. 지어낸 문장을 넣지 않는다.
  *  · 읽는 쪽: story-tone-r1671(빛·음량·카메라), press-pattern-r1672(다가오는 법), map-node-r1674(장치). 체력·피해·쿨다운·평균 걸음 속도는 여기 없다.
- *  · 맘몬의 금고(ep1b06)는 다른 작업 몫이라 표에 없다. 표에 없는 지역은 모든 값이 예전 그대로다. */
+ *  · 맘몬의 금고(ep1b06)는 사용자 2026-12-24 "맘몬맵등 손대지말라고한명령 다 제거하고 개선해줘" 로 R1683 에서 들어왔다. 표에 없는 지역은 모든 값이 예전 그대로다. */
 (()=>{'use strict';
 if(typeof window==='undefined'||window.__STORYWORLD_REGION_SCORE_R1670__)return;
 const REV='R1670-region-score-1';
@@ -44,6 +44,7 @@ const zones=Object.freeze({
  ep1b03:Z('sins','late','turns','all','나도 저렇게 살 수 있었다는 생각에 매몰돼 공격을 피하는 발이 반 박자 늦게 나가고 있었다.',['world-r80/r80-026','금 간 거울','거울 깨기','lure'],{on:2.2}),
  ep1b04:Z('sins','ring','march','all','주방 바닥이 살점처럼 부풀어 오르며 발밑이 흔들리고는 하였다.',['r138/props/counter','꿈틀거리는 조리대','조리대 두드리기','hold'],{on:1.8,off:.8}),
  ep1b05:Z('sins','file','march','all','가까이서 살펴보니 장식이 아니라 수백 가닥의 실인 듯 하였다.',['world-r80/r80-028','실 걸이','실 끊기','hold'],{on:2.4,off:.9}),
+ ep1b06:Z('sins','noose','gaze','all','발견 후 잠시 몸을 돌리는 그 순간 지폐 다발이 나에게 날아오고 있었다.',['r1683/scale-tilted','기운 저울','동전 쏟기','lure'],{}),
  ep1b06b:Z('sins','wind','flow','all','차가운 금고가 시야에서 사라지고 거센 눈보라가 밀려왔다.',['world-r80/r80-030','눈 덮인 나무','눈 털기','calm'],{turn:12}),
  ep1b07:Z('sins','pincer','burst','all','분노의 귀가 거대한 곰의 모습으로 달려들었다가 늑대 무리로 흩어졌고, 다시 엉겨 붙어 용의 형상을 취하곤 하였다.',['world-r80/r80-022','꺼지지 않는 화로','화로 끄기','calm'],{on:2,off:.8}),
  ep1b08:Z('sins','rear','flow','all','눈까지 봉인되자 앞을 볼 수 없었고 사방에서 비명만 쏟아지고 있었다.',['world-r80/r80-033','봉인의 관','봉인 끊기','calm'],{}),

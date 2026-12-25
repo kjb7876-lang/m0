@@ -10,7 +10,7 @@
 //    - 체력이 한 번에 최대치의 6% 이상 차오름(잎 초록은 시트 단계에서 채도를 낮춘 은녹으로 — 호러 톤)(물약·지역 정리 회복 등): 발밑 회복. 미카엘라는 자기 회복 그림이 있어 뺀다.
 //    - 성흔 보호막(player.shield)이 새로 생기거나 1.5초 넘는 부활 보호가 걸림: 보호 결계.
 //    - 방의 적을 모두 쓰러뜨린 순간: 영웅 발밑 정화 파동(그 뒤 2초는 회복 그림을 겹치지 않음).
-//  · 맘몬의 금고(ep1b06)는 다른 작업 몫이라 보스 쪽(충격파·광폭화)을 뺀다. 환도·미카엘라 공격·네온·라우렌 공격 그림은 건드리지 않는다.
+//  · 맘몬의 금고(ep1b06) 보스도 다른 보스와 같다(R2182, 사용자 2026-12-24 12:32Z "맘몬맵등 손대지말라고한명령 다 제거하고 개선해줘"). 환도·미카엘라 공격·네온·라우렌 공격 그림은 건드리지 않는다.
 //  · 그리기는 R411 과 같은 effects 표지 항목(Three 기록기에 잡힘). ctx.filter 안 씀. 동시 8개(저사양 4개, 저사양은 독안개·회복·블링크 생략).
 //  · 끄기: localStorage['storyworld.r438.fx']='{"on":false}' 뒤 새로고침.
 (()=>{'use strict';
@@ -65,13 +65,13 @@ function drawAll(){if(typeof ctx==='undefined'||!ctx||typeof project!=='function
 function enemyOf(src){if(!src||typeof room==='undefined'||!room?.enemies)return null;if(src.boss||src.midboss)return room.enemies.includes(src)?src:null;
  const id=src.ownerId||(typeof src.owner==='string'?src.owner:src.owner?.id);if(!id)return null;return room.enemies.find(v=>v&&v.id===id)||null;}
 function frosty(e){try{return window.__STORYWORLD_BOSS_FX_R105__?.palOf?.(e)?.elem==='frost';}catch(_){return false;}}
-function onHurt(src,res){if(res!=='hit'||!prefs.on||typeof player!=='object'||!player||roomId()==='ep1b06')return;
+function onHurt(src,res){if(res!=='hit'||!prefs.on||typeof player!=='object'||!player)return;
  if(!src||src.friendly||fin(src.vx)||src.type==='field'||src.periodic||src.dot||src.r431)return;/* 탄·장판·도트는 R411·R431 몫 */
  if(!(src.boss||src.midboss)&&!src.attack)return;/* 몸 접촉·휘두르기만 */const e=enemyOf(src);if(!e||!(e.boss||e.midboss))return;
  if(frosty(e))play('enemy-cold-wave',player.x,player.y,{size:e.boss?1:.85,flip:e.x>player.x,gap:.9,key:':hit'});
  else play('enemy-shockwave',player.x,player.y,{size:e.boss?1:.82,gap:.9,key:':hit'});}
 const seenEnrage=new WeakSet();
-function scanEnrage(){if(typeof room==='undefined'||!room?.enemies||roomId()==='ep1b06')return;for(const e of room.enemies){if(!e||!e.r205Enraged||seenEnrage.has(e))continue;seenEnrage.add(e);
+function scanEnrage(){if(typeof room==='undefined'||!room?.enemies)return;for(const e of room.enemies){if(!e||!e.r205Enraged||seenEnrage.has(e))continue;seenEnrage.add(e);
  if(e.hp>0&&T()-(e.r205Enraged.at||0)<1)play('enemy-shockwave',e.x,e.y,{size:1.8,speed:.6,gap:0,key:':'+e.id});}}
 const STATUS_FX={curse:'enemy-curse-brand',poison:'enemy-poison-mist',disease:'enemy-poison-mist',chill:'enemy-cold-wave',warp:'enemy-cold-wave'};
 let prevStatus=new Set();

@@ -63,18 +63,18 @@ def toolshelf():
 def crowbar():
     """공구 상자와 쇠지레, 풀어 둔 볼트: 문을 부술 도구는 있는데 쓸 사람이 없다"""
     r=C('tr5',(.36,.075,.05),.4,noise=.25,grime=.5,edge=.6);box(.62,.30,.24,(0,0,0),r,.02);box(.56,.24,.012,(0,0,.238),BLK(),.0);[box(.64,.16,.05,(0,s*.20,.24),r,.012,tilt=(-s*38,0)) if 0 else prism([(0,0),(.17,.06),(.17,.075),(0,.018)],.62,(-.31,s*.155,.24),r,.004,axis='x') if s>0 else prism([(0,0),(-.17,.06),(-.17,.075),(0,.018)],.62,(-.31,s*.155,.24),r,.004,axis='x') for s in(-1,1)];tube([(-.24,.04,.25),(.20,-.04,.27)],.016,SUS(),8);tube([(-.18,-.06,.25),(.02,-.05,.26)],.022,C('hh4',(.42,.26,.04),.5),8);tube([(-.42,.46,.02),(.24,.40,.02),(.34,.39,.05),(.38,.385,.10)],.018,C('cb4',(.08,.12,.20),.35,edge=.7),8,14,flat=(.030,.022))
-def facewall():
-    """망자의 목소리를 흉내 내는 벽: 회칠 속에서 얼굴과 벌린 입이 불거져 나온다"""
-    c=CON('cn6',(.120,.130,.142));W,H=2.9,2.5;r=np.random.RandomState(12);P=[(-1.0,1.75,.27,.10),(-.32,1.15,.30,.16),(.45,1.85,.26,.08),(1.02,1.25,.29,.15),(.28,.55,.25,.10),(-.92,.62,.26,.13)]
+def facewall(k=0):
+    """망자의 목소리를 흉내 내는 벽: 회칠 속에서 얼굴과 벌린 입이 불거져 나온다. 1 은 얼굴의 자리와 둘레가 다른 둘째 벽"""
+    c=CON('cn6',(.120,.130,.142));W,H=2.9,2.5;r=np.random.RandomState(12);P=[(-1.0,1.75,.27,.10),(-.32,1.15,.30,.16),(.45,1.85,.26,.08),(1.02,1.25,.29,.15),(.28,.55,.25,.10),(-.92,.62,.26,.13)] if not k else [(-.86,1.42,.31,.15),(-.10,1.86,.25,.09),(.62,1.52,.28,.12),(-.28,.72,.29,.16),(.88,.72,.24,.10)]
     f=F(lambda p:np.maximum.reduce([np.abs(p[:,0])-W/2-.008*np.sin(p[:,2]*13),np.abs(p[:,1]+.04)-.07-.010*np.sin(p[:,0]*9)*np.sin(p[:,2]*7),np.abs(p[:,2]-H/2)-H/2-.008*np.sin(p[:,0]*11)])*.8)
     for x,z,s,o in P:
         f=f.u(ell((x,.04,z),(s*.72,.17,s)),.07);f=f.u(ell((x,.205,z-.01),(.030,.045,.075)),.03).u(ell((x,.155,z+.10),(.13,.045,.028)),.03);f=f.u(ell((x-.10,.13,z-.05),(.055,.05,.05)),.04).u(ell((x+.10,.13,z-.05),(.055,.05,.05)),.04)
         for q in(-1,1): f=f.cut(ell((x+q*.078,.215,z+.045),(.050,.045,.030)),.02)
         f=f.cut(ell((x,.215,z-.14-o*.18),(.058,.10,.035+o*.42)),.018)
-    for x,z,a in((-.62,2.05,.4),(.86,.62,-.3),(-.40,.28,.2)):
+    for x,z,a in(((-.62,2.05,.4),(.86,.62,-.3),(-.40,.28,.2)) if not k else ((.36,.30,-.2),(-1.02,.66,.3))):
         for q in range(4): b=a+(q-1.5)*.24;f=f.u(cap((x,.05,z),(x+.24*math.sin(b),.105,z+.26*math.cos(b)),.028,.018),.03)
         f=f.u(ell((x,.04,z-.04),(.085,.07,.09)),.04)
-    def rim(p): a=np.arctan2(p[:,2]-1.22,p[:,0]);return (1.20+.05*np.sin(3*a+1)+.05*np.sin(5*a+.3)+.03*np.sin(9*a+2)+.016*np.sin(19*a)-np.hypot(p[:,0]/1.18,(p[:,2]-1.22)/.98))*.8
+    def rim(p): a=np.arctan2(p[:,2]-1.22,p[:,0]);return (1.20+.05*np.sin(3*a+1+k*2.2)+.05*np.sin(5*a+.3+k*1.7)+.03*np.sin(9*a+2+k)+.016*np.sin(19*a)-np.hypot(p[:,0]/1.18,(p[:,2]-1.22)/.98))*.8
     f=f.cut(F(rim),.014);solid(f,(-W/2-.12,-.13,-.02),(W/2+.12,.34,H+.08),.0175,c,'fw',2)
 def firebox4():
     """소화기와 비상벨"""
@@ -224,8 +224,9 @@ def crackedwall():
     for j in range(13):
         w=1.10-.045*j-.10*math.sin(j*1.3)
         for q in np.arange(-w,w,.26): x=q+(.13 if j%2 else 0);h=.115;box(.245,.24,.105,(x,0,h*j),b,.008,rot=r.uniform(-1.5,1.5)) if x<w and r.rand()>.03 else None
-    solid(F(lambda p:np.maximum.reduce([np.abs(p[:,0]+.10)-(.80-.42*p[:,2])-.07*np.sin(p[:,2]*9)-.04*np.sin(p[:,2]*23),np.abs(p[:,1]-.140)-.018,p[:,2]-1.12-.10*np.sin(p[:,0]*7),-p[:,2]])*.7),(-1.1,.10,0),(1.1,.18,1.3),.014,c,'p',1)
-both('s4_cctvdesk',cctvdesk);four('s4_guardchair',guardchair);both('s4_keyrack',keyrack);both('s4_shutdoor',shutdoor);[both('s4_locker%d'%k,lambda k=k:locker4(k)) for k in range(2)];both('s4_cot',cot4);both('s4_lastsnack',lastsnack);both('s4_toolshelf',toolshelf);one('s4_crowbar',crowbar,-25);both('s4_facewall',facewall);one('s4_ext',firebox4)
+    k_=mat('vd4',color=(.010,.009,.011),rough=1.0);i=IRN();solid(F(lambda p:np.maximum.reduce([np.abs(p[:,0]+.02)-(.80-.40*p[:,2])-.07*np.sin(p[:,2]*9)-.04*np.sin(p[:,2]*23),np.abs(p[:,1]-.120)-.018,p[:,2]-1.17-.10*np.sin(p[:,0]*7),.13-p[:,2]+.03*np.sin(p[:,0]*15)])*.7),(-1.1,.09,0),(1.1,.16,1.36),.014,k_,'p',1)
+    for x,z0,z1,q in((-.34,.10,.62,.10),(.22,.10,.44,-.08)): tube([(x,.14,z0),(x+q*.4,.17,(z0+z1)/2),(x+q,.20,z1)],.014,i,6,8)
+both('s4_cctvdesk',cctvdesk);four('s4_guardchair',guardchair);both('s4_keyrack',keyrack);both('s4_shutdoor',shutdoor);[both('s4_locker%d'%k,lambda k=k:locker4(k)) for k in range(2)];both('s4_cot',cot4);both('s4_lastsnack',lastsnack);both('s4_toolshelf',toolshelf);one('s4_crowbar',crowbar,-25);[both('s4_facewall%d'%k,lambda k=k:facewall(k),outline=0) for k in range(2)];one('s4_ext',firebox4)
 [both('s4_memshelf%d'%k,lambda k=k:memshelf(k)) for k in range(3)];[one('s4_bottles%d'%k,lambda k=k:bottlerow(k),(-20,-40)[k]) for k in range(2)];both('s4_embframe',embframe);one('s4_spooltable',spooltable);both('s4_splitcase',splitcase);both('s4_readdesk',readdesk);[one('s4_bookpile%d'%k,lambda k=k:bookpile(k)) for k in range(2)];both('s4_libladder',libladder)
 [both('s4_portrait%d'%k,lambda k=k:portrait(k)) for k in range(6)];both('s4_easel0',lambda:easel4(0));one('s4_easel1',lambda:easel4(1),-30);both('s4_canvases',canvasstack);both('s4_painttable',painttable);both('s4_gallerybench',gallerybench);both('s4_glasspane',glasspane);both('s4_wedtable',wedtable);one('s4_artstool',artstool);both('s4_rope',rope4)
 [one('s4_slab%d'%k,lambda k=k:brokenslab(k),-20) for k in range(2)];one('s4_brokecol',brokecol,0);[one('s4_cone%d'%k,lambda k=k:cone4(k),-30) for k in range(2)];one('s4_lostshoe',lostshoe,-60,1.5);both('s4_exitlight',exitlight);one('s4_fallduct',fallduct,-15);both('s4_firedoor',firedoor,1.004);both('s4_crackedwall',crackedwall)

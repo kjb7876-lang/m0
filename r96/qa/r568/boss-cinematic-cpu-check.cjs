@@ -20,7 +20,8 @@ ok('listed in verify-r96-public.py',new RegExp("'"+F.replace(/\./g,'\\.')+"'").t
 ok('pages.yml runs this check',/r96\/qa\/r568\/boss-cinematic-cpu-check\.cjs/.test(fs.readFileSync(path.join(R,'..','.github','workflows','pages.yml'),'utf8')));
 ok('no gameplay writes (hp/damage/save/attack/engaged)',!!src&&!/\.hp\s*=[^=]|\.damage\s*=|saveGame\(|\.attack\s*=[^=]|\.engaged\s*=[^=]/.test(src));
 ok('no new media files (no mp4/webm/png/jpg literal)',!!src&&!/\.(mp4|webm|png|jpe?g|webp|ogg|mp3)['"]/.test(src));
-ok('Mammon zones (ep1b06, ep1b06b) not in table',!!src&&!/['"]ep1b06b?['"|]/.test(src));
+// 사용자 2026-12-24 12:32Z 맘몬 제한 해제(R2182): 두 구역은 이제 표에 있어야 한다. 자세한 확인은 qa/r2182
+ok('Mammon zones (ep1b06, ep1b06b) in table (R2182)',!!src&&/zone:'ep1b06',enemy:'b06-boss'/.test(src)&&/zone:'ep1b06b',enemy:'b06b-boss'/.test(src));
 ok('no canvas filter blur/drop-shadow on game ctx (only own canvas)',!!src&&!/\bctx\.filter\s*=/.test(src));
 if(!src){console.log(`\n${pass} pass, ${fail} fail`);process.exit(1);}
 
@@ -86,7 +87,7 @@ function fight(g){vm.runInContext('room.engaged=true',g);}
 {const g=env();vm.runInContext('layer="DREAM";room.layer="DREAM"',g);fight(g);step(g,5);ok('DREAM layer → no play',!api(g).inspect().active);}
 {const g=env();vm.runInContext('boss.hp=0',g);fight(g);step(g,5);ok('boss already dead → no play',!api(g).inspect().active);}
 {const g=env();vm.runInContext('boss.spawnState="hidden";',g);fight(g);step(g,5);ok('boss still hidden → no play',!api(g).inspect().active);vm.runInContext('boss.spawnState="active"',g);step(g,3);ok('plays once boss wakes',api(g).inspect().active);}
-{const g=env();vm.runInContext('room.id="ep1b06";boss.nativeId="b06-boss"',g);fight(g);step(g,5);ok('unlisted boss (Mammon) → no play',!api(g).inspect().active);}
+{const g=env();vm.runInContext('room.id="ep1b07";boss.nativeId="b07-boss"',g);fight(g);step(g,5);ok('unlisted boss → no play',!api(g).inspect().active);}
 {const g=env();vm.runInContext('boss.r61Clone=true',g);fight(g);step(g,5);ok('R61 clone ignored',!api(g).inspect().active);}
 {const g=env();vm.runInContext('player.hp=0',g);fight(g);step(g,5);ok('hero down → no play',!api(g).inspect().active);}
 // 건너뛰기·지역 이동

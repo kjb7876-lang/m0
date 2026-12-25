@@ -22,7 +22,7 @@ ok('every sheet 24 frames 6x4',idx.frames===24&&idx.cols===6&&idx.rows===4);
 const code=src.split('\n').filter(l=>!l.trim().startsWith('//')).join('\n');
 ok('no forbidden CSS filters (drop-shadow/blur/ctx.filter)',!/drop-shadow|blur\(|ctx\.filter/.test(code));
 ok('no gameplay writes (hp/damage/hazards/collision)',!/hazards\.push|\.hp\s*[-+*]?=(?!=)|damage\s*=|solid\s*:\s*true|floorCells\s*=|walls\s*=/.test(code));
-ok('Mammon vault excluded on boss side',/roomId\(\)==='ep1b06'/.test(src));
+ok('Mammon vault boss side included (R2182)',!/roomId\(\)==='ep1b06'/.test(src));
 // 가짜 게임
 const effects=[],draws=[];let t=0,hurtCalls=0;
 const ctx={save(){},restore(){},translate(){},scale(){},rotate(a){draws.push({rot:a});},drawImage(im,sx,sy){draws.push({im:im.src,sx,sy});},scope(meta,run){draws.push({meta});run();},globalAlpha:1,globalCompositeOperation:''};
@@ -62,8 +62,8 @@ sb.player.shield=20;step();ok('new shield → barrier',plays()['hero-barrier']==
 step(3);sb.player.invincible=2;sb.player.invReason='협동 부활 보호';step();ok('revive guard → barrier',plays()['hero-barrier']===2);
 for(const e of sb.room.enemies)e.hp=0;step();ok('room cleared → cleanse',plays()['hero-cleanse']===1);
 sb.player.hp=99;step();ok('no heal sprite right after cleanse',plays()['hero-healing']===1);
-// ⑥ 맘몬 금고 보스 쪽 제외
-sb.room={id:'ep1b06',enemies:[{...boss,hp:100}]};step();step(1.2);const s0=plays()['enemy-shockwave'];sb.hurt(5,sb.room.enemies[0]);ok('ep1b06 boss melee → nothing',plays()['enemy-shockwave']===s0);
+// ⑥ 맘몬 금고 보스도 다른 보스와 같게(R2182)
+sb.room={id:'ep1b06',enemies:[{...boss,hp:100}]};step();step(1.2);const s0=plays()['enemy-shockwave'];sb.hurt(5,sb.room.enemies[0]);ok('ep1b06 boss melee → shockwave like the others (R2182)',plays()['enemy-shockwave']>(s0||0));
 // ⑦ 그리기: 표지 하나로 effects 안에서, 적 쪽 enemy 메타·영웅 쪽 r409
 sb.room={id:'ep1b03',enemies:[{...boss,hp:100}]};step();step(1.2);sb.hurt(5,sb.room.enemies[0]);A.play('hero-barrier',11,11);
 const sent=effects.find(e=>e.type==='r438-sheet-fx');ok('one sentinel in effects',effects.filter(e=>e.type==='r438-sheet-fx').length===1);

@@ -138,7 +138,9 @@ function bake(src,sx,sy,sw,sh,r,side){
  if(!processingFrame){const t=performance.now();if(t-bakeFrame.at>40){bakeFrame.n=0;bakeFrame.ms=0;bakeFrame.at=t;}}/* 장면 밖(검사·다른 호출)에서 부르면 시간으로 새 장면을 친다 */
  // R1710: 미룬 장면은 원본 시트를 그대로 그린다. 그 시트가 아직 그래픽 카드에 없으면 통째로 올리느라(한 장 30~45ms) 굽기보다 더 오래 서므로 미루지 않는다.
  if(bakeFrame.n>0&&bakeFrame.ms>=BAKE_BUDGET_MS&&uploaded(src)){stats.bakeDeferred=(stats.bakeDeferred||0)+1;return null;}
+ /* R1718: 아직 안 풀린 시트는 풀릴 때까지 미룬다. 그래픽 카드에 없는 시트는 위와 같은 까닭으로 미루지 않는다 */if(uploaded(src)&&!canRead(src)){stats.bakeDeferred=(stats.bakeDeferred||0)+1;return null;}
  const t0=performance.now();bakeFrame.n++;try{return bake0(src,sx,sy,sw,sh,r,side,key,pad,W,H);}finally{bakeFrame.ms+=performance.now()-t0;}}
+const AHEAD=()=>window.__STORYWORLD_DECODE_AHEAD_R1714__,canRead=im=>{const A=AHEAD();return !A?.ready||A.ready(im);},readTo=(g,...a)=>{const A=AHEAD();if(A?.read)A.read(g,...a);else g.drawImage(...a);};/* R1718: 아직 안 풀린 그림은 뒤에서 풀릴 때까지 '아직 모름'으로 지나간다 */
 // R492 렉(사용자 2026-11-09 밤 "렉도 최대한 없도록"): 테두리 굽기가 길잡이 12초 프로파일에서 게임 JS 의 16%(세 지역 2.2초)로 가장 컸다.
 //  예전 굽기는 가림판(mask) 캔버스를 둘레 각도 8~16개 × 고리 2~3겹으로 수십 번 drawImage 해 '불린' 뒤 색을 덮었다(바깥 테·안쪽 선 두 번).
 //  같은 모양을 거리 변환(EDT, Felzenszwalb 2단 1차원 — 픽셀마다 몸까지의 실제 거리)으로 한 번에 구한다:
@@ -227,7 +229,7 @@ function bakeFast(src,sx,sy,sw,sh,r,side,key,pad,W,H){
  const L=lookOf(side),O=rgbaOf(L.outer),I=rgbaOf(L.inner),ri=Math.max(1,Math.round(r*.45));
  const rb=Math.max(1,Math.round(r*.3));
  const look={r,ri,rb,O,I},table=rimTable(look,r+L.outer+L.inner),q=nearSquares(M.S,sw,sh,r,0,M.box),DB=M.B?rimField(M.B,sw,sh,W,H,pad,rb):null;
- const out=makeCanvas(W,H),g=out.getContext('2d');
+ const out=makeCanvas(W,H),g=out.getContext('2d',{willReadFrequently:true});/* R1718: R1676 이 이 그림의 모양을 되읽는다 — 그래픽 카드에 두면 되가져오느라 1~24ms */
  // 칼날 선이 있으면 몸 상자 밖에도 그릴 수 있어 칸 전체를, 없으면 몸 상자만 채워 붙인다.
  const box=DB?{x:0,y:0,w:W,h:H}:{x:q.x+pad,y:q.y+pad,w:q.w,h:q.h},img=g.createImageData(box.w,box.h),px=img.data,px32=new Uint32Array(px.buffer),left=q.x+pad-box.x,top=q.y+pad-box.y;
  for(let y=0,i=0;y<q.h;y++)for(let x=0,o=(top+y)*box.w+left;x<q.w;x++,i++,o++){const n=q.near[i];if(n!==FAR)px32[o]=table[n];}
@@ -239,7 +241,7 @@ function bakeFast(src,sx,sy,sw,sh,r,side,key,pad,W,H){
  return row;}
 function bake0(src,sx,sy,sw,sh,r,side,key,pad,W,H){if(prefs.fastBake!==false)return bakeFast(src,sx,sy,sw,sh,r,side,key,pad,W,H);
  const m=mask(src,sx,sy,sw,sh,side);if(!m){stats.bakeSkipped++;return null;}
- const L=lookOf(side),out=makeCanvas(W,H),g=out.getContext('2d');
+ const L=lookOf(side),out=makeCanvas(W,H),g=out.getContext('2d',{willReadFrequently:true});/* R1718: R1676 이 이 그림의 모양을 되읽는다 — 그래픽 카드에 두면 되가져오느라 1~24ms */
  g.drawImage(dilate(m,r,L.outer,W,H,pad),0,0);g.drawImage(dilate(m,Math.max(1,Math.round(r*.45)),L.inner,W,H,pad),0,0);
  /* R440: 칼날은 굵은 테 대신 가는 어두운 선만(바닥 위에서 칼이 사라지지 않게) */if(m.r440Blade){g.globalAlpha=.75;g.drawImage(dilate(m.r440Blade,Math.max(1,Math.round(r*.3)),L.inner,W,H,pad),0,0);g.globalAlpha=1;m.r440Blade.width=m.r440Blade.height=0;}
  if(bakeGray)g.filter=bakeGray;g.drawImage(src,sx,sy,sw,sh,pad,pad,sw,sh);g.filter='none';m.width=m.height=0;

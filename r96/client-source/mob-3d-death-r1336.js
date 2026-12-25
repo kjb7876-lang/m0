@@ -17,6 +17,11 @@ const key=s=>{const t=String(s||'');const m=t.match(/^.*?\.(?:webp|png|jpe?g|avi
 // 지금(또는 바로 앞 프레임) 3D 로 보이던 몹인가 — 모든 3D 몹 오버레이(__STORYWORLD_MOB3D_R*__)의 inspect().instances 를 본다(죽을 때 한 번).
 function shown3d(id){const sid=String(id);for(const k of Object.keys(window)){if(!/^__STORYWORLD_MOB3D_R\d+[A-Za-z]?__$/.test(k))continue;
  try{const A=window[k];if(!A||typeof A.inspect!=='function')continue;/* on() 은 저장값만 돌려준다 — R1326 이 7대죄 지역에서 강제로 켠 경우를 놓치므로 실제로 보이는 인스턴스만 본다 */const I=A.inspect();if((I?.instances||[]).some(i=>String(i.id)===sid&&i.visible))return true;}catch(e){fail(e);}}return false;}
+// R2321: 3D 몸이 설 자리. R2130 이 날려 보낸 몸은 맞은 자리에서 떨어질 자리까지 2D 와 같은 빠르기로 옮긴다(나는 동안 fx.age 는 묶여 있어 게임 시각으로 잰다).
+//  r350 은 떼어 낸다: R2275 가 옅어지지 말라고 단 표시인데, 3D 오버레이는 그 표시를 유령 복사로 보고 건너뛰어 2D 몸이 3D 몸 옆에 남았다.
+function spot(fx){const x=+fx.x,y=+fx.y,f=fx.r2130Fly,go=window.__STORYWORLD_ACTION_R2130__?.pure?.flightAt,t=typeof time==='number'?time:NaN;
+ if(!f||typeof go!=='function'||!(f.t>0)||!Number.isFinite(f.x)||!Number.isFinite(f.y)||!Number.isFinite(t))return{x,y};
+ f.r1336At??=t;const g=go((t-f.r1336At)/f.t).go;return{x:f.x+(x-f.x)*g,y:f.y+(y-f.y)*g};}
 function wrap(){if(typeof drawBurnDeath3!=='function')return false;if(drawBurnDeath3.__r1336)return true;if(!drawBurnDeath3.__r462)return false; // R462 가 먼저 감싼 뒤 바깥에 선다
  const base=drawBurnDeath3;const w=function(fx,...a){
   if(!on||!fx||fx.sourceId==null)return base.apply(this,[fx,...a]);
@@ -24,10 +29,10 @@ function wrap(){if(typeof drawBurnDeath3!=='function')return false;if(drawBurnDe
   if(!fx.r1336)return base.apply(this,[fx,...a]);
   const rec=typeof ctx==='object'&&ctx&&Array.isArray(ctx.commands)?ctx.commands:null,start=rec?rec.length:0;
   const r=base.apply(this,[fx,...a]);
-  try{const look=fx.r462?.look;if(rec&&look){const lk=key(look.path);let df=null;try{const D=window.__STORYWORLD_MOB_ATTACK_DOTS_R1065__?.deathFrame?.(look,+fx.age||0);df=D?key(D.path):null;}catch(_){}
+  try{const look=fx.r462?.look;if(rec&&look){const at=spot(fx),lk=key(look.path);let df=null;try{const D=window.__STORYWORLD_MOB_ATTACK_DOTS_R1065__?.deathFrame?.(look,+fx.age||0);df=D?key(D.path):null;}catch(_){}
     for(let i=rec.length-1;i>=start;i--){const c=rec[i];if(c?.kind!=='image')continue;const ck=key(c.sourcePath);
      // Dots 죽음 시트(R1065) 몹은 R462 가 look 경로 대신 시트 칸을 그린다 → 그 칸도 같은 주인으로 다시 달아 3D 가 받아 죽음 동작을 튼다(빼면 받을 명령이 없어 3D 가 바로 사라짐).
-     if(ck===lk||(df&&ck===df)){c.owner={...(c.owner||{}),kind:'enemy',id:'enemy:'+fx.sourceId,x:+fx.x,y:+fx.y,alive:false,name:look.name||c.owner?.name,r1336Dying:true};stats.retagged++;if(ck!==lk)stats.dotsRetagged++;}}}}catch(e){fail(e);}
+     if(ck===lk||(df&&ck===df)){c.owner={...(c.owner||{}),kind:'enemy',id:'enemy:'+fx.sourceId,x:at.x,y:at.y,r350:undefined,alive:false,name:look.name||c.owner?.name,r1336Dying:true};stats.retagged++;if(ck!==lk)stats.dotsRetagged++;}}}}catch(e){fail(e);}
   return r;};
  w.__r462=true;w.__r1336=true;try{drawBurnDeath3=w;stats.wraps++;}catch(e){fail(e);return false;}return true;}
 let tries=0;(function arm(){if(wrap())return;if(++tries<160)setTimeout(arm,250);})();

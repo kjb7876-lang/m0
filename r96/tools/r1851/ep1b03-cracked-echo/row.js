@@ -1,0 +1,1 @@
+ crackedEcho:{name:'금이 간 비교잔영',zone:'ep1b03',old:'r1330:crackedEcho',glb:'assets/r1590/ep1b03-boss-cracked-echo.glb',fit:1.60,size:/008-cracked-comparison-afterimage|mb-ep1b03/,melee:['atk1','atk2'],cast:'cast',box:6.0,mid:1.3,tight:3.6,max:1536,edge:.34,ash:[2.35,1.05],hold:3.8,gone:'saturate(.95) contrast(1.03)'},

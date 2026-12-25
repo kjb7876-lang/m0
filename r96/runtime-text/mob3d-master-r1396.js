@@ -16,9 +16,11 @@
 if(typeof window==='undefined'||window.__STORYWORLD_MOB3D_MASTER_R1396__)return;
 const base=window.__STORYWORLD_MOB_DIM_R1385__,zoneApi=window.__STORYWORLD_MOB3D_ZONE_R1326__;
 if(!base)return;
-const REV='R1396-mob3d-master-5',KEY='storyworld.r1396.mob3d';
+const REV='R1396-mob3d-master-6',KEY='storyworld.r1396.mob3d';
 const LOCK2D=new Set(['u204','u205','last302','last303']);
-const EXTRA={'r1315:glutton':'3d','r1382:wrathEar':'3d','r1382:slothMan':'3d','r1338:balrog':'3d','r1410:computeCore':'3d','r1410:fallenKnight':'3d','r1410:greatGatekeeper02':'3d','r1410:hanLian':'3d','r1410:networkChorus':'3d','r1410:baekion':'3d','r1410:cultLeader':'3d','r1410:execCore':'3d','r1410:violetAngel':'3d','r1410:restHarvester':'3d','r1410:greatGatekeeper04':'3d','r1410:greatGatekeeper05':'3d','r1410:oblivionGravekeeper':'3d','r1410:ledgerAuditor':'3d','r1410:blueExecutor':'3d','r1410:gate72':'3d','r1410:flameKnight':'3d','r1410:firstComradeShade':'3d','r1410:blackPillar':'3d','r1410:enemyCommandEntity':'3d','r1410:enemyCommandCraft':'3d','r1410:rootRetainer':'3d','r1410:erosionSentry':'3d','r1410:mechCaster':'3d','r1410:fluteGoblin':'3d','r1410:steelJawDog':'3d','r1410:mechSpider1':'3d','r1410:prisonKnight':'3d','r1410:warDrone':'3d','r1410:trenchKnight':'3d','r1410:finalGateKnight':'3d','r1410:drillWaveLeader':'3d','r1410:orderWave5':'3d','r1410:upperGate49':'3d','r1410:upperGate50':'3d','r1410:timeGate05':'3d','r1410:orderWave1':'3d','r1410:timeGate01':'3d','r1410:timeGate06':'3d','r1410:timeGate02':'3d','r1410:timeGate04':'3d','r1410:upperGate51':'3d','r1410:timeGate03':'3d','r1410:timeGate08':'3d','r1410:timeGate10':'3d','r1410:timeGate11':'3d','r1410:upperGate52':'3d','r1410:timeGate13':'3d','r1410:timeGate14':'3d','r1410:timeGate16':'3d','r1410:timeGate21':'3d','r1410:upperGate54':'3d','r1410:timeGate23':'3d','r1410:timeGate09':'3d','r1410:timeGate12':'3d','r1410:timeGate19':'3d','r1410:timeGate22':'3d','r1410:timeGate15':'3d','r1410:timeGate17':'3d','r1410:timeGate18':'3d','r1410:upperGate53':'3d','r1410:upperGate55':'3d','r1410:collapseSentry':'3d','r1410:timeGate25':'3d','r1410:timeGate26':'3d','r1410:timeGate28':'3d','r1410:timeGate30':'3d','r1410:upperGate56':'3d','r1410:timeGate31':'3d','r1410:timeGate32':'3d','r1410:timeGate34':'3d','r1410:timeGate36':'3d','r1410:timeGate37':'3d','r1410:timeGate38':'3d','r1410:timeGate45':'3d','r1410:timeGate46':'3d','r1410:timeGate48':'3d','r1410:timeGate39':'3d','r1410:timeGate41':'3d','r1410:upperGate60':'3d','r1410:timeGate40':'3d','r1410:timeGate44':'3d','r1410:orderWave3':'3d','r1410:forestGoblin':'3d','r1410:roseDewSlime':'3d','r1410:timeGate43':'3d'};// R1410·R1411: QA 3D 9·7분야 통과 HF 보스·중간보스 2종(11-30, 제72문은 7분야 미달로 뺌)
+// R2038(사용자 2026-12-23 "모든보스와몹쓰리디 고품질"): 위 네 지역도 심사를 넘은 새 3D 가 있는 몹은 단추를 켠 때 3D. 표에 적은 '종류 → 지역'만 열리고, 옛 3D 는 그 지역에서 계속 2D.
+const OPEN2D={},OPENZONE={u204:true,u205:true,last302:true,last303:true};// 지역마다 따로 끄기: false 로 바꾸면 그 지역은 새 몹까지 모두 2D
+const EXTRA={'r1315:glutton':'3d','r1382:wrathEar':'3d','r1382:slothMan':'3d','r1338:balrog':'3d','r1410:computeCore':'3d','r1410:fallenKnight':'3d','r1410:greatGatekeeper02':'3d','r1410:hanLian':'3d','r1410:networkChorus':'3d','r1410:baekion':'3d','r1410:cultLeader':'3d','r1410:execCore':'3d','r1410:violetAngel':'3d','r1410:restHarvester':'3d','r1410:greatGatekeeper04':'3d','r1410:greatGatekeeper05':'3d','r1410:oblivionGravekeeper':'3d','r1410:ledgerAuditor':'3d','r1410:blueExecutor':'3d','r1410:gate72':'3d','r1410:flameKnight':'3d','r1410:firstComradeShade':'3d','r1410:blackPillar':'3d','r1410:enemyCommandEntity':'3d','r1410:enemyCommandCraft':'3d','r1410:rootRetainer':'3d','r1410:erosionSentry':'3d','r1410:mudSpider':'3d','r1410:bogMage':'3d','r1410:mechCaster':'3d','r1410:fluteGoblin':'3d','r1410:steelJawDog':'3d','r1410:mechSpider1':'3d','r1410:prisonKnight':'3d','r1410:warDrone':'3d','r1410:trenchKnight':'3d','r1410:finalGateKnight':'3d','r1410:drillWaveLeader':'3d','r1410:orderWave5':'3d','r1410:upperGate49':'3d','r1410:upperGate50':'3d','r1410:timeGate05':'3d','r1410:orderWave1':'3d','r1410:timeGate01':'3d','r1410:timeGate06':'3d','r1410:timeGate02':'3d','r1410:timeGate04':'3d','r1410:upperGate51':'3d','r1410:timeGate03':'3d','r1410:timeGate08':'3d','r1410:timeGate10':'3d','r1410:timeGate11':'3d','r1410:upperGate52':'3d','r1410:timeGate13':'3d','r1410:timeGate14':'3d','r1410:timeGate16':'3d','r1410:timeGate21':'3d','r1410:upperGate54':'3d','r1410:timeGate23':'3d','r1410:timeGate09':'3d','r1410:timeGate12':'3d','r1410:timeGate19':'3d','r1410:timeGate22':'3d','r1410:timeGate15':'3d','r1410:timeGate17':'3d','r1410:timeGate18':'3d','r1410:upperGate53':'3d','r1410:upperGate55':'3d','r1410:collapseSentry':'3d','r1410:timeGate25':'3d','r1410:timeGate26':'3d','r1410:timeGate28':'3d','r1410:timeGate30':'3d','r1410:upperGate56':'3d','r1410:timeGate31':'3d','r1410:timeGate32':'3d','r1410:timeGate34':'3d','r1410:timeGate36':'3d','r1410:timeGate37':'3d','r1410:timeGate38':'3d','r1410:timeGate45':'3d','r1410:timeGate46':'3d','r1410:timeGate48':'3d','r1410:timeGate39':'3d','r1410:timeGate41':'3d','r1410:upperGate60':'3d','r1410:timeGate40':'3d','r1410:timeGate44':'3d','r1410:orderWave3':'3d','r1410:forestGoblin':'3d','r1410:roseDewSlime':'3d','r1410:timeGate43':'3d'};// R1410·R1411: QA 3D 9·7분야 통과 HF 보스·중간보스 2종(11-30, 제72문은 7분야 미달로 뺌)
 let mode='off',explicit=false;
 try{if(navigator.webdriver)mode='legacy';}catch(_){}
 try{const v=localStorage.getItem(KEY);if(v==='on'||v==='off'){mode=v;explicit=true;}}catch(_){}
@@ -34,6 +36,147 @@ const TOWER3D={'r1410:twB02':'3d','r1410:twB03':'3d','r1410:twB05':'3d','r1410:t
 EXTRA['r1410:rootTracker']='3d';// R1791 뿌리 추적자 새 3D
 EXTRA['r1410:ashMoth']='3d';// R1792 재 나방 새 3D
 EXTRA['r1410:eggKeeper']='3d';// R1793 보랏빛 알집지기 새 3D
+EXTRA['r1410:ramDemon']='3d';// R1795 늪의 염소머리 악마 새 3D
+EXTRA['r1410:scentTracker']='3d';// R1796 피냄새 추적자 새 3D
+EXTRA['r1410:ruinCore']='3d';// R1799 중독의 폐허핵 새 3D
+EXTRA['r1410:sealHeap']='3d';// R1801 일흔두 번째 인장 잔류체 새 3D
+EXTRA['r1410:signalOrb']='3d';// R1802 검은 실의 외부 신호 새 3D
+EXTRA['r1410:coatRestrainer']='3d';// R1963 백의 구속자 새 3D
+EXTRA['r1410:namelessDread']='3d';// R2001 이름 없던 공포 새 3D
+EXTRA['r1410:moldSack']='3d';// R2002 곰팡이와 오물 봉투 새 3D
+EXTRA['r1410:kilnStomach']='3d';// R2008 살아 있는 거대한 위장 새 3D
+EXTRA['r1410:scoutDrone']='3d';// R2031 전쟁기억 정찰드론 새 3D
+EXTRA['r1410:mechSpiderNew']='3d';// R2034 기계화 망각거미 새 3D
+EXTRA['r1410:prisonEcho']='3d';// R2036 감옥 공명기사 새 3D
+EXTRA['r1410:adoptedEcho']='3d';// R2046 입양기억 청람잔영 새 3D
+EXTRA['r1410:envyHusk']='3d';// R2004 질투로 얼룩진 망령 새 3D
+EXTRA['r1410:serpentUmbra']='3d';// R2005 긴 뱀의 그림자 새 3D
+EXTRA['r1410:lamentShroud']='3d';// R2006 추녀의 한탄 새 3D
+EXTRA['r1410:bileCrescent']='3d';// R2009 끓어오르는 검은 소화액 새 3D
+EXTRA['r1410:heelBlade']='3d';// R2011 붉은 하이힐 칼날 새 3D
+EXTRA['r1410:lipstickSlug']='3d';// R2012 공중을 가르는 립스틱 탄환 새 3D
+EXTRA['r1410:hexSubject']='3d';// R2025 육망성의 흑마술 실험체 새 3D
+EXTRA['r1410:warHoundNew']='3d';// R2032 전쟁기계사냥개 새 3D
+EXTRA['r1410:sealLock']='3d';// R2035 복종 봉인구 새 3D
+EXTRA['r1410:trenchEcho']='3d';// R2033 참호 공명기사 새 3D
+EXTRA['r1410:mercyJar']='3d';// R2037 가짜 자비 수집가 새 3D
+EXTRA['r1410:mechWatchSpider']='3d';// R2040 기계화 문턱 관측거미 새 3D
+OPEN2D['r1410:mechWatchSpider']='u204';// R2040
+EXTRA['r1410:gate19']='3d';// R1989 시간수문장 19 새 3D
+EXTRA['r1410:gate21']='3d';// R1991 시간수문장 21 새 3D
+EXTRA['r1410:gate23']='3d';// R1993 시간수문장 23 새 3D
+EXTRA['r1410:gate24']='3d';// R1994 시간수문장 24 새 3D
+EXTRA['r1410:gate26']='3d';// R1996 시간수문장 26 새 3D
+EXTRA['r1410:gate27']='3d';// R1997 시간수문장 27 새 3D
+EXTRA['r1410:gate29']='3d';// R1999 시간수문장 29 새 3D
+EXTRA['r1410:gate30']='3d';// R2000 시간수문장 30 새 3D
+EXTRA['r1410:movingTrash']='3d';// R2003 살아 움직이는 쓰레기들 새 3D
+EXTRA['r1410:dogWolf']='3d';// R2021 개와 늑대의 시간 새 3D
+EXTRA['r1410:relief119']='3d';// R1988 기계화 감옥 공명기사 새 3D
+EXTRA['r1410:relief150']='3d';// R2216 시간핵의 명령 파동 새 3D
+EXTRA['r1410:relief152']='3d';// R2217 성벽 침식 봉인병 새 3D
+EXTRA['r1410:relief153']='3d';// R2218 악몽 정찰체 새 3D
+EXTRA['r1410:relief154']='3d';// R2219 붕괴선 파수병 새 3D
+EXTRA['r1410:relief155']='3d';// R2220 기억절제 연결자 새 3D
+EXTRA['r1410:relief156']='3d';// R2221 무명 검흔 새 3D
+EXTRA['r1410:relief158']='3d';// R2222 백은 없는 그림자 새 3D
+EXTRA['r1410:relief159']='3d';// R2223 빗속 횡단보도의 기억 잔향 새 3D
+EXTRA['r1410:relief161']='3d';// R2224 지워진 CCTV 기록의 잔향 새 3D
+EXTRA['r1410:relief162']='3d';// R2225 새빛호텔 화재 기록의 잔향 새 3D
+EXTRA['r1410:relief163']='3d';// R2226 공실 표기 잔재 새 3D
+EXTRA['r1410:relief164']='3d';// R2227 제출되지 못한 문장 새 3D
+EXTRA['r1410:relief165']='3d';// R2228 은폐기록 연결체 새 3D
+EXTRA['r1410:relief166']='3d';// R2229 옥상으로 돌아온 기억 잔향 새 3D
+EXTRA['r1410:relief167']='3d';// R2230 반복된 추락의 인과 잔향 새 3D
+EXTRA['r1410:relief171']='3d';// R2231 기계화 복종 봉인구 새 3D
+EXTRA['r1410:relief175']='3d';// R2232 기계화 제8단계 자비 교정관 새 3D
+EXTRA['r1410:relief190']='3d';// R2233 뿌리에서 쏟아진 잔영 새 3D
+EXTRA['r1410:relief193']='3d';// R2234 기운 누더기 골렘 새 3D
+EXTRA['r1410:relief199']='3d';// R2235 얼굴 없는 학생 새 3D
+EXTRA['r1410:relief200']='3d';// R2236 칠판을 벗어난 글씨 새 3D
+EXTRA['r1410:relief203']='3d';// R2237 다시 일으켜 세워진 도전자 새 3D
+EXTRA['r1410:relief205']='3d';// R2238 규칙을 어기지 않는 마네킹 새 3D
+EXTRA['r1410:relief207']='3d';// R2239 박수치는 객석의 잔영 새 3D
+EXTRA['r1410:relief208']='3d';// R2240 불면병동 무안 환자 새 3D
+EXTRA['r1410:relief220']='3d';// R2241 외계 침공군 새 3D
+EXTRA['r1410:relief227']='3d';// R2242 폭격기억 사이보그 사냥개 새 3D
+EXTRA['r1410:relief231']='3d';// R2243 붉은 교정 표시 새 3D
+EXTRA['r1410:relief235']='3d';// R2245 관람석의 시선 새 3D
+EXTRA['r1410:relief238']='3d';// R2246 찢어진 사진의 망령 새 3D
+EXTRA['r1410:relief239']='3d';// R2247 결말 접합체 새 3D
+EXTRA['r1410:relief240']='3d';// R2248 서로의 결말을 먹는 도시 새 3D
+EXTRA['r1410:relief241']='3d';// R2249 다음 자리를 노리는 사격 새 3D
+EXTRA['r1410:relief246']='3d';// R2250 종이 형상 새 3D
+EXTRA['r1410:relief249']='3d';// R2251 막힌 이름들 새 3D
+EXTRA['r1410:relief252']='3d';// R2252 성벽과 시곗바늘의 잔해 새 3D
+EXTRA['r1410:relief150a']='3d';// R2216 시간핵의 명령 파동 1 새 3D
+EXTRA['r1410:relief150b']='3d';// R2216 시간핵의 명령 파동 3 새 3D
+EXTRA['r1410:gourmetScrap']='3d';// R2007 버려진 최고급 식재료 새 3D
+EXTRA['r1410:banknoteBlade']='3d';// R2013 칼날이 된 지폐 새 3D
+EXTRA['r1410:cursedSpearCoat']='3d';// R2024 흑마법사의 저주창 새 3D
+EXTRA['r1410:mechBlueEcho']='3d';// R2038 기계화 첫 기억 청람잔영 새 3D
+EXTRA['r1410:mechVoidShell']='3d';// R2039 기계화 기억 공백 망령 새 3D
+EXTRA['r1410:abuseVoidRing']='3d';// R2041 학대기록 공허체 새 3D
+EXTRA['r1410:overseerHound']='3d';// R2042 관리자 추적견 새 3D
+OPEN2D['r1410:mechBlueEcho']='u204';// R2038
+OPEN2D['r1410:mechVoidShell']='u204';// R2039
+OPEN2D['r1410:abuseVoidRing']='u205';// R2041
+OPEN2D['r1410:overseerHound']='u205';// R2042
+OPEN2D['r1410:reelCollector']='u205';// R2043
+EXTRA['r1410:memoryCarrier']='3d';// R1794 기억 운반거미 새 3D
+EXTRA['r1410:clothWatcher']='3d';// R1797 주사실 감시환각 새 3D
+EXTRA['r1410:vialCarrier']='3d';// R1798 갈망의 약병핵 새 3D
+EXTRA['r1410:sentryAngel']='3d';// R1800 거짓천국 근위천사 새 3D
+EXTRA['r1410:denialRemnant']='3d';// R1969 부정의 잔영 새 3D
+EXTRA['r1410:superegoEroded']='3d';// R1972 초자아 잠식체 새 3D
+EXTRA['r1410:swampTracker']='3d';// R1977 늪 뿌리 추적자 새 3D
+EXTRA['r1410:refusalMask']='3d';// R1978 치료거부의 가면 새 3D
+EXTRA['r1410:reelCollector']='3d';// R2043 역전기록 수집가 새 3D
+EXTRA['r1410:tuningCaster']='3d';// R2045 기계화 공명술사 새 3D
+EXTRA['r1410:portalFrame']='3d';// R2047 이동문 청람잔영 새 3D
+EXTRA['r1410:portalWraith']='3d';// R2048 이동문 공허잔영 새 3D
+EXTRA['r1410:gateKnightNew']='3d';// R2049 최종문 공명기사 새 3D
+EXTRA['r1410:wrathHound']='3d';// R2022 분노의 사냥개 새 3D
+EXTRA['r1410:steelJawHound']='3d';// R2026 강철 턱의 사이보그 개 새 3D
+EXTRA['r1410:cultureEngineer']='3d';// R2284 배양 공병 새 3D
+EXTRA['r1410:bulwarkCharger']='3d';// R2283 방벽 돌진체 새 3D
+EXTRA['r1410:membraneRaider']='3d';// R2282 막익 급습체 새 3D
+EXTRA['r1410:tramPassenger']='3d';// R2277 물감 철로의 유령 승객 새 3D
+EXTRA['r1410:unionCrystal']='3d';// R2193 합일 주파수 결정 새 3D
+EXTRA['r1410:biomechNightmare']='3d';// R2196 생체기계 악몽 새 3D
+EXTRA['r1410:instinctCrystal']='3d';// R2197 본능 추출 결정 새 3D
+EXTRA['r1410:synapseSlime']='3d';// R2194 과열 시냅스 점액체 새 3D
+EXTRA['r1410:cultureSlime']='3d';// R2195 ID 배양 점액체 새 3D
+EXTRA['r1410:pursuerAngel']='3d';// R1803 보라검 추격천사 새 3D
+EXTRA['r1410:bucklerComrade']='3d';// R1804 되살아난 방패동료 새 3D
+EXTRA['r1410:namelessComrade']='3d';// R1805 이름 잃은 전우 새 3D
+EXTRA['r1410:wardenKnight']='3d';// R1961 되살아난 수호기사 새 3D
+EXTRA['r1410:pillarCaster']='3d';// R1962 검은기둥 주문사 새 3D
+EXTRA['r1410:infectedMedic']='3d';// R1964 격리실 감염 의료인 새 3D
+EXTRA['r1410:corridorScream']='3d';// R1965 복도 비명잔영 새 3D
+EXTRA['r1410:lampAngel']='3d';// R1966 소독등 타락천사 새 3D
+EXTRA['r1410:pilgrimDemon']='3d';// R1967 소환진 순례악마 새 3D
+EXTRA['r1410:fallenSentinel']='3d';// R1968 쓰러진 수호병 새 3D
+EXTRA['r1410:prideMask']='3d';// R1970 오만의 흰 가면 새 3D
+EXTRA['r1410:glassWraith2']='3d';// R1971 유리 망령 새 3D
+EXTRA['r1410:circleAngel']='3d';// R1973 소환진 타락천사 새 3D
+EXTRA['r1410:pillarGargoyle']='3d';// R1974 검은기둥 가고일 수호자 새 3D
+EXTRA['r1410:pillarGargoyleBeast']='3d';// R2320 검은기둥 가고일 수호자(네발) 새 3D
+EXTRA['r1410:stabilizer']='3d';// R1976 안정화 집행체 새 3D
+EXTRA['r1410:fallenGuard']='3d';// R1983 쓰러진 수호병 새 3D
+EXTRA['r1410:facelessClapper']='3d';// R2010 얼굴 없는 남자의 박수 새 3D
+EXTRA['r1410:stitchedFox']='3d';// R2014 박제된 여우의 악마 새 3D
+EXTRA['r1410:allBacksCoin']='3d';// R2015 모든 면이 뒷면인 동전 새 3D
+EXTRA['r1410:spikeCandy']='3d';// R2016 고슴도치 가시 사탕 새 3D
+EXTRA['r1410:blizzardFox']='3d';// R2017 눈보라 속 여우 악마 새 3D
+EXTRA['r1410:oldYoyo']='3d';// R2018 낡은 장난감 요요 새 3D
+EXTRA['r1410:emberWolf']='3d';// R2019 불길 속의 늑대 새 3D
+EXTRA['r1410:emberDragon']='3d';// R2020 불길 속의 용 새 3D
+EXTRA['r1410:electrodeWarden']='3d';// R2023 전극기계수호기사 새 3D
+EXTRA['r1410:springWalker']='3d';// R2027 걸어다니는 소형 로봇 새 3D
+EXTRA['r1410:snowLurker']='3d';// R2028 설원 잠복 보행기 새 3D
+EXTRA['r1410:clockworkScavenger']='3d';// R2029 태엽 수집자 새 3D
+EXTRA['r1410:memoryLinker']='3d';// R2044 기계화 기억이주 연결자 새 3D
 const TABLE=Object.assign({},EXTRA,typeof base.table89==='function'?base.table89():{},SUPERSEDE);
 const HAS3D=new Set(Object.keys(TABLE).filter(k=>TABLE[k]==='3d').map(k=>k.split(':')[0]));
 const zone=()=>{try{return typeof room==='object'&&room?String(room.id||''):'';}catch(_){return '';}};
@@ -61,7 +204,13 @@ const GROW={'r1329:eggkeeper':1.3};
 const grow=(tag,i)=>survival3d()&&Number.isFinite(i?.targetU)?GROW[tag+':'+i.kind]||1:1;
 // 오버레이가 몸을 세우기 직전에 묻는다. false = 아직 크기를 못 쟀으니 이번 장면은 2D 그대로(못 재는 그림이면 60장면 뒤 3D)
 const BLIND=new Set();// 60장면 동안 못 잰 종류 — 새로 나올 때마다 다시 기다리지 않는다
-function prep(tag,i,e,dead,frame){trimInk(i);if(!survival3d())return true;const u=bodySize(tag,i,e);if(Number.isFinite(u))i.targetU=u;if(dead||Number.isFinite(i.targetU))return true;const k=tag+':'+i.kind;if(frame-(i.born||0)>=60)BLIND.add(k);return BLIND.has(k);}
+// R1651: 오버레이는 옛 그림 이름으로만 2D 키를 재서, 새 그림(R1377 표)을 가진 보스·몹은 처음 30장면쯤 기본 키(60px)로 작게 섰다가 갑자기 커졌다.
+//  새 그림의 몸 키는 R1377 lookOf 가 첫 장면부터 안다 → 오버레이가 스스로 잴 때까지 그 키를 쓴다. 값은 오버레이의 targetU 와 같은 단위(화면 px ÷ (tile·zoom·√1.5)).
+const SIZED={'r1317:seal':1.3};// 오버레이 표가 따로 가진 크기 배율(measure2D 와 같게)
+function lookSize(tag,i){try{const h=Number(window.__STORYWORLD_MOB_DIR_ART_R1377__?.lookOf?.(i.id)?.h),p=window.__STORYWORLD_PHASE1__?.controller?.state?.three?.projection,u=h*zoom/(p.tile*p.zoom*Math.sqrt(1.5))*(SIZED[tag+':'+i.kind]||1);return u>0&&Number.isFinite(u)?u:NaN;}catch(_){return NaN;}}
+function prep(tag,i,e,dead,frame){trimInk(i);if(mode==='legacy'&&!tower())return true;const pool=survival3d(),u=pool?bodySize(tag,i,e):NaN;if(Number.isFinite(u))i.targetU=u;
+ else if(!(i.hs?.length>0)){const v=lookSize(tag,i);if(Number.isFinite(v))i.targetU=v;}
+ if(!pool||dead||Number.isFinite(i.targetU))return true;const k=tag+':'+i.kind;if(frame-(i.born||0)>=60)BLIND.add(k);return BLIND.has(k);}
 // R1783: 단계에 들어가 모델이 한꺼번에 준비되면 수십 구를 한 장면에 만들고 텍스처를 올리느라 길게 멈췄다 → 무한생존에서는 한 장면에 3구, 처음 나오는 종류는 1가지까지만.
 //  frame = 묻는 오버레이의 장면 번호. 같은 오버레이가 다른 번호로 물으면 다음 장면이다.
 const MAKE={asked:new Map(),kinds:new Set(),room:null,n:0,fresh:0};
@@ -78,15 +227,17 @@ const PREFER=[];
 const preferHere=()=>story()&&!tower()?PREFER.filter(p=>p.zone===zone()):[];
 function prefer3d(p){if(!p||!p.zone)return false;PREFER.push(Object.freeze({zone:String(p.zone),name:String(p.name||''),replaces:String(p.replaces||'')}));return true;}
 const want3d=()=>mode==='legacy'?false:survival()?survival3d():explicit?mode==='on':true;
-function decide(tag,kid){if(mode!=='legacy'&&preferHere().some(p=>p.replaces===tag+':'+kid))return '2d';if(mode==='legacy'&&!tower())return base.decide(tag,kid);return allowed()&&(TABLE[tag+':'+kid]==='3d'||(tower()||survival3d())&&TOWER3D[tag+':'+kid]==='3d'||survival3d()&&SURVIVAL_EXTRA[tag+':'+kid]==='3d')?'3d':'2d';}
+const opened=(tag,kid)=>mode==='on'&&story()&&!tower()&&LOCK2D.has(zone())&&OPENZONE[zone()]===true&&(kid==null?Object.keys(OPEN2D).some(k=>OPEN2D[k]===zone()&&k.startsWith(tag+':')):OPEN2D[tag+':'+kid]===zone());// R2038 잠긴 지역에서 열린 새 몹
+function decide(tag,kid){if(mode!=='legacy'&&preferHere().some(p=>p.replaces===tag+':'+kid))return '2d';if(mode==='legacy'&&!tower())return base.decide(tag,kid);return opened(tag,kid)||allowed()&&(TABLE[tag+':'+kid]==='3d'||(tower()||survival3d())&&TOWER3D[tag+':'+kid]==='3d'||survival3d()&&SURVIVAL_EXTRA[tag+':'+kid]==='3d')?'3d':'2d';}
 function use(tag,kid,b){if(mode==='legacy'&&!tower())return base.use(tag,kid,b);return decide(tag,kid)==='3d';}
-function active(tag,b){if(mode==='legacy'&&!tower())return base.active(tag,b);return allowed()&&HAS3D.has(tag);}
-window.__STORYWORLD_MOB_DIM_R1385__=Object.freeze(Object.assign({},base,{revision96:REV,use,active,decide,survival3d,liveCap,mayCreate,bodySize,prep,grow,trimInk,fullName,base96:base}));
+function active(tag,b){if(mode==='legacy'&&!tower())return base.active(tag,b);return opened(tag)||allowed()&&HAS3D.has(tag);}
+window.__STORYWORLD_MOB_DIM_R1385__=Object.freeze(Object.assign({},base,{revision96:REV,use,active,decide,opened,survival3d,liveCap,mayCreate,bodySize,prep,grow,trimInk,fullName,base96:base}));
 if(zoneApi){const pick0=zoneApi.pick;window.__STORYWORLD_MOB3D_ZONE_R1326__=Object.freeze(Object.assign({},zoneApi,{pick:on=>mode==='legacy'?pick0(on):false}));}
 function set(v){mode=v?'on':'off';explicit=true;try{localStorage.setItem(KEY,mode);}catch(_){}sync();return mode==='on';}
 // R1780 지금 화면이 어느 쪽인가: 고른 적 있으면 그 값, 없으면 이 방에 기본 3D 보스가 있을 때만 3D
 const showing=()=>storyDuel()?false:explicit?mode==='on':mode!=='legacy'&&preferHere().length>0;
-const only2d=()=>LOCK2D.has(zone())&&!survival();
+const only2d=()=>LOCK2D.has(zone())&&!survival()&&!(OPENZONE[zone()]===true&&Object.values(OPEN2D).includes(zone()));
+const partly2d=()=>LOCK2D.has(zone())&&!survival()&&!only2d();// R2038 새 몹만 3D 로 열린 지역
 // 누른 뒤 반응: 모델을 받는 동안 3D 칸이 깜빡이고, 다 뜨거나 받을 것이 없으면 멈춘다. 알림은 버튼 곁 말풍선(#mob3dTipR1780).
 const MODS=['MOB3D_R1312','MOB3D_R1315','MOB3D_R1316','MOB3D_R1317','MOB3D_R1322','BOSS3D_R1322C','MOB3D_R1329','MOB3D_R1330','BALROG3D_R1338','MOB3D_R1343','MOB3D_R1382','MOB3D_R1410','BOSS3D_R1590'];
 const now=()=>{try{return performance.now();}catch(_){return Date.now();}};
@@ -94,7 +245,7 @@ function models(){const o={pending:0,failed:0,shown:0};for(const k of MODS)try{c
 let busySince=null,tipText='',tipUntil=0;
 const say=(text,sec)=>{tipText=text;tipUntil=now()+sec*1000;};
 function toggle(){if(storyDuel()){busySince=null;say('이야기의 문 보스는 늘 2D로 나와요',4);sync();return false;}const v=set(!showing());busySince=null;
- if(!v)say('몹·보스를 2D로 바꿨어요',3);else if(only2d())say('이 지역은 2D로만 나와요. 다른 지역에서 3D로 바뀌어요',5);else{busySince=now();say('3D를 불러오는 중이에요',60);}
+ if(!v)say('몹·보스를 2D로 바꿨어요',3);else if(only2d())say('이 지역은 2D로만 나와요. 다른 지역에서 3D로 바뀌어요',5);else if(partly2d())say('이 지역은 새로 만든 몹만 3D예요. 나머지는 2D로만 나와요',5);else{busySince=now();say('3D를 불러오는 중이에요',60);}
  sync();return v;}
 function waitModels(){if(busySince==null)return;const t=now()-busySince,m=models();
  if(m.pending&&t<60000)return;
@@ -106,7 +257,7 @@ const HIDE='#mob3dHqR1339Row,#mob3dR1312Row,#mob3dR1315Row,#mob3dR1316Row,#mob3d
 function css(){try{if(document.getElementById('r1396Css'))return;const s=document.createElement('style');s.id='r1396Css';s.textContent=HIDE+'{display:none!important}';(document.head||document.documentElement).appendChild(s);}catch(_){}}
 function row(){const doc=document;if(doc.getElementById('mob3dMasterR1396Row'))return;const host=doc.getElementById('combatScreenR1021')||doc.getElementById('quickSettingsR114');if(!host)return;
  const d=doc.createElement('div');d.id='mob3dMasterR1396Row';d.className='r1021-row';
- d.innerHTML='<label style="white-space:nowrap"><input type="checkbox" id="mob3dMasterR1396Toggle"> 3D 몹·보스</label><p class="small muted">화면의 2D·3D 버튼과 같은 설정입니다. 끄면 모든 몹·보스를 2D 원화로 그립니다. 켜면 지정한 3D 몹·보스(2~7부·7대죄·주사실 등)만 입체 모델로 그리고, 시스템의 거부권·관리자의 권한·잠들지 못하는 마을·한약과 불면귀는 2D 그대로입니다. 무한 생존도 이 설정을 따르고, 이야기의 문 보스는 늘 2D, 무한의 탑은 늘 3D입니다. 영웅 3D 는 따로입니다.</p>';
+ d.innerHTML='<label style="white-space:nowrap"><input type="checkbox" id="mob3dMasterR1396Toggle"> 3D 몹·보스</label><p class="small muted">화면의 2D·3D 버튼과 같은 설정입니다. 끄면 모든 몹·보스를 2D 원화로 그립니다. 켜면 지정한 3D 몹·보스(2~7부·7대죄·주사실 등)만 입체 모델로 그리고, 시스템의 거부권·관리자의 권한·잠들지 못하는 마을·한약과 불면귀에서는 새 3D 가 있는 몹만 입체이고 나머지는 2D 그대로입니다. 무한 생존도 이 설정을 따르고, 이야기의 문 보스는 늘 2D, 무한의 탑은 늘 3D입니다. 영웅 3D 는 따로입니다.</p>';
  host.appendChild(d);const el=d.querySelector('#mob3dMasterR1396Toggle');if(el){el.checked=showing();el.onchange=()=>set(!!el.checked);}}
 // R1780 화면 버튼 하나. 자리만 옮긴다: PC = 위쪽 메뉴 왼쪽, 휴대폰(머리줄이 숨음) = 톱니 아래.
 const BTN='mob3dSwitchR1780',TIP='mob3dTipR1780',SEEN='storyworld.r1780.seen',BCSS='#'+BTN+'{display:inline-flex;align-items:center;gap:6px;touch-action:manipulation}#'+BTN+'[hidden],body.r376cine #'+BTN+'{display:none!important}#'+BTN+' b{padding:1px 6px;border-radius:2px;font-weight:600;opacity:.62}#'+BTN+' b.on{opacity:1;background:#d8c08a;color:#17120c;text-shadow:none}'

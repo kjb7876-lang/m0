@@ -1,13 +1,13 @@
-// R882 — 선화 컷씬 장면 둘째 묶음(2부 ep1b01~05·07~09). 재생기 lineart-cine-r880.js, 도우미는 lineart-scenes-r881.js 가 내준 __STORYWORLD_LINEART_SK_R881__.
+// R882 — 선화 컷씬 장면 둘째 묶음(2부 ep1b01~09·06b). 재생기 lineart-cine-r880.js, 도우미는 lineart-scenes-r881.js 가 내준 __STORYWORLD_LINEART_SK_R881__.
 // R1453(2026-12-09): 자막을 사용자 편집본 정본 문장으로 바꿨다(장면 그림·시간은 그대로, 녹음 길이에 맞춰 R880 음성 시계가 늦춘다).
-// 사용자 2026-11-12 "시네마틱 없는구간에 … 맵당하나씩" · "퀄리티업하고 몇초정도 더길게". 맘몬(ep1b06·ep1b06b)은 다른 작업 몫이라 넣지 않는다.
+// 사용자 2026-11-12 "시네마틱 없는구간에 … 맵당하나씩" · "퀄리티업하고 몇초정도 더길게". 맘몬의 금고(ep1b06)·눈보라 속의 소년(ep1b06b)은 R2184 에서 더했다.
 //  · 자막은 정본 그 지역 '보스 앞 서사' 문장 그대로(검사 r880 이 대조). 그림은 그 문장에 나온 것만 그린다.
 //  · 십자·육망성 모양은 그리지 않는다(ep1b08 은 그 문장을 고르지 않음). 인물은 얼굴 없는 선 인형.
 (()=>{'use strict';
-const A=window.__STORYWORLD_LINEART_R880__;const SK=window.__STORYWORLD_LINEART_SK_R881__;if(!A||!SK||window.__STORYWORLD_LINEART_SCENES_R882__)return;window.__STORYWORLD_LINEART_SCENES_R882__='R882-scenes-2';
+const A=window.__STORYWORLD_LINEART_R880__;const SK=window.__STORYWORLD_LINEART_SK_R881__;if(!A||!SK||window.__STORYWORLD_LINEART_SCENES_R882__)return;window.__STORYWORLD_LINEART_SCENES_R882__='R882-scenes-3';
 const {INK,PAPER,PEN,el,f,pt,pen,shape,blot,paint,joint,place,toScene,clamp,lerp,smooth,ease,minJerk,seeded,wobble,spring,pendulum,gait,
  seg,es,setA,grp,Lp,smoothD,band,ink,sh,bl,pa,ell,wavy,hatch,figure,walker,HATS,hanok,lantern,featherWing,flame,motes,wolf}=A.kit;
-const {STAND,SHUF,RUN,vis,op,dipper,ground,scratches,actor,crouch,PATIENT,fogBand,spark,archKnee,dark,whiten,FONT}=SK;
+const {STAND,SHUF,RUN,vis,op,dipper,ground,scratches,actor,crouch,PATIENT,pine,fogBand,spark,archKnee,dark,whiten,FONT}=SK;
 const P=(c,x,y)=>`${f(c[0]+x)} ${f(c[1]+y)}`;
 // 의목사 A: 긴 검은 사제복, 청록 코등이 검(몽세 안에서만 든다)
 const EXO0={robe:'long',robeFill:'#222b38',legs:'#171c24',hat:HATS.hero,seed:5};
@@ -238,6 +238,133 @@ A.add({zone:'ep1b05',paper:'#1a1014',ink:'#ecdcdc',sky:[[0,'#0c0709'],[0.5,'#221
     hero.up(t,dt,0,{headDrop:-.8*es(t,11,12)});
     const bp=sy.at(34.5,50),show=es(t,10.6,11.8),D=['','','',''];thr.forEach((q,i)=>{const sag=q.sag*(1-tens*.92)+Math.sin(t*1.4+q.ph)*2.5*(1-tens);D[i%4]+=`M${f(bp[0])} ${f(bp[1])}Q${f((bp[0]+q.tx)/2+q.dx)} ${f((bp[1]-70)/2+sag)} ${f(q.tx)} -70`;});
     TH.forEach((n,i)=>{n.setAttribute('d',D[i]);op(n,show*(.38+.3*Math.sin(t*3.1+i*1.6)+.25*tens));});setA(tg,{cx:bp[0],cy:bp[1],r:10+8*tens});op(tg,show*.7);}};}});
+// ───────── ep1b06 맘몬의 금고 · ep1b06b 눈보라 속의 소년 (R2184) ─────────
+// 사용자 2026-12-24 12:32Z "맘몬맵등 손대지말라고한명령 다 제거하고 개선해줘 사몽역행처럼 서사와분위기맞게".
+//  · 보스 등장 장면(boss-cinematic-r568)이 이미 보여 주는 순간(여우 눈이 겹치는 얼굴, 아이와 어른이 겹치는 모습)은 다시 그리지 않는다.
+//    금고는 벽 틈의 산장과 어디로 가도 한 손에 모이는 갈림길, 산장은 눈보라에서 병상까지를 그린다.
+//  · 몸이 식은 까닭을 말하는 문장은 자막으로 고르지 않는다(15세). 가격표에는 글자를 넣지 않는다.
+const GOLD='#e2b457',FROST='#a9cbe2';
+// 보관함이 줄지은 금고 벽(칸은 한 줄로 이어 그려 가볍게)
+function boxWall(p,x0,x1,y0,y1,R){const G=grp(p),bw=46,bh=27,F=['#14181e','#191e25','#10141a'],D=['','',''];let kn='',tr='';
+ for(let y=y0,r=0;y+bh<=y1+.5;y+=bh,r++)for(let x=x0+(r%2?-bw/2:0);x<x1;x+=bw){const a=x+2,b=x+bw-2,c=y+2,d=y+bh-2;D[Math.floor(R(0,2.999))]+=Lp([[a,c],[b,c],[b,d],[a,d]],true);tr+=`M${f(a+4)} ${f(d-4)}L${f(b-4)} ${f(d-4)}`;kn+=ell(x+bw-11,y+bh/2-1,2.3,2.3)+`M${f(x+bw-11)} ${f(y+bh/2-1)}l0 1.6M${f(x+8)} ${f(y+bh/2-3)}l10 0`;}
+ el('rect',{x:x0-bw,y:y0-60,width:x1-x0+bw*2,height:y1-y0+60,fill:'#0b0e12'},G);D.forEach((d,i)=>el('path',{d,fill:F[i],stroke:INK,'stroke-width':.55,'stroke-opacity':.55,'stroke-linejoin':'round'},G));ink(G,kn,.6,{opacity:.75});ink(G,tr,.3,{opacity:.4});
+ ink(G,`M${x0-bw} ${f(y0-1)}L${x1+bw} ${f(y0-1)}`,1.1);return G;}
+// 비스듬히 몰아치는 눈: 굵기가 다른 묶음마다 선 하나로 그린다
+function blizzard(p,n,R,box,o){const N=[0,1,2].map(i=>ink(p,'',o.w*(.6+.35*i),{opacity:f(.35+.2*i)})),S=[],w=box[2]-box[0],h=box[3]-box[1];for(let i=0;i<n;i++)S.push([R(0,w),R(0,h),R(.7,1.35),R(.6,1.3)]);
+ return(t,a=1,push=0)=>{const D=['','',''];S.forEach(([x,y,v,l],i)=>{const X=(((x+(t*o.vx+push)*v)%w)+w)%w+box[0],Y=(((y+t*o.vy*v)%h)+h)%h+box[1],L=o.len*l;D[i%3]+=`M${f(X)} ${f(Y)}l${f(-L*Math.sign(o.vx))} ${f(-L*o.vy/Math.abs(o.vx))}`;});N.forEach((q,i)=>{q.setAttribute('d',D[i]);op(q,a*(.35+.22*i));});};}
+// 지나가는 점을 뽑아 둔 길(그릴 때와 빛이 지나갈 때 같은 점을 쓴다)
+function trail(pts,n=44){const Q=[],m=pts.length-1,g=i=>pts[Math.max(0,Math.min(m,i))];for(let i=0;i<=n;i++){const u=i/n*m,j=Math.min(m-1,Math.floor(u)),v=u-j,c=[0,1].map(k=>{const a=g(j-1)[k],b=g(j)[k],d=g(j+1)[k],e=g(j+2)[k];return .5*(2*b+(d-a)*v+(2*a-5*b+4*d-e)*v*v+(3*b-a-3*d+e)*v*v*v);});Q.push(c);}
+ return{Q,upTo:u=>{const e=clamp(u,0,1)*n,k=Math.floor(e),L=Q.slice(0,k+1);if(k<n)L.push([lerp(Q[k][0],Q[k+1][0],e-k),lerp(Q[k][1],Q[k+1][1],e-k)]);return Lp(L);},at:u=>{const e=clamp(u,0,1)*n,k=Math.min(n-1,Math.floor(e));return[lerp(Q[k][0],Q[k+1][0],e-k),lerp(Q[k][1],Q[k+1][1],e-k)];}};}
+// 소년(얼굴 없는 선 인형, 어머니와 같은 머리색): 무릎을 안고 웅크린 모양(go 0) → 무릎을 꿇고 어깨로 손을 뻗은 모양(go 1). 원점은 무릎 밑 바닥
+function kid(p,s){const G=grp(p),SK='#cfd8dd',HR='#1a1e24',CO='#6f5a3c',LE='#2b313a',mk=(c,w)=>dark(G,'',c,w),farA=mk('#57462f',1),farH=mk(SK,.8),shin=mk(LE,1),foot=mk('#12151a',.8),thigh=mk(LE,1),coat=mk(CO,1.2),fold=ink(G,'',.55,{opacity:.7}),face=mk(SK,1),hair=mk(HR,.9),nearA=mk(CO,1.1),cap=el('circle',{r:3.5,fill:CO},G),nearH=mk(SK,.8),
+  A0={hip:[-7,-6],knee:[11,-21],foot:[10,-2],sh:[-1,-29],head:[7.5,-33],tilt:38,coat:[[2,-33],[-6,-31.5],[-12.4,-22],[-15,-9],[-13.4,0],[-4,.4],[1,-3],[2.4,-12],[5,-22],[6,-30]]},
+  A1={hip:[-3,-15],knee:[8,-4.4],foot:[-17,-3.6],sh:[2.4,-35.4],head:[4.6,-49],tilt:4,coat:[[5,-41.6],[-2.6,-41],[-7.6,-32],[-9.6,-19],[-11,-7.6],[-2,-5.6],[9.6,-7],[9.4,-18],[8.6,-30],[8,-39]]};
+ return{draw(x,y,go,o){const L=(a,b)=>[lerp(a[0],b[0],go),lerp(a[1],b[1],go)],hip=L(A0.hip,A1.hip),an=(o.lean||0)*Math.PI/180,ca=Math.cos(an),sa=Math.sin(an),ro=q=>[hip[0]+(q[0]-hip[0])*ca-(q[1]-hip[1])*sa,hip[1]+(q[0]-hip[0])*sa+(q[1]-hip[1])*ca],knee=L(A0.knee,A1.knee),ft=L(A0.foot,A1.foot);
+   G.setAttribute('transform',`translate(${f(x)} ${f(y)}) scale(${f(s)})`);thigh.setAttribute('d',band([hip,L([3,-15],[4,-11]),knee],12,lerp(9.4,5,go)));shin.setAttribute('d',smoothD([[knee[0]+L([-3,0],[3.6,0])[0],knee[1]+L([-3,0],[-.4,0])[0]],[lerp(5.6,6,go),lerp(-11,-7.6,go)],[lerp(6,-6,go),lerp(-2.4,-6.8,go)],[ft[0]-lerp(1,2,go),ft[1]-lerp(-1,2.6,go)],[lerp(14,-14,go),lerp(-1.6,-.4,go)],[lerp(15.4,0,go),lerp(-12,0,go)],[lerp(14.6,10,go),lerp(-20,-.6,go)]],true));
+   const fa=lerp(0,1.9,go),fc=Math.cos(fa),fs=Math.sin(fa),fp=(a,b)=>pt([ft[0]+a*fc-b*fs,ft[1]+a*fs+b*fc]);foot.setAttribute('d',`M${fp(-3,-2.4)}L${fp(3.4,-2)}Q${fp(8.4,-.6)} ${fp(8,2)}L${fp(-3,2)}Z`);
+   coat.setAttribute('d',smoothD(A0.coat.map((q,i)=>ro(L(q,A1.coat[i]))),true));fold.setAttribute('d',`M${pt(ro(L([-7,-26],[-3,-34])))}Q${pt(ro(L([-9,-14],[-5,-22])))} ${pt(ro(L([-7,-3],[-5,-9])))}`);
+   const h=ro(L(A0.head,A1.head)),ta=(lerp(A0.tilt,A1.tilt,go)+(o.nod||0)+(o.lean||0)*.6)*Math.PI/180,hp=(a,b)=>[h[0]+a*Math.cos(ta)-b*Math.sin(ta),h[1]+a*Math.sin(ta)+b*Math.cos(ta)];
+   face.setAttribute('d',smoothD([hp(-3.6,-5),hp(2,-6),hp(5.4,-2),hp(5.2,2.6),hp(2.4,6),hp(-2,5),hp(-4.6,.6)],true));
+   hair.setAttribute('d',`M${pt(hp(4.8,-3))}Q${pt(hp(3.4,-8.6))} ${pt(hp(-2,-8.4))}Q${pt(hp(-8.4,-7.4))} ${pt(hp(-7.4,.4))}L${pt(hp(-7,5.4))}L${pt(hp(-4.4,3))}L${pt(hp(-3.2,5.4))}L${pt(hp(-2.2,-.4))}L${pt(hp(-.6,1.2))}L${pt(hp(.4,-2.8))}L${pt(hp(2.4,-1))}Z`);
+   const arm=(sh,to,A,H)=>{const l=16,e1=joint(sh,to,l,l,1),e2=joint(sh,to,l,l,-1),e=e1[1]>e2[1]?e1:e2;A.setAttribute('d',band([sh,[lerp(sh[0],e[0],.55),lerp(sh[1],e[1],.55)],e,[lerp(e[0],to[0],.6),lerp(e[1],to[1],.6)],to],8,5));H.setAttribute('d',ell(to[0],to[1],2.5,2.3));};
+   const loc=q=>[(q[0]-x)/s,(q[1]-y)/s],S=ro(L(A0.sh,A1.sh));arm([S[0]+1.6,S[1]],L([15,-12],loc(o.far)),farA,farH);arm(S,L([14.4,-9],loc(o.near)),nearA,nearH);setA(cap,{cx:S[0]+.4,cy:S[1]+.2});}};}
+const SLICK=(c,hair,hat,line)=>{hair.setAttribute('d',`M${P(c,-4.5,1)}Q${P(c,-5.4,-5.8)} ${P(c,0,-6)}Q${P(c,4.8,-5.6)} ${P(c,4.4,-2.2)}Q${P(c,1,-4)} ${P(c,-2,-2.4)}Q${P(c,-3.4,-1.4)} ${P(c,-4.5,1)}Z`);hat.setAttribute('d','');line.setAttribute('d','');};
+A.add({zone:'ep1b06',paper:'#14171c',ink:'#e6e1d4',sky:[[0,'#07090c'],[0.6,'#12161c'],[1,'#0a0c10']],line:'rgba(226,180,87,.42)',D:19.6,
+ subs:[[0.9,3.9,'금고 안으로 들어서자 뺨에 서늘한 찬바람 불어왔다.'],[4.6,9.4,'바람이 새는 틈을 찾으려 금속 벽을 살피다가, 벽 너머에 어른거리는 겨울 산장을 발견하였다.'],[10.2,13.7,'날아오는 칼날 지폐를 피해 아래로 몸을 낮추자 여러 갈래의 선택지가 눈앞에 나타났다.'],[14.3,18.4,'하지만 어느 길을 골라도 마지막에는 총지배인의 이익으로 이어지게 되어 있는 알고리즘이었다.']],
+ build(k){const R=seeded(1206),GR=286,S=1.06,GX=356,CUT1=7.2,CUT2=9.8;
+  const cam=k.track([[0,170,206,1.36],[2.6,226,198,1.24],[4.4,252,194,1.26],[CUT1,GX-22,186,2.3],[CUT1+.01,320,186,1.0,'cut'],[CUT2,320,176,1.3],[CUT2+.01,196,219,1.4,'cut'],[12.3,226,214,1.3],[14.6,326,195,1.0],[16.9,334,196,1.04],[18.4,440,170,1.7]]),dip=dipper(k,[CUT1,CUT2]);
+  // A: 보관함 벽, 둥근 금고 문, 찬바람이 새는 틈
+  const A1=grp(k.root),A2=grp(k.glow),AF=grp(k.front);boxWall(A1,-160,780,24,GR-6,R);
+  dark(A1,`M-200 ${GR-6}L820 ${GR-6}L820 380L-200 380Z`,'#0d1014',1);for(let x=-180;x<820;x+=58)ink(A1,`M${x} ${GR-6}L${f(x+(x-320)*.34)} 372`,.35,{opacity:.4});ink(A1,`M-200 ${GR+22}L820 ${GR+22}`,.35,{opacity:.35});
+  {const X=70,Y=GR-96,r=100;dark(A1,ell(X,Y,r+13,r+13),'#1d232b',1.4);dark(A1,ell(X,Y,r,r),'#030405',1.2);let b='';for(let i=0;i<15;i++){const a=i/15*6.283;b+=ell(X+Math.cos(a)*(r+6.5),Y+Math.sin(a)*(r+6.5),2.2,2.2);}ink(A1,b,.6,{opacity:.8});dark(A1,`M-60 ${GR-6}L200 ${GR-6}L200 ${GR+20}L-60 ${GR+20}Z`,'#0d1014',0).setAttribute('stroke','none');ink(A1,`M-60 ${GR-6}L200 ${GR-6}`,1);
+   const L=grp(A1,{transform:`translate(${X-r-16} ${Y})`});dark(L,ell(0,0,30,r+4),'#222932',1.3);dark(L,ell(9,0,27,r-2),'#171c23',1);dark(L,ell(11,0,17,r*.62),'#1f252d',.8);let w='';for(let i=0;i<5;i++){const a=i/5*6.283+.3;w+=`M12 0L${f(12+Math.cos(a)*8)} ${f(Math.sin(a)*27)}`;}ink(L,w+ell(12,0,8,27),1.3);dark(L,ell(12,0,2.6,6),'#2c343e',.8);}
+  // 틈: 보관함 벽이 세로로 벌어진 자리
+  const crack=[[GX+1,64],[GX-4,88],[GX+3,112],[GX-3,140],[GX+4,166],[GX-2,194],[GX+3,220],[GX,246]],wd=[.4,2.6,4.4,6,6.6,5,2.8,.4];
+  const slit=el('path',{d:Lp(crack.map((q,i)=>[q[0]-wd[i],q[1]]).concat(crack.map((q,i)=>[q[0]+wd[i],q[1]]).reverse()),true),fill:'#cfe6f4',stroke:INK,'stroke-width':.7,'stroke-linejoin':'round'},A1);
+  const sg=k.glowAt(GX,156,96,FROST,A2),sg2=el('path',{d:Lp([[GX-4,80],[GX+4,80],[GX-130,GR+30],[GX-240,GR+30]],true),fill:FROST,opacity:0},A2);
+  const drafts=[];for(let i=0;i<11;i++){const y=R(92,232),e=R(170,300),d=R(-12,16);drafts.push({n:ink(AF,'',R(.5,1),{stroke:FROST}),t:trail([[GX-4,y],[GX-e*.3,y+d*.5+R(-8,8)],[GX-e*.62,y+d+R(-10,10)],[GX-e,y+d*1.4]],26),ph:R(0,1),v:R(.42,.7)});}
+  const flakes=motes(AF,20,R,[110,70,GX-4,GR+10],{vx0:-60,vx1:-30,vy0:3,vy1:14,fill:'#eaf4fb',r0:.5,r1:1.1});
+  const hA=actor(A1,EXO0,118,GR,1,S,STAND);
+  // B: 틈 너머 어른거리는 겨울 산장
+  const B1=grp(k.back),B2=grp(k.root),BG=grp(k.glow),BF=grp(k.front);el('rect',{x:-90,y:-60,width:820,height:480,fill:'#1c2c3c'},B1);el('path',{d:`M-90 214Q90 172 250 206Q400 176 730 200L730 420L-90 420Z`,fill:'#2b4054'},B1);
+  [[150,232,74],[196,226,56],[420,228,64],[462,236,86],[505,230,60],[120,238,92]].forEach(([x,y,h])=>pine(B1,x,y,h,R,.8));
+  const LG=grp(B1);{const X=300,Y=244;dark(LG,Lp([[X-52,Y],[X-52,Y-42],[X+52,Y-42],[X+52,Y]],true),'#182029',1);for(let i=1;i<6;i++)ink(LG,`M${X-52} ${Y-i*7}L${X+52} ${Y-i*7}`,.45,{opacity:.7});
+   dark(LG,Lp([[X-66,Y-38],[X-6,Y-84],[X+6,Y-84],[X+66,Y-38]],true),'#dfeaf2',1);ink(LG,`M${X-46} ${Y-50}q12 5 24 0M${X+4} ${Y-64}q14 6 26 4`,.5,{opacity:.5});dark(LG,Lp([[X+26,Y-68],[X+26,Y-94],[X+36,Y-94],[X+36,Y-60]],true),'#182029',.9);dark(LG,ell(X+31,Y-95,8,3),'#dfeaf2',.7);
+   dark(LG,Lp([[X-34,Y],[X-34,Y-28],[X-16,Y-28],[X-16,Y]],true),'#0c1117',.8);dark(LG,Lp([[X+8,Y-15],[X+8,Y-31],[X+32,Y-31],[X+32,Y-15]],true),'#8fa9b8',.9);ink(LG,`M${X+20} ${Y-31}L${X+20} ${Y-15}`,.8);}
+  const ghostA=ink(B1,'',.7,{stroke:'#eaf4fb'}),lgw=k.glowAt(320,221,34,'#d6e6ee',BG);el('path',{d:'M-90 250Q120 232 300 246Q470 238 730 252L730 420L-90 420Z',fill:'#c9d9e4',stroke:INK,'stroke-width':.8},B1);
+  const snowB=blizzard(B1,110,R,[150,-60,520,300],{len:8,vx:-90,vy:56,w:.9}),inB=motes(BF,22,R,[120,40,520,330],{vx0:-20,vx1:-6,vy0:6,vy1:18,fill:'#f1f8fc',r0:.6,r1:1.5});
+  const LE=[],RE=[];for(let i=0;i<=11;i++){const y=-70+i*46,o=i>8?(i-8)*30:i<2?(2-i)*26:0;LE.push([214+R(-15,15)+o,y]);RE.push([426+R(-15,15)-o,y]);}
+  const slab=(E,x,sg1)=>{const g=grp(B2);dark(g,'M'+E.map(pt).join('L')+`L${x} ${f(E[11][1])}L${x} -70Z`,'#0e1217',1.6);ink(g,E.map((q,i)=>i?`M${f(q[0]+sg1*7)} ${f(q[1])}L${f(E[i-1][0]+sg1*7)} ${f(E[i-1][1])}`:'').join(''),.5,{opacity:.5});for(let y=-40;y<400;y+=62){const near=E.filter(q=>q[1]>y-47&&q[1]<y+97).map(q=>q[0]+sg1*30),lim=sg1<0?Math.min(...near):Math.max(...near);for(let i=0;i<5;i++){const a=sg1<0?Math.max(-140,-124+i*92):Math.max(lim,372+i*92),e=sg1<0?Math.min(lim,-44+i*92):452+i*92;if(e-a<14)continue;dark(g,Lp([[a,y],[e,y],[e,y+50],[a,y+50]],true),'#151a21',.6);if(e-a>60)ink(g,ell(e-18,y+24,4,4),.7);}}
+   dark(g,'M'+E.map(pt).join('L')+'L'+E.map(q=>[q[0]+sg1*22,q[1]+3]).reverse().map(pt).join('L')+'Z','#262e38',1);return g;},SL=slab(LE,-140,-1),SR=slab(RE,780,1);
+  // C: 칼날 지폐와, 어디로 가도 한 손에 모이는 갈림길
+  const C0=grp(k.back,{opacity:.34}),C1=grp(k.root),C2=grp(k.glow),CF=grp(k.front);boxWall(C0,-160,860,24,GR-6,R);dark(C1,`M-240 ${GR-6}L900 ${GR-6}L900 400L-240 400Z`,'#0b0d11',1);
+  const H0=[186,226],HAND=[476,176],MID=[[262,112],[272,178],[258,240]],END=[[346,64,0],[358,100,0],[352,132,1],[364,172,1],[358,211,2],[344,247,2]];
+  const RT0=END.map(([x,y,m],i)=>{const t=trail([H0,MID[m],[x,y],[lerp(x,HAND[0],.62),lerp(y,HAND[1],.5)],HAND]);return{t,base:ink(C1,'',1,{stroke:GOLD,opacity:.5}),hot:ink(C1,'',2.3,{stroke:'#ffdf9a'}),coin:el('ellipse',{rx:4.2,ry:2.9,fill:GOLD,stroke:'#fff0c8','stroke-width':.8},C1),x,y,d:R(0,.35),on:[14.9,16.5,15.7,17.1,15.3,16.1][i]};});
+  const knots=MID.concat([H0]).map(q=>el('circle',{cx:q[0],cy:q[1],r:3,fill:'#2a2112',stroke:GOLD,'stroke-width':1.1},C1));
+  const tags=RT0.map(r=>{const g=grp(C1);ink(g,'M0 0L0 9',.6);dark(g,'M0 8L5.4 13L5.4 27L-5.4 27L-5.4 13Z','#33291a',.9);ink(g,ell(0,13.4,1.3,1.3),.6);return{g,x:r.x,y:r.y,ph:R(0,6)};});
+  const hc=actor(C1,EXO,140,GR,1,S,STAND),MGR={robe:'uniform',robeFill:'#2b2420',legs:'#1b1714',sleeve:'#2b2420',hat:SLICK,seed:13,restN:4,restF:-3},mg=actor(C1,MGR,526,GR,-1,1.9,STAND);
+  el('path',{d:'M43.4 43L46.4 43L45.8 45.6L47.6 58.6L45.4 62L43.4 58.8L44.4 45.6Z',fill:GOLD,stroke:INK,'stroke-width':.5},mg.fig.nearProp);
+  const hg=k.glowAt(HAND[0],HAND[1]-3,60,GOLD,C2),pile=[];for(let i=0;i<9;i++)pile.push(el('ellipse',{cx:f(HAND[0]+(i%3-1)*5.4+(i>5?2.4:0)),cy:f(HAND[1]-5-Math.floor(i/3)*3.6),rx:4.4,ry:1.9,fill:'#b98a34',stroke:'#ffe9b4','stroke-width':.6,opacity:0},C1));
+  const bills=[];for(let i=0;i<19;i++){const g=grp(CF);dark(g,'M-15 -5L13 -6.4L17 4.4L-12 6Z','#ded6bd',.9);ink(g,'M-11 -2.6L11 -3.8L14 2.6L-9 3.8Z'+ell(1,-.4,3.4,2.5),.45,{stroke:'#4a4433'});ink(g,'M17 4.4L13 -6.4',1.4,{stroke:'#ffffff'});const s=ink(CF,'',.7,{stroke:'#fff6dc'});bills.push({g,s,t0:9.9+i*.082+R(-.03,.03),y:lerp(172,222,R(0,1)),dy:R(-10,8),a:R(-9,12),v:R(620,800),z:R(.85,1.25)});}
+  const cuts=[[104,172,26],[58,186,20],[170,160,18]].map(([x,y,l])=>({n:ink(C1,`M${x} ${y}l${l} ${f(-l*.14)}`,1.3,{stroke:'#fff6dc'}),t:10.4+(170-x)*.004}));
+  return(t,dt)=>{cam(t);dip(t);const a=t<CUT1,b=t>=CUT1&&t<CUT2,c=t>=CUT2;[A1,A2,AF].forEach(g=>vis(g,a));[B1,B2,BG,BF].forEach(g=>vis(g,b));[C0,C1,C2,CF].forEach(g=>vis(g,c));
+   if(a){const w=es(t,1.3,2.6),walk1=smooth(.15,.4,t)*(1-smooth(1.7,2.1,t)),walk2=smooth(4.0,4.3,t)*(1-smooth(6.2,6.6,t)),cheek=es(t,2.0,2.7)*(1-es(t,3.7,4.2)),reach=es(t,4.4,5.1),peek=es(t,6.2,6.9);
+    op(sg,.25*w+.45*es(t,4.5,7)+.05*Math.sin(t*5));op(sg2,.07*w);op(slit,.55+.45*w);drafts.forEach(q=>{const u=(t*q.v+q.ph)%1.35;const Z=q.t;let d='';if(u<1.3){const a0=clamp(u-.3,0,1),a1=clamp(u,0,1);if(a1>a0){const L=[];for(let i=0;i<=10;i++)L.push(Z.at(lerp(a0,a1,i/10)));d=smoothD(L);}}q.n.setAttribute('d',d);op(q.n,w*.6);});flakes(t,0,w*.85);
+    const nh=reach>0?[lerp(48,62,reach),lerp(80,52+3*Math.sin(t*2.3),reach)]:cheek>0?[lerp(48,47.6,cheek),lerp(80,35,cheek)]:null;
+    hA.up(t,dt,Math.max(walk1,walk2*.96),{nearHand:nh,bend:cheek>0&&reach<=0?1:-1,headDrop:-.8*cheek+.8*peek,headTurn:-1.6*cheek,lean:-3*cheek+7*peek,wind:-w*1.2});}
+   if(b){const u=t-CUT1;LG.setAttribute('transform',`translate(${f(Math.sin(t*2.1)*1.6)} 0) skewX(${f(Math.sin(t*1.7)*.8)})`);op(LG,.84+.16*Math.sin(t*3.3));const s=Math.sin(t*2.7)*5;ghostA.setAttribute('d',`M${f(234+s)} 206L${f(294+s)} 160L${f(306+s)} 160L${f(366+s)} 206M${f(248-s)} 244L${f(248-s)} 204M${f(352-s)} 244L${f(352-s)} 204`);op(ghostA,.3+.25*Math.sin(t*4.1));op(lgw,.4+.12*Math.sin(t*2.9));snowB(t,.95);inB(t,0,.8);
+    const o=es(u,0,2.4)*16;SL.setAttribute('transform',`translate(${f(-o)} 0)`);SR.setAttribute('transform',`translate(${f(o)} 0)`);}
+   if(c){const duck=es(t,10.12,10.42),rise=es(t,12.0,12.9),low=duck*(1-rise*.55),look=es(t,13.2,14.4),dr=24*low;
+    hc.up(t,dt,0,{legPts:crouch(dr),drop:dr,lean:14*low,headDrop:2*low-1.4*look,swordAng:lerp(26,72,low),nearHand:[lerp(48,58,low),lerp(80,90,low)+dr*.2],capeKick:-10*low*(1-rise)});
+    bills.forEach(q=>{const u=t-q.t0,x=560-u*q.v,y=q.y-20+q.dy*u;const on=u>0&&x>-260;vis(q.g,on);vis(q.s,on);if(on){q.g.setAttribute('transform',`translate(${f(x)} ${f(y)}) rotate(${f(q.a+Math.sin(u*9)*5)}) scale(${f(-q.z*1.2)} ${f(q.z*.52)})`);q.s.setAttribute('d',`M${f(x+20)} ${f(y-1)}L${f(x+96)} ${f(y-1-q.dy*.12)}M${f(x+22)} ${f(y+3)}L${f(x+62)} ${f(y+3)}`);op(q.s,.55);}});
+    cuts.forEach(q=>op(q.n,es(t,q.t,q.t+.05)*(1-es(t,q.t+.7,q.t+1.6))*.9));
+    const fade=1-es(t,18.0,18.7)*.8;let got=0;RT0.forEach(r=>{const g=minJerk(seg(t,12.3+r.d,14.7+r.d));r.base.setAttribute('d',r.t.upTo(g));op(r.base,g>0?.5*fade:0);
+     const h=seg(t,r.on,r.on+.8);r.hot.setAttribute('d',h>0?r.t.upTo(ease(h)):'');op(r.hot,h>0?(1-es(t,r.on+.9,r.on+1.5)*.8)*fade:0);const q=r.t.at(ease(h));setA(r.coin,{cx:q[0],cy:q[1],rx:1.2+3.2*Math.abs(Math.cos(t*7+r.d*9))});op(r.coin,h>0&&h<1?1:0);if(h>=1)got+=1.5;});
+    knots.forEach((n,i)=>op(n,(i===3?es(t,12.2,12.5):es(t,12.9,13.4))*fade));tags.forEach((g,i)=>{const s=es(t,13.4+i*.07,13.9+i*.07);g.g.setAttribute('transform',`translate(${f(g.x)} ${f(g.y)}) rotate(${f(wobble(t*1.4+g.ph,1)*9)}) scale(${f(Math.max(.01,s))})`);op(g.g,s*fade);});
+    pile.forEach((n,i)=>op(n,i<got?1:0));op(hg,.25*es(t,13.6,14.6)+got*.05);const show=es(t,13.0,14.4);op(mg.g,show);const close=es(t,18.0,18.6);mg.up(t,dt,0,{nearHand:[66.3,62.1-1.2*close],farHand:null,lean:2+2*close,headDrop:1.4*es(t,14.4,15.4)});}};}});
+A.add({zone:'ep1b06b',paper:'#151b23',ink:'#dfe8ef',sky:[[0,'#0b1118'],[0.55,'#1a2633'],[1,'#121a23']],line:'rgba(170,205,235,.42)',D:20,
+ subs:[[0.9,4.4,'차가운 금고가 시야에서 사라지고 거센 눈보라가 밀려왔다.'],[5.6,8.9,'얼굴을 가렸던 팔을 내리니 허름한 산장 안에서 한 소년이 웅크리고 있었다.'],[9.8,12.6,'소년은 자리에 누운 어머니의 몸을 흔들었다.'],[14.0,18.4,'창문 틈으로 스며든 눈이 담요 끝에 하얗게 쌓이고 있었다.']],
+ build(k){const R=seeded(12062),GR=292,S=1.04,CUT=5.2;
+  const cam=k.track([[0,300,200,1.2],[CUT,276,194,1.5],[CUT+.01,196,206,1.5,'cut'],[7.4,274,212,1.24],[9.4,336,218,1.42],[12.4,400,252,2.2],[13.8,392,252,2.1],[16.2,306,250,2.2],[17.2,304,248,2.2],[19.2,300,212,1.2]]),dip=dipper(k,[CUT]);
+  // A: 사라지는 금고, 밀려오는 눈보라
+  const A0=grp(k.back),A1=grp(k.root),AF=grp(k.front),wall=boxWall(A0,-160,800,24,GR-6,R),floor=dark(A0,`M-200 ${GR-6}L840 ${GR-6}L840 400L-200 400Z`,'#0d1014',1);
+  const hut=grp(k.back,{opacity:0});{const X=520,Y=GR-8;dark(hut,Lp([[X-60,Y],[X-60,Y-50],[X+60,Y-50],[X+60,Y]],true),'#1b2631',1);for(let i=1;i<6;i++)ink(hut,`M${X-60} ${Y-i*8.4}L${X+60} ${Y-i*8.4}`,.4,{opacity:.6});dark(hut,Lp([[X-78,Y-44],[X-6,Y-100],[X+6,Y-100],[X+78,Y-44]],true),'#c9d8e3',1);dark(hut,Lp([[X-42,Y],[X-42,Y-34],[X-20,Y-34],[X-20,Y]],true),'#0b1016',.8);}
+  const drift=el('path',{d:'',fill:'#c3d3df',stroke:INK,'stroke-width':1},A1),hs=actor(A1,EXO0,250,GR,1,S,STAND);
+  const far1=blizzard(A0,210,R,[-120,-60,760,420],{len:12,vx:-260,vy:96,w:.7}),near1=blizzard(AF,130,R,[-160,-80,800,440],{len:46,vx:-760,vy:210,w:1.5}),fogA=fogBand(k,AF,6,R,70,330,'#dce8f1',.07,.15);
+  // B: 산장 안 — 통나무 벽, 눈이 새는 창, 자리에 누운 어머니, 곁의 소년, 문간에 선 나
+  const B0=grp(k.back),B1=grp(k.root),B2=grp(k.glow),BF=grp(k.front);el('rect',{x:-120,y:-80,width:880,height:520,fill:'#131a22'},B0);
+  for(let i=0;i<10;i++){const y=26+i*26;dark(B0,Lp([[-120,y],[760,y+R(-1,1)],[760,y+25],[-120,y+25]],true),i%2?'#1b232c':'#182029',.7).setAttribute('stroke-opacity','.42');for(let j=0;j<5;j++){const x=R(-100,740);ink(B0,`M${f(x)} ${f(y+R(6,20))}q${f(R(12,26))} ${f(R(-3,3))} ${f(R(30,60))} 0`,.35,{opacity:.45});}}
+  [[-60,4],[212,3],[560,4]].forEach(([x,w])=>dark(B0,Lp([[x-w*2,10],[x+w*2,10],[x+w*2,GR],[x-w*2,GR]],true),'#212b35',.9));dark(B0,'M-120 -80L760 -80L760 22L-120 30Z','#0f151c',1);for(let x=-70;x<740;x+=92)dark(B0,Lp([[x,-70],[x+13,-70],[x+31,30],[x+16,30]],true),'#1d2630',.8);
+  dark(B0,`M-120 ${GR-14}L760 ${GR-14}L760 430L-120 430Z`,'#1a1f26',1);for(let i=0;i<5;i++)ink(B0,`M-120 ${f(GR-4+i*i*4.4+i*7)}L760 ${f(GR-4+i*i*4.4+i*7)}`,.4,{opacity:.5});
+  // 열린 문간(왼쪽), 바깥은 눈보라
+  dark(B1,Lp([[84,GR-10],[84,130],[152,130],[152,GR-10]],true),'#7f97a8',1.2);el('path',{d:`M85 ${GR-62}Q112 ${GR-74} 151 ${GR-60}L151 ${GR-11}L85 ${GR-11}Z`,fill:'#d3e0e9'},B1);[[100,GR-60,46],[136,GR-62,60]].forEach(([x,y,h])=>pine(B1,x,y,h,R,.6));const out=grp(B1),outS=blizzard(out,16,R,[92,140,146,GR-20],{len:7,vx:-90,vy:40,w:.8});dark(B1,Lp([[76,GR-8],[76,122],[160,122],[160,GR-8],[152,GR-8],[152,130],[84,130],[84,GR-8]],true),'#26313c',1);
+  // 창: 한 줄 창살, 벌어진 틈과 창턱의 눈
+  const WX=250,WY=112;dark(B1,Lp([[WX-6,WY-6],[WX+62,WY-6],[WX+62,WY+52],[WX-6,WY+52]],true),'#27323d',1.1);dark(B1,Lp([[WX,WY],[WX+56,WY],[WX+56,WY+46],[WX,WY+46]],true),'#a8c0d0',.9);const winS=grp(B1),wS=blizzard(winS,12,R,[WX+5,WY+6,WX+52,WY+42],{len:6,vx:-60,vy:30,w:.8});dark(B1,Lp([[WX+26,WY],[WX+30,WY],[WX+30,WY+46],[WX+26,WY+46]],true),'#27323d',.7);
+  ink(B1,`M${WX+36} ${WY+2}l5 11l-4 8l9 9`,.7);dark(B1,`M${WX+42} ${WY+46}L${WX+56} ${WY+46}L${WX+56} ${WY+30}Z`,'#0f151c',.7);el('path',{d:`M${WX-8} ${WY+52}Q${WX+6} ${WY+43} ${WX+26} ${WY+46}Q${WX+48} ${WY+42} ${WX+64} ${WY+52}Z`,fill:'#eef5fa',stroke:INK,'stroke-width':.8},B1);
+  const beam=el('path',{d:Lp([[WX,WY],[WX+56,WY],[WX+150,GR+20],[WX-14,GR+20]],true),fill:FROST,opacity:.1},B2),wg=k.glowAt(WX+28,WY+24,92,FROST,B2);
+  // 자리: 낮은 나무 틀, 어머니(머리는 오른쪽), 담요
+  const BX=236,BY=246;dark(B1,Lp([[BX,BY+4],[474,BY+4],[474,BY+20],[BX,BY+20]],true),'#2b2a2c',1);[[BX+6],[462]].forEach(([x])=>dark(B1,Lp([[x-4,BY-8],[x+5,BY-8],[x+5,GR+2],[x-4,GR+2]],true),'#33302f',.9));dark(B1,smoothD([[418,BY+5],[417,BY-5],[436,BY-9],[462,BY-8],[469,BY+5]])+'Z','#8d959b',.9);
+  // 얼굴은 천장을 향하고, 머리카락은 베개 뒤로 흘러내린다
+  const MO=grp(B1),mhead=grp(MO);dark(mhead,smoothD([[446,BY-20.4],[455,BY-19.6],[461,BY-14],[465,BY-6],[471,BY+3],[472,BY+13]])+`L468 ${BY+8}L467 ${BY+15}L463.6 ${BY+7}L461 ${BY+11}`+smoothD([[461,BY+11],[458,BY-1],[453,BY-8],[450.6,BY-14],[446,BY-20.4]]).replace('M','L')+'Z','#1a1e24',.8);
+  dark(mhead,smoothD([[437,BY-13],[440,BY-18.6],[446,BY-20.6],[451,BY-17],[452,BY-11],[447,BY-7.6],[440,BY-8]],true),'#cfd8dd',1);ink(MO,`M440 ${BY-8.4}L429 ${BY-11}M442 ${BY-7}L431 ${BY-3}`,1);const msh=dark(MO,'','#59636d',1.2),blk=dark(B1,'','#4b4148',1.3),fold=ink(B1,'',.6,{opacity:.7}),hem=ink(B1,'',.9),snow=el('path',{d:'',fill:'#f1f7fb',stroke:INK,'stroke-width':.8,'stroke-linejoin':'round'},B1),sp2=el('path',{d:'',fill:'#dbe7ef',stroke:INK,'stroke-width':.6},B1);
+  // 담요 끝(발치)의 윗선: 눈은 이 선을 따라 두꺼워진다
+  const TOP=[[239,BY+4],[241,BY-3],[246,BY-9],[254,BY-14],[262,BY-15.6],[272,BY-14],[282,BY-12.2],[294,BY-13.6],[308,BY-14.8],[322,BY-15.4]],PILE=[.1,.55,.8,.95,1,.96,.82,.6,.34,.06];
+  const boy=kid(B1,1.12),me=actor(B1,EXO0,182,GR,1,S,STAND);
+  const fall=motes(BF,26,R,[218,120,330,BY+4],{vx0:-9,vx1:7,vy0:9,vy1:20,fill:'#f4f9fc',r0:.6,r1:1.4}),air=motes(BF,16,R,[90,60,520,300],{vx0:-6,vx1:4,vy0:4,vy1:9,fill:'#dfeaf2',r0:.4,r1:.9});
+  return(t,dt)=>{cam(t);dip(t);const a=t<CUT;[A0,A1,AF,hut].forEach(g=>vis(g,a));[B0,B1,B2,BF].forEach(g=>vis(g,!a));
+   if(a){const gone=es(t,.7,3.0),st=es(t,.3,2.2),lo=es(t,4.7,5.2);op(wall,1-gone);op(floor,1-gone);wall.setAttribute('transform',`translate(${f(-gone*46)} 0)`);op(hut,es(t,2.8,4.8)*.62);far1(t,st);near1(t,st*.9);fogA(t,-2,st);
+    const h=lerp(0,14,es(t,1.2,4.8));drift.setAttribute('d',`M-200 ${f(GR+4-h*.3)}Q60 ${f(GR-h*.7)} 190 ${f(GR+2)}Q300 ${f(GR-h*1.1)} 430 ${f(GR+1-h*.5)}Q600 ${f(GR-h*1.5)} 840 ${f(GR+2-h*.4)}L840 420L-200 420Z`);op(drift,es(t,1,2.4));
+    const g=es(t,.7,1.4);hs.up(t,dt,0,{lean:9*g+wobble(t*2.4,1)*1.4*g,bend:1,nearHand:[lerp(48,49.5+2*lo,g),lerp(80,25.5+12*lo,g)],farHand:[lerp(36,52,g),lerp(80,30.5+8*lo,g)],headDrop:2.2*g,wind:3.4*g,capeKick:-14*g});}
+   else{outS(t,.8);wS(t,.8);fall(t,0,.95);air(t,0,.55);op(wg,.42+.05*Math.sin(t*1.7));op(beam,.09+.015*Math.sin(t*1.1));
+    const dn=es(t,5.3,6.9);me.up(t,dt,0,{bend:dn<.98?1:-1,nearHand:[lerp(49.5,46,dn),lerp(25.5,75.5,dn)],headDrop:lerp(1.6,.6,dn)+1.0*es(t,13,14),lean:4*(1-dn)});
+    // 흔들다가, 멈추고, 다시 약하게 흔들다가, 손을 얹은 채 가만히 있는다
+    const go=es(t,8.9,9.8),amp=es(t,9.8,10.1)*(1-es(t,11.5,11.9))+.62*es(t,12.8,13.1)*(1-es(t,14.2,15.0)),sw=Math.sin((t-9.8)*13.5)*amp,rest=es(t,15.2,16.6),stop=es(t,11.6,12.1)*(1-es(t,12.6,12.9));
+    const sx=409+sw*2.2,sy=BY-12+Math.abs(sw)*-.7;msh.setAttribute('d',smoothD([[432,BY-12+sw*.5],[422+sw,BY-17],[sx-4,sy-5],[398+sw,BY-8],[398,BY+5],[430,BY+5]])+'Z');mhead.setAttribute('transform',`rotate(${f(sw*2.6)} 454 ${f(BY-7)})`);
+    blk.setAttribute('d',`M${f(404+sw*1.4)} ${f(BY-14)}Q${f(380+sw)} ${f(BY-19)} 350 ${f(BY-15)}Q312 ${BY-18} 282 ${BY-12}Q262 ${BY-20} 246 ${BY-9}Q238 ${BY-4} 238 ${BY+6}L241 ${BY+26}Q262 ${BY+21} 282 ${BY+27}Q322 ${BY+21} 358 ${BY+26}Q386 ${BY+20} ${f(404+sw*.5)} ${BY+22}Q400 ${BY+4} ${f(404+sw*1.4)} ${f(BY-14)}Z`);
+    fold.setAttribute('d',`M${f(392+sw*1.5)} ${BY-14}Q386 ${BY} 390 ${BY+20}M352 ${BY-13}Q346 ${BY+2} 350 ${BY+23}M306 ${BY-14}Q312 ${BY+2} 306 ${BY+22}M270 ${BY-13}Q262 ${BY+2} 266 ${BY+22}`);hem.setAttribute('d',`M242 ${BY+21}Q262 ${BY+16} 282 ${BY+22}Q322 ${BY+16} 358 ${BY+21}Q386 ${BY+15} 403 ${BY+17}`);
+    const q=lerp(1.6,14,ease(seg(t,8.5,18.2)));snow.setAttribute('d',smoothD(TOP.map(([x,y],i)=>[x-(i<3?q*.16:0),y-q*PILE[i]]))+smoothD(TOP.map(([x,y],i)=>[x,y+.8+(i>0&&i<8?q*.12*(1+Math.sin(i*2.3)*.6):0)]).reverse()).replace('M','L')+'Z');sp2.setAttribute('d',smoothD([[248-q*1.1,GR+8],[255-q*.4,GR+6.6-q*.1],[264,GR+5.4-q*.28],[274+q*.4,GR+6-q*.16],[283+q*.9,GR+6.6-q*.05],[290+q*1.6,GR+8]])+'Z');
+    // 처음엔 무릎을 안고 웅크린다 → 어깨로 손을 뻗는다 → 손을 얹은 채 고개를 떨군다
+    boy.draw(384-5*go,GR+9,go,{near:[409+sw*2.4,BY-5],far:[405+sw*2.4,BY-8],lean:sw*1.8+9*rest+3*go,nod:-12*stop+26*rest+1.4*Math.sin(t*1.6)*(1-go)});}};}});
 // ───────── ep1b07 불을 지른 남자 ─────────
 A.add({zone:'ep1b07',paper:'#1a1210',ink:'#eadfd2',sky:[[0,'#0d0908'],[0.6,'#231510'],[1,'#3a1c10']],line:'rgba(255,170,100,.42)',D:18,
  subs:[[0.8,3.8,'비밀 통로로 들어서던 중 호텔에 불이 났다.'],[4.4,8.0,'돌아서서 입구 쪽을 확인하니 계단 앞에 한 청소부가 서 있었다.'],[8.9,11.4,'그 안에서는 여전히 시뻘건 불길이 치솟고 있었다.'],[11.9,17.4,'분노의 귀가 거대한 곰의 모습으로 달려들었다가 늑대 무리로 흩어졌고, 다시 엉겨 붙어 용의 형상을 취하곤 하였다.']],

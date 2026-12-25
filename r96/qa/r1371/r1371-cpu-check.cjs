@@ -59,7 +59,7 @@ if(ovSrc&&dataSrc){
  {const {rec,enemies}=mk();const e={id:3,x:0,y:0,hp:10,persona:true,__want:false};enemies.push(e);const c=body(3,'http://x/assets/r275/mobs/censer-priest.webp',[0,0,1,1],480,520,true);const p=JSON.stringify(c.points);rec.commands.push(c);rec.finish();
   ok('㉑ 페르소나는 건드리지 않음',JSON.stringify(c.points)===p);}
  {const {rec,enemies}=mk({zone:'ep1b06'});const e={id:3,x:0,y:0,hp:10,__want:false};enemies.push(e);const c=body(3,'http://x/assets/r275/mobs/censer-priest.webp',[0,0,1,1],480,520,true);const p=JSON.stringify(c.points);rec.commands.push(c);rec.finish();
-  ok('㉒ 맘몬 구역(ep1b06)은 건드리지 않음',JSON.stringify(c.points)===p);}
+  ok('㉒ 맘몬 구역(ep1b06)도 다른 지역처럼 바로잡음(R2183 사용자 12-24)',JSON.stringify(c.points)!==p);}
  {const {rec,enemies}=mk();const e={id:4,x:0,y:0,hp:10,__want:false};enemies.push(e);const F=Object.keys(T).find(k=>T[k]==='F');
   const c=body(4,'http://x/assets/'+(F||'none.webp').split('#')[0],F&&F.includes('#')?[+F.split('#')[1].split(',')[0],+F.split('#')[1].split(',')[1],10,10]:[0,0,10,10],480,520,true);const p=JSON.stringify(c.points);rec.commands.push(c);rec.finish();
   ok('㉓ 정면(F) 그림은 건드리지 않음',!!F&&JSON.stringify(c.points)===p,F);}

@@ -21,7 +21,7 @@ function say(t){
  t=t.replace(/SUPER ?EGO/g,'슈퍼 에고').replace(/EGO/g,'에고').replace(/AI/g,'에이아이').replace(/의목사 A/g,'의목사 에이').replace(/‘J’/g,'‘제이’');
  return t.replace(/\s+([.,?!:])/g,'$1').replace(/\s{2,}/g,' ').trim();}
 function load(){const w={console};w.window=w;vm.createContext(w);
- for(const f of ['age15-text-r1054.js','samong-text-r103.js'])vm.runInContext(CS(f),w,{filename:f});
+ for(const f of ['age15-text-r2121-data.js','age15-text-r1054.js','samong-text-r103.js'].filter(f=>fs.existsSync(path.join(ROOT,'r96/client-source',f))))vm.runInContext(CS(f),w,{filename:f});
  const m=CS('cinema-mode-r370.js').match(/function sentences\(text\)\{[\s\S]*?\n return out;\}/);if(!m)throw Error('sentences() not found');
  return{text:w.__STORYWORLD_SAMONG_TEXT_R103__,age:w.__STORYWORLD_AGE15_TEXT_R1054__,sentences:vm.runInNewContext('('+m[0]+')')};}
 function lines(){const{text,sentences}=load(),rows=[],seen=new Set();

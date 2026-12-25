@@ -281,6 +281,7 @@ function palOf(e){try{const p=window.__STORYWORLD_COMBAT_R114__?.palette?.(e);if
 function meleeSource(src){return !!(src&&typeof src==='object'&&src.attack&&src.attack.committed&&src.lastAttackKind==='melee'&&!src.attack.r52Charge);}
 function onHit(src){if(!prefs.on)return;if(!meleeSource(src)){stats.ignored++;return;}const t=T();if(t-fin(last.get(src),-9)<.25)return;last.set(src,t);
  const k=classify(src);if(k==='ground'){stats.groundHits++;return;}
+ window.__STORYWORLD_STRIKE_LEFT_R1684__?.hit(src);/* R1684: 그 적의 조각(유리·깃털·톱니…)이 영웅 뒤로 튄다. 아래 할퀸 자국·작은 타격은 그대로 */
  const p=typeof player==='object'&&player?player:null;if(!p||!Number.isFinite(p.x+p.y))return;const big=!!(src.boss||src.midboss);
  const dx=fin(p.x-fin(src.x,p.x)),flip=dx<0;
  const X=PX();register();if(!X||typeof X.play!=='function')return;

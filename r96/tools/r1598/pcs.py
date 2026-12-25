@@ -8,7 +8,12 @@ from joints import V as JV
 import os,math
 PIC={};LAB={}
 def pic(v):
-    if v not in PIC:PIC[v]=SG.art(v)
+    if v not in PIC:
+        PIC[v]=SG.art(v)
+        if v=='K':      # 어깨 망토에 뚫린 검은 구멍 둘: 작은 화면에서 얼룩으로 보여 둘레 천으로 메운다
+            a=np.clip(PIC[v],0,255).astype(np.uint8).copy();m=np.zeros(a.shape[:2],np.uint8)
+            for q in ([(574,506),(606,506),(608,530),(594,545),(576,545)],[(584,533),(614,535),(613,549),(600,552),(587,550)]):cv2.fillPoly(m,[np.array(q,np.int32)],255)
+            a[...,:3]=cv2.inpaint(a[...,:3].copy(),m,7,cv2.INPAINT_TELEA);PIC[v]=a.astype(PIC[v].dtype)
     return PIC[v]
 def lab(v,n):
     if v not in LAB:z=np.load(OUT+f'/{v}_lab.npz');LAB[v]=([str(x) for x in z['n']],z['l'])
@@ -88,9 +93,10 @@ def get(v,n):
         else:own=tb;a=mirror_tab(a)
     if v=='FW' and n=='stC':    # 감싼 원화는 날개에 가려 앞치마가 없다: 앞 원화의 성한 앞치마를 빌린다
         q=.966;tb=poly([(481,570),(545,570),(549,620),(557,690),(564,740),(566,846),(516,893),(466,858),(468,780),(474,690)],pic('F').shape[:2]);M9=np.float32([[q,0,703-516*q],[0,q,884-893*q]]);a=cv2.warpAffine(mirror_tab(pic('F')),M9,(sh[1],sh[0]),flags=cv2.INTER_CUBIC);own=cv2.warpAffine(tb.astype(np.float32),M9,(sh[1],sh[0]))>.5
-    g=k.pop('gain',None);sf=k.pop('soft',0);sw=k.pop('swhole',0);k.setdefault('sat0',1.);k.setdefault('desat',.06);lk=k.pop('like',None);hl=k.pop('heal',())
+    gm=k.pop('gam',None);g=k.pop('gain',None);sf=k.pop('soft',0);sw=k.pop('swhole',0);k.setdefault('sat0',1.);k.setdefault('desat',.06);lk=k.pop('like',None);hl=k.pop('heal',())
     if lk:   # 그늘에 든 조각의 빛깔을 같은 원화의 또렷한 조각에 맞춘다(밝기 결은 살리고 평균과 폭만 옮긴다)
         q=lambda x,m:cv2.cvtColor(np.clip(x[m][:,:3],0,255).astype(np.uint8)[None],cv2.COLOR_RGB2LAB)[0].astype(np.float32);A,Bq=q(a,own),q(pic(lk[0]),lab(*lk));ink=lambda z:z[z[:,0]>34];m0,s0,m1,s1=ink(A).mean(0),ink(A).std(0),ink(Bq).mean(0),ink(Bq).std(0);w=np.clip((A[:,:1]-14)/26,0,1);N=(A-m0)*np.clip(s1/np.maximum(s0,1),.7,1.7)+m1;N=A*(1-w)+N*w;a=a.copy();a[own,:3]=cv2.cvtColor(np.clip(N,0,255).astype(np.uint8)[None],cv2.COLOR_LAB2RGB)[0]
+    if gm:a=a.copy();a[...,:3]=np.power(np.clip(a[...,:3]/255.,0,1),gm)*255      # 깃 사이 먹선이 짙어 어두워 보이는 날개: 그늘만 들어 올린다
     if g:a=a.copy();a[...,:3]=np.clip(a[...,:3]*np.array(g),0,255)
     p=make(a,own,name=f'{n}_{v}',**k)
     if sf:   # 치마 밑 그늘에 드는 허벅지: 메운 자리는 잔무늬 없이 부드러운 살결 그늘로

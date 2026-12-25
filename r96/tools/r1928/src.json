@@ -1,0 +1,52 @@
+{
+"S": [
+"SW-2D-R1395/SW-2D-R1395_045_atk_side6_r1.png",
+0,
+6
+],
+"C": [
+"SW-2D-R1395/SW-2D-R1395_045_rooftop-causality-custodian_concept_r1.png",
+0,
+1
+],
+"SP": [
+"SW-2D-R1395/SW-2D-R1395_045_atk_side6_r1.png",
+2,
+6
+],
+"SA": [
+"SW-2D-R1395/SW-2D-R1395_045_atk_side6_r1.png",
+4,
+6
+],
+"F": [
+"SW-2D-R1395/SW-2D-R1395_045_walk_down4_r1.png",
+1,
+4
+],
+"FP": [
+"SW-2D-R1395/SW-2D-R1395_045_atk_down6_r1.png",
+2,
+6
+],
+"FA": [
+"SW-2D-R1395/SW-2D-R1395_045_atk_down6_r1.png",
+4,
+6
+],
+"B": [
+"SW-2D-R1395/SW-2D-R1395_045_walk_up4_r1.png",
+1,
+4
+],
+"BP": [
+"SW-2D-R1395/SW-2D-R1395_045_atk_up6_r1.png",
+2,
+6
+],
+"BA": [
+"SW-2D-R1395/SW-2D-R1395_045_atk_up6_r1.png",
+4,
+6
+]
+}
