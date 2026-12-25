@@ -114,6 +114,15 @@ function track(e,s){const t=T(),dt=s.lastT<0?0:Math.max(0,Math.min(.1,t-s.lastT)
     if(hold)stats.dirHold=(stats.dirHold||0)+1;else{if(change)s.dirT=t;s.dir=nd;s.sideSg=next;}}}
   s.move+=(((!jump&&sp>.18)?1:0)-s.move)*Math.min(1,dt*8);}
  s.wx=e.x;s.wy=e.y;}
+/* R2380: 쓸 시트가 아직 안 읽혔으면 옛 엔진 그림 대신 이미 읽힌 같은 몹의 새 그림을 붙든다(방금 그린 칸 → 대기 → 걷기 → 나머지). 뿌리의 문지기가 걷기 시작할 때 두 장면쯤 옛 그림이 나오던 것 */
+function held(e,s,D){const L=s.fin;if(L&&Object.values(D.sheets).includes(L[0])&&img(L[0].path))return L;
+ for(const k of ['idle_side','walk_side','walk_down',...Object.keys(D.sheets)]){const S=D.sheets[k];if(S?.path&&/^(idle|walk|hit)_/.test(k)&&img(S.path))return [S,0,faceSg(e,D,s.ref.flip)];}return null;}
+/* 걷는 칸: 걸은 거리로 넘긴다. R2380: 아주 느린 몹(첫 지역 0.5칸/초)은 한 칸에 .3~.5초씩 멈춰 그림이 미끄러지는 것처럼 보였다 → 걷는 동안은 한 바퀴 1.2초(한 칸 .24초)보다 느려지지 않는다.
+   방향이 바뀌어 다른 시트로 가도 발 차례(0~1)는 이어진다. */
+const TURN=1.2,HOLD=.24;
+function stepCell(s,S,t){const per=S.stride||.18*S.n;if(!(s.stepAt<=t)||t-s.stepAt>.5||!(s.stepD<=s.stride))s.cyc=(s.stride/per)%1;
+ else{const d=(s.stride-s.stepD)/per,h=s.mvT===t?(t-s.stepAt)/Math.min(TURN,HOLD*S.n):0;s.cyc=(s.cyc+Math.max(d,h))%1;}
+ s.stepD=s.stride;s.stepAt=t;return Math.floor(s.cyc*S.n)%S.n;}
 // 지금 공격 중인가 + 진행 단계. 반환 {key, ph:'windup'|'active'|'recovery', p:0..1}
 function attackOf(e,s,t){const A=e.attack;
  if(A&&typeof A==='object'){const sh=A.shape154||e.combatProfile?.attackShape||{},W=Number(A.castWindup150??sh.windup)||0,Ac=Number(sh.active)||0,Rc=Number(sh.recovery)||0,el=Number(A.elapsed)||0;
@@ -240,7 +249,12 @@ const KEYZ='storyworld.r1435.zoneN',ZN=new Map(),NB=new WeakMap(),BK=new WeakMap
 const zid=()=>typeof room!=='undefined'&&room?.id?String(room.id):'';
 (function(){try{const o=JSON.parse(localStorage.getItem(KEYZ)||'null');if(!o||o.v!==1||!o.z)return;for(const k in o.z){const v=o.z[k];if(typeof v==='number'&&v>0&&v<400&&Number.isFinite(v))ZN.set(k,{n:v,m:new Map()});}}catch(_){}})();
 function saveZone(){if(saveZT)return;saveZT=1;const run=()=>{saveZT=0;try{const z={};let i=0;for(const [k,Z] of ZN)if(Z.n>0&&i++<400)z[k]=+Z.n.toFixed(4);localStorage.setItem(KEYZ,JSON.stringify({v:1,z}));}catch(_){}};try{setTimeout(run,1500);}catch(_){run();}}
-function noteNormal(key,h){const z=zid();if(!z||!(h>0)||!Number.isFinite(h))return;let Z=ZN.get(z);if(!Z)ZN.set(z,Z={n:0,m:new Map()});Z.m.set(key,h);
+/* R1838: 싸우는 동안 보스의 크기는 변하지 않는다. 보스가 부른 부하가 일반 몹 기준을 바꿔 맞서 싸우던 보스가 1.71배에서 1.10배로 줄거나 1.00배에서 1.68배로 커졌다
+   → 싸움이 시작되면 그때의 배율을 그 보스에 못 박고(b.L, 광폭화처럼 몸이 스스로 커지는 것은 그대로 보임), 그 싸움에서 처음 본 몹은 지역 기준에 넣지 않는다(다시 도전해도 같은 크기). 기준을 아직 모르면 처음 알게 될 때 한 번만 자란다 */
+let duel={t:-9,z:''};
+/** 분신의 본체: 분신은 늘 본체와 같은 배율로 그린다 */const sourceOf=e=>{try{const id=e.r61Summoned?.owner??e.r61Summon?.owner;return id==null?null:(room.enemies||[]).find(o=>o&&o!==e&&o.id===id&&!o.r61Clone)||null;}catch(_){return null;}};
+const inFight=e=>{try{if(e.attack||e.r61Action||Number(e.rangedWindup)>0||Number(e.hp)<Number(e.maxHp))return true;const p=typeof player==='object'&&player;return !!p&&Math.hypot(p.x-e.x,p.y-e.y)<7;}catch(_){return false;}};
+function noteNormal(key,h){const z=zid();if(!z||!(h>0)||!Number.isFinite(h))return;let Z=ZN.get(z);if(Z&&Z.n>0&&!Z.m.has(key)&&duel.z===z&&Math.abs(T()-duel.t)<.5)return;if(!Z)ZN.set(z,Z={n:0,m:new Map()});Z.m.set(key,h);
  const v=[...Z.m.values()].sort((a,b)=>a-b),n=v.length%2?v[(v.length-1)/2]:(v[v.length/2-1]+v[v.length/2])/2;if(!(Math.abs(Z.n/n-1)<.02)){Z.n=n;saveZone();}}
 function zoneN(){const Z=ZN.get(zid());if(Z&&Z.n>0)return Z.n;const v=[];for(const q of ZN.values())if(q.n>0)v.push(q.n);if(!v.length)return 0;v.sort((a,b)=>a-b);return v[v.length>>1];}
 /* 표 없는 몹·보스의 엔진 그림 몸 키(알파 키 × 그린 칸 키 ÷ 화면 한 칸) — 0.05초 간격 12번까지만 잰다 */
@@ -250,8 +264,8 @@ function ownH(e,cmds,st0,normal,key,tab){let q=NB.get(e);if(!q)NB.set(e,q={L:[],
  if(q.done)return note();const c=bodyCmd(cmds,st0),t=T();if(!c||(t>=q.t&&t-q.t<.05))return q.h;if(tab&&(!R||!c.r1377||!(c.r1377Vis>0)))return q.h;
  const v=abox(c),u=unitAt(e.x,e.y);if(!v||!(v.h>0)||!u)return q.h;q.t=t;q.L.push(tab?v.h*(c.r1435H>0?c.r1435H:Hq(c))/c.r1377Vis:v.h*Hq(c)/u/(c.r1435B>0?c.r1435B:1));if(q.L.length>=4)q.f=med35(q.L);
  if(q.L.length>=12)q.done=true;return note();}
-function bossK(e,hU){if(!u35||!e)return 1;const K=e.boss?BOSS_K:e.midboss?MID_K:0;if(!K)return 1;const t=T();let b=BK.get(e);if(!b)BK.set(e,b={k:0,t,seen:t});if(t<b.seen)b.seen=t;
- const N=zoneN();if(!(N>0)||!(hU>0)){b.t=t;return b.k||1;}const tg=Math.max(1,Math.min(BOSS_MAX,K*N/hU));
+function bossK(e,hU){if(!u35||!e)return 1;const K=e.boss?BOSS_K:e.midboss?MID_K:0;if(!K)return 1;const src=e.r61Clone&&sourceOf(e);if(src&&BK.get(src)?.k>0)return BK.get(src).k;const t=T();let b=BK.get(e);if(!b)BK.set(e,b={k:0,t,seen:t});if(t<b.seen)b.seen=t;
+ let N=zoneN();if(N>0&&hU>0&&Math.abs(N/hU-1)<.012&&!ZN.get(zid())?.m.size)N=0;/* 이번에 잰 몹이 없는데 적어 둔 값이 이 보스의 키와 똑같으면, 예전에 제 분신을 재서 적은 값이다 */if(b.L){duel.t=t;duel.z=zid();}if(!b.L&&!(N>0)||!(hU>0)){b.t=t;return b.k||1;}const tg=b.L||Math.max(1,Math.min(BOSS_MAX,K*N/hU));if(!b.L&&t-b.seen>=.6&&NB.get(e)?.done&&inFight(e))b.L=tg;
  if(!b.k)b.k=t-b.seen<.25?tg:1;if(t-b.seen<.25)b.k=tg;/* 처음 0.25초는 재는 값이 모이는 대로 바로 맞춘다(그 뒤로는 천천히) */else if(Math.abs(tg/b.k-1)>.004){const dt=Math.max(0,Math.min(.1,t-b.t));b.k+=(tg-b.k)*Math.min(1,dt*6);}b.t=t;s35.boss=(s35.boss||0)+1;return b.k;}
 function want35(e){if(!u35||!e||e.persona||e.disabled)return false;if(e.boss||e.midboss)return true;if(!(e.hp>0)||e.r170Tower)return false;const q=NB.get(e);return !(q&&q.done);}
 /* R2275: 표 없는 보스·중간보스(첫 동료의 악마잔영·숨이 끊긴 전령의 그림자)는 엔진 그림을 위 1.3~1.6배로 키워 그리는데, 엔진 죽음은 명목 키로 그려 죽는 순간 몸이 작아졌다
@@ -265,7 +279,7 @@ function engineLook(id){const L=ENG.get(id);return L&&T()-L.t<=3?{path:L.path,h:
 function post35(e,cmds,st0){size35(e,cmds,st0);if(u35&&e&&(e.boss||e.midboss)&&!e.persona&&!entry(e))keepEngine(e,cmds,st0);}
 function size35(e,cmds,st0){if(!u35||!e||e.persona||e.disabled)return;const D=entry(e),s=ST.get(e);
  /* 몸 키는 표의 기준 값(visU)이 아니라 마지막에 실제로 그린 칸의 알파 키로 잰다 — 표 vis 가 시트의 실제 몸 키와 다른 몹(코어 오염체: 기준 3.9, 실제 2.9)에서 보스가 덜 커지던 것 */
- if(!(e.boss||e.midboss)){if(!(e.hp>0)||e.r170Tower)return;/* R1829: 움직이지 않는 탑형 적(일곱 기둥 등)은 몸이 아니라 조형물이라 '지역 일반 몹 키'에 넣지 않는다 — 기둥만 먼저 재지면 dist05 값이 2.22→6.32 가 되어 보스가 2.8배로 커졌다 */ownH(e,cmds,st0,true,D?typeKey(e,D):null,!!D);return;}
+ if(!(e.boss||e.midboss)){if(!(e.hp>0)||e.r170Tower||e.r61Clone||e.r61Summoned)return;/* R1838: 보스의 분신과 보스가 부른 몹도 넣지 않는다 — 세이렌 모르가 제 분신(키 3.86)의 1.68배로 커졌다 *//* R1829: 움직이지 않는 탑형 적(일곱 기둥 등)은 몸이 아니라 조형물이라 '지역 일반 몹 키'에 넣지 않는다 — 기둥만 먼저 재지면 dist05 값이 2.22→6.32 가 되어 보스가 2.8배로 커졌다 */ownH(e,cmds,st0,true,D?typeKey(e,D):null,!!D);return;}
  const h=ownH(e,cmds,st0,false,null,!!D),q=BK.get(e);if(q)q.h=h;const k=D&&s&&s.ref?(q?q.k:1)||1:bossK(e,h);if(!(k>1.001))return;const G=project(e.x,e.y);if(!G)return;const grow=p=>[G.x+(p[0]-G.x)*k,G.y+(p[1]-G.y)*k];
  for(let i=st0;i<cmds.length;i++){const c=cmds[i];if(!c||c.r1435B||c.owner?.kind!=='enemy'||!Array.isArray(c.points))continue;c.points=c.points.map(grow);moveClips(c,grow);c.r1435B=k;
   if(c.r1377Vis>0){c.r1377Vis*=k;if(Array.isArray(c.r1377Foot))c.r1377Foot=[G.x+(c.r1377Foot[0]-G.x)*k,G.y+(c.r1377Foot[1]-G.y)*k];}}}
@@ -288,7 +302,7 @@ function post(e,cmds,st0){const D=entry(e);if(!D)return;stats.posts++;const s=st
   k='atk_'+s.adir;S=D.sheets[k];if(S){f=cell72('atkCell',S.n,a,atkCell(S.n,a));sg=s.adir==='side'?s.asg:1;}}
  else if(hurt){k='hit_side';S=D.sheets[k];if(S){f=cell72('hitCell',S.n,1-Math.min(1,e.hitTimer/.15),Math.max(0,Math.min(S.n-1,Math.floor((1-Math.min(1,e.hitTimer/.15))*S.n))));sg=faceSg(e,D,s.ref.flip);}
   /* 피격 시트가 없으면 엔진 피격 그림(크기·발 자리가 다른 그림) 대신 같은 대기 시트로 — 한 모습 유지 */else if(D.sheets.idle_side){k='idle_side';S=D.sheets[k];f=Math.floor(t*(S.fps||6))%S.n;sg=s.ref.flip;}}
- else if(s.move>.5&&!(e.stunned>0||e.frozen>0)){k='walk_'+s.dir;S=D.sheets[k];if(S){const per=(S.stride||.18*S.n);f=Math.floor(((s.stride/per)%1)*S.n)%S.n;sg=s.dir==='side'?s.sideSg:1;}}
+ else if(s.move>.5&&!(e.stunned>0||e.frozen>0)){k='walk_'+s.dir;S=D.sheets[k];if(S){f=stepCell(s,S,t);sg=s.dir==='side'?s.sideSg:1;}}
  else{k='idle_side';S=D.sheets[k];if(S){f=Math.floor(t*(S.fps||6))%S.n;sg=faceSg(e,D,s.ref.flip);}}
  /* R1395 전면 재설계 몹(표 full=1): 새 시트에 대기·피격(또는 그 방향)이 없으면 옛 엔진 원화 대신 같은 배우 새 시트의 중립 칸(표 neutral, 기본 walk_side 0칸)을
     같은 몸 키·발 줄로 — Dots QA "필수 6장만이면 대기·첫 피격에 이전 원화가 선택됨". 좌우는 R444 얼굴 방향(공격 중이면 휘두르는 쪽) */
@@ -296,6 +310,7 @@ function post(e,cmds,st0){const D=entry(e);if(!D)return;stats.posts++;const s=st
  /* 대기 시트가 없는 보스가 서 있는데 엔진이 대기 그림이 아닌 그림(패턴 연출 그림 — 분노의 귀 p2 연기 손 같은 다른 형체)을 몸으로 그리면 마지막 대기 그림 유지(R1377b QA) */
  const odd=!D.anyRef&&!a&&!hurt&&k==='idle_side'&&!idleOf(D,c);
  if(!S){if((odd||blocked(D,c))&&holdIdle(e,s,c,cmds,st0,k.split('_')[0],a)){last={id:e.nativeId,k,hold:true};return;}const fit=!idleOf(D,c)&&fitEngine(e,s,c);last={id:e.nativeId,why:'no-sheet',k,fit};return;}
+ if(!a&&!img(S.path)){/* 공격은 엔진의 공격 그림이 낫다(R1649) */const H=held(e,s,D);if(H)[S,f,sg]=H;}
  if(place(e,s,D,c,S,f,sg,cmds,st0)){s.fin=[S,f,sg];if(D.full)juice(e,s,c,a,hurt,k,sg,t);/* R1472 맞는 순간 멈칫(몸만 90ms 떪) */try{const M=M72();if(M)M.after(e,c,k.startsWith('atk')?a:null,k.startsWith('hit')&&hurt,t);}catch(_){}stats[k.split('_')[0]]++;last={id:e.nativeId,k,f,flip:sg<0};}}
 /* R1395 7분야 QA(#1145): full 몹은 칸 위에 몸짓을 더한다(발 줄 고정) — 대기 숨쉬기(키 ±1.2%), 피격 뒤로 젖힘(7°·키 4% 밀림, 0.15초에 걸쳐 풀림),
    공격 앞으로 들이밂(준비 때 살짝 물러났다가 때리는 순간 키 6% 영웅 쪽, 위·아래는 4%). 시트 칸만으로는 0.3·0.7 이 비슷해 보이던 것 */
@@ -337,7 +352,27 @@ function warmDuel(id,name,zone){try{const D=DATA(),seen=new Set(),zs=[zone,room&
  /* 보스 방 지역·id 를 정확히 모를 때를 위해 같은 이름(표 name)·같은 id 줄기의 표는 전부(몇 장 안 됨) */
  if(nm||id){for(const [k,R] of Object.entries(D)){if(!R||typeof R!=='object'||!R.sheets||k.charAt(0)==='@')continue;if((nm&&R.name===nm)||(id&&k.split('@')[0]===String(id)))put(R);}}stats.warmedDuel=(stats.warmedDuel||0)+n;return n;}catch(_){return 0;}}
 if(typeof setInterval==='function')setInterval(warm,400);
-window.__STORYWORLD_MOB_DIR_ART_R1377__=Object.freeze({rev:REV,wants,warmDuel,entryOf:e=>{try{return entry(e);}catch(_){return null;}},deathSheet:e=>{try{return deathOf(entry(e));}catch(_){return null;}},/* R1435b: 표 없는 보스·아직 키를 재는 일반 몹도 맨 바깥 감싸기(R974)가 post 를 부르게 */wants35:e=>{try{return want35(e);}catch(_){return false;}},full:e=>{try{const D=entry(e);return !!(D&&D.full);}catch(_){return false;}},lookOf:id=>{try{return lookOf(id);}catch(_){return null;}},engineLook:id=>{try{return engineLook(id);}catch(_){return null;}},post:(e,cm,st0)=>{try{post(e,cm,st0);blankHost(e,cm,st0);post35(e,cm,st0);dropEngineBody(e,cm,st0);}catch(err){stats.errors++;lastError=String(err?.message||err).slice(0,160);}},
+/* R2174(사용자 12-25 "보스방 진입 때 이전 그림자 이미지", "예전 보스 그림자로 이펙트"): 몸 말고 '그 적의 모습 한 장'을 따로 쓰는 자리(보스 이름 카드 R255·컷신 R568·분신 여섯 R162·환영 R61)는
+   엔진 e.path(옛 원화)를 읽었다. 지금 몸을 그리는 그림과 같은 차례(불면귀 R760 → 이 표 → 승인 몹 R380·자세 프레임)로 한 칸을 알려 준다.
+   kind 'idle'(기본)·'atk'·'front'(정면, 크게 보여 주는 카드·컷신용). {path, crop:{x,y,w,h}, frame:{path,assetFrame}, left:그림이 왼쪽을 보는가, tall:기준 키에 견준 실제 그림 높이(납작한 뿌리는 0.5)}. 새 그림이 없으면 null(부르는 쪽이 원래 그림을 쓴다) */
+function portrait(e,kind='idle'){if(!e||e.persona)return null;
+ try{const p=window.__STORYWORLD_BULMYEONGWI_R760__?.portrait?.(e);if(p&&p.path){const c=p.crop;return{path:String(p.path),crop:c||null,frame:c?{path:String(p.path),assetFrame:{sourceRect:[c.x,c.y,c.w,c.h],pivot:[c.w/2,c.h],visibleHeight:c.h}}:null,left:false};}}catch(_){}
+ const L=e.hp>0?e:{...e,hp:1};
+ try{const D=entry(L),N=D&&D.neutral,S=D&&hasSheets(D)?(kind==='atk'&&D.sheets.atk_side)||(kind==='front'&&D.sheets.walk_down)||D.sheets.idle_side||(D.full?(N&&D.sheets[N.k])||D.sheets.walk_side||D.sheets.atk_side:null):null;
+  if(S){const cell=D.cell||512,f=kind==='atk'&&S===D.sheets.atk_side?S.n>>1:N&&S===D.sheets[N.k]&&S!==D.sheets.idle_side?Math.max(0,Math.min(S.n-1,N.f|0)):0,ft=Number(S.feet?.[f]),foot=ft>0&&ft<=cell?ft:D.foot||488,vis=S.vis||D.vis||340;
+   let path=S.path;if(D.phaseDark&&Number(e.phase)>=1)path=D.phaseDark+path.slice(path.lastIndexOf('/')+1);
+   const top=Math.max(0,foot-vis*1.3),im=img(path),box=im?abox({image:im,sourcePath:path,sourceRect:[f*cell,0,cell,cell]}):null;return{path,tall:box?.h>0?box.h*cell/vis:1,crop:{x:f*cell,y:top,w:cell,h:Math.min(cell,foot+12)-top},frame:{path,assetFrame:{sourceRect:[f*cell,0,cell,cell],pivot:[D.cx||cell/2,foot],visibleHeight:vis}},left:false};}}catch(_){}
+ try{const f=window.__STORYWORLD_STORY_COMBAT_R54__?.frameFor?.(L,null),r=f?.assetFrame?.sourceRect;
+  if(f?.path&&f.r380Mob&&Array.isArray(r))return{path:f.path,crop:{x:r[0],y:r[1],w:r[2],h:r[3]},frame:{path:f.path,assetFrame:f.assetFrame},left:!!f.flip!==!!window.__STORYWORLD_APPROVED_MOBS_R380__?.faceLeft?.(L)};}catch(_){}
+ return null;}
+/* 크게 한 번 보여 주는 자리(카드·컷신)에서 칸의 빈 여백을 뺀다: 실린 그림의 칸 → 실제로 그려진 테두리. 이 자리는 어차피 원본을 읽으므로 R1718 뒤에서 풀기를 기다리지 않는다 */
+const TIGHT=new Map();
+function tight(path,c){const im=c&&img(path);if(!im)return c||null;const k=path+'|'+[c.x,c.y,c.w,c.h].join();if(TIGHT.has(k))return TIGHT.get(k);let o=c;
+ try{const n=128,cv=document.createElement('canvas');cv.width=cv.height=n;const g=cv.getContext('2d',{willReadFrequently:true});g.drawImage(im,c.x,c.y,c.w,c.h,0,0,n,n);const d=g.getImageData(0,0,n,n).data;let x0=n,y0=n,x1=-1,y1=-1;
+  for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(d[(y*n+x)*4+3]>16){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;}
+  if(x1>x0&&y1>y0){const X=Math.max(0,(x0-1)*c.w/n),Y=Math.max(0,(y0-1)*c.h/n);o={x:c.x+X,y:c.y+Y,w:Math.min(c.w,(x1+2)*c.w/n)-X,h:Math.min(c.h,(y1+2)*c.h/n)-Y};}}catch(_){}
+ TIGHT.set(k,o);return o;}
+window.__STORYWORLD_MOB_DIR_ART_R1377__=Object.freeze({rev:REV,portrait,tight,wants,warmDuel,entryOf:e=>{try{return entry(e);}catch(_){return null;}},deathSheet:e=>{try{return deathOf(entry(e));}catch(_){return null;}},/* R1435b: 표 없는 보스·아직 키를 재는 일반 몹도 맨 바깥 감싸기(R974)가 post 를 부르게 */wants35:e=>{try{return want35(e);}catch(_){return false;}},full:e=>{try{const D=entry(e);return !!(D&&D.full);}catch(_){return false;}},lookOf:id=>{try{return lookOf(id);}catch(_){return null;}},engineLook:id=>{try{return engineLook(id);}catch(_){return null;}},post:(e,cm,st0)=>{try{post(e,cm,st0);blankHost(e,cm,st0);post35(e,cm,st0);dropEngineBody(e,cm,st0);}catch(err){stats.errors++;lastError=String(err?.message||err).slice(0,160);}},
  inspect:()=>({rev:REV,r1435:{on:u35,types:TYPE.size,...s35},installed:!!window.__STORYWORLD_MOVE_DIR_R974__,enemies:Object.keys(DATA()).length,prefs:{...prefs},stats:{...stats},last,lastError}),
  set(p={}){if(typeof p.on==='boolean')prefs.on=p.on;if(typeof p.uniform==='boolean'){u35=p.uniform;try{localStorage.setItem(KEY35,JSON.stringify({on:u35}));}catch(_){}}try{localStorage.setItem(KEY,JSON.stringify(prefs));}catch(_){}return {...prefs};}});
 })();

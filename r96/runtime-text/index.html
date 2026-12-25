@@ -6143,7 +6143,7 @@ const STORY_PXF_DATA=Object.freeze([{"key":"claw-magic","path":"assets/pxf-baked
   Object.assign(r,{active:true,type:'pxfSprite',x,y,angle,age:impact?data.impactFrame/data.fps:0,life:loop?Number.MAX_SAFE_INTEGER:data.duration,asset:data.teamPaths?.[side]||data.path,pxfKey:key,pxfEvent:eventKey,pxfEpoch:epoch,pxfAnchor:anchor,priority,pxfAngleIsScreen:angleIsScreen,pxfHero:player.hero,pxfOwner:owner,pxfUntil:until,pxfLoop:loop,pxfFollow:follow,pxfGround:ground,pxfSide:side,pxfLayer:layer,pxfStage:stage,pxfSize:size,pxfEmissionZoomR83:zoom,pxfPaletteOwner:paletteOwner,pxfSourceOwner:sourceOwner});effects.push(r);seen.set(eventKey,r);stats.emitted++;usage[key]=(usage[key]||0)+1;remember({kind:'emit',key,eventKey,x,y,angle,anchor,stage,startFrame:impact?data.impactFrame:0,hero:player.hero,side,ownerId:owner?.id||null,loop,at:time});if(seen.size>256)seen.delete(seen.keys().next().value);return r;
  }
  function swing(c){const key=c.hero==='neon'?'claw-magic':c.hero==='slayer'?'pxf-28':c.hero==='lauren'&&player.combo%3===2?'pxf-05':['hwando','lauren'].includes(c.hero)?'silver-slash':null;if(key)emit(key,c.origin.x,c.origin.y,c.angle,c.id,{impact:c.hit,anchor:'feet-relative melee origin',stage:'attack'});}
- const attackBase=basicAttack;basicAttack=function(...args){if(!eligible())return attackBase.apply(this,args);const old=action,h=HEROES[player.hero],list=melee.has(player.hero)?liveEnemies().filter(v=>distance(v,player)<=h.range&&clearLine(player,v)):null,e=list?(list.find(v=>v.id===target)||list.sort((a,b)=>distance(a,player)-distance(b,player))[0]):nearestEnemy(h.range),before=player.combo,c={id:'pxf-basic:'+ ++serial,hero:player.hero,origin:{x:player.x,y:player.y},angle:e?Math.atan2(e.y-player.y,e.x-player.x):0,hit:false};action=c;let result;try{result=attackBase.apply(this,args);}finally{action=old;}if(player.combo>before&&!window.__STORYWORLD_EGO151__?.inspect().state.active)swing(c);return result;};
+ const attackBase=basicAttack;basicAttack=function(...args){if(!eligible())return attackBase.apply(this,args);const old=action,h=HEROES[player.hero],list=melee.has(player.hero)?liveEnemies().filter(v=>distance(v,player)<=h.range&&clearLine(player,v)):null,e=list?(list.find(v=>v.id===target)||list.sort((a,b)=>distance(a,player)-distance(b,player))[0]):nearestEnemy(h.range),before=player.combo,c={id:'pxf-basic:'+ ++serial,hero:player.hero,origin:{x:player.x,y:player.y},angle:e?Math.atan2(e.y-player.y,e.x-player.x):storyAim22(),hit:false};action=c;let result;try{result=attackBase.apply(this,args);}finally{action=old;}if(player.combo>before&&!window.__STORYWORLD_EGO151__?.inspect().state.active)swing(c);return result;};
  const hitBase=hitEnemy;hitEnemy=function(e,value,source){const hp=e?.hp,phase=e?.phase,heroHP=player?.hp,contact19=e568MeleeDisplayContact7(e,source,e568HeroActionContext||source?.e568HeroActionContext),receipt={applied:0},context=source&&typeof source==='object'?source:{},previous=context.pxfDamageReceipt;context.pxfDamageReceipt=receipt;let result;try{result=hitBase.call(this,e,value,context);}finally{if(previous===undefined)delete context.pxfDamageReceipt;else context.pxfDamageReceipt=previous;}const damage=receipt.applied,ctx=e568HeroActionContext||source?.e568HeroActionContext;
   if(result&&damage>0&&eligible()){
    const wer=source?.storyWER,h=wer?source.sourceHero:action?.hero||ctx?.heroId,basic=!!action&&melee.has(h),werMelee=wer&&(['hwando','neon','lauren','slayer'].includes(h)&&source.sourceSlot==='e'||h==='hwando'&&source.sourceSlot==='w'||['hwando','slayer'].includes(h)&&source.sourceSlot==='r'),id=action?.id||source?.attackId9||source?.id||'pxf-hit:'+ ++serial,event=id+':'+e.id+':'+time.toFixed(6),x=source?.impactPoint152?.x??contact19?.x??e.x,y=source?.impactPoint152?.y??contact19?.y??e.y;
@@ -10702,6 +10702,9 @@ window.__STORYWORLD_AILMENT_ASSETS_R61__={"assets/ailments-r61/dark.webp":"c20a7
   return{path:p.path,x:Math.hypot(p.x-e.x,p.y-e.y)<18?p.x:e.x,y:Math.hypot(p.x-e.x,p.y-e.y)<18?p.y:e.y,id:p.id,frame,medicalProp:hospital?p.visualHospitalFrame:null};
  }
  function affliction(key,e){return{key:({dark:'curse',frost:'chill',fire:'burn',charm:'weakness',corruption:'curse',harvest:'curse',pollution:'poison',disease:'poison'})[key]||key,wound:defs[key].wound,owner:e.id};}
+ /* R2175: 던지는 잔상도 지금 몸 그림으로(옛 원화 대신). 그림이 아직 안 실렸으면 예전 길 */
+ function lookFrame2175(e,kind){try{const p=window.__STORYWORLD_MOB_DIR_ART_R1377__?.portrait?.(e,kind);return p?.frame&&readyImage(p.path)?.image?{...p.frame,look2175:true,assetFrame:{...p.frame.assetFrame,bakedFacing:p.left?'left':'right'}}:null;}catch(_){return null;}}
+ function lookFlip2175(f,angle){const x=window.__STORYWORLD_STORY_COMBAT_R54__.projection(angle).x;return f.assetFrame.bakedFacing==='left'?x>0:x<0;}
  function throwAction(e,kind){
   if(!live(e)||!['echo','prop','field'].includes(kind))return null;
   const key=themeFor(e),frame=sourceFrame(e,2),prop=kind==='echo'?null:propFor(e),path=kind==='echo'?frame?.path:prop?.path;
@@ -10709,7 +10712,7 @@ window.__STORYWORLD_AILMENT_ASSETS_R61__={"assets/ailments-r61/dark.webp":"c20a7
   if(kind==='field'&&hazards.filter(h=>h.r61Field&&h.age<h.life).length>=(settings.lowFx?5:9)){state(e).next=time+1.5;return null;}
   if(kind!=='field'&&projectiles.filter(p=>p.r61Shot&&!p.dead).length>=(settings.lowFx?12:20)){state(e).next=time+1.2;return null;}
   const a=beginMotion(e,kind,{windup:major(e)?1.08:.92,cooldown:major(e)?8.2:10.5});if(!a)return null;
-  a.key=key;a.path=kind==='echo'?a.frames[2]?.path||path:path;a.prop=prop;a.frame=kind==='echo'?{...(a.frames[2]||frame)}:prop?.frame||null;a.damage=Math.max(1,Number(e.damage)||1)*(kind==='field'?.72:.64);a.onRelease=()=>releaseThrow(e,a);state(e).step++;
+  const look=kind==='echo'?lookFrame2175(e,'atk'):null;a.key=key;a.path=look?look.path:kind==='echo'?a.frames[2]?.path||path:path;a.prop=prop;a.frame=look||(kind==='echo'?{...(a.frames[2]||frame)}:prop?.frame||null);if(look){look.flip=lookFlip2175(look,a.angle);if(a.frames[2]&&!a.frames[2].r61Hospital)a.frames[2]={...a.frames[2],flip:look.flip};}a.damage=Math.max(1,Number(e.damage)||1)*(kind==='field'?.72:.64);a.onRelease=()=>releaseThrow(e,a);state(e).step++;
   if(kind==='field'){
    const flight=clamp(Math.hypot(a.target.x-a.origin.x,a.target.y-a.origin.y)/7,.70,1.4),duration=3.4,radius=1.45+(1-clamp(e.hp/Math.max(1,e.maxHp)))*.30;
    const h={id:++uid,type:'field',owner:e.id,x:a.target.x,y:a.target.y,radius,age:0,warning:a.releaseAt-time+flight,life:a.releaseAt-time+flight+duration,damage:0,lastHit:-99,asset:pathFor(key),r58Affliction:affliction(key,e),r61Tag:key,r61Field:{room,player,owner:e,action:a,impactAt:a.releaseAt+flight,endAt:a.releaseAt+flight+duration,duration,remaining:a.damage,pulses:0,released:false}};
@@ -10723,7 +10726,7 @@ window.__STORYWORLD_AILMENT_ASSETS_R61__={"assets/ailments-r61/dark.webp":"c20a7
    if(!readyImage(pathFor(a.key))?.image){a.hazard.life=0;metrics.refusedArt++;return false;}a.hazard.r61Field.released=true;metrics.field++;
   }else{
    const speed=kind==='echo'?4.8:4.15,radius=kind==='echo'?.22:.24;
-   const shot=makeShot(a.origin.x,a.origin.y,a.angle,speed,a.damage,{owner:e.id,asset:a.path,radius,life:Math.min(3.2,9/speed),scale:1.1,r58Affliction:affliction(a.key,e),r61Tag:a.key,r61Shot:{room,player,owner:e,frame:a.frame,path:a.path,kind,angle:a.angle,token:a.token,bodyScale:(Number(e.combatProfile?.spriteRect?.height)||1)*(Number(e.defScale)||1),flight:Math.max(.12,Math.hypot(a.target.x-a.origin.x,a.target.y-a.origin.y)/speed),hand:(()=>{const h=throwHand(e,a),n=actorHeight();return{dx:h.dx/n,dy:h.dy/n};})(),flip:frameFor(e,a.frame)?.flip??false}});
+   const shot=makeShot(a.origin.x,a.origin.y,a.angle,speed,a.damage,{owner:e.id,asset:a.path,radius,life:Math.min(3.2,9/speed),scale:1.1,r58Affliction:affliction(a.key,e),r61Tag:a.key,r61Shot:{room,player,owner:e,frame:a.frame,path:a.path,kind,angle:a.angle,token:a.token,bodyScale:(Number(e.combatProfile?.spriteRect?.height)||1)*(Number(e.defScale)||1),flight:Math.max(.12,Math.hypot(a.target.x-a.origin.x,a.target.y-a.origin.y)/speed),hand:(()=>{const h=throwHand(e,a),n=actorHeight();return{dx:h.dx/n,dy:h.dy/n};})(),flip:a.frame?.look2175?a.frame.flip:frameFor(e,a.frame)?.flip??false}});
    if(!shot)return false;metrics[kind]++;
   }
   metrics.released++;note({kind:'release',owner:e.id,action:kind,token:a.token,key:a.key,path:a.path});sound(a.key==='shock'?'special':'swMetal');return true;
@@ -11029,10 +11032,12 @@ window.__STORYWORLD_GENERATED_ASSETS_R62__={"assets/auras-r62/ego-halo.webp":"1f
  // than two slots remain in the shared six-retainer budget.
  function holdLegacyPair(r=room){if(r?.id!=='ep1a08'||!r.hospitalBossSummonsR53)return;const regional=r.enemies.filter(e=>living(e)&&(e.r61Summoned||e.hospitalSummonR53)),count=regional.length,reserveClone=!regional.some(e=>e.r61Clone)&&r.enemies.some(e=>major(e)&&living(e)&&state(e,r).used<limits.lifetimePerOwner);if(count>limits.activeRegional-2||reserveClone&&count>=limits.activeRegional-2)r.hospitalBossSummonsR53.nextAt=Math.max(r.hospitalBossSummonsR53.nextAt||0,time+.08);}
  function capacity(r=room){const live=r.enemies.filter(living),regional=live.filter(e=>e.r61Summoned||e.hospitalSummonR53);return{free:Math.max(0,Math.min(limits.activeRegional-regional.length,limits.activeCombat-live.length)),cloneFree:Math.max(0,limits.activeClones-regional.filter(e=>e.r61Clone).length)};}
+ /* R2175: 소환 예고·등장 잔상도 지금 그 적의 그림으로 */
+ function look2175(e){try{const p=window.__STORYWORLD_MOB_DIR_ART_R1377__?.portrait?.(e);return p?.frame&&readyImage(p.path)?.image?p.frame:null;}catch(_){return null;}}
  function plan(e){const cap=capacity(),s=state(e),remaining=Math.min(cap.free,limits.lifetimePerOwner-s.used),out=[];
   if(remaining<=0)return out;
   const kinds=[];if(cap.cloneFree>0)kinds.push('clone');for(let i=kinds.length;i<Math.min(3,remaining);i++)kinds.push('minion');
-  for(const kind of kinds){const id=room.id+':r61-summon:'+(++serial),unit=makeUnit(e,kind,id);if(!unit)continue;const p=position(unit,e,out.length,out.map(o=>o.point));if(p)out.push({kind,unit,point:p,frame:frameFor(unit)});}
+  for(const kind of kinds){const id=room.id+':r61-summon:'+(++serial),unit=makeUnit(e,kind,id);if(!unit)continue;const p=position(unit,e,out.length,out.map(o=>o.point));if(p)out.push({kind,unit,point:p,frame:look2175(unit)||frameFor(unit)});}
   return out;
  }
  function spawnWave(e,rows,r){
@@ -13721,6 +13726,7 @@ function worldArtR74(profile){
 <script src="./mob-sway-r1439.js"></script>
 <script src="./mob-roster-r2291.js"></script>
 <script src="./samong-art-r1394-data.js"></script>
+<script src="./samong-art-r1837-data.js"></script>
 <script src="./mob-2d-r1395-data.js"></script>
 <script src="./mob-2d-r1392-data.js"></script>
 <script src="./mob-2d-r1452-data.js"></script>
@@ -13771,7 +13777,9 @@ function worldArtR74(profile){
 <script src="./hit-impact-r1553.js"></script>
 <script src="./hit-juice-r1560.js"></script>
 <script src="./hit-splash-r1561b.js"></script>
+<script src="./hero-hit-r2400.js"></script>
 <script src="./step-clock-r1563.js"></script>
+<script src="./walk-pace-r2380.js"></script>
 <script src="./fx-height-r1564.js"></script>
 <script src="./clutch-r1564b.js"></script>
 <script src="./action-r2130.js"></script>
@@ -13779,6 +13787,7 @@ function worldArtR74(profile){
 <script src="./door-see-r1562.js"></script>
 <script src="./survival-guide-r1498.js"></script>
 <script src="./boss-life-r1484.js"></script>
+<script src="./mob-motion-r2550.js"></script>
 <script src="./boss-rig-r1488.js"></script>
 <script src="./cinema-travel-cut-r1490.js"></script>
 <script src="./finale-fx-r1002.js"></script>
@@ -13852,6 +13861,7 @@ function worldArtR74(profile){
 <script src="./first-duel-r2071.js"></script>
 <script src="./story-note-r2068.js"></script>
 <script src="./first-step-r2074.js"></script>
+<script src="./css-has-r2178.js"></script>
 <script src="./warning-shapes-r1103.js"></script>
 <script src="./dots-status-r1153.js"></script>
 <script src="./mob-art-r1179.js"></script>
@@ -13941,6 +13951,7 @@ function worldArtR74(profile){
 <script src="./device-way-r1681.js"></script>
 <script src="./press-pattern-r1672.js"></script>
 <script src="./dream-press-r1677.js"></script>
+<script src="./hero-aim-r2340.js"></script>
 <script src="./map-node-r1674.js"></script>
 <script src="./shader-batch-r1534.js"></script>
 <script src="./decode-ahead-r1714.js"></script>
@@ -14041,6 +14052,7 @@ function worldArtR74(profile){
 <script src="./tower-full3d-r1487.js"></script>
 <script src="./hud-craft-r2300.js"></script>
 <script src="./tower-motion-r1503.js"></script>
+<script src="./tower-boss3d-r2490.js"></script>
 <script src="./hero-face-r1550.js"></script>
 <script src="./tower-hero-model-r1509.js"></script>
 <script src="./tower-herofx-r1511.js"></script>
@@ -14053,6 +14065,7 @@ function worldArtR74(profile){
 <script src="./boss-gimmick-r1640.js"></script>
 <script src="./boss-stage-r1641.js"></script>
 <script src="./hit-number-r1693.js"></script>
+<script src="./combat-pace-r2360.js"></script>
 <script src="./combat-guide-r1249.js"></script>
 <script src="./play-log-r1250.js"></script>
 <script src="./hit-translucent-r1271.js"></script>

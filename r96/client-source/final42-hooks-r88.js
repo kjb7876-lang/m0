@@ -20,12 +20,14 @@
  function reset(reason='scene'){
   generation++;
   for(const handle of medicalHandles)cancel(handle);medicalHandles.clear();for(const row of statusHandles.values())cancel(row.handle);statusHandles.clear();
-  api.clear(reason);sceneRoom=room;scenePlayer=player;seenEffects=new WeakMap();seenHazards=new WeakSet();seenScenes=new Set();warningPainted=new WeakSet();note('clear',0,{reason});
+  api.clear(reason);sceneRoom=room;scenePlayer=lead();seenEffects=new WeakMap();seenHazards=new WeakSet();seenScenes=new Set();warningPainted=new WeakSet();note('clear',0,{reason});
  }
- function sync(){if(sceneRoom!==room||scenePlayer!==player){reset('identity');if(scoped())void prime(regionAssets());}}
+ // R2480: 배치·소환 영웅(r720Ally)이 제 차례에 player 자리를 빌린 것은 영웅 교체가 아니다 — 그때 비우면 이미 그려 둔 그림이 검은 네모로 남는다
+ const lead=()=>player?.r720Ally===true?scenePlayer:player;
+ function sync(){if(sceneRoom!==room||scenePlayer!==lead()){reset('identity');if(scoped())void prime(regionAssets());}}
  function cancel(handle,release=false){if(!handle)return;handle.cancelled=true;api.remove(handle,{release});}
  function admit(id,opt,attached=false){
-  const token={id,handle:null,cancelled:false,room,player,generation,at:time,opt},create=()=>{if(token.cancelled||token.generation!==generation||token.room!==room||token.player!==player||!scoped()||Number.isFinite(opt.until)&&time>=opt.until||Number.isFinite(opt.admissionUntil)&&time>=opt.admissionUntil)return;const age=(opt.age||0)+Math.max(0,time-token.at);if(!api.sample(id,age,{holdLast:opt.holdLast}))return;token.handle=(attached?api.attach:api.play)(id,{height:actorHeight(),...opt,age});};
+  const token={id,handle:null,cancelled:false,room,player:lead(),generation,at:time,opt},create=()=>{if(token.cancelled||token.generation!==generation||token.room!==room||token.player!==lead()||!scoped()||Number.isFinite(opt.until)&&time>=opt.until||Number.isFinite(opt.admissionUntil)&&time>=opt.admissionUntil)return;const age=(opt.age||0)+Math.max(0,time-token.at);if(!api.sample(id,age,{holdLast:opt.holdLast}))return;token.handle=(attached?api.attach:api.play)(id,{height:actorHeight(),...opt,age});};
   token.create=create;if(api.isReady(id))create();else void api.ensure(id).then(ok=>{if(ok)create();});return token;
  }
  function one(id,x,y,opt={}){sync();if(!scoped()||![x,y].every(Number.isFinite))return null;const h=admit(id,{x,y,layer:'overlay',...opt});note(opt.event||opt.anchor||'native-event',id,{owner:opt.owner||null,sceneKey:opt.sceneKey||null});return h;}
