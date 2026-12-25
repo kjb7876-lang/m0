@@ -94284,8 +94284,8 @@
     },
     {
       "path": "fx-alpha-rules-r1369.js",
-      "bytes": 20920,
-      "sha256": "3fda7729597a504d9f3d248f1bd7715a00220c0c9c9e4b76ff8a6e398ff2d6a5"
+      "bytes": 21049,
+      "sha256": "48ed59e4793c6c88e34194c94d6a68f8e69829c16892a09c8667d2a69082c685"
     },
     {
       "path": "fx-blood-r190.js",
@@ -94319,8 +94319,8 @@
     },
     {
       "path": "fx-haze-r1690.js",
-      "bytes": 7191,
-      "sha256": "192200d0e2dd43ad6fd28f59fdcc69160238ad790b4f3b385a705e774f3b5bea"
+      "bytes": 8541,
+      "sha256": "ad27751a8a7aee2d48aa2c150e06e242cf1b94ffb54416f056f426a7094fb8ca"
     },
     {
       "path": "fx-height-r1564.js",
@@ -97159,7 +97159,7 @@
     }
   ],
   "fileCount": 19431,
-  "totalBytes": 2647253972,
+  "totalBytes": 2647255451,
   "webHTMLSha256": "17335d9322aa865b73bc8d00bcb90707369918f58ae0953dbea9ca31cbd17941",
   "largest": [
     {
