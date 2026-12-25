@@ -9,7 +9,7 @@
 (()=>{'use strict';
 if(typeof window==='undefined'||window.__STORYWORLD_FIRST_DUEL_R2071__)return;
 const REV='R2071-first-duel-1',KEY='storyworld.r2071.duel',MEM='storyworld.r2071.learned',D=document,W=window;
-const RULE=Object.freeze({walk:2.5,ahead:7.7,near:3.6,meet:7.2,hits:3,tries:4,cue:.22,slow:.18,slowMax:1.5,slowUses:2,praise:950,told:2700,crowd:2});
+const RULE=Object.freeze({walk:2.5,ahead:7.7,near:3.6,meet:7.2,hits:3,tries:4,cue:.22,slow:.18,slowMax:1.5,slowUses:2,praise:950,told:2700,crowd:2,boss:7.77});
 const G=(f,d)=>{try{const v=f();return v===undefined?d:v;}catch(_){return d;}},$=id=>D.getElementById(id),fin=Number.isFinite,hyp=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const stats={placed:0,slows:0,shown:0,errors:0};let lastError=null;const fail=e=>{stats.errors++;lastError=String(e&&e.message||e).slice(0,160);};
 let on=G(()=>localStorage.getItem(KEY),null)!=='off';
@@ -25,7 +25,7 @@ const story=()=>G(()=>layer,'')==='STORY'&&!G(()=>room.survivalR600||room.towerR
 const active=()=>on&&mem.on===1&&!mem.done&&solo()&&!cinema()&&story();
 function learn(k){if(mem[k])return;mem[k]=1;if(steps().every(s=>mem[s]))mem.done=1;keep();run.tries=0;run.uses=0;run.slow=0;if(k==='hit')run.foeHp.clear();}
 function finish(){if(mem.done)return;mem.done=1;keep();}
-const run={hits:0,tries:0,uses:0,slow:0,last:null,foeHp:new Map(),attack:null,now:false,praise:null,until:0,room:null};
+const run={hits:0,tries:0,uses:0,slow:0,last:null,foeHp:new Map(),attack:null,now:false,told:0,praise:null,until:0,room:null};
 // ── 첫 상대 ──
 const plain=e=>!!e&&e.hp>0&&e.spawnState==='active'&&!e.boss&&!e.midboss&&!e.wardChampionR81&&!e.squadLeaderR373&&!e.r61Summoned&&e.ai==='melee';
 const seen=new WeakSet();let duelist=null,spot=null;
@@ -48,18 +48,18 @@ function want(){if(!active()||G(()=>guide,false))return null;const z=G(()=>room.
  if(z==='hub'){if(!mem.gate&&gateNear())return'gate';return mem.walk?null:'walk';}
  if(!CLASS.has(z))return null;
  const m=steps(),live=G(()=>liveEnemies(),[]).filter(e=>e.spawnState==='active'),close=near().filter(e=>!waits(e)),few=close.length>0&&close.length<=RULE.crowd,
-  def=m.find(k=>(k==='guard'||k==='dodge')&&!mem[k])||null,can=!!def&&few&&!(def==='dodge'&&player.blinkCD>.3),hit=m.includes('hit')&&!mem.hit&&!G(()=>auto,false)&&live.some(e=>hyp(e,player)<RULE.meet);
+  def=run.told>=RULE.boss?null:m.find(k=>(k==='guard'||k==='dodge')&&!mem[k])||null,/* 보스전 내내 화면 아래를 차지하던 것 → 이만큼 보이고 물러나 다음 지역에서 잇는다 */can=!!def&&few&&!(def==='dodge'&&player.blinkCD>.3),hit=m.includes('hit')&&!mem.hit&&!G(()=>auto,false)&&live.some(e=>hyp(e,player)<RULE.meet);
  if(can&&(!hit||close.some(e=>wind(e)!==null)))return def;
  if(hit)return'hit';
  return null;}
 // ── 매 순간 ── 돌려주는 값은 이번에 흐를 게임 시간
 function step(dt){if(!active()||!G(()=>started&&!modal&&!loading&&player.hp>0,false)){run.now=false;return dt;}
- if(run.room!==room){if(run.room&&run.room.id==='hub'&&room.id!=='hub'&&!mem.gate)learn('gate');run.room=room;run.last=null;run.foeHp.clear();if(room.id==='dist00')stage(room);else if(room.id!=='hub'&&!CLASS.has(room.id)){finish();return dt;}}
+ if(run.room!==room){if(run.room&&run.room.id==='hub'&&room.id!=='hub'&&!mem.gate)learn('gate');run.room=room;run.told=0;run.last=null;run.foeHp.clear();if(room.id==='dist00')stage(room);else if(room.id!=='hub'&&!CLASS.has(room.id)){finish();return dt;}}
  if(!mem.walk){const p={x:player.x,y:player.y};if(run.last&&!G(()=>guide,false)){const d=hyp(p,run.last);if(d<1){run.walked=(run.walked||0)+d;if(run.walked>=RULE.walk)learn('walk');}}run.last=p;}
  if(!CLASS.has(room.id)){run.now=false;return dt;}
  if(spot)release();
  let foe=null,left=null;for(const e of near()){const w=wind(e);if(w!==null&&(left===null||w<left)){foe=e;left=w;}}
- const t=want();
+ const t=want();if((t==='guard'||t==='dodge')&&near().some(e=>e.boss))run.told+=dt;
  if(!mem.hit){const F=run.foeHp;for(const e of room.enemies)if(!F.has(e)&&e.hp>0&&e.spawnState==='active')F.set(e,e.hp);/* 쓰러진 적은 그 자리에서 목록에서 빠지므로 따로 들고 센다. 쓰러뜨려도 배운 것 */
   for(const [e,h] of F){if(e.hp<h-1&&hyp(e,player)<RULE.meet&&(e.hp<=0||++run.hits>=RULE.hits)){learn('hit');break;}if(e.hp<=0)F.delete(e);else F.set(e,e.hp);}}
  // 공격 한 번이 그냥 지나가면 한 번으로 센다

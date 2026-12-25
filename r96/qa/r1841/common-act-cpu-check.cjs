@@ -5,11 +5,12 @@
 const {stage}=require('../r1590/stage.cjs');
 let n=0,fail=0;const ok=(c,m,x)=>{n++;if(!c)fail++;console.log((c?'ok  ':'FAIL')+' '+m+(x===undefined?'':' '+JSON.stringify(x)));};
 const ON={'storyworld.r1396.mob3d':'on'},dt=1/60,near=(a,b,e=.03)=>Math.abs(a-b)<=e;
-const SET={lucifer:{name:'루시퍼 · 가면 벗은 초천사',zone:'ep1a11'},fallenKnight:{name:'타락천사 기사',zone:'last301'},rootkeeper:{name:'뿌리의 문지기',zone:'dist00'},gateframe:{name:'기억의 문 수호 프레임',zone:'u203'},memcensor:{name:'기계화 제12단계 기억 검열기',zone:'u204'}};
-const start=async kid=>{const q=SET[kid],S=await stage({kid,room:{id:q.zone,layer:'STORY',enemies:[]},storage:ON}),e=S.boss({name:q.name});S.W.player.x=3;S.W.player.y=1;await S.ready(e);S.run=(m,f)=>{for(let i=0;i<m;i++){S.draw(dt,e);if(f&&f(i)===false)return i;}return m;};S.run(40);return [S,e,S.live()];};
+/* 루시퍼와 타락천사 기사는 R1847·R1848 에서 제 큰 동작을 받았다(qa/r1843) → 아직 공통 몸짓을 쓰는 웃는 가면(카드)과 순찰자(온몸 뼈대)로 잰다 */
+const SET={lucifer:{name:'루시퍼 · 가면 벗은 초천사',zone:'ep1a11'},smilingmask:{name:'초천사의 웃는 가면',zone:'ep1a11'},patroller:{name:'순찰자',zone:'ep1a09',room:{samongR103:{zone:'sz115-S02-8'}}},rootkeeper:{name:'뿌리의 문지기',zone:'dist00'},gateframe:{name:'기억의 문 수호 프레임',zone:'u203'},memcensor:{name:'기계화 제12단계 기억 검열기',zone:'u204'}};
+const start=async kid=>{const q=SET[kid],S=await stage({kid,room:{id:q.zone,layer:'STORY',enemies:[],...q.room},storage:ON}),e=S.boss({name:q.name});S.W.player.x=3;S.W.player.y=1;await S.ready(e);S.run=(m,f)=>{for(let i=0;i<m;i++){S.draw(dt,e);if(f&&f(i)===false)return i;}return m;};S.run(40);return [S,e,S.live()];};
 const swing=(S,e,W=.8)=>{e.attack={angle:Math.atan2(S.W.player.y-e.y,S.W.player.x-e.x),elapsed:0,windup:W,duration:W+.9,castWindup150:W};};
 (async()=>{
- for(const kid of ['lucifer','fallenKnight']){const [S,e,L]=await start(kid),B=S.api,A=L.A,C=A.clips;
+ for(const kid of ['smilingmask','patroller']){const [S,e,L]=await start(kid),B=S.api,A=L.A,C=A.clips;
   if(typeof B.rage!=='function'||!B.act(e,'kneel',{hold:1})){ok(false,kid+': 공통 몸짓이 있음');continue;}S.run(260);
   // ① 무릎 꿇기: 쓰러짐의 앞부분만 쓰고, 버틴 만큼 머물고, 다시 선다
   {const r=B.act(e,'kneel',{hold:2}),t0=S.W.time;ok(r&&r.marks.down>.4&&r.marks.up>r.marks.down&&near(r.marks.up-r.marks.down,2),kid+': 무릎 꿇기의 때',r);
