@@ -97,11 +97,11 @@
     },
     {
       "path": "r96/ci-packs/inputs-019.bin",
-      "bytes": 767552,
-      "sha256": "e8aae159113584e9173bcecbf46342edfc06647288a10a09b63a1cb284272409"
+      "bytes": 767670,
+      "sha256": "16cdbe1f33a0ede03624ed4bd1c5034da81c183f2b4164b07d40a4f612048a7c"
     }
   ],
-  "archiveSHA256": "80f33abb02c581f46dbb4561b014a8e2f024d168108bd5e0a19ec8aab6c89bcd",
+  "archiveSHA256": "1c4da95527c5246b2fd49a7859a3858c057dbb401b084b10f971bacab17a75db",
   "files": [
     {
       "path": "handoff/baseline-inputs/hospital-refinement-v4/harness.cjs",
@@ -5397,8 +5397,8 @@
     },
     {
       "path": "qa/r81/legacy-castle-save-contracts.cjs",
-      "bytes": 6595,
-      "sha256": "fbace130929c6520d668b0bf42185332aebc55f2f72bfae0d1af645b29565c08"
+      "bytes": 6827,
+      "sha256": "c6b9f62d655e87a534969536e00d8456b871adb6d730397efc5ccb5e41de72ab"
     },
     {
       "path": "qa/r81/legacy-save-before-field-relocation-results.json",
