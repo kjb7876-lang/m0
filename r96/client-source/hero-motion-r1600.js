@@ -61,7 +61,7 @@ function sense(M,s){const n0=M.n,fresh=!M.seen||s.now<M.now-1e-6||s.hero!==M.her
   //  네 기술의 대기 시간을 모두 스스로 적는 영웅(기억사수 R561, sure)은 표만 본다: W 가 쏘는 순간에도 자세 값을 다시 올려, 그것을 새 Q 로 읽으면 W 의 반동이 끊긴다
   let name=slot('e')?'E':slot('r')?'R':slot('w')?'W':null;
   if(!name&&s.arts&&s.arts.includes('F')&&up('egoLeft',.5))name='F';/* 각성(F): 전용 동작을 구워 둔 영웅만(EGO) */
-  if(!name&&!s.dancing){if(up('specialCD',.05))name='Q';else if(up('blinkCD',.05)||up('dashAnim',.05)&&s.now-M.skillAt>.35)name='Dash';
+  if(!name&&!s.dancing){if(up('specialCD',.05))name='Q';else if(up('blinkCD',.05)||up('dashAnim',.05)&&(s.now-M.skillAt>.35||Math.hypot(s.x-p.x,s.y-p.y)>1))name='Dash';/* 각성 동안엔 점멸의 대기 시간이 곧바로 0 이 되어 안 보인다 → 자리가 뛰었으면 다른 기술 바로 뒤라도 점멸이다. E 도 같은 자세 값을 올리지만 자리는 그대로다(R1022) */
    else if(!s.sure&&up('skillAnim',.05)&&s.skillAnim>=.3&&s.now-M.skillAt>.35){const c=typeof s.casts==='function'?s.casts():null;name={w:'W',e:'E',r:'R'}[c]||'Q';}}
   if(name){M.skill={id:++M.n,name};M.skillAt=s.now;}
   // 기본 공격. 누름 표(R1552)에는 서 있는 몸의 이름이 적힌다. EGO 는 게임 안에서 hero='hwando' 인 사람이라 그 이름(s.key)으로 적힌 것도 받는다
@@ -79,7 +79,7 @@ function sense(M,s){const n0=M.n,fresh=!M.seen||s.now<M.now-1e-6||s.hero!==M.her
  // 협주탄(R1094): 세 번째 타엔 창, 다섯 번째 타엔 구슬이 피해 .08초 뒤에 나간다 → 그 순간부터 왼손만 따로 손짓한다. 둘이 겹치면 큰 손짓(구슬) 하나
  if(!fresh&&s.kit&&p.kit&&s.kit.basic>p.kit.basic&&s.combo>0){const c=s.combo%5===0?'seed':s.combo%3===0?'lance':null;if(c)M.cast={id:++M.n,name:c};}
  const threat=typeof s.threat==='function'?s.threat():!!s.threat;if(threat||s.guard||s.dancing||M.n!==n0||s.attackAnim>0||s.hurtAnim>0)M.busyAt=s.now;I.calm=s.now-M.busyAt>=REST;
- if(s.moving)M.walkAt=s.now;M.now=s.now;M.hero=s.hero;M.p={attackAnim:s.attackAnim,attackCD:s.attackCD,skillAnim:s.skillAnim,specialCD:s.specialCD,blinkCD:s.blinkCD,dashAnim:s.dashAnim,hurtAnim:s.hurtAnim,ready,egoLeft:s.egoLeft,kit:s.kit?{basic:s.kit.basic}:null};
+ if(s.moving)M.walkAt=s.now;M.now=s.now;M.hero=s.hero;M.p={x:s.x,y:s.y,attackAnim:s.attackAnim,attackCD:s.attackCD,skillAnim:s.skillAnim,specialCD:s.specialCD,blinkCD:s.blinkCD,dashAnim:s.dashAnim,hurtAnim:s.hurtAnim,ready,egoLeft:s.egoLeft,kit:s.kit?{basic:s.kit.basic}:null};
  I.attack=M.attack;I.skill=M.skill;I.hurt=M.hurt;I.cast=M.cast;I.casting=!!M.skill&&s.now-M.skillAt<.5;I.skillAt=M.skillAt;return I;}
 
 // ── 발밑 ── 게임은 2D 영웅의 발밑 그림자(검은 원반 여러 겹)와 내 위치 고리(R143)를 맨 위 층에 그려 3D 영웅의 장화를 덮는다.
@@ -130,7 +130,12 @@ const AIM_HOLD=.2,AIM_RATE=200,TRACK=12,steering=()=>G(()=>window.__STORYWORLD_G
 // 다음 발을 맞을 적: 게임이 고르는 그대로(nearestEnemy: 고른 적이 사거리 안이면 그 적, 아니면 가장 가까운 적). 따로 세면 발 사이마다 몸이 다른 적 쪽으로 돌았다가 돌아온다. 아무도 없으면 반 칸 밖까지 미리 본다
 function nextFoe(p){const r=G(()=>HEROES[p.hero].range,8),f=G(()=>nearestEnemy,null);return typeof f==='function'?G(()=>f(r)||f(r+.5),null):nearest(p,r+.5);}
 function gunAim(A,p,now){const s=A.shot;if(s&&now>=s.at&&now-s.at<=AIM_HOLD)return[Math.atan2(s.x-p.x,s.y-p.y),AIM_RATE];const e=nextFoe(p);return[e?Math.atan2(e.x-p.x,e.y-p.y):NaN,TRACK];}
-function restart(A){A.look.rig.reset();A.look.trail.clear();A.M=Object.assign(memory(),{n:A.M.n,cd:A.M.cd});A.off=0;A.hold=false;A.shot=null;A.body=NaN;A.x=A.g.position.x;A.z=A.g.position.z;}
+// 몸이 도는 길: 얼굴 방향(R1314)은 늘 초당 9배로 다가가, 뒤의 적을 치면 닿는 순간에도 몸이 덜 돌아 있었다(반 바퀴면 헌터 61도, 시전 영웅 43도). 같은 목표를 임계 감쇠 용수철로 따라간다:
+//  부드럽게 떠나 때리기 전에 95% 를 돌고(SETTLE/때리는 순간), 달리다 꺾을 때는 옆으로 미끄러지지 않게 얼른 돈다
+const SETTLE=4.74,TURN=Object.freeze({walk:30,skill:40,Dash:60,rest:14});
+function faceGoal(g){const f=window.__STORYWORLD_FACE3D_R1314__;if(!G(()=>f.on(),false))return NaN;const l=f.inspect()?.last;return l&&l.hero===g.name&&fin(l.target)?l.target:NaN;}
+function turnTo(A,goal,w,dt){if(!fin(A.body)){A.yv=0;return goal;}const e=Math.exp(-w*dt),x=wrap(A.body-goal),q=((A.yv||0)+w*x)*dt;A.yv=((A.yv||0)-w*q)*e;return goal+(x+q)*e;}
+function restart(A){A.look.rig.reset();A.look.trail.clear();A.M=Object.assign(memory(),{n:A.M.n,cd:A.M.cd});A.off=0;A.hold=false;A.shot=null;A.body=NaN;A.yv=0;A.hitAt=-9;A.x=A.g.position.x;A.z=A.g.position.z;}
 function advance(A,p,r){const g=A.g,k=g.scale.y||1,now=clock(),perf=performance.now()/1000,rm=G(()=>room,null);
  // 얼굴 방향(R1314)이 정한 값에 기술 겨눔만 더한다. 여러 번 그려도 겹쳐 더하지 않게 내가 넣은 값은 되돌려 읽는다
  if(g.rotation.y!==A.set)A.face=g.rotation.y;
@@ -142,13 +147,14 @@ function advance(A,p,r){const g=A.g,k=g.scale.y||1,now=clock(),perf=performance.
  // 몸이 볼 방향
  const newSkill=I0.skill&&I0.skill.id>n0,newHit=I0.attack&&I0.attack.id>n0;
  if(newSkill){A.hold=true;A.rate=I0.skill.name==='Dash'?34:18;A.aim=null;const dx=g.position.x-A.x,dz=g.position.z-A.z;if(I0.skill.name==='Dash')A.aim=Math.hypot(dx,dz)>.3?Math.atan2(dz,dx):null;}
- if(newHit||s.moving&&!I0.casting||s.dancing)A.hold=false;
+ if(newHit||s.moving&&!I0.casting||s.dancing)A.hold=false;if(newHit)A.hitAt=now;
  if(A.hold&&I0.casting&&I0.skill.name!=='Dash'){const a=skillAim(p,I0.skillAt);if(a!==null)A.aim=a;}
  let want=A.hold&&A.aim!==null&&A.aim!==undefined?wrap(Math.atan2(Math.cos(A.aim),Math.sin(A.aim))-A.face):0;if(I0.moving||I0.stride)want=clamp(want,-.6,.6);/* 달리는 중엔 다리가 옆걸음이 되지 않을 만큼만 */
  const gun=!!A.look.cfg.gun,led=gun?steering():null;A.led=led;let rate=A.hold?A.rate:10;
  /* 기술(Q 광선·W·E)은 총구 조준(R1350)이 몸 방향을 쥔다: 그동안 몸은 그 방향 그대로다. 돌려줄 때는 내가 보려는 쪽을 넘겨 그리로 부드럽게 돌아오게 한다 */if(led){A.hold=false;A.shot=null;A.face=led.next;if(led.hold)A.off=wrap(led.yaw-led.next);}
  if(gun&&!A.hold&&!I0.moving&&!s.dancing&&!I0.dead){const [t,r]=gunAim(A,p,now);if(fin(t)){/* 얼굴 방향(R1314)도 같은 적 쪽으로 따로 돌고 있다 → 지난 장면의 몸 방향에서 이어 돌아야 두 번 더해져 지나쳤다가 돌아오지 않는다 */if(fin(A.body))A.off=wrap(A.body-A.face);want=wrap(t-A.face);rate=r;}}
- if(!led?.hold)A.off=wrap(A.off+wrap(want-A.off)*(1-Math.exp(-dt*rate)));
+ let w=0;if(!led&&!s.dancing&&!I0.dead&&(!gun||I0.moving)){const f=faceGoal(g);if(fin(f)){const goal=A.hold&&fin(A.aim??NaN)?A.face+want:f,q=I0.attack,on=q&&now-(A.hitAt??-9)<(q.lead||.16)+.1;w=A.hold?(I0.skill?.name==='Dash'?TURN.Dash:TURN.skill):Math.max(I0.moving?TURN.walk:TURN.rest,on?SETTLE/Math.max(.05,q.lead||.16):0);A.off=wrap(turnTo(A,goal,w,dt)-A.face);}}
+ if(!w){A.yv=0;if(!led?.hold)A.off=wrap(A.off+wrap(want-A.off)*(1-Math.exp(-dt*rate)));}I.turn=w;
  // 자리: 화면 배율이 바뀌어도 튀지 않게 움직인 만큼만 모델 단위로 쌓는다
  A.X+=(g.position.x-A.x)/k;A.Z+=(g.position.z-A.z)/k;A.x=g.position.x;A.z=g.position.z;
  I.x=A.X;I.z=A.Z;I.y=g.position.y/k;I.yaw=led?led.yaw:A.face+A.off;A.body=led&&!led.hold?A.face+A.off:I.yaw;I.moving=I0.moving;I.stride=I0.stride;I.calm=I0.calm;I.guard=I0.guard;I.dead=I0.dead;I.attack=I0.attack;I.skill=I0.skill;I.cast=I0.cast;
@@ -213,6 +219,6 @@ let hooked=null;
 if(on)(function tick(){try{const r=host();if(r&&r.scene!==hooked){const scene=r.scene,prev=scene.onBeforeRender;
   scene.onBeforeRender=function(...a){try{prev?.apply(this,a);}finally{try{step(scene);}catch(e){fail(e);}}};hooked=scene;}if(r)wrapCommands(r);}catch(e){fail(e);}requestAnimationFrame(tick);})();
 window.__STORYWORLD_HERO_R1600__=Object.freeze({revision:REV,on:()=>on,heroes:()=>Object.keys(MODELS),set:v=>{G(()=>localStorage.setItem(KEY,v?'on':'off'));return !!v;},own,ownHero,nock,handLight,castHand,gunMuzzle,gunTip,muzzleNow,nape,motion:id=>files[id]?.phase==='new'?files[id].motion:null,actor:()=>shown,
- pure:Object.freeze({route,memory,sense,bowSwing,gunShot,servedApi,clearFeet,HOLD}),
+ pure:Object.freeze({route,memory,sense,bowSwing,gunShot,servedApi,clearFeet,HOLD,turnTo,SETTLE,TURN}),
  inspect:()=>({revision:REV,on,hooked:!!hooked,files:Object.fromEntries(Object.entries(files).map(([k,v])=>[k,v.phase])),actor:shown?{id:shown.id,...shown.look.rig.state,yaw:+shown.I.yaw.toFixed(3),off:+shown.off.toFixed(3),speed:+shown.look.rig.root.speed.toFixed(2),half:half()}:null,...stats,events:{...stats.events},lastError})});
 })();
