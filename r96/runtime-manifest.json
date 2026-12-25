@@ -97454,8 +97454,8 @@
     },
     {
       "path": "hud-craft-r2300.js",
-      "bytes": 26921,
-      "sha256": "bb8d5c2c70368257c799b0af468d6ddb29b1c6d0cc8f6e57082b61a84ff9d96b"
+      "bytes": 27024,
+      "sha256": "c23d8856ea9cb475e58c8b08ef022ee1884b92c4fe25e3940d26d69adb52e971"
     },
     {
       "path": "hud-menu-r339.js",
@@ -99929,7 +99929,7 @@
     }
   ],
   "fileCount": 19985,
-  "totalBytes": 2816489449,
+  "totalBytes": 2816489552,
   "webHTMLSha256": "9178ac3539004115dbbf31747bb1fab66a0104cb3bd8095f65485b4bd6f046d6",
   "largest": [
     {

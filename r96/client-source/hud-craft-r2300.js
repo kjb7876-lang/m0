@@ -57,6 +57,7 @@ ${SK}>kbd::before{content:attr(data-k);position:absolute;left:50%;top:0;transfor
 ${SK}.x-cd>kbd::before{background:#a89a80}
 ${SK}>.label{position:absolute!important;left:-8px!important;right:-8px!important;top:calc(var(--d) + 5px)!important;bottom:auto!important;width:auto!important;margin:0!important;text-align:center!important;visibility:inherit!important;opacity:1!important;font-size:11px!important;line-height:12px!important;letter-spacing:-.05em!important;color:#cfc0a0!important;z-index:2;pointer-events:none}
 ${PC}.r420-focus.r420-combat footer:not(:hover) .hotbar .skill>.label{opacity:.82!important}
+${SK}:has(>.cd:not(:empty))>.label{visibility:hidden!important}/* R2076: 도는 동안은 숫자만 */
 ${SK}[data-n]>.label{${GHOST}}${SK}[data-n]>.label::after{content:attr(data-n);position:absolute;inset:0;font-size:11px;line-height:12px;color:#cfc0a0;${INK_('#cfc0a0')};text-shadow:0 1px 2px #000}
 ${PC} footer .footRight #story-wer-controls .skill>.label{visibility:hidden!important}
 ${PC} footer .footRight #awakeText{font:700 13px/16px ${SER}!important;color:#e6c98d!important}
