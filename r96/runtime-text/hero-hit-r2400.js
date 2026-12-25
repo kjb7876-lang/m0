@@ -11,12 +11,12 @@
 (()=>{'use strict';
 if(typeof window==='undefined'||window.__STORYWORLD_HERO_HIT_R2400__)return;
 const REV='R2400-hero-hit-1',KEY='storyworld.r2400.heroHit',CELL=192,COLS=6,FRAMES=12,STEP=1/30,POOL=16,AGAIN=.2,QUIET=1;
-const HAS=new Set(['hwando','seoha','neon','michaela','lauren','hunter','slayer','gunner','ego']),SIZE={hwando:1.3,ego:1.3,slayer:1.3,lauren:1.05,hunter:1.05};// 칸 한 변(영웅 키의 배수)
+const HAS=new Set(['hwando','seoha','neon','michaela','lauren','hunter','slayer','gunner','ego']),SIZE={hwando:1.3,ego:1.3,slayer:1.3,lauren:1.05,hunter:.84};// 칸 한 변(영웅 키의 배수)
 const path=h=>'assets/r2400/hit-'+h+'.webp';
 let on=true;try{if(JSON.parse(localStorage.getItem(KEY)||'null')?.on===false)on=false;}catch(_){}
 const stats={spawned:0,drawn:0,cleaned:0,fallback:0,errors:0};let lastError=null,last=null;const fail=e=>{stats.errors++;lastError=String(e?.stack||e).slice(0,240);};
 const fin=v=>typeof v==='number'&&Number.isFinite(v),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),G=(f,d)=>{try{const v=f();return v===undefined?d:v;}catch(_){return d;}};
-const pool=Array.from({length:POOL},()=>({on:false,e:null,at:0,x:0,y:0,ox:0,oy:0,rot:0,flip:1,size:0,hero:'',ally:null})),quiet=new Map();
+const pool=Array.from({length:POOL},()=>({on:false,e:null,at:0,x:0,y:0,ox:0,oy:0,rot:0,flip:1,size:0,base:0,hero:'',ally:null})),quiet=new Map();
 const fx={type:'r2400Hit',r720Shared:true,x:0,y:0,age:0,life:1,alpha:1};
 const owners=new Map(),ownerOf=p=>{const k=p.hero+':'+(p.ally||'');let o=owners.get(k);if(!o)owners.set(k,o=Object.freeze({id:'r2400:mark:'+p.hero,kind:'projectile'/* 몸을 떠나 날아가는 조각(R1812 검기와 같은 길). 몸 위 투명도는 시트와 alphaAt 이 스스로 지킨다 */,sourcePath:path(p.hero),groundAligned:false,...(p.ally?{r720Hero:p.ally}:{})}));return o;};
 let home=null,installed=false,warmed='';
@@ -27,11 +27,12 @@ const alphaAt=age=>age<=.1?.666:.62;/* 몸 자리(시트 가운데)가 .16초부
 function hit(e,h){try{if(!on||!installed||!e||!h||!fin(e.x+e.y+h.dx+h.dy)||!(h.dx||h.dy))return false;const who=actor();if(!HAS.has(who.hero))return false;if(!image(who.hero)){stats.fallback++;return false;}
  const t=time;if(home!==room){for(const p of pool)p.on=false;quiet.clear();home=room;}
  let p=pool.find(q=>q.on&&q.e===e);quiet.set(e,t);if(p&&t>=p.at&&t-p.at<AGAIN)return true;
- let near=0;for(const q of pool)if(q.on&&q!==p&&t-q.at>=0&&t-q.at<.12)near++;const crowd=clamp(1-(near-3)*.056,.72,1);// 떼를 한꺼번에 때리면 그림끼리 이어져 몸을 덮는다 → 넷을 넘으면 조금씩 작게
+ // 떼를 한꺼번에 때리면 그림끼리 이어져 몸을 덮는다 → 넷을 넘으면 같은 순간에 나온 것을 모두 작게(먼저 맞은 것도 같은 틱이면 함께). 불꽃은 서로 붙어 보이므로 다섯부터 바로 작게
+ let near=0;for(const q of pool)if(q.on&&q!==p&&t-q.at>=0&&t-q.at<.12)near++;const crowd=near<4?1:who.hero==='hunter'?.7:clamp(1-(near-3)*.056,.72,1);
  p=p||pool.find(q=>!q.on);if(!p)return true;/* 열여섯을 넘으면 새 그림은 쉬되 옛 층도 되살리지 않는다 */
  const X=h.dx-h.dy,Y=(h.dx+h.dy)*.5,n=Math.hypot(X,Y)||1,vx=X/n,vy=Y/n,k=G(()=>window.__STORYWORLD_HIT_IMPACT_R1553__.inspect().zoom,1)||1,unit=TILE*Math.max(.05,zoom)*k,q=project(e.x,e.y),foot=H*.52+(q.y-H*.52)*k,c=G(()=>window.__STORYWORLD_HIT_CENTER_R259__.centreOf(e),null);
  const lift=c&&fin(c.cy)?clamp((foot-c.cy)/unit,.3,2.4):.9,wide=c&&fin(c.w)?clamp(c.w/unit*.5,.3,1.1):.45,ah=G(()=>actorHeight(),66)*k/unit;
- Object.assign(p,{on:true,e,at:t,x:e.x,y:e.y,ox:vx*wide*.4,oy:-lift+vy*wide*.3,flip:vx<0?-1:1,rot:Math.atan2(vy,vx),size:(SIZE[who.hero]||1.18)*ah*clamp(wide/.6,.9,1.35)*(h.heavy?1.4:h.own===false?.8:1)*crowd,hero:who.hero,ally:who.ally});
+ Object.assign(p,{on:true,e,at:t,x:e.x,y:e.y,ox:vx*wide*.4,oy:-lift+vy*wide*.3,flip:vx<0?-1:1,rot:Math.atan2(vy,vx),size:(SIZE[who.hero]||1.18)*ah*clamp(wide/.6,.9,1.35)*(h.heavy?1.4:h.own===false?.8:1),hero:who.hero,ally:who.ally});p.base=p.size;p.size*=crowd;if(crowd<1)for(const q of pool)if(q.on&&t-q.at>=0&&t-q.at<.034)q.size=Math.min(q.size,q.base*crowd);
  last={rot:p.rot,flip:p.flip,size:p.size,hero:p.hero};stats.spawned++;fx.x=e.x;fx.y=e.y;fx.age=0;if(!effects.includes(fx))effects.push(fx);return true;}catch(err){fail(err);return false;}}
 // 동행 짐승·잔상처럼 R1553 을 거치지 않고 때리는 길이 있다(옛 층만 남던 자리) → 이번 틱에 체력이 줄었는데 새 그림이 없는 몹을 찾는다
 const seen=[],hpOf=[];
@@ -60,5 +61,5 @@ function install(){if(installed||typeof tick!=='function'||typeof drawEffect!=='
  /* 소환수·동행이 때린 몫(own 이 아님)은 R1553 이 먹 튐을 부르지 않아 옛 층만 남았다 → 작은 한 장으로 */
  const J=window.__STORYWORLD_HIT_JUICE_R1560__;if(J)window.__STORYWORLD_HIT_JUICE_R1560__=Object.freeze({...J,onHit:(e,h)=>{J.onHit(e,h);if(h&&h.own===false)hit(e,h);}});return true;}
 if(typeof document!=='undefined'&&document.readyState==='complete')install();else if(typeof addEventListener==='function')addEventListener('load',()=>{try{install();}catch(e){fail(e);}},{once:true});
-window.__STORYWORLD_HERO_HIT_R2400__=Object.freeze({revision:REV,hit,clean,since:e=>quiet.has(e)?time-quiet.get(e):Infinity,set:v=>{on=v!==false;if(!on){quiet.clear();for(const p of pool)p.on=false;}try{localStorage.setItem(KEY,JSON.stringify({on}));}catch(_){}return on;},inspect:()=>({revision:REV,on,installed,live:pool.filter(p=>p.on).length,quiet:quiet.size,last,stats:{...stats},lastError,GPU:false})});
+window.__STORYWORLD_HERO_HIT_R2400__=Object.freeze({revision:REV,hit,clean,since:e=>quiet.has(e)?time-quiet.get(e):Infinity,set:v=>{on=v!==false;if(!on){quiet.clear();for(const p of pool)p.on=false;}try{localStorage.setItem(KEY,JSON.stringify({on}));}catch(_){}return on;},inspect:()=>({revision:REV,on,installed,live:pool.filter(p=>p.on).length,sizes:pool.filter(p=>p.on).map(p=>p.size),quiet:quiet.size,last,stats:{...stats},lastError,GPU:false})});
 })();

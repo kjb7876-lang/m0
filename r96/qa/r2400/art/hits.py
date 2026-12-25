@@ -20,10 +20,10 @@ def drops(C,x,y,rng,n,u,pal,r0,r1,size,spread=np.pi,grav=.25,stretch=2.4,col=Non
         S=s*(1-k**3); L=1+stretch*(1-k); d=np.hypot(X/L*np.where(X>0,1.5,.8),Y)/max(S,1e-4); m=smooth(1.,.72,d); C.over(ramp(np.clip(1.05-d,0,1),[(0,pal[0]),(.3,pal[1]),(.65,pal[2]),(1,col or pal[3])]),m)
 def seoha(i):
     u=(i+.6)/N; pal=PAL['seoha']; x,y=grid(W,W); C=Cell(W,W); R=np.random.default_rng(3); g=1-(1-min(1,u/.24))**3; fade=1-smooth(.5,.96,u)
-    puff=smooth(.75*g+.08,.1,np.hypot(x*.9,y)+(noise(4,x*.5+u*.1,y*.5,4)-.5)*.6)*(1-smooth(.25,.8,u)); C.over(ramp(noise(5,x*.5,y*.5-u*.2,5),[(0,pal[1]),(1,pal[2])]),puff*.42)
-    A=sorted([(R.normal(0,.95),R.uniform(.45,.92),R.uniform(.07,.125)) for _ in range(9)]+[(R.uniform(1.9,4.3),R.uniform(.3,.5),R.uniform(.05,.08)) for _ in range(4)],key=lambda q:q[1])
+    puff=smooth(.75*g+.08,.1,np.hypot(x*.9,y)+(noise(4,x*.5+u*.1,y*.5,4)-.5)*.6)*(1-smooth(.25,.8,u)); C.over(ramp(noise(5,x*.5,y*.5-u*.2,5),[(0,pal[1]),(1,pal[2])]),puff*.3)
+    A=[(R.uniform(1.2,5.1),R.uniform(.2,.38),R.uniform(.035,.06)) for _ in range(8)]+[(.95,.5,.06),(-.9,.46,.055),(.62,.36,.05)]+[(-.42,.8,.115),(.36,.72,.1),(-.03,1.02,.15)]; dim=('#081627','#1f5f9b','#4fa6dd','#a9dcf7')
     for j,(a,l,w) in enumerate(A):
-        brk=smooth(.42,.95,u); off=brk*(.25+.2*(j%3)/2); shard(C,x,y,np.cos(a)*off,np.sin(a)*off+brk*brk*.12,a+brk*(.5 if j&1 else -.5),(.05+.12*g)*(1-brk*.2),l*g*(1-.45*brk),w*(1-.35*brk)*min(1,g*1.2),pal,fade,j)
+        big=j>=len(A)-3; brk=smooth(.42,.95,u); off=brk*(.25+.2*(j%3)/2); shard(C,x,y,np.cos(a)*off,np.sin(a)*off+brk*brk*.12,a+brk*(.5 if j&1 else -.5),(.04+.1*g)*(1-brk*.2),l*g*(1-.45*brk),w*(1-.35*brk)*min(1,g*1.2),pal if big else dim,fade,j)
     drops(C,x,y,np.random.default_rng(8),16,u,pal,.55,1.05,.028,1.5,.22)
     return C.grow(1.6,pal[0],.72).image()
 def neon(i):
@@ -39,25 +39,28 @@ def lauren(i):
     inn=smooth(0,.38,u); pop=smooth(.38,1,u)
     # 안으로 감기는 초승달 다섯: 모였다가(핵) 한 번에 갈라진다
     if u<.5:
-        rr=.88-.66*inn; ph=(t+np.log(r+.08)*2.1+u*9)/TAU*5; s=np.abs(np.mod(ph,1)-.5)*2; body=smooth(.34,.78,s+(noise(9,t/TAU*2,r*.8-u,5)-.5)*.55)*smooth(rr+.14,rr-.04,r)*smooth(rr-.52,rr-.22,r); C.over(ramp(np.clip(s*.75+(noise(10,t/TAU*3,r,6)-.5)*.5,0,1),[(0,pal[1]),(.55,pal[2]),(1,pal[3])]),body*.95)
-    cr=.27*smooth(0,.3,u)*(1-smooth(.4,.62,u))
-    if cr>.01: C.over(ramp(smooth(cr*1.5,cr*.98,r),[(0,pal[2]),(1,pal[3])]),smooth(cr*1.45,cr*1.05,r)); C.over(hexc('#07020f'),smooth(cr*1.04,cr*.94,r))
+        rr=.88-.66*inn; ph=(t+np.log(r+.08)*2.1+u*9)/TAU*5; s=np.abs(np.mod(ph,1)-.5)*2; body=smooth(.46,.86,s+(noise(9,t/TAU*2,r*.8-u,5)-.5)*.55)*smooth(rr+.14,rr-.04,r)*smooth(rr-.52,rr-.22,r); C.over(ramp(np.clip(s*.75+(noise(10,t/TAU*3,r,6)-.5)*.5,0,1),[(0,pal[1]),(.55,pal[2]),(1,pal[3])]),body*.95)
+    cr=.21*smooth(0,.3,u)*(1-smooth(.36,.6,u))
+    if cr>.01:
+        b1=noise(12,t/TAU*2+u*.8,r*1.4+u*.3,5); b2=noise(13,t/TAU*5+u,r*.5,8,oct=3); rr=r*(1+(b1-.5)*.75+(b2-.5)*.32); hal=smooth(cr*2.1,cr*.9,rr)*(.35+.65*smooth(.3,.62,b2)); C.over(ramp(np.clip(b2*.9+.1,0,1),[(0,pal[1]),(.6,pal[2]),(1,'#cda6ff')]),hal*.9)
+        k=smooth(cr*1.12,cr*.55,rr); C.over(ramp(np.clip(b1*1.1-.2,0,1),[(0,'#0b0418'),(.6,'#1c0b38'),(1,pal[1])]),k*.92)
     if pop>0:
-        R=np.random.default_rng(5); f=1-smooth(.55,1,u); ring=.2+.68*(1-(1-pop)**2.4); w=.10*(1-pop)+.02; nn=noise(11,t/TAU*3,.3+u*.1,7); m=smooth(w,w*.2,np.abs(r-ring-(nn-.5)*.12))*smooth(.3,.55,nn+.25*(1-pop)); C.over(ramp(np.clip(1-np.abs(r-ring)/w,0,1),[(0,pal[2]),(1,pal[3])]),m*f)
+        R=np.random.default_rng(5); f=1-smooth(.62,1,u); ring=.2+.68*(1-(1-pop)**2.4); w=.15*(1-pop)+.045; nn=noise(11,t/TAU*2+u*.25,.3+r*.35,6); n3=noise(14,t/TAU*6+u*.4,r*1.6,8,oct=3); d=np.abs(r-ring-(nn-.5)*.2); m=smooth(w,w*.35,d)*smooth(.34+.2*pop,.6+.12*pop,nn*.7+n3*.45); C.over(ramp(np.clip(1-d/w+(n3-.5)*.5,0,1),[(0,pal[1]),(.45,pal[2]),(1,'#cfa8ff')]),m*f)
         for j in range(11):
-            a=R.uniform(-np.pi,np.pi); q=ring*R.uniform(.62,1.02); shard(C,x,y,np.cos(a)*q,np.sin(a)*q,a+R.uniform(-.7,.7),-.09*(1-pop*.6),.12*(1-pop*.6),.035,pal,f,j)
+            a=R.uniform(-np.pi,np.pi); q=ring*R.uniform(.62,1.02); shard(C,x,y,np.cos(a)*q,np.sin(a)*q,a+R.uniform(-.7,.7),-.09*(1-pop*.6),.12*(1-pop*.6),.035,(pal[0],pal[1],pal[2],'#d9bcff'),f,j)
     return C.grow(2.,pal[0],.82).image()
-def flame(C,x,y,u,seed,pal,size,ang=0.,wide=.9,fade=1.,k=1.,bend=0.):
-    """한 갈래 불혀: 뿌리는 둥글고 끝은 뾰족하게 갈라진다. 잡음은 흐르는 쪽으로 길게 늘인다"""
+def flame(C,x,y,u,seed,pal,size,ang=0.,wide=.9,out=0.,bend=0.):
+    """한 갈래 불혀: 끝이 뾰족하게 갈라진다. out 이 오르면 뿌리부터 비고, 남은 끝은 잡음을 따라 불티로 끊긴다(통째로 옅어지지 않는다)"""
     c,s=np.cos(ang),np.sin(ang); X=(x*c+y*s)/size; Y=(-x*s+y*c)/size; Y=Y+bend*np.clip(X,0,1.4)**2; q=np.clip(X,0,1.3); n=noise(seed,X*.22-u*.75,Y*.8,5); n2=noise(seed+1,X*.34-u*1.2,Y*1.7,8,oct=4)
-    half=wide*.36*np.clip(1.06-q,0,1)**.8*(.42+1.1*q)*np.clip((X+.16)/.16,0,1)**.5; v=1-np.abs(Y+(n-.5)*.5*q)/np.maximum(half,.012); v=np.where((X<-.16)|(q>1.05),-1,v-(n2-.38)*1.7*q-(1-fade)*1.7)
-    C.over(ramp(np.clip(v,0,1),[(0,pal[0]),(.12,pal[1]),(.34,pal[2]),(.62,'#ffae45'),(1,pal[3])]),smooth(.0,.2,v)*k)
+    half=wide*.3*np.clip(1.06-q,0,1)**.8*(.3+1.25*q)*np.clip((X+.1)/.1,0,1)**.5; v=1-np.abs(Y+(n-.5)*.5*q)/np.maximum(half,.012); v=np.where((X<-.1)|(q>1.05),-1,v-(n2-.38)*1.7*q)
+    root=out*1.12; v=v-smooth(root+.16,root-.12,X)*2.4*min(1.,out*6)-smooth(.16,1.,out)*(.35+1.5*smooth(.3,.62,noise(seed+2,X*.75-u*.5,Y*1.3,11,oct=3)))
+    C.over(ramp(np.clip(v,0,1),[(0,pal[0]),(.1,pal[1]),(.32,pal[2]),(.62,'#ffa03c'),(1,pal[3])]),smooth(.0,.16,v))
 def hunter(i):
-    u=(i+.6)/N; pal=PAL['hunter']; x,y=grid(W,W,cx=.42,unit=W*.52); C=Cell(W,W); g=1-(1-min(1,u/.26))**2.6; f=1-smooth(.3,.92,u); R=np.random.default_rng(2)
-    for j,(a,s,w,b) in enumerate(((2.5,.5,1.1,.2),(-2.55,.5,1.1,-.2),(1.3,.62,1.,.3),(-1.35,.66,1.,-.25),(.78,.8,.95,.2),(-.74,.82,.95,-.2),(.34,.92,.8,.12),(-.3,.94,.8,-.1),(0.,1.08,.75,0))): flame(C,x,y,u+j*.17,61+j*3,pal,s*(.5+.5*g)*1.02,a,w*(1-.35*u),f*(.7+.3*g),bend=b)
-    b=smooth(.26*(1-u*.7),.03,np.hypot(x,y))*(1-smooth(.08,.36,u)); C.over(hexc('#fff3d0'),b)
-    drops(C,x,y,np.random.default_rng(14),20,u,pal,.5,1.05,.022,1.6,-.1,3.4,'#ffd98a')
-    return C.grow(1.6,pal[0],.6).image()
+    u=(i+.6)/N; pal=PAL['hunter']; x,y=grid(W,W,cx=.44,unit=W*.52); C=Cell(W,W); g=1-(1-min(1,u/.2))**2.4; o=smooth(.08,.9,u)
+    for j,(a,s,w,b) in enumerate(((2.35,.5,.8,.2),(-2.45,.5,.8,-.2),(1.25,.68,.78,.3),(-1.3,.72,.78,-.25),(.62,.9,.76,.2),(-.6,.92,.76,-.2),(0.02,1.08,.7,.06))): flame(C,x,y,u+j*.17,61+j*3,pal,s*(.45+.55*g)*.9,a,w*(1-.25*u),o,b)
+    b=smooth(.2*(1-u*.8),.03,np.hypot(x,y))*(1-smooth(.08,.24,u)); C.over(hexc('#fff3d0'),b)
+    drops(C,x,y,np.random.default_rng(14),26,u,pal,.5,1.08,.021,1.6,-.12,3.4,'#ffd98a')
+    return C.grow(1.4,pal[0],.6).image()
 def gunner(i):
     u=(i+.6)/N; pal=PAL['gunner']; x,y=grid(W,W,cx=.46); C=Cell(W,W); g=1-(1-min(1,u/.2))**3; f=1-smooth(.4,.95,u); R=np.random.default_rng(12)
     r=np.hypot(x,y); t=np.arctan2(y,x); pw=smooth(.55*g+.05,.05,r+(noise(31,x*.6,y*.6,5)-.5)*.5)*(1-smooth(.15,.6,u)); C.over(ramp(noise(32,x*.7,y*.7,6),[(0,pal[1]),(1,pal[2])]),pw*.6)
@@ -86,8 +89,8 @@ def hwando(i):
 def slayer(i):
     """굵은 피 초승달 하나가 넓게 베고 지나가며 핏방울을 끌고 간다"""
     u=(i+.6)/N; pal=PAL['slayer']; x,y=grid(W,W); C=Cell(W,W); p=min(1.1,.5+u*5); f=1-smooth(.5,1,u); ta=smooth(.3,1.,u)*.95; c1,s1=np.cos(.3),np.sin(.3); X,Y=x*c1+y*s1,-x*s1+y*c1
-    v,k,q=crescent(X-.16,Y,.9,1.2,.42,71,p,1.25+u*.8,ta); v=v-(noise(74,k*.16,q*1.9,12,oct=3)<.36)*(q>.22)*1.2; n=noise(72,k*.3,q*1.6,9,oct=3); C.over(ramp(np.clip(q*1.05+(n-.5)*.5,0,1),[(0,pal[3]),(.07,'#ff5a5f'),(.17,pal[2]),(.4,pal[1]),(.75,pal[0]),(1,'#0c0103')]),smooth(0,.2,v)*f)
-    drops(C,x-.1,y,np.random.default_rng(26),24,u,(pal[0],pal[1],'#b30f27'),.35,.92,.04,1.5,.36,2.4,pal[2]); drops(C,x-.1,y,np.random.default_rng(27),7,u,('#5d6472','#a9b3c4',pal[4]),.5,.9,.018,1.,.1,3.6,'#ffffff')
+    v,k,q=crescent(X-.16,Y,.9,1.2,.36,71,p,1.25+u*.8,ta); v=v-(noise(74,k*.16,q*1.9,12,oct=3)<.36)*(q>.22)*1.2; n=noise(72,k*.3,q*1.6,9,oct=3); C.over(ramp(np.clip(q*1.05+(n-.5)*.5,0,1),[(0,pal[3]),(.07,'#ff5a5f'),(.17,pal[2]),(.4,pal[1]),(.75,pal[0]),(1,'#0c0103')]),smooth(0,.2,v)*f)
+    drops(C,x-.1,y,np.random.default_rng(26),17,u,(pal[0],pal[1],'#b30f27'),.35,.92,.04,1.5,.36,2.4,pal[2]); drops(C,x-.1,y,np.random.default_rng(27),7,u,('#5d6472','#a9b3c4',pal[4]),.5,.9,.018,1.,.1,3.6,'#ffffff')
     return C.grow(1.5,pal[0],.6).image()
 def ego(i):
     """환도의 두 획에 언주 핏빛 날"""
@@ -98,10 +101,10 @@ def ego(i):
     return C.image()
 def michaela(i):
     u=(i+.6)/N; pal=PAL['michaela']; x,y=grid(W,W); C=Cell(W,W); R=np.random.default_rng(9); f=1-smooth(.6,1,u); r=np.hypot(x,y); 
-    gl=smooth(.6,.05,r+(noise(51,x*.5,y*.5,5)-.5)*.35)*(1-smooth(.1,.5,u)); C.over(ramp(gl,[(0,pal[2]),(1,'#fff4f6')]),gl*.85)
-    for j in range(15):
-        a=j/15*TAU+R.uniform(-.25,.25); v=R.uniform(.42,.9); k=min(1,u/R.uniform(.85,1.05)); q=v*(1-(1-k)**2.6); th=a+R.uniform(-.8,.8)+k*2.4*R.choice([-1,1]); s=R.uniform(.12,.19)*(min(1,u*7))*(1-.35*k); sq=.35+.6*abs(np.cos(k*4+j)); px,py=np.cos(a)*q,np.sin(a)*q*.95+.2*k*k; X=((x-px)*np.cos(th)+(y-py)*np.sin(th))/s; Y=(-(x-px)*np.sin(th)+(y-py)*np.cos(th))/(s*sq)
-        w=.62*np.sqrt(np.clip(1-X*X,0,1))*(1+.35*X)-.2*np.exp(-((X-1)/.16)**2); d=w-np.abs(Y); vein=smooth(.1,.0,np.abs(Y+.12*X*X))*.18; C.over(ramp(np.clip(.32+.42*(X*.5+.5)+.25*Y+vein+(noise(52+j%4,X*.3,Y*.3,5)-.5)*.25,0,1),[(0,pal[0]),(.35,pal[1]),(.72,pal[2]),(1,'#ff8fa8')]),smooth(0,.1,d)*f)
+    gl=smooth(.42,.05,r+(noise(51,x*.5,y*.5,5)-.5)*.35)*(1-smooth(.1,.5,u)); C.over(ramp(gl,[(0,pal[2]),(1,'#ff9db2')]),gl*.45)
+    for j in range(11):
+        a=j/11*TAU+R.uniform(-.16,.16); v=R.uniform(.52,.92); k=min(1,u/R.uniform(.85,1.05)); q=v*(1-(1-k)**2.6); th=a+R.uniform(-.8,.8)+k*2.4*R.choice([-1,1]); q=max(q,.2+.1*(j%3)); s=R.uniform(.12,.18)*(min(1,.45+u*4))*(1-.35*k); sq=.35+.6*abs(np.cos(k*4+j)); px,py=np.cos(a)*q,np.sin(a)*q*.95+.2*k*k; X=((x-px)*np.cos(th)+(y-py)*np.sin(th))/s; Y=(-(x-px)*np.sin(th)+(y-py)*np.cos(th))/(s*sq)
+        w=.62*np.sqrt(np.clip(1-X*X,0,1))*(1+.35*X)-.2*np.exp(-((X-1)/.16)**2); d=w-np.abs(Y); vein=smooth(.1,.0,np.abs(Y+.12*X*X))*.18; C.over(ramp(np.clip(.32+.42*(X*.5+.5)+.25*Y+vein+(noise(52+j%4,X*.3,Y*.3,5)-.5)*.25,0,1),[(0,pal[0]),(.3,pal[1]),(.66,pal[2]),(1,'#ff9db2')]),smooth(0,.1,d)*f); C.over(hexc('#2a0410'),smooth(.0,.05,d)*smooth(.16,.05,d)*.75*f)
     drops(C,x,y,np.random.default_rng(19),10,u,('#6d7688','#aab4c6',pal[4]),.6,1.05,.022,3.2,.05,2.6,'#ffffff')
     return C.grow(1.4,pal[0],.72).image()
 F=dict(seoha=seoha,neon=neon,lauren=lauren,hunter=hunter,gunner=gunner,hwando=hwando,michaela=michaela,slayer=slayer,ego=ego)

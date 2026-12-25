@@ -44914,8 +44914,8 @@
     },
     {
       "path": "assets/r2400/hit-hunter.webp",
-      "bytes": 94910,
-      "sha256": "b742b9b98b2d48b174d05ade1cac742e5f57dcd61104d70b10042d05720d4689"
+      "bytes": 73360,
+      "sha256": "ab96bca24eef8d16c85570ec3e7e02835c4d1544206c43c8501da604b499cb38"
     },
     {
       "path": "assets/r2400/hit-hwando.webp",
@@ -44924,13 +44924,13 @@
     },
     {
       "path": "assets/r2400/hit-lauren.webp",
-      "bytes": 86030,
-      "sha256": "c3bcc94b59e71a8669cd347d9487ffee43a7cdeb384464cef09d56c4d82a469c"
+      "bytes": 109040,
+      "sha256": "857963abbeea720c03e8b87a4a2f1dd46e16982cb8a876761a91ca49bfa6e5e4"
     },
     {
       "path": "assets/r2400/hit-michaela.webp",
-      "bytes": 89752,
-      "sha256": "34d5d4a02437f110008690c78b5a23d817d14b95c9f65fb29d7b2c59babbd146"
+      "bytes": 73022,
+      "sha256": "d4f084cef3e1f46f8017c17b1b3ad969d35b7a07e55ba2511b90f6836fde806f"
     },
     {
       "path": "assets/r2400/hit-neon.webp",
@@ -44939,13 +44939,13 @@
     },
     {
       "path": "assets/r2400/hit-seoha.webp",
-      "bytes": 119964,
-      "sha256": "f73aa5c0f2d942c15c8bea8167ee168318d7ef8633b1e3ac4b70dd5451d58523"
+      "bytes": 108828,
+      "sha256": "f32e5e01f2d404e3d8fb1a42cffd930fa5663d96243d1908a7f8e2d6eb18dab5"
     },
     {
       "path": "assets/r2400/hit-slayer.webp",
-      "bytes": 81300,
-      "sha256": "6e01b37cc25fad7ea71d541dfd98b638fed2008140c5f74108f464ebec2c23d8"
+      "bytes": 71042,
+      "sha256": "37d5f15e67b8bb624507d6823f07e31ebdfda5c162efa49748dddab8fafbba77"
     },
     {
       "path": "assets/r242/hwando/attack-e.webp",
@@ -97169,8 +97169,8 @@
     },
     {
       "path": "hero-hit-r2400.js",
-      "bytes": 11031,
-      "sha256": "d4a341fc7196f415aec06ba7284c9d0538eb5f0d607ec6b4ea03a78f6c82825b"
+      "bytes": 11374,
+      "sha256": "a89d5320c18154556b96eae4b1484f92911df5b5a9751899db3c723c7bf69434"
     },
     {
       "path": "hero-idle-hit-r710.js",
@@ -99884,7 +99884,7 @@
     }
   ],
   "fileCount": 19976,
-  "totalBytes": 2808376088,
+  "totalBytes": 2808339767,
   "webHTMLSha256": "1531bfb43314d3c8d50f9e56528b7d71097d4beb5fb597cc15a3e572a8478fa5",
   "largest": [
     {
