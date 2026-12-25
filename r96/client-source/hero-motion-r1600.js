@@ -142,7 +142,7 @@ function advance(A,p,r){const g=A.g,k=g.scale.y||1,now=clock(),perf=performance.
  let dt=fin(A.t)?now-A.t:0;const gap=fin(A.seenAt)&&perf-A.seenAt>.5;A.seenAt=perf;
  if(dt<0||rm!==A.room||gap&&dt>.5){A.room=rm;restart(A);dt=0;}
  const first=!fin(A.t)||A.first!==false;A.first=false;
- if(dt===0&&!first){/* 쓰러진 뒤 게임 시간이 멈추면 쓰러지는 동작만 실제 시간으로 마저 보인다 */if(!(p.hp>0)&&A.look.rig.state.kind==='dead'&&A.look.rig.state.t<2.5){const d=clamp(perf-A.real,0,.05);A.real=perf;if(d>0)A.look.update(d,A.I);}A.real=perf;return;}
+ if(dt===0&&!first){/* 쓰러진 뒤 게임 시간이 멈추면 쓰러지는 동작만 실제 시간으로 마저 보인다. 시간이 멈춘 다음에 체력이 0 이 되었으면(장면 셈 밖에서 맞음) 여기서 쓰러지기 시작한다 */const S=A.look.rig.state;if(!(p.hp>0)&&(S.kind!=='dead'||S.t<2.5)){const d=clamp(perf-A.real,0,.05),I=A.I;A.real=perf;if(S.kind!=='dead'){I.dead=true;I.moving=I.stride=I.guard=false;}if(d>0)A.look.update(d,I);}A.real=perf;return;}
  A.t=now;A.real=perf;dt=Math.min(dt,.1);const s=snapshot(p,A.id,now,A.look.rig.motion),n0=A.M.n,I0=sense(A.M,s),I=A.I;if(A.M.n!==n0)for(const e of ['attack','skill','hurt','cast'])if(I0[e]&&I0[e].id>n0)count(e==='skill'?'skill:'+I0.skill.name:e==='cast'?'cast:'+I0.cast.name:e);
  // 몸이 볼 방향
  const newSkill=I0.skill&&I0.skill.id>n0,newHit=I0.attack&&I0.attack.id>n0;
