@@ -1,0 +1,12 @@
+FAIL 발톱·쇠붙이·둔한 몸·형체 없는 것이 저마다 제 시트를 쓴다  mob-hit-r2402.js 없음
+FAIL 새 그림이 나오면 옛 할퀸 자국·작은 타격은 겹치지 않는다  mob-hit-r2402.js 없음
+FAIL 땅을 치는 몹은 돌 그림 그대로(새 그림도 옛 작은 타격도 없음)  mob-hit-r2402.js 없음
+FAIL 실제로 맞지 않았거나 원거리면 나오지 않는다  mob-hit-r2402.js 없음
+FAIL 같은 몹은 .25초에 한 번, 여럿이 때려도 네 장까지  mob-hit-r2402.js 없음
+FAIL 영웅 몸 한가운데에, 때린 쪽에서 반대쪽으로 향한다. 확대도 따른다  mob-hit-r2402.js 없음
+FAIL 투명도 .666 이하, 보통 합성, 칸은 차례로 열둘, .4초에 끝난다  mob-hit-r2402.js 없음
+FAIL 보스의 평타는 더 크다  mob-hit-r2402.js 없음
+FAIL 그림을 못 받거나 끄거나 새 파일이 없으면 예전 그림(R1340)이 나온다  mob-hit-r2402.js 없음
+FAIL 방이 바뀌거나 시간이 되감기면 지워진다  mob-hit-r2402.js 없음
+FAIL 원본=배포 사본=목록, 시트 넷도 목록에 있고 장마다 170KB 아래, 영웅 타격 그림 뒤에 실린다  ENOENT: no such file or directory, open '/
+R2402 CPU 0/11

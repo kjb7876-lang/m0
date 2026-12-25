@@ -1,0 +1,32 @@
+PASS 배치 없음: 적중 이펙트 한 장이 그려지고 그림이 살아 있음
+PASS 배치 없음: 비우기 0번
+FAIL slayer 배치: 이미 그린 이펙트 그림이 비워지지 않음 {"rows":1,"blank":1}
+FAIL slayer 배치: 비우기 0번 {"clears":1,"releases":8}
+FAIL gunner 배치: 이미 그린 이펙트 그림이 비워지지 않음 {"rows":1,"blank":1}
+FAIL gunner 배치: 비우기 0번 {"clears":1,"releases":1}
+FAIL neon 배치: 이미 그린 이펙트 그림이 비워지지 않음 {"rows":1,"blank":1}
+FAIL neon 배치: 비우기 0번 {"clears":1,"releases":1}
+FAIL michaela 배치: 이미 그린 이펙트 그림이 비워지지 않음 {"rows":1,"blank":1}
+FAIL michaela 배치: 비우기 0번 {"clears":1,"releases":1}
+FAIL lauren 배치: 이미 그린 이펙트 그림이 비워지지 않음 {"rows":1,"blank":1}
+FAIL lauren 배치: 비우기 0번 {"clears":1,"releases":1}
+FAIL seoha 배치: 이미 그린 이펙트 그림이 비워지지 않음 {"rows":1,"blank":1}
+FAIL seoha 배치: 비우기 0번 {"clears":1,"releases":1}
+FAIL hwando 배치: 이미 그린 이펙트 그림이 비워지지 않음 {"rows":1,"blank":1}
+FAIL hwando 배치: 비우기 0번 {"clears":1,"releases":1}
+FAIL hunter 배치: 이미 그린 이펙트 그림이 비워지지 않음 {"rows":1,"blank":1}
+FAIL hunter 배치: 비우기 0번 {"clears":1,"releases":1}
+FAIL 배치 영웅 차례에 그린 이펙트도 살아 있음 {"rows":0,"blank":0}
+FAIL 배치 둘·다섯 바퀴 뒤에도 재생 중인 이펙트가 남음
+FAIL 배치 영웅이 적을 쓰러뜨려도 그린 그림이 살아 있음 {"blank":1}
+FAIL hooks: 배치 영웅 차례를 영웅 교체로 읽지 않음
+FAIL 배치 영웅이 쓰러뜨린 적의 이펙트(217)가 조종 영웅 차례에도 이어짐
+FAIL 배치 영웅 차례에 처음 부른 이펙트도 받아지면 나옴
+FAIL r87: 배치 영웅 차례를 영웅 교체로 읽지 않음
+FAIL hp 0 인 배치 몸 차례에도 비우지 않음 {"blank":1}
+PASS 진짜 영웅 교체(표식 없는 새 몸)에는 전처럼 비움
+PASS 지역이 바뀌면 전처럼 비움
+PASS 배치 영웅 차례에 지역이 바뀐 것이 보여도 비움
+FAIL 그 뒤 조종 영웅 차례에 두 번 비우지 않음 2
+PASS 조종 영웅이 쓰러지면 전처럼 비움
+{"total":31,"failed":25,"method":"node vm + 실제 게임 코드(그리기 명령), 픽셀·GPU·실제 플레이 아님"}
