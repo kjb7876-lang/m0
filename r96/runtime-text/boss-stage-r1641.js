@@ -62,7 +62,9 @@ function crest(P,im){if(P.rect||!(P.n>0))return NaN;return G(()=>{const N=32,n=M
  for(let j=0;j<N;j++)for(let q=0;q<n;q++){let on=0;for(let i=0;i<N;i++)if(d[(j*n*N+q*N+i)*4+3]>70)on++;if(on>=2)return j/N*P.cell;}return NaN;},NaN);}
 /* 카드 안의 자리: 선 몸은 가슴 위로 크게, 낮고 넓은 몸(전선 똬리)은 통째로. 장식이 카드 위로 넘치면 넘친 만큼 줄이고(최대 28%) 내린다 */
 function place(P,w,h){const wide=P.span>P.vis*1.5;let s=Math.min(h*1.22/P.vis,wide?w*.95/P.span:Infinity);if(P.span>0)s*=clamp(w*.42/(P.span*s),1,1.5);/* 마른 사람은 상체가 카드를 채우게 */let y=wide?h*.44-(P.foot-P.vis/2)*s:h*.07-(P.foot-P.vis)*s;const o=h*.02-(y+P.top*s);if(o>0){s*=Math.max(.72,1-o/h*.8);y=h*.04-P.top*s;}return {s,cx:wide?P.mid:P.cx,y};}
-function cutIn(e,row){const still=lite(),q=project(e.x,e.y),left=q.x>G(()=>W,960)*.5,name=String(e.name||'').replace(/\s*\([^)]*\)\s*$/,''),i=name.lastIndexOf(' · ');
+/* R2460: 첫 보스 무대가 맡은 싸움은 등장 카드와 전환 그림을 그쪽이 그린다 */
+const staged=e=>G(()=>window.__STORYWORLD_FIRST_BOSS_R2460__.owns(e),false)===true;
+function cutIn(e,row){if(staged(e))return;const still=lite(),q=project(e.x,e.y),left=q.x>G(()=>W,960)*.5,name=String(e.name||'').replace(/\s*\([^)]*\)\s*$/,''),i=name.lastIndexOf(' · ');
  cut={e,room,id:e.nativeId,name,still,left,age:0,dur:still?RULE.still:RULE.cut,pose:pose(e),fx:signature(e),tone:row.tone,drawn:-1};stats.cutins++;
  if(!card||!card.isConnected){card=layerEl('r1641Cut','div');const band=document.createElement('i');card.cv=document.createElement('canvas');band.appendChild(card.cv);card.nm=document.createElement('b');card.appendChild(band);card.appendChild(card.nm);}
  card.className=left?'l':'r';card.nm.textContent='';if(i>0){const s=document.createElement('small');s.textContent=name.slice(0,i);card.nm.appendChild(s);}const t=document.createElement('span');t.textContent=i>0?name.slice(i+3):name;card.nm.appendChild(t);
@@ -77,7 +79,7 @@ function cutFrame(){const c=cut,a=c.age,out=c.dur-a,k=Math.min(ease(a/(c.still?.
  x.restore();x.globalAlpha=1;}
 // ── 페이즈 전환 ──
 let slow=0,wash=null,bursts=[];
-function phase(e,row,n){stats.phases++;const quiet=lite();wash={age:0,tone:row.tone,top:n>1?.62:.46,still:quiet};e.r1346CastT=T();
+function phase(e,row,n){if(staged(e)){stats.phases++;e.r1346CastT=T();return;}stats.phases++;const quiet=lite();wash={age:0,tone:row.tone,top:n>1?.62:.46,still:quiet};e.r1346CastT=T();
  if(!quiet&&solo()&&!(G(()=>window.__STORYWORLD_CLUTCH_R1564B__.inspect().slow,0)>0))slow=RULE.slow;
  const F=row.dream?signature(e):family(e);if(F){ask(F.path);bursts.push({e,room,F,t:T(),prop:{id:'r1641:'+room.id+':'+n,x:e.x-.01,y:e.y-.01,path:F.path,height:60,label:'보스 전환',solid:false,visible:true,enabled:true,interactive:false,autoTargetEligible6:false,r80PresentationOnly:true}});const b=bursts[bursts.length-1];b.prop.r1641=b;room.props.push(b.prop);}
  if(!quiet)G(()=>{shake=Math.max(shake||0,.35);});G(()=>{const s=sound('boss');s?.catch?.(()=>{});});say(e,row,n);}

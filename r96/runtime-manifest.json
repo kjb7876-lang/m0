@@ -95594,13 +95594,13 @@
     },
     {
       "path": "boss-gimmick-r1640.js",
-      "bytes": 49387,
-      "sha256": "2432a0a045b4a62de1a3367e26317a221e0326cb6de0554d322e5847db20cf4e"
+      "bytes": 49554,
+      "sha256": "f2ee401c74582ba3fb0ebe305d36f71258e046b53ad237e72806a7caa325a8a7"
     },
     {
       "path": "boss-identity-r1346.js",
-      "bytes": 32383,
-      "sha256": "f60d0118db9b3d6fe0a8b4e6a54ab00213b4c87328ce8d95d3189fc88d0e521a"
+      "bytes": 32626,
+      "sha256": "fccca8513af4426bd8b126f638355868c928838be3fe63bab1d1f48e797b8278"
     },
     {
       "path": "boss-life-r1484.js",
@@ -95659,8 +95659,8 @@
     },
     {
       "path": "boss-stage-r1641.js",
-      "bytes": 30889,
-      "sha256": "3112032e7c506033cba7b42ee922276754ba7eab702fb6f68273c28cbef04897"
+      "bytes": 31152,
+      "sha256": "e93d207db788f77bd71e5cebff9f9463f7abe64d8140708e7d166baa47adfe81"
     },
     {
       "path": "boss-unique-r1358.js",
@@ -96853,6 +96853,11 @@
       "sha256": "bd6fd81d1e0f7e3b8bcbefaf352308247b52035066e177c76ada0e4fba6dcad2"
     },
     {
+      "path": "first-boss-stage-r2460.js",
+      "bytes": 55421,
+      "sha256": "c3b38bb107c6037a2d95785146f465155827dee73d79d8f3e4ee61dca105a708"
+    },
+    {
       "path": "first-duel-r2071.js",
       "bytes": 16913,
       "sha256": "bf87c33e95096f4e1605df740d89527c5035ec5b6e274eb517499ddf39dcb89a"
@@ -97489,8 +97494,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 6619642,
-      "sha256": "1d36892645111d30f15048712932f9aacd3b17a3c07c33c2a984a2df1216d9f1"
+      "bytes": 6619694,
+      "sha256": "07b9764cb86a977baf5dc61194ebebe3ad6892ece2e94822322169a8f95bff91"
     },
     {
       "path": "ink-chars-r1090.js",
@@ -99833,9 +99838,9 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 19966,
-  "totalBytes": 2807626419,
-  "webHTMLSha256": "1d36892645111d30f15048712932f9aacd3b17a3c07c33c2a984a2df1216d9f1",
+  "fileCount": 19967,
+  "totalBytes": 2807682565,
+  "webHTMLSha256": "07b9764cb86a977baf5dc61194ebebe3ad6892ece2e94822322169a8f95bff91",
   "largest": [
     {
       "path": "index.html",
