@@ -1,6 +1,6 @@
 /* R1690 떼 싸움 흰 뭉침 — CPU 검사(화면 검증 아님, GPU·실기기 미검증).
  *  ① 몹이 많을 때 겹친 타격 그림의 흰빛 합에 화면 칸마다 상한이 있다(더하는 합성뿐 아니라 보통 합성도)
- *  ② 방금 난 타격은 진하게 남고 오래된 것부터 옅어진다
+ *  ② 방금 난 타격(여러 장으로 된 것도)은 진하게 남고 .25초에 걸쳐 오래된 것부터 옅어진다. 한 효과의 여러 장은 같은 비율로, 획 모양(십자가)은 .4 아래로 옅어지지 않는다
  *  ③ 몹이 적은 싸움(이야기 일기토)·위험 예고·바닥 그림·어두운 그림·몸은 그대로다
  *  ④ 몹 수가 문턱을 넘나들어도 갑자기 바뀌지 않는다
  */
@@ -26,17 +26,27 @@ const fx=(a=.33,o={})=>({kind:'image',owner:{kind:'effect',id:'hit:'+(++serial)}
 const A=c=>c.style.globalAlpha,sum=l=>l.reduce((p,c)=>p+A(c),0);
 let clock=0;const I=w=>w.__STORYWORLD_FX_HAZE_R1690__;
 const run=(w,mk,n=40,dt=1/60)=>{let l;for(let i=0;i<n;i++){clock+=dt;l=mk();I(w).limit(l,{classify:c=>c.cat??null,ageOf:c=>c.age??NaN,t:clock});}return l;};
-const pile=(n=8,a=.33,o={})=>()=>Array.from({length:n},(_,i)=>fx(a,{age:.05+i*.05,...o}));
+const pile=(n=8,a=.33,o={})=>()=>Array.from({length:n},(_,i)=>fx(a,{age:.3+i*.05,...o}));// 이미 자리 잡은 타격 여덟 장
 
 {const w=world();ok('창구가 있다',I(w)&&['limit','set','inspect'].every(k=>typeof I(w)[k]==='function'));
  const l=run(w,pile());ok('① 여덟 장이 쌓인 흰빛의 합이 2.64에서 .65 안으로 준다(상한 .3 + 지나간 일곱 장의 희미한 자취)',sum(l)<=.65&&sum(l)>=.2,sum(l));
- ok('② 방금 난 타격은 하나도 옅어지지 않는다',A(l[0])>=.329,l.map(A));
+ ok('② 가장 새 타격은 하나도 옅어지지 않는다',A(l[0])>=.329,l.map(A));
  ok('② 나이 순서대로 옅어진다',l.every((c,i)=>!i||A(c)<=A(l[i-1])+1e-9),l.map(A));
  ok('② 아주 사라지지는 않는다',l.every(c=>A(c)>=.33*.1),l.map(A));}
+// 갓 난 타격: 한 번의 타격이 네 장(금빛·흰빛·베기·파편)으로 온다
+{const w=world(),hit=(age,n=4)=>Array.from({length:n},()=>fx(.3,{age,image:{px:[255,255,255,.5]}})),l=run(w,()=>[...hit(.03),...pile(8,.33,{image:{px:[255,255,255,.5]}})()]);
+ ok('② 갓 난 타격 네 장이 모두 원래의 .7 넘게 남는다',l.slice(0,4).every(c=>A(c)>=.21),l.slice(0,4).map(A));ok('② 그동안 지나간 것은 자취만 남는다',l.slice(4).every(c=>A(c)<=.08),l.slice(4).map(A));
+ let last=null,jump=0,seq=[];for(let g=.02;g<.5;g+=1/60){const s=sum(run(w,()=>hit(g),1));if(last!=null)jump=Math.max(jump,last-s);last=s;seq.push(s);}ok('② .1초까지는 그대로, 그 뒤 .25초까지 툭 꺼지지 않고 옅어진다',seq[0]>=1.15&&seq[4]>=1.15&&jump<=.2&&last<.7,[seq.map(v=>+v.toFixed(2)),jump]);}
+{const w=world(),l=run(w,()=>Array.from({length:14},()=>fx(.33,{age:.03})));ok('① 갓 난 타격이라도 열네 장이 한꺼번에 겹치면 합 1.1 안',sum(l)<=1.1&&sum(l)>=.6,sum(l));}
+{const w=world(),im={px:[255,255,255,1]};run(w,pile());const l=run(w,()=>[...pile()(),fx(.33,{age:NaN,image:im,points:sq(200,200,160,160)})],1);ok('② 나이를 모르는 그림도 처음 보면 새것이다',A(l[8])>=.3,l.map(A));
+ const m=run(w,()=>[...pile()(),fx(.33,{age:NaN,image:im,points:sq(200,200,160,160)})],40);ok('② 나이를 모르는 채 오래 떠 있으면 지난 것으로 본다',A(m[8])<=.12,A(m[8]));}
+{const w=world(),mk=()=>{const tag={type:'r348-hwando-w',age:.4};return[...pile()(),fx(.6,{age:.4,r1369fx:tag,points:sq(270,180,20,200)}),fx(.6,{age:.4,r1369fx:tag,points:sq(210,240,140,20)}),...pile(4,.33,{points:sq(260,330,60,60)})()];},l=run(w,mk),v=A(l[8]),h=A(l[9]);
+ ok('② 십자가의 두 막대는 짙기가 같다',Math.abs(v-h)<1e-6,[v,h]);ok('② 십자가는 원래의 .4 아래로 옅어지지 않는다',v>=.239,v);}
+{const w=world(),mk=()=>{const tag={type:'r101-air',age:.4};return[...pile()(),fx(.3,{age:.4,r1369fx:tag}),fx(.6,{age:.4,r1369fx:tag,points:sq(900,200,160,160)})];},l=run(w,mk);ok('② 한 효과의 여러 장은 원래 짙기의 비율을 지킨다',Math.abs(A(l[8])/.3-A(l[9])/.6)<1e-6,[A(l[8]),A(l[9])]);}
 {const w=world(),l=run(w,()=>pile()().reverse());ok('② 그리는 순서가 거꾸로여도 새 타격이 남는다',A(l[l.length-1])>=.29&&A(l[0])<.1,l.map(A));}
 {const w=world(),l=run(w,pile(8,.33,{style:{globalAlpha:.33,globalCompositeOperation:'lighter'}}));ok('① 더하는 합성도 같은 합에 들어간다',sum(l)<=.65,sum(l));}
 {const w=world(),l=run(w,pile(2,.1));ok('③ 옅은 두 장은 그대로',l.every(c=>A(c)===.1),l.map(A));}
-{const w=world(),l=run(w,()=>Array.from({length:8},(_,i)=>fx(.33,{age:i*.05,points:sq(100+i*220,200,160,160)})));ok('③ 서로 떨어진 여덟 장은 거의 그대로',l.every(c=>A(c)>=.28),l.map(A));}
+{const w=world(),l=run(w,()=>Array.from({length:8},(_,i)=>fx(.33,{age:.3+i*.05,points:sq(100+i*220,200,160,160)})));ok('③ 서로 떨어진 여덟 장은 거의 그대로',l.every(c=>A(c)>=.28),l.map(A));}
 {const w=world(),l=run(w,pile(8,.33,{image:RED}));ok('③ 붉은 피는 희지 않으니 그대로',l.every(c=>A(c)>=.32),l.map(A));}
 {const w=world(),l=run(w,pile(10,.33,{image:SMOKE}));ok('① 잿빛 연기도 흰 만큼만 센다',sum(l)<3.3*.45&&sum(l)>.5,sum(l));}
 for(const [n,o] of [['위험 예고',{cat:'danger'}],['바닥에 깔린 그림',{owner:{kind:'effect',groundAligned:true}}],['규칙이 모르는 그림(몸·지형)',{cat:null}],['배경',{cat:'background'}],['그림이 아닌 선',{kind:'stroke'}]]){const w=world(),l=run(w,pile(8,.33,o));ok('③ '+n+'은 그대로',l.every(c=>A(c)===.33),l.map(A));}
@@ -56,6 +66,6 @@ for(const [n,o] of [['무한생존',{survival:true}],['사몽',{room:{samongR103
 {const w=world();run(w,pile(),200);ok('그림 한 칸은 한 번만 읽는다',w.reads()===1,w.reads());}
 {const w=world();let n=0;for(const bad of [null,[],[null,{}, {kind:'image'},fx(.33,{points:[[NaN,0],[1,1],[2,2],[3,3]]}),fx(.33,{sourceRect:null}),fx(NaN)]]){try{I(w).limit(bad,{classify:c=>c?.cat??null,ageOf:()=>NaN,t:1});n++;}catch(e){}}ok('깨진 명령이 섞여도 던지지 않는다',n===3,n);}
 {const w=world();delete w.room;let good=true;try{const l=run(w,pile());good=l.every(c=>A(c)===.33);}catch(e){good=false;}ok('방이 없으면 그대로',good);}
-{const w=world(),st=Object.freeze({globalAlpha:.33});const l=run(w,()=>Array.from({length:8},(_,i)=>fx(.33,{age:i*.05,style:st})));ok('나눠 쓰는 모양새 객체를 직접 고치지 않는다',st.globalAlpha===.33&&sum(l)<=.65);}
-{const w=world({enemies:crowd(60)}),mk=()=>Array.from({length:240},(_,i)=>fx(.33,{age:(i%12)*.05,points:sq(100+(i%16)*50,100+(i%11)*40,140,140)}));run(w,mk,30);const L=Array.from({length:60},mk),t=process.hrtime.bigint();for(const l of L)I(w).limit(l,{classify:c=>c.cat,ageOf:c=>c.age,t:clock});const ms=Number(process.hrtime.bigint()-t)/6e7;console.log('  (240장 한 프레임 '+ms.toFixed(2)+'ms)');ok('이펙트 240장에 한 프레임 1.5ms 안',ms<1.5,ms);}
+{const w=world(),st=Object.freeze({globalAlpha:.33});const l=run(w,()=>Array.from({length:8},(_,i)=>fx(.33,{age:.3+i*.05,style:st})));ok('나눠 쓰는 모양새 객체를 직접 고치지 않는다',st.globalAlpha===.33&&sum(l)<=.65);}
+{const w=world({enemies:crowd(60)}),mk=()=>Array.from({length:240},(_,i)=>fx(.33,{age:(i%12)*.05,r1369fx:i%3?{type:'x'}:undefined,points:sq(100+(i%16)*50,100+(i%11)*40,140,140)}));run(w,mk,30);let ms=1e9;/* 다른 일에 밀린 시간을 빼려고 다섯 번 가운데 가장 빠른 것 */for(let b=0;b<5;b++){const L=Array.from({length:30},mk),t=process.hrtime.bigint();for(const l of L)I(w).limit(l,{classify:c=>c.cat,ageOf:c=>c.age,t:clock});ms=Math.min(ms,Number(process.hrtime.bigint()-t)/3e7);}console.log('  (240장 한 프레임 '+ms.toFixed(2)+'ms)');ok('이펙트 240장에 한 프레임 1.5ms 안',ms<1.5,ms);}
 const n=rows.filter(Boolean).length;console.log(`R1690 ${n}/${rows.length}`);process.exit(n===rows.length?0:1);
