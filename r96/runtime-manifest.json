@@ -97039,8 +97039,8 @@
     },
     {
       "path": "final42-hooks-r88.js",
-      "bytes": 16723,
-      "sha256": "998ecd094e50871483303554bf21e5e17367bf84f3cfa1ea2d5897e8eae8e2d8"
+      "bytes": 16984,
+      "sha256": "927189b52a11fc86a6ae1e3521dc113bfd4860dbb4a98d6269d0f864173ba281"
     },
     {
       "path": "final42-preview.html",
@@ -97049,8 +97049,8 @@
     },
     {
       "path": "final42-runtime-r88.js",
-      "bytes": 22033,
-      "sha256": "35218fb7f86dc8aaa277acf24eebc79bc5554cc5bdb398389ebd0a821600e6b1"
+      "bytes": 22307,
+      "sha256": "cc1fc3bc9b834d00425fa0484b42add13cd67ee840be304261379dc5083d6386"
     },
     {
       "path": "finale-fx-r1002.js",
@@ -98519,8 +98519,8 @@
     },
     {
       "path": "painted-vfx-r87.js",
-      "bytes": 10293,
-      "sha256": "3759044d2de542d6fa1846d86121e23904f986660ca6d8516c3aa398b1b82d03"
+      "bytes": 10429,
+      "sha256": "b864eaabdc5980cbb92b727380424c19f8a785a73e28218d401b8b1289be2625"
     },
     {
       "path": "palette-r114-data.js",
@@ -100059,7 +100059,7 @@
     }
   ],
   "fileCount": 20011,
-  "totalBytes": 2822877192,
+  "totalBytes": 2822877863,
   "webHTMLSha256": "830e38de4b59ce2b23cd853c4237a48ae50e08901667c041690742890e3295d1",
   "largest": [
     {
