@@ -175,6 +175,8 @@ const wDir=a=>[Math.cos(a*DEG),Math.sin(a*DEG)];
 const scrAng=(dx,dy)=>{const sx=dx-dy,sy=(dx+dy)*.5;return (((Math.atan2(sy,sx)/DEG)%360)+360)%360;};/* 화면 각도(보고용) */
 const latOf=(a,dx,dy)=>Math.cos(a*DEG)*dy-Math.sin(a*DEG)*dx;/* 목표 선 옆 거리(+면 반시계 쪽) */
 const GS=new WeakMap();
+/* R2440: 보스·중간보스는 영웅 3.2칸 안에서 그림 방향에 맞춘 지그재그를 걷지 않고 곧장 다가선다(칠 수 있는데 옆으로 비켜나던 것). 보는 쪽은 R1053 이 영웅으로 잡는다 */
+const straight=e=>{try{const A=window.__STORYWORLD_MOB_AI_R2440__;if(typeof player!=='object'||!player||A?.flow?.()==null)return false;const d=Math.hypot(player.x-e.x,player.y-e.y);return e.boss||e.midboss?d<3.2:d<2.5&&A.running()&&window.__STORYWORLD_DUEL_R1685__?.state?.(e)==='lead'/* 달리는 영웅 곁까지 온 맞상대도 곧장 간다 */;}catch(_){return false;}};
 function bracket(cls,ang){const A=ALLOW[cls];let a1=A[0],d1=999,a2=A[1],d2=999;for(const a of A){const d=angD(ang,a);if(d<d1){a2=a1;d2=d1;a1=a;d1=d;}else if(d<d2){a2=a;d2=d;}}return [a1,d1,a2];}
 function pick(g,cls,ang,t,band=0){const [a1,d1,a2]=bracket(cls,ang),step=360/ALLOW[cls].length;
  if(g.want==null||angD(ang,g.want)>50)g.lat=0;g.want=ang;
@@ -223,7 +225,7 @@ function leg(g,cls,vx,vy,dist,t,hero,e){const ang=wAng(vx,vy),[a1,d1,a2]=bracket
  if(fresh||!(g.k>=1))g.k=Math.min(COMP,Math.max(1,(al+be)/Math.max(1e-6,dist)));
  if(c!==g.cur){if(c===a2&&side)g.sideAt=t;if(!fresh)stats.legTurns=(stats.legTurns||0)+1;g.cur=c;g.since=t;}
  return [c,a1,a2,al,be];}
-function steer2(e,x0,y0,dt,t){const dx=e.x-x0,dy=e.y-y0,d=Math.hypot(dx,dy);if(!(d>1e-4)||d>.25||d/Math.max(.004,+dt||1/60)>6)return false;
+function steer2(e,x0,y0,dt,t){if(straight(e)){const g=GS.get(e);if(g)g.cur=null;return false;}const dx=e.x-x0,dy=e.y-y0,d=Math.hypot(dx,dy);if(!(d>1e-4)||d>.25||d/Math.max(.004,+dt||1/60)>6)return false;
  let g=GS.get(e);if(!g)GS.set(e,g={cur:null,since:-9,lat:0,want:null,slotB:null,slotC:null});if(t-(g.last??-9)>.5){g.cur=null;g.k=null;g.lat=0;g.want=null;}g.last=t;
  const cls=gazeOf(e),eng=wAng(dx,dy),step=360/ALLOW[cls].length,w=WALK.get(e),known=!!(w&&w.t===t);
  const r=radius(e),ex=e.x,ey=e.y,go=(a,L)=>{const [wx,wy]=wDir(a);e.x=x0;e.y=y0;moveActor(e,wx*L,wy*L,r);return Math.hypot(e.x-x0,e.y-y0);};
@@ -370,7 +372,9 @@ function plantTick(){const t=T(),p=typeof player==='object'?player:null;
 // R441(사용자 2026-11-09 거미가 왼쪽 아래를 보고 오른쪽 아래로 감): 지그재그 다리는 엔진이 정한 평균 방향과 좌우가 다를 수 있다 →
 //  실제 걸음이 화면 좌·우로 뚜렷하면(엔진 facing 이 left/right) 그 쪽을 보게 한다. 위·아래(front/back)는 엔진 그대로. 끄기 '{"face":false}'.
 function faceStep(e,dx,dy){if(!prefs.face||typeof facing!=='function')return;const f=facing(dx,dy);if(f==='left'||f==='right'){if(e.direction!==f)stats.faceFixed=(stats.faceFixed||0)+1;e.direction=f;}}
-function spiderSlot(e,dt){/* 09:55 "거미 공격도 x자로": 영웅 곁에 멈춰 칠 때 영웅 기준 X자 자리로 천천히 기어가 X자 방향에서 문다 */
+/* R2440: 차례를 기다리거나 무너진 거미, 달리는 영웅 곁의 거미는 X자 자리를 찾아 기지 않는다. 영웅이 움직일 때마다 X자 자리가 반대편으로 뛰어 거미가 좌우로 오갔다(dist01 실측) */
+const idleSpider=e=>{const A=window.__STORYWORLD_MOB_AI_R2440__;if(!A?.flow?.())return false;if(A.running())return true;const r=window.__STORYWORLD_DUEL_R1685__?.state?.(e);return r==='wait'||r==='open';};
+function spiderSlot(e,dt){if(idleSpider(e))return;/* 09:55 "거미 공격도 x자로": 영웅 곁에 멈춰 칠 때 영웅 기준 X자 자리로 천천히 기어가 X자 방향에서 문다 */
  const p=typeof player==='object'?player:null,ox=p&&e.x-p.x,oy=p&&e.y-p.y,od=p?Math.hypot(ox,oy):9;if(!p||od>2.6||od<.2||!(p.hp>0)||(typeof modal!=='undefined'&&modal)||(typeof loading!=='undefined'&&loading)||e.attack||e.rangedWindup>0||e.rest>0||(e.spawnState&&e.spawnState!=='active'))return;
  const [ba]=bracket('x',wAng(ox,oy)),[wx,wy]=wDir(ba),gx=p.x+wx*od-e.x,gy=p.y+wy*od-e.y,g=Math.hypot(gx,gy);
  if(g>.04){const k=Math.min(1,1.6*Math.max(0,+dt||0)/g);moveActor(e,gx*k,gy*k,radius(e));stats.spiderAtk=(stats.spiderAtk||0)+1;}}
