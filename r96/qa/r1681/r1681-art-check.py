@@ -22,7 +22,7 @@ js = (ROOT / 'client-source/device-way-r1681.js').read_text(encoding='utf8')
 body = js[js.index('const rows=Object.freeze({'):js.index('const SAY=')]
 rows = [a or b for a, b in re.findall(r"(?:'([A-Z0-9-]+)'|\b([a-z0-9]+)):R\('\w+','\w+'(?:,1)?\)", body)]
 im = Image.open(SITE[0] / 'assets/r1681/device-shards.webp').convert('RGBA')
-ok('줄이 표와 맞는다', len(rows) == 66 and im.size == (CELL * COLS, CELL * len(rows)), (im.size, len(rows)))
+ok('줄이 표와 맞는다', len(rows) == 67 and im.size == (CELL * COLS, CELL * len(rows)), (im.size, len(rows)))
 size = [float(v) for v in re.search(r'BIG=Object\.freeze\(\[([\d., ]+)\]\)', js).group(1).split(',')]
 made = [float(v) for v in re.search(r'SIZE = \[([\d., ]+)\]', (ROOT.parent / 'scripts/r1681-device-shards.py').read_text(encoding='utf8')).group(1).split(',')]
 ok('화면에서 그리는 크기가 떼어 낸 크기와 같다(결의 굵기가 장치와 맞는다)', size == made, (size, made))
@@ -74,7 +74,7 @@ for r, key in enumerate(rows):
         seen[h] = (key, c)
     if means and sum(means) / len(means) < 42:
         dark.append((key, round(sum(means) / len(means))))
-ok('조각 528개가 모두 있고 너무 작지 않다', not thin, thin)
+ok('조각 536개가 모두 있고 너무 작지 않다', not thin, thin)
 ok('조각 하나는 한 덩어리다(떨어진 부스러기·같은 조각 없음)', not split, split)
 ok('칸 끝에서 잘린 조각이 없다', not cutoff, cutoff)
 ok('가장자리에 밝은 테가 없다', not halo, halo)

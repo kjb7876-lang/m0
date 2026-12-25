@@ -4,9 +4,10 @@
 사용자 2026-12-23 "자산들마다 각 객체는 깔끔해야함 품질높고 군더더기없고". 남의 그림·그린 선을 쓰지 않고, 화면에 서 있는 그 물건의 픽셀을 그대로 떼어 낸다.
   · 줄 = device-way-r1681.js 의 표(rows) 차례, 칸 = 조각 여덟(48px). 크기는 장치 키의 SIZE 배라 화면에서 물건과 결이 같다.
   · 모양은 재질을 따른다: 나무·뼈·전선은 길쭉한 결, 유리는 뾰족한 세모, 돌·쇠는 모난 덩어리, 천·살은 해진 가장자리, 눈은 둥근 덩어리.
+  · 동전(coin)은 부서지지 않는다: 떼어 내지 않고 r1683-vault-scale 이 저울에 담은 그 동전을 여덟 가지로 기울여 넣는다.
   · 떼어 낸 단면이 종이처럼 보이지 않게 가장자리를 먹색으로 눌러 두께를 준다.
 쓰는 법: python3 scripts/r1681-device-shards.py [--site 빌드된 site] [--sheet 보기.png]   (로컬 전용: numpy. world-r80 그림은 빌드된 site 에만 있다)"""
-import argparse, json, math, random, re, sys
+import argparse, importlib.util, json, math, random, re, sys
 from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
@@ -104,6 +105,19 @@ def shards(path, stuff, key):
     return cells
 
 
+def coins():
+    spec = importlib.util.spec_from_file_location('vault_scale', Path(__file__).with_name('r1683-vault-scale.py'))
+    v = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(v)
+    base, out = v.face(), []
+    for tilt, turn in ((.96, 0), (.82, 24), (.66, -18), (.5, 8), (.36, 40), (.9, 160), (.58, -70), (.74, 100)):
+        c = v.coin(base, CELL * SS * .8, tilt, turn, 0, 1.15)
+        cell = Image.new('RGBA', (CELL * SS, CELL * SS))
+        cell.alpha_composite(c, ((cell.width - c.width) // 2, (cell.height - c.height) // 2))
+        out.append(cell.resize((CELL, CELL), Image.BOX))
+    return out
+
+
 def cut(im, cx, cy, pts, size):
     n = CELL * SS
     k = (CELL - 5) * SS / size
@@ -146,7 +160,7 @@ def main():
         sys.exit(f'표와 그림이 맞지 않는다: {missing} {len(rows)}/{len(art)}')
     atlas = Image.new('RGBA', (CELL * COLS, CELL * len(rows)))
     for r, (key, stuff) in enumerate(rows):
-        for c, im in enumerate(shards(art[key], stuff, key)):
+        for c, im in enumerate(coins() if stuff == 'coin' else shards(art[key], stuff, key)):
             atlas.paste(im, (c * CELL, r * CELL))
     OUT.parent.mkdir(parents=True, exist_ok=True)
     atlas.save(OUT, 'WEBP', quality=88, method=6, alpha_quality=95, exact=False)

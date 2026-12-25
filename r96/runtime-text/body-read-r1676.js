@@ -6,14 +6,14 @@
  *      적: 맞은 첫 .1초 .6 → 평소 1/3, 공격을 준비하는 동안 1/4(맞는 순간도 .45) · 영웅: 1/2. 이펙트 불투명도 설정(R1271, 기본 .666)을 따라 함께 움직인다.
  *      연타가 번쩍임을 계속 열어 두지 않게, 한 번 번쩍인 뒤 .35초 안의 다음 타격은 평소 상한을 쓴다.
  *  · 고르게 옅게 하면 뿌연 안개가 되므로, 가장 새 이펙트부터 상한까지 살리고 먼저 나온 것을 크게 낮춘다(타격 한 방은 또렷하다).
- *  · 보스·중간보스의 위험 예고, 바닥에 붙은 그림, 몸 뒤 그림, 영웅 비침(R350), 글자, 몸은 손대지 않는다. 알파를 낮추기만 하고 자리·크기·칸·판정·피해는 그대로.
+ *  · 보스·중간보스의 위험 예고, 바닥에 붙은 그림, 몸 뒤 그림, 영웅 비침(R350), 글자, 몸은 손대지 않는다(R1695: 환도 먹 획처럼 r350 표시만 빌린 이펙트는 센다). 알파를 낮추기만 하고 자리·크기·칸·판정·피해는 그대로.
  *  · 종이·흰옷처럼 옅은 몸 14종은 엔진의 번쩍임(밝기 1.8배)에 새하얗게 타 버린다 → 그 번쩍임만 뺀다(밀림·멈칫·떨림은 그대로).
  *  R1369 가 그리기 직전에 부른다. 끄기: localStorage['storyworld.r1676.bodyRead']='off'. 점검: window.__STORYWORLD_BODY_READ_R1676__.inspect() */
 (()=>{'use strict';
 if(typeof window==='undefined'||window.__STORYWORLD_BODY_READ_R1676__)return;
 const REV='R1676-body-read-1',KEY='storyworld.r1676.bodyRead',NX=6,NY=8,M=16,BUDGET=8,GUESS=.35,PEAK=.1,FADE=.16,REARM=.35,TRIM=.2,TOUCH=.1,fin=Number.isFinite;
 let on=true;try{on=localStorage.getItem(KEY)!=='off';}catch(_){}
-const stats={frames:0,bodies:0,limited:0,softened:0,maps:0,errors:0};let lastError=null;const fail=e=>{stats.errors++;lastError=String(e?.stack||e?.message||e).slice(0,240);};
+const stats={frames:0,bodies:0,limited:0,softened:0,maps:0,errors:0};let veiled=0;let lastError=null;const fail=e=>{stats.errors++;lastError=String(e?.stack||e?.message||e).slice(0,240);};
 const level=()=>{try{const v=+window.__STORYWORLD_HIT_TRANSLUCENT_R1271__?.level?.();return fin(v)&&v>0?Math.min(1,v):.666;}catch(_){return .666;}};
 
 // 그림 칸이 실제로 불투명한 곳(16×16). 한 장면에 새로 재는 것은 BUDGET 개까지, 아직 못 잰 칸은 GUESS
@@ -46,7 +46,7 @@ function owners(cmds,classify){const E=[],R=(()=>{try{return typeof room==='obje
 const POINTS=NX*NY,PX=new Float64Array(POINTS),PY=new Float64Array(POINTS),Q=new Float64Array(POINTS);let A=new Float32Array(POINTS*64);
 const covered=N=>{let s=0;for(let n=0;n<N;n++)s+=1-Q[n];return s/N;};
 function limit(cmds,o={}){if(!on||!Array.isArray(cmds)||!cmds.length)return 0;const classify=typeof o.classify==='function'?o.classify:()=>null,ageOf=typeof o.ageOf==='function'?o.ageOf:()=>NaN,t=fin(o.t)?o.t:0;budget=BUDGET;
- try{const F=[];for(let i=0;i<cmds.length;i++){const c=cmds[i],w=c?.owner;if(!w||c.kind!=='image'||w.groundAligned===true||w.r350||typeof w.id==='string'&&w.id.startsWith('r350'))continue;const a=fin(c.style?.globalAlpha)?c.style.globalAlpha:1;if(!c.style||a<=.02)continue;const cat=classify(c);if(cat===null||cat===undefined||cat==='danger')continue;const f=frame(c,a,i);if(f)F.push(f);}
+ try{const F=[];for(let i=0;i<cmds.length;i++){const c=cmds[i],w=c?.owner;if(!w||c.kind!=='image'||w.groundAligned===true||w.r350&&!(w.r1034Ink||w.r945Sweep||w.r945Orchid)||typeof w.id==='string'&&w.id.startsWith('r350'))continue;const a=fin(c.style?.globalAlpha)?c.style.globalAlpha:1;if(!c.style||a<=.02)continue;const cat=classify(c);if(cat===null||cat===undefined||cat==='danger')continue;const f=frame(c,a,i);if(f)F.push(f);}
   if(F.length<2)return 0;stats.frames++;const X=level(),B=owners(cmds,classify);if(!B.length)return 0;
   const L=[],rows=[];
   for(let m=0;m<B.length;m++){const b=B[m],bf=b.f,{x0,x1,y0,y1}=bf,w=x1-x0,h=y1-y0;L.length=rows.length=0;for(let j=0;j<F.length;j++){const f=F[j];if((f.order>bf.order||f.order===bf.order&&f.i>bf.i)&&f.x0<x1&&f.x1>x0&&f.y0<y1&&f.y1>y0)L.push(f);}
@@ -62,8 +62,25 @@ function limit(cmds,o={}){if(!on||!Array.isArray(cmds)||!cmds.length)return 0;co
    for(const r of rows){const at=r.at;let q0=0,q1=0;for(let n=0;n<N;n++){const q=Q[n]/(1-A[at+n]*low);q0+=q;q1+=q*A[at+n];}const k=q1>0?(cap-1+q0/N)/(q1/N):1;r.k=Math.max(low,Math.min(1,k));if(k<1)break;for(let n=0;n<N;n++)Q[n]*=(1-A[at+n])/(1-A[at+n]*low);}
    for(const r of rows)r.f.k=Math.min(r.f.k,r.k);}
   let n=0;for(const f of F)if(f.k<.995){f.c.style={...f.c.style,globalAlpha:f.a*f.k};n++;}stats.softened+=n;return n;}catch(e){fail(e);return 0;}}
+/* R1695 영웅의 분신이 보스를 통째로 덮던 것: 환도 분신 여섯(한 명이 두 겹, 합쳐 .95)이 보스를 둘러싸면 보스 몸의 60% 넘게 가려 무엇을 하는지 안 보였다.
+ *  보스·중간보스 앞에 그려진 분신(owner.r945Clone)만, 합쳐서 가리는 몫이 ECHO(공격 준비 중 ECHO_WIND)를 넘지 않게 같은 비율로 옅게 한다. 보통 몹·배치 영웅(r720Ally)·진짜 영웅은 그대로. */
+const ECHO=.45,ECHO_WIND=.3,ECHO_LOW=.2,ECHO_LOW_WIND=.13,ECHO_RATE=6,ECHO_GAP=.3,veil=new WeakMap();
+const isEcho=c=>c?.kind==='image'&&c.owner?.r945Clone===true&&!c.owner.r720Ally&&c.owner.groundAligned!==true&&!!c.style;
+function echoes(cmds,classify,t){let any=false;for(let i=0;i<cmds.length&&!any;i++)any=isEcho(cmds[i]);if(!any)return 0;
+ const B=owners(cmds,classify).filter(b=>!b.hero&&(b.e.boss||b.e.midboss));if(!B.length)return 0;const F=[];for(let i=0;i<cmds.length;i++){const c=cmds[i];if(!isEcho(c))continue;const a=fin(c.style.globalAlpha)?c.style.globalAlpha:1,f=a>.02?frame(c,a,i):null;if(f)F.push(f);}
+ for(const b of B){const bf=b.f,w=bf.x1-bf.x0,h=bf.y1-bf.y0,x0=bf.x0+w*.2,x1=bf.x1-w*.2,y0=bf.y0+h*.08,y1=bf.y1-h*.04,L=[];
+  /* 얼마나 걸쳤나(0~1): 걸어 들어오고 나가는 동안 이어지게 넓이로 잰다 */
+  for(const f of F){if(!(f.order>bf.order||f.order===bf.order&&f.i>bf.i))continue;const ow=Math.min(x1,f.x1)-Math.max(x0,f.x0),oh=Math.min(y1,f.y1)-Math.max(y0,f.y0);if(ow>0&&oh>0)L.push({f,part:Math.min(1,ow*oh/Math.min((x1-x0)*(y1-y0),(f.x1-f.x0)*(f.y1-f.y0))/.25)});}
+  if(!L.length)continue;const bm=alphaMap(bf.c);let N=0;for(let j=0;j<NY;j++)for(let i=0;i<NX;i++){const x=bf.x0+w*(.2+.6*(i+.5)/NX),y=bf.y0+h*(.08+.88*(j+.5)/NY);if(!bm||sample(bf,bm,x,y)>.4){PX[N]=x;PY[N++]=y;}}if(N<4)continue;
+  if(A.length<L.length*POINTS)A=new Float32Array(L.length*POINTS*2);for(let j=0;j<L.length;j++){const f=L[j].f;if(f.map===undefined)f.map=alphaMap(f.c);for(let n=0;n<N;n++)A[j*POINTS+n]=sample(f,f.map,PX[n],PY[n])*f.a;}
+  const at=k=>{for(let n=0;n<N;n++)Q[n]=1;for(let j=0;j<L.length;j++){const m=1-(1-k)*L[j].part;for(let n=0;n<N;n++)Q[n]*=1-A[j*POINTS+n]*m;}return covered(N);},w8=winding(b.e),cap=w8?ECHO_WIND:ECHO,low=w8?ECHO_LOW_WIND:ECHO_LOW;
+  let k=1;if(at(1)>cap+.005){let lo=low,hi=1;if(at(lo)>=cap)k=lo;else{for(let i=0;i<9;i++){const m=(lo+hi)/2;if(at(m)>cap)hi=m;else lo=m;}k=lo;}}
+  /* 분신이 막 나타난 장면은 바로, 그 뒤로는 툭 바뀌지 않게 따라간다 */
+  const s=veil.get(b.e);if(s&&t>=s.t&&t-s.t<ECHO_GAP){const d=ECHO_RATE*(t-s.t);k=Math.max(s.k-d,Math.min(s.k+d,k));}veil.set(b.e,{k,t});if(k>.995)continue;veiled++;for(const {f,part} of L)f.k=Math.min(f.k,1-(1-k)*part);}
+ let n=0;for(const f of F)if(f.k<.995){f.c.style={...f.c.style,globalAlpha:f.a*f.k};n++;}return n;}
+function limitAll(cmds,o={}){const n=limit(cmds,o);if(!on||!Array.isArray(cmds))return n;try{return n+echoes(cmds,typeof o.classify==='function'?o.classify:()=>null,fin(o.t)?o.t:0);}catch(e){fail(e);return n;}}
 // 옅은 몸: 몸 그림의 평균 밝기가 .5 를 넘는 몹(옆걸음 시트 355장을 재어 고름, 보통은 .29). 엔진의 1.8배 번쩍임이 걸리면 새하얗게 타서 글씨·먹선이 사라지므로 hit-impact-r1553 이 그리는 동안만 그 번쩍임을 뺀다
 const PALE=['백의 구속자','제출되지 못한 문장','아르벨리아를 묶은 변조 명령','중립초원 슬라임','칠판을 벗어난 글씨','종이 형상','격리실 감염 의료인','장미이슬 슬라임','백색 정장의 호텔 그룹 회장','종이 왕','병원 심부의 집도의','SUPER EGO 절개결정','눈보라 속 여우 악마','보라검천사'],known=new Map();
 function pale(e){const n=e?.name;if(!on||typeof n!=='string'||!n)return false;let v=known.get(n);if(v===undefined){if(known.size>500)known.clear();known.set(n,v=PALE.some(p=>n===p||n.startsWith(p+' ')));}return v;}/* 우두머리·증원은 이름 뒤에 붙는다 */
-window.__STORYWORLD_BODY_READ_R1676__=Object.freeze({revision:REV,limit,pale,paleNames:Object.freeze([...PALE]),set:v=>{on=!!v;try{localStorage.setItem(KEY,on?'on':'off');}catch(_){}return on;},inspect:()=>({on,stats:{...stats},lastError})});
+window.__STORYWORLD_BODY_READ_R1676__=Object.freeze({revision:REV,veiled:()=>veiled,limit:limitAll,pale,paleNames:Object.freeze([...PALE]),set:v=>{on=!!v;try{localStorage.setItem(KEY,on?'on':'off');}catch(_){}return on;},inspect:()=>({on,stats:{...stats},lastError})});
 })();

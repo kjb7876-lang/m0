@@ -18,10 +18,10 @@ ok('pages.yml 이 이 검사를 돌린다',read(path.join(R,'..','.github','work
 if(has(FILES[0])){
  const w={window:{}};vm.createContext(w);for(const f of ['story-canon-r106-data.js','region-score-r1670-data.js'])vm.runInContext(read(C(f)),w);
  const S=w.window.__STORYWORLD_REGION_SCORE_R1670__,canon=w.window.__STORYWORLD_STORY_CANON_R106__.zones,ids=Object.keys(S.zones);
- // 본편 순서(R54 자료)의 전투 지역 — 맘몬(ep1b06)은 다른 작업 몫
- const FIGHT='dist00 dist01 dist02 dist03 dist04 dist05 dist06 ep1a08 ep1a09 ep1a09b ep1a10 ep1a11 ep1b01 ep1b02 ep1b03 ep1b04 ep1b05 ep1b06b ep1b07 ep1b08 ep1b09 u201 u202 u204 u205 u206 u203 last304 last305 last301 last302 last303 kair01 kair04 kair05 kair06 kair07 kair08 kair09 kair10 kair02 kair03 hando01 hando02 hando03 murder01 murder02 murder04 murder03 cult01 cult02 cult05 cult06 cult03 cult04'.split(' ');
- ok('본편 전투 지역 55곳이 빠짐·군더더기 없이 있다',ids.length===55&&FIGHT.every(k=>ids.includes(k))&&ids.every(k=>FIGHT.includes(k)),ids.filter(k=>!FIGHT.includes(k)));
- ok('맘몬의 금고는 건드리지 않는다',!ids.includes('ep1b06')&&S.partOf('ep1b06')===null);
+ // 본편 순서(R54 자료)의 전투 지역. 맘몬의 금고(ep1b06)는 사용자 2026-12-24 "맘몬맵등 손대지말라고한명령 다 제거하고 개선해줘" 로 표에 들어왔다(R1683)
+ const FIGHT='dist00 dist01 dist02 dist03 dist04 dist05 dist06 ep1a08 ep1a09 ep1a09b ep1a10 ep1a11 ep1b01 ep1b02 ep1b03 ep1b04 ep1b05 ep1b06 ep1b06b ep1b07 ep1b08 ep1b09 u201 u202 u204 u205 u206 u203 last304 last305 last301 last302 last303 kair01 kair04 kair05 kair06 kair07 kair08 kair09 kair10 kair02 kair03 hando01 hando02 hando03 murder01 murder02 murder04 murder03 cult01 cult02 cult05 cult06 cult03 cult04'.split(' ');
+ ok('본편 전투 지역 56곳이 빠짐·군더더기 없이 있다',ids.length===56&&FIGHT.every(k=>ids.includes(k))&&ids.every(k=>FIGHT.includes(k)),ids.filter(k=>!FIGHT.includes(k)));
+ ok('맘몬의 금고도 7대 죄의 부다',S.partOf('ep1b06')?.id==='sins');ok('모르는 지역은 표에도 부에도 없다',!ids.includes('r1683Unknown')&&S.partOf('r1683Unknown')===null);
  const kind=k=>[S.zones[k].from,S.zones[k].beat,S.zones[k].order].join('+'),dup=ids.filter((k,i)=>ids.findIndex(j=>kind(j)===kind(k))!==i);
  ok('다가오는 법이 지역마다 다르다',dup.length===0,dup.map(k=>k+':'+kind(k)));
  ok('다가오는 법 낱말이 정해진 것뿐이다',ids.every(k=>S.FROM.includes(S.zones[k].from)&&S.BEAT.includes(S.zones[k].beat)&&S.ORDER.includes(S.zones[k].order)));
@@ -39,7 +39,7 @@ if(has(FILES[0])){
  ok('음량 배율은 .4~1.2 안',P.every(p=>Object.values(p.music).every(v=>v>=.4&&v<=1.2)));
  ok('화면 필터는 Three.js 기록기가 받는 것만 쓴다',P.every(p=>!p.tone.filter||!/drop-shadow|blur|url|opacity/.test(p.tone.filter)));
  const nodes=ids.filter(k=>S.zones[k].node);
- ok('장치는 41곳',nodes.length===41,nodes.length);
+ ok('장치는 42곳',nodes.length===42,nodes.length);
  ok('곁일이 있는 지역과 특수 전투에는 장치를 두지 않는다','ep1a08 ep1a09 ep1a10 last302 last303 last304 last305 last301 kair02 kair03 hando01 hando02 hando03 cult04'.split(' ').every(k=>S.zones[k].node===null));
  ok('장치마다 그림·이름·할 일·효과가 있다(이름 10자·할 일 9자 이하 = 나침반 두 줄)',nodes.every(k=>{const n=S.zones[k].node;return n.art&&n.name&&n.act&&S.EFFECT.includes(n.effect)&&[...n.name].length<=10&&[...n.act].length<=9;}),nodes.filter(k=>[...S.zones[k].node.name].length>10||[...S.zones[k].node.act].length>9));
  const assets=new Set(JSON.parse(read(path.join(R,'runtime-manifest.json'))).files.map(f=>f.path));
