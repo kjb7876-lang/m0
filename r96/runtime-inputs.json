@@ -19177,7 +19177,8 @@
     "assets/r2293/wash-card.webp",
     "assets/r2293/wash-tall.webp",
     "ui-craft-r2293.js",
-    "assets/r1590/murder03-boss-blue-executor.glb"
+    "assets/r1590/murder03-boss-blue-executor.glb",
+    "assets/r945/hwando-ink-moon.webp"
   ],
   "mediaPaths": [
     "assets/final42-r88/effects/081/atlas.png",
@@ -20252,5 +20253,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "b9d083715614b13a037218774f8a93d359c145ac7f6b6e614eacfdced91ca404"
+  "runtimeManifestSHA256": "9844d4bac381a1065c886802799c4bd486580d515e9e7616478ff9640b9d7196"
 }
