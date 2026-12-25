@@ -240,7 +240,12 @@ const KEYZ='storyworld.r1435.zoneN',ZN=new Map(),NB=new WeakMap(),BK=new WeakMap
 const zid=()=>typeof room!=='undefined'&&room?.id?String(room.id):'';
 (function(){try{const o=JSON.parse(localStorage.getItem(KEYZ)||'null');if(!o||o.v!==1||!o.z)return;for(const k in o.z){const v=o.z[k];if(typeof v==='number'&&v>0&&v<400&&Number.isFinite(v))ZN.set(k,{n:v,m:new Map()});}}catch(_){}})();
 function saveZone(){if(saveZT)return;saveZT=1;const run=()=>{saveZT=0;try{const z={};let i=0;for(const [k,Z] of ZN)if(Z.n>0&&i++<400)z[k]=+Z.n.toFixed(4);localStorage.setItem(KEYZ,JSON.stringify({v:1,z}));}catch(_){}};try{setTimeout(run,1500);}catch(_){run();}}
-function noteNormal(key,h){const z=zid();if(!z||!(h>0)||!Number.isFinite(h))return;let Z=ZN.get(z);if(!Z)ZN.set(z,Z={n:0,m:new Map()});Z.m.set(key,h);
+/* R1838: 싸우는 동안 보스의 크기는 변하지 않는다. 보스가 부른 부하가 일반 몹 기준을 바꿔 맞서 싸우던 보스가 1.71배에서 1.10배로 줄거나 1.00배에서 1.68배로 커졌다
+   → 싸움이 시작되면 그때의 배율을 그 보스에 못 박고(b.L, 광폭화처럼 몸이 스스로 커지는 것은 그대로 보임), 그 싸움에서 처음 본 몹은 지역 기준에 넣지 않는다(다시 도전해도 같은 크기). 기준을 아직 모르면 처음 알게 될 때 한 번만 자란다 */
+let duel={t:-9,z:''};
+/** 분신의 본체: 분신은 늘 본체와 같은 배율로 그린다 */const sourceOf=e=>{try{const id=e.r61Summoned?.owner??e.r61Summon?.owner;return id==null?null:(room.enemies||[]).find(o=>o&&o!==e&&o.id===id&&!o.r61Clone)||null;}catch(_){return null;}};
+const inFight=e=>{try{if(e.attack||e.r61Action||Number(e.rangedWindup)>0||Number(e.hp)<Number(e.maxHp))return true;const p=typeof player==='object'&&player;return !!p&&Math.hypot(p.x-e.x,p.y-e.y)<7;}catch(_){return false;}};
+function noteNormal(key,h){const z=zid();if(!z||!(h>0)||!Number.isFinite(h))return;let Z=ZN.get(z);if(Z&&Z.n>0&&!Z.m.has(key)&&duel.z===z&&Math.abs(T()-duel.t)<.5)return;if(!Z)ZN.set(z,Z={n:0,m:new Map()});Z.m.set(key,h);
  const v=[...Z.m.values()].sort((a,b)=>a-b),n=v.length%2?v[(v.length-1)/2]:(v[v.length/2-1]+v[v.length/2])/2;if(!(Math.abs(Z.n/n-1)<.02)){Z.n=n;saveZone();}}
 function zoneN(){const Z=ZN.get(zid());if(Z&&Z.n>0)return Z.n;const v=[];for(const q of ZN.values())if(q.n>0)v.push(q.n);if(!v.length)return 0;v.sort((a,b)=>a-b);return v[v.length>>1];}
 /* 표 없는 몹·보스의 엔진 그림 몸 키(알파 키 × 그린 칸 키 ÷ 화면 한 칸) — 0.05초 간격 12번까지만 잰다 */
@@ -250,8 +255,8 @@ function ownH(e,cmds,st0,normal,key,tab){let q=NB.get(e);if(!q)NB.set(e,q={L:[],
  if(q.done)return note();const c=bodyCmd(cmds,st0),t=T();if(!c||(t>=q.t&&t-q.t<.05))return q.h;if(tab&&(!R||!c.r1377||!(c.r1377Vis>0)))return q.h;
  const v=abox(c),u=unitAt(e.x,e.y);if(!v||!(v.h>0)||!u)return q.h;q.t=t;q.L.push(tab?v.h*(c.r1435H>0?c.r1435H:Hq(c))/c.r1377Vis:v.h*Hq(c)/u/(c.r1435B>0?c.r1435B:1));if(q.L.length>=4)q.f=med35(q.L);
  if(q.L.length>=12)q.done=true;return note();}
-function bossK(e,hU){if(!u35||!e)return 1;const K=e.boss?BOSS_K:e.midboss?MID_K:0;if(!K)return 1;const t=T();let b=BK.get(e);if(!b)BK.set(e,b={k:0,t,seen:t});if(t<b.seen)b.seen=t;
- const N=zoneN();if(!(N>0)||!(hU>0)){b.t=t;return b.k||1;}const tg=Math.max(1,Math.min(BOSS_MAX,K*N/hU));
+function bossK(e,hU){if(!u35||!e)return 1;const K=e.boss?BOSS_K:e.midboss?MID_K:0;if(!K)return 1;const src=e.r61Clone&&sourceOf(e);if(src&&BK.get(src)?.k>0)return BK.get(src).k;const t=T();let b=BK.get(e);if(!b)BK.set(e,b={k:0,t,seen:t});if(t<b.seen)b.seen=t;
+ let N=zoneN();if(N>0&&hU>0&&Math.abs(N/hU-1)<.012&&!ZN.get(zid())?.m.size)N=0;/* 이번에 잰 몹이 없는데 적어 둔 값이 이 보스의 키와 똑같으면, 예전에 제 분신을 재서 적은 값이다 */if(b.L){duel.t=t;duel.z=zid();}if(!b.L&&!(N>0)||!(hU>0)){b.t=t;return b.k||1;}const tg=b.L||Math.max(1,Math.min(BOSS_MAX,K*N/hU));if(!b.L&&t-b.seen>=.6&&NB.get(e)?.done&&inFight(e))b.L=tg;
  if(!b.k)b.k=t-b.seen<.25?tg:1;if(t-b.seen<.25)b.k=tg;/* 처음 0.25초는 재는 값이 모이는 대로 바로 맞춘다(그 뒤로는 천천히) */else if(Math.abs(tg/b.k-1)>.004){const dt=Math.max(0,Math.min(.1,t-b.t));b.k+=(tg-b.k)*Math.min(1,dt*6);}b.t=t;s35.boss=(s35.boss||0)+1;return b.k;}
 function want35(e){if(!u35||!e||e.persona||e.disabled)return false;if(e.boss||e.midboss)return true;if(!(e.hp>0)||e.r170Tower)return false;const q=NB.get(e);return !(q&&q.done);}
 /* R2275: 표 없는 보스·중간보스(첫 동료의 악마잔영·숨이 끊긴 전령의 그림자)는 엔진 그림을 위 1.3~1.6배로 키워 그리는데, 엔진 죽음은 명목 키로 그려 죽는 순간 몸이 작아졌다
@@ -265,7 +270,7 @@ function engineLook(id){const L=ENG.get(id);return L&&T()-L.t<=3?{path:L.path,h:
 function post35(e,cmds,st0){size35(e,cmds,st0);if(u35&&e&&(e.boss||e.midboss)&&!e.persona&&!entry(e))keepEngine(e,cmds,st0);}
 function size35(e,cmds,st0){if(!u35||!e||e.persona||e.disabled)return;const D=entry(e),s=ST.get(e);
  /* 몸 키는 표의 기준 값(visU)이 아니라 마지막에 실제로 그린 칸의 알파 키로 잰다 — 표 vis 가 시트의 실제 몸 키와 다른 몹(코어 오염체: 기준 3.9, 실제 2.9)에서 보스가 덜 커지던 것 */
- if(!(e.boss||e.midboss)){if(!(e.hp>0)||e.r170Tower)return;/* R1829: 움직이지 않는 탑형 적(일곱 기둥 등)은 몸이 아니라 조형물이라 '지역 일반 몹 키'에 넣지 않는다 — 기둥만 먼저 재지면 dist05 값이 2.22→6.32 가 되어 보스가 2.8배로 커졌다 */ownH(e,cmds,st0,true,D?typeKey(e,D):null,!!D);return;}
+ if(!(e.boss||e.midboss)){if(!(e.hp>0)||e.r170Tower||e.r61Clone||e.r61Summoned)return;/* R1838: 보스의 분신과 보스가 부른 몹도 넣지 않는다 — 세이렌 모르가 제 분신(키 3.86)의 1.68배로 커졌다 *//* R1829: 움직이지 않는 탑형 적(일곱 기둥 등)은 몸이 아니라 조형물이라 '지역 일반 몹 키'에 넣지 않는다 — 기둥만 먼저 재지면 dist05 값이 2.22→6.32 가 되어 보스가 2.8배로 커졌다 */ownH(e,cmds,st0,true,D?typeKey(e,D):null,!!D);return;}
  const h=ownH(e,cmds,st0,false,null,!!D),q=BK.get(e);if(q)q.h=h;const k=D&&s&&s.ref?(q?q.k:1)||1:bossK(e,h);if(!(k>1.001))return;const G=project(e.x,e.y);if(!G)return;const grow=p=>[G.x+(p[0]-G.x)*k,G.y+(p[1]-G.y)*k];
  for(let i=st0;i<cmds.length;i++){const c=cmds[i];if(!c||c.r1435B||c.owner?.kind!=='enemy'||!Array.isArray(c.points))continue;c.points=c.points.map(grow);moveClips(c,grow);c.r1435B=k;
   if(c.r1377Vis>0){c.r1377Vis*=k;if(Array.isArray(c.r1377Foot))c.r1377Foot=[G.x+(c.r1377Foot[0]-G.x)*k,G.y+(c.r1377Foot[1]-G.y)*k];}}}
