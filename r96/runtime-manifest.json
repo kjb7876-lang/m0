@@ -96699,8 +96699,8 @@
     },
     {
       "path": "ego-arc-follow-3d-r1360.js",
-      "bytes": 10769,
-      "sha256": "6dd11d732beb6739ea9125dd2b6538e986f75a42c5adea0a4906c2d683a79438"
+      "bytes": 11376,
+      "sha256": "d63b7fea3ebc965e0a18e65ca84266a2706f48de241afad0ee182f45996471cb"
     },
     {
       "path": "ego-auto-r1292.js",
@@ -97474,8 +97474,8 @@
     },
     {
       "path": "hwando-arc-follow-3d-r1353.js",
-      "bytes": 23531,
-      "sha256": "ddbdeed1712c5ef6cefdc3e8c77462e5987d64ff11f7e12449fa6b9a94f7eafc"
+      "bytes": 24138,
+      "sha256": "fd92384189c81253b265c11dbfbb574dd080623f4b49d4e21151b67880218701"
     },
     {
       "path": "hwando-arc-r349.js",
@@ -99904,7 +99904,7 @@
     }
   ],
   "fileCount": 19980,
-  "totalBytes": 2816448093,
+  "totalBytes": 2816449307,
   "webHTMLSha256": "b4efc7bd12cea34d9f8577437c7a524fc0661bb82fddeeff1a8f6a0824c60b64",
   "largest": [
     {
