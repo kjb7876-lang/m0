@@ -595,7 +595,7 @@ const board=()=>{const t=new T.WebGLRenderTarget(256,256,{minFilter:T.LinearMipm
 function host9(q){q.frustumCulled=false;q.layers.set(HOST_LAYER);q.userData.r1055Skip=true;q.userData.r451=true;q.visible=false;}
 // ── 바닥 그림자 ── 2D 도 3D 도 보스는 바닥에 그늘이 없어 붙인 종이처럼 떠 보였다. 지금 그린 몸 그림의 모양을 그대로 바닥에 눕힌다(둥근 얼룩이 아니라 무기·날개·옷자락까지 동작을 따라 움직인다).
 //  · 빛은 영웅 그림자(hero-look-r1600.js)와 같이 왼쪽 위 앞에서: 키 1 에 화면 오른쪽 .56, 뒤 .32(영웅은 .50·.10 이지만 보스는 몸이 커서 조금 더 뒤로 눕혀야 팔과 무기의 모양이 읽힌다). 바닥 한 점마다 그 위로 빛이 지나온 길을 따라 몸 그림을 훑어, 가린 것이 있으면 어둡다. 몸 두께(depth)만큼 앞뒤로 번진다.
-//  · 디딘 발 밑은 더 짙고, 높은 곳의 그림자일수록 옅고 부드럽다. 바닥 층(2)에서 몸·가구보다 먼저 그리므로 몸을 덮지 않는다. 표의 shade 로 짙기를 바꾸거나(0~1.5) 0 으로 끈다.
+//  · 디딘 발 밑은 더 짙고, 높은 곳의 그림자일수록 옅고 부드럽다. 바닥 층(2)에서 몸·가구보다 먼저 그리므로 몸을 덮지 않는다(바닥에 무늬를 덧칠하는 방에서는 그 칠 바로 위, 몸이 남긴 깊이에 가려진다). 표의 shade 로 짙기를 바꾸거나(0~1.5) 0 으로 끈다.
 const SHADE9=Object.freeze({light:[.56,.32],cast:.66,foot:.7,depth:.36,taps:16,lift:.015});
 const shadeOf=L=>{const v=KINDS[L.id].shade;return typeof v==='number'&&Number.isFinite(v)?Math.max(0,Math.min(1.5,v)):1;};
 function shadeMat(L){return new T.ShaderMaterial({transparent:true,depthTest:true,depthWrite:false,side:T.DoubleSide,toneMapped:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2,uniforms:{tM:{value:L.rt.texture},uL:{value:new T.Vector2(...SHADE9.light)},uG:{value:new T.Vector4()},uB:{value:new T.Vector4()},uC:{value:new T.Vector4()},uK:{value:Math.min(.75,SHADE9.cast*shadeOf(L))},uF:{value:Math.min(.8,SHADE9.foot*shadeOf(L))},uA:{value:1}},
@@ -624,11 +624,14 @@ function lamp9(L,u,W,dt){const P=L.lp||(L.lp={x:0,z:0,s:0,a:NaN,c:[...LAMP9.colo
  /* 몸 그림은 카메라를 보는 납작한 판이라 똑바로 옆으로 누우면 종잇장처럼 얇아져 사라진다 → 앞이나 뒤로 조금은 눕는다(지금 누운 쪽을 지킴) */const flat=.42,ax9=Math.abs(dt9)<mid?0:Math.PI,off9=near(dt9-ax9);if(Math.abs(off9)<flat){const was=e9<1?near(P.d-ax9):0,up=Math.abs(was)<1.2&&Math.abs(was)>.05?off9>(was>0?-.15:.15):off9>=0;dt9=near(ax9+(up?flat:-flat));}
  P.d=e9<1?P.d+near(dt9-P.d)*e9:dt9;P.l=e9<1?P.l+(l9-P.l)*e9:l9;
  u.uLamp.value.set(Math.sin(P.a),Math.cos(P.a),g9*(LAMP9.idle+(1-LAMP9.idle)*P.s),LAMP9.reach*L.scale*(1/Math.abs(u.uPx.value.y))/W);u.uLampC.value.set(P.c[0],P.c[1],P.c[2],L.rt.depthTexture?1:0);}
+/** 방바닥에 무늬를 덧칠하는 방이 있다(병원 보스방의 수술실 바닥은 짙은 칠이라 먼저 그린 그림자를 통째로 덮었다). 그런 칠의 마지막 차례를 찾아 그림자를 그 바로 위에 둔다. 위험 표시와 몸보다 뒤의 칠은 세지 않는다. 없으면 -1 */
+const PAINTED9=new Set(['ground','hospital-architecture','arena-backdrop']);let floorTop=-1;
+function paintedTo(cmds){let top=-1;for(const c of cmds){const w=c?.owner;if(!w)continue;if(w.kind==='enemy'||w.kind==='hazard')break;if(w.groundAligned===true&&PAINTED9.has(w.kind)&&c.order>top)top=c.order;}return top;}
 /** 몸 그림(paint)을 그린 바로 뒤: 그림판의 크기·높이·좌우를 그대로 받아 바닥에 눕힌다 */
 function shade9(L,r,W,M,eye,mr,alpha){const m=L.sh,u=m.material.uniforms,hv=Math.max(0,L.hv||0),D=SHADE9.depth*Math.max(.6,L.scale),P=L.lp,on9=P&&Number.isFinite(P.d),lx=on9?Math.cos(P.d)*P.l:SHADE9.light[0],lz=on9?Math.sin(P.d)*P.l:SHADE9.light[1],top=Math.min(W,(W/2)/Math.cos(eye)+M),R=CV.sr=CV.sr||new T.Vector3(),B=CV.sb=CV.sb||new T.Vector3(),U=CV.su=CV.su||new T.Vector3(0,1,0),X=CV.sm=CV.sm||new T.Matrix4();
  R.set(1,0,0).applyQuaternion(CV.q);R.y=0;R.normalize();B.crossVectors(U,R);/* 화면 뒤쪽 */
  u.uL.value.set(lx,lz);const x0=-W/2+Math.min(0,lx)*(top+hv),x1=W/2+Math.max(0,lx)*(top+hv),z0=Math.min(0,lz)*(top+hv)-D*(lz<0?1.5:1.1),z1=Math.max(0,lz)*(top+hv)+D*1.5;u.uB.value.set(x0,x1,z0,z1);u.uG.value.set(hv,top,M,mr<0?-1:1);u.uC.value.set(W,Math.cos(eye),D,Math.max(0,Math.log2(Math.max(1,L.rt.width*.05/W))));u.uA.value=alpha;u.tM.value=L.rt.texture;
- X.makeBasis(R,B,U);m.quaternion.setFromRotationMatrix(X);m.position.set(L.x,L.h+SHADE9.lift,L.y).addScaledVector(R,(x0+x1)/2).addScaledVector(B,(z0+z1)/2);m.scale.set(x1-x0,z1-z0,1);if(m.parent!==r.scene){m.removeFromParent();r.scene.add(m);}m.visible=alpha>.01;}
+ X.makeBasis(R,B,U);m.quaternion.setFromRotationMatrix(X);m.position.set(L.x,L.h+SHADE9.lift,L.y).addScaledVector(R,(x0+x1)/2).addScaledVector(B,(z0+z1)/2);m.scale.set(x1-x0,z1-z0,1);m.renderOrder=floorTop<0?-1:floorTop+.5;if(m.parent!==r.scene){m.removeFromParent();r.scene.add(m);}m.visible=alpha>.01;}
 /** 표의 deep: 진짜 입체 보스의 점마다 실제 깊이를 써서 영웅과 앞뒤로 가려지게 한다(값은 영웅 쪽을 먼저 보이게 뒤로 미는 칸 수). 카드 인형은 납작해서 쓰지 않는다 */
 const deepOf=L=>{const d=KINDS[L.id].deep;return !L.card&&typeof d==='number'&&Number.isFinite(d)?d:null;};
 /** 표의 deepBack(deep 과 함께): 몸 가운데보다 이 칸 수 넘게는 뒤로 밀지 않는다. 몸을 크게 젖히는 보스의 목이 바로 뒤에 선 조형물에 가려 구멍 나 보이는 것을 막는다 */
@@ -735,7 +738,7 @@ function hits(L,e,dead,dt){const fl=Number(e?.flash)||0;if(!dead&&fl>L.flash+1e-
   if(L.card)L.A.kick((wx*Math.cos(CAM_YAW)-wz*Math.sin(CAM_YAW))*L.A.mirror,0,big?1.5:.75);/* 카드 인형은 화면 좌우로만 밀린다 */else L.A.kick(wx*c+wz*s,-wx*s+wz*c,big?1.5:.75);L.fl=big?.32:.2;L.cool=L.cool||0;if(!L.act&&(big||L.cool<=0)){L.stag=.6;L.cool=2.6;}}
  L.flash=fl;L.hp=e?.hp;L.cool=Math.max(0,(L.cool||0)-dt);L.fl=Math.max(0,(L.fl||0)-dt*2.6);L.mat.userData.u9.uFlash9.value=L.fl*.5;}
 let frameT=null;
-function consume(r,cmds){stats.frames++;if(!on()||!Array.isArray(cmds)||!open()){hideAll();return;}T=r.T;host=r;const t=Number.isFinite(frameT)?frameT:(typeof time==='number'?time:0);
+function consume(r,cmds){stats.frames++;if(!on()||!Array.isArray(cmds)||!open()){hideAll();return;}T=r.T;host=r;floorTop=paintedTo(cmds);const t=Number.isFinite(frameT)?frameT:(typeof time==='number'?time:0);
  const by=new Map();for(const c of cmds){if(c?.kind!=='image'||c.owner?.kind!=='enemy'||c.owner.r350)continue;let id=String(c.owner.id||'');if(id.startsWith('r248:mob:'))id=id.slice(9);else if(id.startsWith('enemy:'))id=id.slice(6);else continue;let b=by.get(id);if(!b)by.set(id,b=[]);b.push(c);}
  const seen=new Set(),drop=new Set();
  for(const [eid,rows0] of by){const e=enemyById(eid),kid=kindOf(e);if(!kid)continue;
