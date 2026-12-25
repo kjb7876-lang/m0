@@ -143,6 +143,17 @@ EXTRA['r1410:cultureEngineer']='3d';// R2284 배양 공병 새 3D
 EXTRA['r1410:bulwarkCharger']='3d';// R2283 방벽 돌진체 새 3D
 EXTRA['r1410:membraneRaider']='3d';// R2282 막익 급습체 새 3D
 EXTRA['r1410:tramPassenger']='3d';// R2277 물감 철로의 유령 승객 새 3D
+EXTRA['r1410:gate20']='3d';// R1990 시간수문장 20 새 3D
+EXTRA['r1410:gate22']='3d';// R1992 시간수문장 22 새 3D
+EXTRA['r1410:gate28']='3d';// R1998 시간수문장 28 새 3D
+EXTRA['r1410:gate31']='3d';// R2198 시간수문장 31 새 3D
+EXTRA['r1410:gate32']='3d';// R2199 시간수문장 32 새 3D
+EXTRA['r1410:gate33']='3d';// R2200 시간수문장 33 새 3D
+EXTRA['r1410:gate35']='3d';// R2202 시간수문장 35 새 3D
+EXTRA['r1410:gate40']='3d';// R2207 시간수문장 40 새 3D
+EXTRA['r1410:gate43']='3d';// R2210 시간수문장 43 새 3D
+EXTRA['r1410:gate45']='3d';// R2212 시간수문장 45 새 3D
+EXTRA['r1410:gate48']='3d';// R2215 시간수문장 48 새 3D
 const TABLE=Object.assign({},EXTRA,typeof base.table89==='function'?base.table89():{},SUPERSEDE);
 const HAS3D=new Set(Object.keys(TABLE).filter(k=>TABLE[k]==='3d').map(k=>k.split(':')[0]));
 const zone=()=>{try{return typeof room==='object'&&room?String(room.id||''):'';}catch(_){return '';}};
