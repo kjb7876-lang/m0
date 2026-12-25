@@ -109,7 +109,7 @@ function fxOwner(o){const list=typeof room!=='undefined'&&room?.enemies||[];if(o
 function fxId(o){if(o._r114id!==undefined)return o._r114id;const m=/effects\/(\d+)\//.exec(String(o.r88AtlasPath||''));return o._r114id=m?'F'+m[1].padStart(3,'0'):null;}
 function tintAtlas(image,path,pl){const key=path+'|'+pl.gp+'|'+pl.gs;let c=tints.get(key);if(c){tints.delete(key);tints.set(key,c);return c;}
  const iw=image.naturalWidth||image.width,ih=image.naturalHeight||image.height;if(!(iw>0&&ih>0))return null;
- c=document.createElement('canvas');c.width=Math.max(8,Math.round(iw/2));c.height=Math.max(8,Math.round(ih/2));const g=c.getContext('2d');if(!g)return null;
+ c=document.createElement('canvas');c.width=Math.max(8,Math.round(iw/2));c.height=Math.max(8,Math.round(ih/2));const g=c.getContext('2d',{willReadFrequently:true});if(!g)return null;/* R1718: 이펙트 겹침(R1676)이 모양을 되읽는다 */
  const css=(v,k=1)=>'rgba('+v[0]+','+v[1]+','+v[2]+','+k+')';
  g.drawImage(image,0,0,c.width,c.height);g.globalCompositeOperation='multiply';g.fillStyle=css(pl.gp);g.fillRect(0,0,c.width,c.height);
  g.globalCompositeOperation='soft-light';g.fillStyle=css(pl.gs,.55);g.fillRect(0,0,c.width,c.height);

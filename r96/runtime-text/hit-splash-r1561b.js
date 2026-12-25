@@ -17,7 +17,8 @@ const pool=Array.from({length:POOL},()=>({on:false,at:0,x:0,y:0,ox:0,oy:0,rot:0,
 const fx={type:'r1561bSplash',r720Shared:true,x:0,y:0,age:0,life:1,alpha:1},OWNER=Object.freeze({id:'r1561b:hit-splash',kind:'effect',sourcePath:SHEET,groundAligned:false});
 let home=null,installed=false,loadedFor=null;
 const load=()=>{if(typeof addImage==='function'&&!readyImage(SHEET))addImage(SHEET,'fx');};
-const persona=()=>player.hero==='persona'||G(()=>window.__STORYWORLD_PERSONA_HERO_R1113__.formActive(),false)===true;
+// R1788: 배치 영웅(R720)이 때렸으면 그 영웅으로 가린다 — 배치 페르소나도 제 그림이 있고, 조종하는 쪽이 페르소나여도 배치 영웅의 먹 튐은 난다
+const persona=(ally=window.__STORYWORLD_ACTING_ALLY_R720__)=>ally?ally==='persona':player.hero==='persona'||G(()=>window.__STORYWORLD_PERSONA_HERO_R1113__.formActive(),false)===true;
 const frameAt=age=>{if(!(age>=0))return 0;for(let i=0;i<ENDS.length;i++)if(age<ENDS[i])return i+1;return 0;};
 const alphaAt=age=>age<=.1?.6:Math.max(.2,.6-(age-.1)*2);
 function hit(e,h){try{if(!on||!installed||!e||!h||!fin(e.x+e.y+h.dx+h.dy)||persona())return;const t=time,l=last.get(e);if(fin(l)&&t>=l&&t-l<.1)return;last.set(e,t);load();

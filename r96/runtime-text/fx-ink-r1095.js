@@ -99,9 +99,10 @@ function infoFromRGB(r,g,b){const q=hsv(r,g,b);return {hue:q.h,chroma:q.c,lum:LU
 function infoFromKey(path){if(FILEPATH.test(path))return null;const m=TRIPLE.exec(path);if(!m)return null;const r=+m[1],g=+m[2],b=+m[3];if(r>255||g>255||b>255)return null;return infoFromRGB(r,g,b);}
 // ② 그림을 16×16 으로 줄여 색 있는 화소의 평균 색상을 잰다(시트마다 한 번, 한 프레임에 몇 장까지만)
 let probe=null,probeCtx=null,budget=0;const SAMPLE=16,PER_FRAME=6;
+const AHEAD=()=>window.__STORYWORLD_DECODE_AHEAD_R1714__,canRead=im=>{const A=AHEAD();return !A?.ready||A.ready(im);},readTo=(g,...a)=>{const A=AHEAD();if(A?.read)A.read(g,...a);else g.drawImage(...a);};/* R1718: 아직 안 풀린 그림은 뒤에서 풀릴 때까지 '아직 모름'으로 지나간다 */
 function sample(img){try{if(typeof document==='undefined')return null;
   if(!probe){const c=document.createElement('canvas');if(!c||typeof c.getContext!=='function')return null;c.width=SAMPLE;c.height=SAMPLE;probe=c;probeCtx=c.getContext('2d',{willReadFrequently:true});}
-  if(!probeCtx)return null;probeCtx.clearRect(0,0,SAMPLE,SAMPLE);probeCtx.drawImage(img,0,0,SAMPLE,SAMPLE);const d=probeCtx.getImageData(0,0,SAMPLE,SAMPLE).data;
+  if(!probeCtx)return null;probeCtx.clearRect(0,0,SAMPLE,SAMPLE);readTo(probeCtx,img,0,0,SAMPLE,SAMPLE);const d=probeCtx.getImageData(0,0,SAMPLE,SAMPLE).data;
   let sx=0,sy=0,sw=0,sc=0,sl=0,sa=0;
   for(let i=0;i<d.length;i+=4){const a=d[i+3]/255;if(a<.04)continue;const r=d[i],g=d[i+1],b=d[i+2],v=Math.max(r,g,b)/255;if(v<.06)continue;const q=hsv(r,g,b),w=a*v,wc=w*q.c,t=q.h*Math.PI/180;
    sx+=Math.cos(t)*wc;sy+=Math.sin(t)*wc;sw+=wc;sc+=q.c*w;sl+=LUM(r,g,b)*w;sa+=w;}
@@ -111,7 +112,7 @@ const infoByPath=new Map(),infoByImage=new WeakMap();
 // 돌려주는 값: 정보 객체, null(색을 모름), undefined(이번 프레임은 재기 예산이 없어 다음에)
 function infoOf(c,path){if(path){const hit=infoByPath.get(path);if(hit!==undefined)return hit;}
  let info=path?infoFromKey(path):null;
- if(!info){const img=c.image;if(img&&typeof img==='object'){const h=infoByImage.get(img);if(h!==undefined)info=h;else{if(budget<=0){stats.deferred++;return undefined;}budget--;info=sample(img);infoByImage.set(img,info);}}}
+ if(!info){const img=c.image;if(img&&typeof img==='object'){const h=infoByImage.get(img);if(h!==undefined)info=h;else{if(budget<=0||!canRead(img)){stats.deferred++;return undefined;}budget--;info=sample(img);infoByImage.set(img,info);}}}
  if(path){if(infoByPath.size>900)infoByPath.clear();infoByPath.set(path,info);}return info;}
 // ---- 예외 등록 ----
 const ROLES=['keep','white','ink','red'],rules=[];
@@ -140,15 +141,16 @@ function scopeOf(c){const o=c.owner;if(!o)return null;const k=o.kind;
  // 페르소나: 기술 그림 경로(이펙트·탄 그림) 또는 페르소나 소유 이펙트
  if(!body&&((c.kind==='image'&&(k==='effect'||k==='projectile')&&(PERSONA.test(path)||PERSONA.test(op)))||(k==='effect'&&id&&PERSONA.test(id))))return 'mono';
  // 히든 영웅 EGO 형상: 그 영웅의 이펙트(적·보스 쪽 신호는 뺀다). 보통 영웅은 손대지 않는다.
- if((!egoLive&&!hwandoLive)||k!=='effect'||body)return null;
+ if(k!=='effect'||body)return null;
+ // R1558c: 무한생존 배치 영웅이 만든 이펙트(R720 이 붙인 주인 표시)는 그 영웅의 색으로 둔다 — 배치 환도·EGO 것만 제 먹빛(R1788: 누구를 조종하든. 전에는 조종 영웅이 환도·EGO 일 때만 여기까지 왔다)
+ const strip=/^r292:([a-z]+):/.exec(id),ally=c.r720Hero||o.r720Hero||(strip&&strip[1]!==SUMI_HERO?strip[1]:null),mode=ally?(ally==='ego'?'mix':ally===SUMI_HERO?'sumi':null):egoLive?'mix':hwandoLive?'sumi':null;
+ if(!mode)return null;
  if(o.enemy===true||o.ownerType==='enemy'||o.pxfSide==='enemy'||o.r105Pattern||o.r105Meteor||o.r105Field||o.r431)return null;
  if(id&&(SIGNAL_ID.test(id)||SIGNAL_PREFIX.test(id)))return null;
  // R1558: 보스·몹의 FINAL42 이펙트 — R114 가 그 적의 고유색으로 물들인 것(#r114-tint-)과 R350 이 적 정보로 보는 번호. 먹빛으로 바꾸면 붉은 타격이 새까만 덩어리가 된다
  if(o.r88Final42===true&&(path.includes('#r114-tint-')||HOSTILE_R88.has(Number(o.r88SourceIndex))))return null;
  if(o.r98===true)return null;// R98 은 적 기술 연출이다
- // R1558c: 무한생존 배치 영웅이 만든 이펙트(R720 이 붙인 주인 표시)는 그 영웅의 색으로 둔다 — 배치 환도·EGO 것만 제 먹빛
- const strip=/^r292:([a-z]+):/.exec(id),ally=c.r720Hero||o.r720Hero||(strip&&strip[1]!==SUMI_HERO?strip[1]:null);if(ally)return ally==='ego'?'mix':ally===SUMI_HERO?'sumi':null;
- return egoLive?'mix':'sumi';}
+ return mode;}
 function toneGradient(g,mode){if(!g||typeof g!=='object'||!Array.isArray(g.stops))return g;let changed=false;
  const stops=g.stops.map(s=>{if(!s||typeof s!=='object'||typeof s.color!=='string')return s;const t=tone(s.color,mode);if(t===s.color)return s;changed=true;return {...s,color:t};});
  return changed?{...g,stops}:g;}
@@ -168,13 +170,19 @@ function process(commands){if(!active()||!Array.isArray(commands))return 0;let n
    else{const info=rule&&rule.info&&fin(rule.info.hue)?rule.info:infoOf(c,path);if(info===undefined)continue;
     f=filterFor(info?{hue:info.hue,chroma:num(info.chroma,.8),lum:num(info.lum,.6),blend,mode,role:rule&&!mode?rule.role:undefined}:null);}
    const prev=typeof s.filter==='string'&&s.filter&&s.filter!=='none'?s.filter+' ':'';
-   c.style={...s,filter:prev+f};c.r1095=true;n++;continue;}
+   c.style={...s,filter:prev+f};c.r1095=true;c.r1095Ink=f;n++;continue;}
   const prop=kind==='stroke'?'strokeStyle':'fillStyle',v=s[prop];let nv=v;
   if(rule&&(rule.role==='white'||rule.role==='ink')){if(typeof v==='string'){const p=parseCss(v.trim());if(p){const L=LUM(clamp(p[0],0,255),clamp(p[1],0,255),clamp(p[2],0,255)),o=rule.role==='white'?mix(JUHONG,WHITE,clamp(.6+L*.4,0,1)):mix(INK,WHITE,L*.35);nv='rgba('+Math.round(o[0])+','+Math.round(o[1])+','+Math.round(o[2])+','+(+clamp(p[3],0,1).toFixed(4))+')';}}}
   else if(typeof v==='string')nv=tone(v,mode);else nv=toneGradient(v,mode);
   if(nv===v)continue;
   c.style={...s,[prop]:nv};c.r1095=true;n++;}
  stats.tinted+=n;return n;}
+// R1788: 렌더러를 감싼 차례 = 도는 차례는 켤 때마다 다르다(파일마다 제 타이머). 이 파일이 먼저 돌면 옛 그림에 맞춘 색이 붙은 채 다른 파일이 그림만 바꿔 끼워
+//  EGO·페르소나의 탄(R1119)이 새빨간 덩어리로, EGO 의 베기(R1265)가 회색으로 나오는 판이 있었다. 그림을 바꿔 끼운 파일이 그 명령을 넘기면 입힌 색만 걷고 새 그림으로 다시 고른다.
+//  앞뒤로 다른 파일이 얹은 필터·투명도는 그대로 두고, style 은 새로 만든다(명령끼리 나눠 쓰기도 한다). 아직 색을 안 입은 명령이면 아무 일도 하지 않는다(뒤에 이 파일 차례가 온다).
+function swapped(c){const f=c&&c.r1095===true&&typeof c.r1095Ink==='string'?c.r1095Ink:'',s=c&&c.style;if(!f||!s||typeof s!=='object')return 0;
+ const cur=typeof s.filter==='string'?s.filter:'',i=cur.lastIndexOf(f);if(i>=0)c.style={...s,filter:(cur.slice(0,i)+cur.slice(i+f.length)).replace(/ {2,}/g,' ').trim()||'none'};
+ c.r1095=false;c.r1095Ink=null;return process([c]);}
 // ---- 렌더러 감싸기(perf-r97 이 인스턴스에 render 를 복사해 두므로 프로토타입·인스턴스 둘 다, 한 render 에 한 번만) ----
 let depth=0;
 const wrapFn=fn=>{if(fn.__r1095)return fn;const w=function(frame){if(depth===0){try{if(frame&&Array.isArray(frame.commands)){stats.frames++;process(frame.commands);}}catch(e){fail(e);}}depth++;try{return fn.apply(this,arguments);}finally{depth--;}};w.__r1095=true;return w;};
@@ -203,6 +211,6 @@ function settingsRow(){try{const host=document.getElementById('combatScreenR1021
   label();}catch(e){fail(e);}}
 function settingsLater(){settingsRow();try{queueMicrotask(settingsRow);}catch(_){}try{requestAnimationFrame(()=>{settingsRow();requestAnimationFrame(settingsRow);});}catch(_){}}
 try{if(typeof showSettings==='function'){const base=showSettings;showSettings=function(...a){const r=base.apply(this,a);try{settingsLater();}catch(e){fail(e);}return r;};}}catch(e){fail(e);}
-window.__STORYWORLD_INK_FX_R1095__=Object.freeze({revision:REV,storageKey:KEY,palette:PALETTE,tone,toneRGB,filterFor,register,process,active,refresh,enabled:()=>on,set,settingsRow,
+window.__STORYWORLD_INK_FX_R1095__=Object.freeze({revision:REV,storageKey:KEY,palette:PALETTE,tone,toneRGB,filterFor,register,process,swapped,active,refresh,enabled:()=>on,set,settingsRow,
  inspect:()=>({revision:REV,on,inkLive,active:active(),ego:egoLive,persona:personaLive,hwando:hwandoLive,frames:stats.frames,tinted:stats.tinted,errors:stats.errors,rows:stats.rows,sampled:stats.sampled,deferred:stats.deferred,rules:rules.length,sheets:infoByPath.size,lastError})});
 })();

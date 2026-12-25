@@ -85,6 +85,15 @@ for(const [nm,B,D] of [['테두리가 나중인 판',lastBody,lastDome],['테두
   ok('정상: 몸 앞에 그리던 빛은 제 몸보다 아주 조금 앞이고 내 영웅보다는 뒤다',(()=>{const o=g('지팡이 빛').owner,d=o.x+o.y;return d>8&&d<8.1;})(),g('지팡이 빛').owner);
   ok('경계: 이름표·글자·날아간 탄·내 이펙트·앞에 선 영웅의 고리는 그대로다',!['이름표 막대','글자','날아간 탄','내 이펙트','앞 고리'].some(deep),L.filter(c=>deep(c.tag)).map(c=>c.tag));
   ok('회귀: 함께 쓰는 주인 기록을 제자리에서 바꾸지 않는다',JSON.stringify(keep)===before);}
+ {/* 전수조사(배치 EGO): 서기 → 치기로 겹쳐 바뀌는 순간 두 자세가 한꺼번에 있다. 가장 큰 한 장(사라지는 서기)만 뒤로 가고, 정작 보이는 치기 자세와 후광·깃털은 내 3D 영웅 위에 남았다 */
+  const E=(tag,path,al,x=4,y=4,w={})=>cmd(tag,90,90,{sourcePath:'assets/'+path,spatialRole:null,style:{globalAlpha:al}},{id:'hero:9',x,y,r720Ally:true,r945Clone:true,...w}),sum=c=>c.owner.x+c.owner.y;
+  const L=[E('붉은 기운','r100/sig-aura-red.webp',.09),E('서기','r1176/ego2d/idle-right.webp',0),E('후광','r1048/fx/ego_halo.webp',.17),E('치기','r1176/ego2d/cast-right.webp',1),E('깃털','r1048/fx/ego_feathers.webp',.9),E('궤적','r1139/ego/trail-horizontal.webp',.95),E('앞 서기','r1176/ego2d/idle-right.webp',.5,6,6,{id:'hero:8'}),E('앞 깃털','r1048/fx/ego_feathers.webp',.9,6,6,{id:'hero:8'}),cmd('내 후광',40,40,{sourcePath:'assets/r1048/fx/ego_halo.webp',spatialRole:null},{id:'hero:P',x:5,y:5}),own('seoha',{spatialRole:null})],g=t=>L.find(c=>c.tag===t),before=L.map(c=>JSON.stringify(c.owner)),keep=L.map(c=>c.owner);
+  world('seoha',{player:ME}).run(L,HINT);const view=L.map(c=>[c.tag,c.spatialRole,c.owner.groundAligned,+sum(c).toFixed(3)]);
+  ok('정상: 자세가 겹쳐 바뀌는 동안 두 자세가 모두 뒤로 간다',g('서기').spatialRole==='body'&&g('치기').spatialRole==='body',view);
+  ok('정상: 뒤에 선 영웅의 기운·후광·깃털·칼 궤적도 내 영웅 위에 남지 않는다',['붉은 기운','후광','깃털','궤적'].every(t=>g(t)&&(g(t).spatialRole==='body'||g(t).owner.groundAligned===true)),view);
+  ok('경계: 겹친 그림은 그린 차례대로 아주 조금씩 앞이고(같은 깊이면 점무늬로 섞인다) 모두 내 영웅보다 뒤다',sum(g('서기'))<sum(g('치기'))&&sum(g('치기'))<sum(g('깃털'))&&sum(g('깃털'))<sum(g('궤적'))&&sum(g('궤적'))<8.1&&sum(g('서기'))>=8,view);
+  ok('경계: 앞에 선 영웅과 내 후광은 그대로다',['앞 서기','앞 깃털','내 후광'].every(t=>!g(t)||g(t).spatialRole!=='body'&&!g(t).owner.groundAligned),view);
+  ok('회귀: 장식을 옮겨도 주인 기록을 제자리에서 바꾸지 않는다',keep.every((o,i)=>JSON.stringify(o)===before[i]));}
  const B=[S('뒤',4,4),dome('seoha'),own('seoha',{spatialRole:null})],w=world('seoha',{player:ME}).run(B,HINT);ok('회귀: 층을 옮겨도 3D 는 조종 영웅 몸을 고르고 뒤에 선 영웅은 남는다',w.main==='몸'&&w.alpha===1&&w.left==='뒤',w);}
 // 원인 4 와 같은 뿌리(렌더러 감싸기 순서가 켤 때마다 다름): R350 이 가림 유령을 만든 뒤에 R1139 가 EGO 보호막 그림을 바꾸면, 유령만 옛 결계 원으로 남는다(헤드리스에서 적은 이름·열쇠).
 {const G=(tag,key,al)=>cmd(tag,90,90,{key,sourcePath:'r409:outline:hero:u:'+U+'assets/r1027/barrier.webp:160,160,160,160:11:hero:hwando:b',r409Outlined:'hero',style:{globalAlpha:al}},{kind:'effect',id:'r350:ghost:hero:2',r350:true});

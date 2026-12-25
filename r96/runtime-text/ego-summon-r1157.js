@@ -18,7 +18,7 @@ if(typeof window==='undefined'||window.__STORYWORLD_EGO_SUMMON_R1157__)return;
 const REV='R1157-ego-summon-1',KEY='storyworld.r1157.egoSummon',BASE='hwando',F_EGO='egoSovereignR1046',F_PERSONA='personaHeroR1113';
 const DUR=7,CD=.7,EXT=7,MAX_EXT=3,MAX_LIVE=2,HERO_K=.35,OFF=1.4,LEASH=3.2,FOLLOW=7,SPEED=3.6,SKILL_GAP=.18,FADE=.35;
 const SH={ring:{path:'assets/r100/sig-aura-red.webp',w:160,h:160,n:12,fps:12},gate:{path:'assets/r100/sig-gather-red.webp',w:192,h:192,n:12,dur:.6}};
-const SLOTS=['q','r','w','e'],TIMERS=['attackCD','attackAnim','skillAnim','blinkCD','specialCD','invincible','parry','ego','egoCD','samong','samongCD','grazeGuard','counter'],SHARED=['upgrades','progressionR62'];
+const SLOTS=['q','r','w','e'],TIMERS=['attackCD','attackAnim','skillAnim','hurtAnim','dashAnim','ultimateAnim','blinkCD','specialCD','invincible','parry','ego','egoCD','samong','samongCD','grazeGuard','counter'],SHARED=['upgrades','progressionR62'];/* R1788: 자세 시계 셋도 몸마다(까닭은 R720) */
 const fin=Number.isFinite,clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const G=(f,d)=>{try{const v=f();return v===undefined?d:v;}catch(_){return d;}};
 const stats={summons:0,ends:0,cancels:0,chains:0,chainCapped:0,casts:{basic:0,q:0,w:0,e:0,r:0},hits:0,draws:0,refused:0,errors:0};let lastError=null;

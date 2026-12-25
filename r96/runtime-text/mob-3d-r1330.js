@@ -104,6 +104,9 @@ const enemyById=id=>{try{return (room?.enemies||[]).find(e=>String(e.id)===id)||
 const baseName=n=>String(n||'').replace(/\s*·\s*짙은 형상$/,'').replace(/^중간보스\s*·\s*/,'').replace(/\s+(후속 증원|증원|추격대)$/,'').replace(/\s+\d+$/,'').trim();// murder02·03 은 '… 잔향 3' 처럼 번호가 붙는다
 const kindOfPath=p=>{const s=String(p||'');if(!s||/^r409/.test(s)&&!/:u:/.test(s))return null;for(const id in KINDS)if(KINDS[id].test.test(s))return id;return null;};
 const memo=new Map();// enemyId → kind | ''
+// 자기 새 3D(r1410 NEW3D)가 따로 있는 몹은 넘겨준다: 옛 종류 → 새 종류. 쓰러지며 방 목록에서 빠진 뒤에는 살아 있을 때의 판정(kindOf)을 이어받는다. 자동 검사 legacy 길은 예전 그대로.
+const OWN={giantStomach:'kilnStomach',serpentShadow:'serpentUmbra',lamentingWoman:'lamentShroud',digestiveFluid:'bileCrescent',lipstickBullet:'lipstickSlug',occultExperiment:'hexSubject'};
+const ownKind=(kid,id)=>{const own=OWN[kid];if(!own||window.__STORYWORLD_MOB_DIM_R1385__?.use?.('r1410',own,false)!==true)return false;const N=window.__STORYWORLD_MOB3D_R1410__;return N?.takes?.(enemyById(id))===true||!!N?.kindOf?.(id);};
 const exactName=n=>String(n||'').replace(/\s*·\s*짙은 형상$/,'').replace(/^중간보스\s*·\s*/,'').replace(/\s+(후속 증원|증원|추격대)$/,'').trim();
 function enemyKind(id,rows){if(memo.has(id))return memo.get(id);const e=enemyById(id);if(!e)return null;
  let k=null;for(const c of rows){k=kindOfPath(c.sourcePath);if(k)break;}
@@ -249,7 +252,7 @@ function consume(r,commands){
  for(const c of commands){if(c?.kind!=='image'||c.owner?.kind!=='enemy'||c.owner.r350)continue;let id=String(c.owner.id||'');if(id.startsWith('r248:mob:'))id='enemy:'+id.slice(9);else if(!id.startsWith('enemy:'))continue; // R248 고유 몹 그림은 'r248:mob:<몹 id>' 소유로 그린다(ep1a09b 기억 운반거미)
   let b=byEnemy.get(id);if(!b)byEnemy.set(id,b={rows:[],owner:c.owner,alpha:0,order:-Infinity});b.rows.push(c);}
  const bodies=new Map();
- for(const [oid,b] of byEnemy){const kid=enemyKind(oid.slice(6),b.rows);if(!kid||!(window.__STORYWORLD_MOB_DIM_R1385__?.use?.('r1330',kid,(window.__STORYWORLD_MOB3D_ZONE_R1326__?.pick?.(on)??on))??true))continue;b.kid=kid;b.rows=b.rows.filter(isBody);if(!b.rows.length)continue;
+ for(const [oid,b] of byEnemy){const kid=enemyKind(oid.slice(6),b.rows);if(!kid||ownKind(kid,oid.slice(6))||!(window.__STORYWORLD_MOB_DIM_R1385__?.use?.('r1330',kid,(window.__STORYWORLD_MOB3D_ZONE_R1326__?.pick?.(on)??on))??true))continue;b.kid=kid;b.rows=b.rows.filter(isBody);if(!b.rows.length)continue;
   if(KINDS[kid].deny&&b.rows.some(c=>KINDS[kid].deny.test(String(c.sourcePath||''))))continue;
   for(const c of b.rows){b.alpha=Math.max(b.alpha,Number(c.style?.globalAlpha??1));const o=Number(c.order);if(Number.isFinite(o))b.order=Math.max(b.order,o);}
   bodies.set(oid,b);const k=kinds[kid];if(!k||k.state==='idle')load(kid);}

@@ -1,0 +1,28 @@
+R2031|scoutDrone|u201-war-memory-scout-drone|전쟁기억 정찰드론|087-u201-war-memory-scout-drone|12|40|u201|
+R2032|warHoundNew|u201-war-machine-hound|전쟁기계사냥개|088-u201-war-machine-hound|12|28|u201|1317:warhound
+R2033|trenchEcho|u201-trench-echo-knight|참호 공명기사|089-u201-trench-echo-knight|12|34|u201|
+R2034|mechSpiderNew|u202-mechanized-oblivion-spider|기계화 망각거미|090-u202-mechanized-oblivion-spider-1|12|28|u202|
+R2035|sealLock|u202-obedience-seal-lock|복종 봉인구|091-u202-obedience-seal-orb|12|40|u202|
+R2036|prisonEcho|u202-prison-echo-knight|감옥 공명기사|092-u202-prison-echo-knight|12|16|u202|
+R2037|mercyJar|u202-false-mercy-collector|가짜 자비 수집가|u2-false-mercy-collector-walk-d1|14|36|u202|
+R2038|mechBlueEcho|u204-mech-first-blue-remnant|기계화 첫 기억 청람잔영|u204-mech-01-v1|12|36|u204|
+R2039|mechVoidShell|u204-mech-memory-void-shell|기계화 기억 공백 망령|b92-mech-void-wraith|12|50|u204|
+R2040|mechWatchSpider|u204-mech-threshold-watch-spider|기계화 문턱 관측거미|218-threshold-observer-spider|12|28|u204|
+R2041|abuseVoidRing|u205-abuse-record-void|학대기록 공허체|u205-e1-new|12|44|u205|
+R2042|overseerHound|u205-overseer-tracker-hound|관리자 추적견|u205-e2-new|12|22|u205|
+R2043|reelCollector|u205-reverse-record-collector|역전기록 수집가|u205-e3-new|12|42|u205|
+R2044|memoryLinker|u206-memory-migration-linker|기계화 기억이주 연결자|093-u206-memory-migration-linker|12|38|u206|1322:connector
+R2045|tuningCaster|u206-mechanized-tuning-caster|기계화 공명술사|094-u206-mechanized-tuning-caster|12|38|u206|
+R2046|adoptedEcho|u206-adopted-memory-remnant|입양기억 청람잔영|095-u206-adopted-memory-blue-remnant|12|42|u206|1322:remnantAdoption
+R2047|portalFrame|u203-portal-blue-remnant|이동문 청람잔영|096-u203-portal-blue-remnant|12|28|u203|
+R2048|portalWraith|u203-portal-void-remnant|이동문 공허잔영|097-u203-portal-void-remnant|12|42|u203|1316:void
+R2049|gateKnightNew|u203-final-gate-echo-knight|최종문 공명기사|098-u203-final-gate-echo-knight|12|40|u203|
+R2050|meadowSlime|last304-meadow-slime|중립초원 슬라임|099-last304-meadow-slime|12|44|last304|1322:slimeMeadow
+R2051|meadowWolf|last304-meadow-wolf|중립초원 늑대|100-last304-meadow-wolf|12|16|last304|
+R2052|roseDewNew|last304-rose-dew-slime|장미이슬 슬라임|101-last304-rose-dew-slime|12|30|last304|
+R2053|forestGoblinNew|last305-forest-goblin|숲 고블린|102-last305-forest-goblin|12|34|last305|
+R2054|fluteGoblinNew|last305-flute-goblin|피리 고블린|103-last305-flute-goblin|12|34|last305|
+R2058|insomniaFog|last303-insomnia-fog-remnant|불면귀의 안개 잔영|10-insomnia-fog-remnant|12|40|last303|
+R2055|herbWifeNew|last302-herb-wife|잠식된 약방 아낙|herbwife|12|40|last302|1317:herbwife
+R2056|fisherNew|last302-fisher|잠식된 어부|fisher|12|40|last302|1317:fisher
+R2057|sobokNew|last302-white-maiden|잠식된 소복 처녀|sobok|12|40|last302|

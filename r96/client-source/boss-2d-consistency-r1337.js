@@ -97,7 +97,7 @@ function wrap(){if(typeof drawEnemy!=='function')return;const base=drawEnemy;
   // 다시 감쌀 때 옛 감싸개가 안쪽에 남고, 다른 오버레이가 옛 감싸개를 직접 부르기도 한다 → 호출 줄에서 가장 바깥에 있는 이 감싸개 한 번만 손질한다.
   if(depth===0&&prefs.on&&cmds&&cmds.length>st0&&e&&(e.boss||e.midboss||e.wardChampionR81===true||/^mb-|-boss$/.test(String(e.nativeId||''))||ownerOf(e)))try{process(e,cmds,st0);}catch(err){fail(err);}return r;};
  // 안쪽 감싸개들의 표식(__r974·__r1230 등)을 옮겨 준다(표식이 없으면 그 오버레이가 자기가 빠졌다고 보고 다시 감싼다).
- try{Object.assign(me,base);}catch(_){}me.__r1337=true;mine=me;drawEnemy=me;stats.wraps++;}
+ try{Object.assign(me,base);}catch(_){}me.__r1337=true;mine=me;drawEnemy=me;/* R2089: 이 감싸기 바로 안쪽에 무엇이 있는지 적어 둔다 → 짝이 '바로 위에 있는 것이 나를 밀어낸 남이 아니라 늘 바깥에 서는 짝'임을 알고 다시 감싸지 않는다(서로 번갈아 60겹까지 자라던 것) */(window.__STORYWORLD_WRAP_OVER_R2089__||(window.__STORYWORLD_WRAP_OVER_R2089__=new WeakMap())).set(me,base);stats.wraps++;}
 wrap();
 // R974(최대 6번)·R1226(최대 6번) 등이 게임 시작 뒤 다시 바깥을 감싼다 → 이 오버레이는 더 오래(최대 40번) 바깥 자리를 되찾는다.
 const keepOuter=()=>{try{if(typeof drawEnemy==='function'&&drawEnemy!==mine&&rewraps<40){rewraps++;wrap();}}catch(err){fail(err);}};

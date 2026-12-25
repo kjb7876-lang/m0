@@ -1,0 +1,53 @@
+PASS 2차 표 파일이 있다
+PASS 표가 비어 있지 않고 모든 줄에 자리·묶음·전후가 있다
+PASS 표는 얼려 있다(게임 중에 바뀌지 않는다)
+PASS 표의 옛 글은 원문 그 지역에 꼭 한 번씩 있다(헛도는 줄·두 번 바뀌는 줄 없음)
+PASS 그 지역 글이 새 글로 바뀌었다
+PASS 게임 안 어느 글에도 옛 글이 남지 않았다
+PASS 못 찾은 줄 0, 오류 0, 1차 네 곳도 그대로 적용
+PASS 남은 글 없음: 약 이름
+PASS 남은 글 없음: 자살 방법·자살 행위
+PASS 남은 글 없음: 신체 훼손
+PASS 남은 글 없음: 장애를 얕보는 말
+PASS 바뀐 문단은 표대로만 바뀌고 문단 수도 같다
+PASS 정본·사몽에서 바뀐 문단은 표의 줄 수를 넘지 않고, 예전 판 데이터는 old 표의 글이 있던 문단만 바뀐다
+PASS 표가 없으면 1차 때와 똑같다(끄기 = 표 빼기)
+PASS 사건은 그대로: 옥상 난간·신경 제어장치·청색 시대·해바라기·연화·천사의 약속 장면이 글에 남아 있다
+PASS 원문이 바뀌어 못 찾으면 건드리지 않고 missed 로 센다(경계)
+PASS fix(): 빈 글·숫자·짧은 글·null 은 그대로
+PASS fix(): 서사 창에 들어온 옛 문장도 바꾼다
+PASS 바뀐 문장이 있다(옛 24 · 새 24)
+PASS 옛 문장에는 녹음이 있었다(검사가 뜻이 있다)
+PASS 옛 문장 녹음은 재생 목록에서 빠진다
+PASS 새 문장은 모두 녹음이 있다
+PASS 새 녹음의 읽는 빠르기가 정상(초당 4~10.5자)
+PASS 바뀌지 않은 문장의 녹음은 하나도 빠지지 않는다
+PASS 곁일 NPC 인용 가운데 순화할 문장이 있다(검사가 뜻이 있다)
+PASS 곁일 창의 인용은 바뀐 글과 같다
+PASS 곁일 창 두 곳이 모두 순화를 거쳐 보여 준다
+PASS 순화 전역이 없으면(단독 검사·옛 빌드) 인용을 그대로 보여 준다
+PASS 보스전 자막 조각이 게임이 실제로 보여 주는 글에서 모두 찾아진다(52곳)
+PASS 순서: 정본 데이터 → 2차 표 → R1054 → 정본 나르기
+PASS 배포 사본이 원본과 같다: age15-text-r2121-data.js
+PASS 배포 사본이 원본과 같다: age15-text-r1054.js
+PASS 배포 사본이 원본과 같다: quest-r840.js
+PASS 배포 사본이 원본과 같다: boss-gimmick-data-r1640.js
+PASS 배포 사본이 원본과 같다: voice-r381-data.js
+PASS 배포 목록에 표와 새 녹음이 모두 있다
+PASS 공개 검사 목록에 있다
+PASS 녹음 목록 만드는 도구도 바뀐 글을 읽는다
+38 passed 0 failed
+PASS assets/r2120/boss-corpse-explosion.webp: same size
+PASS assets/r2120/boss-corpse-explosion.webp: vivid red share <= 1.5%
+PASS assets/r2120/boss-corpse-explosion.webp: redness <= 60% of original
+PASS assets/r2120/boss-corpse-explosion.webp: not brighter
+PASS assets/r2120/boss-corpse-explosion.webp: never more opaque
+PASS assets/r2120/boss-corpse-explosion.webp: silhouette kept
+PASS assets/r2120/boss-corpse-explosion.webp: still readable
+PASS assets/r2120/boss-corpse-explosion.webp: file not heavier
+PASS boss burst: saturated ember glow in the burst frames (>=6% of solid pixels, frames 7-10)
+PASS boss burst: glow reads orange, not mustard (median g/r .38-.62 of the lit rim)
+PASS boss burst: hot yellow core while bursting
+PASS boss burst: embers cool after the burst (frame 14+ under half of the peak glow)
+61 passed, 0 failed
+{"total":19,"failed":0,"sentences":1726,"minutes":312.3}

@@ -1,0 +1,54 @@
+FAIL overlay exists 
+FAIL runtime copy matches 
+FAIL index.html loads it once 
+FAIL after the policy file it reads 
+FAIL no gameplay or storage writes 
+FAIL global with table 
+FAIL table is exactly the seven sheets []
+FAIL assets/r299/blood-dragged.webp: toned file under assets/r2120, on disk, in the build lists 
+PASS assets/r299/blood-dragged.webp: original byte-identical
+FAIL assets/r299/blood-dragged.webp: urlFor serves the toned file ["./assets/r299/blood-dragged.webp","./assets/r299/blood-dragged.webp"]
+FAIL assets/r299/blood-dried.webp: toned file under assets/r2120, on disk, in the build lists 
+PASS assets/r299/blood-dried.webp: original byte-identical
+FAIL assets/r299/blood-dried.webp: urlFor serves the toned file ["./assets/r299/blood-dried.webp","./assets/r299/blood-dried.webp"]
+FAIL assets/r1642/blood-footprint.webp: toned file under assets/r2120, on disk, in the build lists 
+PASS assets/r1642/blood-footprint.webp: original byte-identical
+FAIL assets/r1642/blood-footprint.webp: urlFor serves the toned file ["./assets/r1642/blood-footprint.webp","./assets/r1642/blood-footprint.webp"]
+FAIL assets/r1642/surgeon-scalpel.webp: toned file under assets/r2120, on disk, in the build lists 
+PASS assets/r1642/surgeon-scalpel.webp: original byte-identical
+FAIL assets/r1642/surgeon-scalpel.webp: urlFor serves the toned file ["./assets/r1642/surgeon-scalpel.webp","./assets/r1642/surgeon-scalpel.webp"]
+FAIL assets/r1345/gut-fold12.webp: toned file under assets/r2120, on disk, in the build lists 
+PASS assets/r1345/gut-fold12.webp: original byte-identical
+FAIL assets/r1345/gut-fold12.webp: urlFor serves the toned file ["./assets/r1345/gut-fold12.webp","./assets/r1345/gut-fold12.webp"]
+FAIL assets/r1345/gut-wall12.webp: toned file under assets/r2120, on disk, in the build lists 
+PASS assets/r1345/gut-wall12.webp: original byte-identical
+FAIL assets/r1345/gut-wall12.webp: urlFor serves the toned file ["./assets/r1345/gut-wall12.webp","./assets/r1345/gut-wall12.webp"]
+FAIL assets/r411/fx/boss-corpse-explosion.webp: toned file under assets/r2120, on disk, in the build lists 
+PASS assets/r411/fx/boss-corpse-explosion.webp: original byte-identical
+FAIL assets/r411/fx/boss-corpse-explosion.webp: urlFor serves the toned file ["./assets/r411/fx/boss-corpse-explosion.webp","./assets/r411/fx/boss-corpse-explosion.webp"]
+PASS untouched: assets/r947/slayer-blood-stream.webp
+PASS untouched: assets/r947/slayer-blood-head.webp
+PASS untouched: assets/r976/tendrils-blood.webp
+PASS untouched: assets/r138/props/syringe.webp
+PASS untouched: assets/r411/fx/boss-meteor.webp
+PASS untouched: assets/r299/blood-dried2.webp
+PASS untouched: assets/r2120/blood-dried.webp
+PASS untouched: data/x.js
+PASS untouched: (empty)
+PASS non-string path passes through
+FAIL a later redirect still ends at the toned file 
+FAIL loading twice wraps once 
+FAIL policy none: originals served 
+FAIL policy off: originals served 
+FAIL direct burst under policy: dark, dull, faint, smaller [{"a":1,"f":"none","k":0.66},{"a":1,"f":"none","k":0.66}]
+PASS direct burst without policy: as before
+PASS caller that set its own filter is not softened twice
+FAIL no options at all: still softened, no NaN {"a":1,"f":"none","k":0.6}
+PASS runtime copy of R190 matches
+FAIL public verifier expects the overlay 
+FAIL CI runs both checks 
+
+20 passed, 29 failed
+FAIL table has seven pairs 0
+
+0 passed, 1 failed
