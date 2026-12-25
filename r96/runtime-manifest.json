@@ -97089,8 +97089,8 @@
     },
     {
       "path": "hero-feet-r1582.js",
-      "bytes": 6189,
-      "sha256": "717d5d0aa3d8678c4b3ee5e0fe5e847217a0f3d0f0eb040b2a3480f53ded654e"
+      "bytes": 9560,
+      "sha256": "d547e3e715442d9270ce10d1b7b4f32dab602615667627219803723b93737ee3"
     },
     {
       "path": "hero-fit-r1240.js",
@@ -97449,8 +97449,8 @@
     },
     {
       "path": "hwando-motion-r1581.js",
-      "bytes": 117282,
-      "sha256": "ab4e872404f0dee2ede7ee9d5057ff7b619bbbe62d79bff9185c4e3a54fb19cb"
+      "bytes": 118998,
+      "sha256": "ef20214cc10c14a436ba1850c898cc249ebfafdd20f3f85a94ceaf18882dd54c"
     },
     {
       "path": "hwando-r242.js",
@@ -99834,7 +99834,7 @@
     }
   ],
   "fileCount": 19966,
-  "totalBytes": 2807685525,
+  "totalBytes": 2807690612,
   "webHTMLSha256": "1d36892645111d30f15048712932f9aacd3b17a3c07c33c2a984a2df1216d9f1",
   "largest": [
     {
