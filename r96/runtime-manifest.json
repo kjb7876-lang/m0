@@ -35074,8 +35074,8 @@
     },
     {
       "path": "assets/r1590/samong-s07-boss-persona-gunner.glb",
-      "bytes": 1185068,
-      "sha256": "f16131755034857cf3cdd75647f58af4a9ce2c290b449e6fd6fef69862c7bd5b"
+      "bytes": 1150336,
+      "sha256": "0dbd393e0df8fea5563810c4a4468f6df62d144636d0334b7f0fb5f58fb4373f"
     },
     {
       "path": "assets/r1590/samong-s07-boss-persona-hunter.glb",
@@ -93059,8 +93059,8 @@
     },
     {
       "path": "boss3d-atelier-r1590.js",
-      "bytes": 140256,
-      "sha256": "75d5b86e4976d9183fed40ee20a7cea7f638755da5d821ae1e704ce17a1f13d4"
+      "bytes": 141027,
+      "sha256": "1c293217940266a59c69c2b02b563a328ad1fc934fcd4c92098d58071d0d313c"
     },
     {
       "path": "boss3d-kinds-a.js",
@@ -93084,8 +93084,8 @@
     },
     {
       "path": "boss3d-kinds-e.js",
-      "bytes": 11415,
-      "sha256": "b12318ba292c5dee4f777130b19bae65753e1eb566b9cf81206fe3a46b912fea"
+      "bytes": 11477,
+      "sha256": "1f73b2fd4f164e96ed5f7d3c137eca00c181880289a71d8bab953929da38b241"
     },
     {
       "path": "boss72-motion-r1342.js",
@@ -97134,7 +97134,7 @@
     }
   ],
   "fileCount": 19426,
-  "totalBytes": 2682689241,
+  "totalBytes": 2682655342,
   "webHTMLSha256": "3b3d3c6575c62f92d0aebe5cdbd636efa785e96757dc18461448b411bffc47af",
   "largest": [
     {
