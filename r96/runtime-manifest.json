@@ -35124,8 +35124,8 @@
     },
     {
       "path": "assets/r1600/gunner-3d.glb",
-      "bytes": 1237752,
-      "sha256": "7e37c5c87257a55bc28504cabe4777be6009ca8ba669a37dd19b8bbd8203a9ad"
+      "bytes": 1248096,
+      "sha256": "62d6425e261a31c63a744b58a9958c779f157ad62a0bfe9b005157a8869ad9e6"
     },
     {
       "path": "assets/r1600/gunner-flash.webp",
@@ -35134,8 +35134,8 @@
     },
     {
       "path": "assets/r1600/gunner-motion.bin",
-      "bytes": 258612,
-      "sha256": "a1e1ed2c89d1894c43a82aa08fab70dd22af94a50eeb55c620e5c9d05b103cf9"
+      "bytes": 260420,
+      "sha256": "587c226351197b827ea0158bb8639cc50d3cbd9c2e252be6fb27fc091178baae"
     },
     {
       "path": "assets/r1600/hunter-3d.glb",
@@ -35145,7 +35145,7 @@
     {
       "path": "assets/r1600/hunter-motion.bin",
       "bytes": 190852,
-      "sha256": "275b16c562d05024525d5ab9fb9c05d11e94396be760266cd8949956ab53794a"
+      "sha256": "dc7c3a225d740c64425fa635f439d71a7f249780bbeca8914e32a887cccddadd"
     },
     {
       "path": "assets/r1600/lauren-3d.glb",
@@ -94909,8 +94909,8 @@
     },
     {
       "path": "hero-look-r1600.js",
-      "bytes": 65496,
-      "sha256": "11c532a9dcb987d0694bbcda4f0c29efd0ff988eba07aecdfe25f1d9a7780d16"
+      "bytes": 66264,
+      "sha256": "157d69d8dec784e7f0b3864c3f18ea2704541605556dae7736d7a10003e45fba"
     },
     {
       "path": "hero-motion-r1600.js",
@@ -94944,8 +94944,8 @@
     },
     {
       "path": "hero-rig-r1600.js",
-      "bytes": 122894,
-      "sha256": "ea3ec7bb7095490fbe99426d86a1f6fecab293a35fd4f584a35837abe7d29c52"
+      "bytes": 123995,
+      "sha256": "8d951adec2867db469517efda78c1f6ad56aeaaf169b5ca3a948dda8b6f2fb14"
     },
     {
       "path": "hero-row-r1106.js",
@@ -97554,7 +97554,7 @@
     }
   ],
   "fileCount": 19510,
-  "totalBytes": 2696026638,
+  "totalBytes": 2696040659,
   "webHTMLSha256": "ae0c53017bec5586328e3dc200c3eb2cb539bc25ddc758189332e461ae066da2",
   "largest": [
     {

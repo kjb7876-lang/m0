@@ -328,8 +328,10 @@ void main(){float foot=1.,body=1.;for(int i=0;i<CAPS;i++){if(i>=uN)break;vec4 p=
     put(bx-dx*back,bz-dz*back,bx+dx*.075,bz+dz*.075,.052*(1+u),.072+.14*u,SHADE.foot*(1-u)*(1-u));}
    {/* 몸 바로 밑 그늘: 외투 자락과 다리에 가려 어두운 자리 */const a=rig.feet[0].out,b=rig.feet[1].out,c=Math.cos(R.yaw),s=Math.sin(R.yaw),ax=c*a[0]+s*a[2],az=-s*a[0]+c*a[2],bx=c*b[0]+s*b[2],bz=-s*b[0]+c*b[2],mx=(ax+bx)/2,mz=(az+bz)/2;put(mx+(ax-mx)*.45,mz+(az-mz)*.45,mx+(bx-mx)*.45,mz+(bz-mz)*.45,.11,.17,.85*(R.dead?0:1));}
    const cast=(a,b,r,w)=>{const ha=max(0,a[1]-floor),hb=max(0,b[1]-floor),c=lie*clamp(1-min(ha,hb)/.40,0,1);const u=1-.82*c;/* 바닥에 닿은 토막의 그늘은 빛 반대쪽으로 밀리지 않고 둘레에 고르게 고인다 */put(a[0]-R.x+lx*ha*u,a[2]-R.z+lz*ha*u,b[0]-R.x+lx*hb*u,b[2]-R.z+lz*hb*u,r*(1+.7*c),.035+.055*(ha+hb)+.78*r*c,w);};
-   for(const [a,b,r] of limbs){rig.at(a,null,o);rig.at(b,null,q);cast(o,q,r,1);}
-   if(ix.Weapon!==undefined){const r=cfg.reach||REACH;rig.blade(o,r[0]);rig.blade(e,r[1]);cast(o,e,.045,.85);}/* 외투 자락: 골반에서 무릎 높이까지 넓게 */rig.at(limbs[4][0],null,o);q[0]=(o[0]+R.x)*.5;q[1]=floor+max(.02,(o[1]-floor)*.42);q[2]=(o[2]+R.z)*.5;cast(o,q,.15,.9);
+   limbs.forEach(([a,b,r],i)=>{rig.at(a,null,o);rig.at(b,null,q);cast(o,q,i===4?r*(1+.30*lie):r,1);});
+   if(ix.Weapon!==undefined){const r=cfg.reach||REACH;rig.blade(o,r[0]);rig.blade(e,r[1]);cast(o,e,.045,.85);}/* 외투 자락: 골반에서 무릎 높이까지 넓게 */rig.at(limbs[4][0],null,o);q[0]=(o[0]+R.x)*.5;q[1]=floor+max(.02,(o[1]-floor)*.42);q[2]=(o[2]+R.z)*.5;const st=lie>0&&rig.cloth?.st.length>2?rig.cloth.st:null;
+   if(!st)cast(o,q,.15,.9);else{/* 누운 몸: 펼쳐진 옷자락 밑에도 그늘이 고인다. 자락 끝이 가장 넓게 벌어진 양쪽까지 두 갈래로. 가장 먼 값만 쓰므로 자락이 움직여도 튀지 않는다 */let cx=0,cz=0,ax=0,az=0,l=0,r=0;for(const t of st){const p=t.f,e=p.length-3;cx+=p[0]/st.length;cz+=p[2]/st.length;ax+=p[e]/st.length;az+=p[e+2]/st.length;}const d=hypot(ax-cx,az-cz)||1,ux=(ax-cx)/d,uz=(az-cz)/d;for(const t of st){const p=t.f,e=p.length-3,s=(p[e]-ax)*-uz+(p[e+2]-az)*ux;l=max(l,s);r=max(r,-s);}
+    const go=(s,w)=>{e[0]=q[0]+(ax-uz*s-q[0])*lie;e[1]=q[1]+(floor+.02-q[1])*lie;e[2]=q[2]+(az+ux*s-q[2])*lie;cast(o,e,.15-.06*lie,w);};go(l,.9);go(-r,.9*lie);}
    self.count=n;m.uniforms.uN.value=n;m.uniforms.uBox.value.set((x0+x1)/2,(z0+z1)/2,(x1-x0)/2,(z1-z0)/2);}};
  return self;}
 // 칼의 두 축(날 쪽 x, 면 쪽 z)을 세계 방향으로
