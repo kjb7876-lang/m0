@@ -18,26 +18,26 @@ let on=true;try{on=localStorage.getItem(KEY)!=='off';}catch(_){}
 const stats={frames:0,sunk:0,effects:0,errors:0};let lastError=null;const fail=e=>{stats.errors++;lastError=String(e?.message||e).slice(0,160);};
 const fin=Number.isFinite,G=f=>{try{return f();}catch(_){return null;}};
 // 화면 상자 [왼, 위, 오른, 아래]
-function boxOf(c){const p=c.points;if(!Array.isArray(p)||p.length!==4)return null;let a=Infinity,b=Infinity,x=-Infinity,y=-Infinity;for(const q of p){if(!q)return null;a=Math.min(a,q[0]);x=Math.max(x,q[0]);b=Math.min(b,q[1]);y=Math.max(y,q[1]);}return x>a&&y>b?[a,b,x,y]:null;}
+function boxOf(c){const p=c.points;if(!Array.isArray(p)||p.length!==4)return null;let a=Infinity,b=Infinity,x=-Infinity,y=-Infinity;for(let i=0;i<4;i++){const q=p[i];if(!q)return null;const u=q[0],v=q[1];if(u<a)a=u;if(u>x)x=u;if(v<b)b=v;if(v>y)y=v;}return x>a&&y>b?[a,b,x,y]:null;}
 const hits=(a,b)=>a[0]<b[2]&&b[0]<a[2]&&a[1]<b[3]&&b[1]<a[3];
 // R409 가 몹 몸이라고 본 그림 또는 R1377 새 그림. 이미 몸인 것·덧그린 유령·바닥 그림은 뺀다.
 const isBody=c=>c?.kind==='image'&&c.owner?.kind==='enemy'&&c.spatialRole!=='body'&&(c.r1377||c.r409Outlined==='enemy')&&!c.owner.r350&&!c.owner.r409&&c.owner.groundAligned!==true&&!c.owner.r83DoorPlane&&fin(c.owner.x)&&fin(c.owner.y);
 // 순수: 영웅(깊이 line, 화면 상자 box) 뒤에서 겹치는 몹 몸들. 뒤쪽으로 차례로 번진다. was = 바로 앞 장면에 내려가 있던 몹 id
-function behind(commands,line,box,was){const rest=[],wide=[box[0]-EDGE,box[1]-EDGE,box[2]+EDGE,box[3]+EDGE];
- for(const c of commands){if(!isBody(c))continue;const d=c.owner.x+c.owner.y,old=!!was&&was.has(c.owner.id);if(d>=line-(old?KEEP:GAP))continue;const b=boxOf(c);if(b)rest.push({c,d,b,old});}
+function behind(commands,line,box,was,fx){/* fx 를 주면 같은 한 바퀴에서 이펙트 명령도 모은다(두 번 훑지 않게) */const rest=[],wide=[box[0]-EDGE,box[1]-EDGE,box[2]+EDGE,box[3]+EDGE];
+ for(const c of commands){if(!isBody(c)){if(fx&&c?.owner?.kind==='effect')fx.push(c);continue;}const d=c.owner.x+c.owner.y,old=!!was&&was.has(c.owner.id);if(d>=line-(old?KEEP:GAP))continue;const b=boxOf(c);if(b)rest.push({c,d,b,old});}
  rest.sort((a,b)=>b.d-a.d);const picked=[];
- for(const m of rest)if(hits(m.b,m.old?wide:box)||picked.some(p=>hits(p.b,m.b)))picked.push(m);// 앞에서 뒤로 훑으므로 한 번이면 번짐이 끝난다
+ for(const m of rest){let yes=hits(m.b,m.old?wide:box);for(let i=picked.length-1;!yes&&i>=0;i--)yes=hits(picked[i].b,m.b);/* 바로 앞에서 고른 몹부터 본다: 떼에서는 거의 곧바로 맞는다 */if(yes)picked.push(m);}// 앞에서 뒤로 훑으므로 한 번이면 번짐이 끝난다
  return picked;}
 let was=new Set();
 const cell=v=>Math.floor(v*4);
-function sink(commands,line,box){const L=behind(commands,line,box,was),now=new Set();let n=0;
+function sink(commands,line,box){const fx=[],L=behind(commands,line,box,was,fx),now=new Set();let n=0;
  for(const {c,d} of L){c.spatialRole='body';const o=c.owner;if(o.id!==undefined)now.add(o.id);
   if(line-d>UPRIGHT){const s=(Math.max(d,line-UPRIGHT-STEP*++n)-d)/2,x=o.x+s,y=o.y+s;c.owner={...o,r83DoorPlane:{ax:x-1,ay:y+1,bx:x+1,by:y-1}};}}
  was=now;
  if(L.length){const at=new Map();/* 자리로 바로 찾는다: 몹 떼에서 이펙트마다 모두 견주지 않게 */
-  for(const m of L)for(const x of new Set([cell(m.c.owner.x-SAME),cell(m.c.owner.x+SAME)]))for(const y of new Set([cell(m.c.owner.y-SAME),cell(m.c.owner.y+SAME)])){const k=x*4096+y,l=at.get(k);if(l)l.push(m);else at.set(k,[m]);}
-  for(const c of commands){const o=c?.owner;if(o?.kind!=='effect'||o.r350||o.groundAligned||c.kind!=='image'&&c.kind!=='fill'&&c.kind!=='stroke')continue;
-   const l=at.get(cell(o.x)*4096+cell(o.y));if(l&&l.some(m=>c.order<m.c.order&&Math.abs(o.x-m.c.owner.x)<SAME&&Math.abs(o.y-m.c.owner.y)<SAME)){c.owner={...o,groundAligned:true};stats.effects++;}}}
+  for(const m of L){const o=m.c.owner,x1=cell(o.x+SAME),y0=cell(o.y-SAME),y1=cell(o.y+SAME);for(let x=cell(o.x-SAME);x<=x1;x++)for(let y=y0;y<=y1;y++){const k=x*4096+y,l=at.get(k);if(l)l.push(m);else at.set(k,[m]);}}
+  for(const c of fx){const o=c.owner;if(o.r350||o.groundAligned||c.kind!=='image'&&c.kind!=='fill'&&c.kind!=='stroke')continue;
+   const l=at.get(cell(o.x)*4096+cell(o.y));if(l)for(const {c:b} of l)if(c.order<b.order&&Math.abs(o.x-b.owner.x)<SAME&&Math.abs(o.y-b.owner.y)<SAME){c.owner={...o,groundAligned:true};stats.effects++;break;}}}
  stats.sunk+=L.length;return L.length;}
 function frame(commands){if(!on||!Array.isArray(commands)||typeof player!=='object'||!player||player.visible===false||typeof room!=='object'||!room||!fin(player.x+player.y))return 0;
  if(G(()=>window.__STORYWORLD_HWANDO3D_R1302__.on())!==true)return 0;// 2D 영웅은 몹과 같은 층이라 원래 순서가 맞다

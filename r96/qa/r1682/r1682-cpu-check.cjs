@@ -57,6 +57,15 @@ if(src){const g=world(),A=g.A;
  for(const [n,a,name,src] of [['돌바닥은 있던 돌 시트',['hando01','p6a','stone'],'mob-r1340-stone',/melee_hit_stone_12f/],['젖은 도로는 있던 물보라 시트',['murder01','p7road','coast'],'mob-coast',/mob-coast\.webp$/]]){const q=world(),r=q.slam(...a),h=q.A.inspect().hits,d=look(q);ok(`② ${n}를 그대로 쓰되 똑같이 몸 뒤에 세운다`,r.skip===true&&h[0].name===name&&d.I.length===1&&src.test(d.I[0].src)&&d.S[0].kind==='prop'&&d.S[0].bodyPath===d.I[0].src,[r,h,d.I[0]]);}
  {const q=world({ready:false}),r=q.slam('ep1b09','snow','snow');ok('② 그림이 아직 안 왔으면 예전 돌로 때우고 그림을 청한다',r.name==='mob-r1340-stone'&&q.n().asked.includes('assets/r1682/ground-snow.webp'),[r.name,q.n().asked]);for(let i=0;i<60;i++)q.slam('ep1b09','snow','snow');ok('② 청하기를 되풀이해 쏟아내지 않는다',q.n().asked.length<=2,q.n().asked.length);}
  {const q=world({store:{'storyworld.r1682.ground':'{"on":false}'}}),r=q.slam('dist02','swampmud','swamp');ok('② 끄면 예전 그대로',JSON.stringify(r)===JSON.stringify(base.slam('dist02','swampmud','swamp'))&&look(q).I.length===0);ok('③ 끄면 발밑도 예전 먼지',q.A.step(10,10,1)===false);}
+ /* u201 실제 엔진(12-25): 참호 공명기사가 땅을 치는 그 순간 사냥개도 물면, 같은 발밑에 쇳조각이 두 겹으로 튀었다 */
+ {const small={row:{path:'assets/r1684/left-metal.webp',frame:[256,192],pivot:[128,160],columns:4,frames:12,fps:15},path:'assets/r1684/left-metal.webp',k:.005},put=(q,x,y)=>q.A.raise({...small,x,y}),names=q=>q.A.inspect().hits.map(h=>h.name===small.path?'작은 것':'바닥'),slam=q=>q.run("window.__STORYWORLD_MELEE_HITFX_R1340__.route({name:'늪의 뿔악마 군주'},'mob-swamp',14,14,{k:1.3,rate:1.2})")/* 같은 방 그대로 */;
+  const both=()=>{const q=world();q.slam('dist02','swampmud','swamp');q.run('time+=.8');for(let i=0;i<20&&q.A.inspect().hits.length;i++)q.run('time+=.2');return q;};
+  {const q=both(),r=put(q,14.4,14.2);slam(q);ok('② 물린 조각이 막 튄 발밑을 땅이 치면 바닥만 답한다',r===true&&names(q).join()==='바닥',names(q));}
+  {const q=both();slam(q);put(q,14.4,14.2);ok('② 순서가 거꾸로여도(땅이 먼저) 두 겹이 되지 않는다',names(q).join()==='바닥',names(q));}
+  {const q=both();put(q,14.4,14.2);q.run('time+=.3');slam(q);ok('② .3초 앞서 남은 조각은 그대로 둔다',names(q).join()==='작은 것,바닥',names(q));}
+  {const q=both();slam(q);q.run('time+=.3');put(q,14.4,14.2);ok('② .3초 뒤에 물린 자리에는 조각이 남는다',names(q).join()==='바닥,작은 것',names(q));}
+  {const q=both();put(q,18,14);slam(q);put(q,14,18);ok('② 떨어진 자리의 조각은 그대로다',names(q).sort().join()==='바닥,작은 것,작은 것',names(q));}
+  {const q=both();put(q,14.1,14);put(q,14.2,14);ok('② 물린 조각끼리는 예전 그대로다',names(q).length===2,names(q));}}
  {const q=world({store:{'storyworld.r1340.meleeHitFx':'{"on":false}'}});ok('② R1340 을 끈 설정은 그대로 지킨다',q.slam('dist02','swampmud','swamp')===null&&q.A.inspect().hits.length===0);}
  {const q=world();q.run("room=__room('dist02','swampmud','swamp')");for(let i=0;i<20;i++)q.run(`window.__STORYWORLD_MELEE_HITFX_R1340__.route({name:'늪의 뿔악마 군주'},'mob-swamp',${12+i},14,{k:1.3,rate:1.2})`);ok('② 한꺼번에 여덟까지만',q.A.inspect().hits.length===8,q.A.inspect().hits.length);q.run("room=__room('ep1b04','kitchen','domestic')");ok('② 지역이 바뀌면 앞 지역 것은 그리지 않는다',look(q).I.length===0);}
  /* 어느 지역에서나 똑같이 터지던 R98 꽃 모양 불꽃(sig-hit·contact)은, 땅이 대신 답한 그 한 방에서만 쉰다 */

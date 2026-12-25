@@ -1379,7 +1379,7 @@ jobs:
       - name: Check R1674 route devices in the built game (real engine in Node)
         run: node r96/qa/r1674/r1674-play-check.cjs
       - name: Check R1676 stacked effects never bury a living body
-        run: node r96/qa/r1676/r1676-cpu-check.cjs && node r96/qa/r1690/r1690-cpu-check.cjs && node r96/qa/r1693/r1693-cpu-check.cjs && node r96/qa/r1694/r1694-cpu-check.cjs && node r96/qa/r2079/r2079-cpu-check.cjs && node r96/qa/r1691/r1691-cpu-check.cjs
+        run: node r96/qa/r1676/r1676-cpu-check.cjs && node r96/qa/r1695/r1695-cpu-check.cjs && node r96/qa/r1690/r1690-cpu-check.cjs && node r96/qa/r1693/r1693-cpu-check.cjs && node r96/qa/r1694/r1694-cpu-check.cjs && node r96/qa/r2079/r2079-cpu-check.cjs && node r96/qa/r1691/r1691-cpu-check.cjs
       - name: Check R1677 dream episode groups, feel and device table
         run: node r96/qa/r1677/r1677-cpu-check.cjs && python3 r96/qa/r1677/r1677-art-check.py && node r96/qa/r1681/r1681-cpu-check.cjs && python3 r96/qa/r1681/r1681-art-check.py && node r96/qa/r1682/r1682-cpu-check.cjs && python3 r96/qa/r1682/r1682-art-check.py && python3 r96/qa/r1683/r1683-art-check.py && node r96/qa/r1684/r1684-cpu-check.cjs && python3 r96/qa/r1684/r1684-art-check.py && node r96/qa/r1685/r1685-cpu-check.cjs
       - name: Check R1677 dream groups, feel and devices in the built game (real engine in Node)

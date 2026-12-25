@@ -52,10 +52,12 @@ const REAL=Object.freeze({'assets/r163/pixelfx/r1340/SW-R1352-D05_melee_hit_ston
 function answer(r,e,x,y){if(!prefs.on||!r||r.skip||!r.o||!/stone/.test(String(r.name))||!fin(x+y))return r;const h=G(()=>room,null),m=matOf(h),raw=fin(r.o.k)?r.o.k:STONE_K,k=raw/STONE_K,big=Math.min(1.5,Math.pow(Math.max(1,fin(+e?.defScale)?e.defScale:1),.6))/* 큰 몸이 칠수록 크게 */;
  let name,size;if(m==='water'){name='mob-coast';size=k*WATER_K;}else if(m==='stone'){name=r.name;size=raw*STONE_SIZE;}else{if(!want(m)||!register(m)){stats.waiting++;return r;}name=nameOf(m);size=k*SIZE;}
  const row=G(()=>PX().meta()[name],null);if(!row||!image(DIR+row.file)){stats.waiting++;return r;}
- if(hitRoom!==h){hitRoom=h;hits.length=0;}sweep();if(hits.length>=HITS)hits.shift();
+ if(hitRoom!==h){hitRoom=h;hits.length=0;}sweep();for(let i=hits.length-1;i>=0;i--)if(hits[i].born!==undefined&&same(hits[i],x,y))hits.splice(i,1);if(hits.length>=HITS)hits.shift();
  hits.push({name,x,y,at:T(),rate:fin(r.o.rate)?r.o.rate:1,flip:!!r.o.flip,k:size*big,solid:!POWDER.includes(m)});stats.slams++;if(e&&!e.boss&&e.attack&&typeof e.attack==='object')took.add(e.attack);/* R98 의 꽃 불꽃이 이 한 방에서만 쉰다(보스는 그대로) */return{...r,skip:true};}
 /* R1684: 다른 파일이 고른 시트를 같은 방식으로(몸 뒤에 세워 방의 빛을 받게) 한 번 세운다. k = 시트 1px 이 영웅 키의 몇 배인가, lift = 발에서 띄운 높이(영웅 키의 배수), from = 시작 칸 */
-function raise({row,path,x,y,k,lift=0,flip=false,solid=true,from=0}){if(!prefs.on||!row||!fin(x+y+k)||!image(path))return false;const h=G(()=>room,null);if(hitRoom!==h){hitRoom=h;hits.length=0;}sweep();if(hits.length>=HITS)hits.shift();hits.push({name:path,row,path,x,y,at:T()-from/(row.fps||15),rate:1,flip:!!flip,px:k,lift,solid});return true;}
+function raise({row,path,x,y,k,lift=0,flip=false,solid=true,from=0}){if(!prefs.on||!row||!fin(x+y+k)||!image(path))return false;const h=G(()=>room,null);if(hitRoom!==h){hitRoom=h;hits.length=0;}sweep();if(hits.some(q=>q.born===undefined&&same(q,x,y)))return false;if(hits.length>=HITS)hits.shift();hits.push({name:path,row,path,x,y,born:T(),at:T()-from/(row.fps||15),rate:1,flip:!!flip,px:k,lift,solid});return true;}
+/* 땅이 답한 그 순간(.2초 안) 그 발밑(두 칸 안)에는 작은 조각을 겹쳐 남기지 않는다: 여럿이 한꺼번에 칠 때 두 겹으로 튀어 영웅의 발을 덮었다. born = raise 로 남긴 조각만 갖는 때 */
+const same=(q,x,y)=>Math.abs(T()-(q.born??q.at))<.2&&Math.hypot(q.x-x,q.y-y)<2;
 const rowOf=h=>h.row||G(()=>PX().meta()[h.name],null),frameOf=(h,row)=>Math.floor((T()-h.at)*(row.fps||15)*h.rate);
 function sweep(){for(let i=hits.length-1;i>=0;i--){const row=rowOf(hits[i]),f=row?frameOf(hits[i],row):-1;if(!(f>=0&&f<row.frames))hits.splice(i,1);}}
 /* 깊이 자리: 영웅과 두 칸 안의 살아 있는 몸 모두보다 카메라에서 먼 곳. 벽이 있으면 그 앞까지만 물러난다 */

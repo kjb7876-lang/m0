@@ -92984,8 +92984,8 @@
     },
     {
       "path": "body-read-r1676.js",
-      "bytes": 10901,
-      "sha256": "52f5a20a5023cd6833932ea1cfb4c548440f4075f9b4dbf030b1694fc033082c"
+      "bytes": 14062,
+      "sha256": "883cd1a5672f1364332210eae54e64e4bf5424fa969dc32f56d50ffc364b3040"
     },
     {
       "path": "boot-lean-r1038.js",
@@ -94399,8 +94399,8 @@
     },
     {
       "path": "ground-answer-r1682.js",
-      "bytes": 16276,
-      "sha256": "f2c1169f08b804d771dac73c9c656809695568532ed20930e2bcf412deb15fee"
+      "bytes": 16766,
+      "sha256": "1968f10376cfd66ca1ac0018e0b59b4282cbc957f695d22553a04d1b3394a263"
     },
     {
       "path": "ground-fringe-r452.js",
@@ -95319,8 +95319,8 @@
     },
     {
       "path": "mob-depth-r1689.js",
-      "bytes": 6518,
-      "sha256": "aa3de1ef918d28007e466e52601c1391a41466eae4c400c68d1db4ca7eaa26e2"
+      "bytes": 6786,
+      "sha256": "bf0b6a9d3d5ad2f2ea9cc01d26e86caa771c710d3941f1f60e05c98dc67f3194"
     },
     {
       "path": "mob-dim-rule-r1385.js",
@@ -97204,7 +97204,7 @@
     }
   ],
   "fileCount": 19440,
-  "totalBytes": 2648499209,
+  "totalBytes": 2648503128,
   "webHTMLSha256": "6680c297ae2934b6947fe1d96db8507c34e41a8298ea52a292b014972cf845a1",
   "largest": [
     {
