@@ -160,7 +160,7 @@ def blanket(kind,k=26):
         rid=_an(w,h,2.0*k,sd+5,.5,1.7,.9);H=.55*G(n,.3)+.55*G(rid,.12)+.12*n2;gk=.62
     elif kind=='dawn':
         base=np.array((160,157,177),'f4');shade=np.array((92,92,128),'f4');hi=np.array((214,204,208),'f4');p=(x-y)/math.sqrt(2);t=(x+y)/2;pc=.35*np.sin(t*.42)
-        two=np.clip((t-25)/4,0,1);b=np.maximum.reduce([sm01((1.25+.75*two+wob*.9-np.abs(p-pc-.02))/1.9)*(.74+.7*(n2-.4)),sm01((3.2+wob-np.hypot(x-14.2,y-8.8))/2.6)*.95,sm01((1.3+wob*.7-seg(14.2,9.0,14.2,14.2))/1.4)*.6,sm01((1.4+wob*.7-np.hypot(x-lane38(26.6,6.4)[0],y-lane38(26.6,6.4)[1]))/1.5)*.6])
+        two=np.clip((t-25)/4,0,1);b=np.maximum.reduce([sm01((1.25+.75*two+wob*.9-np.abs(p-pc-.02))/1.9)*(.74+.7*(n2-.4)),sm01((3.2+wob-np.hypot(x-13.4,y-6.8))/2.6)*.95,sm01((1.3+wob*.7-seg(13.4,6.8,14.2,14.2))/1.4)*.6,sm01((1.4+wob*.7-np.hypot(x-lane38(26.6,6.4)[0],y-lane38(26.6,6.4)[1]))/1.5)*.6])
         rid=_an(w,h,3.0*k,sd+5,-.785,2.6,.8);H=.9*G(rid,.35)+.35*G(n,.4)+.03*n2;gk=.80
     else:
         base=np.array((142,168,176),'f4');shade=np.array((66,98,116),'f4');hi=np.array((214,232,236),'f4');p=(x-y)/math.sqrt(2);t=(x+y)/2;tk=np.abs(np.abs(p-.10*np.sin((t-9)/8*6.2832))-2.15)
