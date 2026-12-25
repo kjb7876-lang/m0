@@ -78,7 +78,12 @@ function echoes(cmds,classify,t){let any=false;for(let i=0;i<cmds.length&&!any;i
   /* 분신이 막 나타난 장면은 바로, 그 뒤로는 툭 바뀌지 않게 따라간다 */
   const s=veil.get(b.e);if(s&&t>=s.t&&t-s.t<ECHO_GAP){const d=ECHO_RATE*(t-s.t);k=Math.max(s.k-d,Math.min(s.k+d,k));}veil.set(b.e,{k,t});if(k>.995)continue;veiled++;for(const {f,part} of L)f.k=Math.min(f.k,1-(1-k)*part);}
  let n=0;for(const f of F)if(f.k<.995){f.c.style={...f.c.style,globalAlpha:f.a*f.k};n++;}return n;}
-function limitAll(cmds,o={}){const n=limit(cmds,o);if(!on||!Array.isArray(cmds))return n;try{return n+echoes(cmds,typeof o.classify==='function'?o.classify:()=>null,fin(o.t)?o.t:0);}catch(e){fail(e);return n;}}
+/* R1614(환도 묵월 심사 권고) 날아가는 그림이 몸을 벗어나는 순간 한 장면에 툭 진해지던 것: owner.r1614rise 를 단 그림만, 위 규칙들이 남긴 몫 k 가 초당 RISE 씩 되살아난다(절반에서 끝까지 .1초).
+ *  옅어지는 것은 바로, 규칙이 정한 값은 넘지 않는다. r1614rise 는 그림마다 하나씩 두는 기억: want = 그린 쪽이 바란 불투명도, k·t = 지난 장면의 몫과 시각. 이 표시가 없는 그림은 손대지 않는다. */
+const RISE=5,RISE_GAP=.3;
+function rise(cmds,t){let n=0,X=0;for(let i=0;i<cmds.length;i++){const c=cmds[i],s=c?.owner?.r1614rise;if(!s||!c.style)continue;const want=Math.min(X||(X=level()),fin(s.want)?s.want:1),a=fin(c.style.globalAlpha)?c.style.globalAlpha:1;if(!(want>.02))continue;
+  let k=Math.min(1,a/want);if(t>=s.t&&t-s.t<RISE_GAP)k=Math.min(k,s.k+RISE*(t-s.t));s.k=k;s.t=t;if(a>want*k+1e-9){c.style={...c.style,globalAlpha:want*k};n++;}}return n;}
+function limitAll(cmds,o={}){const n=limit(cmds,o);if(!on||!Array.isArray(cmds))return n;const t=fin(o.t)?o.t:0;try{return n+echoes(cmds,typeof o.classify==='function'?o.classify:()=>null,t)+rise(cmds,t);}catch(e){fail(e);return n;}}
 // 옅은 몸: 몸 그림의 평균 밝기가 .5 를 넘는 몹(옆걸음 시트 355장을 재어 고름, 보통은 .29). 엔진의 1.8배 번쩍임이 걸리면 새하얗게 타서 글씨·먹선이 사라지므로 hit-impact-r1553 이 그리는 동안만 그 번쩍임을 뺀다
 const PALE=['백의 구속자','제출되지 못한 문장','아르벨리아를 묶은 변조 명령','중립초원 슬라임','칠판을 벗어난 글씨','종이 형상','격리실 감염 의료인','장미이슬 슬라임','백색 정장의 호텔 그룹 회장','종이 왕','병원 심부의 집도의','SUPER EGO 절개결정','눈보라 속 여우 악마','보라검천사'],known=new Map();
 function pale(e){const n=e?.name;if(!on||typeof n!=='string'||!n)return false;let v=known.get(n);if(v===undefined){if(known.size>500)known.clear();known.set(n,v=PALE.some(p=>n===p||n.startsWith(p+' ')));}return v;}/* 우두머리·증원은 이름 뒤에 붙는다 */

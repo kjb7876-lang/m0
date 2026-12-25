@@ -18944,7 +18944,6 @@
     "assets/r1620/decal/xe_myshade1.webp",
     "assets/r1620/decal/xe_myshade2.webp",
     "assets/r1620/decal/xe_onesteps.webp",
-    "assets/r1620/decal/xe_railcross.webp",
     "assets/r1620/decal/xe_relicpool.webp",
     "assets/r1620/decal/xe_seatring.webp",
     "assets/r1620/decal/xe_shards.webp",
@@ -18955,7 +18954,6 @@
     "assets/r1620/decal/xe_trackbend.webp",
     "assets/r1620/decal/xe_tracks.webp",
     "assets/r1620/decal/xe_twosteps.webp",
-    "assets/r1620/decal/xe_waitring.webp",
     "assets/r1620/decal/xe_whitenews.webp",
     "assets/r1620/decal/xe_whitenews1.webp",
     "assets/r1620/tiles/blackforge.webp",
@@ -19218,7 +19216,12 @@
     "assets/r1837/s06-command-wire/walk_down4.webp",
     "assets/r1837/s06-command-wire/walk_side6.webp",
     "assets/r1837/s06-command-wire/walk_up4.webp",
-    "samong-art-r1837-data.js"
+    "samong-art-r1837-data.js",
+    "assets/r1620/decal/xe_railcross2.webp",
+    "assets/r1620/decal/xe_waitring2.webp",
+    "hero-aim-r2340.js",
+    "assets/r1600/soul-flame.webp",
+    "tower-boss3d-r2490.js"
   ],
   "mediaPaths": [
     "assets/final42-r88/effects/081/atlas.png",
@@ -20293,5 +20296,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "221188d301b464aa503666f8ba8edc33b4bd210f418821d4314349616875f249"
+  "runtimeManifestSHA256": "7b2ac3ddfa3f8e653f9830f56727bb57bc635db20c21752bd8165e7e22c7502a"
 }
