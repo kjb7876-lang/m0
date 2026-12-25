@@ -35029,8 +35029,8 @@
     },
     {
       "path": "assets/r1620/atlas/reset135.webp",
-      "bytes": 58692,
-      "sha256": "50d2ac14a3a7dbfd03bbf4ebb89e440f72713c50c035cdc29e7120d1bbb10f3c"
+      "bytes": 60958,
+      "sha256": "f6e4e5d17a5b20c393251ed617c19afe7db394d4fe8478ce2ca7512ea73c5808"
     },
     {
       "path": "assets/r1620/atlas/reset136.webp",
@@ -96109,7 +96109,7 @@
     }
   ],
   "fileCount": 19221,
-  "totalBytes": 2579985551,
+  "totalBytes": 2579987817,
   "webHTMLSha256": "74f59c5ba5321cfea7e297e42084033019c54dbf9316011a1b925fd5184f488e",
   "largest": [
     {
