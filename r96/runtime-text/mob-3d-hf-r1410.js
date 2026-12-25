@@ -616,13 +616,15 @@ STRIKE.ashMoth=.5;
 STRIKE.eggKeeper=.5;STRIKE.memoryCarrier=.5;STRIKE.ramDemon=.5;STRIKE.scentTracker=.5;STRIKE.clothWatcher=.5;STRIKE.vialCarrier=.5;STRIKE.ruinCore=.5;STRIKE.sentryAngel=.5;STRIKE.sealHeap=.5;for(const id in NEW3D)STRIKE[id]=NEW3D[id].strike??.5;
 // R1801: 옛 3D 를 대신하는 몹(위 표, R1791~)은 2D/3D 단추로만 켠다. 늘 3D 인 지역(R1326: ep1b01~08)에서도 단추를 안 고른 자동 검사 화면은 예전 모델 하나만 그린다(둘이 겹치지 않게).
 const swapped=kid=>Object.hasOwn(STRIKE,kid);
-function strikeTime(i,e,d,s,dt){const hit=d*s,num=v=>typeof v==='number'&&Number.isFinite(v),A=e?.attack,a=A&&!A.storyWorldPose5&&num(A.elapsed)?A:null,rw=Number(e?.rangedWindup)||0,q=a?null:shotR1210(e,i.kind);let t;
- if(a){const sh=a.shape154||e.combatProfile?.attackShape||{},W=Math.max(.05,num(a.castWindup150)?a.castWindup150:num(sh.windup)?sh.windup:.45),rest=Math.max(.05,(num(sh.active)?sh.active:.15)+(num(sh.recovery)?sh.recovery:.35)),el=Math.max(0,a.elapsed);
+function strikeTime(i,e,d,s,dt){const hit=d*s,num=v=>typeof v==='number'&&Number.isFinite(v),A=e?.attack,a=A&&!A.storyWorldPose5&&num(A.elapsed)?A:null,rw=Number(e?.rangedWindup)||0,q=a?null:shotR1210(e,i.kind);let t;i.strikeLeft=NaN;/* R2550: 닿기까지 남은 초와 준비 시간(strikeWind) */
+ if(a){const sh=a.shape154||e.combatProfile?.attackShape||{},W=Math.max(.05,num(a.castWindup150)?a.castWindup150:num(sh.windup)?sh.windup:.45),rest=Math.max(.05,(num(sh.active)?sh.active:.15)+(num(sh.recovery)?sh.recovery:.35)),el=Math.max(0,a.elapsed);i.strikeLeft=W-el;i.strikeWind=W;
   t=el<W?hit*el/W:hit+(el-W)*Math.max(1,(d-hit)/rest);}
- else if(q&&typeof time==='number'&&num(q.t0)){const el=Math.max(0,time-q.t0),W=Math.max(.05,num(q.windup)?q.windup:.6);t=q.mode==='windup'?hit*Math.min(1,el/W):hit+el;}// 멀리서 쏘기(R1210): 준비가 끝나 쏘는 순간에 닿는다
- else if(rw>0){const from=rw>(i.strikeRw||0)+1e-3?0:Math.min(i.strikeT||0,hit);t=Math.max(from,hit-rw);if(rw<=.12&&typeof time==='number')i.shotUntil=time+rw+SHOT_HOLD;else i.shotUntil=0;}// 남은 준비 시간이 0 이 되는 순간에 닿는다
+ else if(q&&typeof time==='number'&&num(q.t0)){const el=Math.max(0,time-q.t0),W=Math.max(.05,num(q.windup)?q.windup:.6);i.strikeLeft=q.mode==='windup'?Math.max(0,W-el):-el;i.strikeWind=W;t=q.mode==='windup'?hit*Math.min(1,el/W):hit+el;}// 멀리서 쏘기(R1210): 준비가 끝나 쏘는 순간에 닿는다
+ else if(rw>0){if(!(i.strikeRw>0)||rw>i.strikeRw+1e-3)i.strikeWind=rw;i.strikeLeft=rw;const from=rw>(i.strikeRw||0)+1e-3?0:Math.min(i.strikeT||0,hit);t=Math.max(from,hit-rw);if(rw<=.12&&typeof time==='number')i.shotUntil=time+rw+SHOT_HOLD;else i.shotUntil=0;}// 남은 준비 시간이 0 이 되는 순간에 닿는다
  else t=((i.strikeT||0)+(num(dt)?dt:0))%(d+.25);
  if(a||q||rw>0)i.shot=!a;i.strikeRw=a?0:rw;return i.strikeT=Math.max(0,Math.min(d*.999,t));}
+// R2550: 공격 박자(겨눔을 빨리 보이고 버티다 짧게 휘두름). 파일이 없으면 예전 시각 그대로. 닿는 순간은 같다
+const paced=(i,t,d)=>window.__STORYWORLD_MOB_MOTION_R2550__?.strike?.(t,d,STRIKE[i.kind],i.strikeLeft,i.strikeWind)??t;
 // R1791: 2D 원화는 눈높이(약 18도)로 그려졌는데 게임 카메라는 35도 위라, 덩치 낮은 몹은 등만 보이고 다리·얼굴이 숨는다.
 //  표에 적은 몹은 세로를 cos(눈)/cos(카메라)배, 카메라 쪽 깊이를 sin(눈)/sin(카메라)배로 바꿔 낮은 눈높이로 본 모습이 되게 한다(발은 땅에, 화면 가로 그대로).
 const EYE={rootTracker:18};
@@ -666,7 +668,7 @@ function animate(i,e,dead,t,alpha){
  for(const [k,A] of Object.entries(i.actions)){const w=(i.w[k]||0)/total;A.a.enabled=w>1e-3;A.a.setEffectiveWeight(w);
   if(LOOP.has(k)){if(A.a.enabled)A.a.time=(A.a.time+dt*(k==='walk'?speed:1))%A.clip.duration;}
   else if(k===pose){const d=A.clip.duration;
-   const tt=k==='death'&&e?.deadAt!=null?Math.max(0,t-Number(e.deadAt)):k==='attack'?(STRIKE[i.kind]?strikeTime(i,e,d,STRIKE[i.kind],dt):i.poseT%(d+.25)):i.poseT;A.a.time=Math.min(d*.999,tt);}}
+   const tt=k==='death'&&e?.deadAt!=null?Math.max(0,t-Number(e.deadAt)):k==='attack'?(STRIKE[i.kind]?paced(i,strikeTime(i,e,d,STRIKE[i.kind],dt),d):i.poseT%(d+.25)):i.poseT;A.a.time=Math.min(d*.999,tt);}}
  if(i.card)artCard(i,pose);
  window.__STORYWORLD_WALK_PACE_R2380__?.flinch?.(i,pose,t);
  if(!window.__STORYWORLD_MOB3D_STYLE_R1325__?.hold?.(i,t))i.mixer.update(0);
