@@ -499,7 +499,7 @@ function bodyShift(bones){const at=re=>(bones||[]).find(b=>re.test(String(b.name
  return b&&fin(b.x)&&fin(b.z)&&Math.hypot(b.x,b.z)<1.2?{x:-b.x,z:-b.z}:null;
 }
 function centreBody(T,a){const v=new T.Vector3(),L=[];a.obj.updateMatrixWorld(true);a.inner.traverse(o=>{if(o.isBone){o.getWorldPosition(v);L.push({name:o.name,x:v.x,z:v.z});}});const s=bodyShift(L);if(s){a.inner.position.x+=s.x;a.inner.position.z+=s.z;a.obj.updateMatrixWorld(true);}return s;}
-function actor(T,gltf,h,names){const wrap=new T.Group(),inner=gltf.scene;wrap.add(inner);fitHeight(T,inner,h);inner.traverse(o=>{if(o.isMesh){o.frustumCulled=false;o.userData.r1487=true;}});
+function actor(T,gltf,h,names){if(gltf.r2490===true)return gltf.actor({h,boss:()=>R.B,hero:()=>R.H});/* 새 3D 보스(R2490)는 제 몸을 스스로 세운다 */const wrap=new T.Group(),inner=gltf.scene;wrap.add(inner);fitHeight(T,inner,h);inner.traverse(o=>{if(o.isMesh){o.frustumCulled=false;o.userData.r1487=true;}});
  const mixer=new T.AnimationMixer(inner),acts={};for(const c of gltf.animations||[]){acts[c.name]=mixer.clipAction(c);}
  const pick=re=>Object.keys(acts).find(k=>re.test(k));const map={};for(const [k,re] of Object.entries(names)){const n=typeof re==='string'?(acts[re]?re:null):pick(re);if(n)map[k]=acts[n];}return {obj:wrap,inner,mixer,acts:map,cur:null};}
 function play(a,name,opt={}){if(!a||!a.acts[name])return 0;const act=a.acts[name];if(a.cur===act&&!opt.restart)return act.getClip().duration;
@@ -533,7 +533,7 @@ async function ensureScene(r){const want={r,room:G(()=>room,null),hero:G(()=>her
  if(R.scene!==scene)return false;
  if(!heroG)throw Error('영웅 모델을 읽지 못함');
  const hid=R.heroFallback===id?'hwando':id,hm=HM(),an=hm?hm.pure.ATTACK[hid]:null;if(hm)hm.dress(T,heroG.scene,hid);const hero=actor(T,heroG,SIZE.hero,{idle:/^idle$/i,walk:/^walk/i,attack:an&&(heroG.animations||[]).some(c=>c.name===an)?an:/^attack/i});hero.T=T;hero.shift=centreBody(T,hero);scene.add(hero.obj);if(hm)hm.arm(T,heroG.scene,hid);
- const nb=bossG.r2490===true,boss=nb?bossG.actor({h:bossHeight(R.spec),boss:()=>R.B,hero:()=>R.H}):actor(T,bossG,bossHeight(R.spec),clipMap((bossG.animations||[]).map(c=>c.name)));boss.T=T;if(nb)scene.add(bossG.scene);else{boss.fx=applyBossFx(T,boss.obj);boss.rim=applyRim(T,boss.obj);}scene.add(boss.obj);
+ const nb=bossG.r2490===true;const boss=actor(T,bossG,bossHeight(R.spec),clipMap((bossG.animations||[]).map(c=>c.name)));boss.T=T;if(nb)scene.add(bossG.scene);else{boss.fx=applyBossFx(T,boss.obj);boss.rim=applyRim(T,boss.obj);}scene.add(boss.obj);
  try{MO().prep(T,hero,'hero',{h:SIZE.hero});if(!nb)MO().prep(T,boss,'boss',{h:bossHeight(R.spec)});/* 새 보스는 걸음·예고 맞춤·피격 반동을 제 동작(R1590)이 한다 */}catch(e){fail(e);}
  // 보스 그림자 대신 발밑 어둠(코드 원판 — 접촉 그림자 대용, 바닥 위 아주 옅게)
  for(const [k,t] of texs){if(!t)continue;const def=/^x:/.test(k)&&R.hfPure?Object.assign({r1511:true,role:'air',base:.95,size:2,add:true},R.hfPure.SHEETS[k.slice(2)]):TW.SFX_DEF[k]||null;R.tex.set(k,{tex:t,def});}
