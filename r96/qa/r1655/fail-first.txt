@@ -1,0 +1,28 @@
+FAIL 마을에도 줄이 있다 null
+FAIL 방으로 찾아도 같은 줄 
+FAIL 65% 가 되면 하나 나온다 null
+FAIL 화살표가 물건을 가리킨다 {"revision":"R1670-gimmick-nav-1","enabled":true,"installed":true,"goals":[],"stats":{"sets":0,"walks":0,"uses":0,"gaveUp":0,"yields":0,"errors":0},"lastError":null}
+FAIL 30% 에서 두 번째 
+FAIL 물건 
+FAIL 물건 
+FAIL 물건 
+FAIL 움직임 줄이기에서도 풀 수 있다 
+FAIL 장승이 서 있으면 그쪽으로 한 가닥 더 [[[0,290.7],[68,341.7]],[[0,290.7],[-102,290.7]]]
+FAIL 실 끝은 장승의 몸(발보다 위)에 닿는다 [[[0,290.7],[68,341.7]],[[0,290.7],[-102,290.7]]]
+FAIL 끊긴 3초 동안에는 실이 없다 2
+FAIL 물건 
+FAIL 배포 검사에 이 파일이 있다 
+{"pass":false,"checks":36,"failed":14}
+FAIL 배포 목록에 그림이 있고 해시가 같다 "assets/r1640/strungpost.webp"
+FAIL 조형물 바로 앞뒤나 1.6칸 안에는 놓지 않는다 [24,24,[["last302","__STORYWORLD_STORY_SET_R1740__",0.4,0.3,0.5],["last302","__STORYWORLD_STORY_SET_R1740__",1.2,1.2,1.7],["last302","__STORYWORLD_STORY_SET_R1740__",-1.2,-1,1.56],["last302","__STORYWORLD_STORY_SET_R1740__",2.4,2,3.12],["last302","__STORYWORLD_SAMONG_SET_R1620__",0.4,0.3,0.5]]]
+FAIL boss-gimmick-data-r1640.js 배포 사본이 원본과 같다 
+{"pass":false,"checks":59,"failed":3}
+
+## 밑동이 바닥 속으로 잘리던 것(12-25) — 고치기 전
+FAIL 선 그림은 발 줄에서 끝난다 [312.0993519198063,278.8542846605825]
+FAIL 발 줄 아래쪽은 바닥에 눕힌다 
+{"pass":false,"checks":62,"failed":2}
+
+## 그림자가 네모나게 비던 것(12-25) — 고치기 전
+FAIL 그림자는 선 그림보다 먼저 그린다 [0]
+{"pass":false,"checks":70,"failed":1}
