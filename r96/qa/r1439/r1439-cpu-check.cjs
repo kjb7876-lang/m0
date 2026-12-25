@@ -30,8 +30,8 @@ for(const [nm,patch] of [['공격',{attack:{elapsed:0}}],['시전',{state:'cast'
  for(let i=0;i<12;i++)frame(E,e,1/30,0,()=>[img('a/b.webp')]);ok('④ 걷다 멈추면 .4초 안에 흔들림 0',a1>.5&&e.r1439Sway===0,{a1,a2:e.r1439Sway});
  const E2=env(),e2={x:0,y:0,hp:10};let amp=0;for(let i=0;i<60;i++){frame(E2,e2,1/30,.2,()=>[img('a/b.webp')]);amp=Math.max(amp,e2.r1439Sway||0);}ok('④ 초당 .2칸 밀림은 걷기 아님(문턱 .25)',amp===0,{amp});
  const E3=env(),e3={x:0,y:0,hp:10};let n=0;for(let i=0;i<40;i++){frame(E3,e3,1/30,0,()=>[img('a/b.webp')]);if(i===20)e3.x+=5;n=Math.max(n,e3.r1439Sway||0);}ok('④ 순간이동(한 프레임 2칸 넘게)은 걷기 아님',n===0,{n});}
-// ⑤ 맘몬 지역은 꺼짐, 설정 끄기
-{const E=env('ep1b06'),e={x:0,y:0,hp:10};let amp=0;for(let i=0;i<40;i++){frame(E,e,1/30,1.4,()=>[img('a/b.webp')]);amp=Math.max(amp,e.r1439Sway||0);}ok('⑤ 맘몬 지역(ep1b06)은 손대지 않음',amp===0);
+// ⑤ 맘몬 지역도 켜짐(R2183 사용자 12-24), 설정 끄기
+{const E=env('ep1b06'),e={x:0,y:0,hp:10};let amp=0;for(let i=0;i<40;i++){frame(E,e,1/30,1.4,()=>[img('a/b.webp')]);amp=Math.max(amp,e.r1439Sway||0);}ok('⑤ 맘몬 지역(ep1b06)도 걸음 흔들림이 있음',amp>.5,{amp});
  const E2=env(),e2={x:0,y:0,hp:10};E2.API.set({on:false});let a2=0;for(let i=0;i<40;i++){frame(E2,e2,1/30,1.4,()=>[img('a/b.webp')]);a2=Math.max(a2,e2.r1439Sway||0);}ok('⑤ 끄면 흔들림 없음·wants false',a2===0&&E2.API.wants(e2)===false);}
 // ⑥ 발 고정·크기 한도: 흔들림 중 발 줄은 키의 4% 안, 키는 ±4% 안, 값 유한
 {const E=env(),e={x:0,y:0,hp:10};let maxFoot=0,maxH=0,finite=true;
@@ -57,13 +57,13 @@ for(const [nm,patch] of [['공격',{attack:{elapsed:0}}],['시전',{state:'cast'
  const E2=env(),e2={x:0,y:0,hp:10};for(let i=0;i<20;i++)frame(E2,e2,1/30,1.4,()=>[img('a/s2.webp',100,100,40,80,[(i%2)*256,0,256,256])]);
  let a2=0;for(let i=0;i<180;i++){frame(E2,e2,1/30,1.4,()=>[img('a/s2.webp',100,100,40,80,[0,0,256,256])]);a2=e2.r1439Sway||0;}
  ok('②d 경계: 다른 칸을 본 지 4초 넘게 지나 한 칸으로 미끄러지면 흔들림',a2>.5,{a2});}
-// ⑨ 3D 걷기 클립 표시: 실제로 움직이면(상태가 idle 이어도) r1439Moving, 멈추면 .15초 뒤 꺼짐, 공격 중·맘몬 지역은 false
+// ⑨ 3D 걷기 클립 표시: 실제로 움직이면(상태가 idle 이어도) r1439Moving, 멈추면 .15초 뒤 꺼짐, 공격 중은 false(맘몬 지역 예외는 R2183 에서 없앰)
 {const E=env(),e={x:0,y:0,hp:10,state:'idle'};let on=0;for(let i=0;i<10;i++){frame(E,e,1/30,1.4,()=>[img('a/b.webp')]);if(e.r1439Moving===true)on++;}
  ok('⑨ 상태 idle 로 움직여도 r1439Moving true',on>=9,{on});
  for(let i=0;i<3;i++)frame(E,e,1/30,0,()=>[img('a/b.webp')]);const mid=e.r1439Moving;for(let i=0;i<5;i++)frame(E,e,1/30,0,()=>[img('a/b.webp')]);
  ok('⑨ 멈춘 뒤 .1초는 유지, .25초 뒤 false',mid===true&&e.r1439Moving===false,{mid,end:e.r1439Moving});
  const E2=env(),e2={x:0,y:0,hp:10,attack:{elapsed:0}};for(let i=0;i<10;i++)frame(E2,e2,1/30,1.4,()=>[img('a/b.webp')]);ok('⑨ 공격 중엔 false',e2.r1439Moving===false);
- const E3=env('ep1b06b'),e3={x:0,y:0,hp:10};for(let i=0;i<10;i++)frame(E3,e3,1/30,1.4,()=>[img('a/b.webp')]);ok('⑨ 맘몬 지역은 false',e3.r1439Moving===false);
+ const E3=env('ep1b06b'),e3={x:0,y:0,hp:10};for(let i=0;i<10;i++)frame(E3,e3,1/30,1.4,()=>[img('a/b.webp')]);ok('⑨ 맘몬 지역도 true',e3.r1439Moving===true);
  const E4=env(),e4={x:0,y:0,hp:10};for(let i=0;i<10;i++){E4.ctx.time+=1/30;e4.x+=1.4/30;E4.API.post(e4,[],0);}ok('⑨ 몸 그림이 없어도(3D 로만 그림) 표시는 남김',e4.r1439Moving===true);}
 {const files=fs.readdirSync(path.join(R,'client-source')).filter(f=>/^mob-3d-.*\.js$/.test(f));let n=0,old=0;
  for(const f of files){const t=rd('client-source/'+f);n+=(t.match(/&&e\.state!=='idle'\|\|e\.r1439Moving===true\)/g)||[]).length;old+=(t.match(/const mv=e&&\(e\.moving===true\|\|Math\.hypot\(Number\(e\.moveDX\)\|\|0,Number\(e\.moveDY\)\|\|0\)>1e-4\)&&e\.state!=='idle';/g)||[]).length;}

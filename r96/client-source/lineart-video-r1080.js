@@ -8,6 +8,7 @@
 //  · 그림은 이 파일의 코드가 선으로 그린다(새 그림 파일·영상 파일 없음). 무대·인물·도구는 lineart-cine-r880 과 장면 도우미(r881)를 그대로 쓴다.
 //    새 글·새 설정은 없다. 인물은 얼굴 없는 선 인형, 십자로 읽히는 모양은 쓰지 않는다(후광은 고리, 섬광은 홀수 갈래).
 //  · 원본 영상 파일은 그대로 남는다. 끄면 원래 영상이 보인다: localStorage['storyworld.r1080.lineartVideo']='{"on":false}' 또는 API set({on:false}).
+//  · 오프닝 한 편은 2026-12-24 사용자 결정으로 책 영상이 그대로 보인다(first-tale-r2067.js 의 book()).
 //  · 영상이 못 뜨면(파일·코덱 오류) 영상 모듈의 원래 대비책대로 간다. 그리다 오류가 나면 선 그림을 걷고 영상을 다시 보인다.
 //  · '흔들림 줄이기'면 가벼운 방식(선 떨림·카메라 흔들림 없음). 느리면 선 떨림 필터를 스스로 끈다. 숫자는 모두 clamp.
 (()=>{'use strict';
@@ -272,7 +273,8 @@ const reduced=()=>{try{if(typeof settings!=='undefined'&&settings&&'reducedMotio
 function css(){try{if(document.getElementById('r1080Css'))return;const s=document.createElement('style');s.id='r1080Css';
  s.textContent='.r1080on>video{opacity:0!important}svg.r1080{position:absolute;left:0;top:0;width:100%;height:100%;display:block;pointer-events:none}svg.r1080 .pp{fill:var(--paper)}'
  +'#r1080p{position:fixed;inset:0;z-index:2147482000;background:#030304;overflow:hidden}';(document.head||document.body).appendChild(s);}catch(e){fail(e);}}
-function clipFor(root,video){const src=String(video?.currentSrc||video?.src||video?.getAttribute?.('src')||'');for(const c of CLIPS.values())if(c.root===root.id&&src.includes(c.match))return c;return null;}
+function clipFor(root,video){const src=String(video?.currentSrc||video?.src||video?.getAttribute?.('src')||'');let book=false;try{book=window.__STORYWORLD_FIRST_TALE_R2067__?.book?.()===true;}catch(_){}/* 오프닝만 사용자가 만든 책 영상 그대로(사용자 2026-12-24) */
+ for(const c of CLIPS.values())if(c.root===root.id&&src.includes(c.match))return book&&c.id==='opening'?null:c;return null;}
 function build(o){o.k=A.stage(o.svg,o.def,o.lite);o.draw=o.def.build(o.k);o.simT=0;o.draw(0,1/60);o.k.applyCam(0);o.k.fade.setAttribute('opacity','1');try{INKOF()?.dress?.(o.svg,o.root);}catch(_){}}
 function advance(o,t){t=clamp(num(t),0,o.def.D);if(t<o.simT-1e-6){build(o);stats.rebuilt++;}let guard=0;
  while(o.simT<t-1e-6&&guard++<2000){const dt=Math.min(1/30,t-o.simT);o.simT+=dt;o.draw(o.simT,dt);}

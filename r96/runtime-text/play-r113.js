@@ -171,10 +171,13 @@ function onPop(b,x,y){if(typeof b.r114OnPop==='function')try{b.r114OnPop(x,y);}c
 
 // ---- ③ 조형물 접지(three 기록기) -------------------------------------------------------------------
 const bottoms=new Map();let scanBudget=0,scanCanvas=null;
+const AHEAD=()=>window.__STORYWORLD_DECODE_AHEAD_R1714__,canRead=im=>{const A=AHEAD();return !A?.ready||A.ready(im);},readTo=(g,...a)=>{const A=AHEAD();if(A?.read)A.read(g,...a);else g.drawImage(...a);};/* R1718: 아직 안 풀린 그림은 뒤에서 풀릴 때까지 '아직 모름'으로 지나간다 */
 // 그림 발자국: 아래에서부터 불투명 픽셀이 충분한 첫 줄(f, 0~1)과 그 근처 줄들의 가로 범위(가운데 cx·너비 w, 0~1).
-function footprintOf(image,sr,fixed){const key=fixed||(image.src||image.__r113id||(image.__r113id='c'+Math.random()))+'#'+sr.join(',');if(bottoms.has(key))return bottoms.get(key);if(scanBudget<=0)return null;scanBudget--;let out=null;
+/* R2086: 색만 다른 사본(엔진 색 보정 상자)은 모양이 원본과 같다 → 원본으로 잰다. 사본은 그래픽 카드에 있어 도로 읽어 오는 데 한 번에 4ms(최대 0.2초)였다 */
+const originOf=im=>{try{return window.__STORYWORLD_ALPHA_BOX_R1172__?.origin?.(im)||im;}catch(_){return im;}};
+function footprintOf(image,sr,fixed){image=originOf(image);const key=fixed||(image.src||image.__r113id||(image.__r113id='c'+Math.random()))+'#'+sr.join(',');if(bottoms.has(key))return bottoms.get(key);if(scanBudget<=0||!canRead(image))return null;scanBudget--;let out=null;
  try{const[sx,sy,sw,sh]=sr;if(sw>3&&sh>3){const W=64,H=Math.max(8,Math.min(192,Math.round(64*sh/sw)));scanCanvas??=document.createElement('canvas');scanCanvas.width=W;scanCanvas.height=H;
-  const c=scanCanvas.getContext('2d',{willReadFrequently:true});c.clearRect(0,0,W,H);c.drawImage(image,sx,sy,sw,sh,0,0,W,H);const d=c.getImageData(0,0,W,H).data,need=Math.max(2,Math.round(W*.05)),rows=[];let fy=-1;
+  const c=scanCanvas.getContext('2d',{willReadFrequently:true});c.clearRect(0,0,W,H);readTo(c,image,sx,sy,sw,sh,0,0,W,H);const d=c.getImageData(0,0,W,H).data,need=Math.max(2,Math.round(W*.05)),rows=[];let fy=-1;
   for(let y=H-1;y>=Math.floor(H*.35);y--){let n=0;for(let x=0;x<W;x++)if(d[(y*W+x)*4+3]>90)n++;if(n>=need){fy=y;break;}}
   for(let y=0;y<H;y++){let n=0;for(let x=0;x<W;x++)if(d[(y*W+x)*4+3]>90)n++;rows.push(n/W);}
   if(fy>=0){let lo=W,hi=-1;const y0=Math.max(0,fy-Math.max(3,Math.round(H*.2)));for(let y=y0;y<=fy;y++)for(let x=0;x<W;x++)if(d[(y*W+x)*4+3]>90){if(x<lo)lo=x;if(x>hi)hi=x;}

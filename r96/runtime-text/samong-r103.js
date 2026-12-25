@@ -76,14 +76,21 @@
  const here=()=>live()&&!!stageRoom&&room===stageRoom&&zone===stageRoom.id&&layer==='DREAM';
 
  // ---- state --------------------------------------------------------------------------------
- const fresh=()=>({version:VERSION,active:false,ep:0,stage:'ascent',kills:0,serial:0,counted:[],seed:0,checkpoint:null,cleared:[],read:[],chests:[],started:false,done:false,returnTo:null,flashSaved:null,deaths:0,zone:null,zoneDone:[],zoneRead:[],zoneSolve:{}});
+ const fresh=()=>({version:VERSION,active:false,ep:0,stage:'ascent',kills:0,serial:0,counted:[],seed:0,checkpoint:null,cleared:[],read:[],chests:[],started:false,done:false,returnTo:null,flashSaved:null,deaths:0,zone:null,zoneDone:[],zoneRead:[],zoneSolve:{},grade:null});
  let S=fresh();
+ // R1735: 666 구역(B·D)의 중간보스·준보스·보스와 앞잡이 보스 가운데 이미 쓰러뜨린 것을 처치 수와 함께 남긴다. 처치 수만 이어지고 이 기록이 없어서,
+ //  처치 600 이 넘어 쓰러지거나 불러오면 잡은 열세 마리가 1초 안에 한꺼번에 되살아났다. 살려 둔 것은 세지 않으므로 다시 시작하면 그 수만큼 돌아온다.
+ function gradeNow(r){const x=r?.samongR103;if(!x?.zone)return null;const n=f=>r.enemies.filter(e=>living(e)&&f(e)).length;
+  return{z:x.zone,mid:Math.max(0,(x.r162Mid||0)-n(e=>e.samongMidR162)),sub:Math.max(0,(x.r170Sub||0)-n(e=>/:sb:/.test(e.id))),boss:!!x.r170Boss&&!n(e=>e.id===x.r170Boss),lead:!!x.leadId&&!n(e=>e.id===x.leadId)};}
+ // 옛 저장에는 기록이 없다: 지난 처치 수만큼은 이미 나와 쓰러진 것으로 보고, 보스는 알 수 없으니 다시 낸다.
+ function cleanGrade(v,zone,kills){if(!zone)return null;const g=v&&typeof v==='object'&&v.z===zone?v:{},n=(q,every)=>{const m=Math.min(6,Math.floor(kills/every));return Number.isFinite(q)?Math.max(0,Math.min(m,Math.floor(q))):m;};
+  return{z:zone,mid:n(g.mid,100),sub:n(g.sub,90),boss:g.boss===true,lead:g.lead===true};}
  function clean(v){if(!v||v.version!==VERSION)return fresh();const s=fresh();s.ep=Math.max(0,Math.min(EP.length-1,Math.floor(Number(v.ep)||0)));s.stage=STAGES.includes(v.stage)||v.stage==='explore'?v.stage:'ascent';if(s.ep===0)s.stage='ascent';s.kills=Math.max(0,Math.min(GOAL,Math.floor(Number(v.kills)||0)));s.serial=Math.max(0,Math.floor(Number(v.serial)||0));s.counted=Array.isArray(v.counted)?v.counted.filter(x=>typeof x==='string').slice(-160):[];s.seed=(Number(v.seed)>>>0)||0;s.checkpoint=v.checkpoint&&Number.isFinite(v.checkpoint.x)&&Number.isFinite(v.checkpoint.y)?{x:+v.checkpoint.x,y:+v.checkpoint.y}:null;s.cleared=Array.isArray(v.cleared)?v.cleared.filter(Number.isInteger).slice(0,64):[];s.read=Array.isArray(v.read)?v.read.filter(x=>typeof x==='string').slice(0,256):[];s.chests=Array.isArray(v.chests)?v.chests.filter(x=>typeof x==='string').slice(-512):[];s.started=v.started===true;s.active=v.active===true;s.done=v.done===true;s.returnTo=v.returnTo&&typeof v.returnTo.zone==='string'?{zone:v.returnTo.zone,layer:v.returnTo.layer==='STORY'?'STORY':'DREAM'}:null;s.flashSaved=typeof v.flashSaved==='boolean'?v.flashSaved:null;s.deaths=Math.max(0,Math.floor(Number(v.deaths)||0));
   // R115: 구역 진행. 구역이 생긴 장의 예전 저장(생존·미로·상승)은 지우지 않고 그 장의 구역으로 옮긴다.
   s.zone=typeof v.zone==='string'?v.zone:null;s.zoneDone=Array.isArray(v.zoneDone)?v.zoneDone.filter(x=>typeof x==='string').slice(-256):[];s.zoneRead=Array.isArray(v.zoneRead)?v.zoneRead.filter(x=>typeof x==='string').slice(-512):[];
   try{s.zoneSolve=v.zoneSolve&&typeof v.zoneSolve==='object'?JSON.parse(JSON.stringify(v.zoneSolve)):{};}catch{s.zoneSolve={};}
   const zl=zonesOf(s.ep);if(zl){if(!zl.some(z=>z.id===s.zone)){const m=ZN().migrate(EP[s.ep].key,s.stage);if(s.zone!==m){s.zone=m;s.kills=0;s.checkpoint=null;s.migratedR115=v.stage||true;}}s.stage=ZN().stageOf(zoneOf(s.zone));}else{const e=epOfZone(s.zone);if(e<0)s.zone=null;else{s.ep=e;s.stage=ZN().stageOf(zoneOf(s.zone));}}
-  return s;}
+  s.grade=cleanGrade(v.grade,s.zone,s.kills);return s;}
 
  // ---- seeded random -------------------------------------------------------------------------
  function rng(seed){let a=seed>>>0||1;return()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296;};}
@@ -157,7 +164,7 @@
  function buildRoom(i,stage,zid=null){const ep=EP[i],id=ep.host,l='DREAM',p={ep:i,stage},template=makeNative(id,l),layout=layoutFor(i,stage,zid),z=zoneOf(zid);
   const r={...template,id,layer:l,props:[],enemies:[],kills:0,engaged:false,cleared:false,finalizing:false,encounterStage:'samongR103',activeEncounter:null,fieldWaves6:[],fieldWaveIndex6:0,fieldWaveTotal6:0,fieldWaveCleared6:true,storyRosterIds6:[],defeatedActorIds:new Set(),exploration:layout,explorationGroups:[],worldR74:1,r75Decorated:true,worldCombatR78:true,worldEnvironmentR81:true,r99Trees:true,r40RosterApplied:true,persona:{...(template.persona||{}),phase:'none'},samongR103:{ep:p.ep,stage:p.stage,zone:z?z.id:null,portal:null,spawnAt:0,alive:0,bossUp:false,born:0}};
   const x=layout.samongR103;r.objective={x:(x.exit||x.centre||x.dais||layout.entry).x,y:(x.exit||x.centre||x.dais||layout.entry).y,path:regionById[ep.host]?.objectiveArt||template.objective?.path};
-  const key=z?z.id:sid(i,stage);r.samongR103.key=key;
+  const key=z?z.id:sid(i,stage);r.samongR103.key=key;{const g=z&&S.grade?.z===z.id?S.grade:null,q=r.samongR103;if(g){if(z.mode==='B'||z.mode==='D'){q.r162Mid=g.mid;q.r170Sub=g.sub;if(g.boss)q.r170Boss='done';}if(z.lead&&g.lead){q.leadId='done';q.leadAlive=0;}}}
   if(p.stage==='maze'){if(x.save)r.props.push(prop('save',x.save,{label:'기억의 등불 · 저장'}));x.chests.forEach((c,n)=>r.props.push(chest(key+':chest:'+n,c)));}
   if(p.stage==='ascent'){// Braziers line the climb so the way up reads at a glance.
    x.landings.forEach((q,n)=>{for(const s of[-1,1])r.props.push(prop('lamp',{x:q.x+s*2.4,y:q.y-s*2.4},{label:''}));});x.landings.forEach((q,n)=>{if(n===1)r.props.push(chest(key+':chest:0',{x:q.x+1.6,y:q.y-1.6}));});}
@@ -261,7 +268,8 @@
    if(dc<1.4){c.hp-=e.samongElite?66:6;c.leaks++;e.hp=0;e.deadRecorded=true;e.spawnState='dead';e.deadAt=time;e.samongR103Silent=true;try{window.__STORYWORLD_SAMONG_PLAY_R162__?.coreHit?.(core,c);}catch(_){}continue;}
    if(Math.hypot(player.x-e.x,player.y-e.y)<3.2)continue;const sp=Math.max(2.6,(e.speed||1)*1.05)*dt,nx=e.x+(core.x-e.x)/dc*sp,ny=e.y+(core.y-e.y)/dc*sp;
    if(!blocked(nx,ny,.25,r)){e.x=nx;e.y=ny;}else if(!blocked(nx,e.y,.25,r))e.x=nx;else if(!blocked(e.x,ny,.25,r))e.y=ny;e.homeX=e.x;e.homeY=e.y;e.moving=true;e.moveVX150=(core.x-e.x)/dc;e.moveVY150=(core.y-e.y)/dc;}
-  if(c.hp<=0){for(const e of r.enemies)if(living(e)&&e.samongSurvival){e.hp=0;e.deadRecorded=true;e.spawnState='dead';e.deadAt=time;e.samongR103Silent=true;}
+  if(c.hp<=0){for(const e of r.enemies)if(living(e)&&(e.samongSurvival||e.id===x.r170Boss)){e.hp=0;e.deadRecorded=true;e.spawnState='dead';e.deadAt=time;e.samongR103Silent=true;}
+   x.r162Mid=x.r170Sub=0;x.r170Boss=null;// R1735: '처음부터'(처치 0, 적 비움) — 우두머리도 처음부터 다시 나온다
    S.kills=0;c.hp=c.max;c.fails=(c.fails||0)+1;x.spawnAt=time+3;const at=L.entry||core;player.x=at.x;player.y=at.y;try{cam={x:player.x,y:player.y};}catch(_){}
    try{toast('정화의 코어가 무너졌습니다 · 처음부터 다시 막아 내세요.',4);}catch(_){}}}
  function tickExplore(dt){const r=room,x=r.samongR103,z=zoneOf(x.zone),L=r.exploration.samongR103;if(!x.portal&&ZN().done(r,z))openPortal(r,L.exit,nextTitle(z));r.enemies=r.enemies.filter(e=>living(e)||time-(e.deadAt||0)<1.5);}
@@ -334,7 +342,7 @@
  function zoneScenes(z,list,tag){const flag=z.id+':'+tag;if(!list.length||S.zoneRead.includes(flag))return[];S.zoneRead.push(flag);return ZN().scenesFor(list,z,tag);}
  async function go(ep,stage,{restore=false,position=null,zone:zid=null}={}){if(entering)return false;
   let z=zoneOf(zid);if(z&&!zonesOf(ep)?.includes(z))z=null;if(!z&&zonesOf(ep))z=zoneOf(ZN().migrate(EP[ep].key,stage));// 구역이 있는 장은 언제나 구역으로 들어간다.
-  if(z){stage=ZN().stageOf(z);if(S.zone!==z.id||S.ep!==ep){S.kills=0;S.checkpoint=null;}S.zone=z.id;}
+  if(z){stage=ZN().stageOf(z);if(S.zone!==z.id||S.ep!==ep){S.kills=0;S.checkpoint=null;S.grade=null;}else if(stageRoom)S.grade=gradeNow(stageRoom);S.zone=z.id;}
   else{S.zone=null;if(stage==='maze'&&!(S.ep===ep&&S.stage==='maze'&&S.seed))S.seed=hash(sid(ep,'maze')+':'+Date.now()+':'+Math.random());
   if(stage!=='maze')S.checkpoint=null;if(stage==='survival'&&!(S.ep===ep&&S.stage==='survival'))S.kills=0;}
   if(!S.active&&!stageRoom&&zone&&regionById[zone])S.returnTo={zone:regionById[zone].safe?zone:'hub',layer};
@@ -397,7 +405,7 @@
   openPanel('<div class="eyebrow">'+escapeHTML(b?.narrator||'윤서하의 진료기록')+'</div><h2>〈'+escapeHTML(b?.narrator||'윤서하의 진료기록')+'〉</h2><div class="storyText r103-record">'+paras.map(t=>'<p>'+escapeHTML(t)+'</p>').join('')+'</div><div class="actions"><button id="r103End" class="primary">'+(epi.length>1?'다음':'닫기')+'</button></div>');
   button('r103End',()=>{closePanel(true);if(epi.length>1){const title=String(epi[0]),text=epi.slice(1).join('\n\n');playScenes([{id:room.id,record:{title,narrator:'',chapter:'에필로그'},part:'body',text,title,narrator:'',chapter:'에필로그',key:'DREAM:sm103:ending:epilogue-abyss'}],after||leave);}else (after||leave)();});}/* R1010: 무한생존 엔딩은 같은 진료기록·에필로그를 띄우고 끝난 뒤 갈 곳(결과 창)만 넘긴다 — 스토리는 그대로 leave */
  async function leave(){const to=S.returnTo&&regionById[S.returnTo.zone]?S.returnTo:{zone:'hub',layer:'DREAM'};deactivate();await enterRegion(to.zone,null,{layer:to.layer,restore:true});saveGame(false);}
- function deactivate(){S.active=false;stageRoom=null;restoreFlash();const c=overlay;if(c){c.style.display='none';}}
+ function deactivate(){if(stageRoom)S.grade=gradeNow(stageRoom);S.active=false;stageRoom=null;restoreFlash();const c=overlay;if(c){c.style.display='none';}}
 
  // ---- flashlight (maze only) ----------------------------------------------------------------
  // R24 polygon sight is forced on inside the maze; a DOM cone overlay follows the movement
@@ -479,7 +487,7 @@ function ensureOverlay(){if(overlay?.isConnected)return overlay;const stage=docu
   const interactBase=interact;interact=function(...a){try{if(here()&&!modal&&!loading&&player.hp>0){const p=nearMine();if(p&&use(p))return;if(distance(player,room.objective)<2.7)return;}}catch(e){fail(e);}return interactBase.apply(this,a);};
   const hudBase=updateHUD;updateHUD=function(...a){const r=hudBase.apply(this,a);try{if(here())hud();}catch(e){fail(e);}return r;};
   const deathBase=showDeath;showDeath=function(...a){if(!here())return deathBase.apply(this,a);S.deaths++;clearControls();stopVoice();stopEffects();const x=room.samongR103;openPanel('<div class="eyebrow">DREAM / 사몽</div><h2>기억은 남아 있습니다</h2><p>'+(x.zone?'이 구역의 입구(미로는 마지막 등불)에서 다시 시작합니다. 읽은 단서와 처치 수는 그대로입니다.':x.stage==='survival'?'누적 처치 '+S.kills+' / '+GOAL+'는 그대로 이어집니다.':x.stage==='maze'?'마지막으로 켠 등불 앞에서 다시 시작합니다.':'층계의 아래에서 다시 오릅니다.')+'</p><div class="actions"><button id="r103Retry" class="primary">이 단계 다시 시작</button><button id="r103Home">쉼터로 돌아가기</button></div>');button('r103Retry',()=>{player.hp=maxHP();closePanel(true);go(x.ep,x.stage,{zone:x.zone});});button('r103Home',()=>{player.hp=maxHP();closePanel(true);leave();});};
-  const saveBase=serializeSave;serializeSave=function(...a){const d=saveBase.apply(this,a);try{d.samongR103=JSON.parse(JSON.stringify(S));if(S.active&&stageRoom){// The native save sees the host room it would restore; the stage restarts from its own field.
+  const saveBase=serializeSave;serializeSave=function(...a){const d=saveBase.apply(this,a);try{if(S.active&&stageRoom)S.grade=gradeNow(stageRoom);d.samongR103=JSON.parse(JSON.stringify(S));if(S.active&&stageRoom){// The native save sees the host room it would restore; the stage restarts from its own field.
     const k='DREAM:'+stageRoom.id;if(d.rooms&&world[k]===undefined)delete d.rooms[k];}if(S.flashSaved!==null&&d.settings)d.settings.flashlight58=S.flashSaved;}catch(e){fail(e);}return d;};
   const restoreBase=restoreSave;restoreSave=async function(raw,...a){const prior=S,priorRoom=stageRoom;S=clean(raw?.samongR103);const resume=S.active;S.active=false;stageRoom=null;layouts.clear();try{const r=await restoreBase.call(this,raw,...a);if(r===false){S=prior;stageRoom=priorRoom;return r;}resumeNote={at:'restored',resume,layer};if(resume&&layer==='DREAM')resumeStage();return r;}catch(e){S=prior;stageRoom=priorRoom;throw e;}};
   const newBase=newGame;newGame=async function(...a){const prior=S;S=fresh();stageRoom=null;try{return await newBase.apply(this,a);}catch(e){S=prior;throw e;}};
