@@ -12,7 +12,7 @@ AMBER=col('#ffb258');SIG=col('#ff6248');STEELB=col('#8fb0dc');CLINIC=col('#d6f6e
 DEADB=col('#6fa4e8');SHOPW=col('#ffb65c');EMBER=col('#ff7a38');MOON=col('#a4bcf0');STAR=col('#ffe08a');SPRING=col('#b8f09a');GOLD=col('#ffdf9a');NIGHT=col('#8098e0');BED=col('#ffbe7a');WHITE=col('#fff8e8');PALE=col('#b8c4d8')
 PACK=[(r'xb_(wreck|stall|stand|bassdrum|horn|flagpole|wheelset)','reset113'),(r'xb_(niche|handcar|blocksig|sleepers|cablebox|exitdoor|lockers|triage|kiosk|handrail)','reset114'),(r'xb_(giantbook|giantpen|plinth|readdesk|ladder)','reset115'),(r'xb_(press|dryline|typecab|newsroll|inkdrum|sortheap)','reset116'),
  (r'xb_(canvas|pot|stepladder)','reset117'),(r'xb_(bigsignal|shutter|litshop|policebox|phonebox)','reset118'),(r'xb_(gear|furnace|irondoor|hammer|toolrack)','reset119'),(r'xb_(stonelamp|sprout|sundial|pergola|starpot)','reset120'),
- (r'xb_(door|knot|coatchair|threadpost)','reset121'),(r'xb_(nightbed|watchchair|nightpane|bedlamp|foldscreen)','reset122'),(r'xb_(world|lightdoor|waylamp|staysword)','reset123'),(r'','reset124')]
+ (r'xb_(door|cutrope|coatchair|threadpost)','reset121'),(r'xb_(nightbed|watchchair|nightpane|bedlamp|foldscreen)','reset122'),(r'xb_(world|lightdoor|waylamp|staysword)','reset123'),(r'','reset124')]
 NAME={'RE-B':'xb_roundhouse','RE-D':'xb_ballast','RE-G':'xb_evactile','RF-B':'xb_spinehall','RF-D':'xb_typebed','RF-G':'xb_primed','RG-B':'xb_wetroad','RG-D':'xb_blackiron','RG-G':'xb_starlawn','M-B':'xb_goldmend','M-D':'xb_nightlino','M-G':'xb_dawnboard'}
 CAP={'RE-B':0x2e2a2b,'RE-D':0x26221c,'RE-G':0x48524c,'RF-B':0x35251b,'RF-D':0x3a393a,'RF-G':0x6a675f,'RG-B':0x24222e,'RG-D':0x1a1718,'RG-G':0x1f2a2a,'M-B':0x77705f,'M-D':0x1b2236,'M-G':0x8b867a}
 fid=lambda k:('sz173-' if k[-1]=='G' else 'sz162-')+k
@@ -51,7 +51,7 @@ def red():
     """끊긴 철길: 누군가 검은 틈 위에 흰 물감으로 발판을 그려 주었다. 벽마다 사람이 비켜 숨던 자리"""
     z=Z('RE-D');K=keepof(z);S=Slots(z,K);H=Slots(z)
     dia(z,'xb_diagrail',11,59,8,15.9,color=0xe2ded8)
-    over(z,'xb_gap',42.4,42.4,18.2,18.2)
+    over(z,'xb_gap',42.4,42.4,14.16,14.16)
     for x,y in(lane(55.4,-9.4),lane(48.0,10.8),lane(35.0,-8.8),lane(27.4,9.4),lane(18.6,-7.4)): mat_(z,'lotpuddle',x,y,5,3.6,a=.85)
     # 위: 무너져 막힌 굴 끝
     for k,x,y in((0,9.2,5.0),(1,11.0,5.9),(1,5.0,9.3),(0,6.6,11.0),(1,7.4,7.4)): obj(z,'re_rubble%d'%k,x,y,pad=-.10)
@@ -100,7 +100,7 @@ def rfb():
 def rfd():
     """활자 인쇄소: 바닥에 떨어진 피가 위로 갈수록 활자가 된다. 멈춘 판 위에 다음 권이 걸려 있다"""
     z=Z('RF-D');K=keepof(z);S=Slots(z,K);H=Slots(z)
-    mat_(z,'xb_bloodtype',54.2,54.2,14.57,14.57,raw=1,a=.96);dia(z,'xb_typelines',12.9,45.0,8,11.11,a=.96)
+    mat_(z,'xb_bloodtype',54.2,54.2,14.57,14.57,raw=1,a=.96);dia(z,'xb_typelines',12.9,45.0,8,11.96,a=.96)
     obj(z,'xb_press_n',9.4,8.6,pad=-.06);light(z,10.2,9.4,4.4,.44,WARM)
     # 위: 종이
     W_(S,z,'typecab',(10.0,3),'n');W_(S,z,'typecab',(13.0,3),'n');W_(S,z,'typecab',(3,11.6),'w');obj(z,'xb_newsroll0',*lane(19.4,11.8),pad=-.06);obj(z,'xb_newsroll1',*lane(23.2,12.4),pad=-.06);obj(z,'xb_newsroll0',*lane(17.6,-12.2),pad=-.06);W_(S,z,'rf_paperstack0',(3,19.0),'w')
@@ -176,7 +176,7 @@ def rgg():
 def mb():
     """돌아간 문들의 뜰: 저마다의 주인에게 돌아간 문 여섯이 반쯤 열려 있다. 한가운데에는 베어 끊긴 검은 매듭"""
     z=Z('M-B');K=keepof(z);S=Slots(z,K);H=Slots(z)
-    mat_(z,'xb_threads',C,C,36,36,raw=1);obj(z,'xb_knot',C,C,pad=-.35);light(z,C,C,5.4,.30,WHITE)
+    mat_(z,'xb_threads',C,C,36,36,raw=1);obj(z,'xb_cutrope',C,C,pad=-.35);light(z,C,C,5.4,.30,WHITE)
     TINT=(0xd4f2ff,0xffd49a,0xffc98a,0xffbe8c,0xcfe0ff,0xffe2b8);G=(CLINIC,BED,AMBER,CHAIR,PALE,GOLD)
     for k,a,s in((1,151,'w'),(3,178,'w'),(5,205,'w'),(0,243,'n'),(2,267,'n'),(4,296,'n')):
         x,y=pol(a,20.4);obj(z,'xb_door%d_%s'%(k,s),x,y,pad=-.10)

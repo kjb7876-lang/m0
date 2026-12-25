@@ -1,0 +1,28 @@
+FAIL RF 정화의 길 바닥 글은 그 장의 정본 문장 그대로(한 문장이 끝까지) :: []
+FAIL RF 광장 글 고리 네 줄도 그 장의 정본 문장 조각이고, 위인전 대목이 들어 있다 :: []
+FAIL 지어낸 옛 글이 도구에 남아 있지 않다
+FAIL RA 정화의 길: 통에서 길 가운데까지 꺾이는 물감이 한 장이고, 옛 두 겹(tealstart)은 없다 :: [0,4]
+FAIL RA 정화의 길: 그 한 장이 통 입구부터 다음 토막이 이어지는 자리까지 덮는다 :: [null,["xa_tipdrum",17,5],["assets/r1620/decal/xa_tealstream0.webp",11.7,11.7,26.7,26.7,{"raw":1,"z":1}]]
+FAIL 엔딩 광장: 한가운데는 끊긴 굵은 밧줄이고 털실 뭉치 같던 매듭은 없다 :: []
+FAIL RE 정화의 길: 검은 틈은 가운데 걷는 자리를 비우고 선로마다 하나씩 :: [["assets/r1620/decal/xb_gap.webp",33.3,33.3,51.5,51.5,{"raw":1,"z":1}]]
+FAIL CI 가 두 고침 검사를 돌린다
+R1635 심사 고침 3/11 통과
+/home/user/m0b/r96/qa/r1635/r1635-review-art-check.py:24: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+  im=dec('xb_sixstroke%d'%i);im=im.resize((im.width//2,im.height//2),Image.BOX);P=list(im.getdata());f=[lum(p) for p in P if p[3]>=225];h=[lum(p) for p in P if 60<=p[3]<=170];dk=sum(v<sum(f)/len(f)*.42 for v in h)/max(1,len(h))
+FAIL RF 호위 길 붓길 0: 마른 자리의 어두운 얼룩이 스물에 하나 아래 :: 0.109
+FAIL RF 호위 길 붓길 1: 마른 자리의 어두운 얼룩이 스물에 하나 아래 :: 0.139
+FAIL RF 호위 길 붓길 2: 마른 자리의 어두운 얼룩이 스물에 하나 아래 :: 0.156
+FAIL RF 호위 길 붓길 3: 마른 자리의 어두운 얼룩이 스물에 하나 아래 :: 0.15
+FAIL RF 호위 길 붓길 4: 마른 자리의 어두운 얼룩이 스물에 하나 아래 :: 0.079
+FAIL RF 정화의 길 글 토막: 글자 줄이 열 넘게 저마다 떨어져 있다(겹침 없음) :: 16
+FAIL RF 정화의 길 글 토막: 글자 간격이 고르다(가장 큰 차이 12% 아래) :: [0.87, 0.62, 0.63, 0.63, 0.63, 0.63, 0.63, 0.62, 0.63, 0.63, 0.63, 0.63, 0.63, 0.62, 0.87]
+FAIL RF 정화의 길: 피로 바뀌는 토막도 같은 간격으로 이어진다 :: [[], 2.45]
+/home/user/m0b/r96/qa/r1635/r1635-review-art-check.py:44: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+  P=[p for p in art(a).getdata() if p[3]>230];sn=[p for p in P if p[2]>=p[0]];L=[lum(p) for p in sn];m=sum(L)/len(L);sh=sum(1 for p in sn if p[2]-p[0]>26 and lum(p)<m*.86)/len(sn);sd=(sum((v-m)**2 for v in L)/len(L))**.5
+FAIL RB 호위 길 rb_snowbank0: 푸른 그늘이 다섯에 하나 넘고 밝기 결이 있다 :: (0.01, 17.1)
+FAIL RB 호위 길 rb_snowbank1: 푸른 그늘이 다섯에 하나 넘고 밝기 결이 있다 :: (0.01, 17.4)
+FAIL RE 정화의 길: 가운데 걷는 줄에는 검은 틈이 없고 두 선로 밑에만 있다 :: [2.44, 1.57, 0.54, 2.54, 2.39]
+/home/user/m0b/r96/qa/r1635/r1635-review-art-check.py:50: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+  P=[p for p in art('xb_stonelamp').getdata() if p[3]>200];lit=sum(1 for p in P if p[0]>225 and p[1]>150 and p[2]<175)
+FAIL RG 호위 길 석등: 불 켜진 창이 또렷하다(몸의 백에 넷 넘게) :: 0.0
+R1635 심사 고침 그림 1/13 통과

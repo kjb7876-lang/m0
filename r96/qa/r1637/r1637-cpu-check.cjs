@@ -81,7 +81,7 @@ ok('첨단 기계(드론·포탑·홀로그램)는 없다. 기계는 검은 공�
 // ---- 엔딩 미카엘라의 귀환 ----------------------------------------------------------------------------------
 {const k='M-B',d=P(k,/^xb_door\d/);
  ok('엔딩 광장: 저마다의 주인에게 돌아간 문이 여섯, 모두 다르고 문마다 빛이 샌다',new Set(d.map(q=>q.k.replace(/_[nw]$/,''))).size===6&&d.every(q=>light(k,q,3.4)),d.map(q=>q.k));
- ok('엔딩 광장: 한가운데에 베어 끊긴 검은 매듭, 실 끝은 문 쪽으로 흩어졌다',P(k,/^xb_knot/).length===1&&far(P(k,/^xb_knot/)[0],C)<=6&&decal(k,/xb_threads/).length===1,P(k,/^xb_knot/));
+ ok('엔딩 광장: 한가운데에 베어 끊긴 검은 매듭(굵은 밧줄), 실 끝은 문 쪽으로 흩어졌다',P(k,/^xb_cutrope/).length===1&&far(P(k,/^xb_cutrope/)[0],C)<=6&&decal(k,/xb_threads/).length===1,P(k,/^xb_cutrope/));
  ok('엔딩 광장: 흰 가운을 걸쳐 둔 의자 하나',P(k,/^xb_coatchair/).length===1);}
 {const k='M-D',b=P(k,/^xb_nightbed\d/);
  ok('엔딩 길: 재워 보낸 이들의 빈 침대가 넷 넘게, 머리맡 물건이 셋 넘게 다르다',b.length>=4&&new Set(b.map(q=>q.k.replace(/_[nw]$/,''))).size>=3&&b.every(q=>back(k,q)),b.map(q=>q.k));

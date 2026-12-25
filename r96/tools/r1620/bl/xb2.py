@@ -91,9 +91,21 @@ def toolrack():
 [both('xb_gear%d'%k,lambda k=k:gearw(k)) for k in range(2)];both('xb_furnace',furnace,samples=16);one('xb_irondoor',irondoor,-24);both('xb_hammer',hammer);both('xb_toolrack',toolrack)
 # ---- R-07 별 정원 ---------------------------------------------------------------------------------------
 def stonelamp():
-    """돌등: 지붕에 이끼가 앉았고 불집 속에 별빛 같은 등이 켜졌다"""
-    s=STN();m=C('gm',(.075,.135,.095),.95,noise=.5);w=WRM('gl',1.9)
-    lathe([(.40,0),(.42,.06),(.34,.14),(.17,.20),(.13,.34),(.13,.72),(.17,.86),(.36,.96),(.38,1.02),(.30,1.05)],(0,0,0),s,6);box(.36,.36,.34,(0,0,1.05),w,.02);[box(.075,.075,.36,(q*.17,p*.17,1.04),s,.01) for q in(-1,1) for p in(-1,1)];box(.44,.44,.05,(0,0,1.37),s,.01);lathe([(.52,1.42),(.50,1.47),(.26,1.60),(.13,1.70),(.09,1.72),(.12,1.79),(.10,1.88),(0,1.96)],(0,0,0),s,6);[solid(ell((.30*math.cos(a),.30*math.sin(a),1.555),(.15,.13,.045)),(.30*math.cos(a)-.2,.30*math.sin(a)-.2,1.48),(.30*math.cos(a)+.2,.30*math.sin(a)+.2,1.64),.014,m,'ms',1) for a in(.6,2.4)]
+    """돌등: 여섯모 받침과 기둥 위에 불집이 앉고, 처마 끝이 들린 두꺼운 지붕돌이 덮였다. 불집 창마다 별빛 같은 등이 환하다"""
+    s=STN('gs2',(.300,.305,.290));e=STN('gs3',(.205,.212,.206));m=C('gm',(.075,.135,.095),.95,noise=.5);w=mat('gl2',color=(.45,.22,.06),rough=.6,emit=(1.0,.48,.11,.78));k=C('glk',(.050,.045,.040),.9)
+    lathe([(.0,0),(.50,0),(.50,.12),(.42,.17),(.30,.22),(.30,.27),(.16,.31),(.145,.50),(.165,.56),(.145,.62),(.150,.80),(.30,.90),(.43,.97),(.43,1.05),(.0,1.05)],(0,0,0),s,6);lathe([(.0,1.05),(.38,1.05),(.38,1.66),(.0,1.66)],(0,0,0),s,6)
+    for q in range(6):
+        a=math.radians(30+60*q);c,n=math.cos(a),math.sin(a);R=.38*.866
+        with group() as g: box(.345,.030,.52,(0,R+.002,1.075),k,.004);box(.300,.022,.475,(0,R+.016,1.10),w,.004);box(.018,.026,.475,(0,R+.022,1.10),k,.0);box(.300,.026,.018,(0,R+.022,1.33),k,.0)
+        move(g.objs,(0,0,0),math.degrees(a)-90)
+    ap=.62;hx=lambda t:ap/math.cos(((t%(math.pi/3))-math.pi/6));co=lambda t:(abs(((t%(math.pi/3))-math.pi/6))/(math.pi/6))**2.2
+    def top(u,v): t=u*2*math.pi;r=hx(t)*max(v,.001);return(r*math.cos(t),r*math.sin(t),1.70+.40*(1-v)**1.35+.13*co(t)*v**3)
+    def rim(u,v): t=u*2*math.pi;r=hx(t)*(1-.03*v);return(r*math.cos(t),r*math.sin(t),1.70+.13*co(t)-.115*v)
+    def und(u,v): t=u*2*math.pi;r=hx(t)*.97*(1-.52*v);return(r*math.cos(t),r*math.sin(t),1.585+.13*co(t)*(1-v)+.02*v)
+    grid(top,72,12,s,0,'rt',True);grid(rim,72,4,e,0,'rr',True);grid(und,72,4,k,0,'ru',True)
+    for q in range(6): t=q*math.pi/3+1e-4;tube([tuple(np.array(top(t/6.2832,v))+np.array((0,0,.012))) for v in np.linspace(.16,1.0,10)],.032,s,8)
+    lathe([(.0,2.04),(.17,2.04),(.18,2.10),(.09,2.14),(.13,2.21),(.13,2.27),(.06,2.35),(.0,2.42)],(0,0,0),s,14)
+    [grid(lambda u,v,a=a,z=z:(z*v*math.cos(u*6.283)*1.25+.40*math.cos(a),z*v*math.sin(u*6.283)+.40*math.sin(a),top(((a+0)%6.2832)/6.2832,.62)[2]+.035*(1-v*v)-.10*(z*v*math.cos(u*6.283-a))*1.6),16,5,m,0,'ms',True) for a,z in((.35,.13),(2.7,.11))]
 def sprout():
     """잘린 악몽의 밑동에 돋은 새순: 말라 회색이 된 뿌리 사이로 푸른 가지 하나"""
     b=mat('zb',color=(.150,.140,.130),rough=.95,noise=.55,nscale=7,grime=.6,edge=.4);c=C('zc',(.315,.255,.180),.95,noise=.35,nscale=9);r=np.random.RandomState(5)
@@ -144,23 +156,30 @@ def odoor(k=0):
             for o in o_.objs:o.matrix_world=Matrix.Diagonal((-1,1,1,1))@o.matrix_world
         if k==4: move(o_.objs,(-W-.62,.10,0),0)                      # 교실 문은 옆으로 밀린다
         else: move(o_.objs,(q*W,.04,0),A if q<0 else -A)
-def knot():
-    """베어 끊긴 검은 매듭: 커다란 검은 실뭉치가 단칼에 두 쪽 났다. 잘린 면에는 감긴 실 겹이 나이테처럼 보이고, 끊긴 가닥이 힘없이 흘러나왔다"""
-    b=C('qb',(.022,.019,.025),.75,noise=.4,nscale=14,grime=.1,edge=.7);bb=C('qb2',(.034,.030,.038),.75,noise=.4,nscale=14,grime=.1,edge=.8);w=C('qw2',(.115,.10,.105),.9,noise=.3);g=C('qw3',(.19,.168,.165),.9,noise=.3);r=np.random.RandomState(9);R=.98
-    rt,cm=np.array((.7071,-.7071,0)),np.array((.7071,.7071,0));up=np.array((0,0,1.))
-    for s,at,nn in((-1,(-.62,.84),(.22,.42,.88)),(1,(.60,-.66),(.34,-.16,-.93))):
-        n=nn[0]*rt+nn[1]*cm+nn[2]*up;n/=np.linalg.norm(n);u=np.cross(up,n);u/=np.linalg.norm(u);v=np.cross(n,u);c=np.array((*at,R*.98 if nn[2]>0 else R*.36))
-        P=lambda q,rad,h:tuple(c+u*rad*math.cos(q)+v*rad*math.sin(q)+n*h)
-        grid(lambda a,t:P(a*6.2832,(R-.05)*math.sin(t*1.5708)+1e-3,-(R-.05)*math.cos(t*1.5708)),40,16,b,0,'dome')
-        for f in np.radians(np.arange(12,90,9.5)): tube([P(q,R*math.sin(f),-R*math.cos(f)) for q in np.linspace(0,6.2832,44)],.088,b,8)
-        for j in range(6):                                  # 비스듬히 감긴 겉줄
-            a,tl=r.uniform(0,6.28),r.uniform(-.55,.55);m=np.array((math.cos(a),math.sin(a)));L=[]
-            for q in np.linspace(0,math.pi,30): x,y,h=(R+.05)*math.cos(q),(R+.05)*math.sin(q)*math.sin(tl),-(R+.05)*math.sin(q)*math.cos(tl);L.append(tuple(c+u*(x*m[0]-y*m[1])+v*(x*m[1]+y*m[0])+n*min(h,-.03)))
-            tube(L,.062,bb,8)
-        grid(lambda a,t:P(a*6.2832,(R-.02)*t+1e-3,-.03),40,3,b,0,'face')
-        for j in range(7): tube([P(q,.06+.132*j,-.012) for q in np.linspace(0,6.2832,40)],.058,w if j==6 else g,8)
-        for j in ((1,) if s<0 else (0,2)):
-            a=(-.7+.48*j)+(math.atan2(-1,1) if s>0 else math.atan2(1,-1));o=np.array(at)+np.array((math.cos(a),math.sin(a)))*R*.55;tube([(*o,.30)]+[(o[0]+l*math.cos(a+.28*math.sin(l*2.6+j)),o[1]+l*math.sin(a+.28*math.sin(l*2.6+j)),.05) for l in(.55,.75,.95,1.12+.08*j)],.048,b,7,5,r_end=.018)
+def cutrope():
+    """베어 끊긴 검은 매듭: 세 가닥으로 꼰 굵은 밧줄이 고리를 진 채 단칼에 끊겼다. 끊긴 두 끝은 가닥이 벌어지고 밝은 심이 드러났다"""
+    b=C('qr1',(.030,.026,.036),.8,noise=.45,nscale=16,grime=.45,edge=.9);b2=C('qr2',(.048,.042,.054),.8,noise=.4,nscale=16,grime=.4,edge=.9);w=C('qr3',(.56,.49,.42),.9,noise=.25,grime=.2);w3=C('qr5',(.20,.165,.15),.9,noise=.3,grime=.3);w2=C('qr4',(.36,.30,.265),.9,noise=.25);r=np.random.RandomState(9);rt,cm=np.array((.7071,-.7071,0)),np.array((.7071,.7071,0));up=np.array((0,0,1.))
+    def curve(Q):
+        Q=[np.array(q,float) for q in Q];Q=[2*Q[0]-Q[1]]+Q+[2*Q[-1]-Q[-2]];o=[]
+        for i in range(1,len(Q)-2):
+            A,B,D,E=Q[i-1:i+3]
+            for t in np.arange(0,1,.06): o.append(.5*(2*B+(D-A)*t+(2*A-5*B+4*D-E)*t*t+(3*B-A-3*D+E)*t**3))
+        o=np.array(o+[Q[-2]]);L=np.r_[0,np.cumsum(np.linalg.norm(np.diff(o,axis=0),axis=1))];n=int(L[-1]/.045);t=np.linspace(0,L[-1],n);return np.stack([np.interp(t,L,o[:,j]) for j in range(3)],1),t
+    def rope(Q,ph):
+        o,t=curve(Q);P=o[:,:1]*rt+o[:,1:2]*cm+o[:,2:]*up;T=np.gradient(P,axis=0);T/=np.linalg.norm(T,axis=1)[:,None];U=np.zeros_like(P);u=up-T[0]*np.dot(up,T[0]);u/=np.linalg.norm(u)
+        for i in range(len(P)): u=u-T[i]*np.dot(u,T[i]);u/=np.linalg.norm(u);U[i]=u
+        V=np.cross(T,U);end=t[-1]-t
+        for j in range(5): i=5+2*j;tube([tuple(P[i]+U[i]*.322*math.cos(a)+V[i]*.322*math.sin(a)) for a in np.linspace(0,6.2832,29)],.046,w3,7)     # 멀쩡한 끝은 실로 감아 매듭지었다
+        for k in range(3):
+            f=np.clip((.62-end)/.62,0,1)**2;a=ph+2*math.pi*k/3+t*3.6*(1-.0*f);off=.158*(1+0.75*f);S=P+U*(np.cos(a)*off)[:,None]+V*(np.sin(a)*off)[:,None]-up*(.05*f)[:,None];cut=len(P)-int(r.uniform(0,1.9));D=U*np.cos(a)[:,None]+V*np.sin(a)[:,None];E=np.cross(T,D);S=S[:cut];tube([tuple(q) for q in S],.118,b,10)
+            for j in range(8):
+                m=cut-(j%5==2);g=2*math.pi*j/8-t*5.2;of=.112*(1+.10*np.clip((.28-end)/.28,0,1)**2);Y=(P+U*(np.cos(a)*off)[:,None]+V*(np.sin(a)*off)[:,None]-up*(.05*f)[:,None]+D*(np.cos(g)*of)[:,None]+E*(np.sin(g)*of)[:,None])[:m];Y[:,2]=np.maximum(Y[:,2],.045);tube([tuple(q) for q in Y],.047,(b,b2)[j%2],6)
+                d=Y[-1]-Y[-2];d/=np.linalg.norm(d);tube([tuple(Y[-1]-d*.004),tuple(Y[-1]+d*.012)],.0475,(w,w2)[j%3==0],7)
+            d=S[-1]-S[-2];d/=np.linalg.norm(d);tube([tuple(S[-1]-d*.004),tuple(S[-1]+d*.016)],.128,w2,14);tube([tuple(S[-1]),tuple(S[-1]+d*.030)],.050,w,8)
+    rope([(-2.35,-.55,.30),(-1.75,-1.25,.30),(-.75,-1.75,.30),(.40,-1.72,.30),(1.05,-1.15,.34),(.60,-.55,.60),(-.35,-.75,.92),(-1.10,-1.05,.86),(-1.62,-.62,.56),(-1.38,-.05,.42),(-1.02,.52,.46)],.3)
+    rope([(2.45,.05,.30),(2.10,.95,.30),(1.15,1.50,.30),(.10,1.55,.30),(-.38,1.02,.32),(.08,.50,.36),(.62,.42,.56),(.86,.62,1.04)],1.4)
+    for q in range(7):                                     # 끊기며 튄 가는 실오라기
+        a=r.uniform(-.5,.9);c=np.array((-.1+.16*q-.4,.55+.12*(q%3)));L=[tuple(rt*(c[0]+t*math.cos(a)*.7)+cm*(c[1]+t*math.sin(a)*.5+.07*math.sin(t*9+q))+up*.018) for t in np.linspace(0,1,12)];tube(L,.014,b2,5)
 def coatchair():
     """흰 가운을 걸쳐 둔 의자: 이제 쉬어도 된다는 자리. 곁에 벗어 놓은 신"""
     w=WOD('jw',(.26,.155,.095));c=WHT('jc',(.60,.60,.575));box(.56,.52,.06,(0,0,.46),w,.02);[tube([(x,y,0),(x,y,.46)],.026,w,8) for x in(-.23,.23) for y in(-.21,.21)];[tube([(x,-.23,.46),(x,-.29,1.14)],.026,w,8) for x in(-.23,.23)];[box(.48,.035,.10,(0,-.24-.02*j,.62+.17*j),w,.012) for j in range(4)]
@@ -169,7 +188,7 @@ def coatchair():
 def threadpost():
     """실이 끊긴 기둥: 흰 돌기둥에 감겼던 검은 실이 느슨하게 흘러내렸다"""
     s=STN('is',(.42,.41,.385));b=C('ib',(.022,.018,.024),.75,edge=.6);lathe([(.34,0),(.36,.10),(.26,.16),(.21,.24),(.19,1.35),(.24,1.44),(.32,1.50),(.32,1.60),(0,1.62)],(0,0,0),s,28);[tube([(( .215)*math.cos(t),.215*math.sin(t),1.02-.10*j+.05*math.sin(t+j)) for t in np.linspace(0,6.283,24)],.016,b,6) for j in range(4)];[tube([(.21*math.cos(a),.21*math.sin(a),.76),(.30*math.cos(a),.30*math.sin(a),.42),(.42*math.cos(a+.2),.42*math.sin(a+.2),.03),(.72*math.cos(a+.5),.72*math.sin(a+.5),.02)],.015,b,6,6) for a in(.4,1.3,2.4)]
-[both('xb_door%d'%k,lambda k=k:odoor(k)) for k in range(6)];one('xb_knot',knot,0);one('xb_coatchair',coatchair,-30);one('xb_threadpost',threadpost,-40)
+[both('xb_door%d'%k,lambda k=k:odoor(k)) for k in range(6)];one('xb_cutrope',cutrope,0);one('xb_coatchair',coatchair,-30);one('xb_threadpost',threadpost,-40)
 # ---- 엔딩 밤의 침대 길 -----------------------------------------------------------------------------------
 def nightbed(k=0):
     """재워 보낸 이의 빈 침대: 반듯하게 갠 이불과, 두고 간 것 하나. 0 노란 우비와 종이배 1 빛바랜 군모와 편지 2 헝겊 토끼 3 안경과 덮어 둔 책"""

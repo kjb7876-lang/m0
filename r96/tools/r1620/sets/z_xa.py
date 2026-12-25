@@ -64,8 +64,8 @@ def ra_b():
 def ra_d():
     """도화지 길: 쓰러진 드럼에서 쏟아진 청록 물감이 크레용 그림들 위를 흘러 코어까지 간다. 벽의 그림은 모두 거꾸로 걸렸다"""
     z=Z('sz162-RA-D',(2.6,.25),0x0d0c0b,'wood');S=Slots(z,keepof(z));H=Slots(z);W_='#fff0d0'
-    for i in range(4): x,y=P(13.2+12*i,0);z.decal(D+'xa_tealstream%d.webp'%(i%2),x-1.5,y-1.5,x+13.5,y+13.5,raw=1,z=1)
-    z.decal(D+'xa_tealstart.webp',10.4,5.2,20.4,15.2,raw=1,z=2);obj(z,'xa_tipdrum',17.0,5.0,pad=-.20)
+    for i in range(1,4): x,y=P(13.2+12*i,0);z.decal(D+'xa_tealstream%d.webp'%(i%2),x-1.5,y-1.5,x+13.5,y+13.5,raw=1,z=1)
+    z.decal(D+'xa_tealbend.webp',10.6,4.2,27.4,27.4,raw=1,z=1);obj(z,'xa_tipdrum',17.0,5.0,pad=-.20)
     for k,u,v in((0,17.6,-9.2),(1,30,9.8),(2,41,-9.4),(3,50.5,10.0)): mat_(z,'xa_sketch%d'%k,*P(u,v),9.5,9.5,raw=1)
     pics=((17,'n',0),(25,'n',1),(32,'n',3),(40,'n',2),(47,'n',0),(17,'w',3),(25,'w',2),(32,'w',0),(40,'w',1),(51,'w',3))
     for u,s,k in pics: nwall(H,z,'upsidepic%d'%k,u,s,hang=1.05)

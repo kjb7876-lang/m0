@@ -48,21 +48,27 @@ def diagrail(d=8.0,name='xb_diagrail',k=46):
         for s in(-1,1):
             e=v-s*.80;m=np.abs(e-.06)<.14;rgb=np.where(m[...,None],rgb*.42,rgb);m=np.abs(e)<.095;rgb=np.where(m[...,None],np.array((122,78,52),'f4')*(.6+.6*n2)[...,None],rgb);m=np.abs(e+.018)<.046;rgb=np.where(m[...,None],np.array((196,184,168),'f4')*(.66+.36*n2)[...,None],rgb);al=np.where(np.abs(e)<.095,1,al)
     diag(rgb,al,d+W/Z2+.4,name,k,ext=1)
+def foot_(d,K2,a,b,s,c,L=.62):
+    """맨발 자국 하나: 앞꿈치·발뒤꿈치·바깥 옆날과 발가락 다섯. s = 왼발 -1 / 오른발 1, 발가락은 위쪽(-a)"""
+    T=.62;e=lambda u,v,ru,rv:d.ellipse([(a+u*L-ru*L)*K2,(b+(v-rv)*T*L)*K2,(a+u*L+ru*L)*K2,(b+(v+rv)*T*L)*K2],fill=c)      # 화면에서 길 쪽이 눌려 보이니 발도 그만큼 갸름하게
+    e(-.17,0,.17,.17);e(.34,.02*s,.15,.115);d.polygon([((a+u*L)*K2,(b+v*T*L*s)*K2) for u,v in((-.17,.165),(.06,.150),(.34,.125),(.34,-.02),(.08,.015),(-.10,-.13))],fill=c)
+    for i,(u,v,z) in enumerate(((-.42,-.115,.066),(-.445,-.005,.050),(-.42,.075,.045),(-.375,.140,.040),(-.32,.190,.036))): e(u,v*s,z,z*.9)
 def gap(name='xb_gap',k=46):
-    """철길이 뚝 끊긴 자리: 바닥이 보이지 않는 검은 틈, 휘어 내려간 레일, 그 위에 흰 물감으로 그려 준 발판과 발자국"""
-    S=6.4;W=19;w,h,x,q=strip(S,W,k);n=noise(w,h,24,21);n2=noise(w,h,70,22);r=np.random.RandomState(8);u=x-S/2
-    c=.35*np.sin(q*.9)+.22*np.sin(q*2.3+1);wd=(1.62+.34*np.sin(q*1.3+.6)+.55*(n-.5))*np.clip((W/2-.25-np.abs(q))/2.4,0,1)**.6;e=np.abs(u-c)-wd;m=np.clip(-e/.05,0,1)
-    rgb=np.zeros((h,w,3),'f4')+np.array((7,7,10),'f4');fc=np.clip((u-c+wd)/.62,0,1);face=(u-c<0)&(m>0)&(fc<1);rgb=np.where(face[...,None],np.array((92,84,76),'f4')*((1-fc)**1.4*(.55+.6*n2))[...,None]+7,rgb);so=np.clip((.55-e)/.55,0,1)*(1-m);jag=np.clip((.16-e)/.10,0,1)*(1-m)*(n2>.35)
-    rgb=np.where((jag>.05)[...,None],np.array((128,118,106),'f4')*(.7+.4*n2)[...,None],np.where((m>.02)[...,None],rgb,np.array((14,13,14),'f4')));al=np.maximum.reduce([m*.99,jag*.95,so*.62]);S2=3;im=Image.fromarray(np.dstack([np.clip(rgb,0,255),np.clip(al,0,1)*255]).astype('u1'),'RGBA').resize((w*S2,h*S2));d=ImageDraw.Draw(im);K2=k*S2;P=lambda a,b:((a+S/2)*K2,(b+W/2)*K2)
+    """철길이 끊긴 자리: 선로 밑만 내려앉아 레일이 검은 구멍으로 휘었다. 가운데 자갈은 남았고, 구멍마다 흰 물감으로 그려 준 발판 셋과 앞서 건넌 이의 발자국"""
+    S=6.4;W=13.2;w,h,x,q=strip(S,W,k);n=noise(w,h,24,21);n2=noise(w,h,70,22);n0=noise(w,h,7,23);r=np.random.RandomState(8);u=x-S/2;e=np.full((h,w),9.,'f4');cc=np.zeros((h,w),'f4')
+    for t in(-1,1):
+        v=q-t*3.55;c=.16*np.sin(v*1.9+t);wd=(1.42+.22*np.sin(v*2.1+t*1.3)+.50*(n-.5)+.16*(n0-.5))*np.clip((1.58-np.abs(v))/.62,0,1)**.5;z=np.abs(u-c)-wd;f=z<e;e=np.where(f,np.where(np.abs(v)<1.56,z,9),e);cc=np.where(f,u-c+wd,cc)
+    m=np.clip(-e/.05,0,1);rgb=np.zeros((h,w,3),'f4')+np.array((7,7,10),'f4');fc=np.clip(cc/.62,0,1);face=(m>0)&(fc<1);rgb=np.where(face[...,None],np.array((92,84,76),'f4')*((1-fc)**1.4*(.55+.6*n2))[...,None]+7,rgb);so=np.clip((.45-e)/.45,0,1)*(1-m);jag=np.clip((.16-e)/.10,0,1)*(1-m)*(n2>.35)
+    rgb=np.where((jag>.05)[...,None],np.array((128,118,106),'f4')*(.7+.4*n2)[...,None],np.where((m>.02)[...,None],rgb,np.array((14,13,14),'f4')));al=np.maximum.reduce([m*.99,jag*.95,so*.58]);S2=3;im=Image.fromarray(np.dstack([np.clip(rgb,0,255),np.clip(al,0,1)*255]).astype('u1'),'RGBA').resize((w*S2,h*S2));d=ImageDraw.Draw(im);K2=k*S2;P=lambda a,b:((a+S/2)*K2,(b+W/2)*K2)
     for t in(-1,1):                                        # 끊긴 레일 끝이 틈 안으로 휘어 어두워진다
         for s in(-1,1):
             b=t*3.55+s*.80
             for sd in(-1,1):
-                for i in range(12): f=i/12;a0=sd*(2.3-1.35*f);a1=sd*(2.3-1.35*(f+1/12));c0=(1-f)**1.2;d.line([P(a0,b+.30*f*f*s*sd),P(a1,b+.30*(f+1/12)**2*s*sd)],fill=(int(132*c0+8),int(92*c0+8),int(66*c0+9),255),width=int(.16*K2*(1-.35*f)))
-    for i,(a,b) in enumerate(((-2.35,.10),(-1.15,-.12),(.05,.12),(1.25,-.10),(2.40,.08))):      # 흰 물감 발판
-        p=[(a+xx+r.uniform(-.05,.05),b+yy+r.uniform(-.06,.06)) for xx,yy in((-.46,-.82),(-.2,-.86),(.2,-.80),(.46,-.84),(.47,-.3),(.44,.3),(.46,.84),(.1,.80),(-.25,.86),(-.46,.80),(-.44,.2),(-.48,-.3))];d.polygon([P(*z) for z in p],fill=(196,190,172,255))
-        for j in range(7): yy=b-.72+.24*j+r.uniform(-.03,.03);d.line([P(a-.45,yy),P(a+.42,yy+r.uniform(-.05,.05))],fill=((222,217,200,255),(164,158,142,255))[j%2],width=int(.045*K2))
-        for g in(-1,1): _sole(d,K2,a+S/2+.02,b+W/2+g*.30,0,.92,(64,60,56,235),0,g)
+                for i in range(12): f=i/12;a0=sd*(1.95-1.05*f);a1=sd*(1.95-1.05*(f+1/12));c0=(1-f)**1.2;d.line([P(a0,b+.24*f*f*s*sd),P(a1,b+.24*(f+1/12)**2*s*sd)],fill=(int(132*c0+8),int(92*c0+8),int(66*c0+9),255),width=int(.16*K2*(1-.35*f)))
+        for i,(a,b) in enumerate(((-1.06,.05),(.0,-.06),(1.06,.04))):      # 흰 물감 발판: 붓으로 채운 널
+            b+=t*3.55;p=[(a+xx+r.uniform(-.03,.03),b+yy+r.uniform(-.04,.04)) for xx,yy in((-.33,-.60),(0,-.63),(.33,-.59),(.34,0),(.32,.61),(0,.58),(-.32,.62),(-.34,0))];d.polygon([P(*z) for z in p],fill=(186,181,165,255))
+            for j in range(9): xx=-.285+.071*j+r.uniform(-.015,.015);d.line([P(a+xx,b-.56+r.uniform(-.03,.05)),P(a+xx,b+.56+r.uniform(-.05,.03))],fill=((214,210,195,255),(168,163,148,255),(198,193,178,255))[j%3],width=int(.040*K2))
+            foot_(d,K2,a+S/2+.02,b+W/2+(.20 if i%2 else -.20),1 if i%2 else -1,(58,54,52,240),.68)
     a=np.asarray(im.resize((w,h),Image.LANCZOS)).astype('f4');diag(a[...,:3],a[...,3]/255,(S+W)/Z2+.3,name,k)
 def evacway(d=7.0,name='xb_evacway',k=46):
     """대피 표시(이어 붙인다): 노란 점자 줄 둘과, 위로 향하는 초록 화살표. 화살표마다 맨발·구두·아이 신 자국이 앞서 갔다"""
@@ -79,47 +85,53 @@ def evacway(d=7.0,name='xb_evacway',k=46):
         a=(i+.5)*S/9;b=W/2+(-1.45 if i%2 else 1.45)+r.uniform(-.2,.2)
         if abs((a/S*2)%1-.5)>.0: _sole(dr,K2,a,b,3.14+r.uniform(-.2,.2),(1.0,.62,.92)[i%3],(58,62,60,150),0,1 if i%2 else -1)
     a=np.asarray(im.resize((w,h),Image.LANCZOS)).astype('f4');wear=np.clip((n*.6+n2*.6-.34)/.16,.30,1);diag(a[...,:3]*(.70+.34*n)[...,None],a[...,3]/255*wear,d+W/Z2+.4,name,k,ext=1)
+# 바닥에 적힌 글은 모두 그 장의 정본 문장 그대로다(r1635-review-check 가 정본과 맞춰 본다)
+RFB_RING=('돈이 되지 않는다며 읽지 않고 빠르게 넘겨 버렸던 위인전의 그 평온한 일상 페이지들','고흐, 달리, 피카소, 클림트, 모네, 마네라는 여섯 개의 이름도 지우지 않고 그대로 남겨 두었다.','괴물의 육신 위에는 도겸이 암기해야 했던 무수한 위인전 책 표지들이 갑옷처럼 덕지덕지 걸려 있었고','거창한 거장의 필체가 아닌 내 본래의 작고 투박한 글씨로 내 이름을 꾹꾹 눌러 적었다.')
+RFD_TEXT='붉은 핏방울들이 차가운 미술관 바닥에 닿을 때마다, 그 피가 스스로 꿈틀거리더니 시꺼먼 인쇄 활자로 뒤바뀌었다.'
 def scriptring(W=26,name='xb_scriptring',k=44):
-    """책 둘레를 도는 글줄 고리 넷: 바깥으로 갈수록 획이 풀려 흩어진다"""
-    S2=2;N=int(W*k*S2);im=Image.new('RGBA',(N,N),(0,0,0,0));r=np.random.RandomState(3);T=('전기집·원고지 살의 저자·서명만 남은 이름·','이름을 지운 자리에 적힌 이야기·위인전·','그대로 베껴 쓴 생애·누구의 문장인가·','다시 쓰는 이름·')
-    for i,(R,sz,al) in enumerate(((6.2,.86,235),(8.3,.98,215),(10.3,.82,170),(11.9,.66,120))):
-        s=T[i%4];n=int(2*math.pi*R/(sz*.98));f=F(int(sz*k*S2))
-        for j in range(n):
-            ch=s[j%len(s)]
-            if ch==' ' or (i>1 and r.rand()<.12*i): continue
-            a=2*math.pi*j/n;g=Image.new('RGBA',(int(sz*k*S2*1.6),)*2,(0,0,0,0));ImageDraw.Draw(g).text((g.width/2,g.height/2),ch,font=f,fill=(30,20,18,al) if (j//len(s))%3 else (118,26,24,al),anchor='mm');g=g.rotate(-math.degrees(a)-90,Image.BICUBIC);q=R+(r.uniform(-.25,.25)*(i-1) if i>1 else 0);im.alpha_composite(g,(int((W/2+q*math.cos(a))*k*S2-g.width/2),int((W/2+q*math.sin(a))*k*S2-g.height/2)))
+    """책 둘레를 도는 정본 문장 네 줄: 한 줄에 한 문장이 한 바퀴를 돈다. 바깥으로 갈수록 옅다"""
+    S2=2;N=int(W*k*S2);im=Image.new('RGBA',(N,N),(0,0,0,0))
+    for i,(R,sz,al) in enumerate(((6.2,.86,235),(8.3,.94,205),(10.3,1.02,160),(11.95,.80,105))):
+        s=RFB_RING[i]+(' · ' if i<3 else ' · '+RFB_RING[i]+' · ');n=len(s);f=F(int(sz*k*S2));hot=range(s.find('위인전'),s.find('위인전')+3) if '위인전' in s else ()
+        for j,ch in enumerate(s):
+            if ch==' ': continue
+            a=2*math.pi*j/n-2.36;g=Image.new('RGBA',(int(sz*k*S2*1.6),)*2,(0,0,0,0));ImageDraw.Draw(g).text((g.width/2,g.height/2),ch,font=f,fill=(196,62,48,al) if j in hot else (190,156,98,al),anchor='mm',stroke_width=max(1,int(.012*k*S2)),stroke_fill=(196,62,48,al) if j in hot else (190,156,98,al));g=g.rotate(-math.degrees(a)-90,Image.BICUBIC);im.alpha_composite(g,(int((W/2+R*math.cos(a))*k*S2-g.width/2),int((W/2+R*math.sin(a))*k*S2-g.height/2)))
     d=ImageDraw.Draw(im)
     for R in(5.4,7.25,9.35): d.ellipse([(W/2-R)*k*S2,(W/2-R)*k*S2,(W/2+R)*k*S2,(W/2+R)*k*S2],outline=(168,132,66,200),width=int(.07*k*S2))
-    M=int(W*k);a=np.asarray(im.resize((M,M),Image.LANCZOS)).astype('f4');n=noise(M,M,26,4);save(a[...,:3]*(.75+.3*n)[...,None],a[...,3]/255*(.72+.3*n),name)
+    M=int(W*k);a=np.asarray(im.resize((M,M),Image.LANCZOS)).astype('f4');n=noise(M,M,26,4);save(a[...,:3]*(.75+.3*n)[...,None],a[...,3]/255*(.80+.22*n),name)
+ROWS,COLS,CW=11,6,.80;STEP=8*Z2/(ROWS+1)                            # 한 토막(여덟 칸) = 열한 자 × 여섯 줄: 정본 한 문장이 딱 들어가고 토막 사이는 한 자를 비운다
+def typecell(im,K2,W,a,col,ch,c,turn=0,off=0):
+    """세로쓰기 활자 하나: 화면에서 눌려 보이는 만큼 길 쪽으로 늘여 찍는다"""
+    q=int(1.5*K2);g=Image.new('RGBA',(q,q),(0,0,0,0));ImageDraw.Draw(g).text((q/2,q/2),ch,font=F(int(.62*K2)),fill=(*c,255),anchor='mm');b=int(q*1.26);g=g.resize((q,b),Image.LANCZOS).crop((0,(b-q)//2,q,(b-q)//2+q)).rotate(90+turn,Image.BICUBIC);X=int(a*K2-q/2);Y=int((W/2+(col-(COLS-1)/2)*CW+off)*K2-q/2);g=g.crop((max(0,-X),max(0,-Y),min(q,im.width-X),min(q,im.height-Y)));im.alpha_composite(g,(max(0,X),max(0,Y)))
+def frame_(q,o=2.52): return np.clip((np.abs(q)-o)/.03,0,1)*np.clip((o+.07-np.abs(q))/.03,0,1)
 def bloodtype(name='xb_bloodtype',k=50,seed=6):
-    """바닥에 떨어진 피가 길을 따라 활자로 바뀐다: 아래는 방울과 줄기, 위로 갈수록 붉은 글자, 끝은 검은 활자"""
-    S=15;W=5.6;w,h,x,q=strip(S,W,k);S2=3;im=Image.new('RGBA',(w*S2,h*S2),(0,0,0,0));d=ImageDraw.Draw(im);K2=k*S2;r=np.random.RandomState(seed);T='그날의일을한줄로적으면피도글자가된다'
+    """바닥에 떨어진 피가 길을 따라 활자로 바뀐다: 아래는 방울과 줄기, 위로 갈수록 붉은 글자, 끝은 반듯한 검은 활자. 자리는 위 토막과 같은 칸"""
+    S=15;W=5.6;w,h,x,q=strip(S,W,k);S2=2;im=Image.new('RGBA',(w*S2,h*S2),(0,0,0,0));d=ImageDraw.Draw(im);K2=k*S2;r=np.random.RandomState(seed)
     for i in range(150):                                   # 오른쪽(아래) = 피
         t=r.beta(2.6,1.2);a=t*S;b=W/2+r.normal(0,.62+.30*t);R=r.uniform(.05,.30)*(t**.8);c=(int(96+30*r.rand()),10,14,255)
-        if t<.34 or not .3<b<W-.3: continue
+        if t<.46 or not .3<b<W-.3: continue
         p=[(a+R*r.uniform(.8,1.2)*math.cos(g),b+R*r.uniform(.75,1.15)*math.sin(g)) for g in np.arange(12)*.5236];d.polygon([(u*K2,v*K2) for u,v in p],fill=c)
         if r.rand()<.4: d.ellipse([(a+R*1.5-.04)*K2,(b-.04)*K2,(a+R*1.5+.04)*K2,(b+.04)*K2],fill=c)
-    P=[(S*.99-(S*.60)*t,W/2+.34*math.sin(t*7)+.15*math.sin(t*17)) for t in np.linspace(0,1,90)]
+    P=[(S*.99-(S*.42)*t,W/2+.34*math.sin(t*7)+.15*math.sin(t*17)) for t in np.linspace(0,1,90)]
     for i in range(89): d.line([(P[i][0]*K2,P[i][1]*K2),(P[i+1][0]*K2,P[i+1][1]*K2)],fill=(108,12,16,255),width=max(2,int((.62-.44*i/89)*K2)));R=(.31-.22*i/89);d.ellipse([(P[i][0]-R)*K2,(P[i][1]-R)*K2,(P[i][0]+R)*K2,(P[i][1]+R)*K2],fill=(108,12,16,255))
-    j=0
-    for row in range(5):
-        for col in range(18):
-            a=.55+col*.52+(.18 if row%2 else 0);t=a/S;b=W/2+(row-2)*.80
-            if a>S*(.62-.03*abs(row-2)*2) or (t>.40 and r.rand()<.35): continue
-            f=F(int((.60 if t<.42 else .52)*K2));o=max(0,t-.22);c=tuple(int(u*(1-min(1,o*3.4))+v*min(1,o*3.4)) for u,v in zip((26,22,22),(132,14,18)));g=Image.new('RGBA',(int(.95*K2),)*2,(0,0,0,0));ImageDraw.Draw(g).text((g.width/2,g.height/2),T[j%len(T)],font=f,fill=(*c,255),anchor='mm');g=g.rotate(90+r.uniform(-60,60)*max(0,t-.2),Image.BICUBIC);im.alpha_composite(g,(max(0,int(a*K2-g.width/2)),max(0,int((b+r.normal(0,.5)*max(0,t-.25))*K2-g.height/2))));j+=1
-    a=np.asarray(im.resize((w,h),Image.LANCZOS)).astype('f4');n=noise(w,h,26,7);wet=np.clip((x/S-.45)/.2,0,1);hl=np.clip((noise(w,h,40,9)-.66)/.05,0,1)*wet*.35;diag(a[...,:3]*(.8+.3*n)[...,None]+hl[...,None]*np.array((150,90,84)),a[...,3]/255*np.clip(x/.4,0,1)*np.clip((S-x-.2+1.2*(noise(w,h,40,12)-.5))/1.6,0,1),(S+W)/Z2,name,k,.95)
+    for j,ch in enumerate(RFD_TEXT):
+        col,row=divmod(j,ROWS);a=(row+1)*STEP;o=min(1,max(0,a-3.6)/3.6)                # 셋째 줄까지는 검은 활자, 그 아래로 핏빛이 배고, 일곱째부터는 아직 핏방울
+        if ch==' ' or row>=7: continue
+        typecell(im,K2,W,a,col,ch,tuple(int(u*(1-o)+v*o) for u,v in zip((12,11,12),(140,14,18))),r.uniform(-1,1)*16*o,r.uniform(-1,1)*.12*o)
+    a=np.asarray(im.resize((w,h),Image.LANCZOS)).astype('f4');n=noise(w,h,26,7);wet=np.clip((x/S-.45)/.2,0,1);hl=np.clip((noise(w,h,40,9)-.66)/.05,0,1)*wet*.35;fr=frame_(q)*np.clip((6.4-x)/3.2,0,1)
+    al=np.maximum(a[...,3]/255*np.clip((S-x-.2+1.2*(noise(w,h,40,12)-.5))/1.6,0,1),fr*.75);rgb=np.where(((fr>.35)&(a[...,3]<90))[...,None],np.array((20,18,18),'f4'),a[...,:3]*(.86+.22*n)[...,None]+hl[...,None]*np.array((150,90,84)));diag(rgb,al*seamcut(x,S+9,.05),(S+W)/Z2,name,k,.97)
 SIXC=((44,92,150),(196,146,38),(92,64,126),(196,176,120),(58,118,98),(152,40,38))
 def sixstroke(k=44,parts=5):
     """여섯 붓길: 아래에서는 저마다 떨어져 흐르다가 위 끝에서 하나로 모인다. 다섯 토막을 이어 그린다"""
     S=61.5;W=15.6;w,h,x,q=strip(S,W,k);rgb=np.zeros((h,w,3),'f4');al=np.zeros((h,w),'f4');X=x[0]
     for i,c in enumerate(SIXC):
         t=X/S;sp=(1-np.exp(-3.0*t));c0=(i-2.5)*2.35*sp**1.15+(.85*np.sin(X*.21+i*1.9)+.30*np.sin(X*.55+i))*sp;wd=.30+.36*(.5+.5*np.sin(X*.33+i*2.1))*np.clip(t*3,0.25,1);v=q-c0[None,:];br=pn(w,h,14,50+i)
-        hair=noise(w*1,h,7,70+i);lines=np.random.RandomState(80+i).uniform(0,1,400)[np.clip(((v/wd[None,:]+1.4)*14).astype(int),0,399)];n=noise(w,h,60,60+i);dry=np.clip((np.sin(X*.42+i*2.7)-.15)*.9,0,1)[None,:];m=np.clip((1-np.abs(v)/wd[None,:])/.10,0,1)*np.clip((lines-dry*.70)/.12,0,1)*np.clip((n-.10-.18*dry)/.1,0,1)
-        col=np.array(c,'f4')*(.72+.50*lines+.12*n)[...,None];rgb=np.where((m>.02)[...,None],col*m[...,None]+rgb*(1-m[...,None]),rgb);al=np.maximum(al,m)
+        hair=noise(w*1,h,7,70+i);lines=np.random.RandomState(80+i).uniform(0,1,400)[np.clip(((v/wd[None,:]+1.4)*14).astype(int),0,399)];n=noise(w,h,60,60+i);n1=noise(w,h,5,90+i);dry=np.clip((np.sin(X*.42+i*2.7)-.15)*.9,0,1)[None,:];m=np.clip((1-np.abs(v)/wd[None,:])/.10,0,1)*np.clip((lines-dry*(.62+.30*(n1-.5)))/.10,0,1)
+        col=np.array(c,'f4')*(.78+.40*lines+.12*n)[...,None];e=np.clip(m/np.maximum(m+al*(1-m),1e-4),0,1);rgb=rgb*(1-e[...,None])+col*e[...,None];al=m+al*(1-m)
     r=np.random.RandomState(9);im=Image.new('RGBA',(w*2,h*2),(0,0,0,0));d=ImageDraw.Draw(im)
     for _ in range(170):
         i=r.randint(6);a=r.uniform(2,S-1);t=a/S;sp=1-math.exp(-3*t);b=W/2+(i-2.5)*2.35*sp**1.15+.85*math.sin(a*.21+i*1.9)*sp+r.normal(0,.62);R=r.uniform(.03,.13);d.ellipse([(a-R)*k*2,(b-R)*k*2,(a+R)*k*2,(b+R)*k*2],fill=(*SIXC[i],255))
-    a=np.asarray(im.resize((w,h),Image.LANCZOS)).astype('f4');m=a[...,3]/255*(1-al);rgb=rgb*(1-m[...,None])+a[...,:3]*m[...,None];al=np.maximum(al,m)
+    a=np.asarray(im.resize((w,h),Image.LANCZOS)).astype('f4');m=a[...,3]/255*(al<.02);e=m/np.maximum(m+al,1e-4);rgb=rgb*(1-e[...,None])+a[...,:3]*e[...,None];al=np.maximum(al,m)
     al*=np.clip(x/.8,0,1)*np.clip((S-x)/3,0,1);Sx=S/parts
     for p in range(parts):
         x0=int(p*Sx*k);x1=int((p+1)*Sx*k);xx=x[:,x0:x1]-p*Sx;qm=W/2*(1-math.exp(-3*((p+1)/parts)))+1.0;y0=max(0,int((W/2-qm)*k));y1=min(h,int((W/2+qm)*k));L=(Sx+(y1-y0)/k)/Z2+.2;o=al[:,x0:x1]*seamcut(xx,Sx,.05);diag(rgb[y0:y1,x0:x1],o[y0:y1],L,'xb_sixstroke%d'%p,k,.93);print('  L',p,round(L,2),'step',round(Sx/Z2,3))
@@ -257,13 +269,12 @@ def bigcog(W=12,name='xb_cogfloor0',k=40,seed=101,T=28,sp=6):
         g=(i+.5)*np.pi/sp;d=np.hypot(u-(R-.92)*math.cos(g),v-(R-.92)*math.sin(g));bolt=np.maximum(bolt,np.clip((.17-d)/.05,0,1));ir=np.where((d<.17)[...,None],np.array((66,62,62),'f4')+np.clip((.10-np.hypot(u-(R-.92)*math.cos(g)+.05,v-(R-.92)*math.sin(g)+.05))/.06,0,1)[...,None]*70,ir)
     cap=np.clip((W*.047-q)/.05,0,1);cl=np.clip(.62-(u+v)/(W*.09)*.5,.2,1.1);rgb=rgb*(1-m[...,None])+ir*m[...,None]*(1-cap[...,None])+(np.array((86,78,74),'f4')*cl[...,None])*cap[...,None]*(1-.6*np.clip((np.abs(q-W*.030)<.05),0,1))[...,None];al=np.maximum(m*.97,np.maximum(pit*.80,cap*.98));save(np.clip(rgb,0,255),al,name)
 def typelines(d=8.0,name='xb_typelines',k=46,seed=6):
-    """피가 다 활자로 바뀐 뒤: 반듯하게 조판된 다섯 줄이 위로 올라간다(이어 붙인다)"""
-    S=d*Z2;W=4.4;w,h,x,q=strip(S,W,k);K2=k*2;im=Image.new('RGBA',(w*2,h*2),(0,0,0,0));r=np.random.RandomState(seed);TX='그날의일을한줄로적으면피도글자가된다';n=int(round(S/.62));st=S/n
-    for row in range(5):
-        for c in range(n):
-            if r.rand()<.07: continue
-            g=Image.new('RGBA',(int(.95*K2),)*2,(0,0,0,0));red=r.rand()<.12;ImageDraw.Draw(g).text((g.width/2,g.height/2),TX[(c+row*7)%len(TX)],font=F(int(.60*K2)),fill=((138,22,24) if red else (12,11,12))+(255,),anchor='mm');g=g.rotate(90,Image.BICUBIC);im.alpha_composite(g,(max(0,min(w*2-g.width,int((c+.5)*st*K2-g.width/2))),max(0,int((W/2+(row-2)*.80)*K2-g.height/2))))
-    a=np.asarray(im.resize((w,h),Image.LANCZOS)).astype('f4');al=a[...,3]/255*(.80+.3*pn(w,h,30,8));fr=np.clip((np.abs(q)-1.98)/.03,0,1)*np.clip((2.05-np.abs(q))/.03,0,1);rgb=np.where(fr[...,None]>.4,np.array((20,18,18),'f4'),a[...,:3]);diag(rgb,np.clip(np.maximum(al,fr*.75),0,1),(S+W)/Z2,name,k,.97,ext=0)
+    """피가 다 활자로 바뀐 뒤: 세로로 조판한 한 문장. 여섯 줄 열한 자가 같은 간격으로 이어진다(토막마다 문장 하나)"""
+    S=d*Z2;W=5.6;w,h,x,q=strip(S,W,k);K2=k*2;im=Image.new('RGBA',(w*2,h*2),(0,0,0,0));hot=range(RFD_TEXT.find('인쇄 활자'),RFD_TEXT.find('인쇄 활자')+5)
+    for j,ch in enumerate(RFD_TEXT):
+        col,row=divmod(j,ROWS)
+        if ch!=' ': typecell(im,K2,W,(row+1)*STEP,col,ch,(138,22,24) if j in hot else (12,11,12))
+    a=np.asarray(im.resize((w,h),Image.LANCZOS)).astype('f4');al=a[...,3]/255*(.88+.2*pn(w,h,30,8));fr=frame_(q);rgb=np.where(((fr>.35)&(a[...,3]<90))[...,None],np.array((20,18,18),'f4'),a[...,:3]);diag(rgb,np.clip(np.maximum(al,fr*.75),0,1),(S+W)/Z2,name,k,.97,ext=0)
 ALLX.update({'cogfloor0':bigcog,'cogfloor1':lambda:bigcog(8.6,'xb_cogfloor1',46,105,20,5),'typelines':typelines})
 def moon(j,W=7.2,k=38,seed=121):
     """바닥에 은빛 물감으로 그린 달 일곱: 아래 초승달에서 위 보름달까지, 밤이 깊어 갈수록 차오른다. 둘레엔 작은 별점"""

@@ -11,8 +11,8 @@
 | assets/r1620/atlas/reset100.webp | 조형물 묶음 22점 | 896×1008, 114,138 B | ef3069d04037191b | RB-6 |
 | assets/r1620/atlas/reset101.webp | 조형물 묶음 15점 | 1216×1308, 185,582 B | 8f59a971bca9e025 | RB-B |
 | assets/r1620/atlas/reset102.webp | 조형물 묶음 11점 | 704×800, 82,048 B | c708e9f5eefdafda | RB-D |
-| assets/r1620/atlas/reset103.webp | 조형물 묶음 6점 | 832×1072, 63,876 B | 058261a8355b7a05 | RB-G |
-| assets/r1620/atlas/reset104.webp | 조형물 묶음 5점 | 384×640, 22,962 B | e3df15bccadb83ff | RB-G |
+| assets/r1620/atlas/reset103.webp | 조형물 묶음 6점 | 832×1064, 78,990 B | 2bd084eedd0a0c00 | RB-G |
+| assets/r1620/atlas/reset104.webp | 조형물 묶음 5점 | 448×440, 30,488 B | 17e1594d4bc6225d | RB-G |
 | assets/r1620/atlas/reset105.webp | 조형물 묶음 13점 | 960×996, 114,080 B | 1346778a16b1d886 | RA-B, RA-D |
 | assets/r1620/atlas/reset106.webp | 조형물 묶음 25점 | 1024×1144, 199,572 B | 4030a82d10feb564 | RA-D, RA-G |
 | assets/r1620/atlas/reset107.webp | 조형물 묶음 10점 | 896×856, 157,958 B | b3878d49d4b93dd6 | RC-B |
@@ -30,8 +30,8 @@
 | assets/r1620/atlas/reset118.webp | 조형물 묶음 8점 | 768×876, 76,672 B | beb7fc7fe35fbaee | RG-B |
 | assets/r1620/atlas/reset119.webp | 조형물 묶음 8점 | 704×936, 71,246 B | 4ca138bcabc56ea7 | RG-D |
 | assets/r1620/atlas/reset12.webp | 조형물 묶음 13점 | 1408×1516, 202,552 B | ed78f0daaf2e4b27 | RD-6 |
-| assets/r1620/atlas/reset120.webp | 조형물 묶음 6점 | 640×548, 64,614 B | c23587cf4271a11a | RG-G |
-| assets/r1620/atlas/reset121.webp | 조형물 묶음 9점 | 768×916, 68,060 B | 6384086bc91d4e1a | M-B |
+| assets/r1620/atlas/reset120.webp | 조형물 묶음 6점 | 640×616, 67,680 B | 56236ac5970cb07e | RG-G |
+| assets/r1620/atlas/reset121.webp | 조형물 묶음 9점 | 768×916, 71,834 B | da2831c2d3813467 | M-B |
 | assets/r1620/atlas/reset122.webp | 조형물 묶음 15점 | 832×960, 93,712 B | da157dca8f4e3a6e | M-D |
 | assets/r1620/atlas/reset123.webp | 조형물 묶음 9점 | 704×876, 70,634 B | 7d97c64381577363 | M-G |
 | assets/r1620/atlas/reset124.webp | 조형물 묶음 11점 | 576×696, 38,266 B | 30bf40f9f9bff283 | M-B, M-D, M-G, RF-G, RG-B, RG-D, RG-G |
@@ -359,8 +359,8 @@
 | assets/r1620/decal/xa_cubeface.webp | 바닥 깔개 | 676×676, 38,970 B | ce074cd3dba5d9fe | RC-G |
 | assets/r1620/decal/xa_facetwash0.webp | 바닥 깔개 | 1040×1040, 163,116 B | 52a0c9840605db50 | RC-G |
 | assets/r1620/decal/xa_facetwash1.webp | 바닥 깔개 | 1040×1040, 138,404 B | c15950507b2f8054 | RC-G |
-| assets/r1620/decal/xa_genkosheet0.webp | 바닥 깔개 | 884×884, 40,528 B | 8cdaaa171a032736 | RD-B |
-| assets/r1620/decal/xa_genkosheet1.webp | 바닥 깔개 | 884×884, 39,994 B | 95c94573f7fe9b96 | RD-B |
+| assets/r1620/decal/xa_genkosheet0.webp | 바닥 깔개 | 884×884, 39,778 B | 928c7a675f4f4095 | RD-B |
+| assets/r1620/decal/xa_genkosheet1.webp | 바닥 깔개 | 884×884, 39,548 B | 09aeff9c32a03df6 | RD-B |
 | assets/r1620/decal/xa_hopscotch.webp | 바닥 깔개 | 176×436, 10,042 B | b17aed0f2914a90f | RD-G |
 | assets/r1620/decal/xa_impact.webp | 바닥 깔개 | 676×676, 114,958 B | 30945234ec5a4137 | RC-B |
 | assets/r1620/decal/xa_inkburst.webp | 바닥 깔개 | 780×780, 30,814 B | 46f27a6ad6941c3c | RD-B |
@@ -381,21 +381,21 @@
 | assets/r1620/decal/xa_strikeline.webp | 바닥 깔개 | 624×135, 15,362 B | 9ece985730296d20 | RD-B |
 | assets/r1620/decal/xa_sunpatch.webp | 바닥 깔개 | 312×364, 18,976 B | 3cad7cede83ad393 | RA-G |
 | assets/r1620/decal/xa_sunwash.webp | 바닥 깔개 | 936×936, 73,770 B | 5cc67e111e9c21e8 | RD-G |
-| assets/r1620/decal/xa_tealstart.webp | 바닥 깔개 | 520×520, 10,502 B | 8164efee43016eb0 | RA-D |
-| assets/r1620/decal/xa_tealstream0.webp | 바닥 깔개 | 780×780, 17,620 B | f74e9d551777899e | RA-D |
-| assets/r1620/decal/xa_tealstream1.webp | 바닥 깔개 | 780×780, 16,088 B | 08f895f96d0e2fd1 | RA-D |
+| assets/r1620/decal/xa_tealbend.webp | 바닥 깔개 | 873×1206, 48,916 B | bdbcd56f12fc3c3d | RA-D |
+| assets/r1620/decal/xa_tealstream0.webp | 바닥 깔개 | 780×780, 33,306 B | 9bd9ae7e4a7cd3c1 | RA-D |
+| assets/r1620/decal/xa_tealstream1.webp | 바닥 깔개 | 780×780, 29,448 B | e00a4062e2cc99bb | RA-D |
 | assets/r1620/decal/xa_track.webp | 바닥 깔개 | 416×135, 10,762 B | 68ca03e79dce2c00 | RA-B |
 | assets/r1620/decal/xa_trackanti.webp | 바닥 깔개 | 676×676, 42,944 B | 374a2b8bb3e28889 | RA-B |
 | assets/r1620/decal/xa_trackdiag.webp | 바닥 깔개 | 676×676, 41,246 B | 710dce6f427b4cdb | RA-B |
 | assets/r1620/decal/xa_turntable.webp | 바닥 깔개 | 780×780, 51,560 B | e7a6dfcaf548e181 | RA-B |
 | assets/r1620/decal/xb_bedrug.webp | 바닥 깔개 | 150×104, 4,128 B | b3f8a4b84bc8e375 | M-D |
-| assets/r1620/decal/xb_bloodtype.webp | 바닥 깔개 | 728×728, 62,126 B | 6adefe3471b6ed8e | RF-D |
+| assets/r1620/decal/xb_bloodtype.webp | 바닥 깔개 | 728×728, 47,702 B | 11fc3120c35f8ec7 | RF-D |
 | assets/r1620/decal/xb_cogfloor0.webp | 바닥 깔개 | 480×480, 23,592 B | e3e795b3d867730e | RG-D |
 | assets/r1620/decal/xb_cogfloor1.webp | 바닥 깔개 | 395×395, 19,066 B | 237a2bbca6979640 | RG-D |
 | assets/r1620/decal/xb_confetti.webp | 바닥 깔개 | 332×270, 31,462 B | 174492fe858b72b2 | RE-B |
 | assets/r1620/decal/xb_diagrail.webp | 바닥 깔개 | 731×731, 52,482 B | 8935b872d456c13d | RE-D |
 | assets/r1620/decal/xb_evacway.webp | 바닥 깔개 | 548×548, 22,394 B | c46c1d28889ea8b3 | RE-G |
-| assets/r1620/decal/xb_gap.webp | 바닥 깔개 | 839×839, 54,622 B | cfba57059eda4d78 | RE-D |
+| assets/r1620/decal/xb_gap.webp | 바닥 깔개 | 651×651, 25,088 B | 79adaf7721314cbe | RE-D |
 | assets/r1620/decal/xb_gearprint.webp | 바닥 깔개 | 270×270, 17,130 B | bd27f463066a3417 | RG-D |
 | assets/r1620/decal/xb_gouge.webp | 바닥 깔개 | 988×416, 61,288 B | e93bd8b6efb03707 | RE-B |
 | assets/r1620/decal/xb_homesteps.webp | 바닥 깔개 | 552×552, 9,924 B | 6f42b7cf1085b5b7 | M-G |
@@ -414,19 +414,19 @@
 | assets/r1620/decal/xb_puddle1.webp | 바닥 깔개 | 332×239, 9,612 B | ae12a84252308a57 | RG-B |
 | assets/r1620/decal/xb_rail.webp | 바닥 깔개 | 520×166, 14,070 B | 4013ddf4cc40a193 | RE-B |
 | assets/r1620/decal/xb_scramble.webp | 바닥 깔개 | 968×968, 62,352 B | c927d56019d3ec6a | RG-B |
-| assets/r1620/decal/xb_scriptring.webp | 바닥 깔개 | 1144×1144, 205,760 B | 3489c374aa5856a4 | RF-B |
-| assets/r1620/decal/xb_sixstroke0.webp | 바닥 깔개 | 672×672, 55,312 B | 02340c89ba10f680 | RF-G |
-| assets/r1620/decal/xb_sixstroke1.webp | 바닥 깔개 | 793×793, 102,554 B | 4870802f4dd1e340 | RF-G |
-| assets/r1620/decal/xb_sixstroke2.webp | 바닥 깔개 | 858×858, 106,304 B | 7a3f6b6219c2bac1 | RF-G |
-| assets/r1620/decal/xb_sixstroke3.webp | 바닥 깔개 | 876×876, 119,486 B | cff5d0bb8d3e7053 | RF-G |
-| assets/r1620/decal/xb_sixstroke4.webp | 바닥 깔개 | 876×876, 117,512 B | 5a2a747b9ab18cda | RF-G |
+| assets/r1620/decal/xb_scriptring.webp | 바닥 깔개 | 1144×1144, 273,504 B | 9b3498d22363dae5 | RF-B |
+| assets/r1620/decal/xb_sixstroke0.webp | 바닥 깔개 | 672×672, 48,446 B | 3f15add78b8308c4 | RF-G |
+| assets/r1620/decal/xb_sixstroke1.webp | 바닥 깔개 | 793×793, 86,380 B | 0ca1363d271fe345 | RF-G |
+| assets/r1620/decal/xb_sixstroke2.webp | 바닥 깔개 | 858×858, 90,096 B | 92f0af5da0a8b690 | RF-G |
+| assets/r1620/decal/xb_sixstroke3.webp | 바닥 깔개 | 876×876, 103,870 B | 13829274d778e1b9 | RF-G |
+| assets/r1620/decal/xb_sixstroke4.webp | 바닥 깔개 | 876×876, 101,982 B | 25090176be4567b9 | RF-G |
 | assets/r1620/decal/xb_soot.webp | 바닥 깔개 | 312×312, 11,074 B | 7ea7c1a7918dabd2 | RG-D |
 | assets/r1620/decal/xb_spill.webp | 바닥 깔개 | 239×270, 5,082 B | 5a13333e484a97d9 | M-B, M-G, RE-G, RG-B |
 | assets/r1620/decal/xb_starpaint0.webp | 바닥 깔개 | 332×332, 16,268 B | 7efb5edc124e69dd | RG-G |
 | assets/r1620/decal/xb_starpaint1.webp | 바닥 깔개 | 332×332, 16,656 B | 3b4a346498f0e0a3 | RG-G |
 | assets/r1620/decal/xb_steppath.webp | 바닥 깔개 | 516×516, 17,420 B | 2c070485361612a7 | RG-G |
 | assets/r1620/decal/xb_threads.webp | 바닥 깔개 | 1080×1080, 71,054 B | 37a6c2dc34761ee7 | M-B |
-| assets/r1620/decal/xb_typelines.webp | 바닥 깔개 | 511×511, 35,652 B | 6b2a943fae271e67 | RF-D |
+| assets/r1620/decal/xb_typelines.webp | 바닥 깔개 | 550×550, 25,862 B | 6e71be81c6ac34e5 | RF-D |
 | assets/r1620/decal/yellowpool.webp | 바닥 깔개 | 239×187, 7,204 B | 7693aa1a6d4c5792 | RA-5 |
 | assets/r1620/prop/chest-closed.webp | 상자·단서 받침 낱장 | 227×214, 10,952 B | 1938c979ddb37d5b | 사몽 모든 구역(모서리 상자·성장 상자) |
 | assets/r1620/prop/chest-open.webp | 상자·단서 받침 낱장 | 269×300, 11,818 B | f36e9ab19b7f392f | 사몽 모든 구역(모서리 상자·성장 상자) |

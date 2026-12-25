@@ -49,15 +49,33 @@ def turntable(W=15,name='xa_turntable',seed=3):
 def diagband(L,step,name,fn,seed):
     """대각선 띠: (1.5,1.5) 에서 step 칸. 양 끝은 다음 토막과 겹친다. fn(s=따라간 거리 0..1, v=가운데서 떨어진 칸, x, y, 잡음) → rgb, alpha"""
     w,h,x,y=_grid(L,L);s=((x-1.5)+(y-1.5))/2/step;v=(y-x)/math.sqrt(2);rgb,al=fn(s,v,x,y,w,h);D=(s*step);e=np.clip((D+1.05)/.5,0,1)*np.clip((step+1.05-D)/.5,0,1);save(rgb,al*sm(e),name)
+def tealpaint(q,vv,al_,n,n2,w,h,seed,wob):
+    """청록 물감 칠: q = 가운데 0 … 가장자리 1, vv = 붓 폭 안의 자리(-1..1), al_ = 물감이 닿은 자리. 가운데는 짙고 고르고, 가장자리로 갈수록 얇아져 바닥이 비친다. 붓 결은 흐름을 따라 아주 옅게"""
+    r=np.random.RandomState(seed+40);T=np.convolve(r.rand(260),np.ones(3)/3,'same');br=np.interp(np.clip((vv+wob*.05+1.3)/2.6,0,1)*259,np.arange(260),T)-.5
+    th=sm(np.clip((1-q)/.38,0,1));edge=np.exp(-((1-q)/.055)**2)*.5                                       # 마르며 가장자리에 모인 가는 물띠
+    rgb=np.array((58,146,134),'f4')*(1-th)[...,None]+np.array((22,102,96),'f4')*th[...,None];rgb=rgb*(.86+.26*n+.12*(n2-.5)+.26*br*th)[...,None];rgb=rgb*(1-.30*edge)[...,None]
+    gl=np.clip((noise(w,h,58,seed+7)-.60)/.16,0,1)*np.clip((br-.10)/.12,0,1)*th;rgb+=(gl*.42)[...,None]*np.array((62,88,82),'f4')     # 젖은 자리의 약한 하늘빛
+    return rgb,al_*np.clip(.60+.36*th+.20*edge+.10*(n2-.5),0,.97)
 def tealstream(k=0,seed=5):
-    """도화지 위를 흐르는 청록 물감 줄기: 굽이와 폭이 다른 두 토막. 양 끝은 같은 자리에서 만난다. 두껍게 밀린 턱과 하늘빛 반사"""
+    """도화지 위를 흐르는 청록 물감 줄기: 굽이와 폭이 다른 두 토막. 양 끝은 같은 자리에서 만난다"""
     tau=2*math.pi
     def fn(s,v,x,y,w,h):
-        n=noise(w,h,26,seed+k);n2=noise(w,h,70,seed+1);e=np.sin(math.pi*np.clip(s,0,1))
-        c=(.95*np.sin(tau*s)*e+.35*np.sin(tau*2*s)*e) if k==0 else (-1.25*np.sin(tau*s*.5)**2+.45*np.sin(tau*1.5*s)*e);hw=1.05+((.45*np.sin(tau*s*.5+.4)*e-.15*np.sin(tau*2*s)*e) if k==0 else (-.38*e+.55*np.exp(-((s-.70)/.10)**2)))+.12*(n-.5);q=np.abs(v-c)/hw;m=np.clip((1-q)*hw/.05,0,1)
-        for sx_,vy,R in((((.30,1.9,.34),(.36,2.4,.16),(.74,-2.2,.26)) if k==0 else ((.22,1.5,.20),(.52,-2.3,.30),(.57,-2.75,.13)))): m=np.maximum(m,np.clip((R*(1+.25*(n2-.5))-np.hypot((s-sx_)*12*math.sqrt(2),v-vy))/.05,0,1))        # 튄 방울
-        H=cv2.GaussianBlur(m.astype('f4'),(0,0),K*.10);g=lit3(H,K*.32);sheen=np.clip(np.sin((v-c)*4.2+2.6*n+.9*np.sin(tau*2*s+k))-.70,0,1)*1.7*m;rgb=np.array((24,108,100),'f4')*(.80+.34*n+.10*n2)[...,None];rgb=rgb*(1-.55*np.clip(-g,0,1))[...,None]+np.clip(g,0,1)[...,None]*np.array((110,150,140));rgb+=np.clip(sheen,0,1)[...,None]*np.array((52,84,78));return rgb,m*.97
+        n=noise(w,h,40,seed+k);n2=noise(w,h,90,seed+1);n3=noise(w,h,14,seed+2);e=np.sin(math.pi*np.clip(s,0,1))
+        c=(.95*np.sin(tau*s)*e+.35*np.sin(tau*2*s)*e) if k==0 else (-1.25*np.sin(tau*s*.5)**2+.45*np.sin(tau*1.5*s)*e);hw=1.05+((.45*np.sin(tau*s*.5+.4)*e-.15*np.sin(tau*2*s)*e) if k==0 else (-.38*e+.55*np.exp(-((s-.70)/.10)**2)))+(.16*(n-.5)+.10*(n3-.5))*e;vv=(v-c)/hw;q=np.abs(vv);m=np.clip((1-q)*hw/.04,0,1)
+        for sx_,vy,R in((((.30,1.9,.34),(.36,2.4,.16),(.74,-2.2,.26)) if k==0 else ((.22,1.5,.20),(.52,-2.3,.30),(.57,-2.75,.13)))): d=np.hypot((s-sx_)*12*math.sqrt(2),v-vy)/(R*(1+.25*(n2-.5)));q=np.minimum(q,d);m=np.maximum(m,np.clip((1-d)*R/.04,0,1))        # 튄 방울
+        return tealpaint(np.clip(q,0,1),vv,m,n,n2,w,h,seed,np.sin(tau*2*s))
     diagband(15,12,'xa_tealstream%d'%k,fn,seed)
+BX=(10.6,4.2,16.8,23.2)                                      # 꺾인 물감 그림이 놓이는 자리(왼쪽 위 x, y, 너비, 높이): sets/z_xa.py 와 같다
+def tealbend(name='xa_tealbend',seed=5):
+    """드럼 주둥이에서 쏟아진 물감이 웅덩이를 이루고 크게 꺾여 길로 접어들 때까지를 한 장에 그린다. 끝은 다음 줄기와 같은 자리·같은 폭으로 만난다"""
+    W,H=BX[2:];w,h,x,y=_grid(W,H);n=noise(w,h,40,seed);n2=noise(w,h,90,seed+1);n3=noise(w,h,14,seed+2);X=x+BX[0];Y=y+BX[1]
+    P=np.array(cr_([(17.05,6.5),(16.75,7.5),(15.9,8.9),(14.7,10.5),(13.95,12.3),(14.35,14.2),(16.0,15.9),(18.1,17.2),(19.9,19.1),(21.7,21.7),(23.4,23.4),(25.2,25.2),(26.3,26.3)],14));d_=np.linalg.norm(np.diff(P,axis=0),axis=1);L=np.r_[0,np.cumsum(d_)];end=L[-1]-1.1*math.sqrt(2);T=np.gradient(P,axis=0);T/=np.linalg.norm(T,axis=1)[:,None]
+    f=L/end;hw=np.interp(f,[0,.05,.14,.24,.36,.50,.62,.76,.90,1.0,2],[.46,.66,1.05,1.55,1.75,1.30,1.02,1.28,1.08,1.05,1.05]);best=np.full((h,w),9.,'f4');vv=np.zeros((h,w),'f4');along=np.zeros((h,w),'f4');wid=np.ones((h,w),'f4')
+    for i in range(len(P)):
+        dx=X-P[i,0];dy=Y-P[i,1];d=np.hypot(dx,dy);g=d<best+0;best=np.where(g,d,best);vv=np.where(g,(-dx*T[i,1]+dy*T[i,0]),vv);along=np.where(g,L[i],along);wid=np.where(g,hw[i],wid)
+    wid=cv2.GaussianBlur(wid.astype('f4'),(0,0),K*.12);fr=np.clip((end-along)/2.5,0,1);wid=wid+(.26*(n-.5)+.12*(n3-.5))*fr;q=best/wid;m=np.clip((1-q)*wid/.04,0,1)
+    for a,b,R in((18.7,8.0,.30),(19.2,8.7,.15),(12.1,9.6,.24),(12.0,14.6,.30),(11.75,15.5,.14),(17.9,14.9,.22),(20.9,17.7,.27),(19.0,21.6,.20)): d=np.hypot(X-a,Y-b)/(R*(1+.25*(n2-.5)));q=np.minimum(q,d);m=np.maximum(m,np.clip((1-d)*R/.04,0,1))
+    rgb,al=tealpaint(np.clip(q,0,1),vv/wid,m,n,n2,w,h,seed,np.sin(along*.9));D=((X-25.2)+(Y-25.2))/2;save(rgb,al*np.where(along>end-4,sm(np.clip((1.05-D)/.5,0,1)),1),name)
 def sketch(k=0,W=9.5):
     """아이 손으로 크게 그린 크레용 그림(길 위에서 똑바로 보이게 45도 돌리고 세로로 늘인다): 0 집과 해 1 기차 2 해바라기 3 돛단배"""
     im,d,ks=_aa(W,W);r=np.random.RandomState(40+k);c=W/2;Q=1.62;T=Image.new('RGBA',im.size,(0,0,0,0));d=ImageDraw.Draw(T);X=lambda p:((c+p[0]*1.22)*ks,(c-p[1]*Q*1.22)*ks)
@@ -84,11 +102,6 @@ def sketch(k=0,W=9.5):
         fill(-1.15,-.75,.95,-.40,(150,96,60),5);ln([(-1.6,-.25),(1.5,-.25),(1.05,-.90),(-1.15,-.90)],K_,cl=1);ln([(0,-.25),(0,1.75)],K_,.10);fill(.15,.0,.95,.45,(196,190,176),6);ln([(.12,1.6),(1.45,-.02),(.12,-.02)],BL,.09,cl=1);ln([(-.12,1.25),(-1.10,-.02),(-.12,-.02)],RD,.09,cl=1);[ln([(-2.3+t*4.6,y+.10*math.sin(t*22+y*4)) for t in np.linspace(0,1,40)],BL,.08) for y in(-1.05,-1.35,-1.65)]
         ln([(-2.0,-2.0),(-1.6,-1.82),(-1.25,-2.0),(-1.6,-2.18)],TL,.08,cl=1);ln([(-1.25,-2.0),(-1.0,-1.84),(-1.0,-2.16)],TL,.08,cl=1)
     im.alpha_composite(T.rotate(45,resample=Image.BICUBIC));w,h,x,y=_grid(W,W);a=A8(im,w,h);n=noise(w,h,90,60+k);save(a[...,:3],a[...,3]/255*np.clip((n-.10)/.30,.30,1)*.95,'xa_sketch%d'%k)
-def tealstart(W=10,H=10,name='xa_tealstart',seed=15):
-    """드럼에서 쏟아진 물감 웅덩이가 큰 줄기로 모여든다: (6.7,1.5)에서 (3.9,8.8)로"""
-    w,h,x,y=_grid(W,H);n=noise(w,h,26,seed);n2=noise(w,h,70,seed+1);P=np.array(cr_([(6.7,1.5),(6.2,3.0),(4.8,4.4),(3.3,5.4),(2.6,6.7),(3.2,8.1),(3.9,8.8)]));m=np.zeros((h,w),'f4')
-    for i,(a,b) in enumerate(P): t=i/(len(P)-1);R=1.30-.35*math.sin(t*math.pi)+.10*math.sin(t*17)+.12*(n-.5);m=np.maximum(m,np.clip((R-np.hypot(x-a,y-b))/.05,0,1))
-    H_=cv2.GaussianBlur(m.astype('f4'),(0,0),K*.10);g=lit3(H_,K*.32);rgb=np.array((22,104,96),'f4')*(.80+.34*n+.10*n2)[...,None];rgb=rgb*(1-.55*np.clip(-g,0,1))[...,None]+np.clip(g,0,1)[...,None]*np.array((110,150,140));sh=np.clip(np.sin((x-y)*2.6+3*n)-.80,0,1)*2.0*m;rgb+=np.clip(sh,0,1)[...,None]*np.array((70,104,98));save(rgb,m*.97,name)
 def cr_(P,n=16):
     Q=[tuple(2*a-b for a,b in zip(P[0],P[1]))]+list(P)+[tuple(2*a-b for a,b in zip(P[-1],P[-2]))];o=[]
     for i in range(1,len(Q)-2):
@@ -209,11 +222,10 @@ def sunwash(W=18):
     """봄볕이 번진 마당 흙: 노란 빛이 얼룩얼룩하게 스민다"""
     w,h,x,y=_grid(W,W);d=np.hypot(x-W/2,y-W/2)/(W/2)+.42*(noise(w,h,190,71)-.5)+.16*(noise(w,h,60,72)-.5);a=np.clip((.86-d)/.55,0,1);a=a*a*(3-2*a);n=noise(w,h,90,73);c=np.stack([226+18*n,176+22*n,92+26*n],-1);save(c,a*.46*(.80+.35*noise(w,h,26,74)),'xa_sunwash')
 def genkosheet(k=0,W=17):
-    """커다란 원고지 한 장: 누런 종이에 붉은 칸이 줄지어 있고, 줄 사이엔 좁은 덧줄 칸. 가장자리는 해지고 먹이 밴 얼룩이 있다"""
+    """커다란 원고지 한 장: 누런 종이에 붉은 칸이 줄지어 있고, 줄 사이엔 좁은 덧줄 칸. 가장자리는 해지고 종이 결이 비친다"""
     w,h,x,y=_grid(W,W);r=np.random.RandomState(81+k);n1=noise(w,h,170,81+k);n2=noise(w,h,40,82+k);n3=noise(w,h,9,83+k);rgb=np.array((206,190,152),'f4')*(.84+.18*n1+.10*n2+.05*(n3-.5))[...,None];q=1.02;p=1.42;X=x-1.36;Y=y-.89;IN=(X>-.05)&(Y>-.03)&(X<14.34)&(Y<15.25)
     row=np.floor(Y/p);fy=Y-row*p;fx=X%q;ln=lambda d,t:np.clip((t-np.abs(d))/.014,0,1)
     g=np.maximum(ln(np.minimum(fx,q-fx),.026)*(fy<q),np.maximum(ln(fy,.028),ln(fy-q,.028)))*IN*(X<q*14.02);g=np.maximum(g,IN*np.maximum(ln(X,.05),ln(X-q*14,.05)));g=np.maximum(g,ln(np.maximum(np.abs(x-W/2)-(W/2-.62),np.abs(y-W/2)-(W/2-.62)),.022)*.8);rgb=rgb*(1-(g*.78)[...,None])+np.array((158,40,34),'f4')*(g*.78)[...,None]
-    for _ in range(3): cx,cy,s_=r.uniform(3,W-3),r.uniform(3,W-3),r.uniform(.5,1.1);d=np.hypot(x-cx,y-cy)+.7*(noise(w,h,46,90+_+k)-.5);rgb*=(1-.34*np.clip((s_-d)/.35,0,1))[...,None]
     e=np.minimum(np.minimum(x,W-x),np.minimum(y,W-y))-.10-.30*np.clip(n2-.40,0,1)-.10*n3;rgb*=(.80+.20*np.clip(e/.5,0,1))[...,None];save(np.clip(rgb,0,255),np.clip(e/.05,0,1)*.90,'xa_genkosheet%d'%k)
 def lastbox(W=6.4,name='xa_lastbox',seed=11):
     """마지막 빈칸: 새 종이처럼 하얗고 붉은 테가 굵다. 귀퉁이의 작은 쉼표 자국 하나 없이 비어 있다"""
@@ -251,7 +263,7 @@ def hopscotch(W=3.4,H=8.4,name='xa_hopscotch',seed=14):
     for s,x,yy in(('1',c,1.02),('2',c-.62,2.27),('3',c+.62,2.27),('4',c,3.52)): d.text((x*k,yy*k),s,font=f,fill=(*C,190),anchor='mm')
     w,h,x,y=_grid(W,H);a=A8(im,w,h);n=noise(w,h,60,seed);save(a[...,:3],a[...,3]/255*np.clip((n-.22)/.30,0,1)*.9,name)
 if __name__=='__main__':
-    for f in(track,trackdiag,trackanti,turntable,lambda:tealstream(0),lambda:tealstream(1),*[lambda k=k:sketch(k) for k in range(4)],lambda:soilbed(0),lambda:soilbed(1),tealstart,moltenseg,moltenjoint,coverplate,castbed,sunpatch,impact,lambda:sheets(0),lambda:sheets(1),lambda:sheets(2,11,11,96),lambda:sheets(3,11,11,82),viewspot,inkburst,lambda:inkburst(6.4,'xa_bluesplash',44,(20,54,150),(110,140,190),(60,90,140)),cubeface,lambda:facetwash(0),lambda:facetwash(1),sunwash,lambda:genkosheet(0),lambda:genkosheet(1),lastbox,strikeline,petals,hopscotch): f()
-    N=['xa_'+q for q in('track','trackdiag','turntable','tealstream0','tealstream1','sketch0','sketch1','sketch2','sketch3','soilbed','soilbedsnow','moltenseg','moltenjoint','coverplate','castbed','sunpatch','impact','sheets0','sheets1','sheets2','sheets3','viewspot','inkburst','bluesplash','cubeface','facetwash0','facetwash1','sunwash','genkosheet0','genkosheet1','lastbox','strikeline','petals','hopscotch','trackanti','tealstart')];S=Image.new('RGB',(6*330,6*330),(120,114,108))
+    for f in(track,trackdiag,trackanti,turntable,lambda:tealstream(0),lambda:tealstream(1),*[lambda k=k:sketch(k) for k in range(4)],lambda:soilbed(0),lambda:soilbed(1),tealbend,moltenseg,moltenjoint,coverplate,castbed,sunpatch,impact,lambda:sheets(0),lambda:sheets(1),lambda:sheets(2,11,11,96),lambda:sheets(3,11,11,82),viewspot,inkburst,lambda:inkburst(6.4,'xa_bluesplash',44,(20,54,150),(110,140,190),(60,90,140)),cubeface,lambda:facetwash(0),lambda:facetwash(1),sunwash,lambda:genkosheet(0),lambda:genkosheet(1),lastbox,strikeline,petals,hopscotch): f()
+    N=['xa_'+q for q in('track','trackdiag','turntable','tealstream0','tealstream1','sketch0','sketch1','sketch2','sketch3','soilbed','soilbedsnow','moltenseg','moltenjoint','coverplate','castbed','sunpatch','impact','sheets0','sheets1','sheets2','sheets3','viewspot','inkburst','bluesplash','cubeface','facetwash0','facetwash1','sunwash','genkosheet0','genkosheet1','lastbox','strikeline','petals','hopscotch','trackanti','tealbend')];S=Image.new('RGB',(6*330,6*330),(120,114,108))
     for i,n in enumerate(N): m=Image.open(f'{OUT}/{n}.webp').convert('RGBA');m.thumbnail((320,320));S.paste(m,(i%6*330+5,i//6*330+5),m)
     S.save('/tmp/w/out/dxa.jpg',quality=88)

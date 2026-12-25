@@ -47,8 +47,8 @@ ok('장에 맞지 않는 물건이 없다(중세 화로·오벨리스크·기계
  ok('전차대: 여섯 세계의 문이 서로 다른 문으로 둘레에 섰다',new Set(d.map(q=>q.k)).size===6&&d.every(q=>far(q,C)>=20),d.map(q=>[q.k,q.x,q.y]));
  ok('전차대: 조종실은 하나, 가운데 둘레에. 신호기·선로전환기·역 이름판이 있다',h.length===1&&far(h[0],C)<=9&&P(k,/^xa_semaphore/).length>=2&&P(k,/^xa_ptlever/).length>=3&&P(k,/^xa_yestersign/).length>=1);
  ok('전차대: 열차는 어디에도 없다',P(k).length>0&&!P(k,/train|car\d|loco|engine/).length);}
-{const k='sz162-RA-D',s=decal(k,/xa_tealstream/),u=P(k,/^xa_upsidepic/);
- ok('도화지 길: 청록 물감이 위에서 코어까지 이어 흐른다(토막 넷 넘게, 틈 없이)',s.length>=4&&(()=>{const q=s.map(mid).sort((a,b)=>a.x+a.y-b.x-b.y);return q.every((p,i)=>!i||far(p,q[i-1])<=17)&&q[0].x<20&&q[q.length-1].x>42;})(),s.map(mid));
+{const k='sz162-RA-D',s=decal(k,/xa_teal(bend|stream)/),u=P(k,/^xa_upsidepic/);
+ ok('도화지 길: 청록 물감이 위에서 코어까지 이어 흐른다(토막 넷 넘게, 틈 없이)',s.length>=4&&(()=>{const o=[...s].sort((a,b)=>mid(a).x+mid(a).y-mid(b).x-mid(b).y),q=o.map(mid);return o.every((d,i)=>!i||(o[i-1][3]-d[1]>=1.5&&o[i-1][4]-d[2]>=1.5))&&q[0].x<20&&q[q.length-1].x>42;})(),s.map(mid));
  ok('도화지 길: 거꾸로 걸린 그림이 여섯 넘게, 그림 세 가지가 섞였다',u.length>=6&&u.every(q=>q.o.w)&&new Set(u.map(q=>q.k.replace(/_[nw]$/,''))).size>=3,u.length);
  ok('도화지 길: 쓰러진 물감 드럼에서 물이 시작되고, 커다란 붓과 종이 두루마리가 있다',P(k,/^xa_tipdrum/).some(q=>q.x+q.y<50)&&P(k,/^xa_giantbrush/).length>=1&&P(k,/^xa_paperroll/).length>=2);
  ok('도화지 길: 바닥 조명이 그림을 비춘다(넷 넘게)',P(k,/^xa_picspot/).length>=4&&P(k,/^xa_picspot/).every(q=>light(k,q,3)));}
