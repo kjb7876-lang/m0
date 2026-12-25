@@ -418,7 +418,8 @@ async function warmFloor(floor){if(WARM.busy||WARM.done.has(floor)||!warmOk())re
    jobs.push(probeAssets(a,true).then(st=>st&&st.glb?glbBytes(a.glb).catch(()=>null):null));}
   const sk=skinOf(room);if(sk)for(const k of SKIN_SLOTS)if(typeof sk[k]==='string')jobs.push(warmGet(sk[k]));
   try{const list=roster(),N=list.length;if(N){const ent=list[bossIndexOf(floor,N)],[tag,kid]=String(ent&&ent.key||'').split(':'),api=tag&&APIS[tag]&&window[APIS[tag]];
-   if(api&&kid){if(typeof api.warm==='function')api.warm(kid);else if(api.kinds&&api.kinds[kid])jobs.push(warmGet(api.kinds[kid]));}}}catch(e){fail(e);}
+   const fresh=G(()=>window.__STORYWORLD_BOSS3D_R1590__.glbFor(ent.name,ent.zone),null),full=G(()=>window.__STORYWORLD_TOWER_FULL3D_R1487__.state().active,false);if(fresh&&!full)jobs.push(warmGet(fresh));/* 쿼터뷰 보스는 새 모델(R1590)로 나온다. 탑에 들어가기 전에는 완전 3D 를 고를 수도 있어 둘 다, 쿼터뷰로 오르는 중에는 새 것만 */
+   if(api&&kid&&!(fresh&&!full&&S&&S.active)){if(typeof api.warm==='function')api.warm(kid);else if(api.kinds&&api.kinds[kid])jobs.push(warmGet(api.kinds[kid]));}}}catch(e){fail(e);}
   if(!WARM.fx){WARM.fx=true;const fam=famOf(room.id);for(const id of ['E01','E02','E03','E04','E05','E06','E07','E08','E09','E10','E11','E12',SFX_SHOT[fam]])jobs.push(warmGet(SFX_URL(id)));}
   await Promise.all(jobs);return true;}catch(e){WARM.err++;fail(e);return false;}finally{WARM.busy=false;}}
 function warmWant(){if(!installed||!G(()=>started,false)||G(()=>loading,false))return 0;
