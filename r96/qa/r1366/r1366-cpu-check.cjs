@@ -67,7 +67,7 @@ const hid=(r)=>Object.fromEntries(r.props.filter(p=>p.r303Hide).map(p=>[p.id,p.r
 {const ps=[mk('r74:dist01:scenery:2',{r74Prop:'statue',r81NativeSkin:{path:'assets/props/v290/bone_heap.webp',height:86}})];for(let i=0;i<5;i++)ps.push(mk('r81:scene:ep1b04:'+i,{x:i*9,path:'assets/world-r80/r80-027.webp',r80Dressing:true}));
  for(const z of ['dist01','ep1b04','last302']){const q=JSON.parse(JSON.stringify(ps)),r=roomOf(z,q);M.plan(r);ok(Object.keys(hid(r)).length===0,'기준 맵 '+z+': 자리채움·같은 그림 그대로',hid(r));}}
 
-// ④ 지키는 것: 판정 있는 것·이름·상호작용·상자·문·보스방·사몽·꿈·맘몬, 다른 모듈이 숨긴 표시
+// ④ 지키는 것: 판정 있는 것·이름·상호작용·상자·문·보스방·사몽·꿈, 다른 모듈이 숨긴 표시
 {const keep=[mk('solid-1',{solid:true,path:'assets/props/v290/ruined_market.webp',kind:'regional-scene-prop',sourceZoneProp:'x'}),
   mk('inter-1',{interactive:true,path:'assets/props/v290/ruined_market.webp'}),mk('chest-1',{chestR103:true,path:'assets/props/chest-closed.png'}),door(20,20,0),
   mk('boss-1',{r406Boss:true,path:'assets/world-r80/r80-027.webp',r80Dressing:true}),mk('npc-1',{r75NPC:true,path:'x.webp'}),mk('clue-1',{r115Clue:true,path:'assets/props/v290/collapsed_stairs.webp'})];
@@ -75,8 +75,8 @@ const hid=(r)=>Object.fromEntries(r.props.filter(p=>p.r303Hide).map(p=>[p.id,p.r
  const other=mk('other-hide',{path:'assets/world-r80/r80-054.webp',r80Dressing:true,r303Hide:'r449'});
  const r=roomOf('murder02',[...keep,other]);const snap=JSON.stringify(keep);M.plan(r);
  ok(JSON.stringify(keep)===snap,'판정·이름·상호작용·상자·문·보스방·NPC·단서는 하나도 안 건드림');ok(other.r303Hide==='r449','다른 모듈의 숨김 표시는 그대로');
- for(const z of ['ep1b06'])
- {const q=[mk('m1',{r74Prop:'statue',r81NativeSkin:{path:'assets/props/v290/ruined_market.webp'}})];const rr=roomOf(z,q);M.plan(rr);ok(!q[0].r303Hide,'맘몬 지역(ep1b06)은 손대지 않음');}
+ // 사용자 2026-12-24 "맘몬맵등 손대지말라고한명령 다 제거하고 개선해줘" → 맘몬의 금고도 다른 7대죄 실내와 같게: 새어 든 바깥 그림은 쉬고, 같은 그림 수는 세지 않는다
+ {const q=[mk('m1',{r74Prop:'statue',r81NativeSkin:{path:'assets/props/v290/ruined_market.webp'}})],q4=JSON.parse(JSON.stringify(q)),rr=roomOf('ep1b06',q);M.plan(rr);M.plan(roomOf('ep1b04',q4));ok(!!q[0].r303Hide&&!!q4[0].r303Hide,'맘몬의 금고(ep1b06): 실내에 새어 든 바깥 그림은 다른 7대죄 지역처럼 쉰다',[q[0].r303Hide,q4[0].r303Hide]);}
  {const q=[mk('d1',{r74Prop:'statue',r81NativeSkin:{path:'assets/props/v290/ruined_market.webp'}})];const rr=roomOf('murder02',q);rr.layer='DREAM';M.plan(rr);ok(!q[0].r303Hide,'꿈 층은 손대지 않음');}
  {const q=[mk('s1',{r74Prop:'statue',r81NativeSkin:{path:'assets/props/v290/ruined_market.webp'}})];const rr=roomOf('murder02',q);rr.samongR115={zone:'sz115-S01-1'};M.plan(rr);ok(!q[0].r303Hide,'사몽 구역은 손대지 않음');}}
 // 충돌·길: 계획은 자리·판정·보임 값을 바꾸지 않는다(그림만 쉼)

@@ -312,7 +312,9 @@ function rowOf(id,mk){let row=ROWS.get(id);if(row)return row;const t=G(()=>mk(id
 function regionRows(){const mk=makeNative||G(()=>makeRoom,null);if(typeof mk!=='function')return [];const n=RS.syncRows,rows=rowIds().map(id=>{if(!ROWS.has(id))RS.syncRows++;return rowOf(id,mk);});if(RS.syncRows>n)saveRows();return rows;}
 function rowsReady(){const ids=rowIds();return ids.length>0&&ids.every(id=>ROWS.has(id));}
 function rowsWant(){if(!installed||(rosterCache&&rosterCache.length)||G(()=>loading,false)||(S&&S.active))return false;if(!G(()=>started,false))return true;/* 첫 화면 */
- const rm=G(()=>room,null);return !!(rm&&rm.survivalR600&&!rm.duelR1430&&!rm.towerR1431);}
+ const rm=G(()=>room,null);if(!(rm&&rm.survivalR600&&!rm.duelR1430&&!rm.towerR1431))return false;
+ // R2093: 싸우는 동안엔 재지 않는다 — 무거운 싸움엔 쉬는 틈이 없어 시간 초과로 불리고, 방 하나(0.1초 안팎)를 만들 때마다 화면이 멈췄다. 창이 열려 멈춘 때나 살아 있는 적이 없을 때만.
+ return !!G(()=>modal,false)||!(rm.enemies||[]).some(e=>e&&e.hp>0);}
 let rowsQueued=false;
 function rowsStep(dl){rowsQueued=false;try{if(!rowsWant())return;const enough=!dl||dl.didTimeout||(typeof dl.timeRemaining==='function'?dl.timeRemaining()>=6:true);if(!enough){rowsTick();return;}
   const mk=makeNative||G(()=>makeRoom,null);if(typeof mk!=='function')return;const id=rowIds().find(x=>!ROWS.has(x));if(!id)return;

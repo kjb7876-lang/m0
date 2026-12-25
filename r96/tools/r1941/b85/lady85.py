@@ -172,14 +172,14 @@ def rose(tex,d,k=1.06,push=.90,dep=.42,tw=0.,sh=1.,gloss=.0):
     F=[(0,1+i,1+(i+1)%ns) for i in range(ns)]
     for j in range(len(rr)-2):
         for i in range(ns):q=1+j*ns+i;q2=1+j*ns+(i+1)%ns;F+=[(q,q+ns,q2),(q2,q+ns,q2+ns)]
-    P=np.array(P);F,N=orient(P,np.array(F),np.repeat(n[None],len(P),0));wh=tex in('c9','c10','p9');e9=np.r_[1.0,np.repeat([(1.0,.97,.80,.42),(.98,.90,.66,.34)][wh],ns)];add(P,F,np.array(U),[hw(d)]*len(P),nz(N*.8+n*.2),sh*e9,gloss,'rose');RO.append((d,(a/RAD[0]+b/RAD[1])/2))
+    P=np.array(P);F,N=orient(P,np.array(F),np.repeat(n[None],len(P),0));wh=tex in('c9','c10','p9');e9=np.r_[1.0,np.repeat([(1.0,.97,.80,.42),(1.05,1.0,.82,.48)][wh],ns)];add(P,F,np.array(U),[hw(d)]*len(P),nz(N*.8+n*.2),sh*1.07*e9,gloss,'rose');RO.append((d,(a/RAD[0]+b/RAD[1])/2))
 def dr(dx,dy,z=1):
     x,y=dx/196,dy/176;q=1-x*x-y*y;l=math.hypot(x,y)
     if q<.02:x,y=x/l*.99,y/l*.99;q=.02
     return V3(x,y,z*math.sqrt(q))
 for t,dx,dy,k in (('r1',5,88,1.10),('c10',-100,62,1.22),('r7',-150,-8,1.10),('r8',-24,-2,1.12),('c9',66,-2,1.12),('r12',-92,-52,1.12),('c10',14,-90,1.06),('r11',138,-46,1.14),('r13',-112,-108,1.12),('p9',98,-118,.88)):rose(t,dr(dx,dy),k)
-for t,dx,dy,k in (('r12',-18,84,1.08),('c9',96,58,1.12),('r7',150,-10,1.10),('r8',28,-4,1.12),('r11',-62,2,1.12),('c10',88,-58,1.14),('r1',-6,-90,1.05),('r11',-138,-48,1.14),('r8',-118,56,.98),('r13',116,-112,1.12)):rose(t,dr(dx,dy,-1),k)
-for t,d,k in (('c10',V3(.93,.52,.30),1.04),('r8',V3(.985,.02,-.10),1.12),('r12',V3(.93,-.48,.30),1.06),('r11',V3(.90,.50,-.50),1.0),('c9',V3(.90,-.54,-.46),1.0),('r11',V3(-.93,.52,.30),1.04),('c9',V3(-.985,.02,-.10),1.12),('r12',V3(-.93,-.48,.30),1.06),('r8',V3(-.90,.50,-.50),1.0),('p9',V3(-.90,-.54,-.46),1.0),('r8',V3(.80,-.90,.10),.92),('r8',V3(-.80,-.90,-.10),.92),('p9',V3(.22,1,-.02),1.0),('r12',V3(-.46,.95,.06),.90),('r8',V3(.62,.80,-.40),.95)):rose(t,d,k,.90)
+for t,dx,dy,k in (('r12',-18,84,1.08),('c9',96,58,1.16),('r7',150,-10,1.10),('r8',28,-4,1.12),('c9',-62,2,1.12),('c10',88,-58,1.10),('r1',-6,-90,1.05),('r11',-138,-48,1.14),('r8',-118,56,.98),('r13',116,-112,1.12)):rose(t,dr(dx,dy,-1),k)
+for t,d,k in (('c10',V3(.93,.52,.30),1.04),('c9',V3(.985,.02,-.10),1.12),('r12',V3(.93,-.48,.30),1.06),('r11',V3(.90,.50,-.50),1.0),('c9',V3(.90,-.54,-.46),1.0),('r11',V3(-.93,.52,.30),1.04),('c9',V3(-.985,.02,-.10),1.12),('r12',V3(-.93,-.48,.30),1.06),('r8',V3(-.90,.50,-.50),1.0),('p9',V3(-.90,-.54,-.46),1.0),('r8',V3(.80,-.90,.10),.92),('r8',V3(-.80,-.90,-.10),.92),('p9',V3(.22,1,-.02),1.0),('c10',V3(-.46,.95,.06),.96),('r8',V3(.62,.80,-.40),.95),('c9',V3(-.30,.72,-.62),.98)):rose(t,d,k,.90)
 # 꽃망울: 바깥으로 비죽 솟는다
 def bud(tex,d,k=1.12,out=.30):
     k*=1.22;d=nz(d);b0=CEN+d*RAD*.80;tp=CEN+d*RAD*(1.0)+d*out;m=T_[tex][1];h,w=m.shape;L=h*PX*k;up=nz(d+V3(0,.35,0));c=b0+up*(out*.55);r=w*PX*k/2;x=nz(np.cross(up,V3(0,0,1)) if abs(up[2])<.9 else np.cross(up,V3(1,0,0)));f=nz(np.cross(x,up))
@@ -199,13 +199,20 @@ for _ in range(56):
 for i,d in enumerate(pick):leaf(d,1.50+.30*rs.rand(),rs.uniform(-24,24),.70,i)
 for i in range(11):   # 목을 감추는 처진 잎
     a=(i+.3)/11*2*np.pi;d=nz(V3(math.sin(a),-1.25+.25*rs.rand(),math.cos(a)));leaf(d,1.55,rs.uniform(-14,14),.68,i+3)
+# 밑면: 줄기에서 바깥으로 겹겹이 편 잎. 고개를 젖혀도 꽃다발 속의 어둠이 구멍처럼 보이지 않는다
+for q,(n9,r0,r1,ph0) in enumerate(((9,.03,.34,.0),(10,.13,.41,.35))):
+    for i in range(n9):
+        a=(i+ph0)/n9*2*np.pi;t=LV[(i*3+q)%len(LV)];m=T_[t][1];o9=V3(math.sin(a),0,math.cos(a));C=[];N9=[]
+        for v in np.linspace(0,1,5):
+            rr=r0+(r1-r0)*v;y=-RAD[1]*(.93-.03*q)*math.sqrt(max(.02,1-(rr/.60)**2))-.012*math.sin(v*3.1);C.append(CEN+o9*rr+V3(0,y,0));N9.append(nz(o9*rr/.36-V3(0,1,0)*.9))
+        C=np.array(C);N9=np.array(N9);sd=nz(np.cross(o9,V3(0,-1,0)));a0=M.n;card(M,at,t,C,np.broadcast_to(sd,C.shape),N9,.34+.04*q,[hw(nz((q9-CEN)/RAD)) for q9 in C],3,.16,0.,1.,(1,1,1),0.,None,False,'lund',False,(0,1),False);SH.append(np.full(M.n-a0,1.0))
 def blob(c,r,W,sh,tex='under',nu=18,nv=11):
     c=np.array(c,float);P=[];U=[]
     for i in range(nv):
         v=i/(nv-1)*np.pi
         for j in range(nu+1):u=j/nu*2*np.pi;k=1+.05*math.sin(4*u+5*v);P.append(c+V3(r[0]*math.sin(v)*math.cos(u)*k,r[1]*math.cos(v)*k,r[2]*math.sin(v)*math.sin(u)*k));U.append(at.uv(tex,.05+.9*abs((j/nu*4)%2-1),.05+.9*i/(nv-1)))
-    P=np.array(P);F,N=orient(P,quads(nv,nu+1),nz((P-c)/np.array(r)**2));add(P,F,np.array(U),[W]*len(P),nz((P-c)/np.array(r)**2),sh,0,'in',(.72,.86,.60))
-blob(CEN,RAD*.80,{'head':1.},1.0)
+    P=np.array(P);F,N=orient(P,quads(nv,nu+1),nz((P-c)/np.array(r)**2));add(P,F,np.array(U),[W or hw(nz((p-c)/np.array(r))) for p in P],nz((P-c)/np.array(r)**2),sh,0,'in',(.72,.86,.60))
+blob(CEN,RAD*.80,None,1.0)   # 송이 무리와 함께 납작해진다
 # ================= 가위: 허리에 단 작은 것 하나, 치마 속에 감춘 큰 것 하나 =================
 def tube(P,r,tex,W,ns=8,closed=False,gloss=.6,sh=1.05,flat=1.,nrm=None,tag='gold',urep=1.):
     P=np.array(P,float);n=len(P);r=np.broadcast_to(np.asarray(r,float),(n,));T9=np.gradient(P,axis=0) if not closed else np.roll(P,-1,0)-np.roll(P,1,0);T9=nz(T9);u=nrm if nrm is not None else (V3(0,1,0) if abs(T9[0][1])<.9 else V3(1,0,0));Q=[];U=[];Nn=[];m=n+1 if closed else n
@@ -247,7 +254,7 @@ NT=8
 for i in range(NT+1):R.add(f'th{i}',(0,.30+.07*i,-.02),(0,.37+.07*i,-.02),'root')
 P=[];W=[]
 for i in range(NT*3+1):x=i/3;a=int(min(x,NT-1));f=x-a;f=f*f*(3-2*f)*0+f;P.append(V3(0,.30+.07*x,-.02));W+= [{f'th{a}':1-f,f'th{a+1}':f}]*7
-tube(P,.0165,'rbP',W,6,gloss=0,sh=1.25,tag='thr',urep=4)
+tube(P,.0095,'rbP',W,6,gloss=0,sh=1.6,tag='thr',urep=4)
 # ================= 그늘 =================
 P9,N9,UV9,TI9,W9,F9=M.arrays();SH=np.concatenate(SH);assert len(SH)==len(P9),(len(SH),len(P9))
 hid=np.zeros(len(P9),bool)
@@ -258,7 +265,10 @@ kf=~hid[F9[:,0]];print('꼭짓점',M.n,'면',len(F9),'뼈',len(R.order),round(ti
 ck='/tmp/s85/ao.npz';key=np.array([round(float(np.abs(P9).sum()),4),round(float(np.abs(N9).sum()),3),len(F9)])
 if os.path.exists(ck) and np.allclose(np.load(ck)['k'],key):q=np.load(ck)['q']
 else:q=vox_ao(P9,N9,F9[kf]);np.savez(ck,q=q,k=key)
-q[hid]=.95;print('그늘',np.percentile(q[~hid],[5,25,50,75,95]).round(2),round(time.time()-t0,1),'초')
+q[hid]=.95
+for t,a,b in M.tag:
+    if t in('lund','in'):q[a:b]=np.maximum(q[a:b],.74 if t=='lund' else .60)   # 쓰러지며 드러나는 밑면이 시커멓게 뚫려 보이지 않게
+print('그늘',np.percentile(q[~hid],[5,25,50,75,95]).round(2),round(time.time()-t0,1),'초')
 LV9=.98;gr=np.interp(P9[:,1],[0,.25,.8,1.3],[.80,.90,1.,1.02]);k=np.clip(.36+.69*np.clip(q,0,1)**1.02,0,1.05)*gr*LV9;o=0
 for ti in M.TI:n=len(ti);ti[:,:3]=np.clip(ti[:,:3]*.72*(k*SH)[o:o+n,None],0,1);o+=n
 if __name__=='__main__':

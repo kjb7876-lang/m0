@@ -2,8 +2,8 @@
 from a_p2a import *
 from p4lib import log,sack
 from lib17 import art,main
-def lac(c=(.62,.61,.58),n='lac'): return M(n,c,.34,0,.10,4,.45,.4)           # 흰 칠을 한 가구
-def lin(c=(.54,.55,.56),n='lin'): return cloth(n,c,noise=.12,ns=10,grime=.35)
+def lac(c=(.55,.525,.465),n='lac'): return M(n,c,.36,0,.24,7,.85,.85)           # 흰 칠을 한 가구
+def lin(c=(.47,.47,.455),n='lin'): return cloth(n,c,noise=.26,ns=8,grime=.80)
 def mir(n='mrr',c=(.25,.30,.34)): return M(n,c,.12,.55,.1,3,.3,.2)
 def glass(n='gls',c=(.52,.68,.74)): return M(n,c,.14,.2,.10,4,.35,.6)
 def snk(n='snk'): return M(n,(.035,.036,.042),.26,.15,.5,22,.6,.5)
