@@ -35254,8 +35254,8 @@
     },
     {
       "path": "assets/r1590/dist00-boss-rootkeeper.glb",
-      "bytes": 1551756,
-      "sha256": "a0aac8512e04e918b5775721289484ed6655cb0693c8a6dcbb7cc705ef6906f9"
+      "bytes": 1564540,
+      "sha256": "426bc49907f35925b8c49ca27909fa906bd693ad17b0ad2dd24e8a0946a9f460"
     },
     {
       "path": "assets/r1590/dist01-boss-violet-angel.glb",
@@ -100074,7 +100074,7 @@
     }
   ],
   "fileCount": 20014,
-  "totalBytes": 2823002167,
+  "totalBytes": 2823014951,
   "webHTMLSha256": "1aa1fb0faf45bb2ea9b03706478190cb6d105d457c425a479768bc7cb67363dd",
   "largest": [
     {
