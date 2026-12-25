@@ -1,18 +1,19 @@
 /* R1690 떼 싸움 흰 뭉침 줄이기.
  *  사몽·무한생존처럼 몹이 많을 때 타격 그림이 수십 장 겹쳐 하얀 안개가 되고 몹이 안 보였다.
  *  R1556 은 더하는 합성만, R1676 은 몸 하나 위만 본다. 여기서는 화면을 칸으로 나눠 보통 합성까지 흰빛의 합에 상한을 둔다.
- *  방금 난 타격부터 몫을 받으므로 새 타격은 진하고 지나간 것만 옅어진다.
+ *  갓 난 타격(.1초 안)은 몫이 세 배라 번쩍임이 살고, .25초에 걸쳐 지나간 것의 몫으로 줄어든다. 새것부터 몫을 받는다.
+ *  한 효과에서 나온 여러 장(십자가의 두 막대, 타격의 금빛·흰빛)은 한 묶음으로 세어 같은 비율로 옅게 한다.
  *  몹이 적은 싸움·위험 예고·바닥 그림·몸은 건드리지 않는다. 끄기: localStorage storyworld.r1690.haze = 'off'
  */
 (()=>{'use strict';if(typeof window==='undefined'||window.__STORYWORLD_FX_HAZE_R1690__)return;
-const REV='R1690-fx-haze-1',KEY='storyworld.r1690.haze';
-const LOW=.12,TILE=32,NEAR=8,RISE=.35,FALL=.8;let CAP=.21;
+const REV='R1690-fx-haze-2',KEY='storyworld.r1690.haze';
+const LOW=.11,TILE=32,NEAR=8,RISE=.35,FALL=.8;let CAP=.21,FRESH=.58;const NEW=.1,OLD=.25,SHAPE=/^r(348|945|1034)-hwando/,SHAPE_LOW=.4;// 먹 획·십자가는 모양이 읽혀야 하므로 더 진하게 남긴다
 const FEW=5,MANY=11,HORDE_FEW=2,HORDE_MANY=5;// 둘레의 몹이 FEW 이하면 끔, MANY 이상이면 다 켬. 떼로 싸우는 곳(무한생존·사몽)은 더 일찍
 const N=8,SUB=4,READS=4,GUESS=.22,GW=160,GH=96,MAX=512,fin=Number.isFinite,isArr=Array.isArray,{floor,min,max,abs}=Math;
 let on=true;try{on=localStorage.getItem(KEY)!=='off';}catch(_){}
 const stats={frames:0,softened:0,maps:0,peak:0,errors:0};let lastError=null,cv=null,reads=0,force=0,last=NaN;
 const fail=e=>{stats.errors++;lastError=String(e?.stack||e).slice(0,240);};
-const maps=new WeakMap(),grid=new Float32Array(GW*GH),left=new Float32Array(GW*GH),cellOf=new Int32Array(MAX*N*N),whiteAt=new Float32Array(MAX*N*N),hits=new Uint8Array(MAX*N*N),stamp=new Uint16Array(GW*GH),slot=new Int32Array(GW*GH);
+const maps=new WeakMap(),grid=new Float32Array(GW*GH),used=new Float32Array(GW*GH),cellOf=new Int32Array(MAX*N*N),whiteAt=new Float32Array(MAX*N*N),hits=new Uint8Array(MAX*N*N),stamp=new Uint16Array(GW*GH),slot=new Int32Array(GW*GH);
 const ahead=()=>window.__STORYWORLD_DECODE_AHEAD_R1714__;
 // 그림 한 칸의 흰 정도(8×8). 한 번만 읽고, 한 프레임에 읽는 수도 묶는다
 function whiteOf(c){const im=c.image,r=c.sourceRect;if(!im||typeof im!=='object'||!isArr(r)||c.mutable)return null;
@@ -29,20 +30,28 @@ function strength(t){const P=typeof player==='object'?player:null,E=typeof room=
  const want=max(0,min(1,(n-few)/(many-few))),dt=fin(t)&&fin(last)?max(0,min(.1,t-last)):0;if(fin(t))last=t;
  force=want>force?min(want,force+dt/RISE):max(want,force-dt/FALL);return force;}
 const corners=p=>isArr(p)&&p.length===4&&p.every(q=>isArr(q)&&fin(q[0])&&fin(q[1]));
+// 나이를 모르는 그림: 같은 그림이 이 자리에 처음 보인 때부터 센다
+const firstSeen=new Map(),imgId=new WeakMap();let serial=0,swept=0;
+function seenAge(c,t){if(!fin(t))return OLD;const im=c.image;if(!im||typeof im!=='object')return OLD;let id=imgId.get(im);if(!id)imgId.set(im,id=++serial);const P=c.points,k=id+':'+floor((P[0][0]+P[2][0])/128)+':'+floor((P[0][1]+P[2][1])/128);
+ if(abs(t-swept)>1){swept=t;for(const [q,r] of firstSeen)if(!(abs(t-r.seen)<.3))firstSeen.delete(q);}
+ let r=firstSeen.get(k);if(!r||t<r.t0||t-r.seen>.3)firstSeen.set(k,r={t0:t,seen:t});r.seen=t;return t-r.t0;}
+const capAt=age=>{if(age<=NEW)return max(CAP,FRESH);if(age>=OLD)return CAP;const v=(age-NEW)/(OLD-NEW),q=v*v*(3-2*v);return max(CAP,FRESH)+(CAP-max(CAP,FRESH))*q;};
 function limit(cmds,o={}){if(!on||!isArr(cmds))return 0;
- try{const k=strength(+o.t);if(k<=0)return 0;const classify=typeof o.classify==='function'?o.classify:()=>null,ageOf=typeof o.ageOf==='function'?o.ageOf:()=>NaN,rows=[];reads=READS;grid.fill(0);stamp.fill(0);let at=0,peak=0;
-  for(let i=0;i<cmds.length&&rows.length<MAX;i++){const c=cmds[i],w=c?.owner;if(c?.kind!=='image'||!w||w.groundAligned===true||!c.style)continue;
+ try{const t=+o.t,k=strength(t);if(k<=0)return 0;const classify=typeof o.classify==='function'?o.classify:()=>null,ageOf=typeof o.ageOf==='function'?o.ageOf:()=>NaN,rows=[],groups=new Map();reads=READS;grid.fill(0);stamp.fill(0);let at=0,peak=0,pieces=0;
+  for(let i=0;i<cmds.length&&pieces<MAX;i++){const c=cmds[i],w=c?.owner;if(c?.kind!=='image'||!w||w.groundAligned===true||!c.style)continue;
    const cat=classify(c);if(cat!=='hit'&&cat!=='other'&&cat!=='body')continue;const P=c.points,a=fin(c.style.globalAlpha)?c.style.globalAlpha:1;if(a<=.02||!corners(P))continue;
-   const m=whiteOf(c),x0=P[0][0],y0=P[0][1],ux=(P[1][0]-x0)/N/TILE,uy=(P[1][1]-y0)/N/TILE,vx=(P[3][0]-x0)/N/TILE,vy=(P[3][1]-y0)/N/TILE,part=min(1,abs(ux*vy-uy*vx)),ox=x0/TILE,oy=y0/TILE,from=at,id=rows.length+1;
+   const m=whiteOf(c),x0=P[0][0],y0=P[0][1],ux=(P[1][0]-x0)/N/TILE,uy=(P[1][1]-y0)/N/TILE,vx=(P[3][0]-x0)/N/TILE,vy=(P[3][1]-y0)/N/TILE,part=min(1,abs(ux*vy-uy*vx)),ox=x0/TILE,oy=y0/TILE,from=at,id=++pieces;
    for(let q=0;q<N*N;q++){const v=m?m[q]:GUESS;if(v<.01)continue;const u=(q&7)+.5,s=(q>>3)+.5,gx=floor(ox+ux*u+vx*s),gy=floor(oy+uy*u+vy*s);if(gx<0||gy<0||gx>=GW||gy>=GH)continue;
     const cell=gy*GW+gx;if(stamp[cell]!==id){stamp[cell]=id;slot[cell]=at;cellOf[at]=cell;whiteAt[at]=v;hits[at++]=1;}else{const z=slot[cell];whiteAt[z]+=v;hits[z]++;}}
    // 한 칸 안의 몫 = 덮은 넓이만큼, 다 덮었으면 평균
    for(let z=from;z<at;z++){const v=whiteAt[z]*=min(part,1/hits[z])*a;if((grid[cellOf[z]]+=v)>peak)peak=grid[cellOf[z]];}
-   if(at>from){const g=+ageOf(c);rows.push({c,a,from,to:at,age:fin(g)&&g>=0?g:1e6-i});}}
+   const tag=c.r1369fx,g=+ageOf(c);let r=tag&&typeof tag==='object'?groups.get(tag):null;
+   if(!r){r={cmds:[],segs:[],age:fin(g)&&g>=0?g:seenAge(c,t),low:SHAPE.test(String(tag?.type||''))?SHAPE_LOW:LOW,i};rows.push(r);if(tag&&typeof tag==='object')groups.set(tag,r);}
+   r.cmds.push(c,a);if(at>from)r.segs.push(from,at);}
   stats.frames++;stats.peak=peak;if(peak<=CAP)return 0;
-  rows.sort((p,q)=>p.age-q.age);left.fill(-1);let n=0;
-  for(const r of rows){let got=0,all=0;for(let i=r.from;i<r.to;i++){const v=whiteAt[i],z=cellOf[i],b=left[z]<0?max(CAP,v):left[z];/* 한 자리의 첫 장은 언제나 그대로, 그 위로 겹치는 것만 깎는다 */all+=v;if(b>0){const g=min(v,b);got+=g;left[z]=b-g;}}
-   const f=1-(1-max(LOW,all>0?got/all:1))*k;if(f<.995){r.c.style={...r.c.style,globalAlpha:r.a*f};n++;}}
+  rows.sort((p,q)=>p.age-q.age||p.i-q.i);used.fill(0);let n=0;
+  for(const r of rows){const cap=capAt(r.age);let got=0,all=0;for(let s=0;s<r.segs.length;s+=2)for(let i=r.segs[s];i<r.segs[s+1];i++){const v=whiteAt[i],z=cellOf[i],b=used[z];all+=v;/* 한 자리의 첫 장은 언제나 그대로, 그 위로 겹치는 것만 깎는다 */const g=b===0?v:min(v,max(0,cap-b));got+=g;used[z]=b+g;}
+   const f=1-(1-max(r.low,all>0?got/all:1))*k;if(f<.995)for(let i=0;i<r.cmds.length;i+=2){const c=r.cmds[i];c.style={...c.style,globalAlpha:r.cmds[i+1]*f};n++;}}
   stats.softened+=n;return n;}catch(e){fail(e);return 0;}}
-window.__STORYWORLD_FX_HAZE_R1690__=Object.freeze({revision:REV,limit,set:v=>{if(v&&typeof v==='object'){if(v.cap>0)CAP=+v.cap;on=v.on!==false;}else on=!!v;return on;},inspect:()=>({revision:REV,on,cap:CAP,force,stats:{...stats},lastError,GPU:false})});
+window.__STORYWORLD_FX_HAZE_R1690__=Object.freeze({revision:REV,limit,set:v=>{if(v&&typeof v==='object'){if(v.cap>0)CAP=+v.cap;if(v.fresh>0)FRESH=+v.fresh;on=v.on!==false;}else on=!!v;return on;},inspect:()=>({revision:REV,on,cap:CAP,fresh:FRESH,force,stats:{...stats},lastError,GPU:false})});
 })();
