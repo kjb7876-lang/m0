@@ -17,7 +17,7 @@
 //  끄기: localStorage['storyworld.r590.hwandoChain']='{"on":false}'
 (()=>{'use strict';
 if(window.__STORYWORLD_HWANDO_CHAIN_R590__)return;
-const REV='R590-hwando-chain-5',KEY='storyworld.r590.hwandoChain';
+const REV='R590-hwando-chain-6',KEY='storyworld.r590.hwandoChain';
 let on=true;try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&s.on===false)on=false;}catch(_){}
 const CFG=Object.freeze({sheathIdle:2,drawMult:1.4,
  windDelay:.5,windCount:2,windGap:.12,windSpread:.08,windSpeed:11,windRange:6,windRadius:.55,windMult:.4,maxBlades:6,
@@ -43,10 +43,23 @@ function cell(im,fr,x,y,piv,s,a,flip=false){ctx.save();try{ctx.globalCompositeOp
  ctx.drawImage(im,(fr%COLS)*CELL,Math.floor(fr/COLS)*CELL,CELL,CELL,-piv[0],-piv[1],CELL,CELL);}catch(e){fail(e);}finally{ctx.restore();}}
 // 오른쪽을 향한 칼길 시트 한 칸을 화면 각도 ang 로 돌려 그림. 왼쪽을 향할 땐 위아래를 뒤집어 광원(왼쪽 위) 쪽 밝은 면이 위에 남게 한다.
 // 먹 받침(ink): 같은 칸을 어둡게(brightness 만 — 기록기 허용 필터) 오른쪽 아래로 2~3px 비켜 먼저 깔아 밝은 바닥에서도 칼자국 윤곽이 읽히게 한다(수묵 테마·광원 왼쪽 위).
-function strip(k,fr,x,y,ang,sx,sy,a,ink=0,crop=null){const im=sheet(k);if(!im)return false;const D=SHEETS[k],C=D.cell||CELL;fr=clamp(Math.floor(fr),0,FRAMES-1);const u0=(fr%COLS)*C,v0=Math.floor(fr/COLS)*C,K=crop||D.crop||[0,0,C,C],cw=K[2]-K[0],ch=K[3]-K[1];
- const one=(ox,oy,al,dark)=>{ctx.save();try{ctx.globalCompositeOperation='source-over';ctx.globalAlpha*=clamp(al,0,1);if(dark)ctx.filter='brightness(0.18)';else if(D.lift&&D.lift!==1)ctx.filter='brightness('+D.lift+')';ctx.translate(x+ox,y+oy);ctx.rotate(ang);ctx.scale(sx,Math.cos(ang)<0?-sy:sy);
+function strip(k,fr,x,y,ang,sx,sy,a,ink=0,crop=null,flip=Math.cos(ang)<0){const im=sheet(k);if(!im)return false;const D=SHEETS[k],C=D.cell||CELL;fr=clamp(Math.floor(fr),0,FRAMES-1);const u0=(fr%COLS)*C,v0=Math.floor(fr/COLS)*C,K=crop||D.crop||[0,0,C,C],cw=K[2]-K[0],ch=K[3]-K[1];
+ const one=(ox,oy,al,dark)=>{ctx.save();try{ctx.globalCompositeOperation='source-over';ctx.globalAlpha*=clamp(al,0,1);if(dark)ctx.filter='brightness(0.18)';else if(D.lift&&D.lift!==1)ctx.filter='brightness('+D.lift+')';ctx.translate(x+ox,y+oy);ctx.rotate(ang);ctx.scale(sx,flip?-sy:sy);
   ctx.drawImage(im,u0+K[0],v0+K[1],cw,ch,K[0]-D.pivot[0],K[1]-D.pivot[1],cw,ch);stats.sheetDraws=(stats.sheetDraws||0)+1;}catch(e){fail(e);}finally{ctx.restore();}};
  if(ink>0&&!low()&&budget>0){budget--;one(2,3,a*ink,true);}one(0,0,a,false);return true;}// 먹 받침도 그리기 예산 1칸을 쓴다(상한 유지)
+// R1589: 환수검의 베기 선을 3D 몸의 칼이 실제로 지나는 길에 놓는다(심사 권고 #1627 — 선은 한 번에 137.5도씩 도는데 몸은 42.5도씩 돌아 칼과 최대 88도 어긋났다).
+//  시트 칸 안의 벤 자국은 [40,188]→[228,157] 로 조금 기울어 있고, 가로와 세로를 다르게 늘이면 더 기운다 → 보이는 자국이 바라는 선에 오도록 도는 각과 놓는 점을 거꾸로 셈한다.
+const INK=Object.freeze({mid:[134,172.5],run:188,rise:-31}),RISE=Math.sqrt(1.5);/* 카메라가 30도 내려다볼 때 높이 한 칸이 화면에서 차지하는 칸 */
+const swordPath=n=>{try{const p=window.__STORYWORLD_HWANDO_ACTS_R1585__?.path?.(n);return Array.isArray(p)&&p.length>2&&p.every(q=>q.every(fin))?p:null;}catch(_){return null;}};
+function onPath(v,fr,u,h){const P=v.path.map(([x,y,z])=>{const q=project(v.x+x,v.y+y);return [q.x,q.y-z*u*RISE];}),N=P.length;
+ // 화면에 비친 칼길의 큰 축: 카메라 쪽으로 오는 베기는 처음과 끝이 화면에서 겹치므로 두 끝을 잇지 않고 길 전체로 잰다(토막 길이로 무게를 준 주축)
+ let W=0,mx=0,my=0,xx=0,yy=0,xy=0;const G=[];for(let i=1;i<N;i++){const a=P[i-1],b=P[i],w=Math.hypot(b[0]-a[0],b[1]-a[1]);G.push([(a[0]+b[0])/2,(a[1]+b[1])/2,w]);W+=w;}if(!(W>1e-6))return false;
+ for(const g of G){mx+=g[0]*g[2]/W;my+=g[1]*g[2]/W;}for(const g of G){const x=g[0]-mx,y=g[1]-my;xx+=x*x*g[2];yy+=y*y*g[2];xy+=x*y*g[2];}
+ let th=.5*Math.atan2(2*xy,xx-yy),lo=Infinity,hi=-Infinity;const e=P[N-1],f=P[0];if((e[0]-f[0])*Math.cos(th)+(e[1]-f[1])*Math.sin(th)<0)th+=Math.PI;/* 칼이 가는 쪽으로 */
+ for(const p of P){const t=(p[0]-mx)*Math.cos(th)+(p[1]-my)*Math.sin(th);lo=Math.min(lo,t);hi=Math.max(hi,t);}
+ const flip=Math.cos(th)<0,L=clamp((hi-lo)*1.2,u*2.4,u*4.6),D=SHEETS.cut,k=flip?-1:1,sy0=h*1.1/49,sx=Math.sqrt(Math.max(1e-4,L*L-(INK.rise*sy0)**2))/INK.run,sy=Math.max(sx,sy0),ang=th-Math.atan2(k*INK.rise*sy,INK.run*sx),
+  ox=(INK.mid[0]-D.pivot[0])*sx,oy=k*(INK.mid[1]-D.pivot[1])*sy,C=Math.cos(ang),S=Math.sin(ang);
+ return strip('cut',fr,mx-(ox*C-oy*S),my-(ox*S+oy*C),ang,sx,sy,1,.5,null,flip);}
 // 영웅 몸에서 0.55칸 앞에서 시작(R350 가림 옅게가 영웅 상자와 겹친 만큼 이펙트를 최대 85% 지우므로 — 헤드리스 실측)
 const AHEAD=.55,fwd=(o,a,d)=>({x:o.x+Math.cos(a)*d,y:o.y+Math.sin(a)*d});
 const tail=v=>{const L=Math.hypot(v.b.x-v.a.x,v.b.y-v.a.y);return L>AHEAD*2?fwd(v.b,Math.atan2(v.a.y-v.b.y,v.a.x-v.b.x),AHEAD):v.b;};
@@ -136,22 +149,26 @@ function onFlight(x,y,o){if(seenE.has(o.castId))return;seenE.add(o.castId);if(se
 function onWave(x,y,o){let w=waves.get(o.castId);if(!w){w={n:0,done:false,a:fin(o.visualWorldAngle35)?o.visualWorldAngle35:aim()};waves.set(o.castId,w);if(waves.size>16)waves.delete(waves.keys().next().value);}
  if(w.done)return;w.n++;stats.waves++;markSwing();
  // 파마다 방향이 바뀌는 베기 한 줄(황금비 각도로 돌아 겹치지 않게) — 7연격이 눈으로 셀 수 있게
- addVis({k:'wave',x,y,a:w.a+w.n*2.39996,r:fin(o.size)?o.size:3.3,n:w.n,life:.24});
+ addVis({k:'wave',x,y,a:w.a+w.n*2.39996,r:fin(o.size)?o.size:3.3,n:w.n,life:.24,path:swordPath(w.n)});
  if(w.n>=CFG.waves){w.done=true;const j=snapshot(),pw=power(),id='r:'+o.castId,fa=w.a;
   addVis({k:'charge',x:player.x,y:player.y,a:fa,life:CFG.finaleDelay});later(CFG.finaleDelay,j,()=>finale(pw,id,fa));}}
 function finale(pw,id,fallback){const o={x:player.x,y:player.y},e=nearest(7),a=weaponAngle(e?Math.atan2(e.y-o.y,e.x-o.x):fin(fallback)?fallback:aim()),end=rayEnd(o,a,rng(CFG.finaleRange));
  stats.finales++;lastFinale={x0:o.x,y0:o.y,x1:end.x,y1:end.y,at:T()};addVis({k:'finale',a:o,b:end,life:ready('finale')?19/14:.46});addVis({k:'ring',x:end.x,y:end.y,life:FRAMES/FPS*.55,size:1.25});segHits(o,end,rng(CFG.finaleRadius),CFG.finaleMult,pw,'finale','r',id);}
 // ---- 그리기(R106 조각만, 실버+황금) --------------------------------------------------------------------------
 let budget=0;
-function put(S,fn){if(budget<=0){stats.budgetSkips++;return;}budget--;fn();}
+// R1589: 투명도 규칙(R1369·R1676)은 그림의 나이로 '방금 그은 것'을 또렷하게 남긴다. 이 묶음은 끝없이 사는 효과 하나라 나이가 묶음이 켜진 때부터 재어져, 방금 그은 선이 늘 가장 오래된 것으로 여겨져 .04~.07 로 사라졌다
+//  → 그림마다 제 나이를 적어 둔다. 한 획의 먹 받침과 은빛은 같은 꼬리표를 나눠 가져 함께 옅어진다.
+let mark=null;const aged=age=>{mark={type:SENT.type,age,box:false};};
+function put(S,fn){if(budget<=0){stats.budgetSkips++;return;}budget--;const L=mark&&Array.isArray(ctx?.commands)?ctx.commands:null,n=L?L.length:0;fn();if(L)for(let i=n;i<L.length;i++)if(L[i]&&!L[i].r1369fx)L[i].r1369fx=mark;}
 function scr(p,lift=.45){const q=project(p.x,p.y);return {x:q.x,y:q.y-H()*lift};}
 function drawAll(){const S=SP();if(!S)return;const t=T(),lo=low(),u=unit(),h=H();budget=lo?Math.round(CFG.maxDraws*.5):CFG.maxDraws;
- for(const v of vis){const age=t-v.t0,k=age/v.life;if(k<0||k>=1)continue;const fade=k<.35?1:1-smooth((k-.35)/.65);
+ for(const v of vis){const age=t-v.t0,k=age/v.life;if(k<0||k>=1)continue;aged(age);const fade=k<.35?1:1-smooth((k-.35)/.65);
   // 시트가 있으면 시트 한 칸(한 번 put), 없으면 아래 R106 코드 그림
   if(v.k==='draw'&&ready('cut')){const p=scr(fwd(v,v.a,AHEAD),.45),q0=project(v.x+Math.cos(v.a)*3,v.y+Math.sin(v.a)*3),q={x:q0.x,y:q0.y-h*.45},sc=Math.max(SD(p,q)/SHEETS.cut.len,h*1.6/SHEETS.cut.len);
    put(S,()=>strip('cut',SHEETS.cut.hit+age*18.75,p.x,p.y,SAN(p,q),sc,Math.max(sc,h*1.2/49),1,.6));}
   else if(v.k==='trail'&&ready('flash')){const p=scr(v.a,.4),q=scr(tail(v),.4),F=SHEETS.flash;put(S,()=>strip('flash',k*F.hit,p.x,p.y,SAN(p,q),SD(p,q)/F.len,h*1.1/F.th,1,.5));}
   else if(v.k==='flash'&&ready('flash')){const p=scr(v.a,.4),q=scr(tail(v),.4),F=SHEETS.flash;put(S,()=>strip('flash',F.hit+age*16,p.x,p.y,SAN(p,q),SD(p,q)/F.len,h*1.1/F.th,1,.6));}
+  else if(v.k==='wave'&&v.path&&ready('cut'))put(S,()=>onPath(v,4+k*8,u,h));
   else if(v.k==='wave'&&ready('cut')){const c=project(v.x,v.y),R=Math.min(v.r,3.3)*u*.55,dx=Math.cos(v.a)*R,dy=Math.sin(v.a)*R*.5,cy=c.y-h*.3,p={x:c.x-dx,y:cy-dy},q={x:c.x+dx,y:cy+dy},sc=SD(p,q)/SHEETS.cut.len;
    put(S,()=>strip('cut',4+k*8,p.x,p.y,SAN(p,q),sc,Math.max(sc,h*1.1/49),1,.5));}
   else if(v.k==='charge'){if(!ready('finale'))continue;const p=scr(v,.42),q0=project(v.x+Math.cos(v.a),v.y+Math.sin(v.a)),sc=h*1.7/SHEETS.finale.th;put(S,()=>strip('finale',k*4,p.x,p.y,SAN(p,{x:q0.x,y:q0.y-h*.42}),sc,sc,1,.5));}
@@ -173,13 +190,13 @@ function drawAll(){const S=SP();if(!S)return;const t=T(),lo=low(),u=unit(),h=H()
    put(S,()=>S.along('slashline',PAL,p.x,p.y,qx,qy,th*.32,{alpha:fade,blend:'screen',overHero:true}));
    if(!lo&&age<.2)put(S,()=>S.draw('flare',GOLD,q.x,q.y,h*.9,h*.9,{alpha:.65*(1-age/.2),blend:'screen'}));}}
  const tb=sheet('blade'),tw=tb?null:sheet('wind');
- for(const b of blades){const p=scr(b,.4),q=project(b.x+b.ux,b.y+b.uy),sa=Math.atan2(q.y-h*.4-p.y,q.x-p.x),w=u*(tw?.8:1.35),hh=w*.56;
+ for(const b of blades){aged(t-b.t0);const p=scr(b,.4),q=project(b.x+b.ux,b.y+b.uy),sa=Math.atan2(q.y-h*.4-p.y,q.x-p.x),w=u*(tw?.8:1.35),hh=w*.56;
   if(tb){const kk=b.travel/(b.range||CFG.windRange),sc=h*1.1/SHEETS.blade.th;put(S,()=>strip('blade',Math.floor((t-b.t0)*FPS)%SHEETS.blade.loop,p.x,p.y,sa,sc,sc,kk>.8?1-(kk-.8)/.2:1,.35));continue;}
   if(tw){const g=project(b.x,b.y),W=SHEETS.wind,s=W.hTiles*h/126,k=b.travel/(b.range||CFG.windRange),age=t-b.t0,fr=k>.8?Math.min(FRAMES-1,18+Math.floor((k-.8)/.2*5)):6+Math.floor(age*FPS*1.6)%12;
    put(S,()=>cell(tw,fr,g.x,g.y,W.pivot,s,1,b.ux<0));}
   put(S,()=>S.draw('slash',PAL,p.x,p.y,w,hh,{angle:sa+Math.PI/2,pivot:[.5,.82],alpha:tw?.7:.92,blend:'screen'}));
   if(!lo)put(S,()=>S.along('slashline',GOLD,p.x-Math.cos(sa)*w*.9,p.y-Math.sin(sa)*w*.9,p.x,p.y,h*.12,{alpha:.5,blend:'screen'}));}
- stats.drawCalls=(stats.drawCalls||0)+(lo?Math.round(CFG.maxDraws*.5):CFG.maxDraws)-budget;}
+ mark=null;stats.drawCalls=(stats.drawCalls||0)+(lo?Math.round(CFG.maxDraws*.5):CFG.maxDraws)-budget;}
 // ---- R572 사몽 테마 문양(환도) → Dots 수묵 문양 시트 -------------------------------------------------------------
 // R572 는 이 파일보다 늦게 실린다 → 처음 쓸 때 그 환도 문양의 draw 만 감싼다(시트가 아직 없거나 연계를 끄면 원래 코드 그림).
 let themePatched=false;
