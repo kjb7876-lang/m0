@@ -44,8 +44,8 @@
     },
     {
       "path": "approved-mobs-r380.js",
-      "bytes": 29396,
-      "sha256": "b69aef2850526aabe02de1931f48ba331e330881981bfa3116791056a6818c88"
+      "bytes": 29467,
+      "sha256": "9ae0aba31bbf7f1ab2f0f6878909eebff25e0397b2c35a006d9ba2fa13e46f87"
     },
     {
       "path": "art-drive-r105.js",
@@ -91479,8 +91479,8 @@
     },
     {
       "path": "dys-ranged-r1210.js",
-      "bytes": 57999,
-      "sha256": "cb83049197cfd663018d631350e2a4bb5098d23eb414b5641768a2ed4e79a26d"
+      "bytes": 58185,
+      "sha256": "62be048ba61aa0769d1ea3c76ff0bd7dd96c1121d25ff5dc72059bc268a46cc5"
     },
     {
       "path": "edges-r188.js",
@@ -92314,8 +92314,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 6599277,
-      "sha256": "8e701c509f5387d4608f44fa0355b97528114ab192163328400a79c1fdc273ec"
+      "bytes": 6599323,
+      "sha256": "50c389e49a50432ff0c89b1c7ab1b3078274082684d30ed37cdaef94a2b77a82"
     },
     {
       "path": "ink-chars-r1090.js",
@@ -92699,8 +92699,8 @@
     },
     {
       "path": "mob-dash-r1221.js",
-      "bytes": 8063,
-      "sha256": "8a43950d3c3c205c7a5b264d3468055cd6ddf8eedb4745e0b4494d8d518b9297"
+      "bytes": 8079,
+      "sha256": "07f44395d0ab6090cd9836637ce7a90b38c1aa89093a4cc737e9bb35dae71443"
     },
     {
       "path": "mob-death-r188.js",
@@ -92724,8 +92724,8 @@
     },
     {
       "path": "mob-dir-art-r1377.js",
-      "bytes": 53837,
-      "sha256": "56fa279e1de932a9927b9fc0e719e40de28ff0e04539e231c73ad6ffa5c8bddb"
+      "bytes": 54163,
+      "sha256": "1fee924055e3ed0c93b307f5d84038f1eaf4f0fac6e38f6e04ec1c7e7bcf897d"
     },
     {
       "path": "mob-dots-motion-r1349.js",
@@ -92843,14 +92843,19 @@
       "sha256": "fba70fe3ee1afccb301c192149736dbd2ca276e2856aedcfe97954f9af7ddfe0"
     },
     {
+      "path": "mob-roster-r2291.js",
+      "bytes": 11112,
+      "sha256": "c2c29811cb1304db1807500d0dcdf0736cf6212b6b39a836eef67aee2791575f"
+    },
+    {
       "path": "mob-scope-r1389.js",
       "bytes": 5291,
       "sha256": "8b05f812089087fb50baee57baad96c27af1187742e665a0a4da8297e88f346d"
     },
     {
       "path": "mob-squads-r373.js",
-      "bytes": 15729,
-      "sha256": "148af0d3ec8dac15330badddeee48fcc7044b7aa66f36e2cc21c9622d9068409"
+      "bytes": 15783,
+      "sha256": "cb13779318006c5ffffc54d55d074fac1503dd282ee1ea76561ffd5696607187"
     },
     {
       "path": "mob-student-walk-r615.js",
@@ -93639,8 +93644,8 @@
     },
     {
       "path": "samong-shades-r200.js",
-      "bytes": 15053,
-      "sha256": "a87c0f17c780427f4b97ac32c298c5adddd5688143a0fdc31a72caf77ff83752"
+      "bytes": 15254,
+      "sha256": "332136763a49401f8001f147f893b8578336732ee84a3c1ff1bd8f7d41520285"
     },
     {
       "path": "samong-stagger-r1217.js",
@@ -94384,8 +94389,8 @@
     },
     {
       "path": "visual-r90.js",
-      "bytes": 22723,
-      "sha256": "ec5f0b6289e646da055e097e3cf69e7a4972bd2263c209443d1d1ba7537346d9"
+      "bytes": 22773,
+      "sha256": "becb30ac472eff491d60a4405545e4b84cb3bcf7a2b86feaed98cb55e4d3a8dc"
     },
     {
       "path": "visual-r91.js",
@@ -94533,9 +94538,9 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 18906,
-  "totalBytes": 2558940736,
-  "webHTMLSha256": "8e701c509f5387d4608f44fa0355b97528114ab192163328400a79c1fdc273ec",
+  "fileCount": 18907,
+  "totalBytes": 2558952798,
+  "webHTMLSha256": "50c389e49a50432ff0c89b1c7ab1b3078274082684d30ed37cdaef94a2b77a82",
   "largest": [
     {
       "path": "index.html",
