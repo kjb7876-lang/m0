@@ -1,0 +1,1 @@
+ seoyun:{name:'붉은 하이힐의 서윤',zone:'ep1b05',old:'r1322c:seoyun',glb:'assets/r1590/ep1b05-boss-seoyun.glb',fit:2.54,size:/011-seoyun-red-heels|b05-boss/,melee:['atk1','atk2'],cast:'cast',box:6.0,mid:1.3,tight:3.6,max:1536,ash:[2.35,1.05],hold:3.8,gone:'saturate(.95) contrast(1.03)'},

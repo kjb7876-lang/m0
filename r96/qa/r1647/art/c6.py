@@ -2,7 +2,7 @@
 from comp import *; import c1
 from c1 import table,layers,after,EM,SOIL,GREY,streak
 from c2 import aura,FR,bolt
-from c4 import STONE,DARKG,COLD,SAND,lift,rimlit,both
+from c4 import STONE,DARKG,COLD,SAND,lift,rimlit,both,rimtime
 from c5 import VIO,INKY,PAPER,ICEY,topfade,cloudlet,legfade,edge,boom,flash,seq
 def gate2():
     base=table('gate2',(burst(52,8.2,16,sp=24,up=6,r=(15,28),w=46),GREY,.62),(EM(53,10.2,60,y=150,vx=-6,vy=(-20,120),g=-20,size=(1.1,2.6),spread=70,over=5),'#f4ffff','#6a9aa4'),None,'#cfeef4',43,(18.5,23))(); fr=[]; R=np.random.default_rng(521); W=[(R.uniform(0,6.283),R.uniform(70,112),R.uniform(0,5),R.uniform(4,9)) for _ in range(46)]
@@ -22,7 +22,8 @@ def eye2():
     base=table('eye2',None,(EM(54,11.8,42,y=120,vx=120,vy=(-20,170),g=190,size=(1.2,2.8),spread=30,over=2.2),'#cfd8e4','#0c0e16'),None,'#5a6480',45,(17.5,23))(); S=Cloud(55); R=S.r; fr=[]
     for i in range(26): an=R.uniform(0,6.28); S.add(R.uniform(1,12),128+np.cos(an)*54,116+np.sin(an)*46,np.cos(an)*5,np.sin(an)*4-3,8,R.uniform(16,30),R.uniform(7,12),z=np.sin(an)*9,drag=.2,rise=1.2,e0=.15)
     for i in range(22): an=R.uniform(0,6.28); S.add(R.uniform(11.8,13.4),128+np.cos(an)*20,130+np.sin(an)*16,np.cos(an)*34,np.sin(an)*20-8,8,R.uniform(17,32),R.uniform(7,11),z=np.sin(an)*9,drag=.3,rise=1.4,e0=.2)
-    for f,a in enumerate(base): b,fn=split(S.at(f)); fr.append(layers(f,[puffs(b+fn,'#07070c','#1a1b26','#3e4258',soft=.55,amax=.66*(1-rp(f,18,23))),glowdisc(128,116,70,60,'#8a1a22',.34*rp(f,8.5,11)*(1-rp(f,11.8,14))),a]))
+    edge2=rimtime('eye2','#7c98d8',{11:.30,12:.62,13:.66,14:.62,15:.56,16:.48,17:.38,18:.26,19:.14},1.9) # 검은 조각이 어두운 바닥에 묻히지 않게 가는 푸른 테
+    for f,a in enumerate(base): b,fn=split(S.at(f)); fr.append(layers(f,[puffs(b+fn,'#07070c','#1a1b26','#3e4258',soft=.55,amax=.66*(1-rp(f,18,23))),glowdisc(128,116,70,60,'#8a1a22',.34*rp(f,8.5,11)*(1-rp(f,11.8,14))),edge2(f),a]))
     return fr
 T=dict(gate2=gate2,eye2=eye2,
  sundial2=table('sundial2',(burst(301,9.4,18,sp=26,up=7,r=(14,27),w=54),VIO,.56),(EM(302,9.8,44,y=180,vx=70,vy=(40,210),g=60,size=(1.0,2.5),spread=64,over=5),'#d8c0ff','#4a2a86'),(9.6,303,'#8a5ae0',88,10),'#9a70f0',304,(18.5,23),ap=(0,3),pre=aura(180,90,34,'#5a2ab0',.42,6,11,17)),

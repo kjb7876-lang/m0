@@ -1,0 +1,13 @@
+PASS region-retry-r2164.js: 실행본이 원본과 같다
+FAIL 끊긴 채 들어가면 제자리에 남고 오류를 밖으로 던지지 않는다 ["던짐 이미지를 읽지 못함: assets/r74/materials.png",{"z":"hub","modal":false,"loading":false,"retry":false,"off":true}]
+FAIL 까닭과 다시 읽기 단추가 나온다 {"z":"hub","modal":false,"loading":false,"retry":false,"off":true}
+FAIL 인터넷으로 연 게임에는 연결을 확인하라고 알린다(ZIP 안내 아님)
+FAIL 다시 읽기 단추가 진단 글보다 위에 있다
+FAIL 연결이 돌아온 뒤 단추를 누르면 새로 고침 없이 들어간다 {"z":"hub","modal":false,"loading":false,"retry":false,"off":false}
+FAIL 문으로 다시 들어가도 된다 ["던짐 이미지를 읽지 못함: assets/r74/materials.png",{"z":"hub","modal":false,"loading":false,"retry":false,"off":false}]
+FAIL 연결이 돌아오면 저장도 새로 고침 없이 불러와진다 [true,{"z":"hub","modal":false,"loading":false,"retry":true,"off":false}]
+FAIL 한 장만 없으면 어느 그림인지 안내에 나온다 ["던짐 이미지를 읽지 못함: assets/pxf-baked-20261010/pxf-28-atlas.png",{"z":"hub","modal":false,"loading":false,"retry":true,"off":true}]
+PASS 못 받은 직후에는 거듭 부르지 않는다
+FAIL 시간이 지나면 다시 받는다 false
+FAIL 다시 받기 간격은 4초에서 시작해 60초를 넘지 않는다
+R2164 CPU: 10 FAIL

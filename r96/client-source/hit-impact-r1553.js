@@ -3,7 +3,7 @@
 //   공격 때 10~15px 전진, 발밑 그림자, 영화 모드 10~15% 줌인)
 //  R1553 — hitEnemy 로 실제 피해가 들어간 적에게만:
 //   ① 멈칫: 일반 몹은 .04초 그 자리에 묶였다가 ② 밀림: .1초 동안 영웅 반대쪽으로 최대 .22칸(벽은 엔진 moveActor 가 막고, 사거리 끝에서는 밀지 않아 연타가 끊기지 않는다). R113 넉백은 .13칸뿐이라 안 보였다.
-//      공격 중인 적은 밀지 않는다(R1053 슈퍼아머). 보스·중간보스·구조물·페르소나·맘몬 구역은 자리를 옮기지 않고 그림만 반응한다.
+//      공격 중인 적은 밀지 않는다(R1053 슈퍼아머). 보스·중간보스·구조물·페르소나는 자리를 옮기지 않고 그림만 반응한다.
 //      게임 전체는 멈추지 않는다: 영웅 쪽 멈춤은 R1406 의 50ms 칼 멈춤이 맡고, 공격 간격·협동·영화 모드 음성 맞춤이 어긋나지 않게 한다.
 //   ③ 떨림: .12초 동안 좌우 4px(보스·중간보스 5px)로 줄어들며 떨고, 보스는 맞은 쪽으로 살짝 밀렸다 돌아온다. 그림만, 판정 자리는 그대로.
 //   ④ 흰 번쩍임: 엔진의 번쩍임(밝기 1.7배)은 어두운 몹에서 잘 안 보인다 → 처음 .08초만 몸 그림을 흰색 쪽으로 섞는다.
@@ -42,10 +42,9 @@ function lungeAt(age,lead){if(!(age>=0)||!(lead>0))return 0;const L=RULE.lungePx
 const camAt=(age,amp)=>age>=0&&age<RULE.cam?[amp*Math.cos(age*95)*(1-age/RULE.cam),amp*.6*Math.sin(age*120)*(1-age/RULE.cam)]:[0,0];
 // ── 대상 나누기 ──
 const structure=e=>!!(e.r170Tower||e.r446Pillar||e.r251Circle||e.towerR193||e.r193Tower||e.prop||e.object||e.terrainWall);
-const mammon=()=>G(()=>{const id=String(room.id||'');return /mammon/i.test(id)||id==='ep1b06';},false);
 const major=e=>!!(e.boss||e.midboss||e.miniBoss);
 const attacking=e=>G(()=>window.__STORYWORLD_ENEMY_RULES_R1053__.attacking(e),!!e.attack);
-const movable=e=>!major(e)&&!structure(e)&&!e.persona&&!mammon();
+const movable=e=>!major(e)&&!structure(e)&&!e.persona;
 const S=new WeakMap(),live=new Set();
 let cam={at:-9,amp:0};
 function shakeCamera(amp){const t=now();if(!on('camera')||reduced()||!solo()||t>=cam.at&&t-cam.at<RULE.camGap)return;cam={at:t,amp};stats.cams++;}
@@ -53,12 +52,14 @@ const JUICE=()=>window.__STORYWORLD_HIT_JUICE_R1560__;
 const large=e=>major(e)||(+e.combatProfile?.spriteRect?.height||1)*(+e.defScale||1)>1.35||G(()=>window.__STORYWORLD_HIT_CENTER_R259__.centreOf(e).w>actorHeight()*1.15,false);// 옆으로 긴 네 발 몹도 큰 몹
 // R1671: 부마다 멈칫·밀림의 결이 조금 다르다(.85~1.15). 값이 없으면 1 = 예전 그대로
 const FEEL=k=>{const v=G(()=>window.__STORYWORLD_STORY_TONE_R1671__.hit()[k],1);return fin(v)?clamp(v,.85,1.15):1;};
+// R1788: 배치 영웅(R720)의 탄은 몸 밖, 조종 영웅 차례에 맞는다 → 조각·먹 튐은 쏜 영웅에게서 멀어지는 쪽으로 튄다(밀림은 예전 그대로 조종 영웅 기준)
+function allyAim(e){const who=window.__STORYWORLD_ACTING_ALLY_R720__;if(!who||player.r720Ally)return null;const D=window.__STORYWORLD_HERO_DEFENSE_R720__,b=G(()=>D.bodies().find(v=>D.heroOf(v)===who),null);if(!b)return null;const x=e.x-b.x,y=e.y-b.y,d=Math.hypot(x,y);return d>1e-6&&Number.isFinite(d)?[x/d,y/d]:null;}
 let usual=0;// 영웅의 평소 한 방(느리게 따라가는 평균)
 function onHit(e,killed,source,dealt){const t=now(),p=player;stats.hits++;
  const own=!source||!source.r1157Summon&&source.friendly!==false,crit=own&&usual>0&&dealt>=usual*RULE.crit,basic=G(()=>window.__STORYWORLD_HIT_SYNC_R1552__.releasing(),false),heavy=own&&(!basic&&(p.skillAnim>0||p.ultimateAnim>0)||crit)||killed&&!!e.boss;
  if(own&&dealt>0)usual=usual>0?usual+(Math.min(dealt,usual*3)-usual)*.12:dealt;
  let dx=e.x-p.x,dy=e.y-p.y;const d=Math.hypot(dx,dy),aim=d>1e-6&&Number.isFinite(d);if(aim){dx/=d;dy/=d;}
- if(own)CLUTCH()?.hit?.(heavy,killed&&!!e.boss);const J=JUICE();if(J){if(aim)J.onHit(e,{heavy,killed,own,dx,dy});}
+ if(own)CLUTCH()?.hit?.(heavy,killed&&!!e.boss);const J=JUICE();if(J){const v=allyAim(e)||(aim?[dx,dy]:null);if(v)J.onHit(e,{heavy,killed,own,dx:v[0],dy:v[1]});}
  if(!J?.camera()){if(own&&(p.skillAnim>0||p.ultimateAnim>0))shakeCamera(4);else if(killed&&e.boss)shakeCamera(6);}
  if(killed){live.delete(e);return;}
  const s=S.get(e);if(s&&t>=s.at&&t-s.at<RULE.gap&&(s.heavy||!heavy))return;
@@ -156,8 +157,10 @@ function wrapDraw(base){const w=function(...a){let z=0;
 // ── 영웅 발밑 그림자 한 겹 더 ──
 let inHero=0;
 // 내딛기는 영웅 몸을 그리는 동안만 자리를 옮긴다: 화면 전체를 그리는 동안 옮기면 분신·소환 자리까지 따라 움직인다(SW-0027 '시전자는 제자리' 검사가 잡음)
-function wrapHero(base0){const base=function(...a){let o=null;const p=G(()=>player,null),x=p?.x,y=p?.y;try{if(p&&started&&!loading)o=lungeOffset();}catch(e){fail(e);}
-  if(!o)return base0.apply(this,a);p.x=x+o[0];p.y=y+o[1];stats.lunges++;try{return base0.apply(this,a);}finally{p.x=x;p.y=y;}};
+// R1788: 배치·소환 영웅(r720Ally)도 player 를 바꿔 끼우고 같은 drawHero 로 그린다 → 조종 영웅이 때릴 때마다 모두 함께 미끄러지던 것. 조종 영웅만 내딛고, 얼마나 내딛었는지는 lunged() 로 알린다(R1336 이 내 몸을 자리로 찾는다).
+let lunged=null,heroDepth=0;
+function wrapHero(base0){const base=function(...a){let o=null;const p=G(()=>player,null),x=p?.x,y=p?.y;if(p?.r720Ally===true)return base0.apply(this,a);try{if(p&&started&&!loading)o=lungeOffset();}catch(e){fail(e);}if(!heroDepth)lunged=o;/* 안쪽에서 다시 부르는 분신 그리기는 알리지 않는다 */
+  heroDepth++;try{if(!o)return base0.apply(this,a);p.x=x+o[0];p.y=y+o[1];stats.lunges++;try{return base0.apply(this,a);}finally{p.x=x;p.y=y;}}finally{heroDepth--;}};
  for(const k of Object.keys(base0))try{base[k]=base0[k];}catch(_){}
  const w=function(...a){if(inHero||!on('ground')||typeof shadow!=='function')return base.apply(this,a);inHero++;const s0=shadow;let done=false;
   const mine=function(x,y,r,opt,...q){const out=s0.call(this,x,y,r,opt,...q);if(!done&&fin(x)&&fin(y)){done=true;try{s0.call(this,x,y,r,{...(opt||{}),scale:(+opt?.scale||1)*1.3,alpha:.85});stats.shadows++;}catch(e){fail(e);}}return out;};
@@ -180,6 +183,7 @@ function install(){if(installed||typeof hitEnemy!=='function'||typeof tick!=='fu
 if(typeof document!=='undefined'&&document.readyState==='complete')install();else if(typeof addEventListener==='function')addEventListener('load',()=>{try{install();}catch(e){fail(e);}},{once:true});
 window.__STORYWORLD_HIT_IMPACT_R1553__=Object.freeze({revision:REV,RULE,install,edge,edgeWants:e=>!!edgeOf(e),
  set:(v={})=>{if(typeof v==='boolean')v={on:v};for(const k in DEF)if(typeof v[k]==='boolean')prefs[k]=v[k];try{localStorage.setItem(KEY,JSON.stringify(prefs));}catch(_){}return {...prefs};},
+ lunged:()=>lunged&&lunged.slice(),
  pure:Object.freeze({shakeAt,recoilAt,pushAt,whiteAt,flashMix,lungeAt,camAt,enemyId}),state:e=>{const s=S.get(e);return s?{...s,room:undefined}:null;},
  inspect:()=>({revision:REV,prefs:{...prefs},installed,live:live.size,cam:{...cam},zoom:zk,stats:{...stats},lastError})});
 })();

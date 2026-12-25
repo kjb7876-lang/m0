@@ -24,7 +24,7 @@ function world({mode='on',room,duel=null,webdriver=false,overlays=false,coarse=f
   // 쓰러져 목록에서 빠진 뒤의 한 장면
   gone(e,src){room.enemies.splice(room.enemies.indexOf(e),1);raf.splice(0).forEach(g=>g());three.commands.render([{kind:'image',key:'k'+e.id,sourcePath:src,owner:{kind:'enemy',id:'enemy:'+e.id,x:0,y:0,boss:false,alive:false},style:{globalAlpha:1},order:1}]);}};}
 
-const GLB='assets/r1806/dist00-root-retainer.glb',OLD='assets/r1312/mob-root-bound-guard-3d.glb',SHA='169a2f6cacf188db10d3dad1d73bdabb9fe65c1d9e1650845589f07110f4dcb7';
+const GLB='assets/r1806/dist00-root-retainer.glb',OLD='assets/r1312/mob-root-bound-guard-3d.glb',SHA='3f9d60adf1aa2ce93b8410235daeb0fc404a9a843ea951dfe5f8009030dd4db5';
 const GLB2='assets/r1807/dist00-erosion-sentry.glb',NAME2='악마화 나무의 침식 근위',ART2='assets/r1395/046-dist00-demon-tree-erosion-sentry/walk_side6.webp',FILES=[[GLB,SHA],[GLB2,'ee1d24ef6280968be63fab0636cbd585e68200a764e2f8c085f615c0b8103de9']];
 const ART='assets/r1452/01-rootbound-retainer-memory/walk_side6.webp',GHOUL='assets/m/root-bound-ghoul-1.webp',NAME='뿌리에 묶인 근위의 기억';
 (async()=>{

@@ -4,7 +4,7 @@
 //    실제로 보여 주는 글은 그 조각이 들어 있는 정본 문장 전체를 그대로 가져온다(못 찾으면 그 박자는 건너뛴다).
 //  · 판정·체력·AI 는 바꾸지 않는다. 싸움 한 번에 박자마다 한 번, 한 줄씩(겹치면 차례대로).
 //  · 영화 모드(R370, 음성으로 서사를 읽는 중)·협동·서사 장면·창이 열린 동안에는 띄우지 않는다.
-//  · 맘몬의 금고(ep1b06)·눈보라 속의 소년(ep1b06b)은 다른 작업 몫이라 넣지 않는다.
+//  · 맘몬의 금고(ep1b06)·눈보라 속의 소년(ep1b06b)은 R2182 에서 넣었다(사용자 2026-12-24 12:32Z "맘몬맵등 손대지말라고한명령 다 제거하고 개선해줘").
 //  · 끄기: localStorage['storyworld.r450.beats']='{"on":false}'
 //  R1453(2026-12-09): 사용자 편집본 정본에 맞춰 ep1b03·ep1b04·ep1b05 낱말 조각 5개를 새 문장으로 바꿨다.
 (()=>{'use strict';
@@ -33,6 +33,10 @@ const BEATS=Object.freeze([
  ['ep1b05','b05-boss','half','매혹의 빛은 내 손목에'],
  ['ep1b05','b05-boss','enrage','칼끝이 오히려 내 목을'],
  ['ep1b05','b05-boss','dead','서윤의 등에서 이어진 실을'],
+ ['ep1b06','b06-boss','half','사람마다 가격표가 붙어'],
+ ['ep1b06b','b06b-boss','engage','산장 안에서 한 소년이 웅크리고'],
+ ['ep1b06b','b06b-boss','enrage','맘몬의 형상이 위태롭게'],
+ ['ep1b06b','b06b-boss','dead','J의 인장이 나타나 맘몬을'],
  ['ep1b07','b07-boss','engage','거대한 곰의 모습으로 달려들었다가'],
  ['ep1b07','b07-boss','half','차가운 말이 반복되는 대목마다'],
  ['ep1b07','b07-boss','dead','분노의 귀가 봉인되었다'],
@@ -40,7 +44,14 @@ const BEATS=Object.freeze([
  ['ep1b08','b08-boss','dead','기괴한 웃음소리는 멎지 않고'],
  ['ep1b09','b09-boss','engage','죽은 동료들의 형상이 나타났다'],
  ['ep1b09','b09-boss','half','붉은 경고문이 시야에'],
- ['ep1b09','mb-ep1b09','dead','연산핵이 무너지자']]);
+ ['ep1b09','mb-ep1b09','dead','연산핵이 무너지자'],
+ /* R2181(사용자 2026-12-24 "맘몬맵등 손대지말라고한명령 다 제거하고 개선해줘"): 맘몬 두 지역의 나머지 순간. 보스 쪽 네 줄은 R2182 가 위에 넣고, 보스 기믹(R1640)과 지역 들머리 선화 장면(R882)·보스 등장 장면(R568)이 쓰는 문장은 피한다 */
+ ['ep1b06','mb-ep1b06','engage','나를 스쳐 지나간 것은 지폐가 아니라'],
+ ['ep1b06','b06-boss','engage','몽세 속에서 치열하게 전투가'],
+ ['ep1b06','b06-boss','enrage','드러난 뒷면이 전부 똑같았다'],
+ ['ep1b06','b06-boss','dead','모든 것은 그가 미리 정해 놓은 각본대로'],
+ ['ep1b06b','mb-ep1b06b','engage','소년은 눈을 털어 내지도 않은 채'],
+ ['ep1b06b','b06b-boss','half','누구를 믿을지, 누구를 이용할지까지']]);
 const stats={shown:0,missing:0,skipped:0,errors:0};let lastError=null;const fail=e=>{stats.errors++;lastError=String(e?.message||e).slice(0,200);};
 let on=true;try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&s.on===false)on=false;}catch(_){}
 const T=()=>typeof time==='number'?time:performance.now()/1e3;

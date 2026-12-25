@@ -5,8 +5,8 @@ from s3 import piv,fall_at
 from s4 import cube
 from s5 import node,quake
 from s9 import grid,solidify,copy
-def m_img(path,rough=.82,k=1.0): # 종이 무늬를 UV 로 입힌다
-    m=M('img'); im=m.node('ShaderNodeTexImage'); im.image=bpy.data.images.load(path,check_existing=True); t=m.node('ShaderNodeTexCoord'); m.link(t.outputs['UV'],im.inputs[0]); m.link(im.outputs[0],m.b.inputs['Base Color']); m.b.inputs['Roughness'].default_value=rough; m.b.inputs['Specular IOR Level'].default_value=.15
+def m_img(path,rough=.82,k=1.0,v=1.0): # 종이 무늬를 UV 로 입힌다(v = 밝기)
+    m=M('img'); im=m.node('ShaderNodeTexImage'); im.image=bpy.data.images.load(path,check_existing=True); t=m.node('ShaderNodeTexCoord'); m.link(t.outputs['UV'],im.inputs[0]); hs=m.node('ShaderNodeHueSaturation'); hs.inputs['Value'].default_value=v; m.link(im.outputs[0],hs.inputs['Color']); m.link(hs.outputs[0],m.b.inputs['Base Color']); m.b.inputs['Roughness'].default_value=rough; m.b.inputs['Specular IOR Level'].default_value=.15
     m.link(im.outputs[0],m.b.inputs['Emission Color']); m.b.inputs['Emission Strength'].default_value=.10*k; return m
 def uvgrid(name,fn,nu,nv,mat,u0=0.0,u1=1.0,flip=False): # fn(u,v) 면 + UV(그림의 위가 v=1)
     o=grid(name,fn,nu,nv,mat); me=o.data; L=me.uv_layers.new(name='UVMap'); w=nv+1
@@ -86,7 +86,7 @@ def phaseblade2(f): # 상대 초인: 진동하는 팔뚝 칼날이 강철 바닥
     one(9.8,1,-.05,3); one(12.0,-1,-.16,8)
     chunks(f,8.4,14,4,st,size=(.02,.055),speed=(1.2,2.6),up=(2.2,4.4),src=.3)
 def inkhook2(f): # 스토리텔러: 이야기책이 펼쳐지면 낚싯바늘 같은 바늘들이 여백에 내리꽂히고, 그 자리에서 정해진 결말이 먹물로 자라나며 책장이 찢겨 빠져나간다
-    st=m_steel('#20242c','#8a939e','#f4f8fc',rust=.03,rough=.15); lt=m_plain('#1a0d0c',.55); ed=m_pale('#6a5a40','#b8a680','#e4d6b4',.9); th=m_plain('#7a0f1a',.6); ink=m_liquid('#010102','#08070e','#34304c',.07); ink.b.inputs['Coat Weight'].default_value=.35; T_='/tmp/r1640/sig/tex/'; sp=m_img(T_+'spread.png'); pg=[m_img(T_+'page%d.png'%i) for i in range(3)]
+    st=m_steel('#20242c','#8a939e','#f4f8fc',rust=.03,rough=.15); lt=m_plain('#140a09',.55); ed=m_pale('#54472f','#94845f','#c0b28e',.9); th=m_plain('#7a0f1a',.6); ink=m_liquid('#010102','#08070e','#34304c',.07); ink.b.inputs['Coat Weight'].default_value=.35; T_='/tmp/r1640/sig/tex/'; sp=m_img(T_+'spread.png',v=.70,k=.6); pg=[m_img(T_+'page%d.png'%i,v=.84) for i in range(3)]
     ope=eo(ramp(f,.6,5.4),1.8); up=eo(ramp(f,0,3.4),2); br=ramp(f,10.6,15.5); split_=eo(br,1.8); fall=ei(ramp(f,17,23)); Z=.30*up; TL=.62
     for s in (-1,1): # 펼친 책: 표지와 불룩한 책장 묶음
         W,Hh=.74,.50; an=(1-ope)*1.42+.10
@@ -105,8 +105,8 @@ def inkhook2(f): # 스토리텔러: 이야기책이 펼쳐지면 낚싯바늘 �
     ND=((-.40,.10,6.0,8.2,-.20),(.44,-.02,7.2,9.2,.24),(.04,-.16,8.0,10,.03))
     for i,(x,y,t0,t1,ln) in enumerate(ND):
         if f<t0-1.5: continue
-        d=ei(ramp(f,t0-1.0,t1),1.7); tip=P0(x,y)-Vector((0,0,.17)); o=[tube('nd',[(0,0,0),(0,0,.10),(0,0,.26),(0,0,.95),(0,0,1.18),(.05,0,1.33),(.15,0,1.40),(.24,0,1.33),(.23,0,1.22)],[.004,.030,.046,.044,.040,.036,.031,.026,.018],st,16)]
-        for sg in (-1,1): o.append(tube('br',[(0,0,.13),(sg*.075,0,.27),(sg*.125,0,.375)],[.030,.022,.003],st,8))
+        d=ei(ramp(f,t0-1.0,t1),1.7); tip=P0(x,y)-Vector((0,0,.17)); o=[tube('nd',[(0,0,0),(0,0,.10),(0,0,.26),(0,0,.95),(0,0,1.18),(.05,0,1.33),(.15,0,1.40),(.24,0,1.33),(.23,0,1.22)],[.005,.039,.060,.057,.052,.047,.040,.034,.023],st,16)]
+        for sg in (-1,1): o.append(tube('br',[(0,0,.13),(sg*.075,0,.27),(sg*.125,0,.375)],[.039,.029,.004],st,8))
         g=group(o); t=T(f,13.0+.7*i); dirv=Vector((math.sin(ln),0,math.cos(ln))); put(g,tip+dirv*(1.9*(1-d)),(0,ln+(.05*math.sin(f*8+i)*math.exp(-(f-t1)*.6) if f>=t1 else 0),0),1.04); hd=tip+dirv*(1.9*(1-d)+1.42)
         if t>0: fly(whole([g]),t,(ln*2.6,-.3,1.6),(-.8,ln*13+1.2,.3),rest=.05,lay=(-1.45,1.2+ln,.2),g=10)
         else: tube('li',spline([hd+Vector((.10,0,-.06)),hd+Vector((.16+.05*math.sin(f+i),0,.20)),hd+Vector((.10,.05,.55)),hd+Vector((.2,.1,1.2))],14),.014,th,6)

@@ -5,7 +5,7 @@
 //  · 고친 것: 그릴 때만 몹 위치를 다듬는다. 지난 0.8초 걸음의 '실제 진행(처음→끝 거리) ÷ 걸은 길이'가 작으면(제자리에서 오감)
 //    그 동안의 평균 자리 쪽으로 그린다(0.1초에 걸쳐 부드럽게 들어가고 빠짐, 최대 0.3칸). 똑바로 걷기·돌진·순간이동(0.6칸 넘는 튐)·맞아서 밀리는 동안(hitTimer)은 그대로 따라간다(타격감 유지).
 //  · 판정·AI·이동·피해·저장은 그대로(drawEnemy 동안만 e.x·e.y 를 바꿨다가 되돌린다. 그 사이 다른 코드가 위치를 새로 쓰면 그 값을 둔다).
-//  · 맡지 않음: 죽은 몹, 움직이지 않는 구조물(R170 탑·R446 기둥·R75 탑·R251 원·stationary), 페르소나, 맘몬 구역(사용자 지시로 손대지 않음).
+//  · 맡지 않음: 죽은 몹, 움직이지 않는 구조물(R170 탑·R446 기둥·R75 탑·R251 원·stationary), 페르소나. 맘몬 구역 예외는 R2183(사용자 12-24)에서 없앴다.
 //  · 끄기: localStorage storyworld.r1234.steady = '0'. 검사 qa/r1234/jitter-fog-cpu-check.cjs.
 (()=>{'use strict';
 if(window.__STORYWORLD_POS_STEADY_R1234__)return;
@@ -14,8 +14,7 @@ const stats={wraps:0,draws:0,steadied:0,resets:0,errors:0};let lastError=null;co
 const on=()=>{try{return localStorage.getItem('storyworld.r1234.steady')!=='0';}catch(_){return true;}};
 const T=()=>{try{return typeof time==='number'&&Number.isFinite(time)?time:0;}catch(_){return 0;}};
 const fin=Number.isFinite;
-function mammon(e){try{const id=String(typeof room==='object'&&room?room.id||'':'');return /mammon/i.test(id)||id==='ep1b06'||!!e.mammon||!!e.mammonR||/mammon/i.test(String(e.nativeId||''));}catch(_){return false;}}
-function skip(e){return !e||!(e.hp>0)||e.spawnState==='dead'||e.hidden||e.persona||e.r170Tower||e.r446Pillar||e.r75Tower||e.r251Circle||e.r193Tower||e.towerR193||e.stationary||e.prop||e.object||mammon(e);}
+function skip(e){return !e||!(e.hp>0)||e.spawnState==='dead'||e.hidden||e.persona||e.r170Tower||e.r446Pillar||e.r75Tower||e.r251Circle||e.r193Tower||e.towerR193||e.stationary||e.prop||e.object;}
 const S=new WeakMap();
 // 순수 계산: 몹 상태 s 에 (t,x,y) 를 넣고 그릴 자리 [x,y] 를 돌려준다.
 function steady(s,t,x,y,hit){

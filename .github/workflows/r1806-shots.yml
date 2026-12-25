@@ -1,4 +1,4 @@
-name: R1806 root retainer and R1807 erosion sentry 2D and 3D game shots (headless evidence, not a gate)
+name: R1806 root retainer, R1807 erosion sentry R1808 mudback spider and R1809 bog spellbinder 2D and 3D game shots (headless evidence, not a gate)
 on:
   pull_request:
     branches: [main]
@@ -6,6 +6,8 @@ on:
       - 'r96/qa/r1806/**'
       - 'r96/runtime-text/assets/r1806/**'
       - 'r96/runtime-text/assets/r1807/**'
+      - 'r96/runtime-text/assets/r1808/**'
+      - 'r96/runtime-text/assets/r1809/**'
       - '.github/workflows/r1806-shots.yml'
   workflow_dispatch:
 permissions:
@@ -18,7 +20,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        who: [retainer, sentry]
+        # 두 근위(retainer·sentry)는 #1578, 진흙등 거미(spider)는 #1585 에서 찍었다. 다시 찍으려면 목록에 더한다
+        who: [mage]
         mode: [2d, 3d]
     runs-on: ubuntu-22.04
     timeout-minutes: 60
@@ -37,7 +40,7 @@ jobs:
       - name: Build site
         run: python scripts/build-r96.py
       - name: R1806 CPU check
-        run: node r96/qa/r1806/r1806-cpu-check.cjs
+        run: node r96/qa/r1806/r1806-cpu-check.cjs && node r96/qa/r1808/r1808-cpu-check.cjs && node r96/qa/r1809/r1809-cpu-check.cjs
       - name: Install pinned test browser
         run: |
           npm install --no-save --ignore-scripts playwright@1.56.0
@@ -54,7 +57,7 @@ jobs:
           python -m http.server 4398 --bind 127.0.0.1 --directory out > /tmp/r1806-http.log 2>&1 &
           sleep 2
           OUT="$PWD/r96/qa/r1806/evidence" timeout 2700 node r96/qa/r1806/r1806-shots.mjs 2>&1 | tee r96/qa/r1806/evidence/r1806-shots.txt || true
-          grep -E '^FAIL|^STOP|shots (PASS|FAIL)|^자세|^크기|^늦음|^[23]d \{' r96/qa/r1806/evidence/r1806-shots.txt | cut -c1-600 | head -12 | sed "s/^/::notice title=$WHO $MODE::/" || true
+          grep -E '^FAIL|^STOP|shots (PASS|FAIL)|^자세|^크기|^늦음|^진단|^[23]d \{' r96/qa/r1806/evidence/r1806-shots.txt | cut -c1-600 | head -12 | sed "s/^/::notice title=$WHO $MODE::/" || true
       - name: Keep evidence
         if: always()
         uses: actions/upload-artifact@v4

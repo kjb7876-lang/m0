@@ -1,0 +1,14 @@
+PASS 실행본이 원본과 같다
+PASS 쓰러지면 창이 열린다
+FAIL Escape(closePanel)를 눌러도 쉼터로 돌아가는 단추가 남는다 {"hp":0,"modal":false,"home":true}
+FAIL 뒤로 가기(closePanel(true))로 닫혀도 창이 다시 열린다 {"hp":0,"modal":false,"home":true}
+PASS 메뉴를 열 수는 있다
+FAIL 메뉴를 닫으면 쓰러짐 창으로 돌아온다 {"hp":0,"modal":false,"home":false}
+PASS 쉼터로 돌아가면 체력이 차고 창이 닫힌다
+PASS 살아 있을 때 메뉴 닫기는 그대로
+PASS 협동 중에는 끼어들지 않는다(닫힌 그대로)
+PASS 무한생존처럼 쓰러짐 창을 거치지 않은 체력 0 에는 끼어들지 않는다
+PASS 다시 살아난 뒤에는 앞 쓰러짐을 잊는다
+PASS 지역을 불러오는 중이면 창을 열지 않는다
+PASS 처음 화면으로 나갔으면 열지 않는다
+R2163 CPU: 3 FAIL

@@ -4,6 +4,7 @@
  - 닿은 뒤(10~16칸)에도 움직이는가: 게임에서는 닿는 칸 10 부터 12칸 뒤 걷힐 때까지가 가장 잘 보인다. 부딪힌 뒤 그림이 굳어 있으면 한 장짜리처럼 보인다.
  - 칸 끝에서 잘리지 않는가: 예전 검사는 맨 끝 두 줄만 봐서, 끝 여섯 줄을 흐리게 지운 잘린 그림이 그대로 지나갔다. 일곱 번째 줄을 본다.
  - 터지는 순간 크기: 한 칸에 비해 너무 작은 그림(거의 안 보임)이 아닌가, 판정 원(지름 1.9칸)과 맞는가.
+ - 15세 눈높이(R1648): 벤 자리·피·몸을 다루는 세 장(메스·피 발자국·생체조)에 선명한 빨강이 남아 있지 않은가. 피는 먹에 가까운 검붉은 색, 몸은 핏기 없는 색이어야 한다.
 
 쓰기: python3 r96/qa/r1647/sheet-motion-check.py                표(boss-signature-r1647.js)의 시트 전부
       python3 r96/qa/r1647/sheet-motion-check.py 파일.webp…     고른 시트만
@@ -21,6 +22,8 @@ exec(compile(re.sub(r'\nmain\(\)\s*$', '\n', open(base.__file__, encoding='utf-8
 CELL = 256
 MOVE, MOVE_MIN = .20, .08   # 이웃한 두 칸 사이에 바뀐 넓이 ÷ 그림 넓이: 10~16칸 평균, 가장 적은 칸
 CUT = 10                    # 끝에서 일곱 번째 줄에 또렷한 점이 이만큼 이어지면 잘린 것(불티·연기 끝은 봐준다)
+CALM = ('surgeon-scalpel', 'blood-footprint', 'bio-tank')  # 선명한 빨강을 쓰지 않는 시트
+RED = .01                   # 그림에서 선명한 빨강이 차지해도 되는 넓이
 WIDE = (1.55, 2.6)          # 닿은 뒤 그림 폭(화면 한 칸 단위). 판정 원 지름 1.9
 
 
@@ -73,6 +76,16 @@ def height(cells):  # 닿는 순간(8~12칸) 바닥 위로 솟은 키(점)
     return 200 - top
 
 
+def red(cells):  # 가장 붉은 칸에서 선명한 빨강(밝고, 초록·파랑의 두 배가 넘는 빨강)이 그림에서 차지하는 넓이
+    out = 0
+    for c in cells[3:19]:
+        r, g, b, a = c.split()
+        body = a.point(lambda v: 255 if v > 110 else 0)
+        loud = ImageChops.multiply(r.point(lambda v: 255 if v > 125 else 0), ImageChops.subtract(r, ImageChops.lighter(g, b), 1, 0).point(lambda v: 255 if v > 70 else 0))
+        out = max(out, count(ImageChops.multiply(loud, body), 127) / max(1, count(body, 127)))
+    return out
+
+
 def check(path, scale=None, tall=None):
     bad, m = base.check(path)
     if not m:
@@ -88,6 +101,10 @@ def check(path, scale=None, tall=None):
     c = cuts(fr)
     if c:
         bad.append('칸 끝에서 잘림: ' + ', '.join(c[:4]))
+    if os.path.basename(path)[:-5] in CALM:
+        m['red'] = round(red(fr), 3)
+        if m['red'] > RED:
+            bad.append('선명한 빨강이 넓음(%.1f%% > %.0f%%)' % (m['red'] * 100, RED * 100))
     if scale:
         m['wide'] = round(width(fr) * 1.9 * scale, 2)
         if not WIDE[0] <= m['wide'] <= WIDE[1]:
@@ -112,8 +129,8 @@ def main():
             print('FAIL 표가 없음: ' + os.path.relpath(SRC, R96))
             return 1
         rows = [(os.path.join(R96, 'runtime-text', 'assets', 'r1647', a + '.webp'), sc, t) for a, sc, t in table()]
-        if len(rows) < 20:
-            print('FAIL 표에 시트가 %d장뿐(20장 이상이어야 함)' % len(rows))
+        if len(rows) < 67:
+            print('FAIL 표에 시트가 %d장뿐(67장 이상이어야 함)' % len(rows))
             return 1
     fail = 0
     for p, sc, t in rows:
