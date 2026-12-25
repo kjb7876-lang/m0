@@ -126,7 +126,7 @@ const partHTML=def=>{const [a,b]=part(def?.chapter);return esc(a)+(b?' <i>'+esc(
 // 이어하기 줄: 어디까지 했는지
 function saved(){const S=window.__STORYWORLD_SAVE_SLOTS_R73__;return G(()=>{const raw=S.read(S.inspect().active);if(!raw)return '';const def=regionById[raw.zone];return def?def.title+(raw.player?.level?' · 레벨 '+raw.player.level:''):'';},'')||'';}
 // 들어갈 곳(새 게임 = 거점, 이어하기 = 저장된 곳)의 꾸밈 그림(R1740)을 첫 화면에 머무는 동안 미리 받는다(R2077). 자료가 없으면 아무것도 하지 않는다.
-function setArt(packs,id){const out=new Set();for(const k of packs||[]){const z=k?.zone?.[id];if(!z)continue;for(const p of z.props||[]){const a=k.art?.[p[0]],at=k.atlas?.[a?a[0]:String(p[0]).split('/')[0]];if(at)out.add(at[0]);}for(const d of z.decal||[])if(d[0])out.add(d[0]);}return [...out];}
+function setArt(packs,id){const out=new Set();for(const k of packs||[]){const z=k?.zone?.[id];if(!z)continue;for(const p of z.props||[]){const a=k.art?.[p[0]],at=k.atlas?.[a?a[0]:String(p[0]).split('/')[0]];if(at)out.add(at[0]);}for(const d of [...z.decal||[],...z.flow||[]])if(d?.[0])out.add(d[0]);const t=k.look?.[id];if(t?.dir)for(const f of [t.file,z.rock])if(f)out.add(t.dir+f+'.webp');}return [...out];}
 function warm(){const S=window.__STORYWORLD_SAVE_SLOTS_R73__,at=G(()=>S.read(S.inspect().active)?.zone,null),L=[...new Set(['hub',at].filter(Boolean).flatMap(id=>setArt(window.__STORYWORLD_STORY_SET_PACKS_R1740__,id)))];
  const next=()=>{const p=L.shift();if(!p)return;const im=new Image();im.fetchPriority='low';im.onload=im.onerror=()=>{stats.warm=(stats.warm||0)+1;next();};im.src=U(p);};next();next();}
 let first=true;

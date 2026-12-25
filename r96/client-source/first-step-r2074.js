@@ -9,7 +9,7 @@
 //  · 끄기: localStorage['storyworld.r2074.step']='off'.
 (()=>{'use strict';
 if(window.__STORYWORLD_FIRST_STEP_R2074__)return;
-const REV='R2074-first-step-2',KEY='storyworld.r2074.step',AWAY=5,SETTLE=.4,PRE=/^이전 시작점 · /,GATE=/^(이전 시작점|다음 기억) · /,HINT=/^포탈/,KEYS=/^(방향키|WASD)/,LABEL=/^(이전 시작점|다음 기억) · | · 이동$/,FONT='700 12px "Nanum Myeongjo","SWFace","Noto Serif KR",Batang,serif';
+const REV='R2074-first-step-2',KEY='storyworld.r2074.step',AWAY=5,SETTLE=.4,PRE=/^이전 시작점 · /,GATE=/^(이전 시작점|다음 기억) · /,HINT=/^포탈/,KEYS=/^(방향키|WASD)/,FAR=/^다음 포탈 \d+m/,LABEL=/^(이전 시작점|다음 기억) · | · 이동$/,FONT='700 12px "Nanum Myeongjo","SWFace","Noto Serif KR",Batang,serif';
 const G=(f,d)=>{try{const v=f();return v===undefined?d:v;}catch(_){return d;}},on=G(()=>localStorage.getItem(KEY),null)!=='off';
 const stats={hidden:0,errors:0};let lastError=null,here=null,from=null,quiet=false,busy=false,at=0;const fail=e=>{stats.errors++;lastError=String(e?.message||e).slice(0,160);};
 const story=()=>G(()=>layer,'')==='STORY'&&!G(()=>document.body.classList.contains('r600On'),false),mouse=()=>G(()=>matchMedia('(pointer:fine)').matches,false);
@@ -21,7 +21,7 @@ function look(){const r=G(()=>room,null),p=G(()=>player,null);if(!r||!p)return;c
 let boxAt=0,boxNow=null;function boxed(){const t=Date.now();if(Math.abs(t-boxAt)<120)return boxNow;boxAt=t;boxNow=null;const e=document.getElementById('r1141Narr'),g=document.getElementById('game');if(!e||!g||!e.classList.contains('on')||e.classList.contains('music')&&document.body.classList.contains('x2076fight'))return null;
  const w=(e.firstElementChild||e).getBoundingClientRect(),r=g.getBoundingClientRect(),k=r.width?W0()/r.width:1;if(w.width)boxNow=[(w.left-r.left)*k,(w.top-r.top)*k,(w.right-r.left)*k,(w.bottom-r.top)*k];return boxNow;}
 const W0=()=>G(()=>W,0)||document.getElementById('game').clientWidth;
-function hint(){const e=document.getElementById('hint');if(!e)return;const t=String(e.textContent||'').trim(),off=on&&(quiet&&HINT.test(t)||KEYS.test(t)&&story()&&mouse());if(e.classList.contains('x2074off')!==off)e.classList.toggle('x2074off',off);}
+function hint(){const e=document.getElementById('hint');if(!e)return;const t=String(e.textContent||'').trim(),off=on&&(quiet&&HINT.test(t)||(KEYS.test(t)||FAR.test(t))&&story()&&mouse())/* R2077: 거리는 나침반이 이미 말한다 */;if(e.classList.contains('x2074off')!==off)e.classList.toggle('x2074off',off);}
 if(on){
  if(typeof drawExits==='function'){const base=drawExits;drawExits=function(...a){try{look();}catch(e){fail(e);}
   // 문을 그리는 동안만: 지나온 문의 이름표와 바로 뒤따르는 누르기 글을 건너뛴다
