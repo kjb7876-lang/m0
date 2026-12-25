@@ -2387,6 +2387,7 @@ jobs:
         run: |
           node r96/qa/r1740/r1740-plans-cpu-check.cjs
           node r96/qa/r1742/r1742-ward-gate-cpu-check.cjs
+          node r96/qa/r1742/r1742-defense-guide-check.cjs
       - name: R1740 쉼터 일곱 곳은 저마다 다른 작은 장소(CPU)
         run: node r96/qa/r1740/r1740-rests-cpu-check.cjs
       - name: R1740 특별 진행 지역 일곱 곳은 저마다 다른 장소(CPU)
