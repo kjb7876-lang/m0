@@ -7,7 +7,7 @@ const HERE=path.dirname(fileURLToPath(import.meta.url)),URL0=process.env.SW_URL|
 const want=process.env.FLOORS||'1',floors=LIST.filter(x=>want==='all'||want.split(',').includes(String(x.f)));
 let fail=0,n=0;const ok=(m,c,x)=>{n++;if(!c)fail++;if(!c||process.env.VERBOSE)console.log(c?'PASS':'FAIL',m,x===undefined?'':JSON.stringify(x).slice(0,500));};
 const b=await chromium.launch({args:['--disable-dev-shm-usage']}),p=await(await b.newContext({viewport:{width:800,height:450}})).newPage(),errs=[];p.on('pageerror',e=>errs.push(String(e).slice(0,300)));
-if(FB)await p.route('**/assets/r1590/**',r=>r.abort());
+if(FB)await p.route('**/assets/r1590/*boss*',r=>r.abort());
 // 사진을 찍지 않는 장면은 화소 칠하기만 건너뛴다(게임·three 의 계산과 셰이더 만들기는 그대로 돈다). 소프트웨어 그리기에서 한 장면 .3초 → .02초
 await p.addInitScript(()=>{window.__paint=true;for(const f of ['drawElements','drawArrays','drawElementsInstanced','drawArraysInstanced']){const P=WebGL2RenderingContext.prototype,w=P[f];P[f]=function(){if(window.__paint)return w.apply(this,arguments);};}
  localStorage.setItem('storyworld.r1396.mob3d','on');localStorage.setItem('storyworld.r1487.towerView','full3d');});
@@ -33,8 +33,9 @@ for(const x of floors){const T0=Date.now(),tag=x.f+'층 '+x.name;try{
   let L=await run(45);const a=L.at(-1).q;ok(tag+': 등장해 서 있음',a&&a.visible&&a.scale>0,a);
   // 이동: 멀리 세우면 영웅에게 걸어온다. 걷는 동작이 흐르고(멈춘 채 미끄러지지 않음) 거리가 줄어든다
   await qa('freezeBoss',false);await qa('heroAt',0,6);await qa('bossAt',0,-6);await qa('look',0,-.2);L=await run(40);
-  const mv=L.filter(s=>s.st==='chase'&&s.q&&s.q.pose==='walk'),gone=Math.hypot(L.at(-1).x-L[0].x,L.at(-1).z-L[0].z),ts=new Set(mv.map(s=>s.q.t));const ranged=L.some(s=>s.st==='wind');
-  ok(tag+': 걸어서 다가옴',gone>.5&&mv.length>=5&&ts.size>=mv.length*.8,{gone:+gone.toFixed(2),walk:mv.length,frames:ts.size,ranged,poses:[...new Set(L.map(s=>s.q&&s.q.pose))]});await shot(x.f,'walk');
+  const mv=L.filter(s=>s.st==='chase'&&s.q&&s.q.pose==='walk'),gone=Math.hypot(L.at(-1).x-L[0].x,L.at(-1).z-L[0].z),still=mv.filter((s,i)=>i&&s.q.t===mv[i-1].q.t).length;// 이어진 두 장면의 동작 시각이 같으면 굳은 것(걸음이 딱 20장면마다 되풀이되는 보스가 있어 '서로 다른 값의 수'로 재면 안 된다)
+  const ranged=L.some(s=>s.st==='wind');
+  ok(tag+': 걸어서 다가옴',gone>.5&&mv.length>=5&&still<=1,{t:mv.map(s=>s.q.t).slice(0,24),gone:+gone.toFixed(2),walk:mv.length,still,ranged,poses:[...new Set(L.map(s=>s.q&&s.q.pose))]});await shot(x.f,'walk');
   // 공격 셋: 예고가 끝나는 장면에 동작도 닿는 순간이어야 한다(한 장면 = 1/30초, 두 장면까지)
   for(const act of ['swing','slam','volley']){await qa('freezeBoss',true);await run(24);await qa('heroAt',.4,2.4);await qa('bossAt',0,-.4);await qa('look',.32,-.14);await run(4);await qa('freezeBoss',false);await qa('heroHp',1);await p.evaluate(a=>window.__STORYWORLD_TOWER_FULL3D_R1487__.qa.bossAct(a),act);
    const W=await run(80,{until:"s.st!=='wind'"}),q=W.at(-1).q,d=q&&q.hit!=null&&q.t!=null?q.t-q.hit:null;ok(tag+': '+act+' 동작이 피해 순간에 닿음',W.length>4&&q&&/^(atk|cast)/.test(q.pose||'')&&d!=null&&Math.abs(d)<=.12,{len:W.length,d,q});await run(1);await shot(x.f,act);}
