@@ -487,7 +487,7 @@ Object.assign(root.BOSS_FX_R1590||(root.BOSS_FX_R1590={}),{light});
 /* ===== 게임에 붙이기 ===== */
 (()=>{'use strict';
 if(typeof window==='undefined'||window.__STORYWORLD_BOSS3D_R1590__||!window.StoryPhase1)return;
-const REV='R1821-boss3d-7',HOST_LAYER=3,TAU=Math.PI*2,HOLD=3,KEEP=20000,TRIES=3;// HOLD 쓰러진 뒤 사라질 때까지(초), KEEP 지역을 떠난 뒤 모델을 내려놓을 때까지(ms), TRIES 모델 받기 횟수
+const REV='R1821-boss3d-8',HOST_LAYER=3,TAU=Math.PI*2,HOLD=3,KEEP=20000,TRIES=3;// HOLD 쓰러진 뒤 사라질 때까지(초), KEEP 지역을 떠난 뒤 모델을 내려놓을 때까지(ms), TRIES 모델 받기 횟수
 //  HOST_LAYER: 3D 몸을 그리는 층. 엔진은 2층(바닥에 누운 그림자와 가구)을 다 그린 뒤 3층(2D 몸과 이펙트)을 그린다. 2층에 두면 차례 번호가 더 큰 바닥 그림자가 몸 위에 덧그려져 치마에 검은 구멍처럼 보였다 → 2D 몸과 같은 3층
 // 표 한 줄 = 보스 하나. zone: 나오는 지역(여럿이면 배열). opt: 사용자가 3D 로 정했을 때만 나옴(정한 적이 없으면 2D 그대로). fit: 2D 그림의 보이는 키를 이 값(m)으로 나눠 모델 배율을 정한다. size: 키를 잴 2D 그림 경로. melee·cast: 번갈아 쓰는 베기와 시전 동작, shot: 멀리서 때릴 때(e.rangedWindup) 차례로 쓰는 동작(적지 않으면 cast), over: 옆에 나란히 선 영웅 위로 무기를 비쳐 보이는 세기(0~.9, 허리부터). 도끼·갈고리처럼 가는 무기에만 적는다. 안 적으면 가슴 위에만 .35. low: 옆으로 때릴 때 더 숙이는 각도(라디안, 0~.3. 숫자 하나 또는 {atk1:.23}), far: 화면 왼쪽을 볼 때의 베기. old: 같은 보스의 예전 3D 이름.
 //  box·mid·tight·max: 그림판에 담을 가장 넓은 폭(m)·가운데 높이·가만히 있을 때의 폭·가장 큰 그림판(px). edge: 겹친 팔다리 사이 안쪽 먹선 세기. ring: 몸 둘레 먹선 [굵기 배율, 빨강, 초록, 파랑(0~255), 진하기](없으면 모두 같은 검은 먹선. 흰 몸처럼 먹선이 도드라지는 보스만). hot: 용암빛과 불꽃. ash: 쓰러진 뒤 재로 허물어지기 [시작, 걸리는 시간], hold: 쓰러진 뒤 사라질 때까지(초). hover: 늘 떠 있는 높이(m). dark: 단계가 넘어가면(e.phase 1 이상) 검게 물드는 몸. gone: 쓰러진 뒤의 색 거르개.
@@ -500,7 +500,7 @@ const KINDS={fallenKnight:{name:'타락천사 기사',zone:'last301',old:'r1410:
  lucifer:{name:'루시퍼 · 가면 벗은 초천사',zone:'ep1a11',old:'r1382:lucifer',glb:'assets/r1590/ep1a11-boss-lucifer.glb',fit:3.30,size:/r1395\/003-lucifer|r1392m\/lucifer-dark/,melee:['atk1','atk2'],cast:'cast',box:6.4,mid:1.55,tight:4.3,max:1536,hover:.22,dark:true,ash:[2.2,1.1],hold:3.7,gone:'saturate(.92) contrast(1.03)'},
  rootkeeper:{name:'뿌리의 문지기',zone:'dist00',glb:'assets/r1590/dist00-boss-rootkeeper.glb',fit:2.96,pace:.9,shade:.85,size:/455-root-gatekeeper|dist00-boss/,melee:['atk1','atk2'],cast:'cast',box:6.0,mid:1.32,tight:3.7,max:1536,ash:[2.35,1.05],hold:3.8,gone:'saturate(.9) contrast(1.03)'},
  swamplord:{name:'늪의 뿔악마 군주',zone:'dist02',glb:'assets/r1590/dist02-boss-swamplord.glb',fit:2.72,pace:.9,size:/456-horned-swamp-lord|mb-dist02/,melee:['atk1','atk2'],cast:'cast',box:5.6,mid:1.22,tight:3.3,max:1536,ash:[2.35,1.05],hold:3.8,gone:'saturate(.9) contrast(1.03)'},
- violetangel:{name:'보라검천사',zone:'dist01',old:'r1410:violetAngel',glb:'assets/r1590/dist01-boss-violet-angel.glb',fit:2.55,pace:.9,size:/001-violet-sword-pursuer-angel|mb-dist01/,melee:['atk1','atk2'],cast:'cast',box:6.0,mid:1.36,tight:3.9,max:1536,ash:[2.35,1.05],hold:3.8,gone:'saturate(.92) contrast(1.03)'},
+ violetangel:{name:'보라검천사',vivid:.8,zone:'dist01',old:'r1410:violetAngel',glb:'assets/r1590/dist01-boss-violet-angel.glb',fit:2.55,pace:.9,size:/001-violet-sword-pursuer-angel|mb-dist01/,melee:['atk1','atk2'],cast:'cast',box:6.0,mid:1.36,tight:3.9,max:1536,ash:[2.35,1.05],hold:3.8,gone:'saturate(.92) contrast(1.03)'},
  bloodhunter:{name:'핏빛 수호로 추격자',zone:'dist03',glb:'assets/r1590/dist03-boss-bloodhunter.glb',fit:2.56,pace:.9,size:/458-crimson-path-pursuer|mb-dist03/,melee:['atk1','atk2'],cast:'cast',box:5.8,mid:1.3,tight:3.5,max:1536,ash:[2.35,1.05],hold:3.8,gone:'saturate(.95) contrast(1.03)'}};
 // 부별 표(boss3d-kinds-*.js, R1821): 보스를 여러 갈래에서 만들어도 부딪히지 않게 부마다 따로 적고 여기서 합친다. 망가진 줄은 건너뛰고, 이미 있는 이름표는 덮어쓰지 않는다.
 //  room: 이야기 방이 아닌 곳(사몽 등)에 나오는 보스가 설 방을 고르는 물음(없으면 이야기 방에서만).
@@ -515,13 +515,17 @@ const auto=(()=>{try{return !!navigator.webdriver;}catch(_){return false;}})();
 /** 1 사용자가 3D 로 정함, -1 사용자가 2D 로 정함, 0 정한 적 없음 */
 const key=()=>window.__STORYWORLD_MOB3D_MASTER_R1396__;
 const said=()=>{try{const m=key();return m&&m.explicit()?(m.on()?1:-1):0;}catch(_){return 0;}};
-const on=()=>{try{const m=key();if(typeof m?.want3d==='function')return m.want3d();}catch(_){}const s=said();return s?s>0:!auto;};
+/** 무한의 탑 쿼터뷰(R1431): 방 이름과 보스 이름이 이야기 방과 같아 같은 표를 쓴다. 탑은 단추와 상관없이 늘 3D(사용자 2026-12-23)이고, 그래픽 연결이 끊겨 2D 로 대신하는 동안과 완전 3D(R1487)로 싸우는 동안에는 쉰다 */
+const tower=()=>{try{return typeof room==='object'&&!!room&&room.towerR1431===true&&(room.layer==='STORY'||room.layer==null)&&!room.samongR103&&!room.survivalR600;}catch(_){return false;}};
+const full9={t:-1e9,v:false},full3d=()=>{const t=clock();if(!(Math.abs(t-full9.t)<8)){full9.t=t;try{full9.v=window.__STORYWORLD_TOWER_FULL3D_R1487__?.state?.().active===true;}catch(_){full9.v=false;}}return full9.v;};/* 상태를 묻는 값이 커서 한 장면에 한 번쯤만 */
+const climb=()=>tower()&&room.tower2dR1431!==true&&!full3d();
+const on=()=>{if(climb())return !auto||said()!==0;try{const m=key();if(typeof m?.want3d==='function')return m.want3d();}catch(_){}const s=said();return s?s>0:!auto;};
 /** 성능이 낮은 단계(R1023 0·1)에서는 직접 켠 사람만 3D */
 const weak=()=>{if(said()>0)return false;try{const t=window.__STORYWORLD_MOBILE_TIER_R1023__;return !!(t&&t.active()&&t.tier()<=1);}catch(_){return false;}};
 const flat={};// 종류 → 이번 싸움은 2D 로 끝까지 가기로 한 적(싸우는 도중 왔다 갔다 하지 않게)
 /* 앞말(중간보스 · 보스 · 보스격 · 준보스)과 사몽의 뒷말(짙은 형상)만 뗀다. 이름 속의 '·' 는 그대로 */const full=n=>String(n||'').replace(/^(?:(?:보스격|보스|중간보스|준보스)\s*·\s*)+/,'').replace(/\s*·\s*짙은 형상$/,'').trim(),base=n=>full(n).replace(/\s+\d+$/,'').trim();
 const BY={};for(const [id,k] of Object.entries(KINDS))(BY[k.name]||(BY[k.name]=[])).push(id);
-const story=()=>{try{return typeof room==='object'&&!!room&&(room.layer==='STORY'||room.layer==null)&&!room.samongR103&&!room.survivalR600&&room.towerR1431!==true;}catch(_){return false;}};
+const story=()=>{try{return typeof room==='object'&&!!room&&(room.layer==='STORY'||room.layer==null)&&!room.samongR103&&!room.survivalR600&&(room.towerR1431!==true||climb());}catch(_){return false;}};
 const enemyById=id=>{try{return (room?.enemies||[]).find(e=>String(e.id)===id)||null;}catch(_){return null;}};
 const fits=id=>{const q=KINDS[id].room;if(typeof q!=='function')return story();try{return typeof room==='object'&&!!room&&!!q(room);}catch(_){return false;}};
 const zones=k=>[].concat(k.zone),at=id=>zones(KINDS[id]).includes(String(room.id)),here=id=>fits(id)&&at(id);
@@ -754,7 +758,7 @@ function consume(r,cmds){stats.frames++;if(!on()||!Array.isArray(cmds)||!open())
     for(const c of rows)if((L.hs.length<8||t-L.hT<2.4)&&KINDS[kid].size.test(String(c.sourcePath||''))){const v=frac(c)*quadH(c);if(v>8){L.hs.push(v/ppu(r));if(L.hs.length>24)L.hs.shift();}}
     if(L.hs.length)L.target=mid9(L.hs);}
    const o=rows[0].owner;frame(L,e,e.hp<=0||o.alive===false,t,r,Number(o.x),Number(o.y),Number(o.renderHeight)||0,Math.max(...rows.map(c=>Number(c.order)).filter(Number.isFinite)),Math.max(...rows.map(c=>Number(c.style?.globalAlpha??1))),rows[0].style?.filter);for(const c of rows)drop.add(c);}catch(er){fail(er);gone(L);}}
- for(const id in live){const L=live[id];if(L.state!=='ready'||seen.has(id))continue;if(here(id)&&L.deadAt!=null&&t-L.deadAt<(KINDS[id].hold||HOLD)&&L.quad?.visible){try{frame(L,enemyById(L.eid)||{hp:0},true,t,r,L.x,L.y,L.h,L.order,1,L.filter);}catch(er){fail(er);}}else gone(L);}
+ for(const id in live){const L=live[id];if(L.state!=='ready'||seen.has(id))continue;if(here(id)&&L.quad?.visible&&(L.deadAt!=null?t-L.deadAt<(KINDS[id].hold||HOLD):slain(L.eid))){try{frame(L,enemyById(L.eid)||{hp:0},true,t,r,L.x,L.y,L.h,L.order,1,L.filter);}catch(er){fail(er);}}else gone(L);}
  if(!drop.size)return;const keys=new Set();for(const c of drop)if(c.key!=null)for(const p of GHOST)keys.add(p+c.key);
  for(let n=cmds.length-1;n>=0;n--){const c=cmds[n];if(drop.has(c)||c?.owner?.r350&&c.key!=null&&keys.has(String(c.key)))cmds.splice(n,1);}stats.consumed++;}
 function frame(L,e,dead,t,r,x,y,h,order,alpha,filter){if(!Number.isFinite(x+y)){if(!Number.isFinite(L.x+L.y))return;x=L.x;y=L.y;}/* 자리 값이 깨진 한 장면은 앞 자리로 */const t0=performance.now(),dt=Number.isFinite(L.lastT)?Math.max(0,Math.min(.1,t-L.lastT)):0;L.lastT=t;
@@ -770,6 +774,11 @@ function frame(L,e,dead,t,r,x,y,h,order,alpha,filter){if(!Number.isFinite(x+y)){
  if(L.gr){if(!L.fe)L.g.updateMatrixWorld(true);L.gr.update(dt,h,L.scale,L.card?CAM_YAW+Math.PI/2:L.yaw||0);}
  if(L.card){const u=L.mat.userData.u9,d9=KINDS[L.id].dark&&Number(e?.phase)>=1?1:KINDS[L.id].dark&&dead?L.dk:0;L.dk=dt>0?L.dk+Math.max(-dt/.6,Math.min(dt/.6,d9-L.dk)):d9;/* 가면이 갈라지면 .6초에 걸쳐 검게 물든다 */u.uMir9.value=L.A.mirror;u.uL9.value.x=-Math.abs(u.uL9.value.x)*L.A.mirror;u.uDark9.value=L.dk;if(L.li){L.g.updateMatrixWorld(true);L.li.update(dt,CAM_YAW,L.scale,dead?L.A.t:-1);L.li.mesh.material.uniforms.uDye.value.set(1+.05*L.dk,1-.40*L.dk,1-.52*L.dk);}if(L.fe)L.fe.mesh.material.uniforms.uDye.value.set(1-.70*L.dk,1-.76*L.dk,1-.66*L.dk);}
  const u=L.mat.userData.u9;if(u.uFloor9)u.uFloor9.value=h-(L.A.cur&&L.A.cur.m.sink||0)*L.scale;/* 앞으로 내지른 무기 끝은 화면에서 발밑보다 아래에 온다: 동작에 적힌 sink(m)만큼 바닥을 낮춰 눌리지 않게 */if(u.uOver9)over9(L,u);const K9=KINDS[L.id],as=K9.ash||[2.15,.8];if(u.uDis9)u.uDis9.value=dead?Math.max(0,Math.min(1,(t-L.deadAt-as[0])/as[1])):0;paint(L,r,dead?(K9.gone||(K9.hot?'saturate(.94) contrast(1.02)':'saturate(.5) contrast(1.08)')):filter,dead?(K9.hold?Math.max(0,Math.min(1,(K9.hold-(t-L.deadAt))/.5)):1):Math.max(0,Math.min(1,alpha)),dt);stats.cpu=stats.cpu*.95+(performance.now()-t0)*.05;}
+/* 엔진은 처치한 그 순간 적을 방에서 빼고(killEnemy) 죽음 효과(drawBurnDeath3: 마지막 2D 그림이 검게 흩어짐)만 남긴다 → 그려지던 새 3D 는 '처치한 이름'에 적혀 있으면 그 자리에서 끝까지 쓰러지고, 그 적의 2D 죽음 그림은 그리지 않는다. 처치가 아니라 그냥 사라진 적은 바로 사라진다 */
+function slain(id){try{const d=room.defeatedActorIds;return !enemyById(id)&&!!d&&(d.has(id)||d.has(Number(id)));}catch(_){return false;}}
+const falling=id=>{if(id==null||!on())return false;const s=String(id);for(const k in live){const L=live[k];if(L.eid===s&&L.state==='ready'&&here(k)&&(L.deadAt!=null||L.quad?.visible))return true;}return false;};
+let burn=null,burns=0;/* 다른 덧씌우기가 몇 초 뒤에 바깥을 또 감싸므로 늘 맨 바깥인지 본다. 밑 표식은 이어받아 그쪽이 다시 감싸지 않게 한다 */
+function wrapBurn(){if(typeof drawBurnDeath3!=='function'||drawBurnDeath3===burn||burns>=24)return;const b=drawBurnDeath3,w=function(f){let mine9=false;try{mine9=falling(f?.sourceId);}catch(e){fail(e);}return mine9?undefined:b.apply(this,arguments);};burn=drawBurnDeath3=Object.assign(w,b);burns++;}
 function hideAll(){for(const id in live)gone(live[id]);}
 // ---- 렌더러 감싸기(R1410 과 같은 방식, 밑 표식은 이어받는다)
 const scenes=new WeakSet();
@@ -780,8 +789,10 @@ try{const C=window.StoryPhase1?.ThreeRenderer?.prototype;if(C&&typeof C.render==
 const cur=()=>{const r=window.__STORYWORLD_PHASE1__?.controller?.state?.three;return r?.scene&&r?.T&&r?.projection?r:null;};
 // 예전 3D(R1410)가 같은 보스를 먼저 가져가지 않게: 새 모델이 실제로 나올 때만 예전 것을 쉬게 하고, 나머지 물음은 원래 규칙에 그대로 넘긴다
 const OLD={};for(const [id,k] of Object.entries(KINDS))if(k.old)OLD[k.old]=id;
-function dims(){const D=window.__STORYWORLD_MOB_DIM_R1385__;if(!D||D.r1590)return;window.__STORYWORLD_MOB_DIM_R1385__=Object.freeze(Object.assign({},D,{r1590:true,use:(tag,kid,b)=>{const id=OLD[tag+':'+kid];return id&&mine(id)?false:D.use(tag,kid,b);}}));}
-function inst(){try{dims();const r=cur();if(!r)return;if(Object.prototype.hasOwnProperty.call(r,'render')&&!seenR.has(r)){seenR.add(r);r.render=wrapFn(r.render);}wrapCmds(r);if(host&&host!==r)for(const id in live)drop(id);host=r;T=r.T;
+/** 탑은 층마다 정해 둔 옛 3D(층 정보의 key)를 늘 켜 둔다 → 그 층 보스를 새 모델이 맡으면, 받는 동안에도 그 옛 모델을 쉬게 한다(옛 모델이 보였다가 새 모델로 바뀌지 않게). 끝내 못 받았거나 느린 기기면 옛 모델 그대로 */
+const resting=k=>{try{if(!climb()||room.towerInfoR1431?.entry?.key!==k)return false;let id=null;for(const e of room.enemies||[])if(id=kindOf(e))break;return !!id&&live[id]?.state!=='failed'&&!(said()<=0&&(weak()||flat[id]!=null));}catch(_){return false;}};
+function dims(){const D=window.__STORYWORLD_MOB_DIM_R1385__;if(!D||D.r1590)return;window.__STORYWORLD_MOB_DIM_R1385__=Object.freeze(Object.assign({},D,{r1590:true,use:(tag,kid,b)=>{const id=OLD[tag+':'+kid];return id&&mine(id)||resting(tag+':'+kid)?false:D.use(tag,kid,b);}}));}
+function inst(){try{dims();wrapBurn();const r=cur();if(!r)return;if(Object.prototype.hasOwnProperty.call(r,'render')&&!seenR.has(r)){seenR.add(r);r.render=wrapFn(r.render);}wrapCmds(r);if(host&&host!==r)for(const id in live)drop(id);host=r;T=r.T;
  for(const id in KINDS){if(here(id)){if(live[id])live[id].seen=clock();if(wanted(id)&&!weak())load(id);}else{const L=live[id];if(!L)continue;gone(L);if(clock()-L.seen>KEEP)drop(id);}}}catch(e){fail(e);}}
 // 2D·3D 단추(R1780)에 '이 방 보스는 3D 가 기본'이라고 한 번 알린다: 단추가 처음부터 3D 로 보이고 같은 보스의 예전 3D 가 쉰다
 try{for(const k of Object.values(KINDS))if(!k.opt)for(const z of zones(k))key()?.prefer3d?.({zone:z,name:k.name,replaces:k.old});}catch(e){fail(e);}
@@ -789,6 +800,7 @@ try{for(const k of Object.values(KINDS))if(!k.opt)for(const z of zones(k))key()?
 /** 2D·3D 단추(R1780)의 안내말에 쓰는 셈. loads 가 loaded+failed 보다 많으면 '불러오는 중': 모델을 받는 중이거나, 다 받았지만 하던 공격이 끝나기를 기다리는 중 */
 function tally(){const o={loads:0,loaded:[],failed:[],shown:0};for(const id in live){const L=live[id];if(!here(id)||L.state==='idle'&&!L.tries)continue;o.loads++;if(L.state==='failed')o.failed.push(id);else if(L.state==='ready'&&(L.quad?.visible||!(clock()-L.held<500))){o.loaded.push(id);if(L.quad?.visible)o.shown++;}}return o;}
 window.__STORYWORLD_BOSS3D_R1590__=Object.freeze({revision:REV,on,kinds:Object.freeze(Object.fromEntries(Object.entries(KINDS).map(([k,v])=>[k,v.glb]))),warp,pump:inst,live:id=>live[id]||null,
+ /** 이 지역의 이 보스를 맡는 새 모델 파일(탑이 다음 층 것을 미리 받을 때). 없으면 null */glbFor:(name,zone)=>{for(const n of new Set([full(name),base(name)]))for(const id of BY[n]||[])if(typeof KINDS[id].room!=='function'&&zones(KINDS[id]).includes(String(zone)))return KINDS[id].glb;return null;},
  /** 새 모델이 이 적을 그리고 있나(다른 덧씌우기가 겹쳐 그리지 않게) */takes:e=>{const k=kindOf(e);return !!k&&mine(k);},
  inspect:()=>{const q=tally();return {revision:REV,on:on(),said:said(),weak:weak(),flat:{...flat},loaded:q.loaded,failed:q.failed,shown:q.shown,stats:{...stats,loads:q.loads,starts:stats.loads},lastError,live:Object.fromEntries(Object.entries(live).map(([k,L])=>[k,{state:L.state,visible:!!L.quad?.visible,rt:L.rt?.width,pose:L.pose,t:L.A?+L.A.t.toFixed(3):null,act:L.act?{clip:L.act.clip,kind:L.act.kind,el:+L.act.el.toFixed(3),W:+L.act.W.toFixed(3)}:null,scale:L.scale,target:L.target,yaw:L.yaw,v:L.v}]))};}});
 })();

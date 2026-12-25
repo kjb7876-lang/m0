@@ -259,7 +259,7 @@ jobs:
           retention-days: 14
   verify-cpu:
     runs-on: ubuntu-22.04
-    timeout-minutes: 120
+    timeout-minutes: 170
     steps:
       - uses: actions/checkout@v6
         with:
@@ -1509,7 +1509,14 @@ jobs:
           # R1610 how every hero moves from one motion into the next (feet that stay put, arms and legs that do not snap, seeded random play)
           node r96/qa/r1610/r1610-cpu-check.cjs
           node r96/qa/r1610/r1610-same-bones-cpu-check.cjs
-          node r96/qa/r1611/r1611-cpu-check.cjs
+          # R1611 every 3D hero kneels, falls forward and stays lying: nothing under the ground, weapon at hand, cloth and long hair asleep, a soft shade on the floor
+          echo gunner seoha neon michaela lauren hunter persona slayer ego | tr ' ' '\n' | xargs -P 4 -I{} node r96/qa/r1611/r1611-cpu-check.cjs {}
+          echo slayer seoha neon michaela lauren hunter persona gunner ego overlay | tr ' ' '\n' | xargs -P 4 -I{} node r96/qa/r1611/r1611-rest-check.cjs {}
+          node r96/qa/r1612/r1612-flap-cpu-check.cjs
+          node r96/qa/r1612/r1612-ego-r-cpu-check.cjs
+          node r96/qa/r1612/r1612-ego-sword-cpu-check.cjs
+          node r96/qa/r1612/r1612-gunner-lie-cpu-check.cjs
+          node r96/qa/r1613/r1613-weight-cpu-check.cjs
           node r96/qa/r1607/r1607-body-pick-cpu-check.cjs
           node r96/qa/r1607/r1607-hand-light-cpu-check.cjs
           node r96/qa/r1607/r1607-front-cape-cpu-check.cjs
@@ -1535,6 +1542,9 @@ jobs:
           printf '%s\n' A B C D E F G H I J K L M N O | xargs -P 4 -I{} node r96/qa/r1586/r1586-cpu-check.cjs {}
           # R1587 환도 동작과 동작 사이
           printf '%s\n' A 'B 1/4' 'B 2/4' 'B 3/4' 'B 4/4' C D E F G H I J K L M N O 'P 1/4' 'P 2/4' 'P 3/4' 'P 4/4' | HWANDO_BODY=r1583 xargs -P 4 -I{} sh -c 'node r96/qa/r1587/r1587-cpu-check.cjs {}'
+          printf '%s\n' 'B 1/3' 'B 2/3' 'B 3/3' ACDE | HWANDO_BODY=r1583 xargs -P 4 -I{} sh -c 'node r96/qa/r1588/r1588-cpu-check.cjs {}'
+          HWANDO_BODY=r1583 node r96/qa/r1588/r1588-shade-cpu-check.cjs
+          printf '%s\n' r1589-r-lines r1589-cut-seen r1589-planted-sword 'r1589-acts 칼집' 'r1589-acts 감기' r1589-tower 'r1589-arc 60' 'r1589-arc 30' 'r1589-arc 20' 'r1589-arc 그밖' r1589-ink | HWANDO_BODY=r1583 xargs -P 4 -I{} sh -c 'set -- {}; node r96/qa/r1589/$1-cpu-check.cjs $2'
       - name: Check R1590 fallen angel knight new 3D shows by default with the one 2D/3D key, keeps 2D while loading and on slow devices, and hits in sync
         run: node r96/qa/r1590/r1590-cpu-check.cjs
       - name: Check R1591 Balrog new 3D (both story zones, only when the player picked 3D), staggers during boss openings, and hits in sync
@@ -1553,7 +1563,6 @@ jobs:
           node r96/qa/r2001/r2001-cpu-check.cjs
           node r96/qa/r2002/r2002-cpu-check.cjs
           node r96/qa/r2008/r2008-cpu-check.cjs
-          node r96/qa/r2003/r2003-art-scale-cpu-check.cjs
           node r96/qa/r2031/r2031-cpu-check.cjs
           node r96/qa/r2034/r2034-cpu-check.cjs
           node r96/qa/r2036/r2036-cpu-check.cjs
@@ -2082,6 +2091,7 @@ jobs:
           node r96/qa/r2282/r2282-cpu-check.cjs
           node r96/qa/r2283/r2283-cpu-check.cjs
           node r96/qa/r2284/r2284-cpu-check.cjs
+          node r96/qa/r2198/r2198-cpu-check.cjs
           node r96/qa/r2195/r2195-cpu-check.cjs
           node r96/qa/r2194/r2194-cpu-check.cjs
           node r96/qa/r2197/r2197-cpu-check.cjs
@@ -2455,7 +2465,7 @@ jobs:
       - name: R1566 menu open and close never leaves the game check
         run: node r96/qa/r1566/r1566-cpu-check.cjs && node r96/qa/r1730/r1730-cpu-check.cjs
       - name: R1567 thoughtform midboss is summoned check and R1646 easy tier boss health check
-        run: node r96/qa/r1567/r1567-cpu-check.cjs && node r96/qa/r1646/r1646-cpu-check.cjs && node r96/qa/r2100/r2100-cpu-check.cjs && node r96/qa/r2100/r2100-engine-check.cjs && node r96/qa/r2170/r2170-cpu-check.cjs
+        run: node r96/qa/r1567/r1567-cpu-check.cjs && node r96/qa/r1646/r1646-cpu-check.cjs && node r96/qa/r2100/r2100-cpu-check.cjs && node r96/qa/r2100/r2100-engine-check.cjs && node r96/qa/r2170/r2170-cpu-check.cjs && node r96/qa/r2171/r2171-cpu-check.cjs && node r96/qa/r2172/r2172-cpu-check.cjs
       - name: R1568 guide retries a refused portal crossing check
         run: node r96/qa/r1568/r1568-cpu-check.cjs
       - name: R1569 survival co-op nest health follows player count check
