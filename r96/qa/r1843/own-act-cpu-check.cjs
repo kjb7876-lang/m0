@@ -37,7 +37,7 @@ const SET={balrog:{name:'발록 · 지옥의 문지기',zone:'dist06',melee:['at
  corpseBodyguard:{name:'흑마법사의 시체경호체',zone:'ep1b08',melee:['atk1','atk2']},
  hotelChairman:{name:'백색 정장의 호텔 그룹 회장',zone:'ep1b08',melee:['atk1','atk2']},
  computeCore:{name:'생체부트로더 연산핵',zone:'ep1b09',melee:['atk1','atk2']},
- cyborgChairman:{name:'사이보그 회장 · 생체 부트로더',zone:'ep1b09',melee:['atk1','atk2']}};
+ cyborgChairman:{name:'사이보그 회장 · 생체 부트로더',zone:'ep1b09',melee:['atk1','atk2'],still:['g1','g2','g3','g4']}};
 const ONLY=(process.env.ONLY||'').split(',').filter(Boolean);
 const start=async(kid,q=SET[kid],o={})=>{const S=await stage({kid,room:{id:q.zone,layer:'STORY',enemies:[]},storage:ON,...o}),e=S.boss({name:q.name});S.W.player.x=e.x+2;S.W.player.y=e.y;await S.ready(e);S.run=(m,f)=>{for(let i=0;i<m;i++){S.draw(dt,e);if(f&&f(i)===false)return i;}return m;};S.run(40);return [S,e,S.live()];};
 const pose=L=>Object.fromEntries(Object.entries(L.A.bones).filter(([k])=>k!=='gnd'&&!(L.sim??=new Set((L.X.chains||[]).flatMap(c=>c.b))).has(k)/* 튀는 진흙과, 게임이 그때그때 흔드는 천·장식은 몸의 자세가 아니다 */).map(([k,b])=>[k,b.quaternion.toArray()]));
@@ -47,6 +47,8 @@ const gap=(a,b)=>{let m=0;for(const k in a){const d=Math.abs(a[k].reduce((s,v,i)
 (async()=>{
  for(const kid in SET){if(ONLY.length&&!ONLY.includes(kid))continue;const Q=SET[kid],[S,e,L]=await start(kid),B=S.api,A=L.A,C=A.clips,P=S.W.player;
   /* 카드 인형은 거울이 저절로 되고 온몸 뼈대는 몸째 돌아서므로 왼쪽 짝이 없다. 조각 인형(발록)만 짝이 있다 */const card=!!L.card,pair=!card&&!!C.atk1m,want=['greet','form1','form2','kneel'].flatMap(k=>pair?[k,k+'m']:[k]);const miss=want.filter(k=>!C[k]?.m.solo);ok(!miss.length,kid+': 제 큰 동작과 왼쪽 짝이 모두 있음',miss);if(miss.length)continue;
+  // 몸에 붙은 낫다리 밑동은 0.2초 안에 한 바퀴 가까이 헛돌지 않는다(R2618: 뒤 아래 낫이 -85도와 275도를 오가며 공격 첫머리와 쓰러질 때 한 바퀴 돌던 버그)
+  for(const b of Q.still||[]){let best=0,at='';for(const k in C)for(const t of C[k].tr){if(t.n!==b||!t.q)continue;const a=[],T=i=>t.t?t.t[i]:i*C[k].dur/(t.k-1);for(let i=0;i<t.k;i++){let g=2*Math.atan2(t.v[i*4+2],t.v[i*4+3])*180/Math.PI;if(i)g=a[i-1]+((g-a[i-1]+540)%360+360)%360-180;a.push(g);for(let j=i-1;j>=0&&T(i)-T(j)<=.2001;j--)if(Math.abs(g-a[j])>best){best=Math.abs(g-a[j]);at=k+' '+T(j).toFixed(2);}}}ok(best>0&&best<180,kid+': '+b+' 낫다리가 한 바퀴 헛돌지 않음(0.2초에 도는 도)',[+best.toFixed(0),at]);}
   // ① 선 자세에서 시작해 선 자세로 끝난다(이음매 없음)
   const seam=k=>{const c=C[k],i=C[k.endsWith('m')?'idlem':'idle'];let a=0,b=0;for(const t of c.tr){if(!t.q)continue;const q=i.tr.find(z=>z.n===t.n&&z.q);if(!q)continue;const d=(u,o,w,p)=>2*Math.acos(Math.min(1,Math.abs([0,1,2,3].reduce((s,j)=>s+u[o+j]*w[p+j],0))))*180/Math.PI;a=Math.max(a,d(t.v,0,q.v,0));b=Math.max(b,d(t.v,(t.k-1)*4,q.v,0));}return [+a.toFixed(1),+b.toFixed(1)];};const lim=card?Math.max(6,...seam('atk1'))+.5:6;/* 카드 인형의 거미 다리·날개는 서 있을 때도 흔들려 첫 칸이 조금 다르다: 늘 쓰던 공격보다 벌어지지 않으면 된다 */for(const k of want){const [a,b]=seam(k);ok(a<lim&&b<lim,kid+'.'+k+': 선 자세로 이어짐(도)',[a,b,lim]);}
   // ② 부르는 자리: 인사·65%·30% 에 제 동작이 나오고, 그동안 서 있고, 끝까지 간다. 보는 쪽에 맞는 짝을 쓴다

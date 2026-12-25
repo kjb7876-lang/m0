@@ -35409,13 +35409,13 @@
     },
     {
       "path": "assets/r1590/ep1b08-boss-corpse-bodyguard.glb",
-      "bytes": 1144740,
-      "sha256": "f4674b1b17b044d21bcccd391ab09c4852629582ef30b3f4ac32ba682807d828"
+      "bytes": 1142532,
+      "sha256": "8bdf7baf6f6186ef89960f86db08c0ea7b308280d8bec761ddc3ee6e4994256d"
     },
     {
       "path": "assets/r1590/ep1b08-boss-hotel-chairman.glb",
-      "bytes": 751084,
-      "sha256": "c956bdf3cfa44bdfda85011a88615cfa7a45fb3e56f952a47f1af77863bc5804"
+      "bytes": 752696,
+      "sha256": "dbcce73991d7646315a0d6dbecf47303ee1a72c8e47864b8734ccdc38a30272e"
     },
     {
       "path": "assets/r1590/ep1b08-boss-kang-jaeheon.glb",
@@ -35424,13 +35424,13 @@
     },
     {
       "path": "assets/r1590/ep1b09-boss-compute-core.glb",
-      "bytes": 560144,
-      "sha256": "fddb5eda9d22e06c08fca2c0e413eaad764389bf9ffe8b883ecee1e73000c550"
+      "bytes": 564892,
+      "sha256": "bef6585500d8935b997de16e0e5f5cc33a98c6d96aa3fab897e905bba0c204c5"
     },
     {
       "path": "assets/r1590/ep1b09-boss-cyborg-chairman.glb",
-      "bytes": 810248,
-      "sha256": "11ee96cfdcf5906d449c83a457bc87006315aa46be6f336dba2e5109624fbe01"
+      "bytes": 851932,
+      "sha256": "cbdf145ff94ba701d6359c7cb85aaae53de44c546a5f8c392a17efc7e4f6bdc4"
     },
     {
       "path": "assets/r1590/hando01-boss-signal-devourer.glb",
@@ -100059,7 +100059,7 @@
     }
   ],
   "fileCount": 20011,
-  "totalBytes": 2823678318,
+  "totalBytes": 2823724154,
   "webHTMLSha256": "830e38de4b59ce2b23cd853c4237a48ae50e08901667c041690742890e3295d1",
   "largest": [
     {
