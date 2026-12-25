@@ -34,11 +34,25 @@ function sweep(name,list){let n=0,long=0,back=0,seen=0;const bad=[],lost=[];for(
    const paint=()=>{sb.room=r;log.frames.length=0;sb.cam.x=p.gx;sb.cam.y=p.gy;sb.drawProp(p);return log.frames.map(q=>({x:q.x,y:q.y,h:q.h,o:q.o,rect:q.rect,pivot:[a[5],a[4]],owner:q.owner}));};
    const f=a[7].reduce((u,b)=>u?[Math.min(u[0],b[0]),Math.min(u[1],b[1]),Math.max(u[2],b[2]),Math.max(u[3],b[3])]:b.slice(0,4),null);list.push({p,f:p.flip?[f[1],f[0],f[3],f[2]]:f,paint,project:sb.project,player:sb.player,key});}}
  sweep('사몽',list);}
+// ---- 7대죄 방 가구(sin-room-art): 앞 모서리 대신 벽과 나란한 판(r83DoorPlane) 하나를 적는다 ----
+{const vm=require('vm'),rec=[];let T=null;const ctx={globalAlpha:1,save(){T={x:0,y:0,f:1,a:this.globalAlpha};},restore(){this.globalAlpha=T.a;},translate(x,y){T.x=x;T.y=y;},scale(x){T.f=x;},scope(o,f){this.owner=o;f();},
+  drawImage(im,sx,sy,sw,sh,x,y,w,h){rec.push({owner:this.owner,a:this.globalAlpha,b:T.f<0?[T.x-x-w,T.y+y,T.x-x,T.y+y+h]:[T.x+x,T.y+y,T.x+x+w,T.y+y+h]});}};
+ const s={console,setInterval:()=>0,localStorage:{getItem:()=>null},ctx,zoom:1,W:1280,H:720,room:null,player:{x:0,y:0,visible:true},project:(x,y)=>({x:640+(x-y)*34,y:300+(x+y)*17}),addImage(){},readyImage:()=>({image:{}}),drawProp(){}};s.window=s;vm.createContext(s);for(const f of['story-maps-r171.js','mammon-bossroom.js','sin-room-art.js'])vm.runInContext(CS(f),s,{filename:f});
+ const SA=s.__STORYWORLD_SIN_ROOM_ART__,bad=[],lost=[];let n=0,back=0;const see=(p,hx,hy)=>{s.player.x=hx;s.player.y=hy;rec.length=0;SA.drawOwn(p);const h=s.project(hx,hy),H=[h.x-17,h.y-58,h.x+17,h.y+2],c=[{kind:'image',key:'hero',order:50,owner:{kind:'hero',id:'hero:1',x:hx,y:hy},sourcePath:'assets/hero.webp',points:box(...H),style:{globalAlpha:1}},...rec.map((q,i)=>({kind:'image',key:'p'+i,order:60+i,spatialRole:'body',owner:q.owner,sourcePath:'assets/x.webp',points:box(...q.b),style:{globalAlpha:q.a}}))];
+   const m=c.length;let hit=0;for(const q of rec)hit=Math.max(hit,Math.max(0,Math.min(q.b[2],H[2])-Math.max(q.b[0],H[0]))*Math.max(0,Math.min(q.b[3],H[3])-Math.max(q.b[1],H[1]))/2040);overlap(s.player).process(c);return{over:c.slice(m).some(q=>/^r448:over/.test(q.key)),dim:c.slice(1,m).some(q=>q.style.globalAlpha<.6),hit};};
+ for(const[id,t]of Object.entries(SA.themes))for(const q of t.props){n++;const p={id:'sin-art:'+id+':'+q.key,x:q.x,y:q.y,path:'x',height:q.height,sinArt:true,sinArtZone:id,sinArtKey:q.key,sinArtCell:q.cell||q.key,sinArtFlip:q.flip,sinArtAtlas:q.atlas||t.atlas,sinArtWall:q.wall||null},k=SA.propPlane(p),west=k.ax===k.bx,[X,Y]=[q.x+q.width/2,q.y+q.depth/2];
+   for(const u of[.1,.5,.9]){const x=west?Math.max(X,k.ax)+.34:q.x-q.width/2+q.width*u,y=west?q.y-q.depth/2+q.depth*u:Math.max(Y,k.ay)+.34,v=see(p,x,y);if(v.over||v.dim)bad.push([id+':'+q.key,u,v.over?'덮음':'옅음']);}
+   const v=see(p,west?q.x-q.width/2-.34:q.x,west?q.y:q.y-q.depth/2-.34);if(v.hit>.35){back++;if(!v.over&&!v.dim)lost.push(id+':'+q.key);}}
+ ok('7대죄 방: 가구 '+n+'점을 읽었다',n>30,n);ok('7대죄 방: 가구 앞에 선 영웅을 덮거나 가구를 옅게 하지 않는다',!bad.length,{자리:bad.length,가구:new Set(bad.map(b=>b[0])).size,보기:bad.slice(0,6)});ok('7대죄 방: 가구 바로 뒤에 선 영웅은 그대로 가려진 것으로 다룬다('+back+')',back>15&&!lost.length,lost.slice(0,6));}
 // ---- 겹침 모듈 경계값 ----
 {const hero={x:5,y:5,visible:true},mk=(o,a=1)=>({kind:'image',key:'p',order:60,spatialRole:'body',owner:{kind:'prop',id:'prop:q',...o},sourcePath:'assets/q.webp',points:box(80,40,180,200),style:{globalAlpha:a}}),h=()=>({kind:'image',key:'hero:1',order:50,owner:{kind:'hero',id:'hero:1',x:5,y:5},sourcePath:'assets/hero.webp',points:box(100,100,140,180),style:{globalAlpha:1}}),run=(o,a)=>{const c=[h(),mk(o,a)];overlap(hero).process(c);return c.length>2;};
  ok('앞 모서리를 적지 않은 물건은 옛 셈 그대로',run({x:5.6,y:5.6})&&!run({x:4.8,y:4.8}));
  ok('앞 모서리가 영웅보다 두 쪽 모두 앞이면 덮는다',run({x:6,y:6,frontR1747:[5.5,5.5]}));
  ok('한쪽이라도 영웅이 모서리를 지나 있으면 앞에 선 것',!run({x:8,y:5,frontR1747:[9,4.7]})&&!run({x:5,y:8,frontR1747:[4.7,9]})&&!run({x:8,y:5,frontR1747:[9,5]}));
+ const P=(ax,ay,bx,by)=>({ax,ay,bx,by}),dim=o=>{const c=[h(),mk(o,.36)];overlap(hero).process(c);return[c.length>2,c[1].style.globalAlpha];};
+ ok('방 가구의 판: 판 앞이면 덮지 않고 옅어진 것도 되돌린다',JSON.stringify(dim({x:6,y:5,sinArt:true,r83DoorPlane:P(5,4.6,7,4.6)}))==='[false,1]'&&JSON.stringify(dim({x:5,y:6,sinArt:true,r83DoorPlane:P(4.6,5,4.6,7)}))==='[false,1]');
+ ok('방 가구의 판: 판 뒤면 옛처럼 덮는다',JSON.stringify(dim({x:6,y:5.6,sinArt:true,r83DoorPlane:P(5,5.6,7,5.6)}))==='[true,1]');
+ ok('문 같은 다른 판은 건드리지 않는다',JSON.stringify(dim({x:6,y:5,r83DoorPlane:P(5,4.6,7,4.6)}))==='[true,1]');
  ok('모서리 값이 깨졌으면 옛 셈으로',run({x:5.6,y:5.6,frontR1747:[NaN,1]})&&run({x:5.6,y:5.6,frontR1747:null}));}
 for(const f of['depth-overlap-r448.js','story-set-r1740.js','samong-set-r1620.js'])ok('배포 사본이 원본과 같다 '+f,CS(f)===fs.readFileSync(path.join(R,'runtime-text',f),'utf8'));
 console.log(`R1747 front cpu: ${pass}/${pass+fail} passed`);process.exit(fail?1:0);
