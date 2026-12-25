@@ -35159,8 +35159,8 @@
     },
     {
       "path": "assets/r1590/dist01-boss-violet-angel.glb",
-      "bytes": 1153736,
-      "sha256": "ba7e68f92301d63dd3fa59f0f5a45a76c63300981244505362b8bc05e7050554"
+      "bytes": 1223976,
+      "sha256": "4e4e4d2d39512ce88f8cdd226e106e1786ed0508e33b728880dcce0bcb0e2cf2"
     },
     {
       "path": "assets/r1590/dist02-boss-swamplord.glb",
@@ -35249,8 +35249,8 @@
     },
     {
       "path": "assets/r1590/ep1b04-boss-beelzebub.glb",
-      "bytes": 1287912,
-      "sha256": "d6260b78d66499031bd622c928ac0cb864fe4568f620390ba8552b83479299b3"
+      "bytes": 1285720,
+      "sha256": "9ea1d7a02984c94662feb7b70d5947c4880517c7401fde6361c3ec10c732c8d9"
     },
     {
       "path": "assets/r1590/ep1b04-boss-kitchen-overseer.glb",
@@ -35354,8 +35354,8 @@
     },
     {
       "path": "assets/r1590/kair01-first-command-core.glb",
-      "bytes": 1137964,
-      "sha256": "e500441268ac99224ed7d14ca013c9bac0759fcf655bc69bd8411d78ef6bd92c"
+      "bytes": 1166532,
+      "sha256": "08169fab755cd0facbf0ecb0b62ca23e8bd73bfafba2f5317daad4835217104c"
     },
     {
       "path": "assets/r1590/kair02-arbelia-tampered.glb",
@@ -95674,8 +95674,8 @@
     },
     {
       "path": "boss3d-atelier-r1590.js",
-      "bytes": 142826,
-      "sha256": "69ddc764b9115437738dc891c236a1dfa7e962d1502c89e65881be23fe5ef6fa"
+      "bytes": 144080,
+      "sha256": "44523c279a80fcf90b8d4489f3020328cad472862b7341c999e032bd34763ceb"
     },
     {
       "path": "boss3d-kinds-a.js",
@@ -95684,8 +95684,8 @@
     },
     {
       "path": "boss3d-kinds-b.js",
-      "bytes": 6763,
-      "sha256": "59ef6fb87df4b1483bad69dfe8752e71b58dfad6b25e4a17dca2e5829e7014d9"
+      "bytes": 6772,
+      "sha256": "8736bf3010e00105e4591a69ca357706e725adb868e4c8979c55cff6301e235e"
     },
     {
       "path": "boss3d-kinds-c.js",
@@ -99524,8 +99524,8 @@
     },
     {
       "path": "tower-3d-r1431.js",
-      "bytes": 174004,
-      "sha256": "db389d1f2c2b9bea40d8d819cca757fe650089faf6e927c1a5d993808cfefb97"
+      "bytes": 175956,
+      "sha256": "e581c5d9a6fc1cce920403f7a26acbba5320e17f4e1a18d2bd48e9b26e6d4fd4"
     },
     {
       "path": "tower-full3d-r1487.js",
@@ -99839,7 +99839,7 @@
     }
   ],
   "fileCount": 19967,
-  "totalBytes": 2810573928,
+  "totalBytes": 2810673759,
   "webHTMLSha256": "1d36892645111d30f15048712932f9aacd3b17a3c07c33c2a984a2df1216d9f1",
   "largest": [
     {
