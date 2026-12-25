@@ -93024,8 +93024,8 @@
     },
     {
       "path": "boss-rooms-r1741.js",
-      "bytes": 29477,
-      "sha256": "29e20e1b898b95c8619e4f9d1dcbb9c5280705b44c50e83f1a1dbb13b8cc7159"
+      "bytes": 34622,
+      "sha256": "d15fa87064ef0ee97d0755b7fdb68aaccd21ec109eef1543592c950372197a9e"
     },
     {
       "path": "boss-root-bind-r1383.js",
@@ -93134,8 +93134,8 @@
     },
     {
       "path": "cave-r204.js",
-      "bytes": 173300,
-      "sha256": "2c17d43b682045222119fcf72a132f79709bfea38dd9af2ace9d2713b904da8b"
+      "bytes": 173451,
+      "sha256": "8542a6cf5fdbcb37a169fd86fb48435978d97d9682f5ed7f583d76dbed52fb2f"
     },
     {
       "path": "cemetery-r1298.js",
@@ -96569,8 +96569,8 @@
     },
     {
       "path": "story-maps-r171.js",
-      "bytes": 45528,
-      "sha256": "31e49aeff46ffbb2563e7e8400f9d7a54e1bc252ca508a500f310048af9d3f19"
+      "bytes": 45615,
+      "sha256": "079bf9fc0ea11e1a235fe13525a66dcb58d62ec9eba9ea118db8efdad6af43d3"
     },
     {
       "path": "story-mobs-r208.js",
@@ -96589,8 +96589,8 @@
     },
     {
       "path": "story-plans-r1740.js",
-      "bytes": 50024,
-      "sha256": "2fcb2882d6bd3117cb59b1d10e926ca17ef1baeff09f30b5396d8a26acb18c9b"
+      "bytes": 50425,
+      "sha256": "4a399e6bdae9eb10a8acf8186e253c27d3dc2e855af0763705ff16ac6742abdf"
     },
     {
       "path": "story-reader-r122.js",
@@ -96624,8 +96624,8 @@
     },
     {
       "path": "story-set-r1740-p4.js",
-      "bytes": 92288,
-      "sha256": "df96e0d1e8a5ac65bae2bd8cad17ae005e39e8aa6a614cdbcaec5a6657fb52f6"
+      "bytes": 92602,
+      "sha256": "32b33424e1dc609eae6aee72341ea3b040e5ac8c6566a00848f8f84bf4744b74"
     },
     {
       "path": "story-set-r1740-p5.js",
@@ -96649,8 +96649,8 @@
     },
     {
       "path": "story-set-r1740.js",
-      "bytes": 45260,
-      "sha256": "fb5e94ff5569be11876b6b9650875df5008239c757f3a47323e924ecefa09d21"
+      "bytes": 45280,
+      "sha256": "336fc48f3b04228fde4a1757bb006395e314d3f99c1ce09ac1eb99a48811ca90"
     },
     {
       "path": "story-tone-r1671.js",
@@ -97139,7 +97139,7 @@
     }
   ],
   "fileCount": 19427,
-  "totalBytes": 2648269566,
+  "totalBytes": 2648275684,
   "webHTMLSha256": "33f57a9c4eed4012b13e46a8cd5bd8ec58ade3fdf2e14d43aeab4110a3edfa45",
   "largest": [
     {

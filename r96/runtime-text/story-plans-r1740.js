@@ -310,6 +310,8 @@
   shape('',10,30,24,12,true);for(const[a,b,w,via]of D.l)road(a,b,w,via);for(const[op,x,y,w,h,s='']of D.f||[])shape(s,x,y,w,h,op==='+');
   // 진행 자리는 병동 틀의 칸 그대로
   const core=new Set(base.floorCells.map(c=>c[0]+':'+c[1]));for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(fixed(x,y)){const k=x+':'+y;if(core.has(k))cells.add(k);else cells.delete(k);}
+  // R1742: 병원 틀은 서쪽 복도 아래(y 19)를 얇은 칸막이로 막아 보스 문으로만 들어가게 한다. 칸으로 벽을 다시 세우면 그 칸막이가 빠져 문을 열지 않고 돌아 들어갈 수 있었다 → 그 끝을 통째로 벽으로 메운다(위·아래 복도 끝이 한 줄로 반듯해진다).
+  for(let y=18;y<22;y++)for(let x=1;x<7;x++)cells.delete(x+':'+y);
   const{floorCells,floorRects,walls}=geometry(cells,2.7,W,H),near=(x,y,r)=>{let best=null,d0=r*r;for(let j=Math.floor(y-r);j<=y+r;j++)for(let i=Math.floor(x-r);i<=x+r;i++)if(on(i,j)&&on(i+1,j)&&on(i-1,j)&&on(i,j+1)&&on(i,j-1)){const d=(i+.5-x)**2+(j+.5-y)**2;if(d<d0){d0=d;best={x:i+.5,y:j+.5};}}return best;};
   const nodes=base.nodes.map((n,i)=>{if(!D.n[i])return{...n};const R=rooms[i],c=near(R.x+R.w/2,R.y+R.h/2,20)||{x:n.x,y:n.y};return{...n,x:c.x,y:c.y,width:R.w,depth:R.h,radius:Math.min(R.w,R.h)/2,shape:/[o8]/.test(R.shape)?'round':'square'};});
   const M=base.worldR74,doors=M.doors.map(d=>d.id==='door-1'&&!castle?{...d,x:D.d1[0],y:D.d1[1],width:D.d1[2],edge:D.way[0].slice(1,3)}:{...d}),[west,east]=D.way,at=i=>({x:nodes[i].x,y:nodes[i].y});

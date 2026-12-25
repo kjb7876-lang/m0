@@ -40,7 +40,7 @@ function rowsOf(r){const z=specOf(r);if(!z)return null;const L=r.exploration;let
  const rows=list.map((q,i)=>row('r1740:'+key+':'+i,q[0],q[1],q[2],q[3]||{},(i*.37)%1)).filter(Boolean);if(FIT)for(const p of rows)if(Number(p.id.split(':').pop())>=(z.props||[]).length)p.fixed=true;const moves=FIT?.seats(L,rows);/* R1741 보스방 벽선이 바뀐 만큼 물건을 새 벽에 다시 붙인다 */
  for(const p of rows){const o=list[Number(p.id.split(':').pop())][3]||{};
   if(p.src[8]&&!o.free&&!o.up)for(const f of p.foot)boxes.push([p.gx+f[0],p.gy+f[1],p.gx+f[2],p.gy+f[3]]);
-  if(p.src[10]&&!o.dark){const[dx,dy,t,c]=p.src[10];lamps.push(lamp(p.gx+(p.flip?dy:dx),p.gy+(p.flip?dx:dy),t,c));}}
+  if(p.src[10]&&!o.dark){const[dx,dy,t,c]=p.src[10];lamps.push(lamp(p.gx+(p.flip?dy:dx),p.gy+(p.flip?dx:dy),t,o.l?c.map(v=>v*o.l):c));}}
  m={z,floor:FIT?list=>FIT.dress(L,{decal:list,line:z.line},moves):null/* 바닥 그림을 새 벽선에 맞춘다 */,key,rows,boxes,lamps,near:nearOf(boxes),skins:new Map()};memo.set(L,m);stats.rooms++;return m;}
 //  단서 자리의 일반 작업대 그림 → 그 장면의 물건(자료 skin: 단서 차례대로). 읽기·표시·자리는 원래 소품 그대로다.
 //   swap: 이정표처럼 자리는 살리고 그림만 이 장면의 물건으로 바꾼다({종류: [그림, 놓기 설정]} — 종류는 samongR103 이름 또는 id 앞머리).

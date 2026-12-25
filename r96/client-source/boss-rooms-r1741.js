@@ -23,14 +23,14 @@
   murder02:[[6,6,26,17],[6,17,16,20],[6,20,10,24],[23,2,26,6]],// 불탄 호텔: 로비에서 갈라지는 객실 복도
   murder01:[[5,13,10,18],[10,6,22,20],[22,9,27,17],[12,2,20,6]],// 윤하람의 네거리
   // ---- 5부 ----
-  kair01:[[9,6,24,20],[12,3,15,6],[16,3,20,6],[21,3,24,6],[24,10,27,17]],// 세 시간의 홀: 세 아치, 가운데가 넓다
+  kair01:[[9,6,25,20],[12,3,15,6],[16,3,21,6],[22,3,25,6],[25,10,28,17]],// 세 시간의 홀: 세 아치, 가운데가 넓다
   kair04:[[6,6,27,11],[7,11,25,15],[9,15,23,20]],// 층층이 내려앉은 폐허
-  kair05:[[6,6,10,20],[10,8,22,18],[22,6,27,20]],// 모래시계
+  kair05:[[6,6,10,20],[10,8,22,18],[22,6,28,20]],// 모래시계
   kair06:[[9,6,23,20],[3,13,9,18],[23,13,27,18]],// 방을 가로지르는 수로
   kair07:[[6,6,26,17],[9,17,24,20],[14,2,21,6]],// 모든 배관이 모이는 용광로 자리
   kair08:[[14,3,17,8],[19,4,22,8],[22,10,27,13],[22,15,26,18],[4,13,10,16],[8,18,12,23]],// 세포체와 신경 가지
   kair09:[[7,6,26,20],[12,4,15,6],[16,4,19,6],[20,4,23,6],[4,13,7,16],[4,17,7,20]],// 벽을 따라 파인 무덤 자리
-  kair10:[[13,3,19,6],[10,6,22,20],[7,13,25,18],[4,13,7,16]],// 모래 기둥이 솟는 마름모
+  kair10:[[13,3,19,6],[10,6,22,20],[7,13,25,18],[4,13,7,16],...[[13,8],[18,8],[11,14],[21,13],[13,17],[18,17]].map(([x,y])=>[x,y,x+1,y+1,0])],// 모래 기둥이 솟는 마름모. 한 칸 돌기둥 여섯(R1300)은 남기고, 왼쪽 하나만 보스 둘레를 비우려고 한 칸 아래로
   // ---- 4부 ----
   last305:[[8,6,21,20],[21,9,27,17],[3,13,8,18],[9,20,14,24]],// 숲을 비우고 친 천막 마당
   last304:[[8,6,24,12],[10,12,27,20],[3,14,10,20],[12,3,16,6]],// 한쪽이 무너진 고성: 어긋난 두 채
@@ -39,13 +39,13 @@
   // ---- 3부 ----
   u203:[[12,2,20,6],[10,6,23,20],[8,20,14,24]],// 문 하나를 향해 곧게 뻗은 길
   u206:[[10,6,23,20],[8,9,25,17],[14,3,18,6],[25,11,27,15],[5,13,8,16],[8,20,12,23]],// 빈 기계 몸으로 모이는 네 갈래 케이블
-  u205:[[9,6,23,20],[12,3,15,6],[16,3,19,6],[20,3,23,6],[23,7,26,10],[23,11,26,14],[23,15,26,18],[6,13,9,16],[6,17,9,20]],// 감시탑이 들여다보는 감방들
-  u204:[[7,6,12,20],[12,3,16,20],[16,6,22,20],[22,10,25,20],[25,14,27,20]],// 문턱마다 물러서는 총구 줄
+  u205:[[9,6,23,20],[11,3,16,6],[18,3,23,6],[23,8,28,12],[23,14,28,18],[6,13,9,20]],// 감시탑이 들여다보는 감방들
+  u204:[[7,6,11,20],[11,3,16,20],[16,6,24,20],[24,12,28,18]],// 문턱마다 물러서는 총구 줄
   u202:[[8,6,24,20],[22,3,27,8],[3,15,8,20],[24,16,27,20]],// 칠수록 두꺼워지는 요새: 모서리마다 능보
   u201:[[6,6,27,10],[9,10,23,16],[5,15,27,20]],// 앞뒤로 나란한 두 행진로
   // ---- 2부 (칠죄 방 가구는 위·왼쪽 벽에 붙어 있어 그 벽은 그대로) ----
   ep1b09:[[9,6,19,20],[19,6,23,17],[23,8,27,14],[16,3,21,6],[5,15,9,20],[7,20,11,23]],// 갈라진 얼음판
-  ep1b08:[[6,6,24,18],[24,7,27,10],[24,13,27,16],[6,18,9,22],[11,18,14,24]],// 여섯 뿔 별: 기록 벽 앞에서 동쪽 두 뿔, 남쪽 두 뿔이 뻗는다
+  ep1b08:[[6,6,27,11],[6,11,24,18],[24,14,27,17],[6,18,9,22],[11,18,14,24]],// 여섯 뿔 별: 기록 벽 앞에서 동쪽 두 뿔, 남쪽 두 뿔이 뻗는다
   ep1b07:[[6,6,27,11],[6,11,24,20],[16,2,19,6]],// 불탄 식당과 잿더미가 쌓인 뒷문
   ep1b06b:[[6,6,25,20],[12,2,19,6],[25,8,27,14],[3,15,6,20]],// 지붕이 무너진 산장: 벽난로와 헛간(넓이는 예전과 같다)
   ep1b05:[[6,6,28,18],[6,18,25,20],[16,3,21,6],[3,17,6,20]],// 고급 바: 벽 안쪽으로 들어간 작은 무대(극장 의자·소파·조명은 사용자가 정한 자리 그대로)
@@ -68,12 +68,25 @@
  };
  // 늘 바닥: 다음 구역 문 앞뜰(1~9 × 6~11)에서 들어오는 목, 가운데 싸움터, 보스 구역 문 앞
  const KEEP=[[9,6,12,11],[10,8,22,18],[16,17,23,20]];
- const cells=id=>{const R=ROOMS[id],S=new Set();if(!R)return null;const put=(q,add)=>{for(let y=q[1];y<q[3];y++)for(let x=q[0];x<q[2];x++)if(add)S.add(x+':'+y);else S.delete(x+':'+y);};
-  for(const q of R)if(q[4]!==0)put(q,true);for(const q of KEEP)put(q,true);for(const q of R)if(q[4]===0)put(q,false);return S;};
- const K=(x,y)=>x+':'+y,P=k=>k.split(':').map(Number),VEST=(x,y)=>x<9&&y<11/* 다음 구역 문 앞뜰 */,stats={shaped:0,errors:0};let lastError=null;
+ // R1743: 특별 진행 지역 일곱 곳(병동 틀, 보스방 10~28 × 6~18)도 같은 네모를 함께 썼다. 서쪽 복도(x 9, y 10~14)·보스 문(20,20)·진행 코드가 외우는 가운데(20,12)는 그대로 두고
+ //  위(y 2~6)·오른쪽(x 28~33)·아래 양옆(y 18~20)으로만 넓히고 귀퉁이만 깎는다. ep1a08(병원 본편)은 벽·문·지붕을 제 파일이 따로 지으므로 손대지 않는다.
+ const WARDS={
+  cult04:[[10,6,28,18],[17,2,23,6],[11,3,14,6],[28,6,33,12],[24,18,28,20]],// 뒤집힌 제단의 깊은 뒷벽과, 코어에서 갈라져 나온 신경 가지
+  hando03:[[10,6,26,18],[10,8,28,16],[15,2,24,6],[28,6,33,15]],// 돌아온 세 봉인: 세 잎
+  hando02:[[10,6,28,18],[11,2,16,6],[23,2,28,6],[10,18,15,20],[25,18,30,20],[28,13,30,18]],// 두 주인: 나란한 두 옹성과 무너진 귀
+  hando01:[[10,6,28,16],[10,16,25,18],[11,3,20,6],[22,4,27,6],[28,8,31,14]],// 네모난 성과 둥근 성이 맞붙었다
+  kair03:[[12,6,26,18],[10,8,28,16],[13,3,25,6],[28,9,31,15],[24,18,28,20]],// 모래 위의 시계판
+  kair02:[[10,6,28,18],[11,3,27,6],[28,12,32,18]],// 오후 볕이 드는 긴 창가와 편지를 쓰는 곁방
+  last301:[[10,8,28,18],[12,6,26,8],[12,3,20,6],[28,11,33,20],[24,18,28,20]]// 둥근 망루와 바다 쪽으로 내민 포대
+ };
+ const CORE={seed:[16,13],c:[16,12],keep:KEEP,vest:(x,y)=>x<9&&y<11/* 다음 구역 문 앞뜰 */,top:6,span:[3,2,27.5,24.5]},WARD={seed:[20,12],c:[20,12],keep:[[9,10,13,14],[12,8,26,16],[17,14,23,20]],vest:x=>x<9/* 서쪽 복도 */,top:1,span:[10,2,33,20]};
+ const frame=id=>WARDS[id]?WARD:CORE,maskOf=id=>ROOMS[id]||WARDS[id];
+ const cells=id=>{const R=maskOf(id),S=new Set();if(!R)return null;const put=(q,add)=>{for(let y=q[1];y<q[3];y++)for(let x=q[0];x<q[2];x++)if(add)S.add(x+':'+y);else S.delete(x+':'+y);};
+  for(const q of R)if(q[4]!==0)put(q,true);for(const q of frame(id).keep)put(q,true);for(const q of R)if(q[4]===0)put(q,false);return S;};
+ const K=(x,y)=>x+':'+y,P=k=>k.split(':').map(Number),stats={shaped:0,errors:0};let lastError=null;
  const solo=()=>(window.__STORYWORLD_COOP_SIM_R62__?.mode?.()||'off')==='off';
  // 두 문을 닫고 보스 자리에서 닿는 칸 = 그 지도의 보스방(앞 손질이 방을 키웠어도 그대로 잡힌다)
- function old(L,C){const D=L.worldR74?.doors||[],shut=(x,a,b)=>D.some(d=>d.axis==='y'&&Math.max(a,b)===d.y&&x>=d.x-d.width/2&&x<d.x+d.width/2),S=new Set(['16:13']),q=[[16,13]];
+ function old(L,C,{seed}=CORE){const D=L.worldR74?.doors||[],shut=(x,a,b)=>D.some(d=>d.axis==='y'&&Math.max(a,b)===d.y&&x>=d.x-d.width/2&&x<d.x+d.width/2),S=new Set([K(...seed)]),q=[[...seed]];
   for(let i=0;i<q.length;i++){const[x,y]=q[i];for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const k=K(x+a,y+b);if(C.has(k)&&!S.has(k)&&!(b&&shut(x,y,y+b))){S.add(k);q.push([x+a,y+b]);}}}return S;}
  // 바닥 네모: 가로 줄을 같은 폭끼리 세로로 잇는다(이야기 지도의 geometry 와 같은 방식)
  function slabs(C,[X0,Y0,X1,Y1]){const out=[];let open=new Map();for(let y=Y0;y<Y1;y++){const row=new Map();for(let x=X0;x<X1;x++){if(!C.has(K(x,y)))continue;const s=x;while(C.has(K(x,y)))x++;const k=s+':'+x,o=open.get(k);if(o)o.depth++;const r=o||{x:s,y,width:x-s,depth:1};if(!o)out.push(r);row.set(k,r);}open=row;}return out;}
@@ -88,18 +101,18 @@
   if(!tpl)return null;const need=new Map();for(const k of changed){const[x,y]=P(k);for(const[h,i,j]of[[1,x,y],[1,x,y+1],[0,x,y],[0,x+1,y]]){const id=(h?'h':'v')+i+':'+j;if(done.has(id)||!edge(h,i,j))continue;done.add(id);const g=(h?'h':'v')+(h?j:i);(need.get(g)||need.set(g,[]).get(g)).push(h?i:j);}}
   for(const[g,l]of need)runs(l.sort((a,b)=>a-b),(a,b)=>walls.push(mk(tpl,g[0]==='h',Number(g.slice(1)),a,b)));return walls;}
  // 가장 큰 네모(방 바닥 무늬를 까는 자리). 방의 일부일 뿐이면 plain
- function widest(S){let best=null,area=0;const h={};for(let y=1;y<27;y++)for(let x=1;x<31;x++){h[x]=S.has(K(x,y))&&!VEST(x,y)?(h[x]||0)+1:0;let m=h[x];for(let l=x;l>0&&m;l--){m=Math.min(m,h[l]);if(m*(x-l+1)>area){area=m*(x-l+1);best={x0:l,y0:y-m+1,x1:x+1,y1:y+1};}}}return{...best,...(area<S.size*.8?{plain:true}:{})};}
+ function widest(S,VEST=CORE.vest){let best=null,area=0;const h={};for(let y=1;y<27;y++)for(let x=1;x<35;x++){h[x]=S.has(K(x,y))&&!VEST(x,y)?(h[x]||0)+1:0;let m=h[x];for(let l=x;l>0&&m;l--){m=Math.min(m,h[l]);if(m*(x-l+1)>area){area=m*(x-l+1);best={x0:l,y0:y-m+1,x1:x+1,y1:y+1};}}}return{...best,...(area<S.size*.8?{plain:true}:{})};}
  const memo=new WeakMap();
  // 지도 손질 사슬의 맨 끝에서 부른다. 보스방 칸만 갈아 끼운 새 지도를 돌려준다(보스방 밖의 바닥·벽·문·적 자리는 그대로).
- function shape(id,L){if(!on||!ROOMS[id]||!solo()||window.__STORYWORLD_PASSAGES_R838__?.testing||!L?.storyMapR171||L.samongR103||L.samongR115||L.bossRoomR1741)return L;if(memo.has(L))return memo.get(L);let out=L;
-  try{const C=new Set(L.floorCells.map(c=>K(c[0],c[1]))),was=old(L,C),now=cells(id),changed=new Set();for(const k of was){const[x,y]=P(k);if(!VEST(x,y)&&!now.has(k)){C.delete(k);changed.add(k);}}const fresh=[];for(const k of now)if(!C.has(k)){C.add(k);changed.add(k);fresh.push(P(k));}
+ function shape(id,L){if(!on||!maskOf(id)||!solo()||window.__STORYWORLD_PASSAGES_R838__?.testing||!(L?.storyMapR171&&ROOMS[id]||L?.wardR1740===id&&WARDS[id])||L.samongR103||L.samongR115||L.bossRoomR1741)return L;if(memo.has(L))return memo.get(L);let out=L;
+  try{const C=new Set(L.floorCells.map(c=>K(c[0],c[1]))),F=frame(id),VEST=F.vest,was=old(L,C,F),now=cells(id),changed=new Set();for(const k of was){const[x,y]=P(k);if(!VEST(x,y)&&!now.has(k)){C.delete(k);changed.add(k);}}const fresh=[];for(const k of now)if(!C.has(k)){C.add(k);changed.add(k);fresh.push(P(k));}
    const walls=changed.size?rewall(L,C,changed):null;if(walls){const floorCells=[...C].map(P).sort((a,b)=>a[1]-b[1]||a[0]-b[0]),W=L.worldWardR81,solid=(x,y)=>{for(let j=-1;j<2;j++)for(let i=-1;i<2;i++)if(!now.has(K(x+i,y+j)))return false;return true;};
     // 보스가 옮겨 서는 자리는 사방 한 칸이 바닥인 가장 가까운 칸으로
     const stand=p=>{const x0=Math.floor(p.x),y0=Math.floor(p.y);if(solid(x0,y0))return p;let b=null,d0=99;for(let j=-5;j<6;j++)for(let i=-5;i<6;i++){const x=x0+i,y=y0+j,d=Math.hypot(x+.5-p.x,y+.5-p.y);if(d<d0&&solid(x,y)){d0=d;b={x:x+.5,y:y+.5};}}return b||p;};
-    const room=l=>l?.map(r=>r.id===0?{...r,plain:undefined,...widest(now)}:r);
+    const room=l=>l?.map(r=>r.id===0?{...r,plain:undefined,...widest(now,VEST)}:r);
     out={...L,floorCells,floorRects:slabs(C,L.bounds||[0,0,100,104]),walls,bossRoomR1741:id,r1741Was:[...was],teethR1740:[...(L.teethR1740||[]).filter(c=>C.has(K(c[0],c[1]))),...fresh],
-     ...(L.r224Rooms?{r224Rooms:room(L.r224Rooms)}:{}),...(L.r1740Rooms?{r1740Rooms:room(L.r1740Rooms)}:{}),
-     worldR74:{...L.worldR74,wallCount:walls.length,floorCount:floorCells.length},worldWardR81:{...W,bossPoints:W.bossPoints.map(stand)}};
+     ...(L.r224Rooms&&ROOMS[id]?{r224Rooms:room(L.r224Rooms)}:{}),...(L.r1740Rooms&&ROOMS[id]?{r1740Rooms:room(L.r1740Rooms)}:{}),
+     worldR74:{...L.worldR74,wallCount:walls.length,floorCount:floorCells.length},worldWardR81:{...W,...(W.bossPoints?{bossPoints:W.bossPoints.map(stand)}:{})}};
     
     for(const k of['r219Source','r204Source','r838Source','r839Source'])if(L[k])Object.defineProperty(out,k,{value:L[k]});stats.shaped++;}}
   catch(e){stats.errors++;lastError=String(e?.stack||e).slice(0,400);out=L;}
@@ -109,70 +122,96 @@
  // SEAT = 손으로 정한 자리 {자료 순번: [x, y]}
  const SEAT={
   cult02:{1:[18,6.4]},
-  cult05:{1:[13.15,6.4],2:[12.45,6.4],3:[14.55,6.6],5:[22.1,3.5],121:[20.4,3.42],122:[6.4,16.6]},
-  cult06:{0:[12.5,2.6],1:[13.5,2.6],2:[7.4,13.6],3:[21.4,2.5],4:[22.1,2.5],5:[10.6,6.5],138:[22.8,2.5],139:[23.5,2.5],140:[20.6,6.5]},
+  cult05:{1:[13.15,6.4],2:[12.45,6.4],3:[14.55,6.6],5:[9.85,6.36],9:[9.75,15.25],121:[20.4,3.42],122:[6.4,16.6]},
+  cult06:{0:[16.05,6.46],1:[8.85,13.46],2:[7.4,13.6],3:[21.4,2.5],4:[22.1,2.5],5:[10.6,6.5],9:[8.25,15.25],138:[22.8,2.5],139:[12.45,2.38],140:[20.6,6.5]},
   cult03:{0:[11.3,6.4],1:[14.5,3.6],2:[15.4,3.6]},
-  murder03:{2:[17,2.45],3:[18.5,2.45],4:[20.3,2.4]},
+  murder03:{2:[17,2.45],3:[18.5,2.45],4:[10.25,6.14],6:[5.36,15.65]},
   murder04:{45:[13.6,6.25],119:[23,12.55]},
-  murder01:{4:[23.1,9.4],5:[10.75,6.5],6:[22.4,10.5],7:[22.7,12.9],121:[7.6,13.5]},
-  kair01:{7:[13.05,3.1],9:[17,3.42],10:[20.5,6.35],61:[22.8,13.2]},
-  kair05:{13:[23.2,6.68],60:[8.9,13.4]},
-  kair07:{9:[22.9,6.55],10:[17.2,2.63],11:[15.25,2.48],12:[6.76,12.4],13:[6.3,14.5],173:[22.3,10.2],174:[21.3,10.6],185:[21.5,6.3]},
-  kair09:{37:[5.4,13.65]},
+  murder01:{3:[15.85,2.56],4:[22.45,9.26],5:[10.75,6.5],6:[22.4,10.5],7:[22.25,12.75],9:[10.42,12.85],121:[7.6,13.5]},
+  kair01:{7:[9.65,6.14],9:[17,3.42],10:[15.5,6.32],61:[22.75,12.25]},
+  kair05:{13:[23.2,6.68],24:[6.26,13.85],25:[22.14,7.25],60:[8.9,13.4]},
+  kair07:{9:[21.45,6.46],10:[17.2,2.63],11:[15.25,2.48],12:[6.76,12.4],13:[14.24,4.85],173:[21.75,9.25],174:[21.3,10.6],185:[9.35,6.3]},
+  kair09:{37:[12.96,5.05],118:[21.75,14.75]},
   kair10:{56:[8.4,13.45],57:[6.2,13.35]},
-  last305:{3:[17.4,6.6],4:[18.5,6.6]},
-  last303:{44:[23.4,8.6],45:[20.6,7]},
-  last302:{44:[22.2,4.55],45:[23,7]},
-  u205:{20:[12.6,3.45],21:[10.2,6.45]},
-  u204:{12:[10,6.4],13:[17.1,6.4],14:[18.5,6.4],15:[11.2,6.6],16:[19.8,6.4],17:[13.5,3.4]},
+  last305:{3:[17.4,6.6],4:[18.5,6.6],6:[10.25,15.75]},
+  last303:{44:[18.75,7.25],45:[20.65,6.4]},
+  last302:{44:[22.2,4.55],45:[22.25,7.25]},
+  u205:{16:[17,6.5],17:[13.25,3.75],18:[18.85,3.3],19:[6.25,13.24],20:[11.75,3.45],21:[10.2,6.45]},
+  u204:{12:[24.4,12.3],13:[17.1,6.4],14:[18.5,6.4],15:[10.1,6.6],16:[19.8,6.4],17:[11.25,3.3],19:[7.32,12.1],20:[7.5,15.85]},
   ep1b05:{71:[17.2,3.4]},
-  ep1b01:{29:[23.7,8.56]}
+  ep1b01:{29:[13.45,6.46]},
+  cult04:{52:[10.85,7.18],53:[9.85,10.4],54:[15.4,7.28],55:[25.4,6.46]},
+  hando03:{85:[19.53,14.03],92:[15.6,2.5]},
+  hando02:{96:[18.53,14.03],102:[16.4,6.5]},
+  hando01:{93:[10.85,6.23],94:[16.1,3.4],95:[12.35,3.58],96:[14.4,3.36],97:[20.9,6.5]},
+  kair03:{53:[14.3,3.96],54:[16.9,3.78],61:[26.25,8.86]},
+  kair02:{13:[23.6,10.6]},
+  last301:{0:[15.5,8.1],2:[15.75,15.25],3:[25.75,15.25],82:[14.45,3.28],83:[12.28,7.45]},
+  murder02:{4:[15.45,6.52]},
+  kair04:{18:[20.75,7.25],21:[9.4,15.25]},
+  last304:{23:[19.45,6.36],24:[16.25,6.75],25:[20.75,9.75],69:[22.25,15.75]},
+  u202:{16:[18.45,6.24],17:[22.85,3.24],20:[8.24,11.45]},
+  ep1b06b:{24:[6.75,15.75],45:[22.75,7.75],46:[22.65,6.24]},
+  ep1a09b:{139:[22.75,12.25]},
+  dist04:{75:[8.25,15.75]},
+  dist02:{20:[7.25,15.75],21:[9.25,15.75]},
+  dist01:{56:[15.25,6.75]},
+  dist00:{13:[14.45,6.38],79:[8.25,15.75]},
+  u201:{19:[10.65,6.66],22:[9.4,11.05]}
  };
  // EXTRA = 새로 생긴 벽감·칸에 그 지역 그림으로 놓는 이야기 물건 [그림, x, y, 놓기 설정]
  const EXTRA={
-  cult01:[['cult01/p_loom',21.2,6.36],['cult01/p_sleeper',7.3,13.63,{flip:1}],['cult01/p_sleeper',7.3,17.63,{flip:1}]],
-  cult02:[['cult02/p_tank',22,8.7],['cult02/p_names',23.6,8.32],['cult02/p_names',9.32,15,{flip:1}]],
+  cult01:[['cult01/p_loom',11.65,6.34],['cult01/p_sleeper',10.14,12.85,{flip:1,l:.6}],['cult01/p_sleeper',10.14,11.05,{flip:1,dark:1}]],
+  cult02:[['cult02/p_tank',22,8.7],['cult02/p_names',11.85,6.3],['cult02/p_names',9.32,15,{flip:1}]],
   cult05:[['cult05/h_bed',17.3,4.18],['cult05/h_iv',18.3,3.28],['cult05/h_window',20.6,3.1,{up:42.5}]],
   cult06:[['cult06/p_opsboard',18.5,6.34]],
   cult03:[['cult03/p_triad',17,4.03]],
-  murder03:[['murder03/r_tank',14.9,2.8],['murder03/r_vent',23.4,10.42]],
+  murder03:[['murder03/r_tank',14.9,2.8],['murder03/r_vent',13.85,6.4]],
   murder04:[['murder04/v_sink',18,3.42]],
-  murder02:[['murder02/n_cart',23.5,2.42],['murder02/n_sofa',6.54,14.4,{flip:1}],['murder02/n_debris',6.66,19.7,{flip:1}]],
+  murder02:[['murder02/n_cart',19.85,6.4],['murder02/n_sofa',6.54,14.4,{flip:1}],['murder02/n_debris',6.64,12.05,{flip:1}]],
   murder01:[['murder01/w_vend',12.9,2.46],['murder01/w_lamp',13.9,2.23]],
-  kair01:[['kair01/k_banner',22.05,3.1,{up:13}],['kair01/k_arcon',15.5,6.32]],
-  kair04:[['kair04/y_kneel',23.3,6.48],['kair04/y_kneel',24.2,6.48]],
-  kair05:[['kair05/t_glass',6.68,14.1,{flip:1}],['kair05/s_sand',7.5,15.8]],
-  kair06:[['kair06/y_lamp',4.4,13.32],['kair06/n_ctrl',23.4,13.28]],
-  kair08:[['kair08/n_ctrl',14.5,3.28],['kair08/n_node',19.2,4.28],['kair08/n_node',24,10.28],['kair08/n_ctrl',4.28,13.5,{flip:1}],['kair08/n_node',8.28,19.5,{flip:1}]],
-  kair10:[['kair10/c_obel',13.9,3.54],['kair10/c_altar',15.3,3.7],['kair10/c_obel',16.7,3.54]],
-  last305:[['last305/o_tent',23.2,10.08],['last305/o_log',4.9,13.36],['last305/o_fire',6.7,13.5]],
-  last304:[['last304/l_col',13.1,3.46],['last304/l_mark',4.5,14.38]],
-  last303:[['last303/i_cab',22.9,6.36],['last303/i_pot',4.2,12.42]],
+  kair01:[['kair01/k_banner',18.45,3.14,{up:13}]],
+  kair04:[['kair04/y_kneel',18.85,6.46],['kair04/y_kneel',15.45,6.46]],
+  kair05:[['kair05/t_glass',6.66,11.85,{flip:1}]],
+  kair06:[['kair06/y_lamp',4.4,13.32],['kair06/n_ctrl',16.65,6.26]],
+  kair08:[['kair08/n_ctrl',12.65,8.26],['kair08/n_node',9.85,6.26],['kair08/n_node',8.05,13.26],['kair08/n_ctrl',10.26,12.85,{flip:1}],['kair08/n_node',10.26,11.85,{flip:1}]],
+  kair10:[['kair10/c_obel',13.9,3.54],['kair10/c_altar',15.3,3.7],['kair10/c_obel',12.85,6.52]],
+  last305:[['last305/o_tent',22.25,10.06],['last305/o_log',4.9,13.36],['last305/o_fire',6.7,13.5]],
+  last304:[['last304/l_col',11.85,6.44],['last304/l_mark',4.5,14.38]],
+  last303:[['last303/i_cab',22.45,6.34],['last303/i_pot',4.2,12.42]],
   last302:[['last302/j_skiff',18,4.54],['last302/j_maru',13,6.54]],
-  u203:[['u203/x_mem',13.35,2.34],['u203/x_memb',14.95,2.34],['u203/x_memc',16.15,2.34],['u203/x_loop',10.38,15.4,{flip:1}]],
-  u206:[['u206/x_core',14.6,3.7],['u206/x_parts',19.3,6.34],['u206/x_pod',5.5,13.5,{flip:1}]],
-  u205:[['u205/x_bed',20.9,3.58],['u205/x_eye',23.2,7.26],['u205/x_eye',23.2,11.26],['u205/x_bed',7.9,13.58]],
-  u204:[['u204/x_turret',12.7,3.58],['u204/x_turret',22.5,10.58]],
-  u202:[['u202/x_shield',25,3.32],['u202/x_shield',25,16.32]],
-  u201:[['u201/x_boots',22.7,6.42],['u201/x_boots',6.9,15.42],['u201/x_drone',23.7,15.64]],
-  ep1b09:[['ep1b09/d_legs',12.6,6.8],['ep1b09/d_hotel',17.1,3.5],['ep1b09/d_beacon',23.5,8.32],['ep1b09/d_church',5.38,17.2,{flip:1}]],
-  ep1b08:[['ep1b08/a_sig',24.3,7.42],['ep1b08/a_sig',24.3,13.42],['ep1b08/a_sig',6.42,18.9,{flip:1}],['ep1b08/a_sig',11.42,20.9,{flip:1}]],
-  ep1b07:[['ep1b07/a_mop',16.7,2.42]],
+  u203:[['u203/x_mem',13.35,2.34],['u203/x_memb',14.95,2.34],['u203/x_memc',11.85,6.32],['u203/x_loop',10.38,15.4,{flip:1}]],
+  u206:[['u206/x_core',14.6,3.7],['u206/x_parts',19.3,6.34],['u206/x_pod',8.48,12.85,{flip:1}]],
+  u205:[['u205/x_bed',7.9,13.58]],
+  u204:[['u204/x_turret',12.7,3.58]],
+  u202:[['u202/x_shield',10.25,6.3],['u202/x_shield',7.85,15.3]],
+  u201:[['u201/x_boots',6.9,15.42]],
+  ep1b09:[['ep1b09/d_legs',12.6,6.8],['ep1b09/d_hotel',17.1,3.5],['ep1b09/d_beacon',15.85,6.3],['ep1b09/d_church',5.38,17.2,{flip:1}]],
+  ep1b08:[['ep1b08/a_sig',19.85,6.4],['ep1b08/a_sig',17.25,6.4],['ep1b08/a_sig',6.4,13.85,{flip:1}],['ep1b08/a_sig',6.4,11.05,{flip:1}]],
+  ep1b07:[['ep1b07/a_mop',15.85,6.4]],
   ep1b06b:[['ep1b06b/mc_wood',13.2,2.36],['ep1b06b/mc_stove',14.8,2.44],['ep1b06b/mc_sled',4.2,15.34]],
-  ep1b04:[['ep1b04/d_bin',3.44,17.5,{flip:1}]],
-  ep1b02:[['ep1b02/d_heap',3.66,19.9,{flip:1}],['ep1b02/d_mail',4.3,18.44]],
-  ep1b01:[['ep1b01/d_buoy',19.4,2.36],['ep1b01/d_buoy',3.36,17.3,{flip:1}],['ep1b01/d_buoy',11.36,20.9,{flip:1}]],
-  ep1a11:[['ep1a11/va_win',13.5,6.1,{up:24}],['ep1a11/va_win',18.5,6.1,{up:24}],['ep1a11/va_halo',21.6,6.48],['ep1a11/va_pew',7.4,14.6,{flip:1}],['ep1a11/va_pew',7.4,16.6,{flip:1}]],
-  ep1a10:[['ep1a10/vb_booth',21.2,2.52],['ep1a10/vb_lamp',16,6.28],['ep1a10/vb_cart',3.48,14.7,{flip:1}]],
-  ep1a09b:[['ep1a09b/vc_col',13.6,2.44],['ep1a09b/vc_col',17.9,2.44]],
-  ep1a09:[['ep1a09/vd_screen',13.7,3.32],['ep1a09/vd_font',16.2,3.44],['ep1a09/vd_cab',23.1,6.34],['ep1a09/vd_cart',3.4,13.5,{flip:1}]],
-  dist06:[['dist06/vf_mem',13.5,2.42],['dist06/vf_sword',23.1,6.58],['dist06/vf_rock',3.58,16.1,{flip:1}],['dist06/vf_arms',9.48,20.5,{flip:1}]],
-  dist05:[['dist05/vg_braz',15.9,6.38],['dist05/vg_horn',21,6.44],['dist05/vg_braz',6.38,14.9,{flip:1}]],
-  dist04:[['dist04/vh_flag',14,3.28],['dist04/vh_sword',13.3,3.36],['dist04/vh_armor',24.5,9.48]],
-  dist03:[['dist03/vi_win',22.4,2.42],['dist03/vi_lamp',23.7,2.28],['dist03/vi_beam',12.8,6.48]],
+  ep1b04:[['ep1b04/d_bin',6.42,15.85,{flip:1}]],
+  ep1b02:[['ep1b02/d_heap',6.64,17.85,{flip:1}],['ep1b02/d_mail',4.3,18.44]],
+  ep1b01:[['ep1b01/d_buoy',14.65,6.34],['ep1b01/d_buoy',10.34,11.65,{flip:1}],['ep1b01/d_buoy',10.34,15.65,{flip:1}]],
+  ep1a11:[['ep1a11/va_win',13.5,6.1,{up:24}],['ep1a11/va_win',19.85,6.14,{up:24}],['ep1a11/va_halo',21.6,6.48],['ep1a11/va_pew',7.4,14.6,{flip:1}],['ep1a11/va_pew',7.38,11.85,{flip:1}]],
+  ep1a10:[['ep1a10/vb_booth',21.2,2.52],['ep1a10/vb_lamp',16,6.28],['ep1a10/vb_cart',9.46,13.85,{flip:1}]],
+  ep1a09b:[['ep1a09b/vc_col',13.6,2.44],['ep1a09b/vc_col',17.45,2.42]],
+  ep1a09:[['ep1a09/vd_screen',13.7,3.32],['ep1a09/vd_font',16.2,3.44],['ep1a09/vd_cab',22.65,6.32],['ep1a09/vd_cart',9.38,12.85,{flip:1}]],
+  dist06:[['dist06/vf_mem',13.5,2.42],['dist06/vf_sword',19.85,6.56],['dist06/vf_rock',3.56,15.65,{flip:1}],['dist06/vf_arms',8.46,13.85,{flip:1}]],
+  dist05:[['dist05/vg_braz',15.9,6.38],['dist05/vg_horn',10.25,6.42],['dist05/vg_braz',6.38,14.9,{flip:1}]],
+  dist04:[['dist04/vh_flag',14,3.28],['dist04/vh_sword',13.3,3.36],['dist04/vh_armor',20.65,6.46]],
+  dist03:[['dist03/vi_win',22.4,2.42],['dist03/vi_lamp',20.85,2.26],['dist03/vi_beam',12.8,6.48]],
   dist02:[['dist02/vj_tree',22.4,4.68],['dist02/vj_arms',4.42,14.6,{flip:1}]],
-  dist01:[['dist01/vk_cocoon',12.6,3.44],['dist01/vk_web',20.8,2.24],['dist01/vk_cocoon',4.44,13.6,{flip:1}]],
-  dist00:[['dist00/vl_saint',16.5,3.5],['dist00/vl_bench',3.36,17.4,{flip:1}]]
+  dist01:[['dist01/vk_cocoon',10.25,6.42],['dist01/vk_web',17.25,6.22],['dist01/vk_cocoon',9.42,12.85,{flip:1}]],
+  dist00:[['dist00/vl_saint',15.85,6.48],['dist00/vl_bench',3.36,17.4,{flip:1}]],
+  // 병동 틀 일곱 곳(성의 서쪽 물건은 v_, 동쪽 물건은 k_ — 그 지역이 이미 나눠 쓰는 두 세계)
+  cult04:[['cult04/p_altarflip',18.3,2.7],['cult04/p_nervespire',16.85,6.4],['cult04/p_chart',23.6,6.4]],
+  hando03:[['hando03/k_byeong',18.5,2.3],['hando03/k_altar',18.5,3.15],['hando03/k_lant',16.65,2.24],['hando03/c_winw',16.65,2.14,{up:-5.8}],['hando03/v_tap',29.2,6.14,{up:-2.1}],['hando03/k_tal',27.25,8.14,{up:-2.1}]],
+  hando02:[['hando02/v_rack',10.85,6.26],['hando02/v_tap',12.25,2.14,{up:-2.1}],['hando02/k_spear',22.85,6.26],['hando02/k_tal',25.05,2.14,{up:-2.1}],['hando02/k_lant',23.85,2.24],['hando02/c_seal',17.7,6.4],['hando02/c_ped',19.5,6.72],['hando02/c_seal',21.3,6.4]],
+  hando01:[['hando01/k_byeong',23.4,4.3],['hando01/k_altar',23.4,5.15],['hando01/k_lant',21.85,6.24],['hando01/k_jar',9.85,10.48]],
+  kair03:[['kair03/q_hand',11.85,8.28],['kair03/q_lamp',19.2,3.36],['kair03/q_lamp',21.85,3.26],['kair03/q_record',20.85,3.36,{dark:1}]],
+  kair02:[['kair02/v_window',12.9,3.14],['kair02/v_plant',14.6,3.35],['kair02/v_window',16.3,3.14],['kair02/v_bench',18,3.42],['kair02/v_window',19.7,3.14],['kair02/v_clock',21.4,3.32],['kair02/v_window',23.1,3.14],['kair02/v_plant',28.05,12.3],['kair02/v_lamp',10.85,6.24]],
+  last301:[['last301/b_banner',12.6,3.34],['last301/b_banner',16.4,3.34],['last301/b_merlon',28.45,11.42],['last301/b_sword',13.45,3.28]]
  };
  // 방 전체에 까는 바닥 그림이 예전 네모에 맞춰져 있던 곳: drop 에 걸리는 판(왼쪽 위 모서리)을 빼고 add 를 깐다
  const FLOOR={
@@ -189,12 +228,16 @@
   while(E.size){const k0=E.keys().next().value,V=[];let k=k0,a=k0.split(',').map(Number),u=null;do{const l=E.get(k),b=l.pop();if(!l.length)E.delete(k);const e=[b[0]-a[0],b[1]-a[1]];if(!u||u[0]!==e[0]||u[1]!==e[1])V.push([a,e]);u=e;a=b;k=b.join();}while(k!==k0&&E.get(k));
    if(V.length>1&&V[0][1].join()===V[V.length-1][1].join())V.shift();const n=V.length,Q=V.map(([p,e],i)=>{const f=V[(i+n-1)%n][1];return[p[0]-(e[1]+f[1])*d,p[1]+(e[0]+f[0])*d];});for(let i=0;i<n;i++)out.push([...Q[i],...Q[(i+1)%n]]);}return out;}
  // 꾸밈 자료에서 보스방 바닥 그림을 새 윤곽에 맞춘다: 벽 물건의 불빛은 물건을 따라 옮기고, 네모에 맞춘 판·선은 새로 깐다. 원래 자료는 고치지 않는다.
- function dress(L,z,moves){const id=L?.bossRoomR1741;if(!id)return z;const F=FLOOR[id],R=RIM[id],now=cells(id);
-  const decal=(z.decal||[]).filter(d=>!F?.drop.some(q=>q[0]===d[1]&&q[1]===d[2])).map(d=>{if(!/white-glow/.test(d[0]))return d;const x=(d[1]+d[3])/2,y=(d[2]+d[4])/2,m=moves.filter(m=>Math.hypot(m[0]-x,m[1]-y)<1.7).sort((a,b)=>Math.hypot(a[0]-x,a[1]-y)-Math.hypot(b[0]-x,b[1]-y))[0];return m?[d[0],d[1]+m[2],d[2]+m[3],d[3]+m[2],d[4]+m[3],{...d[5],moved:1}]:d;}).concat(F?.add||[]);
+ // 성벽(last301)의 바다 그림은 새 윤곽을 비켜 깔려 있다 → 껐을 때는 벽감 자리에도 바다를 채운다
+ const SEA=[[12,3,20,6],[28,11,33,20],[24,18,28,20]].map(q=>['assets/r1740/storm/p4-sea.webp',...q,{z:0,a:1,grid:18,raw:1}]);
+ const BEND={cult01:21,cult02:14,cult03:14};
+ function dress(L,z,moves){const id=L?.bossRoomR1741;if(!id)return L?.wardR1740==='last301'&&!on?{...z,decal:(z.decal||[]).concat(SEA)}:z;const F=FLOOR[id],R=RIM[id],now=cells(id);
+  const decal=(z.decal||[]).filter(d=>!F?.drop.some(q=>q[0]===d[1]&&q[1]===d[2])).map(d=>{const glow=/white-glow/.test(d[0]);if(!glow&&(d[3]-d[1]>4.6||d[4]-d[2]>4.6||d[5]?.raw))return d;/* 물건 밑에 깔린 작은 바닥 그림(모래·얼룩)도 물건을 따라간다 */const x=(d[1]+d[3])/2,y=(d[2]+d[4])/2,m=moves.filter(m=>Math.hypot(m[0]-x,m[1]-y)<(glow?1.7:.8)).sort((a,b)=>Math.hypot(a[0]-x,a[1]-y)-Math.hypot(b[0]-x,b[1]-y))[0];return m?[d[0],d[1]+m[2],d[2]+m[3],d[3]+m[2],d[4]+m[3],glow?{...d[5],moved:1}:d[5]]:d;}).concat(F?.add||[]);
   // 옮긴 불빛이 다른 불빛과 겹치면(2.4칸 안) 바닥이 하얗게 타지 않게 옅게
   const lit=decal.filter(d=>/white-glow/.test(d[0])),mid=d=>[(d[1]+d[3])/2,(d[2]+d[4])/2];for(const d of lit.filter(d=>d[5]?.moved)){const[x,y]=mid(d);if(lit.some(q=>q!==d&&Math.hypot(mid(q)[0]-x,mid(q)[1]-y)<2.4))d[5].a=+((d[5].a??1)*.6).toFixed(3);delete d[5].moved;}
-  const line=(z.line||[]).concat(F?.line||[],(R||[]).flatMap(([c,w,a,d])=>rim(now,d).map(q=>[c,w,a,q])));return{...z,decal,line};}
- function seats(L,rows){const id=L?.bossRoomR1741,moves=[];if(!id||!L.r1741Was)return moves;const was=new Set(L.r1741Was);const now=cells(id),has=(x,y)=>now.has(K(Math.floor(x),Math.floor(y))),had=(x,y)=>was.has(K(Math.floor(x),Math.floor(y))),floor=(x,y)=>has(x,y)||VEST(Math.floor(x),Math.floor(y))&&x>=1&&y>=6;
+  // 문 앞뜰 모서리(9,11) 뒤로 숨어 두 토막으로 보이던 신경선은 한 칸 오른쪽으로 돌려 지나가게 한다
+  const bent=(z.line||[]).map((l,i)=>i===BEND[id]?[...l.slice(0,3),l[3].map((v,j,q)=>j%2?v:+(v+Math.max(0,Math.min(1,(17-q[j+1])/3))).toFixed(2)),...l.slice(4)]:l),line=bent.concat(F?.line||[],(R||[]).flatMap(([c,w,a,d])=>rim(now,d).map(q=>[c,w,a,q])));return{...z,decal,line};}
+ function seats(L,rows){const id=L?.bossRoomR1741,moves=[];if(!id||!L.r1741Was)return moves;const F=frame(id),VEST=F.vest,was=new Set(L.r1741Was);const now=cells(id),has=(x,y)=>now.has(K(Math.floor(x),Math.floor(y))),had=(x,y)=>was.has(K(Math.floor(x),Math.floor(y))),floor=(x,y)=>has(x,y)||VEST(Math.floor(x),Math.floor(y))&&x>=1&&y>=F.top;
   const mine=rows.filter(p=>{if(p.fixed)return true;for(let j=-1;j<2;j++)for(let i=-1;i<2;i++){const x=Math.floor(p.gx+i),y=Math.floor(p.gy+j);if(was.has(K(x,y))&&!VEST(x,y))return true;}return false;}),doors=L.worldR74?.doors||[];
   const feet=(p,x,y)=>p.foot.length?[Math.min(...p.foot.map(f=>f[0]))+x,Math.min(...p.foot.map(f=>f[1]))+y,Math.max(...p.foot.map(f=>f[2]))+x,Math.max(...p.foot.map(f=>f[3]))+y]:[x-.3,y-.3,x+.3,y+.3];
   // 뒷벽 줄: 위쪽 벽(N)은 바닥 칸의 윗변, 왼쪽 벽(W)은 왼변
@@ -203,7 +246,7 @@
   const at0=new Map(mine.map(p=>[p,[p.gx,p.gy]])),put=[],hung=[],same=(p,x,y)=>Math.abs(p.gx-x)<.01&&Math.abs(p.gy-y)<.01,set=(p,x,y)=>{if(!same(p,x,y)){p.bx+=x-p.gx;p.by+=y-p.gy;p.gx=p.x=+x.toFixed(2);p.gy=p.y=+y.toFixed(2);p.parts=null;}};
   // 발밑 네모가 모두 바닥이고, 문·보스 둘레와 먼저 놓은 물건을 비켜 가는가
   const free=(q,p,wall)=>{for(let y=q[1]+.05;;y=Math.min(y+.3,q[3]-.05)){for(let x=q[0]+.05;;x=Math.min(x+.3,q[2]-.05)){if(!has(x,y))return false;if(x>=q[2]-.05)break;}if(y>=q[3]-.05)break;}
-   if(p.src?.[8]||p.foot.length){if(doors.some(d=>far(d.x,d.y,q)<4.05)||far(16,12,q)<4.6)return false;}return!put.some(o=>lap(q,o,wall?.05:.25));};
+   if(p.src?.[8]||p.foot.length){if(doors.some(d=>far(d.x,d.y,q)<4.05)||far(...F.c,q)<4.6)return false;}return!put.some(o=>lap(q,o,wall?.05:.25));};
   // 벽에 가리는 몫(0~1): 카메라 쪽(x+d, y+d)으로 처음 만나는 벽이 물건을 얼마나 덮는가. 벽 높이 2.8칸, 비스듬히 한 칸 앞설 때마다 .83칸씩 낮게 덮는다
   //  키 2.4칸이 넘는 것은 발밑에서 카메라 쪽으로 세 칸이 바닥이어야 한다(윗동만 솟아 보이는 자리는 크게 깎는다)
   const veil=(p,q)=>{let n=0;const L=p.up?(p.flip?[[q[0]+.1,q[1]],[q[0]+.1,(q[1]+q[3])/2],[q[0]+.1,q[3]]]:[[q[0],q[1]+.1],[(q[0]+q[2])/2,q[1]+.1],[q[2],q[1]+.1]]):[[q[0]+.05,q[3]-.05],[q[2]-.05,q[3]-.05],[q[2]-.05,q[1]+.05]],x0=(q[0]+q[2])/2,y0=(q[1]+q[3])/2;
@@ -219,17 +262,17 @@
    const here=feet(p,p.gx,p.gy);
    if(d)for(const[x,y,c]of spots(p,d)){const q=feet(p,x,y);if(!free(q,p,true))continue;const k=c+4*veil(p,q);if(!best||k<best[2])best=[x,y,k];}
    else if(!p.foot.length?has(p.gx,p.gy):free(here,p))best=[p.gx,p.gy,0];
-   if(!best)for(let y=2;y<24.5;y+=.25)for(let x=3;x<27.5;x+=.25){const c=Math.hypot(x-p.gx,y-p.gy);if(best&&c>=best[2])continue;const q=feet(p,x,y);if(!free(q,p))continue;const k=c+4*veil(p,q);if(!best||k<best[2])best=[x,y,k];}
+   if(!best)for(let y=F.span[1];y<F.span[3];y+=.25)for(let x=F.span[0];x<F.span[2];x+=.25){const c=Math.hypot(x-p.gx,y-p.gy);if(best&&c>=best[2])continue;const q=feet(p,x,y);if(!free(q,p))continue;const k=c+4*veil(p,q);if(!best||k<best[2])best=[x,y,k];}
    if(best)set(p,best[0],best[1]);if(p.foot.length)put.push(feet(p,p.gx,p.gy));}
   for(const[p,[x,y]]of at0)moves.push([x,y,p.gx-x,p.gy-y]);return moves;}
  window.__STORYWORLD_PASSAGES_R838__?.extend?.(shape);
  // 예전 저장: 영웅이 이제 벽이 된 칸에 서 있으면 엔진 복원이 어느 자리였든 보스방 아래 문 곁(15,19)으로 옮긴다 → 복원이 끝난 바로 뒤 서 있던 곳에서 가장 가까운 트인 칸에 세운다(R838 과 같은 약속). 저장 객체는 고치지 않는다.
- function nudge(raw,L){const id=raw?.zone,p=raw?.player;if(!on||raw?.layer!=='STORY'||!ROOMS[id]||!p||!Number.isFinite(p.x+p.y)||!solo())return null;L=L||window.__STORYWORLD_EXPLORATION__?.layout?.(id,'STORY');if(!L?.r1741Was)return null;
+ function nudge(raw,L){const id=raw?.zone,p=raw?.player;if(!on||raw?.layer!=='STORY'||!maskOf(id)||!p||!Number.isFinite(p.x+p.y)||!solo())return null;L=L||window.__STORYWORLD_EXPLORATION__?.layout?.(id,'STORY');if(!L?.r1741Was)return null;
   const now=new Set(L.floorCells.map(c=>K(c[0]??c.x,c[1]??c.y))),was=new Set(L.r1741Was),R=.3;if(![[0,0],[R,0],[-R,0],[0,R],[0,-R]].some(([a,b])=>{const k=K(Math.floor(p.x+a),Math.floor(p.y+b));return was.has(k)&&!now.has(k);}))return null;
   let best=null;const cx=Math.floor(p.x),cy=Math.floor(p.y);for(let j=-9;j<10;j++)for(let i=-9;i<10;i++){const x=cx+i,y=cy+j,d=Math.hypot(x+.5-p.x,y+.5-p.y);if(best&&d>=best[0])continue;let ok=true;for(let b=-1;b<2&&ok;b++)for(let a=-1;a<2&&ok;a++)ok=now.has(K(x+a,y+b));if(ok)best=[d,x+.5,y+.5];}
   return best?{zone:id,x:best[1],y:best[2]}:null;}
  if(typeof restoreSave==='function'){const base=restoreSave;restoreSave=async function(raw,...a){let to=null;try{to=nudge(raw);}catch(e){stats.errors++;lastError=String(e?.stack||e).slice(0,400);}const out=await base.call(this,raw,...a);
   try{if(to&&out!==false&&typeof player!=='undefined'&&player&&zone===to.zone&&room?.exploration?.bossRoomR1741){let q=to;/* 그 자리에 가구가 있으면 둘레의 빈 자리로 */if(blocked(q.x,q.y,.3,room)){q=null;for(let r=.5;r<4&&!q;r+=.5)for(let k=0;k<12&&!q;k++){const x=to.x+Math.cos(k*Math.PI/6)*r,y=to.y+Math.sin(k*Math.PI/6)*r;if(!blocked(x,y,.3,room))q={x,y};}}
    if(q){player.x=q.x;player.y=q.y;cam={x:q.x,y:q.y};route=[];command=null;target=null;stats.nudged=(stats.nudged||0)+1;}}}catch(e){stats.errors++;lastError=String(e?.stack||e).slice(0,400);}return out;};}
- window.__STORYWORLD_BOSS_ROOMS_R1741__=Object.freeze({revision:REV,ROOMS,KEEP,SEAT,EXTRA,on,cells,shape,seats,dress,rim,nudge,inspect:()=>({revision:REV,on,stats:{...stats},lastError})});
+ window.__STORYWORLD_BOSS_ROOMS_R1741__=Object.freeze({revision:REV,ROOMS,WARDS,KEEP,SEAT,EXTRA,on,cells,shape,seats,dress,rim,nudge,inspect:()=>({revision:REV,on,stats:{...stats},lastError})});
 })();
