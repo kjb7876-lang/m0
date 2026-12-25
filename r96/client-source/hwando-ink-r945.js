@@ -287,9 +287,11 @@ function drawAll(){const t=T(),lo=low(),h=H(),u=unit();budget=lo?28:CFG.maxDraws
   //  태어날 때 영웅을 통째로 덮던 것은 작게 나와 앞에서 자라게 했다. 판정은 그대로.
   for(const b of s.blades){const M=MOON,p=scr(b.x,b.y),q0=project(b.x+b.ux,b.y+b.uy),sa=Math.atan2(q0.y-h*.42-p.y,q0.x-p.x),kk=b.travel/CFG.moon.range,out=kk>.85?1-(kk-.85)/.15:1,
     D=SD(scr(b.ox,b.oy),p)/h,g=M.from+(1-M.from)*smooth((D-.4)/M.grow),al=out*smooth((D-.24)/.65),sc=h*M.tall*g/BLADE.th,fr=(t-b.t0)*14,cx=Math.cos(sa),INKF='grayscale(1) brightness(0.02)';
-   if(sheet)cellAt(sheet,fr,p.x,p.y,sa,sc,al*.6,INKF,M.wisp);
+   // R1614(#1769 심사 권고): 몸을 벗어나는 순간 한 장면에 툭 진해지지 않게, 묵월과 결마다 제 기억(b.rise)을 단다 → 마지막 규칙(body-read-r1676 의 rise)이 약 .1초에 걸쳐 되살린다
+   const cm=Array.isArray(ctx.commands)?ctx.commands:null,n1=cm?cm.length:0,rise=b.rise||(b.rise={wisp:{},moon:{}}),tag=(from,mem,want,more)=>{mem.want=want;if(cm)for(let i=from;i<cm.length;i++)if(cm[i]?.owner)cm[i].owner={...cm[i].owner,...more,r1614rise:mem};};
+   if(sheet){cellAt(sheet,fr,p.x,p.y,sa,sc,al*.6,INKF,M.wisp);tag(n1,rise.wisp,al*.6);}
    // 다른 먹 획(R1034·③)처럼 R350 영웅 가림에서는 빼되(작게 태어나 영웅을 덮지 않음), 몸 위 합계 한도(R1676)에는 들어가게 표시한다
-   if(moon){const cm=Array.isArray(ctx.commands)?ctx.commands:null,n0=cm?cm.length:0;cell(moon,INKMOON,fr%INKMOON.frames,p.x,p.y,sc,{ang:sa,sy:cx<0?-1:1,alpha:al});if(cm)for(let i=n0;i<cm.length;i++)if(cm[i]?.owner)cm[i].owner={...cm[i].owner,r350:true,r945Sweep:true};}
+   if(moon){const n0=cm?cm.length:0;cell(moon,INKMOON,fr%INKMOON.frames,p.x,p.y,sc,{ang:sa,sy:cx<0?-1:1,alpha:al});tag(n0,rise.moon,al,{r350:true,r945Sweep:true});}
    else if(sheet){cellAt(sheet,fr,p.x,p.y,sa,sc*1.07,al,'grayscale(1) brightness(2.4) contrast(1.15)',M.body);cellAt(sheet,fr,p.x-cx*h*M.rim*g,p.y-Math.sin(sa)*h*M.rim*g,sa,sc,al,INKF,M.body);}
    else splat(p.x,p.y,h*1.5*g,h*1.5*g,.9*al);}
   // ② 칠묵영 발밑 담묵

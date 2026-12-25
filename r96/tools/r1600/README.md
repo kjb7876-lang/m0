@@ -20,4 +20,11 @@
 5. `export.py <영웅>` → `bake_motion.py <영웅>` → (네온만) `slim.mjs` → `pack.mjs <영웅> <glb> <json>`. `out/body.vtx·idx` 를 영웅끼리 같이 쓰므로 내보낸 바로 뒤에 묶는다.
 6. 재기: `runslip`(발 미끄러짐)·`poke`(정강이가 천을 뚫음)·`tipsp`(창끝 빠르기)·`dupw`(솔기 무게)·`holeview`·`glbopen`(열린 테두리)·`shots`(한 장에 여러 자세).
 
+## 발과 왼손 (R1615·R1616)
+
+- `feet/foot-meter.mjs`·`meter.sh <포트> <폴더> <영웅…>`: 빌드한 게임에서 영웅마다 44장면을 돌려 디딘 발이 몇 cm 끌리는지 잰다. 모의 실험(`qa/r1610/sim.cjs`)이 못 찾는 끌림(벽 스치기, EGO 점멸 뒤 밀림)은 여기서 나온다.
+- `feet/tracks.py`: 발자국 전후 그림. `feet/rerecord-tables.py <작업 폴더>`: 다리나 왼팔만 바뀐 뒤 옛 자세 표를 다시 적는다. 윗몸이 그대로인지는 `qa/r1615/r1615-upper-same-cpu-check`, 왼팔 말고 그대로인지는 `qa/r1616` 이 따로 본다.
+- 왼 손목의 앞뒤 굽힘(`ftL` 셋째 값)은 뼈 축이 거꾸로라 부호를 바꿔 넣어야 한다. `seoha_moves`·`michaela_moves` 맨 위의 덧씌운 `new` 가 그 일을 한다. 치기 끝 자세를 되읽어 시작하는 되돌아오기 동작(`Rec1`~`Rec4`)은 되읽은 값을 먼저 되돌려야 두 번 뒤집히지 않는다.
+- `rig/patch_left.py <영웅> <새 파일>`: 왼손이 바뀐 동작만 다시 구워 넣고 나머지 바이트는 그대로 둔다.
+
 원본 모델은 `assets/r1305/<영웅>-3d.glb` 이고 그대로 둔다. 외부 모델·유료 생성은 쓰지 않았다.

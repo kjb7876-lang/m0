@@ -4,6 +4,14 @@ H=Hero('seoha','/tmp/w/rig/seoha-clean.npz');c=H.c
 T=.51;HIT=.16;F=360
 FL,FR=(.105,.17,10),(-.135,-.13,-34)
 OPEN=(8,14,4,6);SOFT=(16,24,10,12);FLAT=(-4,2,-4,0);CLAW=(22,34,14,16)
+_new=new
+def new(c,T,cyc=False):
+    """the left wrist frame turns the other way: write its bend with the opposite sign, so both palms push the same way (R1616)"""
+    m=_new(c,T,cyc=cyc);k=m.key
+    def key(t,**q):
+        if 'ftL' in q:q['ftL']=np.array(q['ftL'],float)*[1,1,-1,1]
+        return k(t,**q)
+    m.key=key;return m
 PALM=lambda tw=0,p=-48,r=0:(tw,0,p,r)        # palm shown to the target
 # ready: weight on the back leg, right palm raised in front of the chest, left hand low and open behind
 G=dict(pel=(-.015,-.045,-.03),pr=(-24,0,-1),sp=(-6,2,-1),hd=(3,3,0),eR=(.75,-.65,-.15),eL=(.75,-.45,-.45),fpR=(-.13,-.045,.285),ftR=(0,0,-30,0),fistR=(10,16,6,8),fpL=(.27,-.30,.04),ftL=(-10,0,-8,0),fistL=(14,20,8,10),shrug=0,kL=6,kR=8)
@@ -121,13 +129,16 @@ def Guard():
         w=2*np.pi*i/6;b=.5-.5*np.cos(w);pose(m,i*T_/6,G,pel=(-.005+.004*np.sin(w),-.135-.006*b,-.045),pr=(-16,7,0),sp=(-4,8-1.5*b,0),hd=(2,8,0),fpR=(-.045,.075+.005*b,.335),ftR=PALM(0,-48),fistR=(2,6,0,2),eR=(.9,-.4,.0),fpL=(.095,-.060+.004*b,.325),ftL=PALM(0,-48),fistL=(2,6,0,2),eL=(.9,-.4,-.05),shrug=1.5)
     m.foot('L',.120,.250,8);m.foot('R',-.150,-.200,-36);return m
 def Death():
-    """struck back, the knees give way one after the other, the hands reach the floor and the head sinks"""
-    T_=2.2;m=new(c,T_);K=m.key;g_(m,0)
-    K(.110,pel=(.0,-.045,-.11),pr=(-18,-9,3),sp=(6,-16,4),hd=(8,-18,4),fpR=(-.27,.02,.22),fpL=(.33,-.10,.14),fistR=CLAW,fistL=CLAW,shrug=2)
-    K(.330,pel=(.0,-.170,-.05),pr=(-14,8,-2),sp=(2,14,-3),hd=(2,14,-2),fpR=(-.05,-.17,.255),ftR=(20,0,0,0),fpL=(.24,-.26,.18),eR=(.8,-.5,-.1),shrug=1)
-    K(.600,pel=(.0,-.430,-.02),pr=(-10,9,2),sp=(3,17,2),hd=(2,20,3),fpR=(-.06,-.21,.245),fpL=(.23,-.30,.20));K(.700,pel=(.0,-.475,-.01),pr=(-8,12,2),sp=(2,24,2),hd=(1,30,4),fpR=(-.10,-.30,.25),fpL=(.20,-.34,.21),shrug=0)
-    K(.950,pel=(.0,-.500,.0),pr=(-6,13,2),sp=(1,31,3),hd=(1,42,6),fpR=(-.17,-.372,.16),ftR=(0,0,-10,0),fpL=(.19,-.372,.15),ftL=(0,0,-10,0),fistR=SOFT,fistL=SOFT);K(1.500,pel=(.0,-.515,.0),pr=(-5,14,2),sp=(0,37,4),hd=(0,56,9),fpR=(-.17,-.378,.12),fpL=(.18,-.378,.11));K(T_,pel=(.0,-.518,.0),pr=(-5,14.5,2),sp=(0,38,4),hd=(0,60,10),fpR=(-.17,-.378,.115),fpL=(.18,-.378,.105))
-    L,R=feet(m);L.step(.30,.55,.105,-.110,8,h=.05,heel=40);R.step(.40,.66,-.105,-.130,-8,h=.05,heel=40);L.heel((0,0),(.3,0),(.62,58),(T_,60));R.heel((0,0),(.4,0),(.72,58),(T_,60));m.key(.6,kL=11,kR=11);return m
+    """struck back; one knee, then the other. her right hand still reaches out as if to hold the moment, then she goes down over the left arm: cheek on the ground, the right hand stretched ahead"""
+    from fallkit import Fall
+    T_=2.4;m=new(c,T_);K=m.key;g_(m,0);F_=Fall(c)
+    K(.105,pel=(.0,-.045,-.11),pr=(-18,-9,3),sp=(6,-16,4),hd=(8,-18,4),fpR=(-.27,.02,.22),fpL=(.33,-.10,.14),fistR=CLAW,fistL=CLAW,shrug=2)
+    K(.260,pel=(.0,-.190,-.05),pr=(-10,8,-2),sp=(4,12,-2),hd=(4,10,-2),fpR=(-.14,-.10,.30),ftR=(10,0,-20,0),fpL=(.24,-.24,.18),eR=(.8,-.5,-.1),shrug=1)
+    F_.go(K,T_,yaw=(-4,12),roll=(0,7),spy=(6,2),spr=(0,3),hd=[(2,6,2),(4,14,3),(6,32,4),(8,52,4),(10,70,4),(12,84,4),(12,80,4),(12,84,4),(12,84,4)],more={
+     0:dict(fpR=(-.09,.00,.38),ftR=PALM(-4,-44),fistR=OPEN,fpL=(.20,-.30,.22),ftL=(0,0,0,0),fistL=SOFT),1:dict(fpR=(-.07,.03,.41),eR=(.8,-.5,-.1),fpL=(.17,-.29,.25)),
+     2:dict(fpR=(-.08,.09,.40),fpL=(.16,-.18,.30),fistL=OPEN),3:dict(fpR=(-.12,.20,.34),fpL=(.16,.02,.32),eL=(.95,-.2,-.1),eR=(.95,-.1,-.1)),5:dict(fistR=(0,14,6,10),fistL=(2,16,6,10),shrug=0),8:dict(fistR=(2,18,8,12),fistL=(4,20,8,12))})
+    F_.head(m,.80,1.02,(62,-6,6));F_.palm(m,'L',.70,.86,.30,1.02,-28,pitch=14,slide=(.02,.05,1.02));F_.palm(m,'R',.72,.90,-.10,1.34,8,pitch=12,slide=(-.02,.06,1.06))
+    L,R=feet(m);F_.feet(m,L,R,first='L');return m
 ALL=dict(chain=chain,run=run,idle=idle,calm=calm,Guard=Guard,Q=Q,W=W_,E=E,R=R_,Dash=Dash,Death=Death)
 PLAN=[('chain',60),('run',60),('idle',15),('calm',12),('Guard',15),('Q',60),('W',60),('E',60),('R',60),('Dash',60),('Death',45)]
 META=dict(stroke=T,hit=HIT,strokes=4,hands=['R','L','R','B'])     # which hand throws each cast

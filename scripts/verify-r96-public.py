@@ -23,7 +23,7 @@ for v in rows:
   expected[v["path"]]=v["sha256"]
  if v["path"] == "hero-face-r1550.js" or v["path"] in ("hwando-body-r1580.js","hwando-motion-r1581.js","hero-feet-r1582.js","hwando-body-r1583.js","hwando-acts-r1585.js","hwando-tower-r1586.js","assets/r1313/hwando-r1583.glb") or v["path"].startswith(("assets/r1550/","assets/r1583/")):
   expected[v["path"]]=v["sha256"]
- if v["path"] in ("hero-rig-r1600.js","hero-look-r1600.js","hero-motion-r1600.js","hero-tower-r1600.js") or v["path"].startswith("assets/r1600/"):
+ if v["path"] in ("hero-rig-r1600.js","hero-look-r1600.js","hero-motion-r1600.js","hero-tower-r1600.js","hero-shade-r1617.js") or v["path"].startswith("assets/r1600/"):
   expected[v["path"]]=v["sha256"]
  if v["path"] == "self-recovery-r2100.js" or v["path"].startswith("assets/r2100/"):
   expected[v["path"]]=v["sha256"]
