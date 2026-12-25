@@ -379,10 +379,10 @@ function armsOf(T,pel,qp,qc,clear,dt){if(!T.both||!rig.fist||T.stow>0||T.plant>0
  function clearGround(R,sh,tw){const e=add(sh,mul(qv(qm(R.ar,qi(rig.bind.ar.q)),rig.bind.ar.d),rig.ur));for(let i=0;i<3;i++){const v=qv(R.w,TIPWAY),y=add(add(e,mul(qv(R.fr,rig.fist.arm),rig.fist.l)),qv(grasp(R.fr,qv(R.w,[0,1,0]),tw).hr,HOLE.at))[1];if(y+v[1]*VIEW.len>VIEW.tip-1e-3)return;R.w=qn(qm(qto(v,apart(v,[0,-1,0],Math.acos(clamp((y-VIEW.tip)/VIEW.len,-1,1)))),R.w));}}
  // 손목이 사람 한도(VIEW.wrist: 굽힘, 비틀기)에 얼마나 찼나(1 = 한도)
  const strainOf=(fr,ax,tw)=>{const q=grasp(fr,ax,tw),z=qm(q.hr,qi(qm(q.fr,rig.fist.q))),u=qv(q.fr,rig.fist.arm),d=Math.abs(2*Math.atan2(z[0]*u[0]+z[1]*u[1]+z[2]*u[2],z[3])),turn=d>PI?2*PI-d:d,fold=2*Math.acos(clamp(Math.abs(z[3])/Math.max(1e-6,Math.cos(turn/2)),0,1));return Math.max(fold/VIEW.wrist[0],turn/VIEW.wrist[1]);};
-// 맞음: from = 때린 쪽(모델 기준), k = 세기
- function struck(from,k){const d=unit([-from[0],0,-from[2]],[0,0,-1]),cur=Math.min(1,len(hit.pel.x)/.09),a=k*(1-.55*cur)*(mode==='attack'?.45:mode==='run'?.6:1),w=[d[2],0,-d[0]],tw=(hits++%2?1:-1)*.35;
+// 맞음: from = 때린 쪽(모델 기준), k = 세기. 넷째 값은 탑(R1589)만 쓴다: 온몸이 받는 몫(reel), 어깨가 돌아가는 몫(turn), 맞은 어깨 쪽으로 기우는 몫(roll), 칼 든 팔이 휘둘리는 몫(arm). 돌아가는 쪽은 맞을 때마다 번갈아 바뀐다
+ function struck(from,k,{reel=1,turn=.35,roll=0,arm=0}={}){const d=unit([-from[0],0,-from[2]],[0,0,-1]),cur=Math.min(1,len(hit.pel.x)/.09),a=k*reel*(1-.55*cur)*(mode==='attack'?.45:mode==='run'?.6:1),to=hits++%2?1:-1,tw=to*turn,w=[d[2],0,-d[0]],lean=add(w,mul(d,to*roll));
   // 때린 힘은 골반·가슴에 먼저(.04초 동안), 고개는 반대로 꺾였다가 늦게 따라 젖혀진다
-  hit.push.push({t:0,len:.04,on:['pel',[d[0]*3.6*a,-.75*a,d[2]*3.6*a]]},{t:0,len:.04,on:['chest',add(mul(w,7*a),[0,tw*7*a,0])]},{t:0,len:.04,on:['head',mul(w,-3.2*a)]},{t:0,len:.05,on:['arm',mul(w,4.6*a)]},{t:-.045,len:.03,on:['head',mul(w,11.5*a)]});
+  hit.push.push({t:0,len:.04,on:['pel',[d[0]*3.6*a,-.75*a,d[2]*3.6*a]]},{t:0,len:.04,on:['chest',add(mul(lean,7*a),[0,tw*7*a,0])]},{t:0,len:.04,on:['head',mul(w,-3.2*a)]},{t:0,len:.05,on:['arm',add(mul(w,4.6*a),[0,to*arm*a,0])]},{t:-.045,len:.03,on:['head',mul(lean,11.5*a)]});
   // 큰 한 방(최대 체력의 15% 넘게)에 서 있으면: 밀리는 쪽에 있는 발이 한 걸음 물러 디뎌 버티고, 곧 겨눔 자리로 돌아온다
   if(k<1.14||mode!=='stand')return;if(brace)brace.t=.4;else if(F().every(f=>f.m==='plant')){const al=f=>f.b[0]*d[0]+f.b[2]*d[2];brace={k:al(feet.R)>=al(feet.L)?'R':'L',w:rot(d[0]*.17,d[2]*.17,yaw),t:.4};}}
  function shove(dt){for(const p of hit.push){const a=clamp(p.t,0,p.len),b=clamp(p.t+dt,0,p.len);p.t+=dt;if(b>a)hit[p.on[0]].v=add(hit[p.on[0]].v,mul(p.on[1],(b-a)/p.len));}hit.push=hit.push.filter(p=>p.t<p.len);}
