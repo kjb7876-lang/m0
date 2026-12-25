@@ -64,21 +64,23 @@ function drawFrag(p){const q=P(p.x,p.y),h=H(),bob=Math.sin(T()*3+p.x)*h*.05,S=SP
 
 // ---- 보스 패턴 그림 ------------------------------------------------------------------------------
 const fxList=[];const SENT={type:'r162-samong',x:0,y:0,age:0,life:Infinity,r162Sentinel:true};
-function pattern(kind,data){if(!prefs.patterns)return;const e={kind,t0:T(),...data,seed:Math.random()*100};
+function pattern(kind,data){if(!prefs.patterns)return;const e={kind,t0:T(),...data,seed:Math.random()*100};if(kind==='clones')for(const k of ['idle','atk'])cloneLook(e,k);
  const X=PFX();if(X){e.pfx=true;try{if(kind==='tentacles')data.pts.forEach((p,k)=>{X.play('tendrils-blood',p.x,p.y,{delay:p.warn-.12,rate:2.2,k:p.ring===0?1.35:1.05-.1*p.ring,flip:k%3===0});});/* R250: 영웅 쪽에 모인 16개 모두 크게 */
   else if(kind==='meteor')data.pts.forEach(p=>X.play('meteor',p.x,p.y,{delay:Math.max(0,p.warn-.67),k:1.15}));
   else if(kind==='clones')data.pts.forEach(p=>X.play('dark-explosion-blood',p.ex,p.ey,{delay:(data.warn||1)+.3,rate:1.6,k:.7}));}catch(err){fail(err);}}e.life=kind==='clones'?1.6:kind==='meteor'?Math.max(...data.pts.map(p=>p.warn))+.9:Math.max(...data.pts.map(p=>p.warn))+1.3;fxList.push(e);if(fxList.length>8)fxList.shift();stats.patterns++;arm();}
 function arm(){try{if(typeof effects!=='undefined'&&Array.isArray(effects)&&!effects.includes(SENT)){SENT.age=0;effects.push(SENT);}}catch(_){}}
 function bossPath(b){try{const f=b.profile?.frames?.idle||b.profile?.frames?.move||null;return f?.path||b.path||b.profile?.path||null;}catch(_){return b?.path||null;}}
 // R2175(사용자 12-25 "예전 보스그림자로 이펙트"): 분신은 지금 그 보스 몸을 그리는 그림으로. 패턴이 시작될 때 한 번 정해 끝까지 같은 모습. 둘러쌀 때는 선 자세, 덮칠 때는 공격 자세
-function cloneLook(e,kind){const L=e.look||(e.look={});if(L[kind])return L[kind];try{const p=e.boss?window.__STORYWORLD_MOB_DIR_ART_R1377__?.portrait?.(e.boss,kind)||null:null;if(p&&readyImage(p.path)?.image)return L[kind]=p;if(p&&typeof ensureImages==='function'&&!L.asked){L.asked=1;Promise.resolve(ensureImages([p.path])).catch(()=>{});}return p;}catch(err){fail(err);return null;}}
+// R2176: 두 자세를 기술이 시작될 때 함께 받는다(전에는 '한 번 달라고 했음' 표시 하나를 같이 써서 공격 자세를 달라고 하지 않아, 처음 만난 보스는 덮칠 때 연기 덩어리였다). 공격 자세가 늦으면 실릴 때까지 선 자세로 덮친다
+function cloneLook(e,kind){const L=e.look||(e.look={});if(L[kind])return L[kind];try{const p=e.boss?window.__STORYWORLD_MOB_DIR_ART_R1377__?.portrait?.(e.boss,kind)||null:null;if(!p)return null;if(readyImage(p.path)?.image)return L[kind]=p;
+ const A=L.asked||(L.asked=new Set());if(typeof ensureImages==='function'&&!A.has(p.path)){A.add(p.path);Promise.resolve(ensureImages([p.path])).catch(()=>{});}return kind==='atk'&&L.idle||p;}catch(err){fail(err);return null;}}
 // 눈빛 자리(그림마다 얼굴이 다르다): [둘러쌀 때 앞뒤, 높이, 덮칠 때 앞뒤, 높이, 두 눈 사이의 반, 크기 배율]. 기준 키의 배수, 앞뒤는 그림 원본의 오른쪽이 +. 표에 없으면 그림 높이로 어림한다
 const FACES=[['r2185/patroller/',.03,.91,.085,.89,.016],['r2185/black-root/',-.05,.36,-.05,.44,.035],['samong-hostess-boss',.02,.84,.02,.84,.045,.88],['b4-black-loop',.08,.5,.1,.57,.04],['samong-s04-kang',.03,.93,.03,.93,.013],
  ['04-cult-seal',.03,.9,-.14,.9,.03],['s06-commander',.01,.78,.01,.78,.03],['b1-rival-superhuman',.1,.88,.065,.84,.012],['s06-command-wire',0,.4,0,.4,.035],['persona-hwando-w',-.04,.47,-.04,.47,.011],['reverse-m086',.02,.74,.02,.74,.018],
  ['reverse-m089',.02,.64,.02,.64,.018],['09-paper-king',.14,.87,.155,.87,.014],['reverse-m093',.03,.75,.03,.75,.012],['samong-rf-storyteller',.09,.86,.09,.86,.03],['persona-michaela-w',-.04,.49,-.04,.49,.011]];
 function cloneFace(look,rush){if(!look)return{x:0,y:.82,gap:.06,w:.12,h:.07,k:1};const f=FACES.find(f=>String(look.path).includes(f[0]));if(!f){const y=(look.tall<.7?.85:.9)*Math.min(1.1,look.tall||1);return{x:0,y,gap:.02,w:.05,h:.035,k:1};}
  return{x:f[rush?3:1],y:f[rush?4:2],gap:f[5],w:.062+f[5]*.3,h:.044+f[5]*.2,k:f[6]||1};}
-function drawClones(e,t,h){const S=SPR(),b=e.boss,w=e.warn,look=cloneLook(e,t<w?'idle':'atk'),path=look?look.path:b?bossPath(b):null,row=path&&typeof readyImage==='function'?readyImage(path):null,face=cloneFace(look,t>=w),size=h*(b?.boss?2.05:1.2)*(b?.defScale||1)*face.k;
+function drawClones(e,t,h){const S=SPR(),b=e.boss,w=e.warn,look=cloneLook(e,t<w?'idle':'atk'),path=look?look.path:b?bossPath(b):null,row=path&&typeof readyImage==='function'?readyImage(path):null,face=cloneFace(look,t>=w&&look!==e.look.idle),size=h*(b?.boss?2.05:1.2)*(b?.defScale||1)*face.k;
  // 보스 몸 그림을 검은 그림자로 여섯 번 그린다(게임의 적 그리기를 거치지 않아 패턴이 끝나면 남지 않는다). 그림이 없으면 연기 덩어리.
  e.pts.forEach((p,k)=>{const v=t<w?0:smooth((t-w)/.32),x=p.sx+(p.ex-p.sx)*v,y=p.sy+(p.ey-p.sy)*v,a=t<w?smooth(t/.25):1-smooth((t-w-.3)/.3);if(a<=0)return;const q=P(x,y);
   if(S)S.draw('smoke',{a:[20,6,12],b:[60,10,20]},q.x,q.y-size*.35,size*.9,size*.7,{blend:'source-over',alpha:.5*a,angle:e.seed+k});
