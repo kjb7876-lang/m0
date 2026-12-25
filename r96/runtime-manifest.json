@@ -41848,6 +41848,11 @@
       "sha256": "08a679746e7e71d37a4c5a379821beb3a7972861847687cd864ba6f6829b5c4d"
     },
     {
+      "path": "assets/r2007/ep1b04-discarded-ingredients.glb",
+      "bytes": 482484,
+      "sha256": "638b2363857568c3aefe3b7e88d4bcb9e4734bf1db28a15d1c865be97d82ba61"
+    },
+    {
       "path": "assets/r2008/ep1b04-living-stomach.glb",
       "bytes": 447248,
       "sha256": "1d44260bf049403ae11bced98bec60f10008fe05065ab8007917b9418ef5f0a1"
@@ -41866,6 +41871,16 @@
       "path": "assets/r2012/ep1b05-lipstick-bullet.glb",
       "bytes": 263076,
       "sha256": "cb65b31c5cb8ba7168459ca383875f51e3102904e7b236e63374b696a1aa0f5a"
+    },
+    {
+      "path": "assets/r2013/ep1b06-banknote-blade.glb",
+      "bytes": 500636,
+      "sha256": "2418b4c948f990ed748ad24be5396ba860b8b7696e537f41cea37f54379f903a"
+    },
+    {
+      "path": "assets/r2024/ep1b08-warlock-cursed-spear.glb",
+      "bytes": 467968,
+      "sha256": "99152a3dbdf5840d477c4437f5ff9c18fd263272e2396e41a0f92ec6b3319029"
     },
     {
       "path": "assets/r2025/ep1b08-hexagram-black-magic-subject.glb",
@@ -95114,8 +95129,8 @@
     },
     {
       "path": "mob-3d-hf-r1410.js",
-      "bytes": 85060,
-      "sha256": "e640b49eb9e48605f9703ef055796119bebcbce031b140ccdcd1312f33afdf69"
+      "bytes": 85584,
+      "sha256": "7fdb9dac881caffec4e40b8d37704ad1922210a202f7e39a7514e58beb3e56be"
     },
     {
       "path": "mob-3d-hq-r1339.js",
@@ -95139,8 +95154,8 @@
     },
     {
       "path": "mob-3d-r1317.js",
-      "bytes": 33626,
-      "sha256": "1315df1372a852ec7ca359c6075ee9e72711b5c118691e3c1c9f19cef9163ddd"
+      "bytes": 33650,
+      "sha256": "c67bfc22185322d7528c086ad60664aef43b1b7baebe9366cb4d79636fc7e4c7"
     },
     {
       "path": "mob-3d-r1322.js",
@@ -95159,8 +95174,8 @@
     },
     {
       "path": "mob-3d-r1330.js",
-      "bytes": 39070,
-      "sha256": "176878b62f2cdd28325b2e92b0c247e401e8a1ae9a49a1ff1807f01ee989405b"
+      "bytes": 39130,
+      "sha256": "5c3889d4317c7d8558333b9215fc1d6b82151dee7c2e03938e9160c3b7dc4f52"
     },
     {
       "path": "mob-3d-r1338.js",
@@ -95434,8 +95449,8 @@
     },
     {
       "path": "mob3d-master-r1396.js",
-      "bytes": 27001,
-      "sha256": "bae9b776344f038ea8749e614650403ee53c9395f56e86786a9e2ebfcbcf1ffc"
+      "bytes": 27229,
+      "sha256": "d6e9157e3b0778282e8f3c84698546de4ddd2dd75e3142602b2549388f76ebd5"
     },
     {
       "path": "mobile-bonus-r286.js",
@@ -97118,8 +97133,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 19423,
-  "totalBytes": 2663771745,
+  "fileCount": 19426,
+  "totalBytes": 2665223669,
   "webHTMLSha256": "76343aea5026bcfde23ec70b8d5f16f63d72492a3a281ddd66bef29a04d4db69",
   "largest": [
     {

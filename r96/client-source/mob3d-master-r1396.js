@@ -70,6 +70,9 @@ EXTRA['r1410:gate26']='3d';// R1996 시간수문장 26 새 3D
 EXTRA['r1410:gate27']='3d';// R1997 시간수문장 27 새 3D
 EXTRA['r1410:gate29']='3d';// R1999 시간수문장 29 새 3D
 EXTRA['r1410:gate30']='3d';// R2000 시간수문장 30 새 3D
+EXTRA['r1410:gourmetScrap']='3d';// R2007 버려진 최고급 식재료 새 3D
+EXTRA['r1410:banknoteBlade']='3d';// R2013 칼날이 된 지폐 새 3D
+EXTRA['r1410:cursedSpearCoat']='3d';// R2024 흑마법사의 저주창 새 3D
 const TABLE=Object.assign({},EXTRA,typeof base.table89==='function'?base.table89():{},SUPERSEDE);
 const HAS3D=new Set(Object.keys(TABLE).filter(k=>TABLE[k]==='3d').map(k=>k.split(':')[0]));
 const zone=()=>{try{return typeof room==='object'&&room?String(room.id||''):'';}catch(_){return '';}};
