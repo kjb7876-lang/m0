@@ -11,7 +11,7 @@
 (()=>{'use strict';
 if(window.__STORYWORLD_STORY_SET_R1740__)return;
 const REV='R1740-story-set-1',KEY='storyworld.r1740.set';
-const D={atlas:{},art:{},look:{},zone:{},device:{}};
+const D={atlas:{},art:{},look:{},zone:{},device:{},seat:{}/* R1746 앞벽에 가리던 물건의 새 자리 */};
 function merge(k){for(const n of Object.keys(D))Object.assign(D[n],k?.[n]);}
 for(const k of window.__STORYWORLD_STORY_SET_PACKS_R1740__||[])merge(k);
 let prefs={on:true};try{prefs={...prefs,...JSON.parse(localStorage.getItem(KEY)||'{}')};}catch(_){}
@@ -37,7 +37,8 @@ function row(id,art,gx,gy,o={},phase=0){const a=D.art[art];if(!a)return null;con
 function rowsOf(r){const z=specOf(r);if(!z)return null;const L=r.exploration;let m=memo.get(L);if(m)return m;
  const key=keyOf(r),boxes=(z.solid||[]).map(b=>b.slice()),lamp=(x,y,t,c)=>({x,y,item:'r1740-'+t,color:c,ceiling438:true,role:'set'}),lamps=(z.lights||[]).map(l=>lamp(...l));
  const FIT=L.bossRoomR1741===key?window.__STORYWORLD_BOSS_ROOMS_R1741__:null,list=[...(z.props||[]),...(FIT?.EXTRA[key]||[])];
- const rows=list.map((q,i)=>row('r1740:'+key+':'+i,q[0],q[1],q[2],q[3]||{},(i*.37)%1)).filter(Boolean);if(FIT)for(const p of rows)if(Number(p.id.split(':').pop())>=(z.props||[]).length)p.fixed=true;const moves=FIT?.seats(L,rows);/* R1741 보스방 벽선이 바뀐 만큼 물건을 새 벽에 다시 붙인다 */
+ const seat=prefs.seats===false?null:D.seat[key]||null;if(seat)for(const i in seat)if(list[i]){const q=list[i],t=seat[i];if(t)list[i]=[q[0],t[0],t[1],t.length>2?{...(q[3]||{}),flip:t[2]}:q[3]];else{const g=D.art[q[0]]?.[10],o=q[3]||{};if(g&&!o.dark)lamps.push(lamp(q[1]+(o.flip?g[1]:g[0]),q[2]+(o.flip?g[0]:g[1]),g[2],o.l?g[3].map(v=>v*o.l):g[3]));}}/* R1746: 벽 뒤에 묻힌 물건은 보이는 뒷벽으로 옮기거나 뺀다(등불의 빛은 남긴다) */
+ const rows=list.map((q,i)=>seat&&seat[i]===0?null:row('r1740:'+key+':'+i,q[0],q[1],q[2],q[3]||{},(i*.37)%1)).filter(Boolean);if(FIT)for(const p of rows)if(Number(p.id.split(':').pop())>=(z.props||[]).length)p.fixed=true;const moves=FIT?.seats(L,rows);/* R1741 보스방 벽선이 바뀐 만큼 물건을 새 벽에 다시 붙인다 */
  for(const p of rows){const o=list[Number(p.id.split(':').pop())][3]||{};
   if(p.src[8]&&!o.free&&!o.up)for(const f of p.foot)boxes.push([p.gx+f[0],p.gy+f[1],p.gx+f[2],p.gy+f[3]]);
   if(p.src[10]&&!o.dark){const[dx,dy,t,c]=p.src[10];lamps.push(lamp(p.gx+(p.flip?dy:dx),p.gy+(p.flip?dx:dy),t,o.l?c.map(v=>v*o.l):c));}}
@@ -235,7 +236,7 @@ const device=id=>{const d=prefs.on?D.device[id]:null;return d?{...d}:null;};
 //  맘몬의 금고(ep1b06): 이 지역의 새 그림이 있으면 옛 축소판 덧칠(mammon-miniature-pilot, 벽·바닥 색과 액자)은 쉰다. 끄면 예전 그대로 돌아온다.
 function pilot(){try{window.__STORYWORLD_MAMMON_MINIATURE_PILOT__?.set?.(!(prefs.on&&D.zone.ep1b06));}catch(e){fail(e);}}
 pilot();
-function set(o){if(o&&typeof o.on==='boolean')prefs.on=o.on;pilot();try{localStorage.setItem(KEY,JSON.stringify(prefs));}catch(_){}return{...prefs};}
+function set(o){if(o&&typeof o.on==='boolean')prefs.on=o.on;if(o&&typeof o.seats==='boolean'&&o.seats!==(prefs.seats!==false)){prefs.seats=o.seats;memo=new WeakMap();}pilot();try{localStorage.setItem(KEY,JSON.stringify(prefs));}catch(_){}return{...prefs};}
 window.__STORYWORLD_STORY_SET_R1740__=Object.freeze({revision:REV,data:D,specOf,rowsOf,hideOf,keyOf,hit,lamps,bare,tone,hue,frame,walls,roofs:ROOFS,apronOf,dusk,cutOut,decalsOf,ribbon,splitAt,splitOn,pic,flowAt,shadeOf:(R,A,soft)=>shade(null,R,A,soft),day,mood,pools,air,device,door,set,prefs:()=>({...prefs}),register:k=>{merge(k);memo=new WeakMap();looks();pilot();},
  inspect:()=>{const r=now(),m=r?rowsOf(r):null;return{revision:REV,prefs:{...prefs},stats:{...stats},lastError,zone:keyOf(r),placed:m?m.rows.length:0,boxes:m?m.boxes.length:0,lamps:m?m.lamps.length:0};}});
 })();
