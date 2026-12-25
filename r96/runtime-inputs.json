@@ -18608,7 +18608,12 @@
     "assets/r2009/ep1b04-black-digestive-fluid.glb",
     "assets/r2011/ep1b05-crimson-heel-blade.glb",
     "assets/r2012/ep1b05-lipstick-bullet.glb",
-    "assets/r2025/ep1b08-hexagram-black-magic-subject.glb"
+    "assets/r2025/ep1b08-hexagram-black-magic-subject.glb",
+    "assets/r2078/ego-death-e.webp",
+    "assets/r2078/ego-death-n.webp",
+    "assets/r2078/ego-death-ne.webp",
+    "assets/r2078/ego-death-s.webp",
+    "assets/r2078/ego-death-se.webp"
   ],
   "mediaPaths": [
     "assets/final42-r88/effects/081/atlas.png",
@@ -19683,5 +19688,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "f925fff050e42f841c4016f364ee8bf12fa99bb533a653f7b26f4e2d32061678"
+  "runtimeManifestSHA256": "4fcf028021bbce1232cc1740468e3ec2739bbc98dd78fa0c319421ab2cf2700a"
 }

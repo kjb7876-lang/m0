@@ -41908,6 +41908,31 @@
       "sha256": "2a55efa02cd23901d33bfdca581ff95cfe50d6200bc873dfc7a9799f2a8d9538"
     },
     {
+      "path": "assets/r2078/ego-death-e.webp",
+      "bytes": 53136,
+      "sha256": "e074b1b63fe809f639733517fc30b50fb19647d87dfcb6d8e0059814364d8253"
+    },
+    {
+      "path": "assets/r2078/ego-death-n.webp",
+      "bytes": 52134,
+      "sha256": "2a05508e397555874da7ca195478d15dac70cb991b925649f36f808cb1e0a9ac"
+    },
+    {
+      "path": "assets/r2078/ego-death-ne.webp",
+      "bytes": 48358,
+      "sha256": "1c9c78fec265abf50d54fee3e78b7b81e6fe187b02e59ef3e103f37886ec6ae0"
+    },
+    {
+      "path": "assets/r2078/ego-death-s.webp",
+      "bytes": 57534,
+      "sha256": "8771b826f2b4a5a2007836004a4643bac608b2c5b093207ace67bda355500d14"
+    },
+    {
+      "path": "assets/r2078/ego-death-se.webp",
+      "bytes": 52190,
+      "sha256": "1c2a2b06a4973bd763c7e7c9a4c9b90170d2bb048330a65df8677d06294d0764"
+    },
+    {
       "path": "assets/r208/mobs/ember-hound.webp",
       "bytes": 136202,
       "sha256": "a77c1044d28cdbb677a24429bc253f51bfd5099187e205ab1238d46eb7a00599"
@@ -93699,8 +93724,8 @@
     },
     {
       "path": "death-r151.js",
-      "bytes": 11618,
-      "sha256": "8e48affdeb1d7d79d9b6cf700e22c60461892d338f563e41dbfd2db6f1037d78"
+      "bytes": 11833,
+      "sha256": "0d817943b9156fd6d79edfcc72ff4fffb7b07ee4e6ee593f4d6b6c163d656a39"
     },
     {
       "path": "decode-ahead-r1714.js",
@@ -96993,8 +97018,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 19398,
-  "totalBytes": 2645189999,
+  "fileCount": 19403,
+  "totalBytes": 2645453566,
   "webHTMLSha256": "8c2b660e59ea019ac2b261332cad50fa9a46b4af306fd6a0aca930e3aa5fab29",
   "largest": [
     {

@@ -39,5 +39,10 @@ ok(/r2076-cpu-check/.test(fs.readFileSync(path.join(R,'../.github/workflows/page
   const st={globalAlpha:1},S=[cmd('image',A,{points:box(360,220,90,90)}),cmd('image',B,{points:box(700,220,90,90)})];S[0].style=S[1].style=st;v(S);ok(S[1].style.globalAlpha===1&&st.globalAlpha===1,'같은 모양값을 나눠 쓰는 다른 그림은 건드리지 않음');
   L=[cmd('image',A,{points:box(360,220,90,90)})];L[0].style.globalAlpha=.2;v(L);ok(Math.abs(L[0].style.globalAlpha-.06)<1e-9||L[0].style.globalAlpha<=.2,'이미 옅은 그림은 더 짙어지지 않음',L[0].style.globalAlpha);
   sb.player.hp=777;L=list();v(L);ok(L.length===8&&L.every(c=>c.style.globalAlpha===1),'다시 일어서면 그대로');for(const x of [null,undefined,[],[null],[{}],[{kind:'image'}]]){let e=null;try{v(x);}catch(q){e=String(q);}ok(!e,'빈 목록·모르는 명령에도 멈추지 않음',e);}}
+ /* 12-25 심사: EGO 는 hero 가 'hwando' 라 환도로 여겨 흰 환도가 누운 그림이 나왔다. 그림을 빼기만 하면 몸이 아예 사라진다 → EGO 빛깔의 누운 그림 */
+ const lie=(o={},on=true)=>{const q=mk();q.window.__STORYWORLD_HWANDO3D_R1302__={on:()=>on};Object.assign(q.player,o);let k=null;Object.assign(q.ctx,{save(){},restore(){},translate(){},scale(){},drawImage(){this.commands.push({kind:'image'});},scope(w,f){k=[w.kind,w.bodyPath];f();}});q.showDeath();q.drawHero();return k||[];};
+ const E=lie({egoSovereignR1046:true}),W=lie();ok(W[0]==='fallen'&&/r196\/hwando\/death-/.test(W[1]),'쓰러진 환도: 3D 몸이 물러나고 환도의 누운 그림',W);ok(E[0]==='fallen'&&/r2078\/ego-death-/.test(E[1]),'쓰러진 EGO: 흰 환도도 빈자리도 아닌 EGO 의 누운 그림',E);
+ ok(lie({egoSovereignR1046:false})[1]===W[1]&&lie({},false)[0]==='hero'&&/r151\/death\/seoha/.test(lie({hero:'seoha',egoSovereignR1046:undefined})[1]),'다른 영웅과 2D 환도는 예전 그대로');
+ ok(['s','se','e','ne','n'].every(d=>{const f='runtime-text/assets/r2078/ego-death-'+d+'.webp';return fs.existsSync(path.join(R,f))&&rd('runtime-inputs.json').includes('assets/r2078/ego-death-'+d+'.webp');}),'다섯 방향 그림이 묶음에 들어 있음');
  const h=rd('runtime-text/index.html');ok(/recorder\.finish\(\);[^\n]{0,80}__STORYWORLD_DEATH_R151__\?\.veil\?\.\(commands\)/.test(h),'장면 명령을 모은 바로 뒤에 이어져 있음');}
 console.log(`R2076 cpu ${n-bad}/${n}`);process.exit(bad?1:0);
