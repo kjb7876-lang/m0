@@ -565,6 +565,12 @@ async function waitGame(p,fn,arg=null,game=GAME_WAIT){
  met.catch(()=>{});late.catch(()=>{});
  return Promise.race([met,late]);
 }
+// R2168: a region move first downloads its art; how long that takes says nothing about the game. Let the download end, then
+// give the unchanged condition the same 2 game seconds. STUCK_WALL ends only a move that never finishes.
+async function waitRegion(p,fn,arg=null){
+ await p.waitForFunction(()=>window.__sw0027Probe.restoreProbe.settled()&&!loading,null,{timeout:STUCK_WALL});
+ return waitGame(p,fn,arg);
+}
 const waitRow=(p,kind)=>p.waitForFunction(k=>{
  const a=window.__sw0027Probe.rows;
  if(k==='idle')return !!window.__sw0027Probe.images.idle;
@@ -755,17 +761,17 @@ try{
     window.__sw0027Probe.restoreProbe.begin();
     return {zone:q.zone,serial};
    });
-   await p.waitForFunction(()=>window.__sw0027Probe.restoreProbe.entered());await skip(p);
-   await p.waitForFunction(old=>{
+   await waitRegion(p,()=>window.__sw0027Probe.restoreProbe.entered());await skip(p);
+   await waitRegion(p,old=>{
     const q=window.__sw0027Probe.snapshot();
     return q.zone==='dist06'&&q.shown&&q.spirit?.visible&&!q.summon?.visible&&q.orbs.length===1&&q.summon?.nativeEvent!==old&&q.items.length===0;
    },handoff.serial);
    const restoreSetup=await p.evaluate(()=>window.__sw0027Probe.restoreProbe.restore());await skip(p);
-   await p.waitForFunction(savedZone=>zone===savedZone&&!loading,saved.actual.zone,{timeout:15000});
+   await waitRegion(p,savedZone=>zone===savedZone&&!loading,saved.actual.zone);
    const restored=await p.evaluate(()=>({zone,layer,hero:player.hero,isolated:window.__STORYWORLD_CHEAT777__?.active()===true}));
    const {zone:savedZone,layer:savedLayer,hero:savedHero}=saved.actual;
    assert.deepEqual(restored,{zone:savedZone,layer:savedLayer,hero:savedHero,isolated:saved.isolated},'native loader returned to that new stored record');
-   await p.waitForFunction(()=>{const q=window.__sw0027Probe.snapshot();return q.zone==='dist00'&&!loading&&!q.summon?.visible&&q.items.length===0;});
+   await waitRegion(p,()=>{const q=window.__sw0027Probe.snapshot();return q.zone==='dist00'&&!loading&&!q.summon?.visible&&q.items.length===0;});
    await hero(p,'hwando',false);
    await p.waitForFunction(()=>{const q=window.__sw0027Probe.snapshot();return q.fallbackBodyRows>0&&q.orbs.length===0&&!q.shown&&!q.spirit?.visible&&!q.summon?.visible&&q.items.length===0;});
    assert.deepEqual(errors,[],'unexpected page JavaScript errors');

@@ -9,3 +9,9 @@ R2168 (2026-12-25, 사용자 카드 "준비 자리만 고치기")
  overlap 고치기 전: Hunter fixture not ready before attack: {"ok":false,"reason":"caster moved before attack","drift":0.27314110136320074}  exit 1
  overlap 고친 뒤: STRESS PASS compact-96, exit 0
  전체 browser.mjs: desktop-64 exit 0, compact-96 exit 0 (chromiumSandbox 만 끈 사본, 헤드리스 소프트웨어 렌더링)
+
+R2168 지역 이동 기다림(2026-12-25, 사용자 카드 "게임 시간으로 재기")
+ region 고치기 전: page.waitForFunction: Timeout 30000ms exceeded.  exit 1  (#1660 desktop-64 와 같은 문구)
+ region 고친 뒤: STRESS PASS desktop-64, compact-96, exit 0 (새 그림을 40초 늦게 줌)
+ 조건이 끝내 안 맞을 때: Error: condition not met within 2 game seconds  exit 1
+ 전체 browser.mjs: desktop-64 exit 0, compact-96 exit 0
