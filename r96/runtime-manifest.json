@@ -96378,6 +96378,11 @@
       "sha256": "06022947caec03d4613ff16f2c04f521257361df265963a78c86a296099899e6"
     },
     {
+      "path": "combat-pace-r2360.js",
+      "bytes": 9030,
+      "sha256": "f9f4381d34a8b8608271ac5e4d86c1b0c5a2518ab6a3a362de2e888bbe7d85a5"
+    },
+    {
       "path": "combat-r114.js",
       "bytes": 39150,
       "sha256": "b148bdcdeb7905285c26f52b3d9583fc5c3d3d776103819f59877b5b98e1acb1"
@@ -97559,8 +97564,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 6619642,
-      "sha256": "1d36892645111d30f15048712932f9aacd3b17a3c07c33c2a984a2df1216d9f1"
+      "bytes": 6619689,
+      "sha256": "19d4809eb882009421cb570e191faee2003bb806a87ed04f8e248085d6899eb4"
     },
     {
       "path": "ink-chars-r1090.js",
@@ -99164,8 +99169,8 @@
     },
     {
       "path": "skill-growth-r663.js",
-      "bytes": 21375,
-      "sha256": "7eb4be15bc66b2bb51fef6bb1b3f42a190681987ba143eb6078abfbd190ae161"
+      "bytes": 21602,
+      "sha256": "d0a6f761b0c73b952b0856bcded2473b02e399b5006e8eb047aeaaa1a704b37e"
     },
     {
       "path": "skill-sheets-r411.js",
@@ -99903,9 +99908,9 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 19980,
-  "totalBytes": 2816447379,
-  "webHTMLSha256": "1d36892645111d30f15048712932f9aacd3b17a3c07c33c2a984a2df1216d9f1",
+  "fileCount": 19981,
+  "totalBytes": 2816456683,
+  "webHTMLSha256": "19d4809eb882009421cb570e191faee2003bb806a87ed04f8e248085d6899eb4",
   "largest": [
     {
       "path": "index.html",
