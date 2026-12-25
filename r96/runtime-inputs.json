@@ -18627,7 +18627,9 @@
     "story-note-r2068.js",
     "story-set-r1740-p1.js",
     "story-set-r1740-p2.js",
-    "terrain-over-r1739.js"
+    "terrain-over-r1739.js",
+    "assets/r1590/samong-m-boss-michaela.glb",
+    "assets/r1590/samong-s07-boss-persona-hwando.glb"
   ],
   "mediaPaths": [
     "assets/final42-r88/effects/081/atlas.png",
@@ -19702,5 +19704,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "626c522c3a18dacb2320d3d50038c01853eaddde038072714022406d662254af"
+  "runtimeManifestSHA256": "88531c602287d08725fd42c951d4dae14ce7e2fdd72537ad0cf3186ca9f88981"
 }

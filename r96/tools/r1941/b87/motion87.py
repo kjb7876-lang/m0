@@ -118,8 +118,8 @@ def trap(m):
     yaw=[(0,0),(.16,10),(.40,-36),(.66,-42),(.79,-36),(HIT,-14),(1.1,-10),(1.45,-6),(T,0)]
     pit=[(0,0),(.12,9),(.38,-24),(.52,-29),(.66,-31),(.755,10),(HIT,89),(.90,90),(1.02,90),(1.10,88)]
     cz=[(0,0),(.12,.05),(.38,-.24),(.66,-.32),(.76,.42),(HIT,1.26),(.94,1.30),(1.08,1.29)]
-    cl=[(0,0),(.12,0),(.36,.05),(.66,.09),(.765,.30),(HIT,0),(.905,.0),(.945,.055),(1.0,0),(T,0)]
-    op=[(0,.006),(.12,.0),(.36,.11),(.50,.15),(.66,.19),(.78,.24),(HIT,.0),(.91,.05),(.98,.0),(1.6,.0),(T,.006)]
+    cl=[(0,0),(.12,0),(.36,.14),(.50,.24),(.66,.28),(.765,.34),(HIT,0),(.905,.0),(.945,.055),(1.0,0),(T,0)]
+    op=[(0,.006),(.12,.0),(.36,.11),(.50,.18),(.66,.23),(.78,.26),(HIT,.0),(.91,.05),(.98,.0),(1.6,.0),(T,.006)]
     rl=[(0,0),(.12,-4),(.40,14),(.66,18),(HIT,2),(1.1,0),(T,0)]
     def f(t):
         s=smooth((t-.40)/.12)*(1-smooth((t-.70)/.05));o=k1(op,t);p=k1(pit,t);z=k1(cz,t)
@@ -144,14 +144,14 @@ def hammer(m):
         return dict(yaw=m*k1(yaw,t),pitch=k1(pit,t),roll=m*(r+s*1.4*S_(64*t)),c=(0,k1(cz,t)),clr=max(0,k1(cl,t)),op=np.array([o*(1+.5*S_(i*2.1)) for i in range(8)]).clip(0),jaw=j,jawB=-j,gear=g,eg=-g/12*360/13,plate=np.array([1,.8,1.,.7])*(6*s+22*(math.exp(-(t-HIT)*8) if t>HIT else 0)),pin=(9*s*S_(47*t),9*s*S_(47*t+1)),ck=(.05*smooth((t-.2)/.3)*(1-smooth((t-.80)/.06)),)*2)
     return T,f,dict(hit=HIT,snap=.66)
 # ================= ③ 되감는 고리: 떠올라 여덟 조각이 거꾸로 돌다가, 처음 자리로 되돌아와 닫힌다 =================
-def cast():
+def cast(m=1):
     T=1.86;OR=[(0,0),(.16,0),(.30,-14),(.74,-132),(.80,-128),(REL,0)]
     def f(t):
         s=smooth((t-.56)/.1)*(1-smooth((t-.78)/.06));h=k1([(0,0),(.14,0),(.40,.36),(.74,.50),(.82,.52),(REL,0),(1.04,0),(1.09,.055),(1.15,0),(T,0)],t)
         o=k1([(0,.006),(.12,0),(.34,.16),(.60,.25),(.80,.29),(REL,0),(1.03,.07),(1.11,.0),(1.20,.02),(1.32,.006),(T,.006)],t);a=k1(OR,t);sp=smooth((t-.14)/.6)
         orb=np.array([a*(1.+.10*S_(i*1.7)*(1-smooth((t-.80)/.18))) if t<REL else 0 for i in range(8)]);zl=np.array([.10*S_(i*PI2/4+.4)*min(1,o/.2) for i in range(8)]) if t<REL else np.zeros(8);tw=np.array([9*S_(i*2.3+1)*min(1,o/.2) for i in range(8)]) if t<REL else np.zeros(8)
         j=360*(smooth((t-.10)/.88)) if t<REL else 360;g=k1([(0,0),(.14,0),(.74,150),(REL,180),(T,180)],t)
-        return dict(yaw=k1([(0,0),(.4,-6),(.78,-10),(REL,0),(T,0)],t),pitch=k1([(0,0),(.10,5),(.36,-12),(.74,-16),(REL,3),(1.08,1),(1.3,0),(T,0)],t)+s*.6*S_(61*t),roll=k1([(0,0),(.14,-4),(.74,40),(.82,38),(REL,0),(T,0)],t),c=(0,k1([(0,0),(.4,-.06),(.74,-.08),(REL,.05),(1.4,0),(T,0)],t)),clr=max(0,h),op=np.maximum(np.array([o*(1+.16*S_(i*2.2)) for i in range(8)]),0),orb=orb,zl=zl,tw=tw,jaw=j,jawB=-j,gear=g,eg=-g/12*360/13,plate=np.array([1,.8,1.,.7])*(8*sp*(t<REL)+20*(math.exp(-(t-REL)*8) if t>REL else 0)),ck=(o*.4,o*.4))
+        return dict(yaw=m*k1([(0,0),(.12,6),(.40,-26),(.78,-34),(REL,-30),(1.12,-28),(1.50,-6),(1.70,0),(T,0)],t),pitch=k1([(0,0),(.10,5),(.36,-12),(.74,-16),(REL,3),(1.08,1),(1.3,0),(T,0)],t)+s*.6*S_(61*t),roll=k1([(0,0),(.14,-4),(.74,40),(.82,38),(REL,0),(T,0)],t),c=(0,k1([(0,0),(.4,-.06),(.74,-.08),(REL,.05),(1.4,0),(T,0)],t)),clr=max(0,h),op=np.maximum(np.array([o*(1+.16*S_(i*2.2)) for i in range(8)]),0),orb=orb,zl=zl,tw=tw,jaw=j,jawB=-j,gear=g,eg=-g/12*360/13,plate=np.array([1,.8,1.,.7])*(8*sp*(t<REL)+20*(math.exp(-(t-REL)*8) if t>REL else 0)),ck=(o*.4,o*.4))
     return T,f,dict(hit=REL,snap=.74)
 # ================= 움츠림 =================
 def hit():
@@ -183,7 +183,7 @@ def death():
 def build(R,M):
     s=Body(R,M);clips={};meta={}
     for n,f,T,fps,m in (('idle',idle,TI,30,{}),('walk',walk,TW,30,dict(speed=VW)),('turn',turn,TT,30,{})):clips[n]=bake(s,f,T,True,fps,(VW,TW/2,ST) if n=='walk' else None);meta[n]=dict(loop=1,**m)
-    for n,g in (('atk1',lambda:trap(1)),('atk1m',lambda:trap(-1)),('atk2',lambda:hammer(1)),('atk2m',lambda:hammer(-1)),('cast',cast),('hit',hit),('death',death)):T,f,m=g();clips[n]=bake(s,f,T);meta[n]=dict(loop=0,**m)
-    rc={f'sg{i}':[round(float(v),4) for v in P2(.17,MID[i])] for i in range(8)};rc['ck0']=[.16,.21,0];rc['ck1']=[-.16,.21,0]
+    for n,g in (('atk1',lambda:trap(1)),('atk1m',lambda:trap(-1)),('atk2',lambda:hammer(1)),('atk2m',lambda:hammer(-1)),('cast',cast),('castm',lambda:cast(-1)),('hit',hit),('death',death)):T,f,m=g();clips[n]=bake(s,f,T);meta[n]=dict(loop=0,**m)
+    rc={f'sg{i}':[round(float(v),4) for v in P2(.17,MID[i])] for i in range(8)};rc.update({f'pl{i}':[0,0,0] for i in range(4)});rc['ck0']=[.16,.21,0];rc['ck1']=[-.16,.21,0]
     X=dict(clips=meta,chains=[],tails={},cols=[],kick={'ring':[.07,.05,.07,11,.24],'pl0':[.4,.3,.3,12,.2],'pl1':[.4,.3,.3,12,.2],'pl2':[.4,.3,.3,12,.2],'pl3':[.4,.3,.3,12,.2]},reach=rc,turn=dict(b=[["ring",1]],max=1.02,atk=0),hover=dict(r=.62,a=.42))
     return clips,X

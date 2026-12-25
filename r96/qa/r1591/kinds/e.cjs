@@ -1,10 +1,12 @@
 // 새 3D 보스 검사 표 — 사몽에서 엔딩까지(84~98번). 칸의 뜻은 ../r1591-cpu-check.cjs 의 B 설명과 같다. dream: 사몽 방에서만 나오는 보스
 'use strict';
 module.exports={
- coreroot:{name:'코어 아래의 검은 뿌리',zones:['dist05'],dream:true,glb:'assets/r1590/samong-p-boss-core-root.glb',sha:'1064d9216111a4de882b2f678c9f5c27e2ff0aa234c325b54c87675e34341553',max:1.0e6,art:'assets/r380/mobs/samong-p2-core-root-v1.webp',def:true,feet:false,melee:['atk1','atk2'],hold:3.8},
- hostess:{name:'봉합부인',zones:['ep1b05'],dream:true,glb:'assets/r1590/samong-s01-boss-suture-lady.glb',sha:'4c4fbf2a0d53331c70db1d81ce9848feb1d2bb584858f72ba7c4db84c249ae13',max:1.3e6,art:'assets/r380/mobs/samong-hostess-boss-v1.webp',def:true,feet:false,melee:['atk1','atk2'],hold:3.8},
- patroller:{name:'순찰자',zones:['ep1a09','ep1a10'],dream:true,glb:'assets/r1590/samong-s02-boss-patroller.glb',sha:'934ca7a5b29021961f5c215588e5a3cbadfa8fcd5cf8c2c63f1732c0c521c4d0',max:1.3e6,art:'assets/r380/mobs/samong-patroller-boss-v1.webp',def:true,feet:true,foot:'ft',melee:['atk1','atk2'],hold:3.8},
- blackloop:{name:'검은 고리',zones:['dist04'],dream:true,glb:'assets/r1590/samong-s03-boss-black-loop.glb',sha:'d4c896271c910ef5d06dad325434ffb1b74d3d818ba2eeb1ac1839ad55def168',max:1.3e6,art:'assets/r1464/b4-black-loop-boss/idle_side4.webp',def:true,feet:false,melee:['atk1','atk2'],hold:3.8},
+ coreroot:{name:'코어 아래의 검은 뿌리',zones:['dist05'],dream:true,glb:'assets/r1590/samong-p-boss-core-root.glb',sha:'a858126690fb00ecf1a0075f6056d801ac356d9e33236836faa96d40d153e15c',max:1.0e6,art:'assets/r380/mobs/samong-p2-core-root-v1.webp',def:true,feet:false,melee:['atk1','atk2'],hold:3.8},
+ hostess:{name:'봉합부인',zones:['ep1b05'],dream:true,glb:'assets/r1590/samong-s01-boss-suture-lady.glb',sha:'4a383dc7fd00258e720bf7cac7c7db8c808d49bce738204dc7b54530ecb094da',max:1.3e6,art:'assets/r380/mobs/samong-hostess-boss-v1.webp',def:true,feet:false,melee:['atk1','atk2'],hold:3.8},
+ patroller:{name:'순찰자',zones:['ep1a09','ep1a10'],dream:true,glb:'assets/r1590/samong-s02-boss-patroller.glb',sha:'062ad5bb7ae2c3699812fd1f3e7374213bf1b930bfffb5bd95560cbb8216897a',max:1.3e6,art:'assets/r380/mobs/samong-patroller-boss-v1.webp',def:true,feet:true,foot:'ft',melee:['atk1','atk2'],hold:3.8},
+ blackloop:{name:'검은 고리',zones:['dist04'],dream:true,glb:'assets/r1590/samong-s03-boss-black-loop.glb',sha:'23c1eeb206b5a567966d9a6403ba64f2ef98658af8911c9e07b450a6b5318eda',max:1.3e6,art:'assets/r1464/b4-black-loop-boss/idle_side4.webp',def:true,feet:false,melee:['atk1','atk2'],hold:3.8},
+ michaela:{name:'미카엘라',zones:['kair05'],dream:true,glb:'assets/r1590/samong-m-boss-michaela.glb',sha:'3555a9e7bd75c5c38f7e4b89377af3a1acf609e4393b3c5f757c75e4dd661033',max:1.62e6,art:'assets/r380/mobs/persona-michaela-w.webp',def:true,feet:true,foot:'ft',melee:['atk1','atk2'],hold:3.8},
+ persona:{name:'페르소나',zones:['cult03'],dream:true,hero:'hwando',glb:'assets/r1590/samong-s07-boss-persona-hwando.glb',sha:'af4a7fbb5fea0aa4de00f5af0ba7b85658e8ccdd22a66dbe7bd67a976bc0ce82',max:1.62e6,art:'assets/r380/mobs/persona-hwando-w.webp',def:true,feet:true,foot:'ft',melee:['atk1','atk2'],hold:4.0},
 };
 // R1950~R1955 사몽역행 보스 여섯(줄을 더하는 자리를 갈라 두어 다른 갈래와 부딪히지 않게). 어느 방에서 나오는지는 ../../r1950/r1950-cpu-check.cjs 가 본다.
 //  firsttrumpet·seventhtrumpet 은 무한생존에서 3D 를 켠 사람에게만 나오므로 def:false. storyteller 가 두 번째로 나오는 RG-3(cult06)은 r1950 검사가 본다
