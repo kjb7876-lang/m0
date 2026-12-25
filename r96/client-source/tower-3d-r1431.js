@@ -418,7 +418,8 @@ async function warmFloor(floor){if(WARM.busy||WARM.done.has(floor)||!warmOk())re
    jobs.push(probeAssets(a,true).then(st=>st&&st.glb?glbBytes(a.glb).catch(()=>null):null));}
   const sk=skinOf(room);if(sk)for(const k of SKIN_SLOTS)if(typeof sk[k]==='string')jobs.push(warmGet(sk[k]));
   try{const list=roster(),N=list.length;if(N){const ent=list[bossIndexOf(floor,N)],[tag,kid]=String(ent&&ent.key||'').split(':'),api=tag&&APIS[tag]&&window[APIS[tag]];
-   if(api&&kid){if(typeof api.warm==='function')api.warm(kid);else if(api.kinds&&api.kinds[kid])jobs.push(warmGet(api.kinds[kid]));}}}catch(e){fail(e);}
+   const fresh=G(()=>window.__STORYWORLD_BOSS3D_R1590__.glbFor(ent.name,ent.zone),null),full=G(()=>window.__STORYWORLD_TOWER_FULL3D_R1487__.state().active,false);if(fresh&&!full)jobs.push(warmGet(fresh));/* 쿼터뷰 보스는 새 모델(R1590)로 나온다. 탑에 들어가기 전에는 완전 3D 를 고를 수도 있어 둘 다, 쿼터뷰로 오르는 중에는 새 것만 */
+   if(api&&kid&&!(fresh&&!full&&S&&S.active)){if(typeof api.warm==='function')api.warm(kid);else if(api.kinds&&api.kinds[kid])jobs.push(warmGet(api.kinds[kid]));}}}catch(e){fail(e);}
   if(!WARM.fx){WARM.fx=true;const fam=famOf(room.id);for(const id of ['E01','E02','E03','E04','E05','E06','E07','E08','E09','E10','E11','E12',SFX_SHOT[fam]])jobs.push(warmGet(SFX_URL(id)));}
   await Promise.all(jobs);return true;}catch(e){WARM.err++;fail(e);return false;}finally{WARM.busy=false;}}
 function warmWant(){if(!installed||!G(()=>started,false)||G(()=>loading,false))return 0;
@@ -673,7 +674,7 @@ const SFX_URL=id=>'assets/r1431/SW-ASTRA4_'+id+'.webp';
 const SFX_DEF=fz({
  E01:fz({name:'boss-swing-arc',use:'shot',role:'air',n:16,cols:4,dur:.42,size:3.2,base:.85,why:'보스 근접 공격 시작(휘두름 호)'}),
  E02:fz({name:'boss-slam-impact',use:'ground',role:'hazard',n:16,cols:4,dur:.6,size:3.4,why:'보스 패턴 착탄 자리(바닥)'}),
- E03:fz({name:'boss-warning-ring',use:'ground',role:'hazard',n:16,cols:4,dur:0,size:3.4,why:'보스 패턴 예고 중 보스 발밑 고리(보스 예고 — 바닥 예고 예외)'}),
+ E03:fz({name:'boss-warning-ring',use:'ground',role:'hazard',n:16,cols:4,dur:0,size:3.4,ring:true,why:'보스 패턴 예고 중 보스 발밑 고리(보스 예고 — 바닥 예고 예외)'}),
  E04:fz({name:'black-thread-spike',use:'shot',role:'air',n:16,cols:4,loop:true,fps:20,size:1.9,base:.95,why:'줄(line) 모양 패턴의 비행체'}),
  E05:fz({name:'projectile-burst',use:'air',role:'hit',n:16,cols:4,dur:.42,start:5,size:4,add:true,rim:true,why:'보스 비행체가 닿은 순간 파열(적중) — 먹색이라 어두운 바닥에서 흐림: 앞의 작은 점 5칸을 건너뛰어 첫 0.1초(알파 0.6)에 퍼지는 파열이 보이게, 4 m, 밝은 테두리 판 + 가산 판'}),
  E06:fz({name:'brand-mark',use:'air',role:'air',n:16,cols:4,loop:true,fps:12,size:1.2,base:.9,why:'엔진 저주 낙인(enemy-curse-brand) 자리 — 맥동 반복'}),
@@ -690,6 +691,15 @@ const SFX_DEF=fz({
  E17:fz({name:'mirror-glass-shard',use:'shot',role:'air',n:16,cols:4,loop:true,fps:20,size:1.9,base:.95,why:'R5 사몽 보스 비행체'}),
  E18:fz({name:'nerve-whip-tip',use:'shot',role:'air',n:16,cols:4,loop:true,fps:20,size:1.9,base:.95,why:'R6 교단 보스 비행체'})});
 const SFX_SHOT=fz({R1:'E13',R2:'E14',R3:'E15',R4:'E16',R5:'E17',R6:'E18'});
+// 예고 고리(E03)는 끝으로 갈수록 연기가 안쪽까지 차올라, 색이 빠진 층에서는 보스 발밑이 새까만 구멍처럼 읽혔다(R1821 심사). 테두리는 그대로 두고 안쪽만 캐릭터 자리 세기로.
+//  d = 판 중심에서 잰 거리 ÷ 칸 반지름(시트의 붉은 테두리는 .78~.86)
+const SFX_RING=fz({k:.3,from:.45,to:.78,ember:.5});
+function sfxRingK(d){if(!fin(d))return 1;const t=Math.max(0,Math.min(1,(d-SFX_RING.from)/(SFX_RING.to-SFX_RING.from)));return SFX_RING.k+(1-SFX_RING.k)*t*t*(3-2*t);}
+// 위험 그림의 끝 셈: 안에 선 캐릭터 자리는 0.3. 고리는 안쪽 옅기와 캐릭터 자리 가운데 더 옅은 쪽 하나만(두 번 곱하면 자리가 도려낸 듯 비어 보임), 불씨는 조금 더 붉게
+/** 처치 이펙트 고르기: E08 은 두건 쓴 사람이 재로 흩어지는 그림이라, 제 몸이 쓰러져 흩어지는 새 3D 보스(R1590)에는 쓰지 않는다(뒤에 딴사람이 겹쳐 서 보였음) */
+function sfxFall(b){try{if(window.__STORYWORLD_BOSS3D_R1590__?.takes?.(b))return null;}catch(_){}return 'E08';}
+function sfxHazardGLSL(ring){const F=v=>v.toFixed(4);return ring?`{float Rk=mix(${F(SFX_RING.k)},1.0,smoothstep(${F(SFX_RING.from)},${F(SFX_RING.to)},distance(vR1431W.xz,uRing.xy)/max(uRing.z,.01)));for(int i=0;i<3;i++){vec4 Hh=uHoles[i];if(Hh.w>0.5)Rk=min(Rk,mix(uHoleK,1.0,smoothstep(Hh.z*.55,Hh.z,distance(vR1431W.xz,Hh.xy))));}gl_FragColor.a*=Rk;float Em=clamp((gl_FragColor.r-max(gl_FragColor.g,gl_FragColor.b))*3.0,0.0,1.0);gl_FragColor.rgb+=vec3(.62,.12,.05)*Em*${F(SFX_RING.ember)};}`
+ :'for(int i=0;i<3;i++){vec4 Hh=uHoles[i];if(Hh.w>0.5&&distance(vR1431W.xz,Hh.xy)<Hh.z)gl_FragColor.a*=uHoleK;}';}
 const SFX_TRAIL=fz([.28,.16]),SFX_HOLE=fz({k:.3/.7,hero:.55}),SFX_BODY=fz({cap:.3,over:.4});
 // 프레임 번호: 한 번 재생(dur)·반복(fps)·진행 비율(p, 0~1) 중 하나
 function sfxFrame(def,age,p){const n=def.n,s0=def.start|0;if(fin(p))return Math.max(0,Math.min(n-1,Math.floor(p*n)));if(def.loop)return ((Math.floor(Math.max(0,age)*def.fps)%n)+n)%n;if(!(def.dur>0))return s0;return Math.max(s0,Math.min(n-1,s0+Math.floor(age/def.dur*(n-s0))));}
@@ -715,11 +725,11 @@ function sfxEnsure(r){if(SFX.r!==r){sfxClear(true);SFX.r=r;}const fam=famOf(R.th
  if(SFX.theme!==shot){for(const id of Object.values(SFX_SHOT))if(id!==shot&&SFX.tex.has(id)){const e=SFX.tex.get(id);for(const sp of [...SFX.sprites.values()])if(sp.id===id)sfxDrop(sp);if(e.tex)e.tex.dispose();if(e.rim)e.rim.dispose();SFX.tex.delete(id);}SFX.theme=shot;}
  sfxLoad(r,['E01','E02','E03','E04','E05','E06','E07','E08','E09','E10','E11','E12',shot]);}
 function sfxMat(T,def,tex,add){const m=new T.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false,depthTest:true,side:T.DoubleSide,toneMapped:false,opacity:0});if(add)m.blending=T.AdditiveBlending;
- if(def.role==='hazard'){const H=[new T.Vector4(),new T.Vector4(),new T.Vector4()];m.userData.holes=H;m.userData.holeK={value:SFX_HOLE.k};
-  m.onBeforeCompile=sh=>{sh.uniforms.uHoles={value:H};sh.uniforms.uHoleK=m.userData.holeK;
+ if(def.role==='hazard'){const H=[new T.Vector4(),new T.Vector4(),new T.Vector4()];m.userData.holes=H;m.userData.holeK={value:SFX_HOLE.k};const ring=!!def.ring;if(ring)m.userData.ring=new T.Vector3(0,0,1);
+  m.onBeforeCompile=sh=>{sh.uniforms.uHoles={value:H};sh.uniforms.uHoleK=m.userData.holeK;if(ring)sh.uniforms.uRing={value:m.userData.ring};
    sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vR1431W;').replace('#include <project_vertex>','#include <project_vertex>\nvR1431W=(modelMatrix*vec4(transformed,1.0)).xyz;');
-   sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vR1431W;uniform vec4 uHoles[3];uniform float uHoleK;').replace('#include <dithering_fragment>','#include <dithering_fragment>\nfor(int i=0;i<3;i++){vec4 Hh=uHoles[i];if(Hh.w>0.5&&distance(vR1431W.xz,Hh.xy)<Hh.z)gl_FragColor.a*=uHoleK;}');};
-  m.customProgramCacheKey=()=>'r1431-sfx-holes';}
+   sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vR1431W;uniform vec4 uHoles[3];uniform float uHoleK;'+(ring?'uniform vec3 uRing;':'')).replace('#include <dithering_fragment>','#include <dithering_fragment>\n'+sfxHazardGLSL(ring));};
+  m.customProgramCacheKey=()=>ring?'r1431-sfx-ring':'r1431-sfx-holes';}
  m.userData.r1431=true;return m;}
 function sfxMesh(r,def,tex,add){const T=r.T,geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(new Float32Array(12),3));geo.setAttribute('uv',new T.Float32BufferAttribute(new Float32Array(8),2));geo.setIndex([0,1,2,0,2,3]);
  const m=new T.Mesh(geo,sfxMat(T,def,tex,add));mark(m,'fx');m.layers.set(HOST_LAYER);m.name='r1431-sfx';r.scene.add(m);return m;}
@@ -755,7 +765,7 @@ function sfxPlace(r,sp,chars,t){const def=sp.def,T=r.T,cam=r.camera,age=t-sp.t0,
  const rect=sfxRect(r,pts),ov=def.use==='ground'?0:sfxOverlap(rect,chars),fade=fadeAt(r,sp.x,def.use==='ground'?GROUND_Y:(sp.h||1),sp.y),a=sfxAlpha(def.role,age,ov,def.base)*(fin(sp.mul)?sp.mul:1)*fade*(sp.fadeOut?Math.max(0,1-age/sp.fadeOut):1);
  if(ov>SFX_BODY.over&&def.role!=='hazard')SFX.st.capped++;
  m.material.opacity=a;m.visible=a>.004;m.renderOrder=def.role==='bg'?-2:def.use==='ground'?-1:950;if(sp.glow){sp.glow.material.opacity=a*.8;sp.glow.visible=m.visible;sp.glow.renderOrder=951;}if(sp.rim){sp.rim.material.opacity=a;sp.rim.visible=m.visible;sp.rim.renderOrder=949;}
- if(m.material.userData.holes){const H=m.material.userData.holes;for(let i=0;i<3;i++){const c=chars[i];if(c)H[i].set(c.x,c.y,c.r,1);else H[i].set(0,0,0,0);}}
+ if(m.material.userData.holes){const H=m.material.userData.holes;for(let i=0;i<3;i++){const c=chars[i];if(c)H[i].set(c.x,c.y,c.r,1);else H[i].set(0,0,0,0);}if(m.material.userData.ring)m.material.userData.ring.set(sp.x,sp.y,hs);}
  sp.last={frame:f,alpha:a,overlap:ov,rect,fade,age};world=pts;return world;}
 const sfxBoss=()=>S&&S.boss||null;
 function sfxEvents(r,t){const b=sfxBoss(),P=r.projection,fam=famOf(R.theme||'R1');
@@ -778,7 +788,7 @@ function sfxEvents(r,t){const b=sfxBoss(),P=r.projection,fam=famOf(R.theme||'R1'
  if(b){const prev=SFX.boss&&SFX.boss.e===b?SFX.boss:null,px=G(()=>player.x,NaN),py=G(()=>player.y,NaN);
   if(prev&&b.hp>0&&b.state==='attack'&&prev.state!=='attack'&&fin(px)){const dx=px-b.x,dy=py-b.y,dd=Math.hypot(dx,dy);if(dd<6&&dd>1e-3){const ux=dx/dd,uy=dy/dd,a=velAngle(ux,uy,projCam(r),b.x,b.y);sfxSpawn(r,'s:'+t.toFixed(3),'E01',{x:b.x+ux*Math.min(1.4,dd*.5),y:b.y+uy*Math.min(1.4,dd*.5),h:1.1,roll:a===null?0:a,size:SFX_DEF.E01.size*(S.big?1.25:1)});}}
   if(prev&&fin(+b.phase)&&fin(+prev.phase)&&+b.phase>+prev.phase&&b.hp>0){sfxSpawn(r,'p:'+b.phase,'E11',{x:b.x,y:b.y,size:SFX_DEF.E11.size*(S.big?1.3:1)});sfxSpawn(r,'c:'+b.phase,'E07',{x:b.x,y:b.y,h:1.5,size:SFX_DEF.E07.size*(S.big?1.3:1)});}
-  if(prev&&prev.hp>0&&!(b.hp>0))sfxSpawn(r,'d:'+S.floor,'E08',{x:b.x,y:b.y,h:S.big?1.9:1.5,size:SFX_DEF.E08.size*(S.big?1.35:1)});
+  if(prev&&prev.hp>0&&!(b.hp>0)){const fall=sfxFall(b);if(fall)sfxSpawn(r,'d:'+S.floor,fall,{x:b.x,y:b.y,h:S.big?1.9:1.5,size:SFX_DEF.E08.size*(S.big?1.35:1)});}
   SFX.boss={e:b,state:b.state,phase:b.phase,hp:b.hp,x:b.x,y:b.y};}
  // ③ 층 클리어(봉인문 열림): 결투단 가운데 E10 빛기둥 · 영웅 발밑 E12 · 봉인문 E09 안개
  const open=!!(stage&&stage.exploration&&stage.exploration.towerR1431&&stage.exploration.towerR1431.doorOpen);
@@ -1067,5 +1077,5 @@ function inspect(){return {revision:REV,stats:{...stats},roster:{rev:'R1502-rows
  released:{...released,pending:pending.length},boss3d:bossGroups().some(g=>g.visible),cam:{...CAM,zoom:{factor:S&&S.big?1:TOWER_ZOOM,big:!!(S&&S.big),top:BIG.top,bar:BIG.bar,top1:BIG.top1,shift:BIG.shift||0,measures:BIG.n,applied:Z.raw!==null,raw:Z.raw}},installed,assets:assetState?{glb:assetState.glb,layout:!!assetState.layout}:null};}
 window.__STORYWORLD_TOWER_R1431__=Object.freeze({revision:REV,qaRoster:()=>roster(),enter,advance,exit,state,inspect,ownsWingTransition,ownsRoom,qaBossTop:()=>{try{return measureBig(true);}catch(e){return null;}},unlocked,wing:()=>({registered:wingReg,inside:!!wingApi}),rooms:()=>ALL_ROOMS.map(r=>({id:r.id,family:r.family,variant:r.variant,floors:[...r.floors],name:r.name,note:r.note||null,temp:r.temp,skin:!!r.skin})),roster:()=>roster().map(r=>({...r})),here,qaProbe,qaClear,qaSfx,
  qaForce2d:v=>{force2d=!!v;evalMode();return force2d;},setCamera:o=>{if(o&&typeof o==='object'){if('distance'in o)CAM.distance=o.distance==null?null:+o.distance;if(fin(+o.near))CAM.near=+o.near;if(fin(+o.span)&&+o.span>0)CAM.span=+o.span;}return {...CAM};},setFx:v=>{FX.on=!!v;if(!FX.on)clearFx();return FX.on;},
- pure:Object.freeze({SFX_DEF,SFX_SHOT,SFX_TRAIL,SFX_BODY,SFX_HOLE,sfxFrame,sfxUV,sfxAlpha,sfxShotOf,SFX_URL,bigShift,BIG_SHIFT_MAX,STRUCT,structOf,featuresOf,structBoxes,bigBoss,phTone,ROOMS,VARIANTS,ALL_ROOMS,LAP,variantOf,famOf,atlasAt,VAR_GAIN,STRUCT_VAR,VARIANT_SLOTS,roomOf,assetsOf,skinOf,skinSlot,skinUV,skinColor,SKIN_GAIN,SKIN_CYCLE,SKIN_SLOTS,viewRole,GLB_GAIN,PH_GAIN,GRADE,LIGHT,TOWER_ZOOM,TRANSITION,zoomIn,poolAt,doorGlow,decorOf,DECOR_KINDS,SPEC,NEAR,FADE_SPAN,TRAIL_N,TRAIL_ALPHA,ATLAS_TINT,modules,collisionOf,collisionFromLayout,buildLayout,doorTrigger,nearFade,camDistance,heroFxOffset,classify,uvOf,planeOf,groundQuad,velAngle,projectileRoll,cycleOf,bossIndexOf,scaleOf,atlasOf,rosterOf,releaseTree,dropCommand,exactName,baseName})});
+ pure:Object.freeze({sfxFall,SFX_RING,sfxRingK,sfxHazardGLSL,SFX_DEF,SFX_SHOT,SFX_TRAIL,SFX_BODY,SFX_HOLE,sfxFrame,sfxUV,sfxAlpha,sfxShotOf,SFX_URL,bigShift,BIG_SHIFT_MAX,STRUCT,structOf,featuresOf,structBoxes,bigBoss,phTone,ROOMS,VARIANTS,ALL_ROOMS,LAP,variantOf,famOf,atlasAt,VAR_GAIN,STRUCT_VAR,VARIANT_SLOTS,roomOf,assetsOf,skinOf,skinSlot,skinUV,skinColor,SKIN_GAIN,SKIN_CYCLE,SKIN_SLOTS,viewRole,GLB_GAIN,PH_GAIN,GRADE,LIGHT,TOWER_ZOOM,TRANSITION,zoomIn,poolAt,doorGlow,decorOf,DECOR_KINDS,SPEC,NEAR,FADE_SPAN,TRAIL_N,TRAIL_ALPHA,ATLAS_TINT,modules,collisionOf,collisionFromLayout,buildLayout,doorTrigger,nearFade,camDistance,heroFxOffset,classify,uvOf,planeOf,groundQuad,velAngle,projectileRoll,cycleOf,bossIndexOf,scaleOf,atlasOf,rosterOf,releaseTree,dropCommand,exactName,baseName})});
 })();
