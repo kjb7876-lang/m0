@@ -122,4 +122,11 @@ for(const[m,o]of[['끔',{store:{'storyworld.r2460.firstboss':'off'}}],['자동 �
 // ── 변신의 깃 ── 몸을 가리지 않게 날개 쪽(문지기 뒤, 양옆)에서 바깥으로 흩어진다
 {const f=world().F.pure.moult||(()=>[{x:0,y:0,vx:0,vy:0,s:1}]);let ok1=true,ok2=true,ok3=true,L=0,R=0;for(let k=0;k<50;k++){const l=f();if(l.length>8)ok3=false;for(const b of l){const side=(b.x-b.y)*Math.SQRT1_2,vs=(b.vx-b.vy)*Math.SQRT1_2;if(!(b.x+b.y<-.3&&b.vx+b.vy<=.01))ok1=false;if(!(Math.abs(side)>=.6&&side*vs>0&&Math.abs(vs)>=1.2))ok2=false;if(!(b.s<=.3))ok3=false;side>0?R++:L++;}}
  ok(ok1,'깃은 문지기 뒤에서 나와 앞으로 오지 않는다');ok(ok2&&L===R&&L>0,'양옆으로 고르게, 바깥으로 흩어진다');ok(ok3,'여덟 장 이하, 등장 때의 절반 크기');}
+// ── 끌어당김 ── 구석까지 간 문지기는 국면이 바뀔 때 뿌리가 한가운데로 끌어온다
+{const go=(o,px,py)=>{const w=world(o);w.run(7);w.c.player.x=px;w.c.player.y=py;w.boss.hp=640;const at=[];let far=0,last=null;w.run(3.4,1/60,()=>{if(last)far=Math.max(far,Math.hypot(w.boss.x-last[0],w.boss.y-last[1]));last=[w.boss.x,w.boss.y];if(w.F.inspect().mode==='turn')at.push(last);return true;});return{w,at,far,b:at[at.length-1]};};
+ const off=b=>Math.hypot(b[0]-16,b[1]-13),hero=(r)=>Math.hypot(r.b[0]-r.w.c.player.x,r.b[1]-r.w.c.player.y);
+ let r=go({boss:{x:19.6,y:9.2}},20.4,8.5);ok(off(r.b)<=1,'구석에서 한가운데로 끌려온다('+off(r.b).toFixed(2)+')');ok(r.far<=.35,'순간이동하지 않고 미끄러져 온다('+r.far.toFixed(2)+')');ok(Math.hypot(r.w.boss.homeX-16,r.w.boss.homeY-13)<.01,'돌아갈 자리도 함께 바뀐다');
+ r=go({boss:{x:17,y:13.6}},18.4,15);ok(Math.hypot(r.at[120][0]-r.at[0][0],r.at[120][1]-r.at[0][1])<.05,'가운데 가까이 있으면 그대로');
+ r=go({boss:{x:19.6,y:9.2}},16.1,13.1);ok(hero(r)>=1.35&&off(r.b)<=2.2,'한가운데에 영웅이 서 있으면 겹치지 않고 곁에 선다('+hero(r).toFixed(2)+')');
+ r=go({boss:{x:19.6,y:9.2}},16,13);ok(hero(r)>=1.35&&Number.isFinite(r.b[0]),'영웅이 정확히 한가운데여도 자리가 정해진다');}
 console.log(`R2460 ${n-bad}/${n}`);process.exit(bad?1:0);

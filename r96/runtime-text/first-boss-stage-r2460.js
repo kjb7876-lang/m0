@@ -12,7 +12,7 @@ const rng=s=>()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t
 const wrap=a=>{a=(a+Math.PI)%TAU;return(a<0?a+TAU:a)-Math.PI;};
 
 // ── 셈(그림과 떨어져 검사할 수 있는 것) ──
-const RULE=Object.freeze({turn:[.65,.3],intro:5.4,snap:2.6,again:2.1,see:9.5,turnT:2.7,dead:5.2,hold:5,
+const RULE=Object.freeze({turn:[.65,.3],intro:5.4,snap:2.6,again:2.1,see:9.5,turnT:2.7,haul:Object.freeze({far:2.6,at:.15,over:.75,room:1.5}),dead:5.2,hold:5,
  ult:Object.freeze({lead:1.05,first:1.25,step:.8,live:.24,half:.55,radii:Object.freeze([2.35,3.95,5.55,3.15]),gap:.55,hit:.35,cap:1.4,wait:3.5,late:9}),
  /* R2462 벨 때의 손맛: 이어 벤 다섯 번째(1.5초 안)와 기술에만 깊은 한 칼 */ cut:Object.freeze({chain:5,link:1.5,gap:.07,stop:.07}),
  /* R2463 마지막 버팀: 국면마다 큰 기술을 한 번 보이기 전에는 이 체력 아래로 내려가지 않는다(8초 만에 끝나 셋째 국면의 큰 기술을 못 보던 것). 한 방에 over 넘게 깎는 영웅은 막지 않는다 */ stand:Object.freeze({at:Object.freeze([.305,.305,.1]),over:.35})});
@@ -64,7 +64,7 @@ function tickStage(dt,real){const e=S.e,t=T();S.t+=dt;
  if(S.mode==='intro'){const lead=S.snap-1.2;if(!S.acted&&S.t>=Math.min(lead,S.snap-.05)){S.acted=true;const a=act3('intro');if(a?.marks?.snap>0)S.snap=Math.max(RULE.snap,S.t+a.marks.snap);if(a?.dur>0){S.end=Math.max(S.end,S.t+a.dur-.2);hold(S.end-S.t);}}
   if(!S.snapped&&S.t>=S.snap){S.snapped=true;burst();}
   if(S.t>=S.end)go('fight');return;}
- if(S.mode==='turn'){if(S.t>=RULE.turnT)go('fight');}
+ if(S.mode==='turn'){haul();if(S.t>=RULE.turnT)go('fight');}
  else if(S.mode==='ult'){ultStep();}
  if(S.mode==='fight'){if(n>S.stage&&(S.stage===0||S.stood)){turn(n);return;}
   if(S.stage>0&&!S.stood&&S.braced&&!busy()){rewrap();S.flinch=1;startUlt();return;}
@@ -73,7 +73,12 @@ function tickStage(dt,real){const e=S.e,t=T();S.t+=dt;
 const floorOf=()=>!S||!here()||S.stood&&S.stage>0||!(S.mode==='fight'||S.mode==='turn'||S.mode==='ult')?0:RULE.stand.at[S.stage]*S.e.maxHp;
 /* 체력 from 에서 to 로 깎였을 때 남길 체력 */
 function stand(from,to){const f=floorOf();return !(f>0)||to>=f||from-to>=RULE.stand.over*S.e.maxHp-1e-6?to:(S.braced=true,Math.min(f,from));}
-function turn(n){S.stood=false;S.stage=n;S.braced=S.e.hp<=RULE.stand.at[n]*S.e.maxHp+1e-6;stats.turns++;go('turn');S.weak=false;S.ult=null;hold(RULE.turnT-.3);S.ultAt=T()+RULE.ult.late;/* 기믹이 나오지 않는 때의 늦은 시각 */S.wave=[0,1.4];slowmo(.32,.55);shake(.55);form3(n);act3('form'+n);thump(1);stageSet();turnArt(n);}
+/* 구석까지 간 문지기는 국면이 바뀔 때 뿌리가 한가운데로 끌어온다: 큰 장면이 화면 가운데서 벌어지고, 영웅이 뒤 구석에 갇히지 않는다 */
+function haulTo(){const e=S.e,p=P(),L=LAYOUT;if(Math.hypot(e.x-L.cx,e.y-L.cy)<=RULE.haul.far)return null;let x=L.cx,y=L.cy;const h=p?Math.hypot(x-p.x,y-p.y):9;
+ if(h<RULE.haul.room){const a=h>.05?Math.atan2(y-p.y,x-p.x):Math.atan2(e.y-p.y,e.x-p.x);x=p.x+Math.cos(a)*RULE.haul.room;y=p.y+Math.sin(a)*RULE.haul.room;}
+ return G(()=>blocked(x,y,.35),false)?null:{x0:e.x,y0:e.y,x,y};}
+function haul(){const q=S.haul,e=S.e;if(!q)return;const k=ease((S.t-RULE.haul.at)/RULE.haul.over);S.hx=e.x=q.x0+(q.x-q.x0)*k;S.hy=e.y=q.y0+(q.y-q.y0)*k;if(k>=1){e.homeX=e.x;e.homeY=e.y;S.haul=null;thump(.8);rumble(.6,.5);spray(e.x,.3,e.y,'chip',14,4.5);}}
+function turn(n){S.stood=false;S.stage=n;S.braced=S.e.hp<=RULE.stand.at[n]*S.e.maxHp+1e-6;stats.turns++;go('turn');S.weak=false;S.ult=null;hold(RULE.turnT-.3);S.ultAt=T()+RULE.ult.late;/* 기믹이 나오지 않는 때의 늦은 시각 */S.wave=[0,1.4];slowmo(.32,.55);shake(.55);form3(n);act3('form'+n);thump(1);stageSet();S.haul=haulTo();turnArt(n);}
 function startUlt(){const e=S.e,p=P();S.ultAt=0;S.dealt=0;S.ult=ultPlan(S.stage,S.weak,Math.floor(T()*97)+S.stage*7,Math.atan2(p.y-e.y,p.x-e.x)+.9);S.ultX=e.x;S.ultY=e.y;S.ult.forEach(q=>{q.done=false;q.hit=false;});stats.ults++;go('ult');hold(ultEnd(S.ult));act3('ult',{hold:ultEnd(S.ult)-.4});G(()=>window.__STORYWORLD_BOSS_STAGE_R1641__.announce(e,'번지는 뿌리',T()+RULE.ult.first));thump(.8);}
 function ultStep(){const p=P(),e=S.e;for(const q of S.ult){if(!q.done&&S.t>=q.at){q.done=true;ringArt(q);shake(.3+.12*q.i);thump(.7);rumble(.6,.5);}
   if(!q.hit&&p&&p.hp>0&&ringHit(q,p.x-S.ultX,p.y-S.ultY,S.t)){if(!(p.invincible>0)){q.hit=true;strike(e);}else if(p.invReason==='블링크 회피'){q.hit=true;graze(p);}}}
@@ -159,7 +164,8 @@ function burst(){const e=S.e;rumble(1,1.3);S.wave=[0,1.8];shake(1);thump(1);slow
  for(const r of bind){r.life=r.age+1.5;r.petAt=.35;kick(r,(r.p[0][0]-e.x)*7,6,(r.p[0][2]-e.y)*7);}bind=[];
  ring.forEach((r,i)=>{r.to=1;r.wait=.05+Math.abs(i-5.5)*.055;});spray(e.x,1.5,e.y,'feather',34,4.6);spray(e.x,.8,e.y,'chip',30,6);nameCard();}
 function turnArt(n){const e=S.e;rumble(.9,1.1);for(const r of ring)kick(r,(r.p[3][0]-LAYOUT.cx)*1.6,4.5,(r.p[3][2]-LAYOUT.cy)*1.6);for(const f of moult())if(bits.length<CAP)bits.push({kind:'feather',x:e.x+f.x,h:1.7,y:e.y+f.y,vx:f.vx,vy:f.vy,vh:f.vh,r:Math.random()*TAU,w:(Math.random()-.5)*5,age:0,life:2.2+Math.random()*1.4,s:f.s});spray(e.x,.6,e.y,'ember',24,4);
- const k=9;for(let i=0;i<k;i++){const a=i/k*TAU+n,c=Math.cos(a),s=Math.sin(a);add({p:[V(e.x+c*1.2,-.2,e.y+s*1.2),V(e.x+c*1.5,1.1,e.y+s*1.5),V(e.x+c*2.2,1.7,e.y+s*2.2),V(e.x+c*2.9,.9+(i%3)*.3,e.y+s*2.9)],r0:.2,r1:.03,curl:.8,glow:1,speed:7,wait:.35+i*.02,life:1.7,kind:'spike'});}}
+ const k=9,to=S.haul||e;if(S.haul)for(let i=0;i<4;i++){const q=S.haul,o=(i-1.5)*.45,d=Math.hypot(q.x-q.x0,q.y-q.y0)||1,nx=-(q.y-q.y0)/d*o,ny=(q.x-q.x0)/d*o,at=(u,h,w)=>V(mix(q.x,q.x0,u)+nx*w,h,mix(q.y,q.y0,u)+ny*w);add({p:[at(-.1,-.2,1.6),at(.3,.5+i%2*.3,1.3),at(.7,.9,.8),at(1,1.1,.3)],r0:.16,r1:.05,curl:.2,glow:1,speed:9,wait:i*.02,life:.85,kind:'spike'});}
+ for(let i=0;i<k;i++){const a=i/k*TAU+n,c=Math.cos(a),s=Math.sin(a);add({p:[V(to.x+c*1.2,-.2,to.y+s*1.2),V(to.x+c*1.5,1.1,to.y+s*1.5),V(to.x+c*2.2,1.7,to.y+s*2.2),V(to.x+c*2.9,.9+(i%3)*.3,to.y+s*2.9)],r0:.2,r1:.03,curl:.8,glow:1,speed:7,wait:.35+i*.02,life:1.7,kind:'spike'});}}
 /* 고리 하나가 솟는다: 틈을 뺀 둘레를 따라 뿌리 창이 바깥으로 기울어 뚫고 나온다 */
 function ringArt(q){const gapless=[],n=Math.round(q.r*TAU/(low()?.95:.62)),r=rng(q.i*31+7);for(let i=0;i<n;i++){const a=i/n*TAU+(r()-.5)*.06;if(!inGap({...q,gap:q.gap+.06},a))gapless.push(a);}
  for(const a of gapless){const c=Math.cos(a),s=Math.sin(a),h=1.55+r()*1.15,d=q.r-.25+r()*.5,l=.25+r()*.5,x=S.ultX,y=S.ultY,t=(r()-.5)*.5;add({p:[V(x+c*(d-.15),-.3,y+s*(d-.15)),V(x+c*d,h*.4,y+s*d),V(x+c*(d+l*.5)-s*t,h*.8,y+s*(d+l*.5)+c*t),V(x+c*(d+l)-s*t,h,y+s*(d+l)+c*t)],r0:.2+r()*.1,r1:.015,glow:2.1,speed:11,wait:r()*.05,life:.74+r()*.2,sway:0,kind:'spike'});}
