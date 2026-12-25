@@ -341,8 +341,11 @@ function warm(){try{if(!prefs.on||typeof room!=='object'||!room)return;const ros
 function warmDuel(id,name,zone){try{const D=DATA(),seen=new Set(),zs=[zone,room&&room.id].filter(Boolean).map(String),nm=String(name||'').replace(/^중간보스\s*·\s*/,'');let n=0;
  const put=R=>{if(!R)return;for(const S of Object.values(R.sheets||{})){const p=S&&S.path;if(!p||seen.has(p))continue;seen.add(p);img(p);if(R.phaseDark)img(R.phaseDark+String(p).slice(String(p).lastIndexOf('/')+1));n++;}};
  for(const z of zs){put(D[String(id)+'@'+z]);if(nm)put(byName(D,z,nm));}put(D[String(id)]);if(nm)put(named1452(D,nm));
+ /* R2171: 사몽 단계(sm1006:) 보스의 전용 표는 열쇠가 '@samongboss:' 라 아래 훑기에서 빠져, 문이 열려도 받지 않고 처음 나올 때 옛 그림이 보였다 → entry() 와 같은 차례로 찾는다.
+    이름은 똑같을 때만 — 서로 포함되기만 해도 받던 것은 '총지배인'이 맘몬 둘, '미카엘라'가 악성 사념체, '파란불'이 역주행 목격자 시트까지 받게 했다 */
+ if(nm&&String(id).startsWith('sm1006:'))put(D['@samongboss:'+nm]||D['@samong:'+nm]);
  /* 보스 방 지역·id 를 정확히 모를 때를 위해 같은 이름(표 name)·같은 id 줄기의 표는 전부(몇 장 안 됨) */
- if(nm||id){for(const [k,R] of Object.entries(D)){if(!R||typeof R!=='object'||!R.sheets||k.charAt(0)==='@')continue;if((nm&&R.name&&(nm===R.name||nm.includes(R.name)||R.name.includes(nm)))||(id&&k.split('@')[0]===String(id)))put(R);}}stats.warmedDuel=(stats.warmedDuel||0)+n;return n;}catch(_){return 0;}}
+ if(nm||id){for(const [k,R] of Object.entries(D)){if(!R||typeof R!=='object'||!R.sheets||k.charAt(0)==='@')continue;if((nm&&R.name===nm)||(id&&k.split('@')[0]===String(id)))put(R);}}stats.warmedDuel=(stats.warmedDuel||0)+n;return n;}catch(_){return 0;}}
 if(typeof setInterval==='function')setInterval(warm,400);
 window.__STORYWORLD_MOB_DIR_ART_R1377__=Object.freeze({rev:REV,wants,warmDuel,entryOf:e=>{try{return entry(e);}catch(_){return null;}},deathSheet:e=>{try{return deathOf(entry(e));}catch(_){return null;}},/* R1435b: 표 없는 보스·아직 키를 재는 일반 몹도 맨 바깥 감싸기(R974)가 post 를 부르게 */wants35:e=>{try{return want35(e);}catch(_){return false;}},full:e=>{try{const D=entry(e);return !!(D&&D.full);}catch(_){return false;}},lookOf:id=>{try{return lookOf(id);}catch(_){return null;}},engineLook:id=>{try{return engineLook(id);}catch(_){return null;}},post:(e,cm,st0)=>{try{post(e,cm,st0);blankHost(e,cm,st0);post35(e,cm,st0);dropEngineBody(e,cm,st0);}catch(err){stats.errors++;lastError=String(err?.message||err).slice(0,160);}},
  inspect:()=>({rev:REV,r1435:{on:u35,types:TYPE.size,...s35},installed:!!window.__STORYWORLD_MOVE_DIR_R974__,enemies:Object.keys(DATA()).length,prefs:{...prefs},stats:{...stats},last,lastError}),
