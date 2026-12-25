@@ -461,17 +461,17 @@ root.BOSS_FX_R1590.fire=fire;
 (function(root){
 'use strict';
 const VS='attribute float aA;attribute float aB;varying vec2 vU;varying float vA;varying float vB;void main(){vU=uv;vA=aA;vB=aB;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}';
-const FS=`varying vec2 vU;varying float vA;varying float vB;uniform sampler2D map;uniform vec4 uR;uniform vec3 uDye;
+const FS=`varying vec2 vU;varying float vA;varying float vB;uniform sampler2D map;uniform vec4 uR;uniform vec3 uDye;uniform vec3 uTi;uniform vec3 uTw;uniform float uAd;
 void main(){vec4 t=texture2D(map,mix(uR.xy,uR.zw,vU));vec2 d=vU-.5;float r=length(d)*2.;float a=smoothstep(.10,.60,t.a)*vA*smoothstep(1.02,.86,r);
-if(a<.004)discard;float l9=dot(t.rgb,vec3(.36,.46,.18));vec3 c=mix(t.rgb*vec3(1.30,1.10,.82)*(1.+vB),vec3(1.,.82,.46)*(.55+1.1*l9)*(1.+vB),.6)*uDye;/* 게임의 한지빛 거르개를 지나도 금빛으로 남게 */gl_FragColor=vec4(min(c,vec3(1.)),a);
+if(a<.004)discard;float l9=dot(t.rgb,vec3(.36,.46,.18));vec3 c=mix(t.rgb*uTw*(1.+vB),uTi*(.55+1.1*l9)*(1.+vB),.6)*uDye;/* 게임의 한지빛 거르개를 지나도 금빛으로 남게(보랏빛 수정처럼 다른 빛이면 모델의 suns.tint) */gl_FragColor=vec4(min(c,vec3(1.)),a);
 #ifdef ENC9
 gl_FragColor.rgb=mix(gl_FragColor.rgb*12.92,1.055*pow(max(gl_FragColor.rgb,vec3(0.)),vec3(.41666))-.055,step(.0031308,gl_FragColor.rgb));
 #endif
 #include <colorspace_fragment>
-gl_FragColor.rgb*=gl_FragColor.a;}`;
+gl_FragColor.rgb*=gl_FragColor.a;gl_FragColor.a*=1.-uAd;/* 다른 빛(tint)은 반쯤 더하기로 섞어 바탕이 비친다 */}`;
 function light(T,A,X,map,o={}){const D=X.suns;if(!D)return null;const N=8,idx=[];for(let i=0;i<N;i++){const a=i*4;idx.push(a,a+2,a+1,a+1,a+2,a+3);}
  const g=new T.BufferGeometry(),P=new T.BufferAttribute(new Float32Array(N*12),3),K=new T.BufferAttribute(new Float32Array(N*4),1),B=new T.BufferAttribute(new Float32Array(N*4),1),U=new Float32Array(N*8);for(const a of [P,K,B])a.setUsage(T.DynamicDrawUsage);for(let i=0;i<N;i++)U.set([0,0,1,0,0,1,1,1],i*8);g.setAttribute('position',P);g.setAttribute('uv',new T.BufferAttribute(U,2));g.setAttribute('aA',K);g.setAttribute('aB',B);g.setIndex(idx);
- const mt=new T.ShaderMaterial({vertexShader:VS,fragmentShader:FS,uniforms:{map:{value:map},uR:{value:new T.Vector4(...D.uv)},uDye:{value:new T.Vector3(1,1,1)}},transparent:true,depthTest:true,depthWrite:false,side:T.DoubleSide,blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneMinusSrcAlphaFactor,blendEquation:T.AddEquation,toneMapped:false});if(o.enc)mt.defines={ENC9:1};
+ const mt=new T.ShaderMaterial({vertexShader:VS,fragmentShader:FS,uniforms:{map:{value:map},uR:{value:new T.Vector4(...D.uv)},uDye:{value:new T.Vector3(1,1,1)},uTi:{value:new T.Vector3(...(D.tint||[1,.82,.46]))},uTw:{value:D.tint?new T.Vector3(1.1,1.1,1.1):new T.Vector3(1.3,1.1,.82)},uAd:{value:D.tint?.6:0}},transparent:true,depthTest:true,depthWrite:false,side:T.DoubleSide,blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneMinusSrcAlphaFactor,blendEquation:T.AddEquation,toneMapped:false});if(o.enc)mt.defines={ENC9:1};
  const m=new T.Mesh(g,mt);m.frustumCulled=false;m.renderOrder=5;m.visible=false;const live=[],v=new T.Vector3(),rt=new T.Vector3(),up=new T.Vector3(),vw=new T.Vector3();let clip=null,pt=-1,done=0,hot=0;
  const ez=x=>1-Math.pow(1-Math.max(0,Math.min(1,x)),3);
  return {mesh:m,live,reset(){live.length=0;clip=null;hot=0;},get hot(){return hot;},
