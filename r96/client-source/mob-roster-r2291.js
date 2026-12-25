@@ -67,7 +67,7 @@ snow:{c:'#86a3b8',k:.7,b:1.26,t:1.02},ink:{c:'#54476a',k:.52,b:.8,t:1.08},soot:{
 abyss:{c:'#3c7270',k:.65,b:1.05,t:1.06},blood:{c:'#8a2f36',k:.58,b:1.12,t:1.08},
 moss:{c:'#66764a',k:.5,b:.92,t:1.04},ivory:{c:'#c2b08a',k:.52,b:1,t:1.03},silver:{c:'#8aa0b8',k:.7,b:1.04,t:1.08},bone:{c:'#d9d6ce',k:.92,b:2,t:.92},gold:{c:'#bd9336',k:.56,b:1.16,t:1.06},
 news:{c:'#87806f',k:.72,b:.86,t:1.12},bronze:{c:'#9a6a34',k:.56,b:1.14,t:1.06},steel:{c:'#8597a8',k:.8,b:1.62,t:1.08},crimson:{c:'#863c36',k:.52,b:.88,t:1.06},pulse:{c:'#4a7596',k:.52,b:1,t:1.05},
-verdigris:{c:'#54796c',k:.55,b:.94,t:1.04},venom:{c:'#5f8a34',k:.74,b:1.04,t:1.05},violet:{c:'#64508a',k:.62,b:.84,t:1.08},rust:{c:'#96522c',k:.62,b:.98,t:1.06},amber:{c:'#b3803f',k:.5,b:1,t:1.05},
+verdigris:{c:'#54796c',k:.55,b:.94,t:1.04},venom:{c:'#5c8a38',k:.62,b:1.04,t:1.05},violet:{c:'#64508a',k:.62,b:.84,t:1.08},rust:{c:'#96522c',k:.62,b:.98,t:1.06},amber:{c:'#b3803f',k:.5,b:1,t:1.05},
 seal:{c:'#983c34',k:.58,b:.92,t:1.06},khaki:{c:'#80703c',k:.72,b:.98,t:1.05},paper:{c:'#b98f45',k:.62,b:1.2,t:1.02},furnace:{c:'#b85c30',k:.5,b:.96,t:1.08},iron:{c:'#56657c',k:.74,b:1.18,t:1.1},linen:{c:'#cfc7b6',k:.66,b:1.75,t:1},scrap:{c:'#7d3d2a',k:.74,b:.86,t:1.1},medal:{c:'#cf9f2e',k:.78,b:1.2,t:1.06},mirror:{c:'#90a9b5',k:.72,b:1.38,t:1.06},brass:{c:'#a88448',k:.55,b:.96,t:1.05}});
 const SUF=/(?:\s*·\s*짙은 형상|\s+(?:\d+|증원|후속 증원|우두머리|추격대))+$/,PRE=/^(?:중간보스|출현 둥지|지역 수호자)\s*·\s*/;
 const major=e=>!!(e.boss||e.midboss||e.persona||e.hero||e.r600Boss||e.r170Tower||e.r75Tower||e.r251Circle||PRE.test(String(e.name||'')));
