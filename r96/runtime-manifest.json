@@ -99054,8 +99054,8 @@
     },
     {
       "path": "self-growth-r2530.js",
-      "bytes": 38814,
-      "sha256": "3dd0064e9b734dac8d5d84c4ab45b5c6619a13c69df339b0e1140f8abb79b58f"
+      "bytes": 39335,
+      "sha256": "2338b8f1ed53f08ad0745737a4437de01e230b463dd1aa95adae997540b376a6"
     },
     {
       "path": "self-recovery-r2100.js",
@@ -99919,7 +99919,7 @@
     }
   ],
   "fileCount": 19983,
-  "totalBytes": 2816652543,
+  "totalBytes": 2816653064,
   "webHTMLSha256": "af9e3bc5c1efd71f8f9c7bdfc84510ff306406e8d2bcaa89fe7865012539bfc6",
   "largest": [
     {
