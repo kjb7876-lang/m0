@@ -122,7 +122,7 @@ function pose(A,x){const K=body(),X=acts(),{act,cut}=choose(A.mem,x.s,x.now);let
  const L=A.mem.cut;if(L&&!act&&x.now-L.at<CHAIN){const move=after(L);if(!A.next||A.next.move!==move)A.next={on:true,move,ready:K.poise(move)};next=A.next;}
  A.act=act;A.cut=cut;const ax=A.live===undefined?BACK:eyeAxis(x.yaw),R=A.M.core.step({now:x.now,push:null,skid:x.skid||null,kick:x.kick||null,later:null,root:x.root,yaw:x.yaw,turned:x.turned,act:a,rest:!!A.acted&&!a,cut:c,next,aim:x.aim,calm:false,view:ax,clear:clearOf(ax)});A.acted=!!a;return R;}
 // 맞았을 때(R1589): 탑은 등 뒤에서 보므로 뒤로만 젖혀지면 거의 안 보인다 → 맞은 어깨가 돌아가며 그쪽으로 기울고, 고개가 꺾이고, 칼 든 팔이 휘둘린다
-const REEL={reel:1.17,turn:1.25,roll:.55,arm:3};
+const REEL={reel:1.17,back:.7,turn:1.25,roll:.72,bias:-.2,arm:3};// bias: 카메라가 오른쪽 어깨 뒤에 있어, 오른쪽으로 기울 때는 덜 기울어 보인다
 // 갑자기 튀어 나가고 멈출 때 몸이 받는 관성(m/초): 발은 자리를 지키고 몸통이 뒤처졌다 앞으로 쏠린다
 const JOLT={go:-2.6,stop:4.6,most:4.3};
 const clockOf=A=>(+A.a.mixer.time||0)+A.lead;

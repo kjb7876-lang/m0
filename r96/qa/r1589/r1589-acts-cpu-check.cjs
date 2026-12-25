@@ -13,10 +13,10 @@ const hid=(f,p,skip)=>CAP.some(([a,b,r],i)=>{if(i===skip)return false;for(let u=
 const seen=f=>{const P=[-.12,-.08,-.04,0,.04,.08].map(k=>[add(f.J.grip,mul(f.dir,k)),5]);P.push([f.J.Weapon_SocketHand_R,5],[f.J.Weapon_SocketHand_L,3],[f.mouth,3]);return P.filter(([p,s])=>!hid(f,p,s)).length/P.length;};
 const avg=(F,g)=>F.reduce((s,f)=>s+g(f),0)/F.length,win=(F,a,b)=>F.filter(f=>f.u>=a-1e-6&&f.u<=b+1e-6);
 (async()=>{
- if(!only||only==='칼집')for(const [k,nm,a,b,sec] of [['e','E',.43,.60,1.2],['r','R',1.25,1.40,2.2]]){
+ if(!only||only==='칼집')for(const [k,nm,a,b,sec,w] of [['e','E',.43,.60,1.2,.51],['r','R',1.25,1.40,2.2,1.25]]){/* a~b = 칼이 칼집에 들어가 있는 동안, w = 다 튼 때. E 는 쓴 지 .45초까지 적을 똑바로 봐야 해서(r1585 A) 그 뒤에 튼다 */
   const plain=await shoot(sec,k,45),own=f=>{const g=plain.find(q=>Math.abs(q.u-f.u)<1e-6);return wrap(g.face-45);}; // 틀 까닭이 없는 쪽(화면 앞)을 볼 때 같은 순간의 몸
   for(const [deg,least] of [[135,.5],[120,.65]]){const F=await shoot(sec,k,deg),W=win(F,a,b),s=avg(W,seen);ok(s>=least,`${nm} 화면 오른쪽(${deg}도)을 보고 꽂을 때 두 손·칼자루·칼집 입구가 절반 넘게 보임 [보이는 몫, 가장 작아야 할 값]`,[r2(s),least]);
-   const by=W.map(f=>wrap(f.face-deg-own(f)));ok(min(by)>-36&&Math.max(...by)<-24,`${nm} ${deg}도: 꽂는 동안 몸이 카메라 쪽으로 24~36도 열림`,[r1(min(by)),r1(Math.max(...by))]);
+   const by=win(F,w,b).map(f=>wrap(f.face-deg-own(f)));ok(min(by)>-36&&Math.max(...by)<-24,`${nm} ${deg}도: 꽂는 동안 몸이 카메라 쪽으로 24~36도 열림`,[r1(min(by)),r1(Math.max(...by))]);
    let turn=0;for(let i=1;i<F.length;i++)if(F[i].u>.30&&(k==='e'||F[i].u>1.38))turn=Math.max(turn,Math.abs(wrap(F[i].face-F[i-1].face))*HZ);ok(turn<560,`${nm} ${deg}도: 틀고 되돌리는 빠르기가 1초에 560도 안`,Math.round(turn));}
   const end=[];for(const deg of [135,120])for(const f of await shoot(sec,k,deg))if(k==='e'?f.u>.90&&f.u<1.0:f.u>1.505&&f.u<1.58)end.push(Math.abs(wrap(f.face-deg)));ok(Math.max(...end)<1.5,k==='r'?'R 마지막 종섬이 닿을 때는 다시 적을 똑바로 봄(1.5도 안)':'E 가 끝날 때는 다시 적을 똑바로 봄(1.5도 안)',r2(Math.max(...end)));
   const other=[];for(const deg of [90,180,-135,0,-45]){const W=win(await shoot(sec,k,deg),a,b);other.push([deg,r2(Math.max(...W.map(f=>Math.abs(wrap(f.face-deg-own(f))))))]);}

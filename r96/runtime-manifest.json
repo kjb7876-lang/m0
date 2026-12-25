@@ -35654,8 +35654,8 @@
     },
     {
       "path": "assets/r1600/gunner-3d.glb",
-      "bytes": 1247880,
-      "sha256": "5b90aa57426dc59c6a571df7932bc81240f60260de72f83ea186c9c2e7956417"
+      "bytes": 1246748,
+      "sha256": "92c22832c8d6cffcfef83dbdaba8695d62187c8ad4cf76139a25aac6351a8f3c"
     },
     {
       "path": "assets/r1600/gunner-flash.webp",
@@ -85213,6 +85213,11 @@
       "sha256": "4d60d1089285a7ecb4564f023040b7dedf08002dac5fd4a8b9f00123da21a32b"
     },
     {
+      "path": "assets/r945/hwando-ink-moon.webp",
+      "bytes": 154252,
+      "sha256": "57c9bf4f538beba5b014eb3ca7203f7006870e56ebc9d4f319e9a1f79f40b757"
+    },
+    {
       "path": "assets/r945/hwando-ink-sweep.webp",
       "bytes": 110830,
       "sha256": "05559ba6cc4431426b7b1a5f8fffffbbccc3b11a5ca52d14850ac0d7bbfa1361"
@@ -97129,8 +97134,8 @@
     },
     {
       "path": "hero-look-r1600.js",
-      "bytes": 67038,
-      "sha256": "ac4e3d8fb3eb4abba8c7afe4d1d3c4e55b04279add00a62df22d167d9282baa3"
+      "bytes": 67494,
+      "sha256": "b9250a78914ef9a9d9a5d837108dcd200e2a66146ad440b037bb74bb9635e687"
     },
     {
       "path": "hero-motion-r1600.js",
@@ -97164,8 +97169,8 @@
     },
     {
       "path": "hero-rig-r1600.js",
-      "bytes": 127483,
-      "sha256": "1251cf282cb3a05b4fd7ce0b0c7dfb8cdbad1ec7705c1f820a2a7a013d8db21e"
+      "bytes": 127755,
+      "sha256": "015afb97dfff9c9b11eaba45bae53ed6111cbd0763642c9563effc4f46204f1e"
     },
     {
       "path": "hero-row-r1106.js",
@@ -97399,13 +97404,13 @@
     },
     {
       "path": "hwando-acts-r1585.js",
-      "bytes": 26652,
-      "sha256": "234b465005bb3802332e34b61899462b94e25a820ccc84cad706ec133766b166"
+      "bytes": 30320,
+      "sha256": "9d5c4e1c44e8558531053b92472e12ef33aff2d5170eb191b526e6f2b1d2c892"
     },
     {
       "path": "hwando-arc-follow-3d-r1353.js",
-      "bytes": 15168,
-      "sha256": "18b2d856cd3c1d0e7bbde74a23f202658d496e02617dde9ded37909929921d82"
+      "bytes": 23531,
+      "sha256": "ddbdeed1712c5ef6cefdc3e8c77462e5987d64ff11f7e12449fa6b9a94f7eafc"
     },
     {
       "path": "hwando-arc-r349.js",
@@ -97419,13 +97424,13 @@
     },
     {
       "path": "hwando-body-r1583.js",
-      "bytes": 33900,
-      "sha256": "bc7b029af26de49fb90609a15ec5742080bba5cbd68e5b200b2a1fe39d525383"
+      "bytes": 34179,
+      "sha256": "d352bd3b36493fa29ca85051a1a2d566359610adc276388d1d635a18bb9aa2a6"
     },
     {
       "path": "hwando-chain-r590.js",
-      "bytes": 28760,
-      "sha256": "2281211168a1d97a882c4696da76a6bc0dc07b75c2b6f77491982fe189b35e92"
+      "bytes": 31709,
+      "sha256": "e7e99cdbeb254650535ea0d1a6770be41ca7d952a1118a375dca899ba9519e9d"
     },
     {
       "path": "hwando-fall-video-r617.js",
@@ -97439,8 +97444,8 @@
     },
     {
       "path": "hwando-ink-r945.js",
-      "bytes": 48826,
-      "sha256": "7fb0a6f5812cce1dfdfaa00942020620a3bb4cdf8182d67003e684533d6f34bd"
+      "bytes": 51022,
+      "sha256": "894cd95e65df69c88c42cb2373d8ad6d86bf911786bf58f63e0451b55a09cd0e"
     },
     {
       "path": "hwando-ink-trace-r1034.js",
@@ -97449,8 +97454,8 @@
     },
     {
       "path": "hwando-motion-r1581.js",
-      "bytes": 118998,
-      "sha256": "ef20214cc10c14a436ba1850c898cc249ebfafdd20f3f85a94ceaf18882dd54c"
+      "bytes": 119418,
+      "sha256": "44bde16b618b113120ba39f961e30316232a3f1ea91aa175ccb7bb1b8ac521f3"
     },
     {
       "path": "hwando-r242.js",
@@ -97479,8 +97484,8 @@
     },
     {
       "path": "hwando-tower-r1586.js",
-      "bytes": 26000,
-      "sha256": "bbc2e32cfa378b8b641dec7c6de89088a9206756ddc360f750d1c4645da36e31"
+      "bytes": 26627,
+      "sha256": "ff75aaa63b73bb4db53008d4d1ac1c870195210e4c2f44acb262330f15f49c99"
     },
     {
       "path": "hwando-w-cross-r348.js",
@@ -98524,8 +98529,8 @@
     },
     {
       "path": "press-pattern-r1672.js",
-      "bytes": 43248,
-      "sha256": "40a5c73b81e91f058130c06be8679b27db1f8b0ae2ab1c22dd99ddcb73044148"
+      "bytes": 43501,
+      "sha256": "0bca02d8c1282c0b53c15c776db053839080cc259cd5f5ae1f4d4f02d6be3bcd"
     },
     {
       "path": "projectile-sheets-r912.js",
@@ -99574,8 +99579,8 @@
     },
     {
       "path": "ui-craft-r2293.js",
-      "bytes": 52522,
-      "sha256": "f4af3cf1016b8d4ad32a9f322e6fda03a88c192ff3331b30d4d3abe104d3516c"
+      "bytes": 52534,
+      "sha256": "0242d0b483a27063480f7315e59553897daab314ce6a58fa986560187fefa9d9"
     },
     {
       "path": "ui-hanji-r1086.js",
@@ -99833,8 +99838,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 19966,
-  "totalBytes": 2807667444,
+  "fileCount": 19967,
+  "totalBytes": 2807840059,
   "webHTMLSha256": "1d36892645111d30f15048712932f9aacd3b17a3c07c33c2a984a2df1216d9f1",
   "largest": [
     {

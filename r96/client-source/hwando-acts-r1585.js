@@ -65,7 +65,7 @@ const ACTS={
 // 유영보 둘째 판: 뛴 자리 가까이에 보스가 있으면 게임이 .46초부터 .07초마다 일곱 번 벤다(R975) → 몸을 보스 쪽으로 돌려 좌우로 일곱 번, 끝은 두 손으로 내려친다
 const E7_CUTS=[['sweep',.483,1.486,57.5],['backsweep',.542,1.275,52.2],['sweep',.632,1.259,30.8],['backsweep',.697,1.503,52.3],['sweep',.764,1.1,40.1],['backsweep',.832,1.508,63.7]];
 // 첫 획의 준비: 뽑아 벤 칼을 팔을 뻗은 채 옆으로 눕혀 들고 .12초를 기다렸다 → 칼끝을 뒤로 젖혀 오른 어깨에 메듯 감는다
-const DRAWN={to:.405,pace:34,keys:keys([.30,{pel:[-.03,.095,-.07],p:[-24,4,-3],c:[-46,9,-5],h:[-7,4,-1],at:[-.32,-.1,.14],dir:[-.62,.45,-.64],spine:[-.73,-.63,.26],pole:[-.5,-.8,-.2],hand:[.08,-.38,.04]}],[.405,{}])};
+const DRAWN={to:.395,pace:34,keys:keys([.30,{pel:[-.02,.112,-.025],p:[-24,4,-3],c:[-46,9,-5],h:[-7,4,-1],at:[-.24,-.12,.22],dir:[-.62,.45,-.64],spine:[-.73,-.63,.26],pole:[-.5,-.8,-.2],hand:[.08,-.38,.04]}],[.395,{}])};
 ACTS.e7={...ACTS.e,lock:.96,len:1.42,phases:[...ACTS.e.phases.slice(0,2),DRAWN,...E7_CUTS.map(([cut,at,rate,pace])=>({cut,at,rate,pace,pel:[0,.03,.02]})),{cut:'chop',at:.915,rate:1.259,pace:32.3,stay:.06,hold:.15,pel:[0,.03,.04]},
   {to:1.42,pace:12,keys:keys([1.125,CHOPPED],[1.193,{pel:[0,.107,.08],p:[6,7.5,0],c:[1,20,1],h:[.5,9.6,0],at:[.161,-.274,.568],dir:[-.125,.737,1.282],spine:[-.124,1.555,1.44],pole:[.158,-.916,.095],hand:[0,-.34,.22],grab:0,pair:.5},1],[1.42,GUARD])}],
  feet:[...ACTS.e.feet.slice(0,3),{k:'L',t0:.219,t1:.291,x:.059,z:.041,yaw:31,h:.05,lead:.56},{k:'R',t0:.323,t1:.433,x:-.072,z:.198,yaw:-21,h:.05,lead:.59},{k:'L',t0:.436,t1:.525,x:.143,z:-.078,yaw:26,h:.04},{k:'L',t0:.595,t1:.70,x:.156,z:-.002,yaw:29,h:.03},{k:'R',t0:.789,t1:.949,x:-.234,z:.608,yaw:-7,h:.08},{k:'L',t0:.847,t1:.941,x:.156,z:-.208,yaw:49,h:.03},{k:'L',t0:1.123,t1:1.234,x:.22,z:-.15,yaw:38,h:.03},{k:'R',t0:1.253,t1:1.375,x:-.12,z:.25,yaw:-3,h:.055}]};
@@ -95,7 +95,7 @@ const aimYaw=()=>{const v=G(()=>storyAim22(),NaN);return fin(v)?Math.atan2(Math.
 
 // ── 지금 기술 ──
 /* 칼집에 꽂는 동안의 몸 열기: 화면 오른쪽을 보면 왼 허리의 칼집이 등 뒤로 숨어, 칼을 넣는 두 손이 아무것도 보이지 않았다(여덟에 하나 보임) → 그동안만 몸을 카메라 쪽으로 튼다. [때 넷: 틀기 시작, 다 틂, 되돌리기 시작, 다 되돌림] */
-const OPEN={by:30*D,to:130*D,e:[.33,.43,.64,.86],r:[1.14,1.25,1.41,1.50]},open=(n,t,yaw)=>{const w=OPEN[n];return w?-OPEN.by*(1-smooth(20*D,38*D,Math.abs(wrap(yaw-OPEN.to))))*smooth(w[0],w[1],t)*(1-smooth(w[2],w[3],t)):0;};
+const OPEN={by:30*D,to:130*D,e:[.41,.51,.64,.86],r:[1.14,1.25,1.41,1.50]},open=(n,t,yaw)=>{const w=OPEN[n];return w?-OPEN.by*(1-smooth(20*D,38*D,Math.abs(wrap(yaw-OPEN.to))))*smooth(w[0],w[1],t)*(1-smooth(w[2],w[3],t)):0;};
 const TURN=(a,n)=>.075+({e:.055,f:.11}[n]??.185)*smooth(PI*.28,PI*.85,Math.abs(a)),LAG=(a,n)=>n==='e'||n==='f'?0:.08*smooth(PI*.5,PI*.85,Math.abs(a)),/* 등 뒤로 크게 돌아설 때만 돌기가 더 걸리고 칼도 그만큼 늦게 나간다. 유영보는 뛰기 전에 돌아야 해서 빠르다 */BOSS_TURN=.30,LEAP=1.2;let M=memory(),act=null,seq=0,was=null,slide=null,down=false,rest=null;/* rest = 기술이 끝난 뒤에도 보고 있는 쪽. 게임이 정한 몸 방향과 60° 넘게 다를 때만(유영보로 지나친 보스를 돌아보고 벤 뒤 등을 보이지 않게) */
 // 몸의 시계: 게임 시간. 쓰러지면 게임이 시간을 멈추므로 그동안 흐른 실제 시간을 더해 간다(되살아난 뒤에도 더한 만큼은 그대로 두어 거꾸로 가지 않는다)
 let extra=0,real=NaN,gone=NaN;const clock=()=>{const g=G(()=>time,NaN),r=G(()=>performance.now()/1000,NaN),p=G(()=>player,null);if(p&&p.hero==='hwando'&&!(p.hp>0)&&g===gone&&r>real)extra+=Math.min(.1,r-real);real=r;gone=g;return g+extra;};

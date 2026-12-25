@@ -14,6 +14,7 @@
 const host=typeof window==='undefined'?globalThis:window;
 if(host.__STORYWORLD_HERO_RIG_R1600__)return;
 const DEG=Math.PI/180,{abs,min,max,sin,cos,exp,sqrt,hypot,PI}=Math;
+/* 거듭제곱은 로그와 지수로 셈한다: Math.pow 와 ** 는 브라우저 판마다 맨 끝자리가 달라서, 천이 그 차이를 반 초 만에 몇 cm 로 키워 같은 장면에서도 자락이 다르게 접혔다 */const pow=(x,a)=>x>0?exp(a*Math.log(x)):0;
 const clamp=(v,a,b)=>v<a?a:v>b?b:v,ease=x=>{x=clamp(x,0,1);return x*x*x*(x*(6*x-15)+10);};
 const sstep=(a,b,x)=>{x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x);};
 const wrap=a=>{a=(a+PI)%(2*PI);return a<0?a+PI:a-PI;};
@@ -130,7 +131,7 @@ function create(def,m,opt={}){
  // 몸째 도는 동작(TURN)을 하며 걸을 때: 도는 골반에 매달린 두 발이 차례로 땅을 딛는다. 발이 도는 쪽 옆을 지나는 동안은 원을 도는 빠르기가 몸이 가는 빠르기와 거의 같아, 땅에 붙인 채로 몸이 지나가면 된다
  const TW={on:false,w:0,y:0,d:0,r:.30,lift:.13,arc:72*DEG,out:35*DEG,sec:.10};for(const f of feet){f.knee=new Float64Array(3);rot(tv,0,G0Q,f.thigh*4,[1,0,0],0);axq(tq,0,0,1,0,(f.n?-1:1)*TW.out);rot(tv,3,tq,0,tv,0);rotc(f.knee,0,G0Q,pelvis*4,tv,3);}
  function twirl(dir,dt){const go=Math.atan2(R.ix,R.iz)-R.yaw,px=GP[pelvis*3],pz=GP[pelvis*3+2],y=TW.y;
-  for(const f of feet){const a=y+(f.n?-PI/2:PI/2),e=wrap(a-go-dir*PI/2),u=clamp((abs(e)-TW.arc)/(PI-TW.arc),0,1);f.want=abs(e)<TW.arc;if(f.skip&&dir*e<TW.arc-40*DEG&&hypot(f.o[0],f.o[2])<max(.12,R.inst*dt))f.skip=false;/* 너무 일찍 뗀 발도 아직 디딜 때가 남았으면 다시 딛는다 */f.T[0]=px+sin(a)*TW.r;f.T[2]=pz+cos(a)*TW.r;f.T[1]=TW.lift*sin(PI*min(1,u*1.15)**.8);f.Ty=y;}}
+  for(const f of feet){const a=y+(f.n?-PI/2:PI/2),e=wrap(a-go-dir*PI/2),u=clamp((abs(e)-TW.arc)/(PI-TW.arc),0,1);f.want=abs(e)<TW.arc;if(f.skip&&dir*e<TW.arc-40*DEG&&hypot(f.o[0],f.o[2])<max(.12,R.inst*dt))f.skip=false;/* 너무 일찍 뗀 발도 아직 디딜 때가 남았으면 다시 딛는다 */f.T[0]=px+sin(a)*TW.r;f.T[2]=pz+cos(a)*TW.r;f.T[1]=TW.lift*sin(PI*pow(min(1,u*1.15),.8));f.Ty=y;}}
  // 이 발이 다시 땅에 닿을 때까지(초, 길어야 .06): 닿기 직전에는 띄우지 않는다
  const U2=newPose(),lands=(f,dt)=>{if(S.kind==='run'||S.layered){const L=strides(),w=L[Math.floor(S.runT/m.clips.run.T*L.length)%L.length].wait[f.n];return w>0||f.want?w:.06;/* 막 떼는 발 */}for(let t=.012;t<.06;t+=.012)if(poseAt(U2,t).c[f.n]===1)return t;return .06;};
  const GAIT={run:false/* 앞 장면에 달리던 다리였나 */,pick:false/* 이번 장면에 걸음을 새로 골랐나 */};
@@ -531,7 +532,7 @@ function create(def,m,opt={}){
   R.kx=R.kz=0;R.px=R.x;R.py=R.y;R.pz=R.z;const mx=I.x-R.x,mz=I.z-R.z,dist=hypot(mx,mz);R.jump=dist>.55&&(dt<=0||dist/max(dt,1/240)>22);R.x=I.x;R.y=I.y||0;R.z=I.z;R.yv=dt>0&&!R.jump?wrap(I.yaw-R.yaw)/dt:0;R.yaw=I.yaw;R.turn=I.turn||0;/* 몸이 도는 빠르기(임계 감쇠 용수철). 없으면 초당 9배로 다가간다 */
   let kx=0,kz=0;if(dt>0){const vx=R.jump?R.ix:mx/dt,vz=R.jump?R.iz:mz/dt,a=1-exp(-dt/.045),b=1-exp(-dt/.20);kx=R.ix-vx;kz=R.iz-vz;R.kx=kx*.65;R.kz=kz*.65;{const n=hypot(vx,vz);R.veer=!R.jump&&n>1.6&&R.inst>1.6&&R.ix*vx+R.iz*vz<VEER*n*R.inst;}R.ix=vx;R.iz=vz;R.inst=hypot(vx,vz);R.vx+=(vx-R.vx)*a;R.vz+=(vz-R.vz)*a;R.pace+=(R.inst-R.pace)*a;/* 빠르기만 따로 고른다: 방향을 꺾는 동안 속도(vx,vz)는 0 을 지나지만 몸은 느려지지 않는다 */R.sx+=(vx-R.sx)*b;R.sz+=(vz-R.sz)*b;}
   R.speed=hypot(R.vx,R.vz);const c=cos(R.yaw),s=sin(R.yaw),ax=R.vx-R.sx,az=R.vz-R.sz,fw=s*ax+c*az,sd=c*ax-s*az;
-  S.legT=I.moving||I.stride?(S.legT??0)+dt:0;const v0=max(R.speed,.76*R.pace),v=clamp((v0+(S.legT>0?max(0,R.inst-v0)*clamp((.24-S.legT)/.12,0,1):0)/* 떠나는 처음에는 몸이 벌써 제 빠르기다. 그 뒤로는 고른 빠르기로 천천히 넘긴다(한 장면에 바꾸면 보폭이 뛰어 두 발이 튄다) */)/m.speed,.25,1.6);S.runRate=S.kind==='run'&&S.since<.1?1:clamp(v>=1?v:Math.pow(v,.55),.62,1.35);S.stride=clamp(v/S.runRate,.35,1.05);
+  S.legT=I.moving||I.stride?(S.legT??0)+dt:0;const v0=max(R.speed,.76*R.pace),v=clamp((v0+(S.legT>0?max(0,R.inst-v0)*clamp((.24-S.legT)/.12,0,1):0)/* 떠나는 처음에는 몸이 벌써 제 빠르기다. 그 뒤로는 고른 빠르기로 천천히 넘긴다(한 장면에 바꾸면 보폭이 뛰어 두 발이 튄다) */)/m.speed,.25,1.6);S.runRate=S.kind==='run'&&S.since<.1?1:clamp(v>=1?v:pow(v,.55),.62,1.35);S.stride=clamp(v/S.runRate,.35,1.05);
   if(dt>0||cut){const ran=S.kind==='run'||S.layered;graph(dt,I);if(dt>0)S.runT=(S.runT+dt*S.runRate)%m.clips.run.T;if(cut){takeOffset(dt);stats.cuts++;S.legs=max(S.legs,.25);S.arms=ARMS.t;if(snap)decay(dt);}else decay(dt);snap=false;
    if(hypot(kx,kz)>1.2){/* 몸에는 관성이 있다: 갑자기 서거나 떠나면 골반이 조금 늦게 따라온다 */const q=opt.carry??.55;off.u[0]+=(c*kx-s*kz)*q;off.u[2]+=(s*kx+c*kz)*q;if(ran&&hypot(kx,kz)>2.5&&!R.jump&&(S.kind==='idle'||S.kind==='guard')){S.halt=true;off.u[1]-=BRACE.sink*Math.E*2*Math.LN2/hl;/* 무릎을 굽혀 버틴다 */}}}
   blendIn(poseAt(P,0),off);
