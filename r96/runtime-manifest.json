@@ -36919,8 +36919,8 @@
     },
     {
       "path": "assets/r1620/decal/xb_scriptring.webp",
-      "bytes": 273504,
-      "sha256": "9b3498d22363dae53a3cef14241c88fbf62993be95fbd6acfcaa91ab724d61ef"
+      "bytes": 356338,
+      "sha256": "fafec7cd1361113a8e26d5ff09754e935088eb7f2ab3fdf304e50086435ec0f0"
     },
     {
       "path": "assets/r1620/decal/xb_sixstroke0.webp",
@@ -95899,7 +95899,7 @@
     }
   ],
   "fileCount": 19179,
-  "totalBytes": 2577671916,
+  "totalBytes": 2577754750,
   "webHTMLSha256": "023e868eed13c35e6c06f75580857edf1b1e887d3275ea86274b6331a3051227",
   "largest": [
     {

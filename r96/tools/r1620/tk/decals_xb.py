@@ -95,10 +95,10 @@ def scriptring(W=26,name='xb_scriptring',k=44):
         s=RFB_RING[i]+(' · ' if i<3 else ' · '+RFB_RING[i]+' · ');n=len(s);f=F(int(sz*k*S2));hot=range(s.find('위인전'),s.find('위인전')+3) if '위인전' in s else ()
         for j,ch in enumerate(s):
             if ch==' ': continue
-            a=2*math.pi*j/n-2.36;g=Image.new('RGBA',(int(sz*k*S2*1.6),)*2,(0,0,0,0));ImageDraw.Draw(g).text((g.width/2,g.height/2),ch,font=f,fill=(196,62,48,al) if j in hot else (190,156,98,al),anchor='mm',stroke_width=max(1,int(.012*k*S2)),stroke_fill=(196,62,48,al) if j in hot else (190,156,98,al));g=g.rotate(-math.degrees(a)-90,Image.BICUBIC);im.alpha_composite(g,(int((W/2+R*math.cos(a))*k*S2-g.width/2),int((W/2+R*math.sin(a))*k*S2-g.height/2)))
+            a=2*math.pi*j/n-2.36;g=Image.new('RGBA',(int(sz*k*S2*1.6),)*2,(0,0,0,0));ImageDraw.Draw(g).text((g.width/2,g.height/2),ch,font=f,fill=(222,84,62,al) if j in hot else (232,202,142,al),anchor='mm',stroke_width=int(.050*k*S2),stroke_fill=(20,11,9,al));g=g.rotate(-math.degrees(a)-90,Image.BICUBIC);im.alpha_composite(g,(int((W/2+R*math.cos(a))*k*S2-g.width/2),int((W/2+R*math.sin(a))*k*S2-g.height/2)))
     d=ImageDraw.Draw(im)
-    for R in(5.4,7.25,9.35): d.ellipse([(W/2-R)*k*S2,(W/2-R)*k*S2,(W/2+R)*k*S2,(W/2+R)*k*S2],outline=(168,132,66,200),width=int(.07*k*S2))
-    M=int(W*k);a=np.asarray(im.resize((M,M),Image.LANCZOS)).astype('f4');n=noise(M,M,26,4);save(a[...,:3]*(.75+.3*n)[...,None],a[...,3]/255*(.80+.22*n),name)
+    for R in(5.4,7.25,9.35): d.ellipse([(W/2-R)*k*S2,(W/2-R)*k*S2,(W/2+R)*k*S2,(W/2+R)*k*S2],outline=(186,148,78,215),width=int(.07*k*S2))
+    M=int(W*k);a=np.asarray(im.resize((M,M),Image.LANCZOS)).astype('f4');n=noise(M,M,26,4);save(a[...,:3]*(.82+.22*n)[...,None],a[...,3]/255*(.84+.20*n),name)
 ROWS,COLS,CW=11,6,.80;STEP=8*Z2/(ROWS+1)                            # 한 토막(여덟 칸) = 열한 자 × 여섯 줄: 정본 한 문장이 딱 들어가고 토막 사이는 한 자를 비운다
 def typecell(im,K2,W,a,col,ch,c,turn=0,off=0):
     """세로쓰기 활자 하나: 화면에서 눌려 보이는 만큼 길 쪽으로 늘여 찍는다"""
