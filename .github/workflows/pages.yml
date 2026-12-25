@@ -1378,6 +1378,7 @@ jobs:
       - name: Check R1672 formations, R1815 melee reach and R1819 steady chase in the built game (real engine in Node)
         run: |
           node r96/qa/r1672/r1672-play-check.cjs
+          node r96/qa/r1672/r1672-moved-check.cjs
           node r96/qa/r1687/r1687-play-check.cjs
           node r96/qa/r1815/r1815-play-check.cjs
           node r96/qa/r1819/r1819-play-check.cjs
