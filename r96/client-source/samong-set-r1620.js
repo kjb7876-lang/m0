@@ -35,9 +35,11 @@ function hideOf(p,z){if(!p||p.r1620||KEEP(p))return false;const id=String(p.id||
 
 // ---- 놓기 -------------------------------------------------------------------------------------
 const memo=new WeakMap();
+/* R1747 앞 모서리: 발밑 네모의 맨 앞(+x·+y) 끝. 벽에 건 것은 벽 면 하나만 본다. 천장에 매단 것(up)은 적지 않는다(옛 셈) */
+function frontOf(q,a,o,drop){if(o.w)return o.w==='n'?[1e6,q[2]+.02]:[q[1]+.02,1e6];if(o.up)return null;const f=a[7]||[],x=f.length?Math.max(...f.map(b=>b[2])):drop,y=f.length?Math.max(...f.map(b=>b[3])):drop;return[q[1]+(o.flip?y:x),q[2]+(o.flip?x:y)];}
 function rowsOf(r){const z=specOf(r);if(!z)return null;const L=r.exploration;let m=memo.get(L);if(m)return m;
  let rows=(z.props||[]).map((q,i)=>{const a=D.art[q[0]];if(!a)return null;const o=q[3]||{},k=D.atlas[a[0]][3],drop=(a[4]-a[6])/k/34;
-  return{id:'r1620:'+keyOf(r)+':'+i,r1620:q[0],path:D.atlas[a[0]][0],x:q[1]+(o.s||0),y:q[2],gx:q[1],gy:q[2],bx:q[1]+drop,by:q[2]+drop,up:o.up||0,flip:!!o.flip,tint:o.f||null,wall:o.w||null,height:a[4]/k,k,
+  return{front:frontOf(q,a,o,drop),id:'r1620:'+keyOf(r)+':'+i,r1620:q[0],path:D.atlas[a[0]][0],x:q[1]+(o.s||0),y:q[2],gx:q[1],gy:q[2],bx:q[1]+drop,by:q[2]+drop,up:o.up||0,flip:!!o.flip,tint:o.f||null,wall:o.w||null,height:a[4]/k,k,
    frame:{path:D.atlas[a[0]][0],assetFrame:{sourceRect:[a[1],a[2],a[3],a[4]],pivot:[a[5],a[4]],visibleHeight:a[4]}},left:a[5]/k,right:(a[3]-a[5])/k,top:a[6]/k,base:(a[4]-a[6])/k,
    solid:false,visible:true,autoTargetEligible6:false,r80PresentationOnly:true,r1620Group:o.g||null,lit:!!z.hand?.length&&/pendant|lamp/.test(q[0])};});
  for(const[i,q]of(z.props||[]).entries()){const a=rows[i]&&q[3]?.alt&&D.art[q[3].alt];if(!a)continue;const p=rows[i],g=D.atlas[a[0]],k=g[3];p.calm={...p,path:g[0],height:a[4]/k,k,left:a[5]/k,right:(a[3]-a[5])/k,top:a[6]/k,base:(a[4]-a[6])/k,frame:{path:g[0],assetFrame:{sourceRect:[a[1],a[2],a[3],a[4]],pivot:[a[5],a[4]],visibleHeight:a[4]}}};}
@@ -103,12 +105,12 @@ const FPS=9,cell=p=>{const t=typeof time==='number'&&Number.isFinite(time)?time:
 function paint(p){if(p.wire)return wire(p);if(p.seq){const f=cell(p);p={...p,path:f.path,frame:f.frame};}if(p.calm&&!tremble(typeof time==='number'?time:0)&&readyImage(p.calm.path))p=p.calm;const z=typeof zoom==='number'&&zoom>0?zoom:1,q=project(p.gx,p.gy),x=q.x,y=q.y+(p.base-p.up)*z;
  if(x+p.right*z<-8||x-p.left*z>W+8||y<-8||y-p.height*z>H+8)return;
  const s=window.__STORYWORLD_SIGHT24__;if(s?.enabled&&typeof s.pointVisible==='function'&&!s.pointVisible(p.gx,p.gy))return;
- const h=project(player.x,player.y),front=p.gx+p.gy>player.x+player.y+.2,tall=p.height-p.base>40,over=front&&tall&&h.x>x-p.left*z-6&&h.x<x+p.right*z+6&&h.y-20*z>y-p.height*z&&h.y-52*z<y;
+ const h=project(player.x,player.y),front=p.gx+p.gy>player.x+player.y+.2&&(!p.front||player.x<p.front[0]-.05&&player.y<p.front[1]-.05),tall=p.height-p.base>40,over=front&&tall&&h.x>x-p.left*z-6&&h.x<x+p.right*z+6&&h.y-20*z>y-p.height*z&&h.y-52*z<y;
  /* 시계가 있는 방의 등은 바닥 빛과 함께 가라앉는다(밝기는 다섯 단계로만 — 필터 가짓수를 늘리지 않게) */const k=p.lit?Math.round(dimAt(typeof time==='number'?time:0)*5)/5:1,f=p.tint||FILTER;
  const go=()=>drawAssetFrame3(p.path,p.frame,x,y,p.height*z,{alpha:over?.42:1,filter:k<1?(f==='none'?'':f+' ')+'brightness('+(.45+.55*k).toFixed(2)+')':f,flip:p.flip});stats.drawn++;
  /* 벽에 거는 것은 문(R83)·벽걸이(R1441)와 같은 '세로 월드 평면'에 싣는다: 벽 면과 깊이가 맞아 묻히지 않는다 */
  const plane=p.wall==='n'?{ax:p.gx-1,ay:p.gy+.02,bx:p.gx+1,by:p.gy+.02}:p.wall==='w'?{ax:p.gx+.02,ay:p.gy-1,bx:p.gx+.02,by:p.gy+1}:null;
- return ctx.scope?ctx.scope(plane?{id:p.id,kind:'prop',x:p.gx,y:p.gy,bodyPath:p.path,alive:true,presentationOnly:true,r83DoorPlane:plane}:{id:p.id,kind:'prop',x:p.bx,y:p.by,bodyPath:p.path,groundAligned:false,alive:false,presentationOnly:true},go):go();}
+ return ctx.scope?ctx.scope(plane?{id:p.id,kind:'prop',x:p.gx,y:p.gy,bodyPath:p.path,alive:true,presentationOnly:true,frontR1747:p.front,r83DoorPlane:plane}:{id:p.id,kind:'prop',x:p.bx,y:p.by,bodyPath:p.path,groundAligned:false,alive:false,presentationOnly:true,frontR1747:p.front},go):go();}
 /* 이 구역에서 그리지 않는 것: R523 이 방 이름만 보고 붙인 일반 가구(장면 가구와 겹친다), 빌려 온 본편 지역의 공통 장식(regionalDecoration — 은 봉인 기둥·돌탑). 판정 없는 그림이라 길은 그대로다 */
 const swap=p=>{try{const z=specOf(typeof room!=='undefined'?room:null);return !z||!!z.furniture;}catch(e){fail(e);return true;}};
 function wrapProp(){if(typeof drawProp!=='function')return;const base=drawProp;drawProp=function(p,...a){if(p&&p.r1620){try{paint(p);}catch(e){fail(e);}return;}

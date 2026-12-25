@@ -14,7 +14,7 @@
 if(typeof window==='undefined'||window.__STORYWORLD_PRESS_R1672__)return;
 const REV='R1672-press-1',KEY='storyworld.r1672.press',S=window.__STORYWORLD_REGION_SCORE_R1670__;
 let prefs={on:true};try{const v=JSON.parse(localStorage.getItem(KEY)||'null');if(typeof v?.on==='boolean')prefs.on=v.on;}catch(_){}
-const stats={placed:0,kept:0,woken:0,hits:0,rears:0,waves:0,held:0,errors:0};let lastError=null;const fail=e=>{stats.errors++;lastError=String(e?.stack||e?.message||e).slice(0,300);};
+const stats={placed:0,kept:0,stayed:0,woken:0,hits:0,rears:0,waves:0,held:0,errors:0};let lastError=null;const fail=e=>{stats.errors++;lastError=String(e?.stack||e?.message||e).slice(0,300);};
 const fin=Number.isFinite,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),hyp=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),TAU=Math.PI*2,D=Math.PI/180,G=(f,d)=>{try{const v=f();return v===undefined?d:v;}catch(_){return d;}};
 const hash=s=>{let h=2166136261;for(const c of String(s)){h^=c.charCodeAt(0);h=Math.imul(h,16777619);}return h>>>0;};
 
@@ -121,9 +121,11 @@ function settle(r,c,x,y,rad,used,want){const okAt=(px,py,gap)=>!isBlocked(px,py,
   for(let ring=1;ring<=10;ring++)for(let s=0;s<12;s++){const f=s*Math.PI/6+ring*.4,px=x+Math.cos(f)*ring*.34,py=y+Math.sin(f)*ring*.34;if(okAt(px,py,gap))return{x:px,y:py};}}
  return null;}
 const put=(e,p)=>{e.x=e.homeX=p.x;e.y=e.homeY=p.y;e.nav=[];e.stuck=0;};
-function place(st,q){const r=st.r,h=hero();q.placed=true;const rows=q.members.filter(alive);if(!rows.length)return;
+function place(st,q){const r=st.r,h=hero();q.placed=true;let rows=q.members.filter(alive);if(!rows.length)return;
  if(q.fresh)backOff(st,q);const t=heading(r,q),nx=-t.y,ny=t.x;q.tx=t.x;q.ty=t.y;
  if(!q.fresh){/* 불러온 저장: 자리를 옮기지 않는다. 이미 싸우던 분대는 깨어 있는 채로 둔다 */q.form='near';if(rows.some(e=>e.hp<e.maxHp-1e-6||hyp(e,{x:e.homeX,y:e.homeY})>1))q.awake=true;for(const e of rows){const m=st.by.get(e);m.x=e.x;m.y=e.y;}stats.kept++;return;}
+ /* 차례를 기다리는 사이(한 틱에 한 분대) 자리를 옮겼거나 다친 적은 대형 자리로 순간이동시키지 않는다. 느린 기기에서는 이 사이가 몇 초다 */
+ const stay=rows.filter(e=>{const m=st.by.get(e);return hyp(e,m)>1||e.hp<e.maxHp-1e-6;});if(stay.length){for(const e of stay){const m=st.by.get(e);m.x=e.x;m.y=e.y;}stats.stayed+=stay.length;rows=rows.filter(e=>!stay.includes(e));if(!rows.length){stats.kept++;q.form='near';return;}}
  let wl=ray(r,q.x,q.y,-nx,-ny,8),wr=ray(r,q.x,q.y,nx,ny,8);const sh=clamp((wr-wl)/2,-2.5,2.5);if(Math.abs(sh)>.1&&!isBlocked(q.x+nx*sh,q.y+ny*sh,.3,r)){q.x+=nx*sh;q.y+=ny*sh;wl+=sh;wr-=sh;}q.half=Math.min(wl,wr);
  const a=rows[0].r373Anchor,moved=a&&fin(a.x+a.y)?hyp(q,a):0,s=slots(q.form,rows.length,{half:q.half})||(moved>1?cluster(rows.length):null);for(const e of rows){const m=st.by.get(e);m.x=e.x;m.y=e.y;}if(!s){stats.placed++;return;}
  if(q.form==='wind'){const w=windOf(st,0);if(nx*w.x+ny*w.y<0)for(const p of s)p.b=-p.b;}
@@ -264,7 +266,7 @@ const hush=(e,t)=>{const s=e.r1210;if(s&&!s.mode&&fin(s.next)&&s.next<t+.2)s.nex
 function pins(st){const out=[],h=hero();if(!h)return out;for(const q of st.squads)if(!q.awake&&q.placed&&hyp(q,h)<16)for(const e of q.members)if(shown(e)){const m=st.by.get(e);if(m&&m.role!=='orbit'&&!(st.calm&&st.stance!=='turn'))out.push(e,e.x,e.y,m);}
  if(st.spell?.kind==='hold'&&T()<st.spell.until)for(const e of st.spell.set)if(shown(e))out.push(e,e.x,e.y,null);/* 멎은 적: 붙어 서는 걸음(R425·엔진)은 moveAI3 을 거치지 않으므로 자리를 적어 둔다 */return out;}
 function before(dt){const r=here(),z=zoneOf(r);if(cur&&(cur.r!==r||!z)){releaseAll(cur);states.delete(cur.r);cur=null;}if(!z)return null;
- if(r.r373MovePending){/* R373 이 이번 틱에 분대를 모은다 → 갓 만든 분대만 적어 두고 모은 뒤에 시작한다 */if(!newborn.has(r))newborn.set(r,new Set([...groups(r)].filter(([,l])=>untouched(l)).map(([id])=>id)));return null;}
+ if(r.r373MovePending){/* R373 이 이번 틱에 분대를 모은다 → 갓 만든 분대만 적어 두고 모은 뒤에 시작한다. 불러오는 동안에는 R373 이 모으지 않으므로 적지 않는다: 그때 적어 두면 첫 게임 장면 전에 옮겨지거나 다친 적까지 갓 만든 분대로 알고 대형 자리로 순간이동시킨다(R2324) */if(typeof loading==='undefined'||!loading)newborn.set(r,new Set([...groups(r)].filter(([,l])=>untouched(l)).map(([id])=>id)));return null;}
  cur=states.get(r)||begin(r,z);return pins(cur);}
 function after(dt,pin){if(!cur){const r=here(),z=zoneOf(r);if(z&&!r.r373MovePending)cur=states.get(r)||begin(r,z);}const st=cur;if(!st||st.r!==here())return;const t=T();if(!(dt>0))dt=0;if(typeof loading!=='undefined'&&loading)return;const ph=phaseOf(st.r);
  if(ph==='rally')st.queue.length=0;

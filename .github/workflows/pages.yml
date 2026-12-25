@@ -1012,6 +1012,49 @@ jobs:
           node r96/qa/r1963/r1963-cpu-check.cjs
           node r96/qa/r2291/r2291-cpu-check.cjs
           node r96/qa/r2291/r2291-3d-cpu-check.cjs
+          node r96/qa/r2291/r2291-idle-art-cpu-check.cjs
+          node r96/qa/r2291/r2291-shieldmate-cpu-check.cjs
+          node r96/qa/mob3d/size-cpu-check.cjs
+          node r96/qa/mob3d/puppet-cpu-check.cjs
+          node r96/qa/r2003/r2003-cpu-check.cjs
+          node r96/qa/r2003/r2003-handoff-cpu-check.cjs
+          node r96/qa/r2003/r2003-art-scale-cpu-check.cjs
+          node r96/qa/r2021/r2021-cpu-check.cjs
+          node r96/qa/r2216/r2216-cpu-check.cjs
+          node r96/qa/r1803/r1803-cpu-check.cjs
+          node r96/qa/r1804/r1804-cpu-check.cjs
+          node r96/qa/r1805/r1805-cpu-check.cjs
+          node r96/qa/r1961/r1961-cpu-check.cjs
+          node r96/qa/r1962/r1962-cpu-check.cjs
+          node r96/qa/r1964/r1964-cpu-check.cjs
+          node r96/qa/r1965/r1965-cpu-check.cjs
+          node r96/qa/r1966/r1966-cpu-check.cjs
+          node r96/qa/r1967/r1967-cpu-check.cjs
+          node r96/qa/r1968/r1968-cpu-check.cjs
+          node r96/qa/r1970/r1970-cpu-check.cjs
+          node r96/qa/r1971/r1971-cpu-check.cjs
+          node r96/qa/r1973/r1973-cpu-check.cjs
+          node r96/qa/r1974/r1974-cpu-check.cjs
+          node r96/qa/r2320/r2320-cpu-check.cjs
+          node r96/qa/r2321/r2321-cpu-check.cjs
+          node r96/qa/r2322/r2322-cpu-check.cjs
+          node r96/qa/r2323/r2323-cpu-check.cjs
+          node r96/qa/r1976/r1976-cpu-check.cjs
+          node r96/qa/r1983/r1983-cpu-check.cjs
+          node r96/qa/r2010/r2010-cpu-check.cjs
+          node r96/qa/r2014/r2014-cpu-check.cjs
+          node r96/qa/r2015/r2015-cpu-check.cjs
+          node r96/qa/r2016/r2016-cpu-check.cjs
+          node r96/qa/r2017/r2017-cpu-check.cjs
+          node r96/qa/r2018/r2018-cpu-check.cjs
+          node r96/qa/r2019/r2019-cpu-check.cjs
+          node r96/qa/r2020/r2020-cpu-check.cjs
+          node r96/qa/r2023/r2023-cpu-check.cjs
+          node r96/qa/r2027/r2027-cpu-check.cjs
+          node r96/qa/r2028/r2028-cpu-check.cjs
+          node r96/qa/r2029/r2029-cpu-check.cjs
+          node r96/qa/r2044/r2044-cpu-check.cjs
+          node r96/qa/r2234/r2234-cpu-check.cjs
           python3 r96/qa/r2291/r2291-tint-check.py
       - name: R1397 draw cache budgets for big sheets (PC outline 14M, idle textures 60s) + hero sheet pre-upload CPU check
         run: node r96/qa/r1397/r1397-cpu-check.cjs
@@ -1390,6 +1433,8 @@ jobs:
       - name: Check R1672 formations, R1815 melee reach and R1819 steady chase in the built game (real engine in Node)
         run: |
           node r96/qa/r1672/r1672-play-check.cjs
+          node r96/qa/r1672/r1672-moved-check.cjs
+          node r96/qa/r2324/r2324-squad-race-check.cjs
           node r96/qa/r1687/r1687-play-check.cjs
           node r96/qa/r1815/r1815-play-check.cjs
           node r96/qa/r2061/r2061-sync-play-check.cjs
@@ -2012,6 +2057,7 @@ jobs:
           node r96/qa/r2066/r2066-cpu-check.cjs
           node r96/qa/r2067/r2067-cpu-check.cjs
           node r96/qa/r2069/r2069-cpu-check.cjs
+          node r96/qa/r2293/r2293-cpu-check.cjs
           node r96/qa/r2074/r2074-cpu-check.cjs
           node r96/qa/r2075/r2075-cpu-check.cjs
           node r96/qa/r2076/r2076-cpu-check.cjs
@@ -2441,6 +2487,13 @@ jobs:
         run: |
           node r96/qa/r1740/r1740-doors-cpu-check.cjs
           node r96/qa/r1740/r1740-teeth-cpu-check.cjs
+          node r96/qa/r1741/r1741-cpu-check.cjs
+          node r96/qa/r1741/r1741-play-check.cjs
+          node r96/qa/r1741/r1741-veil-cpu-check.cjs
+          node r96/qa/r1743/r1743-ward-boss-rooms-cpu-check.cjs
+          node r96/qa/r1743/r1743-device-rally-check.cjs
+          node r96/qa/r1746/r1746-hidden-cpu-check.cjs
+          node r96/qa/r1747/r1747-front-cpu-check.cjs
       - name: R1740 큰 방 볼거리와 바닥 선 CPU 검사
         run: node r96/qa/r1740/r1740-sights-cpu-check.cjs
       - name: R1740 넓은 방에서도 올가미 대형이 조여 온다(CPU)
