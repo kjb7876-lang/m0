@@ -5,7 +5,7 @@ from sw import SW
 D_=math.radians
 def lerp(a,b,t):return a*(1-t)+b*t
 R=Rig();M=Model()
-SH=V(-.085,0,.060)   # 지팡이를 몸 앞·바깥으로 뺀 만큼(옆에서도 보이게)
+SH=V(-.145,0,.075)   # 지팡이를 몸 앞·바깥으로 뺀 만큼(옆에서도 보이게)
 HR,HL=V(-.235,1.150,.135)+SH,V(.350,1.175,.385)      # 지팡이 쥔 손, 박 든 손
 SR,ER,WR=V(-.175,1.235,.035),V(-.312,1.055,.045),V(-.262,1.130,.085)+SH*.92
 SL,EL,WL_=V(.215,1.235,.050),V(.320,1.070,.130),V(.340,1.130,.310)
@@ -16,7 +16,7 @@ for s,a,b in (('R',ER,WR),('L',EL,WL_)):
     m=lerp(a,b,.55)-V(0,.05,0);R.add('sl'+s+'0',m,m-V(0,.17,0),'fore'+s);R.add('sl'+s+'1',m-V(0,.17,0),m-V(0,.38,0),'sl'+s+'0')
 # ---------- 옷자락 겉면: 각 a(0=앞), v 0 허리 → 1 맨 끝 ----------
 def robe(a,v,off=0.):
-    v_=max(0,v);sx=np.interp(v_,[0,.18,.40,.62,.82,1,1.2],[.165,.205,.235,.200,.135,.060,.03]);sz=np.interp(v_,[0,.18,.40,.62,.82,1,1.2],[.135,.170,.205,.185,.130,.065,.03])
+    v_=max(0,v);sx=np.interp(v_,[0,.18,.40,.62,.82,1,1.2],[.165,.205,.228,.185,.112,.045,.02]);sz=np.interp(v_,[0,.18,.40,.62,.82,1,1.2],[.135,.170,.200,.170,.108,.048,.02])
     cz=.015-.02*v_-.30*v_**1.9;y=1.13-.90*v;s,c=math.sin(a),math.cos(a);bk=max(0,-c)
     return V(.012+s*(sx+off),y+.10*v_*bk*v_,cz+c*(sz+off)-.13*bk*v_**1.5)
 NC=8
@@ -42,14 +42,14 @@ def fold(o,H,W,hm,wm,r):
     """세로 주름: 굵은 골 몇 줄"""
     x=(np.arange(W)+.5)/W*wm;k=np.zeros(W,np.float32)
     for f_,a in ((52,.62),(117,.22)):k+=a*np.sin(x*f_+r.rand()*6.3)
-    k=np.sign(k)*np.abs(k)**.8;yy=np.arange(H)/H;q=(1+.52*k[None]*(.55+.45*yy[:,None]))[...,None];return o*q*np.where(q>1,np.array([1.03,1.0,.94],np.float32),np.array([1.0,1.0,.90],np.float32))
+    k=np.sign(k)*np.abs(k)**.8;yy=np.arange(H)/H;q=(1+np.where(k>0,.36,.56)[None]*k[None]*(.55+.45*yy[:,None]))[...,None];return o*q*np.where(q>1,np.array([1.03,1.0,.94],np.float32),np.array([1.0,1.0,.90],np.float32))
 def seq(*f):
     def g(o,*a):
         for q in f:o=q(o.astype(np.float32).copy(),*a)
         return o
     return g
 CL=['cl4','cl6','cl4','cl6','cl2']
-P_cl=lambda g=1.,tip=None,k=.92,edge=TAUPE:Paint(CL,len_=.42,wid=.17,grain=.045,line=.07,gain=g*1.12,sat=.92,tint=(1.0,1.02,.92),fn=seq(fold,torn(edge,k,tip,.015)))
+P_cl=lambda g=1.,tip=None,k=.92,edge=TAUPE:Paint(CL,len_=.42,wid=.17,grain=.045,line=.07,gain=g*1.08,sat=.79,tint=(.97,1.02,.94),fn=seq(fold,torn(edge,k,tip,.015)))
 P_dark=lambda g=1.:Paint('dark',len_=.25,wid=.12,grain=.08,line=.2,gain=g)
 P_moss=lambda g=1.:Paint(['moss1','moss3'],len_=.34,wid=.09,grain=.05,line=.12,gain=g,sat=1.05)
 P_wood=lambda g=1.,l=.30:Paint(['wood1','wood2','wood3'],len_=.24,wid=.07,around=1,grain=.06,line=l,gain=g)
@@ -77,8 +77,8 @@ def tier(n,v0,lo,hi,w,off,g,sd,ph=0.,tip=.5,flare=.03,only=None):
         a=(i+ph+.25*(rs.rand()-.5))*2*math.pi/n
         if only and not only(a):continue
         b=max(0,-math.cos(a));rag(robe,Wr,a,v0+.05*rs.rand(),lo+(hi-lo)*rs.rand()+.06*b,w*2*math.pi/n*(.9+.25*rs.rand()),off,P_cl(g*(.9+.2*rs.rand()),MOSS if rs.rand()<tip else None),sd+i,lean=-.34*math.cos(a)+.06*rs.normal(),flare=flare+.05*b)
-tier(6,.50,1.0,1.16,1.6,-.005,.80,100,.3,.8)
-tier(6,.30,.80,.98,1.6,.012,.92,120,.0,.5,.040)
+tier(6,.50,1.0,1.16,1.6,-.005,.80,100,.3,.8,.012)
+tier(6,.30,.80,.98,1.6,.010,.92,120,.0,.5,.024)
 tier(6,.12,.54,.74,1.6,.026,1.04,140,.5,.35,.055)
 tier(6,-.02,.32,.50,1.6,.036,1.12,160,.15,.25,.065)
 # 뒤로 흐르는 긴 술
@@ -113,20 +113,25 @@ def hoodp(k,th):
     if t<=math.pi/2:c=math.cos(t);x=sx*math.sin(t)**1.12;y=sy+(ty-sy)*(c*.72+.28*(1-t/(math.pi/2)));z=sz+(tz-sz)*c
     else:f=float((t-math.pi/2)/(math.pi/2));x=lerp(sx,lx,f**1.1);y=lerp(sy,ly,f);z=lerp(sz,lz,f)
     return V(hx+sg*x,y,z)
-nh=22;th=np.linspace(-np.pi*.98,np.pi*.98,nh+1);kk=np.linspace(0,6,13);P=np.array([[hoodp(k,t) for t in th] for k in kk]);rh=np.random.RandomState(4)
-P[0,:,1]-=.012*rh.rand(nh+1)*(np.arange(nh+1)%2);O=P-np.array([hx,1.37,.08])
+nh=34;th=np.linspace(-np.pi*.98,np.pi*.98,nh+1);kk=np.linspace(0,6,13);P=np.array([[hoodp(k,t) for t in th] for k in kk]);rh=np.random.RandomState(4)
+O=P-np.array([hx,1.37,.08])
+HF=lambda t:(.62*np.abs(np.sin(t*4.1+.35))**.7+.38*np.abs(np.sin(t*6.7+1.2)))-.55   # 앞테에서 뒤로 흐르는 골: 볼록한 천과 좁은 골
+_n=O/(np.linalg.norm(O,axis=2,keepdims=True)+1e-9);P=P+_n*(HF(th)[None,:]*np.interp(kk,[0,1,3,4.6,6],[.022,.026,.022,.018,.026])[:,None]*np.clip(1.25-np.abs(th)/np.pi,.3,1)[None])[...,None]
+_z=(np.arange(nh+1)%2)*rh.uniform(.35,1.,nh+1);P[0]+=np.stack([0*_z,-.016*_z,.018*_z],1)*np.clip(1.6-np.abs(th),.35,1)[:,None]
 def hoodfn(o,H,W,hm,wm,r):   # 앞테는 밝게 해지고, 정수리에서 앞으로 모이는 주름
     v=(np.arange(H)+.5)/H*hm;u=((np.arange(W)+.5)/W-.5)*2;n=cv2.GaussianBlur(r.normal(size=(H,W)).astype(np.float32),(0,0),1.6);n/=n.std()+1e-6;d=v[:,None]*(1+.3*n);m=np.exp(-(d/.013)**2)[...,None]*.75;dk=np.exp(-((d-.034)/.012)**2)[...,None]
-    md=np.median(o.reshape(-1,3),0);o=o*.45+md*.55;q=np.sin(u[None]*24+2.2*np.sin(v[:,None]*7)+.5*n)*.5+np.sin(u[None]*53+v[:,None]*9+n*.5)*.35;o=o*(1+.17*q)[...,None]*(1-.35*dk);return o*(1-m)+np.array([186,176,118.])*(.9+.12*n[...,None])*m
-M.add(P,lambda p,i,j:WH(p),Paint(['hood2','hood3'],len_=.34,wid=.24,grain=.05,line=.10,gain=1.20,sat=1.12,tint=(1.0,1.02,.93),fn=hoodfn),O,False,1.5,'hood')
+    md=np.median(o.reshape(-1,3),0);o=o*.6+md*.4;tt=u[None]*np.pi*.98+.10*np.sin(v[:,None]*11)+.05*n;hf=HF(tt);g=np.clip(.80+.62*hf,.42,1.22);fine=1+.10*np.sin(tt*31+v[:,None]*9+n);ms=np.clip(1-v[:,None]/.11+.35*n,0,1)*.45
+    o=o*(g*fine)[...,None]*(1-.40*dk);l=(o@np.array([.3,.59,.11]))[...,None];o=o*(1-ms[...,None])+np.array([1.16,1.08,.50])*l*ms[...,None];return o*(1-m)+np.array([176,168,92.])*(.9+.14*n[...,None])*m
+M.add(P,lambda p,i,j:WH(p),Paint(['hood2','hood3'],len_=.34,wid=.24,grain=.05,line=.10,gain=.89,sat=.78,tint=(.98,1.0,.96),fn=hoodfn),O,False,1.5,'hood')
 # 두건 속: 테에서 안쪽 깊은 어둠으로
 Q=np.array([[lerp(hoodp(.05,t),V(hx,1.375,.075)+(hoodp(0,t)-V(hx,1.36,.24))*V(.55,.55,.2),f)-V(0,0,.0) for t in th] for f in (0,.35,.7,1)]);cc=V(hx,1.375,.03);Q=np.concatenate([Q,np.tile(cc,(1,nh+1,1))]);
 def blackin(o,H,W,hm,wm,r):v=(np.arange(H)+.5)/H;return o*np.interp(v,[0,.10,.28,1],[.55,.22,.06,.03])[:,None,None]
 M.add(Q,lambda p,i,j:WH(p),Paint('dark',len_=.2,wid=.15,grain=.05,fn=blackin,ao=.3,top=0),cc+V(0,0,.25)-Q,False,.8,'hoodin')
 for t in np.linspace(-1.25,1.25,9):    # 테에서 늘어진 술
     t+=.05*rh.normal();p=hoodp(.15,t);strand(p+V(0,.004,.004),V(-.12*math.sin(t),-1,-.12),V(math.sin(t)*.4,.0,1),rh.uniform(.055,.115),.013,WH(p),rh.uniform(.55,.8),curl=.05)
-for i,(k,t,w,L) in enumerate([(5.4,0,.13,.17),(5.2,.7,.11,.14),(5.2,-.7,.11,.14),(4.4,1.35,.12,.13),(4.4,-1.35,.12,.13),(2.6,1.75,.10,.12),(2.6,-1.75,.10,.12)]):  # 두건 뒷자락
-    c=hoodp(k,t);n=nz(c-V(hx,1.36,.06));C=np.array([c+n*.004,c+n*.020-V(0,L*.5,0)+n*V(1,0,1)*.02,c+n*.020-V(0,L,0)+n*V(1,0,1)*.035]);xd=nz(np.cross(Y,n));C=cat(C,np.linspace(0,2,5));h=np.interp(np.linspace(0,1,5),[0,.5,1],[.9,1,.12])*w*.5;sheet(M,C,xd,n,h,h,lambda v:mix((1-v*.6,{'head':1.}),(v*.6,{'chest':1.})),P_cl(1.05,MOSS if i%2 else None),nc=5,bulge=.18,tag='hoodrag')
+P_hr=Paint(['hood2','hood3'],len_=.34,wid=.24,grain=.05,line=.10,gain=.92,sat=.77,tint=(.98,1.0,.96),fn=torn((170,158,112),.8,None,.012))
+for i,(k,t,w,L) in enumerate([(5.7,0,.17,.15),(5.6,.62,.16,.15),(5.6,-.62,.16,.15),(5.2,1.15,.15,.14),(5.2,-1.15,.15,.14),(4.2,1.45,.13,.13),(4.2,-1.45,.13,.13),(2.6,1.75,.11,.12),(2.6,-1.75,.11,.12)]):  # 두건 뒷자락
+    c=hoodp(k,t);n=nz(c-V(hx,1.36,.06));C=np.array([c-n*.004+V(0,.03,0),c+n*.024-V(0,L*.5,0)+n*V(1,0,1)*.035,c+n*.024-V(0,L,0)+n*V(1,0,1)*.062]);xd=nz(np.cross(Y,n));C=cat(C,np.linspace(0,2,5));h=np.interp(np.linspace(0,1,5),[0,.5,1],[.9,1,.12])*w*.5;sheet(M,C,xd,n,h,h,lambda v:mix((1-v*.6,{'head':1.}),(v*.6,{'chest':1.})),P_hr,nc=5,bulge=.10,tag='hoodrag')
 # ================= 팔과 소매 =================
 def arm(s,S,E,Wp,q):
     a,f,h='arm'+s,'fore'+s,'hand'+s;W=lambda t:ramp(t,[(.0,'chest'),(.18,a),(.42,a),(.58,f),(1.,f)])
@@ -205,7 +210,7 @@ if __name__=='__main__':
     import time,collections;t0=time.time();P,N,F=M.mesh();print('꼭짓점',len(P),'삼각형',len(F),'뼈',len(R.order),'키',P[:,1].max().round(3),'바닥',P[:,1].min().round(4),'폭',np.ptp(P[:,0]).round(2),np.ptp(P[:,2]).round(2));c=collections.Counter()
     for p in M.parts:c[p['tag']]+=len(p['F'])
     print(c.most_common(30));ao=ao_bake(P,N,F)
-    img,D,_=build_atlas(M,SW,(2048,1024),ao=ao,gain=float(os.environ.get('GAIN','1.28')),key=nz(V(-.35,.80,.50)));Image.fromarray(img).save('paint.png');img=untone(img);clips=None
+    img,D,_=build_atlas(M,SW,(2048,1024),ao=ao,seed=14,gain=float(os.environ.get('GAIN','1.28')),key=nz(V(-.35,.80,.50)));Image.fromarray(img).save('paint.png');img=untone(img);clips=None
     if '--static' not in sys.argv:
         import motion;clips=motion.author(R)
     print('화소/m',round(D),write_glb('mage.glb',R,M,P,N,F,img,clips),os.path.getsize('mage.glb'),round(time.time()-t0,1))

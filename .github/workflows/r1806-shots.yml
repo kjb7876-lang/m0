@@ -21,7 +21,7 @@ jobs:
       fail-fast: false
       matrix:
         # 두 근위(retainer·sentry)는 #1578, 진흙등 거미(spider)는 #1585 에서 찍었다. 다시 찍으려면 목록에 더한다
-        who: [mage]
+        who: [spider, mage]
         mode: [2d, 3d]
     runs-on: ubuntu-22.04
     timeout-minutes: 60

@@ -43699,13 +43699,13 @@
     },
     {
       "path": "assets/r1808/mudback-spider.glb",
-      "bytes": 763624,
-      "sha256": "e6a6114135f87328ef346a52501247bd0918f1f23ac0ee2ab9f4d5fa3e869814"
+      "bytes": 764076,
+      "sha256": "cb3f74c2890bd6a4a4e18e60136771b1944096d6c07f7afb13532ec5f5de7f97"
     },
     {
       "path": "assets/r1809/bog-spellbinder.glb",
-      "bytes": 552624,
-      "sha256": "a3801e0ccc170cf7a97ac7a3db32091b622b15be54aaa02ab190fdef8f8af6e4"
+      "bytes": 541452,
+      "sha256": "b7b5545f64a2d0bb31318d74e4778d52e6109273ecc597826b1da5c57d8d4051"
     },
     {
       "path": "assets/r1811/chameleon-rim.webp",
@@ -99834,7 +99834,7 @@
     }
   ],
   "fileCount": 19966,
-  "totalBytes": 2807626419,
+  "totalBytes": 2807615699,
   "webHTMLSha256": "1d36892645111d30f15048712932f9aacd3b17a3c07c33c2a984a2df1216d9f1",
   "largest": [
     {

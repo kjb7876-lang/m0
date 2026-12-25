@@ -24,7 +24,7 @@ function world({mode='on',room,duel=null,webdriver=false,overlays=false,coarse=f
   // 쓰러져 목록에서 빠진 뒤의 한 장면
   gone(e,src){room.enemies.splice(room.enemies.indexOf(e),1);raf.splice(0).forEach(g=>g());three.commands.render([{kind:'image',key:'k'+e.id,sourcePath:src,owner:{kind:'enemy',id:'enemy:'+e.id,x:0,y:0,boss:false,alive:false},style:{globalAlpha:1},order:1}]);}};}
 
-const GLB='assets/r1808/mudback-spider.glb',OLD='assets/r1316/md73-lantern-spider.glb',SHA='e6a6114135f87328ef346a52501247bd0918f1f23ac0ee2ab9f4d5fa3e869814',ART='assets/r1452/02-mudback-spider/walk_side6.webp',OLDART='assets/r240/mobs/m003.webp',NAME='진흙등 거미';
+const GLB='assets/r1808/mudback-spider.glb',OLD='assets/r1316/md73-lantern-spider.glb',SHA='cb3f74c2890bd6a4a4e18e60136771b1944096d6c07f7afb13532ec5f5de7f97',ART='assets/r1452/02-mudback-spider/walk_side6.webp',OLDART='assets/r240/mobs/m003.webp',NAME='진흙등 거미';
 (async()=>{
 {const b=fs.readFileSync(RT+GLB);eq(crypto.createHash('sha256').update(b).digest('hex'),SHA,'해시');ok(b.length<=1.8e6,'1.8MB 이하 '+b.length);const j=JSON.parse(b.slice(20,20+b.readUInt32LE(12)).toString('utf8'));
  eq(j.skins.length,1,'뼈대 하나');eq((j.animations||[]).map(a=>a.name).sort().join(),'Attack,Death,Hit,Idle,Walk','동작 다섯');
