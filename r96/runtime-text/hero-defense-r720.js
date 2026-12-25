@@ -309,10 +309,12 @@ function drawAlly(p){const i=p.r720Slot,s=st.slots[i],a=allies[i];if(!s||!a||a.p
  /* R1787: 2D 몸은 블링크로만 옮기므로(R1374) 걷는 동안 떠난 자리에 선다 → 고리·눈금도 그 몸 자리에. 고리는 바닥 표시(contact, 이펙트 옅게 하기에 걸리지 않음)로 묶어, 앞에 선 조종 영웅의 정강이 위로 그려지지 않게 한다. */
  const bd=a.body;if(bd){bd.x=a.x;bd.y=a.y;}const at=(bd&&as(a,()=>G(()=>window.__STORYWORLD_HERO2D_RULES_R1374__.stand(bd),null)))||a,q=project(at.x,at.y);
  const ground=()=>{ctx.save();try{
+  /* R2180: 부드러운 고리 그림 한 벌. 그림이 아직 없거나 꺼졌으면 아래 코드 고리 */if(!X1153()?.foot?.(q.x,q.y,tile*ui,col,t,i)){
   // 발밑 빛 웅덩이(영웅 색 — 조종 영웅에서 멀어 어두운 곳에서도 보이게)·자리 표식 테두리 + 놓거나 고친 직후 잠깐 보이는 이동 반경 고리 — 임시 코드 그림
   ctx.globalAlpha=.2+.05*Math.sin(t*2.4+i);ctx.fillStyle=col;ctx.beginPath();ctx.ellipse?.(q.x,q.y,tile*ui*.95,tile*ui*.46,0,0,Math.PI*2);ctx.fill();
   ctx.globalAlpha=.78;ctx.strokeStyle=col;ctx.lineWidth=2;ctx.beginPath();ctx.ellipse?.(q.x,q.y,tile*ui*.56,tile*ui*.28,0,0,Math.PI*2);ctx.stroke();/* 발밑 고리: 배치 영웅 표시(적의 붉은 테두리·조종 영웅의 흰 테두리와 구분) */
-  /* R1153: Dots CX-0150MX F 배치 발밑 고리 — 영웅색 고리 위에 흰 테두리 빛(밝은 점이 고리를 돈다) */X1153()?.deploy?.(q.x,q.y,tile*ui,col,t,i);
+  /* R1153: Dots CX-0150MX F 배치 발밑 고리 — 영웅색 고리 위에 흰 테두리 빛(밝은 점이 고리를 돈다) */X1153()?.deploy?.(q.x,q.y,tile*ui,col,t,i);}
+  ctx.strokeStyle=col;
   if(Math.hypot(a.x-an.x,a.y-an.y)>.35){ctx.globalAlpha=.4;ctx.lineWidth=1.2;ctx.setLineDash?.([3,4]);ctx.beginPath();ctx.ellipse?.(qa.x,qa.y,tile*ui*.4,tile*ui*.2,0,0,Math.PI*2);ctx.stroke();ctx.setLineDash?.([]);}/* 자리를 비웠을 때만 자리 표식 */
   const ra=RING_SECS-(t-a.ringAt);if(ra>0){ctx.globalAlpha=.34*clamp(ra,0,1);ctx.strokeStyle=col;ctx.lineWidth=1.5;ctx.setLineDash?.([4,6]);ctx.beginPath();ctx.ellipse?.(qa.x,qa.y,ss.radius*tile*ui,ss.radius*tile*ui*.5,0,0,Math.PI*2);ctx.stroke();ctx.setLineDash?.([]);}
   ctx.globalAlpha=1;
