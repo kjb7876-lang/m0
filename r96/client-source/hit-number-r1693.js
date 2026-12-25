@@ -52,7 +52,10 @@ const put=(n,k,v)=>{const c=n.__r1693??={};if(c[k]!==v){c[k]=v;n.style.setProper
 const cls=(n,v)=>{if((n.__r1693c||'')!==v){n.__r1693c=v;n.className=v;}};
 let many=0,next=0;
 /* 보스 머리 위 '빈틈'·스킬 이름(R1656 붓글씨)과 겹치면 숫자가 그 줄 바로 아래에서 뜬다. R1641 의 비키기는 11px 글자 크기로 재어 커진 숫자에는 모자랐다 */
-function under(p,L,w){const g=G(()=>window.__STORYWORLD_BOSS_STAGE_R1641__.signBox(),null);if(!g||!p)return 0;const h=L.size,y=p[1]+L.y,x=p[0]+L.x;return y+h*.2>g.top&&y-h*.8<g.low+2&&Math.abs(x-g.x)<g.w+w?g.low+3+h*.8+RULE.hop-y:0;}
+/* 위쪽 보스 체력 줄(#bossbar)의 자리를 글자층 좌표로. 화면 자리 읽기는 .4초에 한 번만 */
+let barAt=0,barBox=null;function bossBar(){const now=Date.now();if(now-barAt<400)return barBox;barAt=now;barBox=G(()=>{const r=document.getElementById('bossbar').getBoundingClientRect(),el=document.getElementById('phase1-labels'),o=el.getBoundingClientRect(),k=el.offsetWidth/o.width;return r.width>0&&r.height>0?{x:((r.left+r.right)/2-o.left)*k,w:r.width/2*k,top:(r.top-o.top)*k,low:(r.bottom-o.top)*k}:null;},null);return barBox;}
+/* 체력 줄 → 스킬 이름 줄 차례로, 겹치면 그 아래로 내린다 */
+function under(p,L,w){if(!p)return 0;const h=L.size,x=p[0]+L.x,from=p[1]+L.y;let y=from;for(const g of [bossBar(),G(()=>window.__STORYWORLD_BOSS_STAGE_R1641__.signBox(),null)])if(g&&y+h*.2>g.top&&y-h*.8<g.low+2&&Math.abs(x-g.x)<g.w+w)y=g.low+3+h*.8+RULE.hop;return y-from;}
 function dress(node,c){const m=on&&c?.r1693;if(!m){cls(node,'');return;}const L=look(m.b,m.age,m.life,{still:m.still,many,phone:m.phone});cls(node,CLS[m.b.kind==='hit'&&m.b.heavy?'big':m.b.kind]);put(node,'--n',L.size.toFixed(1)+'px');put(node,'--x',L.x.toFixed(1)+'px');const ly={size:L.size,x:L.x,y:L.y-(m.b.up||0)};put(node,'--y',(ly.y+(m.b.kind==='hit'||m.b.kind==='crit'?under(c.point,ly,String(c.text).length*L.size*.27):0)).toFixed(1)+'px');put(node,'--s',L.s.toFixed(3));put(node,'--o',(L.o*m.dim).toFixed(3));stats.styled++;}
 /* 엔진은 글자 칸을 돌려 쓴다 → 숫자가 아닌 글이 들어오면 옷을 벗긴다 */
 function hook(){const S=G(()=>window.__STORYWORLD_PHASE1__.controller.state.three.commands,null);if(!S||typeof S.label!=='function'||S.label.r1693)return;css();const base=S.label;S.label=Object.assign(function(c){const r=base.apply(this,arguments);try{const n=this.labels?.[(this.labelCursorR67||0)-1];if(n)dress(n,c);}catch(e){fail(e);}return r;},base,{r1693:true});}

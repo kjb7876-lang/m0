@@ -6,12 +6,13 @@
  *  ⑥ 커진 피해 숫자는 보스 머리 위 스킬 이름·'빈틈' 줄 아래에서 뜬다
  *  ⑤ 전투 자막은 영웅 상태 칩과 겹치면 그 아래로 내려가고, 화면 밖으로는 나가지 않는다
  *  ⑦ 회복·피해 글은 어느 순간에도 한 쪽에 하나만 보인다  ⑧ 회복 글은 영웅 기술 이름과 겹치지 않는다
+ *  ⑨ 큰 숫자는 위쪽 보스 체력 줄에도 겹치지 않는다
  */
 const fs=require('fs'),path=require('path'),vm=require('vm'),R=path.join(__dirname,'../..');let n=0,bad=0;
 const ok=(c,m,d)=>{n++;if(!c)bad++;console.log(c?'ok  ':'FAIL',m,c||d===undefined?'':JSON.stringify(d).slice(0,280));},rd=f=>fs.readFileSync(path.join(R,f),'utf8');
 const label=/\n  label\(c\)\{[\s\S]*?\n  \}\n/.exec(rd('runtime-text/dist/phase1.js'))[0].trim();
 function world(o={}){const mk=()=>{const s={};return {style:new Proxy(s,{get:(q,k)=>k==='setProperty'?(a,b)=>{q[a]=b;}:q[k]??'',set:(q,k,v)=>{q[k]=v;return true;}}),kids:[],className:'',textContent:'',appendChild(c){this.kids.push(c);return c;}};};
- const doc={head:mk(),body:{classList:{contains:()=>false}},getElementById:()=>null,createElement:mk},root=mk();root.ownerDocument=doc;const W={};
+ const doc={head:mk(),body:{classList:{contains:()=>false}},getElementById:id=>o.bar&&(id==='bossbar'||id==='phase1-labels')?{offsetWidth:844,getBoundingClientRect:()=>id==='bossbar'?o.bar:o.root||{left:0,top:0,width:844}}:null,createElement:mk},root=mk();root.ownerDocument=doc;const W={};
  const c=vm.createContext({window:W,document:doc,localStorage:{getItem:()=>o.off?'off':null,setItem(){}},matchMedia:()=>({matches:!!o.calm}),console,Math,JSON,Object,WeakMap,Array,Number,String});
  vm.runInContext(`let settings={},room={id:'dist01'},player={x:300,y:300,hp:777},effects=[],ctx={commands:[]};const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));class Scene{constructor(r){this.labels=[];this.stats={};this.createLabelRoot=()=>r;} ${label}}
   let drawEffect=function(e){const t=clamp(e.age/e.life,0,1);if(e.type==='text')ctx.commands.push({kind:'text',text:String(e.text),matrix:[1,0,0,1,0,0],point:[e.x,e.y-t*32],style:{font:'bold 12px sans-serif',fillStyle:e.color,globalAlpha:1-t,textAlign:'center',shadowBlur:4,shadowColor:'#000'}});};
@@ -35,6 +36,10 @@ go('한 쪽에 하나',()=>{let seed=7;const rnd=()=>(seed=(seed*16807)%21474836
  const w=world(),L=['+1.9','+119','+8'].map(x=>w.add(x,{...heal,age:0})),o=L.map(e=>w.of(e,.1).o);ok(o[1]===1&&o[0]===0&&o[2]===0,'⑦ 한꺼번에 들어온 회복은 가장 큰 것만',o);});
 go('기술 이름 옆',()=>{let worst=99;for(const gap of [-.15,0,.15,.3])for(const [nm,hp] of [['묵월','+1.1'],['천묵영','+119'],['적혈무','+4.3']]){const w=world(),a=w.add(nm,{color:'#f4f1e6',age:0}),b=w.add(hp,{...heal,age:0});for(let t=.02;t<.5;t+=.04){if(t+gap<0||t<0)continue;a.age=t+Math.max(0,gap);b.age=t+Math.max(0,-gap);const v=w.of(b),P=e=>w.E.cmds[w.E.effects.indexOf(e)].point,p=P(a),q=P(b),wa=nm.length*5.5,wb=hp.length*3.2,dx=Math.abs(p[0]-q[0]-v.x)-wa-wb,dy=Math.abs(p[1]-q[1]-v.y)-11;worst=Math.min(worst,Math.max(dx,dy));}}
  ok(worst>=0,'⑧ 회복 글이 영웅 기술 이름과 겹치지 않는다',worst);});
+go('보스 체력 줄',()=>{const bar={left:272,top:8,right:572,bottom:68,width:300,height:60},p={color:'#eddfbf',y:62,age:0},at=(o,q={})=>{const w=world(o),e=w.add('3565',{...p,...q}),v=w.of(e,.1);return [w.E.cmds[0].point[1]+v.y-v.size*.8,v];};
+ ok(at({bar})[0]>=68,'⑨ 휴대폰 위쪽 보스 체력 줄에 겹치면 그 아래에서 뜬다',at({bar}));const free=at({})[1].y;ok(at({bar},{x:700})[1].y===free&&at({bar},{y:200})[1].y===at({},{y:200})[1].y,'⑨ 줄에서 비껴 있거나 멀리 있으면 그대로');
+ ok(at({bar:{...bar,width:0,height:0,left:0,top:0,right:0,bottom:0}})[1].y===free,'⑨ 줄이 숨어 있으면 그대로');ok(at({bar:{left:272,top:46,right:572,bottom:106,width:300,height:60},root:{left:0,top:44,width:844}})[0]>=62,'⑨ 화면이 44px 내려와 있어도 자리가 맞다');
+ const w=world({bar});w.W.__STORYWORLD_BOSS_STAGE_R1641__={signBox:()=>({x:300,w:50,top:70,low:104})};const e=w.add('3565',p),v=w.of(e,.1);ok(w.E.cmds[0].point[1]+v.y-v.size*.8>=104,'⑨ 체력 줄 바로 밑에 스킬 이름이 있으면 그것까지 피한다',v);});
 go('보스 이름 줄',()=>{const w=world(),sign={x:300,w:50,top:180,low:214};w.W.__STORYWORLD_BOSS_STAGE_R1641__={signBox:()=>sign};const p={color:'#eddfbf',y:215,age:0};const e=w.add('6069',{...p}),a=w.of(e,.1),pt=()=>w.E.cmds[w.E.effects.indexOf(e)].point[1];
  ok(pt()+a.y-a.size*.8>=214,"⑥ 스킬 이름 줄과 겹치면 커진 숫자도 그 줄 아래에서 뜬다",[pt(),a.y,a.size]);const b=w.of(e,.4);ok(pt()+b.y-b.size*.8>=214,'⑥ 떠오르는 동안에도',[pt(),b.y]);const f=w.add('6069',{...p,x:480});ok(Math.abs(w.of(f,0).y)<1,'⑥ 옆으로 비껴 있으면 그대로');
  w.W.__STORYWORLD_BOSS_STAGE_R1641__={signBox:()=>null};ok(w.of(e,0).y===0||Math.abs(w.of(e,0).y)<1,'⑥ 이름 줄이 없으면 그대로');});
