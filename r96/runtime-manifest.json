@@ -38584,8 +38584,8 @@
     },
     {
       "path": "assets/r2003/ep1b02-moving-trash.glb",
-      "bytes": 346292,
-      "sha256": "b30519753baebf83f7b7608dac174ffcc08829df2e03b5ed91f486d23dfe9adc"
+      "bytes": 345856,
+      "sha256": "0be16094644bdb845106970f299d65733f66de651f60cc7cf72cbc2e520ab14e"
     },
     {
       "path": "assets/r2004/ep1b03-envy-wraith.glb",
@@ -38659,13 +38659,13 @@
     },
     {
       "path": "assets/r2018/ep1b06b-old-toy-yoyo.glb",
-      "bytes": 261652,
-      "sha256": "2c5b064dc014d7205dc8d3539408bbcb1478ac2378e1024881bd4214280243ce"
+      "bytes": 284308,
+      "sha256": "72f878fe403a7b3945e565d5d4f903c1d83afcbb059316c9a5460cab90f086d6"
     },
     {
       "path": "assets/r2019/ep1b07-wolf-in-flames.glb",
-      "bytes": 684108,
-      "sha256": "43c0ff59f5039f11e4fa6598bd7f7bf630f4ec18bcc3c619cc83efccbb1f6d43"
+      "bytes": 667868,
+      "sha256": "fd882824ae4287faeeb7ee2de4c11de5dbe84f4fb36431e27f21816be47cfc31"
     },
     {
       "path": "assets/r2020/ep1b07-dragon-in-flames.glb",
@@ -93409,7 +93409,7 @@
     }
   ],
   "fileCount": 18681,
-  "totalBytes": 2548845603,
+  "totalBytes": 2548851583,
   "webHTMLSha256": "8277ebb5fb8a7a0e22caad6475dea0bff37fbd8b5834b89fec2c4384585028e5",
   "largest": [
     {
