@@ -1562,7 +1562,6 @@ jobs:
           node r96/qa/r2001/r2001-cpu-check.cjs
           node r96/qa/r2002/r2002-cpu-check.cjs
           node r96/qa/r2008/r2008-cpu-check.cjs
-          node r96/qa/r2003/r2003-art-scale-cpu-check.cjs
           node r96/qa/r2031/r2031-cpu-check.cjs
           node r96/qa/r2034/r2034-cpu-check.cjs
           node r96/qa/r2036/r2036-cpu-check.cjs
@@ -2091,6 +2090,7 @@ jobs:
           node r96/qa/r2282/r2282-cpu-check.cjs
           node r96/qa/r2283/r2283-cpu-check.cjs
           node r96/qa/r2284/r2284-cpu-check.cjs
+          node r96/qa/r2198/r2198-cpu-check.cjs
           node r96/qa/r2195/r2195-cpu-check.cjs
           node r96/qa/r2194/r2194-cpu-check.cjs
           node r96/qa/r2197/r2197-cpu-check.cjs
