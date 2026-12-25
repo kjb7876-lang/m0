@@ -7,7 +7,7 @@ from scipy.ndimage import gaussian_filter, map_coordinates, zoom as nzoom, label
 from post import finish
 C=384; R=448
 # 이름: (정사영 크기, 바라본 점 x, 바라본 점 z, 카메라 각, 부서지는 방식, 가장자리 빛 색)
-SPEC={'sickbed':(2.7,0,.58,28,'warm','#F0C070'),'bookcity':(2.6,0,.74,28,'cut','#E0384A'),
+SPEC={'strungpost':(2.66,0,.80,28,'snap','#E0CBA8'),'sickbed':(2.7,0,.58,28,'warm','#F0C070'),'bookcity':(2.6,0,.74,28,'cut','#E0384A'),
  'teapot':(2.55, 0, 0.62, 28, 'cut', '#E0566A'),'ringgap':(2.3, 0, 0.8, 28, 'cut', '#A8C4F0'),'roundchair':(2.65, 0, 0.74, 28, 'warm', '#F0B878'),'sealpaper':(2.3, 0, 0.78, 28, 'cut', '#E0402E'),'turret':(2.4, 0, 0.62, 28, 'warm', '#7AF0E0'),'cmdpanel':(2.6, -0.1, 0.68, 28, 'cut', '#F04A4A'),'saintmask':(2.35, 0, 0.92, 28, 'warm', '#F0DEB0'),'ledgercloth':(2.75, 0, 0.46, 28, 'cut', '#E8C070'),'scalebeam':(2.6, 0, 0.86, 28, 'cut', '#E8B44A'),'contract':(2.3, 0, 0.86, 28, 'cut', '#E0543A'),'floorwire':(2.7, 0, 0.44, 28, 'cut', '#F05A3A'),'needlechair':(2.2, 0, 0.7, 28, 'cut', '#E85068'),'redstroke':(2.5, 0.04, 0.78, 28, 'cut', '#F04030'),'doorknot':(2.55, 0, 0.84, 28, 'cut', '#F0B070'),'wetledger':(2.2, 0, 0.52, 28, 'warm', '#8ED0C8'),'cutledger':(2.2, 0, 0.52, 28, 'cut', '#8ED0C8'),
  'root':(2.55,.03,.80,28,'cut','#D8461E'),'spiderleg':(2.75,-.02,.80,28,'cut','#A06AD0'),'hornface':(2.55,.10,.80,28,'cut','#B9C24A'),'armor':(2.35,0,.92,28,'cut','#B9C8D6'),
  'vial':(2.05,0,.78,28,'glass','#C7B84E'),'glasssnake':(2.35,0,.80,28,'glass','#58D0B0'),'plates':(1.75,0,.44,28,'glass','#C8C060'),'threads':(2.62,.03,1.10,28,'cut','#F06A86'),'coin':(1.85,0,.86,28,'glass','#F0B84A'),
@@ -46,7 +46,7 @@ SPEC={'sickbed':(2.7,0,.58,28,'warm','#F0C070'),'bookcity':(2.6,0,.74,28,'cut','
  'factdesk':(2.3,0,0.44,28,'warm','#F0D8A6'),
  'nameplates':(2.45,0,0.6,30,'warm','#F0D09A'),
  'memoryshards':(2.72,0,0.08,30,'warm','#A6D8F0')}
-LIFT={'cable':.70}
+LIFT={'cable':.70,'strungpost':.74}
 SAME={'cutledger':'wetledger'}# 같은 물건을 베는 단계용으로 한 벌 더(그 앞에 서는 단계는 삭고, 베는 단계는 베인 자국대로 갈라진다)
 STRAP={'sickbed'}# 물건은 두고 묶은 붉은 줄만 베는 것
 FLOOR={'clawgap','firstself','safetile','coolslab','shellgap','blankdial','emptypath','sandpath','ordergap','memoryshards'}; ABOVE={'threads'}
@@ -74,11 +74,13 @@ def puff(dst,pts,n=C):# 부드러운 먼지 한 겹. pts=[(x,y,r,al,밝기)]
     return al,lu
 def contour(al):# 바닥에 닿는 앞쪽 선: 칸마다 가장 아래 알파. 빈 칸은 이웃 값으로
     n=al.shape[1]; m=al>.25; has=m.any(0); low=np.where(has,al.shape[0]-1-np.argmax(m[::-1],axis=0),-1).astype(np.float32); xs=np.arange(n); low=np.interp(xs,xs[has],low[has]) if has.any() else np.full(n,al.shape[0]); return low
-def rise(base,t,py,seed,tall):# t 0..1 : 땅에서 솟는다. 제자리 바닥선 아래는 자른다
+def rise(base,t,py,seed,tall,feet=False):# t 0..1 : 땅에서 솟는다. 제자리 바닥선 아래는 자른다
     n=C; u=1-(1-t)**2.2; dy=(1-u)*tall; a=move(base,0,dy); low=gaussian_filter(np.maximum(contour(base[...,3]),py-6),5); y=np.arange(n)[:,None]; edge=np.clip((low[None,:]+2-y)/3,0,1); a[...,3]*=edge
     xs=np.where(base[...,3].max(0)>.3)[0]; x0,x1=xs.min(),xs.max(); r=np.random.default_rng(seed); k=np.sin(np.pi*min(1,t*1.04))**.8*.95; pts=[]
     for i in range(9):
-        q=(i+.5)/9; px=x0+(x1-x0)*q+r.uniform(-6,6)+(q-.5)*60*t; pts.append((px,low[int(np.clip(px,0,n-1))]-4-30*t*r.uniform(.4,1),(16+22*t)*r.uniform(.8,1.25)*n/384,k*r.uniform(.6,1),r.uniform(.36,.5)))
+        q=(i+.5)/9; px=x0+(x1-x0)*q+r.uniform(-6,6)+(q-.5)*60*t
+        if feet and contour(base[...,3])[int(np.clip(px,0,n-1))]<py-22: continue# 실만 지나가는 자리에는 먼지를 두지 않는다
+        pts.append((px,low[int(np.clip(px,0,n-1))]-4-30*t*r.uniform(.4,1),(16+22*t)*r.uniform(.8,1.25)*n/384,k*r.uniform(.6,1),r.uniform(.36,.5)))
     al,lu=puff(a,pts); return over(a,np.stack([lu*1.06,lu,lu*.92],-1),al*.85)
 def lower(base,t,py,nz):# 위에서 내려온다: 손이 어둠에서 나타나 내려앉고, 실이 그 뒤를 따라 바닥까지 풀린다
     n=C; u=1-(1-t)**2.4; ys=np.where(base[...,3]>.4)[0]; y0=ys.min(); y1=ys.max(); a=move(base,0,-(1-u)*(y1-y0)*.34); y=np.arange(n,dtype=np.float32)[:,None]; reach=y0+(y1-y0)*(.46+.62*np.clip((t-.12)/.72,0,1)); wob=(nz-.5)*16; a[...,3]*=np.clip((reach+wob-y)/9,0,1)*min(1,.25+t*1.5); return a
@@ -149,6 +151,12 @@ def strapbreak(base,i,nz,tone,seed,pv):# 묶은 붉은 줄만 비스듬히 베�
     if i<2:# 베인 순간의 가는 빛 한 줄
         v=np.hypot(x-mid,y-cy); over(out,np.ones(3,np.float32)*.6+red*.4,np.clip(1-np.abs(side)/(4-1.6*i),0,1)*np.clip(1-v/(n*(.22-.05*i)),0,1)**.6*(1-.45*i))
     return out
+def snapbreak(base,i,nz,tone,seed,pv,frames):# 묶은 실이 끊긴다(R1655): 끊겨 튕기고 흘러내리는 모습은 모형으로 그린 10칸이고, 여기서는 끊긴 순간의 빛과 위에서부터 삭는 것만 더한다
+    n=C; t=(i+1)/10; b=frames[i].copy(); r,g,bl=(b[...,k] for k in range(3)); pale=np.clip((np.minimum(r,g)-.42)/.2,0,1)*np.clip(1-(r-bl)/.42,0,1); f=(pale*[1.0,.62,.25][i] if i<3 else pale*0)[...,None]; b[...,:3]=np.clip(b[...,:3]*(1-f*.4)+(.55+.45*tone)*f*.75,0,1)
+    p=float(np.clip((t-.44)/.52,0,1))**1.05
+    if p<=0: return b
+    ys=np.where(b[...,3]>.4)[0]; y=np.arange(n,dtype=np.float32)[:,None]; m=b[...,3]>.4; v=.52*np.clip((y-ys.min())/(ys.max()-ys.min()+1),0,1)+.48*nz; q=np.sort(v[m]); q=q[::max(1,len(q)//256)]; v=np.interp(v,q,np.linspace(0,1,len(q))).astype(np.float32)
+    src=b.copy(); b=dissolve(b,1.05*p,v,tone*.55,.045); b[...,:3]=np.clip(b[...,:3]*(1-.42*p)+tone*.12*p,0,1); out=np.zeros((n,n,4),np.float32); over(out,b[...,:3],b[...,3]); return flecks(out,src,0,0,v,p*1.05,tone,seed)
 def flame():# 화로 불꽃 8장: 공용 불 시트(r430/fire-loop)의 기운 밑변을 펴서 화로 입에 앉힌다
     src=np.asarray(Image.open('/home/user/m0/r96/runtime-text/assets/r430/fire-loop.webp').convert('RGBA'),np.float32)/255; out=[]; W,tx,tz,el=SPEC['brazier'][:4]; k=C/W; cx=C/2; cy=C/2+(tz-.80)*np.cos(np.radians(el))*k; a=.45*k; b=a*np.sin(np.radians(el))
     for f in (0,2,3,4,5,6,7,9):
@@ -182,21 +190,23 @@ def lit(a,ph,k,glow):# 할 일이 있는 물건 신호: 화살표와 같은 금�
         g=np.clip(gaussian_filter(solid,13)*1.15,0,1)*glow*w; out=np.zeros_like(a); over(out,np.ones(3,np.float32)*GOLD*np.array([1,.84,.60],np.float32),g); return over(out,b[...,:3],b[...,3])
     return b
 def build(name,save=True):
-    W,tx,tz,el,kind,tone=SPEC[name]; tone=hexc(tone); src=SAME.get(name,name); seed=sum(map(ord,src)); px=C/2-tx/W*C; py=C/2+tz*np.cos(np.radians(el))/W*C; nz=noise(seed); idle=[load(src,i) for i in range(8)]
+    W,tx,tz,el,kind,tone=SPEC[name]; tone=hexc(tone); src=SAME.get(name,name); seed=sum(map(ord,src)); px=C/2-tx/W*C; py=C/2+tz*np.cos(np.radians(el))/W*C; nz=noise(seed); idle=[load(src,i) for i in range(8)]; snaps=[load(src,8+i) for i in range(10)] if kind=='snap' else None
     if name in LIFT:# 검은 몸이 어두운 바닥에 묻히는 물건은 어두운 곳만 들어 올린다(R1645)
-        for a in idle: a[...,:3]=np.clip(a[...,:3],0,1)**LIFT[name]
+        for a in idle+(snaps or []): a[...,:3]=np.clip(a[...,:3],0,1)**LIFT[name]
     base=idle[0]
     if name=='brazier':
         fl=flame(); cold=base.copy(); idle=[over(a,f[0],f[1]*.96) for a,f in zip(idle,fl)]; base=idle[0]
     ys=np.where(base[...,3]>.3)[0]; tall=py+10-ys.min(); cells=[]
     for i in range(6):
-        t=(i+1)/6.2; cells.append(soak(base,t,nz,px,py) if name in FLOOR else lower(base,t,py,nz) if name in ABOVE else rise(base,t,py,seed+i,tall))
+        t=(i+1)/6.2; cells.append(soak(base,t,nz,px,py) if name in FLOOR else lower(base,t,py,nz) if name in ABOVE else rise(base,t,py,seed+i,tall,kind=='snap'))
     k,gl=(.80,.50) if kind in ('cut','glass') and name not in ('darkwater',) else (.50,.20)
     if name=='threads': k,gl=.34,.62
+    if kind=='snap': k,gl=.42,.42
     if name=='cable': k,gl=.55,.85# 가는 줄은 제 색을 남기고 번지는 빛으로만 알린다
     if name in FLOOR: k,gl=.40,0
     if name in ('lightpillar','fluor','brazier','sidewalk','citygate','threshold','ranksgap','blindnook','turret','saintmask'): k,gl=.30,.10# 스스로 빛나는 물건
-    cells=[c if i<3 else lit(c,.25,k*(i-2)/3,gl*(i-2)/3) for i,c in enumerate(cells)]; cells+=[lit(a,.25+i/8,k,gl) for i,a in enumerate(idle)]; fn=strapbreak if name in STRAP else {'cut':cutbreak,'glass':glassbreak,'warm':warmbreak}[kind]; cells+=[fn(base,i,nz,tone,seed,py,name in FLOOR) if kind=='warm' and name not in STRAP else fn(base,i,nz,tone,seed,py) for i in range(10)]
+    cells=[c if i<3 else lit(c,.25,k*(i-2)/3,gl*(i-2)/3) for i,c in enumerate(cells)]; cells+=[lit(a,.25+i/8,k,gl) for i,a in enumerate(idle)]; fn=strapbreak if name in STRAP else {'cut':cutbreak,'glass':glassbreak,'warm':warmbreak,'snap':snapbreak}[kind]; cells+=[fn(base,i,nz,tone,seed,py,snaps) if kind=='snap' else fn(base,i,nz,tone,seed,py,name in FLOOR) if kind=='warm' and name not in STRAP else fn(base,i,nz,tone,seed,py) for i in range(10)]
+    if kind=='snap': cells=[lit(c,.75,k*(17-i)/4,gl*(17-i)/4) if 14<=i<17 else c for i,c in enumerate(cells)]# 끊긴 뒤 금빛 신호는 세 칸에 걸쳐 꺼진다
     sh=contact(name); cells=[under(c,sh,((i+1)/6 if i<6 else 1 if i<14 else max(0,1-(i-13)/6.5))**1.2) for i,c in enumerate(cells)]
     # 칸 밖으로 잘리지 않게 가장자리 6px 는 옅게, 마지막 칸은 비움에 가깝게
     e=np.ones((C,C),np.float32); g=np.clip(np.minimum(np.arange(C),C-1-np.arange(C))/6,0,1); e*=g[None,:]*g[:,None]; sheet=np.zeros((4*C,6*C,4),np.uint8); cut=[]
