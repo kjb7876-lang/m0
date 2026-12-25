@@ -41,7 +41,7 @@ def sbb():
 def sbd():
     """선수 입장 통로: 환한 문에서 검은 매트가 아래 링까지 내려간다. 관람석은 비었고, 매트에는 도복에서 번진 먹이 아래로 갈수록 짙다"""
     z=Z('S-03-D');K=keepof(z);S=Slots(z,K);H=Slots(z)
-    dia(z,'xd_blackmat',13,45,8,12.44);over(z,'xd_ringmark',53.5,53.5,13,13)
+    mat_(z,'xd_blackmat_end',13,13,12.44,12.44,raw=1);dia(z,'xd_blackmat',21,45,8,12.44);over(z,'xd_ringmark',53.5,53.5,13,13)
     for t,d,a in((24.0,.6,.45),(35.0,-.9,.62),(45.0,.8,.80),(54.0,-1.6,.95)): over(z,'xd_inkbleed',*lane(t,d),7.4,7.4,a=a)
     # 위: 문과 조명
     W_(S,z,'entrygate',(9.2,3),'n');mat_(z,'xd_matfoot',10.4,8.6,9.0,8.0,raw=1);mat_(z,'xb_spill',9.9,6.9,5.4,6.6,raw=1,a=.18,color=0xeef2ff);light(z,9.8,6.2,4.6,.24,STAGE)

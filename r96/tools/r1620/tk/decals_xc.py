@@ -203,7 +203,7 @@ def postmark(W=3.4,H=3.0,name='xc_postmark',seed=189):
     for _ in range(9): X,Y=W/2+r.normal(.4,.35),H/2+r.normal(.3,.3);dot=np.maximum(dot,np.clip((r.uniform(.02,.045)-np.hypot(x-X,y-Y))/.012,0,1)*.7)
     A=np.clip(np.maximum(A,dot),0,1);t=A+wear*(1-A);save((np.array((19,19,18),'f4')*A[...,None]+rgb*(wear*(1-A))[...,None])/np.maximum(t,.004)[...,None],t,name)
 @reg
-def curbway(d=8.0,name='xc_curbway',k=46,seed=191):
+def curbway(d=8.0,name='xc_curbway',k=46,seed=191,top=0):
     """학교 앞길(이어 붙인다): 양쪽에 화강석 연석과 노란 점자 블록 한 줄, 연석 안쪽에 바람이 몰아 둔 은행잎. 가운데는 비었다"""
     S=d*Z2;W=13.4;w,h,x,q=strip(S,W,k);n=pn(w,h,30,seed);n2=pn(w,h,110,seed+1);n3=pn(w,h,12,seed+2);rgb=np.zeros((h,w,3),'f4');al=np.zeros((h,w),'f4');r=np.random.RandomState(seed)
     N=10;T_=S/N;i=np.floor(x/T_).astype(int)%N;R=r.uniform(.84,1.08,N)
@@ -211,15 +211,24 @@ def curbway(d=8.0,name='xc_curbway',k=46,seed=191):
         v=(q-s*5.45);m=np.abs(v)<.19;jo=np.abs(((x/T_)%1)-.5)>.486;hl=np.clip(.62+v*-1.5*1,.3,1.1);c=np.array((150,149,144),'f4')*(R[i]*hl*(.74+.42*n2))[...,None];c=np.where(jo[...,None],c*.35,c);rgb=np.where(m[...,None],c,rgb);al=np.where(m,.95,al);sd=np.exp(-((v+ .30)/.13)**2)*(v<-.19)*.55;rgb=np.where((sd>al)[...,None],np.array((12,13,16),'f4'),rgb);al=np.maximum(al,sd)
         # 점자 블록
         M=round(S/.62);t=S/M;y0=s*4.35;e=(np.abs(q-y0)<t/2)&(np.abs(((x/t)%1)-.5)<.478);j=np.floor(x/t).astype(int)%M;B=r.uniform(.80,1.08,M);ms=(r.rand(M)<.07);a_=((x/t)%1)*4;b_=((q-y0+t/2)/t*4);dq=np.hypot(a_%1-.5,b_%1-.5);dl=np.where(dq<.30,1.0+.35*np.clip(-(a_%1-.5)*1.0-(b_%1-.5)*-1.0,-.5,.5)*2,.80);dl=np.where((dq>=.30)&(dq<.40),.60,dl);c=np.array((176,140,62),'f4')*(B[j]*dl*(.62+.52*n))[...,None];wr=np.clip((n3-.22)/.2,.35,1);ok=e&~ms[j];rgb=np.where(ok[...,None],c,rgb);al=np.where(ok,.80*wr,al)
+    if top:          # 길머리: 연석이 바깥으로 둥글게 돌아 끝난다(점자 블록은 그 앞에서 멎는다). 잘린 단면이 없다
+        X0=S*top;R0=1.02;gate=np.clip((x-X0)/.03,0,1);rgb0=rgb;al=al*gate;cs=np.abs(q)-(5.45+R0);rr=np.hypot(x-X0,cs);an=np.arctan2(-(x-X0),-cs)/(math.pi/2);m=(x<=X0)&(cs<=0)&(np.abs(rr-R0)<.19);jo=np.abs(((an*2)%1)-.5)>.475;c=np.array((150,149,144),'f4')*((.92-.10*np.sign(rr-R0)*np.sign(q))*(.74+.42*n2))[...,None];c=np.where(jo[...,None],c*.35,c);rgb=np.where(m[...,None],c,rgb);al=np.where(m,.95,al)
+        sd=np.exp(-((rr-R0-.30)/.13)**2)*((x<=X0)&(cs<=0)&(rr>R0+.19))*.45;rgb=np.where((sd>al)[...,None],np.array((12,13,16),'f4'),rgb);al=np.maximum(al,sd)
     im=Image.fromarray(np.dstack([np.clip(rgb,0,255),np.clip(al,0,1)*255]).astype('u1'),'RGBA');Q=3;lay=Image.new('RGBA',(w*Q,h*Q),(0,0,0,0));D=ImageDraw.Draw(lay);kk=k*Q
     for _ in range(620):
         s=r.choice((-1,1));X=r.uniform(0,S);g=.5+.5*math.sin(X/S*6.283*2+s*1.1);
         if r.rand()>.18+.82*g: continue
         Y=W/2+s*(5.12-abs(r.normal(0,.30+.42*g)));a=r.uniform(0,6.28);R_=r.uniform(.09,.155);c=((176,136,44),(150,112,38),(196,160,70),(122,92,40))[r.randint(4)]
-        for X_ in(X-S,X,X+S):
+        if top and X<S*top+.5+abs(r.normal(0,.5)): continue
+        for X_ in((X,) if top else (X-S,X,X+S)):
             if not -.3<X_<S+.3: continue
             f=lambda t,l,o=0:((X_+l*math.cos(a+t)+o)*kk,(Y+l*math.sin(a+t)+o)*kk);P=lambda o:[f(0,0,o)]+[f(t,R_*(1+.10*math.sin(t*9)-(.30 if abs(t)<.08 else 0)),o) for t in np.linspace(-.95,.95,9)];D.polygon(P(.022),fill=(16,13,10,150));D.polygon(P(0),fill=(*c,255));D.line([f(0,0),f(3.14,R_*.7)],fill=tuple(int(v*.7) for v in c)+(255,),width=max(1,int(.016*kk)))
     im=Image.alpha_composite(im,lay.resize((w,h),Image.LANCZOS));f=np.asarray(im).astype('f4');diag(f[...,:3],f[...,3]/255,d+W/Z2+.2,name,k,ext=1)
+def headcut(n,q):
+    """이어 붙이는 여분(ext)이 길머리 바깥에 남긴 실선을 지운다"""
+    p='/tmp/w/bl/decal/'+n+'.webp';im=Image.open(p).convert('RGBA');f=np.asarray(im).copy();h,w=f.shape[:2];y,x=np.mgrid[0:h,0:w];f[(x/w+y/h)/2<q]=0;Image.fromarray(f,'RGBA').save(p,quality=90,method=6,alpha_quality=100)
+@reg
+def curbtop(): curbway(name='xc_curbway_top',top=.45);headcut('xc_curbway_top',.344)
 @reg
 def schoolsteps(): homesteps(name='xc_schoolsteps',k=46,seed=193,TR=((-1.95,1.02,.92,.17,(26,27,32),1,.26,.7),(-.35,.92,.86,.15,(30,30,34),0,.30,3.1),(1.35,1.08,.98,.17,(24,25,30),1,.24,1.9),(2.55,.88,.80,.14,(32,32,36),0,.20,5.0)))
 if __name__=='__main__':

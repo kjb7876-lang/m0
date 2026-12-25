@@ -15,13 +15,22 @@ def slash(W=24,H=3.4,name='xd_slash'):
     """서늘한 칼날이 고리를 끊고 지나간 한 줄: 바닥이 좁고 곧게 갈라졌고, 갈라진 틈에서 흰빛이 샌다"""
     w,h,x,y=_grid(W,H);n=noise(w,h,18,8);n2=noise(w,h,90,9);t=np.clip(x/W,0,1);v=y-H/2-.07*(n-.5);wd=.19*np.sin(t*math.pi)**.55*(.75+.5*n);e=np.abs(v)-wd;core=np.clip(-e/.03,0,1);lip=np.exp(-(e/.07)**2)*(1-core);gl=np.exp(-(np.abs(v)/.62)**1.5)*np.sin(t*math.pi)**.8
     rgb=np.zeros((h,w,3),'f4')+np.array((214,224,232),'f4');rgb=np.where((lip>.35)[...,None],np.array((40,36,34),'f4')*(.8+.5*n2)[...,None],rgb);c=np.clip((wd-np.abs(v))/np.maximum(wd,.01),0,1);rgb=np.where((core>.4)[...,None],(np.array((120,132,146),'f4')*(1-c)[...,None]+np.array((250,252,255),'f4')*c[...,None]),rgb);save(rgb,np.maximum.reduce([core*.98,lip*.85,gl*.20]),name)
-def blackmat(d=8.0,name='xd_blackmat',k=46):
+def blackmat(d=8.0,name='xd_blackmat',k=46,top=0):
     """입장 매트(이어 붙인다): 검은 고무 깔개, 양옆 흰 줄, 이음매의 은빛 테이프, 가운데로 닳은 길"""
     S=d*Z2;W=6.0;w,h,x,q=strip(S,W,k);n=pn(w,h,24,41);n2=pn(w,h,120,42);n3=pn(w,h,60,43);al=np.clip((2.62-np.abs(q)+.03*(n3-.5))/.04,0,1);rgb=np.array((56,58,64),'f4')*(.82+.22*n+.22*n2)[...,None];rgb*=(1+.26*np.exp(-(q/.95)**2)*np.clip((n3-.30)/.4,0,1))[...,None]
     rb=np.abs(((q/.14)%1)-.5)>.36;rgb=np.where(rb[...,None],rgb*.72,rgb);e=np.abs(np.abs(q)-2.32);ln=(e<.075);rgb=np.where(ln[...,None],np.array((186,184,176),'f4')*(.62+.45*n3)[...,None],rgb)
     for a in(S*.5,):
         m=np.abs(x-a-.03*np.sin(q*3))<.11;rgb=np.where((m&(np.abs(q)<2.5))[...,None],np.array((128,130,134),'f4')*(.72+.4*n2)[...,None],rgb);m=np.abs(x-a)<.012;rgb=np.where(m[...,None],rgb*.4,rgb)
-    sh=np.clip((2.95-np.abs(q))/.30,0,1)*(al<.5)*.40;rgb=np.where((al<.5)[...,None],np.array((10,10,12),'f4'),rgb);diag(rgb,np.maximum(al*.97,sh),d+W/Z2+.2,name,k,ext=1)
+    if top:          # 매트 머리: 모서리를 둥글게 재단하고 은빛 쇠막대로 눌러 끝냈다
+        X0=S*top;cr=np.hypot(np.minimum(x-X0-.5,0),np.maximum(np.abs(q)-2.12,0));al=al*np.where(x>X0+.5,1,np.clip((.5-cr+.02*(n3-.5))/.04,0,1));e=np.abs(x-X0-.34);m=(e<.17)&(np.abs(q)<2.42);c=np.array((150,152,156),'f4')*((1.05-1.6*(x-X0-.34))*(.70+.35*n2))[...,None];rgb=np.where(m[...,None],c,rgb)
+        for a_ in(-2.0,-1.0,0,1.0,2.0): rgb=np.where((np.hypot(x-X0-.34,q-a_)<.065)[...,None],np.array((34,35,38),'f4'),rgb)
+        sh=np.clip((.86-cr)/.36,0,1)*(al<.5)*.40*(x<=X0+.5)+np.clip((2.95-np.abs(q))/.30,0,1)*(al<.5)*.40*(x>X0+.5)
+    else: sh=np.clip((2.95-np.abs(q))/.30,0,1)*(al<.5)*.40
+    rgb=np.where((al<.5)[...,None],np.array((10,10,12),'f4'),rgb);diag(rgb,np.maximum(al*.97,sh),d+W/Z2+.2,name,k,ext=1)
+def headcut(n,q):
+    """이어 붙이는 여분(ext)이 매트 머리 바깥에 남긴 실선을 지운다"""
+    p='/tmp/w/bl/decal/'+n+'.webp';im=Image.open(p).convert('RGBA');f=np.asarray(im).copy();h,w=f.shape[:2];y,x=np.mgrid[0:h,0:w];f[(x/w+y/h)/2<q]=0;Image.fromarray(f,'RGBA').save(p,quality=90,method=6,alpha_quality=100)
+def matend(): blackmat(name='xd_blackmat_end',top=.16);headcut('xd_blackmat_end',.22)
 def inkbleed(W=9,H=9,name='xd_inkbleed',seed=51):
     """도복에서 배어 나온 먹빛: 쓰러졌던 자리에서 실핏줄처럼 사방으로 번졌다"""
     w,h,x,y,u,v=_uv(W,H);n=noise(w,h,26,seed);n2=noise(w,h,90,seed+1);r=np.random.RandomState(seed);q=np.hypot(u*1.35,v*1.05)+.62*(n-.5)+.10*(n2-.5);m=np.clip((.40-q)/.10,0,1);im,d,k=_aa(W,H)
@@ -142,7 +151,7 @@ def matfoot(W=9.0,H=8.0,name='xd_matfoot',seed=161):
         X,Y=W/2+r.normal(0,W*.19),H/2+r.normal(0,H*.20);a=r.normal(math.pi/4,.5);l=r.uniform(.25,1.3);c=int(r.choice((26,30,150)));P=[((X+(t-.5)*l*math.cos(a)+.05*math.sin(t*3)*l)*k,(Y+(t-.5)*l*math.sin(a))*k) for t in np.linspace(0,1,7)];D.line(P,fill=(c,c,c+2,int(r.uniform(60,150))),width=max(1,int(r.uniform(.012,.034)*k)))
     a=np.asarray(im.resize((w,h),Image.LANCZOS)).astype('f4');A=a[...,3]/255*e;g=e*.16*(.6+.8*n2);t=A+g*(1-A);save((a[...,:3]*A[...,None]+np.array((34,35,38),'f4')*(g*(1-A))[...,None])/np.maximum(t,.004)[...,None],t,name)
 ALLX={'footring':footring,'slash':slash,'blackmat':blackmat,'inkbleed':inkbleed,'ringmark':ringmark,'leaves':leaves,'leaves1':leaves1,'bandage':bandage,'slabs':slabs,'floordial':floordial,'shaftrail':shaftrail,'letters':letters,'debris':rubblering}
-ALLX.update({'dawnpane':dawnpane,'dawnslit':dawnslit,'lettertrail':lettertrail,'matfoot':matfoot});ALLX.update({'fnum%d'%i:(lambda i=i:fnum(i)) for i in(2,4,6,8,10,12,14,16)})
+ALLX.update({'matend':matend,'dawnpane':dawnpane,'dawnslit':dawnslit,'lettertrail':lettertrail,'matfoot':matfoot});ALLX.update({'fnum%d'%i:(lambda i=i:fnum(i)) for i in(2,4,6,8,10,12,14,16)})
 if __name__=='__main__':
     for n in(sys.argv[1:] or ALLX):
         try: ALLX[n]()

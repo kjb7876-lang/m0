@@ -157,7 +157,7 @@ def s2g():
     """등굣길: 꺼지지 않은 가로등을 따라 열린 교문까지. 문 너머에서 새벽이 온다"""
     z=Z('S-02-G');K=keepof(z,[(12.6,7.4,2.2)]);S=Slots(z,K);H=Slots(z)
     mat_(z,'xc_dawnroad',12.4,11.2,11,16,raw=1,a=1);W_(H,z,'opengate',(12.4,3),'n',hang=0);light(z,12.8,5.8,5.0,.48,DAWN)
-    dia(z,'xc_curbway',16,56,8,8+13.4/Z2+.2);mat_(z,'xc_crosswalk',46.2,46.2,10.95,10.95,raw=1)
+    mat_(z,'xc_curbway_top',16,16,8+13.4/Z2+.2,8+13.4/Z2+.2,raw=1);dia(z,'xc_curbway',24,56,8,8+13.4/Z2+.2);mat_(z,'xc_crosswalk',46.2,46.2,10.95,10.95,raw=1)
     for t in(17.6,25.6,33.6,54.0): over(z,'xc_schoolsteps',t,t,STEPL,STEPL,a=.95)          # 등교 발자국: 교문 쪽으로
     for k,t,d in((0,24.4,10.6),(1,32.6,-11.0),(0,40.0,-10.8),(1,47.0,11.2),(0,55.0,11.6),(1,53.6,-10.8)): x,y=lane(t,d);obj(z,'xc_ginkgotree%d_%s'%(k,'n' if d>0 else 'w'),x,y,pad=-.42)
     for i,(t,d) in enumerate(((20.6,8.8),(28.2,-9.2),(36.0,9.4),(43.0,-9.8),(51.4,9.4),(58.4,-8.6))): x,y=lane(t,d);s='n' if d>0 else 'w';obj(z,'xc_streetlamp_'+s,x,y,pad=-.05);light(z,x+(.1 if s=='n' else .9),y+(.9 if s=='n' else .1),3.5,.34-.012*i,LAMPY)

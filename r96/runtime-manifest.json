@@ -37173,6 +37173,11 @@
       "sha256": "e2e8134de7bd86fafe070286fefe5675e66ec6beaafb3701a282b3bdcffbc7a3"
     },
     {
+      "path": "assets/r1620/decal/xc_curbway_top.webp",
+      "bytes": 42186,
+      "sha256": "81a78fdb351c2412be8885e46d245909b6e100a405a2f06302e5a32b53482ca9"
+    },
+    {
       "path": "assets/r1620/decal/xc_dawnroad.webp",
       "bytes": 17664,
       "sha256": "1162c80dd180ba9a7bf20897fecafe094034d42abfbacf36b10c398a4c285e58"
@@ -37281,6 +37286,11 @@
       "path": "assets/r1620/decal/xd_blackmat.webp",
       "bytes": 16472,
       "sha256": "8ee9496d2a4cd773cd7ea528a786aa54eac606e8ba6380741828afa52d5ed74e"
+    },
+    {
+      "path": "assets/r1620/decal/xd_blackmat_end.webp",
+      "bytes": 16960,
+      "sha256": "4d4e7b867a272db63253b87fa98892f9b68cb0383f1ea0ea7124a2547b509c18"
     },
     {
       "path": "assets/r1620/decal/xd_dawnpatchb.webp",
@@ -95659,13 +95669,13 @@
     },
     {
       "path": "samong-set-r1638-a.js",
-      "bytes": 35870,
-      "sha256": "50cd89b8db2bfdfb05e7ce8c04f5b6371bd6faee2de72bc04b1e0c51bc00e848"
+      "bytes": 35874,
+      "sha256": "bd82d52a5665b59a59119a8835c341adaa4e9703982f5567c5d28a3e93e7fe29"
     },
     {
       "path": "samong-set-r1638-b.js",
-      "bytes": 27898,
-      "sha256": "625ca4b8c45d078591256bc45942c225e3e4081bcf5c70142320f7621011da00"
+      "bytes": 27902,
+      "sha256": "a24f05010a320f2f4768c352fe27a350b4b30d17a19c3dcb89c3b9b531be3376"
     },
     {
       "path": "samong-set-r1638-c.js",
@@ -96568,8 +96578,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 19313,
-  "totalBytes": 2587438984,
+  "fileCount": 19315,
+  "totalBytes": 2587498138,
   "webHTMLSha256": "875e7664fd128c08a1f41b7f1d861101494c115cc5c982d214e7f1390f16c797",
   "largest": [
     {

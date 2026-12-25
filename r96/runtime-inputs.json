@@ -18523,7 +18523,9 @@
     "assets/r1620/tiles/xe_tramsnow.webp",
     "samong-set-r1638-a.js",
     "samong-set-r1638-b.js",
-    "samong-set-r1638-c.js"
+    "samong-set-r1638-c.js",
+    "assets/r1620/decal/xc_curbway_top.webp",
+    "assets/r1620/decal/xd_blackmat_end.webp"
   ],
   "mediaPaths": [
     "assets/final42-r88/effects/081/atlas.png",
@@ -19598,5 +19600,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "82a08f09e3e0613c52d3d988256cc54024eb03f6267e027080c506eecf8ba8dc"
+  "runtimeManifestSHA256": "5133268373b76162ea3344dfb17843a8c7fe37e5dccd76de9b5f3bc51b192b96"
 }

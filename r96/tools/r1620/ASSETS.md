@@ -465,6 +465,7 @@
 | assets/r1620/decal/xc_bigstitch.webp | 바닥 깔개 | 591×591, 50,376 B | b4cef489b0863f82 | S-01-D |
 | assets/r1620/decal/xc_crosswalk.webp | 바닥 깔개 | 481×481, 22,182 B | 37c169bee1f52030 | S-02-G |
 | assets/r1620/decal/xc_curbway.webp | 바닥 깔개 | 813×813, 77,378 B | e2e8134de7bd86fa | S-02-G |
+| assets/r1620/decal/xc_curbway_top.webp | 바닥 깔개 | 813×813, 42,186 B | 81a78fdb351c2412 | S-02-G |
 | assets/r1620/decal/xc_dawnroad.webp | 바닥 깔개 | 572×832, 17,664 B | 1162c80dd180ba9a | S-02-G |
 | assets/r1620/decal/xc_drain.webp | 바닥 깔개 | 260×260, 9,186 B | 48a41c1ec1608a68 | S-02-D |
 | assets/r1620/decal/xc_ginkgo.webp | 바닥 깔개 | 312×239, 16,748 B | 6306f27cee2a00e6 | S-02-G |
@@ -487,6 +488,7 @@
 | assets/r1620/decal/xc_wetsmall.webp | 바닥 깔개 | 600×600, 4,218 B | ae63b898bf5bdb23 | S-02-D |
 | assets/r1620/decal/xd_bandage.webp | 바닥 깔개 | 526×526, 11,832 B | f7396dad8917cba3 | S-03-G |
 | assets/r1620/decal/xd_blackmat.webp | 바닥 깔개 | 572×572, 16,472 B | 8ee9496d2a4cd773 | S-03-D |
+| assets/r1620/decal/xd_blackmat_end.webp | 바닥 깔개 | 572×572, 16,960 B | 4d4e7b867a272db6 | S-03-D |
 | assets/r1620/decal/xd_dawnpatchb.webp | 바닥 깔개 | 332×655, 24,740 B | c87c8edceeefe8c8 | S-04-G |
 | assets/r1620/decal/xd_dawnslit.webp | 바닥 깔개 | 332×655, 15,140 B | ed94b7d4e44933aa | S-04-G |
 | assets/r1620/decal/xd_debris.webp | 바닥 깔개 | 468×364, 30,224 B | 511b9ff47ac183cc | S-04-B |
