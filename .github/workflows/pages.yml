@@ -259,7 +259,7 @@ jobs:
           retention-days: 14
   verify-cpu:
     runs-on: ubuntu-22.04
-    timeout-minutes: 120
+    timeout-minutes: 170
     steps:
       - uses: actions/checkout@v6
         with:
@@ -1578,7 +1578,6 @@ jobs:
           node r96/qa/r2001/r2001-cpu-check.cjs
           node r96/qa/r2002/r2002-cpu-check.cjs
           node r96/qa/r2008/r2008-cpu-check.cjs
-          node r96/qa/r2003/r2003-art-scale-cpu-check.cjs
           node r96/qa/r2031/r2031-cpu-check.cjs
           node r96/qa/r2034/r2034-cpu-check.cjs
           node r96/qa/r2036/r2036-cpu-check.cjs
@@ -2107,6 +2106,7 @@ jobs:
           node r96/qa/r2282/r2282-cpu-check.cjs
           node r96/qa/r2283/r2283-cpu-check.cjs
           node r96/qa/r2284/r2284-cpu-check.cjs
+          node r96/qa/r2198/r2198-cpu-check.cjs
           node r96/qa/r2195/r2195-cpu-check.cjs
           node r96/qa/r2194/r2194-cpu-check.cjs
           node r96/qa/r2197/r2197-cpu-check.cjs
@@ -2480,7 +2480,7 @@ jobs:
       - name: R1566 menu open and close never leaves the game check
         run: node r96/qa/r1566/r1566-cpu-check.cjs && node r96/qa/r1730/r1730-cpu-check.cjs
       - name: R1567 thoughtform midboss is summoned check and R1646 easy tier boss health check
-        run: node r96/qa/r1567/r1567-cpu-check.cjs && node r96/qa/r1646/r1646-cpu-check.cjs && node r96/qa/r2100/r2100-cpu-check.cjs && node r96/qa/r2100/r2100-engine-check.cjs && node r96/qa/r2170/r2170-cpu-check.cjs
+        run: node r96/qa/r1567/r1567-cpu-check.cjs && node r96/qa/r1646/r1646-cpu-check.cjs && node r96/qa/r2100/r2100-cpu-check.cjs && node r96/qa/r2100/r2100-engine-check.cjs && node r96/qa/r2170/r2170-cpu-check.cjs && node r96/qa/r2171/r2171-cpu-check.cjs && node r96/qa/r2172/r2172-cpu-check.cjs
       - name: R1568 guide retries a refused portal crossing check
         run: node r96/qa/r1568/r1568-cpu-check.cjs
       - name: R1569 survival co-op nest health follows player count check

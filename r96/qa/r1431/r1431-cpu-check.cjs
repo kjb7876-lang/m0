@@ -488,6 +488,13 @@ ok(near(P.camDistance({x:0,y:0,z:0},{x:3,y:4,z:0}),5),'카메라 거리');
  {const u=P.sfxUV(D.E01,5),w=P.sfxUV(D.E09,7);ok(near(u[0][0],.25)&&near(u[1][0],.5)&&near(u[0][1],.75)&&near(u[2][1],.5),'칸 uv(4열: 5번 = 2행 2열)');ok(near(w[0][0],1/6)&&near(w[1][0],2/6)&&near(w[0][1],.75),'칸 uv(6열: 7번 = 2행 2열)');}
  // 알파 규칙(R1369)
  ok(P.sfxAlpha('hazard',0,0)===.7&&P.sfxAlpha('hazard',1,.9)===.7&&near(P.SFX_HOLE.k*.7,.3),'위험 그림 0.7, 그 안에 선 캐릭터 자리 0.3');
+ // 보스 예고 고리(E03): 연기로 다 차오르면 보스 발밑이 새까만 구멍처럼 읽힌다. 붉은 테두리는 그대로 또렷하고 안쪽 연기만 캐릭터 자리 세기(0.3) 아래로
+ {/* 처치 이펙트 E08 은 두건 쓴 사람이 재로 흩어지는 그림이다. 새 3D 보스는 제 몸이 쓰러져 흩어지므로 그 뒤에 딴사람이 겹쳐 서 있으면 안 된다(2026-12-25) */const T9=loadTower(),F=T9.A.pure.sfxFall,w0=T9.win,b={name:'보라검천사'};const at=(k,v)=>{const o=w0.__STORYWORLD_BOSS3D_R1590__;if(v===undefined)delete w0.__STORYWORLD_BOSS3D_R1590__;else w0.__STORYWORLD_BOSS3D_R1590__=v;try{return typeof F==='function'?F(k):NaN;}finally{if(o===undefined)delete w0.__STORYWORLD_BOSS3D_R1590__;else w0.__STORYWORLD_BOSS3D_R1590__=o;}};
+  ok(at(b,{takes:e=>e===b})===null,'새 3D 로 쓰러지는 보스는 E08 없음');ok(at(b,{takes:()=>false})==='E08','2D·옛 3D 보스는 그대로 E08');ok(at(b)==='E08'&&at(b,{})==='E08','새 3D 가 없어도 그대로');ok(at(b,{takes(){throw Error('x');}})==='E08','물음이 깨져도 그대로');ok(/const fall=sfxFall\(b\);if\(fall\)sfxSpawn\(r,'d:'\+S\.floor,fall/.test(src),'쓰러질 때 그 답을 씀');}
+ {const K=P.sfxRingK,R9=P.SFX_RING,has=typeof K==='function'&&!!R9,k=d=>has?K(d):NaN;ok(has,'예고 고리 안쪽을 옅게 하는 계산이 있음');ok(near(k(0),.3)&&near(k(.45),.3),'고리 한가운데는 0.3배');ok(near(k(.78),1)&&near(k(.9),1)&&near(k(1.2),1),'테두리(칸 반지름의 .78 부터)는 그대로 — 예고가 약해지지 않음');
+  ok(.7*k(0)<=.3+1e-9&&.7*k(.9)===.7,'안쪽 세기 0.3 이하, 테두리 0.7');let m=0;for(let d=0;d<1;d+=.01)if(k(d+.01)<k(d)-1e-9)m++;ok(has&&m===0,'가운데에서 테두리로 끊김 없이 짙어짐');ok(near(k(NaN),1)&&near(k(-1),.3),'깨진 거리에서는 예고를 지우지 않음');
+  ok(D.E03.ring===true&&Object.values(D).filter(d=>d.ring).length===1,'예고 고리 한 장에만(착탄 E02 는 그대로)');const fr=has&&P.sfxHazardGLSL?[P.sfxHazardGLSL(true),P.sfxHazardGLSL(false)]:['',''];
+  ok(fr[0].includes('min(')&&fr[0].includes(R9&&R9.k.toFixed(4))&&/smoothstep/.test(fr[0]),'셰이더도 같은 값, 캐릭터 자리와 겹쳐 두 번 옅어지지 않음(더 옅은 쪽 하나만)');ok(fr[1]&&!/uRing/.test(fr[1])&&/gl_FragColor\.a\*=uHoleK/.test(fr[1]),'다른 위험 그림의 셰이더는 앞과 같음');}
  ok(P.sfxAlpha('hit',.05,.9)===.6&&P.sfxAlpha('hit',.1,0)===.25&&P.sfxAlpha('hit',.3,.9)===.25,'적중 첫 0.1초 0.6 → 0.25');
  ok(P.sfxAlpha('bg',0,0,.9)===.35&&P.sfxAlpha('bg',0,.9,.2)===.2&&D.E07.role==='bg'&&D.E11.role==='bg'&&D.E12.role==='bg','배경 0.35 이하(E07·E11·E12)');
  ok(P.sfxAlpha('air',0,.41,.9)===.3&&P.sfxAlpha('air',0,.39,.9)===.9&&P.SFX_BODY.over===.4&&P.SFX_BODY.cap===.3,'캐릭터를 40% 넘게 가리면 0.3');
