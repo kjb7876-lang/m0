@@ -1012,6 +1012,15 @@ jobs:
           node r96/qa/r1963/r1963-cpu-check.cjs
           node r96/qa/r2291/r2291-cpu-check.cjs
           node r96/qa/r2291/r2291-3d-cpu-check.cjs
+          node r96/qa/r2291/r2291-idle-art-cpu-check.cjs
+          node r96/qa/r2291/r2291-shieldmate-cpu-check.cjs
+          node r96/qa/mob3d/size-cpu-check.cjs
+          node r96/qa/r2003/r2003-cpu-check.cjs
+          node r96/qa/r2003/r2003-handoff-cpu-check.cjs
+          node r96/qa/r2003/r2003-art-scale-cpu-check.cjs
+          node r96/qa/r2021/r2021-cpu-check.cjs
+          node r96/qa/r2216/r2216-cpu-check.cjs
+          node r96/qa/r2234/r2234-cpu-check.cjs
           python3 r96/qa/r2291/r2291-tint-check.py
       - name: R1397 draw cache budgets for big sheets (PC outline 14M, idle textures 60s) + hero sheet pre-upload CPU check
         run: node r96/qa/r1397/r1397-cpu-check.cjs

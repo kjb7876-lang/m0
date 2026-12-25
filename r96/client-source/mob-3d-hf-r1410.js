@@ -219,6 +219,48 @@ const NEW3D={
  gate27:{glb:'assets/r1997/kair08-time-gatekeeper-27.glb',name:'시간수문장 27',size:/154-kair08-time-gatekeeper-27/,eye:12,card:true},// R1997 kair08
  gate29:{glb:'assets/r1999/kair08-time-gatekeeper-29.glb',name:'시간수문장 29',size:/156-kair08-time-gatekeeper-29/,eye:12,card:true},// R1999 kair08
  gate30:{glb:'assets/r2000/kair08-time-gatekeeper-30.glb',name:'시간수문장 30',size:/157-kair08-time-gatekeeper-30/,eye:12,card:true},// R2000 kair08
+ movingTrash:{glb:'assets/r2003/ep1b02-moving-trash.glb',name:'살아 움직이는 쓰레기들',size:/061-ep1b02-moving-trash/,eye:12,turn:42,px:200},// R2003 ep1b02
+ dogWolf:{glb:'assets/r2021/ep1b07-dog-and-wolf-hour.glb',name:'개와 늑대의 시간',size:/079-ep1b07-dog-and-wolf-hour/,eye:12,turn:25,px:200},// R2021 ep1b07
+ relief119:{glb:'assets/r1988/mechanized-prison-knight.glb',name:'기계화 감옥 공명기사',size:/15-mechanized-prison-knight/,eye:12,card:true},// R1988 kair07
+ relief150:{glb:'assets/r2216/kair03-timecore-order-wave-5.glb',name:'시간핵의 명령 파동',size:/107-kair03-timecore-order-wave-5/,eye:12,card:true,twins:{'105-kair03-timecore':'relief150a','106-kair03-timecore':'relief150b'},also:['시간핵의 명령 잔류']},// R2216 kair03
+ relief152:{glb:'assets/r2217/hando01-wall-erosion-seal-soldier.glb',name:'성벽 침식 봉인병',size:/108-hando01-wall-erosion-seal-soldier/,eye:12,card:true},// R2217 hando01
+ relief153:{glb:'assets/r2218/hando01-nightmare-scout.glb',name:'악몽 정찰체',size:/110-hando01-nightmare-scout/,eye:12,card:true},// R2218 hando01
+ relief154:{glb:'assets/r2219/hando02-collapse-line-sentry.glb',name:'붕괴선 파수병',size:/112-hando02-collapse-line-sentry/,eye:12,card:true},// R2219 hando02
+ relief155:{glb:'assets/r2220/hando02-memory-excision-linker.glb',name:'기억절제 연결자',size:/111-hando02-memory-excision-linker/,eye:12,card:true},// R2220 hando02
+ relief156:{glb:'assets/r2221/hando02-nameless-sword-trace.glb',name:'무명 검흔',size:/113-hando02-nameless-sword-trace/,eye:12,card:true},// R2221 hando02
+ relief158:{glb:'assets/r2222/white-lost-silhouette.glb',name:'백은 없는 그림자',size:/03-shadow-without-white/,eye:12,card:true},// R2222 hando03
+ relief159:{glb:'assets/r2223/murder01-rain-crosswalk-echo-1.glb',name:'빗속 횡단보도의 기억 잔향',size:/115-murder01-rain-crosswalk-echo-1/,eye:12,card:true,also:['끊어진 통화의 인과 잔향']},// R2223 murder01
+ relief161:{glb:'assets/r2224/murder02-erased-cctv-echo-1.glb',name:'지워진 CCTV 기록의 잔향',size:/116-murder02-erased-cctv-echo-1/,eye:12,card:true},// R2224 murder02
+ relief162:{glb:'assets/r2225/saebit-hotel-fire-echo.glb',name:'새빛호텔 화재 기록의 잔향',size:/11-saebit-hotel-fire-echo/,eye:12,card:true},// R2225 murder02
+ relief163:{glb:'assets/r2226/murder04-vacancy-mark-remnant.glb',name:'공실 표기 잔재',size:/117-murder04-vacancy-mark-remnant/,eye:12,card:true},// R2226 murder04
+ relief164:{glb:'assets/r2227/murder04-unsubmitted-sentence.glb',name:'제출되지 못한 문장',size:/118-murder04-unsubmitted-sentence/,eye:12,card:true},// R2227 murder04
+ relief165:{glb:'assets/r2228/murder04-concealed-record-link.glb',name:'은폐기록 연결체',size:/119-murder04-concealed-record-link/,eye:12,card:true},// R2228 murder04
+ relief166:{glb:'assets/r2229/murder03-rooftop-memory-echo-1.glb',name:'옥상으로 돌아온 기억 잔향',size:/120-murder03-rooftop-memory-echo-1/,eye:12,card:true},// R2229 murder03
+ relief167:{glb:'assets/r2230/repeated-fall-causality-echo.glb',name:'반복된 추락의 인과 잔향',size:/12-repeated-fall-causality-echo/,eye:12,card:true},// R2230 murder03
+ relief171:{glb:'assets/r2231/mechanized-obedience-seal-orb.glb',name:'기계화 복종 봉인구',size:/16-mechanized-obedience-seal-orb/,eye:12,card:true},// R2231 cult01
+ relief175:{glb:'assets/r2232/mechanized-stage8-mercy-corrector.glb',name:'기계화 제8단계 자비 교정관',size:/17-mechanized-stage8-mercy-corrector/,eye:12,card:true},// R2232 cult02
+ relief190:{glb:'assets/r2233/root-spilled-afterimage.glb',name:'뿌리에서 쏟아진 잔영',size:/02-root-spilled-afterimage/,eye:12,card:true,samong:true},// R2233 dist05
+ relief193:{glb:'assets/r2234/patched-rag-golem.glb',name:'기운 누더기 골렘',size:/17-patched-rag-golem/,eye:12,card:true,samong:true},// R2234 ep1b05
+ relief199:{glb:'assets/r2235/faceless-student.glb',name:'얼굴 없는 학생',size:/21-faceless-student/,eye:12,card:true,samong:true},// R2235 ep1a09
+ relief200:{glb:'assets/r2236/chalk-escaped-writing.glb',name:'칠판을 벗어난 글씨',size:/03-chalk-escaped-writing/,eye:12,card:true,samong:true},// R2236 ep1a09
+ relief203:{glb:'assets/r2237/re-raised-challenger.glb',name:'다시 일으켜 세워진 도전자',size:/18-re-raised-challenger/,eye:12,card:true,samong:true},// R2237 dist04
+ relief205:{glb:'assets/r2238/rule-keeping-mannequin.glb',name:'규칙을 어기지 않는 마네킹',size:/20-rule-keeping-mannequin/,eye:12,card:true,samong:true},// R2238 ep1b08
+ relief207:{glb:'assets/r2239/applause-stand-afterimage.glb',name:'박수치는 객석의 잔영',size:/25-applause-stand-afterimage/,eye:12,card:true,samong:true},// R2239 ep1b08
+ relief208:{glb:'assets/r2240/insomnia-faceless-patient.glb',name:'불면병동 무안 환자',size:/24-insomnia-faceless-patient/,eye:12,card:true,samong:true},// R2240 ep1b08
+ relief220:{glb:'assets/r2241/alien-invader.glb',name:'외계 침공군',size:/05-alien-invader/,eye:12,card:true,samong:true},// R2241 u201
+ relief227:{glb:'assets/r2242/bomb-memory-cyber-hound.glb',name:'폭격기억 사이보그 사냥개',size:/20-bomb-memory-cyber-hound/,eye:12,card:true,samong:true},// R2242 u201
+ relief231:{glb:'assets/r2243/red-correction-mark.glb',name:'붉은 교정 표시',size:/15-red-correction-mark/,eye:12,card:true,samong:true},// R2243 ep1a10
+ relief233:{glb:'assets/r2244/late-footsteps.glb',name:'정해진 시각에 도착하지 못한 발자국',size:/06-late-footsteps/,eye:12,card:true,samong:true},// R2244 ep1a10
+ relief235:{glb:'assets/r2245/stand-gaze.glb',name:'관람석의 시선',size:/07-stand-gaze/,eye:12,card:true,samong:true},// R2245 ep1a10
+ relief238:{glb:'assets/r2246/torn-photo-wraith.glb',name:'찢어진 사진의 망령',size:/08-torn-photo-wraith/,eye:12,card:true,samong:true},// R2246 ep1a10
+ relief239:{glb:'assets/r2247/ending-splice.glb',name:'결말 접합체',size:/11-ending-splice/,eye:12,card:true,samong:true},// R2247 ep1a10
+ relief240:{glb:'assets/r2248/city-eating-endings.glb',name:'서로의 결말을 먹는 도시',size:/10-city-eating-endings/,eye:12,card:true,samong:true},// R2248 ep1a10
+ relief241:{glb:'assets/r2249/next-seat-shot.glb',name:'다음 자리를 노리는 사격',size:/16-next-seat-shot/,eye:12,card:true,samong:true},// R2249 ep1a10
+ relief246:{glb:'assets/r2250/paper-figure.glb',name:'종이 형상',size:/22-paper-figure/,eye:12,card:true,samong:true},// R2250 ep1a10
+ relief249:{glb:'assets/r2251/sealed-names.glb',name:'막힌 이름들',size:/12-sealed-names/,eye:12,card:true,samong:true},// R2251 ep1a10
+ relief252:{glb:'assets/r2252/wall-clockhand-wreck.glb',name:'성벽과 시곗바늘의 잔해',size:/13-wall-clockhand-wreck/,eye:12,card:true,samong:true},// R2252 kair05
+ relief150a:{glb:'assets/r2216/kair03-timecore-order-wave-1.glb',name:'시간핵의 명령 파동 1',size:/105-kair03-timecore-order-wave-1/,eye:12,card:true},// R2216 kair03
+ relief150b:{glb:'assets/r2216/kair03-timecore-order-wave-3.glb',name:'시간핵의 명령 파동 3',size:/106-kair03-timecore-order-wave-3/,eye:12,card:true},// R2216 kair03
  gourmetScrap:{glb:'assets/r2007/ep1b04-discarded-ingredients.glb',name:'버려진 최고급 식재료',size:/067-ep1b04-discarded-ingredients/,eye:12,turn:25,px:200},// R2007 ep1b04
  banknoteBlade:{glb:'assets/r2013/ep1b06-banknote-blade.glb',name:'칼날이 된 지폐',size:/073-ep1b06-banknote-blade/,eye:12,turn:25,px:200},// R2013 ep1b06
  cursedSpearCoat:{glb:'assets/r2024/ep1b08-warlock-cursed-spear.glb',name:'흑마법사의 저주창',size:/082-ep1b08-warlock-cursed-spear/,eye:12,turn:25,px:200},// R2024 ep1b08
@@ -466,10 +508,14 @@ const cardLift=(points,anchorY,target)=>{const q=quadH({points});if(!(q>0)||!Num
 function liftCard(i,r,rows,dead,t){const P=r.projection,ppu=pxPerUnit(r),dt=Math.max(0,Math.min(.1,t-i.liftT));i.liftT=t;let goal=i.liftGoal??0;
  if(dead)goal=0;else if(i.pose!=='attack'&&typeof P.worldToScreen==='function'){const k=KINDS[i.kind],re=k.size||k.test,c=rows.find(c=>re.test(String(c.sourcePath||'')))||rows[0];if(c&&ppu>0)goal=cardLift(c.points,Number(P.worldToScreen(i.x,i.y,i.h)?.y),i.target)/ppu;}
  i.liftGoal=goal;i.lift=Number.isFinite(i.lift)&&Number.isFinite(dt)?i.lift+(goal-i.lift)*Math.min(1,dt*(dead?7:4)):goal;}
-function measure2D(i,rows){if(Number.isFinite(i.targetU)&&i.hs.length>=6)return;const ppu=hostRenderer?pxPerUnit(hostRenderer):0;if(!(ppu>0))return;const k=KINDS[i.kind];
- const re=k.size||k.test;let main=rows.filter(c=>re.test(String(c.sourcePath||'')));if(!main.length&&i.hs.length<6&&(!k.size||stats.frames-(i.born||0)>30))main=rows;
- for(const c of main){const card=kinds[i.kind]?.card,f=card?1:visibleFrac(c),q=card?cardSize(c.points,card):quadH(c);if(f>0&&q>0){i.hs.push(f*q/pxPerUnit(hostRenderer));if(k.size&&re.test(String(c.sourcePath||'')))(i.cs??=[]).push(q/pxPerUnit(hostRenderer));break;}}
- if(i.hs.length){const s=[...i.hs].sort((a,b)=>a-b);i.targetU=s[s.length>>1];i.target=i.targetU*ppu;}
+/** 2D 그림에서 키를 잰다. 새 원화가 아직 안 읽혀 옛 그림이 그려지는 동안(30 장면 뒤)은 옛 그림의 보이는 키로 어림만 하고, 새 원화가 나오면 버리고 다시 잰다.
+ *  옛 그림 칸을 새 원화 칸(512 화소)으로 셈하면 키가 절반이 되고, 여섯 번 재면 그대로 굳었다. */
+function sizeFrom(i,rows,ppu,k,card,frames,frac=visibleFrac){const done=i.hs.length>=6;if(Number.isFinite(i.targetU)&&done&&!i.guess)return false;
+ const re=k.size||k.test;let main=rows.filter(c=>re.test(String(c.sourcePath||''))),guess=false;
+ if(main.length){if(i.guess){i.hs.length=0;i.guess=false;}}else if(!done&&(!k.size||(i.guess||!i.hs.length)&&frames-(i.born||0)>30)){main=rows;guess=!!k.size;}
+ for(const c of main){const own=!!card&&!guess,f=own?1:frac(c),q=own?cardSize(c.points,card):quadH(c);if(f>0&&q>0){i.hs.push(f*q/ppu);i.guess=guess;if(k.size&&!guess)(i.cs??=[]).push(q/ppu);break;}}
+ if(i.hs.length){const s=[...i.hs].sort((a,b)=>a-b);i.targetU=s[s.length>>1];i.target=i.targetU*ppu;}return true;}
+function measure2D(i,rows){const ppu=hostRenderer?pxPerUnit(hostRenderer):0;if(!(ppu>0)||!sizeFrom(i,rows,ppu,KINDS[i.kind],kinds[i.kind]?.card,stats.frames))return;
  if(i.cs)i.cellU=[...i.cs].sort((a,b)=>a-b)[i.cs.length>>1];}
 function pxPerUnit(r){const p=r.projection;return p.tile*p.zoom*Math.sqrt(1.5);}
 // 화면에서의 세로 폭은 서 있는 키만이 아니라 몸 길이(깊이)도 기울어진 카메라에 비쳐 생긴다(사냥개처럼 긴 몸).
@@ -643,7 +689,7 @@ function inspect(){const list=[...inst.values()];return {revision:REV,on,active:
  shown:list.filter(i=>i.visible).length,instances:list.map(i=>({id:i.id,kind:i.kind,pose:i.pose,visible:i.visible,target:Number.isFinite(i.target)?Math.round(i.target):null,yaw:Number.isFinite(i.yaw)?+i.yaw.toFixed(3):null,cell:Number.isFinite(i.cellU)?+i.cellU.toFixed(4):null,targetU:Number.isFinite(i.targetU)?+i.targetU.toFixed(4):null,scale:+(Number(i.g?.scale?.x)||0).toFixed(4)})),stats:{...stats},lastError,paths:JSON.parse(JSON.stringify(seenPaths))};}
 // 검사용: 표의 종류를 모두 미리 읽는다(실제 플레이에서는 그 몹이 처음 보일 때 읽음).
 function preload(){if(!T){const r=currentHost();if(r)T=r.T;}for(const id of Object.keys(KINDS))load(id);return Object.keys(KINDS).length;}
-window.__STORYWORLD_MOB3D_R1410__=Object.freeze({revision:REV,kinds:Object.freeze(Object.fromEntries(Object.entries(KINDS).map(([k,v])=>[k,v.glb]))),names:Object.freeze(Object.fromEntries(Object.entries(KINDS).map(([k,v])=>[k,v.name]))),on:()=>on,set,inspect,measure,preload,eyeMatrix,turn,flipped,wide,artScale,sizeOf:scaleFor,choosePose,atkYaw,shells,fadeLevel,fadeBody,tintBody,isCard,cardView,cardArt,cardMap,cardSize,cardLift,seeLevel,warm:id=>{try{if(!T){const r=currentHost();if(r)T=r.T;}if(!KINDS[id]||!KINDS[id].glb)return false;load(id);return true;}catch(_){return false;}},kindOf:id=>memo.get(String(id))||null,strikeTime,
+window.__STORYWORLD_MOB3D_R1410__=Object.freeze({revision:REV,kinds:Object.freeze(Object.fromEntries(Object.entries(KINDS).map(([k,v])=>[k,v.glb]))),names:Object.freeze(Object.fromEntries(Object.entries(KINDS).map(([k,v])=>[k,v.name]))),on:()=>on,set,inspect,measure,preload,eyeMatrix,turn,flipped,wide,artScale,sizeOf:scaleFor,choosePose,atkYaw,shells,fadeLevel,fadeBody,tintBody,isCard,cardView,cardArt,cardMap,cardSize,sizeFrom,cardLift,seeLevel,warm:id=>{try{if(!T){const r=currentHost();if(r)T=r.T;}if(!KINDS[id]||!KINDS[id].glb)return false;load(id);return true;}catch(_){return false;}},kindOf:id=>memo.get(String(id))||null,strikeTime,
  /* R1316 등 다른 오버레이가 같은 몹을 겹쳐 그리지 않게: 이 오버레이가 켜져 있고 이름이 표에 있으면 true(이 세 종류는 모두 보스 표시라 false) */
  takes:e=>{try{if(!e||!active())return false;const n=baseName(e.name);return !e.boss&&(BY_NAME.has(n)||BY_NAME.has(n.replace(/\s+우두머리$/,'')));}catch(_){return false;}}});
 })();
