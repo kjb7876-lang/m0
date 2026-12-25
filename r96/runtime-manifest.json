@@ -97319,8 +97319,8 @@
     },
     {
       "path": "ui-craft-r2293.js",
-      "bytes": 48121,
-      "sha256": "65b001740ed065b65fd837e78ff031d83f724ed2b46767953fd14b3371b96f6b"
+      "bytes": 52404,
+      "sha256": "31539058a18ac45a99a34f3f5bfed43cec6fa200b9f78fedab2e00c9595ee599"
     },
     {
       "path": "ui-hanji-r1086.js",
@@ -97579,7 +97579,7 @@
     }
   ],
   "fileCount": 19515,
-  "totalBytes": 2692977505,
+  "totalBytes": 2692981788,
   "webHTMLSha256": "71b88daf0c3606b41c84d5748211c40107b12c15e5acca3e34f98ca7113f42e8",
   "largest": [
     {

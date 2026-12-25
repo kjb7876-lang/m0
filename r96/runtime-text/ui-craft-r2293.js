@@ -162,7 +162,10 @@ ${P} #r115Book .r115top{padding:4px 0 8px!important}
 ${P} #r115Book .r115groups{gap:10px 26px!important}
 ${P} #r115Book .r115groups h4{margin:12px 0 2px!important;padding-bottom:5px!important;font-size:17px!important;background:none!important;border:0 solid transparent!important;border-bottom-width:1.5px!important;border-image:${line(INK,'b0','14')} 1!important}
 ${P} #r115Book .r115row{grid-template-columns:44px minmax(0,1fr) auto!important;grid-template-areas:"i n b" "i l b" "i t t"!important;gap:0 10px!important;padding:9px 0!important;border-top:0!important;border-bottom:1px solid #8a7c6840!important;font-size:13.5px!important;color:${INK}!important}
-${P} #r115Book .r115row img,${P} #r115Book .r115row>i{width:42px!important;height:42px!important;padding:5px;box-sizing:border-box;align-self:start;border-radius:50% 48% 51% 49%;background:radial-gradient(circle at 42% 36%,#38302b,#14110f 76%)!important}
+${P} #r115Book .r115row img,${P} #r115Book .r115row>i{width:42px!important;height:42px!important;padding:3px;box-sizing:border-box;object-fit:contain;align-self:start;border-radius:50% 48% 51% 49%;background:radial-gradient(circle at 42% 36%,#38302b,#14110f 76%)!important}
+${P} #r115Book .r115row img{filter:brightness(1.28)}
+${P} #r115Book .r115row img[src*="/v300/"]{object-view-box:inset(14%)}
+${P} #r115Book .r115row img[src*="/heroes/"]{object-view-box:inset(8%)}
 ${P} #r115Book .r115row .nm{font-size:14.5px!important;font-weight:700!important;color:${INK}!important}
 ${P} #r115Book .r115row .lv{font-size:12.5px!important;color:${KICK}!important}
 ${P} #r115Book .r115row .ln{font-size:13px!important;line-height:1.5!important;color:${MUTE}!important}
@@ -186,6 +189,8 @@ ${P} .r1032card .lv{font-size:14px!important;font-weight:700!important;color:${K
 ${P} .r1032card .eff{font-size:14.5px!important;line-height:1.6!important}
 ${P} .r1032card .eff.nx{color:${MUTE}!important}
 ${P} .r1032card .ic{flex:0 0 92px!important;height:92px!important;display:grid;place-items:center;border-radius:50% 48% 51% 49%;background:radial-gradient(circle at 42% 36%,#3b322c,#14110f 78%)}
+${P} .r1032card .ic:has(>canvas.r1032w){position:relative;overflow:hidden}
+${P} .r1032card .ic>canvas.r1032w{position:absolute;left:2px;bottom:-2px;width:86px!important;height:86px!important;max-width:none!important}
 ${P} .r1032card.locked .ic{filter:grayscale(.75) opacity(.75)}
 ${P} .r1032card button{margin-top:10px!important}
 ${P} .r1032pl li{grid-template-columns:11em minmax(0,1fr) auto!important;gap:14px!important;padding:12px 2px!important;font-size:15px!important;border-bottom:1px solid #8a7c6859!important;opacity:1!important}
@@ -211,8 +216,9 @@ ${K('pick')} .r600Card{position:relative;align-items:center;min-height:338px!imp
 ${K('pick')} .r600Card:nth-child(1){transform:rotate(-.7deg)}${K('pick')} .r600Card:nth-child(3){transform:rotate(.6deg)}
 ${K('pick')} .r600Card:is(:hover,:focus-visible){transform:translateY(-10px)!important;outline:0!important;background:${url('hanji.webp')} 40% 20%/640px,${PAPER}!important}
 ${K('pick')} .r600Card:is(:hover,:focus-visible) b{color:${KICK}!important}
-${K('pick')} .r2293Em{display:block;flex:0 0 auto;width:104px;height:104px;margin:0 0 4px;border-radius:50% 48% 51% 49%;background:var(--im) center 22%/cover,radial-gradient(circle at 42% 36%,#3b322c,#14110f 78%);box-shadow:0 0 0 3px ${PAPER},0 0 0 5px ${INK2}}
+${K('pick')} .r2293Em{display:block;flex:0 0 auto;width:104px;height:104px;margin:0 0 4px;border-radius:50% 48% 51% 49%;position:relative;overflow:hidden;background:var(--im) center/var(--sz,92%) no-repeat,radial-gradient(circle at 42% 36%,#3b322c,#14110f 78%);box-shadow:0 0 0 3px ${PAPER},0 0 0 5px ${INK2}}
 ${K('pick')} .core .r2293Em{background:var(--im) 0 -4px/800% auto no-repeat,radial-gradient(circle at 50% 45%,#2f5651,#0d1514 78%)}
+${K('pick')} .core .r2293Em::after{content:"";position:absolute;inset:0;background:var(--fx) center/var(--sz,96%) no-repeat;mix-blend-mode:screen}
 ${K('pick')} .r600Card b{font-family:${BR}!important;font-size:31px!important;font-weight:400!important;line-height:1.1!important;color:${INK}!important}
 ${K('pick')} .r600Card span{font-size:15px!important;line-height:1.6!important;opacity:1!important;color:${INK}!important}
 ${K('pick')} .r600Card em{margin-top:auto!important;padding-top:10px;font-size:13.5px!important;font-weight:700!important;color:${KICK}!important}
@@ -233,7 +239,7 @@ ${P} #r1482Box .rc.empty{font-size:13.5px!important;color:${MUTE}!important}
 ${P} #r1482Box .rmeta{font-size:13px!important}
 /* ── 무한생존: 결과 ── */
 ${K('over')}{width:min(820px,calc(100vw - 72px))!important;text-align:center}
-${K('over')} h2{padding:44px 46px 20px!important;font-size:66px!important}
+${K('over')} h2{padding:30px 46px 14px!important;font-size:66px!important}
 ${K('over')} .r2293Res{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin:8px 0 10px}
 ${K('over')} .r2293Res>div{padding:10px 8px 12px;border-left:1px solid #8a7c6859}
 ${K('over')} .r2293Res>div:first-child{border-left:0}
@@ -280,11 +286,11 @@ ${S} body:is(:has(#modal:not(.hidden)),:has(#r1138Curtain)) #r600Hud{opacity:0!i
 ${S} #modal:not(.hidden):has(#panel.r2293P){background:radial-gradient(120% 90% at 50% 50%,#0a0908b0,#050505f0)!important}
 /* ── 좁은 화면 ── */
 ${NAR}{${P}::after{margin:-22px -24px 0!important}${P}{width:calc(100vw - 36px)!important;padding:0 24px!important}${P} h2{margin-left:-24px!important;margin-right:-24px!important;padding-left:24px!important;font-size:32px!important}${K('menu')},${K('settings')}{padding-left:24px!important}${K('settings')} h2{margin-left:-24px!important;padding-right:120px!important}${K('settings')} #r1141NarrBtn{position:static!important;float:none!important;margin:0 0 10px!important}${K('menu')} h2{margin-left:0!important}${P} .r2293Art,${P} .r2293Rail{display:none}${K('world')} .worldgrid{grid-template-columns:repeat(2,minmax(0,1fr))!important}${K('slots')} .cards,${K('diff')} .r600Diffs,${K('pick')} .r600Cards{grid-template-columns:1fr!important}${K('diff')} .r600Diff,${K('pick')} .r600Card{min-height:0!important}${K('settings')} .r1021-row{grid-template-columns:1fr!important}${P} .r1032pl li{grid-template-columns:1fr!important;gap:2px!important}}
-${LOW}{${P}::after{margin:-22px -30px 0!important}${P}{max-height:calc(100vh - 34px)!important;width:min(1040px,calc(100vw - 56px))!important;padding:0 30px!important;min-height:0;border-image-width:110px!important;border-image-outset:15px!important}${P} h2{margin:0 -30px 8px!important;padding:12px 130px 8px 30px!important;font-size:29px!important}${P} h2::after{width:20px;height:20px}${P} h2+p,${K('world')}>h2+p{margin-top:8px!important}${P} .close{top:6px!important;margin:6px 0 -50px 10px!important;font-size:22px!important}
+${LOW}{${P}::after{height:40px!important;margin:-10px -30px 0!important}${P}{max-height:calc(100vh - 34px)!important;width:min(1040px,calc(100vw - 56px))!important;padding:0 30px!important;min-height:0;border-image-width:110px!important;border-image-outset:15px!important}${P} h2{margin:0 -30px 8px!important;padding:12px 130px 8px 30px!important;font-size:29px!important}${P} h2::after{width:20px;height:20px}${P} h2+p,${K('world')}>h2+p{margin-top:8px!important}${P} .close{top:6px!important;margin:6px 0 -50px 10px!important;font-size:22px!important}
 ${P}:not(.x-solo) #r176Nav~h2{padding-top:28px!important}${P} #r176Nav button{margin-top:3px!important}${P}:not(.x-solo) #r176Nav~.close{margin-top:16px!important;margin-bottom:-60px!important}${P}.x-solo #r176Nav button[data-r176="back"]{margin-top:6px!important}${P}.x-solo #r176Nav~h2{padding-left:60px!important}
 ${K('menu')}{padding-left:236px!important;min-height:calc(100vh - 34px)!important}${K('menu')} h2{font-size:38px!important;padding:10px 100px 4px 0!important}${K('menu')}.x-solo #r176Nav button[data-r176="back"]{margin-top:7px!important}${P} .r2293Art{left:-14px;top:6px;width:246px;height:calc(100vh - 50px);min-height:0}${P} .r2293Art .t{padding:40px 16px 48px 58px}${P} .r2293Art .t b{font-size:30px}${P} .r2293Art .t span{font-size:12.5px;margin-top:4px}
 ${K('menu')} .r1015Quick{gap:0 16px!important;margin:0 0 8px!important}${K('menu')} .r1015Quick button{min-height:48px!important;font-size:25px!important}
-${K('settings')}{padding-left:158px!important}${K('settings')} h2{margin-left:-158px!important}${P} .r2293Rail{bottom:calc(100% - 54px);width:120px;margin-left:-132px}${P} .r2293Rail a.x-own{width:122px;min-height:31px;margin:0;padding:4px 6px 4px 10px;font-size:13.5px!important}${K('settings')} #r1141NarrBtn{top:8px!important;margin:8px 8px -50px 0!important}${K('settings')}>:is(section,details){scroll-margin-top:58px}
+${K('settings')}{padding-left:158px!important}${K('settings')} h2{margin-left:-158px!important;margin-bottom:0!important}${K('settings')} #r1021Skills h3{margin:0 0 5px!important}${K('settings')} #r1021Skills .who{margin:0 0 3px!important}${K('settings')} #r1021Skills>:last-child{margin:4px 0 0!important}${P} .r2293Rail{bottom:calc(100% - 54px);width:120px;margin-left:-132px}${P} .r2293Rail a.x-own{width:122px;min-height:31px;margin:0;padding:4px 6px 4px 10px;font-size:13.5px!important}${K('settings')} #r1141NarrBtn{top:8px!important;margin:8px 8px -50px 0!important}${K('settings')}>:is(section,details){scroll-margin-top:58px}
 ${K('world')} .worldgrid{gap:12px!important}${K('world')} .worldnode img{height:84px!important}${K('world')} .worldnode strong{font-size:19px!important}${K('diff')} h2,${K('over')} h2{font-size:36px!important;padding:12px 30px 4px!important}${K('diff')} .r600Diff{min-height:0!important;padding:16px 12px 14px!important;gap:6px!important}${K('diff')} .r600Diff b{font-size:27px!important}${K('diff')} .r600Diff span{font-size:13px!important}${K('pick')} .r600Card{min-height:0!important;padding:20px 18px!important}}
 ${NAR.replace(')',') and (max-height:520px)')}{${K('settings')} .r1021-row{grid-template-columns:1fr!important}}
 @media (min-height:900px) and (min-width:1500px){${P}{zoom:1.22;max-height:calc((100vh - 64px)/1.22)!important}}
@@ -313,11 +319,27 @@ function spy(q){const r=q.querySelector('.r2293Rail');if(!r)return;const top=q.g
 // 지역 정보: 만드는 사람만 보는 줄(지역 ID·그림 경로)을 접는다 — 글을 지우지 않고 감싸서 숨긴다(끄면 돌아온다)
 function region(q){for(const p of q.querySelectorAll('p.small')){if(p.querySelector('.r2293Dev'))continue;for(const n of [...p.childNodes])if(n.nodeType===3&&/^\s*(지역 ID:|배경:|본편 지도:)/.test(n.nodeValue)){const s=el('span','r2293Dev');s.hidden=true;n.replaceWith(s);s.append(n);const b=s.previousSibling;if(b&&b.nodeName==='BR')s.prepend(b);}}}
 // 결과: '1 / 72 지역 … · 처치 0 · 생존 레벨 1 · 0분 45초' 한 줄 위에 큰 숫자 넷
-function over(q){if(q.querySelector('.r2293Res'))return;const p=[...q.querySelectorAll('p')].find(p=>/처치 \d/.test(p.textContent));if(!p)return;const s=p.textContent,m=[[/(\d+) \/ \d+ 지역/,'지역'],[/처치 (\d+)/,'처치'],[/생존 레벨 (\d+)/,'생존 레벨'],[/(\d+분 \d+초)/,'버틴 시간']],r=el('div','r2293Res');r.setAttribute('aria-hidden','true');for(const[x,n]of m){const v=x.exec(s);if(!v)return;const d=el('div');d.append(el('b','',v[1]),el('span','',n));r.append(d);}p.before(r);}
-// 강화 고르기: 무엇이 강해지는지 그림으로(정화 구슬 / 지금 영웅 얼굴)
-function pick(q){for(const c of q.querySelectorAll('.r600Card')){if(c.querySelector('.r2293Em'))continue;const e=el('i','r2293Em');e.setAttribute('aria-hidden','true');const im=c.classList.contains('core')?ORB:g(()=>window.__STORYWORLD_HERO_GATE_R1770__.face(heroId()||'hwando'),'');if(im)e.style.setProperty('--im',`url("${new URL(im,location.href).href}")`);c.prepend(e);}}
-const WORK={menu,settings,region,over,pick};
-function strip(q){for(const e of q.querySelectorAll('.r2293Art,.r2293Rail,.r2293Res,.r2293Em'))e.remove();for(const s of q.querySelectorAll('.r2293Dev'))s.replaceWith(...s.childNodes);for(const c of [...q.classList])if(c==='r2293P'||/^(k-|x-(solo|small|down|more)$)/.test(c))q.classList.remove(c);q.style.removeProperty('--r2293map');if(q.dataset.r2293d!==undefined){q.style.display='';delete q.dataset.r2293d;}}
+function over(q){if(q.querySelector('.r2293Res'))return;const p=[...q.querySelectorAll('p')].find(p=>/처치 \d/.test(p.textContent));if(!p)return;const s=p.textContent,m=[[/(\d+ \/ \d+) 지역/,'지역'],[/처치 (\d+)/,'처치'],[/생존 레벨 (\d+)/,'생존 레벨'],[/(\d+분 \d+초)/,'버틴 시간']],r=el('div','r2293Res');for(const[x,n]of m){const v=x.exec(s);if(!v)return;const d=el('div');d.append(el('b','',v[1]),el('span','',n));r.append(d);}p.before(r);
+ // 큰 숫자와 똑같은 말이 바로 아래에 또 나오지 않게, 원래 줄에는 지역 이름만 남긴다(감싸서 숨김, 끄면 돌아온다)
+ const n=p.firstChild,w=n&&n===p.lastChild&&n.nodeType===3&&/「[^」]+」까지/.exec(n.nodeValue);if(!w)return;const hide=x=>{const e=el('span','r2293Dev',x);e.hidden=true;return e;},v=n.nodeValue;p.replaceChildren(hide(v.slice(0,w.index)),w[0],hide(v.slice(w.index+w[0].length)));}
+// 강화 고르기: 무엇이 강해지는지 그림으로. 영웅 강화는 게임이 성장 창에서 쓰는 그림, 정화 코어 강화는 구슬 위에 저마다 다른 빛
+const V='./assets/vfx/generated/v300/',V9='./assets/r911/clean/assets/vfx/generated/v300/',AU='./assets/auras-r62/';
+const ICON={heal:V+'healing-sigil',slash:V+'slash-impact',barrier:V9+'barrier-sigil',cross:V+'cross-seal',blink:'./assets/vfx/blink-afterimage',clock:V9+'time-ring',crown:'./assets/vfx/ultimate-crown',aura:AU+'samong-mist',glitch:V+'glitch-fracture',ring:AU+'ego-halo',petal:AU+'resonance-petals',ribbon:AU+'haste-ribbons',mark:V+'target-mark'};
+const CORE=[['두꺼운 껍질','barrier'],['맑은 숨','heal'],['되돌아오는 빛','petal'],['짙은 정화','slash'],['잦은 맥박','clock'],['넓은 빛','ring'],['갈래 빛','cross']];
+const abs=u=>`url("${new URL(u,location.href).href}")`,size=u=>/v300/.test(u)?'136%':'92%';
+function pick(q){for(const c of q.querySelectorAll('.r600Card')){if(c.querySelector('.r2293Em'))continue;const e=el('i','r2293Em'),n=c.querySelector('b')?.textContent||'',core=c.classList.contains('core');e.setAttribute('aria-hidden','true');
+ const k=core?CORE.find(x=>n.includes(x[0]))?.[1]:c.dataset.kind==='mend'?'petal':g(()=>UPGRADES.find(u=>u.name===n||n.includes(u.name)).icon,''),im=ICON[k]?ICON[k]+'.webp':'';
+ if(im)e.style.setProperty('--sz',size(im));if(/auras/.test(im)&&!core)e.style.filter='brightness(1.5)';
+ if(core){e.style.setProperty('--im',abs(ORB));if(im)e.style.setProperty('--fx',abs(im));}else{const f=im||g(()=>window.__STORYWORLD_HERO_GATE_R1770__.face(heroId()||'hwando'),'');if(f)e.style.setProperty('--im',abs(f));}c.prepend(e);}}
+// 성장: Q·W·E·R 줄의 그림을 전투 화면 기술 칸과 같은 그림으로(모두 비슷한 고리라 구별이 안 됐다)
+const SKILL={Q:'specialBtn',W:'story-wer-w',E:'story-wer-e',R:'story-wer-r'};
+function upgrades(q){for(const r of q.querySelectorAll('.r115row')){const i=r.querySelector('img'),k=/^\s*([QWER]) · /.exec(r.querySelector('.nm')?.textContent||'')?.[1];if(!i||!k||i.dataset.r2293s)continue;const s=$(SKILL[k])?.querySelector('img')?.getAttribute('src');if(!s)continue;i.dataset.r2293s=i.getAttribute('src');i.setAttribute('src',s);}}
+// 저장 칸: 'STORY'와 기기 언어대로 나오는 날짜를 우리말로 보여 준다(원래 글은 간직했다가 끄면 돌려놓는다)
+const LAYER={STORY:'이야기',DREAM:'사몽'},pad=n=>String(n).padStart(2,'0');
+function when(t){let m=/^(\d{4})\. ?(\d+)\. ?(\d+)\. ?(오전|오후) (\d+):(\d+)/.exec(t);if(m)return `${m[1]}년 ${m[2]}월 ${m[3]}일 ${m[4]} ${m[5]}:${m[6]}`;const d=new Date(t);if(!/\d{4}/.test(t)||isNaN(d))return t;const h=d.getHours();return `${d.getFullYear()}년 ${d.getMonth()+1}월 ${d.getDate()}일 ${h<12?'오전':'오후'} ${h%12||12}:${pad(d.getMinutes())}`;}
+function slots(q){for(const p of q.querySelectorAll('p')){if(p.dataset.r2293t!==undefined||p.children.length)continue;const t=p.textContent;if(!/^[A-Z]+ · .* · Lv\.\d+ · /.test(t))continue;const a=t.split(' · '),n=a.length-1;a[0]=LAYER[a[0]]||a[0];if(!/이전 버전/.test(a[n]))a[n]=when(a[n]);p.dataset.r2293t=t;p.textContent=a.join(' · ');}}
+const WORK={menu,settings,region,over,pick,upgrades,slots};
+function strip(q){for(const e of q.querySelectorAll('.r2293Art,.r2293Rail,.r2293Res,.r2293Em'))e.remove();for(const s of q.querySelectorAll('.r2293Dev'))s.replaceWith(...s.childNodes);for(const i of q.querySelectorAll('[data-r2293s]')){i.setAttribute('src',i.dataset.r2293s);delete i.dataset.r2293s;}for(const p of q.querySelectorAll('[data-r2293t]')){p.textContent=p.dataset.r2293t;delete p.dataset.r2293t;}for(const c of [...q.classList])if(c==='r2293P'||/^(k-|x-(solo|small|down|more)$)/.test(c))q.classList.remove(c);q.style.removeProperty('--r2293map');if(q.dataset.r2293d!==undefined){q.style.display='';delete q.dataset.r2293d;}}
 const live=()=>on&&D.documentElement.classList.contains('r1086Hanji');
 let busy=false,late=0;
 function dress(){if(busy)return;const q=$('panel');if(!q)return;busy=true;try{D.documentElement.classList.toggle('r2293',on);
@@ -326,7 +348,7 @@ function dress(){if(busy)return;const q=$('panel');if(!q)return;busy=true;try{D.
  if(k==='world'){if(q.dataset.r2293d===undefined){q.dataset.r2293d='1';q.style.display='flex';}}
  const back=q.querySelector('#r176Nav [data-r176="back"]');c.toggle('x-solo',!!back&&/닫기/.test(back.textContent));
  if(k==='diff'&&!q.style.getPropertyValue('--r2293map')){const m=g(()=>regionById.dist00.map,'');if(m)q.style.setProperty('--r2293map',`url("${new URL(m,location.href).href}")`);}
- WORK[k]?.(q);
+ WORK[k]?.(q);if(k==='etc'&&$('slotConfirmR73'))slots(q);
  if(k==='etc'){const long=q.textContent.length>420||q.querySelectorAll('button').length>8||q.querySelector('.cards,table,canvas');c.toggle('x-small',!long);}
  down(q);requestAnimationFrame(()=>down(q));clearTimeout(late);late=setTimeout(()=>down(q),350);}catch(e){fail(e);}finally{busy=false;}}
 function down(q){if(!q.classList.contains('r2293P'))return;const v=q.scrollTop>6;if(q.classList.contains('x-down')!==v)q.classList.toggle('x-down',v);const m=q.scrollHeight-q.clientHeight-q.scrollTop>6;if(q.classList.contains('x-more')!==m)q.classList.toggle('x-more',m);}
