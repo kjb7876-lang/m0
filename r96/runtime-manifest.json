@@ -45108,6 +45108,51 @@
       "sha256": "5daee0a67ca5c5e87924ac33eb99e097e956849af0aec15c6226553400a92348"
     },
     {
+      "path": "assets/r2400/hit-ego.webp",
+      "bytes": 53144,
+      "sha256": "9d543c54e1b470b5d0e5862539e65f1b9390d805ba10a75394001fb5311f2d44"
+    },
+    {
+      "path": "assets/r2400/hit-gunner.webp",
+      "bytes": 88160,
+      "sha256": "f7d68d64cb49c2aca4e3ae4d88a09eca0281f2099b56028d76d8a398c88dc5d8"
+    },
+    {
+      "path": "assets/r2400/hit-hunter.webp",
+      "bytes": 73360,
+      "sha256": "ab96bca24eef8d16c85570ec3e7e02835c4d1544206c43c8501da604b499cb38"
+    },
+    {
+      "path": "assets/r2400/hit-hwando.webp",
+      "bytes": 47152,
+      "sha256": "8ef3de829298c4bd69261a61f33d0f5d236364f25f4a01bde519b1dcf23e9e94"
+    },
+    {
+      "path": "assets/r2400/hit-lauren.webp",
+      "bytes": 109040,
+      "sha256": "857963abbeea720c03e8b87a4a2f1dd46e16982cb8a876761a91ca49bfa6e5e4"
+    },
+    {
+      "path": "assets/r2400/hit-michaela.webp",
+      "bytes": 73022,
+      "sha256": "d4f084cef3e1f46f8017c17b1b3ad969d35b7a07e55ba2511b90f6836fde806f"
+    },
+    {
+      "path": "assets/r2400/hit-neon.webp",
+      "bytes": 78182,
+      "sha256": "6c72cb3d68e47404b380d88bf8799d7fa18f8cb81c7f2b0ad79a4c1f70e599e0"
+    },
+    {
+      "path": "assets/r2400/hit-seoha.webp",
+      "bytes": 108828,
+      "sha256": "f32e5e01f2d404e3d8fb1a42cffd930fa5663d96243d1908a7f8e2d6eb18dab5"
+    },
+    {
+      "path": "assets/r2400/hit-slayer.webp",
+      "bytes": 71042,
+      "sha256": "37d5f15e67b8bb624507d6823f07e31ebdfda5c162efa49748dddab8fafbba77"
+    },
+    {
       "path": "assets/r242/hwando/attack-e.webp",
       "bytes": 393010,
       "sha256": "5e5bcc203838ed815782b9e4c4d707fde65308cb8feda6f469facc96794c7b73"
@@ -97338,6 +97383,11 @@
       "sha256": "ba04e3f6121137b41c7f8c52e860a5e3fe9dfc9cc46504494594b6d7a0c1bc42"
     },
     {
+      "path": "hero-hit-r2400.js",
+      "bytes": 11374,
+      "sha256": "a89d5320c18154556b96eae4b1484f92911df5b5a9751899db3c723c7bf69434"
+    },
+    {
       "path": "hero-idle-hit-r710.js",
       "bytes": 3966,
       "sha256": "fc624139df7d38a447501471c4ed21eff3663619e8567457525570c3e1bdd04b"
@@ -97704,8 +97754,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 6620034,
-      "sha256": "830e38de4b59ce2b23cd853c4237a48ae50e08901667c041690742890e3295d1"
+      "bytes": 6620078,
+      "sha256": "fb858c9f54e639d760e702fedc4db3924fa2bb121bdb577349a2cd4710a45332"
     },
     {
       "path": "ink-chars-r1090.js",
@@ -100058,9 +100108,9 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 20011,
-  "totalBytes": 2822890647,
-  "webHTMLSha256": "830e38de4b59ce2b23cd853c4237a48ae50e08901667c041690742890e3295d1",
+  "fileCount": 20021,
+  "totalBytes": 2823603995,
+  "webHTMLSha256": "fb858c9f54e639d760e702fedc4db3924fa2bb121bdb577349a2cd4710a45332",
   "largest": [
     {
       "path": "index.html",
