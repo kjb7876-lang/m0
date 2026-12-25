@@ -130,10 +130,11 @@ function choosePose(i,e,dead,t){
  if(dead)return 'death';
  const fl=Number(e?.flash)||0;if(fl>0&&fl>i.flash+1e-6&&(window.__STORYWORLD_BOSS_LIFE_R1484__?.retrigger?.(i,t)??true))i.hitAt=t;i.flash=fl;
  specialStart(i,e,t);
- if(Number.isFinite(i.hitAt)&&t-i.hitAt<i.actions.hit.clip.duration&&!(t-i.specialAt<i.actions.special?.clip.duration)&&!teleR1403(e))return 'hit';
+ if(Number.isFinite(i.hitAt)&&t-i.hitAt<i.actions.hit.clip.duration&&!(t-i.specialAt<i.actions.special?.clip.duration)&&!teleR1403(e)&&!window.__STORYWORLD_WALK_PACE_R2380__?.keep?.(i,e)/* R2380: 걷는 중에 맞으면 걷기를 잇는다 */)return 'hit';
  if(i.actions.special&&t-i.specialAt<i.actions.special.clip.duration)return 'special';
  if(e?.state==='attack'||(e?.attack&&Number.isFinite(e.attack.elapsed)))return 'attack';
  const mv=e&&((e.moving===true||Math.hypot(Number(e.moveDX)||0,Number(e.moveDY)||0)>1e-4)&&e.state!=='idle'||e.r1439Moving===true);/* R1439: 실제로 걷는데 상태가 idle 로 남은 몹도 걷기 클립 */
+ if(mv&&window.__STORYWORLD_WALK_PACE_R2380__?.walking?.(e))window.__STORYWORLD_BOSS_LIFE_R1484__?.walk?.(i,true,t,true);/* R2380: 스스로 걷는 것이 확실하면 .22초를 기다리지 않는다 */
  return (window.__STORYWORLD_BOSS_LIFE_R1484__?.walk?.(i,mv,t)??mv)?'walk':'idle';
 }
 function animate(i,e,dead,t,alpha){
@@ -145,11 +146,12 @@ function animate(i,e,dead,t,alpha){
  i.g.rotation.y=Number.isFinite(i.yaw)?i.yaw:0;
  for(const k in i.actions){const target=k===pose?1:0,cur=i.w[k]||0;i.w[k]=dt>0?Math.max(0,Math.min(1,cur+(target?1:-1)*dt/FADE)):target;}
  let total=0;for(const k in i.w)total+=i.w[k];total=total||1;
- const speed=e?Math.max(.6,Math.min(1.8,(Number(e.speed)||1)/1.04)):1;
+ const speed=e?window.__STORYWORLD_WALK_PACE_R2380__?.rate?.(e)??Math.max(.6,Math.min(1.8,(Number(e.speed)||1)/1.04)):1;/* R2380: 다리 박자 = 실제 걸은 빠르기 */
  for(const [k,A] of Object.entries(i.actions)){const w=(i.w[k]||0)/total;A.a.enabled=w>1e-3;A.a.setEffectiveWeight(w);
   if(LOOP.has(k)){if(A.a.enabled)A.a.time=(A.a.time+dt*(k==='walk'?speed:1))%A.clip.duration;}
   else if(k===pose){const d=A.clip.duration;
    const tt=k==='death'&&e?.deadAt!=null?Math.max(0,t-Number(e.deadAt)):k==='attack'?i.poseT%(d+.25):i.poseT;A.a.time=Math.min(d*.999,tt);}}
+ window.__STORYWORLD_WALK_PACE_R2380__?.flinch?.(i,pose,t);
  i.mixer.update(0);
  const op=Math.max(0,Math.min(1,alpha));i.g.visible=op>.02;i.visible=i.g.visible;
 }

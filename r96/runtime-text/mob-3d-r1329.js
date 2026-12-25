@@ -181,9 +181,10 @@ const teleR1403=e=>{try{if(!e||e.state!=='attack')return false;if(e.rangedWindup
 function choosePose(i,e,dead,t){
  if(dead)return 'death';
  const fl=Number(e?.flash)||0;if(fl>0&&fl>i.flash+1e-6&&(window.__STORYWORLD_BOSS_LIFE_R1484__?.retrigger?.(i,t)??true))i.hitAt=t;i.flash=fl;
- if(Number.isFinite(i.hitAt)&&t-i.hitAt<i.actions.hit.clip.duration&&!teleR1403(e))return 'hit';
+ if(Number.isFinite(i.hitAt)&&t-i.hitAt<i.actions.hit.clip.duration&&!teleR1403(e)&&!window.__STORYWORLD_WALK_PACE_R2380__?.keep?.(i,e)/* R2380: 걷는 중에 맞으면 걷기를 잇는다 */)return 'hit';
  if(e?.state==='attack')return 'attack';
  const mv=e&&((e.moving===true||Math.hypot(Number(e.moveDX)||0,Number(e.moveDY)||0)>1e-4)&&e.state!=='idle'||e.r1439Moving===true);/* R1439: 실제로 걷는데 상태가 idle 로 남은 몹도 걷기 클립 */
+ if(mv&&window.__STORYWORLD_WALK_PACE_R2380__?.walking?.(e))window.__STORYWORLD_BOSS_LIFE_R1484__?.walk?.(i,true,t,true);/* R2380: 스스로 걷는 것이 확실하면 .22초를 기다리지 않는다 */
  return (window.__STORYWORLD_BOSS_LIFE_R1484__?.walk?.(i,mv,t)??mv)?'walk':'idle';
 }
 // 공격 중 몸 방향 = 판정 각(R444 atkAngle 과 같은 순서): 근접 e.attack.angle(R1028 가짜 공격 자세 storyWorldPose5 는 제외) > 원거리 rangedAim > 진행 중 R61 동작 각.
@@ -203,11 +204,12 @@ function animate(i,e,dead,t,alpha){
  i.g.rotation.y=ry;
  for(const k in i.actions){const target=k===pose?1:0,cur=i.w[k]||0;i.w[k]=dt>0?Math.max(0,Math.min(1,cur+(target?1:-1)*dt/FADE)):target;}
  let total=0;for(const k in i.w)total+=i.w[k];total=total||1;
- const speed=e?Math.max(.6,Math.min(1.8,(Number(e.speed)||1)/1.04)):1;
+ const speed=e?window.__STORYWORLD_WALK_PACE_R2380__?.rate?.(e)??Math.max(.6,Math.min(1.8,(Number(e.speed)||1)/1.04)):1;/* R2380: 다리 박자 = 실제 걸은 빠르기 */
  for(const [k,A] of Object.entries(i.actions)){const w=(i.w[k]||0)/total;A.a.enabled=w>1e-3;A.a.setEffectiveWeight(w);
   if(LOOP.has(k)){if(A.a.enabled)A.a.time=(A.a.time+dt*(k==='walk'?speed:1))%A.clip.duration;}
   else if(k===pose){const d=A.clip.duration;
    const tt=k==='death'&&e?.deadAt!=null?Math.max(0,t-Number(e.deadAt)):k==='attack'?i.poseT%(d+.25):i.poseT;A.a.time=Math.min(d*.999,tt);}}
+ window.__STORYWORLD_WALK_PACE_R2380__?.flinch?.(i,pose,t);
  i.mixer.update(0);
  i.g.visible=Math.max(0,Math.min(1,alpha))>.02;i.visible=i.g.visible;
 }
@@ -254,7 +256,7 @@ const swInst=new Map();
 function swFaceLeft(e){try{const F=window.__STORYWORLD_ENEMY_FACE_R444__;const l=F&&typeof F.left==='function'?F.left(e):null;if(l===true||l===false)return l;}catch(_){}
  const dx=Number(e.moveDX)||0;if(Math.abs(dx)>1e-5)return dx<0;try{return Number(player.x)<Number(e.x);}catch(_){return true;}}
 function swPose(i,e,t){const fl=Number(e.flash)||0;if(fl>0&&fl>(i.flash||0)+1e-6){i.hitAt=t;swHits++;}i.flash=fl;
- if(Number.isFinite(i.hitAt)&&t-i.hitAt<.36&&!teleR1403(e))return 'hit';
+ if(Number.isFinite(i.hitAt)&&t-i.hitAt<.36&&!teleR1403(e)&&!window.__STORYWORLD_WALK_PACE_R2380__?.keep?.(i,e))return 'hit';
  if(swAtk(e)!=null)return 'attack';
  const mv=((e.moving===true||Math.hypot(Number(e.moveDX)||0,Number(e.moveDY)||0)>1e-4)&&e.state!=='idle'||e.r1439Moving===true);/* R1439 */return mv?'walk':'idle';}
 // 공격 칸(0 들기·1 내려치기·2 따라가기·3 거두기) = R104 보스 자세 actionPose 와 같은 신호·같은 시간 나눔(e.attack·R61 시전·R5 이야기 공격·원거리 준비).

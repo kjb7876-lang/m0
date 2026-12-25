@@ -1,0 +1,39 @@
+FAIL 1겹: 한 번 되돌아 걷기  → {"lag":0.2999999999999998,"jump":0,"froze":8}
+FAIL 3겹: 한 번 되돌아 걷기  → {"lag":0.6366996372705048,"jump":1,"froze":20}
+FAIL 3겹: 맞아 밀린 뒤 다시 걷기  → {"lag":0.6061029263633388,"jump":1,"froze":21}
+① 그리는 자리: 12 통과, 3 실패
+FAIL 모듈이 있다
+② 걸음 재기: 0 통과, 1 실패
+FAIL mob-3d-r1312.js: 걷는 중에 맞아도 걷기를 잇는다  → [21,90]
+FAIL mob-3d-r1312.js: 서서 맞고 곧 걸으면 0.13초 안에 걷기로 바뀐다  → "hit hit hit hit hit hit hit hit hit hit hit hit hit hit hit hit hit hit hit hit hit idle idle idle idle idle idle idle idle idle"
+FAIL mob-3d-r1312.js: 걷다 맞고 멈춘 뒤에 늦은 피격 동작이 나오지 않는다  → 21
+FAIL mob-3d-r1312.js: 다리 박자가 실제 빠르기를 따른다  → [1,1]
+FAIL ③ 일반 몹 3D: specialStart is not defined
+③ 일반 몹 3D: 9 통과, 5 실패
+FAIL 쫓는 중에 0.5초마다 맞아도 걷기  → [37,180]
+FAIL 다리가 쫓는 빠르기를 따라간다  → [1.9,2.127639097744361]
+FAIL 광폭화 빠르기에서도 상한 2.6  → 1.9
+FAIL 휘청이다 걸으면 0.2초 안에 걷기  → "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhiiiwwwwwwwwwwwwww"
+④ 보스 새 3D: 4 통과, 4 실패
+FAIL 0.48칸: 한 칸에 0.22초 넘게 멈추지 않는다  → 0.3833333333333333
+FAIL 걷는 중에 맞아도 걷는 시트  → ["hit_side3.webp","walk_side6.webp"]
+FAIL 거미 0.4칸: 초당 0.8바퀴 이상  → 0.24895833333333245
+⑤ 2D 시트: 7 통과, 3 실패
+FAIL 게임 페이지가 불러온다
+FAIL 3D 덧씌우기보다 먼저
+FAIL 공개판 검증 목록
+FAIL CI 줄
+FAIL 배포본과 같은 내용
+⑥ 연결: 0 통과, 5 실패
+R2380 CPU 32/53
+
+== 두 번째 실패 확인(자잘한 밀림 뒤 걷기 시작) ==
+FAIL 1겹: 자잘하게 밀린 뒤 걷기 시작(1.77칸)  → {"lag":0.16355949706637496,"jump":0,"froze":3}
+FAIL 3겹: 자잘하게 밀린 뒤 걷기 시작(1.77칸)  → {"lag":0.16355949706637496,"jump":0,"froze":3}
+① 그리는 자리: 15 통과, 2 실패
+② 걸음 재기: 20 통과, 0 실패
+③ 일반 몹 3D: 144 통과, 0 실패
+④ 보스 새 3D: 8 통과, 0 실패
+⑤ 2D 시트: 10 통과, 0 실패
+⑥ 연결: 5 통과, 0 실패
+R2380 CPU 202/204

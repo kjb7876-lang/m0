@@ -9,7 +9,7 @@
 //  · 끄기: localStorage storyworld.r1234.steady = '0'. 검사 qa/r1234/jitter-fog-cpu-check.cjs.
 (()=>{'use strict';
 if(window.__STORYWORLD_POS_STEADY_R1234__)return;
-const REV='R1234-pos-steady-1',WIN=.8,JUMP=.6,MAXOFF=.3,EASE=.1;
+const REV='R1234-pos-steady-2',WIN=.8,JUMP=.6,MAXOFF=.3,EASE=.1,TURN=.06;
 const stats={wraps:0,draws:0,steadied:0,resets:0,errors:0};let lastError=null;const fail=e=>{stats.errors++;lastError=String(e&&e.stack||e).slice(0,240);};
 const on=()=>{try{return localStorage.getItem('storyworld.r1234.steady')!=='0';}catch(_){return true;}};
 const T=()=>{try{return typeof time==='number'&&Number.isFinite(time)?time:0;}catch(_){return 0;}};
@@ -33,20 +33,26 @@ function steady(s,t,x,y,hit){
  let lx=Infinity,hx=-Infinity,ly=Infinity,hy=-Infinity;for(const b of B){if(b[1]<lx)lx=b[1];if(b[1]>hx)hx=b[1];if(b[2]<ly)ly=b[2];if(b[2]>hy)hy=b[2];}
  const cl=(v,a,b)=>v<a?a:v>b?b:v;// 창 안 실제 자리 범위 밖으로는 그리지 않는다(외삽 튐 방지)
  const ax=sx/n,ay=sy/n,mx=cl(ax+q*((ax-bx*st/n+bx*u)-ax),lx,hx),my=cl(ay+q*((ay-by*st/n+by*u)-ay),ly,hy);
- const osc=hit?0:len>.08&&span>=.15?Math.max(0,Math.min(1,(.9-net/len)/.4)):0;
+ // R2380: 한 번 되돌아선 걸음이나 맞아서 조금(.06칸 아래) 밀린 것은 떨림이 아니다(그때마다 걷기 시작한 몸이 뒤에 묶였다) → 창 안에서 크게 두 번 넘게 뒤집힐 때만 다듬는다
+ let turns=0,px=0,py=0,qx=B[0][1],qy=B[0][2];for(let i=1;i<n;i++){const dx=B[i][1]-qx,dy=B[i][2]-qy;if(Math.hypot(dx,dy)<TURN)continue;if(dx*px+dy*py<0)turns++;px=dx;py=dy;qx=B[i][1];qy=B[i][2];}
+ const osc=hit||turns<2?0:len>.08&&span>=.15?Math.max(0,Math.min(1,(.9-net/len)/.4)):0;
  if(hit){s.w=0;}
  s.w=dt>0?s.w+(osc-s.w)*(1-Math.exp(-dt/EASE)):(s.lt<0?osc*0:s.w);
  let ox=(mx-x)*s.w,oy=(my-y)*s.w;const m=Math.hypot(ox,oy);if(m>MAXOFF){ox*=MAXOFF/m;oy*=MAXOFF/m;}
  let rx=x,ry=y;if(m>1e-6&&fin(ox)&&fin(oy)){rx=x+ox;ry=y+oy;}
  s.lt=t;s.ax=x;s.ay=y;s.rx=rx;s.ry=ry;return[rx,ry];}
 function stateOf(e){let s=S.get(e);if(!s){s={buf:[],w:0,lt:-1,ax:NaN,ay:NaN,rx:0,ry:0};S.set(e,s);}return s;}
+/* R2380: 뒤에 실린 오버레이 때문에 이 감싸개가 서너 겹이 된다. 겹마다 다듬으면 안쪽 겹이 '이미 다듬은 자리'를 실제 자리로 적어, 걷기 시작한 몸이
+   화면에서 .3초쯤 제자리에 묶였다가 .6칸을 건너뛰었다(뿌리의 문지기 등 모든 몹·보스, 2D·3D) → 한 몹은 가장 바깥 겹에서 한 번만 다듬는다. */
+let inside=null;
 function wrap(base){const w=function(e,...a){
-  if(!on()||skip(e)||!fin(e.x)||!fin(e.y))return base.call(this,e,...a);
+  if(e&&e===inside||!on()||skip(e)||!fin(e.x)||!fin(e.y))return base.call(this,e,...a);
   let rx=e.x,ry=e.y;const x0=e.x,y0=e.y;
   try{[rx,ry]=steady(stateOf(e),T(),x0,y0,e.hitTimer>0||e.knockTimer>0);}catch(err){fail(err);rx=x0;ry=y0;}
-  if(rx===x0&&ry===y0)return base.call(this,e,...a);
+  const was=inside;inside=e;
+  if(rx===x0&&ry===y0)try{return base.call(this,e,...a);}finally{inside=was;}
   stats.steadied++;e.x=rx;e.y=ry;
-  try{return base.call(this,e,...a);}finally{if(e.x===rx)e.x=x0;if(e.y===ry)e.y=y0;}};
+  try{return base.call(this,e,...a);}finally{inside=was;if(e.x===rx)e.x=x0;if(e.y===ry)e.y=y0;}};
  // 다른 오버레이의 '이미 감쌌음' 표시(__rNNN)를 옮겨 서로 번갈아 다시 감싸지 않게(R1196 핑퐁 교훈)
  try{for(const k of Object.keys(base))if(/^__/.test(k)&&!(k in w))w[k]=base[k];}catch(_){}
  w.__r1234=true;w.__r1234Base=base;return w;}
