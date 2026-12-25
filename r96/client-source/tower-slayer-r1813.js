@@ -78,6 +78,8 @@ const ebb=left=>left<1?.65+.35*cos(TAU*3*(1-left)):1;/* W 가 끝나기 1초 전
 function covers(q,h,cam){const see=p=>{const dx=p[0]-cam.x,dy=p[1]-cam.y,dz=p[2]-cam.z,f=dirOf(cam.yaw),z=dx*f[0]+dz*f[1];return[(dx*cos(cam.yaw)-dz*sin(cam.yaw))/max(.2,z),dy/max(.2,z),z];};
  const g=h.gy||0,m=see([h.x,g+HERO*.5,h.z]),c=see(q.c);if(c[2]>=m[2]-.05||c[2]<.2)return 0;const hw=.34/m[2],hh=HERO*.52/m[2],w=(abs(q.u[0]*cos(cam.yaw)-q.u[2]*sin(cam.yaw))+abs(q.v[0]*cos(cam.yaw)-q.v[2]*sin(cam.yaw)))*.42/c[2],t=(abs(q.u[1])+abs(q.v[1]))*.42/c[2];
  const ox=min(c[0]+w,m[0]+hw)-max(c[0]-w,m[0]-hw),oy=min(c[1]+t,m[1]+hh)-max(c[1]-t,m[1]-hh);return ox<=0||oy<=0?0:min(1,ox*oy/(4*hw*hh));}
+// R1692: 화면 옆으로 벗어나는 회오리는 가장자리에 닿기 전에 옅어진다(시야각 70도·가로 16:9 의 가장자리 = 1.24)
+const aside=(x,z,cam)=>{const f=dirOf(cam.yaw),dx=x-cam.x,dz=z-cam.z,ahead=max(.2,dx*f[0]+dz*f[1]),k=clamp((abs(dx*cos(cam.yaw)-dz*sin(cam.yaw))/ahead-.75)/.45,0,1);return 1-.65*k*k*(3-2*k);};
 function quads(S,hero,cam){const B=basis(cam),out=[];if(!hero)return out;
  const add=(k,s,f,c,u,v,a,o)=>{if((c[0]-cam.x)*B.f[0]+(c[2]-cam.z)*B.f[1]<.3)return;/* 카메라 뒤로 지나간 판 */const d=hypot(c[0]-cam.x,c[1]-cam.y,c[2]-cam.z);a=min(MAX,a)*near(d);const q={k,s,f:clamp(f|0,0,SHEETS[s].frames-1),c,u,v,a,d,over:0,...o};if(k==='wave'||k==='tornado'||k==='blade'){q.over=covers(q,hero,cam);if(q.over>0)q.a=min(q.a,lerp(MAX,.3,clamp(q.over/.4,0,1)));}if(q.a>.004||o&&o.keep)out.push(q);};
  // 눕혀 세운 검기: 앞날(그림의 px)이 정확히 (x,z)+방향×거리에 온다. 낮은 귀가 바닥에 닿지 않게 올린다
@@ -88,7 +90,7 @@ function quads(S,hero,cam){const B=basis(cam),out=[];if(!hero)return out;
  for(const v of S.vols)for(const q of v.shots){const wave=q.kind==='wave',D=wave?v.r+.7*smooth((v.t-RULE.r.life)/RULE.r.tail):spinAt(v.t),d=min(D,q.wall);if(D>=q.wall&&q.stop===undefined)q.stop=v.t;const gone=q.stop===undefined?1:clamp(1-(v.t-q.stop)/.15,0,1);
   /* 다 퍼진 뒤 tail 동안 조금 더 밀려 나가며 토막 난다(이때는 피해 없음) → 셋째가 태어날 때 첫째가 아직 바깥에 있어 고리 셋이 함께 보인다 */
   if(wave){const u=v.t/(RULE.r.life+RULE.r.tail),g=RULE.r.grow[v.i],w=min((.9+d*.36)*g,d*.6),al=MAX*birth(d)*gone*clamp((1-u)/.16,0,1),s=v.i===2?'c':q.v?'b':'a',f=phase(u,RULE.r.life/(RULE.r.life+RULE.r.tail));if(u<1){slash('wave',s,v.x,v.z,v.y,q.angle,d,0,q.flip,w*.84,w,f,al,.75,{i:v.i,gloss:.05});flat(v.x,v.z,v.y,q.angle,d,q.flip,w*.84,w,f,al*.22*clamp((d-1.5)/1.2,0,1));}}
-  else{const sh=SHEETS.wh,z=(q.v*.618034+v.i*.37)%1,w=(.88+.24*z)*(1+.05*v.i)*HERO*1.55*min(1,.45+v.t*4),h=w*sh.ch*sh.cut/sh.cw,D2=dirOf(q.angle),x=v.x+D2[0]*d,y=v.z+D2[1]*d,a=MAX*min(birth(d-.2),.85)*gone*clamp((RULE.r.tornadoLife-v.t)*4,0,1)*clamp((hypot(x-cam.x,y-cam.z)-2.8)/1.8,0,1);/* 서 있는 판이라 카메라 가까이에서는 화면을 덮는다 → 4.6m 부터 옅어진다 */
+  else{const sh=SHEETS.wh,z=(q.v*.618034+v.i*.37)%1,w=(.88+.24*z)*(1+.05*v.i)*HERO*1.55*min(1,.45+v.t*4),h=w*sh.ch*sh.cut/sh.cw,D2=dirOf(q.angle),x=v.x+D2[0]*d,y=v.z+D2[1]*d,a=MAX*min(birth(d-.2),.85)*gone*clamp((RULE.r.tornadoLife-(v.i<2?.1:0)-v.t)*4,0,1)*aside(x,y,cam)*clamp((hypot(x-cam.x,y-cam.z)-2.8)/1.8,0,1);/* 서 있는 판이라 카메라 가까이에서는 화면을 덮는다 → 4.6m 부터 옅어진다 */
    add('tornado','wh',floor(v.t*sh.fps+z*sh.frames)%sh.frames,[x,v.y+.02+h*.5,y],[B.r[0]*w,0,B.r[1]*w],[0,h,0],a,{angle:q.angle,ox:v.x,oz:v.z,r:d,i:v.i});}}
  for(const s of S.blades){const u=s.t/(RULE.w.life+RULE.w.tail),gone=s.stop===null?1:clamp(1-(s.t-s.stop)/.14,0,1),w=2.9+s.d*.16;/* 멀어질수록 커져 원근에 묻히지 않는다 */if(u<1)slash('blade',s.v?'b':'a',s.x,s.z,s.y,s.angle,s.d,s.tilt,s.flip,w*.8,w,phase(u,RULE.w.life/(RULE.w.life+RULE.w.tail)),MAX*gone*clamp((1-u)/.2,0,1),1.05,{id:s.id,gloss:.22});}
  // 몸 둘레: R 의 회전 고리(뒤·앞), W 의 시전 그림과 발밑 웅덩이

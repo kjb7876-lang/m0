@@ -16,7 +16,7 @@ const stats={cards:0,held:0,requeued:0,errors:0};let lastError=null;const fail=e
 let on=G(()=>localStorage.getItem(KEY),null)!=='off';
 const INK='"SWInk","Nanum Brush Script","Nanum Myeongjo",serif',SERIF='"Nanum Myeongjo","SWFace","Noto Serif KR",AppleMyungjo,Batang,serif';
 // 붓글씨 글꼴(assets/r2066/ink.woff2)에 들어 있는 글자. scripts/build-title-logo-r2066.py 가 고쳐 쓰고 검사(r2069)가 글꼴과 대조한다. 이름에 없는 글자가 하나라도 있으면 섞이지 않게 통째로 명조로.
-const GLYPHS=/*INK*/' !"#$%&\'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~·×–—‘’“”…←↑→↓가각간갈감강개객거건걷검것게겟겨격견결겸겹경곁계고곧골곰곱공과관광괴교구국군굴굵궁권귀그극근금급기긴길꺼껍께꿈꿰끊끓끝끼나난날낡남내냄냅냥너네년노뇌눈뉴늑는늘능늪니님다닥단닫달닮담당대더던덩데도독돈돌동되된두둔둥뒤뒷드든들등디따뜻라락란람랏랑래랫러런럼렁레렌려련령례로록론롤료루룸룹뤄류르른를름리린림립마막만말맘망매맨머먹면명모목몬못몽묘무묶문물미민밀밑바박반받발밤방밭배백뱀버번벗벙베벨벽변병보복본봉부북분불붉붑붕붙블비빈빌빗빛빼뿌뿐뿔사삭산살상새색생샹서석선설섯성세소속손솔송쇄수순술숨숲슐스슬슴승시식신실심십쏘쓰쓴아악안않알압앗았앙액약양어억얼업없에엘여역연열염영예오옥온와왕외요용우운울웃웅워원웠위유육윤융으은을음의이인일잃임입잇있자작잔잘잠장재쟁저적전절점정제조존좀종좌죄주죽줄중지직진짐집짜째쪽찢차착찰참찻창찾책처천철첫청체쳤초총최추축출취측층치친침칩카칼캡커컨컵케켰코콘크키타탁탄탈탐탑탕태택터턱테텔템토통투트틱파판팔팡패퍼페편평폐포폭폼표풀풍프플피필핏하학한함합해핵행향허험현형호화확환활회횡후훈휘휴흑흔흘흙흰힌힐'/*END*/;
+const GLYPHS=/*INK*/' !"#$%&\'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~·×–—‘’“”…←↑→↓가각간갈감강개객거건걷검것게겟겨격견결겸겹경곁계곗고곧골곰곱공과관광괴교구국군굴굵궁권귀균그극근금급기긴길꺼껍께꿈꿰끊끓끝끼나낙난날낡남내냄냅냥너네년노뇌눈뉴늑는늘능늪니님다닥단닫달닮담당대더던덩데도독돈돌동되된두둔둥뒤뒷드든들등디따땅뜻라락란람랏랑래랫러런럼렁레렌려련령례로록론롤료루룸룹뤄류륜르른를름리린림립마막만말맘망맞매맨머먹멈면명모목몬못몽묘무묶문묻물미민밀밑바박반받발밤방밭배백뱀버번벗벙베벨벽변병보복본봉부북분불붉붑붕붙블비빈빌빗빛빼뼈뿌뿐뿔사삭산살삼상새색생샹서석선설섯성세소속손솔솟송쇄수순술숨숫숲슐스슬슴승시식신실심십쏘쓰쓴아악안않알압앗았앙액약양어억언얼업없에엘여역연열염엽영예오옥온와왕외요욕용우운울웃웅워원웠위유육윤융으은을음의이인일잃임입잇있자작잔잘잠장재쟁저적전절점정제조존좀종좌죄주죽줄중지직진질짐집짜째쪽찌찢차착찬찰참찻창찾채책처천철첫청체쳤초촉총최추축춘출춤취측층치친침칩카칼캡커컨컵케켰코콘크키타탁탄탈탐탑탕태택터턱테텔템토톱통투트틀틈틱파판팔팡패팽퍼페편평폐포폭폼표풀풍프플피필핏하학한함합해핵행향허험현형호혹화확환활황회횡후훈휘휴흐흑흔흘흙흡흰힌힐'/*END*/;
 const inky=s=>[...String(s||'')].every(c=>GLYPHS.includes(c));
 const H='html.r2069:not(#_h):not(#_u) ',PC=H+'body:not(.mobile-live-r63) ',MO=H+'body.mobile-live-r63 ',DK='6,7,9',WARM='14,10,10';/* :not(#…) 는 R1085 먹빛 띠 규칙(아이디 하나)보다 세게 */
 const css=[
@@ -37,12 +37,13 @@ const css=[
  // ── 아래 띠 ──
  [PC+'footer',`background:linear-gradient(rgba(${DK},0),rgba(${DK},.7) 34%,rgba(${DK},.94) 78%)!important;border:0!important;box-shadow:none!important;transition:opacity .7s ease`],
  [PC+'#heroCard','align-items:center!important;flex:1 1 0!important;width:auto!important;min-width:284px'],[PC+'#heroStats','flex:0 0 205px!important'],[PC+'.hotbar','flex:none'],[PC+'.footRight','flex:1 1 0!important;min-width:182px!important;max-width:none!important;margin:0!important;align-items:flex-end!important'],[PC+'.footRight #upgradeBtn','min-width:182px'],
- [PC+'#heroStats','position:relative;overflow:visible'],
+ [PC+'#heroStats','position:relative;top:3px;overflow:visible'],
  [PC+'#heroName',`font:700 15px/17px ${SERIF}!important;color:#f1e4c8!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis`],
  [PC+'#heroStats>.r93-orbs','margin:3px 0 5px!important'],
  [PC+'#heroStats>#xpText','position:absolute!important;left:0;right:0;bottom:7px;margin:0!important;font-size:11px!important;line-height:13px;white-space:nowrap;text-shadow:0 0 4px #000,0 0 4px #000;pointer-events:none'],
  [PC+'#heroStats>.bar.xp','height:3px!important;margin:0!important;border:0!important;background:rgba(147,124,84,.28)!important'],[PC+'#heroStats>.bar.xp i','background:#d6ad67!important'],
- [PC+'#hpBandR1440',`position:absolute!important;left:142px;top:32px;width:76px;margin:0!important;white-space:normal!important;text-align:left!important;font:700 11.5px/15px ${SERIF}!important;text-shadow:0 0 5px #000`],
+ // R2170: 구슬 오른쪽 자리는 자아 회복도(R2100)가 쓴다 → 받는 피해는 이름 위 한 줄로. 아래 띠 안에 들도록 상태 상자를 3px 내린다
+ [PC+'#hpBandR1440',`position:absolute!important;left:0;bottom:100%;margin:0!important;white-space:nowrap!important;text-align:left!important;font:700 11.5px/13px ${SERIF}!important;text-shadow:0 0 5px #000`],
  [PC+'.r93-orb b','font-size:11px!important;letter-spacing:-.02em'],
  [PC+'#r376Pf .glow','bottom:0!important'],
  [PC+'.skill kbd,'+PC+'#story-wer-controls.r160-bar .skill kbd','font-size:11px!important;line-height:12px;color:#b7a788!important'],[PC+'.skill .label','font-size:11px!important;line-height:13px;letter-spacing:-.03em;white-space:nowrap'],
@@ -58,6 +59,7 @@ const css=[
  // ── 지역 이름 카드(R2066 불러오는 화면의 이름과 같은 자리·크기) ──
  [H+'#stage #banner',`position:absolute!important;inset:auto 4vw max(10px,calc(15.5vh - var(--x2069b,0px))) max(5.2vw,calc(env(safe-area-inset-left) + 16px))!important;width:auto!important;max-width:none!important;margin:0!important;padding:0!important;transform:none!important;background:none!important;border:0!important;text-align:left!important;pointer-events:none;opacity:0!important;transition:opacity .8s ease!important;z-index:21`],
  [H+'#stage #banner.x-on','opacity:1!important;transition:opacity .6s ease!important'],[H+'#stage #banner.x-now','transition:none!important'],
+ [H+'#stage #banner.x-quick:not(.x-on)','transition:opacity .22s ease!important'],
  [H+'#banner>.x-nm',`display:block;color:#fbf1dd;font:400 clamp(46px,7.4vw,124px)/1.02 ${INK};letter-spacing:.01em;text-shadow:0 4px 22px #000,0 0 60px #000a;word-break:keep-all`],
  [H+'#banner>.x-nm.x-plain',`font:700 clamp(30px,4.4vw,72px)/1.2 ${SERIF}`],
  [H+'#banner>small',`position:absolute;left:.2vw;bottom:calc(1.5vh + clamp(48px,7.8vw,130px));display:block;margin:0!important;color:#e2bd7c!important;font:700 clamp(13px,1.2vw,19px)/1.4 ${SERIF}!important;letter-spacing:.14em!important;text-shadow:0 1px 10px #000;white-space:nowrap`],[H+'#banner>small i','font-style:normal;color:#b9ab94;letter-spacing:.04em;margin-left:12px'],
@@ -83,6 +85,7 @@ const css=[
  [H+'#r1641Cut.r i','-webkit-mask-image:linear-gradient(270deg,#000 58%,transparent 98%),linear-gradient(transparent,#000 20%,#000 84%,transparent)!important;mask-image:linear-gradient(270deg,#000 58%,transparent 98%),linear-gradient(transparent,#000 20%,#000 84%,transparent)!important'],
  [MO+'#r1641Cut i,'+MO+'#r1641Cut.r i','-webkit-mask-image:linear-gradient(90deg,transparent,#000 24%,#000 62%,transparent 98%),linear-gradient(transparent,#000 20%,#000 84%,transparent)!important;mask-image:linear-gradient(90deg,transparent,#000 24%,#000 62%,transparent 98%),linear-gradient(transparent,#000 20%,#000 84%,transparent)!important'],
  [H+'#r1641Cut b.x-ink',`font-family:${INK}!important;font-weight:400!important;font-size:clamp(26px,3.7vw,56px)!important;line-height:1!important`],
+ [H+'#r1641Cut b','isolation:isolate'],[H+'#r1641Cut b::before','content:"";position:absolute;z-index:-1;inset:-55% -16% -45%;pointer-events:none;background:radial-gradient(50% 50% at 50% 50%,rgba(8,6,7,.78),rgba(8,6,7,.5) 55%,rgba(8,6,7,0))'],/* R2080: 이름 바로 뒤에만 어둠 한 겹 */
  // 보스 체력 띠: 푸른 상자와 분홍 막대 대신 위 띠와 같은 어둠, 핏빛 막대, 명조 이름
  [H+'#bossbar',`background:linear-gradient(90deg,rgba(${WARM},0),rgba(${WARM},.62) 12%,rgba(${WARM},.62) 88%,rgba(${WARM},0))!important;border:0!important;box-shadow:none!important`],
  [H+'#bossbar #bossTitle',`font:700 13px/1.25 ${SERIF}!important;color:#eadcbc!important;text-align:center;letter-spacing:.02em`],[H+'#bossbar .bar','background:rgba(12,9,9,.92)!important;border:1px solid rgba(120,44,44,.7)!important;border-radius:0!important'],[H+'#bossbar #bossHP','background:linear-gradient(#a32a30,#6d141c)!important'],
@@ -118,6 +121,8 @@ const covered=()=>video()||G(()=>!!loading,false)||G(()=>!!modal,false)||G(()=>!
 // R420 은 8.5칸 안에 누가 서 있기만 해도 전투로 본다. 첫 상대(R2071, 7.7칸 앞)를 멀리서 보는 동안은 싸움이 아니므로 6칸 안으로 다가섰을 때부터 센다.
 const near=()=>G(()=>room.enemies.some(e=>e&&e.hp>0&&!e.hero&&!e.ally&&e.spawnState!=='hidden'&&Math.hypot(e.x-player.x,e.y-player.y)<6),false);
 const fight=()=>G(()=>!!room.engaged,false)||D.body.classList.contains('r420-combat')&&near();
+// R2080: 보스 등장 그림(R1641)이 이름을 크게 보여 주는 동안 지역 이름은 자리를 비킨다. 휴대폰은 이름 자리와 체력 구슬 자리가 같으므로 싸움이 붙으면 물러난다
+const cutUp=()=>$('r1641Cut')?.style.visibility==='visible',phone=()=>D.body.classList.contains('mobile-live-r63');
 function dress(){const b=$('banner');if(!b)return null;let nm=b.querySelector(':scope>.x-nm'),sm=b.querySelector(':scope>small');
  if(!nm){const t=[...b.childNodes].filter(n=>n.nodeType===3);nm=D.createElement('b');nm.className='x-nm';nm.textContent=t.map(n=>n.data).join('').trim();for(const n of t)n.remove();b.insertBefore(nm,b.firstChild);}
  flag(nm,'x-plain',!inky(nm.textContent));
@@ -127,7 +132,9 @@ function low(){const s=$('stage')?.getBoundingClientRect();if(s)D.documentElemen
 function hide(b){if(b)flag(b,'x-now',false),flag(b,'x-on',false);flag(D.body,'x2069card',false);show=null;setTimeout(()=>{if(!show)flag(D.body,'x2069name',false);},650);/* 알림은 이름이 옅어진 다음에 */}
 function frame(t){try{const b=$('banner');
  if(want&&!show){const z=G(()=>room.id,null);if(t-want.at>LIMIT||z!==want.zone&&!G(()=>loading,false)){want=null;}
-  else if(z===want.zone&&!covered()){if(dress()){low();const now=curtain();flag(b,'x-now',now);flag(b,'x-on',true);show={zone:z,k:0,last:t,at:t};flag(D.body,'x2069name',true);clock=G(()=>time,0);stats.cards++;if(now)stats.held++;if(!fight())flag(D.body,'x2069card',true);}want=null;}}
+  else if(cutUp())want=null;/* 놓친 이름은 싸움 한가운데에 띄우지 않는다(위 띠에 늘 있다) */
+  else if(z===want.zone&&!covered()&&!(phone()&&fight())){flag(b,'x-quick',false);if(dress()){low();const now=curtain();flag(b,'x-now',now);flag(b,'x-on',true);show={zone:z,k:0,last:t,at:t};flag(D.body,'x2069name',true);clock=G(()=>time,0);stats.cards++;if(now)stats.held++;if(!fight())flag(D.body,'x2069card',true);}want=null;}}
+ else if(show&&(cutUp()||phone()&&fight())){flag(b,'x-quick',true);hide(b);}
  else if(show){
   if(covered()||G(()=>room.id,null)!==show.zone){const again=G(()=>room.id,null)===show.zone&&show.k<HOLD*.6;const z=show.zone;hide(b);if(again){want={zone:z,at:t};stats.requeued++;}}
   // 막 걷힌 뒤에는 장면이 끊길 수 있다 → 한 장면에 많아야 50ms 로 세어, 끊긴 사이에 이름이 사라지지 않게 한다

@@ -1,0 +1,10 @@
+{"S":["/tmp/b71/src/concept.png",0,1],
+ "SP":["/tmp/b71/src/atk_side6.png",1,6],
+ "SA":["/tmp/b71/src/atk_side6.png",3,6],
+ "F":["/tmp/b71/src/walk_down4.png",1,4],
+ "FP":["/tmp/b71/src/atk_down6.png",1,6],
+ "FA":["/tmp/b71/src/atk_down6.png",3,6],
+ "B":["/tmp/b71/src/walk_up4.png",1,4],
+ "BP":["/tmp/b71/src/atk_up6.png",1,6],
+ "BA":["/tmp/b71/src/atk_up6.png",3,6],
+ "S0":["/tmp/b71/src/atk_side6.png",0,6]}

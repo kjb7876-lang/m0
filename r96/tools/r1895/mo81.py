@@ -100,6 +100,8 @@ class Mo:
         if 'aimW' in c and 'wpn' in s.K.bn:
             q=np.r_[c['aimW'],0][:2]
             if q[0]>1e-3:_,_,W,P=s.K.solve(v,c);r=s.K.R.T['wpn'][:2]-s.K.R.J['wpn'][:2];cur=zang(W['wpn'])+math.atan2(r[1],r[0]);k9='handR' if s.rigid(v,'wpn') and 'handR' in s.K.bn else 'wpn';c[k9]=np.r_[c.get(k9,np.zeros(1))[0]+q[0]*deg(wrap(rad(q[1])-cur))]
+        if v in s.B.o('GRIP',()) and 'aL' in s.legb[v] and 'wpn' in s.K.bn:   # 두 손으로 쥔 무기: 왼손은 자루에서 원화에 그려진 자리를 따라가고 팔꿈치는 거기에 맞춰 굽는다
+            _,_,W,P=s.K.solve(v,c);W0,P0=s.base(v);r=W['wpn']@W0['wpn'].T;t=P['wpn']+r@(P0['handL']-P0['wpn']);c['handL']=np.zeros(1);s.chain(v,c,'aL',t[:2]-P0['handL'][:2],deg(zang(r)),1.,W,P)
         return c
     # ---- 자세 섞기
     def tl(s,keys,segs):

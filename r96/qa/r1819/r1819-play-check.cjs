@@ -40,7 +40,7 @@ const DT=1/60,SHOW=!!process.env.R1819_SHOW,checks=[],ok=(n,p,d)=>{checks.push(!
   const out={R:+R.toFixed(2),토막:segs.length,짧은걸음:whole.filter(s=>s<4).length,짧은쉼:rests.filter(s=>s<4).length,걸은틱:rows.filter(r=>r.d>.02).length,신호빠짐:rows.filter(r=>r.d>.02&&!r.m).length,헛신호:rows.filter(r=>r.d<=.02&&r.m).length,휘두름:rows.at(-1).k,맞음:run('window.__q.hits'),끝거리:+rows.at(-1).gap.toFixed(2),가장멀리:+Math.max(...rows.slice(30).map(r=>r.gap)).toFixed(2),가장가까이:+Math.min(...rows.map(r=>r.gap)).toFixed(2)};
   out.segs=segs.slice(0,12).join(' ');run('keys.clear();command=null;route=[];clearLine=window.__q.line');return out;};
  // 화면에 3D 영웅이 보일 때(공개판 기본)만 도는 길: 때리기는 칼이 닿는 순간까지 미뤄진다(R1552). 그림이 없는 여기서는 '보인다'는 대답만 흉내 낸다
- run(`(()=>{const o=window.__STORYWORLD_HWANDO3D_R1302__,q=window.__q;q.body3d=false;window.__STORYWORLD_HWANDO3D_R1302__=new Proxy({},{get:(_,k)=>k==='inspect'?()=>({...o.inspect(),...(q.body3d?{shown:true,hero:player.personaHeroR1113?'persona':player.hero}:{})}):o[k]});})()`);
+ run(`(()=>{const o=window.__STORYWORLD_HWANDO3D_R1302__,q=window.__q;q.body3d=false;window.__STORYWORLD_HWANDO3D_R1302__=new Proxy({},{get:(_,k)=>k==='inspect'?()=>({...o.inspect(),...(q.body3d?{shown:true,hero:player.personaHeroR1113?'persona':player.egoSovereignR1046?'ego':player.hero}:{})}):o[k]});})()`);
  const in3d=async o=>{run('window.__q.body3d=true');try{return await play(o);}finally{run('window.__q.body3d=false');}};
  for(const h of HEROES){const k=h[0];let r;
   // ① 물러나는 적 따라가기: 걸을 땐 제대로 걷고, 설 땐 서서 친다

@@ -29,7 +29,7 @@ const SHADOW=/(?:^|[^a-z])shadows?(?=[^a-z]|$)(?!-(?:rise|hand|burst|seal))/;
 const EXCLUDE=/(?:^|[^a-z])(?:nav|portal|objective|label|weather|rain|snow|fog|mist|r113:layer)(?=[^a-z]|$)|(?:^|[^a-z0-9])r\d+:contact:/;
 const FXPATH=/(?:^|\/)(?:fx|vfx|pixelfx|effects?|skills?|auras?[-\w]*)\/|r100\/sig-|(?:slash|burst|impact|aura|ring|cut|hit|spark|flame|blast|crescent)[-_.\w]*\.(?:webp|png)/;
 const ACTOR_FX=/(?:^|\/)(?:fx|vfx|pixelfx|effects?|auras?[-\w]*)\/|r100\/sig-|(?:^|\/)r1357\/|status-overlay/;
-const ACTOR_ART=/(?:^|\/)(?:actors?(?:-[\w-]*)?|mobs?|enemies|monsters|heroes|bosses|episode\d\w*|cult-v\d+|kair-[\w-]+|dist)\/|(?:^|\/)r130\/[a-z]+\//;/* R1603: r130/<영웅>/ 은 영웅 몸 그림 폴더 — '…-hurt-front.webp' 가 'hurt' 낱말 때문에 몸 위 이펙트로 잡혀 맞는 순간 영웅이 .17 로 사라졌다 */
+const ACTOR_ART=/(?:^|\/)(?:actors?(?:-[\w-]*)?|mobs?|enemies|monsters|heroes|bosses|episode\d\w*|cult-v\d+|kair-[\w-]+|dist)\/|(?:^|\/)r1(?:28\/gunner|30\/[a-z]+)\//;/* R1603: r130/<영웅>/ 은 영웅 몸 그림 폴더 — '…-hurt-front.webp' 가 'hurt' 낱말 때문에 몸 위 이펙트로 잡혀 맞는 순간 영웅이 .17 로 사라졌다. R1609: 기억사수의 몸 그림만 r128/gunner/ 에 있어 같은 일이 남아 있었다 */
 const CREATURE=/guardian|(?:^|[\/_-])guard(?:[_.-]|$)|knight|monster|(?:^|[\/_-])walk|(?:^|[\/_-])idle\d|(?:^|\/)(?:side|float|shades)\/|(?:^|\/)(?:walk|atk|hit|idle|death)_(?:side|up|down)\d/;
 /* R1395: 방향 몸 시트(R1377·R1394·R1395 의 atk_up6·hit_side3·idle_side4 …)도 몸 그림 — 공격 칸에서 kair-guardian(guard 낱말) 몸이 body 로 잡혀 .15 로 옅어졌다(11-29 kair04 격자) */
 const actorArt=sp=>!ACTOR_FX.test(sp)&&(ACTOR_ART.test(sp)||CREATURE.test(sp));
@@ -131,7 +131,7 @@ function process(cmds,scene){if(prefs.on===false||!Array.isArray(cmds)||done.has
    for(const [c,f] of k){c.style={...c.style,globalAlpha:c.style.globalAlpha*f};stats.covered++;}}}
  for(let j=extra.length-1;j>=0;j--)cmds.splice(extra[j].at+1,0,extra[j].c);}
 // ---- 감싸기 ----
-function wrapRender(fn){if(typeof fn!=='function'||fn.r1369)return fn;const w=function(cmds,...a){const t1=perfNow();try{process(cmds,this);}catch(e){fail(e);}try{window.__STORYWORLD_FX_WHITEOUT_R1556__?.limit(cmds);/* R1556: 한 장씩 다듬은 뒤 겹친 흰빛의 합도 막는다 */}catch(e){fail(e);}try{if(prefs.on!==false){const t=now();window.__STORYWORLD_BODY_READ_R1676__?.limit(cmds,{classify,ageOf:c=>ageOf(c,t),t});}/* R1676: 몸 위에 쌓인 이펙트의 합 */}catch(e){fail(e);}stats.ms+=perfNow()-t1;return fn.apply(this,[cmds,...a]);};try{for(const k of Object.keys(fn))if(/^_*(r\d|sinRoom)/i.test(k))w[k]=fn[k];}catch(_){}w.r1369=true;return w;}
+function wrapRender(fn){if(typeof fn!=='function'||fn.r1369)return fn;const w=function(cmds,...a){const t1=perfNow();try{process(cmds,this);}catch(e){fail(e);}try{window.__STORYWORLD_FX_WHITEOUT_R1556__?.limit(cmds);/* R1556: 한 장씩 다듬은 뒤 겹친 흰빛의 합도 막는다 */}catch(e){fail(e);}try{if(prefs.on!==false){const t=now();window.__STORYWORLD_FX_HAZE_R1690__?.limit(cmds,{classify,ageOf:c=>ageOf(c,t),t});}/* R1690: 떼 싸움에서 화면 칸마다 쌓인 흰빛의 합 */}catch(e){fail(e);}try{if(prefs.on!==false){const t=now();window.__STORYWORLD_BODY_READ_R1676__?.limit(cmds,{classify,ageOf:c=>ageOf(c,t),t});}/* R1676: 몸 위에 쌓인 이펙트의 합 */}catch(e){fail(e);}stats.ms+=perfNow()-t1;return fn.apply(this,[cmds,...a]);};try{for(const k of Object.keys(fn))if(/^_*(r\d|sinRoom)/i.test(k))w[k]=fn[k];}catch(_){}w.r1369=true;return w;}
 const wrappedScenes=new WeakSet();
 function wrapScene(){try{const S=window.__STORYWORLD_PHASE1__&&window.__STORYWORLD_PHASE1__.controller&&window.__STORYWORLD_PHASE1__.controller.state&&window.__STORYWORLD_PHASE1__.controller.state.three;const cs=S&&S.commands;if(!cs||typeof cs.render!=='function')return;
  const P=Object.getPrototypeOf(cs);if(P&&typeof P.render==='function'&&!P.render.r1369)P.render=wrapRender(P.render);
@@ -139,7 +139,7 @@ function wrapScene(){try{const S=window.__STORYWORLD_PHASE1__&&window.__STORYWOR
 let fxWrapped=false;
 function wrapDrawEffect(){try{if(typeof drawEffect!=='function'||drawEffect.r1369)return;const base=drawEffect;
  const w=function(e,...rest){let arr=null,n0=0;try{const c=typeof ctx==='object'&&ctx;if(c&&Array.isArray(c.commands)){arr=c.commands;n0=arr.length;}}catch(_){}
-  try{return base.apply(this,[e,...rest]);}finally{if(arr&&e&&arr.length>n0){const m={type:String(e.type||''),age:fin(+e.age)?+e.age:NaN};for(let i=n0;i<arr.length;i++){const c=arr[i];if(c&&typeof c==='object'&&!c.r1369fx){c.r1369fx=m;stats.tagged++;}}}}};
+  try{return base.apply(this,[e,...rest]);}finally{if(arr&&e&&arr.length>n0){const m={type:String(e.type||''),age:fin(+e.age)?+e.age:NaN,box:e.life===Infinity/* R1690: 여러 타격을 몰아 그리는 끝없는 묶음 → 나이가 타격의 나이가 아니다 */};for(let i=n0;i<arr.length;i++){const c=arr[i];if(c&&typeof c==='object'&&!c.r1369fx){c.r1369fx=m;stats.tagged++;}}}}};
  try{for(const k of Object.keys(base))w[k]=base[k];}catch(_){}w.r1369=true;drawEffect=w;fxWrapped=true;/* R2089: 이 감싸기 바로 안쪽에 무엇이 있는지 적어 둔다 → 짝이 '바로 위에 있는 것이 나를 밀어낸 남이 아니라 늘 바깥에 서는 짝'임을 알고 다시 감싸지 않는다(서로 번갈아 60겹까지 자라던 것) */(window.__STORYWORLD_WRAP_OVER_R2089__||(window.__STORYWORLD_WRAP_OVER_R2089__=new WeakMap())).set(w,base);}catch(e){fail(e);}}
 function install(){wrapDrawEffect();wrapScene();}
 function set(v){const o=typeof v==='boolean'?{on:v}:{...(v||{})};prefs={...prefs,...o};try{localStorage.setItem(KEY,JSON.stringify(prefs));}catch(_){}return {...prefs};}

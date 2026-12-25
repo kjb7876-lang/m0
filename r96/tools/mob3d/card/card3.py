@@ -7,7 +7,11 @@ KG=200.;GY=488.;CX=256.;pi=math.pi;AS=os.environ.get('M0','/home/user/m0')+'/r96
 SH={'S0':('walk_side6',0),'S1':('atk_side6',3),'F0':('walk_down4',0),'F1':('atk_down6',3),'B0':('walk_up4',0),'B1':('atk_up6',3)}
 sm=lambda x:(lambda q:q*q*(3-2*q))(np.clip(x,0,1))
 S_=lambda p,k=0.:np.sin(2*pi*(p-k))
+FALL={('r1395/204-summoning-pilgrim-demon','walk_down4'):'walk_side6',('r1395/204-summoning-pilgrim-demon','atk_down6'):'atk_side6',('r1395/204-summoning-pilgrim-demon','walk_up4'):'walk_side6',('r1395/204-summoning-pilgrim-demon','atk_up6'):'atk_side6'}# 앞 원화의 머리가 잘려 있어 옆 그림을 쓴다
 def cell(D,sheet,k):
+    sheet=FALL.get((D,sheet),sheet)
+    if not os.path.exists(AS+D+'/'+sheet+'.webp'):
+        q=sheet.translate(str.maketrans('46','64'));k=min(k,2) if sheet.startswith('atk') and q.endswith('4') else k;sheet=q# 공격이 네 칸인 원화는 셋째 칸이 닿는 순간
     a=Image.open(AS+D+'/'+sheet+'.webp').convert('RGBA');n=a.height;a=a.crop((n*k,0,n*k+n,n));return np.asarray(a if n==512 else a.resize((512,512),Image.LANCZOS)).copy()
 def clean(a,keep=60):
     """발밑 그림자와 떠 있는 부스러기를 지운다: 조각(이어진 덩어리)마다 넓이와 진하기를 본다"""
@@ -23,7 +27,7 @@ def look(rgb,L):
     c=cv2.GaussianBlur(rgb.astype(np.float32),(0,0),L.get('soft',1.1));w=np.float32([.2126,.7152,.0722]);l=c@w;ch=c-l[...,None]
     if L.get('hue'):# 회색 축 둘레로 돌린다
         a=math.radians(L['hue']);k=1/math.sqrt(3);C,S=math.cos(a),math.sin(a);R=np.float32([[C+k*k*(1-C) if i==j else k*k*(1-C)+[0,-k,k,k,0,-k,-k,k,0][i*3+j]*S for j in range(3)] for i in range(3)]);ch=ch@R.T;ch-=(ch@w)[...,None]
-    x,y=L['curve'];n=np.interp(l,x,y).astype(np.float32);g=n/np.maximum(l,1.);warm=np.float32(L.get('gap',(1.08,.99,.84)));up=np.clip(n-l,0,None)[...,None]
+    x,y=L['curve'];n=np.interp(l,x,y).astype(np.float32);g=n/np.maximum(l,1.);warm=np.float32(L.get('gap',(1.16,.98,.72)));up=np.clip(n-l,0,None)[...,None]
     return np.clip(n[...,None]+ch*(L.get('sat',1.)*np.clip(g,.7,1.25))[...,None]+up*(warm-warm@w),0,255)
 def ring(al,r):
     """알파를 r 화소 넓힌 부드러운 띠"""
@@ -31,7 +35,7 @@ def ring(al,r):
 def paint(a,sat=1.,con=1.,gain=1.,ink=2.,rim=2.2,inkc=(14,6,8),rimc=(236,214,184),rima=.42,cool=1.,L=None):
     """원화 + 먹선 + 한지빛 바깥 테를 한 장으로. 속 색은 가장자리 밖까지 번지게 채워 흰 테가 생기지 않게 한다"""
     al=a[...,3].astype(np.float32)/255;solid=(a[...,3]>200).astype(np.uint8);_,lab=cv2.distanceTransformWithLabels(1-solid,cv2.DIST_L2,5,labelType=cv2.DIST_LABEL_PIXEL);ys,xs=np.nonzero(solid);lut=np.zeros((lab.max()+1,2),int);lut[lab[ys,xs]]=np.stack([ys,xs],1);q=lut[lab];rgb=a[...,:3].astype(np.float32);fill=rgb[q[...,0],q[...,1]];rgb=rgb*al[...,None]+fill*(1-al[...,None])
-    rgb=tint(rgb,sat,con,gain,cool);rgb=look(rgb,L) if L else rgb;d=cv2.distanceTransform((a[...,3]>128).astype(np.uint8),cv2.DIST_L2,5);l=rgb.mean(2);rgb=rgb*(1-.55*np.clip(1-(d-1.5)/3.5,0,1)*np.clip((l-70)/70,0,1))[...,None]# 원화 가장자리에 구워진 밝은 테는 작게 줄이면 점선처럼 튄다 → 눌러 준다
+    rgb=tint(rgb,sat,con,gain,cool);rgb=look(rgb,L) if L else rgb;rgb=np.clip(rgb*np.float32(L['rgb']),0,255) if L and 'rgb' in L else rgb;d=cv2.distanceTransform((a[...,3]>128).astype(np.uint8),cv2.DIST_L2,5);l=rgb.mean(2);rgb=rgb*(1-.55*np.clip(1-(d-1.5)/3.5,0,1)*np.clip((l-70)/70,0,1))[...,None]# 원화 가장자리에 구워진 밝은 테는 작게 줄이면 점선처럼 튄다 → 눌러 준다
     k1=ring(a[...,3],ink);k2=ring(a[...,3],ink+rim)*rima;A=al;out=rgb*A[...,None];cov=A
     for col,k in ((inkc,k1),(rimc,k2)):t=(1-cov)*k;out=out+np.float32(col)*t[...,None];cov=cov+t
     c=np.where(cov[...,None]>1e-3,out/np.maximum(cov,1e-3)[...,None],np.float32(rimc));return np.dstack([np.clip(c,0,255),np.clip(cov*255,0,255)]).astype(np.uint8)
@@ -95,12 +99,24 @@ def thin(t,d,tol=.004):
         keep.append(j);i=j
     return t[keep],d[keep]
 class Card:
-    def __init__(s,D,sheets=None,plain='',tone=(1.,1.,1.),T=.16,step=9,nx=5,ny=7,ink=2.,rim=2.2,rima=.42,keep=60,fix=None,walk=False,flip=False,cool=1.,lk=None,vs=None):
-        SHT={**SH,**(sheets or {})};s.steps={}
+    def __init__(s,D,sheets=None,plain='',tone=(1.,1.,1.),T=.16,step=9,nx=5,ny=7,ink=2.,rim=2.2,rima=.42,keep=60,fix=None,walk=False,flip=False,cool=1.,lk=None,vs=None,idle=False,fb=None):
+        SHT={**SH,**(sheets or {})};s.steps={};s.alt={}
         if walk:# 다리로 걷는 몹: 걷는 그림을 모두 쓴다(옆 여섯, 앞뒤 넷). 첫 칸은 선 그림과 같다
             for v,sh,m in (('S','walk_side6',6),('F','walk_down4',4),('B','walk_up4',4)):
                 s.steps[v]=['0'];
                 for i in range(1,m):SHT[v+'abcdefg'[i-1]]=(sh,i);s.steps[v].append('abcdefg'[i-1])
+        for v,k in (fb or {}).items():# 앞·뒤 걷는 그림의 첫 칸이 다리를 든 원화: 두 발을 붙인 칸에서 시작한다
+            sh=SHT[v+'0'][0];SHT[v+'0']=(sh,k)
+            for i in range(1,4):
+                if v+'abc'[i-1] in SHT:SHT[v+'abc'[i-1]]=(sh,(k+i)%4)
+        if idle and os.path.exists(AS+D+'/idle_side4.webp'):# 옆모습 서기를 2D 가 서 있을 때 쓰는 그림으로(걷는 그림 첫 칸이 큰 걸음인 원화). 걷기·공격의 0 은 걷는 그림 그대로
+            SHT['Si']=('idle_side4',0);s.alt['S']='i'
+            # 걷기 되풀이의 시작 칸을 서 있는 그림과 가장 많이 겹치는 칸으로 돌린다: 공격 준비가 큰 걸음(발차기)처럼 보이지 않게
+            A=lambda q:cell(D,*q)[...,3]>100
+            I=A(SHT['Si']);ov=[float((I&A(('walk_side6',i))).sum()/(I|A(('walk_side6',i))).sum()) for i in range(6)];k0=int(idle) if isinstance(idle,str) else int(np.argmax(ov));print('걷기 시작 칸',k0,' '.join('%.2f'%x for x in ov))
+            SHT['S0']=('walk_side6',k0)
+            for i in range(1,6):
+                if 'S'+'abcde'[i-1] in SHT:SHT['S'+'abcde'[i-1]]=('walk_side6',(k0+i)%6)
         s.D=D;get=lambda k:cell(D,*SHT[k])[:,::-1].copy() if flip and k[0]=='S' else cell(D,*SHT[k])# flip: 옆 그림이 왼쪽을 보는 원화는 뒤집어 오른쪽을 보게
         s.src={k:clean(get(k),keep) for k in SHT}
         if vs is not None:# 앞·뒤 그림이 옆 그림보다 훨씬 넓은 몹: 2D 는 앞에서도 옆 그림을 쓰므로 폭을 옆의 1.1배 가까이로 줄인다. vs = 보기마다 더 곱하는 크기

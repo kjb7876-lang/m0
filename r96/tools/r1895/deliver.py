@@ -100,7 +100,7 @@ if 'video' in parts:
     caps=[[n,''] for _,n in CAP]+[[n,'2.5배 느리게'] for _,_,n in SL];subprocess.run(['node','/tmp/w/vid/lab.mjs',json.dumps(['지금 2D','새 3D']),json.dumps(caps)],check=True,cwd=D,capture_output=True)
     top=Image.open(D+'/top.png').convert('RGB');cp=[Image.open(f'{D}/cap{i}.png').convert('RGB') for i in range(len(caps))];seq=[]
     for n in range(int(END*24)+1):t=n/24;seq.append((near(t),max(k for k,(a,_) in enumerate(CAP) if t>=a-1e-6)))
-    for j,(a,b,_) in enumerate(SL):seq+=[(i,len(CAP)+j) for i in range(round(a*120),round(b*120)+1,2)]
+    for j,(a,b,_) in enumerate(SL):seq+=[(near(i/120),len(CAP)+j) for i in range(round(a*120),round(b*120)+1,2)]
     W,HH=960,786;h9=72+HH+60;wx=SH.get('vwin',(30,33,600,491));out=D+'/v.mp4'
     f=subprocess.Popen(['ffmpeg','-y','-loglevel','error','-f','rawvideo','-pix_fmt','rgb24','-s',f'1920x{h9}','-r','24','-i','-','-c:v','libx264','-preset','medium','-crf','21','-pix_fmt','yuv420p','-movflags','+faststart',out],stdin=subprocess.PIPE)
     im=Image.new('RGB',(1920,h9),(27,26,30));im.paste(top,(0,0));lc=None

@@ -1,4 +1,4 @@
-// R1674 길의 단순한 장치(41곳) — CPU 검사(화면 검증 아님). 진짜 엔진으로 도는 검사는 r1674-play-check.cjs.
+// R1674 길의 단순한 장치(42곳) — CPU 검사(화면 검증 아님). 진짜 엔진으로 도는 검사는 r1674-play-check.cjs.
 //  사용자 2026-12-23 "지역·맵마다 고유한 공간 문법(… 환경 기믹 …)이 전투 선택지를 실제로 바꾸도록", "기믹등은길찾기 화살표로방향성은알수있고 단순하게".
 //  장치 하나 = 길찾기 화살표가 가리키고, 세 번 치면 적의 압박이 잠깐 풀린다(멎음·꾐·풀림 셋 중 하나). 새 그림·새 키·바닥 표시는 없다.
 const fs=require('fs'),path=require('path'),crypto=require('crypto');
@@ -30,10 +30,10 @@ const lane=(g,p)=>{const l=g.run(`(()=>{const e=room.exploration;return [e.entry
 
 if(src){const S=W().w.window.__STORYWORLD_REGION_SCORE_R1670__,NODES=Object.entries(S.zones).filter(([,z])=>z.node),by=e=>NODES.find(([,z])=>z.node.effect===e)[0];
  // ───────── ① 자료 ─────────
- {const ASSETS=path.join(R,'hospital-three-pc','site','assets'),miss=[];for(const [id,z] of NODES){const f=z.node.art+'.webp';if(!fs.existsSync(path.join(ASSETS,f))&&!fs.existsSync(path.join(ASSETS,z.node.art+'.png')))miss.push([id,z.node.art]);}ok('41곳 모두 이미 있는 조형물 그림을 쓴다',NODES.length===41&&!miss.length,miss);
+ {const ASSETS=path.join(R,'hospital-three-pc','site','assets'),miss=[];for(const [id,z] of NODES){const f=z.node.art+'.webp';if(!fs.existsSync(path.join(ASSETS,f))&&!fs.existsSync(path.join(ASSETS,z.node.art+'.png')))miss.push([id,z.node.art]);}ok('42곳 모두 실려 있는 조형물 그림을 쓴다',NODES.length===42&&!miss.length,miss);
   ok('화살표 글(할 일)은 짧고 비어 있지 않다',NODES.every(([,z])=>z.node.act.length>=4&&z.node.act.length<=11&&z.node.name.length<=12),NODES.filter(([,z])=>z.node.act.length>11).map(v=>v[0]));
   const c={};for(const [,z] of NODES)c[z.node.effect]=(c[z.node.effect]||0)+1;ok('일어나는 일은 셋뿐이고 셋 다 쓰인다',Object.keys(c).sort().join()==='calm,hold,lure'&&Object.values(c).every(v=>v>=3),c);
-  ok('곁일이 있는 지역과 맘몬의 금고에는 없다',['last302','last303','last304','last305','ep1a08','ep1a09','ep1a10','ep1b06'].every(id=>!S.zones[id]?.node));}
+  ok('곁일이 있는 지역에는 없다',['last302','last303','last304','last305','ep1a08','ep1a09','ep1a10'].every(id=>!S.zones[id]?.node));}
  // ───────── ② 자리 ─────────
  {const g=enter('dist00'),d=g.dev();ok('장치는 지역마다 하나다',d.length===1&&g.N.inspect().zone==='dist00'&&g.N.inspect().state==='up',g.N.inspect());const p=d[0],l=p&&lane(g,p);
   ok('자리: 길에서 1.7칸 안, 입구에서 12칸 넘게, 집결실에서 8칸 넘게',p&&l.off<=1.7&&l.off>=.5&&l.at>=12&&hyp(p,{x:14,y:30})>=8,l);
@@ -112,7 +112,7 @@ if(src){const S=W().w.window.__STORYWORLD_REGION_SCORE_R1670__,NODES=Object.entr
  {const g=enter('dist03',{more:"window.__STORYWORLD_STORY_SET_R1740__={device:id=>id==='dist03'?{before:'assets/r1740/dev/a.webp',after:'assets/r1740/dev/b.webp',x:44,y:31,h:120}:null};"}),p=g.dev()[0],draw=()=>{g.n().draw.length=0;g.run("for(const p of room.props)if(p.r1674Node)drawProp(p)");return g.n().draw[0];};const a=draw();ok('맵 스레드(R1740)가 장치 그림과 자리를 주면 그것을 쓴다',near(p.x,44)&&near(p.y,31)&&a[1]==='assets/r1740/dev/a.webp'&&a[2]===120,[p.x,p.y,a]);g.hero(p.x+.8,p.y);g.hit(3);ok('맵 스레드의 푼 뒤 그림으로 바뀐다',draw()[1]==='assets/r1740/dev/b.webp');
   const h=enter('dist03',{more:"window.__STORYWORLD_STORY_SET_R1740__={device:()=>({before:'assets/r1740/dev/a.webp',x:0,y:0})};"}).dev()[0];ok('경계: 받은 자리가 벽 속이면 스스로 고른 자리를 쓴다',h&&h.x>1&&h.y>1,h&&[h.x,h.y]);}
  // ───────── ⑧ 건드리지 않는 것, 꺼짐, 오류에 강함 ─────────
- for(const [n,o,s] of [['꿈 층',{layer:'DREAM'}],['맘몬의 금고',{zone:'ep1b06'}],['곁일이 있는 지역',{zone:'last302'}],['사몽 방',{},'room.samongR103={}'],['무한생존',{},'room.survivalR600={}'],['탑',{},'room.towerR193={}'],['협동 방장',{coop:'host'}],['협동 손님',{coop:'guest'}],['EGO 재방문',{},"room.egoVisitId151='v'"]]){const g=W({zone:'dist03',...o});if(s)g.run(s);g.go(1);ok(`놓지 않는다: ${n}`,!g.dev().length&&!g.nav.goal()&&!g.N.inspect().stats.errors);}
+ for(const [n,o,s] of [['꿈 층',{layer:'DREAM'}],['표에 없는 지역',{zone:'r1683Unknown'}],['곁일이 있는 지역',{zone:'last302'}],['사몽 방',{},'room.samongR103={}'],['무한생존',{},'room.survivalR600={}'],['탑',{},'room.towerR193={}'],['협동 방장',{coop:'host'}],['협동 손님',{coop:'guest'}],['EGO 재방문',{},"room.egoVisitId151='v'"]]){const g=W({zone:'dist03',...o});if(s)g.run(s);g.go(1);ok(`놓지 않는다: ${n}`,!g.dev().length&&!g.nav.goal()&&!g.N.inspect().stats.errors);}
  {const g=enter('dist03');g.N.set({on:false});g.go(.2);ok('끄기: 장치와 화살표가 사라지고 저장된다',!g.dev().length&&!g.nav.goal()&&JSON.parse(g.store.get('storyworld.r1674.node')).on===false);g.N.set({on:true});g.go(.4);ok('끄기: 다시 켜면 돌아온다',g.dev().length===1);const p=W({zone:'dist03',store:{'storyworld.r1674.node':'{"on":false}'}});p.go(1);ok('끄기: 끈 채 시작하면 놓지 않는다',!p.dev().length);}
  {const g=enter('dist03');g.T.set({on:false});g.go(.3);ok('적의 접근 방식(R1672)을 끄면 장치도 쉰다(풀 압박이 없으므로)',!g.dev().length&&!g.nav.goal());}
  {const g=enter('dist03');g.run('window.__old=room;room=window.__other');g.go(.3);ok('지역을 떠나면 화살표가 사라진다',!g.nav.goal());g.run('room=window.__old');g.go(.5);ok('돌아오면 장치는 하나 그대로다(둘로 늘지 않는다)',g.dev().length===1&&!!g.nav.goal());}
