@@ -18711,7 +18711,11 @@
     "assets/r2282/s06-membrane-raider.glb",
     "assets/r2283/s06-bulwark-charger.glb",
     "assets/r2284/s06-culture-engineer.glb",
-    "region-retry-r2164.js"
+    "region-retry-r2164.js",
+    "assets/r2100/self-absorb10.webp",
+    "assets/r2100/self-shard-icon.webp",
+    "assets/r2100/self-shard8.webp",
+    "self-recovery-r2100.js"
   ],
   "mediaPaths": [
     "assets/final42-r88/effects/081/atlas.png",
@@ -19786,5 +19790,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "09d6a0f5bb5dd49c5e5c077ee6408c546975a7316d2f560f2cee7b06b3a7382d"
+  "runtimeManifestSHA256": "3bd9b4f47651d5f82d59013210cc9bc7fc8b618580eb8c5037da3608b2efa10c"
 }

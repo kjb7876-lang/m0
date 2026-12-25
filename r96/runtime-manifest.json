@@ -42418,6 +42418,21 @@
       "sha256": "40f73fefce0d79eaad2f83d1419ed9d4768326f444b13b2e801c7cd0ba47f95a"
     },
     {
+      "path": "assets/r2100/self-absorb10.webp",
+      "bytes": 66628,
+      "sha256": "8d18ed2c682df288c2776528a3468e2c0ba6150202f30528b3e27ef1943caead"
+    },
+    {
+      "path": "assets/r2100/self-shard-icon.webp",
+      "bytes": 2742,
+      "sha256": "3706c6a614ad108761936c53b27580ee58d5d8f714a2c791ee8c6ec07c09aea9"
+    },
+    {
+      "path": "assets/r2100/self-shard8.webp",
+      "bytes": 8904,
+      "sha256": "cb0664686cef33716904486f0864ddd932c04d985b57759712c736bd697b0117"
+    },
+    {
       "path": "assets/r2120/blood-dragged.webp",
       "bytes": 13672,
       "sha256": "af757f08c4040f5045ecea398560cbdb8c517b866c3b82bc4f69ed9b0a297bf7"
@@ -95224,8 +95239,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 6618838,
-      "sha256": "257c8cd35da7f0b7a659010a098fcaf3131cb3fbac339ef732de9dc7f8f51d35"
+      "bytes": 6618887,
+      "sha256": "ae0c53017bec5586328e3dc200c3eb2cb539bc25ddc758189332e461ae066da2"
     },
     {
       "path": "ink-chars-r1090.js",
@@ -96668,6 +96683,11 @@
       "sha256": "6f8b3c363f360e07369a019a9f4c71b94354a281ecaa767b087b3c057c1f8c66"
     },
     {
+      "path": "self-recovery-r2100.js",
+      "bytes": 27573,
+      "sha256": "d6fa7e25fe847f23ca28b5985500b702b95aacb684b3a45e76939da1fa65e397"
+    },
+    {
       "path": "semi-auto-r705.js",
       "bytes": 4178,
       "sha256": "b4ab2614b3d3d77d1eeac440c8195ff63138560c35b0d0a1d017e4436a319074"
@@ -97079,8 +97099,8 @@
     },
     {
       "path": "survival-r600.js",
-      "bytes": 112709,
-      "sha256": "d50066d95d1403f6869e402d1336a9158a8e4f9a60758c7da77a24bb692c1ee4"
+      "bytes": 112848,
+      "sha256": "bec21ae97778e2abe5243e486c3ba238f5292d4963e0d3eb36d5c4144f89ea91"
     },
     {
       "path": "survival-relic-r1482.js",
@@ -97204,8 +97224,8 @@
     },
     {
       "path": "tower-full3d-r1487.js",
-      "bytes": 141788,
-      "sha256": "0021f2e5ebfbd86fee2b9507afc6e38cd9de1565ae20052ab4e236606231134f"
+      "bytes": 142587,
+      "sha256": "6e1c91e237d7167a4efa89fa36a2384d1082f16308fb09a81c184fd37510eecb"
     },
     {
       "path": "tower-hero-model-r1509.js",
@@ -97508,9 +97528,9 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 19501,
-  "totalBytes": 2692409266,
-  "webHTMLSha256": "257c8cd35da7f0b7a659010a098fcaf3131cb3fbac339ef732de9dc7f8f51d35",
+  "fileCount": 19505,
+  "totalBytes": 2692516100,
+  "webHTMLSha256": "ae0c53017bec5586328e3dc200c3eb2cb539bc25ddc758189332e461ae066da2",
   "largest": [
     {
       "path": "index.html",

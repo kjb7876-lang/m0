@@ -119,7 +119,7 @@ function guardBossHp(e,nowFn,frac){let v=+e.hp;const cap=(frac>0&&frac<=1?+frac:
   const now=nowFn();while(hits.length&&hits[0].t<=now-BOSS_DPS_WIN)hits.shift();let used=0;for(const h of hits)used+=h.d;
   const want=v-n;/* R1014: 아주 작은 감소(<=1e-6)는 예산과 상관없이 그대로 — 엔진 중간보스 단계 문턱이 '문턱까지만' 깎으라고 넘긴 7e-12 같은 값을 버리면 체력이 문턱 위에 영영 걸렸다 */
   if(want<=1e-6){v=n;return;}
-  const d=Math.min(want,Math.max(0,cap-used));if(d>1e-9){hits.push({t:now,d});v=want-d<1e-6?n:v-d;/* R1014: 예산이 요청보다 소수 오차만큼만 모자라면 요청값 그대로(6% 다섯 번 = 70% 문턱에 소수 찌꺼기가 남던 것) */}}});}
+  const d=Math.min(want,Math.max(0,cap*(frac?1:G(()=>window.__STORYWORLD_SELF_RECOVERY_R2100__.bossCap(e),1))/* R2100: 자아 회복도가 모자라면 상한도 좁아진다 */-used));if(d>1e-9){hits.push({t:now,d});v=want-d<1e-6?n:v-d;/* R1014: 예산이 요청보다 소수 오차만큼만 모자라면 요청값 그대로(6% 다섯 번 = 70% 문턱에 소수 찌꺼기가 남던 것) */}}});}
 function bossStats(idx,loop,diff,atk,major,dmg,mobAtk){const a=Math.max(8,+atk||0),base=Math.round(a*(major?BOSS_HP.boss:BOSS_HP.mid)*hpMul(idx,loop,diff)),floor=BOSS_MIN_MULT*mobHp(idx,loop,diff,Math.max(a,+mobAtk||0),false);return {hp:Math.max(1,base,floor),floor,dmg:(+dmg>0?+dmg:8)*stageDmg(idx,loop,diff)};}
 // R1135 동시 보스 수(사용자 2026-11-18 01:24Z "생존모드 이지 노멀 하드 헬 고르는거 보스들 1,2,3,6마리 나오게 해줘" + "그에 맞게 밸런스도 조절해주고").
 //  보스·중간보스가 나오는 때·종류는 그대로, 같은 보스를 난이도별 마릿수만큼 한꺼번에 낸다(쉬움1·보통2·어려움3·악몽6).
