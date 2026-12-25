@@ -595,15 +595,15 @@ function host9(q){q.frustumCulled=false;q.layers.set(HOST_LAYER);q.userData.r105
 // ── 바닥 그림자 ── 2D 도 3D 도 보스는 바닥에 그늘이 없어 붙인 종이처럼 떠 보였다. 지금 그린 몸 그림의 모양을 그대로 바닥에 눕힌다(둥근 얼룩이 아니라 무기·날개·옷자락까지 동작을 따라 움직인다).
 //  · 빛은 영웅 그림자(hero-look-r1600.js)와 같이 왼쪽 위 앞에서: 키 1 에 화면 오른쪽 .56, 뒤 .32(영웅은 .50·.10 이지만 보스는 몸이 커서 조금 더 뒤로 눕혀야 팔과 무기의 모양이 읽힌다). 바닥 한 점마다 그 위로 빛이 지나온 길을 따라 몸 그림을 훑어, 가린 것이 있으면 어둡다. 몸 두께(depth)만큼 앞뒤로 번진다.
 //  · 디딘 발 밑은 더 짙고, 높은 곳의 그림자일수록 옅고 부드럽다. 바닥 층(2)에서 몸·가구보다 먼저 그리므로 몸을 덮지 않는다. 표의 shade 로 짙기를 바꾸거나(0~1.5) 0 으로 끈다.
-const SHADE9=Object.freeze({light:[.56,.32],cast:.55,foot:.64,depth:.36,taps:16,lift:.015});
+const SHADE9=Object.freeze({light:[.56,.32],cast:.66,foot:.7,depth:.36,taps:16,lift:.015});
 const shadeOf=L=>{const v=KINDS[L.id].shade;return typeof v==='number'&&Number.isFinite(v)?Math.max(0,Math.min(1.5,v)):1;};
-function shadeMat(L){return new T.ShaderMaterial({transparent:true,depthTest:true,depthWrite:false,side:T.DoubleSide,toneMapped:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2,uniforms:{tM:{value:L.rt.texture},uL:{value:new T.Vector2(...SHADE9.light)},uG:{value:new T.Vector4()},uB:{value:new T.Vector4()},uC:{value:new T.Vector4()},uK:{value:Math.min(.6,SHADE9.cast*shadeOf(L))},uF:{value:Math.min(.7,SHADE9.foot*shadeOf(L))},uA:{value:1}},
+function shadeMat(L){return new T.ShaderMaterial({transparent:true,depthTest:true,depthWrite:false,side:T.DoubleSide,toneMapped:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2,uniforms:{tM:{value:L.rt.texture},uL:{value:new T.Vector2(...SHADE9.light)},uG:{value:new T.Vector4()},uB:{value:new T.Vector4()},uC:{value:new T.Vector4()},uK:{value:Math.min(.75,SHADE9.cast*shadeOf(L))},uF:{value:Math.min(.8,SHADE9.foot*shadeOf(L))},uA:{value:1}},
  vertexShader:'uniform vec4 uB;varying vec2 vP;void main(){vP=vec2(mix(uB.x,uB.y,uv.x),mix(uB.z,uB.w,uv.y));gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
  // uG = 뜬 높이, 머리 높이, 그림 한가운데 높이, 좌우 / uC = 그림판 너비, 눈높이의 cos, 몸 두께의 반, 밉 단계
  fragmentShader:`uniform sampler2D tM;uniform vec2 uL;uniform vec4 uG,uC;uniform float uK,uF,uA;varying vec2 vP;
 float body(float a,float h,float lod){vec2 t=vec2(.5+a/(uC.x*uG.w),.5+(h-uG.z)*uC.y/uC.x);if(t.x<0.||t.x>1.||t.y<0.||t.y>1.)return 0.;vec2 e=smoothstep(vec2(0.),vec2(.05),min(t,1.-t));return textureLod(tM,t,lod).a*e.x*e.y;}
 void main(){float lay=0.,foot=0.;
- for(int i=0;i<${SHADE9.taps};i++){float k=(float(i)+.5)/${SHADE9.taps}.,h=uG.y*k,H=h+uG.x,d=vP.y-uL.y*H,x=vP.x-uL.x*H,m=smoothstep(.05,.88,body(x,h,uC.w+.7+1.5*k));if(m<=0.)continue;float w=body(x,h,uC.w+3.1),hd=uC.z*(.17+.95*w*w);   // 그 자리의 두께: 몸통은 두껍게, 팔·무기·날개는 가늘게 눕는다
+ for(int i=0;i<${SHADE9.taps};i++){float k=(float(i)+.5)/${SHADE9.taps}.,h=uG.y*k,H=h+uG.x,d=vP.y-uL.y*H,x=vP.x-uL.x*H,m=smoothstep(.05,.88,body(x,h,uC.w+.45+1.4*k));if(m<=0.)continue;float w=body(x,h,uC.w+3.1),hd=uC.z*(.17+.95*w*w);   // 그 자리의 두께: 몸통은 두껍게, 팔·무기·날개는 가늘게 눕는다
   lay=max(lay,m*exp(-1.5*d*d/(hd*hd))*(1.-.22*k));}
  float near=1.-smoothstep(.05,.45,uG.x);if(near>0.){float q=vP.y/(uC.z*.5),s=exp(-1.6*q*q);if(s>.01)foot=smoothstep(.1,.9,(body(vP.x-.02,.03,uC.w+.8)+body(vP.x-.05,.10,uC.w+.8)+body(vP.x-.09,.18,uC.w+.8))/3.)*s*near;}
  float a=1.-(1.-uK*lay)*(1.-uF*foot);a*=uA;if(a<.004)discard;gl_FragColor=vec4(.010,.007,.014,a);
@@ -611,7 +611,7 @@ void main(){float lay=0.,foot=0.;
 }`});}
 // ── 등불 쪽 빛 ── 바닥을 밝히는 빛(R451: 등불·전구·영웅 둘레 빛)이 어느 쪽에서 더 센지 둘레 네 곳에서 재어, 보스 몸의 그쪽을 밝히고 반대쪽을 가라앉힌다. 걸어서 등불을 지나면 빛도 돌아간다.
 //  바닥 그림자도 센 등불 반대쪽으로 돈다(약하면 영웅 그림자와 같은 쪽 그대로). 빛을 모르는 지역은 원화처럼 늘 왼쪽 위에서 옅게. 표의 lamp 로 세기를 바꾸거나(0~1.5) 0 으로 끈다.
-const LAMP9=Object.freeze({step:1.1,gain:1.5,idle:.30,from:[-.6,.8],reach:.17,ease:3,swing:.62,turn:.85,color:[1,.95,.86]});
+const LAMP9=Object.freeze({step:1.1,gain:2.3,idle:.44,from:[-.6,.8],reach:.17,ease:3,swing:.62,turn:.85,color:[1,.95,.86]});
 const lampOf=L=>{const v=KINDS[L.id].lamp;return typeof v==='number'&&Number.isFinite(v)?Math.max(0,Math.min(1.5,v)):1;};
 function lamp9(L,u,W,dt){const P=L.lp||(L.lp={x:0,z:0,s:0,a:NaN,c:[...LAMP9.color],set:false}),R=CV.lr=CV.lr||new T.Vector3(),B=CV.lb=CV.lb||new T.Vector3(),D=LAMP9.step;let gx=0,gz=0,s=0,c=LAMP9.color;
  try{const Q=window.__STORYWORLD_LOCAL_LIGHT_R451__,N=window.__STORYWORLD_ACTOR_TONE_R453__;if(Q?.owns?.()&&N?.prefs().on){const f=[[D,0],[-D,0],[0,D],[0,-D]].map(o=>Q.lightAt(L.x+o[0],L.y+o[1]));if(f.every(v=>v&&Number.isFinite(v[0]+v[1]+v[2]))){const m=f.map(v=>Math.max(0,.3*v[0]+.59*v[1]+.11*v[2])),all=(m[0]+m[1]+m[2]+m[3])/4;gx=m[0]-m[1];gz=m[2]-m[3];const g=Math.hypot(gx,gz);if(g>1e-5&&all>1e-4){s=Math.min(1,g/all*LAMP9.gain);gx/=g;gz/=g;const b=f[m.indexOf(Math.max(...m))],k=Math.max(b[0],b[1],b[2],1e-3);c=b.map((v,i)=>.35*LAMP9.color[i]+.65*Math.max(0,v)/k);}else gx=gz=0;}}}catch(e){fail(e);}
