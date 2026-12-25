@@ -236,7 +236,9 @@ function clear(x,y,w,k){const e=act?.e,line=alive(e)?nameLine(e):null;if(line===
 /* 단상 위에 선 물건의 이름은 엔진이 단상에 쓰는 'C · 기억 표식' 과 같은 자리다. 먼저 그려진 그 안내가 이름과 겹치면 쉰다 */
 const HINT=/ · (?:기억의 전투|기억 표식|복원한 기억)$/;
 function hush(x,y,w,k){const C=ctx.commands;if(!Array.isArray(C))return;for(const c of C)if(c?.kind==='text'&&Array.isArray(c.point)&&HINT.test(c.text||'')&&Math.abs(c.point[0]-x)<w/2+c.text.length*4+6&&Math.abs(c.point[1]-y)<16*k)c.style={...c.style,globalAlpha:0};}
-function text(s,x,y){const row=s.row,k=clamp(zoom,.8,1.3);ctx.save();try{ctx.font='800 '+Math.round(15*k)+'px "Nanum Myeongjo","Malgun Gothic",serif';ctx.textAlign='center';ctx.fillStyle='#f6dc98';ctx.shadowColor='#000';ctx.shadowBlur=5;const wide=ctx.measureText(name(row)).width;y=under(x,clear(x,y,wide,k),wide,k);if(!titled(x,y,wide,k)&&!chipped(x,y,wide,k)){hush(x,y,wide,k);ctx.fillText(name(row),x,y);}ctx.shadowBlur=0;
+/* 렉: 글자 폭을 장면마다 재면 브라우저가 글꼴 모양을 매번 다시 셈한다(클라우드 3ms) → 2초에 한 번만. 글꼴이 늦게 와도 곧 맞는다 */
+const widths=new Map();function wideOf(t){const k=ctx.font+t,n=T(),w=widths.get(k);if(w&&n>=w[1]&&n-w[1]<2)return w[0];if(widths.size>40)widths.clear();const v=ctx.measureText(t).width;widths.set(k,[v,n]);return v;}
+function text(s,x,y){const row=s.row,k=clamp(zoom,.8,1.3);ctx.save();try{ctx.font='800 '+Math.round(15*k)+'px "Nanum Myeongjo","Malgun Gothic",serif';ctx.textAlign='center';ctx.fillStyle='#f6dc98';ctx.shadowColor='#000';ctx.shadowBlur=5;const wide=wideOf(name(row));y=under(x,clear(x,y,wide,k),wide,k);if(!titled(x,y,wide,k)&&!chipped(x,y,wide,k)){hush(x,y,wide,k);ctx.fillText(name(row),x,y);}ctx.shadowBlur=0;
   const v=row.verb==='stand'?(act?.held||0)/RULE.stand:s.hits/s.need;if(row.verb!=='step'&&v>0){const w=44*k,h=3*k;ctx.fillStyle='rgba(8,10,14,.8)';ctx.fillRect(x-w/2-1,y+5*k-1,w+2,h+2);ctx.fillStyle='#f3dfa8';ctx.fillRect(x-w/2,y+5*k,w*clamp(v,0,1),h);}}finally{ctx.restore();}}
 /* R1655: 3D 기록기는 물건 그림(bodyPath)을 발 자리에 똑바로 세우고 바닥과 앞뒤를 견준다 → 발 줄 아래쪽(받침 앞쪽·앞쪽 말뚝·바닥 무늬의 아래 절반)이 바닥 속으로 들어가 반듯하게 잘렸다.
    방금 그린 명령을 발 줄에서 둘로 나눠 아래쪽만 바닥에 눕힌다. 화면 자리·크기·투명도는 그대로다.
@@ -267,7 +269,7 @@ function install(){if(installed)return;installed=true;
  if(typeof drawObjective==='function'){const base=drawObjective;drawObjective=like(function(...a){const C=Array.isArray(ctx?.commands)?ctx.commands:null,n=C?C.length:0,out=base.apply(this,a);if(C)try{rest(C,n);}catch(x){fail(x);}return out;},base);}
  const R=window.__STORYWORLD_PERF_GROUPS_R266__;if(typeof R?.registerPropRenderer==='function')R.registerPropRenderer(paint);else{const base=drawProp;drawProp=like(function(p,...a){return paint(p)?undefined:base.call(this,p,...a);},base);}}
 if(typeof tick==='function'){const base=tick;tick=like(function(...a){const out=base.apply(this,a);try{if(!installed)install();atRender();step();}catch(e){fail(e);}G(study,null);return out;},base);}
-window.__STORYWORLD_BOSS_GIMMICK_R1640__=Object.freeze({revision:REV,RULE,on:f=>{if(typeof f==='function')heard.push(f);},open:e=>openOf(e,true),stagger:e=>openOf(e,false),nameLine:e=>nameLine(e),nameLift:e=>lifts.get(e)?.k||0,under,
+window.__STORYWORLD_BOSS_GIMMICK_R1640__=Object.freeze({revision:REV,RULE,on:f=>{if(typeof f==='function')heard.push(f);},open:e=>openOf(e,true),stagger:e=>openOf(e,false),nameLine:e=>nameLine(e),wide:t=>wideOf(t),nameLift:e=>lifts.get(e)?.k||0,under,
  /* 이 구역의 조작 안내(물건 이름표와 같은 말). 기믹을 쓰지 않는 방이면 null */how:id=>allowed()&&artOf(DATA().rowOf(room))&&DATA().HOW[id]||null,
  active:()=>act&&act.phase==='live'?{stage:act.stage,zone:act.room.id,label:name(act.row),verb:act.row.verb,left:act.left,progress:act.held/RULE.stand,until:act.until,n:act.n||0,spots:act.spots.map(s=>({x:s.x,y:s.y,hits:s.hits,need:s.need,done:s.broke!=null}))}:null,
  peek:()=>act,finish:()=>solve(false),giveUp,set:v=>{prefs.on=typeof v==='boolean'?v:v?.on!==false;if(!prefs.on)forget();try{localStorage.setItem(KEY,JSON.stringify(prefs));}catch(_){}return {...prefs};},

@@ -27,7 +27,9 @@ const ringHit=(q,x,y,t)=>{if(t<q.at||t>q.at+RULE.ult.live)return false;const d=M
 const ultEnd=plan=>plan[plan.length-1].at+.95;
 /* 변신할 때 날개에서 빠지는 깃: 화면에서 몸 뒤 양옆에 나서 바깥으로 (앞 = x+y 가 커지는 쪽, 옆 = x-y) */
 const moult=()=>Array.from({length:8},(_,i)=>{const d=(i%2?1:-1)*Math.SQRT1_2,o=.75+Math.random()*.5,b=(.4+Math.random()*.4)*Math.SQRT1_2,v=1.5+Math.random()*1.6,w=Math.random()*.6;return{x:d*o-b,y:-d*o-b,vx:d*v-w,vy:-d*v-w,vh:2.4+Math.random()*1.6,s:.17+Math.random()*.13};});
-const pure=Object.freeze({moult,RULE,stageOf,pulse,ultPlan,inGap,ringHit,ultEnd});
+/* 렉: 이 무대의 어둠이 대신하는 옛 안개 겹(R300·R98)은 늘, 어둠에 묻혀 보이지 않는 맵의 옅은 빛·흐름·그늘(R1740)은 싸우는 동안만 그리지 않는다 */
+const FOG=/^(?:r300-fog-\d|r98-sky-haze)$/,GLOW=/^r1740-(?:glow|flow|shade)(?:-\d+)?$/,veiled=(name,mode,dark)=>FOG.test(name)||(mode==='turn'||mode==='fight'||mode==='ult'||mode==='intro'&&dark<.4)&&GLOW.test(name);
+const pure=Object.freeze({moult,veiled,RULE,stageOf,pulse,ultPlan,inGap,ringHit,ultEnd});
 
 // ── 켜고 끄기 ──
 const DEF=()=>!G(()=>navigator.webdriver===true,false);
@@ -304,8 +306,8 @@ function build(){const r=G(()=>window.__STORYWORLD_PHASE1__.controller.state.thr
  X.wing=quad(MAXW,5,-87970,'wing');X.bit=quad(CAP,3,89000,'bit');
  X.cut=M(mesh(cutGeo(Tn),new Tn.ShaderMaterial({vertexShader:CUT_VS,fragmentShader:CUT_FS,uniforms:{uP:{value:new Tn.Vector3()},uR:X.uR,uU:X.uU,uC:{value:new Tn.Vector4(0,1,1,0)},uBark:{value:bark}},side:Tn.DoubleSide,transparent:true,blending:N,depthTest:false,depthWrite:false,toneMapped:false}),89500,'cut'));
  M(mesh(gf,rm(.045,true),88000,'root-ink-front'));M(mesh(gf,rm(0,true),88010,'root-front'));}
-/* 렉: 이 무대의 어둠이 대신하는 옛 안개 겹(R300·R98)은 싸우는 동안 그리지 않는다 */
-const FOG=/^(?:r300-fog-\d|r98-sky-haze)$/,hushed=new Map();function hush(r){for(const o of r.scene.children)if(FOG.test(o.name)&&o.layers.mask){hushed.set(o,o.layers.mask);o.layers.mask=0;}}
+const hushed=new Map();function hush(r){const m=S.mode,k=S.dark;for(const[o,q]of hushed)if(!veiled(o.name,m,k)){o.layers.mask=q;hushed.delete(o);}
+ const see=o=>{if(o.layers.mask&&veiled(o.name,m,k)){hushed.set(o,o.layers.mask);o.layers.mask=0;}};for(const o of r.scene.children)if(o.name==='r1740-floor')o.children.forEach(see);else if(o.name)see(o);}
 function drop(){for(const[o,m]of hushed)o.layers.mask=m;hushed.clear();cine(false);nameEl?.remove?.();nameEl=null;inkCss(false);if(!X)return;for(const m of X.meshes)m.removeFromParent();for(const d of X.dead)G(()=>d.dispose());X=null;}
 const put4=(a,i,x,y,z,w)=>{const q=a.array,o=i*4;q[o]=x;q[o+1]=y;q[o+2]=z;q[o+3]=w;};
 /* 매 장면: 값만 옮겨 담는다 */

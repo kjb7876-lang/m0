@@ -129,4 +129,11 @@ for(const[m,o]of[['끔',{store:{'storyworld.r2460.firstboss':'off'}}],['자동 �
  r=go({boss:{x:17,y:13.6}},18.4,15);ok(Math.hypot(r.at[120][0]-r.at[0][0],r.at[120][1]-r.at[0][1])<.05,'가운데 가까이 있으면 그대로');
  r=go({boss:{x:19.6,y:9.2}},16.1,13.1);ok(hero(r)>=1.35&&off(r.b)<=2.2,'한가운데에 영웅이 서 있으면 겹치지 않고 곁에 선다('+hero(r).toFixed(2)+')');
  r=go({boss:{x:19.6,y:9.2}},16,13);ok(hero(r)>=1.35&&Number.isFinite(r.b[0]),'영웅이 정확히 한가운데여도 자리가 정해진다');}
+// ── 렉 ── 어둠에 묻혀 안 보이는 겹은 싸우는 동안만 쉬고, 이름 폭은 장면마다 다시 재지 않는다
+{const v=world().F.pure.veiled||(()=>null);ok(['turn','fight','ult'].every(m=>v('r1740-glow',m,.7)===true&&v('r1740-flow-3',m,.7)===true&&v('r1740-shade',m,.7)===true),'싸우는 동안 맵의 옅은 빛·흐름·그늘은 쉰다');
+ ok(['r1740-decal','r1740-floor','r204-ground','r452-fringe','r2460-ground','r1740-glowworm',''].every(n=>v(n,'fight',.7)===false),'바닥 무늬와 다른 겹은 그대로 그린다');
+ ok(v('r1740-glow','sleep',.6)===false&&v('r1740-glow','dead',.3)===false&&v('r1740-glow','gone',1)===false&&v('r1740-glow','intro',.9)===false&&v('r1740-glow','intro',.3)===true,'깨기 전과 쓰러진 뒤에는 맵의 빛이 돌아오고, 등장은 어두워진 다음에 쉰다');
+ ok(['sleep','intro','fight','dead'].every(m=>v('r300-fog-1',m,.7)===true&&v('r98-sky-haze',m,.7)===true),'옛 안개는 늘 쉰다');
+ const W=require('../r1640/world.cjs').world({canon:true}),e=W.E.mk('dist00-boss',18,15,{cd:99});e.hp=600;W.run(6);let n=0;const m0=W.E.ctx?.measureText;if(m0)W.E.ctx.measureText=t=>{n++;return m0(t);};const seen=()=>W.E.drawn.filter(d=>d.text&&/굵은 뿌리/.test(d.text)).map(d=>[d.text,d.x,d.y].join());
+ W.E.draw();const a=seen();n=0;for(let i=0;i<30;i++)W.E.draw();ok(!!m0&&W.g.active()&&a.length===1&&n<=1,'굵은 뿌리 이름의 폭은 서른 장면에 많아야 한 번 잰다('+n+')');ok(seen().join()===a.join(),'이름 자리는 그대로');W.run(2.5);n=0;W.E.draw();ok(n===1,'글꼴이 늦게 와도 곧 다시 잰다('+n+')');}
 console.log(`R2460 ${n-bad}/${n}`);process.exit(bad?1:0);
