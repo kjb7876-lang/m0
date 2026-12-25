@@ -29,7 +29,7 @@ const SHADOW=/(?:^|[^a-z])shadows?(?=[^a-z]|$)(?!-(?:rise|hand|burst|seal))/;
 const EXCLUDE=/(?:^|[^a-z])(?:nav|portal|objective|label|weather|rain|snow|fog|mist|r113:layer)(?=[^a-z]|$)|(?:^|[^a-z0-9])r\d+:contact:/;
 const FXPATH=/(?:^|\/)(?:fx|vfx|pixelfx|effects?|skills?|auras?[-\w]*)\/|r100\/sig-|(?:slash|burst|impact|aura|ring|cut|hit|spark|flame|blast|crescent)[-_.\w]*\.(?:webp|png)/;
 const ACTOR_FX=/(?:^|\/)(?:fx|vfx|pixelfx|effects?|auras?[-\w]*)\/|r100\/sig-|(?:^|\/)r1357\/|status-overlay/;
-const ACTOR_ART=/(?:^|\/)(?:actors?(?:-[\w-]*)?|mobs?|enemies|monsters|heroes|bosses|episode\d\w*|cult-v\d+|kair-[\w-]+|dist)\/|(?:^|\/)r130\/[a-z]+\//;/* R1603: r130/<영웅>/ 은 영웅 몸 그림 폴더 — '…-hurt-front.webp' 가 'hurt' 낱말 때문에 몸 위 이펙트로 잡혀 맞는 순간 영웅이 .17 로 사라졌다 */
+const ACTOR_ART=/(?:^|\/)(?:actors?(?:-[\w-]*)?|mobs?|enemies|monsters|heroes|bosses|episode\d\w*|cult-v\d+|kair-[\w-]+|dist)\/|(?:^|\/)r1(?:28\/gunner|30\/[a-z]+)\//;/* R1603: r130/<영웅>/ 은 영웅 몸 그림 폴더 — '…-hurt-front.webp' 가 'hurt' 낱말 때문에 몸 위 이펙트로 잡혀 맞는 순간 영웅이 .17 로 사라졌다. R1609: 기억사수의 몸 그림만 r128/gunner/ 에 있어 같은 일이 남아 있었다 */
 const CREATURE=/guardian|(?:^|[\/_-])guard(?:[_.-]|$)|knight|monster|(?:^|[\/_-])walk|(?:^|[\/_-])idle\d|(?:^|\/)(?:side|float|shades)\/|(?:^|\/)(?:walk|atk|hit|idle|death)_(?:side|up|down)\d/;
 /* R1395: 방향 몸 시트(R1377·R1394·R1395 의 atk_up6·hit_side3·idle_side4 …)도 몸 그림 — 공격 칸에서 kair-guardian(guard 낱말) 몸이 body 로 잡혀 .15 로 옅어졌다(11-29 kair04 격자) */
 const actorArt=sp=>!ACTOR_FX.test(sp)&&(ACTOR_ART.test(sp)||CREATURE.test(sp));

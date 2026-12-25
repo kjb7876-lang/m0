@@ -17,8 +17,10 @@ const stats={dressed:0,frames:0,events:{},errors:0};let lastError=null,now3=null
 let cam=null;const isMine=m=>{let y=false;m?.traverse?.(o=>{if(o.isMesh&&/-r1600$/.test(o.name||''))y=true;});return y;};
 // 탑의 사건 이름 → 새 몸의 동작. 순수 계산(Node 검사)
 //  연타는 이어 베기로, 구르기는 점멸 동작으로, 돌진은 E, 회전 베기와 고유기는 Q, 지면 파동은 땅을 찌르는 W, EGO 해방은 뛰어 내려찍는 R
-const EVENT=Object.freeze({combo1:'attack',combo2:'attack',combo3:'attack',dodge:'Dash',q:'Q',spin:'Q',fan:'Q',dash:'E',wave:'W',rain:'W',pierce:'E',ego:'R',whirl:'R',hurt:'hurt'});/* R1813: whirl = 슬레이어 R(제자리 세 바퀴) */
-function signal(M,name,o={}){const e=EVENT[name];if(!e)return null;const id=++M.n;if(e==='attack')return M.attack={id,lead:fin(o.lead)?o.lead:LEAD,cd:fin(o.cd)?o.cd:GAP};if(e==='hurt')return M.hurt={id,dx:0,dz:-1,k:1};return M.skill={id,name:e};}
+//  총을 든 영웅: 탑은 연타의 탄을 누르고 .1초 뒤에 한 발, 기술의 탄을 누른 장면에 낸다 → 반동을 그때에 맞추고, 두 발 치는 획은 고르지 않으며, 기술은 쏘는 대목부터 시작한다
+const GUN=Object.freeze({lead:.10,k:0,blend:.02,clip:Object.freeze({fan:['E',0],pierce:['W',.31],rain:['R',0],ego:['Q',.14]})});
+const KIT=Object.freeze({ego:'hwando'}),/* EGO 는 환도 틀(간격)을 쓴다 */EVENT=Object.freeze({combo1:'attack',combo2:'attack',combo3:'attack',dodge:'Dash',q:'Q',spin:'Q',fan:'Q',dash:'E',wave:'W',rain:'W',pierce:'E',ego:'R',whirl:'R',hurt:'hurt'});/* R1813: whirl = 슬레이어 R(제자리 세 바퀴) */
+function signal(M,name,o={}){const g=o.gun&&GUN.clip[name],e=g?g[0]:name==='ego'&&o.arts?.includes('F')?'F':EVENT[name];if(!e)return null;/* 각성 동작을 구워 둔 영웅은 EGO 해방에 그것을 쓴다 */const id=++M.n;if(e==='attack')return M.attack={id,lead:o.gun?GUN.lead:fin(o.lead)?o.lead:LEAD,cd:fin(o.cd)?o.cd:GAP,...(o.gun?{k:GUN.k}:{})};if(e==='hurt')return M.hurt={id,dx:0,dz:-1,k:1};return M.skill={id,name:e,...(g?{from:g[1],blend:GUN.blend}:{})};}
 const memory=()=>({n:0,attack:null,skill:null,hurt:null});
 
 // ── 칼끝이 지나는 길 ── 획마다 닿는 순간 앞뒤(-.07 ~ +.05초)의 칼끝 자리. 몸을 기준으로 한 방향
@@ -30,6 +32,8 @@ function cutPaths(rig,id){if(paths.has(id))return paths.get(id);if(rig.ix.Weapon
 function crescent(path,yaw,at,cam){if(!path||path.length<3||!cam)return null;const e=cam.matrixWorldInverse.elements,f=1/Math.tan(cam.fov*PI/360),c=Math.cos(yaw),s=Math.sin(yaw);
  const scr=(x,y,z)=>{const d=-(e[2]*x+e[6]*y+e[10]*z+e[14]);return d>.05?[(e[0]*x+e[4]*y+e[8]*z+e[12])*f/d,(e[1]*x+e[5]*y+e[9]*z+e[13])*f/d]:null;},q=path.map(p=>scr(at.x+(c*p[0]+s*p[2])*at.k,at.y+p[1]*at.k,at.z+(c*p[2]-s*p[0])*at.k)),o=scr(at.x,at.y+1.35,at.z),r=scr(at.x-c*.5,at.y+1.35,at.z+s*.5);if(!o||!r||q.some(p=>!p))return null;
  let ang=Math.atan2(r[1]-o[1],r[0]-o[0]);if(Math.cos(ang)<0)ang+=PI;const a=q[0],b=q[q.length-1],dx=b[0]-a[0],dy=b[1]-a[1],L=hypot(dx,dy);if(L<1e-4)return null;let bow=0;for(const p of q){const k=((p[0]-a[0])*dy-(p[1]-a[1])*dx)/L;if(Math.abs(k)>Math.abs(bow))bow=k;}return{tilt:Math.atan2(dy,dx)-ang,mirror:bow<0};}
+// 총구의 자리(높이는 발바닥에서). 탑이 총구 불빛·탄도 띠·탄의 그림을 여기서 시작한다. 총이 없으면 비운다
+function muzzle(a){const A=actors.get(a),g=A?.look.cfg?.gun,b=g&&A.look.bones[A.look.rig.ix.Weapon],o=a?.obj;if(!b)return null;const v=A.v.fromArray(g.muzzle).applyMatrix4(b.matrixWorld);return fin(v.x+v.y+v.z)?{x:v.x,y:v.y-(o.position.y-A.hop),z:v.z}:null;}
 function cut(a){const A=actors.get(a);if(!A||!cam)return null;const S=A.look.rig.state,o=a.obj;return crescent(cutPaths(A.look.rig,A.look.id)[max(0,S.stroke)],o.rotation.y,{x:o.position.x,y:o.position.y-A.hop,z:o.position.z,k:A.k},cam);}
 
 // ── 모델 ──
@@ -77,12 +81,12 @@ function wrapHero(){const B=window[HM];if(!B||B.__r1600)return !!B;
   dress(T,model,id){try{if(active&&dress(T,model,id))return true;}catch(e){fail(e);}return B.dress(T,model,id);},
   arm(T,model,id){const l=model?.userData?.r1600Look;if(!l)return B.arm(T,model,id);try{return Promise.resolve(label(T,model,id));}catch(e){fail(e);return Promise.resolve(null);}},
   frame(a,st){const A=actors.get(a);if(!A)return B.frame(a,st);try{draw(A);}catch(e){fail(e);}},
-  cut(a){return G(()=>cut(a),null);},
+  cut(a){return G(()=>cut(a),null);},muzzle(a){return G(()=>muzzle(a),null);},
   inspect(){const i=B.inspect(),A=now3;if(!A)return i;const mine=i.last&&i.last.id===A.look.id;return mine?{...i,last:{...i.last,variant:'r1600',weapon:'r1600'},slayer:A.look.id==='slayer'?{frames:stats.frames,weight:+A.grip.toFixed(3),err:0,gap:+(A.gap??0).toFixed(4)}:i.slayer,bow:A.bow?{frames:A.bow.frames,pull:+A.bow.pull.toFixed(3),pullMax:+A.bow.pullMax.toFixed(3),string:!!A.look.string}:i.bow}:i;}});return true;}
 function wrapMotion(){const B=window[MO];if(!B||B.__r1600)return !!B;
  window[MO]=Object.freeze({...B,__r1600:true,
   prep(T,a,role,opt){const r=B.prep(T,a,role,opt);if(role==='hero'){try{const A=prepare(T,a,opt);if(A)watch(A);else now3=null;}catch(e){fail(e);}}return r;},
-  ev(a,name,o){const A=actors.get(a);if(A){stats.events[name]=(stats.events[name]||0)+1;try{signal(A.M,name,{cd:G(()=>HEROES[A.look.id].interval,GAP)});A.back=name==='backstep'?(fin(o&&o.t)?o.t:0):-1;}catch(e){fail(e);}}return B.ev(a,name,o);},
+  ev(a,name,o){const A=actors.get(a);if(A){stats.events[name]=(stats.events[name]||0)+1;try{signal(A.M,name,{cd:G(()=>HEROES[KIT[A.look.id]||A.look.id].interval,GAP),arts:A.look.rig.motion.clips.F?['F']:null,gun:!!A.look.cfg?.gun});A.back=name==='backstep'?(fin(o&&o.t)?o.t:0):-1;}catch(e){fail(e);}}return B.ev(a,name,o);},
   post(a,dt,s){return actors.has(a)?undefined:B.post(a,dt,s);},
   place(a,s,now){const A=actors.get(a);if(!A)return B.place(a,s,now);try{place(A,s,now,t=>B.pure.overlay('hero','backstep',t));}catch(e){fail(e);}}});return true;}
 if(active)try{wrapHero();wrapMotion();}catch(e){fail(e);}
