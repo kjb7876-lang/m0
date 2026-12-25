@@ -84,9 +84,10 @@ await part('④ 보스 새 3D',async()=>{const {stage}=require('../r1590/stage.c
   const z=move(S,e,0,1);ok(c(z,'hit')===0,'걷다 멈춘 뒤 늦은 휘청 없음',c(z,'hit'));}
  {const {S,e}=await open();move(S,e,0,1);const r=move(S,e,0,.9,{hit:2});ok(c(r,'hit')>=20,'서서 맞으면 예전처럼 휘청',c(r,'hit'));}
  {const {S,e}=await open();move(S,e,0,1);const h=move(S,e,0,.1,{hit:2}),r=move(S,e,1.8,.8);ok(h.at(-1).pose==='hit'&&c(r.slice(12),'walk')===r.length-12,'휘청이다 걸으면 0.2초 안에 걷기',r.map(q=>q.pose[0]).join(''));}
- // 빈틈 자세: 제 무릎 꿇기가 있는 모델(R1840 뿌리의 문지기)은 꿇기, 없는 보스의 짧은 빈틈은 예전처럼 젖혀진 자세. 어느 쪽이든 빈틈 내내 걷기가 끼어들지 않는다
- for(const [kid,name,zone] of [['rootkeeper','뿌리의 문지기','dist00'],['lucifer','루시퍼 · 가면 벗은 초천사','ep1a11']]){const {S,e}=await open(kid,name,zone);move(S,e,1.8,.6);const L=S.live(),want=L.A.clips.kneel||L.A.clips.kneelS?'kneel':'hit';e.r1640Open=S.W.time+.8;const r=move(S,e,1.8,.7);ok(c(r.slice(2),want)===r.length-2,name+': 기믹으로 빈틈이 난 자세('+want+')가 걷기보다 먼저',r.map(q=>q.pose[0]).join(''));
-  const z=move(S,e,1.8,2);ok(z.at(-1).pose==='walk',name+': 빈틈이 끝나면 다시 걷기',z.map(q=>q.pose[0]).join(''));}
+ // 빈틈 자세: 빈틈 내내 걷기가 끼어들지 않고 한 자세로 버틴다. 긴 빈틈은 제 무릎 꿇기가 있는 모델이면 꿇기, 없으면 젖혀진 자세.
+ // 짧은 빈틈에서 꿇을지 비틀거릴지는 보스 쪽 규칙(R1840·R1841 검사가 봄)이라 여기서는 둘 다 빈틈 자세로 본다
+ for(const [kid,name,zone,sec] of [['rootkeeper','뿌리의 문지기','dist00',2.4],['rootkeeper','뿌리의 문지기','dist00',.8],['lucifer','루시퍼 · 가면 벗은 초천사','ep1a11',.8]]){const {S,e}=await open(kid,name,zone);move(S,e,1.8,.6);const L=S.live(),want=sec<2?['hit','kneel']:[L.A.clips.kneel?'kneel':'hit'];e.r1640Open=S.W.time+sec;const r=move(S,e,1.8,sec-.1),g=r.slice(2);ok(want.includes(g[0].pose)&&g.every(q=>q.pose===g[0].pose),name+': '+sec+'초 빈틈 자세('+want.join('·')+')가 걷기보다 먼저',r.map(q=>q.pose[0]).join(''));
+  const z=move(S,e,1.8,2);ok(z.at(-1).pose==='walk',name+': '+sec+'초 빈틈이 끝나면 다시 걷기',z.map(q=>q.pose[0]).join(''));}
  {const {S,e}=await open();const r=move(S,e,.4,1.5);ok(r.at(-1).pose==='walk'&&r.at(-1).speed>=.35&&r.at(-1).speed<=.6,'느린 걸음은 느리게',r.at(-1));}});
 
 await part('⑤ 2D 시트',()=>{

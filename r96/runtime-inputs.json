@@ -19240,7 +19240,16 @@
     "hud-craft-r2300.js",
     "css-has-r2178.js",
     "mob-motion-r2550.js",
-    "combat-pace-r2360.js"
+    "combat-pace-r2360.js",
+    "assets/r1618/ink-band.webp",
+    "hero-shade-r1617.js",
+    "gimmick-must-r2510.js",
+    "assets/r2510/tether-cable.webp",
+    "assets/r2510/tether.webp",
+    "mob-ai-r2440.js",
+    "assets/r2530/hair.webp",
+    "assets/r2530/index.json",
+    "self-growth-r2530.js"
   ],
   "mediaPaths": [
     "assets/final42-r88/effects/081/atlas.png",
@@ -20315,5 +20324,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "dfc0678605275b7c22b566e4742e6b070ba149fa994a6e8c0d01a981c84a6869"
+  "runtimeManifestSHA256": "4c2a6e66b801c267917106c9f8d0de85a1d67e66ba1feb1600b3b31ac350a5a3"
 }
