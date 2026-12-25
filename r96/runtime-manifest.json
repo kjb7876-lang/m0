@@ -35384,8 +35384,8 @@
     },
     {
       "path": "assets/r1590/ep1b06-boss-white-guest.glb",
-      "bytes": 717068,
-      "sha256": "a8d55aedb6e6b20ab3fdc236fa6402935b2c54577b78a01a17b2f14fd745ac10"
+      "bytes": 717064,
+      "sha256": "1f863909f358864cb778eb4fff4ad37caa51bc7e57895f3ee728abd18ec2bfb5"
     },
     {
       "path": "assets/r1590/ep1b06b-boss-mammon-boy.glb",
@@ -100084,7 +100084,7 @@
     }
   ],
   "fileCount": 20016,
-  "totalBytes": 2823536654,
+  "totalBytes": 2823536650,
   "webHTMLSha256": "987d43d59619a31377ec9d84530147ff6c9e560adc4a43582dcfae593714e9a6",
   "largest": [
     {
