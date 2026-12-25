@@ -90,7 +90,9 @@ function spotFor(st,e,s,h,t){let near=0;for(const o of st.r.enemies)if(o!==e&&o.
 const hides=(e,h)=>e.x+e.y>h.x+h.y&&cover(boxAt(e,sizeOf(e)),boxAt(h,HERO))>.05;
 const fronts=(e,h)=>e.x+e.y>h.x+h.y&&cover(boxAt({x:h.x+(e.x-h.x)*.6,y:h.y+(e.y-h.y)*.6},sizeOf(e)),boxAt(h,HERO))>.05;
 /* 기다리는 적의 걸음. {stay} 또는 {goal,k} */
+const shooter=e=>e.ai==='hybrid'&&e.weapon!=='blade';
 function pace(st,e,s,h,t){if(s.open>t)return{stay:true};const d=hyp(e,h),ring=STYLES[s.style].ring;
+ if(shooter(e)&&d>=3&&d<=4.3){if(s.spot&&!s.spot.at)s.spot=null;return{stay:true};}/* 쏘는 적은 거리 띠(R1053, 3칸 밖)에 들어오면 그 자리에 선다: 한 발 들어오거나 자리를 옮기느라 올가미가 흐트러지지 않게 */
  if(!s.feintAt||t<s.feintAt-9)s.feintAt=t+2+3*s.seed;if(t>=s.feintAt&&d<ring+1.6&&d>2.2&&!fronts(e,h)){/* 영웅 앞에 선 적은 들어오지 않는다(가리므로) */s.feint=t;s.feintAt=t+3.2+3*s.seed;stats.feints++;}
  if(t-s.feint<.34&&t>=s.feint)return d>2.3?{goal:{x:h.x,y:h.y},k:.8}:{stay:true};/* 한 발 들어왔다 */
  const p=s.spot;if((!p||Math.hypot(h.x-p.hx,h.y-p.hy)>1.1||p.at&&(t-p.at>p.stay||d>p.r+1&&creeps(e)/* 등 뒤에서 다가올 적은 고리 밖에 굳어 있지 않는다 */))&&st.picks>0&&!(t<s.pickAt)){st.picks--;s.spot=spotFor(st,e,s,h,t);if(!s.spot)s.pickAt=t+.35;}/* 한 장면에 둘까지만 고른다 */
