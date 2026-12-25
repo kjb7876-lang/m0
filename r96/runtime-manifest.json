@@ -43699,8 +43699,8 @@
     },
     {
       "path": "assets/r1808/mudback-spider.glb",
-      "bytes": 764076,
-      "sha256": "cb3f74c2890bd6a4a4e18e60136771b1944096d6c07f7afb13532ec5f5de7f97"
+      "bytes": 768188,
+      "sha256": "02c06e7a9504df5b3111273efd410b26bdb8003896c26e07aae61848f8641940"
     },
     {
       "path": "assets/r1809/bog-spellbinder.glb",
@@ -97759,8 +97759,8 @@
     },
     {
       "path": "mob-3d-hf-r1410.js",
-      "bytes": 109826,
-      "sha256": "41b1cb3a72510649aa9c904bf08f3a5e8af641efbde9d8d028b2cc49ddb2e13c"
+      "bytes": 109960,
+      "sha256": "daf17b552ee64b1cc7d7b500e17c7151eeb17d02cb12e065610f28cd63cdc58b"
     },
     {
       "path": "mob-3d-hq-r1339.js",
@@ -99834,7 +99834,7 @@
     }
   ],
   "fileCount": 19966,
-  "totalBytes": 2807615699,
+  "totalBytes": 2807619945,
   "webHTMLSha256": "1d36892645111d30f15048712932f9aacd3b17a3c07c33c2a984a2df1216d9f1",
   "largest": [
     {

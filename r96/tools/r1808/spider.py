@@ -133,19 +133,19 @@ def tuft(p,d,n,L,w,W,g=1.,white=True,nv=3,curl=.25):
     d=nz(d);n=nz(n-d*(n@d));x=np.cross(d,n);t=np.linspace(0,1,nv);C=p+np.outer(t*L,d)-np.outer(curl*L*t**2,n);h=np.array([1.,.7,.03])*w*.5;return sheet(M,C,np.tile(x,(nv,1)),np.tile(n,(nv,1)),h,h,W,P_hair(g) if white else P_fur(g),nc=2,bulge=0,tag='tuft')
 for s in 'LR':
     for i in (1,2,3,4):
-        a,b,c,d,r=leg(s,i);A,B,C=f'a{s}{i}',f'b{s}{i}',f'c{s}{i}';rr_=np.random.RandomState(100*i+(s=='L'));up=nz(V((b-a)[0],0,(b-a)[2]))
+        a,b,c,d,r=leg(s,i);r*=1.12;A,B,C=f'a{s}{i}',f'b{s}{i}',f'c{s}{i}';rr_=np.random.RandomState(100*i+(s=='L'));up=nz(V((b-a)[0],0,(b-a)[2]))
         # 허벅지: 몸에서 굵게 나와 무릎 위로 둥글게
         k=b+V(0,.018,0);c1=[a-up*.05,lerp(a,k,.35)+V(0,.012,0),lerp(a,k,.75)+V(0,.022,0),k,k+up*.045-V(0,.030,0)]
-        tube(M,c1,[r*1.02,r*1.12,r*1.08,r*1.02,r*.80],lambda t,A=A,B=B:ramp(t,[(.02,'body'),(.18,A),(.78,A),(1.02,B)]),Paint(['leg3'],len_=.17,wid=.12,around=1,grain=.08,line=.25,gain=.74,fn=seq(hairs,tone((.60,.030,WH,.95),(.71,.030,WH,.85),(.655,.018,DK,.5)))),nu=12,nv=14,tag='coxa',up=np.cross(up,Y))
+        tube(M,c1,[r*1.02,r*1.12,r*1.08,r*1.02,r*.80],lambda t,A=A,B=B:ramp(t,[(.02,'body'),(.18,A),(.78,A),(1.02,B)]),Paint(['leg3'],len_=.17,wid=.12,around=1,grain=.08,line=.25,gain=.74,fn=seq(hairs,tone((.60,.030,WH,.58),(.71,.030,WH,.46),(.655,.018,DK,.5)))),nu=12,nv=14,tag='coxa',up=np.cross(up,Y))
         out=lerp(b,c,.5)+up*.035
-        tube(M,[b+V(0,.006,0)-up*.01,lerp(b,c,.22)+up*.040,out+up*.012,lerp(b,c,.80)+up*.024,c],[r*.84,r*1.10,r*1.10,r*.96,r*.86],lambda t,B=B,C=C:ramp(t,[(.90,B),(1.03,C)]),Paint(['leg3'],tint=(1.02,.99,.96),sat=.95,len_=.20,wid=.13,around=1,grain=.07,line=.15,gain=.84,fn=seq(hairs,chips,tone((.95,.045,WH,.95),(.885,.012,DK,.45),(.30,.10,(190,140,104),.25),(.62,.08,(190,140,104),.3)))),nu=12,nv=15,tag='tibia',up=np.cross(up,Y))
+        tube(M,[b+V(0,.006,0)-up*.01,lerp(b,c,.22)+up*.040,out+up*.012,lerp(b,c,.80)+up*.024,c],[r*.84,r*1.10,r*1.10,r*.96,r*.86],lambda t,B=B,C=C:ramp(t,[(.90,B),(1.03,C)]),Paint(['leg3'],tint=(1.02,.99,.96),sat=.95,len_=.20,wid=.13,around=1,grain=.07,line=.15,gain=.84,fn=seq(hairs,chips,tone((.95,.045,WH,.58),(.885,.012,DK,.45),(.30,.10,(190,140,104),.25),(.62,.08,(190,140,104),.3)))),nu=12,nv=15,tag='tibia',up=np.cross(up,Y))
         e=d+V(0,.004,0);j3=lerp(c,d,.60)
-        tube(M,[c-(c-b)*.03,lerp(c,j3,.35)+up*.012,j3+up*.006],[r*.66,r*.76,r*.64],lambda t,C=C:{C:1.},Paint(['low','leg3'],len_=.16,wid=.11,around=1,grain=.08,line=.25,gain=.78,fn=seq(hairs,tone((.94,.05,WH,.55)))),nu=11,nv=8,tag='low',up=np.cross(up,Y))
+        tube(M,[c-(c-b)*.03,lerp(c,j3,.35)+up*.012,j3+up*.006],[r*.66,r*.76,r*.64],lambda t,C=C:{C:1.},Paint(['low','leg3'],len_=.16,wid=.11,around=1,grain=.08,line=.25,gain=.78,fn=seq(hairs,tone((.94,.05,WH,.34)))),nu=11,nv=8,tag='low',up=np.cross(up,Y))
         tube(M,[j3-(j3-c)*.04+up*.006,lerp(j3,d,.45)+up*.012,e],[r*.50,r*.42,.003],lambda t,C=C:{C:1.},Paint('claw',len_=.18,wid=.09,around=1,grain=.06,line=.2,gain=1.0),nu=9,nv=8,tag='claw',up=np.cross(up,Y))
         for n_,(p,dr,rad,bn,m) in enumerate(((b,nz(c-b),r*1.0,B,7),(c,nz(d-c),r*.78,C,6))):   # 마디마다 흰 털
             x=nz(np.cross(dr,X if abs(dr[0])<.8 else Z));y=np.cross(dr,x)
             for q in range(m):
-                g=2*math.pi*(q+.5*rr_.rand())/m;o=x*math.cos(g)+y*math.sin(g);tuft(p+o*rad*.86-dr*.012*(n_==1),dr*1.+o*.42,o,.055+.02*rr_.rand(),.030,{bn:1.},1.02)
+                g=2*math.pi*(q+.5*rr_.rand())/m;o=x*math.cos(g)+y*math.sin(g);tuft(p+o*rad*.86-dr*.012*(n_==1),dr*1.+o*.42,o,.055+.02*rr_.rand(),.030,{bn:1.},.80)
         for q in range(5):    # 바깥쪽 잔가시
             t=.18+.15*q;p=lerp(b,c,t);o=nz(up*(.6+.8*rr_.rand())+np.cross(up,Y)*(rr_.rand()-.5)*2.2);tuft(p+up*.025+o*r*.92,nz(c-b)*.8+o*.65,o,.040,.020,{B:1.},.90,False)
 # ================= 머리 =================
