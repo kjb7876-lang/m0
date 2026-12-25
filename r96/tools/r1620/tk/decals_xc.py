@@ -1,6 +1,6 @@
 # 서문·S-01·S-02 광장·길 깔개: 손전등 빛줄기 · 문에서 흘러온 빛길 · 실이 도는 고리 · 엎지른 차 · 큰 땀 · 레이스 깔개 · 달림줄 · 수영 줄 · 젖은 발자국 · 배수구 · 건널목 · 은행잎 · 닳은 돌
 from decals_xb import *
-from decals_s4 import _uv,_aa,_im,_grid
+from decals_s4 import _uv,_aa,_im,_grid,_sole
 import cv2
 ALLX={}
 def reg(f): ALLX[f.__name__]=f;return f
@@ -128,5 +128,99 @@ def treadwear(W=8,H=5.6,name='xc_treadwear',seed=171):
     """점판암에 남은 세월: 물결처럼 흐르는 돌결, 걸음에 닳아 희끗해진 자리와 얕은 파임, 모서리 깨진 조각"""
     w,h,x,y,u,v=_uv(W,H);n=noise(w,h,40,seed);n2=noise(w,h,110,seed+1);n3=noise(w,h,14,seed+2);f=y+.55*np.sin(x*.62+1.1*n*2)+.9*(n-.5);vein=np.clip(1-np.abs(((f*1.7)%1)-.5)/.075,0,1)*np.clip((n3-.30)/.2,0,1);fine=np.clip(1-np.abs(((f*6.1+.4*n2)%1)-.5)/.13,0,1)*.45;ed=np.clip((1-np.hypot(u,v)-.22*(n-.5))/.40,0,1);ed=ed*ed*(3-2*ed);pol=np.clip((n-.42)/.25,0,1)
     li=np.array((150,160,162),'f4');dk=np.array((24,29,33),'f4');wl=pol*.24+vein*.20*(n2>.4);wd=fine*.34+vein*.34*(n2<=.55)+np.clip((.38-n)/.16,0,1)*.34;t=(wl/(wl+wd+1e-3))[...,None];rgb=li*t+dk*(1-t);save(rgb,np.clip(wl+wd,0,.72)*ed,name)
+# ---- 길을 잇는 깔개(심사 앞 다듬기) ---------------------------------------------------------------------------
+def rootq(x,s):
+    """뿌리 갱도 줄기가 길 가운데서 떨어진 거리(칸). x = (t-11)*√2 (따라간 거리), s = ±1 (화면 왼쪽 +, 오른쪽 -). z_xc.py 의 마디 자리도 이 식을 쓴다"""
+    return s*(5.75+.62*math.sin(x*.21+1.3*s)+.30*math.sin(x*.53+2.1*s)-2.9*max(0,min(1,(x-58)/9))**1.6)
+@reg
+def rootrun(k=36,seed=181):
+    """길 양옆을 따라 위에서 코어까지 이어진 굵은 뿌리: 다섯 가닥이 꼬이며 굵어졌다 가늘어지고, 갈라진 바닥 틈에 반쯤 묻혔다. 곁뿌리가 옆으로 긴다"""
+    S=48*Z2;W=18.0;w,h,x,q=strip(S,W,k);n=noise(w,h,30,seed);n2=noise(w,h,90,seed+1);n3=noise(w,h,9,seed+2);H=np.zeros((h,w),'f4');tone=np.ones((h,w),'f4');gap=np.zeros((h,w),'f4');r=np.random.RandomState(seed)
+    def stamp(cx,cy,R,z,c):
+        x0,x1=int((cx-R)*k),int((cx+R)*k)+2;y0,y1=int((cy-R+W/2)*k),int((cy+R+W/2)*k)+2;X0,Y0=max(0,x0),max(0,y0);X1,Y1=min(w,x1),min(h,y1)
+        if X1<=X0 or Y1<=Y0: return
+        d=(x[Y0:Y1,X0:X1]-cx)**2+(q[Y0:Y1,X0:X1]-cy)**2;v=np.where(d<R*R,z+np.sqrt(np.maximum(R*R-d,0)),0);b=H[Y0:Y1,X0:X1];m=v>b;b[m]=v[m];tone[Y0:Y1,X0:X1][m]=c
+    def thin(P,R0,R1,c):
+        L=[math.hypot(P[i+1][0]-P[i][0],P[i+1][1]-P[i][1]) for i in range(len(P)-1)];T=sum(L);a=0
+        for i,l in enumerate(L):
+            for j in range(int(l/.03)+1): f=j/(int(l/.03)+1);t=(a+f*l)/T;stamp(P[i][0]+(P[i+1][0]-P[i][0])*f,P[i][1]+(P[i+1][1]-P[i][1])*f,R0+(R1-R0)*t,.02*(1-t),c)
+            a+=l
+    for s in(-1,1):
+        for i in range(int(S/.055)):
+            X=i*.055;f=min(1,(X+.2)/3.2);g=1.0+.16*math.sin(X*.9+s)+.10*math.sin(X*2.3);f*=1-.86*max(0,min(1,(X-57)/10.4))**1.5;Y=rootq(X,s)
+            for j in range(5):
+                ph=j*1.2566+X*(.95 if j%2 else .72)*(1 if s>0 else -1);R=(.225,.205,.185,.165,.15)[j]*g*f*(1+.10*math.sin(X*3.1+j*2));stamp(X,Y+.25*g*f*math.cos(ph),max(.02,R),.14*f*(1+math.sin(ph)),(1,.80,1.14,.90,.74)[j])
+        X=1.2
+        while X<S-1.0:
+            for o in(-1,1):
+                if r.rand()<.2: continue
+                Y=rootq(X,s)+o*.30;l=r.uniform(.8,2.1);a=r.uniform(.15,.95);P=[(X,Y),(X+l*.25*math.cos(a),Y+o*l*.32),(X+l*.62*math.cos(a)+r.uniform(-.15,.15),Y+o*l*.66),(X+l*math.cos(a),Y+o*l)];thin(P,.10,.022,r.choice((.82,1,1.12)));B=P[2];thin([P[1],(P[1][0]+l*.42,P[1][1]+o*l*.12),(P[1][0]+l*.62,P[1][1]+o*l*.05)],.055,.014,.9)
+                if l>1.3: thin([B,(B[0]-l*.12,B[1]+o*l*.24),(B[0]-l*.10,B[1]+o*l*.44)],.045,.012,.86)
+            X+=r.uniform(1.0,1.7)
+        d=np.abs(q-np.vectorize(lambda X:rootq(X,s))(x[0])[None,:]);gap=np.maximum(gap,np.clip((.62+.55*(n-.5)*1.6+.30*(n2-.5)-d)/.16,0,1)*np.clip(x/2.4,0,1)*np.clip((66.4-x)/5,0,1))
+    m=H>.004;ho=cv2.GaussianBlur(H,(0,0),k*.022);dy,dx=np.gradient(ho*k);nz=1/np.sqrt(dx*dx+dy*dy+1);lit=np.clip((dx*.62-dy*.42+.72)*nz,0,1.3)          # 빛은 화면 왼쪽 위
+    bark=.80+.28*n2+.16*np.sin((q*9+n*5)*3.0)*(n3>.3);rgb=np.array((96,76,69),'f4')*(tone*bark*(.30+.98*lit))[...,None];rgb*=(1-.30*np.clip((n-.55)/.2,0,1)*np.array((.4,.7,.9)))[...] if 0 else 1
+    a=cv2.GaussianBlur(m.astype('f4'),(0,0),.8);sh=cv2.GaussianBlur(np.roll(np.roll(H,int(.13*k),1),-int(.09*k),0),(0,0),k*.09);sh=np.clip(sh/.30,0,1)*.62;soil=gap*.88;und=np.maximum(sh,soil);sc=np.array((17,12,11),'f4')*(1+.7*n3)[...,None]
+    al=a+und*(1-a);out=(rgb*a[...,None]+sc*(und*(1-a))[...,None])/np.maximum(al,.004)[...,None];al*=np.clip(x/.4,0,1)*np.clip((S-.35-x)/1.1,0,1)
+    for i in range(3):
+        e=int(.06*k);p0,p1=int(i*16*Z2*k)-e,int((i+1)*16*Z2*k)+e;pad=lambda A,c:np.concatenate([np.zeros((h,max(0,-p0))+((3,) if c else ()),'f4'),A[:,max(0,p0):min(w,p1)],np.zeros((h,max(0,p1-w))+((3,) if c else ()),'f4')],1);diag(pad(out,1),pad(al,0),16+W/Z2+.4,'xc_rootrun%d'%i,k)
+@reg
+def guardline(d=8.0,name='xc_guardline',k=44,seed=183):
+    """지하 통로의 바닥 표시(이어 붙인다): 닳은 노란 두 줄이 문 쪽을 가리키는 꺾쇠를 끼고 이어진다. 가운데는 오간 군화에 닦여 희끗하다"""
+    S=d*Z2;W=9.4;w,h,x,q=strip(S,W,k);n=pn(w,h,34,seed);n2=pn(w,h,110,seed+1);n3=pn(w,h,14,seed+2);al=np.zeros((h,w),'f4')
+    for s in(-1,1):
+        v=np.abs(q-s*3.35);al=np.maximum(al,np.clip((.105-v)/.03,0,1));v=np.abs(q-s*3.70);al=np.maximum(al,np.clip((.035-v)/.02,0,1)*.9)
+    p=S/2;u=((x+p/2)%p)-p/2
+    for o in(-.42,.10): e=u-o-np.abs(q)*.62;al=np.maximum(al,np.clip((.13-np.abs(e))/.03,0,1)*(np.abs(q)<1.05))
+    wear=np.clip((n-.34)/.14,0,1)*(.50+.50*np.clip((n2-.30)/.2,0,1));al=al*wear*.84;rgb=np.array((178,142,66),'f4')*(.72+.42*n2)[...,None]
+    pol=np.exp(-(q/2.3)**2)*np.clip((n3-.28)/.35,0,1)*.17*(.6+.8*n2);dirt=np.clip((.42-n)/.2,0,1)*.30*np.exp(-((np.abs(q)-3.5)/1.0)**2);t=al+(1-al)*(pol+dirt);bg=(np.array((168,172,164),'f4')*pol[...,None]+np.array((18,20,19),'f4')*dirt[...,None])/np.maximum(pol+dirt,.003)[...,None];out=(rgb*al[...,None]+bg*(t-al)[...,None])/np.maximum(t,.004)[...,None];diag(out,t,d+W/Z2+.2,name,k)
+def crackroot(name,seed,W=7.0,H=4.6):
+    """바닥판 틈으로 비친 뿌리: 들쭉날쭉 벌어진 금 속에 검은 흙과 가는 뿌리, 그 안에서 새는 붉은 기운은 아주 옅다"""
+    S=3;k=46;im=Image.new('L',(int(W*k),int(H*k)),0);d=ImageDraw.Draw(im);r=np.random.RandomState(seed);R=[]
+    def walk(x,y,a,l,wd,dep):
+        P=[(x,y)];
+        for i in range(int(l/.22)): a+=r.uniform(-.55,.55);x+=.22*math.cos(a);y+=.22*math.sin(a);P.append((x,y));f=1-i/(l/.22);d.line([(P[-2][0]*k,P[-2][1]*k),(x*k,y*k)],fill=255,width=max(1,int(wd*f*k)));[walk(x,y,a+r.choice((-1,1))*r.uniform(.6,1.2),l*.42,wd*.6,dep+1) for _ in range(1) if dep<2 and r.rand()<.22]
+        R.append((P,wd))
+    a0=r.uniform(.2,.5)
+    walk(W/2,H/2,a0,2.6,.26,0);walk(W/2,H/2,a0+3.1,2.6,.26,0);walk(W/2,H/2,a0+1.7,1.5,.18,1)
+    w,h,x,y=_grid(W,H);im=im.resize((w,h),Image.LANCZOS);m=cv2.GaussianBlur(np.asarray(im).astype('f4')/255,(0,0),1.0);n=noise(w,h,60,seed);n2=noise(w,h,130,seed+1);dy,dx=np.gradient(cv2.GaussianBlur(m,(0,0),2.2));rgb=np.array((13,10,10),'f4')*np.ones((h,w,1),'f4');al=m*.94
+    im2=Image.new('L',(w,h),0);d2=ImageDraw.Draw(im2);kk=w/W
+    for P,wd in R:
+        Q=[(a_[0]*kk+math.sin(i*1.3)*.05*kk,a_[1]*kk+math.cos(i*1.1)*.05*kk) for i,a_ in enumerate(P)]
+        if len(Q)>4: d2.line(Q[:int(len(Q)*.8)],fill=255,width=max(2,int(wd*.36*kk)),joint='curve')
+    ro=cv2.GaussianBlur(np.asarray(im2).astype('f4')/255,(0,0),1.6);ry,rx=np.gradient(cv2.GaussianBlur(ro,(0,0),1.6));li=np.clip(.55+(rx+ry)*5,.2,1.25);rm=np.clip(ro*1.6,0,1)*(m>.15);rgb=rgb*(1-rm[...,None])+np.array((112,82,74),'f4')*(li*(.8+.4*n2))[...,None]*rm[...,None]
+    lip=np.clip(-(dx+dy)*14,0,1)*(1-m)*.55;rgb=np.where((lip>al)[...,None],np.array((150,152,146),'f4'),rgb);al=np.maximum(al,lip);stain=np.clip(cv2.GaussianBlur(m,(0,0),kk*.22)*1.1,0,1)*.42;rgb=np.where((stain>al)[...,None],np.array((22,18,17),'f4'),rgb);al=np.maximum(al,stain);save(rgb,al*np.clip(np.minimum.reduce([x,y,W-x,H-y])/.4,0,1),name)
+@reg
+def rootcrack0(): crackroot('xc_rootcrack0',185)
+@reg
+def rootcrack1(): crackroot('xc_rootcrack1',187)
+@reg
+def postmark(W=3.4,H=3.0,name='xc_postmark',seed=189):
+    """밤마다 같은 자리에 선 이의 자국: 닳아 둥글게 닦인 바닥, 나란한 두 군화 자국과 비벼 끈 담뱃재 같은 검은 점"""
+    w,h,x,y,u,v=_uv(W,H);n=noise(w,h,30,seed);n2=noise(w,h,90,seed+1);q=np.hypot(u,v)+.35*(n-.5);wear=np.clip((.86-q)/.5,0,1)*.30;rgb=np.array((158,160,150),'f4')*(.7+.5*n2)[...,None];S=3;kk=w/W;im=Image.new('RGBA',(w*S,h*S),(0,0,0,0));D=ImageDraw.Draw(im)
+    for o,g,al_ in((.0,1,215),(.0,-1,205)): _sole(D,kk*S,W/2+.02+.16*g,H/2-.16*g,math.pi*1.25+.12*g,.40,(20,20,19,al_),1,g)
+    f=np.asarray(im.resize((w,h),Image.LANCZOS)).astype('f4');A=f[...,3]/255*(.6+.5*n2);r=np.random.RandomState(seed);dot=np.zeros((h,w),'f4')
+    for _ in range(9): X,Y=W/2+r.normal(.4,.35),H/2+r.normal(.3,.3);dot=np.maximum(dot,np.clip((r.uniform(.02,.045)-np.hypot(x-X,y-Y))/.012,0,1)*.7)
+    A=np.clip(np.maximum(A,dot),0,1);t=A+wear*(1-A);save((np.array((19,19,18),'f4')*A[...,None]+rgb*(wear*(1-A))[...,None])/np.maximum(t,.004)[...,None],t,name)
+@reg
+def curbway(d=8.0,name='xc_curbway',k=46,seed=191):
+    """학교 앞길(이어 붙인다): 양쪽에 화강석 연석과 노란 점자 블록 한 줄, 연석 안쪽에 바람이 몰아 둔 은행잎. 가운데는 비었다"""
+    S=d*Z2;W=13.4;w,h,x,q=strip(S,W,k);n=pn(w,h,30,seed);n2=pn(w,h,110,seed+1);n3=pn(w,h,12,seed+2);rgb=np.zeros((h,w,3),'f4');al=np.zeros((h,w),'f4');r=np.random.RandomState(seed)
+    N=10;T_=S/N;i=np.floor(x/T_).astype(int)%N;R=r.uniform(.84,1.08,N)
+    for s in(-1,1):
+        v=(q-s*5.45);m=np.abs(v)<.19;jo=np.abs(((x/T_)%1)-.5)>.486;hl=np.clip(.62+v*-1.5*1,.3,1.1);c=np.array((150,149,144),'f4')*(R[i]*hl*(.74+.42*n2))[...,None];c=np.where(jo[...,None],c*.35,c);rgb=np.where(m[...,None],c,rgb);al=np.where(m,.95,al);sd=np.exp(-((v+ .30)/.13)**2)*(v<-.19)*.55;rgb=np.where((sd>al)[...,None],np.array((12,13,16),'f4'),rgb);al=np.maximum(al,sd)
+        # 점자 블록
+        M=round(S/.62);t=S/M;y0=s*4.35;e=(np.abs(q-y0)<t/2)&(np.abs(((x/t)%1)-.5)<.478);j=np.floor(x/t).astype(int)%M;B=r.uniform(.80,1.08,M);ms=(r.rand(M)<.07);a_=((x/t)%1)*4;b_=((q-y0+t/2)/t*4);dq=np.hypot(a_%1-.5,b_%1-.5);dl=np.where(dq<.30,1.0+.35*np.clip(-(a_%1-.5)*1.0-(b_%1-.5)*-1.0,-.5,.5)*2,.80);dl=np.where((dq>=.30)&(dq<.40),.60,dl);c=np.array((176,140,62),'f4')*(B[j]*dl*(.62+.52*n))[...,None];wr=np.clip((n3-.22)/.2,.35,1);ok=e&~ms[j];rgb=np.where(ok[...,None],c,rgb);al=np.where(ok,.80*wr,al)
+    im=Image.fromarray(np.dstack([np.clip(rgb,0,255),np.clip(al,0,1)*255]).astype('u1'),'RGBA');Q=3;lay=Image.new('RGBA',(w*Q,h*Q),(0,0,0,0));D=ImageDraw.Draw(lay);kk=k*Q
+    for _ in range(620):
+        s=r.choice((-1,1));X=r.uniform(0,S);g=.5+.5*math.sin(X/S*6.283*2+s*1.1);
+        if r.rand()>.18+.82*g: continue
+        Y=W/2+s*(5.12-abs(r.normal(0,.30+.42*g)));a=r.uniform(0,6.28);R_=r.uniform(.09,.155);c=((176,136,44),(150,112,38),(196,160,70),(122,92,40))[r.randint(4)]
+        for X_ in(X-S,X,X+S):
+            if not -.3<X_<S+.3: continue
+            f=lambda t,l,o=0:((X_+l*math.cos(a+t)+o)*kk,(Y+l*math.sin(a+t)+o)*kk);P=lambda o:[f(0,0,o)]+[f(t,R_*(1+.10*math.sin(t*9)-(.30 if abs(t)<.08 else 0)),o) for t in np.linspace(-.95,.95,9)];D.polygon(P(.022),fill=(16,13,10,150));D.polygon(P(0),fill=(*c,255));D.line([f(0,0),f(3.14,R_*.7)],fill=tuple(int(v*.7) for v in c)+(255,),width=max(1,int(.016*kk)))
+    im=Image.alpha_composite(im,lay.resize((w,h),Image.LANCZOS));f=np.asarray(im).astype('f4');diag(f[...,:3],f[...,3]/255,d+W/Z2+.2,name,k,ext=1)
+@reg
+def schoolsteps(): homesteps(name='xc_schoolsteps',k=46,seed=193,TR=((-1.95,1.02,.92,.17,(26,27,32),1,.26,.7),(-.35,.92,.86,.15,(30,30,34),0,.30,3.1),(1.35,1.08,.98,.17,(24,25,30),1,.24,1.9),(2.55,.88,.80,.14,(32,32,36),0,.20,5.0)))
 if __name__=='__main__':
     for n in(sys.argv[1:] or ALLX): ALLX[n]()

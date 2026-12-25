@@ -35024,8 +35024,8 @@
     },
     {
       "path": "assets/r1620/atlas/reset125.webp",
-      "bytes": 88482,
-      "sha256": "c4213b635936592c44d0d85be0e5ac36c1773ce708a046a0c4346a62d84ca80e"
+      "bytes": 78038,
+      "sha256": "baabdfda8c1df1b9ec2761afc3d96bb2676611aefe5e0ea95e3bbf86de9def8d"
     },
     {
       "path": "assets/r1620/atlas/reset126.webp",
@@ -35064,8 +35064,8 @@
     },
     {
       "path": "assets/r1620/atlas/reset132.webp",
-      "bytes": 93924,
-      "sha256": "57002432d66d8e99e92494da6797a1f1354d22fc03830bd2529c358fcf07b2fc"
+      "bytes": 215456,
+      "sha256": "8c2c5d6b3575fff257214ec9fbebf614ac4dc3a5375d9668883f77ca8efddbe4"
     },
     {
       "path": "assets/r1620/atlas/reset133.webp",
@@ -37048,6 +37048,11 @@
       "sha256": "37c169bee1f52030a66cf9fe1fd1ecf42c9c45111ae94be5f5cbc1b7e7105c30"
     },
     {
+      "path": "assets/r1620/decal/xc_curbway.webp",
+      "bytes": 77378,
+      "sha256": "e2e8134de7bd86fafe070286fefe5675e66ec6beaafb3701a282b3bdcffbc7a3"
+    },
+    {
       "path": "assets/r1620/decal/xc_dawnroad.webp",
       "bytes": 17664,
       "sha256": "1162c80dd180ba9a7bf20897fecafe094034d42abfbacf36b10c398a4c285e58"
@@ -37063,6 +37068,11 @@
       "sha256": "6306f27cee2a00e6b890552424a455d2fe143569e2a8f27b43d30cad800513fd"
     },
     {
+      "path": "assets/r1620/decal/xc_guardline.webp",
+      "bytes": 85336,
+      "sha256": "ff2aeb735854e986d9f4b2785419fc79af91d904d2f3dae92dc5dcd8fbab0a4d"
+    },
+    {
       "path": "assets/r1620/decal/xc_lacerunner.webp",
       "bytes": 131194,
       "sha256": "202c59b88548950109b5229b151070cd167deb2ebafae58955b2a699bca7a0cd"
@@ -37071,6 +37081,41 @@
       "path": "assets/r1620/decal/xc_lanes.webp",
       "bytes": 31074,
       "sha256": "de03a51f43f2fdbec8d84898f9dd119a87f2b0c68d2baa6ccf5872216dc55ee1"
+    },
+    {
+      "path": "assets/r1620/decal/xc_postmark.webp",
+      "bytes": 4422,
+      "sha256": "3703450820e53d21eee17243ccae4df6e1bd30fe4be869290f2d3811f3b7619f"
+    },
+    {
+      "path": "assets/r1620/decal/xc_rootcrack0.webp",
+      "bytes": 13852,
+      "sha256": "cfc7fcfcbf4efddcd213804d7a7eca21926e009ba2b83bbc9e717d96fbc9abe9"
+    },
+    {
+      "path": "assets/r1620/decal/xc_rootcrack1.webp",
+      "bytes": 15398,
+      "sha256": "c83e202676ab5a48b90dc732161968af2b12a1fbfd8091a77aa4f84ad66b1b0c"
+    },
+    {
+      "path": "assets/r1620/decal/xc_rootrun0.webp",
+      "bytes": 96336,
+      "sha256": "6fd7625db2c5d9f5ff46d4c36a57815886cb073969147ab382f2421c5e58240f"
+    },
+    {
+      "path": "assets/r1620/decal/xc_rootrun1.webp",
+      "bytes": 100184,
+      "sha256": "8179953622c71175be3b944ebd2a8e40d55970fefedc945d50ca234229236984"
+    },
+    {
+      "path": "assets/r1620/decal/xc_rootrun2.webp",
+      "bytes": 95646,
+      "sha256": "13fcd3b9ec1462197faa26cd454ca954320ad247b07a1b6e8a0dee8020ab18c7"
+    },
+    {
+      "path": "assets/r1620/decal/xc_schoolsteps.webp",
+      "bytes": 10744,
+      "sha256": "20f575200d7646ceb42f76ea6e615c51b7d21e98eb7613fd03483cd292d6aa4b"
     },
     {
       "path": "assets/r1620/decal/xc_teaspill.webp",
@@ -95169,8 +95214,8 @@
     },
     {
       "path": "samong-set-r1638-a.js",
-      "bytes": 32802,
-      "sha256": "3bc3b2c61daab408e895ba6a2a80361152db6025c65b6ed329a71b37169bb6e8"
+      "bytes": 35870,
+      "sha256": "50cd89b8db2bfdfb05e7ce8c04f5b6371bd6faee2de72bc04b1e0c51bc00e848"
     },
     {
       "path": "samong-shades-r200.js",
@@ -96068,8 +96113,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 19213,
-  "totalBytes": 2580974973,
+  "fileCount": 19222,
+  "totalBytes": 2581588425,
   "webHTMLSha256": "088c4fcd055d10372d62a6a7a35f408680043bb2be12a01b3996c05f61b073c0",
   "largest": [
     {

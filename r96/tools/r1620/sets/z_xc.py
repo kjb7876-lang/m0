@@ -11,12 +11,12 @@ LC=A.LC
 def col(h,q=1.0): LC[h]=tuple(round((int(h[i:i+2],16)/255)**1.35*q,2) for i in(1,3,5));return h
 TORCHW=col('#fff0c8');NB=(col('#6ec4e4'),col('#ffb45a'),col('#b884e0'));ROOTD=col('#c89a84');CAGE=col('#ffca84');DOOR=col('#fff0cc');ROSE=col('#f4b8a8');LAWN=col('#d8e4a8');TEA=col('#ffc890');THREAD=col('#f0b0a0');LINENL=col('#f4e2c0');HOME=col('#ffb866');DUSK=col('#c8b0d8');MOONL=col('#a8c0f0');MOOND=col('#8098d0');POOL=col('#a0e0e4');POOLD=col('#70b4c8');DAWN=col('#ffc4a0');LAMPY=col('#ffd890');EARLY=col('#a4b0d8')
 PACK=[(r'xc_(rootspine|nightbulb|flashlight|heave)','reset125'),(r'xc_(guardlamp|exitarch|sentrybox|bunkbench|signalbell)','reset126'),(r'xc_(giantspool|rosehedge|tiltcup|teaboard)','reset127'),(r'xc_(floorneedle|quiltroll|bigbutton|pincushion|threadwall|treadle|thimble)','reset128'),
- (r'xc_(homedoor|gardengate|picket|gardenpost|cozywin|lacebench)','reset129'),(r'xc_(tribune|goal|ironbar|tirerow|bballhoop|linecart)','reset130'),(r'xc_(startblock|poolladder|lanereel|kickboards|guardchair|showers|drainpump)','reset131'),(r'xc_(opengate|streetlamp|stationer|bikestand|busstop)','reset132'),(r'','reset133')]
+ (r'xc_(homedoor|gardengate|picket|gardenpost|cozywin|lacebench)','reset129'),(r'xc_(tribune|goal|ironbar|tirerow|bballhoop|linecart)','reset130'),(r'xc_(startblock|poolladder|lanereel|kickboards|guardchair|showers|drainpump)','reset131'),(r'xc_(opengate|streetlamp|stationer|bikestand|busstop|ginkgotree)','reset132'),(r'','reset133')]
 NAME={'P-D':'xc_rootpit','P-G':'xc_undercroft','S-01-B':'xc_tealawn','S-01-D':'xc_quilt','S-01-G':'xc_gardenbrick','S-02-B':'xc_schoolyard','S-02-D':'xc_pooltile','S-02-G':'xc_sidewalk'}
 CAP={'P-D':0x1c1513,'P-G':0x3c4643,'S-01-B':0x20301e,'S-01-D':0x3e2a2a,'S-01-G':0x6e6a5f,'S-02-B':0x4c5356,'S-02-D':0x6d7f7f,'S-02-G':0x757267}
 fid=lambda k:('sz173-' if k[-1]=='G' else 'sz162-')+k
 LOOK={fid(k):f for k,f in NAME.items()}
-C=30.5
+C=30.5;Z2=math.sqrt(2);STEPL=12.02
 def Z(k):
     i=fid(k);z=Zone(i,look=i,cap={'color':CAP[k],'plain':1});z.d['hide']=['r99:tree','r117:scene'];return z
 def W_(S,z,a,near,side,**k): return must(S.wall('xc_'+a if not a.startswith(('s1_','s2_')) else a,near,side,**{'maxd':2.8,**k}),a,near)
@@ -32,32 +32,40 @@ def spine(z,k,t,d):
     """길과 나란한 뿌리 다발: 막는 자리는 둘레 상자 하나가 아니라 줄기를 따라 작은 칸 넷"""
     x,y=lane(t,d);z.put('xc_rootspine%d'%k,x,y)
     for o in(-1.05,-.35,.35,1.05): z.solid(x+o-.42,y+o-.42,x+o+.42,y+o+.42)
+def rootq(x,s): return s*(5.75+.62*math.sin(x*.21+1.3*s)+.30*math.sin(x*.53+2.1*s)-2.9*max(0,min(1,(x-58)/9))**1.6)      # 바닥 깔개(tk/decals_xc.py)의 줄기와 같은 식
+def knot(z,k,t,right):
+    """이어진 줄기 위로 솟은 마디"""
+    q=rootq((t-11)*Z2,-1 if right else 1);spine(z,k,t,-q*Z2)
 def torch_(z,k,t,d,r=3.0,a=.36):
     """떨어뜨린 손전등: 오른쪽 것은 왼쪽 아래를, 왼쪽 것은 오른쪽 아래를 비춘다"""
     x,y=lane(t,d);g=math.radians((70,20)[k]);z.put('xc_flashlight%d'%k,x,y);over(z,'xc_beam%d'%k,x+3.3*math.cos(g)+.1*math.cos(g),y+3.3*math.sin(g)+.1*math.sin(g),8,8,a=.95);light(z,x+2.6*math.cos(g),y+2.6*math.sin(g),r,a,TORCHW)
 def pd():
     """뿌리 갱도: 바닥을 뚫고 나온 뿌리 다발이 길을 따라 코어까지 내려간다. 누군가 떨어뜨린 손전등들만 켜져 있다"""
     z=Z('P-D');K=keepof(z);S=Slots(z,K);H=Slots(z)
+    #  굵은 뿌리 두 줄기가 길 양옆을 따라 위에서 코어까지 이어진다(깔개 세 토막). 군데군데 마디가 바닥판을 들고 솟았다
+    for i in range(3): over(z,'xc_rootrun%d'%i,19+16*i,19+16*i,16+18/Z2+.4,16+18/Z2+.4)
+    for k,t,q in((0,18.6,1),(1,23.4,0),(2,30.2,1),(0,36.6,0),(1,41.8,1),(2,47.8,0),(0,52.6,1)): knot(z,k,t,q)
     # 위: 무너져 들뜬 바닥
-    W_(S,z,'s1_rootrib',(10.0,3),'n');W_(S,z,'s1_rootrib',(3,14.6),'w');obj(z,'xc_heave0',*lane(12.6,10.2),pad=-.18);obj(z,'xc_heave1',*lane(16.4,-11.0),pad=-.18);spine(z,0,20.6,8.2);spine(z,1,24.6,-8.6);torch_(z,0,17.6,6.6);W_(S,z,'s1_corepipe',(16.6,3),'n')
-    x,y=lane(24.2,13.4);obj(z,'xc_nightbulb1',x,y,pad=-.30);light(z,x+.4,y+.4,3.2,.30,NB[1])
+    W_(S,z,'s1_rootrib',(10.0,3),'n');W_(S,z,'s1_rootrib',(3,14.6),'w');obj(z,'xc_heave0',*lane(12.8,11.6),pad=-.18);obj(z,'xc_heave1',*lane(16.4,-12.4),pad=-.18);torch_(z,0,17.6,4.4);W_(S,z,'s1_corepipe',(16.6,3),'n')
+    x,y=lane(24.2,14.6);obj(z,'xc_nightbulb1',x,y,pad=-.30);light(z,x+.4,y+.4,3.0,.30,NB[1])
     # 가운데: 악몽을 품은 뿌리 우리
-    spine(z,2,31.6,8.6);spine(z,0,37.4,-8.4)
-    for k,t,d in((0,34.8,13.0),(2,31.4,-12.6),(1,42.6,-12.8)): x,y=lane(t,d);obj(z,'xc_nightbulb%d'%k,x,y,pad=-.30);light(z,x+.4,y+.4,3.2,.32,NB[k])
-    torch_(z,1,29.2,-6.8);W_(S,z,'s1_rootrib',(46.0,26),'n');obj(z,'xc_heave0',*lane(41.4,10.6),pad=-.18)
+    for k,t,d in((0,34.8,14.2),(2,31.4,-13.8),(1,42.6,-13.8)): x,y=lane(t,d);obj(z,'xc_nightbulb%d'%k,x,y,pad=-.30);light(z,x+.4,y+.4,3.0,.32,NB[k])
+    torch_(z,1,29.2,-4.4);W_(S,z,'s1_rootrib',(46.0,26),'n');obj(z,'xc_heave0',*lane(41.4,13.4),pad=-.18)
     # 아래: 코어로 모이는 줄기
-    spine(z,1,45.0,8.4);spine(z,2,51.4,-8.8);spine(z,0,55.6,9.4);torch_(z,0,48.6,6.4);torch_(z,1,54.8,-6.4,a=.30)
-    x,y=lane(58.2,-11.8);obj(z,'xc_nightbulb0',x,y,pad=-.30);light(z,x+.4,y+.4,3.2,.32,NB[0])
-    W_(S,z,'s1_corepipe',(57.0,37),'n');W_(S,z,'s1_rootrib',(37,57.0),'w');obj(z,'xc_heave1',*lane(61.6,8.6),pad=-.18)
+    torch_(z,0,48.6,4.4);torch_(z,1,54.4,-4.2,a=.30)
+    x,y=lane(58.0,-12.6);obj(z,'xc_nightbulb0',x,y,pad=-.30);light(z,x+.3,y+.2,2.7,.36,NB[0])
+    W_(S,z,'s1_corepipe',(57.0,37),'n');W_(S,z,'s1_rootrib',(37,57.0),'w');obj(z,'xc_heave1',*lane(52.6,11.8),pad=-.18)
     mat_(z,'s1_rootspread',59.0,59.0,8.4,8.4,a=.9);light(z,59,59,5.4,.26,ROOTD);light(z,24,24,5.4,.15,ROOTD);light(z,40,40,5.4,.15,ROOTD)
     return end(z,.34,0x060404,3.0,'stone')
 def pg():
     """지하 통로: 지키는 등을 하나씩 켜며 올라간다. 위 끝에는 활짝 열린 문, 그 앞은 비어 있다"""
     z=Z('P-G');K=keepof(z,[(12.6,7.0,2.2)]);S=Slots(z,K);H=Slots(z)
-    mat_(z,'xc_thresholdlight',12.2,11.2,9,16,raw=1,a=1);W_(H,z,'exitarch',(12.2,3),'n',hang=0);light(z,12.6,5.6,5.4,.42,DOOR)
+    dia(z,'xc_guardline',16,56,8,8+9.4/Z2+.2,a=.92);mat_(z,'xc_thresholdlight',12.2,11.2,9,16,raw=1,a=.66);W_(H,z,'exitarch',(12.2,3),'n',hang=0);light(z,12.6,5.6,5.4,.36,DOOR)
+    #  무너지는 바닥 밑에서 뿌리가 비친다
+    for k,t,d in((0,25.6,4.6),(1,33.2,-3.4),(0,39.6,3.8),(1,46.4,-4.4),(0,57.6,2.8)): over(z,'xc_rootcrack%d'%k,*lane(t,d),7.0,4.6)
     # 등 일곱: 문에 가까울수록 밝다
     for i,(t,d) in enumerate(((17.4,8.6),(22.6,-9.2),(29.2,9.6),(35.8,-9.4),(42.4,9.6),(49.0,-9.4),(55.8,9.4))):
-        x,y=lane(t,d);s='n' if d>0 else 'w';obj(z,'xc_guardlamp_'+s,x,y,pad=-.06);light(z,x+(.1 if s=='n' else .8),y+(.8 if s=='n' else .1),3.6,.36-.036*i,CAGE)
+        x,y=lane(t,d);s='n' if d>0 else 'w';obj(z,'xc_guardlamp_'+s,x,y,pad=-.06);mat_(z,'xc_postmark',*lane(t+.9,d*.82),3.4,3.0,raw=1);light(z,x+(.1 if s=='n' else .8),y+(.8 if s=='n' else .1),3.6,.36-.036*i,CAGE)
     # 위
     W_(S,z,'bunkbench',(3,10.0),'w');W_(S,z,'bunkbench',(3,15.4),'w');W_(H,z,'signalbell',(18.0,3),'n',hang=0);obj(z,'s1_blankets',5.4,6.2,pad=-.08)
     # 가운데
@@ -94,7 +102,7 @@ def s1d():
     W_(S,z,'quiltroll0',(30.8,11),'n');W_(S,z,'quiltroll1',(11,31.0),'w',maxd=3.4);obj(z,'xc_floorneedle1',*lane(28.6,-7.6),pad=-.25);obj(z,'xc_bigbutton1',*lane(33.4,9.0),pad=-.12);W_(H,z,'threadwall',(38.6,18),'n',hang=0);obj(z,'xc_quiltroll1_n',*lane(39.0,12.2),pad=-.12);W_(S,z,'s1_spoolcab',(18,38.6),'w');obj(z,'xc_thimble',*lane(41.4,-9.0),pad=-.10)
     # 아래: 재봉틀이 아직 다음 조각을 물고 있다
     x,y=lane(53.6,10.6);obj(z,'xc_treadle_n',x,y,pad=-.12);light(z,x+.3,y+1.2,4.0,.46,WARM);obj(z,'xc_floorneedle0',*lane(47.6,-8.0),pad=-.25);obj(z,'xc_bigbutton0',*lane(56.6,-9.0),pad=-.12);W_(S,z,'quiltroll0',(30,50.0),'w');obj(z,'s1_dressform1',38.4,56.0,pad=-.05);obj(z,'s1_dressform2',38.4,58.6,pad=-.05);W_(H,z,'threadwall',(64.6,45),'n',hang=0);obj(z,'xc_quiltroll0_w',*lane(62.0,-9.6),pad=-.12)
-    for x,y in((14.4,5.2),(5.2,14.4),(38.0,21.8),(63.4,48.2)): light(z,x,y,2.5,.27,LINENL)
+    for x,y,r,a in((14.4,5.2,2.5,.27),(5.2,14.4,2.5,.27),(37.8,22.6,1.8,.15)): light(z,x,y,r,a,LINENL)
     for t,a in((59.0,.26),(47,.17),(35,.18),(23,.18)): light(z,t,t,6.0,a,THREAD if t<59 else ROSE)
     light(z,*lane(31.4,11.4),3.6,.24,LINENL);light(z,*lane(32,-11.4),3.6,.24,LINENL)
     return end(z,.30,0x0c0706,3.0)
@@ -149,14 +157,16 @@ def s2g():
     """등굣길: 꺼지지 않은 가로등을 따라 열린 교문까지. 문 너머에서 새벽이 온다"""
     z=Z('S-02-G');K=keepof(z,[(12.6,7.4,2.2)]);S=Slots(z,K);H=Slots(z)
     mat_(z,'xc_dawnroad',12.4,11.2,11,16,raw=1,a=1);W_(H,z,'opengate',(12.4,3),'n',hang=0);light(z,12.8,5.8,5.0,.48,DAWN)
-    mat_(z,'xc_crosswalk',46.2,46.2,10.95,10.95,raw=1)
+    dia(z,'xc_curbway',16,56,8,8+13.4/Z2+.2);mat_(z,'xc_crosswalk',46.2,46.2,10.95,10.95,raw=1)
+    for t in(17.6,25.6,33.6,54.0): over(z,'xc_schoolsteps',t,t,STEPL,STEPL,a=.95)          # 등교 발자국: 교문 쪽으로
+    for k,t,d in((0,24.4,10.6),(1,32.6,-11.0),(0,40.0,-10.8),(1,47.0,11.2),(0,55.0,11.6),(1,53.6,-10.8)): x,y=lane(t,d);obj(z,'xc_ginkgotree%d_%s'%(k,'n' if d>0 else 'w'),x,y,pad=-.42)
     for i,(t,d) in enumerate(((20.6,8.8),(28.2,-9.2),(36.0,9.4),(43.0,-9.8),(51.4,9.4),(58.4,-8.6))): x,y=lane(t,d);s='n' if d>0 else 'w';obj(z,'xc_streetlamp_'+s,x,y,pad=-.05);light(z,x+(.1 if s=='n' else .9),y+(.9 if s=='n' else .1),3.5,.34-.012*i,LAMPY)
     # 위: 교문 안팎
     W_(S,z,'s2_hedge0',(3,10.0),'w');W_(S,z,'s2_hedge1',(3,15.0),'w');W_(S,z,'s2_hedge0',(19.6,3),'n');W_(S,z,'bikestand',(3,20.0),'w',maxd=3.4)
     # 가운데: 문방구 앞
-    W_(S,z,'stationer',(30.8,11),'n',maxd=3.4);p=lane(31.6,12.6);light(z,31.6,13.2,3.2,.30,HOME);W_(S,z,'busstop',(11,31.0),'w',maxd=3.4);W_(S,z,'bikestand',(42.0,22),'n',maxd=3.4);W_(S,z,'s2_hedge1',(22,42.0),'w',maxd=3.4)
+    W_(S,z,'stationer',(30.8,11),'n',maxd=3.4);p=lane(31.6,12.6);light(z,31.4,13.0,2.0,.40,HOME);W_(S,z,'busstop',(11,31.0),'w',maxd=3.4);W_(S,z,'bikestand',(42.0,22),'n',maxd=3.4);W_(S,z,'s2_hedge1',(22,42.0),'w',maxd=3.4)
     # 아래: 집에서 나온 길
-    W_(S,z,'busstop',(57.0,37),'n',maxd=3.4);W_(S,z,'s2_hedge0',(50.0,30),'n',maxd=3.4);W_(S,z,'stationer',(37,57.0),'w',maxd=3.4);light(z,39.4,57.4,3.2,.26,HOME);obj(z,'s2_schoolbag',*lane(60.0,9.0),pad=-.04);obj(z,'s2_umbrella',*lane(55.6,10.4),pad=-.03);W_(S,z,'s2_hedge1',(30,50.0),'w',maxd=3.4);W_(S,z,'s2_hedge0',(64.6,45),'n',maxd=3.4)
+    W_(S,z,'busstop',(57.0,37),'n',maxd=3.4);W_(S,z,'s2_hedge0',(50.0,30),'n',maxd=3.4);W_(S,z,'stationer',(37,57.0),'w',maxd=3.4);light(z,39.2,57.4,2.3,.36,HOME);obj(z,'s2_schoolbag',*lane(60.0,9.0),pad=-.04);obj(z,'s2_umbrella',*lane(55.6,10.4),pad=-.03);W_(S,z,'s2_hedge1',(30,50.0),'w',maxd=3.4);W_(S,z,'s2_hedge0',(64.6,45),'n',maxd=3.4)
     for t,d in((22.6,-6.6),(33.0,6.8),(39.6,-7.0),(54.4,-6.6),(61.0,6.0)): mat_(z,'xc_ginkgo',*lane(t,d),5.6,4.3,raw=1)
     for t,a in((60,.14),(48,.11),(36,.11),(25,.13)): light(z,t,t,6.0,a,EARLY)
     return end(z,.36,0x0a0c12,3.0,'stone')

@@ -81,4 +81,15 @@ const zp=(id,re)=>((D.zone[id]||{}).props||[]).filter(p=>re.test(p[0])),cv=v=>{c
  ok('권고 S02-5: 칠판 크기가 세 가지',new Set(B.map(q=>q[0].replace(/\d?_[nw]$/,''))).size===3,[...new Set(B.map(q=>q[0]))]);
  const F=(D.zone['sz115-S02-5'].decal||[]).filter(d=>/chalkfloor/.test(d[0])),w=F.map(d=>Math.max(d[3]-d[1],d[4]-d[2]));ok('권고 S02-5: 바닥 글씨도 크기가 넷 넘게 다르고 끝 쪽이 더 크다',new Set(w.map(v=>v.toFixed(1))).size>=4&&Math.max(...w)>=Math.min(...w)*1.5,w);}
 {const p=(D.zone['sz115-P-4']||D.zone['sz115-P-4']||{}),f=(p.decal||[]).filter(d=>/xc_treadwear/.test(d[0]));ok('권고 P-4: 밋밋하던 바닥에 닳은 걸음 자리와 돌결이 있다(셋 넘게, 저마다 다른 크기)',f.length>=3&&new Set(f.map(d=>(d[3]-d[1]).toFixed(1))).size>=3,f.length);}
+// ---- 심사 앞 다듬기: 끊긴 것·빈 것·잘린 빛 -----------------------------------------------------------------------
+{const k='P-D',R=decal(k,/xc_rootrun/).map(d=>({...mid(d),h:(d[3]-d[1])/2})).sort((a,b)=>a.x-b.x),sp=P(k,/^xc_rootspine/);
+ ok('다듬기 P-D: 굵은 뿌리가 토막이 아니라 길 양옆을 따라 위에서 코어까지 이어진 띠다(가운데 13~57 사이 빈틈 없음)',R.length>=3&&chain(R.map(r=>r.x),16,19.5,50.5)&&R.every(r=>r.h>=11),R);
+ ok('다듬기 P-D: 솟은 마디는 저마다 그 줄기 위에 있다(길 가운데서 4~7.2칸)',sp.length>=6&&sp.every(q=>{const v=Math.abs(q.x-q.y)/Math.SQRT2;return v>=4&&v<=7.2;}),sp.map(q=>+(Math.abs(q.x-q.y)/Math.SQRT2).toFixed(1)));}
+{const k='P-G',l=P(k,/^xc_guardlamp/),d=P(k,/^xc_exitarch/)[0],g=glow(k).filter(g=>far({x:g[0],y:g[1]},d)<=4.5);
+ ok('다듬기 P-G: 통로 표시가 아래에서 문까지 이어지고, 바닥 틈으로 뿌리가 비친다',chain(along(k,/xc_guardline/),8,16,56)&&decal(k,/xc_rootcrack/).length>=3,along(k,/xc_guardline/));
+ ok('다듬기 P-G: 지키는 등마다 서 있던 자리가 닳았다',l.length>=6&&l.every(q=>decal(k,/xc_postmark/).some(m=>far(mid(m),q)<=3)),decal(k,/xc_postmark/).length);
+ ok('다듬기 P-G: 문 앞 빛이 희게 뜨지 않는다(웅덩이 세기 합 .26 아래, 문빛 깔개 진하기 .75 아래)',g.length>=1&&g.reduce((s,q)=>s+q[5],0)<=.26&&decal(k,/xc_thresholdlight/).every(m=>{const a=m.find(v=>v&&typeof v==='object'&&'a' in v);return(a?a.a:typeof m[5]==='number'?m[5]:1)<=.75;}),[g,decal(k,/xc_thresholdlight/)]);}
+{const k='S-02-G';ok('다듬기 S-02-G: 학교 앞길 — 연석과 낙엽 줄이 길을 따라 끝까지 이어진다',chain(along(k,/xc_curbway/),8,16,56),along(k,/xc_curbway/));
+ ok('다듬기 S-02-G: 등교 발자국이 교문 쪽으로 세 자리 넘게 이어지고, 은행나무가 길 양옆에 셋 넘게 섰다',along(k,/xc_schoolsteps/).length>=3&&P(k,/^xc_ginkgotree/).length>=3&&P(k,/^xc_ginkgotree/).some(q=>side(q)==='n')&&P(k,/^xc_ginkgotree/).some(q=>side(q)==='w'),P(k,/^xc_ginkgotree/));}
+{const w=[];for(const k of ['S-01-D','P-D','P-G','S-02-G']){for(const g of glow(k)){let e=0;for(let r=.25;r<g[2];r+=.25)if(W.wall(L(k),g[0]+r,g[1],.05)||W.wall(L(k),g[0],g[1]+r,.05)){e=r;break;}if(e&&e<g[2]*.5)w.push([k,+g[0].toFixed(1),+g[1].toFixed(1),g[2],e]);}}ok('다듬기: 빛 웅덩이가 화면 앞쪽 벽(오른쪽 아래·왼쪽 아래)에 반 넘게 잘리지 않는다',!w.length&&all('S-01-D')>0,w);}
 console.log(bad?'R1638(가) '+bad+'/'+n+' 실패':'R1638(가) '+n+'/'+n+' 통과');process.exit(bad?1:0);
