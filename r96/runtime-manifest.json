@@ -93324,8 +93324,8 @@
     },
     {
       "path": "portal-interaction-r83.js",
-      "bytes": 7506,
-      "sha256": "33cd4c305e31188a31adce2bf84154ed15dd62ceb66a42e77a78496557991e58"
+      "bytes": 7787,
+      "sha256": "724aab8bd83aaa9b868b91a802807e66d22bdbf7cfc2e39af8f28d76f0e4b394"
     },
     {
       "path": "pos-steady-r1234.js",
@@ -94534,7 +94534,7 @@
     }
   ],
   "fileCount": 18906,
-  "totalBytes": 2558940736,
+  "totalBytes": 2558941017,
   "webHTMLSha256": "8e701c509f5387d4608f44fa0355b97528114ab192163328400a79c1fdc273ec",
   "largest": [
     {
