@@ -1,0 +1,2 @@
+FAIL index.html 에 따로 한 줄로 실림  undefined
+FAIL css-has-r2178.js 가 없음
