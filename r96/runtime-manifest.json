@@ -96889,8 +96889,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 6619232,
-      "sha256": "dcd11712c9db2a04b6a77f1e641dfa67bb7846b41f4169bf434878f0ce81fb5f"
+      "bytes": 6619277,
+      "sha256": "748dc74e9aabea41fdd85d02c841e75852b12034d11aa77bfe10b275e196ff04"
     },
     {
       "path": "ink-chars-r1090.js",
@@ -97286,6 +97286,11 @@
       "path": "mob-death-r462.js",
       "bytes": 56280,
       "sha256": "c11223d500407539958d690a1ace1e23cc2bb28d5f6a0ec1800eb093a1cc9a1b"
+    },
+    {
+      "path": "mob-depth-r1689.js",
+      "bytes": 6518,
+      "sha256": "aa3de1ef918d28007e466e52601c1391a41466eae4c400c68d1db4ca7eaa26e2"
     },
     {
       "path": "mob-dim-rule-r1385.js",
@@ -99213,9 +99218,9 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 19842,
-  "totalBytes": 2753667910,
-  "webHTMLSha256": "dcd11712c9db2a04b6a77f1e641dfa67bb7846b41f4169bf434878f0ce81fb5f",
+  "fileCount": 19843,
+  "totalBytes": 2753674473,
+  "webHTMLSha256": "748dc74e9aabea41fdd85d02c841e75852b12034d11aa77bfe10b275e196ff04",
   "largest": [
     {
       "path": "index.html",
