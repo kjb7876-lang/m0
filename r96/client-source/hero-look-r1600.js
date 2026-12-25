@@ -13,19 +13,19 @@ if(host.__STORYWORLD_HERO_LOOK_R1600__)return;
 const {min,max,hypot,exp,abs,PI}=Math,clamp=(v,a,b)=>v<a?a:v>b?b:v;
 const HEROES=Object.freeze({
  slayer:Object.freeze({rim:[.99,.55,.50],ink:[.075,.028,.030],pale:[.80,.66,.56],glow:[1.25,.16,.12],edge:[1,.88,.78],cool:[.13,.17,.25],lit:[1.13,1.08,1.02],shade:[.60,.55,.62],lift:.30,sat:1.04,
-  trail:Object.freeze({r0:.78,r1:1.46,dark:[.30,.01,.02],main:[.90,.06,.08],hot:[1,.82,.70],life:.13,a:.60}),body:Object.freeze({regrip:.115})}),
+  reach:[-.31,1.48],trail:Object.freeze({r0:.78,r1:1.46,dark:[.30,.01,.02],main:[.90,.06,.08],hot:[1,.82,.70],life:.13,a:.60}),body:Object.freeze({regrip:.115})}),
  // 윤서하: 크림색 긴 외투, 푸른 시계 후광(#78CEFF). 밝은 천이 허옇게 뜨지 않게 밝은 쪽을 눌러 둔다
  seoha:Object.freeze({rim:[.62,.80,.98],ink:[.040,.036,.060],pale:[.34,.47,.62],glow:[.47,.81,1.],cool:[.12,.20,.30],lit:[1.04,1.02,1.00],shade:[.56,.56,.68],lift:.20,sat:1.06,rimK:.36,crown:.34,air:.75/* 긴 머리·후광이 등에 드리운 붙박이 그늘은 머리가 움직이면 어긋난다 → 밝은 외투에서는 거의 뺀다 */,trail:null,tower:Object.freeze({crown:0,rim:[.45,.72,1.],lit:[.76,.72,.67],shade:[.32,.30,.37]})}),
  // 네온: 검은 찢긴 옷과 창날의 청록 번개(#34E6C4). 창은 손안에서 미끄러지므로 궤적은 창날 길이만큼만
  neon:Object.freeze({rim:[.50,.96,.84],ink:[.030,.044,.046],pale:[.40,.64,.58],glow:[.14,1.04,.66],gem:.8,edge:[.80,1.,.94],blade:[.76,.86,1.02,1.18],cool:[.10,.20,.22],lit:[1.10,1.08,1.05],shade:[.55,.60,.64],lift:.30,sat:1.06,rimK:.50,crown:.30,
-  trail:Object.freeze({r0:.64,r1:1.16,dark:[.01,.15,.13],main:[.08,.88,.68],hot:[.80,1.,.94],life:.12,a:.60}),tower:Object.freeze({crown:0,lift:.20,rim:[.30,.95,.75],lit:[1.02,1.,.96],shade:[.44,.49,.52]})}),
+  reach:[-.58,1.14],trail:Object.freeze({r0:.64,r1:1.16,dark:[.01,.15,.13],main:[.08,.88,.68],hot:[.80,1.,.94],life:.12,a:.60}),tower:Object.freeze({crown:0,lift:.20,rim:[.30,.95,.75],lit:[1.02,1.,.96],shade:[.44,.49,.52]})}),
   // 미카엘라: 흰 갑옷과 검은 외투, 분홍 하트(#FF5FA8). 지팡이는 베는 날이 아니라 궤적·날 빛이 없고, 자루가 둥글어 하트의 넓은 면을 보는 쪽으로 크게 돌릴 수 있다
   michaela:Object.freeze({rim:[.98,.66,.82],ink:[.052,.030,.046],pale:[.80,.56,.68],glow:[1.25,.34,.72],gem:.9,cool:[.17,.17,.28],lit:[1.00,.985,.985],shade:[.55,.55,.66],lift:.20,sat:1.06,rimK:.34,crown:.32,trail:null,wand:true,turn:1.25,body:Object.freeze({coat:Object.freeze({stiff:[200,150,120,100],g:6.4}),mane:Object.freeze({drag:2.4})/* 달릴 때 꽁지머리가 등에 붙어 까딱이지 않고 뒤로 날린다 */})/* 두꺼운 외투: 밑단이 안으로 말리지 않고 치마폭처럼 벌어진다 */,reach:[-.20,.58],tower:Object.freeze({crown:0,rim:[.95,.50,.72],lit:[.74,.70,.71],shade:[.32,.29,.36]})}),
   // 라우렌: 자주색 긴 외투와 강철 판금, 보랏빛 룬 건틀릿과 창날(#C8A0DF). 넓게 베는 창이라 궤적을 조금 길게 남긴다
   lauren:Object.freeze({rim:[.80,.64,1.],ink:[.042,.026,.054],pale:[.70,.57,.82],glow:[.66,.27,1.18],gem:.9,edge:[.95,.88,1.],blade:[.76,.86,1.02,1.18],cool:[.14,.14,.26],lit:[1.10,1.06,1.06],shade:[.56,.54,.66],lift:.26,sat:1.06,rimK:.44,crown:.30,
-   trail:Object.freeze({r0:.62,r1:1.16,dark:[.07,.01,.16],main:[.50,.17,.94],hot:[.95,.86,1.],life:.14,a:.60}),body:Object.freeze({coat:Object.freeze({stiff:[260,220,200,180],g:9,cone:[46,28,24,20]})/* 빳빳한 긴 외투: 엉덩이께에서 부풀지 않고 밑단까지 곧게 퍼진다. 앞자락이 옆으로 누우면 둥근 막대처럼 보여 들리는 각을 줄임 */}),tower:Object.freeze({crown:0,lift:.18,rim:[.62,.42,.98],lit:[1.00,.96,.97],shade:[.44,.42,.52]})}),
+   reach:[-.58,1.14],trail:Object.freeze({r0:.62,r1:1.16,dark:[.07,.01,.16],main:[.50,.17,.94],hot:[.95,.86,1.],life:.14,a:.60}),body:Object.freeze({coat:Object.freeze({stiff:[260,220,200,180],g:9,cone:[46,28,24,20]})/* 빳빳한 긴 외투: 엉덩이께에서 부풀지 않고 밑단까지 곧게 퍼진다. 앞자락이 옆으로 누우면 둥근 막대처럼 보여 들리는 각을 줄임 */}),tower:Object.freeze({crown:0,lift:.18,rim:[.62,.42,.98],lit:[1.00,.96,.97],shade:[.44,.42,.52]})}),
   // 헌터: 검은 가죽과 핏빛 문양(#E0202C), 왼손의 긴 활. 활은 베는 날이 아니라 궤적이 없다. 휘는 활은 몸과 같은 뼈대의 메시라 따로 돌리지 않는다
-  hunter:Object.freeze({rim:[.98,.60,.55],ink:[.050,.024,.028],pale:[.96,.88,.78]/* 핏빛 이펙트 속에서 몸이 묻히지 않게 바깥 테는 상아색 */,glow:[1.25,.16,.14],gem:.9,cool:[.13,.16,.24],lit:[1.20,1.09,1.05],shade:[.58,.55,.64],lift:.36,sat:1.24,rimK:.46,crown:.42,trail:null,body:Object.freeze({flow:true,regrip:.05,near:.30,coat:Object.freeze({stiff:[200,150,120,100],g:6.4})}),tower:Object.freeze({crown:0,lift:.20,rim:[.98,.40,.38],lit:[1.02,.98,.96],shade:[.44,.42,.50]})}),
+  hunter:Object.freeze({rim:[.98,.60,.55],ink:[.050,.024,.028],pale:[.96,.88,.78]/* 핏빛 이펙트 속에서 몸이 묻히지 않게 바깥 테는 상아색 */,glow:[1.25,.16,.14],gem:.9,cool:[.13,.16,.24],lit:[1.20,1.09,1.05],shade:[.58,.55,.64],lift:.36,sat:1.24,rimK:.46,crown:.42,reach:[-.60,.60]/* 활: 바닥 그늘은 손 위아래 두 활대 */,trail:null,body:Object.freeze({flow:true,regrip:.05,near:.30,coat:Object.freeze({stiff:[200,150,120,100],g:6.4})}),tower:Object.freeze({crown:0,lift:.20,rim:[.98,.40,.38],lit:[1.02,.98,.96],shade:[.44,.42,.50]})}),
   // 페르소나: 먹빛 두건 망토와 붉은 안감(언주 #CC3428), 은발, 푸른 눈. 맨손으로 지휘하듯 쏜다. 망토는 가슴에 매달린다
   persona:Object.freeze({rim:[.98,.58,.52],ink:[.040,.026,.032],pale:[.96,.86,.80],paleIn:.30/* 두 팔이 늘 몸 앞에서 움직인다: 밝은 테는 몸 바깥에만 */,glow:[.30,.78,1.25],gem:.9,cool:[.13,.15,.22],lit:[1.20,1.09,1.07],shade:[.52,.48,.54],lift:.16,sat:1.28,rimK:.54,crown:.46,trail:null,palm:Object.freeze({r:.23,hot:[1.,.925,.878],warm:[1.,.690,.549],main:[.80,.204,.157],dark:[.275,.055,.039],lamp:[.95,.34,.24],stroke:Object.freeze({w:.075,dark:[.16,.012,.02],main:[.80,.17,.13],hot:[1.,.74,.60],life:.17,a:.62})})/* 지휘하는 손끝의 빛(언주 세 색)과 그 손이 허공에 긋는 붓 자국 */,body:Object.freeze({coat:Object.freeze({stiff:[130,64,40,28],g:8,drag:2.6,rel:5.5,tilt:.20,inertia:.30,ease:.01,inner:[0,.01,.02,.02],fore:[.04,.08,.12,.16]/* 앞자락이 도는 박자에 몸 앞으로 넘어와 손과 얼굴을 가르지 않게 */})}),tower:Object.freeze({crown:0,lift:.20,rim:[.98,.38,.34],lit:[1.,.96,.95],shade:[.44,.42,.50]})}),
   // 기억사수: 흰 두건 외투와 짙은 속옷, 두 손 소총의 푸른 기억 빛(#467CFF). 총은 베는 날이 아니라 궤적이 없고, 겨눈 줄이 중요하므로 면을 돌리지 않는다.
@@ -38,7 +38,7 @@ const HEROES=Object.freeze({
    // 먹·언주·흰 깃 붓 자국: 예전 몸의 2D 붓 궤적(R1360)과 같은 도트 시트 두 장. line=시트에 그려진 붓 자국의 가운데 줄(칸 안 화소, 그은 차례), out=볼록한 쪽
    brush:Object.freeze({gate:'__STORYWORLD_EGO_ARC_FOLLOW_R1360__',at:.78,cells:6,show:.34,cap:.62,body:.28,wide:.25,sheets:Object.freeze([
     Object.freeze({path:'assets/r1139/ego/trail-horizontal.webp',a:.62,half:36,out:1,line:[[20,130],[45,143],[64,148],[83,151],[102,153],[121,153],[141,152],[160,149],[179,144],[198,136],[217,124],[240,106]]}),
-    Object.freeze({path:'assets/r1048/fx/ego_slash.webp',a:.50,half:42,out:-1,line:[[180,42],[200,58],[205,79],[200,101],[192,121],[180,139],[166,154],[149,166],[131,175],[111,181],[90,185],[67,187],[40,188]]})])}),reach:[-.10,.88],body:Object.freeze({coat:Object.freeze({stiff:[120,60,34,22,16],g:8.4,cone:[52,34,28,26,26],inertia:.2,heavy:8,arms:[.05,.07,.05],whip:[5.5,1.4,8.5,10]/* 뒤로 당긴 팔이 깃털을 뚫지 않고 자락을 민다. 밀린 자락은 휙 뒤집히지 않는다(끝마디도 8.5m/초까지) */}),linger:.05}),tower:Object.freeze({crown:0,lift:.18,rim:[.98,.44,.42],lit:[1.02,.98,.97],shade:[.44,.42,.50]})})});
+    Object.freeze({path:'assets/r1048/fx/ego_slash.webp',a:.50,half:42,out:-1,line:[[180,42],[200,58],[205,79],[200,101],[192,121],[180,139],[166,154],[149,166],[131,175],[111,181],[90,185],[67,187],[40,188]]})])}),reach:[-.24,.86],body:Object.freeze({coat:Object.freeze({stiff:[120,60,34,22,16],g:8.4,cone:[52,34,28,26,26],inertia:.2,heavy:8,arms:[.05,.07,.05],whip:[5.5,1.4,8.5,10]/* 뒤로 당긴 팔이 깃털을 뚫지 않고 자락을 민다. 밀린 자락은 휙 뒤집히지 않는다(끝마디도 8.5m/초까지) */}),linger:.05}),tower:Object.freeze({crown:0,lift:.18,rim:[.98,.44,.42],lit:[1.02,.98,.97],shade:[.44,.42,.50]})})});
 // 본편 카메라 쪽(세계 축): 위로 30도, 대각선 45도
 const ISO=Object.freeze([Math.cos(PI/6)*Math.SQRT1_2,.5,Math.cos(PI/6)*Math.SQRT1_2]);
 const VS=`#include <common>
@@ -335,7 +335,7 @@ void main(){float foot=1.,body=1.;for(int i=0;i<CAPS;i++){if(i>=uN)break;vec4 p=
    self.count=n;m.uniforms.uN.value=n;m.uniforms.uBox.value.set((x0+x1)/2,(z0+z1)/2,(x1-x0)/2,(z1-z0)/2);}};
  return self;}
 // 칼의 두 축(날 쪽 x, 면 쪽 z)을 세계 방향으로
-const REACH=[.05,1.16];/* 그림자를 드리우는 무기 길이(손잡이부터) */
+const REACH=[.05,1.16];/* 그림자를 드리우는 무기 길이(손잡이부터). 영웅마다 reach 에 진짜 무기 길이를 적는다 */
 function swordAxes(rig,ex,ez){const Q=rig.GQ,k=rig.ix.Weapon*4,x=Q[k],y=Q[k+1],z=Q[k+2],w=Q[k+3],c=Math.cos(rig.root.yaw),s=Math.sin(rig.root.yaw),put=(o,a,b,d)=>{o[0]=c*a+s*d;o[1]=b;o[2]=c*d-s*a;};put(ex,1-2*(y*y+z*z),2*(x*y+w*z),2*(x*z-w*y));put(ez,2*(x*z+w*y),2*(y*z-w*x),1-2*(x*x+y*y));}
 // 이어 베기 획마다 닿는 순간의 칼 축(몸이 앞(+z)을 볼 때). 칼을 드는 동안 미리 그쪽으로 돌려 두어 닿는 순간에 면이 보이게 한다. 동작 파일마다 한 번만 잰다
 const contacts=new Map();
