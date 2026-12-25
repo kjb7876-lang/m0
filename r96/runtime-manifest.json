@@ -34759,8 +34759,8 @@
     },
     {
       "path": "assets/r1590/cult02-network-choir.glb",
-      "bytes": 958964,
-      "sha256": "06e655ce0028f98649ee71a7c3c56fe6eb1e7232f13dceb295367bad7b06019d"
+      "bytes": 940796,
+      "sha256": "d08388237e89122a87c1539bae88a6553fdad1619fcde7473ca960d26e044522"
     },
     {
       "path": "assets/r1590/dist00-boss-rootkeeper.glb",
@@ -34894,8 +34894,8 @@
     },
     {
       "path": "assets/r1590/kair02-arbelia-tampered.glb",
-      "bytes": 1210268,
-      "sha256": "cd036cdd2a5a39fdec61e761b22f4e1cd6a85efdbfd472cdf8dab0ad5d1d7a42"
+      "bytes": 1188212,
+      "sha256": "0022c554145f1f18f3786539796860c62ac2da6be585a912262dfda9efef9af3"
     },
     {
       "path": "assets/r1590/kair03-siren-mor.glb",
@@ -35129,8 +35129,8 @@
     },
     {
       "path": "assets/r1590/u203-boss-gate-frame.glb",
-      "bytes": 1147080,
-      "sha256": "7f19692da5feedd7ec458184349fa1aa1d8df2b3b08abe25d478845a3d683441"
+      "bytes": 1092676,
+      "sha256": "e28f6be4ff61627348665416b6928d6f7a8a1274abd72b18350d08f75fcf3147"
     },
     {
       "path": "assets/r1590/u204-boss-memory-censor.glb",
@@ -97134,7 +97134,7 @@
     }
   ],
   "fileCount": 19426,
-  "totalBytes": 2682801403,
+  "totalBytes": 2682706775,
   "webHTMLSha256": "3b3d3c6575c62f92d0aebe5cdbd636efa785e96757dc18461448b411bffc47af",
   "largest": [
     {
