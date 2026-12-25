@@ -154,7 +154,7 @@ if __name__=='__main__':
     for ti in C.M.TI:ti[:,:3]=np.clip(ti[:,:3]*.76,0,1)
     G=np.zeros(len(P9))
     for t,a,b in C.M.tag:
-        if t[:3]=='lit':G[a:b]=.55
+        if t[:3]=='lit':G[a:b]=.78
         elif t[:5]=='torso' and t[-1:]!='B':G[a:b]=.55
         elif t[:4]=='head' and t.split('_')[1] not in('B','BA'):G[a:b]=.28
         elif t[:2]=='gr':G[a:b]=.12

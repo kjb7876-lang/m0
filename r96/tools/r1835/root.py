@@ -90,6 +90,8 @@ def slash():
     q=D['wpn_S'];im=q['im'].astype(np.float32);y=int(571-q['y0']);x0,x1=int(725-q['x0']),int(832-q['x0']);H_,W_=200,64;rs=np.random.RandomState(5);c=im[y-9:y+10,x0:x1];w=c[...,3:]/255;P9=(c[...,:3]*w).sum(0)/np.maximum(w.sum(0),1.);P9=cv2.resize(P9[None],(W_,1),interpolation=cv2.INTER_AREA)[0];k=np.interp(np.arange(W_),np.linspace(0,W_-1,15),rs.rand(15));k2=np.interp(np.arange(W_),np.linspace(0,W_-1,31),rs.rand(31));v=np.linspace(0,1,H_)[:,None];e=np.sin(np.pi*np.linspace(.02,.98,W_))**.55;ln=.45+.55*(.6*k+.4*k2)
     m=e*np.clip((ln-v)/.30,0,1)*(.55+.45*k2);c=np.repeat(P9[None],H_,0);c=c*.55+np.array([150,112,186.])*.62;return np.clip(c,0,255),np.clip(m,0,1)
 c_,m_=slash();at.put('slash',c_.astype(np.uint8),m_,lo=60)
+if 'clk_B' in D:      # 등 위쪽의 깃 비늘은 몸보다 밝지 않게
+    q=dict(D['clk_B']);im=q['im'].copy();Y=np.arange(im.shape[0])+q['y0'];im[...,:3]*=(.85+.15*np.clip((Y-430)/50.,0,1)).astype(np.float32)[:,None,None];q['im']=im;D['clk_B']=q
 C.put(D,scale);at.pack();H_=int(math.ceil((at.used+4)/64)*64);at.im=at.im[:H_];at.H=H_;at.im=lift(at.im);print('atlas',at.W,at.H)
 def P(n,v,z,W,slot,**k):
     if f'{n}_{v}' in D:C.plate(f'{n}_{v}',v,SLOT[slot] if slot else 0,z,W,**{**dict(gs=20*JV[v]['PX']/380),**k})
