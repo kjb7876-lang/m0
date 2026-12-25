@@ -4,10 +4,11 @@
 //  · 체력 구슬을 키우고 지금 체력을 큰 숫자로, 방금 깎인 만큼은 잠깐 밝게 남긴다. 레벨은 초상 옆 원판, 둘레가 경험치.
 //  · 보스 띠: 더 굵은 붓 띠, 4분의 1 눈금, 남은 %, 깎인 자국. 나침반·알림·휴대폰 단추·무한의 탑 완전 3D 의 기술 칸도 같은 재질.
 //  · 재사용 시간은 게임이 화면에 쓰는 값과 player 값을 읽기만 한다(밸런스가 바뀌어도 맞는다). 게임 값·키·글은 바꾸지 않는다.
+//  · R2301(심사 권고): 폭 1000 이상 PC 창이면 W·E·R 도 Q 옆에, 준비된 테 굵기를 고르게, 탑도 Q·W·E·R 크게·실제 체력 숫자·고정 칸은 과녁 그림.
 //  · 끄기: localStorage['storyworld.r2300.hud']='off'.
 (()=>{'use strict';
 if(typeof window==='undefined'||window.__STORYWORLD_HUD_CRAFT_R2300__)return;
-const REV='R2300-hud-craft-1',KEY='storyworld.r2300.hud',D=document,A='./assets/r2300/',$=id=>D.getElementById(id);
+const REV='R2301-hud-craft-2',KEY='storyworld.r2300.hud',D=document,A='./assets/r2300/',$=id=>D.getElementById(id);
 const stats={paints:0,errors:0,ready:0};let last='',on=true;
 const fail=e=>{stats.errors++;last=String(e&&e.message||e).slice(0,200);},G=(f,d)=>{try{const v=f();return v===undefined?d:v;}catch(_){return d;}};
 try{if(localStorage.getItem(KEY)==='off')on=false;}catch(_){}
@@ -20,6 +21,8 @@ const SER='"Nanum Myeongjo","Noto Serif KR",AppleMyungjo,Batang,serif',GOLD='#d8
 const H='html.r2300:not(#_1):not(#_2):not(#_3):not(#_4)',PC=H+' body:not(.mobile-live-r63)',MO=H+' body.mobile-live-r63',SK=PC+' footer .skill',TI=MO.replace('html','html.r1285-tight'),T3=H+' #r1487Hud';
 const RING=`-webkit-mask:${url('ring.webp')} center/100% 100% no-repeat;mask:${url('ring.webp')} center/100% 100% no-repeat`;
 // 지나간 쪽은 맑고 남은 쪽은 어둡다. 경계에는 가는 금빛 바늘
+// 보스 고정: 붓으로 찍은 과녁(가림막)
+const AIM=(u=>`-webkit-mask:${u} center/100% 100% no-repeat;mask:${u} center/100% 100% no-repeat`)(`url("data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 26 26"><g fill="none" stroke="#fff" stroke-linecap="round"><path stroke-width="2.3" d="M18.6 7.2a8.2 8.2 0 1 0 1.7 2.6"/><path stroke-width="2.6" d="M13 1.6v5M13 19.6v4.8M1.6 13h5M19.6 13h4.8"/></g><circle cx="13" cy="13" r="2.3" fill="#fff"/></svg>')}")`);
 const SWEEP='conic-gradient(#0000 calc((1 - var(--p,0))*1turn - .014turn),#f5dca4 calc((1 - var(--p,0))*1turn - .008turn) calc((1 - var(--p,0))*1turn),#05030494 calc((1 - var(--p,0))*1turn + .004turn))';
 const NUM=(px,k=4)=>`font:800 ${px||16}px/1 ${SER}!important;letter-spacing:-.02em!important;font-variant-numeric:lining-nums tabular-nums;color:#fff8e8!important;-webkit-text-stroke:${k}px #0b0706;paint-order:stroke fill;text-shadow:0 2px 5px #000!important`;
 const GHOST='color:#0000!important;-webkit-text-fill-color:#0000!important;-webkit-text-stroke:0!important;text-shadow:none!important',INK_=c=>`-webkit-text-fill-color:${c}`;
@@ -118,17 +121,20 @@ ${MO} #touchActionsR100 button.cd i{inset:0;border-radius:50%;background:${SWEEP
 ${MO} #touchActionsR100 button.cd span{opacity:0}
 ${MO} #touchActionsR100 button span{font-family:${SER}!important;font-size:12px!important;font-weight:800!important;bottom:-1px!important;color:#f6ead0;-webkit-text-stroke:3px #0b0706;paint-order:stroke fill}
 /* ── 무한의 탑 완전 3D: 글자뿐이던 칸 → 같은 붓 테와 그림 ── */
-${T3} .slots span{--d:52px;--c:${GOLD};flex:0 0 58px!important;width:58px;height:68px;padding:0!important;font-size:11px!important;line-height:14px!important;border:0!important;overflow:visible!important;${GHOST};background:${url('disc.webp')} 50% 0/var(--d) var(--d) no-repeat!important}
+${T3} .slots{align-items:flex-end}
+${T3} .slots span{--d:50px;--c:${GOLD};flex:0 0 auto!important;width:calc(var(--d) + 6px);height:calc(var(--d) + 16px);padding:0!important;font-size:11px!important;line-height:14px!important;border:0!important;overflow:visible!important;${GHOST};background:${url('disc.webp')} 50% 0/var(--d) var(--d) no-repeat!important}
+@media (min-width:1000px){${T3} .slots :is([data-s="skill"],[data-s="w"],[data-s="e"],[data-s="r"]){--d:66px}${T3} .slots :is([data-s="skill"],[data-s="w"],[data-s="e"],[data-s="r"]) .r2300Num::before{font-size:29px!important}}
 ${T3} .slots span::after{content:attr(data-n);position:absolute;left:-4px;right:-4px;bottom:-2px;height:12px;font:700 11px/12px ${SER};text-align:center;color:#cfc0a0;${INK_('#cfc0a0')};text-shadow:0 1px 2px #000}
-${T3} .slots span::before{content:attr(data-k);position:absolute;left:50%;top:39px;transform:translateX(-50%);z-index:4;min-width:18px;height:16px;padding:0 4px;box-sizing:border-box;white-space:nowrap;${TAG};${INK_('#1d1613')}}
-${T3} .slots img{position:absolute;left:8px;top:5px;width:42px;height:42px;object-fit:contain;border-radius:50%;filter:brightness(1.28)}
-${T3} .slots .r2300Ring{position:absolute;left:1px;top:-2px;width:56px;height:56px;background:var(--c);${RING};z-index:2}
+${T3} .slots span::before{content:attr(data-k);position:absolute;left:50%;top:calc(var(--d) - 13px);transform:translateX(-50%);z-index:4;min-width:18px;height:16px;padding:0 4px;box-sizing:border-box;white-space:nowrap;${TAG};${INK_('#1d1613')}}
+${T3} .slots img{position:absolute;left:8px;top:5px;width:calc(var(--d) - 10px);height:calc(var(--d) - 10px);object-fit:contain;border-radius:50%;filter:brightness(1.28)}
+${T3} .slots .r2300Ring{position:absolute;left:1px;top:-2px;width:calc(var(--d) + 4px);height:calc(var(--d) + 4px);background:var(--c);${RING};z-index:2}
 ${T3} .slots .r2300Num{position:absolute;left:0;right:0;top:0;height:var(--d);z-index:3;text-align:center}
 ${T3} .slots .r2300Num::before{content:attr(data-cd);${NUM(24)};${INK_('#fff8e8')};line-height:var(--d)!important}
-${T3} .slots em{inset:3px auto auto 6px!important;width:46px;height:46px!important;border-radius:50%;background:none!important}
+${T3} .slots em{inset:3px auto auto 6px!important;width:calc(var(--d) - 6px);height:calc(var(--d) - 6px)!important;border-radius:50%;background:none!important}
 ${T3} .slots .x-cd{--c:#7d6d54}${T3} .slots .x-cd em{background:${SWEEP}!important}${T3} .slots .x-cd img{filter:saturate(.5)}
 ${T3} .slots span.on{--c:#ffe3a1}
-${T3} .slots [data-s="lock"] .r2300Num::before{content:"고정";font-size:14px!important;font-weight:700!important;-webkit-text-stroke:0}
+${T3} .slots [data-s="lock"] .r2300Num::before{content:"";position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-16px 0 0 -13px;background:#b9a681;${AIM}}
+${T3} .slots [data-s="lock"].on .r2300Num::before{background:#ffe9b8}
 ${T3} .slots span[data-s="lock"]:not(.on){--c:#7d6d54}
 ${T3}:not(.x-in) :is(.r87-boss,.r87-hero,.r87-hint,.r87-cross){visibility:hidden}/* 준비가 끝나기 전에는 보스 이름이 아직 임시 값이다 */
 ${T3} .bar{border:0!important;background:#140b0bd9!important;-webkit-mask:${url('bar.webp')} center/100% 132% no-repeat;mask:${url('bar.webp')} center/100% 132% no-repeat}
@@ -137,6 +143,7 @@ ${T3} .r87-boss{font-size:15px!important;font-weight:700}
 ${T3} .r87-hero .bar{height:22px}
 ${T3} .r87-hero .bar::after{content:"체력 " attr(data-hp);position:absolute;inset:0;text-align:center;${NUM(14,3)};line-height:22px!important}
 @media (min-width:1000px){${T3}:not(.r87-tm) .r87-hero .slots{position:fixed;left:50%;bottom:10px;transform:translateX(-50%);width:auto!important;margin:0!important;gap:0!important}${T3}:not(.r87-tm) .r87-hero{bottom:22px}}
+@media (min-width:1000px) and (max-width:1239px){${T3}:not(.r87-tm) :is(.r87-hero,.r87-hint){bottom:104px}}/* 좁은 창: 이름과 도움말이 기술 칸 밑에 깔리지 않게 위로 */
 @media (max-width:1240px){${PC} footer .hotbar{gap:4px!important}${PC} footer .hotbar :is(#specialBtn,#egoBtn){margin-left:5px!important}}
 @media (prefers-reduced-motion:reduce){${SK}.x-go::after,${H} .r93-hp.low::after{animation:none}${H} .r2300Lag{transition:none!important}}
 ${H}.x-calm .skill.x-go::after,${H}.x-calm .r93-hp.low::after{animation:none}${H}.x-calm .r2300Lag{transition:none!important}`;
@@ -193,7 +200,8 @@ function tower(){const h=$('r1487Hud');if(h&&!seen.has(h))loaded(h);if(!h||h.sty
     if(ICON[k]){const i=D.createElement('img');i.alt='';s.appendChild(i);}}
   const i=s.querySelector('img');if(i){const u=D.querySelector(ICON[k])?.src||'';if(u&&i.src!==u){i.src=u;fit(i);}}
   const em=s.querySelector('em');if(em){const f=(parseFloat(em.style.height)||0)/100,n=h.querySelector('.r87-touch [data-s="'+k+'"] u')?.textContent||'';flag(s,'x-cd',f>0);prop(s,'--p',f.toFixed(2));data(s,'cd',f>0?n:'');data(s.querySelector('.r2300Num'),'cd',f>0?n:'');}}
- const c=h.querySelector('.r87-hero'),b=c?.querySelector('.bar'),v=parseFloat(b?.querySelector('i')?.style.width||'')||0,t=(v>0?Math.max(1,Math.round(v)):0)+'%';data(c,'hp',t);data(b,'hp',t);return true;}
+ const c=h.querySelector('.r87-hero'),b=c?.querySelector('.bar'),v=parseFloat(b?.querySelector('i')?.style.width||'')||0,t=(v>0?Math.max(1,Math.round(v)):0)+'%',f=G(()=>window.__STORYWORLD_TOWER_FULL3D_R1487__.state().hero.hp,NaN),m=G(()=>maxHP(),0);
+ data(c,'hp',t);data(b,'hp',f>=0&&m>0?(f>0?Math.max(1,Math.ceil(f*m-1e-6)):0)+' / '+Math.round(m):t);return true;}
 function paint(){if(!on)return;try{stats.paints++;if(tower())return;const p=P();if(!p||!G(()=>started,false))return;slots(p);vitals(p);boss();if(D.body.classList.contains('mobile-live-r63'))touch();}catch(e){fail(e);}}
 let at=0;
 function beat(){const t=performance.now();if(t-at<80)return;at=t;paint();}

@@ -82,7 +82,9 @@ body.r93-dock #minipanel{top:0!important;right:0!important;transform:scale(.72);
  // R160: 넓은 화면(가로 1200px 이상·세로 511px 이상·마우스)에서는 Z/X/C 를 맨 아래 기술 칸 줄 끝에 같은 크기 칸으로 둔다
  //  (사용자 2026-10-31 "zxc키도 맨아래쪽 버튼공간으로 ui개선"). 좁은 화면은 칸이 넘치므로 예전처럼 오른쪽 작은 칸.
  const wideMQ=window.matchMedia?matchMedia('(min-width:1200px) and (min-height:511px) and (pointer:fine)'):null;
- const wideBar=()=>!!wideMQ?.matches;
+ // R2301: 붓 테 기술 칸(R2300)은 좁아서 폭 1000 부터 한 줄에 다 들어간다
+ const midMQ=window.matchMedia?matchMedia('(min-width:1000px) and (min-height:511px) and (pointer:fine)'):null;
+ const wideBar=()=>!!wideMQ?.matches||(!!midMQ?.matches&&document.documentElement.classList.contains('r2300'));
  const homes=new Map();
  const DOCK=[['quest',()=>document.querySelector('header .region'),'append'],['goldHudR72',()=>document.querySelector('header .topnav'),'prepend'],
   ['story-code-button',()=>document.querySelector('header .topnav'),'prepend'],['story-wer-controls',()=>wideBar()?document.querySelector('footer .hotbar'):document.querySelector('footer .footRight'),'append']];
