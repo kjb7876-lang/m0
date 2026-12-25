@@ -67,6 +67,9 @@ T('벌 글자(1차 심사)',()=>{const x=fight('hard',{zone:kindZone('mend')});o
 
 T('줄의 재질',()=>{const pic=z=>{const x=fight('hard',{zone:z});x.run(1,x.keep);x.E.draw();return x.E.drawn.map(d=>d.img||d.art||'').filter(v=>/r2510/.test(String(v)));};const D=kindZone;const a=pic('dist00'),b=pic('u206');ok('뿌리·살이 있는 곳은 힘줄',a.length>0&&a.every(v=>/tether\.webp/.test(v)),a);ok('기계가 나오는 곳은 검은 전선',b.length>0&&b.every(v=>/tether-cable\.webp/.test(v)),b);});
 
+T('줄 끝이 보스 몸 뒤로 들어간다',()=>{/* 떠 있는 보스는 발 자리에 줄이 끝나면 몸 앞으로 삐져나와 보인다 */const x=fight('hard',{zone:'u206'});x.run(1,x.keep);const q=x.w.__STORYWORLD_BOSS_GIMMICK_R1640__.active(),s=q.spots[0],TI=x.E.pr(1,0).x-x.E.pr(0,0).x;
+ for(const [n,dx,dy] of [['왼쪽',3,0],['오른쪽',-3,0],['위',0,3],['아래',0,-3],['아주 가까이',.9,.2],['멀리',7,2]]){x.e.x=s.x+dx;x.e.y=s.y+dy;x.E.draw();const tip=x.w.__STORYWORLD_GIMMICK_MUST_R2510__.inspect().tip,f=x.E.pr(x.e.x,x.e.y);ok(n+': 끝이 발보다 .5~1.8칸 위',tip&&f.y-tip.y>=TI*.5&&f.y-tip.y<=TI*1.8,[tip,f,TI]);ok(n+': 끝이 몸 폭 안',tip&&Math.abs(tip.x-f.x)<=TI*1.1,[tip,f,TI]);}});
+
 T('무한의 탑: 불려 나온 몹(R2511)',()=>{/* 탑 보스는 체력 75·50·25% 에서 몹을 부른다(R1489). 그 몹이 살아 있는 동안 보스가 단단하고, 다 쓰러뜨리면 빈틈 */
  const tower=(floor,o={})=>{const x=world({zone:'last303',win:{__STORYWORLD_TOWER_R1431__:{state:()=>({floor})}},...o});x.e=x.E.mk('last303-boss',18,15,{cd:99});x.e.towerR1431=true;x.E.hit(x.e,1);x.run(.1,x.keep);x.add=()=>{const q=x.E.mk('add',19,16,{boss:false,cd:99});q.towerR1431=false;q.towerAddR1489=true;return q;};return x;};
  const x=tower(12);ok('부르기 전에는 그대로',near(took(x),10),took(x));const a=x.add(),b=x.add();x.run(.1,x.keep);const k=took(x)/10;ok('몹이 살아 있으면 단단하다('+k.toFixed(2)+')',k<=.4&&k>0,k);ok('불려 나온 몹이 받는 피해는 그대로',near(took(x,10,a),10));

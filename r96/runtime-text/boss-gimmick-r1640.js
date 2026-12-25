@@ -51,7 +51,7 @@ function screen(){const n=G(()=>performance.now(),0);if(n-panelsAt<1000&&n>=pane
 const covered=(l,t,r,b)=>screen().some(q=>l<q[2]+4&&r>q[0]-4&&t<q[3]+4&&b>q[1]-4);
 /* 층 이름이 크게 떠 있는 3.6초 동안 그 자리에 놓인 물건 이름은 쉰다. 둘이 겹치면 둘 다 읽기 어렵다 */
 let title=null,titleAt=-1e9;
-/* R2510: 휴대폰에서는 체력 줄 아래 안내가 물건 이름까지 말하므로, 겹치는 물건 이름은 쉰다 */let chipAt=-1e9,chip=null;function chipped(x,y,w,k){const el=G(()=>document.getElementById('r2510Must'),null);if(!el){chipAt=-1e9;return false;}const n=G(()=>performance.now(),0);if(!(n-chipAt<500&&n>=chipAt)){chipAt=n;chip=boxes([el])[0]||null;}return !!chip&&x-w/2<chip[2]&&x+w/2>chip[0]&&y-13*k<chip[3]+3&&y+4*k>chip[1];}
+/* R2510: 휴대폰에서는 체력 줄 아래 안내가 물건 이름까지 말하므로, 겹치는 물건 이름은 쉰다 */let chipAt=-1e9,chip=null;function chipped(x,y,w,k){const m=G(()=>MUST().sign(),null);if(m){/* 벌 글자가 떠 있는 1.8초 동안 보스 머리 둘레의 물건 이름은 비켜 선다 */const q=project(m.e.x,m.e.y);if(Math.abs(x-q.x)<w/2+100*k&&y<q.y&&y>q.y-TILE*5.5*zoom)return true;}const el=G(()=>document.getElementById('r2510Must'),null);if(!el){chipAt=-1e9;return false;}const n=G(()=>performance.now(),0);if(!(n-chipAt<500&&n>=chipAt)){chipAt=n;chip=boxes([el])[0]||null;}return !!chip&&x-w/2<chip[2]&&x+w/2>chip[0]&&y-13*k<chip[3]+3&&y+4*k>chip[1];}
 function titled(x,y,w,k){const el=G(()=>document.getElementById('moodBannerR123'),null);if(!el||el.style?.opacity!=='1'){titleAt=-1e9;return false;}const n=G(()=>performance.now(),0);if(!(n-titleAt<500&&n>=titleAt)){titleAt=n;title=boxes([el])[0]||null;}return !!title&&x-w/2<title[2]&&x+w/2>title[0]&&y-13*k<title[3]&&y+9*k>title[1];}
 /* 글자 한 줄(가운데 x, 밑줄 y, 너비 w)이 위쪽 막대 뒤로 들어가면 막대 바로 아래로 내린다 */
 function under(x,y,w,k){for(const q of screen())if(q[1]<H*.2&&q[2]-q[0]>W*.25&&x-w/2<q[2]&&x+w/2>q[0]&&y-13*k<q[3]+10)y=q[3]+10+13*k;return y;}
