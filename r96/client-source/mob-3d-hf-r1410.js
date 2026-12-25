@@ -654,6 +654,8 @@ function stepOf(i){const c=i?.card;if(!c?.foot||!i.visible||i.pose!=='attack'||c
  i.g.updateMatrixWorld(true);const v=new T.Vector3();let x=0,y=0,z=0;for(const k of f.list){o.getVertexPosition(k,v);x+=v.x;y+=v.y;z+=v.z;}const n=f.list.length;x/=n;y/=n;z/=n;
  const a=new T.Vector3(x,y,z).applyMatrix4(o.matrixWorld),ax=a.x,az=a.z,b=new T.Vector3(c.foot.x,y,z).applyMatrix4(o.matrixWorld),dx=ax-b.x,dy=az-b.z,m=Math.hypot(dx,dy);if(!Number.isFinite(m))return null;const s=m>FOOT_MAX?FOOT_MAX/m:1;return{x:dx*s,y:dy*s};}
 // R2322 끝
+// R2552: 뼈대 몹은 때리며 물러난 만큼(R2551) 그림자가 따라간다
+function movedOf(i){return i&&!i.card?(i.visible?window.__STORYWORLD_MOB_MOTION_R2550__?.shift?.(i)??null:null):stepOf(i);}
 function animate(i,e,dead,t,alpha){
  const dt=Number.isFinite(i.lastT)?Math.max(0,Math.min(.1,t-i.lastT)):0;i.lastT=t;
  const pose=choosePose(i,e,dead,t);if(pose!==i.pose){i.pose=pose;i.poseT=0;i.strikeT=0;i.strikeRw=0;if(!LOOP.has(pose))i.actions[pose].a.reset();}else i.poseT+=dt;
@@ -751,7 +753,7 @@ function inspect(){const list=[...inst.values()];return {revision:REV,on,active:
  shown:list.filter(i=>i.visible).length,instances:list.map(i=>({id:i.id,kind:i.kind,pose:i.pose,visible:i.visible,target:Number.isFinite(i.target)?Math.round(i.target):null,yaw:Number.isFinite(i.yaw)?+i.yaw.toFixed(3):null,cell:Number.isFinite(i.cellU)?+i.cellU.toFixed(4):null,targetU:Number.isFinite(i.targetU)?+i.targetU.toFixed(4):null,scale:+(Number(i.g?.scale?.x)||0).toFixed(4)})),stats:{...stats},lastError,paths:JSON.parse(JSON.stringify(seenPaths))};}
 // 검사용: 표의 종류를 모두 미리 읽는다(실제 플레이에서는 그 몹이 처음 보일 때 읽음).
 function preload(){if(!T){const r=currentHost();if(r)T=r.T;}for(const id of Object.keys(KINDS))load(id);return Object.keys(KINDS).length;}
-window.__STORYWORLD_MOB3D_R1410__=Object.freeze({revision:REV,step:id=>stepOf(inst.get(String(id))),kinds:Object.freeze(Object.fromEntries(Object.entries(KINDS).map(([k,v])=>[k,v.glb]))),names:Object.freeze(Object.fromEntries(Object.entries(KINDS).map(([k,v])=>[k,v.name]))),on:()=>on,set,inspect,measure,preload,eyeMatrix,turn,flipped,wide,artScale,sizeOf:scaleFor,choosePose,atkYaw,shells,fadeLevel,fadeBody,tintBody,isCard,cardView,cardArt,cardMap,cardSize,sizeFrom,cardLift,seeLevel,warm:id=>{try{if(!T){const r=currentHost();if(r)T=r.T;}if(!KINDS[id]||!KINDS[id].glb)return false;load(id);return true;}catch(_){return false;}},kindOf:id=>memo.get(String(id))||null,strikeTime,
+window.__STORYWORLD_MOB3D_R1410__=Object.freeze({revision:REV,step:id=>movedOf(inst.get(String(id))),kinds:Object.freeze(Object.fromEntries(Object.entries(KINDS).map(([k,v])=>[k,v.glb]))),names:Object.freeze(Object.fromEntries(Object.entries(KINDS).map(([k,v])=>[k,v.name]))),on:()=>on,set,inspect,measure,preload,eyeMatrix,turn,flipped,wide,artScale,sizeOf:scaleFor,choosePose,atkYaw,shells,fadeLevel,fadeBody,tintBody,isCard,cardView,cardArt,cardMap,cardSize,sizeFrom,cardLift,seeLevel,warm:id=>{try{if(!T){const r=currentHost();if(r)T=r.T;}if(!KINDS[id]||!KINDS[id].glb)return false;load(id);return true;}catch(_){return false;}},kindOf:id=>memo.get(String(id))||null,strikeTime,
  /* R1316 등 다른 오버레이가 같은 몹을 겹쳐 그리지 않게: 이 오버레이가 켜져 있고 이름이 표에 있으면 true(이 세 종류는 모두 보스 표시라 false) */
  takes:e=>{try{if(!e||!active())return false;const n=baseName(e.name);return !e.boss&&(BY_NAME.has(n)||BY_NAME.has(n.replace(/\s+우두머리$/,'')));}catch(_){return false;}}});
 })();

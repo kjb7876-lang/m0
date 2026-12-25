@@ -43754,8 +43754,8 @@
     },
     {
       "path": "assets/r1795/dist02-ram-demon.glb",
-      "bytes": 439476,
-      "sha256": "22f0709fb502e789a1629a9a8ed1f3075cfc869da4715380cb342f5d5ed1aee2"
+      "bytes": 439696,
+      "sha256": "31245ff6c9b0f7ad2199515c9e3faf195b87fa80385cc027fc44edaa554d802d"
     },
     {
       "path": "assets/r1796/dist03-scent-tracker.glb",
@@ -97829,8 +97829,8 @@
     },
     {
       "path": "mob-3d-hf-r1410.js",
-      "bytes": 113257,
-      "sha256": "d5705da50afdeb9c9c7d8e3e57fd5c1f3dbe7e5c83d0afec0905b45bb7bf36db"
+      "bytes": 113466,
+      "sha256": "e0cd6a424c808c20e2982f4ab1f03f87590b32876133ec1dee14ebb6b3fee91e"
     },
     {
       "path": "mob-3d-hq-r1339.js",
@@ -98064,8 +98064,8 @@
     },
     {
       "path": "mob-motion-r2550.js",
-      "bytes": 16732,
-      "sha256": "97b2adaf13fedd21349fc7c64c5702cdf51d7d119e6f4634a8f88346cc782d83"
+      "bytes": 16828,
+      "sha256": "e292fbb3ee00553d57fb0ebd6d03b74f294593ab6e49252d4062bef17e817021"
     },
     {
       "path": "mob-motion-r286.js",
@@ -99914,7 +99914,7 @@
     }
   ],
   "fileCount": 19982,
-  "totalBytes": 2816478620,
+  "totalBytes": 2816479145,
   "webHTMLSha256": "11c6df01b98c7c76bebbf5d49f63af51201d1ede319f5c47ffcf0b34738a9840",
   "largest": [
     {

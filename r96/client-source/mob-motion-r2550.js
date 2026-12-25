@@ -105,5 +105,5 @@ const P=window[PACE],B=window[LIFE];
 if(P&&B&&typeof P.flinch==='function'&&typeof B.apply==='function'){
  window[PACE]=Object.freeze({...P,flinch(i,pose,t){const r=P.flinch(i,pose,t);if(i&&fin(t))try{wrapStyle();before(i,pose,t);}catch(e){fail(e);}return r;}});
  window[LIFE]=Object.freeze({...B,apply(i,e,dead,t){const r=B.apply(i,e,dead,t);if(i&&fin(t))try{after(i,e,t);}catch(q){fail(q);}return r;}});}
-window.__STORYWORLD_MOB_MOTION_R2550__=Object.freeze({revision:'R2550-mob-motion-1',C,strike,bend:i=>{const s=S.get(i);return s?[s.x,s.z]:null;},on:()=>on,set:v=>{on=!!v;G(()=>localStorage.setItem(KEY,on?'on':'off'));return on;},inspect:()=>({on,calm:calm(),stats:{...stats},lastError})});
+window.__STORYWORLD_MOB_MOTION_R2550__=Object.freeze({revision:'R2550-mob-motion-1',C,strike,bend:i=>{const s=S.get(i);return s?[s.x,s.z]:null;},shift:i=>{const s=on&&i?S.get(i):null;return s&&(s.ox||s.oz)&&!skip(s.e)?{x:s.ox,y:s.oz}:null;},on:()=>on,set:v=>{on=!!v;G(()=>localStorage.setItem(KEY,on?'on':'off'));return on;},inspect:()=>({on,calm:calm(),stats:{...stats},lastError})});
 })();

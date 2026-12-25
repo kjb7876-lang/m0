@@ -1913,6 +1913,7 @@ jobs:
           node r96/qa/r2380/r2380-cpu-check.cjs
           node r96/qa/r2550/r2550-cpu-check.cjs
           node r96/qa/r2551/r2551-cpu-check.cjs
+          node r96/qa/r2552/r2552-cpu-check.cjs
       - name: R1150 boss enrage (all modes) 1.06x body, all stats +66% (damage, move, attack speed, defense), 0.6% max HP regen per second CPU check
         run: node r96/qa/r1150/r1150-cpu-check.cjs
       - name: R1225 story mode enemies and bosses take half of all damage (fixed, proc, max-HP %), normal-mob instakills kept, samong episode/survival/cinema unchanged CPU check
