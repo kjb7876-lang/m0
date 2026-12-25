@@ -19,8 +19,9 @@ function see(e){if(!e||typeof e!=='object')return null;const t=T();let s=S.get(e
  const o=own(e,t),v=o!==null?o:fin(d)&&d<C.JUMP&&!(e.hitTimer>0)?d/dt:0;
  s.v+=(v-s.v)*(1-Math.exp(-dt/C.TAU));const go=v>C.STEP;if(go===s.on)s.flip=t;else if(t-s.flip>=(go?C.ON:C.OFF)-1e-6){s.on=go;s.flip=t;}return s;}
 const speed=e=>see(e)?.v||0,walking=e=>see(e)?.on===true,rate=e=>Math.max(C.LO,Math.min(C.HI,speed(e)/C.NATURAL));
-/** 지금 피격 동작 대신 걷기를 이을까. 한 번 걷기로 넘긴 피격은 멈춘 뒤에도 다시 꺼내지 않는다 */
-function keep(i,e){if(!i||!e)return false;if(walking(e))i.r2380=i.hitAt;return fin(i.hitAt)&&i.r2380===i.hitAt;}
+/** 지금 피격 동작 대신 걷기를 이을까. 한 번 걷기로 넘긴 피격은 멈춘 뒤에도 다시 꺼내지 않는다.
+ *  tele = 공격 준비·타격 중(어차피 공격 동작이 먼저): 걷기로 넘긴 것이 아니므로 적지 않는다. 적으면 공격이 끝나 설 때 남은 피격 동작이 사라진다 */
+function keep(i,e,tele){if(!i||!e||tele)return false;if(walking(e))i.r2380=i.hitAt;return fin(i.hitAt)&&i.r2380===i.hitAt;}
 /** 동작 무게를 다 정한 뒤 부른다: 걷는 몸에 피격 동작을 옅게 얹는다 */
 function flinch(i,pose,t){const H=i?.actions?.hit;if(pose!=='walk'||i.card||!H?.a||!fin(i.hitAt)||i.r2380!==i.hitAt)return 0;const age=t-i.hitAt;if(!(age>=0&&age<C.FLINCH))return 0;
  const w=C.FLINCH_W*Math.sin(Math.PI*Math.sqrt(age/C.FLINCH));if(!(w>.01))return 0;for(const A of Object.values(i.actions))if(A!==H&&A.a.enabled)A.a.setEffectiveWeight(A.a.weight*(1-w));

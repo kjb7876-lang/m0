@@ -158,7 +158,7 @@ const teleR1403=e=>{try{if(!e||e.state!=='attack')return false;if(e.rangedWindup
 function choosePose(i,e,dead,t){
  if(dead)return 'death';
  const fl=Number(e?.flash)||0;if(fl>0&&fl>i.flash+1e-6&&(window.__STORYWORLD_BOSS_LIFE_R1484__?.retrigger?.(i,t)??true))i.hitAt=t;i.flash=fl;
- if(Number.isFinite(i.hitAt)&&t-i.hitAt<i.actions.hit.clip.duration&&!window.__STORYWORLD_WALK_PACE_R2380__?.keep?.(i,e)&&!teleR1403(e))return 'hit';/* R2380: 걷는 중에 맞으면 걷기를 잇는다 */
+ if(Number.isFinite(i.hitAt)&&t-i.hitAt<i.actions.hit.clip.duration&&!window.__STORYWORLD_WALK_PACE_R2380__?.keep?.(i,e,teleR1403(e))&&!teleR1403(e))return 'hit';/* R2380: 걷는 중에 맞으면 걷기를 잇는다 */
  // R1343: 유리 조각 폭풍 시전 중(envy-glass-r1343 가 e.r1343Cast 를 세움)이면 cast 클립.
  if(e?.r1343Cast&&i.actions.cast)return 'cast';
  if(e?.state==='attack')return 'attack';

@@ -66,6 +66,8 @@ await part('③ 일반 몹 3D',()=>{for(const f of OVER){const s=read(f),a=s.ind
    {const e=E(),i=I();play(e,i,[[0,.6]]);const r=play(e,i,[[0,.5,true]]);ok(count(r,'hit')>=18,t('서서 맞으면 피격 동작'),count(r,'hit'));}
    {const e=E(),i=I();play(e,i,[[1,.6]]);const r=play(e,i,[[1,.5,true,{state:'attack',tele:true}]]);ok(count(r,'attack')===r.length,t('공격 중에 맞아도 공격'));}
    {const e=E(),i=I();ok(w.choosePose(i,e,true,w.time)==='death',t('죽음이 먼저'));}
+   // 걷다가 공격을 시작한 순간 맞고 공격이 끝나 서면, 남은 피격 동작이 예전처럼 나온다(공격 준비 중에 물은 '걷기 잇기'가 그 피격을 지우지 않는다)
+   for(const sec of [.1,.2,.25]){const e=E(),i=I();play(e,i,[[1.2,.6]]);const a=play(e,i,[[0,sec,true,{state:'attack',tele:true}]]);e.tele=false;const r=play(e,i,[[0,.3]]);ok(count(a,'attack')===a.length&&count(r,'hit')>=3,t('공격 중 맞고 '+sec+'초 뒤 공격이 끝나 서면 남은 피격 동작'),[count(a,'attack'),count(r,'hit')]);}
    if(!withPace){const q=w.rateOf(E({speed:1.04}));ok(Math.abs(q-1)<1e-9,t('배속은 예전 값'),q);continue;}
    {const e=E(),i=I();play(e,i,[[1.2,.6]]);const r=play(e,i,[[1.2,.5,true],[1.2,.5,true],[1.2,.5,true]]);ok(count(r,'walk')===r.length,t('걷는 중에 맞아도 걷기를 잇는다'),[count(r,'hit'),r.length]);}
    {const e=E(),i=I();play(e,i,[[0,.6]]);const r=play(e,i,[[0,.1,true],[1.2,.6]]);ok(r[2]==='hit'&&count(r.slice(6+8),'walk')===r.length-14,t('서서 맞고 곧 걸으면 0.13초 안에 걷기로 바뀐다'),r.slice(0,30).join(' '));}
