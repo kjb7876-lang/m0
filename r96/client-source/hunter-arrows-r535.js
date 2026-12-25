@@ -117,7 +117,9 @@ function tickBurns(){const S=TUNE.split,t=T(),n=Math.round(S.burnTime/S.burnEver
  if(b.ticks>=n||!(e.hp>0))burns.delete(e);}}
 
 // ---- 무기 문(헌터 테마): 영웅 뒤 허공에 열린 진홍 문양에서 불화살 줄기가 표적으로 쏟아진다 — 그림만 ------------------
-function aimAng(){try{const L=live();let b=null,d=12;for(const e of L){const q=Math.hypot(e.x-player.x,e.y-player.y);if(q<d){d=q;b=e;}}return b?Math.atan2(b.y-player.y,b.x-player.x):(player.facing??0);}catch(_){return 0;}}
+// R2340: 적이 없으면 엔진이 쏘는 각(storyAim22). 전에 읽던 player.facing 은 아무도 적지 않는 값이라 늘 0 → 어디를 겨눠도 다발이 오른쪽 아래로만 날았다
+function aimAng(){try{const L=live();let b=null,d=12;for(const e of L){const q=Math.hypot(e.x-player.x,e.y-player.y);if(q<d){d=q;b=e;}}return b?Math.atan2(b.y-player.y,b.x-player.x):emptyAng();}catch(_){return 0;}}
+function emptyAng(){const a=typeof storyAim22==='function'?storyAim22():NaN;return Number.isFinite(a)?a:0;}
 function openGate(kind,gid,dur){if(!hunter())return;const t=T(),G=TUNE.gate;
  const a=(()=>{const g=gid!=null?groups.get(gid):null;if(g&&g.lance)return Math.atan2(g.lance.vy,g.lance.vx);return aimAng();})();
  for(let i=gates.length-1;i>=0;i--)if(gates[i].kind===kind&&gates[i].gid==null&&kind==='q')gates.splice(i,1);
@@ -280,5 +282,6 @@ if(!wrapEffect()&&typeof setTimeout==='function'){let n=0;(function arm(){if(wra
 function set(v){on=v!==false;try{localStorage.setItem(KEY,JSON.stringify({on}));}catch(_){}if(!on)reset();return on;}
 window.__STORYWORLD_HUNTER_ARROWS_R535__=Object.freeze({revision:REV,set,on:()=>on,ignite,tuning:TUNE,
  names:Object.freeze({q:'폭풍 추적',w:'불씨 가시',r:'뒤틀린 가시살'}),
+ volleyRows:()=>volleys.slice(),
  inspect:()=>({revision:REV,on,tuning:TUNE,burning:burns.size,groups:groups.size,pendingSplits:splitQ.length,live:mine(),fx:fxList.length,lastBlast:lastBlast&&{...lastBlast},gates:gates.map(g=>({kind:g.kind,n:g.n,closing:g.closing})),volleys:volleys.length,volleyOrigins:[...new Set(volleys.map(v=>v.x0.toFixed(2)+','+v.y0.toFixed(2)))],pops:pops.length,stats:{...stats,sheetDraws:{...stats.sheetDraws}}})});
 })();

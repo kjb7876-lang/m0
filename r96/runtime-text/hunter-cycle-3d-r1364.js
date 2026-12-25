@@ -124,11 +124,11 @@ function place(s,target){const api=window.__STORYWORLD_HUNTER_DRAW_R1336__,a=bod
  s.r1384Native=n;if(s.hit instanceof Set){if(Array.isArray(s.r1384Ghost)){for(const id of s.r1384Ghost)s.hit.delete(id);s.pierce=fin(s.pierce)-s.r1384Ghost.length;}
   const gh=G.ghost.filter(id=>!s.hit.has(id));for(const id of gh)s.hit.add(id);s.pierce=fin(s.pierce)+gh.length;s.r1384Ghost=gh;if(gh.length)stats.ghosted+=gh.length;}
  if(G.k>1)stats.hastened++;
- s.x=s.px=L.x;s.y=s.py=L.y;s.vx=G.vx;s.vy=G.vy;if(Number.isFinite(G.life))s.life=G.life;s.r1364Nock=true;
+ s.x=s.px=L.x;s.y=s.py=L.y;s.vx=G.vx;s.vy=G.vy;if(Number.isFinite(G.life))s.life=G.life;s.r1364Nock=true;window.__STORYWORLD_HERO_AIM_R2340__?.close?.(s,player,target,L.spread);/* R2340: 두 칸 안의 적은 그리는 길만 겨눈 쪽으로 곧게 */
  s.r1384Fly={x0:L.x,y0:L.y,tx:target.x,ty:target.y,h:(O[1]-A[1])/Math.max(.05,typeof zoom==='number'?zoom:1)};stats.moved++;return true;}
 // R1384c 수평 비행(그리기만): 2D 탄은 늘 땅 위 18px 에 그려져 얼굴 높이 시위에서 나간 뒤 표적 발치로 내려가 '활 아래로 떨어지는' 듯 보였다.
 //  출발점(u=0)은 그대로 두고, 표적 쪽으로 간 비율 u 만큼 시위 높이(h)까지 들어 올려 표적 가슴 높이로 곧게 날아가 보이게 한다. 판정·속도·수명은 그대로.
-function flyLift(b,zm){const f=b&&b.r1384Fly;if(!f)return null;const dx=f.tx-f.x0,dy=f.ty-f.y0,D2=dx*dx+dy*dy;if(!(D2>1e-9))return null;
+function flyLift(b,zm){const f=b&&b.r1384Fly;if(!f||b.r2340Near)return null;const dx=f.tx-f.x0,dy=f.ty-f.y0,D2=dx*dx+dy*dy;if(!(D2>1e-9))return null;
  const u=clamp(((b.x-f.x0)*dx+(b.y-f.y0)*dy)/D2,0,1),k=Math.max(0,fin(f.h)-DRAW_LIFT)*Math.max(.05,fin(zm,1)),du=(fin(b.vx)*dx+fin(b.vy)*dy)/D2;
  if(!(k>0)||![u,du].every(Number.isFinite))return null;const g=screenToGround({x:0,y:0},0,-k,typeof TILE==='number'?TILE:64,zm);return{u,k,gx:g.x,gy:g.y,du};}
 function wrapDraw(){try{if(typeof drawProjectile!=='function'||drawProjectile.r1384c)return;const base=drawProjectile;const w=function(b,...a){const L=prefs.on?flyLift(b,typeof zoom==='number'?zoom:1):null;if(!L)return base.call(this,b,...a);

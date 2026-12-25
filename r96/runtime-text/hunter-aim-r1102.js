@@ -36,7 +36,7 @@ function launch(foot,geo,s,target){
   na=Math.atan2(target.y-g.y,target.x-g.x)+spread,dOld=Math.hypot(target.x-s.x,target.y-s.y),dNew=Math.hypot(target.x-g.x,target.y-g.y);
  if(![g.x,g.y,na].every(Number.isFinite))return null;
  const life=Number.isFinite(s.life)?Math.max(.001,s.life+(dNew-dOld)/sp):s.life;
- return{x:g.x,y:g.y,vx:Math.cos(na)*sp,vy:Math.sin(na)*sp,life};}
+ return{x:g.x,y:g.y,vx:Math.cos(na)*sp,vy:Math.sin(na)*sp,life,spread};}
 const T=()=>typeof time==='number'?time:0;
 const solo=()=>{let m=null;try{m=window.__STORYWORLD_COOP_SIM_R62__?.mode?.();}catch(_){}return !m||m==='off';};
 let r425At=-9,r425On=true;const r425=()=>{const t=Date.now();if(t-r425At>1000){r425At=t;try{r425On=window.__STORYWORLD_COMBAT_FLOW_R425__?.inspect?.()?.prefs?.hunter!==false;}catch(_){r425On=true;}}return r425On;};
@@ -57,7 +57,7 @@ function wrapShot(){if(typeof makeShot!=='function'||makeShot.r1102)return;const
     const want=(typeof actorHeight==='function'?fin(actorHeight(),0):0)*standRatio(),k=want/BODY,z=typeof zoom==='number'?zoom:1,lift=clamp(fin(player.visualLiftPx),0,want*.65);
     const L=k>0?launch(player,{side:pending.side,k,lift,zoom:z,TILE:typeof TILE==='number'?TILE:64,half:want*ARROW_HALF},s,pending.target):null;
     if(!L)stats.skipped++;else if(typeof blocked==='function'&&blocked(L.x,L.y,s.radius||.14))stats.blocked++;
-    else{s.x=s.px=L.x;s.y=s.py=L.y;s.vx=L.vx;s.vy=L.vy;if(Number.isFinite(L.life))s.life=L.life;s.r1102Bow=pending.side;stats.moved++;}}}catch(e){fail(e);}return s;};
+    else{s.x=s.px=L.x;s.y=s.py=L.y;s.vx=L.vx;s.vy=L.vy;if(Number.isFinite(L.life))s.life=L.life;s.r1102Bow=pending.side;window.__STORYWORLD_HERO_AIM_R2340__?.close?.(s,player,pending.target,L.spread);stats.moved++;}}}catch(e){fail(e);}return s;};
  w.r1102=true;makeShot=w;}
 // R425 가 휘두르기를 시작할 때 묻는다: 이 몸이 방금(0.6초 안) 쏜 쪽
 function side(){try{const b=bodies.get(player);return b&&T()-b.at>=-1e-6&&T()-b.at<.6?b.side:null;}catch(_){return null;}}

@@ -10,6 +10,7 @@
 //  ② 기술 탄의 시작 자리: 엔진은 기술 탄을 옛 2D 그림의 총구 자리나 발밑에서 낸다 → 3D 몸에서는 헌터 Q 가 머리 위, W·R 가 허리,
 //     네온 Q(빈 공격)·윤서하 Q 가 머리 위에서 나갔다. 고침: 판정(자리·속도·수명·피해)은 그대로 두고 그리는 자리만
 //     헌터는 활시위, 나머지는 겨눈 쪽 손에서 시작해 짧은 거리 안에 제 길로 이어지게 옮긴다.
+//  ③ 두 칸 안의 적에게 쏜 기본 화살이 거꾸로·옆으로 그려지던 것: 그리는 길만 활시위에서 겨눈 쪽으로 곧게(close).
 //  기본 공격 화살은 활 순환(R1364)·2D 조준(R1102)이 맡고, 둘 다 적이 없을 때도 겨눈 쪽에 가상의 표적을 세우도록 고쳤다.
 //  끄기: localStorage['storyworld.r2340.heroAim']='{"on":false}'. 점검: window.__STORYWORLD_HERO_AIM_R2340__.inspect()
 (()=>{'use strict';
@@ -46,7 +47,7 @@ if(typeof tick==='function'){const base=tick,w=function(...a){const r=base.apply
  for(const k of Object.keys(base))try{w[k]=base[k];}catch(_){}tick=w;}
 
 // ── ② 기술 탄이 나가 보이는 자리(그리기만) ──
-const LIFT=18,RISE=.16/* 총구 보정 탄은 처음 이만큼(초) 동안 띄움이 0 에서 18 로 오른다(play-r111 shotDraw) */,NEAR=.6,LATE=.25,JOIN=3,HAND=Object.freeze(['neon','seoha']),HALF=Object.freeze({storm:.98,bolt:.74,lance:1.365});/* 그려지는 화살의 반 길이: storm·bolt 는 엔진 탄 크기(18·scale)의, lance 는 한 칸의 배수(실측) */
+const LIFT=18,RISE=.16/* 총구 보정 탄은 처음 이만큼(초) 동안 띄움이 0 에서 18 로 오른다(play-r111 shotDraw) */,NEAR=.6,LATE=.25,JOIN=3,CLOSE=2/* 칸 */,HAND=Object.freeze(['neon','seoha']),HALF=Object.freeze({storm:.98,bolt:.74,lance:1.365});/* 그려지는 화살의 반 길이: storm·bolt 는 엔진 탄 크기(18·scale)의, lance 는 한 칸의 배수(실측) */
 // 순수: 화면 어긋남(px, zoom 1) → 땅 좌표. 엔진 project(x,y)=((x−y)·TILE·zoom,(x+y)·TILE·.5·zoom) 의 역
 const toGround=(ox,oy,tile)=>{const a=ox/tile,b=oy/(tile*.5);return{x:(a+b)/2,y:(b-a)/2};};
 // 순수: 시작 자리(발밑에서 px)·탄의 처음 땅 자리(발밑에서 칸)·탄 가운데가 앞서는 길이 → 처음 장면에 더할 땅 어긋남
@@ -79,8 +80,13 @@ function anchorShot(s,b){const p=s.p,age=Number(b.age)||0,tall=G(()=>actorHeight
  const anchor=s.bow?bowString():castingHand(dir,tall),half=s.bow?z*(b.r535==='lance'?tile*HALF.lance:18*(fin(b.scale)?b.scale:1)*(HALF[b.r535]||HALF.bolt)):0,t=b.aimPoint27,d=t&&fin(t.x+t.y)?Math.hypot(t.x-b.x,t.y-b.y):JOIN;
  const f=anchor&&settle(anchor,{x:b.x-p.x,y:b.y-p.y},dir,half,tile,z,s.muzzle?LIFT*Math.min(1,age/RISE):LIFT,Math.max(1,Math.min(JOIN,d)));if(!f)return false;
  s.set=true;s.x=b.x;s.y=b.y;s.gx=f.g.x;s.gy=f.g.y;s.join=f.join;stats.shots++;return true;}
+// 가까운 적에게 쏜 기본 화살(R1102·R1364 가 놓은 뒤 부른다): 활시위는 키 높이라 땅 자리로는 영웅 뒤 한 칸쯤이고 화살 길이도 있어,
+//  표적이 두 칸보다 가까우면 표적을 향한 그리기 길이 옆이나 뒤로 꺾여 화살이 거꾸로 보인다 → 판정은 그대로 두고, 놓은 자리에서 겨눈 쪽으로 곧게 그린다
+function close(s,foot,target,spread=0){if(!s)return false;s.r2340Near=null;const dx=target?.x-foot?.x,dy=target?.y-foot?.y,d=Math.hypot(dx,dy);if(!prefs.on||!(d>1e-6&&d<CLOSE))return false;
+ const a=Math.atan2(dy,dx)+(fin(spread)?spread:0);s.r2340Near={x:s.x,y:s.y,cx:Math.cos(a),cy:Math.sin(a)};return true;}
 // 이 탄을 지금 얼마나 옮겨 그리나(칸): {x,y,vx,vy} 또는 null
-function shift(b){let s=starts.get(b);
+function shift(b){const n=b.r2340Near;if(n){const go=Math.hypot(b.x-n.x,b.y-n.y),sp=Math.hypot(b.vx,b.vy);return{x:n.x+n.cx*go-b.x,y:n.y+n.cy*go-b.y,vx:n.cx*sp-b.vx,vy:n.cy*sp-b.vy};}
+ let s=starts.get(b);
  if(!s&&b.r535==='lance'&&!lances.has(b)){lances.add(b);mark(b);s=starts.get(b);}/* R 가시살은 R535 가 안에서 만들고 null 을 돌려줘 makeShot 덧댐이 못 본다 → 처음 그릴 때 고른다 */
  if(!s)return null;if(!s.set&&!anchorShot(s,b)){starts.delete(b);return null;}
  const k=blend(Math.hypot(b.x-s.x,b.y-s.y),s.join);if(!(k>0)){starts.delete(b);return null;}
@@ -92,7 +98,7 @@ function install(){
   for(const k of Object.keys(base))try{w[k]=base[k];}catch(_){}w.r2340=true;drawProjectile=w;}
  if(typeof tick==='function'&&!tick.r2340){const base=tick,w=function(...a){mainBody=hero()||mainBody;return base.apply(this,a);};for(const k of Object.keys(base))try{w[k]=base[k];}catch(_){}w.r2340=true;tick=w;}}
 if(typeof document!=='undefined'&&document.readyState==='complete')install();else if(typeof addEventListener==='function')addEventListener('load',()=>{try{install();}catch(e){fail(e);}},{once:true});
-window.__STORYWORLD_HERO_AIM_R2340__=Object.freeze({revision:REV,HAND,on:()=>prefs.on,shift,install,
+window.__STORYWORLD_HERO_AIM_R2340__=Object.freeze({revision:REV,HAND,on:()=>prefs.on,shift,close,install,
  set:v=>{prefs.on=typeof v==='boolean'?v:v?.on!==false;try{localStorage.setItem(KEY,JSON.stringify(prefs));}catch(_){}return{...prefs};},
  angle:()=>{const p=hero(),m=p&&memory.get(p);return m?m.a:null;},pure:Object.freeze({toGround,lead,blend}),
  inspect:()=>({revision:REV,prefs:{...prefs},stats:{...stats},lastError})});

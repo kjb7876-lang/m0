@@ -33,6 +33,18 @@ for(const [name,file,is3d,half] of [['2D 조준(R1102)','hunter-aim-r1102.js',fa
  const none=shoot(EIGHT[1],null,false);ok(!!none&&none.fired===0&&!none.s,`① ${name}: 누르지 않은 자동 공격은 적이 없으면 그대로 쏘지 않는다(회귀)`);
  const odd=shoot(NaN,null);ok(!!odd&&(!odd.s||!is3d||odd.sb.projectiles.length===1),`① ${name}: 겨눈 각을 모르면(NaN) 엔진 자리 그대로, 오류 없음(경계)`);}
 
+// ①-2 가까운 적(화살 길이보다 가까움): 그려지는 화살이 활시위에서 겨눈 쪽으로 나간다. 판정(자리·속도)은 이 고침이 켜졌는지와 상관없이 같다
+{const run=(file,is3d,a,d,on)=>{const sb=world();if(is3d)give3d(sb);load(sb,file);load(sb,'hero-aim-r2340.js');sb.__STORYWORLD_HERO_AIM_R2340__.set(on);sb.aimed=a;sb.foe={id:'e',x:10+Math.cos(a)*d,y:10+Math.sin(a)*d,hp:9,radius:.4};
+  if(is3d)sb.__STORYWORLD_HUNTER_CYCLE_R1364__.state();sb.basicAttack(true);if(is3d)sb.__STORYWORLD_HUNTER_CYCLE_R1364__.flush();const s=sb.projectiles[0];return s&&{sb,s};};
+ const H=TALL*.98*.25,scr=(x,y)=>{const v=pj(x,y);return Math.atan2(v.y,v.x);};
+ for(const [name,file,is3d] of [['2D 조준(R1102)','hunter-aim-r1102.js',false],['3D 활 순환(R1364)','hunter-cycle-3d-r1364.js',true]]){const bad=[],turn=[],rule=[];
+  for(const d of [.25,.5,.75,1,1.5,3])for(let i=0;i<8;i++){const a=EIGHT[i],N=run(file,is3d,a,d,true),O=run(file,is3d,a,d,false),F=run(file,is3d,a,6,true);if(!N||!O||!F){bad.push([d,i*45,'안 나감']);continue;}
+   const g=k=>JSON.stringify([k.s.x,k.s.y,k.s.vx,k.s.vy,k.s.life,k.s.pierce]);if(g(N)!==g(O))rule.push([d,i*45]);
+   F.sb.drawProjectile(F.s);const from=is3d?STRING:tail(F.sb.seen,{x:10,y:10},H);
+   for(let n=0;n<3;n++){N.s.x+=n?N.s.vx/60:0;N.s.y+=n?N.s.vy/60:0;N.s.age=n/60;N.sb.drawProjectile(N.s);const q=N.sb.seen,t=tail(q,{x:10,y:10},H),go=n/60*Math.hypot(...Object.values(pj(N.s.vx,N.s.vy)));
+    const gap=Math.hypot(t.x-from.x,t.y-from.y);if(!n&&gap/TALL>.12)bad.push([d,i*45,+(gap/TALL).toFixed(2)]);const off=D(scr(q.vx,q.vy),scr(Math.cos(a),Math.sin(a)));if(d<=1&&off>12)turn.push([d,i*45,n,Math.round(off)]);if(n&&!(gap>0)&&go>0)bad.push([d,i*45,'멈춤']);}}
+  ok(!bad.length,`① ${name}: 적이 .25~3칸에 있어도 화살 꼬리가 활시위에서 나간다(영웅 키의 .12배 안)`,bad);ok(!turn.length,`① ${name}: 한 칸 안의 적에게도 화살 촉이 겨눈 쪽을 본다(12도 안)`,turn);ok(!rule.length,`① ${name}: 판정 자리·속도·수명은 그대로다(회귀)`,rule);}}
+
 // ② 3D 몸의 방향(R1314)
 {const mk=(aim,over={})=>{const g={name:'r1305-hunter-3d-shared',visible:true,position:{x:10,y:0,z:10},rotation:{y:0},updateMatrixWorld(){}},scene={children:[g],onBeforeRender:null};let raf=null;const sb=world({requestAnimationFrame:f=>{raf=f;},...over});sb.aimed=aim;sb.player={x:10,y:10,hero:'hunter',moving:false,moveVX150:0,moveVY150:0,attackAnim:0,direction:facing(Math.cos(aim),Math.sin(aim)),hp:9};
    sb.__STORYWORLD_PHASE1__={controller:{state:{three:{scene,T:{}}}}};sb.__STORYWORLD_HWANDO3D_R1302__={on:()=>true};load(sb,'face-3d-r1314.js');raf&&raf();
