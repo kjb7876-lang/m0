@@ -1511,6 +1511,10 @@ jobs:
           # R1611 every 3D hero kneels, falls forward and stays lying: nothing under the ground, weapon at hand, cloth and long hair asleep, a soft shade on the floor
           echo gunner seoha neon michaela lauren hunter persona slayer ego | tr ' ' '\n' | xargs -P 4 -I{} node r96/qa/r1611/r1611-cpu-check.cjs {}
           echo slayer seoha neon michaela lauren hunter persona gunner ego overlay | tr ' ' '\n' | xargs -P 4 -I{} node r96/qa/r1611/r1611-rest-check.cjs {}
+          node r96/qa/r1612/r1612-flap-cpu-check.cjs
+          node r96/qa/r1612/r1612-ego-r-cpu-check.cjs
+          node r96/qa/r1612/r1612-ego-sword-cpu-check.cjs
+          node r96/qa/r1612/r1612-gunner-lie-cpu-check.cjs
           node r96/qa/r1607/r1607-body-pick-cpu-check.cjs
           node r96/qa/r1607/r1607-hand-light-cpu-check.cjs
           node r96/qa/r1607/r1607-front-cape-cpu-check.cjs

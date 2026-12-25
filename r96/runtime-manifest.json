@@ -35644,18 +35644,18 @@
     },
     {
       "path": "assets/r1600/ego-3d.glb",
-      "bytes": 1496192,
-      "sha256": "5feba932cdc8b9d8edc6cd15671555e1c410e63df66d4b1c52d804d08258a5dd"
+      "bytes": 1522280,
+      "sha256": "49e49c45207e4146a8332777935620d2b590322fb64fab7d19fcdf92a8fc51e9"
     },
     {
       "path": "assets/r1600/ego-motion.bin",
       "bytes": 271956,
-      "sha256": "f857f09ca95d3e11b98af8ed66e8818136768b4e9428a0c7d66a70132f4ab407"
+      "sha256": "972da825323a211c91371d19e691649674f22345b8eb2467cf66d0da28dd78d5"
     },
     {
       "path": "assets/r1600/gunner-3d.glb",
-      "bytes": 1248096,
-      "sha256": "62d6425e261a31c63a744b58a9958c779f157ad62a0bfe9b005157a8869ad9e6"
+      "bytes": 1246748,
+      "sha256": "92c22832c8d6cffcfef83dbdaba8695d62187c8ad4cf76139a25aac6351a8f3c"
     },
     {
       "path": "assets/r1600/gunner-flash.webp",
@@ -35709,8 +35709,8 @@
     },
     {
       "path": "assets/r1600/persona-3d.glb",
-      "bytes": 1135720,
-      "sha256": "1758e903860322d80306749f7b208842a4e4e254eba00b842ae16d5c04e67049"
+      "bytes": 1083056,
+      "sha256": "fa38e4e2c8bec53a21d64eb78c10c6a6034d258a6a36c504ca3721a8d8795160"
     },
     {
       "path": "assets/r1600/persona-motion.bin",
@@ -97129,8 +97129,8 @@
     },
     {
       "path": "hero-look-r1600.js",
-      "bytes": 66902,
-      "sha256": "5663408552f6a1d7071b0f20f7044f793c95f7ba81d408d0bc70a6fc4db38cc3"
+      "bytes": 67494,
+      "sha256": "b9250a78914ef9a9d9a5d837108dcd200e2a66146ad440b037bb74bb9635e687"
     },
     {
       "path": "hero-motion-r1600.js",
@@ -97164,8 +97164,8 @@
     },
     {
       "path": "hero-rig-r1600.js",
-      "bytes": 124267,
-      "sha256": "8948dbb22592be38c94f35bc5e3ade2c270642bc4db01c806ed928b811677161"
+      "bytes": 127755,
+      "sha256": "015afb97dfff9c9b11eaba45bae53ed6111cbd0763642c9563effc4f46204f1e"
     },
     {
       "path": "hero-row-r1106.js",
@@ -99834,7 +99834,7 @@
     }
   ],
   "fileCount": 19966,
-  "totalBytes": 2809246830,
+  "totalBytes": 2809222986,
   "webHTMLSha256": "1d36892645111d30f15048712932f9aacd3b17a3c07c33c2a984a2df1216d9f1",
   "largest": [
     {
