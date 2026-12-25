@@ -86,6 +86,7 @@ ${H} #r2300Lv.x-3{font-size:13px}
 /* ── 보스 띠 ── */
 ${PC} header #bossbar{flex:0 1 clamp(240px,34vw,560px)!important;padding:1px 8px 2px!important}
 ${H} #bossbar #bossTitle{font-size:15px!important;line-height:17px!important;margin:0 0 2px!important;padding:0 40px;color:#f3e6ca!important;text-shadow:0 1px 3px #000}
+${H} #bossbar :is(#bossHPNumbersR66,#bossSpell){font-family:${SER}!important;font-weight:700!important;font-variant-numeric:lining-nums tabular-nums}
 ${H} #bossbar .bar{position:relative;height:10px!important;border:0!important;background:#140b0b!important;-webkit-mask:${url('bar.webp')} center/100% 140% no-repeat;mask:${url('bar.webp')} center/100% 140% no-repeat}
 ${H} #bossbar #bossHP{position:relative;z-index:1;background:linear-gradient(#e0574a,#a8262b 45%,#6a1218)!important}
 ${H} #bossbar .r2300Lag{position:absolute;left:0;top:0;bottom:0;width:100%;transform-origin:0 50%;transform:scaleX(var(--l,1));background:#f3d3a0;transition:transform .5s ease .35s}
@@ -94,6 +95,8 @@ ${H} #bossbar::after{content:attr(data-pct);position:absolute;right:12px;top:3px
 ${MO} #bossbar{padding:3px 8px 5px!important}${MO} #bossbar #bossSpell{display:none}
 ${MO} #bossbar::after{top:auto;bottom:4px;right:16px;font-size:12px;line-height:12px;color:#fff1dc;-webkit-text-stroke:3px #2a0a0a;paint-order:stroke fill}
 ${MO} #bossbar #bossTitle{font-size:14px!important;letter-spacing:-.03em!important;padding:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* 휴대폰에서 게임을 시작하기 전: 창 뒤에 숨은 PC 아래 띠가 쪽을 옆으로 넓혀 시작 단추를 화면 밖으로 밀던 것 */
+${H} body.mobile-modal-r63:not(.mobile-live-r63) footer{overflow:hidden!important;max-width:100%!important;min-width:0!important}
 /* R1285: 작은 가로 화면에서 페르소나가 위 패널 밑으로 들어가지 않게 더 얇게 */
 ${TI} #bossbar{padding:1px 8px 2px!important}${TI} #bossbar #bossTitle{line-height:14px!important;margin:0!important}${TI} #bossbar .bar{height:8px!important}${TI} #bossbar::after{bottom:0}
 /* ── 나침반·알림 ── */
@@ -115,8 +118,8 @@ ${MO} #touchActionsR100 button.cd span{opacity:0}
 ${MO} #touchActionsR100 button span{font-family:${SER}!important;font-size:12px!important;font-weight:800!important;bottom:-1px!important;color:#f6ead0;-webkit-text-stroke:3px #0b0706;paint-order:stroke fill}
 /* ── 무한의 탑 완전 3D: 글자뿐이던 칸 → 같은 붓 테와 그림 ── */
 ${T3} .slots span{--d:52px;--c:${GOLD};flex:0 0 58px!important;width:58px;height:68px;padding:0!important;font-size:11px!important;line-height:14px!important;border:0!important;overflow:visible!important;${GHOST};background:${url('disc.webp')} 50% 0/var(--d) var(--d) no-repeat!important}
-${T3} .slots span::after{content:attr(data-n);position:absolute;left:-4px;right:-4px;bottom:0;font:700 11px/12px ${SER};text-align:center;color:#cfc0a0;${INK_('#cfc0a0')};text-shadow:0 1px 2px #000}
-${T3} .slots span::before{content:attr(data-k);position:absolute;left:50%;top:41px;transform:translateX(-50%);z-index:4;min-width:18px;height:16px;padding:0 4px;box-sizing:border-box;white-space:nowrap;${TAG};${INK_('#1d1613')}}
+${T3} .slots span::after{content:attr(data-n);position:absolute;left:-4px;right:-4px;bottom:-2px;height:12px;font:700 11px/12px ${SER};text-align:center;color:#cfc0a0;${INK_('#cfc0a0')};text-shadow:0 1px 2px #000}
+${T3} .slots span::before{content:attr(data-k);position:absolute;left:50%;top:39px;transform:translateX(-50%);z-index:4;min-width:18px;height:16px;padding:0 4px;box-sizing:border-box;white-space:nowrap;${TAG};${INK_('#1d1613')}}
 ${T3} .slots img{position:absolute;left:8px;top:5px;width:42px;height:42px;object-fit:contain;border-radius:50%;filter:brightness(1.28)}
 ${T3} .slots .r2300Ring{position:absolute;left:1px;top:-2px;width:56px;height:56px;background:var(--c);${RING};z-index:2}
 ${T3} .slots .r2300Num{position:absolute;left:0;right:0;top:0;height:var(--d);z-index:3;text-align:center}
