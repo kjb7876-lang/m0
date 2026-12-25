@@ -96504,8 +96504,8 @@
     },
     {
       "path": "slayer-waves-r1812.js",
-      "bytes": 28425,
-      "sha256": "a4e9dcd778aa810e6df7f6c69a8340eb94d792b74bfdcf5a6f24fff581835934"
+      "bytes": 29088,
+      "sha256": "057da46b50d33c08b36e1453faae9fc810e5c54c69037240e5932d05b6a378ac"
     },
     {
       "path": "sloth-throw-r1258.js",
@@ -96874,8 +96874,8 @@
     },
     {
       "path": "tower-slayer-r1813.js",
-      "bytes": 18660,
-      "sha256": "637f75a3ce6249b79eda8a10f753c65deb8cb85fdd60f4f1f520bff4e73f78df"
+      "bytes": 19031,
+      "sha256": "2c9f4f5a841b5ce358284c82b8f4afd28ea679cc86d2e8d07940754b7592b643"
     },
     {
       "path": "tower-summon-r1489.js",
@@ -97159,7 +97159,7 @@
     }
   ],
   "fileCount": 19431,
-  "totalBytes": 2647256224,
+  "totalBytes": 2647257258,
   "webHTMLSha256": "17335d9322aa865b73bc8d00bcb90707369918f58ae0953dbea9ca31cbd17941",
   "largest": [
     {
