@@ -2,15 +2,9 @@
 import sys,json,os,glob,re,importlib
 import numpy as np
 from PIL import Image,ImageDraw,ImageFilter
-<<<<<<< /tmp/tmpxt8x6xod
-sys.path.insert(0,'/tmp/wc/sets');sys.path.insert(0,'/tmp/wc/bl')
+sys.path.insert(0,'/tmp/w/sets');sys.path.insert(0,'/tmp/w/bl')
 from setkit import *;from pack import pack,cordfade
-FIN='/tmp/wc/bl/fin';OUT='/tmp/wc/bl/atlas';URL='assets/r1620/atlas';DEV='/tmp/wc/dev'
-=======
-sys.path.insert(0,'/tmp/wd/sets');sys.path.insert(0,'/tmp/wd/bl')
-from setkit import *;from pack import pack,cordfade
-FIN='/tmp/wd/bl/fin';OUT='/tmp/wd/bl/atlas';URL='assets/r1620/atlas';DEV='/tmp/wd/dev'
->>>>>>> /tmp/tmpzk67trow
+FIN='/tmp/w/bl/fin';OUT='/tmp/w/bl/atlas';URL='assets/r1620/atlas';DEV='/tmp/w/dev'
 def tab(name):
     r=[]
     for f in sorted(glob.glob(f'{FIN}/{name}_[0-9]*.json'),key=lambda p:int(re.findall(r'_(\d+)\.json',p)[0])):
@@ -26,26 +20,16 @@ HANG={r'rb_hang_(work|shade|opal)':.6,r'rb_hang_fluor':.52,r'rb_hang_knives':.30
 def chests(h=(54,74)):
     """보물상자 낱장 두 개(사몽 모든 구역): 게임이 투명한 둘레를 잘라 쓰므로 딱 맞게 자르고, 두 장의 몸통 크기가 같게 높이를 정한다"""
     import numpy as np;from PIL import Image
-<<<<<<< /tmp/tmpxt8x6xod
-    os.makedirs('/tmp/wc/bl/prop',exist_ok=True);o={};k=None
+    os.makedirs('/tmp/w/bl/prop',exist_ok=True);o={};k=None
     for n in('closed','open'):
-        im=Image.open(f'{FIN}/g_chest_{n}.png').convert('RGBA');im=im.crop(im.getchannel('A').point(lambda v:255 if v>8 else 0).getbbox());m=json.load(open(f'{FIN}/g_chest_{n}.json'));k=k or h[0]/im.size[1];p=f'/tmp/wc/bl/prop/chest-{n}.webp';im.save(p,quality=92,method=6,alpha_quality=100);o[n]=[f'assets/r1620/prop/chest-{n}.webp',round(im.size[1]*k,1)]
-=======
-    os.makedirs('/tmp/wd/bl/prop',exist_ok=True);o={};k=None
-    for n in('closed','open'):
-        im=Image.open(f'{FIN}/g_chest_{n}.png').convert('RGBA');im=im.crop(im.getchannel('A').point(lambda v:255 if v>8 else 0).getbbox());m=json.load(open(f'{FIN}/g_chest_{n}.json'));k=k or h[0]/im.size[1];p=f'/tmp/wd/bl/prop/chest-{n}.webp';im.save(p,quality=92,method=6,alpha_quality=100);o[n]=[f'assets/r1620/prop/chest-{n}.webp',round(im.size[1]*k,1)]
->>>>>>> /tmp/tmpzk67trow
+        im=Image.open(f'{FIN}/g_chest_{n}.png').convert('RGBA');im=im.crop(im.getchannel('A').point(lambda v:255 if v>8 else 0).getbbox());m=json.load(open(f'{FIN}/g_chest_{n}.json'));k=k or h[0]/im.size[1];p=f'/tmp/w/bl/prop/chest-{n}.webp';im.save(p,quality=92,method=6,alpha_quality=100);o[n]=[f'assets/r1620/prop/chest-{n}.webp',round(im.size[1]*k,1)]
     return o
 def clues():
     """단서 받침 네 가지(사몽 모든 구역): 딱 맞게 자르고, 그린 배율 그대로의 높이"""
     from PIL import Image
     o={}
     for n in('wood','steel','stone','rock','back','next','lamp','save'):
-<<<<<<< /tmp/tmpxt8x6xod
-        im=Image.open(f'{FIN}/g_clue_{n}.png').convert('RGBA');im=im.crop(im.getchannel('A').point(lambda v:255 if v>8 else 0).getbbox());k=json.load(open(f'{FIN}/g_clue_{n}.json'))['k'];im.save(f'/tmp/wc/bl/prop/clue-{n}.webp',quality=92,method=6,alpha_quality=100);o[n]=[f'assets/r1620/prop/clue-{n}.webp',round(im.size[1]/k,1)]
-=======
-        im=Image.open(f'{FIN}/g_clue_{n}.png').convert('RGBA');im=im.crop(im.getchannel('A').point(lambda v:255 if v>8 else 0).getbbox());k=json.load(open(f'{FIN}/g_clue_{n}.json'))['k'];im.save(f'/tmp/wd/bl/prop/clue-{n}.webp',quality=92,method=6,alpha_quality=100);o[n]=[f'assets/r1620/prop/clue-{n}.webp',round(im.size[1]/k,1)]
->>>>>>> /tmp/tmpzk67trow
+        im=Image.open(f'{FIN}/g_clue_{n}.png').convert('RGBA');im=im.crop(im.getchannel('A').point(lambda v:255 if v>8 else 0).getbbox());k=json.load(open(f'{FIN}/g_clue_{n}.json'))['k'];im.save(f'/tmp/w/bl/prop/clue-{n}.webp',quality=92,method=6,alpha_quality=100);o[n]=[f'assets/r1620/prop/clue-{n}.webp',round(im.size[1]/k,1)]
     return o
 def small(k,q=.62):
     m=json.load(open(f'{FIN}/{k}.json'));x0,x1,y0,y1=m['lo'][0],m['hi'][0],-m['hi'][1],-m['lo'][1];cx,cy,w,h=(x0+x1)/2,(y0+y1)/2,(x1-x0)/2*q,(y1-y0)/2*q
@@ -168,26 +152,15 @@ if __name__=='__main__':
     want=sys.argv[1:];known={};books=[]   # 인자 = 만들 모듈 이름들(없으면 모두)
     for i,(file,mod) in enumerate(BOOK):
         if want and mod not in want:                              # 만들지 않는 꾸러미의 조형물도 이름은 안다(다른 꾸러미가 빌려 쓴다)
-<<<<<<< /tmp/tmpxt8x6xod
-            if os.path.exists(f'/tmp/wc/sets/.pack-{mod}.json'):
-                for p in json.load(open(f'/tmp/wc/sets/.pack-{mod}.json'))['pack'].values(): known.update({k:p for k in p['art']})
+            if os.path.exists(f'/tmp/w/sets/.pack-{mod}.json'):
+                for p in json.load(open(f'/tmp/w/sets/.pack-{mod}.json'))['pack'].values(): known.update({k:p for k in p['art']})
             continue
-        if not os.path.exists(f'/tmp/wc/sets/{mod}.py'):continue
-=======
-            if os.path.exists(f'/tmp/wd/sets/.pack-{mod}.json'):
-                for p in json.load(open(f'/tmp/wd/sets/.pack-{mod}.json'))['pack'].values(): known.update({k:p for k in p['art']})
-            continue
-        if not os.path.exists(f'/tmp/wd/sets/{mod}.py'):continue
->>>>>>> /tmp/tmpzk67trow
+        if not os.path.exists(f'/tmp/w/sets/{mod}.py'):continue
         M=importlib.import_module(mod);zones=M.zones(tab);rules=M.PACK;looks={z.look:(lk(*v[:3],**(v[3] if len(v)>3 else {}))) if isinstance(v,tuple) else lk(v) for z in zones for v in [M.LOOK[z.id]]}
         used=sorted({k for z in zones for q in z.d['props'] for k in(q[0],*([q[3]['alt']] if len(q)>3 and 'alt' in q[3] else []),*(q[3].get('seq',[]) if len(q)>3 else []))}-set(known));groups={}
         for k in used:
             n=packof(k,file,rules);assert n,(k,'묶음 규칙이 없다');groups.setdefault(n,[]).append(k)
-<<<<<<< /tmp/tmpxt8x6xod
-        cache=f'/tmp/wc/sets/.pack-{mod}.json';sig={n:[(k,os.path.getmtime(f'{FIN}/{k}.png')) for k in ks] for n,ks in groups.items()};old=json.load(open(cache)) if os.path.exists(cache) else {};packs=[]
-=======
-        cache=f'/tmp/wd/sets/.pack-{mod}.json';sig={n:[(k,os.path.getmtime(f'{FIN}/{k}.png')) for k in ks] for n,ks in groups.items()};old=json.load(open(cache)) if os.path.exists(cache) else {};packs=[]
->>>>>>> /tmp/tmpzk67trow
+        cache=f'/tmp/w/sets/.pack-{mod}.json';sig={n:[(k,os.path.getmtime(f'{FIN}/{k}.png')) for k in ks] for n,ks in groups.items()};old=json.load(open(cache)) if os.path.exists(cache) else {};packs=[]
         for n,ks in sorted(groups.items()):
             if old.get('sig',{}).get(n)==json.loads(json.dumps(sig[n])) and os.path.exists(f'{OUT}/{n}.webp'):packs.append(old['pack'][n]);continue
             packs.append(pack(n,ks,2,OUT,URL,q=90,post=posts(ks),foot={k:[] for k in ks if re.match(NOFOOT,k)}|{k:small(k) for k in ks if re.match(ROUND,k)}|{k:FOOT[k] for k in ks if k in FOOT}))

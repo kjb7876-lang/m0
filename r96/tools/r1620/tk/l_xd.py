@@ -113,6 +113,6 @@ if __name__=='__main__':
     def job(k):
         from PIL import Image,ImageEnhance as IE
         try:
-            look(k,*LOOKS[k]());f=f'/tmp/wc/bl/tiles/{k}.webp';im=Image.open(f).convert('RGB');a,b=POP[k];w,h=im.size;im.paste(IE.Color(im.crop((0,0,w//2,h))).enhance(a),(0,0));im.paste(IE.Color(im.crop((w//2,0,w,h))).enhance(b),(w//2,0));im.save(f,quality=90,method=6);print(k,'ok',flush=True)
+            look(k,*LOOKS[k]());f=f'/tmp/w/bl/tiles/{k}.webp';im=Image.open(f).convert('RGB');a,b=POP[k];w,h=im.size;im.paste(IE.Color(im.crop((0,0,w//2,h))).enhance(a),(0,0));im.paste(IE.Color(im.crop((w//2,0,w,h))).enhance(b),(w//2,0));im.save(f,quality=90,method=6);print(k,'ok',flush=True)
         except Exception as e: import traceback;traceback.print_exc()
     with mp.get_context('fork').Pool(2) as p: p.map(job,want,1)

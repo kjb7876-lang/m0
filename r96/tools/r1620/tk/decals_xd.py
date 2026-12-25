@@ -3,7 +3,7 @@ import sys
 from decals_xb import *
 from decals_xb import _uv,_aa,_im,_grid,_sole
 from PIL import ImageFont
-FONT='/tmp/wc/bl/font.ttf'
+FONT='/tmp/w/bl/font.ttf'
 def footring(W=27,name='xd_footring'):
     """수련하는 발이 끝없이 돌며 판 원: 두 줄로 파인 고랑, 비빈 반달 자국들, 안쪽은 다져져 밝다"""
     w,h,x,y=_grid(W,W);u,v=x-W/2,y-W/2;q=np.hypot(u,v);t=np.arctan2(v,u);n=noise(w,h,60,3);n2=noise(w,h,150,4);n3=noise(w,h,16,5);r=np.random.RandomState(6)

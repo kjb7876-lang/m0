@@ -2,7 +2,7 @@
 import sys,json,numpy as np
 from PIL import Image
 for n in sys.argv[1:]:
-    f=f'/tmp/wd/bl/fin/{n}';j=json.load(open(f+'.json'))
+    f=f'/tmp/w/bl/fin/{n}';j=json.load(open(f+'.json'))
     if j.get('soft'): continue
     a=np.asarray(Image.open(f+'.png').convert('RGBA')).astype('f4');b=np.pad(a,((1,1),(1,1),(0,0)),'edge')
     for s in(np.s_[0,:,3],np.s_[-1,:,3],np.s_[:,0,3],np.s_[:,-1,3]): b[s]*=.38
