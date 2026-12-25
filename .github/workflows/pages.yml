@@ -1475,6 +1475,21 @@ jobs:
           node r96/qa/r2046/r2046-cpu-check.cjs
           node r96/qa/r1941/r1941-cpu-check.cjs
           node r96/qa/r1942/r1942-cpu-check.cjs
+          node r96/qa/r1794/r1794-cpu-check.cjs
+          node r96/qa/r1797/r1797-cpu-check.cjs
+          node r96/qa/r1798/r1798-cpu-check.cjs
+          node r96/qa/r1800/r1800-cpu-check.cjs
+          node r96/qa/r1969/r1969-cpu-check.cjs
+          node r96/qa/r1972/r1972-cpu-check.cjs
+          node r96/qa/r1977/r1977-cpu-check.cjs
+          node r96/qa/r1978/r1978-cpu-check.cjs
+          node r96/qa/r2026/r2026-cpu-check.cjs
+          node r96/qa/r2022/r2022-cpu-check.cjs
+          node r96/qa/r2049/r2049-cpu-check.cjs
+          node r96/qa/r2048/r2048-cpu-check.cjs
+          node r96/qa/r2047/r2047-cpu-check.cjs
+          node r96/qa/r2045/r2045-cpu-check.cjs
+          node r96/qa/r2043/r2043-cpu-check.cjs
       - name: R1452 mob name-mismatched new 2D art CPU check
         run: node r96/qa/r1452/r1452-cpu-check.cjs
       - name: R1452 batch-1 Dots dedicated 2D art by mob name (black pillar spellcaster, glass wraith, clockwork scavenger, samong bomb-memory hound) CPU check

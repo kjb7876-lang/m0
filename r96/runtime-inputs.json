@@ -18608,7 +18608,22 @@
     "assets/r2009/ep1b04-black-digestive-fluid.glb",
     "assets/r2011/ep1b05-crimson-heel-blade.glb",
     "assets/r2012/ep1b05-lipstick-bullet.glb",
-    "assets/r2025/ep1b08-hexagram-black-magic-subject.glb"
+    "assets/r2025/ep1b08-hexagram-black-magic-subject.glb",
+    "assets/r1794/dist01-memory-carrier.glb",
+    "assets/r1797/ep1a09-injection-watcher.glb",
+    "assets/r1798/ep1a09-vial-carrier.glb",
+    "assets/r1800/ep1a11-false-heaven-sentry.glb",
+    "assets/r1969/ep1a10-denial-remnant.glb",
+    "assets/r1972/ep1a11-superego-eroded.glb",
+    "assets/r1977/dist02-swamp-root-stalker.glb",
+    "assets/r1978/ep1a11-treatment-refusal-mask.glb",
+    "assets/r2043/u205-reverse-record-collector.glb",
+    "assets/r2045/u206-mechanized-tuning-caster.glb",
+    "assets/r2047/u203-portal-blue-remnant.glb",
+    "assets/r2048/u203-portal-void-remnant.glb",
+    "assets/r2049/u203-final-gate-echo-knight.glb",
+    "assets/r2022/ep1b07-wrath-hound.glb",
+    "assets/r2026/ep1b09-steel-jaw-cyborg-dog.glb"
   ],
   "mediaPaths": [
     "assets/final42-r88/effects/081/atlas.png",
@@ -19683,5 +19698,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "ad0e526ab296c7d04fada5d3cd361526f99870607a94ce2c802e2584c6557415"
+  "runtimeManifestSHA256": "1ecf483d15e647b6191dfc3a2cdadab0812a0c63d644fa1d3e41f549551ba824"
 }

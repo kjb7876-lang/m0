@@ -18,6 +18,8 @@ const base=window.__STORYWORLD_MOB_DIM_R1385__,zoneApi=window.__STORYWORLD_MOB3D
 if(!base)return;
 const REV='R1396-mob3d-master-6',KEY='storyworld.r1396.mob3d';
 const LOCK2D=new Set(['u204','u205','last302','last303']);
+// R2038(사용자 2026-12-23 "모든보스와몹쓰리디 고품질"): 위 네 지역도 심사를 넘은 새 3D 가 있는 몹은 단추를 켠 때 3D. 표에 적은 '종류 → 지역'만 열리고, 옛 3D 는 그 지역에서 계속 2D.
+const OPEN2D={},OPENZONE={u204:true,u205:true,last302:true,last303:true};// 지역마다 따로 끄기: false 로 바꾸면 그 지역은 새 몹까지 모두 2D
 const EXTRA={'r1315:glutton':'3d','r1382:wrathEar':'3d','r1382:slothMan':'3d','r1338:balrog':'3d','r1410:computeCore':'3d','r1410:fallenKnight':'3d','r1410:greatGatekeeper02':'3d','r1410:hanLian':'3d','r1410:networkChorus':'3d','r1410:baekion':'3d','r1410:cultLeader':'3d','r1410:execCore':'3d','r1410:violetAngel':'3d','r1410:restHarvester':'3d','r1410:greatGatekeeper04':'3d','r1410:greatGatekeeper05':'3d','r1410:oblivionGravekeeper':'3d','r1410:ledgerAuditor':'3d','r1410:blueExecutor':'3d','r1410:gate72':'3d','r1410:flameKnight':'3d','r1410:firstComradeShade':'3d','r1410:blackPillar':'3d','r1410:enemyCommandEntity':'3d','r1410:enemyCommandCraft':'3d','r1410:rootRetainer':'3d','r1410:erosionSentry':'3d','r1410:mudSpider':'3d','r1410:bogMage':'3d','r1410:mechCaster':'3d','r1410:fluteGoblin':'3d','r1410:steelJawDog':'3d','r1410:mechSpider1':'3d','r1410:prisonKnight':'3d','r1410:warDrone':'3d','r1410:trenchKnight':'3d','r1410:finalGateKnight':'3d','r1410:drillWaveLeader':'3d','r1410:orderWave5':'3d','r1410:upperGate49':'3d','r1410:upperGate50':'3d','r1410:timeGate05':'3d','r1410:orderWave1':'3d','r1410:timeGate01':'3d','r1410:timeGate06':'3d','r1410:timeGate02':'3d','r1410:timeGate04':'3d','r1410:upperGate51':'3d','r1410:timeGate03':'3d','r1410:timeGate08':'3d','r1410:timeGate10':'3d','r1410:timeGate11':'3d','r1410:upperGate52':'3d','r1410:timeGate13':'3d','r1410:timeGate14':'3d','r1410:timeGate16':'3d','r1410:timeGate21':'3d','r1410:upperGate54':'3d','r1410:timeGate23':'3d','r1410:timeGate09':'3d','r1410:timeGate12':'3d','r1410:timeGate19':'3d','r1410:timeGate22':'3d','r1410:timeGate15':'3d','r1410:timeGate17':'3d','r1410:timeGate18':'3d','r1410:upperGate53':'3d','r1410:upperGate55':'3d','r1410:collapseSentry':'3d','r1410:timeGate25':'3d','r1410:timeGate26':'3d','r1410:timeGate28':'3d','r1410:timeGate30':'3d','r1410:upperGate56':'3d','r1410:timeGate31':'3d','r1410:timeGate32':'3d','r1410:timeGate34':'3d','r1410:timeGate36':'3d','r1410:timeGate37':'3d','r1410:timeGate38':'3d','r1410:timeGate45':'3d','r1410:timeGate46':'3d','r1410:timeGate48':'3d','r1410:timeGate39':'3d','r1410:timeGate41':'3d','r1410:upperGate60':'3d','r1410:timeGate40':'3d','r1410:timeGate44':'3d','r1410:orderWave3':'3d','r1410:forestGoblin':'3d','r1410:roseDewSlime':'3d','r1410:timeGate43':'3d'};// R1410·R1411: QA 3D 9·7분야 통과 HF 보스·중간보스 2종(11-30, 제72문은 7분야 미달로 뺌)
 let mode='off',explicit=false;
 try{if(navigator.webdriver)mode='legacy';}catch(_){}
@@ -54,6 +56,22 @@ EXTRA['r1410:bileCrescent']='3d';// R2009 끓어오르는 검은 소화액 새 3
 EXTRA['r1410:heelBlade']='3d';// R2011 붉은 하이힐 칼날 새 3D
 EXTRA['r1410:lipstickSlug']='3d';// R2012 공중을 가르는 립스틱 탄환 새 3D
 EXTRA['r1410:hexSubject']='3d';// R2025 육망성의 흑마술 실험체 새 3D
+EXTRA['r1410:memoryCarrier']='3d';// R1794 기억 운반거미 새 3D
+EXTRA['r1410:clothWatcher']='3d';// R1797 주사실 감시환각 새 3D
+EXTRA['r1410:vialCarrier']='3d';// R1798 갈망의 약병핵 새 3D
+EXTRA['r1410:sentryAngel']='3d';// R1800 거짓천국 근위천사 새 3D
+EXTRA['r1410:denialRemnant']='3d';// R1969 부정의 잔영 새 3D
+EXTRA['r1410:superegoEroded']='3d';// R1972 초자아 잠식체 새 3D
+EXTRA['r1410:swampTracker']='3d';// R1977 늪 뿌리 추적자 새 3D
+EXTRA['r1410:refusalMask']='3d';// R1978 치료거부의 가면 새 3D
+EXTRA['r1410:reelCollector']='3d';// R2043 역전기록 수집가 새 3D
+OPEN2D['r1410:reelCollector']='u205';// R2043
+EXTRA['r1410:tuningCaster']='3d';// R2045 기계화 공명술사 새 3D
+EXTRA['r1410:portalFrame']='3d';// R2047 이동문 청람잔영 새 3D
+EXTRA['r1410:portalWraith']='3d';// R2048 이동문 공허잔영 새 3D
+EXTRA['r1410:gateKnightNew']='3d';// R2049 최종문 공명기사 새 3D
+EXTRA['r1410:wrathHound']='3d';// R2022 분노의 사냥개 새 3D
+EXTRA['r1410:steelJawHound']='3d';// R2026 강철 턱의 사이보그 개 새 3D
 const TABLE=Object.assign({},EXTRA,typeof base.table89==='function'?base.table89():{},SUPERSEDE);
 const HAS3D=new Set(Object.keys(TABLE).filter(k=>TABLE[k]==='3d').map(k=>k.split(':')[0]));
 const zone=()=>{try{return typeof room==='object'&&room?String(room.id||''):'';}catch(_){return '';}};
@@ -104,15 +122,17 @@ const PREFER=[];
 const preferHere=()=>story()&&!tower()?PREFER.filter(p=>p.zone===zone()):[];
 function prefer3d(p){if(!p||!p.zone)return false;PREFER.push(Object.freeze({zone:String(p.zone),name:String(p.name||''),replaces:String(p.replaces||'')}));return true;}
 const want3d=()=>mode==='legacy'?false:survival()?survival3d():explicit?mode==='on':true;
-function decide(tag,kid){if(mode!=='legacy'&&preferHere().some(p=>p.replaces===tag+':'+kid))return '2d';if(mode==='legacy'&&!tower())return base.decide(tag,kid);return allowed()&&(TABLE[tag+':'+kid]==='3d'||(tower()||survival3d())&&TOWER3D[tag+':'+kid]==='3d'||survival3d()&&SURVIVAL_EXTRA[tag+':'+kid]==='3d')?'3d':'2d';}
+const opened=(tag,kid)=>mode==='on'&&story()&&!tower()&&LOCK2D.has(zone())&&OPENZONE[zone()]===true&&(kid==null?Object.keys(OPEN2D).some(k=>OPEN2D[k]===zone()&&k.startsWith(tag+':')):OPEN2D[tag+':'+kid]===zone());// R2038 잠긴 지역에서 열린 새 몹
+function decide(tag,kid){if(mode!=='legacy'&&preferHere().some(p=>p.replaces===tag+':'+kid))return '2d';if(mode==='legacy'&&!tower())return base.decide(tag,kid);return opened(tag,kid)||allowed()&&(TABLE[tag+':'+kid]==='3d'||(tower()||survival3d())&&TOWER3D[tag+':'+kid]==='3d'||survival3d()&&SURVIVAL_EXTRA[tag+':'+kid]==='3d')?'3d':'2d';}
 function use(tag,kid,b){if(mode==='legacy'&&!tower())return base.use(tag,kid,b);return decide(tag,kid)==='3d';}
-function active(tag,b){if(mode==='legacy'&&!tower())return base.active(tag,b);return allowed()&&HAS3D.has(tag);}
-window.__STORYWORLD_MOB_DIM_R1385__=Object.freeze(Object.assign({},base,{revision96:REV,use,active,decide,survival3d,liveCap,mayCreate,bodySize,prep,grow,trimInk,fullName,base96:base}));
+function active(tag,b){if(mode==='legacy'&&!tower())return base.active(tag,b);return opened(tag)||allowed()&&HAS3D.has(tag);}
+window.__STORYWORLD_MOB_DIM_R1385__=Object.freeze(Object.assign({},base,{revision96:REV,use,active,decide,opened,survival3d,liveCap,mayCreate,bodySize,prep,grow,trimInk,fullName,base96:base}));
 if(zoneApi){const pick0=zoneApi.pick;window.__STORYWORLD_MOB3D_ZONE_R1326__=Object.freeze(Object.assign({},zoneApi,{pick:on=>mode==='legacy'?pick0(on):false}));}
 function set(v){mode=v?'on':'off';explicit=true;try{localStorage.setItem(KEY,mode);}catch(_){}sync();return mode==='on';}
 // R1780 지금 화면이 어느 쪽인가: 고른 적 있으면 그 값, 없으면 이 방에 기본 3D 보스가 있을 때만 3D
 const showing=()=>storyDuel()?false:explicit?mode==='on':mode!=='legacy'&&preferHere().length>0;
-const only2d=()=>LOCK2D.has(zone())&&!survival();
+const only2d=()=>LOCK2D.has(zone())&&!survival()&&!(OPENZONE[zone()]===true&&Object.values(OPEN2D).includes(zone()));
+const partly2d=()=>LOCK2D.has(zone())&&!survival()&&!only2d();// R2038 새 몹만 3D 로 열린 지역
 // 누른 뒤 반응: 모델을 받는 동안 3D 칸이 깜빡이고, 다 뜨거나 받을 것이 없으면 멈춘다. 알림은 버튼 곁 말풍선(#mob3dTipR1780).
 const MODS=['MOB3D_R1312','MOB3D_R1315','MOB3D_R1316','MOB3D_R1317','MOB3D_R1322','BOSS3D_R1322C','MOB3D_R1329','MOB3D_R1330','BALROG3D_R1338','MOB3D_R1343','MOB3D_R1382','MOB3D_R1410','BOSS3D_R1590'];
 const now=()=>{try{return performance.now();}catch(_){return Date.now();}};
@@ -120,7 +140,7 @@ function models(){const o={pending:0,failed:0,shown:0};for(const k of MODS)try{c
 let busySince=null,tipText='',tipUntil=0;
 const say=(text,sec)=>{tipText=text;tipUntil=now()+sec*1000;};
 function toggle(){if(storyDuel()){busySince=null;say('이야기의 문 보스는 늘 2D로 나와요',4);sync();return false;}const v=set(!showing());busySince=null;
- if(!v)say('몹·보스를 2D로 바꿨어요',3);else if(only2d())say('이 지역은 2D로만 나와요. 다른 지역에서 3D로 바뀌어요',5);else{busySince=now();say('3D를 불러오는 중이에요',60);}
+ if(!v)say('몹·보스를 2D로 바꿨어요',3);else if(only2d())say('이 지역은 2D로만 나와요. 다른 지역에서 3D로 바뀌어요',5);else if(partly2d())say('이 지역은 새로 만든 몹만 3D예요. 나머지는 2D로만 나와요',5);else{busySince=now();say('3D를 불러오는 중이에요',60);}
  sync();return v;}
 function waitModels(){if(busySince==null)return;const t=now()-busySince,m=models();
  if(m.pending&&t<60000)return;
@@ -132,7 +152,7 @@ const HIDE='#mob3dHqR1339Row,#mob3dR1312Row,#mob3dR1315Row,#mob3dR1316Row,#mob3d
 function css(){try{if(document.getElementById('r1396Css'))return;const s=document.createElement('style');s.id='r1396Css';s.textContent=HIDE+'{display:none!important}';(document.head||document.documentElement).appendChild(s);}catch(_){}}
 function row(){const doc=document;if(doc.getElementById('mob3dMasterR1396Row'))return;const host=doc.getElementById('combatScreenR1021')||doc.getElementById('quickSettingsR114');if(!host)return;
  const d=doc.createElement('div');d.id='mob3dMasterR1396Row';d.className='r1021-row';
- d.innerHTML='<label style="white-space:nowrap"><input type="checkbox" id="mob3dMasterR1396Toggle"> 3D 몹·보스</label><p class="small muted">화면의 2D·3D 버튼과 같은 설정입니다. 끄면 모든 몹·보스를 2D 원화로 그립니다. 켜면 지정한 3D 몹·보스(2~7부·7대죄·주사실 등)만 입체 모델로 그리고, 시스템의 거부권·관리자의 권한·잠들지 못하는 마을·한약과 불면귀는 2D 그대로입니다. 무한 생존도 이 설정을 따르고, 이야기의 문 보스는 늘 2D, 무한의 탑은 늘 3D입니다. 영웅 3D 는 따로입니다.</p>';
+ d.innerHTML='<label style="white-space:nowrap"><input type="checkbox" id="mob3dMasterR1396Toggle"> 3D 몹·보스</label><p class="small muted">화면의 2D·3D 버튼과 같은 설정입니다. 끄면 모든 몹·보스를 2D 원화로 그립니다. 켜면 지정한 3D 몹·보스(2~7부·7대죄·주사실 등)만 입체 모델로 그리고, 시스템의 거부권·관리자의 권한·잠들지 못하는 마을·한약과 불면귀에서는 새 3D 가 있는 몹만 입체이고 나머지는 2D 그대로입니다. 무한 생존도 이 설정을 따르고, 이야기의 문 보스는 늘 2D, 무한의 탑은 늘 3D입니다. 영웅 3D 는 따로입니다.</p>';
  host.appendChild(d);const el=d.querySelector('#mob3dMasterR1396Toggle');if(el){el.checked=showing();el.onchange=()=>set(!!el.checked);}}
 // R1780 화면 버튼 하나. 자리만 옮긴다: PC = 위쪽 메뉴 왼쪽, 휴대폰(머리줄이 숨음) = 톱니 아래.
 const BTN='mob3dSwitchR1780',TIP='mob3dTipR1780',SEEN='storyworld.r1780.seen',BCSS='#'+BTN+'{display:inline-flex;align-items:center;gap:6px;touch-action:manipulation}#'+BTN+'[hidden],body.r376cine #'+BTN+'{display:none!important}#'+BTN+' b{padding:1px 6px;border-radius:2px;font-weight:600;opacity:.62}#'+BTN+' b.on{opacity:1;background:#d8c08a;color:#17120c;text-shadow:none}'
