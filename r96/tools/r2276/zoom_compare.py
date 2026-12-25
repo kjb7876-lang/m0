@@ -1,7 +1,7 @@
 import json,sys
 from PIL import Image,ImageDraw
 import numpy as np
-S={'engineer':(38,60),'bulwark':(52,60),'behemoth':(36,75),'hound':(50,60),'scythe':(50,70),'membrane':(55,75)}
+S={'tram':(30,70),'cephalo':(45,70),'engineer':(38,60),'bulwark':(52,60),'behemoth':(36,75),'hound':(50,60),'scythe':(50,70),'membrane':(55,75)}
 out=sys.argv[1];rows=[]
 for k in sys.argv[2:]:
     r=[]

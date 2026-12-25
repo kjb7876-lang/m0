@@ -42149,8 +42149,8 @@
     },
     {
       "path": "assets/r2277/s05-tram-passenger.glb",
-      "bytes": 377104,
-      "sha256": "0d4d2970620d38ff3804813fa200afa4abff2e45bc0da0342ff1dc9f7a9adb48"
+      "bytes": 379936,
+      "sha256": "cff4caf2b75dbc0bb84b3a1ff65b451c358d72e32292993dfad145359e787af5"
     },
     {
       "path": "assets/r2280/s06-scythe-lurker.glb",
@@ -42179,8 +42179,8 @@
     },
     {
       "path": "assets/r2285/s06-mutant-hound.glb",
-      "bytes": 414828,
-      "sha256": "f8e4c34c7359429803bb838b8ff17c621529fc6e51fbc4986d68429c7147dffd"
+      "bytes": 411956,
+      "sha256": "436d8e1fb4addb509175a55daf99643d1eda824fda456342c2aa92b5be4492b3"
     },
     {
       "path": "assets/r2286/s06-abyss-behemoth.glb",
@@ -97034,7 +97034,7 @@
     }
   ],
   "fileCount": 19406,
-  "totalBytes": 2648655828,
+  "totalBytes": 2648655788,
   "webHTMLSha256": "3b3d3c6575c62f92d0aebe5cdbd636efa785e96757dc18461448b411bffc47af",
   "largest": [
     {
