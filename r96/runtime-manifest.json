@@ -43908,6 +43908,11 @@
       "sha256": "cb87107e2723174bb401653ff9920e1fa19b422ee29e953967e119dd6303d361"
     },
     {
+      "path": "assets/r2066/OFL.txt",
+      "bytes": 13266,
+      "sha256": "c5284f5a4eb4bb09a9f3357e587d5f3ec4af73dc01bf9ebffed29ad0c4e48c15"
+    },
+    {
       "path": "assets/r2066/face.woff2",
       "bytes": 112408,
       "sha256": "3eb03ae1b387dd0bcf39a0378ff39abca62ef0dc22ecd3080a46359ea7207830"
@@ -43936,6 +43941,11 @@
       "path": "assets/r2066/title-poster.jpg",
       "bytes": 136835,
       "sha256": "603fd279c1ca4b8648639c25b64f0c3c92f72459c97e19a6aa24f9b7debdca26"
+    },
+    {
+      "path": "assets/r2069/OFL.txt",
+      "bytes": 17637,
+      "sha256": "0909126332008dab83bd5340bf3b592741ef8e08a032ad9dc9361462551f98ec"
     },
     {
       "path": "assets/r2069/hanja-400.woff2",
@@ -99243,8 +99253,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 19848,
-  "totalBytes": 2763194502,
+  "fileCount": 19850,
+  "totalBytes": 2763225405,
   "webHTMLSha256": "748dc74e9aabea41fdd85d02c841e75852b12034d11aa77bfe10b275e196ff04",
   "largest": [
     {
