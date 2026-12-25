@@ -141,7 +141,7 @@ function stepOne(s,t,dt){const o=s.owner,b=s.body;if(!b)return;
  let gx=an.x,gy=an.y,stop=.12;if(tg){gx=tg.x;gy=tg.y;stop=melee?Math.min(range*.8,1.4):range*.9;const p=aside(o,s,tg,stop,Math.max(stop,melee?Math.min(range*.95,1.9):range*.95));if(p){gx=p.x;gy=p.y;stop=.02;}}
  const px=s.x,py=s.y,dx=gx-s.x,dy=gy-s.y,d=Math.hypot(dx,dy);if(d>stop+1e-6&&dt>0){const k=Math.min(SPEED*dt,d-stop)/d;walk(s,dx*k,dy*k);}
  const lx=s.x-an.x,ly=s.y-an.y,l=Math.hypot(lx,ly);if(l>LEASH&&dt>0){const k=Math.min(SPEED*dt*1.5,l-LEASH)/l;walk(s,-lx*k,-ly*k);}
- const mx=s.x-px,my=s.y-py,ml=Math.hypot(mx,my),moved=ml>1e-4;b.x=s.x;b.y=s.y;b.moving=moved;b.moveVX150=moved?mx/ml:0;b.moveVY150=moved?my/ml:0;
+ const mx=s.x-px,my=s.y-py,ml=Math.hypot(mx,my),moved=ml>Math.max(1e-4,SPEED*dt*.05);/* R1691: 벽에 비스듬히 밀려 거의 안 움직이면 선 자세(제자리걸음 막기) */b.x=s.x;b.y=s.y;b.moving=moved;b.moveVX150=moved?mx/ml:0;b.moveVY150=moved?my/ml:0;
  for(const k of TIMERS)b[k]=Math.max(0,(+b[k]||0)-dt);clampCD(b,t);
  if(moved&&!tg&&!(b.attackAnim>0)&&!(b.skillAnim>0)&&typeof facing==='function')b.direction=G(()=>facing(mx,my),b.direction);
  if(tg)as(s,()=>act(s,t));

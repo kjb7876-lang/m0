@@ -106,7 +106,7 @@ function plate(e){if(e.hp<=0||e.deadRecorded||e.visible===false||e.disabled===tr
  const q=project(e.x,e.y),z=typeof zoom==='number'?zoom:1,body=(typeof actorHeight==='function'?actorHeight():66)*(Number(e.combatProfile?.spriteRect?.height)||1)*(Number(e.defScale)||1)*SIZE;
  if(typeof W==='number'&&typeof H==='number'&&(q.x<-80||q.x>W+80||q.y<-40||q.y-body>H+40))return;
  const y=q.y-body-(Number(e.visualLiftPx)||0)-Math.max(10,14*z);
- ctx.save();ctx.font='600 '+Math.round(Math.max(10,Math.min(14,11*z)))+'px "Malgun Gothic",sans-serif';ctx.textAlign='center';ctx.shadowColor='#000';ctx.shadowBlur=4;ctx.fillStyle='#e9c46a';ctx.fillText(e.name,q.x,y);const w=Number(ctx.measureText?.(e.name)?.width)||e.name.length*11;ctx.restore();if(PLATES.size>60)PLATES.clear();PLATES.set(e.id,{x:q.x,y,w,t:time});}
+ ctx.save();ctx.font='600 '+Math.round(Math.max(10,Math.min(14,11*z)))+'px "Malgun Gothic",sans-serif';ctx.textAlign='center';ctx.shadowColor='#000';ctx.shadowBlur=4;ctx.fillStyle='#e9c46a';const nm=window.__STORYWORLD_MOB_ROSTER_R2291__?.label(e)??e.name;ctx.fillText(nm,q.x,y);const w=Number(ctx.measureText?.(nm)?.width)||nm.length*11;ctx.restore();if(PLATES.size>60)PLATES.clear();PLATES.set(e.id,{x:q.x,y,w,t:time});}
 window.__STORYWORLD_MOB_SQUADS_R373__=Object.freeze({revision:REV,KEY,SQUAD,MIN,MUL,SIZE,SUFFIX,species,organize,
  plates:()=>[...PLATES].filter(([,q])=>Math.abs(time-q.t)<.02).map(([id,q])=>({id,...q})),
  set(p){prefs={...prefs,...p};try{localStorage.setItem(KEY,JSON.stringify(prefs));}catch(_){}return{...prefs};},

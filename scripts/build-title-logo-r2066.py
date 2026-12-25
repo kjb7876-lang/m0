@@ -109,6 +109,7 @@ def fonts():
     names = ''.join(sum(json.loads((ROOT / 'r96/qa/r2066/region-names.json').read_text()), []))
     more = ''.join(json.loads((ROOT / 'r96/qa/r2069/samong-names.json').read_text()))  # 사몽 구역 이름(R2069 이름 카드·위 띠)
     boss = ''.join(json.loads((ROOT / 'r96/qa/r2076/boss-names.json').read_text())) + FALL  # 보스 등장 그림의 이름(R2076)
+    boss += ''.join(json.loads((ROOT / 'r96/qa/r1656/skill-names.json').read_text()))  # 보스 머리 위 스킬 이름과 '빈틈'(R1656)
     src = ''.join(re.findall('[가-힣]', ''.join(re.sub(r'/\*INK\*/.*?/\*END\*/', '', p.read_text(), flags=re.S) for p in sorted((ROOT / 'r96/client-source').glob('first-*-r20*.js')))))
     # 오프닝 위에 얹는 프롤로그 원문(R2067) — 정본 자료에서 바로 읽는다
     canon = (ROOT / 'r96/client-source/story-canon-r106-data.js').read_text(); tale = json.loads(re.search(r'"prologue":(\{.*?\})', canon, re.S).group(1))

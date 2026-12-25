@@ -115,7 +115,7 @@ function roleFor(name){const n=norm(name);return NAMES[n]?(MELEE.has(n)?'melee':
 const KEEP=Object.freeze({min:3.2,max:6.5,back:1.0});
 /* 원거리 몹은 근접을 안 하므로 쏘는 간격을 절반으로(다 합친 압박은 엔진 원거리 몹의 절반 아래) */
 const RANGED_CD=.5;
-const FIRST=Object.freeze([.8,2.4]),MAXLIVE=3,FIRE_HOLD=.25;
+const FIRST=Object.freeze([.8,2.4]),MAXLIVE=3,FIRE_HOLD=.25,MOVED=1;
 // 보스(사용자 11-19 07:56Z): 그 맵 일반 몹들의 원거리 공격을 동시에, 이펙트·범위 1.66배. 피해는 종류별 0.6배라 세 종류를 다 맞아도 보스 근접 1.5대 이하.
 const BOSS=Object.freeze({scale:1.66,dmgK:.6,cd:7.5,windup:.9,min:2.5,max:10,cap:1.4});
 /* R1213: 종류가 넷이면 0.6배로도 합이 1.5대를 넘는다 → 다 맞은 합이 보스 근접 1.4대가 되도록 줄인다(셋 이하는 0.6 그대로) */
@@ -140,7 +140,7 @@ function meleeHealth(e){
     major(e)||fixedFoe(e)||e.type==='boss'||e.miniBoss||e.wardChampionR81||e.mazeEliteR2||
     /^중간보스/.test(e.name)||e.cosmicGuardianR63||e.r600Boss||e.r1430Nest||
     e.r61Clone||e.hero||e.friendly||e.ally||e.coopReplicaR62||e.deadRecorded)return;
- const role=e.samongSurvival?'melee':roleFor(e.name)??e.r1214Ai??e.ai??e.type;
+ const role=e.samongSurvival?'melee':roleFor(nameOf(e))??e.r1214Ai??e.ai??e.type;
  if(role!=='melee')return;
  const k=1.66;
  e.maxHp*=k;e.hp*=k;
@@ -149,11 +149,12 @@ function meleeHealth(e){
  if(Number.isFinite(e.r1149BaseHp))e.r1149BaseHp*=k;
  e.meleeHpSW35=k;
 }
-function eligible(e){return !!(e&&!fixedFoe(e)&&effRole(e)==='ranged'&&e.hp>0&&e.spawnState==='active'&&!e.disabled&&!major(e)&&kindFor(e.name));}
+/* R2291: 색 변형으로 대신 선 몹도 원래 몹의 공격 방식을 그대로 쓴다 */const nameOf=e=>e?.r2291?window.__STORYWORLD_MOB_ROSTER_R2291__?.combatName(e):e?.name;
+function eligible(e){return !!(e&&!fixedFoe(e)&&effRole(e)==='ranged'&&e.hp>0&&e.spawnState==='active'&&!e.disabled&&!major(e)&&kindFor(nameOf(e)));}
 const bossLike=e=>!!(e&&(e.boss||e.midboss));
 // 그 맵(방)의 일반 몹 종류 — 죽은 몹도 센다(보스전 땐 몹이 다 죽어 있을 수 있음). 방마다 캐시.
 const mapCache=new WeakMap();
-function mapKinds(room){if(!room)return [];const c=mapCache.get(room);/* 이름이 바뀌어도(R200·R380) 다시 셈 */const n=(room.enemies||[]).map(e=>e&&!major(e)?norm(e.name):'').join('|');if(c&&c.n===n)return c.k;const set=new Set();for(const e of room.enemies||[]){if(!e||major(e))continue;const k=kindFor(e.name);if(k)set.add(k);}const k=[...set];mapCache.set(room,{n,k});return k;}
+function mapKinds(room){if(!room)return [];const c=mapCache.get(room);/* 이름이 바뀌어도(R200·R380) 다시 셈 */const n=(room.enemies||[]).map(e=>e&&!major(e)?norm(nameOf(e)):'').join('|');if(c&&c.n===n)return c.k;const set=new Set();for(const e of room.enemies||[]){if(!e||major(e))continue;const k=kindFor(nameOf(e));if(k)set.add(k);}const k=[...set];mapCache.set(room,{n,k});return k;}
 function bossEligible(e,room){return !!(e&&bossLike(e)&&e.hp>0&&e.spawnState==='active'&&!e.disabled&&!e.persona&&mapKinds(room).length);}
 // ---- 판정(순수) ----
 function laserHits(ox,oy,a,len,px,py,w){const dx=px-ox,dy=py-oy,c=Math.cos(a),s=Math.sin(a),t=dx*c+dy*s;if(t<0||t>len)return false;return Math.abs(-dx*s+dy*c)<=w;}
@@ -163,7 +164,7 @@ function poolHits(cx,cy,r,px,py){return Math.hypot(px-cx,py-cy)<=r;}
 // ---- 상태 ----
 let live=[];const log=[];// 날아가는·남아 있는 공격: {kind,owner,dmg,...}
 /* R200·R380 은 나온 뒤 이름을 바꾼다 → 이름이 바뀌면 종류를 다시 정한다(겨누는 중이면 그 공격은 그대로) */
-const S=e=>{const s=e.r1210;if(s){if(!s.boss&&s.name!==e.name&&!s.mode){s.name=e.name;s.kind=kindFor(e.name);}return s;}return (e.r1210={name:e.name,kind:kindFor(e.name),mode:null,t0:0,count:0,next:T()+FIRST[0]+hash(e.id||e.name)*(FIRST[1]-FIRST[0]),windup:0});};
+const S=e=>{const s=e.r1210;if(s){if(!s.boss&&s.name!==nameOf(e)&&!s.mode){s.name=nameOf(e);s.kind=kindFor(nameOf(e));}return s;}return (e.r1210={name:nameOf(e),kind:kindFor(nameOf(e)),mode:null,t0:0,count:0,next:T()+FIRST[0]+hash(e.id||e.name)*(FIRST[1]-FIRST[0]),windup:0});};
 const P=()=>G('player');
 function solo(){let m=null;try{m=window.__STORYWORLD_COOP_SIM_R62__?.mode?.();}catch(_){}return !m||m==='off';}
 function paused(){return !G('started')||G('loading')||G('modal')||G('storyScene')||!P()||!(P().hp>0)||!G('room');}
@@ -223,7 +224,7 @@ function advanceResident(x,age,now,p){
  return true;
 }
 function launch(e,s,kind,now){const k=s.boss?BOSS.scale:1,u=s.boss?scaled(kind):TUNE[kind],p=P(),dmg=(Number(e.damage)||0)*u.dmg*(s.boss?bossK(s.kinds):1),a=s.aim.a,src={x:e.x,y:e.y,owner:e.id,r1210:kind};
- const variant=!s.boss&&villageCast(e,kind);stats.fires[variant||kind]++;const base={kind,owner:e.id,scale:k,u,ox:e.x,oy:e.y,a,t0:now,dmg,src,hue:s.boss?0:hueOf(e.name)};
+ const variant=!s.boss&&villageCast(e,kind);stats.fires[variant||kind]++;const base={kind,owner:e.id,scale:k,u,ox:e.x,oy:e.y,a,t0:now,dmg,src,hue:s.boss?0:hueOf(nameOf(e))};
  if(variant)return launchResident(base,variant,s.aim);
  if(kind==='laser'){live.push({...base,len:u.len,life:u.life});if(laserHits(e.x,e.y,a,u.len,p.x,p.y,u.width)){hurtP(dmg,src);stats.hits.laser++;}}
  else if(kind==='sonic')live.push({...base,life:u.reach/u.speed,hit:false});
@@ -268,6 +269,8 @@ function step(){
   if(solo()&&!bossLike(e)&&!major(e)&&e.hp>0)roleTick(e,p);
   if(s?.mode){if(!(s.boss?bossEligible(e,room):eligible(e))||e.attack||(s.boss&&(e.rest>0||e.rangedWindup>0))){s.mode=null;stats.cancels++;continue;}
    const age=now-s.t0;
+   /* 겨누는 동안 다른 힘(장치·구출·끌어당김)이 1칸 넘게 옮겨 놓은 몹은 옛 자리로 되돌리지 않는다: 그 공격은 접고 새 자리에서 다시 겨눈다 */
+   if(s.mode==='windup'&&Math.hypot(e.x-s.hx,e.y-s.hy)>MOVED){s.mode=null;stats.cancels++;continue;}
    if(s.mode==='windup'){e.x=s.hx;e.y=s.hy;e.moving=false;e.nav=[];e.r230At=now;if(!s.boss)e.cd=Math.max(Number(e.cd)||0,s.windup-age+.3);face(e);if(age>=s.windup)fire(e,s,now);}
    else if(s.mode==='fire'){if(age>=FIRE_HOLD)s.mode=null;else{e.moving=false;e.r230At=now;}}
    continue;}
@@ -282,18 +285,18 @@ let lastRoleT=-1;const roleStats={ranged:0,melee:0,backs:0,holds:0,meleeCancels:
 /* R1231 경향(사용자 11-19 11:22Z, 피로물든병원 안정화 집행체 규칙): 원거리 몹 = 쏘기 3번 → 다가가 근접 1번 → 다시 물러나 쏘기.
    근거리 몹(원거리 종류가 있는 몹) = 근접 3번 → 물러나 쏘기 1번 → 다시 근접. 순환이 막히면(못 닿음·못 쏨) 제한 시간 뒤 원래 경향으로 돌아간다 */
 const LEAN=Object.freeze({shots:3,swings:3,closeMax:6,rangeMax:7,meleeMax:10});
-function effRole(e){const r=roleFor(e?.name);if(!r)return null;const L=e.r1231;return L&&L.lean===r?L.phase:r;}
+function effRole(e){const r=roleFor(nameOf(e));if(!r)return null;const L=e.r1231;return L&&L.lean===r?L.phase:r;}
 function leanTick(e,r,now){let L=e.r1231;if(!L||L.lean!==r)L=e.r1231={lean:r,phase:r,t0:now,c0:e.r1210?.count||0,swings:0,atk:null};
  const cnt=e.r1210?.count||0,set=(ph)=>{L.phase=ph;L.t0=now;L.c0=cnt;L.swings=0;e.r1214P=null;e.r1214Close=null;e.r1214Stuck=false;if(ph==='melee')roleStats.toClose++;else roleStats.toRange++;};
  const a=e.attack;if(a&&!a.r1210Fake&&a!==L.atk){L.atk=a;if(L.phase==='melee'){L.swings++;roleStats.swings++;}}
  if(r==='ranged'){if(L.phase==='ranged'){if(cnt-L.c0>=LEAN.shots&&!e.r1210?.mode)set('melee');}
   else if((L.swings>=1&&!e.attack)||now-L.t0>LEAN.closeMax)set('ranged');}
- else if(!kindFor(e.name)){L.phase='melee';}
+ else if(!kindFor(nameOf(e))){L.phase='melee';}
  else if(L.phase==='melee'){/* 근접 공격을 못 하는 몹(시전형 등)도 10초 지나면 한 번 쏜다 */if((L.swings>=LEAN.swings&&!e.attack)||(now-L.t0>LEAN.meleeMax&&!e.attack)){set('ranged');const s=S(e);s.next=Math.min(s.next,now+.6);}}
  else if((cnt>L.c0&&!e.r1210?.mode)||now-L.t0>LEAN.rangeMax)set('melee');
  return L.phase;}
 /* 둘 다 엔진 ai 는 'melee' 로 둔다(엔진 기본 탄 ranged3 는 안 쏨). 원거리 몹은 이 오버레이가 겨누기 예고(Dots 시트)와 함께 RANGED_CD 배 짧은 간격으로 쏘고, 거리를 지킨다 */
-function roleTick(e,p){if(fixedFoe(e))return;const r=roleFor(e.name);if(!r)return;if(e.r1214Ai===undefined)e.r1214Ai=e.ai;
+function roleTick(e,p){if(fixedFoe(e))return;const r=roleFor(nameOf(e));if(!r)return;if(e.r1214Ai===undefined)e.r1214Ai=e.ai;
  if(e.ai!=='melee'){e.ai='melee';roleStats[r]++;}
  /* R1231: 지금 순환 단계로 움직인다(근접 단계면 엔진 근접 AI 그대로) */if(leanTick(e,r,T())==='melee')return;
  if(e.spawnState!=='active')return;const now=T(),dt=Math.min(.1,Math.max(0,now-(e.r1214T??now)));e.r1214T=now;
@@ -460,7 +463,7 @@ function drawFx(){const c=G('ctx'),room=G('room');if(!c||!room||typeof G('projec
 function drawFxInner(c,room){const now=T();
  for(const e of room.enemies||[]){if(!e||!(e.hp>0))continue;const s=e.r1210;
   if(s?.mode==='windup'&&s.aim){for(const k of (s.boss?s.kinds:[s.kind]))drawTele(c,e,k,(now-s.t0)/s.windup,s.aim,s.boss?BOSS.scale:1);}
-  else if(e.rangedWindup>0&&prefs.on&&solo()&&eligible(e)){const k=kindFor(e.name),p=P(),a=Number.isFinite(e.rangedAim)?e.rangedAim:Math.atan2(p.y-e.y,p.x-e.x),d=Math.hypot(p.x-e.x,p.y-e.y);drawTele(c,e,k,1-e.rangedWindup/.55,{a,x:e.x+Math.cos(a)*d,y:e.y+Math.sin(a)*d});}}
+  else if(e.rangedWindup>0&&prefs.on&&solo()&&eligible(e)){const k=kindFor(nameOf(e)),p=P(),a=Number.isFinite(e.rangedAim)?e.rangedAim:Math.atan2(p.y-e.y,p.x-e.x),d=Math.hypot(p.x-e.x,p.y-e.y);drawTele(c,e,k,1-e.rangedWindup/.55,{a,x:e.x+Math.cos(a)*d,y:e.y+Math.sin(a)*d});}}
  drawLive(c,now);}
 /* enemy·pxfSide: R350 영웅 가림 옅게(영웅 상자를 덮는 '영웅 쪽' 이펙트를 85%까지 옅게)가 적 공격을 빼도록 — 안 달면 영웅 위·발밑에 닿는 그림자 손·암흑 구체·공포 표식이 사라졌다(헤드리스 실측) */
 const SENT={type:'r1210-fx',x:0,y:0,age:0,life:Infinity,enemy:true,pxfSide:'enemy'};
@@ -468,7 +471,7 @@ const SENT={type:'r1210-fx',x:0,y:0,age:0,life:Infinity,enemy:true,pxfSide:'enem
 function place(){try{const p=P();if(p){SENT.x=p.x+.6;SENT.y=p.y+.6;}}catch(_){}}
 function arm(){place();try{const fx=G('effects');if(Array.isArray(fx)&&!fx.includes(SENT)){SENT.age=0;fx.push(SENT);}}catch(_){}}
 const DE=G('drawEffect');if(typeof DE==='function'){const base=DE;try{Function('f','drawEffect=f')(function(fx,...a){if(fx&&fx.type==='r1210-fx'){try{if(prefs.on)drawFx();}catch(err){fail(err);}return;}return base.apply(this,[fx,...a]);});}catch(err){fail(err);}}
-const TK=G('tick');if(typeof TK==='function'){const base=TK;try{Function('f','tick=f')(function(...a){const r=base.apply(this,a);try{step();const room=G('room');if(prefs.on&&(live.length||room?.enemies?.some(e=>e?.r1210?.mode||(e?.rangedWindup>0&&kindFor(e.name)))))arm();}catch(err){fail(err);}return r;});}catch(err){fail(err);}}
+const TK=G('tick');if(typeof TK==='function'){const base=TK;try{Function('f','tick=f')(function(...a){const r=base.apply(this,a);try{step();const room=G('room');if(prefs.on&&(live.length||room?.enemies?.some(e=>e?.r1210?.mode||(e?.rangedWindup>0&&kindFor(nameOf(e))))))arm();}catch(err){fail(err);}return r;});}catch(err){fail(err);}}
 // 겨누기·쏘기 동안 몸 그림은 공격 자세(R286 과 같은 방식: 그릴 때만 가짜 attack, 판정은 그대로)
 const DEN=G('drawEnemy');if(typeof DEN==='function'){const base=DEN;try{Function('f','drawEnemy=f')(function(e,...a){let saved=null;
  try{const s=e?.r1210;/* R1547: 보스도(예전엔 뺐다) — 몸은 서 있는데 장판·빛줄기만 나왔다 */if(prefs.on&&s&&(s.mode==='windup'||s.mode==='fire')&&!e.attack&&e.hp>0){const sh=e.combatProfile?.attackShape||{},w=Math.max(.05,Number(sh.windup)||.3),act=Math.max(.05,Number(sh.active)||.12),age=Math.max(0,T()-s.t0);
@@ -483,6 +486,6 @@ window.__STORYWORLD_DYS_RANGED_R1210__=Object.freeze({revision:REV,set,prepareHe
  /* 장면 확인용: 영웅 앞에 그 종류 공격을 하나 띄운다(피해 없음) */demo:(kind,dx=3,dy=-1)=>{try{syncRoom();const p=P();if(!TUNE[kind]||!p)return false;const u=TUNE[kind],ox=p.x+dx,oy=p.y+dy,a=Math.atan2(p.y-oy,p.x-ox),now=T();live.push({kind,owner:'demo',scale:1,u,ox,oy,a,t0:now,dmg:0,src:{r1210:kind},hue:0,tx:p.x,ty:p.y,life:(u.flight||u.delay||.3)+(u.pool||u.blast||u.rise||u.impact||u.life||.5)+1,hit:false,ticks:0,lastTick:-9,end:null,px:p.x,py:p.y});arm();return true;}catch(err){fail(err);return false;}},
  roleFor,effRole,lean:LEAN,melee:MELEE,keep:KEEP,rangedCd:RANGED_CD,
  /* R1227: R248 근접 타격 도형(선·불꽃) 대신 Dots 불 시트 타격 자국 — 불 계열 근접 몹만. 처리했으면 true(R248 은 자기 도형을 안 그림) */
- contactFx:(e,tx,ty)=>{try{if(!prefs.on||!e||fixedFoe(e)||kindFor(e.name)!=='fire'||effRole(e)!=='melee')return false;if(live.filter(x=>x.kind==='mhit').length>=6)return false;
-  live.push({kind:'mhit',owner:e.id,scale:1,u:null,ox:e.x,oy:e.y,a:0,t0:T(),dmg:0,src:null,hue:hueOf(e.name),tx,ty,life:.6});stats.contact++;warm();arm();return true;}catch(err){fail(err);return false;}},inspect:()=>({revision:REV,roleStats:{...roleStats},prefs:{...prefs},stats:JSON.parse(JSON.stringify(stats)),live:live.length,liveDetail:live.map(x=>({kind:x.kind,owner:x.owner,scale:x.scale})),log:log.slice(-30),lastError})});
+ contactFx:(e,tx,ty)=>{try{if(!prefs.on||!e||fixedFoe(e)||kindFor(nameOf(e))!=='fire'||effRole(e)!=='melee')return false;if(live.filter(x=>x.kind==='mhit').length>=6)return false;
+  live.push({kind:'mhit',owner:e.id,scale:1,u:null,ox:e.x,oy:e.y,a:0,t0:T(),dmg:0,src:null,hue:hueOf(nameOf(e)),tx,ty,life:.6});stats.contact++;warm();arm();return true;}catch(err){fail(err);return false;}},inspect:()=>({revision:REV,roleStats:{...roleStats},prefs:{...prefs},stats:JSON.parse(JSON.stringify(stats)),live:live.length,liveDetail:live.map(x=>({kind:x.kind,owner:x.owner,scale:x.scale})),log:log.slice(-30),lastError})});
 })();

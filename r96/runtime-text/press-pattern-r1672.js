@@ -1,20 +1,20 @@
 /* R1672 지역마다 다른 적의 접근 방식 — 적이 서는 대형, 깨어나는 때, 걷고 치는 박자, 집결의 모양이 지역마다 다르다.
  * 사용자 2026-12-23 "어느 지역을 가도 똑같은 몹 웨이브와 동일한 연출이 반복되지 않도록",
  *                  "지역·맵마다 고유한 공간 문법(… 적 조합과 AI 압박 패턴)이 전투 선택지를 실제로 바꾸도록", "행동 리듬·전조…가 구별되게".
- *  · 값은 자료(region-score-r1670-data.js)의 from(대형)·beat(박자)·order(차례)·opt 에서 읽는다. 55개 지역의 짝이 모두 다르다.
+ *  · 값은 자료(region-score-r1670-data.js)의 from(대형)·beat(박자)·order(차례)·opt 에서 읽는다. 56개 지역의 짝이 모두 다르다.
  *  · 대형: R373 분대(같은 종류 6마리)를 길에 맞춰 세운다. 영웅이 실제로 걸어올 방향(입구에서 오는 길)을 앞으로 삼고, 길이 좁으면 줄로 줄어든다.
  *      ring 반지 · noose 올가미 · pincer 양옆 · front 벽 · rear 셋은 앞, 셋은 뒤에서 · file 한 줄 · ahead 길목 방진 · wind 한쪽 · swirl 도는 원 · guard 문지기 · near/late 뭉침 · mix 분대마다 다름
  *  · 깨어남: 대형은 영웅을 바라보며 기다리다가, 안에 들어서거나 하나라도 맞거나 눈앞에서 2.5초 머무르면 한꺼번에 나선다. 깨어난 뒤에는 쓰러질 때까지 쫓는다(R390).
  *  · 박자: 걸음에만 배율(최대 1.35, 평균은 예전과 비슷)을 주고, 셋 넘게 붙었을 때만 공격 시작을 잠깐(최대 1.4초) 맞춘다. 돌진은 없다.
  *  · 집결(R78): 자리만 그 지역의 대형으로 바꾼다. 몇 묶음으로 나오는지(R905)·마릿수·표식 중간보스는 그대로다.
  *  · 전조는 몸동작뿐이다(바라봄 → 한꺼번에 걸음). 바닥 표시·새 그림은 없다. 체력·피해·속도·쿨다운 값은 바꾸지 않는다.
- *  · 혼자 하는 본편만. 꿈 층(사몽)·무한생존·탑·협동·EGO 재방문·표에 없는 지역(맘몬의 금고)은 예전 그대로.
+ *  · 혼자 하는 본편만. 꿈 층(사몽)·무한생존·탑·협동·EGO 재방문·표에 없는 지역(마을·쉼터)은 예전 그대로.
  *  끄기: 설정 '지역마다 다른 적의 접근 방식', localStorage['storyworld.r1672.press']='{"on":false}'. 점검: window.__STORYWORLD_PRESS_R1672__.inspect() */
 (()=>{'use strict';
 if(typeof window==='undefined'||window.__STORYWORLD_PRESS_R1672__)return;
 const REV='R1672-press-1',KEY='storyworld.r1672.press',S=window.__STORYWORLD_REGION_SCORE_R1670__;
 let prefs={on:true};try{const v=JSON.parse(localStorage.getItem(KEY)||'null');if(typeof v?.on==='boolean')prefs.on=v.on;}catch(_){}
-const stats={placed:0,kept:0,woken:0,hits:0,rears:0,waves:0,held:0,errors:0};let lastError=null;const fail=e=>{stats.errors++;lastError=String(e?.stack||e?.message||e).slice(0,300);};
+const stats={placed:0,kept:0,stayed:0,woken:0,hits:0,rears:0,waves:0,held:0,errors:0};let lastError=null;const fail=e=>{stats.errors++;lastError=String(e?.stack||e?.message||e).slice(0,300);};
 const fin=Number.isFinite,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),hyp=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),TAU=Math.PI*2,D=Math.PI/180,G=(f,d)=>{try{const v=f();return v===undefined?d:v;}catch(_){return d;}};
 const hash=s=>{let h=2166136261;for(const c of String(s)){h^=c.charCodeAt(0);h=Math.imul(h,16777619);}return h>>>0;};
 
@@ -121,9 +121,11 @@ function settle(r,c,x,y,rad,used,want){const okAt=(px,py,gap)=>!isBlocked(px,py,
   for(let ring=1;ring<=10;ring++)for(let s=0;s<12;s++){const f=s*Math.PI/6+ring*.4,px=x+Math.cos(f)*ring*.34,py=y+Math.sin(f)*ring*.34;if(okAt(px,py,gap))return{x:px,y:py};}}
  return null;}
 const put=(e,p)=>{e.x=e.homeX=p.x;e.y=e.homeY=p.y;e.nav=[];e.stuck=0;};
-function place(st,q){const r=st.r,h=hero();q.placed=true;const rows=q.members.filter(alive);if(!rows.length)return;
+function place(st,q){const r=st.r,h=hero();q.placed=true;let rows=q.members.filter(alive);if(!rows.length)return;
  if(q.fresh)backOff(st,q);const t=heading(r,q),nx=-t.y,ny=t.x;q.tx=t.x;q.ty=t.y;
  if(!q.fresh){/* 불러온 저장: 자리를 옮기지 않는다. 이미 싸우던 분대는 깨어 있는 채로 둔다 */q.form='near';if(rows.some(e=>e.hp<e.maxHp-1e-6||hyp(e,{x:e.homeX,y:e.homeY})>1))q.awake=true;for(const e of rows){const m=st.by.get(e);m.x=e.x;m.y=e.y;}stats.kept++;return;}
+ /* 차례를 기다리는 사이(한 틱에 한 분대) 자리를 옮겼거나 다친 적은 대형 자리로 순간이동시키지 않는다. 느린 기기에서는 이 사이가 몇 초다 */
+ const stay=rows.filter(e=>{const m=st.by.get(e);return hyp(e,m)>1||e.hp<e.maxHp-1e-6;});if(stay.length){for(const e of stay){const m=st.by.get(e);m.x=e.x;m.y=e.y;}stats.stayed+=stay.length;rows=rows.filter(e=>!stay.includes(e));if(!rows.length){stats.kept++;q.form='near';return;}}
  let wl=ray(r,q.x,q.y,-nx,-ny,8),wr=ray(r,q.x,q.y,nx,ny,8);const sh=clamp((wr-wl)/2,-2.5,2.5);if(Math.abs(sh)>.1&&!isBlocked(q.x+nx*sh,q.y+ny*sh,.3,r)){q.x+=nx*sh;q.y+=ny*sh;wl+=sh;wr-=sh;}q.half=Math.min(wl,wr);
  const a=rows[0].r373Anchor,moved=a&&fin(a.x+a.y)?hyp(q,a):0,s=slots(q.form,rows.length,{half:q.half})||(moved>1?cluster(rows.length):null);for(const e of rows){const m=st.by.get(e);m.x=e.x;m.y=e.y;}if(!s){stats.placed++;return;}
  if(q.form==='wind'){const w=windOf(st,0);if(nx*w.x+ny*w.y<0)for(const p of s)p.b=-p.b;}
@@ -206,7 +208,10 @@ function rouse(st,dt){const h=hero(),t=T();if(!h)return;let lead=null;
 /* guard: 앞선 적이 하나 이하로 남거나, 영웅이 가까이 오거나, 8초가 지나면 자리를 푼다 */
 function posted(st,m,h,t){if(m.role!=='post')return false;const q=m.q;if(q.off)return false;let out=0;for(const e of q.members)if(alive(e)&&st.by.get(e)?.role!=='post')out++;const boss=q.members.find(e=>alive(e)&&st.by.get(e)?.role==='post');
  if(out<=1||!boss||hyp(boss,h)<=3.6||t-q.wokeAt>(q.rally?8:12)||q.members.some(e=>st.by.get(e)?.role==='post'&&e.hp<e.maxHp-1e-6)){q.off=true;return false;}return true;}
-function beatOf(st,m,e,h,t){if(st.calm&&!m.q.rally)return CALM;const f=st.face,dx=e.x-h.x,dy=e.y-h.y,d=Math.hypot(dx,dy)||1;return tempo(st.z.beat,st.z.opt,{t,i:m.i,phase:m.q.phase,faced:!!f&&d<=SIGHT&&(f[0]*dx+f[1]*dy)/d>=.5,still:st.still>=.35,woke:t-m.q.wokeAt});}
+const facedBy=(st,e,h)=>{const f=st.face,dx=e.x-h.x,dy=e.y-h.y,d=Math.hypot(dx,dy)||1;return !!f&&d<=SIGHT&&(f[0]*dx+f[1]*dy)/d>=.5;};
+/* 눈길의 박자를 타는 방에서 영웅이 지금 보고 있어 머뭇거려야 할 적인가 → R1685 가 이런 적에게는 차례를 주지 않는다 */
+function watched(e){const st=cur,h=hero();if(!prefs.on||!st||st.r!==here()||!h||st.z.beat!=='gaze'||(st.calm&&!st.rally))return false;return facedBy(st,e,h);}
+function beatOf(st,m,e,h,t){if(st.calm&&!m.q.rally)return CALM;return tempo(st.z.beat,st.z.opt,{t,i:m.i,phase:m.q.phase,faced:facedBy(st,e,h),still:st.still>=.35,woke:t-m.q.wokeAt});}
 function recOf(st,e){let m=st.by.get(e);if(m||!ordinary(e))return m||null;/* 분대가 아닌 일반 몹: 박자만 같이 탄다 */const L=st.loose||(st.loose={id:'loose',k:0,form:'near',members:[],awake:true,placed:true,wokeAt:-30,phase:.5,x:0,y:0,tx:1,ty:0});m={q:L,i:hash(e.id)%6,role:null,x:e.x,y:e.y,b:0};st.by.set(e,m);return m;}
 function offsetOf(st,m,e,h,t){if(st.calm&&!m.q.rally)return null;if(m.oAt!==undefined&&t>=m.oAt&&t-m.oAt<.25)return m.o;m.oAt=t;m.o=null;const q=m.q,w=windOf(st,t),turn=Number(st.z.opt?.turn)||0,spin=st.spin*(turn>0&&Math.floor(t/turn)%2?-1:1);
  if(m.th===undefined){m.th=Math.atan2(e.y-h.y,e.x-h.x);m.d0=hyp(e,h);}
@@ -230,7 +235,7 @@ function plan(st,m,e,goal,dt,h){const q=m.q,t=T(),d=hyp(e,h),sp=spellOn(st,e,t);
  if(!q.awake||posted(st,m,h,t)){/* 잠든 대형·지키는 자리: 선 자리에서 바라본다. 도는 원만 천천히 돈다 */
   if(!q.placed)return{stay:true};if(m.hx!==undefined&&(e.homeX!==m.hx||e.homeY!==m.hy)&&fin(e.homeX+e.homeY)){m.x=m.hx=e.homeX;m.y=m.hy=e.homeY;}/* 엔진이 제자리를 옮겼으면(벽 겹침 등) 그 자리를 받아들인다 */
   if(m.role==='orbit'&&!q.awake&&!st.calm&&d<=13&&e.speed>0){const f=Math.atan2(m.y-q.y,m.x-q.x)+st.spin*.55,R=Math.hypot(m.x-q.x,m.y-q.y),p={x:q.x+Math.cos(f)*R,y:q.y+Math.sin(f)*R};if(hyp(e,{x:m.x,y:m.y})<.5&&!isBlocked(p.x,p.y,body(e),st.r)){m.x=p.x;m.y=p.y;}if(hyp(e,m)>.12)return{goal:{x:m.x,y:m.y},k:.7};}
-  const roam=st.calm&&!q.awake&&st.stance==='stray';if(roam){const p=WAYS()?.stroll(m,e,{...floor(st),t,others:q.members.map(o=>st.by.get(o))});if(p)posts(st,[e],()=>[[e,p]]);}/* 흩어짐: 둘레를 서성인다 */
+  const roam=st.calm&&!q.awake&&st.stance==='stray';if(roam){const p=WAYS()?.stroll(m,e,{...floor(st),t,others:q.members.map(o=>({e:o,m:st.by.get(o)})).filter(o=>o.m)});if(p)posts(st,[e],()=>[[e,p]]);}/* 흩어짐: 둘레를 서성인다 */
   if((m.role!=='orbit'||q.awake||st.calm)&&hyp(e,m)>.3&&e.speed>0)return{goal:{x:m.x,y:m.y},k:roam?.6:st.calm&&!q.awake&&st.stance==='part'?1.5:1};/* 길을 비킬 때는 영웅이 닿기 전에 비켜서도록 서두른다 */if(roam)return{stay:true};
   if(d<=14)look(e,st.calm&&!q.awake?{x:2*e.x-h.x,y:2*e.y-h.y}:h);return{stay:true};}
  const range=Number(e.combatProfile?.attackShape?.range)||1.35;if(d<=range+.7)return null;/* 붙어서 자리 잡는 걸음은 엔진·R425 그대로 */
@@ -243,7 +248,7 @@ function plan(st,m,e,goal,dt,h){const q=m.q,t=T(),d=hyp(e,h),sp=spellOn(st,e,t);
  return{goal:g,k};}
 /* 올가미가 조이는 중인가: 깨어난 지 5초 안의 쏘는 적이 아직 고리 거리(3.9칸) 밖이면 참(3.6 이면 옆 몹에 밀려 3칸 안으로 들어올 때가 있다). 이동안만 R1053 의 거리 띠(제자리)를 쉬고 고리째 걸어 들어온다 */
 const CLOSE={sec:5,to:3.9};
-function closing(e){const st=cur;if(!st||st.calm||st.r!==here())return false;const m=st.by.get(e),q=m?.q,h=hero();return !!(q&&h&&q.awake&&q.form==='noose'&&T()-q.wokeAt<CLOSE.sec&&hyp(e,h)>CLOSE.to);}
+function closing(e){const st=cur;if(!st||st.calm||st.r!==here())return false;const m=st.by.get(e),q=m?.q,h=hero();return !!(q&&h&&q.awake&&hyp(e,h)>CLOSE.to&&(q.form==='noose'&&T()-q.wokeAt<CLOSE.sec||st.z.beat==='gaze'&&!!st.face&&!facedBy(st,e,h)));/* 눈길의 지역: 등 뒤의 적은 쏘고 난 숨에도 서 있지 않고 다가온다 */}
 /* 집결 chain: 여섯씩 한 패가 나서고, 하나만 남거나 6초가 지나면 다음 패 */
 function lineOf(st,q,t){if(q.turnAt===undefined){q.turnAt=q.wokeAt;q.turn=0;}const live=q.members.filter((e,i)=>Math.floor(i/6)===q.turn&&alive(e)).length;if((live<=1||t-q.turnAt>6)&&q.turn<Math.floor((q.members.length-1)/6)){q.turn++;q.turnAt=t;}return q.turn;}
 /* 쫓는가: 잠든 분대는 다른 곳의 경보에 끌려가지 않고, 깨어난 분대는 쓰러질 때까지 쫓는다 */
@@ -276,6 +281,7 @@ if(typeof document==='undefined'||document.readyState==='complete')install();els
 function set(v){prefs.on=(v&&typeof v==='object'?v.on:v)!==false;try{localStorage.setItem(KEY,JSON.stringify(prefs));}catch(_){}if(!prefs.on&&cur){try{releaseAll(cur);}catch(e){fail(e);}states.delete(cur.r);cur=null;}return{...prefs};}
 try{window.__STORYWORLD_STORY_TONE_R1671__?.addToggle?.('pressR1672','지역마다 다른 적의 접근 방식',()=>prefs.on,v=>set({on:v}));}catch(e){fail(e);}
 window.__STORYWORLD_PRESS_R1672__=Object.freeze({revision:REV,KEY,set,cast,owns:r=>!!zoneOf(r),ready:()=>!!cur&&cur.r===here()&&!cur.queue.length,pure:Object.freeze({slots,tempo,wakes,steer,formFor,capOf}),
+ watched:e=>{try{return watched(e);}catch(err){fail(err);return false;}},
  closing:e=>{try{return closing(e);}catch(err){fail(err);return false;}},
  inspect:()=>{const st=cur,z=st?.z;return{revision:REV,on:prefs.on,zone:st?.id||null,form:z?.from||null,beat:z?.beat||null,order:z?.order||null,crowd:st?.crowd||0,gated:!!window.__STORYWORLD_HOSPITAL_MOTION_R53__?.__r1672,
   squads:(st?.squads||[]).map(q=>({id:q.id,form:q.form,x:q.x,y:q.y,tx:q.tx,ty:q.ty,half:q.half,awake:q.awake,placed:q.placed,alive:q.members.filter(alive).length,hidden:q.members.filter(e=>st.hidden.has(e)).length})),rally:st?.rally?{waves:st.rally.n}:null,calm:!!st?.calm,waiting:!!st?.primed,stance:st?.calm?st.stance||'turn':null,spell:st?.spell?{kind:st.spell.kind,way:st.spell.way||null,count:st.spell.set.size}:null,stats:{...stats},lastError};}});

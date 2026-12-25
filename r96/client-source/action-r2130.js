@@ -13,7 +13,7 @@
  */
 (()=>{'use strict';
 if(typeof window==='undefined'||window.__STORYWORLD_ACTION_R2130__)return;
-const REV='R2130-action-2',KEY='storyworld.r2130.action',DEF=Object.freeze({on:true,fly:true,sweep:true,duel:true,slow:true,chain:true});
+const REV='R2130-action-3',KEY='storyworld.r2130.action',DEF=Object.freeze({on:true,fly:true,sweep:true,duel:true,slow:true,chain:true});
 const RULE=Object.freeze({many:6,few:3,window:.35,near:8,flyMax:16,flyLow:6,hush:6,chainGap:2.5,refill:.04,store:.24,parry:.9,miss:.6,close:1.25,mid:1.15});
 const fin=v=>typeof v==='number'&&Number.isFinite(v),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),G=(f,d)=>{try{const v=f();return v===undefined?d:v;}catch(_){return d;}},ease=u=>{u=clamp(u,0,1);return u*u*(3-2*u);};
 let prefs={...DEF};try{const s=JSON.parse(localStorage.getItem(KEY)||'null');for(const k in DEF)if(typeof s?.[k]==='boolean')prefs[k]=s[k];}catch(_){}
@@ -41,7 +41,8 @@ const major=e=>!!(e&&(e.boss||e.midboss||e.miniBoss||e.samongBoss||e.sinBoss||e.
 const fixed=e=>!!(e&&(e.r170Tower||e.r446Pillar||e.r251Circle||e.towerR193||e.r193Tower||e.prop||e.object||e.terrainWall));
 const alive=e=>!!e&&e.hp>0&&!e.deadRecorded&&(!e.spawnState||e.spawnState==='active')&&fin(e.x)&&fin(e.y);
 const mine=o=>!G(()=>window.__STORYWORLD_ACTING_ALLY_R720__,null)&&!isBody(P())&&!(o&&(o.friendly===false||o.r1157Summon||o.r720Ally));
-const lead=e=>G(()=>window.__STORYWORLD_DUEL_R1685__.state(e),null)==='lead';
+// 맞상대 우선: 무너진 적(빈틈)이 먼저, 그다음 앞장선 적
+const favor=e=>{if(opening(e)>0)return 8;const v=G(()=>window.__STORYWORLD_DUEL_R1685__.state(e),null);return v==='open'?8:v==='lead'?3:0;};
 
 // ── 상태 ──
 let crowd=false,crowdAt=-9,foes=0,rival=null,duelK=1,lean={x:0,y:0},clk=0,punch={at:-9,amp:0},slow={left:0,scale:1,store:RULE.store},home=null,side=0,lastT=null,lastTier=0,sweepAt=-9,holdAt=-9,crescentAt=-9,edgeAt=-9,edgeAmp=0;
@@ -97,8 +98,8 @@ function cutLine(e,ux,uy,len){if(!hwando())return null;const p=P(),x=p.x+ux*.6,y
 function finish(f){const p=P(),d=Math.hypot(f.dx,f.dy)||1;for(const q of room.enemies)if(q!==f.e&&alive(q)&&!fixed(q)&&Math.hypot(q.x-p.x,q.y-p.y)<9)return;
  stats.finishers++;f.heavy=true;const v=vis.find(q=>q.k==='cut'&&T()-q.t0<.1)||cutLine(f.e,f.dx/d,f.dy/d,4.4);if(v){v.len=Math.max(v.len,5.6);v.life=.7;}holdAt=clk;/* 떨어질 때까지 카메라가 머문다 */kick(.12);if(slowdown(.22,.22)){edgeAt=clk;edgeAmp=.7;}}
 function watch(){const p=P(),t=T();rival=null;if(crowd||survival()||dream()||!on('duel')){swings.clear();return;}let best=5;
- for(const e of room.enemies){if(!alive(e)||fixed(e))continue;const d=Math.hypot(e.x-p.x,e.y-p.y);if(d>7){swings.delete(e);continue;}if(major(e)){rival=null;best=-1;}
-  const q=d-(lead(e)?3:0);if(q<best&&d<5){best=q;rival=e;}
+ for(const e of room.enemies){if(!alive(e)||fixed(e))continue;const d=Math.hypot(e.x-p.x,e.y-p.y);if(d>7){swings.delete(e);continue;}if(major(e)){rival=null;best=-Infinity;}
+  const q=d-favor(e);if(q<best&&d<5){best=q;rival=e;}
   const a=e.attack,s=swings.get(e);if(a){if(s?.a!==a)swings.set(e,{a,hit:false,go:false});else if(a.committed===true)s.go=true;}else if(s){swings.delete(e);if(s.go&&!s.hit&&d<4)gap(e,RULE.miss);}}
  for(const [e,u] of open)if(u<=t||!(e.hp>0))open.delete(e);}
 // 카메라: 실제 zoom 을 바꿔 누른 자리·길 찾기가 그대로 맞는다(R1671 과 같은 방식)

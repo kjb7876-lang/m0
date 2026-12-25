@@ -134,7 +134,7 @@ def z7():
     obj(z,'rd_manualtar_n',AX,4.9);z.glow(AX,6.5,3.8,2.8,'#fff0cf',.36);z.lamp(None,AX,6.6,3.4,(1,.92,.72))
     z.put('rd_inkhand_n',20.2,4.55);z.solid(19.8,3.5,20.7,4.95);z.glow(20.4,5.6,1.9,1.4,'#ff8a70',.30);z.lamp(None,20.4,5.5,2.0,(1,.80,.70))
     for k,x,y in((0,16.6,7.5),(1,17.8,8.0),(3,15.8,8.6),(2,14.8,7.4),(1,16.9,8.75)): z.put('rd_crawl%d'%k,x,y);z.solid(x-.22,y-.35,x+.22,y+.1)
-    z.decal(D+'nametags.webp',15.2,8.6,19.6,12.0).decal(D+'nametags.webp',20.4,15.6,23.8,20.0,turn=1)
+    z.decal(D+'nametags.webp',15.2,8.6,19.6,12.0,z=1).decal(D+'nametags.webp',20.4,15.6,23.8,20.0,turn=1,z=1)
     for a,x,y in(('n',10.95,4.0),('n',26.0,4.0),('w',4.0,14.9),('n',40.3,14.0)): obj(z,'rd_helmets_'+a,x,y)
     obj(z,'rd_idgate_w',37.2,17.0);red(z,37.4,17.2,1.8,.22)
     for x,y in((8.0,20.2),(19.0,20.3),(29.6,20.2),(42.8,14.3),(46.0,20.0)): lamp(z,'rd_lamp_glass',x,y,2.8,.20)

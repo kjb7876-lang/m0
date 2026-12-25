@@ -79,14 +79,14 @@ function foreign1452(R,e,nm){if(R.game||!R.name)return false;const a=core1452(nm
 /* R1736: 말없이 사라지는 적(사몽 코어에 닿음·구역 정리 — killEnemy·R462 재 소멸을 안 거치고 hp 0·deadAt 만 적힘)은 엔진 drawEnemy 가 0.8초 동안 흐려지게 그린다.
    그때 '죽은 적'이라고 손을 떼면 옛 그림(다른 몹 모습)으로 바뀌어 보였다 → 방금(1초 안)까지 새 그림으로 그린 적은 흐려지는 동안에도 같은 표로 그린다 */
 function falling(e){const L=LOOKS.get(e.id);return !!(L&&L.path&&T()-L.t>=0&&T()-L.t<1);}
-function entry(e){if(!prefs.on||!e||!(e.hp>0)&&!falling(e)||e.persona||e.disabled)return null;const D=DATA(),n=smName(e);if(n&&e.boss&&D['@samongboss:'+n])return D['@samongboss:'+n];/* R1464 사몽 보스 전용 몸(같은 이름 일반 몹과 따로) */if(n&&D['@samong:'+n])return D['@samong:'+n];const id=String(e.nativeId||''),z=typeof room!=='undefined'&&room?.id?String(room.id):'',nm=String(e.name||'');
+function entry(e){if(!prefs.on||!e||!(e.hp>0)&&!falling(e)||e.persona||e.disabled)return null;const D=DATA(),n=smName(e);const r91=e.r2291&&window.__STORYWORLD_MOB_ROSTER_R2291__?.active(e);if(r91){const q=window.__STORYWORLD_MOB_ROSTER_R2291__?.artOf(e.r2291.as);if(q)return q;}/* R2291 색 변형: 대신 선 몹의 원화 */if(n&&e.boss&&D['@samongboss:'+n])return D['@samongboss:'+n];/* R1464 사몽 보스 전용 몸(같은 이름 일반 몹과 따로) */if(n&&D['@samong:'+n])return D['@samong:'+n];const id=String(e.nativeId||''),z=typeof room!=='undefined'&&room?.id?String(room.id):'',nm=String(e.name||'');
  /* R1392 교단: 같은 엔진 id 를 다른 몹(기계화 복종 봉인구·자비 교정관·태엽 수집자·설원 아래의 기계 다리 등)이 같이 쓴다 → 표 game(게임 이름 줄기)이 이름에 있을 때만 */
  const fit=R=>R&&!(R.game&&!nm.includes(R.game))&&!foreign1452(R,e,nm)?R:null;
  const Z=z?D[id+'@'+z]:null;if(Z)return fit(Z)||byName(D,z,nm)||named1452(D,nm);/* 지역 표가 다른 몹 것이면 지역 없는 옛 id 표로 내려가지 않는다(R1392 ③) */return byName(D,z,nm)||named1452(D,nm)||fit(D[id])||null;}
 function img(p){try{const r=typeof readyImage==='function'?readyImage(p):null;if(r&&r.ready!==false&&r.image)return r.image;}catch(_){}
  try{if(typeof addImage==='function')addImage(p,'R1377 방향 그림');}catch(_){}return null;}
 function bodyCmd(cmds,st0){let best=null,bh=0;for(let i=st0;i<cmds.length;i++){const c=cmds[i];if(c?.kind!=='image'||c.owner?.kind!=='enemy'||c.r620Ghost||c.r760Ghost||!Array.isArray(c.points)||c.points.length<4)continue;
-  if(FX.test(srcOf(c))&&!/assets\/r974\/|assets\/r1377\/|\/mobs\/hexagram-experiment|assets\/r\d+\/move\/|\/r380\/mobs\/legacy-m\d+-|\/r380\/mobs\/syringe-/.test(srcOf(c)))continue;/* R1390: 백은 없는 그림자 몸 그림 이름에 'shadow' *//* R1395 12-01: 'syringe'(주사기 환영체 몸 그림) 안의 'ring' 이 FX 로 잡혀 새 시트가 안 탔음 */const h=Hq(c);if(h>bh){bh=h;best=c;}}return best;}
+  if(FX.test(srcOf(c))&&!/assets\/r974\/|assets\/r1377\/|\/mobs\/hexagram-experiment|assets\/r\d+\/move\/|\/r380\/mobs\/legacy-m\d+-|\/r380\/mobs\/syringe-|_bloodied\.webp|\/silverless_shadow\.webp/.test(srcOf(c)))continue;/* R2291c: 피 묻은 몸 그림(…_bloodied)과 백은 없는 그림자도 이펙트가 아니라 몸 *//* R1390: 백은 없는 그림자 몸 그림 이름에 'shadow' *//* R1395 12-01: 'syringe'(주사기 환영체 몸 그림) 안의 'ring' 이 FX 로 잡혀 새 시트가 안 탔음 */const h=Hq(c);if(h>bh){bh=h;best=c;}}return best;}
 function idleOf(D,c){const p=srcOf(c).split('?')[0],r=c.sourceRect;for(const I of D.idle){if(!p.endsWith(I.path))continue;if(!Array.isArray(r)||r.length<4)return I;
   if(I.rect.every((v,i)=>Math.abs(v-r[i])<=1.5))return I;}return null;}
 const ST=new WeakMap();const stOf=e=>{let s=ST.get(e);if(!s)ST.set(e,s={wx:NaN,wy:NaN,lastT:-1,hx:0,hy:0,move:0,dir:'side',sideSg:1,stride:0,ref:null,akey:null,adir:null,asg:1,aT0:0,rwMax:0});return s;};
@@ -209,6 +209,7 @@ function place(e,s,D,c,S,f,sg,cmds,st0){let im=img(S.path);if(!im){stats.waiting
     옛 그림 R1239 darkFor(masks-r1239.js) 와 같은 규칙을 새 시트에. 칸·발 자리 같음, 아직 안 읽혔으면 1단계 시트 그대로 */
  let ip=S.path;/* R1392n: 실제로 그린 시트 경로 — 그리기 명령·죽음 연출(keepLook→R462)이 같은 판을 쓰게(밝은 경로가 남아 죽을 때 흰 날개로 돌아가던 것) */
  if(D.phaseDark&&Number(e.phase)>=1){const dp=D.phaseDark+String(S.path).slice(String(S.path).lastIndexOf('/')+1),di=img(dp);if(di){im=di;ip=dp;stats.phaseDark=(stats.phaseDark||0)+1;}}
+ if(e.r2291&&window.__STORYWORLD_MOB_ROSTER_R2291__?.active(e)){const t=window.__STORYWORLD_MOB_ROSTER_R2291__?.tinted(ip,e.r2291.tint);if(t){im=t.image;ip=t.path;}}/* R2291: 색을 입혀 따로 구운 시트 */
  const G=project(e.x,e.y),u=unitAt(e.x,e.y),R=s.ref;if(!u||!G)return false;
  /* R1435 시트 배율표(mob-uniform-r1435-data.js 가 붙이는 S.k): 같은 몹의 다른 시트보다 크게·작게 그려진 시트만 발 줄·가운데 기준으로 맞춘다 */const sk=(u35?(S.k>0?S.k:1)*/* R1435c 칸 배율(발록 공격 준비 칸처럼 그 칸만 크게 그려진 그림) */(Array.isArray(S.fk)&&S.fk[f]>0?S.fk[f]:1):1)*(/* R1472 칸 배율(한 단계 작게 다시 그려진 칸, 시트 경로로) — R1435 칸 배율을 이미 가진 시트는 그대로 */Array.isArray(S.fk)?1:(()=>{try{const M=M72();return M?M.fk(S.path,f):1;}catch(_){return 1;}})()),/* R1435b 보스 배율 */bk=u35&&(e.boss||e.midboss)?bossK(e,BK.get(e)?.h>0?BK.get(e).h:/* 아직 못 쟀으면 지금 그릴 칸의 알파 키로 어림 */(()=>{const v=abox({image:im,sourcePath:ip,sourceRect:[f*D.cell,0,D.cell,D.cell]});return v&&v.h>0?v.h*D.cell/(S.vis||D.vis)*R.visU*sk:R.visU;})()):1,vis=R.visU*u*bk,kk=vis/(S.vis||D.vis)*sk,/* R1435(사용자 "거미가 하늘에 떠다니는거 같은거 땅에서 기어다니게"): 새 그림 다리형 몹(표 full, float 아님)인데 배운 발 줄이 몸 키의 4% 넘게 떠 있으면(엔진 옛 그림이 날던 몹·뜬 그림 — 보랏빛 알집지기 12%, 뿌리 추적자 9%) 몹의 땅 자리에 세운다 */gnd=u35&&D.full&&(D.r1395||D.r1392)/* 부유형 표시(float)를 가진 표만 — 표시가 없으면 다리형 */&&!D.float&&!D.hover&&R.footU<-.04*R.visU,foot=G.y+(gnd?0:R.footU)*u*bk,cx=G.x+R.cxU*u*sg*bk,cell=D.cell,w=cell*kk,x0=cx-sg*D.cx*kk;
  /* 칸마다 실제 몸 아래 끝(표 feet)을 대기 발 줄에 — Dots 칸끼리 발이 12~15px 오르내리던 것(R1377b QA) */const fr=Array.isArray(S.feet)?Number(S.feet[f]):NaN,y0=foot-(fr>0&&fr<=cell?fr:D.foot)*kk;
@@ -216,7 +217,7 @@ function place(e,s,D,c,S,f,sg,cmds,st0){let im=img(S.path);if(!im){stats.waiting
  for(let i=cmds.length-1;i>=st0;i--){const k=cmds[i];if(k!==c&&k?.kind==='image'&&k.r620Ghost&&k.owner?.kind==='enemy')cmds.splice(i,1);}
  c.points=[[x0,y0],[x0+sg*w,y0],[x0+sg*w,y0+w],[x0,y0+w]];c.image=im;c.sourcePath=ip;c.imageSize=[cell*S.n,cell];c.sourceRect=[f*cell,0,cell,cell];c.r1377=true;dropClips(c);
  /* 뒤 단계(R1229 발록 크기 고정)가 이 칸을 몸으로 알아보고 한 배율로 맞추게 몸 키·발 자리를 남긴다 */c.r1377Vis=vis;c.r1377Foot=[cx,foot];c.r1435B=bk;c.r1435H=w;
- /* R1416: 죽음 연출(R462)이 이 칸을 그대로 쓰게 지금 그린 새 그림 칸을 남긴다(발 기준점·몸 키·좌우 포함) */try{keepLook(e,ip,[f*cell,0,cell,cell],[D.cx,fr>0&&fr<=cell?fr:D.foot],(S.vis||D.vis)/sk,vis,sg<0,c,cell,deathOf(D));}catch(_){}
+ /* R1416: 죽음 연출(R462)이 이 칸을 그대로 쓰게 지금 그린 새 그림 칸을 남긴다(발 기준점·몸 키·좌우 포함) */try{keepLook(e,ip,[f*cell,0,cell,cell],[D.cx,fr>0&&fr<=cell?fr:D.foot],(S.vis||D.vis)/sk,vis,sg<0,c,cell,e.r2291&&window.__STORYWORLD_MOB_ROSTER_R2291__?.active(e)?null:deathOf(D));}catch(_){}
  stats.swapped++;return true;}
 // R1416(사용자 2026-12-02 "몹들죽을때예전몹그림안나오게"): 몹마다 마지막으로 그린 새 그림 칸. R462 재 소멸이 이걸 먼저 쓴다(옛 엔진 그림·옛 Dots 죽음 시트 대신).
 const LOOKS=new Map();
@@ -252,7 +253,7 @@ function ownH(e,cmds,st0,normal,key,tab){let q=NB.get(e);if(!q)NB.set(e,q={L:[],
 function bossK(e,hU){if(!u35||!e)return 1;const K=e.boss?BOSS_K:e.midboss?MID_K:0;if(!K)return 1;const t=T();let b=BK.get(e);if(!b)BK.set(e,b={k:0,t,seen:t});if(t<b.seen)b.seen=t;
  const N=zoneN();if(!(N>0)||!(hU>0)){b.t=t;return b.k||1;}const tg=Math.max(1,Math.min(BOSS_MAX,K*N/hU));
  if(!b.k)b.k=t-b.seen<.25?tg:1;if(t-b.seen<.25)b.k=tg;/* 처음 0.25초는 재는 값이 모이는 대로 바로 맞춘다(그 뒤로는 천천히) */else if(Math.abs(tg/b.k-1)>.004){const dt=Math.max(0,Math.min(.1,t-b.t));b.k+=(tg-b.k)*Math.min(1,dt*6);}b.t=t;s35.boss=(s35.boss||0)+1;return b.k;}
-function want35(e){if(!u35||!e||e.persona||e.disabled)return false;if(e.boss||e.midboss)return true;if(!(e.hp>0))return false;const q=NB.get(e);return !(q&&q.done);}
+function want35(e){if(!u35||!e||e.persona||e.disabled)return false;if(e.boss||e.midboss)return true;if(!(e.hp>0)||e.r170Tower)return false;const q=NB.get(e);return !(q&&q.done);}
 /* R2275: 표 없는 보스·중간보스(첫 동료의 악마잔영·숨이 끊긴 전령의 그림자)는 엔진 그림을 위 1.3~1.6배로 키워 그리는데, 엔진 죽음은 명목 키로 그려 죽는 순간 몸이 작아졌다
    → 마지막으로 화면에 그린 칸(그림·칸·발 자리·높이·좌우)을 남긴다. R462 가 엔진 죽음 몸을 이 값으로 맞춘다. lookOf(새 그림)와는 따로라 재 소멸·R92 고르기는 그대로 */
 const ENG=new Map();
@@ -264,7 +265,7 @@ function engineLook(id){const L=ENG.get(id);return L&&T()-L.t<=3?{path:L.path,h:
 function post35(e,cmds,st0){size35(e,cmds,st0);if(u35&&e&&(e.boss||e.midboss)&&!e.persona&&!entry(e))keepEngine(e,cmds,st0);}
 function size35(e,cmds,st0){if(!u35||!e||e.persona||e.disabled)return;const D=entry(e),s=ST.get(e);
  /* 몸 키는 표의 기준 값(visU)이 아니라 마지막에 실제로 그린 칸의 알파 키로 잰다 — 표 vis 가 시트의 실제 몸 키와 다른 몹(코어 오염체: 기준 3.9, 실제 2.9)에서 보스가 덜 커지던 것 */
- if(!(e.boss||e.midboss)){if(!(e.hp>0))return;ownH(e,cmds,st0,true,D?typeKey(e,D):null,!!D);return;}
+ if(!(e.boss||e.midboss)){if(!(e.hp>0)||e.r170Tower)return;/* R1829: 움직이지 않는 탑형 적(일곱 기둥 등)은 몸이 아니라 조형물이라 '지역 일반 몹 키'에 넣지 않는다 — 기둥만 먼저 재지면 dist05 값이 2.22→6.32 가 되어 보스가 2.8배로 커졌다 */ownH(e,cmds,st0,true,D?typeKey(e,D):null,!!D);return;}
  const h=ownH(e,cmds,st0,false,null,!!D),q=BK.get(e);if(q)q.h=h;const k=D&&s&&s.ref?(q?q.k:1)||1:bossK(e,h);if(!(k>1.001))return;const G=project(e.x,e.y);if(!G)return;const grow=p=>[G.x+(p[0]-G.x)*k,G.y+(p[1]-G.y)*k];
  for(let i=st0;i<cmds.length;i++){const c=cmds[i];if(!c||c.r1435B||c.owner?.kind!=='enemy'||!Array.isArray(c.points))continue;c.points=c.points.map(grow);moveClips(c,grow);c.r1435B=k;
   if(c.r1377Vis>0){c.r1377Vis*=k;if(Array.isArray(c.r1377Foot))c.r1377Foot=[G.x+(c.r1377Foot[0]-G.x)*k,G.y+(c.r1377Foot[1]-G.y)*k];}}}
@@ -307,7 +308,7 @@ function juice(e,s,c,a,hurt,k,sg,t){const V=c.r1377Vis,F=c.r1377Foot;if(!(V>0)||
 /* R1442: 사몽 전용 그림(R1394 '@samong:<이름>') 몹은 엔진 원본 틀이 다른 이야기 몹이다 — 시트를 읽는 첫 순간·크기 기준을 배우기 전에
    원본 그림(다른 몹)이 1~4칸 번쩍이던 것. 새 칸으로 못 바꾼 몸 그림은 처음 2게임초 동안만 빼고 그린다(시트가 끝내 안 오면 예전처럼 원본) */
 const BLANK=new WeakMap();
-function blankHost(e,cmds,st0){const n=smName(e);if(!n||!(e.hp>0))return;const D=DATA(),E0=entry(e);if(!E0||E0!==D['@samong:'+n]&&E0!==D['@samongboss:'+n])return;const c=bodyCmd(cmds,st0);if(!c||c.r1377)return;
+function blankHost(e,cmds,st0){const n=smName(e);if(!n||!(e.hp>0))return;const D=DATA(),E0=entry(e);if(!E0||!(e.r2291&&window.__STORYWORLD_MOB_ROSTER_R2291__?.active(e))&&E0!==D['@samong:'+n]&&E0!==D['@samongboss:'+n])return;const c=bodyCmd(cmds,st0);if(!c||c.r1377)return;
  const t=T(),w0=BLANK.has(e)?BLANK.get(e):(BLANK.set(e,t),t);if(t-w0>2)return;const i=cmds.indexOf(c);if(i>=st0){cmds.splice(i,1);stats.blankHost=(stats.blankHost||0)+1;}}
 /* R1504: 새 그림이 R248 덮어 그림(owner r248:mob:)에 실렸는데 엔진 자신의 몸 그림(owner enemy:, bodyPath = 옛 그림)이 그대로 남아 새 그림 밑에 겹쳐 그려지던 것.
    무한생존 명단 몹은 엔진 프로필(corrupted_guardian)과 실제 그리는 그림(hallucinated_orderly)이 달라 R248 withoutBody 가 못 숨긴다(격리실 감염 의료인). 새 몸이 실렸으면 같은 몹의 엔진 옛 몸 명령을 뺀다. */

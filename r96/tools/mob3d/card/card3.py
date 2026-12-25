@@ -7,7 +7,11 @@ KG=200.;GY=488.;CX=256.;pi=math.pi;AS=os.environ.get('M0','/home/user/m0')+'/r96
 SH={'S0':('walk_side6',0),'S1':('atk_side6',3),'F0':('walk_down4',0),'F1':('atk_down6',3),'B0':('walk_up4',0),'B1':('atk_up6',3)}
 sm=lambda x:(lambda q:q*q*(3-2*q))(np.clip(x,0,1))
 S_=lambda p,k=0.:np.sin(2*pi*(p-k))
+FALL={('r1395/204-summoning-pilgrim-demon','walk_down4'):'walk_side6',('r1395/204-summoning-pilgrim-demon','atk_down6'):'atk_side6',('r1395/204-summoning-pilgrim-demon','walk_up4'):'walk_side6',('r1395/204-summoning-pilgrim-demon','atk_up6'):'atk_side6'}# 앞 원화의 머리가 잘려 있어 옆 그림을 쓴다
 def cell(D,sheet,k):
+    sheet=FALL.get((D,sheet),sheet)
+    if not os.path.exists(AS+D+'/'+sheet+'.webp'):
+        q=sheet.translate(str.maketrans('46','64'));k=min(k,2) if sheet.startswith('atk') and q.endswith('4') else k;sheet=q# 공격이 네 칸인 원화는 셋째 칸이 닿는 순간
     a=Image.open(AS+D+'/'+sheet+'.webp').convert('RGBA');n=a.height;a=a.crop((n*k,0,n*k+n,n));return np.asarray(a if n==512 else a.resize((512,512),Image.LANCZOS)).copy()
 def clean(a,keep=60):
     """발밑 그림자와 떠 있는 부스러기를 지운다: 조각(이어진 덩어리)마다 넓이와 진하기를 본다"""
@@ -18,13 +22,20 @@ def clean(a,keep=60):
     al[cv2.dilate((al>24).astype(np.uint8),np.ones((3,3)))==0]=0;a[...,3]=al;return a
 def tint(rgb,sat,con,gain,cool=1.):
     c=rgb.astype(np.float32)/255;l=(c@np.float32([.2126,.7152,.0722]))[...,None];k=np.clip((c[...,2:]-c[...,:1])/np.maximum(c.max(-1,keepdims=True),.08)*4+.6,0,1);c=l+(c-l)*(sat*(1+(cool-1)*k));c=(c-.5)*con+.5 if con!=1 else c;return np.clip(c*gain*255,0,255)
+def look(rgb,L):
+    """게임 화면에서 잰 2D 의 색·명암에 맞춘다(look.py 가 정한 값): soft = 자글거림을 뭉개는 폭(화소), hue = 색상 돌리기(도), sat = 채도 배, curve = 밝기 [옛 값…],[새 값…](0~255)"""
+    c=cv2.GaussianBlur(rgb.astype(np.float32),(0,0),L.get('soft',1.1));w=np.float32([.2126,.7152,.0722]);l=c@w;ch=c-l[...,None]
+    if L.get('hue'):# 회색 축 둘레로 돌린다
+        a=math.radians(L['hue']);k=1/math.sqrt(3);C,S=math.cos(a),math.sin(a);R=np.float32([[C+k*k*(1-C) if i==j else k*k*(1-C)+[0,-k,k,k,0,-k,-k,k,0][i*3+j]*S for j in range(3)] for i in range(3)]);ch=ch@R.T;ch-=(ch@w)[...,None]
+    x,y=L['curve'];n=np.interp(l,x,y).astype(np.float32);g=n/np.maximum(l,1.);warm=np.float32(L.get('gap',(1.16,.98,.72)));up=np.clip(n-l,0,None)[...,None]
+    return np.clip(n[...,None]+ch*(L.get('sat',1.)*np.clip(g,.7,1.25))[...,None]+up*(warm-warm@w),0,255)
 def ring(al,r):
     """알파를 r 화소 넓힌 부드러운 띠"""
     d=cv2.distanceTransform((al<128).astype(np.uint8),cv2.DIST_L2,5);return np.clip(r+.5-d,0,1)
-def paint(a,sat=1.,con=1.,gain=1.,ink=2.,rim=2.2,inkc=(14,6,8),rimc=(236,214,184),rima=.42,cool=1.):
+def paint(a,sat=1.,con=1.,gain=1.,ink=2.,rim=2.2,inkc=(14,6,8),rimc=(236,214,184),rima=.42,cool=1.,L=None):
     """원화 + 먹선 + 한지빛 바깥 테를 한 장으로. 속 색은 가장자리 밖까지 번지게 채워 흰 테가 생기지 않게 한다"""
     al=a[...,3].astype(np.float32)/255;solid=(a[...,3]>200).astype(np.uint8);_,lab=cv2.distanceTransformWithLabels(1-solid,cv2.DIST_L2,5,labelType=cv2.DIST_LABEL_PIXEL);ys,xs=np.nonzero(solid);lut=np.zeros((lab.max()+1,2),int);lut[lab[ys,xs]]=np.stack([ys,xs],1);q=lut[lab];rgb=a[...,:3].astype(np.float32);fill=rgb[q[...,0],q[...,1]];rgb=rgb*al[...,None]+fill*(1-al[...,None])
-    rgb=tint(rgb,sat,con,gain,cool);d=cv2.distanceTransform((a[...,3]>128).astype(np.uint8),cv2.DIST_L2,5);l=rgb.mean(2);rgb=rgb*(1-.55*np.clip(1-(d-1.5)/3.5,0,1)*np.clip((l-70)/70,0,1))[...,None]# 원화 가장자리에 구워진 밝은 테는 작게 줄이면 점선처럼 튄다 → 눌러 준다
+    rgb=tint(rgb,sat,con,gain,cool);rgb=look(rgb,L) if L else rgb;rgb=np.clip(rgb*np.float32(L['rgb']),0,255) if L and 'rgb' in L else rgb;d=cv2.distanceTransform((a[...,3]>128).astype(np.uint8),cv2.DIST_L2,5);l=rgb.mean(2);rgb=rgb*(1-.55*np.clip(1-(d-1.5)/3.5,0,1)*np.clip((l-70)/70,0,1))[...,None]# 원화 가장자리에 구워진 밝은 테는 작게 줄이면 점선처럼 튄다 → 눌러 준다
     k1=ring(a[...,3],ink);k2=ring(a[...,3],ink+rim)*rima;A=al;out=rgb*A[...,None];cov=A
     for col,k in ((inkc,k1),(rimc,k2)):t=(1-cov)*k;out=out+np.float32(col)*t[...,None];cov=cov+t
     c=np.where(cov[...,None]>1e-3,out/np.maximum(cov,1e-3)[...,None],np.float32(rimc));return np.dstack([np.clip(c,0,255),np.clip(cov*255,0,255)]).astype(np.uint8)
@@ -76,21 +87,53 @@ def mesh(al,z,n,step=9):
             if m[gy[j]:gy[j+1],gx[i]:gx[i+1]].any():
                 a,b,c,d=v(i,j),v(i+1,j),v(i+1,j+1),v(i,j+1);F+=[(a,d,b),(b,d,c)] if (i+j)%2 else [(a,d,c),(a,c,b)]
     P=np.array(P,float);q=np.clip(P.astype(int),0,511);return P,np.array(F,np.uint32),z[q[:,1],q[:,0]],n[q[:,1],q[:,0]]
+def thin(t,d,tol=.004):
+    """곧은 이음으로 되살릴 수 있는 열쇠 시각을 뺀다(어느 뼈도 tol m 넘게 어긋나지 않게 = 게임 화면 .3 화소 아래). 그림을 바꿔 끼우는 짝(아주 가까운 두 시각)과 닿는 순간은 남긴다"""
+    t=np.asarray(t,float);d=np.asarray(d);n=len(t);keep=[0];i=0;must={0,n-1}|{k for k in range(n) if (k and t[k]-t[k-1]<2e-3) or (k+1<n and t[k+1]-t[k]<2e-3)}|({int(np.argmin(abs(t-.5)))} if t[-1]>.99 and t[-1]<1.01 else set())
+    while i<n-1:
+        j=i+1
+        while j<n-1 and j not in must:
+            w=((t[i+1:j+1]-t[i])/(t[j+1]-t[i]))[:,None,None]
+            if np.abs(d[i]*(1-w)+d[j+1]*w-d[i+1:j+1]).max()>tol:break
+            j+=1
+        keep.append(j);i=j
+    return t[keep],d[keep]
 class Card:
-    def __init__(s,D,sheets=None,plain='',tone=(1.,1.,1.),T=.16,step=9,nx=5,ny=7,ink=2.,rim=2.2,rima=.42,keep=60,fix=None,walk=False,flip=False,cool=1.):
-        SHT={**SH,**(sheets or {})};s.steps={}
+    def __init__(s,D,sheets=None,plain='',tone=(1.,1.,1.),T=.16,step=9,nx=5,ny=7,ink=2.,rim=2.2,rima=.42,keep=60,fix=None,walk=False,flip=False,cool=1.,lk=None,vs=None,idle=False,fb=None):
+        SHT={**SH,**(sheets or {})};s.steps={};s.alt={}
         if walk:# 다리로 걷는 몹: 걷는 그림을 모두 쓴다(옆 여섯, 앞뒤 넷). 첫 칸은 선 그림과 같다
             for v,sh,m in (('S','walk_side6',6),('F','walk_down4',4),('B','walk_up4',4)):
                 s.steps[v]=['0'];
                 for i in range(1,m):SHT[v+'abcdefg'[i-1]]=(sh,i);s.steps[v].append('abcdefg'[i-1])
+        for v,k in (fb or {}).items():# 앞·뒤 걷는 그림의 첫 칸이 다리를 든 원화: 두 발을 붙인 칸에서 시작한다
+            sh=SHT[v+'0'][0];SHT[v+'0']=(sh,k)
+            for i in range(1,4):
+                if v+'abc'[i-1] in SHT:SHT[v+'abc'[i-1]]=(sh,(k+i)%4)
+        if idle and os.path.exists(AS+D+'/idle_side4.webp'):# 옆모습 서기를 2D 가 서 있을 때 쓰는 그림으로(걷는 그림 첫 칸이 큰 걸음인 원화). 걷기·공격의 0 은 걷는 그림 그대로
+            SHT['Si']=('idle_side4',0);s.alt['S']='i'
+            # 걷기 되풀이의 시작 칸을 서 있는 그림과 가장 많이 겹치는 칸으로 돌린다: 공격 준비가 큰 걸음(발차기)처럼 보이지 않게
+            A=lambda q:cell(D,*q)[...,3]>100
+            I=A(SHT['Si']);ov=[float((I&A(('walk_side6',i))).sum()/(I|A(('walk_side6',i))).sum()) for i in range(6)];k0=int(idle) if isinstance(idle,str) else int(np.argmax(ov));print('걷기 시작 칸',k0,' '.join('%.2f'%x for x in ov))
+            SHT['S0']=('walk_side6',k0)
+            for i in range(1,6):
+                if 'S'+'abcde'[i-1] in SHT:SHT['S'+'abcde'[i-1]]=('walk_side6',(k0+i)%6)
         s.D=D;get=lambda k:cell(D,*SHT[k])[:,::-1].copy() if flip and k[0]=='S' else cell(D,*SHT[k])# flip: 옆 그림이 왼쪽을 보는 원화는 뒤집어 오른쪽을 보게
         s.src={k:clean(get(k),keep) for k in SHT}
+        if vs is not None:# 앞·뒤 그림이 옆 그림보다 훨씬 넓은 몹: 2D 는 앞에서도 옆 그림을 쓰므로 폭을 옆의 1.1배 가까이로 줄인다. vs = 보기마다 더 곱하는 크기
+            bw=lambda k:(lambda x:float(x.max()-x.min()+1))(np.nonzero(s.src[k][...,3]>100)[1])
+            for v in 'SFB':
+                q=vs.get(v,1.);f=float(np.clip(1.1*bw('S0')*vs.get('S',1.)/(bw(v+'0')*q),.60,1.)) if v!='S' else 1.;kx=q*f;ky=q*f**.35
+                if kx>.99 and ky>.99:continue
+                y=np.nonzero(s.src[v+'0'][...,3]>100)[0];cy=(y.min()+y.max())/2 if v=='S' else float(y.max())
+                for k in s.src:
+                    if k[0]==v:s.src[k]=cv2.warpAffine(s.src[k],np.float32([[kx,0,CX*(1-kx)],[0,ky,cy*(1-ky)]]),(512,512),flags=cv2.INTER_AREA)
+                print(v,'크기 %.2f x %.2f'%(kx,ky))
         if fix:
             for k in s.src:s.src[k]=fix(k,s.src[k])
         L=[np.nonzero(a[...,3]>40) for a in s.src.values()];x0=min(l[1].min() for l in L);x1=max(l[1].max() for l in L);y0=min(l[0].min() for l in L);y1=max(l[0].max() for l in L)
         s.X=np.linspace((x0-14-CX)/KG,(x1+14-CX)/KG,nx);s.Y=np.linspace((GY-y1-10)/KG,(GY-y0+12)/KG,ny);s.GX,s.GY=[q.ravel() for q in np.meshgrid(s.X,s.Y)];s.M={};s.D01={}
         for k,a in s.src.items():
-            art=paint(a,*tone,ink=ink,rim=rim,rima=rima,cool=cool);z,n=relief(a,T);P,F,pz,pn=mesh(art[...,3],z,n,step);p=np.stack([(P[:,0]-CX)/KG,(GY-P[:,1])/KG],1);s.M[k]=dict(art=art,P=P,p=p,F=F,z=pz,n=pn,W=lattice_w(p,s.X,s.Y),solid=a[np.clip(P[:,1].astype(int),0,511),np.clip(P[:,0].astype(int),0,511),3]>100)
+            art=paint(a,*tone,ink=ink,rim=rim,rima=rima,cool=cool,L=lk);z,n=relief(a,T);P,F,pz,pn=mesh(art[...,3],z,n,step);p=np.stack([(P[:,0]-CX)/KG,(GY-P[:,1])/KG],1);s.M[k]=dict(art=art,P=P,p=p,F=F,z=pz,n=pn,W=lattice_w(p,s.X,s.Y),solid=a[np.clip(P[:,1].astype(int),0,511),np.clip(P[:,0].astype(int),0,511),3]>100)
         for v in 'SFB':
             d,n,iou=s.pair(v+'0',v+'1',v in plain);s.D01[v]=d
             print(v,'짝',n,'윤곽 겹침 %.2f'%iou)
@@ -146,7 +189,7 @@ class Card:
         s.f=f;return Image.fromarray(im,'RGBA')
     def save(s,path,CL,swap,extra=None):
         """CL = {'IdleS':(시각들, 격자 이동 (칸, 격자점, 2))…}, swap = {'S':(공격 그림으로 바꾸는 때, 되돌리는 때)…}"""
-        im=s.atlas();b=io.BytesIO();im.save(b,'WEBP',quality=90,alpha_quality=95,method=6);nb=len(s.GX);Q=2.5;J=dict(extensionsUsed=['KHR_mesh_quantization','EXT_texture_webp'],extensionsRequired=['KHR_mesh_quantization','EXT_texture_webp'],asset=dict(version='2.0',generator='storyworld card3'),scene=0,scenes=[dict(nodes=[0])],nodes=[],meshes=[],skins=[],accessors=[],bufferViews=[],animations=[],materials=[dict(name='card',alphaMode='BLEND',doubleSided=True,pbrMetallicRoughness=dict(baseColorTexture=dict(index=0),metallicFactor=0,roughnessFactor=.9))],textures=[dict(sampler=0,extensions=dict(EXT_texture_webp=dict(source=0)))],samplers=[dict(magFilter=9729,minFilter=9987,wrapS=33071,wrapT=33071)],images=[]);BIN=bytearray()
+        im=s.atlas();b=io.BytesIO();im.save(b,'WEBP',quality=86,alpha_quality=95,method=6);nb=len(s.GX);Q=2.5;J=dict(extensionsUsed=['KHR_mesh_quantization','EXT_texture_webp'],extensionsRequired=['KHR_mesh_quantization','EXT_texture_webp'],asset=dict(version='2.0',generator='storyworld card3'),scene=0,scenes=[dict(nodes=[0])],nodes=[],meshes=[],skins=[],accessors=[],bufferViews=[],animations=[],materials=[dict(name='card',alphaMode='BLEND',doubleSided=True,pbrMetallicRoughness=dict(baseColorTexture=dict(index=0),metallicFactor=0,roughnessFactor=.9))],textures=[dict(sampler=0,extensions=dict(EXT_texture_webp=dict(source=0)))],samplers=[dict(magFilter=9729,minFilter=9987,wrapS=33071,wrapT=33071)],images=[]);BIN=bytearray()
         def view(d,t=None):
             while len(BIN)%4:BIN.append(0)
             J['bufferViews'].append(dict(buffer=0,byteOffset=len(BIN),byteLength=len(d),**({'target':t} if t else {})));BIN.extend(d);return len(J['bufferViews'])-1
@@ -166,9 +209,9 @@ class Card:
         for k,m in s.M.items():
             W=m['W'];o=np.argsort(-W,1)[:,:4];w=np.take_along_axis(W,o,1);w/=w.sum(1,keepdims=True);q=lambda a,t,m:np.clip(np.round(a*m),-m,m).astype(t);wi=np.round(w*255).astype(int);wi[:,0]+=255-wi.sum(1);pad=lambda a:np.column_stack([a,np.zeros(len(a),a.dtype)]);at=dict(POSITION=acc(pad(q(np.column_stack([m['p'],m['z']])/Q,np.int16,32767)),5122,'VEC3',34962,False,True,8),NORMAL=acc(pad(q(m['n'],np.int8,127)),5120,'VEC3',34962,False,True,4),TEXCOORD_0=acc(np.round(np.clip(m['uv'],0,1)*65535).astype(np.uint16),5123,'VEC2',34962,False,True),JOINTS_0=acc((o+1).astype(np.uint8),5121,'VEC4',34962),WEIGHTS_0=acc(wi.astype(np.uint8),5121,'VEC4',34962,False,True));pa=J['accessors'][at['POSITION']];pq=q(np.column_stack([m['p'],m['z']])/Q,np.int16,32767);pa.update(min=pq.min(0).tolist(),max=pq.max(0).tolist());J['meshes'].append(dict(name=k,primitives=[dict(attributes=at,indices=acc(m['F'].ravel().astype(np.uint16),5123,'SCALAR',34963),material=0)]));N.append(dict(name=k,mesh=len(J['meshes'])-1,skin=0))
         for n,(t,d) in CL.items():
-            ti=acc(f32(t),5126,'SCALAR',None,True);A=dict(name=n,samplers=[],channels=[])
+            t,d=thin(t,d);ti=acc(f32(t),5126,'SCALAR',None,True);A=dict(name=n,samplers=[],channels=[]);bv=view(f32(np.concatenate([np.column_stack([s.GX[i]+d[:,i,0],s.GY[i]+d[:,i,1],np.zeros(len(t))]) for i in range(nb)])).tobytes())# 한 동작의 모든 뼈를 한 조각에(파일 머리말을 줄인다)
             for i in range(nb):
-                P=np.column_stack([s.GX[i]+d[:,i,0],s.GY[i]+d[:,i,1],np.zeros(len(t))]);A['samplers'].append(dict(input=ti,output=acc(f32(P),5126,'VEC3'),interpolation='LINEAR'));A['channels'].append(dict(sampler=i,target=dict(node=2+i,path='translation')))
+                J['accessors'].append(dict(bufferView=bv,byteOffset=i*len(t)*12,componentType=5126,count=len(t),type='VEC3'));A['samplers'].append(dict(input=ti,output=len(J['accessors'])-1));A['channels'].append(dict(sampler=i,target=dict(node=2+i,path='translation')))
             J['animations'].append(A)
         while len(BIN)%4:BIN.append(0)
         J['buffers']=[dict(byteLength=len(BIN))];j=json.dumps(J,separators=(',',':')).encode();j+=b' '*(-len(j)%4);open(path,'wb').write(struct.pack('<4sII',b'glTF',2,12+8+len(j)+8+len(BIN))+struct.pack('<I4s',len(j),b'JSON')+j+struct.pack('<I4s',len(BIN),b'BIN\0')+bytes(BIN));print('삼각형',sum(len(m['F']) for m in s.M.values()),'그림 비율 %.2f'%s.f,'키 %.2f'%s.h,os.path.getsize(path))

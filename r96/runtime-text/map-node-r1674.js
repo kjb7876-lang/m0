@@ -1,4 +1,4 @@
-/* R1674 길 위의 장치 — 41개 지역의 길에 이야기 속 물건 하나. 길찾기 화살표가 가리키고, 세 번 치면 적의 압박이 잠깐 풀린다.
+/* R1674 길 위의 장치 — 42개 지역의 길에 이야기 속 물건 하나. 길찾기 화살표가 가리키고, 세 번 치면 적의 압박이 잠깐 풀린다.
  * 사용자 2026-12-23 "지역·맵마다 고유한 공간 문법(… 환경 기믹 …)이 전투 선택지를 실제로 바꾸도록",
  *                  "기믹등은길찾기 화살표로방향성은알수있고 단순하게".
  *  · 무엇: 자료(region-score-r1670-data.js)의 node{art 그림, act 할 일, effect 일어나는 일}. 그림은 그 지역에 있던 조형물이고 새 문장·새 키·바닥 표시는 없다.
@@ -12,16 +12,16 @@
  *  · 화살표: 장치 창구 R1670(나침반 + 길잡이). 곁에 적이 있으면 싸움이 먼저, 지나쳐 가거나 다른 길로 가면 되돌리지 않는다. 집결이 시작되면 끝난다.
  *  · 건너뛰어도 된다. 진행(문·보스·저장)을 막지 않고, 다시 들어오면 다시 선다(저장하지 않는다).
  *  · 꿈(R1677): 사몽·역행의 전투 구역 24곳에도 그 장면의 물건 하나(dream-score-r1677-data.js 의 nodes). 자리는 입구 → 나갈 문 길의 앞쪽 14칸 언저리이고, 문이 열리면 끝난다. 멎음·꾐은 꿈의 무리(dream-press-r1677)가 듣는다. 보스가 서는 구역에는 놓지 않는다.
- *  · 혼자 할 때만. 무한생존·탑·협동·EGO 재방문·맘몬의 금고·곁일(R840)이 있는 지역에는 놓지 않는다.
+ *  · 혼자 할 때만. 무한생존·탑·협동·EGO 재방문·곁일(R840)이 있는 지역에는 놓지 않는다.
  *  끄기: 설정 '길 위의 장치', localStorage['storyworld.r1674.node']='{"on":false}'. 점검: window.__STORYWORLD_MAP_NODE_R1674__.inspect() */
 (()=>{'use strict';
 if(typeof window==='undefined'||window.__STORYWORLD_MAP_NODE_R1674__)return;
 const REV='R1674-node-1',KEY='storyworld.r1674.node',OWNER='r1674:node',S=window.__STORYWORLD_REGION_SCORE_R1670__,HITS=3,GAP=.2,MELEE=2.3,RANGED=4.6;
 /* 화면에서의 키(px, 배율 1). 적히지 않은 것은 100 */
 const ROOMY={dist00:2.3,dist03:2.3,ep1b09:2.8,kair07:2.6},LAMP=100;/* 옆으로 넓은 그림은 이웃 조형물과 더 띄운다 */
-const HEIGHT=Object.freeze({dist00:62,dist01:118,dist02:84,dist03:54,dist04:74,dist05:138,dist06:92,ep1a09b:88,ep1a11:84,ep1b01:62,ep1b02:92,ep1b03:126,ep1b04:86,ep1b05:130,ep1b06b:150,ep1b07:92,ep1b08:84,ep1b09:52,u201:140,u202:96,u204:104,u205:98,u203:118,kair01:112,kair04:138,kair05:108,kair06:106,kair07:108,kair08:106,kair09:122,kair10:116,murder01:140,murder04:86,murder03:92,cult02:86,cult03:118});
+const HEIGHT=Object.freeze({dist00:62,dist01:118,dist02:84,dist03:54,dist04:74,dist05:138,dist06:92,ep1a09b:88,ep1a11:84,ep1b01:62,ep1b02:92,ep1b03:126,ep1b04:86,ep1b05:130,ep1b06:128,ep1b06b:150,ep1b07:92,ep1b08:84,ep1b09:52,u201:140,u202:96,u204:104,u205:98,u203:118,kair01:112,kair04:138,kair05:108,kair06:106,kair07:108,kair08:106,kair09:122,kair10:116,murder01:140,murder04:86,murder03:92,cult02:86,cult03:118});
 /* 쓴 뒤 그림: 할 일의 결과가 보인다(닫힌 관, 끊긴 전선, 갈라진 인장, 꺼진 불, 켜진 화면 — scripts/r1674-after-art.py). '/'가 있으면 원래 조형물이 쓴 뒤 모습이다 */
-const AFTER=Object.freeze({dist00:'root-cut',dist01:'bones-fallen',dist02:'hands-sunk',dist03:'chain-gone',dist04:'coffin-shut',dist05:'pillar-out',dist06:'circle-broken',ep1a09b:'reliquary-open',ep1a11:'mask-split',ep1b01:'seal-broken',ep1b02:'trash-fallen',ep1b03:'mirror-empty',ep1b04:'counter-dent',ep1b05:'rack-cut',ep1b06b:'tree-bare',ep1b07:'brazier-out',ep1b08:'tomb-broken',ep1b09:'cable-cut',u201:'spire-cut',u202:'console-out',u204:'hoses-cut',u205:'world-r80/r80-075',u206:'cradle-broken',u203:'anchor-out',kair01:'world-r80/r80-035',kair04:'obelisk-out',kair05:'tree-freed',kair06:'rings-out',kair07:'furnace-out',kair08:'gate-out',kair09:'seal-cut',kair10:'command-out',murder01:'signal-red',murder02:'monitor-on',murder04:'bell-on',murder03:'vent-torn',cult01:'bed-out',cult02:'node-broken',cult05:'slab-broken',cult06:'circuit-cut',cult03:'command-broken'});
+const AFTER=Object.freeze({dist00:'root-cut',dist01:'bones-fallen',dist02:'hands-sunk',dist03:'chain-gone',dist04:'coffin-shut',dist05:'pillar-out',dist06:'circle-broken',ep1a09b:'reliquary-open',ep1a11:'mask-split',ep1b01:'seal-broken',ep1b02:'trash-fallen',ep1b03:'mirror-empty',ep1b04:'counter-dent',ep1b05:'rack-cut',ep1b06:'r1683/scale-spilled',ep1b06b:'tree-bare',ep1b07:'brazier-out',ep1b08:'tomb-broken',ep1b09:'cable-cut',u201:'spire-cut',u202:'console-out',u204:'hoses-cut',u205:'world-r80/r80-075',u206:'cradle-broken',u203:'anchor-out',kair01:'world-r80/r80-035',kair04:'obelisk-out',kair05:'tree-freed',kair06:'rings-out',kair07:'furnace-out',kair08:'gate-out',kair09:'seal-cut',kair10:'command-out',murder01:'signal-red',murder02:'monitor-on',murder04:'bell-on',murder03:'vent-torn',cult01:'bed-out',cult02:'node-broken',cult05:'slab-broken',cult06:'circuit-cut',cult03:'command-broken'});
 const pathOf=v=>'assets/'+(v.includes('/')?v:'r1674/'+v)+'.webp',RING=8;/* 꾐: 적이 몰려드는 8초 동안 소리 내는 물건이 떨린다 */
 const SAY=Object.freeze({hold:'가까운 적들이 잠깐 멎었습니다. 지금 치세요.',wait:'다음에 만날 적들이 잠깐 멎습니다.',lure:'적들이 이쪽 소리에 몰려옵니다. 비켜서서 치세요.',calm:'이 길의 적들이 등을 돌렸습니다.'});
 let prefs={on:true};try{const v=JSON.parse(localStorage.getItem(KEY)||'null');if(typeof v?.on==='boolean')prefs.on=v.on;}catch(_){}
@@ -77,7 +77,7 @@ function place(st){const r=st.r,L=r.exploration,en=L?.entry||r.r72Entry||st.from
  const lines=dr?null:rays(cells,(L.walls||[]).reduce((m,w)=>Math.max(m,Number(w?.height)||0),2.45/* R412 의 벽 높이 */)),roofed=G(()=>window.__STORYWORLD_WEATHER_R450__.placeOf(r).kind!=='out',true),veiled=dr?undefined/* 꿈의 높은 벽은 deep 이 본다 */:(x,y)=>G(()=>lines.reduce((n,S)=>n+(wall.embedded(L,x,y,S,0,roofed)>0?1:0),0)/lines.length,0);
  const set=dr?null:G(()=>window.__STORYWORLD_STORY_SET_R1740__?.device?.(r.id),null),given=set&&typeof set.before==='string'?set:null;let at=null;
  if(given&&fin(given.x+given.y)&&isFree(given.x,given.y,.3)){let s=0,b=1e9;for(const w of st.way){const d=hyp(w,given);if(d<b){b=d;s=w.s;}}at={x:given.x,y:given.y,s};}
- if(!at){const near=standing(r),keep=near.map(q=>({x:q.x,y:q.y,min:Math.max(roomy||1.95,(Number(q.radius)||0)+1.4)}));for(const d of L?.worldR74?.doors||[])if(d&&fin(d.x+d.y))keep.push({x:d.x,y:d.y,min:3.4});for(const e of foes)if(e.spawnState!=='active')keep.push({x:e.x,y:e.y,min:4});/* 숨어 있다가 나타나는 적 */
+ if(!at){const near=standing(r),keep=near.map(q=>({x:q.x,y:q.y,min:Math.max(roomy||1.95,(Number(q.radius)||0)+1.4)}));for(const d of L?.worldR74?.doors||[])if(d&&fin(d.x+d.y))keep.push({x:d.x,y:d.y,min:3.4});if(!dr)for(const t of L?.worldWardR81?.rallyTriggers||[])if(t&&fin(t.x+t.y))keep.push({x:t.x,y:t.y,min:((Number(t.r)||2.2)+3.5)/.7});/* 집결 문턱: 장치를 치러 가다 밟으면 붙들 분대가 먼저 모여든다(R1743). 자리가 모자라면 pick 이 .7배까지 줄이므로 그만큼 키워 둔다 */for(const e of foes)if(e.spawnState!=='active')keep.push({x:e.x,y:e.y,min:4});/* 숨어 있다가 나타나는 적 */
   const tall=near.filter(q=>q.visible!==false||!r.props.includes(q)).map(q=>({x:q.x,y:q.y,h:drawnHeight(q),up:Number(q.up)||0})).filter(q=>q.h>=(dr?60:24));
   if(!dr)for(const q of G(()=>window.__STORYWORLD_STORY_SET_R1740__?.rowsOf?.(r)?.rows,null)||[])if(fin(q.x+q.y)&&q.height>=24)tall.push({x:q.x,y:q.y,h:q.height,up:(Number(q.up)||0)-(Number(q.base)||0),box:[q.left,q.right]});/* 새로 꾸민 본편 맵의 물건은 방 목록 밖에서 그려진다 */
   for(const k of ['__STORYWORLD_VISUAL_R92__','__STORYWORLD_VISUAL_R91__'])for(const v of G(()=>window[k]?.lightPoints?.(),null)||[])if(v&&fin(v.x+v.y)){keep.push({x:v.x,y:v.y,min:1.6});tall.push({x:v.x,y:v.y,h:LAMP,back:/r1740-/.test(v.id)?90:0/* 새 맵 물건의 불빛: 물건은 위에서 제 넓이로 셌다. 불빛의 바로 앞뒤만 보되 무겁게 친다(이름표가 빛에 묻힌다) */});}
