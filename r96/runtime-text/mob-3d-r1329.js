@@ -181,7 +181,7 @@ const teleR1403=e=>{try{if(!e||e.state!=='attack')return false;if(e.rangedWindup
 function choosePose(i,e,dead,t){
  if(dead)return 'death';
  const fl=Number(e?.flash)||0;if(fl>0&&fl>i.flash+1e-6&&(window.__STORYWORLD_BOSS_LIFE_R1484__?.retrigger?.(i,t)??true))i.hitAt=t;i.flash=fl;
- if(Number.isFinite(i.hitAt)&&t-i.hitAt<i.actions.hit.clip.duration&&!teleR1403(e)&&!window.__STORYWORLD_WALK_PACE_R2380__?.keep?.(i,e)/* R2380: 걷는 중에 맞으면 걷기를 잇는다 */)return 'hit';
+ if(Number.isFinite(i.hitAt)&&t-i.hitAt<i.actions.hit.clip.duration&&!window.__STORYWORLD_WALK_PACE_R2380__?.keep?.(i,e)&&!teleR1403(e))return 'hit';/* R2380: 걷는 중에 맞으면 걷기를 잇는다 */
  if(e?.state==='attack')return 'attack';
  const mv=e&&((e.moving===true||Math.hypot(Number(e.moveDX)||0,Number(e.moveDY)||0)>1e-4)&&e.state!=='idle'||e.r1439Moving===true);/* R1439: 실제로 걷는데 상태가 idle 로 남은 몹도 걷기 클립 */
  if(mv&&window.__STORYWORLD_WALK_PACE_R2380__?.walking?.(e))window.__STORYWORLD_BOSS_LIFE_R1484__?.walk?.(i,true,t,true);/* R2380: 스스로 걷는 것이 확실하면 .22초를 기다리지 않는다 */
@@ -256,7 +256,7 @@ const swInst=new Map();
 function swFaceLeft(e){try{const F=window.__STORYWORLD_ENEMY_FACE_R444__;const l=F&&typeof F.left==='function'?F.left(e):null;if(l===true||l===false)return l;}catch(_){}
  const dx=Number(e.moveDX)||0;if(Math.abs(dx)>1e-5)return dx<0;try{return Number(player.x)<Number(e.x);}catch(_){return true;}}
 function swPose(i,e,t){const fl=Number(e.flash)||0;if(fl>0&&fl>(i.flash||0)+1e-6){i.hitAt=t;swHits++;}i.flash=fl;
- if(Number.isFinite(i.hitAt)&&t-i.hitAt<.36&&!teleR1403(e)&&!window.__STORYWORLD_WALK_PACE_R2380__?.keep?.(i,e))return 'hit';
+ if(Number.isFinite(i.hitAt)&&t-i.hitAt<.36&&!window.__STORYWORLD_WALK_PACE_R2380__?.keep?.(i,e)&&!teleR1403(e))return 'hit';
  if(swAtk(e)!=null)return 'attack';
  const mv=((e.moving===true||Math.hypot(Number(e.moveDX)||0,Number(e.moveDY)||0)>1e-4)&&e.state!=='idle'||e.r1439Moving===true);/* R1439 */return mv?'walk':'idle';}
 // 공격 칸(0 들기·1 내려치기·2 따라가기·3 거두기) = R104 보스 자세 actionPose 와 같은 신호·같은 시간 나눔(e.attack·R61 시전·R5 이야기 공격·원거리 준비).
