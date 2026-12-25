@@ -1,0 +1,7 @@
+FAIL 새 파일이 있음(client-source/hero-shade-r1617.js)
+FAIL 게임에 한 번만, 영웅·환도 동작 다음에 이어짐 -1
+FAIL 게임에 실린 사본이 원본과 같음
+FAIL runtime-inputs.json 목록에 있음
+FAIL runtime-manifest.json 목록에 있음
+FAIL CI 가 이 검사를 돈다
+실패 6/6
