@@ -27,11 +27,11 @@ const TILE=Object.freeze(Object.fromEntries([
  ...by('sand','sandblack sandgold p5a p5g p5h p5r p5z kairocorridor p4j'),/* 5부: 시간을 거두는 모래. 석판 틈에서 모래가 샌다 */
  ...by('mud','swampmud sleepport p1h'),
  ...by('water','asphalt p7road rooftop p7roof rainalley swampdoor p1b p1j p2b gymrain'),/* 젖은 도로·비 오는 옥상·물 위의 문 */
- ...by('clay','kitchen p2k'),
- ...by('tile','arbelia hotel villastair rosehouse gyeongseong sparring p7hotel clinic gardenward hangcorridor lamp14ward lastline yesterdaystation m4ward threedays medwait sealvault towerfire towerledger towerguard towermeal towerlobby towerpatron towerhall coolward p4u p1a p1c p1d p1e p2s p2v p2x'),
+ ...by('clay','kitchen p2k springglass'),
+ ...by('tile','arbelia hotel villastair rosehouse gyeongseong sparring p7hotel clinic gardenward hangcorridor lamp14ward lastline yesterdaystation m4ward threedays medwait sealvault towerfire towerledger towerguard towermeal towerlobby towerpatron towerhall coolward p4u p1a p1c p1d p1e p2s p2v p2x fallenbox verdictfiles bluefacets'),
  ...by('wood','slothhouse school theatre emptyclass lessonroom longtable railcar redbridge roseparlor dogyeommuseum dogyeomstudio quietstudio stitchedland p5v p6c p6r p8real m1room burnhouse govoffice trambar towerplank towergallery towerbook p4r oneroom p3q p2r p2h p2t p2q gymring gymstopped gymcanvas gymmaple'),
- ...by('metal','corevault cultaltar vault workshop kc-deck kc-forge pillarring p5e p8bind p8war p8gate m3door goldvault corearchive icebunker twincontrol glassjail upperpass p3c p3e timerotunda deadcontrol'),
- ...by('stone','blackkeep cement14 p5n p5w p6a p6b p7villa p8goal p8dream p8left leanvillage oldplatform paperhall papergold popupstreet triumph twocastle wreckplat dojowall courtfold chandstair selfmask sixmirrors m2maze leapstreet islandbunker refuge3 ammostore underpass cutbridge paradetown fleshplant discmall cinderstreet tramstreet towersixteen towerraw towerbreak p3g p3f p4b p1f p1g p1k p1m gymexam')]));
+ ...by('metal','corevault cultaltar vault workshop kc-deck kc-forge pillarring p5e p8bind p8war p8gate m3door goldvault corearchive icebunker twincontrol glassjail blackforge upperpass p3c p3e timerotunda deadcontrol'),
+ ...by('stone','blackkeep cement14 p5n p5w p6a p6b p7villa p8goal p8dream p8left leanvillage oldplatform paperhall papergold popupstreet triumph twocastle wreckplat dojowall courtfold chandstair selfmask sixmirrors m2maze leapstreet islandbunker refuge3 ammostore underpass cutbridge paradetown fleshplant discmall cinderstreet tramstreet towersixteen towerraw towerbreak p3g p3f p4b p1f p1g p1k p1m gymexam turntable paperroad genkoplaza oldhomeyard')]));
 /* 바닥 그림이 아직 붙지 않았을 때 환경 갈래와 달리 보이는 곳(4~8부는 R1740 이 새 바닥을 깐다) */
 const REGION=Object.freeze({ep1b01:'water',ep1a11:'tile',kair01:'sand',kair04:'sand',kair05:'sand',kair06:'soil',kair08:'stone',hando03:'wood',cult03:'metal',cult05:'wood',cult06:'stone'});
 const FAMILY=Object.freeze({garden:'soil',cave:'soil',ash:'ash',clinical:'tile',coast:'water',domestic:'wood',forge:'metal',memory:'metal',neural:'metal',stone:'stone',snow:'snow',swamp:'mud'});
