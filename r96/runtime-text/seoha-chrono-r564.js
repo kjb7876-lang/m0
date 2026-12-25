@@ -67,7 +67,7 @@ function cancel(){if(stop||heldShots.size)endStop();jobs=[];clones=[];blinks=[];
 // 다른 자리의 해제는 몸 객체가 그대로이므로 진행 중인 이 영웅의 기술을 취소하지 않는다.
 function bindCaster(){if(castOwner&&castOwner!==player){cancel();lastTrail=-1e9;}castOwner=player;}
 function step(){const rm=curRoom();if(rm!==lastRoom){if(lastRoom!==null)cancel();lastRoom=rm;}
- if(!on()||heroNow()!==HERO||!player||player.hp<=0||player.disabled||blockedNow()){cancel();return;}bindCaster();const t=T();
+ if(!on()||heroNow()!==HERO||!player||player.hp<=0||player.disabled||blockedNow()){cancel();return;}bindCaster();const t=T();if(!warmed)warm();
  const due=jobs.filter(j=>t>=j.at);jobs=jobs.filter(j=>t<j.at);for(const j of due){try{j.run();}catch(err){fail(err);}}
  if(stop){if(t>=stop.until)endStop();else pin(t);}if(shatter&&t-shatter.t0>SHATTER_KEEP)shatter=null;trailStep(t);}
 // ---- 감지·연결 -------------------------------------------------------------------------------
@@ -97,6 +97,8 @@ function hasteVisible(){try{return on()&&heroNow()===HERO&&hasteOn();}catch(_){r
 const BLINK='assets/r564/seoha-time-blink.webp',BCELL=192,BCOLS=6,BFPS=30,BLINK_T=24/BFPS,BLINK_MAX=4,basked={at:-1e9};
 // Dots CX-0059S SE-01 시간 정지 시계 판(20장 루프, 판 중심 y136·너비 224/256, 칸 256). 불투명한 판이라 절반 밝기로 깐다.
 const CLOCK='assets/r564/dots/seoha-clock.webp',CK={py:136,span:224/256},cask={at:-1e9};
+/* R2409: 서하를 고른 뒤 첫 시전부터 새 그림이 나오게 미리 받는다(다 받으면 멈춘다) */
+let warmed=false;function warm(){const a=[clockImg(),d3('shellB'),d3('shellF'),d3('shatter')];warmed=a.every(Boolean);}
 function clockImg(){try{const g=typeof readyImage==='function'?readyImage(CLOCK):null;if(g&&g.image)return g.image;const n=Date.now();if(n-cask.at>1500){cask.at=n;if(typeof ensureImages==='function')Promise.resolve(ensureImages([CLOCK])).catch(()=>{});}}catch(err){fail(err);}return null;}
 // Dots r3(11-10 09:4xZ 손질본, 칸 256): SE02 r2 결정 껍질 뒤·앞(피벗 223, 영웅 키 ≈150px) · SE03 깨짐(맞는 3, 판 중심 y157·너비 222/256) · SE04 시공 틈 뒤·앞(피벗 214) · SE05 가속 시계(중심 y182·너비 224/256)
 const D3P='assets/r564/dots/',D3={shellB:{f:'seoha-crystal-shell-back',py:223},shellF:{f:'seoha-crystal-shell-front',py:223},shatter:{f:'seoha-timestop-shatter',py:157},riftB:{f:'seoha-rift-back',py:214},riftF:{f:'seoha-rift-front',py:214},haste:{f:'seoha-haste-dial',py:182}},d3ask={};
@@ -124,7 +126,9 @@ function draw(){if(typeof project!=='function'||typeof ctx==='undefined'||!ctx)r
   if(sb&&sf){for(const [e] of frozen){if(++n>STOP_MOB_MAX)break;const p=project(e.x,e.y);
    sc({id:'r564:ice:b:'+(e.id||n),kind:'effect',pxfSide:'hero',x:e.x,y:e.y-.02},()=>d3cell(sb,'shellB',sfr,p.x,p.y,Ws,'source-over',.9));
    sc({id:'r564:ice:f:'+(e.id||n),kind:'effect',pxfSide:'hero',x:e.x,y:e.y+.02},()=>d3cell(sf,'shellF',sfr,p.x,p.y,Ws,'source-over',.9));}n=STOP_MOB_MAX+1;}
+  const halo=window.__STORYWORLD_HERO_HALO_R2406__?.ready?.('seoha')?window.__STORYWORLD_HERO_HALO_R2406__:null;/* R2409: 껍질 그림이 늦으면 선 그림 대신 발밑 서리 고리 */
   for(const [e] of frozen){if(++n>STOP_MOB_MAX)break;const p=project(e.x,e.y);
+   if(halo){sc({id:'r564:ice:'+(e.id||n),kind:'effect',pxfSide:'hero',x:e.x,y:e.y,groundAligned:true},()=>halo.draw('seoha',p.x,p.y,AH*.42,.66));continue;}
    sc({id:'r564:ice:'+(e.id||n),kind:'effect',pxfSide:'hero',x:e.x,y:e.y},()=>{ctx.save();try{ctx.globalAlpha*=.75;const w=AH*.42,h=AH*.95;
     ctx.fillStyle=`rgba(${ICE},.14)`;ctx.strokeStyle=`rgba(${PALE},.75)`;ctx.lineWidth=Math.max(1,1.3*z);ctx.beginPath();ctx.moveTo(p.x,p.y-h);ctx.lineTo(p.x+w*.5,p.y-h*.62);ctx.lineTo(p.x+w*.5,p.y-h*.1);ctx.lineTo(p.x,p.y+2*z);ctx.lineTo(p.x-w*.5,p.y-h*.1);ctx.lineTo(p.x-w*.5,p.y-h*.62);ctx.closePath();ctx.fill();ctx.stroke();
     ctx.globalAlpha=.9;dial(p.x,p.y-h*1.08,AH*.13,0,1,z,null);}finally{ctx.restore();}});}}

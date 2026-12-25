@@ -33,6 +33,7 @@ const SHEET=Object.freeze({
  // Dots CX-0089SB(11-13 적용): SB-01 떨어지는 십자검 12장(칼끝 피벗 128,252/256), SB-02 꽂힘 16장(128,225/256, 끝은 흩어져 사라짐),
  // SB-06 추가2 액체 피 줄기 12장 루프(256×64, 줄기 x 11~245) + 머리 핏덩이(앞 4장만: 5~8장은 위로 16px 어긋남). 알파 16 이하는 포장 때 지움.
  fall:Object.freeze({path:'assets/r947/slayer-sword-fall.webp',cell:192,cols:6,frames:12,fps:16,px:.5,py:252/256,body:217/256}),
+ /* R2410: 떨어지는 칼 둘레의 어두운 테(칼 몸 자리는 비어 있음). 투명도 .66 에서도 또렷하게 */rim:Object.freeze({path:'assets/r2406/slayer-sword-rim.webp',cell:192,cols:6,frames:12,fps:16,px:.5,py:252/256,body:217/256}),
  stab:Object.freeze({path:'assets/r947/slayer-sword-stab.webp',cell:192,cols:4,frames:16,fps:15,px:.5,py:225/256}),
  stream:Object.freeze({path:'assets/r947/slayer-blood-stream.webp',cw:256,ch:64,cols:1,frames:12,fps:20,x0:11/256,x1:245/256,band:31/64}),
  head:Object.freeze({path:'assets/r947/slayer-blood-head.webp',cell:64,cols:4,frames:4,fps:20,px:.5,py:.5}),
@@ -159,7 +160,9 @@ function sheetImg(k){const S=SHEET[k];try{const got=typeof readyImage==='functio
 let budget=0,drawCalls=0;
 // 바닥 격자·고리는 groundAligned(R350 영웅 가림 옅게가 영웅 몸 상자를 덮는 긴 줄을 85% 옅게 하지 않도록 — 바닥 무늬라 영웅을 가리지 않음)
 const GROUND=new Set(['lattice','needle']);
-function scoped(id,fn){const own={id:'r947:'+id,kind:'effect',r947:true,groundAligned:GROUND.has(id)};try{if(typeof ctx.scope==='function')return ctx.scope(own,fn);return fn();}catch(e){fail(e);}}
+/* R2410: 떨어지는 십자검은 단단한 물건 → 투사체(겹침 옅게(R1369)에 눌려 .27 로 비치지 않게). 꽂힌 뒤는 이펙트 */
+let solid=false;
+function scoped(id,fn){const own={id:'r947:'+id,kind:solid?'projectile':'effect',r947:true,groundAligned:GROUND.has(id)};try{if(typeof ctx.scope==='function')return ctx.scope(own,fn);return fn();}catch(e){fail(e);}}
 // 조각 한 장: (x,y)=기준점, w·h=화면 크기, px·py=기준점 비율. ang 이 0 이면 회전을 부르지 않는다(십자검은 늘 0).
 function img(id,im,x,y,w,h,o={}){if(!im||budget<=0||!(w>0)||!(h>0))return false;budget--;drawCalls++;
  scoped(id,()=>{ctx.save();try{ctx.globalCompositeOperation=o.add?'lighter':'source-over';ctx.globalAlpha*=clamp(o.alpha??1,0,1);ctx.translate(x,y);if(o.ang)ctx.rotate(o.ang);
@@ -198,7 +201,7 @@ function drawAll(){const t=T(),lo=low(),h=H(),u=unit();budget=lo?28:CFG.maxDraws
   for(const x of s.crosses){const a=t-x.t0;if(a<0)continue;const g=project(x.x,x.y);cell('cross','cross',a*SHEET.cross.fps,g.x,g.y+h*.04,h*1.3,a>x.boom-x.t0+.3?1-smooth((a-(x.boom-x.t0+.3))/.15):1,false);}
   // ③ 성혈검우: 떨어지는 동안 하늘에서 가속, 꽂힌 뒤 칼끝이 땅에 박혀 흔들림 없이 서 있다가 사라짐. 회전 없음(정십자).
   for(const w of s.swords){const g=project(w.x,w.y),F=SHEET.fall,size=h*1.55/F.body;
-   if(!w.landed){const k=clamp((t-w.t0)/(w.at-w.t0),0,1),fall=(1-k*k)*h*4.2;cell('sword','fall',((t-w.t0)*F.fps)%F.frames,g.x,g.y-fall,size,smooth(k/.15),false);}
+   if(!w.landed){const k=clamp((t-w.t0)/(w.at-w.t0),0,1),fall=(1-k*k)*h*4.2,fr=((t-w.t0)*F.fps)%F.frames,sz=size*[1,1.1,.97][w.i%3],al=.66*smooth(k/.15);solid=true;try{cell('sword','rim',fr,g.x,g.y-fall,sz,al,false);cell('sword','fall',fr,g.x,g.y-fall,sz,al,false);}finally{solid=false;}}
    else{const a=t-w.at,S=SHEET.stab,fr=a*S.fps,left=w.end-t;cell('sword','stab',Math.min(fr,S.frames-1),g.x,g.y+h*.08,size*1.06,left<.12?smooth(left/.12):1,false);}}}
  for(const v of vis){const age=t-v.t0,k=age/v.life;if(k<0||k>=1)continue;
   if(v.k==='hit'){const g=scr(v.x,v.y,.45);cell('hit','hit',age*SHEET.hit.fps,g.x,g.y,h*(v.small?1.1:1.5),1-smooth((k-.7)/.3),(v.t0*13|0)%2===1);}

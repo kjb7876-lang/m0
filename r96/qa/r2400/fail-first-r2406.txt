@@ -1,0 +1,31 @@
+FAIL lauren repulse: 그림이 다 있으면 코드로 그은 선과 단색 도형이 하나도 없다  ["fill r#:repulse:#:ring","stroke r#:repulse:#:ring","stroke r#:repulse:#:dome"]
+FAIL lauren red: 그림이 다 있으면 코드로 그은 선과 단색 도형이 하나도 없다  ["fill r#:red:#:orb","stroke r#:red:#:orb"]
+FAIL lauren blue: 그림이 다 있으면 코드로 그은 선과 단색 도형이 하나도 없다  ["fill r#:blue:#:orb","stroke r#:blue:#:orb","fill r#:blue:#:disk","stroke r#:blue:#:disk"]
+FAIL lauren violet: 그림이 다 있으면 코드로 그은 선과 단색 도형이 하나도 없다  ["fill r#:violet:#:charge","stroke r#:violet:#:charge","stroke r#:violet:#:scar","fill r#:violet:#:trail","fill r#:violet:#:orb","stroke r#:violet:#:orb"]
+FAIL lauren meteor: 그림이 다 있으면 코드로 그은 선과 단색 도형이 하나도 없다  ["stroke r#:meteor:rock#:#","fill r#:meteor:rock#:#","fill r#:meteor:boom:#:#","stroke r#:meteor:boom:#:#","fill r#:meteor:boom:#:#:flash","stroke r#:meteor:boom:#:#:flash"]
+FAIL seoha collapse: 그림이 다 있으면 코드로 그은 선과 단색 도형이 하나도 없다  ["fill r#:col:#:base","stroke r#:col:#:base","fill r#:col:#:mark:#:#:#","stroke r#:col:#:mark:#:#:#","fill r#:col:#:mark:#:#:#:boom","stroke r#:col:#:mark:#:#:#:boom","stroke r#:col:#:mark:#:#:#:flash","fill r#:col:#:spot:#","stroke r#:col:#:spot:#"]
+FAIL michaela volley: 그림이 다 있으면 코드로 그은 선과 단색 도형이 하나도 없다  ["fill r#:volley:#:h#","stroke r#:volley:#:h#"]
+FAIL michaela tower: 그림이 다 있으면 코드로 그은 선과 단색 도형이 하나도 없다  ["fill r#:tower:#:box","stroke r#:tower:#:box","fill r#:tower:float:#:#","stroke r#:tower:float:#:#","fill r#:tower:boom:#:#:#:ground","stroke r#:tower:boom:#:#:#:ground"]
+FAIL michaela bloom: 그림이 다 있으면 코드로 그은 선과 단색 도형이 하나도 없다  ["fill r#:bloom:#:mark","stroke r#:bloom:#:mark","fill r#:bloom:#:blast","stroke r#:bloom:#:blast","fill r#:bloom:cloud:#:ground","stroke r#:bloom:cloud:#:ground"]
+FAIL lauren meteor: 새 테두리 그림이 몸 뒤 바닥 층에, .66 아래로, 제 색 줄에서 나온다  [0,null]
+FAIL seoha collapse: 새 테두리 그림이 몸 뒤 바닥 층에, .66 아래로, 제 색 줄에서 나온다  [0,null]
+FAIL michaela bloom: 새 테두리 그림이 몸 뒤 바닥 층에, .66 아래로, 제 색 줄에서 나온다  [0,null]
+FAIL 테두리는 사라지면서 칸이 넘어간다(찢겨 흩어짐)  []
+ok   lauren meteor: 새 그림을 못 받으면 예전 고리가 나온다(빈 화면이 되지 않는다)
+ok   seoha collapse: 새 그림을 못 받으면 예전 고리가 나온다(빈 화면이 되지 않는다)
+ok   michaela bloom: 새 그림을 못 받으면 예전 고리가 나온다(빈 화면이 되지 않는다)
+ok   lauren repulse: 피해는 그림과 상관없이 같은 때 같은 적에게 같은 값
+ok   lauren red: 피해는 그림과 상관없이 같은 때 같은 적에게 같은 값
+ok   lauren blue: 피해는 그림과 상관없이 같은 때 같은 적에게 같은 값
+ok   lauren violet: 피해는 그림과 상관없이 같은 때 같은 적에게 같은 값
+ok   lauren meteor: 피해는 그림과 상관없이 같은 때 같은 적에게 같은 값
+ok   seoha collapse: 피해는 그림과 상관없이 같은 때 같은 적에게 같은 값
+ok   michaela volley: 피해는 그림과 상관없이 같은 때 같은 적에게 같은 값
+ok   michaela tower: 피해는 그림과 상관없이 같은 때 같은 적에게 같은 값
+ok   michaela bloom: 피해는 그림과 상관없이 같은 때 같은 적에게 같은 값
+FAIL 경계값: 크기 0·음수·숫자 아님·투명도 0 에서는 그리지 않고 오류도 없다  Cannot read properties of undefined (reading 'draw')
+FAIL 경계값: 투명도 1 이면 첫 칸, 0 에 가까우면 마지막 칸(8칸을 넘지 않음)  Cannot read properties of undefined (reading 'draw')
+FAIL 시트가 배포 목록에 있고 160KB 아래  false
+FAIL 스크립트 태그 하나, 공개 확인 목록·자동 검사에도 있다  false
+FAIL 원본과 배포 사본이 같다  false
+R2406 CPU 12/30

@@ -8277,7 +8277,7 @@ function drawTargetReticle38(x,y,bodyWidth){
   if(settings.enemyDirection51!==false&&!visible){const e=rows.slice().sort((a,b)=>distance(a,player)-distance(b,player)||String(a.id).localeCompare(String(b.id)))[0];if(e){const q=project(e.x,e.y),centre={x:q.x,y:q.y-actorHeight()*.45},origin={x:h.foot.x,y:h.foot.y-actorHeight()*.42},layout=layoutArrow(origin,centre,{width:W,height:H},obstacles);if(layout)arrow={...layout,id:e.id,target:centre,distance:distance(e,player),reason:layout.offscreen?'outside-screen':'outside-sight',label:'적 방향'};}}
   return{visible:true,revision,viewport:{width:W,height:H,dpr},health,arrow,activeEnemies:rows.length};
  }
- function paint(c,m){if(!m?.visible)return;c.save();try{const b=m.health,x=b.x-b.width/2,y=b.y;c.globalAlpha=1;c.shadowColor='rgba(0,0,0,.8)';c.shadowBlur=3;c.fillStyle='rgba(7,13,15,.94)';c.fillRect(x-2,y-2,b.width+4,b.height+4);c.shadowBlur=0;c.fillStyle='#27332f';c.fillRect(x,y,b.width,b.height);c.fillStyle=b.ratio<=.28?'#c49271':'#9bb6a2';c.fillRect(x,y,b.width*b.ratio,b.height);c.fillStyle='rgba(226,238,222,.36)';c.fillRect(x,y,b.width*b.ratio,1);if(b.shieldRatio>0){c.fillStyle='#9eb9c6';c.fillRect(x,y+b.height+2,b.width*b.shieldRatio,2);}c.font='bold 9px "Malgun Gothic",sans-serif';c.textAlign='center';c.fillStyle='#e4e8df';c.shadowColor='#07100e';c.shadowBlur=3;c.fillText(Math.ceil(b.hp)+' / '+Math.ceil(b.max),b.x,b.textY??y-5);c.shadowBlur=0;
+ function paint(c,m){if(!m?.visible)return;c.save();try{const b=m.health,x=b.x-b.width/2,y=b.y;c.globalAlpha=1;c.shadowColor='rgba(0,0,0,.8)';c.shadowBlur=3;c.fillStyle='rgba(7,13,15,.94)';c.fillRect(x-2,y-2,b.width+4,b.height+4);c.shadowBlur=0;c.fillStyle='#27332f';c.fillRect(x,y,b.width,b.height);c.fillStyle=b.ratio<=.28?'#c49271':'#9bb6a2';c.fillRect(x,y,b.width*b.ratio,b.height);c.fillStyle='rgba(226,238,222,.36)';c.fillRect(x,y,b.width*b.ratio,1);if(b.shieldRatio>0){c.fillStyle='#9eb9c6';c.fillRect(x,y+b.height+2,b.width*b.shieldRatio,2);}c.font='800 11px "Nanum Myeongjo","Noto Serif KR",Batang,serif';c.textAlign='center';c.fillStyle='#e4e8df';c.shadowColor='#07100e';c.shadowBlur=3;c.fillText(Math.ceil(b.hp)+' / '+Math.ceil(b.max),b.x,b.textY??y-5);c.shadowBlur=0;
    const a=m.arrow;if(a){c.save();c.translate(a.x,a.y);c.rotate(a.angle);c.lineCap='round';c.lineJoin='round';c.strokeStyle='rgba(6,12,14,.95)';c.lineWidth=6;c.beginPath();c.moveTo(-8,-7);c.lineTo(1,0);c.lineTo(-8,7);c.stroke();c.strokeStyle='#d4c39e';c.lineWidth=2.5;c.stroke();c.restore();c.fillStyle='#d4c8ad';c.font='10px "Malgun Gothic",sans-serif';c.textAlign='center';c.shadowColor='#080e10';c.shadowBlur=4;c.fillText(a.label,a.x,a.y+23);}
    window.__STORYWORLD_HOSPITAL_LAYOUT_HUD_R53__?.paintStatuses(c,m);
   }finally{c.restore();}}
@@ -13778,6 +13778,10 @@ function worldArtR74(profile){
 <script src="./hit-juice-r1560.js"></script>
 <script src="./hit-splash-r1561b.js"></script>
 <script src="./hero-hit-r2400.js"></script>
+<script src="./skill-sig-r2401.js"></script>
+<script src="./disaster-art-r2403.js"></script>
+<script src="./hero-halo-r2406.js"></script>
+<script src="./mob-hit-r2402.js"></script>
 <script src="./step-clock-r1563.js"></script>
 <script src="./walk-pace-r2380.js"></script>
 <script src="./fx-height-r1564.js"></script>
@@ -14062,6 +14066,7 @@ function worldArtR74(profile){
 <script src="./tower-slayer-r1813.js"></script>
 <script src="./hwando-tower-r1586.js"></script>
 <script src="./hero-shade-r1617.js"></script>
+<script src="./hero-blink-r2573.js"></script>
 <script src="./telegraph-plus-r1398.js"></script>
 <script src="./telegraph-assets-r1398.js"></script>
 <script src="./boss-gimmick-data-r1640.js"></script>

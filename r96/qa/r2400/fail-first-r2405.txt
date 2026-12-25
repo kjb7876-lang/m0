@@ -1,0 +1,11 @@
+FAIL 천공 낙뢰: 그림이 다 있으면 코드 도형(타원·원·육각·점선)이 하나도 없다  ["ellipse r#:storm:#:veil","fill r#:storm:#:veil","stroke r#:storm:#:veil","ellipse r#:storm:#:strike:#:#:#","fill r#:storm:#:strike:#:#:#"]
+FAIL 쌍갈래 뇌창: 그림이 다 있으면 코드 도형(타원·원·육각·점선)이 하나도 없다  ["ellipse r#:lance:#:#:mark","stroke r#:lance:#:#:mark"]
+FAIL 생화학 경보: 그림이 다 있으면 코드 도형(타원·원·육각·점선)이 하나도 없다  ["ellipse r#:fog:#:veil","fill r#:fog:#:veil","stroke r#:fog:#:veil","arc r#:fog:#:veil"]
+FAIL 천공 낙뢰: 충전 때 영웅 발밑에 전기 뿌리 그림이 깔리고 칸이 바뀌며, 몸 뒤에 있다  [0,null]
+FAIL 어두운 장막은 가장자리가 풀린 그림 한 장, .35 를 넘지 않고 몸 뒤  [0,null]
+FAIL 독안개 장막도 그림 한 장, .3 아래  [0]
+ok   장막 그림을 못 받으면 예전 장막이 나온다(빈 화면이 되지 않는다)
+ok   피해는 그대로: 그림이 있든 없든 같은 때 같은 적에게 같은 값
+FAIL 장막 그림 두 장이 배포 목록에 있고 40KB 아래  false
+ok   원본과 배포 사본이 같다
+R2405 CPU 3/10

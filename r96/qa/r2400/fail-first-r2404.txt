@@ -1,0 +1,18 @@
+FAIL 재해마다 제 시트를 쓴다  [["geyser",0.5,""],["geyser",1.2,""],["geyser",4,""],["pustule",0.5,""],["pustule",1,""],["pustule",3,""],["pustule2",0.5,""],["vertigo",0.5,""],["vertigo",1.1,""],["phantom",0.5,""],["fake",0.5,""],["phantom",1.5,""],["fake",1.5,""],["pulse",0.4,""],["pulse",1,""],["stasis",2,""],["echo",0.5,""],["
+FAIL 맞는 순간과 그림이 같다: 터지는 칸은 예고가 끝난 뒤에만  Cannot read properties of undefined (reading 'i')
+FAIL 진짜 눈과 가짜 눈: 환각에 걸리면 가짜도 진짜로 보이고, 가짜는 내리꽂지 않는다(예전 뜻 그대로)  false
+FAIL 눈은 예고 끝 무렵(78%)에 번쩍 뜬다  Cannot read properties of undefined (reading 'i')
+FAIL 번져 오는 고름은 핏줄이 옆 칸에서 이 칸으로 뻗는다(방향이 보인다)  Cannot read properties of undefined (reading 'x')
+FAIL 전선은 말뚝 차례로 쓸듯이 걸리고, 방전 때만 번개가 흐르고, 끝나면 식는다  [0,0,0,0,0,0,0]
+ok   투명도 .7 이하, 보통 합성, 오래 깔리는 것(진창·병독·멈춘 시간)은 .6 이하
+ok   모두 몸 뒤에 깔린다
+ok   터진 뒤 남는 그림은 끝에서 옅어지고, 끝나면 그리지 않는다
+FAIL 터지는 그림과 남는 그림이 끊기지 않는다(오물·역병은 빈 순간이 없다)  [["geyser",0.3],["geyser",0.32],["geyser",0.33],["geyser",0.35]]
+FAIL 위험 반지름을 따라 커진다  Cannot read properties of undefined (reading 'r')
+ok   머리 위 그림(눈·심장·낙인)은 화면 위로 나가지 않는다
+ok   그림 수: 전선 말고는 셋까지, 전선은 말뚝 다섯에 열셋까지
+FAIL 시트가 없으면 false 로 예전 그림에 맡기고 그 재해 것만 미리 부른다  false
+ok   이상한 값에도 멈추지 않는다(빈 점 목록·주인 없는 값·NaN)
+FAIL disaster-r330 이 환각 여부를 함께 넘긴다  false
+FAIL 시트 열아홉이 배포 목록에 있고 장마다 290KB·모두 1.9MB 아래  ENOENT: no such file or directory, stat '/home/user/m0/r96/runtime-text/assets/r2403/geyser.webp'
+R2404 CPU 6/17
