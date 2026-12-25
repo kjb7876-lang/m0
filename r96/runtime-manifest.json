@@ -43694,8 +43694,8 @@
     },
     {
       "path": "assets/r1807/dist00-erosion-sentry.glb",
-      "bytes": 711560,
-      "sha256": "ee1d24ef6280968be63fab0636cbd585e68200a764e2f8c085f615c0b8103de9"
+      "bytes": 673072,
+      "sha256": "e8d41dfa7124c44d856f038ad90d30f0b092eeba7f12d8d5c1d6d65e8b64b96d"
     },
     {
       "path": "assets/r1808/mudback-spider.glb",
@@ -97759,8 +97759,8 @@
     },
     {
       "path": "mob-3d-hf-r1410.js",
-      "bytes": 109826,
-      "sha256": "41b1cb3a72510649aa9c904bf08f3a5e8af641efbde9d8d028b2cc49ddb2e13c"
+      "bytes": 109962,
+      "sha256": "4c1310c21e5364b8112cfe1ffafeff89d4cc7181f3538f5a0f3beac3922b7bde"
     },
     {
       "path": "mob-3d-hq-r1339.js",
@@ -99834,7 +99834,7 @@
     }
   ],
   "fileCount": 19966,
-  "totalBytes": 2807626419,
+  "totalBytes": 2807588067,
   "webHTMLSha256": "1d36892645111d30f15048712932f9aacd3b17a3c07c33c2a984a2df1216d9f1",
   "largest": [
     {
