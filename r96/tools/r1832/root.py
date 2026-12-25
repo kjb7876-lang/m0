@@ -53,6 +53,9 @@ def scale(n):
 def lift(im,g=.88,top=1.45):
     """게임의 어두운 빛에서 2D 그림과 같은 밝기로 읽히게 중간 어둠을 조금 들어 올린다(먹선과 밝은 곳은 그대로)"""
     c=im[...,:3].astype(np.float32)/255;L=np.maximum(c@np.array([.30,.59,.11],np.float32),1e-3);k=np.minimum(L**(g-1),top);k=1+(k-1)*np.clip((L-.05)/.08,0,1);c=c*k[...,None];o=im.copy();o[...,:3]=np.clip(c*255+.5,0,255).astype(im.dtype);return o
+def vivid(im,k=1.5):
+    """게임의 한지빛 거르개를 지나면 푸른 눈빛과 남보라 천이 잿빛 갈색으로 가라앉는다: 푸른 기가 도는 자리만 골라 빛깔을 짙게, 밝은 푸른 빛(눈·갈빗대 사이)은 더 밝게"""
+    c=im[...,:3].astype(np.float32);l=L_(c)[...,None];b=np.clip((c[...,2]-np.maximum(c[...,0],c[...,1]*.98)-5)/34,0,1)[...,None];q=l+(c-l)*k;q[...,2]*=1.10;q[...,0]*=.90;h=np.clip((c[...,2]-c[...,0]-46)/50,0,1)[...,None]*np.clip((l-60)/60,0,1);q=q*(1+.42*h)+np.array([-10,26,46],np.float32)*h;o=im.copy();o[...,:3]=np.clip(c+(q-c)*b+.5,0,255).astype(im.dtype);return o
 L_=lambda c:c@np.array([.30,.59,.11],np.float32)
 def make9(a,m,PX):
     ys,xs=np.where(m);y0,y1,x0,x1=ys.min()-3,ys.max()+4,xs.min()-3,xs.max()+4;im=a[y0:y1,x0:x1].copy();al=cv2.GaussianBlur(m[y0:y1,x0:x1].astype(np.float32),(0,0),.8);im[...,3]=np.clip(al*1.4-.2,0,1)*255;return dict(PX=PX,x0=x0,y0=y0,im=im,h=np.zeros(al.shape,np.float32),u=np.zeros(al.shape,np.float32))
@@ -118,7 +121,7 @@ for s in 'RL':
             q=D[f'{p}R_F'];P(p+s,'LF',F9[p+s],{b+s:1.},slot='LF',src='FL',tv='F',piece=f'{p}R_F',flip=True,off=(2*jf['cx']-2*q['x0']-q['im'].shape[1],0),tint=.90,gs=21)
         if p=='thigh':P(p+s,'LB',B9[p+s],{b+s:1.},slot='LB',src='BT',tv='B',piece='thighR_F',tint=.55,gs=24)
         else:P(p+s,'LB',B9[p+s],{b+s:1.},slot='LB',src='B',tv='B',piece=f'{p}{s}_B',gs=21)
-D={k:p for k,p in D.items() if k in USED};C.put(D,scale);at.pack();H_=int(math.ceil((at.used+4)/64)*64);at.im=at.im[:H_];at.H=H_;at.im=lift(at.im);print('atlas',at.W,at.H,'조각',len(D))
+D={k:p for k,p in D.items() if k in USED};C.put(D,scale);at.pack();H_=int(math.ceil((at.used+4)/64)*64);at.im=at.im[:H_];at.H=H_;at.im=vivid(lift(at.im));print('atlas',at.W,at.H,'조각',len(D))
 for q,sv,sl,z,W,k in TODO:C.plate(q,sv,sl,z,W,**k)
 print('꼭짓점',C.M.n,'면',sum(len(f) for f in C.M.F),'뼈',len(R.order),round(time.time()-t0,1),'초')
 # ================= 동작·정보·저장 =================

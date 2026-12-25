@@ -34939,8 +34939,8 @@
     },
     {
       "path": "assets/r1590/kair07-boss-gate04.glb",
-      "bytes": 1198976,
-      "sha256": "24285894d9df4fefdc3d9ea24539599533873fd1e0e6946add8563ee6967ffcf"
+      "bytes": 1219804,
+      "sha256": "a4f0a7687a71e07361d4d31139dbc1838b4a453405b6fcfd5d8d0cce262f0574"
     },
     {
       "path": "assets/r1590/kair07-boss-gate53.glb",
@@ -97099,7 +97099,7 @@
     }
   ],
   "fileCount": 19419,
-  "totalBytes": 2673347150,
+  "totalBytes": 2673367978,
   "webHTMLSha256": "3b3d3c6575c62f92d0aebe5cdbd636efa785e96757dc18461448b411bffc47af",
   "largest": [
     {
