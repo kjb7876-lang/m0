@@ -96739,8 +96739,8 @@
     },
     {
       "path": "decode-ahead-r1714.js",
-      "bytes": 30763,
-      "sha256": "0adf64d901243bfae198a50810e8f9d00e827b5d9bd1c626c74ec82a45b35d7a"
+      "bytes": 32138,
+      "sha256": "0eeb227d9b101d00a5ca1056d09294535d7dec7d78c81901ab778b5a9ec35911"
     },
     {
       "path": "delivery/additional-audio13-20261005/processed/sfx-candidate/Resonance_energy_gai__2-1791000424116-211cce07.ogg",
@@ -100154,7 +100154,7 @@
     }
   ],
   "fileCount": 20030,
-  "totalBytes": 2823701902,
+  "totalBytes": 2823703277,
   "webHTMLSha256": "3c8398ad3e755c86d2507f8ae09f24db26ffb1d8663421999215f0ee66d92e57",
   "largest": [
     {
