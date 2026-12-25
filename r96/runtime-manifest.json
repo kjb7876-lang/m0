@@ -35259,18 +35259,18 @@
     },
     {
       "path": "assets/r1590/dist01-boss-violet-angel.glb",
-      "bytes": 1223976,
-      "sha256": "4e4e4d2d39512ce88f8cdd226e106e1786ed0508e33b728880dcce0bcb0e2cf2"
+      "bytes": 1199540,
+      "sha256": "b4bb3fff3bc7da74b479776b0b3562ba6cfa5d5c604da08df8432eab2f2c921f"
     },
     {
       "path": "assets/r1590/dist02-boss-swamplord.glb",
-      "bytes": 1572092,
-      "sha256": "ef048d7e564b0ebc39f278028fe0fd7d93a91526a5832ad5c22618f22a5fc751"
+      "bytes": 1598260,
+      "sha256": "1f34f88353bff5a083dd1527ba86831f40c0ad3f1a477eec9b38b45ad0811bba"
     },
     {
       "path": "assets/r1590/dist03-boss-bloodhunter.glb",
-      "bytes": 1360320,
-      "sha256": "560af00f8bfe536fb09dda37e9a1ae398574dfc090aa3921beff8a9afad14ba2"
+      "bytes": 1385044,
+      "sha256": "fe4b0a2e8f075bada99f9b1c02801fd7561e7917bf28bc47159b784621baf061"
     },
     {
       "path": "assets/r1590/dist04-boss-fallen-comrade.glb",
@@ -35284,8 +35284,8 @@
     },
     {
       "path": "assets/r1590/dist06-boss-balrog.glb",
-      "bytes": 987264,
-      "sha256": "d4dfdede1788eef4b4ead56f865d140bd044e4be84ece9813b4f69002126437e"
+      "bytes": 1149896,
+      "sha256": "d22d84185434bccc80031d026285aa50bd1b88f7a2603111d43f5a5534202344"
     },
     {
       "path": "assets/r1590/dist06-boss-black-pillar.glb",
@@ -35314,8 +35314,8 @@
     },
     {
       "path": "assets/r1590/ep1a11-boss-lucifer.glb",
-      "bytes": 1024856,
-      "sha256": "90db364f87c6f94ca69d8268388b09ab9924459c44432fb64038a1a4a3c0f30e"
+      "bytes": 1069912,
+      "sha256": "137fcabb03564a54f0070d45e7bcf22681a3159f8cd56ddfdbe2c631e5f3b0ee"
     },
     {
       "path": "assets/r1590/ep1a11-boss-smiling-mask.glb",
@@ -35564,8 +35564,8 @@
     },
     {
       "path": "assets/r1590/l301-boss-fallen-knight.glb",
-      "bytes": 1416392,
-      "sha256": "1d0b40bb79d50e1c1c10d33282ed1c538ba1c53dff84ab895475b8f026eaa98b"
+      "bytes": 1526420,
+      "sha256": "622a6431c65578d6ffe24bb68c3c8ac7e976b87289fc086ede652bd7d574469e"
     },
     {
       "path": "assets/r1590/last302-boss-cult-seal.glb",
@@ -95874,33 +95874,33 @@
     },
     {
       "path": "boss3d-atelier-r1590.js",
-      "bytes": 164944,
-      "sha256": "3fbb1064acaf1b9fd39b1c9e9b8abdd55d21c2d7e712d8d0ff1e7c62f70c9ea4"
+      "bytes": 171533,
+      "sha256": "ee32c1c1fac66de4b8e38ec355b4be08cd23c98866ec79d0652fdf11c29354e2"
     },
     {
       "path": "boss3d-kinds-a.js",
-      "bytes": 8866,
-      "sha256": "7a143f35918e50e2119da3c1af55810e8e5368f878b7aa6af228bf188cdafe25"
+      "bytes": 9418,
+      "sha256": "b8f7599e66629b4778c39c1b573166d67997800ca38920b154c77b0754a3d6dd"
     },
     {
       "path": "boss3d-kinds-b.js",
-      "bytes": 6819,
-      "sha256": "41d348c87e616e6ade6b348fe0163abdc72270d017760c5cceb2babf0612e4c8"
+      "bytes": 7818,
+      "sha256": "74a9f26827dafa5ac3f9a8669bc6a931199250ef5c464dd8574b72a6bf8a5dd3"
     },
     {
       "path": "boss3d-kinds-c.js",
-      "bytes": 8867,
-      "sha256": "1a7d06b8a1fa70d41120a111d47afd931d0c379ccb14f3f1b618b39fd292b78f"
+      "bytes": 10170,
+      "sha256": "8ab4116a634a659c829573f2c42b206432e0b0d5e59b39870fac15531e0fa27d"
     },
     {
       "path": "boss3d-kinds-d.js",
-      "bytes": 6234,
-      "sha256": "a4cdc6d460a6b0b19a801939e951a5c7ce3859cc69e415e70d365065d395b1bf"
+      "bytes": 7043,
+      "sha256": "2dddb44b6f427a9fc580e45b335cfaa184a26286c0c462945ce988357edb18c7"
     },
     {
       "path": "boss3d-kinds-e.js",
-      "bytes": 15214,
-      "sha256": "4430135672134073f3ff62f646209a37dcdb8e0f28b777865e9ed05c56815ca1"
+      "bytes": 16367,
+      "sha256": "bd106a9f01fdb30674b5b8c7f9ae559b0f7a6acd317e4c1842e64f0caaa4fe72"
     },
     {
       "path": "boss72-motion-r1342.js",
@@ -96799,8 +96799,8 @@
     },
     {
       "path": "duel-r1685.js",
-      "bytes": 26686,
-      "sha256": "5d32ed06b056cedb73e4eac70056992f8a77a3172ed800ae1ef69e37a89684c8"
+      "bytes": 26811,
+      "sha256": "993e0efbbcaa074e57af5b8bda33004e0308d6f57f1a1e33673335e93b8a9861"
     },
     {
       "path": "dynamic-vfx-r84.js",
@@ -98324,8 +98324,8 @@
     },
     {
       "path": "mobs-r109.js",
-      "bytes": 31303,
-      "sha256": "accd4a4db430494a904f245455d7a40e4f7bd629e4ab53a6d2222b55dedba56d"
+      "bytes": 31499,
+      "sha256": "0ef92c4cfe382285a1978640b05bc7aa9cb962d54d85ea1a86fb73685f0fc73e"
     },
     {
       "path": "mobs-r112.js",
@@ -100044,7 +100044,7 @@
     }
   ],
   "fileCount": 20008,
-  "totalBytes": 2822783848,
+  "totalBytes": 2823139746,
   "webHTMLSha256": "524aa11b8cd5715f5c1e208b239f54fefd3c83047e73703c812ef510a603bb73",
   "largest": [
     {

@@ -169,7 +169,7 @@ function dimOf(s,t,back){const to=s.role==='wait'?4:back?2:0,dt=Math.min(.1,Math
 const CLEAR=.4;
 function veiled(b,h){const p=project(h.x,h.y),H=G(()=>actorHeight(),0)||HERO[1]*TILE_PX(),x0=p.x-H*.28,x1=p.x+H*.28,y0=p.y-H*.95,y1=p.y-H*.08,X=b.map(q=>q[0]),Y=b.map(q=>q[1]),l=Math.min(...X),r=Math.max(...X),c=(l+r)/2,w=(r-l)*.42;
  return Math.max(0,Math.min(c+w,x1)-Math.max(c-w,x0))*Math.max(0,Math.min(Math.max(...Y),y1)-Math.max(Math.min(...Y)+H*.1,y0))/((x1-x0)*(y1-y0));}
-function glass(e,s,top,h,t){const f=e.x+e.y>h.x+h.y-SIDE?veiled(top.points,h):0,to=f>.15?1-(1-CLEAR)*Math.min(1,(f-.15)/.35):1,dt=Math.min(.1,Math.max(0,t-(s.litAt??t))),v=s.lit??1;s.litAt=t;s.lit=to<v?Math.max(to,v-dt*7):Math.min(to,v+dt*4);return s.lit;}
+function glass(e,s,top,h,t){const f=e.x+e.y>h.x+h.y-SIDE&&!G(()=>window.__STORYWORLD_BOSS3D_R1590__?.shows?.(e),false)/* 새 3D 보스는 영웅 자리에만 창을 낸다(R1849) */?veiled(top.points,h):0,to=f>.15?1-(1-CLEAR)*Math.min(1,(f-.15)/.35):1,dt=Math.min(.1,Math.max(0,t-(s.litAt??t))),v=s.lit??1;s.litAt=t;s.lit=to<v?Math.max(to,v-dt*7):Math.min(to,v+dt*4);return s.lit;}
 const FX=/fx|effect|vfx|blood|pixel|glow|shadow|ring|halo|aura|mark|sigil|telegraph|r411|r163|r292/i,srcOf=c=>String(c?.sourcePath||c?.image?.__path||c?.image?.src||'');
 function pose(e,c,n){const h=hero(),s=S.get(e);if(!h)return;const B=[];let H=0,top=null;
  for(let i=n;i<c.length;i++){const m=c[i];if(m?.kind!=='image'||m.owner?.kind!=='enemy'||!Array.isArray(m.points)||m.points.length<4||FX.test(srcOf(m)))continue;const hh=Math.hypot(m.points[3][0]-m.points[0][0],m.points[3][1]-m.points[0][1]);B.push([m,hh]);if(hh>H){H=hh;top=m;}}

@@ -145,6 +145,7 @@ if(motionR51&&typeof motionR51.flip==='function')window.__STORYWORLD_ENEMY_MOTIO
 // (R106 "이펙트가 영웅을 가리지 않게"와 같은 원칙. 판정·순서는 그대로, 그림의 불투명도만 낮춘다.)
 function seeAlpha(e){if(!prefs.seeHero||!e||!(e.hp>0)||e.spawnState==='dead'||typeof player==='undefined'||!player||!(player.hp>0)||player.visible===false||typeof project!=='function'||typeof actorHeight!=='function')return 1;
  if(!((e.x+e.y)>(player.x+player.y)))return 1;
+ /* 새 3D 가 그리는 보스는 몸을 진하게 두고 영웅 자리에만 창을 낸다(R1849, boss3d-atelier-r1590.js 의 see9) */if(window.__STORYWORLD_BOSS3D_R1590__?.shows?.(e))return 1;
  const H=actorHeight(),p=project(player.x,player.y),q=project(e.x,e.y),eh=H*(e.combatProfile?.spriteRect?.height||(e.boss?2.05:1))*(e.defScale||1),ew=eh*.62;
  const hx0=p.x-H*.28,hx1=p.x+H*.28,hy0=p.y-H*.95,hy1=p.y-H*.08,ix=Math.max(0,Math.min(q.x+ew/2,hx1)-Math.max(q.x-ew/2,hx0)),iy=Math.max(0,Math.min(q.y,hy1)-Math.max(q.y-eh,hy0));
  const f=ix*iy/((hx1-hx0)*(hy1-hy0));if(!(f>.12))return 1;stats.seeThrough++;return 1-Math.min(major(e)?.35:.55,f*(major(e)?.5:.8));}
