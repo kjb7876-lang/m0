@@ -25,6 +25,8 @@ for v in rows:
   expected[v["path"]]=v["sha256"]
  if v["path"] in ("hero-rig-r1600.js","hero-look-r1600.js","hero-motion-r1600.js","hero-tower-r1600.js") or v["path"].startswith("assets/r1600/"):
   expected[v["path"]]=v["sha256"]
+ if v["path"] == "self-growth-r2530.js" or v["path"].startswith("assets/r2530/"):
+  expected[v["path"]]=v["sha256"]
  if v["path"] == "self-recovery-r2100.js" or v["path"].startswith("assets/r2100/"):
   expected[v["path"]]=v["sha256"]
  if v["path"] == "mob-curve-r1520.js":
