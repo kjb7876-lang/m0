@@ -241,6 +241,11 @@ const NEW3D={
  bulwarkCharger:{glb:'assets/r2283/s06-bulwark-charger.glb',name:'방벽 돌진체',size:/dys-bulwark-v2/,eye:12,turn:14,px:160,samong:true,rim:true},// R2283 sz115-S06
  membraneRaider:{glb:'assets/r2282/s06-membrane-raider.glb',name:'막익 급습체',size:/dys-membrane-v1/,eye:12,turn:14,px:229,samong:true,rim:true},// R2282 sz115-S06
  tramPassenger:{glb:'assets/r2277/s05-tram-passenger.glb',name:'물감 철로의 유령 승객',size:/tram-passenger/,eye:12,turn:14,px:200,samong:true,rim:true},// R2277 sz115-S05
+ unionCrystal:{glb:'assets/r2193/c102-e2-union-frequency-crystal.glb',name:'합일 주파수 결정',size:/06-union-frequency-crystal/,eye:12,turn:28,px:200,rim:true},// R2193 cult02
+ biomechNightmare:{glb:'assets/r2196/c105-e2-biomech-nightmare.glb',name:'생체기계 악몽',size:/16-biomech-nightmare/,eye:12,turn:28,px:200,rim:true},// R2196 cult05
+ instinctCrystal:{glb:'assets/r2197/c105-e3-instinct-extraction-crystal.glb',name:'본능 추출 결정',size:/17-instinct-extraction-crystal/,eye:12,turn:28,px:200,rim:true},// R2197 cult05
+ synapseSlime:{glb:'assets/r2194/c102-e3-overheated-synapse-slime.glb',name:'과열 시냅스 점액체',size:/overheated-synapse-slime/,eye:12,turn:28,px:200,rim:true},// R2194 cult02
+ cultureSlime:{glb:'assets/r2195/c105-e1-id-culture-slime.glb',name:'ID 배양 점액체',size:/id-culture-slime/,eye:12,turn:28,px:200,rim:true},// R2195 cult05
 };// NEW3D 끝
 for(const [id,v] of Object.entries(NEW3D))TABLE[id]=[v.glb,/(?!)/,v.name,false];
 // R1450l(12-17): 보스 3D 품질 1·2단계 — 몸 구조별 동작 라이브러리(걸음 성격·고유 공격·예비동작·정점 멈춤·무기 1.3~1.5배) 5종.

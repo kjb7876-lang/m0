@@ -5,13 +5,13 @@ from lib import *
 from mo import *
 from art import *
 I3=np.eye(3);TAU=2*math.pi;S_=lambda p,k=0.:math.sin(TAU*(p-k));C_=lambda p,k=0.:math.cos(TAU*(p-k));SX={'R':-1,'L':1};MR=lambda p,s:np.asarray(p,float)*V(SX[s],1,1)
-def rig(hips=.92,spine=1.02,chest=1.18,neck=1.46,top=1.75,sh=(.215,1.40,0),el=(.275,1.08,-.02),wr=(.30,.86,.06),th=(.10,.90,0),kn=(.115,.50,.03),an=(.12,.115,-.02),toe=(.135,0,.17),z=0.,arms=None,wings=None,skirt=None,cape=None,weapon=None,shield=None,extra=()):
+def rig(hips=.92,spine=1.02,chest=1.18,neck=1.46,top=1.75,sh=(.215,1.40,0),el=(.275,1.08,-.02),wr=(.30,.86,.06),th=(.10,.90,0),kn=(.115,.50,.03),an=(.12,.115,-.02),toe=(.135,0,.17),z=0.,arms=None,wings=None,skirt=None,cape=None,weapon=None,shield=None,extra=(),whand='R'):
     """arms={'R':(어깨,팔꿈치,손목)…} 오른쪽 기준 값은 +X 로 적고 자동으로 뒤집는다"""
     R=Rig();A=R.add;A('root',V(0,0,0),V(0,.1,0));A('hips',V(0,hips,z),V(0,spine,z),'root');A('spine',V(0,spine,z),V(0,chest,z),'hips');A('chest',V(0,chest,z),V(0,neck,z),'spine');A('head',V(0,neck,z),V(0,top,z),'chest');R.AR={};R.LG={}
     for s in 'RL':
         a,e,w=[MR(p,s) for p in ((arms or {}).get(s) or (sh,el,wr))];R.AR[s]=(a,e,w);A('arm'+s,a,e,'chest');A('fore'+s,e,w,'arm'+s);A('hand'+s,w,w+nz(w-e)*.1,'fore'+s)
         h,k,c,t=[MR(p,s) for p in (th,kn,an,toe)];R.LG[s]=(h,k,c,t);A('th'+s,h,k,'hips');A('si'+s,k,c,'th'+s);A('ft'+s,c,t,'si'+s)
-    if weapon is not None:p=V(*weapon) if len(np.atleast_1d(weapon))==3 else R.AR['R'][2]+nz(R.AR['R'][2]-R.AR['R'][1])*.06;A('sp',p,p+Y*.3,'handR')
+    if weapon is not None:R.whand=whand;p=V(*weapon) if len(np.atleast_1d(weapon))==3 else R.AR[whand][2]+nz(R.AR[whand][2]-R.AR[whand][1])*.06;A('sp',p,p+Y*.3,'hand'+whand)
     if shield is not None:A('sh',V(*shield),V(*shield)-Y*.3,'foreL')
     if wings:
         for s in 'RL':A('w0'+s,MR(wings[0],s),MR(wings[1],s),'chest');A('w1'+s,MR(wings[1],s),MR(wings[2],s),'w0'+s)
@@ -84,6 +84,9 @@ class Hum:
         K=[(t,{a:full(a,v) for a,v in d.items()}) for t,d in K];used={a for _,d in K for a in d};z={a:np.zeros(N_.get(a,3)) for a in used};K=[(0,{**z,**(K[0][1] if K[0][0]==0 else {})})]+[k for k in K if k[0]>0]
         if not hold:e=K[-1];K[-1]=(e[0],{**z,**e[1]})
         T={a:[(t,d[a]) for t,d in K if a in d] for a in used};return lambda t:s.mk(**{a:track(v,t) for a,v in T.items()})
+    def toward(s,k,d,dr,e=.985,tail=()):
+        """열쇠 d 의 자세에서 팔 k 를 세상 방향 dr(바깥, 위, 앞)로 곧게 뻗는 값. e = 팔 길이에 견준 뻗음"""
+        c=s.mk(**d);J=s.J;G=(E(*c['hipR'])@E(*c['spi'])@E(*c['che'])).T;a,f,h=[J[b+k] for b in ('arm','fore','hand')];m=V(SX[k],1,1);L=np.linalg.norm(f-a)+np.linalg.norm(h-f);return np.r_[(a-h+G@(nz(V(*dr)*m)*L*e))*m-s.BASE['a'+k][:3],np.array(tail,float)]
     def solve(s,c,y=None):
         J=s.J;R=s.R;W={'root':I3};P={'root':J['root'].copy()};q=y or {}
         def fk(n,Rl=I3,Rw=None,p=None):
@@ -99,8 +102,8 @@ class Hum:
             a,f,h=['%s%s'%(b,k) for b in ('arm','fore','hand')];o=c['a'+k];m=V(SX[k],1,1);S=P['chest']+W['chest']@(J[a]-J['chest']);T=P['chest']+W['chest']@(J[h]+o[:3]*m-J['chest']);la,lb=np.linalg.norm(J[f]-J[a]),np.linalg.norm(J[h]-J[f]);u=nz(J[h]-J[a]);v=J[f]-J[a];p0=v-u*(v@u);p0=nz(p0) if np.linalg.norm(p0)>.004 else V(0,0,-1);pole=nz(W['chest']@(p0+V(SX[k]*o[3],o[4],0)))
             K,T,ov=ik2(S,T,la,lb,pole);q0=nz(np.cross(u,p0));q1=nz(np.cross(nz(T-S),pole));P[a]=S;W[a]=frame(nz(K-S),q1)@frame(nz(v),q0).T;P[f]=K;W[f]=frame(nz(T-K),q1)@frame(nz(J[h]-J[f]),q0).T;P[h]=T;W[h]=W[f]@E(o[5],0,0)
             if ov>.004:s.warn['팔'+k]=max(s.warn.get('팔'+k,0),ov)
-            if k=='R' and 'sp' in R.P:   # 무기: 앞으로 눕히는 각(0 = 세움, 90 = 앞을 겨눔, 180 = 아래), 옆 기울기, 돌기, 몸 돌기를 따르는 정도, 미끄러뜨림
-                g=c['sp'];Rs=Ry(c['hipR'][1]*g[3]+g[2])@Rz(g[1])@Rx(g[0]);W['handR']=Rs;P['sp']=P['handR']+Rs@(J['sp']-J['handR'])+Rs@V(0,g[4],0);W['sp']=Rs;r=Rs[1,1];low=P['sp'][1]-max(r*s.reach[1],-r*s.reach[0])-.018
+            if k==getattr(R,'whand','R') and 'sp' in R.P:   # 무기: 앞으로 눕히는 각(0 = 세움, 90 = 앞을 겨눔, 180 = 아래), 옆 기울기, 돌기, 몸 돌기를 따르는 정도, 미끄러뜨림
+                g=c['sp'];Rs=Ry(c['hipR'][1]*g[3]+g[2])@Rz(g[1])@Rx(g[0]);W['hand'+k]=Rs;P['sp']=P['hand'+k]+Rs@(J['sp']-J['hand'+k])+Rs@V(0,g[4],0);W['sp']=Rs;r=Rs[1,1];low=P['sp'][1]-max(r*s.reach[1],-r*s.reach[0])-.018
                 if low<0 and s.reach[0]:P['sp']=P['sp']+V(0,-low,0)*float(smooth(-low/.05+.5));
             if k=='L' and 'sh' in R.P:
                 g=c['sh'];Rs=Ry(g[1])@Rx(g[0])@Rz(g[2]);W['sh']=(Rs if s.sf else W['chest']@Rs);P['sh']=P['foreL']+W['foreL']@(J['sh']-J['foreL'])

@@ -2,12 +2,22 @@ import sys,time,subprocess,os
 import model as t
 from lib import *
 import numpy as np
+import cv2
+from PIL import Image
 OUT=sys.argv[1] if len(sys.argv)>1 else 'out.glb'
 P,N,F=t.M.mesh();T0=time.time();f='ao.npz'
 import hashlib;h=hashlib.sha1(P.astype(np.float32).tobytes()).hexdigest()
 if os.path.exists(f) and str(np.load(f)['h'])==h:ao=np.load(f)['a']
 else:ao=ao_bake(P,N,F,rays=36,far=.30);np.savez(f,a=ao,h=h)
 img,D,box=build_atlas(t.M,t.SW,size=(2048,1024),ao=ao,aok=(.34,1.22,1.05),gain=1.)
+# 게임에서 몹은 약 100화소라 자잘한 결은 얼룩으로 보인다 → 조각마다 결을 큰 명암에 견줘 FLAT 배로 줄임(FLATK = 특징이 있는 조각의 배율, 꼬리표에 '!' 가 붙은 조각과 머리·손은 덜 줄임)
+FLAT,FLATK=float(os.environ.get('FLAT',1.)),float(os.environ.get('FLATK',.85))
+TAGG=dict((k,float(v)) for k,v in (q.split(':') for q in os.environ.get('TAGG','').split(',') if q))   # 꼬리표마다 밝기(예: coat:.6) — 2D 처럼 옷은 검게, 얼굴·손은 밝게
+if FLAT<1 or TAGG:
+    for i,p in enumerate(t.M.parts):
+        x,y,w,h=box[i];c=img[y:y+h,x:x+w].astype(np.float32);r=max(1.5,.030*D*p['dens']);c=cv2.medianBlur(c.astype(np.uint8),3).astype(np.float32) if min(h,w)>3 else c
+        lo=cv2.GaussianBlur(c,(0,0),r,borderType=cv2.BORDER_REPLICATE);k=max(FLAT,FLATK) if p['tag'] in ('head','hand','eye','tooth','face','band','key') else FLAT
+        img[y-3:y+h+3,x-3:x+w+3]=np.pad(np.clip((lo+(c-lo)*min(1.,k))*TAGG.get(p['tag'],1.),0,255).astype(np.uint8),((3,3),(3,3),(0,0)),mode='edge')
 Image.fromarray(img).save('atlas.png');img=untone(img)
 # 게임 화면에서 2D 원화와 잰 색을 맞춘다(2D 는 게임 거르개가 채도를 낮추고 명암을 세움): 채도 .66, 명암 1.52
 SAT,CON,GAIN=[float(os.environ.get(k,1.0)) for k in ('SAT','CON','GAIN')]

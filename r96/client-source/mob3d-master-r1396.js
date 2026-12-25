@@ -101,6 +101,11 @@ EXTRA['r1410:cultureEngineer']='3d';// R2284 배양 공병 새 3D
 EXTRA['r1410:bulwarkCharger']='3d';// R2283 방벽 돌진체 새 3D
 EXTRA['r1410:membraneRaider']='3d';// R2282 막익 급습체 새 3D
 EXTRA['r1410:tramPassenger']='3d';// R2277 물감 철로의 유령 승객 새 3D
+EXTRA['r1410:unionCrystal']='3d';// R2193 합일 주파수 결정 새 3D
+EXTRA['r1410:biomechNightmare']='3d';// R2196 생체기계 악몽 새 3D
+EXTRA['r1410:instinctCrystal']='3d';// R2197 본능 추출 결정 새 3D
+EXTRA['r1410:synapseSlime']='3d';// R2194 과열 시냅스 점액체 새 3D
+EXTRA['r1410:cultureSlime']='3d';// R2195 ID 배양 점액체 새 3D
 const TABLE=Object.assign({},EXTRA,typeof base.table89==='function'?base.table89():{},SUPERSEDE);
 const HAS3D=new Set(Object.keys(TABLE).filter(k=>TABLE[k]==='3d').map(k=>k.split(':')[0]));
 const zone=()=>{try{return typeof room==='object'&&room?String(room.id||''):'';}catch(_){return '';}};
