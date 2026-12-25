@@ -300,7 +300,7 @@ ${NAR.replace(')',') and (max-height:520px)')}{${K('settings')} .r1021-row{grid-
 // ── 창 알아보기 ──
 const KINDS=[['menu','.r339Menu,#menuClose'],['settings','#settingsClose'],['world','.worldgrid'],['upgrades','#r115Book,#r62PassiveClose'],['gear','.r1032cards'],['passive','.r1032pl'],['diff','.r600Diffs'],['pick','.r600Cards'],['place','#r720Panel'],['slots','[data-slot-load]'],['region','#regionMap'],['journal','#journalClose'],['help','#helpClose']];
 const SKIP=['r2066m','r2066B','r2066T','r2066D','r2066L','r1770','r255-doc'];
-function skip(q){return SKIP.some(c=>q.classList.contains(c))||[...q.classList].some(c=>/^r2066/.test(c))||!!q.querySelector('#campaignNew54,.r600Heroes,.storyText,.x-bg,#loadFill');}
+function skip(q){return SKIP.some(c=>q.classList.contains(c))||[...q.classList].some(c=>/^r2066/.test(c))||!!q.querySelector('#campaignNew54,.r600Heroes,.storyText,.x-bg,#loadFill,#reviveHome');}
 const kindOf=q=>{for(const[k,s]of KINDS)if(q.querySelector(s))return k;return q.querySelector('#r600Again')?'over':'etc';};
 const el=(t,c,x)=>{const e=D.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;};
 const g=(f,d)=>{try{const v=f();return v==null?d:v;}catch(_){return d;}};

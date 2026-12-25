@@ -266,7 +266,7 @@ const hush=(e,t)=>{const s=e.r1210;if(s&&!s.mode&&fin(s.next)&&s.next<t+.2)s.nex
 function pins(st){const out=[],h=hero();if(!h)return out;for(const q of st.squads)if(!q.awake&&q.placed&&hyp(q,h)<16)for(const e of q.members)if(shown(e)){const m=st.by.get(e);if(m&&m.role!=='orbit'&&!(st.calm&&st.stance!=='turn'))out.push(e,e.x,e.y,m);}
  if(st.spell?.kind==='hold'&&T()<st.spell.until)for(const e of st.spell.set)if(shown(e))out.push(e,e.x,e.y,null);/* 멎은 적: 붙어 서는 걸음(R425·엔진)은 moveAI3 을 거치지 않으므로 자리를 적어 둔다 */return out;}
 function before(dt){const r=here(),z=zoneOf(r);if(cur&&(cur.r!==r||!z)){releaseAll(cur);states.delete(cur.r);cur=null;}if(!z)return null;
- if(r.r373MovePending){/* R373 이 이번 틱에 분대를 모은다 → 갓 만든 분대만 적어 두고 모은 뒤에 시작한다 */if(!newborn.has(r))newborn.set(r,new Set([...groups(r)].filter(([,l])=>untouched(l)).map(([id])=>id)));return null;}
+ if(r.r373MovePending){/* R373 이 이번 틱에 분대를 모은다 → 갓 만든 분대만 적어 두고 모은 뒤에 시작한다. 불러오는 동안에는 R373 이 모으지 않으므로 적지 않는다: 그때 적어 두면 첫 게임 장면 전에 옮겨지거나 다친 적까지 갓 만든 분대로 알고 대형 자리로 순간이동시킨다(R2324) */if(typeof loading==='undefined'||!loading)newborn.set(r,new Set([...groups(r)].filter(([,l])=>untouched(l)).map(([id])=>id)));return null;}
  cur=states.get(r)||begin(r,z);return pins(cur);}
 function after(dt,pin){if(!cur){const r=here(),z=zoneOf(r);if(z&&!r.r373MovePending)cur=states.get(r)||begin(r,z);}const st=cur;if(!st||st.r!==here())return;const t=T();if(!(dt>0))dt=0;if(typeof loading!=='undefined'&&loading)return;const ph=phaseOf(st.r);
  if(ph==='rally')st.queue.length=0;
