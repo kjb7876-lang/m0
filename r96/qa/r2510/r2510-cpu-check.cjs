@@ -37,6 +37,9 @@ T('벌의 간격',()=>{const x=fight('hard'),seen=[];x.g.on(q=>{if(q.type==='pul
  const y=fight('hard');y.run(5,y.keep);const u=y.g.active().until-y.E.time;y.E.player.x=2;y.e.x=28;y.run(6,y.keep);const v=y.g.active()?y.g.active().until-y.E.time:null;ok('보스에게서 멀리 물러나 있는 동안은 시간이 안 간다',v!==null&&near(u,v,.2),[u,v]);
  const w=fight('hard');w.E.storyScene={part:'x'};const u2=w.g.active().until;w.E.storyScene=null;w.E.modal=true;w.run(20);w.E.modal=false;ok('창이 떠 있는 동안은 시간이 안 간다',w.g.active()?.until===u2&&w.g.active().n===0);});
 
+T('벌이 오면 보스가 몸짓을 한다(새 3D 보스)',()=>{const calls=[],x=fight('hard',{win:{__STORYWORLD_BOSS3D_R1590__:{act:(e,k)=>{calls.push([e.id,k]);return {dur:1};}}}});ok('벌이 오기 전에는 부르지 않는다',calls.length===0,calls);x.run(26,x.keep);ok('벌마다 한 번씩 포효',calls.length===2&&calls.every(c=>c[0]===x.e.id&&c[1]==='roar'),calls);
+ const y=fight('hard',{win:{__STORYWORLD_BOSS3D_R1590__:{act:()=>null}}});y.run(14,y.keep);ok('3D 가 꺼져 있어도 벌은 온다',y.g.active()?.n===1&&M(y).inspect().stats.errors===0);});
+
 T('닿을 수 없는 물건',()=>{/* 물건이 나온 뒤에 길이 막힌다(닫히는 문, 무너진 바닥) */for(const t of ['normal','nightmare']){const x=fight(t),s={...x.g.active().spots[0]};x.w.__shut=[s.x-1,s.y-1,s.x+1,s.y+1];x.run(7,x.keep);const a=x.g.active(),q=a?.spots[0];ok(t+' 닿을 수 없게 되면 갈 수 있는 자리로 옮긴다',!!q&&Math.hypot(q.x-s.x,q.y-s.y)>1&&x.E.path(x.E.player,q).length>0,[s,q]);const p=x.E.room.props.filter(v=>v.r1640);ok(t+' 물건 그림도 함께 옮긴다',p.length===1&&Math.hypot(p[0].x-p[0].r1640.ox-q.x,p[0].y-p[0].r1640.oy-q.y)<1e-6);}
  const y=fight('nightmare');y.w.__shut=[-9,-9,99,99];y.run(8,y.keep);ok('둘 자리가 하나도 없으면 물건을 치우고 단단함도 걷는다',!y.g.active()&&near(took(y),10),y.g.active());y.w.__shut=null;y.run(8,y.keep);ok('자리가 생기면 다시 나온다',!!y.g.active());
  const z=fight('hard');z.e.x=26;z.e.y=26;z.E.player.x=25;z.E.player.y=24;const o={...z.g.active().spots[0]};z.run(5,z.keep);const q=z.g.active()?.spots[0];ok('싸움이 멀리 옮겨 가면 물건도 따라온다',!!q&&Math.hypot(q.x-25,q.y-24)<9,[o,q]);});
@@ -57,6 +60,15 @@ T('길잡이',()=>{for(const t of TIER)for(const z of ['dist00','dist01','dist05
 T('결과: 난이도마다 풀 때와 안 풀 때',()=>{/* 이 세계의 숫자일 뿐 실제 승률이 아니다. 초당 최대 체력 2% 로 때리고, 광폭화처럼 30% 아래에서 초당 .6% 가 낫는 보스 */const go=(tier,solve,zone)=>{const x=fight(tier,{zone});let at=null;const t=x.run(300,E=>{x.keep(E);if(!(x.e.hp>0))return false;const a=x.g.active();if(solve&&a){at??=E.time;if(E.time-at>3){x.g.finish();at=null;}}E.hit(x.e,x.e.maxHp*.02/60);if(x.e.hp>0&&x.e.hp<x.e.maxHp*.3)x.e.hp+=x.e.maxHp*.006/60;});return x.e.hp>0?Infinity:t;};
  for(const k of ['ward','mend','rage']){const z=kindZone(k),r=TIER.map(t=>[go(t,true,z),go(t,false,z)]);console.log('  '+k,JSON.stringify(TIER.map((t,i)=>t+' '+r[i].map(v=>v===Infinity?'못 깸':v.toFixed(0)+'초').join('/'))));
   ok(k+' 제때 풀면 어느 난이도에서도 1분 안에',r.every(v=>v[0]<60),r);ok(k+' 쉬움은 안 풀어도 깨진다(1.6배 안)',r[0][1]<r[0][0]*1.6,r[0]);ok(k+' 보통은 안 풀면 1.3배 넘게 걸리지만 깨진다',r[1][1]>r[1][0]*1.3&&r[1][1]<300,r[1]);ok(k+' 어려움은 안 풀면 5분 안에 못 깬다',r[2][1]===Infinity,r[2]);ok(k+' 악몽은 안 풀면 5분 안에 못 깬다',r[3][1]===Infinity,r[3]);}});
+
+T('벌 글자(1차 심사)',()=>{const x=fight('hard',{zone:kindZone('mend')});ok('벌이 오기 전에는 머리 위 글자가 없다',M(x).sign()===null);untilPulse(x,1);const q=M(x).sign();ok('벌이 오면 보스 머리 위에 띄울 글자',q&&q.e===x.e&&/아문다 \+8%/.test(q.text),q);x.run(2,x.keep);ok('잠깐 뒤 사라진다',M(x).sign()===null);untilPulse(x,2);ok('다음 벌에 다시',!!M(x).sign());x.g.finish();x.run(.05,x.keep);ok('풀면 바로 지운다(빈틈과 겹치지 않는다)',M(x).sign()===null);
+ const y=fight('normal');took(y);const s1=M(y).sign();ok('물건이 나온 뒤 처음 때리면 한 번 단단하다',s1&&/단단하다/.test(s1.text),s1);y.run(2,y.keep);took(y);ok('같은 물건에서는 되풀이하지 않는다',M(y).sign()===null);
+ const st=C('boss-stage-r1641.js');ok('무대가 그 글자를 빈틈 다음 차례로 그린다',/MUST_R2510__\.sign/.test(st)&&st.indexOf("'빈틈',left/all")<st.indexOf('MUST_R2510__.sign'));});
+
+T('줄의 재질',()=>{const pic=z=>{const x=fight('hard',{zone:z});x.run(1,x.keep);x.E.draw();return x.E.drawn.map(d=>d.img||d.art||'').filter(v=>/r2510/.test(String(v)));};const D=kindZone;const a=pic('dist00'),b=pic('u206');ok('뿌리·살이 있는 곳은 힘줄',a.length>0&&a.every(v=>/tether\.webp/.test(v)),a);ok('기계가 나오는 곳은 검은 전선',b.length>0&&b.every(v=>/tether-cable\.webp/.test(v)),b);});
+
+T('줄 끝이 보스 몸 뒤로 들어간다',()=>{/* 떠 있는 보스는 발 자리에 줄이 끝나면 몸 앞으로 삐져나와 보인다 */const x=fight('hard',{zone:'u206'});x.run(1,x.keep);const q=x.w.__STORYWORLD_BOSS_GIMMICK_R1640__.active(),s=q.spots[0],TI=x.E.pr(1,0).x-x.E.pr(0,0).x;
+ for(const [n,dx,dy] of [['왼쪽',3,0],['오른쪽',-3,0],['위',0,3],['아래',0,-3],['아주 가까이',.9,.2],['멀리',7,2]]){x.e.x=s.x+dx;x.e.y=s.y+dy;x.E.draw();const tip=x.w.__STORYWORLD_GIMMICK_MUST_R2510__.inspect().tip,f=x.E.pr(x.e.x,x.e.y);ok(n+': 끝이 발보다 .5~1.8칸 위',tip&&f.y-tip.y>=TI*.5&&f.y-tip.y<=TI*1.8,[tip,f,TI]);ok(n+': 끝이 몸 폭 안',tip&&Math.abs(tip.x-f.x)<=TI*1.1,[tip,f,TI]);}});
 
 T('무한의 탑: 불려 나온 몹(R2511)',()=>{/* 탑 보스는 체력 75·50·25% 에서 몹을 부른다(R1489). 그 몹이 살아 있는 동안 보스가 단단하고, 다 쓰러뜨리면 빈틈 */
  const tower=(floor,o={})=>{const x=world({zone:'last303',win:{__STORYWORLD_TOWER_R1431__:{state:()=>({floor})}},...o});x.e=x.E.mk('last303-boss',18,15,{cd:99});x.e.towerR1431=true;x.E.hit(x.e,1);x.run(.1,x.keep);x.add=()=>{const q=x.E.mk('add',19,16,{boss:false,cd:99});q.towerR1431=false;q.towerAddR1489=true;return q;};return x;};

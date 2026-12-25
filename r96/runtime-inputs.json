@@ -19224,7 +19224,8 @@
     "assets/r1600/soul-flame.webp",
     "combat-feel-r2461.js",
     "gimmick-must-r2510.js",
-    "assets/r2510/tether.webp"
+    "assets/r2510/tether.webp",
+    "assets/r2510/tether-cable.webp"
   ],
   "mediaPaths": [
     "assets/final42-r88/effects/081/atlas.png",
@@ -20299,5 +20300,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "37d6e1713418ed03a0084edb3208d153f18f1858207d45b338aa8d4034fcdc53"
+  "runtimeManifestSHA256": "8a39d27c20d6b1f2ebf76aa842a3d7b74910eb77dab88e7d0c6b910a9181caa9"
 }
