@@ -105,8 +105,10 @@ function state(){try{if(typeof player==='object'&&player)mainBody=player;}catch(
 const volley=t=>t<cyc.skillUntil&&t-cyc.skillShot<.25;
 // 기본 화살: 표적·발사 기록·3D 출발점
 let pending=null;
-function aimNow(){const h=typeof HEROES!=='undefined'&&HEROES?.[HERO];const e=typeof nearestEnemy==='function'?nearestEnemy(fin(h&&h.range,8.3)):null;return e?{x:e.x,y:e.y,e}:null;}
-function wrapAttack(){if(typeof basicAttack!=='function'||basicAttack.r1364)return;const base=basicAttack;const w=function(...a){if(!me())return base.apply(this,a);const prev=pending;try{pending={body:player,target:aimNow(),cd:null};}catch(e){fail(e);pending=null;}
+// R2340: 겨눌 적이 없으면 엔진이 쏘는 각(storyAim22) 쪽 사거리 끝을 표적으로 → 빈 곳에 쏴도 화살이 활시위에서 나간다(전에는 표적이 없어 발밑·허리 위 엔진 자리에 그대로 남았다)
+function aimNow(force){const h=typeof HEROES!=='undefined'&&HEROES?.[HERO],range=fin(h&&h.range,8.3);const e=typeof nearestEnemy==='function'?nearestEnemy(range):null;if(e)return{x:e.x,y:e.y,e};
+ const a=force&&typeof storyAim22==='function'?storyAim22():NaN;return Number.isFinite(a)?{x:player.x+Math.cos(a)*range,y:player.y+Math.sin(a)*range}:null;}
+function wrapAttack(){if(typeof basicAttack!=='function'||basicAttack.r1364)return;const base=basicAttack;const w=function(...a){if(!me())return base.apply(this,a);const prev=pending;try{pending={body:player,target:aimNow(a[0]===true),cd:null};}catch(e){fail(e);pending=null;}
   try{return base.apply(this,a);}finally{pending=prev;}};w.r1364=true;basicAttack=w;}
 function place(s,target){const api=window.__STORYWORLD_HUNTER_DRAW_R1336__,a=body()?.nock?.()||api?.anchor?.();if(!a||!target)return false;
  const T=a.T,cam=window.__STORYWORLD_PHASE1__?.controller?.state?.three?.camera;if(!T||!cam||typeof W!=='number'||typeof H!=='number')return false;

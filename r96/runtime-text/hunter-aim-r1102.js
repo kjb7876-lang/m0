@@ -44,10 +44,12 @@ const live=()=>{try{return prefs.on&&typeof player==='object'&&!!player&&player.
 const standRatio=()=>{try{return fin(window.__STORYWORLD_VISUAL_R119__?.inspect?.()?.stats?.standRatio,.98)||.98;}catch(_){return .98;}};
 // 몸마다(조종 헌터·배치/분대 헌터) 마지막으로 쏜 쪽
 const bodies=new WeakMap();let pending=null;
-function aimNow(){const h=typeof HEROES!=='undefined'&&HEROES?.[HERO];const e=typeof nearestEnemy==='function'?nearestEnemy(fin(h&&h.range,8.3)):null;if(!e||typeof project!=='function')return null;
+// R2340(사용자 2026-12-25 "적이없는경우에는 화살이 윗쪽에서 나가는 버그"): 겨눌 적이 없으면 엔진이 쏘는 각(storyAim22) 쪽 사거리 끝을 표적으로 삼아 그때도 활에서 내보낸다
+function emptyTarget(range){const a=typeof storyAim22==='function'?storyAim22():NaN;return Number.isFinite(a)?{x:player.x+Math.cos(a)*range,y:player.y+Math.sin(a)*range}:null;}
+function aimNow(force){const h=typeof HEROES!=='undefined'&&HEROES?.[HERO],range=fin(h&&h.range,8.3);const e=(typeof nearestEnemy==='function'?nearestEnemy(range):null)||(force?emptyTarget(range):null);if(!e||typeof project!=='function')return null;
  const q=project(player.x,player.y),b=project(e.x,e.y),last=bodies.get(player)?.side;return{target:{x:e.x,y:e.y},side:sideOf(b.x-q.x,player.direction,last)};}
 function wrapAttack(){if(typeof basicAttack!=='function'||basicAttack.r1102)return;const base=basicAttack;const w=function(...args){
-  if(!live())return base.apply(this,args);const body=player,before=body.combo;try{const a=aimNow();pending=a?{...a,body}:null;}catch(e){fail(e);pending=null;}
+  if(!live())return base.apply(this,args);const body=player,before=body.combo;try{const a=aimNow(args[0]===true);pending=a?{...a,body}:null;}catch(e){fail(e);pending=null;}
   try{return base.apply(this,args);}finally{try{if(pending&&body.combo>before){bodies.set(body,{side:pending.side,at:T()});stats.swings++;}}catch(e){fail(e);}pending=null;}};
  w.r1102=true;basicAttack=w;}
 function wrapShot(){if(typeof makeShot!=='function'||makeShot.r1102)return;const base=makeShot;const w=function(...args){const s=base.apply(this,args);

@@ -201,8 +201,10 @@ function drawShard(b){const q=project(b.x,b.y),pr=project(b.x-b.vx*.04,b.y-b.vy*
   ctx.beginPath();ctx.moveTo((pr.x+q.x)/2,(pr.y+q.y)/2-lift());ctx.lineTo(q.x,q.y-lift());ctx.strokeStyle=GOLD;ctx.globalAlpha=.95;ctx.lineWidth=Math.max(1,1.6*z);ctx.stroke();
  }finally{ctx.restore();}});}
 // 폭풍 추적 화살: 지나온 자리에 가는 바람 결 두 줄(장미·은)
+// R2340: 바람 결은 화살 뒤로 영웅 키만큼 뻗는다 → 막 나온 순간에는 머리 위에서 내려오는 것처럼 보였다. 지나온 길이 생기는 .12초 동안 서서히 드러낸다
+const stormTail=age=>Number.isFinite(age)?Math.max(0,Math.min(1,age/.12)):1;
 function drawStormTrail(b){const q=project(b.x,b.y),pr=project(b.x-b.vx*.07,b.y-b.vy*.07),z=Z(),nx=-(q.y-pr.y),ny=q.x-pr.x,nl=Math.hypot(nx,ny)||1,o=3*z;
- if(sheetImg('storm')){sc({id:'r535:storm:'+b.id,kind:'effect',x:b.x,y:b.y},()=>{ctx.save();try{ctx.translate(q.x,q.y-lift());ctx.rotate(Math.atan2(q.y-pr.y,q.x-pr.x));ctx.globalCompositeOperation='lighter';sheet('storm',T()*12.5+b.id,0,0,.34*z,.85);}finally{ctx.restore();}});return;}
+ if(sheetImg('storm')){sc({id:'r535:storm:'+b.id,kind:'effect',x:b.x,y:b.y},()=>{ctx.save();try{ctx.translate(q.x,q.y-lift());ctx.rotate(Math.atan2(q.y-pr.y,q.x-pr.x));ctx.globalCompositeOperation='lighter';sheet('storm',T()*12.5+b.id,0,0,.34*z,.85*stormTail(b.age));}finally{ctx.restore();}});return;}
  sc({id:'r535:storm:'+b.id,kind:'effect',x:b.x,y:b.y},()=>{ctx.save();try{ctx.globalCompositeOperation='lighter';ctx.lineCap='round';ctx.lineWidth=Math.max(1,1.3*z);
   for(const [s,col,al] of [[1,ROSE,.5],[-1,'rgb(220,226,236)',.35]]){ctx.beginPath();ctx.moveTo(pr.x+nx/nl*o*s,pr.y+ny/nl*o*s-lift());ctx.quadraticCurveTo((pr.x+q.x)/2,(pr.y+q.y)/2-lift(),q.x,q.y-lift());ctx.strokeStyle=col;ctx.globalAlpha=al;ctx.stroke();}
  }finally{ctx.restore();}});}
