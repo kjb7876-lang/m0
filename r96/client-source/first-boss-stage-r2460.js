@@ -13,7 +13,8 @@ const wrap=a=>{a=(a+Math.PI)%TAU;return(a<0?a+TAU:a)-Math.PI;};
 
 // ── 셈(그림과 떨어져 검사할 수 있는 것) ──
 const RULE=Object.freeze({turn:[.65,.3],intro:5.4,snap:2.6,again:2.1,see:9.5,turnT:2.7,dead:5.2,hold:5,
- ult:Object.freeze({lead:1.05,first:1.25,step:.8,live:.24,half:.55,radii:Object.freeze([2.35,3.95,5.55,3.15]),gap:.55,hit:.35,cap:1.4,wait:3.5,late:9})});
+ ult:Object.freeze({lead:1.05,first:1.25,step:.8,live:.24,half:.55,radii:Object.freeze([2.35,3.95,5.55,3.15]),gap:.55,hit:.35,cap:1.4,wait:3.5,late:9}),
+ /* R2462 벨 때의 손맛: 이어 벤 다섯 번째(1.5초 안)와 기술에만 깊은 한 칼 */ cut:Object.freeze({chain:5,link:1.5,gap:.07,stop:.07})});
 const stageOf=f=>f<=RULE.turn[1]?2:f<=RULE.turn[0]?1:0;
 /* 심장 박동: 두 번 치고 쉰다(쿵-쿵) */
 const pulse=(t,bpm)=>{const p=((t*bpm/60)%1+1)%1,a=p<.36?Math.exp(-p*13):0,b=p>=.24?Math.exp(-(p-.24)*10)*.62:0;return clamp(Math.max(a,b));};
@@ -28,7 +29,7 @@ const pure=Object.freeze({RULE,stageOf,pulse,ultPlan,inGap,ringHit,ultEnd});
 // ── 켜고 끄기 ──
 const DEF=()=>!G(()=>navigator.webdriver===true,false);
 const load=()=>{const v=G(()=>localStorage.getItem(KEY),null);return v==='off'?false:v==='on'?true:DEF();};
-let on=load(),lastError=null,installed=false;const stats={intros:0,turns:0,ults:0,hits:0,cuts:0,deaths:0,errors:0};
+let on=load(),lastError=null,installed=false;const stats={intros:0,turns:0,ults:0,hits:0,cuts:0,deaths:0,cutsIn:0,deep:0,grazes:0,pulses:0,errors:0};
 const fail=e=>{stats.errors++;lastError=String(e&&e.stack||e).slice(0,400);};
 const T=()=>G(()=>time,0),P=()=>G(()=>player,null),R=()=>G(()=>room,null);
 const calm=()=>G(()=>settings.reducedMotion===true,false)||G(()=>matchMedia('(prefers-reduced-motion: reduce)').matches,false);
@@ -46,7 +47,7 @@ const GIM=()=>window.__STORYWORLD_BOSS_GIMMICK_R1640__;
 
 // ── 진행 ── 이 방, 이 보스 하나의 상태
 let S=null;const clock={game:0,real:0,pend:0},slow={k:1,left:0};
-function fresh(r,e){return{room:r,e,mode:'sleep',t:0,stage:0,holdTo:0,hx:e.x,hy:e.y,ultAt:0,weak:false,ult:null,dealt:0,wave:[9,0],open:0,snapped:false,named:false,cut:null,later:null,snap:RULE.snap,end:RULE.intro,acted:false,seen:G(()=>localStorage.getItem(SEEN)==='1',false)};}
+function fresh(r,e){return{flinch:0,punch:0,pulsed:false,blow:{n:0,at:-9,deepAt:-9},room:r,e,mode:'sleep',t:0,stage:0,holdTo:0,hx:e.x,hy:e.y,ultAt:0,weak:false,ult:null,dealt:0,wave:[9,0],open:0,snapped:false,named:false,cut:null,later:null,snap:RULE.snap,end:RULE.intro,acted:false,seen:G(()=>localStorage.getItem(SEEN)==='1',false)};}
 function slowmo(k,sec){if(calm())return;slow.k=k;slow.left=sec;}
 function hold(sec){S.holdTo=Math.max(S.holdTo,T()+sec);S.hx=S.e.x;S.hy=S.e.y;S.e.r1640Quiet=Math.max(+S.e.r1640Quiet||0,S.holdTo+.4);}
 function go(mode){S.mode=mode;S.t=0;}
@@ -63,12 +64,19 @@ function tickStage(dt,real){const e=S.e,t=T();S.t+=dt;
  if(S.mode==='turn'){if(S.t>=RULE.turnT)go('fight');}
  else if(S.mode==='ult'){ultStep();}
  if(S.mode==='fight'){if(n>S.stage){turn(n);return;}
-  if(S.ultAt&&t>=S.ultAt&&!GIM()?.active?.()&&!busy()&&!(e.r1640Open>t))startUlt();}}
+  if(S.ultAt&&t>=S.ultAt&&(S.pulsed||!GIM()?.active?.())&&!busy()&&!(e.r1640Open>t))startUlt();}}
 function turn(n){S.stage=n;stats.turns++;go('turn');S.weak=false;S.ult=null;hold(RULE.turnT-.3);S.ultAt=T()+RULE.ult.late;/* 기믹이 나오지 않는 때의 늦은 시각 */S.wave=[0,1.4];slowmo(.32,.55);shake(.55);form3(n);act3('form'+n);thump(1);stageSet();turnArt(n);}
 function startUlt(){const e=S.e,p=P();S.ultAt=0;S.dealt=0;S.ult=ultPlan(S.stage,S.weak,Math.floor(T()*97)+S.stage*7,Math.atan2(p.y-e.y,p.x-e.x)+.9);S.ultX=e.x;S.ultY=e.y;S.ult.forEach(q=>{q.done=false;q.hit=false;});stats.ults++;go('ult');hold(ultEnd(S.ult));act3('ult',{hold:ultEnd(S.ult)-.4});G(()=>window.__STORYWORLD_BOSS_STAGE_R1641__.announce(e,'번지는 뿌리',T()+RULE.ult.first));thump(.8);}
 function ultStep(){const p=P(),e=S.e;for(const q of S.ult){if(!q.done&&S.t>=q.at){q.done=true;ringArt(q);shake(.3+.12*q.i);thump(.7);rumble(.6,.5);}
-  if(!q.hit&&p&&p.hp>0&&ringHit(q,p.x-S.ultX,p.y-S.ultY,S.t)&&!(p.invincible>0)){q.hit=true;strike(e);}}
+  if(!q.hit&&p&&p.hp>0&&ringHit(q,p.x-S.ultX,p.y-S.ultY,S.t)){if(!(p.invincible>0)){q.hit=true;strike(e);}else if(p.invReason==='블링크 회피'){q.hit=true;graze(p);}}}
  if(S.t>=ultEnd(S.ult)){S.ult=null;go('fight');}}
+/* 솟는 고리를 블링크로 스치면 한순간이 느려지고 깃이 흩날린다 */
+function graze(p){stats.grazes++;slowmo(.28,.2);S.flinch=1;S.punch=.05;spray(p.x,.7,p.y,'feather',8,3.2);spray(p.x,.3,p.y,'chip',8,4);rumble(.4,.25);}
+/* 문지기를 벨 때: 칼이 간 쪽으로 뿌리 조각과 진이 튀고, 이어진 심장이 함께 움찔한다. 피해·판정은 건드리지 않는다 */
+function struck(e){const t=T(),p=P(),C=RULE.cut,F=S.blow;if(!p||t-F.at<C.gap&&t>=F.at)return;F.n=t-F.at<=C.link&&t>=F.at?F.n+1:1;F.at=t;stats.cutsIn++;
+ const skill=p.skillAnim>0||p.ultimateAnim>0,deep=F.n%C.chain===0||skill&&t-F.deepAt>.6,d=Math.hypot(e.x-p.x,e.y-p.y)||1,dx=(e.x-p.x)/d,dy=(e.y-p.y)/d,side=F.n%2?1:-1,h=1+Math.random()*.6;
+ chips(e.x-dx*.4,h,e.y-dy*.4,dx,dy,side,deep?1:.45);S.flinch=Math.max(S.flinch,deep?1:.55);rumble(deep?.55:.26,deep?.2:.1);
+ if(!deep)return;F.deepAt=t;stats.deep++;if(slow.left<C.stop)slowmo(.08,C.stop);shake(.3);S.punch=.045;thump(.4);S.wave=[Math.hypot(e.x-LAYOUT.cx,e.y-LAYOUT.cy),.9];for(const r of ring)if(Math.hypot(r.x-e.x,r.y-e.y)<9)kick(r,dx*3,1.6,dy*3);for(const r of tree)if(r.sway>.05)kick(r,dx*2,1.2,dy*2);}
 function strike(e){const d=Math.max(1,(Number(e.damage)||20)*RULE.ult.hit),cap=Math.max(1,(Number(e.damage)||20)*RULE.ult.cap);if(S.dealt+d>cap+1e-9)return;
  const r=G(()=>hurt(d,{r2460:'root-ring',source:e,enemy:e,kind:'r1346-signature'}),false);if(r==='ignored'||r==='invulnerable'||r==='parried'||r===false)return;S.dealt+=d;stats.hits++;}
 function die(){stats.deaths++;S.ult=null;S.ultAt=0;S.holdTo=0;go('dead');slowmo(.05,.2);shake(.9);thump(1);paper=calm()?0:.24;dieArt();}
@@ -76,8 +84,10 @@ function die(){stats.deaths++;S.ult=null;S.ultAt=0;S.holdTo=0;go('dead');slowmo(
 function sig(e,rows,lead){if(!S||!X||e!==S.e||!here())return false;const t=T();for(const w of rows){const a=Math.atan2(w.y-e.y,w.x-e.x),r=rng(Math.round(w.x*31+w.y*17));for(let i=0;i<3;i++){const b=a+(i-1)*.9+(r()-.5)*.4,c=Math.cos(b),s=Math.sin(b),h=(i===1?2.1:1.25)*(.85+r()*.3),o=i===1?0:.38,x=w.x+Math.cos(a+(i-1)*1.57)*o,y=w.y+Math.sin(a+(i-1)*1.57)*o;add({p:[V(x-c*.2,-.3,y-s*.2),V(x-c*.05,h*.4,y-s*.05),V(x+c*.3,h*.8,y+s*.3),V(x+c*.75,h,y+s*.75)],r0:i===1?.24:.17,r1:.015,glow:1,speed:10,wait:Math.max(0,w.t0+lead-t-.07),life:.7+r()*.12,sway:0,kind:'spike'});}}return true;}
 /* R1640 기믹과 맞물림: 시작하면 2D 뿌리 대신 진짜 뿌리가 문지기를 묶고, 베면 무릎을 꿇는다 */
 function heard(ev){if(!S||!here()||ev?.e!==S.e)return;const s=ev.spots?.[0];
- if(ev.type==='start'&&s){S.cut={x:s.x,y:s.y,hits:0,at:clock.game,dead:0};S.ultAt=0;tether();}
- else if(ev.type==='solve'){stats.cuts++;S.weak=true;S.ultAt=T()+RULE.ult.wait+1.2;act3('kneel',{hold:3});slowmo(.12,.22);shake(.6);thump(1);severed(true);}
+ if(ev.type==='start'&&s){S.cut={x:s.x,y:s.y,hits:0,at:clock.game,dead:0};S.ultAt=0;S.pulsed=false;tether();}
+ else if(ev.type==='solve'){stats.cuts++;S.weak=true;S.pulsed=false;S.ultAt=T()+RULE.ult.wait+1.2;act3('kneel',{hold:3});slowmo(.12,.22);shake(.6);thump(1);severed(true);}
+/* R2510: 못 풀고 시간이 흐르면 굵은 뿌리로 진이 흘러들어 문지기를 다시 감싼다. 회복·피해 감소 숫자는 R2510 이 맡는다 */
+ else if(ev.type==='pulse'){stats.pulses++;S.pulsed=true;S.ultAt=T()+1.6;S.flinch=1;thump(.9);rumble(.7,.8);shake(.4);rewrap();}
  else if(ev.type==='miss'){S.ultAt=T()+1;severed(false);}}
 function step(dt,real){const r=R();if(!here()){if(S)leave();return;}const e=S&&S.room===r?S.e:bossIn(r);if(S&&S.room!==r)leave();
  if(!S){if(!e||!(e.hp>0)||e.deadRecorded)return;S=fresh(r,e);dress();}
@@ -97,7 +107,7 @@ function shot(){const e=S.e,p=P(),L=LAYOUT.tree;if(calm()||!p)return[1,0,0];
  if(S.mode==='turn'){const k=ease(S.t/.25)*(1-ease((S.t-1.7)/.9));return[mix(1.3,S.t<.8?1.7:1.14,k),(e.x-p.x)*.7*k,(e.y-p.y)*.7*k];}
  if(S.mode==='ult'){const k=ease(S.t/.5)*(1-ease((S.t-ultEnd(S.ult||[{at:1}])+.4)/.5));return[mix(1.3,1.16,k),(e.x-p.x)*.45*k,(e.y-p.y)*.45*k];}
  if(S.mode==='dead'){const k=ease(S.t/.2)*(1-ease((S.t-4.5)/1));return[mix(1,S.t<1.1?1.75:1.12,k),(e.x-p.x)*.75*k,(e.y-p.y)*.75*k];}
- return S.mode==='fight'?[1.3,0,0]:[1,0,0];}
+ return S.mode==='fight'?[1.3*(1+S.punch),0,0]:[1,0,0];}
 function camera(base,self,args,dt){if(raw!==null&&G(()=>zoom===shown,false))zoom=raw;raw=null;const p=P();let z=1,x=0,y=0;if(S&&p&&!busy())[z,x,y]=shot();
  const g=1-Math.exp(-dt/.09);cam.z+=(z-cam.z)*g;cam.x+=(x-cam.x)*g;cam.y+=(y-cam.y)*g;if(Math.abs(cam.z-1)<.002&&z===1)cam.z=1;if(Math.hypot(cam.x,cam.y)<.01&&!x&&!y)cam.x=cam.y=0;
  let sx=0,sy=0;if(shakeA>.01){const t=clock.real*47;sx=Math.sin(t)*shakeA*.16;sy=Math.sin(t*1.31+2)*shakeA*.16;shakeA*=Math.exp(-dt*6.5);}else shakeA=0;
@@ -145,6 +155,10 @@ function ringArt(q){const gapless=[],n=Math.round(q.r*TAU/(low()?.95:.62)),r=rng
 function tether(){const c=S.cut,e=S.e,L=LAYOUT.tree,x=c.x,y=c.y,h=.95;const dx=x-L.x,dy=y-L.y;
  teth=[add({p:[V(L.x+dx*.12,1.6,L.y+dy*.12),V(L.x+dx*.4,2.9,L.y+dy*.4),V(x-dx*.12,1.5,y-dy*.12),V(x,h,y)],r0:.5,r1:.36,glow:1.3,speed:3.4,sway:.02,kind:'tether'}),
   add({p:[V(x,h,y),V(x+(e.x-x)*.2,.55,y+(e.y-y)*.2),V(x+(e.x-x)*.6,2.3,y+(e.y-y)*.6),V(e.x,1.75,e.y)],r0:.36,r1:.2,glow:1.3,speed:4.5,wait:.28,sway:.03,kind:'tether'})];shake(.35);}
+/* 진이 굵은 뿌리를 타고 들어가고, 새 뿌리 넷이 문지기의 몸을 휘감았다 스민다 */
+function rewrap(){const e=S.e;for(const r of teth){r.glow=2.6;kick(r,0,2.4,0);}for(let i=0;i<4;i++){const a=i/4*TAU+.6,b=a+2.1,c=Math.cos(a),s=Math.sin(a);add({p:[V(e.x+c*1.3,-.2,e.y+s*1.3),V(e.x+c*1.05,.9,e.y+s*1.05),V(e.x+Math.cos(b)*.75,1.2+i*.18,e.y+Math.sin(b)*.75),V(e.x-c*.45,1.7+i*.12,e.y-s*.45)],r0:.17,r1:.04,glow:1.8,speed:3.2,wait:i*.08,sway:.02,life:2.6,kind:'wrap'});}spray(e.x,1.2,e.y,'ember',16,2.6);}
+/* 벤 쪽으로 쏠려 튀는 조각 */
+function chips(x,h,y,dx,dy,side,k){const n=Math.round((low()?6:12)*k)+3;for(let i=0;i<n&&bits.length<CAP;i++){const f=i%3===0?'ember':'chip',v=(2.2+Math.random()*3.8)*(.7+k*.6),q=side*(.5+Math.random()*.9);bits.push({kind:f,x:x+(Math.random()-.5)*.3,h:h+(Math.random()-.5)*.5,y:y+(Math.random()-.5)*.3,vx:(dx*.35-dy*q)*v,vy:(dy*.35+dx*q)*v,vh:1.2+Math.random()*2.8,r:Math.random()*TAU,w:(Math.random()-.5)*18,age:0,life:f==='ember'?.35+Math.random()*.4:.55+Math.random()*.5,s:f==='ember'?.09+Math.random()*.07:.12+Math.random()*.15*(1+k)});}}
 function chop(h){const c=S.cut;for(const r of teth){kick(r,(Math.random()-.5)*2,3.2,(Math.random()-.5)*2);r.glow=1.3+h*.7;}spray(c.x,.95,c.y,'chip',10,4.4);spray(c.x,.95,c.y,'ember',10,3.6);shake(.22);}
 function severed(ok){const c=S.cut;if(!c||c.dead)return;c.dead=1;const[a,b]=teth;teth=[];if(!a)return;if(!ok){for(const r of[a,b]){r.to=0;r.speed=2.4;r.life=r.age+1.2;}return;}
  /* 끊긴 두 끝이 팽팽하던 힘으로 튕겨 나간다 */const L=LAYOUT.tree,dx=c.x-L.x,dy=c.y-L.y,e=S.e;a.free=true;b.free=true;a.rest=[-dx*.45,2.6,-dy*.45];b.rest=[(e.x-c.x)*.5,-.55,(e.y-c.y)*.5];kick(a,-dx*4,16,-dy*4);kick(b,(e.x-c.x)*6,9,(e.y-c.y)*6);a.petAt=.7;b.petAt=.25;a.life=a.age+3.2;b.life=b.age+2.2;
@@ -164,7 +178,7 @@ const CAP=180;function spray(x,h,y,kind,n,v){if(low())n=Math.ceil(n*.45);for(let
 
 // ── 움직임 ── 뿌리는 끝에 달린 용수철로 휘청인다
 function darkTo(){return S.mode==='sleep'?.6:S.mode==='intro'?(S.snapped?.42:.2):S.mode==='turn'?.24:S.mode==='ult'?.46:S.mode==='dead'?mix(.3,1,ease((S.t-2.6)/2)):.76-.07*S.stage;}
-function animate(dt){clock.game+=dt;if(!S)return;S.dark=S.dark===undefined?1:S.dark+(darkTo()-S.dark)*(1-Math.exp(-dt*5));const t=clock.game;S.wave[0]+=dt*7.5;S.wave[1]*=Math.exp(-dt*.9);
+function animate(dt){clock.game+=dt;if(!S)return;S.dark=S.dark===undefined?1:S.dark+(darkTo()-S.dark)*(1-Math.exp(-dt*5));const t=clock.game;S.flinch*=Math.exp(-dt*6.5);S.punch*=Math.exp(-dt*9);S.wave[0]+=dt*7.5;S.wave[1]*=Math.exp(-dt*.9);
  const want=S.mode==='sleep'?0:S.mode==='intro'?(S.snapped?5.2:1.2*ease(S.t/1.4)):S.mode==='dead'?0:5.2+S.stage*1.4;S.open+=(want-S.open)*(1-Math.exp(-dt*(S.mode==='dead'?.8:3.2)));
  for(let i=roots.length-1;i>=0;i--){const r=roots[i];if(r.wait>0){r.wait-=dt;continue;}r.age+=dt;const end=r.life-r.age;if(end<=0){roots.splice(i,1);continue;}
   const to=r.kind==='spike'&&end<.24?0:r.to,d=to-r.grow;r.grow+=Math.sign(d)*Math.min(Math.abs(d),dt*r.speed*(to<r.grow?.55:1));
@@ -267,7 +281,7 @@ function drop(){for(const[o,m]of hushed)o.layers.mask=m;hushed.clear();cine(fals
 const put4=(a,i,x,y,z,w)=>{const q=a.array,o=i*4;q[o]=x;q[o+1]=y;q[o+2]=z;q[o+3]=w;};
 /* 매 장면: 값만 옮겨 담는다 */
 let bpm=54;function paint(r){const show=!!S&&here();if(!show){if(X)for(const m of X.meshes)m.visible=false;return;}if(!X)build();if(!X||X.r!==r)return;for(const m of X.meshes){m.visible=true;if(m.parent!==r.scene)r.scene.add(m);}
- hush(r);const t=clock.game,e=S.e,p=P(),dead=S.mode==='dead',dk=dead?ease((S.t-1)/2):0;bpm=dead?42:[56,74,98][S.stage];const beat=S.mode==='intro'&&!S.snapped?Math.max(pulse(S.t,mix(60,110,S.t/S.snap))):pulse(t,bpm),B=beat*(1-dk*.6),u=X.u;u.uT.value=t;u.uBeat.value=B;
+ hush(r);const t=clock.game,e=S.e,p=P(),dead=S.mode==='dead',dk=dead?ease((S.t-1)/2):0;bpm=dead?42:[56,74,98][S.stage];const beat=S.mode==='intro'&&!S.snapped?Math.max(pulse(S.t,mix(60,110,S.t/S.snap))):pulse(t,bpm),B=Math.max(beat,S.flinch)*(1-dk*.6),u=X.u;u.uT.value=t;u.uBeat.value=B;
  const c=r.camera;c.updateMatrixWorld();const V3=X.v||(X.v=new X.T.Vector3()),scr=(x,h,y)=>{V3.set(x,h,y).project(c);return[V3.x,V3.y];};
  X.uR.value.set(1,0,0).applyQuaternion(c.quaternion);X.uU.value.set(0,1,0).applyQuaternion(c.quaternion);
  // 뿌리: 문지기보다 앞에 선 것은 몸들 위에, 영웅 둘레에서는 비켜 그린다
@@ -303,6 +317,7 @@ function install(){if(installed||typeof tick!=='function'||typeof tickEnemies!==
  {const b=tick;tick=like(function(dt,...a){let d=dt;if(S&&slow.left>0&&dt>0){const use=Math.min(dt,slow.left);slow.left-=use;if(slow.left<1e-6)slow.left=0;d=dt-use*(1-slow.k);}if(paper>0)paper-=dt;const r=b.call(this,d,...a);try{clock.real+=dt;clock.dt=dt;step(d,dt);animate(d);wrapRender();}catch(e){fail(e);}return r;},b);}
  {const b=tickEnemies;tickEnemies=like(function(...a){const e=S&&S.holdTo>T()&&alive(S.e)?S.e:null;if(!e)return b.apply(this,a);const g=e.graceUntil;halt(e);e.graceUntil=T()+1;try{return b.apply(this,a);}finally{e.graceUntil=g;e.x=S?S.hx:e.x;e.y=S?S.hy:e.y;}},b);}
  if(typeof cameraTick==='function'){const b=cameraTick;cameraTick=like(function(...a){try{return camera(b,this,a,clamp(clock.dt||0,0,.1));}catch(e){fail(e);raw=null;return undefined;}},b);}
+ if(typeof hitEnemy==='function'){const b=hitEnemy;hitEnemy=like(function(e,v,src,...a){const h=S&&e===S.e?e.hp:0,r=b.call(this,e,v,src,...a);if(h>0&&e.hp<h&&e.hp>0&&src?.friendly!==false&&S&&(S.mode==='fight'||S.mode==='ult'))try{struck(e);}catch(x){fail(x);}return r;},b);}
  /* 처치 장면이 끝난 뒤에 다음 이야기로 */
  if(typeof finishEncounter==='function'){const b=finishEncounter;finishEncounter=like(function(...a){if(S&&here()&&S.room===R()&&(S.mode==='dead'?S.t<RULE.hold:S.e.hp<=0)&&!calm()){S.later=()=>b.apply(this,a);return;}return b.apply(this,a);},b);}
  GIM()?.on?.(ev=>{try{heard(ev);}catch(e){fail(e);}});
@@ -313,7 +328,7 @@ function set(v){on=typeof v==='object'?v?.on!==false:!!v;G(()=>localStorage.setI
 if(typeof document!=='undefined'&&document.readyState==='complete')install();else if(typeof addEventListener==='function')addEventListener('load',()=>{try{install();}catch(e){fail(e);}},{once:true});
 window.__STORYWORLD_FIRST_BOSS_R2460__=Object.freeze({revision:REV,pure,install,set,
  /* 이 보스전을 이 무대가 맡고 있나(R1641 등장 카드·전환 그림과 R1640 의 2D 뿌리는 이때 쉰다) */
- owns:e=>!!S&&here()&&(!e||e===S.e),sig,tethered:()=>!!X&&!!S?.cut&&!S.cut.dead,
- inspect:()=>({revision:REV,on,installed,mode:S?.mode||null,t:S?.t||0,stage:S?.stage||0,open:S?.open||0,ult:S?.ult?S.ult.map(q=>({...q})):null,ultAt:S?.ultAt||0,roots:roots.length,bits:bits.length,meshes:X?X.meshes.length:0,cam:{...cam},hold:S?.holdTo||0,stats:{...stats},lastError}),
+ owns:e=>!!S&&here()&&(!e||e===S.e),sig,flinch:()=>S?.flinch||0,tethered:()=>!!X&&!!S?.cut&&!S.cut.dead,
+ inspect:()=>({revision:REV,on,installed,mode:S?.mode||null,t:S?.t||0,stage:S?.stage||0,open:S?.open||0,flinch:S?.flinch||0,ult:S?.ult?S.ult.map(q=>({...q})):null,ultAt:S?.ultAt||0,roots:roots.length,bits:bits.length,meshes:X?X.meshes.length:0,cam:{...cam},hold:S?.holdTo||0,stats:{...stats},lastError}),
  qa:(k,v)=>{if(!S)return false;if(k==='t')S.t=v;else if(k==='ult')startUlt();else if(k==='again'){S.seen=false;S.t=0;}return true;}});
 })();

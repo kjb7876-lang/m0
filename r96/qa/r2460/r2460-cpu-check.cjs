@@ -23,7 +23,8 @@ function world(o={}){const store=new Map(Object.entries(o.store||{})),heard=[],a
  function tickEnemies(dt){for(const e of room.enemies)if(e.hp>0&&!(e.graceUntil>time)){log.attacks++;e.attack={k:1};e.x+=.01;}}
  function tick(dt){time+=dt;tickEnemies(dt);cameraTick();}
  function cameraTick(){log.cam++;log.eye=[player.x,player.y];}
- function finishEncounter(){log.finish++;}`,c);
+ function finishEncounter(){log.finish++;}
+ function hitEnemy(e,v,s){if(!(e.hp>0))return false;e.hp-=v;return true;}`,c);
  vm.runInContext(code,c,{filename:'first-boss-stage-r2460.js'});
  const F=c.__STORYWORLD_FIRST_BOSS_R2460__;F.install();
  const run=(s,dt=1/60,f)=>{for(let i=0,k=Math.round(s/dt);i<k;i++){vm.runInContext(`tick(${dt})`,c);if(f&&f(i*dt)===false)break;}return F.inspect();};
@@ -84,4 +85,20 @@ for(const[m,o]of[['끔',{store:{'storyworld.r2460.firstboss':'off'}}],['자동 �
 // ── 이어 붙인 곳 ──
 {const rd=f=>fs.readFileSync(path.join(ROOT,'client-source',f),'utf8');ok(/R2460__\.owns\(e\)/.test(rd('boss-stage-r1641.js')),'R1641 등장 카드·전환 그림이 자리를 내준다');ok(/R2460__\.owns\(\)/.test(rd('boss-gimmick-r1640.js')),'R1640 2D 뿌리가 자리를 내준다');ok(/R2460__\?\.sig\?\.\(e,C\.rows,lead\)/.test(rd('boss-identity-r1346.js')),'R1346 고유 스킬이 진짜 뿌리를 부른다');
  const html=fs.readFileSync(path.join(ROOT,'runtime-text/index.html'),'utf8'),a=html.indexOf('src="./action-r2130.js"'),b=html.indexOf('src="./first-boss-stage-r2460.js"');ok(a>0&&b>a,'스크립트가 전투 연출(R2130) 뒤에 실린다');}
+// ── 벨 때의 손맛(R2462) ── 피해·판정은 그대로, 뿌리 조각·심장의 움찔·짧은 멈칫만
+{const w=world(),hit=(v=1,src)=>{w.c.__a=[w.boss,v,src];return vm.runInContext('hitEnemy(...__a)',w.c);},S=()=>w.F.inspect();w.run(8);const b0=S().bits,h0=w.boss.hp;ok(hit()===true&&w.boss.hp===h0-1,'벤 값은 그대로 들어간다');
+ ok(S().stats.cutsIn===1&&S().bits>b0&&S().flinch>.3,'베면 뿌리 조각이 튀고 심장이 함께 움찔한다');hit();ok(S().stats.cutsIn===1,'같은 순간의 여러 피해는 한 번으로 센다');
+ w.run(1);ok(S().flinch<.05,'움찔은 1초 안에 가라앉는다');w.run(2);const t=()=>w.c.time;let slow=[];for(let k=0;k<5;k++){hit();const a=t();w.run(.1);slow.push(+(t()-a).toFixed(3));w.run(.3);}
+ ok(slow.slice(0,4).every(v=>v>.095)&&slow[4]<.07&&slow[4]>=.03,'이어 벤 다섯 번째에만 짧게 멈칫한다('+slow.join(', ')+')');ok(S().stats.deep===1,'깊은 한 칼은 다섯 번에 한 번');
+ w.run(2);for(let k=0;k<3;k++){hit();w.run(.4);}w.run(2);for(let k=0;k<4;k++){hit();w.run(.4);}ok(S().stats.deep===1,'끊기면 처음부터 다시 센다');
+ w.run(2);hit(1,{friendly:false});ok(S().stats.cutsIn===13,'적끼리 준 피해에는 반응하지 않는다');w.c.__x={hp:9,x:16,y:13};vm.runInContext('hitEnemy(__x,1)',w.c);ok(S().stats.cutsIn===13,'다른 적을 벨 때는 반응하지 않는다');}
+{const w=world({calm:true});w.run(8);let a=w.c.time;for(let k=0;k<5;k++){w.c.__a=[w.boss,1];vm.runInContext('hitEnemy(...__a)',w.c);a=w.c.time;w.run(.1);}ok(near(w.c.time-a,.1,1e-3),'움직임 줄이기면 멈칫하지 않는다');}
+// 고리를 블링크로 스치기
+{const w=world();w.run(7);w.boss.hp=640;w.run(4);w.emit({type:'miss',e:w.boss});let n0=0;w.c.player.invReason='블링크 회피';w.run(9,1/60,()=>{const i=w.F.inspect(),q=i.ult&&i.ult.find(q=>!q.hit);if(q){w.c.player.invincible=.38;w.c.player.x=w.boss.x+Math.cos(q.a+Math.PI/2)*q.r;w.c.player.y=w.boss.y+Math.sin(q.a+Math.PI/2)*q.r;}});const i=w.F.inspect();ok(i.stats.grazes===3&&w.c.log.hurt.length===0,'블링크로 스친 고리마다 스침 연출, 피해 없음('+i.stats.grazes+')');}
+// 기믹을 못 푸는 동안(R2510 의 pulse)
+{const w=world();w.run(7);w.boss.hp=640;w.run(4);w.c.gim={spots:[{x:14,y:14,hits:0}]};w.emit({type:'start',e:w.boss,spots:[{x:14,y:14}]});w.run(12);ok(w.F.inspect().stats.ults===0,'첫 벌 전에는 고리가 없다');
+ const h=w.boss.hp,r=w.F.inspect().roots;w.emit({type:'pulse',e:w.boss,n:1,kind:'heal'});ok(w.F.inspect().stats.pulses===1&&w.F.inspect().roots>r&&w.boss.hp===h,'벌 신호: 뿌리가 문지기를 다시 감싸고, 체력은 이쪽에서 건드리지 않는다');
+ let p=null;w.run(4,1/60,()=>{p=w.F.inspect().ult;return !p;});ok(p&&p.length===3,'첫 벌 뒤에는 물건이 남아 있어도 고리 셋이 온다');w.run(12);const u=w.F.inspect().stats.ults;ok(u===1,'벌 하나에 고리도 한 번');
+ w.emit({type:'pulse',e:w.boss,n:2,kind:'heal'});w.run(8);ok(w.F.inspect().stats.ults===2,'벌이 또 오면 고리도 또 온다');w.c.gim=null;w.emit({type:'solve',e:w.boss});p=null;w.run(9,1/60,()=>{p=w.F.inspect().ult;return !p;});ok(p&&p.length===2,'늦게라도 베면 고리가 하나 줄어든다');
+ w.emit({type:'pulse',e:{},n:1});ok(w.F.inspect().stats.pulses===2,'다른 보스의 신호는 무시한다');}
 console.log(`R2460 ${n-bad}/${n}`);process.exit(bad?1:0);
