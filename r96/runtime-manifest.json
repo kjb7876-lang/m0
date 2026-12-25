@@ -35274,13 +35274,13 @@
     },
     {
       "path": "assets/r1590/dist04-boss-fallen-comrade.glb",
-      "bytes": 1211112,
-      "sha256": "72d78c51a73e5358a564543b3a544c9080ae8153ea57f12c96228d249f747dcf"
+      "bytes": 1306612,
+      "sha256": "77471a313fed74147d1b63af9fb2e71a337548f33c4efca00dafcbeb5f030348"
     },
     {
       "path": "assets/r1590/dist05-boss-messenger.glb",
-      "bytes": 1485364,
-      "sha256": "e833ea8fad1090544ca0c08c3fb33e04092a6dfe7022915bfb815b2be8b36ecc"
+      "bytes": 1574172,
+      "sha256": "e8addb1da88005c7d81d628cfdb6dc26793338d6fd12c3c4db87cf7450c9b543"
     },
     {
       "path": "assets/r1590/dist06-boss-balrog.glb",
@@ -35289,28 +35289,28 @@
     },
     {
       "path": "assets/r1590/dist06-boss-black-pillar.glb",
-      "bytes": 1220256,
-      "sha256": "8f0da04cc2bf2b9fe87eb3d52a0c8e48511846eaac2f2e1269cdd3844b203abf"
+      "bytes": 1305292,
+      "sha256": "91404bcb5c139358a40f2ce2354681dcd8617a8a1e90691768ae2d382aa4c53a"
     },
     {
       "path": "assets/r1590/ep1a08-boss-deep-surgeon.glb",
-      "bytes": 1530008,
-      "sha256": "8288da875a19dcb6a559b97ae848eb0dbc05ba3d52f4e5f1e1c490e93d60face"
+      "bytes": 1519800,
+      "sha256": "a5663eb8bd5fdf88f22d1ac775fd96839f17fecb7bdd7215471dccbc473a9aa0"
     },
     {
       "path": "assets/r1590/ep1a08-boss-stabilizer.glb",
-      "bytes": 1022196,
-      "sha256": "6a2c7c8b6ca81812149ee5075f87ff136ec8601fe843d8d5cf61e9c7a19e1095"
+      "bytes": 1047148,
+      "sha256": "ed6f4db4adefde57785c27ae36398bfadc9b5cc038cf741454797688919471ec"
     },
     {
       "path": "assets/r1590/ep1a09-boss-syringe-wraith.glb",
-      "bytes": 1368904,
-      "sha256": "1e88a231611742ca8a735da0cb27af99e36f797e7fb04ec7eeed2c0bbce08710"
+      "bytes": 1412536,
+      "sha256": "22091250b26fcb42e6bb4cbbcbd1069cf64a8c6ac23618965fc8b9897d0c4939"
     },
     {
       "path": "assets/r1590/ep1a10-boss-ruin-core.glb",
-      "bytes": 1864688,
-      "sha256": "0ad1d23d5d2032a8a8375b9ea9c23ed13644bd7656d116a4ab7d1bdad013098c"
+      "bytes": 1878784,
+      "sha256": "86f965cae44bf1b8f30c858592f9dc8d20d615e6a976de4fab1969a19feac069"
     },
     {
       "path": "assets/r1590/ep1a11-boss-lucifer.glb",
@@ -35319,8 +35319,8 @@
     },
     {
       "path": "assets/r1590/ep1a11-boss-smiling-mask.glb",
-      "bytes": 1460244,
-      "sha256": "b70fe87f79d7fdcd43b0f50de6c238f0a5b5eae1a00ed2de5f7f61a8c7505bce"
+      "bytes": 1493152,
+      "sha256": "bb8fa48ffa24b63e2a8244122405aa4c5a146e3d12ffc4d58df4e60701c6cda3"
     },
     {
       "path": "assets/r1590/ep1b01-boss-gate72.glb",
@@ -100059,7 +100059,7 @@
     }
   ],
   "fileCount": 20011,
-  "totalBytes": 2823246980,
+  "totalBytes": 2823621704,
   "webHTMLSha256": "830e38de4b59ce2b23cd853c4237a48ae50e08901667c041690742890e3295d1",
   "largest": [
     {
