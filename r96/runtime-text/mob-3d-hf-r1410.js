@@ -179,6 +179,14 @@ TABLE.scentTracker=['assets/r1796/dist03-scent-tracker.glb',/(?!)/,'피냄새 �
 TABLE.ruinCore=['assets/r1799/ep1a10-addiction-ruin-core.glb',/(?!)/,'중독의 폐허핵',false];
 // R1801 일흔두 번째 인장 잔류체(ep1b01): 2D 원화와 같은, 나무판과 해진 천이 부리처럼 겹친 더미. 옛 r1317:seal(고리와 다리) 대신.
 TABLE.sealHeap=['assets/r1801/ep1b01-signet-remnant.glb',/(?!)/,'일흔두 번째 인장 잔류체',false];
+// R1794 기억 운반거미(dist01·결전의 날): 2D 원화와 같은 새장 거미. 옛 r1316:carrier 대신.
+TABLE.memoryCarrier=['assets/r1794/dist01-memory-carrier.glb',/(?!)/,'기억 운반거미',false];
+// R1797 주사실 감시환각(ep1a09): 2D 원화와 같은 떠다니는 붕대 천 몸. 옛 r1316:nurse(두 발로 선 간호사) 대신.
+TABLE.clothWatcher=['assets/r1797/ep1a09-injection-watcher.glb',/(?!)/,'주사실 감시환각',false];
+// R1798 갈망의 약병핵(ep1a09): 2D 원화와 같은, 약병 셋을 진 두건 쓴 짐꾼. 옛 r1316:vial(병 하나짜리 몸) 대신.
+TABLE.vialCarrier=['assets/r1798/ep1a09-vial-carrier.glb',/(?!)/,'갈망의 약병핵',false];
+// R1800 거짓천국 근위천사(ep1a11): 2D 원화와 같은, 흰 가면에 손으로 된 날개를 단 두건 천사. 옛 r1317:guard(흰 갑옷 천사) 대신.
+TABLE.sentryAngel=['assets/r1800/ep1a11-false-heaven-sentry.glb',/(?!)/,'거짓천국 근위천사',false];
 // R1802~: 새 일반 몹은 여기 한 줄이면 된다 — 파일, 게임 이름, 크기를 재는 2D 원화(size), 눈높이(eye, 도), 옆에서 카메라 쪽으로 돌려세우기(turn, 도), 닿는 순간(strike, 없으면 .5).
 //  옛 3D 가 있으면 그 오버레이의 OWN 표에, 켜는 목록은 mob3d-master-r1396 의 EXTRA 에 적는다(tools/mob3d/wire.py 가 모두 붙여 준다). 공용 검사는 qa/mob3d/lib.cjs.
 const NEW3D={
@@ -218,6 +226,21 @@ const NEW3D={
  mechVoidShell:{glb:'assets/r2039/u204-mech-memory-void-shell.glb',name:'기계화 기억 공백 망령',size:/b92-mech-void-wraith/,eye:12,turn:50,px:222,rim:true},// R2039 u204
  abuseVoidRing:{glb:'assets/r2041/u205-abuse-record-void.glb',name:'학대기록 공허체',size:/u205-e1-new/,eye:12,turn:44,px:168,rim:true},// R2041 u205
  overseerHound:{glb:'assets/r2042/u205-overseer-tracker-hound.glb',name:'관리자 추적견',size:/u205-e2-new/,eye:12,turn:22,px:198,rim:true},// R2042 u205
+ denialRemnant:{glb:'assets/r1969/ep1a10-denial-remnant.glb',name:'부정의 잔영',size:/213-denial-remnant/,eye:12,turn:28},// R1969 ep1a10
+ superegoEroded:{glb:'assets/r1972/ep1a11-superego-eroded.glb',name:'초자아 잠식체',size:/216-superego-eroded/,eye:12,turn:48},// R1972 ep1a11
+ swampTracker:{glb:'assets/r1977/dist02-swamp-root-stalker.glb',name:'늪 뿌리 추적자',size:/swamp-root-stalker/,eye:12,turn:28},// R1977 dist02
+ refusalMask:{glb:'assets/r1978/ep1a11-treatment-refusal-mask.glb',name:'치료거부의 가면',size:/treatment-refusal-mask/,eye:12,turn:45},// R1978 ep1a11
+ reelCollector:{glb:'assets/r2043/u205-reverse-record-collector.glb',name:'역전기록 수집가',size:/u205-e3-new/,eye:12,turn:42,px:200,rim:true,mirror:true},// R2043 u205
+ tuningCaster:{glb:'assets/r2045/u206-mechanized-tuning-caster.glb',name:'기계화 공명술사',size:/094-u206-mechanized-tuning-caster/,eye:12,turn:38,px:200,rim:true,mirror:true},// R2045 u206
+ portalFrame:{glb:'assets/r2047/u203-portal-blue-remnant.glb',name:'이동문 청람잔영',size:/096-u203-portal-blue-remnant/,eye:12,turn:28,mirror:true,open:58,px:200,rim:true},// R2047 u203
+ portalWraith:{glb:'assets/r2048/u203-portal-void-remnant.glb',name:'이동문 공허잔영',size:/097-u203-portal-void-remnant/,eye:12,turn:42,px:200,rim:true},// R2048 u203
+ gateKnightNew:{glb:'assets/r2049/u203-final-gate-echo-knight.glb',name:'최종문 공명기사',size:/098-u203-final-gate-echo-knight/,eye:12,turn:20,px:200,rim:true},// R2049 u203
+ wrathHound:{glb:'assets/r2022/ep1b07-wrath-hound.glb',name:'분노의 사냥개',size:/wrath-hound-v1/,eye:12,turn:25,mirror:true,open:36,px:200},// R2022 ep1b07
+ steelJawHound:{glb:'assets/r2026/ep1b09-steel-jaw-cyborg-dog.glb',name:'강철 턱의 사이보그 개',size:/085-ep1b09-steel-jaw-cyborg-dog/,eye:12,turn:25,px:200},// R2026 ep1b09
+ cultureEngineer:{glb:'assets/r2284/s06-culture-engineer.glb',name:'배양 공병',size:/dys-engineer-v2/,eye:12,turn:14,px:160,samong:true,rim:true},// R2284 sz115-S06
+ bulwarkCharger:{glb:'assets/r2283/s06-bulwark-charger.glb',name:'방벽 돌진체',size:/dys-bulwark-v2/,eye:12,turn:14,px:160,samong:true,rim:true},// R2283 sz115-S06
+ membraneRaider:{glb:'assets/r2282/s06-membrane-raider.glb',name:'막익 급습체',size:/dys-membrane-v1/,eye:12,turn:14,px:229,samong:true,rim:true},// R2282 sz115-S06
+ tramPassenger:{glb:'assets/r2277/s05-tram-passenger.glb',name:'물감 철로의 유령 승객',size:/tram-passenger/,eye:12,turn:14,px:200,samong:true,rim:true},// R2277 sz115-S05
 };// NEW3D 끝
 for(const [id,v] of Object.entries(NEW3D))TABLE[id]=[v.glb,/(?!)/,v.name,false];
 // R1450l(12-17): 보스 3D 품질 1·2단계 — 몸 구조별 동작 라이브러리(걸음 성격·고유 공격·예비동작·정점 멈춤·무기 1.3~1.5배) 5종.
@@ -265,7 +288,7 @@ const RIM={rootTracker:{color:0xfff0dc,width:.024,opacity:.6,slot:1,pale:true}};
 RIM.rootRetainer=RIM.erosionSentry={...RIM.rootTracker,color:0xf0d2a4,width:.040,opacity:.70};
 RIM.ashMoth=RIM.eggKeeper=RIM.memoryCarrier=RIM.ramDemon=RIM.scentTracker=RIM.clothWatcher=RIM.vialCarrier=RIM.ruinCore=RIM.sentryAngel=RIM.sealHeap=RIM.rootTracker;RIM.bogMage=RIM.mudSpider=RIM.rootTracker;/* R1808·R1809 */
 // R2032~: 테의 보이는 폭(테−먹선)이 게임 화면에서 한 점쯤이라 옷자락·발끝에서 흰 점선으로 끊겼다 → rim:true 인 몹은 넓고 옅게 이어지는 테(헤드리스 같은 장면 비교). 나머지는 그대로
-const SOFT_RIM={...RIM.rootTracker,width:.040,opacity:.42};for(const id in NEW3D)RIM[id]=NEW3D[id].rim?SOFT_RIM:RIM.rootTracker;
+const SOFT_RIM={...RIM.rootTracker,width:.040,opacity:.42};for(const id in NEW3D){const q=NEW3D[id].rim;RIM[id]=q===true?SOFT_RIM:q?{...RIM.rootTracker,...q}:RIM.rootTracker;}// rim 이 {width,opacity} 면 그 값만 바꾼다(R2005)
 // R1988: 부조 인형(표의 card:true). 2D 원화의 옆·앞·뒤와 공격 그림을 볼록한 판으로 세우고 격자 뼈로 움직이는 몹.
 //  GLB = 보기마다 그물(S0 S1 F0 F1 B0 B1, 0 = 선 그림, 1 = 공격 그림, 다리로 걷는 몹은 a b c… 걷는 그림) + 보기마다 동작 다섯(IdleS…DeathB). 몸은 늘 카메라를 보고, 게임이 바라보는 각으로 보기를 고른다(왼쪽은 거울).
 //  먹선과 한지빛 테는 그림에 구워 있어 껍질을 덧대지 않는다. 입체 몸 몹은 이 길을 타지 않는다.
@@ -296,7 +319,7 @@ const currentHost=()=>{const r=window.__STORYWORLD_PHASE1__?.controller?.state?.
 const NO3D=new Set(['last302','last303']);
 // R1443: 사몽 전용 3D(Dots SW-SAMONG-BOSS3D)만 사몽 방(room.samongR103)에서도 켠다(R1396 은 사몽을 이야기 층으로 안 봐서 따로 판정) — 다른 종류는 사몽에서 2D 그대로(enemyKind 에서 거름).
 const SAMONG_KINDS=new Set(['enemyCommandEntity','enemyCommandCraft']);
-const inSamong=()=>{try{return typeof room==='object'&&!!room&&!!room.samongR103&&!room.survivalR600&&!NO3D.has(String(room.id));}catch(_){return false;}};
+const inSamong=()=>{try{return typeof room==='object'&&!!room&&!!room.samongR103&&!room.survivalR600;}catch(_){return false;}};// R2277: 사몽 S-05(경성의 밤)는 바닥만 last302 를 빌린 방이라 불면귀 마을의 2D 묶음(NO3D)을 따르지 않는다
 const sv3=()=>window.__STORYWORLD_MOB_DIM_R1385__?.survival3d?.()===true;// R1781 무한생존(이야기의 문 일기토 방 빼고)에서 3D 를 켠 때
 const inStory=()=>{if(sv3())return true;try{return typeof room==='object'&&!!room&&(room.layer==='STORY'||room.layer==null)&&!room.samongR103&&!room.survivalR600&&(!NO3D.has(String(room.id))||window.__STORYWORLD_MOB_DIM_R1385__?.opened?.('r1410')===true);/* R2038 심사를 넘은 새 몹만 열림 */}catch(_){return false;}};
 const samongOn=()=>inSamong()&&window.__STORYWORLD_MOB3D_MASTER_R1396__?.mode?.()==='on';// R1443: R1396 키 하나를 켰을 때만(legacy·끔은 2D)
@@ -461,6 +484,8 @@ function choosePose(i,e,dead,t){
  // cast 클립은 이 세 모델에 없으므로(GLB 5동작) 아래 줄은 타지 않는다(R1382 구조 유지).
  if(e?.r1343Cast&&i.actions.cast)return 'cast';
  if(e?.state==='attack'||shotR1210(e,i.kind))return 'attack';
+ // R2054: 엔진 원거리 공격은 쏘는 순간 상태가 곧바로 바뀌어 새 3D 가 쏘는 자세를 한 칸도 못 보이고 섰다 → 준비를 끝까지 마친 몹은 잠깐 그 자세를 잇는다(2D 와 같게). 끊긴 준비는 잇지 않는다. 표(NEW3D)의 몹만 — 먼저 심사를 통과한 몹은 심사받은 그대로 둔다.
+ if(!i.card&&Object.hasOwn(NEW3D,i.kind)&&i.pose==='attack'&&t<i.shotUntil)return 'attack';
  if(i.card&&i.pose==='attack'&&i.shot&&i.strikeT>=.4&&i.strikeT<.92)return 'attack';// R1988: 멀리서 쏘는 공격은 닿는 순간 상태가 사라진다 → 뻗은 자세와 거두는 동작까지 잇는다(준비 중에 끊긴 것은 바로 그침)
  const mv=e&&((e.moving===true||Math.hypot(Number(e.moveDX)||0,Number(e.moveDY)||0)>1e-4)&&e.state!=='idle'||e.r1439Moving===true);/* R1439: 실제로 걷는데 상태가 idle 로 남은 몹도 걷기 클립 */
  return (window.__STORYWORLD_BOSS_LIFE_R1484__?.walk?.(i,mv,t)??mv)?'walk':'idle';
@@ -471,7 +496,7 @@ function atkYaw(e){try{const a=e.attack;let g=null;if(a&&!a.storyWorldPose5&&Num
  else if((e.r1210?.mode==='windup'||e.r1210?.mode==='fire')&&Number.isFinite(e.r1210.aim?.a))g=e.r1210.aim.a;
  else{const r=e.r61Action;if(r&&Number.isFinite(r.angle)&&typeof time==='number'&&time<Number(r.endAt))g=r.angle;}return g==null?NaN:Math.atan2(Math.cos(g),Math.sin(g));}catch(_){return NaN;}}
 // R1791: 공격 동작의 닿는 순간(동작 길이의 비율)을 게임 판정 순간에 맞춘다. 표에 적은 몹만 — 나머지는 예전처럼 상태가 바뀐 뒤 흐른 시간으로 재생.
-const STRIKE={rootTracker:.5};
+const SHOT_HOLD=.3;const STRIKE={rootTracker:.5};
 STRIKE.rootRetainer=STRIKE.erosionSentry=.5;// R1806·R1807
  STRIKE.bogMage=.5;// R1809
  STRIKE.mudSpider=.5;// R1808
@@ -483,7 +508,7 @@ function strikeTime(i,e,d,s,dt){const hit=d*s,num=v=>typeof v==='number'&&Number
  if(a){const sh=a.shape154||e.combatProfile?.attackShape||{},W=Math.max(.05,num(a.castWindup150)?a.castWindup150:num(sh.windup)?sh.windup:.45),rest=Math.max(.05,(num(sh.active)?sh.active:.15)+(num(sh.recovery)?sh.recovery:.35)),el=Math.max(0,a.elapsed);
   t=el<W?hit*el/W:hit+(el-W)*Math.max(1,(d-hit)/rest);}
  else if(q&&typeof time==='number'&&num(q.t0)){const el=Math.max(0,time-q.t0),W=Math.max(.05,num(q.windup)?q.windup:.6);t=q.mode==='windup'?hit*Math.min(1,el/W):hit+el;}// 멀리서 쏘기(R1210): 준비가 끝나 쏘는 순간에 닿는다
- else if(rw>0){const from=rw>(i.strikeRw||0)+1e-3?0:Math.min(i.strikeT||0,hit);t=Math.max(from,hit-rw);}// 남은 준비 시간이 0 이 되는 순간에 닿는다
+ else if(rw>0){const from=rw>(i.strikeRw||0)+1e-3?0:Math.min(i.strikeT||0,hit);t=Math.max(from,hit-rw);if(rw<=.12&&typeof time==='number')i.shotUntil=time+rw+SHOT_HOLD;else i.shotUntil=0;}// 남은 준비 시간이 0 이 되는 순간에 닿는다
  else t=((i.strikeT||0)+(num(dt)?dt:0))%(d+.25);
  if(a||q||rw>0)i.shot=!a;i.strikeRw=a?0:rw;return i.strikeT=Math.max(0,Math.min(d*.999,t));}
 // R1791: 2D 원화는 눈높이(약 18도)로 그려졌는데 게임 카메라는 35도 위라, 덩치 낮은 몹은 등만 보이고 다리·얼굴이 숨는다.
@@ -502,6 +527,8 @@ function eyeMatrix(yaw,el,deg){const a=Number(deg)*Math.PI/180;if(!Number.isFini
  return [1+k*x*x,0,k*x*z,0, 0,sy,0,0, k*x*z,0,1+k*z*z,0, 0,0,0,1];}
 // R2046: 한 손만 내민 몹은 왼쪽을 볼 때 손이 몸 뒤로 숨는다 → mirror:true 인 몹은 2D 그림처럼 화면 왼쪽을 볼 때 좌우를 뒤집는다. 앞·뒤를 보는 경계(±10도)에서는 하던 대로 두어 깜빡이지 않게.
 const flipped=(kind,yaw,prev)=>{if(!Object.hasOwn(NEW3D,kind)||!NEW3D[kind].mirror)return false;if(!Number.isFinite(yaw))return !!prev;const s=Math.sin(CAM_YAW-yaw);return s>.174?true:s<-.174?false:!!prev;};
+// R2047: 옆이 트인 얇은 몸(문틀)은 앞·뒤를 보면 막대로 보인다 → open:도 인 몹은 카메라에서 본 각이 늘 open~180-open 안에 들게 돌려 열린 면을 보인다. 왼쪽·오른쪽은 flipped 가 정한 쪽을 따른다(mirror:true 와 함께 쓴다).
+const wide=(kind,yaw,flip)=>{const deg=Object.hasOwn(NEW3D,kind)&&NEW3D[kind].open;if(!(deg>0)||!Number.isFinite(yaw))return 0;const f=yaw+turn(kind,yaw)-CAM_YAW,a=Math.atan2(Math.sin(f),Math.cos(f))*(flip?-1:1),lo=deg*Math.PI/180,hi=Math.PI-lo,g=a<0?(a>-Math.PI/2?lo:hi):Math.max(lo,Math.min(hi,a));return (g-a)*(flip?-1:1);};
 function applyEye(i,r){const deg=EYE[i.kind];if(!deg||!r?.camera?.matrixWorld)return;const e=r.camera.matrixWorld.elements,m=eyeMatrix(i.g.rotation.y,Math.asin(Math.max(-1,Math.min(1,e[9]/Math.hypot(e[8],e[9],e[10])))),deg);if(!m)return;
  const q=i.model;if(!q.userData.r1791Base){q.updateMatrix();q.userData.r1791Base=q.matrix.clone();q.matrixAutoUpdate=false;}q.matrix.fromArray(m);if(i.flip)q.matrix.scale(new T.Vector3(-1,1,1));q.matrix.multiply(q.userData.r1791Base);q.matrixWorldNeedsUpdate=true;}
 function animate(i,e,dead,t,alpha){
@@ -512,7 +539,7 @@ function animate(i,e,dead,t,alpha){
  // R1414: 앞면이 넓고 옆이 얇은 보스(오르간 합창체)는 2D 처럼 늘 정면에 가깝게 — 걷지 않을 때 화면 아래(카메라 쪽, yaw π/4)로 FRONT 비율만큼 끌어당긴다.
  const fw=FRONT[i.kind]||0;if(fw>0&&pose!=='walk'&&Number.isFinite(tx)){let d=CAM_YAW-tx;while(d>Math.PI)d-=Math.PI*2;while(d<-Math.PI)d+=Math.PI*2;tx+=d*fw;}
  if(Number.isFinite(tx)){if(!Number.isFinite(i.yaw))i.yaw=tx;let df=tx-i.yaw;while(df>Math.PI)df-=Math.PI*2;while(df<-Math.PI)df+=Math.PI*2;i.yaw+=df*Math.min(1,dt*YAW_RATE);}
- if(i.card)turnCard(i);else i.g.rotation.y=Number.isFinite(i.yaw)?i.yaw+turn(i.kind,i.yaw):0;i.flip=flipped(i.kind,i.yaw,i.flip);
+ i.flip=flipped(i.kind,i.yaw,i.flip);if(i.card)turnCard(i);else i.g.rotation.y=Number.isFinite(i.yaw)?i.yaw+turn(i.kind,i.yaw)+wide(i.kind,i.yaw,i.flip):0;
  for(const k in i.actions){const target=k===pose?1:0,cur=i.w[k]||0;i.w[k]=dt>0?Math.max(0,Math.min(1,cur+(target?1:-1)*dt/FADE)):target;}
  let total=0;for(const k in i.w)total+=i.w[k];total=total||1;
  const speed=e?Math.max(.6,Math.min(1.8,(Number(e.speed)||1)/1.04)):1;
@@ -600,7 +627,7 @@ function inspect(){const list=[...inst.values()];return {revision:REV,on,active:
  shown:list.filter(i=>i.visible).length,instances:list.map(i=>({id:i.id,kind:i.kind,pose:i.pose,visible:i.visible,target:Number.isFinite(i.target)?Math.round(i.target):null,yaw:Number.isFinite(i.yaw)?+i.yaw.toFixed(3):null,cell:Number.isFinite(i.cellU)?+i.cellU.toFixed(4):null,targetU:Number.isFinite(i.targetU)?+i.targetU.toFixed(4):null,scale:+(Number(i.g?.scale?.x)||0).toFixed(4)})),stats:{...stats},lastError,paths:JSON.parse(JSON.stringify(seenPaths))};}
 // 검사용: 표의 종류를 모두 미리 읽는다(실제 플레이에서는 그 몹이 처음 보일 때 읽음).
 function preload(){if(!T){const r=currentHost();if(r)T=r.T;}for(const id of Object.keys(KINDS))load(id);return Object.keys(KINDS).length;}
-window.__STORYWORLD_MOB3D_R1410__=Object.freeze({revision:REV,kinds:Object.freeze(Object.fromEntries(Object.entries(KINDS).map(([k,v])=>[k,v.glb]))),names:Object.freeze(Object.fromEntries(Object.entries(KINDS).map(([k,v])=>[k,v.name]))),on:()=>on,set,inspect,measure,preload,eyeMatrix,turn,flipped,artScale,sizeOf:scaleFor,choosePose,atkYaw,shells,fadeLevel,fadeBody,isCard,cardView,cardArt,cardMap,cardSize,cardLift,seeLevel,warm:id=>{try{if(!T){const r=currentHost();if(r)T=r.T;}if(!KINDS[id]||!KINDS[id].glb)return false;load(id);return true;}catch(_){return false;}},kindOf:id=>memo.get(String(id))||null,strikeTime,
+window.__STORYWORLD_MOB3D_R1410__=Object.freeze({revision:REV,kinds:Object.freeze(Object.fromEntries(Object.entries(KINDS).map(([k,v])=>[k,v.glb]))),names:Object.freeze(Object.fromEntries(Object.entries(KINDS).map(([k,v])=>[k,v.name]))),on:()=>on,set,inspect,measure,preload,eyeMatrix,turn,flipped,wide,artScale,sizeOf:scaleFor,choosePose,atkYaw,shells,fadeLevel,fadeBody,isCard,cardView,cardArt,cardMap,cardSize,cardLift,seeLevel,warm:id=>{try{if(!T){const r=currentHost();if(r)T=r.T;}if(!KINDS[id]||!KINDS[id].glb)return false;load(id);return true;}catch(_){return false;}},kindOf:id=>memo.get(String(id))||null,strikeTime,
  /* R1316 등 다른 오버레이가 같은 몹을 겹쳐 그리지 않게: 이 오버레이가 켜져 있고 이름이 표에 있으면 true(이 세 종류는 모두 보스 표시라 false) */
  takes:e=>{try{if(!e||!active())return false;const n=baseName(e.name);return !e.boss&&(BY_NAME.has(n)||BY_NAME.has(n.replace(/\s+우두머리$/,'')));}catch(_){return false;}}});
 })();

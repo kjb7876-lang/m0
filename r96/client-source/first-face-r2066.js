@@ -122,15 +122,19 @@ function kind(p){if(prefs.title&&p.querySelector('.hospitalStart50')&&p.querySel
 const el=(tag,cls,html)=>{const e=document.createElement(tag);e.className=cls;e.setAttribute('aria-hidden','true');if(html)e.innerHTML=html;return e;},esc=v=>String(v??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const region=name=>{const t=String(name||'').replace(/^사몽 · /,'');return G(()=>Object.values(regionById).find(r=>r.title===t));};
 function art(p,src){if(p.querySelector(':scope>.x-bg'))return;const g=el('div','x-bg'),a=el('div','x-art'),s=el('div','x-shade');if(src)a.style.setProperty('background-image','url("'+U(src)+'")','important');g.append(a,s);p.prepend(g);}
-const partHTML=def=>{const [a,b]=part(def?.chapter);return esc(a)+(b?'<i>'+esc(b)+'</i>':'');};
+const partHTML=def=>{const [a,b]=part(def?.chapter);return esc(a)+(b?' <i>'+esc(b)+'</i>':'');};
 // 이어하기 줄: 어디까지 했는지
 function saved(){const S=window.__STORYWORLD_SAVE_SLOTS_R73__;return G(()=>{const raw=S.read(S.inspect().active);if(!raw)return '';const def=regionById[raw.zone];return def?def.title+(raw.player?.level?' · 레벨 '+raw.player.level:''):'';},'')||'';}
+// 들어갈 곳(새 게임 = 거점, 이어하기 = 저장된 곳)의 꾸밈 그림(R1740)을 첫 화면에 머무는 동안 미리 받는다(R2077). 자료가 없으면 아무것도 하지 않는다.
+function setArt(packs,id){const out=new Set();for(const k of packs||[]){const z=k?.zone?.[id];if(!z)continue;for(const p of z.props||[]){const a=k.art?.[p[0]],at=k.atlas?.[a?a[0]:String(p[0]).split('/')[0]];if(at)out.add(at[0]);}for(const d of [...z.decal||[],...z.flow||[]])if(d?.[0])out.add(d[0]);const t=k.look?.[id];if(t?.dir)for(const f of [t.file,z.rock])if(f)out.add(t.dir+f+'.webp');}return [...out];}
+function warm(){const S=window.__STORYWORLD_SAVE_SLOTS_R73__,at=G(()=>S.read(S.inspect().active)?.zone,null),L=[...new Set(['hub',at].filter(Boolean).flatMap(id=>setArt(window.__STORYWORLD_STORY_SET_PACKS_R1740__,id)))];
+ const next=()=>{const p=L.shift();if(!p)return;const im=new Image();im.fetchPriority='low';im.onload=im.onerror=()=>{stats.warm=(stats.warm||0)+1;next();};im.src=U(p);};next();next();}
 let first=true;
 function title(p){const m=$('modal');if(!m.classList.contains('r2066m'))m.classList.add('r2066m');const c=$('campaignContinue54');if(c&&!c.disabled){const s=saved();if((c.dataset.xSub||'')!==s){if(s)c.dataset.xSub=s;else delete c.dataset.xSub;}}
  const more=p.querySelector('details.r1015TitleMore'),row=p.querySelector('.hospitalStartButtons50');
  if(more&&row&&!$('x2066more')){const sm=more.querySelector('summary');if(sm)sm.tabIndex=-1;const b=document.createElement('button');b.type='button';b.id='x2066more';b.className='r1015Link';b.textContent='함께 하기 · 안내';b.setAttribute('aria-expanded',String(more.open));
   b.addEventListener('click',()=>{more.open=!more.open;});more.addEventListener('toggle',()=>b.setAttribute('aria-expanded',String(more.open)));row.appendChild(b);}
- if(first){first=false;p.classList.add('x-first');const go=()=>p.classList.add('x-ink');G(()=>{const im=new Image();im.onload=im.onerror=go;im.src=U(ROOT+'logo.webp');});}}
+ if(first){first=false;p.classList.add('x-first');const go=()=>p.classList.add('x-ink');G(()=>{const im=new Image();im.onload=im.onerror=go;im.src=U(ROOT+'logo.webp');});setTimeout(()=>G(warm),1500);}}
 function veil(p,boot){if(boot){art(p,ROOT+'title-poster.jpg');if(!p.classList.contains('x-boot'))p.classList.add('x-boot');return;}
  const h=p.querySelector(':scope>h2'),def=region(h?.textContent);art(p,def?.map);if(!p.querySelector(':scope>.x-part')){const x=el('div','x-part',partHTML(def));p.appendChild(x);const t=el('p','x-tip');t.textContent=tipFor(def?.id);p.appendChild(t);}}
 function diff(p){const h=p.querySelector(':scope>h2');if(h&&!h.querySelector('.x-tail')){const t=h.textContent,i=t.lastIndexOf(' · ');if(i>0){h.textContent='';const a=document.createElement('span'),b=document.createElement('span');a.className='x-nm';a.textContent=t.slice(0,i);b.className='x-tail';b.textContent=t.slice(i);h.append(a,b);}}
@@ -163,5 +167,5 @@ function install(){const p=panel(),m=$('modal');if(!p||!m||typeof MutationObserv
  window.addEventListener('keydown',onKey,true);apply();}
 try{install();}catch(e){fail(e);}
 function set(o){for(const k in prefs)if(typeof o?.[k]==='boolean')prefs[k]=o[k];G(()=>localStorage.setItem(KEY,JSON.stringify(prefs)));apply();return {...prefs};}
-window.__STORYWORLD_FIRST_FACE_R2066__=F({titleVideo:()=>prefs.title?ROOT+'title-loop.mp4':'',revision:REV,KEY,TIP,TIPS,TIER,part,times,pct,sheet,apply,set,inspect:()=>({revision:REV,prefs:{...prefs},open:cur,stats:{...stats},lastError})});
+window.__STORYWORLD_FIRST_FACE_R2066__=F({setArt,titleVideo:()=>prefs.title?ROOT+'title-loop.mp4':'',revision:REV,KEY,TIP,TIPS,TIER,part,times,pct,sheet,apply,set,inspect:()=>({revision:REV,prefs:{...prefs},open:cur,stats:{...stats},lastError})});
 })();
