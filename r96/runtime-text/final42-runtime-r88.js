@@ -12,7 +12,9 @@
  const now=()=>typeof time==='number'&&Number.isFinite(time)?time:fallbackTime;
  const low=()=>typeof settings!=='undefined'&&settings.lowFx===true;
  const nativeRoom=()=>typeof room==='undefined'?null:room;
- const nativePlayer=()=>typeof player==='undefined'?null:player;
+ // R2480: a deployed or summoned hero borrows the engine's player slot for its own turn (r720Ally). That is not a hero change:
+ // clearing here blanked images already recorded for this frame, which the renderer then painted as dark squares.
+ const nativePlayer=()=>typeof player==='undefined'?null:player?.r720Ally===true?victim:player;
  const enabled=()=>!(typeof mobile==='function'&&mobile())&&!window.matchMedia?.('(pointer:coarse)').matches&&
   (typeof started==='undefined'||started)&&(typeof layer==='undefined'||layer==='STORY')&&
   (!nativePlayer()||nativePlayer().hp>0)&&

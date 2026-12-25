@@ -66,7 +66,9 @@ function cutIn(e,row){const still=lite(),q=project(e.x,e.y),left=q.x>G(()=>W,960
  cut={e,room,id:e.nativeId,name,still,left,age:0,dur:still?RULE.still:RULE.cut,pose:pose(e),fx:signature(e),tone:row.tone,drawn:-1};stats.cutins++;
  if(!card||!card.isConnected){card=layerEl('r1641Cut','div');const band=document.createElement('i');card.cv=document.createElement('canvas');band.appendChild(card.cv);card.nm=document.createElement('b');card.appendChild(band);card.appendChild(card.nm);}
  card.className=left?'l':'r';card.nm.textContent='';if(i>0){const s=document.createElement('small');s.textContent=name.slice(0,i);card.nm.appendChild(s);}const t=document.createElement('span');t.textContent=i>0?name.slice(i+3):name;card.nm.appendChild(t);
- card.style.visibility='visible';clearCard(left);cutFrame();}
+ card.style.visibility='visible';clearCard(left);cutFrame();roar(e,0);}
+/* R1841: 3D 보스의 포효. n = 0 처음 마주침, 1·2 = 체력 65%·30%. 2D 이거나 3D 를 끄면 아무 일도 없다 */
+const roar=(e,n)=>G(()=>window.__STORYWORLD_BOSS3D_R1590__.rage(e,n,{rest:solo()}));
 function endCut(){cut=null;if(card)card.style.visibility='hidden';}
 function cutFrame(){const c=cut,a=c.age,out=c.dur-a,k=Math.min(ease(a/(c.still?.12:RULE.rise)),ease(out/(c.still?.12:RULE.fall)));card.style.opacity=c.still?k.toFixed(3):'1';const m=(c.left?-1:1)*(1-k);card.style.transform=c.still?'none':card.gap?'translateX(calc('+(m*104).toFixed(1)+'% '+(m<0?'-':'+')+' '+(Math.abs(m)*card.gap).toFixed(1)+'px))':'translateX('+(m*104).toFixed(1)+'%)';
  const f=Math.floor(a*12);if(f===c.drawn)return;c.drawn=f;const cv=card.cv,b=G(()=>card.getBoundingClientRect(),null),dpr=clamp(G(()=>devicePixelRatio,1)||1,1,2),w=Math.round((b?.width||300)*dpr),h=Math.round((b?.height||220)*dpr);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;}
@@ -77,7 +79,7 @@ function cutFrame(){const c=cut,a=c.age,out=c.dur-a,k=Math.min(ease(a/(c.still?.
  x.restore();x.globalAlpha=1;}
 // ── 페이즈 전환 ──
 let slow=0,wash=null,bursts=[];
-function phase(e,row,n){stats.phases++;const quiet=lite();wash={age:0,tone:row.tone,top:n>1?.62:.46,still:quiet};e.r1346CastT=T();
+function phase(e,row,n){stats.phases++;const quiet=lite();wash={age:0,tone:row.tone,top:n>1?.62:.46,still:quiet};e.r1346CastT=T();roar(e,n);
  if(!quiet&&solo()&&!(G(()=>window.__STORYWORLD_CLUTCH_R1564B__.inspect().slow,0)>0))slow=RULE.slow;
  const F=row.dream?signature(e):family(e);if(F){ask(F.path);bursts.push({e,room,F,t:T(),prop:{id:'r1641:'+room.id+':'+n,x:e.x-.01,y:e.y-.01,path:F.path,height:60,label:'보스 전환',solid:false,visible:true,enabled:true,interactive:false,autoTargetEligible6:false,r80PresentationOnly:true}});const b=bursts[bursts.length-1];b.prop.r1641=b;room.props.push(b.prop);}
  if(!quiet)G(()=>{shake=Math.max(shake||0,.35);});G(()=>{const s=sound('boss');s?.catch?.(()=>{});});say(e,row,n);}
@@ -135,7 +137,7 @@ function hush(e){const C=ctx.commands;if(!Array.isArray(C))return;for(const c of
 function drawSign(){if(cinema())return;/* 바탕은 이번 장면에 글자를 그렸을 때만 남는다(lift) */const o=opened();if(o){hush(o);const all=Math.max(.1,+o.r1640Span||3),left=o.r1640Open-T();plate(o,'빈틈',left/all,'#ffe9ae','#f0b84a','open',Math.max(0,all-left));return;}
  const s=sign;if(s)hush(s.e);if(s)plate(s.e,s.text,(T()-s.from)/Math.max(.05,s.at-s.from),'#f3d9cf','#D12835');}
 /* 지역 보스 앞을 지키는 중간보스: 이름 카드만 한 번(글·전환 없음). 기둥처럼 서 있기만 하는 것은 뺀다 */
-function minor(row,boss,dt){for(const q of room.enemies)if(q&&q.midboss&&q!==boss&&!q.stationary&&!q.r61Clone&&!q.r61Summoned&&alive(q)&&q.hp<+q.maxHp&&Math.hypot(q.x-player.x,q.y-player.y)<RULE.near){const b=rec(q);if(b.cut)continue;const P=pose(q);b.wait+=dt;if(!P||ask(P.path)||b.wait>=RULE.wait){b.cut=true;cutIn(q,row);}return;}}
+function minor(row,boss,dt){for(const q of room.enemies)if(q&&q.midboss&&q!==boss&&!q.stationary&&!q.r61Clone&&!q.r61Summoned&&alive(q)&&q.hp<+q.maxHp&&Math.hypot(q.x-player.x,q.y-player.y)<RULE.near){const b=rec(q);if(b.cut){if(!b.mad&&q.hp<=q.maxHp*.5){b.mad=true;roar(q,1);}/* R1841: 체력 절반에서 한 번 포효 */continue;}const P=pose(q);b.wait+=dt;if(!P||ask(P.path)||b.wait>=RULE.wait){b.cut=true;cutIn(q,row);}return;}}
 // ── 한 틱 ──
 function step(dt){const t=T();if(t<lastT-RULE.back){/* 예전 기록을 불러옴. 멀티 친구 화면은 방장 기록이 올 때마다 시계가 최대 .2초 되감기므로 그 정도는 이어서 본다 */book=new WeakMap();sign=cap=null;endCut();sweep(t,true);}lastT=t;washFrame(dt);sweep(t);if(cap&&t>=cap.until)cap=null;if(sign&&(t>=sign.until||!alive(sign.e)))sign=null;
  if(cut){if(cut.room!==G(()=>room,null)||!alive(cut.e)||waiting())endCut();else{cut.age+=dt;if(cut.age>=cut.dur)endCut();else cutFrame();}}

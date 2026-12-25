@@ -1,7 +1,7 @@
 // R2062 EGO W '월섬 회천': 십자가 교차점의 별(R348 flare·glow)이 3D EGO 의 두건과 얼굴 위에서 번쩍이고, 색도 환도 고유색(금 255,198,72)이던 것.
 //  완료 조건 ① 3D EGO 가 보일 때 영웅 자리 별은 처음부터 끝까지 바닥 그림(groundAligned)으로 나가 몸 뒤에 보인다. 자리·크기·진하기는 그대로.
 //   ② EGO 형상이면 환도 기술 셋(R348 W, R590 Q, R975 일섬)이 쓰는 은·금 붓과 별이 모두 EGO 고유색(언주·흰)으로 나온다.
-//   분신 일곱의 별, 환도, 2D EGO 의 앞뒤, 끈 상태는 예전 그대로다.
+//   분신 일곱의 별, 환도의 색, 2D EGO 의 앞뒤, 끈 상태는 예전 그대로다. (환도 별의 앞뒤는 R1614 에서 EGO 와 같게 바꿈)
 //  진짜 파일 넷(R348·R1034·R1336·R1139)을 이어 돌린다. R2061_SRC=<폴더> 로 고치기 전 파일을 넣어 견준다.
 'use strict';
 const fs=require('fs'),path=require('path'),vm=require('vm');const R=path.join(__dirname,'../..'),OLD=process.env.R2061_SRC;
@@ -46,7 +46,8 @@ for(const fps of [60,30,144]){const r=run({},{fps}),M=r.rows.filter(x=>x.main.le
  const C=r.rows.filter(x=>x.rest.length);ok(C.length>5&&C.every(x=>x.rest.every(k=>!flat(k))),'분신 일곱의 별은 예전처럼 앞에 그림',{장면:C.length,최대:Math.max(0,...C.map(x=>x.rest.length))});
  ok(r.rows.every(x=>x.f.all.filter(k=>k.key==='body').every(k=>!flat(k))),'영웅 몸 그림은 건드리지 않음');}
 {const r=run({},{move:(w,t)=>{if(t>.1){w.player.x=60+(t-.1)*6;w.player.y=66-(t-.1)*3;}}}),M=r.rows.filter(x=>x.main.length);ok(M.length>10&&M.every(x=>x.main.every(flat)),'경계: 시전하고 바로 걸어 나가도 별이 앞뒤로 튀지 않음',tell(r));}
-for(const [nm,opt] of [['환도 W 의 별은 예전 그대로 앞에',{who:'hwando'}],['3D 를 끈 EGO(2D)는 앞뒤가 예전 그대로',{on3d:false}],['3D 몸이 아직 안 뜬 EGO 는 앞뒤가 예전 그대로',{ready:false}],['R1336 을 끄면 앞뒤가 예전 그대로',{fxOn:false}]]){const r=run(opt),M=r.rows.filter(x=>x.main.length);ok(M.length>10&&M.every(x=>x.main.every(k=>!flat(k))),'회귀: '+nm,tell(r));}
+{const r=run({who:'hwando'}),M=r.rows.filter(x=>x.main.length);ok(M.length>10&&M.every(x=>x.main.every(flat)),'환도 W 의 별도 몸 뒤에(R1614 에서 바꿈. 그 전에는 예전 그대로 앞이었다)',tell(r));}
+for(const [nm,opt] of [['3D 를 끈 EGO(2D)는 앞뒤가 예전 그대로',{on3d:false}],['3D 몸이 아직 안 뜬 EGO 는 앞뒤가 예전 그대로',{ready:false}],['R1336 을 끄면 앞뒤가 예전 그대로',{fxOn:false}]]){const r=run(opt),M=r.rows.filter(x=>x.main.length);ok(M.length>10&&M.every(x=>x.main.every(k=>!flat(k))),'회귀: '+nm,tell(r));}
 // ② 색
 const px=k=>{const p=k.image.px;return p?[p.slice(0,3),p.slice(4,7)]:null;},RED=c=>{const h=hue(c);return h>=0&&(h<=22||h>=345);},WARM=c=>Math.max(...c)-Math.min(...c)<=60&&c[0]>=c[2]&&Math.min(...c)>=170;
 {const r=run(),S=r.rows.flatMap(x=>[...x.main,...x.rest]),fl=S.filter(k=>/flare/.test(k.sourcePath)),gl=S.filter(k=>/glow/.test(k.sourcePath));

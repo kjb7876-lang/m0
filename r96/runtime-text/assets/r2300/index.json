@@ -1,0 +1,21 @@
+{
+ "revision": "R2300",
+ "source": "scripts/build-hud-craft-r2300.py (숫자로 그림, 외부 그림 없음)",
+ "files": [
+  {
+   "file": "bar.webp",
+   "bytes": 3860,
+   "sha256": "1737e02ede104a913c19f3f0f0145b4eae818855d2f3abd98f9beae463fa0ae6"
+  },
+  {
+   "file": "disc.webp",
+   "bytes": 3814,
+   "sha256": "38e806481c03eacaf94f8d32978afac05e011326d099fa3b38632dfdd778ccab"
+  },
+  {
+   "file": "ring.webp",
+   "bytes": 6200,
+   "sha256": "6ee40ec857b10af3ba0e6336a7bf3740c8177d71435f9dccd22026e0022914c7"
+  }
+ ]
+}
