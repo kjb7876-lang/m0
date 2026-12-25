@@ -44,7 +44,7 @@ const lingering=e=>{if(!left||left.e!==e)return null;const t=T();if(t>=left.unti
 const open=a=>{const R=ruleOf(a);return R?R.mul:0;};
 /* 물건이 제 시간을 다 썼다. true 면 그대로 남고, false 면 R1640 이 예전처럼 치운다 */
 function due(a){const R=ruleOf(a);if(!R)return false;const t=T(),k=kindOf(zoneOf(a.room)),e=a.e;a.every=R.every;a.until=t+R.every;
- if((a.n||0)<R.max){a.n=(a.n||0)+1;a.pulseAt=t;stats.pulses++;if(k==='mend')mend(e,R.mend);const up=k==='mend'&&a.healed?' +'+Math.round(a.healed*100)+'%':'';G(()=>floatText(SAY[k]+up,e.x,e.y-.4,HUE[k]));G(()=>window.__STORYWORLD_BOSS3D_R1590__.act(e,'roar'),null);/* 새 3D 보스(#1795)는 포효한다. 없거나 꺼져 있으면 아무 일 없다 */}
+ if((a.n||0)<R.max){a.n=(a.n||0)+1;a.pulseAt=t;stats.pulses++;if(k==='mend')mend(e,R.mend);const up=k==='mend'&&a.healed?' +'+Math.round(a.healed*100)+'%':'';say(a,e,SAY[k]+up,HUE[k],1.8,-.4);G(()=>window.__STORYWORLD_BOSS3D_R1590__.act(e,'roar'),null);/* 새 3D 보스(#1795)는 포효한다. 없거나 꺼져 있으면 아무 일 없다 */}
  if(!R.stay&&R.soft>0)left={e,R,k,n:a.n,from:t,until:t+R.soft};return R.stay;
  function mend(q,v){const h=q.hp,to=Math.min(q.maxHp*CAP,h+q.maxHp*v);a.healed=0;if(to>h){q.hp=to;a.healed=(to-h)/q.maxHp;stats.eased+=a.healed;}}}
 // ── R2511 무한의 탑 ── 탑 보스가 부른 몹(R1489)이 살아 있는 동안 보스는 단단하고, 모두 쓰러뜨리면 3초 빈틈. 몹의 수·세기·부르는 때는 R1489 그대로. 1~10층은 덜 단단하다.
@@ -52,13 +52,17 @@ const TOWER=fz({low:.6,high:.35,from:11,open:3,mul:1.5});let tw=null;/* {r 층, 
 const towerBoss=e=>!!e&&e.towerR1431===true&&!e.towerAddR1489;
 function towerStep(){const r=G(()=>room,null),e=prefs.on&&r?.enemies?r.enemies.find(q=>towerBoss(q)&&q.hp>0&&!q.deadRecorded):null;if(!e){tw=null;return;}
  let n=0;for(const q of r.enemies)if(q&&q.towerAddR1489&&q.hp>0&&!q.deadRecorded)n++;if(!tw||tw.r!==r||tw.e!==e)tw={r,e,n:0,until:-1};
- if(tw.n>0&&!n){tw.until=T()+TOWER.open;G(()=>floatText('빈틈',e.x,e.y-.4,'#f2cf82'));}tw.n=n;}
+ if(tw.n>0&&!n){tw.until=T()+TOWER.open;tw.saidHard=false;G(()=>floatText('빈틈',e.x,e.y-.4,'#f2cf82'));}tw.n=n;}
 const towerTake=()=>G(()=>window.__STORYWORLD_TOWER_R1431__.state().floor,1)<TOWER.from?TOWER.low:TOWER.high;
 /* 보스가 받는 피해(hitEnemy 바깥)와 보스가 주는 피해(hurt 바깥) */
-function take(a,e,v){if(tw&&tw.e===e){if(G(()=>room,null)!==tw.r)tw=null;else if(tw.n>0){noteHard(e,v);return v*towerTake();}else return T()<tw.until&&T()>=tw.until-TOWER.open?v*TOWER.mul:v;}const R=a&&a.phase==='live'&&a.e===e?ruleOf(a):null;if(R){noteHard(e,v);return v*takeOf(R,kindOf(zoneOf(a.room)),a.n||0);}const s=a?null:lingering(e);return s&&s.k==='ward'?v*s.R.ward:v;}
+function take(a,e,v){if(tw&&tw.e===e){if(G(()=>room,null)!==tw.r)tw=null;else if(tw.n>0){noteHard(tw,e,v);return v*towerTake();}else return T()<tw.until&&T()>=tw.until-TOWER.open?v*TOWER.mul:v;}const R=a&&a.phase==='live'&&a.e===e?ruleOf(a):null;if(R){noteHard(a,e,v);return v*takeOf(R,kindOf(zoneOf(a.room)),a.n||0);}const s=a?null:lingering(e);return s&&s.k==='ward'?v*s.R.ward:v;}
 function deal(a,e,v){const R=a&&a.phase==='live'&&a.e===e?ruleOf(a):null,k=R?rageOf(R,kindOf(zoneOf(a.room)),a.n||0):lingering(e)?rageOf(left.R,left.k,left.n):1;if(k!==1)stats.raged++;return typeof v==='number'?v*k:v;}
-/* 단단한 보스를 치면 1.6초에 한 번 '단단하다' */
-let saidAt=-9;function noteHard(e,v){const t=T();if(!(v>0)||t<saidAt+1.6&&t>=saidAt)return;saidAt=t;G(()=>floatText('단단하다',e.x,e.y-.7,'#c9c2b4'));}
+/* 보스 머리 위 글자: 무대(R1641)가 큰 붓글씨로 그린다. 무대가 꺼졌거나 탑이면 예전처럼 작은 글자. '단단하다'는 물건 하나(탑은 부른 무리 하나)에 한 번만 — 그 뒤로는 체력 줄 안내가 말한다 */
+let line=null;const staged=()=>G(()=>window.__STORYWORLD_BOSS_STAGE_R1641__.inspect().prefs.on,false)===true;
+function say(a,e,text,ink,sec,dy){line={a,e,text,ink,from:T(),sec};if(!staged()||towerBoss(e))G(()=>floatText(text,e.x,e.y+dy,ink));}
+function sign(){if(!line)return null;const t=T(),q=line,e=q.e;if(t<q.from||t>=q.from+q.sec||!(e.hp>0)||e.r1640Open>t||G(()=>room,null)!==q.a.room&&q.a.room){line=null;return null;}if(towerBoss(e))return null;
+ const n=notice();return {e,text:q.text,ink:q.ink,bar:q.ink,u:n&&n.left!=null?n.left/n.every:1,age:t-q.from};}
+function noteHard(a,e,v){if(!(v>0)||a.saidHard)return;a.saidHard=true;if(line&&T()<line.from+line.sec)return;say(a,e,'단단하다',HUE.ward,1.2,-.7);}
 const HUE=fz({ward:'#c9c2b4',mend:'#a9cf9a',rage:'#ef8a6a'});
 
 // ── 보스 체력 줄 안내 ── 무엇을 해야 하고, 못 하면 언제 어떻게 되는지
@@ -78,17 +82,18 @@ let shown='';function hud(){const bar=G(()=>document.getElementById('bossbar'),n
  const u=G(()=>el.querySelector('u'),null);if(u)u.style.transform='scaleX('+(q.left===null?0:clamp(q.left/q.every,0,1)).toFixed(3)+')';}
 
 // ── 물건과 보스를 잇는 줄 ── 시트 tether.webp: 칸 256×96, 4열 6행 = 흐르기 0~7 · 벌이 지나가기 8~15 · 끊기기 16~23. 양 끝이 이어지는 무늬라 길이만큼 이어 붙인다.
-const PATH='assets/r2510/tether.webp',CW=256,CH=96,SPAN=2.1,FPS=9;
-let asked=-1e9;function sheet(){const r=G(()=>readyImage(PATH),null);if(r?.image)return r.image;const n=G(()=>performance.now(),0);if(n-asked>1500){asked=n;G(()=>Promise.resolve(ensureImages([PATH])).catch(()=>{}));}return null;}
+// 살·나무·종이가 있는 곳은 힘줄(tether), 기계가 나오는 곳은 검은 전선(tether-cable). 칸 짜임은 같다.
+const PATH='assets/r2510/tether.webp',WIRE='assets/r2510/tether-cable.webp',WIRED=new Set(Z('ep1b08 u201 u202 u203 u204 u205 u206 kair05 kair06 kair07 kair08 kair10 hando01 murder04 cult01 cult03 cult04 cult06')),pathOf=r=>WIRED.has(zoneOf(r))?WIRE:PATH,CW=256,CH=96,SPAN=2.1,FPS=9;
+let asked=-1e9;function sheet(PATH){const r=G(()=>readyImage(PATH),null);if(r?.image)return r.image;const n=G(()=>performance.now(),0);if(n-asked>1500){asked=n;G(()=>Promise.resolve(ensureImages([PATH])).catch(()=>{}));}return null;}
 const owned=()=>G(()=>window.__STORYWORLD_FIRST_BOSS_R2460__.owns()===true,false);
 /* s = 물건 자리(R1640 spots), a = 지금 기믹(끊기는 동안은 s.tie 에 담아 둔 것). 바닥에 깔아 영웅·보스 뒤로 간다 */
 function tether(s,a){try{if(owned())return false;const t=T(),snap=s.broke!=null?t-s.broke:-1;if(!s.tie){if(!a||!ruleOf(a))return false;s.tie={e:a.e,a};}const e=s.tie.e;if(!e||snap>=.8||s.fade!=null)return false;
-  const im=sheet();if(!im)return false;const A=project(s.x,s.y),B=project(e.x,e.y),dx=B.x-A.x,dy=B.y-A.y,len=Math.hypot(dx,dy);if(!(len>4))return false;
+  /* 보스 몸 바로 밑이 아니라 몸 가까운 쪽 가장자리에서 끝난다 */const im=sheet(pathOf(s.tie.a.room));if(!im)return false;const far=Math.hypot(e.x-s.x,e.y-s.y)||1,cutAt=1-Math.min(.35,.6/far),A=project(s.x,s.y),B=project(s.x+(e.x-s.x)*cutAt,s.y+(e.y-s.y)*cutAt),dx=B.x-A.x,dy=B.y-A.y,len=Math.hypot(dx,dy);if(!(len>4))return false;
   const w=SPAN*TILE*zoom*Math.SQRT2,h=w*CH/CW,n=clamp(Math.ceil(len/w),1,9),grow=clamp((t-s.born)/.45,0,1),since=s.tie.a.pulseAt!=null?t-s.tie.a.pulseAt:9,front=since/.7*n;
   const go=()=>{ctx.save();try{ctx.translate(A.x,A.y);ctx.rotate(Math.atan2(dy,dx));for(let i=0;i<n;i++){const x0=i*w,cut=Math.min(1,(len-x0)/w,(len*grow-x0)/w);if(!(cut>.01))break;let f=Math.floor(t*FPS)%8;if(snap>=0)f=16+Math.min(7,Math.floor(snap/.8*8));else if(since<.8&&front>=i&&front<i+1)f=8+Math.min(7,Math.floor((front-i)*8));
      ctx.globalAlpha=snap>=0?.9*(1-snap/.8):.9;ctx.drawImage(im,f%4*CW,Math.floor(f/4)*CH,CW*cut,CH,x0,-h/2,w*cut,h);}}finally{ctx.restore();}};
   if(typeof ctx.scope==='function')ctx.scope({id:'r2510:tie:'+s.prop.id,kind:'ground',x:(s.x+e.x)/2,y:(s.y+e.y)/2,groundAligned:true,presentationOnly:true,lightShadowApproved:true,alive:true},go);else go();stats.draws++;return true;}catch(x){fail(x);return false;}}
 if(typeof tick==='function'){const base=tick;let next=0;const w=function(...a){const r=base.apply(this,a);try{const n=G(()=>performance.now(),0);towerStep();if(n>=next||n<next-200){next=n+100;hud();}}catch(e){fail(e);}return r;};for(const k of Object.keys(base))try{w[k]=base[k];}catch(_){}tick=w;}
-window.__STORYWORLD_GIMMICK_MUST_R2510__=fz({revision:REV,RULES,KIND,CAP,PATH,tierOf,kindOf,takeOf,rageOf,ruleOf,open,due,take,deal,tether,notice,moved:()=>{stats.moves++;},TOWER,forget:()=>{left=null;},
+window.__STORYWORLD_GIMMICK_MUST_R2510__=fz({revision:REV,RULES,KIND,CAP,PATH,tierOf,kindOf,takeOf,rageOf,ruleOf,open,due,take,deal,tether,notice,moved:()=>{stats.moves++;},TOWER,pathOf,sign,forget:()=>{left=null;line=null;},
  set:v=>{prefs.on=typeof v==='boolean'?v:v?.on!==false;left=null;try{localStorage.setItem(KEY,JSON.stringify(prefs));}catch(_){}return {...prefs};},inspect:()=>({revision:REV,prefs:{...prefs},stats:{...stats},left:left?{k:left.k,until:left.until}:null,lastError})});
 })();

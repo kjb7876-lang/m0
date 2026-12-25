@@ -1,9 +1,10 @@
-# R2510 '묶는 줄' 시트: 물건에서 보스로 이어지는 꼬인 힘줄 다발. 외부 그림 없이 여기서 셈해 그린다.
-# 칸 256×96, 4열 6행 = 흐르기 8 · 벌이 지나가기 8 · 끊기기 8. 좌우 끝이 이어진다(끊기기 제외). 실행: python3 tether.py 나갈파일.webp
+# R2510 '묶는 줄' 시트: 물건에서 보스로 이어지는 꼬인 힘줄 다발(sinew), 기계가 나오는 지역은 검은 전선 다발(cable). 외부 그림 없이 여기서 셈해 그린다.
+# 칸 256×96, 4열 6행 = 흐르기 8 · 벌이 지나가기 8 · 끊기기 8. 좌우 끝이 이어진다(끊기기 제외). 실행: python3 tether.py 나갈파일.webp [sinew|cable]
 import sys,numpy as np
 from PIL import Image,ImageFilter
 W,H,S=256,96,3;w,h=W*S,H*S
 X,Y=np.meshgrid(np.arange(w,dtype=np.float32)/w,(np.arange(h,dtype=np.float32)-h/2)/S);TAU=2*np.pi
+CABLE=len(sys.argv)>2 and sys.argv[2]=='cable'
 rng=np.random.default_rng(7)
 def periodic(n,k):# 가로로 이어지는 결
     a=np.zeros((h,w),np.float32)
@@ -13,6 +14,8 @@ def periodic(n,k):# 가로로 이어지는 결
 GR=periodic(14,22)
 # 가닥: (굵기, 흔들림, 꼬임 수, 위상, 어두움)
 STR=[(8.2,7.5,2,0,.95),(7.4,8.5,2,TAU/3,1.05),(6.8,8.0,2,2*TAU/3,1.0),(3.1,13.5,3,1.1,.8),(2.5,15.0,2,4.0,.75),(2.0,17,1,2.2,.7)]
+# 전선: 굵은 고무 셋과 가는 신호선 셋. 결 대신 매끈한 반사
+if CABLE:STR=[(7.6,7.0,1,0,.95),(7.0,8.0,1,TAU/3,1.05),(6.2,7.6,1,2*TAU/3,1.0),(2.6,12.5,2,1.1,1.25),(2.3,13.5,1,4.0,1.2),(1.9,15,1,2.2,1.15)]
 def frame(kind,i):
     t=i/8;col=np.zeros((h,w,3),np.float32);al=np.zeros((h,w),np.float32);zb=np.full((h,w),-9e9,np.float32);glow=np.zeros((h,w),np.float32)
     c=None
@@ -29,11 +32,15 @@ def frame(kind,i):
         nz=np.sqrt(np.clip(1-q*q,0,1));lit=np.clip(-.62*q*1+.62*nz,0,1)# 빛은 왼쪽 위
         fib=.5+.5*np.sin((q*7+GR*.9+TAU*tw*X*1.0+n));tone=(.20+.95*lit**1.25)*(.72+.28*fib)*d*(.72+.28*np.clip((z+a)/(2*a),0,1))
         base=np.stack([34+88*tone,23+56*tone,22+45*tone],-1)
+        if CABLE:
+            tone=(.10+1.0*lit**2.2)*d*(.62+.38*np.clip((z+a)/(2*a),0,1))
+            base=np.stack([22+74*tone,24+78*tone,29+86*tone],-1)
         rim=np.clip((np.abs(q)-.74)/.26,0,1)**1.4;base*=(1-.82*rim)[...,None]
-        spec=np.clip(1-np.abs(q+.42)/.16,0,1)*np.clip(fib-.35,0,1)*.5;base+=np.stack([96*spec,74*spec,58*spec],-1)
+        spec=np.clip(1-np.abs(q+.42)/.16,0,1)*(.62 if CABLE else np.clip(fib-.35,0,1)*.5);base+=np.stack([96*spec,74*spec,58*spec],-1)
         # 갈라진 틈의 붉은 기운: 가닥을 따라 흐른다
         run=1.5*np.clip(np.sin(TAU*(2*X-t)+n*1.9)-.1,0,1);cr=np.clip(1-np.abs(q-.12-.2*np.sin(TAU*5*X+n))/.21,0,1)*(run*(1 if n<3 else .4)+2.2*bul)
-        base+=np.stack([215*cr,74*cr,34*cr],-1);up=ins&(z+r*nz>zb)
+        if CABLE:cr=np.clip(1-np.abs(q)/.8,0,1)*(run*(1.1 if n>=3 else 0)+(1.6 if n>=3 else .55)*bul)
+        base+=np.stack([96*cr,190*cr,205*cr] if CABLE else [215*cr,74*cr,34*cr],-1);up=ins&(z+r*nz>zb)
         zb=np.where(up,z+r*nz,zb);col[up]=base[up];al=np.maximum(al,ins*1.0);glow=np.maximum(glow,np.where(ins,cr,0))
     rgb=Image.fromarray(np.clip(col,0,255).astype(np.uint8)).resize((W,H),Image.LANCZOS);A=Image.fromarray((al*255).astype(np.uint8))
     # 먹선 한 겹

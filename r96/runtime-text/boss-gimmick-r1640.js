@@ -38,7 +38,7 @@ function sweep(t){for(let i=gone.length-1;i>=0;i--)if(t>=gone[i].end){strip([gon
 const asked=new Map();
 function ask(p){try{const r=typeof readyImage==='function'?readyImage(p):null;if(r?.image)return r.image;const n=G(()=>performance.now(),0);if(n-(asked.get(p)??-1e9)>1500){asked.set(p,n);if(typeof ensureImages==='function')Promise.resolve(ensureImages([p])).catch(()=>{});else if(typeof addImage==='function')addImage(p,'R1640 보스 기믹');}}catch(e){fail(e);}return null;}
 const artOf=row=>row&&row.art?DATA().ART?.[row.art]||null:null;
-function preload(row){ask(artOf(row).path);const tie=MUST()?.PATH;if(tie)ask(tie);if(row.verb!=='cut'&&DATA().ART.pool)ask(DATA().ART.pool.path);}
+function preload(row){ask(artOf(row).path);const tie=G(()=>MUST().pathOf(room),null);if(tie)ask(tie);if(row.verb!=='cut'&&DATA().ART.pool)ask(DATA().ART.pool.path);}
 // ── 자리 ── 영웅 둘레에서 보스·문·제단·소품과 떨어진 빈 바닥을 고른다. 화면 안, 걸어갈 수 있는 곳 먼저. 두 번째부터는 서로 떨어뜨린다.
 const off=row=>artOf(row)?.off||[0,0];
 /* R1655: 새로 꾸민 맵(사몽 R1620·본편 R1740)의 조형물은 room.props 가 아니라 제 목록에 있다. 천장에 매달린 것(up)은 자리를 막지 않는다 */
@@ -51,6 +51,7 @@ function screen(){const n=G(()=>performance.now(),0);if(n-panelsAt<1000&&n>=pane
 const covered=(l,t,r,b)=>screen().some(q=>l<q[2]+4&&r>q[0]-4&&t<q[3]+4&&b>q[1]-4);
 /* 층 이름이 크게 떠 있는 3.6초 동안 그 자리에 놓인 물건 이름은 쉰다. 둘이 겹치면 둘 다 읽기 어렵다 */
 let title=null,titleAt=-1e9;
+/* R2510: 휴대폰에서는 체력 줄 아래 안내가 물건 이름까지 말하므로, 겹치는 물건 이름은 쉰다 */let chipAt=-1e9,chip=null;function chipped(x,y,w,k){const el=G(()=>document.getElementById('r2510Must'),null);if(!el){chipAt=-1e9;return false;}const n=G(()=>performance.now(),0);if(!(n-chipAt<500&&n>=chipAt)){chipAt=n;chip=boxes([el])[0]||null;}return !!chip&&x-w/2<chip[2]&&x+w/2>chip[0]&&y-13*k<chip[3]+3&&y+4*k>chip[1];}
 function titled(x,y,w,k){const el=G(()=>document.getElementById('moodBannerR123'),null);if(!el||el.style?.opacity!=='1'){titleAt=-1e9;return false;}const n=G(()=>performance.now(),0);if(!(n-titleAt<500&&n>=titleAt)){titleAt=n;title=boxes([el])[0]||null;}return !!title&&x-w/2<title[2]&&x+w/2>title[0]&&y-13*k<title[3]&&y+9*k>title[1];}
 /* 글자 한 줄(가운데 x, 밑줄 y, 너비 w)이 위쪽 막대 뒤로 들어가면 막대 바로 아래로 내린다 */
 function under(x,y,w,k){for(const q of screen())if(q[1]<H*.2&&q[2]-q[0]>W*.25&&x-w/2<q[2]&&x+w/2>q[0]&&y-13*k<q[3]+10)y=q[3]+10+13*k;return y;}
@@ -76,7 +77,7 @@ function spawn(t){const a=act,at=place(a.row,a.e);if(!at.length){/* 둘 자리�
  a.spots=at.map((q,i)=>{const s={i,x:q.x,y:q.y,ox,oy,need,hits:0,born:t,hitAt:-9,broke:null,end:Infinity,room:a.room,row:a.row,flip:!!(art.flip&&i%2)};
   s.prop={id:'r1640:'+a.room.id+':'+a.stage+':'+i,x:q.x+ox,y:q.y+oy,path:art.path,height:60,name:a.row.label,label:a.row.label,solid:false,visible:true,enabled:true,interactive:false,autoTargetEligible6:false,r80PresentationOnly:true,r1640:s};a.room.props.push(s.prop);return s;});
  a.phase='live';a.left=a.spots.length;a.n=0;a.lookAt=t+RULE.look;a.until=t+(G(()=>MUST().ruleOf(a).every,0)||RULE.life);a.e.r1640Quiet=Math.max(+a.e.r1640Quiet||0,t+RULE.quiet);stats.started++;snd('swMetal');
- if(!cinema()&&a.stage===1)G(()=>toast(name(a.row)+(G(()=>MUST().ruleOf(a),null)?' · 풀기 전에는 보스가 단단하다':' · 성공하면 빈틈이 열린다')));emit('start',{e:a.e,row:a.row,stage:a.stage,spots:a.spots.map(s=>({x:s.x,y:s.y}))});}
+ const ruled=G(()=>MUST().ruleOf(a),null);if(!cinema()&&a.stage===1&&!(ruled&&taught))G(()=>toast(name(a.row)+(ruled?' · 풀기 전에는 보스가 단단하다':' · 성공하면 빈틈이 열린다')));if(ruled)taught=true;/* 아래쪽 알림은 첫 기믹에서만. 그 뒤로는 체력 줄 안내가 말한다 */emit('start',{e:a.e,row:a.row,stage:a.stage,spots:a.spots.map(s=>({x:s.x,y:s.y}))});}
 function retry(a,t){const b=rec(a.e);if(++b.tries<RULE.tries){b.fired=a.stage-1;b.wait=t+RULE.retry;b.owe=a.stage;}}/* owe: 상처가 아물어(R2510) 체력이 경계 위로 돌아가도 아직 못 푼 단계는 그대로 남는다 */
 function leave(a,t,sec){for(const s of a.spots){s.end=t+sec;gone.push(s);}act=null;aim=null;shots.length=0;NAV()?.clear?.(OWNER);}
 function solve(forced){const a=act;if(!a||a.phase!=='live')return false;const t=T();if(a.dream)return cleared(a,t,true);for(const s of a.spots)if(s.broke==null)s.broke=t;leave(a,t,RULE.leave);stats.solved++;if(forced)stats.forced++;const b=rec(a.e);b.wait=t+RULE.hold+1;b.tries=0;
@@ -85,7 +86,7 @@ function solve(forced){const a=act;if(!a||a.phase!=='live')return false;const t=
 const near=c=>(G(()=>room.enemies,[])||[]).filter(q=>alive(q)&&gap(q,c)<=RULE.crowd).sort((a,b)=>gap(a,c)-gap(b,c)).slice(0,RULE.pack);
 function miss(t){const a=act;for(const s of a.spots)if(s.broke==null)s.fade=t;stats.missed++;retry(a,t);leave(a,t,RULE.fade);emit('miss',{e:a.e,row:a.row,stage:a.stage});}
 /* R2510: 벌이 온 순간을 알린다({n 몇 번째, kind 무엇}). 벌이 없는 곳에서는 부르지 않는다 */
-function pulse(a){if(a.n>0&&a.n!==a.told){a.told=a.n;snd('swMetal');emit('pulse',{e:a.e,row:a.row,stage:a.stage,n:a.n,kind:G(()=>MUST().kindOf(a.room.layer==='DREAM'?a.room.samongR103.zone:a.room.id),null)});}}
+let taught=false;function pulse(a){if(a.n>0&&a.n!==a.told){a.told=a.n;snd('swMetal');emit('pulse',{e:a.e,row:a.row,stage:a.stage,n:a.n,kind:G(()=>MUST().kindOf(a.room.layer==='DREAM'?a.room.samongR103.zone:a.room.id),null)});}}
 /* R2510: 물건이 풀 때까지 남으므로, 문이 닫히거나 싸움이 멀리 옮겨 가 닿을 수 없게 되면 남은 것을 갈 수 있는 자리로 옮긴다. 둘 자리가 없으면 치우고 곧 다시 찾는다 */
 function check(a,t){const p=player;if(gap(a.e,p)>RULE.sight||!(p.hp>0))return true;const lost=a.spots.filter(s=>{if(s.broke!=null)return false;if(gap(s,p)<=RULE.near)return false;if(gap(s,p)>RULE.reach)return true;const w=G(()=>findPath(p,{x:s.x,y:s.y},room,.29),[]);return !w?.length||gap(w[w.length-1],s)>.9;});if(!lost.length)return true;
  const at=place({...a.row,n:lost.length},a.e).filter(q=>!a.spots.some(s=>s.broke==null&&!lost.includes(s)&&gap(s,q)<1.6));NAV()?.clear?.(OWNER);a.goal=null;G(()=>MUST().moved(),null);
@@ -235,7 +236,7 @@ function clear(x,y,w,k){const e=act?.e,line=alive(e)?nameLine(e):null;if(line===
 /* 단상 위에 선 물건의 이름은 엔진이 단상에 쓰는 'C · 기억 표식' 과 같은 자리다. 먼저 그려진 그 안내가 이름과 겹치면 쉰다 */
 const HINT=/ · (?:기억의 전투|기억 표식|복원한 기억)$/;
 function hush(x,y,w,k){const C=ctx.commands;if(!Array.isArray(C))return;for(const c of C)if(c?.kind==='text'&&Array.isArray(c.point)&&HINT.test(c.text||'')&&Math.abs(c.point[0]-x)<w/2+c.text.length*4+6&&Math.abs(c.point[1]-y)<16*k)c.style={...c.style,globalAlpha:0};}
-function text(s,x,y){const row=s.row,k=clamp(zoom,.8,1.3);ctx.save();try{ctx.font='800 '+Math.round(15*k)+'px "Nanum Myeongjo","Malgun Gothic",serif';ctx.textAlign='center';ctx.fillStyle='#f6dc98';ctx.shadowColor='#000';ctx.shadowBlur=5;const wide=ctx.measureText(name(row)).width;y=under(x,clear(x,y,wide,k),wide,k);if(!titled(x,y,wide,k)){hush(x,y,wide,k);ctx.fillText(name(row),x,y);}ctx.shadowBlur=0;
+function text(s,x,y){const row=s.row,k=clamp(zoom,.8,1.3);ctx.save();try{ctx.font='800 '+Math.round(15*k)+'px "Nanum Myeongjo","Malgun Gothic",serif';ctx.textAlign='center';ctx.fillStyle='#f6dc98';ctx.shadowColor='#000';ctx.shadowBlur=5;const wide=ctx.measureText(name(row)).width;y=under(x,clear(x,y,wide,k),wide,k);if(!titled(x,y,wide,k)&&!chipped(x,y,wide,k)){hush(x,y,wide,k);ctx.fillText(name(row),x,y);}ctx.shadowBlur=0;
   const v=row.verb==='stand'?(act?.held||0)/RULE.stand:s.hits/s.need;if(row.verb!=='step'&&v>0){const w=44*k,h=3*k;ctx.fillStyle='rgba(8,10,14,.8)';ctx.fillRect(x-w/2-1,y+5*k-1,w+2,h+2);ctx.fillStyle='#f3dfa8';ctx.fillRect(x-w/2,y+5*k,w*clamp(v,0,1),h);}}finally{ctx.restore();}}
 /* R1655: 3D 기록기는 물건 그림(bodyPath)을 발 자리에 똑바로 세우고 바닥과 앞뒤를 견준다 → 발 줄 아래쪽(받침 앞쪽·앞쪽 말뚝·바닥 무늬의 아래 절반)이 바닥 속으로 들어가 반듯하게 잘렸다.
    방금 그린 명령을 발 줄에서 둘로 나눠 아래쪽만 바닥에 눕힌다. 화면 자리·크기·투명도는 그대로다.

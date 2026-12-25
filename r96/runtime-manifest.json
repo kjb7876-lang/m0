@@ -45583,6 +45583,11 @@
       "sha256": "c443e41269c45507125e28dd7807eb181ead259aada0a4864f7ead3ddcaf40ea"
     },
     {
+      "path": "assets/r2510/tether-cable.webp",
+      "bytes": 88214,
+      "sha256": "b745de0657165cc557e3fb1a35313b50ec0d78a9863672cfe3fc7feaf87ec83f"
+    },
+    {
       "path": "assets/r2510/tether.webp",
       "bytes": 108896,
       "sha256": "53a1a2a2d14949b82b61c6f73966ba3a9fbf4c581d05be4ab0820603f82f3bf5"
@@ -95669,8 +95674,8 @@
     },
     {
       "path": "boss-gimmick-r1640.js",
-      "bytes": 52092,
-      "sha256": "aab5f3113c6dbf27a79f2899b8736bbba79682f80384b5a5f572eced360adecf"
+      "bytes": 52750,
+      "sha256": "02e8561e9b3ef629a4071d863e560baf288448349f46d0fcb007775c46298ca8"
     },
     {
       "path": "boss-identity-r1346.js",
@@ -95734,8 +95739,8 @@
     },
     {
       "path": "boss-stage-r1641.js",
-      "bytes": 30889,
-      "sha256": "3112032e7c506033cba7b42ee922276754ba7eab702fb6f68273c28cbef04897"
+      "bytes": 31215,
+      "sha256": "a65929d4d0fbc2ee3f1e6d4304417a6f8350465aa9d9da755c533ac4d6308470"
     },
     {
       "path": "boss-unique-r1358.js",
@@ -97039,8 +97044,8 @@
     },
     {
       "path": "gimmick-must-r2510.js",
-      "bytes": 14158,
-      "sha256": "b15ccfe200603330fe75e94e788f142c96d5980b399b7c1b75282188429ce075"
+      "bytes": 15504,
+      "sha256": "323b4a061230ce03d34cc5bac4522daf46739f836af2c3e4fcd1f2b86f59eb87"
     },
     {
       "path": "gimmick-nav-r1670.js",
@@ -99913,8 +99918,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 19982,
-  "totalBytes": 2816573900,
+  "fileCount": 19983,
+  "totalBytes": 2816664444,
   "webHTMLSha256": "35e86da968aebb8f23720c86e710c902628feeadc01f41e8fc9a365a43afa407",
   "largest": [
     {

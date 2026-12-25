@@ -61,6 +61,12 @@ T('결과: 난이도마다 풀 때와 안 풀 때',()=>{/* 이 세계의 숫자�
  for(const k of ['ward','mend','rage']){const z=kindZone(k),r=TIER.map(t=>[go(t,true,z),go(t,false,z)]);console.log('  '+k,JSON.stringify(TIER.map((t,i)=>t+' '+r[i].map(v=>v===Infinity?'못 깸':v.toFixed(0)+'초').join('/'))));
   ok(k+' 제때 풀면 어느 난이도에서도 1분 안에',r.every(v=>v[0]<60),r);ok(k+' 쉬움은 안 풀어도 깨진다(1.6배 안)',r[0][1]<r[0][0]*1.6,r[0]);ok(k+' 보통은 안 풀면 1.3배 넘게 걸리지만 깨진다',r[1][1]>r[1][0]*1.3&&r[1][1]<300,r[1]);ok(k+' 어려움은 안 풀면 5분 안에 못 깬다',r[2][1]===Infinity,r[2]);ok(k+' 악몽은 안 풀면 5분 안에 못 깬다',r[3][1]===Infinity,r[3]);}});
 
+T('벌 글자(1차 심사)',()=>{const x=fight('hard',{zone:kindZone('mend')});ok('벌이 오기 전에는 머리 위 글자가 없다',M(x).sign()===null);untilPulse(x,1);const q=M(x).sign();ok('벌이 오면 보스 머리 위에 띄울 글자',q&&q.e===x.e&&/아문다 \+8%/.test(q.text),q);x.run(2,x.keep);ok('잠깐 뒤 사라진다',M(x).sign()===null);untilPulse(x,2);ok('다음 벌에 다시',!!M(x).sign());x.g.finish();x.run(.05,x.keep);ok('풀면 바로 지운다(빈틈과 겹치지 않는다)',M(x).sign()===null);
+ const y=fight('normal');took(y);const s1=M(y).sign();ok('물건이 나온 뒤 처음 때리면 한 번 단단하다',s1&&/단단하다/.test(s1.text),s1);y.run(2,y.keep);took(y);ok('같은 물건에서는 되풀이하지 않는다',M(y).sign()===null);
+ const st=C('boss-stage-r1641.js');ok('무대가 그 글자를 빈틈 다음 차례로 그린다',/MUST_R2510__\.sign/.test(st)&&st.indexOf("'빈틈',left/all")<st.indexOf('MUST_R2510__.sign'));});
+
+T('줄의 재질',()=>{const pic=z=>{const x=fight('hard',{zone:z});x.run(1,x.keep);x.E.draw();return x.E.drawn.map(d=>d.img||d.art||'').filter(v=>/r2510/.test(String(v)));};const D=kindZone;const a=pic('dist00'),b=pic('u206');ok('뿌리·살이 있는 곳은 힘줄',a.length>0&&a.every(v=>/tether\.webp/.test(v)),a);ok('기계가 나오는 곳은 검은 전선',b.length>0&&b.every(v=>/tether-cable\.webp/.test(v)),b);});
+
 T('무한의 탑: 불려 나온 몹(R2511)',()=>{/* 탑 보스는 체력 75·50·25% 에서 몹을 부른다(R1489). 그 몹이 살아 있는 동안 보스가 단단하고, 다 쓰러뜨리면 빈틈 */
  const tower=(floor,o={})=>{const x=world({zone:'last303',win:{__STORYWORLD_TOWER_R1431__:{state:()=>({floor})}},...o});x.e=x.E.mk('last303-boss',18,15,{cd:99});x.e.towerR1431=true;x.E.hit(x.e,1);x.run(.1,x.keep);x.add=()=>{const q=x.E.mk('add',19,16,{boss:false,cd:99});q.towerR1431=false;q.towerAddR1489=true;return q;};return x;};
  const x=tower(12);ok('부르기 전에는 그대로',near(took(x),10),took(x));const a=x.add(),b=x.add();x.run(.1,x.keep);const k=took(x)/10;ok('몹이 살아 있으면 단단하다('+k.toFixed(2)+')',k<=.4&&k>0,k);ok('불려 나온 몹이 받는 피해는 그대로',near(took(x,10,a),10));
