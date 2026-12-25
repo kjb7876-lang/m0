@@ -1,7 +1,7 @@
 // R905 CPU check — 보스 앞 집결 구간 나눠 생성(사용자 2026-11-12 "스토리모드 적들 몰리는 보스앞구간 한번에 다 생성하지말고 절반씩나눠서 두번생성해"
 //  → "꼭 두번말고 2-6번 사이에서 너가 변칙도 주면서 적용해줘 스토리모드 모든맵 서사에 맞추면 더 좋고").
 //  고치기 전(main dcde9f1 헤드리스 전수): 중앙 전투실에 들어서면 R78 rally() 가 살아 있는 필드 적 전부(지역마다 33~52마리)를 한 번에 집결 자리로 옮겨 깨운다.
-//  고친 뒤 기대: 지역마다 정한 2~6묶음으로 나눠 차례로 깨운다. 총 적 수·처치 목표·체력은 그대로, 멈춤 없음, 영화 모드·맘몬 금고는 그대로.
+//  고친 뒤 기대: 지역마다 정한 2~6묶음으로 나눠 차례로 깨운다. 총 적 수·처치 목표·체력은 그대로, 멈춤 없음, 영화 모드는 그대로(맘몬 금고는 R2181 부터 나눈다).
 'use strict';const fs=require('fs'),path=require('path'),vm=require('vm');
 const R=path.join(__dirname,'..','..'),C=f=>fs.readFileSync(path.join(R,'client-source',f),'utf8'),RT=f=>fs.readFileSync(path.join(R,'runtime-text',f),'utf8'),ROOT=f=>fs.readFileSync(path.join(R,'..',f),'utf8');
 let bad=0,n=0;const ok=(m,c)=>{n++;if(!c){bad++;console.log('FAIL',m);}else console.log('ok  ',m);};
@@ -34,7 +34,7 @@ const kill=e=>{e.hp=0;e.spawnState='dead';e.deadRecorded=true;};
 // ── 1) 전 지역 계획: 2~6묶음, 변칙, 총수 보존 ──
 {const E=env(),ns=new Map(),shapes=new Set(),uneven=[],bads=[];let det=true,table=0;
  for(const [zone,total,champ] of CEN){const rows=mobs(zone,total,champ),p=E.M.plan(zone,rows,{player:{x:16,y:33},anchor:{x:16,y:33},route:1});
-  if(zone==='ep1b06'){ok('맘몬의 금고(ep1b06)는 손대지 않는다 — 한 묶음 그대로',p.waves.length===1&&p.waves[0].length===total);continue;}
+  if(zone==='ep1b06')ok('맘몬의 금고(ep1b06)도 나눈다 — 다섯 묶음',p.waves.length===5);/* R2181: 사용자 2026-12-24 '맘몬맵등 손대지말라고한명령 다 제거' */
   const flat=p.waves.flat(),sz=p.waves.map(w=>w.length);
   if(p.waves.length<2||p.waves.length>6)bads.push(zone+' n='+p.waves.length);
   if(flat.length!==total||new Set(flat).size!==total||!rows.every(e=>flat.includes(e)))bads.push(zone+' 총수/중복');
@@ -42,12 +42,12 @@ const kill=e=>{e.hp=0;e.spawnState='dead';e.deadRecorded=true;};
   if(Math.max(...sz)>Math.ceil(total*.55)+champ)bads.push(zone+' 한 묶음이 절반(55%)+중간보스보다 큼 '+sz);
   ns.set(p.waves.length,(ns.get(p.waves.length)||0)+1);shapes.add(p.style.shape+'/'+p.style.order+'/'+p.style.champ);if(new Set(sz).size>1)uneven.push(zone);if(p.style.table)table++;
   const q=E.M.plan(zone,mobs(zone,total,champ),{player:{x:16,y:33},anchor:{x:16,y:33},route:1});if(JSON.stringify(q.waves.map(w=>w.map(e=>e.id)))!==JSON.stringify(p.waves.map(w=>w.map(e=>e.id))))det=false;}
- ok(`집결 지역 ${CEN.length}곳(맘몬 제외 ${CEN.length-1}) 모두 2~6묶음·총수 보존·묶음 ≥2·한 묶음 ≤55% (${bads.slice(0,4).join('; ')||'위반 없음'})`,CEN.length===48&&bads.length===0);
+ ok(`집결 지역 ${CEN.length}곳 모두 2~6묶음·총수 보존·묶음 ≥2·한 묶음 ≤55% (${bads.slice(0,4).join('; ')||'위반 없음'})`,CEN.length===48&&bads.length===0);
  ok(`묶음 수가 지역마다 다르다 — 2,3,4,5,6 이 모두 쓰임 (${[...ns].sort().map(a=>a.join('×')).join(' ')})`,[2,3,4,5,6].every(k=>ns.get(k)>=3));
  ok(`변칙: 묶음 모양·차례·중간보스 자리 조합 ≥ 10가지 (${shapes.size}), 묶음 크기가 고르지 않은 지역 ≥ 24곳 (${uneven.length})`,shapes.size>=10&&uneven.length>=24);
  ok('같은 입력이면 같은 계획(다시 불러와도 같음)',det);
- ok(`집결 지역 47곳 모두 지역별 표에 있다(서사 맞춤, 표 없는 기본값 0곳) — ${table}`,table===47);
- const adj=CEN.filter(([z])=>z!=='ep1b06').map(([z,t,c])=>E.M.plan(z,mobs(z,t,c),{player:{x:16,y:33},anchor:{x:16,y:33},route:1}).waves.length);let same=0;for(let i=1;i<adj.length;i++)if(adj[i]===adj[i-1])same++;
+ ok(`집결 지역 48곳 모두 지역별 표에 있다(서사 맞춤, 표 없는 기본값 0곳) — ${table}`,table===48);
+ const adj=CEN.map(([z,t,c])=>E.M.plan(z,mobs(z,t,c),{player:{x:16,y:33},anchor:{x:16,y:33},route:1}).waves.length);let same=0;for(let i=1;i<adj.length;i++)if(adj[i]===adj[i-1])same++;
  ok(`이어지는 지역끼리 묶음 수가 같은 경우 ≤ 6 (${same})`,same<=6);
 }
 // ── 2) 경계값 ──
@@ -82,7 +82,7 @@ for(const [zone,total,champ] of [['dist02',52,4],['last303',44,1],['kair01',36,1
 {const {E}=start('dist01',44,3,{cinema:true});ok('영화 모드: 나누지 않는다(전부 깨어 있음)',active(E.room)===44&&hidden(E.room)===0);}
 {const {E}=start('dist01',44,3,{store:{'storyworld.r905.rallyWaves':'{"on":false}'}});ok('끄기 스위치: 나누지 않는다',active(E.room)===44);}
 {const {E}=start('dist01',44,3,{ctl:false});ok('R78 관리 지역이 아니면(협동·특수 지역) 나누지 않는다',active(E.room)===44);}
-{const {E}=start('ep1b06',44,3);ok('맘몬의 금고: 집결 때도 전부 한 번에',active(E.room)===44);}
+{const {E}=start('ep1b06',44,3);ok('맘몬의 금고: 집결 때 첫 묶음만 깨어 있다',active(E.room)>=2&&active(E.room)<44&&hidden(E.room)===44-active(E.room));/* R2181: 사용자 2026-12-24 '맘몬맵등 손대지말라고한명령 다 제거' */}
 {const {E,rows}=start('dist01',44,3);E.M.set(false);ok('도중에 끄면 숨긴 적을 모두 바로 깨운다',active(E.room)===44&&rows.every(e=>!E.M.held(e)));}
 // ── 6) 회귀: 단계가 rally 가 아니게 되면(불러오기·완료) 숨긴 적을 남기지 않는다 ──
 {const {E}=start('dist03',52,4);E.phase='door';run(E,2);ok('단계가 바뀌면 2초 안에 숨긴 적 0',hidden(E.room)===0);}

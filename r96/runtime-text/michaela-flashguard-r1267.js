@@ -111,7 +111,11 @@ function guardFrame(frame,VA,VW,VH){if(!(VW>0&&VH>0)){VW=Math.sqrt(VA*16/9);VH=V
 function viewDims(r,frame){try{const v=frame&&frame.viewport;if(v&&v.width>0&&v.height>0&&fin(v.width)&&fin(v.height))return [v.width,v.height];}catch(_){}
  let d=1;try{const v=frame&&frame.viewport;d=v&&v.dpr>0&&fin(v.dpr)?v.dpr:(fin(window.devicePixelRatio)&&window.devicePixelRatio>0?window.devicePixelRatio:1);}catch(_){}
  try{const el=r?.renderer?.domElement;if(el?.width>0&&el?.height>0)return [el.width/d,el.height/d];}catch(_){}try{if(typeof canvas!=='undefined'&&canvas?.width>0)return [canvas.width/d,canvas.height/d];}catch(_){}return [960,540];}
-function before(r,frame){try{prefs();if(!guardOn&&!genOn)return;if(!guardHero()){own.clear();allPrev=0;tileOut.fill(0);resetTiles();return;}
+// R2180: 무한생존에 배치한 미카엘라(명령의 r720Hero)의 기둥. 위 조율은 조종 영웅만 보아 배치 기둥은 가운데가 몹 머리를 하얗게 덮었다 → 몸통 ×.7, 빛줄기 ×.8.
+//  조종 영웅용 기울기 제한까지 걸면 투명도 .03 으로 사라지므로(헤드리스 실측) 여기서는 밝기만 낮춘다. 뒤에서 최대 투명도 .666(R1475)으로 자르므로 먼저 그 값으로 자른 뒤 곱한다(안 그러면 가장 밝은 순간엔 그대로였다).
+//  render 감싸개가 여러 겹이고 겹마다 목록을 새로 만들어 넘기므로(실측 3번), 목록이 아니라 명령에 표시를 남겨 한 번만 낮춘다.
+function placedPillar(cm){if(!Array.isArray(cm))return;for(const c of cm){if(c?.r720Hero!==HERO||c.r2180Dim||!c.style||!fin(c.style.globalAlpha))continue;const id=String(c.owner?.id||'');if(/^r563:pillar:/.test(id)){c.r2180Dim=true;c.style.globalAlpha=Math.min(.666,c.style.globalAlpha)*(/:sheet$/.test(id)?.7:.8);}}}
+function before(r,frame){try{prefs();if(!guardOn&&!genOn)return;if(!guardHero()){own.clear();allPrev=0;tileOut.fill(0);resetTiles();if(genOn)placedPillar(frame?.commands);return;}
  /* 엔진은 frame 객체를 다시 쓰므로 명령 배열(프레임마다 새로 만듦)로 한 번만 처리 */const cm=frame&&frame.commands;if(!Array.isArray(cm)||done.has(cm))return;done.add(cm);
  if(guardOn){const d=viewDims(r,frame);guardFrame(frame,d[0]*d[1],d[0],d[1]);}else if(genOn&&Array.isArray(frame?.commands)){for(const c of frame.commands){const id=String(c?.r1267Id||c?.owner?.id||'');if(c?.style&&fin(c.style.globalAlpha)){const k=tune(id);if(k!==1){c.style.globalAlpha*=k;stats.tuned++;}reshapeBeam(c,id);}}}}catch(e){fail(e);}}
 // R1344: render 감싸개끼리 서로 표식을 가려 번갈아 끝없이 감싸 오래 플레이하면 'Maximum call stack size exceeded'(사용자 11-26 탐식의 주방) → 안쪽 감싸개의 표식(/^_*(r\d|sinRoom)/)을 새 감싸개에 옮겨 담는다(R1290 방식).

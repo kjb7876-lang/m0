@@ -75,6 +75,13 @@ def ep1a11():
     done(s,[g1('va_faces',2.0,.36,VI),g1('va_bed'),g1('va_pew'),g1('va_wing'),g1('va_bible',1.8,.38,GD)],[g1('va_bed'),g1('va_pew'),g1('va_wing'),g1('va_faces',2.0,.36,VI)],n=6)
     # 창은 안쪽(집결지)에 가까울수록 켜져 있다
     on=0;P=z.d['props'];W=sorted([p for p in P if p[0]=='va_win'],key=lambda p:math.hypot(p[1]-16,p[2]-33));n=max(1,round(len(W)*.6))
+    for p in W:   # 창은 벽에 건다(홀로 선 벽 조각이 아니라 창틀 하나)
+        o=dict(p[3]) if len(p)>3 else {};o['up']=24;w,v=(1,2) if o.get('flip') else (2,1);p[w]=round(math.floor(p[w]+.2)+.14,2);p[v]=round(1.125+2.25*round((p[v]-1.125)/2.25),2);p[:]=[*p[:3],o]   # 벽 그림의 창 자리에 맞춘다
+    def hung(p):   # 창 뒤는 벽, 앞은 바닥이라야 한다(벽 끝에 반만 걸치지 않게)
+        f=len(p)>3 and p[3].get('flip');i=math.floor(p[1] if f else p[2]);v=p[2] if f else p[1]
+        return all((s.cell[j,i] and not s.cell[j,i-1]) if f else (s.cell[i,j] and not s.cell[i-1,j]) for j in(int(v-.66),int(v+.66)))
+    P[:]=[p for p in P if p[0]!='va_win' or hung(p)]
+    seen=set();P[:]=[p for p in P if p[0]!='va_win' or not((p[1],p[2]) in seen or seen.add((p[1],p[2])))];W=sorted([p for p in W if any(p is q for q in P)],key=lambda p:math.hypot(p[1]-16,p[2]-33));n=max(1,round(len(W)*.6))
     for i,p in enumerate(W):
         o=dict(p[3]) if len(p)>3 else {};x,y=p[1:3]
         if i<n:
@@ -103,7 +110,7 @@ def ep1a09b():
     s=wide('ep1a09b','p1c',113,dict(vc_seal=1,vc_tree=4,vc_std=32,vc_arms=26,vc_angel=3,vc_col=26,vc_lamp=30,vc_erase=16,vc_sword=14),0x4c4636,[1.08,1.0,.72],1.55,1.45,any=1,far={'vc_tree':16,'vc_angel':18,'vc_erase':6,'vc_sword':7,'vc_arms':4.4,'vc_std':2.6});z=s.z;z.d['hide']=['r317:'];z.d['filter']='saturate(1.35) brightness(.80)'
     emb(s,'p1-seal',64.0,38.4,6.6,GD,.22);emb(s,'p1-seal',16.0,12.6,5.0,GD,.18);emb(s,'p1-seal',87.6,54.0,5.0,GD,.10)
     pick(s,58.6,30.0,[('vc_seal',0,0),glow_pt(4.0,.48,GD,0)],4)
-    roots(s,'p1-runner',s.gate(),[(88.0,57.5),(43.5,97.0),(68.0,97.0),(10.0,94.0),(48.0,8.5)],2.9,near=2.6)
+    roots(s,'p1-runner',s.gate(),[(88.0,57.5),(43.5,97.0),(68.0,97.0),(10.0,94.0),(48.0,8.5)],2.9,near=2.6);rim(s,'p1-runner',87.6,54.0,5.0)
     for x,y in((12.6,46.0),(36.0,62.4),(84.6,8.6),(76.0,95.0)):put_(s,'vc_tree',x,y,4)
     scat(s,{'p1-sil-a':[(60.0,55.6,2.0),(70.0,72.0,2.0),(48.0,79.0,2.0),(21.6,71.0,2.0),(16.6,49.6,2.0),(37.6,37.0,2.0),(60.0,12.6,2.0),(86.0,34.0,2.0),(72.6,30.6,1.9)],'p1-sil-b':[(66.6,63.0,2.0),(39.0,83.6,1.9),(28.6,75.6,2.0),(10.0,53.0,1.9),(45.6,30.0,2.0),(48.6,16.0,2.0),(80.0,17.0,1.9),(73.0,90.0,2.0),(14.0,95.0,2.0),(58.0,43.6,1.9)],'p1-rootc':[(38.0,59.6,2.4),(14.6,43.6,2.2),(82.6,5.4,2.0),(78.0,98.4,2.2),(56.6,87.6,2.0)]})
     put_(s,'vc_angel',52.0,58.6,4,2.6,.38,WH);put_(s,'vc_angel',24.0,30.0,4,2.6,.38,WH);put_(s,'vc_angel',72.4,8.6,4,2.6,.38,WH)
@@ -124,7 +131,7 @@ def ep1a09():
     return done(s,[g1('vd_cart'),g1('vd_screen'),g1('vd_drawer'),g1('vd_cab',*MTg)],[g1('vd_cart'),g1('vd_drawer'),g1('vd_fridge',2.0,.40,MT)],n=6)
 # ── 피로 물든 병원: 같은 복도가 번갈아 두 곳으로 보인다. 왼쪽은 붉은 어둠, 오른쪽은 흰 병동 ───────────────
 def ep1a08():
-    s=wide('ep1a08','p1e',115,dict(ve_bed=1,ve_two=24,ve_coat=14,ve_fluo=26,ve_write=14,ve_mon=22,ve_desk=3,ve_armor=7,ve_curt=22,h_cart=9,h_iv=16,h_bench=16,h_wheelchair=8),0x3a3f44,[.95,1.0,1.14],1.60,1.50,any=1,keep=['hospital-b3-frame'],far={'ve_coat':8,'ve_desk':20,'ve_armor':14,'ve_write':6,'ve_fluo':5,'h_wheelchair':10,'h_cart':8});z=s.z
+    s=wide('ep1a08','p1e',115,dict(ve_bed=1,ve_two=8,ve_coat=14,ve_fluo=26,ve_write=14,ve_mon=22,ve_desk=3,ve_armor=7,ve_curt=22,h_cart=9,h_iv=16,h_bench=16,h_wheelchair=8),0x3a3f44,[.95,1.0,1.14],2.9,2.9,any=1,split={'x':43,'soft':6,'a':[.82,.41,.39],'b':[1,1,1]},keep=['hospital-b3-frame'],far={'ve_two':12,'ve_coat':8,'ve_desk':20,'ve_armor':14,'ve_write':6,'ve_fluo':5,'h_wheelchair':10,'h_cart':8});z=s.z
     for x,y,r in((43.0,46.0,5.6),(43.0,80.0,5.6),(43.4,101.0,4.6)):emb(s,'p1-dual',x,y,r,MN,.10)
     # 심전도 줄: 침대에서 깨어난 자리부터 복도를 돌아 끝 방까지 한 줄로 이어진다
     for P in([(43,107.6),(43,96),(43,86)],[(7,80),(20,80),(34,80)],[(52,80),(66,80),(79,80)],[(43,74),(43,62),(43,52)],[(12,46.4),(24,46.4),(35,46.4)],[(51,46.4),(64,46.4),(78,46.4)],[(12,25),(26,25),(42,25),(58,25),(76,25)],[(5,30),(5,50),(5,74)],[(83.4,48),(83.4,62),(83.4,78)]):path(s,'p1-ecg',P,2.0,fade=3,glow='p1-ecg-glow',gc=MT)
@@ -132,7 +139,7 @@ def ep1a08():
     for x,y in((22,33.6),(62,33.6),(20,74.6),(62,74.6)):put_(s,'ve_desk',x,y,4,2.2,.34,WH)
     for x,y in((16.0,10.0),(56.4,60.0),(74.0,12.0),(24.0,60.0),(70.0,97.0),(15.6,97.0)):put_(s,'ve_armor',x,y,3.4,2.0,.34,GD)
     scat(s,{'p1-after':[(38.6,13.0,2.2),(58.0,13.0,2.2),(16.0,60.4,2.2),(58.6,60.4,2.2),(26.0,70.0,2.0),(74.0,60.0,2.0),(20.6,38.6,2.2),(56.0,40.0,2.2),(75.6,34.0,2.0),(17.0,92.0,2.0),(56.6,96.0,2.0),(72.4,12.0,2.0)]})
-    WL=(0,2.2,.44,WH);tw=mo('two','ve_two','h_iv');tm=mo('tm','ve_mon','ve_two',L=[(0,1.7,.34,MT)]);cu=mo('cu','ve_curt','ve_mon',L=[(1,1.7,.34,MT)]);fl=mo('fl','ve_fluo',L=[WL]);wr=mo('wr','ve_write');co=mo('co','ve_coat');be=mo('be','h_bench');ca=mo('ca','h_cart','h_iv');wc=mo('wc','h_wheelchair')
+    WL=(0,2.2,.44,WH);tw=mo('two','ve_two','h_iv');tm=mo('tm','ve_mon','h_iv',L=[(0,1.7,.34,MT)]);cu=mo('cu','ve_curt','ve_mon',L=[(1,1.7,.34,MT)]);fl=mo('fl','ve_fluo',L=[WL]);wr=mo('wr','ve_write');co=mo('co','ve_coat');be=mo('be','h_bench');ca=mo('ca','h_cart','h_iv');wc=mo('wc','h_wheelchair')
     halls(s,[tw,tm,cu,fl,wr,co,ca],[fl,be,wr,wc],cov=.50,cap=5);fill(s,(8,28,80,80),[tw,tm,cu,fl,wr,co,ca],.36,18);fill(s,(8,86,76,112),[tw,cu,fl,wr,be],.36,8);fill(s,(1,20,9,112),[fl,be,wc],.30,6);fill(s,(78,36,87,92),[fl,be,wc],.30,5)
     done(s,[g1('ve_curt'),g1('h_bench'),g1('ve_fluo',2.2,.44,WH),g1('ve_coat')],[g1('h_iv'),g1('ve_fluo',2.2,.44,WH),g1('h_wheelchair')],n=8)
     # 왼쪽 절반(악마의 궁전으로 보이는 쪽)은 붉게 가라앉힌다
@@ -171,7 +178,7 @@ def dist05():
 # ── 시체들이 되살아난 밤: 흙언덕이 아니라 시체가 쌓인 자리. 부서진 갑옷마다 같은 문양 ───────────────────
 def dist04():
     s=look1('dist04','p1h',118,dict(vh_hill=2,vh_hands=20,vh_armor=11,vh_grave=30,vh_flag=11,vh_sword=22,vh_coffin=10,vh_lamp=16,vh_fence=22),0x35404a,[.72,1.04,1.42],1.2,1.2,F=Land,far={'vh_hill':20,'vh_armor':8,'vh_flag':9,'vh_coffin':8,'vh_lamp':6,'vh_hands':4});z=s.z
-    ground(s,'p1-g-grave');road(s,'p1-road-grave',s.gate(),[(88.0,57.5),(38.5,95.0),(9.5,78.0),(88.5,8.0),(38.0,8.5)],w=2.6)
+    ground(s,'p1-g-grave');road(s,'p1-road-grave',s.gate(),[(88.0,57.5),(38.5,95.0),(9.5,78.0),(88.5,8.0),(38.0,8.5)],w=2.6,fade=.9)
     emb(s,'p1-crest',38.6,73.0,4.8,MN,.20);emb(s,'p1-crest',16.0,12.6,4.6,MN,.18)
     pick(s,38.4,68.0,[('vh_hill',0,0),glow_pt(3.4,.34,MN,0)],4.5);put_(s,'vh_hill',88.0,50.4,4,3.0,.30,MN)
     scat(s,{'p1-rise-a':[(84.0,56.6,1.6),(65.6,52.0,1.6),(48.0,54.6,1.5),(33.6,53.6,1.5),(14.6,62.0,1.6),(9.0,74.6,1.6),(20.0,89.6,1.5),(56.6,87.0,1.6),(67.6,77.0,1.6),(39.6,10.0,1.6),(86.6,30.0,1.6)],'p1-rise-b':[(91.6,53.0,1.6),(69.6,48.6,1.5),(26.6,52.6,1.5),(12.6,50.0,1.5),(14.0,79.6,1.6),(45.0,95.6,1.5),(62.6,72.6,1.5),(42.0,31.0,1.6),(86.4,12.0,1.6),(62.0,8.0,1.5),(9.0,33.0,1.6)]})
@@ -199,7 +206,7 @@ def dist03():
 # ── 늪지대의 뿔악마: 물이 가라앉으면 하늘이 비치고, 물결이 일면 얼굴이 떠오른다. 북쪽 화살표 ─────────────────
 def dist02():
     s=look1('dist02','p1j',120,dict(vj_totem=2,vj_hands=16,vj_faces=9,vj_reed=46,vj_tree=16,vj_north=9,vj_lily=26,vj_boat=4,vj_arms=11,vj_wisp=20),0x33433f,[.62,1.08,1.16],1.36,1.3,F=Land,far={'vj_totem':26,'vj_boat':16,'vj_tree':5,'vj_faces':8,'vj_hands':4.6,'vj_north':9,'vj_arms':7,'vj_wisp':5});z=s.z
-    ground(s,'p1-g-water');road(s,'p1-road-board',s.gate(),[(88.0,57.5),(60.5,93.0),(12.0,95.0),(88.5,10.0),(39.0,8.0),(40.0,96.0)],w=2.4)
+    ground(s,'p1-g-water');road(s,'p1-road-board',s.gate(),[(88.0,57.5),(60.5,93.0),(12.0,95.0),(88.5,10.0),(39.0,8.0),(40.0,96.0)],w=2.5,a=.98,fade=.8)
     emb(s,'p1-north',16.0,33.4,4.4,MT,.20);emb(s,'p1-north',16.0,12.6,4.4,MT,.14);rim(s,'p1-road-board',16.0,33.4,5.3)
     pick(s,83.0,50.0,[('vj_totem',0,0),glow_pt(3.2,.36,MT,0)],4);put_(s,'vj_totem',55.6,86.6,4,3.0,.36,MT)
     scat(s,{'p1-sky-a':[(91.0,54.6,2.4),(68.0,51.0,2.4),(32.0,76.4,2.3),(11.0,90.0,2.6),(64.6,90.6,2.4),(38.0,10.6,2.4),(87.0,31.6,2.3)],'p1-sky-b':[(82.0,58.0,2.2),(46.6,66.0,2.0),(10.0,49.6,2.2),(17.6,96.6,2.3),(69.0,8.0,2.2),(68.0,71.0,2.2),(39.0,31.0,2.3)],'p1-face':[(87.0,48.6,1.7),(63.0,53.6,1.7),(28.6,72.6,1.6),(20.0,89.0,1.7),(58.0,91.0,1.7),(41.6,6.0,1.6),(28.0,53.6,1.6),(54.0,19.6,1.6),(11.0,69.0,1.6),(68.6,25.0,1.5),(41.0,94.6,1.6)]})
@@ -208,7 +215,7 @@ def dist02():
 # ── 거미동굴: 천장에 매달린 뼈, 흰 날개와 여덟 다리. 부르는 소리는 잊힌다 ─────────────────────────────
 def dist01():
     s=look1('dist01','p1k',121,dict(vk_arch=2,vk_bones=18,vk_cocoon=16,vk_wing=7,vk_sword=7,vk_egg=12,vk_stal=34,vk_web=16,vk_lamp=16),0x2e2638,[1.16,.92,1.32],1.5,1.42,F=Land,any=1,far={'vk_arch':26,'vk_wing':10,'vk_sword':12,'vk_egg':6,'vk_lamp':6,'vk_web':5,'vk_bones':4.6,'vk_cocoon':4});z=s.z
-    ground(s,'p1-g-cave');road(s,'p1-road-cave',s.gate(),[(88.0,57.5),(16.0,92.0),(43.0,7.0),(71.0,7.0),(57.0,50.0),(30.0,63.0),(57.0,30.0)],w=2.3)
+    ground(s,'p1-g-cave');road(s,'p1-road-cave',s.gate(),[(88.0,57.5),(16.0,92.0),(43.0,7.0),(71.0,7.0),(57.0,50.0),(30.0,63.0),(57.0,30.0)],w=2.3,fade=.9)
     emb(s,'p1-web',16.0,12.6,4.8,VI,.20);emb(s,'p1-web',87.6,53.6,4.8,VI,.12);emb(s,'p1-web',44.0,80.6,3.6,VI,.12)
     pick(s,24.4,30.4,[('vk_arch',0,0),glow_pt(3.2,.40,VI,0)],4);put_(s,'vk_arch',82.6,49.4,4,3.0,.40,VI)
     scat(s,{'p1-silk-a':[(70.0,71.6,2.0),(17.6,78.6,2.0),(56.6,17.0,2.0),(84.0,34.0,2.0),(30.4,63.0,1.8),(9.6,33.6,1.9),(57.6,50.4,1.8),(91.6,58.4,1.9)],'p1-silk-b':[(28.0,82.0,1.9),(43.0,6.6,1.8),(71.4,8.0,1.8),(14.6,46.0,1.9),(86.0,17.0,1.9),(57.0,30.6,1.8),(68.0,58.6,1.9),(38.0,33.6,1.9)],'p1-bones':[(60.0,72.6,1.5),(36.0,79.6,1.5),(19.0,60.0,1.4),(45.6,18.6,1.5),(74.0,16.0,1.5),(90.6,33.0,1.5),(84.0,57.6,1.5),(16.0,94.0,1.4)]})
@@ -219,10 +226,10 @@ def dist01():
 # ── 악마화 나무의 정원: 성벽보다 높은 검은 나무, 뿌리에 묶인 날개, 얼굴 없는 성상 ────────────────────────
 def dist00():
     s=look1('dist00','p1l',122,dict(vl_tree=1,vl_saint=9,vl_wing=11,vl_arch=9,vl_fount=2,vl_topi=20,vl_bench=9,vl_rose=26,vl_root=16,vl_lamp=18),0x3a4430,[.74,1.09,.72],1.2,1.2,F=Land,any=1,far={'vl_saint':8,'vl_wing':7,'vl_arch':8,'vl_fount':30,'vl_bench':7,'vl_lamp':6,'vl_root':5});z=s.z
-    ground(s,'p1-g-lawn');road(s,'p1-road-flag',s.gate(),[(88.0,57.5),(66.5,93.0),(16.0,93.0),(44.5,96.0),(70.0,9.0),(68.5,32.0)],w=2.7)
+    ground(s,'p1-g-lawn');road(s,'p1-road-flag',s.gate(),[(88.0,57.5),(66.5,93.0),(16.0,93.0),(44.5,96.0),(70.0,9.0),(68.5,32.0)],w=2.7,fade=.9)
     t=pick(s,60.6,70.4,[('vl_tree',0,0),glow_pt(4.4,.36,PK,0)],5);emb(s,'p1-tree',t[0]+1.6,t[1]+2.2,5.0,GD,.10);emb(s,'p1-tree',16.0,12.6,4.8,GD,.14)
     # 나무에서 뻗은 뿌리가 회랑과 돌바닥을 지나 정원 끝까지
-    n0=len(z.d.get('flow',[]));roots(s,'p1-root',(t[0]+.2,t[1]+1.4),[(84.0,52.0),(36.0,74.0),(16.0,62.0),(44.0,92.0),(66.0,90.0),(72.0,56.0)],2.4,near=2.0,wig=.5)
+    n0=len(z.d.get('flow',[]));roots(s,'p1-root',(t[0]+.2,t[1]+1.4),[(84.0,52.0),(36.0,74.0),(16.0,62.0),(44.0,92.0),(66.0,90.0),(72.0,56.0)],2.4,near=2.0,wig=.5,fade=2.2,tip=5)
     scat(s,{'p1-sap-a':[(66.0,74.6,1.15),(48.0,76.6,1.05),(32.0,70.0,1.05),(18.0,60.0,1.05),(82.0,49.6,1.05),(68.6,60.0,1.0)],'p1-sap-b':[(58.0,79.0,1.0),(40.0,82.0,1.0),(24.0,75.6,1.0),(90.0,58.0,1.0),(66.6,88.0,1.0)],'p1-petals':[(43.0,14.6,1.8),(69.0,13.6,1.8),(86.0,20.6,1.8),(38.0,32.6,1.8),(13.0,50.6,1.8),(16.6,91.0,1.7),(68.0,30.0,1.8),(56.0,8.6,1.8),(87.6,38.0,1.7),(24.6,35.6,1.7),(44.6,95.0,1.7),(85.0,57.4,1.7)]})
     put_(s,'vl_fount',42.0,30.4,4);put_(s,'vl_fount',85.0,10.6,4)
     sa=[('vl_saint',0,0),('vl_rose',1.4,.4)];wg=[('vl_wing',0,0),glow_pt(2.0,.34,WH)];ac=[('vl_arch',0,0),('vl_rose',2.0,.5)];tp=[('vl_topi',0,0),('vl_rose',1.2,.5)];be=[('vl_bench',0,0),('vl_lamp',1.3,.1),glow_at_(1.3,.1,2.2,.44,AM)];la=g1('vl_lamp',2.2,.44,AM);ro=g1('vl_root');rs=g1('vl_rose');t1=g1('vl_topi')
@@ -233,7 +240,7 @@ def hub():
     ground(s,'p1-g-court');emb(s,'p1-world',16.0,17.0,4.9)
     t=pick(s,11.50,10.40,[('vm_gate',0,0),glow_pt(3.4,.34,0xb8ccff,0)],1.5)
     # 첫 뿌리: 장미창 밑에서 회랑 바깥으로 뻗는다
-    path(s,'p1-root',[(t[0]+.6,t[1]+.9),(13.2,9.6),(14.6,6.4),(10.6,5.4),(6.4,5.6)],1.5,fade=2.2,n=6);path(s,'p1-root',[(t[0]-.6,t[1]+1.0),(9.6,13.8),(6.2,15.8),(5.4,20.6),(6.0,26.6)],1.5,fade=2.2,n=6)
+    path(s,'p1-root',[(t[0]+.6,t[1]+.9),(13.2,9.6),(14.6,6.4),(10.6,5.4),(6.4,5.6)],1.5,fade=2.2,n=6,tip=4);path(s,'p1-root',[(t[0]-.6,t[1]+1.0),(9.6,13.8),(6.2,15.8),(5.4,20.6),(6.0,26.6)],1.5,fade=2.2,n=6,tip=4)
     pick(s,11.4,21.0,[('vm_fire',0,0),glow_at_(0,.1,3.4,.62,AM)],1.0);pick(s,10.8,19.0,[('vm_bed',0,0)],1.5)
     pick(s,20.4,12.0,[('vm_sword',0,0),glow_pt(2.6,.44,WH)],1.5);pick(s,20.4,20.0,[('vm_desk',0,0),glow_at_(-.46,.1,2.4,.50,AM)],2.0)
     # 북동쪽 벽: 빈 갑옷 여섯과 눈빛이 남은 하나
@@ -246,7 +253,17 @@ def hub():
         if not put_(s,'vm_lamp',x,y,1.5,2.4,.46,AM):n.append('lamp')
     gone(s,n);scat(s,{'p1-petals':[(18.8,10.6,1.6),(12.8,24.8,1.6),(28.4,6.4,1.6),(6.0,10.4,1.5),(21.4,16.6,1.5),(29.6,21.4,1.6)],'p1-feather':[(13.4,12.0,1.7),(5.6,7.0,1.7),(24.8,5.4,1.6),(5.6,24.0,1.6),(27.2,28.6,1.6),(16.6,28.0,1.6)]})
     ro=g1('vm_rose');sp=g1('vm_sapling');brink(s,[ro],9,3.2);s.sights([],[ro,sp],5.4);return s
+# 엔진이 본디 둔 물건 자리(첫 거점 네 귀)와 병동의 정해진 두 길을 막던 다섯 점만 옮긴다(나머지 배치는 그대로)
+SHIFT={'hub':[('vm_armor',21.05,3.2,31.75,3.2),('vm_sapling',4.1,4.4,5.9,4.5),('vm_wing',4.4,26.4,4.4,24.6)],'ep1a08':[('ve_armor',56.5,60.1,56.5,60.3),('ve_armor',24.1,60.1,24.1,60.3)]}
+def shifted(k,f):
+    def run():
+        s=f()
+        for a,x,y,u,v in SHIFT[k]:
+            P=s.z.d['props'];i=[i for i,q in enumerate(P) if q[0].split('/')[-1]==a and abs(q[1]-x)<.02 and abs(q[2]-y)<.02];assert len(i)==1,(k,a,i,[q for q in P if a in q[0]]);q=list(P[i[0]]);q[1:3]=[u,v];P[i[0]]=type(P[i[0]])(q)
+        return s
+    return run
 ALL={k:globals()[k] for k in 'ep1a11 ep1a10 ep1a09b ep1a09 ep1a08 dist06 dist05 dist04 dist03 dist02 dist01 dist00 hub'.split()}
+for k in SHIFT:ALL[k]=shifted(k,ALL[k])
 if __name__=='__main__':
     for k in [a for a in sys.argv[1:] if a in ALL] or list(ALL):
         s=ALL[k]();s.report();preview(s.z,f'/tmp/w/r17/pv_{k}.jpg',f'{TILES}/{s.z.look}.webp',s=.34,tone=(.8,.8,.8))

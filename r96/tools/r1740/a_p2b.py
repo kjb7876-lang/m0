@@ -6,8 +6,8 @@ def char(c=(.075,.065,.060),n='chr'): return M(n,c,.95,0,.6,9,1.0,.9)       # ìˆ
 def ash(c=(.27,.26,.25),n='ash'): return M(n,c,.97,0,.5,9,.7,.4)
 def ember(n='emb',e=1.2): return glow(n,(1,.42,.14),e)
 def crim(c=(.40,.045,.055),n='crm'): return cloth(n,c,noise=.25,ns=11,grime=.7)
-def porc(c=(.70,.69,.65),n='prc'): return M(n,c,.28,0,.12,5,.4,.3)
-def inox(c=(.50,.52,.53),n='inx'): return steel(c,.28)
+def porc(c=(.62,.60,.53),n='prc'): return M(n,c,.28,0,.24,6,.75,.6)
+def inox(c=(.50,.52,.53),n='inx'): return M(n,c,.30,.75,.42,8,.95,.75)
 def ashes(x,y,rx,ry,h,seed=2,n=8):
     dune(x,y,rx,ry,h,ash(),seed=seed,p=1.8);rs=random.Random(seed);g=ember()
     for _ in range(n):a=rs.uniform(0,6.28);d=rs.uniform(.2,.8);block(rs.uniform(.05,.11),rs.uniform(.04,.08),.05,(x+rx*d*math.cos(a),y+ry*d*math.sin(a),h*(1-d**1.8)-.01),g if rs.random()<.45 else char(),rs.uniform(0,90),(rs.uniform(-20,20),0,0),_)

@@ -57,6 +57,27 @@ def pray():
         X=10
         while X<w-60:l=rs.uniform(24,90);bar(c,a,X,min(w-14,X+l),h*y-15,h*y+15,0xd8c79c,.85);X+=l+22
     tubes(c,a,0,.10,0x20232b,.20,.6);yy=.20*np.sin(2*np.pi*u+.6)+.08*np.sin(4*np.pi*u+1.2);g=np.clip(1-np.abs(v-yy)/.020,0,1);c+=(rgb(0x8fb4d8)-c)*g[...,None];save('p2-pray',c,a)
-ALL=dict(sig=sig,icep=icep,carpet=carpet,char=char,mop=mop,crest=crest,glass=glass,path=path,line=tapeb,pray=pray)
+def bank():
+    """길 양옆으로 이어진 쓰레기 둔덕: 가운데가 두껍고 가장자리는 흩어진다"""
+    rs=np.random.RandomState(67);n=wrapn(5,2.4,311,5);n2=wrapn(22,11,312,4);d=np.abs(v)+(n-.5)*.62+(n2-.5)*.16;c=rgb(0x1c1812)*(.7+.7*n2)[...,None];a=(np.clip((.74-d)/.20,0,1)*.62).astype(np.float32);c=c.astype(np.float32);K=h*.55
+    I=sorted(((rs.uniform(0,w),h*.5+h*.5*np.clip(rs.normal(0,.30),-.66,.66)) for _ in range(125)),key=lambda q:-abs(q[1]-h*.5))
+    def put(P,q,al=1.,sh=.05):
+        for dx in(-w,0,w):
+            Q=[(x+dx,y) for x,y in P]
+            if max(x for x,_ in Q)<-60 or min(x for x,_ in Q)>w+60:continue
+            if sh:poly(c,a,[(x+K*sh,y+K*sh*1.1) for x,y in Q],0x0a0908,.60)
+            poly(c,a,Q,q,al)
+    for i,(cx,cy) in enumerate(I):
+        t_=rs.uniform(0,6.28);C,S_=math.cos(t_),math.sin(t_);f=lambda L:[(cx+K*(x*C-y*S_),cy+K*(x*S_+y*C)) for x,y in L];k=i%6;ch=lambda *q:int(rs.choice(q))
+        if k in(0,3):x,y=rs.uniform(.14,.24),rs.uniform(.10,.17);put(f([(-x,-y),(x,-y*.9),(x*.96,y),(-x,y)]),ch(0xcfc4a2,0xb3a98c,0xded3b2,0xa59d86));put(f([(-x*.7,-y*.25),(x*.6,-y*.25),(x*.6,-y*.12),(-x*.7,-y*.12)]),0x5a5546,.8,0)
+        elif k==1:put(f([(-.17,-.08),(.17,-.08),(.17,.08),(-.17,.08)]),ch(0xb8583c,0x5f8894,0xb0b6b9,0xc09c42));put(f([(.12,-.08),(.17,-.08),(.17,.08),(.12,.08)]),0xb0b2ae,1,0)
+        elif k==2:put(f([(-.26,-.19),(.26,-.19),(.26,.19),(-.26,.19)]),0x3a3835);put(f([(-.22,-.15),(.03,-.15),(.03,.15),(-.22,.15)]),0xb4a884,1,0);put(f([(.07,-.15),(.22,-.15),(.22,-.02),(.07,-.02)]),0x693c28,1,0);put(f([(.07,.02),(.22,.02),(.22,.15),(.07,.15)]),0x4a5532,1,0)
+        elif k==4:
+            P=[(.34*rs.uniform(.7,1.05)*math.cos(b),.28*rs.uniform(.7,1.05)*math.sin(b)) for b in np.linspace(0,5.7,11)];put(f(P),ch(0x4a4c55,0x566872,0x8b9296),1,.08)
+            for q in(1,4,7,9):x,y=P[q];put(f([(x*.86,y*.86),(x*.86+.022,y*.86+.030),(.03,.01),(-.01,-.02)]),0x23252a,.62,0)
+            put(f([(x*.62-.03,y*.62-.03) for x,y in P[6:10]]+[(-.02,-.02)]),0xc3cad0,.38,0);put(f([(-.065,-.03),(-.02,-.075),(.03,-.06),(.07,-.02),(.03,.045),(-.04,.04)]),0x1f2126,1,.03);put(f([(-.03,-.02),(.01,-.045),(.04,-.01),(.0,.02)]),0x8a939a,.9,0)
+        else:put(f([(-.055,-.18),(.055,-.18),(.055,.06),(.03,.12),(.03,.20),(-.03,.20),(-.03,.12),(-.055,.06)]),ch(0x64885a,0x7a5c40,0x93a8ad))
+    save('p2-bank',c,a*np.clip((1-np.abs(v))/.06,0,1))
+ALL=dict(bank=bank,sig=sig,icep=icep,carpet=carpet,char=char,mop=mop,crest=crest,glass=glass,path=path,line=tapeb,pray=pray)
 if __name__=='__main__':
     for n in(sys.argv[1:] or ALL):ALL[n]()

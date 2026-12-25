@@ -12,7 +12,7 @@ ok('loads after the overlays it cooperates with (R140·R169·R224·R303·R406·R
 ok('listed in verify-r96-public.py',/'props-space-r449\.js'/.test(fs.readFileSync(path.join(R,'..','scripts','verify-r96-public.py'),'utf8')));
 ok('CI runs this check',/node r96\/qa\/r449\/r449-cpu-check\.cjs/.test(fs.readFileSync(path.join(R,'..','.github','workflows','pages.yml'),'utf8')));
 const code=src.replace(/\/\/.*$/mg,'');
-ok('Mammon ep1b06·samong·dream layers excluded',/r\.id!=='ep1b06'/.test(code)&&/samongR103/.test(code)&&/r\.layer==='STORY'/.test(code));
+ok('samong·dream layers excluded; Mammon ep1b06 is handled like every other region (user 2026-12-24)',!/ep1b06/.test(code)&&/samongR103/.test(code)&&/r\.layer==='STORY'/.test(code));
 ok('presentation only: no hp/save/collision/solid writes, no props array replacement',!/\.hp\s*=[^=]|saveGame|serializeSave|restoreSave|\.walls\s*=|floorCells\s*=|\.solid\s*=|\.props\s*=[^=]|\.enemies\s*=[^=]/.test(code));
 ok('no per-frame re-plan: plan once per room+layout, re-apply only when the props count changes',/st\.L===r\.exploration&&!opt\.force\)\{(?:const sig=sigOf\(r\);)?if\(st\.sig!==sig\)/.test(code)&&/setTimeout\(poll,400\)/.test(code));
 ok('no randomness (deterministic rules)',!/Math\.random|Date\.now\(\)\s*%|crypto/.test(code.replace(/const t=Date\.now\(\)/,'')));
@@ -102,7 +102,7 @@ const b3=boot(),HOME=['024','026','027','025'],w3=world('ep1b03',HOME);w3.explor
 const placed3=shown(mine(w3));
 ok('envy region: only the envy mirror r80-026 is placed',placed3.length>0&&placed3.every(p=>p.r80Art==='r80-026'));
 ok('envy region: nothing placed inside boss frame+3',placed3.every(p=>!(p.x>=3&&p.x<=29&&p.y>=3&&p.y<=23)));
-// 맘몬·꿈 층·사몽 은 손대지 않는다
+// 꿈 층·사몽 은 손대지 않는다
 // 격자 지역: 이름만 다른 10×10 방들(문 틈 없음, R169 길에서 먼 x 200~)
 function grid(id,names,kind,rect){const rooms=names.map((nm,i)=>rect&&rect[i]?{id:i,name:nm,...rect[i]}:{id:i,name:nm,x0:200+(i%6)*14,y0:4+Math.floor(i/6)*14,x1:210+(i%6)*14,y1:14+Math.floor(i/6)*14});
  const cells=[];for(const q of rooms)for(let x=q.x0;x<q.x1;x++)for(let y=q.y0;y<q.y1;y++)cells.push([x,y]);
@@ -120,12 +120,12 @@ const count=(w,a)=>shown(mine(w)).filter(p=>p.r80Art==='r80-'+a).length;
 // 계열을 모르는 지역(R224 가 공용 소파 r80-024 만 놓음): 계획 없음 → 소품 수가 바뀌어도 R224 가구는 그대로
 {const b6=boot(),w6=world('dist99',['024']);const s6=JSON.stringify(w6.props);b6.ctx.room=w6;b6.api.curate(w6);w6.props.push({id:'r103chest:STORY:dist99',x:70,y:8,chestR103:true});b6.api.curate(w6);b6.api.curate(w6);
  ok('unknown furniture family: no plan, R224 furniture left as is even after props change',JSON.stringify(w6.props.slice(0,-1))===s6&&!w6.props.some(p=>p.r449Furniture||p.r303Hide));}
-for(const[label,mut]of[['Mammon ep1b06',w=>{w.id='ep1b06';}],['dream layer',w=>{w.layer='DREAM';}],['samong',w=>{w.exploration.samongR103={key:'x'};}]]){const b4=boot(),w4=world();mut(w4);const s4=JSON.stringify(w4.props);b4.ctx.room=w4;b4.api.curate(w4);ok(label+' untouched',JSON.stringify(w4.props)===s4);}
+for(const[label,mut]of[['dream layer',w=>{w.layer='DREAM';}],['samong',w=>{w.exploration.samongR103={key:'x'};}]]){const b4=boot(),w4=world();mut(w4);const s4=JSON.stringify(w4.props);b4.ctx.room=w4;b4.api.curate(w4);ok(label+' untouched',JSON.stringify(w4.props)===s4);}
 // 그리기: 쉬는 가구는 안 그리고, 놓은 가구는 그린다
 drawn.length=0;const hid=w0.props.find(p=>p.r303Hide==='r449');ctx.drawProp(hid);ctx.drawProp(all[1]);
 ok('draw wrapper: rested pieces skipped, placed pieces drawn',!drawn.includes(hid.id)&&drawn.includes(all[1].id));
 // 가림 완화
-// (배치한 지역의 처치 대기실 x60~74,y4~14 에서 — 보스방·모이는 방·맘몬은 옅게 하지 않음)
+// (배치한 지역의 처치 대기실 x60~74,y4~14 에서 — 보스방·모이는 방은 옅게 하지 않음)
 const tall={id:'t',path:'x.webp',x:68,y:10,height:80};
 const w5=world('zfade');ctx.room=w5;api.curate(w5);w5.props.push(tall);w5.enemies=[{x:67.2,y:9.2,hp:5}];
 ok('cover fade: live mob behind a tall prop → .4',Math.abs(api.coverAlpha(tall)-.4)<1e-9);
@@ -135,7 +135,7 @@ const w6=world('zfade2');w6.exploration.worldR74.doors.push({x:67.3,y:9.3,width:
 ok('cover fade: short props never fade',api.coverAlpha({...tall,height:40})===1);
 {const tb={id:'tb',path:'x.webp',x:16,y:12,height:80},wb=world('zfade3');ctx.room=wb;api.curate(wb);wb.props.push(tb);wb.enemies=[{x:15.2,y:11.2,hp:5}];
  const wm=world('ep1b06');ctx.room=wm;api.curate(wm);wm.props.push(tall);wm.enemies=[{x:67.2,y:9.2,hp:5}];const am=api.coverAlpha(tall);ctx.room=wb;
- ok('cover fade: not inside the boss/gather rooms (boss-room thread) and not in Mammon ep1b06',api.coverAlpha(tb)===1&&am===1);}
+ ok('cover fade: not inside the boss/gather rooms (boss-room thread); Mammon ep1b06 fades like any other region (user 2026-12-24)',api.coverAlpha(tb)===1&&Math.abs(am-.4)<1e-9,[api.coverAlpha(tb),am]);}
 {const f={id:'ease'},a0=api.easeCover(f,.4,1000),a1=api.easeCover(f,.4,1075),a2=api.easeCover(f,.4,1200),b1=api.easeCover(f,1,1300),b2=api.easeCover(f,1,1700),c=api.easeCover({id:'calm'},1,1000);
  const good=a0===1&&Math.abs(a1-.7)<1e-9&&Math.abs(a2-.4)<1e-9&&Math.abs(b1-.65)<1e-9&&b2===1&&c===1;
  ok('cover fade eases in ~.15 s and back in ~.25 s (no pop)',good);if(!good)console.log('  ease',JSON.stringify({a0,a1,a2,b1,b2,c}));}

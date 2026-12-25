@@ -23,8 +23,8 @@ const killActive=p=>p.evaluate(()=>{let k=0;for(const e of [...room.enemies])if(
   let rounds=0,last=t1;for(;rounds<12;rounds++){const k=await killActive(p);await waitT(p,1.2);last=await snap(p);if(last.phase!=='rally'||last.field===0)break;if(last.active===0&&last.hidden>0){await waitT(p,1.5);last=await snap(p);if(last.active===0){break;}}}
   ok(`${z}: 깨어 있는 적을 잡을 때마다 다음 묶음이 나와 끝까지 간다 → 단계 ${last.phase}, 남은 적 ${last.field}, 깨운 횟수 ${last.i.stats.releases}`,last.phase==='door'&&last.field===0&&last.held===0,last.i);}
  const i=(await snap(p)).i;ok('모듈 오류 0',i.stats.errors===0,i);
- // 맘몬의 금고는 그대로
- await go(p,'ep1b06');await toRally(p);const m=await snap(p);ok(`ep1b06 맘몬의 금고: 전부 한 번에(${m.active}/${m.field}) — 손대지 않음`,m.active===m.field&&m.hidden===0);
+ // 맘몬의 금고도 나뉜다(R2181, 사용자 2026-12-24 제한 해제)
+ await go(p,'ep1b06');await toRally(p);const m=await snap(p);ok(`ep1b06 맘몬의 금고: 나뉘어 깨어난다(${m.active}/${m.field})`,m.active>0&&m.hidden>0&&m.active+m.hidden===m.field);
  // 불러오기: 집결 도중 저장 → 불러오기 → 다시 나뉘고 끝까지
  await go(p,'dist04');await toRally(p);const a=await snap(p);const r=await p.evaluate(async()=>{const raw=JSON.parse(JSON.stringify(serializeSave()));await restoreSave(raw);return true;});await p.waitForFunction(()=>!loading,null,{timeout:120000});await skip(p);await p.evaluate(()=>{player.hp=player.maxHp=1e9;});await waitT(p,1.5);
  const c=await snap(p);console.log('INFO restore dist04',JSON.stringify({before:{active:a.active,hidden:a.hidden},after:{phase:c.phase,active:c.active,hidden:c.hidden,field:c.field},plan:c.i.plan}));

@@ -11,14 +11,13 @@
 //  4) 벽 세로 그라데이션 + 윗면 가장자리 빛: 벽면이 위로 갈수록 최대 18% 어두워지고(빛은 바닥 쪽에 고임), 벽 맨 위 0.09칸에
 //     가는 회백 가장자리 빛(+35% 와 아주 작은 들어 올림, 완전한 검정(시야 밖)은 그대로)을 둬 검은 윗면(덮개)이 빈 구멍이 아니라 벽 두께로 읽히게 한다. 윗면(덮개) 자체는 밝히지 않는다(어둠 유지).
 //     벽 높이는 엔진이 mesh.position.y=높이/2 로 세우는 것을 이용(R115 가 높이를 올리면 엔진이 메시를 다시 세우므로 따라간다).
-//  맘몬 금고(ep1b06)는 Codex 작업이라 세기 0. 끄기: localStorage['storyworld.r435.surface']='{"on":false}' (또는 {"floor":false} / {"wall":false}).
+//  맘몬 금고(ep1b06)도 R2181 부터 같다(사용자 2026-12-24 제한 해제). 끄기: localStorage['storyworld.r435.surface']='{"on":false}' (또는 {"floor":false} / {"wall":false}).
 (()=>{'use strict';
 if(window.__STORYWORLD_SURFACE_R435__)return;
 const REV='R435-surface-2',KEY='storyworld.r435.surface';
 let prefs={on:true,floor:true,wall:true};try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&typeof s==='object')for(const k of Object.keys(prefs))if(typeof s[k]==='boolean')prefs[k]=s[k];}catch(_){}
 const stats={frames:0,materials:0,compiles:0,errors:0};let lastError=null;
 const fail=e=>{stats.errors++;lastError=String(e?.message||e).slice(0,160);};
-const SKIP=new Set(['ep1b06']);
 const BRIGHT_FLOOR=Object.freeze({ep1b09:.46});/* 설원 아래의 기계 다리 — 거의 흰 바닥 */
 const KNEE=.70;
 // 지역 문법별 때 색(곱하는 색). 9·10절 팔레트: 병원=병적 청록 #568B84 쪽, 늪·부패=오물 갈색 #52402D 쪽, 그 밖=잿빛 #686C6C 쪽.
@@ -79,7 +78,7 @@ let lastRoom='';
 function sync(r){try{stats.frames++;
  const id=typeof room!=='undefined'&&room?String(room.id||''):'';
  const rose=r.r118TileLook==='rosehouse'||r.terrainArt?.r118Tiles?.file==='rosehouse';
- U.on.value=prefs.on&&!SKIP.has(id)?1:0;U.floorOn.value=prefs.floor&&!rose?1:0;U.wallOn.value=prefs.wall?1:0;
+ U.on.value=prefs.on?1:0;U.floorOn.value=prefs.floor&&!rose?1:0;U.wallOn.value=prefs.wall?1:0;
  if(id!==lastRoom){lastRoom=id;U.knee.value=BRIGHT_FLOOR[id]??KNEE;const g=grimeOf(id);U.grime.value[0]=g[0];U.grime.value[1]=g[1];U.grime.value[2]=g[2];}
  for(const[m,role]of roleMaterials(r))install(m,role);}catch(e){fail(e);}}
 const wrapped=new WeakSet();

@@ -2420,6 +2420,8 @@ class ThreeRenderer {
     const context=canvas.getContext('webgl2',{alpha:false,antialias:true,premultipliedAlpha:true});if(!context)throw Error('WebGL2 context unavailable');
     Object.assign(this,{T,canvas,projection,fixture});
     this.renderer=new T.WebGLRenderer({canvas,context,antialias:true});this.renderer.outputColorSpace=T.SRGBColorSpace;this.renderer.toneMapping=T.NoToneMapping;this.renderer.setClearColor(0x080e16,1);this.renderer.autoClear=false;
+    // R2092: while a scene is only being built, the page canvas stays untouched. Overlays wrapped around renderer.render() still run.
+    const paint=this.renderer.render;this.renderer.render=(scene,camera,...rest)=>{if(this.quietR2092&&scene===this.scene&&camera===this.camera)return;return paint.call(this.renderer,scene,camera,...rest);};
     this.renderer.shadowMap.enabled=false;this.renderer.shadowMap.type=T.PCFShadowMap;this.renderer.shadowMap.autoUpdate=false;
     // R1705: the root scene never moves. With its own update off, each pass only multiplies the matrices of objects that manage their own.
     this.scene=new T.Scene();this.scene.matrixAutoUpdate=false;this.camera=new T.OrthographicCamera();this.serial=0;this.sceneGeneration=0;this.disposed=false;this.failure=null;this.lastZone=null;this.metrics=new FrameMetrics();
@@ -2575,11 +2577,80 @@ class ThreeRenderer {
     if(hero)this.selectCasters(frame,hero);contextualWallOcclusion54(this,frame);ensureRegionalDetails55(this,frame);this.updateGlows(frame);
     // Background is not a depth occluder. Update the shadow map only during the
     // world pass, whose view-camera layer also includes the alpha body casters.
-    const sightEnabled=window.__STORYWORLD_SIGHT24__?.enabled===true;if(sightEnabled!==this.lastSightEnabled24){this.renderer.setClearColor(sightEnabled?0x000000:0x080e16,1);this.lastSightEnabled24=sightEnabled;}this.renderer.clear(true,true,true);const updateShadow=this.renderer.shadowMap.needsUpdate;this.renderer.shadowMap.needsUpdate=false;
-    samongTerrainToneR75(this);this.camera.layers.set(1);this.renderer.render(this.scene,this.camera);this.renderer.clearDepth();
+    const sightEnabled=window.__STORYWORLD_SIGHT24__?.enabled===true;if(sightEnabled!==this.lastSightEnabled24){this.renderer.setClearColor(sightEnabled?0x000000:0x080e16,1);this.lastSightEnabled24=sightEnabled;}if(!this.quietR2092)this.renderer.clear(true,true,true);const updateShadow=this.renderer.shadowMap.needsUpdate;this.renderer.shadowMap.needsUpdate=false;
+    this.followersR2091=null;const liveR2091=this.liveR2091;this.liveR2091=null;if(liveR2091)this.aimR2091(liveR2091);
+    try{
+    samongTerrainToneR75(this);this.camera.layers.set(1);this.renderer.render(this.scene,this.camera);if(!this.quietR2092)this.renderer.clearDepth();
     this.renderer.shadowMap.needsUpdate=updateShadow;this.camera.layers.set(2);this.renderer.render(this.scene,this.camera);this.renderer.shadowMap.needsUpdate=false;
     this.camera.layers.set(3);this.renderer.render(this.scene,this.camera);this.camera.layers.enableAll();
+    }finally{if(liveR2091)this.restoreR2091();}
+    if(this.keepR2091)this.lookR2091=this.lookingR2091();
     this.metrics.record(performance.now()-start,{drawCalls:this.renderer.info.render.calls,geometries:this.renderer.info.memory.geometries,textures:this.renderer.info.memory.textures,resourceUnits:'counts, not VRAM bytes'});
+  }
+  // R2091: overlays wrapped around render() change the scene only while it is drawn (distant walls taken out of their layer, the
+  // plan of the wall fade kept on this renderer) and undo it right after. Both display frames of one picture have to look alike, so
+  // what was undone is remembered here and put back while the same scene is shown again.
+  lookingR2091(){const things=[];this.scene.traverse(o=>{things.push(o,o.layers.mask,o.visible);});return{things,fields:{...this}};}
+  keepLookR2091(frame,commands){
+    const seen=this.lookR2091;this.lookR2091=null;if(!seen){this.undoneR2091=null;return;}
+    const things=[],fields=[],{things:all}=seen;for(let i=0;i<all.length;i+=3){const o=all[i];if(o.layers.mask!==all[i+1]||o.visible!==all[i+2])things.push(o,all[i+1],all[i+2]);}
+    for(const key in seen.fields){const value=seen.fields[key];if(value&&typeof value==='object'&&this[key]==null)fields.push([key,value]);}
+    this.undoneR2091={things,fields,frame,commands};
+  }
+  // R2091: shows the scene already built once more, from the live camera and with every body at its live place.
+  showR2091(live){
+    if(this.failure)throw Error(this.failure);
+    const again=this.undoneR2091,back=[],held=again?.frame.commands;
+    if(again){again.frame.commands=again.commands;for(const [key,value] of again.fields)this[key]=value;for(let i=0;i<again.things.length;i+=3){const o=again.things[i];back.push(o,o.layers.mask,o.visible);o.layers.mask=again.things[i+1];o.visible=again.things[i+2];}}
+    this.aimR2091(live);
+    try{
+      this.renderer.clear(true,true,true);this.renderer.shadowMap.needsUpdate=false;
+      this.camera.layers.set(1);this.renderer.render(this.scene,this.camera);this.renderer.clearDepth();
+      this.camera.layers.set(2);this.renderer.render(this.scene,this.camera);
+      this.camera.layers.set(3);this.renderer.render(this.scene,this.camera);
+    }finally{
+      this.camera.layers.enableAll();this.restoreR2091();
+      if(again){if(held)again.frame.commands=held;else delete again.frame.commands;for(const [key] of again.fields)this[key]=null;for(let i=0;i<back.length;i+=3){back[i].layers.mask=back[i+1];back[i].visible=back[i+2];}}
+    }
+  }
+  // Where every moving thing stood while the commands were gathered. An owner is recognised by standing exactly there. A lunge or
+  // a recoil draws the body a little away from where it stands; the owner then names its body and that place counts as well.
+  marksR2091(bodies,commands){
+    const list=[],byX=new Map(),byBody=new Map(),put=(x,y,mark)=>{const same=byX.get(x);if(same)same.push([y,mark]);else byX.set(x,[[y,mark]]);};
+    for(const o of bodies){if(!o||!Number.isFinite(o.x)||!Number.isFinite(o.y))continue;const mark={o,x:o.x,y:o.y,dx:0,dy:0};list.push(mark);byBody.set(o,mark);put(o.x,o.y,mark);}
+    const marks={list,byX,hero:byBody.get(bodies[0])||null};
+    for(const c of commands){const owner=c.owner,mark=owner?.bodyR2091&&byBody.get(owner.bodyR2091);if(mark&&(owner.x!==mark.x||owner.y!==mark.y)&&Math.hypot(owner.x-mark.x,owner.y-mark.y)<=BODY_REACH_R2091&&!markAtR2091(marks,owner.x,owner.y))put(owner.x,owner.y,mark);}
+    return marks;
+  }
+  // What each picture of the built scene is attached to. Everything else belongs to the ground and needs only the camera.
+  collectFollowersR2091(marks){
+    const bodies=[],screen=[],hero=marks.hero,feet=hero?this.projection.worldToScreen(hero.x,hero.y):null,width=this.projection.width;
+    for(const row of this.commands.rows.values()){
+      const state=row.geometryState,owner=state?.owner;if(!owner)continue;
+      if(Number.isFinite(owner.x)){const mark=markAtR2091(marks,owner.x,owner.y);if(mark)bodies.push([row.mesh,mark]);continue;}
+      if(owner.kind!=='ground'&&owner.kind!=='scene'&&owner.kind!=='contact')continue;
+      const box=boundsR2091(state);if(!box)continue;
+      if(Math.abs(box[0])<.5&&Math.abs(box[2]-width)<.5)screen.push(row.mesh);
+      else if(feet&&owner.kind==='contact'&&Math.abs((box[0]+box[2])/2-feet.x)<3&&Math.abs((box[1]+box[3])/2-feet.y)<3)bodies.push([row.mesh,hero]);
+    }
+    return{marks,bodies,screen};
+  }
+  aimR2091({marks,view}){
+    if(this.followersR2091?.marks!==marks)this.followersR2091=this.collectFollowersR2091(marks);
+    const undo=this.undoR2091=[],{bodies,screen}=this.followersR2091,from=this.projection,live=this.liveProjectionR2091??=new Projection();
+    live.configure({width:view.width,height:view.height,zoom:view.zoom,camX:view.camX,camY:view.camY,tile:view.tile});live.configureCamera(this.camera);
+    for(const mark of marks.list)driftR2091(mark);
+    for(const [mesh,mark] of bodies){if(!mark.dx&&!mark.dy)continue;undo.push([mesh,mesh.matrix.clone(),mesh.matrixWorld.clone()]);for(const m of [mesh.matrix,mesh.matrixWorld]){m.elements[12]+=mark.dx;m.elements[14]+=mark.dy;}}
+    // Pictures that cover the view keep covering it: carried with the camera and resized with the zoom about its target.
+    const scale=from.zoom/live.zoom,x=live.camX-from.camX*scale,y=live.camY-from.camY*scale;
+    if(x||y||scale!==1)for(const mesh of screen){undo.push([mesh,mesh.matrix.clone(),mesh.matrixWorld.clone()]);const move=new this.T.Matrix4().makeScale(scale,scale,scale).setPosition(x,0,y);mesh.matrix.premultiply(move);mesh.matrixWorld.premultiply(move);}
+    // Bodies modelled in 3D stand exactly where the owner of their picture stood.
+    const stand=o=>{const mark=markAtR2091(marks,o.position.x,o.position.z);if(!mark)return false;if(mark.dx||mark.dy){undo.push([o,o.position.clone()]);o.position.x+=mark.dx;o.position.z+=mark.dy;if(!o.matrixAutoUpdate){o.updateMatrix();o.matrixWorldNeedsUpdate=true;}}return true;};
+    for(const o of this.scene.children){if(o.isMesh||o.isLight||o===this.spatialRoot||!o.visible)continue;if(!stand(o)&&!o.position.x&&!o.position.z)for(const child of o.children)if(!child.isMesh&&!child.isLight&&child.visible)stand(child);}
+  }
+  restoreR2091(){
+    for(const [o,first,world] of this.undoR2091||[]){if(world){o.matrix.copy(first);o.matrixWorld.copy(world);}else{o.position.copy(first);if(!o.matrixAutoUpdate){o.updateMatrix();o.matrixWorldNeedsUpdate=true;}}}
+    this.undoR2091=null;this.projection.configureCamera(this.camera);
   }
   inspectSpatial(){return{hospitalVisualB1:this.hospitalVisualB1Diagnostic||null,mazeR73:this.currentMazeR73||null,mazeGenerationR73:this.mazeGenerationR73,terrainGroupsR73:{before:[...this.wallRows.values()].reduce((n,e)=>n+(e.mesh.userData.groupsR73?.before||e.mesh.geometry.groups.length),0),after:[...this.wallRows.values()].reduce((n,e)=>n+e.mesh.geometry.groups.length,0),indexOrderPreserved:true},wallVisibilityR73:this.occlusionStats54||null,regional55:this.regionalStats55||null,regionalLightAnchor55:this.regionalLightAnchor55||null,sight24:{enabled:!!this.sightState24?.uniforms.sightEnabled24.value,sharedSingleMask:true,GPUVerified:false},normalSurface23:{...normalStats23,actualFloor:!!this.visualFloorMaterial?.normalMap,actualWall:!!this.hospitalWallMaterial?.normalMap,GPUVerified:false},hospitalVisualRevision:HOSPITAL_VISUAL_REVISION,hospitalDoorDetails37:!!this.hospitalDoorDetails37,hospitalLightAnchor37:this.hospitalLightAnchor37?.slice()||null,wallComfort37:{normalScale:0,emissiveShare:1,staticHospitalDirection:true},wallComfort49:{isolatedWallMipmaps:!!this.hospitalWallMaterial?.map?.userData.r49WallFilter,mipFilter:'LinearMipmapLinearFilter',normalLighting:false,geometryChanged:false,GPUVerified:false},hospitalJunctions34:this.hospitalPresentationWalls12?.junctions34||0,doorWallCut34:this.hospitalRegistration31?.wallCutSource34||null,hospitalFloorReady:!!this.visualFloorMaterial,hospitalRoomsReady:!!this.visualWardMesh,hospitalRoomPieces:this.visualWardMesh?.geometry.userData.tilePieces||0,hospitalCutWalls:[...this.wallRows.values()].filter(e=>e.mesh.userData.visualHeight<e.mesh.userData.originalWall?.height).length,defaultDepth:true,physicalStructures:this.spatialBuilt===true,terrainMeshes:this.wallRows.size,backdropMeshes:this.backdropRows.size,fogRimMeshes:this.fogRows.size,regionalBackdropMaterial:this.backgroundMaterial?'original-region-floor-tile-mild-grade':'none',contactShadows:'reduced original ellipses in background pass',lightShadows:'disabled; no depth shadow pass or duplicate receiver',casterBudget:this.casterBudget,casterCount:this.casterCount,shadowMapEnabled:this.renderer.shadowMap.enabled,shadowMapSize:this.renderer.shadowMap.enabled?this.light.shadow.mapSize.x:0,height:this.surface(13,10),originalMapReprojectedAsFloor:false,originalMapBridgeProjectedAsFloor:this.bridgeRows.size>0,apronScope30:'native east connectors and hospital south connector; panorama still original',wallPanelScale30:'shared original maximum wall height; folds split; floor caps',bridgeMeshes:this.bridgeRows.size,sourcePavingAxesPreserved:true,terrainPatchSource:this.terrainArt?.path||'explicit CPU fixture',GPUVerified:false,collisionStructures:'authored exploration wall AABBs; decorative background rim excluded from collision',mapReadabilityR71:this.mapReadabilityR71||null};}
   clearScene(){this.hospitalRoofMeshR2=null;this.hospitalRoofMaterialR2=null;this.hospitalRoofLayoutR2=null;this.hospitalRoofFocusR2=null;this.hospitalVisualB1Diagnostic=null;this.wallCapMaterial61=null;this.mapReadabilitySourceR71=null;this.mapReadabilityR71=null;this.regionalDetails55=null;this.regionalStats55=null;this.regionalTrimMaterial55=null;this.regionalTime55=null;this.sceneGeneration++;this.normalCache23=null;this.sightState24=null;this.commands.sightState24=null;for(const g of this.glows){g.until=0;g.light.intensity=0;}this.chunks.clear();for(const g of this.idleGeometry.values())g.dispose();this.idleGeometry.clear();this.idleGeometryBytes=0;this.commands.clear();this.spatialRoot.traverse(o=>o.geometry?.dispose());this.spatialRoot.clear();for(const resource of this.spatialResources)resource.dispose();this.spatialResources.clear();this.spatialLease?.release();this.spatialLease=null;this.sceneryLease59?.release();this.sceneryLease59=null;this.visualFloorLease?.release();this.visualFloorLease=null;this.visualFloorMaterial=null;this.visualFloorMaterials=null;this.visualFloorDetailLease?.release();this.visualFloorDetailLease=null;this.visualWardLease?.release();this.visualWardLease=null;this.visualWardMaterial=null;this.visualWardMesh=null;this.visualWardKey=null;this.hospitalWallMaterial=null;this.hospitalWallBatch=null;this.hospitalWallBatchKey=null;this.hospitalRawWallCache15=null;this.hospitalWallFloorInput15=null;this.hospitalWallIdentities15=null;this.hospitalFloors=null;this.hospitalPresentationWalls12=null;this.hospitalRegistration31=null;this.hospitalThreshold35=null;this.hospitalDoorDetails37=null;this.hospitalDoorDetailMaterial37=null;this.hospitalLightAnchor37=null;this.hospitalFocus13=[];this.spatialBuilt=false;this.terrainArt=null;this.terrainViewSource=null;this.terrainViewHeight=0;this.wallMaterial=null;this.backgroundMaterial=null;this.fogMaterial=null;this.bridgeMaterial=null;this.receiver=null;this.floorRows.clear();this.backdropRows.clear();this.fogRows.clear();this.bridgeRows.clear();this.wallRows.clear();this.lastChunkPosition=null;this.lastCasters=null;this.lastShadowAt=-Infinity;}
@@ -2588,12 +2659,84 @@ class ThreeRenderer {
 
 class LegacyRenderer {constructor(draw){this.drawOriginal=draw;this.frames=0;}render(snapshot){this.frames++;this.lastGeneration=snapshot.generation;this.drawOriginal();}dispose(){}}
 
+// R2091: a heavy fight cannot gather, build and draw one picture inside one display frame. The work is then spread over two:
+// the first gathers the new commands and shows the scene already built from the live camera with every body at its live place,
+// the second builds the gathered commands and shows them the same way. Movement is new on every display frame; poses and effects
+// are new on every second one. Simulation, input and the pictures themselves are unchanged.
+const BODY_STEP_R2091=1,BODY_REACH_R2091=.75;
+function boundsR2091(state){
+  let left=Infinity,top=Infinity,right=-Infinity,bottom=-Infinity;const add=p=>{if(p[0]<left)left=p[0];if(p[0]>right)right=p[0];if(p[1]<top)top=p[1];if(p[1]>bottom)bottom=p[1];};
+  if(state.points?.length)for(const p of state.points)add(p);else for(const path of state.paths||[])for(const p of path.points||[])add(p);
+  return left<=right?[left,top,right,bottom]:null;
+}
+function markAtR2091(marks,x,y){const same=marks.byX.get(x);if(same)for(const row of same)if(row[0]===y)return row[1];return null;}
+// A blink or a respawn is not a movement: the old pose stays until the next gathered picture.
+function driftR2091(mark){const dx=mark.o.x-mark.x,dy=mark.o.y-mark.y;if(Number.isFinite(dx)&&Number.isFinite(dy)&&Math.hypot(dx,dy)<=BODY_STEP_R2091){mark.dx=dx;mark.dy=dy;}else mark.dx=mark.dy=0;}
 function createController(hooks,{requested='legacy',fixture=false,requiredThree=false}={}){
   const bridge=new RenderBridge(hooks.read),legacy=new LegacyRenderer(hooks.draw),projection=new Projection();
   const state={requested,active:'legacy',reason:requested==='three'?'Three.js dependency loading':'Default original renderer',three:null,pending:false,failed:false,disposed:false};
-  function fallback(error){state.reason=String(error?.message||error);state.failed=true;state.active='legacy';state.three?.dispose();state.three=null;hooks.overlay(false);hooks.disposeOverlay?.();hooks.notice('Three.js 시험 경로를 시작하지 못해 Legacy를 사용합니다. '+state.reason);}
+  // Costs are smoothed milliseconds: one picture is split while gathering and building it take more than `on`, until less than `off`.
+  // R2092: the display changes only on its beat, so the plan that is really fastest is found by timing whole pictures on the display:
+  //  late  - the second display frame builds the scene and draws it;   early - the first one builds it as soon as it has drawn;
+  //  whole - one display frame does everything, when spreading it out does not bring more frames.
+  const PLANS=['late','early','whole'],SAMPLES=12,FIRST_REST=90,NEXT_REST=500;
+  const limit={on:11,off:8,ease:.15,camera:2,zoom:.04},pace={plan:'late',trial:-1,rest:FIRST_REST,skip:0,rows:[],score:[],at:NaN,shown:0},split={
+    mode:'off',busy:false,pace,
+    // Called when the next picture begins: the time since the last one, for every display frame it filled.
+    turn(now){
+      const took=(now-pace.at)/pace.shown,filled=pace.shown;pace.at=now;pace.shown=0;
+      if(this.mode==='off'||this.mode==='auto'&&!this.busy){if(pace.trial>=0||pace.rest>FIRST_REST){pace.trial=-1;pace.rest=FIRST_REST;}return;}
+      if(pace.trial<0){if(--pace.rest<=0){pace.trial=0;pace.skip=3;pace.rows=[];pace.score=[];}return;}
+      if(pace.skip>0){pace.skip--;return;}
+      if(!filled||!(took>=0&&took<250))return;
+      pace.rows.push(took);if(pace.rows.length<SAMPLES)return;
+      // The slowest quarter is left out: a single hitch says nothing about the plan.
+      const kept=pace.rows.sort((a,b)=>a-b).slice(0,SAMPLES*3/4);pace.score.push(kept.reduce((a,b)=>a+b,0)/kept.length);pace.rows=[];pace.skip=3;
+      if(++pace.trial<(this.mode==='on'?2:3))return;
+      const [late,early,whole]=pace.score,best=early<late*.96?'early':'late';
+      pace.plan=whole<Math.min(late,early)*1.05?'whole':best;pace.trial=-1;pace.rest=NEXT_REST;
+    },
+    plan(){return pace.trial<0?pace.plan:PLANS[pace.trial];},gather:0,build:0,held:null,shown:null,outer:null,stats:{whole:0,first:0,second:0,dropped:0},
+    set({mode}={}){if(['auto','on','off'].includes(mode))this.mode=mode;if(this.mode==='off')this.held=null;return this.inspect();},
+    note(part,ms){if(Number.isFinite(ms))this[part]+=(ms-this[part])*limit.ease;},
+    wanted(){this.busy=this.gather+this.build>(this.busy?limit.off:limit.on);return this.mode==='on'||this.mode==='auto'&&this.busy&&this.plan()!=='whole';},
+    // The scene on display can stand in for the new one only in the same place, at nearly the same zoom.
+    near(a,b){return!!a&&!!b&&!a.paused&&!b.paused&&a.room===b.room&&a.zone===b.zone&&a.layer===b.layer&&a.width===b.width&&a.height===b.height&&a.dpr===b.dpr&&a.tile===b.tile&&Math.abs(b.zoom/a.zoom-1)<=limit.zoom&&Math.hypot(b.camX-a.camX,b.camY-a.camY)<=limit.camera;},
+    forget(){this.held=this.shown=null;},
+    inspect(){return{mode:this.mode,busy:this.busy,held:!!this.held,gather:this.gather,build:this.build,plan:pace.plan,trial:pace.trial,score:pace.score.slice(),...this.stats};}
+  };
+  const viewR2091=()=>typeof hooks.viewR2091==='function'&&typeof state.three?.showR2091==='function'?hooks.viewR2091():null;
+  function fallback(error){split.forget();state.reason=String(error?.message||error);state.failed=true;state.active='legacy';state.three?.dispose();state.three=null;hooks.overlay(false);hooks.disposeOverlay?.();hooks.notice('Three.js 시험 경로를 시작하지 못해 Legacy를 사용합니다. '+state.reason);}
   async function initialize(){if(requested!=='three'||state.pending||state.failed||state.three||state.disposed)return;state.pending=true;try{const T=await hooks.loadThree();if(state.disposed)return;state.three=new ThreeRenderer(T,{canvas:hooks.webglCanvas(),projection,loadImage:hooks.loadImage,loadDescriptor:hooks.loadDescriptor,readChunkState:hooks.readChunkState,createLabelRoot:hooks.createLabelRoot,fixture});state.reason='Full compiled region path / eight heroes and preserved EGO; GPU unverified';}catch(error){if(!state.disposed)fallback(error);}finally{state.pending=false;}}
-  const controller={bridge,state,initialize,draw(){if(state.disposed)return;let snapshot;try{snapshot=bridge.capture();}catch(error){fallback(error);if(!requiredThree)legacy.render({generation:-1});return;}if(requiredThree&&snapshot.ready&&(!state.three||state.failed)){hooks.overlay(true);return;}if(requested==='three'&&state.three&&state.three.supported(snapshot)){try{snapshot.commands=hooks.captureVisual();state.three.render(snapshot);state.active='three';hooks.overlay(true);return;}catch(error){fallback(error);}finally{delete snapshot.commands;}}else if(state.active==='three')state.three?.clearScene();state.active='legacy';if(requiredThree&&snapshot.ready){hooks.overlay(true);return;}hooks.overlay(false);legacy.render(snapshot);},dispose(){if(state.disposed)return;state.disposed=true;state.three?.dispose();state.three=null;hooks.disposeVisual?.();hooks.overlay(false);hooks.disposeOverlay?.();},inspect(){return{requested:state.requested,requiredThree,active:state.active,reason:state.reason,failed:state.failed,disposed:state.disposed,legacyFrames:legacy.frames,events:bridge.events.rows.slice(),chunks:state.three?.chunks.inspect()||null,metrics:state.three?.metrics.report()||null,commandScene:state.three?.commands.inspect()||null,spatial:state.three?.inspectSpatial()||null,browserAcceptance:false};}};
+  // How far the page layers over the scene (labels, health bars) must move to stay with what the live camera shows.
+  function slideR2091(){const live=state.three.liveProjectionR2091;if(!live)return[0,0];const a=projection.worldToScreen(live.camX,live.camY),b=live.worldToScreen(live.camX,live.camY);return[b.x-a.x,b.y-a.y];}
+  function renderR2091(snapshot,commands,keep){const three=state.three;three.keepR2091=keep;three.render(snapshot);three.keepLookR2091?.(snapshot,commands);}
+  function drawThreeR2091(snapshot){
+    const outer=split.outer,view=outer&&split.mode!=='off'?viewR2091():null,start=performance.now();split.held=null;
+    snapshot.commands=hooks.captureVisual();const gathered=performance.now();split.note('gather',gathered-start);
+    // Overlays may move the hero or the camera only while the picture is drawn; the second display frame cannot see that place.
+    const marks=view?state.three.marksR2091(view.bodies.map((o,i)=>i||o?.x===outer.heroX&&o?.y===outer.heroY?o:null),snapshot.commands):null,steady=!!view&&view.camX===outer.camX&&view.camY===outer.camY&&view.zoom===outer.zoom;
+    if(steady&&split.wanted()&&split.shown&&state.active==='three'&&split.near(split.shown.view,view)){
+      split.held={snapshot,commands:snapshot.commands,marks,view};state.three.showR2091({marks:split.shown.marks,view});split.stats.first++;pace.shown++;
+      if(split.plan()==='early'){const drawn=performance.now();state.three.quietR2092=true;try{renderR2091(snapshot,snapshot.commands,true);}finally{if(state.three)state.three.quietR2092=false;}split.note('build',performance.now()-drawn);split.shown={marks,view};split.held.built=true;hooks.slideR2091?.(0,0,0,0);return;}
+      const slide=slideR2091();hooks.slideR2091?.(slide[0],slide[1],0,0);return;
+    }
+    renderR2091(snapshot,snapshot.commands,!!marks);split.note('build',performance.now()-gathered);split.shown=marks?{marks,view}:null;split.stats.whole++;pace.shown++;hooks.slideR2091?.(0,0,0,0);
+  }
+  // Second display frame: false when the place changed meanwhile, so that the caller draws a whole picture instead.
+  function finishR2091(){
+    const held=split.held;split.held=null;if(!held||state.disposed||!state.three||state.failed)return false;
+    const view=viewR2091();if(!split.near(held.view,view)){split.stats.dropped++;split.shown=null;return false;}
+    const start=performance.now();held.snapshot.commands=held.commands;
+    try{
+      if(held.built)state.three.showR2091({marks:held.marks,view});
+      else{state.three.liveR2091={marks:held.marks,view};renderR2091(held.snapshot,held.commands,true);split.note('build',performance.now()-start);split.shown={marks:held.marks,view:held.view};}
+      split.stats.second++;pace.shown++;
+      const slide=slideR2091();hooks.slideR2091?.(slide[0],slide[1],slide[0],slide[1]);
+    }catch(error){fallback(error);}finally{delete held.snapshot.commands;}
+    return true;
+  }
+  const controller={bridge,state,initialize,splitR2091:split,frameR2091(drawAll){if(split.held&&finishR2091())return;split.turn(performance.now());const view=split.mode==='off'?null:viewR2091(),hero=view?.bodies[0];split.outer=view?{camX:view.camX,camY:view.camY,zoom:view.zoom,heroX:hero?.x,heroY:hero?.y}:null;try{return drawAll();}finally{split.outer=null;}},draw(){if(state.disposed)return;let snapshot;try{snapshot=bridge.capture();}catch(error){fallback(error);if(!requiredThree)legacy.render({generation:-1});return;}if(requiredThree&&snapshot.ready&&(!state.three||state.failed)){hooks.overlay(true);return;}if(requested==='three'&&state.three&&state.three.supported(snapshot)){try{drawThreeR2091(snapshot);state.active='three';hooks.overlay(true);return;}catch(error){fallback(error);}finally{delete snapshot.commands;}}else if(state.active==='three')state.three?.clearScene();state.active='legacy';if(requiredThree&&snapshot.ready){hooks.overlay(true);return;}hooks.overlay(false);legacy.render(snapshot);},dispose(){if(state.disposed)return;state.disposed=true;state.three?.dispose();state.three=null;hooks.disposeVisual?.();hooks.overlay(false);hooks.disposeOverlay?.();},inspect(){return{requested:state.requested,requiredThree,active:state.active,reason:state.reason,failed:state.failed,disposed:state.disposed,legacyFrames:legacy.frames,events:bridge.events.rows.slice(),chunks:state.three?.chunks.inspect()||null,metrics:state.three?.metrics.report()||null,commandScene:state.three?.commands.inspect()||null,spatial:state.three?.inspectSpatial()||null,browserAcceptance:false};}};
   return controller;
 }
 

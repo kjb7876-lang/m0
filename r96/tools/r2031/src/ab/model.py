@@ -12,20 +12,20 @@ A('root',(0,0,0),(0,.1,0));A('body',(0,1.00,0),(0,1.40,0),'root');A('cam',(0,1.7
 AR={'R':[V(-.492,1.14,-.03),V(-.612,.845,-.09),V(-.597,.590,.07),V(-.582,.36,.16)],'L':[V(.492,1.14,-.03),V(.607,.895,.03),V(.602,.700,.21),V(.587,.505,.345)]}
 for s in 'RL':
     a,b,c,d=AR[s];A('arm'+s,a,b,'body');A('fore'+s,b,c,'arm'+s);A('hand'+s,c,d,'fore'+s);h=nz(d-c);u=nz(np.cross(X,h));A('p1'+s,c+h*.045,c+h*.2,'hand'+s);A('p2'+s,c+h*.045,c+h*.2,'hand'+s)
-CB=[[(-.075,.330,-.03),(-.055,.22,-.03),(-.085,.095,-.04)],[(.0,.305,.01),(.030,.19,.0),(.010,.045,.01)],[(.075,.330,-.03),(.060,.22,-.05),(.090,.080,-.05)]]
+CB=[[(-.115,.330,-.03),(-.105,.21,-.03),(-.135,.075,-.04)],[(.0,.255,.0),(.030,.15,.0),(.010,.025,.01)],[(.115,.330,-.03),(.105,.21,-.05),(.135,.060,-.05)]]
 for k,c in enumerate(CB):A('k%d0'%k,c[0],c[1],'body');A('k%d1'%k,c[1],c[2],'k%d0'%k)
-B_={'body':1.};GO=lambda c=(196,152,78):flat_col(c,ao=.25,top=.6,noise=.12);DK=lambda c=(48,43,50):flat_col(c,ao=.35,top=.3,noise=.12)
+B_={'body':1.};GO=lambda c=(160,138,100):flat_col(c,ao=.25,top=.6,noise=.12);DK=lambda c=(48,43,50):flat_col(c,ao=.35,top=.3,noise=.12)
 CY=1.0;ov=lambda t,a,b,z:V(a*math.sin(t),CY+b*math.cos(t),z)
 def oval(a,b,z,w,d,n=49,t0=-pi,t1=pi,sec=((-1,-.55),(-.45,-1),(.45,-1),(1,-.55),(1,.55),(.45,1),(-.45,1),(-1,.55)),tag='ring',W=B_,cap=0,jag=None,dens=1.5):
     """타원 틀: 반지름 a·b, 두께(바깥쪽) w, 앞뒤 d"""
     T=np.linspace(t0,t1,n);C=[ov(t,a,b,z) for t in T];R=[nz(V(math.sin(t)/a,math.cos(t)/b,0)) for t in T];m.sweep(C,R,Z,[(w*(1 if jag is None else jag(t)),d) for t in T],list(sec),W,tag=tag,cap=(cap,cap),dens=dens)
 # ---------- 겹친 쇠 틀 ----------
-i0=m.mark();oval(.392,.700,-.075,.050,.060,tag='back');m.paint('back',i0,g=.95,ao=.45,top=.35)
-i0=m.mark();oval(.388,.690,.030,.040,.048);oval(.374,.670,.082,.024,.014);m.paint('ring',i0,g=1.10,ao=.35,top=.45)
+i0=m.mark();oval(.392,.700,-.075,.050,.060,tag='back');m.paint('back',i0,g=1.2,ao=.45,top=.35)
+i0=m.mark();oval(.388,.690,.030,.040,.048);oval(.374,.670,.082,.024,.014);m.paint('ring',i0,g=1.40,ao=.35,top=.45)
 i0=m.mark()
 for t in np.r_[np.linspace(-1.05,1.05,9),np.linspace(1.95,2.55,3),-np.linspace(1.95,2.55,3)]:    # 톱니
     o=nz(V(math.sin(t)/.392,math.cos(t)/.70,0));m.box(ov(t,.392,.700,-.078)+o*.066,(.034,.036,.026),B_,np.array([nz(np.cross(o,Z)),Z,o]),bev=.25,taper=(.85,.85),tag='back',dens=1.4)
-m.paint('joint',i0,g=1.05,ao=.35,vs=('S','F'))
+m.paint('joint',i0,g=1.3,ao=.35,vs=('S','F'))
 i0=m.mark();oval(.285,.560,.060,.024,.026,n=41,tag='inner');m.paint('inner',i0,g=1.45,ao=.3,top=.4)
 i0=m.mark()
 for t in (-2.30,-1.82,-1.05,-.62,.62,1.05,1.82,2.30):
@@ -44,8 +44,8 @@ for y in np.linspace(.62,1.38,5):m.box((0,y,-.232+.05*abs(y-1)),(.052,.050,.028)
 for k in (-1,1):m.tube([V(k*.02,1.42,-.215),V(k*.11,1.25,-.245),V(k*.13,.95,-.255),V(k*.07,.68,-.225)],lambda t:.017,B_,nu=6,nv=14,tag='cable',paint=DK((58,52,60)))
 # ---------- 턱 쐐기 ----------
 i0=m.mark();hx=lambda a,b:[(-1,-.2),(-.55,1),(0,1.25),(.55,1),(1,-.2),(1,-1),(-1,-1)]
-m.sweep([V(0,.470,.020),V(0,.440,.026),V(0,.355,.022),V(0,.285,.005),V(0,.262,.0)],X,Z,[(.150,.080),(.168,.092),(.130,.090),(.050,.060),(.012,.02)],hx(0,0),B_,tag='chin',dens=1.6);m.paint('chin',i0,g=1.12,ao=.35,top=.5)
-m.sweep([V(-.150,.475,.085),V(-.085,.440,.125),V(0,.425,.140),V(.085,.440,.125),V(.150,.475,.085)],[Y]*5,[nz(V(x,0,1)) for x in (-.6,-.3,0,.3,.6)],[(.017,.012)]*5,[(-1,-1),(1,-1),(1,1),(-1,1)],B_,tag='ring',paint=flat_col((168,152,142),ao=.2,top=.5,noise=.12))
+m.sweep([V(0,.520,.060),V(0,.480,.074),V(0,.350,.070),V(0,.225,.045),V(0,.185,.030)],X,Z,[(.176,.080),(.205,.100),(.168,.104),(.066,.070),(.014,.02)],hx(0,0),B_,tag='chin',dens=1.6);m.paint('chin',i0,g=1.12,ao=.35,top=.5)
+m.sweep([V(-.200,.560,.120),V(-.110,.470,.190),V(0,.425,.212),V(.110,.470,.190),V(.200,.560,.120)],[Y]*5,[nz(V(x,0,1)) for x in (-.6,-.3,0,.3,.6)],[(.017,.012)]*5,[(-1,-1),(1,-1),(1,1),(-1,1)],B_,tag='ring',paint=flat_col((168,152,142),ao=.2,top=.5,noise=.12))
 # ---------- 감시 눈 ----------
 C_={'cam':1.};q0,q1=V(0,1.745,-.09),V(0,1.640,.40);d=nz(q1-q0);up=nz(np.cross(d,X));ax=np.array([X,up,d])
 i0=m.mark();m.box(q0*.40+q1*.60,(.098,.082,.215),C_,ax,bev=.16,taper=(1.08,1.12),tag='cam',dens=1.6);m.box(q0*.78+q1*.22+up*.045,(.078,.042,.215),C_,ax,bev=.2,tag='cam',dens=1.4);m.box(q0*.30+q1*.70+up*.094,(.066,.016,.120),C_,ax,bev=.3,tag='cam',dens=1.4);m.paint('cam',i0,g=1.12,ao=.35,top=.5)
@@ -59,8 +59,8 @@ for s in 'RL':
     k=SX[s];a,b,c,e=AR[s];i0=m.mark();m.box((k*.410,1.095,.005),(.030,.140,.100),B_,np.array([V(k,0,0),nz(V(k*.05,1,0)),Z]),bev=.3,tag='plate',dens=1.4);m.box((k*.440,1.115,-.02),(.022,.080,.066),B_,np.array([V(k,0,0),Y,Z]),bev=.3,tag='plate',dens=1.4);m.paint('plate',i0,g=1.10,ao=.35)
     i0=m.mark();m.ball(a,(.082,.080,.080),{'body':.35,'arm'+s:.65},nv=8,nu=14,tag='joint');m.ball(b,(.070,.070,.070),{'arm'+s:.5,'fore'+s:.5},nv=8,nu=12,tag='joint');m.paint('joint',i0,g=1.10,ao=.35)
     for p,r,w in ((a+V(k*.070,0,.010),.036,{'arm'+s:1.}),(b+V(k*.060,0,.0),.034,{'arm'+s:.5,'fore'+s:.5})):m.lathe(p,V(k,0,.1),[(0,r*1.2),(.012,r*1.2),(.016,r*.85),(.012,r*.8),(.014,r*.4),(.020,0)],w,nu=12,up=Y,tag='gold',paint=GO())
-    o=nz(V(k,.1,.5));m.seg('ua',[a,a*.5+b*.5,b],{'arm'+s:1.},o,nv=8,nu=10,rk=1.10,tag='arm',mirx=k<0,gain=1.15,ao=.35);m.seg('fa',[b,b*.5+c*.5,c],{'fore'+s:1.},o,nv=8,nu=10,rk=1.12,tag='arm',mirx=k<0,gain=1.15,ao=.35)
-    h=nz(c-b);m.lathe(c-h*.040,h,[(0,.046),(.006,.062),(.024,.062),(.030,.050),(.040,.050),(.046,.060),(.058,.058),(.064,.040)],{'fore'+s:1.},nu=14,tag='gold',paint=GO((178,142,86)));H=nz(e-c);i0=m.mark();m.ball(c+H*.035,(.056,.052,.056),{'hand'+s:1.},nv=7,nu=12,tag='joint');m.paint('joint',i0,g=1.0,ao=.35)
+    o=nz(V(k,.1,.5));m.seg('ua',[a,a*.5+b*.5,b],{'arm'+s:1.},o,nv=8,nu=10,rk=1.10,tag='arm',mirx=k<0,gain=1.5,ao=.3);m.seg('fa',[b,b*.5+c*.5,c],{'fore'+s:1.},o,nv=8,nu=10,rk=1.12,tag='arm',mirx=k<0,gain=1.5,ao=.3)
+    h=nz(c-b);m.lathe(c-h*.040,h,[(0,.046),(.006,.062),(.024,.062),(.030,.050),(.040,.050),(.046,.060),(.058,.058),(.064,.040)],{'fore'+s:1.},nu=14,tag='gold',paint=GO((148,128,96)));H=nz(e-c);i0=m.mark();m.ball(c+H*.035,(.056,.052,.056),{'hand'+s:1.},nv=7,nu=12,tag='joint');m.paint('joint',i0,g=1.0,ao=.35)
     U=nz(np.cross(H,X));q=c+H*.045     # U = 손목에서 앞쪽
     m.seg('c1',[q,q+H*.060-U*.090,q+H*.165-U*.085,q+H*.255-U*.010],{'p1'+s:1.},nz(V(k,0,.2)),nv=13,nu=8,rk=1.15,flat=.85,tag='claw',gain=1.95,ao=.25,rmin=.010,end=.006,mirx=k>0);m.seg('c2',[q,q+H*.040+U*.095,q+H*.135+U*.110,q+H*.225+U*.045],{'p2'+s:1.},nz(V(k,0,.2)),nv=13,nu=8,rk=1.15,flat=.85,tag='claw',gain=1.95,ao=.25,rmin=.010,end=.006,mirx=k>0)
     m.tube([q,q+H*.07+U*.014,q+H*.135+U*.0],[.020,.017,.006],{'hand'+s:1.},nu=6,nv=6,tag='claw',paint=flat_col((104,94,98),ao=.3,top=.5,noise=.12))

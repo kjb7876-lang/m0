@@ -1,0 +1,1 @@
+ ledgerWatcher:{name:'금고 장부감시자',zone:'ep1b06',old:'r1330:ledgerWatcher',glb:'assets/r1590/ep1b06-boss-ledger-watcher.glb',fit:2.20,pace:1.1,size:/014-vault-ledger-watcher|mb-ep1b06/,melee:['atk1','atk2'],cast:'cast',box:6.0,mid:1.3,tight:3.6,max:1536,ash:[2.35,1.05],hold:3.8,gone:'saturate(.95) contrast(1.03)'},

@@ -1,0 +1,35 @@
+FAIL 나눠 그리기 길이 있다(controller.frameR2091) undefined
+FAIL 일의 양: 무거운 싸움에서 화면 20장에 새로 모으기는 10번 [20]
+PASS 화면은 20장 모두 새로 그린다
+PASS 화면마다 바닥·조형물·영웅·영웅에 붙은 이펙트·몹이 지금 자리에서 새로 그린 것과 같다(0.05px 안)
+PASS 그린 뒤 모든 조각은 제자리(항등 행렬)로 돌아온다
+PASS 주인 자리가 없는 영웅 발밑 고리도 영웅을 따라간다(반지름 14 둘레, 1.5px 안)
+PASS 명령 자리에 놓인 3D 몸도 지금 자리로 옮겨 그린다
+PASS 다른 곳의 3D 물건은 땅에 그대로
+PASS 그린 뒤 3D 몸의 자리는 놓았던 값 그대로
+PASS 빠른 화살도 화면마다 나아간다
+FAIL 순간 이동 (오류 없이 끝남) "TypeError: Cannot read properties of undefined (reading 'inspect')\n    at /home/user/m0/r96/qa/r1700/r2091-split-draw-cpu-check.cjs:72:81\n    at guard (/ho
+PASS 가벼운 장면(모으기 3ms)은 나누지 않는다: 화면마다 새로 모은다
+FAIL 무거워지면 나누고 [20]
+PASS 가벼워지면 되돌아온다
+FAIL 끄기 (오류 없이 끝남) "TypeError: Cannot read properties of undefined (reading 'set')\n    at /home/user/m0/r96/qa/r1700/r2091-split-draw-cpu-check.cjs:77:71\n    at guard (/home/user/m0/
+PASS 메뉴·이야기로 멈춘 동안은 나누지 않는다
+FAIL 방 바뀜 (오류 없이 끝남) "TypeError: Cannot read properties of undefined (reading 'inspect')\n    at /home/user/m0/r96/qa/r1700/r2091-split-draw-cpu-check.cjs:79:80\n    at guard (/home/
+PASS 화면 고리 밖에서 바로 부른 draw() 는 언제나 통째로 그린다
+PASS 그리는 동안만 카메라를 옮기는 덧씌우기가 있으면 나누지 않는다(둘째 화면이 튀지 않게)
+FAIL 실검무 (오류 없이 끝남) "TypeError: Cannot read properties of undefined (reading 'inspect')\n    at /home/user/m0/r96/qa/r1700/r2091-split-draw-cpu-check.cjs:82:457\n    at guard (/home/
+FAIL 글씨 층 (오류 없이 끝남) "TypeError: Cannot read properties of undefined (reading 'inspect')\n    at /home/user/m0/r96/qa/r1700/r2091-split-draw-cpu-check.cjs:83:80\n    at guard (/home/
+PASS 확대가 천천히 바뀌는 동안에도 화면을 덮는 그림은 가장자리까지 덮는다
+PASS 확대가 크게 바뀌면 통째로 그린다
+FAIL GPU 잃음 (오류 없이 끝남) "TypeError: Cannot read properties of undefined (reading 'inspect')\n    at /home/user/m0/r96/qa/r1700/r2091-split-draw-cpu-check.cjs:85:82\n    at guard (/home/
+FAIL 첫 화면 GPU 잃음 (오류 없이 끝남) "TypeError: Cannot read properties of undefined (reading 'inspect')\n    at /home/user/m0/r96/qa/r1700/r2091-split-draw-cpu-check.cjs:86:86\n    at gu
+FAIL viewR2091 갈고리가 없으면 나누지 않는다 0
+FAIL 화면 고리(frame)는 나눠 그리기를 거쳐 draw 를 부른다 undefined
+FAIL 나눠 그리기가 없으면 draw() 를 그대로 부른다 undefined
+FAIL 저장 키로 끌 수 있다(storyworld.r2091.split) undefined
+FAIL 검사용 브라우저에서는 저장 키로 켤 때만 나눈다 undefined
+R2091 15/30
+
+== 뒤에 더한 두 사례(그리는 동안만 바뀌는 것), 고치기 전 코드
+FAIL 그리는 동안만 숨기는 벽과 비침 계획이 두 화면에서 똑같다(번갈아 깜빡이지 않음) [[0,false,7,8],[0,false,7,8],[0,false,7,8],[4,true,0,0],[4,true,0,0],[4,true,0,0],[0,false,7,8],[0,false,7,8]]
+R2091 37/38
