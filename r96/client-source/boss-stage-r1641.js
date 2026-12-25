@@ -153,7 +153,7 @@ function install(){if(installed)return;installed=true;if(typeof drawEnemy==='fun
  {const base=drawEffect;drawEffect=like(function(q,...a){if(q===SENT){try{drawSign();yieldNums(0);}catch(e){fail(e);}return;}if(!tag||q?.type!=='text')return base.call(this,q,...a);const n=ctx.commands?.length||0,r=base.call(this,q,...a);try{yieldNums(n);}catch(e){fail(e);}return r;},base);}
  window.__STORYWORLD_BOSS_GIMMICK_R1640__?.on?.(q=>{if(q.type==='solve'&&!q.row.late&&!q.row.crowd)say(q.e,q.row,3);});}
 if(typeof tick==='function'){const base=tick;tick=like(function(dt,...a){let d=dt;try{d=slowed(dt);}catch(e){fail(e);slow=0;}const out=base.call(this,d,...a);try{if(!installed)install();if(prefs.on)step(dt>0?Math.min(dt,.1):0);}catch(e){fail(e);}return out;},base);}
-window.__STORYWORLD_BOSS_STAGE_R1641__=Object.freeze({revision:REV,RULE,announce,cue,fit,place,
+window.__STORYWORLD_BOSS_STAGE_R1641__=Object.freeze({signBox:()=>tag&&tag.t===T()?{x:tag.x,w:tag.w,top:tag.top,low:tag.low}:null,revision:REV,RULE,announce,cue,fit,place,
  set:v=>{prefs.on=typeof v==='boolean'?v:v?.on!==false;if(!prefs.on){endCut();sweep(0,true);sign=cap=wash=null;slow=0;if(edge)edge.style.opacity='0';}try{localStorage.setItem(KEY,JSON.stringify(prefs));}catch(_){}return {...prefs};},
  inspect:()=>({revision:REV,prefs:{...prefs},installed,cut:cut?{id:cut.id,name:cut.name,art:cut.pose?.path||null,back:!!cut.pose?.back,still:cut.still,side:cut.left?'left':'right',age:cut.age}:null,caption:cap?.text||null,label:sign&&T()<sign.until?{text:sign.text,at:sign.at}:null,slow,stats:{...stats},lastError})});
 })();
