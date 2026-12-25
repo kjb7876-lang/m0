@@ -114,6 +114,15 @@ function track(e,s){const t=T(),dt=s.lastT<0?0:Math.max(0,Math.min(.1,t-s.lastT)
     if(hold)stats.dirHold=(stats.dirHold||0)+1;else{if(change)s.dirT=t;s.dir=nd;s.sideSg=next;}}}
   s.move+=(((!jump&&sp>.18)?1:0)-s.move)*Math.min(1,dt*8);}
  s.wx=e.x;s.wy=e.y;}
+/* R2380: 쓸 시트가 아직 안 읽혔으면 옛 엔진 그림 대신 이미 읽힌 같은 몹의 새 그림을 붙든다(방금 그린 칸 → 대기 → 걷기 → 나머지). 뿌리의 문지기가 걷기 시작할 때 두 장면쯤 옛 그림이 나오던 것 */
+function held(e,s,D){const L=s.fin;if(L&&Object.values(D.sheets).includes(L[0])&&img(L[0].path))return L;
+ for(const k of ['idle_side','walk_side','walk_down',...Object.keys(D.sheets)]){const S=D.sheets[k];if(S?.path&&/^(idle|walk|hit)_/.test(k)&&img(S.path))return [S,0,faceSg(e,D,s.ref.flip)];}return null;}
+/* 걷는 칸: 걸은 거리로 넘긴다. R2380: 아주 느린 몹(첫 지역 0.5칸/초)은 한 칸에 .3~.5초씩 멈춰 그림이 미끄러지는 것처럼 보였다 → 걷는 동안은 한 바퀴 1.2초(한 칸 .24초)보다 느려지지 않는다.
+   방향이 바뀌어 다른 시트로 가도 발 차례(0~1)는 이어진다. */
+const TURN=1.2,HOLD=.24;
+function stepCell(s,S,t){const per=S.stride||.18*S.n;if(!(s.stepAt<=t)||t-s.stepAt>.5||!(s.stepD<=s.stride))s.cyc=(s.stride/per)%1;
+ else{const d=(s.stride-s.stepD)/per,h=s.mvT===t?(t-s.stepAt)/Math.min(TURN,HOLD*S.n):0;s.cyc=(s.cyc+Math.max(d,h))%1;}
+ s.stepD=s.stride;s.stepAt=t;return Math.floor(s.cyc*S.n)%S.n;}
 // 지금 공격 중인가 + 진행 단계. 반환 {key, ph:'windup'|'active'|'recovery', p:0..1}
 function attackOf(e,s,t){const A=e.attack;
  if(A&&typeof A==='object'){const sh=A.shape154||e.combatProfile?.attackShape||{},W=Number(A.castWindup150??sh.windup)||0,Ac=Number(sh.active)||0,Rc=Number(sh.recovery)||0,el=Number(A.elapsed)||0;
@@ -293,7 +302,7 @@ function post(e,cmds,st0){const D=entry(e);if(!D)return;stats.posts++;const s=st
   k='atk_'+s.adir;S=D.sheets[k];if(S){f=cell72('atkCell',S.n,a,atkCell(S.n,a));sg=s.adir==='side'?s.asg:1;}}
  else if(hurt){k='hit_side';S=D.sheets[k];if(S){f=cell72('hitCell',S.n,1-Math.min(1,e.hitTimer/.15),Math.max(0,Math.min(S.n-1,Math.floor((1-Math.min(1,e.hitTimer/.15))*S.n))));sg=faceSg(e,D,s.ref.flip);}
   /* 피격 시트가 없으면 엔진 피격 그림(크기·발 자리가 다른 그림) 대신 같은 대기 시트로 — 한 모습 유지 */else if(D.sheets.idle_side){k='idle_side';S=D.sheets[k];f=Math.floor(t*(S.fps||6))%S.n;sg=s.ref.flip;}}
- else if(s.move>.5&&!(e.stunned>0||e.frozen>0)){k='walk_'+s.dir;S=D.sheets[k];if(S){const per=(S.stride||.18*S.n);f=Math.floor(((s.stride/per)%1)*S.n)%S.n;sg=s.dir==='side'?s.sideSg:1;}}
+ else if(s.move>.5&&!(e.stunned>0||e.frozen>0)){k='walk_'+s.dir;S=D.sheets[k];if(S){f=stepCell(s,S,t);sg=s.dir==='side'?s.sideSg:1;}}
  else{k='idle_side';S=D.sheets[k];if(S){f=Math.floor(t*(S.fps||6))%S.n;sg=faceSg(e,D,s.ref.flip);}}
  /* R1395 전면 재설계 몹(표 full=1): 새 시트에 대기·피격(또는 그 방향)이 없으면 옛 엔진 원화 대신 같은 배우 새 시트의 중립 칸(표 neutral, 기본 walk_side 0칸)을
     같은 몸 키·발 줄로 — Dots QA "필수 6장만이면 대기·첫 피격에 이전 원화가 선택됨". 좌우는 R444 얼굴 방향(공격 중이면 휘두르는 쪽) */
@@ -301,6 +310,7 @@ function post(e,cmds,st0){const D=entry(e);if(!D)return;stats.posts++;const s=st
  /* 대기 시트가 없는 보스가 서 있는데 엔진이 대기 그림이 아닌 그림(패턴 연출 그림 — 분노의 귀 p2 연기 손 같은 다른 형체)을 몸으로 그리면 마지막 대기 그림 유지(R1377b QA) */
  const odd=!D.anyRef&&!a&&!hurt&&k==='idle_side'&&!idleOf(D,c);
  if(!S){if((odd||blocked(D,c))&&holdIdle(e,s,c,cmds,st0,k.split('_')[0],a)){last={id:e.nativeId,k,hold:true};return;}const fit=!idleOf(D,c)&&fitEngine(e,s,c);last={id:e.nativeId,why:'no-sheet',k,fit};return;}
+ if(!a&&!img(S.path)){/* 공격은 엔진의 공격 그림이 낫다(R1649) */const H=held(e,s,D);if(H)[S,f,sg]=H;}
  if(place(e,s,D,c,S,f,sg,cmds,st0)){s.fin=[S,f,sg];if(D.full)juice(e,s,c,a,hurt,k,sg,t);/* R1472 맞는 순간 멈칫(몸만 90ms 떪) */try{const M=M72();if(M)M.after(e,c,k.startsWith('atk')?a:null,k.startsWith('hit')&&hurt,t);}catch(_){}stats[k.split('_')[0]]++;last={id:e.nativeId,k,f,flip:sg<0};}}
 /* R1395 7분야 QA(#1145): full 몹은 칸 위에 몸짓을 더한다(발 줄 고정) — 대기 숨쉬기(키 ±1.2%), 피격 뒤로 젖힘(7°·키 4% 밀림, 0.15초에 걸쳐 풀림),
    공격 앞으로 들이밂(준비 때 살짝 물러났다가 때리는 순간 키 6% 영웅 쪽, 위·아래는 4%). 시트 칸만으로는 0.3·0.7 이 비슷해 보이던 것 */

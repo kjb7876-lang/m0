@@ -591,7 +591,7 @@ const shotR1210=(e,kind)=>{const q=e?.r1210;return q&&!e.attack&&Object.hasOwn(S
 function choosePose(i,e,dead,t){
  if(dead)return 'death';
  const fl=Number(e?.flash)||0;if(fl>0&&fl>i.flash+1e-6&&(window.__STORYWORLD_BOSS_LIFE_R1484__?.retrigger?.(i,t)??true))i.hitAt=t;i.flash=fl;
- if(Number.isFinite(i.hitAt)&&t-i.hitAt<i.actions.hit.clip.duration&&!teleR1403(e)&&shotR1210(e,i.kind)?.mode!=='windup')return 'hit';
+ if(Number.isFinite(i.hitAt)&&t-i.hitAt<i.actions.hit.clip.duration&&shotR1210(e,i.kind)?.mode!=='windup'&&!window.__STORYWORLD_WALK_PACE_R2380__?.keep?.(i,e,teleR1403(e))&&!teleR1403(e))return 'hit';/* R2380: 걷는 중에 맞으면 걷기를 잇는다 */
  // cast 클립은 이 세 모델에 없으므로(GLB 5동작) 아래 줄은 타지 않는다(R1382 구조 유지).
  if(e?.r1343Cast&&i.actions.cast)return 'cast';
  if(e?.state==='attack'||shotR1210(e,i.kind))return 'attack';
@@ -599,6 +599,7 @@ function choosePose(i,e,dead,t){
  if(!i.card&&Object.hasOwn(NEW3D,i.kind)&&i.pose==='attack'&&t<i.shotUntil)return 'attack';
  if(i.card&&i.pose==='attack'&&i.shot&&i.strikeT>=.4&&i.strikeT<.92)return 'attack';// R1988: 멀리서 쏘는 공격은 닿는 순간 상태가 사라진다 → 뻗은 자세와 거두는 동작까지 잇는다(준비 중에 끊긴 것은 바로 그침)
  const mv=e&&((e.moving===true||Math.hypot(Number(e.moveDX)||0,Number(e.moveDY)||0)>1e-4)&&e.state!=='idle'||e.r1439Moving===true);/* R1439: 실제로 걷는데 상태가 idle 로 남은 몹도 걷기 클립 */
+ if(mv&&window.__STORYWORLD_WALK_PACE_R2380__?.walking?.(e))window.__STORYWORLD_BOSS_LIFE_R1484__?.walk?.(i,true,t,true);/* R2380: 스스로 걷는 것이 확실하면 .22초를 기다리지 않는다 */
  return (window.__STORYWORLD_BOSS_LIFE_R1484__?.walk?.(i,mv,t)??mv)?'walk':'idle';
 }
 // 공격 중 몸 방향 = 판정 각(R444 atkAngle 과 같은 순서): 근접 e.attack.angle(R1028 가짜 공격 자세 storyWorldPose5 는 제외) > 원거리 rangedAim > 진행 중 R61 동작 각.
@@ -661,12 +662,13 @@ function animate(i,e,dead,t,alpha){
  i.flip=flipped(i.kind,i.yaw,i.flip);if(i.card)turnCard(i);else i.g.rotation.y=Number.isFinite(i.yaw)?i.yaw+turn(i.kind,i.yaw)+wide(i.kind,i.yaw,i.flip):0;
  for(const k in i.actions){const target=k===pose?1:0,cur=i.w[k]||0;i.w[k]=dt>0?Math.max(0,Math.min(1,cur+(target?1:-1)*dt/FADE)):target;}
  let total=0;for(const k in i.w)total+=i.w[k];total=total||1;
- const speed=e?Math.max(.6,Math.min(1.8,(Number(e.speed)||1)/1.04)):1;
+ const speed=e?window.__STORYWORLD_WALK_PACE_R2380__?.rate?.(e)??Math.max(.6,Math.min(1.8,(Number(e.speed)||1)/1.04)):1;/* R2380: 다리 박자 = 실제 걸은 빠르기 */
  for(const [k,A] of Object.entries(i.actions)){const w=(i.w[k]||0)/total;A.a.enabled=w>1e-3;A.a.setEffectiveWeight(w);
   if(LOOP.has(k)){if(A.a.enabled)A.a.time=(A.a.time+dt*(k==='walk'?speed:1))%A.clip.duration;}
   else if(k===pose){const d=A.clip.duration;
    const tt=k==='death'&&e?.deadAt!=null?Math.max(0,t-Number(e.deadAt)):k==='attack'?(STRIKE[i.kind]?strikeTime(i,e,d,STRIKE[i.kind],dt):i.poseT%(d+.25)):i.poseT;A.a.time=Math.min(d*.999,tt);}}
  if(i.card)artCard(i,pose);
+ window.__STORYWORLD_WALK_PACE_R2380__?.flinch?.(i,pose,t);
  if(!window.__STORYWORLD_MOB3D_STYLE_R1325__?.hold?.(i,t))i.mixer.update(0);
  fadeBody(i,dead?fadeLevel((window.__STORYWORLD_BOSS_LIFE_R1484__?.deathHold?.(i,DEATH_HOLD)??DEATH_HOLD)-(t-i.deadAt)):seeLevel(alpha,!!i.card));
  i.g.visible=Math.max(0,Math.min(1,alpha))>.02;i.visible=i.g.visible;

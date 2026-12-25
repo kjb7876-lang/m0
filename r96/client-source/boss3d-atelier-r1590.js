@@ -821,9 +821,10 @@ function drive(L,e,dead,t,dt){const A=L.A,K=KINDS[L.id],C=A.clips;if(L.X.card?.f
  // 기믹을 풀어 빈틈이 난 동안(R1640 e.r1640Open 까지): 맞고 젖혀진 자세로 비틀거리며 버틴다
  const open=Number(e.r1640Open)>t&&L.knelt!==Number(e.r1640Open);if(open||L.open){const h9=C.hit.dur*.34;if(L.pose!=='hit'){L.pose='hit';A.speed=1;A.play('hit',{blend:.08,restart:true});}L.stag=0;if(open){L.open=true;A.update(dt,A.t<h9?undefined:{t:h9+C.hit.dur*.05*Math.sin((t-Number(e.r1640Open))*3.4)});return;}if(A.t<C.hit.dur*.97){A.speed=1;A.update(dt);return;}L.open=false;}
  // 크게 휘청: 공격 중이 아닐 때 센 한 방에만, 드물게
- if(L.stag>0){L.stag-=dt;if(L.pose!=='hit'){L.pose='hit';A.speed=1;A.play('hit',{blend:.05,restart:true});}if(A.t<C.hit.dur*.97){A.update(dt);return;}L.stag=0;}
- const mv=moving(e)&&L.v>.12;L.mt=mv?Math.min(.3,(L.mt||0)+dt):Math.max(0,(L.mt||0)-dt*1.6);const walk=L.pose==='walk'?L.mt>.02:L.mt>.06;
- if(walk){if(L.pose!=='walk'){L.pose='walk';A.play('walk',{blend:.28,t:L.foot?.56*.98:0});L.foot=!L.foot;}A.speed=Math.max(.45,Math.min(1.9,L.v/(L.scale*C.walk.m.speed*(KINDS[L.id].pace||1))))/* pace: 디딘 발이 앞으로 밀리지 않게 잰 값 */;}
+ const mv=moving(e)&&L.v>.12;L.mt=mv?Math.min(.3,(L.mt||0)+dt):Math.max(0,(L.mt||0)-dt*1.6);
+ if(L.stag>0){L.stag-=dt;/* R2380: 제 발로 걷는 중에는 굳지 않고 걷기를 잇는다(밀쳐짐 반동 A.kick 과 번쩍임은 그대로). 남은 값도 버려 멈춘 뒤에 늦게 휘청이지 않는다 */if(mv&&L.v>.3&&L.mt>.06&&window.__STORYWORLD_WALK_PACE_R2380__?.walking?.(e)!==false)L.stag=0;else{if(L.pose!=='hit'){L.pose='hit';A.speed=1;A.play('hit',{blend:.05,restart:true});}if(A.t<C.hit.dur*.97){A.update(dt);return;}L.stag=0;}}
+ const walk=L.pose==='walk'?L.mt>.02:L.mt>.06;
+ if(walk){if(L.pose!=='walk'){L.pose='walk';A.play('walk',{blend:.28,t:L.foot?.56*.98:0});L.foot=!L.foot;}A.speed=Math.max(.45,Math.min(2.6,L.v/(L.scale*C.walk.m.speed*(KINDS[L.id].pace||1))))/* pace: 디딘 발이 앞으로 밀리지 않게 잰 값. 2.6(R2380, 전에는 1.9): 쫓는 걸음 2.4칸/초까지 발이 따라간다 */;}
  else{const turning=Math.abs(L.yerr||0)>.42||L.pose==='turn'&&Math.abs(L.yerr||0)>.10;const n=turning?'turn':'idle';if(L.pose!==n){L.pose=n;A.play(n,{blend:n==='turn'?.12:.34});}A.speed=n==='turn'?1.15:1+.14*(L.rg||0);/* 화난 뒤에는 숨이 가쁘다 */}
  A.update(dt);}
 const moving=e=>(e.moving===true||Math.hypot(Number(e.moveDX)||0,Number(e.moveDY)||0)>1e-4)&&e.state!=='idle'||e.r1439Moving===true;
