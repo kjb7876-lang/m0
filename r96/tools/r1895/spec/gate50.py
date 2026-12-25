@@ -96,9 +96,9 @@ CSEG=dict(p0=1,p1=1,p2=1);CLOTH=dict(p=dict(w=7.,c=2.6,wind=.35,max=13),p2=dict(
 _z=dict(panA=-.07,panB=-.07)
 Z=dict(S=dict(armR=-.03,wpn=.13,handR=.16),SP=dict(wpn=.13,handR=.16),F=dict(armR=-.03,wpn=.13,handR=.16),FP=dict(wpn=.13,handR=.16),B=dict(armR=.04,wpn=.05,handR=.08),SA=dict(wpn=.12,handR=.16),FA=dict(armR=.08,wpn=.12,handR=.16),BA=dict(wpn=-.04),BP={})
 for v in J:Z[v]={**_z,**Z.get(v,{})}
-MOVE=dict(BIGWIND=(),P2=dict(S='SA',F='FA',B='BA'),
+MOVE=dict(HITM=dict(hips=2.1,spine=.7,chest=.5,neck=.7,head=.7,x=1.5),BIGWIND=(),P2=dict(S='SA',F='FA',B='BA'),
   WIND=dict(S=((-30,40,80),(16,62,72)),F=((-20,40,104),(34,82,110)),B=((200,140,78),(148,100,70))),
-  PREP=dict(S=(dict(wpn=96),dict(hips=4,chest=5,x=-.10)),F=(dict(wpn=112),dict(chest=3,y=.03))),
+  PREP=dict(S=(dict(armR=-152,foreR=14,wpn=10),dict(hips=9,chest=6,x=-.20,y=-.04)),F=(dict(wpn=112),dict(chest=3,y=.03))),
   PREP2=dict(S=(dict(armR=44,foreR=62,wpn=112),dict(hips=13,chest=9,x=-.12,y=.10)),F=(dict(armR=48,foreR=66,wpn=112),dict(hips=0,chest=4,y=.10)),B=(dict(armR=162,foreR=122,wpn=100),dict(chest=-3,y=.10))),
   SWING=dict(S=(-10,-20,-16),F=(dict(armR=-34,foreR=-38,wpn=-66),dict(armR=-42,foreR=-48,wpn=-78),dict(armR=-40,foreR=-46,wpn=-75))),SWING2=dict(S=(-20,-38,-33)),
   HITX=dict(S=dict(hips=-7,chest=-6,x=.58,y=-.14),F=dict(y=-.05)),HITX2=dict(S=dict(hips=-10,chest=-7,x=.64,y=-.22),F=dict(y=-.09)),

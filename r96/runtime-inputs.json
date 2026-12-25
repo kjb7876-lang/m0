@@ -18615,7 +18615,15 @@
     "assets/r1590/ep1a08-boss-deep-surgeon.glb",
     "assets/r1590/ep1a08-boss-stabilizer.glb",
     "assets/r1590/ep1a09-boss-syringe-wraith.glb",
-    "assets/r1590/ep1a10-boss-ruin-core.glb"
+    "assets/r1590/ep1a10-boss-ruin-core.glb",
+    "assets/r1590/ep1b06-boss-mammon.glb",
+    "assets/r1590/ep1b06b-boss-mammon-boy.glb",
+    "assets/r1590/ep1b06b-boss-thorn-warden.glb",
+    "assets/r1590/kair06-boss-gate52.glb",
+    "assets/r1590/kair07-boss-gate53.glb",
+    "assets/r1590/kair07-boss-gate54.glb",
+    "assets/r1590/murder02-boss-night-auditor.glb",
+    "assets/r1590/murder04-boss-sealed-core.glb"
   ],
   "mediaPaths": [
     "assets/final42-r88/effects/081/atlas.png",
@@ -19690,5 +19698,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "99a362c25b2de713793ca907cad6c5d2bf018b542c85f4be2a5e45986d6c8aad"
+  "runtimeManifestSHA256": "972c9e18e0993b9e118d82b07a856ae7222e29f127bfe2f3fb37fef85b4a1688"
 }
