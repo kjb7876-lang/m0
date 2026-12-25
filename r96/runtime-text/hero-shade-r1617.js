@@ -88,7 +88,8 @@ function casting(){const H=window.__STORYWORLD_HERO_R1600__,A=G(()=>H.actor(),nu
 // 방의 납작한 바닥 그림(이어 붙인 바닥, 수술실 바닥 무늬)은 깊이를 안 남기고 늦게 그려져 형상을 덮는다 → 그 방에서 한 번만, 저희끼리의 차례는 지킨 채 형상 바로 앞으로 옮긴다
 const judged=new WeakSet();function floors(r){if(!r.spatialRoot)return;let B=null;r.spatialRoot.traverse(o=>{if(!o.isMesh||judged.has(o))return;judged.add(o);const m=Array.isArray(o.material)?o.material[0]:o.material,z=o.renderOrder;if(!m||!m.transparent||m.depthWrite||z<=ORDER||z>2)return;B??=new r.T.Box3();B.setFromObject(o);if(B.isEmpty()||B.max.y-B.min.y>.06||B.max.y>.12)return;o.renderOrder=ORDER-.4+.3*(z-ORDER)/(2-ORDER);stats.floors++;});}
 // 게임이 2D 로 그리는 방 바닥 무늬는 장면마다 차례를 새로 받는다 → 형상이 서 있는 동안 장면마다 옮긴다. 위험 표시(hazard)·발밑 그림자(contact)·이펙트는 건드리지 않는다
-const DECOR=/^ground$|-architecture$/,decor=scene=>{for(const o of scene.children)if(o.renderOrder>2&&o.layers.mask===1<<LAYER&&DECOR.test(o.userData.owner?.kind||''))o.renderOrder=ORDER-.09+min(.08,o.renderOrder*1e-4);};
+const DECOR=/^ground$|-architecture$/,decor=(scene,at)=>{for(const o of scene.children){if(o.layers.mask!==1<<LAYER||o.renderOrder<=ORDER)continue;const w=o.userData.owner;if(!w)continue;if(o.renderOrder>2&&DECOR.test(w.kind||''))o.renderOrder=ORDER-.09+min(.08,o.renderOrder*1e-4);
+ else if(w.kind==='prop'&&w.x+w.y<at.x+at.z-1)o.renderOrder=ORDER-.009+min(.008,max(0,o.renderOrder)*1e-5);/* 영웅보다 1칸 넘게 뒤에 선 화분·나무: 늦게 그려져 형상의 머리를 덮던 것 */}};
 const snap=(S,now)=>{const e=S.hist.length>24?S.hist.shift():{b:[],w:[]};e.t=now;S.src.forEach((o,i)=>{if(o.isSkinnedMesh){o.skeleton.update();(e.b[i]??=new Float32Array(o.skeleton.boneMatrices.length)).set(o.skeleton.boneMatrices);}(e.w[i]??=new T.Matrix4()).copy(o.matrixWorld);});if(S.head)(e.h??=new T.Matrix4()).copy(S.head.matrixWorld);(e.o??=new T.Vector3()).copy(S.g.position);S.hist.push(e);};
 const at=(S,t)=>{const h=S.hist;for(let i=h.length-1;i>=0;i--)if(h[i].t<=t+1e-6)return h[i];return h[0];};
 function draw(S,r,now){const K=S.K,cam=r.camera,R=r.renderer,k=S.g.scale.y||1,box=K.box*k;cam.updateMatrixWorld();cam.getWorldQuaternion(S.q);const o=S.g.position,V=S.v;
@@ -114,7 +115,7 @@ function step(scene){const r=host();if(!r||!on||stats.errors>=3)return;const now
  if(C&&KIN[C.id]){if(!L||L.g!==C.g||L.id!==C.id){if(L)free(L);L=build(r,C.g,C.id);if(!L)return;}if(C.t<L.ct-.05||!L.live&&!L.cut){L.live=true;L.cut=false;L.hist.length=0;L.age=0;L.T=C.T;L.room=where;stats.shown++;floors(r);}L.ct=C.t;L.age=C.t;}
  else if(L)L.cut=false;/* cut = 방이 바뀌거나 쓰러져 접은 R 은 다시 일어나지 않는다 */
  if(!C&&L?.live){L.age+=max(0,now-(L.t||now));if(L.age<L.T-.10)L.age=L.T-.10;}
- if(!L?.live){warm(r,now);return;}L.t=now;if(L.quad.parent!==scene)scene.add(L.quad);decor(scene);
+ if(!L?.live){warm(r,now);return;}L.t=now;if(L.quad.parent!==scene)scene.add(L.quad);decor(scene,L.g.position);
  const A=actor();if(L.age>=L.T-.10+FALL||!L.g.visible||L.room!==where||!A||A.g!==L.g||A.id!==L.id||G(()=>player.hp<=0,false)){hide(L);L.cut=!!C;return;}
  const t0=performance.now();if(!(L.hist.length&&L.hist[L.hist.length-1].t===now))snap(L,now);L.alpha=level();draw(L,r,now);L.quad.visible=true;L.quad.updateMatrixWorld(true);stats.frames++;stats.ms+=performance.now()-t0;}
 (function tick(){try{const r=host();if(r&&r.scene!==hooked){const scene=r.scene,prev=scene.onBeforeRender;let busy=false;scene.onBeforeRender=function(...a){try{prev?.apply(this,a);}finally{if(!busy){busy=true;try{step(scene);}catch(e){fail(e);if(L)hide(L);}finally{busy=false;}}}};hooked=scene;}}catch(e){fail(e);}requestAnimationFrame(tick);})();
