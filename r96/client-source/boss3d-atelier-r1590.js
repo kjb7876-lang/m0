@@ -113,7 +113,7 @@ c9+=vG9*uHot9*(a9*vec3(1.25,1.02,.62)*(.35+gd)+vec3(.16,.10,.03)*gd);}
 #endif
 c9=mix(c9,uTint9.rgb,uTint9.a);
 #ifdef HOT9
-if(uDis9>0.){float q=n9n(vP9*8.)*.60+n9n(vP9*27.)*.40,d9=(q-.5)*.62+(1.-clamp(vH9/2.05,0.,1.))*.92+.33-uDis9*1.62;if(d9<0.)discard;c9=mix(c9*vec3(.50,.46,.46),c9,smoothstep(.10,.42,d9));c9=mix(c9,vec3(1.,.46,.10),(1.-smoothstep(.0,.045,d9))*.92);}   // 재로 허물어짐: 위에서부터, 가장자리는 불씨
+if(uDis9>0.){float q=n9n(vP9*8.)*.60+n9n(vP9*27.)*.40,d9=(q-.5)*.62+(1.-clamp(vH9/2.05,0.,1.))*.92+(1.-clamp((abs(vP9.x)-.5)/1.2,0.,1.))*.36+.33-uDis9*1.98;if(d9<0.)discard;c9=mix(c9*vec3(.50,.46,.46),c9,smoothstep(.10,.42,d9));c9=mix(c9,vec3(1.,.46,.10),(1.-smoothstep(.0,.045,d9))*.92);}   // 재로 허물어짐: 위에서부터, 펼친 날개는 몸통보다 먼저(끝에 날개 조각만 공중에 남지 않게), 가장자리는 불씨
 #else
 #ifdef CARD9
 if(uDis9>0.){float q=n9n(vP9*8.)*.60+n9n(vP9*27.)*.40,d9=(q-.5)*.66+clamp(vH9/2.6,0.,1.)*.80+.30-uDis9*1.46;if(d9<0.)discard;c9=mix(c9*vec3(1.02,.94,.84)+vec3(.05,.035,.01),c9,smoothstep(.08,.40,d9));c9=mix(c9,vec3(1.,.86,.55),(1.-smoothstep(.0,.05,d9))*.95);}   // 아래에서부터 금빛 재가 되어 흩어진다
@@ -523,7 +523,9 @@ const on=()=>{if(climb())return !auto||said()!==0;try{const m=key();if(typeof m?
 /** 성능이 낮은 단계(R1023 0·1)에서는 직접 켠 사람만 3D */
 const weak=()=>{if(said()>0)return false;try{const t=window.__STORYWORLD_MOBILE_TIER_R1023__;return !!(t&&t.active()&&t.tier()<=1);}catch(_){return false;}};
 const flat={};// 종류 → 이번 싸움은 2D 로 끝까지 가기로 한 적(싸우는 도중 왔다 갔다 하지 않게)
-/* 앞말(중간보스 · 보스 · 보스격 · 준보스)과 사몽의 뒷말(짙은 형상)만 뗀다. 이름 속의 '·' 는 그대로 */const full=n=>String(n||'').replace(/^(?:(?:보스격|보스|중간보스|준보스)\s*·\s*)+/,'').replace(/\s*·\s*짙은 형상$/,'').trim(),base=n=>full(n).replace(/\s+\d+$/,'').trim();
+/* 앞말(중간보스 · 보스 · 보스격 · 준보스)과 사몽의 뒷말(짙은 형상)만 뗀다. 이름 속의 '·' 는 그대로. 분신(R61)은 본체와 같은 이름으로 본다 */const full=n=>String(n||'').replace(/^(?:(?:보스격|보스|중간보스|준보스)\s*·\s*)+/,'').replace(/\s*·\s*(?:짙은 형상|분신)$/,'').trim(),base=n=>full(n).replace(/\s+\d+$/,'').trim();
+// 분신(R61: 보스마다 17초에 하나, 같은 때 둘까지)의 자리. 새 3D 몸은 보스마다 하나뿐이라, 분신이 먼저 그려지면 본체의 몸을 빼앗고 본체가 2D 로 돌아갔다(R1835) → 본체 자리는 늘 본체 것이고 분신은 '종류~1'·'종류~2' 에 제 몸을 둔다. 표 줄은 본체와 같은 것을 쓴다(열거되지 않으므로 보스 목록에는 나오지 않는다)
+const SEATS=id=>[id+'~1',id+'~2'],echo=e=>e?.r61Clone===true;for(const id of Object.keys(KINDS))for(const s of SEATS(id))Object.defineProperty(KINDS,s,{value:KINDS[id]});
 const BY={};for(const [id,k] of Object.entries(KINDS))(BY[k.name]||(BY[k.name]=[])).push(id);
 const story=()=>{try{return typeof room==='object'&&!!room&&(room.layer==='STORY'||room.layer==null)&&!room.samongR103&&!room.survivalR600&&(room.towerR1431!==true||climb());}catch(_){return false;}};
 const enemyById=id=>{try{return (room?.enemies||[]).find(e=>String(e.id)===id)||null;}catch(_){return null;}};
@@ -534,28 +536,36 @@ const ELSE=Object.keys(KINDS).filter(id=>typeof KINDS[id].room==='function'),ope
 const wanted=id=>on()&&(!KINDS[id].opt||said()>0);
 /** 지금 하고 있는 공격(없으면 null) */
 const doing=e=>e.attack&&!e.attack.storyWorldPose5?e.attack:e.r61Action||(Number(e.rangedWindup)>0?'rw':null);
-const kindOf=e=>{if(!e||!on())return null;for(const n of new Set([full(e.name),base(e.name)]))/* 숫자로만 갈리는 보스(상위수문장 49·50)가 있어 온이름을 먼저 본다 */for(const id of BY[n]||[])if(here(id)&&wanted(id)&&(typeof KINDS[id].who!=='function'||KINDS[id].who(e)))return id;return null;};
+const kindOf=e=>{if(!e||!on())return null;for(const n of new Set([full(e.name),base(e.name)]))/* 숫자로만 갈리는 보스(상위수문장 49·50)가 있어 온이름을 먼저 본다 */for(const id of BY[n]||[])if(here(id)&&wanted(id)&&(typeof KINDS[id].who!=='function'||KINDS[id].who(echo(e)?enemyById(String(e.r61Summon?.owner))||e:e)))return id;return null;};
+/** 이 적이 앉을(앉은) 자리: 본체는 종류 그대로, 분신은 제 자리나 빈자리(없으면 null: 셋째부터는 2D) */
+const seat=(kid,e)=>{if(!echo(e))return kid;const id=String(e.id);let free=null;for(const s of SEATS(kid)){const L=live[s];if(L?.want===id)return s;if(!free&&(!L||L.want==null||!enemyById(L.want)&&!L.quad?.visible))free=s;}return free;};
 const live={};// 종류 → {state, g, A, mat, ...}
 let T=null,host=null,mods=null;
-const modules=()=>mods||(mods=Promise.all([import('./vendor/three/examples/jsm/loaders/GLTFLoader.js'),import('./vendor/three/examples/jsm/libs/meshopt_decoder.module.js')]).then(async([a,b])=>{await b.MeshoptDecoder.ready;return {GLTFLoader:a.GLTFLoader,D:b.MeshoptDecoder};}));
+const modules=()=>mods||(mods=Promise.all([import('./vendor/three/examples/jsm/loaders/GLTFLoader.js'),import('./vendor/three/examples/jsm/libs/meshopt_decoder.module.js'),import('./vendor/three/examples/jsm/utils/SkeletonUtils.js')]).then(async([a,b,c])=>{await b.MeshoptDecoder.ready;return {GLTFLoader:a.GLTFLoader,D:b.MeshoptDecoder,copy:c.clone};}));
 const clock=()=>performance.now();
 function load(id){const L=live[id]||(live[id]={id,state:'idle',tries:0,next:0,seen:clock()});if(L.state!=='idle'||!T||clock()<L.next)return L;L.state='loading';L.tries++;stats.loads++;const r=host;
  Promise.all([modules(),fetch(KINDS[id].glb,{credentials:'same-origin'}).then(q=>{if(!q.ok)throw Error('GLB HTTP '+q.status);return q.arrayBuffer();})]).then(async([M,b])=>{
   const g=await new M.GLTFLoader().setMeshoptDecoder(M.D).parseAsync(b,new URL('.',new URL(KINDS[id].glb,document.baseURI)).href);
   let X=null,mesh=null;g.scene.traverse(o=>{if(o.isSkinnedMesh)mesh=o;if(o.userData&&o.userData.clips)X=o.userData;});if(!mesh||!X)throw Error('모델 정보 없음');
-  const map=mesh.material.map;map.colorSpace=T.NoColorSpace;map.needsUpdate=true;map.anisotropy=8;const mat=window.BOSS_PAINT_R1590.make(T,map,{hot:!!KINDS[id].hot,over:!!(X.over&&!X.card),...(X.paint||{}),...(KINDS[id].paint||{})});/* 물감 값 그대로 곱한다: 빛 계산을 선형으로 하면 그늘이 희뿌옇게 뜬다 */mesh.material=mat;if(mat.defines?.OVER9)overMark(mesh,X.over);
-  g.scene.traverse(o=>{if(o.isMesh)o.frustumCulled=false;});const grp=new T.Group();grp.name='r1590-boss3d:'+id;grp.add(g.scene);
-  Object.assign(L,{g:grp,scene:g.scene,mesh,mat,X,A:window.BOSS_ACTOR_R1590.make(T,g.scene,g.animations,X),yaw:NaN,yv:0,hs:[],vs:[],target:0,lastT:NaN,eid:null,alt:0,act:null,v:0,px:NaN,py:NaN,flash:0,card:!!X.card,dk:0,ga:0,sig:''});
-  const F=window.BOSS_FX_R1590;L.sm=F.smear(T,L.A,X,map,{});L.fe=F.feathers(T,L.A,X,map,{});L.cue=F.cues(T,L.A,X,L.fe);L.gr=F.ground(T,L.A,X);L.fi=KINDS[id].hot&&F.fire?F.fire(T,L.A,X,map,{}):null;L.li=X.suns&&F.light?F.light(T,L.A,X,map,{}):null;L.hot=1;
+  const map=mesh.material.map;map.colorSpace=T.NoColorSpace;map.needsUpdate=true;map.anisotropy=8;const seed=M.copy(g.scene);/* 분신에게 나눠 줄, 아직 움직인 적 없는 뼈대(그림과 모양은 같은 것) */L.twin=()=>M.copy(seed);L.anims=g.animations;dress(L,g.scene,g.animations,X,map);
   await warm(L,r);if(live[id]!==L||host!==r){free(L);return;}L.state='ready';L.held=clock();/* 다 받은 순간부터 첫 장면이 그려질 때까지는 아직 바꾸는 중 */
  }).catch(e=>{fail(e);free(L);if(L.tries<TRIES){L.state='idle';L.next=clock()+1500*L.tries;}else L.state='failed';});return L;}
+/** 뼈대에 물감·동작·이펙트를 입힌다(본체와 분신이 함께 쓴다) */
+function dress(L,scene,anims,X,map){const id=L.id;let mesh=null;scene.traverse(o=>{if(o.isSkinnedMesh)mesh=o;if(o.isMesh)o.frustumCulled=false;});
+  const mat=window.BOSS_PAINT_R1590.make(T,map,{hot:!!KINDS[id].hot,over:!!(X.over&&!X.card),...(X.paint||{}),...(KINDS[id].paint||{})});/* 물감 값 그대로 곱한다: 빛 계산을 선형으로 하면 그늘이 희뿌옇게 뜬다 */mesh.material=mat;if(mat.defines?.OVER9&&!mesh.geometry.attributes.aOver9)overMark(mesh,X.over);
+  const grp=new T.Group();grp.name='r1590-boss3d:'+id;grp.add(scene);
+  Object.assign(L,{g:grp,scene,mesh,mat,X,A:window.BOSS_ACTOR_R1590.make(T,scene,anims,X),yaw:NaN,yv:0,hs:[],vs:[],target:0,lastT:NaN,eid:null,alt:0,act:null,v:0,px:NaN,py:NaN,flash:0,card:!!X.card,dk:0,ga:0,sig:''});
+  const F=window.BOSS_FX_R1590;L.sm=F.smear(T,L.A,X,map,{});L.fe=F.feathers(T,L.A,X,map,{});L.cue=F.cues(T,L.A,X,L.fe);L.gr=F.ground(T,L.A,X);L.fi=KINDS[id].hot&&F.fire?F.fire(T,L.A,X,map,{}):null;L.li=X.suns&&F.light?F.light(T,L.A,X,map,{}):null;L.hot=1;}
+/** 분신의 몸: 새로 받지 않고 본체의 뼈대만 베껴 짓는다. 본체가 다 준비된 뒤에만 */
+function twin(id,kid,eid){const L=live[id]||(live[id]={id,state:'idle',tries:0,next:0,seen:clock(),echo:true}),M=live[kid];if(L.want!==eid){L.want=eid;L.asked=clock();}if(L.state!=='idle'||!T||M?.state!=='ready'||!M.twin)return L;L.state='loading';const r=host;
+ (async()=>{dress(L,M.twin(),M.anims,M.X,M.mat.map);await warm(L,r);if(live[id]!==L||host!==r){free(L);return;}L.state='ready';L.held=clock();})().catch(e=>{fail(e);free(L);L.state='failed';});return L;}
 /** 처음 나타나는 순간 멈칫하지 않게: 그림판·카드의 셰이더를 미리 만들고(기다리는 동안 게임은 2D 로 계속) 그림과 모양을 그래픽 장치에 미리 올린다 */
 async function warm(L,r){const R=r.renderer;stageOf(L);R.initTexture(L.mat.map);if(L.card){L.A.camYaw=L.A.rootYaw=CAM_YAW;L.A.at=[0,0,0];L.A.grp=L.g;}L.A.play('idle',{blend:0});L.A.update(0);L.g.updateMatrixWorld(true);
  const keep=fn=>{const rt=R.getRenderTarget();try{return fn();}finally{R.setRenderTarget(rt);}},a=keep(()=>{R.setRenderTarget(L.rt);return R.compileAsync(L.bs,L.cam);}),b=keep(()=>{R.setRenderTarget(null);return R.compileAsync(L.quad,r.camera);});
  await Promise.race([Promise.all([a,b]),new Promise(k=>setTimeout(k,5000))]);shoot(L,R);L.A.cur=null;L.A.reset();}
 /** 그래픽 메모리 돌려주기 */
-function free(L){try{L.quad?.removeFromParent();L.gh?.removeFromParent();L.gh?.material.dispose();L.ov?.removeFromParent();L.ov?.material.dispose();L.sh?.removeFromParent();L.sh?.material.dispose();for(const o of [L.quad,L.sm?.mesh,L.fe?.mesh,L.gr?.mesh,L.fi?.mesh,L.li?.mesh]){o?.geometry.dispose();o?.material.dispose();}L.rt?.depthTexture?.dispose();L.rt?.dispose();L.rt2?.dispose();L.mesh?.geometry.dispose();L.mesh?.skeleton.dispose();L.mat?.map.dispose();L.mat?.dispose();}catch(e){fail(e);}for(const k of ['quad','sh','gh','rt','rt2','bs','cam','g','scene','mesh','mat','X','A','sm','fe','gr','fi','li','cue'])delete L[k];}
-function drop(id){const L=live[id];delete live[id];if(L&&L.state==='ready')free(L);}
+function free(L){try{L.quad?.removeFromParent();L.gh?.removeFromParent();L.gh?.material.dispose();L.ov?.removeFromParent();L.ov?.material.dispose();L.sh?.removeFromParent();L.sh?.material.dispose();for(const o of [L.quad,L.sm?.mesh,L.fe?.mesh,L.gr?.mesh,L.fi?.mesh,L.li?.mesh]){o?.geometry.dispose();o?.material.dispose();}L.rt?.depthTexture?.dispose();L.rt?.dispose();L.rt2?.dispose();L.mesh?.skeleton.dispose();if(!L.echo){L.mesh?.geometry.dispose();L.mat?.map.dispose();}/* 분신은 본체의 그림·모양을 나눠 쓴다 */L.mat?.dispose();}catch(e){fail(e);}for(const k of ['quad','sh','gh','rt','rt2','bs','cam','g','scene','mesh','mat','X','A','sm','fe','gr','fi','li','cue','twin','anims'])delete L[k];}
+function drop(id){for(const s of SEATS(id))if(live[s])drop(s);const L=live[id];delete live[id];if(L&&L.state==='ready')free(L);}
 /** 새 모델이 지금 이 보스를 실제로 그릴 수 있나 */
 const mine=id=>live[id]?.state==='ready'&&wanted(id)&&here(id)&&!(said()<=0&&(weak()||flat[id]!=null));
 // ---- 3D 를 작은 그림판에 크게 그린 뒤, 2D 몹과 똑같은 테두리·색 거르개를 씌운 '살아 있는 그림' 한 장으로 붙인다
@@ -748,8 +758,8 @@ function consume(r,cmds){stats.frames++;if(!on()||!Array.isArray(cmds)||!open())
  const by=new Map();for(const c of cmds){if(c?.kind!=='image'||c.owner?.kind!=='enemy'||c.owner.r350)continue;let id=String(c.owner.id||'');if(id.startsWith('r248:mob:'))id=id.slice(9);else if(id.startsWith('enemy:'))id=id.slice(6);else continue;let b=by.get(id);if(!b)by.set(id,b=[]);b.push(c);}
  const seen=new Set(),drop=new Set();
  for(const [eid,rows0] of by){const e=enemyById(eid),kid=kindOf(e);if(!kid)continue;
-  if(flat[kid]!==undefined&&flat[kid]!==eid)delete flat[kid];if(said()<=0&&(weak()||flat[kid]===eid)){flat[kid]=eid;continue;}/* 느린 기기: 이번 싸움은 2D 로 */
-  const L=load(kid),d=doing(e);if(L.state!=='ready'){L.was=d;continue;}if(!seen.has(kid)&&L.eid!==eid&&d&&d===L.was)L.held=clock();if(seen.has(kid)||L.eid!==eid&&(d&&d===L.was||e.hp<=0))continue;/* 2D 로 휘두르기 시작한 공격은 2D 로 끝까지: 도중에 갈아타지 않는다 */const rows=rows0.filter(c=>!NOT_BODY.test(String(c.sourcePath||'')));if(!rows.length)continue;seen.add(kid);
+  const two=echo(e);if(two){if(flat[kid]!==undefined||said()<=0&&weak())continue;}/* 본체가 2D 인 싸움에서는 분신도 2D */else{if(flat[kid]!==undefined&&flat[kid]!==eid)delete flat[kid];if(said()<=0&&(weak()||flat[kid]===eid)){flat[kid]=eid;continue;}/* 느린 기기: 이번 싸움은 2D 로 */}
+  const sid=seat(kid,e);if(!sid)continue;const L=two?twin(sid,kid,eid):load(kid),d=doing(e);if(L.state!=='ready'){L.was=d;if(two&&L.state==='loading'&&clock()-L.asked<400)for(const c of rows0)drop.add(c);/* 갓 나온 분신은 몸을 짓는 동안(보통 한두 장면) 2D 로 번쩍이지 않게 비워 둔다 */continue;}if(!seen.has(sid)&&L.eid!==eid&&d&&d===L.was)L.held=clock();if(seen.has(sid)||L.eid!==eid&&(d&&d===L.was||e.hp<=0||!two&&L.eid!=null&&by.has(L.eid)&&enemyById(L.eid)?.hp>0&&kindOf(enemyById(L.eid))===kid))continue;/* 2D 로 휘두르기 시작한 공격은 2D 로 끝까지: 도중에 갈아타지 않는다. 이름이 같은 적이 또 있으면 먼저 잡은 쪽이 지킨다 */const rows=rows0.filter(c=>!NOT_BODY.test(String(c.sourcePath||'')));if(!rows.length)continue;seen.add(sid);
   try{if(L.eid!==eid||t-L.lastT>.6||t<L.lastT-1){const same=L.eid===eid;Object.assign(L,{eid,yaw:NaN,act:null,doneSrc:null,pose:null,lastT:NaN,px:NaN,deadAt:null,hp:undefined,flash:Number(e.flash)||0,stag:0});if(!same)Object.assign(L,{hs:[],vs:[],hT:t,target:0,scale:0});L.A.reset();L.A.cur=null;if(L.fe)L.fe.list.length=0;L.fi?.reset?.();L.li?.reset?.();if(!same){L.dk=0;L.sig='';}}
    // 크기: 2D 엔진이 몸 그림에 남기는 기준 키(R1377 r1377Vis)를 따른다. 자세가 달라도 같고, 일반 몹을 본 뒤에 늦게 붙는 보스 배율(R1435)과 뒤 단계의 확대(R1229)까지 든다. 숨쉬기·눌림(8% 안쪽)은 뺀다
    for(const c of rows){const k=c.r1435H>0?quadH(c)/c.r1435H:0,v=c.r1377Vis>0&&k>0?VIS9*c.r1377Vis*(Math.abs(k-1)<.08?1:k):0;if(v>8&&v<4000){L.vs.push(v/ppu(r));if(L.vs.length>30)L.vs.shift();}}
@@ -793,14 +803,14 @@ const OLD={};for(const [id,k] of Object.entries(KINDS))if(k.old)OLD[k.old]=id;
 const resting=k=>{try{if(!climb()||room.towerInfoR1431?.entry?.key!==k)return false;let id=null;for(const e of room.enemies||[])if(id=kindOf(e))break;return !!id&&live[id]?.state!=='failed'&&!(said()<=0&&(weak()||flat[id]!=null));}catch(_){return false;}};
 function dims(){const D=window.__STORYWORLD_MOB_DIM_R1385__;if(!D||D.r1590)return;window.__STORYWORLD_MOB_DIM_R1385__=Object.freeze(Object.assign({},D,{r1590:true,use:(tag,kid,b)=>{const id=OLD[tag+':'+kid];return id&&mine(id)||resting(tag+':'+kid)?false:D.use(tag,kid,b);}}));}
 function inst(){try{dims();wrapBurn();const r=cur();if(!r)return;if(Object.prototype.hasOwnProperty.call(r,'render')&&!seenR.has(r)){seenR.add(r);r.render=wrapFn(r.render);}wrapCmds(r);if(host&&host!==r)for(const id in live)drop(id);host=r;T=r.T;
- for(const id in KINDS){if(here(id)){if(live[id])live[id].seen=clock();if(wanted(id)&&!weak())load(id);}else{const L=live[id];if(!L)continue;gone(L);if(clock()-L.seen>KEEP)drop(id);}}}catch(e){fail(e);}}
+ for(const id in KINDS){if(here(id)){if(live[id])live[id].seen=clock();if(wanted(id)&&!weak())load(id);}else{const L=live[id];if(!L)continue;for(const s of SEATS(id))if(live[s])drop(s);gone(L);if(clock()-L.seen>KEEP)drop(id);}}}catch(e){fail(e);}}
 // 2D·3D 단추(R1780)에 '이 방 보스는 3D 가 기본'이라고 한 번 알린다: 단추가 처음부터 3D 로 보이고 같은 보스의 예전 3D 가 쉰다
 try{for(const k of Object.values(KINDS))if(!k.opt)for(const z of zones(k))key()?.prefer3d?.({zone:z,name:k.name,replaces:k.old});}catch(e){fail(e);}
 (function loop(){inst();if(!on())hideAll();requestAnimationFrame(loop);})();
 /** 2D·3D 단추(R1780)의 안내말에 쓰는 셈. loads 가 loaded+failed 보다 많으면 '불러오는 중': 모델을 받는 중이거나, 다 받았지만 하던 공격이 끝나기를 기다리는 중 */
-function tally(){const o={loads:0,loaded:[],failed:[],shown:0};for(const id in live){const L=live[id];if(!here(id)||L.state==='idle'&&!L.tries)continue;o.loads++;if(L.state==='failed')o.failed.push(id);else if(L.state==='ready'&&(L.quad?.visible||!(clock()-L.held<500))){o.loaded.push(id);if(L.quad?.visible)o.shown++;}}return o;}
+function tally(){const o={loads:0,loaded:[],failed:[],shown:0};for(const id in live){const L=live[id];if(L.echo||!here(id)||L.state==='idle'&&!L.tries)continue;o.loads++;if(L.state==='failed')o.failed.push(id);else if(L.state==='ready'&&(L.quad?.visible||!(clock()-L.held<500))){o.loaded.push(id);if(L.quad?.visible)o.shown++;}}return o;}
 window.__STORYWORLD_BOSS3D_R1590__=Object.freeze({revision:REV,on,kinds:Object.freeze(Object.fromEntries(Object.entries(KINDS).map(([k,v])=>[k,v.glb]))),warp,pump:inst,live:id=>live[id]||null,
  /** 이 지역의 이 보스를 맡는 새 모델 파일(탑이 다음 층 것을 미리 받을 때). 없으면 null */glbFor:(name,zone)=>{for(const n of new Set([full(name),base(name)]))for(const id of BY[n]||[])if(typeof KINDS[id].room!=='function'&&zones(KINDS[id]).includes(String(zone)))return KINDS[id].glb;return null;},
- /** 새 모델이 이 적을 그리고 있나(다른 덧씌우기가 겹쳐 그리지 않게) */takes:e=>{const k=kindOf(e);return !!k&&mine(k);},
+ /** 새 모델이 이 적을 그리고 있나(다른 덧씌우기가 겹쳐 그리지 않게) */takes:e=>{const k=kindOf(e),s=k&&seat(k,e);return !!s&&mine(k)&&(s===k||live[s]?.want===String(e.id)&&mine(s));},
  inspect:()=>{const q=tally();return {revision:REV,on:on(),said:said(),weak:weak(),flat:{...flat},loaded:q.loaded,failed:q.failed,shown:q.shown,stats:{...stats,loads:q.loads,starts:stats.loads},lastError,live:Object.fromEntries(Object.entries(live).map(([k,L])=>[k,{state:L.state,visible:!!L.quad?.visible,rt:L.rt?.width,pose:L.pose,t:L.A?+L.A.t.toFixed(3):null,act:L.act?{clip:L.act.clip,kind:L.act.kind,el:+L.act.el.toFixed(3),W:+L.act.W.toFixed(3)}:null,scale:L.scale,target:L.target,yaw:L.yaw,v:L.v}]))};}});
 })();
