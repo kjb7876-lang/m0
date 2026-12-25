@@ -28,5 +28,11 @@ A.tintBody(z,'moss');ok(z.meshes[0].material===m,'같은 색은 재질을 함께
 A.tintBody(x,'moss');ok(x.meshes[0].material===m,'두 번 불러도 겹쳐 물들지 않음');
 {const s={fragmentShader:'#include <colorspace_fragment>\n#include <tonemapping_fragment>\n}'};m.onBeforeCompile(s);const c=R.tints.moss.c,rgb=[1,3,5].map(i=>(parseInt(c.slice(i,i+2),16)/255).toFixed(4)).join(',');ok(s.fragmentShader.includes('vec3('+rgb+')'),'2D 와 같은 색 '+rgb);ok(s.fragmentShader.includes(R.tints.moss.k.toFixed(3)),'2D 와 같은 세기');}
 A.fadeBody(x,.5);near(x.meshes[0].material.opacity,.5,'쓰러질 때 옅어짐');ok(x.meshes[0].material.customProgramCacheKey()===m.customProgramCacheKey(),'옅어져도 물든 채');A.fadeBody(x,1);ok(x.meshes[0].material===m,'되살아나면 물든 재질');near(m.opacity,1,'함께 쓰는 재질은 그대로');
+{// 이름이 늦게 바뀐 몹(정리표·R200·R380 이 첫 그리기 뒤에 이름을 고르는 순서): 3D 종류를 새 이름으로 다시 고른다
+ const SRC='assets/none/plain.webp',V=world({room:room0('kair07')}),K=V.win.__STORYWORLD_MOB3D_R1410__,go=e=>{V.draw(e,SRC);},NM='시간수문장 19',e={id:'late',hp:9,name:'아직 이름 없는 몹'};
+ go(e);eq(K.kindOf('late'),null,'모르는 이름은 3D 없음');e.name=NM;const f={id:'fresh',hp:9,name:NM};go(f);const want=K.kindOf('fresh');ok(want,'처음부터 그 이름인 몹은 3D '+want);V.gone({id:'x9',hp:9,name:'x'},SRC);go({id:'tick',hp:9,name:'x'});
+ V.draw(e,SRC);eq(K.kindOf('late'),want,'이름이 늦게 바뀐 몹도 같은 3D');
+ e.name='아직 이름 없는 몹';V.draw(e,SRC);eq(K.kindOf('late'),null,'이름이 다른 것이 되면 3D 도 놓음');
+ V.gone(f,SRC);eq(K.kindOf('fresh'),want,'쓰러져 방에서 빠진 몹은 하던 종류 그대로');}
 const t=fs.readFileSync(CS+'mob-3d-hf-r1410.js','utf8');ok(/i=create\(eid,b\.kid\);[^\n]*tintBody\(i,/.test(t),'몹을 세울 때 물들임');eq(fs.readFileSync(RT+'mob-3d-hf-r1410.js','utf8'),t,'사본');
 console.log('R2291 3D cpu-check PASS',n);})().catch(e=>{console.error('FAIL after',n,e.message);process.exit(1);});
