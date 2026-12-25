@@ -50,10 +50,10 @@ ok(fs.readFileSync(path.join(ROOT,'.github/workflows/pages.yml'),'utf8').include
  ok((s.match(/c\.clips=\[\]/g)||[]).length===1,'④ 회귀: 몸·방패 바꾸기는 자르기 그대로(궤적만)');}
 // ⑤ 3D 몹 죽음 — 가짜 창
 {const src=rd('client-source/mob-3d-death-r1336.js')||'';
- const make=({shown=true,on=null,r462=true}={})=>{const store={};if(on)store['storyworld.r1336.mob3dDeath']=on;
+ const make=({shown=true,on=null,r462=true,mark=false}={})=>{const store={};if(on)store['storyworld.r1336.mob3dDeath']=on;
   const win={__STORYWORLD_MOB3D_R1312__:{on:()=>false/* 저장값 꺼짐이어도 R1326 이 7대죄 지역에서 강제로 켜 보이는 경우 */,inspect:()=>({instances:[{id:'dist00:a:1',visible:shown},{id:'dist00:a:2',visible:false}]})},__STORYWORLD_MOB_ATTACK_DOTS_R1065__:{deathFrame:()=>({path:'assets/r1065/dots-death.webp',frame:2})}};
   const sb={window:win,localStorage:{getItem:k=>store[k]??null,setItem:(k,v)=>{store[k]=v;}},setTimeout:()=>0,Number,Math,Object,String,Array,JSON,RegExp,console,ctx:{commands:[]}};
-  sb.drawBurnDeath3=function(fx){for(const p of ['https://h/m0/assets/r275/mobs/root-bound-ghoul.webp','assets/r1065/dots-death.webp','assets/r462/smoke.webp'])sb.ctx.commands.push({kind:'image',sourcePath:p+':0,0,64,64',owner:{kind:'scene',id:'scene'}});};
+  sb.drawBurnDeath3=function(fx){for(const p of ['https://h/m0/assets/r275/mobs/root-bound-ghoul.webp','assets/r1065/dots-death.webp','assets/r462/smoke.webp'])sb.ctx.commands.push({kind:'image',sourcePath:p+':0,0,64,64',owner:{kind:'scene',id:'scene',...(mark&&!/smoke/.test(p)?{r350:true}:{})}});};
   if(r462)sb.drawBurnDeath3.__r462=true;sb.window.window=win;Object.assign(sb,{});vm.createContext(sb);
   // 전역 이름(window 의 키)도 보이게
   for(const k of Object.keys(win))sb[k]=win[k];
@@ -69,6 +69,10 @@ ok(fs.readFileSync(path.join(ROOT,'.github/workflows/pages.yml'),'utf8').include
   const k=sb.ctx.commands.length;sb.drawBurnDeath3(fx({r462:null}));ok(sb.ctx.commands.slice(k).every(c=>c.owner.kind==='scene'),'⑤ 경계: R462 look 없음 → 그대로(오류 없음)');
   const j=sb.ctx.commands.length;sb.drawBurnDeath3(fx({x:NaN}));ok(sb.ctx.commands.slice(j).filter(c=>c.owner.kind==='enemy').every(c=>c.owner.x!==c.owner.x),'⑤ 경계: 좌표 NaN 이어도 던지지 않음(3D 쪽 place 가 거름)');
   const I=sb.window.__STORYWORLD_MOB3D_DEATH_R1336__.inspect();ok(I.stats.errors===0&&I.stats.deaths>=1&&I.stats.retagged>=2&&I.stats.dotsRetagged>=1,'⑤ 통계: 오류 0 '+JSON.stringify(I.stats));}
+ // R2275(묶음154)부터 R462 가 재가 되는 몸 명령에 r350 표시를 단다. 3D 오버레이의 consume 은 r350 명령을 건너뛰므로, 표시가 남으면 죽는 순간 3D 몸이 2D 그림으로 바뀐다
+ {const {sb}=make({mark:true});sb.drawBurnDeath3(fx());const C=sb.ctx.commands,own=C.filter(c=>c.owner.kind==='enemy');
+  ok(own.length===2&&own.every(c=>!c.owner.r350&&c.owner.alive===false),'⑤ R462 가 단 r350 표시를 떼어 3D 오버레이가 죽는 몸을 받음(R2275 뒤 2D 로 바뀌던 것)');
+  const n=C.length;sb.drawBurnDeath3(fx({sourceId:'dist00:a:2'}));ok(sb.ctx.commands.slice(n).filter(c=>c.owner.r350===true).length===2,'⑤ 회귀: 2D 몹의 r350 표시는 그대로');}
  {const {sb}=make({on:'off'});sb.drawBurnDeath3(fx());ok(sb.ctx.commands.every(c=>c.owner.kind==='scene'),'⑤ 끄기 키 off → 그대로 2D');}
  {const {sb}=make({r462:false});ok(!sb.drawBurnDeath3.__r1336,'⑤ 경계: R462 가 아직 안 감쌌으면 기다림(먼저 감싸지 않음)');}}
 // ⑥ 헌터 활 자세

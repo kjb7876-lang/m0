@@ -6,6 +6,7 @@
 //   (R462 look 경로)을 주인 'enemy:<id>'·alive:false 로 다시 달아 둔다 → 3D 오버레이가 그 몸을 빼고 3D 몸에 죽음 동작(Death)을 끝까지 튼다
 //   (각 오버레이의 DEATH_HOLD 1.7초 뒤 숨김). Dots 죽음 시트(R1065c) 몸 그림도 같은 주인으로 다시 단다. 연기·재·불씨(15세)는 그대로.
 //   3D 가 아닌 몹(2D 지역·3D 끔·상한 밖)은 손대지 않는다.
+//  R1810b: R2275 부터 R462 가 몸 명령에 r350 표시(영웅 가림에서 빼기)를 단다. 3D 오버레이는 r350 명령을 건너뛰어 죽는 순간 2D 그림이 다시 나왔다 → 주인을 바꿀 때 표시를 뗀다(enemy 주인은 R350 이 옅게 하지 않음).
 //  끄기: localStorage 'storyworld.r1336.mob3dDeath' = 'off'.
 (()=>{'use strict';
 if(typeof window==='undefined'||window.__STORYWORLD_MOB3D_DEATH_R1336__)return;
@@ -27,7 +28,7 @@ function wrap(){if(typeof drawBurnDeath3!=='function')return false;if(drawBurnDe
   try{const look=fx.r462?.look;if(rec&&look){const lk=key(look.path);let df=null;try{const D=window.__STORYWORLD_MOB_ATTACK_DOTS_R1065__?.deathFrame?.(look,+fx.age||0);df=D?key(D.path):null;}catch(_){}
     for(let i=rec.length-1;i>=start;i--){const c=rec[i];if(c?.kind!=='image')continue;const ck=key(c.sourcePath);
      // Dots 죽음 시트(R1065) 몹은 R462 가 look 경로 대신 시트 칸을 그린다 → 그 칸도 같은 주인으로 다시 달아 3D 가 받아 죽음 동작을 튼다(빼면 받을 명령이 없어 3D 가 바로 사라짐).
-     if(ck===lk||(df&&ck===df)){c.owner={...(c.owner||{}),kind:'enemy',id:'enemy:'+fx.sourceId,x:+fx.x,y:+fx.y,alive:false,name:look.name||c.owner?.name,r1336Dying:true};stats.retagged++;if(ck!==lk)stats.dotsRetagged++;}}}}catch(e){fail(e);}
+     if(ck===lk||(df&&ck===df)){c.owner={...(c.owner||{}),kind:'enemy',id:'enemy:'+fx.sourceId,x:+fx.x,y:+fx.y,alive:false,name:look.name||c.owner?.name,r1336Dying:true,r350:false};stats.retagged++;if(ck!==lk)stats.dotsRetagged++;}}}}catch(e){fail(e);}
   return r;};
  w.__r462=true;w.__r1336=true;try{drawBurnDeath3=w;stats.wraps++;}catch(e){fail(e);return false;}return true;}
 let tries=0;(function arm(){if(wrap())return;if(++tries<160)setTimeout(arm,250);})();
