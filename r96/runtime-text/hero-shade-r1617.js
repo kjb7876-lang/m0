@@ -4,7 +4,7 @@
 //  · 바닥 그림자 다음, 영웅과 몹 앞에 그린다 → 영웅·몹·위험 표시를 가리지 않는다. 피해·판정·시간·입력은 읽기만 한다.
 (()=>{'use strict';
 if(window.__STORYWORLD_HERO_SHADE_R1617__)return;
-const REV='R1617-hero-shade-2',KEY='storyworld.r1617.shade',LAYER=2,{min,max,abs,exp,hypot,PI}=Math,clamp=(v,a,b)=>v<a?a:v>b?b:v,G=(f,d)=>{try{const v=f();return v===undefined?d:v;}catch(_){return d;}};
+const REV='R1617-hero-shade-3',KEY='storyworld.r1617.shade',LAYER=2,{min,max,abs,exp,hypot,PI}=Math,clamp=(v,a,b)=>v<a?a:v>b?b:v,G=(f,d)=>{try{const v=f();return v===undefined?d:v;}catch(_){return d;}};
 // 영웅마다: tint 테 빛, hot 눈빛, ink 먹색, eyes 눈 쌍 수, slant 눈초리, hair 가닥 길이, curl 가닥이 감기는 정도, k 몸의 몇 배, box 그림판에 담는 폭(모델 m), arm 어깨에서부터 팔과 무기가 몸보다 몇 배 긴가
 const KIN=Object.freeze({
  slayer:{grin:1,tint:[.95,.12,.10],hot:[1.,.62,.40],ink:[.045,.008,.014],eyes:1,slant:.55,hair:.27,curl:.2,k:2.8,box:4.4,arm:1.18},
@@ -19,7 +19,7 @@ const KIN=Object.freeze({
  gunner:{tint:[.30,.52,1.],hot:[.72,.88,1.],ink:[.010,.016,.044],eyes:1,slant:.25,hair:.27,curl:.3,k:2.8,box:3.7,arm:1.18}});
 const LAG=[.05,.12,.19],SIZE=512,WEAK=256,BACK=.02,ORDER=-10.5,RISE=.20,FALL=.42,PEAK=.666,TOP=.777,REST=.8;
 let on=G(()=>localStorage.getItem(KEY),null)!=='off',T=null,L=null,hooked=null,seen=null;const stats={shown:0,warmed:0,frames:0,draws:0,floors:0,errors:0,ms:0,hooks:0};let lastError=null;const fail=e=>{stats.errors++;lastError=String(e&&e.stack||e).slice(0,300);};
-const host=()=>{const r=window.__STORYWORLD_PHASE1__?.controller?.state?.three;return r&&r.scene&&r.camera&&r.renderer&&r.T?r:null;},clock=()=>G(()=>time,NaN);
+const host=()=>{const r=window.__STORYWORLD_PHASE1__?.controller?.state?.three;return r&&r.scene&&r.camera&&r.renderer&&r.T?(T=r.T,r):null;},clock=()=>G(()=>time,NaN);
 // 약한 기기(모바일 낮은 단계)와 '가벼운 화면' 설정에서는 한 벌만, 작은 그림판에, 가닥 없이
 const weak=()=>G(()=>!!(typeof settings!=='undefined'&&settings?.lowFx),false)||G(()=>{const M=window.__STORYWORLD_MOBILE_TIER_R1023__;return!!M&&M.active()&&M.tier()<=1;},false);
 // 사용자가 정한 이펙트 불투명도(R1475)를 넘지 않는다
@@ -125,7 +125,8 @@ function step(scene){const r=host();if(!r||!on||stats.errors>=3)return;const now
  const A=actor();if(L.age>=L.T-.10+FALL||!L.g.visible||L.room!==where||!A||A.g!==L.g||A.id!==L.id||G(()=>player.hp<=0,false)){hide(L);L.cut=!!C;return;}
  const t0=performance.now();if(!(L.hist.length&&L.hist[L.hist.length-1].t===now))snap(L,now);L.alpha=level();draw(L,r,now);L.quad.visible=true;L.quad.updateMatrixWorld(true);stats.frames++;stats.ms+=performance.now()-t0;}
 // 그 장면의 자세를 다 넣은 뒤에 봐야 한다: 환도의 동작(R1581)은 나중에 그리기 앞에 끼어들어 자세를 넣고 그린 뒤 되돌린다 → 누가 우리 바깥에 끼어들면 우리가 다시 맨 바깥에 선다. 앞서 끼운 것은 지나가기만 한다
-let mine=null;function hook(scene){if(scene!==hooked)stats.hooks=0;const prev=scene.onBeforeRender;let busy=false;const me=function(...a){try{prev?.apply(this,a);}finally{if(me===mine&&!busy){busy=true;try{step(scene);}catch(e){fail(e);if(L)hide(L);}finally{busy=false;}}}};scene.onBeforeRender=mine=me;hooked=scene;stats.hooks++;}
+// more = 같은 자리(맨 바깥)에서 이어 부르는 다른 겹들(R2573 점멸의 먹 허물). 저마다 제 오류를 스스로 거른다
+const more=[];let mine=null;function hook(scene){if(scene!==hooked)stats.hooks=0;const prev=scene.onBeforeRender;let busy=false;const me=function(...a){try{prev?.apply(this,a);}finally{if(me===mine&&!busy){busy=true;try{step(scene);}catch(e){fail(e);if(L)hide(L);}try{for(const f of more)f(scene);}finally{busy=false;}}}};scene.onBeforeRender=mine=me;hooked=scene;stats.hooks++;}
 (function tick(){try{const s=host()?.scene;if(s&&(s!==hooked||s.onBeforeRender!==mine&&stats.hooks<12))hook(s);}catch(e){fail(e);}requestAnimationFrame(tick);})();
-window.__STORYWORLD_HERO_SHADE_R1617__={revision:REV,KIN,set:v=>{on=!!v;G(()=>localStorage.setItem(KEY,on?'on':'off'));if(!on&&L)hide(L);return on;},inspect:()=>({revision:REV,on,live:!!L?.live,id:L?.id||null,age:L?.age,hooked:!!hooked,...stats,lastError})};
+window.__STORYWORLD_HERO_SHADE_R1617__={revision:REV,KIN,kit:{KIN,VS,FS,LAYER,clamp,G,host,clock,weak,level,usable,actor,casting,floors,decor,each:f=>more.push(f)},set:v=>{on=!!v;G(()=>localStorage.setItem(KEY,on?'on':'off'));if(!on&&L)hide(L);return on;},inspect:()=>({revision:REV,on,live:!!L?.live,id:L?.id||null,age:L?.age,hooked:!!hooked,...stats,lastError})};
 })();
