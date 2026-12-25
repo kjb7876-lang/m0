@@ -94,7 +94,9 @@ function defeated(e){const r=G(()=>room,null),c=here();if(!prefs.on||!r||!c||!co
 function drop(mode,L,claim,e){S=merge(S,stored());const before=total(S),first=!S.claims[claim];S.claims[claim]=1;if(before>=MAX){save();return;}
  const q=roll(first,S.miss[mode],Math.random());S.miss[mode]=q.miss;if(!q.hit){stats.misses++;save();return;}
  S[mode]=r2(S[mode]+Math.min(MAX-before,gain(S[mode],GAIN[mode][L])));save();stats.drops++;const now=total(S);
+ tell({from:before,to:now,gain:r2(now-before),mode,name:e?.name||'',where:G(()=>room.towerR1431?'무한의 탑':regionById[room.id].title,'')});
  try{fly(e);}catch(err){fail(err);}say('자아의 조각 · 자아 회복도 '+show(before)+'% → '+show(now)+'%');gild(show(now)+'%');pulse(now-before);}
+const tell=d=>{try{window.dispatchEvent(new CustomEvent('r2100:self',{detail:d}));}catch(_){}};// 전용 성장 화면(R2530)이 듣는다. 듣는 곳이 없으면 아무 일도 없다
 const say=t=>{try{toast(t,3.4);}catch(_){}};
 // 알림에서 조각 이름과 오른 숫자만 금빛으로(글은 그대로). 다음 알림이 글을 통째로 바꾸면 함께 사라진다.
 function gild(to){try{const el=document.getElementById('toast'),t=el?.textContent||'';if(!t.startsWith('자아의 조각')||!t.endsWith(to))return;css();const b=x=>{const n=document.createElement('b');n.textContent=x;return n;};el.replaceChildren(b('자아의 조각'),t.slice(6,-to.length),b(to));}catch(_){}}

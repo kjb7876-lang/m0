@@ -3,7 +3,7 @@
 //  ④ 게임 시간이 멈춘 장면에 체력이 0 이 되어도 선 채로 굳지 않고 쓰러진다. ⑤ 누운 2D 그림을 아직 못 받았어도(처음 보는 쪽) 3D 몸은 사라지지 않고 쓰러진다.
 //  ⑥ 처음 나타난 순간과 방을 옮긴 순간, 옷과 머리가 만든 모양에서 풀려나며 푸드덕거리지 않는다(처음부터 늘어져 있다).
 //  ⑦ 누운 뒤 긴 머리는 몸이나 땅에 얹혀 있고(몸속으로 파고들지도, 공중에 서 있지도 않는다), 후광은 몸에 박히지 않고 머리 위에 뜬다. ⑧ 활은 끝까지 활 든 손에 있고 활대가 머리를 뚫지 않는다.
-//  ⑨ 쓰러짐 말고 다른 동작에서 옷·머리를 뺀 몸의 뼈 값은 고치기 전 그대로다(same-bodies.json = 고치기 전 코드로 적은 값, 적는 법: SRC=<예전 코드> BIN=<예전 동작> R1611_KEEP=1). 12-25 R1615: 디딘 발이 끌리지 않게 고쳐 다리 값이 달라져 다시 적음(윗몸과 손이 그대로인지는 qa/r1615/r1615-upper-same-cpu-check)
+//  ⑨ 쓰러짐 말고 다른 동작에서 옷·머리를 뺀 몸의 뼈 값은 고치기 전 그대로다(same-bodies.json = 고치기 전 코드로 적은 값, 적는 법: SRC=<예전 코드> BIN=<예전 동작> R1611_KEEP=1). 12-26 R2571: 맞는 반응과 동작 일곱을 다시 짜 다시 적음(손대지 않은 동작이 그대로인지는 qa/r2571 의 두 검사) 12-25 R1619·R2570: 공격·기술 열넷을 과감하게 다시 짜 다시 적음(손대지 않은 동작이 그대로인지는 qa/r2570/r2570-bold-moves-cpu-check) 12-25 R1615: 디딘 발이 끌리지 않게 고쳐 다리 값이 달라져 다시 적음(윗몸과 손이 그대로인지는 qa/r1615/r1615-upper-same-cpu-check)
 //  쓰기: node r96/qa/r1611/r1611-rest-check.cjs [영웅… | overlay]    고치기 전과 견주기: SRC=<예전 코드 폴더> BIN=<예전 *-motion.bin 폴더>
 const fs=require('fs'),path=require('path'),vm=require('vm'),{pathToFileURL}=require('url'),R=path.join(__dirname,'../..'),SRC=process.env.SRC||R+'/client-source',BIN=process.env.BIN||R+'/runtime-text/assets/r1600';
 const {hypot,abs,max,min,acos}=Math,r2=v=>+(+v).toFixed(2),src=f=>fs.readFileSync(SRC+'/'+f,'utf8');let fail=0,n=0;const ok=(c,m,x)=>{n++;console.log((c?'ok  ':'FAIL')+' '+m+(x===undefined?'':' '+JSON.stringify(x)));if(!c)fail++;};
