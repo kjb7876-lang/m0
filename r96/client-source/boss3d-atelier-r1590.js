@@ -498,7 +498,7 @@ const REV='R1821-boss3d-7',HOST_LAYER=3,TAU=Math.PI*2,HOLD=3,KEEP=20000,TRIES=3;
 const KINDS={fallenKnight:{name:'타락천사 기사',zone:'last301',old:'r1410:fallenKnight',glb:'assets/r1590/l301-boss-fallen-knight.glb',fit:2.70,size:/029-fallen-angel-knight|l301-boss/,melee:['atk1','atk2'],far:['atk1','atk3'],cast:'cast'},
  balrog:{name:'발록 · 지옥의 문지기',zone:['dist06','ep1a09b'],old:'r1338:balrog',glb:'assets/r1590/dist06-boss-balrog.glb',fit:3.47,size:/r1454\/balrog|dist06-boss/,melee:['atk1','atk2'],cast:'cast',box:7.4,mid:1.36,tight:3.9,max:1536,hot:true,edge:.34,ash:[1.55,1.35],hold:4.4},
  lucifer:{name:'루시퍼 · 가면 벗은 초천사',zone:'ep1a11',old:'r1382:lucifer',glb:'assets/r1590/ep1a11-boss-lucifer.glb',fit:3.30,size:/r1395\/003-lucifer|r1392m\/lucifer-dark/,melee:['atk1','atk2'],cast:'cast',box:6.4,mid:1.55,tight:4.3,max:1536,hover:.22,dark:true,ash:[2.2,1.1],hold:3.7,gone:'saturate(.92) contrast(1.03)'},
- rootkeeper:{name:'뿌리의 문지기',zone:'dist00',glb:'assets/r1590/dist00-boss-rootkeeper.glb',fit:2.96,pace:.9,size:/455-root-gatekeeper|dist00-boss/,melee:['atk1','atk2'],cast:'cast',box:6.0,mid:1.32,tight:3.7,max:1536,ash:[2.35,1.05],hold:3.8,gone:'saturate(.9) contrast(1.03)'},
+ rootkeeper:{name:'뿌리의 문지기',zone:'dist00',glb:'assets/r1590/dist00-boss-rootkeeper.glb',fit:2.96,pace:.9,shade:.85,size:/455-root-gatekeeper|dist00-boss/,melee:['atk1','atk2'],cast:'cast',box:6.0,mid:1.32,tight:3.7,max:1536,ash:[2.35,1.05],hold:3.8,gone:'saturate(.9) contrast(1.03)'},
  swamplord:{name:'늪의 뿔악마 군주',zone:'dist02',glb:'assets/r1590/dist02-boss-swamplord.glb',fit:2.72,pace:.9,size:/456-horned-swamp-lord|mb-dist02/,melee:['atk1','atk2'],cast:'cast',box:5.6,mid:1.22,tight:3.3,max:1536,ash:[2.35,1.05],hold:3.8,gone:'saturate(.9) contrast(1.03)'},
  violetangel:{name:'보라검천사',zone:'dist01',old:'r1410:violetAngel',glb:'assets/r1590/dist01-boss-violet-angel.glb',fit:2.55,pace:.9,size:/001-violet-sword-pursuer-angel|mb-dist01/,melee:['atk1','atk2'],cast:'cast',box:6.0,mid:1.36,tight:3.9,max:1536,ash:[2.35,1.05],hold:3.8,gone:'saturate(.92) contrast(1.03)'},
  bloodhunter:{name:'핏빛 수호로 추격자',zone:'dist03',glb:'assets/r1590/dist03-boss-bloodhunter.glb',fit:2.56,pace:.9,size:/458-crimson-path-pursuer|mb-dist03/,melee:['atk1','atk2'],cast:'cast',box:5.8,mid:1.3,tight:3.5,max:1536,ash:[2.35,1.05],hold:3.8,gone:'saturate(.95) contrast(1.03)'}};
@@ -572,7 +572,8 @@ vec3 q=c.a>.002?c.rgb/c.a:vec3(0.);if(c.a>.9){vec3 n=B(.8,.2),w=B(3.4,1.4);q=cla
 if(uRim.a>0.){vec2 e=vec2(-uPx.x,uPx.y)*1.06;float in9=smoothstep(.90,.99,c.a),ed=1.-smoothstep(.60,.95,min(texture2D(tM,vU+e).a,texture2D(tM,vU+e*.5).a+.03));q=min(q+uRim.rgb*(uRim.a*in9*ed),vec3(1.));}
 if(uLamp.z>0.&&c.a>.5){float lit=0.,dim=0.,z=uLampC.w>0.?texture2D(tD,vU).r:0.,h9=uEdge.y;   // 등불 쪽 빛: 등불을 보는 가장자리와 팔·머리의 턱은 밝고, 반대쪽과 앞 조각에 가린 자리는 가라앉는다
 for(int i=1;i<=4;i++){float t=float(i)*.25;vec2 e=uLamp.xy*uPx*uLamp.w*t,a=vU+e,b=vU-e;float A=smoothstep(.35,.9,textureLod(tM,a,float(i)*.5).a),D=smoothstep(.35,.9,textureLod(tM,b,float(i)*.5).a);lit+=1.-A;dim+=1.-D;if(uLampC.w>0.){float za=texture2D(tD,a).r-z,zb=texture2D(tD,b).r-z;lit+=A*smoothstep(h9,h9*4.,za)*.8;dim+=A*smoothstep(h9,h9*4.,-za)*1.1+D*smoothstep(h9,h9*4.,zb)*.35;}}
-lit=min(lit*.25,1.);dim=min(dim*.25,1.);float s9=uLamp.z*(1.-FL(c));q=min(q*(1.+uLampC.rgb*s9*.62*lit)+uLampC.rgb*s9*.055*lit*lit,vec3(1.));q*=1.-s9*.34*dim*(1.-lit);}
+lit=min(lit*.25,1.);dim=min(dim*.25,1.);vec4 m9=textureLod(tM,vU,3.6);float s9=uLamp.z*(1.-FL(c));lit*=1.-.62*smoothstep(.34,.66,dot(m9.rgb,vec3(.2126,.7152,.0722))/max(m9.a,.2));   // 흰 옷은 이미 밝다: 둘레가 통째로 밝은 자리는 덜 올려 붓결이 하얗게 날아가지 않게
+q=min(q*(1.+uLampC.rgb*s9*.62*lit)+uLampC.rgb*s9*.055*lit*lit,vec3(1.));q*=1.-s9*.34*dim*(1.-lit);}
 if(uEdge.x>0.&&c.a>.6){float z=texture2D(tD,vU).r,e=0.;for(int i=0;i<12;i++){float t=float(i)*.5236+.26;e+=smoothstep(uEdge.y,uEdge.y*2.2,z-texture2D(tD,vU+vec2(cos(t),sin(t))*uPx*uEdge.z).r);}q=mix(q,uInk.rgb,smoothstep(.10,.46,e/12.)*uEdge.x*(1.-.7*FL(c)));}   // 앞에 있는 팔·칼·날개가 뒤쪽 몸에 드리우는 먹선
 vec4 o=vec4(q*c.a,c.a);float a=k*uInk.a*(1.-o.a);o+=vec4(uInk.rgb*a,a);a=p*uPap.a*(1.-o.a);o+=vec4(uPap.rgb*a,a);if(o.a<.004)discard;gl_FragColor=o*uA*w9;
 gl_FragDepth=vN.x>uHb.x&&vN.x<uHb.z&&vN.y>uHb.y&&vN.y<uHb.w?clamp(uHz.x+min(0.,(vN.y-uHz.y)*uHz.z),0.,1.):0.;
@@ -603,8 +604,8 @@ function shadeMat(L){return new T.ShaderMaterial({transparent:true,depthTest:tru
  fragmentShader:`uniform sampler2D tM;uniform vec2 uL;uniform vec4 uG,uC;uniform float uK,uF,uA;varying vec2 vP;
 float body(float a,float h,float lod){vec2 t=vec2(.5+a/(uC.x*uG.w),.5+(h-uG.z)*uC.y/uC.x);if(t.x<0.||t.x>1.||t.y<0.||t.y>1.)return 0.;vec2 e=smoothstep(vec2(0.),vec2(.05),min(t,1.-t));return textureLod(tM,t,lod).a*e.x*e.y;}
 void main(){float lay=0.,foot=0.;
- for(int i=0;i<${SHADE9.taps};i++){float k=(float(i)+.5)/${SHADE9.taps}.,h=uG.y*k,H=h+uG.x,d=vP.y-uL.y*H,x=vP.x-uL.x*H,m=smoothstep(.05,.88,body(x,h,uC.w+.45+1.4*k));if(m<=0.)continue;float w=body(x,h,uC.w+3.1),hd=uC.z*(.17+.95*w*w);   // 그 자리의 두께: 몸통은 두껍게, 팔·무기·날개는 가늘게 눕는다
-  lay=max(lay,m*exp(-1.5*d*d/(hd*hd))*(1.-.22*k));}
+ for(int i=0;i<${SHADE9.taps};i++){float k=(float(i)+.5)/${SHADE9.taps}.,h=uG.y*k,H=h+uG.x,d=vP.y-uL.y*H,x=vP.x-uL.x*H,m=smoothstep(.05,.88,body(x,h,uC.w+.45+2.*k));if(m<=0.)continue;float w=body(x,h,uC.w+3.1),hd=uC.z*(.17+.95*w*w);   // 그 자리의 두께: 몸통은 두껍게, 팔·무기·날개는 가늘게 눕는다
+  lay=max(lay,m*exp(-1.5*d*d/(hd*hd))*(1.-.22*k-.34*smoothstep(.5,1.,k)));}   // 위로 갈수록 옅고 흐리게: 치켜든 팔의 그림자가 멀리 따로 떨어진 얼룩이 되지 않게
  float near=1.-smoothstep(.05,.45,uG.x);if(near>0.){float q=vP.y/(uC.z*.5),s=exp(-1.6*q*q);if(s>.01)foot=smoothstep(.1,.9,(body(vP.x-.02,.03,uC.w+.8)+body(vP.x-.05,.10,uC.w+.8)+body(vP.x-.09,.18,uC.w+.8))/3.)*s*near;}
  float a=1.-(1.-uK*lay)*(1.-uF*foot);a*=uA;if(a<.004)discard;gl_FragColor=vec4(.010,.007,.014,a);
 #include <colorspace_fragment>
