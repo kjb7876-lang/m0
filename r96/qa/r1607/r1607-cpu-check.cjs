@@ -82,7 +82,7 @@ for(const [ID,C] of Object.entries(HEROES)){who=C.ko;
  }
  // ── ⑥ 다른 영웅의 외투·치마·머리 흔들림은 이 판 앞과 똑같다(가슴에 매다는 계산을 더해도 골반에 매단 것은 그대로). 12-25 R1611: 방을 옮길 때마다 옷과 머리가 푸드덕거리던 버그를 고쳐(처음부터 늘어진 채 시작) 흔들림 값이 달라져 same-heroes.json 을 다시 적음. 옷과 머리를 뺀 몸의 뼈 값이 고치기 전 그대로인지는 r1611-rest-check ⑨ 가 본다
  {const keep=JSON.parse(String(rd('qa/r1607/same-heroes.json')||'{}'));let far=0,cnt=0;const seen=[];for(const id of ['slayer','seoha','neon','michaela','lauren','hunter']){const M=RIG.readMotion(buf(rd(`runtime-text/assets/r1600/${id}-motion.bin`))),cfg=mk().__STORYWORLD_HERO_LOOK_R1600__.HEROES[id].body||{},got=probe(RIG.create(M.def,M,cfg),M);seen.push(got.length);if(process.env.R1607_KEEP)keep[id]=got;(keep[id]||[9e9]).forEach((v,i)=>{far=max(far,abs(v-(got[i]??9e9)));cnt++;});}
-  if(process.env.R1607_KEEP)fs.writeFileSync(path.join(__dirname,'same-heroes.json'),JSON.stringify(keep));ok(cnt>=6*96&&far<2e-3,'다른 영웅 여섯의 흔들림 계산이 그대로',{cnt,far:+far.toFixed(6)});}
+  if(process.env.R1607_KEEP)fs.writeFileSync(path.join(__dirname,'same-heroes.json'),JSON.stringify(keep));/* 12-25 R1615: 디딘 발이 끌리지 않게 고쳐 다리 값이 달라져 다시 적음(윗몸과 손이 그대로인지는 qa/r1615/r1615-upper-same-cpu-check) */ok(cnt>=6*96&&far<2e-3,'다른 영웅 여섯의 흔들림 계산이 그대로',{cnt,far:+far.toFixed(6)});}
 
  // ── ⑦ 본편 연결
  {const w=mk(),H=w.__STORYWORLD_HERO_R1600__;ok(H.on()&&H.heroes().includes(ID)&&H.heroes().includes('slayer'),'본편 연결 표에 있음(슬레이어도 그대로)',H.heroes());const r=await w.fetch(OLD),b=await r.arrayBuffer(),d=await w.fetch(DELTA);ok(b.byteLength===glb.length&&w.calls.includes(BIN)&&!w.calls.includes(OLD)&&d.ok===false,'새 모델과 동작을 함께 받고 예전 파일은 안 받음',w.calls);
