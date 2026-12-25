@@ -157,10 +157,10 @@ function css(){if($('r2530Css'))return;const r=[],imp=d=>d.split(';').filter(Boo
  raw('@media (prefers-reduced-motion:reduce){'+P0+' *{animation:none!important;transition:none!important}}');
  // 메뉴의 여는 단추
  const M='#panel'+NN+' #r2530Open';
- raw(M+'{'+imp('position:absolute;left:46px;bottom:26px;z-index:6;display:flex;align-items:center;gap:10px;width:258px;min-height:50px;height:auto;margin:0;padding:4px 18px 6px 16px;font:400 24px/1.1 '+BR+';text-align:left;color:#f1e8d3;background:url("'+A93+'stroke.webp") center/100% 100% no-repeat;border:0;border-radius:0;box-shadow:none;cursor:pointer;white-space:nowrap;filter:none')+'}');
+ raw(M+'{'+imp('position:absolute;left:72px;bottom:16px;z-index:6;pointer-events:auto;display:flex;align-items:center;gap:10px;width:268px;min-height:50px;height:auto;margin:0;padding:4px 50px 6px 16px;font:400 24px/1.1 '+BR+';text-align:left;color:#f1e8d3;background:url("'+A93+'stroke.webp") center/100% 100% no-repeat;border:0;border-radius:0;box-shadow:none;cursor:pointer;white-space:nowrap;filter:none')+'}');
  raw(M+' *{'+imp('-webkit-text-fill-color:currentColor;pointer-events:none')+'}'+M+' i{'+imp('width:24px;height:24px;flex:none;background:url("'+ICON+'") center/contain no-repeat')+'}'+M+' b{'+imp('margin-left:auto;font:400 26px/1 '+BR+';color:#ffd98c')+'}'+M+':is(:hover,:focus-visible){'+imp('color:#fff7e4;filter:brightness(1.35)')+'}');
  raw(M+'.new b::after{'+imp('content:"";display:inline-block;width:8px;height:8px;margin:0 0 12px 5px;border-radius:50%;background:#e0483a')+'}');
- raw('@media (max-height:520px){'+M+'{'+imp('left:30px;bottom:14px;width:196px;min-height:44px;padding:2px 12px 4px 12px;font-size:20px;gap:6px')+'}'+M+' b{'+imp('font-size:21px')+'}'+M+' i{'+imp('width:19px;height:19px')+'}}');
+ raw('@media (max-height:520px){'+M+'{'+imp('left:44px;bottom:6px;width:198px;min-height:44px;padding:2px 30px 4px 12px;font-size:20px;gap:6px')+'}'+M+' b{'+imp('font-size:21px')+'}'+M+' i{'+imp('width:19px;height:19px')+'}}');
  raw(M+'.flat{'+imp('position:static;width:100%;grid-column:1/-1;margin:4px 0')+'}');
  raw('#r2100Chip#r2100Chip{pointer-events:auto!important;cursor:pointer}#r2100Chip#r2100Chip:hover{filter:brightness(1.3)}');
  // 전투 중 연출
@@ -196,7 +196,7 @@ function thumbs(v){const P=v.P,w=170,h=Math.round(w*BOX.h),small={...P,w,h,lit:s
 function finish(v){const up=stageOf(v.now)>stageOf(v.from);v.busy=false;v.flow=null;put(v,v.now,true);const d=$('r2530Up');if(d)d.textContent=v.now>v.from+1e-6?'+'+show(v.now-v.from+1e-6)+'%':'';if(up&&!calm()){const b=v.root.querySelector('.bloom');b.classList.add('go');chime(0,true);}}
 function redraw(v){if(v.P&&!v.busy)cost(()=>paint($('r2530Face'),v.P,v.look??v.now,0));}
 function loop(v){const step=ts=>{if(view!==v||!v.root.isConnected){if(view===v)drop();return;}v.raf=requestAnimationFrame(step);try{
-  if(v.flow){const t=(performance.now()-v.t0)/1000;if(t<0)return;const r=v.flow.at(t),land=Math.floor(r.got+1e-9)*100+Math.round(r.got%1*100);if(land!==v.landed){if(v.landed>=0&&r.got>v.from){put(v,r.got,false);const n=v.root.querySelector('.num');if(v.flow.n<=12){n.classList.remove('pop');void n.offsetWidth;n.classList.add('pop');}if(ts-(v.rang||0)>90){v.rang=ts;chime(v.ring=(v.ring||0)+1);}}v.landed=land;}
+  if(v.flow){const t=(performance.now()-v.t0)/1000;if(t<0)return;const r=v.flow.at(t),land=Math.floor(r.got+1e-9)*100+Math.round(r.got%1*100);if(land!==v.landed){if(r.got>v.from){put(v,r.got,false);const n=v.root.querySelector('.num');if(v.flow.n<=12){n.classList.remove('pop');void n.offsetWidth;n.classList.add('pop');}if(ts-(v.rang||0)>90){v.rang=ts;chime(v.ring=(v.ring||0)+1);}}v.landed=land;}
    cost(()=>paint($('r2530Face'),v.P,r.got,t,r.fly,r.flash,v.spark));if(t>=v.flow.end)finish(v);return;}
   const p=v.look??v.now;if(p>=100||calm()||D.hidden){return;}if(ts-v.last<41)return;v.last=ts;cost(()=>paint($('r2530Face'),v.P,p,ts/1000));}catch(e){fail(e);v.flow=null;v.busy=false;cancelAnimationFrame(v.raf);}};v.raf=requestAnimationFrame(step);}
 function drop(){if(view){cancelAnimationFrame(view.raf);view=null;token++;}}
@@ -204,7 +204,7 @@ function leave(){drop();const p=$('panel');if(p?.classList.contains('r2530'))p.c
 
 // ── 여는 곳 ──
 function entry(){const p=$('panel');if(!p||!p.querySelector('#menuClose')||$('r2530Open')||!usable())return;css();const b=D.createElement('button');b.type='button';b.id='r2530Open';b.className='x-own';const v=value();b.innerHTML='<i aria-hidden="true"></i>자아 회복도<b>'+show(v)+'%</b>';if(!cheat()&&v>S.seen+1e-6)b.classList.add('new');b.onclick=()=>open();
- const art=p.querySelector('.r2293Art');if(art&&art.getClientRects().length)art.after(b);else{const q=p.querySelector('.r1015Quick');if(!q)return;b.classList.add('flat');q.append(b);}}
+ const art=p.querySelector('.r2293Art');if(art&&art.getClientRects().length){/* 초상 장식 안에 얹는다. 장식은 읽어 주지 않고 단추만 읽히게 */for(const c of art.children)c.setAttribute('aria-hidden','true');art.removeAttribute('aria-hidden');art.append(b);}else{const q=p.querySelector('.r1015Quick');if(!q)return;b.classList.add('flat');q.append(b);}}
 const soon=()=>{for(const ms of [0,120,450])setTimeout(()=>{try{entry();}catch(e){fail(e);}},ms);};
 D.addEventListener('click',e=>{try{if(e.target?.closest?.('#r2100Chip')&&!G(()=>modal,false)){e.preventDefault();e.stopPropagation();open();}}catch(x){fail(x);}},true);
 
