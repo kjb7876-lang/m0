@@ -41939,18 +41939,18 @@
     },
     {
       "path": "assets/r2066/face.woff2",
-      "bytes": 105988,
-      "sha256": "a5335a5d2366964f1184c74ecb02357f9c65b0684abd7a1813b0aec61811c88c"
+      "bytes": 112408,
+      "sha256": "3eb03ae1b387dd0bcf39a0378ff39abca62ef0dc22ecd3080a46359ea7207830"
     },
     {
       "path": "assets/r2066/index.json",
       "bytes": 2284,
-      "sha256": "8ed235bafd65a8519b3cef766d84b609cf34499d2bce5ede8bb7c74dd8f1993e"
+      "sha256": "deae3c9b2871836df2c6e79379b04d81d302683254fafbec47123e05f403591b"
     },
     {
       "path": "assets/r2066/ink.woff2",
-      "bytes": 88004,
-      "sha256": "b9e58ecbd7829d5a474c3221c4cc91b50ff37567281fdc837e4e69f4b8118c00"
+      "bytes": 97272,
+      "sha256": "edf156b296dd6d54169d880ecb3c0dd02a1d1f0eb9ff8fc98714229811378fcd"
     },
     {
       "path": "assets/r2066/logo.webp",
@@ -42046,6 +42046,31 @@
       "path": "assets/r207/organic/soil_rock_transition_02.png",
       "bytes": 184544,
       "sha256": "2a55efa02cd23901d33bfdca581ff95cfe50d6200bc873dfc7a9799f2a8d9538"
+    },
+    {
+      "path": "assets/r2078/ego-death-e.webp",
+      "bytes": 53136,
+      "sha256": "e074b1b63fe809f639733517fc30b50fb19647d87dfcb6d8e0059814364d8253"
+    },
+    {
+      "path": "assets/r2078/ego-death-n.webp",
+      "bytes": 52134,
+      "sha256": "2a05508e397555874da7ca195478d15dac70cb991b925649f36f808cb1e0a9ac"
+    },
+    {
+      "path": "assets/r2078/ego-death-ne.webp",
+      "bytes": 48358,
+      "sha256": "1c9c78fec265abf50d54fee3e78b7b81e6fe187b02e59ef3e103f37886ec6ae0"
+    },
+    {
+      "path": "assets/r2078/ego-death-s.webp",
+      "bytes": 57534,
+      "sha256": "8771b826f2b4a5a2007836004a4643bac608b2c5b093207ace67bda355500d14"
+    },
+    {
+      "path": "assets/r2078/ego-death-se.webp",
+      "bytes": 52190,
+      "sha256": "1c2a2b06a4973bd763c7e7c9a4c9b90170d2bb048330a65df8677d06294d0764"
     },
     {
       "path": "assets/r208/mobs/ember-hound.webp",
@@ -93839,8 +93864,8 @@
     },
     {
       "path": "death-r151.js",
-      "bytes": 9265,
-      "sha256": "d94012d131a06a7ee3e63f58a3f1e9eaf2f1ad6ae66c1d33c1da09b1d6e47782"
+      "bytes": 11833,
+      "sha256": "0d817943b9156fd6d79edfcc72ff4fffb7b07ee4e6ee593f4d6b6c163d656a39"
     },
     {
       "path": "decode-ahead-r1714.js",
@@ -94244,18 +94269,18 @@
     },
     {
       "path": "first-duel-r2071.js",
-      "bytes": 16685,
-      "sha256": "602026e8e1e80afb7f3ed070ed9a3e3897127e6df2898f48f63ae897eefb5fce"
+      "bytes": 16913,
+      "sha256": "bf87c33e95096f4e1605df740d89527c5035ec5b6e274eb517499ddf39dcb89a"
     },
     {
       "path": "first-face-r2066.js",
-      "bytes": 34391,
-      "sha256": "c9c17c02552c4f7ea0b49de9bf500282adec146a67da6b7ef1b972524a332481"
+      "bytes": 35447,
+      "sha256": "f58d935749f15fa6958e66c5c9ca898ccc59ee8e5984bd7ef3fd63416789d2f1"
     },
     {
       "path": "first-hud-r2069.js",
-      "bytes": 18736,
-      "sha256": "ca82ea15159e0800d8e9a4dc57a3fb296e0a7c78b383cc13d124f1d335ae9eea"
+      "bytes": 27241,
+      "sha256": "e11650cd72decaccbfaa74308576f008b07b5639ce59a152adffef39754c2f16"
     },
     {
       "path": "first-sound-r2073.js",
@@ -94264,13 +94289,13 @@
     },
     {
       "path": "first-step-r2074.js",
-      "bytes": 4093,
-      "sha256": "1f12720dacdec8c793a24edd9fe026c6947b8aee9363d0922b75f17e9c3003bc"
+      "bytes": 5429,
+      "sha256": "98517f9037c11a3f19bfbdf5559d695cdfb63b451edb3d8ddefeed51f35816a1"
     },
     {
       "path": "first-tale-r2067.js",
-      "bytes": 12589,
-      "sha256": "c193d41d7afcb60da8bfecb82adb7e8324737f643861b087ed56e5ab016567fa"
+      "bytes": 12611,
+      "sha256": "0ee85a42e01c12c12dc2e5bd65605ca4fd06b00faf15a76400c41c3c9673ebd6"
     },
     {
       "path": "first-use-r1255.js",
@@ -94874,8 +94899,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 6615790,
-      "sha256": "17335d9322aa865b73bc8d00bcb90707369918f58ae0953dbea9ca31cbd17941"
+      "bytes": 6616536,
+      "sha256": "23cc74568b64a86b70f0193a4ce315cbff23266199585f5779df923903b5a1e2"
     },
     {
       "path": "ink-chars-r1090.js",
@@ -96669,8 +96694,8 @@
     },
     {
       "path": "story-tone-r1671.js",
-      "bytes": 18203,
-      "sha256": "16e490923c617874ea802fc2d02fae3eb47f25dbdd76430c619c1f38ac518c3d"
+      "bytes": 18603,
+      "sha256": "48f259a0ccd67ddf915b6cb12e626f0eaedf43e655b1239756ec592a1060bcef"
     },
     {
       "path": "stranded-r280.js",
@@ -97158,9 +97183,9 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 19431,
-  "totalBytes": 2647257258,
-  "webHTMLSha256": "17335d9322aa865b73bc8d00bcb90707369918f58ae0953dbea9ca31cbd17941",
+  "fileCount": 19436,
+  "totalBytes": 2647551159,
+  "webHTMLSha256": "23cc74568b64a86b70f0193a4ce315cbff23266199585f5779df923903b5a1e2",
   "largest": [
     {
       "path": "index.html",

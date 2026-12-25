@@ -1,0 +1,6 @@
+ok   runtime-text 사본 = client-source 
+FAIL setArt(묶음들, 지역) 이 있음 
+FAIL 낮은 우선순위로 받음(첫 화면 그림·글꼴보다 뒤) 
+ok   R1740 자료가 이 판에 있음 
+FAIL 자동 검사에 들어 있음 
+R2077 cpu 2/5
