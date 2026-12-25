@@ -26,7 +26,9 @@ const bodyMemo=new WeakMap();// 쓰러짐 첫 칸(서 있는 자세)의 머리 �
 function bodyOf(im){let v=bodyMemo.get(im);if(v)return v;v=180;try{const c=document.createElement('canvas');c.width=192;c.height=256;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0,192,256,0,0,192,256);const d=g.getImageData(0,0,192,256).data;
  for(let y=0;y<256;y++){let hit=false;for(let x=46;x<146;x+=2)if(d[(y*192+x)*4+3]>24){hit=true;break;}if(hit){const m=FOOT_Y-y;if(m>=150&&m<=240)v=m;break;}}}catch(_){}bodyMemo.set(im,v);return v;}
 // 환도 3D 새 몸에는 본편 쓰러짐 동작이 아직 없어 체력이 0 이어도 서 있다(R2076 에서 찾음) → 그동안은 몸을 'fallen' 으로 넘겨 3D 가 물러나고 이 그림이 보이게 한다. 동작이 생기면(falls:true) 저절로 3D 로.
-const flat=()=>hk()==='hwando'&&window.__STORYWORLD_HWANDO3D_R1302__?.on?.()===true&&window.__STORYWORLD_HWANDO_ACTS_R1585__?.falls!==true;
+//  EGO 는 hero 가 'hwando' 이지만 다른 몸이라 뺀다(제 쓰러짐 동작은 R2061 새 3D 에 있음).
+const isEgo=()=>{if(player?.egoSovereignR1046!==true)return false;try{return window.__STORYWORLD_EGO_SOVEREIGN_R1046__?.formActive?.()!==false;}catch(_){return true;}};
+const flat=()=>hk()==='hwando'&&!isEgo()&&window.__STORYWORLD_HWANDO3D_R1302__?.on?.()===true&&window.__STORYWORLD_HWANDO_ACTS_R1585__?.falls!==true;
 function rest(){const L=lying,im=L&&image(L.path);return im?{t0:-1e9,im,...L}:null;}
 function lay(){lying=null;try{if(prefs.on&&solo()&&player&&player.hp<=0&&HEROES.includes(hk())&&typeof project==='function'){const[sd,mir]=sheetOf(hk(),facing());lying={path:pathOf(hk(),sd),mir};image(lying.path);}}catch(e){fail(e);}}
 function draw(rec,st,D=dying){if(!D||!player)return;let best=null,bh=0;
