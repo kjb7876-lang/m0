@@ -113,7 +113,7 @@ def Q():
 def W_():
     """angel ray (R2570): she sinks onto the back leg with the heart hauled far behind her hip and the open hand aimed at the enemy, then the whole body fires it straight; the recoil throws her back, she leans into the beam, and the last pulse shoves the heart up and away"""
     T_=.84;m=new1(T_);K=key_(m);g_(m,0)
-    K(.062,pel=(-.040,-.200,-.115),pr=(-50,-5,-5),sp=(-24,-4,-4),hd=(8,6,0),gw=(-.315,-.150,-.050),b=(-.10,.10,.99),eR=(.60,-.10,-.80),fpL=(.150,-.055,.375),ftL=PALM(0,-48),fistL=OPEN,eL=(.80,-.55,.0),shrug=2)
+    K(.056,pel=(-.040,-.200,-.108),pr=(-48,-5,-5),sp=(-23,-4,-4),hd=(8,6,0),gw=(-.315,-.150,-.050),b=(-.10,.10,.99),eR=(.60,-.10,-.80),fpL=(.150,-.055,.375),ftL=PALM(0,-48),fistL=OPEN,eL=(.80,-.55,.0),shrug=2)
     K(.125,pel=(.042,-.210,.195),pr=(22,12,4),sp=(27,14,4),hd=(-4,2,0),gw=(-.010,.010,.445),b=(.0,.060,.998),eR=FW,fpL=(.315,-.070,.005),ftL=(-10,0,-24,0),fistL=OPEN,eL=(.80,-.22,-.55),shrug=.5)
     K(.170,pel=(.040,-.195,.185),pr=(18,4,3),sp=(26,4,3),hd=(0,0,0),gw=(-.020,.045,.410),b=(.0,.200,.980),fpL=(.360,.050,-.150),shrug=2)
     K(.235,pel=(.046,-.215,.215),pr=(26,12,5),sp=(30,13,4),hd=(-3,3,0),gw=(-.012,.000,.440),b=(.0,.070,.997),fpL=(.355,.030,-.215),shrug=.8)
