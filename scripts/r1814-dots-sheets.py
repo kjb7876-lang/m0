@@ -4,6 +4,7 @@
 A·B 피의 검기(192×288 × 24칸)·F 큰 검기(256×384 × 24칸) → slayer-bloodwave-a/-b/-c.webp : 줄(y)마다 앞뒤로만 민다. 꼬리는 늘 뒤로 누워 있으므로 줄 단위로 밀어도 붓결이 휘지 않는다.
   1. 앞날 한가운데가 화살촉처럼 꺾인 것을 둥근 활로 펴고, 활 깊이를 --bow 로 맞춘다(칸마다 같은 양만 밀어 칸 사이가 흔들리지 않는다).
      R 에서 여덟 개가 꽃잎처럼 말리지 않고 끊어진 고리로 이어지는 깊이다.
+     흰 앞날이 꺾인 자리에서 뚝 끊겨 가시처럼 보이던 것은, 앞날을 따라서만 고르게 번지게 해 매끈하게 잇는다(가운데 둘레와 앞날 가까이만, soothe).
   2. 날이 짧게 그려진 벌은 앞날 끝을 중심으로 키워 세 벌의 날 길이를 맞춘다(--zoom, 순서대로).
   3. 찢긴 꼬리는 앞날에서 멀어질수록 옅게 한다(--fade 시작 끝 남김, 칸 폭 기준). 여덟이 둘러설 때 안쪽 톱니가 박쥐 날개로 읽히지 않고 날아간 자취로 남는다.
 C·D W 시전 몸 뒤·앞(224×256 × 24칸) → slayer-w-ignite-back/-front.webp : 형식만 바꾼다.
@@ -43,10 +44,22 @@ def front(cs):
     out = fit(np.clip(ys, lo, hi))
     d = fit.deriv()
     out = np.where(ys < lo, out + d(lo) * (ys - lo), np.where(ys > hi, out + d(hi) * (ys - hi), out))
-    # 6차식은 꺾인 모서리를 뭉갠다 → 가운데 둘레(칸 높이의 ±14%)는 잰 값을 그대로 쓴다
-    mid = np.interp(ys, have, med)
+    # 6차식은 꺾인 모서리를 뭉갠다 → 가운데 둘레(칸 높이의 ±14%)는 잰 값을 그대로 쓴다. 한 칸보다 잘게 재야 가시가 남지 않는다
+    mid = np.interp(ys, *rim(cs[5:15]))
     w = np.clip(1 - np.abs(ys - CH / 2) / (40 * q), 0, 1)
     return out * (1 - w) + mid * w
+
+def rim(cs):
+    """줄마다 앞날이 놓인 자리(알파 .5 를 지나는 곳, 화소보다 잘게)의 칸 사이 가운데값."""
+    CH, CW = cs[0].shape[:2]; e = np.full((len(cs), CH), np.nan)
+    for k, c in enumerate(cs):
+        a = np.pad(c[..., 3], ((0, 0), (0, 1)))
+        for y in range(CH):
+            x = np.where(a[y] > .5)[0]
+            if len(x): i = x.max(); e[k, y] = i + (a[y, i] - .5) / max(1e-6, a[y, i] - a[y, i + 1])
+    have = np.where((~np.isnan(e)).sum(0) >= len(cs) * .8)[0]
+    if not len(have): return have, have
+    return have, np.convolve(np.pad(np.nanmedian(e[:, have], 0), 1, mode='edge'), (.25, .5, .25), 'valid')
 
 def arc(bow, CW, CH):
     """앞날이 (PX, 가운데)에서 가장 앞서고 SPAN 자리에서 bow(칸 폭 기준)만큼 처지는 원호."""
@@ -74,6 +87,26 @@ def warp(c, dx):
     out[..., 3] = np.where(out[..., 3] < 3 / 255, 0, out[..., 3])
     return np.clip(out, 0, 1)
 
+def soothe(c, A):
+    """앞날(A) 바로 뒤의 빛을 앞날을 따라 위아래로만 고르게 한다. 가운데 둘레와 앞날에 바짝 붙은 곳만 하고 바깥 붓결은 그대로 둔다."""
+    CH, CW = c.shape[:2]; q = CH / 288; x = np.arange(CW); ys = np.arange(CH)
+    ease2 = lambda v: (t := np.clip(v, 0, 1)) * t * (3 - 2 * t)
+    have, e = rim([c]); near = np.abs(have - CH / 2) < 40 * q
+    if near.sum() > 70 * q:  # 칸마다 남은 화소 한두 개의 들쭉날쭉함도 활에 맞춘다(펼쳐진 칸만)
+        c = warp(c, np.clip(np.interp(ys, have[near], (A[have] - e)[near]), -3 * q, 3 * q) * ease2((40 * q - np.abs(ys - CH / 2)) / (16 * q)))
+    pre = c.copy(); pre[..., :3] *= pre[..., 3:]
+    # 앞날이 곧은 줄이 되게 눕힌 판에서 위아래로 번지게 한 뒤 되돌린다
+    flat = np.stack([[np.interp(x + A[y] - CW * .75, x, pre[y, :, k], left=0, right=0) for k in range(4)] for y in ys]).transpose(0, 2, 1)
+    r = round(16 * q); g = np.exp(-.5 * (np.arange(-r, r + 1) / (5 * q)) ** 2); g /= g.sum()
+    blur = np.stack([np.stack([np.convolve(np.pad(flat[:, i, k], r, mode='edge'), g, 'valid') for i in range(CW)], 1) for k in range(4)], -1)
+    w = ease2((34 * q - np.abs(ys - CH / 2)) / (16 * q))[:, None] * ease2((12 * q - np.abs(CW * .75 - x)) / (6 * q))[None]
+    flat = flat * (1 - w[..., None]) + blur * w[..., None]
+    out = np.stack([[np.interp(x - A[y] + CW * .75, x, flat[y, :, k], left=0, right=0) for k in range(4)] for y in ys]).transpose(0, 2, 1)
+    m = (ease2((36 * q - np.abs(ys - CH / 2)) / (2 * q))[:, None] * ease2((14 * q - np.abs(A[:, None] - x[None])) / (2 * q)))[..., None]
+    out = pre * (1 - m) + out * m; a = out[..., 3:]
+    out[..., :3] = np.where(a > 1e-4, out[..., :3] / np.maximum(a, 1e-4), 0)
+    return np.clip(out, 0, 1)
+
 def zoom(c, k):
     if k == 1: return c
     CH, CW = c.shape[:2]
@@ -86,11 +119,11 @@ def zoom(c, k):
 
 def sheet(cs, bow, k, tail):
     cs = [zoom(c, k) for c in cs]; CH, CW = cs[0].shape[:2]
-    f = front(cs); dx = ease(arc(bow, CW, CH) - f, SLOPE)
+    A = arc(bow, CW, CH); f = front(cs); dx = ease(A - f, SLOPE)
     t = np.clip((((f + dx)[:, None] - np.arange(CW)) / CW - tail[0]) / (tail[1] - tail[0]), 0, 1)
     keep = 1 - (1 - tail[2]) * t * t * (3 - 2 * t)
     out = np.zeros((N // COLS * CH, COLS * CW, 4), np.float32)
-    for i, c in enumerate(cs): out[i // COLS * CH:i // COLS * CH + CH, i % COLS * CW:i % COLS * CW + CW] = np.concatenate([(w := warp(c, dx))[..., :3], (w[..., 3] * keep)[..., None]], -1)
+    for i, c in enumerate(cs): out[i // COLS * CH:i // COLS * CH + CH, i % COLS * CW:i % COLS * CW + CW] = np.concatenate([(w := soothe(warp(c, dx), A))[..., :3], (w[..., 3] * keep)[..., None]], -1)
     edge = 0
     for i in range(N):
         a = out[i // COLS * CH:i // COLS * CH + CH, i % COLS * CW:i % COLS * CW + CW, 3]

@@ -51,7 +51,10 @@ function kindFor(c,e){const z=zoneId(),p=String(c.sourcePath||''),r409=c.r409Out
   if(r409||!p){if(K.boss&&isBoss&&K.zone===z)return k;if(K.name&&K.name.test(String(e?.name||'')))return k;}}
  return null;}
 const seenKind=new Map();
-function bodyKind(c){const id=String(c.owner.id).slice(6),e=enemyById(id);const k=kindFor(c,e);if(k){seenKind.set(id,k);return k;}return null;}
+// R2023: '전극기계수호기사'는 자기 새 3D(r1410:electrodeWarden)가 켜져 있으면 넘겨준다. 쓰러져 방 목록에서 빠진 뒤에는 살아 있을 때 r1410 이 정한 종류를 따른다. 자동 검사 legacy 길은 예전 그대로.
+const OWN={knight:'electrodeWarden'};
+const handed=(k,id,e)=>{const n=OWN[k],N=window.__STORYWORLD_MOB3D_R1410__;if(!n||window.__STORYWORLD_MOB_DIM_R1385__?.use?.('r1410',n,false)!==true)return false;return e?N?.takes?.(e)===true:N?.kindOf?.(id)===n;};
+function bodyKind(c){const id=String(c.owner.id).slice(6),e=enemyById(id);const k=kindFor(c,e);if(k&&handed(k,id,e))return null;if(k){seenKind.set(id,k);return k;}return null;}
 const now=()=>typeof time==='number'&&Number.isFinite(time)?time:performance.now()/1000;
 
 function modules(){

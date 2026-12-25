@@ -10,7 +10,7 @@ ok('script tag once, right after readability-r434',html.split('"./'+F+'"').lengt
 ok('listed in verify-r96-public.py',/'surface-r435\.js'/.test(fs.readFileSync(path.join(R,'..','scripts','verify-r96-public.py'),'utf8')));
 ok('presentation only: no gameplay/save writes, no new mesh/texture',!/\.hp\s*=[^=]|saveGame|localStorage\.setItem\((?!KEY)|new\s+\w*\.?(Mesh|Texture|DataTexture|CanvasTexture)\(/.test(src));
 ok('no ctx.filter drop-shadow/blur (Three legacy trap)',!/drop-shadow|blur\(/.test(src));
-ok('Mammon vault zero strength',/SKIP=new Set\(\['ep1b06'\]\)/.test(src));
+ok('Mammon vault no longer skipped',!/SKIP=/.test(src));/* R2181: 사용자 2026-12-24 '맘몬맵등 손대지말라고한명령 다 제거' */
 ok('snowfield knee lower than default',/ep1b09:\.4\d/.test(src)&&/KNEE=\.70/.test(src));
 // ---- fake shader compile ----
 const env={window:{},localStorage:{getItem:()=>null,setItem:()=>{}},setInterval:()=>0,room:{id:'ep1a08'}};env.window=env;
@@ -28,6 +28,6 @@ ok('inherited callback does not declare twice',again.fragmentShader.split('unifo
 ok('balanced braces in GLSL',[fs1.fragmentShader,ws.fragmentShader,ws.vertexShader].every(s=>s.split('{').length===s.split('}').length));
 ok('cache key marks role',/surface-r435:floor/.test(mats.floor.customProgramCacheKey())&&/surface-r435:wall/.test(mats.wall.customProgramCacheKey()));
 const I=env.__STORYWORLD_SURFACE_R435__.inspect();ok('hospital grime = teal side, no errors',I.errors===undefined&&I.stats.errors===0&&env.__STORYWORLD_SURFACE_R435__.grimeOf('ep1a08')[1]>env.__STORYWORLD_SURFACE_R435__.grimeOf('ep1a08')[0]);
-env.room={id:'ep1b06'};r.renderer.render(scene,camera);ok('Mammon vault: strength 0',env.__STORYWORLD_SURFACE_R435__.inspect().on===0);
+env.room={id:'ep1b06'};r.renderer.render(scene,camera);ok('Mammon vault: same strength as every other region',env.__STORYWORLD_SURFACE_R435__.inspect().on===1);/* R2181: 사용자 2026-12-24 '맘몬맵등 손대지말라고한명령 다 제거' */
 env.room={id:'ep1b09'};r.renderer.render(scene,camera);ok('snowfield knee applied',Math.abs(env.__STORYWORLD_SURFACE_R435__.inspect().knee-.46)<1e-9);
 console.log(bad?`${bad}/${n} FAILED`:`all ${n} passed`);process.exit(bad?1:0);

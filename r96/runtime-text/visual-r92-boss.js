@@ -16,7 +16,9 @@
  function load(){if(state!=='idle')return;state='loading';
   fetch(INDEX,{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('R92 boss index '+r.status);return r.json();}).then(j=>{index=j;state='ready';}).catch(e=>{state='failed';fail(e);});}
  // Hanrian / Baekion need the second switch: the source QA does not confirm their narrative death.
- const art=e=>{const b=index?.bosses?.[e?.nativeId];return b&&prefs.bossDeath&&(b.defaultOn||prefs.narrativeUnconfirmed)?b:null;};
+ // R2275: 사몽 보스는 다른 보스의 번호(nativeId)를 빌린다. 이름이 다르면 그 번호 주인의 그림이 아니다(검은 뿌리를 처치하면 뿌리의 문지기가 나타났음).
+ const sameBoss=(e,b)=>!b.name||!e.name||String(e.name).includes(b.name);
+ const art=e=>{const b=index?.bosses?.[e?.nativeId];return b&&sameBoss(e,b)&&prefs.bossDeath&&(b.defaultOn||prefs.narrativeUnconfirmed)?b:null;};
  const duration=b=>b.sequence.length*STEP+HOLD+FADE;
  function frame(id,b,i){const k=id+':'+i;let f=cache.get(k);if(f)return f;const[cw,ch]=b.cell;
   f=Object.freeze({path:b.path,r92BossDeath:true,assetFrame:Object.freeze({sourceRect:[i*cw,0,cw,ch],pivot:[...b.pivot],visibleHeight:b.visibleHeight})});cache.set(k,f);return f;}
@@ -44,7 +46,7 @@
    const step=Math.min(b.sequence.length-1,Math.floor(age/STEP)),i=b.sequence[step],tail=age-(b.sequence.length*STEP+HOLD),alpha=tail>0?Math.max(0,1-tail/FADE):1;
    const q=project(p.x,p.y),f=frame(p.id,b,i),paint=()=>{if(drawAssetFrame3(b.path,f,q.x,q.y,h0*p.unit,{alpha,flip:p.flip}))stats.frames++;};
    if(typeof ctx.scope==='function')ctx.scope({id:'r92:boss-death:'+key,kind:'prop',x:p.x,y:p.y,bodyPath:b.path,alive:true,presentationOnly:true,r92BossDeath:true},paint);else paint();}}
- if(typeof drawHero==='function'){const dh=drawHero;drawHero=function(...args){const result=dh.apply(this,args);try{drawPlays();}catch(e){fail(e);}return result;};}
+ if(typeof drawHero==='function'){const dh=drawHero;drawHero=function(...args){const result=dh.apply(this,args);try{const C=window.__STORYWORLD_CLONE_R767__;if(C?.once)C.once('r92:boss-death',drawPlays);else drawPlays();/* R1788: 배치·소환 영웅과 분신을 그릴 때도 불린다 → 한 프레임에 한 번만 */}catch(e){fail(e);}return result;};}
  function settingsSection(){const host=document.getElementById('retroSettingsR92Mobs')||document.getElementById('retroSettingsR92');if(!host||document.getElementById('retroSettingsR92Boss'))return;
   const s=document.createElement('section');s.id='retroSettingsR92Boss';s.innerHTML='<h3>보스 소멸 (R92)</h3><p class="small muted">처치 판정·보상·진행은 그대로이며 그림만 바뀝니다.</p><label><input type="checkbox" id="r92-bossDeath"> 보스 소멸 연출</label> <label><input type="checkbox" id="r92-narrativeUnconfirmed"> 한리안·백이온 포함(서사 미확정)</label>';
   host.parentNode.insertBefore(s,host.nextSibling);for(const k of Object.keys(prefs)){const el=s.querySelector('#r92-'+k);el.checked=prefs[k];el.onchange=()=>set({[k]:el.checked});}}

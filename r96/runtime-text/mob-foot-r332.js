@@ -12,16 +12,17 @@ let on=true;try{on=localStorage.getItem(KEY)!=='0';}catch(_){}
 const stats={enemies:0,frames:0,fixed:0,maxShift:0,sheets:0,errors:0};let lastError=null;const fail=e=>{stats.errors++;lastError=String(e?.message||e).slice(0,160);};
 const sheets=new WeakMap();// img -> Map(rowKey -> {base, feet:Map(sx->foot)})
 const SKIP=/atlas|\/fx\/|pixelfx|r251\/|effects?\/|poses|boss-actions/i;/* 자세별 기준점이 따로 있는 보스 자세 아틀라스는 제외(Codex 리뷰) */
+const AHEAD=()=>window.__STORYWORLD_DECODE_AHEAD_R1714__,canRead=im=>{const A=AHEAD();return !A?.ready||A.ready(im);},readTo=(g,...a)=>{const A=AHEAD();if(A?.read)A.read(g,...a);else g.drawImage(...a);};/* R1718: 아직 안 풀린 그림은 뒤에서 풀릴 때까지 '아직 모름'으로 지나간다 */
 let probe=null;
 function footOf(img,sx,sy,sw,sh){if(!probe){probe=document.createElement('canvas');}probe.width=sw;probe.height=sh;const g=probe.getContext('2d',{willReadFrequently:true});g.clearRect(0,0,sw,sh);
- g.drawImage(img,sx,sy,sw,sh,0,0,sw,sh);const d=g.getImageData(0,0,sw,sh).data;
+ readTo(g,img,sx,sy,sw,sh,0,0,sw,sh);const d=g.getImageData(0,0,sw,sh).data;
  for(let y=sh-1;y>=0;y--){let n=0;for(let x=0;x<sw;x++)if(d[(y*sw+x)*4+3]>40&&++n>=3)return y;}return -1;}
 // 기준선은 시트 전체(같은 칸 크기의 모든 줄)에서 하나만 쓴다: 걷기 8프레임이 두 줄에 걸친 시트(R248·R306)에서
 // 줄마다 따로 맞추면 줄이 바뀔 때 오히려 높이가 튄다(Codex 리뷰). 칸 격자에 맞지 않는 sy 는 그 줄만 따로 잰다.
 function gridInfo(img,sw,sh){let m=sheets.get(img);if(!m){m=new Map();sheets.set(img,m);stats.sheets++;}const k=sw+':'+sh;let r=m.get(k);if(r)return r;
  r={base:-1,feet:new Map()};const W=img.naturalWidth||img.width||0,H=img.naturalHeight||img.height||0,nx=Math.max(1,Math.floor(W/sw)),ny=Math.max(1,Math.floor(H/sh));r.regular=W>0&&H>0&&W%sw===0&&H%sh===0;/* 칸 크기로 딱 나뉘는 정규 시트만 맞춘다(불규칙 아틀라스는 각 자세의 기준점을 존중) */
  for(let j=0;j<ny&&j<12;j++)for(let i=0;i<nx&&i<64;i++){const f=footOf(img,i*sw,j*sh,sw,sh);r.feet.set(i*sw+':'+j*sh,f);if(f>r.base)r.base=f;}m.set(k,r);return r;}
-function shiftFor(img,sx,sy,sw,sh){const r=gridInfo(img,sw,sh),key=sx+':'+sy;let f=r.feet.get(key);if(f==null){f=footOf(img,sx,sy,sw,sh);r.feet.set(key,f);if(f>r.base)r.base=f;}
+function shiftFor(img,sx,sy,sw,sh){const known=sheets.get(img)?.get(sw+':'+sh);if(!known?.feet.has(sx+':'+sy)&&!canRead(img))return 0;const r=gridInfo(img,sw,sh),key=sx+':'+sy;let f=r.feet.get(key);if(f==null){f=footOf(img,sx,sy,sw,sh);r.feet.set(key,f);if(f>r.base)r.base=f;}
  if(f<0||r.base<0||!r.regular||sx%sw||sy%sh)return 0;const s=r.base-f;return s>0?Math.min(s,MAXFIX):0;}/* 큰 차이는 0 이 아니라 MAXFIX 로 자른다(한 프레임만 빠져 오히려 더 튀던 것 — Codex 리뷰) */
 const eligible=im=>{try{if(!im||typeof HTMLImageElement==='undefined'||!(im instanceof HTMLImageElement)||!im.complete||!(im.naturalWidth>0))return false;return !SKIP.test(im.currentSrc||im.src||'');}catch(_){return false;}};
 let depth=0,curE=null;

@@ -1,0 +1,47 @@
+{
+"S": [
+"SW-2D-R1390/required/SW-2D-R1390_01_atk_side6_r1.png",
+0,
+6
+],
+"SP": [
+"SW-2D-R1390/sheets/SW-2D-R1390_01_hit_side4_r1.png",
+0,
+4
+],
+"SA": [
+"SW-2D-R1390/required/SW-2D-R1390_01_atk_side6_r1.png",
+4,
+6
+],
+"F": [
+"SW-2D-R1390/SW-2D-R1390_01_core-courier_turn3_r1.png",
+0,
+3
+],
+"FP": [
+"SW-2D-R1390/required/SW-2D-R1390_01_atk_down6_r1.png",
+1,
+6
+],
+"FA": [
+"SW-2D-R1390/required/SW-2D-R1390_01_atk_down6_r1.png",
+4,
+6
+],
+"B": [
+"SW-2D-R1390/SW-2D-R1390_01_core-courier_turn3_r1.png",
+2,
+3
+],
+"BP": [
+"SW-2D-R1390/required/SW-2D-R1390_01_atk_up6_r1.png",
+1,
+6
+],
+"BA": [
+"SW-2D-R1390/required/SW-2D-R1390_01_atk_up6_r1.png",
+4,
+6
+]
+}

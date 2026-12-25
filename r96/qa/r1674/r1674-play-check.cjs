@@ -1,5 +1,5 @@
 // R1674 길 위의 장치 — 진짜 게임(빌드된 site)을 Node 안에서 켜서 도는 검사. 그림·GPU·손맛 검증은 아니다.
-//  ① 41개 지역에 정상 입장해 장치가 실제 지도에 하나씩, 걸어서 닿고 길을 막지 않는 자리에 서는지 본다.
+//  ① 42개 지역에 정상 입장해 장치가 실제 지도에 하나씩, 걸어서 닿고 길을 막지 않는 자리에 서는지 본다.
 //  ② 손으로: 진짜 기본 공격(무기가 닿는 순간에 맞춘 R1552 포함)으로 세 번 치면 풀리고, 멎음·꾐·풀림이 진짜 적에게 듣는다.
 //  ③ 길잡이: 스스로 장치에 들러 치고 문까지 간다(막히지 않는다). ④ 회귀: 없어야 할 곳에 없고, 끄면 사라진다.
 const {openGame,hyp}=require('../r1672/real-engine.cjs');
@@ -29,9 +29,9 @@ const r1=v=>v==null?v:+(+v).toFixed(1);
   if(!free(p.x,p.y,.3))bad.wall.push(row);if(!reach(p))bad.far.push(row);if(row.foe<4)bad.near.push(row);if(row.prop<1.2||row.door<3||row.gather<4)bad.rest.push(row);
   const way=[en,...run(`findPath({x:${en.x},y:${en.y}},{x:${g.x},y:${g.y}},room,.31)`)];let off=99;for(let k=1;k<way.length;k++){const a=way[k-1],b=way[k],l=hyp(a,b)||1e-9,t=Math.max(0,Math.min(1,((p.x-a.x)*(b.x-a.x)+(p.y-a.y)*(b.y-a.y))/(l*l)));off=Math.min(off,Math.hypot(a.x+(b.x-a.x)*t-p.x,a.y+(b.y-a.y)*t-p.y));}if(off>1.9||off<.3)bad.lane.push([z,r1(off)]);
   if(!run(`(()=>{const p=findPath({x:${en.x},y:${en.y}},{x:${g.x},y:${g.y}},room,.31);return !!(p&&p.length);})()`))bad.path.push(z);const q=A().goal();if(!q||hyp(q,p)>.1||q.label!==i.act)bad.arrow.push([z,q&&q.label]);}
- ok('① 41곳 모두 장치가 하나씩 선다',NODES.length===41&&!bad.none.length,bad.none);ok('① 벽에 박히지 않는다',!bad.wall.length,bad.wall);ok('① 입구에서 걸어서 닿는다',!bad.far.length,bad.far);
- ok('① 잠든 적 코앞(4칸)에 놓이지 않는다',!bad.near.length,bad.near);ok('① 막는 조형물(1.2칸)·문(3칸)·집결실(4칸)과 겹치지 않는다',!bad.rest.length,bad.rest);ok('① 집결실로 가는 길 곁(1.9칸 안)이다',!bad.lane.length,bad.lane);ok('① 장치가 있어도 집결실까지 길이 이어진다',!bad.path.length,bad.path);ok('① 화면에서 큰 조형물·등불의 바로 앞뒤에 겹치지 않는다(41곳)',!bad.veil.length,bad.veil);ok('① 화살표가 장치를 가리키고 할 일을 적는다',!bad.arrow.length,bad.arrow);
- ok('① 장치 그림이 뒷벽에 묻히지 않는다(벽 속에 든 넓이 3% 안, 41곳)',!bad.sunk.length,bad.sunk);ok('① 다가가는 길에서 장치가 보인다(앞벽에 가리는 넓이 1/4 안, 41곳)',!bad.hidden.length,bad.hidden);ok('① 새로 꾸민 맵의 물건(R1740)과 서로 1/4 넘게 가리지 않는다(41곳)',!bad.sets.length,bad.sets);ok('① 장치 그림과 이름표가 뒤에 선 물건을 덮지 않는다(장치 키 + 20px 안, 41곳)',!bad.behind.length,bad.behind);ok('① 벽 정리(R412)가 손대도 그림은 이름표·맞는 자리에서 떨어지지 않는다(41곳)',!bad.apart.length,bad.apart);
+ ok('① 42곳 모두 장치가 하나씩 선다',NODES.length===42&&!bad.none.length,bad.none);ok('① 벽에 박히지 않는다',!bad.wall.length,bad.wall);ok('① 입구에서 걸어서 닿는다',!bad.far.length,bad.far);
+ ok('① 잠든 적 코앞(4칸)에 놓이지 않는다',!bad.near.length,bad.near);ok('① 막는 조형물(1.2칸)·문(3칸)·집결실(4칸)과 겹치지 않는다',!bad.rest.length,bad.rest);ok('① 집결실로 가는 길 곁(1.9칸 안)이다',!bad.lane.length,bad.lane);ok('① 장치가 있어도 집결실까지 길이 이어진다',!bad.path.length,bad.path);ok('① 화면에서 큰 조형물·등불의 바로 앞뒤에 겹치지 않는다(42곳)',!bad.veil.length,bad.veil);ok('① 화살표가 장치를 가리키고 할 일을 적는다',!bad.arrow.length,bad.arrow);
+ ok('① 장치 그림이 뒷벽에 묻히지 않는다(벽 속에 든 넓이 3% 안, 42곳)',!bad.sunk.length,bad.sunk);ok('① 다가가는 길에서 장치가 보인다(앞벽에 가리는 넓이 1/4 안, 42곳)',!bad.hidden.length,bad.hidden);ok('① 새로 꾸민 맵의 물건(R1740)과 서로 1/4 넘게 가리지 않는다(42곳)',!bad.sets.length,bad.sets);ok('① 장치 그림과 이름표가 뒤에 선 물건을 덮지 않는다(장치 키 + 20px 안, 42곳)',!bad.behind.length,bad.behind);ok('① 벽 정리(R412)가 손대도 그림은 이름표·맞는 자리에서 떨어지지 않는다(42곳)',!bad.apart.length,bad.apart);
  const calmFoe=table.filter(r=>r.foe>=6.5).length;console.log('   자리 표: 길이 '+table.map(r=>`${r.z} ${r.s}/${r.L} 적${r.foe} 앞${r.ahead}`).join(' · '));ok('① 열에 여덟은 분대를 깨우지 않고 칠 수 있다(6.5칸 밖)',calmFoe>=33,[calmFoe,table.filter(r=>r.foe<6.5)]);
  const need=table.filter(r=>r.fx!=='calm'),use=need.filter(r=>r.ahead<=15);ok('① 멎음·꾐은 앞쪽 분대가 듣는 거리(15칸) 안에 있는 자리다(열에 아홉, 꾐은 모두 14칸 안)',use.length>=need.length*.9&&need.filter(r=>r.fx==='lure').every(r=>r.ahead<=14),need.filter(r=>r.ahead>14));
  // ② 손으로 치기: 진짜 기본 공격. 닿는 순간에 맞춰 늦게 들어오므로 한 번 누를 때마다 0.7초를 준다
@@ -54,7 +54,7 @@ const r1=v=>v==null?v:+(+v).toFixed(1);
  for(const z of ['dist05','ep1b02','ep1b03','u204','kair08','murder04','cult06']){await go(z);await step(1);run('guide=true');let hits=0,at=null,phase=null,rally=null;const n=await step(170,i=>{if(!run('guide'))run('guide=true');if(i%6===0){const s=N().inspect();hits=Math.max(hits,s.hits);if(s.state==='spent'&&at===null)at=i/30;phase=run('__STORYWORLD_WORLD_COMBAT_R78__.state(room)?.phase');if(phase==='rally'&&rally===null)rally=i/30;return !(phase==='door'||phase==='boss');}});
   ok(`③ ${z}: 길잡이가 장치를 세 번 치고 문까지 간다`,hits===3&&at!==null&&(phase==='door'||phase==='boss'),{hits,at:r1(at),rally:r1(rally),phase,secs:r1(n/30),I:N().inspect(),nav:A().inspect().stats});run('guide=false');}
  // ④ 회귀
- for(const z of ['ep1b06','last302','ep1a08']){await go(z);await step(1);ok(`④ ${z}: 장치를 놓지 않는다`,!dev().length&&N().inspect().zone===null,N().inspect());}
+ for(const z of ['village','last302','ep1a08']){await go(z);await step(1);ok(`④ ${z}: 장치를 놓지 않는다`,!dev().length&&N().inspect().zone===null,N().inspect());}
  {await go('kair05');await step(1);const a=dev().length;N().set({on:false});await step(.3);const b=dev().length,c=A().goal();N().set({on:true});await step(1);ok('④ 끄면 사라지고 다시 켜면 돌아온다',a===1&&b===0&&!c&&dev().length===1,[a,b,c]);await go('kair06');await step(.5);await go('kair05');await step(1);ok('④ 나갔다 와도 장치는 하나다',dev().length===1);}
  // ⑥ 그림: 엔진 drawProp 이 실제로 그림에 넘기는 값(경로·필터)이 치기 전과 푼 뒤에 다르다
  run('if(!window.__sp){window.__sp=[];const b=sprite;sprite=function(p,x,y,h,o){window.__sp.push([p,o&&o.filter]);return b.apply(this,arguments);};}');

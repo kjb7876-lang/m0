@@ -23,6 +23,8 @@ function legacyPixel(){
  if(api!==pixelApi||t!==pixelAt){pixelApi=api;pixelAt=t;usingPixel=api.inspect().mode==='pixel';}
  return usingPixel;
 }
+// R2322: 새 3D 몹이 겨누며 물러서거나 내디디면 그림자도 그 발을 따라간다(판정 자리는 그대로).
+function stepped(e){try{const d=window.__STORYWORLD_MOB3D_R1410__?.step?.(e.id);return d&&Number.isFinite(d.x)&&Number.isFinite(d.y)?d:null;}catch(err){fail(err);return null;}}
 function contactOnly(e,radius=18,opt){
  if(!prefs.contact||painted||!cur||e!==cur||!(e.hp>0)||e.spawnState!=='active'||NOT_MOB(e)||e.visualLiftPx>.5||opt?.lift>.02||floating(e,opt))return;
  if(typeof ctx!=='object'||!ctx||typeof ctx.ellipse!=='function'||typeof project!=='function'||!Number.isFinite(e.x)||!Number.isFinite(e.y)||!Number.isFinite(radius)||radius<=0)return;
@@ -30,7 +32,7 @@ function contactOnly(e,radius=18,opt){
  if(fade<=.01)return;
  try{
   if(legacyPixel())return;
-  const q=project(e.x,e.y);if(!Number.isFinite(q.x)||!Number.isFinite(q.y))return;
+  const d=stepped(e),q=project(e.x+(d?d.x:0),e.y+(d?d.y:0));if(!Number.isFinite(q.x)||!Number.isFinite(q.y))return;
   const z=typeof zoom==='number'&&Number.isFinite(zoom)&&zoom>0?zoom:1;
   const light=typeof settings==='object'&&settings?.lowFx||typeof coarsePointerQueryR63R2==='object'&&coarsePointerQueryR63R2?.matches;
   const rx=Math.min(radius*.40,22*z),ry=Math.max(.55*z,rx*(light ? .22 : .30)),alpha=(light ? .46 : .58)*fade;

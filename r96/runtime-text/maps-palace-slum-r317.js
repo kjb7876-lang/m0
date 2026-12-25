@@ -43,7 +43,10 @@ const solo=()=>{const s=window.__STORYWORLD_COOP_SIM_R62__;return !s?.mode||s.mo
 const eligible=r=>!!(r&&SPECS[r.id]&&r.layer==='STORY'&&!r.samongR103&&!r.samongR115&&!r.exploration?.samongR103&&solo());
 // Only this hook selects the floor/wall presentation. Preserve the exact original arrays/objects.
 const layouts=new WeakSet();
+/* R1740: 서사에 맞춰 바닥·벽·조형물을 새로 그린 지역이면 이 파일의 임시 바닥과 얼룩은 쉰다(컷신·음악은 그대로) */
+const redrawn=id=>{try{const S=window.__STORYWORLD_STORY_SET_R1740__;return !!(S?.prefs?.().on&&S.data?.look?.[id]);}catch(_){return false;}};
 function themeLayout(id,L){const s=SPECS[id];if(!s||!L||layouts.has(L)||!solo()||L.samongR103||L.samongR115)return L;
+ if(redrawn(id)){layouts.add(L);L.surface={...L.surface,art:{...L.surface?.art,r317Theme:id}};stats.layouts++;return L;}
  layouts.add(L);const art=L.surface?.art||{};
  L.surface={...L.surface,art:{...art,r317Theme:id,r118Tiles:{id,file:s.file,dir:s.dir,floor:s.floor},r81Palette:{...art.r81Palette,wall:s.wall,cap:s.wall}}};
  stats.layouts++;return L;}
@@ -89,7 +92,7 @@ function drawOwn(p){/* R1278: R81 이 나중에 입히는 물려받은 그림까
  if(typeof ctx?.scope==='function')ctx.scope({id:'prop:'+p.id,kind:'prop',x:p.x,y:p.y,bodyPath:p.path,alive:true},detailed);else detailed();}return true;}
 try{const P=window.__STORYWORLD_PERF_GROUPS_R266__;if(P?.registerPropRenderer)P.registerPropRenderer(drawOwn);
  else if(typeof drawProp==='function'){const b=drawProp;drawProp=function(p,...a){if(drawOwn(p))return;return b.call(this,p,...a);};}}catch(e){fail(e);}
-function decals(){if(typeof room==='undefined'||!eligible(room)||!room.r317Decals?.length)return;
+function decals(){if(typeof room==='undefined'||!eligible(room)||!room.r317Decals?.length||redrawn(room.id))return;
  const z=typeof zoom==='number'?zoom:1;for(const d of room.r317Decals){if(!visible(d.x,d.y)||!ensure(d.path))continue;const row=readyImage(d.path),im=row.image,q=project(d.x,d.y),w=d.height*z,h=w*(im.naturalHeight||im.height)/(im.naturalWidth||im.width);
  const paint=()=>{ctx.save();try{ctx.globalAlpha*=d.name==='syringe'?.85:.5;ctx.drawImage(im,q.x-w/2,q.y-h/2,w,h);}finally{ctx.restore();}};
  if(ctx.scope)ctx.scope({id:'r317:decal:'+d.name,kind:'ground',x:d.x,y:d.y,groundAligned:true,presentationOnly:true,alive:false,sourcePath:d.path},paint);else paint();}}

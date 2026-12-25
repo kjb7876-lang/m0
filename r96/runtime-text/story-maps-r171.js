@@ -297,7 +297,7 @@
  // R1740: 특별 진행 지역(NATIVE) 일곱 곳의 STORY 층은 병동 틀의 진행 자리를 지킨 제 지도를 쓴다(type·문·방 번호 그대로).
  const wards=new WeakMap();
  function wardFor(id,l,L){const P=window.__STORYWORLD_STORY_PLANS_R1740__;if(!prefs.on||!WIDE||!L||!NATIVE.has(id)||l!=='STORY'||!P?.ward||!P.wardIds.includes(id)||coop()!=='off'||window.__STORYWORLD_R81_EGO_BUILD__)return null;
-  if(L.wardR1740)return L;if(wards.has(L))return wards.get(L);let Q=null;try{Q=P.ward(id,L,geometry);if(Q)stats.built++;}catch(e){fail(e);Q=null;}wards.set(L,Q);return Q;}
+  if(L.wardR1740)return L;if(wards.has(L))return wards.get(L);let Q=null;try{Q=P.ward(id,L,geometry);if(Q){stats.built++;Q=window.__STORYWORLD_BOSS_ROOMS_R1741__?.shape(id,Q)||Q;/* R1743 보스방 윤곽 */}}catch(e){fail(e);Q=null;}wards.set(L,Q);return Q;}
  function installExploration(){const EX=window.__STORYWORLD_EXPLORATION__;if(!EX||EX.storyMapR171||typeof EX.layout!=='function')return!!EX?.storyMapR171;EX0=EX;
   const own={};for(const k of Object.keys(EX))own[k]=EX[k];
   // R1117: 사몽 에피소드 방(r103-samong 지도)은 지역 id(dist04 등)·DREAM 층을 쓰므로, R1098b 가 DREAM 도 R171 지도로 바꾼 뒤 그림은 새 지도·충돌은 에피소드 지도로 어긋났다 → 지금 방이 그 에피소드 방이면 건드리지 않는다.

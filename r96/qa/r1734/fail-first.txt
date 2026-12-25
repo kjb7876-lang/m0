@@ -1,0 +1,51 @@
+main e8cc78ea 코드(고치기 전)로 돌린 결과: FAILED 49 / 68
+FAIL murder03 같은 창: 불러온 직후에도 r1462-sn07 가 깨어 있음 (없음)
+FAIL murder03 같은 창: 체력이 이어짐 - (저장 55073/148846)
+FAIL murder03 같은 창: 자리가 이어짐
+FAIL murder03 같은 창: 싸움 상태가 이어짐 {"engaged":false,"stage":"active","active":"boss","phase":"boss"}
+FAIL murder03 같은 창: 1초 뒤에도 하나뿐이고 체력 그대로 (active 1.00)
+FAIL murder03 새 창: 불러온 직후에도 r1462-sn07 가 깨어 있음 (없음)
+FAIL murder03 새 창: 체력이 이어짐 - (저장 55073/148846)
+FAIL murder03 새 창: 자리가 이어짐
+FAIL murder03 새 창: 싸움 상태가 이어짐 {"engaged":false,"stage":"active","active":"boss","phase":"boss"}
+FAIL murder03 새 창: 1초 뒤에도 하나뿐이고 체력 그대로 (active 1.00)
+FAIL murder03 다른 기기: 쓰러뜨린 사념체가 되살아나지 않음 (r1462-sn07)
+FAIL ep1b01 같은 창: 불러온 직후에도 r1462-sn14 가 깨어 있음 (없음)
+FAIL ep1b01 같은 창: 체력이 이어짐 - (저장 24363/65846)
+FAIL ep1b01 같은 창: 자리가 이어짐
+FAIL ep1b01 같은 창: 싸움 상태가 이어짐 {"engaged":false,"stage":"active","active":"boss","phase":"boss"}
+FAIL ep1b01 같은 창: 1초 뒤에도 하나뿐이고 체력 그대로 (active 1.00)
+FAIL ep1b01 새 창: 불러온 직후에도 r1462-sn14 가 깨어 있음 (없음)
+FAIL ep1b01 새 창: 체력이 이어짐 - (저장 24363/65846)
+FAIL ep1b01 새 창: 자리가 이어짐
+FAIL ep1b01 새 창: 싸움 상태가 이어짐 {"engaged":false,"stage":"active","active":"boss","phase":"boss"}
+FAIL ep1b01 새 창: 1초 뒤에도 하나뿐이고 체력 그대로 (active 1.00)
+FAIL ep1b01 다른 기기: 쓰러뜨린 사념체가 되살아나지 않음 (r1462-sn14)
+FAIL kair02 같은 창: 불러온 직후에도 r1462-sn16 가 깨어 있음 (없음)
+FAIL kair02 같은 창: 체력이 이어짐 - (저장 47702/128926)
+FAIL kair02 같은 창: 자리가 이어짐
+FAIL kair02 같은 창: 싸움 상태가 이어짐 {"engaged":false,"stage":"active","active":"midboss","phase":null}
+FAIL kair02 같은 창: 1초 뒤에도 하나뿐이고 체력 그대로 (hidden 1.00)
+FAIL kair02 새 창: 불러온 직후에도 r1462-sn16 가 깨어 있음 (없음)
+FAIL kair02 새 창: 체력이 이어짐 - (저장 47702/128926)
+FAIL kair02 새 창: 자리가 이어짐
+FAIL kair02 새 창: 싸움 상태가 이어짐 {"engaged":false,"stage":"active","active":"midboss","phase":null}
+FAIL kair02 새 창: 1초 뒤에도 하나뿐이고 체력 그대로 (hidden 1.00)
+FAIL kair02 다른 기기: 쓰러뜨린 사념체가 되살아나지 않음 (kair-great-03,r1462-sn16)
+FAIL murder02 같은 창: 불러온 직후에도 r1462-sn17 가 깨어 있음 (없음)
+FAIL murder02 같은 창: 체력이 이어짐 - (저장 53844/145526)
+FAIL murder02 같은 창: 자리가 이어짐
+FAIL murder02 같은 창: 싸움 상태가 이어짐 {"engaged":false,"stage":"active","active":"boss","phase":"boss"}
+FAIL murder02 같은 창: 1초 뒤에도 하나뿐이고 체력 그대로 ()
+FAIL murder02 새 창: 불러온 직후에도 r1462-sn17 가 깨어 있음 (없음)
+FAIL murder02 새 창: 체력이 이어짐 - (저장 53844/145526)
+FAIL murder02 새 창: 자리가 이어짐
+FAIL murder02 새 창: 싸움 상태가 이어짐 {"engaged":false,"stage":"active","active":"boss","phase":"boss"}
+FAIL murder02 새 창: 1초 뒤에도 하나뿐이고 체력 그대로 ()
+FAIL murder02 새 창: 먼저 쓰러뜨린 r1462-sn05 는 다시 안 나옴
+FAIL murder02 새 창: 쓰러뜨리면 사념체가 더 안 나옴
+FAIL murder02 새 창: 출구 단계로 넘어감 boss
+FAIL murder02 다른 기기: 쓰러뜨린 사념체가 되살아나지 않음 (r1462-sn05)
+FAIL murder02 새 창: 숨은 둘째 사념체가 그대로 ["r1462-sn05hidden"]
+FAIL murder02 새 창: 보스방에 들어서면 불려 나옴
+FAILED 49 / 68

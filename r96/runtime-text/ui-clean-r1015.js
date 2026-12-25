@@ -31,7 +31,7 @@ body.r1015On{--r1015-bg:rgba(17,15,19,.94);--r1015-line:rgba(217,180,106,.22);--
 body.r1015On #panel{border-radius:16px!important;border:1px solid var(--r1015-line)!important;outline:none!important;box-shadow:0 18px 60px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.04)!important}
 body.r1015On #panel:not(.r1015TitlePanel){background:var(--r1015-bg)!important}
 body.r1015On #panel.r1015TitlePanel{background:linear-gradient(160deg,rgba(24,20,24,.82),rgba(12,11,14,.76))!important}
-body.r1015On #panel::before,body.r1015On #panel::after{display:none!important}
+body.r1015On #panel::before,body.r1015On #panel:not(:where(.r2293P))::after{display:none!important}
 body.r1015On #panel button{border-radius:10px;transition:background .15s,border-color .15s,transform .1s}
 body.r1015On #panel button:not(:disabled):hover{border-color:var(--r1015-line2)}
 body.r1015On #panel button:not(:disabled):active{transform:translateY(1px)}

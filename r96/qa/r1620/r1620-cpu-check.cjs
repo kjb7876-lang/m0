@@ -23,7 +23,8 @@ const yml=rd(path.join(ROOT,'.github/workflows/pages.yml'));ok('CI 가 두 검�
 // ---- ② 자료 ----------------------------------------------------------------------------------
 const W=world(),E0=engine(),D=E0.sb.__STORYWORLD_SAMONG_SET_DATA_R1620__,A=E0.A,ids=Object.keys(D.zone);
 ok('구역 id 는 모두 실제 사몽 구역',ids.length>0&&ids.every(id=>W.zones.has(id)),ids.filter(id=>!W.zones.has(id)));
-ok('맘몬 지역(RB, ep1b06 그림)은 건드리지 않는다',!ids.some(id=>/-RB-/.test(id)));
+// 사용자가 2026-12-24 12:32Z 에 '맘몬맵등 손대지말라고한명령'을 풀었다(그 전에는 '사몽역행 맘몬 구역을 건드리지 않는다'를 검사했다). 본편 맘몬 지역(ep1b06)은 다른 작업이라 이 자료가 그대로 둔다
+ok('사몽역행 맘몬 구역(RB)은 아홉 곳 모두 제 그림을 갖고, 본편 맘몬 지역(ep1b06)은 이 자료가 건드리지 않는다',ids.filter(id=>/-RB-/.test(id)).length===9&&[...W.zones.keys()].filter(id=>/-RB-/.test(id)).every(id=>D.zone[id]&&D.look[id])&&!ids.concat(Object.keys(D.look)).some(id=>/^ep1b06/.test(id)),ids.filter(id=>/-RB-|^ep1b06/.test(id)));
 const size={};for(const[k,a]of Object.entries(D.atlas)){const s=webp(path.join(RT,a[0]));size[k]=s;ok('묶음 그림 '+k+': 파일·크기·목록 해시',s&&s[0]===a[1]&&s[1]===a[2]&&a[3]>=1&&s[0]<=2048&&s[1]<=2048&&man.get(a[0])===sha(fs.readFileSync(path.join(RT,a[0]))),{a,s});}
 {const w=[];for(const[k,a]of Object.entries(D.art)){const s=size[a[0]];if(!s||a[1]<0||a[2]<0||a[1]+a[3]>s[0]||a[2]+a[4]>s[1]||a[3]<4||a[4]<4)w.push(k+' 자리');else if(!(a[5]>=-a[3]&&a[5]<=2*a[3]&&a[6]>0&&a[6]<=a[4]+1))w.push(k+' 기준점');}
  ok('조형물 그림 자리가 묶음 안, 기준점이 그림 바닥 근처',!w.length,w);

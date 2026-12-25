@@ -1,6 +1,6 @@
 // R1672 지역마다 다른 적의 접근 방식 — 진짜 게임(빌드된 site)을 Node 안에서 켜서 도는 검사. 그림·GPU·손맛 검증은 아니다.
 //  · 정상 입장(777 지역 이동)으로 들어가 대형이 실제 지도에서 서는지, 다가가면 깨어나 때리는지, 뒤에서 나타나는지, 집결이 그 지역 모양인지 본다.
-//  · 회귀: 분대가 흩어지지 않는다(R170), 끄면 R373 분대 그대로, 맘몬의 금고(표에 없음)는 손대지 않는다.
+//  · 회귀: 분대가 흩어지지 않는다(R170), 끄면 R373 분대 그대로, 표에 없는 마을은 손대지 않는다.
 const {openGame,hyp}=require('./real-engine.cjs');
 const checks=[],ok=(n,p,d)=>{checks.push({n,p:!!p});console.log((p?'PASS ':'FAIL ')+n+(p||d===undefined?'':' '+JSON.stringify(d).slice(0,500)));};
 (async()=>{
@@ -13,7 +13,7 @@ const checks=[],ok=(n,p,d)=>{checks.push({n,p:!!p});console.log((p?'PASS ':'FAIL
  const SIGN={ring:q=>q.ab.filter(p=>Math.hypot(p.a,p.b)>1.9).length>=5&&!q.ab.some(p=>p.a<-1.2&&Math.abs(p.b)<.9),noose:q=>q.ab.filter(p=>Math.hypot(p.a,p.b)>3).length>=5,pincer:q=>q.ab.filter(p=>p.b<-1).length>=2&&q.ab.filter(p=>p.b>1).length>=2&&!q.ab.some(p=>Math.abs(p.b)<.4),front:q=>span(q.ab,'b')>=2.4&&span(q.ab,'b')>span(q.ab,'a')*1.6,rear:q=>q.l.filter(e=>e.spawnState==='hidden').length===3,
   file:q=>span(q.ab,'a')>=4.2&&span(q.ab,'b')<=1.3,ahead:q=>span(q.ab,'a')<=2.4&&span(q.ab,'b')<=3.4,wind:q=>q.ab.every(p=>p.b>.8)||q.ab.every(p=>p.b<-.8),swirl:q=>q.ab.filter(p=>Math.hypot(p.a,p.b)>1.8).length>=5&&q.ab.some(p=>p.a<-1.2),guard:q=>Math.max(...q.ab.map(p=>p.a))-Math.min(...q.ab.map(p=>p.a))>=3,near:q=>q.ab.every(p=>Math.hypot(p.a,p.b)<=3.2),late:q=>q.ab.every(p=>Math.hypot(p.a,p.b)<=3.2)};
  // ① 대형이 진짜 지도에 선다
- const plan=[['dist01','ring'],['kair07','noose'],['dist03','pincer'],['dist05','front'],['murder02','rear'],['cult02','file'],['ep1b09','ahead'],['kair01','wind'],['murder03','swirl'],['kair04','guard'],['cult01','near']];const seen={};
+ const plan=[['dist01','ring'],['kair07','noose'],['ep1b06','noose'],['dist03','pincer'],['dist05','front'],['murder02','rear'],['cult02','file'],['ep1b09','ahead'],['kair01','wind'],['murder03','swirl'],['kair04','guard'],['cult01','near']];const seen={};
  for(const [z,form] of plan){const got=await go(z);await step(.6);const q=squads().filter(q=>q.l.length>=4);const hit=q.filter(q=>q.form===form&&SIGN[form](q));seen[z]=q.length;
   ok(`① ${z}: 분대가 '${form}' 모양으로 선다`,got===z&&q.length>=3&&q.every(s=>s.placed)&&hit.length>=Math.ceil(q.length/2),{got,squads:q.map(s=>[s.form,+s.half.toFixed(1),s.ab.map(p=>[+p.a.toFixed(1),+p.b.toFixed(1)].join(','))]).slice(0,4)});
   const bad=q.flatMap(s=>s.l).filter(e=>!free(e.x,e.y,.27)||!reach(e));ok(`① ${z}: 모두 빈 바닥이고 입구에서 걸어갈 수 있다`,!bad.length,bad.map(e=>[e.name,+e.x.toFixed(1),+e.y.toFixed(1)]));
@@ -24,8 +24,10 @@ const checks=[],ok=(n,p,d)=>{checks.push({n,p:!!p});console.log((p?'PASS ':'FAIL
  h.context.__hk=1e-6;run('(()=>{const b=hitEnemy;hitEnemy=function(e,a,...r){return b.call(this,e,(+a||0)*__hk,...r);};})()');/* 777 영웅은 한 방에 다 쓰러뜨리므로, 때리는지 볼 때만 영웅 피해를 거의 0 으로 */
  for(const z of ['dist01','kair07','cult02','u204','kair02']){await go(z);await step(.6);const q=squads().filter(q=>q.l.length>=4).sort((a,b)=>hyp(a,run('room.exploration.entry'))-hyp(b,run('room.exploration.entry')))[0];const b=q.l.map(e=>[e.x,e.y]);
   await step(1);const still=q.l.every((e,i)=>Math.hypot(e.x-b[i][0],e.y-b[i][1])<.35);
-  await warp(q.x,q.y);let starts=0;const lastA=new Set();await step(9,()=>{for(const e of q.l){if(e.hp>0)e.hp=e.maxHp;}for(const e of q.l){const on=!!(e.attack||e.rangedWindup>0||e.r1210?.mode);if(on&&!lastA.has(e)){starts++;lastA.add(e);}else if(!on)lastA.delete(e);}});
-  const awake=T().inspect().squads.find(s=>s.id===q.id)?.awake,moved=q.l.filter((e,i)=>e.hp<=0||Math.hypot(e.x-b[i][0],e.y-b[i][1])>.4||Math.hypot(e.x-q.x,e.y-q.y)<=1.7).length;ok(`② ${z}: 깨기 전엔 제자리, 다가가면 모두 나서서 9초 안에 여섯 번 넘게 공격을 시작한다`,still&&awake===true&&moved>=q.l.length-1&&starts>=6,{still,awake,moved,starts});}
+  for(let i=0;i<450&&run('window.__STORYWORLD_DANCES_R74__?.moving?.(player)===true');i++)await step(1/30);/* 군무가 도는 동안 옮기면 끝날 때 제자리로 되돌려 놓는다 → 먼저 끝나기를 기다린다 */
+  await warp(q.x,q.y);let starts=0;const lastA=new Set(),hit=q.l.map(()=>false),own=q.l.map(()=>0);let at=q.l.map(e=>[e.x,e.y]);/* 나섰다 = 스스로 공격을 시작했거나 제 발로 0.4칸 넘게 걸었다. 영웅에게 맞아 밀려난 거리는 세지 않는다(사용자 2026-12-24 카드 '고치기': 밀려난 거리가 섞여 운에 따라 결과가 바뀌었다) */
+  await step(9,()=>{for(const e of q.l){if(e.hp>0)e.hp=e.maxHp;}q.l.forEach((e,i)=>{const on=!!(e.attack||e.rangedWindup>0||e.r1210?.mode);if(on){hit[i]=true;if(!lastA.has(e)){starts++;lastA.add(e);}}else lastA.delete(e);if(e.moving&&!(e.hitTimer>0))own[i]+=Math.hypot(e.x-at[i][0],e.y-at[i][1]);at[i]=[e.x,e.y];});});
+  const awake=T().inspect().squads.find(s=>s.id===q.id)?.awake,out=q.l.filter((e,i)=>hit[i]||own[i]>.4).length;ok(`② ${z}: 깨기 전엔 제자리, 다가가면 모두 나서서 9초 안에 여섯 번 넘게 공격을 시작한다`,still&&awake===true&&out===q.l.length&&starts>=6,{still,awake,out,of:q.l.length,starts,hit,own:own.map(v=>+v.toFixed(2))});}
  h.context.__hk=1;
  // ③ 뒤에서 나타남
  {await go('murder02');await step(.6);const q=squads().filter(q=>q.form==='rear'&&q.l.filter(e=>e.spawnState==='hidden').length===3)[0];if(!q)ok('③ 숨은 셋이 있는 분대',false);else{const p={x:q.x-q.tx*3.6,y:q.y-q.ty*3.6},w=free(p.x,p.y)?p:q;const hid=q.l.filter(e=>e.spawnState==='hidden');await warp(w.x,w.y);const t0=run('time');await step(.2);const H=hero();
@@ -42,7 +44,7 @@ const checks=[],ok=(n,p,d)=>{checks.push({n,p:!!p});console.log((p?'PASS ':'FAIL
   let done=false;await step(40,i=>{if(i%6===0)run("room.enemies.forEach(e=>{if(e.hp>0&&!e.boss&&!e.midboss&&e.spawnState==='active'&&!(time<e.graceUntil)){e.hp=0;killEnemy(e);}})");done=run("__STORYWORLD_WORLD_COMBAT_R78__.state(room)?.phase")==='door';return !done;});ok(`④ ${z}: 적을 다 쓰러뜨리면 문 단계로 넘어간다`,done,run('room.enemies').filter(e=>e.hp>0&&!e.boss).map(e=>[e.name,e.spawnState]).slice(0,6));}
 
  // ⑤ 회귀: 손대지 않는 곳과 끈 상태
- {await go('ep1b06');await step(.6);const I=T().inspect();ok('⑤ 맘몬의 금고(표에 없는 지역)는 손대지 않는다',I.zone===null&&!I.squads.length,I.zone);}
+ {await go('village');await step(.6);const I=T().inspect();ok('⑤ 마을(표에 없는 지역)은 손대지 않는다',I.zone===null&&!I.squads.length,I.zone);}
  {T().set({on:false});await go('ep1b04');await step(.6);const by=new Map();for(const e of run('room.enemies'))if(e.squadR373&&e.hp>0&&!e.r446Pillar){if(!by.has(e.squadR373))by.set(e.squadR373,[]);by.get(e.squadR373).push(e);}const wide=[...by.values()].filter(l=>l.length>=4).map(l=>{const c={x:l.reduce((s,e)=>s+e.x,0)/l.length,y:l.reduce((s,e)=>s+e.y,0)/l.length};return Math.max(...l.map(e=>hyp(e,c)));});
   ok('⑤ 끄면 R373 분대가 뭉친 그대로다(여섯이 4.2칸 안, 흩어지지 않음)',wide.length>=3&&wide.every(v=>v<=4.2)&&!T().inspect().squads.length,wide.map(v=>+v.toFixed(1)));T().set({on:true});}
  const I=T().inspect();ok('⑥ 도는 동안 모듈 오류 0',I.stats.errors===0,I.lastError);

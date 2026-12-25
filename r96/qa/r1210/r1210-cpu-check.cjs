@@ -125,4 +125,12 @@ for(const [name,kind] of [['프리즘 저격병','laser'],['펄스 척후병','s
  ok(!e.r1210?.mode&&S.calls.base===1,'끄면 원래대로(겨누기 없음, 엔진 탄)');ok(JSON.parse(S.sb.localStorage.store['storyworld.r1210.dys']).on===false,'끄기 저장');}
 {// 멈춤(모달·로딩) 동안 진행 안 함, 오류 0
  const S=sandbox();S.sb.modal=true;const e=mob('프리즘 저격병');S.sb.room.enemies.push(e);step(S,4);ok(!e.r1210?.mode,'창 열림 동안 안 함');ok(S.A.inspect().stats.errors===0,'오류 0',S.A.inspect());}
+{// 회귀(2026-12-25 묶음156, RB-4 엉킴 장치 검사에서 발견): 겨누는 동안 다른 힘에 멀리 옮겨진 몹이 겨누기 시작한 옛 자리로 순간이동하지 않는다
+ const aim=(o={})=>{const S=sandbox(),e=mob('프리즘 저격병',o);S.sb.room.enemies.push(e);for(let i=0;i<400&&e.r1210?.mode!=='windup';i++)step(S,1/30);ok(e.r1210?.mode==='windup','옮김 검사 준비: 겨누는 중'+(o.boss?'(보스)':''));return{S,e,x:e.x,y:e.y};};
+ for(const d of [.3,.95]){const {S,e,x,y}=aim();e.x+=d;step(S,1/30);ok(e.x===x&&e.y===y&&e.r1210.mode==='windup','가볍게 밀린 '+d+'칸은 예전처럼 제자리에서 계속 겨눈다',[e.x,x]);}
+ {const {S,e,x}=aim();e.y+=1.05;const y=e.y;step(S,1/30);ok(e.x===x&&e.y===y,'1칸 넘게 옮겨지면(1.05칸) 옮겨진 자리에 남는다',[e.x,e.y,y]);}
+ {const {S,e}=aim(),c=S.A.inspect().stats.cancels;e.x=10;e.y=15.5;step(S,1/30);ok(e.x===10&&e.y===15.5,'9칸이든 5칸이든 옮겨진 자리에 남는다',[e.x,e.y]);ok(S.A.inspect().stats.cancels===c+1&&S.calls.hurt.length===0,'옛 자리에서 겨누던 공격은 그만둔다',[S.A.inspect().stats.cancels,c]);
+  let again=null;for(let i=0;i<60&&!again;i++){step(S,1/30);if(e.r1210.mode==='windup')again={x:e.r1210.hx,y:e.r1210.hy,a:e.r1210.aim.a};}ok(again&&Math.hypot(again.x-10,again.y-15.5)<1&&Math.abs(again.a+Math.PI/2)<.2,'새 자리에서 영웅 쪽으로 다시 겨눈다',again);
+  step(S,2.6);ok(S.calls.hurt.length>=1,'다시 겨눈 공격은 제대로 나간다',S.calls.hurt);}
+}
 console.log(`\nR1210 CPU ${n} 통과`);

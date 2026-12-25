@@ -1,0 +1,10 @@
+FAIL 붓 궤적 베기 여섯 번에 한 번씩, 칼이 닿은 그 장면이나 바로 다음 장면부터 붓 궤적이 나옴(60fps) [늦음 초] [0,[null,null,null,null,null,null]]
+FAIL 붓 궤적 붓 자국의 시작·끝·가운데가 진짜 칼끝 길 위에 있음(60fps, 화소) [null,null,null,null,null,null]
+FAIL 붓 궤적 벤 길이만큼 큼직함(60fps, 화소) [null,null,null,null,null,null]
+FAIL 붓 궤적 휜 베기에는 흰 깃 반월도 함께, 곧은 찌르기에는 붓 자국만(60fps) [null,null,null,null,null,null]
+FAIL 붓 궤적 베기 여섯 번에 한 번씩, 칼이 닿은 그 장면이나 바로 다음 장면부터 붓 궤적이 나옴(24fps) [늦음 초] [0,[null,null,null,null,null,null]]
+FAIL 붓 궤적 붓 자국의 시작·끝·가운데가 진짜 칼끝 길 위에 있음(24fps, 화소) [null,null,null,null,null,null]
+FAIL 붓 궤적 벤 길이만큼 큼직함(24fps, 화소) [null,null,null,null,null,null]
+FAIL 붓 궤적 휜 베기에는 흰 깃 반월도 함께, 곧은 찌르기에는 붓 자국만(24fps) [null,null,null,null,null,null]
+FAIL 붓 궤적 닿는 순간 멈칫해도 한 번만, .34초 안에 사라짐 0
+{"n":108,"fail":9}

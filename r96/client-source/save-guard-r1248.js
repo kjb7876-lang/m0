@@ -19,9 +19,14 @@
  const seen=new Map();          // 슬롯 → 이 창이 마지막으로 불러오거나 쓴 저장 문자열
  const noticed=new Map();       // 슬롯 → 안내를 띄운 충돌 상태(같은 충돌에 안내를 거듭 띄우지 않음)
  let candidate=null;            // 불러오기 거래 중 읽은 슬롯 문자열(성공해 포인터를 쓸 때 seen 으로 확정)
- const stats={conflicts:0,blockedRestores:0,adopted:0,lastError:null};
+ const stats={conflicts:0,blockedRestores:0,adopted:0,failedSaves:0,lastError:null};
  const state=()=>G(()=>S.inspect(),{});
  const say=m=>{try{if(typeof toast==='function')toast(m,5);}catch(_){}};
+
+ // ③ R2161: 저장 공간이 모자라 자동 저장이 실패하면 콘솔 기록만 남고 화면에는 아무 안내가 없어, 창을 닫은 뒤에야 진행이 사라진 것을 알았다.
+ //    첫 실패에 바로, 이어지면 3분마다 알리고 다시 되면 되었다고 알린다. 오류는 그대로 위로 던진다(엔진이 실패로 안다).
+ let failedAt=null;const clock=()=>G(()=>performance.now(),0);
+ function lost(){stats.failedSaves++;const t=clock();if(failedAt!==null&&t-failedAt<180000)return;failedAt=t;say('자동 저장이 되지 않습니다(브라우저 저장 공간 부족). 메뉴의 저장 파일 내보내기로 진행을 보관하세요.');}
 
  // ② 같은 슬롯 쓰기 감시(엔진 saveGame·R73 입장 체크포인트·이관·새 여정 모두 이 길로 쓴다)
  SP.setItem=function(k,v){
@@ -42,7 +47,8 @@
    if(noticed.get(n)!==stored){noticed.set(n,stored);say(msg);}
    throw Error(msg);
   }
-  const out=set.apply(this,arguments);
+  let out;try{out=set.apply(this,arguments);}catch(e){lost();throw e;}
+  if(failedAt!==null){failedAt=null;say('자동 저장이 다시 됩니다.');}
   // 남이 쓴 내용을 그대로 되쓰는 경우(실패 복구가 prior 를 되돌림)는 이 창이 그 진행을 가진 게 아니므로 seen 을 올리지 않는다(#890 P1)
   if(stored===null||mine===undefined||stored===mine)seen.set(n,text);
   return out;

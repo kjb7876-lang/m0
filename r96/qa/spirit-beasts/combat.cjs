@@ -143,7 +143,7 @@ for(const [id,asset] of Object.entries(names)){
 {
   // The two charging finishers strike each body behind the target once, for the same share.
   for(const hero of ['hwando','lauren']){
-    const s=fixture(hero),e=s.foe(5,0,{hp:1e4});s.hit(e);s.run(5.3);const c=s.api.visuals().find(v=>v.phase==='companion');
+    const s=fixture(hero),e=s.foe(5,0,{hp:1e4});s.hit(e);s.run(5.2);const c=s.api.visuals().find(v=>v.phase==='companion');
     // Put a bystander well behind the target, seen from the beast.
     const a=Math.atan2(-c.y,5-c.x),b=s.foe(5+Math.cos(a)*(hero==='hwando'?2.2:3.9),Math.sin(a)*(hero==='hwando'?2.2:3.9),{hp:1e4});
     s.run(1.8);const rows=s.damage.filter(r=>r.e===b);
@@ -236,5 +236,22 @@ for(const [id,asset] of Object.entries(names)){
  for(const [at,n] of [[.85,1],[2.4,2],[3.95,3]]){while(s.api.inspect().launches<n)s.tick();assert(Math.abs(s.g.time-10-at)<.051);}
  s.run(3.2);assert(Math.abs(s.p.hp-62.5)<1e-8);
  assert(Math.abs(s.damage.reduce((a,r)=>a+r.applied,0)-121)<1e-8);
+}
+{
+ // R1811b: the slow and the heal are shown with the game's own status icon, number and sigil, only when they happen.
+ const s=fixture('seoha'),e=s.foe(3,0,{hp:1e4}),marks=[];
+ s.g.__STORYWORLD_DOTS_STATUS_R1153__={mark:(...row)=>{marks.push(row);return true;}};
+ s.hit(e);s.run(7);assert.equal(marks.length,4);assert(marks.every(([who,key])=>who===e&&key==='warp'));
+ assert.deepEqual(marks.map(row=>row[2]),[.85,.85,.85,2]);
+}
+{
+ const s=fixture('michaela'),e=s.foe(3,0,{hp:1e5}),texts=[],art=[];
+ Object.assign(s.g,{attackPower:()=>1000,maxHP:()=>1000,VFX:{heal:'heal.webp'},floatText:(...row)=>texts.push(row),fx:(...row)=>art.push(row)});
+ s.p.hp=600;s.hit(e);s.run(7);
+ assert.deepEqual(texts.map(row=>row[0]),['+5','+5','+5','+10']);assert.equal(s.p.hp,625);
+ assert.equal(art.length,1);assert.equal(art[0][3].asset,'heal.webp');
+ const full=fixture('michaela'),foe=full.foe(3,0,{hp:1e5}),none=[];
+ Object.assign(full.g,{VFX:{heal:'heal.webp'},floatText:()=>none.push(1),fx:()=>none.push(1)});
+ full.p.hp=100;full.hit(foe);full.run(7);assert.equal(none.length,0,'no healing mark at full health');
 }
 console.log('PASS 10 canonical heroes/forms, 40 unlock boundaries, arrival, blink, flanks, finisher, contact, area, native kill path, deduplication, cooldown, recursion and cleanup');

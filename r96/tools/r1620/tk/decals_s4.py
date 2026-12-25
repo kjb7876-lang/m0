@@ -112,7 +112,7 @@ def patroncarpet(W=9,H=7,name='patroncarpet',seed=54):
     lay(np.clip((.62-e)/.014,0,1),D_);lay(b(.62,.030),G);lay(b(.20,.022),G);s=((x+y)*1.6)%1;lay(np.clip((.62-e)/.014,0,1)*np.clip((e-.22)/.014,0,1)*np.clip((.12-np.abs(s-.5))/.03,0,1)*(np.abs(e-.41)<.09),np.array((112,44,40),'f4'))
     q=np.maximum(np.abs(x-W/2)/1.0,np.abs(y-H/2)/1.0)
     for i in range(5): lay(np.clip((.022-np.abs(q-(.40+.34*i)))/.012,0,1),G*(1-.12*i))
-    lay(np.clip((.40-q)/.014,0,1),D_);p=np.abs(x-W/2)+np.abs(y-H/2);lay(np.clip((.026-np.abs(p-2.9))/.012,0,1),G*.8);rgb*=(.80+.22*n+.16*n2)[...,None];f=np.clip((e-.0)/.05,0,1);save(rgb,f*.98,name)
+    lay(np.clip((.40-q)/.014,0,1),D_);rgb*=(.80+.22*n+.16*n2)[...,None];f=np.clip((e-.0)/.05,0,1);save(rgb,f*.98,name)
 ALL4=[lotpuddle,tapefall,redthread,paintspots,floorhole,runsteps,sawdust,rainturn,dotlines,knockring,burnphotos,chairring,receiptcut,patroncarpet]
 if __name__=='__main__':
     want=sys.argv[1:]

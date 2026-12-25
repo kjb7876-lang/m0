@@ -220,11 +220,13 @@ function face(n){const s=n.sprite,box='width:148px;height:148px;display:flex;jus
  if(s.dots){const k=148/(s.vis*.62),top=s.py-s.vis;/* 머리부터 몸 62% 를 창에 */return '<div style="'+box+'"><div style="width:'+Math.round(s.w*k)+'px;height:148px;flex:none;background-image:url(./'+s.path+');background-repeat:no-repeat;background-size:'+Math.round(s.sheetW*k)+'px '+Math.round(s.sheetH*k)+'px;background-position:0 '+(-Math.round((top-6)*k))+'px"></div></div>';}
  const k=148/s.h,bw=Math.round(s.w*k),bg='background-image:url(./'+s.path+');background-repeat:no-repeat;background-size:'+Math.round(s.sheetW*k)+'px '+Math.round(s.sheetH*k)+'px;background-position:'+(-Math.round((s.x||0)*k))+'px '+(-Math.round((s.y||0)*k))+'px'+(s.shade?';filter:grayscale(1) brightness(1.5) contrast(.62) blur(1.1px);opacity:.78':'');
  return '<div style="'+box+'"><div style="width:'+bw+'px;height:148px;'+bg+'"></div></div>';}
+/* R2121: 정본 인용은 15세 순화(R1054·R2121)를 거친 글로 보여 준다 — 표의 글은 정본 그대로 둔다 */
+const soft=t=>{try{return window.__STORYWORLD_AGE15_TEXT_R1054__?.fix?.(t)??t;}catch(_){return t;}};
 function offer(r){const d=defOf(r);stats.offers++;if(autoRun()){stats.auto++;return take(r);}
  const esc=typeof escapeHTML==='function'?escapeHTML:s=>String(s);
  openPanel('<h2>'+esc(d.npc.name)+'</h2><p>'+esc(d.npc.sub)+'</p><div class="questR840" style="display:flex;gap:16px;align-items:center;justify-content:flex-start;flex-wrap:wrap;margin:10px 0 14px">'
   +face(d.npc)
-  +'<div style="max-width:360px;text-align:left"><p style="margin:0 0 8px">'+esc(d.npc.body)+'</p><p style="margin:0 0 8px;opacity:.72;font-size:.92em">'+esc(d.npc.lore)+'</p><p style="margin:0;color:#f1cf9a;font-size:.92em">곁일 · '+esc(d.quest.hud)+' → 단서</p></div></div>'
+  +'<div style="max-width:360px;text-align:left"><p style="margin:0 0 8px">'+esc(d.npc.body)+'</p><p style="margin:0 0 8px;opacity:.72;font-size:.92em">'+esc(soft(d.npc.lore))+'</p><p style="margin:0;color:#f1cf9a;font-size:.92em">곁일 · '+esc(d.quest.hud)+' → 단서</p></div></div>'
   +'<div class="actions"><button id="questTakeR840">'+esc(d.quest.take)+'</button><button id="questWaitR840">나중에</button></div>');
  button('questTakeR840',()=>{const now=here();if(now===r&&visible(r)&&stOf(r)==='new')take(r);else closePanel(true);});button('questWaitR840',()=>closePanel(true));return true;}
 /* R1035: 남은 조형물의 방향(영웅 기준 화면 왼쪽/오른쪽) */
@@ -254,7 +256,7 @@ const ambOf=(r,p)=>(defOf(r)?.also||[]).find(a=>a.kind===p?.r840Amb)||null;
 function look(r,a){/* 곁에 선 인물: 장면 묘사 + 정본 한 줄만. 퀘스트·진행과 무관 */if(autoRun())return true;const esc=typeof escapeHTML==='function'?escapeHTML:s=>String(s);stats.looks=(stats.looks||0)+1;
  openPanel('<h2>'+esc(a.name)+'</h2><p>'+esc(a.sub)+'</p><div class="questR840" style="display:flex;gap:16px;align-items:center;justify-content:flex-start;flex-wrap:wrap;margin:10px 0 14px">'
   +face(a)
-  +'<div style="max-width:360px;text-align:left"><p style="margin:0 0 8px">'+esc(a.body)+'</p><p style="margin:0;opacity:.72;font-size:.92em">'+esc(a.lore)+'</p></div></div>'
+  +'<div style="max-width:360px;text-align:left"><p style="margin:0 0 8px">'+esc(a.body)+'</p><p style="margin:0;opacity:.72;font-size:.92em">'+esc(soft(a.lore))+'</p></div></div>'
   +'<div class="actions"><button id="questLookR840">닫기</button></div>');button('questLookR840',()=>closePanel(true));return true;}
 function tryUse(){const r=here();if(!visible(r))return false;const st=stOf(r),d=defOf(r),p=npc(r);
  {const ap=(r.props||[]).filter(q=>q&&q.r840Amb).sort((a,b)=>dist(player,a)-dist(player,b))[0];if(ap&&dist(player,ap)<=REACH&&!(p&&st==='new'&&dist(player,p)<=dist(player,ap))){const a=ambOf(r,ap);if(a)return look(r,a);}}

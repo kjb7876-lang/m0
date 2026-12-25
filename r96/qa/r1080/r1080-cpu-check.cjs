@@ -60,7 +60,7 @@ const svgOf=root=>root.children.find(c=>c.tagName==='svg');
  ok('R880 exports its stage for the video stand-in and keeps its API',typeof g.A.stage==='function'&&['play','skip','seek','add','zones','scene','inspect','set','kit'].every(k=>k in g.A));
  const cl=V?V.clips():[];ok('seven clips registered, one per cinematic video',JSON.stringify(cl.map(c=>c.id).sort())===JSON.stringify(CLIPS.map(c=>c[0]).sort()),cl.map(c=>c.id));
  for(const [id,root,src,D] of CLIPS){const c=cl.find(x=>x.id===id)||{};ok(`clip ${id}: length matches the video (${D}s) and root ${root}`,Math.abs(c.D-D)<=0.06&&c.root===root&&src.includes(c.match),c);}
- ok('zone cutscene list is untouched (video scenes are not zone scenes)',g.A.zones().length===54&&!g.A.zones().some(z=>CLIPS.some(c=>c[0]===z)),g.A.zones().length);
+ ok('zone cutscene list is untouched (video scenes are not zone scenes)',g.A.zones().length===56&&!g.A.zones().some(z=>CLIPS.some(c=>c[0]===z)),g.A.zones().length);
  ok('default on, nothing active',V.inspect().on===true&&V.inspect().active.length===0&&I.inspect().on===true);
  ok('revisions',/^R1080-/.test(V.revision)&&/^R1081-/.test(I.revision));}
 // 2) 영상 루트가 뜨면 그 위에 선 그림을 얹고, 영상은 지우지 않는다(시계·소리로 계속 쓴다)
@@ -136,7 +136,7 @@ for(const [id,rootId,src,D] of CLIPS){const g=world({store:{'storyworld.r1081.li
    const sty=x.attrs.style||'';if(/mix-blend-mode:\s*screen/.test(sty))badF=badF||['blend',sty];});
   if(badF){worst=[z,...badF];break;}if(!root.classList.contains('r1081')){worst=[z,'class'];break;}
   A.skip();g.timers.splice(0).forEach(t=>t[1]());}
- ok('every zone cutscene: dark ink on light paper, dark masses to wash, light lines darkened, glow not screen-blended',!worst&&cnt===54,worst||cnt);
+ ok('every zone cutscene: dark ink on light paper, dark masses to wash, light lines darkened, glow not screen-blended',!worst&&cnt===56,worst||cnt);
  ok('no NaN/Infinity written while dressing',bad(g.dom).length===0,bad(g.dom).slice(0,3));ok('no error while dressing',!I.inspect().lastError,I.inspect().lastError);}
 {const g=world(),V=g.V,I=g.I;const {root,v}=g.videoRoot('r372v','assets/r372/root-gate.mp4');V.scan();v.currentTime=5;g.raf();const svg=svgOf(root);
  ok('video stand-in is dressed in ink too',rgbLum(svg.style.color)<0.2&&rgbLum(svg.style['--paper'])>0.62&&root.classList.contains('r1081'),[svg.style.color,svg.style['--paper']]);

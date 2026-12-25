@@ -35,7 +35,7 @@ await p.evaluate(async()=>{try{window.__STORYWORLD_GUNNER_ARMS_R561__.set({chain
  setInterval(()=>{const r=three();if(!r?.scene)return;const cur=r.scene.onBeforeRender;if(cur&&cur.__t1350)return;const w=function(...a){const o=cur?.apply(this,a);grab(r);return o;};w.__t1350=true;r.scene.onBeforeRender=w;},100);
  // 광선 그림 = 시트 기준점(0,64)을 원점으로 옮긴 drawImage, 2D 몸 그림 = R991 칸 명령
  const hookC=c=>{if(!c||c.__t1350)return;c.__t1350=true;const di=c.drawImage;c.drawImage=function(im,...a){try{if(W.on&&a.length>=8&&((a[3]===128&&a[5]===-64)||(a[3]===424&&a[5]===-212&&a[2]>=128))&&a[4]===0&&(im?.width===3072||/gunner-q-beam/.test(String(im?.src||'')))){const m=c.getTransform?.();if(m){const q=project(player.x,player.y);W.beam.push({t:time,x:m.e-q.x,y:m.f-q.y,scr:Math.atan2(m.b,m.a)});}}
-   if(W.on&&a.length>=8&&a[2]===256&&a[3]===256&&a[4]===-35&&a[5]===-139&&a[0]===0&&a[1]===0){const m=c.getTransform?.();if(m){const q=project(player.x,player.y);W.rifle.push({t:time,x:m.e-q.x,y:m.f-q.y,scr:Math.atan2(m.b,m.a)});}}}catch(e){W.err=String(e);}return di.call(this,im,...a);};};
+   if(W.on&&a.length>=8&&a[2]===256&&a[3]===256&&a[4]===-35&&(a[5]===-139||a[5]===-154/* R1609: 시트의 총열 줄을 실제 그림에 맞춘 기준점 */)&&a[0]===0&&a[1]===0){const m=c.getTransform?.();if(m){const q=project(player.x,player.y);W.rifle.push({t:time,x:m.e-q.x,y:m.f-q.y,scr:Math.atan2(m.b,m.a)});}}}catch(e){W.err=String(e);}return di.call(this,im,...a);};};
  const de=drawEffect;drawEffect=function(...a){try{hookC(ctx);}catch(_){}return de.apply(this,a);};
  // 뒷모습 겨눔 칸(n·attack-n3)은 표의 gun(−80°, 겨누는 뜻)과 달리 화면에서 총열이 오른쪽 위 대각으로 보인다(그림을 열어 확인, R561 NORTH_BARREL 총열→총구 (16,−10)px)
  //  → 이 칸의 '보이는 총 방향'은 그 실측 각으로 비교한다(첫 실행에서 표 값 −80° 로 잘못 비교했던 것을 고침).

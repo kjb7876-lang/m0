@@ -8,7 +8,7 @@
  *  · 카메라는 거리만 바뀐다(기울지 않음, 혼자일 때만). 곡은 맵당 하나 그대로이고 음량만 바뀐다(R308 규칙).
  *  · 타격 결은 .85~1.15 배(R1553·R1560 이 읽음). 체력·피해·쿨다운은 건드리지 않는다.
  *  · 꿈(사몽·역행·미카엘라 장, R1677): 에피소드마다 타격 결·처치 울림·음량·카메라가 바뀐다(dream-score-r1677-data.js 의 feel). 구간은 꿈의 진행(처치·버티기)에서 읽고, 빛은 samong-mood-r123 이 이미 에피소드마다 다르게 하므로 건드리지 않는다.
- *  · 움직임 줄이기: 색만 남고 박자·움츠림·카메라가 멈춘다. 무한생존·탑·표에 없는 지역(맘몬의 금고)은 예전 그대로.
+ *  · 움직임 줄이기: 색만 남고 박자·움츠림·카메라가 멈춘다. 무한생존·탑·표에 없는 지역은 예전 그대로.
  *  끄기: 설정 '부별 빛과 구간 리듬', localStorage['storyworld.r1671.tone']='{"on":false}' (부분: light·music·camera·hit·space). 점검: window.__STORYWORLD_STORY_TONE_R1671__.inspect() */
 (()=>{'use strict';
 if(typeof window==='undefined'||window.__STORYWORLD_STORY_TONE_R1671__)return;
@@ -82,14 +82,16 @@ function step(dt){stats.ticks++;const r=G(()=>room,null),part=partHere();if(r!==
  now.zoom=on('camera')&&solo()&&!reduced()?ease(now.zoom,T.zoom,dt,TAU_CAM,.0008):1;
  const hp=player.hp;if(hp<cur.life-1e-6&&hp>0)cur.flinch=1;cur.life=hp;cur.flinch=Math.max(0,cur.flinch-dt/.4);}
 // ── R123 이 읽는 빛 ── 값은 거칠게 묶어(.03·2%) 열쇠가 바뀔 때만 다시 칠한다
+/* R2077 첫 거점은 안전한 곳이고 돌이 푸른 새벽빛이다. 갈색 공기 겹과 색 빼기 필터가 PC 에서만 그 색을 지워 회색으로 보였다 → 공기는 옅게, 필터는 대비만 */
+const HOME={hub:{air:.3,filter:' contrast(1.06)'}};
 const q=(v,s)=>Math.round(v/s)*s,mix=(a,b,k)=>a.map((v,i)=>Math.round(v+(b[i]-v)*k));let view=null,viewKey='';
 function vignette(part,o,T,sh){const e=part.tone.edge,e2=part.tone.edge2,a=clamp(T.vig*o.vig,0,.7).toFixed(3),mid=mix([62,60,62],part.tone.air,.34).join(','),w=Math.round(80*o.open),h=Math.round(75*o.open),x=Math.round(50+o.lx),y=Math.round(48+o.ly);
  const round=c=>'radial-gradient(ellipse '+w+'% '+h+'% at '+x+'% '+y+'%,rgba('+mid+','+sh+') 0,rgba('+mid+','+sh+') 40%,rgba('+c+','+a+') 100%)';
  if(!e2)return round(e.join(','));const s=clamp(a*1.15,0,.7).toFixed(3),in1=Math.round(36*o.open);/* 두 하늘: 왼쪽과 오른쪽이 다른 색으로 가라앉는다 */
  return 'linear-gradient(90deg,rgba('+e.join(',')+','+s+') 0%,rgba('+e.join(',')+',0) '+in1+'%,rgba('+e2.join(',')+',0) '+(100-in1)+'%,rgba('+e2.join(',')+','+s+') 100%),'+round(mix(e,e2,.5).join(','));}
-function light(){const part=cur.part;if(!part||part.dream||!on('light')||partHere()!==part)return null;const o={vig:q(now.vig,.03),open:q(now.open,.02),lx:q(now.lx,2),ly:q(now.ly,2)},key=cur.mote+':'+o.vig.toFixed(2)+':'+o.open.toFixed(2)+':'+o.lx+':'+o.ly;
+function light(){const part=cur.part;if(!part||part.dream||!on('light')||partHere()!==part)return null;const id=cur.room?.id,home=Object.prototype.hasOwnProperty.call(HOME,id)?HOME[id]:null,o={vig:q(now.vig,.03),open:q(now.open,.02),lx:q(now.lx,2),ly:q(now.ly,2)},key=cur.mote+':'+o.vig.toFixed(2)+':'+o.open.toFixed(2)+':'+o.lx+':'+o.ly+(home?':'+id:'');
  if(view&&viewKey===key)return view;viewKey=key;const period=part.pulse.period*(1.08-.16*cur.depth),k=part.tone.key,c1=k.join(','),c2=mix(k,part.tone.edge,.3).join(','),kind=part.pulse.kind,m=view?.moteKey===cur.mote?view.mote:moteOf(MOTES[cur.mote]);
- return view={id:part.id,moteKey:cur.mote,key,filter:part.tone.filter,mote:m,css:(T,sh,soft)=>({rust:'rgba('+part.tone.air.join(',')+','+(T.rust*1.7*(soft?.6:1)).toFixed(3)+')',vig:vignette(part,o,T,sh)}),
+ return view={id:part.id,moteKey:cur.mote,key,filter:home?home.filter:part.tone.filter,mote:m,css:(T,sh,soft)=>({rust:'rgba('+part.tone.air.join(',')+','+(T.rust*1.7*(soft?.6:1)*(home?home.air:1)).toFixed(3)+')',vig:vignette(part,o,T,sh)}),
   torch:t=>({f:reduced()?1:pulse(kind,t,period)*(1-.16*cur.flinch*cur.flinch),c1,c2}),
   beat:t=>reduced()?1:Math.round((1-(cur.seg==='rally'||cur.seg==='gate'?.9:.45)*Math.max(0,1-pulse(kind,t,period)))*50)/50};}// 집결·문 앞에서는 가장자리도 박자를 탄다
 const ONE=Object.freeze({stop:1,push:1,shake:1,fade:1}),hit=()=>on('hit')&&cur.part&&partHere()===cur.part?cur.part.hit:ONE;
