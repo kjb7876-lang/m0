@@ -19222,7 +19222,9 @@
     "assets/r1620/decal/xe_waitring2.webp",
     "hero-aim-r2340.js",
     "assets/r1600/soul-flame.webp",
-    "combat-feel-r2461.js"
+    "combat-feel-r2461.js",
+    "gimmick-must-r2510.js",
+    "assets/r2510/tether.webp"
   ],
   "mediaPaths": [
     "assets/final42-r88/effects/081/atlas.png",
@@ -20297,5 +20299,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "e1d33d548f26c9edf351e8f7fca58e3a545796765d9ca8eb2e215628ae4eef43"
+  "runtimeManifestSHA256": "b5ad6d9c0d3a82996a891c2a0ca7fd9f7e597657d03da043e523055687b5bec4"
 }
