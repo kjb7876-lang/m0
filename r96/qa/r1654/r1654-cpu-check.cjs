@@ -30,7 +30,11 @@ T('영웅과 겹치는 인형',()=>{const look=(id,o={})=>{const x=mk(ALL,{zone:
 // 심사 권고(12-24): 코어 몇 개가 벽 윗면에 서 보인다(벽 너머 옆방 바닥이 벽에 가려서) → 보스와 사이에 벽이 있는 자리에는 솟지 않는다
 T('벽 너머',()=>{const spots=(id,wall)=>{const x=mk(ALL,{zone:'dist00',...(wall?{wall}:{})}),p=x.E.player,e=x.E.mk(id,p.x+3,p.y,{cd:99,boss:false,midboss:true});x.run(.1);api(x).cast(e);return {p,e,s:api(x).inspect().lastSpots.map(q=>[+(q[0]+p.x).toFixed(1),+(q[1]+p.y).toFixed(1)])};};
  const a=spots('mb-kair01-v31231'),far=Math.max(...a.s.map(q=>q[1])),y=(a.p.y+far)/2+.3,W=[0,y,30,y+.5],b=spots('mb-kair01-v31231',W);ok('벽이 없으면 벽 자리 너머에도 솟는다',a.s.some(q=>q[1]>y+.8),a.s);ok('벽 너머에는 솟지 않는다',b.s.length>0&&b.s.every(q=>q[1]<y),b.s);
- ok('벽 이쪽은 그대로 솟는다',b.s.length>=a.s.filter(q=>q[1]<y-1.6).length&&b.s.length>=3,[b.s.length,a.s.filter(q=>q[1]<y-1.6).length]);
+ ok('벽 이쪽은 그대로 솟는다',b.s.length>=a.s.filter(q=>q[1]<y-3).length&&b.s.length>=3,[b.s.length,a.s.filter(q=>q[1]<y-3).length]);
+ /* 카메라 쪽(화면 아래) 벽은 키(2.85칸)만큼, 화면에서 재면 대각선 약 3.4칸 뒤까지 바닥을 가린다. 영웅을 노리지 않는 자리 하나를 골라 그 앞 .5·1.2·2·3칸에 얇은 벽을 세운다 */
+ const free=a.s.filter(q=>Math.hypot(q[0]-a.p.x,q[1]-a.p.y)>1.2).sort((m,n)=>n[1]-m[1])[0];
+ for(const d of [.5,1.2,2,3]){const w=spots('mb-kair01-v31231',[0,free[1]+d,30,free[1]+d+.24]),left=w.s.filter(q=>q[1]>free[1]+d-3.1&&q[1]<free[1]+d&&Math.hypot(q[0]-w.p.x,q[1]-w.p.y)>1.2);ok('앞벽 '+d+'칸 뒤: 밑동이 벽에 가리는 자리에는 솟지 않는다',!left.length,left);ok('앞벽 '+d+'칸 뒤: 스킬은 그대로 나온다',w.s.length>=1,w.s);}
+ {const w=spots('mb-kair01-v31231',[0,free[1]+4.5,30,free[1]+4.74]);ok('경계: 4.5칸 앞 벽은 가리지 않으니 그 자리를 남긴다',w.s.some(q=>Math.hypot(q[0]-free[0],q[1]-free[1])<.3),w.s);}
  const c=spots('mb-dist02',W);ok('다른 보스의 자리는 바꾸지 않는다',c.s.some(q=>q[1]>y+.8),c.s);});
 T('경계: 보통 몹',()=>{const x=mk(),p=x.E.player,e=x.E.mk('mob-x',p.x+3,p.y,{cd:99,boss:false});ok('이름표가 다른 몹에게는 붙지 않는다',!api(x).spec(e),api(x).spec(e));});
 T('끄기',()=>{const x=mk(ALL,{store:{'storyworld.r1647.signature':'{"on":false}'}}),was=mk(OLD);ok('끄면 두 줄도 없다',ids.every(id=>!row(x,id)),ids.map(id=>row(x,id)));ok('끄면 표가 예전 그대로',JSON.stringify(api(x).table())===JSON.stringify(api(was).table()));});

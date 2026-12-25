@@ -173,6 +173,7 @@ let casts=[];const state=new WeakMap();
 function hero(){return G('player');}
 function liveBoss(e){return !!e&&e.hp>0&&!e.deadRecorded&&(!e.spawnState||e.spawnState==='active')&&e.visible!==false&&!e.disabled;}
 /* R1642c: 카메라 쪽 1.2칸 안에 벽이 서면 그림이 벽 위에 얹혀 보인다 → 그 자리에는 솟지 않는다(영웅을 노리는 자리는 남긴다) */
+const BEHIND=[1.6,2,2.4,2.8,3.2];/* R1654: 벽 키 2.85칸은 화면에서 대각선 3.4칸 뒤 바닥까지 가린다(.4~1.2 는 fronted 가 봄) */
 const fronted=(x,y)=>[.4,.8,1.2].some(d=>blockedAt(x+d,y+d));
 function blockedAt(x,y){try{const bl=G('blocked'),r=G('room');return typeof bl==='function'&&bl(x,y,.25,r);}catch(_){return false;}}
 const MIX=()=>window.__STORYWORLD_BOSS_SKILL_MIX_R1465__;/* R1465: 고유 스킬 위주 — 재사용 시간·시전마다 배치 변주·고유 시전 셈 */
@@ -181,7 +182,7 @@ function start(e,s,now){const p=hero();if(!p)return;e.r1346CastT=now;/* R1464: �
  const shape=v&&ARCH.includes(v.shape)?v.shape:s.sig.shape,sh=sheetOf(s.sig.sheet),lead=Math.floor(sh.n*TUNE.impact)/sh.fps;
  let pts=shape==='chase'?[]:layout(shape,e,p,id+(v&&v.salt?':'+v.salt:''),st.n);if(v&&shape!=='chase'){try{pts=MIX().shapeSpots(pts,v,e,p)||pts;}catch(err){fail(err);}}pts=pts.filter(q=>!blockedAt(q.x,q.y));
  if(sh.keep>0&&sh.keep<1)pts=pts.filter((q,i)=>Math.floor((i+1)*sh.keep)>Math.floor(i*sh.keep));/* R1358b: 너무 많아 산만한 시트는 자리 수를 keep 비율로 솎음 */
- if(sh.open){const see=G('clearLine');if(typeof see==='function')pts=pts.filter(q=>Math.hypot(q.x-p.x,q.y-p.y)<=TUNE.radius||see(e,q));}/* R1654: 벽 너머 옆방 자리는 바닥이 벽에 가려 벽 위에 얹혀 보인다(영웅을 노리는 자리는 남긴다) */
+ if(sh.open){const see=G('clearLine');if(typeof see==='function')pts=pts.filter(q=>Math.hypot(q.x-p.x,q.y-p.y)<=TUNE.radius||see(e,q)&&!BEHIND.some(d=>blockedAt(q.x+d,q.y+d)));}/* R1654: 벽 너머 옆방과 앞벽 바로 뒤(벽 키가 가리는 만큼)는 바닥이 가려 벽 위에 얹혀 보인다(영웅을 노리는 자리는 남긴다) */
  if(sh.tall>0)pts=unstack(pts.filter(q=>Math.hypot(q.x-p.x,q.y-p.y)<=TUNE.radius||!fronted(q.x,q.y)),p,sh.tall);
  const C={e,id,shape,sh,t0:now,lead,dmg:Math.max(1,(Number(e.damage)||20)*TUNE.dmgK),cap:Math.max(1,(Number(e.damage)||20)*TUNE.cap),dealt:0,rows:[],chase:shape==='chase'?{left:4+(hash(id)%3)+(v&&v.repeat>1?2:0),next:now,gap:.5+(hash(id)%3)*.08}:null};
  for(const q of pts)C.rows.push({x:q.x,y:q.y,t0:now+q.d,hit:false,near:Math.hypot(q.x-e.x,q.y-e.y)<2});
