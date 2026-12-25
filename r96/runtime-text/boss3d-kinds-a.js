@@ -26,7 +26,7 @@
  // 대수문장 05(R1833): 무기 없이 몸에서 돋은 뿌리로 싸운다. 해파리처럼 울컥 떠서 다가오기, 등 뒤에서 솟는 큰 뿌리 손으로 내려찍기, 두 갈고리로 조이기, 꺼진 수정을 하나씩 밝혀 터뜨리기, 수정이 꺼져 떨어지고 가라앉는 끝
  gate05:{name:'대수문장 05',zone:'kair08',old:'r1410:greatGatekeeper05',glb:'assets/r1590/kair08-boss-gate05.glb',fit:2.62,pace:.9,size:/035-great-gatekeeper-05/,melee:['atk1','atk2'],cast:'cast',box:6.4,mid:1.45,tight:4.2,max:1536,ash:[2.35,1.05],hold:3.8,gone:'saturate(.92) contrast(1.03)'},
  // 망각 묘지기 · 삭제된 선택(R1834): 얼음 초승달 지팡이와 푸른 마름모 방패. 지팡이를 짚는 걸음, 머리 뒤로 넘겼다 걸어 내리기, 방패 뒤에 웅크렸다 발목 높이로 후리기, 방패를 꽂고 두 손으로 치켜들기, 방패에 기대 무너지는 끝
- gravekeeper:{name:'망각 묘지기 · 삭제된 선택',zone:'kair09',old:'r1410:oblivionGravekeeper',glb:'assets/r1590/kair09-boss-oblivion-gravekeeper.glb',fit:2.55,pace:.9,size:/036-oblivion-gravekeeper/,melee:['atk1','atk2'],cast:'cast',low:{atk1:.15,atk2:.06},box:5.8,mid:1.3,tight:3.5,max:1536,ash:[2.35,1.05],hold:3.8,gone:'saturate(.95) contrast(1.03)'},
+ gravekeeper:{name:'망각 묘지기 · 삭제된 선택',zone:'kair09',old:'r1410:oblivionGravekeeper',glb:'assets/r1590/kair09-boss-oblivion-gravekeeper.glb',fit:2.55,pace:.9,size:/036-oblivion-gravekeeper/,melee:['atk1','atk2'],cast:'cast',low:{atk1:.15,atk2:.06},over:.7,box:5.8,mid:1.3,tight:3.5,max:1536,ash:[2.35,1.05],hold:3.8,gone:'saturate(.95) contrast(1.03)'},
  // 대수문장 06(R1835): 양날 봉과 뿔에 매단 수정 줄, 머리 뒤의 초승달. 서 있다가 봉을 반 바퀴 고쳐 쥐기, 한 손을 놓고 끝까지 찌르기, 머리 위로 돌려 반대쪽 날로 내려 베기, 봉을 세우면 수정 줄이 떠오르기, 초승달이 꺼지고 봉에 기대 무릎 꿇는 끝
- gate06:{name:'대수문장 06',zone:'kair10',glb:'assets/r1590/kair10-boss-gate06.glb',fit:2.6,pace:.9,size:/037-great-gatekeeper-06/,melee:['atk1','atk2'],cast:'cast',low:.23,box:6.0,mid:1.3,tight:3.9,max:1536,ash:[2.35,1.05],hold:3.8,gone:'saturate(.95) contrast(1.03)'},
+ gate06:{name:'대수문장 06',zone:'kair10',glb:'assets/r1590/kair10-boss-gate06.glb',fit:2.6,pace:.9,size:/037-great-gatekeeper-06/,melee:['atk1','atk2'],cast:'cast',low:.1,over:.7,box:6.0,mid:1.3,tight:3.9,max:1536,ash:[2.35,1.05],hold:3.8,gone:'saturate(.95) contrast(1.03)'},
 });
