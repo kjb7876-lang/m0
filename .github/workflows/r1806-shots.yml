@@ -1,4 +1,4 @@
-name: R1806 root retainer, R1807 erosion sentry R1808 mudback spider and R1809 bog spellbinder 2D and 3D game shots (headless evidence, not a gate)
+name: R1806 root retainer, R1807 erosion sentry, R1808 mudback spider, R1809 bog spellbinder and R1810 stitched herald 2D and 3D game shots (headless evidence, not a gate)
 on:
   pull_request:
     branches: [main]
@@ -8,6 +8,7 @@ on:
       - 'r96/runtime-text/assets/r1807/**'
       - 'r96/runtime-text/assets/r1808/**'
       - 'r96/runtime-text/assets/r1809/**'
+      - 'r96/runtime-text/assets/r1810/**'
       - '.github/workflows/r1806-shots.yml'
   workflow_dispatch:
 permissions:
@@ -20,8 +21,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # 두 근위(retainer·sentry)는 #1578, 진흙등 거미(spider)는 #1585 에서 찍었다. 다시 찍으려면 목록에 더한다
-        who: [mage]
+        # 두 근위(retainer·sentry)는 #1578, 진흙등 거미(spider)는 #1585, 수렁 주문사(mage)는 #1593 에서 찍었다. 다시 찍으려면 목록에 더한다
+        who: [herald]
         mode: [2d, 3d]
     runs-on: ubuntu-22.04
     timeout-minutes: 60
@@ -40,7 +41,7 @@ jobs:
       - name: Build site
         run: python scripts/build-r96.py
       - name: R1806 CPU check
-        run: node r96/qa/r1806/r1806-cpu-check.cjs && node r96/qa/r1808/r1808-cpu-check.cjs && node r96/qa/r1809/r1809-cpu-check.cjs
+        run: node r96/qa/r1806/r1806-cpu-check.cjs && node r96/qa/r1808/r1808-cpu-check.cjs && node r96/qa/r1809/r1809-cpu-check.cjs && node r96/qa/r1810/r1810-cpu-check.cjs
       - name: Install pinned test browser
         run: |
           npm install --no-save --ignore-scripts playwright@1.56.0
