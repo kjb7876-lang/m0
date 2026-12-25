@@ -6143,7 +6143,7 @@ const STORY_PXF_DATA=Object.freeze([{"key":"claw-magic","path":"assets/pxf-baked
   Object.assign(r,{active:true,type:'pxfSprite',x,y,angle,age:impact?data.impactFrame/data.fps:0,life:loop?Number.MAX_SAFE_INTEGER:data.duration,asset:data.teamPaths?.[side]||data.path,pxfKey:key,pxfEvent:eventKey,pxfEpoch:epoch,pxfAnchor:anchor,priority,pxfAngleIsScreen:angleIsScreen,pxfHero:player.hero,pxfOwner:owner,pxfUntil:until,pxfLoop:loop,pxfFollow:follow,pxfGround:ground,pxfSide:side,pxfLayer:layer,pxfStage:stage,pxfSize:size,pxfEmissionZoomR83:zoom,pxfPaletteOwner:paletteOwner,pxfSourceOwner:sourceOwner});effects.push(r);seen.set(eventKey,r);stats.emitted++;usage[key]=(usage[key]||0)+1;remember({kind:'emit',key,eventKey,x,y,angle,anchor,stage,startFrame:impact?data.impactFrame:0,hero:player.hero,side,ownerId:owner?.id||null,loop,at:time});if(seen.size>256)seen.delete(seen.keys().next().value);return r;
  }
  function swing(c){const key=c.hero==='neon'?'claw-magic':c.hero==='slayer'?'pxf-28':c.hero==='lauren'&&player.combo%3===2?'pxf-05':['hwando','lauren'].includes(c.hero)?'silver-slash':null;if(key)emit(key,c.origin.x,c.origin.y,c.angle,c.id,{impact:c.hit,anchor:'feet-relative melee origin',stage:'attack'});}
- const attackBase=basicAttack;basicAttack=function(...args){if(!eligible())return attackBase.apply(this,args);const old=action,h=HEROES[player.hero],list=melee.has(player.hero)?liveEnemies().filter(v=>distance(v,player)<=h.range&&clearLine(player,v)):null,e=list?(list.find(v=>v.id===target)||list.sort((a,b)=>distance(a,player)-distance(b,player))[0]):nearestEnemy(h.range),before=player.combo,c={id:'pxf-basic:'+ ++serial,hero:player.hero,origin:{x:player.x,y:player.y},angle:e?Math.atan2(e.y-player.y,e.x-player.x):0,hit:false};action=c;let result;try{result=attackBase.apply(this,args);}finally{action=old;}if(player.combo>before&&!window.__STORYWORLD_EGO151__?.inspect().state.active)swing(c);return result;};
+ const attackBase=basicAttack;basicAttack=function(...args){if(!eligible())return attackBase.apply(this,args);const old=action,h=HEROES[player.hero],list=melee.has(player.hero)?liveEnemies().filter(v=>distance(v,player)<=h.range&&clearLine(player,v)):null,e=list?(list.find(v=>v.id===target)||list.sort((a,b)=>distance(a,player)-distance(b,player))[0]):nearestEnemy(h.range),before=player.combo,c={id:'pxf-basic:'+ ++serial,hero:player.hero,origin:{x:player.x,y:player.y},angle:e?Math.atan2(e.y-player.y,e.x-player.x):storyAim22(),hit:false};action=c;let result;try{result=attackBase.apply(this,args);}finally{action=old;}if(player.combo>before&&!window.__STORYWORLD_EGO151__?.inspect().state.active)swing(c);return result;};
  const hitBase=hitEnemy;hitEnemy=function(e,value,source){const hp=e?.hp,phase=e?.phase,heroHP=player?.hp,contact19=e568MeleeDisplayContact7(e,source,e568HeroActionContext||source?.e568HeroActionContext),receipt={applied:0},context=source&&typeof source==='object'?source:{},previous=context.pxfDamageReceipt;context.pxfDamageReceipt=receipt;let result;try{result=hitBase.call(this,e,value,context);}finally{if(previous===undefined)delete context.pxfDamageReceipt;else context.pxfDamageReceipt=previous;}const damage=receipt.applied,ctx=e568HeroActionContext||source?.e568HeroActionContext;
   if(result&&damage>0&&eligible()){
    const wer=source?.storyWER,h=wer?source.sourceHero:action?.hero||ctx?.heroId,basic=!!action&&melee.has(h),werMelee=wer&&(['hwando','neon','lauren','slayer'].includes(h)&&source.sourceSlot==='e'||h==='hwando'&&source.sourceSlot==='w'||['hwando','slayer'].includes(h)&&source.sourceSlot==='r'),id=action?.id||source?.attackId9||source?.id||'pxf-hit:'+ ++serial,event=id+':'+e.id+':'+time.toFixed(6),x=source?.impactPoint152?.x??contact19?.x??e.x,y=source?.impactPoint152?.y??contact19?.y??e.y;
@@ -13721,6 +13721,7 @@ function worldArtR74(profile){
 <script src="./mob-sway-r1439.js"></script>
 <script src="./mob-roster-r2291.js"></script>
 <script src="./samong-art-r1394-data.js"></script>
+<script src="./samong-art-r1837-data.js"></script>
 <script src="./mob-2d-r1395-data.js"></script>
 <script src="./mob-2d-r1392-data.js"></script>
 <script src="./mob-2d-r1452-data.js"></script>
@@ -13942,6 +13943,7 @@ function worldArtR74(profile){
 <script src="./device-way-r1681.js"></script>
 <script src="./press-pattern-r1672.js"></script>
 <script src="./dream-press-r1677.js"></script>
+<script src="./hero-aim-r2340.js"></script>
 <script src="./map-node-r1674.js"></script>
 <script src="./shader-batch-r1534.js"></script>
 <script src="./decode-ahead-r1714.js"></script>

@@ -554,7 +554,7 @@ function haloFrom(M){const o=haloOf(M);if(!o)return;const v=o.geometry.attribute
 // 네모가 적힌 뒤 몸이 돈 만큼(되돌릴 각): 적힐 때의 몸 방향은 남아 있지 않아 네모에서 되읽는다. 네모의 앞은 그때 몸에서 본 카메라 쪽이다
 function haloTurn(p,cam,yaw){if(!cam||Math.hypot(cam[8],cam[10])<1e-3)return 0;const f=cross([p[3]-p[0],p[4]-p[1],p[5]-p[2]],[p[9]-p[0],p[10]-p[1],p[11]-p[2]]);if(!(f[0]*f[0]+f[2]*f[2]>1e-12))return 0;const a=wrap(Math.atan2(cam[8],cam[10])-Math.atan2(f[0],f[2])-yaw);return fin(a)?a:0;}
 function haloTo(M,cam){const o=haloOf(M),l=M.haloAt;if(!o||!l)return;const v=headIn(M,M.haloNow||(M.haloNow=new M.T.Vector3())),a=haloTurn(o.geometry.attributes.position.array,cam?.matrixWorld?.elements,M.g.rotation.y),c=Math.cos(a),n=Math.sin(a);
- o.quaternion.set(0,Math.sin(a/2),0,Math.cos(a/2));o.position.set(v.x-(l.x*c+l.z*n),HALO(v.y)-HALO(l.y),v.z-(l.z*c-l.x*n));o.updateMatrixWorld(true);}
+ o.quaternion.set(0,Math.sin(a/2),0,Math.cos(a/2));o.position.set(v.x-(l.x*c+l.z*n),HALO(v.y)-HALO(l.y),v.z-(l.z*c-l.x*n));o.updateMatrixWorld(true);window.__STORYWORLD_HERO_LOOK_R1600__?.soul?.(M.T,o,G(()=>time,NaN),cam);/* 납작한 점 대신 일렁이는 혼불(R1614) */}
 function haloBack(M){const o=M.halo;if(!o||!M.haloAt)return;o.quaternion.set(0,0,0,1);o.position.set(0,0,0);o.updateMatrixWorld(true);}
 let applied=null;
 // ── 내딛기 ── 게임은 벨 때 영웅을 적 쪽으로 옮겨 그린다(R1553, 그리는 동안만 — 판정 자리는 그대로). 예전에는 벨 때마다 온몸이 .4m 밀려 나갔다가 한 장면에 되돌아왔다.

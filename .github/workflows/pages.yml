@@ -1157,6 +1157,7 @@ jobs:
           node r96/qa/r1638/r1638-b-check.cjs
           node r96/qa/r1638/r1638-c-check.cjs
           python3 r96/qa/r1638/r1638-review-art-check.py
+          python3 r96/qa/r1749/r1749-tram-snow-art-check.py
       - name: R1441 odd-angle and floating props fixed on every map (wall art hugs the wall plane, mid-room wall art and buried props removed) CPU check
         run: node r96/qa/r1441/r1441-cpu-check.cjs
       - name: R1374 2D heroes attack left/right only and move only by blink (summons, towers, co-op mates, 2D-mode hero) CPU check
@@ -1440,6 +1441,8 @@ jobs:
           node r96/qa/r1815/r1815-play-check.cjs
           node r96/qa/r2061/r2061-sync-play-check.cjs
           node r96/qa/r1819/r1819-play-check.cjs
+          node r96/qa/r2340/r2340-cpu-check.cjs
+          node r96/qa/r2340/r2340-play-check.cjs
       - name: Check R1674 route devices, arrow and three effects
         run: node r96/qa/r1674/r1674-cpu-check.cjs && python3 r96/qa/r1674/r1674-art-check.py
       - name: Check R1674 route devices in the built game (real engine in Node)
@@ -1508,6 +1511,9 @@ jobs:
           node r96/qa/r1609/r1609-zero-frame-check.cjs
           # R1610 how every hero moves from one motion into the next (feet that stay put, arms and legs that do not snap, seeded random play)
           node r96/qa/r1610/r1610-cpu-check.cjs
+          node r96/qa/r1615/r1615-planted-feet-cpu-check.cjs
+          node r96/qa/r1615/r1615-upper-same-cpu-check.cjs
+          node r96/qa/r1616/r1616-left-hand-cpu-check.cjs
           node r96/qa/r1610/r1610-same-bones-cpu-check.cjs
           # R1611 every 3D hero kneels, falls forward and stays lying: nothing under the ground, weapon at hand, cloth and long hair asleep, a soft shade on the floor
           echo gunner seoha neon michaela lauren hunter persona slayer ego | tr ' ' '\n' | xargs -P 4 -I{} node r96/qa/r1611/r1611-cpu-check.cjs {}
@@ -1517,6 +1523,17 @@ jobs:
           node r96/qa/r1612/r1612-ego-sword-cpu-check.cjs
           node r96/qa/r1612/r1612-gunner-lie-cpu-check.cjs
           node r96/qa/r1613/r1613-weight-cpu-check.cjs
+          # R1614 ten heroes side by side: ink cross behind the body, soul flame by the shoulder, seoha's halo turned to the camera, spear light on the real tip, persona's front flaps and strap
+          HWANDO_BODY=r1583 node r96/qa/r1614/r1614-hwando-w-cpu-check.cjs
+          HWANDO_BODY=r1583 node r96/qa/r1614/r1614-soul-cpu-check.cjs
+          node r96/qa/r1614/r1614-halo-cpu-check.cjs
+          node r96/qa/r1614/r1614-spear-tip-cpu-check.cjs
+          node r96/qa/r1614/r1614-flap-settle-cpu-check.cjs
+          node r96/qa/r1614/r1614-persona-strap-cpu-check.cjs
+          # R1614 also: the greatsword steers clear of the face while running, the seven-cut windup keeps the blade off the belly, the ink moon's dry-brush rim and its gradual return after leaving a body
+          node r96/qa/r1614/r1614-blade-face-cpu-check.cjs
+          HWANDO_BODY=r1583 node r96/qa/r1614/r1614-wind-cpu-check.cjs
+          node r96/qa/r1614/r1614-moon-cpu-check.cjs
           node r96/qa/r1607/r1607-body-pick-cpu-check.cjs
           node r96/qa/r1607/r1607-hand-light-cpu-check.cjs
           node r96/qa/r1607/r1607-front-cape-cpu-check.cjs
@@ -1554,6 +1571,12 @@ jobs:
           node r96/qa/r1950/r1950-cpu-check.cjs
           # R1821 per-part boss tables merge into the same overlay without touching each other
           node r96/qa/r1821/r1821-cpu-check.cjs
+          # R1835 boss clones get their own 3D body and never take the boss's, dream tables name the real host rooms
+          node r96/qa/r1835/clone-cpu-check.cjs
+          # R1836 furnaces, eyes and cores of the listed bosses keep their own light in dark rooms, the others stay exactly as before
+          node r96/qa/r1836/glow-cpu-check.cjs
+          # R1837 the three S-06 leaders show the same body in 2D as in 3D (sheets rendered from their new models)
+          node r96/qa/r1837/sheet-cpu-check.cjs
           # R1921 bosses of parts 6-8: same-named ordinary mobs keep their own look, model files match the tables
           node r96/qa/r1921/r1921-cpu-check.cjs
           node r96/qa/r1921/strike-floor.cjs
@@ -2506,6 +2529,7 @@ jobs:
           node r96/qa/r1743/r1743-device-rally-check.cjs
           node r96/qa/r1746/r1746-hidden-cpu-check.cjs
           node r96/qa/r1747/r1747-front-cpu-check.cjs
+          node r96/qa/r1748/r1748-small-flaws-cpu-check.cjs
       - name: R1740 큰 방 볼거리와 바닥 선 CPU 검사
         run: node r96/qa/r1740/r1740-sights-cpu-check.cjs
       - name: R1740 넓은 방에서도 올가미 대형이 조여 온다(CPU)

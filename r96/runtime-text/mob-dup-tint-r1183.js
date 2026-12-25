@@ -44,8 +44,9 @@ let on=true;try{const v=JSON.parse(localStorage.getItem(KEY)||'null');if(v&&v.on
 // 사몽 장(에피소드·역행·엔딩)은 바탕 지도의 room.id(예: ep1b05) 위에 room.samongR103.zone(예: sz115-S01-2)을 얹는다 → 그 값을 먼저 본다.
 const zoneId=()=>{try{const r=typeof room!=='undefined'?room:null;if(!r)return '';const z=r.samongR103&&r.samongR103.zone;return String((z&&(typeof z==='string'?z:z.id))||r.id||'');}catch(_){return '';}};
 const baseName=e=>String(e&&e.name||'').replace(/^중간보스 · /,'').trim();
+const in3d=e=>{try{return window.__STORYWORLD_BOSS3D_R1590__?.takes?.(e)===true;}catch(_){return false;}};/* R1832: 새 3D 몸에는 색조를 얹지 않는다 */
 function ruleFor(e,zone){if(!on||!e||e.boss)return null;const n=baseName(e),p=String(e.path||'');
- for(const r of RULES){if(!n.startsWith(r[0]))continue;if(r[1]&&!r[1].test(zone))continue;return r;}return null;}
+ for(const r of RULES){if(!n.startsWith(r[0]))continue;if(r[1]&&!r[1].test(zone))continue;return in3d(e)?null:r;}return null;}
 function srcOf(img){try{return String(img&&(img.currentSrc||img.src)||'');}catch(_){return '';}}
 const WAIT=new WeakMap(),T=()=>typeof time==='number'?time:0;function waitBlank(e){if(!e||!e.samongR103||!(e.hp>0)||e.spawnState==='dead')return false;const t=T(),w0=WAIT.has(e)?WAIT.get(e):(WAIT.set(e,t),t);if(t-w0>2)return false;stats.waitBlank=(stats.waitBlank||0)+1;return true;}
 function tintCall(c,rule,base,args,e){const img=args[0],src=srcOf(img);
