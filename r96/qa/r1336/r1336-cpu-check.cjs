@@ -73,6 +73,12 @@ ok(fs.readFileSync(path.join(ROOT,'.github/workflows/pages.yml'),'utf8').include
  {const {sb}=make({mark:true});sb.drawBurnDeath3(fx());const C=sb.ctx.commands,own=C.filter(c=>c.owner.kind==='enemy');
   ok(own.length===2&&own.every(c=>!c.owner.r350&&c.owner.alive===false),'⑤ R462 가 단 r350 표시를 떼어 3D 오버레이가 죽는 몸을 받음(R2275 뒤 2D 로 바뀌던 것)');
   const n=C.length;sb.drawBurnDeath3(fx({sourceId:'dist00:a:2'}));ok(sb.ctx.commands.slice(n).filter(c=>c.owner.r350===true).length===2,'⑤ 회귀: 2D 몹의 r350 표시는 그대로');}
+ // R2130 '날아가기': 엔진 자리(x·y)는 처음부터 떨어질 곳이고 2D 그림만 화면에서 옮긴다 → 3D 몸도 쓰러진 자리에서 떠서 날아가야 한다(한 번에 건너뛰지 않음)
+ {const {sb}=make({mark:true});const q=fx({x:6,y:4,r2130Fly:{x:3,y:4,t:.4,h:.5}}),at=t=>{sb.time=t;const n=sb.ctx.commands.length;sb.drawBurnDeath3(q);return sb.ctx.commands.slice(n).find(c=>c.owner.kind==='enemy').owner;};
+  const a=at(10),b=at(10.2),c=at(10.4),d=at(11);ok(a.x===3&&a.y===4&&a.renderHeight===0,'⑤ 날아가기: 처음엔 쓰러진 자리 '+a.x);
+  ok(Math.abs(b.x-5.25)<1e-6&&b.renderHeight>.7&&b.renderHeight<.9,'⑤ 날아가기: 가운데에서는 떠 있음 '+b.x.toFixed(2)+' 높이 '+b.renderHeight.toFixed(2));
+  ok(c.x===6&&!(c.renderHeight>0)&&d.x===6&&!(d.renderHeight>0),'⑤ 날아가기: 끝나면 떨어진 자리');
+  for(const bad of [{x:NaN,y:1,t:.4,h:.5},{x:1,y:1,t:0,h:.5},{}]){const w=fx({r2130Fly:bad}),n=sb.ctx.commands.length;sb.drawBurnDeath3(w);const o=sb.ctx.commands.slice(n).find(c=>c.owner.kind==='enemy').owner;ok(o.x===3&&o.y===4,'⑤ 경계: 이상한 날아가기 값은 제자리 '+JSON.stringify(bad));}}
  {const {sb}=make({on:'off'});sb.drawBurnDeath3(fx());ok(sb.ctx.commands.every(c=>c.owner.kind==='scene'),'⑤ 끄기 키 off → 그대로 2D');}
  {const {sb}=make({r462:false});ok(!sb.drawBurnDeath3.__r1336,'⑤ 경계: R462 가 아직 안 감쌌으면 기다림(먼저 감싸지 않음)');}}
 // ⑥ 헌터 활 자세
