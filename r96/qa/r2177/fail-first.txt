@@ -1,0 +1,13 @@
+# 나누기 전(묶음160 머리 39754e4a0)
+FAIL 배포는 두 엔진 검사 잡을 모두 기다린다 ["verify","verify-cpu","verify-summon"]
+FAIL 두 잡의 준비 다섯 단계가 같다 
+FAIL verify-cpu 한도 120분 
+FAIL verify-cpu 엔진 검사가 300단계 이상, GitHub 한도 1000단계보다 넉넉히 적다 942
+PASS verify-cpu 끝에 배포 바이트를 다시 확인
+PASS verify-cpu 실패를 숨기지 않는다
+FAIL verify-cpu-2 한도 120분 
+FAIL verify-cpu-2 엔진 검사가 300단계 이상, GitHub 한도 1000단계보다 넉넉히 적다 0
+FAIL verify-cpu-2 끝에 배포 바이트를 다시 확인 
+FAIL verify-cpu-2 실패를 숨기지 않는다 
+PASS 올리는 증거 이름이 겹치지 않는다
+R2177 8 FAILED

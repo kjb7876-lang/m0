@@ -19,7 +19,7 @@ if(typeof window==='undefined'||window.__STORYWORLD_FACE3D_R1314__)return;
 const REV='R1314-face3d-1',KEY='storyworld.r1314.face3d',RATE=9,ATK_HOLD=.5,NAME=/^r1305-[a-z]+-3d-shared$/;
 const DIR={front:0,down:0,right:Math.PI/2,back:Math.PI,up:Math.PI,left:-Math.PI/2},CAM=Math.PI/4;
 let on=true;try{on=localStorage.getItem(KEY)!=='off';}catch(_){}
-const stats={frames:0,move:0,hit:0,target:0,dir:0,hold:0,errors:0};let lastError=null;const fail=e=>{stats.errors++;lastError=String(e&&e.stack||e).slice(0,240);};
+const stats={frames:0,move:0,hit:0,target:0,empty:0,dir:0,hold:0,errors:0};let lastError=null;const fail=e=>{stats.errors++;lastError=String(e&&e.stack||e).slice(0,240);};
 const G=(f,d)=>{try{const v=f();return v===undefined?d:v;}catch(_){return d;}};
 const fin=Number.isFinite;
 const host=()=>{const r=window.__STORYWORLD_PHASE1__?.controller?.state?.three;return r?.scene&&r?.T?r:null;};
@@ -41,7 +41,7 @@ function hit(P,id,list){
  for(const e of list){if(e.boss&&!engaged)continue;const d=Math.hypot(e.x-P.x,e.y-P.y);if(!(d<=R))continue;
   if(melee&&!G(()=>clearLine(P,e),true))continue;if(id!=null&&e.id===id)chosen=e;if(d<bd){bd=d;best=e;}}
  return chosen||best;}
-function want(s,g,P,now){const w=want0(s,g,P,now);s.anim=+P.attackAnim||0;if(s.mode!=='hit'){s.aim=null;s.aimP=null;}s.snap=snap();return w;}
+function want(s,g,P,now){const w=want0(s,g,P,now);s.anim=+P.attackAnim||0;if(s.mode!=='hit'){s.aim=null;s.aimP=null;}if(s.mode!=='empty')s.empty=NaN;s.snap=snap();return w;}
 function want0(s,g,P,now){
  const gx=g.position.x,gz=g.position.z,prev=s.pos;s.pos={x:gx,y:gz};
  let mx=+P.moveVX150||0,my=+P.moveVY150||0;
@@ -52,12 +52,14 @@ function want0(s,g,P,now){
  if(attacking){const id=G(()=>target,null);
   // R1328: 기본 공격이 실제로 때리는 적 쪽(대상을 안 찍었거나 대상이 사거리 밖일 때 4방향으로 굳지 않게). 공격 한 번 동안은 고른 적을 유지한다.
   const rise=(+P.attackAnim||0)>(s.anim||0)+1e-6,cur=snap();
-  if(rise||!s.aimP){let list=cur;
+  if(rise||!s.aimP&&!fin(s.empty)){let list=cur;
    if(rise&&s.snap){list=s.snap.map(r=>cur.find(q=>q.id===r.id)||r);for(const c of cur)if(!s.snap.some(r=>r.id===c.id))list.push(c);}
-   const h=hit(P,id,list);s.aimP=h?{id:h.id,x:h.x,y:h.y}:null;}
-  else{const c=cur.find(q=>q.id===s.aimP.id);if(c){s.aimP.x=c.x;s.aimP.y=c.y;}/* 휘두르는 동안 죽으면 마지막 자리 */}
+   const h=hit(P,id,list);s.aimP=h?{id:h.id,x:h.x,y:h.y}:null;
+   /* R2340: 때릴 적이 없으면 엔진이 치는 각(storyAim22) 쪽. 전에는 4방향으로 꺾여 대각선으로 치면 몸이 63도 딴 곳을 봤다 */const v=h?NaN:G(()=>storyAim22(),NaN);s.empty=fin(v)?Math.atan2(Math.cos(v),Math.sin(v)):NaN;}
+  else if(s.aimP){const c=cur.find(q=>q.id===s.aimP.id);if(c){s.aimP.x=c.x;s.aimP.y=c.y;}/* 휘두르는 동안 죽으면 마지막 자리 */}
   s.aim=s.aimP?s.aimP.id:null;
   if(s.aimP){const dx=s.aimP.x-P.x,dy=s.aimP.y-P.y;if(Math.hypot(dx,dy)>.05){stats.hit++;s.mode='hit';s.dir=String(P.direction||'').toLowerCase();/* 공격 뒤에도 엔진 4방향으로 꺾이지 않고 그 적 쪽 유지 */return Math.atan2(dx,dy);}}
+  if(fin(s.empty)){stats.empty++;s.mode='empty';s.dir=String(P.direction||'').toLowerCase();return s.empty;}
   const e=id!=null?G(()=>room.enemies.find(q=>q&&q.id===id),null):null;
   if(e&&e.hp>0&&fin(e.x+e.y)){const dx=e.x-P.x,dy=e.y-P.y,d=Math.hypot(dx,dy);if(d>.05&&d<12){stats.target++;s.mode='target';return Math.atan2(dx,dy);}}}
  const k=String(P.direction||'').toLowerCase();

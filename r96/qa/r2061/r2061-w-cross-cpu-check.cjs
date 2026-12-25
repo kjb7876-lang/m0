@@ -1,6 +1,6 @@
 // R2062 EGO W '월섬 회천': 화면 한가운데의 큰 먹 십자가(R1034)가 시전 뒤 0.7초 동안 3D 몸 위에 그려져, 온몸을 도는 베기가 뿌옇게 묻히던 것.
 //  완료 조건: 3D EGO 가 보일 때 영웅 자리의 먹 십자가는 처음부터 끝까지 바닥에 눕힌 그림(groundAligned)으로 나간다 = 몸 뒤에 보인다. 화면 자리·크기·진하기는 그대로.
-//   분신 일곱의 십자가, 기본 공격의 먹 획, 환도, 2D EGO, 끈 상태는 예전 그대로다.
+//   분신 일곱의 십자가, 기본 공격의 먹 획, 2D EGO, 끈 상태는 예전 그대로다. (환도는 R1614 에서 EGO 와 같게 바꿈)
 //  진짜 파일 둘(R1034 먹 획, R1336 3D 영웅 이펙트 거르기)을 이어 돌린다. R2061_SRC=<폴더> 로 고치기 전 파일을 넣어 견준다.
 'use strict';
 const fs=require('fs'),path=require('path'),vm=require('vm');const R=path.join(__dirname,'../..'),OLD=process.env.R2061_SRC;
@@ -42,7 +42,8 @@ for(const fps of [60,30,144]){const r=run({},{fps}),M=r.rows.filter(x=>x.main.le
 {const r=run({},{move:(w,t)=>{if(t>.15){w.player.x=60+(t-.15)*6;w.player.y=66-(t-.15)*3;}}}),M=r.rows.filter(x=>x.main.length);ok(M.length>30&&M.every(x=>x.main.every(flat)),'경계: 시전하고 바로 걸어 나가도 남은 십자가가 앞뒤로 튀지 않음',tell(r));}
 {const w=world();w.castW();for(let i=0;i<20;i++)w.frame(1/60);w.player.x+=2;w.fx('storySourceSkill',w.player.x,w.player.y,{storyWER:true,sourceHero:'hwando',sourceSlot:'w',stage:'release',castId:'w2'});let four=0,front=0;for(let i=0;i<40;i++){const L=w.frame(1/60).ink.filter(main);if(L.length===4)four++;front+=L.filter(k=>!flat(k)).length;}ok(four>10&&!front,'경계: 십자가가 사라지기 전에 자리를 옮겨 다시 써도 둘 다 바닥에',{둘다보이는장면:four,앞에남은획:front});}
 // 그대로여야 하는 것
-for(const [nm,opt] of [['환도 W 는 예전 그대로 앞에',{who:'hwando'}],['3D 를 끈 EGO(2D)는 예전 그대로',{on3d:false}],['3D 몸이 아직 안 뜬 EGO 는 예전 그대로',{ready:false}],['R1336 을 끄면 예전 그대로',{fxOn:false}]]){const r=run(opt),M=r.rows.filter(x=>x.main.length);ok(M.length>30&&M.every(x=>x.main.every(k=>!flat(k))),'회귀: '+nm,tell(r));}
+{const r=run({who:'hwando'}),M=r.rows.filter(x=>x.main.length);ok(M.length>30&&M.every(x=>x.main.every(flat)),'환도 W 도 몸 뒤에(R1614 에서 바꿈. 그 전에는 예전 그대로 앞이었다. 자세한 검사는 qa/r1614)',tell(r));}
+for(const [nm,opt] of [['3D 를 끈 EGO(2D)는 예전 그대로',{on3d:false}],['3D 몸이 아직 안 뜬 EGO 는 예전 그대로',{ready:false}],['R1336 을 끄면 예전 그대로',{fxOn:false}]]){const r=run(opt),M=r.rows.filter(x=>x.main.length);ok(M.length>30&&M.every(x=>x.main.every(k=>!flat(k))),'회귀: '+nm,tell(r));}
 {const w=world();w.foes=[{id:'e',hp:10,x:62,y:66}];let seen=0,laid=0;for(let j=0;j<3;j++){w.player.attackCD=0;w.basicAttack();for(let i=0;i<50;i++){const f=w.frame(1/60);seen+=f.ink.length;laid+=f.ink.filter(flat).length;}}ok(seen>60&&!laid,'회귀: 기본 공격의 먹 획은 적 앞에 그대로',{장면:seen,눕힘:laid});}
 {const w=world();let e=null;try{w.castW();for(let i=0;i<10;i++)w.frame(1/60);w.player.x=NaN;w.frame(1/60);const s=w.__STORYWORLD_PHASE1__.controller.state.three.commands;s.render([null,{},{kind:'image'},{kind:'image',owner:null,r1034Main:true},{kind:'image',owner:{},r1034Main:true}]);s.render(undefined);}catch(x){e=String(x);}ok(!e&&w.__STORYWORLD_HERO_FX3D_R1336__.inspect().errors===0,'경계: 자리 값이나 명령이 이상해도 멈추지 않음',e||w.__STORYWORLD_HERO_FX3D_R1336__.inspect().lastError);}
 console.log(JSON.stringify({n,fail:bad}));process.exitCode=bad?1:0;

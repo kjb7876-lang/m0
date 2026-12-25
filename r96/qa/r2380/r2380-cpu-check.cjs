@@ -74,8 +74,8 @@ await part('③ 일반 몹 3D',()=>{for(const f of OVER){const s=read(f),a=s.ind
    {const e=E(),i=I();play(e,i,[[1.2,.6]]);const r=play(e,i,[[1.2,.1,true],[0,1]]);ok(count(r,'hit')===0,t('걷다 맞고 멈춘 뒤에 늦은 피격 동작이 나오지 않는다'),count(r,'hit'));}
    {const e=E({speed:1.04}),i=I();play(e,i,[[.42,1]]);const slow=w.rateOf(e);const g=E({speed:1.04}),j=I();play(g,j,[[2.2,1]]);const fast=w.rateOf(g);ok(slow<.6&&fast>1.9,t('다리 박자가 실제 빠르기를 따른다'),[slow,fast]);}}}});
 
-await part('④ 보스 새 3D',async()=>{const {stage}=require('../r1590/stage.cjs');const KID='rootkeeper',ART='assets/r1395/455-root-gatekeeper/walk_down4.webp';
- const open=async()=>{const S=await stage({kid:KID,room:{id:'dist00',layer:'STORY',enemies:[]},storage:{'storyworld.r1396.mob3d':'on'}}),e=S.boss({name:'뿌리의 문지기'}),d=S.draw;S.draw=(q,x,y={})=>d(q,x,{path:ART,...y});if(!await S.ready(e))throw Error('모델을 읽지 못함');return {S,e};};
+await part('④ 보스 새 3D',async()=>{const {stage}=require('../r1590/stage.cjs');const ART='assets/r1395/455-root-gatekeeper/walk_down4.webp';
+ const open=async(kid='rootkeeper',name='뿌리의 문지기',zone='dist00')=>{const S=await stage({kid,room:{id:zone,layer:'STORY',enemies:[]},storage:{'storyworld.r1396.mob3d':'on'}}),e=S.boss({name}),d=S.draw;S.draw=(q,x,y={})=>d(q,x,{...(kid==='rootkeeper'?{path:ART}:{}),...y});if(!await S.ready(e))throw Error('모델을 읽지 못함');return {S,e};};
  const move=(S,e,v,sec,o={})=>{const n=Math.round(sec/dt),out=[],A=S.live().A;let p=null;for(let i=0;i<n;i++){e.moving=v>0;e.state=v>0?'move':'idle';e.x+=v*dt;e.moveDX=v*dt;e.moveDY=0;S.W.player.x=e.x+3;S.W.player.y=e.y;e.flash=o.hit&&i%Math.round(o.hit/dt)<8?.14-(i%Math.round(o.hit/dt))*dt:0;if(o.each)o.each(i);S.draw(dt,e);const L=S.live();out.push({pose:L.pose,speed:A.speed});}return out;};
  const c=(a,p)=>a.filter(q=>q.pose===p).length;
  {const {S,e}=await open();move(S,e,0,.5);move(S,e,2.39,.6);const r=move(S,e,2.39,3,{hit:.5});ok(c(r,'walk')===r.length,'쫓는 중에 0.5초마다 맞아도 걷기',[c(r,'hit'),r.length]);
@@ -84,7 +84,9 @@ await part('④ 보스 새 3D',async()=>{const {stage}=require('../r1590/stage.c
   const z=move(S,e,0,1);ok(c(z,'hit')===0,'걷다 멈춘 뒤 늦은 휘청 없음',c(z,'hit'));}
  {const {S,e}=await open();move(S,e,0,1);const r=move(S,e,0,.9,{hit:2});ok(c(r,'hit')>=20,'서서 맞으면 예전처럼 휘청',c(r,'hit'));}
  {const {S,e}=await open();move(S,e,0,1);const h=move(S,e,0,.1,{hit:2}),r=move(S,e,1.8,.8);ok(h.at(-1).pose==='hit'&&c(r.slice(12),'walk')===r.length-12,'휘청이다 걸으면 0.2초 안에 걷기',r.map(q=>q.pose[0]).join(''));}
- {const {S,e}=await open();move(S,e,1.8,.6);e.r1640Open=S.W.time+.8;const r=move(S,e,1.8,.7);ok(c(r.slice(2),'hit')===r.length-2,'기믹으로 빈틈이 난 자세가 걷기보다 먼저',c(r,'hit'));}
+ // 빈틈 자세: 제 무릎 꿇기가 있는 모델(R1840 뿌리의 문지기)은 꿇기, 없는 보스의 짧은 빈틈은 예전처럼 젖혀진 자세. 어느 쪽이든 빈틈 내내 걷기가 끼어들지 않는다
+ for(const [kid,name,zone] of [['rootkeeper','뿌리의 문지기','dist00'],['lucifer','루시퍼 · 가면 벗은 초천사','ep1a11']]){const {S,e}=await open(kid,name,zone);move(S,e,1.8,.6);const L=S.live(),want=L.A.clips.kneel||L.A.clips.kneelS?'kneel':'hit';e.r1640Open=S.W.time+.8;const r=move(S,e,1.8,.7);ok(c(r.slice(2),want)===r.length-2,name+': 기믹으로 빈틈이 난 자세('+want+')가 걷기보다 먼저',r.map(q=>q.pose[0]).join(''));
+  const z=move(S,e,1.8,2);ok(z.at(-1).pose==='walk',name+': 빈틈이 끝나면 다시 걷기',z.map(q=>q.pose[0]).join(''));}
  {const {S,e}=await open();const r=move(S,e,.4,1.5);ok(r.at(-1).pose==='walk'&&r.at(-1).speed>=.35&&r.at(-1).speed<=.6,'느린 걸음은 느리게',r.at(-1));}});
 
 await part('⑤ 2D 시트',()=>{
