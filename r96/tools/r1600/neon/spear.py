@@ -39,7 +39,7 @@ def built(m,e0=(1,0,0)):
     m.ra=m.ra+np.radians(off(0.));d=off(m.T-1e-6)
     if abs(d)>1:m.drill=list(getattr(m,'drill',()))+[(m.T*m.settle[0],m.T*m.settle[1],d) if hasattr(m,'settle') else (max(.45*m.T,m.T-.42),m.T-.03,d)]
     return m
-def grip(m,t):return m.W(t),{s:tuple(float(x) for x in m.ch2['hand'+s](t)) for s in'LR'}
+def grip(m,t):return m.W(t),{s:tuple(float(x) for x in m.ch2['hand'+s](t)) for s in'LR' if 'hand'+s in m.ch2}
 def parity(m):
     """edge at the end against the edge at the start (loops) - must be +1"""
     return float(m.W(m.T-1e-6)[:,0]@m.W(0.)[:,0])

@@ -94,7 +94,7 @@ function bake(im,q){const w=im.naturalWidth||im.width,h=im.naturalHeight||im.hei
  g.filter='brightness('+q.b+') contrast('+q.t+')';g.drawImage(im,0,0);g.filter='none';g.globalCompositeOperation='color';g.globalAlpha=q.k;g.fillStyle=q.c;g.fillRect(0,0,w,h);
  g.globalCompositeOperation='destination-in';g.globalAlpha=1;g.drawImage(im,0,0);g.globalCompositeOperation='source-over';stats.baked++;return cv;}
 function tinted(path,tint){const q=TINT[tint];if(!q||!path)return null;const key=path+'@r2291-'+tint,old=PAINT.get(key);if(old){PAINT.delete(key);PAINT.set(key,old);return old;}
- const row=typeof readyImage==='function'?readyImage(path):null;if(!row?.image)return null;try{const image=bake(row.image,q);if(!image)return null;const v={path:key,image};PAINT.set(key,v);imageCache.set(key,{...row,path:key,image,ready:true});
+ const row=typeof readyImage==='function'?readyImage(path):null;if(!row?.image)return null;try{const image=bake(row.image,q);if(!image)return null;/* R2179 렉: 표식이 없는 캔버스는 엔진이 '계속 바뀌는 그림'으로 보고 몹마다 장면마다 시트 전체를 베껴 다시 올린다(사몽 P-2 에서 한 장면 4.5번, 약 22ms). 테두리도 빠진다 */image.__storyworldStaticSource={path:key};const v={path:key,image};PAINT.set(key,v);imageCache.set(key,{...row,path:key,image,ready:true});
   while(PAINT.size>MAX){const k=PAINT.keys().next().value;PAINT.delete(k);imageCache.delete(k);}return v;}catch(e){fail(e);return null;}}
 // R200·R380 이 이름을 다시 고른 뒤에도 빠진 몹의 옛 그림이 나오지 않게 가장 바깥에서 한 번 더 본다
 function install(){const S=window.__STORYWORLD_STORY_COMBAT_R54__;if(!S||typeof S.frameFor!=='function')return false;if(S.__r2291)return true;
