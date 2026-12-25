@@ -70,7 +70,7 @@ function ghostArt(row){const p=row.ghost,a=cellArt(p);if(!a)return null;try{cons
 const backPath=()=>{try{return heroArt[player.hero]?.idle?.back||null;}catch(_){return null;}};
 const heroPath=()=>{try{const a=heroArt[player.hero];return a?.awakening||a?.idle?.right||null;}catch(_){return null;}};
 // R2174: 표에 자세(pose)가 없는 보스는 엔진 옛 원화 대신 지금 몸을 그리는 그림 한 칸
-const lookOf=e=>{try{return window.__STORYWORLD_MOB_DIR_ART_R1377__?.portrait?.(e)||null;}catch(_){return null;}};
+const lookOf=e=>{try{return window.__STORYWORLD_MOB_DIR_ART_R1377__?.portrait?.(e,'front')||null;}catch(_){return null;}};
 function lookArt(e){const p=lookOf(e);if(!p)return art(e?.path);const im=typeof readyImage==='function'?readyImage(p.path)?.image:null,c=window.__STORYWORLD_MOB_DIR_ART_R1377__?.tight?.(p.path,p.crop)||p.crop;return im&&c?{img:im,x:c.x,y:c.y,w:c.w,h:c.h}:null;}
 function want(paths){try{if(typeof ensureImages==='function'){const p=ensureImages(paths.filter(Boolean));if(p&&typeof p.catch==='function')p.catch(()=>{});}}catch(_){}}
 function canvas(w,h){const c=document.createElement('canvas');c.width=Math.max(1,w|0);c.height=Math.max(1,h|0);return c;}

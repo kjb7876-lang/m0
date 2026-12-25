@@ -46,7 +46,7 @@ function bossInfo(s){try{if(!s||s.part!=='pre')return null;const r=regionById?.[
   const live=(typeof room!=='undefined'&&room?.enemies||[]).find(e=>e&&e.boss&&e.hp>0);return {region:String(r.title||''),boss:String(live?.name||r.bosses[0]?.name||''),...artOf(live)};}catch(e){fail(e);return null;}}
 // R1036: 실루엣 그림은 게임이 지금 그 보스 몸을 그리는 그림으로(불면귀는 R760 portrait — 엔진 e.path 는 옛 회백 해골). 없으면 e.path 그대로.
 // R2174: 다른 보스도 같은 버그(교단·일곱 죄·사이보그 교주 …) → R1377 portrait 가 지금 몸 그림을 알려 준다.
-function artOf(e){let p=null;try{p=e?window.__STORYWORLD_BULMYEONGWI_R760__?.portrait?.(e)||window.__STORYWORLD_MOB_DIR_ART_R1377__?.portrait?.(e)||null:null;}catch(err){fail(err);}
+function artOf(e){let p=null;try{p=e?window.__STORYWORLD_BULMYEONGWI_R760__?.portrait?.(e)||window.__STORYWORLD_MOB_DIR_ART_R1377__?.portrait?.(e,'front')||null:null;}catch(err){fail(err);}
  return p&&p.path?{path:String(p.path),crop:p.crop||null}:{path:e?.path||null,crop:null};}
 const GOLD='#c9a46a',IVORY='#efe2cf',SHADE='58,13,34',SERIF='"Gowun Batang","Noto Serif KR","Nanum Myeongjo","Malgun Gothic",serif';
 const ease=x=>x<=0?0:x>=1?1:x*x*(3-2*x),win=(t,a,b)=>ease((t-a)/(b-a));

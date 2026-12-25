@@ -26,9 +26,9 @@ const SKIP='for(let i=0;i<300&&storyScene;i++)advanceScene();if(modal&&!storySce
  const E=[];h.run(`globalThis.__want=[];{const b=ensureImages;ensureImages=function(l){__want.push(...(l||[]));return b.apply(this,arguments);};}`);
  const old=J(`return room.enemies.find(e=>e.boss&&e.hp>0).path;`);
  const card=J(`const F=Object.values(window).filter(v=>v&&typeof v==='object'&&typeof v.cinema==='function'&&/R255|255/.test(String(v.revision||v.rev||'')))[0]||window.__STORYWORLD_STORY_FRAGMENTS_R255__||window.__STORYWORLD_FRAGMENTS_R255__;__want.length=0;const k=F&&(F.cinema||F.preview||F.play);const r=k?k({}):null;return {r,want:__want.slice()};`);
- ok(!!card.r&&card.want.some(p=>/idle_side/.test(p))&&!card.want.includes(old),'이름 카드가 새 그림을 받음: '+JSON.stringify(card).slice(0,200));
+ ok(!!card.r&&card.want.some(p=>/walk_down/.test(p))&&!card.want.includes(old),'이름 카드가 새 그림을 받음: '+JSON.stringify(card).slice(0,200));
  const cine=J(`__want.length=0;const r=__STORYWORLD_BOSS_CINEMATIC_R568__.play({zone:'ep1a11'});const w=__want.slice();__STORYWORLD_BOSS_CINEMATIC_R568__.skip();return {r,w};`);
- ok(cine.r&&cine.w.some(p=>/idle_side/.test(p))&&!cine.w.includes(old),'컷신이 새 그림을 받음: '+JSON.stringify(cine).slice(0,260));
+ ok(cine.r&&cine.w.some(p=>/walk_down/.test(p))&&!cine.w.includes(old),'컷신이 새 그림을 받음: '+JSON.stringify(cine).slice(0,260));
  // 게임처럼 그림이 실리고 보스가 나와 있는 상태로(옛 원화·새 시트 모두 받아 둔다)
  await h.run(`(()=>{const e=room.enemies.find(e=>e.boss&&e.hp>0);e.spawnState='active';e.visible=true;const D=__STORYWORLD_MOB_DIR_ART_R1377__.entryOf(e);return ensureImages([e.path,...Object.values(e.profile?.frames||{}).map(f=>f?.path),...Object.values(D.sheets).map(s=>s.path)].filter(Boolean));})()`);
  // R162 분신 여섯
