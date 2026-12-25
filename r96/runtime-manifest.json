@@ -35569,8 +35569,8 @@
     },
     {
       "path": "assets/r1590/samong-s06-boss-command-craft.glb",
-      "bytes": 709612,
-      "sha256": "48ba0bb4f55a6675467e4b9856fda251cf8c04e839c09f9583fd0a954ac6145c"
+      "bytes": 709564,
+      "sha256": "513a217d1a0312431aec719f2871a8ddeb6a4745c1ac1b806cf2f0f37e27ab5a"
     },
     {
       "path": "assets/r1590/samong-s06-boss-command-entity.glb",
@@ -43829,43 +43829,43 @@
     },
     {
       "path": "assets/r1837/s06-command-craft/atk_down6.webp",
-      "bytes": 213136,
-      "sha256": "449244766fc5aeb198a29bcfb97867c714fa3a816659c59f21b9ce3c01acf1b4"
+      "bytes": 213292,
+      "sha256": "cfa6f0f9c54253be627762dbb57c19ebf5517cda775d51762c31f607591f8f8b"
     },
     {
       "path": "assets/r1837/s06-command-craft/atk_side6.webp",
-      "bytes": 190458,
-      "sha256": "246c7ba532dd3d70be01bef4896f6eddd0d3a065d1b2e88e9b8b67a2e2ffad06"
+      "bytes": 190562,
+      "sha256": "8d2c2a5c54ffed9de9b493de0ba25ef8f33994dd1a08747538a4cc0908ee564e"
     },
     {
       "path": "assets/r1837/s06-command-craft/atk_up6.webp",
-      "bytes": 202234,
-      "sha256": "d60d74446080d4d0c80e92f7475247918c7b86dac781da13c1d92e2fcffabc87"
+      "bytes": 202462,
+      "sha256": "5fc6a03311d56112310919ce0390a17910f1da87f8596c07d653d4e1944a0586"
     },
     {
       "path": "assets/r1837/s06-command-craft/hit_side3.webp",
-      "bytes": 87298,
-      "sha256": "9f9c101ea5c1ea4ab30d940c62031a72fea8e8d279b2ef7667fbb09d9a5c41b8"
+      "bytes": 87452,
+      "sha256": "c4cf5863575eb50088dfb271ebf4fd85a8d8845470c745b7d0f8de313c328743"
     },
     {
       "path": "assets/r1837/s06-command-craft/idle_side4.webp",
-      "bytes": 121792,
-      "sha256": "7de9161710cabe5af0a017a5701b9c68f8a04a7c157c73e2bb6a513d1234145f"
+      "bytes": 121912,
+      "sha256": "d6c44710d8b337a2037faae8e277fd74743e1ae7d13167a165e3360328ef345d"
     },
     {
       "path": "assets/r1837/s06-command-craft/walk_down4.webp",
-      "bytes": 161306,
-      "sha256": "f70acbdf81acf0472bd7abcc88511886b4c303b6010e5d4721f27bb92a9b0b03"
+      "bytes": 161408,
+      "sha256": "eb1b66a6cd9b2ca61dce4b5a658dc0522ec7edb1f33ca766583ea5bf417b4253"
     },
     {
       "path": "assets/r1837/s06-command-craft/walk_side6.webp",
-      "bytes": 183280,
-      "sha256": "dcb1569223e880193442826cfd8f5ffdf322224e9c893f1f8f341491c8778e33"
+      "bytes": 183414,
+      "sha256": "f7588cb91b621351e733568e2eaf58feffb3129818bdb83f9bc38b2a37fa6ca7"
     },
     {
       "path": "assets/r1837/s06-command-craft/walk_up4.webp",
-      "bytes": 143036,
-      "sha256": "83c6ca70adfe74dc1e4e28d527201dea8f614c2677bee3ac23cca83cf622b283"
+      "bytes": 143166,
+      "sha256": "39b3515766d701fcf9f096374a936ce33fb42e71798b6075b51f0449903231bc"
     },
     {
       "path": "assets/r1837/s06-command-entity/atk_down6.webp",
@@ -99979,7 +99979,7 @@
     }
   ],
   "fileCount": 19995,
-  "totalBytes": 2816598201,
+  "totalBytes": 2816599281,
   "webHTMLSha256": "524aa11b8cd5715f5c1e208b239f54fefd3c83047e73703c812ef510a603bb73",
   "largest": [
     {
