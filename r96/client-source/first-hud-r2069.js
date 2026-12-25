@@ -58,6 +58,7 @@ const css=[
  // ── 지역 이름 카드(R2066 불러오는 화면의 이름과 같은 자리·크기) ──
  [H+'#stage #banner',`position:absolute!important;inset:auto 4vw max(10px,calc(15.5vh - var(--x2069b,0px))) max(5.2vw,calc(env(safe-area-inset-left) + 16px))!important;width:auto!important;max-width:none!important;margin:0!important;padding:0!important;transform:none!important;background:none!important;border:0!important;text-align:left!important;pointer-events:none;opacity:0!important;transition:opacity .8s ease!important;z-index:21`],
  [H+'#stage #banner.x-on','opacity:1!important;transition:opacity .6s ease!important'],[H+'#stage #banner.x-now','transition:none!important'],
+ [H+'#stage #banner.x-quick:not(.x-on)','transition:opacity .22s ease!important'],
  [H+'#banner>.x-nm',`display:block;color:#fbf1dd;font:400 clamp(46px,7.4vw,124px)/1.02 ${INK};letter-spacing:.01em;text-shadow:0 4px 22px #000,0 0 60px #000a;word-break:keep-all`],
  [H+'#banner>.x-nm.x-plain',`font:700 clamp(30px,4.4vw,72px)/1.2 ${SERIF}`],
  [H+'#banner>small',`position:absolute;left:.2vw;bottom:calc(1.5vh + clamp(48px,7.8vw,130px));display:block;margin:0!important;color:#e2bd7c!important;font:700 clamp(13px,1.2vw,19px)/1.4 ${SERIF}!important;letter-spacing:.14em!important;text-shadow:0 1px 10px #000;white-space:nowrap`],[H+'#banner>small i','font-style:normal;color:#b9ab94;letter-spacing:.04em;margin-left:12px'],
@@ -83,6 +84,7 @@ const css=[
  [H+'#r1641Cut.r i','-webkit-mask-image:linear-gradient(270deg,#000 58%,transparent 98%),linear-gradient(transparent,#000 20%,#000 84%,transparent)!important;mask-image:linear-gradient(270deg,#000 58%,transparent 98%),linear-gradient(transparent,#000 20%,#000 84%,transparent)!important'],
  [MO+'#r1641Cut i,'+MO+'#r1641Cut.r i','-webkit-mask-image:linear-gradient(90deg,transparent,#000 24%,#000 62%,transparent 98%),linear-gradient(transparent,#000 20%,#000 84%,transparent)!important;mask-image:linear-gradient(90deg,transparent,#000 24%,#000 62%,transparent 98%),linear-gradient(transparent,#000 20%,#000 84%,transparent)!important'],
  [H+'#r1641Cut b.x-ink',`font-family:${INK}!important;font-weight:400!important;font-size:clamp(26px,3.7vw,56px)!important;line-height:1!important`],
+ [H+'#r1641Cut b','isolation:isolate'],[H+'#r1641Cut b::before','content:"";position:absolute;z-index:-1;inset:-55% -16% -45%;pointer-events:none;background:radial-gradient(50% 50% at 50% 50%,rgba(8,6,7,.78),rgba(8,6,7,.5) 55%,rgba(8,6,7,0))'],/* R2080: 이름 바로 뒤에만 어둠 한 겹 */
  // 보스 체력 띠: 푸른 상자와 분홍 막대 대신 위 띠와 같은 어둠, 핏빛 막대, 명조 이름
  [H+'#bossbar',`background:linear-gradient(90deg,rgba(${WARM},0),rgba(${WARM},.62) 12%,rgba(${WARM},.62) 88%,rgba(${WARM},0))!important;border:0!important;box-shadow:none!important`],
  [H+'#bossbar #bossTitle',`font:700 13px/1.25 ${SERIF}!important;color:#eadcbc!important;text-align:center;letter-spacing:.02em`],[H+'#bossbar .bar','background:rgba(12,9,9,.92)!important;border:1px solid rgba(120,44,44,.7)!important;border-radius:0!important'],[H+'#bossbar #bossHP','background:linear-gradient(#a32a30,#6d141c)!important'],
@@ -118,6 +120,8 @@ const covered=()=>video()||G(()=>!!loading,false)||G(()=>!!modal,false)||G(()=>!
 // R420 은 8.5칸 안에 누가 서 있기만 해도 전투로 본다. 첫 상대(R2071, 7.7칸 앞)를 멀리서 보는 동안은 싸움이 아니므로 6칸 안으로 다가섰을 때부터 센다.
 const near=()=>G(()=>room.enemies.some(e=>e&&e.hp>0&&!e.hero&&!e.ally&&e.spawnState!=='hidden'&&Math.hypot(e.x-player.x,e.y-player.y)<6),false);
 const fight=()=>G(()=>!!room.engaged,false)||D.body.classList.contains('r420-combat')&&near();
+// R2080: 보스 등장 그림(R1641)이 이름을 크게 보여 주는 동안 지역 이름은 자리를 비킨다. 휴대폰은 이름 자리와 체력 구슬 자리가 같으므로 싸움이 붙으면 물러난다
+const cutUp=()=>$('r1641Cut')?.style.visibility==='visible',phone=()=>D.body.classList.contains('mobile-live-r63');
 function dress(){const b=$('banner');if(!b)return null;let nm=b.querySelector(':scope>.x-nm'),sm=b.querySelector(':scope>small');
  if(!nm){const t=[...b.childNodes].filter(n=>n.nodeType===3);nm=D.createElement('b');nm.className='x-nm';nm.textContent=t.map(n=>n.data).join('').trim();for(const n of t)n.remove();b.insertBefore(nm,b.firstChild);}
  flag(nm,'x-plain',!inky(nm.textContent));
@@ -127,7 +131,9 @@ function low(){const s=$('stage')?.getBoundingClientRect();if(s)D.documentElemen
 function hide(b){if(b)flag(b,'x-now',false),flag(b,'x-on',false);flag(D.body,'x2069card',false);show=null;setTimeout(()=>{if(!show)flag(D.body,'x2069name',false);},650);/* 알림은 이름이 옅어진 다음에 */}
 function frame(t){try{const b=$('banner');
  if(want&&!show){const z=G(()=>room.id,null);if(t-want.at>LIMIT||z!==want.zone&&!G(()=>loading,false)){want=null;}
-  else if(z===want.zone&&!covered()){if(dress()){low();const now=curtain();flag(b,'x-now',now);flag(b,'x-on',true);show={zone:z,k:0,last:t,at:t};flag(D.body,'x2069name',true);clock=G(()=>time,0);stats.cards++;if(now)stats.held++;if(!fight())flag(D.body,'x2069card',true);}want=null;}}
+  else if(cutUp())want=null;/* 놓친 이름은 싸움 한가운데에 띄우지 않는다(위 띠에 늘 있다) */
+  else if(z===want.zone&&!covered()&&!(phone()&&fight())){flag(b,'x-quick',false);if(dress()){low();const now=curtain();flag(b,'x-now',now);flag(b,'x-on',true);show={zone:z,k:0,last:t,at:t};flag(D.body,'x2069name',true);clock=G(()=>time,0);stats.cards++;if(now)stats.held++;if(!fight())flag(D.body,'x2069card',true);}want=null;}}
+ else if(show&&(cutUp()||phone()&&fight())){flag(b,'x-quick',true);hide(b);}
  else if(show){
   if(covered()||G(()=>room.id,null)!==show.zone){const again=G(()=>room.id,null)===show.zone&&show.k<HOLD*.6;const z=show.zone;hide(b);if(again){want={zone:z,at:t};stats.requeued++;}}
   // 막 걷힌 뒤에는 장면이 끊길 수 있다 → 한 장면에 많아야 50ms 로 세어, 끊긴 사이에 이름이 사라지지 않게 한다
