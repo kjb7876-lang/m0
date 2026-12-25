@@ -23,7 +23,7 @@ def look(rgb,L):
     c=cv2.GaussianBlur(rgb.astype(np.float32),(0,0),L.get('soft',1.1));w=np.float32([.2126,.7152,.0722]);l=c@w;ch=c-l[...,None]
     if L.get('hue'):# 회색 축 둘레로 돌린다
         a=math.radians(L['hue']);k=1/math.sqrt(3);C,S=math.cos(a),math.sin(a);R=np.float32([[C+k*k*(1-C) if i==j else k*k*(1-C)+[0,-k,k,k,0,-k,-k,k,0][i*3+j]*S for j in range(3)] for i in range(3)]);ch=ch@R.T;ch-=(ch@w)[...,None]
-    x,y=L['curve'];n=np.interp(l,x,y).astype(np.float32);g=n/np.maximum(l,1.);warm=np.float32(L.get('gap',(1.16,.98,.72)));up=np.clip(n-l,0,None)[...,None]
+    x,y=L['curve'];n=np.interp(l,x,y).astype(np.float32);g=n/np.maximum(l,1.);warm=np.float32(L.get('gap',(1.08,.99,.84)));up=np.clip(n-l,0,None)[...,None]
     return np.clip(n[...,None]+ch*(L.get('sat',1.)*np.clip(g,.7,1.25))[...,None]+up*(warm-warm@w),0,255)
 def ring(al,r):
     """알파를 r 화소 넓힌 부드러운 띠"""
