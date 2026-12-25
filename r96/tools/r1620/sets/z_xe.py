@@ -68,7 +68,7 @@ def s5g():
     """불 켜진 창으로 가는 눈길: 구두와 군화가 나란히 올라가다 가방 하나가 놓인 데서 한 사람 발자국만 남는다"""
     z=Z('S-05-G');K=keepof(z);S=Slots(z,K);H=Slots(z)
     snow(z,'dawn')
-    dia(z,'xe_twosteps',29,61,8,11.17);dia(z,'xe_onesteps',13,21,8,11.17)
+    dia(z,'xe_twosteps',29,61,8,11.17);dia(z,'xe_onesteps',21,21,8,11.17);z.decal(D+'xe_stepsdoor.webp',9.0,3.4,24.0,18.4,raw=1)      # 마지막 발자국은 불 켜진 문 앞에서 멎는다
     W_(S,z,'litresid',(13.4,3),'n',maxd=3.6,gap=.02);light(z,13.4,5.9,5.0,.34,HOME);mat_(z,'xb_spill',14.6,5.9,4.6,4.2,raw=1,a=.42,color=0xffb46a)
     obj(z,'xe_suitcase',*lane(26.6,6.4),pad=-.02);light(z,*lane(27.0,5.2),2.8,.28,SNOWM)
     W_(S,z,'snowwall',(3,13.6),'w',maxd=3.4);W_(S,z,'darkresid',(3,19.4),'w',maxd=3.6);obj(z,'xe_sentrybox',*lane(20.8,10.8),pad=-.08);obj(z,'s5_snowheap0',*lane(18.0,-9.2),pad=-.12)
@@ -108,7 +108,7 @@ def s6g():
     """유도등 눈밭: 초록 등이 둘씩 짝지어 벙커의 따뜻한 문까지 데려간다. 하늘의 초록빛이 얼음에 어린다"""
     z=Z('S-06-G');K=keepof(z);S=Slots(z,K);H=Slots(z)
     snow(z,'auro')
-    dia(z,'xe_tracks',13,61,8,12.83)
+    dia(z,'xe_tracks',29,61,8,12.26);z.decal(D+'xe_trackbend.webp',5.2,5.1,27.6,27.5,raw=1)      # 궤도 자국은 같은 무늬 그대로 벙커 문 앞까지 굽어 간다
     W_(S,z,'bunkermouth',(12.6,3),'n',maxd=3.6,gap=.02);light(z,12.8,6.6,5.2,.36,BUNK);mat_(z,'xb_spill',14.1,6.9,4.8,4.6,raw=1,a=.44,color=0xffb060)
     for i,(t,d) in enumerate(((22.6,8.0),(22.6,-8.0),(34.0,8.0),(34.0,-8.0),(45.4,8.0),(45.4,-8.0),(56.8,8.0),(56.8,-8.0))): x,y=lane(t,d);obj(z,'xe_beacon%d'%(i%4//2),x,y,pad=.02);light(z,x+.2,y+.3,3.2,.32,BEAC)
     obj(z,'xe_iceblock1',*lane(17.0,-10.4),pad=-.10);obj(z,'s6_waterdrum_n',*lane(17.4,11.6),pad=-.06);W_(S,z,'s6_snowturret0',(3,18.6),'w') if 0 else obj(z,'s6_snowturret0',*lane(26.6,-12.4),pad=-.05);obj(z,'xe_sled',*lane(28.4,10.6),pad=-.10)
@@ -131,7 +131,7 @@ def s7b():
 def s7d():
     """여섯 유품이 비추는 내리막: 인형과 출석부, 도복과 영수증, 술잔과 약병이 저마다 다른 빛으로 검은 식탁보 길을 밝힌다"""
     z=Z('S-07-D');K=keepof(z);S=Slots(z,K);H=Slots(z)
-    dia(z,'xe_clothroad',12,60,8,11.65)
+    for i,t in enumerate(range(12,61,8)): mat_(z,'xe_clothhead' if i==0 else 'xe_clothtail' if i==6 else 'xe_clothroad%d'%(i%2),t,t,11.94,11.94,raw=1)      # 두 토막을 번갈아, 양 끝은 레이스 단
     for k,t,d,c in((0,17.6,9.4,R0),(1,25.4,-9.4,R1),(2,33.2,9.4,R2),(3,41.0,-9.4,R3),(4,48.8,9.4,R4),(5,56.6,-9.4,R5)):
         x,y=lane(t,d);obj(z,'xe_relic%d'%k,x,y,pad=-.04);light(z,x+.4,y+.5,4.6,.46,c);mat_(z,'pool_soft' if 0 else 'xe_relicpool',x-(d>0)*.9+(d<0)*.9,y+(d>0)*.9-(d<0)*.9,7.2,7.2,raw=1,color=int(c[1:],16),a=.85)
     # 비친 그림자 막: 위에는 웅크린 아이, 가운데는 칼 짚은 사람, 아래는 두 팔 벌린 사람
@@ -147,7 +147,7 @@ def s7g():
     for k,t,d,s in((5,20.4,-10.0,'w'),(4,27.6,10.0,'n'),(3,34.8,-10.2,'w'),(2,42.0,10.2,'n'),(1,49.2,-10.2,'w'),(0,56.4,10.2,'n')):
         x,y=lane(t,d);obj(z,'xe_mirror%d_%s'%(k,s),x,y,pad=-.04);n=s=='n';light(z,x+(.2 if n else 1.5),y+(1.5 if n else .2),3.4,(.16,.18,.20,.22,.25,.28)[k],SILV2)
     for t,d in((56.0,5.6),(48.6,-6.0),(60.0,-4.6),(51.6,6.4),(44.0,-6.6),(41.8,6.2)): mat_(z,'xe_shards',*lane(t,d),4.6,3.8,raw=1)
-    for k,t in((0,52.6),(1,37.0),(2,21.0)): over(z,'xe_myshade%d'%k,t,t,9.6,9.6,a=(.72,.82,.92)[k])
+    for k,t in((0,52.6),(1,37.0),(2,21.0)): over(z,'xe_myshade%d'%k,t,t,10.4,10.4,a=(.72,.82,.92)[k])
     # 흰 천을 걷어 낸 자리와 끝내 덮어 둔 의자: 거울을 가리던 것들
     obj(z,'s7_heap0',*lane(60.4,-10.2),pad=-.12);obj(z,'s7_heap1',*lane(48.6,11.8),pad=-.12);W_(H,z,'s7_curtain1',(38.8,18),'n',hang=.0,maxd=4.0);W_(H,z,'s7_curtain0',(18,38.8),'w',hang=.0,maxd=4.0);obj(z,'s7_heap0',*lane(41.8,-11.0),pad=-.12);W_(S,z,'veilmirror',(3,11.6),'w',maxd=3.8);obj(z,'s7_split1',*lane(26.0,-9.0),pad=-.04);obj(z,'s7_split0',*lane(35.0,9.0),pad=-.04);W_(S,z,'veilmirror',(57.6,37),'n',maxd=4.2);W_(S,z,'veilmirror',(37,57.6),'w',maxd=4.2)
     for t,a in((60,.12),(45,.14),(29,.15)): light(z,t,t,8.0,a,SILV)

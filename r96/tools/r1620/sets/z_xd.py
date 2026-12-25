@@ -89,6 +89,7 @@ def scd():
     """승강기 갱도: 권상기에서 풀린 굵은 줄이 안내 레일을 따라 바닥까지 내려간다. 발밑의 층 번호가 16 에서 2 로 줄어든다"""
     z=Z('S-04-D');K=keepof(z);S=Slots(z,K);H=Slots(z)
     dia(z,'xd_shaftrail',10,58,8,14.83)
+    for t in(6.0,62.0): [over(z,'xd_ropeend%d'%j,*lane(t,d),3.31,3.31) for j,d in((0,-4.85),(1,4.85))]       # 줄과 레일의 위아래 끝은 볼트로 박은 고정판에 물린다
     for i,n in enumerate((16,14,12,10,8,6,4,2)): over(z,'xd_fnum%d'%n,12.6+6.4*i,12.6+6.4*i,6.4,6.4,a=.95)
     # 위: 권상기
     W_(S,z,'winch',(9.6,3),'n');light(z,10.0,6.4,5.4,.26,LAND);W_(S,z,'s4_pipes',(16.4,3),'n');W_(S,z,'s4_toolshelf',(3,10.4),'w');obj(z,'s4_reel',*lane(14.8,-9.6),pad=-.06);W_(H,z,'shaftlamp',(20.6,3),'n',hang=0);W_(H,z,'shaftlamp',(3,17.6),'w',hang=0)

@@ -96,13 +96,28 @@ def floordial(W=25,name='xd_floordial'):
     cr=np.asarray(cr).astype('f4')/255;rgb=rgb*(1-.86*cr[...,None]);dt=np.clip((n3-.55)/.2,0,1);rgb=rgb*(1-.10*dt[...,None]);save(rgb,a_[...,3]/255*np.where(q<7.5,.92,.97),name)
 def shaftrail(d=8.0,name='xd_shaftrail',k=46):
     """갱도의 안내 레일과 굵은 줄(이어 붙인다): 양옆 T 자 레일, 안쪽에 기름 먹은 줄 세 가닥씩, 층마다 조임쇠"""
-    S=d*Z2;W=9.4;w,h,x,q=strip(S,W,k);n=pn(w,h,30,101);n2=pn(w,h,120,102);rgb=np.zeros((h,w,3),'f4')+np.array((12,12,14),'f4');al=np.zeros((h,w),'f4')
+    S=d*Z2;W=9.4;w,h,x,q=strip(S,W,k);n=pw(w,h,30,101);n2=pw(w,h,120,102);rgb=np.zeros((h,w,3),'f4')+np.array((12,12,14),'f4');al=np.zeros((h,w),'f4')
     for t in(-1,1):
         v=q-t*3.95;m=np.abs(v)<.36;al=np.where(np.abs(v)<.52,np.maximum(al,.5*np.clip((.52-np.abs(v))/.14,0,1)),al);rgb=np.where(m[...,None],np.array((76,80,86),'f4')*(.72+.45*n2)[...,None],rgb);al=np.where(m,.97,al);m=np.abs(v)<.10;rgb=np.where(m[...,None],np.array((166,170,174),'f4')*(.74+.34*n2)[...,None],rgb);m=np.abs(v-.13)<.035;rgb=np.where(m[...,None],np.array((22,23,26),'f4'),rgb)
         ph=(x/S*4)%1;br=(np.abs(ph-.5)<.055)&(np.abs(v)<.66);rgb=np.where(br[...,None],np.array((104,86,62),'f4')*(.7+.4*n2)[...,None],rgb);al=np.where(br,.97,al);bo=((np.hypot((ph-.5)*S/4,np.abs(v)-.50))<.055);rgb=np.where(bo[...,None],np.array((190,170,130),'f4'),rgb)
         for i,o in enumerate((2.62,2.92,3.22)):
             c=t*o+.05*np.sin(x*2*math.pi/S*(i+1)+i*2+t);z=q-c;R=.088;m=np.abs(z)<R;tw=np.abs((((x*1.0+z*1.3)/.17)%1)-.5)*2;f=np.sqrt(np.clip(1-(z/R)**2,0,1));sh=np.clip((.20-np.abs(z-.05))/.10,0,1)*.5;al=np.where((al<.5)&(sh>0),np.maximum(al,sh),al);rgb=np.where(m[...,None],np.array((112,108,102),'f4')*((.32+.66*tw)*(.35+.75*f)*(.8+.3*n)*(1-.25*np.clip(z/R,0,1)))[...,None],rgb);al=np.where(m,.98,al)
     diag(rgb,al,d+W/Z2+.2,name,k,ext=1)
+def ropeend(j=0,W=2.7,H=1.7,k=60):
+    """갱도 안내 레일과 줄 세 가닥이 끝나는 자리의 고정판: 볼트로 박은 강판, 줄마다 쐐기 소켓, 레일 끝의 멈춤쇠. j 0 화면 왼쪽 줄, 1 오른쪽 줄"""
+    S2=4;K2=k*S2;im=Image.new('RGBA',(int(H*K2),int(W*K2)),(0,0,0,0));d=ImageDraw.Draw(im);s=1 if j==0 else -1;X=lambda a,b:((H/2+a)*K2,(W/2+s*b)*K2)
+    def box(a0,b0,a1,b1,c,r=0,o=None):
+        p,q=X(a0,b0),X(a1,b1);d.rounded_rectangle((min(p[0],q[0]),min(p[1],q[1]),max(p[0],q[0]),max(p[1],q[1])),r*K2,fill=c,outline=o,width=int(.022*K2))
+    for i in range(6): box(-.52+.02*i,-1.31+.02*i,.58-.02*i,1.18-.02*i,(4,5,7,34+16*i),.10)          # 판 밑 그늘
+    box(-.47,-1.26,.47,1.09,(66,70,76,255),.07,(20,22,25,255));box(-.44,-1.23,.44,1.06,(92,97,103,255),.06);box(-.41,-1.20,.44,1.06,(74,79,85,255),.05)
+    box(-.40,-1.17,-.34,1.00,(150,128,62,255));[box(-.40,b,-.34,b+.10,(34,32,28,255)) for b in np.arange(-1.12,.98,.24)]      # 닳은 경고띠
+    box(.34,-1.17,.40,1.00,(150,128,62,255));[box(.34,b,.40,b+.10,(34,32,28,255)) for b in np.arange(-1.12,.98,.24)]
+    for o in(2.62,2.92,3.22):                                                                      # 줄 소켓(가운데에서 잰 자리 3.43)
+        b=o-3.43;box(-.30,b-.125,.32,b+.145,(16,17,20,190),.05);box(-.29,b-.115,.29,b+.115,(112,106,94,255),.05,(30,29,27,255));box(-.27,b-.095,.27,b-.045,(176,168,148,255),.02);box(-.10,b-.15,.10,b+.15,(84,86,90,255),.03,(26,27,30,255));box(-.08,b-.13,.08,b-.08,(150,154,158,255),.02)
+    b=3.95-3.43;box(-.31,b-.24,.33,b+.26,(16,17,20,190),.04);box(-.30,b-.22,.30,b+.22,(118,66,46,255),.03,(34,22,18,255));box(-.28,b-.20,.28,b-.13,(172,108,78,255),.02);box(-.10,b-.10,.10,b+.12,(84,50,38,255),.02)                       # 레일 멈춤쇠
+    for a in(-.22,.22):
+        for b in(-1.09,.93): p=X(a,b);r=.060*K2;d.ellipse((p[0]-r,p[1]-r,p[0]+r*1.25,p[1]+r*1.25),fill=(20,21,24,255));d.ellipse((p[0]-r,p[1]-r,p[0]+r,p[1]+r),fill=(136,138,140,255));d.ellipse((p[0]-r*.6,p[1]-r*.7,p[0]+r*.2,p[1]+r*.1),fill=(190,192,192,255))
+    w,h=int(H*k),int(W*k);a=np.asarray(im.resize((w,h),Image.LANCZOS)).astype('f4');n=noise(w,h,9,171+j);n2=noise(w,h,3,173);diag(a[...,:3]*(.74+.26*n+.12*n2)[...,None],a[...,3]/255,(W+H)/Z2+.2,'xd_ropeend%d'%j,k)
 def fnum(i,W=6.4):
     """바닥에 찍힌 층 번호: 화면에서 바로 읽히게 비스듬히 돌려 그린 닳은 흰 글자"""
     k0=52;S2=3;N=int(W*k0*S2);t=Image.new('L',(N,N),0);f=ImageFont.truetype(FONT,int(3.1*k0*S2));D=ImageDraw.Draw(t);D.text((N/2,N/2),str(i),font=f,fill=255,anchor='mm',stroke_width=int(.07*k0*S2),stroke_fill=255);bb=D.textbbox((N/2,N/2),str(i),font=f,anchor='mm');e=.30*k0*S2
@@ -151,7 +166,7 @@ def matfoot(W=9.0,H=8.0,name='xd_matfoot',seed=161):
         X,Y=W/2+r.normal(0,W*.19),H/2+r.normal(0,H*.20);a=r.normal(math.pi/4,.5);l=r.uniform(.25,1.3);c=int(r.choice((26,30,150)));P=[((X+(t-.5)*l*math.cos(a)+.05*math.sin(t*3)*l)*k,(Y+(t-.5)*l*math.sin(a))*k) for t in np.linspace(0,1,7)];D.line(P,fill=(c,c,c+2,int(r.uniform(60,150))),width=max(1,int(r.uniform(.012,.034)*k)))
     a=np.asarray(im.resize((w,h),Image.LANCZOS)).astype('f4');A=a[...,3]/255*e;g=e*.16*(.6+.8*n2);t=A+g*(1-A);save((a[...,:3]*A[...,None]+np.array((34,35,38),'f4')*(g*(1-A))[...,None])/np.maximum(t,.004)[...,None],t,name)
 ALLX={'footring':footring,'slash':slash,'blackmat':blackmat,'inkbleed':inkbleed,'ringmark':ringmark,'leaves':leaves,'leaves1':leaves1,'bandage':bandage,'slabs':slabs,'floordial':floordial,'shaftrail':shaftrail,'letters':letters,'debris':rubblering}
-ALLX.update({'matend':matend,'dawnpane':dawnpane,'dawnslit':dawnslit,'lettertrail':lettertrail,'matfoot':matfoot});ALLX.update({'fnum%d'%i:(lambda i=i:fnum(i)) for i in(2,4,6,8,10,12,14,16)})
+ALLX.update({'ropeend0':ropeend,'ropeend1':lambda:ropeend(1)});ALLX.update({'matend':matend,'dawnpane':dawnpane,'dawnslit':dawnslit,'lettertrail':lettertrail,'matfoot':matfoot});ALLX.update({'fnum%d'%i:(lambda i=i:fnum(i)) for i in(2,4,6,8,10,12,14,16)})
 if __name__=='__main__':
     for n in(sys.argv[1:] or ALLX):
         try: ALLX[n]()
