@@ -35790,7 +35790,7 @@
     {
       "path": "assets/r1600/lauren-motion.bin",
       "bytes": 238608,
-      "sha256": "476c7db8425c406d368c52853975582e52f245bd99bd915eca9e6b22041a76c6"
+      "sha256": "7bc84f1accc2445714b27b8cc1f5d00fd5c23f2e3ae653c5b4705a1516807b16"
     },
     {
       "path": "assets/r1600/michaela-3d.glb",
@@ -35800,7 +35800,7 @@
     {
       "path": "assets/r1600/michaela-motion.bin",
       "bytes": 207480,
-      "sha256": "eb809bbe58ae6ac311a9550b87f5d70929335ec014adf70c7ef79f85e9377a93"
+      "sha256": "d52252e4a1edacff95a248f2ce75b325004cf4fa2e88c4cbc64c2f4f95cc9228"
     },
     {
       "path": "assets/r1600/neon-3d.glb",
@@ -35820,7 +35820,7 @@
     {
       "path": "assets/r1600/persona-motion.bin",
       "bytes": 183656,
-      "sha256": "f3532a515a0e80dbbf62d3610600e7acc4fd62ccbffd4ddc1770f5f32b4dc5b7"
+      "sha256": "fe05066e0aae1777016943c652f97a678849254c6f2a821b119c85bb518a5b8c"
     },
     {
       "path": "assets/r1600/seoha-3d.glb",
@@ -97264,8 +97264,8 @@
     },
     {
       "path": "hero-shade-r1617.js",
-      "bytes": 19236,
-      "sha256": "75cbf1a83fae13c265c51a858beeeda1ab8f3ddce3bf8cd70732dd1d4af3da7d"
+      "bytes": 21322,
+      "sha256": "fbd2e4e4d60c4fa367616c17e261fc1ff79e9442a6ec365d9486c3ff9766ff28"
     },
     {
       "path": "hero-skills-r269.js",
@@ -99919,7 +99919,7 @@
     }
   ],
   "fileCount": 19983,
-  "totalBytes": 2816667072,
+  "totalBytes": 2816669158,
   "webHTMLSha256": "c0a4be7eb02a911e47b8134942c8cb5ed95ccc339ba11ad017f5f27b36d28ed7",
   "largest": [
     {
