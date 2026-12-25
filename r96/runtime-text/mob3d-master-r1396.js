@@ -54,6 +54,9 @@ EXTRA['r1410:bileCrescent']='3d';// R2009 끓어오르는 검은 소화액 새 3
 EXTRA['r1410:heelBlade']='3d';// R2011 붉은 하이힐 칼날 새 3D
 EXTRA['r1410:lipstickSlug']='3d';// R2012 공중을 가르는 립스틱 탄환 새 3D
 EXTRA['r1410:hexSubject']='3d';// R2025 육망성의 흑마술 실험체 새 3D
+EXTRA['r1410:gourmetScrap']='3d';// R2007 버려진 최고급 식재료 새 3D
+EXTRA['r1410:banknoteBlade']='3d';// R2013 칼날이 된 지폐 새 3D
+EXTRA['r1410:cursedSpearCoat']='3d';// R2024 흑마법사의 저주창 새 3D
 const TABLE=Object.assign({},EXTRA,typeof base.table89==='function'?base.table89():{},SUPERSEDE);
 const HAS3D=new Set(Object.keys(TABLE).filter(k=>TABLE[k]==='3d').map(k=>k.split(':')[0]));
 const zone=()=>{try{return typeof room==='object'&&room?String(room.id||''):'';}catch(_){return '';}};

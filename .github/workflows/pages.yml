@@ -1960,6 +1960,9 @@ jobs:
           node r96/qa/r2011/r2011-cpu-check.cjs
           node r96/qa/r2012/r2012-cpu-check.cjs
           node r96/qa/r2025/r2025-cpu-check.cjs
+          node r96/qa/r2007/r2007-cpu-check.cjs
+          node r96/qa/r2013/r2013-cpu-check.cjs
+          node r96/qa/r2024/r2024-cpu-check.cjs
       - name: R1174b persona cut-in Dots CX-0153PC art applied (bust, awake, orbs8, sigil12) CPU check
         run: node r96/qa/r1174/r1174b-dots-cpu-check.cjs
       - name: R1155 EGO and persona own sound effects (numpy-synthesised; basic, Q/W/E/R, ink passives, celestial branches and ticks remapped only in hidden-hero form) CPU check
