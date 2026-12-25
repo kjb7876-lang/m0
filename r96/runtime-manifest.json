@@ -35498,6 +35498,11 @@
       "sha256": "a33822e50a9b9856b60857fb7c8b0d953fca21dd8fbc72290f5693a93006bd5c"
     },
     {
+      "path": "assets/r1590/murder03-boss-blue-executor.glb",
+      "bytes": 1391496,
+      "sha256": "cffffb63cbdb6d9a4f3b2c0ec396cb69cea41756beb42de81809d1ef35a128ba"
+    },
+    {
       "path": "assets/r1590/murder03-boss-rooftop-custodian.glb",
       "bytes": 1437928,
       "sha256": "94816922d6cbb2877f8e0c966f2ba726d6c19ccd5d8805d02fb74e869ce324ba"
@@ -95689,8 +95694,8 @@
     },
     {
       "path": "boss3d-kinds-d.js",
-      "bytes": 5831,
-      "sha256": "08c69ef612dc419785655896a1b4380ac25e8b6e213f542e2b32be545b2749f3"
+      "bytes": 6163,
+      "sha256": "2b74c3602aa9e6ed94a585d81ac520ac72b777bb9b29995170984e211255b4fa"
     },
     {
       "path": "boss3d-kinds-e.js",
@@ -99833,8 +99838,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 19966,
-  "totalBytes": 2809222986,
+  "fileCount": 19967,
+  "totalBytes": 2810614814,
   "webHTMLSha256": "1d36892645111d30f15048712932f9aacd3b17a3c07c33c2a984a2df1216d9f1",
   "largest": [
     {
