@@ -44968,6 +44968,26 @@
       "sha256": "5daee0a67ca5c5e87924ac33eb99e097e956849af0aec15c6226553400a92348"
     },
     {
+      "path": "assets/r2300/bar.webp",
+      "bytes": 3860,
+      "sha256": "1737e02ede104a913c19f3f0f0145b4eae818855d2f3abd98f9beae463fa0ae6"
+    },
+    {
+      "path": "assets/r2300/disc.webp",
+      "bytes": 3814,
+      "sha256": "38e806481c03eacaf94f8d32978afac05e011326d099fa3b38632dfdd778ccab"
+    },
+    {
+      "path": "assets/r2300/index.json",
+      "bytes": 520,
+      "sha256": "f420aa02b824d8b38e83bb355028492c244de70dbb5ab663ee08998bf6c43973"
+    },
+    {
+      "path": "assets/r2300/ring.webp",
+      "bytes": 6200,
+      "sha256": "6ee40ec857b10af3ba0e6336a7bf3740c8177d71435f9dccd22026e0022914c7"
+    },
+    {
       "path": "assets/r242/hwando/attack-e.webp",
       "bytes": 393010,
       "sha256": "5e5bcc203838ed815782b9e4c4d707fde65308cb8feda6f469facc96794c7b73"
@@ -97433,6 +97453,11 @@
       "sha256": "dbf0ce83f6f366ae83fa516242df9b338449c368f5f23212a9a7626bef9753f6"
     },
     {
+      "path": "hud-craft-r2300.js",
+      "bytes": 25466,
+      "sha256": "3d5e4f1d8f8e72cc4e5bb6ffcd77f1acaec64dcbf9932168d33bc7eca4c2d8d3"
+    },
+    {
       "path": "hud-menu-r339.js",
       "bytes": 7538,
       "sha256": "e117ce21aa3e30f3130af212ee82f6d103bf66392d4c337b78b3c8a0add053f6"
@@ -97559,8 +97584,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 6619880,
-      "sha256": "b4efc7bd12cea34d9f8577437c7a524fc0661bb82fddeeff1a8f6a0824c60b64"
+      "bytes": 6619925,
+      "sha256": "9178ac3539004115dbbf31747bb1fab66a0104cb3bd8095f65485b4bd6f046d6"
     },
     {
       "path": "ink-chars-r1090.js",
@@ -99644,8 +99669,8 @@
     },
     {
       "path": "ui-craft-r2293.js",
-      "bytes": 68931,
-      "sha256": "72ea5b0cd3b1fd1d84d2e05ebdab83941778e024949d16bc03757391cbc89265"
+      "bytes": 68927,
+      "sha256": "7f09c1ea1fb5948c866e550c79a492e91ecd3d4d1a94b8d2e478780d00a1d9bf"
     },
     {
       "path": "ui-hanji-r1086.js",
@@ -99903,9 +99928,9 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 19980,
-  "totalBytes": 2816448093,
-  "webHTMLSha256": "b4efc7bd12cea34d9f8577437c7a524fc0661bb82fddeeff1a8f6a0824c60b64",
+  "fileCount": 19985,
+  "totalBytes": 2816487994,
+  "webHTMLSha256": "9178ac3539004115dbbf31747bb1fab66a0104cb3bd8095f65485b4bd6f046d6",
   "largest": [
     {
       "path": "index.html",

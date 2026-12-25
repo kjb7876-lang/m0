@@ -332,7 +332,7 @@ ${TH}{font-family:${SER}}
 ${TP}{width:min(420px,calc(100vw - 40px))}
 ${TP}>div:first-child{font:400 34px/1.1 ${BR};color:${INK}}
 ${TP}.r87-pause button:first-of-type{margin-top:16px}
-${TH}:has(>.r87-load[style*="block"]) :is(.r87-boss,.r87-hero,.r87-hint,.r87-cross){visibility:hidden}/* 준비 중에는 보스가 아직 정해지지 않아 늘 '발록' 이름이 비쳤다 */
+/* 준비 중에 비치던 임시 보스 이름은 R2300(hud-craft)이 가린다 — :has 안에서 style 을 읽으면 막대 하나가 줄 때마다 화면 전체를 다시 계산했다 */
 ${TP} .r87-loadstep{font-size:14px!important;opacity:1!important;color:${MUTE}}
 ${TP} .r87-loadbar{width:100%!important;height:5px!important;margin-top:14px!important;background:#8a7c6859!important}${TP} .r87-loadbar i{background:${KICK}!important}
 ${T0} #r1477Return{font:700 14px/1.3 ${SER}!important;letter-spacing:0!important;color:${LIGHT}!important;background:#0f0d0cd9!important;border:1px solid #8f7f62!important;border-radius:2px!important;box-shadow:none!important}${T0} #r1477Return:is(:hover,:focus-visible){background:#3a2e24!important;border-color:#d9c79c!important}${T0} #r1477Return span:last-child{font-family:${SER}!important;border-radius:2px!important}
