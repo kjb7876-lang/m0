@@ -70,7 +70,7 @@ news:{c:'#87806f',k:.72,b:.92,t:1.1},bronze:{c:'#94693a',k:.5,b:.94,t:1.06},stee
 verdigris:{c:'#54796c',k:.55,b:.94,t:1.04},venom:{c:'#74803f',k:.52,b:.96,t:1.05},violet:{c:'#6f5a8c',k:.52,b:.92,t:1.05},rust:{c:'#8f5434',k:.5,b:.9,t:1.06},amber:{c:'#b3803f',k:.5,b:1,t:1.05},
 seal:{c:'#983c34',k:.58,b:.92,t:1.06},khaki:{c:'#7d7048',k:.55,b:.94,t:1.05},paper:{c:'#ae9763',k:.55,b:1.02,t:1.04},furnace:{c:'#b85c30',k:.5,b:.96,t:1.08},iron:{c:'#565d68',k:.7,b:.88,t:1.1},brass:{c:'#a88448',k:.55,b:.96,t:1.05}});
 const SUF=/(?:\s*·\s*짙은 형상|\s+(?:\d+|증원|후속 증원|우두머리|추격대))+$/,PRE=/^(?:중간보스|출현 둥지|지역 수호자)\s*·\s*/;
-const major=e=>!!(e.boss||e.midboss||e.persona||e.hero||e.r600Boss||PRE.test(String(e.name||'')));
+const major=e=>!!(e.boss||e.midboss||e.persona||e.hero||e.r600Boss||e.r170Tower||e.r75Tower||e.r251Circle||PRE.test(String(e.name||'')));
 const DREAM=/^사몽:/;
 const rowOf=n=>{const s=String(n||'').replace(DREAM,''),k=s.replace(SUF,'').trim();return Object.hasOwn(DROP,s)?DROP[s]:Object.hasOwn(DROP,k)?DROP[k]:null;};
 const coreOf=n=>{const s=String(n||'').replace(DREAM,'');return rowOf(s)&&Object.hasOwn(DROP,s)?s:s.replace(SUF,'').trim();};
@@ -78,9 +78,11 @@ const coreOf=n=>{const s=String(n||'').replace(DREAM,'');return rowOf(s)&&Object
 function see(e){if(!prefs.on||!e||e.r2291||typeof e.name!=='string'||major(e))return false;const q=rowOf(e.name);if(!q||(q.zone&&!q.zone.test(String(typeof room==='object'&&room?room.id:''))))return false;
  const from=e.name;e.name=from.replace(coreOf(from),q.as);e.r2291={from,as:q.as,tint:q.tint,label:q.label};if(typeof e.r373Name==='string')e.r373Name=e.r373Name.replace(coreOf(from),q.as);if(e.profile)e.profile={...e.profile,name:e.name};
  e.r200Shade=null;e.r380Mob=null;stats.taken++;return true;}
-const combatName=e=>e?.r2291?.from||e?.name;
+/** 지금도 대신 선 몹인가 — 나중에 목표물('세뇌당한 기억의 조각' 석상)처럼 다른 것이 되면 제 그림·제 규칙으로 돌아간다 */
+const active=e=>!!(prefs.on&&e?.r2291&&String(e.name||'').includes(e.r2291.as));
+const combatName=e=>active(e)?e.r2291.from:e?.name;
 /** 화면에 쓰는 이름 */
-function label(e){const n=String((typeof e==='string'?e:e?.name)||'');if(!prefs.on)return n;if(e?.r2291)return n.replace(e.r2291.as,e.r2291.label);if(e?.boss)return n;
+function label(e){const n=String((typeof e==='string'?e:e?.name)||'');if(!prefs.on)return n;if(typeof e==='object'&&active(e))return n.replace(e.r2291.as,e.r2291.label);if(e?.boss)return n;
  const p=(n.match(PRE)||[''])[0],k=n.slice(p.length).replace(SUF,'').trim();return Object.hasOwn(RENAME,k)?n.replace(k,RENAME[k]):n;}
 const SIX=['walk_side','walk_up','walk_down','atk_side','atk_up','atk_down'],ART=new Map();
 /** 대신 선 몹의 원화 표(R1377) */
@@ -96,8 +98,8 @@ function tinted(path,tint){const q=TINT[tint];if(!q||!path)return null;const key
   while(PAINT.size>MAX){const k=PAINT.keys().next().value;PAINT.delete(k);imageCache.delete(k);}return v;}catch(e){fail(e);return null;}}
 // R200·R380 이 이름을 다시 고른 뒤에도 빠진 몹의 옛 그림이 나오지 않게 가장 바깥에서 한 번 더 본다
 function install(){const S=window.__STORYWORLD_STORY_COMBAT_R54__;if(!S||typeof S.frameFor!=='function')return false;if(S.__r2291)return true;
- window.__STORYWORLD_STORY_COMBAT_R54__=Object.freeze({...S,__r2291:true,frameFor(e,f){try{see(e);if(e?.r2291&&prefs.on){e.r200Shade=null;e.r380Mob=null;return f;}const v=S.frameFor(e,f);if(see(e))return f;return v;}catch(err){fail(err);return S.frameFor(e,f);}}});return true;}
+ window.__STORYWORLD_STORY_COMBAT_R54__=Object.freeze({...S,__r2291:true,frameFor(e,f){try{see(e);if(active(e)){e.r200Shade=null;e.r380Mob=null;return f;}const v=S.frameFor(e,f);if(active(e)||see(e))return f;return v;}catch(err){fail(err);return S.frameFor(e,f);}}});return true;}
 let tries=0;(function arm(){let ok=false;try{ok=install();}catch(e){fail(e);}if(!ok&&++tries<80)setTimeout(arm,250);})();
 function set(p){prefs={...prefs,...p};try{localStorage.setItem(KEY,JSON.stringify(prefs));}catch(_){}return {...prefs};}
-window.__STORYWORLD_MOB_ROSTER_R2291__=Object.freeze({revision:REV,KEY,drop:DROP,renames:RENAME,tints:TINT,see,label,combatName,artOf,tinted,install,set,inspect:()=>({revision:REV,prefs:{...prefs},stats:{...stats},painted:PAINT.size,lastError})});
+window.__STORYWORLD_MOB_ROSTER_R2291__=Object.freeze({revision:REV,KEY,drop:DROP,renames:RENAME,tints:TINT,see,active,label,combatName,artOf,tinted,install,set,inspect:()=>({revision:REV,prefs:{...prefs},stats:{...stats},painted:PAINT.size,lastError})});
 })();

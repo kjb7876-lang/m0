@@ -36,6 +36,12 @@ eq(A.label(mob('발록',{boss:true})),'발록','보스 이름은 그대로');eq(
 {const r=src('dys-ranged-r1210.js');ok(!/(kindFor|roleFor|hueOf)\(e\.name\)/.test(r),'R1210 은 옛 이름으로 공격 방식을 고름');
  const v=load();run(v,'dys-ranged-r1210.js');const X=v.__STORYWORLD_DYS_RANGED_R1210__;for(const from of names){const e=mob(from,{id:'q'+from,spawnState:'active'}),was=[X.kindFor(from),X.roleFor(from)],el=X.eligible({...e});v.__STORYWORLD_MOB_ROSTER_R2291__.see(e);eq([X.kindFor(v.__STORYWORLD_MOB_ROSTER_R2291__.combatName(e)),X.roleFor(v.__STORYWORLD_MOB_ROSTER_R2291__.combatName(e))],was,'공격 방식 '+from);eq(X.eligible(e),el,'원거리 여부 '+from);}}
 {const v=load();run(v,'mob-dir-art-r1377.js');const E=v.__STORYWORLD_MOB_DIR_ART_R1377__,R=v.__STORYWORLD_MOB_ROSTER_R2291__;for(const from of names){const e=mob(from,{samongR103:'RG'});R.see(e);eq(E.entryOf(e)?.sheets?.walk_side?.path,R.artOf(drop[from].as).sheets.walk_side.path,'그림 표 '+from);}}
+// ── 회귀(2026-12-25 전후 화면에서 찾음): 나중에 목표물 '세뇌당한 기억의 조각'(석상)이 된 몹이 색 변형 병사로 그려지던 것
+{const v=load();run(v,'mob-dir-art-r1377.js');run(v,'dys-ranged-r1210.js');const E=v.__STORYWORLD_MOB_DIR_ART_R1377__,R=v.__STORYWORLD_MOB_ROSTER_R2291__,X=v.__STORYWORLD_DYS_RANGED_R1210__;R.install();
+ const e=mob('프리즘 저격병',{samongR103:'S-06',spawnState:'active'}),plain=mob('세뇌당한 기억의 조각',{samongR103:'S-06',spawnState:'active'});R.see(e);ok(R.active(e),'색 변형으로 서 있음');e.name='세뇌당한 기억의 조각';
+ ok(!R.active(e),'다른 것이 되면 색 변형이 아님');eq(E.entryOf(e),E.entryOf(plain),'목표물은 제 그림');eq(R.label(e),'세뇌당한 기억의 조각','목표물 이름');eq(R.combatName(e),'세뇌당한 기억의 조각','목표물 공격 방식');eq(X.eligible(e),X.eligible(plain),'목표물은 원거리 여부도 제 것');
+ e.r380Mob='bust';const S0=v.__STORYWORLD_STORY_COMBAT_R54__;S0.frameFor(e,'f');eq(e.r380Mob,'bust','목표물의 그림 배정을 지우지 않음');}
+for(const f of ['dys-ranged-r1210.js','mob-dash-r1221.js','approved-mobs-r380.js','mob-dir-art-r1377.js'])ok(!/e\??\.r2291(\?\.from|\)return|\)\{)/.test(src(f)),f+' 은 active·combatName 으로 묻는다');
 ok(/__STORYWORLD_MOB_ROSTER_R2291__/.test(src('visual-r90.js'))&&/__STORYWORLD_MOB_ROSTER_R2291__/.test(src('mob-squads-r373.js')),'이름표 두 곳');
 const html=fs.readFileSync(path.join(__dirname,'../../runtime-text/index.html'),'utf8');ok(html.includes('mob-roster-r2291.js'),'index.html 태그');
 for(const f of ['mob-roster-r2291.js','mob-dir-art-r1377.js','dys-ranged-r1210.js','visual-r90.js','mob-squads-r373.js'])eq(fs.readFileSync(path.join(__dirname,'../../runtime-text',f),'utf8'),src(f),'사본 '+f);
