@@ -139,7 +139,7 @@ function wrapScene(){try{const S=window.__STORYWORLD_PHASE1__&&window.__STORYWOR
 let fxWrapped=false;
 function wrapDrawEffect(){try{if(typeof drawEffect!=='function'||drawEffect.r1369)return;const base=drawEffect;
  const w=function(e,...rest){let arr=null,n0=0;try{const c=typeof ctx==='object'&&ctx;if(c&&Array.isArray(c.commands)){arr=c.commands;n0=arr.length;}}catch(_){}
-  try{return base.apply(this,[e,...rest]);}finally{if(arr&&e&&arr.length>n0){const m={type:String(e.type||''),age:fin(+e.age)?+e.age:NaN};for(let i=n0;i<arr.length;i++){const c=arr[i];if(c&&typeof c==='object'&&!c.r1369fx){c.r1369fx=m;stats.tagged++;}}}}};
+  try{return base.apply(this,[e,...rest]);}finally{if(arr&&e&&arr.length>n0){const m={type:String(e.type||''),age:fin(+e.age)?+e.age:NaN,box:e.life===Infinity/* R1690: 여러 타격을 몰아 그리는 끝없는 묶음 → 나이가 타격의 나이가 아니다 */};for(let i=n0;i<arr.length;i++){const c=arr[i];if(c&&typeof c==='object'&&!c.r1369fx){c.r1369fx=m;stats.tagged++;}}}}};
  try{for(const k of Object.keys(base))w[k]=base[k];}catch(_){}w.r1369=true;drawEffect=w;fxWrapped=true;/* R2089: 이 감싸기 바로 안쪽에 무엇이 있는지 적어 둔다 → 짝이 '바로 위에 있는 것이 나를 밀어낸 남이 아니라 늘 바깥에 서는 짝'임을 알고 다시 감싸지 않는다(서로 번갈아 60겹까지 자라던 것) */(window.__STORYWORLD_WRAP_OVER_R2089__||(window.__STORYWORLD_WRAP_OVER_R2089__=new WeakMap())).set(w,base);}catch(e){fail(e);}}
 function install(){wrapDrawEffect();wrapScene();}
 function set(v){const o=typeof v==='boolean'?{on:v}:{...(v||{})};prefs={...prefs,...o};try{localStorage.setItem(KEY,JSON.stringify(prefs));}catch(_){}return {...prefs};}

@@ -15,6 +15,7 @@ ok('빌드 입력 목록에 있다',inp.includes(F));
 const html=RT('index.html').toString('utf8');ok('index.html 에 태그가 하나, 알파 규칙보다 앞에 있다',html.split(`src="./${F}"`).length===2&&html.indexOf(`src="./${F}"`)<html.indexOf(`src="./${RULE}"`));
 ok('공개판 대조 목록에 있다',fs.readFileSync(path.join(R,'..','scripts','verify-r96-public.py'),'utf8').includes(F));
 ok('pages.yml 이 이 검사를 돌린다',fs.readFileSync(path.join(R,'..','.github','workflows','pages.yml'),'utf8').includes('r96/qa/r1690/r1690-cpu-check.cjs'));
+ok('알파 규칙이 끝없이 사는 묶음 효과를 표시한다',/box:e\.life===Infinity/.test(C(RULE)));
 {const s=C(RULE),a=s.indexOf('FX_WHITEOUT_R1556__?.limit'),b=s.indexOf('FX_HAZE_R1690__?.limit'),c=s.indexOf('BODY_READ_R1676__?.limit');ok('알파 규칙이 흰빛 합 다음, 몸 가림 앞에서 부른다',a>0&&a<b&&b<c,[a,b,c]);}
 
 function world(o={}){const store=new Map(Object.entries(o.store||{}));let img=null,reads=0;
@@ -40,9 +41,16 @@ const pile=(n=8,a=.33,o={})=>()=>Array.from({length:n},(_,i)=>fx(a,{age:.3+i*.05
 {const w=world(),l=run(w,()=>Array.from({length:14},()=>fx(.33,{age:.03})));ok('① 갓 난 타격이라도 열네 장이 한꺼번에 겹치면 합 1.1 안',sum(l)<=1.1&&sum(l)>=.6,sum(l));}
 {const w=world(),im={px:[255,255,255,1]};run(w,pile());const l=run(w,()=>[...pile()(),fx(.33,{age:NaN,image:im,points:sq(200,200,160,160)})],1);ok('② 나이를 모르는 그림도 처음 보면 새것이다',A(l[8])>=.3,l.map(A));
  const m=run(w,()=>[...pile()(),fx(.33,{age:NaN,image:im,points:sq(200,200,160,160)})],40);ok('② 나이를 모르는 채 오래 떠 있으면 지난 것으로 본다',A(m[8])<=.12,A(m[8]));}
-{const w=world(),mk=()=>{const tag={type:'r348-hwando-w',age:.4};return[...pile()(),fx(.6,{age:.4,r1369fx:tag,points:sq(270,180,20,200)}),fx(.6,{age:.4,r1369fx:tag,points:sq(210,240,140,20)}),...pile(4,.33,{points:sq(260,330,60,60)})()];},l=run(w,mk),v=A(l[8]),h=A(l[9]);
- ok('② 십자가의 두 막대는 짙기가 같다',Math.abs(v-h)<1e-6,[v,h]);ok('② 십자가는 원래의 .4 아래로 옅어지지 않는다',v>=.239,v);}
-{const w=world(),mk=()=>{const tag={type:'r101-air',age:.4};return[...pile()(),fx(.3,{age:.4,r1369fx:tag}),fx(.6,{age:.4,r1369fx:tag,points:sq(900,200,160,160)})];},l=run(w,mk);ok('② 한 효과의 여러 장은 원래 짙기의 비율을 지킨다',Math.abs(A(l[8])/.3-A(l[9])/.6)<1e-6,[A(l[8]),A(l[9])]);}
+// 실제 게임 모양(재어 본 것): 타격 그림은 7초 넘게 살아 있는 묶음 효과(r101-air) 하나가 모두 그린다. 표의 나이는 묶음의 나이이고, 타격마다 owner.id 가 다르다
+{const w=world(),air={type:'r101-air',age:7.3,box:true},half={px:[255,255,255,.5]};const old=()=>Array.from({length:8},(_,i)=>fx(.33,{age:7.3,r1369fx:air,image:half,owner:{kind:'effect',id:'r101:'+i}}));run(w,old,60);
+ const mk=()=>[...old(),...[0,1,2,3].map(()=>fx(.3,{age:7.3,r1369fx:air,image:half,owner:{kind:'effect',id:'r101:new'}}))],l=run(w,mk,3);
+ ok('② 묶음 효과가 그려도 방금 난 타격은 원래의 .7 넘게 남는다',l.slice(8).every(c=>A(c)>=.21),l.map(c=>+A(c).toFixed(3)));ok('② 그 묶음의 지난 타격은 옅어진다',l.slice(0,8).every(c=>A(c)<=.12),l.slice(0,8).map(A));
+ const m=run(w,mk,40);ok('② 그 타격도 시간이 지나면 지난 것이 된다',m.slice(8).reduce((p,c)=>p+A(c),0)<.8,m.slice(8).map(A));}
+{const w=world(),ink={type:'r945-hwando-ink',age:2.9,box:true},at=(x,o={})=>fx(.6,{age:2.9,r1369fx:ink,owner:{kind:'scene',id:'scene'},points:sq(x,200,160,160),...o});run(w,()=>[...pile()(),at(200)],60);const l=run(w,()=>[...pile()(),...pile(8,.33,{points:sq(700,200,160,160)})(),at(200),at(700)],2);
+ ok('② 장면에 바로 그리는 먹 획도 새 자리의 것은 새것이다',A(l[17])>=.42&&A(l[16])<=.42,[A(l[16]),A(l[17])]);}
+{const w=world(),mk=()=>{const tag={type:'r348-hwando-w',age:.4,box:true},o={kind:'scene',id:'scene'};return[...pile()(),fx(.6,{age:.4,r1369fx:tag,owner:o,points:sq(270,180,20,200)}),fx(.6,{age:.4,r1369fx:tag,owner:o,points:sq(210,240,140,20)}),...pile(4,.33,{points:sq(260,330,60,60)})()];},l=run(w,mk,60),v=A(l[8]),h=A(l[9]);
+ ok('② 십자가의 두 막대는 짙기가 같다',Math.abs(v-h)<1e-6&&v<.6,[v,h]);ok('② 십자가는 원래의 .4 아래로 옅어지지 않는다',v>=.239,v);}
+{const w=world(),o={kind:'effect',id:'one'},mk=()=>[...pile()(),fx(.3,{age:.4,owner:o}),fx(.6,{age:.4,owner:o,points:sq(330,200,160,160)})],l=run(w,mk,60);ok('② 한 타격의 여러 장은 원래 짙기의 비율을 지킨다',Math.abs(A(l[8])/.3-A(l[9])/.6)<1e-6&&A(l[8])<.3,[A(l[8]),A(l[9])]);}
 {const w=world(),l=run(w,()=>pile()().reverse());ok('② 그리는 순서가 거꾸로여도 새 타격이 남는다',A(l[l.length-1])>=.29&&A(l[0])<.1,l.map(A));}
 {const w=world(),l=run(w,pile(8,.33,{style:{globalAlpha:.33,globalCompositeOperation:'lighter'}}));ok('① 더하는 합성도 같은 합에 들어간다',sum(l)<=.65,sum(l));}
 {const w=world(),l=run(w,pile(2,.1));ok('③ 옅은 두 장은 그대로',l.every(c=>A(c)===.1),l.map(A));}
