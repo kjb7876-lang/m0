@@ -3,7 +3,7 @@
 //  node frame-clip.cjs [이름표 …]      FIT=1 이면 잘리지 않는 값을 찾아 적어 준다
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');const {modules,RT,ROOT}=require('../r1590/stage.cjs');
-const COS=Math.cos(18*Math.PI/180),SIN=Math.sin(18*Math.PI/180),MINE=['signaldevourer','corecarrier','phantomreplica','nightmareking','wrongwaywitness','rooftopcustodian','chipfirewall'];
+const COS=Math.cos(18*Math.PI/180),SIN=Math.sin(18*Math.PI/180),MINE=['signaldevourer','corecarrier','phantomreplica','nightmareking','wrongwaywitness','rooftopcustodian','chipfirewall','blueexecutor'];
 const rows=()=>{const W={};W.window=W;vm.runInNewContext(fs.readFileSync(path.join(ROOT,'r96/client-source/boss3d-kinds-d.js'),'utf8'),W);return Object.assign({},...W.__STORYWORLD_BOSS3D_KINDS__);};
 async function samples(file){
  const {T,GLTFLoader,MeshoptDecoder}=await modules(),b=fs.readFileSync(file),L=new GLTFLoader();L.setMeshoptDecoder(MeshoptDecoder);

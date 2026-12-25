@@ -1,0 +1,10 @@
+PASS 모으지 않을 때: 몸 하나만 그리고 모두 그 몸을 고른다
+PASS 환영을 모으는 동안 몸과 환영을 둘 다 그린다
+FAIL 환영이 몸보다 커도 진짜 몸을 고른다 ["mob-dir-art-r1377","move-dir-r974","boss-motion-r620","combat-flow-r425","mob-motion-consistency-r1226","bulmyeongwi-r760"]
+PASS 환영의 투명도와 자리는 그대로다
+FAIL 모으기 시작 순간(투명도 0)에도 진짜 몸 ["mob-dir-art-r1377","move-dir-r974","boss-motion-r620","combat-flow-r425","mob-motion-consistency-r1226","bulmyeongwi-r760"]
+PASS 환영과 몸의 키가 같아도 진짜 몸
+FAIL 키 작은 적이 큰 물건을 들어 올려도 진짜 몸 ["mob-dir-art-r1377","move-dir-r974","boss-motion-r620","combat-flow-r425","mob-motion-consistency-r1226","bulmyeongwi-r760"]
+PASS 놓은 뒤에는 환영을 그리지 않는다
+PASS 그린 뒤 소유 표시가 되돌아온다
+R2172 FAIL 3
