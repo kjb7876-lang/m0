@@ -1434,6 +1434,7 @@ jobs:
         run: |
           node r96/qa/r1672/r1672-play-check.cjs
           node r96/qa/r1672/r1672-moved-check.cjs
+          node r96/qa/r2324/r2324-squad-race-check.cjs
           node r96/qa/r1687/r1687-play-check.cjs
           node r96/qa/r1815/r1815-play-check.cjs
           node r96/qa/r2061/r2061-sync-play-check.cjs
