@@ -18758,7 +18758,37 @@
     "assets/r2251/sealed-names.glb",
     "assets/r2252/wall-clockhand-wreck.glb",
     "assets/r2216/kair03-timecore-order-wave-1.glb",
-    "assets/r2216/kair03-timecore-order-wave-3.glb"
+    "assets/r2216/kair03-timecore-order-wave-3.glb",
+    "assets/r1803/dist03-violet-pursuer-angel.glb",
+    "assets/r1804/dist04-revived-buckler-comrade.glb",
+    "assets/r1805/dist04-nameless-comrade.glb",
+    "assets/r1961/dist04-revived-warden-knight.glb",
+    "assets/r1962/dist05-black-pillar-spellcaster.glb",
+    "assets/r1964/ep1a08-quarantine-infected-medic.glb",
+    "assets/r1965/ep1a08-corridor-scream.glb",
+    "assets/r1966/ep1a08-disinfection-lamp-angel.glb",
+    "assets/r1967/dist05-summoning-pilgrim-demon.glb",
+    "assets/r1968/dist03-fallen-sentinel.glb",
+    "assets/r1970/ep1a10-white-mask-of-pride.glb",
+    "assets/r1971/ep1a09-glass-wraith.glb",
+    "assets/r1973/dist06-summoning-fallen-angel.glb",
+    "assets/r1974/dist05-black-pillar-gargoyle.glb",
+    "assets/r1976/ep1a08-stabilization-enforcer.glb",
+    "assets/r1983/ep1a09b-fallen-guard.glb",
+    "assets/r2010/ep1b05-faceless-applause.glb",
+    "assets/r2014/ep1b06-stuffed-fox-demon.glb",
+    "assets/r2015/ep1b06-all-backs-coin.glb",
+    "assets/r2016/ep1b06b-hedgehog-spike-candy.glb",
+    "assets/r2017/ep1b06b-blizzard-fox-demon.glb",
+    "assets/r2018/ep1b06b-old-toy-yoyo.glb",
+    "assets/r2019/ep1b07-wolf-in-flames.glb",
+    "assets/r2020/ep1b07-dragon-in-flames.glb",
+    "assets/r2023/ep1b08-electrode-warden-knight.glb",
+    "assets/r2027/ep1b09-walking-small-robot.glb",
+    "assets/r2028/ep1b09-snowfield-lurking-walker.glb",
+    "assets/r2029/ep1b09-clockwork-scavenger.glb",
+    "assets/r2044/u206-memory-migration-linker.glb",
+    "assets/r2320/dist05-black-pillar-gargoyle-beast.glb"
   ],
   "mediaPaths": [
     "assets/final42-r88/effects/081/atlas.png",
@@ -19833,5 +19863,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "7c7b0c404c8c3feeece70b5504b6a546e4e02b7e232681a7b4c3206ecdb3b6aa"
+  "runtimeManifestSHA256": "8fc38426ac15f9d2215d8e0b6213b8704c4c07a291908bfe318446949b4ab2b8"
 }

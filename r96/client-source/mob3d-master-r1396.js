@@ -143,6 +143,36 @@ EXTRA['r1410:cultureEngineer']='3d';// R2284 배양 공병 새 3D
 EXTRA['r1410:bulwarkCharger']='3d';// R2283 방벽 돌진체 새 3D
 EXTRA['r1410:membraneRaider']='3d';// R2282 막익 급습체 새 3D
 EXTRA['r1410:tramPassenger']='3d';// R2277 물감 철로의 유령 승객 새 3D
+EXTRA['r1410:pursuerAngel']='3d';// R1803 보라검 추격천사 새 3D
+EXTRA['r1410:bucklerComrade']='3d';// R1804 되살아난 방패동료 새 3D
+EXTRA['r1410:namelessComrade']='3d';// R1805 이름 잃은 전우 새 3D
+EXTRA['r1410:wardenKnight']='3d';// R1961 되살아난 수호기사 새 3D
+EXTRA['r1410:pillarCaster']='3d';// R1962 검은기둥 주문사 새 3D
+EXTRA['r1410:infectedMedic']='3d';// R1964 격리실 감염 의료인 새 3D
+EXTRA['r1410:corridorScream']='3d';// R1965 복도 비명잔영 새 3D
+EXTRA['r1410:lampAngel']='3d';// R1966 소독등 타락천사 새 3D
+EXTRA['r1410:pilgrimDemon']='3d';// R1967 소환진 순례악마 새 3D
+EXTRA['r1410:fallenSentinel']='3d';// R1968 쓰러진 수호병 새 3D
+EXTRA['r1410:prideMask']='3d';// R1970 오만의 흰 가면 새 3D
+EXTRA['r1410:glassWraith2']='3d';// R1971 유리 망령 새 3D
+EXTRA['r1410:circleAngel']='3d';// R1973 소환진 타락천사 새 3D
+EXTRA['r1410:pillarGargoyle']='3d';// R1974 검은기둥 가고일 수호자 새 3D
+EXTRA['r1410:pillarGargoyleBeast']='3d';// R2320 검은기둥 가고일 수호자(네발) 새 3D
+EXTRA['r1410:stabilizer']='3d';// R1976 안정화 집행체 새 3D
+EXTRA['r1410:fallenGuard']='3d';// R1983 쓰러진 수호병 새 3D
+EXTRA['r1410:facelessClapper']='3d';// R2010 얼굴 없는 남자의 박수 새 3D
+EXTRA['r1410:stitchedFox']='3d';// R2014 박제된 여우의 악마 새 3D
+EXTRA['r1410:allBacksCoin']='3d';// R2015 모든 면이 뒷면인 동전 새 3D
+EXTRA['r1410:spikeCandy']='3d';// R2016 고슴도치 가시 사탕 새 3D
+EXTRA['r1410:blizzardFox']='3d';// R2017 눈보라 속 여우 악마 새 3D
+EXTRA['r1410:oldYoyo']='3d';// R2018 낡은 장난감 요요 새 3D
+EXTRA['r1410:emberWolf']='3d';// R2019 불길 속의 늑대 새 3D
+EXTRA['r1410:emberDragon']='3d';// R2020 불길 속의 용 새 3D
+EXTRA['r1410:electrodeWarden']='3d';// R2023 전극기계수호기사 새 3D
+EXTRA['r1410:springWalker']='3d';// R2027 걸어다니는 소형 로봇 새 3D
+EXTRA['r1410:snowLurker']='3d';// R2028 설원 잠복 보행기 새 3D
+EXTRA['r1410:clockworkScavenger']='3d';// R2029 태엽 수집자 새 3D
+EXTRA['r1410:memoryLinker']='3d';// R2044 기계화 기억이주 연결자 새 3D
 const TABLE=Object.assign({},EXTRA,typeof base.table89==='function'?base.table89():{},SUPERSEDE);
 const HAS3D=new Set(Object.keys(TABLE).filter(k=>TABLE[k]==='3d').map(k=>k.split(':')[0]));
 const zone=()=>{try{return typeof room==='object'&&room?String(room.id||''):'';}catch(_){return '';}};
