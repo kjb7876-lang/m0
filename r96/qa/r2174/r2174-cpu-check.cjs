@@ -37,6 +37,17 @@ const SKIP='for(let i=0;i<300&&storyScene;i++)advanceScene();if(modal&&!storySce
  const mine=cl.all.filter(q=>/idle_side/.test(q.p));ok(mine.length===6,'분신 여섯이 지금 보스 그림: '+mine.length);const body=cl.all.filter(q=>/assets\/(generated|heroes|episode|r1466|r1395|r1377|r1392)/.test(q.p)&&q.p!==undefined);ok(body.length>0&&body.every(q=>/idle_side/.test(q.p)),'분신에 옛 원화 없음: '+[...new Set(body.map(q=>q.p))].join());
  ok(mine.length===6&&mine.every((q,i)=>Math.abs(cl.px[i][1]-cl.px[i][0])<1||q.flip===(cl.px[i][1]<cl.px[i][0])),'분신이 가는 쪽(화면)을 봄');
  const rush=J(`__log.length=0;time+=.9;for(const f of effects)if(f.type==='r162-samong')drawEffect(f);return __log.filter(q=>/^assets.(generated|heroes|episode|r1466|r1395|r1377|r1392)/.test(q.p)).map(q=>q.p);`);ok(rush.length===6&&rush.every(p=>/atk_side/.test(p)),'덮칠 때는 공격 자세 여섯: '+[...new Set(rush)].join());
+ // 분신 눈빛은 그 그림의 얼굴에(순찰자 공격 자세는 머리가 앞으로 나가 있다), 그림이 뒤집히면 눈빛도 반대로
+ const eyes=J(`const M=__STORYWORLD_MOB_DIR_ART_R1377__,S0=window.__STORYWORLD_FX_SPRITES_R106__,e=room.enemies.find(e=>e.boss&&e.hp>0),real=M.portrait(e),out={};const glow=[];
+   window.__STORYWORLD_FX_SPRITES_R106__={on:()=>true,draw:(k,c,x,y,w,h)=>{if(k==='glow')glow.push({x,y,w});},along(){},ring(){},radial(){}};const seen=[],D=drawAssetFrame3;drawAssetFrame3=function(p,f,x,y,s,o){seen.push({x,y,s,flip:!!o?.flip});};
+   const R=readyImage;readyImage=p=>/r2185|unknown/.test(p)?{image:{width:1,height:1}}:R(p);
+   for(const [n,path] of [['patrol','assets/r2185/patroller/atk_side6.webp'],['none','assets/unknown/x.webp']]){window.__STORYWORLD_MOB_DIR_ART_R1377__={...M,portrait:()=>({...real,path})};effects.length=0;glow.length=seen.length=0;const pts=[];for(let k=0;k<6;k++){const a=k*Math.PI/3+.15;pts.push({sx:player.x+Math.cos(a)*5,sy:player.y+Math.sin(a)*5,ex:player.x-Math.cos(a)*5,ey:player.y-Math.sin(a)*5,a});}
+    __STORYWORLD_SAMONG_PLAY_R162__.pattern('clones',{boss:e,pts,warn:1.05});time+=1.2;for(const f of effects)if(f.type==='r162-samong')drawEffect(f);out[n]={b:seen.slice(-6),g:glow.slice(-12)};time+=3;}
+   window.__STORYWORLD_MOB_DIR_ART_R1377__=M;window.__STORYWORLD_FX_SPRITES_R106__=S0;drawAssetFrame3=D;readyImage=R;return out;`);
+ const mid=(o,i)=>((o.g[i*2].x+o.g[i*2+1].x)/2-o.b[i].x)/o.b[i].s*(o.b[i].flip?-1:1);
+ ok(eyes.patrol.b.length===6&&eyes.patrol.g.length===12&&eyes.patrol.b.some(q=>q.flip)&&eyes.patrol.b.every((q,i)=>mid(eyes.patrol,i)>.06&&mid(eyes.patrol,i)<.11),'덮칠 때 눈빛이 앞으로 나간 얼굴에, 뒤집히면 반대로: '+eyes.patrol.b.map((q,i)=>mid(eyes.patrol,i).toFixed(3)));
+ ok(eyes.patrol.b.every((q,i)=>Math.abs(eyes.patrol.g[i*2].x-eyes.patrol.g[i*2+1].x)<q.s*.045),'두 눈이 얼굴 너비 안');
+ ok(eyes.none.g.length===12&&eyes.none.b.every((q,i)=>Math.abs(mid(eyes.none,i))<1e-6),'얼굴 표에 없는 보스는 가운데에 눈빛');
  // R61 잔상: 보스가 환영을 모아 던진다 — 모을 때·날아갈 때 모두 지금 공격 그림, 좌우는 던지는 쪽
  for(const [dx,left] of [[1.6,false],[-1.6,true]]){const r=J(`const e=room.enemies.find(e=>e.boss&&e.hp>0),F=__STORYWORLD_FIELDS_R61__;e.r61Action=null;e.r61BusyUntil=0;e.attack=null;e.rangedWindup=0;e.stunned=e.frozen=0;e.graceUntil=0;player.x=e.x+(${dx});player.y=e.y-(${dx});
    const a=F.prepare(e,'echo');if(!a)return {no:1,ready:F.motionReady(e),modal,hp:player.hp};const n0=projectiles.length;a.onRelease();const p=projectiles.slice(n0).find(p=>p.r61Shot);const o={path:a.path,f2:a.frames[2]?.flip,shot:p?.r61Shot?.path,asset:p?.asset,flip:p?.r61Shot?.flip,old:e.path};if(p)p.dead=true;F.clear?.('test');return o;`);

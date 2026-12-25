@@ -33,3 +33,7 @@ FAIL 환영이 던지는 쪽(오른쪽)을 봄
 FAIL 던지는 환영이 지금 보스 그림: {"path":"assets/generated-v31224/actors-normalized/b424e30adf85_lucifer-attack.webp","shot":"assets/generated-v31224/actors-normalized/b424e30adf85_lucifer-attack.webp","asset":"assets/generated-v31224/actors-normalized/
 FAIL 환영이 던지는 쪽(왼쪽)을 봄
 R2174 5/34
+# 심사 뒤 더한 눈빛 자리 검사: 고치기 전(2d7a0c61d)
+FAIL 덮칠 때 눈빛이 앞으로 나간 얼굴에, 뒤집히면 반대로: 0.000,0.000,0.000,0.000,0.000,0.000
+FAIL 두 눈이 얼굴 너비 안
+R2174 35/37
