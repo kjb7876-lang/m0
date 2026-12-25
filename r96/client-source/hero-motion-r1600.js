@@ -75,11 +75,11 @@ function sense(M,s){const n0=M.n,fresh=!M.seen||s.now<M.now-1e-6||s.hero!==M.her
   if(w&&M.attack&&!M.attack.hit&&M.attack.at===w.at&&fin(w.hitAt)){/* 닿은 순간: 이번 획의 실제 간격을 안다. 진짜 맞혔을 때만 멈칫한다 */M.attack.hit=true;if(s.attackCD>0){M.cd=clamp(s.now-w.at+left,.16,3);M.attack.cd=M.cd;}if(w.target)M.attack.hold=HOLD;}
   if(M.attack&&!s.dancing){M.attack.rush=rush;if(rush&&M.attack.hit&&s.attackCD>0){M.attack.cd=clamp(s.now-M.attack.at+left,.14,3);if(w&&M.attack.at===w.at)M.cd=M.attack.cd;}}
   // 맞음: 적 반대쪽으로. 연달아 맞아도 몸이 떨지 않게 .3초에 한 번
-  if(up('hurtAnim',.05)&&s.now-M.hurtAt>=.3){const f=typeof s.foe==='function'?s.foe():s.foe,dx=f?s.x-f.x:0,dy=f?s.y-f.y:0,d=Math.hypot(dx,dy);M.hurtAt=s.now;M.hurt={id:++M.n,wx:d>1e-3?dx/d:null,wz:d>1e-3?dy/d:null,k:1};}}
+  if(up('hurtAnim',.05)&&s.now-M.hurtAt>=.3){const f=typeof s.foe==='function'?s.foe():s.foe,dx=f?s.x-f.x:0,dy=f?s.y-f.y:0,d=Math.hypot(dx,dy);/* 잃은 피가 클수록 크게, 이어 맞으면 두 번째부터는 작게(떼에 둘러싸여도 몸이 떨지 않는다) */const lost=fin(p.hp)?(p.hp-s.hp)/Math.max(1,M.top):0,k=(lost>0?clamp(.62+lost*6.2,.62,1.35):.85)*clamp((s.now-M.hurtAt)/1.2,.5,1);M.hurtAt=s.now;M.hurt={id:++M.n,wx:d>1e-3?dx/d:null,wz:d>1e-3?dy/d:null,k};}}
  // 협주탄(R1094): 세 번째 타엔 창, 다섯 번째 타엔 구슬이 피해 .08초 뒤에 나간다 → 그 순간부터 왼손만 따로 손짓한다. 둘이 겹치면 큰 손짓(구슬) 하나
  if(!fresh&&s.kit&&p.kit&&s.kit.basic>p.kit.basic&&s.combo>0){const c=s.combo%5===0?'seed':s.combo%3===0?'lance':null;if(c)M.cast={id:++M.n,name:c};}
  const threat=typeof s.threat==='function'?s.threat():!!s.threat;if(threat||s.guard||s.dancing||M.n!==n0||s.attackAnim>0||s.hurtAnim>0)M.busyAt=s.now;I.calm=s.now-M.busyAt>=REST;
- if(s.moving)M.walkAt=s.now;M.now=s.now;M.hero=s.hero;M.p={x:s.x,y:s.y,attackAnim:s.attackAnim,attackCD:s.attackCD,skillAnim:s.skillAnim,specialCD:s.specialCD,blinkCD:s.blinkCD,dashAnim:s.dashAnim,hurtAnim:s.hurtAnim,ready,egoLeft:s.egoLeft,kit:s.kit?{basic:s.kit.basic}:null};
+ if(s.moving)M.walkAt=s.now;M.now=s.now;M.top=Math.max(M.hero===s.hero&&fin(M.top)?M.top:0,fin(s.hp)?s.hp:0);M.hero=s.hero;M.p={hp:s.hp,x:s.x,y:s.y,attackAnim:s.attackAnim,attackCD:s.attackCD,skillAnim:s.skillAnim,specialCD:s.specialCD,blinkCD:s.blinkCD,dashAnim:s.dashAnim,hurtAnim:s.hurtAnim,ready,egoLeft:s.egoLeft,kit:s.kit?{basic:s.kit.basic}:null};
  I.attack=M.attack;I.skill=M.skill;I.hurt=M.hurt;I.cast=M.cast;I.casting=!!M.skill&&s.now-M.skillAt<.5;I.skillAt=M.skillAt;return I;}
 
 // ── 발밑 ── 게임은 2D 영웅의 발밑 그림자(검은 원반 여러 겹)와 내 위치 고리(R143)를 맨 위 층에 그려 3D 영웅의 장화를 덮는다.

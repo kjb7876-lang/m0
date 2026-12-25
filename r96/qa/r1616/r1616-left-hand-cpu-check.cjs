@@ -3,6 +3,7 @@
 //  ⑤ 왼팔 말고는(골반·다리·머리·오른손·지팡이·발 닿음·때) 한 바이트도 달라지지 않았는가, 쓰러짐은 왼팔까지 그대로인가 ⑥ 왼손이 있는 자리는 그대로인가
 //  BIN=<폴더> 는 그 폴더의 motion.bin 으로 돌린다(고치기 전 파일로 먼저 실패하는지 볼 때).  WRITE=1 은 옛 파일로 was.json 을 적는다
 //  12-25 R2570: 윤서하 Q·W 와 미카엘라 W·E 를 일부러 다시 짜서 was.json 의 그 네 칸만 새 값으로 적음. 나머지 칸은 처음 적은 그대로
+//  12-26 R2571: 윤서하 이어 베기와 미카엘라 이어 베기·되돌아오기 3·4 를 일부러 다시 짜서 was.json 의 그 네 칸만 새 값으로 적음
 const fs=require('fs'),path=require('path'),crypto=require('crypto'),S=require('../r1610/sim.cjs'),BIN=process.env.BIN||path.join(__dirname,'../../runtime-text/assets/r1600'),{hypot,asin,max,min,abs}=Math,D=180/Math.PI,WAS=path.join(__dirname,'was.json');
 let n=0,fail=0;const ok=(c,s,d)=>{n++;if(!c)fail++;console.log((c?'PASS ':'FAIL ')+s+(d===undefined?'':' '+JSON.stringify(d)));},r1=v=>+v.toFixed(1);
 const KO={seoha:'윤서하',michaela:'미카엘라'},ARM=['Arm_L','Forearm_L','Weapon_Socket_L'],read=id=>{const b=fs.readFileSync(path.join(BIN,id+'-motion.bin'));return{b,m:S.RIG.readMotion(b.buffer.slice(b.byteOffset,b.byteOffset+b.length))};};

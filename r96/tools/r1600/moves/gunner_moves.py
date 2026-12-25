@@ -173,13 +173,13 @@ def W_():
 def E():
     """recall fire: eight rounds in .8 s, leaning into the rifle while it walks him back step by step"""
     T_=1.16;m=newg(T_);K=K_(m,AIM);low(K,0)
-    B=dict(pel=(.004,-.165,.090),pr=(-33,8,1),sp=(-9,12,-1),hd=(-3,12,-18),lh=(.205,40,8))
-    K(.020,**{**B,**dict(pel=(.002,-.110,.045),bw=(1,2,1),pr=(-33,5,1),sp=(-8,9,-1))});K(.075,**{**B,**dict(bw=(0,.6,0))})
-    for i in range(1,8):f=i/7;K(.075+.1*i,**{**B,**dict(pel=(.004+.006*(-1)**i,-.170+.012*f,.090-.100*f),bw=(1.1*(-1)**i,-.5-3.2*f,.8*(-1)**i),sp=(-9-2*f,12-5*f,-1),pr=(-33-2*f,8-3*f,1))})
-    K(.870,**{**B,**dict(pel=(.002,-.150,-.012),bw=(1,-9,-3),sp=(-11,4,0),pr=(-34,3,1),hd=(-3,7,-10))});K(.970,pel=(.000,-.105,.004),pr=(-33,2,1),sp=(-8,2,-1),hd=(-4,3,-5),bw=(5,4,1));low(K,T_)
-    m.kicks=[(.004+.1*i,.62+.05*(i%2),(-1.)**i) for i in range(8)]
+    B=dict(pel=(.004,-.250,.170),pr=(-33,11,1),sp=(-9,14,-1),hd=(-3,12,-18),lh=(.205,40,8))
+    K(.020,**{**B,**dict(pel=(.002,-.110,.045),bw=(1,2,1),pr=(-33,5,1),sp=(-8,9,-1))});K(.075,**{**B,**dict(pel=(.004,-.170,.100),pr=(-33,8,1),sp=(-9,12,-1),bw=(0,.6,0))})
+    for i in range(1,8):f=i/7;K(.075+.1*i,**{**B,**dict(pel=(.004+.012*(-1)**i,-.255+.085*f,.175-.245*f),bw=(1.1*(-1)**i,1.1-2.5*f,.8*(-1)**i),sp=(-9-2*f+2.5*(-1)**i,14-13*f,-1),pr=(-33-2*f+2*(-1)**i,11-10*f,1))})
+    K(.870,**{**B,**dict(pel=(.002,-.125,-.135),bw=(3,-31,-8),sp=(-13,-14,1),pr=(-37,-6,1),hd=(-3,6,-8))});K(.970,pel=(.000,-.105,.004),pr=(-33,2,1),sp=(-8,2,-1),hd=(-4,3,-5),bw=(5,4,1));low(K,T_)
+    m.kicks=[(.004+.1*i,.98+.10*(i%2),(-1.)**i) for i in range(8)]
     L,R=feet(m);L.step(.0,.070,.115,.350,-4,h=.03,heel=6,land=-8);R.step(.0,.085,-.140,-.250,-56,h=.03,heel=18);R.heel((0,0),(.09,16),(.40,10),(.80,6),(.90,0),(T_,0))
-    R.step(.26,.37,-.140,-.300,-56,h=.02,heel=8,land=0);L.step(.40,.51,.115,.300,-5,h=.018,heel=0,land=-6);R.step(.58,.69,-.140,-.330,-56,h=.02,heel=8,land=0);L.step(.90,1.02,*FL,h=.03);R.step(.98,1.11,*FR,h=.035);return m
+    R.step(.26,.37,-.140,-.300,-56,h=.02,heel=8,land=0);L.step(.36,.47,.115,.340,-5,h=.018,heel=0,land=-6);L.step(.70,.80,.115,.210,-5,h=.018,heel=0,land=-6);R.step(.58,.69,-.140,-.330,-56,h=.02,heel=8,land=0);L.step(.90,1.02,*FL,h=.03);R.step(.98,1.11,*FR,h=.035);return m
 def R_():
     """support fire: a deep dip, the whole body thrown back, the marker round goes up over the left shoulder and drives him down into the ground;
     he rides the blow round, a full turn with the rifle level, and stamps down with the muzzle on the place where it will fall"""
