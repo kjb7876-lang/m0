@@ -4,22 +4,22 @@
 //  ① 가운데: 보스 자리는 world-combat-r78 이 보스를 먼저 보스방 가운데 자리에 놓도록 고쳤다(전에는 중간보스가 가운데를 가져가 보스가 옆으로 밀림).
 //     여기서는 싸움 동안 보스가 보스방 가운데(bossAnchor)에서 ARENA 칸 밖으로 나가지 않게 이동 목표만 원 안으로 당긴다(목줄).
 //     영웅이 문간에 서 있으면 보스는 원 가장자리까지만 오고, 밀려 나가면 걸어서 돌아온다. 공격 판정·체력·저장은 건드리지 않는다.
-//     보스방 틀(worldWardR81.bossBounds)이 있는 이야기 지도에서만. 맘몬의 금고(ep1b06)는 다른 작업 몫이라 뺀다.
+//     보스방 틀(worldWardR81.bossBounds)이 있는 이야기 지도에서만. 맘몬의 금고(ep1b06)도 같다(R2182, 사용자 2026-12-24 12:32Z "맘몬맵등 손대지말라고한명령 다 제거하고 개선해줘").
 //  ② 검은 불꽃: R114 의 보스급 조형물 던지기에 Dots core24 불꽃 시트를 검게 손질한 프레임 시트(assets/r431, scripts/r431-black-flame.py)를 입힌다.
 //     끌어당기는 동안 불길이 붙어 커지고, 날아가는 동안 꼬리 불길+휘감는 불길, 터지면 검은 폭발+솟는 검은 불꽃.
 //     솟는 불꽃(약 1.4초)에 닿으면 흑염 화상(작은 도트 — R430/R431 상태이상과 같은 규칙).
 //  ③ R443 (사용자 2026-11-09 "보스스폰이 c키입력하는곳에서 바로나타나게" · "보스방들어가면 c키입력하라고 파란색표시 있는곳 거기서 보스 나오면됨"):
 //     보스방에 들어서 보스를 부를 때(R78 beginBoss → summon3 'boss') 보스(없으면 보스방 우두머리인 첫 중간보스)를 보스방 안 파란 C 표시(room.objective = 제단) 자리 — 막혀 있으면 가장 가까운
-//     빈 자리 — 로 옮기고, 소환 문양 대기(0.9초)를 0.2초로 줄여 곧바로 실체화한다. 중간보스 자리·체력·패턴·저장·진행 순서는 그대로. 맘몬 금고(ep1b06) 제외.
+//     빈 자리 — 로 옮기고, 소환 문양 대기(0.9초)를 0.2초로 줄여 곧바로 실체화한다. 중간보스 자리·체력·패턴·저장·진행 순서는 그대로.
 //  · 끄기: localStorage['storyworld.r431.arena']='{"leash":false,"black":false,"spawn":false}'
 (()=>{'use strict';
 if(window.__STORYWORLD_BOSS_ARENA_R431__)return;
-const REV='R431-boss-arena-2+R443',KEY='storyworld.r431.arena',D='assets/r431/',ARENA=5;
+const REV='R431-boss-arena-3+R443',KEY='storyworld.r431.arena',D='assets/r431/',ARENA=5;
 const prefs={leash:true,black:true,spawn:true};try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&typeof s==='object'){if(s.leash===false)prefs.leash=false;if(s.black===false)prefs.black=false;if(s.spawn===false)prefs.spawn=false;}}catch(_){}
 const stats={markerSpawns:0,wreaths:0,trails:0,blasts:0,blastDraws:0,touches:0,errors:0};let lastError=null;const fail=e=>{stats.errors++;lastError=String(e?.message||e).slice(0,200);};
 const T=()=>typeof time==='number'?time:0,fin=Number.isFinite,clamp=(n,a=0,b=1)=>Math.max(a,Math.min(b,n));
 // ---- ① 가운데 목줄 -------------------------------------------------------------------------------
-function arena(e){if(!prefs.leash||!e||!e.boss||!(e.hp>0))return null;try{if(typeof room==='undefined'||!room||room.id==='ep1b06'||typeof layer!=='undefined'&&layer!=='STORY'||!room.enemies?.includes(e))return null;
+function arena(e){if(!prefs.leash||!e||!e.boss||!(e.hp>0))return null;try{if(typeof room==='undefined'||!room||typeof layer!=='undefined'&&layer!=='STORY'||!room.enemies?.includes(e))return null;
  const W=room.exploration?.worldWardR81,bb=W?.bossBounds;if(!Array.isArray(bb)||bb.length!==4)return null;const c=W.bossAnchor&&fin(W.bossAnchor.x+W.bossAnchor.y)?W.bossAnchor:{x:(bb[0]+bb[2])/2,y:(bb[1]+bb[3])/2};
  // 보스가 보스방 틀 안에서 시작했을 때만(다른 자리에서 나오는 특수 전투는 그대로)
  if(e.r431Arena===undefined)e.r431Arena=e.x>=bb[0]-1&&e.x<=bb[2]+1&&e.y>=bb[1]-1&&e.y<=bb[3]+1;if(!e.r431Arena)return null;return c;}catch(err){fail(err);return null;}}
@@ -31,7 +31,7 @@ function markerOf(r){const W=r?.exploration?.worldWardR81,bb=W?.bossBounds;if(!A
 function freeAt(r,m,rad=.6){const ok=(x,y)=>{try{return typeof blocked!=='function'||!blocked(x,y,rad,r);}catch(_){return true;}};if(ok(m.x,m.y))return{x:m.x,y:m.y};
  for(let d=.5;d<=3.01;d+=.5)for(let k=0;k<16;k++){const a=k/16*Math.PI*2+Math.PI*.25,x=m.x+Math.cos(a)*d,y=m.y+Math.sin(a)*d;if(ok(x,y))return{x,y};}return null;}
 let callN=0;
-function toMarker(list,stage,stamp){if(!prefs.spawn||stage!=='boss'||!Array.isArray(list))return false;try{if(typeof room==='undefined'||!room||room.id==='ep1b06'||typeof layer!=='undefined'&&layer!=='STORY')return false;
+function toMarker(list,stage,stamp){if(!prefs.spawn||stage!=='boss'||!Array.isArray(list))return false;try{if(typeof room==='undefined'||!room||typeof layer!=='undefined'&&layer!=='STORY')return false;
  if(room.engaged||room.encounterStage==='summoning')return false;const W78=window.__STORYWORLD_WORLD_COMBAT_R78__;if(!W78?.controlled?.(room)||W78.state?.(room)?.phase!=='boss')return false;
  const m=markerOf(room);if(!m)return false;let moved=false;
  // 이끄는 적 하나: 보스가 있으면 보스, 없으면(초반 지역은 보스방 우두머리가 중간보스 표시) 첫 중간보스

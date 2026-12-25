@@ -1,4 +1,4 @@
-// R463 7대죄 보스 그림 한 형태·한 크기 검사(CPU, 가짜 엔진): 단계 고정·옛 경로 바꿔 읽기·크기 잠금 값·분노 보스 무기 조각 끄기·맘몬 제외·배선.
+// R463 7대죄 보스 그림 한 형태·한 크기 검사(CPU, 가짜 엔진): 단계 고정·옛 경로 바꿔 읽기·크기 잠금 값·분노 보스 무기 조각 끄기·맘몬 두 보스(R2184)·배선.
 const fs=require('fs'),path=require('path'),vm=require('vm'),assert=require('assert');
 const root=path.resolve(__dirname,'../..');let n=0;const ok=m=>{n++;console.log('PASS',m);};
 const CS=f=>fs.readFileSync(path.join(root,'client-source',f),'utf8'),RT=f=>fs.readFileSync(path.join(root,'runtime-text',f),'utf8');
@@ -11,8 +11,8 @@ assert(fs.readFileSync(path.join(root,'..','.github','workflows','pages.yml'),'u
 const inputs=JSON.parse(fs.readFileSync(path.join(root,'runtime-inputs.json'),'utf8')).textPaths;assert(['sin-boss-art-r463.js','sin-boss-art-r463-data.js'].every(f=>inputs.some(p=>p.endsWith('/'+f)||p===f)));ok('runtime inputs list both');
 // 데이터
 const W={};vm.runInNewContext(CS('sin-boss-art-r463-data.js'),{window:W});const D=W.__STORYWORLD_SIN_BOSS_ART_R463_DATA__;
-assert.deepStrictEqual(Object.keys(D).sort(),['b02-boss','b03-boss','b04-boss','b05-boss','b07-boss','b08-boss']);ok('six sin bosses, Mammon (b06/b06b) left out');
-for(const [id,d] of Object.entries(D)){assert(/^ep1b0[2-8]$/.test(d.zone)&&d.idle&&d.attack&&d.vis[d.idle]>200&&d.vis[d.attack]>200,id);for(const [p,k] of Object.entries(d.remap)){assert(k==='idle'||k==='attack');assert(!/phase0/.test(p),id+' never remaps a phase-0 story image: '+p);}
+assert.deepStrictEqual(Object.keys(D).sort(),['b02-boss','b03-boss','b04-boss','b05-boss','b06-boss','b06b-boss','b07-boss','b08-boss']);ok('eight sin bosses, both Mammon bosses included (R2184, user 2026-12-24 12:32Z)');
+for(const [id,d] of Object.entries(D)){assert(/^ep1b0(?:[2-8]|6b)$/.test(d.zone)&&d.idle&&d.attack&&d.vis[d.idle]>200&&d.vis[d.attack]>200,id);for(const [p,k] of Object.entries(d.remap)){assert(k==='idle'||k==='attack');assert(!/phase0/.test(p),id+' never remaps a phase-0 story image: '+p);}
  assert(Object.keys(d.remap).some(p=>/_demon\.webp$/.test(p)),id+' demon form remapped');for(const p of Object.keys(d.vis))assert(fs.existsSync(path.join(root,'runtime-text',p))||fs.existsSync(path.join(root,'hospital-three-pc','site',p))||/assets\/(r104|r380)\//.test(p),p);}
 ok('each boss: phase-0 idle/attack kept, every other-phase/demon path remapped, visible heights measured');
 assert(D['b07-boss'].vis['assets/r104/bosses/b07-boss-p4.webp']===400&&D['b02-boss'].vis['assets/r380/mobs/sloth-burden-man-v1.webp']>200);ok('R104 key poses (400) and R380 sheet heights carried');
@@ -32,8 +32,9 @@ function boot(stored,zone='ep1b07'){const ls=new Map(Object.entries(stored||{}))
  const L2=R.sizeLock({nativeId:'b07-boss'},{sourcePath:'assets/r104/bosses/b07-boss-p1.webp',sourceRect:[0,0,411,473]},2);assert(L2.band[0]===4.2);
  assert(R.sizeLock({nativeId:'b07-boss'},{sourcePath:'assets/r425/clean/'+D['b07-boss'].attack,sourceRect:[0,0,672,384]},1),'R425 cleaned copy keeps its family height');
  assert.strictEqual(R.sizeLock({nativeId:'b07-boss'},{sourcePath:'assets/fx/ring.webp',sourceRect:[0,0,10,10]},1),null);
- assert.strictEqual(R.sizeLock({nativeId:'b06-boss'},{sourcePath:'assets/r104/bosses/b06-boss-p1.webp',sourceRect:[0,0,265,439]},1),null);
- ok('size lock: one visible-height ratio per art family, 2.1x hero (4.2x enraged), unknown art and Mammon untouched');
+const env6=boot({},'ep1b06');const L6=env6.window.__STORYWORLD_SIN_BOSS_ART_R463__.sizeLock({nativeId:'b06-boss'},{sourcePath:'assets/r104/bosses/b06-boss-p1.webp',sourceRect:[0,0,265,439]},1);assert(L6&&Math.abs(L6.frac-400/439)<1e-9&&L6.band[0]===2.1);
+ assert.strictEqual(R.sizeLock({nativeId:'b06-boss'},{sourcePath:'assets/r104/bosses/b06-boss-p1.webp',sourceRect:[0,0,265,439]},1),null,'only in its own room');
+ ok('size lock: one visible-height ratio per art family, 2.1x hero (4.2x enraged), unknown art untouched, Mammon locked in its own room');
  assert.strictEqual(R.weaponOff({nativeId:'b07-boss'}),true);assert.strictEqual(R.weaponOff({nativeId:'b04-boss'}),false);ok('only the wrath boss drops the cut-out broom');}
 {const env=boot({},'ep1b09');const e={nativeId:'b07-boss',phase:2,path:'x_demon.webp'};vm.runInContext('drawEnemy',env)(e);assert.strictEqual(env.draws[0].phase,2);
  assert.strictEqual(env.window.__STORYWORLD_SIN_BOSS_ART_R463__.weaponOff({nativeId:'b07-boss'}),false);ok('other rooms reusing the id are untouched');}

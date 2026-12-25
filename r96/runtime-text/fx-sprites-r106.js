@@ -42,6 +42,7 @@ function parseColour(s){if(typeof s!=='string')return null;let v=parsed.get(s);i
 
 // ---- tinted copies ---------------------------------------------------------------------
 const tints=new Map(),MAXT=220;let tintsPx=0;
+const AHEAD=()=>window.__STORYWORLD_DECODE_AHEAD_R1714__,canRead=im=>{const A=AHEAD();return !A?.ready||A.ready(im);},readTo=(g,...a)=>{const A=AHEAD();if(A?.read)A.read(g,...a);else g.drawImage(...a);};/* R1718: 아직 안 풀린 그림은 뒤에서 풀릴 때까지 '아직 모름'으로 지나간다 */
 const capR980=()=>{try{return window.__STORYWORLD_MOBILE_MEMORY_R980__?.px('r106-tint',Infinity)??Infinity;}catch(_){return Infinity;}};let budgetAt=null,budget=0;
 // R107: painted wing views (ChatGPT sheet, keyed) live under assets/r107/fx.
 const R107=new Set(["wingback", "wingfront", "wingside", "wingback-f", "wingfront-f", "wingside-f", "iai-cut", "iai-x", "iai-star", "iai-hash", "iai-burst", "iai-sheath"]);
@@ -54,7 +55,7 @@ function build(name,F,im){const w=im.naturalWidth||im.width,h=im.naturalHeight||
  stats.builds++;return cv;}
 function tinted(name,F,force=false){const k=name+'#'+F.a.join()+'|'+F.b.join();let c=tints.get(k);if(c){if(tints.size>MAXT/2||capR980()<Infinity){tints.delete(k);tints.set(k,c);}return c;}
  if(!META[name])return null;const im=source(name);if(!im)return null;
- const now=typeof time==='number'?time:0;if(budgetAt!==now){budgetAt=now;budget=lowFx()?1:3;}if(!force&&budget<=0){stats.deferred++;return null;}budget--;
+ if(!force&&!canRead(im)){stats.deferred++;return null;}const now=typeof time==='number'?time:0;if(budgetAt!==now){budgetAt=now;budget=lowFx()?1:3;}if(!force&&budget<=0){stats.deferred++;return null;}budget--;
  try{c=build(name,F,im);}catch(e){fail(e);c=null;}if(!c)return null;
  tints.set(k,c);tintsPx+=(c.width|0)*(c.height|0);const cap=capR980();/* R980: 모바일 픽셀 상한 */
  while(tints.size>MAXT||(tints.size>1&&tintsPx>cap)){const ok=tints.keys().next().value,oc=tints.get(ok);tintsPx-=(oc.width|0)*(oc.height|0);tints.delete(ok);stats.evicted++;}return c;}

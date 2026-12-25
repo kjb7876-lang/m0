@@ -1,0 +1,29 @@
+<!doctype html><html><body style="margin:0;background:#222"><canvas id=c></canvas>
+<script type="importmap">{"imports":{"three":"/m0/vendor/three/build/three.module.js"}}</script>
+<script type="module">
+import * as T from '/m0/vendor/three/build/three.module.js';
+import {GLTFLoader} from '/m0/vendor/three/examples/jsm/loaders/GLTFLoader.js';
+import {MeshoptDecoder} from '/m0/vendor/three/examples/jsm/libs/meshopt_decoder.module.js';
+const cv=document.getElementById('c');const R=new T.WebGLRenderer({canvas:cv,antialias:true,preserveDrawingBuffer:true,alpha:true});R.outputColorSpace=T.SRGBColorSpace;R.setPixelRatio(1);
+let G,mx,sc,box,H,cx,cz;const white=new T.MeshBasicMaterial({color:0xffffff,side:T.DoubleSide});
+const pick=re=>G.animations.find(c=>re.test(c.name));
+const RE={Idle:/^idle/i,Walk:/^(walk|move|float)/i,Attack:/^attack/i,Hit:/^hit/i,Death:/^death/i};
+function pose(n,f){mx.stopAllAction();const c=pick(RE[n]);if(!c)return null;const a=mx.clipAction(c);a.reset().play();mx.setTime(c.duration*Math.min(f,.9999));G.scene.updateMatrixWorld(true);return c.duration;}
+const meshes=()=>{const o=[];G.scene.traverse(m=>{if(m.isMesh&&m.name!=='ink')o.push(m);});return o;};
+function bounds(step=1){const v=new T.Vector3(),b=new T.Box3();for(const m of meshes()){const n=m.geometry.attributes.position.count;for(let i=0;i<n;i+=step){m.getVertexPosition(i,v);v.applyMatrix4(m.matrixWorld);b.expandByPoint(v);}}return b;}
+window.open3=async url=>{G=await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(url);sc=new T.Scene();sc.add(G.scene);mx=new T.AnimationMixer(G.scene);
+ window.d=new T.DirectionalLight(new T.Color(1,.775,.509),1.7);sc.add(d);sc.add(d.target);
+ let tri=0,mats=new Set(),tex=new Set(),bones=0,alpha=0;for(const m of meshes()){tri+=(m.geometry.index?m.geometry.index.count:m.geometry.attributes.position.count)/3;if(m.isSkinnedMesh)bones=Math.max(bones,m.skeleton.bones.length);m.frustumCulled=false;for(const q of [m.material].flat()){mats.add(q);if(q.transparent||q.alphaTest>0)alpha++;if(q.map)tex.add(q.map.image?.width+'x'+q.map.image?.height);
+  if(q.emissive&&q.map&&!q.emissiveMap){q.emissive.setRGB(1,1,1);q.emissiveMap=q.map;q.emissiveIntensity=.906;}if('metalness'in q)q.metalness=0;if('roughness'in q)q.roughness=Math.max(.78,q.roughness);q.side=T.DoubleSide;q.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <colorspace_fragment>',`#include <colorspace_fragment>
+float lu=dot(gl_FragColor.rgb,vec3(.2126,.7152,.0722));gl_FragColor.rgb=clamp((mix(vec3(lu),gl_FragColor.rgb,.9)*1.2-.5)*1.22+.5,0.0,1.0);`);};q.needsUpdate=true;}}
+ const ink=new T.MeshBasicMaterial({color:0x0e0406,side:T.BackSide});ink.onBeforeCompile=sh=>{sh.vertexShader=sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\ntransformed += normalize( objectNormal ) * .008;').replace('#include <beginnormal_vertex>','#include <beginnormal_vertex>');};window.shells=[];for(const m of meshes()){if(!m.isSkinnedMesh)continue;const q=new T.SkinnedMesh(m.geometry,ink);q.bind(m.skeleton,m.bindMatrix);q.bindMode=m.bindMode;q.position.copy(m.position);q.quaternion.copy(m.quaternion);q.scale.copy(m.scale);q.frustumCulled=false;q.name='ink';m.parent.add(q);shells.push(q);}
+ pose('Idle',0);box=bounds();H=box.max.y-box.min.y;cx=(box.min.x+box.max.x)/2;cz=(box.min.z+box.max.z)/2;
+ const clips={};for(const n in RE){const c=pick(RE[n]);if(!c){clips[n]=null;continue;}let lo=1e9,loop=null;const first=[];for(let k=0;k<=24;k++){pose(n,k/24);lo=Math.min(lo,bounds(7).min.y);}clips[n]={name:c.name,dur:+c.duration.toFixed(3),minY:+lo.toFixed(3),tracks:c.tracks.length};}
+ return {tri:Math.round(tri),bones,mats:mats.size,tex:[...tex],alpha,H:+H.toFixed(3),W:+(box.max.x-box.min.x).toFixed(3),D:+(box.max.z-box.min.z).toFixed(3),minY:+box.min.y.toFixed(3),clips};};
+// 정사영: yaw 0 앞 / 90 옆(오른쪽이 앞) / 180 뒤, pxm = 1m 당 화소
+window.view=(n,f,yaw,el,w,h,pxm,mode,foot)=>{cv.width=w;cv.height=h;R.setSize(w,h,false);pose(n,f);const a=yaw*Math.PI/180,e=el*Math.PI/180;const dir=new T.Vector3(-Math.sin(a)*Math.cos(e),Math.sin(e),Math.cos(a)*Math.cos(e));
+ const cam=new T.OrthographicCamera(-w/2/pxm,w/2/pxm,h/2/pxm,-h/2/pxm,.01,50);const tgt=new T.Vector3(cx,box.min.y,cz);cam.position.copy(tgt).addScaledVector(dir,20);cam.lookAt(tgt);const up=new T.Vector3(0,1,0).applyQuaternion(cam.quaternion);cam.position.addScaledVector(up,(foot-h/2)/pxm);
+ {const la=a-(-3*Math.PI/180);d.position.set(-Math.sin(la)*Math.cos(.872),Math.sin(.872),Math.cos(la)*Math.cos(.872));for(const q of shells)q.visible=mode!=='mask'&&mode!=='noink';}
+ sc.overrideMaterial=mode==='mask'?white:null;R.setClearColor(0,0);R.render(sc,cam);return cv.toDataURL('image/png');};
+window.H=()=>H;window.ready=true;
+</script></body></html>

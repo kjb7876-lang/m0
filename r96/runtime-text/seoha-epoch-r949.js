@@ -72,7 +72,7 @@ function stateOf(o){let s=owners.get(o);if(!s){s={lastRoll:-1e9,readyAt:-1e9};ow
 function ownerOk(o){return !!o&&!(o.hp<=0)&&o.hero===HERO;}/* R1546: 부른 서하가 다른 영웅으로 바뀌면 걷는다(환도 만다라·슬레이어 격자·헌터 분대와 같게). 전에는 7초 동안 새 영웅을 따라다니며 가렸다 */
 
 // ── 소환 영웅의 몸(R720 과 같은 길): 조종 영웅 player 의 사본. 엔진 함수를 부르는 동안만 player 자리에 끼운다 ──
-const SHARED=['upgrades','progressionR62'],TIMERS=['attackCD','attackAnim','skillAnim','blinkCD','specialCD','invincible','parry','ego','egoCD','samong','samongCD','grazeGuard','counter'];
+const SHARED=['upgrades','progressionR62'],TIMERS=['attackCD','attackAnim','skillAnim','hurtAnim','dashAnim','ultimateAnim','blinkCD','specialCD','invincible','parry','ego','egoCD','samong','samongCD','grazeGuard','counter'];/* R1788: 자세 시계 셋도 몸마다(까닭은 R720) */
 const cur=[];let realP=null;
 const curS=()=>cur.length?cur[cur.length-1]:null;
 function heroIds(){try{return Object.keys(HEROES);}catch(_){return [];}}
@@ -159,8 +159,9 @@ function end(x,why){if(x.ended)return;x.ended=true;if(why!=='time')stats.cancels
 function cancelAll(){for(const x of acts)end(x,'cancel');acts=[];blinks=[];}
 
 // ── ③ 시간 붕괴 ──
-function ghost(o,gx,gy){try{const a=typeof heroArt!=='undefined'?heroArt[HERO]:null,kind=o.attackAnim>0?'attack':o.skillAnim>0?'skill':'dash',dir=o.direction||'front',asset=a&&a[kind]&&(a[kind][dir]||a[kind].front);if(!asset||!fxBase)return false;
- fxBase('ghost',gx,gy,{asset,life:GH_LIFE,size:1,r949:true});return true;}catch(err){fail(err);return false;}}
+// R1788: 엔진의 잔상은 넘긴 그림을 버리고 '그 순간의 player' 그림으로 바꾼다. 배치·소환된 윤서하는 이때 player 자리에 없어서, 곁에 조종 영웅(슬레이어·환도…)의 옛 2D 그림이 떴다 → 주인 몸을 잠깐 끼우고 남긴다.
+function ghost(o,gx,gy){const real=P();try{const a=typeof heroArt!=='undefined'?heroArt[HERO]:null,kind=o.attackAnim>0?'attack':o.skillAnim>0?'skill':'dash',dir=o.direction||'front',asset=a&&a[kind]&&(a[kind][dir]||a[kind].front);if(!asset||!fxBase)return false;
+ const who=window.__STORYWORLD_HERO_DEFENSE_R720__?.heroOf?.(o);if(o!==real)player=o;fxBase('ghost',gx,gy,{asset,life:GH_LIFE,size:1,r949:true,...(who?{r720Hero:who}:{})});return true;}catch(err){fail(err);return false;}finally{if(player!==real)player=real;}}
 function stepCollapse(x,t,dt){const o=x.owner;
  // 잔상: 걷는 중이면 지나온 자리에, 서 있으면 좌우로 번갈아 반 칸 어긋난 자리에(겹친 시간의 서하)
  x.ghostAt=x.ghostAt.filter(g=>t-g<GH_LIFE);

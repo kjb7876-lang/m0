@@ -135,6 +135,10 @@ const TABLE={
  rootRetainer:['assets/r1806/dist00-root-retainer.glb',/(?!)/,'뿌리에 묶인 근위의 기억',false],
  // R1807(12-24): 악마화 나무의 침식 근위(dist00 일반 몹) — 원화 R1395/046(뿌리에 감긴 망자)을 보고 만든 새 몸·5동작(tools/r1807). 옛 3D(r1312:guard)는 날개 달린 옛 원화의 몸이라 지금 2D 와 다른 생물이었다.
  erosionSentry:['assets/r1807/dist00-erosion-sentry.glb',/(?!)/,'악마화 나무의 침식 근위',false],
+ // R1808(12-24): 진흙등 거미(거미동굴) — 원화 R1452/02(등에 흙 언덕과 작은 석등을 진 거미)를 보고 만든 새 몸·5동작(tools/r1808). 옛 3D(r1316:lantern)는 이끼 낀 거미가 쇠 등불을 인 모습이라 지금 2D 와 다른 생물이었다.
+ mudSpider:['assets/r1808/mudback-spider.glb',/(?!)/,'진흙등 거미',false],
+ // R1809(12-24): 수렁 주문사(늪지대) — 원화 R1395/051(발 없이 떠다니는 이끼 두건 망토, 뿌리 지팡이와 속 빈 박)을 보고 만든 새 몸·5동작(tools/r1809). 옛 3D(r1329:swampMage)는 얼굴과 장화가 있는 사람 몸이라 지금 2D 와 다른 모습이었다.
+ bogMage:['assets/r1809/bog-spellbinder.glb',/(?!)/,'수렁 주문사',false],
  // R1431b(12-07): Dots 탑 보스 3D(SW-TOWER02 B02·B03·B05·B09·B11·B12·B22, GLB 원본 그대로) — **무한의 탑 보스방에서만**(TOWER_ONLY). 원래 지역은 2D 그대로. 클립 idle·move·attack·skill·hit·death(걷기 = move).
  //  Dots 기술 QA(삼각형·뼈·클립·Khronos)만 있고 미술 점수는 없음 — 늘어남 검사(R1339 slab ≤ .6%·p99.9 ≤ .05) 통과분만. 7분야 심사 전(후보).
  twB02:['assets/r1431/bosses/SW-TOWER02-B02_GreatGatekeeper01.glb',/(?!)/,'대수문장 01',true],
@@ -167,6 +171,35 @@ TABLE.rootTracker=['assets/r1791/dist00-root-tracker.glb',/(?!)/,'뿌리 추적�
 TABLE.ashMoth=['assets/r1792/dist01-ash-moth.glb',/(?!)/,'재 나방',false];
 // R1793 보랏빛 알집지기(dist01): 2D 원화와 같은 알집 거미. 옛 r1329:eggkeeper 대신.
 TABLE.eggKeeper=['assets/r1793/dist01-violet-eggkeeper.glb',/(?!)/,'보랏빛 알집지기',false];
+// R1795 늪의 염소머리 악마(dist02): 2D 원화와 같은 뿔 달린 늪 악마. 옛 r1316:goat 대신.
+TABLE.ramDemon=['assets/r1795/dist02-ram-demon.glb',/(?!)/,'늪의 염소머리 악마',false];
+// R1796 피냄새 추적자(dist03, ep1a09b): 2D 원화와 같은 나팔 코 셋의 씨주머니 짐승. 옛 r1329:bloodHound(검은 사냥개) 대신.
+TABLE.scentTracker=['assets/r1796/dist03-scent-tracker.glb',/(?!)/,'피냄새 추적자',false];
+// R1799 중독의 폐허핵(ep1a10): 2D 원화와 같은, 붉은 분화구를 품고 떠 있는 무너진 도시. 옛 r1329:addictionCore(납작한 빌딩 벽) 대신.
+TABLE.ruinCore=['assets/r1799/ep1a10-addiction-ruin-core.glb',/(?!)/,'중독의 폐허핵',false];
+// R1801 일흔두 번째 인장 잔류체(ep1b01): 2D 원화와 같은, 나무판과 해진 천이 부리처럼 겹친 더미. 옛 r1317:seal(고리와 다리) 대신.
+TABLE.sealHeap=['assets/r1801/ep1b01-signet-remnant.glb',/(?!)/,'일흔두 번째 인장 잔류체',false];
+// R1802~: 새 일반 몹은 여기 한 줄이면 된다 — 파일, 게임 이름, 크기를 재는 2D 원화(size), 눈높이(eye, 도), 옆에서 카메라 쪽으로 돌려세우기(turn, 도), 닿는 순간(strike, 없으면 .5).
+//  옛 3D 가 있으면 그 오버레이의 OWN 표에, 켜는 목록은 mob3d-master-r1396 의 EXTRA 에 적는다(tools/mob3d/wire.py 가 모두 붙여 준다). 공용 검사는 qa/mob3d/lib.cjs.
+const NEW3D={
+ signalOrb:{glb:'assets/r1802/ep1b01-black-thread-signal.glb',name:'검은 실의 외부 신호',size:/058-ep1b01-black-thread-signal/,eye:12,turn:50},// R1802 ep1b01
+ coatRestrainer:{glb:'assets/r1963/ep1a08-white-coat-restrainer.glb',name:'백의 구속자',size:/209-white-coat-restrainer/,eye:12,turn:28},// R1963 ep1a08
+ namelessDread:{glb:'assets/r2001/ep1b01-nameless-dread.glb',name:'이름 없던 공포',size:/060-ep1b01-nameless-dread/,eye:12,turn:25,px:200},// R2001 ep1b01
+ moldSack:{glb:'assets/r2002/ep1b02-mold-waste-sack.glb',name:'곰팡이와 오물 봉투',size:/062-ep1b02-mold-waste-sack/,eye:12,turn:25},// R2002 ep1b02
+ kilnStomach:{glb:'assets/r2008/ep1b04-living-stomach.glb',name:'살아 있는 거대한 위장',size:/066-ep1b04-living-stomach/,eye:12,turn:45,px:176},// R2008 ep1b04
+ scoutDrone:{glb:'assets/r2031/u201-war-memory-scout-drone.glb',name:'전쟁기억 정찰드론',size:/087-u201-war-memory-scout-drone/,eye:12,turn:40,px:216},// R2031 u201
+ mechSpiderNew:{glb:'assets/r2034/u202-mechanized-oblivion-spider.glb',name:'기계화 망각거미',size:/090-u202-mechanized-oblivion-spider-1/,eye:12,turn:28,px:180},// R2034 u202
+ prisonEcho:{glb:'assets/r2036/u202-prison-echo-knight.glb',name:'감옥 공명기사',size:/092-u202-prison-echo-knight/,eye:12,turn:16,px:215,rim:true},// R2036 u202
+ adoptedEcho:{glb:'assets/r2046/u206-adopted-memory-remnant.glb',name:'입양기억 청람잔영',size:/095-u206-adopted-memory-blue-remnant/,eye:12,turn:42,px:208,rim:true,mirror:true},// R2046 u206
+ envyHusk:{glb:'assets/r2004/ep1b03-envy-wraith.glb',name:'질투로 얼룩진 망령',size:/064-ep1b03-envy-wraith/,eye:12,turn:25,px:200},// R2004 ep1b03
+ serpentUmbra:{glb:'assets/r2005/ep1b03-long-snake-shadow.glb',name:'긴 뱀의 그림자',size:/063-ep1b03-long-snake-shadow/,eye:12,turn:25,px:200,rim:true},// R2005 ep1b03
+ lamentShroud:{glb:'assets/r2006/ep1b03-lament-phantom.glb',name:'추녀의 한탄',size:/065-ep1b03-lament-phantom/,eye:12,turn:25,px:200},// R2006 ep1b03
+ bileCrescent:{glb:'assets/r2009/ep1b04-black-digestive-fluid.glb',name:'끓어오르는 검은 소화액',size:/068-ep1b04-black-digestive-fluid/,eye:12,turn:25,px:200},// R2009 ep1b04
+ heelBlade:{glb:'assets/r2011/ep1b05-crimson-heel-blade.glb',name:'붉은 하이힐 칼날',size:/069-ep1b05-crimson-heel-blades/,eye:12,turn:25,px:200},// R2011 ep1b05
+ lipstickSlug:{glb:'assets/r2012/ep1b05-lipstick-bullet.glb',name:'공중을 가르는 립스틱 탄환',size:/071-ep1b05-lipstick-bullet/,eye:12,turn:25,px:200},// R2012 ep1b05
+ hexSubject:{glb:'assets/r2025/ep1b08-hexagram-black-magic-subject.glb',name:'육망성의 흑마술 실험체',size:/083-ep1b08-hexagram-black-magic-subject/,eye:12,turn:12,px:200},// R2025 ep1b08
+};// NEW3D 끝
+for(const [id,v] of Object.entries(NEW3D))TABLE[id]=[v.glb,/(?!)/,v.name,false];
 // R1450l(12-17): 보스 3D 품질 1·2단계 — 몸 구조별 동작 라이브러리(걸음 성격·고유 공격·예비동작·정점 멈춤·무기 1.3~1.5배) 5종.
 //  옛 GLB(r1410·r1428·r1443)는 그대로 두고 새 파일을 가리킨다. 7분야 3D 심사(같은 심사자·같은 시트, 문턱 7.0):
 //  망각 묘지기 6.50→7.29 · 호텔 화염기사 6.07→7.29 · 소환진 검은기둥 6.14→7.14 · 공실장부 당직감사 6.21→7.00 · 제72문 6.00→7.00.
@@ -180,21 +213,24 @@ for(const k in UP_R1450L)if(TABLE[k])TABLE[k][0]=UP_R1450L[k];
 const KINDS={};for(const [id,[glb,test,name,boss]] of Object.entries(TABLE))KINDS[id]={glb,test,name,boss:!!boss};
 // 맘몬은 인간형 0페이즈만 3D(Dots: 후속 형태 미제작) — 2D 몸 그림이 악마형·후속 형태 경로면 그 프레임은 2D 그대로.
 // 크기 재기용 2D 몸 그림 경로(종류 판정에는 쓰지 않음 — 같은 그림을 쓰는 다른 몹이 3D 로 바뀌지 않게). 헤드리스 실측 경로(R1330 _probe).
-const SIZE={rootRetainer:/01-rootbound-retainer-memory/,erosionSentry:/046-dist00-demon-tree-erosion-sentry/,roseDewSlime:/101-last304-rose-dew-slime/,orderWave3:/106-kair03-timecore-order-wave-3/,forestGoblin:/102-last305-forest-goblin/,timeGate40:/170-kair10-time-gatekeeper-40/,timeGate44:/176-kair02-time-gatekeeper-44/,timeGate39:/169-kair10-time-gatekeeper-39/,timeGate41:/171-kair10-time-gatekeeper-41/,upperGate60:/174-kair02-upper-gatekeeper-60/,timeGate43:/175-kair02-time-gatekeeper-43/,timeGate38:/168-kair10-time-gatekeeper-38/,timeGate45:/177-kair02-time-gatekeeper-45/,timeGate46:/178-kair02-time-gatekeeper-46/,timeGate48:/180-kair02-time-gatekeeper-48/,timeGate25:/152-kair08-time-gatekeeper-25/,timeGate26:/153-kair08-time-gatekeeper-26/,timeGate28:/155-kair08-time-gatekeeper-28/,timeGate30:/157-kair08-time-gatekeeper-30/,upperGate56:/158-kair09-upper-gatekeeper-56/,timeGate31:/160-kair09-time-gatekeeper-31/,timeGate32:/161-kair09-time-gatekeeper-32/,timeGate34:/163-kair09-time-gatekeeper-34/,timeGate36:/165-kair09-time-gatekeeper-36/,timeGate37:/167-kair10-time-gatekeeper-37/,collapseSentry:/112-hando02-collapse-line-sentry/,timeGate15:/139-kair06-time-gatekeeper-15/,timeGate17:/141-kair06-time-gatekeeper-17/,timeGate18:/142-kair06-time-gatekeeper-18/,upperGate53:/143-kair07-upper-gatekeeper-53/,upperGate55:/151-kair08-upper-gatekeeper-55/,timeGate09:/132-kair05-time-gatekeeper-09/,timeGate12:/135-kair05-time-gatekeeper-12/,timeGate19:/145-kair07-time-gatekeeper-19/,timeGate22:/148-kair07-time-gatekeeper-22/,upperGate54:/144-kair07-upper-gatekeeper-54/,timeGate23:/149-kair07-time-gatekeeper-23/,timeGate08:/131-kair05-time-gatekeeper-08/,timeGate10:/133-kair05-time-gatekeeper-10/,timeGate11:/134-kair05-time-gatekeeper-11/,upperGate52:/136-kair06-upper-gatekeeper-52/,timeGate13:/137-kair06-time-gatekeeper-13/,timeGate14:/138-kair06-time-gatekeeper-14/,timeGate16:/140-kair06-time-gatekeeper-16/,timeGate21:/147-kair07-time-gatekeeper-21/,timeGate03:/125-kair04-time-gatekeeper-03/,timeGate02:/124-kair04-time-gatekeeper-02/,timeGate04:/126-kair04-time-gatekeeper-04/,upperGate51:/129-kair05-upper-gatekeeper-51/,orderWave1:/105-kair03-timecore-order-wave-1/,timeGate01:/123-kair04-time-gatekeeper-01/,timeGate06:/128-kair04-time-gatekeeper-06/,orderWave5:/107-kair03-timecore-order-wave-5/,upperGate49:/121-kair04-upper-gatekeeper-49/,upperGate50:/122-kair04-upper-gatekeeper-50/,timeGate05:/127-kair04-time-gatekeeper-05/,warDrone:/087-u201-war-memory/,trenchKnight:/089-u201-trench-echo/,finalGateKnight:/098-u203-final-gate-echo/,drillWaveLeader:/104-kair01-first-order-drill/,computeCore:/022-bio-bootloader-core|mb-ep1b09/,fallenKnight:/029-fallen-angel-knight|l301-boss/,greatGatekeeper02:/033-great-gatekeeper-02|kair-great-02|great-02-/,hanLian:/c103-mid/,baekion:/c103-boss|24-heretic-pastor-baekion/,cultLeader:/c104-boss|25-pride-cyborg-hierarch/,execCore:/c106-mid|22-machine-trial-executor-core/,networkChorus:/c102-boss|08-network-chorus/,violetAngel:/001-violet-sword-pursuer-angel|mb-dist01/,restHarvester:/031-overwork-rest-harvester|mb-kair04/,greatGatekeeper04:/034-great-gatekeeper-04|kair-great-04/,greatGatekeeper05:/035-great-gatekeeper-05|kair-great-05/,oblivionGravekeeper:/036-oblivion-gravekeeper|mb-kair09/,ledgerAuditor:/042-vacancy-ledger-night-auditor|mb-murder02/,blueExecutor:/044-blue-executor|blue-executor/,gate72:/004-echo-of-pride-gate72|mb-ep1b01/,flameKnight:/018-hotel-flame-knight|mb-ep1b07/,firstComradeShade:/mb-dist04/,blackPillar:/mb-dist06|pillar-idle6/,enemyCommandEntity:/c104-mid/,enemyCommandCraft:/u206-mid/,mechCaster:/094-u206-mechanized-tuning-caster/,fluteGoblin:/103-last305-flute-goblin|m044/,steelJawDog:/085-ep1b09-steel-jaw/,mechSpider1:/090-u202-mechanized-obl/,prisonKnight:/092-u202-prison-echo-kn/};
+const SIZE={bogMage:/051-dist02-bog-spellbinder/,mudSpider:/02-mudback-spider/,rootRetainer:/01-rootbound-retainer-memory/,erosionSentry:/046-dist00-demon-tree-erosion-sentry/,roseDewSlime:/101-last304-rose-dew-slime/,orderWave3:/106-kair03-timecore-order-wave-3/,forestGoblin:/102-last305-forest-goblin/,timeGate40:/170-kair10-time-gatekeeper-40/,timeGate44:/176-kair02-time-gatekeeper-44/,timeGate39:/169-kair10-time-gatekeeper-39/,timeGate41:/171-kair10-time-gatekeeper-41/,upperGate60:/174-kair02-upper-gatekeeper-60/,timeGate43:/175-kair02-time-gatekeeper-43/,timeGate38:/168-kair10-time-gatekeeper-38/,timeGate45:/177-kair02-time-gatekeeper-45/,timeGate46:/178-kair02-time-gatekeeper-46/,timeGate48:/180-kair02-time-gatekeeper-48/,timeGate25:/152-kair08-time-gatekeeper-25/,timeGate26:/153-kair08-time-gatekeeper-26/,timeGate28:/155-kair08-time-gatekeeper-28/,timeGate30:/157-kair08-time-gatekeeper-30/,upperGate56:/158-kair09-upper-gatekeeper-56/,timeGate31:/160-kair09-time-gatekeeper-31/,timeGate32:/161-kair09-time-gatekeeper-32/,timeGate34:/163-kair09-time-gatekeeper-34/,timeGate36:/165-kair09-time-gatekeeper-36/,timeGate37:/167-kair10-time-gatekeeper-37/,collapseSentry:/112-hando02-collapse-line-sentry/,timeGate15:/139-kair06-time-gatekeeper-15/,timeGate17:/141-kair06-time-gatekeeper-17/,timeGate18:/142-kair06-time-gatekeeper-18/,upperGate53:/143-kair07-upper-gatekeeper-53/,upperGate55:/151-kair08-upper-gatekeeper-55/,timeGate09:/132-kair05-time-gatekeeper-09/,timeGate12:/135-kair05-time-gatekeeper-12/,timeGate19:/145-kair07-time-gatekeeper-19/,timeGate22:/148-kair07-time-gatekeeper-22/,upperGate54:/144-kair07-upper-gatekeeper-54/,timeGate23:/149-kair07-time-gatekeeper-23/,timeGate08:/131-kair05-time-gatekeeper-08/,timeGate10:/133-kair05-time-gatekeeper-10/,timeGate11:/134-kair05-time-gatekeeper-11/,upperGate52:/136-kair06-upper-gatekeeper-52/,timeGate13:/137-kair06-time-gatekeeper-13/,timeGate14:/138-kair06-time-gatekeeper-14/,timeGate16:/140-kair06-time-gatekeeper-16/,timeGate21:/147-kair07-time-gatekeeper-21/,timeGate03:/125-kair04-time-gatekeeper-03/,timeGate02:/124-kair04-time-gatekeeper-02/,timeGate04:/126-kair04-time-gatekeeper-04/,upperGate51:/129-kair05-upper-gatekeeper-51/,orderWave1:/105-kair03-timecore-order-wave-1/,timeGate01:/123-kair04-time-gatekeeper-01/,timeGate06:/128-kair04-time-gatekeeper-06/,orderWave5:/107-kair03-timecore-order-wave-5/,upperGate49:/121-kair04-upper-gatekeeper-49/,upperGate50:/122-kair04-upper-gatekeeper-50/,timeGate05:/127-kair04-time-gatekeeper-05/,warDrone:/087-u201-war-memory/,trenchKnight:/089-u201-trench-echo/,finalGateKnight:/098-u203-final-gate-echo/,drillWaveLeader:/104-kair01-first-order-drill/,computeCore:/022-bio-bootloader-core|mb-ep1b09/,fallenKnight:/029-fallen-angel-knight|l301-boss/,greatGatekeeper02:/033-great-gatekeeper-02|kair-great-02|great-02-/,hanLian:/c103-mid/,baekion:/c103-boss|24-heretic-pastor-baekion/,cultLeader:/c104-boss|25-pride-cyborg-hierarch/,execCore:/c106-mid|22-machine-trial-executor-core/,networkChorus:/c102-boss|08-network-chorus/,violetAngel:/001-violet-sword-pursuer-angel|mb-dist01/,restHarvester:/031-overwork-rest-harvester|mb-kair04/,greatGatekeeper04:/034-great-gatekeeper-04|kair-great-04/,greatGatekeeper05:/035-great-gatekeeper-05|kair-great-05/,oblivionGravekeeper:/036-oblivion-gravekeeper|mb-kair09/,ledgerAuditor:/042-vacancy-ledger-night-auditor|mb-murder02/,blueExecutor:/044-blue-executor|blue-executor/,gate72:/004-echo-of-pride-gate72|mb-ep1b01/,flameKnight:/018-hotel-flame-knight|mb-ep1b07/,firstComradeShade:/mb-dist04/,blackPillar:/mb-dist06|pillar-idle6/,enemyCommandEntity:/c104-mid/,enemyCommandCraft:/u206-mid/,mechCaster:/094-u206-mechanized-tuning-caster/,fluteGoblin:/103-last305-flute-goblin|m044/,steelJawDog:/085-ep1b09-steel-jaw/,mechSpider1:/090-u202-mechanized-obl/,prisonKnight:/092-u202-prison-echo-kn/};
 // 모습 맞추기: 그 프레임에 실제로 그려지는 2D 몸 그림이 3D 모델과 같은 모습일 때만 3D 로 바꾼다(e.phase 는 12초마다 도는 공격 패턴 단계라 모습과 다름 — R463).
 //  · 분노의 귀: HF 입력 = 검은 갑주·왕관 모습(wrath_human 그림). R463 이 7대죄 보스를 0단계 청소부 모습으로 묶어 두므로 지금은 2D 그대로(그 묶음을 끄면 갑주 모습 프레임만 3D).
 //  · 나태 남자: 인간형 0단계(등짐 남자, sloth_man_phase0 그림)만(Dots SW-R1354B 인계: 껍데기·악마에는 같은 파일 금지). 지금 게임은 R380 왕좌 덩어리 시트를 그려서 2D 그대로.
 //  · 루시퍼: 가면 벗은 초천사 몸이 모든 단계(R1239: 2·3단계도 같은 몸) → 제한 없음.
 const FRONT={networkChorus:.7},CAM_YAW=Math.PI/4;// R1414: 정면 끌어당김 비율(옆모습이 얇은 보스만)
 const FORM={};
-SIZE.rootTracker=/047-dist00-root-tracker/;SIZE.ashMoth=/048-dist01-ash-moth/;SIZE.eggKeeper=/049-dist01-violet-eggnest-keeper|purple-eggkeeper/;
+SIZE.rootTracker=/047-dist00-root-tracker/;SIZE.ashMoth=/048-dist01-ash-moth/;SIZE.eggKeeper=/049-dist01-violet-eggnest-keeper|purple-eggkeeper/;SIZE.memoryCarrier=/03-memory-carrier-spider|056-ep1a09b-memory-carrier/;SIZE.ramDemon=/050-dist02-swamp-ram-demon/;SIZE.scentTracker=/052-dist03-scent-tracker/;SIZE.clothWatcher=/054-ep1a09-injection-room-watcher/;SIZE.vialCarrier=/055-ep1a09-vial-core/;SIZE.ruinCore=/057-ep1a10-addiction-ruin-core/;SIZE.sentryAngel=/14-false-heaven-sentry-angel/;SIZE.sealHeap=/059-ep1b01-signet-remnant/;for(const id in NEW3D)SIZE[id]=NEW3D[id].size;
 for(const [id,re] of Object.entries(SIZE))if(KINDS[id])KINDS[id].size=re;
 for(const [id,re] of Object.entries(FORM))if(KINDS[id])KINDS[id].form=re;
 const BOSS_KINDS=new Set(Object.keys(KINDS).filter(id=>KINDS[id].boss));
 // 이름에 번호가 붙은 정확한 대상(대수문장 05)은 번호를 떼지 않고 맞춘다 — 01·02·04·06 은 그림이 달라 2D 그대로.
 const EXACT=new Map(Object.entries(KINDS).filter(([,k])=>/\s\d+$/.test(k.name)).map(([id,k])=>[k.name,id]));
 const HOLD_2D=new Set(['ID 배양 점액체 우두머리','ID 잔류 점액체']);// Dots 배정 HOLD(10-03·10-04 색 지시 충돌)
-const BY_NAME=new Map(Object.entries(KINDS).filter(([,k])=>!EXACT.has(k.name)).map(([id,k])=>[k.name,id]));
+const BY_NAME=new Map(Object.entries(KINDS).filter(([id,k])=>!EXACT.has(k.name)&&!Object.hasOwn(NEW3D,id)).map(([id,k])=>[k.name,id]));
+// R1802: 새 일반 몹(NEW3D)은 이름으로 먼저 고른다. 이 파일에 같은 몹의 옛 모델이 있으면 단추(R1396)를 켠 때만 새 모델이 이기고, 자동 검사 legacy 길은 옛 모델 그대로.
+const NEW_NAME=new Map(Object.entries(NEW3D).map(([id,v])=>[v.name,id]));for(const [nm,id] of NEW_NAME)if(!BY_NAME.has(nm))BY_NAME.set(nm,id);
+const newKind=n=>NEW_NAME.get(n)||(BY_NAME.has(n)?null:NEW_NAME.get(n.replace(/\s+우두머리$/,'')))||null;
 // R1450l: 탑 전용 종류(twB07·twB09)가 같은 이름의 스토리 종류(첫 동료의 악마잔영·소환진 검은기둥)를 덮어써 탑 밖에서 3D 가 안 뜨던 것 — 탑 밖에서는 탑 전용 아닌 종류로 고른다.
 const BY_NAME_OUT=new Map(Object.entries(KINDS).filter(([id,k])=>!EXACT.has(k.name)&&!TOWER_ONLY.has(id)).map(([id,k])=>[k.name,id]));
 const LOOP=new Set(['idle','walk']);
@@ -204,7 +240,9 @@ const INK=[{color:0x0e0406,width:.008,slot:0}];
 const RIM={rootTracker:{color:0xfff0dc,width:.024,opacity:.6,slot:1,pale:true}};
 // R1806·R1807: 뿌리 가닥과 해진 천은 윤곽이 잘게 끊겨 같은 두께의 테가 점점이 보인다 → 한 겹만 넓고 또렷하게, 색은 2D 테의 황갈색으로
 RIM.rootRetainer=RIM.erosionSentry={...RIM.rootTracker,color:0xf0d2a4,width:.040,opacity:.70};
-RIM.ashMoth=RIM.eggKeeper=RIM.rootTracker;
+RIM.ashMoth=RIM.eggKeeper=RIM.memoryCarrier=RIM.ramDemon=RIM.scentTracker=RIM.clothWatcher=RIM.vialCarrier=RIM.ruinCore=RIM.sentryAngel=RIM.sealHeap=RIM.rootTracker;RIM.bogMage=RIM.mudSpider=RIM.rootTracker;/* R1808·R1809 */
+// R2032~: 테의 보이는 폭(테−먹선)이 게임 화면에서 한 점쯤이라 옷자락·발끝에서 흰 점선으로 끊겼다 → rim:true 인 몹은 넓고 옅게 이어지는 테(헤드리스 같은 장면 비교). 나머지는 그대로
+const SOFT_RIM={...RIM.rootTracker,width:.040,opacity:.42};for(const id in NEW3D)RIM[id]=NEW3D[id].rim?SOFT_RIM:RIM.rootTracker;
 const shells=id=>Object.hasOwn(RIM,id)?[...INK,RIM[id]]:INK.slice();
 const GHOST_PREFIX=['r350:ghost:','r448:ghost:','r448:over:'];
 // 몹이 가진 그림 중 몸이 아닌 것(이펙트·표식) — 빼지 않는다.
@@ -232,11 +270,12 @@ const samongOn=()=>inSamong()&&window.__STORYWORLD_MOB3D_MASTER_R1396__?.mode?.(
 // R1326: 7대죄 지역은 늘 3D, 불면귀 마을은 늘 2D(사용자 11-26).
 const active=()=>(window.__STORYWORLD_MOB3D_ZONE_R1326__?.pick?.(on)??on)&&inStory()||(window.__STORYWORLD_MOB_DIM_R1385__?.active?.('r1410',false)??false)&&inStory()||samongOn();
 const enemyById=id=>{try{return (room?.enemies||[]).find(e=>String(e.id)===id)||null;}catch(_){return null;}};
-const baseName=n=>String(n||'').replace(/\s*·\s*짙은 형상$/,'').replace(/^중간보스\s*·\s*/,'').replace(/\s+(후속 증원|증원|추격대)$/,'').replace(/\s+\d+$/,'').trim();// murder02·03 은 '… 잔향 3' 처럼 번호가 붙는다
+const fullName=n=>String(n||'').replace(/\s*·\s*짙은 형상$/,'').replace(/^중간보스\s*·\s*/,'중간보스 · ').replace(/\s+(후속 증원|증원|추격대)$/,'').replace(/\s+\d+$/,'').trim(),baseName=n=>fullName(n).replace(/^중간보스 · /,'').trim();// murder02·03 은 '… 잔향 3' 처럼 번호가 붙는다
 const kindOfPath=p=>{const s=String(p||'');if(!s||/^r409/.test(s)&&!/:u:/.test(s))return null;for(const id in KINDS)if(KINDS[id].test.test(s))return id;return null;};
 const memo=new Map();// enemyId → kind | ''
 const exactName=n=>String(n||'').replace(/\s*·\s*짙은 형상$/,'').replace(/^중간보스\s*·\s*/,'').replace(/\s+(후속 증원|증원|추격대)$/,'').trim();
 function enemyKind(id,rows){if(memo.has(id))return memo.get(id);const e=enemyById(id);if(!e)return null;
+ {const q=e.boss?null:NEW_NAME.get(fullName(e.name).replace(/^(중간보스 · .+?)\s+우두머리$/,'$1'))||newKind(baseName(e.name));/* R1983: 중간보스 그림이 따로 있는 이름은 '중간보스 · …' 줄이 먼저 */if(q&&window.__STORYWORLD_MOB_DIM_R1385__?.use?.('r1410',q,false)===true){memo.set(id,q);return q;}}
  let k=null;for(const c of rows){k=kindOfPath(c.sourcePath);if(k)break;}
  if(!k)k=EXACT.get(exactName(window.__STORYWORLD_MOB_DIM_R1385__?.fullName?.(e)??e.name))||null;
  if(!k){const n=baseName(e.name);k=BY_NAME.get(n)||null;if(k&&TOWER_ONLY.has(k)&&!inTower())k=BY_NAME_OUT.get(n)||k;
@@ -247,7 +286,9 @@ function enemyKind(id,rows){if(memo.has(id))return memo.get(id);const e=enemyByI
  if(k&&!sv3()&&inSamong()!==SAMONG_KINDS.has(k))k=null;// R1443: 사몽 방은 사몽 전용 종류만, 사몽 전용 종류는 사몽 방에서만
  if(!sv3())if(k&&TOWER_ONLY.has(k)&&!inTower())k=null;// 탑 전용 종류는 탑 방 밖에서 고르지 않는다
  memo.set(id,k||'');return k;}
-const isBody=c=>c?.kind==='image'&&!NOT_BODY.test(String(c.sourcePath||''));
+// R2005: 몹 원화 폴더 이름(063-ep1b03-long-snake-shadow, 071-…-lipstick-bullet)에 든 shadow·bullet 은 그림자·탄 그림이 아니다 → 폴더 이름은 빼고 본다
+const MOB_DIR=/\/\d{2,3}-[^\/]+\//;
+const isBody=c=>c?.kind==='image'&&!NOT_BODY.test(String(c.sourcePath||'').replace(MOB_DIR,'/'));
 const now=()=>typeof time==='number'&&Number.isFinite(time)?time:performance.now()/1000;
 
 function modules(){
@@ -335,8 +376,9 @@ const quadH=c=>{const p=c.points;if(!Array.isArray(p)||p.length!==4)return NaN;r
 // R1316b: 표본은 화면 픽셀 ÷ pxPerUnit(줌과 무관한 값)으로 저장하고, 화면 키는 매 프레임 지금 줌으로 다시 셈(R217 시야 배율을 바꿔도 따라감).
 function measure2D(i,rows){if(Number.isFinite(i.targetU)&&i.hs.length>=6)return;const ppu=hostRenderer?pxPerUnit(hostRenderer):0;if(!(ppu>0))return;const k=KINDS[i.kind];
  const re=k.size||k.test;let main=rows.filter(c=>re.test(String(c.sourcePath||'')));if(!main.length&&i.hs.length<6&&(!k.size||stats.frames-(i.born||0)>30))main=rows;
- for(const c of main){const f=visibleFrac(c),q=quadH(c);if(f>0&&q>0){i.hs.push(f*q/pxPerUnit(hostRenderer));break;}}
- if(i.hs.length){const s=[...i.hs].sort((a,b)=>a-b);i.targetU=s[s.length>>1];i.target=i.targetU*ppu;}}
+ for(const c of main){const f=visibleFrac(c),q=quadH(c);if(f>0&&q>0){i.hs.push(f*q/pxPerUnit(hostRenderer));if(k.size&&re.test(String(c.sourcePath||'')))(i.cs??=[]).push(q/pxPerUnit(hostRenderer));break;}}
+ if(i.hs.length){const s=[...i.hs].sort((a,b)=>a-b);i.targetU=s[s.length>>1];i.target=i.targetU*ppu;}
+ if(i.cs)i.cellU=[...i.cs].sort((a,b)=>a-b)[i.cs.length>>1];}
 function pxPerUnit(r){const p=r.projection;return p.tile*p.zoom*Math.sqrt(1.5);}
 // 화면에서의 세로 폭은 서 있는 키만이 아니라 몸 길이(깊이)도 기울어진 카메라에 비쳐 생긴다(사냥개처럼 긴 몸).
 // → 지금 방향으로 돌린 쉬는 자세 상자의 8 꼭짓점을 게임 투영(worldToScreen)으로 비춰 세로 폭을 재고, 그 폭이 2D 의 보이는 키와 같도록 크기를 정한다.
@@ -344,34 +386,46 @@ const S0=.5;
 function spanAt(i,r,yaw){const k=kinds[i.kind],R=k.rest,c=Math.cos(yaw),s=Math.sin(yaw),P=r.projection;if(!R||typeof P.worldToScreen!=='function')return NaN;let lo=Infinity,hi=-Infinity;
  for(const x of [R.x0,R.x1])for(const z of [R.z0,R.z1])for(const y of [0,R.h]){const wx=(x*c+z*s)*S0,wz=(-x*s+z*c)*S0;const q=P.worldToScreen(i.x+wx,i.y+wz,i.h+y*S0);const v=Number(q?.y);if(Number.isFinite(v)){lo=Math.min(lo,v);hi=Math.max(hi,v);}}
  return hi-lo;}
-function scaleFor(i,r){const k=kinds[i.kind];let px=i.target;if(!(px>8)){const h=Math.max(16,typeof actorHeight==='function'?actorHeight():60);px=h;}
+// R2003: 표에 px(1 m = 원화 몇 화소)를 적은 몹은 2D 칸(512)이 화면에 그려진 크기에서 바로 배율을 셈한다. 처음 본 방향의 그림 키에 맞추면
+//  옆으로 긴 몹(여우·구두·탄환)이 돌 때마다 커졌다 작아졌다 하고 2D 와 크기가 달랐다. 이 길에서는 방향·자세가 바뀌어도 크기가 같다.
+//  u 는 높이 한 칸(칸·줌·√1.5)으로 잰 값이고 몸의 가로 한 칸은 칸·줌·√2 로 보이므로 그 비를 곱한다.
+const UNIT_R=Math.sqrt(1.5/2),artScale=(kind,u)=>{const a=NEW3D[kind]?.px;return a>0&&u>0&&Number.isFinite(u)?u*a/512*UNIT_R:NaN;};
+function scaleFor(i,r){const A=artScale(i.kind,i.cellU);if(A>0)return A*(i.grow||1);const k=kinds[i.kind];let px=i.target;if(!(px>8)){const h=Math.max(16,typeof actorHeight==='function'?actorHeight():60);px=h;}
  const span=spanAt(i,r,Number.isFinite(i.yaw)?i.yaw:0);if(span>1)return S0*px/span;
  return px/(pxPerUnit(r)*k.height);}
 
 // R1403: 공격 준비(예고)·타격 순간에는 피격 움찔이 공격 자세를 덮지 않는다(기본 공격 .23초마다 맞으면 .3초 넘는 Hit 클립이 끝나지 않아 휘두름 예고가 안 보였다). 판정·피해·flash 그대로, 회수부터 다시 움찔.
 const teleR1403=e=>{try{if(!e||e.state!=='attack')return false;if(e.rangedWindup>0)return true;const a=e.attack;if(!a||a.storyWorldPose5||!Number.isFinite(a.elapsed))return false;const s=a.shape154||e.combatProfile?.attackShape,W=Number.isFinite(a.castWindup150)?a.castWindup150:Number(s?.windup);return Number.isFinite(W)&&a.elapsed<W+(Number(s?.active)||0);}catch(_){return false;}};
+// R1797: 멀리서 쏘는 몹(R1210)은 준비·발사 동안 진짜 e.attack 이 없고 2D 를 그릴 때만 가짜 공격을 넣는다 → 3D 몸은 가만히 서 있었다. 닿는 순간을 맞춘 몹(STRIKE)은 이때도 공격 동작을 한다.
+const shotR1210=(e,kind)=>{const q=e?.r1210;return q&&!e.attack&&Object.hasOwn(STRIKE,kind)&&(q.mode==='windup'||q.mode==='fire')?q:null;};
 function choosePose(i,e,dead,t){
  if(dead)return 'death';
  const fl=Number(e?.flash)||0;if(fl>0&&fl>i.flash+1e-6&&(window.__STORYWORLD_BOSS_LIFE_R1484__?.retrigger?.(i,t)??true))i.hitAt=t;i.flash=fl;
- if(Number.isFinite(i.hitAt)&&t-i.hitAt<i.actions.hit.clip.duration&&!teleR1403(e))return 'hit';
+ if(Number.isFinite(i.hitAt)&&t-i.hitAt<i.actions.hit.clip.duration&&!teleR1403(e)&&shotR1210(e,i.kind)?.mode!=='windup')return 'hit';
  // cast 클립은 이 세 모델에 없으므로(GLB 5동작) 아래 줄은 타지 않는다(R1382 구조 유지).
  if(e?.r1343Cast&&i.actions.cast)return 'cast';
- if(e?.state==='attack')return 'attack';
+ if(e?.state==='attack'||shotR1210(e,i.kind))return 'attack';
  const mv=e&&((e.moving===true||Math.hypot(Number(e.moveDX)||0,Number(e.moveDY)||0)>1e-4)&&e.state!=='idle'||e.r1439Moving===true);/* R1439: 실제로 걷는데 상태가 idle 로 남은 몹도 걷기 클립 */
  return (window.__STORYWORLD_BOSS_LIFE_R1484__?.walk?.(i,mv,t)??mv)?'walk':'idle';
 }
 // 공격 중 몸 방향 = 판정 각(R444 atkAngle 과 같은 순서): 근접 e.attack.angle(R1028 가짜 공격 자세 storyWorldPose5 는 제외) > 원거리 rangedAim > 진행 중 R61 동작 각.
 // 엔진 각은 atan2(dy,dx), 이 모델 yaw 는 atan2(dx,dy) 라 바꿔 넣는다. 없으면 NaN(→ 영웅 쪽).
 function atkYaw(e){try{const a=e.attack;let g=null;if(a&&!a.storyWorldPose5&&Number.isFinite(a.angle))g=a.angle;else if(e.rangedWindup>0&&Number.isFinite(e.rangedAim))g=e.rangedAim;
+ else if((e.r1210?.mode==='windup'||e.r1210?.mode==='fire')&&Number.isFinite(e.r1210.aim?.a))g=e.r1210.aim.a;
  else{const r=e.r61Action;if(r&&Number.isFinite(r.angle)&&typeof time==='number'&&time<Number(r.endAt))g=r.angle;}return g==null?NaN:Math.atan2(Math.cos(g),Math.sin(g));}catch(_){return NaN;}}
 // R1791: 공격 동작의 닿는 순간(동작 길이의 비율)을 게임 판정 순간에 맞춘다. 표에 적은 몹만 — 나머지는 예전처럼 상태가 바뀐 뒤 흐른 시간으로 재생.
 const STRIKE={rootTracker:.5};
 STRIKE.rootRetainer=STRIKE.erosionSentry=.5;// R1806·R1807
+ STRIKE.bogMage=.5;// R1809
+ STRIKE.mudSpider=.5;// R1808
 STRIKE.ashMoth=.5;
-STRIKE.eggKeeper=.5;
-function strikeTime(i,e,d,s,dt){const hit=d*s,num=v=>typeof v==='number'&&Number.isFinite(v),A=e?.attack,a=A&&!A.storyWorldPose5&&num(A.elapsed)?A:null,rw=Number(e?.rangedWindup)||0;let t;
+STRIKE.eggKeeper=.5;STRIKE.memoryCarrier=.5;STRIKE.ramDemon=.5;STRIKE.scentTracker=.5;STRIKE.clothWatcher=.5;STRIKE.vialCarrier=.5;STRIKE.ruinCore=.5;STRIKE.sentryAngel=.5;STRIKE.sealHeap=.5;for(const id in NEW3D)STRIKE[id]=NEW3D[id].strike??.5;
+// R1801: 옛 3D 를 대신하는 몹(위 표, R1791~)은 2D/3D 단추로만 켠다. 늘 3D 인 지역(R1326: ep1b01~08)에서도 단추를 안 고른 자동 검사 화면은 예전 모델 하나만 그린다(둘이 겹치지 않게).
+const swapped=kid=>Object.hasOwn(STRIKE,kid);
+function strikeTime(i,e,d,s,dt){const hit=d*s,num=v=>typeof v==='number'&&Number.isFinite(v),A=e?.attack,a=A&&!A.storyWorldPose5&&num(A.elapsed)?A:null,rw=Number(e?.rangedWindup)||0,q=a?null:shotR1210(e,i.kind);let t;
  if(a){const sh=a.shape154||e.combatProfile?.attackShape||{},W=Math.max(.05,num(a.castWindup150)?a.castWindup150:num(sh.windup)?sh.windup:.45),rest=Math.max(.05,(num(sh.active)?sh.active:.15)+(num(sh.recovery)?sh.recovery:.35)),el=Math.max(0,a.elapsed);
   t=el<W?hit*el/W:hit+(el-W)*Math.max(1,(d-hit)/rest);}
+ else if(q&&typeof time==='number'&&num(q.t0)){const el=Math.max(0,time-q.t0),W=Math.max(.05,num(q.windup)?q.windup:.6);t=q.mode==='windup'?hit*Math.min(1,el/W):hit+el;}// 멀리서 쏘기(R1210): 준비가 끝나 쏘는 순간에 닿는다
  else if(rw>0){const from=rw>(i.strikeRw||0)+1e-3?0:Math.min(i.strikeT||0,hit);t=Math.max(from,hit-rw);}// 남은 준비 시간이 0 이 되는 순간에 닿는다
  else t=((i.strikeT||0)+(num(dt)?dt:0))%(d+.25);
  i.strikeRw=a?0:rw;return i.strikeT=Math.max(0,Math.min(d*.999,t));}
@@ -379,16 +433,20 @@ function strikeTime(i,e,d,s,dt){const hit=d*s,num=v=>typeof v==='number'&&Number
 //  표에 적은 몹은 세로를 cos(눈)/cos(카메라)배, 카메라 쪽 깊이를 sin(눈)/sin(카메라)배로 바꿔 낮은 눈높이로 본 모습이 되게 한다(발은 땅에, 화면 가로 그대로).
 const EYE={rootTracker:18};
 EYE.rootRetainer=EYE.erosionSentry=18;// R1806·R1807
+ EYE.bogMage=18;// R1809
+ EYE.mudSpider=18;// R1808
 EYE.ashMoth=12;// 떠 있는 몸이라 원화가 더 낮은 눈높이로 그려졌다
-EYE.eggKeeper=12;
+EYE.eggKeeper=12;EYE.memoryCarrier=14;EYE.ramDemon=12;EYE.scentTracker=12;EYE.clothWatcher=12;EYE.vialCarrier=12;EYE.ruinCore=14;EYE.sentryAngel=12;EYE.sealHeap=12;for(const id in NEW3D)EYE[id]=NEW3D[id].eye;
 // R1793: 원화의 옆 그림은 똑바른 옆모습이 아니라 머리를 우리 쪽으로 튼 비스듬한 그림이다 → 옆을 볼수록 카메라 쪽으로 돌려세운다(앞·뒤에서는 0, 사이는 이어짐).
-const TURN={eggKeeper:28};
+const TURN={eggKeeper:28};TURN.bogMage=24;/* R1809 */TURN.memoryCarrier=28;TURN.ramDemon=28;TURN.scentTracker=14;TURN.clothWatcher=35;TURN.vialCarrier=30;TURN.ruinCore=35;TURN.sentryAngel=18;TURN.sealHeap=25;for(const id in NEW3D)if(NEW3D[id].turn)TURN[id]=NEW3D[id].turn;
 const turn=(kind,yaw)=>{const deg=TURN[kind];return deg&&Number.isFinite(yaw)?deg*Math.PI/180*Math.sin(CAM_YAW-yaw):0;};
 function eyeMatrix(yaw,el,deg){const a=Number(deg)*Math.PI/180;if(!Number.isFinite(yaw)||!(a>0)||!(el>.05&&el<1.5)||Math.abs(el-a)<1e-6)return null;
  const sy=Math.cos(a)/Math.cos(el),sz=Math.sin(a)/Math.sin(el),f=CAM_YAW-yaw,x=Math.sin(f),z=Math.cos(f),k=sz-1;// (x,z) = 몸 좌표에서 본 카메라 쪽
  return [1+k*x*x,0,k*x*z,0, 0,sy,0,0, k*x*z,0,1+k*z*z,0, 0,0,0,1];}
+// R2046: 한 손만 내민 몹은 왼쪽을 볼 때 손이 몸 뒤로 숨는다 → mirror:true 인 몹은 2D 그림처럼 화면 왼쪽을 볼 때 좌우를 뒤집는다. 앞·뒤를 보는 경계(±10도)에서는 하던 대로 두어 깜빡이지 않게.
+const flipped=(kind,yaw,prev)=>{if(!Object.hasOwn(NEW3D,kind)||!NEW3D[kind].mirror)return false;if(!Number.isFinite(yaw))return !!prev;const s=Math.sin(CAM_YAW-yaw);return s>.174?true:s<-.174?false:!!prev;};
 function applyEye(i,r){const deg=EYE[i.kind];if(!deg||!r?.camera?.matrixWorld)return;const e=r.camera.matrixWorld.elements,m=eyeMatrix(i.g.rotation.y,Math.asin(Math.max(-1,Math.min(1,e[9]/Math.hypot(e[8],e[9],e[10])))),deg);if(!m)return;
- const q=i.model;if(!q.userData.r1791Base){q.updateMatrix();q.userData.r1791Base=q.matrix.clone();q.matrixAutoUpdate=false;}q.matrix.fromArray(m).multiply(q.userData.r1791Base);q.matrixWorldNeedsUpdate=true;}
+ const q=i.model;if(!q.userData.r1791Base){q.updateMatrix();q.userData.r1791Base=q.matrix.clone();q.matrixAutoUpdate=false;}q.matrix.fromArray(m);if(i.flip)q.matrix.scale(new T.Vector3(-1,1,1));q.matrix.multiply(q.userData.r1791Base);q.matrixWorldNeedsUpdate=true;}
 function animate(i,e,dead,t,alpha){
  const dt=Number.isFinite(i.lastT)?Math.max(0,Math.min(.1,t-i.lastT)):0;i.lastT=t;
  const pose=choosePose(i,e,dead,t);if(pose!==i.pose){i.pose=pose;i.poseT=0;i.strikeT=0;i.strikeRw=0;if(!LOOP.has(pose))i.actions[pose].a.reset();}else i.poseT+=dt;
@@ -397,7 +455,7 @@ function animate(i,e,dead,t,alpha){
  // R1414: 앞면이 넓고 옆이 얇은 보스(오르간 합창체)는 2D 처럼 늘 정면에 가깝게 — 걷지 않을 때 화면 아래(카메라 쪽, yaw π/4)로 FRONT 비율만큼 끌어당긴다.
  const fw=FRONT[i.kind]||0;if(fw>0&&pose!=='walk'&&Number.isFinite(tx)){let d=CAM_YAW-tx;while(d>Math.PI)d-=Math.PI*2;while(d<-Math.PI)d+=Math.PI*2;tx+=d*fw;}
  if(Number.isFinite(tx)){if(!Number.isFinite(i.yaw))i.yaw=tx;let df=tx-i.yaw;while(df>Math.PI)df-=Math.PI*2;while(df<-Math.PI)df+=Math.PI*2;i.yaw+=df*Math.min(1,dt*YAW_RATE);}
- i.g.rotation.y=Number.isFinite(i.yaw)?i.yaw+turn(i.kind,i.yaw):0;
+ i.g.rotation.y=Number.isFinite(i.yaw)?i.yaw+turn(i.kind,i.yaw):0;i.flip=flipped(i.kind,i.yaw,i.flip);
  for(const k in i.actions){const target=k===pose?1:0,cur=i.w[k]||0;i.w[k]=dt>0?Math.max(0,Math.min(1,cur+(target?1:-1)*dt/FADE)):target;}
  let total=0;for(const k in i.w)total+=i.w[k];total=total||1;
  const speed=e?Math.max(.6,Math.min(1.8,(Number(e.speed)||1)/1.04)):1;
@@ -414,7 +472,7 @@ function projH(i,r,n){const cam=r.camera,H=r.projection.height,v=new T.Vector3()
  i.g.traverse(o=>{const pos=o.isMesh&&!o.userData.r1410Ink&&o.geometry?.attributes?.position;if(!pos)return;const step=Math.max(1,Math.floor(pos.count/n));
   for(let k=0;k<pos.count;k+=step){if(typeof o.getVertexPosition==='function')o.getVertexPosition(k,v);else v.fromBufferAttribute(pos,k);v.applyMatrix4(o.matrixWorld).project(cam);const y=(1-v.y)*H/2;if(Number.isFinite(y)){top=Math.min(top,y);bottom=Math.max(bottom,y);}}});
  return bottom-top;}
-function place(i,r,x,y,h){i.x=x;i.y=y;i.h=h;i.g.position.set(x,h,y);const c=Number.isFinite(i.corr)?i.corr:1;i.g.scale.setScalar(scaleFor(i,r)*c);applyEye(i,r);
+function place(i,r,x,y,h){i.x=x;i.y=y;i.h=h;i.g.position.set(x,h,y);const exact=artScale(i.kind,i.cellU)>0,c=!exact&&Number.isFinite(i.corr)?i.corr:1;i.g.scale.setScalar(scaleFor(i,r)*c);applyEye(i,r);if(exact)return;
  if(i.target>8&&(i.pose==='walk'||i.pose==='idle')&&(!(i.corrN>=2)||(stats.frames+(i.salt||0))%12===0)&&r.camera&&r.projection?.height){const m=projH(i,r,240);
   if(m>4){i.corrN=(i.corrN||0)+1;i.corr=Math.max(.6,Math.min(1.8,c*Math.pow(i.target/m,i.corrN<=2?1:.5)));}}}
 
@@ -428,7 +486,7 @@ function consume(r,commands){
  for(const c of commands){if(c?.kind!=='image'||c.owner?.kind!=='enemy'||c.owner.r350)continue;let id=String(c.owner.id||'');if(id.startsWith('r248:mob:'))id='enemy:'+id.slice(9);else if(!id.startsWith('enemy:'))continue; // R248 고유 몹 그림은 'r248:mob:<몹 id>' 소유로 그린다(ep1a09b 기억 운반거미)
   let b=byEnemy.get(id);if(!b)byEnemy.set(id,b={rows:[],owner:c.owner,alpha:0,order:-Infinity});b.rows.push(c);}
  const bodies=new Map();
- for(const [oid,b] of byEnemy){const kid=enemyKind(oid.slice(6),b.rows);if(!kid||!(SAMONG_KINDS.has(kid)&&samongOn()||(window.__STORYWORLD_MOB_DIM_R1385__?.use?.('r1410',kid,(window.__STORYWORLD_MOB3D_ZONE_R1326__?.pick?.(on)??on))??true)))continue;b.kid=kid;b.rows=b.rows.filter(isBody);if(!b.rows.length)continue;
+ for(const [oid,b] of byEnemy){const kid=enemyKind(oid.slice(6),b.rows);if(!kid||!(SAMONG_KINDS.has(kid)&&samongOn()||(window.__STORYWORLD_MOB_DIM_R1385__?.use?.('r1410',kid,!swapped(kid)&&(window.__STORYWORLD_MOB3D_ZONE_R1326__?.pick?.(on)??on))??true)))continue;b.kid=kid;b.rows=b.rows.filter(isBody);if(!b.rows.length)continue;
   {const ps=b.rows.map(c=>String(c.sourcePath||''));const sp=seenPaths[kid]||(seenPaths[kid]=[]);for(const q of ps)if(q&&!sp.includes(q)){sp.push(q);if(sp.length>12)sp.shift();}
    if(KINDS[kid].form&&!ps.some(q=>KINDS[kid].form.test(q)))continue;}
   for(const c of b.rows){b.alpha=Math.max(b.alpha,Number(c.style?.globalAlpha??1));const o=Number(c.order);if(Number.isFinite(o))b.order=Math.max(b.order,o);}
@@ -445,7 +503,7 @@ function consume(r,commands){
    if(!dead)measure2D(i,b.rows);window.__STORYWORLD_MOB3D_STYLE_R1325__?.sample?.(i,b.rows);
    if(window.__STORYWORLD_MOB_DIM_R1385__?.prep?.('r1410',i,e,dead,stats.frames)===false){hide(i);i.seen=t;continue;}// R1783 무한생존: 크기를 다 잴 때까지는 2D 그림
    if(Number.isFinite(i.targetU))i.target=i.targetU*pxPerUnit(r);
-   i.target*=window.__STORYWORLD_MOB_DIM_R1385__?.grow?.('r1410',i)??1;
+   i.target*=i.grow=window.__STORYWORLD_MOB_DIM_R1385__?.grow?.('r1410',i)??1;
    attach(r,i);setOrder(i,Number.isFinite(b.order)?b.order:12);i.x=Number(b.owner.x);i.y=Number(b.owner.y);i.h=Number(b.owner.renderHeight)||0;animate(i,e,dead,t,dead?1:b.alpha);place(i,r,i.x,i.y,i.h);window.__STORYWORLD_BOSS_LIFE_R1484__?.apply?.(i,e,dead,t);i.seen=t;
    for(const c of b.rows)drop.add(c);}catch(e){fail(e);hide(i);}}
  for(const i of [...inst.values()]){if(i.seen===t)continue;const e=enemyById(i.id);
@@ -480,10 +538,10 @@ function measure(id){const i=inst.get(String(id));const r=hostRenderer;if(!i||!i
  const anchor=r.projection.worldToScreen(i.x,i.y,i.h);
  return {count,top,bottom,left,right,h:bottom-top,anchor,target:i.target,kind:i.kind,order:i.order};}
 function inspect(){const list=[...inst.values()];return {revision:REV,on,active:active(),loaded:Object.keys(kinds).filter(k=>kinds[k].state==='ready'),failed:Object.keys(kinds).filter(k=>kinds[k].state==='failed'),
- shown:list.filter(i=>i.visible).length,instances:list.map(i=>({id:i.id,kind:i.kind,pose:i.pose,visible:i.visible,target:Number.isFinite(i.target)?Math.round(i.target):null,yaw:Number.isFinite(i.yaw)?+i.yaw.toFixed(3):null})),stats:{...stats},lastError,paths:JSON.parse(JSON.stringify(seenPaths))};}
+ shown:list.filter(i=>i.visible).length,instances:list.map(i=>({id:i.id,kind:i.kind,pose:i.pose,visible:i.visible,target:Number.isFinite(i.target)?Math.round(i.target):null,yaw:Number.isFinite(i.yaw)?+i.yaw.toFixed(3):null,cell:Number.isFinite(i.cellU)?+i.cellU.toFixed(4):null,targetU:Number.isFinite(i.targetU)?+i.targetU.toFixed(4):null,scale:+(Number(i.g?.scale?.x)||0).toFixed(4)})),stats:{...stats},lastError,paths:JSON.parse(JSON.stringify(seenPaths))};}
 // 검사용: 표의 종류를 모두 미리 읽는다(실제 플레이에서는 그 몹이 처음 보일 때 읽음).
 function preload(){if(!T){const r=currentHost();if(r)T=r.T;}for(const id of Object.keys(KINDS))load(id);return Object.keys(KINDS).length;}
-window.__STORYWORLD_MOB3D_R1410__=Object.freeze({revision:REV,kinds:Object.freeze(Object.fromEntries(Object.entries(KINDS).map(([k,v])=>[k,v.glb]))),names:Object.freeze(Object.fromEntries(Object.entries(KINDS).map(([k,v])=>[k,v.name]))),on:()=>on,set,inspect,measure,preload,eyeMatrix,turn,shells,fadeLevel,fadeBody,warm:id=>{try{if(!T){const r=currentHost();if(r)T=r.T;}if(!KINDS[id]||!KINDS[id].glb)return false;load(id);return true;}catch(_){return false;}},kindOf:id=>memo.get(String(id))||null,strikeTime,
+window.__STORYWORLD_MOB3D_R1410__=Object.freeze({revision:REV,kinds:Object.freeze(Object.fromEntries(Object.entries(KINDS).map(([k,v])=>[k,v.glb]))),names:Object.freeze(Object.fromEntries(Object.entries(KINDS).map(([k,v])=>[k,v.name]))),on:()=>on,set,inspect,measure,preload,eyeMatrix,turn,flipped,artScale,sizeOf:scaleFor,choosePose,atkYaw,shells,fadeLevel,fadeBody,warm:id=>{try{if(!T){const r=currentHost();if(r)T=r.T;}if(!KINDS[id]||!KINDS[id].glb)return false;load(id);return true;}catch(_){return false;}},kindOf:id=>memo.get(String(id))||null,strikeTime,
  /* R1316 등 다른 오버레이가 같은 몹을 겹쳐 그리지 않게: 이 오버레이가 켜져 있고 이름이 표에 있으면 true(이 세 종류는 모두 보스 표시라 false) */
  takes:e=>{try{if(!e||!active())return false;const n=baseName(e.name);return !e.boss&&(BY_NAME.has(n)||BY_NAME.has(n.replace(/\s+우두머리$/,'')));}catch(_){return false;}}});
 })();

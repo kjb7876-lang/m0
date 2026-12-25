@@ -19,7 +19,6 @@ s620=(CS/'boss-motion-r620.js').read_text()
 pairs=[(m[0],int(m[1]),int(m[2]),m[3],m[4]) for m in re.findall(r"'(assets/[^']+)':\{w:(\d+),h:(\d+)(?:,cells:\[[^\]]*\])?,idle:\{path:'([^']+)'[^}]*\}(?:,hit:\{path:'([^']+)')?",s620)]
 out={}
 for bid,d in D.items():
-  if bid.startswith('b06'):continue  # 맘몬은 손대지 않음
   for still,w,h,idle,hit in pairs:
     if still not in d['vis']:continue
     sh=opaque_h(still,(0,0,w,h))

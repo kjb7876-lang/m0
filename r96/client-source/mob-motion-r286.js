@@ -23,7 +23,8 @@ let prefs={on:true,charge:true,lunge:true,shots:true};try{prefs={...prefs,...JSO
 const stats={charges:0,dashes:0,blinks:0,blocked:0,shots:0,shotFails:0,aims:0,lunges:0,cancels:0,classified:{},errors:0};let lastError=null,last=null;
 const fail=e=>{stats.errors++;lastError=String(e?.message||e).slice(0,200);};
 const T=()=>typeof time==='number'?time:0;
-const G=n=>{try{return Function('return typeof '+n+"!=='undefined'?"+n+':undefined')();}catch(_){return undefined;}};
+// R2088: 이름마다 한 번만 함수로 만든다(값은 부를 때마다 새로 읽음)
+const GF_R2088=new Map();const G=n=>{try{let f=GF_R2088.get(n);if(!f)GF_R2088.set(n,f=Function('return typeof '+n+"!=='undefined'?"+n+':undefined'));return f();}catch(_){return undefined;}};
 const hash=s=>{let h=2166136261;for(const c of String(s))h=Math.imul(h^c.charCodeAt(0),16777619);return (h>>>0)/4294967296;};
 const major=e=>!!(e&&(e.boss||e.midboss||e.persona||e.cosmic||e.trial||e.samongBoss||e.combatProfile?.major||/중간보스/.test(String(e.name||''))));
 const fixed=e=>!!(e.stationary||e.r170Tower||e.turret||e.rooted||e.immobile||e.r251Circle);
