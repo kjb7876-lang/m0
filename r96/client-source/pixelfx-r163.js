@@ -39,7 +39,7 @@ function tintedSheet(name,im,t){const V=t.veil>0?Math.min(1,t.veil):0;const q=c=
 function play(name,x,y,o={}){{const R=window.__STORYWORLD_SAMONG_PIXEL_ART_R1177__;if(R&&typeof R.route==='function'){try{const r=R.route(name,x,y,o);if(r&&typeof r.name==='string'){name=r.name;o=r.o||o;}}catch(_){}}}/* R1177c: 사몽 에피소드 칸 길 바꾸기(기억 조각 탑 무너짐·Dots 칸은 Dots 색 그대로) */
  if(!prefs.on||!meta?.[name]||!Number.isFinite(x+y))return null;image(name);
  if(o.key){const old=list.find(e=>e.key===o.key);if(old){old.x=x;old.y=y;if(o.until)old.until=o.until;return old;}}
- if(list.length>=MAX)list.shift();const e={name,x,y,t0:T()+(o.delay||0),rate:o.rate||1,k:o.k||1,h:o.h||0,alpha:o.alpha??1,flip:!!o.flip,loop:o.loop??!!meta[name].loop,key:o.key||null,z:o.z||0,until:o.until||0,fade:o.fade||0,tint:o.tint||null,r720Hero:window.__STORYWORLD_ACTING_ALLY_R720__||undefined};list.push(e);stats.plays++;arm();return e;}
+ if(list.length>=MAX)list.shift();const e={name,x,y,t0:T()+(o.delay||0),rate:o.rate||1,k:o.k||1,h:o.h||0,alpha:o.alpha??1,flip:!!o.flip,loop:o.loop??!!meta[name].loop,key:o.key||null,z:o.z||0,until:o.until||0,fade:o.fade||0,tint:o.tint||null,painter:o.painter||null/* R2414: 재생은 여기 남기고 그림은 그 이름의 층이 그린다 */,r720Hero:window.__STORYWORLD_ACTING_ALLY_R720__||undefined};list.push(e);stats.plays++;arm();return e;}
 // R177: 화면 자리에 진행도(0~1)로 한 칸을 바로 그린다 — 이미 진행도를 가진 기존 연출(영웅 스킬 무늬)을 프레임 애니메이션으로 바꿀 때. 그림이 아직 없으면 false.
 function frameAt(name,u,x,y,o={}){const m=meta?.[name];if(!m||!prefs.on||typeof ctx==='undefined'||!ctx)return false;const raw=image(name);if(!raw)return false;
  const n=m.frames,fr=Math.max(0,Math.min(n-1,Math.floor(u*n)));const im=o.tint?tintedSheet(name,raw,o.tint):raw;const[fw,fh]=m.frame,[px,py]=m.pivot,s=(o.h||H()*1.9)/fh,sx=(fr%m.columns)*fw,sy=Math.floor(fr/m.columns)*fh;
@@ -47,7 +47,7 @@ function frameAt(name,u,x,y,o={}){const m=meta?.[name];if(!m||!prefs.on||typeof 
 function stop(key){for(let i=list.length-1;i>=0;i--)if(list[i].key===key)list.splice(i,1);}
 function arm(){try{if(typeof effects!=='undefined'&&Array.isArray(effects)&&!effects.includes(SENT)){SENT.age=0;effects.push(SENT);}}catch(_){}}
 function drawAll(){if(typeof ctx==='undefined'||!ctx||typeof project!=='function')return;const t=T();
- for(const e of list){const m=meta?.[e.name];if(!m)continue;const age=(t-e.t0)*e.rate;if(age<0)continue;const n=m.frames;let fr=Math.floor(age*m.fps);if(e.loop)fr%=n;else if(fr>=n)continue;
+ for(const e of list){const m=meta?.[e.name];if(!m||e.painter)continue;const age=(t-e.t0)*e.rate;if(age<0)continue;const n=m.frames;let fr=Math.floor(age*m.fps);if(e.loop)fr%=n;else if(fr>=n)continue;
   const raw=image(e.name);if(!raw){stats.skipped++;continue;}const im=e.tint?tintedSheet(e.name,raw,e.tint):raw;const[fw,fh]=m.frame,[px,py]=m.pivot,want=e.h||H()*e.k*1.9,s=want/fh,q=project(e.x,e.y),sx=(fr%m.columns)*fw,sy=Math.floor(fr/m.columns)*fh;
   ctx.save();try{const run=()=>{ctx.globalAlpha*=e.alpha*(e.fade>0&&e.until?Math.max(0,Math.min(1,(e.until-t)/e.fade)):1);ctx.translate(q.x,q.y-e.z);ctx.scale(e.flip?-s:s,s);ctx.drawImage(im,sx,sy,fw,fh,-px,-py,fw,fh);};
    if(typeof ctx.scope==='function')ctx.scope({id:'r163:'+e.name+':'+e.t0,kind:'effect',x:e.x,y:e.y,r163:true,r720Hero:e.r720Hero},run);else run();stats.drawn++;}catch(err){fail(err);}finally{ctx.restore();}}}

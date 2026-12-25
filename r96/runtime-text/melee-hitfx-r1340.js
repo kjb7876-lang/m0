@@ -284,10 +284,10 @@ function onHit(src){if(!prefs.on)return;if(!meleeSource(src)){stats.ignored++;re
  window.__STORYWORLD_STRIKE_LEFT_R1684__?.hit(src);/* R1684: 그 적의 조각(유리·깃털·톱니…)이 영웅 뒤로 튄다. 아래 할퀸 자국·작은 타격은 그대로 */
  const p=typeof player==='object'&&player?player:null;if(!p||!Number.isFinite(p.x+p.y))return;const big=!!(src.boss||src.midboss);
  const dx=fin(p.x-fin(src.x,p.x)),flip=dx<0;
- if(window.__STORYWORLD_MOB_HIT_R2402__?.hit(src,k)===true){stats.r2402=(stats.r2402||0)+1;return;}/* R2402: 때린 몸(발톱·쇠붙이·둔한 몸·형체 없는 것)마다 제 시트. 못 나오면 아래 옛 그림 */
+ const painter=window.__STORYWORLD_MOB_HIT_R2402__?.hit(src,k)===true?'r2402':null;if(painter)stats.r2402=(stats.r2402||0)+1;/* R2402: 때린 몸(발톱·쇠붙이·둔한 몸·형체 없는 것)마다 제 시트. 못 나오면 아래 옛 그림. R2414: 맞았다는 재생은 그대로 남겨 다른 층(R1684 조각)과 짝이 맞게 한다 */
  const X=PX();register();if(!X||typeof X.play!=='function')return;
- if(k==='bleed'){{const e=X.play(SLASH,p.x,p.y,{k:big?1.42:1.26,z:H()*.5,alpha:FLASH,rate:1.2,flip,enemy:true});if(e&&typeof e==='object'){if(fading.length>32)fading.shift();fading.push({e,t0:T()});}}stats.slash++;return;}
-X.play(IMPACT,p.x,p.y,{k:big?1.09:.87,z:H()*.45,alpha:IMPACT_A,rate:1,flip,tint:palOf(src),enemy:true});stats.impact++;}
+ if(k==='bleed'){{const e=X.play(SLASH,p.x,p.y,{k:big?1.42:1.26,z:H()*.5,alpha:FLASH,rate:1.2,flip,enemy:true,painter});if(e&&typeof e==='object'){if(fading.length>32)fading.shift();fading.push({e,t0:T()});}}stats.slash++;return;}
+X.play(IMPACT,p.x,p.y,{k:big?1.09:.87,z:H()*.45,alpha:IMPACT_A,rate:1,flip,tint:palOf(src),enemy:true,painter});stats.impact++;}
 // R1286 ③ 이 맞을 때 영웅 자리에 세 봉우리 땅 균열을 띄우기 전에 묻는다 — 근접 bleed·impact 적중은 이 파일이 맡는다(땅 치는 몹·원거리는 R1286 그대로).
 const ownsHit=src=>{try{return !!(prefs.on&&meleeSource(src)&&classify(src)!=='ground');}catch(err){fail(err);return false;}};
 // 엔진 hurt 결과가 비적중('ignored'·'invulnerable'·'parried'·'missed'(R111)·'blocked'(보호막))이면 그리지 않는다(Dots 검수 11-26). 'hit'·'revived'·덧씌운 hurt 의 다른 값은 적중으로 본다.
