@@ -154,7 +154,8 @@ function gesture(e,s,t){const g={rot:0,dx:0,sx:1,sy:1},k=e.attack,left=openLeft(
  return g;}
 /* 기다리는 적은 한 단 어둡다: 누가 지금 상대인지 먼저 읽힌다. 다섯 단으로 서서히 바뀐다 */
 const DIM=['',...[1,2,3,4].map(i=>`brightness(${(1-.085*i).toFixed(3)}) contrast(${(1-.03*i).toFixed(2)}) saturate(${(1-.09*i).toFixed(2)})`)];
-function dimOf(s,t){const to=s.role==='wait'?4:0,dt=Math.min(.1,Math.max(0,t-(s.dimAt??t)));s.dimAt=t;s.dim=Math.max(0,Math.min(4,(s.dim||0)+(to?1:-1)*dt*(to?9:22)));return DIM[Math.round(s.dim)];}
+/* 영웅 바로 뒤에서 겹치는 맞상대는 두 단만 어둡다: 흰 영웅이 흰 날개에 묻히지 않게(기다리는 적보다는 밝다) */
+function dimOf(s,t,back){const to=s.role==='wait'?4:back?2:0,dt=Math.min(.1,Math.max(0,t-(s.dimAt??t)));s.dimAt=t;s.dim=Math.max(0,Math.min(4,(s.dim||0)+Math.sign(to-(s.dim||0))*Math.min(Math.abs(to-(s.dim||0)),dt*(to>(s.dim||0)?9:22))));return DIM[Math.round(s.dim)];}
 /* 그래도 영웅 앞에 선 몸이 영웅을 덮으면 그 몸이 비친다. R110(mobs-r109)이 같은 일을 하지만 몸 너비를 키의 .62배로 어림해, 키보다 훨씬 넓은 그림은 놓친다 → 실제로 그려진 넓이로 잰다 */
 const CLEAR=.4;
 function veiled(b,h){const p=project(h.x,h.y),H=G(()=>actorHeight(),0)||HERO[1]*TILE_PX(),x0=p.x-H*.28,x1=p.x+H*.28,y0=p.y-H*.95,y1=p.y-H*.08,X=b.map(q=>q[0]),Y=b.map(q=>q[1]),l=Math.min(...X),r=Math.max(...X),c=(l+r)/2,w=(r-l)*.42;
@@ -165,7 +166,7 @@ function pose(e,c,n){const h=hero(),s=S.get(e);if(!h)return;const B=[];let H=0,t
  for(let i=n;i<c.length;i++){const m=c[i];if(m?.kind!=='image'||m.owner?.kind!=='enemy'||!Array.isArray(m.points)||m.points.length<4||FX.test(srcOf(m)))continue;const hh=Math.hypot(m.points[3][0]-m.points[0][0],m.points[3][1]-m.points[0][1]);B.push([m,hh]);if(hh>H){H=hh;top=m;}}
  if(!top||H<8)return;const t=T(),u=TILE_PX();if(u>0){const w=Math.min(4.5,Math.hypot(top.points[1][0]-top.points[0][0],top.points[1][1]-top.points[0][1])/u);if(!(s.bw>=w)){s.bw=w;s.bh=Math.min(4.5,H/u);}/* 치는 그림이 걷는 그림보다 넓다: 가장 넓은 것을 기억한다 */}
  const lit=glass(e,s,top,h,t);if(lit<.99)for(const[m,hh]of B)if(hh>=H*.5)m.style={...m.style,globalAlpha:Math.min(fin(m.style?.globalAlpha)?m.style.globalAlpha:1,lit)};
- const f=dimOf(s,t);if(f)for(const[m,hh]of B)if(hh>=H*.5){const o=typeof m.style?.filter==='string'&&m.style.filter!=='none'?m.style.filter+' ':'';m.style={...m.style,filter:o+f};}
+ const f=dimOf(s,t,e.x+e.y<h.x+h.y-SIDE&&veiled(top.points,h)>(s.back?.2:.3));s.back=Math.round(s.dim)>0&&s.role!=='wait';if(f)for(const[m,hh]of B)if(hh>=H*.5){const o=typeof m.style?.filter==='string'&&m.style.filter!=='none'?m.style.filter+' ':'';m.style={...m.style,filter:o+f};}
  if(calm())return;const g=gesture(e,s,t);if(Math.abs(g.rot)<.004&&Math.abs(g.dx)<.004&&Math.abs(g.sy-1)<.004)return;
  const q=project(e.x,e.y),to=project(h.x,h.y),dir=to.x>=q.x?1:-1,a=g.rot*dir,co=Math.cos(a),si=Math.sin(a),dx=g.dx*H*dir;
  for(const[m,hh]of B)if(hh>=H*.5)m.points=m.points.map(p=>{const x=(p[0]-q.x)*g.sx,y=(p[1]-q.y)*g.sy;return[q.x+x*co-y*si+dx,q.y+x*si+y*co];});}

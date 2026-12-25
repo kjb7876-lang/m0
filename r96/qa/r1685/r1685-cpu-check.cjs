@@ -80,4 +80,8 @@ const WIDE=";{const base=drawEnemy;drawEnemy=function(e){const n=ctx.commands.le
  ok('영웅 앞에서 덮는 몸은 비친다(진하기 .4)',Math.abs(f-.4)<.02,f);ok('옆에 섰어도 그려진 그림이 넓어 덮으면 비친다',wide<.75,wide);ok('덮지 않으면 원래 진하기 그대로다',clear===.9,clear);ok('영웅 뒤에 선 몸은 비치지 않는다',back===.9,back);}
 {const w=open({n:9,name:'돌문지기'});w.diff('easy');w.go(8);let worst=0;for(let k=0;k<12;k++){w.go(.25);worst=Math.max(worst,w.all().filter(e=>w.D.state(e)==='wait'&&Math.hypot(e.x-50,e.y-30)<3.6).length);}
  ok('아홉이 몰려도 가까운 고리에 기다리는 적은 여섯을 넘지 않는다(넷 + 자리를 옮기는 둘)',worst<=6,worst);}
+/* 12-25 재심사 권고: 흰 영웅이 바로 뒤 흰 날개에 묻힌다 → 영웅 바로 뒤에서 겹치는 나선 적만 조금 어둡게 */
+{const w=open({n:1,each:{x:49.65,y:29.65},before:WIDE}),lum=(half,dx,dy,n=30)=>+(/brightness\(([\d.]+)\)/.exec(w.run(`(()=>{window.__half=${half};const e=room.enemies[0];let f='';for(let i=0;i<${n};i++){time+=1/30;e.x=player.x+${dx};e.y=player.y+${dy};ctx.commands=[];drawEnemy(e);f=ctx.commands[0].style.filter||'';}return f;})()`))?.[1]||1);w.go(.4);
+ const back=lum(60,-.4,-.4),far=lum(60,-2.6,.4),front=lum(60,.5,.5),again=lum(60,-.4,-.4);ok('(준비) 혼자라 나선 적이다',w.st()[0]==='lead',w.st());
+ ok('영웅 바로 뒤에서 겹치는 나선 적은 조금 어둡다(.78~.9), 기다리는 적보다는 밝다',back>=.78&&back<=.9&&again===back,[back,again]);ok('겹치지 않거나 앞에 선 나선 적은 제 밝기다',far===1&&front===1,[far,front]);}
 const bad=checks.filter(c=>!c.p).length;console.log(`R1685 CPU ${checks.length-bad}/${checks.length}`);process.exit(bad?1:0);
