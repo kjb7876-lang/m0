@@ -47,8 +47,15 @@ function due(a){const R=ruleOf(a);if(!R)return false;const t=T(),k=kindOf(zoneOf
  if((a.n||0)<R.max){a.n=(a.n||0)+1;a.pulseAt=t;stats.pulses++;if(k==='mend')mend(e,R.mend);const up=k==='mend'&&a.healed?' +'+Math.round(a.healed*100)+'%':'';G(()=>floatText(SAY[k]+up,e.x,e.y-.4,HUE[k]));}
  if(!R.stay&&R.soft>0)left={e,R,k,n:a.n,from:t,until:t+R.soft};return R.stay;
  function mend(q,v){const h=q.hp,to=Math.min(q.maxHp*CAP,h+q.maxHp*v);a.healed=0;if(to>h){q.hp=to;a.healed=(to-h)/q.maxHp;stats.eased+=a.healed;}}}
+// ── R2511 무한의 탑 ── 탑 보스가 부른 몹(R1489)이 살아 있는 동안 보스는 단단하고, 모두 쓰러뜨리면 3초 빈틈. 몹의 수·세기·부르는 때는 R1489 그대로. 1~10층은 덜 단단하다.
+const TOWER=fz({low:.6,high:.35,from:11,open:3,mul:1.5});let tw=null;/* {r 층, e 보스, n 살아 있는 몹, until 빈틈 끝} */
+const towerBoss=e=>!!e&&e.towerR1431===true&&!e.towerAddR1489;
+function towerStep(){const r=G(()=>room,null),e=prefs.on&&r?.enemies?r.enemies.find(q=>towerBoss(q)&&q.hp>0&&!q.deadRecorded):null;if(!e){tw=null;return;}
+ let n=0;for(const q of r.enemies)if(q&&q.towerAddR1489&&q.hp>0&&!q.deadRecorded)n++;if(!tw||tw.r!==r||tw.e!==e)tw={r,e,n:0,until:-1};
+ if(tw.n>0&&!n){tw.until=T()+TOWER.open;G(()=>floatText('빈틈',e.x,e.y-.4,'#f2cf82'));}tw.n=n;}
+const towerTake=()=>G(()=>window.__STORYWORLD_TOWER_R1431__.state().floor,1)<TOWER.from?TOWER.low:TOWER.high;
 /* 보스가 받는 피해(hitEnemy 바깥)와 보스가 주는 피해(hurt 바깥) */
-function take(a,e,v){const R=a&&a.phase==='live'&&a.e===e?ruleOf(a):null;if(R){noteHard(e,v);return v*takeOf(R,kindOf(zoneOf(a.room)),a.n||0);}const s=a?null:lingering(e);return s&&s.k==='ward'?v*s.R.ward:v;}
+function take(a,e,v){if(tw&&tw.e===e){if(G(()=>room,null)!==tw.r)tw=null;else if(tw.n>0){noteHard(e,v);return v*towerTake();}else return T()<tw.until&&T()>=tw.until-TOWER.open?v*TOWER.mul:v;}const R=a&&a.phase==='live'&&a.e===e?ruleOf(a):null;if(R){noteHard(e,v);return v*takeOf(R,kindOf(zoneOf(a.room)),a.n||0);}const s=a?null:lingering(e);return s&&s.k==='ward'?v*s.R.ward:v;}
 function deal(a,e,v){const R=a&&a.phase==='live'&&a.e===e?ruleOf(a):null,k=R?rageOf(R,kindOf(zoneOf(a.room)),a.n||0):lingering(e)?rageOf(left.R,left.k,left.n):1;if(k!==1)stats.raged++;return typeof v==='number'?v*k:v;}
 /* 단단한 보스를 치면 1.6초에 한 번 '단단하다' */
 let saidAt=-9;function noteHard(e,v){const t=T();if(!(v>0)||t<saidAt+1.6&&t>=saidAt)return;saidAt=t;G(()=>floatText('단단하다',e.x,e.y-.7,'#c9c2b4'));}
@@ -56,21 +63,22 @@ const HUE=fz({ward:'#c9c2b4',mend:'#a9cf9a',rage:'#ef8a6a'});
 
 // ── 보스 체력 줄 안내 ── 무엇을 해야 하고, 못 하면 언제 어떻게 되는지
 const verb=row=>row.label+' '+(DATA()?.VERBS[row.verb]||'');
-function notice(){const a=G(()=>GIM().peek(),null);if(!a||a.phase!=='live')return null;const R=ruleOf(a);if(!R)return null;const k=kindOf(zoneOf(a.room)),full=(a.n||0)>=R.max;
+function notice(){if(tw&&tw.n>0&&G(()=>room,null)===tw.r)return {todo:'불려 나온 몹 처치',kind:'ward',cost:'',left:null,every:1,n:tw.n,take:towerTake(),tower:true};const a=G(()=>GIM().peek(),null);if(!a||a.phase!=='live')return null;const R=ruleOf(a);if(!R)return null;const k=kindOf(zoneOf(a.room)),full=(a.n||0)>=R.max;
  return {todo:verb(a.row),kind:k,cost:COST[k],left:full?null:Math.max(0,a.until-T()),every:R.every,n:a.n||0,take:takeOf(R,k,a.n||0)};}
 const STYLE='#r2510Must{position:absolute;left:50%;top:100%;transform:translateX(-50%);margin-top:5px;z-index:8;width:max-content;max-width:min(92vw,420px);padding:3px 12px 5px;text-align:center;pointer-events:none;color:#eadcbc;font:700 13px/1.35 "Nanum Myeongjo","Noto Serif KR","Malgun Gothic",serif;text-shadow:0 1px 3px #000,0 0 6px #000;background:linear-gradient(90deg,rgba(14,10,10,0),rgba(14,10,10,.78) 14%,rgba(14,10,10,.78) 86%,rgba(14,10,10,0))}'
- +'#r2510Must b{color:#f6dc98}#r2510Must span{display:block;font-size:12px;font-weight:600}#r2510Must i{display:block;height:3px;margin:3px auto 0;width:150px;background:rgba(8,10,14,.8)}#r2510Must i u{display:block;height:100%;transform-origin:0 50%}'
- +'body.mobile-live-r63 #r2510Must{font-size:12px;margin-top:3px;padding:2px 10px 4px}body.mobile-live-r63 #r2510Must span{font-size:11px}'
+ +'#r2510Must b{color:#f6dc98}#r2510Must em{font-style:normal}#r2510Must span{display:block;font-size:12px;font-weight:600}#r2510Must i{display:block;height:3px;margin:3px auto 0;width:150px;background:rgba(8,10,14,.8)}#r2510Must i u{display:block;height:100%;transform-origin:0 50%}'
+ /* 휴대폰 가로: 물건을 가리지 않게 한 줄(할 일 · 남은 때)로 줄인다 */
+ +['body.mobile-live-r63 ',''].map((b,i)=>{const r=b+'#r2510Must{display:flex;gap:8px;white-space:nowrap;font-size:12px;margin-top:2px;padding:1px 12px 4px}'+b+'#r2510Must em{display:none}'+b+'#r2510Must span{font-size:12px}'+b+'#r2510Must i{position:absolute;left:12px;right:12px;bottom:0;width:auto;height:2px;margin:0}';return i?'@media (max-height:480px){'+r+'}':r;}).join('')
  +'#bossbar.r2510-hard #bossHP{filter:saturate(.35) brightness(.8)}#bossbar.r2510-hard .bar{outline:1px solid #b8ae98;outline-offset:1px}';
 let shown='';function hud(){const bar=G(()=>document.getElementById('bossbar'),null);if(!bar||typeof document.createElement!=='function')return;const q=notice();let el=document.getElementById('r2510Must');
  if(!q){if(shown){shown='';el?.remove();bar.classList.remove('r2510-hard');}return;}
  if(!document.getElementById('r2510Css')){const s=document.createElement('style');s.id='r2510Css';s.textContent=STYLE;document.head.appendChild(s);}
  if(!el||el.parentNode&&el.parentNode!==bar){el?.remove();el=document.createElement('div');el.id='r2510Must';bar.appendChild(el);bar.classList.add('r2510-hard');shown='';}
- const sec=q.left===null?null:Math.ceil(q.left),key=[q.todo,q.kind,sec,q.n].join('|');if(key!==shown){shown=key;el.innerHTML='<div><b>'+q.todo+'</b> 전에는 보스가 단단하다</div><span style="color:'+HUE[q.kind]+'">'+(sec===null?'이미 '+SAY[q.kind].replace('졌다','져 있다'):sec+'초 뒤 '+q.cost)+'</span><i><u style="background:'+HUE[q.kind]+'"></u></i>';}
+ const sec=q.left===null?null:Math.ceil(q.left),key=[q.todo,q.kind,sec,q.n].join('|');if(key!==shown){shown=key;el.innerHTML='<div><b>'+q.todo+'</b><em> 전에는 보스가 단단하다</em></div><span style="color:'+HUE[q.kind]+'">'+(sec===null?q.tower?q.n+'마리 남음':'이미 '+SAY[q.kind].replace('졌다','져 있다'):sec+'초 뒤 '+q.cost)+'</span><i><u style="background:'+HUE[q.kind]+'"></u></i>';}
  const u=G(()=>el.querySelector('u'),null);if(u)u.style.transform='scaleX('+(q.left===null?0:clamp(q.left/q.every,0,1)).toFixed(3)+')';}
 
 // ── 물건과 보스를 잇는 줄 ── 시트 tether.webp: 칸 256×96, 4열 6행 = 흐르기 0~7 · 벌이 지나가기 8~15 · 끊기기 16~23. 양 끝이 이어지는 무늬라 길이만큼 이어 붙인다.
-const PATH='assets/r2510/tether.webp',CW=256,CH=96,SPAN=1.7,FPS=9;
+const PATH='assets/r2510/tether.webp',CW=256,CH=96,SPAN=2.1,FPS=9;
 let asked=-1e9;function sheet(){const r=G(()=>readyImage(PATH),null);if(r?.image)return r.image;const n=G(()=>performance.now(),0);if(n-asked>1500){asked=n;G(()=>Promise.resolve(ensureImages([PATH])).catch(()=>{}));}return null;}
 const owned=()=>G(()=>window.__STORYWORLD_FIRST_BOSS_R2460__.owns()===true,false);
 /* s = 물건 자리(R1640 spots), a = 지금 기믹(끊기는 동안은 s.tie 에 담아 둔 것). 바닥에 깔아 영웅·보스 뒤로 간다 */
@@ -80,7 +88,7 @@ function tether(s,a){try{if(owned())return false;const t=T(),snap=s.broke!=null?
   const go=()=>{ctx.save();try{ctx.translate(A.x,A.y);ctx.rotate(Math.atan2(dy,dx));for(let i=0;i<n;i++){const x0=i*w,cut=Math.min(1,(len-x0)/w,(len*grow-x0)/w);if(!(cut>.01))break;let f=Math.floor(t*FPS)%8;if(snap>=0)f=16+Math.min(7,Math.floor(snap/.8*8));else if(since<.8&&front>=i&&front<i+1)f=8+Math.min(7,Math.floor((front-i)*8));
      ctx.globalAlpha=snap>=0?.9*(1-snap/.8):.9;ctx.drawImage(im,f%4*CW,Math.floor(f/4)*CH,CW*cut,CH,x0,-h/2,w*cut,h);}}finally{ctx.restore();}};
   if(typeof ctx.scope==='function')ctx.scope({id:'r2510:tie:'+s.prop.id,kind:'ground',x:(s.x+e.x)/2,y:(s.y+e.y)/2,groundAligned:true,presentationOnly:true,lightShadowApproved:true,alive:true},go);else go();stats.draws++;return true;}catch(x){fail(x);return false;}}
-if(typeof tick==='function'){const base=tick;let next=0;const w=function(...a){const r=base.apply(this,a);try{const n=G(()=>performance.now(),0);if(n>=next||n<next-200){next=n+100;hud();}}catch(e){fail(e);}return r;};for(const k of Object.keys(base))try{w[k]=base[k];}catch(_){}tick=w;}
-window.__STORYWORLD_GIMMICK_MUST_R2510__=fz({revision:REV,RULES,KIND,CAP,PATH,tierOf,kindOf,takeOf,rageOf,ruleOf,open,due,take,deal,tether,notice,moved:()=>{stats.moves++;},forget:()=>{left=null;},
+if(typeof tick==='function'){const base=tick;let next=0;const w=function(...a){const r=base.apply(this,a);try{const n=G(()=>performance.now(),0);towerStep();if(n>=next||n<next-200){next=n+100;hud();}}catch(e){fail(e);}return r;};for(const k of Object.keys(base))try{w[k]=base[k];}catch(_){}tick=w;}
+window.__STORYWORLD_GIMMICK_MUST_R2510__=fz({revision:REV,RULES,KIND,CAP,PATH,tierOf,kindOf,takeOf,rageOf,ruleOf,open,due,take,deal,tether,notice,moved:()=>{stats.moves++;},TOWER,forget:()=>{left=null;},
  set:v=>{prefs.on=typeof v==='boolean'?v:v?.on!==false;left=null;try{localStorage.setItem(KEY,JSON.stringify(prefs));}catch(_){}return {...prefs};},inspect:()=>({revision:REV,prefs:{...prefs},stats:{...stats},left:left?{k:left.k,until:left.until}:null,lastError})});
 })();

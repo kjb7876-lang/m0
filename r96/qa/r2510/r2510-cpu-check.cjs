@@ -58,6 +58,15 @@ T('결과: 난이도마다 풀 때와 안 풀 때',()=>{/* 이 세계의 숫자�
  for(const k of ['ward','mend','rage']){const z=kindZone(k),r=TIER.map(t=>[go(t,true,z),go(t,false,z)]);console.log('  '+k,JSON.stringify(TIER.map((t,i)=>t+' '+r[i].map(v=>v===Infinity?'못 깸':v.toFixed(0)+'초').join('/'))));
   ok(k+' 제때 풀면 어느 난이도에서도 1분 안에',r.every(v=>v[0]<60),r);ok(k+' 쉬움은 안 풀어도 깨진다(1.6배 안)',r[0][1]<r[0][0]*1.6,r[0]);ok(k+' 보통은 안 풀면 1.3배 넘게 걸리지만 깨진다',r[1][1]>r[1][0]*1.3&&r[1][1]<300,r[1]);ok(k+' 어려움은 안 풀면 5분 안에 못 깬다',r[2][1]===Infinity,r[2]);ok(k+' 악몽은 안 풀면 5분 안에 못 깬다',r[3][1]===Infinity,r[3]);}});
 
+T('무한의 탑: 불려 나온 몹(R2511)',()=>{/* 탑 보스는 체력 75·50·25% 에서 몹을 부른다(R1489). 그 몹이 살아 있는 동안 보스가 단단하고, 다 쓰러뜨리면 빈틈 */
+ const tower=(floor,o={})=>{const x=world({zone:'last303',win:{__STORYWORLD_TOWER_R1431__:{state:()=>({floor})}},...o});x.e=x.E.mk('last303-boss',18,15,{cd:99});x.e.towerR1431=true;x.E.hit(x.e,1);x.run(.1,x.keep);x.add=()=>{const q=x.E.mk('add',19,16,{boss:false,cd:99});q.towerR1431=false;q.towerAddR1489=true;return q;};return x;};
+ const x=tower(12);ok('부르기 전에는 그대로',near(took(x),10),took(x));const a=x.add(),b=x.add();x.run(.1,x.keep);const k=took(x)/10;ok('몹이 살아 있으면 단단하다('+k.toFixed(2)+')',k<=.4&&k>0,k);ok('불려 나온 몹이 받는 피해는 그대로',near(took(x,10,a),10));
+ const n=M(x).notice();ok('무엇을 해야 하는지 안내한다',n&&/몹/.test(n.todo),n);a.hp=0;a.deadRecorded=true;x.run(.1,x.keep);ok('하나만 쓰러뜨리면 아직 단단하다',near(took(x)/10,k),took(x));b.hp=0;b.deadRecorded=true;x.run(.1,x.keep);ok('모두 쓰러뜨리면 빈틈: 1.5배',near(took(x),15),took(x));ok('안내가 사라진다',M(x).notice()===null);x.run(3.2,x.keep);ok('빈틈이 끝나면 원래대로',near(took(x),10),took(x));
+ const lo=tower(5);lo.add();lo.run(.1,lo.keep);const kl=took(lo)/10;ok('1~10층은 덜 단단하다('+kl.toFixed(2)+')',kl>k+.1&&kl<1,kl);
+ const off=tower(12,{store:{'storyworld.r2510.must':'{"on":false}'}});off.add();off.run(.1,off.keep);ok('끄면 예전 그대로',near(took(off),10));
+ const st=tower(12);st.e.towerR1431=false;st.add();st.run(.1,st.keep);ok('탑 보스가 아니면 상관없다',near(took(st),10));
+ const nw=tower(12);const c=nw.add();nw.run(.1,nw.keep);took(nw);c.hp=0;nw.E.room={id:'dist02',layer:'STORY',enemies:[nw.e],props:[],engaged:false,objective:{x:5,y:5}};nw.E.zone='dist02';nw.run(.1,nw.keep);ok('경계: 층을 떠나면 빈틈도 단단함도 남지 않는다',near(took(nw),10),took(nw));});
+
 T('화면에서 읽히기',()=>{const x=fight('hard');x.run(1,x.keep);x.E.draw();const texts=()=>x.E.drawn.filter(d=>d.text).map(d=>d.text);ok('물건 이름과 할 일',texts().some(t=>/굵은 뿌리 베기/.test(t)),texts());ok('물건과 보스를 잇는 줄을 프레임 시트로 그린다',x.E.drawn.some(d=>/r2510/.test(d.img||d.art||'')),x.E.drawn.filter(d=>d.img||d.art).map(d=>d.img||d.art).slice(0,8));
  const n=M(x).notice();ok('보스 체력 줄 안내: 무엇을 해야 하고 못 하면 어떻게 되는지',n&&/굵은 뿌리/.test(n.todo)&&/아문|아물/.test(n.cost)&&n.left>0&&n.left<=12,n);x.g.finish();x.run(.1,x.keep);ok('풀면 안내가 사라진다',M(x).notice()===null);
  const f=fight('hard',{win:{__STORYWORLD_FIRST_BOSS_R2460__:{owns:()=>true}}});f.run(1,f.keep);f.E.draw();ok('첫 보스 무대가 뿌리를 직접 그리면 줄은 쉰다',!f.E.drawn.some(d=>/r2510/.test(d.img||d.art||'')));

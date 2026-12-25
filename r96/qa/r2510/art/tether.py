@@ -32,8 +32,8 @@ def frame(kind,i):
         rim=np.clip((np.abs(q)-.74)/.26,0,1)**1.4;base*=(1-.82*rim)[...,None]
         spec=np.clip(1-np.abs(q+.42)/.16,0,1)*np.clip(fib-.35,0,1)*.5;base+=np.stack([96*spec,74*spec,58*spec],-1)
         # 갈라진 틈의 붉은 기운: 가닥을 따라 흐른다
-        run=np.clip(np.sin(TAU*(2*X-t)+n*1.9)-.25,0,1);cr=np.clip(1-np.abs(q-.12-.2*np.sin(TAU*5*X+n))/.13,0,1)*(run*(1 if n<3 else .4)+2.2*bul)
-        base+=np.stack([190*cr,46*cr,30*cr],-1);up=ins&(z+r*nz>zb)
+        run=1.5*np.clip(np.sin(TAU*(2*X-t)+n*1.9)-.1,0,1);cr=np.clip(1-np.abs(q-.12-.2*np.sin(TAU*5*X+n))/.21,0,1)*(run*(1 if n<3 else .4)+2.2*bul)
+        base+=np.stack([215*cr,74*cr,34*cr],-1);up=ins&(z+r*nz>zb)
         zb=np.where(up,z+r*nz,zb);col[up]=base[up];al=np.maximum(al,ins*1.0);glow=np.maximum(glow,np.where(ins,cr,0))
     rgb=Image.fromarray(np.clip(col,0,255).astype(np.uint8)).resize((W,H),Image.LANCZOS);A=Image.fromarray((al*255).astype(np.uint8))
     # 먹선 한 겹

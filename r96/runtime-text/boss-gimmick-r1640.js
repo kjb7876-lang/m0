@@ -38,7 +38,7 @@ function sweep(t){for(let i=gone.length-1;i>=0;i--)if(t>=gone[i].end){strip([gon
 const asked=new Map();
 function ask(p){try{const r=typeof readyImage==='function'?readyImage(p):null;if(r?.image)return r.image;const n=G(()=>performance.now(),0);if(n-(asked.get(p)??-1e9)>1500){asked.set(p,n);if(typeof ensureImages==='function')Promise.resolve(ensureImages([p])).catch(()=>{});else if(typeof addImage==='function')addImage(p,'R1640 보스 기믹');}}catch(e){fail(e);}return null;}
 const artOf=row=>row&&row.art?DATA().ART?.[row.art]||null:null;
-function preload(row){ask(artOf(row).path);if(row.verb!=='cut'&&DATA().ART.pool)ask(DATA().ART.pool.path);}
+function preload(row){ask(artOf(row).path);const tie=MUST()?.PATH;if(tie)ask(tie);if(row.verb!=='cut'&&DATA().ART.pool)ask(DATA().ART.pool.path);}
 // ── 자리 ── 영웅 둘레에서 보스·문·제단·소품과 떨어진 빈 바닥을 고른다. 화면 안, 걸어갈 수 있는 곳 먼저. 두 번째부터는 서로 떨어뜨린다.
 const off=row=>artOf(row)?.off||[0,0];
 /* R1655: 새로 꾸민 맵(사몽 R1620·본편 R1740)의 조형물은 room.props 가 아니라 제 목록에 있다. 천장에 매달린 것(up)은 자리를 막지 않는다 */

@@ -45584,8 +45584,8 @@
     },
     {
       "path": "assets/r2510/tether.webp",
-      "bytes": 102848,
-      "sha256": "7c9f70902f62f052de4f93790a12d7ede277623c07f92dabe3dd03bb7f1ddd5b"
+      "bytes": 108896,
+      "sha256": "53a1a2a2d14949b82b61c6f73966ba3a9fbf4c581d05be4ab0820603f82f3bf5"
     },
     {
       "path": "assets/r257/props/armor.webp",
@@ -95669,8 +95669,8 @@
     },
     {
       "path": "boss-gimmick-r1640.js",
-      "bytes": 52053,
-      "sha256": "aa7a4e453257e225cc5fb9d64540377005c13a399b487b1055aa9f120f882792"
+      "bytes": 52092,
+      "sha256": "aab5f3113c6dbf27a79f2899b8736bbba79682f80384b5a5f572eced360adecf"
     },
     {
       "path": "boss-identity-r1346.js",
@@ -97039,8 +97039,8 @@
     },
     {
       "path": "gimmick-must-r2510.js",
-      "bytes": 12333,
-      "sha256": "a7092054aedabc2e6b212b2e9e93a1c8eb98e1ca1ce6212b58c5ff8c37a5460c"
+      "bytes": 14009,
+      "sha256": "a73fa9f395af7dde0a1130f3c4c5e341000aa4be0437b6199472e8f98d28c9d8"
     },
     {
       "path": "gimmick-nav-r1670.js",
@@ -99914,7 +99914,7 @@
     }
   ],
   "fileCount": 19982,
-  "totalBytes": 2816565988,
+  "totalBytes": 2816573751,
   "webHTMLSha256": "35e86da968aebb8f23720c86e710c902628feeadc01f41e8fc9a365a43afa407",
   "largest": [
     {
