@@ -18,7 +18,12 @@ const SET={balrog:{name:'발록 · 지옥의 문지기',zone:'dist06',melee:['at
  deepsurgeon:{name:'병원 심부의 집도의',zone:'ep1a08',melee:['atk1','atk2']},
  syringewraith:{name:'중독을 부르는 주사기 환영체',zone:'ep1a09',melee:['atk1','atk2']},
  ruincore:{name:'오만의 폐허핵',zone:'ep1a10',melee:['atk1','atk2']},
- smilingmask:{name:'초천사의 웃는 가면',zone:'ep1a11',melee:['atk1','atk2']}};
+ smilingmask:{name:'초천사의 웃는 가면',zone:'ep1a11',melee:['atk1','atk2']},
+ gate72:{name:'교만의 잔향 · 제72문',zone:'ep1b01',melee:['atk1','atk2']},
+ slothShell:{name:'나태의 껍데기 파수',zone:'ep1b02',melee:['atk1','atk2']},
+ slothMan:{name:'나태에 잠식된 남자',zone:'ep1b02',melee:['atk1','atk2']},
+ crackedEcho:{name:'금이 간 비교잔영',zone:'ep1b03',melee:['atk1','atk2']},
+ leviathan:{name:'호텔 부매니저 · 레비아탄',zone:'ep1b03',melee:['atk1','atk2']}};
 const ONLY=(process.env.ONLY||'').split(',').filter(Boolean);
 const start=async(kid,q=SET[kid],o={})=>{const S=await stage({kid,room:{id:q.zone,layer:'STORY',enemies:[]},storage:ON,...o}),e=S.boss({name:q.name});S.W.player.x=e.x+2;S.W.player.y=e.y;await S.ready(e);S.run=(m,f)=>{for(let i=0;i<m;i++){S.draw(dt,e);if(f&&f(i)===false)return i;}return m;};S.run(40);return [S,e,S.live()];};
 const pose=L=>Object.fromEntries(Object.entries(L.A.bones).filter(([k])=>k!=='gnd'&&!(L.sim??=new Set((L.X.chains||[]).flatMap(c=>c.b))).has(k)/* 튀는 진흙과, 게임이 그때그때 흔드는 천·장식은 몸의 자세가 아니다 */).map(([k,b])=>[k,b.quaternion.toArray()]));
