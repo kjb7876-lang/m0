@@ -236,7 +236,7 @@ def wetroad(rgb,al,eg,x,y,n,n2,n3,k,sd):
     sl=np.clip((n2-.60)/.08,0,1)*np.clip(1-wet*.8,0,1);st=mixc(st,sl*(.55+.45*(1-gap)),(150,152,174))                         # 틈에 남은 눈
     core=np.clip(-eg/.05,0,1);gy_,gx_=np.gradient(cv2.GaussianBlur(eg.astype('f4'),(0,0),.10*k));g=np.maximum(np.hypot(gx_,gy_),1e-4);face=(gx_+gy_)/g/1.414                 # +1: 오른쪽 아래 턱(빛을 받는 안쪽 면) · -1: 왼쪽 위 턱(길에 그늘을 드리운다)
     st=st*(1-(np.clip((eg+.50)/.50,0,1)*np.clip(.42-.40*face,0,1)))[...,None]
-    br=np.clip((noise(w,h,int(1.1*k),sd+37)-.38)/.16,0,1);lip=np.exp(-((eg-.15)/(.045+.10*n2+.03*br))**2)*(.46+.54*br);back=np.exp(-((eg-.62)/.20)**2);rgb=mixc(rgb,back*np.clip(.30+.25*face,0,1),(104,102,136));rgb=mixc(rgb,lip*.88,(222,215,224));rgb=rgb*(1-core[...,None])+st*core[...,None];return rgb,np.where(eg<.75,np.maximum(al,.96*np.clip((.75-eg)/.2,0,1)),al)
+    br=np.clip((noise(w,h,int(1.1*k),sd+37)-.38)/.16,0,1);lip=np.exp(-((eg-.15)/(.045+.10*n2+.03*br))**2)*(.41+.59*br);back=np.exp(-((eg-.62)/.20)**2);rgb=mixc(rgb,back*np.clip(.30+.25*face,0,1),(104,102,136));rgb=mixc(rgb,lip*.88,(226,219,228));rgb=rgb*(1-core[...,None])+st*core[...,None];return rgb,np.where(eg<.75,np.maximum(al,.96*np.clip((.75-eg)/.2,0,1)),al)
 def blanket(kind,k=26):
     """구역 바닥을 통째로 덮은 눈 한 장. 눈이 주이고, 사람이 다닌 자리만 넓게 풀어지며 맨바닥이 비친다. 벽 밑은 바람이 몰아 도톰하다
     night 경성 밤눈: 묵직하고 푸른 잿빛, 전찻길과 서성인 자리가 녹았다 · dawn 관사 새벽눈: 매끈하고 연보라, 두 사람이 걸은 좁은 길 · auro 유도등 눈밭: 바람이 깎은 결, 초록이 스민 얼음빛"""
