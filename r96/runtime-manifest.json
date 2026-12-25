@@ -35079,8 +35079,8 @@
     },
     {
       "path": "assets/r1590/samong-s07-boss-persona-hunter.glb",
-      "bytes": 1344344,
-      "sha256": "51567e950f4107c9a6356c546e52004187512e3485194c601610878df916fc96"
+      "bytes": 1465168,
+      "sha256": "d0bc24745cc91ec36b083c191fa5fb65a8ccd7f0a32e3e15241546e073a3b0c1"
     },
     {
       "path": "assets/r1590/samong-s07-boss-persona-hwando.glb",
@@ -97134,7 +97134,7 @@
     }
   ],
   "fileCount": 19426,
-  "totalBytes": 2682643278,
+  "totalBytes": 2682764102,
   "webHTMLSha256": "3b3d3c6575c62f92d0aebe5cdbd636efa785e96757dc18461448b411bffc47af",
   "largest": [
     {
