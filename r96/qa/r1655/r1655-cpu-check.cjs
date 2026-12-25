@@ -61,7 +61,22 @@ T('새 조형물과 겹치지 않기',()=>{/* 2026-12-24 휴대폰 화면: 장�
  ok('조형물 바로 앞뒤나 1.6칸 안에는 놓지 않는다',k===24&&!bad.length,[k,bad.length,bad.slice(0,5)]);
  const f=where({}),same=o=>{const s=where(o);return !!s&&Math.hypot(s.x-f.x,s.y-f.y)<.01;};ok('낮은 물건(키 40 이하)과 천장에 매달린 것은 자리를 막지 않는다',same(set(K[0],[{x:f.x+.4,y:f.y+.3,height:40,up:0}]))&&same(set(K[0],[{x:f.x+.4,y:f.y+.3,height:93,up:60}])));
  ok('목록이 비었거나 고장 나도 예전 자리 그대로',same(set(K[0],[]))&&same({win:{[K[0]]:{rowsOf:()=>null}}})&&same({win:{[K[0]]:{rowsOf(){throw new Error('x');}}}})&&same(set(K[0],[null,{x:NaN,y:1,height:90}])));});
-// ── 7) 배선
+// ── 7) 물건 밑동: 3D 기록기는 물건 그림을 발 자리에 세우므로 발 줄 아래쪽(받침 앞쪽·앞쪽 말뚝)은 바닥 속으로 들어가 반듯하게 잘린다 → 그 아래쪽만 바닥에 눕힌다
+T('밑동',()=>{/* 가짜 게임의 그리기 기록(drawn)을 진짜 기록기(DrawCommands.drawImage)와 같은 모양의 명령으로 옮겨 준다 */
+ const look=(zone,id,o={},k=1)=>{const x=fight(o,zone,id),D=x.data,ctx=vm.runInContext('ctx',x.c),E=x.E;const g=drop(x,.65);const base=E.drawn.push;let own=null;E.drawn.push=function(...a){for(const d of a){if(d.scope)own=d.scope;else if(d.art&&own){const A=Object.values(D.ART).find(q=>q.path===d.art),w=d.h,t=d.y-d.h*A.py/A.cell,l=d.x-d.h*A.px/A.cell;ctx.commands.push({kind:'image',key:'r329:shadow:'+own.id+':0',order:ctx.commands.length,owner:{id:'r329:shadow:'+own.id.replace(/^prop:/,''),kind:'effect',groundAligned:true,r329Shadow:true},sourcePath:'http://x/'+d.art,sourceRect:d.rect.slice(),points:[[l,t],[l+w,t],[l+w,t+w],[l,t+w]],style:{globalAlpha:.2}});ctx.commands.push({kind:'image',key:own.id+':0',order:ctx.commands.length,owner:{...own},sourcePath:'http://x/'+d.art,sourceRect:d.rect.slice(),imageSize:[1728,1152],points:[[l,t],[l+w,t],[l+w,t+w],[l,t+w]],style:{globalAlpha:d.alpha}});}}return base.apply(this,a);};
+  E.draw();const C=ctx.commands.filter(c=>c.kind==='image');return {x,g,D,C,A:D.artOf?.(D.rowOf(zone)),body:C.filter(c=>c.owner.bodyPath&&c.sourcePath.endsWith(c.owner.bodyPath)&&!c.owner.groundAligned),flat:C.filter(c=>c.owner.groundAligned&&!c.owner.r329Shadow),shade:C.filter(c=>c.owner.r329Shadow)};};
+ const q=look(Z,MID),b=q.body[0],f=q.flat[0],y=b&&q.x.E.pr(b.owner.x,b.owner.y).y;ok('물건이 그려진다',q.body.length===1,[!!q.g,q.C.length]);if(!b)return;
+ ok('선 그림은 발 줄에서 끝난다',b.points[2][1]<=y+.01&&b.points[2][1]>y-1.5&&b.points[3][1]===b.points[2][1],[b.points[2][1],y]);
+ ok('발 줄 아래쪽은 바닥에 눕힌다',!!f&&f.owner.groundAligned===true&&!f.owner.bodyPath&&f.points[0][1]===b.points[2][1],f&&[f.points,f.owner]);if(!f)return;
+ ok('두 쪽이 한 칸을 빈틈없이 나눈다',b.sourceRect[3]+f.sourceRect[3]===288&&f.sourceRect[1]===b.sourceRect[1]+b.sourceRect[3]&&f.sourceRect[0]===b.sourceRect[0]&&f.sourceRect[2]===288&&b.sourceRect[2]===288,[b.sourceRect,f.sourceRect]);
+ const H=c=>(c.points[2][1]-c.points[0][1])/c.sourceRect[3];ok('배율이 같아 그림이 늘어나지 않는다',Math.abs(H(b)-H(f))<1e-6&&Math.abs((b.points[1][0]-b.points[0][0])/288-H(b))<1e-6,[H(b),H(f)]);
+ ok('투명도가 같고 열쇠·이름은 서로 다르다',f.style.globalAlpha===b.style.globalAlpha&&f.key!==b.key&&f.owner.id!==b.owner.id,[f.key,b.key]);ok('자리는 같은 물건',f.owner.x===b.owner.x&&f.owner.y===b.owner.y);
+ /* 그림 둘레의 아주 옅은 번짐(알파 1/255~)도 깊이를 쓴다 → 나중에 그린 그림자가 그 자리에서 비어 네모난 밝은 띠가 됐다. 3D 는 order 순서로 그리고 선 몸은 0 이다 */
+ ok('그림자는 선 그림보다 먼저 그린다',q.shade.length>=1&&q.shade.every(c=>c.order<0&&c.order>-1),q.shade.map(c=>c.order));ok('그림자는 자리·모양이 그대로다',q.shade.every(c=>c.sourceRect[3]===288&&c.points[2][1]-c.points[0][1]===c.points[1][0]-c.points[0][0]||Math.abs((c.points[2][1]-c.points[0][1])-(c.points[1][0]-c.points[0][0]))<1e-6));
+ let bad=[],k=0;const D=q.D;for(const z of Object.keys(D.ROWS)){const r=D.ROWS[z];if(!r?.ids?.length)continue;let w;try{w=look(z,r.ids[0]);}catch(e){bad.push([z,String(e).slice(0,60)]);continue;}if(!w.body.length)continue;k++;for(const c of w.body){const y=w.x.E.pr(c.owner.x,c.owner.y).y;if(c.points[2][1]>y+.01)bad.push([z,+(c.points[2][1]-y).toFixed(1)]);}if(w.flat.filter(c=>/^prop:/.test(c.owner.id)).length!==w.body.length)bad.push([z,'눕힌 수',w.flat.length,w.body.length]);}
+ ok('본편 모든 기믹 물건의 선 그림이 바닥 아래로 내려가지 않는다',k>=30&&!bad.length,[k,bad.length,bad.slice(0,4)]);
+ {const x=fight();drop(x,.65);let e=null;try{x.E.draw();}catch(v){e=String(v);}const st=x.g.inspect();ok('경계: 그리기 명령이 없는 2D 화면에서도 그대로 한 번 그린다',!e&&!st.lastError&&x.E.drawn.filter(d=>d.art&&d.art.includes('strungpost')).length===1,[e,st.lastError]);}});
+// ── 8) 배선
 T('배선',()=>{const yml=fs.readFileSync(path.join(R,'..','.github','workflows','pages.yml'),'utf8');ok('배포 검사에 이 파일이 있다',yml.includes('r96/qa/r1655/r1655-cpu-check.cjs'));
  for(const f of ['boss-gimmick-data-r1640.js','boss-gimmick-r1640.js','midboss-puppet-r981.js'])ok(f+' 배포 사본이 원본과 같다',fs.readFileSync(path.join(R,'runtime-text',f),'utf8')===C(f));});
 console.log(JSON.stringify({pass:!bad,checks:n,failed:bad}));process.exit(bad?1:0);

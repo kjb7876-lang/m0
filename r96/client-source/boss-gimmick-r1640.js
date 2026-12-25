@@ -227,11 +227,18 @@ const HINT=/ · (?:기억의 전투|기억 표식|복원한 기억)$/;
 function hush(x,y,w,k){const C=ctx.commands;if(!Array.isArray(C))return;for(const c of C)if(c?.kind==='text'&&Array.isArray(c.point)&&HINT.test(c.text||'')&&Math.abs(c.point[0]-x)<w/2+c.text.length*4+6&&Math.abs(c.point[1]-y)<16*k)c.style={...c.style,globalAlpha:0};}
 function text(s,x,y){const row=s.row,k=clamp(zoom,.8,1.3);ctx.save();try{ctx.font='800 '+Math.round(15*k)+'px "Nanum Myeongjo","Malgun Gothic",serif';ctx.textAlign='center';ctx.fillStyle='#f6dc98';ctx.shadowColor='#000';ctx.shadowBlur=5;const wide=ctx.measureText(name(row)).width;y=under(x,clear(x,y,wide,k),wide,k);if(!titled(x,y,wide,k)){hush(x,y,wide,k);ctx.fillText(name(row),x,y);}ctx.shadowBlur=0;
   const v=row.verb==='stand'?(act?.held||0)/RULE.stand:s.hits/s.need;if(row.verb!=='step'&&v>0){const w=44*k,h=3*k;ctx.fillStyle='rgba(8,10,14,.8)';ctx.fillRect(x-w/2-1,y+5*k-1,w+2,h+2);ctx.fillStyle='#f3dfa8';ctx.fillRect(x-w/2,y+5*k,w*clamp(v,0,1),h);}}finally{ctx.restore();}}
+/* R1655: 3D 기록기는 물건 그림(bodyPath)을 발 자리에 똑바로 세우고 바닥과 앞뒤를 견준다 → 발 줄 아래쪽(받침 앞쪽·앞쪽 말뚝·바닥 무늬의 아래 절반)이 바닥 속으로 들어가 반듯하게 잘렸다.
+   방금 그린 명령을 발 줄에서 둘로 나눠 아래쪽만 바닥에 눕힌다. 화면 자리·크기·투명도는 그대로다.
+   그림자는 몸보다 먼저 그리게 한다(몸은 order 0). 뒤에 그리면 몸 둘레의 옅은 번짐이 쓴 깊이에 막혀 네모난 밝은 띠가 남았다. */
+function lay(C,n,y,path){for(let i=n,m=C.length;i<m;i++){const c=C[i],P=c?.points,S=c?.sourceRect,o=c?.owner;if(o?.r329Shadow){c.order=-.5;continue;}if(c?.kind!=='image'||!o||o.bodyPath!==path||o.groundAligned||!P||!S||!String(c.sourcePath||'').includes(path))continue;
+  const top=P[0][1],low=P[3][1],cut=Math.floor(S[3]*(y-top)/(low-top));if(!(cut>0&&cut<S[3]))continue;const line=top+(low-top)*cut/S[3];
+  C.push({...c,key:c.key+':floor',order:C.length,owner:{...o,id:o.id+':floor',bodyPath:undefined,groundAligned:true},sourceRect:[S[0],S[1]+cut,S[2],S[3]-cut],points:[[P[0][0],line],[P[1][0],line],P[2],P[3]]});
+  c.sourceRect=[S[0],S[1],S[2],cut];c.points=[P[0],P[1],[P[2][0],line],[P[3][0],line]];}}
 function paint(p){const s=p?.r1640;if(!s)return false;if(!prefs.on)return !s.mark;
  try{const t=T(),a=artOf(s.row);if(!a)return true;if(s.mark&&!ask(a.path))return false;/* 그림이 오기 전에는 원래 표식을 그린다 */const wait=s.mark&&s.broke==null&&act?.spots[0]!==s;const f=frameOf(s,t),al=s.fade!=null?clamp(1-(t-s.fade)/RULE.fade,0,1):wait?RULE.dim:1,q=project(s.x,s.y),o=project(s.x+s.ox,s.y+s.oy),z=zoom,pool=DATA().ART.pool,ready=ask(a.path);
   const shake=!calm()&&t-s.hitAt<.16&&s.broke==null?Math.sin((t-s.hitAt)*90)*3*z:0;
   const draw=()=>{if(s.row.verb!=='cut'&&!wait&&pool&&ask(pool.path))cell(pool,f,q.x,q.y,al*(s.row.verb==='stand'?.7+.3*clamp((act?.held||0)/RULE.stand,0,1):.85),false,s.row.verb==='stand'?1:.8);
-   if(ready)cell(a,f,o.x+shake,o.y,al,s.flip);if(s.broke==null&&s.fade==null&&!wait&&!cinema()){const y=o.y-(a.top||1)*Math.SQRT2*TILE*z-8*z;/* 서는 물건은 거기 선 영웅이 이름을 덮지 않게 머리 위에 쓴다 */text(s,o.x,s.row.verb==='stand'?Math.min(y,q.y-G(()=>actorHeight(),66*z)-8*z):y);}};
+   if(ready){const C=Array.isArray(ctx.commands)?ctx.commands:null,n=C?C.length:0;cell(a,f,o.x+shake,o.y,al,s.flip);if(C)lay(C,n,o.y,a.path);}if(s.broke==null&&s.fade==null&&!wait&&!cinema()){const y=o.y-(a.top||1)*Math.SQRT2*TILE*z-8*z;/* 서는 물건은 거기 선 영웅이 이름을 덮지 않게 머리 위에 쓴다 */text(s,o.x,s.row.verb==='stand'?Math.min(y,q.y-G(()=>actorHeight(),66*z)-8*z):y);}};
   if(typeof ctx.scope==='function')ctx.scope({id:'prop:'+p.id,kind:'prop',x:s.x+s.ox,y:s.y+s.oy,bodyPath:a.path,alive:true},draw);else draw();stats.draws++;}catch(e){fail(e);}return true;}
 // ── 얹기 ── 첫 tick 뒤에 얹어 다른 덧씌우기보다 바깥에서 본다
 let installed=false;
