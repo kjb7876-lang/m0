@@ -31,7 +31,13 @@ const SET={balrog:{name:'발록 · 지옥의 문지기',zone:'dist06',melee:['at
  ledgerWatcher:{name:'금고 장부감시자',zone:'ep1b06',melee:['atk1','atk2']},
  mammonAdult:{name:'회장에게 고용된 총지배인 · 맘몬',zone:'ep1b06',melee:['atk1','atk2']},
  thornWarden:{name:'겨울숲 가시파수',zone:'ep1b06b',melee:['atk1','atk2']},
- mammonBoy:{name:'소년이 된 총지배인 · 맘몬',zone:'ep1b06b',melee:['atk1','atk2']}};
+ mammonBoy:{name:'소년이 된 총지배인 · 맘몬',zone:'ep1b06b',melee:['atk1','atk2']},
+ flameKnight:{name:'호텔 화염기사',zone:'ep1b07',melee:['atk1','atk2']},
+ wrathEar:{name:'불을 지른 청소부 · 분노의 귀',zone:'ep1b07',melee:['atk1','atk2']},
+ corpseBodyguard:{name:'흑마법사의 시체경호체',zone:'ep1b08',melee:['atk1','atk2']},
+ hotelChairman:{name:'백색 정장의 호텔 그룹 회장',zone:'ep1b08',melee:['atk1','atk2']},
+ computeCore:{name:'생체부트로더 연산핵',zone:'ep1b09',melee:['atk1','atk2']},
+ cyborgChairman:{name:'사이보그 회장 · 생체 부트로더',zone:'ep1b09',melee:['atk1','atk2']}};
 const ONLY=(process.env.ONLY||'').split(',').filter(Boolean);
 const start=async(kid,q=SET[kid],o={})=>{const S=await stage({kid,room:{id:q.zone,layer:'STORY',enemies:[]},storage:ON,...o}),e=S.boss({name:q.name});S.W.player.x=e.x+2;S.W.player.y=e.y;await S.ready(e);S.run=(m,f)=>{for(let i=0;i<m;i++){S.draw(dt,e);if(f&&f(i)===false)return i;}return m;};S.run(40);return [S,e,S.live()];};
 const pose=L=>Object.fromEntries(Object.entries(L.A.bones).filter(([k])=>k!=='gnd'&&!(L.sim??=new Set((L.X.chains||[]).flatMap(c=>c.b))).has(k)/* 튀는 진흙과, 게임이 그때그때 흔드는 천·장식은 몸의 자세가 아니다 */).map(([k,b])=>[k,b.quaternion.toArray()]));

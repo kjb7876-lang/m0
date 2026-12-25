@@ -35389,8 +35389,8 @@
     },
     {
       "path": "assets/r1590/ep1b06b-boss-mammon-boy.glb",
-      "bytes": 1327068,
-      "sha256": "d6be8f3f761450b4377a484846b85e023dfb8b3a95aaa20bb5e4908aaf7658de"
+      "bytes": 1320820,
+      "sha256": "714e140ce2c85d41243951a4977950177bc2ad9110f3db0ca8a8dd7bd869275c"
     },
     {
       "path": "assets/r1590/ep1b06b-boss-thorn-warden.glb",
@@ -35399,13 +35399,13 @@
     },
     {
       "path": "assets/r1590/ep1b07-boss-flame-knight.glb",
-      "bytes": 1224576,
-      "sha256": "369aa7c382c328d678c05aeec76aa7c8a2b481a69efb7c270fa151229fa8a0fa"
+      "bytes": 1244852,
+      "sha256": "6067eb783012c138c11d48b4decd8ef262eafef038b5e9c5720a062e523f664e"
     },
     {
       "path": "assets/r1590/ep1b07-boss-wrath-ear.glb",
-      "bytes": 740352,
-      "sha256": "c895963491912e65dd82d3e773fef01e4490049fd11c98b3b899af784158754f"
+      "bytes": 747664,
+      "sha256": "9db32f1ea63bbe4a5c2953448faf95420e29657b15fa22a47fd498855bb7846b"
     },
     {
       "path": "assets/r1590/ep1b08-boss-corpse-bodyguard.glb",
@@ -100059,7 +100059,7 @@
     }
   ],
   "fileCount": 20011,
-  "totalBytes": 2823656978,
+  "totalBytes": 2823678318,
   "webHTMLSha256": "830e38de4b59ce2b23cd853c4237a48ae50e08901667c041690742890e3295d1",
   "largest": [
     {
