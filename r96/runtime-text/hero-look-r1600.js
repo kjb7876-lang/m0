@@ -305,7 +305,7 @@ void main(){vec4 a=cell(tI,vI,uI),b=cell(tF,vF,uF),c=b+a*(1.-b.a);if(c.a<.004)di
    const lv=+host.__STORYWORLD_HIT_TRANSLUCENT_R1271__?.level?.(),k=lv>=.05&&lv<=1?min(1,lv/.666):1,ix=rig.ix;
    for(const b of list){if(!b.mesh.visible)continue;const age=now-b.t0;if(!on||age>=b.show){b.mesh.visible=false;continue;}const U=b.mesh.material.uniforms;frame(U.uI.value,age,b.show,cfg.sheets[0].a);frame(U.uF.value,b.cut?age:9,b.show*.6,cfg.sheets[1].a);U.uCap.value=cfg.cap*k;U.uBody.value=cfg.body*k;rig.at(ix.Head,null,o1);rig.at(ix.Pelvis,null,o0);U.uP0.value.set(o0[0],(rig.root.y||0)+.25,o0[2]);U.uP1.value.set(o1[0],o1[1]+.10,o1[2]);b.mesh.layers.mask=parent.layers.mask;}}};}
 // ── 바닥 그림자 ── 그림자 한 토막 = 바닥에 누운 알약꼴 [ax,az,bx,bz,굵기,번짐,진하기,0]. 앞의 둘은 두 장화, 나머지는 몸·팔다리·대검
-const ORDER=Object.freeze({ring:-13,shade:-12,body:-9}),CAPS=16,SHADE=Object.freeze({max:.60,cast:.34,foot:.60,gone:.30});
+const ORDER=Object.freeze({ring:-13,shade:-12,body:-9}),CAPS=16,SHADE=Object.freeze({max:.60,cast:.34,foot:.60,gone:.30,lie:.63/* 누운 몸은 바닥에 맞닿아 있다: 장화 밑처럼 진하고, 토막 굵기만큼 둘레로 번진다 */});
 // 본편 빛은 왼쪽 위 앞에서 온다: 키 1에 화면 오른쪽 .50, 뒤쪽 .10 으로 눕는 그림자(세계 축. 카메라가 45도 돌아 있다). 뒤로 많이 눕히면 몸에 가려 안 보인다
 const LIGHT=Object.freeze([(.50-.10)*Math.SQRT1_2,-(.50+.10)*Math.SQRT1_2]);
 const LIMBS=[['Shin_L','Foot_L',.055],['Shin_R','Foot_R',.055],['Thigh_L','Shin_L',.080],['Thigh_R','Shin_R',.080],['Pelvis','Spine_Chest',.150],['Neck','Head',.095],['Arm_L','Forearm_L',.055],['Arm_R','Forearm_R',.055],['Forearm_L','Weapon_Socket_L',.045],['Forearm_R','Weapon_Socket_R',.045]];
@@ -322,12 +322,12 @@ void main(){float foot=1.,body=1.;for(int i=0;i<CAPS;i++){if(i>=uN)break;vec4 p=
  const ix=rig.ix,limbs=LIMBS.map(([a,b,r])=>[ix[a],ix[b],r]),o=[0,0,0],q=[0,0,0],e=[0,0,0];
  const self={mesh,list,count:0,max:SHADE.max,cast:SHADE.cast,light,
   // floor: 바닥 높이(모델 크기 1). 자리는 영웅 발밑(rig.root)에서 잰 세계 방향 값이다
-  fit(floor=0){const R=rig.root,[lx,lz]=self.light;let n=0,x0=9,x1=-9,z0=9,z1=-9;
+  fit(floor=0){const R=rig.root,[lx,lz]=self.light,k=rig.state.kind;let n=0,x0=9,x1=-9,z0=9,z1=-9;rig.at(ix.Pelvis,null,o);const lie=k==='dead'||k==='rise'?clamp((.62-(o[1]-floor))/.42,0,1):0;m.uniforms.uCast.value=self.cast+(SHADE.lie-self.cast)*lie;
    const put=(ax,az,bx,bz,r,soft,a)=>{const k=n*8;list[k]=ax;list[k+1]=az;list[k+2]=bx;list[k+3]=bz;list[k+4]=r;list[k+5]=soft;list[k+6]=a;list[k+7]=0;A[n].set(ax,az,bx,bz);B[n].set(r,soft,a,0);n++;const g=r+soft;x0=min(x0,ax-g,bx-g);x1=max(x1,ax+g,bx+g);z0=min(z0,az-g,bz-g);z1=max(z1,az+g,bz+g);};
    for(const f of rig.feet){/* 앞꿈치가 닿아 있으면 진하고, 뒤꿈치가 들리면 앞꿈치로 모이고, 발이 뜨면 번지며 사라진다 */rig.at(f.i,f.ball,o);rig.at(f.i,null,q);let dx=o[0]-q[0],dz=o[2]-q[2];const d=hypot(dx,dz)||1;dx/=d;dz/=d;const h=max(0,o[1]-floor),u=clamp(h/SHADE.gone,0,1),heel=clamp(1-(q[1]-floor-h-rig.ankle)/.13,0,1),bx=o[0]-R.x,bz=o[2]-R.z,back=.055+(d+.03)*heel;
     put(bx-dx*back,bz-dz*back,bx+dx*.075,bz+dz*.075,.052*(1+u),.072+.14*u,SHADE.foot*(1-u)*(1-u));}
    {/* 몸 바로 밑 그늘: 외투 자락과 다리에 가려 어두운 자리 */const a=rig.feet[0].out,b=rig.feet[1].out,c=Math.cos(R.yaw),s=Math.sin(R.yaw),ax=c*a[0]+s*a[2],az=-s*a[0]+c*a[2],bx=c*b[0]+s*b[2],bz=-s*b[0]+c*b[2],mx=(ax+bx)/2,mz=(az+bz)/2;put(mx+(ax-mx)*.45,mz+(az-mz)*.45,mx+(bx-mx)*.45,mz+(bz-mz)*.45,.11,.17,.85*(R.dead?0:1));}
-   const cast=(a,b,r,w)=>{const ha=max(0,a[1]-floor),hb=max(0,b[1]-floor);put(a[0]-R.x+lx*ha,a[2]-R.z+lz*ha,b[0]-R.x+lx*hb,b[2]-R.z+lz*hb,r,.035+.055*(ha+hb),w);};
+   const cast=(a,b,r,w)=>{const ha=max(0,a[1]-floor),hb=max(0,b[1]-floor),c=lie*clamp(1-min(ha,hb)/.40,0,1);const u=1-.82*c;/* 바닥에 닿은 토막의 그늘은 빛 반대쪽으로 밀리지 않고 둘레에 고르게 고인다 */put(a[0]-R.x+lx*ha*u,a[2]-R.z+lz*ha*u,b[0]-R.x+lx*hb*u,b[2]-R.z+lz*hb*u,r*(1+.7*c),.035+.055*(ha+hb)+.78*r*c,w);};
    for(const [a,b,r] of limbs){rig.at(a,null,o);rig.at(b,null,q);cast(o,q,r,1);}
    if(ix.Weapon!==undefined){const r=cfg.reach||REACH;rig.blade(o,r[0]);rig.blade(e,r[1]);cast(o,e,.045,.85);}/* 외투 자락: 골반에서 무릎 높이까지 넓게 */rig.at(limbs[4][0],null,o);q[0]=(o[0]+R.x)*.5;q[1]=floor+max(.02,(o[1]-floor)*.42);q[2]=(o[2]+R.z)*.5;cast(o,q,.15,.9);
    self.count=n;m.uniforms.uN.value=n;m.uniforms.uBox.value.set((x0+x1)/2,(z0+z1)/2,(x1-x0)/2,(z1-z0)/2);}};

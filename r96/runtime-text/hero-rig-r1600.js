@@ -219,7 +219,7 @@ function create(def,m,opt={}){
    st.push({id,b,r:Float64Array.from(r),len,p:new Float64Array((b.length+1)*3),v:new Float64Array((b.length+1)*3),y:new Float64Array((b.length+1)*3),g:new Float64Array((b.length+1)*3),n:(()=>{const x=G0P[b[0]*3]-G0P[hang*3],z=G0P[b[0]*3+2]-G0P[hang*3+2],q=hypot(x,z)||1;return[x/q,0,z/q];})()});}
   for(const t of st){t.tw=new Float64Array(t.b.length);t.q=new Float64Array(t.b.length+1);t.f=new Float64Array(t.p.length);t.e=new Float64Array(t.p.length);t.m0=new Float64Array(t.p.length);for(let j=0;j<3;j++)t.m0[j]=G0P[t.b[0]*3+j];for(let i=3;i<t.m0.length;i++)t.m0[i]=t.m0[i-3]+t.r[i-3];}/* 쉬는 자세의 마디 자리 */
   const wire=[];/* 한 토막짜리: 머리카락·두건·허리 등불·약병 */for(const [n,w,z,g,f=0/* 몸이 가는 빠르기를 얼마나 따라가나: 0 이면 바람을 다 맞는다 */] of [['Hair_F',34,.3,.5],['Hair_L',30,.28,.6],['Hair_R',30,.28,.6],['Hair_B',28,.28,.6],['Hood',22,.4,.35],['Lamp',9,.22,1],['Vial_L',10,.16,1,.92],['Vial_R',9.4,.16,1,.92]])if(ix[n]!==undefined){const t=m.rig.tips?.[n]||[0,-.12,0],l=hypot(...t);wire.push({i:ix[n],d:t.map(v=>v/l),l:max(l,.1),w,z,g,f,p:new Float64Array(3),v:new Float64Array(3)});}
-  return{st,wire,hang,list:st.flatMap(t=>t.b),slit:(opt.coat||{}).slit??99/* 뒤트임: 등 뒤 두 자락(L3·R3)은 이 마디 앞까지만 한 천이다(적은 영웅만) */,back:st.findIndex((s,a)=>s.id==='L3'&&st[(a+1)%st.length].id==='R3'),acc:0,first:true,A:null,B:null,tw:[],lat:st.map((s,a)=>{const b=st[(a+1)%st.length];return st.length>2&&s.id!=='R0'/* 앞자락은 열려 있다(반쪽 치마는 앞과 뒤가 이어지지 않는다) */&&s.id[0]!=='F'&&b.id[0]!=='F'?s.b.map((_,i)=>{const e=(q,j)=>[0,1,2].map(k=>G0P[q.b[0]*3+k]+(()=>{let v=0;for(let t=0;t<=j;t++)v+=q.r[t*3+k];return v;})());const x=e(s,i),y=e(b,i);return hypot(x[0]-y[0],x[1]-y[1],x[2]-y[2]);}):null;})};}
+  return{st,wire,hang,list:[...st.flatMap(t=>t.b),...wire.map(w=>w.i)],slit:(opt.coat||{}).slit??99/* 뒤트임: 등 뒤 두 자락(L3·R3)은 이 마디 앞까지만 한 천이다(적은 영웅만) */,back:st.findIndex((s,a)=>s.id==='L3'&&st[(a+1)%st.length].id==='R3'),acc:0,first:true,A:null,B:null,tw:[],lat:st.map((s,a)=>{const b=st[(a+1)%st.length];return st.length>2&&s.id!=='R0'/* 앞자락은 열려 있다(반쪽 치마는 앞과 뒤가 이어지지 않는다) */&&s.id[0]!=='F'&&b.id[0]!=='F'?s.b.map((_,i)=>{const e=(q,j)=>[0,1,2].map(k=>G0P[q.b[0]*3+k]+(()=>{let v=0;for(let t=0;t<=j;t++)v+=q.r[t*3+k];return v;})());const x=e(s,i),y=e(b,i);return hypot(x[0]-y[0],x[1]-y[1],x[2]-y[2]);}):null;})};}
  // ── 긴 머리(마디 사슬) ── 쉬는 자세의 방향을 머리(위쪽)→가슴(아래쪽) 기준으로 기억한다. 부딪히는 두께는 쉬는 자세에서 이미 떨어져 있던 거리보다 크게 잡지 않는다
  const mane=opt.cloth===false||ix.Tail_0===undefined?null:makeMane();
  function makeMane(){const b=[];for(let i=0;ix['Tail_'+i]!==undefined;i++)b.push(ix['Tail_'+i]);const n=b.length,r=new Float64Array(n*3),len=[];for(let i=0;i<n;i++){const e=i+1<n?[0,1,2].map(k=>G0P[b[i+1]*3+k]-G0P[b[i]*3+k]):m.rig.tail||[0,-.1,0];r.set(e,i*3);len.push(hypot(...e));}
@@ -251,6 +251,7 @@ function create(def,m,opt={}){
  // 발: 무릎을 꿇으면 세운 장화가 바닥에 끌린 밑단을 뚫는다(coat.foot = [발목, 발끝 굵기]를 적은 영웅만)
  if(cloth&&(opt.coat||{}).foot)for(const k of ['L','R'])if(ix['Toe_'+k]!==undefined)caps.push({a:need('Foot_'+k),b:ix['Toe_'+k],r0:opt.coat.foot[0],r1:opt.coat.foot[1],p:new Float64Array(6),q:new Float64Array(6)});
  const cg=new Float64Array(8);
+ const BORN=240;/* 1초치 */
  function clothStep(dt){const C=cloth;if(!C||!C.st.length&&!C.wire.length&&!mane)return;
   // 이번 장면의 붙박이: 허리 회전(세계)·뿌리 자리·다리 캡슐·머리 회전
   axq(cg,0,0,1,0,R.yaw);const cur={q:new Float64Array(4),roots:new Float64Array(C.st.length*3),caps:caps.map(c=>{const o=new Float64Array(6);toWorld(o,0,GP,c.a*3);toWorld(o,3,GP,c.b*3);return o;}),wire:C.wire.map(w=>{const o=new Float64Array(7);toWorld(o,0,GP,w.i*3);qmul(o,3,cg,0,GQ,par[w.i]*4);return o;})};
@@ -262,12 +263,12 @@ function create(def,m,opt={}){
    for(const [k,w] of C.wire.entries()){const o=cur.wire[k];rot(tv,0,o,3,w.d,0);for(let j=0;j<3;j++){if(C.first||R.jump){w.p[j]=o[j]+tv[j]*w.l;w.v[j]=C.first?0:-(j===1?0:(j?dz:dx)/n)*2.5;}}}
    if(mane){const M=mane,q=cur.mane;if(C.first){for(let j=0;j<3;j++)M.p[j]=q.root[j];for(let i=0;i<M.n;i++){rot(tv,0,q.q,0,M.r,i*3);for(let j=0;j<3;j++)M.p[i*3+3+j]=M.p[i*3+j]+tv[j];}M.v.fill(0);}
     else for(let i=0;i<=M.n;i++){M.p[i*3]+=dx;M.p[i*3+1]+=dy;M.p[i*3+2]+=dz;const f=3.5*i/M.n;M.v[i*3]=-dx/n*f;M.v[i*3+1]=0;M.v[i*3+2]=-dz/n*f;}}
-   if(C.first)C.born=(opt.coat||{}).born||0;C.first=false;C.cold=true;C.snap=true;C.A=cur;}
+   if(C.first)C.born=(opt.coat||{}).born??BORN;C.first=false;C.cold=true;C.snap=true;C.A=cur;}
   if(dt>0&&!R.jump){/* 갑자기 방향을 바꿀 때 자락이 느끼는 관성은 일부만 */const k=1-((opt.coat||{}).inertia??.5),dx=(R.ix-(C.rx??R.ix))*k,dz=(R.iz-(C.rz??R.iz))*k;if(dx||dz){for(const s of C.st)for(let i=1;i<=s.b.length;i++){s.v[i*3]+=dx;s.v[i*3+2]+=dz;}for(const w of C.wire){w.v[0]+=dx;w.v[2]+=dz;}if(mane)for(let i=1;i<=mane.n;i++){mane.v[i*3]+=dx;mane.v[i*3+2]+=dz;}}}C.rx=R.ix;C.rz=R.iz;
   const cast=S.kind==='attack'||S.kind==='skill'&&S.clip!=='Dash';C.tame=(C.tame||0)+((cast?1:0)-(C.tame||0))*(1-exp(-dt*(cast?30:6)));const prev=C.A;C.acc+=dt;const H=1/240,n=min(24,Math.floor(C.acc/H+1e-6));if(C.acc>24*H)C.acc=0;else C.acc-=n*H;
   /* 누운 뒤에는 땅에 닿은 천과 머리가 차츰 잠든다: 바닥과 몸 사이에 끼인 마디가 끝없이 떨지 않는다. 일어나면 그 자리에서 다시 움직인다 */const rest=S.kind==='dead'?sstep(1.05,1.75,S.t):0;if(rest>=1){C.A=cur;C.acc=0;return;}const bed=rest>0?[...C.st,...C.wire,...(mane?[mane]:[])]:[];for(const o of bed)(o.o??=Float64Array.from(o.p)).set(o.p);
   /* 엎드린 몸: 앞치마는 배와 땅 사이에 깔린다. 다리와 바닥이 서로 밀어 떨지 않게, 깔린 동안은 바닥만 본다 */C.prone=down()&&(rot(tv,0,GQ,pelvis*4,[0,1,0],0),tv[1]<.5);
-  for(;C.born>0;C.born--)clothSub(C,cur,cur,1,H,H);/* 처음 나타날 때는 이미 늘어져 있는 옷으로 시작한다: 만든 모양에서 풀려나며 한 번 부풀지 않게(coat.born = 미리 늘어뜨릴 걸음 수, 적은 영웅만) */
+  for(;C.born>0;C.born--){const cold=C.cold;clothSub(C,cur,cur,1,H,H);if(mane)maneSub(C,mane,cur.mane,cur.mane,1,H,cold);}/* 처음 나타나거나 방을 옮긴 때는 이미 늘어져 있는 옷과 머리로 시작한다: 만든 모양에서 풀려나며 한 번 푸드덕거리지 않게(coat.born = 미리 늘어뜨릴 걸음 수) */
   for(let s=1;s<=n;s++){const cold=C.cold;clothSub(C,prev,cur,s/n,H,n*H);if(mane)maneSub(C,mane,prev.mane,cur.mane,s/n,H,cold);}
   for(const o of bed)for(let i=0;i<o.p.length;i++){o.p[i]=o.o[i]+(o.p[i]-o.o[i])*(1-rest);o.v[i]*=1-rest;}
   if(n>0)C.A=cur;
@@ -542,7 +543,7 @@ function create(def,m,opt={}){
   derived();if(bow)bowPose(dt);fk(GQ,GP);if(halo){if(dt>0||halo.first)haloStep(dt);haloPose();}if(dt>0||cloth?.first)clothStep(dt);clothPose(dt);if(cloth)fkFrom(cloth.list);/* 자락의 자리도 이번 장면 것으로(안 하면 at() 이 한 장면 전 자락을 돌려준다) */if(mane)fkFrom(mane.b);
   for(const f of feet)toWorld(f.ank,0,GP,f.i*3);return self;}
  const LOWCHAIN=below(need('Spine_Low')),CHCHAIN=below(need('Spine_Chest'));
- function reset(){fresh=cut=true;R.first=true;S.act=S.legs=S.arms=0;OA.on=OA.late=false;for(const f of feet){f.mode='new';f.kn=f.hn=false;}for(const o of [hit,lean])for(const k in o){o[k].x=o[k].v=0;}if(cloth){cloth.first=true;cloth.acc=0;}if(bow)bow.first=true;if(halo){halo.first=true;halo.goal=halo.roll;halo.w=0;halo.key='';}S.kind='idle';S.clip='idle';S.t=0;S.stroke=-1;S.layered=false;S.dead=false;S.turn=S.from=null;TW.on=false;TW.w=R.air=0;S.drop=S.hold=S.lag=0;S.cast=null;if(sing)sing.w=0;}
+ function reset(){fresh=cut=true;R.first=true;for(const k of ['vx','vz','sx','sz','ix','iz','inst','speed','pace'])R[k]=0;/* 새 자리에서는 달려오던 바람도 없다 */S.act=S.legs=S.arms=0;OA.on=OA.late=false;for(const f of feet){f.mode='new';f.kn=f.hn=false;}for(const o of [hit,lean])for(const k in o){o[k].x=o[k].v=0;}if(cloth){cloth.first=true;cloth.acc=cloth.rx=cloth.rz=0;}if(bow)bow.first=true;if(halo){halo.first=true;halo.goal=halo.roll;halo.w=0;halo.key='';}S.kind='idle';S.clip='idle';S.t=0;S.stroke=-1;S.layered=false;S.dead=false;S.turn=S.from=null;TW.on=false;TW.w=R.air=0;S.drop=S.hold=S.lag=0;S.cast=null;if(sing)sing.w=0;}
  strides();
  // 자세 o 에서 뼈 i 에 붙은 점 l 의 자리(모델 기준: 몸 앞이 +z). 지금 움직임은 건드리지 않는다
  const peekO=newPose(),peekQ=new Float64Array(N*4),peekX=new Float64Array(N*3),aft={x:off.x.slice(),w:off.w.slice(),p:off.p.slice(),u:off.u.slice()};
