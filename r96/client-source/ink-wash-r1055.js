@@ -12,9 +12,10 @@
 //  · 기본 = 켜짐(모든 지역, 모든 모드·층 — 이야기·사몽·무한생존). 저장된 값이 있으면 그 값이 이긴다(끈 사람은 꺼진 채).
 //  · 간이설정에 '맵 수묵화풍' 줄(켜기·끄기 + 화풍 고르기). 첫 화면 단추는 R1055d 에서 없앴다.
 //  · 기본 켜짐이 낮은 사양을 느리게 하지 않게 성능 1·2단계(휴대폰 자동의 가장 낮은 단계 포함)는 아예 계산하지 않는다(K=0, 재질도 건드리지 않음). 3·4단계는 종이 결만, 5단계부터 전체.
+// R2079(사용자 2026-12-25 카드 "새로 칠한 맵만 옅게"): 바닥·벽을 새로 칠한 이야기 맵(R1740 꾸밈 목록)은 먹빛을 40%만 얹어 원래 색(이끼·깃털 문양·물빛)을 살린다. 다른 맵은 그대로 진하다.
 (()=>{'use strict';
 if(typeof window==='undefined'||window.__STORYWORLD_INK_WASH_R1055__)return;
-const REV='R1055-ink-wash-5',KEY='storyworld.r1055.inkWash';
+const REV='R1055-ink-wash-6',KEY='storyworld.r1055.inkWash';
 const MODES=Object.freeze(['off','east','all']),ZONES=Object.freeze(['last302','last303']);
 // 화풍(사용자 2026-11-15 12:36Z "눈조금덜아프고 퀄리티높아보이게 여러 유명화풍참고"): 낱알 그레인·끊기는 농담 단계·거친 먹선을 없애고 대비를 눌렀다.
 //  값은 '먹·중간·종이 3점 농담 + 원래 색 조금' 으로만 다르다(이름은 참고한 화풍의 느낌일 뿐, 특정 그림을 베끼지 않는다).
@@ -87,6 +88,8 @@ const CALL='\n#define r1055Ink(c) r1055Wash(c)\ngl_FragColor.rgb=r1055Ink(gl_Fra
 // 지역 빛깔(R1740): 꾸민 지역이 고른 옅은 물감 한 겹. 먹빛 계산이 끝난 뒤에 곱해야 색이 남는다(앞에 곱하면 먹빛이 회갈색으로 되돌린다). 표에 없는 지역은 1.
 const HUE1=Object.freeze([1,1,1]);
 function hue(){let h=null;try{h=window.__STORYWORLD_STORY_SET_R1740__?.hue?.();}catch(e){fail(e);}return Array.isArray(h)&&h.length===3?h.map(v=>clamp(num(v,1),.5,1.7)):HUE1;}
+const PAINTED=.4;
+function strength(r){try{const S=window.__STORYWORLD_STORY_SET_R1740__;if(r&&S?.specOf?.(r)&&S.data?.look?.[S.keyOf(r)])return PAINTED;}catch(_){}return 1;}
 let U=null;
 const vec=(T,n,a)=>{const C=n===2?T?.Vector2:n===3?T?.Vector3:T?.Vector4;if(C)return new C(...a);const o={x:a[0],y:a[1],z:a[2],w:a[3],set(...v){this.x=v[0];this.y=v[1];this.z=v[2];this.w=v[3];return this;}};return o;};
 function uniforms(T){if(U)return U;const u=uniformsFor(prefs.style);
@@ -128,7 +131,7 @@ let scanSig=NaN,nextScan=0,K=0,lastT=0;
 // R1713: 그 장면에 새로 붙은 덩어리(벽 장식·바깥 판)를 그리기 직전에 마저 칠한다. 다음 장면까지 미루면 수묵 없는 셰이더를 한 번 만들고 버린다.
 function patchNow(r){if(disposed||!(K>0)||!r?.T||!r.scene)return false;const ss=sceneSig(r);if(ss===scanSig)return false;scanSig=ss;stats.scans++;patchScene(r);return true;}
 function update(r,frame){const zone=typeof room!=='undefined'&&room?room.id:null,lv=level(stepNow()),want=lv!=='off'&&wants(zone,frame?.layer),u=uniforms(r.T),t=performance.now();
- const dt=clamp(num((t-lastT)/1000,0),0,.25);lastT=t;K=clamp(num(K+((want?1:0)-K)*clamp(dt*4,0,1)),0,1);if(!want&&K<.004)K=0;
+ const dt=clamp(num((t-lastT)/1000,0),0,.25);lastT=t;const goal=!want?0:lv==='full'?strength(room):1;K=clamp(num(K+(goal-K)*clamp(dt*4,0,1)),0,1);if(!want&&K<.004)K=0;
  u.r1055K.value=K;if(K<=0)return;stats.onFrames++;
  u.r1055Lv.value=lv==='full'?1:0;u.r1055SH.value.set(...hue());
  const cv=r.renderer?.domElement,w=num(cv?.width,1280),h=num(cv?.height,720);u.r1055Res.value.set(clamp(w,1,16384),clamp(h,1,16384));
@@ -152,7 +155,7 @@ function settingsRow(){try{/* R1022 와 같은 자리: 설정 창 맨 위 '전�
    const txt=document.createElement('span');txt.textContent=' 맵 수묵화풍 ';
    const sel=document.createElement('select');sel.id='inkSelR1055';sel.title='화풍';
    for(const k of STYLE_IDS){const o=document.createElement('option');o.value=k;o.textContent=STYLES[k].label;sel.appendChild(o);}
-   const note=document.createElement('p');note.className='small muted';note.textContent='맵(바닥·벽)을 수묵화풍으로 그립니다. 이펙트·UI 는 그대로입니다. 성능 1·2단계에서는 쉬어 갑니다.';
+   const note=document.createElement('p');note.className='small muted';note.textContent='맵(바닥·벽)을 수묵화풍으로 그립니다. 새로 칠한 맵은 원래 색이 보이게 옅게 얹습니다. 이펙트·UI 는 그대로입니다. 성능 1·2단계에서는 쉬어 갑니다.';
    box.onchange=()=>{set({mode:box.checked?'all':'off'});};sel.onchange=()=>{set({style:sel.value});sel.value=prefs.style;};
    lab.appendChild(box);lab.appendChild(txt);row.appendChild(lab);row.appendChild(sel);row.appendChild(note);row.r1055Check=box;row.r1055Select=sel;host.appendChild(row);stats.settingsRows=(stats.settingsRows||0)+1;}
   if(row.r1055Check)row.r1055Check.checked=prefs.mode!=='off';if(row.r1055Select)row.r1055Select.value=prefs.style;}catch(e){fail(e);}}
@@ -160,6 +163,6 @@ function settingsLater(){settingsRow();try{queueMicrotask(settingsRow);}catch(_)
 try{if(typeof showSettings==='function'){const base=showSettings;showSettings=function(...a){const r=base.apply(this,a);try{settingsLater();}catch(e){fail(e);}return r;};}}catch(e){fail(e);}
 
 function dispose(){disposed=true;try{clearInterval(timer);}catch(_){}try{if(U)U.r1055K.value=0;}catch(_){}K=0;}
-window.__STORYWORLD_INK_WASH_R1055__=Object.freeze({revision:REV,storageKey:KEY,modes:MODES,zones:ZONES,styles:STYLES,GLSL,uniformsFor,prefs:()=>({...prefs}),defaultStyle:DEF_STYLE,set,wants,level,tone,hue,inject,patchNow,settingsRow,
+window.__STORYWORLD_INK_WASH_R1055__=Object.freeze({revision:REV,storageKey:KEY,modes:MODES,zones:ZONES,styles:STYLES,GLSL,uniformsFor,prefs:()=>({...prefs}),defaultStyle:DEF_STYLE,set,wants,level,tone,hue,strength,inject,patchNow,settingsRow,
  inspect:()=>({revision:REV,prefs:{...prefs},k:K,level:U?(U.r1055Lv.value>.5?'full':'paper'):null,stats:{...stats},lastError}),dispose});
 })();
