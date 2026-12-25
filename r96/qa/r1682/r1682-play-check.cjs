@@ -5,6 +5,7 @@ const checks=[],ok=(n,p,d)=>{checks.push({n,p:!!p});console.log((p?'PASS ':'FAIL
  ok('R1340 의 고르기를 감쌌다',run('window.__STORYWORLD_MELEE_HITFX_R1340__.r1682===true'));
  await g.settle();h.context.__log=[];run('(()=>{const X=window.__STORYWORLD_PIXELFX_R163__;window.__STORYWORLD_PIXELFX_R163__={...X,play(n,x,y,o){__log.push([n,x,y,o&&o.k,o&&o.alpha,!!(o&&o.tint)]);return X.play(n,x,y,o);}};})()');
  /* 777 영웅은 다가온 적을 끝없이 밀어내 적이 칠 틈이 없다 → 보는 동안 영웅의 타격만 멈춘다 */h.context.__mute=true;run('(()=>{const b=hitEnemy;hitEnemy=function(e,a,...r){return __mute?false:b.call(this,e,a,...r);};})()');
+ /* 땅을 치지 않는 적(사냥개 등)이 그 12초 안에 달려와 물면 R1684 의 제 조각이 따로 남아 섞인다 → 보는 동안 땅을 치지 않는 적의 타격도 멈춘다 */run('(()=>{const b=hurt;hurt=function(n,e,...r){return __mute&&e&&window.__STORYWORLD_MELEE_HITFX_R1340__.classify(e)!=="ground"?false:b.call(this,n,e,...r);};})()');
  // ① 땅을 치는 적이 진짜로 칠 때 그 바닥이 튄다
  for(const [z,m] of [['dist02','mud'],['dist05','ash'],['ep1b09','snow'],['ep1b02','wood'],['ep1b04','clay'],['u201','metal'],['kair04','sand'],['ep1b08','stone']]){await go(z);await step(1.2);const mat=A().matOf();h.context.__log.length=0;const got=new Map(),burst=[];
   const L=run("room.enemies.filter(e=>e.hp>0&&!e.boss&&window.__STORYWORLD_MELEE_HITFX_R1340__.classify(e)==='ground'&&(!e.r1231||e.r1231.phase==='melee'))");/* 같은 종류라도 R1214b 가 '쏘는 역할'로 정한 적은 물러나 쏘므로 뺀다 */let e=null;const en=run('room.exploration.entry');
