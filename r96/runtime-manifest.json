@@ -35114,13 +35114,13 @@
     },
     {
       "path": "assets/r1600/ego-3d.glb",
-      "bytes": 1496192,
-      "sha256": "5feba932cdc8b9d8edc6cd15671555e1c410e63df66d4b1c52d804d08258a5dd"
+      "bytes": 1522280,
+      "sha256": "49e49c45207e4146a8332777935620d2b590322fb64fab7d19fcdf92a8fc51e9"
     },
     {
       "path": "assets/r1600/ego-motion.bin",
       "bytes": 271956,
-      "sha256": "f857f09ca95d3e11b98af8ed66e8818136768b4e9428a0c7d66a70132f4ab407"
+      "sha256": "50b22e40ce3ff93f73dced92dcc2a7ef0d4669ed6b1002d99806366f6ee4fce2"
     },
     {
       "path": "assets/r1600/gunner-3d.glb",
@@ -35179,8 +35179,8 @@
     },
     {
       "path": "assets/r1600/persona-3d.glb",
-      "bytes": 1135720,
-      "sha256": "1758e903860322d80306749f7b208842a4e4e254eba00b842ae16d5c04e67049"
+      "bytes": 1083056,
+      "sha256": "fa38e4e2c8bec53a21d64eb78c10c6a6034d258a6a36c504ca3721a8d8795160"
     },
     {
       "path": "assets/r1600/persona-motion.bin",
@@ -94909,8 +94909,8 @@
     },
     {
       "path": "hero-look-r1600.js",
-      "bytes": 66445,
-      "sha256": "7b7dd3cdc12c8fdf88ae0e0ad73c37c2947bd4d30b0600c6b73e6e7161df4cc0"
+      "bytes": 67038,
+      "sha256": "4941d57961ef9f95d5c8385c52fa92a4d6735a6aa2182e36a1ab92fcb9fe16d2"
     },
     {
       "path": "hero-motion-r1600.js",
@@ -94944,8 +94944,8 @@
     },
     {
       "path": "hero-rig-r1600.js",
-      "bytes": 123995,
-      "sha256": "8d951adec2867db469517efda78c1f6ad56aeaaf169b5ca3a948dda8b6f2fb14"
+      "bytes": 126535,
+      "sha256": "abbe0d9ce0c92aa14ea33bfa8ee1ca4a836a36234f237c3f32b33419fcf3b4fa"
     },
     {
       "path": "hero-row-r1106.js",
@@ -97554,7 +97554,7 @@
     }
   ],
   "fileCount": 19510,
-  "totalBytes": 2696040840,
+  "totalBytes": 2696017397,
   "webHTMLSha256": "ae0c53017bec5586328e3dc200c3eb2cb539bc25ddc758189332e461ae066da2",
   "largest": [
     {
