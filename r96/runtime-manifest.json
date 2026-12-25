@@ -34999,8 +34999,8 @@
     },
     {
       "path": "assets/r1590/last303-bulmyeongwi.glb",
-      "bytes": 1154908,
-      "sha256": "71f18f16d6a2fa500c90cb886c790fe88f7a333264f1084f4d14b3b52b79f637"
+      "bytes": 1136576,
+      "sha256": "4ad15ea227090b2465adb34e7d9a043a3cd0f0245e9440e2a5fac26ee4d4e09e"
     },
     {
       "path": "assets/r1590/last305-goblin-chieftain.glb",
@@ -97134,7 +97134,7 @@
     }
   ],
   "fileCount": 19426,
-  "totalBytes": 2682706775,
+  "totalBytes": 2682688443,
   "webHTMLSha256": "3b3d3c6575c62f92d0aebe5cdbd636efa785e96757dc18461448b411bffc47af",
   "largest": [
     {
