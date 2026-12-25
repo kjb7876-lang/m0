@@ -1507,6 +1507,13 @@ jobs:
           node r96/qa/r1609/r1609-zero-frame-check.cjs
           # R1610 how every hero moves from one motion into the next (feet that stay put, arms and legs that do not snap, seeded random play)
           node r96/qa/r1610/r1610-cpu-check.cjs
+          node r96/qa/r1615/r1615-planted-feet-cpu-check.cjs
+          node r96/qa/r1615/r1615-upper-same-cpu-check.cjs
+          node r96/qa/r1616/r1616-left-hand-cpu-check.cjs
+          node r96/qa/r2570/r2570-bold-moves-cpu-check.cjs
+          # R1617 the giant ink figure that rises behind a hero during R: only on R, behind heroes and mobs, within the opacity setting, light on weak devices
+          node r96/qa/r1617/r1617-shade-cpu-check.cjs
+          node r96/qa/r1618/r1618-ink-band-cpu-check.cjs
           node r96/qa/r1610/r1610-same-bones-cpu-check.cjs
           # R1611 every 3D hero kneels, falls forward and stays lying: nothing under the ground, weapon at hand, cloth and long hair asleep, a soft shade on the floor
           echo gunner seoha neon michaela lauren hunter persona slayer ego | tr ' ' '\n' | xargs -P 4 -I{} node r96/qa/r1611/r1611-cpu-check.cjs {}
@@ -1516,6 +1523,17 @@ jobs:
           node r96/qa/r1612/r1612-ego-sword-cpu-check.cjs
           node r96/qa/r1612/r1612-gunner-lie-cpu-check.cjs
           node r96/qa/r1613/r1613-weight-cpu-check.cjs
+          # R1614 ten heroes side by side: ink cross behind the body, soul flame by the shoulder, seoha's halo turned to the camera, spear light on the real tip, persona's front flaps and strap
+          HWANDO_BODY=r1583 node r96/qa/r1614/r1614-hwando-w-cpu-check.cjs
+          HWANDO_BODY=r1583 node r96/qa/r1614/r1614-soul-cpu-check.cjs
+          node r96/qa/r1614/r1614-halo-cpu-check.cjs
+          node r96/qa/r1614/r1614-spear-tip-cpu-check.cjs
+          node r96/qa/r1614/r1614-flap-settle-cpu-check.cjs
+          node r96/qa/r1614/r1614-persona-strap-cpu-check.cjs
+          # R1614 also: the greatsword steers clear of the face while running, the seven-cut windup keeps the blade off the belly, the ink moon's dry-brush rim and its gradual return after leaving a body
+          node r96/qa/r1614/r1614-blade-face-cpu-check.cjs
+          HWANDO_BODY=r1583 node r96/qa/r1614/r1614-wind-cpu-check.cjs
+          node r96/qa/r1614/r1614-moon-cpu-check.cjs
           node r96/qa/r1607/r1607-body-pick-cpu-check.cjs
           node r96/qa/r1607/r1607-hand-light-cpu-check.cjs
           node r96/qa/r1607/r1607-front-cape-cpu-check.cjs

@@ -1,0 +1,22 @@
+FAIL 배포 검사 목록에 있음
+ok   시트가 있고 128×160 칸 열여섯(60KB 안) [[1024,320],29706]
+ok   칸 가장자리 세 줄은 비어 있음(옆 칸이 번지지 않게) 1
+ok   모든 칸이 가늘고 긴 불꽃 하나 [덮는 넓이 작은·큰, 폭 작은·큰] [0.18,0.21,0.37,0.4]
+ok   꼬리 끝은 오르내리고 불꽃 머리는 제자리 [꼬리 끝 낮은·높은, 발치 낮은·높은] [0.84,0.93,0.08,0.13]
+ok   칸마다 달라지되 뛰지 않고, 마지막 칸에서 첫 칸으로도 이어짐 [가장 작은·큰 변화, 되돌이] [0.021,0.043,0.03]
+ok   머리 속은 희게 뜨겁고 둘레에는 먹 테 [가장 낮은 뜨거움, 먹 넓이 작은·큰] [0.99,0.05,0.07]
+FAIL 열 영웅: 시트를 받기 전에는 예전 점, 받으면 불꽃 시트. R1302 가 적은 자리·색·여섯 점·깊이 검사는 그대로 [어긋난 영웅: 받기 전, 시트, 자리·색, 고유색, 그리는 수, 깊이, 먹 덧칠 뺌] [["ego",true,false,true,true,true,true,false],["persona",true,false,true,true,true,true,false],["slayer",true,false,true,true,true,true,false],["seoha",true,false,true,true,true,true,false],["neon",true,false,true,true,true,true,false],["michaela",true,false,true,true,true,true,false],["lauren",true,false,true,true,true,true,false],["hunter",true,false,true,true,true,true,false],["gunner",true,false,true,true,true,true,false],["hwando",true,false,true,true,true,true,false]]
+FAIL 시트가 없으면 한 번만 부탁하고 기다림 0
+FAIL 꼬리가 가던 쪽의 반대로 눕고, 멈추면 넘쳤다가 .9초 안에 선다 [설 때 흔들림, 오른쪽 달리기, 멈춘 뒤 넘침, .9초 뒤, 왼쪽(몸 쪽이라 덜 눕는다), 위, 아래, 위·아래 때 길이 배, 머리 뒤처짐 m 오른쪽·왼쪽] [["ego","시트가 안 입혀짐"],["persona","시트가 안 입혀짐"],["slayer","시트가 안 입혀짐"],["seoha","시트가 안 입혀짐"],["neon","시트가 안 입혀짐"],["michaela","시트가 안 입혀짐"],["lauren","시트가 안 입혀짐"],["hunter","시트가 안 입혀짐"],["gunner","시트가 안 입혀짐"],["hwando","시트가 안 입혀짐"]]
+FAIL 초당 20·30·60·144장면에서 눕는 각이 같음(도) [null,null,null,null]
+FAIL 여덟 방향으로 달리고 멈춰도 얼굴을 덮지 않음 [덮은 영웅·장면·거리] / 가장 가까운 거리 m [["ego",-1,9],["persona",-1,9],["slayer",-1,9],["seoha",-1,9],["neon",-1,9],["michaela",-1,9],["lauren",-1,9],["hunter",-1,9],["gunner",-1,9],["hwando",-1,9]]
+FAIL 시전하면 불꽃이 커지고 더 빨리 일렁인다 [쉴 때 높이 m, 시전 때 배, 1초에 넘기는 칸 쉴 때·시전 때] [null,0,0,0]
+FAIL 칸을 건너뛰지 않고 차례대로 되풀이 ""
+FAIL 시간이 안 흘렀으면 몇 번을 그려도 그대로 null
+FAIL 시간이 되감기거나(방을 옮김) 화면을 오래 껐다 켜도 곧은 불꽃에서 다시 시작 [null,null]
+FAIL 점멸로 3.8칸을 뛰어도 꼬리는 한도 안에서만 젖히고 곧 선다 [가장 누운 각, 머리 뒤처짐 m, .5초 뒤] [0,0,null]
+FAIL 몸 크기가 달라도 같은 비율 [높이, 눕는 각, 뒤처짐] [[null],[null],[null]]
+FAIL 카메라가 어느 쪽에서 보든(영화 카메라) 그 화면에서 가던 쪽의 반대로 눕는다 [null,null,null]
+FAIL 카메라를 못 읽어도 오류·깨진 숫자 없음 null
+ok   빛이 아직 한 번도 적히지 않았으면 손대지 않음 null
+실패 14/21
