@@ -75,7 +75,7 @@ def r3():
     # 성벽 조각이 남은 앞방: 걷힌 장막 뒤 빈 의자 둘
     p=wall_(S,z,'drapery',(12.4,5),'n');light(z,p[0],p[1]+1.6,3.2,.38,BONE);ob(z,'oldchair_n',11.2,7.5);ob(z,'oldchair_n',13.6,7.5);None
     # 그림 벽
-    p=wall_(H,z,'goldpaint',(45.6,3),'n',hang=.0);light(z,p[0],p[1]+1.8,4.2,.50,WARM);mat_(z,'rb_framedrip',p[0],p[1]+1.9,4.2,3.0,raw=1,color=0xc8bcb4);mat_(z,'rb_unpainted2',44.6,12.0,6.4,5.0,raw=1,color=0xa8a298);ob(z,'paintcan',49.4,5.2,pad=-.10);ob(z,'stepladder_w',40.6,5.4);ob(z,'paintcan',41.6,12.4,pad=-.10);S.wall('rb_radiator',(39,8.6),'w',maxd=2.6)
+    p=wall_(H,z,'goldpaint',(45.6,3),'n',hang=.0);light(z,p[0],p[1]+1.8,4.2,.50,WARM);mat_(z,'rb_framedrip',p[0],p[1]+1.9,4.2,3.0,raw=1,color=0xc8bcb4);mat_(z,'rb_unpainted2',44.6,12.0,6.4,5.0,raw=1,color=0xa8a298);ob(z,'paintcan',49.4,5.2,pad=-.10);ob(z,'stepladder_w',40.6,5.7);ob(z,'paintcan',41.6,12.4,pad=-.10);S.wall('rb_radiator',(39,8.6),'w',maxd=2.6)
     # 구급함 거치대의 방
     ob(z,'cradlemed_w',22.6,31.4);light(z,23.2,31.6,2.8,.40,COLD);ob(z,'paintcan',34.4,28.6,pad=-.10);mat_(z,'rb_unpainted2',30.4,33.0,6.4,5.0,flip=1,raw=1,color=0xa8a298);mat_(z,'rb_wetfeet',16.4,21.6,6.4,1.3);mat_(z,'rb_wetfeet',38.6,21.2,6.4,1.3);S.wall('rb_pipes',(21,28.6),'w',maxd=2);S.wall('rb_radiator',(21,34.2),'w',maxd=2);S.wall('rb_radiator',(34.6,27),'n',maxd=1.8)
     # 모퉁이의 눈 쌓인 잔
@@ -163,6 +163,7 @@ def rG():
     for k,c,d in((0,19.4,7.0),(1,27.4,6.5),(2,34.0,7.4),(0,41.0,6.7),(1,49.6,7.2)): ob(z,'wallfrag%d_w'%k,*P(c,d),pad=-.02)
     for k,c,d in((1,21.2,-7.2),(2,28.0,-6.8),(0,36.0,-7.4),(1,42.6,-6.8),(2,50.4,-7.2)): ob(z,'shopfrag%d_n'%k,*P(c,d),pad=-.02)
     for a,c,d in(('gaslamp',24.4,-5.4),('gaslamp',39.2,-5.4),('gaslamp',54.6,-5.0),('bellcart',30.6,5.6),('bellcart',52.8,6.0),('deskbell_w',45.4,4.8),('snowbank0',14.4,-7.0),('snowbank1',32.0,-3.9),('snowbank0',46.4,-3.9),('snowbank1',38.2,4.5),('snowbank0',14.0,6.6),('snowbank1',56.6,7.2)): ob(z,a,*P(c,d),pad=-.08)
+    for i,(c,d) in enumerate(((14.4,-7.0),(32.0,-3.9),(46.4,-3.9),(38.2,4.5),(14.0,6.6),(56.6,7.2))): x,y=P(c,d);mat_(z,'rb_snowpatch',x+.05,y+.10,4.2,3.4,**({'flip':1} if i%2 else {}))   # 눈더미 둘레로 흩어진 눈가루
     for c in(24.4,39.2): x,y=P(c,-5.4);light(z,x+.1,y+.3,3.6,.40,WARM)
     x,y=P(54.6,-5.0);light(z,x+.1,y+.3,3.4,.38,WARM)
     for c,d in((19.4,7.0),(41.0,6.7)): x,y=P(c,d);light(z,x+1.0,y,3.2,.36,GOLD)

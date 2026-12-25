@@ -19,10 +19,6 @@ def snowbar(w,d,h,at,seed=0):
     x,y,z=at;r=np.random.RandomState(seed+31);p=r.uniform(0,6,6);R=min(h*.62,d*.45)
     def f(q): X,Y,Z=q[:,0]-x,q[:,1]-y,q[:,2]-z;a=np.abs(X)-w/2+R+.035*np.sin(Y*13+p[0])+.02*np.sin(Y*31+p[1]);c=np.abs(Y)-d/2+R+.035*np.sin(X*11+p[2])+.02*np.sin(X*27+p[3]);H=h*(.92+.22*np.sin(X*5+p[4])+.12*np.sin(X*13+Y*9+p[5]));t=np.maximum(Z-H+R,-Z-R*.35);m=np.stack([a,c,t],1);return(np.linalg.norm(np.maximum(m,0),axis=1)+np.minimum(m.max(1),0)-R)*.8
     return solid(F(f),(x-w/2-.08,y-d/2-.08,z-h*.4),(x+w/2+.08,y+d/2+.08,z+h*1.5),max(.013,min(w,d)/28),SNW(),'sbar',2)
-def crumbs(P,seed=0,z=0,lo=.018,hi=.06):
-    """가장자리에 흩어진 눈가루 덩이"""
-    r=np.random.RandomState(seed)
-    for a,b in P: q=r.uniform(lo,hi);o=ell((a,b,z+q*.35),(q*r.uniform(1.0,1.7),q,q*.55));solid(o,(a-q*1.6,b-q*1.2,z-.01),(a+q*1.6,b+q*1.2,z+q*1.4),max(.007,q/5),SNW(),'cr',1)
 def both(n,f,s=1,**kw): J[n+'_n']=(lambda:move(grp(f),(0,0,0),0,s),dict(kw));J[n+'_w']=(lambda:move(grp(f),(0,0,0),-90,s),dict(kw))
 def four(n,f,s=1,**kw): both(n,f,s,**kw);J[n+'_s']=(lambda:move(grp(f),(0,0,0),180,s),dict(kw));J[n+'_e']=(lambda:move(grp(f),(0,0,0),90,s),dict(kw))
 def one(n,f,rot=-45,s=1,**kw): J[n]=(lambda:move(grp(f),(0,0,0),rot,s),dict(kw))
@@ -210,11 +206,10 @@ def gaslamp():
     """경성 골목의 가스등: 네모 유리 등, 꼭대기에 눈"""
     i=IRN();lathe([(.0,.0),(.20,.0),(.20,.10),(.10,.18),(.075,.60),(.045,.70),(.038,2.24),(.07,2.30),(.0,2.30)],(0,0,0),i,18);tube([(-.24,0,2.02),(.24,0,2.02)],.016,i,7);prism([(-.11,.0),(.11,.0),(.17,.40),(-.17,.40)],.26,(0,0,2.30),mat('gsl',color=(.52,.40,.22),rough=.3,emit=(1,.72,.38,.95)),.006,axis='y');[tube([(sx*.115,sy*.12,2.30),(sx*.18,sy*.14,2.70)],.015,i,6) for sx in(-1,1) for sy in(-1,1)];lathe([(.25,.0),(.20,.05),(.07,.20),(.03,.24),(.0,.30)],(0,0,2.69),i,4,rot=45);solid(ell((0,0,2.83),(.17,.17,.10)),(-.2,-.2,2.74),(.2,.2,2.95),.014,SNW('sn8',(.50,.57,.66)),'sn',2)
 def snowbank(k=0):
-    """골목에 쓸어 모은 눈더미: 삽으로 퍼 올린 덩이가 겹겹이 쌓였고 둘레에 눈가루가 흩어졌다. 1 은 넉가래가 꽂혔다"""
+    """골목에 쓸어 모은 눈더미: 삽으로 퍼 올린 덩이가 겹겹이 쌓였다(둘레의 눈가루는 바닥 그림 rb_snowpatch). 1 은 넉가래가 꽂혔다"""
     r=np.random.RandomState(k+3);f=ell((.05,-.05,.0),(.80,.44,.47)).u(ell((-.55,.08,.0),(.52,.38,.36)),.10).u(ell((.55,-.02,.0),(.50,.36,.29)),.10).u(ell((.02,.22,.0),(1.12,.42,.11)),.06)
     for _ in range(15): a=r.uniform(0,6.283);q=r.uniform(.35,.92);z=r.uniform(.07,.15);f=f.u(ell((.95*q*math.cos(a),.02+.46*q*math.sin(a),.40*(1-q)**.8+.02),(z*1.35,z,z*.8)),.035)
     f=f.disp(lambda p:.022*np.sin(p[:,0]*9+k)*np.sin(p[:,1]*11+p[:,2]*6)+.011*np.sin(p[:,0]*25+k)*np.sin(p[:,2]*23+p[:,1]*17)).cut(F(lambda p:-p[:,2]) if 0 else F(lambda p:p[:,2]));solid(f,(-1.30,-.70,-.01),(1.30,.80,.75),.021,SNW(),'sb',1)
-    crumbs([((1.16+r.uniform(0,.20))*math.cos(a),.10+(.56+r.uniform(0,.20))*math.sin(a)) for a in r.uniform(-1.2,3.9,17)],k+5,0,.020,.045)
     if k: w=PLK(0);tube([(.34,.06,.22),(.46,.14,1.42)],.024,w,8);box(.44,.04,.36,(.32,.05,.10),w,.01,tilt=(5,5))
 def deskbell():
     """골목에 놓인 호텔 접수대: 종과 열쇠함, 눈이 쌓였다"""
