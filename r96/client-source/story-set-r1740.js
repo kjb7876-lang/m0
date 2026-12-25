@@ -11,7 +11,7 @@
 (()=>{'use strict';
 if(window.__STORYWORLD_STORY_SET_R1740__)return;
 const REV='R1740-story-set-1',KEY='storyworld.r1740.set';
-const D={atlas:{},art:{},look:{},zone:{},device:{}};
+const D={atlas:{},art:{},look:{},zone:{},device:{},seat:{}/* R1746 앞벽에 가리던 물건의 새 자리 */};
 function merge(k){for(const n of Object.keys(D))Object.assign(D[n],k?.[n]);}
 for(const k of window.__STORYWORLD_STORY_SET_PACKS_R1740__||[])merge(k);
 let prefs={on:true};try{prefs={...prefs,...JSON.parse(localStorage.getItem(KEY)||'{}')};}catch(_){}
@@ -36,10 +36,13 @@ function row(id,art,gx,gy,o={},phase=0){const a=D.art[art];if(!a)return null;con
   frame:{path:at[0],assetFrame:{sourceRect:[a[1],a[2],a[3],a[4]],pivot:[a[5],a[4]],visibleHeight:a[4]}},left:(fl?a[3]-a[5]:a[5])/k,right:(fl?a[5]:a[3]-a[5])/k,base:(a[4]-a[6])/k,solid:false,visible:true,autoTargetEligible6:false,r80PresentationOnly:true};}
 function rowsOf(r){const z=specOf(r);if(!z)return null;const L=r.exploration;let m=memo.get(L);if(m)return m;
  const key=keyOf(r),boxes=(z.solid||[]).map(b=>b.slice()),lamp=(x,y,t,c)=>({x,y,item:'r1740-'+t,color:c,ceiling438:true,role:'set'}),lamps=(z.lights||[]).map(l=>lamp(...l));
- const rows=(z.props||[]).map((q,i)=>{const o=q[3]||{},p=row('r1740:'+key+':'+i,q[0],q[1],q[2],o,(i*.37)%1);if(!p)return null;
+ const FIT=L.bossRoomR1741===key?window.__STORYWORLD_BOSS_ROOMS_R1741__:null,list=[...(z.props||[]),...(FIT?.EXTRA[key]||[])];
+ const seat=prefs.seats===false?null:D.seat[key]||null;if(seat)for(const i in seat)if(list[i]){const q=list[i],t=seat[i];if(t)list[i]=[q[0],t[0],t[1],t.length>2?{...(q[3]||{}),flip:t[2]}:q[3]];else{const g=D.art[q[0]]?.[10],o=q[3]||{};if(g&&!o.dark)lamps.push(lamp(q[1]+(o.flip?g[1]:g[0]),q[2]+(o.flip?g[0]:g[1]),g[2],o.l?g[3].map(v=>v*o.l):g[3]));}}/* R1746: 벽 뒤에 묻힌 물건은 보이는 뒷벽으로 옮기거나 뺀다(등불의 빛은 남긴다) */
+ const rows=list.map((q,i)=>seat&&seat[i]===0?null:row('r1740:'+key+':'+i,q[0],q[1],q[2],q[3]||{},(i*.37)%1)).filter(Boolean);if(FIT)for(const p of rows)if(Number(p.id.split(':').pop())>=(z.props||[]).length)p.fixed=true;const moves=FIT?.seats(L,rows);/* R1741 보스방 벽선이 바뀐 만큼 물건을 새 벽에 다시 붙인다 */
+ for(const p of rows){const o=list[Number(p.id.split(':').pop())][3]||{};
   if(p.src[8]&&!o.free&&!o.up)for(const f of p.foot)boxes.push([p.gx+f[0],p.gy+f[1],p.gx+f[2],p.gy+f[3]]);
-  if(p.src[10]&&!o.dark){const[dx,dy,t,c]=p.src[10];lamps.push(lamp(p.gx+(p.flip?dy:dx),p.gy+(p.flip?dx:dy),t,c));}return p;}).filter(Boolean);
- m={z,key,rows,boxes,lamps,near:nearOf(boxes),skins:new Map()};memo.set(L,m);stats.rooms++;return m;}
+  if(p.src[10]&&!o.dark){const[dx,dy,t,c]=p.src[10];lamps.push(lamp(p.gx+(p.flip?dy:dx),p.gy+(p.flip?dx:dy),t,o.l?c.map(v=>v*o.l):c));}}
+ m={z,floor:FIT?list=>FIT.dress(L,{decal:list,line:z.line},moves):null/* 바닥 그림을 새 벽선에 맞춘다 */,key,rows,boxes,lamps,near:nearOf(boxes),skins:new Map()};memo.set(L,m);stats.rooms++;return m;}
 //  단서 자리의 일반 작업대 그림 → 그 장면의 물건(자료 skin: 단서 차례대로). 읽기·표시·자리는 원래 소품 그대로다.
 //   swap: 이정표처럼 자리는 살리고 그림만 이 장면의 물건으로 바꾼다({종류: [그림, 놓기 설정]} — 종류는 samongR103 이름 또는 id 앞머리).
 function skinOf(p,m){const sw=m.z.swap,kind=p.samongR103,clue=p.r115Clue&&m.z.skin,mark=p.r115Stmt!=null&&m.z.mark;if(p.r162Frag||!clue&&!mark&&!(sw&&(kind in sw)))return p;let q=m.skins.get(p.id);
@@ -138,14 +141,14 @@ function cutOut(list,cells){if(!cells?.length)return list;const out=[];for(const
   for(const c of cells){const[x,y]=c,n=[];for(const q of R){const[a,b,e,f]=q,l=Math.max(a,x),t=Math.max(b,y),r=Math.min(e,x+1),w=Math.min(f,y+1);if(l>=r||t>=w){n.push(q);continue;}hit=1;if(b<t)n.push([a,b,e,t]);if(w<f)n.push([a,w,e,f]);if(a<l)n.push([a,t,l,w]);if(r<e)n.push([r,t,e,w]);}R=n;}
   if(!hit)out.push(d);else for(const q of R)out.push([d[0],...q,o.win||o.grid?o:{...o,win:d.slice(1,5)}]);}return out;}
 const decalsOf=r=>{const m=r&&rowsOf(r);return m?cutOut(m.z.decal||[],r.exploration.teethR1740):null;};
-function flat(r,m,decals=m.z.decal){const T=r.T,G=new T.Group();G.name='r1740-floor';G.userData.r1740=true;const own=o=>{r.spatialResources?.add(o);return o;};
+function flat(r,m,decals=m.z.decal){const fit=m.floor?.(decals)||{decal:decals,line:m.z.line};const T=r.T,G=new T.Group();G.name='r1740-floor';G.userData.r1740=true;const own=o=>{r.spatialResources?.add(o);return o;};
  const add=(g,mat,y,order,name)=>{try{if(r.sightState24)window.StoryPhase1?.attachSight24?.(mat,r.sightState24);}catch(_){}const me=new T.Mesh(own(g),own(mat));me.name=name;me.position.y=y;me.layers.set(2);me.renderOrder=order;me.userData.presentationOnly=true;me.userData.r1740=true;G.add(me);stats.meshes++;return me;};
  const base={transparent:true,depthWrite:false,toneMapped:false,side:T.DoubleSide,polygonOffset:true},sets=new Map();
- for(const d of decals||[]){const o=d[5]||{},k=[d[0],o.color??'',o.a??1,o.z||0,o.glow?1:0,o.raw?1:0,(o.rep||[]).length,o.grid||0,(o.win||[]).join()].join('|');let s=sets.get(k);if(!s)sets.set(k,s={d,o,pos:[],uv:[],idx:[]});const[,x0,y0,x1,y1]=d,[ru,rv]=o.rep||[1,1],W=o.win||(o.grid?[0,0,o.grid,o.grid]:null),U=x=>(x-W[0])/(W[2]-W[0]),V=y=>(o.win?1:0)-(y-W[1])/(W[3]-W[1]),u=W?[[U(x0),V(y0)],[U(x1),V(y0)],[U(x1),V(y1)],[U(x0),V(y1)]]:o.turn?[[0,rv],[0,0],[ru,0],[ru,rv]]:[[0,rv],[ru,rv],[ru,0],[0,0]],n=s.pos.length/3;
+ for(const d of fit.decal||[]){const o=d[5]||{},k=[d[0],o.color??'',o.a??1,o.z||0,o.glow?1:0,o.raw?1:0,(o.rep||[]).length,o.grid||0,(o.win||[]).join()].join('|');let s=sets.get(k);if(!s)sets.set(k,s={d,o,pos:[],uv:[],idx:[]});const[,x0,y0,x1,y1]=d,[ru,rv]=o.rep||[1,1],W=o.win||(o.grid?[0,0,o.grid,o.grid]:null),U=x=>(x-W[0])/(W[2]-W[0]),V=y=>(o.win?1:0)-(y-W[1])/(W[3]-W[1]),u=W?[[U(x0),V(y0)],[U(x1),V(y0)],[U(x1),V(y1)],[U(x0),V(y1)]]:o.turn?[[0,rv],[0,0],[ru,0],[ru,rv]]:[[0,rv],[ru,rv],[ru,0],[0,0]],n=s.pos.length/3;
   s.pos.push(x0,0,y0,x1,0,y0,x1,0,y1,x0,0,y1);s.uv.push(...u.flat());s.idx.push(n,n+2,n+1,n,n+3,n+2);}
  for(const s of sets.values()){const o=s.o,g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(s.pos,3));g.setAttribute('uv',new T.Float32BufferAttribute(s.uv,2));g.setIndex(s.idx);g.computeBoundingSphere();
   /* 빛(창에서 든 햇빛·문틈의 빛)은 더하기로 섞는다 — 이름의 glow 는 등불 빛(R451)·수묵(R1055)이 건너뛰는 표시 */const mat=new T.MeshBasicMaterial({...base,color:new T.Color(o.color??0xffffff),opacity:0,polygonOffsetFactor:-2-(o.z||0),...(o.glow?{blending:T.AdditiveBlending}:{})}),me=add(g,mat,.012+.004*(o.z||0),-24+(o.z||0),o.glow?'r1740-glow':o.raw?'r1740-decal-noglow':'r1740-decal');me.visible=false;const q=pic(s.d[0]),put=im=>{if(r.disposed)return;const t=new T.Texture(im);t.colorSpace=T.SRGBColorSpace;t.generateMipmaps=true;t.minFilter=T.LinearMipmapLinearFilter;if(o.rep||o.grid)t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=Math.min(8,r.renderer?.capabilities?.getMaxAnisotropy?.()||1);t.needsUpdate=true;own(t);mat.map=t;mat.opacity=o.a??1;mat.needsUpdate=true;me.visible=true;};q.ready?put(q.im):q.wait.push(put);}
- if((m.z.line||[]).length)add(strips(T,m.z.line),new T.MeshBasicMaterial({...base,vertexColors:true,polygonOffsetFactor:-8}),.034,-15,'r1740-line');
+ if((fit.line||[]).length)add(strips(T,fit.line),new T.MeshBasicMaterial({...base,vertexColors:true,polygonOffsetFactor:-8}),.034,-15,'r1740-line');
  if((m.z.beam||[]).length)add(strips(T,m.z.beam),new T.MeshBasicMaterial({...base,vertexColors:true,polygonOffsetFactor:-9,blending:T.AdditiveBlending}),.036,-14,'r1740-beam-glow');/* 빛의 길·빛나는 결: 더하기로 섞는다 */
  /* 흐르는 띠 [그림, 색, 폭, 짙기, 점들, 빠르기, 1=덮어 그리기(검은 모래처럼 바닥보다 어두운 것, 없으면 빛으로 더하기), 끝 풀기(칸), 끝 좁히기(칸)] */let turn=0;for(const[path,color,w,a,P,speed=0,solid=0,fade=0,tip=0]of m.z.flow||[]){turn+=.001;/* 뒤에 적은 띠가 위에 온다(길 위로 넘어온 뿌리) */const q=ribbon(w,P,w*2,fade,tip),g=new T.BufferGeometry();if(!q.idx.length)continue;g.setAttribute('position',new T.Float32BufferAttribute(q.pos,3));g.setAttribute('uv',new T.Float32BufferAttribute(q.uv,2));if(q.col)g.setAttribute('color',new T.Float32BufferAttribute(q.col,4));g.setIndex(q.idx);g.computeBoundingSphere();
   const mat=new T.MeshBasicMaterial({...base,color:new T.Color(color),opacity:0,vertexColors:!!q.col,polygonOffsetFactor:-7,...(solid?{}:{blending:T.AdditiveBlending})}),me=add(g,mat,solid?.031:.032,(solid?-18:-17)+turn,solid?'r1740-flow':'r1740-flow-glow'),im=pic(path),put=i=>{if(r.disposed)return;const t=new T.Texture(i);t.colorSpace=T.SRGBColorSpace;t.wrapS=T.RepeatWrapping;t.wrapT=T.ClampToEdgeWrapping;t.generateMipmaps=true;t.minFilter=T.LinearMipmapLinearFilter;t.anisotropy=Math.min(8,r.renderer?.capabilities?.getMaxAnisotropy?.()||1);t.needsUpdate=true;own(t);mat.map=t;mat.opacity=a;mat.needsUpdate=true;me.visible=true;me.userData.r1740Flow=speed;};me.visible=false;im.ready?put(im.im):im.wait.push(put);}
@@ -233,7 +236,7 @@ const device=id=>{const d=prefs.on?D.device[id]:null;return d?{...d}:null;};
 //  맘몬의 금고(ep1b06): 이 지역의 새 그림이 있으면 옛 축소판 덧칠(mammon-miniature-pilot, 벽·바닥 색과 액자)은 쉰다. 끄면 예전 그대로 돌아온다.
 function pilot(){try{window.__STORYWORLD_MAMMON_MINIATURE_PILOT__?.set?.(!(prefs.on&&D.zone.ep1b06));}catch(e){fail(e);}}
 pilot();
-function set(o){if(o&&typeof o.on==='boolean')prefs.on=o.on;pilot();try{localStorage.setItem(KEY,JSON.stringify(prefs));}catch(_){}return{...prefs};}
+function set(o){if(o&&typeof o.on==='boolean')prefs.on=o.on;if(o&&typeof o.seats==='boolean'&&o.seats!==(prefs.seats!==false)){prefs.seats=o.seats;memo=new WeakMap();}pilot();try{localStorage.setItem(KEY,JSON.stringify(prefs));}catch(_){}return{...prefs};}
 window.__STORYWORLD_STORY_SET_R1740__=Object.freeze({revision:REV,data:D,specOf,rowsOf,hideOf,keyOf,hit,lamps,bare,tone,hue,frame,walls,roofs:ROOFS,apronOf,dusk,cutOut,decalsOf,ribbon,splitAt,splitOn,pic,flowAt,shadeOf:(R,A,soft)=>shade(null,R,A,soft),day,mood,pools,air,device,door,set,prefs:()=>({...prefs}),register:k=>{merge(k);memo=new WeakMap();looks();pilot();},
  inspect:()=>{const r=now(),m=r?rowsOf(r):null;return{revision:REV,prefs:{...prefs},stats:{...stats},lastError,zone:keyOf(r),placed:m?m.rows.length:0,boxes:m?m.boxes.length:0,lamps:m?m.lamps.length:0};}});
 })();

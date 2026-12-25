@@ -95198,6 +95198,11 @@
       "sha256": "0219dd8874997dacf9604554499be9af7191b989b170c75ac349a054e1e90dc7"
     },
     {
+      "path": "boss-rooms-r1741.js",
+      "bytes": 34897,
+      "sha256": "1a99b3702f541f4b3802daf2ccbc935527a88c12ec3284128ea5fb319df73633"
+    },
+    {
       "path": "boss-root-bind-r1383.js",
       "bytes": 8052,
       "sha256": "e6c39a67cd630f5e1d0d8267b3254b54bdf24a3827d23551877428d6ca3d1444"
@@ -97049,8 +97054,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 6619502,
-      "sha256": "16b003d72c90e1ff86f07a1e2e44bb044489c5a8f5a989b205146e12ebe5cec4"
+      "bytes": 6619598,
+      "sha256": "e8a9eb6fe7d561667d2883cf093e99e2ea4a03bfe1fa84d262a046153dba8a11"
     },
     {
       "path": "ink-chars-r1090.js",
@@ -97219,8 +97224,8 @@
     },
     {
       "path": "map-node-r1674.js",
-      "bytes": 28957,
-      "sha256": "d6eb14540a6515c0ffcc7e0a2041d7b503e03fd79e724c42e613cf08b9215a9b"
+      "bytes": 29270,
+      "sha256": "47774ab72f6fa720c73db693efcbd4b21edbdb6e7af9b4aed4d10eba0478cc58"
     },
     {
       "path": "maps-palace-slum-r317.js",
@@ -97874,8 +97879,8 @@
     },
     {
       "path": "passages-r838.js",
-      "bytes": 22449,
-      "sha256": "b7e85ab191c4c8c8adf2d45bbe1f685dc16099c937951ab565b91cfbceec8dfb"
+      "bytes": 22611,
+      "sha256": "ad9b210b64a77582824506ec234d5ac7b784f9e1631b3f723265dfff0f7d1472"
     },
     {
       "path": "passive-cutin-r1033.js",
@@ -98809,8 +98814,8 @@
     },
     {
       "path": "story-maps-r171.js",
-      "bytes": 45528,
-      "sha256": "31e49aeff46ffbb2563e7e8400f9d7a54e1bc252ca508a500f310048af9d3f19"
+      "bytes": 45615,
+      "sha256": "079bf9fc0ea11e1a235fe13525a66dcb58d62ec9eba9ea118db8efdad6af43d3"
     },
     {
       "path": "story-mobs-r208.js",
@@ -98844,13 +98849,13 @@
     },
     {
       "path": "story-set-r1740-p1.js",
-      "bytes": 217594,
-      "sha256": "c16319e7a75ac10d2b3cd51ec9eb8205c9be2a691d672fae7881c6616571b3b7"
+      "bytes": 219572,
+      "sha256": "c8d6ee604777eb2ff31371d4ae15d0ea98742ba2da4fe4b1974b1c65d2e29050"
     },
     {
       "path": "story-set-r1740-p2.js",
-      "bytes": 180897,
-      "sha256": "0861fa3fd1fd857ee131b1d4af8bbe830a01a279dba67ea3eb06da85ecca0dad"
+      "bytes": 180805,
+      "sha256": "a6a25d01366f2bbbaedb94fca35479e902cb9aa8303d8bf712d1ef991d30f43c"
     },
     {
       "path": "story-set-r1740-p2m.js",
@@ -98859,38 +98864,43 @@
     },
     {
       "path": "story-set-r1740-p3.js",
-      "bytes": 91296,
-      "sha256": "801279d5bf192f69704c2a5862efcc75bb840ee67b65e3496a105e0c3044a79b"
+      "bytes": 91304,
+      "sha256": "ef2aec5e4cf9474c7579f43e34590588adf40a7345b48456245f7877126b7136"
     },
     {
       "path": "story-set-r1740-p4.js",
-      "bytes": 92288,
-      "sha256": "df96e0d1e8a5ac65bae2bd8cad17ae005e39e8aa6a614cdbcaec5a6657fb52f6"
+      "bytes": 92950,
+      "sha256": "fed605766c4331a645ea60f4f028fe0ade2a0f21f219184e6550e53bd2a5af56"
     },
     {
       "path": "story-set-r1740-p5.js",
-      "bytes": 188952,
-      "sha256": "2d7d8bbfed696c78df97704675af0fdfa1f133382181200d4d4229d86e69e70b"
+      "bytes": 188912,
+      "sha256": "bc6dcfe085ddea54b600dc1b2dce8e49b313cc08058a21f8b68b20b3a808f9c2"
     },
     {
       "path": "story-set-r1740-p6.js",
-      "bytes": 56440,
-      "sha256": "37aa6809445d99b25a811a72fce54fa07fcc52bb71df442ae0abef0a909f7ae5"
+      "bytes": 56578,
+      "sha256": "add4d0135b745d4392d8e2ca121c02bd3c736e49ac1127b98e34d4844ac4dcd2"
     },
     {
       "path": "story-set-r1740-p7.js",
-      "bytes": 73428,
-      "sha256": "451c88eb7260429ffe13051e305c5c0fe51e06f72c5470349a4542fdec1d9eef"
+      "bytes": 72815,
+      "sha256": "940773033cf9838b47a83ec0454d78d2d453a72240e62b1f6fd835b4493aafad"
     },
     {
       "path": "story-set-r1740-p8.js",
-      "bytes": 133718,
-      "sha256": "797c226fa88e9678dd8e061a10078a03e7c254a4f61102d9566405652f184a5b"
+      "bytes": 133716,
+      "sha256": "d37492e90fa76d03789165d770e45132998c9d29dc093c25a17f6093f7f6b4e2"
+    },
+    {
+      "path": "story-set-r1740-seats.js",
+      "bytes": 4559,
+      "sha256": "d8543b5bf91d750c1760b0365dc74c18d6e0b3edc8b0a6bc57ec637869e4eaeb"
     },
     {
       "path": "story-set-r1740.js",
-      "bytes": 44728,
-      "sha256": "a8beaae7c26adf1fefa73afe26b5bcf052342b0d9c8cdfa607cd6833baa83714"
+      "bytes": 45932,
+      "sha256": "950e0645622354285cec077e94db9b3000b3af6682a4939c525216bda1c5f741"
     },
     {
       "path": "story-tone-r1671.js",
@@ -99383,9 +99393,9 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 19876,
-  "totalBytes": 2755816298,
-  "webHTMLSha256": "16b003d72c90e1ff86f07a1e2e44bb044489c5a8f5a989b205146e12ebe5cec4",
+  "fileCount": 19878,
+  "totalBytes": 2755859655,
+  "webHTMLSha256": "e8a9eb6fe7d561667d2883cf093e99e2ea4a03bfe1fa84d262a046153dba8a11",
   "largest": [
     {
       "path": "index.html",
