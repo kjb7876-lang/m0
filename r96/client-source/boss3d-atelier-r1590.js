@@ -293,14 +293,14 @@ function make(T,scene,anims,X,opt={}){
  /** 이웃 사슬 사이의 제 간격을 지금 쉬는 자리에서 다시 잰다 */
  function ringC(){for(const Q9 of rings){Q9.d=[];const P9=Q9.cs.map(c=>{const o=[],q=v3.copy(c.seg[0].b.position).clone();let a=0;for(const s of c.seg){a+=2*Math.atan2(s.rq.z,s.rq.w);q.add(v1.copy(s.ax).applyAxisAngle(Z9,a).multiplyScalar(s.len));o.push(q.clone());}return o;});for(let i=0;i<P9.length;i++){const a=P9[i],b=P9[(i+1)%P9.length],o=[];for(let j=0;j<Math.min(a.length,b.length);j++)o.push(Q9.r.open&&i===P9.length-1?NaN:a[j].distanceTo(b[j]));Q9.d.push(o);}}}
  /** 동작이 옷자락과 다리의 쉬는 모양을 굽힌다(m.bend: 사슬 번호 → [시각, 마디마다 더할 각도(도)…]): 무릎을 꿇을 때 앞자락은 무릎 위로 걸리고 뒷자락은 바닥에 눕는다 */
- let bent9=false;
+ let bent9=false;const gr9={};
  function bend9(m){const B=m.bend;if(!B&&!bent9)return;chains.forEach(c=>{const K9=B&&B[X.chains.indexOf(c.c)];if(!c.a9||!K9&&!c.bn)return;c.bn=!!K9;let i=1;if(K9){while(i<K9.length-1&&A.t>K9[i][0])i++;}const p=K9&&K9[i-1],q=K9&&K9[i],u=K9?ss9((A.t-p[0])/(q[0]-p[0])):0;c.seg.forEach((s,j)=>s.rq.setFromAxisAngle(Z9,c.a9[j]+(K9?(p[j+1]+(q[j+1]-p[j+1])*u)*D9:0)));});bent9=!!B;ringC();}
  function cardC(dt){const m=A.cur.m,V9=viewAt(A.cur,A.t),nm=A.cur.base,dead=nm==='death';if(V9[2]!==set9)setRest(V9[2]);bend9(m);
   const a=Math.abs(rel9),g=cls==='S'?Math.max(-13,Math.min(13,(a-52)*.3)):cls==='F'?rel9*A.mirror*.6:-(180-a)*.42;par9=!init?g:par9+(g-par9)*(1-Math.exp(-dt*7));qb.setFromAxisAngle(ey9,par9*D9);bones.root.quaternion.copy(rest.root.q).premultiply(qb);
   if(m.hit&&bones.hips&&cls==='S'){const f=Math.atan2(-Math.cos(rel9*D9)*.5,Math.abs(Math.sin(rel9*D9))),k=ss9((A.t-m.snap+.12)/.2)*(1-ss9((A.t-m.hit-.30)/.42));const q9=A.low&&typeof A.low==='object'?A.low[nm]:A.low,lo=Number.isFinite(q9)?Math.max(0,Math.min(.3,q9)):0;/* 표의 low: 옆모습에서 무기가 영웅 머리 위로 지나가는 큰 보스를 그만큼 더 숙인다 */qb.setFromAxisAngle(Z9,Math.max(lo?-.38:-.30,Math.min(.24,f*(CD.aim??.5)-lo))*k);bones.hips.quaternion.premultiply(qb);}
   if(CD.spin&&bones[CD.spin.b]){const w=m.hit?Math.max(0,Math.min(1,A.t/m.snap))*(1-ss9((A.t-m.hit-.1)/.7)):0;halo9+=dt*(dead?0:CD.spin.v+(CD.spin[nm]??1.2)*w);bones[CD.spin.b].quaternion.multiply(qb.setFromAxisAngle(Z9,halo9));}
   const F8=CD.forms&&CD.forms[A.form|0]||null;/* 모습(A.form, 싸움의 국면이 바꾼다): on 더 보일 묶음, grow 뼈 배율, add 몸가짐에 더할 각도(도) */
-  for(const n of CD.grow||[]){const b=bones[n],T9=m.grow&&m.grow[n],k9=F8&&F8.grow&&F8.grow[n];b.scale.setScalar(Math.max(1e-4,(T9?tab([[-1,T9[0][1]],...T9],A.t):1)*(k9??1)));}
+  for(const n of CD.grow||[]){const b=bones[n],T9=m.grow&&m.grow[n],w9=dead&&F8&&F8.dead?.[n]!=null?F8.dead[n]:F8&&F8.grow?.[n]!=null?F8.grow[n]:1/* dead: 쓰러질 때만 다른 배율 */,k9=gr9[n]=!init||gr9[n]==null?w9:gr9[n]+(w9-gr9[n])*(1-Math.exp(-dt*9))/* 모습이 바뀔 때 뚝 끊기지 않게 */;b.scale.setScalar(Math.max(1e-4,(T9?tab([[-1,T9[0][1]],...T9],A.t):1)*k9));}
   if(CD.forms){const D8=F8&&F8.add&&F8.add[cls],w8=D8&&!m.solo&&!dead?1:0;add9=!init?w8:add9+(w8-add9)*(1-Math.exp(-dt*6));if(D8&&add9>.002)for(const n in D8)if(bones[n])bones[n].quaternion.premultiply(qb.setFromAxisAngle(Z9,D8[n]*add9*D9));}
   PT.fill(0);PT[0]=1;for(const s of V9[1])PT[s]=1;if(F8&&F8.on)for(const s of F8.on[V9[2][0]]||[])PT[s]=1;const F9=CD.fade||1e-4;for(let i=0;i<16;i++){if(!init||!(dt>0)&&!PV[i]){PV[i]=PT[i];continue;}const q=dt/F9;if(PT[i])PV[i]=PV[i]<0?Math.min(1,1+PV[i]+q):Math.min(1,PV[i]+q);else if(PV[i])PV[i]=Math.min(0,(PV[i]>0?-PV[i]:PV[i])+q);if(Math.abs(PV[i])<1e-3)PV[i]=PT[i]?1e-3:0;}
   const u=mesh.material&&mesh.material.userData&&mesh.material.userData.u9;if(u&&u.uVis9)u.uVis9.value=PV;
@@ -311,14 +311,53 @@ function make(T,scene,anims,X,opt={}){
  function bladeFace(dt){const B=X.blade,b=B&&B.face!=null&&bones[B.b];if(!b||!Number.isFinite(A.camYaw))return;qa.identity();for(let o=b;o;o=o.parent)qa.premultiply(o.quaternion);const el=.314;v1.set(Math.sin(A.camYaw)*Math.cos(el),Math.sin(el),Math.cos(A.camYaw)*Math.cos(el)).applyQuaternion(qi.copy(qa).invert());
   const l=Math.hypot(v1.x,v1.y),dead=A.cur&&A.cur.base==='death';let w=Math.atan2(v1.y,v1.x)-B.face;if(dead)w=(w-Math.PI*Math.round(w/Math.PI))*(B.dead||0);/* 쓰러진 뒤: 놓인 칼은 B.dead 만큼만 화면을 본다 */if(!init||!Number.isFinite(br))br=w-Math.PI*Math.round(w/Math.PI);w-=Math.PI*Math.round((w-br)/Math.PI);br+=(w-br)*(1-Math.exp(-dt*(dead?5:30*l)));qb.setFromAxisAngle(v2.set(0,0,1),br);b.quaternion.multiply(qb);}
  A.reset=()=>{init=false;};
+ /** 공통 몸짓(R1841)이 얹는 각도(도, +는 보는 쪽으로 숙임): A.extra = {lean, chest, head} | null. 카드 인형은 옆모습에서만 */
+ const X9=[['lean',bones.spine?'spine':'hips'],['chest',bones.chest2?'chest2':'chest'],['head',bones.head?'head':'neck']].filter(q=>bones[q[1]]),ex9=V([1,0,0]);
+ function extra9(){const E=A.extra;if(!E||CD&&cls!=='S')return;for(const [k,n] of X9){const a=E[k];if(a)bones[n].quaternion.premultiply(qb.setFromAxisAngle(CD?Z9:ex9,(CD?-a:a)*D9));}}
  /** 한 장면 전진. o.t 를 주면 동작 시각을 직접 정한다(게임의 공격 단계 맞추기) */
  A.update=(dt,o={})=>{if(!A.cur)return;if(CD){classC();if(A.cur.loop&&varyC(A.cur.base)!==A.cur.name)A.play(A.cur.base,{t:A.t,blend:.22,same:1});place9();}if(PU){classify();if(A.cur.loop&&vary(A.cur.base)!==A.cur.name)A.play(A.cur.base,{t:A.t,blend:.24});}if(o.t!=null)A.t=o.t;else A.t+=dt*A.speed;if(A.cur.loop)A.t=((A.t%A.cur.dur)+A.cur.dur)%A.cur.dur;else A.t=Math.min(A.t,A.cur.dur);if(A.off){A.offT+=dt;if(A.offT>=A.offD)A.off=null;}
-  for(const c of chains)for(const s of c.seg)s.b.quaternion.copy(s.rq);apply();if(PU)steer(dt);else if(CD)cardC(dt);else turn3q(dt);wings(dt);if(dt>0)kicks(dt);bladeFace(dt);if(PU)faces(dt);roots();if(carry)carry9();faceCam();
+  for(const c of chains)for(const s of c.seg)s.b.quaternion.copy(s.rq);apply();if(PU)steer(dt);else if(CD)cardC(dt);else turn3q(dt);extra9();wings(dt);if(dt>0)kicks(dt);bladeFace(dt);if(PU)faces(dt);roots();if(carry)carry9();faceCam();
   if(!init||seat9||ps.distanceTo(lastRoot)>1.2*A.sc){const fl=init&&seat9;settle();init=true;acc=0;seat9=0;for(let i=0;i<(fl?8:o.warm??40);i++)step(1);if(fl)for(const c of chains)for(const s of c.seg)s.prev.x+=fN.z*.02*A.sc,s.prev.z-=fN.x*.02*A.sc;/* 돌아서며 옷자락이 한 번 쏠린다 */}
   lastRoot.copy(ps);acc+=Math.min(.1,dt);const n=Math.floor(acc/H+1e-6);for(let i=0;i<n;i++)step((i+1)/n);acc-=n*H;write();};
  A.rest=rest;A.chains=chains;A.X=X;return A;
 }
 root.BOSS_ACTOR_R1590={make};
+})(typeof window!=='undefined'?window:globalThis);
+
+/* R1841 모든 보스의 공통 몸짓 — 무릎 꿇기·포효·등장·큰 기술. 새 모델 파일 없이 이미 있는 동작(쓰러짐의 앞부분, 시전)을 이어 붙이고 허리·가슴·머리에 각도를 얹어 짓는다. 제 동작(solo)이 있는 보스는 그것을 쓴다. 뷰어와 게임이 같이 쓴다. */
+(function(root){
+'use strict';
+/** 쓰러짐 동작에서 무릎을 꿇고 멈춘 때(1/100초). 모델의 뼈 자리를 재서 골랐다. 안 적힌 보스는 1.00초, 0 은 무릎 꿇을 몸이 아닌 보스(기계·기둥): 예전처럼 비틀거린다 */
+const AT={0:"blackpillar chipfirewall computeCore coreroot incubseat",55:"patroller",65:"blueexecutor corecarrier fallencomrade rooftopcustodian slothShell",75:"crackedEcho kitchenOverseer ledgerWatcher leviathan wrongwaywitness",80:"gate54 nightmareking",85:"blackloop gate72 gravekeeper hostess paperking phantomreplica slothMan whiteguest",90:"gate04 sirenmor upper57 upper59",95:"beelzebub bulmyeongwi cmdwire gate01 rivalsuper ruincore",105:"bloodhunter firsttrumpet messenger swamplord syringewraith violetangel",110:"deepsurgeon firstcmd gate52 judge netchoir stabilizer whiteshooter",115:"seoyun",120:"fallenKnight gate53 kangjaeheon",125:"grandmanager stageDirector",130:"arbelia gate02",145:"cmdentity lucifer seventhtrumpet",150:"michaela",155:"signaldevourer smilingmask",160:"cmdcraft",185:"persona personaGunner personaHunter personaLauren personaMichaela personaNeon personaSeoha personaSlayer",190:"core",195:"balrog",325:"rootkeeper"},KN={};for(const v in AT)for(const k of AT[v].split(' '))KN[k]=+v/100;
+const kneelAt=id=>KN[id]??1;
+/** 시전이 '치켜들었다가 내리치는' 보스: 포효는 내리친 자세가 아니라 치켜든 자세에서 터진다 */
+const UP=new Set('controller cultseal deepsurgeon fallencomrade gate04 gate49 gate51 gateframe judge memcensor mercy messenger patroller restharvest reversal stabilizer warmanager'.split(' '));
+const cl=x=>x<0?0:x>1?1:x,ss=x=>{x=cl(x);return x*x*(3-2*x);},mix=(a,b,u)=>a+(b-a)*u,hit9=(u,w,z)=>u<0?0:Math.exp(-z*u)*Math.sin(w*u);
+const NONE={lean:0,chest:0,head:0,sc:1,up:0,shake:0,flash:0};
+/** 포효: 움츠리며 모았다가(g) 터지고(b) 젖힌 채 떨다가(h) 풀린다(r). pow 는 세기 */
+function roar(C,pow,h0,up){const c=C.cast,m=c.m,sn=m.snap,ht=m.hit,g=.46,b=up?.12:.08,h=h0,r=.60,end=Math.min(c.dur*.98,ht+.62),B=g+b;
+ return {dur:B+h+r,hit:B,marks:{roar:B},at(el){let t;if(up)t=el<g?.26*sn*ss(el/g):el<B?mix(.26*sn,.97*sn,ss((el-g)/b)):el<B+h?sn*(.97-.04*(el-B)/h):mix(.93*sn,.16*sn,ss((el-B-h)/r));else if(el<g)t=sn*(1-(1-cl(el/g))**1.7);else if(el<B)t=mix(sn,ht,(el-g)/b);else if(el<B+h)t=ht+.10*(el-B)/h;else t=mix(ht+.10,end,cl((el-B-h)/r));
+  const u=el-B,k=ss(el/g)*(1-cl((el-g)/b)),o=u<0?cl((el-g)/b):1-ss((u-h)/(r*.8)),w=u<0?0:Math.exp(-3.2*u),sp=u<0?0:Math.exp(-7*u)*Math.cos(17*u);
+  return {i:0,c:'cast',t,b:.12,lean:(9*k-7*o-4*sp)*pow,chest:(8*k-8*o-5*sp)*pow,head:(13*k-17*o-7*sp+2.2*o*Math.sin(u*31))*pow,sc:1-.034*k+(u<0?0:(.028*o+.052*Math.exp(-5.5*u))*pow),up:-.03*k,shake:(u<0?.006*k:.034*w*o)*pow,flash:u<0?0:.30*Math.exp(-9*u)*pow};}};}
+/** 무릎 꿇기: 맞고 휘청(0~.3) → 무너져 무릎이 땅에 닿음(down) → 고개를 떨구고 거친 숨(버티는 동안) → 이를 악물고 일어남 */
+function kneel(C,tk,H){const d=C.death,down=.72,upT=.84,ta=Math.min(.42,tk*.45),t1=Math.min(.10,ta*.4),U=down+H;
+ return {dur:U+upT,hit:null,marks:{down,up:U},at(el){let t;if(el<.30)t=mix(.02,ta,ss(el/.30));else if(el<down)t=mix(ta,tk,((el-.30)/(down-.30))**1.8);else if(el<U)t=tk;else t=mix(tk,t1,ss((el-U)/upT));
+  const u=el-down,o=u<0?0:1-ss((el-U)/(upT*.6)),q=u<0?0:ss(u/.5)*o,br=Math.sin(Math.max(0,u)*4.1),v=el-U,gl=v<0?0:Math.sin(Math.PI*cl(v/upT));
+  return {i:0,c:'death',t:t+(q?.012*br*q:0),b:.09,lean:1.2*br*q+4*hit9(u,16,7),chest:(3+2.4*br)*q+5*hit9(u-.04,15,6),head:(9+3*Math.sin(Math.max(0,u-.12)*4.1))*q+9*hit9(u-.07,14,5)-11*gl,sc:1,up:u<0?0:-.045*Math.exp(-16*u)*Math.cos(20*u)*o,shake:u<0?0:.022*Math.exp(-11*u)+(v<0?0:.007*gl),flash:0};}};}
+/** 등장: 꿇은 채 고개를 숙이고 있다가 일어나 포효한다 */
+function intro(C,tk,wait,up9){const kn=tk>0?kneel(C,tk,0):null,R=roar(C,1,.62,up9),k0=wait,up=.95,S=kn?k0+up:.35,U=.72;
+ return {dur:S+R.dur,hit:S+R.hit,marks:{rise:kn?k0:0,snap:kn?k0:0,roar:S+R.hit},at(el){if(el>=S){const q=R.at(el-S);q.i=1;q.b=.30;return q;}if(!kn)return {...NONE,i:0,c:'idle',t:null,b:.2};
+  if(el<k0){const br=Math.sin(el*3.4);return {...NONE,i:0,c:'death',t:tk,b:0,lean:1*br,chest:4+2*br,head:14+2*Math.sin(el*3.4-.5)-10*ss((el-k0+.28)/.28)};}
+  const q=kn.at(U+cl((el-k0)/up)*.84);q.i=0;q.b=0;return q;}};}
+/** 큰 기술: 모아서 터뜨린 채 hold 초 버틴다 */
+function ult(C,H,up){const R=roar(C,1.1,H,up);return {...R,marks:{down:R.hit,roar:R.hit,burst:R.hit+H}};}
+/** 이름으로 짓는다. 없는 이름이거나 지을 수 없는 보스면 null */
+function make(id,C,name,hold){const h=typeof hold==='number'&&Number.isFinite(hold)?Math.max(.3,Math.min(12,hold)):null,tk=Math.min(kneelAt(id),(C.death?.dur||0)*.72);if(!C.cast?.m?.hit||!C.death)return null;
+ if(name==='kneel')return tk>0?kneel(C,tk,h??1.4):null;const up=UP.has(id);if(name==='roar'||name==='form1')return roar(C,1,.55,up);if(name==='form2')return roar(C,1.18,.72,up);if(name==='ult')return ult(C,h??1.2,up);if(name==='intro')return intro(C,tk,h??.5,up);return null;}
+/** 때리는 순간의 무게: 닿은 자세로 .055초 멈췄다가 .3초까지 따라잡는다(닿는 때와 전체 길이는 그대로). fwd = 몸이 쏠리는 거리(m), shake = 치기 직전의 떨림 */
+const STOP=.055;
+function weight(m,t){const u=t-m.hit,t9=u<=0||u>=.30?t:m.hit+(u<STOP?u*.10:mix(STOP*.10,.30,(u-STOP)/(.30-STOP))),a=t/m.snap,pull=ss((a-.35)/.6),go=ss((t-m.snap)/(m.hit-m.snap)),back=ss((u-.16)/.42);return {t:t9,fwd:-.075*pull*(1-go)+.17*go*(1-back),shake:a<1&&a>.72?.008*(a-.72)/.28:u>=0&&u<.12?.016*(1-u/.12):0};}
+root.BOSS_SYN_R1841={make,weight,kneelAt};
 })(typeof window!=='undefined'?window:globalThis);
 
 /* R1590 보스 곁그림 — ① 칼이 지나간 자리의 깃 붓자국(원화의 깃털 붓질을 칼 길 위에 눕힌 것) ② 휘두르거나 맞을 때 떨어지는 깃. 그림은 모두 모델과 같은 원화 조각을 쓴다. */
@@ -743,20 +782,28 @@ const bigAt=(m,t,H)=>m.loopAt&&t>=m.loopAt[1]-1e-6?t+H-(m.loopAt[1]-m.loopAt[0])
 function bigInfo(c,h){const m=c.m,H=holdOf(m,h),marks={};for(const k in m.marks||{})marks[k]=bigAt(m,m.marks[k],H);const q=m.hit??m.marks?.burst??null;return {dur:bigAt(m,c.dur,H),hit:q==null?null:bigAt(m,q,H),marks};}
 /** 지금 그려지고 있는 이 적의 3D 몸. 꺼져 있거나 아직 못 받았거나 쓰러졌으면 null */
 function bodyOf(e){if(!e||e.id==null||!on()||!open())return null;const k=kindOf(e),s=k&&seat(k,e),L=s&&live[s];return L&&L.state==='ready'&&L.eid===String(e.id)&&L.A?L:null;}
-function act9(e,name,o){const L=bodyOf(e),c=L&&L.A.clips[name];if(!c||!c.m.solo||name==='death'||!(e.hp>0)||L.deadAt!=null)return null;const f=/^form(\d)$/.exec(name);if(f)form9(e,+f[1]);else if(name==='intro')form9(e,0);
+const SYN9=()=>window.BOSS_SYN_R1841,own9=(L,name)=>{const c=L.A.clips[name];return c?.m.solo?c:null;};
+function act9(e,name,o){const L=bodyOf(e);if(!L||name==='death'||!(e.hp>0)||L.deadAt!=null)return null;L.calledT=L.lastT;const c=own9(L,name),syn=c?null:SYN9().make(L.id.split('#')[0],L.A.clips,name,o?.hold);if(!c&&!syn)return null;const f=/^form(\d)$/.exec(name);if(f)form9(e,+f[1]);else if(name==='intro')form9(e,0);
  {const p=typeof player==='object'&&player,dx=p?p.x-e.x:0,dy=p?p.y-e.y:0;if(Math.hypot(dx,dy)>.05){L.yaw=Math.atan2(dx,dy);L.yv=0;}}/* 큰 동작은 언제나 영웅 쪽을 보고 시작한다 */
- L.big={clip:name,el:0,H:holdOf(c.m,o?.hold),src:e.attack||null,open:Number(e.r1640Open)||0};L.act=null;L.stag=0;L.open=false;return bigInfo(c,o?.hold);}
+ L.big={clip:name,el:0,H:c?holdOf(c.m,o?.hold):0,syn,seg:-1,src:e.attack||null,open:Number(e.r1640Open)||0};L.act=L.rage=null;L.stag=0;L.open=false;return syn?{dur:syn.dur,hit:syn.hit,marks:{...syn.marks}}:bigInfo(c,o?.hold);}
+/** 화남(1·2 = 체력 65%·30% 의 전환, 0 = 처음 마주친 인사, 모습은 그대로): 하던 공격이 끝나는 틈에 포효한다(제 변신이 있는 보스는 변신). 4초 안에 틈이 없으면 그만둔다. 싸움 쪽이 방금 큰 동작을 불렀으면 겹치지 않는다. rest: 포효하는 동안 엔진의 쉼(e.rest)으로 세워 둔다(혼자 할 때만) */
+function rage9(e,n,o){const L=bodyOf(e);if(!L||!(e.hp>0)||L.deadAt!=null||L.big||L.rage||L.lastT-(L.calledT??-9)<1.5)return false;L.rage={n:n===0?0:Math.max(1,Math.min(2,Math.round(Number(n))||1)),until:L.lastT+4,rest:o?.rest===true};if(Number.isFinite(e.r1346CastT))L.sg=e.r1346CastT;/* 전환이 남긴 시전 표시는 포효가 대신한다 */return true;}
+function calm9(L,e,t){const g=L.rage;if(!g)return;if(t>g.until||!(e.hp>0)){L.rage=null;return;}const q=e.r61Action;if(L.big||L.act||e.attack||Number(e.rangedWindup)>0||q&&t<q.releaseAt||Number(e.r1640Open)>t)return;L.rage=null;const name=g.n&&own9(L,'form'+g.n)?'form'+g.n:'roar',r=act9(e,name);if(!r)return;L.big.soft=true;if(g.n)L.rg=g.n;if(g.rest)e.rest=Math.max(Number(e.rest)||0,Math.min(2.4,r.dur*.82));}
 /** 모습을 바꾸고 지금 모습을 돌려준다. 값을 안 주면 묻기만 한다 */
 function form9(e,n){if(!e||typeof e!=='object')return null;const L=bodyOf(e),F=L?.X?.card?.forms;if(!L)return n===undefined?formOf.get(e)??null:null;if(n!==undefined){const v=Math.round(Number(n));if(F&&Number.isFinite(v))formOf.set(e,Math.max(0,Math.min(F.length-1,v)));}return F?formOf.get(e)||0:0;}
 /** 몸의 한 자리가 화면에서 보이는 곳을 게임 좌표로: {x,y} 칸, h 바닥에서 높이(칸). 카드 한 장으로 그리고 왼쪽은 거울이므로, 뼈의 자리를 그림판에서 읽어 보스가 선 세로 면에 놓는다. gnd 는 짚은 손 바로 밑의 바닥 */
 const SPOT={wing:'wgLb',whip:'wh4',heart:'chest'};
 function at9(e,name){const L=bodyOf(e);if(!L||!L.quad?.visible)return null;const ground=name==='gnd',b=L.A.bones[ground?'handR':SPOT[name]||name];if(!b)return null;const q=L.quad,v=new T.Vector3().setFromMatrixPosition(b.matrixWorld).applyMatrix4(L.cam.matrixWorldInverse),p=new T.Vector3(v.x*(L.card?L.A.mirror:1),v.y,0).applyQuaternion(q.quaternion).add(q.position),d=new T.Vector3(0,0,1).applyQuaternion(q.quaternion);
  let k;if(ground)k=(L.h-p.y)/d.y;else{const n=Math.hypot(d.x,d.z)||1,nx=d.x/n,nz=d.z/n;k=((L.x-p.x)*nx+(L.y-p.z)*nz)/(d.x*nx+d.z*nz);}p.addScaledVector(d,k);return {x:p.x,y:p.z,h:ground?0:p.y-L.h,floor:L.h,side:L.card?L.A.mirror:1};}
+const still9=()=>{try{return settings.reducedMotion===true;}catch(_){return false;}};/* 모션 줄이기: 떨림 없이 */
 function drive(L,e,dead,t,dt){const A=L.A,K=KINDS[L.id],C=A.clips;if(L.X.card?.forms)A.form=dead&&!formOf.has(e)?A.form|0:formOf.get(e)||0;
- if(dead){if(L.pose!=='death'){L.pose='death';L.act=L.big=null;A.speed=1;A.play('death',{blend:.16,restart:true});}A.update(dt);return;}
+ A.extra=null;L.jx=L.jy=L.ju=0;L.js=1;
+ if(dead){if(L.pose!=='death'){L.pose='death';L.act=L.big=L.rage=null;A.speed=1;A.play('death',{blend:.16,restart:true});}A.update(dt);return;}
  // 기믹을 풀어 빈틈이 난 동안(e.r1640Open 까지): 무릎 꿇는 동작이 있는 보스는 무릎을 꿇는다. 이미 부른 무릎 꿇기와 겹치면 그 하나로 친다
- {const op=Number(e.r1640Open);if(op>t&&C.kneel?.m.solo&&op!==L.opened){L.opened=op;if(L.big?.clip!=='kneel'&&act9(e,'kneel',{hold:op-t-C.kneel.m.loopAt[0]}))L.big.soft=true;}}
+ calm9(L,e,t);{const op=Number(e.r1640Open);if(op>t&&op!==L.opened){L.opened=op;L.knelt=NaN;const own=own9(L,'kneel');if(own||op-t>=1.6){if(L.big?.clip==='kneel')L.knelt=op;else{const c9=L.calledT;if(act9(e,'kneel',{hold:op-t-(own?own.m.loopAt[0]:.72)})){L.big.soft=true;L.knelt=op;}L.calledT=c9;}}}}
  if(L.big?.soft&&e.attack&&e.attack!==L.big.src)L.big=null;/* 스스로 꿇은 무릎은 엔진이 새 공격을 시작하면 푼다: 동작 없이 맞는 일이 없게 */
+ if(L.big?.syn){const b=L.big,s0=!(b.el>0);b.el+=s0?1e-4:dt;if(b.soft&&moving(e)&&L.v>.5)b.go=(b.go||0)+dt;if(b.el<b.syn.dur-1e-6&&!(b.go>.2)){const q=b.syn.at(b.el);L.pose=b.clip;if(q.i!==b.seg){b.seg=q.i;A.speed=1;A.play(q.c,{blend:q.b,t:q.t??0,restart:true});}
+   A.extra=q;const k=still9()?0:q.shake*L.scale;L.jx=k*Math.sin(t*151);L.jy=k*Math.sin(t*127+1);L.ju=q.up*L.scale;L.js=q.sc;if(q.flash>L.fl)L.fl=q.flash;A.update(dt,q.t==null?{}:{t:q.t});return;}L.big=null;if(e.attack)L.doneSrc=e.attack;}
  if(L.big){const b=L.big,c=C[b.clip],s0=!(b.el>0);b.el+=s0?1e-4:dt;const tc=bigTime(c.m,b.el,b.H);if(tc<c.dur*.995){if(L.pose!==b.clip||s0){L.pose=b.clip;A.speed=1;A.play(b.clip,{blend:.12,t:tc,restart:true});}A.update(dt,{t:tc});return;}L.big=null;if(e.attack)L.doneSrc=e.attack;/* 큰 동작 사이에 시작된 공격은 중간부터 끼어들지 않는다 */}
  // 공격 시작 알아채기
  const a=e.attack&&!e.attack.storyWorldPose5&&Number.isFinite(e.attack.elapsed)?e.attack:null,s=a&&(a.shape154||e.combatProfile?.attackShape),W=a?(Number.isFinite(a.castWindup150)?a.castWindup150:Number(s?.windup)||.6):0,q=e.r61Action,rw=Number(e.rangedWindup)||0;
@@ -769,19 +816,20 @@ function drive(L,e,dead,t,dt){const A=L.A,K=KINDS[L.id],C=A.clips;if(L.X.card?.f
  if(act){const m=C[act.clip].m;
   if(act.src===a)act.el=a.elapsed;else if(act.src===q&&q)act.el=t-q.start;else if(act.src==='rw'&&rw>0&&!act.free)act.el=act.W-rw;
   else{/* 엔진 쪽 공격이 끝났다: 터진 뒤면 끝까지 흘려 보내고, 터지기 전에 끊겼으면 그만둔다 */if(!act.free&&act.el<act.W-.08&&act.src!=='rw'){L.act=act=null;}else{act.free=true;act.el+=dt;}}
-  if(act){const tc=warp(m,act.el,act.W),mv=moving(e)&&(tc>m.hit+.34||act.src==='sig'&&L.v>.3);if(tc>=C[act.clip].dur*.985||mv&&act.free){L.doneSrc=act.src;L.act=act=null;}else{if(L.pose!==act.clip||L.playing!==act){L.pose=act.clip;L.playing=act;A.speed=1;A.play(act.clip,{blend:.14,t:tc,restart:true});}A.update(dt,{t:tc});return;}}}
+  if(act){const tc=warp(m,act.el,act.W),mv=moving(e)&&(tc>m.hit+.34||act.src==='sig'&&L.v>.3);if(tc>=C[act.clip].dur*.985||mv&&act.free){L.doneSrc=act.src;L.act=act=null;}else{const w9=SYN9().weight(m,tc),f9=act.kind==='melee'?w9.fwd*L.scale:0,y9=Number.isFinite(L.aim)?L.aim:L.yaw||0,k9=still9()?0:w9.shake*L.scale;L.jx=Math.sin(y9)*f9+k9*Math.sin(t*151);L.jy=Math.cos(y9)*f9+k9*Math.sin(t*127+1);
+    if(L.pose!==act.clip||L.playing!==act){L.pose=act.clip;L.playing=act;A.speed=1;A.play(act.clip,{blend:.14,t:w9.t,restart:true});}A.update(dt,{t:w9.t});return;}}}
  // 기믹을 풀어 빈틈이 난 동안(R1640 e.r1640Open 까지): 맞고 젖혀진 자세로 비틀거리며 버틴다
- const open=Number(e.r1640Open)>t;if((open||L.open)&&!C.kneel?.m.solo){const h9=C.hit.dur*.34;if(L.pose!=='hit'){L.pose='hit';A.speed=1;A.play('hit',{blend:.08,restart:true});}L.stag=0;if(open){L.open=true;A.update(dt,A.t<h9?undefined:{t:h9+C.hit.dur*.05*Math.sin((t-Number(e.r1640Open))*3.4)});return;}if(A.t<C.hit.dur*.97){A.speed=1;A.update(dt);return;}L.open=false;}
+ const open=Number(e.r1640Open)>t&&L.knelt!==Number(e.r1640Open);if(open||L.open){const h9=C.hit.dur*.34;if(L.pose!=='hit'){L.pose='hit';A.speed=1;A.play('hit',{blend:.08,restart:true});}L.stag=0;if(open){L.open=true;A.update(dt,A.t<h9?undefined:{t:h9+C.hit.dur*.05*Math.sin((t-Number(e.r1640Open))*3.4)});return;}if(A.t<C.hit.dur*.97){A.speed=1;A.update(dt);return;}L.open=false;}
  // 크게 휘청: 공격 중이 아닐 때 센 한 방에만, 드물게
  if(L.stag>0){L.stag-=dt;if(L.pose!=='hit'){L.pose='hit';A.speed=1;A.play('hit',{blend:.05,restart:true});}if(A.t<C.hit.dur*.97){A.update(dt);return;}L.stag=0;}
  const mv=moving(e)&&L.v>.12;L.mt=mv?Math.min(.3,(L.mt||0)+dt):Math.max(0,(L.mt||0)-dt*1.6);const walk=L.pose==='walk'?L.mt>.02:L.mt>.06;
  if(walk){if(L.pose!=='walk'){L.pose='walk';A.play('walk',{blend:.28,t:L.foot?.56*.98:0});L.foot=!L.foot;}A.speed=Math.max(.45,Math.min(1.9,L.v/(L.scale*C.walk.m.speed*(KINDS[L.id].pace||1))))/* pace: 디딘 발이 앞으로 밀리지 않게 잰 값 */;}
- else{const turning=Math.abs(L.yerr||0)>.42||L.pose==='turn'&&Math.abs(L.yerr||0)>.10;const n=turning?'turn':'idle';if(L.pose!==n){L.pose=n;A.play(n,{blend:n==='turn'?.12:.34});}A.speed=n==='turn'?1.15:1;}
+ else{const turning=Math.abs(L.yerr||0)>.42||L.pose==='turn'&&Math.abs(L.yerr||0)>.10;const n=turning?'turn':'idle';if(L.pose!==n){L.pose=n;A.play(n,{blend:n==='turn'?.12:.34});}A.speed=n==='turn'?1.15:1+.14*(L.rg||0);/* 화난 뒤에는 숨이 가쁘다 */}
  A.update(dt);}
 const moving=e=>(e.moving===true||Math.hypot(Number(e.moveDX)||0,Number(e.moveDY)||0)>1e-4)&&e.state!=='idle'||e.r1439Moving===true;
 function face(L,e,dead,t,dt){L.aim=NaN;if(dead||!(dt>0)&&Number.isFinite(L.yaw))return;let tx=NaN;
  const a=e.attack&&!e.attack.storyWorldPose5?e.attack:null;if(a&&Number.isFinite(a.angle))tx=L.aim=Math.atan2(Math.cos(a.angle),Math.sin(a.angle));else if(e.rangedWindup>0&&Number.isFinite(e.rangedAim))tx=Math.atan2(Math.cos(e.rangedAim),Math.sin(e.rangedAim));else if(e.r61Action&&t<e.r61Action.endAt&&Number.isFinite(e.r61Action.angle))tx=Math.atan2(Math.cos(e.r61Action.angle),Math.sin(e.r61Action.angle));
- else if(L.act)return void(L.yv*=.8);else if(L.pose==='walk'&&L.v>.12&&Math.hypot(L.vx,L.vy)>.05){tx=Math.atan2(L.vx,L.vy);if(L.card&&player){/* 원화 카드는 곁의 영웅을 좇는 동안 걸음마다 꺾지 않고 영웅을 본다(뒤로 물러날 때는 가는 쪽) */const px=player.x-e.x,py=player.y-e.y,q=Math.atan2(px,py);if(Math.hypot(px,py)<2.8&&Math.abs(wrap(q-tx))<1.4)tx=q;}}else if(player)tx=Math.atan2(player.x-e.x,player.y-e.y);
+ else if(L.act||L.big?.syn)return void(L.yv*=.8);else if(L.pose==='walk'&&L.v>.12&&Math.hypot(L.vx,L.vy)>.05){tx=Math.atan2(L.vx,L.vy);if(L.card&&player){/* 원화 카드는 곁의 영웅을 좇는 동안 걸음마다 꺾지 않고 영웅을 본다(뒤로 물러날 때는 가는 쪽) */const px=player.x-e.x,py=player.y-e.y,q=Math.atan2(px,py);if(Math.hypot(px,py)<2.8&&Math.abs(wrap(q-tx))<1.4)tx=q;}}else if(player)tx=Math.atan2(player.x-e.x,player.y-e.y);
  if(!Number.isFinite(tx))return;if(!Number.isFinite(L.yaw)){L.yaw=tx;L.yv=0;}
  // 몸 돌리기: 천천히 붙고 천천히 멈추는 용수철(최대 초당 약 400도)
  const n=Math.max(1,Math.ceil(dt/.01)),h=dt/n,w=L.act?13:9;for(let i=0;i<n;i++){let er=wrap(tx-L.yaw);if(L.card){/* 옆에서 반대 옆으로는 등이 아니라 앞쪽으로 돈다 */const a9=wrap(L.yaw-CAM_YAW),b9=wrap(tx-CAM_YAW),k9=KINDS[L.id].back?(KINDS[L.id].back+2.6)*Math.PI/180:2;if(Math.abs(a9)<k9&&Math.abs(b9)<k9)er=b9-a9;}L.yv+=(er*w*w-L.yv*2*w)*h;L.yv=Math.max(-7,Math.min(7,L.yv));L.yaw=wrap(L.yaw+L.yv*h);}L.yerr=wrap(tx-L.yaw);}
@@ -795,7 +843,7 @@ function consume(r,cmds){stats.frames++;if(!on()||!Array.isArray(cmds)||!open())
  for(const [eid,rows0] of by){const e=enemyById(eid),kid=kindOf(e);if(!kid)continue;
   const two=echo(e);if(two){if(flat[kid]!==undefined||said()<=0&&weak())continue;}/* 본체가 2D 인 싸움에서는 분신도 2D */else{if(flat[kid]!==undefined&&flat[kid]!==eid)delete flat[kid];if(said()<=0&&(weak()||flat[kid]===eid)){flat[kid]=eid;continue;}/* 느린 기기: 이번 싸움은 2D 로 */}
   const sid=seat(kid,e);if(!sid)continue;const L=two?twin(sid,kid,eid):load(kid),d=doing(e);if(L.state!=='ready'){L.was=d;if(two&&L.state==='loading'&&clock()-L.asked<400)for(const c of rows0)drop.add(c);/* 갓 나온 분신은 몸을 짓는 동안(보통 한두 장면) 2D 로 번쩍이지 않게 비워 둔다 */continue;}if(!seen.has(sid)&&L.eid!==eid&&d&&d===L.was)L.held=clock();if(seen.has(sid)||L.eid!==eid&&(d&&d===L.was||e.hp<=0||!two&&L.eid!=null&&by.has(L.eid)&&enemyById(L.eid)?.hp>0&&kindOf(enemyById(L.eid))===kid))continue;/* 2D 로 휘두르기 시작한 공격은 2D 로 끝까지: 도중에 갈아타지 않는다. 이름이 같은 적이 또 있으면 먼저 잡은 쪽이 지킨다 */const rows=rows0.filter(c=>!NOT_BODY.test(String(c.sourcePath||'')));if(!rows.length)continue;seen.add(sid);
-  try{if(L.eid!==eid||t-L.lastT>.6||t<L.lastT-1){const same=L.eid===eid;Object.assign(L,{eid,yaw:NaN,act:null,big:null,opened:null,doneSrc:null,pose:null,lastT:NaN,px:NaN,deadAt:null,hp:undefined,flash:Number(e.flash)||0,stag:0});if(!same)Object.assign(L,{hs:[],vs:[],hT:t,target:0,scale:0});L.A.reset();L.A.cur=null;if(L.fe)L.fe.list.length=0;L.fi?.reset?.();L.li?.reset?.();if(!same){L.dk=0;L.sig='';}}
+  try{if(L.eid!==eid||t-L.lastT>.6||t<L.lastT-1){const same=L.eid===eid;Object.assign(L,{eid,yaw:NaN,act:null,big:null,rage:null,rg:0,calledT:null,knelt:null,jx:0,jy:0,ju:0,js:1,opened:null,doneSrc:null,pose:null,lastT:NaN,px:NaN,deadAt:null,hp:undefined,flash:Number(e.flash)||0,stag:0});if(!same)Object.assign(L,{hs:[],vs:[],hT:t,target:0,scale:0});L.A.reset();L.A.cur=null;if(L.fe)L.fe.list.length=0;L.fi?.reset?.();L.li?.reset?.();if(!same){L.dk=0;L.sig='';}}
    // 크기: 2D 엔진이 몸 그림에 남기는 기준 키(R1377 r1377Vis)를 따른다. 자세가 달라도 같고, 일반 몹을 본 뒤에 늦게 붙는 보스 배율(R1435)과 뒤 단계의 확대(R1229)까지 든다. 숨쉬기·눌림(8% 안쪽)은 뺀다
    for(const c of rows){const k=c.r1435H>0?quadH(c)/c.r1435H:0,v=c.r1377Vis>0&&k>0?VIS9*c.r1377Vis*(Math.abs(k-1)<.08?1:k):0;if(v>8&&v<4000){L.vs.push(v/ppu(r));if(L.vs.length>30)L.vs.shift();}}
    if(L.vs.length){const m=mid9(L.vs);if(!(Math.abs(m/L.target-1)<.015))L.target=m;}
@@ -809,9 +857,9 @@ function consume(r,cmds){stats.frames++;if(!on()||!Array.isArray(cmds)||!open())
 function frame(L,e,dead,t,r,x,y,h,order,alpha,filter){if(!Number.isFinite(x+y)){if(!Number.isFinite(L.x+L.y))return;x=L.x;y=L.y;}/* 자리 값이 깨진 한 장면은 앞 자리로 */const t0=performance.now(),dt=Number.isFinite(L.lastT)?Math.max(0,Math.min(.1,t-L.lastT)):0;L.lastT=t;
  if(dead){if(L.deadAt==null)L.deadAt=Number.isFinite(Number(e?.deadAt))?Number(e.deadAt):t;if(t-L.deadAt>=(KINDS[L.id].hold||HOLD)){gone(L);return;}}else L.deadAt=null;
  if(dt>0){const vx=Number.isFinite(L.px)?(x-L.px)/dt:0,vy=Number.isFinite(L.py)?(y-L.py)/dt:0,k=1-Math.exp(-dt*14);if(Math.hypot(vx,vy)<8){L.vx=(L.vx||0)+(vx-(L.vx||0))*k;L.vy=(L.vy||0)+(vy-(L.vy||0))*k;}L.v=Math.hypot(L.vx||0,L.vy||0);}L.px=x;L.py=y;
- L.x=x;L.y=y;L.h=h;L.order=Number.isFinite(order)?order:12;L.filter=filter;
+ const ju=dead?0:L.ju||0,js=dead?1:L.js||1;if(!dead){x+=L.jx||0;y+=L.jy||0;}/* 공통 몸짓(R1841)의 쏠림·떨림·부풂: 그림만 움직이고 판정 자리(e.x, e.y)는 그대로 */L.x=x;L.y=y;L.h=h;L.order=Number.isFinite(order)?order:12;L.filter=filter;
  {const g=(L.target>0?L.target:2.6)/KINDS[L.id].fit;L.scale=L.scale>0?L.scale+(g-L.scale)*(1-Math.exp(-dt*6)):g;}face(L,e,dead,t,dt);hits(L,e,dead,dt);
- L.hv=(KINDS[L.id].hover||0)*L.scale;if(L.card){L.A.at=[x,h+L.hv,y];L.A.grp=L.g;L.A.back=KINDS[L.id].back;}else{L.g.position.set(x,h+L.hv,y);L.g.rotation.y=Number.isFinite(L.yaw)?L.yaw:0;}L.g.scale.setScalar(L.scale);L.A.floor=h;L.A.low=KINDS[L.id].low;L.A.camYaw=CAM_YAW;L.A.rootYaw=L.yaw;L.A.aimYaw=L.aim;
+ L.hv=(KINDS[L.id].hover||0)*L.scale+ju;if(L.card){L.A.at=[x,h+L.hv,y];L.A.grp=L.g;L.A.back=KINDS[L.id].back;}else{L.g.position.set(x,h+L.hv,y);L.g.rotation.y=Number.isFinite(L.yaw)?L.yaw:0;}L.g.scale.setScalar(L.scale*js);L.A.floor=h;L.A.low=KINDS[L.id].low;L.A.camYaw=CAM_YAW;L.A.rootYaw=L.yaw;L.A.aimYaw=L.aim;
  if(!L.A.cur){L.pose='idle';L.A.play('idle',{blend:0});}
  drive(L,e,dead,t,dt);
  if(L.fi){const m=L.act&&L.A.cur?.m,el=L.A.t,w=dead?0:m?.hit?Math.max(0,Math.min(1,el/m.snap))*(el<m.hit?1:Math.max(0,1-(el-m.hit)/.5)):0,g=dead?Math.max(0,1-(t-L.deadAt-.25)/1.5):1+.07*Math.sin(t*2.7)+.55*w;L.hot+=(g-L.hot)*(1-Math.exp(-dt*(g>L.hot?9:7)));L.mat.userData.u9.uHot9.value=L.hot;L.g.updateMatrixWorld(true);L.fi.update(dt,L.hot,CAM_YAW,L.scale,h,dead?t-L.deadAt:-1);if(!L.fe)L.sm?.update(dt,!dead);}
@@ -847,7 +895,7 @@ function tally(){const o={loads:0,loaded:[],failed:[],shown:0};for(const id in l
 window.__STORYWORLD_BOSS3D_R1590__=Object.freeze({revision:REV,on,kinds:Object.freeze(Object.fromEntries(Object.entries(KINDS).map(([k,v])=>[k,v.glb]))),warp,pump:inst,live:id=>live[id]||null,
  /** 이 지역의 이 보스를 맡는 새 모델 파일(탑이 다음 층 것을 미리 받을 때). 없으면 null */glbFor:(name,zone)=>{for(const n of new Set([full(name),base(name)]))for(const id of BY[n]||[])if(typeof KINDS[id].room!=='function'&&zones(KINDS[id]).includes(String(zone)))return KINDS[id].glb;return null;},
  /** 새 모델이 이 적을 그리고 있나(다른 덧씌우기가 겹쳐 그리지 않게) */takes:e=>{const k=kindOf(e),s=k&&seat(k,e);return !!s&&mine(k)&&(s===k||live[s]?.want===String(e.id)&&mine(s));},
- /** 큰 동작(R1840): act(적, 'intro'|'form1'|'form2'|'sweep'|'ult'|'kneel', {hold: 버티는 초}) → {dur, hit, marks}(부른 때부터 초). 하던 공격보다 먼저 끝까지 보인다. 3D 가 아니거나 그 동작이 없는 보스면 null */act:act9,
+ /** 큰 동작(R1840·R1841): act(적, 'intro'|'form1'|'form2'|'sweep'|'ult'|'kneel'|'roar', {hold: 버티는 초}) → {dur, hit, marks}(부른 때부터 초). 하던 공격보다 먼저 끝까지 보인다. 제 동작이 없는 보스는 공통 몸짓으로 짓는다(sweep 은 제 동작뿐). 3D 가 아니거나 지을 수 없으면 null. rage(적, 0|1|2, {rest}) 는 틈을 보아 포효 */act:act9,rage:rage9,
  /** 모습: form(적) 은 묻기, form(적, 0~2) 는 바꾸기 */form:form9,/** 자리: at(적, 'handR'|'halo'|'head'|'wing'|'gnd'|뼈 이름) → {x, y, h} 게임 좌표 */at:at9,
  /** 때: marks(적, 동작, {hold}) → {snap, …}. 처치는 marks(적, 'death') */marks:(e,name,o)=>{const L=bodyOf(e),c=L&&L.A.clips[name];return c?.m.solo?bigInfo(c,o?.hold).marks:null;},
  inspect:()=>{const q=tally();return {revision:REV,on:on(),said:said(),weak:weak(),flat:{...flat},loaded:q.loaded,failed:q.failed,shown:q.shown,stats:{...stats,loads:q.loads,starts:stats.loads},lastError,live:Object.fromEntries(Object.entries(live).map(([k,L])=>[k,{state:L.state,visible:!!L.quad?.visible,rt:L.rt?.width,pose:L.pose,t:L.A?+L.A.t.toFixed(3):null,act:L.act?{clip:L.act.clip,kind:L.act.kind,el:+L.act.el.toFixed(3),W:+L.act.W.toFixed(3)}:null,scale:L.scale,target:L.target,yaw:L.yaw,v:L.v}]))};}});
