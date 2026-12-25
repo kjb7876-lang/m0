@@ -35089,8 +35089,8 @@
     },
     {
       "path": "assets/r1590/samong-s07-boss-persona-lauren.glb",
-      "bytes": 1248276,
-      "sha256": "f2312807eb7fa70dfbab90f1c29ad9a27c7afb2106847cd4d7f3014af3166df1"
+      "bytes": 1252500,
+      "sha256": "118061fab9fd6389fadb99f26619cdb9ce788bd22df9b6f8460addfcc355403d"
     },
     {
       "path": "assets/r1590/samong-s07-boss-persona-michaela.glb",
@@ -93084,8 +93084,8 @@
     },
     {
       "path": "boss3d-kinds-e.js",
-      "bytes": 11485,
-      "sha256": "35b761bf943d0f351bd83d0876e5cb783b177817062a69162a0784e2f8ed48e0"
+      "bytes": 11477,
+      "sha256": "1f73b2fd4f164e96ed5f7d3c137eca00c181880289a71d8bab953929da38b241"
     },
     {
       "path": "boss72-motion-r1342.js",
@@ -97134,7 +97134,7 @@
     }
   ],
   "fileCount": 19426,
-  "totalBytes": 2682599066,
+  "totalBytes": 2682603282,
   "webHTMLSha256": "3b3d3c6575c62f92d0aebe5cdbd636efa785e96757dc18461448b411bffc47af",
   "largest": [
     {
