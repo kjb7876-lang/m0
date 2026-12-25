@@ -1,0 +1,4 @@
+^다음 자리를 노리는 사격$|gate241|u201;u201-e1
+^종이 형상$|gate246|murder04;murder04-e2
+^막힌 이름들$|gate249|cult04;c104-e1
+^성벽과 시곗바늘의 잔해$|gate252|kair04;kair-guardian-01

@@ -1,0 +1,6 @@
+^붉은 교정 표시$|gate231|cult06;c106-e1
+^정해진 시각에 도착하지 못한 발자국$|gate233|kair01;kair-academy-wave-1
+^관람석의 시선$|gate235|ep1b03;b03-g1
+^찢어진 사진의 망령$|gate238|ep1b05;b05-p1
+^결말 접합체$|gate239|cult02;c102-e1
+^서로의 결말을 먹는 도시$|gate240|cult05;c105-e2

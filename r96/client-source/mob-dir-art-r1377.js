@@ -331,8 +331,11 @@ function warm(){try{if(!prefs.on||typeof room!=='object'||!room)return;const ros
 function warmDuel(id,name,zone){try{const D=DATA(),seen=new Set(),zs=[zone,room&&room.id].filter(Boolean).map(String),nm=String(name||'').replace(/^중간보스\s*·\s*/,'');let n=0;
  const put=R=>{if(!R)return;for(const S of Object.values(R.sheets||{})){const p=S&&S.path;if(!p||seen.has(p))continue;seen.add(p);img(p);if(R.phaseDark)img(R.phaseDark+String(p).slice(String(p).lastIndexOf('/')+1));n++;}};
  for(const z of zs){put(D[String(id)+'@'+z]);if(nm)put(byName(D,z,nm));}put(D[String(id)]);if(nm)put(named1452(D,nm));
+ /* R2171: 사몽 단계(sm1006:) 보스의 전용 표는 열쇠가 '@samongboss:' 라 아래 훑기에서 빠져, 문이 열려도 받지 않고 처음 나올 때 옛 그림이 보였다 → entry() 와 같은 차례로 찾는다.
+    이름은 똑같을 때만 — 서로 포함되기만 해도 받던 것은 '총지배인'이 맘몬 둘, '미카엘라'가 악성 사념체, '파란불'이 역주행 목격자 시트까지 받게 했다 */
+ if(nm&&String(id).startsWith('sm1006:'))put(D['@samongboss:'+nm]||D['@samong:'+nm]);
  /* 보스 방 지역·id 를 정확히 모를 때를 위해 같은 이름(표 name)·같은 id 줄기의 표는 전부(몇 장 안 됨) */
- if(nm||id){for(const [k,R] of Object.entries(D)){if(!R||typeof R!=='object'||!R.sheets||k.charAt(0)==='@')continue;if((nm&&R.name&&(nm===R.name||nm.includes(R.name)||R.name.includes(nm)))||(id&&k.split('@')[0]===String(id)))put(R);}}stats.warmedDuel=(stats.warmedDuel||0)+n;return n;}catch(_){return 0;}}
+ if(nm||id){for(const [k,R] of Object.entries(D)){if(!R||typeof R!=='object'||!R.sheets||k.charAt(0)==='@')continue;if((nm&&R.name===nm)||(id&&k.split('@')[0]===String(id)))put(R);}}stats.warmedDuel=(stats.warmedDuel||0)+n;return n;}catch(_){return 0;}}
 if(typeof setInterval==='function')setInterval(warm,400);
 /* R2174(사용자 12-25 "보스방 진입 때 이전 그림자 이미지", "예전 보스 그림자로 이펙트"): 몸 말고 '그 적의 모습 한 장'을 따로 쓰는 자리(보스 이름 카드 R255·컷신 R568·분신 여섯 R162·환영 R61)는
    엔진 e.path(옛 원화)를 읽었다. 지금 몸을 그리는 그림과 같은 차례(불면귀 R760 → 이 표 → 승인 몹 R380·자세 프레임)로 한 칸을 알려 준다.
