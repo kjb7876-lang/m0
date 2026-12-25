@@ -96414,8 +96414,8 @@
     },
     {
       "path": "guide-r272.js",
-      "bytes": 14086,
-      "sha256": "b1912418d7e077c5afa9d284c8389fdac46791f7ca72f5d5bc7ca04753cacf2c"
+      "bytes": 15747,
+      "sha256": "fdc9332f35964b7143c8a2e23a4ea341860010410052a653204e780abd1083c2"
     },
     {
       "path": "guide-unstick-r222.js",
@@ -99219,7 +99219,7 @@
     }
   ],
   "fileCount": 19843,
-  "totalBytes": 2753677154,
+  "totalBytes": 2753678815,
   "webHTMLSha256": "748dc74e9aabea41fdd85d02c841e75852b12034d11aa77bfe10b275e196ff04",
   "largest": [
     {
