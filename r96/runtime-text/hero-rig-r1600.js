@@ -48,7 +48,7 @@ const NB=18,NV=26;/* 이어 붙이는 값 18: 골반 자리 3 · 무기 자리 3
 const LOWER=['Pelvis','Thigh_L','Shin_L','Foot_L','Toe_L','Thigh_R','Shin_R','Foot_R','Toe_R'];
 const FINGERS=['Index','Middle','Ring','Pinky'];
 // 몸놀림 한 벌. def={names,parents,t:[[x,y,z]…],q:[[x,y,z,w]…]}(쉬는 자세의 부모 기준 값), m=readMotion 결과, opt=영웅별 표
-function create(def,m,opt={}){
+function create(def,m,opt={}){const LIFTS=!!m.lift;
  const N=def.names.length,ix=Object.fromEntries(def.names.map((n,i)=>[n,i])),par=def.parents,need=n=>{const i=ix[n];if(i===undefined)throw Error('R1600 bone '+n);return i;};
  const RT=Float64Array.from(def.t.flat()),RQ=Float64Array.from(def.q.flat()),LQ=RQ.slice(),LT=RT.slice(),GQ=new Float64Array(N*4),GP=new Float64Array(N*3),G0Q=new Float64Array(N*4),G0P=new Float64Array(N*3);
  for(let i=0;i<N;i++)if(par[i]>=i)throw Error('R1600 bone order');
@@ -156,7 +156,7 @@ function create(def,m,opt={}){
    else if(R.jump){/* 순간 이동: 몸에서 본 발 자리에서 이어 간다 */for(let k=0;k<3;k++)o[k]=f.out[k]-T[k];v.fill(0);f.oy=wrap(f.oyaw-f.Ty);f.mode='air';}
    else if(glide){if(rebase||f.mode!=='air')start('air');}
    else if(f.mode==='down'){toModel(tv,6,f.W,0);const ex=tv[6]-T[0],ez=tv[8]-T[2],ey=abs(wrap(f.yaw-R.yaw-f.Ty)),e=f.err=hypot(ex,ez),other=feet[1-f.n];
-    if(!f.want&&!(spin&&(f.held+=dt)<max(.02,dt*1.1)&&e<.45))start('air');else if(run){if(e>.45||far(f,tv[6],tv[8],f.yaw-R.yaw)>REACH){/* 몸이 벌써 떠났다: 다리가 다 펴지기 전에 살짝 들어 다음 디딤까지 가져간다 */start('air');v[1]+=2.2;f.skip=true;}}
+    if(!f.want&&!(spin&&(f.held+=dt)<max(.02,dt*1.1)&&e<.45)){start('air');if(LIFTS&&!run&&S.act>0&&!rebase&&dt>0&&f.Tv[1]>1.2/* 살짝 뒤척이는 발 말고 정말 드는 발만 */&&e<.07+hypot(f.Tv[0],f.Tv[2])*dt){for(let k=0;k<3;k++)o[k]+=f.Tv[k]*dt;v.fill(0);}/* 발을 높이 들어 내딛도록 짠 동작(머리에 lift)은 디딘 자리에 있던 그대로 따라간다. 멈춰 있던 발의 빠르기에서 이으면 들어 올린 높이가 거의 다 깎여 발을 끌며 내딛는 것처럼 보인다 */}else if(run){if(e>.45||far(f,tv[6],tv[8],f.yaw-R.yaw)>REACH){/* 몸이 벌써 떠났다: 다리가 다 펴지기 전에 살짝 들어 다음 디딤까지 가져간다 */start('air');v[1]+=2.2;f.skip=true;}}
     else if(f.brace===2&&(f.hold-=dt)>0);/* 버티는 중 */else if((f.brace=0,e>STEP.near||ey>STEP.turn)&&((other.mode==='down'&&other.want)||e>.30||ey>50*DEG)||e>.03&&!fell&&far(f,tv[6],tv[8],f.yaw-R.yaw)>1.004/* 엉덩이가 떠나 다리가 다 펴지고도 모자란다: 다른 발을 기다리지 않고 옮겨 딛는다 */){start('step',STEP.dur*clamp(.70+e*1.2+ey*.2,.75,1.2)*(S.clip==='calm'&&S.kind==='idle'?1.6:1));f.h=STEP.lift*clamp(.45+e*2.6+ey*.4,.5,1.5);stats.steps++;}}
    else if(f.brace===1&&rebase){start('step',clamp(.06+f.out[1]*.14,.06,.11));f.h=.012;}
    else if(rebase){if(run&&!spin&&f.want&&f.mode==='air'&&f.out[1]<.12)f.wv.fill(0);/* 딛는 방식이 바뀌며 바로 딛을 발은 지나가던 빠르기를 버리고 보이던 그 자리에 내려선다 */if(run&&!spin)start('air');/* 자세를 고치던 발은 그대로 달리기의 뒷발이 된다 */else start(f.mode,f.mode==='step'?max(.12,f.dur*(1-f.u),fell?.12+min(.18,hypot(f.out[0]-T[0],f.out[2]-T[2])*.26):0):0);}

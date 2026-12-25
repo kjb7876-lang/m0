@@ -3,11 +3,17 @@
 from cast import *
 H=Hero('persona','/tmp/w/rig/persona-clean.npz');c=H.c
 T=.51;HIT=.16;F=360
+from ctrl import ypr
 _new=new
 def new(c,T,cyc=False):
     """the left hand bends the same way as the right one: the shared wrist frame turns the other way on the left, so its bend is written with the opposite sign"""
-    m=_new(c,T,cyc=cyc);k=m.key
+    m=_new(c,T,cyc=cyc);k=m.key;bend={}
     def key(t,**q):
+        # wR/wL: where the hand should be in the hero's own frame (x left, y up, z straight at the target), measured from the chest; turned into the chest frame with the bend of this key, of at=(pelvis, spine), or of the last one (R2574)
+        for z,v in zip(('pr','sp'),q.pop('at',())):bend[z]=v
+        for z in 'pr','sp':bend[z]=q.get(z,bend.get(z))
+        for z in 'RL':
+            if 'w'+z in q:q['fp'+z]=tuple((ypr(*bend['pr'])@ypr(*bend['sp'])).T@np.array(q.pop('w'+z),float))
         if 'ftL' in q:q['ftL']=np.array(q['ftL'],float)*[1,1,-1,1]   # _left
         return k(t,**q)
     m.key=key;return m
@@ -22,35 +28,35 @@ def feet(m):return m.foot('L',*FL),m.foot('R',*FR)
 def chain():
     m=new(c,T*4,cyc=True);m.smooth=False;m.lead=LEAD;m.wrap=F;K=lambda i,t,**k:m.key(i*T+t,**k)
     g_(m,0)
-    # 1 the downbeat: drawn up past the brow, thrown down and forward, a small rebound where the beat lands
-    K(0,.075,pel=(-.022,-.030,-.055),pr=(-34,-5,-3),sp=(-22,-9,-4),hd=(6,2,0),fpR=(-.225,.300,.060),ftR=(-30,0,-10,0),fistR=BATON,eR=(.95,-.10,-.20),fpL=(.185,-.060,.300),ftL=(-20,0,-30,0),fistL=OPEN,eL=(.80,-.50,-.20))
-    K(0,.115,fpR=(-.155,.245,.235))
-    K(0,.158,pel=(.018,-.110,.110),pr=(12,9,1),sp=(22,11,3),hd=(0,5,0),fpR=(-.030,-.060,.398),ftR=(0,0,-6,0),fistR=POINT,eR=(.80,-.60,-.05),fpL=(.255,-.190,.060),ftL=(-20,0,-10,0),fistL=SOFT,eL=(.75,-.30,-.65),shrug=.5)
-    K(0,.205,pel=(.022,-.118,.120),pr=(16,10,1),sp=(26,12,3),fpR=(-.022,-.095,.388));K(0,.262,fpR=(-.030,-.010,.394),ftR=(0,0,-14,0));K(0,.350,pel=(.015,-.095,.095),pr=(8,6,1),sp=(16,6,2),hd=(0,4,0),fpR=(-.060,-.020,.370),fistR=BATON,shrug=0)
-    # 2 the cue: the left hand is gathered at the right hip and laid open on the target, the right keeps the measure high behind
-    K(1,-.050,pel=(-.002,-.095,.055),pr=(-6,5,0),sp=(-4,5,1),hd=(0,4,0),fpL=(.060,-.225,.250),ftL=(30,0,-6,0),fistL=SOFT,eL=(.65,-.70,.05),fpR=(-.180,.060,.270),ftR=(-20,0,-14,0),eR=(.85,-.45,-.15))
-    K(1,.065,pel=(-.022,-.125,.005),pr=(-30,6,3),sp=(-30,8,4),hd=(4,4,0),fpL=(-.105,-.190,.225),ftL=(50,0,0,0),fistL=GRIP,fpR=(-.235,.150,.130),ftR=(-30,0,-10,0),eR=(.95,-.20,-.25))
-    K(1,.114,fpL=(-.075,-.075,.315))
-    K(1,.158,pel=(.012,-.062,.088),pr=(-26,-1,-2),sp=(0,-5,-4),hd=(0,3,0),fpL=(.055,.070,.402),ftL=PALM(-10,-36),fistL=FLAT,eL=(.85,-.50,-.05),fpR=(-.290,.205,-.020),ftR=(-40,0,0,0),fistR=BATON,eR=(.98,.0,-.20),shrug=.8)
-    K(1,.225,pel=(.018,-.052,.092),pr=(-18,-3,-3),sp=(12,-7,-5),fpL=(.120,.095,.390));K(1,.290,fpL=(.215,.100,.335),fistL=OPEN);K(1,.345,pel=(.006,-.066,.060),pr=(-16,0,-1),sp=(8,-2,-3),hd=(0,3,0),fpL=(.290,.030,.235),ftL=PALM(-10,-20),fpR=(-.265,.050,.090),shrug=0)
-    # 3 tutti: both hands cross low, rise through the middle and are flung open; the heels leave the floor
-    K(2,-.045,pel=(-.004,-.115,.025),pr=(-18,6,0),sp=(-2,8,-1),hd=(1,4,0),fpL=(.140,-.150,.320),fpR=(-.150,-.190,.290),ftR=(10,0,-10,0))
-    K(2,.065,pel=(-.008,-.215,.000),pr=(-14,14,0),sp=(-4,21,0),hd=(1,-4,0),fpR=(.075,-.270,.255),ftR=(30,0,0,0),fistR=GRIP,eR=(.85,-.50,.15),fpL=(-.075,-.300,.235),ftL=(30,0,0,0),fistL=GRIP,eL=(.85,-.50,.15))
-    K(2,.112,fpR=(.020,-.120,.320),fpL=(-.020,-.140,.320))
-    K(2,.158,pel=(.006,-.030,.085),pr=(-4,-1,0),sp=(0,-4,0),hd=(0,-3,0),fpR=(-.095,.100,.396),ftR=PALM(0,-34),fistR=FLAT,eR=(.92,-.38,-.05),fpL=(.095,.100,.396),ftL=PALM(0,-34),fistL=FLAT,eL=(.92,-.38,-.05),shrug=1.2)
-    K(2,.235,pel=(.008,-.002,.078),pr=(-2,-7,0),sp=(0,-17,0),hd=(0,-10,0),fpR=(-.290,.250,.220),fpL=(.290,.250,.220),fistR=OPEN,fistL=OPEN)
+    # 1 the downbeat: the front knee and the whole right arm go up over the brow while the left hand points out the target; then the body falls into a long lunge and the beat is thrown down along it (R2574)
+    K(0,.072,pel=(-.036,-.030,-.095),pr=(-46,-6,-5),sp=(-24,-13,-6),hd=(6,2,0),wR=(-.12,.44,-.20),ftR=(-30,0,-10,0),fistR=BATON,eR=(.95,.10,-.25),ftL=(-20,0,-30,0),fistL=OPEN,eL=(.80,-.50,-.20));K(0,.052,wL=(.02,.06,.54),at=((-42,-5,-4),(-22,-10,-5)));K(0,.100,wL=(.17,-.12,.38),at=((-26,2,-2),(-8,-2,-2)));K(0,.145,eL=(.45,-.10,-.90),wL=(.32,-.24,.06),at=((8,12,0),(16,13,2)))
+    K(0,.115,pr=(-20,6,-2),sp=(2,4,-1),wR=(-.14,.40,.20))
+    K(0,.158,pel=(.020,-.165,.195),pr=(18,14,1),sp=(26,17,3),hd=(0,4,0),wR=(-.06,.02,.56),ftR=(0,0,-6,0),fistR=POINT,eR=(.80,-.60,-.05),ftL=(-20,0,-10,0),fistL=SOFT,shrug=.5);K(0,.195,wL=(.31,-.08,-.34),at=((22,16,1),(30,19,3)));K(0,.245,eL=(.55,.75,-.35),wL=(.25,.09,-.50),at=((23,17,1),(31,20,3)))
+    K(0,.205,pel=(.024,-.180,.212),pr=(23,17,1),sp=(31,20,3),wR=(-.05,-.05,.56));K(0,.262,wR=(-.05,.07,.54),ftR=(0,0,-14,0));K(0,.350,pel=(.016,-.140,.145),pr=(12,10,1),sp=(20,10,2),hd=(0,4,0),wR=(-.08,.02,.47),fistR=BATON,wL=(.32,-.02,-.36),shrug=0);K(0,.405,eL=(.45,-.10,-.90),wL=(.27,-.35,-.02),at=((2,8,0),(8,8,1)))
+    # 2 the cue: the weight sinks back and both hands are gathered at the right hip; the left arm is laid open on the target with the lunge, the right one is held out high behind like a drawn line (R2574)
+    K(1,-.055,pel=(-.002,-.120,.065),pr=(-10,6,0),sp=(-8,6,1),hd=(0,4,0),fpL=(.080,-.225,.230),ftL=(30,0,-6,0),fistL=SOFT,eL=(.65,-.70,.05),fpR=(-.190,.050,.270),ftR=(-20,0,-14,0),eR=(.85,-.45,-.15))
+    K(1,.058,pel=(-.036,-.195,-.040),pr=(-46,7,4),sp=(-34,11,5),hd=(4,3,0),wL=(-.25,-.21,.08),ftL=(50,0,0,0),fistL=GRIP,wR=(-.12,.14,-.34),ftR=(-30,0,-10,0),eR=(.95,-.20,-.25))
+    K(1,.114,pr=(-34,6,1),sp=(-18,8,0),wL=(-.18,-.07,.36))
+    K(1,.158,pel=(.024,-.155,.165),pr=(-14,4,-3),sp=(4,2,-6),hd=(0,2,0),wL=(.02,.08,.55),ftL=PALM(-10,-36),fistL=FLAT,eL=(.85,-.50,-.05),wR=(-.36,.26,-.34),ftR=(-40,0,0,0),fistR=BATON,eR=(.98,.0,-.20),shrug=.8)
+    K(1,.225,pel=(.034,-.162,.180),pr=(8,2,-5),sp=(22,-2,-9),wL=(.36,.14,.38),wR=(-.27,.29,-.38));K(1,.290,wL=(.50,.16,.12),fistL=OPEN);K(1,.345,pel=(.016,-.120,.105),pr=(2,3,-2),sp=(14,0,-5),hd=(0,3,0),wL=(.42,.04,.14),ftL=PALM(-10,-20),wR=(-.34,-.12,-.32),eR=(.55,.40,-.75),shrug=0);K(1,.405,wR=(-.29,-.36,-.06),at=((-6,5,-1),(7,5,-3)),eR=(.45,-.10,-.90))
+    # 3 tutti: both hands cross low over a deep crouch, rise through the middle and are flung open to the sky; the whole body follows them up (R2574)
+    K(2,-.045,pel=(-.004,-.140,.030),pr=(-14,8,0),sp=(0,10,-1),hd=(1,4,0),fpL=(.170,-.170,.320),fpR=(-.180,-.200,.280),ftR=(10,0,-10,0))
+    K(2,.065,pel=(-.008,-.260,-.010),pr=(-14,16,0),sp=(-4,24,0),hd=(1,-4,0),fpR=(.095,-.290,.255),ftR=(30,0,0,0),fistR=GRIP,eR=(.85,-.50,.15),fpL=(-.095,-.320,.235),ftL=(30,0,0,0),fistL=GRIP,eL=(.85,-.50,.15))
+    K(2,.112,fpR=(.030,-.170,.300),fpL=(-.030,-.190,.300))
+    K(2,.158,pel=(.006,-.030,.110),pr=(-4,-1,0),sp=(0,-4,0),hd=(0,-3,0),fpR=(-.105,.110,.480),ftR=PALM(0,-34),fistR=FLAT,eR=(.92,-.38,-.05),fpL=(.105,.110,.480),ftL=PALM(0,-34),fistL=FLAT,eL=(.92,-.38,-.05),shrug=1.2)
+    K(2,.235,pel=(.008,.030,.100),pr=(-2,-9,0),sp=(0,-21,0),hd=(0,-14,0),fpR=(-.300,.330,.380),fpL=(.300,.330,.380),fistR=OPEN,fistL=OPEN);K(2,.285,fpR=(-.410,.390,.200),fpL=(.420,.330,.170))
     # 4 the cut-off: one whole turn, the right hand draws the circle over the heads, closes it, and the last chord is thrown from a deep lunge
-    K(2,.335,pel=(.045,-.030,.120),pr=(92,1,3),sp=(22,-4,3),hd=(124,1,0),fpR=(-.300,.260,.080),ftR=(-40,0,-10,0),fistR=BATON,eR=(.98,.10,-.15),fpL=(.330,.020,.050),ftL=(-20,0,-20,0),eL=(.92,-.20,-.30),fistL=OPEN,shrug=0)
+    K(2,.335,pel=(.045,-.030,.120),pr=(92,1,3),sp=(22,-4,3),hd=(124,1,0),fpR=(-.300,.260,.080),ftR=(-40,0,-10,0),fistR=BATON,eR=(.98,.10,-.15),fpL=(.380,.160,.050),ftL=(-20,0,-20,0),eL=(.92,-.20,-.30),fistL=OPEN,shrug=0)
     K(2,.430,pel=(.055,-.035,.140),pr=(212,2,2),sp=(14,0,2),hd=(256,2,0),fpR=(-.255,.305,.110),fpL=(.325,.020,.070))
     K(3,.030,pel=(.036,-.095,.095),pr=(306,2,-1),sp=(-6,-2,-2),hd=(350,2,0),fpR=(-.230,.300,.080),ftR=(-30,0,-10,0),fistR=GRIP,eR=(.96,-.05,-.20),fpL=(.170,-.040,.310),ftL=(-20,0,-30,0),fistL=OPEN,eL=(.80,-.50,-.15))
     K(3,.078,pel=(.020,-.150,.070),pr=(328,2,-2),sp=(-20,-1,-3),hd=(F+2,2,0),fpR=(-.235,.285,.050),fpL=(.140,-.045,.340));K(3,.125,fpL=(.265,-.080,.150))
-    K(3,.158,pel=(.012,-.205,.205),pr=(F+16,12,1),sp=(26,13,2),hd=(F,6,0),fpR=(.0,.045,.402),ftR=(0,0,-6,0),fistR=POINT,eR=(.80,-.60,.0),fpL=(.305,-.085,-.020),ftL=(-10,0,-10,0),fistL=OPEN,eL=(.80,-.10,-.60),shrug=1)
-    K(3,.225,pel=(.012,-.216,.222),pr=(F+18,13,1),sp=(29,14,2),fpR=(.004,.035,.404),fpL=(.320,-.030,-.110));K(3,.330,pel=(.006,-.165,.150),pr=(F+4,8,0),sp=(16,8,1),hd=(F+1,5,0),fpR=(-.050,.005,.380),fistR=BATON,fpL=(.300,-.130,.0),shrug=0)
+    K(3,.158,pel=(.012,-.205,.205),pr=(F+16,12,1),sp=(26,13,2),hd=(F,6,0),wR=(-.06,.045,.55),ftR=(0,0,-6,0),fistR=POINT,eR=(.80,-.60,.0),fpL=(.305,-.085,-.020),ftL=(-10,0,-10,0),fistL=OPEN,eL=(.80,-.10,-.60),shrug=1)
+    K(3,.225,pel=(.012,-.216,.222),pr=(F+18,13,1),sp=(29,14,2),wR=(-.05,.035,.56),fpL=(.320,-.030,-.110));K(3,.330,pel=(.006,-.165,.150),pr=(F+4,8,0),sp=(16,8,1),hd=(F+1,5,0),wR=(-.08,.005,.47),fistR=BATON,fpL=(.300,-.130,.0),shrug=0)
     K(3,.430,pel=(-.002,-.080,.045),pr=(F-12,2,-.5),sp=(2,1,0),hd=(F+3,4,0),fpR=(-.130,.030,.320),ftR=(-14,0,-12,0),fpL=(.255,-.205,.120),ftL=(-30,0,-16,0),eL=(.75,-.45,-.45),eR=(.84,-.52,-.10))
     m.key(0,kL=6,kR=8);m.key(2*T+.3,kL=4,kR=4);m.key(3*T+.16,kL=8,kR=10)
     yaw=lambda t:float(m.ch['pr'](t+m.lead['pr'])[0]);L,R=feet(m)
-    L.step(.045,.155,.118,.350,6,h=.05,heel=14);R.pivot(.08,.20,-20);R.heel((0,0),(.05,8),(.158,24),(.33,18),(.45,0),(2*T+.07,4),(2*T+.158,30),(2*T+.225,42),(2*T+.27,10),(2*T+.30,0),(3*T+.10,0),(3*T+.17,34),(3*T+.34,16),(3*T+.42,0),(4*T,0))
-    R.step(T-.04,T+.10,-.145,-.040,-36,h=.04);L.step(2*T-.06,2*T+.05,.120,.235,8,h=.035)
+    L.step(.035,.155,.118,.490,6,h=.13,heel=16);R.pivot(.08,.20,-20);R.heel((0,0),(.05,8),(.158,32),(.33,24),(.45,0),(T+.06,0),(T+.158,28),(T+.30,22),(T+.40,6),(2*T+.07,4),(2*T+.158,30),(2*T+.225,42),(2*T+.27,10),(2*T+.30,0),(3*T+.10,0),(3*T+.17,34),(3*T+.34,16),(3*T+.42,0),(4*T,0))
+    L.step(T-.075,T+.040,.100,.215,6,h=.03);R.step(T-.02,T+.075,-.145,-.115,-36,h=.03);L.step(T+.062,T+.156,.150,.480,12,h=.06,heel=14);L.step(2*T-.06,2*T+.05,.120,.235,8,h=.035)
     L.heel((0,0),(2*T+.07,0),(2*T+.17,26),(2*T+.25,36),(3*T+.0,30),(3*T+.09,0),(4*T,0))
     a,b=2*T+.255,3*T+.075;L.spin(a,b,yaw);R.spin(a+.01,b-.005,yaw,about=(.09,.22),h=.15,heel=34)
     L.step(3*T+.070,3*T+.156,.125,.490,F+4,h=.05,heel=8);R.step(3*T+.062,3*T+.135,-.130,-.180,F-24,h=.03);L.step(3*T+.325,3*T+.455,*FL[:2],F+FL[2],h=.05);R.step(3*T+.400,3*T+.505,*FR[:2],F+FR[2],h=.035)
