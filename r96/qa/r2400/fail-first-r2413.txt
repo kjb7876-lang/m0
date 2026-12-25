@@ -1,0 +1,13 @@
+ok   그림마다 주인을 안다
+FAIL all: 새 그림이 모두 목록에 있다  ["assets/r2402/mob-blade.webp","assets/r2402/mob-blunt.webp","assets/r2402/mob-claw.webp","assets/r2402/mob-shade.webp"]
+FAIL hwando: 새 그림이 모두 목록에 있다  ["assets/r2401/dash-hwando.webp","assets/r2401/hwando-q.webp"]
+FAIL hunter: 새 그림이 모두 목록에 있다  ["assets/r2401/dash-hunter.webp","assets/r2401/hunter-r.webp","assets/r2406/hunter.webp"]
+FAIL slayer: 새 그림이 모두 목록에 있다  ["assets/r2406/slayer-sword-rim.webp"]
+FAIL gunner: 새 그림이 모두 목록에 있다  ["assets/r2401/gunner-r.webp","assets/r2406/gunner.webp"]
+FAIL seoha: 새 그림이 모두 목록에 있다  ["assets/r2401/dash-seoha.webp","assets/r2401/seoha-q.webp","assets/r2401/seoha-r.webp","assets/r2401/seoha-w.webp","assets/r2406/seoha-gears.webp","assets/r2406/seoha.webp"]
+FAIL neon: 새 그림이 모두 목록에 있다  ["assets/r2401/dash-neon.webp","assets/r2401/neon-q.webp","assets/r2401/neon-r.webp","assets/r2401/neon-w.webp","assets/r2405/veil-dark.webp","assets/r2405/veil-tox.webp"]
+FAIL michaela: 새 그림이 모두 목록에 있다  ["assets/r2401/dash-michaela.webp","assets/r2401/michaela-e.webp","assets/r2401/michaela-q.webp","assets/r2401/michaela-w.webp","assets/r2406/michaela.webp","assets/r2408/rose-pillar.webp"]
+FAIL lauren: 새 그림이 모두 목록에 있다  ["assets/r2401/dash-lauren.webp","assets/r2401/lauren-q.webp","assets/r2401/lauren-r.webp","assets/r2401/lauren-w.webp","assets/r2406/lauren.webp"]
+ok   다른 영웅의 목록이나 공통 목록에 섞이지 않았다
+ok   재해 그림(r2403)은 그 방에서만 쓰므로 넣지 않는다
+R2413 CPU 3/12

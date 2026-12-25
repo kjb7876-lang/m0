@@ -45,12 +45,13 @@ const shown=new Set();
 function bossInfo(s){try{if(!s||s.part!=='pre')return null;const r=regionById?.[s.id];if(!r||!(r.bosses?.length))return null;const k=String(s.id)+':'+(typeof layer!=='undefined'?layer:'');if(shown.has(k))return null;shown.add(k);
   const live=(typeof room!=='undefined'&&room?.enemies||[]).find(e=>e&&e.boss&&e.hp>0);return {region:String(r.title||''),boss:String(live?.name||r.bosses[0]?.name||''),...artOf(live)};}catch(e){fail(e);return null;}}
 // R1036: 실루엣 그림은 게임이 지금 그 보스 몸을 그리는 그림으로(불면귀는 R760 portrait — 엔진 e.path 는 옛 회백 해골). 없으면 e.path 그대로.
-function artOf(e){let p=null;try{p=e?window.__STORYWORLD_BULMYEONGWI_R760__?.portrait?.(e)||null:null;}catch(err){fail(err);}
+// R2174: 다른 보스도 같은 버그(교단·일곱 죄·사이보그 교주 …) → R1377 portrait 가 지금 몸 그림을 알려 준다.
+function artOf(e){let p=null;try{p=e?window.__STORYWORLD_BULMYEONGWI_R760__?.portrait?.(e)||window.__STORYWORLD_MOB_DIR_ART_R1377__?.portrait?.(e,'front')||null:null;}catch(err){fail(err);}
  return p&&p.path?{path:String(p.path),crop:p.crop||null}:{path:e?.path||null,crop:null};}
 const GOLD='#c9a46a',IVORY='#efe2cf',SHADE='58,13,34',SERIF='"Gowun Batang","Noto Serif KR","Nanum Myeongjo","Malgun Gothic",serif';
 const ease=x=>x<=0?0:x>=1?1:x*x*(3-2*x),win=(t,a,b)=>ease((t-a)/(b-a));
 function bossArt(path,crop){try{if(!path||typeof readyImage!=='function')return null;const r=readyImage(path);const im=r?.image;if(!im)return null;const iw=im.naturalWidth||im.width||0,ih=im.naturalHeight||im.height||0;if(!(iw>1&&ih>1))return null;
- const c=crop||r.crop||{x:0,y:0,w:iw,h:ih},k=Math.min(1,512/Math.max(c.w||iw,c.h||ih)),w=Math.max(1,Math.round((c.w||iw)*k)),h=Math.max(1,Math.round((c.h||ih)*k));
+ const c=window.__STORYWORLD_MOB_DIR_ART_R1377__?.tight?.(path,crop)||crop||r.crop||{x:0,y:0,w:iw,h:ih},k=Math.min(1,512/Math.max(c.w||iw,c.h||ih)),w=Math.max(1,Math.round((c.w||iw)*k)),h=Math.max(1,Math.round((c.h||ih)*k));
  // 원본이 칼로 자른 듯 끝나면(끝 열 불투명 > 높이 12%, 루시퍼 오른쪽 날개 등) 그쪽 14% 를 서서히 투명하게(R568 과 같은 처리)
  const base=document.createElement('canvas');base.width=w;base.height=h;const bg=base.getContext('2d');if(!bg)return null;bg.drawImage(im,+c.x||0,+c.y||0,c.w||iw,c.h||ih,0,0,w,h);
  try{const d=bg.getImageData?.(0,0,w,h)?.data;if(d){const col=x=>{let n=0;for(let y=0;y<h;y++)if(d[(y*w+x)*4+3]>40)n++;return n;},F=Math.max(8,w*.14);

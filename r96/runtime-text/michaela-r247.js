@@ -14,7 +14,7 @@ const REV='R247-michaela-1',KEY='storyworld.r247.michaela';
 let on=true;try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&s.on===false)on=false;}catch(_){}
 const stats={z:0,x:0,hits:0,heal:0,drawn:0,errors:0};let lastError=null;const fail=e=>{stats.errors++;lastError=String(e?.message||e).slice(0,200);};
 const T=()=>typeof time==='number'?time:0,SPR=()=>window.__STORYWORLD_FX_SPRITES_R106__;
-const BLOOD={a:[150,22,34],b:[236,120,110]},GOLD={a:[236,190,120],b:[255,246,222]},PALE={a:[200,150,120],b:[255,236,210]};
+const BLOOD={a:[150,22,34],b:[236,120,110]},GOLD={a:[236,190,120],b:[255,246,222]},PALE={a:[200,150,120],b:[255,236,210]},SILVER={a:[150,160,184],b:[242,246,255]};
 const CD={w:5,e:9};
 const solo=()=>{let m=null;try{m=window.__STORYWORLD_COOP_SIM_R62__?.mode?.();}catch(_){}return !m||m==='off';};
 const mine=()=>on&&typeof player==='object'&&player?.hero==='michaela'&&solo();
@@ -28,20 +28,22 @@ function aimAngle(){const e=nearest(12);if(e)return Math.atan2(e.y-player.y,e.x-
 function hit(e,amount,tag){try{if(typeof hitEnemy==='function'){hitEnemy(e,amount,{kind:'hero-skill-r247',ability:tag,hero:'michaela'});stats.hits++;}}catch(err){fail(err);}}
 const fx=[];const SENT={type:'r247-fx',x:0,y:0,age:0,life:Infinity};
 function armSent(){try{if(typeof effects!=='undefined'&&Array.isArray(effects)&&!effects.includes(SENT)){SENT.age=0;effects.push(SENT);}}catch(_){}}
+// R2401: 새 시트(몸 뒤에 까는 그림)가 나왔으면 참 — 그때는 아래 옛 그림을 겹쳐 그리지 않는다
+const sig=(x,y,k,o)=>{try{return window.__STORYWORLD_SKILL_SIG_R2401__?.strike?.(x,y,k,o)===true;}catch(_){return false;}};
 // Z 성흔 광시
 function castZ(){const g=GS('w'),lv=level('w'),a=aimAngle(),L=(7+.5*lv)*g.range,W=(.8+.08*lv)*g.range,dmg=power()*(1.5+.15*lv)*g.power,o={x:player.x,y:player.y};let healed=0;
  for(const e of live()){const dx=e.x-o.x,dy=e.y-o.y,t=dx*Math.cos(a)+dy*Math.sin(a);if(t<0||t>L)continue;const perp=Math.abs(-dx*Math.sin(a)+dy*Math.cos(a));if(perp>W+(e.radius||.3))continue;
   try{if(typeof clearLine==='function'&&!clearLine(o,e))continue;}catch(_){}hit(e,dmg,'michaelaAngelRayR247');if(healed<5&&typeof maxHP==='function'){player.hp=Math.min(maxHP(),player.hp+maxHP()*.02);healed++;stats.heal++;}}
- fx.push({k:'z',t0:T(),life:.62,o,a,L,W,lv,seed:Math.random()*6});armSent();stats.z++;return true;}
+ fx.push({k:'z',t0:T(),life:.62,o,a,L,W,lv,seed:Math.random()*6,sig:sig(o.x,o.y,'michaela-w',{tx:o.x+Math.cos(a)*L,ty:o.y+Math.sin(a)*L,s:W/.8})});armSent();stats.z++;return true;}
 // X 제네시스 성광주
 function castX(){const g=GS('e'),lv=level('e'),tgt=nearest(10*g.range),a=aimAngle(),c=tgt?{x:tgt.x,y:tgt.y}:{x:player.x+Math.cos(a)*3,y:player.y+Math.sin(a)*3},n=5+lv,R=(2.6+.3*lv)*g.range,dmg=power()*(1.2+.12*lv)*g.power,pts=[{...c,d:.45}];
  for(let i=1;i<n;i++){const ang=i/(n-1)*Math.PI*2+Math.random()*.4,r=R*(.45+.55*Math.random()),p={x:c.x+Math.cos(ang)*r,y:c.y+Math.sin(ang)*r,d:.45+i*.08};try{if(typeof blocked==='function'&&blocked(p.x,p.y,.2,room))continue;}catch(_){}pts.push(p);}
  const f={k:'x',t0:T(),life:.45+pts.length*.08+.7,c,R,lv,pts,hitDone:new Set(),dmg,seed:Math.random()*6};fx.push(f);armSent();stats.x++;return true;}
-function tickX(){const t=T();for(const f of fx){if(f.k!=='x')continue;for(let i=0;i<f.pts.length;i++){if(f.hitDone.has(i))continue;const p=f.pts[i];if(t-f.t0<p.d)continue;f.hitDone.add(i);for(const e of live())if(Math.hypot(e.x-p.x,e.y-p.y)<1.3+(e.radius||.3))hit(e,f.dmg,'michaelaGenesisR247');}}
+function tickX(){const t=T();for(const f of fx){if(f.k!=='x')continue;for(let i=0;i<f.pts.length;i++){if(f.hitDone.has(i))continue;const p=f.pts[i];if(t-f.t0<p.d)continue;f.hitDone.add(i);p.sig=sig(p.x,p.y,'michaela-e',{s:1+.07*f.lv});for(const e of live())if(Math.hypot(e.x-p.x,e.y-p.y)<1.3+(e.radius||.3))hit(e,f.dmg,'michaelaGenesisR247');}}
  for(let i=fx.length-1;i>=0;i--)if(t-fx[i].t0>fx[i].life)fx.splice(i,1);}
 // 그림
 function draw(){const S0=SPR();if(!S0||typeof project!=='function')return;const S={draw:(n,F,x,y,w,h,o={})=>S0.draw(n,F,x,y,w,h,{overHero:true,...o}),along:(n,F,x0,y0,x1,y1,w,o={})=>S0.along?.(n,F,x0,y0,x1,y1,w,{overHero:true,...o})};const H=typeof actorHeight==='function'?actorHeight():60,t=T();
- for(const f of fx){const v=(t-f.t0)/f.life;if(v<0||v>1)continue;stats.drawn++;const u=1-v,g=1+.07*f.lv;
+ for(const f of fx){const v=(t-f.t0)/f.life;if(v<0||v>1)continue;stats.drawn++;if(f.sig)continue;const u=1-v,g=1+.07*f.lv;
   if(f.k==='z'){const q=project(f.o.x,f.o.y),e=project(f.o.x+Math.cos(f.a)*f.L,f.o.y+Math.sin(f.a)*f.L),ang=Math.atan2(e.y-q.y,e.x-q.x);
    // 등 뒤 날개 한 쌍
    S.draw('wing',GOLD,q.x+H*.25,q.y-H*.75,H*1.3*g,H*1.3*g,{alpha:.75*u});S.draw('wing',GOLD,q.x-H*.25,q.y-H*.75,H*1.3*g,H*1.3*g,{alpha:.75*u,flip:true});
@@ -52,8 +54,9 @@ function draw(){const S0=SPR();if(!S0||typeof project!=='function')return;const 
    for(let i=0;i<4+f.lv;i++){const k=(i+.5)/(4+f.lv),x=q.x+(e.x-q.x)*k+Math.sin(f.seed+i*1.7)*H*.4,y=q.y-H*.45+(e.y-q.y)*k+v*H*.9;S.draw('feather',PALE,x,y,H*.18*g,H*.5*g,{alpha:.8*u,angle:Math.sin(t*3+i)*.6});}}
   else{const c=project(f.c.x,f.c.y);const el=t-f.t0;
    // 하늘의 후광 + 바닥 성흔 십자가(예고)
-   S.draw('halo',GOLD,c.x,c.y-H*3.2,H*2.2*g,H*.8*g,{alpha:Math.min(1,el*3)*u});if(el<.6)S.draw('cross',BLOOD,c.x,c.y,H*1.6*g,H*.8*g,{alpha:.55*Math.min(1,el*3),squash:.5});
-   for(const p of f.pts){const d=el-p.d;if(d<0)continue;const w=Math.min(1,d/.12),fade=Math.max(0,1-(d-.15)/.55),q=project(p.x,p.y);
+   /* R2411: 금빛 고리 대신 하늘에서 거꾸로 피었다 지는 피안화(몸 뒤). 그림을 못 받았으면 아래 고리 */const L=window.__STORYWORLD_HERO_HALO_R2406__,sky=()=>L.lily(el<.4?8+el/.4*4:v<.8?12:12+(v-.8)/.2*4,c.x,c.y-H*3.4,H*4.6*g,.5*Math.min(1,el*4),true),own={id:'r247:sky:'+f.t0.toFixed(2),kind:'projectile',groundAligned:true,x:f.c.x,y:f.c.y};
+   if(L?.lilyReady?.()){if(typeof ctx.scope==='function')ctx.scope(own,sky);else sky();}else S.draw('halo',f.pts[0].sig?SILVER:GOLD,c.x,c.y-H*3.2,H*2.2*g,H*.8*g,{alpha:Math.min(1,el*3)*u});if(el<.6)S.draw('cross',BLOOD,c.x,c.y,H*1.6*g,H*.8*g,{alpha:.55*Math.min(1,el*3),squash:.5});
+   for(const p of f.pts){const d=el-p.d;if(d<0)continue;if(p.sig)continue;const w=Math.min(1,d/.12),fade=Math.max(0,1-(d-.15)/.55),q=project(p.x,p.y);
     S.draw('pillar',GOLD,q.x,q.y,H*.9*g,H*4.2*g*w,{alpha:.95*fade,pivot:[.5,1]});S.draw('pillar',BLOOD,q.x,q.y,H*1.4*g,H*3.4*g*w,{alpha:.4*fade,pivot:[.5,1]});
     S.draw('glow',GOLD,q.x,q.y-H*.1,H*1.6*g,H*.8*g,{alpha:.8*fade});
     for(let i=0;i<3;i++)S.draw('feather',PALE,q.x+Math.sin(f.seed+i*2.1+p.x)*H*.6,q.y-H*(1.6-d*1.4)-i*H*.3,H*.16*g,H*.45*g,{alpha:.75*fade,angle:Math.sin(t*2.6+i)*.7});}}}}

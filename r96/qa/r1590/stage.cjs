@@ -10,11 +10,11 @@ const BOSSED=new Set([SRC,...KINDS].filter(f=>fs.existsSync(f)).flatMap(f=>[...f
 let mods=null;
 async function modules(){if(mods)return mods;if(!fs.existsSync(path.join(SITE,'vendor/three/build/three.module.js')))throw Error('먼저 python3 scripts/build-r96.py 로 site 를 만든다');
  globalThis.self=globalThis;globalThis.createImageBitmap=async()=>({width:4,height:4,close(){}});const u=pathToFileURL(SITE).href+'/';
- const T=await import(u+'vendor/three/build/three.module.js'),{GLTFLoader}=await import(u+'vendor/three/examples/jsm/loaders/GLTFLoader.js'),{MeshoptDecoder}=await import(u+'vendor/three/examples/jsm/libs/meshopt_decoder.module.js');await MeshoptDecoder.ready;return mods={T,GLTFLoader,MeshoptDecoder};}
+ const T=await import(u+'vendor/three/build/three.module.js'),{GLTFLoader}=await import(u+'vendor/three/examples/jsm/loaders/GLTFLoader.js'),{MeshoptDecoder}=await import(u+'vendor/three/examples/jsm/libs/meshopt_decoder.module.js');await MeshoptDecoder.ready;const SkeletonUtils=await import(u+'vendor/three/examples/jsm/utils/SkeletonUtils.js');return mods={T,GLTFLoader,MeshoptDecoder,SkeletonUtils};}
 const PX=60,ART='assets/r1395/029-fallen-angel-knight/walk_down.webp';
 /** opt: storage 저장값, search 주소 뒤, webdriver, tier 성능 단계(없으면 R1023 없음), room 방 값, fetchFail 받기 실패 횟수, kid 볼 보스(표 이름, 없으면 타락천사 기사), noStore 저장소 막힘, kinds 부별 표에 더 얹을 줄, master 설정 키 덧씌우기(false 면 없음, 함수면 대신 쓸 것), dom 2D·3D 단추가 붙는 작은 화면 */
 async function stage(opt={}){
- const {T,GLTFLoader,MeshoptDecoder}=await modules(),store={...(opt.storage||{})},log={fetch:0,got:{},compiled:0,renders:0,disposed:0,asked:[]};
+ const {T,GLTFLoader,MeshoptDecoder,SkeletonUtils}=await modules(),store={...(opt.storage||{})},log={fetch:0,got:{},compiled:0,renders:0,disposed:0,asked:[]};
  const W={console:{...console,warn(){},error(){}},Math,Date,JSON,Object,Number,String,Array,Map,Set,WeakMap,WeakSet,Promise,Float32Array,Float64Array,Uint16Array,Uint8Array,Int32Array,Int16Array,Int8Array,Uint32Array,Symbol,Error,Reflect,RegExp,URL,isFinite,parseFloat,Infinity,NaN,queueMicrotask};
  let raf=[],ivs=[];W.window=W.self=W.globalThis=W;
  W.localStorage=opt.noStore?{getItem(){throw Error('막힘');},setItem(){throw Error('막힘');}}:{getItem:k=>store[k]??null,setItem:(k,v)=>{store[k]=String(v);},removeItem:k=>{delete store[k];}};
@@ -31,7 +31,7 @@ async function stage(opt={}){
   const inside=e=>{for(let p=e;p;p=p.parentNode)if(p===body||p===head)return true;return false;};W.started=true;W.modal=false;W.storyScene=null;
   Object.assign(W.document,{body,head,documentElement:body,createElement:t=>mk(t),getElementById:id=>all.find(e=>e.id===id&&inside(e))||null,querySelector:q=>q==='nav.topnav'?nav:null});}
  let bad=opt.fetchFail||0;W.fetch=async u=>{log.fetch++;log.got[u]=(log.got[u]||0)+1;if(bad>0){bad--;return {ok:false,status:404};}const b=fs.readFileSync(path.join(RT,String(u).replace(/^\.\//,'').replace(/\?.*$/,'')));return {ok:true,status:200,arrayBuffer:async()=>b.buffer.slice(b.byteOffset,b.byteOffset+b.length)};};
- W.__imp=async p=>/GLTFLoader/.test(p)?{GLTFLoader}:{MeshoptDecoder};
+ W.__imp=async p=>/GLTFLoader/.test(p)?{GLTFLoader}:/SkeletonUtils/.test(p)?SkeletonUtils:{MeshoptDecoder};
  if(opt.tier!=null)W.__STORYWORLD_MOBILE_TIER_R1023__={active:()=>true,tier:()=>W.tier90,pcGrade:()=>W.tier90>=3};W.tier90=opt.tier;
  const dim0=Object.freeze({use:(tag,kid,b)=>{log.asked.push(tag+':'+kid);return opt.old3d?true:false;},active:()=>!!opt.old3d,decide:()=>opt.old3d?'3d':'2d',revision96:'base'});W.__STORYWORLD_MOB_DIM_R1385__=dim0;
  let settingsOpened=0;W.showSettings=()=>{settingsOpened++;const h=el('div');h.id='combatScreenR1021';byId.combatScreenR1021=h;return 'ok';};

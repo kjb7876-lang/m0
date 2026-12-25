@@ -1,0 +1,36 @@
+FAIL 톱니 한 쌍을 한 장으로 그린다: 부른 자리, 반지름에 맞춘 너비  [null,[]]
+FAIL 몸 뒤 땅에 깔리고, 빛으로 덧칠하지 않고, 투명도 .666 을 넘지 않는다  TypeError: g.H.gears is not a function
+    at /home/user/m0/r96/qa/r2400/r2412-cpu-check.cjs:8:70
+    at ok (/home/user/m0/r96/qa/r2400/r2412-cpu-check.cjs:3:47)
+    at Object.<anonymous> (/home/user/m0/r96/qa/r2400/r2412-cpu-check.cjs:8:1)
+    at Module._compile (node:internal/modules/cjs/loader:17
+FAIL 돈다: 여덟 칸을 차례로, 반대쪽은 거꾸로. 시간이 음수여도 칸 안  TypeError: g.H.gears is not a function
+    at /home/user/m0/r96/qa/r2400/r2412-cpu-check.cjs:9:89
+    at ok (/home/user/m0/r96/qa/r2400/r2412-cpu-check.cjs:3:47)
+    at Object.<anonymous> (/home/user/m0/r96/qa/r2400/r2412-cpu-check.cjs:9:1)
+    at Module._compile (node:internal/modules/cjs/loader:17
+FAIL 경계: 크기 0·사라진 뒤·잘못된 값은 아무것도 그리지 않고 옛 그림으로도 넘어가지 않는다  TypeError: g.H.gears is not a function
+    at /home/user/m0/r96/qa/r2400/r2412-cpu-check.cjs:10:81
+    at ok (/home/user/m0/r96/qa/r2400/r2412-cpu-check.cjs:3:47)
+    at Object.<anonymous> (/home/user/m0/r96/qa/r2400/r2412-cpu-check.cjs:10:1)
+    at Module._compile (node:internal/modules/cjs/loader:
+FAIL 그림을 못 받거나 끄면 false(옛 톱니가 나온다)  TypeError: g.H.gears is not a function
+    at /home/user/m0/r96/qa/r2400/r2412-cpu-check.cjs:11:86
+    at Array.every (<anonymous>)
+    at /home/user/m0/r96/qa/r2400/r2412-cpu-check.cjs:11:73
+    at ok (/home/user/m0/r96/qa/r2400/r2412-cpu-check.cjs:3:47)
+    at Object.<anonymous> (/home/user/m0/r96
+FAIL 서하를 고르면 첫 발동 전에 톱니 그림도 받아 둔다. 다른 영웅은 받지 않는다  [[],[]]
+FAIL 겹친 시간의 톱니 세 자리가 모두 새 그림을 먼저 묻는다  [3,0]
+ok   원본과 배포 사본이 같다
+R2412 CPU 1/8
+FAIL 2048×152(여덟 칸), 120KB 아래  ((2048, 152), 144590)
+FAIL 칸 가장자리 2px 이 비어 있다  
+ok   하얗게 탄 점이 스물에 하나 아래
+FAIL 어두운 바탕이 넷에 하나 넘게 받친다(밝은 땅에서 읽힌다)  [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+ok   쇠 몸이 다섯에 하나 넘게 밝다(어두운 땅에서 읽힌다)
+ok   푸른 쪽 색만 쓴다(서하의 색)
+ok   여덟 칸이 튀지 않고 되풀이된다(끝→처음 차이가 가장 큰 차이의 1.25배 아래)
+R2412 시트 4/7
+FAIL 겹치는 쌍: 이미 있는 쌍과 1.2칸 안에서 나온 쌍은 60% 크기, 떨어지면 제 크기. 한 번 정하면 도중에 바뀌지 않는다  "함수 없음"
+R2412 CPU 8/9
