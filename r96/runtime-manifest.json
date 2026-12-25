@@ -42154,8 +42154,8 @@
     },
     {
       "path": "assets/r2280/s06-scythe-lurker.glb",
-      "bytes": 375064,
-      "sha256": "572de4bfb3e21409ef1b5d7c6b620165af572abe66195445fa6c1d37e4a88fb6"
+      "bytes": 374876,
+      "sha256": "5be6ed4f13cc56289e0ca4d97b2a08e4de8a993ff4f934e207652c372bdc44de"
     },
     {
       "path": "assets/r2281/s06-cephalopod-soldier.glb",
@@ -42169,8 +42169,8 @@
     },
     {
       "path": "assets/r2283/s06-bulwark-charger.glb",
-      "bytes": 470384,
-      "sha256": "2c16de0160f52820746212c3b206dff9fd324116ae181fc6321712d252c18731"
+      "bytes": 470084,
+      "sha256": "d88a902ba9cc80f6885a209d0457b629736cece39676a3bc3879d5b7654a730d"
     },
     {
       "path": "assets/r2284/s06-culture-engineer.glb",
@@ -42179,13 +42179,13 @@
     },
     {
       "path": "assets/r2285/s06-mutant-hound.glb",
-      "bytes": 411956,
-      "sha256": "436d8e1fb4addb509175a55daf99643d1eda824fda456342c2aa92b5be4492b3"
+      "bytes": 412004,
+      "sha256": "1f8880cec816e8705684dcbfe42020c073d1c5aea7184a5bd62219b3eaa960e8"
     },
     {
       "path": "assets/r2286/s06-abyss-behemoth.glb",
-      "bytes": 470700,
-      "sha256": "6384f155aedd11ec696fb73c0772d8b10ac636703011604a66083659b90f7af3"
+      "bytes": 470972,
+      "sha256": "b79f5d4c7c7095007c48209292006b89eac2e01786bdb6c4c5ebd40a08d434cb"
     },
     {
       "path": "assets/r229/michaela/index.json",
@@ -97034,7 +97034,7 @@
     }
   ],
   "fileCount": 19406,
-  "totalBytes": 2648655788,
+  "totalBytes": 2648655620,
   "webHTMLSha256": "3b3d3c6575c62f92d0aebe5cdbd636efa785e96757dc18461448b411bffc47af",
   "largest": [
     {
