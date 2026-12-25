@@ -18636,7 +18636,8 @@
     "assets/r381/voice/ebc08d55bf30d49c.mp3",
     "assets/r381/voice/ebee05a9a312537b.mp3",
     "assets/r381/voice/f145f93e43d5a720.mp3",
-    "assets/r381/voice/f97acaa169019a4c.mp3"
+    "assets/r381/voice/f97acaa169019a4c.mp3",
+    "boss-rooms-r1741.js"
   ],
   "mediaPaths": [
     "assets/final42-r88/effects/081/atlas.png",
@@ -19711,5 +19712,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "38d2e86534bcb25d4a5419a23a205e3dc658e1210f40033e32a5ce6cf2ae17e1"
+  "runtimeManifestSHA256": "dd7a66e13f1c544667624481ee872c01758abb6765fa49340ecc70ca4b7f5c47"
 }

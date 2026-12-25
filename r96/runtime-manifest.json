@@ -93023,6 +93023,11 @@
       "sha256": "0219dd8874997dacf9604554499be9af7191b989b170c75ac349a054e1e90dc7"
     },
     {
+      "path": "boss-rooms-r1741.js",
+      "bytes": 29477,
+      "sha256": "29e20e1b898b95c8619e4f9d1dcbb9c5280705b44c50e83f1a1dbb13b8cc7159"
+    },
+    {
       "path": "boss-root-bind-r1383.js",
       "bytes": 8052,
       "sha256": "e6c39a67cd630f5e1d0d8267b3254b54bdf24a3827d23551877428d6ca3d1444"
@@ -94854,8 +94859,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 6615615,
-      "sha256": "c6d83eeac3c80bd5fcfa5382427572cc0ea5459f00d932cc0fc9403a14dec82e"
+      "bytes": 6615660,
+      "sha256": "33f57a9c4eed4012b13e46a8cd5bd8ec58ade3fdf2e14d43aeab4110a3edfa45"
     },
     {
       "path": "ink-chars-r1090.js",
@@ -95669,8 +95674,8 @@
     },
     {
       "path": "passages-r838.js",
-      "bytes": 22449,
-      "sha256": "b7e85ab191c4c8c8adf2d45bbe1f685dc16099c937951ab565b91cfbceec8dfb"
+      "bytes": 22611,
+      "sha256": "ad9b210b64a77582824506ec234d5ac7b784f9e1631b3f723265dfff0f7d1472"
     },
     {
       "path": "passive-cutin-r1033.js",
@@ -96625,7 +96630,7 @@
     {
       "path": "story-set-r1740-p5.js",
       "bytes": 188952,
-      "sha256": "2d7d8bbfed696c78df97704675af0fdfa1f133382181200d4d4229d86e69e70b"
+      "sha256": "b8f0f68fedb58a333201a6758e316094ad59db343776a6619116b1b5eb4b9d79"
     },
     {
       "path": "story-set-r1740-p6.js",
@@ -96634,8 +96639,8 @@
     },
     {
       "path": "story-set-r1740-p7.js",
-      "bytes": 73428,
-      "sha256": "451c88eb7260429ffe13051e305c5c0fe51e06f72c5470349a4542fdec1d9eef"
+      "bytes": 72815,
+      "sha256": "940773033cf9838b47a83ec0454d78d2d453a72240e62b1f6fd835b4493aafad"
     },
     {
       "path": "story-set-r1740-p8.js",
@@ -96644,8 +96649,8 @@
     },
     {
       "path": "story-set-r1740.js",
-      "bytes": 44728,
-      "sha256": "a8beaae7c26adf1fefa73afe26b5bcf052342b0d9c8cdfa607cd6833baa83714"
+      "bytes": 45260,
+      "sha256": "fb5e94ff5569be11876b6b9650875df5008239c757f3a47323e924ecefa09d21"
     },
     {
       "path": "story-tone-r1671.js",
@@ -97133,9 +97138,9 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 19426,
-  "totalBytes": 2648239963,
-  "webHTMLSha256": "c6d83eeac3c80bd5fcfa5382427572cc0ea5459f00d932cc0fc9403a14dec82e",
+  "fileCount": 19427,
+  "totalBytes": 2648269566,
+  "webHTMLSha256": "33f57a9c4eed4012b13e46a8cd5bd8ec58ade3fdf2e14d43aeab4110a3edfa45",
   "largest": [
     {
       "path": "index.html",
