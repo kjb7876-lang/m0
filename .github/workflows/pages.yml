@@ -1336,12 +1336,13 @@ jobs:
       - name: R1558c EGO small shot size and allied hero effect colours CPU check
         run: node r96/qa/r1558c/r1558c-cpu-check.cjs
       - name: R1785 hero clones keep their own place, fade and outline (survival skill 2D images) CPU check
-        run: node r96/qa/r1785/r1785-cpu-check.cjs && node r96/qa/r1812/r1812-cpu-check.cjs && node r96/qa/r1814/r1814-cpu-check.cjs && python3 r96/qa/r1814/sheet-check.py
+        run: node r96/qa/r1785/r1785-cpu-check.cjs && node r96/qa/r1812/r1812-cpu-check.cjs && node r96/qa/r1814/r1814-cpu-check.cjs && python3 r96/qa/r1814/sheet-check.py && node r96/qa/r1692/r1692-cpu-check.cjs
       - name: R1786 only the controlled hero gets the my-position ring (deployed and summoned heroes do not) CPU check
         run: |
           node r96/qa/r1786/r1786-cpu-check.cjs
           node r96/qa/r1787/r1787-cpu-check.cjs
           node r96/qa/r1787/r1787-ring-cpu-check.cjs
+          node r96/qa/r1689/r1689-cpu-check.cjs
           node r96/qa/r1788/r1788-cpu-check.cjs
           node r96/qa/r1788/r1788-owner-cpu-check.cjs
           node r96/qa/r1788/r1788-order-cpu-check.cjs
@@ -1378,7 +1379,7 @@ jobs:
           node r96/qa/r1739/r1739-cpu-check.cjs
           node r96/qa/r2160/r2160-cpu-check.cjs
       - name: Check R1640 boss gimmicks, entry cut-in, phase staging and signature call-outs
-        run: node r96/qa/r1640/r1640-cpu-check.cjs && python3 r96/qa/r1640/sheet-check.py && node r96/qa/r1647/r1647-cpu-check.cjs && python3 r96/qa/r1647/sheet-motion-check.py && node r96/qa/r1650/r1650-cpu-check.cjs && node r96/qa/r2182/r2182-cpu-check.cjs && node r96/qa/r2184/r2184-cpu-check.cjs && node r96/qa/r1652/r1652-cpu-check.cjs && node r96/qa/r1653/r1653-cpu-check.cjs && node r96/qa/r1654/r1654-cpu-check.cjs && node r96/qa/r1655/r1655-cpu-check.cjs && node r96/qa/r1655/r1655-name-scan-check.cjs && python3 r96/qa/r1650/read-check.py
+        run: node r96/qa/r1640/r1640-cpu-check.cjs && python3 r96/qa/r1640/sheet-check.py && node r96/qa/r1647/r1647-cpu-check.cjs && python3 r96/qa/r1647/sheet-motion-check.py && node r96/qa/r1650/r1650-cpu-check.cjs && node r96/qa/r2182/r2182-cpu-check.cjs && node r96/qa/r2184/r2184-cpu-check.cjs && node r96/qa/r1652/r1652-cpu-check.cjs && node r96/qa/r1653/r1653-cpu-check.cjs && node r96/qa/r1654/r1654-cpu-check.cjs && node r96/qa/r1655/r1655-cpu-check.cjs && node r96/qa/r1656/r1656-cpu-check.cjs && node r96/qa/r1655/r1655-name-scan-check.cjs && python3 r96/qa/r1650/read-check.py
       - name: Check R1643 dream confrontation steps solved by cutting or standing, and their boss staging
         run: node r96/qa/r1640/r1643-cpu-check.cjs && python3 r96/qa/r1640/object-check.py
       - name: Check R1670 region score table and the road-device compass goal
@@ -1399,13 +1400,17 @@ jobs:
       - name: Check R1674 route devices in the built game (real engine in Node)
         run: node r96/qa/r1674/r1674-play-check.cjs
       - name: Check R1676 stacked effects never bury a living body
-        run: node r96/qa/r1676/r1676-cpu-check.cjs
+        run: node r96/qa/r1676/r1676-cpu-check.cjs && node r96/qa/r1695/r1695-cpu-check.cjs && node r96/qa/r1690/r1690-cpu-check.cjs && node r96/qa/r1693/r1693-cpu-check.cjs && node r96/qa/r1694/r1694-cpu-check.cjs && node r96/qa/r2079/r2079-cpu-check.cjs && node r96/qa/r1691/r1691-cpu-check.cjs
       - name: Check R1677 dream episode groups, feel and device table
-        run: node r96/qa/r1677/r1677-cpu-check.cjs && python3 r96/qa/r1677/r1677-art-check.py && node r96/qa/r1681/r1681-cpu-check.cjs && python3 r96/qa/r1681/r1681-art-check.py
+        run: node r96/qa/r1677/r1677-cpu-check.cjs && python3 r96/qa/r1677/r1677-art-check.py && node r96/qa/r1681/r1681-cpu-check.cjs && python3 r96/qa/r1681/r1681-art-check.py && node r96/qa/r1682/r1682-cpu-check.cjs && python3 r96/qa/r1682/r1682-art-check.py && python3 r96/qa/r1683/r1683-art-check.py && node r96/qa/r1684/r1684-cpu-check.cjs && python3 r96/qa/r1684/r1684-art-check.py && node r96/qa/r1685/r1685-cpu-check.cjs
       - name: Check R1677 dream groups, feel and devices in the built game (real engine in Node)
         run: |
           node r96/qa/r1677/r1677-play-check.cjs
-          # R1681: 장치 66곳을 네 갈래로 나눠 함께 돌린다. 하나라도 실패하면 이 단계가 실패한다
+          node r96/qa/r1682/r1682-play-check.cjs
+          node r96/qa/r1684/r1684-play-check.cjs
+          node r96/qa/r1685/r1685-play-check.cjs
+          node r96/qa/r1683/r1683-play-check.cjs
+          # R1681: 장치 67곳을 네 갈래로 나눠 함께 돌린다. 하나라도 실패하면 이 단계가 실패한다
           pids=(); for part in "story 0/3" "story 1/3" "story 2/3" "dream 0/1"; do node r96/qa/r1681/r1681-play-check.cjs $part & pids+=($!); done
           bad=0; for pid in "${pids[@]}"; do wait "$pid" || bad=1; done; exit $bad
       - name: Check R1720 reduced motion, coop and off gates, and low frame rate attack start
@@ -2009,6 +2014,7 @@ jobs:
           node r96/qa/r2074/r2074-cpu-check.cjs
           node r96/qa/r2075/r2075-cpu-check.cjs
           node r96/qa/r2076/r2076-cpu-check.cjs
+          node r96/qa/r2080/r2080-cpu-check.cjs
           node r96/qa/r2077/r2077-cpu-check.cjs
           node r96/qa/r2073/r2073-cpu-check.cjs
           node r96/qa/r2071/r2071-cpu-check.cjs
