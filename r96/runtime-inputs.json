@@ -19039,7 +19039,14 @@
     "assets/r1590/kair07-boss-gate53.glb",
     "assets/r1590/kair07-boss-gate54.glb",
     "assets/r1590/murder02-boss-night-auditor.glb",
-    "assets/r1590/murder04-boss-sealed-core.glb"
+    "assets/r1590/murder04-boss-sealed-core.glb",
+    "assets/r1590/cult01-boss-chip-firewall.glb",
+    "assets/r1590/hando01-boss-signal-devourer.glb",
+    "assets/r1590/hando02-boss-core-carrier.glb",
+    "assets/r1590/hando03-boss-nightmare-king.glb",
+    "assets/r1590/hando03-boss-phantom-replica.glb",
+    "assets/r1590/murder01-boss-wrong-way-witness.glb",
+    "assets/r1590/murder03-boss-rooftop-custodian.glb"
   ],
   "mediaPaths": [
     "assets/final42-r88/effects/081/atlas.png",
@@ -20114,5 +20121,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "d74c615d6ff043137a04e3b52ce244d3fd2097e763c27abeccb4214c80c1fd1e"
+  "runtimeManifestSHA256": "ce01af0244dc1e8def1cc6b79601c0ddd3add64b6b2e8f528e78e28007554c1c"
 }

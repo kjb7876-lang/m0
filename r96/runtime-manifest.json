@@ -34758,6 +34758,11 @@
       "sha256": "fd88cd4d3e60a4da050c45cfcb5c35d255aff835b99e1e06e831f17a529ee9ee"
     },
     {
+      "path": "assets/r1590/cult01-boss-chip-firewall.glb",
+      "bytes": 977800,
+      "sha256": "422ffab72dc58760f0f53c4f9bd2d9f7020bbc88e548aaf3f495b71e6109555f"
+    },
+    {
       "path": "assets/r1590/cult02-network-choir.glb",
       "bytes": 958964,
       "sha256": "06e655ce0028f98649ee71a7c3c56fe6eb1e7232f13dceb295367bad7b06019d"
@@ -34973,6 +34978,26 @@
       "sha256": "11ee96cfdcf5906d449c83a457bc87006315aa46be6f336dba2e5109624fbe01"
     },
     {
+      "path": "assets/r1590/hando01-boss-signal-devourer.glb",
+      "bytes": 1280088,
+      "sha256": "5761b564afccd4e7c7db4af1ea464f4b49642d2b90bfadaa3261c7e4be1ef3f5"
+    },
+    {
+      "path": "assets/r1590/hando02-boss-core-carrier.glb",
+      "bytes": 1342332,
+      "sha256": "4b170d8f4b2ecfa5ecb9d1a086bc66be3dddfbb007b5ff308a85c1c8e796120e"
+    },
+    {
+      "path": "assets/r1590/hando03-boss-nightmare-king.glb",
+      "bytes": 1429780,
+      "sha256": "281a76f0124c4a08935254c10e885ba0f7e809e6927c1db158e13aaad0be745d"
+    },
+    {
+      "path": "assets/r1590/hando03-boss-phantom-replica.glb",
+      "bytes": 1174960,
+      "sha256": "a94f6e7d778efb4aa6bfaea44a4a87f13a73a195d77e250eb6e6e34db5828621"
+    },
+    {
       "path": "assets/r1590/kair01-first-command-core.glb",
       "bytes": 1123192,
       "sha256": "80d72a6f12f446e95005dac4b1c960c3941bcf1a5c16add8b8596668028b8fdf"
@@ -35078,9 +35103,19 @@
       "sha256": "c68bc3dd0424d51b9c364d5a9921293e0130e26d4fd2759b46c75b0cbfabac5d"
     },
     {
+      "path": "assets/r1590/murder01-boss-wrong-way-witness.glb",
+      "bytes": 1543656,
+      "sha256": "778a4deba6ee9b16d2120f308de07977923ea6d891e315aeb4f0826ef13d0dbf"
+    },
+    {
       "path": "assets/r1590/murder02-boss-night-auditor.glb",
       "bytes": 970324,
       "sha256": "0774782100f900fca61970850bd264376e8acd8d5db4cd2dea9e30cfa918619f"
+    },
+    {
+      "path": "assets/r1590/murder03-boss-rooftop-custodian.glb",
+      "bytes": 1392964,
+      "sha256": "c92d73b4504757ac0edc8d392e83ca089e0988a12e974057716546cf5a393585"
     },
     {
       "path": "assets/r1590/murder04-boss-sealed-core.glb",
@@ -95044,8 +95079,8 @@
     },
     {
       "path": "boss3d-kinds-d.js",
-      "bytes": 3313,
-      "sha256": "19319f419d9710d0b327ae1b3fc02c248e2f79368b4106af2d877f1d57afd813"
+      "bytes": 5693,
+      "sha256": "b7c2f11f353a899a344ab0635ac7f7a2cfc3d4b56e940a8b684d5fc2e33f2a2f"
     },
     {
       "path": "boss3d-kinds-e.js",
@@ -99148,8 +99183,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 19829,
-  "totalBytes": 2736120018,
+  "fileCount": 19836,
+  "totalBytes": 2745263978,
   "webHTMLSha256": "dcd11712c9db2a04b6a77f1e641dfa67bb7846b41f4169bf434878f0ce81fb5f",
   "largest": [
     {
