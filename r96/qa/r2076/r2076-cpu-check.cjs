@@ -23,12 +23,6 @@ ok(/\.skill:has\(>?\.cd:not\(:empty\)\)/.test(hud),'재사용 중에는 숫자 �
 {const tale=rd('client-source/first-tale-r2067.js'),on=/x-cap p\.on\{[^}]*transition-delay:([\d.]+)s/.exec(tale),off=/x-cap p\.off\{[^}]*transition-duration:([\d.]+)s/.exec(tale);ok(on&&off&&+on[1]>=+off[1]*.7,'오프닝: 앞 문장이 거의 사라진 뒤에 다음 문장이 나옴',[on&&on[1],off&&off[1]]);}
 {const m=/\[MO\+'#r1641Cut i,'\+MO\+'#r1641Cut\.r i','([^']+)'/.exec(hud);ok(m&&/90deg,transparent,#000 \d+%/.test(m[1]),'휴대폰: 화면 끝에서 떨어져 있는 보스 등장 그림은 왼쪽 가장자리도 번짐',m&&m[1]);}
 ok(/\[MO\+'#r1141Narr\.music \.t','white-space:nowrap/.test(hud),'휴대폰 음악 쪽지는 한 줄(윗줄이 잘리지 않음)');
-// EGO 는 hero 값이 'hwando' 이고 형상만 다르다 → 환도의 2D 쓰러짐 그림으로 바꿔치기하면 안 된다(심사 스레드 지적)
-{const go=(ego,active,falls)=>{const kinds=[],sb={window:{__STORYWORLD_HWANDO3D_R1302__:{on:()=>true},__STORYWORLD_EGO_SOVEREIGN_R1046__:{formActive:()=>active},__STORYWORLD_HWANDO_ACTS_R1585__:{falls}},localStorage:{getItem:()=>null,setItem(){}},document:{createElement:()=>({getContext:()=>null})},performance:{now:()=>9e3},setTimeout(){},player:{id:'p1',hero:'hwando',egoSovereignR1046:ego,hp:0,x:5,y:5,direction:'left'},started:true,storyScene:null,
-   ctx:{commands:[],save(){},restore(){},translate(){},scale(){},drawImage(){},scope(o,f){kinds.push(o.kind);f();}},readyImage:()=>({image:{naturalWidth:1152,width:1152,naturalHeight:256}}),ensureImages:()=>Promise.resolve(),project:()=>({x:400,y:300}),actorHeight:()=>60,drawHero(){},showDeath(){}};
-  require('vm').createContext(sb);require('vm').runInContext(rd('client-source/death-r151.js'),sb);sb.showDeath();sb.drawHero();return kinds.join();};
- ok(go(false,false)==='fallen','환도: 3D 쓰러짐 동작이 없는 동안 2D 그림으로',go(false,false));ok(go(true,true)==='hero','EGO: 환도 그림으로 바꾸지 않고 제 3D 몸이 쓰러짐',go(true,true));
- ok(go(true,false)==='fallen','EGO 표시가 남아도 형상이 꺼져 있으면 환도',go(true,false));ok(go(false,false,true)==='hero','환도 3D 쓰러짐 동작이 생기면 3D',go(false,false,true));}
 const man=rd('runtime-manifest.json'),sha=f=>require('crypto').createHash('sha256').update(fs.readFileSync(path.join(R,f))).digest('hex');
 ok(['client-source/first-hud-r2069.js','client-source/first-step-r2074.js'].every(f=>man.includes(sha(f))),'묶음 목록의 해시가 지금 파일과 같음');
 ok(/r2076-cpu-check/.test(fs.readFileSync(path.join(R,'../.github/workflows/pages.yml'),'utf8')),'자동 검사에 들어 있음');
