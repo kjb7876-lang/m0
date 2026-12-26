@@ -29,7 +29,7 @@ const face=e=>{try{if(typeof facing==='function'){const d=facing(player.x-e.x,pl
 const nodashR1333=e=>{try{return window.__STORYWORLD_MOB_NODASH_R1333__?.blocks?.(e)===true;}catch(_){return false;}};// R1333 몹 돌진 없애기(사용자 2026-11-26 "모든몹돌진없애줘")
 function spots(cx,cy,d,first){const k=d/Math.SQRT2;return [first,-first].map(s=>({x:cx+s*k,y:cy-s*k,side:s}));}
 // R763 주민에게는 전용 걷기·공격 시트가 있어 그림 방향을 맞추려고 순간이동시키지 않는다.
-function relocate(e){if(e.r763||window.__STORYWORLD_MOB_RULES_R2680__?.noBlink?.(e)/* R2680 일반 몹은 순간이동하지 않는다 */)return false;const dist=Math.hypot(e.x-player.x,e.y-player.y),B=big(e);
+function relocate(e){if(e.r763)return false;const dist=Math.hypot(e.x-player.x,e.y-player.y),B=big(e);
  const range=Number(e.combatProfile?.attackShape?.range)||Number(e.range)||1.4,ranged=range>2.6||/ranged|caster|archer|shoot/i.test(String(e.combatProfile?.kind||e.kind||''));
  const d=Math.max(B?2:.9,Math.min(ranged?5:Math.max(1,range*.85),dist)),{sx}=scr(e.x,e.y,player.x,player.y),first=sx>0?-1:1,maxMove=B?6:3.6;
  if(!fixed(e))for(const s of spots(player.x,player.y,d,first)){if(Math.hypot(s.x-e.x,s.y-e.y)>maxMove||!free(s.x,s.y,player))continue;

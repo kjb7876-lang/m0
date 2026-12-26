@@ -64,7 +64,7 @@ const shapeOf=e=>e.combatProfile?.attackShape||{};
 const rangeOf=e=>Number(shapeOf(e).range)||Number(e.range)||1.2;
 const aimAt=e=>Math.atan2(player.y-.15-e.y,player.x-e.x);
 // 간접 원거리 한 발: 엔진 enemyShot(그림·충돌·hurt 는 엔진). 막히면(R54 canPrepare 등) 엔진 makeShot 으로 같은 탄을 낸다.
-function fire(e){if(!prefs.shots||window.__STORYWORLD_MOB_RULES_R2680__?.meleeOnly?.(e)/* R2680 근접 몹은 쏘지 않는다 */)return false;const dmg=(Number(e.damage)||0)*SHOT_K;if(!(dmg>0))return false;const a=aimAt(e);let s=null;
+function fire(e){if(!prefs.shots)return false;const dmg=(Number(e.damage)||0)*SHOT_K;if(!(dmg>0))return false;const a=aimAt(e);let s=null;
  try{if(typeof enemyShot==='function')s=enemyShot(e,a,SHOT_SPEED,dmg,{scale:.62,r286Indirect:true});}catch(err){fail(err);}
  if(!s){try{if(typeof makeShot==='function')s=makeShot(e.x,e.y,a,SHOT_SPEED,dmg,{owner:e.id,scale:.62*1.4,radius:.14*1.25,r286Indirect:true});}catch(err){fail(err);}}
  if(s){stats.shots++;e.r286Shots=(e.r286Shots||0)+1;}else stats.shotFails++;return !!s;}
@@ -77,7 +77,7 @@ function planDash(e,s,now){const d=Math.hypot(player.x-e.x,player.y-e.y);if(!(d>
  const want=Math.max(.9,rangeOf(e)*.8),travel=Math.min(MAXDASH,d-want);if(!(travel>.25)){stop(e,s);return;}
  const ux=(player.x-e.x)/d,uy=(player.y-e.y)/d,tx=e.x+ux*travel,ty=e.y+uy*travel,from=[+e.x.toFixed(2),+e.y.toFixed(2)];
  if(pathFree(e.x,e.y,tx,ty)){s.mode='dash';s.t0=now;s.fx=e.x;s.fy=e.y;s.tx=tx;s.ty=ty;s.trail=0;stats.dashes++;last={id:e.nativeId||e.id,kind:'dash',from,to:[+tx.toFixed(2),+ty.toFixed(2)]};return;}
- if(!window.__STORYWORLD_MOB_RULES_R2680__?.noBlink?.(e)/* R2680 순간이동 없음 */&&travel<=BLINK_MAX&&free(tx,ty)&&sees(tx,ty)){puff(e.x,e.y);e.x=tx;e.y=ty;e.nav=[];puff(tx,ty,.06);face(e);crack(tx,ty);stats.blinks++;last={id:e.nativeId||e.id,kind:'blink',from,to:[+tx.toFixed(2),+ty.toFixed(2)]};}
+ if(travel<=BLINK_MAX&&free(tx,ty)&&sees(tx,ty)){puff(e.x,e.y);e.x=tx;e.y=ty;e.nav=[];puff(tx,ty,.06);face(e);crack(tx,ty);stats.blinks++;last={id:e.nativeId||e.id,kind:'blink',from,to:[+tx.toFixed(2),+ty.toFixed(2)]};}
  else stats.blocked++;
  s.nextDash=now+DASH_GAP+hash(e.id+now)*.6;stop(e,s);}
 function advance(e,s,now){
@@ -90,7 +90,7 @@ function advance(e,s,now){
  if(s.mode==='dash'){const u=Math.min(1,age/DASH),k=1-(1-u)*(1-u),px=e.x,py=e.y;e.x=s.fx+(s.tx-s.fx)*k;e.y=s.fy+(s.ty-s.fy)*k;e.moving=false;e.nav=[];e.r230At=now;
   s.trail+=Math.hypot(e.x-px,e.y-py);if(s.trail>.5){s.trail=0;smoke(px,py);}
   if(u>=1){e.x=s.tx;e.y=s.ty;face(e);crack(e.x,e.y);s.nextDash=now+DASH_GAP+hash(e.id+now)*.6;stop(e,s);}}}
-function eligible(e){return !!(e&&e.hp>0&&e.spawnState==='active'&&e.visible!==false&&!e.disabled&&!major(e)&&!fixed(e)&&!e.r193Doll&&!window.__STORYWORLD_MOB_RULES_R2680__?.resting?.(e)/* R2680 아직 못 본 몹은 덤비지 않는다 */);}
+function eligible(e){return !!(e&&e.hp>0&&e.spawnState==='active'&&e.visible!==false&&!e.disabled&&!major(e)&&!fixed(e)&&!e.r193Doll);}
 let lastT=-1;
 function paused(){return !G('started')||G('loading')||G('modal')||G('storyScene')||typeof player!=='object'||!player||!(player.hp>0)||typeof room!=='object'||!room;}
 function step(){if(!prefs.on||paused()||!solo()||hospital())return;const now=T();if(!(now>lastT)){lastT=now;return;}lastT=now;
@@ -100,7 +100,7 @@ function step(){if(!prefs.on||paused()||!solo()||hospital())return;const now=T()
   const k=kindOf(e);if(k!=='attack-only'&&k!=='move-only')continue;warmUp();
   const d=Math.hypot(player.x-e.x,player.y-e.y),aggro=Number(e.combatProfile?.aggro)||7;if(d>Math.min(7,aggro+.5))continue;const st=S(e);
   if(k==='attack-only'){if(!prefs.charge||!e.moving||d<=rangeOf(e)+.6||now<st.nextDash||!sees(e.x,e.y))continue;startCharge(e,st,now);n++;}
-  else{if(!prefs.shots||window.__STORYWORLD_MOB_RULES_R2680__?.meleeOnly?.(e)||e.ai==='ranged'||e.ai==='hybrid'||d<3||d>6.5||now<st.nextShot||!sees(e.x,e.y))continue;st.mode='aim';st.t0=now;st.hx=e.x;st.hy=e.y;face(e);e.r230At=now;stats.aims++;n++;}}}
+  else{if(!prefs.shots||e.ai==='ranged'||e.ai==='hybrid'||d<3||d>6.5||now<st.nextShot||!sees(e.x,e.y))continue;st.mode='aim';st.t0=now;st.hx=e.x;st.hy=e.y;face(e);e.r230At=now;stats.aims++;n++;}}}
 // ---- 그리기: 몸 그림만(판정·좌표는 그리기가 끝나면 되돌린다) ----
 const ease=u=>{u=Math.max(0,Math.min(1,u));return u*u*(3-2*u);};
 // R776 걷기 들썩임: 초당 걸음 수, 들썩 높이(칸), 좌우 흔들림(칸). 몹마다 위상을 달리한다.

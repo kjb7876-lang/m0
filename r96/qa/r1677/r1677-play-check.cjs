@@ -55,7 +55,7 @@ ok('장치 25곳이 모두 서고 벽·조형물과 겹치지 않으며 앞벽�
 ok('장치 그림이 뒷벽에 묻히지 않는다(벽 속에 든 넓이 3% 안, 25곳)',ids.length===25&&!sunk.length,sunk);
 ok('장치 그림과 이름표가 뒤에 선 물건을 덮지 않는다(장치 키 + 20px 안, 25곳)',!behind.length,behind);
 ok('벽 정리(R412)가 손대도 그림은 이름표·맞는 자리에서 떨어지지 않는다(25곳)',!apart.length,apart);
-ok('석상 적에게서 4.5칸, 서사 맵(R1620)의 키 큰 조형물에게서 1.9칸 넘게 떨어져 선다: 가리지 않고, 장치를 치다 석상을 때리지 않는다',stood>=4/* R2680(사용자 2026-12-26 "조형물이 적으로나타나 공격하는거 없애주셈"): 조각은 F 구역에만 남는다(스물다섯 곳 가운데 일곱) */&&set>=4&&!hug.length,[stood,set,hug]);
+ok('석상 적에게서 4.5칸, 서사 맵(R1620)의 키 큰 조형물에게서 1.9칸 넘게 떨어져 선다: 가리지 않고, 장치를 치다 석상을 때리지 않는다',stood>=12&&set>=4&&!hug.length,[stood,set,hug]);
 // ── 마지막 꿈(제8부의 시련 여섯 → 지배 연결 → 거울의 페르소나) ──
 mute(true);{await g.go('cult04');/* 꿈의 방(R103)에서 본편으로 먼저 나온다 */await run("__STORYWORLD_CHEAT777__.go('cult04','DREAM')");if(run('__STORYWORLD_PROGRESSION_R71__.difficultyState().open')){run("__STORYWORLD_PROGRESSION_R71__.selectDifficulty('normal')");await run('__STORYWORLD_PROGRESSION_R71__.confirmDifficulty()');}for(let i=0;i<60;i++){await g.rest();g.pump(.05);skip();}await step(.6);const T=()=>J(`${TONE}.inspect()`);
  ok('마지막 꿈에 들어서면 시련의 결이다',run('layer')==='DREAM'&&run('room.id')==='cult04'&&T().part==='finale:trial',[run('layer'),run('room.id'),T().part]);

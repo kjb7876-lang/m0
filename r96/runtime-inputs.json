@@ -19475,7 +19475,6 @@
     "assets/r2951/dist06.webp",
     "boss-impact-r2950.js",
     "boss-scenes-r2951.js",
-    "mob-rules-r2680.js",
     "assets/r2583/ember-petal.webp",
     "hero-petal-r2583.js",
     "assets/r2586/blood-ink.webp",
@@ -20876,5 +20875,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "5bc706bb5788af719d6c72f897417911a4bb2b83ca7c6e7b06645f38c751192a"
+  "runtimeManifestSHA256": "cb332d401b6892ed8aab5efcd28c7a35a3b9e36f1759188117d911de28dadca1"
 }

@@ -72,17 +72,11 @@
     const sc=Math.min(...out.map(o=>Math.hypot(o.x-x,o.y-y)+.5*Math.abs((o.x-o.y)-(x-y))));if(sc>bs){bs=sc;best={x,y};}}
    if(!best)break;out.push(best);}
   return out;}
- // R2680(사용자 2026-12-26 "조형물이 적으로나타나 공격하는거 없애주셈"): 기둥 일곱은 같은 자리에 배경으로만 선다(새 맵 꾸밈 R1740 이 켜져 있으면 그쪽이 세운 기둥 일곱만 보이고 이 그림은 숨는다). 빈 싸움은 지역의 일반 몹 넷이 채운다.
- const still446=()=>window.__STORYWORLD_MOB_RULES_R2680__?.noThings?.()===true;
- function stand446(r,donor,spots,snap){spots.forEach((p,i)=>r.props.push({id:'r105:static:'+r.id+':pillar:'+i,path:ART.pillar.path,x:p.x,y:p.y,height:P446.h,solid:false,visible:true,enabled:true,autoTargetEligible6:false,r80PresentationOnly:true,r105Static:'pillar'}));
-  const c=r.exploration?.centralArena||r.objective;for(const i of [0,2,4,6]){const p=spots[i];if(!p||!c)continue;let e;try{e=JSON.parse(snap);}catch(_){return;}const d=Math.hypot(c.x-p.x,c.y-p.y)||1;let x=p.x+(c.x-p.x)/d*1.3,y=p.y+(c.y-p.y)/d*1.3;if(blockedAt(r.exploration,x,y,.45)){x=p.x;y=p.y;}
-   Object.assign(e,{id:'r2680:fill:'+r.id+':'+i,x,y,homeX:x,homeY:y,nav:[],navAt:0,attack:null,rangedWindup:0,deadRecorded:false,spawnState:'active',squadR373:null,squadLeaderR373:false,r373Anchor:undefined});e.hp=e.maxHp;r.enemies.push(e);s446.fills=(s446.fills||0)+1;}
-  if(typeof addImage==='function')try{addImage(ART.pillar.path);}catch(e){fail(e);}}
  function place446(r){if(!r||r.id!==P446.region||r.samongR103||r.exploration?.type==='r103-samong'||!r.exploration?.floorCells?.length||!Array.isArray(r.enemies))return;
   if(r.r446Pillars===r.id||pillars446(r).length){r.r446Pillars=r.id;return;}
   const donor=r.enemies.find(e=>e&&e.hp>0&&!major446(e)&&!e.r170Tower);if(!donor)return;// 몹이 아직 안 섰으면 다음 틱에 다시
   const spots=ring446(r);if(spots.length<7)s446.short=(s446.short||0)+7-spots.length;
-  let snap;try{snap=JSON.stringify(donor);}catch(_){return;}r.r446Pillars=r.id;if(still446()&&Array.isArray(r.props)){stand446(r,donor,spots,snap);s446.rooms++;return;}
+  let snap;try{snap=JSON.stringify(donor);}catch(_){return;}r.r446Pillars=r.id;
   spots.forEach((p,i)=>{let e;try{e=JSON.parse(snap);}catch(_){return;}
    Object.assign(e,{id:'r446:pillar:'+r.id+':'+i,x:p.x,y:p.y,homeX:p.x,homeY:p.y,nav:[],navAt:0,attack:null,rangedWindup:0,deadRecorded:false,spawnState:'active',
     r170Tower:{art:ART.pillar.path,h:P446.h,next:T446()+4+i*P446.gap,casts:0,summoned:12,snap:'{}',pal:P446.pal},r75Tower:true,r61PreserveHealth:true,r446Pillar:i,

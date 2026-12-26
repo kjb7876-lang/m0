@@ -111,10 +111,7 @@ const MELEE=Object.freeze(new Set([
  '반복된 추락의 인과 잔향','은폐기록 연결체','잠식된 어부','세뇌 신호 점액체','ID 잔류 점액체','소환좌 칩 수호체','성벽 침식 봉인병','무명 검흔','붕괴선 파수병',
  '코어 운반 집행자','환수검 모조체','규칙을 어기지 않는 마네킹','정해진 시각에 도착하지 못한 발자국','막힌 이름들',
  '검은 뿌리 포획체','결말 접합체','금박 유리관 수확기','녹슨 개찰구 수집체','인과 고리충']));
-/* R2680: '· 짙은 형상'이 붙은 몹도 같은 몹이다(표에 그대로 있으면 그것이 먼저). 역할은 R2680 이 이름으로 정한 것이 먼저 */
-const RULES=()=>window.__STORYWORLD_MOB_RULES_R2680__,DARK=/ · 짙은 형상$/;
-const keyOf=name=>{const n=norm(name);return NAMES[n]||!DARK.test(n)||!RULES()?.roles?.()?n:n.replace(DARK,'');};
-function roleFor(name){const n=keyOf(name);return NAMES[n]?RULES()?.roleByName?.(name)||(MELEE.has(n)?'melee':'ranged'):null;}
+function roleFor(name){const n=norm(name);return NAMES[n]?(MELEE.has(n)?'melee':'ranged'):null;}
 const KEEP=Object.freeze({min:3.2,max:6.5,back:1.0});
 /* 원거리 몹은 근접을 안 하므로 쏘는 간격을 절반으로(다 합친 압박은 엔진 원거리 몹의 절반 아래) */
 const RANGED_CD=.5;
@@ -131,7 +128,7 @@ function scaled(kind,k=BOSS.scale){const u=TUNE[kind],o={...u};for(const key of 
 /* 이름 끝 번호·'우두머리·증원·추격대·후속 증원' 꼬리는 떼고 찾는다(R1213: 지역 몹은 꼬리를 단 채로 나온다) */
 const TAIL=/\s+(?:\d+|우두머리|증원|추격대|후속 증원)$/;
 const NORM_R2088=new Map();const norm=n=>{let s=NORM_R2088.get(n);if(s!==undefined)return s;s=String(n??'').trim();for(let i=0;i<4&&TAIL.test(s);i++)s=s.replace(TAIL,'').trim();if(typeof n==='string'){if(NORM_R2088.size>=4096)NORM_R2088.clear();NORM_R2088.set(n,s);}return s;};
-function kindFor(name){const k=NAMES[keyOf(name)];return k||null;}
+function kindFor(name){const k=NAMES[norm(name)];return k||null;}
 const major=e=>!!(e&&(e.boss||e.midboss||e.persona||e.cosmic||e.trial||e.samongBoss||e.combatProfile?.major));
 /* 맘몬 구역 예외는 R2183(사용자 12-24)에서 없앴다: 표에 이름이 있는 몹(유리 망령)과 보스가 맘몬 지역에서도 다른 지역과 같게 쏜다 */
 /* R1230 연동: 제자리 고정 적(탑·소환진·조형물)은 이 오버레이가 쏘거나 움직이지 않는다 */
@@ -152,8 +149,8 @@ function meleeHealth(e){
  if(Number.isFinite(e.r1149BaseHp))e.r1149BaseHp*=k;
  e.meleeHpSW35=k;
 }
-/* R2291: 색 변형으로 대신 선 몹도 원래 몹의 공격 방식을 그대로 쓴다 *//* R2680: 보이는 몸의 역할을 알면 그 몸대로 싸운다(칼 든 몸이 원래 몹의 탄을 쏘지 않게) */const nameOf=e=>!e?.r2291?e?.name:RULES()?.roles?.()&&(NAMES[keyOf(e.name)]||RULES().pure.named(e.name)==='melee')?e.name:window.__STORYWORLD_MOB_ROSTER_R2291__?.combatName(e);
-function eligible(e){return !!(e&&!fixedFoe(e)&&effRole(e)==='ranged'&&e.hp>0&&e.spawnState==='active'&&!e.disabled&&!major(e)&&kindFor(nameOf(e))&&!RULES()?.resting?.(e)/* R2680 아직 못 봤거나 놓친 몹은 쏘지 않는다 */);}
+/* R2291: 색 변형으로 대신 선 몹도 원래 몹의 공격 방식을 그대로 쓴다 */const nameOf=e=>e?.r2291?window.__STORYWORLD_MOB_ROSTER_R2291__?.combatName(e):e?.name;
+function eligible(e){return !!(e&&!fixedFoe(e)&&effRole(e)==='ranged'&&e.hp>0&&e.spawnState==='active'&&!e.disabled&&!major(e)&&kindFor(nameOf(e)));}
 const bossLike=e=>!!(e&&(e.boss||e.midboss));
 // 그 맵(방)의 일반 몹 종류 — 죽은 몹도 센다(보스전 땐 몹이 다 죽어 있을 수 있음). 방마다 캐시.
 const mapCache=new WeakMap();
@@ -275,7 +272,6 @@ function step(){
    const age=now-s.t0;
    /* 겨누는 동안 다른 힘(장치·구출·끌어당김)이 1칸 넘게 옮겨 놓은 몹은 옛 자리로 되돌리지 않는다: 그 공격은 접고 새 자리에서 다시 겨눈다 */
    if(s.mode==='windup'&&Math.hypot(e.x-s.hx,e.y-s.hy)>MOVED){s.mode=null;stats.cancels++;continue;}
-   /* R2680 밀려난 자리에서 이어 겨눈다(옛 자리로 튕겨 돌아가지 않게) */if(s.mode==='windup'&&!s.boss&&RULES()?.noBlink?.(e)&&Math.hypot(e.x-s.hx,e.y-s.hy)>.12){s.hx=e.x;s.hy=e.y;}
    if(s.mode==='windup'){e.x=s.hx;e.y=s.hy;e.moving=false;e.nav=[];e.r230At=now;if(!s.boss)e.cd=Math.max(Number(e.cd)||0,s.windup-age+.3);face(e);if(age>=s.windup)fire(e,s,now);}
    else if(s.mode==='fire'){if(age>=FIRE_HOLD)s.mode=null;else{e.moving=false;e.r230At=now;}}
    continue;}
@@ -296,15 +292,15 @@ function leanTick(e,r,now){let L=e.r1231;if(!L||L.lean!==r)L=e.r1231={lean:r,pha
  const a=e.attack;if(a&&!a.r1210Fake&&a!==L.atk){L.atk=a;if(L.phase==='melee'){L.swings++;roleStats.swings++;}}
  if(r==='ranged'){if(L.phase==='ranged'){if(cnt-L.c0>=LEAN.shots&&!e.r1210?.mode)set('melee');}
   else if((L.swings>=1&&!e.attack)||now-L.t0>LEAN.closeMax)set('ranged');}
- else if(!kindFor(nameOf(e))||RULES()?.meleeOnly?.(e)/* R2680 사용자 12-26 '근접몹은 근접공격하도록': 셋에 한 번 쏘던 것을 뺀다 */){L.phase='melee';}
+ else if(!kindFor(nameOf(e))){L.phase='melee';}
  else if(L.phase==='melee'){/* 근접 공격을 못 하는 몹(시전형 등)도 10초 지나면 한 번 쏜다 */if((L.swings>=LEAN.swings&&!e.attack)||(now-L.t0>LEAN.meleeMax&&!e.attack)){set('ranged');const s=S(e);s.next=Math.min(s.next,now+.6);}}
  else if((cnt>L.c0&&!e.r1210?.mode)||now-L.t0>LEAN.rangeMax)set('melee');
  return L.phase;}
 /* 둘 다 엔진 ai 는 'melee' 로 둔다(엔진 기본 탄 ranged3 는 안 쏨). 원거리 몹은 이 오버레이가 겨누기 예고(Dots 시트)와 함께 RANGED_CD 배 짧은 간격으로 쏘고, 거리를 지킨다 */
-function roleTick(e,p){if(fixedFoe(e))return;const r=roleFor(nameOf(e));if(!r){/* R2680 표에 없는 근접 몹도 근접 AI 로(물러서며 쏘던 엔진 'hybrid' 대신) */if(e.ai!=='melee'&&RULES()?.meleeOnly?.(e)){if(e.r1214Ai===undefined)e.r1214Ai=e.ai;e.ai='melee';}return;}if(e.r1214Ai===undefined)e.r1214Ai=e.ai;
+function roleTick(e,p){if(fixedFoe(e))return;const r=roleFor(nameOf(e));if(!r)return;if(e.r1214Ai===undefined)e.r1214Ai=e.ai;
  if(e.ai!=='melee'){e.ai='melee';roleStats[r]++;}
  /* R1231: 지금 순환 단계로 움직인다(근접 단계면 엔진 근접 AI 그대로) */if(leanTick(e,r,T())==='melee')return;
- if(e.spawnState!=='active'||RULES()?.resting?.(e))return;const now=T(),dt=Math.min(.1,Math.max(0,now-(e.r1214T??now)));e.r1214T=now;
+ if(e.spawnState!=='active')return;const now=T(),dt=Math.min(.1,Math.max(0,now-(e.r1214T??now)));e.r1214T=now;
  if(e.attack&&!e.attack.r1210Fake&&!e.attack.storyWorldPose5){e.attack=null;roleStats.meleeCancels++;}
  const d=Math.hypot(p.x-e.x,p.y-e.y);
  /* 엔진이 매 틱 근접 공격을 시작하지 않도록 근접 쿨다운을 조금 걸어 둔다(겨누기는 이 오버레이가 따로 셈) */
@@ -314,7 +310,7 @@ function roleTick(e,p){if(fixedFoe(e))return;const r=roleFor(nameOf(e));if(!r){/
   for(const [ax,ay] of [[v.x,v.y],[v.x-v.y*.7,v.y+v.x*.7],[v.x+v.y*.7,v.y-v.x*.7]]){const nx=e.x+ax*sp,ny=e.y+ay*sp;let ok=true;try{ok=typeof bl!=='function'||!bl(nx,ny,e.radius||.3);}catch(_){}if(ok){e.x=nx;e.y=ny;e.nav=[];roleStats.backs++;moved=true;break;}}/* 벽에 막혔거나 1.5초 넘게 못 떼어 내면(영웅이 더 빠름) 가까이서도 쏜다 */e.r1214Stuck=!moved||now-e.r1214Close>1.5;}
  /* 한 틱 걸음(0.5칸 미만)만 되돌린다 — 순간이동·넉백·블링크는 그대로 둔다.
     되돌아갈 자리에서 영웅이 보일 때만 붙잡는다 — 벽에 가려 못 쏘는 자리에 묶이면 쏘지도 걷지도 못하고 멈춰 버린다(가려져 있으면 엔진 걸음 그대로) */
- else if(d<=KEEP.max&&e.r1214P&&Math.hypot(e.x-e.r1214P.x,e.y-e.r1214P.y)<(RULES()?.noBlink?.(e)?.25:.5)){const pd=Math.hypot(p.x-e.r1214P.x,p.y-e.r1214P.y);if(d<pd-1e-6){const nx=e.x,ny=e.y;e.x=e.r1214P.x;e.y=e.r1214P.y;if(sees(e)){e.nav=[];e.moving=false;roleStats.holds++;}else{e.x=nx;e.y=ny;}}}
+ else if(d<=KEEP.max&&e.r1214P&&Math.hypot(e.x-e.r1214P.x,e.y-e.r1214P.y)<.5){const pd=Math.hypot(p.x-e.r1214P.x,p.y-e.r1214P.y);if(d<pd-1e-6){const nx=e.x,ny=e.y;e.x=e.r1214P.x;e.y=e.r1214P.y;if(sees(e)){e.nav=[];e.moving=false;roleStats.holds++;}else{e.x=nx;e.y=ny;}}}
  e.r1214P={x:e.x,y:e.y};}
 // 엔진 원거리 차례(hybrid·ranged): 기본 탄 대신 같은 종류 미래형 공격(겨눔 각은 엔진 rangedAim).
 const R3=G('ranged3');

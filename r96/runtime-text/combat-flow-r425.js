@@ -382,7 +382,7 @@ function spiderSlot(e,dt){if(idleSpider(e))return;/* 09:55 "거미 공격도 x�
 // 공격 시작 자리(x 부류): R230 이 위·아래에서 치려는 몹을 가로 옆자리로 옮기던 것을 X자 자리로 — 같은 거리·같은 어둠 수축·같은 2.4초 간격
 const X_TOL=22.5;
 // R763 주민에게는 전용 걷기·공격 시트가 있어 그림 방향을 맞추려고 순간이동시키지 않는다.
-function wantX(e){if(e?.r763||window.__STORYWORLD_MOB_RULES_R2680__?.noBlink?.(e)/* R2680 순간이동 없음 */)return false;const p=typeof player==='object'?player:null;if(!p||!prefs.gaze||!prefs.gazeSlot||!solo()||!e||!(e.hp>0)||gazeOf(e)!=='x')return false;
+function wantX(e){if(e?.r763)return false;const p=typeof player==='object'?player:null;if(!p||!prefs.gaze||!prefs.gazeSlot||!solo()||!e||!(e.hp>0)||gazeOf(e)!=='x')return false;
  if(e.boss||e.midboss||e.persona||e.stationary||e.r170Tower||e.turret||e.spawnState==='hidden'||major(e)||excluded(e))return false;
  if(e.r230At!=null&&T()-e.r230At<2.4)return false;const ox=e.x-p.x,oy=e.y-p.y;return Math.hypot(ox,oy)<=3.2&&bracket('x',wAng(ox,oy))[1]>X_TOL;}
 function freeAt(x,y){try{if(typeof blocked==='function'&&blocked(x,y,.3,room))return false;if(typeof clearLine==='function'&&!clearLine({x,y},player))return false;return true;}catch(_){return false;}}

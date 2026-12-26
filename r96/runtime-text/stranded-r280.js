@@ -19,10 +19,8 @@ const busy=e=>!!(e.attack||e.tell>0||e.windup>0||e.cast||e.casting||e.r268Dash||
 // 순수(QA): 이번 검사 결과로 갇힘 횟수를 갱신하고 데려올지 정한다
 function judge(count,reachable){const c=reachable?0:count+1;return {count:c,rescue:c>=NEED};}
 function pathLen(a,b){try{if(Math.hypot(a.x-b.x,a.y-b.y)<1.2)return 1;return findPath(a,b,room,.31)?.length||0;}catch(_){return 0;}}
-/* R2680 일반 몹은 영웅 곁에 솟지 않는다: 화면 밖(11칸 넘게)이거나 9칸 넘고 안 보이는, 길이 닿는 자리에 두면 걸어온다. 연기도 없다 */
-const OUT=[11.5,13,15,9.5],hiddenFrom=(p,x,y,r)=>{if(r>=11)return true;try{return clearLine({x,y},p,room)!==true;}catch(_){return false;}};
-function spot(out){const p=player;for(const r of out?OUT:[3,4,2.5,5])for(let k=0;k<16;k++){const a=k/16*Math.PI*2+r,x=p.x+Math.cos(a)*r,y=p.y+Math.sin(a)*r;
-  try{if(blocked(x,y,RAD,room)||out&&!hiddenFrom(p,x,y,r))continue;}catch(_){continue;}if(pathLen(p,{x,y})>0)return {x,y};}return null;}
+function spot(){const p=player;for(const r of [3,4,2.5,5])for(let k=0;k<16;k++){const a=k/16*Math.PI*2+r,x=p.x+Math.cos(a)*r,y=p.y+Math.sin(a)*r;
+  try{if(blocked(x,y,RAD,room))continue;}catch(_){continue;}if(pathLen(p,{x,y})>0)return {x,y};}return null;}
 function puff(x,y,o={}){try{const P=window.__STORYWORLD_PIXELFX_R163__;if(P?.has?.('pvfx-void-implosion'))P.play('pvfx-void-implosion',x,y,{k:o.k||.6,delay:o.delay||0,tint:{a:[40,10,30],b:[150,90,170],veil:.8}});}catch(_){}}
 function paused(){return !G('started')||G('loading')||G('modal')||G('storyScene')||typeof player!=='object'||!player||!(player.hp>0)||typeof room!=='object'||!room;}
 let lastT=-1e9,watch=null;
@@ -32,9 +30,9 @@ function tick(){if(!on||paused())return;const now=T();if(now-lastT<EVERY&&now>=l
  if(!watch||watch.id!==e.id||watch.room!==room)watch={id:e.id,room,count:0};
  stats.checks++;const reach=pathLen(player,e)>0;if(!reach)stats.unreachable++;
  const j=judge(watch.count,reach);watch.count=j.count;if(!j.rescue||busy(e))return;
- const out=window.__STORYWORLD_MOB_RULES_R2680__?.noBlink?.(e)===true,s=spot(out);if(!s){stats.noSpot++;return;}
- const from=[+e.x.toFixed(2),+e.y.toFixed(2)];if(!out)puff(e.x,e.y);e.x=s.x;e.y=s.y;if(out){e.homeX=s.x;e.homeY=s.y;}for(const k of ['nav','path','route'])if(Array.isArray(e[k]))e[k]=[];e.moving=false;
- if(!out)puff(s.x,s.y,{delay:.06});stats.rescued++;watch.count=0;last={zone:G('zone'),id:e.nativeId||e.id,from,to:[+s.x.toFixed(2),+s.y.toFixed(2)]};}
+ const s=spot();if(!s){stats.noSpot++;return;}
+ const from=[+e.x.toFixed(2),+e.y.toFixed(2)];puff(e.x,e.y);e.x=s.x;e.y=s.y;for(const k of ['nav','path','route'])if(Array.isArray(e[k]))e[k]=[];e.moving=false;
+ puff(s.x,s.y,{delay:.06});stats.rescued++;watch.count=0;last={zone:G('zone'),id:e.nativeId||e.id,from,to:[+s.x.toFixed(2),+s.y.toFixed(2)]};}
 function loop(){try{tick();}catch(err){fail(err);}typeof requestAnimationFrame==='function'?requestAnimationFrame(loop):setTimeout(loop,100);}loop();
 function set(v){on=v!==false;try{localStorage.setItem(KEY,JSON.stringify({on}));}catch(_){}return on;}
 window.__STORYWORLD_STRANDED_R280__=Object.freeze({revision:REV,set,judge,tick:()=>{lastT=-1e9;tick();},inspect:()=>({revision:REV,on,watch:watch&&{id:watch.id,count:watch.count},stats:{...stats},last,lastError})});
