@@ -11,7 +11,7 @@
 //  3D 벽을 짓기 전(draw 앞, R115 보다 먼저)에 한 번만 바꾼다. 끄기: localStorage['storyworld.r2760.walls']='{"on":false}'
 (()=>{'use strict';
 if(window.__STORYWORLD_WALL_SEAMS_R2760__)return;
-const REV='R2760-wall-seams-2',KEY='storyworld.r2760.walls',TOP=2.85,BASE=2.705,EPS=.01,SHADE=.34,TOUCH=.06,LOW=2.3,TALL=1/3;
+const REV='R2761-wall-seams-3',KEY='storyworld.r2760.walls',TOP=2.85,BASE=2.705,EPS=.01,SHADE=1.8,TOUCH=.06,LOW=2.3,TALL=1/3;
 let on=true;try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&s.on===false)on=false;}catch(_){}
 const stats={rooms:0,leveled:0,groups:0,lids:0,chests:0,chestStuck:0,errors:0};let lastError=null;const fail=e=>{stats.errors++;lastError=String(e?.stack||e).slice(0,300);};
 const fin=Number.isFinite,solid=w=>w&&!w.decorative&&fin(w.height)&&w.height>.6;
@@ -31,6 +31,11 @@ function level(L){if(!L||!Array.isArray(L.walls))return 0;let n=0;
  return n;}
 // ---- 사몽 벽 뚜껑 ------------------------------------------------------------------------------
 //  바닥이 아닌 칸마다: 벽 바로 뒤 칸이 그 벽의 높이를 받아 안쪽으로 번진다. 바깥과 이어지지 않은 빈 칸(방 사이 덩어리)은 모두 덮고, 바깥은 벽이 높을 때만 한 칸 덮고 풀어 준다.
+//  R2761: 뚜껑이 한 색이면 화면에 큰 검은 덩어리가 진다 → 벽 가까이는 밝고 두세 칸 안쪽으로 가라앉게(tone) 하고, 먹이 번진 듯한 옅은 결(grain)을 입힌다.
+const DEEP=.4,tone=d=>{const t=Math.max(0,Math.min(1,d/2.6));return DEEP+(1-DEEP)*(1-t*t*(3-2*t));};
+function grain(n){const out=new Float32Array(n*n);let seed=2761;const rnd=()=>{seed=seed*16807%2147483647;return seed/2147483647;};let sum=0;
+ for(const[f,a]of[[4,.5],[8,.27],[16,.15],[32,.08]]){const L=Array.from({length:f*f},rnd),s=t=>t*t*(3-2*t);sum+=a;for(let y=0;y<n;y++)for(let x=0;x<n;x++){const u=x*f/n,v=y*f/n,i=Math.floor(u),j=Math.floor(v),p=s(u-i),q=s(v-j),g=(a,b)=>L[(b%f)*f+a%f];out[y*n+x]+=a*((g(i,j)*(1-p)+g(i+1,j)*p)*(1-q)+(g(i,j+1)*(1-p)+g(i+1,j+1)*p)*q);}}
+ return Array.from(out,v=>1+(v/sum-.5)*.8).map(v=>Math.max(.82,Math.min(1.18,v)));}
 const OUT=4,cellKey=(x,y)=>(x+512)*4096+y+512,fade=d=>{const t=Math.max(0,Math.min(1,(d-1)/1.7));return 1-t*t*(3-2*t);};
 function lid(L){const floor=new Set(),cells=L?.floorCells||[];if(!cells.length)return null;let x0=1/0,y0=1/0,x1=-1/0,y1=-1/0;
  for(const c of cells){const x=Math.floor(c[0]),y=Math.floor(c[1]);floor.add(cellKey(x,y));x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y);}x0-=OUT;y0-=OUT;x1+=OUT;y1+=OUT;
@@ -41,17 +46,20 @@ function lid(L){const floor=new Set(),cells=L?.floorCells||[];if(!cells.length)r
  // 바깥과 이어진 빈 칸
  const open=new Set(),o=[];const put=(x,y)=>{const k=cellKey(x,y);if(!inside(x,y)||floor.has(k)||open.has(k))return;open.add(k);o.push([x,y]);};
  for(let x=x0;x<=x1;x++){put(x,y0);put(x,y1);}for(let y=y0;y<=y1;y++){put(x0,y);put(x1,y);}for(let i=0;i<o.length;i++){const[x,y]=o[i];put(x+1,y);put(x-1,y);put(x,y+1);put(x,y-1);}
- const near=(x,y)=>{let d=OUT;for(let j=-OUT;j<OUT;j++)for(let i=-OUT;i<OUT;i++)if(floor.has(cellKey(x+i,y+j)))d=Math.min(d,Math.hypot(i<0?-i-1:i,j<0?-j-1:j));return d;};
- const solidCells=[],rim=[];for(const[x,y]of q){const k=cellKey(x,y),h=high.get(k);if(!open.has(k)){solidCells.push([x,y,h]);continue;}if(h<LOW)continue;const a=[near(x,y),near(x+1,y),near(x+1,y+1),near(x,y+1)].map(fade);if(a.every(v=>v<=.004))continue;if(a.every(v=>v>=.996))solidCells.push([x,y,h]);else rim.push([x,y,h,a]);}
+ const memo=new Map(),near=(x,y)=>{const k=cellKey(x,y);let v=memo.get(k);if(v===undefined)memo.set(k,v=dist(x,y));return v;},dist=(x,y)=>{let d=OUT;for(let j=-OUT;j<OUT;j++)for(let i=-OUT;i<OUT;i++)if(floor.has(cellKey(x+i,y+j)))d=Math.min(d,Math.hypot(i<0?-i-1:i,j<0?-j-1:j));return d;};
+ const solidCells=[],rim=[];for(const[x,y]of q){const k=cellKey(x,y),h=high.get(k),D=[near(x,y),near(x+1,y),near(x+1,y+1),near(x,y+1)],b=D.map(tone);if(!open.has(k)){solidCells.push([x,y,h,null,b]);continue;}if(h<LOW)continue;const a=D.map(fade);if(a.every(v=>v<=.004))continue;if(a.every(v=>v>=.996))solidCells.push([x,y,h,null,b]);else rim.push([x,y,h,a,b]);}
  return{solid:solidCells,rim};}
 const seen=new WeakSet();
 function enter(L){if(!on||!L||seen.has(L))return;seen.add(L);const n=level(L);if(n){stats.rooms++;stats.leveled+=n;}}
 const dream=L=>!!(L?.samongR115||L?.samongR103);
+const GRAIN=1.2,CROWN=.034;let sheet=null;
+function paper(T,own){const N=128,g=sheet||=grain(N),d=new Uint8Array(N*N*4);g.forEach((v,i)=>{d[4*i]=d[4*i+1]=d[4*i+2]=Math.round(255*v/GRAIN);d[4*i+3]=255;});const t=own(new T.DataTexture(d,N,N,T.RGBAFormat));t.wrapS=t.wrapT=T.RepeatWrapping;t.magFilter=T.LinearFilter;t.minFilter=T.LinearMipmapLinearFilter;t.generateMipmaps=true;t.needsUpdate=true;return t;}
 function lidMesh(r,L){const T=r.T,q=lid(L);if(!q||!(q.solid.length+q.rim.length))return null;const G=new T.Group();G.name='r2760-lids';G.userData={presentationOnly:true,collisionChanged:false};const src=r.wallCapMaterial61||r.wallMaterial,own=o=>{r.spatialResources?.add(o);return o;};
- const make=(rows,soft)=>{if(!rows.length)return;const pos=[],uv=[],col=[],idx=[];for(const[x,y,h,a=[1,1,1,1]]of rows){const n=pos.length/3;[[x,y],[x+1,y],[x+1,y+1],[x,y+1]].forEach(([u,v],i)=>{pos.push(u,h-EPS,v);uv.push(u/4.5,-v/4.5);col.push(1,1,1,a[i]);});/* 어두운 쪽 대각선으로 접어 모서리 번짐이 고르게 */if(Math.abs(a[0]-a[2])<=Math.abs(a[1]-a[3]))idx.push(n,n+2,n+1,n,n+3,n+2);else idx.push(n,n+3,n+1,n+1,n+3,n+2);}
-  const g=own(new T.BufferGeometry());g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));if(soft)g.setAttribute('color',new T.Float32BufferAttribute(col,4));g.setIndex(idx);g.computeVertexNormals();g.computeBoundingSphere();
-  const m=own(new T.MeshBasicMaterial({color:src?.color?.clone?.().multiplyScalar(SHADE)??new T.Color(0x0d0b0b),side:T.DoubleSide,toneMapped:false,...(soft?{vertexColors:true,transparent:true,depthWrite:false}:{})}));
+ const make=(rows,soft)=>{if(!rows.length)return;const pos=[],uv=[],col=[],idx=[];for(const[x,y,h,fadeOut,b]of rows){const a=fadeOut||[1,1,1,1],n=pos.length/3;[[x,y],[x+1,y],[x+1,y+1],[x,y+1]].forEach(([u,v],i)=>{pos.push(u,h-EPS,v);uv.push(u/4.5,-v/4.5);col.push(b[i],b[i],b[i],a[i]);});/* 어두운 쪽 대각선으로 접어 모서리 번짐이 고르게 */if(Math.abs(a[0]-a[2])<=Math.abs(a[1]-a[3]))idx.push(n,n+2,n+1,n,n+3,n+2);else idx.push(n,n+3,n+1,n+1,n+3,n+2);}
+  const g=own(new T.BufferGeometry());g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setAttribute('color',new T.Float32BufferAttribute(col,4));g.setIndex(idx);g.computeVertexNormals();g.computeBoundingSphere();
+  const m=own(new T.MeshBasicMaterial({color:(src?.color?.clone?.()??new T.Color(0x26211f)).multiplyScalar(SHADE*GRAIN),map:paper(T,own),vertexColors:true,side:T.DoubleSide,toneMapped:false,...(soft?{transparent:true,depthWrite:false}:{})}));
   try{if(r.sightState24)window.StoryPhase1?.attachSight24?.(m,r.sightState24);}catch(_){}
+  {const c=m.color,l=.2126*c.r+.7152*c.g+.0722*c.b,most=CROWN*GRAIN;if(l>most)c.multiplyScalar(most/l);}/* 윗면 색이 밝은 구역에서 뚜껑이 바닥보다 밝아지지 않게 */
   const me=new T.Mesh(g,m);me.name=soft?'r2760-roof-rim':'r2760-roof';me.layers.set(2);me.renderOrder=soft?-11:0;me.userData={presentationOnly:true,collisionChanged:false};G.add(me);};
  make(q.solid,false);make(q.rim,true);stats.lids++;return G;}
 function lids(r,frame){const L=frame?.exploration,want=on&&dream(L)&&r.spatialRoot&&seen.has(L);if(!want){if(r.r2760Lid)r.r2760Lid.visible=false;return;}
@@ -87,5 +95,5 @@ function hold(r){if(!r||held.has(r)||typeof r.ensureHospitalRoofsR2!=='function'
  try{if(on&&frame?.zone==='ep1a08'&&hospital(frame.exploration)&&!this.hospitalRoofMeshR2?.userData?.r80WorldRoof){fit(this.hospitalRoofMeshR2);fit(this.perimeterMeshR83);}lids(this,frame);}catch(e){fail(e);}return out;};}
 if(typeof draw==='function'){const base=draw;draw=function(...a){try{hold(window.__STORYWORLD_PHASE1__?.controller?.state?.three);enter(room?.exploration);}catch(e){fail(e);}const out=base.apply(this,a);try{chests();}catch(e){fail(e);}return out;};}
 function set(v){on=(v && typeof v==='object'?v.on:v)!==false;try{localStorage.setItem(KEY,JSON.stringify({on}));}catch(_){}return on;}
-window.__STORYWORLD_WALL_SEAMS_R2760__=Object.freeze({revision:REV,set,level,groups,lid,veiled,unveil:chests,inspect:()=>({revision:REV,on,stats:{...stats},lastError,presentationOnly:true})});
+window.__STORYWORLD_WALL_SEAMS_R2760__=Object.freeze({revision:REV,set,level,groups,lid,tone,grain,veiled,unveil:chests,inspect:()=>({revision:REV,on,stats:{...stats},lastError,presentationOnly:true})});
 })();
