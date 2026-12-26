@@ -60,7 +60,7 @@ function assign(st,t){const h=hero(),P=pressOf(st,t);if(!h||P.spell){for(const e
   const s=rec(e);if(e.hp<s.hp-1e-6)s.hurtAt=t;s.hp=e.hp;const d=hyp(e,h);s.near=d<=CLOSE&&t-s.last>1.4?(s.near||t):0;/* 방금 물러난 적은 아직 가까워도 다가선 것이 아니다 */L.push([e,s,d]);}
  st.n=L.length;const max=leadsOf(st.r.difficultyR63,P.rally);if(L.length<=max){for(const[,s]of L)if(s.role!=='lead'){lead(s,t);s.eyed=true;}else if(s.left<=0)s.left=STYLES[s.style].turns;return;}
  let on=L.filter(x=>x[1].role==='lead');for(const x of L)if(!x[1].role)drop(x[1],x[1].last);
- for(const x of on){const[e,s]=x;if(e.attack||e.rangedWindup>0||s.open>t)continue;if(s.left<=0||t-s.since>STALE){const r=STYLES[s.style].rest;drop(s,t);st.nextAt=Math.max(st.nextAt,t+r*.4);stats.swaps++;}}
+ for(const x of on){const[e,s]=x;if(e.attack||e.rangedWindup>0||s.open>t)continue;if(s.left<=0||t-s.since>STALE+(!running()&&x[2]<1.7&&s.left>=STYLES[s.style].turns?.9:0)/* R2680: 멎은 영웅의 코앞(1.7칸)까지 왔는데 아직 한 번도 치지 못한 적은 .9초 더 기다려 준다. 전에는 영웅에게 밀려나 늦게 닿은 적이 막 치려는 순간 차례를 잃었다 */){const r=STYLES[s.style].rest;drop(s,t);st.nextAt=Math.max(st.nextAt,t+r*.4);stats.swaps++;}}
  on=on.filter(x=>x[1].role==='lead');
  /* 나선 뒤에 영웅이 돌아본 적은 등 뒤의 적에게 차례를 넘긴다(때리거나 바짝 다가선 적은 그대로) */
  const behind=L.filter(x=>x[1].role==='wait'&&!(x[1].open>t)&&!eyed(x[0]));for(const x of on.slice()){const[e,s]=x;if(!behind.length)break;if(e.attack||e.rangedWindup>0||s.near||t-s.since<.3||t-s.hurtAt<1.5||s.eyed||!eyed(e))continue;drop(s,t);on.splice(on.indexOf(x),1);behind.pop();st.nextAt=t;stats.swaps++;}
