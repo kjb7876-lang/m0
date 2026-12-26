@@ -100,7 +100,7 @@ function announce(e,name,at){if(!prefs.on||!name||!alive(e)||!allowed()||cinema(
  if(sign&&sign.e===e&&sign.text!==text&&t<sign.until&&(at<=sign.at||t<=sign.at+.05))return false;/* 같은 보스의 두 스킬이 겹치면 먼저 쏘는 것부터 하나씩 */
  if(!sign||sign.e!==e||sign.text!==text||t>sign.at+RULE.late||at>sign.at+1){stats.labels++;sign={e,text,at,from:t};}sign.until=Math.max(at,t)+.25;post();return true;}
 /* 제 파일에 있는 스킬이 매 틱 부른다: 쏠 시각 next 를 받아, 기믹이 막 나왔거나 빈틈이면 뒤로 미룬 시각을 돌려준다. 이름이 있으면 .7초 전부터 띄운다 */
-function cue(e,name,next){const q=+e?.r1640Quiet||0,n=q>T()?Math.max(next,q+RULE.lead):next;if(name)announce(e,name,n);return n;}
+function cue(e,name,next){const q=+e?.r1640Quiet||0,n=q>T()?Math.max(next,q+RULE.lead):next;/* R3052: 이번 차례를 장면의 공격이 대신하면 그 이름과 때를 쓴다 */let m=null;try{m=window.__STORYWORLD_SCENE_ATTACKS_R3052__?.turn?.(e,name,n)||null;}catch(_){m=null;}if(m){if(m.name)announce(e,m.name,m.next);return m.next;}if(name)announce(e,name,n);return n;}
 /* 머리 위 글자와 줄 하나. u = 줄이 찬 정도 */
 /* 지금 그려진 몸 그림의 꼭대기까지 높이(px). 휘두를 때 키가 줄어도 글자가 따라 내려오지 않게 천천히 낮아진다 */
 function tall(e,q){const b=rec(e),t=T(),c=G(()=>window.__STORYWORLD_HIT_CENTER_R259__.centreOf(e),null),v=c&&Number.isFinite(c.top)?(q.y-c.top)/zoom:0,w=b.tall>0?b.tall-Math.max(0,t-b.tallT)*6:0;b.tallT=t;b.tall=Math.max(v,w)||TILE*4.4;return b.tall*zoom;}
