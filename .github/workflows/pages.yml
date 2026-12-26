@@ -2619,6 +2619,8 @@ jobs:
           node r96/qa/r1741/r1741-cpu-check.cjs
           node r96/qa/r1741/r1741-play-check.cjs
           node r96/qa/r2954/r2954-play-check.cjs
+          node r96/qa/r2954/r2954-play-check.cjs gate
+          node r96/qa/r2954/r2954-play-check.cjs plain
           node r96/qa/r1741/r1741-veil-cpu-check.cjs
           node r96/qa/r1743/r1743-ward-boss-rooms-cpu-check.cjs
           node r96/qa/r1743/r1743-device-rally-check.cjs

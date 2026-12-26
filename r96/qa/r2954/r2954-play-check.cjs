@@ -1,7 +1,7 @@
 // R2954 이야기가 끊기지 않는 길 — 진짜 게임(빌드된 site)을 Node 안에서 켜서 보스를 쓰러뜨리고 끝까지 가 보는 검사. 그림·손맛 검증은 아니다.
 //  고른 지역: 보스 처치 → (소환진·곁일처럼 남은 일이 있으면 기다림) → 그 지역의 뒤 글 → 다음 지역. 문까지 걷지도, 난이도 창이 뜨지도 않는다.
 //  고르지 않은 지역·끈 상태·이미 깬 지역은 예전처럼 문으로 간다. 이동이 거절되면 문 앞에서 평소처럼 조작을 돌려받는다.
-//  node r2954-play-check.cjs [지역…]
+//  node r2954-play-check.cjs [지역…]   ·   node r2954-play-check.cjs gate   ·   node r2954-play-check.cjs plain(777 없이)
 const {openGame}=require('../r1672/real-engine.cjs');
 const checks=[],ok=(n,p,d)=>{checks.push(!!p);console.log((p?'PASS ':'FAIL ')+n+(p||d===undefined?'':' '+JSON.stringify(d).slice(0,600)));};
 (async()=>{
@@ -9,8 +9,8 @@ const checks=[],ok=(n,p,d)=>{checks.push(!!p);console.log((p?'PASS ':'FAIL ')+n+
  run("__STORYWORLD_PASSAGE_R2954__.set(true);__STORYWORLD_CLUE_GATE_R1060__?.set({on:false});window.__pick=0;window.__told=[];(()=>{const b=openPanel;openPanel=function(h,...a){if(/campaign-difficulty-r63/.test(String(h)))__pick++;return b.call(this,h,...a);};const p=playScenes;playScenes=function(s,...a){for(const v of s||[])__told.push(v.key);return p.call(this,s,...a);};})()");
  const phase=()=>run('__STORYWORLD_WORLD_COMBAT_R78__.state(room)?.phase'),at=()=>run('zone'),look=()=>run('__STORYWORLD_PASSAGE_R2954__.inspect()'),ROWS=run('__STORYWORLD_PASSAGE_R2954__.pure.ROWS');
  const kill=how=>run(`room.enemies.forEach(e=>{if(e.hp>0&&${how}){e.hp=0;killEnemy(e);}})`),gate=on=>run(`__STORYWORLD_QUEST_GATE_R1093__.set({on:${on}})`);
- // 이야기 순서대로 앞 지역은 깬 것, 이 지역부터는 처음으로 만들고 들어간다(777 은 끈다)
- const enter=async z=>{run("__STORYWORLD_CHEAT777__.active()||0");const got=await go(z);run(`(()=>{const o=__STORYWORLD_STORY_PROFILE_R54__.campaignOrder.map(x=>x.id||x),n=o.indexOf('${z}');o.forEach((id,i)=>{progress.STORY[id]=i<n;});window.__pick=0;window.__told=[];player.r251Broken=false;player.transitionCD=0;})()`);await step(.3);return got===z;};
+ // 이야기 순서대로 앞 지역은 깬 것, 이 지역부터는 처음으로 만들고 들어간다
+ const enter=async z=>{if(at()===z)await go('hub');run(`delete world['STORY:${z}']`);/* 앞에서 끝낸 지역도 처음 온 것처럼 새 방으로 */const got=await go(z);run(`(()=>{const o=__STORYWORLD_STORY_PROFILE_R54__.campaignOrder.map(x=>x.id||x),n=o.indexOf('${z}');o.forEach((id,i)=>{progress.STORY[id]=i<n;});window.__pick=0;window.__told=[];player.r251Broken=false;player.transitionCD=0;})()`);await step(.3);return got===z;};
  // 보스 구역 문을 열고 들어가 보스를 모두 쓰러뜨린다
  const win=async z=>{gate(false);run("room.difficultyR63='hard'");for(let i=0;i<30&&!['boss','exit'].includes(phase());i++){kill("(!e.boss&&!e.midboss||e.wardChampionR81)");const d=run('room.exploration.worldR74.doors.find(d=>d.id===(room.exploration.bossDoorId||"door-0"))');await warp(d.x,d.y+2.2);run('window.__g=guide;guide=true;interact();guide=window.__g');G.skip();await step(.2);}
   await warp(16.5,14.5);await step(1);for(let i=0;i<40&&phase()==='boss';i++){run('window.__STORYWORLD_BOSS_CINEMATIC_R568__?.skip?.()');kill("e.spawnState==='active'&&!e.r251Circle");await step(.5);}
@@ -28,7 +28,7 @@ const checks=[],ok=(n,p,d)=>{checks.push(!!p);console.log((p?'PASS ':'FAIL ')+n+
  for(const z of Object.keys(ROWS).filter(z=>!['dist06','last301'].includes(z)&&want(z))){await enter(z);const p=await win(z),t=await until(45,()=>at()===ROWS[z].to);
   ok(`${z} → ${ROWS[z].to}: 보스 뒤 글을 보고 바로 이어진다`,t>0&&run('__told').some(k=>k.startsWith('STORY:'+z+':post'))&&run(`progress.STORY['${z}']===true`)&&run('__pick')===0,[p,t,at(),phase(),run('__pick'),look()]);await step(2);}
  if(want('last301')){await enter('last301');gate(false);await warp(16,13);run("room.engaged=true;room.enemies.forEach(e=>{if(e.boss){e.spawnState='active';killEnemy(e);}})");const t=await until(45,()=>at()==='last302');ok('last301 → last302: 바다로 떨어진 뒤 해안에서 깨어난다',t>0&&run('progress.STORY.last301===true')&&run('__pick')===0,[at(),run('room.r75Falling'),look()]);}
- if(want('gate')){await enter('ep1a09');const p=await win('ep1a09');gate(true);const left=run('__STORYWORLD_QUEST_GATE_R1093__.inspect().left');await until(15,()=>false);ok('곁일이 남아 있으면 기다린다',p==='exit'&&left===1&&at()==='ep1a09'&&phase()==='exit',[p,left,at(),phase()]);gate(false);const t=await until(40,()=>at()==='ep1a09b');ok('곁일을 마치면 이어진다',t>0,[at(),look()]);}
+ if(only.includes('gate')){/* 주사실을 두 번 쓰므로 새 게임에서 따로 돌린다 */await enter('ep1a09');const p=await win('ep1a09');gate(true);const left=run('__STORYWORLD_QUEST_GATE_R1093__.inspect().left');await until(15,()=>false);ok('곁일이 남아 있으면 기다린다',p==='exit'&&left===1&&at()==='ep1a09'&&phase()==='exit',[p,left,at(),phase()]);gate(false);const t=await until(40,()=>at()==='ep1a09b');ok('곁일을 마치면 이어진다',t>0,[at(),look()]);}
  if(want('off')){run('__STORYWORLD_PASSAGE_R2954__.set(false)');await enter('murder01');await win('murder01');await until(20,()=>false);ok('끄면 예전처럼 문으로 간다',at()==='murder01'&&phase()==='exit',[at(),phase()]);run('__STORYWORLD_PASSAGE_R2954__.set(true)');}
  if(want('refuse')){await enter('murder02');await win('murder02');run('window.__t=enterRegion;enterRegion=async function(){return false;}');const t=await until(60,()=>look().stats.gaveUp>0);const s=run("({hp:player.hp,x:player.x,y:player.y,d:room.exploration.worldR74.doors.find(d=>d.id==='door-2')})");
   ok('이동이 거절되면 검은 화면을 걷고 문 앞에 세운다',t>0&&at()==='murder02'&&look().mode===null&&s.hp>0&&Math.hypot(s.x-s.d.x,s.y-s.d.y)<4&&phase()==='done',[t,look(),s,phase()]);await step(12);ok('같은 방에서 다시 붙잡지 않는다',look().mode===null&&look().stats.gaveUp===1,look());run('enterRegion=window.__t');}
