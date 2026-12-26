@@ -17,7 +17,7 @@ const TABLE={
  'sz115-S06-23':[{name:'모든 권한을 넘기라',k:.34,brand:false,run:()=>stab({lend:'cord',tip:3,n:2,gap:.42,w:.95,w1:.7,tall:4.3,bow:1.3,edge:['beam','beam'],edgeW:.2,pull:()=>noise(.1,.6,900,200),hit:{fire:6,bits:[['ink',8,4.6,.24]],sound:()=>clank(1.4)}})},
   {name:'목덜미를 죄는 선',k:.34,brand:2,run:()=>snare({row:'cord',n:5,w:.5,w1:.5,rep:.14,fan:.5,high:5.6,bend:1.2,flow:1.1,pull:()=>clank(.6),hit:{fire:7,bits:[['ink',8,4.2,.24]],sound:()=>noise(.14,.22,3600,700)}})}],
  'sz115-S07-3':[{name:'더 깨끗한 얼굴들',k:.7,brand:2,run:()=>stare({lend:'mask',n:6,s:1.65,h:1.35,bit:'spark',pull:()=>chime(9,.6),hit:{fire:9,bits:[],sound:()=>{chime(2,1);noise(.18,.5,420,80);}}})},
-  {name:'발밑에서 일어선 그림자',k:.7,brand:false,run:()=>march({row:'shadow',halo:'beam',under:true,stand:.85,n:7,tall:4.2,fat:2.4,rep:.045,bit:'spark',pull:()=>rumble(.7,.8),hit:{fire:3,bits:[],sound:()=>noise(.14,.35,700,120)}})}]};
+  {name:'발밑에서 일어선 그림자',k:.7,brand:false,run:()=>march({row:'shadow',sprout:true,under:true,stand:.85,n:7,tall:4.2,fat:2.4,rep:.045,bit:'spark',pull:()=>rumble(.7,.8),hit:{fire:3,bits:[],sound:()=>noise(.14,.35,700,120)}})}]};
 for(const z of Object.keys(TABLE))N.add(z,TABLE[z]);
 window.__STORYWORLD_SCENE_ATTACKS_R3061__=Object.freeze({revision:'R3061',pure:Object.freeze({TABLE})});
 })();
