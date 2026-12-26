@@ -35544,8 +35544,8 @@
     },
     {
       "path": "assets/r1590/kair01-first-command-core.glb",
-      "bytes": 1123184,
-      "sha256": "c05243b353fccad18429f6c5cf9de31417329a56a36345d2eb2c1b8d851d4042"
+      "bytes": 1127064,
+      "sha256": "fad07a2ee69a6dc0619ed442985052443e2e2be6c6eef32cb726d86c3affa2a2"
     },
     {
       "path": "assets/r1590/kair02-arbelia-tampered.glb",
@@ -35554,8 +35554,8 @@
     },
     {
       "path": "assets/r1590/kair02-boss-upper-gatekeeper-59.glb",
-      "bytes": 1051732,
-      "sha256": "86d68d5d66a0faaaae26396513dbbfe8abac102908a73aca4eb2437ca8b63aa5"
+      "bytes": 1060056,
+      "sha256": "5e1c44cbde96c9360fc77e605a1f08554814e70d122416552a1f27e71900c8aa"
     },
     {
       "path": "assets/r1590/kair02-boss-upper-gatekeeper-60.glb",
@@ -102659,7 +102659,7 @@
     }
   ],
   "fileCount": 20531,
-  "totalBytes": 2874960047,
+  "totalBytes": 2874972251,
   "webHTMLSha256": "55d610bc480065b3fcf46f8f315fb19ae5589227e0c0e3c77863f566847c5694",
   "largest": [
     {
