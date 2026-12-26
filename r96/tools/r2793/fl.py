@@ -69,32 +69,64 @@ def drill(h):
         a.rod(F,[(232,268),(230,300),(226,335)],[9,8,5],[(q[0]*.92,270,q[2]),(q[0]*1.08,270+l*.5,q[2]*1.05),(q[0]*1.2,270+l,q[2]*1.1)],[13,11,3],n,n=7,m=7,flat=.45,side=(np.cos(g),0,-np.sin(g)),w=110,h=40)
         if i%2==0:a.rod(F,[(284,312),(277,350),(291,398)],[5,5,5],[(q[0]*1.1,290,q[2]),(q[0]*1.22,330,q[2]*1.1),(q[0]*1.18,360+l*.35,q[2]*1.1)],[4,3.4,2.4],n,n=9,m=5,w=160,h=20)
     return a,B,lag,dead
-EX=dict(slime=slime,drill=drill)
-CUT=dict(slime=dict(top=([(0,440),(85,430),(130,348),(200,322),(240,298),(320,302),(370,350),(400,420),(512,440)],[(0,440),(90,425),(130,338),(200,304),(270,290),(340,312),(390,345),(410,420),(512,440)],[(0,440),(90,430),(150,332),(230,309),(260,298),(300,309),(350,332),(400,400),(512,440)])),
+def arch(h):
+    """머리 위 쇠 아치와 매달린 추(무명 검흔)"""
+    from asm import Asm
+    a=Asm();F=h.raw[0];X=lambda x:(x-254)/KG;z=.02;B=[('ar',V(0,(488-196)/KG,z),V(0,(488-140)/KG,z),'hd')];lag={'ar':(2.2,.30,.5,22,18)};dead={}
+    a.rod(F,[(203,178),(225,156),(254,147),(283,156),(306,178)],[5]*5,[(X(x),y,z) for x,y in ((192,186),(197,176),(206,170),(225,154),(254,146),(283,154),(302,170),(311,176),(316,186))],[3,4,4.5,5,5.5,5,4.5,4,3],'ar',n=26,m=7,w=300,h=30)
+    a.rod(F,[(254,196),(254,150),(254,124)],[5,5,3],[(0,206,z),(0,170,z),(0,150,z),(0,140,z),(0,120,z)],[5,3.6,4.5,5,.8],'ar',n=14,m=7,w=160,h=26)
+    for i,x in enumerate((198,311)):
+        n='l%d'%i;B.append((n,V(X(x),(488-184)/KG,z),V(X(x),(488-228)/KG,z),'ar'));lag[n]=(1.7,.30,.5,30,24)
+        a.rod(F,[(x,184),(x,230)],[9,9],[(X(x),182,z),(X(x),200,z),(X(x),208,z),(X(x),219,z),(X(x),234,z)],[2,2,7,9.5,.8],n,n=14,m=8,w=120,h=40)
+    for i,x in enumerate((214,229,243,266,280,295)):
+        y=146+((x-254)/40)**2*13;a.rod(F,[(254,160),(254,190)],[3,3],[(X(x),y,z),(X(x),y+13,z),(X(x),y+(30,24,20)[i%3],z)],[2.2,1.9,.5],'ar',n=5,m=5,w=60,h=14)
+    return a,B,lag,dead
+def twigs(h):
+    """신호등 몸에서 뻗은 마른 두 팔"""
+    from asm import Asm
+    a=Asm();F=h.raw[0];X=lambda x:(x-258)/KG;Y=lambda y:(488-y)/KG;B=[];lag={};dead={}
+    for i,(s_,W_) in enumerate(((1,((216,232),(204,262),(190,292),(170,326),(163,350),(160,374),(166,392),(174,392))),(-1,((300,232),(308,262),(322,290),(344,310),(354,328),(352,342),(343,343))))):
+        zs=[.03,.05,.09,.15,.20,.24,.27,.28][:len(W_)];q=[(X(x),y,z) for (x,y),z in zip(W_,zs)];u,l='w%da'%i,'w%db'%i;p=[V(x,Y(y),z) for x,y,z in q]
+        a.rod(F,W_,[6]*len(W_),q,[7,6.2,5.4,4.8,4.4,4,3,1][-len(W_):] if s_>0 else [7,6,5.2,4.6,4.2,3,1],u,n=20,m=7,w=300,h=26)
+        P=a.P[-1];k=len(P);t=sm(Y(306),Y(278),P[:,1]);a.W[-k:]=[{u:float(v),l:float(1-v)} for v in t]
+        B+=[(u,p[0],p[2],'s1'),(l,p[2],p[-1],u)];lag[u]=(3.4,.4,.25,14,12);lag[l]=(3.,.36,.3,18,16)
+    h.ext={'w0a':1.6,'w1a':1.6}
+    return a,B,lag,dead
+def lamp(h):
+    """앞으로 내민 등불(명령 파동 1)"""
+    from asm import Asm
+    a=Asm();F=h.raw[0];x=(322-256)/KG;y=lambda p:(488-p)/KG;z=.46;B=[('lp',V(x,y(272),z),V(x,y(350),z),'aL')];lag={'lp':(1.7,.30,.5,30,24)};dead={'lp':(70,0,0,0,.30,0)}
+    a.rod(F,[(330,276),(330,354)],[17,17],[(x,270,z),(x,280,z),(x,290,z),(x,298,z),(x,318,z),(x,338,z),(x,346,z),(x,356,z)],[2,5,13,18,17,18,13,2],'lp',n=22,m=12,w=200,h=110)
+    a.rod(F,[(312,300),(322,268)],[10,10],[(x-.10,302,z-.26),(x-.05,284,z-.10),(x,266,z)],[13,10,7],'aL',n=9,m=8,w=120,h=60)
+    return a,B,lag,dead
+EX=dict(slime=slime,drill=drill,arch=arch,twigs=twigs,lamp=lamp)
+CUT=dict(arch=dict(top=([(0,440),(150,400),(190,240),(236,196),(254,188),(272,196),(320,240),(360,400),(512,440)],)*3),
+ slime=dict(top=([(0,440),(85,430),(130,348),(200,322),(240,298),(320,302),(370,350),(400,420),(512,440)],[(0,440),(90,425),(130,338),(200,304),(270,290),(340,312),(390,345),(410,420),(512,440)],[(0,440),(90,430),(150,332),(230,309),(260,298),(300,309),(350,332),(400,400),(512,440)])),
  drill=dict(low=([(0,262),(183,262),(184,312),(205,312),(212,305),(240,303),(290,303),(310,318),(512,318)],[(0,262),(194,262),(202,290),(215,306),(230,306),(240,300),(290,300),(512,300)],[(0,316),(180,316),(230,300),(300,300),(314,285),(326,302),(350,302),(512,302)])))
-def clips(R,H,kind,bend,side,twist,fall,seed,reach=1.,sag=.66,droop=0,exl={},exd={},ext={}):
+def clips(R,H,kind,bend,side,twist,fall,seed,reach=1.,sag=.66,droop=0,exl={},exd={},ext={},pit=1.,lim=99.,yl=.3,rl=1.):
     ph=(seed*.37)%1;sg=1 if seed%2 else -1;b=bend;L=R.J;A=lambda x,y,z:{'aL':(x,y,z),'aR':(x,-y,-z)} if side else {}
     tl=[n for n in ('t0','t1','t2') if n in L];lag={}
-    for i,n in enumerate(tl):lag[n]=((2.8,2.3,1.9)[i],.34,(.55,.45,.35)[i]*b,(60,45,40)[i]*b,(38,32,30)[i])
+    tk=min(1.,lim/26)   # 넓은 자락은 조금만 꺾어도 겉이 안으로 뒤집힌다
+    for i,n in enumerate(tl):lag[n]=((2.8,2.3,1.9)[i],.34,(.55,.45,.35)[i]*b*tk,(60,45,40)[i]*b*tk,min((38,32,30)[i],lim*.6))
     if side:lag['aL']=lag['aR']=(3.4,.35,.30,18,14)
     lag.update(exl);c=Core(R,lag=lag);sp=lambda a,y=0.,r=0.:{'s1':(a*b,y*b,r*b),'s2':(a*1.1*b,y*b,r*b),'hd':(a*.9*b,y*b,r*b)}
-    T=lambda a,r=0.:{n:(a*k*(.35+.65*b if n in tl else 1),0,r*k) for n,k in [*zip(tl,(.8,1.,1.2)),*ext.items()]}
+    T=lambda a,r=0.:{n:(a*k*((.35+.65*b)*tk if n in tl else 1),0,r*k*(tk if n in tl else 1)) for n,k in [*zip(tl,(.8,1.,1.2)),*ext.items()]}
     F=kind=='F';IT=3.;WT=1.2 if F else 1.0
     def idle(t):
-        p=t/IT+ph;return c.add({'hips':(1.6*S_(p,.1),3*S_(p,.3),(1.6 if F else .5)*S_(p,.05),.012*S_(p,.2) if F else 0,.028*S_(p) if F else 0,0),**{n:(3.2*b*S_(p,.12+.09*i),3*b*S_(p,.2+.1*i),2.2*b*S_(p,.05+.1*i)) for i,n in enumerate(('s1','s2','hd'))},**{n:(4.5*b*S_(p,.25+.14*i),0,5*b*S_(p,.1+.14*i)) for i,n in enumerate(tl)},**A(2*S_(p,.2),3*S_(p,.3),side*7*S_(p,.15))})
+        p=t/IT+ph;return c.add({'hips':(1.6*S_(p,.1),3*S_(p,.3),(1.6 if F else .5)*S_(p,.05),.012*S_(p,.2) if F else 0,.028*S_(p) if F else 0,0),**{n:(3.2*b*S_(p,.12+.09*i),3*b*S_(p,.2+.1*i),2.2*b*S_(p,.05+.1*i)) for i,n in enumerate(('s1','s2','hd'))},**{n:(4.5*b*tk*S_(p,.25+.14*i),0,5*b*tk*S_(p,.1+.14*i)) for i,n in enumerate(tl)},**A(2*S_(p,.2),3*S_(p,.3),side*7*S_(p,.15))})
     def walk(t):
         p=t/WT+ph
-        if F:return c.add({'hips':(9+2.5*S_(p,.12),3.5*S_(p,.3),3*S_(p,.05),.016*S_(p,.1),.040*S_(p),.02*S_(p,.3)),**{n:(2.2*b+3.4*b*S_(p,.15+.1*i),2.5*b*S_(p,.4),-2*b*S_(p,.1*i)) for i,n in enumerate(('s1','s2','hd'))},**{n:(5+7*b*S_(p,.25+.17*i),0,6*b*S_(p,.1+.17*i)) for i,n in enumerate(tl)},**A(-4,5*S_(p,.3),side*(6+11*S_(p,.2)))})
+        if F:return c.add({'hips':(9+2.5*S_(p,.12),3.5*S_(p,.3),3*S_(p,.05),.016*S_(p,.1),.040*S_(p),.02*S_(p,.3)),**{n:(2.2*b+3.4*b*S_(p,.15+.1*i),2.5*b*S_(p,.4),-2*b*S_(p,.1*i)) for i,n in enumerate(('s1','s2','hd'))},**{n:((5+7*b*S_(p,.25+.17*i))*tk,0,6*b*tk*S_(p,.1+.17*i)) for i,n in enumerate(tl)},**A(-4,5*S_(p,.3),side*(6+11*S_(p,.2)))})
         u=max(0.,S_(p));return c.add({'hips':(5*S_(p,.10),5*S_(p*1,.25),2.4*S_(p,.0),0,.035*u,.055*S_(p,.05)),**{n:(4*b+7*b*S_(p,.22+.10*i),2.5*b*S_(p,.4),-2.5*b*S_(p,.05+.1*i)) for i,n in enumerate(('s1','s2','hd'))},**A(3*S_(p,.3),4*S_(p,.3),side*7*S_(p,.3))})
     q=reach
     if F:
         atk=c.keyed([(.13,{'hips':(5,-.3*twist*sg,0,0,-.01,.03),**sp(3),**T(-4)}),
          (.32,{'hips':(-15,-1*twist*sg,3*sg,0,.075,-.17*q),**sp(-11,-.2*twist*sg),**T(12),**A(-6,-16*side,side*20)}),(.42,{'hips':(-19,-1.15*twist*sg,4*sg,0,.09,-.21*q),**sp(-13,-.25*twist*sg),**T(15),**A(-8,-20*side,side*25)}),
-         (.50,{'hips':(30,.9*twist*sg,-3*sg,0,.0,.33*q),**sp(12,.25*twist*sg),**T(-10),**A(8,26*side,-side*14)}),(.58,{'hips':(33,1.05*twist*sg,-4*sg,0,-.02,.345*q),**sp(12.5,.28*twist*sg),**T(-14),**A(10,30*side,-side*18)}),
+         (.50,{'hips':(30*pit,.9*twist*sg,-3*sg,0,.0,.33*q),**sp(12*pit,.25*twist*sg),**T(-10),**A(8,26*side,-side*14)}),(.58,{'hips':(33*pit,1.05*twist*sg,-4*sg,0,-.02,.345*q),**sp(12.5*pit,.28*twist*sg),**T(-14),**A(10,30*side,-side*18)}),
          (.74,{'hips':(16,.4*twist*sg,0,0,-.01,.16*q),**sp(4),**T(-4),**A(3,10*side,-side*4)}),(.88,{'hips':(-4,0,0,0,.012,.01),**sp(-3),**T(3)}),(1.,{})])
     else:
         atk=c.keyed([(.13,{'hips':(2,-.2*twist*sg,0,0,0,.02),**sp(5)}),(.32,{'hips':(-5,-.6*twist*sg,2*sg,0,0,-.10*q),**sp(-15,-.25*twist*sg),**A(-5,-14*side,side*16)}),(.42,{'hips':(-6,-.7*twist*sg,2*sg,0,0,-.12*q),**sp(-18,-.3*twist*sg),**A(-6,-18*side,side*20)}),
-         (.50,{'hips':(8,.5*twist*sg,-2*sg,0,.02,.22*q),**sp(24,.3*twist*sg),**A(8,24*side,-side*12)}),(.58,{'hips':(10,.6*twist*sg,-2*sg,0,.0,.25*q),**sp(27,.34*twist*sg),**A(9,27*side,-side*15)}),(.74,{'hips':(4,.2*twist*sg,0,0,0,.10*q),**sp(9),**A(3,8*side,0)}),(.88,{'hips':(-1,0,0,0,0,.0),**sp(-4)}),(1.,{})])
+         (.50,{'hips':(8,.5*twist*sg,-2*sg,0,.02,.22*q),**sp(24*pit,.3*twist*sg),**A(8,24*side,-side*12)}),(.58,{'hips':(9,.55*twist*sg,-2*sg,0,.0,.23*q),**sp(25*pit,.31*twist*sg),**A(9,27*side,-side*15)}),(.74,{'hips':(4,.2*twist*sg,0,0,0,.10*q),**sp(9),**A(3,8*side,0)}),(.88,{'hips':(-1,0,0,0,0,.0),**sp(-4)}),(1.,{})])
     hit=c.keyed([(.06,{'hips':(-13 if F else -5,8*sg,6*sg if F else 2*sg,.02*sg,.02 if F else 0,-.13 if F else -.07),**sp(-10,4*sg,3*sg),**T(12),**A(-8,-12*side,side*14)}),(.16,{'hips':(-9 if F else -3,5*sg,3*sg if F else 1*sg,.01*sg,.01 if F else 0,-.10 if F else -.05),**sp(-5,2*sg),**T(4),**A(-4,-6*side,side*8)}),(.30,{'hips':(3,0,0,0,0,.01),**sp(3),**T(-3)}),(.44,{})])
     h=L['hips'][1];sg2=sg
     if fall=='top':
@@ -103,15 +135,15 @@ def clips(R,H,kind,bend,side,twist,fall,seed,reach=1.,sag=.66,droop=0,exl={},exd
          (.62,{'hips':(58,tw*.8,9*sg,0,d*.75,.04),**sp(13,3*sg,4*sg),**T(-4,5*sg),**A(6,10*side,side*12)}),(.76,{'hips':(80,tw,10*sg,0,d,.08),**sp(5,4*sg,4*sg),**T(4,8*sg),**A(0,0,side*4)}),(.88,{'hips':(76,tw,10*sg,0,d,.08),**sp(3,4*sg,4*sg),**T(2,8*sg),**A(0,0,side*6)}),
          (1.05,{'hips':(82,tw,10*sg,0,d,.09),**sp(4,5*sg,5*sg),**T(5,9*sg),**A(0,0,0)}),(1.6,{'hips':(83,tw,10*sg,0,d,.09),**sp(4,5*sg,5*sg),**T(6,10*sg),**A(0,0,0)})],hold=True)
     else:
-        bt=1. if F else .3;S1,S2,S3=[np.linalg.norm(L[a]-L[z]) for a,z in (('hips','s1'),('s1','s2'),('s2','hd'))];k=sag;dn=lambda u,a,r,pf=(droop if droop else .7 if F else .35):{'s1':(a*pf,3*sg,r*sg,0,-S1*k*u,0),'s2':(a*1.2*pf,3*sg,r*sg,0,-S2*k*u,0),'hd':(a*1.5*pf,5*sg,r*1.4*sg,0,-S3*k*u,0),**{n:(0,0,(4+4*i)*u*sg,0,np.linalg.norm(R.T[n]-L[n])*.55*u,0) for i,n in enumerate(tl)},**{n:tuple(x*u for x in v) for n,v in exd.items()}};d=-h-.3 if F else 0;A0=A;A=lambda x,y,z,u=1.:{n:(*v,0,-(S2+S3*.6)*k*u,0) for n,v in A0(x,y,z).items()}
-        death=c.keyed([(.12,{'hips':(-7,5*sg,3*sg,0,.03 if F else 0,-.06),**sp(-9,3*sg,3*sg),**A0(-8,-10*side,side*16)}),(.34,{'hips':(4,4*sg,2*sg,0,-.05 if F else 0,-.03),**dn(.25,7,2),**A(2,4*side,-side*8,.25)}),
-         (.66,{'hips':(9*bt,8*sg,4*bt*sg,0,d*.8,.02),**dn(.88,11,4),**A(4,6*side,-side*18,.88)}),(.78,{'hips':(11*bt,9*sg,5*bt*sg,0,d,.03),**dn(1.,13,5),**A(4,6*side,-side*22)}),(.92,{'hips':(10*bt,9*sg,5*bt*sg,0,d,.03),**dn(.94,11,5),**A(4,6*side,-side*20)}),(1.12,{'hips':(12*bt,10*sg,5*bt*sg,0,d,.03),**dn(1.03,14,6),**A(4,6*side,-side*24)}),(1.6,{'hips':(12*bt,10*sg,5*bt*sg,0,d,.03),**dn(1.05,15,6),**A(4,6*side,-side*25)})],hold=True)
+        bt=1. if F else .3;S1,S2,S3=[np.linalg.norm(L[a]-L[z]) for a,z in (('hips','s1'),('s1','s2'),('s2','hd'))];k=sag;dn=lambda u,a,r,pf=(droop if droop else .7 if F else .35):{'s1':(a*pf,3*sg,r*rl*sg,0,-S1*k*u,0),'s2':(a*1.2*pf,3*sg,r*rl*sg,0,-S2*k*u,0),'hd':(a*1.5*pf,5*sg,r*1.4*rl*sg,0,-S3*k*u,0),**{n:(0,0,(4+4*i)*rl*u*sg,0,np.linalg.norm(R.T[n]-L[n])*.55*u,0) for i,n in enumerate(tl)},**{n:tuple(x*u for x in v) for n,v in exd.items()}};d=-h-.3 if F else 0;ax=.25*(S2+S3*.6)*k if F else min((S2+S3*.6)*k*.5,yl*.75-S1*k);Ad=lambda x,y,z,u=1.:{n:(*v,0,-ax*u,0) for n,v in A(x,y,z).items()}
+        death=c.keyed([(.12,{'hips':(-7,5*sg,3*sg,0,.03 if F else 0,-.06),**sp(-9,3*sg,3*sg),**A(-8,-10*side,side*16)}),(.34,{'hips':(4,4*sg,2*sg,0,-.05 if F else 0,-.03),**dn(.25,7,2),**Ad(2,4*side,-side*8,.25)}),
+         (.66,{'hips':(9*bt,8*sg,4*bt*rl*sg,0,d*.8,.02),**dn(.88,11,4),**Ad(4,6*side,-side*18,.88)}),(.78,{'hips':(11*bt,9*sg,5*bt*rl*sg,0,d,.03),**dn(1.,13,5),**Ad(4,6*side,-side*22)}),(.92,{'hips':(10*bt,9*sg,5*bt*rl*sg,0,d,.03),**dn(.94,11,5),**Ad(4,6*side,-side*20)}),(1.12,{'hips':(12*bt,10*sg,5*bt*rl*sg,0,d,.03),**dn(1.03,14,6),**Ad(4,6*side,-side*24)}),(1.6,{'hips':(12*bt,10*sg,5*bt*rl*sg,0,d,.03),**dn(1.05,15,6),**Ad(4,6*side,-side*25)})],hold=True)
     c.CL=[('Idle',idle,IT,True),('Walk',walk,WT,True),('Attack',atk,1.,False),('Hit',hit,.44,False),('Death',death,1.6,False)];return c
-def make(folder,out,kind='F',hy=.42,bend=1.,side=.6,twist=8.,fall='top',seed=1,reach=1.,sag=.66,droop=0,SAT=1.3,CON=1.35,GAIN=1.1,CR=1.,tri=12000,ex='',**hk):
+def make(folder,out,kind='F',hy=.42,bend=1.,side=.6,twist=8.,fall='top',seed=1,reach=1.,sag=.66,droop=0,pit=1.,rl=1.,SAT=1.3,CON=1.35,GAIN=1.1,CR=1.,tri=12000,ex='',**hk):
     T0=time.time();a=None;exl={};exd={}
     if ex:   # 더듬이·도끼처럼 가는 것은 그림에서 지우고 깎은 뒤 따로 달아 준다
         from quad import carve
-        raw=[hull.art(folder,q,0) for q in ('walk_down4','walk_side6','walk_up4')];c_=CUT[ex];q=iter([carve(r,c_.get('low',(None,)*3)[i],c_.get('top',(None,)*3)[i]) for i,r in enumerate(raw)]);old=hull.art;hull.art=lambda *z:next(q)
+        raw=[hull.art(folder,q,0) for q in ('walk_down4','walk_side6','walk_up4')];c_=CUT.get(ex,{});q=iter([carve(r,c_.get('low',(None,)*3)[i],c_.get('top',(None,)*3)[i]) for i,r in enumerate(raw)]);old=hull.art;hull.art=lambda *z:next(q)
         try:h=Hull(folder,**hk)
         finally:hull.art=old
         h.raw=raw
@@ -125,8 +157,10 @@ def make(folder,out,kind='F',hy=.42,bend=1.,side=.6,twist=8.,fall='top',seed=1,r
     if a:
         for n,p,q,pa in Bx:R.add(n,p+V(0,dy,0),q+V(0,dy,0),pa)
         ai,au=a.pack(im.shape[1],256);k=im.shape[0]/(im.shape[0]+256);uv=np.vstack([uv*V(1,k,0)[:2],au*V(1,1-k,0)[:2]+V(0,k,0)[:2]]);im=np.vstack([im,ai]);P=np.vstack([P,AP+V(0,dy,0)]);N=np.vstack([N,AN]);F=np.vstack([F,AF+nb]);ws+=a.W;H=float(P[:,1].max())
+    lim=99.;q=[p[1] for p,w in zip(P,ws) if w.get('aL',0)+w.get('aR',0)>.5];yl=float(np.percentile(q,8)) if q else .3
+    if kind=='F':m=P[:nb if a else None];q=m[m[:,1]<hy*H];q=q if len(q)>9 else m;lim=float(np.degrees(.8*hy*H/3/max(.05,np.percentile(np.hypot(q[:,0]-np.median(q[:,0]),q[:,2]-np.median(q[:,2])),95))))
     class M:parts=[{'P':P[:,None],'UV':uv,'W':[[w] for w in ws],'tag':'body'}]
-    c=clips(R,H,kind,bend,side,twist,fall,seed,reach,sag,droop,exl,exd,getattr(h,'ext',{}));c.ground(M,lo=-.012,clips=('Idle','Walk','Attack','Hit','Death'));res={}
+    c=clips(R,H,kind,bend,side,twist,fall,seed,reach,sag,droop,exl,exd,getattr(h,'ext',{}),pit,lim,yl,rl);c.ground(M,lo=-.012,clips=('Idle','Walk','Attack','Hit','Death'));res={}
     g0=c.gnd
     for n,f,d,lp in c.CL:
         c.gnd=(*g0[:2],.032 if kind=='F' and lp else g0[2],*g0[3:])   # 떠 있는 몸은 쉴 때와 걸을 때 바닥에서 떨어져 있다

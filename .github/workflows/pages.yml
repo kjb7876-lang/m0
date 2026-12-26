@@ -1051,7 +1051,6 @@ jobs:
           node r96/qa/r2023/r2023-cpu-check.cjs
           node r96/qa/r2027/r2027-cpu-check.cjs
           node r96/qa/r2028/r2028-cpu-check.cjs
-          node r96/qa/r2029/r2029-cpu-check.cjs
           node r96/qa/r2044/r2044-cpu-check.cjs
           node r96/qa/r2050/r2050-cpu-check.cjs
           node r96/qa/r2051/r2051-cpu-check.cjs
@@ -1074,10 +1073,10 @@ jobs:
           node r96/qa/r2796/r2796-cpu-check.cjs
           node r96/qa/r2797/r2797-cpu-check.cjs
           node r96/qa/r2798/r2798-cpu-check.cjs
+          node r96/qa/r2801/r2801-cpu-check.cjs
+          node r96/qa/r2802/r2802-cpu-check.cjs
+          node r96/qa/r2269/r2269-cpu-check.cjs
           node r96/qa/r2799/r2799-cpu-check.cjs
-          node r96/qa/r1968/r1968-cpu-check.cjs
-          node r96/qa/r1988/r1988-cpu-check.cjs
-          node r96/qa/r2216/r2216-cpu-check.cjs
           node r96/qa/r2234/r2234-cpu-check.cjs
           node r96/qa/r2320/r2320-cpu-check.cjs
           python3 r96/qa/r2291/r2291-tint-check.py
@@ -2231,7 +2230,6 @@ jobs:
           node r96/qa/r2282/r2282-cpu-check.cjs
           node r96/qa/r2283/r2283-cpu-check.cjs
           node r96/qa/r2284/r2284-cpu-check.cjs
-          node r96/qa/r2198/r2198-cpu-check.cjs
           node r96/qa/r2195/r2195-cpu-check.cjs
           node r96/qa/r2194/r2194-cpu-check.cjs
           node r96/qa/r2197/r2197-cpu-check.cjs

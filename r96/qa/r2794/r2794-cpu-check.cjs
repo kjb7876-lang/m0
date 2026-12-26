@@ -6,10 +6,6 @@ require('../mob3d/hull.cjs')('R2794',__filename,[
  {kind:'relief154',name:'붕괴선 파수병',zone:'hando02',glb:'assets/mob3d/r2794-hando02-collapse-line-sentry.glb',art:'assets/r1395/112-hando02-collapse-line-sentry/',sit:true},
  {kind:'relief155',name:'기억절제 연결자',zone:'hando02',glb:'assets/mob3d/r2794-hando02-memory-excision-linker.glb',art:'assets/r1395/111-hando02-memory-excision-linker/'},
  {kind:'relief158',name:'백은 없는 그림자',zone:'hando03',glb:'assets/mob3d/r2794-shadow-without-white.glb',art:'assets/r1390/03-shadow-without-white/'},
- {kind:'relief162',name:'새빛호텔 화재 기록의 잔향',zone:'murder02',glb:'assets/mob3d/r2794-saebit-hotel-fire-echo.glb',art:'assets/r1452/11-saebit-hotel-fire-echo/'},
- {kind:'relief166',name:'옥상으로 돌아온 기억 잔향',zone:'murder03',glb:'assets/mob3d/r2794-murder03-rooftop-memory-echo-1.glb',art:'assets/r1395/120-murder03-rooftop-memory-echo-1/'},
  {kind:'relief167',name:'반복된 추락의 인과 잔향',zone:'murder03',glb:'assets/mob3d/r2794-repeated-fall-causality-echo.glb',art:'assets/r1452/12-repeated-fall-causality-echo/'},
  {kind:'relief161',name:'지워진 CCTV 기록의 잔향',zone:'murder02',glb:'assets/mob3d/r2794-murder02-erased-cctv-echo-1.glb',art:'assets/r1395/116-murder02-erased-cctv-echo-1/'},
- {kind:'relief207',name:'박수치는 객석의 잔영',zone:'u201',glb:'assets/mob3d/r2794-applause-stand-afterimage.glb',art:'assets/r1394/25-applause-stand-afterimage/',samong:'sz115-S06-1'},
- {kind:'relief246',name:'종이 형상',zone:'u201',glb:'assets/mob3d/r2794-paper-figure.glb',art:'assets/r1452/22-paper-figure/',samong:'sz115-S06-1'},
 ]);
