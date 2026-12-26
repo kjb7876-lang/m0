@@ -37,11 +37,6 @@
   e.moveDX=mx;e.moveDY=my;e.moving=true;e.state='move';e.stuck=0;stats.orbitSteps++;return true;
  }
 
- // R2680: 제 차례로 나섰고 칠 준비도 끝난 적은 영웅 코앞에서 옆으로 돌지 않고 마저 다가간다.
- // 전에는 손이 닿기 직전(1.3~1.9칸)에 1.5초쯤 옆걸음만 하느라 다음 적의 차례까지 밀렸다.
- const closing=(e,shape,d)=>e.cd<=0&&!(e.hitTimer>0)&&d>shape.range*.92&&typeof moveAI3==='function'&&window.__STORYWORLD_DUEL_R1685__?.state?.(e)==='lead';
- function closeIn(e,dt){const x=e.x,y=e.y;moveAI3(e,player,dt);if(Math.hypot(e.x-x,e.y-y)<.0005)return false;stats.closeSteps=(stats.closeSteps||0)+1;return true;}
-
  const base=tickEnemies;
  tickEnemies=function(dt){
   const r=room,pace=[];
@@ -60,7 +55,7 @@
      if(!live(e)||busy(e))continue;
      const d=Math.hypot(player.x-e.x,player.y-e.y);if(!(d>.001)||d>e.combatProfile.aggro)continue;
      const shape=e.combatProfile.attackShape;let orbited=false;
-     if(prefs.mobMotion&&ordinaryMelee(e)&&(e.cd>0||!e.moving)&&d<shape.range+1.5&&d>shape.range*.45&&clearLine(e,player))orbited=closing(e,shape,d)?closeIn(e,dt):orbit(e,d,dt);
+     if(prefs.mobMotion&&ordinaryMelee(e)&&(e.cd>0||!e.moving)&&d<shape.range+1.5&&d>shape.range*.45&&clearLine(e,player))orbited=orbit(e,d,dt);
      if(prefs.facing&&(!e.moving||orbited)&&clearLine(e,player)){e.direction=facing(player.x-e.x,player.y-e.y);stats.enemyFaces++;}
     }
    }

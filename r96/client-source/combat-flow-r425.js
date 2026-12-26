@@ -362,7 +362,7 @@ function armTE(){if(teOn||typeof tickEnemies!=='function'||typeof moveActor!=='f
    영웅이나 보스와 몸이 겹친 몹·한 틱에 0.2칸 넘게 옮겨진 몹(순간 이동·밀쳐내기 기술)은 그대로 둔다. 끄기 '{"anchor":false}'. */
 const ANC=new Map(),HIT=new WeakMap(),HOME=new WeakMap(),KNOCK_KEEP=.18;
 function plantTick(){const t=T(),p=typeof player==='object'?player:null;
- for(const [e,a] of ANC){if(a[2]!==t||!(e.hp>0)||!queued(e,t))continue;if(e.hitTimer>0)HIT.set(e,t);const hit=t-(HIT.get(e)??-9)<.5;
+ for(const [e,a] of ANC){if(a[2]!==t||!(e.hp>0)||!queued(e,t))continue;if(e.r600Snap){HOME.delete(e);continue;}/* R2990: 무한생존에서 구슬로 걷는 몹은 선 자리가 없다. 맞으며 걸어온 몹이 옛 자리로 2~3칸 되돌려졌다 */if(e.hitTimer>0)HIT.set(e,t);const hit=t-(HIT.get(e)??-9)<.5;
   const d=Math.hypot(e.x-a[0],e.y-a[1]);if(d>.2){HOME.delete(e);continue;}const re=radius(e);
   if(p&&Math.hypot(p.x-a[0],p.y-a[1])<re+.23+.05){HOME.delete(e);continue;}let skip=false;for(const o of room.enemies){if(o!==e&&o.hp>0&&big(o)&&Math.hypot(o.x-a[0],o.y-a[1])<re+radius(o)+.05){skip=true;break;}}if(skip){HOME.delete(e);continue;}
   let h=HOME.get(e);if(!h||h[2]<t-.1)HOME.set(e,h=[a[0],a[1],t]);h[2]=t;
