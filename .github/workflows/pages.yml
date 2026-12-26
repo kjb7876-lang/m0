@@ -1657,6 +1657,7 @@ jobs:
           node r96/qa/r2937/sister-cpu-check.cjs
           node r96/qa/r2938/cast-cpu-check.cjs
           node r96/qa/r2946/spirit-cpu-check.cjs
+          node r96/qa/r2947/spirit3d-cpu-check.cjs
           node r96/qa/r1838/boss-size-cpu-check.cjs
           node r96/qa/r1840/big-act-cpu-check.cjs
           node r96/qa/r1841/common-act-cpu-check.cjs

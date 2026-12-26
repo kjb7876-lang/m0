@@ -586,7 +586,9 @@ const ELSE=Object.keys(KINDS).filter(id=>typeof KINDS[id].room==='function'),ope
 /** 이 보스를 지금 3D 로 보여 주기로 했나 */
 const wanted=id=>on()&&(!KINDS[id].opt||said()>=0);/* R2920: 기본이 3D 라 고른 적 없는 사람에게도 */
 /** 지금 하고 있는 공격(없으면 null) */
-const doing=e=>e.attack&&!e.attack.storyWorldPose5?e.attack:e.r61Action||(Number(e.rangedWindup)>0?'rw':null);
+/** 악성 사념체의 고유 기술(R1462)은 엔진의 공격 기록 없이 e.r1462Cast {t0, t1, rel 터지는 때, angle} 만 남긴다. 엔진의 기술 기록(r61Action)과 같은 꼴로 바꿔 준다(R2947). 깨졌거나 지난 기록이면 null */
+const TF9=new WeakMap(),skill9=e=>{if(e.r61Action)return e.r61Action;const c=e.r1462Cast;if(!c||typeof c!=='object')return null;let q=TF9.get(c);if(q===undefined){const r=c.rel==null?.5:c.rel;q=Number.isFinite(c.t0)&&Number.isFinite(c.t1)&&c.t1>c.t0&&r>0?{start:c.t0,releaseAt:Math.min(c.t1,c.t0+r),endAt:c.t1,angle:c.angle}:null;TF9.set(c,q);}return q&&(typeof time==='number'?time:0)<=q.endAt+.1?q:null;};
+const doing=e=>e.attack&&!e.attack.storyWorldPose5?e.attack:skill9(e)||(Number(e.rangedWindup)>0?'rw':null);
 /** 이름으로 고른 보스 후보. 몹 떼에서 장면마다 이름을 다시 자르지 않게 한 번만 셈한다. 숫자로만 갈리는 보스(상위수문장 49·50)가 있어 온이름을 먼저 본다 */
 const CAND=new Map(),cands=n=>{let c=CAND.get(n);if(!c){c=[];for(const k of new Set([full(n),base(n)]))c.push(...(BY[k]||[]));if(CAND.size>600)CAND.clear();CAND.set(n,c);}return c;};
 const kindOf=e=>{if(!e||!on())return null;for(const id of cands(e.name))if(here(id)&&wanted(id)&&(typeof KINDS[id].who!=='function'||KINDS[id].who(echo(e)?enemyById(String(e.r61Summon?.owner))||e:e)))return id;return null;};
@@ -869,7 +871,7 @@ function drive(L,e,dead,t,dt){const A=L.A,K=KINDS[L.id],C=A.clips;if(L.X.card?.f
    A.extra=q;const k=still9()?0:q.shake*L.scale;L.jx=k*Math.sin(t*151);L.jy=k*Math.sin(t*127+1);L.ju=q.up*L.scale;L.js=q.sc;if(q.flash>L.fl)L.fl=q.flash;A.update(dt,q.t==null?{}:{t:q.t});return;}L.big=null;if(e.attack)L.doneSrc=e.attack;}
  if(L.big){const b=L.big,c=C[b.clip],s0=!(b.el>0);b.el+=s0?1e-4:dt;if(b.keep>b.el&&!(e.rest>=b.keep-b.el))e.rest=b.keep-b.el;/* 엔진의 단계 시계가 쉼을 .65초로 덮어써도 이어 간다 */const tc=bigTime(c.m,b.el,b.H);if(tc<c.dur*.995){if(L.pose!==b.clip||s0){L.pose=b.clip;A.speed=1;A.play(b.clip,{blend:.12,t:tc,restart:true});}const k=still9()?0:quakeAt(c.m,tc)*L.scale;L.jx=k*Math.sin(t*151);L.jy=k*Math.sin(t*127+1);A.update(dt,{t:tc});return;}L.big=null;if(e.attack)L.doneSrc=e.attack;/* 큰 동작 사이에 시작된 공격은 중간부터 끼어들지 않는다 */}
  // 공격 시작 알아채기
- const a=e.attack&&!e.attack.storyWorldPose5&&Number.isFinite(e.attack.elapsed)?e.attack:null,s=a&&(a.shape154||e.combatProfile?.attackShape),W=a?(Number.isFinite(a.castWindup150)?a.castWindup150:Number(s?.windup)||.6):0,q=e.r61Action,rw=Number(e.rangedWindup)||0;
+ const a=e.attack&&!e.attack.storyWorldPose5&&Number.isFinite(e.attack.elapsed)?e.attack:null,s=a&&(a.shape154||e.combatProfile?.attackShape),W=a?(Number.isFinite(a.castWindup150)?a.castWindup150:Number(s?.windup)||.6):0,q=skill9(e),rw=Number(e.rangedWindup)||0;
  let act=L.act;
  if(a&&a!==L.doneSrc&&(!act||act.src!==a)){/* 끝까지 흘려 보낸 공격은 엔진 쪽 기록이 남아 있어도 다시 시작하지 않는다 */const to=Number.isFinite(a.angle)?Math.atan2(Math.cos(a.angle),Math.sin(a.angle)):L.yaw,S9=K.far&&Math.sin(to-CAM_YAW)<-.2?K.far:K.melee/* 화면 왼쪽으로 벨 때는 칼 든 손이 먼 쪽이라, 칼이 몸에 가리지 않는 되돌려 베기를 쓴다 */,n=S9[L.alt++%S9.length];act=L.act={src:a,clip:n,W,el:a.elapsed,kind:'melee',done:false};}
  else if(!a&&q&&Number.isFinite(q.releaseAt)&&(!act||act.src!==q)&&t<q.releaseAt){act=L.act={src:q,clip:K.cast,W:q.releaseAt-q.start,el:t-q.start,kind:'skill',done:false};}
@@ -897,7 +899,7 @@ function tired9(L,e,t,dt,walk){const left=Number(e.r2360Open)-t,on=left>.35&&lef
  const B=L.A.bones,b=still9()?0:Math.sin(t*TAU/1.3);if((B.spine||B.chest||B.chest2)&&B.head&&SYN9().kneelAt(L.id.split('#')[0])>0){L.A.extra={lean:w*(9+1.2*b),chest:w*(13+3.2*b),head:w*(19+2.4*Math.sin(t*TAU/1.3-.6))};L.js=1-w*(.022-.010*b);/* 앞·뒤 그림으로 선 카드 인형은 허리를 굽힐 수 없어 숨과 처짐만 보인다 */}else L.js=1-w*(.028-.014*b);/* 기계·기둥·문장처럼 숙일 몸이 아닌 보스는 가라앉으며 숨만 쉰다 */}
 const moving=e=>(e.moving===true||Math.hypot(Number(e.moveDX)||0,Number(e.moveDY)||0)>1e-4)&&e.state!=='idle'||e.r1439Moving===true;
 function face(L,e,dead,t,dt){L.aim=NaN;if(dead||!(dt>0)&&Number.isFinite(L.yaw))return;let tx=NaN;
- const a=e.attack&&!e.attack.storyWorldPose5?e.attack:null;if(a&&Number.isFinite(a.angle))tx=L.aim=Math.atan2(Math.cos(a.angle),Math.sin(a.angle));else if(e.rangedWindup>0&&Number.isFinite(e.rangedAim))tx=Math.atan2(Math.cos(e.rangedAim),Math.sin(e.rangedAim));else if(e.r61Action&&t<e.r61Action.endAt&&Number.isFinite(e.r61Action.angle))tx=Math.atan2(Math.cos(e.r61Action.angle),Math.sin(e.r61Action.angle));
+ const a=e.attack&&!e.attack.storyWorldPose5?e.attack:null,q9=skill9(e);if(a&&Number.isFinite(a.angle))tx=L.aim=Math.atan2(Math.cos(a.angle),Math.sin(a.angle));else if(e.rangedWindup>0&&Number.isFinite(e.rangedAim))tx=Math.atan2(Math.cos(e.rangedAim),Math.sin(e.rangedAim));else if(q9&&t<q9.endAt&&Number.isFinite(q9.angle))tx=Math.atan2(Math.cos(q9.angle),Math.sin(q9.angle));
  else if(L.act||L.big&&(L.big.syn||!L.card))return void(L.yv*=.8);else if(L.pose==='walk'&&L.v>.12&&Math.hypot(L.vx,L.vy)>.05){tx=Math.atan2(L.vx,L.vy);if(L.card&&(L.foe||player)){/* 원화 카드는 곁의 영웅을 좇는 동안 걸음마다 꺾지 않고 영웅을 본다(뒤로 물러날 때는 가는 쪽) */const p9=L.foe||player,px=p9.x-e.x,py=p9.y-e.y,q=Math.atan2(px,py);if(Math.hypot(px,py)<2.8&&Math.abs(wrap(q-tx))<1.4)tx=q;}}else if(L.foe||player){/* foe: 완전 3D 탑(R2490)은 엔진의 영웅이 멈춰 있어 싸우는 영웅의 자리를 따로 넘긴다 */const p9=L.foe||player;tx=Math.atan2(p9.x-e.x,p9.y-e.y);}
  if(!Number.isFinite(tx))return;if(!Number.isFinite(L.yaw)){L.yaw=tx;L.yv=0;}
  // 몸 돌리기: 천천히 붙고 천천히 멈추는 용수철(최대 초당 약 400도)

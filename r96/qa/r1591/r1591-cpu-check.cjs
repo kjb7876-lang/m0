@@ -17,11 +17,11 @@ const B={
 // 부별 표(R1821): 보스 줄은 kinds/ 의 제 부 파일에 적는다. ONLY=이름표,… 로 몇 보스만 볼 수 있다
 for(const f of fs.readdirSync(path.join(__dirname,'kinds')).filter(f=>f.endsWith('.cjs')).sort())Object.assign(B,require(path.join(__dirname,'kinds',f)));
 const ALL={...B};/* 보스를 골라 볼 때도 같은 방에 사는 다른 보스는 알아야 한다 */const ONLY=(process.env.ONLY||'').split(',').filter(Boolean);if(ONLY.length)for(const k of Object.keys(B))if(!ONLY.includes(k))delete B[k];
-const plain=z=>({id:z,layer:'STORY',enemies:[]});/* dream: 사몽 방에서만 나오는 보스(표의 room 칸). zones 에는 그 장이 빌린 지역 id 를 적는다 */
+const plain=z=>({id:z,layer:'STORY',enemies:[]});/* dream: 사몽 방에서만 나오는 보스(표의 room 칸). 글자로 적으면 그 구역에서만. zones 에는 그 장이 빌린 지역 id 를 적는다 */
 (async()=>{
  const src=[SRC,...KINDS].map(f=>fs.readFileSync(f,'utf8')).join('\n'),man=['runtime-inputs.json','runtime-manifest.json'].map(j=>fs.readFileSync(path.join(ROOT,'r96',j),'utf8')),ver=fs.readFileSync(path.join(ROOT,'scripts/verify-r96-public.py'),'utf8');
  ok(fs.readFileSync(path.join(ROOT,'.github/workflows/pages.yml'),'utf8').includes('qa/r1591/r1591-cpu-check.cjs'),'배포 검사 목록');ok(ver.includes("assets/r1590/"),'공개 확인 목록에 모델 자리');
- for(const [kid,k] of Object.entries(B)){const room=z=>({...plain(z),...(k.dream?{samongR103:{}}:{})}),t=m=>k.name.split(' ')[0]+': '+m,open=async(o={},b={})=>{const S=await stage({kid,room:room(o.zone||k.zones[0]),storage:ON,...o});if(k.hero)S.W.player.hero=o.hero||k.hero;/* hero: 지금 영웅이 이 사람일 때만 나오는 보스(페르소나는 내 얼굴을 쓴다) */const e=S.boss({name:k.name,...b});const d=S.draw;S.draw=(q,x,y={})=>d(q,x,{path:k.art,...y});return {S,e,vis:()=>!!S.card()?.visible};};
+ for(const [kid,k] of Object.entries(B)){const room=z=>({...plain(z),...(k.dream?{samongR103:typeof k.dream==='string'?{zone:k.dream}:{}}:{})}),t=m=>k.name.split(' ')[0]+': '+m,open=async(o={},b={})=>{const S=await stage({kid,room:room(o.zone||k.zones[0]),storage:ON,...o});if(k.hero)S.W.player.hero=o.hero||k.hero;/* hero: 지금 영웅이 이 사람일 때만 나오는 보스(페르소나는 내 얼굴을 쓴다) */const e=S.boss({name:k.name,...b});const d=S.draw;S.draw=(q,x,y={})=>d(q,x,{path:k.art,...y});return {S,e,vis:()=>!!S.card()?.visible};};
   // ① 파일
   const f=path.join(RT,k.glb),b=fs.existsSync(f)?fs.readFileSync(f):Buffer.alloc(0);ok(crypto.createHash('sha256').update(b).digest('hex')===k.sha&&b.length>1e5&&b.length<k.max,t('심사받은 모델 그대로, 크기 한도 안'),b.length);ok(man.every(m=>m.includes(k.glb)),t('내려받기 목록 두 곳에 모델'));
   ok(src.includes(k.glb)&&src.includes("name:'"+k.name+"'"),t('보스 표에 있음'));if(!src.includes(k.glb))continue;

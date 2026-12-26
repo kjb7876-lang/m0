@@ -35413,6 +35413,11 @@
       "sha256": "73e8f03b8e20348805c10e715926447ba520f8721523a0145a80928370031c59"
     },
     {
+      "path": "assets/r1590/ep1b01-spirit-doctor-pastor.glb",
+      "bytes": 535880,
+      "sha256": "6f79269a25df06086a7274e0f048aaba813fa3c2872b18402a204521af0820da"
+    },
+    {
       "path": "assets/r1590/ep1b02-boss-sloth-man.glb",
       "bytes": 915048,
       "sha256": "26e90586167d9699ae1500a4cf9a4c6ed8ff6ae06f0f432cdd6de72a06c15fbb"
@@ -35708,6 +35713,11 @@
       "sha256": "a858126690fb00ecf1a0075f6056d801ac356d9e33236836faa96d40d153e15c"
     },
     {
+      "path": "assets/r1590/samong-ra-spirit-dogyeom.glb",
+      "bytes": 541028,
+      "sha256": "b56b1881ecbd197aaf9ad8f0da2f386356be957f0b5d2cf3aaa112d1da7e3bb8"
+    },
+    {
       "path": "assets/r1590/samong-rc-boss-judge.glb",
       "bytes": 819032,
       "sha256": "9afc7351c2aff3e67fc2e373f65ff6e43e2f35bcf2a91ce5649d95b0f6b891e0"
@@ -35751,6 +35761,31 @@
       "path": "assets/r1590/samong-s03-boss-black-loop.glb",
       "bytes": 747060,
       "sha256": "23c1eeb206b5a567966d9a6403ba64f2ef98658af8911c9e07b450a6b5318eda"
+    },
+    {
+      "path": "assets/r1590/samong-s03-spirit-baek-jaein.glb",
+      "bytes": 547352,
+      "sha256": "eef619698aab737486431dbecb57c705a742dd1a47b1573d71d67f489927dde0"
+    },
+    {
+      "path": "assets/r1590/samong-s03-spirit-baek-taegang.glb",
+      "bytes": 527620,
+      "sha256": "30fedf05319b2dfee9165d78bc7bc916af5188f685e0a9d11773f9f93e309b2e"
+    },
+    {
+      "path": "assets/r1590/samong-s03-spirit-han-siwoo.glb",
+      "bytes": 550092,
+      "sha256": "ffdb9d79312317171e916745fa25b1c78bcdbd9fa56107b9cfcf0456c8f11f36"
+    },
+    {
+      "path": "assets/r1590/samong-s04-spirit-arin.glb",
+      "bytes": 572920,
+      "sha256": "1627ac0c527d9a8b078d9b069de11da64abce108ca4054e9ddc08782121ce904"
+    },
+    {
+      "path": "assets/r1590/samong-s04-spirit-taegyeong.glb",
+      "bytes": 521644,
+      "sha256": "1c2ff50afde527fbf6f917c98aa2476e2b3eee9de91ca3aab690fa3b8141f3ec"
     },
     {
       "path": "assets/r1590/samong-s06-boss-command-craft.glb",
@@ -98284,8 +98319,8 @@
     },
     {
       "path": "boss3d-atelier-r1590.js",
-      "bytes": 187259,
-      "sha256": "3c42583637cea3d3a13a604abdc0b064082dafe9163f27c20c465e69b930311c"
+      "bytes": 187887,
+      "sha256": "6580e79b17265eb4f37923bf87dd0bc76036672a32e74de6def92b6055e52d28"
     },
     {
       "path": "boss3d-beat-r2655.js",
@@ -98294,8 +98329,8 @@
     },
     {
       "path": "boss3d-kinds-a.js",
-      "bytes": 9436,
-      "sha256": "d2624324082f9837c62cb83a1da4a8534283f788b29cd9c287709b9af65f61af"
+      "bytes": 10069,
+      "sha256": "4b523543b91ac1ac00894180146147abd0b79d3e42fced38f111020c7fec4481"
     },
     {
       "path": "boss3d-kinds-b.js",
@@ -98314,8 +98349,8 @@
     },
     {
       "path": "boss3d-kinds-e.js",
-      "bytes": 16367,
-      "sha256": "bd106a9f01fdb30674b5b8c7f9ae559b0f7a6acd317e4c1842e64f0caaa4fe72"
+      "bytes": 19700,
+      "sha256": "a6cb4d5acb5f8edba37abf40578ef725dbb1da4e90506d79654f6ceb1b8bcd62"
     },
     {
       "path": "boss72-motion-r1342.js",
@@ -102229,8 +102264,8 @@
     },
     {
       "path": "thoughtform-r1462.js",
-      "bytes": 49790,
-      "sha256": "4d4533bd2092b0d343d560161bf6f01e9401fbd67f1cd2a95f325f9332c0c7c8"
+      "bytes": 49902,
+      "sha256": "6025f3283f9e243a425c3fd2dbde5781ad60c0968ce93a5cbebe635074fa28bb"
     },
     {
       "path": "thoughtform-tower-r1463.js",
@@ -102598,8 +102633,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 20519,
-  "totalBytes": 2878715308,
+  "fileCount": 20526,
+  "totalBytes": 2882516550,
   "webHTMLSha256": "aea94df051c08a5560d2efa6853727540766b55b76bc4e45d8c9cbc0bf640d88",
   "largest": [
     {
