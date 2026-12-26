@@ -37,9 +37,43 @@ const SET={balrog:{name:'발록 · 지옥의 문지기',zone:'dist06',melee:['at
  corpseBodyguard:{name:'흑마법사의 시체경호체',zone:'ep1b08',melee:['atk1','atk2']},
  hotelChairman:{name:'백색 정장의 호텔 그룹 회장',zone:'ep1b08',melee:['atk1','atk2']},
  computeCore:{name:'생체부트로더 연산핵',zone:'ep1b09',melee:['atk1','atk2']},
- cyborgChairman:{name:'사이보그 회장 · 생체 부트로더',zone:'ep1b09',melee:['atk1','atk2'],still:['g1','g2','g3','g4']}};
+ cyborgChairman:{name:'사이보그 회장 · 생체 부트로더',zone:'ep1b09',melee:['atk1','atk2'],still:['g1','g2','g3','g4']},
+ warmanager:{name:'제4단계 전쟁관리자',zone:'u201',melee:['atk1','atk2']},
+ mercy:{name:'제8단계 자비 교정관',zone:'u202',melee:['atk1','atk2']},
+ gateframe:{name:'기억의 문 수호 프레임',zone:'u203',melee:['atk1','atk2']},
+ controller:{name:'컨트롤러 · 기억의 문',zone:'u203',melee:['atk1','atk2']},
+ memcensor:{name:'기계화 제12단계 기억 검열기',zone:'u204',melee:['atk1','atk2']},
+ reversal:{name:'제14단계 역전 관리자',zone:'u205',melee:['atk1','atk2']},
+ core:{name:'제17단계 중앙이주 코어',zone:'u206',melee:['atk1','atk2']},
+ puppetmist:{name:'꼭두각시 실안개',zone:'last302',melee:['atk1','atk2']},
+ bulmyeongwi:{name:'불면귀',zone:'last303',melee:['atk1','atk2']},
+ goblinchief:{name:'고블린 추장',zone:'last305',melee:['atk1','atk2']},
+ firstcmd:{name:'최초명령 코어 오염체',zone:'kair01',melee:['atk1','atk2']},
+ arbelia:{name:'아르벨리아를 묶은 변조 명령',zone:'kair02',melee:['atk1','atk2']},
+ sirenmor:{name:'세이렌 모르',zone:'kair03',melee:['atk1','atk2']},
+ restharvest:{name:'휴식 수확관 · 과로의 수문장',zone:'kair04',melee:['atk1','atk2']},
+ gate49:{name:'상위수문장 49',zone:'kair04',melee:['atk1','atk2']},
+ gate50:{name:'상위수문장 50',zone:'kair04',melee:['atk1','atk2']},
+ gate51:{name:'상위수문장 51',zone:'kair05',melee:['atk1','atk2']},
+ gate52:{name:'상위수문장 52',zone:'kair06',melee:['atk1','atk2']},
+ gate53:{name:'상위수문장 53',zone:'kair07',melee:['atk1','atk2']},
+ gate54:{name:'상위수문장 54',zone:'kair07',melee:['atk1','atk2']},
+ upper55:{name:'상위수문장 55',zone:'kair08',melee:['atk1','atk2']},
+ upper56:{name:'상위수문장 56',zone:'kair09',melee:['atk1','atk2']},
+ upper57:{name:'상위수문장 57',zone:'kair09',melee:['atk1','atk2']},
+ upper58:{name:'상위수문장 58',zone:'kair10',melee:['atk1','atk2']},
+ upper59:{name:'상위수문장 59',zone:'kair02',melee:['atk1','atk2']},
+ upper60:{name:'상위수문장 60',zone:'kair02',melee:['atk1','atk2']},
+ gate01:{name:'대수문장 01',zone:'kair05',melee:['atk1','atk2']},
+ gate02:{name:'대수문장 02',zone:'kair06',melee:['atk1','atk2']},
+ gate04:{name:'대수문장 04',zone:'kair07',melee:['atk1','atk2']},
+ gate05:{name:'대수문장 05',zone:'kair08',melee:['atk1','atk2']},
+ gate06:{name:'대수문장 06',zone:'kair10',melee:['atk1','atk2']},
+ gravekeeper:{name:'망각 묘지기 · 삭제된 선택',zone:'kair09',melee:['atk1','atk2']},
+ rivalsuper:{name:'상대 초인',zone:'u201',dream:true/* 사몽 방 */,melee:['atk1','atk2']},
+ cultseal:{name:'교주의 인장',zone:'last302',dream:true,melee:['atk1','atk2']}};
 const ONLY=(process.env.ONLY||'').split(',').filter(Boolean);
-const start=async(kid,q=SET[kid],o={})=>{const S=await stage({kid,room:{id:q.zone,layer:'STORY',enemies:[]},storage:ON,...o}),e=S.boss({name:q.name});S.W.player.x=e.x+2;S.W.player.y=e.y;await S.ready(e);S.run=(m,f)=>{for(let i=0;i<m;i++){S.draw(dt,e);if(f&&f(i)===false)return i;}return m;};S.run(40);return [S,e,S.live()];};
+const start=async(kid,q=SET[kid],o={})=>{const S=await stage({kid,room:{id:q.zone,layer:'STORY',enemies:[],...(q.dream?{samongR103:{}}:{})},storage:ON,...o}),e=S.boss({name:q.name});S.W.player.x=e.x+2;S.W.player.y=e.y;await S.ready(e);S.run=(m,f)=>{for(let i=0;i<m;i++){S.draw(dt,e);if(f&&f(i)===false)return i;}return m;};S.run(40);return [S,e,S.live()];};
 const pose=L=>Object.fromEntries(Object.entries(L.A.bones).filter(([k])=>k!=='gnd'&&!(L.sim??=new Set((L.X.chains||[]).flatMap(c=>c.b))).has(k)/* 튀는 진흙과, 게임이 그때그때 흔드는 천·장식은 몸의 자세가 아니다 */).map(([k,b])=>[k,b.quaternion.toArray()]));
 /** 그림 묶음이 바뀌는 때(카드 인형)를 막 지났나 */
 const swap=(A,m)=>(m.vis||[]).some(([t])=>t>0&&A.t>=t-1e-6&&A.t<t+dt*1.6);
