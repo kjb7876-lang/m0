@@ -55,7 +55,7 @@ function struck(e){const t=T(),p=P(),C=RULE;if(!p)return;let F=blows.get(e);if(!
  const skill=p.skillAnim>0||p.ultimateAnim>0,deep=F.n%C.chain===0||skill&&t-F.deepAt>C.skill,k=deep?C.chain-1:(F.n-1)%C.chain,[dx,dy]=away(e,p),side=F.n%2?1:-1,name=String(e.name||''),W=MATS[mat=matOf(name)],b=bodyOf(e),w=heft(name);
  if(t-camAt>=C.gap||t<camAt){camAt=t;nudge(dx,dy,C.cam[k]*W.cam);}
  if(w>0&&!b?.big)B3()?.shove?.(e,dx,dy,Math.min(2,C.push[k]*W.push)*w,C.freeze[k]*W.freeze);
- const s=scaleOf(b?.fit);gash(e,dx,dy,side,size=C.size[k]*s,high=highOf(b?.fit)+(Math.random()-.5)*.24);if(!deep)return;F.deepAt=t;stats.deep++;slowmo(.08,C.stop);}
+ const s=scaleOf(b?.fit);gash(e,dx,dy,side,size=C.size[k]*s,high=Math.max(.8,highOf(b?.fit)+(Math.random()-.5)*.24));if(!deep)return;F.deepAt=t;stats.deep++;slowmo(.08,C.stop);}
 /* 이 방 보스의 공격인가. 재해(r330)는 따로 */
 const byBoss=q=>{if(!q||q.r330)return null;for(const e of R()?.enemies||[])if(chief(e)&&(q===e||q.source===e||q.enemy===e||q.owner===e||e.id!=null&&(q.owner===e.id||q.ownerId===e.id)))return e;return null;};
 function wounded(e,lost){const p=P(),H=RULE.hurt,t=T();if(!(lost>=H.least*(+p.maxHp||777))||t-hurtAt<H.gap&&t>=hurtAt)return;hurtAt=t;stats.wounds++;const[x,y]=away(e,p);nudge(-x,-y,H.cam);owed=H.after;}
