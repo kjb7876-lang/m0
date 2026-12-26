@@ -35759,8 +35759,8 @@
     },
     {
       "path": "assets/r1590/cult04-boss-pride-cyborg-hierarch.glb",
-      "bytes": 1292228,
-      "sha256": "40e3412549143581d5b9d8f56acb3ad03e63bde0d57dbf57a6d1a1d90c6223c3"
+      "bytes": 1285124,
+      "sha256": "c42bdc1c683a48e6525738900368e122330ef53adfd9fe980668f76818756b79"
     },
     {
       "path": "assets/r1590/cult05-boss-id-bioculture-manager.glb",
@@ -36029,8 +36029,8 @@
     },
     {
       "path": "assets/r1590/kair06-boss-gate02.glb",
-      "bytes": 1547788,
-      "sha256": "7f44164fb34bc0909572a32db06323733732f8a70fcea231e225d4ae49e45b16"
+      "bytes": 1536860,
+      "sha256": "1119372799f0b20f514a4a1de5230d1e453941eda3e68a065c4e20a2f256ef1a"
     },
     {
       "path": "assets/r1590/kair06-boss-gate52.glb",
@@ -98965,12 +98965,12 @@
     {
       "path": "boss3d-beat-r2655.js",
       "bytes": 19734,
-      "sha256": "414e902fbec680d0ae87fb808a472252c341a0e68093b5456ac5964cd85d22d2"
+      "sha256": "d91665418186161af5f11132b1d034ddd360e91d8aadad7e4b8ed485731e15fc"
     },
     {
       "path": "boss3d-kinds-a.js",
-      "bytes": 10320,
-      "sha256": "25356545be2392038a4ddfc9591aadd4c35eb44b59ea24b97608aa01617f48b7"
+      "bytes": 10342,
+      "sha256": "8460a69f64d62b36aadf6e75debb803086e9291e20f1f35663a26e50e36c4870"
     },
     {
       "path": "boss3d-kinds-b.js",
@@ -103309,7 +103309,7 @@
     }
   ],
   "fileCount": 20661,
-  "totalBytes": 2918366342,
+  "totalBytes": 2918348332,
   "webHTMLSha256": "68996e11090942ddc3e49eca734337ffef7c523923fba6e9921512a0b2a9314c",
   "largest": [
     {
