@@ -169,7 +169,7 @@ function makeBody(rig){
  // 발볼 자리·발 방향·뒤꿈치 들림 → 발목 자리, 코끝 자리, 발볼이 뜨는 높이
  const ankleOf=(b,yaw,r,s)=>add(b,qv(qm(qe([0,yaw,0]),qe([r,0,0])),[-s*BALL[0],-BALL[1],-BALL[2]])),noseOf=(b,yaw,r)=>add(b,qv(qm(qe([0,yaw,0]),qe([r,0,0])),[0,0,TOE])),above=r=>r>0?TOE*Math.sin(r):HEEL*Math.sin(-r);
  const armAt=(mv,f)=>{const [o,e,b,l]=ARMS_OF[mv]||ARMS_OF.down;return {o:knot(o,.005,f),e:unit(knot(e,.01,f)),tilt:qe([0,1,2].map(i=>mix(b[i],b[i+3],f)*.1*D)),l:l?{pole:unit([0,1,2].map(i=>mix(l[i],l[i+3],f))),tw:mix(l[6],l[7],f)*D}:null};};
- let t=null,root=null,bite=0,stride=0,braked=false,resting=false,wide=1,letgo=false,palmed=null,yaw=0,spin=0,vel=[0,0],vf=[0,0],fleet=0,ran=0,was=[0,0],still=9,phi=0,mode='stand',since=0,lead='R',cut=null,last=null,prev=null,hits=0,look=0,delta=0,aim=0,wrist=null,roll=null,ease=null,held=null,after=false,shuffle=false,pushed=[0,0],later=null,weight={x:[0,0],v:[0,0]},gaze=[0,0],eye={x:0,v:0,k:0,yaw:0,on:false},ail=0,pant=0,calmFor=0,brace=null,picked=null,seenB=null,hoisted=0,grabs=[1,0],pairs=[0,0],wrung=null,pairL=null,palmOn=-PAIR,palmV=0,sag=[0,0,0],acting=null,whirl=0,blow=null,landed=false,out=null;
+ let t=null,root=null,bite=0,stride=0,braked=false,resting=false,wide=1,letgo=false,palmed=null,yaw=0,spin=0,vel=[0,0],vf=[0,0],fleet=0,ran=0,was=[0,0],still=9,phi=0,mode='stand',since=0,lead='R',cut=null,last=null,prev=null,hits=0,look=0,delta=0,aim=0,wrist=null,roll=null,ease=null,held=null,after=false,shuffle=false,pushed=[0,0],later=null,weight={x:[0,0],v:[0,0]},gaze=[0,0],eye={x:0,v:0,k:0,yaw:0,on:false},rise={k:0,v:0,a:0},ail=0,pant=0,calmFor=0,brace=null,picked=null,seenB=null,hoisted=0,grabs=[1,0],pairs=[0,0],wrung=null,pairL=null,palmOn=-PAIR,palmV=0,sag=[0,0,0],acting=null,whirl=0,blow=null,landed=false,out=null;
  const off=spring(),lag=spring(),lagC=spring(),lagA=spring(),tilt=spring(),I={pel:spring()},W={pel:15},hit={pel:spring(),chest:spring(),head:spring(),arm:spring(),push:[]},limp=spring(),free=spring(),bend=spring(),hem=(rig.skirt||[]).map(()=>({x:[0,0,0],v:[0,0,0],p:null,u:null}));for(const k of QUATS){I[k]=spring();W[k]=15;}
  const feet={};for(const k of ['R','L'])feet[k]={k,s:k==='L'?1:-1,m:'plant',w:[0,0],wy:0,b:[0,0,0],y:0,r:0,yaw:0,d:spring()};
  const F=()=>[feet.R,feet.L],rot=(x,z,a)=>{const c=Math.cos(a),s=Math.sin(a);return [x*c+z*s,z*c-x*s];};
@@ -184,7 +184,7 @@ function makeBody(rig){
  const regain=f=>{if(f.m==='plant'||!f.sw)return;const m=toModel(f.sw);f.b=[m[0],f.b[1],m[1]];f.yaw=wrap(f.sa-yaw);};
  const mark=(f,dt)=>{const w=toWorld(f.b[0],f.b[2]),a=yaw+f.yaw;if(dt>0&&f.sw){f.sv=[(w[0]-f.sw[0])/dt,(f.b[1]-f.sy)/dt,(w[1]-f.sw[1])/dt];const l=len(f.sv);if(l>SWING)f.sv=mul(f.sv,SWING/l);}else f.sv=null;f.sw=w;f.sy=f.b[1];f.sa=a;};
  function reset(){for(const o of [off,lag,lagC,lagA,tilt,...Object.values(I),hit.pel,hit.chest,hit.head,hit.arm,limp,bend,...hem])calm(o);hit.push=[];for(const h of hem)h.p=h.u=null;
-  spin=0;vel=[0,0];vf=[0,0];fleet=0;still=9;mode='stand';since=9;lead='R';cut=null;last=prev=wrist=roll=ease=held=brace=seenB=acting=null;hoisted=stride=0;braked=false;look=delta=calmFor=0;gaze=[0,0];eye={x:0,v:0,k:0,yaw:0,on:false};ail=0;sag=[0,0,0];for(const f of F()){const g=guard(f.k,lead);calm(f.d);f.y=f.r=0;f.yaw=g[2]*D;plant(f,g[0],g[1],f.yaw);f.b=rest(f,0);f.sw=f.sv=f.v0=null;}}
+  spin=0;vel=[0,0];vf=[0,0];fleet=0;still=9;mode='stand';since=9;lead='R';cut=null;last=prev=wrist=roll=ease=held=brace=seenB=acting=null;hoisted=stride=0;braked=false;look=delta=calmFor=0;gaze=[0,0];eye={x:0,v:0,k:0,yaw:0,on:false};rise={k:0,v:0,a:0};ail=0;sag=[0,0,0];for(const f of F()){const g=guard(f.k,lead);calm(f.d);f.y=f.r=0;f.yaw=g[2]*D;plant(f,g[0],g[1],f.yaw);f.b=rest(f,0);f.sw=f.sv=f.v0=null;}}
  // 오른팔꿈치가 어깨에서 보아 어느 쪽에 있나 — 두 자세 사이는 이 방향을 가장 짧은 호로 잇는다(극을 바로 섞으면 팔꿈치가 한 번에 뒤집힌다)
  const elbow=x=>unit(reach(ZERO,x.at,rig.ur,rig.gr,x.pole,GIVE).e);
  // ── 겨눔: 숨결·무게 옮기기 ── 골반은 두 발 사이에 둔다(베고 난 넓은 발자리에서도)
@@ -197,6 +197,9 @@ function makeBody(rig){
  function regard(dt,n,qc,qh){const see=fin(n.look),k=mode==='stand'?1:mode==='run'?.75:0;if(!see&&!eye.on)return qh;if(!eye.on)eye={x:0,v:0,k,yaw,on:true};eye.k+=(k-eye.k)*(1-Math.exp(-dt/(k<eye.k?.035:.09)));const h=yawOf(qh),c=yawOf(qc),lo=c-NECK-h,hi=c+NECK-h;let to=0,keep=0;
   if(see){const a=wrap(n.look-yaw);keep=1-smooth(115*D,150*D,Math.abs(a));to=clamp(wrap(clamp(a,-75*D,75*D)-h),lo,hi)*keep;}eye.x-=wrap(yaw-eye.yaw)*keep;eye.yaw=yaw;[eye.x,eye.v]=follow(eye.x,eye.v,to,16,dt);
   if(!see&&Math.abs(eye.x)<1e-4&&Math.abs(eye.v)<1e-3){eye.on=false;return qh;}return qm(qe([0,clamp(eye.x,Math.min(0,lo),Math.max(0,hi))*eye.k,0]),qh);}
+ // 카메라를 보는 얼굴(R2916, n.face = 들려 있을 높이(도), n.view = 카메라가 내려다보는 쪽): 두건 쓴 머리는 35도 위에서 보면 두건 등만 보인다. 몸이 카메라를 보는 만큼만 고개를 든다(다른 영웅은 hero-rig 의 faceStep). 옆과 뒤, 안 알려 줄 때는 그대로
+ function raise(dt,n,qh){const lv=(n.face||0)*D,V=n.view;if(!(lv&&V)&&!(rise.k>1e-4))return qh;const f=qv(qh,[0,0,1]),h=Math.hypot(f[0],f[2]),vh=V?Math.hypot(V[0],V[2]):0;let see=0,to=0;
+  if(lv&&vh>.05&&h>.2&&!n.fell){see=smooth(.10,.80,-(V[0]*f[0]+V[2]*f[2])/(vh*h))*(busy()?.7:1);to=clamp(lv-Math.atan2(f[1],h),0,24*D);}[rise.k,rise.v]=follow(rise.k,rise.v,see,13,dt);if(see>0)rise.a+=(to-rise.a)*(1-Math.exp(-dt*30));const a=rise.a*Math.max(0,rise.k)/Math.max(h,.2);return a>1e-4?qm(qe([-f[2]*a,0,f[0]*a]),qh):qh;}
  // 다친 몸(n.wound 0~1): 허리와 가슴을 숙이고 무릎이 내려앉고 어깨로 숨 쉰다. 팔은 어깨에 매달린 채라 칼끝은 그 방향 그대로다
  function hurting(dt,n){const w=clamp(n.wound||0,0,1);if(!w&&!ail)return;ail+=(w-ail)*(1-Math.exp(-dt/.24));if(!w&&ail<1e-4)ail=0;pant=(pant+dt*2*Math.PI/1.25)%(2*Math.PI);}
  function stand(next){const s=lead==='R'?1:-1,br=Math.sin(t*1.9+.35*Math.sin(t*1.9)),late=Math.sin(t*1.9-.7),w1=Math.sin(t*1.43),w2=Math.sin(t*.91+1.1),w3=Math.sin(t*1.13+.6),q=qe([(1.3*late+.6*w2)*D,(1.6*w1+.15*gaze[0])*D,0]),hv=ail*Math.sin(pant+.5*Math.sin(pant));
@@ -449,7 +452,7 @@ function armsOf(T,pel,qp,qc,clear,dt){if(!T.both||!rig.fist||T.stow>0||T.plant>0
   // 발을 먼저 놓고 몸을 그 위에 얹는다
   const prone=n.fell||!!act&&/^u\d/.test(act.id);/* 쓰러지거나 일어나는 동안: 아래 발끝·무릎 규칙은 이때만 쓴다(기술과 탑의 구르기는 그대로) */
   if(mode==='run')for(const f of F())runFoot(f,g,dt);else if(mode==='act'&&!act.stand)actFeet(act,dt,n.fell,prone);else if(mode==='attack')cutFeet(a,dt);else standFeet(dt,mode==='act');was=[yaw,delta];
-  const o=dirModel(off.x[0],off.x[2]),lt=tilt.x,H=hit,ly=lag.x[1],want0=add(add(N.pel,[o[0],0,o[1]]),H.pel.x),qp=qm(qe(add(mul(lt,.4),mul(H.chest.x,.35))),qm(qe([0,ly,0]),N.qp)),qc=qm(qe(add(lt,H.chest.x)),qm(qe([0,lagC.x[1]+look*.3,0]),N.qc)),qh=regard(Math.max(0,dt),n,qc,qm(qe(add(mul(lt,.45),H.head.x)),qm(qe([0,look,0]),N.qh))),pel=mode==='run'?sink(want0,want0,dt):sink(want0,settle(want0,qp),dt);
+  const o=dirModel(off.x[0],off.x[2]),lt=tilt.x,H=hit,ly=lag.x[1],want0=add(add(N.pel,[o[0],0,o[1]]),H.pel.x),qp=qm(qe(add(mul(lt,.4),mul(H.chest.x,.35))),qm(qe([0,ly,0]),N.qp)),qc=qm(qe(add(lt,H.chest.x)),qm(qe([0,lagC.x[1]+look*.3,0]),N.qc)),qh=raise(Math.max(0,dt),n,regard(Math.max(0,dt),n,qc,qm(qe(add(mul(lt,.45),H.head.x)),qm(qe([0,look,0]),N.qh)))),pel=mode==='run'?sink(want0,want0,dt):sink(want0,settle(want0,qp),dt);
   // 팔·칼: 다 정해진 몸통 위에서 풀고, 이음의 차이를 얹는다
   if(changed)roll=rollG=rollN=null;
   // 시각이 멈춘 채 고른 자세(점검·사진용): 움츠림부터 그때까지 훑어 아래팔이 실제로 돌아온 만큼 비튼다
@@ -536,7 +539,8 @@ function attackInfo(M){const C=combo();if(!C||!C.on())return null;const L=C.insp
 let ready=null;
 const near=()=>G(()=>{const p=player,R=(HEROES.hwando.range||3)+.8;return room.enemies.some(e=>e&&e.hp>0&&Math.hypot(e.x-p.x,e.y-p.y)<R);},false);
 // 무엇을 바라보는가, 얼마나 다쳤는가: 다른 영웅과 같은 셈(hero-motion 의 gaze·wounded)
-const seen={};function eyes(p,now,fell){const h=window.__STORYWORLD_HERO_R1600__,f=h?.pure;if(!f?.gaze||!p||fell||h.alive?.on()===false)return{look:NaN,wound:0};const w=go.w,e=f.gaze(seen,{x:+p.x,y:+p.y,calm:false,moving:!!p.moving},G(()=>room.enemies,null),now,w&&now-w.at<.9?w.target:null);return{look:e?e.at:NaN,wound:f.wounded({hp:+p.hp,maxHp:G(()=>maxHP(),0)||+p.maxHp})};}
+const FACE_UP=20;/* 카메라를 볼 때 얼굴이 들려 있을 높이(도, R2916) */
+const seen={};function eyes(p,now,fell){const h=window.__STORYWORLD_HERO_R1600__,f=h?.pure;if(!f?.gaze||!p||fell||h.alive?.on()===false)return{look:NaN,wound:0,face:0};const w=go.w,e=f.gaze(seen,{x:+p.x,y:+p.y,calm:false,moving:!!p.moving},G(()=>room.enemies,null),now,w&&now-w.at<.9?w.target:null);return{look:e?e.at:NaN,wound:f.wounded({hp:+p.hp,maxHp:G(()=>maxHP(),0)||+p.maxHp}),face:FACE_UP};}
 function nextInfo(now){const C=combo(),k=C&&C.on()?C.current('hwando'):null;if(!k||!(now-k.at>=0&&now-k.at<1.6))return null;const P=C.pure,i=(k.idx+1)%P.MOVES.length;if(ready&&ready.i===i){ready.on=near();return ready;}
  const mv=P.MOVES[i],S0=(mv.strike-P.CUT)*ATK,at=s=>P.sample('hwando',i,s/ATK),q=at(S0);return ready={i,on:near(),move:mv.id,ready:{at:q.at,dir:q.dir,pole:q.pole,spine:edgeBack(at,S0+.006)}};}
 // 칼날이 보는 축과 나란해 점으로 보이거나 아래팔과 한 줄이 되지 않게(R1320 의 규칙을 그대로 쓴다)
