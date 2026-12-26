@@ -1,5 +1,5 @@
 // 원화 세 장에서 깎은 입체 몹(R2793~)의 공용 검사: 판정·표·파일은 lib.cjs 가, 여기서는 '판자가 아닌 진짜 입체인가'와 다섯 동작의 모습을 잰다.
-//  줄 하나 = {kind,name,zone,glb,art,sit?:바닥에 앉은 몸(없으면 떠 있는 몸),others?}. 네 종씩 나란히 돌린다.
+//  줄 하나 = {kind,name,zone,glb,art,sit?:바닥에 앉거나 선 몸(없으면 떠 있는 몸),arm?:팔을 쳐들어 치는 몸(당김을 팔 높이로도 본다),others?}. 네 종씩 나란히 돌린다.
 const {spawn}=require('child_process'),lib=require('./lib.cjs'),os=require('os');
 const wide=(P,a)=>{const q=P.map(p=>p[0]*Math.cos(a)+p[2]*Math.sin(a)).sort((x,y)=>x-y);return q[Math.floor(q.length*.98)]-q[Math.floor(q.length*.02)];};
 const shape=m=>({M,dur,rest,range,mm,span,ok,api})=>{
@@ -10,7 +10,7 @@ const shape=m=>({M,dur,rest,range,mm,span,ok,api})=>{
  const H=mm(rest,1),hi=rest.map((p,i)=>i).filter(i=>rest[i][1]>H[0]+(H[1]-H[0])*.75),go=(clip,ix)=>{let d=0;for(let k=0;k<=12;k++){const P=M.pose(clip,dur[clip]*k/12);let s=0;for(const i of ix)s+=Math.hypot(P[i][0]-rest[i][0],P[i][1]-rest[i][1],P[i][2]-rest[i][2]);d=Math.max(d,s/ix.length);}return d;};
  ok(go('Idle',hi)>.015,'쉴 때 움직임 '+go('Idle',hi).toFixed(3));ok(go('Walk',hi)>.05,'걸을 때 움직임 '+go('Walk',hi).toFixed(3));
  // 공격: 뒤로 당겼다가 .50 에 가장 앞, 마지막 .1초에 빠르게, 끝나면 제자리
- {const z=range('Attack',P=>{const s=P.map(p=>p[2]).sort((a,b)=>a-b);return s[Math.floor(s.length*.995)];}),mx=Math.max(...z);ok(z[8]<z[0]-.03,'뒤로 당김 '+(z[8]-z[0]).toFixed(2));ok(z[10]>mx-.08,'닿는 순간(.50)에 가장 앞 '+z[10].toFixed(2)+'/'+mx.toFixed(2));ok(z[10]-z[8]>.22,'마지막 .1초에 빠르게 뻗음 '+(z[10]-z[8]).toFixed(2));ok(z[10]>z[0]+.12,'앞으로 뻗음 '+(z[10]-z[0]).toFixed(2));ok(Math.abs(z[20]-z[0])<.06,'제자리로 돌아옴');}
+ {const z=range('Attack',P=>{const s=P.map(p=>p[2]).sort((a,b)=>a-b);return s[Math.floor(s.length*.995)];}),mx=Math.max(...z);{const up=range('Attack',P=>mm(P,1)[1]);ok(z[8]<z[0]-.03||(m.arm&&up[8]>up[0]+.10),'뒤로 당김 '+(z[8]-z[0]).toFixed(2)+(m.arm?' 또는 팔을 쳐듦 '+(up[8]-up[0]).toFixed(2):''));}ok(z[10]>mx-.08,'닿는 순간(.50)에 가장 앞 '+z[10].toFixed(2)+'/'+mx.toFixed(2));ok(z[10]-z[8]>.22,'마지막 .1초에 빠르게 뻗음 '+(z[10]-z[8]).toFixed(2));ok(z[10]>z[0]+.12,'앞으로 뻗음 '+(z[10]-z[0]).toFixed(2));ok(Math.abs(z[20]-z[0])<.06,'제자리로 돌아옴');}
  {const b=range('Hit',P=>P.reduce((s,p)=>s+p[2],0)/P.length);ok(Math.min(...b)<b[0]-.03,'맞으면 밀림 '+(Math.min(...b)-b[0]).toFixed(2));}
  if(!m.sit){ok(mm(rest,1)[0]>.02,'떠 있음 '+mm(rest,1)[0].toFixed(3));const y=range('Idle',P=>mm(P,1)[1]);ok(Math.max(...y)-Math.min(...y)>.035,'둥실둥실');}
  // 쓰러짐: 한 번에 뚝 떨어지지 않고 이어서 무너진다

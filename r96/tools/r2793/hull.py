@@ -22,7 +22,7 @@ def room(T,mx,k,a=.42,b=.62):
     """곁가지면 반지름의 k 배까지만, 몸통이면 막지 않는다"""
     q=np.clip((T/mx-a)/(b-a),0,1);return T*k*(1-q)+q*400
 class Hull:
-    def __init__(s,folder,sheets=('walk_down4','walk_side6','walk_up4'),step=3,p=2.3,thin=1.5,cells=(0,0,0),blur=.75,fx=0,sx=0,limb=1.15,part=(.42,.62),crumb=.004,fat=1.5,one=0.):
+    def __init__(s,folder,sheets=('walk_down4','walk_side6','walk_up4'),step=3,p=2.3,thin=1.5,cells=(0,0,0),blur=.75,fx=0,sx=0,limb=1.15,part=(.42,.62),crumb=.004,fat=1.5,one=0.,bridge=0.,zcap=None,zback=None):
         s.fat=fat
         F,S,B=[art(folder,q,i) for q,i in zip(sheets,cells)];s.F,s.S,s.B=F,S,B;mf,ms=F[0],S[0]
         xf=np.where(mf.any(0))[0];xs=np.where(ms.any(0))[0];s.cf=fx or (xf[0]+xf[-1])/2;xb=np.where(B[0].any(0))[0];s.cb=(xb[0]+xb[-1])/2;s.cs=sx or 256.
@@ -44,12 +44,26 @@ class Hull:
             a=segs(mf[int(round(y))]);ky=int(np.clip(round(s.ys(y)),0,511));b=keep.get(ky) or segs(ms[ky])
             if not a or not b:continue
             wide=max(q[1]-q[0] for q in a)
+            low=one and (yf[-1]-y)/(yf[-1]-yf[0])<.44   # 다리 자리에서는 갈라진 조각이 저마다 제 가운데를 가진다
             for (p0,p1) in a:
                 cx,hx=(p0+p1)/2-s.cf,max((p1-p0)/2,s.fat*H)
                 for (q0,q1) in b:
-                    cz,hz=(q0+q1)/2-s.cs,max((q1-q0)/2,s.fat*H);hz2=min(hz,max(thin*hx,6.)) if hx*2<wide*.7 else hz;hx2=min(hx,max(thin*2.2*hz,6.));f=1-(np.abs((X-cx)/hx2)**p+np.abs((Zz-cz)/hz2)**p);q=f*min(hx2,hz2)/2;q=np.minimum(q,Lf[y,ax][:,None]-np.abs(Zz-cz));q=np.minimum(q,Ls[int(np.clip(round(s.ys(y)),0,511)),az][None,:]-np.abs(X-(cx if len(a)<2 else 0)));V_[k]=np.maximum(V_[k],np.clip(q/H,-6,6))
-        V_=gf(V_,(blur*1.15,blur,blur));L,n=label(V_>-.12);z=np.bincount(L.ravel());z[0]=0;V_=np.where((L>0)&(z[L]<max(40,z.sum()*crumb)),-.5,V_);s.V,s.gx,s.gy,s.gz,s.H=V_,gx,gy,gz,H;s.G=np.stack(np.gradient(V_),-1)
+                    cz,hz=(q0+q1)/2-s.cs,max((q1-q0)/2,s.fat*H);hz2=min(hz,max(thin*hx,6.)) if hx*2<wide*.7 else hz;hx2=min(hx,max(thin*2.2*hz,6.));f=1-(np.abs((X-cx)/hx2)**p+np.abs((Zz-cz)/hz2)**p);q=f*min(hx2,hz2)/2;q=np.minimum(q,Lf[y,ax][:,None]-np.abs(Zz-cz));q=np.minimum(q,Ls[int(np.clip(round(s.ys(y)),0,511)),az][None,:]-np.abs(X-(cx if len(a)<2 or low else 0)));V_[k]=np.maximum(V_[k],np.clip(q/H,-6,6))
+        if zback:   # (높이 비율, 뒤쪽 한도 m): 그 높이 위에서 등 뒤로 뻗은 자루를 뺀다
+            fr=(yf[-1]-gy)/(yf[-1]-yf[0]);V_=np.where((fr>zback[0])[:,None,None],np.minimum(V_,(gz+zback[1]*KG)[None,None,:]/H),V_)
+        if zcap:   # (높이 비율, 앞쪽 한도 m): 옆그림에서 앞으로 뻗은 팔이 다리와 배까지 앞으로 끌어내는 것을 막는다
+            fr=(yf[-1]-gy)/(yf[-1]-yf[0]);V_=np.where((fr<zcap[0])[:,None,None],np.minimum(V_,(zcap[1]*KG-gz)[None,None,:]/H),V_)
+        V_=gf(V_,(blur*1.15,blur,blur))
+        if bridge:V_=s.join(V_,crumb)
+        L,n=label(V_>-.12);z=np.bincount(L.ravel());z[0]=0;V_=np.where((L>0)&(z[L]<max(40,z.sum()*crumb)),-.5,V_);s.V,s.gx,s.gy,s.gz,s.H=V_,gx,gy,gz,H;s.G=np.stack(np.gradient(V_),-1)
         s.P,s.Fc=s.net(V_+.12)
+    def join(s,V_,crumb):
+        """가는 자루가 사라져 떨어진 큰 덩어리(망치 머리)를 본몸 가장 가까운 곳에 막대로 잇는다"""
+        L,n=label(V_>-.12);z=np.bincount(L.ravel());z[0]=0;m=z.argmax();far=edt(L!=m,return_indices=True);I=np.stack(np.meshgrid(*[np.arange(q) for q in V_.shape],indexing='ij'),-1).astype(np.float32)
+        for c in np.where(z>max(24,z.sum()*crumb))[0]:
+            if c==m:continue
+            q=np.argwhere(L==c);d=far[0][tuple(q.T)];a=q[d.argmin()].astype(np.float32);b=far[1][:,*q[d.argmin()]].astype(np.float32);ce=q.mean(0);a=a*.5+ce*.5;u=b-a;b=b+u/(np.linalg.norm(u)+1e-6)*3;u=b-a;t=np.clip(((I-a)@u)/(u@u),0,1);V_=np.maximum(V_,2.0-np.linalg.norm(I-a-t[...,None]*u,axis=-1))
+        return V_
     def net(s,V_):
         """겉면 뜨기(surface nets)"""
         a=V_>0;n=V_.shape;c=np.zeros((n[0]-1,n[1]-1,n[2]-1,3));w=np.zeros(c.shape[:3])
@@ -72,6 +86,7 @@ class Hull:
         yy=(488-s.gy)/KG;xx=s.gx/KG;YY,XX=np.meshgrid(yy,xx,indexing='ij');s.parts=[]
         for n,f in cuts:
             V_=np.minimum(s.V+.12,np.clip(f(XX,YY)*KG/s.H,-6,6)[:,:,None]);L,k=label(V_>0);z=np.bincount(L.ravel());z[0]=0
+            if k>1 and n!='tr':V_=s.join(V_-.12,.01)+.12;L,k=label(V_>0);z=np.bincount(L.ravel());z[0]=0   # 가는 발목과 손목에서 끊긴 발·손을 잇는다
             if k:V_=np.where((L>0)&(z[L]<z.max()*.06),-.5,V_)
             P,F=s.net(V_);s.parts.append((n,P,F))
         return s
@@ -92,7 +107,7 @@ class Hull:
     def paint(s,P,N,sharp=8.):
         """면 방향에 따라 앞·옆·뒤 원화를 이어 칠한다"""
         X,Y_,Zz=P.T;y=488-Y_*KG;S=lambda A,u,v:np.stack([mc(A[1][...,c],[v,u],order=1,mode='nearest') for c in range(3)],1)
-        f=S(s.F,X*KG+s.cf,y);b=S(s.B,s.cb-X*KG,s.yb(y));d=S(s.S,Zz*KG+s.cs,s.ys(y));wf=np.clip(N[:,2],0,1)**sharp;wb=np.clip(-N[:,2],0,1)**sharp;wd=(np.abs(N[:,0])*.92)**sharp;t=wf+wb+wd+1e-6;return (f*(wf/t)[:,None]+b*(wb/t)[:,None]+d*(wd/t)[:,None])
+        f=S(s.F,X*KG+s.cf,y);b=S(s.B,s.cb-X*KG,s.yb(y));d=S(s.S,Zz*KG+s.cs,s.ys(y));N=N/(np.hypot(N[:,0],N[:,2])[:,None]+1e-3);wf=np.clip(N[:,2],0,1)**sharp;wb=np.clip(-N[:,2],0,1)**sharp;wd=(np.abs(N[:,0])*.92)**sharp;t=wf+wb+wd+1e-6;return (f*(wf/t)[:,None]+b*(wb/t)[:,None]+d*(wd/t)[:,None])
     def build(s,tri=11000,K=2,size=(2048,1024)):
         P,F=s.reduce(tri);N=s.normal(P)
         if s.tag is not None:   # 가른 면은 제 모양에서 바깥쪽을 셈한다
