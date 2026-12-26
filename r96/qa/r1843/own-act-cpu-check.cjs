@@ -1,0 +1,57 @@
+// R1843 이야기에서 중요한 보스의 제 큰 동작(Node, GPU 없음): 첫 마주침(greet), 체력 65%·30% 의 분노(form1·form2), 무릎 꿇기(kneel), 셋째 공격.
+//  사용자 2026-12-25 "특히 모션들 영웅 보스 몹들 최대한 aaa급에 가깝게 … 렉이랑 버그만 없게". 공통 몸짓(R1841)이 부르는 자리는 그대로 두고, 모델에 제 동작이 있으면 그것을 쓴다.
+'use strict';
+const {stage}=require('../r1590/stage.cjs');
+let n=0,fail=0;const ok=(c,m,x)=>{n++;if(!c)fail++;console.log((c?'ok  ':'FAIL')+' '+m+(x===undefined?'':' '+JSON.stringify(x)));};
+const ON={'storyworld.r1396.mob3d':'on'},dt=1/60,near=(a,b,e=.03)=>Math.abs(a-b)<=e;
+/** 제 동작을 가진 보스: hop 은 두 발이 떠야 하는 공격 */
+const SET={balrog:{name:'발록 · 지옥의 문지기',zone:'dist06',melee:['atk1','atk2','atk3'],hop:'atk3',hot:true},
+ violetangel:{name:'보라검천사',zone:'dist01',melee:['atk1','atk2']},
+ swamplord:{name:'늪의 뿔악마 군주',zone:'dist02',melee:['atk1','atk2']},
+ bloodhunter:{name:'핏빛 수호로 추격자',zone:'dist03',melee:['atk1','atk2']},
+ lucifer:{name:'루시퍼 · 가면 벗은 초천사',zone:'ep1a11',melee:['atk1','atk2']},
+ fallenKnight:{name:'타락천사 기사',zone:'last301',melee:['atk1','atk2']},
+ fallencomrade:{name:'첫 동료의 악마잔영',zone:'dist04',melee:['atk1','atk2']},
+ messenger:{name:'숨이 끊긴 전령의 그림자',zone:'dist05',melee:['atk1','atk2']},
+ blackpillar:{name:'소환진 검은기둥',zone:'dist06',melee:['atk1','atk2'],hot:true},
+ stabilizer:{name:'백의 안정화 감독',zone:'ep1a08',melee:['atk1','atk2']},
+ deepsurgeon:{name:'병원 심부의 집도의',zone:'ep1a08',melee:['atk1','atk2']},
+ syringewraith:{name:'중독을 부르는 주사기 환영체',zone:'ep1a09',melee:['atk1','atk2']},
+ ruincore:{name:'오만의 폐허핵',zone:'ep1a10',melee:['atk1','atk2']},
+ smilingmask:{name:'초천사의 웃는 가면',zone:'ep1a11',melee:['atk1','atk2']}};
+const ONLY=(process.env.ONLY||'').split(',').filter(Boolean);
+const start=async(kid,q=SET[kid],o={})=>{const S=await stage({kid,room:{id:q.zone,layer:'STORY',enemies:[]},storage:ON,...o}),e=S.boss({name:q.name});S.W.player.x=e.x+2;S.W.player.y=e.y;await S.ready(e);S.run=(m,f)=>{for(let i=0;i<m;i++){S.draw(dt,e);if(f&&f(i)===false)return i;}return m;};S.run(40);return [S,e,S.live()];};
+const pose=L=>Object.fromEntries(Object.entries(L.A.bones).filter(([k])=>k!=='gnd'&&!(L.sim??=new Set((L.X.chains||[]).flatMap(c=>c.b))).has(k)/* 튀는 진흙과, 게임이 그때그때 흔드는 천·장식은 몸의 자세가 아니다 */).map(([k,b])=>[k,b.quaternion.toArray()]));
+/** 그림 묶음이 바뀌는 때(카드 인형)를 막 지났나 */
+const swap=(A,m)=>(m.vis||[]).some(([t])=>t>0&&A.t>=t-1e-6&&A.t<t+dt*1.6);
+const gap=(a,b)=>{let m=0;for(const k in a){const d=Math.abs(a[k].reduce((s,v,i)=>s+v*b[k][i],0));m=Math.max(m,2*Math.acos(Math.min(1,d))*180/Math.PI);}return m;};
+(async()=>{
+ for(const kid in SET){if(ONLY.length&&!ONLY.includes(kid))continue;const Q=SET[kid],[S,e,L]=await start(kid),B=S.api,A=L.A,C=A.clips,P=S.W.player;
+  /* 카드 인형은 거울이 저절로 되고 온몸 뼈대는 몸째 돌아서므로 왼쪽 짝이 없다. 조각 인형(발록)만 짝이 있다 */const card=!!L.card,pair=!card&&!!C.atk1m,want=['greet','form1','form2','kneel'].flatMap(k=>pair?[k,k+'m']:[k]);const miss=want.filter(k=>!C[k]?.m.solo);ok(!miss.length,kid+': 제 큰 동작과 왼쪽 짝이 모두 있음',miss);if(miss.length)continue;
+  // ① 선 자세에서 시작해 선 자세로 끝난다(이음매 없음)
+  const seam=k=>{const c=C[k],i=C[k.endsWith('m')?'idlem':'idle'];let a=0,b=0;for(const t of c.tr){if(!t.q)continue;const q=i.tr.find(z=>z.n===t.n&&z.q);if(!q)continue;const d=(u,o,w,p)=>2*Math.acos(Math.min(1,Math.abs([0,1,2,3].reduce((s,j)=>s+u[o+j]*w[p+j],0))))*180/Math.PI;a=Math.max(a,d(t.v,0,q.v,0));b=Math.max(b,d(t.v,(t.k-1)*4,q.v,0));}return [+a.toFixed(1),+b.toFixed(1)];};const lim=card?Math.max(6,...seam('atk1'))+.5:6;/* 카드 인형의 거미 다리·날개는 서 있을 때도 흔들려 첫 칸이 조금 다르다: 늘 쓰던 공격보다 벌어지지 않으면 된다 */for(const k of want){const [a,b]=seam(k);ok(a<lim&&b<lim,kid+'.'+k+': 선 자세로 이어짐(도)',[a,b,lim]);}
+  // ② 부르는 자리: 인사·65%·30% 에 제 동작이 나오고, 그동안 서 있고, 끝까지 간다. 보는 쪽에 맞는 짝을 쓴다
+  for(const [num,name,side] of [[0,'greet',1],[1,'form1',-1],[2,'form2',1],[0,'greet',-1],[1,'form1',1],[2,'form2',-1]]){e.rest=0;P.x=e.x+2*side*Math.cos(Math.PI/4);P.y=e.y-2*side*Math.sin(Math.PI/4);S.run(100);ok(B.rage(e,num,{rest:true})===true,kid+'.'+name+': 받아 줌');S.run(3);const got=A.cur.name;ok(L.big?.clip===name&&!L.big.syn&&A.cur.base===name,kid+'.'+name+': 제 동작',[L.big?.clip,got]);if(side<0&&pair)ok(got===name+'m'||got===name,kid+'.'+name+': 왼쪽 짝',got);ok(e.rest>1&&e.rest<=2.4,kid+'.'+name+': 그동안 섬',e.rest);
+   const y0=L.yaw,t0=S.W.time,m9=A.mirror,m=C[name].m;let jump=0,turn=0,flip=0,shake=0,late=0,hot=0,p=null;P.x=e.x-2*side*Math.cos(Math.PI/4);P.y=e.y+2*side*Math.sin(Math.PI/4);/* 도중에 영웅이 반대쪽으로 */
+   S.run(400,()=>{if(!L.big)return false;const q=pose(L);if(p&&!swap(A,m))jump=Math.max(jump,gap(p,q));p=q;turn=Math.max(turn,Math.abs(L.yaw-y0));if(A.cur.name!==got||A.mirror!==m9)flip++;const j=Math.hypot(L.jx,L.jy)/L.scale,on=m.quake.some(([a])=>A.t>=a&&A.t<a+.5);if(on)shake=Math.max(shake,j);else late=Math.max(late,j);hot=Math.max(hot,L.hot||0);});
+   ok(near(S.W.time-t0,C[name].dur-.05,.12),kid+'.'+name+': 끝까지 감',[S.W.time-t0,C[name].dur]);ok((card||turn<.2)&&!flip,kid+'.'+name+': 도중에 돌아서거나 짝이 바뀌지 않음',[turn,flip]);ok(jump<75,kid+'.'+name+': 한 장면에 튀지 않음(도)',+jump.toFixed(1));ok(shake>.008&&shake<.05&&late<1e-9,kid+'.'+name+': 울림은 구르고 박는 순간에만',[shake,late]);if(Q.hot)ok(hot>1.7,kid+'.'+name+': 불이 달아오름',hot);S.run(30);ok(!L.big&&/idle|turn/.test(L.pose),kid+'.'+name+': 다시 섬',L.pose);}
+  if(Q.hot){S.run(240);ok(L.hot>1.05&&L.hot<1.4,kid+': 화난 뒤에는 늘 조금 더 뜨거움',L.hot);}
+  // ③ 기믹을 풀면 제 무릎 꿇기: 빈틈만큼 버티고, 되풀이 이음매가 없고, 불이 사그라든다
+  {const t=S.W.time;e.r1640Open=t+4;S.run(3);ok(L.big?.clip==='kneel'&&!L.big.syn,kid+': 제 무릎 꿇기',L.pose);let jump=0,p=null,low=9,cold=9;S.run(230,()=>{const q=pose(L);if(p&&!swap(A,A.cur.m))jump=Math.max(jump,gap(p,q));p=q;if(S.W.time-t>1.2&&S.W.time-t<3.6){low=Math.min(low,(A.bones.hips||A.bones.sp3).position.y);cold=Math.min(cold,L.hot||0);}});ok(jump<40,kid+': 버티는 동안 튀지 않음(도)',+jump.toFixed(1));if(Q.hot)ok(cold<.85,kid+': 무릎 꿇은 동안 불이 사그라듦',cold);S.run(120);ok(!L.big,kid+': 빈틈이 끝나면 일어섬',L.pose);e.r1640Open=0;S.run(30);}
+  // ④ 공격: 차례로 돌려 쓰고, 셋째 공격은 두 발이 떴다가 닿는 순간 땅을 딛는다
+  {const seen=new Set();let bad=[];const foot=()=>{if(!Q.hop)return 0;L.g.updateMatrixWorld(true);return Math.min(...['footL','footR'].map(b=>(A.bones[b].matrixWorld.elements[13]-L.h)/L.scale));},rest0=foot();P.x=e.x+1.3;P.y=e.y-1.3;S.run(90);for(let i=0;i<6;i++){const W=.8;e.attack={angle:Math.atan2(P.y-e.y,P.x-e.x),elapsed:0,windup:W,duration:W+.9,castWindup150:W};let hit=null,up=0,gnd=9;S.run(170,()=>{if(e.attack)e.attack.elapsed+=dt;const el=e.attack?.elapsed??9,c=L.act?.clip;if(c){seen.add(c);const y=foot();if(c===Q.hop){if(A.t>.55&&A.t<.75)up=Math.max(up,y);if(A.t>=.86&&A.t<.95)gnd=Math.min(gnd,y);}if(near(el,W,.009))hit=A.t-C[c].m.hit;}if(el>1.7){e.attack=null;}});if(hit===null||Math.abs(hit)>.02)bad.push(hit);if(up)ok(up-rest0>.4&&Math.abs(gnd-rest0)<.02,kid+': 날아올랐다가 닿는 순간 디딤(발목 높이 m: 선 자세, 뜬 때, 닿은 때)',[rest0,up,gnd]);}ok(Q.melee.every(k=>seen.has(k))&&seen.size===Q.melee.length,kid+': 공격을 모두 돌려 씀',[...seen]);ok(!bad.length,kid+': 닿는 때가 판정과 같음',bad);}
+  // ⑤ 끊김: 큰 동작 중에 새 공격이 오면 접고 때린다. 죽으면 곧바로 쓰러진다
+  {S.run(60);B.rage(e,1,{rest:false});S.run(30);ok(L.big?.clip==='form1',kid+': 분노 시작',L.pose);e.attack={angle:0,elapsed:0,windup:.8,duration:1.7,castWindup150:.8};S.run(3,()=>{e.attack.elapsed+=dt;});ok(!L.big&&!!L.act,kid+': 새 공격이 먼저',L.pose);e.attack=null;S.run(160);B.act(e,'greet');S.run(40);e.hp=0;S.run(4);ok(L.pose==='death'&&!L.big&&!(L.jx||L.jy),kid+': 큰 동작 중 처치',L.pose);}
+  // ⑤-2 무릎을 꿇거나 인사하는 동안 체력이 단계를 넘으면(빈틈에 몰아칠 때 흔하다) 잊지 않고 끝난 뒤에 분노한다. 이미 분노·변신 중이면 겹치지 않는다
+  {const [S3,e3,L3]=await start(kid,Q),A3=S3.api,after=()=>{S3.run(700,()=>L3.big?.clip==='kneel'||L3.big?.clip==='greet'?undefined:false);S3.run(30,()=>L3.big?false:undefined);return L3.big?.clip;};
+   e3.r1640Open=S3.W.time+2.6;S3.run(50);ok(L3.big?.clip==='kneel'&&A3.rage(e3,1,{rest:true})===true&&L3.big?.clip==='kneel',kid+': 무릎 꿇은 동안의 65%를 받아 두고 무릎은 그대로',L3.big?.clip);const g=after();ok(g==='form1'&&e3.rest>0,kid+': 무릎을 편 뒤 65% 분노',[g,e3.rest]);ok(A3.rage(e3,2)===false,kid+': 분노 중에는 겹치지 않음');S3.run(300);
+   A3.rage(e3,0);S3.run(30);ok(L3.big?.clip==='greet'&&A3.rage(e3,1)===true&&A3.rage(e3,2)!==null,kid+': 인사 중의 단계',L3.big?.clip);const h=after();ok(h==='form2',kid+': 인사 중에 두 단계를 넘으면 뒤의 것',h);S3.run(300);
+   e3.attack={angle:0,elapsed:0,windup:.8,duration:1.7,castWindup150:.8};S3.run(6,()=>{e3.attack.elapsed+=dt;});A3.rage(e3,1,{rest:true});e3.attack=null;e3.r1640Open=S3.W.time+2;S3.run(10);ok(L3.big?.clip==='kneel',kid+': 기다리던 중에 빈틈이 나면 무릎 먼저',L3.big?.clip);const q=after();ok(q==='form1',kid+': 그 뒤에 분노',q);
+   S3.run(300);e3.r1640Open=S3.W.time+2;S3.run(50);A3.rage(e3,2,{rest:true});e3.hp=0;S3.run(300);ok(L3.pose==='death'&&!L3.big&&!L3.rage,kid+': 받아 둔 채 죽으면 그대로 쓰러짐',L3.pose);}
+  ok(S.finite()&&!B.inspect().lastError,kid+': 오류 없음',B.inspect().lastError);
+  // ⑥ 모션 줄이기: 울림 없음
+  {const [S2,e2,L2]=await start(kid,Q);S2.W.settings=Object.assign(S2.W.settings||{},{reducedMotion:true});S2.api.act(e2,'form1');let j=0;S2.run(120,()=>{j=Math.max(j,Math.hypot(L2.jx,L2.jy));});ok(j===0,kid+': 모션 줄이기면 떨지 않음',j);}}
+ // ⑦ 제 인사가 없는 보스는 예전처럼 공통 포효, 울림·불기운 값이 없거나 망가져도 0
+ {const [S,e,L]=await start('netchoir',{name:'네트워크 합창체',zone:'cult02'});ok(!L.A.clips.greet,'네트워크 합창체: 제 인사가 아직 없음');S.api.rage(e,0);S.run(3);ok(L.big?.clip==='roar'&&!!L.big.syn,'네트워크 합창체: 공통 포효',L.big?.clip);const {quakeAt,heatAt}=S.api;ok(typeof quakeAt==='function'&&quakeAt({},1)===0&&quakeAt({quake:[]},1)===0&&quakeAt({quake:[[1,.03]]},.99)===0&&near(quakeAt({quake:[[1,.03]]},1),.03,1e-9)&&quakeAt({quake:[[1,.03]]},1.5)===0,'울림 값의 끝');ok(typeof heatAt==='function'&&heatAt({},1)===0&&heatAt({heat:[]},1)===0&&heatAt({heat:[[0,0],[1,1],[2,0]]},1)===1&&heatAt({heat:[[0,0],[1,1],[2,0]]},9)===0&&heatAt({heat:[[.5,.2]]},0)===.2,'불기운 값의 끝');}
+ console.log(`\nR1843 제 큰 동작: ${n-fail}/${n}${fail?' 실패 '+fail:' 모두 통과'}`);process.exit(fail?1:0);
+})().catch(e=>{console.log(String(e?.stack||e));process.exit(1);});
