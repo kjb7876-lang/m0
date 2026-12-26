@@ -1,0 +1,1 @@
+cd /tmp/w/h; timeout 100 /opt/bl/blender-4.2.23-linux-x64/blender -b -P gunner_model.py > /tmp/w/gm.log 2>&1; grep -A8 Traceback /tmp/w/gm.log; grep "PART total" /tmp/w/gm.log; python3 gflat.py; python3 gmv.py $@

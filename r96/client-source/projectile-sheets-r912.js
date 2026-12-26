@@ -119,6 +119,7 @@
   function now(){try{return typeof time==='number'&&fin(time)?time:0;}catch{return 0;}}
   function spawnHit(b){
     if(!enabled||!b||typeof b!=='object'||typeof fx!=='function')return;
+    if(typeof window!=='undefined'&&window.__STORYWORLD_MOB_SHOT_R2700__?.owns(b))return;/* R2700: 몹 고유 투사체는 제 맞는 그림을 따로 띄운다 */
     const k=kindOf(b);if(!k||!k.hitSheet||!fin(b.x)||!fin(b.y))return;
     const t=now(),prev=lastHit.get(b);if(prev!==undefined&&t-prev<HIT_GAP&&t>=prev)return;
     let n=0;try{for(const e of effects)if(e&&e.type==='r912hit')n++;}catch{}if(n>=HIT_MAX)return;

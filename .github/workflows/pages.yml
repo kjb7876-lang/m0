@@ -1422,7 +1422,7 @@ jobs:
           node r96/qa/r2130/r2130-action-check.cjs
           node r96/qa/r2130/dance-warp-check.cjs
           python3 r96/qa/r2130/ink-sheet-check.py
-          node r96/qa/r2460/r2460-cpu-check.cjs
+          node r96/qa/r2460/r2460-cpu-check.cjs && node r96/qa/r2464/r2464-cpu-check.cjs
           node r96/qa/r2461/r2461-play-check.cjs
           node r96/qa/r1739/r1739-cpu-check.cjs
           node r96/qa/r2160/r2160-cpu-check.cjs
@@ -1463,6 +1463,7 @@ jobs:
           node r96/qa/r1685/r1685-play-check.cjs
           node r96/qa/r2440/r2440-cpu-check.cjs
           node r96/qa/r2440/r2440-play-check.cjs
+          node r96/qa/r2700/r2700-cpu-check.cjs
           node r96/qa/r1683/r1683-play-check.cjs
           # R1681: 장치 67곳을 네 갈래로 나눠 함께 돌린다. 하나라도 실패하면 이 단계가 실패한다
           pids=(); for part in "story 0/3" "story 1/3" "story 2/3" "dream 0/1"; do node r96/qa/r1681/r1681-play-check.cjs $part & pids+=($!); done
@@ -1571,6 +1572,10 @@ jobs:
           node r96/qa/r2578/r2578-land-on-hit-cpu-check.cjs
           node r96/qa/r2579/r2579-hwando-on-beat-cpu-check.cjs
           echo 60 30 20 rest | tr ' ' '\n' | xargs -P 4 -I{} node r96/qa/r2580/r2580-gun-hips-cpu-check.cjs {}
+          node r96/qa/r2900/r2900-run-front-cpu-check.cjs
+          node r96/qa/r2901/r2901-gunner-body-cpu-check.cjs
+          node r96/qa/r2902/r2902-hero-backs-cpu-check.cjs
+          node r96/qa/r2902/r2903-persona-front-cpu-check.cjs
           echo slayer ego lauren neon persona seoha michaela hunter gunner rest | tr ' ' '\n' | xargs -P 4 -I{} node r96/qa/r2581/r2581-foot-ink-cpu-check.cjs {}
           echo slayer ego lauren neon persona seoha michaela hunter gunner hwando game | tr ' ' '\n' | xargs -P 4 -I{} node r96/qa/r2582/r2582-gaze-cpu-check.cjs {}
           node r96/qa/r2579/r2579-hwando-body-cpu-check.cjs
@@ -1653,6 +1658,7 @@ jobs:
           node r96/qa/r1843/own-act-cpu-check.cjs
           node r96/qa/r1849/see-through-cpu-check.cjs
           node r96/qa/r2604/one-order-cpu-check.cjs
+          node r96/qa/r2654/strike-precision-cpu-check.cjs
           # R1921 bosses of parts 6-8: same-named ordinary mobs keep their own look, model files match the tables
           node r96/qa/r1921/r1921-cpu-check.cjs
           node r96/qa/r1921/strike-floor.cjs
@@ -2465,8 +2471,8 @@ jobs:
         run: node r96/qa/r790/r790-cpu-check.cjs
       - name: R791 story key NPC 2 (last305 - the defeated goblin chief leaves the rose seal by the altar; no seal → exit story does not start; R790 gwibitang gate unchanged, ledgers do not mix) CPU check
         run: node r96/qa/r791/r791-cpu-check.cjs
-      - name: R792 story key NPC 3 (Dots sheets - the youth breathes and holds out the bowl when the hero comes near; ep1a10 medic and ep1a11 physician by the altar after the boss; chief single frame unchanged) CPU check
-        run: node r96/qa/r792/r792-cpu-check.cjs
+      - name: R792 story key NPC 3 (Dots sheets - the youth breathes and holds out the bowl when the hero comes near; ep1a10 medic and ep1a11 Michaela (R2930) by the altar after the boss; chief single frame unchanged) CPU check
+        run: node r96/qa/r792/r792-cpu-check.cjs && node r96/qa/r2930/r2930-cpu-check.cjs
       - name: R793 story key NPC 4 (ep1b05 Seoyun by the boss door - ask her permission before the door story; no kill seal; other gates unchanged) CPU check
         run: node r96/qa/r793/r793-cpu-check.cjs
       - name: R794 story key NPC 5 (murder04 Han Yigyeong by the boss door - tell her the truth must come out before the door story; no kill seal) CPU check
@@ -2572,7 +2578,7 @@ jobs:
       - name: R1566 menu open and close never leaves the game check
         run: node r96/qa/r1566/r1566-cpu-check.cjs && node r96/qa/r1730/r1730-cpu-check.cjs
       - name: R1567 thoughtform midboss is summoned check and R1646 easy tier boss health check
-        run: node r96/qa/r1567/r1567-cpu-check.cjs && node r96/qa/r1646/r1646-cpu-check.cjs && node r96/qa/r2100/r2100-cpu-check.cjs && node r96/qa/r2100/r2100-engine-check.cjs && node r96/qa/r2530/r2530-cpu-check.cjs && node r96/qa/r2170/r2170-cpu-check.cjs && node r96/qa/r2171/r2171-cpu-check.cjs && node r96/qa/r2172/r2172-cpu-check.cjs
+        run: node r96/qa/r1567/r1567-cpu-check.cjs && node r96/qa/r1646/r1646-cpu-check.cjs && node r96/qa/r2100/r2100-cpu-check.cjs && node r96/qa/r2100/r2100-engine-check.cjs && node r96/qa/r2530/r2530-cpu-check.cjs && node r96/qa/r2660/r2660-cpu-check.cjs && node r96/qa/r2170/r2170-cpu-check.cjs && node r96/qa/r2171/r2171-cpu-check.cjs && node r96/qa/r2172/r2172-cpu-check.cjs
       - name: R1568 guide retries a refused portal crossing check
         run: node r96/qa/r1568/r1568-cpu-check.cjs
       - name: R1569 survival co-op nest health follows player count check
