@@ -106,6 +106,26 @@ def tag():
     return draw4(f)
 
 
+def fox_maw():
+    """물어뜯기 직전의 여우: 코끝이 들리고 아래턱이 벌어져 목구멍과 이빨이 드러난다"""
+    o = Clay(); n = noise(7, 9)[..., None]; gold, dk = c(196, 138, 58), c(74, 42, 22); Z = np.where(Y < -.12, Y, -.12 + (Y + .12) * 1.78)
+    for s in (-1, 1):
+        e = np.maximum(np.abs(X - s * (.56 + (-.3 - Y) * .16)) / np.clip(.3 * (Y + .98) / .7, .001, .3), 0); m = sm(1, .95, e) * (Y > -.98) * (Y < -.2); o.add(.12 + .14 * dome(e), m, gold * (.7 + n * .4)); q = np.abs(X - s * (.56 + (-.3 - Y) * .16)) / np.clip(.17 * (Y + .82) / .6, .001, .17); o.add(np.where(m > .5, o.h + .002, 0), sm(1, .9, q) * (Y > -.8) * (Y < -.24), dk)
+    wj = .56 * np.clip(1 - (Y - .05) / .92, 0, 1) ** .62; r = np.abs(X) / np.maximum(wj, .001); jaw = sm(1, .96, r) * (Y > .02) * (Y < .96); o.add(.14 + .16 * dome(r * .96), jaw, gold * (.6 + n * .45)); q = np.hypot(X / .36, (Y - .36) / .42); hole = sm(1, .95, q) * (jaw > .3); o.add(np.where(hole > .5, .31, 0), hole, c(74, 12, 12)); o.light(sm(.9, .0, np.hypot(X / .3, (Y - .34) / .32)) * hole, c(150, 40, 10)); teeth(o, [(sx * x, y, sx * x * .96, y - h, w) for sx in (-1, 1) for x, y, h, w in ((.27, .6, .19, .045), (.17, .73, .14, .036), (.06, .78, .1, .028))], .34)
+    w = np.where(Z < -.12, .8 * np.sqrt(np.clip(1 - ((Z + .12) / .36) ** 2, 0, 1)), .8 * np.clip(1 - (Z + .12) / 1.06, 0, 1) ** .78 + .05); r = np.abs(X) / np.maximum(w, .001); m = sm(1, .97, r) * (Y > -.47) * (Z < .95); h = .44 + .3 * dome(r * .98) + g(0, .24, .16, .24, .14); o.add(h, m, gold * (.72 + n * .5)); o.paint(sm(.0, .12, np.abs(X) - .2 - .3 * sm(.6, -.1, Z)) * sm(-.1, .25, Z) * m, c(236, 214, 164), .85); o.paint(g(0, .42, .09, .05), c(16, 10, 10))
+    for s in (-1, 1): x, y = X - s * .33, Y - .0; yy = y + s * x * .56; e = np.hypot(x / .25, yy / (.085 * np.clip(1 - (x / .27) ** 2, .02, 1) ** .5)); o.paint(sm(1.5, 1., e), c(20, 10, 8)); o.paint(sm(1, .9, e), c(255, 206, 84)); o.light(sm(1.1, .3, e), c(255, 130, 24)); o.paint(sm(.03, .012, np.abs(x)) * (e < .92), c(14, 6, 4))
+    teeth(o, [(s * x, y, s * x * .92, y + h, w) for s in (-1, 1) for x, y, h, w in ((.4, .3, .22, .05), (.26, .4, .17, .04), (.12, .46, .13, .032))], .6); return o.image(.9, key=(1., .92, .74), fill=(.4, .26, .3))
+
+
+def mane(im, seed=13, at=34, tall=46):
+    """잘린 목을 감추는 불갈기: 목덜미를 들쭉날쭉하게 헐고 그 자리에서 뒤로 불꽃이 일게 한다"""
+    k = .86; w = int(256 * k); b = Image.new('RGBA', (256, 256)); b.alpha_composite(im.resize((w, w), Image.LANCZOS), (256 - w, (256 - w) // 2)); a = np.asarray(b).astype(float) / 255; A = a[..., 3].copy(); y, x = np.mgrid[0:256, 0:256]
+    line = lambda sd, kk: (np.asarray(Image.fromarray((noise(sd, kk, 3) * 255).astype(np.uint8)).resize((256, 256)))[:, 9] / 255.)
+    n, m = line(seed, 22), line(seed + 1, 48); edge = 256 - w + at * (.35 + 1.1 * n); neck = (A[:, 256 - w + 3] > .4) | (A[:, 256 - w + 12] > .4); neck = blur(np.repeat(neck[:, None].astype(float), 256, 1), 5)[:, 9]; A *= np.where(neck[:, None] > .25, np.clip((x - edge[:, None]) / 5, 0, 1), 1)
+    h = tall * np.clip((n * .5 + m * .6 - .26) * 1.9, .15, 1.2) * np.clip(neck * 1.3, 0, 1); u = (edge[:, None] + 16 - x) / np.maximum(h[:, None], .01); f = np.where((u > -.35) & (neck[:, None] > .15), np.clip(np.where(u < 0, 1 + u * 2.6, 1 - u), 0, 1), 0); f = blur(f, 1.2); fc = np.dstack([np.clip(.8 + f, 0, 1), np.clip(f * 1.1 - .05, 0, 1), np.clip(f * 1.3 - .75, 0, 1)]); fa = np.clip(f * 2.4, 0, 1)
+    out = fa + A * (1 - fa); col = (fc * fa[..., None] + a[..., :3] * (A * (1 - fa))[..., None]) / np.maximum(out, 1e-4)[..., None]; return Image.fromarray((np.dstack([np.clip(col, 0, 1), out]) * 255 + .5).astype(np.uint8), 'RGBA')
+
+
 def ember(o, seed, k=1.):
     """탄 몸의 갈라진 틈으로 비치는 속불"""
     n = noise(seed, 9, 3); q = sm(.03, .006, np.abs(n - .5)) * sm(.35, .6, noise(seed + 9, 4)); o.paint(q, c(255, 150, 50)); o.light(q, c(255 * k, 96 * k, 16)); o.light(sm(.09, .0, np.abs(n - .5)) * .5, c(120 * k, 26 * k, 4)); return o
@@ -239,9 +259,9 @@ def sheet(z):
     if z == 'ep1b06':
         return [bills(), thread((150, 118, 70), (232, 204, 146), (34, 24, 14)), beam((255, 214, 128)), wisp((236, 184, 86), 8, (52, 30, 10))], [fox(), coin(0), coin(1), tag(), pick(214, 411, 188, 205), pick(381, 786, 149, 134), pick(20, 921, 109, 73), fit(whole(q(178, 789, 103, 129))), pick(110, 411, 101, 209), shard((58, 62, 72), (126, 134, 148), (226, 234, 244)), spark((255, 206, 96)), flake()]
     if z == 'ep1b06b':
-        return [gale(), wisp((52, 40, 38), 9, (7, 6, 12)), beam((255, 196, 120)), seal()], [pick(559, 215, 127, 193), pick(214, 408, 104, 176), pick(412, 0, 144, 229), pick(321, 577, 105, 152), pick(412, 232, 76, 181), pick(154, 592, 161, 107), pick(143, 408, 68, 181), fox(), flake(), fit(whole(crop('ep1b06', 178, 789, 103, 129))), spark((255, 186, 96)), shard((92, 110, 140), (186, 204, 226), (252, 254, 255))]
+        return [gale(), wisp((52, 40, 38), 9, (7, 6, 12)), beam((255, 196, 120)), seal()], [pick(559, 215, 127, 193), pick(214, 408, 104, 176), pick(412, 0, 144, 229), fox_maw(), pick(412, 232, 76, 181), pick(154, 592, 161, 107), pick(143, 408, 68, 181), fox(), flake(), fit(whole(crop('ep1b06', 178, 789, 103, 129))), spark((255, 186, 96)), shard((92, 110, 140), (186, 204, 226), (252, 254, 255))]
     if z == 'ep1b07':
-        return [R.B.flame(((168, 26, 8), (244, 104, 20), (255, 218, 118)), 5), hide(), beam((255, 178, 104)), wisp((92, 72, 68), 4, (18, 12, 14))], [ablaze(bear(), 22, 5, .8), ablaze(wolf(), 40, 8, 1.), ablaze(dragon(), 26, 11, .9), kids(0), kids(1), pick(172, 318, 108, 85), pick(0, 318, 169, 134), pick(122, 174, 178, 141), shard((30, 20, 18), (84, 54, 42), (232, 132, 62)), spark((255, 156, 60)), ash((74, 66, 64)), pick(306, 166, 43, 156)]
+        return [R.B.flame(((168, 26, 8), (244, 104, 20), (255, 218, 118)), 5), hide(), beam((255, 178, 104)), wisp((92, 72, 68), 4, (18, 12, 14))], [ablaze(bear(), 22, 5, .8), ablaze(wolf(), 40, 8, 1.), ablaze(mane(dragon()), 26, 11, .9), kids(0), kids(1), pick(172, 318, 108, 85), pick(0, 318, 169, 134), pick(122, 174, 178, 141), shard((30, 20, 18), (84, 54, 42), (232, 132, 62)), spark((255, 156, 60)), ash((74, 66, 64)), pick(306, 166, 43, 156)]
     if z == 'ep1b08':
         return [signal(), wisp((196, 26, 40), 11, (44, 4, 10)), beam((150, 236, 240)), seal()], [brain(), screen(0), screen(1), pick(369, 0, 155, 231), pick(369, 234, 162, 213), pick(194, 423, 73, 155), pick(0, 423, 62, 166), shard((40, 60, 66), (120, 176, 182), (232, 255, 255)), spark((255, 70, 72)), spark((140, 240, 240)), ash((60, 40, 46)), feather()]
     if z == 'ep1b09':
