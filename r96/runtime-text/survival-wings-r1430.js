@@ -302,7 +302,7 @@ function duelStep(dt,t){const x=X,b=B(),S=x.S,D=x.duel;
   if(finaleDone())return true;
   if(!fs||!fs.active){if(!D.leave)D.state='abort';}}
  b.tokens();if(b.gemCount())b.creditGems();
- x.simAcc+=dt;let guard=0;while(x.simAcc>=1&&guard++<5){x.simAcc-=1;x.sim=baseSim(x.sim,1,x.simP);stats.simSteps++;}if(x.simAcc>5)x.simAcc=0;
+ if(D.state!=='won')x.simAcc+=dt;/* R3080: 이긴 뒤 처치 장면을 기다리는 동안 본진 계산을 멈춘다 — 승리 장면 도중 코어가 무너져 판이 끝나지 않게 */let guard=0;while(D.state!=='won'&&x.simAcc>=1&&guard++<5){x.simAcc-=1;x.sim=baseSim(x.sim,1,x.simP);stats.simSteps++;}if(x.simAcc>5)x.simAcc=0;
  S.core.hp=x.sim.core;if(x.sim.over){S.core.hp=0;uiHide();b.over('core');return true;}
  if(D.state==='in'){const e=D.boss,alive=e&&b.living(e);
   if(!alive){if(!room.enemies.some(q=>b.living(q))){D.state='won';D.wonAt=t;if(D.side==='S'){x.sIdx++;x.wonS=D.key;}else if(D.side==='W'){x.wIdx++;x.wonW=D.key;}else{x.idx++;x.wonKey=D.key;}delete x.keep[keepKey(D)];stats.wins++;say('일기토 승리 · '+D.name,3);snd('clear');}}

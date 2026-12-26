@@ -75,7 +75,7 @@ function blockedNow(){try{if(typeof storyScene!=='undefined'&&storyScene)return 
  if(typeof layer!=='undefined'&&layer!=='STORY')return true;}catch(_){}return false;}
 /* R1694: 휴대폰 가로 화면에서 영웅 발밑의 상태 칩(R53)이 자막 위에 겹쳤다 → 겹치면 자막이 칩 바로 아래로 내려간다. 한 문장이 떠 있는 동안에는 다시 올라오지 않는다 */
 let down=0,lookAt=0;function sink(v){down=v;el.style.transform=v?`translate(-50%,${v.toFixed(1)}px)`:'translateX(-50%)';}
-function clearChips(t){if(!el||typeof el.getBoundingClientRect!=='function'||t<lookAt)return;lookAt=t+.2;const c=window.__STORYWORLD_COMBAT_HUD_R51__?.inspect?.()?.last?.health?.statuses?.bounds;if(!c)return;
+function clearChips(t){/* R3080: 보스 장면 동안 상태 칩은 감춰져 있다 → 비킬 것이 없다(비키면 장면 뒤 기술 칸과 겹쳤다) */if(['r2951Cine','r2460Cine'].some(k=>document.body?.classList?.contains?.(k)))return;if(!el||typeof el.getBoundingClientRect!=='function'||t<lookAt)return;lookAt=t+.2;const c=window.__STORYWORLD_COMBAT_HUD_R51__?.inspect?.()?.last?.health?.statuses?.bounds;if(!c)return;
  const s=document.querySelector?.('canvas#combat-hud-r51')?.getBoundingClientRect?.(),oy=s?.top||0,ox=s?.left||0,r=el.getBoundingClientRect();if(!(r.bottom>c.top+oy&&r.top<c.bottom+oy+4&&r.right>c.left+ox&&r.left<c.right+ox))return;
  const to=Math.min(down+c.bottom+oy+4-r.top,down+innerHeight-8-r.bottom);if(to>down+.5)sink(to);}
 function show(text){const b=box();b.textContent=text;if(down)sink(0);lookAt=0;b.style.opacity='1';cur={until:T()+HOLD+Math.min(2.4,text.length*.03)};stats.shown++;}

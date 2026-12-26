@@ -461,7 +461,7 @@ function choose(kind){const o=R.cardOffer;if(kind==='jump'){const n=R.cardJump;c
  closeCard();if(kind==='full3d'&&(!o||o.full3d))return enter3d();return Promise.resolve(false);}
 
 // ── 쿼터뷰 위 '완전 3D로' 단추 ──
-function ensureBtn(){if(R.btn&&R.btn.isConnected)return R.btn;const s=stage();if(!s)return null;ensureStyle();const b=el('button',{id:'r1487Btn',type:'button',title:'무한의 탑 완전 3D 시험판으로 전환'},'완전 3D로 (시험판)');
+function ensureBtn(){if(R.btn&&R.btn.isConnected)return R.btn;const s=stage();if(!s)return null;ensureStyle();const b=el('button',{id:'r1487Btn',type:'button',title:'무한의 탑 완전 3D로 전환'},'완전 3D로');
  b.addEventListener('click',ev=>{ev.stopPropagation();R.swapped='full3d';enter3d();});for(const t of ['pointerdown','mousedown'])b.addEventListener(t,e=>e.stopPropagation());s.appendChild(b);R.btn=b;return b;}
 
 // ── 자산 ──
