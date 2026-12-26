@@ -366,7 +366,7 @@ function coreTick(dt){const st=CS(),c=room.survivalR600.centre,core=S.core,t=G((
    const L=e.r600Slot,tx=L?c.x+Math.cos(L.a)*L.r:c.x,ty=L?c.y+Math.sin(L.a)*L.r:c.y;
    const d0=Math.hypot(sn.x-tx,sn.y-ty),was=!!e.r600AtCore,at=was?d0<SLOT_LEAVE:!!L&&d0<SLOT_ARRIVE;e.r600AtCore=at;
    if(at){if(!was&&L){e.x=tx;e.y=ty;}else{e.x=sn.x;e.y=sn.y;}e.moving=false;}// R1495b: 닿는 순간 자리 한가운데에 선다(남은 0.06칸까지 채움) — 옆 고리 몹과 간격이 좁아지지 않게.
-   else{const k=Math.max(0,Math.min(1.25*(e.speed||1)*dt,L?d0:d0-CORE_STOP))/Math.max(.001,d0);e.x=sn.x+(tx-sn.x)*k;e.y=sn.y+(ty-sn.y)*k;e.moving=true;}
+   else{const q=coreStep(e,sn,tx,ty,Math.max(0,Math.min(1.25*(e.speed||1)*dt,L?d0:d0-CORE_STOP)),dt);e.x=q.x;e.y=q.y;e.moving=true;}
    e.direction=typeof facing==='function'?G(()=>facing(c.x-e.x,c.y-e.y),e.direction):e.direction;}
   else{e.r600AtCore=false;e.r600Slot=null;}
   const dc=Math.hypot(e.x-c.x,e.y-c.y);
@@ -385,7 +385,17 @@ function pickSlot(e,p,c){const base=Math.atan2(p.y-c.y,p.x-c.x);for(let ring=0;r
  for(const o of room.enemies)if(o!==e&&o.r600Slot&&o.r600Slot.r===r&&living(o))taken.push(o.r600Slot.a);
  for(let k=0;k*sep<=Math.PI;k++)for(const sg of k?[1,-1]:[1]){const a=base+sg*k*sep;if(taken.every(b=>Math.abs(Math.atan2(Math.sin(a-b),Math.cos(a-b)))>=sep*.999))return {a,r};}}
  return {a:base,r:CORE_STOP+6*SLOT_GAP};}
-function snapCoreWalkers(){if(!here())return;for(const e of room.enemies){if(!living(e)||!e.r600Core||e.r600Boss)continue;const dp=heroDist(e);e.r600Chase=e.r600Chase?dp<=CHASE_OFF:dp<=CHASE_ON;e.r600Snap=e.r600Chase?null:{x:e.x,y:e.y};}}
+// R2990: 구슬로 걷는 길이 조형물을 그대로 뚫고 지나갔다. 그 안에서 영웅이 다가와 엔진 걸음으로 바뀌면 안전한 자리로 1~2칸 훌쩍 옮겨졌다.
+//  앞이 막히면 덜 꺾이는 쪽부터 비켜 걷고(한번 고른 쪽을 지킴), 4초 넘게 못 비키면 예전처럼 곧장 지나간다.
+const bodyR=e=>Math.max(.12,+(e.combatProfile?.bodyBlock?.r||e.radius||.3))+.14,propAt=(e,x,y)=>G(()=>blocked(x,y,bodyR(e),room)===true,false),inProp=e=>propAt(e,e.x,e.y),TURNS=[.5,.95,1.4,1.85,2.4];
+function coreStep(e,sn,tx,ty,len,dt){const a=Math.atan2(ty-sn.y,tx-sn.x),at=b=>({x:sn.x+Math.cos(b)*len,y:sn.y+Math.sin(b)*len});
+ let inside=null;const hit=(b,r)=>propAt(e,sn.x+Math.cos(b)*r,sn.y+Math.sin(b)*r),open=b=>!hit(b,Math.max(len,.24))&&(!hit(b,len)||(inside??=propAt(e,sn.x,sn.y)));
+ if(!(len>0)||open(a)){e.r600Turn=Math.max(0,(e.r600Turn||0)-dt);if(!(e.r600Turn>0))e.r600Side=0;return at(a);}
+ if((e.r600Turn||0)<4){e.r600Turn=(e.r600Turn||0)+dt;const s0=e.r600Side||0;
+  if(s0)for(const side of [s0,-s0])for(const d of TURNS)if(open(a+side*d)){e.r600Side=side;return at(a+side*d);}
+  if(!s0)for(const d of TURNS)for(const side of [1,-1])if(open(a+side*d)){e.r600Side=side;return at(a+side*d);}}
+ return at(a);}
+function snapCoreWalkers(){if(!here())return;for(const e of room.enemies){if(!living(e)||!e.r600Core||e.r600Boss)continue;const dp=heroDist(e);/* R2990: 조형물을 지나는 중이면 다 빠져나온 뒤에 영웅을 쫓는다. 안에서 엔진 걸음으로 바꾸면 안전한 자리로 1~2칸 훌쩍 옮겨졌다 */e.r600Chase=e.r600Chase?dp<=CHASE_OFF:dp<=CHASE_ON&&!inProp(e);e.r600Snap=e.r600Chase?null:{x:e.x,y:e.y};}}
 // R1495: 코어에 붙은 몹은 1초마다 코어를 친다 — 그 박자에 맞춰 그릴 때만 공격 자세(준비→휘두르기)를 보여 준다. 판정·피해 없음(그림 전용, 그린 뒤 되돌림).
 function coreSwing(e,t){if(!e||!e.r600AtCore||e.r600Chase||e.attack||!(e.hp>0)||e.boss||e.midboss||e.persona||e.r600Boss)return null;const sh=e.combatProfile?.attackShape;if(!sh)return null;
  const w=Math.min(.45,Math.max(.12,Number(sh.windup)||.3)),a=Math.min(.4,Math.max(.1,Number(sh.active)||.2)),p=t-(e.r600CoreAt||-9);if(!(p>=0))return null;
@@ -413,8 +423,36 @@ function gemTick(dt,vacuum){const hs=heroes();let got=0;for(const g of gems){let
  if(got){gems=gems.filter(g=>!g.taken);{const t=G(()=>time,0);if(t-gemSndAt>=GEM_SND_GAP||t<gemSndAt){gemSndAt=t;snd('pickup');}}credit(got);}}
 const CAP=()=>(typeof HERO_LEVEL_CAP!=='undefined'&&HERO_LEVEL_CAP>0)?HERO_LEVEL_CAP:777; // R1011 영웅 만렙 공유(예전 99)
 let rawGainXP=null;
-// 조각을 먹으면 생존 경험치. 레벨이 오르면 3택을 하나씩 열고, 영웅 레벨(엔진 공격력·최대 체력 비례)도 같이 올린다. 패시브 포인트는 주지 않는다.
-function credit(v){stats.gems++;const r=levelUps(S.xp,S.lv,v*diffOf(S.diff).xp);S.xp=r.xp;S.lv=r.lv;if(r.ups>0){choiceQ+=r.ups;stats.levels+=r.ups;snd('upgrade');
+// ── R3020 성장 공유(사용자 2026-12-26 "무한의탑이랑 스킬등 레벨및 패시브포인트등 공유되게") ──
+// 무한의 탑은 무한생존 판 안에서 들어가는 방이라 here() 가 거짓이다 → 성장·해금은 inRun() 으로 묻는다(혼자 하는 판만, 멀티는 탑이 없음).
+const inTower=()=>live()&&!S.multi&&!S.guest&&G(()=>room.towerR1431===true,false);
+const inRun=()=>here()||inTower();
+// 해금에 쓰는 레벨 = 무한생존 레벨. 777 시험 모드에서만 거기서 정한 영웅 레벨을 쓴다.
+const runLevel=()=>!S?.active?0:G(()=>window.__STORYWORLD_CHEAT777__.active()===true,false)?Math.max(S.lv,+G(()=>player.level,1)||1):S.lv;
+// 층을 깬 경험치: 처음이면 그 층 권장 레벨에서 한 번 오를 만큼(보스 경험치가 더 크면 그것), 다시 깬 층은 보스 경험치의 60%(정화 결정과 같은 비율).
+const towerGain=(v,floorLv,first)=>{v=+v;if(!(v>0&&Number.isFinite(v)))return 0;return first?Math.max(v,xpNeed(floorLv)):Math.round(v*.6);};
+function towerXp(v,floorLv,first){if(!inTower()||S.over)return 0;const x=towerGain(v,floorLv,first),lv=S.lv;if(!x)return 0;credit(x);
+ if(S.lv>lv)try{toast('레벨 '+S.lv+' · 패시브 포인트 +'+(S.lv-lv)+' · 무한생존과 함께 자랍니다',3);}catch(_){}return x;}
+// ── 탑 난이도 맞춤(되돌리는 곳은 여기 하나): 그 층 권장 레벨로 들어가면 처치 시간이 성장 공유 전과 같게(사용자 12-24 '탑은 처음엔 깨기 어렵게'), 더 키우고 들어가면 그만큼 빨라진다.
+//  lv = 권장 레벨, quarter = 보스 체력 배율(쿼터뷰), full3d = 완전 3D 에서 영웅 피해를 나누는 값. 사이는 직선으로 잇고 끝 너머는 끝값. on:false 면 모두 1.
+const TOWER_TUNE=Object.freeze({on:true,lv:[1,5,14,22,30,50,70],quarter:[1,2,2.4,2.2,2.05,1.6,2.2],full3d:[.7,1,1,1,1,1,1]});
+const tuneAt=(lv,row,at=TOWER_TUNE.lv)=>{lv=+lv;if(!(lv>at[0]))return row[0];for(let i=1;i<at.length;i++)if(lv<=at[i])return row[i-1]+(row[i]-row[i-1])*(lv-at[i-1])/(at[i]-at[i-1]);return row[row.length-1];};
+const towerReq=floor=>window.__STORYWORLD_SURVIVAL_TOWER_PROGRESSION_R1477__.pure.reqLevel(floor,S.diff);
+const towerTough=(floor,view='quarter')=>G(()=>TOWER_TUNE.on&&inTower()?tuneAt(towerReq(floor),TOWER_TUNE[view]):1,1);
+// 완전 3D 는 피해를 체력 비율로 주고받는다 → '권장 레벨의 보통 성장'(레벨마다 강화 하나를 공격·체력·속도·저항에 고르게) 대비 지금 공격·체력. 1 아래로는 안 내려간다.
+const growthOf=(atk,atk0,hp,hp0)=>{const k=(a,b,m)=>a>0&&b>0?Math.max(1,Math.min(m,a/b)):1;return {hit:k(atk,atk0,2),vital:k(hp,hp0,1.6)};};
+// 최대 체력은 R71 이 777 로 고정하고 체력 성장을 '받는 피해 감소'로 바꾼다 → 완전 3D 에는 R71 의 원래 체력(260+성장)에 최대 체력 유물 몫만 곱해 견준다.
+const growHp=()=>{const h=window.__STORYWORLD_HEALTH_R71__;return h?.legacyMaxHP&&h.maxHP>0?h.legacyMaxHP()*maxHP()/h.maxHP:maxHP();};
+const towerGrowth=floor=>G(()=>{const l=towerReq(floor)-1,n=Math.floor(l/4);return inTower()?growthOf(baseAtk(),2*HEROES[player.hero].power*(1+.12*Math.min(8,n)+.04*l),growHp(),260+5*l+35*Math.min(6,n)):null;},null);
+// 탑에서 쌓인 강화는 저절로 창을 띄우지 않고(층을 이어 오르는 걸 끊지 않게) 귀환 단추 아래 단추로 원할 때 고른다. 안 고르면 본진 77초 고르기에 그대로 남는다.
+const PICK_ID='r3020Pick';
+function pickButton(){let b=document.getElementById(PICK_ID);const n=inTower()&&!S.over&&!choosing?windowPicks(choiceQ):0;if(!n||!G(()=>window.__STORYWORLD_TOWER_R1431__.state().active,false)||G(()=>window.__STORYWORLD_TOWER_FULL3D_R1487__.state().active,false)){b?.remove();return;}
+ if(!b){b=document.createElement('button');b.type='button';b.id=PICK_ID;Object.assign(b.style,{position:'fixed',left:'calc(env(safe-area-inset-left, 0px) + 12px)',top:'calc(38% + 54px)',zIndex:'8800',minHeight:'44px',padding:'9px 14px',background:'#0f0d0cd9',border:'1px solid #d8b45a',borderRadius:'2px',color:'#f3e3b2',font:'700 14px/1.3 "Gowun Batang","Malgun Gothic",serif',cursor:'pointer',touchAction:'manipulation'});
+  b.onclick=()=>{if(!inTower())return;S.forceChoice=true;showChoice();pickButton();};document.body.appendChild(b);}
+ const t='쌓인 강화 고르기 '+n;if(b.textContent!==t)b.textContent=t;}
+// ── R3020 끝 ──
+// 조각을 먹으면 생존 경험치. 레벨이 오르면 3택을 하나씩 열고, 영웅 레벨(엔진 공격력·최대 체력 비례)도 같이 올린다. R3020: 혼자 하는 판은 레벨마다 패시브 포인트도 1점(스토리와 같은 규칙), 멀티는 예전 그대로 없음.
+function credit(v){stats.gems++;const r=levelUps(S.xp,S.lv,v*diffOf(S.diff).xp);S.xp=r.xp;S.lv=r.lv;if(r.ups>0){choiceQ+=r.ups;stats.levels+=r.ups;snd('upgrade');if(!S.multi&&!S.guest)player.points=(+player.points||0)+r.ups;
   try{eachHero(()=>{player.level=Math.min(CAP(),Math.max(player.level,S.lv));player.hp=Math.min(maxHP(),player.hp+maxHP()*.08*r.ups);fx?.('sigil',player.x,player.y,{asset:VFX.heal,size:2,life:.8});});}catch(e){fail(e);}
   if(mpHost()){/* R1149: 멀티에서는 정화 코어가 알아서 레벨업(레벨 하나에 강화 하나, 덜 오른 것부터) — 선택지는 각자 영웅 것만 */
    try{const M=MP();for(let k=0;k<r.ups;k++){const id=M.pure.autoCore(S.core.lv,CORE_UPS);if(!id)break;apply({id:'c:'+id,key:id,kind:'core',auto:true});}M.onLevel(r.ups);}catch(e){fail(e);}}}}
@@ -426,20 +464,22 @@ function apply(o){try{if(o.kind==='mend'){player.hp=Math.min(maxHP(),player.hp+m
  if(o.kind==='core'){const before=CS().max;S.core.lv[o.key]=(S.core.lv[o.key]||0)+1;const after=CS().max;if(after>before)S.core.hp+=after-before;return;}
  player.upgrades=player.upgrades||{};player.upgrades[o.key]=(+player.upgrades[o.key]||0)+1;if(/vital$/.test(o.key))player.hp=Math.min(maxHP(),player.hp+(window.__STORYWORLD_HEALTH_R71__?.scaleLegacyHeal?.(35,player)??35));
  try{refreshIcons?.();}catch(_){}}catch(e){fail(e);}finally{S.taken[o.id]=(S.taken[o.id]||0)+1;if(!o.auto)stats.choices++;}}
-function showChoice(){if(choosing||!here()||G(()=>modal,false)||G(()=>loading,false)||S.over)return;
+function showChoice(){if(choosing||!inRun()||G(()=>modal,false)||G(()=>loading,false)||S.over)return;
  const k=choiceDue(S.playT||0,S.choiceIdx||0,choiceQ);S.choiceIdx=k.idx;if(!k.due&&!S.forceChoice)return;S.forceChoice=false;
  const total=windowPicks(choiceQ);if(!total)return;choosing=true;choiceQ-=total;pickRem=total;stats.windows=(stats.windows||0)+1;try{document.body.classList.add('r600Modal');}catch(_){}renderChoice(total);}
 function renderChoice(total){
  const opts=pickThree(pool());const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));const nth=total-pickRem+1;
  try{closePanel(true);}catch(_){}
- openPanel('<div class="eyebrow">생존 레벨 '+S.lv+' · 쌓인 강화 '+nth+' / '+total+'</div><h2>기억이 선명해집니다</h2><p class="small">'+(total>1?'77초 동안 쌓인 강화를 한꺼번에 고릅니다. 세 갈래 중 하나씩, '+total+'번 고르세요.':'세 갈래 중 하나를 고르세요.')+' 고르는 동안 전투는 멈춥니다.</p><div class="r600Cards">'+
+ openPanel('<div class="eyebrow">생존 레벨 '+S.lv+' · 쌓인 강화 '+nth+' / '+total+'</div><h2>기억이 선명해집니다</h2><p class="small">'+(total>1?(inTower()?'':'77초 동안 ')+'쌓인 강화를 한꺼번에 고릅니다. 세 갈래 중 하나씩, '+total+'번 고르세요.':'세 갈래 중 하나를 고르세요.')+' 고르는 동안 전투는 멈춥니다.</p><div class="r600Cards">'+
   opts.map((o,n)=>'<button type="button" class="r600Card '+(o.kind==='core'?'core':'')+'" id="r600Pick'+n+'"><b>'+esc(o.name)+'</b><span>'+esc(o.text)+'</span><em>'+(o.kind==='mend'?'즉시':((o.kind==='core'?'정화 코어 · ':'영웅 · ')+'단계 '+o.level+' → '+(o.level+1)+(Number.isFinite(o.max)?' / '+o.max:'')))+'</em></button>').join('')+'</div>');
  let used=false;// 한 카드 줄에서 한 번만(두 번 눌러도, 닫힌 창의 단추가 남아 있어도 다시 적용하지 않음)
  opts.forEach((o,n)=>{const b=document.getElementById('r600Pick'+n);if(b)b.onclick=()=>{if(used)return;used=true;for(let k=0;k<opts.length;k++){const x=document.getElementById('r600Pick'+k);if(x){x.disabled=true;x.removeAttribute('id');}}apply(o);pickRem--;
-   if(pickRem>0&&here()&&!S.over){renderChoice(total);return;}pickRem=0;choosing=false;try{closePanel(true);}catch(_){}hud(true);};});
+   if(pickRem>0&&inRun()&&!S.over){renderChoice(total);return;}pickRem=0;choosing=false;try{closePanel(true);}catch(_){}hud(true);};});
  setTimeout(()=>{try{document.getElementById('r600Pick0')?.focus?.();}catch(_){}},30);}
 
 // ── 끝 ──
+// R2990 보물함: 강화 n개를 고르기 창 없이 바로 붙인다(후보·한도는 고르기 창과 같음). 붙은 것의 이름·단계를 돌려준다.
+window.__STORYWORLD_SURVIVAL_GRANT_R2990__=n=>{const out=[];n=Math.max(0,Math.min(9,Math.floor(+n)||0));for(let k=0;k<n&&S?.active&&!S.over;k++){const o=pickThree(pool())[0];if(!o)break;apply({...o,auto:true});out.push({name:o.name,kind:o.kind,level:(+o.level||0)+1});if(o.kind==='mend')break;}return out;};
 function over(why){if(!S||S.over)return;snd('r546Fall',true);S.over=true;S.overWhy=why;S.overAt=G(()=>time,0);S.overWall=performance.now();S.overSecs=Math.round((Date.now()-S.startWall)/1000);narrStop();try{clearControls?.();}catch(_){}
  /* 코어 파괴는 Dots 파괴 시트(12칸 ≈ 1초)를 다 보여 준 뒤 결과 창 — 창이 열리면 화면이 멈추고 어두워져 파괴 장면이 안 보인다 */
  if(why==='core')S.panelAfter=S.overWall+DIE_MS;/* 창은 tick 감싸기가 이 시각 뒤에 연다 */else resultPanel();}
@@ -565,7 +605,7 @@ function heroPicker(keep){ensureCss();const H=G(()=>HEROES,{}),ids=pickIds(H,for
  const prof=id=>isFormR1171(id)?G(()=>formApiR1171(id).profile||formApiR1171(id).data.profile,null)||{}:null;const art=id=>(isFormR1171(id)?G(()=>urlFor(prof(id).portrait),''):'')||G(()=>urlFor(window.__STORYWORLD_HEROES_R108__.portraitPath(baseHero(id))),'assets/r108/heroes/'+baseHero(id)+'.webp'),face=id=>G(()=>urlFor(heroArt[baseHero(id)].idle.front),art(id));const nameOf=id=>(isFormR1171(id)&&prof(id).name)||H[baseHero(id)]?.name||id;
  const role=id=>isFormR1171(id)?('HIDDEN · '+(prof(id).title||prof(id).role||nameOf(id))):(G(()=>window.__STORYWORLD_HEROES_R108__.roles[id],'')||'');
  let sel=keep&&ids.includes(keep)?keep:G(()=>window.__STORYWORLD_POLISH_R101__?.pickedHero?.(),null);if(!ids.includes(sel))sel=H.hwando?'hwando':ids[0];
- const detail=id=>{const h=H[baseHero(id)]||{},ranged=!h.melee&&Number(h.range)>4;return '<div class="pt"><img alt="'+esc(nameOf(id))+'" src="'+esc(art(id))+'" onerror="this.onerror=null;this.src=\''+esc(face(id))+'\'"></div><div class="info"><div class="role">'+esc(role(id))+'</div><div class="nm">'+esc(nameOf(id))+'</div><div class="tags"><span>'+(ranged?'원거리':'근거리')+'</span>'+(h.resource?'<span>'+esc(h.resource)+'</span>':'')+'</div><p><b>패시브</b> '+esc(h.passive||'')+'</p><p><b>Q</b> '+esc(h.special||'')+'</p></div>';};
+ const detail=id=>{const h=H[baseHero(id)]||{},p=prof(id)||{}/* R2980: EGO·페르소나는 제 패시브·Q */,ranged=!h.melee&&Number(h.range)>4;return '<div class="pt"><img alt="'+esc(nameOf(id))+'" src="'+esc(art(id))+'" onerror="this.onerror=null;this.src=\''+esc(face(id))+'\'"></div><div class="info"><div class="role">'+esc(role(id))+'</div><div class="nm">'+esc(nameOf(id))+'</div><div class="tags"><span>'+(ranged?'원거리':'근거리')+'</span>'+(h.resource?'<span>'+esc(h.resource)+'</span>':'')+'</div><p><b>패시브</b> '+esc(p.passive||h.passive||'')+'</p><p><b>Q</b> '+esc(p.special||h.special||'')+'</p></div>';};
  openPanel('<div class="eyebrow">무한 생존 · 영웅 고르기 · 난이도 '+esc(diffOf(pickedDiff).name)+'</div><h2>누구의 기억으로 버틸까요</h2><p class="small">정화 코어를 지키며 몰려오는 적을 버팁니다. 이 모드는 저장하지 않습니다.</p>'+
   '<div class="r600Heroes">'+ids.map(id=>'<button type="button" data-r600hero="'+esc(id)+'" class="'+(id===sel?'sel':'')+'"><img alt="" src="'+esc(face(id))+'"><span>'+esc(nameOf(id))+'</span></button>').join('')+'</div><div class="r600Stage" id="r600Stage">'+detail(sel)+'</div><div class="actions"><button id="r600Go">이 영웅으로 시작</button><button id="r600Back">난이도로</button></div>');
  for(const b of document.querySelectorAll('[data-r600hero]'))b.onclick=()=>{sel=b.getAttribute('data-r600hero');for(const x of document.querySelectorAll('[data-r600hero]'))x.classList.toggle('sel',x===b);const st=document.getElementById('r600Stage');if(st)st.innerHTML=detail(sel);};
@@ -630,7 +670,7 @@ function install(){makeNative=makeRoom;
  const enterBase=enterRegion;enterRegion=async function(...a){
   const towerEntry=G(()=>window.__STORYWORLD_TOWER_R1431__?.ownsWingTransition?.(a[0],a[2])===true,false);
   if(!entering&&S?.active&&!towerEntry){/* 메뉴 '쉼터로' 등 생존 밖으로 나가는 길은 타이틀로(엔진 진행이 생존용 새 게임이라 그대로 들어가면 자동 저장이 스토리 슬롯을 덮는다) */deactivate();try{showTitle();}catch(e){fail(e);}setTimeout(()=>{try{if(!S?.active&&!document.getElementById('survivalStartR600'))showTitle();}catch(e){fail(e);}},120);/* 바깥 감싸기가 창을 닫아도 타이틀이 남게 */return false;}return enterBase.apply(this,a);};
- const tickBase=tick;tick=function(dt){if(S?.guest){const r=tickBase.apply(this,arguments);try{guestFrame();}catch(e){fail(e);}return r;}try{snapCoreWalkers();}catch(e){fail(e);}const t0=G(()=>time,0);const r=tickBase.apply(this,arguments);try{if(mpHost()&&here()&&S.ready&&!S.over&&!G(()=>loading,false)&&!mpAlive().length){if(wingsDuel()&&G(()=>WG().duelLost()===true,false)){stats.duelLost=(stats.duelLost||0)+1;S.duelGraceWall=performance.now()+12000;/* R1430: 멀티 일기토에서 모두 쓰러지면 판을 끝내지 않고 본진으로 — 협동 부활(8초)이 일으켜 세울 때까지 기다린다 */}else if(!(wingsOn()&&performance.now()<(S.duelGraceWall||0))){stats.deaths++;over('hero');}}}catch(e){fail(e);}/* R1149: 멀티는 모두 쓰러져야 판이 끝난다 *//* 캠페인 연출(R317 궁전 장면·R368 배신 영상 등)은 modal/loading 없이 tick 을 일찍 돌려보내 엔진 시간을 멈춘다 — 생존 단계는 엔진이 실제로 흘린 시간만큼만 진행 */const adv=G(()=>time,0)-t0;try{if(here()&&S.over&&!S.leaving&&performance.now()>=(S.panelAfter||0)&&!G(()=>modal,false)&&!G(()=>loading,false)){stats.resultRecovered=(stats.resultRecovered||0)+1;resultPanel();}/* 결과 창을 Esc 로 닫았으면 다시 띄운다(다시 도전·처음 화면 전까지 멈춤) */}catch(e){fail(e);}try{if(here()&&adv>0&&!G(()=>modal,false)&&!G(()=>loading,false)&&(player.hp>0||mpHost()&&mpAlive().length>0)){if(choosing&&!S.over){choosing=false;choiceQ+=Math.max(1,pickRem);pickRem=0;S.forceChoice=true;stats.choiceRecovered=(stats.choiceRecovered||0)+1;}/* 카드를 고르지 않고 창이 닫혔으면(Esc 등) 다시 띄운다 */S.playT=(S.playT||0)+adv;step(adv);showChoice();}}catch(e){fail(e);}return r;};
+ const tickBase=tick;tick=function(dt){if(S?.guest){const r=tickBase.apply(this,arguments);try{guestFrame();}catch(e){fail(e);}return r;}try{snapCoreWalkers();}catch(e){fail(e);}const t0=G(()=>time,0);const r=tickBase.apply(this,arguments);try{if(mpHost()&&here()&&S.ready&&!S.over&&!G(()=>loading,false)&&!mpAlive().length){if(wingsDuel()&&G(()=>WG().duelLost()===true,false)){stats.duelLost=(stats.duelLost||0)+1;S.duelGraceWall=performance.now()+12000;/* R1430: 멀티 일기토에서 모두 쓰러지면 판을 끝내지 않고 본진으로 — 협동 부활(8초)이 일으켜 세울 때까지 기다린다 */}else if(!(wingsOn()&&performance.now()<(S.duelGraceWall||0))){stats.deaths++;over('hero');}}}catch(e){fail(e);}/* R1149: 멀티는 모두 쓰러져야 판이 끝난다 *//* 캠페인 연출(R317 궁전 장면·R368 배신 영상 등)은 modal/loading 없이 tick 을 일찍 돌려보내 엔진 시간을 멈춘다 — 생존 단계는 엔진이 실제로 흘린 시간만큼만 진행 */const adv=G(()=>time,0)-t0;try{if(here()&&S.over&&!S.leaving&&performance.now()>=(S.panelAfter||0)&&!G(()=>modal,false)&&!G(()=>loading,false)){stats.resultRecovered=(stats.resultRecovered||0)+1;resultPanel();}/* 결과 창을 Esc 로 닫았으면 다시 띄운다(다시 도전·처음 화면 전까지 멈춤) */}catch(e){fail(e);}try{if(here()&&adv>0&&!G(()=>modal,false)&&!G(()=>loading,false)&&(player.hp>0||mpHost()&&mpAlive().length>0)){if(choosing&&!S.over){choosing=false;choiceQ+=Math.max(1,pickRem);pickRem=0;S.forceChoice=true;stats.choiceRecovered=(stats.choiceRecovered||0)+1;}/* 카드를 고르지 않고 창이 닫혔으면(Esc 등) 다시 띄운다 */S.playT=(S.playT||0)+adv;step(adv);showChoice();}}catch(e){fail(e);}/* R3020: 탑에서 고르다 창이 닫혔으면 남은 만큼 되돌려 두고, 단추를 맞춘다 */try{if(adv>0&&inTower()&&!S.over&&!G(()=>modal,false)&&!G(()=>loading,false)&&player.hp>0&&!G(()=>window.__STORYWORLD_TOWER_FULL3D_R1487__.state().active,false)){if(choosing){choosing=false;choiceQ+=Math.max(1,pickRem);pickRem=0;S.forceChoice=false;}}pickButton();}catch(e){fail(e);}return r;};
  rawGainXP=gainXP;gainXP=function(v,...a){if(here()&&inKill){if(Number.isFinite(+v)&&+v>0&&inKill.e){gems.push({x:inKill.e.x+(Math.random()-.5)*.4,y:inKill.e.y+(Math.random()-.5)*.4,v:+v});
    if(gems.length>GEM_CAP){const a0=gems.shift(),b0=gems[0];b0.v+=a0.v;}}return;}return rawGainXP.call(this,v,...a);};
  const hitBaseR600=hitEnemy;hitEnemy=function(...a){if(!here())return hitBaseR600.apply(this,a);inHitR600++;try{return hitBaseR600.apply(this,a);}finally{inHitR600--;}};
@@ -659,7 +699,7 @@ try{const iv=setInterval(()=>{try{const m=document.getElementById('modal');if(!m
 // 창(강화 고르기·결과·메뉴)이 열려 있으면 자막을 감춘다(카드를 가리지 않게).
 try{const iv=setInterval(trackBtn,400);iv?.unref?.();}catch(_){}
 try{const iv=setInterval(()=>{try{document.body.classList.toggle('r600Modal',!!(S?.active&&G(()=>modal,false)));}catch(_){}},200);iv?.unref?.();}catch(_){}
-window.__STORYWORLD_SURVIVAL_R600__=Object.freeze({revision:REV,start,qaCredit:v=>{if(!S?.active)return false;credit(+v||0);return true;},qaGems:(n,x,y,r)=>{if(!S?.active)return false;n=Math.max(0,Math.min(GEM_CAP,Math.floor(+n)||0));r=Number.isFinite(+r)?+r:.2;for(let i=0;i<n;i++)gems.push({x:+x+(Math.random()-.5)*2*r,y:+y+(Math.random()-.5)*2*r,v:0});return gems.length;},qaPlayT:v=>{if(!S?.active)return false;S.playT=Math.max(0,+v||0);return true;},qaGo:i=>S?.active?go(i):false,qaBossIn:()=>S?.active?(bossIn()||null):null,/* R1439 검사: 몹 물결을 기다리지 않고 이 단계 보스를 바로 낸다 */qaCoreHp:v=>{if(!S?.active)return false;S.core.hp=Math.max(0,+v||0);S.core.hitAt=G(()=>time,0);if(S.core.hp<=0&&!S.over){stats.coreLost++;over('core');}return true;},/* 검사·스크린샷용: 코어 체력을 바로 정한다(0 이면 다음 단계에서 파괴) */stageIds:()=>S?[...S.ids]:[],active:()=>!!S?.active,here,
+window.__STORYWORLD_SURVIVAL_R600__=Object.freeze({revision:REV,start,qaCredit:v=>{if(!S?.active)return false;credit(+v||0);return true;},qaGems:(n,x,y,r)=>{if(!S?.active)return false;n=Math.max(0,Math.min(GEM_CAP,Math.floor(+n)||0));r=Number.isFinite(+r)?+r:.2;for(let i=0;i<n;i++)gems.push({x:+x+(Math.random()-.5)*2*r,y:+y+(Math.random()-.5)*2*r,v:0});return gems.length;},qaPlayT:v=>{if(!S?.active)return false;S.playT=Math.max(0,+v||0);return true;},qaGo:i=>S?.active?go(i):false,qaBossIn:()=>S?.active?(bossIn()||null):null,/* R1439 검사: 몹 물결을 기다리지 않고 이 단계 보스를 바로 낸다 */qaCoreHp:v=>{if(!S?.active)return false;S.core.hp=Math.max(0,+v||0);S.core.hitAt=G(()=>time,0);if(S.core.hp<=0&&!S.over){stats.coreLost++;over('core');}return true;},/* 검사·스크린샷용: 코어 체력을 바로 정한다(0 이면 다음 단계에서 파괴) */stageIds:()=>S?[...S.ids]:[],active:()=>!!S?.active,here,inRun,runLevel,towerXp,towerGrowth,towerTough,TOWER_TUNE,tuneAt,/* R3020 */
  /* R1430 본진 방어전 연결(survival-wings-r1430.js 가 부른다) */wings:Object.freeze({S:()=>S,on:wingsOn,show:wingsShow,multi:()=>mpHost(),alive:()=>mpHost()?mpAlive():[],handoff:()=>{const X=extOf(S.ids[S.i]);if(!(X&&X.finale)||!extHandoff())return false;S.phase='handoff';stats.handoffs=(stats.handoffs||0)+1;return true;},ext:()=>extOf(S.ids[S.i])||null,nativeBounds:id=>G(()=>(nativeEX||window.__STORYWORLD_EXPLORATION__).layout(id).bounds,null),nativeWalls:id=>G(()=>(nativeEX||window.__STORYWORLD_EXPLORATION__).layout(id).walls,null)/* R2760 */,go:(i,o)=>{goOpt=o||null;try{return go(i);}finally{goOpt=null;}},next:()=>{const n=advance(S.i,S.loop,S.ids.length);if(n.loop>S.loop)stats.loops++;S.loop=n.loop;return go(n.i);},spawn:(src,at,o)=>spawnAt(src,at,o),swarm,boss:wingBoss,roster:id=>roster(id),guard:(e,frac)=>guardBossHp(e,()=>G(()=>time,0),frac),scenes:(id,part)=>scenesOf(G(()=>regionById[id],null)||{},part),coreTick,gemTick,tokens:attackTokens,baseAtk,coreStats:()=>CS(),living,cap:()=>cap(G(()=>time,0)-S.stageAt,S.i,low(),S.diff),low,over,gemCount:()=>gems.length,creditGems:()=>{let v=0;for(const g of gems)v+=+g.v||0;gems=[];if(v>0)credit(v);return v;},narrate:(sc,o)=>narrPlay(sc,o),prefetch:prefetchNext,busy:()=>entering>0||choosing,prePass}),
  /* R1149 멀티플레이 연결(survival-coop-r1149.js 가 부른다) */coop:Object.freeze({startHost,guestEnter,guestReady,guestSync,guestMob,publicState,guestForce:()=>guestForce,pick:coopPick,guest:()=>!!S?.guest,multi:()=>!!S?.multi,forceChoice:()=>{if(!S?.active||S.guest||S.over||!(choiceQ>0))return false;S.forceChoice=true;showChoice();return choosing;},leave:()=>{if(S?.active&&S.multi)deactivate();}}),
  state:()=>S?{tainted,diff:S.diff,playT:S.playT,choiceIdx:S.choiceIdx,pickRem,narrMinEnd:S.narrMinEnd||0,ready:!!S.ready,startPos:S.startPos||null,i:S.i,loop:S.loop,id:S.ids[S.i],phase:S.phase,narrating:S.narrating,narrEndAt:S.narrEndAt,bossUp:S.bossUp,kills:S.kills,core:{...S.core,stats:CS()},choiceQ,gems:gems.length,over:S.over,ids:S.ids.length,lv:S.lv,hero:S.hero,secs:Math.round(((S.over&&S.overSecs)||(Date.now()-S.startWall)/1000))}:null,
