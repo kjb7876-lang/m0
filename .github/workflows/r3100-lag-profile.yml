@@ -16,7 +16,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        scn: ['story:dist06', 'survival:8', 'samong:sz115-P-2', 'samong:sz115-S03-3']
+        scn: ['survival:8', 'samong:sz115-P-2']
     runs-on: ubuntu-22.04
     timeout-minutes: 60
     steps:
@@ -59,13 +59,9 @@ jobs:
           python -m http.server 4399 --bind 127.0.0.1 --directory out > /tmp/http.log 2>&1 &
           python -m http.server 4398 --bind 127.0.0.1 --directory out-old > /tmp/http-old.log 2>&1 &
           sleep 2; NEW=http://127.0.0.1:4399/m0/ OLD=http://127.0.0.1:4398/m0/
-          AT=60,600,1500 timeout 900 node r96/qa/r3100/wraps.mjs 2>&1 | tee ev/wraps.txt
-          for k in 1 2; do
-            echo "== 앞 $k"; SW_URL=$OLD N=1500 STEP=300 timeout 900 node r96/qa/r3100/growth.mjs 2>&1 | tee -a ev/growth-old.txt
-            echo "== 뒤 $k"; SW_URL=$NEW N=1500 STEP=300 timeout 900 node r96/qa/r3100/growth.mjs 2>&1 | tee -a ev/growth-new.txt
-          done
-          node r96/qa/r3100/table.mjs ev/growth-old.txt ev/growth-new.txt
-          pip install -q pillow; for w in OLD NEW; do echo "== 사진 $w"; SW_URL=${!w} OUT="$PWD/ev/$w" timeout 600 node r96/qa/r3100/shots.mjs; done; python r96/qa/r3100/diff.py ev/OLD ev/NEW
+          for k in 1 2; do for w in OLD NEW; do echo "== $w $k"; SW_URL=${!w} timeout 600 node r96/qa/r3100/heroes.mjs; done; done 2>&1 | tee ev/heroes.txt
+          SW_URL=$NEW WARM=900 N=60 PROF="$PWD/ev" timeout 900 node r96/qa/r1700/bench.mjs 2>&1 | cut -c1-300
+          for f in ev/*.cpuprofile; do node r96/qa/r3100/profsum.mjs "$f" 180 0.6; done
       - name: Keep evidence
         if: always()
         uses: actions/upload-artifact@v4
