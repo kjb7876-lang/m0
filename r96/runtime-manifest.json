@@ -35774,8 +35774,8 @@
     },
     {
       "path": "assets/r1600/gunner-3d.glb",
-      "bytes": 1332472,
-      "sha256": "6ea70ba1ba20d1a120eccc93e4ec48516806211f6fc79eae3cbea21d8cf9cfb8"
+      "bytes": 1333620,
+      "sha256": "d9cd39d44c6eb2e8062cd3c8d7aea25d9b1fc4c20f87985db315ab3dced30d85"
     },
     {
       "path": "assets/r1600/gunner-flash.webp",
@@ -100609,7 +100609,7 @@
     }
   ],
   "fileCount": 20121,
-  "totalBytes": 2831285540,
+  "totalBytes": 2831286688,
   "webHTMLSha256": "9d8568ddeb5a4919ecb87f232ba49d75f9fbe91050ab33b6ea43d2d4ad8cec01",
   "largest": [
     {
