@@ -16,9 +16,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        scn: ['story:dist00', 'survival:20', 'samong:sz115-P-2', 'samong:sz115-S03-3']
+        scn: ['story:dist06', 'survival:8', 'samong:sz115-P-2', 'samong:sz115-S03-3']
     runs-on: ubuntu-22.04
-    timeout-minutes: 45
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v6
         with:
@@ -50,8 +50,12 @@ jobs:
           [ -e out/m0 ] || ln -s "$PWD/r96/hospital-three-pc/site" out/m0
           python -m http.server 4399 --bind 127.0.0.1 --directory out > /tmp/http.log 2>&1 &
           sleep 2
-          N=150 timeout 1500 node r96/qa/r3100/counts.mjs 2>&1 | tee ev/counts.txt
-          N=1200 timeout 1500 node r96/qa/r3100/growth.mjs 2>&1 | tee ev/growth.txt
+          AT=60,600,1500 timeout 900 node r96/qa/r3100/wraps.mjs 2>&1 | tee ev/wraps.txt
+          OLD="attack-over-hurt-r1246.js=r96/qa/r3100/before/attack-over-hurt-r1246.js,hero-attack-tone-r1306.js=r96/qa/r3100/before/hero-attack-tone-r1306.js"
+          for k in 1 2; do
+            echo "== 앞 $k"; SWAP="$OLD" N=1500 STEP=300 timeout 900 node r96/qa/r3100/growth.mjs 2>&1 | tee -a ev/growth-old.txt
+            echo "== 뒤 $k"; N=1500 STEP=300 timeout 900 node r96/qa/r3100/growth.mjs 2>&1 | tee -a ev/growth-new.txt
+          done
       - name: Keep evidence
         if: always()
         uses: actions/upload-artifact@v4

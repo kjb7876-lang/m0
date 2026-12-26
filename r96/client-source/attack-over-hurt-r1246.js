@@ -24,6 +24,8 @@ function install(){try{if(typeof drawHero!=='function'||drawHero.__r1246)return 
    try{return base.apply(this,a);}finally{if(saved!==null&&p.hurtAnim===0)p.hurtAnim=saved;}};
   /* 다른 감싸기의 표식(__r1244 처럼 /^_*r\d+/)을 옮겨 단다 — 표식을 보고 다시 감싸는 모듈이 끝없이 겹치지 않게 */
   for(const k of Object.keys(base))if(/^_*r\d+/i.test(k))G(()=>{w[k]=base[k];});
+  /* R3100: R1306 의 표식은 글자가 아니라 기호라서 위 줄에 안 걸렸다 → 따로 옮긴다(안 옮기면 R1306 과 1~2초마다 번갈아 겹친다) */
+  const tone=Symbol.for('storyworld.r1306.drawHero');if(base[tone])w[tone]=true;
   w.__r1246=true;drawHero=w;stats.wraps++;return true;}catch(e){fail(e);return false;}}
 // 모든 스크립트가 drawHero 를 감싼 뒤(load) 맨 바깥에 선다. 그 뒤 표식 없이 새로 감싼 모듈이 있으면 다시 바깥으로(최대 20번).
 if(G(()=>document.readyState==='complete',false))install();else G(()=>window.addEventListener('load',install));

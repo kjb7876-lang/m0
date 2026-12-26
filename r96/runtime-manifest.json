@@ -96619,8 +96619,8 @@
     },
     {
       "path": "attack-over-hurt-r1246.js",
-      "bytes": 3528,
-      "sha256": "a19026fbd8fd85a89b91b1789c5bbe2630d2937a32d71b09b0ca69a467d8897d"
+      "bytes": 3781,
+      "sha256": "c1d80e115528435d20b088b48c814c521f88787c1fd43c03749d13d2677f46c2"
     },
     {
       "path": "audio-r108.js",
@@ -98389,8 +98389,8 @@
     },
     {
       "path": "hero-attack-tone-r1306.js",
-      "bytes": 4702,
-      "sha256": "374b0aa53b7ef66ebf4aecb05c43317bc8dbaa8836ef9637b64ada2b00a5a376"
+      "bytes": 5024,
+      "sha256": "87dedb61d87c120f5038f93dcde40e3f83d77dcc8e7bcdbedd4b9a64242bf93c"
     },
     {
       "path": "hero-blink-r2573.js",
@@ -101279,7 +101279,7 @@
     }
   ],
   "fileCount": 20255,
-  "totalBytes": 2843592699,
+  "totalBytes": 2843593274,
   "webHTMLSha256": "6fc99cdd586160ac5488688395e4d83f6df4e606732449f72fff2c16f64f3f3e",
   "largest": [
     {

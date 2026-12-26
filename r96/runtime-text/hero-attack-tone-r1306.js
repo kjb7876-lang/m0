@@ -25,6 +25,8 @@ function after(rec,st){const p=typeof player==='object'?player:null;if(!p||!rec|
 const MARK=Symbol.for('storyworld.r1306.drawHero');
 function install(){try{if(typeof drawHero!=='function'||drawHero[MARK])return;const base=drawHero;
  const w=function(...a){const rec=typeof ctx==='object'?ctx:null,st=Array.isArray(rec?.commands)?rec.commands.length:0;const r=base.apply(this,a);try{after(rec,st);}catch(e){fail(e);}return r;};
+ /* R3100: 안쪽 감싸기의 표식을 이어받는다. 비워 두면 R1246·R1302·R1374 가 '밀려났다'고 읽고 다시 감싸고, 그러면 여기서도 2초마다 또 감싸서 놀수록 겹이 쌓였다(20초에 약 50겹) */
+ for(const k of Object.keys(base))if(/^_*r\d+/i.test(k))try{w[k]=base[k];}catch(_){}
  w[MARK]=true;drawHero=w;stats.wraps++;}catch(e){fail(e);}}
 // 미리 받기: 라우렌·헌터일 때 파생본을 미리 요청(첫 공격부터 새 색)
 function warm(){try{const h=typeof player==='object'?player?.hero:null;if(!prefs.on||!h)return;for(const [s,hh] of Object.entries(MAP))if(hh===h)img(to(s));}catch(e){fail(e);}}
