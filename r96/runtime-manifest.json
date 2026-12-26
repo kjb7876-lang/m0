@@ -6238,21 +6238,6 @@
       "sha256": "4a5291fac8019ed56f8a33e97808dc9c87c17290bac87359515d5f3b00522d00"
     },
     {
-      "path": "assets/mob3d/r2805-blindfold-cultist.glb",
-      "bytes": 308032,
-      "sha256": "fb3c8c2c078210e5b9114da0752d5f99486f66c66458853315bbc0ca66ea051e"
-    },
-    {
-      "path": "assets/mob3d/r2805-ending-splice.glb",
-      "bytes": 249584,
-      "sha256": "0970443f6ee20bc265d5aed5ca938c680558d5b83b4f02020be96a5db2a738c2"
-    },
-    {
-      "path": "assets/mob3d/r2805-fallen-sentinel.glb",
-      "bytes": 393648,
-      "sha256": "327508dd9b67e979c51871dfe2af2c2cf29eb4b997b9af762b35e8daa78bb9ac"
-    },
-    {
       "path": "assets/mob3d/r2805-first-order-drill-knight.glb",
       "bytes": 373904,
       "sha256": "d5416b618f8777525f867cec8d09522b1a6cdf1c8f527bff9c927eae1c706b1f"
@@ -6263,59 +6248,14 @@
       "sha256": "c86d981f79a9b49b9be0c3b46f44f254f5e7983b7c84e8636cd3e2bec8181220"
     },
     {
-      "path": "assets/mob3d/r2805-mechanized-prison-knight.glb",
-      "bytes": 419868,
-      "sha256": "2e739ed14716d879340f45ba10ec171ddd098574527d875c49f5b6f4820933a8"
-    },
-    {
-      "path": "assets/mob3d/r2805-murder04-vacancy-mark-remnant.glb",
-      "bytes": 391888,
-      "sha256": "e529a967e59bb8676cf78b49e8d6b9eccdd812810fa6da271a34ea3eb7c7fbd6"
-    },
-    {
-      "path": "assets/mob3d/r2805-patched-rag-golem.glb",
-      "bytes": 348452,
-      "sha256": "f136466cfaee37f661c4b715a56b1084cdadf1721cce3470c0219f34154cc264"
-    },
-    {
-      "path": "assets/mob3d/r2805-rule-keeping-mannequin.glb",
-      "bytes": 251140,
-      "sha256": "3104c51458ed3d14831bad45acc8b75e5480cd081ff1c978978fc9858acb76be"
-    },
-    {
       "path": "assets/mob3d/r2805-stitched-herald.glb",
       "bytes": 354052,
       "sha256": "0795cee29d4c51ccddc2e6b27f846e029d61fcb828074813dde9a6b80e1cef3e"
     },
     {
-      "path": "assets/mob3d/r2805-wall-clockhand-wreck.glb",
-      "bytes": 463320,
-      "sha256": "ab0cc006958f143bc53f7fc75826b06ff5405edb47d6136a66a39c91e13cb96e"
-    },
-    {
-      "path": "assets/mob3d/r2807-faceless-student.glb",
-      "bytes": 355712,
-      "sha256": "376547779decd7f398ea414633e2813574d95e92ea8a266141daaecfdeac18e2"
-    },
-    {
-      "path": "assets/mob3d/r2807-kair03-timecore-order-wave-1.glb",
-      "bytes": 653052,
-      "sha256": "21e93d0df6671ba200864086b6987b615df79a3a96b0d3c259f0beb16f486a40"
-    },
-    {
       "path": "assets/mob3d/r2807-kair05-time-gatekeeper-07.glb",
       "bytes": 625920,
       "sha256": "859f4c65100137f6eecc9a470d1203b00ad50ae8e36088137b8eaf36050cc8b1"
-    },
-    {
-      "path": "assets/mob3d/r2807-red-correction-mark.glb",
-      "bytes": 407780,
-      "sha256": "2a00020c59e2bcb61067cc0218598536ffe38e22fa11e5b2fdcd798fed713bdf"
-    },
-    {
-      "path": "assets/mob3d/r2807-torn-photo-wraith.glb",
-      "bytes": 400884,
-      "sha256": "5bbb5ed224748cd795b8c48d7bc9549e8755679f59e7d6d897a6c6e95eaae12d"
     },
     {
       "path": "assets/murder/hotel_clerk.png",
@@ -101194,8 +101134,8 @@
     },
     {
       "path": "mob-3d-hf-r1410.js",
-      "bytes": 123789,
-      "sha256": "64c37024cbe432e5f26ad4c2b9fb5d1d38b3826e1bc46636280e00295c4051fe"
+      "bytes": 123115,
+      "sha256": "c4fffa6786b3ab54adc02c9f96ef4e4749d43bde7e33002a02b8152de2f12d8f"
     },
     {
       "path": "mob-3d-hq-r1339.js",
@@ -101219,8 +101159,8 @@
     },
     {
       "path": "mob-3d-r1317.js",
-      "bytes": 34316,
-      "sha256": "557b484583330be8444b72170a62f92dba1f2db06b9d7cc25f0d9bf4fd353731"
+      "bytes": 34296,
+      "sha256": "9495a0c16d0ce2e1e7ac2ee34ffe48fe34477a353c7c31f7f3b51c5b4ffb244a"
     },
     {
       "path": "mob-3d-r1322.js",
@@ -101549,8 +101489,8 @@
     },
     {
       "path": "mob3d-master-r1396.js",
-      "bytes": 39068,
-      "sha256": "d6820978bbaa3eb4c9baaf7e3e9026c9fcd13719d0537bbdc74d1253d92b9a47"
+      "bytes": 38992,
+      "sha256": "4e9c36b5e6324cd61405ae2d60d6243b80385c8f071bb8122ebd0d31721316d5"
     },
     {
       "path": "mobile-bonus-r286.js",
@@ -103343,8 +103283,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 20668,
-  "totalBytes": 2925608606,
+  "fileCount": 20656,
+  "totalBytes": 2920964476,
   "webHTMLSha256": "3f1f5a7f3e2254a9179db82bda74e5427efb8cf2928087843dc9d1dbe1c17c2b",
   "largest": [
     {
