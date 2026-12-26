@@ -5898,6 +5898,31 @@
       "sha256": "89d2c35dfd87bbac6db74123e403fff7e6a8b95f4879c50aeafae2aca333d0f1"
     },
     {
+      "path": "assets/mob3d/r2788-last304-meadow-slime.glb",
+      "bytes": 323960,
+      "sha256": "87f533141312bf3d821cdbafe5ebdc43e14efeb2cb44666fc299d6cf2fa9c13a"
+    },
+    {
+      "path": "assets/mob3d/r2788-last304-meadow-wolf.glb",
+      "bytes": 493832,
+      "sha256": "e0e238448f8deb7851fcd4aa6763c722d7e35340de66d82927a9c0f67f1a7b8e"
+    },
+    {
+      "path": "assets/mob3d/r2788-last304-rose-dew-slime.glb",
+      "bytes": 258520,
+      "sha256": "207500dad260fb6fd18aaf9f971e4bd0d747b73d72510389a56437df2affeca3"
+    },
+    {
+      "path": "assets/mob3d/r2788-last305-flute-goblin.glb",
+      "bytes": 579192,
+      "sha256": "04b8723fc9b8167f3d7c5e6e0c4bea8bd20ff94f4652a16797349919d24351bb"
+    },
+    {
+      "path": "assets/mob3d/r2788-last305-forest-goblin.glb",
+      "bytes": 726232,
+      "sha256": "5a21d1aaa7801f19521674b3c1e681f224d3c98eabc3bb2e3613b5ecc5a11d82"
+    },
+    {
       "path": "assets/murder/hotel_clerk.png",
       "bytes": 379123,
       "sha256": "e2d0f504bef1ddddbd61e9dcaf1c5b9705fd41eb2dd393e0ed23e61d096532fb"
@@ -99119,8 +99144,8 @@
     },
     {
       "path": "mob-3d-hf-r1410.js",
-      "bytes": 116070,
-      "sha256": "32ab9d9bdc9c45c300ae1e125ee3950a540f34d14288e5ef77f2d8954df3f3de"
+      "bytes": 117044,
+      "sha256": "256603f39d52ffe1b480039e882578346a5aee18b2a905ee07779a91273488f5"
     },
     {
       "path": "mob-3d-hq-r1339.js",
@@ -99149,8 +99174,8 @@
     },
     {
       "path": "mob-3d-r1322.js",
-      "bytes": 36587,
-      "sha256": "0f0e88bb41b4e1b33af4cafd89978b1ca23d9115cd3071fe2a3f7f8d6b583c64"
+      "bytes": 36613,
+      "sha256": "a7417dda1f762fd515260d7b91cfbc2f1fdd69fb5dc046284eb5d404c6ef7c7d"
     },
     {
       "path": "mob-3d-r1322c.js",
@@ -99474,8 +99499,8 @@
     },
     {
       "path": "mob3d-master-r1396.js",
-      "bytes": 36513,
-      "sha256": "4e88aec8803195f1e3d6872c917f529578cc9868c1ab5311b6a1ab2653f6b0c2"
+      "bytes": 36890,
+      "sha256": "b9d5441b58f448c41b00aedac51e43f0bb3a37aff03ce1bc8d8bbe22c5e150e6"
     },
     {
       "path": "mobile-bonus-r286.js",
@@ -101248,8 +101273,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 20249,
-  "totalBytes": 2850150177,
+  "fileCount": 20254,
+  "totalBytes": 2852533290,
   "webHTMLSha256": "4f14bcc37401a6809c85847fbe46735153a3d77cffbadb6ac9feab90f4ce5e57",
   "largest": [
     {
