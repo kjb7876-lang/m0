@@ -47473,6 +47473,26 @@
       "sha256": "70f2fb1ba0d5038cf591072f3a7f9d4eb64937e164fd347019f81d7cd6be9515"
     },
     {
+      "path": "assets/r2959/last301.webp",
+      "bytes": 176406,
+      "sha256": "435e482dd3cb92928a956ce9f4e46134b9b7289aa632c902cb0d24a1721886c8"
+    },
+    {
+      "path": "assets/r2959/last302.webp",
+      "bytes": 130676,
+      "sha256": "07883b1e952cf958cc716dfd1e80b7c3665aa3f853c9239a27c44e434d7fd309"
+    },
+    {
+      "path": "assets/r2959/last303.webp",
+      "bytes": 154534,
+      "sha256": "e29a508e3e7c61e2a81a66536e174b5091d70f2eaf56bf22cb014fd8c6d0566d"
+    },
+    {
+      "path": "assets/r2959/last305.webp",
+      "bytes": 207938,
+      "sha256": "daea56a9b9f4037f9fb47e7f1bb8d82eaafc82c42e12c2c9fba24c81426adafe"
+    },
+    {
       "path": "assets/r299/arch.webp",
       "bytes": 42342,
       "sha256": "21c45295331c035f9c1cf3cf83fd7f9391b08dc030750558b78aebb31996aca2"
@@ -97123,6 +97143,11 @@
       "sha256": "266dd14abe5cc319f74e40bce1a71bd391f4942296fa2e7a9ca6a9f79026a89b"
     },
     {
+      "path": "boss-scenes-r2959.js",
+      "bytes": 30863,
+      "sha256": "3259cdc4b84617ee59428e83345a9373b3735d5509431539cfcf4a95e5a7a9d2"
+    },
+    {
       "path": "boss-signature-r1642.js",
       "bytes": 8288,
       "sha256": "46ce2d6106afde1ee852fe3d0acab6cf4a863652d594deeed0b892e866568ba3"
@@ -99049,8 +99074,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 6622990,
-      "sha256": "217c35bbe15bf91939c469195e8f60e28d7ae650204b7d881fe2583c64269b25"
+      "bytes": 6623037,
+      "sha256": "d908a42579aad9d6ba246491ca957f9db8a4a39c7eff6f77e39210c511867aa2"
     },
     {
       "path": "ink-chars-r1090.js",
@@ -101463,9 +101488,9 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 20292,
-  "totalBytes": 2847535926,
-  "webHTMLSha256": "217c35bbe15bf91939c469195e8f60e28d7ae650204b7d881fe2583c64269b25",
+  "fileCount": 20297,
+  "totalBytes": 2848236390,
+  "webHTMLSha256": "d908a42579aad9d6ba246491ca957f9db8a4a39c7eff6f77e39210c511867aa2",
   "largest": [
     {
       "path": "index.html",

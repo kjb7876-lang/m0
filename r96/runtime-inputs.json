@@ -19502,7 +19502,12 @@
     "assets/r2958/u206.webp",
     "boss-scene-attacks-r3050.js",
     "boss-scene-attacks-r3051.js",
-    "boss-scene-attacks-r3052.js"
+    "boss-scene-attacks-r3052.js",
+    "boss-scenes-r2959.js",
+    "assets/r2959/last305.webp",
+    "assets/r2959/last301.webp",
+    "assets/r2959/last302.webp",
+    "assets/r2959/last303.webp"
   ],
   "mediaPaths": [
     "assets/final42-r88/effects/081/atlas.png",
@@ -20577,5 +20582,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "7a9d2e4d80f6db72f62608f251b8dd40513e77a0d7cee4ffba51344c9e3ed7ca"
+  "runtimeManifestSHA256": "29792f64835aa0c4e9f7071ed0d71c6c6daad122be32358948acf8bec9c02bf0"
 }
