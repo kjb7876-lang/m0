@@ -68,8 +68,8 @@ function assign(st,t){const h=hero(),P=pressOf(st,t);if(!h||P.spell){for(const e
  for(const x of L){const[,s]=x,hit=t-s.hurtAt<.12;if(s.role!=='wait'||s.open>t||!(hit||s.near&&t-s.near>=CLOSE_FOR))continue;
   if(on.length>=max){const o=on.filter(y=>!y[0].attack&&!(y[0].rangedWindup>0)&&y[1].hurtAt<s.hurtAt-.5&&(hit||!(y[1].near&&t-y[1].near>=CLOSE_FOR))).sort((a,b)=>a[1].since-b[1].since)[0];if(o){drop(o[1],t);on.splice(on.indexOf(o),1);}else if(!hit||on.length>max)continue;}
   lead(s,t);s.eyed=eyed(x[0]);on.push(x);stats.provoked++;}
- /* R2680: 영웅이 둘러선 적 곁으로 스쳐 들어왔는데 나선 적이 뒤에 처져 있으면, 곁의 적이 그 자리에서 차례를 넘겨받는다. 근접 몹이 쏘지도 순간이동하지도 않게 되어, 뒤쫓는 적만 차례를 쥐고 있으면 달리는 영웅에게 아무도 손을 쓰지 못했다. 나서는 수는 그대로다 */
- for(const x of L.filter(x=>x[1].role==='wait'&&x[2]<PASS&&!(x[1].open>t)&&!(x[0].hitTimer>0)&&t-x[1].last>.5).sort((a,b)=>a[2]-b[2])){
+ /* R2680: 영웅이 둘러선 적 곁으로 스쳐 들어왔는데 나선 적이 뒤에 처져 있으면, 곁의 적이 그 자리에서 차례를 넘겨받는다. 근접 몹이 쏘지도 순간이동하지도 않게 되어, 뒤쫓는 적만 차례를 쥐고 있으면 달리는 영웅에게 아무도 손을 쓰지 못했다. 나서는 수는 그대로다. 영웅이 달리는 동안과 멎은 뒤 1.6초까지만: 선 채로 마주한 싸움의 차례와 걸음은 바꾸지 않는다 */
+ if(running())st.ranAt=t;if(t-(st.ranAt??-9)<1.6)for(const x of L.filter(x=>x[1].role==='wait'&&x[2]<PASS&&!(x[1].open>t)&&!(x[0].hitTimer>0)&&t-x[1].last>.5).sort((a,b)=>a[2]-b[2])){
   if(on.length>=max){const o=on.filter(y=>!y[0].attack&&!(y[0].rangedWindup>0)&&y[2]>x[2]+1&&y[2]>PASS).sort((a,b)=>b[2]-a[2])[0];if(!o)break;drop(o[1],t);on.splice(on.indexOf(o),1);stats.swaps++;}
   lead(x[1],t);x[1].eyed=eyed(x[0]);on.push(x);stats.passed++;}
  /* 다음 차례: 오래 쉰 적, 가까운 적 */
