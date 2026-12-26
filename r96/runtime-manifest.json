@@ -46698,6 +46698,36 @@
       "sha256": "469fa9917d262b47929940f1868ffbf9d573512b53ac61993de0bf83921e1f0d"
     },
     {
+      "path": "assets/r2950/ember-gash.webp",
+      "bytes": 142142,
+      "sha256": "b7df3f0064b66e3e1cebf29209ef1953dd390db8aa2eac33f0bd4957f654f8fd"
+    },
+    {
+      "path": "assets/r2950/flesh-gash.webp",
+      "bytes": 86440,
+      "sha256": "0a93fb87106bd61c79ed82dfdcbe3065587a601139c90dbce5878ae55c870220"
+    },
+    {
+      "path": "assets/r2950/glass-gash.webp",
+      "bytes": 153600,
+      "sha256": "ff55adc2d729458e88ae988ec7ae5a574901f8312fc2d471961f156262c969ad"
+    },
+    {
+      "path": "assets/r2950/metal-gash.webp",
+      "bytes": 129408,
+      "sha256": "e41d95bc4c991c37b7ddc58bde9474d3e96d5e2321c73598324cd1e725f11444"
+    },
+    {
+      "path": "assets/r2950/shade-gash.webp",
+      "bytes": 114932,
+      "sha256": "7cde7fcb1ac335cee41db7a5c8edaf45f8d2416f82e1534ac25666d96123d5ea"
+    },
+    {
+      "path": "assets/r2950/stone-gash.webp",
+      "bytes": 131636,
+      "sha256": "fe252a79a9511f21fdba4d86128cc7a70dce791f308e28da7c5e36c3e5c9d150"
+    },
+    {
       "path": "assets/r299/arch.webp",
       "bytes": 42342,
       "sha256": "21c45295331c035f9c1cf3cf83fd7f9391b08dc030750558b78aebb31996aca2"
@@ -96258,6 +96288,11 @@
       "sha256": "fccca8513af4426bd8b126f638355868c928838be3fe63bab1d1f48e797b8278"
     },
     {
+      "path": "boss-impact-r2950.js",
+      "bytes": 17194,
+      "sha256": "696969ae03e110b6ea79bec856c34c95c77450e2a005864317bbd2d3884d43b9"
+    },
+    {
       "path": "boss-life-r1484.js",
       "bytes": 4876,
       "sha256": "d366932eaa50dc914a96d974333570d5c034d3fd5c5ad1836576772cdf57022b"
@@ -98204,8 +98239,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 6621880,
-      "sha256": "65fafac04dffd930688615cc1ad4836318930753ca428ec75e73cb2eb8799ed4"
+      "bytes": 6621927,
+      "sha256": "46917aa4f778f95db6a647dfad5134efdd1f16428227c5874d7adde7b0a21a5b"
     },
     {
       "path": "ink-chars-r1090.js",
@@ -100588,9 +100623,9 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 20117,
-  "totalBytes": 2831206113,
-  "webHTMLSha256": "65fafac04dffd930688615cc1ad4836318930753ca428ec75e73cb2eb8799ed4",
+  "fileCount": 20124,
+  "totalBytes": 2831981512,
+  "webHTMLSha256": "46917aa4f778f95db6a647dfad5134efdd1f16428227c5874d7adde7b0a21a5b",
   "largest": [
     {
       "path": "index.html",
