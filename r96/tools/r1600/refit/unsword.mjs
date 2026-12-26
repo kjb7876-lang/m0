@@ -1,0 +1,7 @@
+// the slayer's sword out of the shipped GLB as plain arrays and pictures (raw/swd.*), for slayer.py
+import fs from 'node:fs';const M='/tmp/w/npm/node_modules/meshoptimizer/';const {MeshoptDecoder:D}=await import(M+'meshopt_decoder.module.js');await D.ready;
+const b=fs.readFileSync(process.argv[2]),n=b.readUInt32LE(12),j=JSON.parse(b.slice(20,20+n)),bin=b.slice(28+n),p=j.meshes[1].primitives[0],A=j.accessors;
+const view=i=>{const v=j.bufferViews[i],m=v.extensions?.EXT_meshopt_compression;if(!m)return bin.slice(v.byteOffset||0,(v.byteOffset||0)+v.byteLength);const r=new Uint8Array(m.count*m.byteStride);D.decodeGltfBuffer(r,m.count,m.byteStride,bin.slice(m.byteOffset||0,(m.byteOffset||0)+m.byteLength),m.mode,m.filter);return r;};
+const O='/tmp/w/r30/raw/swd';fs.writeFileSync(O+'.vtx',view(A[p.attributes.POSITION].bufferView));fs.writeFileSync(O+'.idx',view(A[p.indices].bufferView));const at=k=>A[p.attributes[k]].byteOffset||0;
+fs.writeFileSync(O+'.json',JSON.stringify({st:j.bufferViews[A[p.attributes.POSITION].bufferView].byteStride,off:[at('POSITION'),at('NORMAL'),at('TEXCOORD_0')],ct:[A[p.attributes.NORMAL].componentType,A[p.attributes.TEXCOORD_0].componentType,A[p.indices].componentType],scale:j.nodes.find(q=>q.mesh===1).scale}));
+const bv=k=>view(j.images[j.textures[k].extensions.EXT_texture_webp.source].bufferView);fs.writeFileSync(O+'-map.webp',bv(4));fs.writeFileSync(O+'-emi.webp',bv(5));fs.writeFileSync(O+'-orm.webp',bv(3));console.log(fs.readFileSync(O+'.json','utf8'));

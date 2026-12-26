@@ -43,6 +43,36 @@ k_=np.flatnonzero(k);d=np.full(len(k_),9.)
 for a_,sz in((0,1.15),(45,1),(-45,1),(90,1),(-90,1),(142,.72),(-142,.72)):da=(aa-a_+180)%360-180;d=np.minimum(d,(np.abs(np.radians(da)*rr)/.0095+np.abs(rr-.2065)/.021)/sz)
 g_=ss(1.0,.90,d);rm=ss(1.42,1.30,d)-g_;o[k_]=mix(o[k_],GO*1.1,np.clip(rm,0,1));o[k_]=mix(o[k_],np.array([.30,.82,1.])*(1.1-.45*d.clip(0,1))[:,None],g_);em[k_]+=np.array([.10,.62,.85])*(g_*(1.15-.55*d.clip(0,1)))[:,None]
 tip=ss(.225,.262,rr);o[k_]=mix(o[k_],o[k_]*1.9+np.array([.05,.07,.10]),tip)
+# ---- R2913: her front at the size of the game (one texel of the screen = 1 cm): the face sank into brown hair and the legs were one olive mass ---------
+def put(t,c):
+    global o
+    c=np.asarray(c,float);o=mix(o,c if c.ndim==2 else np.tile(c,(len(P),1)),np.clip(t,0,1))
+rel=lambda k,p=.6:np.where(k,lum(o)/np.median(lum(o[k])),1.)**p
+hd=pt==HEAD;c0=s.C[s.m];skin=hd&(c0[:,0]-c0[:,2]>.075)&(lum(c0)>.20)&(z>-.01)&(y<1.475);hair=(hd&~skin&~((lum(c0)>.42)&(z>.03)))|(pt==TAIL)
+face=hd&(np.hypot(x/.062,(y-1.418)/.062)<1.)&(z>.02)
+# hair: ink with a violet sheen, no longer the brown of a face in shadow; the strands keep their light
+l=lum(o);q=ss(.10,.30,l+.012*n2);put(hair*1.*(1-.0*q),(np.array([.050,.043,.060])[None]*(1-q[:,None])+np.array([.225,.200,.285])[None]*q[:,None])*np.clip(rel(hair,.5),.6,1.5)[:,None])
+# skin: paler and lit from the front, the shade the fringe threw over it is taken back
+k=skin&(y>1.33);t_=np.clip(l/.62,.25,1.25);tone=o/np.maximum(l,.05)[:,None]*(.835*t_**.74)[:,None]*np.array([1.01,.995,.985]);put(k*ss(.16,.36,l)*.95,np.clip(tone,0,1))
+# legs: axis of each leg, angle round it (0 = front)
+bd=pt==BODY;ay=np.linspace(0,.95,39);K=bd&(x>.01);ax_=np.array([np.median(x[K&(np.abs(y-v)<.02)]) if v<.86 else .082 for v in ay]);az_=np.array([(np.percentile(z[K&(np.abs(y-v)<.02)],3)+np.percentile(z[K&(np.abs(y-v)<.02)],97))/2 for v in ay]);cx,cz=np.interp(y,ay,ax_),np.interp(y,ay,az_)
+leg=bd&(y<.93);an=np.degrees(np.arctan2(ax-cx,z-cz));front=np.exp(-((an-8)/50.)**2);fold=noise3(P*[1,.28,1]+[0,3,0],46.,31);fine=noise3(P,130.,32)
+# trousers: blue charcoal, the plane that looks at the camera is a full step lighter, long folds
+k=leg&(y>.545);b_=np.array([.088,.094,.116])[None]*(.50+1.15*front)[:,None]*np.clip(rel(k,.55),.6,1.55)[:,None]*(1+.08*fine)[:,None];put(k*ss(.93,.88,y),b_)
+put(k*ss(.5,1.4,fold)*(.25+.75*front)*.50*ss(.90,.86,y),[.225,.245,.300]);put(k*ss(-.6,-1.5,fold)*.5*ss(.90,.86,y),INK*.45)
+# strap round the thigh: brown leather, gold edge
+for yy in(.722,):q=np.abs(y-yy-.006*np.cos(np.radians(an)));k2=leg*ss(.0150,.0135,q);put(k2*(x<0),np.array([.150,.120,.115])[None]*(1+.8*front)[:,None]);put(leg*(x<0)*line(q-.0135,.0022),GO*.95)
+# knee and shin: steel plates. a broad lit plane down the middle, dark at the sides, so that every step reads
+kn=leg&(y<=.56)&(y>.13);pl=np.clip(rel(kn,.95),.35,2.4);sh_=np.exp(-((an-4)/30.)**2);st1=np.array([.072,.084,.116])*(1-sh_)[:,None]+np.array([.250,.290,.365])*sh_[:,None];put(kn*ss(.565,.555,y)*ss(.13,.15,y),st1*pl[:,None]*(1+.06*fine)[:,None])
+cap=leg*np.clip(1-ss(.030,.034,np.hypot((ax-cx-.004)*.95,(y-.512)*.92)),0,1)*(z>cz);put(cap,(np.array([.40,.44,.51])[None]*np.clip(rel(leg&(cap>.5),1.15),.28,1.9)[:,None]*(.62+.50*ss(.482,.540,y))[:,None]))
+vee=np.abs(y-(.437-.012+.30*np.abs(ax-cx)));put(leg*line(vee,.0052)*(np.abs(an)<78)*(z>cz),GO*1.05);put(leg*line(vee-.0105,.0030)*(np.abs(an)<78)*(z>cz)*(y<.47),INK*.5)
+# the light in the shin: long enough to be seen
+lx=np.abs(ax-cx-.004);g=leg*(z>cz)*ss(.0088,.0066,lx+.0035*ss(.372,.305,y))*ss(.300,.308,y)*ss(.412,.406,y);put(leg*(z>cz)*ss(.0135,.0110,lx)*ss(.292,.300,y)*ss(.420,.413,y),INK*.4);put(g,[.62,.95,1.]);em+=(np.array([.10,.66,.86])[None]*g[:,None])
+# boots: ink, a steel cap on the toe and a light down the instep, pale welt
+bt=leg&(y<=.14);put(bt*ss(.145,.13,y),np.array([.082,.090,.128])[None]*(.75+.6*front)[:,None]*np.clip(rel(bt,.6),.55,1.8)[:,None]);tz=ss(.095,.120,z-np.interp(.05,ay,az_)*0);put(bt*tz*ss(.028,.036,y),np.array([.250,.285,.350])[None]*np.clip(rel(bt,.4),.6,1.5)[:,None]);put(line(y-.026,.0026)*bt*.9,[.36,.38,.45]);put(bt*(y<.022),INK*.45)
+g=leg*(z>cz)*ss(1.,.75,np.abs(ax-cx)/.013+np.abs(y-.136)/.020);put(g,[.62,.95,1.]);em+=(np.array([.10,.62,.82])[None]*g[:,None])
+# suit: a step out of the black in the middle of the body; gloves: cool steel instead of grey
+k=bd&(y>=.93);put(k*(z>0)*ss(.10,.02,ax)*.55,o*np.array([1.30,1.42,1.62]));k=(pt==GL)|(pt==GR);put(k*.85,(np.array([.150,.165,.215])[None]*np.clip(rel(k,1.),.3,3.2)[:,None]))
 # ---- pieces -------------------------------------------------------------------------
 s.C[s.m]=o;s.E[s.m]=em;s.O[s.m]=rgh;s.grow(168);lace,ST,RB,SM=s.room(420,96),s.room(150,150),s.room(330,64),s.room(56,56)
 yt,yb=1.225,.935;half=lambda t:.030-.010*t

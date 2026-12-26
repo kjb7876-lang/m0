@@ -36209,8 +36209,8 @@
     },
     {
       "path": "assets/r1600/hunter-3d.glb",
-      "bytes": 1261868,
-      "sha256": "9828db27f2ced94da9618afc9390fed38f1221dcb0e0a13b4a40e775ddb5a8c9"
+      "bytes": 1263044,
+      "sha256": "9b6b19496daaa1c8c0ce426c7b7bb9109bd87b6cc285f8beea6c1d04687d64a9"
     },
     {
       "path": "assets/r1600/hunter-motion.bin",
@@ -36259,8 +36259,8 @@
     },
     {
       "path": "assets/r1600/seoha-3d.glb",
-      "bytes": 1271320,
-      "sha256": "8f744ccaaa7c8ed2b26b8e926e63e3ba8f2e1696f41d104a07d763e9af116802"
+      "bytes": 1291644,
+      "sha256": "d188e3c152c73a5cba2377de486ef8d3c55b8b948e2635c5973269387b42260d"
     },
     {
       "path": "assets/r1600/seoha-motion.bin",
@@ -36269,8 +36269,8 @@
     },
     {
       "path": "assets/r1600/slayer-3d.glb",
-      "bytes": 1532464,
-      "sha256": "05958644bcf1dca12599b6acce131f515449c88d5423121416a2446b8e2cf3c6"
+      "bytes": 1440968,
+      "sha256": "73ddd38367b534e4232da33e2999d11fc95e5659ede7c3ef0d4010781a0d2ab1"
     },
     {
       "path": "assets/r1600/slayer-motion.bin",
@@ -47139,8 +47139,8 @@
     },
     {
       "path": "assets/r2740/hunter-lod.bin",
-      "bytes": 48040,
-      "sha256": "65a2cfee66778fce61efe2f8de4ec477c958e62e05d5e599b6a2c21b35cfca70"
+      "bytes": 48044,
+      "sha256": "f47f0daf1f06f7b15d818659391ec479395235b53caf85ca7161c42b3e50b103"
     },
     {
       "path": "assets/r2740/hwando-lod.bin",
@@ -47169,13 +47169,13 @@
     },
     {
       "path": "assets/r2740/seoha-lod.bin",
-      "bytes": 40524,
-      "sha256": "fb569b67f8ece333fb20d2db60690f105b1cb22ed1a76675f60743a35de4b93f"
+      "bytes": 40168,
+      "sha256": "9574467d6708a32d3408bd92906f384314b9dbe4d18d14e8a31a5db6fbe2ca0e"
     },
     {
       "path": "assets/r2740/slayer-lod.bin",
-      "bytes": 58500,
-      "sha256": "4ce5a059b2771386768703f646c0db61e80f282eda4daf8fe017933392871371"
+      "bytes": 58524,
+      "sha256": "21634051bba13d54ddbc86c735e3f4ae28db47f2eae8aec209b8df1a6a05d29b"
     },
     {
       "path": "assets/r275/mobs/ash-mason.webp",
@@ -100359,8 +100359,8 @@
     },
     {
       "path": "hero-look-r1600.js",
-      "bytes": 87187,
-      "sha256": "733a8fc7bc913f4395182303c1f1bcd6d2d88d0ec97893b5f993d398ff8c147d"
+      "bytes": 87386,
+      "sha256": "24d1ee8cc818181f07227f19fc732a46f388712707c9475df94124d3954eee8c"
     },
     {
       "path": "hero-motion-r1600.js",
@@ -100399,8 +100399,8 @@
     },
     {
       "path": "hero-rig-r1600.js",
-      "bytes": 153946,
-      "sha256": "bc90a443c0fd60a1943afd8cb90f9787c43598ba2bcbc641abd7872a92a946d5"
+      "bytes": 155461,
+      "sha256": "cd9f883d8a092efc46319291c739d07976dd5a58c687cae315303c63c2fdcdf6"
     },
     {
       "path": "hero-row-r1106.js",
@@ -100699,8 +100699,8 @@
     },
     {
       "path": "hwando-motion-r1581.js",
-      "bytes": 122796,
-      "sha256": "8c03ae8a062314b12313bd4b30dc61fb4199aaa8c6eebd2be12183a930c01e8c"
+      "bytes": 123810,
+      "sha256": "fef0f1690cb810f68d3a0ad6af100868d720270d837c303f3799227f1bf3d116"
     },
     {
       "path": "hwando-r242.js",
@@ -103169,7 +103169,7 @@
     }
   ],
   "fileCount": 20633,
-  "totalBytes": 2904986632,
+  "totalBytes": 2904919036,
   "webHTMLSha256": "68996e11090942ddc3e49eca734337ffef7c523923fba6e9921512a0b2a9314c",
   "largest": [
     {
