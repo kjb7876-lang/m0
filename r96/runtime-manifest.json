@@ -97639,8 +97639,8 @@
     },
     {
       "path": "gear-r1032.js",
-      "bytes": 27572,
-      "sha256": "eebe189f1969478ac46d3a95a1946e781c3dedb6c46bda6ec4b6d1bab938048a"
+      "bytes": 28092,
+      "sha256": "91d4a126bbbe79c37fc44ee9da2a6312d602c855569a11acffbc98747f9a5f16"
     },
     {
       "path": "gimmick-must-r2510.js",
@@ -98084,8 +98084,8 @@
     },
     {
       "path": "hud-menu-r339.js",
-      "bytes": 7538,
-      "sha256": "e117ce21aa3e30f3130af212ee82f6d103bf66392d4c337b78b3c8a0add053f6"
+      "bytes": 7547,
+      "sha256": "b3cc6a9aa97e3db1670c1b5da725e93821fab5cd51a9784ba4b4a7357682f50b"
     },
     {
       "path": "hunter-aim-r1102.js",
@@ -98214,8 +98214,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 6622029,
-      "sha256": "04861b59d42e698fbe970143bc21bb047270b9b25a721dc6065dffabf6c1e097"
+      "bytes": 6622219,
+      "sha256": "9d8568ddeb5a4919ecb87f232ba49d75f9fbe91050ab33b6ea43d2d4ad8cec01"
     },
     {
       "path": "ink-chars-r1090.js",
@@ -99698,9 +99698,14 @@
       "sha256": "66f88ccda6ce663570fd0ef61ae3e73b3ccfb65b5ae2390a67a0aa3d6b981c38"
     },
     {
+      "path": "save-file-r2660.js",
+      "bytes": 12608,
+      "sha256": "cf360bbbd706f2cc04c245f7c0070e00f4978e4b4a04f7e1c7b4a622b611c3ba"
+    },
+    {
       "path": "save-guard-r1248.js",
-      "bytes": 8163,
-      "sha256": "84ad10f33a82a821480abe1fc3d262c8864f4581846876b1df1f42cf3c225e32"
+      "bytes": 8191,
+      "sha256": "681210e05286d3e9edf3d49cb6299b64cc7575cb8c74a89a179196a4e1c56a36"
     },
     {
       "path": "save-transition-r320.js",
@@ -99724,8 +99729,8 @@
     },
     {
       "path": "self-growth-r2530.js",
-      "bytes": 39335,
-      "sha256": "2338b8f1ed53f08ad0745737a4437de01e230b463dd1aa95adae997540b376a6"
+      "bytes": 39523,
+      "sha256": "9d29bfc19cd7802101afb874311152d219ac858a04cd1267b572859741268130"
     },
     {
       "path": "self-recovery-r2100.js",
@@ -99969,8 +99974,8 @@
     },
     {
       "path": "storage-safe-r2162.js",
-      "bytes": 2247,
-      "sha256": "7161742d58438959070935ac59b04fce1c75b45947941868d09f9dbf7e62caa0"
+      "bytes": 2256,
+      "sha256": "10234b47ff1d02a2c85707f558ee40e7d3c632a840ce8f6effc43a378c5503be"
     },
     {
       "path": "story-art-r1092.js",
@@ -100339,8 +100344,8 @@
     },
     {
       "path": "ui-craft-r2293.js",
-      "bytes": 68935,
-      "sha256": "507128bb1bf04d8560544b9fb942596e18447b4ee36e40f58f7d76bdcc896c95"
+      "bytes": 69479,
+      "sha256": "fc12983ef7e223aef211a794e6f6d4a399acffd2da5c173ef027c5c56d8654b1"
     },
     {
       "path": "ui-hanji-r1086.js",
@@ -100603,9 +100608,9 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 20120,
-  "totalBytes": 2831185720,
-  "webHTMLSha256": "04861b59d42e698fbe970143bc21bb047270b9b25a721dc6065dffabf6c1e097",
+  "fileCount": 20121,
+  "totalBytes": 2831199816,
+  "webHTMLSha256": "9d8568ddeb5a4919ecb87f232ba49d75f9fbe91050ab33b6ea43d2d4ad8cec01",
   "largest": [
     {
       "path": "index.html",
