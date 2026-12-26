@@ -114,12 +114,18 @@ function arm(){try{if(gate())return;}catch(e){fail(e);}if(++tries<=114&&typeof s
 /* 조형물 적 대신 서는 일반 몹은 지역에 들어서거나 이어하기가 끝나는 순간 이미 서 있다: 첫 장면 뒤에 늦게 솟지 않게(world-combat 전수 검사가 잡음) */
 const settle=out=>{try{if(out!==false)window.__STORYWORLD_COMBAT_R170__?.settle?.();}catch(e){fail(e);}return out;};
 if(typeof enterRegion==='function'){const base=enterRegion;enterRegion=async function(...a){return settle(await base.apply(this,a));};}
-if(typeof restoreSave==='function'){const base=restoreSave;restoreSave=async function(...a){return settle(await base.apply(this,a));};}
+/* 저장에는 그 몹들의 체력과 자리가 적혀 있지만 엔진은 제가 만든 몹만 되살린다 → 적힌 줄을 들고 있다가 그대로 세운다.
+   줄이 없는 저장(이 규칙 전의 저장, 또는 이미 쓰러뜨린 몹)에는 새로 더하지 않는다. 저장된 다른 지역도 다시 들어설 때 같다 */
+const kept=new WeakMap();let saved=null;
+const savedRows=raw=>{const m=new Map();for(const[k,r]of Object.entries(raw&&typeof raw==='object'&&raw.rooms||{}))if(Array.isArray(r?.enemies))m.set(k,r.enemies.filter(e=>/^r1206:fill:/.test(String(e?.id||''))).map(e=>({id:e.id,nativeId:e.nativeId,name:e.definition?.name,path:e.definition?.path,hp:+e.hp,maxHp:+e.maxHp,x:+e.x,y:+e.y})));return m;};
+const keptOf=r=>r?kept.get(r)||saved?.get(layerKey(r.id,r.layer))||null:null;
+if(typeof restoreSave==='function'){const base=restoreSave;restoreSave=async function(raw,...a){const prior=saved;saved=G(()=>savedRows(raw),null);
+ try{const out=await base.call(this,raw,...a);if(out!==false&&saved)for(const r of new Set([...Object.values(world),room])){const l=r&&saved.get(layerKey(r.id,r.layer));if(l)kept.set(r,l);}return settle(out);}finally{saved=prior;}};}
 /* 자리와 걸음을 감싸는 다른 파일(R425·R1672)의 바깥에 서야 하므로 모두 실린 뒤에 감싼다 */
 if(typeof document==='undefined'||document.readyState==='complete')install();else addEventListener('load',()=>{try{install();}catch(e){fail(e);}},{once:true});
 function set(v){if(v&&typeof v==='object'){for(const k of Object.keys(prefs))if(typeof v[k]==='boolean')prefs[k]=v[k];}else prefs.on=v!==false;zoneT=-1;try{localStorage.setItem(KEY,JSON.stringify(prefs));}catch(_){}return{...prefs};}
 window.__STORYWORLD_MOB_RULES_R2680__=Object.freeze({revision:REV,KEY,RULE,set,ordinary,noBlink,roleByName,roleOf,meleeOnly,resting,
- roles:()=>prefs.on&&prefs.role,sight:()=>prefs.on&&prefs.sight,noThings:()=>prefs.on&&prefs.things,frame:()=>frame,mode:e=>S.get(e)?.mode||null,loosen,
+ roles:()=>prefs.on&&prefs.role,sight:()=>prefs.on&&prefs.sight,noThings:()=>prefs.on&&prefs.things,kept:keptOf,frame:()=>frame,mode:e=>S.get(e)?.mode||null,loosen,
  pure:Object.freeze({next,fresh,senses,quits,stalled,named,roleBy}),
  inspect:()=>{const m={};for(const e of here()?.enemies||[]){const s=live(e)&&S.get(e);if(s)m[s.mode]=(m[s.mode]||0)+1;}return{revision:REV,prefs:{...prefs},installed,gated:!!window.__STORYWORLD_HOSPITAL_MOTION_R53__?.__r2680,modes:m,stats:{...stats},lastError};}});
 })();

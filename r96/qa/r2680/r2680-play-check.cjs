@@ -52,6 +52,24 @@ const RANGED=new Set(['검은기둥 주문사','검은기둥 화염술사','피�
   for(const z of part(['sz115-S01-4','sz115-S02-4','sz115-S06-3'])){await enter(z,'SAMONG');let cast=0;const T=run('room.enemies').filter(e=>e.r170Tower);for(const e of T){await warp(e.x+2,e.y);await step(9);cast+=e.r170Tower.casts+(e.r170Tower.summoned||0);}ok(z+' 조각은 공격·소환하지 않는다',cast===0,{조각:T.length,cast});}
   if(PI===1){await G.go('dist06');await step(1);const b=run("room.enemies.find(e=>e.boss&&/발록/.test(e.name))");if(b){b.spawnState='active';await warp(b.x+3,b.y);await step(.5);b.hp=0;await step(1);const c=run('room.enemies').find(e=>e.r251Circle);if(c){await warp(c.x+2,c.y);await step(9);ok('발록의 소환진은 남지만 공격하지 않는다',c.r251Circle.casts===0&&c.hp>0,c.r251Circle.casts);}else ok('발록의 소환진이 남는다',false);}}}
 
+ // ⑦-2 조형물 적 대신 선 몹도 이어하기를 견딘다: 체력·자리 그대로, 쓰러뜨렸으면 그대로 없음, 이 규칙 전의 저장에는 새로 생기지 않음
+ if(want('save')){const {createHarness}=require('../harness.cjs'),h=createHarness({timeoutMs:60000}),J=v=>JSON.stringify(v),copy=v=>JSON.parse(J(v)),near=(a,b)=>Math.abs(a-b)<=Math.max(1e-6,Math.abs(b)*1e-9);
+  const SKIP='for(let i=0;i<80&&storyScene;i++)advanceScene();if(modal&&!storyScene)closePanel(true);auto=false;settings.autoSkill=false;player.invincible=999;',tick=n=>h.run(`for(let i=0;i<${n};i++)tick(1/30)`);
+  const enter2=async z=>{h.run('room.engaged=false');await h.run(`__STORYWORLD_CHEAT777__.go('${z}','STORY')`);if(h.run('__STORYWORLD_PROGRESSION_R71__.difficultyState().open')){h.run("__STORYWORLD_PROGRESSION_R71__.selectDifficulty('normal')");await h.run('__STORYWORLD_PROGRESSION_R71__.confirmDifficulty()');}h.run(SKIP);if(h.run('zone')!==z)throw Error('못 들어감 '+z);};
+  const fills=()=>copy(h.run("room.enemies.filter(e=>e.r1206Fill&&e.hp>0).map(e=>({id:e.id,nativeId:e.nativeId,name:e.name,x:e.x,y:e.y,hp:e.hp,maxHp:e.maxHp})).sort((a,b)=>a.id<b.id?-1:1)")),live=()=>h.run('room.enemies.filter(e=>e.hp>0).length'),save=()=>copy(h.run('serializeSave()'));
+  const same=(a,b,k)=>a.length===b.length&&a.every((v,i)=>k.every(q=>typeof v[q]==='number'?near(v[q],b[i][q]):v[q]===b[i][q])),back=async raw=>{h.context.raw2680=copy(raw);if(await h.run('restoreSave(raw2680)')===false)throw Error('이어하기 실패');h.run(SKIP);};
+  await h.boot();await h.run("newGame('hwando')");h.run(SKIP);await h.run("__STORYWORLD_CHEAT777__.activate('777')");
+  for(const z of ['dist01','dist02']){await enter2(z);await tick(20);const a=fills();ok(z+' 대신 선 몹이 둘 있다',a.length===2,a.map(e=>e.name));
+   const mate=h.run("(()=>{const f=room.enemies.find(e=>e.r1206Fill);return Math.max(...room.enemies.filter(e=>!e.r1206Fill&&e.nativeId===f.nativeId&&!e.wardChampionR81&&!e.squadLeaderR373&&!e.boss&&!e.midboss).map(e=>e.maxHp));})()");ok(z+' 대신 선 몹의 최대 체력은 같은 종류와 같다',a.every(e=>near(e.maxHp,mate)),{몹:a.map(e=>Math.round(e.maxHp)),같은종류:Math.round(mate)});
+   h.run("room.enemies.filter(e=>e.r1206Fill).forEach((e,i)=>{e.hp=e.maxHp*(i?.41:.73);});room.enemies.find(e=>e.hp>0&&!e.boss&&!e.midboss&&!e.r1206Fill&&!e.wardChampionR81).hp*=.6;");const was=fills(),n=live(),raw=save(),K=['id','name','hp','maxHp'];
+   await back(raw);ok(z+' 이어하면 이름·체력·자리가 그대로다',same(fills(),was,[...K,'x','y'])&&live()===n,{was,now:fills(),n,live:live()});
+   await enter2('dist00');await enter2(z);await tick(4);ok(z+' 이어한 뒤 다른 지역에 다녀와도 체력이 그대로다',same(fills(),was,K),{was:was.map(e=>[e.name,e.hp]),now:fills().map(e=>[e.name,e.hp])});
+   await back(raw);await enter2('dist00');const other=save();await back(other);await enter2(z);await tick(4);ok(z+' 다른 지역에서 이어한 뒤 돌아와도 체력이 그대로다',same(fills(),was,K),{was:was.map(e=>[e.name,e.hp]),now:fills().map(e=>[e.name,e.hp])});
+   await back(raw);h.run("(()=>{const e=room.enemies.find(e=>e.r1206Fill);e.hp=0;killEnemy(e);})()");await tick(40);const one=fills(),raw2=save();await back(raw2);await tick(30);ok(z+' 쓰러뜨린 몹은 이어해도 다시 서지 않는다',one.length===1&&same(fills(),one,['id','name']),{one:one.map(e=>e.id),now:fills().map(e=>e.id)});
+   /* 이 규칙 전의 저장: 채운 몹의 줄이 하나도 없다 */const old=JSON.parse(J(raw),(k,v)=>Array.isArray(v)?v.filter(e=>!/^r1206:fill:/.test(String(e?.id||e||''))):v&&typeof v==='object'?Object.fromEntries(Object.entries(v).filter(([q])=>!/^r1206:fill:/.test(q))):v);
+   await back(old);await tick(45);ok(z+' 옛 저장에는 몹이 새로 생기지 않는다',fills().length===0&&live()===n-2,{fills:fills().length,live:live(),n});}
+  const errs=h.run('errors');ok('이어하기에서 엔진 오류가 없다',!errs.length,errs.slice(0,3));}
+
  // ⑧ 예외: 무한생존은 멀리서도 몰려온다 · 보스는 그대로 쫓는다
  if(want('surv')){const s=await openGame({seed:7,cheat:false,journey:false}),S=s.run;let done=false,err=null;Promise.resolve(S("__STORYWORLD_SURVIVAL_R600__.start('hwando','normal')")).then(()=>{done=true;},e=>{done=true;err=e;});for(let i=0;i<6000&&!done;i++){s.pump(.05);await s.rest();}if(err)throw err;
   /* 레벨 고르기 창이 시간을 멈추지 않게, 영웅과 본진 수정이 먼저 죽이지 않게(준비물만) */S('{const t=tick;tick=function(){if(modal)modal=false;return t.apply(this,arguments);};hitEnemy=()=>false;}');
