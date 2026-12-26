@@ -31,4 +31,9 @@ const after=W.depth();W.run(120000);t('그 뒤에도 쌓이지 않는다',W.dept
   for(const r of [A,B])r.projection.configure(cam);for(const e of B.wallRows.values())delete e.mesh.userData.wallHullR73;api.contextualWallOcclusion54(A,frame);api.contextualWallOcclusion54(B,frame);builtA+=A.occlusionStats54.hullsBuilt;builtB+=B.occlusionStats54.hullsBuilt;faded+=A.occlusionStats54.fadedWalls;
   const look=r=>[...r.wallRows.values()].map(e=>e.mesh.userData.occlusion54?.alpha??1);if(!near(look(A),look(B)))differ++;}
  t('확대가 숨 쉬어도 벽 비침이 새로 셈한 것과 900장면 모두 같다',differ===0&&faded>900,'다른 장면 '+differ+', 비친 벽 '+faded);t('벽 윤곽을 다시 만드는 일이 20분의 1 아래로 준다',builtA<builtB/20,builtB+' → '+builtA);}
+// 그리기 명령의 주인 찾기(R1371): 정규식을 새로 만들던 것과 답이 같은지
+{const line=fs.readFileSync(path.join(SRC,'enemy-face-final-r1371.js'),'utf8').split('\n').find(l=>l.startsWith('function within(')),within=vm.runInNewContext('('+line+')'),esc=v=>String(v).replace(/[.*+?^${}()|[\]\\]/g,'\\$&');let seed=5,diff=0,hit=0;const rnd=n=>(seed=(seed*16807)%2147483647)%n,word=n=>Array.from({length:rnd(n)},()=>'ab:.1$'[rnd(6)]).join('');
+ for(let i=0;i<200000;i++){const id=word(5),str=rnd(3)?word(5)+':'+id+(rnd(2)?':'+word(4):''):word(9),want=new RegExp('(^|:)'+esc(id)+'($|:)').test(str);hit+=want;if(within(str,id)!==want)diff++;}
+ for(const [str,id] of [['enemy:dist00:mob1','dist00:mob1'],['enemy:dist00:mob12','dist00:mob1'],['r248:mob:a:mob1:r373c0','a:mob1'],['xa:mob1','a:mob1']])if(within(str,id)!==new RegExp('(^|:)'+esc(id)+'($|:)').test(str))diff++;
+ t('몹 찾기 답이 옛 정규식과 20만 번 모두 같다',diff===0&&hit>20000,'다름 '+diff+', 맞음 '+hit);}
 console.log(`R3100 ${ok}/${ok+bad}`);process.exitCode=bad?1:0;

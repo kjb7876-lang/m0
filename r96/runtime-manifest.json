@@ -99699,8 +99699,8 @@
     },
     {
       "path": "enemy-face-final-r1371.js",
-      "bytes": 8223,
-      "sha256": "57d9d068b2047186389cc3324d93117b50a349773d30c67351014d7e9e44bc95"
+      "bytes": 8556,
+      "sha256": "8a58367703d619c92e3d8844ce87a041906e0b3aeaaf7ed1f657a5dd517c77ab"
     },
     {
       "path": "enemy-face-r444.js",
@@ -102954,7 +102954,7 @@
     }
   ],
   "fileCount": 20590,
-  "totalBytes": 2895452128,
+  "totalBytes": 2895452461,
   "webHTMLSha256": "5238736ed1efe34bc9bb09fc2ed2c4142944b172d77239220929375f89c63c84",
   "largest": [
     {
