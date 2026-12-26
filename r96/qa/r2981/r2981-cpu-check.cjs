@@ -2,8 +2,8 @@
 // R2981 숨은 영웅(EGO·페르소나): 보스 등장 컷신(R568)의 영웅·뒷모습 그림, EGO 성장 창의 이름과 색 글.
 const fs=require('fs'),path=require('path'),vm=require('vm');const R=path.resolve(__dirname,'../..'),rd=f=>fs.readFileSync(path.join(R,f),'utf8'),src=f=>rd('client-source/'+f+'.js');let n=0,bad=0;
 const ok=(c,m,d)=>{n++;if(!c)bad++;console.log(c?'ok  ':'FAIL',m,!c&&d!==undefined?JSON.stringify(d).slice(0,300):'');};
-const EGO_HERO='assets/r1046/ego-cutin.webp',EGO_BACK='assets/r1176/ego2d/idle-rear.webp',PER_HERO='assets/r1174/persona-awake.webp',PER_BACK='assets/r1104b/persona-walk-rear.webp';
-const SIZE={[EGO_HERO]:[683,1024],[EGO_BACK]:[2048,256],[PER_HERO]:[768,960],[PER_BACK]:[4096,512]};
+const EGO_HERO='assets/r1046/ego-cutin.webp',EGO_BACK='assets/r2982/ego-back.webp',PER_HERO='assets/r1174/persona-awake.webp',PER_BACK='assets/r1104b/persona-walk-rear.webp';
+const SIZE={[EGO_HERO]:[683,1024],[EGO_BACK]:[682,865],[PER_HERO]:[768,960],[PER_BACK]:[4096,512]};
 const BASE=/^(hwando|lauren|seoha)-(awake|back)$/;
 
 // 컷신 그림 표는 hero-gate-r1770 이 가진다(실제 소스에서 읽는다)

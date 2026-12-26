@@ -17,7 +17,7 @@ const TABLE={
  cult02:[{name:'배양된 거대한 팔',run:()=>pounce({lend:'arm',row:'vein',pull:()=>rumble(.8,.9),hit:{fire:3,bits:[['drop',12,4.8,.26],['grit',5,4,.24]],sound:()=>{thump(1.3);noise(.2,.5,700,110);}}})},
   {name:'이름을 빨아들이는 관',brand:2,run:()=>arc({row:'cable',under:true,from:tags,n:3,gap:.3,w:.4,w1:.6,rep:.26,flow:-1.6,tall:3.8,edge:['vein','vein'],pull:()=>noise(.1,.6,2400,500),hit:{fire:4,bits:[['drop',6,4.2,.24]],sound:()=>noise(.16,.3,1400,220)}})}],
  cult05:[{name:'맞붙는 두 하늘',brand:2,run:()=>shut({lend:'window',s:3.4,solid:true,pull:()=>rumble(.7,.8),hit:{fire:7,bits:[['brick',8,4.6,.28],['glass',6,4.8,.22]],sound:()=>clank(1.6)}})},
-  {name:'차례를 잃은 기억',k:.8,brand:2,run:()=>wheel({lend:'shard',n:5,s:1.3,h:1.35,bit:'glass',pull:()=>chime(4,.8),hit:{fire:4,bits:[['glass',8,4.6,.22]],sound:()=>chime(9,1)}})}],
+  {name:'차례를 잃은 기억',k:.8,brand:2,run:()=>wheel({lend:'shard',n:5,s:1.3,h:.85,bit:'glass',pull:()=>chime(4,.8),hit:{fire:4,bits:[['glass',8,4.6,.22]],sound:()=>chime(9,1)}})}],
  cult06:[{name:'탑에서 내리꽂는 회로',brand:2,run:()=>arc({row:'circuit',under:true,from:tops,n:3,gap:.3,w:.8,w1:.62,rep:.1,flow:2.2,tall:4.4,pull:()=>noise(.1,.6,900,2600,'bandpass'),hit:{fire:7,bits:[['bit',6,4.4,.24]],sound:()=>noise(.18,.3,2600,300)}})},
   {name:'거꾸로 그은 작전선',run:()=>rake({row:'circuit',n:5,gap:.6,w:.36,bit:'bit',glow:.5,pull:()=>chime(5,.7),crack:()=>noise(.16,.28,3000,500)})}],
  cult03:[{name:'쏟아지는 황금 판',k:.75,brand:2,run:()=>volley({lend:'board',under:true,beside:.3,n:5,gap:.21,s:1.5,axis:.5,stick:.4,lit:[1.35,1.26,1.05],pull:()=>chime(8,.7),hit:{fire:4,bits:[['gold',5,4.4,.22]],sound:()=>clank(1.2)}})},

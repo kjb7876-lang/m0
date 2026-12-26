@@ -74,7 +74,7 @@ def piece(box, n, warm):
     im = Image.new('RGBA', (CELL * 4, CELL * 4)); r = random.Random(n); c = 512; q = [(c + math.cos(t) * a * 460, c + math.sin(t) * a * 460) for t, a in ((i / 6 * math.tau + n * .7 + r.uniform(-.2, .2), r.uniform(.68, 1)) for i in range(6))]; m = Image.new('L', im.size); ImageDraw.Draw(m).polygon(q, fill=255)
     s = crop('cult05', *box); g = Image.new('RGBA', s.size, ((236, 214, 176), (176, 196, 226))[not warm] + (255,)); g.alpha_composite(s); k = 1024 / min(g.size); g = g.resize((round(g.width * k), round(g.height * k)), Image.LANCZOS); g = g.crop(((g.width - 1024) // 2, (g.height - 1024) // 2, (g.width + 1024) // 2, (g.height + 1024) // 2)); im.paste(g, (0, 0), m); d = ImageDraw.Draw(im)
     v = Image.new('RGBA', im.size); ImageDraw.Draw(v).polygon([(0, 700), (760, 0), (900, 0), (0, 860)], fill=(255, 255, 255, 96)); v.putalpha(Image.composite(v.getchannel('A'), Image.new('L', im.size), m)); im.alpha_composite(v)
-    for w, col in ((54, INK), (24, (214, 230, 246))): ImageDraw.Draw(im).line(q + q[:2], fill=col + (255,), width=w, joint='curve')
+    for w, col in ((26, INK), (8, (190, 208, 228))): ImageDraw.Draw(im).line(q + q[:2], fill=col + (255,), width=w, joint='curve')
     return im.resize((CELL, CELL), Image.LANCZOS)
 
 

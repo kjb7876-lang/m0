@@ -224,7 +224,7 @@ let casts=[];const state=new WeakMap();
 const hero=()=>{const p=G('player');return p&&typeof p==='object'?p:null;};
 function awake(e,r){return !!e&&e.hp>0&&e.spawnState==='active'&&!e.disabled&&!!r&&Array.isArray(r.enemies)&&r.enemies.includes(e);}
 function endCast(e){if(!e)return;const st=state.get(e);if(st&&st.speed!=null){e.speed=st.speed;st.speed=null;}e.r1462Cast=null;}
-function start(e,s,now,p){const k=s.skill;e.r1462Cast={t0:now,t1:now+k.cast,sheet:'skill_cast_side',skill:k.name};const st=state.get(e);st.speed=e.speed;e.speed=0;e.cd=Math.max(Number(e.cd)||0,k.cast+.2);
+function start(e,s,now,p){const k=s.skill;e.r1462Cast={t0:now,t1:now+k.cast,rel:k.release,angle:Math.atan2(p.y-e.y,p.x-e.x)/* 새 3D 몸(R2947)이 터지는 때와 영웅 쪽을 안다 */,sheet:'skill_cast_side',skill:k.name};const st=state.get(e);st.speed=e.speed;e.speed=0;e.cd=Math.max(Number(e.cd)||0,k.cast+.2);
  const C={e,s,k,t0:now,fire:now+k.release,rows:[],hit:false,dmg:Math.max(1,(Number(e.damage)||12)*k.dmgK),fired:false};casts.push(C);if(casts.length>8)casts.shift();stats.casts++;}
 function fire(C,p){const L=LAYOUT[C.k.layout]||LAYOUT.rain3;C.left=p.x<C.e.x;for(const [dx,dy,d] of L)C.rows.push({x:p.x+dx,y:p.y+dy,t0:C.fire+d,hit:false});C.fired=true;}
 function hurtHero(C,w){if(C.hit)return;const hf=G('hurt');if(typeof hf!=='function')return;let r;try{r=hf(C.dmg,{kind:'r1462-thoughtform',name:C.k.name,owner:C.e.id,enemy:C.e,source:C.e,boss:true,r1462:C.s.sn,x:w.x,y:w.y});}catch(err){fail(err);return;}

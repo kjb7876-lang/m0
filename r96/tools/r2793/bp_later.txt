@@ -1,0 +1,1 @@
+17-mechanized-stage8-mercy-corrector cells=(1,1,1) style=swipe hy=.48 armw=.5 hand=.16 cut=.001 sh=.78 fall=slump sag=.5 fp=.15

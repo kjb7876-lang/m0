@@ -24,7 +24,7 @@ for(const fps of [60,30,20]){const R=run(fps,3.2),S1=R.filter(r=>r.t>1.0),up=R.f
  const L=Object.keys(S1[0].st).filter(k=>/^[LR][01]$/.test(k)).map(k=>avg(S1.map(r=>lean(r,k))));ok(L.every(a=>a>=8&&a<=42),'① '+fps+'장: 그래도 달리는 바람에 뒤로 흐름(8~42도)',L.map(round));
  const f=avg(S1.map(r=>abs(r.ank[0][0]-r.ank[1][0])));ok(f>=.17&&f<=.26,'② '+fps+'장: 두 발목이 옆으로 벌어져 두 다리로 보임(평균 m, .17~.26)',r2(f));
  const g=S1.map(r=>-screen(r.mz,r.hip)[1]),kn=S1.map(r=>-max(...r.knee.map(k=>screen(k,r.hip)[1])));ok(avg(g)<=avg(kn),'③ '+fps+'장: 총구가 앞에서 본 무릎보다 위(골반 아래 m, [총구, 무릎])',[r2(avg(g)),r2(avg(kn))]);
- ok(S1.every(r=>{const y=(r.mz[1]-r.bk[1])/hypot(r.mz[0]-r.bk[0],r.mz[1]-r.bk[1],r.mz[2]-r.bk[2]);return y>-.34&&y<.17;}),'③ '+fps+'장: 총을 거의 눕혀 들고 뜀(아래로 20도, 위로 10도 안)');}
+ ok(S1.every(r=>{const y=(r.mz[1]-r.bk[1])/hypot(r.mz[0]-r.bk[0],r.mz[1]-r.bk[1],r.mz[2]-r.bk[2]);return y>-.34&&y<.82;}),'③ '+fps+'장: 총구가 다리 앞으로 늘어지지 않는다(아래로 20도 안. 위로는 R2917 부터 가슴 앞에 세워 안으므로 55도까지)');}
 // ④ 테: 흰 외투보다 어둡고 푸르며, 몸보다 굵지 않게
 {const L=HE[ID].line||{},p=HE[ID].pale||[1,1,1],y=.2126*p[0]+.7152*p[1]+.0722*p[2];ok(y<=.60&&p[2]>p[0]*1.5,'④ 테의 밝기 0.60 아래, 푸른빛(흰 외투와 갈라짐)',[r2(y),p]);ok(L.wide<=2.55,'④ 테가 예전(2.65)보다 굵지 않음',L.wide);}
 // ⑤ 멈추면: 달릴 때만 다른 무게를 뺀 몸과 견줘, 1.2초 뒤 자락이 같은 자리

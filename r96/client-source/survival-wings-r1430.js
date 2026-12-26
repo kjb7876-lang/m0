@@ -232,12 +232,14 @@ const waveSpots=()=>{const out=[];for(const e of room.enemies)if(e.r1430Wave&&e.
 function simParams(){const b=B(),S=X.S,atk=b.baseAtk(),cs=b.coreStats(),P=RP(),lowFx=b.low(),dc=diffCap(S);
  return {dps:atk*fin(G(()=>HD().dpsMul(),0),0)+atk*1.1*cs.dmg*cs.shots/Math.max(.2,cs.rate),mobHp:P.mobHp(S.i,S.loop,S.diff,atk,false),mobDmg:X.mobDmg,coreMax:cs.max,regen:cs.regen,heal:cs.heal,cap:waveCap(b.cap(),lowFx),size:k=>SG()?.size(k)||waveSize(k,dc,lowFx)};}
 
+// 중간보스가 없는 지역: 정예 셋, 그중 첫째가 보물함을 맡는다(R2991)
+function midFallback(spawn){let made=null;for(let k=0;k<3;k++){const e=spawn(k);made=made||e||null;}return made;}
 // 지역 끝 물결의 정예(중간보스, 사몽 장은 그 장의 보스). 돌려주는 값 = 그 몹(R2990 이 보물함을 맡긴다)
 function midIn(x,b,S,sides,A){x.midFor=0;let made=null;const R=rosterNow(),sd=sides[x.side%sides.length],nest=x.nests.find(q=>q.side===sd),q=near(nest,1.5,A);
     const ext=G(()=>b.ext(),null);/* 사몽 장(R1006)은 그 장의 보스가 본진으로 온다(스토리 큰 보스는 동쪽 문에서 만난다) */
     if(ext&&R&&R.boss){const e=b.boss(R.boss,q,true);if(e){made=e;e.r600Core=true;e.r1430Wave=true;S.bossUp=true;try{if(ext.post&&ext.post.length)b.narrate(ext.post);}catch(err){fail(err);}say('사몽의 주인 · '+e.name,3.4);snd('boss');}}
     else if(R&&R.mid){const e=b.boss(R.mid,q,false);if(e){made=e;e.r600Core=true;e.r1430Wave=true;say('정예 물결 · '+e.name,3);snd('boss');}}
-    else for(let k=0;k<3;k++)waveMob(near(nest,1.5,A),true);
+    else made=midFallback(()=>waveMob(near(nest,1.5,A),true));
    return made;}
 // R2990: 모양 물결의 우두머리(보물함을 진 정예). 정예 체력의 3배, 걸음은 무리와 같다
 function leaderMob(at){const x=X,b=B(),R=rosterNow();if(!R||!R.normal.length)return null;const e=b.spawn(R.normal[(x.S.serial||0)%R.normal.length],at,{major:true,mid:true});if(!e)return null;b.swarm(e,true);e.r600Core=true;e.r1430Wave=true;e.midboss=true;e.boss=false;e.maxHp=e.hp=Math.max(1,Math.round(e.maxHp*3));e.name='보물을 진 '+String(e.name||'').replace(/ · 짙은 형상$/,'');return e;}
@@ -419,6 +421,6 @@ const state=()=>{const x=X,b=B();if(x&&x.guest)return {on:enabled(),run:false,gu
  duel:x.duel?{idx:x.duel.idx,side:x.duel.side||'E',finale:!!x.duel.finale,rev:!!x.duel.rev,id:x.duel.id,name:x.duel.name,state:x.duel.state,bossHp:x.duel.boss?x.duel.boss.hp:null,bossMax:x.duel.boss?x.duel.boss.maxHp:null}:null,sim:x.sim?{core:x.sim.core,mobs:x.sim.mobs,w:{...x.sim.w},over:!!x.sim.over}:null,hud:hudText()};};
 window.__STORYWORLD_SURVIVAL_WINGS_R1430__=Object.freeze({revision:REV,enabled,setEnabled,registerWing,entered,step,duelLost,mpPublic,guestSync,mpCommand,hudText,resultHtml,optionHtml,optionBind,paths:()=>[NEST_IMG,PORTAL_IMG],state,duelSide:()=>X&&X.duel?X.duel.side||'E':null,
  /* 검사·스크린샷용 */qa:Object.freeze({done:n=>{const x=ensureRun();if(!x)return false;const d=Math.max(0,Math.floor(+n)||0);x.w={n:Math.max(1,d),phase:'rest',left:0,rest:C.REST,done:d,fight:0};return true;},rest:v=>{if(!X)return false;X.w.rest=Math.max(0,+v||0);return true;},idx:i=>{const x=ensureRun();if(!x||!eastAt(Math.floor(+i)))return false;x.idx=Math.floor(+i);return true;},chain:(e,s2,w)=>{const x=ensureRun();if(!x)return false;x.idx=cnt(e,EAST.length);x.sIdx=cnt(s2,SOUTH.length);x.wIdx=cnt(w,WEST.length);const A=arena();if(A&&x.portal){setPortal(x,A);gates(x,room);}return true;},leave:()=>{const D=X&&X.duel;if(!D||D.state!=='in')return false;D.leave=true;return true;},simCore:v=>{if(!X||!X.sim)return false;X.sim.core=Math.max(0,+v||0);return true;},huntRespawn:()=>{if(!X)return false;for(const h of X.hunts)if(h.cleared)h.respawnAt=0;return true;}}),
- pure:Object.freeze({C,waveCap,nestWander,EAST,SOUTH,WEST,PORTAL_LOOK,chainAt,portalFor,sidesOpen,sideAt,mirrorKnots,REV_VEIL,REV_ON,backSpots,SIDES,mpPack,mpUnpack,arenaOf,ringR,sidePos,nestSpots,huntSpots,portalSpot,waveSize,waveKind,waveNew,waveStep,portalInfo,eastAt,nestsNew,nestUp,nestBreak,activeSides,nestHp,blockRatio,baseSim,returnMobs,duelBox}),
+ pure:Object.freeze({midFallback,C,waveCap,nestWander,EAST,SOUTH,WEST,PORTAL_LOOK,chainAt,portalFor,sidesOpen,sideAt,mirrorKnots,REV_VEIL,REV_ON,backSpots,SIDES,mpPack,mpUnpack,arenaOf,ringR,sidePos,nestSpots,huntSpots,portalSpot,waveSize,waveKind,waveNew,waveStep,portalInfo,eastAt,nestsNew,nestUp,nestBreak,activeSides,nestHp,blockRatio,baseSim,returnMobs,duelBox}),
  inspect:()=>({revision:REV,on:enabled(),stats:{...stats},lastError,wings:Object.keys(wings)})});
 })();
