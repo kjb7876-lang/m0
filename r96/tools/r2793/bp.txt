@@ -1,0 +1,15 @@
+108-hando01-wall-erosion-seal-soldier cells=(0,4,0) robe=.9 style=slam heavy=1.2 WT=1.1 armw=.72 step_=.18 GAIN=.95
+18-re-raised-challenger cells=(1,1,1) robe=.9 style=swipe armw=.75 step_=.2 fall=slump sag=.86 GAIN=.85 SAT=1.
+11-ending-splice cells=(1,2,1) style=swipe armw=.8 hy=.45 GAIN=1.
+05-alien-invader cells=(1,2,1) style=lunge heavy=1.2 hy=.36 hand=.22 sh=.72 armw=.8 fat=2.2 fall=slump sag=.5 GAIN=.82 SAT=1.
+24-insomnia-faceless-patient cells=(1,2,1) robe=.8 style=lunge WT=1.2 hy=.36 sh=.62 hand=.34 armw=.8 step_=.18 GAIN=.85
+03-chalk-escaped-writing cells=(1,2,1) style=swipe hy=.44 hand=.27 cut=.12 sh=.72 armw=.8 GAIN=.82
+17-patched-rag-golem cells=(1,3,1) style=slam arm=L heavy=1.1 WT=1.25 hy=.38 hand=.32 sh=.74 zcap=(.6,.42) floor=.01 fy=.022 step_=.12 armw=.7 zback=(-1,.40) fall=slump sag=.85 lk=.3 fp=.2 hs=.85 GAIN=.78 SAT=1.2
+13-wall-clockhand-wreck cells=(1,2,1) style=slam heavy=1.4 WT=1.3 hy=.36 hand=.40 armw=.7 fall=slump sag=.95 floor=.004 pit=.6 lk=.6 fp=.4 hs=.7 GAIN=.78 SAT=.8
+15-mechanized-prison-knight cells=(1,3,1) style=swipe heavy=1.2 WT=1.1 armw=1. fall=slump sag=.66 zback=(.45,.30) GAIN=.78 SAT=.32
+117-murder04-vacancy-mark-remnant cells=(0,0,0) style=slam heavy=1.3 WT=1.2 hy=.33 hand=.28 armw=.62 fall=slump sag=.4 fp=.92 GAIN=.62 SAT=1.1
+16-next-seat-shot cells=(1,1,1) robe=.9 style=shoot hy=.38 step_=.18 fall=slump sag=.5 GAIN=.7 SAT=1.5
+20-rule-keeping-mannequin cells=(1,1,1) style=swipe hy=.50 armw=1.1 GAIN=.8 SAT=.5 tint=(1.1,1.,.84)
+212-fallen-sentinel-mid cells=(0,0,0) robe=1.4 style=slam heavy=1.3 WT=1.3 armw=.5 step_=.08 fall=slump sag=.86 CR=.5 CON=1.05 GAIN=.92 SAT=1.05 hs=1.03 fp=.2
+08-torn-photo-wraith cells=(1,0,1) sheets=('walk_down4','idle_side4','walk_up4') style=lunge armw=.8 hy=.45 hand=.42 fall=slump sag=.55 CR=.4 CON=1.15 GAIN=1.0 hs=.6
+17-mechanized-stage8-mercy-corrector cells=(1,3,1) ham=1 style=swipe heavy=1.2 WT=1.15 hy=.47 hand=.36 armw=.6 sh=.76 step_=.18 fall=slump sag=.55 CR=.5 CON=1.1 GAIN=1.05 SAT=1.1 tri=11500
