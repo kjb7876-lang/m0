@@ -1059,7 +1059,6 @@ jobs:
           node r96/qa/r2053/r2053-cpu-check.cjs
           node r96/qa/r2054/r2054-cpu-check.cjs
           node r96/qa/r2254/r2254-cpu-check.cjs
-          node r96/qa/r2255/r2255-cpu-check.cjs
           node r96/qa/r2256/r2256-cpu-check.cjs
           node r96/qa/r2257/r2257-cpu-check.cjs
           node r96/qa/r2258/r2258-cpu-check.cjs
@@ -1067,8 +1066,6 @@ jobs:
           node r96/qa/r2260/r2260-cpu-check.cjs
           node r96/qa/r2261/r2261-cpu-check.cjs
           node r96/qa/r2266/r2266-cpu-check.cjs
-          node r96/qa/r2269/r2269-cpu-check.cjs
-          node r96/qa/r2271/r2271-cpu-check.cjs
           node r96/qa/r2790/r2790-sparrer-art-cpu-check.cjs
           node r96/qa/r2792/r2792-cpu-check.cjs
           node r96/qa/r2793/r2793-cpu-check.cjs
@@ -1076,6 +1073,11 @@ jobs:
           node r96/qa/r2795/r2795-cpu-check.cjs
           node r96/qa/r2796/r2796-cpu-check.cjs
           node r96/qa/r2797/r2797-cpu-check.cjs
+          node r96/qa/r1968/r1968-cpu-check.cjs
+          node r96/qa/r1988/r1988-cpu-check.cjs
+          node r96/qa/r2216/r2216-cpu-check.cjs
+          node r96/qa/r2234/r2234-cpu-check.cjs
+          node r96/qa/r2320/r2320-cpu-check.cjs
           python3 r96/qa/r2291/r2291-tint-check.py
       - name: R1397 draw cache budgets for big sheets (PC outline 14M, idle textures 60s) + hero sheet pre-upload CPU check
         run: node r96/qa/r1397/r1397-cpu-check.cjs
