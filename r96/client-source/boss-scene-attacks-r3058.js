@@ -13,7 +13,7 @@ const{V,things,chime,clank,noise,rumble,thump}=F.kit,{row}=window.__STORYWORLD_B
 // ── 장면마다 두 가지 ── k = 한 대의 세기, brand:false = 낙인(R1358)을 남기지 않는다. 옛 고유 스킬이 걸던 부담에 맞춘 값(qa/r3058)
 const TABLE={
  cult01:[{name:'처음으로 되돌아오는 고리',run:()=>noose({row:'circuit',w:.4,rep:.24,pull:()=>chime(1,.8),hit:{fire:7,bits:[['bit',7,4.2,.24]],sound:()=>noise(.18,.4,1600,240)}})},
-  {name:'칩에서 뻗은 신경',brand:2,run:()=>stab({lend:'nerve',under:true,tip:0,n:2,gap:.42,w:.42,w1:.34,tall:4.2,bow:1.6,edge:['circuit','circuit'],pull:()=>noise(.1,.6,700,2200,'bandpass'),hit:{fire:6,bits:[['grit',6,4.2,.22]],sound:()=>noise(.18,.3,2400,300)}})}],
+  {name:'칩에서 뻗은 신경',brand:2,run:()=>stab({lend:'nerve',under:true,tip:0,n:2,gap:.42,w:.7,w1:.6,tall:4.2,bow:1.6,edge:['circuit','circuit'],edgeW:.8,pull:()=>noise(.1,.6,700,2200,'bandpass'),hit:{fire:6,bits:[['grit',6,4.2,.22]],sound:()=>noise(.18,.3,2400,300)}})}],
  cult02:[{name:'배양된 거대한 팔',run:()=>pounce({lend:'arm',row:'vein',pull:()=>rumble(.8,.9),hit:{fire:3,bits:[['drop',12,4.8,.26],['grit',5,4,.24]],sound:()=>{thump(1.3);noise(.2,.5,700,110);}}})},
   {name:'이름을 빨아들이는 관',brand:2,run:()=>arc({row:'cable',under:true,from:tags,n:3,gap:.3,w:.4,w1:.6,rep:.26,flow:-1.6,tall:3.8,edge:['vein','vein'],pull:()=>noise(.1,.6,2400,500),hit:{fire:4,bits:[['drop',6,4.2,.24]],sound:()=>noise(.16,.3,1400,220)}})}],
  cult05:[{name:'맞붙는 두 하늘',brand:2,run:()=>shut({lend:'window',s:3.4,solid:true,pull:()=>rumble(.7,.8),hit:{fire:7,bits:[['brick',8,4.6,.28],['glass',6,4.8,.22]],sound:()=>clank(1.6)}})},
