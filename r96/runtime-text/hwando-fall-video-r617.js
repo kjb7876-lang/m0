@@ -51,7 +51,7 @@ const bossOf=r=>(r?.enemies||[]).find(e=>e&&e.nativeId===BOSS&&!e.r61Clone&&!e.r
 const awake=e=>!!e&&e.hp>0&&!e.deadRecorded&&e.spawnState==='active';
 // 필수 패배(index.html R75 fall): 기사와 12초 겨루거나 기사 체력이 66% 아래가 되면 room.r75Falling 이 켜지고 기사는 숨고 뒤 서사가 열린다.
 // 보스가 실제로 죽는 경로(다른 층·옛 저장)도 함께 본다.
-const fell=(r,e)=>!!r?.r75Falling||(!!e&&(e.hp<=0||!!e.deadRecorded));
+const fell=(r,e)=>!window.__STORYWORLD_BOSS_SCENES_R2951__?.waiting?.()/* R2959: 여섯 검격이 끝난 뒤에 */&&(!!r?.r75Falling||(!!e&&(e.hp<=0||!!e.deadRecorded)));
 const failed={},tries={};
 const bossName=r=>{try{const e=bossOf(r);if(e?.name)return String(e.name).replace(/\s*\(.*\)\s*$/,'');}catch(_){}return '타락천사 기사';};
 

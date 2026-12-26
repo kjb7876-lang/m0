@@ -61,8 +61,8 @@ def clips(R,P,spec,leg,K):
     hit=[(0,{}),(.06,{'hips.t':(.02,-.03,-.08),'hips':(-3,5,3),'body':(-3,4,2),'chest':(-4,4,3),'neck':(-10,-6,4),'head':(-16,-10,6),**nk(lambda i:[(-10,4*(-1)**i,6),(-16,0,8),(-18,0,0)])}),(.17,{'hips.t':(.01,-.02,-.06),'chest':(-2,2,1),'neck':(-4,-2,2),'head':(-6,-4,2)}),(.30,{'neck':(3,0,0),'head':(3,0,0)})]
     z0={k:(0,)*len(v) for _,q in hit for k,v in q.items()};hit=e.keyed(hit+[(.44,z0)])
     def sl(u,p,q):   # 다리가 벌어지며 배가 바닥에 닿고, 머리가 마지막에 떨어진다
-        o={'hips.t':(.03*u,-lh*K['drop']*u,.03*u),'hips':(0,4*u,K['roll']*u),'body':(1*p,2*u,-2*u),'chest':(1.5*p,2*u,3*u),'neck':(K['nd']*.5*q,4*u,4*u),'head':(K['nd']*q,8*u,8*u),**{b+'.t':(0,-K['lid']*u,0) for b in R.order if b.startswith('ld')},**{b+'.t':(0,-K['sink']*q,0) for b in R.order if b.startswith('pt')},**{b:((-K['fold'] if K['wing'] else 6)*q,0,((-16 if b[-1]=='L' else 16) if K['wing'] else 14 if i%2 else -10)*q) for i,b in enumerate(b for b in R.order if b.startswith('pt'))},**nk(lambda i:[(K['nf']*(.9 if i<3 else .35)*q,0,12*(-1)**i*q),(K['nf']*(.7 if i<3 else .5)*q,0,10*(-1)**i*q),(K['nf']*.3*q,0,0)]),**{n+'.t':(0,-K['nsink']*q*(i<3),0) for i,n in enumerate(neck)}}
-        for n,z,s in leg:o[n]=(s*K['spl']*u,.015*u,(z-.45)*K['spl']*1.4*u,(20 if z<.5 else -12)*u,s*18*u)
+        o={'hips.t':(.03*u,-lh*K['drop']*u,.03*u),'hips':(0,4*u,K['roll']*u),'body':(1*p,2*u,-2*u),'chest':(1.5*p,2*u,3*u),'neck':(K['nd']*.5*q,4*u,4*u),'head':(K['nd']*q,8*u,8*u),**{b+'.t':(0,-K['lid']*u,0) for b in R.order if b.startswith('ld')},**{b+'.t':(0,-K['sink']*q*K.get('sinkb',{}).get(b[2:4],1.),0) for b in R.order if b.startswith('pt')},**{b:((-K['fold'] if K['wing'] else 6)*q,0,((-16 if b[-1]=='L' else 16) if K['wing'] else 14 if i%2 else -10)*q) for i,b in enumerate(b for b in R.order if b.startswith('pt'))},**nk(lambda i:[(K['nf']*(.9 if i<3 else .35)*q,0,12*(-1)**i*q),(K['nf']*(.7 if i<3 else .5)*q,0,10*(-1)**i*q),(K['nf']*.3*q,0,0)]),**{n+'.t':(0,-K['nsink']*q*(i<3),0) for i,n in enumerate(neck)}}
+        for n,z,s in leg:o[n]=(s*K['spl']*u,.015*u,(z-.45)*K['spl']*1.4*u,(20 if z<.5 else -12)*u*K.get('ftr',1.),s*18*u*K.get('ftr',1.))
         return o
     death=e.keyed([(0,{}),(.12,{'hips.t':(.01,.0,-.05),'hips':(-3,4,3),'chest':(-4,3,2),'neck':(-9,-5,3),'head':(-14,-8,5),**nk(lambda i:[(-10,0,6),(-14,0,8),(-16,0,0)])}),(.42,sl(.55,.5,.35)),(.52,sl(.60,.6,.45)),(.78,sl(1.,1.,.95)),(.90,sl(.96,.9,.88)),(1.08,sl(1.02,1.05,1.03)),(1.6,sl(1.03,1.08,1.06))])
     return e,[('Idle',idle,IT,True),('Walk',walk,WT,True),('Attack',atk,1.,False),('Hit',hit,.44,False),('Death',death,1.6,False)]
@@ -102,18 +102,25 @@ def make(name,out,**o):
             if q.get('claw'):ws+=[{'ft'+q['claw']+('L' if s>0 else 'R'):1.} for _ in S1];continue
             if q.get('neck'):
                 a=['nk'+m+x for x in 'abc'];pj=[pt[0],pt[1],pt[2]];tp=[pt[1],pt[2],pt[-1]];pr=q.get('on','body');cu=[kk[1],kk[2]]
-            else:a=[x+m for x in ('th','si','ft')];pj=[pt[0],pt[1],pt[2]];tp=[pt[1],pt[2],pt[3]];zf=(pt[0][2]-lo[2])/(hi[2]-lo[2]);pr=q.get('on') or ('' if K['up'] else K['legon'])+('hips' if zf<.4 else 'chest' if zf>.6 else 'body');leg.append((m,float(np.clip(zf,0,1)),s));cu=[kk[1],kk[2]]
+            else:a=[x+m for x in ('th','si','ft')];jn=q.get('jn',(0,1,2,3));pj=[pt[k_] for k_ in jn[:3]];tp=[pt[k_] for k_ in jn[1:]];zf=(pt[0][2]-lo[2])/(hi[2]-lo[2]);pr=q.get('on') or ('' if K['up'] else K['legon'])+('hips' if zf<.4 else 'chest' if zf>.6 else 'body');leg.append((m,float(np.clip(zf,0,1)),s));cu=[kk[jn[1]],kk[jn[2]]]
             for b,x,y in zip(a,pj,tp):R.add(b,x,y,pr);pr=b
             g=K['gb']
             for t in S1:
                 u=float(sm(cu[0]-g,cu[0]+g,t));w=float(sm(cu[1]-g,cu[1]+g,t));z={a[0]:1-u,a[1]:u*(1-w),a[2]:u*w};ws.append({b:x for b,x in z.items() if x>.01})
     for n,w in K['wing'].items():   # 날개처럼 얇은 판: 옆그림 조각을 부풀려 등에 단다
-        from asm import Asm,SIDE,ry,rz
-        i=col[n];x0,y0,x1,y1=w['box'];b=A_[w.get('sheet','side')];im[1024-STRIP+3:1021,i*pw+3:(i+1)*pw-3]=cv2.resize(b[1][y0:y1,x0:x1],(pw-6,STRIP-6),interpolation=cv2.INTER_CUBIC)
-        for s in (1,-1):
-            t=Asm();at=V(w['x']*s,(488-w['piv'][1])/KG,(w['piv'][0]+w.get('dz',0)-cs)/KG);t.slab(b,w['box'],w.get('T',5.),'z',at,M=ry(-w['yaw']*s)@rz(-w.get('tilt',0)*s)@SIDE,R=w.get('R',8.),step=2.2,tri=w.get('tri',500),piv=w['piv'])
+        from asm import Asm,SIDE,ry,rz,rx
+        if 'poly' in w:p_=np.array(w['poly']);w={**w,'box':(int(p_[:,0].min()),int(p_[:,1].min()),int(p_[:,0].max()),int(p_[:,1].max()))}
+        i=col[n];x0,y0,x1,y1=w['box'];b=A_[w.get('sheet','side')];from scipy.ndimage import distance_transform_edt as _ed,binary_erosion as _be;ix_=_ed(~_be(b[0]>.5,iterations=3),return_distances=False,return_indices=True);b=(b[0],b[1][ix_[0],ix_[1]]);im[1024-STRIP+3:1021,i*pw+3:(i+1)*pw-3]=np.clip(cv2.resize(b[1][y0:y1,x0:x1],(pw-6,STRIP-6),interpolation=cv2.INTER_CUBIC),0,255)
+        for s in ((1,) if w.get('face') else (1,-1)):
+            t=Asm();at=V(w['x']*s,(488-w['piv'][1])/KG+w.get('dy',0.),(w.get('pz',w['piv'][0])+w.get('dz',0)-cs)/KG);M_=rx(-w['tilt']) if w.get('face') else ry(-w['yaw']*s)@rz(-w.get('tilt',0)*s)@SIDE;M_=M_*w.get('sc',1.)
+            if 'poly' in w:from shard import leaf;leaf(t,b,w['poly'],w.get('T',5.),'z',at,w['piv'],M=M_,R=w.get('R'),tri=w.get('tri',500),curl=w.get('curl',0.),step=2.2)
+            else:t.slab(b,w['box'],w.get('T',5.),'z',at,M=ry(-w['yaw']*s)@rz(-w.get('tilt',0)*s)@SIDE,R=w.get('R',8.),step=2.2,tri=w.get('tri',500),piv=w['piv'])
             v,nn,f=np.vstack(t.P),np.vstack(t.N),np.vstack(t.F);u=np.vstack(t.U)[:,1:];AP.append(v);AN.append(nn);AF.append(f+nb);nb+=len(v);AU.append(np.stack([(i*pw+5+u[:,0]*(pw-10))/2048,(1024-STRIP+5+u[:,1]*(STRIP-10))/1024],1))
             m='pt'+n+('L' if s>0 else 'R');R.add(m,at,v[np.abs(v-at).sum(1).argmax()],'ld'+w['on']);ws+=[{m:1.}]*len(v)
+    for q in K.get('blk',()):   # 모난 덩이(책 꾸러미·상자): 그림 띠를 두른 들보를 등에 얹는다. p = (가로 m, 화소 y, 옆그림 화소 z)
+        from asm import Asm
+        t=Asm();i=col[q['pat']];t.rod(raw[1],[(0,0),(9,9)],[4,4],[(x*KG,y,z-cs) if 0 else (x,y,(z-cs)/KG) for x,y,z in q['p']],q['r'],'z',n=q.get('n',9),m=q.get('m',20),flat=q['flat'],side=q.get('side',(0,1,0)),hard=1,box=1,dent=q.get('dent',.03),w=16,h=16)
+        v,nn,f=np.vstack(t.P),np.vstack(t.N),np.vstack(t.F);u=np.vstack(t.U)[:,1:];AP.append(v);AN.append(nn);AF.append(f+nb);nb+=len(v);AU.append(np.stack([(i*pw+5+u[:,0]*(pw-10))/2048,(1024-STRIP+5+u[:,1]*(STRIP-10))/1024],1));m='ptb%d'%len([b for b in R.order if b.startswith('ptb')]);R.add(m,v.mean(0),v.mean(0)+V(0,.1,0),'ld'+q['on']);ws+=[{m:1.}]*len(v)
     P,N,F,uv=np.vstack(AP),np.vstack(AN),np.vstack(AF),np.vstack(AU);g=P[:,1].min();P=P-V(0,g,0)
     for b in list(R.J):R.J[b]=R.J[b]-V(0,g,0);R.T[b]=R.T[b]-V(0,g,0)
     R.J['root']=V(0,0,0);R.T['root']=V(0,.1,0);K['H']=float(P[:,1].max());K['lh']=float(np.mean([R.J['th'+n][1] for n,_,_ in leg]))

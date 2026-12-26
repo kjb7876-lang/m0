@@ -5,9 +5,9 @@
 const {stage}=require('../r1590/stage.cjs');
 let n=0,fail=0;const ok=(c,m,x)=>{n++;if(!c)fail++;console.log((c?'ok  ':'FAIL')+' '+m+(x===undefined?'':' '+JSON.stringify(x)));};
 const ON={'storyworld.r1396.mob3d':'on'},dt=1/60,near=(a,b,e=.03)=>Math.abs(a-b)<=e;
-/* 루시퍼·타락천사 기사는 R1847·R1848, 웃는 가면은 R2597 에서 제 큰 동작을 받았다(qa/r1843) → 아직 공통 몸짓을 쓰는 네트워크 합창체(카드)와 순찰자(온몸 뼈대)로 잰다 */
+/* 루시퍼·타락천사 기사는 R1847·R1848, 웃는 가면은 R2597 에서 제 큰 동작을 받았다(qa/r1843) → 네트워크 합창체(카드)와 순찰자(온몸 뼈대)로 잰다. R3120~R3157 로 합창체까지 제 큰 동작을 받아 카드 보스에는 공통 몸짓만 쓰는 이가 없다 → 합창체는 제 큰 동작(solo)을 뺀 모습으로 재어, 새 모델이 제 동작 없이 들어와도 공통 몸짓이 그대로 받쳐 주는지 지킨다(제 동작은 qa/r1843) */
 const SET={lucifer:{name:'루시퍼 · 가면 벗은 초천사',zone:'ep1a11'},netchoir:{name:'네트워크 합창체',zone:'cult02'},patroller:{name:'순찰자',zone:'ep1a09',room:{samongR103:{zone:'sz115-S02-8'}}},rootkeeper:{name:'뿌리의 문지기',zone:'dist00'},gateframe:{name:'기억의 문 수호 프레임',zone:'u203'},memcensor:{name:'기계화 제12단계 기억 검열기',zone:'u204'}};
-const start=async (kid,q=SET[kid])=>{const S=await stage({kid,room:{id:q.zone,layer:'STORY',enemies:[],...q.room},storage:ON}),e=S.boss({name:q.name});S.W.player.x=3;S.W.player.y=1;await S.ready(e);S.run=(m,f)=>{for(let i=0;i<m;i++){S.draw(dt,e);if(f&&f(i)===false)return i;}return m;};S.run(40);return [S,e,S.live()];};
+const start=async (kid,q=SET[kid])=>{const S=await stage({kid,room:{id:q.zone,layer:'STORY',enemies:[],...q.room},storage:ON}),e=S.boss({name:q.name});S.W.player.x=3;S.W.player.y=1;await S.ready(e);if(kid==='netchoir'){const C=S.live().A.clips;for(const k in C)if(C[k].m.solo)delete C[k];}S.run=(m,f)=>{for(let i=0;i<m;i++){S.draw(dt,e);if(f&&f(i)===false)return i;}return m;};S.run(40);return [S,e,S.live()];};
 const swing=(S,e,W=.8)=>{e.attack={angle:Math.atan2(S.W.player.y-e.y,S.W.player.x-e.x),elapsed:0,windup:W,duration:W+.9,castWindup150:W};};
 (async()=>{
  for(const kid of ['netchoir','patroller']){const [S,e,L]=await start(kid),B=S.api,A=L.A,C=A.clips;
