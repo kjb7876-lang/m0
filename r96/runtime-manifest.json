@@ -47359,8 +47359,8 @@
     },
     {
       "path": "assets/r2951/dist04.webp",
-      "bytes": 116016,
-      "sha256": "3bda5c473bdef656c4fda53a7ffaa6808d2f40ebc4ae6974a92ff3c9a6889446"
+      "bytes": 119636,
+      "sha256": "b1aec4c72e52bab428623c3689adbc0d1b7cc76d05609d44ffe9ecf25a5bb885"
     },
     {
       "path": "assets/r2951/dist05.webp",
@@ -97089,8 +97089,8 @@
     },
     {
       "path": "boss-scene-attacks-r3051.js",
-      "bytes": 26524,
-      "sha256": "f474113fc22287e358b903dd273d5502a5b9ff8a55b03ebf400c49783e2bfcd1"
+      "bytes": 26800,
+      "sha256": "0da66fac5d4c3f8418e4283449b7d67011d8ce4652d9c7c93bfbfa9fe5c24f85"
     },
     {
       "path": "boss-scene-attacks-r3052.js",
@@ -97099,8 +97099,8 @@
     },
     {
       "path": "boss-scenes-r2951.js",
-      "bytes": 66062,
-      "sha256": "cfc8dcf1b76adfbf3caafb84dc63df6c8a591756462475939ae2f89afdb88c9b"
+      "bytes": 66070,
+      "sha256": "678a23d4d05852c84ed447d94a53d7306c852290c7929b5c11a780e0e09e067a"
     },
     {
       "path": "boss-scenes-r2953.js",
@@ -101464,7 +101464,7 @@
     }
   ],
   "fileCount": 20292,
-  "totalBytes": 2847532022,
+  "totalBytes": 2847535926,
   "webHTMLSha256": "217c35bbe15bf91939c469195e8f60e28d7ae650204b7d881fe2583c64269b25",
   "largest": [
     {
