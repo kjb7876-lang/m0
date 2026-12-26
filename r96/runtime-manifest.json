@@ -46198,6 +46198,11 @@
       "sha256": "512743d4edf643821220bb435ec6c4e1f2ae6e1cad0ee90410d1e0df1f19e0ee"
     },
     {
+      "path": "assets/r2581/foot-ink.webp",
+      "bytes": 62308,
+      "sha256": "12b1fd78566e79b16d93c11a60027ca9f558c513012905079ee63752e0c846a0"
+    },
+    {
       "path": "assets/r271/hwando/attack-e.webp",
       "bytes": 355176,
       "sha256": "9e57a6503379022d86d020749f6ac6b7ec42837eda435fa93fd72bb03bccb7ca"
@@ -97788,6 +97793,11 @@
       "sha256": "060d6a101617390d1d02e334cd86ca7bf8cb504769e3d34dc93ca26c904b2ee5"
     },
     {
+      "path": "hero-foot-r2581.js",
+      "bytes": 11193,
+      "sha256": "59667488042e1b08157f4a70509ca3c6b6cbf6169ac7e5a714133679eb6e565b"
+    },
+    {
       "path": "hero-fx-3d-r1336.js",
       "bytes": 16337,
       "sha256": "f6c6a5cf48fceba5ce9a8237f9e5ad2766dc3d3d8a596aef42ecdcd5f5d4d75c"
@@ -98204,8 +98214,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 6621984,
-      "sha256": "70f5cba399ae97f44413b61533bdef19819fe223f429d1b6573f301c64791cd2"
+      "bytes": 6622029,
+      "sha256": "04861b59d42e698fbe970143bc21bb047270b9b25a721dc6065dffabf6c1e097"
     },
     {
       "path": "ink-chars-r1090.js",
@@ -100593,9 +100603,9 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 20118,
-  "totalBytes": 2831110789,
-  "webHTMLSha256": "70f5cba399ae97f44413b61533bdef19819fe223f429d1b6573f301c64791cd2",
+  "fileCount": 20120,
+  "totalBytes": 2831184335,
+  "webHTMLSha256": "04861b59d42e698fbe970143bc21bb047270b9b25a721dc6065dffabf6c1e097",
   "largest": [
     {
       "path": "index.html",
