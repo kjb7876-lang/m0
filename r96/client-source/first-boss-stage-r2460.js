@@ -18,7 +18,7 @@ const RULE=Object.freeze({turn:[.65,.3],intro:5.4,snap:2.6,again:2.1,see:9.5,tur
  /* R2463 마지막 버팀: 국면마다 큰 기술을 한 번 보이기 전에는 이 체력 아래로 내려가지 않는다(8초 만에 끝나 셋째 국면의 큰 기술을 못 보던 것). 한 방에 over 넘게 깎는 영웅은 막지 않는다 */ stand:Object.freeze({at:Object.freeze([.305,.305,.1]),over:.35}),
  /* R2464 한 대의 무게: 이어 벨수록 보스 몸이 오래 굳었다(freeze, 초) 세게 밀리고(push, 보스 3D 의 shove) 화면이 칼이 간 쪽으로 밀린다(cam, 칸). 게임 시간을 멈추는 것은 깊은 한 칼과 영웅이 맞을 때뿐.
   * 영웅이 맞으면 몸이 밀리기 시작한 뒤(after)에 멈춰 그 자세가 보인다(R2571). least·gap = 멈칫할 만한 피해(최대 체력의 몫)와 간격 */
- blow:Object.freeze({freeze:Object.freeze([.04,.045,.05,.06,.1]),push:Object.freeze([.8,.9,1.05,1.2,2]),cam:Object.freeze([.09,.095,.105,.12,.2]),max:.4,hurt:Object.freeze({after:.06,stop:.09,cam:.24,least:.012,gap:.45}),slam:Object.freeze({cam:.07,shake:.16,gap:.3,reach:3.4})})});
+ blow:Object.freeze({freeze:Object.freeze([.04,.045,.05,.06,.1]),push:Object.freeze([.8,.9,1.05,1.2,2]),cam:Object.freeze([.09,.095,.105,.12,.2]),max:.4,/* 뿌리를 벤 뒤 무릎 꿇은 장면을 큰 기술이 끊지 않는 시간 */kneel:1.9,hurt:Object.freeze({after:.06,stop:.09,cam:.24,least:.012,gap:.45}),slam:Object.freeze({cam:.07,shake:.16,gap:.3,reach:3.4})})});
 const stageOf=f=>f<=RULE.turn[1]?2:f<=RULE.turn[0]?1:0;
 /* 심장 박동: 두 번 치고 쉰다(쿵-쿵) */
 const pulse=(t,bpm)=>{const p=((t*bpm/60)%1+1)%1,a=p<.36?Math.exp(-p*13):0,b=p>=.24?Math.exp(-(p-.24)*10)*.62:0;return clamp(Math.max(a,b));};
@@ -57,7 +57,7 @@ const GIM=()=>window.__STORYWORLD_BOSS_GIMMICK_R1640__;
 
 // ── 진행 ── 이 방, 이 보스 하나의 상태
 let S=null;const clock={game:0,real:0,pend:0},slow={k:1,left:0};
-function fresh(r,e){return{stood:false,braced:false,lastHp:e.hp,flinch:0,punch:0,pulsed:false,blow:{n:0,at:-9,deepAt:-9},owed:0,hurtAt:-9,slamAt:-9,due:new Map(),swung:false,room:r,e,mode:'sleep',t:0,stage:0,holdTo:0,hx:e.x,hy:e.y,ultAt:0,weak:false,ult:null,dealt:0,wave:[9,0],open:0,snapped:false,named:false,cut:null,later:null,pace:1,snap:RULE.snap,end:RULE.intro,acted:false,seen:G(()=>localStorage.getItem(SEEN)==='1',false)};}
+function fresh(r,e){return{stood:false,braced:false,lastHp:e.hp,flinch:0,punch:0,pulsed:false,blow:{n:0,at:-9,deepAt:-9},owed:0,rest:0,hurtAt:-9,slamAt:-9,due:new Map(),swung:false,room:r,e,mode:'sleep',t:0,stage:0,holdTo:0,hx:e.x,hy:e.y,ultAt:0,weak:false,ult:null,dealt:0,wave:[9,0],open:0,snapped:false,named:false,cut:null,later:null,pace:1,snap:RULE.snap,end:RULE.intro,acted:false,seen:G(()=>localStorage.getItem(SEEN)==='1',false)};}
 function slowmo(k,sec){if(calm())return;slow.k=k;slow.left=sec;}
 function hold(sec){S.holdTo=Math.max(S.holdTo,T()+sec);S.hx=S.e.x;S.hy=S.e.y;S.e.r1640Quiet=Math.max(+S.e.r1640Quiet||0,S.holdTo+.4);}
 function go(mode){S.mode=mode;S.t=0;}
@@ -74,7 +74,7 @@ function tickStage(dt,real){const e=S.e,t=T();S.t+=dt*S.pace;
  if(S.mode==='turn'){haul();if(S.t>=RULE.turnT)go('fight');}
  else if(S.mode==='ult'){ultStep();}
  if(S.mode==='fight'){if(n>S.stage&&(S.stage===0||S.stood)){turn(n);return;}
-  if(S.stage>0&&!S.stood&&S.braced&&!busy()){rewrap();S.flinch=1;startUlt();return;}
+  if(S.stage>0&&!S.stood&&S.braced&&!busy()&&t>=S.rest){rewrap();S.flinch=1;startUlt();return;}
   if(S.ultAt&&t>=S.ultAt&&(S.pulsed||!GIM()?.active?.())&&!busy()&&!(e.r1640Open>t))startUlt();}}
 /* 지금 국면에서 지켜야 하는 체력(없으면 0) */
 const floorOf=()=>!S||!here()||S.stood&&S.stage>0||!(S.mode==='fight'||S.mode==='turn'||S.mode==='ult')?0:RULE.stand.at[S.stage]*S.e.maxHp;
@@ -122,7 +122,7 @@ function sig(e,rows,lead){if(!S||!X||e!==S.e||!here())return false;const t=T();f
 /* R1640 기믹과 맞물림: 시작하면 2D 뿌리 대신 진짜 뿌리가 문지기를 묶고, 베면 무릎을 꿇는다 */
 function heard(ev){if(!S||!here()||ev?.e!==S.e)return;const s=ev.spots?.[0];
  if(ev.type==='start'&&s){S.cut={x:s.x,y:s.y,hits:0,at:clock.game,dead:0};S.ultAt=0;S.pulsed=false;tether();}
- else if(ev.type==='solve'){stats.cuts++;S.weak=true;S.pulsed=false;S.ultAt=T()+RULE.ult.wait+1.2;act3('kneel',{hold:3});slowmo(.12,.22);shake(.6);thump(1);severed(true);}
+ else if(ev.type==='solve'){stats.cuts++;S.weak=true;S.pulsed=false;S.ultAt=T()+RULE.ult.wait+1.2;S.rest=T()+RULE.blow.kneel;act3('kneel',{hold:3});slowmo(.12,.22);shake(.6);thump(1);severed(true);}
 /* R2510: 못 풀고 시간이 흐르면 굵은 뿌리로 진이 흘러들어 문지기를 다시 감싼다. 회복·피해 감소 숫자는 R2510 이 맡는다 */
  else if(ev.type==='pulse'){stats.pulses++;S.pulsed=true;S.ultAt=T()+1.6;S.flinch=1;thump(.9);rumble(.7,.8);shake(.4);rewrap();}
  else if(ev.type==='miss'){S.ultAt=T()+1;severed(false);}}

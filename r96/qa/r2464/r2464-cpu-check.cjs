@@ -58,6 +58,9 @@ for(const[o,m]of[[{b3:false},'3D 보스가 없어도'],[{old:true},'미는 길�
 
 // ── 무릎 꿇은 몸을 가리지 않는다 ── 끊긴 뿌리의 보스 쪽 토막은 곧 치운다
 {const w=world();w.c.gim={spots:[{x:18,y:16,hits:0}]};w.emit({type:'start',spots:[{x:18,y:16}]});w.run(1.5);const R=()=>(w.S().stubs||[]);w.c.gim=null;w.emit({type:'solve'});w.run(.15);ok(R().length===1&&R()[0]>.2,'벤 순간에는 끊긴 토막이 튕긴다');w.run(.65);ok(R().every(g=>g<=.05),'.8초 안에 보스 앞에서 사라진다('+R().map(g=>g.toFixed(2)).join()+')');}
+/* 뿌리를 벤 보람: 문턱(30.5%)에 바로 닿아도 무릎 꿇은 장면을 큰 기술이 곧장 끊지 않는다 */
+{const w=world();w.boss.hp=640;w.run(3.5);w.c.gim={spots:[{x:18,y:16,hits:0}]};w.emit({type:'start',spots:[{x:18,y:16}]});w.run(1);w.c.gim=null;w.emit({type:'solve'});w.run(.3);cut(w,340);cut(w,100);let at=0,t=.3;w.run(6,()=>{t+=1/60;if(!at&&w.S().mode==='ult')at=t;});
+ ok(Math.abs(w.boss.hp-305)<1e-6,'그동안에도 문턱은 지킨다('+w.boss.hp+')');ok(at>=1.8&&at<=2.6,'무릎 꿇은 뒤 1.8초는 온전히 보이고 그다음 큰 기술('+at.toFixed(2)+'초)');}
 {const w=world({zone:'dist01'});cut(w);w.call('hurt',40,w.boss);ok(peak(w)[0]<1e-6&&w.shoves.length===0,'다른 방은 그대로');}
 {const w=world();w.F.set(false);const t=w.c.time;cut(w);w.call('hurt',40,w.boss);ok(peak(w)[0]<1e-6&&w.shoves.length===0&&near(w.c.time-t,.3,1e-6),'무대를 끄면 모두 쉰다');}
 console.log(`R2464 ${n-bad}/${n}`);process.exit(bad?1:0);
