@@ -2455,8 +2455,8 @@ jobs:
         run: node r96/qa/r790/r790-cpu-check.cjs
       - name: R791 story key NPC 2 (last305 - the defeated goblin chief leaves the rose seal by the altar; no seal → exit story does not start; R790 gwibitang gate unchanged, ledgers do not mix) CPU check
         run: node r96/qa/r791/r791-cpu-check.cjs
-      - name: R792 story key NPC 3 (Dots sheets - the youth breathes and holds out the bowl when the hero comes near; ep1a10 medic and ep1a11 physician by the altar after the boss; chief single frame unchanged) CPU check
-        run: node r96/qa/r792/r792-cpu-check.cjs
+      - name: R792 story key NPC 3 (Dots sheets - the youth breathes and holds out the bowl when the hero comes near; ep1a10 medic and ep1a11 Michaela (R2930) by the altar after the boss; chief single frame unchanged) CPU check
+        run: node r96/qa/r792/r792-cpu-check.cjs && node r96/qa/r2930/r2930-cpu-check.cjs
       - name: R793 story key NPC 4 (ep1b05 Seoyun by the boss door - ask her permission before the door story; no kill seal; other gates unchanged) CPU check
         run: node r96/qa/r793/r793-cpu-check.cjs
       - name: R794 story key NPC 5 (murder04 Han Yigyeong by the boss door - tell her the truth must come out before the door story; no kill seal) CPU check

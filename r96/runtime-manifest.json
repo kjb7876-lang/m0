@@ -46693,6 +46693,16 @@
       "sha256": "469fa9917d262b47929940f1868ffbf9d573512b53ac61993de0bf83921e1f0d"
     },
     {
+      "path": "assets/r2930/npc/michaela-bust.webp",
+      "bytes": 53052,
+      "sha256": "c21617e0a6148c0dedba44daa0fd4c463d500837098a5059b45262221d79d3b5"
+    },
+    {
+      "path": "assets/r2930/npc/michaela-seat6.webp",
+      "bytes": 83892,
+      "sha256": "fb465db1e4064ca82c7a5b9cfda0ff580520e967feefc964a169689879d83e30"
+    },
+    {
       "path": "assets/r299/arch.webp",
       "bytes": 42342,
       "sha256": "21c45295331c035f9c1cf3cf83fd7f9391b08dc030750558b78aebb31996aca2"
@@ -99009,8 +99019,8 @@
     },
     {
       "path": "npc-r790.js",
-      "bytes": 33959,
-      "sha256": "613aa1d9a1efd57c85440ce0347ee6b9e039d54440da5161130c86a82be9e633"
+      "bytes": 35211,
+      "sha256": "fbac5eb3d58ab56e1346751bbbb98c259aa273bf4e5d53d5cca0e8545b15d240"
     },
     {
       "path": "outcrops-r839.js",
@@ -100583,8 +100593,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 20116,
-  "totalBytes": 2831087464,
+  "fileCount": 20118,
+  "totalBytes": 2831225660,
   "webHTMLSha256": "65fafac04dffd930688615cc1ad4836318930753ca428ec75e73cb2eb8799ed4",
   "largest": [
     {
