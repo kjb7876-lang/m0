@@ -27,10 +27,10 @@ const FAV=['hwando','gunner','michaela'],REST=['hunter','slayer','lauren','neon'
 {const {sb,procs}=world({open:ALL.filter(z=>z!=='restU2')});const U=sb.window.__STORYWORLD_PASSIVE_UNLOCK_R1025__;const seen={};
  for(let i=0;i<1400;i++){for(const h of U.summonList('seoha',['seoha']))seen[h]=(seen[h]||0)+1;procs.v++;}
  check('⑥ 서사 안 연 환도는 안 나옴 '+JSON.stringify(seen),!seen.hwando&&(seen.gunner||0)>0&&(seen.michaela||0)>0);}
-// ⑦ 소환 수 3명(문턱+20레벨): 겹치지 않고, 세 영웅이 함께 나오는 비율이 높음
+// ⑦ 문턱+20레벨에서도 한 명(R2740, 사용자 2026-12-26 01:28Z, 예전 3명)이고, 비중대로 세 영웅이 자주 나옴
 {const {sb,procs}=world({level:35});const U=sb.window.__STORYWORLD_PASSIVE_UNLOCK_R1025__;let bad=0,favs=0;const N=1400;
- for(let i=0;i<N;i++){const l=U.summonList('seoha',['seoha']);if(l.length!==3||new Set(l).size!==3)bad++;favs+=l.filter(h=>FAV.includes(h)).length;procs.v++;}
- check('⑦ 3명·겹침 없음',bad===0);check('⑦ 세 자리 중 환도·기억사수·미카엘라 평균 ≥1.9명 ('+(favs/N).toFixed(2)+')',favs/N>=1.9);}
+ for(let i=0;i<N;i++){const l=U.summonList('seoha',['seoha']);if(l.length!==1)bad++;favs+=l.filter(h=>FAV.includes(h)).length;procs.v++;}
+ check('⑦ 늘 한 명',bad===0);check('⑦ 환도·기억사수·미카엘라가 열에 일곱 넘게(비중 12/16) ('+(favs/N).toFixed(2)+')',favs/N>=.7);}
 // ⑧ 조종 영웅은 빠짐(환도로 조종 중이면 환도 안 나옴)
 {const {sb,procs}=world();const U=sb.window.__STORYWORLD_PASSIVE_UNLOCK_R1025__;let hw=0;for(let i=0;i<700;i++){if(U.summonList('seoha',['seoha','hwando']).includes('hwando'))hw++;procs.v++;}check('⑧ exclude 지킴',hw===0);}
 // ⑨ 끄면 원래(서사 순 첫 1명)
