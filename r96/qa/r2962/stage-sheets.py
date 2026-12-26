@@ -16,11 +16,11 @@ def signal():
     """의존 신호: 물결치는 맥 하나를 얇은 막이 감싼다. 삼킬 때마다 볼록한 덩이가 줄을 따라 간다"""
     im = strip(); d = ImageDraw.Draw(im); L = W * 2
     def y(x, k): return mid + math.sin(x / L * math.tau * 6 + k) * 34
-    for w, col in ((104, (34, 10, 24)), (76, (128, 48, 82)), (54, (196, 92, 130))): d.line([(x, y(x, 0)) for x in range(-20, L + 21, 12)], fill=col + (255,), width=w, joint='curve')
+    for w, col in ((104, (20, 8, 14)), (76, (74, 22, 36)), (50, (122, 38, 50))): d.line([(x, y(x, 0)) for x in range(-20, L + 21, 12)], fill=col + (255,), width=w, joint='curve')
     for i in range(6):
         x = (i + .5) * L / 6; h = y(x, 0)
-        for r, q, col in ((88, 74, (34, 10, 24)), (74, 60, (214, 108, 146)), (40, 32, (255, 214, 226))): d.ellipse((x - r, h - q, x + r, h + q), fill=col + (255,))
-    d.line([(x, y(x, 0) - 13) for x in range(-20, L + 21, 12)], fill=(255, 210, 224, 255), width=10, joint='curve'); return done(im)
+        for r, q, col in ((88, 74, (20, 8, 14)), (74, 60, (138, 42, 52)), (34, 26, (236, 116, 98))): d.ellipse((x - r, h - q, x + r, h + q), fill=col + (255,))
+    d.line([(x, y(x, 0) - 13) for x in range(-20, L + 21, 12)], fill=(214, 112, 104, 255), width=8, joint='curve'); return done(im)
 
 
 def will(core, glow, dark):
@@ -67,6 +67,55 @@ class Ink:
 
 STEEL, CAPE, ROBE, SLEEVE, HAIRW, HAIRE = (150, 162, 190), (66, 84, 130), (158, 48, 44), (226, 218, 206), (112, 76, 52), (34, 28, 34)
 FIVE = ((62, 108, 176), (208, 58, 48), (236, 190, 72), (240, 236, 226), (60, 60, 74))
+
+
+LAUREN = os.path.join(HERE, '..', '..', 'runtime-text', 'assets', 'r130', 'lauren')
+
+
+def twin(west, pose):
+    """두 주인 = 정본의 '라우렌 쌍둥이 기사'(잔혹동화의 창기사·무속 몽세의 창술사). 게임에 있는 라우렌 원화에서 보랏빛만 푸른빛·붉은빛으로 옮긴다.
+    0 = 빈손의 뒷모습(창을 든 쪽을 지우고 빈손 쪽 몸을 맞대어 둔다), 1 = 창을 비껴 들어 권한을 쓴다, 2 = 창을 내지르며 뛰어든다"""
+    im = Image.open(os.path.join(LAUREN, ('actions-consistent-lauren-attack-back', 'g-ne', 'g-e')[pose] + '.webp')).convert('RGBA')
+    if pose == 0:
+        box = im.getchannel('A').point(lambda v: 255 if v > 90 else 0); a = np.asarray(box)[:, :]; ys, xs = np.nonzero(a); y0, y1 = ys.min(), ys.max(); band = a[int(y0 + (y1 - y0) * .2):int(y0 + (y1 - y0) * .26)]; q = np.nonzero(band.any(0))[0]; cuts = np.nonzero(np.diff(q) > 3)[0]; head = q[:cuts[0] + 1] if len(cuts) else q; c = int((head.min() + head.max()) / 2)
+        L = im.crop((0, 0, c, im.height)); o = Image.new('RGBA', (c * 2, im.height)); o.paste(L, (0, 0)); o.paste(L.transpose(Image.FLIP_LEFT_RIGHT), (c, 0)); im = o
+    if pose == 2: im = Image.open(os.path.join(LAUREN, '..', '..', 'r437', 'attack', 'lauren', 'attack-e.webp')).convert('RGBA'); w = im.width // 6; im = im.crop((w * 3, 0, w * 4, im.height))
+    return fit(dye(im, west), base=True)
+
+
+def dye(im, west):
+    """보랏빛만 골라 서쪽은 푸른빛, 동쪽은 붉은빛으로"""
+    p = np.asarray(im).astype(np.float32); r, g, b = p[..., 0], p[..., 1], p[..., 2]; hi, lo = p[..., :3].max(-1), p[..., :3].min(-1); d = hi - lo
+    violet = np.clip((np.minimum(r, b) - g) / 26, 0, 1) * np.clip((b - r * .62) / 24, 0, 1); k = np.clip(d * 1.25, 0, 255); base = lo * .82
+    new = np.stack([base + k * .16, base + k * .42, base + k * 1.12], -1) if west else np.stack([base + k * 1.16, base + k * .2, base + k * .17], -1)
+    p[..., :3] = p[..., :3] + (np.clip(new * 1.2 + 8, 0, 255) - p[..., :3]) * violet[..., None]; p[..., :3] = np.clip(p[..., :3] * 1.12 + 6, 0, 255)
+    return Image.fromarray(p.astype(np.uint8), 'RGBA')
+
+
+def pike(west):
+    """주인 없는 창: 두 사람이 드는 바로 그 창. 원화에서 날과 자루 윗부분을 오려 자루만 이어 붙인다"""
+    im = Image.open(os.path.join(LAUREN, 'actions-consistent-lauren-attack-back.webp')).convert('RGBA'); A = np.asarray(im.getchannel('A')) > 90; ys = np.nonzero(A.any(1))[0]; y0, y1 = ys.min(), ys.max(); xs = np.nonzero(A[y0:y0 + 20].any(0))[0]; c = int(xs.mean()); r = 15; cut = int(y0 + (y1 - y0) * .33)
+    o = Image.new('RGBA', (r * 2, y1 - y0)); o.paste(im.crop((c - r, y0, c + r, cut)), (0, 0)); rod = im.crop((c - r, cut - 8, c + r, cut - 7)).resize((r * 2, 14)); y = cut - y0
+    m = Image.new('L', rod.size, 0); ImageDraw.Draw(m).rectangle((r - 5, 0, r + 5, 14), fill=255); rod.putalpha(Image.fromarray(np.minimum(np.asarray(rod.getchannel('A')), np.asarray(m))))
+    while y < o.height: o.paste(rod, (0, y)); y += 14
+    return fit(dye(o, west))
+
+
+def links():
+    """굵은 쇠사슬: 넓적한 고리와 모로 선 고리가 번갈아 물려, 휘둘러도 고리가 보인다"""
+    im = strip(); d = ImageDraw.Draw(im); n = 16; L = W * 2 / n
+    for i in range(1, n, 2):
+        x = i * L; d.rounded_rectangle((x - 40, mid - 36, x + L + 40, mid + 36), 34, fill=(10, 9, 13, 255)); d.rounded_rectangle((x - 30, mid - 25, x + L + 30, mid + 25), 24, fill=(120, 118, 128, 255)); d.line((x - 16, mid - 11, x + L + 16, mid - 11), fill=(232, 226, 220, 255), width=11)
+    for i in range(0, n, 2):
+        for x in (i * L, i * L + W * 2):
+            d.rounded_rectangle((x - 26, mid - 88, x + L + 26, mid + 88), 76, outline=(10, 9, 13, 255), width=56); d.rounded_rectangle((x - 16, mid - 78, x + L + 16, mid + 78), 68, outline=(128, 124, 134, 255), width=36); d.arc((x - 8, mid - 70, x + L + 8, mid + 60), 185, 350, fill=(240, 234, 226, 255), width=14)
+    return done(im)
+
+
+def raid():
+    """성문으로 몰려드는 적: 같은 성에 나오는 악몽 척후가 몸을 뉘어 덮쳐 오는 자세를 그대로 쓴다. 어두운 바닥에서 읽히게 천의 결만 밝힌다"""
+    im = Image.open(os.path.join(HERE, '..', '..', 'runtime-text', 'assets', 'r1395', '110-hando01-nightmare-scout', 'atk_side6.webp')).convert('RGBA'); w = im.width // 6; m = im.crop((w * 3, 0, w * 4, int(im.height * .9))); p = np.asarray(m).astype(np.float32); p[..., :3] = np.clip(p[..., :3] * np.array((1.42, 1.34, 1.5)) + (14, 8, 14), 0, 255); m = Image.fromarray(p.astype(np.uint8), 'RGBA')
+    return fit(whole(m))
 
 
 def lord(west, pose):
@@ -149,9 +198,9 @@ def claw():
 def sheet(z):
     """(띠 넷, 칸들). 칸 번호는 boss-scenes-r2962.js 의 C 와 같다"""
     q = lambda *a: fit(whole(crop(z, *a)), base=True); q2 = lambda s, *a: fit(whole(crop(s, *a)), base=True); gold = spark((255, 206, 120)); brick = shard((30, 24, 26), (128, 78, 66), (206, 150, 124)); slab = shard((26, 28, 36), (96, 104, 124), (178, 188, 208))
-    if z == 'hando01': return [signal(), wisp((84, 56, 96), 7, (22, 14, 28)), beam((255, 190, 214)), chain()], [q(0, 0, 313, 388), q(497, 0, 272, 328), q(428, 852, 149, 189), q(316, 386, 157, 246), lord(1, 0), lord(0, 0), spear(1), spear(0), core(), spark((255, 176, 206)), brick, slab]
-    if z == 'hando02': return [chain(), will((240, 248, 255), (104, 150, 232), (20, 30, 66)), beam((255, 222, 166)), will((255, 244, 226), (226, 84, 66), (62, 16, 16))], [q(0, 0, 313, 388), q(316, 0, 281, 315), q(246, 555, 175, 153), q(424, 555, 140, 142), q(567, 543, 122, 155), lord(1, 1), lord(0, 1), raider(), charm(), gold, brick, slab]
-    if z == 'hando03': return [chain(), wisp((104, 72, 140), 9, (24, 14, 36)), beam((255, 226, 160)), will((255, 252, 236), (232, 176, 88), (56, 34, 14))], [q2('hando02', 424, 701, 163, 120), q(275, 0, 103, 304), q(0, 0, 272, 328), q(760, 0, 125, 286), lord(1, 2), lord(0, 2), lord(1, 1), lord(0, 1), core(), gold, slab, claw()]
+    if z == 'hando01': return [signal(), wisp((84, 56, 96), 7, (22, 14, 28)), beam((255, 190, 214)), chain()], [q(0, 0, 313, 388), q(497, 0, 272, 328), q(428, 852, 149, 189), q(316, 386, 157, 246), twin(1, 0), twin(0, 0), pike(1), pike(0), core(), spark((255, 176, 206)), brick, slab]
+    if z == 'hando02': return [links(), will((240, 248, 255), (104, 150, 232), (20, 30, 66)), beam((255, 222, 166)), will((255, 244, 226), (226, 84, 66), (62, 16, 16))], [q(0, 0, 313, 388), q(316, 0, 281, 315), q(246, 555, 175, 153), q(424, 555, 140, 142), q(567, 543, 122, 155), twin(1, 1), twin(0, 1), raid(), charm(), gold, brick, slab]
+    if z == 'hando03': return [links(), wisp((104, 72, 140), 9, (24, 14, 36)), beam((255, 226, 160)), will((255, 252, 236), (232, 176, 88), (56, 34, 14))], [q2('hando02', 424, 701, 163, 120), q(275, 0, 103, 304), q(0, 0, 272, 328), q(760, 0, 125, 286), twin(1, 2), twin(0, 2), twin(1, 1), twin(0, 1), core(), gold, slab, claw()]
     raise SystemExit('모르는 지역: ' + z)
 
 
