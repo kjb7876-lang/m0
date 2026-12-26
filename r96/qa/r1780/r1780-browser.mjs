@@ -6,7 +6,7 @@ const phone=KIND!=='pc',vp={pc:{width:1280,height:720},phone:{width:844,height:3
 const b=await chromium.launch();let bad=0;const ck=(c,m)=>{console.log((c?'ok  ':'BAD ')+KIND+' '+m);if(!c)bad++;};
 try{const nc=b.newContext.bind(b);
  b.newContext=async o=>{const c=await nc({...o,viewport:vp,...(phone?{hasTouch:true,isMobile:true}:{})});await c.addInitScript(()=>Object.defineProperty(Navigator.prototype,'webdriver',{get:()=>false}));return c;};
- const {p}=await boot(b,{vp,init:{'storyworld.r619.videopause':'{"on":false}','storyworld.r1036.entryvideo':'{"on":false}','storyworld.r309.opening':'{"on":false}','storyworld.r372.rootgate':'{"on":false}'}});
+ const {p}=await boot(b,{vp,init:{'storyworld.r1396.mob3d':'off'/* R2920: 고른 적 없으면 3D 라, 이 검사는 2D 를 고른 사람에서 시작한다. 기본값은 r2920-browser.mjs */,'storyworld.r619.videopause':'{"on":false}','storyworld.r1036.entryvideo':'{"on":false}','storyworld.r309.opening':'{"on":false}','storyworld.r372.rootgate':'{"on":false}'}});
  const errs=[];p.on('pageerror',e=>errs.push(String(e).slice(0,160)));
  await go(p,ZONE);await skip(p);
  for(let i=0;i<8;i++){const s=p.locator('#r880 button',{hasText:'건너뛰기'});if(await s.isVisible().catch(()=>false))await s.click().catch(()=>{});await p.waitForTimeout(400);await skip(p);}

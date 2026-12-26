@@ -19421,7 +19421,13 @@
     "assets/r2930/npc/michaela-bust.webp",
     "assets/r2930/npc/michaela-seat6.webp",
     "hero-foot-r2581.js",
-    "mob-shots-r2700.js"
+    "mob-shots-r2700.js",
+    "assets/mob3d/r2055-last302-herb-wife.glb",
+    "assets/mob3d/r2056-last302-fisher.glb",
+    "assets/mob3d/r2057-last302-white-maiden.glb",
+    "assets/mob3d/r2058-last303-insomnia-fog-remnant.glb",
+    "boss3d-beat-r2655.js",
+    "mob-ash-death-r2781.js"
   ],
   "mediaPaths": [
     "assets/final42-r88/effects/081/atlas.png",
@@ -20496,5 +20502,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "ed34c38334550a422a64db8f6f07d22d49c407b9888a72bed8d12dc4ed2dc058"
+  "runtimeManifestSHA256": "f78a635e506bf067d7ec647b23215708bf1e15372825105f43a54e689119e4a0"
 }
