@@ -995,8 +995,8 @@ jobs:
         run: node r96/qa/r1385/r1385-cpu-check.cjs
       - name: R1389 3D scope (bosses + orb/box/machine/ghost mobs, quality 8.5 gate) CPU check
         run: node r96/qa/r1389/r1389-cpu-check.cjs
-      - name: R1396 single 3D mob/boss setting (default 2D, user list only) CPU check
-        run: node r96/qa/r1396/r1396-cpu-check.cjs
+      - name: R1396 single 3D mob/boss setting (R2920 default 3D) CPU check
+        run: node r96/qa/r1396/r1396-cpu-check.cjs && node r96/qa/r2920/r2920-cpu-check.cjs
       - name: R1780 one-tap 2D/3D mob switch button CPU check
         run: node r96/qa/r1780/r1780-cpu-check.cjs && node r96/qa/r1651/r1651-cpu-check.cjs
       - name: R1781 survival mode follows the 2D/3D button + R1791 new root tracker 3D CPU checks
