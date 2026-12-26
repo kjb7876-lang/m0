@@ -35254,8 +35254,8 @@
     },
     {
       "path": "assets/r1590/dist00-boss-rootkeeper.glb",
-      "bytes": 1611968,
-      "sha256": "daeaa670e40235e98bce9b78eaa090805f1d9be6e3b1d03afbe6c12adba7fa6d"
+      "bytes": 1570756,
+      "sha256": "45fcda641d4c2264f98c9f727b9c5a6ae979515f665815b51753fafa1e5be2f4"
     },
     {
       "path": "assets/r1590/dist01-boss-violet-angel.glb",
@@ -45611,6 +45611,11 @@
       "path": "assets/r242/hwando/walk-s.webp",
       "bytes": 207512,
       "sha256": "458f1ac168f008bf2b7e6a3f66283ca19296b60fdd76d4026b84eaab116c3add"
+    },
+    {
+      "path": "assets/r2464/bark-gash.webp",
+      "bytes": 150372,
+      "sha256": "1edd63f4c37051b77b6a28ce3c00b38751e355299931f97d4f000f4fad7813c2"
     },
     {
       "path": "assets/r248/mobs/index.json",
@@ -96664,8 +96669,8 @@
     },
     {
       "path": "boss-gimmick-r1640.js",
-      "bytes": 53556,
-      "sha256": "2fe4c7c1398cfcd6a13ab630d8f003a25c5674be7e6af73a490db25160e0a635"
+      "bytes": 53934,
+      "sha256": "e5a287fa9a9cbac83d68a5660a3c58cc562bbe2e7273382d3ffd56120da52550"
     },
     {
       "path": "boss-identity-r1346.js",
@@ -96739,8 +96744,8 @@
     },
     {
       "path": "boss3d-atelier-r1590.js",
-      "bytes": 182374,
-      "sha256": "d798703638795a8d9941e8d02f1a9ad1afded108d2879035faf8a963c08bdd3c"
+      "bytes": 184647,
+      "sha256": "4c0deb9024f93b9c7433d2869dc0013953c16af8554fbef4f5ec426c46aba4df"
     },
     {
       "path": "boss3d-kinds-a.js",
@@ -97594,8 +97599,8 @@
     },
     {
       "path": "disaster-r330.js",
-      "bytes": 140437,
-      "sha256": "63d949e98cb294d97758d77fc1c8edc79587698eed4baaefcb5c698a86bc6e6f"
+      "bytes": 140808,
+      "sha256": "2c0b8a9300f0986910696576ebb6821bb47b9a78a1a86ef0bc77c8fc3c8a6a1c"
     },
     {
       "path": "dist/phase1.js",
@@ -97944,8 +97949,8 @@
     },
     {
       "path": "first-boss-stage-r2460.js",
-      "bytes": 67056,
-      "sha256": "b0dfb59d3ff92be5fcc852d8a9916e7730ed4a3f026a7b2fd10172b3430961b4"
+      "bytes": 73523,
+      "sha256": "9405d83793cecb0ed1f5196033a8bdaf639cfaa86f83cf4c9ee51eb7dce79597"
     },
     {
       "path": "first-duel-r2071.js",
@@ -101028,8 +101033,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 20205,
-  "totalBytes": 2834048768,
+  "fileCount": 20206,
+  "totalBytes": 2834167417,
   "webHTMLSha256": "7d131a19358feeb18423a6fe2576cb48a9bd4b34037add3216e36f99c73fdcb3",
   "largest": [
     {
