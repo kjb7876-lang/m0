@@ -173,16 +173,16 @@ function sideSpots(ex,isBlocked,avoid=[]){const cells=ex?.floorCells,entry=ex?.e
   top.sort((a,b)=>sign*((b.x-b.y)-(a.x-a.y))||Math.abs(a.x+a.y-mid)-Math.abs(b.x+b.y-mid)||a.x-b.x||a.y-b.y);return {x:top[0].x,y:top[0].y};};
  const L=pick(-1),R=pick(1);if(!L||!R||Math.hypot(L.x-R.x,L.y-R.y)<SIDE_GAP)return null;return [L,R];}
 function spots(r){/* 방마다 한 번 계산해 둔다(같은 구조면 같은 자리) */if(r.r840Spots&&r.r840Spots.props===r.exploration)return r.r840Spots;const d=defOf(r),ex=r.exploration||{},entry=ex.entry,goal=dream(r)?dreamGoal(r,entry):ex.worldWardR81?.gatherAnchor||r.objective;
- const isB=(x,y,rad)=>{try{return !!blocked(x,y,rad,r);}catch(_){return true;}};let pts=null;
+ const isB=(x,y,rad)=>{try{return !!blocked(x,y,rad,r);}catch(_){return true;}},isV=(x,y,rad)=>isB(x,y,rad)||(window.__STORYWORLD_WALL_SEAMS_R2760__?.veiled?.(ex,x,y,2.2,1.4)||0)>.2/* R2760: 앞벽에 몸이 묻히는 자리는 마지막에만 */;let pts=null;
  try{if(entry&&goal&&typeof findPath==='function'){const p=findPath(entry,goal,r,.31);if(Array.isArray(p)&&p.length)pts=[{x:entry.x,y:entry.y},...p];}}catch(e){fail(e);}
  const doors=(ex.worldR74?.doors||[]).filter(v=>v&&Number.isFinite(v.x+v.y)).map(v=>({x:v.x,y:v.y,min:3.2})),solids=(r.props||[]).filter(p=>p&&!p.r840NPC&&!p.r840Amb&&!p.r840Prop&&!p.r840Clue&&Number.isFinite(p.x+p.y)).map(p=>({x:p.x,y:p.y,min:1.3}));
  /* 길 가 세움 등(R92)·벽 등(R91)은 방 소품 목록에 없다 → 그 자리 목록을 받아 4.5칸 안에는 놓지 않는다(장면 실측: last303 조형물이 석등 바로 옆에 섰다). */
  let lamps=[];try{lamps=[...(window.__STORYWORLD_VISUAL_R92__?.lightPoints?.()||[]),...(window.__STORYWORLD_VISUAL_R91__?.lightPoints?.()||[])].filter(v=>v&&Number.isFinite(v.x+v.y)).map(v=>({x:v.x,y:v.y,min:4.5}));}catch(e){fail(e);}
- const n=npcSpot(entry,goal,pts,isB,[...doors.map(v=>({...v,min:dream(r)?2.2:5.5/* 사몽 구역은 방이 작고 문이 방마다 있다 — 들머리 문짝 그림(본편 door-1)이 없으니 겹치지만 않게 */})),...solids,...lamps.map(v=>({...v,min:1.6}))])/* NPC 는 등 곁에 서도 된다(겹치지만 않게). 들머리 문짝(door-1)에서는 5.5칸 — 문짝 그림이 길어 가까우면 몸이 가린다(last302 실측 4.3칸에서 가림). */,q=d.quest.type==='purge'?propSpot(entry,goal,pts,isB,[...doors.map(v=>dream(r)?{...v,min:2.2}:v),...solids,...lamps],n,dream(r)):null;
+ const nav=[...doors.map(v=>({...v,min:dream(r)?2.2:5.5/* 사몽 구역은 방이 작고 문이 방마다 있다 — 들머리 문짝 그림(본편 door-1)이 없으니 겹치지만 않게 */})),...solids,...lamps.map(v=>({...v,min:1.6}))],n=npcSpot(entry,goal,pts,isV,nav)||npcSpot(entry,goal,pts,isB,nav)/* NPC 는 등 곁에 서도 된다(겹치지만 않게). 들머리 문짝(door-1)에서는 5.5칸 — 문짝 그림이 길어 가까우면 몸이 가린다(last302 실측 4.3칸에서 가림). */,q=d.quest.type==='purge'?propSpot(entry,goal,pts,isB,[...doors.map(v=>dream(r)?{...v,min:2.2}:v),...solids,...lamps],n,dream(r)):null;
  let sides=null;if(d.quest.type==='purge'&&prefs.spread&&d.quest.spread!==false){try{sides=sideSpots(ex,isB,[...doors,...solids.map(v=>({...v,min:2.6}))/* 장면 실측: 1.3칸이면 끝자리 석등·나무에 붙어 섰다 */,...lamps,...(n?[{x:n.x,y:n.y,min:8}]:[])]);}catch(e){fail(e);sides=null;}}
  /* 곁에 서 있기만 하는 인물(also): 길로 더 들어간 곳(10칸쯤)·퀘스트 NPC 에서 3칸 넘게. 자리가 없으면 세우지 않는다. */
  const amb=[];for(const a of d.also||[]){let got=null;const av=[...doors.map(v=>({...v,min:dream(r)?2.2:5.5})),...solids,...lamps.map(v=>({...v,min:1.6})),...(n?[{x:n.x,y:n.y,min:3}]:[]),...(q?[{x:q.x,y:q.y,min:3}]:[]),...amb.filter(Boolean).map(v=>({x:v.x,y:v.y,min:3}))];
-  for(const want of [10.5,9.5,12,8.5,13.5]){const c=along(pts||[entry,goal||entry],want);if(!c)continue;got=beside(c,isB,av,[-1.7,1.7,-2.2,2.2]);if(got)break;}amb.push(got);}
+  for(const no of [isV,isB]){if(got)break;for(const want of [10.5,9.5,12,8.5,13.5]){const c=along(pts||[entry,goal||entry],want);if(!c)continue;got=beside(c,no,av,[-1.7,1.7,-2.2,2.2]);if(got)break;}}amb.push(got);}
  return r.r840Spots={props:r.exploration,npc:n,prop:q,sides,amb,pathed:!!pts,lamps:lamps.length};}
 /* 조형물 자리는 퀘스트를 받는 순간(방 소품·등이 다 놓인 뒤)에 다시 잰다 — 방에 막 들어온 때는 다른 오버레이가 가구를 아직 덜 놓았을 수 있다. NPC 자리는 그대로 둔다. */
 function respot(r){const keep=r.r840Spots?.npc||null,ka=r.r840Spots?.amb||null;r.r840Spots=null;const sp=spots(r);if(keep)sp.npc=keep;if(ka)sp.amb=ka;return sp;}

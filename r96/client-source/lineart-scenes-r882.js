@@ -16,6 +16,8 @@ const CY='#7fe6ee';
 // 긴 머리(여자), 주방장 모자
 const HAIRL=(c,hair,hat,line)=>{hair.setAttribute('d',`M${P(c,3.6,-1.6)}Q${P(c,4.6,-5.6)} ${P(c,0,-5.8)}Q${P(c,-5.4,-5.6)} ${P(c,-5,1)}Q${P(c,-6.4,8)} ${P(c,-5.4,13)}L${P(c,-1.6,12)}Q${P(c,-2.6,5)} ${P(c,-1.4,-1)}Q${P(c,1,-3.2)} ${P(c,3.6,-1.6)}Z`);hat.setAttribute('d','');line.setAttribute('d','');};
 const TOQUE=(c,hair,hat,line)=>{hair.setAttribute('d','');hat.setAttribute('d',`M${P(c,-4,-3.6)}L${P(c,-4.6,-10)}Q${P(c,-7,-15)} ${P(c,-2.4,-14.6)}Q${P(c,0,-17.6)} ${P(c,2.6,-14.6)}Q${P(c,7,-15)} ${P(c,4.6,-10)}L${P(c,4,-3.6)}Z`);line.setAttribute('d',`M${P(c,-4.3,-6)}L${P(c,4.3,-6)}`);};
+// 헝클어진 짧은 머리(R2935)
+const MESSY=(c,hair,hat,line)=>{hair.setAttribute('d',`M${P(c,-3.9,3)}Q${P(c,-6.4,-.4)} ${P(c,-5.4,-3.4)}Q${P(c,-6,-5)} ${P(c,-4.6,-5.6)}Q${P(c,-3,-7.8)} ${P(c,-.2,-7)}Q${P(c,2,-7.8)} ${P(c,3.4,-6)}Q${P(c,5.4,-5.4)} ${P(c,4.9,-2.8)}Q${P(c,5.3,-1.4)} ${P(c,4.5,-.4)}L${P(c,3.3,-2)}L${P(c,2.5,-.4)}L${P(c,.9,-2.2)}L${P(c,-.5,-.6)}L${P(c,-1.9,-1.8)}Q${P(c,-2.4,1.2)} ${P(c,-3.9,3)}Z`);hat.setAttribute('d','');line.setAttribute('d','');};
 // 쓰레기봉투
 const bag=(p,x,y,s,R)=>{const g=grp(p);dark(g,smoothD([[x-12*s,y],[x-14*s,y-9*s],[x-7*s,y-18*s],[x-2*s,y-20*s]])+`L${f(x-4*s)} ${f(y-26*s)}L${f(x+4*s)} ${f(y-25*s)}L${f(x+2*s)} ${f(y-20*s)}`+smoothD([[x+2*s,y-20*s],[x+8*s,y-17*s],[x+14*s,y-9*s],[x+12*s,y]]).replace('M','L')+'Z','#0b0b09',.9);
  ink(g,`M${f(x-6*s)} ${f(y-13*s)}q${f(3*s)} ${f(-4*s)} ${f(7*s)} ${f(-3*s)}M${f(x+3*s)} ${f(y-8*s)}q${f(3*s)} ${f(2*s)} ${f(4*s)} ${f(5*s)}`,.4,{opacity:.6});return g;};
@@ -66,7 +68,7 @@ A.add({zone:'ep1b01',paper:'#10161f',ink:'#d6e2ea',sky:[[0,'#070b12'],[0.55,'#12
 // ───────── ep1b02 나태의 집 ─────────
 A.add({zone:'ep1b02',paper:'#191a15',ink:'#dcd8c6',sky:[[0,'#0d0e0b'],[0.5,'#1d1e17'],[1,'#12130f']],line:'rgba(225,205,140,.42)',D:17,
  subs:[[0.8,3.6,'문이 열리자 썩은 냄새가 밖으로 밀려 나왔다.'],[4.4,7.4,'한 남자가 거실 한가운데서 허물처럼 누워 있었다.'],[8.6,12.2,'쓰레기 더미를 들춰보니 거대한 반인반요가 그 안에 존재하고 있었다.'],[12.7,16.7,'그는 날아오는 휴지 뭉치를 던졌고 그것을 피해 고개를 들자, 이번에는 녹슨 냉장고를 내 쪽으로 던지고 있었다.']],
- build(k){const R=seeded(1202),GR=298,S=1.1,WARM='#f3e2b0',MAN={robe:'coat',robeFill:'#77766a',legs:'#44443c',hat:HATS.patient,seed:7,restN:3,restF:-3};
+ build(k){const R=seeded(1202),GR=298,S=1.1,WARM='#f3e2b0',/* R2935: 요즘 한국의 젊은 남자(민소매, 고무줄 바지, 헝클어진 머리). 2D·3D 와 같은 사람 */MAN={robe:'uniform',robeFill:'#8d9092',legs:'#3f3f42',sleeve:'#c9a98c',legW:6.6,hem:73,hat:MESSY,seed:7,restN:3,restF:-3};
   const cam=k.track([[0,150,216,1.8],[3.6,226,210,1.5],[7.7,420,238,2.1],[8.0,330,190,1.06,'cut'],[12.2,352,180,1.16],[12.8,300,196,1.24],[17,262,214,1.6]]),dip=dipper(k,[8.0]);
   const RM=grp(k.root),A1=grp(k.root),A2=grp(k.glow),B1=grp(k.root),B2=grp(k.glow),F=grp(k.front);
   // 방: 바닥·창(검은 비닐)·널린 쓰레기
@@ -90,9 +92,12 @@ A.add({zone:'ep1b02',paper:'#191a15',ink:'#dcd8c6',sky:[[0,'#0d0e0b'],[0.5,'#1d1
   sh(GI,Lp([[44,-214],[76,-222],[82,-196],[50,-188]],true),.8);sh(GI,Lp([[-8,-222],[14,-230],[20,-212],[-2,-204]],true),.7);ink(GI,'M70 -150l14 -18M10 -240l-4 -16M46 -236l8 -14',.9);
   dark(GI,smoothD([[-60,0],[-72,-60],[-66,-120],[-34,-166],[10,-176],[46,-150],[60,-118],[52,-94],[64,-48],[58,0]])+'Z',FL,1.2);
   ink(GI,'M-30 -150q20 10 44 2M-44 -100q30 14 70 4M-40 -56q30 10 64 2',.5,{opacity:.5});
-  dark(GI,band([[-40,-134],[-74,-96],[-92,-52],[-96,-6]],16,10),FL,1);ink(GI,'M-102 -4l-6 6M-96 -2l-2 8M-90 -4l4 6',1);
-  dark(GI,ell(-60,-128,17,20),FL,1);[-1,1].forEach(s=>dark(GI,band([[-60+s*10,-144],[-60+s*20,-154],[-60+s*22,-166]],5,.8),FL,.7));
-  const gey=[-67,-56].map(x=>el('ellipse',{cx:x,cy:-130,rx:2.6,ry:1.3,fill:'#d8c35a'},GI));
+  // R2935: 더미에 꽂힌 요즘 물건(매트리스·컵라면·페트병)과 켜진 휴대폰 둘, 그 앞에 더미를 끈으로 짊어진 거대한 청년(누워 있던 그 사람)
+  sh(GI,Lp([[26,-52],[70,-112],[88,-98],[44,-38]],true),.8);ink(GI,'M35 -64l18 14M44 -77l18 14M53 -89l18 14M38 -46l42 -58',.35,{opacity:.6});
+  [[-20,-214,-14],[70,-168,18]].forEach(([x,y,a])=>{const c=grp(GI,{transform:`translate(${x} ${y}) rotate(${a})`});sh(c,'M-7 -9L7 -9L5 7L-5 7Z',.8);el('path',{d:'M-6.4 -4L6.4 -4L5.8 1L-5.8 1Z',fill:'#a8433a'},c);});
+  [[4,-206,24],[-46,-172,-30]].forEach(([x,y,a])=>{const c=bottle(GI,x,y,a-90);c.setAttribute('transform',c.getAttribute('transform')+' scale(1.5)');});
+  const gey=[[-50,-28,-8],[62,-30,10]].map(([x,y,a])=>{const c=grp(GI,{transform:`translate(${x} ${y}) rotate(${a})`});ink(c,'M0 -9q-3 -14 2 -26',.5);el('rect',{x:-5,y:-9,width:10,height:18,rx:1.4,fill:'#0a0a0a',stroke:INK,'stroke-width':.6},c);return el('rect',{x:-3.8,y:-7.4,width:7.6,height:14.8,fill:'#7fe6ee'},c);});
+  const GM=grp(GI),big=figure(GM,MAN);place(big.g,-14,0,-1,1.72);
   const wads=[0,1,2,3,4].map(i=>({n:pa(B1,'#e8e4d6','M-4 0Q-5 -4 -1 -4Q3 -6 4 -1Q6 3 1 4Q-3 5 -4 0Z',.5),t0:11.3+i*.36,y1:GR-96+i*9}));
   const FR=grp(B1);sh(FR,Lp([[-17,-62],[17,-62],[17,0],[-17,0]],true),1.1);ink(FR,'M-17 -40L17 -40M11 -56L11 -45M11 -34L11 -16',.9);
   [[-9,-52],[4,-22],[-11,-8],[8,-58]].forEach(([x,y])=>el('path',{d:`M${x} ${y}q4 -3 7 1q-1 5 -6 4Z`,fill:'#8a5a3a',opacity:.85},FR));
@@ -105,6 +110,8 @@ A.add({zone:'ep1b02',paper:'#191a15',ink:'#dcd8c6',sky:[[0,'#0d0e0b'],[0.5,'#1d1
     h0.up(t,dt,smooth(1.2,1.5,t)*(1-smooth(3.6,4.2,t)),{headDrop:1.2*es(t,4,5),farHand:t<4.4&&t>1.4?[46,37]:null});
     man.update({pose:STAND.pose(0,0),go:0,dt,t,nearHand:[46,78],farHand:[36,76]});op(beam,.13+.03*Math.sin(t*1.3));}
    else{const rise=minJerk(seg(t,8.5,11.4)),thr=es(t,13.1,13.5);GI.setAttribute('transform',`translate(${f(440+wobble(t*1.1,1)*2)} ${GR+3}) scale(1 ${f(lerp(.16,1,rise))}) rotate(${f(lerp(10,0,rise)-6*thr*(1-es(t,13.6,14.4)))})`);gey.forEach((e,i)=>op(e,rise*(.6+.4*Math.sin(t*5+i))));
+    const toss=Math.max(thr*(1-es(t,13.7,14.6)),...wads.map(q=>es(t,q.t0-.16,q.t0+.04)*(1-es(t,q.t0+.1,q.t0+.3)))),wind9=es(t,12.6,13.1)*(1-thr);
+    big.update({pose:STAND.pose(0,0),go:0,dt,t,headDrop:3.4-2.6*toss+1.2*wind9,lean:7+9*toss-12*wind9,nearHand:[lerp(lerp(47,70,toss),30,wind9),lerp(lerp(58,46,toss),30,wind9)],farHand:[lerp(lerp(49,66,thr*toss),34,wind9),lerp(lerp(61,52,thr*toss),28,wind9)]});
     wads.forEach(q=>{const u=seg(t,q.t0,q.t0+.9);q.n.setAttribute('transform',`translate(${f(lerp(372,150,u))} ${f(lerp(GR-150,q.y1,u)-34*Math.sin(Math.PI*u))}) rotate(${f(u*500)})`);op(q.n,u>0&&u<1?1:0);});
     const duck=es(t,11.5,12.0)*(1-es(t,13.0,13.5)),fu=seg(t,13.4,15.5),fy=fu*fu,land=es(t,15.5,15.7),hop=es(t,14.5,15.3);
     FR.setAttribute('transform',`translate(${f(lerp(430,236,fu))} ${f(lerp(GR-214,GR-14,fy)-70*Math.sin(Math.PI*fu)*(1-fu*.4))}) rotate(${f(lerp(-40,-262,fu)-land*8)})`);op(FR,fu>0?1:0);

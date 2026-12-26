@@ -11,16 +11,29 @@
 //  끄기: localStorage['storyworld.r1620.set']='{"on":false}' 뒤 새로고침.
 (()=>{'use strict';
 if(window.__STORYWORLD_SAMONG_SET_R1620__)return;
-const REV='R1620-samong-set-5',KEY='storyworld.r1620.set',D=window.__STORYWORLD_SAMONG_SET_DATA_R1620__;if(!D)return;
+const REV='R1620-samong-set-6',KEY='storyworld.r1620.set',D=window.__STORYWORLD_SAMONG_SET_DATA_R1620__;if(!D)return;
 //  다른 자료 묶음(같은 모양)도 받는다: window.__STORYWORLD_SET_PACKS_R1620__=[…] 에 넣어 두거나 register(pack). 열쇠는 사몽 구역 id 또는 본편 지역 id.
-function merge(k){for(const n of['atlas','art','look','zone','clue'])for(const[a,b]of Object.entries(k?.[n]||{}))if(!(a in(D[n]||(D[n]={}))))D[n][a]=b;}
+function merge(k){for(const n of['atlas','art','look','zone','clue','seat'])for(const[a,b]of Object.entries(k?.[n]||{}))if(!(a in(D[n]||(D[n]={}))))D[n][a]=b;}
 for(const k of window.__STORYWORLD_SET_PACKS_R1620__||[])merge(k);
 let prefs={on:true};try{prefs={...prefs,...JSON.parse(localStorage.getItem(KEY)||'{}')};}catch(_){}
 const stats={rooms:0,hidden:0,drawn:0,ejected:0,meshes:0,errors:0};let lastError=null;const fail=e=>{stats.errors++;lastError=String(e?.stack||e).slice(0,400);};
 const zoneOf=r=>r?.exploration?.samongR115?.zone||r?.samongR115?.zone||r?.exploration?.samongR103?.zone||r?.samongR103?.zone||null;
 const samong=r=>!!(r?.exploration?.samongR103||r?.samongR103);
 const keyOf=r=>samong(r)?zoneOf(r):(r?.layer==='STORY'?r.id:null);
-const specOf=r=>{if(!prefs.on||!r?.exploration)return null;const k=keyOf(r);return k?D.zone[k]||null:null;};
+const specOf=r=>{if(!prefs.on||!r?.exploration)return null;const k=keyOf(r),z=k?D.zone[k]:null;return z?seated(z,k):null;};
+// R2760 앞벽에 묻혀 있던 물건의 새 자리(samong-seats-r2760.js). 그 물건의 막힘 네모와 등불 빛도 함께 옮기고, 뺀 것(0)은 그림과 막힘만 없앤다. 원래 자료는 그대로 둔다. 끄기: storyworld.r1620.set {"seats":false}
+const seatMemo=new WeakMap(),within=(b,x,y)=>x>b[0]&&x<b[2]&&y>b[1]&&y<b[3];
+function seated(z,k){const S=prefs.seats===false?null:D.seat?.[k];if(!S||!z.props)return z;let out=seatMemo.get(z);if(out)return out;
+ out={...z,props:z.props.slice()};for(const n of['solid','lamp','glow'])if(z[n])out[n]=z[n].slice();
+ const nearest=(x,y)=>{let b=-1,d=1.3;z.props.forEach((q,i)=>{const e=Math.hypot(q[1]-x,q[2]-y);if(e<d){d=e;b=i;}});return b;};
+ for(const i of Object.keys(S).map(Number)){const q=z.props[i],t=S[i];if(!q)continue;const o=q[3]||{},flip=t&&t.length>2?!!t[2]:!!o.flip,feet=(D.art[q[0]]?.[7]||[]).map(f=>o.flip?[f[1],f[0],f[3],f[2]]:f);
+  // 막힘 네모는 발밑 네모와 크기가 조금 다르다 → 가장 많이 겹치는 것 하나를 그 물건 것으로 본다
+  for(const f of feet){const at=[q[1]+f[0],q[2]+f[1],q[1]+f[2],q[2]+f[3]],size=b=>(b[2]-b[0])*(b[3]-b[1]);let j=-1,m=.35;(z.solid||[]).forEach((b,n)=>{const w=Math.min(at[2],b[2])-Math.max(at[0],b[0]),h=Math.min(at[3],b[3])-Math.max(at[1],b[1]),v=w>0&&h>0?w*h/Math.max(size(at),size(b)):0;if(v>m){m=v;j=n;}});
+   /* 발밑보다 훨씬 넓게 막는 것(무너진 잔해 등): 그 물건 하나만 들어 있는 네모 */if(j<0)j=(z.solid||[]).findIndex(b=>size(b)<6&&z.props.every((o,n)=>n===i||!within(b,o[1],o[2]))&&within(b,(at[0]+at[2])/2,(at[1]+at[3])/2));if(j<0)continue;
+   const b=z.solid[j],g=[b[0]-q[1],b[1]-q[2],b[2]-q[1],b[3]-q[2]],e=flip===!!o.flip?g:[g[1],g[0],g[3],g[2]];out.solid[j]=t?[t[0]+e[0],t[1]+e[1],t[0]+e[2],t[1]+e[3]]:null;}
+  if(!t){out.props[i]=null;continue;}out.props[i]=[q[0],t[0],t[1],t.length>2?{...o,flip}:q[3]];
+  for(const n of['lamp','glow'])(z[n]||[]).forEach((l,j)=>{if(nearest(l[0],l[1])===i)out[n][j]=[l[0]+t[0]-q[1],l[1]+t[1]-q[2],...l.slice(2)];});}
+ if(out.solid)out.solid=out.solid.filter(Boolean);seatMemo.set(z,out);return out;}
 
 // ---- 등불 -------------------------------------------------------------------------------------
 //  바닥 빛 웅덩이(R300·R123)는 이 구역에 실제로 서 있는 등 자리에서만. 자료 lamp = [[x, y, 반지름, [r,g,b]]…]
@@ -37,8 +50,8 @@ function hideOf(p,z){if(!p||p.r1620||KEEP(p))return false;const id=String(p.id||
 const memo=new WeakMap();
 /* R1747 앞 모서리: 발밑 네모의 맨 앞(+x·+y) 끝. 벽에 건 것은 벽 면 하나만 본다. 천장에 매단 것(up)은 적지 않는다(옛 셈) */
 function frontOf(q,a,o,drop){if(o.w)return o.w==='n'?[1e6,q[2]+.02]:[q[1]+.02,1e6];if(o.up)return null;const f=a[7]||[],x=f.length?Math.max(...f.map(b=>b[2])):drop,y=f.length?Math.max(...f.map(b=>b[3])):drop;return[q[1]+(o.flip?y:x),q[2]+(o.flip?x:y)];}
-function rowsOf(r){const z=specOf(r);if(!z)return null;const L=r.exploration;let m=memo.get(L);if(m)return m;
- let rows=(z.props||[]).map((q,i)=>{const a=D.art[q[0]];if(!a)return null;const o=q[3]||{},k=D.atlas[a[0]][3],drop=(a[4]-a[6])/k/34;
+function rowsOf(r){const z=specOf(r);if(!z)return null;const L=r.exploration;let m=memo.get(L);if(m?.z===z)return m;
+ let rows=(z.props||[]).map((q,i)=>{const a=q&&D.art[q[0]];if(!a)return null;const o=q[3]||{},k=D.atlas[a[0]][3],drop=(a[4]-a[6])/k/34;
   return{front:frontOf(q,a,o,drop),id:'r1620:'+keyOf(r)+':'+i,r1620:q[0],path:D.atlas[a[0]][0],x:q[1]+(o.s||0),y:q[2],gx:q[1],gy:q[2],bx:q[1]+drop,by:q[2]+drop,up:o.up||0,flip:!!o.flip,tint:o.f||null,wall:o.w||null,height:a[4]/k,k,
    frame:{path:D.atlas[a[0]][0],assetFrame:{sourceRect:[a[1],a[2],a[3],a[4]],pivot:[a[5],a[4]],visibleHeight:a[4]}},left:a[5]/k,right:(a[3]-a[5])/k,top:a[6]/k,base:(a[4]-a[6])/k,
    solid:false,visible:true,autoTargetEligible6:false,r80PresentationOnly:true,r1620Group:o.g||null,lit:!!z.hand?.length&&/pendant|lamp/.test(q[0])};});
@@ -210,7 +223,7 @@ function wrapSpatial(){const C=window.StoryPhase1?.ThreeRenderer?.prototype;if(!
 //  다른 덧씌우기가 모두 읽히고 자리 잡은 뒤(화면 준비 다음 순서)에 맨 바깥으로 감싼다 — 태그 순서에 기대지 않는다. 덧씌운 그림자·좌우 뒤집기가 이 조형물에 붙지 않는다.
 let installed=false;function install(){if(installed)return;installed=true;for(const f of[looks,wrapProp,wrapDraw,wrapBlocked,wrapTick,wrapSpatial])try{f();}catch(e){fail(e);}}
 if(typeof document!=='undefined'&&document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(install,0),{once:true});else install();
-function set(o){if(o&&typeof o.on==='boolean')prefs.on=o.on;try{localStorage.setItem(KEY,JSON.stringify(prefs));}catch(_){}return{...prefs};}
+function set(o){for(const k of['on','seats'])if(o&&typeof o[k]==='boolean')prefs[k]=o[k];try{localStorage.setItem(KEY,JSON.stringify(prefs));}catch(_){}return{...prefs};}
 window.__STORYWORLD_SAMONG_SET_R1620__=Object.freeze({revision:REV,data:D,specOf,rowsOf,hideOf,keyOf,lamps,set,motion:Object.freeze({ribbon:ribbonAt,sash:sashAt,wire:wireAt,hand:handAt,dim:dimAt}),register:k=>{merge(k);looks();},edge:edgeOf,
  inspect:()=>{const r=typeof room!=='undefined'?room:null,m=r?rowsOf(r):null;return{revision:REV,prefs:{...prefs},stats:{...stats},lastError,zone:keyOf(r),placed:m?m.rows.length:0,boxes:m?m.boxes.length:0};}});
 })();
