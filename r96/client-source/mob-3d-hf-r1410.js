@@ -262,7 +262,7 @@ const NEW3D={
  relief150a:{glb:'assets/mob3d/r2216-kair03-timecore-order-wave-1.glb',name:'시간핵의 명령 파동 1',size:/105-kair03-timecore-order-wave-1/,eye:12,card:true},// R2216 kair03
  relief150b:{glb:'assets/mob3d/r2216-kair03-timecore-order-wave-3.glb',name:'시간핵의 명령 파동 3',size:/106-kair03-timecore-order-wave-3/,eye:12,card:true},// R2216 kair03
  pursuerAngel:{glb:'assets/mob3d/r2783-dist03-violet-pursuer-angel.glb',name:'보라검 추격천사',size:/04-violet-blade-pursuer-angel/,eye:12,turn:28},// R2783 입체 · R1803 dist03
- bucklerComrade:{glb:'assets/mob3d/r1804-dist04-revived-buckler-comrade.glb',name:'되살아난 방패동료',size:/23-revived-buckler-comrade/,eye:12,card:true},// R1804 dist04
+ bucklerComrade:{glb:'assets/mob3d/r2785-dist04-revived-buckler-comrade.glb',name:'되살아난 방패동료',size:/23-revived-buckler-comrade/,eye:12,turn:28},// R2785(R1804) dist04
  namelessComrade:{glb:'assets/mob3d/r2783-dist04-nameless-comrade.glb',name:'이름 잃은 전우',size:/05-nameless-comrade/,eye:12,turn:28},// R2783 입체 · R1805 dist04
  wardenKnight:{glb:'assets/mob3d/r2783-dist04-revived-warden-knight.glb',name:'되살아난 수호기사',size:/201-revived-warden-knight/,eye:12,turn:28},// R2783 입체 · R1961 dist04
  pillarCaster:{glb:'assets/mob3d/r2783-dist05-black-pillar-spellcaster.glb',name:'검은기둥 주문사',size:/06-black-pillar-spellcaster/,eye:12,turn:28},// R2783 입체 · R1962 dist05
@@ -278,14 +278,14 @@ const NEW3D={
  stabilizer:{glb:'assets/mob3d/r2784-ep1a08-stabilization-enforcer.glb',name:'안정화 집행체',size:/210-stabilization-enforcer/,eye:12,turn:45},// R2784(R1976 부조 → 입체) ep1a08
  fallenGuard:{glb:'assets/mob3d/r2784-ep1a09b-fallen-guard.glb',name:'쓰러진 수호병',size:/211-fallen-sentinel\//,eye:12,turn:28},// R2784(R1983 부조 → 입체) ep1a09b
  fallenSentinel:{glb:'assets/mob3d/r1968-dist03-fallen-sentinel.glb',name:'중간보스 · 쓰러진 수호병',size:/212-fallen-sentinel-mid/,eye:12,card:true},// R1968 ep1a09b(같은 이름의 일반 몹과 그림이 다름)
- facelessClapper:{glb:'assets/mob3d/r2010-ep1b05-faceless-applause.glb',name:'얼굴 없는 남자의 박수',size:/070-ep1b05-faceless-mans-applause/,eye:12,card:true,px:200},// R2010 ep1b05
- stitchedFox:{glb:'assets/mob3d/r2014-ep1b06-stuffed-fox-demon.glb',name:'박제된 여우의 악마',size:/072-ep1b06-stuffed-fox-demon/,eye:12,card:true,px:200},// R2014 ep1b06
+ facelessClapper:{glb:'assets/mob3d/r2785-ep1b05-faceless-applause.glb',name:'얼굴 없는 남자의 박수',size:/070-ep1b05-faceless-mans-applause/,eye:12,turn:25,px:200},// R2785(R2010) ep1b05
+ stitchedFox:{glb:'assets/mob3d/r2785-ep1b06-stuffed-fox-demon.glb',name:'박제된 여우의 악마',size:/072-ep1b06-stuffed-fox-demon/,eye:12,turn:25,px:200},// R2785(R2014) ep1b06
  allBacksCoin:{glb:'assets/mob3d/r2015-ep1b06-all-backs-coin.glb',name:'모든 면이 뒷면인 동전',size:/074-ep1b06-all-backs-coin/,eye:12,card:true,px:200},// R2015 ep1b06
- spikeCandy:{glb:'assets/mob3d/r2016-ep1b06b-hedgehog-spike-candy.glb',name:'고슴도치 가시 사탕',size:/076-ep1b06b-hedgehog-spike-candy/,eye:12,card:true,px:200},// R2016 ep1b06b
- blizzardFox:{glb:'assets/mob3d/r2017-ep1b06b-blizzard-fox-demon.glb',name:'눈보라 속 여우 악마',size:/075-ep1b06b-blizzard-fox-demon/,eye:12,card:true,px:200},// R2017 ep1b06b
- oldYoyo:{glb:'assets/mob3d/r2018-ep1b06b-old-toy-yoyo.glb',name:'낡은 장난감 요요',size:/077-ep1b06b-old-toy-yoyo/,eye:12,card:true,px:200},// R2018 ep1b06b
- emberWolf:{glb:'assets/mob3d/r2019-ep1b07-wolf-in-flames.glb',name:'불길 속의 늑대',size:/078-ep1b07-wolf-in-flames/,eye:12,card:true,px:200},// R2019 ep1b07
- emberDragon:{glb:'assets/mob3d/r2020-ep1b07-dragon-in-flames.glb',name:'불길 속의 용',size:/080-ep1b07-dragon-in-flames/,eye:12,card:true,px:200},// R2020 ep1b07
+ spikeCandy:{glb:'assets/mob3d/r2785-ep1b06b-hedgehog-spike-candy.glb',name:'고슴도치 가시 사탕',size:/076-ep1b06b-hedgehog-spike-candy/,eye:12,turn:50,px:200},// R2785(R2016) ep1b06b
+ blizzardFox:{glb:'assets/mob3d/r2785-ep1b06b-blizzard-fox-demon.glb',name:'눈보라 속 여우 악마',size:/075-ep1b06b-blizzard-fox-demon/,eye:12,turn:25,px:216},// R2785(R2017) ep1b06b
+ oldYoyo:{glb:'assets/mob3d/r2785-ep1b06b-old-toy-yoyo.glb',name:'낡은 장난감 요요',size:/077-ep1b06b-old-toy-yoyo/,eye:12,turn:45,px:224},// R2785(R2018) ep1b06b
+ emberWolf:{glb:'assets/mob3d/r2785-ep1b07-wolf-in-flames.glb',name:'불길 속의 늑대',size:/078-ep1b07-wolf-in-flames/,eye:12,turn:25,px:200},// R2785(R2019) ep1b07
+ emberDragon:{glb:'assets/mob3d/r2785-ep1b07-dragon-in-flames.glb',name:'불길 속의 용',size:/080-ep1b07-dragon-in-flames/,eye:12,turn:25,px:200},// R2785(R2020) ep1b07
  electrodeWarden:{glb:'assets/mob3d/r2023-ep1b08-electrode-warden-knight.glb',name:'전극기계수호기사',size:/081-ep1b08-electrode-warden-knight/,eye:12,card:true,px:200},// R2023 ep1b08
  springWalker:{glb:'assets/mob3d/r2027-ep1b09-walking-small-robot.glb',name:'걸어다니는 소형 로봇',size:/086-ep1b09-walking-small-robot/,eye:12,card:true,px:200},// R2027 ep1b09
  snowLurker:{glb:'assets/mob3d/r2028-ep1b09-snowfield-lurking-walker.glb',name:'설원 잠복 보행기',size:/084-ep1b09-snowfield-lurking-walker/,eye:12,card:true,px:200},// R2028 ep1b09
