@@ -1,6 +1,7 @@
 // R1615 검사: 발을 붙이느라 윗몸과 손을 건드리지 않았는가. 골반·가슴·머리·두 팔뚝·두 손의 세계 자리를 고치기 전 코드로 적어 둔 값(upper-was.json)과 견준다
 //  서서 이어 베기 전부, 기술 다섯, 달리다 멈추기. 적는 법: SRC=<예전 코드> R1615_KEEP=1 node r1615-upper-same-cpu-check.cjs
 //  12-25 R1619·R2570: 과감하게 다시 짠 동작 열세 칸(기억사수 베기·R, 헌터 W·R, 윤서하 Q·W, 라우렌 Q·W, 페르소나 Q·W·E, 미카엘라 W·E)만 새 값으로 다시 적음. 나머지 칸은 처음 적은 그대로
+//  12-26 R2575: 떠나고 멈출 때의 무게를 넣어 달리다 멈추기 줄거리(아홉 영웅의 "달리기" 칸)만 새 값으로 다시 적음. 베기·기술 칸은 그대로
 //  12-26 R2571: 다시 짠 동작 일곱 칸(슬레이어 W, 윤서하 베기, 네온 Q·W, 미카엘라 베기, 헌터 Q, 기억사수 E)만 새 값으로 다시 적음. 나머지 칸은 그대로
 const fs=require('fs'),path=require('path'),S=require('../r1610/sim.cjs'),{play}=S,{max,hypot}=Math,KO={slayer:'슬레이어',seoha:'윤서하',neon:'네온',michaela:'미카엘라',lauren:'라우렌',hunter:'헌터',persona:'페르소나',ego:'EGO',gunner:'기억사수'},NAMES=['골반','가슴','머리','왼 팔뚝','오른 팔뚝','왼손','오른손'],F=path.join(__dirname,'upper-was.json'),keep=process.env.R1615_KEEP?{}:JSON.parse(fs.readFileSync(F,'utf8'));let n=0,fail=0;const ok=(c,s,d)=>{n++;if(!c)fail++;console.log((c?'PASS ':'FAIL ')+s+' '+JSON.stringify(d));};
 for(const id of Object.keys(KO)){const m=S.load(id),cd=S.interval(id),L=S.lead(id),sk=['Q','W','E','R','F'].filter(s=>m.clips[s]);let c=100;const sc=[['베기',[...Array(m.strokes)].map((_,q)=>[.5+q*cd,{attack:{id:++c,lead:L,cd}}]),m.strokes*cd+1.6],...sk.map(s=>[s,[[.5,{skill:{id:++c,name:s}}]],m.clips[s].T+1.2]),['달리기',[[.4,{moving:true,vel:[0,1],yaw:0}],[1.4,{moving:false}]],2.4]],got={};
