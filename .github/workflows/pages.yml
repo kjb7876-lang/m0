@@ -1608,6 +1608,12 @@ jobs:
           node r96/qa/r2905/r2905-spear-cpu-check.cjs
           node r96/qa/r2906/r2906-gunner-hand-cpu-check.cjs
           node r96/qa/r2906/r2906-hurt-spot-cpu-check.cjs
+          node r96/qa/r2907/r2907-white-cloth-cpu-check.cjs
+          node r96/qa/r2908/r2908-hand-ink-cpu-check.cjs
+          node r96/qa/r2909/r2909-coat-turn-cpu-check.cjs
+          node r96/qa/r2910/r2910-persona-leather-cpu-check.cjs
+          node r96/qa/r2911/r2911-hem-follow-cpu-check.cjs
+          node r96/qa/r2912/r2912-tail-rise-cpu-check.cjs
           echo slayer ego lauren neon persona seoha michaela hunter gunner rest | tr ' ' '\n' | xargs -P 4 -I{} node r96/qa/r2581/r2581-foot-ink-cpu-check.cjs {}
           echo slayer ego lauren neon persona seoha michaela hunter gunner hwando game | tr ' ' '\n' | xargs -P 4 -I{} node r96/qa/r2582/r2582-gaze-cpu-check.cjs {}
           node r96/qa/r2579/r2579-hwando-body-cpu-check.cjs
