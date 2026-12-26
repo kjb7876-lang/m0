@@ -44,6 +44,12 @@ T('R600 성장 공유 조각',()=>{
  c=load600({where:'tower',lv:1,level:1});let q=c.api.towerGrowth(1);ok('성장 없음: 완전 3D 배율 1',q.hit===1&&q.vital===1,q);
  c.player.level=9;c.player.upgrades.power=3;q=c.api.towerGrowth(1);ok('레벨 9·공격 3단계: 완전 3D 공격 배율 = 1+.36+.32',near(q.hit,1.68,1e-6),q);
  c.player.level=700;c.player.upgrades.power=20;q=c.api.towerGrowth(1);ok('배율 상한 공격 2·체력 1.6',q.hit===2&&q.vital===1.6,q);
+ // 실제 게임은 최대 체력이 늘 777 이고(R71) 체력 성장은 받는 피해 감소로 나타난다 → 777 을 그대로 견주면 성장이 없어도 1.6배가 된다.
+ const real=o=>{const k=load600(o);k.maxHP=()=>777*(k.relic||1);k.__STORYWORLD_HEALTH_R71__={maxHP:777,legacyMaxHP:()=>260+35*(k.player.upgrades.vital||0)+5*(k.player.level-1)};return k;};
+ let h=real({where:'tower',lv:1,level:1});q=h.api.towerGrowth(1);ok('최대 체력 777 고정: 성장 없으면 체력 배율 1',q.vital===1&&q.hit===1,q);
+ h.player.level=30;q=h.api.towerGrowth(10);ok('777 고정: 권장 레벨과 같으면 체력 배율 1',q.vital===1,q);
+ h.player.upgrades.vital=2;q=h.api.towerGrowth(10);ok('777 고정: 깊어지는 생명 2단계 = (405+70)/405',near(q.vital,475/405,1e-6),q);
+ h=real({where:'tower',lv:1,level:1});h.relic=1.2;q=h.api.towerGrowth(1);ok('777 고정: 최대 체력 유물 20% 도 반영',near(q.vital,1.2,1e-6),q);
  c.player.level=1;c.player.upgrades={};q=c.api.towerGrowth(10);ok('권장 레벨보다 낮아도 1 아래로는 안 내려감(예전보다 어려워지지 않음)',q.hit===1&&q.vital===1,q);
 });
 ok('강화 고르기 창이 탑에서도 열림(showChoice·renderChoice 가 inRun 을 봄)',/function showChoice\(\)\{if\(choosing\|\|!inRun\(\)/.test(sv)&&/pickRem>0&&inRun\(\)/.test(sv));

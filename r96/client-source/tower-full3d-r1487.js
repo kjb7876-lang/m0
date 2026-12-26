@@ -385,7 +385,7 @@ const CSS=`body.r87-on #r1477Return,body.r87-on #r1477Return *{visibility:hidden
 #r1487Hud .r87-touch button em{position:absolute;left:0;right:0;bottom:0;height:0;box-sizing:border-box;background:rgba(4,4,8,.74);font-style:normal;pointer-events:none}
 #r1487Hud .r87-touch button u{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);font-size:20px;line-height:1;text-decoration:none;color:#ffe7a6;pointer-events:none}
 #r1487Hud .r87-touch button.cd em{border-top:2px solid rgba(240,206,120,.95)}#r1487Hud .r87-touch button.cd{border-color:rgba(201,179,122,.28)}
-#r1487Hud .r87-touch button.cd img{opacity:.2}#r1487Hud .r87-touch button.cd b{opacity:.5}#r1487Hud .r87-touch button.cdn b{opacity:0}
+#r1487Hud .r87-touch button.lk u{font-size:14px}#r1487Hud .r87-touch button.cd img{opacity:.2}#r1487Hud .r87-touch button.cd b{opacity:.5}#r1487Hud .r87-touch button.cdn b{opacity:0}
 #r1487Hud .r87-touch .tops button{right:14px;top:10px;width:48px;height:44px;border-radius:6px}
 #r1487Hud .r87-touch .tops button+button{top:60px}
 #r1487Hud.r87-tm .r87-hint{left:16px;right:auto;top:70px;bottom:auto;text-align:left}
@@ -875,7 +875,7 @@ function meteorStep(dt){const H=R.H;for(let i=R.meteors.length-1;i>=0;i--){const
   if(m.hero){const B=R.B;if(!hfx('rainHit',{x:m.x,z:m.z}))spawnFx('E05',{use:'ground',x:m.x,z:m.z,size:m.r*2});R.shake=Math.max(R.shake,.08);if(!B.dead&&Math.hypot(B.x-m.x,B.z-m.z)<=m.r+SIZE.bossR*B.scale)hurtBoss(m.dmg,.04);R.meteors.splice(i,1);continue;}
   spawnFx('E02',{use:'ground',x:m.x,z:m.z,size:m.r*2.2});R.shake=Math.max(R.shake,.14);if(Math.hypot(H.x-m.x,H.z-m.z)<=m.r+SIZE.heroR*.5)hurtHero(BOSS_DMG.meteor);R.meteors.splice(i,1);}}
 function hudTick(){const H=R.H,B=R.B;if(!H||!R.hud)return;const hb=q('.r87-hero .bar i'),bb=q('.r87-boss .bar i');if(hb)hb.style.width=(H.hp*100).toFixed(1)+'%';if(bb)bb.style.width=(B.hp*100).toFixed(1)+'%';
- const en=q('.r87-boss .enr');if(en)en.textContent=B.enr?'광폭화':'';for(const k of ['skill','dodge','guard','w','e','r','ego']){const L=R.hud.querySelectorAll('[data-s="'+k+'"] em');if(L.length){const v=H.cd[k],full=k==='skill'?6:k==='dodge'?1.1:k==='guard'?GUARD.cd:k==='ego'?SKILLS.ego.cd:SKILLS[H.kind][k].cd;const lk=(k==='skill'||SKILLS.melee[k])&&lock3d(k==='skill'?'q':k),c=lk?{h:'100%',n:'Lv'+lockLv(k==='skill'?'q':k)}:cdView(v,full);for(const e of L){e.style.height=c.h;const b=e.nextElementSibling;if(b&&b.tagName==='U'){if(b.textContent!==c.n)b.textContent=c.n;const p=e.parentNode;p.classList.toggle('cd',v>0||!!lk);p.classList.toggle('cdn',!!c.n);}}}}slotOn('guard',H.guardT>=0);
+ const en=q('.r87-boss .enr');if(en)en.textContent=B.enr?'광폭화':'';for(const k of ['skill','dodge','guard','w','e','r','ego']){const L=R.hud.querySelectorAll('[data-s="'+k+'"] em');if(L.length){const v=H.cd[k],full=k==='skill'?6:k==='dodge'?1.1:k==='guard'?GUARD.cd:k==='ego'?SKILLS.ego.cd:SKILLS[H.kind][k].cd;const lk=(k==='skill'||SKILLS.melee[k])&&lock3d(k==='skill'?'q':k),c=lk?{h:'100%',n:'Lv'+lockLv(k==='skill'?'q':k)}:cdView(v,full);for(const e of L){e.style.height=c.h;const b=e.nextElementSibling;if(b&&b.tagName==='U'){if(b.textContent!==c.n)b.textContent=c.n;const p=e.parentNode;p.classList.toggle('cd',v>0||!!lk);p.classList.toggle('cdn',!!c.n);p.classList.toggle('lk',!!lk);}}}}slotOn('guard',H.guardT>=0);
  const hint=q('.r87-hint');if(hint)hint.style.opacity=isTouch()?(R.t<12?'.7':'0'):R.locked?'.45':'.85';/* 터치: 12초 뒤 걷는다(단추 글로 충분) */padTick(R.input,R.t);}
 
 // ── 입력(완전 3D 동안 엔진 입력을 가로챈다) ──

@@ -425,7 +425,9 @@ function towerXp(v,floorLv,first){if(!inTower()||S.over)return 0;const x=towerGa
  if(S.lv>lv)try{toast('레벨 '+S.lv+' · 패시브 포인트 +'+(S.lv-lv)+' · 무한생존과 함께 자랍니다',3);}catch(_){}return x;}
 // 완전 3D 는 피해를 체력 비율로 주고받는다 → 권장 레벨 맨몸 대비 지금 공격·체력. 1 아래로는 안 내려가 예전보다 어려워지지 않는다.
 const growthOf=(atk,atk0,hp,hp0)=>{const k=(a,b,m)=>a>0&&b>0?Math.max(1,Math.min(m,a/b)):1;return {hit:k(atk,atk0,2),vital:k(hp,hp0,1.6)};};
-const towerGrowth=floor=>G(()=>{const l=window.__STORYWORLD_SURVIVAL_TOWER_PROGRESSION_R1477__.pure.reqLevel(floor,S.diff)-1;return inTower()?growthOf(baseAtk(),2*HEROES[player.hero].power*(1+.04*l),maxHP(),260+5*l):null;},null);
+// 최대 체력은 R71 이 777 로 고정하고 체력 성장을 '받는 피해 감소'로 바꾼다 → 완전 3D 에는 R71 의 원래 체력(260+성장)에 최대 체력 유물 몫만 곱해 견준다.
+const growHp=()=>{const h=window.__STORYWORLD_HEALTH_R71__;return h?.legacyMaxHP&&h.maxHP>0?h.legacyMaxHP()*maxHP()/h.maxHP:maxHP();};
+const towerGrowth=floor=>G(()=>{const l=window.__STORYWORLD_SURVIVAL_TOWER_PROGRESSION_R1477__.pure.reqLevel(floor,S.diff)-1;return inTower()?growthOf(baseAtk(),2*HEROES[player.hero].power*(1+.04*l),growHp(),260+5*l):null;},null);
 // ── R3020 끝 ──
 // 조각을 먹으면 생존 경험치. 레벨이 오르면 3택을 하나씩 열고, 영웅 레벨(엔진 공격력·최대 체력 비례)도 같이 올린다. R3020: 혼자 하는 판은 레벨마다 패시브 포인트도 1점(스토리와 같은 규칙), 멀티는 예전 그대로 없음.
 function credit(v){stats.gems++;const r=levelUps(S.xp,S.lv,v*diffOf(S.diff).xp);S.xp=r.xp;S.lv=r.lv;if(r.ups>0){choiceQ+=r.ups;stats.levels+=r.ups;snd('upgrade');if(!S.multi&&!S.guest)player.points=(+player.points||0)+r.ups;
@@ -446,7 +448,7 @@ function showChoice(){if(choosing||!inRun()||G(()=>modal,false)||G(()=>loading,f
 function renderChoice(total){
  const opts=pickThree(pool());const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));const nth=total-pickRem+1;
  try{closePanel(true);}catch(_){}
- openPanel('<div class="eyebrow">생존 레벨 '+S.lv+' · 쌓인 강화 '+nth+' / '+total+'</div><h2>기억이 선명해집니다</h2><p class="small">'+(total>1?'77초 동안 쌓인 강화를 한꺼번에 고릅니다. 세 갈래 중 하나씩, '+total+'번 고르세요.':'세 갈래 중 하나를 고르세요.')+' 고르는 동안 전투는 멈춥니다.</p><div class="r600Cards">'+
+ openPanel('<div class="eyebrow">생존 레벨 '+S.lv+' · 쌓인 강화 '+nth+' / '+total+'</div><h2>기억이 선명해집니다</h2><p class="small">'+(total>1?(inTower()?'':'77초 동안 ')+'쌓인 강화를 한꺼번에 고릅니다. 세 갈래 중 하나씩, '+total+'번 고르세요.':'세 갈래 중 하나를 고르세요.')+' 고르는 동안 전투는 멈춥니다.</p><div class="r600Cards">'+
   opts.map((o,n)=>'<button type="button" class="r600Card '+(o.kind==='core'?'core':'')+'" id="r600Pick'+n+'"><b>'+esc(o.name)+'</b><span>'+esc(o.text)+'</span><em>'+(o.kind==='mend'?'즉시':((o.kind==='core'?'정화 코어 · ':'영웅 · ')+'단계 '+o.level+' → '+(o.level+1)+(Number.isFinite(o.max)?' / '+o.max:'')))+'</em></button>').join('')+'</div>');
  let used=false;// 한 카드 줄에서 한 번만(두 번 눌러도, 닫힌 창의 단추가 남아 있어도 다시 적용하지 않음)
  opts.forEach((o,n)=>{const b=document.getElementById('r600Pick'+n);if(b)b.onclick=()=>{if(used)return;used=true;for(let k=0;k<opts.length;k++){const x=document.getElementById('r600Pick'+k);if(x){x.disabled=true;x.removeAttribute('id');}}apply(o);pickRem--;

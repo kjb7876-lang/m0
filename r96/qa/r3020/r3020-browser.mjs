@@ -4,12 +4,11 @@
 import {createRequire} from 'node:module';const {chromium}=createRequire(import.meta.url)('playwright');
 const URL=process.env.SW_URL||'http://127.0.0.1:4410/m0/',VIEW=process.env.VIEW||'quarter',HERO=process.env.HERO||'hwando',SHOTS=process.env.SHOTS||'';let fail=0;
 const ok=(m,c,x)=>{console.log(c?'PASS':'FAIL',m,x!==undefined?JSON.stringify(x).slice(0,420):'');if(!c)fail++;};
-const b=await chromium.launch({args:['--disable-dev-shm-usage']});const ctx=await b.newContext({viewport:SHOTS?{width:1280,height:720}:{width:640,height:360},deviceScaleFactor:SHOTS?2:1});
+const b=await chromium.launch({args:['--disable-dev-shm-usage']});const ctx=await b.newContext({viewport:{width:640,height:360},deviceScaleFactor:SHOTS?2:1});
 await ctx.addInitScript(v=>{try{localStorage.setItem('storyworld.r1487.towerView',v);localStorage.setItem('storyworld.r237.autolevel','{"on":false}');}catch(_){}},VIEW);
 const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(String(e).slice(0,200)));const A=(f,a)=>p.evaluate(f,a);
-const shot=async n=>{if(SHOTS)await p.screenshot({path:SHOTS+'/'+VIEW+'-'+n+'.png'}).catch(e=>console.log('shot',String(e).slice(0,80)));};
-const SV='window.__STORYWORLD_SURVIVAL_R600__';
-await p.goto(URL);await p.locator('#survivalStartR600').waitFor({timeout:180000});await p.locator('#survivalStartR600').click();await p.locator('[data-r600diff="normal"]').click();await p.locator(`[data-r600hero="${HERO}"]`).click();await p.locator('#r600Go').click();
+const shot=async n=>{if(!SHOTS)return;await p.setViewportSize({width:1280,height:720});await p.waitForTimeout(2500);await p.screenshot({path:SHOTS+'/'+VIEW+'-'+n+'.png'}).catch(e=>console.log('shot',String(e).slice(0,80)));await p.setViewportSize({width:640,height:360});};
+await p.goto(URL,{waitUntil:'commit'});await p.locator('#survivalStartR600').waitFor({timeout:180000});await p.locator('#survivalStartR600').click();await p.locator('[data-r600diff="normal"]').click();await p.locator(`[data-r600hero="${HERO}"]`).click();await p.locator('#r600Go').click();
 await p.waitForFunction(()=>window.__STORYWORLD_SURVIVAL_R600__.here()&&!loading&&window.__STORYWORLD_SURVIVAL_R600__.state().ready,null,{timeout:240000});
 await A(()=>window.__STORYWORLD_SURVIVAL_R600__.skipNarration());
 // 영웅은 죽지 않게, 본진 몹은 멀리 두지 않고 그대로
@@ -21,7 +20,7 @@ const away=()=>A(()=>{const A=room.survivalR600.arena;player.x=A.cx+2;player.y=A
 const go=async()=>{for(let k=0;k<4;k++){await stand();if(await p.waitForFunction(()=>{const T=window.__STORYWORLD_TOWER_R1431__.state();return T.active&&T.phase==='fight'&&!loading;},null,{timeout:45000,polling:250}).then(()=>true,()=>false))return true;await away();await p.waitForTimeout(1500);}return false;};
 const back=async()=>{await A(()=>window.__STORYWORLD_TOWER_R1431__.exit());await p.waitForFunction(()=>!window.__STORYWORLD_TOWER_R1431__.state().active&&window.__STORYWORLD_SURVIVAL_R600__.here()&&!loading,null,{timeout:120000,polling:300});await away();};
 const clear=async()=>{const r=await A(()=>window.__STORYWORLD_TOWER_R1431__.qaClear());await p.waitForFunction(()=>window.__STORYWORLD_TOWER_R1431__.state().phase==='cleared',null,{timeout:60000,polling:100});return r;};
-const pickAll=async()=>{let n=0;for(;n<30;n++){const has=await p.waitForFunction(()=>modal&&!!document.getElementById('r600Pick0'),null,{timeout:n?1500:30000,polling:100}).then(()=>true,()=>false);if(!has)break;if(!n)await shot('choice-in-tower');await A(()=>document.getElementById('r600Pick0').click());}return n;};
+const pickAll=async()=>{let n=0;for(;n<30;n++){const has=await p.waitForFunction(()=>modal&&!!document.getElementById('r600Pick0'),null,{timeout:n?1500:30000,polling:100}).then(()=>true,()=>false);if(!has)break;if(!n){const w=await A(()=>{const e=document.getElementById('r1477Return'),r=document.getElementById('panel').textContent;return{hid:!e||getComputedStyle(e).visibility==='hidden',txt:!/77초/.test(r)};});ok('고르기 창이 열린 동안 귀환 단추가 창을 덮지 않음',w.hid,w);ok('탑 고르기 창에는 77초 글이 없음',w.txt,w);await shot('choice-in-tower');}await A(()=>document.getElementById('r600Pick0').click());}return n;};
 const F='window.__STORYWORLD_TOWER_FULL3D_R1487__';
 let g=await G();ok('시작: 무한생존 레벨 1·스토리가 아닌 해금표·Q·W·E·R 잠김',g.here&&g.lv===1&&g.mode==='survival'&&g.lock==='qwer',g);
 if(VIEW==='quarter'){
@@ -49,7 +48,7 @@ if(VIEW==='quarter'){
  ok('레벨 1 로 탑 1층(완전 3D)',await go());await p.waitForFunction(F+'.state().active&&'+F+'.state().phase==="fight"',null,{timeout:120000});await A(()=>window.__STORYWORLD_TOWER_FULL3D_R1487__.qa.heroInvuln(true));
  const st=()=>p.evaluate(F+'.state()'),wait=async s=>{const t=(await st()).t;await p.waitForFunction(([t,s])=>window.__STORYWORLD_TOWER_FULL3D_R1487__.state().t>=t+s,[t,s],{timeout:90000,polling:50});};
  const press=async k=>{await A(()=>{const q=window.__STORYWORLD_TOWER_FULL3D_R1487__.qa;q.heroAt(0,2.2);q.bossAt(0,0);q.freezeBoss(true);q.look(0,-.2);});const h=(await st()).boss.hp;await p.keyboard.press(k);await wait(.9);const s=await st();return {d:+(h-s.boss.hp).toFixed(4),cd:s.cd[k==='q'?'skill':k]};};
- let r=await press('w');ok('레벨 1: 완전 3D 에서도 W 잠김(피해·재사용 없음)',r.d===0&&!(r.cd>0),r);const msg=await A(()=>document.querySelector('#r1487Hud .r87-msg')?.textContent);ok('잠긴 이유를 알려 줌',/레벨 3/.test(msg||''),msg);await shot('locked');
+ const g0=await A(()=>window.__STORYWORLD_SURVIVAL_R600__.towerGrowth(1));ok('성장이 없으면 완전 3D 난이도 배율이 예전과 같음(1·1)',Math.abs(g0.hit-1)<.02&&Math.abs(g0.vital-1)<.02,g0);let r=await press('w');ok('레벨 1: 완전 3D 에서도 W 잠김(피해·재사용 없음)',r.d===0&&!(r.cd>0),r);const msg=await A(()=>document.querySelector('#r1487Hud .r87-msg')?.textContent);ok('잠긴 이유를 알려 줌',/레벨 3/.test(msg||''),msg);await shot('locked');
  await A(()=>window.__STORYWORLD_SURVIVAL_R600__.qaCredit(52+74+96+118));r=await press('w');ok('레벨 5 가 되면 바로 W 가 나감',r.d>0&&r.cd>0,r);await shot('open');
  const dmg=async()=>{await wait(1.2);const h=(await st()).boss.hp;await A(()=>window.__STORYWORLD_TOWER_FULL3D_R1487__.qa.hurtBoss(.004));return +(h-(await st()).boss.hp).toFixed(5);};
  const d1=await dmg();await A(()=>{player.upgrades.power=4;});const d2=await dmg();ok('무한생존에서 올린 공격력이 완전 3D 피해에도 붙음',d2>d1*1.2,{d1,d2});
