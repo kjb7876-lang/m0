@@ -5758,6 +5758,46 @@
       "sha256": "3b7412688cfe400ca38466edcc7c42055c2eb721120578ab0d7a4989f03cd380"
     },
     {
+      "path": "assets/mob3d/r2783-dist03-violet-pursuer-angel.glb",
+      "bytes": 357436,
+      "sha256": "2bae5723d8f113c1496c1fd6556d8382f8e2cd9f08c2255e828b107a866e53cc"
+    },
+    {
+      "path": "assets/mob3d/r2783-dist04-nameless-comrade.glb",
+      "bytes": 391688,
+      "sha256": "50fe4a1608a860f46afa24101a0b16cf635e3082e6043b431bd6dfd553b7db67"
+    },
+    {
+      "path": "assets/mob3d/r2783-dist04-revived-warden-knight.glb",
+      "bytes": 330160,
+      "sha256": "28f0ca14a3c98a1c99c9e2e75efacc064380039a34d4eb1c90f207910d73ab9e"
+    },
+    {
+      "path": "assets/mob3d/r2783-dist05-black-pillar-spellcaster.glb",
+      "bytes": 414008,
+      "sha256": "b032884016ac1aefccc1b1450979ca78c6c7405e9699a64cc281ef87d1ba2c2e"
+    },
+    {
+      "path": "assets/mob3d/r2783-dist06-summoning-fallen-angel.glb",
+      "bytes": 434288,
+      "sha256": "274385461523b97104d7bcacd0336b65110a18d0f70ff511d0b9c6d07455c858"
+    },
+    {
+      "path": "assets/mob3d/r2783-ep1a08-corridor-scream.glb",
+      "bytes": 376672,
+      "sha256": "6c75a28aebfb80c5dab1130dfa43885765c3d8f4f857e298d347a2475f0001dd"
+    },
+    {
+      "path": "assets/mob3d/r2783-ep1a08-disinfection-lamp-angel.glb",
+      "bytes": 397252,
+      "sha256": "ddd5c93b0f966216e445f285ab81f0f2843144680ba16087ed5d10873792cbc7"
+    },
+    {
+      "path": "assets/mob3d/r2783-ep1a09-glass-wraith.glb",
+      "bytes": 314568,
+      "sha256": "af13c57834caa20e88a93470949f74099cb3ae512eae86007572ac3a2eb4ecbb"
+    },
+    {
       "path": "assets/murder/hotel_clerk.png",
       "bytes": 379123,
       "sha256": "e2d0f504bef1ddddbd61e9dcaf1c5b9705fd41eb2dd393e0ed23e61d096532fb"
@@ -98529,8 +98569,8 @@
     },
     {
       "path": "mob-3d-hf-r1410.js",
-      "bytes": 115652,
-      "sha256": "a15d9748f6b9d1213233db4adeb7918ee4f205f173f731d1a35e543cf6a55599"
+      "bytes": 115764,
+      "sha256": "79844631e6d34a90c01ed318ea7094dcfacba8782e3a305cfc65b3e16d0b6b2e"
     },
     {
       "path": "mob-3d-hq-r1339.js",
@@ -100653,8 +100693,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 20130,
-  "totalBytes": 2835213576,
+  "fileCount": 20138,
+  "totalBytes": 2838229760,
   "webHTMLSha256": "2e7a8d9734c842293bd27131bb0543856850a2d2269a5df2838a5f9eebbc3f7e",
   "largest": [
     {
