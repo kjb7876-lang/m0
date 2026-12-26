@@ -9,6 +9,7 @@
 //  12-26 R2905: 라우렌·네온의 창 자루가 배를 지나지 않게 두 손을 오른쪽 옆구리로 옮겨 두 줄만 새 값으로 다시 적음(골반과 두 발은 그대로, qa/r2905 ⑤)
 //  12-26 R2589: 대검이 손 안에서 반 바퀴 헛돌지 않게 가까운 날로 쥐게 하고 쉬기·막기·점멸 자세를 고쳐, 슬레이어 줄만 새 값으로 다시 적음(가장 큰 차이 = 달리기로 넘어가는 .1초 동안의 왼손 2.55cm, 오른손·머리·발은 그대로). 한도와 나머지 영웅은 그대로
 //  12-26 R2587: 활이 가슴을 뚫지 않게 활 든 팔을 앞으로 내밀어, 헌터의 "달리기" 칸만 새 값으로 다시 적음(가장 큰 차이 10.4cm). 한도 1.5cm 와 나머지 칸은 그대로
+//  12-26 R2917(사용자가 시킨 새 총 드는 자세): 기억사수 줄만 새 값으로 다시 적음(달리기의 두 팔과 총). 한도와 나머지 영웅은 그대로
 const fs=require('fs'),path=require('path'),S=require('../r1610/sim.cjs'),{play}=S,{max,hypot}=Math,KO={slayer:'슬레이어',seoha:'윤서하',neon:'네온',michaela:'미카엘라',lauren:'라우렌',hunter:'헌터',persona:'페르소나',ego:'EGO',gunner:'기억사수'},NAMES=['골반','가슴','머리','왼 팔뚝','오른 팔뚝','왼손','오른손'],F=path.join(__dirname,'upper-was.json'),keep=process.env.R1615_KEEP?{}:JSON.parse(fs.readFileSync(F,'utf8'));let n=0,fail=0;const ok=(c,s,d)=>{n++;if(!c)fail++;console.log((c?'PASS ':'FAIL ')+s+' '+JSON.stringify(d));};
 for(const id of Object.keys(KO)){const m=S.load(id),cd=S.interval(id),L=S.lead(id),sk=['Q','W','E','R','F'].filter(s=>m.clips[s]);let c=100;const sc=[['베기',[...Array(m.strokes)].map((_,q)=>[.5+q*cd,{attack:{id:++c,lead:L,cd}}]),m.strokes*cd+1.6],...sk.map(s=>[s,[[.5,{skill:{id:++c,name:s}}]],m.clips[s].T+1.2]),['달리기',[[.4,{moving:true,vel:[0,1],yaw:0}],[1.4,{moving:false}]],2.4]],got={};
  for(const [k,ev,T] of sc)got[k]=play(id,m,ev,T,60).filter((_,i)=>i%18===12).map(r=>[...r.p.slice(0,21)].map(v=>Math.round(v*1000)));

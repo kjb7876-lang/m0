@@ -12,7 +12,7 @@
 if(typeof window==='undefined'||window.__STORYWORLD_DUEL_R1685__)return;
 const REV='R1685-duel-1',KEY='storyworld.r1685.duel',prefs={on:true};
 try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&typeof s.on==='boolean')prefs.on=s.on;}catch(_){}
-const stats={turns:0,swaps:0,provoked:0,opens:0,held:0,feints:0,errors:0};let lastError=null;const fail=e=>{stats.errors++;lastError=String(e?.stack||e?.message||e).slice(0,300);};
+const stats={turns:0,passed:0,swaps:0,provoked:0,opens:0,held:0,feints:0,errors:0};let lastError=null;const fail=e=>{stats.errors++;lastError=String(e?.stack||e?.message||e).slice(0,300);};
 const G=(f,d)=>{try{const v=f();return v===undefined?d:v;}catch(_){return d;}},fin=Number.isFinite,hyp=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const T=()=>typeof time==='number'&&fin(time)?time:0,here=()=>G(()=>room,null)||null,hero=()=>G(()=>player&&player.hp>0&&fin(player.x+player.y)?player:null,null);
 const hash=s=>{let h=2166136261;for(const c of String(s)){h^=c.charCodeAt(0);h=Math.imul(h,16777619);}return h>>>0;};
@@ -29,7 +29,7 @@ const BEAST=/늑대|사냥개|추적견|여우|거미|짐승|벌레|나방/;
 function styleOf(e){const n=String(e?.name||'').replace(/\s*(증원|추격대|분신|우두머리|후속|\d+)/g,'').trim();if(BEAST.test(n))return'jab';const l=BY[e?.weapon]||ALL;return l[hash(n)%l.length];}
 /* 한 번에 나서는 수: 쉬움 하나, 보통 둘, 어려움·악몽 셋. 집결은 하나 더(셋까지) */
 function leadsOf(diff,rally){const d=String(diff||'normal').toLowerCase(),b=/easy|쉬움|이지/.test(d)?1:/hard|night|hell|어려움|악몽|하드/.test(d)?3:2;return Math.min(3,b+(rally?1:0));}
-const OPEN=.85,NEAR=7.2,STALE=3.6,GAP=1.15,CLOSE=1.2,CLOSE_FOR=.35,WATCH=5/* 보이는 적은 5초 기다린 만큼 뒤로 미룬다: 아주 오래 기다렸으면 그래도 나선다 */;
+const OPEN=.85,NEAR=7.2,STALE=3.6,GAP=1.15,PASS=2.2/* 스쳐 가는 영웅에게 손이 닿는 거리(칸) */,CLOSE=1.2,CLOSE_FOR=.35,STARVE=6/* 이만큼(초) 차례를 못 받은 적이 먼저다 */,WATCH=5/* 보이는 적은 5초 기다린 만큼 뒤로 미룬다: 아주 오래 기다렸으면 그래도 나선다 */;
 
 // ── 상태 ── 적 객체에는 아무것도 달지 않는다
 let S=new WeakMap(),cur=null;
@@ -54,22 +54,32 @@ const openLeft=(e,t=T())=>{const s=S.get(e);return Math.max(s?s.open-t:0,prefs.o
 function state(e){if(!e||typeof e!=='object'||!(e.hp>0)||!prefs.on)return null;if(plain(e)&&openLeft(e)>0)return'open';return cur&&cur.r===here()?S.get(e)?.role||null:null;}
 
 function drop(s,t){s.role='wait';s.last=t;s.spot=null;s.near=0;}
-function lead(s,t){s.role='lead';s.eyed=false;s.since=t;s.left=STYLES[s.style].turns;s.spot=null;stats.turns++;}
+/* R2680: 근접 몹은 섞어 쏘던 공격을 잃었고(사용자 12-26 '근접몹은 근접공격하도록'), 제자리에서 따로 쏘던 조형물 적도 없어졌다. 그 몫만큼 근접 몹은 한 차례에 한 대 더 친다: 그대로 두면 무리가 때리는 횟수가 4분의 1 넘게 줄었다. 나서는 수는 그대로다 */
+const turnsOf=s=>STYLES[s.style].turns+(s.blade?1:0);
+function lead(s,t){s.role='lead';s.eyed=false;s.since=t;s.left=s.full=turnsOf(s);s.spot=null;stats.turns++;}
+const starved=(x,t)=>x[1].role==='wait'&&t-Math.max(x[1].last,x[1].from??t)>STARVE&&!(x[1].open>t);
 function assign(st,t){const h=hero(),P=pressOf(st,t);if(!h||P.spell){for(const e of st.r.enemies){const s=S.get(e);if(s)s.role=null;}return;}
  const L=[];for(const e of st.r.enemies){if(!melee(e)||P.asleep.has(e.squadR373)||hyp(e,h)>NEAR||t<(+e.graceUntil||0)){const s=S.get(e);if(s&&!((e.attack||e.rangedWindup>0)&&s.role==='lead'))s.role=null;continue;}
-  const s=rec(e);if(e.hp<s.hp-1e-6)s.hurtAt=t;s.hp=e.hp;const d=hyp(e,h);s.near=d<=CLOSE&&t-s.last>1.4?(s.near||t):0;/* 방금 물러난 적은 아직 가까워도 다가선 것이 아니다 */L.push([e,s,d]);}
- st.n=L.length;const max=leadsOf(st.r.difficultyR63,P.rally);if(L.length<=max){for(const[,s]of L)if(s.role!=='lead'){lead(s,t);s.eyed=true;}else if(s.left<=0)s.left=STYLES[s.style].turns;return;}
- let on=L.filter(x=>x[1].role==='lead');for(const x of L)if(!x[1].role)drop(x[1],x[1].last);
- for(const x of on){const[e,s]=x;if(e.attack||e.rangedWindup>0||s.open>t)continue;if(s.left<=0||t-s.since>STALE){const r=STYLES[s.style].rest;drop(s,t);st.nextAt=Math.max(st.nextAt,t+r*.4);stats.swaps++;}}
+  const s=rec(e);if(e.hp<s.hp-1e-6)s.hurtAt=t;s.hp=e.hp;s.blade=G(()=>window.__STORYWORLD_MOB_RULES_R2680__.meleeOnly(e),false);const d=hyp(e,h);s.near=d<=CLOSE&&t-s.last>1.4?(s.near||t):0;/* 방금 물러난 적은 아직 가까워도 다가선 것이 아니다 */L.push([e,s,d]);}
+ st.n=L.length;const max=leadsOf(st.r.difficultyR63,P.rally);if(L.length<=max){for(const[,s]of L)if(s.role!=='lead'){lead(s,t);s.eyed=true;}else if(s.left<=0)s.left=s.full=turnsOf(s);return;}
+ let on=L.filter(x=>x[1].role==='lead');for(const x of L)if(!x[1].role){drop(x[1],x[1].last);x[1].from=t;}
+ for(const x of on){const[e,s]=x;if(e.attack||e.rangedWindup>0||s.open>t)continue;if(s.left<=0||t-s.since>STALE+(!running()&&x[2]<1.7&&s.left>=s.full?.9:0)/* R2680: 멎은 영웅의 코앞(1.7칸)까지 왔는데 아직 한 번도 치지 못한 적은 .9초 더 기다려 준다. 전에는 영웅에게 밀려나 늦게 닿은 적이 막 치려는 순간 차례를 잃었다 */){const r=STYLES[s.style].rest;drop(s,t);st.nextAt=Math.max(st.nextAt,t+r*.4);stats.swaps++;}}
  on=on.filter(x=>x[1].role==='lead');
+ /* R2680: 6초 넘게 차례를 못 받은 적이 있으면, 이미 한 번 친 적이 남은 몫을 다 쓰지 않고 그 자리에서 차례를 건넨다. 여섯이 둘러서면 하나는 9초 내내 구경만 했다. 나서는 수는 그대로다 */
+ if(steady()&&on.length>=max){const w=L.filter(x=>starved(x,t)).sort((a,b)=>a[2]-b[2])[0],o=w&&on.filter(y=>!y[0].attack&&!(y[0].rangedWindup>0)&&!(y[1].open>t)&&!y[1].near&&y[1].left<y[1].full).sort((a,b)=>a[1].left-b[1].left)[0];
+  if(o){drop(o[1],t);on.splice(on.indexOf(o),1);lead(w[1],t);w[1].eyed=eyed(w[0]);on.push(w);stats.swaps++;}}
  /* 나선 뒤에 영웅이 돌아본 적은 등 뒤의 적에게 차례를 넘긴다(때리거나 바짝 다가선 적은 그대로) */
  const behind=L.filter(x=>x[1].role==='wait'&&!(x[1].open>t)&&!eyed(x[0]));for(const x of on.slice()){const[e,s]=x;if(!behind.length)break;if(e.attack||e.rangedWindup>0||s.near||t-s.since<.3||t-s.hurtAt<1.5||s.eyed||!eyed(e))continue;drop(s,t);on.splice(on.indexOf(x),1);behind.pop();st.nextAt=t;stats.swaps++;}
  /* 영웅이 고른 상대: 맞은 적, 바짝 다가선 적. 나선 적 가운데 영웅이 돌아보지 않는 하나가 물러나고, 모두 치는 중이면 맞은 적은 하나 더 나선다 */
  for(const x of L){const[,s]=x,hit=t-s.hurtAt<.12;if(s.role!=='wait'||s.open>t||!(hit||s.near&&t-s.near>=CLOSE_FOR))continue;
   if(on.length>=max){const o=on.filter(y=>!y[0].attack&&!(y[0].rangedWindup>0)&&y[1].hurtAt<s.hurtAt-.5&&(hit||!(y[1].near&&t-y[1].near>=CLOSE_FOR))).sort((a,b)=>a[1].since-b[1].since)[0];if(o){drop(o[1],t);on.splice(on.indexOf(o),1);}else if(!hit||on.length>max)continue;}
   lead(s,t);s.eyed=eyed(x[0]);on.push(x);stats.provoked++;}
+ /* R2680: 영웅이 둘러선 적 곁으로 스쳐 들어왔는데 나선 적이 뒤에 처져 있으면, 곁의 적이 그 자리에서 차례를 넘겨받는다. 근접 몹이 쏘지도 순간이동하지도 않게 되어, 뒤쫓는 적만 차례를 쥐고 있으면 달리는 영웅에게 아무도 손을 쓰지 못했다. 나서는 수는 그대로다. 영웅이 달리는 동안과 멎은 뒤 1.6초까지만: 선 채로 마주한 싸움의 차례와 걸음은 바꾸지 않는다 */
+ if(running())st.ranAt=t;if(t-(st.ranAt??-9)<1.6)for(const x of L.filter(x=>x[1].role==='wait'&&x[2]<PASS&&!(x[1].open>t)&&!(x[0].hitTimer>0)&&t-x[1].last>.5).sort((a,b)=>a[2]-b[2])){
+  if(on.length>=max){const o=on.filter(y=>!y[0].attack&&!(y[0].rangedWindup>0)&&y[2]>x[2]+1&&y[2]>PASS).sort((a,b)=>b[2]-a[2])[0];if(!o)break;drop(o[1],t);on.splice(on.indexOf(o),1);stats.swaps++;}
+  lead(x[1],t);x[1].eyed=eyed(x[0]);on.push(x);stats.passed++;}
  /* 다음 차례: 오래 쉰 적, 가까운 적 */
- while(on.length<max&&(t>=st.nextAt||!on.length)){let b=null,v=-1e9;for(const x of L){if(x[1].role!=='wait')continue;const w=(eyed(x[0])?-WATCH:0)-(tucked(x[0],h)?2:0)+Math.min(9,t-x[1].last)-x[2]*.8+(steady()&&t-x[1].last>5?3:edge(x[0]))/* 앞길·등 뒤가 유리해도 5초 넘게 기다린 적이 먼저다: 구경만 하는 적이 없게(R2440) */+(x[1].open>t?-9:0);if(w>v){v=w;b=x;}}if(!b)break;lead(b[1],t);b[1].eyed=eyed(b[0]);/* 오래 기다려 보이는데도 나선 적은 제 차례를 채운다 */on.push(b);st.nextAt=t+.25;}}
+ while(on.length<max&&(t>=st.nextAt||!on.length)){let b=null,v=-1e9;for(const x of L){if(x[1].role!=='wait')continue;const w=(eyed(x[0])&&!(steady()&&starved(x,t))?-WATCH:0)-(tucked(x[0],h)?2:0)+Math.min(9,t-x[1].last)-x[2]*.8+(steady()&&t-x[1].last>5?3:edge(x[0]))/* 앞길·등 뒤가 유리해도 5초 넘게 기다린 적이 먼저다: 구경만 하는 적이 없게(R2440) */+(x[1].open>t?-9:0);if(w>v){v=w;b=x;}}if(!b)break;lead(b[1],t);b[1].eyed=eyed(b[0]);/* 오래 기다려 보이는데도 나선 적은 제 차례를 채운다 */on.push(b);st.nextAt=t+.25;}}
 
 // ── 둘러섬 ──
 const isBlocked=(x,y,r)=>G(()=>blocked(x,y,r,here()),true),sees=(a,b)=>G(()=>clearLine(a,b,here()),true)!==false;

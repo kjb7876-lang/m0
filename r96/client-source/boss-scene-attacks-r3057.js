@@ -16,7 +16,7 @@ const TABLE={
  murder02:[{name:'빈자리를 비추는 화면',run:()=>stare({lend:'screen',open:'void',lit:true,n:6,R:5.2,h:1.4,s:1.5,bit:'grit',pull:()=>noise(.1,.6,1800,3200,'bandpass'),hit:{fire:6,bits:[['grit',7,4.4,.24]],sound:()=>clank(1.1)}})},
   {name:'되감기는 필름',brand:2,run:()=>arc({row:'tape',from:reels,n:3,gap:.3,w:.62,w1:.4,rep:.2,flow:-1.8,tall:3.8,pull:()=>noise(.09,.6,3400,900,'bandpass'),hit:{fire:4,bits:[['grit',5,4,.22]],sound:()=>noise(.12,.26,3200,900)}})}],
  murder04:[{name:'맞닫히는 현관',brand:2,run:()=>shut({lend:'leaf',s:3.2,solid:true,pull:()=>clank(.9),hit:{fire:4,bits:[['grit',8,4.6,.26]],sound:()=>{clank(1.7);thump(1);}}})},
-  {name:'말을 묶는 먹줄',run:()=>snare({row:'bar',n:4,w:.3,w1:.34,rep:.3,fan:.62,high:4.6,flow:.5,pull:()=>noise(.11,.4,500,180),hit:{fire:3,bits:[['blot',9,4,.24]],sound:()=>noise(.16,.34,900,200)}})}],
+  {name:'말을 묶는 먹줄',run:()=>snare({row:'bar',n:4,w:.36,w1:.1,rep:.3,fan:.62,high:4.6,flow:.5,pull:()=>noise(.11,.4,500,180),hit:{fire:3,bits:[['blot',9,4,.24]],sound:()=>noise(.16,.34,900,200)}})}],
  murder03:[{name:'되감기는 고리',run:()=>noose({row:'road',w:.62,rep:.2,pull:()=>rumble(.7,.8),hit:{fire:6,bits:[['grit',7,4.4,.24]],sound:()=>clank(1.4)}})},
   {name:'되풀이되는 역주행',k:.8,brand:2,run:()=>rush({lend:'car',cells:['car','car','car'],n:3,solo:true,spread:.6,gap:.44,R:3.4,s:2.6,pass:2.6,trail:'link',wide:.34,glow:.3,tint:[1.05,1.08,1.2],puff:'drop',pull:()=>noise(.13,.5,300,1000,'bandpass'),hit:{bits:[['drop',6,4.6,.24]],sound:()=>noise(.16,.36,2800,700)}})}]};
 for(const z of Object.keys(TABLE))N.add(z,TABLE[z]);

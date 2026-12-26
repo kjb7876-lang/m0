@@ -52,7 +52,7 @@ function installPin(){if(typeof releaseImageMemory!=='function'||releaseImageMem
 const asked=new Map();
 function img(p){try{const r=typeof readyImage==='function'?readyImage(p):null;if(r?.image)return r.image;const t=Date.now();if(t-(asked.get(p)||0)>1500&&typeof ensureImages==='function'){asked.set(p,t);Promise.resolve(ensureImages([p])).catch(()=>{});}}catch(e){fail(e);}return null;}
 // ---------------- ① 소환진 검은기둥 ----------------
-const isPillar=e=>!!e&&!e.r251Circle&&(/(?:^|:)mb-dist06$/.test(String(e.id||''))||/소환진 검은기둥/.test(String(e.name||'')));
+const isPillar=e=>!!e&&!e.r251Circle&&!e.r2680Demon/* R2680: 기둥 대신 선 악마는 걸어 다닌다 */&&(/(?:^|:)mb-dist06$/.test(String(e.id||''))||/소환진 검은기둥/.test(String(e.name||'')));
 const anchor=new WeakMap();
 function pin(){if(!prefs.pillar||typeof room!=='object'||!room?.enemies)return;for(const e of room.enemies){if(!isPillar(e))continue;
  e.stationary=true;e.r1229Fixed=true;e.speed=0;if(!(e.hp>0)||e.spawnState!=='active'||e.visible===false){anchor.delete(e);continue;}

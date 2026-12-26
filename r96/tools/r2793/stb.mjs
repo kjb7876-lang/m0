@@ -1,0 +1,8 @@
+import {measure} from '/tmp/w/wts/r96/qa/r1339/stretch-check.mjs';import {createRequire} from 'module';import fs from 'fs';import {pathToFileURL} from 'url';
+const rq=createRequire(import.meta.url),RT='/tmp/w/wts/r96/runtime-text/';const {MeshoptDecoder:D}=await import(pathToFileURL(RT+'vendor/three/examples/jsm/libs/meshopt_decoder.module.js').href);await D.ready;
+for(const f of process.argv.slice(2)){const F='/tmp/h/f/'+f+'.glb';console.log(f,JSON.stringify(measure(F).clips));
+const b=fs.readFileSync(F),M=await rq('/tmp/w/wts/r96/qa/r1792/skin.cjs').open(b,D),n=b.readUInt32LE(12),j=JSON.parse(b.slice(20,20+n)),p=j.meshes[0].primitives[0],at=p.attributes,off=i=>{const A=j.accessors[i],V=j.bufferViews[A.bufferView];return 28+n+(V.byteOffset||0)+(A.byteOffset||0)},jo=off(at.JOINTS_0),wo=off(at.WEIGHTS_0),io=off(p.indices),IA=j.accessors[p.indices],nm=j.skins[0].joints.map(q=>j.nodes[q].name);
+const bone=i=>{let m=0,k=0;for(let q=0;q<4;q++){const w=b.readFloatLE(wo+i*16+q*4);if(w>m){m=w;k=q;}}return nm[b[jo+i*4+k]]};
+const r=M.pose('Idle',0),I=i=>IA.componentType==5125?b.readUInt32LE(io+i*4):b.readUInt16LE(io+i*2),L=(P,a,c)=>Math.hypot(P[a][0]-P[c][0],P[a][1]-P[c][1],P[a][2]-P[c][2]);
+for(const [c,T] of [['Attack',1],['Death',.8],['Walk',1]]){const cnt={};for(let s=0;s<8;s++){const P=M.pose(c,T*s/7);for(let i=0;i<IA.count;i+=3)for(const [x,y] of [[0,1],[1,2],[2,0]]){const a=I(i+x),d=I(i+y),g=L(P,a,d)-L(r,a,d);if(g>.05){const k=[bone(a),bone(d)].sort().join('-');(cnt[k]??=[0,0,[]])[0]++;cnt[k][1]=Math.max(cnt[k][1],g);if(cnt[k][2].length<1)cnt[k][2]=r[a].map(v=>+v.toFixed(2));}}}
+console.log(' ',c,Object.entries(cnt).sort((x,y)=>y[1][0]-x[1][0]).slice(0,5).map(([k,v])=>k+':'+v[0]+' max'+v[1].toFixed(2)+' @'+v[2]).join(' | '));}}
