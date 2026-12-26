@@ -1458,6 +1458,8 @@ jobs:
       - name: Check R1677 dream groups, feel and devices in the built game (real engine in Node)
         run: |
           node r96/qa/r1677/r1677-play-check.cjs
+          node r96/qa/r1698/r1698-cpu-check.cjs
+          node r96/qa/r1698/r1698-play-check.cjs
           node r96/qa/r1682/r1682-play-check.cjs
           node r96/qa/r1684/r1684-play-check.cjs
           node r96/qa/r1685/r1685-play-check.cjs
