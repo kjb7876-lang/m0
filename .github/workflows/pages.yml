@@ -1646,6 +1646,8 @@ jobs:
           node r96/qa/r1836/glow-cpu-check.cjs
           # R1837 the three S-06 leaders show the same body in 2D as in 3D (sheets rendered from their new models)
           node r96/qa/r1837/sheet-cpu-check.cjs
+          # R2935 the man consumed by sloth is a present-day young man in 3D, 2D, and the entrance scene
+          node r96/qa/r2935/era-cast-cpu-check.cjs
           node r96/qa/r1838/boss-size-cpu-check.cjs
           node r96/qa/r1840/big-act-cpu-check.cjs
           node r96/qa/r1841/common-act-cpu-check.cjs
