@@ -28,7 +28,7 @@ const K3=[['r1312','guard'],['r1315','knight'],['r1316','trash'],['r1317','rose'
 {const w=world({room:room0('dist01',{survivalR600:surv()})}),T=w.M.table();let c=0;for(const [k,v] of Object.entries(T)){const [t,kid]=k.split(':');eq(w.use(t,kid),v==='3d','무한생존 켬 '+k);if(v==='3d')c++;}ok(c>=100,'3D 종류 수 '+c);
  for(const [t] of K3)eq(w.D().active(t,false),true,'오버레이 켜짐 '+t);
  w.M.set(false);for(const [t,k] of K3)eq(w.D().use(t,k,true),false,'끔 → 즉시 2D '+t+':'+k);w.M.set(true);eq(w.use('r1316','trash'),true,'다시 켬 → 즉시 3D');}
-eq(world({mode:null,room:room0('dist01',{survivalR600:surv()})}).use('r1316','trash'),false,'정한 적 없으면 무한생존은 2D');
+eq(world({mode:null,room:room0('dist01',{survivalR600:surv()})}).use('r1316','trash'),true,'정한 적 없으면 무한생존도 3D(R2920)');
 {const w=world({mode:null,webdriver:true,room:room0('dist01',{survivalR600:surv()})});eq(w.use('r1316','trash'),false,'자동 검사 기준 화면 그대로 2D');}
 // 2) 심사를 넘은 탑 전용 모델도 무한생존에서 쓴다. 심사 미달('2d')은 쓰지 않는다. 이야기 지역은 예전 그대로
 {const w=world({room:room0('dist02',{survivalR600:surv()})}),s=world({room:room0('dist02')});for(const [k,v] of Object.entries(w.M.towerTable())){const [t,kid]=k.split(':');eq(w.use(t,kid),v==='3d','무한생존 탑 모델 '+k+'='+v);eq(s.use(t,kid),false,'이야기 지역에서는 그대로 2D '+k);}}
@@ -48,7 +48,7 @@ for(const side of ['S','W']){const w=world({duel:side,room:room0('ep1a08',{survi
 for(const mode of ['on','off',null])eq(world({mode,room:room0('last301',{towerR1431:true})}).use('r1410','fallenKnight'),true,'탑 3D '+mode);
 {const s=fs.readFileSync(CS+'tower-3d-r1431.js','utf8');ok(!/lowTier\(\)\)(;|stage)/.test(s)&&!/\|\|lowTier\(\)/.test(s),'탑 보스는 낮은 성능 단계라고 2D 로 바꾸지 않음');ok(/S\.lost\|\|force2d/.test(s),'그래픽 연결이 끊겼을 때의 2D 대체는 유지');}
 // 6) 기본 3D 보스 등록부: 무한생존 본진에서는 버튼을 따른다
-{const r=room0('last301',{survivalR600:surv()});eq(world({mode:null,room:r}).M.want3d(),false,'무한생존 정한 적 없음 → 2D');eq(world({mode:'on',room:r}).M.want3d(),true,'켬 → 3D');eq(world({mode:'off',room:r}).M.want3d(),false,'끔 → 2D');}
+{const r=room0('last301',{survivalR600:surv()});eq(world({mode:null,room:r}).M.want3d(),true,'무한생존 정한 적 없음 → 3D(R2920)');eq(world({mode:'on',room:r}).M.want3d(),true,'켬 → 3D');eq(world({mode:'off',room:r}).M.want3d(),false,'끔 → 2D');}
 // 7) 오버레이 12개가 무한생존에서 실제로 그 모델을 부른다(지역 제한이 있던 네 오버레이·짙은 형상 이름 포함)
 const T=world({room:room0('dist05')}).M.table();
 const CASES=[['r1312','guard',{name:'뿌리에 묶인 근위'},'assets/m/root-bound-ghoul-1.webp'],['r1410','rootTracker',{name:'뿌리 추적자'},'assets/m/root-stalker-r74.webp']/* R1791: 새 모델이 옛 r1312:stalker 를 대신한다 */,['r1410','electrodeWarden',{name:'전극기계수호기사'},'assets/m/mm-knight-1.webp'],['r1410','eggKeeper',{name:'보랏빛 알집지기 · 짙은 형상'}]/* R1793: 새 모델이 옛 r1329:eggkeeper 를 대신한다 */,['r1410','movingTrash',{name:'살아 움직이는 쓰레기들'}]/* R2003: 새 모델이 옛 r1316:trash 를 대신한다 */,['r1410','movingTrash',{name:'살아 움직이는 쓰레기들 · 짙은 형상'}]/* R2003: 새 모델이 옛 r1316:trash 를 대신한다 */,
