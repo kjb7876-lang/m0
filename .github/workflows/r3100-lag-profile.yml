@@ -16,7 +16,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        scn: ['story:dist00', 'story:dist06', 'survival:8', 'survival:20', 'samong:sz115-P-2', 'tower:3']
+        scn: ['story:dist00', 'survival:20', 'samong:sz115-P-2', 'samong:sz115-S03-3']
     runs-on: ubuntu-22.04
     timeout-minutes: 45
     steps:
@@ -50,7 +50,8 @@ jobs:
           [ -e out/m0 ] || ln -s "$PWD/r96/hospital-three-pc/site" out/m0
           python -m http.server 4399 --bind 127.0.0.1 --directory out > /tmp/http.log 2>&1 &
           sleep 2
-          WARM=60 N=900 timeout 1500 node r96/qa/r3100/spikes.mjs 2>&1 | tee ev/spikes.txt
+          N=150 timeout 1500 node r96/qa/r3100/counts.mjs 2>&1 | tee ev/counts.txt
+          N=1200 timeout 1500 node r96/qa/r3100/growth.mjs 2>&1 | tee ev/growth.txt
       - name: Keep evidence
         if: always()
         uses: actions/upload-artifact@v4
