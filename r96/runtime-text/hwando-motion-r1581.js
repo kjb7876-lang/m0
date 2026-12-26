@@ -163,13 +163,13 @@ const HALT={w:13.5,lean:1.0,dip:1.2,stride:[.18,.28],rest:.24,sway:.03};
 const CUFF={l:.17,max:40*D,air:14,top:4/* 팔 위로 넘어간 소매는 제 무게로 얼른 내려온다 */},TASSEL={l:.13,max:118*D,air:9};
 
 // ── 몸 ── 게임·Three 와 무관한 계산. rig = 뼈 길이·쉬는 방향, step(입력) → 뼈마다 모델 기준 회전과 골반 자리.
-const TORSO=['qp','qc','qh'],ARMS=['ar','fr','w','al','fl'],LEFT=['al','fl'],QUATS=[...TORSO,...ARMS];
+const TORSO=['qp','qc','qh'],ARMS=['ar','fr','w','al','fl'],LEFT=['al','fl'],QUATS=[...TORSO,...ARMS],NECK=79*D;
 function makeBody(rig){
  const {ball:BALL,toe:TOE,heel:HEEL}=rig.foot||B80.foot,HOLE=rig.fist?.hole||B80.hole,ARMS_OF=rig.arms||ARM,MOVES=rig.cuts||CUTS,HELD=rig.carry||CARRY;/* 칼을 드는 자리: 무한의 탑(R1586)은 등 뒤에서 보므로 따로 준다 */
  // 발볼 자리·발 방향·뒤꿈치 들림 → 발목 자리, 코끝 자리, 발볼이 뜨는 높이
  const ankleOf=(b,yaw,r,s)=>add(b,qv(qm(qe([0,yaw,0]),qe([r,0,0])),[-s*BALL[0],-BALL[1],-BALL[2]])),noseOf=(b,yaw,r)=>add(b,qv(qm(qe([0,yaw,0]),qe([r,0,0])),[0,0,TOE])),above=r=>r>0?TOE*Math.sin(r):HEEL*Math.sin(-r);
  const armAt=(mv,f)=>{const [o,e,b,l]=ARMS_OF[mv]||ARMS_OF.down;return {o:knot(o,.005,f),e:unit(knot(e,.01,f)),tilt:qe([0,1,2].map(i=>mix(b[i],b[i+3],f)*.1*D)),l:l?{pole:unit([0,1,2].map(i=>mix(l[i],l[i+3],f))),tw:mix(l[6],l[7],f)*D}:null};};
- let t=null,root=null,bite=0,stride=0,braked=false,resting=false,wide=1,letgo=false,palmed=null,yaw=0,spin=0,vel=[0,0],vf=[0,0],fleet=0,ran=0,was=[0,0],still=9,phi=0,mode='stand',since=0,lead='R',cut=null,last=null,prev=null,hits=0,look=0,delta=0,aim=0,wrist=null,roll=null,ease=null,held=null,after=false,shuffle=false,pushed=[0,0],later=null,weight={x:[0,0],v:[0,0]},gaze=[0,0],calmFor=0,brace=null,picked=null,seenB=null,hoisted=0,grabs=[1,0],pairs=[0,0],wrung=null,pairL=null,palmOn=-PAIR,palmV=0,sag=[0,0,0],acting=null,whirl=0,blow=null,landed=false,out=null;
+ let t=null,root=null,bite=0,stride=0,braked=false,resting=false,wide=1,letgo=false,palmed=null,yaw=0,spin=0,vel=[0,0],vf=[0,0],fleet=0,ran=0,was=[0,0],still=9,phi=0,mode='stand',since=0,lead='R',cut=null,last=null,prev=null,hits=0,look=0,delta=0,aim=0,wrist=null,roll=null,ease=null,held=null,after=false,shuffle=false,pushed=[0,0],later=null,weight={x:[0,0],v:[0,0]},gaze=[0,0],eye={x:0,v:0,k:0,yaw:0,on:false},ail=0,pant=0,calmFor=0,brace=null,picked=null,seenB=null,hoisted=0,grabs=[1,0],pairs=[0,0],wrung=null,pairL=null,palmOn=-PAIR,palmV=0,sag=[0,0,0],acting=null,whirl=0,blow=null,landed=false,out=null;
  const off=spring(),lag=spring(),lagC=spring(),lagA=spring(),tilt=spring(),I={pel:spring()},W={pel:15},hit={pel:spring(),chest:spring(),head:spring(),arm:spring(),push:[]},limp=spring(),free=spring(),bend=spring(),hem=(rig.skirt||[]).map(()=>({x:[0,0,0],v:[0,0,0],p:null,u:null}));for(const k of QUATS){I[k]=spring();W[k]=15;}
  const feet={};for(const k of ['R','L'])feet[k]={k,s:k==='L'?1:-1,m:'plant',w:[0,0],wy:0,b:[0,0,0],y:0,r:0,yaw:0,d:spring()};
  const F=()=>[feet.R,feet.L],rot=(x,z,a)=>{const c=Math.cos(a),s=Math.sin(a);return [x*c+z*s,z*c-x*s];};
@@ -184,7 +184,7 @@ function makeBody(rig){
  const regain=f=>{if(f.m==='plant'||!f.sw)return;const m=toModel(f.sw);f.b=[m[0],f.b[1],m[1]];f.yaw=wrap(f.sa-yaw);};
  const mark=(f,dt)=>{const w=toWorld(f.b[0],f.b[2]),a=yaw+f.yaw;if(dt>0&&f.sw){f.sv=[(w[0]-f.sw[0])/dt,(f.b[1]-f.sy)/dt,(w[1]-f.sw[1])/dt];const l=len(f.sv);if(l>SWING)f.sv=mul(f.sv,SWING/l);}else f.sv=null;f.sw=w;f.sy=f.b[1];f.sa=a;};
  function reset(){for(const o of [off,lag,lagC,lagA,tilt,...Object.values(I),hit.pel,hit.chest,hit.head,hit.arm,limp,bend,...hem])calm(o);hit.push=[];for(const h of hem)h.p=h.u=null;
-  spin=0;vel=[0,0];vf=[0,0];fleet=0;still=9;mode='stand';since=9;lead='R';cut=null;last=prev=wrist=roll=ease=held=brace=seenB=acting=null;hoisted=stride=0;braked=false;look=delta=calmFor=0;gaze=[0,0];sag=[0,0,0];for(const f of F()){const g=guard(f.k,lead);calm(f.d);f.y=f.r=0;f.yaw=g[2]*D;plant(f,g[0],g[1],f.yaw);f.b=rest(f,0);f.sw=f.sv=f.v0=null;}}
+  spin=0;vel=[0,0];vf=[0,0];fleet=0;still=9;mode='stand';since=9;lead='R';cut=null;last=prev=wrist=roll=ease=held=brace=seenB=acting=null;hoisted=stride=0;braked=false;look=delta=calmFor=0;gaze=[0,0];eye={x:0,v:0,k:0,yaw:0,on:false};ail=0;sag=[0,0,0];for(const f of F()){const g=guard(f.k,lead);calm(f.d);f.y=f.r=0;f.yaw=g[2]*D;plant(f,g[0],g[1],f.yaw);f.b=rest(f,0);f.sw=f.sv=f.v0=null;}}
  // 오른팔꿈치가 어깨에서 보아 어느 쪽에 있나 — 두 자세 사이는 이 방향을 가장 짧은 호로 잇는다(극을 바로 섞으면 팔꿈치가 한 번에 뒤집힌다)
  const elbow=x=>unit(reach(ZERO,x.at,rig.ur,rig.gr,x.pole,GIVE).e);
  // ── 겨눔: 숨결·무게 옮기기 ── 골반은 두 발 사이에 둔다(베고 난 넓은 발자리에서도)
@@ -192,9 +192,16 @@ function makeBody(rig){
  function balance(dt,snap){const to=F().reduce((m,f)=>{const g=guard(f.k,lead);return [m[0]+(f.b[0]-g[0])/2,m[1]+(f.b[2]-g[1])/2];},[0,0]);if(braked)to[1]=Math.min(to[1],HALT.sway);/* 버틸 때 무게는 앞발 위로 넘어가지 않고 뒤에 남는다 */if(snap){weight.x=to;weight.v=[0,0];return;}for(let i=0;i<2;i++)[weight.x[i],weight.v[i]]=follow(weight.x[i],weight.v[i],to[i],13,dt);}
  // 주위가 조용하면 가끔 좌우를 살핀다(gaze[0] = 고개를 왼쪽으로 돌린 각°). 적이 다가오거나 움직이면 바로 앞을 본다
  function watch(dt,calm){calmFor=calm&&mode==='stand'&&since>1.2?calmFor+dt:0;const x=calmFor-1.6,p=x%7.6,to=x>0?(Math.floor(x/7.6)%2?-1:1)*27*smooth(0,.6,p)*(1-smooth(1.9,2.7,p)):0;gaze=follow(gaze[0],gaze[1],to,9,dt);}
- function stand(next){const s=lead==='R'?1:-1,br=Math.sin(t*1.9+.35*Math.sin(t*1.9)),late=Math.sin(t*1.9-.7),w1=Math.sin(t*1.43),w2=Math.sin(t*.91+1.1),w3=Math.sin(t*1.13+.6),q=qe([(1.3*late+.6*w2)*D,(1.6*w1+.15*gaze[0])*D,0]);
+ // 가까운 적을 고개로 바라본다(R2582, n.look = 세계 각). 칼 쥔 가슴은 그대로 둔다. 베고 기술 쓰는 동안은 만든 동작대로, 등 뒤는 보지 않는다. 몸이 도는 동안에도 눈은 그 적에 머문다
+ const yawOf=q=>Math.atan2(2*(q[0]*q[2]+q[3]*q[1]),1-2*(q[0]*q[0]+q[1]*q[1]));
+ function regard(dt,n,qc,qh){const see=fin(n.look),k=mode==='stand'?1:mode==='run'?.75:0;if(!see&&!eye.on)return qh;if(!eye.on)eye={x:0,v:0,k,yaw,on:true};eye.k+=(k-eye.k)*(1-Math.exp(-dt/(k<eye.k?.035:.09)));const h=yawOf(qh),c=yawOf(qc),lo=c-NECK-h,hi=c+NECK-h;let to=0,keep=0;
+  if(see){const a=wrap(n.look-yaw);keep=1-smooth(115*D,150*D,Math.abs(a));to=clamp(wrap(clamp(a,-75*D,75*D)-h),lo,hi)*keep;}eye.x-=wrap(yaw-eye.yaw)*keep;eye.yaw=yaw;[eye.x,eye.v]=follow(eye.x,eye.v,to,16,dt);
+  if(!see&&Math.abs(eye.x)<1e-4&&Math.abs(eye.v)<1e-3){eye.on=false;return qh;}return qm(qe([0,clamp(eye.x,Math.min(0,lo),Math.max(0,hi))*eye.k,0]),qh);}
+ // 다친 몸(n.wound 0~1): 허리와 가슴을 숙이고 무릎이 내려앉고 어깨로 숨 쉰다. 팔은 어깨에 매달린 채라 칼끝은 그 방향 그대로다
+ function hurting(dt,n){const w=clamp(n.wound||0,0,1);if(!w&&!ail)return;ail+=(w-ail)*(1-Math.exp(-dt/.24));if(!w&&ail<1e-4)ail=0;pant=(pant+dt*2*Math.PI/1.25)%(2*Math.PI);}
+ function stand(next){const s=lead==='R'?1:-1,br=Math.sin(t*1.9+.35*Math.sin(t*1.9)),late=Math.sin(t*1.9-.7),w1=Math.sin(t*1.43),w2=Math.sin(t*.91+1.1),w3=Math.sin(t*1.13+.6),q=qe([(1.3*late+.6*w2)*D,(1.6*w1+.15*gaze[0])*D,0]),hv=ail*Math.sin(pant+.5*Math.sin(pant));
   const mid=weight.x,far=clamp(Math.hypot(...mid)/.3,0,1),at=qv(q,HELD.at);at[1]+=.01*late;
-  return {pel:[clamp(mid[0],-.15,.15)+.026*w1+.008*w2,.86-.06-.02*far+.009*Math.sin(t*1.9-.5),clamp(mid[1],-.2,.2)+.008+.015*w3],qp:turn(s*13+2*w1,2+.5*w3,1.4*w1),qc:turn(s*6-.8*w1+.6*w2+.2*gaze[0],6-2.8*br,-.7*w1),qh:turn(1.2*w3+.75*gaze[0],3+1.7*br,-.4*w1),
+  return {pel:[clamp(mid[0],-.15,.15)+.026*w1+.008*w2,.86-.06-.02*far+.009*Math.sin(t*1.9-.5)-.065*ail+.005*hv,clamp(mid[1],-.2,.2)+.008+.015*w3],qp:turn(s*13+2*w1,2+.5*w3+5*ail,1.4*w1),qc:turn(s*6-.8*w1+.6*w2+.2*gaze[0],6-2.8*br+20*ail-3*hv,-.7*w1),qh:turn(1.2*w3+.75*gaze[0],3+1.7*br+9*ail,-.4*w1),
    at,pole:HELD.pole,dir:qv(qm(qe([(1.2*w2-2.7*late)*D,2.1*w1*D,0]),q),HELD.dir),spine:HELD.spine,free:1,hand:[.1,-.3,.1],grab:1,poleL:SHEATH_POLE};}
  // 베고 난 자세에서 다음 베기의 움츠림 쪽으로 흘러가는 몫(다음 공격이 안 오면 겨눔으로 돌아온다) → 이어 칠 때 가운데 자세를 거치느라 되돌아가지 않는다
  // 다음 베기의 움츠림 칼날
@@ -428,7 +435,7 @@ function armsOf(T,pel,qp,qc,clear,dt){if(!T.both||!rig.fist||T.stow>0||T.plant>0
    mode=want;}
   if(fresh){const q=MOVES[a.move]||MOVES.down;cut={id:a.id,change:feet[q.lead].b[2]<feet[q.lead==='R'?'L':'R'].b[2]-.05,far:Math.hypot(...ahead(.3))>.12};if(mode==='attack'){lead=q.lead;for(const f of F()){f.win=null;f.go=false;if(f.m==='hop')f.m='free';}}}
   if(!a)cut=null;since+=dt;if(moving)phi=frac(phi+g.f*dt);
-  if(mode==='stand')balance(dt,from!=='stand'||first||dt===0&&n.still);else brace=null;if(dt>0)watch(dt,n.calm);
+  if(mode==='stand')balance(dt,from!=='stand'||first||dt===0&&n.still);else brace=null;if(dt>0){watch(dt,n.calm);hurting(dt,n);}
   const posed=()=>{const S=a?slash(a):actT(act);if(act&&act.pel)S.pel=[S.pel[0]+act.pel[0],S.pel[1]-act.pel[1],S.pel[2]+act.pel[2]];return S;};let T=mode==='run'?run(g,speed):a||act?posed():linger(stand(),n.next);
   if(mode==='run'&&(a||act)){const S=posed();T={...T,stow:S.stow,out:S.out,loose:S.loose,qc:qm(T.qp,qm(qi(S.qp),S.qc)),at:S.at,pole:S.pole,dir:S.dir,spine:S.spine,free:S.free,hand:S.hand,grab:S.grab,pair:S.pair,poleL:S.poleL};if(act&&act.low){T.palm=S.palm;T.pairL=S.pairL;T.pel=[T.pel[0],T.pel[1]-act.low,T.pel[2]];}/* 자세를 지키며 걷기(탑의 막기) */}
   // 이음: 차이를 지우며 새 동작으로(멈춤 동안은 차이도 멈춘다)
@@ -442,7 +449,7 @@ function armsOf(T,pel,qp,qc,clear,dt){if(!T.both||!rig.fist||T.stow>0||T.plant>0
   // 발을 먼저 놓고 몸을 그 위에 얹는다
   const prone=n.fell||!!act&&/^u\d/.test(act.id);/* 쓰러지거나 일어나는 동안: 아래 발끝·무릎 규칙은 이때만 쓴다(기술과 탑의 구르기는 그대로) */
   if(mode==='run')for(const f of F())runFoot(f,g,dt);else if(mode==='act'&&!act.stand)actFeet(act,dt,n.fell,prone);else if(mode==='attack')cutFeet(a,dt);else standFeet(dt,mode==='act');was=[yaw,delta];
-  const o=dirModel(off.x[0],off.x[2]),lt=tilt.x,H=hit,ly=lag.x[1],want0=add(add(N.pel,[o[0],0,o[1]]),H.pel.x),qp=qm(qe(add(mul(lt,.4),mul(H.chest.x,.35))),qm(qe([0,ly,0]),N.qp)),qc=qm(qe(add(lt,H.chest.x)),qm(qe([0,lagC.x[1]+look*.3,0]),N.qc)),qh=qm(qe(add(mul(lt,.45),H.head.x)),qm(qe([0,look,0]),N.qh)),pel=mode==='run'?sink(want0,want0,dt):sink(want0,settle(want0,qp),dt);
+  const o=dirModel(off.x[0],off.x[2]),lt=tilt.x,H=hit,ly=lag.x[1],want0=add(add(N.pel,[o[0],0,o[1]]),H.pel.x),qp=qm(qe(add(mul(lt,.4),mul(H.chest.x,.35))),qm(qe([0,ly,0]),N.qp)),qc=qm(qe(add(lt,H.chest.x)),qm(qe([0,lagC.x[1]+look*.3,0]),N.qc)),qh=regard(Math.max(0,dt),n,qc,qm(qe(add(mul(lt,.45),H.head.x)),qm(qe([0,look,0]),N.qh))),pel=mode==='run'?sink(want0,want0,dt):sink(want0,settle(want0,qp),dt);
   // 팔·칼: 다 정해진 몸통 위에서 풀고, 이음의 차이를 얹는다
   if(changed)roll=rollG=rollN=null;
   // 시각이 멈춘 채 고른 자세(점검·사진용): 움츠림부터 그때까지 훑어 아래팔이 실제로 돌아온 만큼 비튼다
@@ -528,6 +535,8 @@ function attackInfo(M){const C=combo();if(!C||!C.on())return null;const L=C.insp
 // 이어 치면 나올 다음 동작과 그 움츠림 자세(R1347 은 1.6초 안에 이어 치면 다음 동작을 낸다)
 let ready=null;
 const near=()=>G(()=>{const p=player,R=(HEROES.hwando.range||3)+.8;return room.enemies.some(e=>e&&e.hp>0&&Math.hypot(e.x-p.x,e.y-p.y)<R);},false);
+// 무엇을 바라보는가, 얼마나 다쳤는가: 다른 영웅과 같은 셈(hero-motion 의 gaze·wounded)
+const seen={};function eyes(p,now,fell){const h=window.__STORYWORLD_HERO_R1600__,f=h?.pure;if(!f?.gaze||!p||fell||h.alive?.on()===false)return{look:NaN,wound:0};const w=go.w,e=f.gaze(seen,{x:+p.x,y:+p.y,calm:false,moving:!!p.moving},G(()=>room.enemies,null),now,w&&now-w.at<.9?w.target:null);return{look:e?e.at:NaN,wound:f.wounded({hp:+p.hp,maxHp:G(()=>maxHP(),0)||+p.maxHp})};}
 function nextInfo(now){const C=combo(),k=C&&C.on()?C.current('hwando'):null;if(!k||!(now-k.at>=0&&now-k.at<1.6))return null;const P=C.pure,i=(k.idx+1)%P.MOVES.length;if(ready&&ready.i===i){ready.on=near();return ready;}
  const mv=P.MOVES[i],S0=(mv.strike-P.CUT)*ATK,at=s=>P.sample('hwando',i,s/ATK),q=at(S0);return ready={i,on:near(),move:mv.id,ready:{at:q.at,dir:q.dir,pole:q.pole,spine:edgeBack(at,S0+.006)}};}
 // 칼날이 보는 축과 나란해 점으로 보이거나 아래팔과 한 줄이 되지 않게(R1320 의 규칙을 그대로 쓴다)
@@ -588,7 +597,7 @@ function draw(cam){const M=applied;if(!M)return;const C=combo();if(!C||!C.on()){
   /* 골반·가슴이 늦게 따라 도는 것은 화면에 보이는 몸이 돈 만큼만 본다(기술이 일부러 도는 yawAt 은 빼고). 게임이 정한 방향을 보면, 등 뒤로 기술이나 점멸을 쓰는 순간 몸은 아직 안 도는데 몸통만 한 장면에 16도 돌아 칼 쥔 손이 24cm 튀었다 */
   const spun=act&&act.yawAt&&M.spin&&M.spin.id===act.id?wrap(act.yawAt(act.tau)-act.yawAt(M.spin.tau)):0;M.spin=act?{id:act.id,tau:act.tau}:null;
   const ax=viewOf(M,host()?.camera),walk=go.now===game&&!posing&&!M.posing;if(walk&&c&&c.id!==go.id){go.id=c.id;const at=game-(c.beat?c.beat.age:c.tau);goTo(at+.02,goalOf(M,at,fin(f)?f:M.g.rotation.y),c.beat?clamp(c.beat.lead-.02,.08,.215):.215,.4,.4);}
-  M.pose=M.core.step({now,fell,push:walk?go.x:[0,0],skid:walk&&(!P.moving||X0&&X0.gliding&&X0.gliding())?sub2(go.skid,M.skid||[0,0]):null/* 미끄러지다 걷기 시작하면 남은 미끄러짐도 걸음으로 친다 → 두 다리가 몸의 진짜 빠르기로 걷는다 */,later:walk&&go.seg&&!(go.out&&(P.moving||P.skillAnim>0||P.dashAnim>0))/* 달리며 벤 첫 장면에 잡힌 내딛기는 다음 장면에 거둔다: 그걸 믿고 디딜 자리를 옮기면 뜬 발이 한 장면에 30cm 앞으로 튀었다 되돌아온다 */?s=>sub2(goAt(game+s),go.x):null,still:posing||M.posing,root:[M.g.position.x/k,M.g.position.z/k],yaw:M.g.rotation.y+M.extra,turned:spun,act,rest:!!M.acted,cut:c&&c.id===M.spent&&!act?null:c,next:act?null:nextInfo(game),aim:act?null:fin(f)?f:null,calm:!near(),view:ax,clear:clearer(ax)});M.acted=!!act;M.shown=M.g.rotation.y+M.extra;M.skid=walk?go.skid:[0,0];if(dt>0)M.step=dt;M.cut=c&&{id:c.id,tau:c.tau};M.posing=posing;M.drawn=now;stats.frames++;}
+  M.pose=M.core.step({now,fell,push:walk?go.x:[0,0],skid:walk&&(!P.moving||X0&&X0.gliding&&X0.gliding())?sub2(go.skid,M.skid||[0,0]):null/* 미끄러지다 걷기 시작하면 남은 미끄러짐도 걸음으로 친다 → 두 다리가 몸의 진짜 빠르기로 걷는다 */,later:walk&&go.seg&&!(go.out&&(P.moving||P.skillAnim>0||P.dashAnim>0))/* 달리며 벤 첫 장면에 잡힌 내딛기는 다음 장면에 거둔다: 그걸 믿고 디딜 자리를 옮기면 뜬 발이 한 장면에 30cm 앞으로 튀었다 되돌아온다 */?s=>sub2(goAt(game+s),go.x):null,still:posing||M.posing,root:[M.g.position.x/k,M.g.position.z/k],yaw:M.g.rotation.y+M.extra,turned:spun,act,rest:!!M.acted,cut:c&&c.id===M.spent&&!act?null:c,next:act?null:nextInfo(game),aim:act?null:fin(f)?f:null,calm:!near(),...eyes(P,game,fell),view:ax,clear:clearer(ax)});M.acted=!!act;M.shown=M.g.rotation.y+M.extra;M.skid=walk?go.skid:[0,0];if(dt>0)M.step=dt;M.cut=c&&{id:c.id,tau:c.tau};M.posing=posing;M.drawn=now;stats.frames++;}
  write(M,M.pose);M.low=fell||M.spin&&/^u\d/.test(M.spin.id)?down(M):null;haloTo(M,host()?.camera);}
 function undo(){const M=applied;if(!M)return;applied=null;M.nodes.forEach((o,i)=>{o.quaternion.copy(M.save[i].q);o.position.copy(M.save[i].p);});M.model.updateMatrixWorld(true);haloBack(M);}
 // 맨 바깥에 붙는다: 검술(R1347)과 칼끝 기록(R1353)이 이 장면에 붙은 뒤

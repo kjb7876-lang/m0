@@ -79,20 +79,20 @@ def idle(T_=3.0):
           eR=G['eR'],eL=G['eL'],fistL=HOOK,fistR=GRIPF,fpL=G['fpL'],ftL=(0,0,0,0),shrug=1.0*br,kL=6,kR=6,shL=(0,0,0),shR=(0,0,0))
     feet(m);return m
 def calm(T_=4.8):
-    """the bow hangs at her side, a slow look around, the free hand at rest"""
+    """the bow hangs at her side, a slow look around, the free hand at rest (R2587: held out from the hip with the string turned outward, nothing runs through the body, also on the way in and out)"""
     m=newb(T_,cyc=True);N=16;K=key_(m)
     for i in range(N):
         w=2*np.pi*i/N;s1=np.sin(w);b2=.5-.5*np.cos(2*w);look=np.sin(w-.35)+.32*np.sin(2*w+.4)
-        K(i*T_/N,Y=16,pel=(.024+.007*s1,-.018-.005*b2,.003*np.sin(w-.5)),pr=(20+1.4*s1,0,3+.5*s1),sp=(-4-1.2*np.sin(w-.5),-2-1.6*b2,-3-.5*s1),hd=(4+11*look,3-1.2*b2,1.2*np.sin(w-.6)),shrug=1.1*b2,gw=(-.262,-.395+.006*b2,.075+.006*np.sin(w-.9)),bw=(-8+2*np.sin(w-.7),17+1.6*np.sin(w-1.),6+1.2*np.sin(w-.6)),dr=0,on=0,
+        K(i*T_/N,Y=16,pel=(.024+.007*s1,-.018-.005*b2,.003*np.sin(w-.5)),pr=(20+1.4*s1,0,3+.5*s1),sp=(-4-1.2*np.sin(w-.5),-2-1.6*b2,-3-.5*s1),hd=(4+11*look,3-1.2*b2,1.2*np.sin(w-.6)),shrug=1.1*b2,gw=(-.34,-.38+.006*b2,.23+.006*np.sin(w-.9)),bw=(35+2*np.sin(w-.7),30+1.6*np.sin(w-1.),-6+1.2*np.sin(w-.6)),dr=0,on=0,
           eR=(.7,-.4,-.7),eL=(.6,-.3,-.8),fw=(.262,-.400+.007*b2,.030+.010*np.sin(w-1.)),ftL=(6,0,0,0),fistL=(18+4*b2,28+6*b2,12,14),fistR=GRIPF,kL=5,kR=5)
     m.foot('R',-.098,.105,-4);m.foot('L',.112,-.030,34);return m
 def run(T_=.59):
-    """the bow is carried low along the way she runs, the free arm drives"""
+    """the bow is carried low along the way she runs, the free arm drives (R2587: a hand's breadth further forward, the string clears the chest)"""
     m=newb(T_,cyc=True);k=.88;PT=[-4,0,0,9,40,72,62,38,18,2,-13,-9,-4];SW=[(.33,.0,.360,-.594),(.45,.0,.495,-.396),(.55,.0,.500,-.108),(.65,.0,.450,.165),(.76,.0,.372,.400),(.87,.0,.243,.498),(.945,.0,.150,.476)];m.extra.append(legs_of(RunLeg(c,'R',T_,V,0.,z0=.395,x=.060,yaw=2,swing=SW,pit=PT),RunLeg(c,'L',T_,V,.5,z0=.395,x=.060,yaw=2,swing=SW,pit=PT)));N=12;K=key_(m)
     for i in range(N):
         p=i/N;w=2*np.pi*p;w2=2*w;b=np.cos(w-.18+np.pi);a=np.cos(w-.18);y=10*np.cos(w-.25)-20*np.cos(w-.42)
         K(p*T_,Y=y*.55,pel=(.010*np.sin(w),-.090-.032*np.cos(w2-4*np.pi*.10),-.030),pr=(10*np.cos(w-.25),13+1.5*np.cos(w2-1.2),3.2*np.sin(w-.1)),sp=(-20*np.cos(w-.42),10+2.0*np.cos(w2-1.9),-3.6*np.sin(w-.2)),hd=(-2*np.cos(w-.5),1+1.5*np.cos(w2-2.4),1.5*np.sin(w-.4)),shrug=0,kL=0,kR=0,
-          gw=(-.268,-.270+.018*np.cos(w2-.5),.070+.085*a),bw=(-9+3*np.sin(w-.4),58-9*a+3*np.cos(w2-1.1),10+3*np.sin(w-.3)),dr=0,on=0,eR=(.62,-.35,-.75),fpL=(k*(.235-.085*(.5+.5*b)),-.275+.105*b+.035*np.cos(2*(w-.18)),.06+.25*b),ftL=(12+10*b,0,-6,0),fistL=(24,34,14,18),fistR=GRIPF,eL=(.42,-.35,-.9))
+          gw=(-.298,-.265+.018*np.cos(w2-.5),.198+.085*a),bw=(-25+3*np.sin(w-.4),53-9*a+3*np.cos(w2-1.1),11+3*np.sin(w-.3)),dr=0,on=0,eR=(.62,-.35,-.75),fpL=(k*(.235-.085*(.5+.5*b)),-.275+.105*b+.035*np.cos(2*(w-.18)),.06+.25*b),ftL=(12+10*b,0,-6,0),fistL=(24,34,14,18),fistR=GRIPF,eL=(.42,-.35,-.9))
     return m
 def Guard(T_=1.6):
     """the bow is thrown across as a bar, the forearm of the drawing arm backs it"""
