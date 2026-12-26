@@ -35384,8 +35384,8 @@
     },
     {
       "path": "assets/r1590/ep1a08-boss-stabilizer.glb",
-      "bytes": 628488,
-      "sha256": "a0c75a7afdaf1fae3a74c01061c95cf1c7e4817e86475ae5eab186d0efddaf46"
+      "bytes": 628508,
+      "sha256": "f7334bd43f14fed22640b75699a28e3c59bc1e45620c8a3ac05472046c687e4e"
     },
     {
       "path": "assets/r1590/ep1a09-boss-syringe-wraith.glb",
@@ -35434,8 +35434,8 @@
     },
     {
       "path": "assets/r1590/ep1b03-boss-leviathan.glb",
-      "bytes": 495908,
-      "sha256": "17da4c4ad4fb1d13373151ebe5ef764346f89d61a2c0bc1dbd42d591fc72eb92"
+      "bytes": 495920,
+      "sha256": "f1ec6fc603034e8f2cc17f9b8dc632895552a108969b396b068788de7ec3dfa2"
     },
     {
       "path": "assets/r1590/ep1b04-boss-beelzebub.glb",
@@ -35444,8 +35444,8 @@
     },
     {
       "path": "assets/r1590/ep1b04-boss-kitchen-overseer.glb",
-      "bytes": 592448,
-      "sha256": "7f2f5a9051a9bbc63bdcc8b1370af5ad78585384963f4fb9ec685beb26039c93"
+      "bytes": 592420,
+      "sha256": "5844dce8f4e7517bcb0bd773e8dc1fa54415570f4668559c15d942d32857f3c8"
     },
     {
       "path": "assets/r1590/ep1b05-boss-seoyun.glb",
@@ -35479,8 +35479,8 @@
     },
     {
       "path": "assets/r1590/ep1b06b-boss-mammon-boy.glb",
-      "bytes": 498704,
-      "sha256": "f1d4f81d70b6b2aad326c230158f77a850e66dde63b86478b4429aceed3997c2"
+      "bytes": 498776,
+      "sha256": "90b3f040891bf96810f9f0086fd9cbd8d9ac00ff402b4bba25cb8ddcf5baf9cc"
     },
     {
       "path": "assets/r1590/ep1b06b-boss-thorn-warden.glb",
@@ -35679,8 +35679,8 @@
     },
     {
       "path": "assets/r1590/murder01-boss-wrong-way-witness.glb",
-      "bytes": 793464,
-      "sha256": "4581f3ac92d86ce1911db6f818354ef59a570f6ae78d5f9d81b6145b6da59a3f"
+      "bytes": 793488,
+      "sha256": "d445619323ec7e344d0b4cd22ea7d6fcdfd5585538bd55e5a21de1f874636416"
     },
     {
       "path": "assets/r1590/murder02-boss-night-auditor.glb",
@@ -35689,8 +35689,8 @@
     },
     {
       "path": "assets/r1590/murder03-boss-blue-executor.glb",
-      "bytes": 693500,
-      "sha256": "ec975fad710c3693053d6d0553a0162906ab85106d8902b52784f842c629ced9"
+      "bytes": 693524,
+      "sha256": "f519633e74929521b8d26dfb30250487c2d911d07944fa1303c13724af0dd4e9"
     },
     {
       "path": "assets/r1590/murder03-boss-rooftop-custodian.glb",
@@ -98329,13 +98329,13 @@
     },
     {
       "path": "boss3d-kinds-a.js",
-      "bytes": 10069,
-      "sha256": "e19b23c9bfe5de28a0857cd45e4f028e14bf6e32557df083285144497c4d1b4d"
+      "bytes": 10082,
+      "sha256": "8c006cbf9cb5f3c01358c93cbe10245c1beb0f40fe6687ac910a3017e91af55c"
     },
     {
       "path": "boss3d-kinds-b.js",
-      "bytes": 7898,
-      "sha256": "6d9b6952d5db055bbc72d512bf4450f9e41b11d7f70543742d5c9b0da738c08a"
+      "bytes": 7947,
+      "sha256": "b618d4ba37c985044328bde94b37e78c30b9cfd3f548918280e8246567601d89"
     },
     {
       "path": "boss3d-kinds-c.js",
@@ -98344,8 +98344,8 @@
     },
     {
       "path": "boss3d-kinds-d.js",
-      "bytes": 7055,
-      "sha256": "7581646d871c2109c093cf8284644460b8cecd20d8eaec45e3f1a24870fafcec"
+      "bytes": 7091,
+      "sha256": "f793547ba0a9b6b1e1aa4e3d0740f130d4dda51bad4abc2f89a976d4fb72806f"
     },
     {
       "path": "boss3d-kinds-e.js",
@@ -102634,7 +102634,7 @@
     }
   ],
   "fileCount": 20526,
-  "totalBytes": 2874806075,
+  "totalBytes": 2874806297,
   "webHTMLSha256": "aea94df051c08a5560d2efa6853727540766b55b76bc4e45d8c9cbc0bf640d88",
   "largest": [
     {
