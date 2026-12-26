@@ -1,0 +1,1 @@
+053-dist04-stitched-herald=stitchedHerald:turn=40 01-blindfold-cultist=blindCultist:turn=40 02-earcovered-cultist=deafCultist:turn=40 172-kair10-time-gatekeeper-42=gate42:turn=50 02-ego-seizing-connector=egoConnector:turn=30

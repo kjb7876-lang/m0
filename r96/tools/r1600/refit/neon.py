@@ -45,4 +45,8 @@ def pic(u,v):
     c=P_(c,line(np.abs(X),.035)*(Y<.75)*.8,ST*.3);c=P_(c,line(np.abs(X)*.8+Y*.55-.05,.03)*.7,ST*.35);d=np.abs(X)/.16+np.abs(Y+.15)/.30;c=P_(c,ss(1.3,1.2,d),ST*.25);c=P_(c,ss(1.0,.9,d),GL);return c
 s.fill(CR,pic,lambda u,v:(ss(1.0,.85,np.abs((u-.5)*2)/.16+np.abs((v-.5)*2+.15)/.30))[...,None]*EM,.36,.7)
 # ---- cut -------------------------------------------------------------------------------------------
-s.weld();V=s.V;kv=np.zeros(len(V),bool);kv[np.unique(s.F[s.L==SK])]=True;k=kv&(V[:,1]<.95)&(np.degrees(np.arctan2(np.abs(V[:,0]),V[:,2]))>58);V1=np.where(k[:,None],warp(V),V);s.renormal(V1,k);print('lowest',V1[k,1].min().round(3));seal(s,sweep=False);s.save(80)
+s.weld();V=s.V;kv=np.zeros(len(V),bool);kv[np.unique(s.F[s.L==SK])]=True;k=kv&(V[:,1]<.95)&(np.degrees(np.arctan2(np.abs(V[:,0]),V[:,2]))>58);V1=np.where(k[:,None],warp(V),V);
+# ---- R2912: one lock of the pony tail stands 20 cm off its bones. at rest it is a pretty curl down the back, but when the hair flies back the camera sees it over her head as a feeler: locks further out than CURL keep a third of what is over it
+jt=s.J['joints'];ch=np.array([-np.fromfile('/tmp/w/r30/raw/neon.ibm','<f4').reshape(-1,16)[jt.index(f'Tail_{q}'),12:15] for q in range(10)]);tb=np.isin(s.JO,[jt.index(f'Tail_{q}') for q in range(10)]);hw=(s.W*tb).sum(1)/255.
+CURL=.070;q0,q1=ch[:-1],ch[1:];d=q1-q0;tq=np.clip(((V1[:,None]-q0)*d).sum(2)/(d*d).sum(1),0,1);c_=q0+tq[...,None]*d;r_=np.linalg.norm(V1[:,None]-c_,axis=2);i_=r_.argmin(1);n_=np.arange(len(V1));c_=c_[n_,i_];r_=r_[n_,i_];f_=np.where(r_>CURL,(CURL+(r_-CURL)*.34)/np.maximum(r_,1e-6),1.);f_=1+(f_-1)*ss(.55,.95,hw);print('curl',r_[hw>.6].max().round(3),(r_*f_)[hw>.6].max().round(3),int((f_<.999).sum()));V1=c_+(V1-c_)*f_[:,None]
+k=k|(f_<.999);s.renormal(V1,k);print('lowest',V1[k,1].min().round(3));seal(s,sweep=False);s.save(80)
