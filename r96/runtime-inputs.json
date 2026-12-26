@@ -19329,7 +19329,9 @@
     "first-boss-stage-r2460.js",
     "hwando-ink-band-r2576.js",
     "michaela-wand-ink-r2577.js",
-    "save-file-r2660.js"
+    "save-file-r2660.js",
+    "assets/r2581/foot-ink.webp",
+    "hero-foot-r2581.js"
   ],
   "mediaPaths": [
     "assets/final42-r88/effects/081/atlas.png",
@@ -20404,5 +20406,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "0ee9af39715273ad987ecb4ca83f5769033f895af5597e8c6dca3e0631af4bef"
+  "runtimeManifestSHA256": "7cff7b1d48a663334371f34e756704c78faa31bd30deeb6276972c8bc5f4e131"
 }

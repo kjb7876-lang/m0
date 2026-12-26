@@ -1,0 +1,2 @@
+FAIL 새 파일이 있음(client-source/hero-foot-r2581.js)
+0/1 통과, 실패 1
