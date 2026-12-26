@@ -36184,8 +36184,8 @@
     },
     {
       "path": "assets/r1590/samong-s01-boss-suture-lady.glb",
-      "bytes": 972596,
-      "sha256": "db2a8d55c967e7efb414df9446960a12b9f860b9626188bc40e5294cb1aa3843"
+      "bytes": 972428,
+      "sha256": "721460bfea7b7b0edb0fbc8211e580b45e4510107253f6bf0f14e4eaac7b05b9"
     },
     {
       "path": "assets/r1590/samong-s02-boss-patroller.glb",
@@ -103309,7 +103309,7 @@
     }
   ],
   "fileCount": 20661,
-  "totalBytes": 2918366510,
+  "totalBytes": 2918366342,
   "webHTMLSha256": "68996e11090942ddc3e49eca734337ffef7c523923fba6e9921512a0b2a9314c",
   "largest": [
     {
