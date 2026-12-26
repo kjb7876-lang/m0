@@ -6299,8 +6299,8 @@
     },
     {
       "path": "assets/mob3d/r2803-blindfold-cultist.glb",
-      "bytes": 304132,
-      "sha256": "3ced2e2060fe4949460c59479a65a0947a64fa2e2af2e4594cb663f6ff3b4391"
+      "bytes": 303920,
+      "sha256": "ce750d26f389c3be0d12fe6553260787f14471cbeea5e00779d783a6418aae5c"
     },
     {
       "path": "assets/mob3d/r2803-earcovered-cultist.glb",
@@ -103349,7 +103349,7 @@
     }
   ],
   "fileCount": 20669,
-  "totalBytes": 2925679397,
+  "totalBytes": 2925679185,
   "webHTMLSha256": "3f1f5a7f3e2254a9179db82bda74e5427efb8cf2928087843dc9d1dbe1c17c2b",
   "largest": [
     {
