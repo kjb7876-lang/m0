@@ -26,14 +26,14 @@ function swing(o){const A=now(),n=o.n??2,gap=o.gap??.46,LEN=o.len??5.2,TOP=LEN+.
 // ── 장면마다 두 가지 ── k = 한 대의 세기, brand:false = 낙인(R1358)을 남기지 않는다. 옛 고유 스킬이 걸던 부담에 맞춘 값(qa/r3054)
 const hush=()=>noise(.1,.8,2400,500);
 const TABLE={
- kair04:[{name:'모래 낫',k:.9,run:()=>sweep({row:'sand',trail:'hour',edge:.2,sickle:true,w:1.3,w1:.6,rep:.24,flow:2.2,bit:'grain',pull:hush,crack:()=>noise(.2,.4,1700,240)})},
+ kair04:[{name:'모래 낫',k:.9,run:()=>sweep({row:'sand',trail:'hour',edge:.24,back:'beam',backW:.62,veil:2,sickle:true,w:2.1,w1:.7,rep:.05,flow:2.2,bit:'grain',pull:hush,crack:()=>noise(.2,.4,1700,240)})},
   {name:'닫히는 관문',brand:false,run:()=>shut({lend:'leaf',s:3,pull:()=>rumble(.8,.8),hit:{fire:8,bits:[['grain',10,4.4,.22]],sound:()=>clank(1.7)}})}],
  kair05:[{name:'끊기지 않는 동력',k:.6,run:()=>stab({lend:'link',n:3,gap:.3,w:.34,w1:.24,tall:4.2,pull:()=>chime(3,.8),hit:{fire:7,bits:[['grain',4,3.8,.22]],sound:()=>clank(.9)}})},
   {name:'짓누르는 명령',k:.6,brand:false,run:()=>plunge({lend:'edict',n:2,s:1.75,high:4.6,sink:.42,pull:()=>chime(1,.8),hit:{fire:5,bits:[['ash',5,3.8,.26],['grain',5,4.4,.2]],sound:()=>clank(1.4)}})}],
  kair06:[{name:'흔들리는 진자',run:()=>swing({lend:'bob',n:2,s:2.15,lit:[1.25,1.22,1.2],pull:()=>clank(.5),hit:{fire:5,bits:[['leaf',8,4.4,.26,1]],sound:()=>noise(.18,.3,900,160)}})},
   {name:'조여드는 명령',brand:false,run:()=>noose({row:'rule',rings:2,w:.5,rep:.2,pull:()=>chime(5,.7),hit:{fire:6,bits:[['leaf',6,3.6,.24,1]],sound:()=>{chime(8,.8);clank(.8);}}})}],
- kair07:[{name:'차가운 불길',run:()=>march({row:'cold',add:.3,n:7,tall:3.5,fat:1.6,bit:'ash',pull:()=>noise(.16,.8,420,1300,'bandpass'),hit:{fire:4,bits:[['ash',3,3.6,.24,1]],sound:()=>noise(.12,.3,1500,260)}})},
-  {name:'조여드는 명령선',brand:2,run:()=>snare({row:'wire',n:5,w:.27,w1:.27,rep:.5,fan:.5,high:5.6,flow:.8,pull:()=>clank(.5),hit:{fire:8,bits:[['ash',5,3.6,.24,1]],sound:()=>noise(.12,.2,5200,1800,'highpass')}})}],
+ kair07:[{name:'차가운 불길',run:()=>march({row:'cold',add:.3,under:true,stand:.8,n:7,tall:4.4,fat:2.5,rep:.045,bit:'ash',pull:()=>noise(.16,.8,420,1300,'bandpass'),hit:{fire:4,bits:[['ash',3,3.6,.24,1]],sound:()=>noise(.12,.3,1500,260)}})},
+  {name:'조여드는 명령선',brand:2,run:()=>snare({row:'wire',n:5,w:.27,w1:.27,rep:.5,fan:.5,high:5.6,bend:1.5,flow:.8,pull:()=>clank(.5),hit:{fire:8,bits:[['ash',5,3.6,.24,1]],sound:()=>noise(.12,.2,5200,1800,'highpass')}})}],
  kair08:[{name:'명령하는 신경줄',run:()=>fang({row:'nerve',cell:'bulb',s:1.7,n:2,pull:()=>noise(.07,.4,700,2400,'bandpass'),hit:{fire:6,bits:[['chip',6,4.2,.24]],sound:()=>noise(.16,.24,2600,300)}})},
   {name:'앞질러 온 신호',brand:false,run:()=>rake({row:'pulse',n:5,gap:.66,w:.34,bit:'spark',glow:.6,pull:()=>chime(7,.7),crack:()=>noise(.14,.26,4200,700)})}]};
 for(const z of Object.keys(TABLE))N.add(z,TABLE[z]);

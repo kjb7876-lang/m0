@@ -122,7 +122,8 @@ const covered=()=>video()||G(()=>!!loading,false)||G(()=>!!modal,false)||G(()=>!
 const near=()=>G(()=>room.enemies.some(e=>e&&e.hp>0&&!e.hero&&!e.ally&&e.spawnState!=='hidden'&&Math.hypot(e.x-player.x,e.y-player.y)<6),false);
 const fight=()=>G(()=>!!room.engaged,false)||D.body.classList.contains('r420-combat')&&near();
 // R2080: 보스 등장 그림(R1641)이 이름을 크게 보여 주는 동안 지역 이름은 자리를 비킨다. 휴대폰은 이름 자리와 체력 구슬 자리가 같으므로 싸움이 붙으면 물러난다
-const cutUp=()=>$('r1641Cut')?.style.visibility==='visible',phone=()=>D.body.classList.contains('mobile-live-r63');
+/* R3080: 등장 장면(R2951·R2460)도 이름을 크게 쓴다 → 같은 규칙. 장면 동안 가려져 있다가 끝날 때 보스 이름 위에 되살아났다 */
+const cutUp=()=>$('r1641Cut')?.style.visibility==='visible'||['r2951Cine','r2460Cine'].some(k=>D.body.classList.contains(k)),phone=()=>D.body.classList.contains('mobile-live-r63');
 function dress(){const b=$('banner');if(!b)return null;let nm=b.querySelector(':scope>.x-nm'),sm=b.querySelector(':scope>small');
  if(!nm){const t=[...b.childNodes].filter(n=>n.nodeType===3);nm=D.createElement('b');nm.className='x-nm';nm.textContent=t.map(n=>n.data).join('').trim();for(const n of t)n.remove();b.insertBefore(nm,b.firstChild);}
  flag(nm,'x-plain',!inky(nm.textContent));
