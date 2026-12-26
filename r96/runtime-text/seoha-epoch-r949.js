@@ -249,28 +249,32 @@ function gear(cx,cy,R,rot,teeth,alpha,z){ctx.save();try{ctx.globalAlpha*=alpha;c
 function dial(cx,cy,R,t,alpha,z,hands){ctx.save();try{ctx.globalAlpha*=alpha;ctx.lineWidth=Math.max(1.5,2*z);ctx.strokeStyle=`rgba(${ICE},.85)`;ctx.beginPath();ctx.ellipse(cx,cy,R,R*.5,0,0,Math.PI*2);ctx.stroke();
  ctx.strokeStyle=`rgba(${PALE},.75)`;ctx.lineWidth=Math.max(1,1.4*z);for(let i=0;i<12;i++){const a=i*Math.PI/6,k=i%3===0?.8:.88;ctx.beginPath();ctx.moveTo(cx+Math.cos(a)*R*k,cy+Math.sin(a)*R*.5*k);ctx.lineTo(cx+Math.cos(a)*R*.97,cy+Math.sin(a)*R*.5*.97);ctx.stroke();}
  if(hands){ctx.strokeStyle=`rgba(${GOLD},.95)`;ctx.lineWidth=Math.max(1.5,2.4*z);for(const [sp,L] of hands){const a=t*sp;ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(cx+Math.cos(a)*R*L,cy+Math.sin(a)*R*.5*L);ctx.stroke();}}}finally{ctx.restore();}}
-function ring(q,R,col,w,alpha,fillA){ctx.save();try{ctx.globalAlpha*=alpha;const prev=ctx.globalCompositeOperation;ctx.globalCompositeOperation='lighter';if(fillA){ctx.fillStyle=`rgba(${col},${fillA})`;ctx.beginPath();ctx.ellipse(q.x,q.y,R,R*.5,0,0,Math.PI*2);ctx.fill();}
+const HALO=()=>{try{return window.__STORYWORLD_HERO_HALO_R2406__||null;}catch(_){return null;}};/* R2406 붓 테두리 시트(없으면 아래 코드 그림) */
+function ring(q,R,col,w,alpha,fillA){if(HALO()?.draw(col===GOLD?'gold':'seoha',q.x,q.y,R,alpha))return;ctx.save();try{ctx.globalAlpha*=alpha;const prev=ctx.globalCompositeOperation;ctx.globalCompositeOperation='lighter';if(fillA){ctx.fillStyle=`rgba(${col},${fillA})`;ctx.beginPath();ctx.ellipse(q.x,q.y,R,R*.5,0,0,Math.PI*2);ctx.fill();}
  ctx.lineWidth=w;ctx.strokeStyle=`rgba(${col},.9)`;ctx.beginPath();ctx.ellipse(q.x,q.y,R,R*.5,0,0,Math.PI*2);ctx.stroke();ctx.globalCompositeOperation=prev;}finally{ctx.restore();}}
 function glow(x,y,r,col,alpha){ctx.save();try{ctx.globalAlpha*=alpha;ctx.globalCompositeOperation='lighter';const g=ctx.createRadialGradient?ctx.createRadialGradient(x,y,0,x,y,r):null;if(g){g.addColorStop(0,`rgba(${col},.9)`);g.addColorStop(.4,`rgba(${col},.4)`);g.addColorStop(1,`rgba(${col},0)`);ctx.fillStyle=g;}else ctx.fillStyle=`rgba(${col},.3)`;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();}finally{ctx.restore();}}
+/* R2412 겹침 */function nearGear(s,p,list,T1){/* 이미 있는 쌍과 그림이 겹칠 자리(옆 2.4칸·앞뒤 1.6칸 안)에서 나온 쌍은 작게. 나올 때 한 번만 정해 도중에 튀지 않는다 */
+ return s.k2412??=list.some(o=>Math.hypot((p.x-o.x)/1.5,(p.y-o.y)*2)<1.6*T1)?.6:1;
+}
 function drawCollapse(x,t){const {z,T1,AH}=scale(),o=x.owner,u=t-x.t0,fade=Math.min(1,u/.25)*Math.min(1,Math.max(0,x.until-t)/.3),id='r949:col:'+x.t0.toFixed(2);
  // 서하 발밑: 빠르게 도는 가속 시계 판 + 맞물린 톱니 둘
  const q=project(o.x,o.y),hd=sheet('haste');
  sc({id:id+':base',kind:'effect',pxfSide:'hero',x:o.x,y:o.y,groundAligned:true},()=>{if(hd)cell(hd,'haste',Math.floor(t*25),q.x,q.y,AH*2.6/SH.haste.span,'source-over',.9*fade);else dial(q.x,q.y,AH*.9,t,.7*fade,z,[[7,.6],[1.4,.85]]);
-  /* R1153: Dots CX-0149SE B 톱니바퀴·초침 시트(없으면 코드 톱니) */if(!X1153()?.gears?.(q.x-AH*1.5,q.y+AH*.16,AH*.5,t,.9*fade,1,o.x-1.2,o.y+.6)){gear(q.x-AH*1.5,q.y+AH*.16,AH*.5,t*2.6,10,.9*fade,z);}if(!X1153()?.gears?.(q.x+AH*1.45,q.y-AH*.26,AH*.4,t+.4,.9*fade,-1,o.x+.6,o.y-1.2)){gear(q.x+AH*1.45,q.y-AH*.26,AH*.4,-t*3.4,8,.9*fade,z);}});
+  /* R2412: 언 땅에 박힌 쇠 톱니 → R1153 톱니 시트 → 코드 톱니 */if(!HALO()?.gears?.(q.x-AH*1.5,q.y+AH*.16,AH*.5,t,.9*fade,1)&&!X1153()?.gears?.(q.x-AH*1.5,q.y+AH*.16,AH*.5,t,.9*fade,1,o.x-1.2,o.y+.6)){gear(q.x-AH*1.5,q.y+AH*.16,AH*.5,t*2.6,10,.9*fade,z);}if(!HALO()?.gears?.(q.x+AH*1.45,q.y-AH*.26,AH*.4,t+.4,.9*fade,-1)&&!X1153()?.gears?.(q.x+AH*1.45,q.y-AH*.26,AH*.4,t+.4,.9*fade,-1,o.x+.6,o.y-1.2)){gear(q.x+AH*1.45,q.y-AH*.26,AH*.4,-t*3.4,8,.9*fade,z);}});
  // 곳곳의 시계·톱니바퀴
- const ck=sheet('clock');x.spots.forEach((s,i)=>{const v=(t-s.t0)/SPOT_LIFE,a=Math.min(1,v/.12)*Math.min(1,(1-v)/.25)*fade,p=project(s.x,s.y),R=s.size*T1*.5;if(!(a>0))return;
-  sc({id:id+':spot:'+s.t0.toFixed(2),kind:'effect',pxfSide:'hero',x:s.x,y:s.y,groundAligned:true},()=>{if(s.gear){if(!X1153()?.gears?.(p.x+R*.4,p.y,R,t+s.t0,.85*a,s.dir,s.x,s.y)){gear(p.x,p.y,R,t*3*s.dir,10,.85*a,z);gear(p.x+R*1.45,p.y+R*.2,R*.55,-t*5.4*s.dir+.3,6,.8*a,z);}}
+ const ck=sheet('clock'),laid=[{x:q.x-AH*1.5,y:q.y+AH*.16},{x:q.x+AH*1.45,y:q.y-AH*.26}];x.spots.forEach((s,i)=>{const v=(t-s.t0)/SPOT_LIFE,a=Math.min(1,v/.12)*Math.min(1,(1-v)/.25)*fade,p=project(s.x,s.y),R=s.size*T1*.5;if(s.gear){const g={x:p.x+R*.4,y:p.y};s.k2412=nearGear(s,g,laid,T1);laid.push(g);}if(!(a>0))return;
+  sc({id:id+':spot:'+s.t0.toFixed(2),kind:'effect',pxfSide:'hero',x:s.x,y:s.y,groundAligned:true},()=>{if(s.gear){if(!HALO()?.gears?.(p.x+R*.4,p.y,R*(s.k2412||1),t+s.t0,.85*a,s.dir)&&!X1153()?.gears?.(p.x+R*.4,p.y,R,t+s.t0,.85*a,s.dir,s.x,s.y)){gear(p.x,p.y,R,t*3*s.dir,10,.85*a,z);gear(p.x+R*1.45,p.y+R*.2,R*.55,-t*5.4*s.dir+.3,6,.8*a,z);}}
    else if(ck)cell(ck,'clock',Math.floor((t-s.t0)*30)*s.dir,p.x,p.y,R*2/SH.clock.span,'source-over',.9*a);else dial(p.x,p.y,R,t*s.dir,.85*a,z,[[6,.55],[1,.8]]);});});
  // 적 자리: 감기는 시계 → 시간 폭발(깨지는 시계 판 + 시공 틈 섬광)
  const sh=sheet('shatter'),rf=sheet('riftF');for(const m of x.marks){const p=project(m.x,m.y),R=COL_BOOM_R*T1*.5,mid=id+':mark:'+m.t0.toFixed(2)+':'+m.x.toFixed(1)+':'+m.y.toFixed(1);
   if(m.boom==null){const w=Math.min(1,(t-m.t0)/COL_WIND),e=w*w;
-   sc({id:mid,kind:'effect',pxfSide:'hero',x:m.x,y:m.y,groundAligned:true},()=>{gear(p.x,p.y,R*(1.7-.6*e),t*(4+10*e),12,.35+.55*w,z);if(ck)cell(ck,'clock',Math.floor((t-m.t0)*50),p.x,p.y,R*(1.5-.4*e)*2/SH.clock.span,'source-over',.4+.6*w);else dial(p.x,p.y,R*(1.4-.4*e),t,.9*w,z,[[16,.6],[3,.85]]);
+   sc({id:mid,kind:'effect',pxfSide:'hero',x:m.x,y:m.y,groundAligned:true},()=>{if(!HALO()?.ready('gold'))gear(p.x,p.y,R*(1.7-.6*e),t*(4+10*e),12,.35+.55*w,z);if(ck)cell(ck,'clock',Math.floor((t-m.t0)*50),p.x,p.y,R*(1.5-.4*e)*2/SH.clock.span,'source-over',.4+.6*w);else dial(p.x,p.y,R*(1.4-.4*e),t,.9*w,z,[[16,.6],[3,.85]]);
     ring(p,R*(1.9-.9*e),GOLD,Math.max(1.2,2*z),.5*w,0);});}
   else{const v=Math.min(1,Math.max(0,(t-m.boom)/COL_BOOM_T)),a=1-v;
    sc({id:mid+':boom',kind:'effect',pxfSide:'hero',x:m.x,y:m.y,groundAligned:true},()=>{if(sh)cell(sh,'shatter',Math.min(23,2+Math.floor(v*21)),p.x,p.y,R*3.1/SH.shatter.span,'source-over',Math.min(1,a*1.8));
-    ring(p,R*(.5+.9*Math.sqrt(v)),PALE,Math.max(2,7*z*a),a,.14*a);ring(p,R*(.3+.6*Math.sqrt(v)),GOLD,Math.max(1,2.5*z),a*.9,0);});
+    ring(p,R*(.5+.9*Math.sqrt(v)),PALE,Math.max(2,7*z*a),a,.14*a);if(!HALO()?.ready('seoha'))ring(p,R*(.3+.6*Math.sqrt(v)),GOLD,Math.max(1,2.5*z),a*.9,0);});
    if(v<.6)sc({id:mid+':flash',kind:'effect',pxfSide:'hero',x:m.x,y:m.y+.01},()=>{const f=1-v/.6;if(rf)cell(rf,'riftF',8+Math.floor(v/.6*12),p.x,p.y,256*AH/150*1.15,'lighter',f);glow(p.x,p.y-AH*.42,AH*(.55+.6*v),PALE,.9*f);glow(p.x,p.y-AH*.42,AH*(.25+.3*v),'255,255,255',f);
-    ctx.save();try{ctx.globalAlpha*=f;ctx.globalCompositeOperation='lighter';ctx.strokeStyle=`rgba(${GOLD},.9)`;ctx.lineWidth=Math.max(1.2,2*z);for(let i=0;i<8;i++){const an=i*Math.PI/4+m.pulse,r0=AH*(.2+.6*v),r1=AH*(.45+1.1*v);ctx.beginPath();ctx.moveTo(p.x+Math.cos(an)*r0,p.y-AH*.42+Math.sin(an)*r0*.7);ctx.lineTo(p.x+Math.cos(an)*r1,p.y-AH*.42+Math.sin(an)*r1*.7);ctx.stroke();}}finally{ctx.restore();}});}}}
+    if(rf&&HALO()?.ready('seoha'))return;ctx.save();try{ctx.globalAlpha*=f;ctx.globalCompositeOperation='lighter';ctx.strokeStyle=`rgba(${GOLD},.9)`;ctx.lineWidth=Math.max(1.2,2*z);for(let i=0;i<8;i++){const an=i*Math.PI/4+m.pulse,r0=AH*(.2+.6*v),r1=AH*(.45+1.1*v);ctx.beginPath();ctx.moveTo(p.x+Math.cos(an)*r0,p.y-AH*.42+Math.sin(an)*r0*.7);ctx.lineTo(p.x+Math.cos(an)*r1,p.y-AH*.42+Math.sin(an)*r1*.7);ctx.stroke();}}finally{ctx.restore();}});}}}
 function drawArbFx(x,t){const {z,T1,AH}=scale(),id='r949:arb:'+x.t0.toFixed(2);
  for(const c of x.casts){const cid=id+':'+c.kind+':'+c.t0.toFixed(2),w=Math.min(1,(t-c.t0)/ARB_WIND),hv=c.hitAt!=null?Math.min(1,Math.max(0,(t-c.hitAt)/.4)):null;
   if(c.kind==='line'){const a=project(c.x,c.y),b=project(c.x+c.ux*ARB_LINE.len,c.y+c.uy*ARB_LINE.len),lift=AH*.55;
@@ -285,7 +289,7 @@ function drawArbFx(x,t){const {z,T1,AH}=scale(),id='r949:arb:'+x.t0.toFixed(2);
      ctx.moveTo(a.x-dx/L*AH*.5,a.y-lift-dy/L*AH*.5);ctx.lineTo(a.x+nx*h,a.y-lift+ny*h);ctx.lineTo(b.x,b.y-lift);ctx.lineTo(a.x-nx*h,a.y-lift-ny*h);ctx.closePath();ctx.fill();}
     }finally{ctx.restore();}glow(b.x,b.y-lift,AH*.5,GOLD,.8*(1-hv));glow(a.x,a.y-lift,AH*.4,PALE,.8*(1-hv));});}
   else if(c.kind==='donut'){const p=project(c.x,c.y),R0=ARB_DONUT.r0*T1*.5,R1=ARB_DONUT.r1*T1*.5,since=c.hitAt!=null?t-c.hitAt:null,f=since!=null?Math.max(0,1-since/.4):0;
-   sc({id:cid,kind:'effect',pxfSide:'hero',x:c.x,y:c.y,groundAligned:true},()=>{ring(p,R0,VIO,Math.max(1.5,2.5*z),.45+.4*w,0);ring(p,R1,VIO,Math.max(1.5,2.5*z),.45+.4*w,0);
+   sc({id:cid,kind:'effect',pxfSide:'hero',x:c.x,y:c.y,groundAligned:true},()=>{if(!HALO()?.ready('seoha'))ring(p,R0,VIO,Math.max(1.5,2.5*z),.45+.4*w,0);ring(p,R1,VIO,Math.max(1.5,2.5*z),.45+.4*w,0);
     ctx.save();try{ctx.globalCompositeOperation='lighter';ctx.lineWidth=Math.max(1.5,2.2*z);for(let i=0;i<12;i++){const an=-t*2.2+i*Math.PI/6,k0=i%3===0?0:.35;ctx.strokeStyle=`rgba(${PALE},${.25+.5*f})`;ctx.beginPath();ctx.moveTo(p.x+Math.cos(an)*(R0+(R1-R0)*k0),p.y+Math.sin(an)*(R0+(R1-R0)*k0)*.5);ctx.lineTo(p.x+Math.cos(an)*R1,p.y+Math.sin(an)*R1*.5);ctx.stroke();}
      /* R1005: Dots 폭발 시트가 준비됐으면 맞는 순간은 그쪽이 그린다(아니면 아래 보라 고리). */
      if(since!=null&&X1005()&&X1005().burst&&X1005().burst(p,R1,since,cid,c,sc)){}else if(f>0){ctx.globalAlpha*=f;for(let i=1;i<=4;i++){const R=R0+(R1-R0)*i/5;ctx.strokeStyle=`rgba(${VIO},.55)`;ctx.lineWidth=Math.max(3,(R1-R0)*.1);ctx.beginPath();ctx.ellipse(p.x,p.y,R,R*.5,0,0,Math.PI*2);ctx.stroke();}}}finally{ctx.restore();}});}
@@ -295,7 +299,7 @@ function drawArbFx(x,t){const {z,T1,AH}=scale(),id='r949:arb:'+x.t0.toFixed(2);
     if(orb){ctx.save();try{ctx.globalCompositeOperation='lighter';ctx.globalAlpha*=1-v;ctx.drawImage(orb,hp.x-S/2,hp.y-AH*.45-S/2,S,S);}finally{ctx.restore();}}else glow(hp.x,hp.y-AH*.45,S*.5,ICE,1-v);ring(hp,R*(.4+.6*v),PALE,Math.max(2,6*z*(1-v)),1-v,.12*(1-v));});}}
   else{const p=project(c.x,c.y),Rs=ARB_ROOM.safe*T1*.5,hd=sheet('haste');
    sc({id:cid,kind:'effect',pxfSide:'hero',x:c.x,y:c.y,groundAligned:true},()=>{if(hd)cell(hd,'haste',Math.floor(t*12.5),p.x,p.y,Rs*2/SH.haste.span,'source-over',.5+.4*w);ring(p,Rs,PALE,Math.max(2,3*z),.6+.4*w,.06);
-    if(hv!=null){const R=Rs+(ARB_ROOM.r*T1*.5-Rs)*Math.sqrt(hv),f=1-hv;if(!(X995()&&X995().wave&&X995().wave(p,R,ARB_ROOM.r*T1*.5,f,cid,c,sc))&&!(X986()&&X986().room&&X986().room(p,R,f,cid,c,sc))){ring(p,R,VIO,Math.max(2,9*z*f),f,0);ring(p,R*.86,PALE,Math.max(1,3*z),f*.8,0);}}});}}}
+    if(hv!=null){const R=Rs+(ARB_ROOM.r*T1*.5-Rs)*Math.sqrt(hv),f=1-hv;if(!(X995()&&X995().wave&&X995().wave(p,R,ARB_ROOM.r*T1*.5,f,cid,c,sc))&&!(X986()&&X986().room&&X986().room(p,R,f,cid,c,sc))){ring(p,R,VIO,Math.max(2,9*z*f),f,0);if(!HALO()?.ready('seoha'))ring(p,R*.86,PALE,Math.max(1,3*z),f*.8,0);}}});}}}
 const X1153=()=>{try{return window.__STORYWORLD_DOTS_STATUS_R1153__||null;}catch(_){return null;}};
 const X986=()=>{try{return window.__STORYWORLD_SEOHA_FX_R986__||null;}catch(_){return null;}};
 const X995=()=>{try{return window.__STORYWORLD_SEOHA_FX_R995__||null;}catch(_){return null;}};

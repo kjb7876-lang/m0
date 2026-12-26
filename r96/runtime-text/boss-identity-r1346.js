@@ -188,7 +188,7 @@ function start(e,s,now){const p=hero();if(!p)return;e.r1346CastT=now;/* R1464: �
  for(const q of pts)C.rows.push({x:q.x,y:q.y,t0:now+q.d,hit:false,near:Math.hypot(q.x-e.x,q.y-e.y)<2});
  C.rows.sort((a,b)=>a.x+a.y-b.x-b.y);/* R1642: 뒤에 있는 것부터 그린다(판정은 저마다의 시각이라 순서와 무관) */
  lastSpots=pts.map(q=>[+(q.x-p.x).toFixed(1),+(q.y-p.y).toFixed(1),+q.d.toFixed(2)]);if(shape==='chase')lastSpots=[id,'chase',C.chase.left,C.chase.gap];
- lastShape=shape;casts.push(C);if(casts.length>6)casts.shift();stats.casts++;stats.bursts+=C.rows.length;try{MIX()?.note?.('unique',e,'r1346-signature',now);}catch(err){fail(err);}}
+ lastShape=shape;C.staged=(()=>{try{return window.__STORYWORLD_FIRST_BOSS_R2460__?.sig?.(e,C.rows,lead)===true;}catch(_){return false;}})();/* R2460: 첫 보스 무대가 켜져 있으면 그림만 진짜 뿌리로 바꾼다(판정은 그대로) */casts.push(C);if(casts.length>6)casts.shift();stats.casts++;stats.bursts+=C.rows.length;try{MIX()?.note?.('unique',e,'r1346-signature',now);}catch(err){fail(err);}}
 function hurtHero(C){const hf=G('hurt'),p=hero();if(typeof hf!=='function'||!p)return;if(C.dealt+C.dmg>C.cap+1e-9)return;let r;try{r=hf(C.dmg,{r1346:C.id,source:C.e,enemy:C.e,kind:'r1346-signature'});}catch(err){fail(err);return;}
  if(r==='ignored'||r==='invulnerable'||r==='parried'||r===false)return;C.dealt+=C.dmg;stats.hits++;}
 function step(){const now=T(),r=G('room'),p=hero();if(!prefs.on||!r||!p){casts=[];return;}
@@ -217,7 +217,7 @@ function backs(now,pr){const p=hero(),out=new Map();if(!p)return out;const h=pr(
  /* 여럿이 솟을 때 보스 몸을 덮는 것도 비켜 준다. 영웅 발밑을 노리는 것은 위협이 먼저라 그대로 둔다 */
  for(const C of casts)if(C.sh.tall>0&&C.rows.length>1&&C.e){const pe=pr(C.e.x,C.e.y),B=unit(C.e.x,C.e.y),box=[pe.x-B*.45,pe.y-B*1.6,pe.x+B*.45,pe.y-B*.08];for(const w of C.rows){const f=Math.floor((now-w.t0)*C.sh.fps);if(out.has(w)||f<0||f>=C.sh.n||Math.hypot(w.x-p.x,w.y-p.y)<=TUNE.radius)continue;const U=unit(w.x,w.y);if(covers(C.sh,f,pr(w.x,w.y),wide(C,w),U,box,turned(C,w,pr))>.2)out.set(w,.3);}}return out;}
 function draw(){const c=G('ctx'),pr=G('project');if(!c||typeof pr!=='function')return;const now=T(),back=backs(now,pr);
- for(const C of casts)for(const w of C.rows){const a=now-w.t0;if(a<0)continue;const f=Math.floor(a*C.sh.fps);if(f>=C.sh.n)continue;const q=pr(w.x,w.y),W=wide(C,w),flip=turned(C,w,pr);
+ for(const C of casts)for(const w of C.staged?[]:C.rows){const a=now-w.t0;if(a<0)continue;const f=Math.floor(a*C.sh.fps);if(f>=C.sh.n)continue;const q=pr(w.x,w.y),W=wide(C,w),flip=turned(C,w,pr);
   let veil=back.get(w)??1;if(C.sh.clear>0&&C.e&&Math.hypot(w.x-C.e.x,w.y-C.e.y)<C.sh.clear){const pe=pr(C.e.x,C.e.y),U=unit(C.e.x,C.e.y),hw=W*.3;if(q.x+hw>pe.x-U*.5&&q.x-hw<pe.x+U*.5&&q.y>pe.y-U*1.7&&q.y-W*.75<pe.y)veil=.3;}/* R1392e: 시전자 몸(화면 사각)과 겹치는 불길만 0.3 — 몸 위 겹침 ≤0.3(R1369, 효과는 배우 뒤 순서로 못 보냄), 판정·피해·자리는 그대로. QA 11-30 교단 04 방화벽 불길이 몸을 덮음 */
   const fn=()=>{const k=(f<3?.55+.15*f:C.sh.tail>0&&f>C.sh.tail?Math.max(0,1-(f-C.sh.tail)*.13):1)*veil;if(cellDraw(C.sh,f,q.x,q.y,W,k,flip)||!C.sh.alt)return;const o=sheetOf(C.sh.alt);if(o)cellDraw(o,Math.floor(a*o.fps),q.x,q.y,unit(w.x,w.y)*TUNE.size*(o.scale>0?o.scale:1),k);/* R1642: 새 그림을 못 받았으면 예전 그림. tail: 닿은 뒤 이 칸부터 빨리 걷혀 다음 자리의 예고를 가리지 않는다 */};
   if(typeof c.scope==='function')c.scope({id:'r1346:'+C.id+':'+C.t0+':'+w.x.toFixed(2),kind:'effect',x:w.x,y:w.y,groundAligned:false,enemy:true,ownerType:'enemy'},fn);else fn();}}

@@ -40,4 +40,8 @@ const enter=(X,id,list)=>{X.room={id,enemies:list,exploration:{}};};
 {const X=world({store:{'storyworld.r2071.duel':'off'}});X.newGame();const l=squad();enter(X,'dist00',l);X.tick(.016);ok(!X.see().active&&l.every(e=>e.squadR373&&e.spawnState==='active'),'끄면 배치도 예전 그대로');}
 {const X=world();X.newGame();const l=squad().map(e=>({...e,x:e.x-14,homeX:e.homeX-14}));enter(X,'dist00',l);X.tick(.016);ok(!X.see().duelist&&l.every(e=>e.squadR373),'무리가 이미 코앞이면 떼지 않음');const Z=world();Z.newGame();Z.room={id:'dist00',enemies:squad(),kills:2};Z.tick(.016);ok(!Z.see().duelist,'싸우다 만 지역에서는 떼지 않음');}
 {const P=world().api,a=P.along([{x:3,y:0},{x:3,y:4}],{x:0,y:0},5);ok(a.x===3&&a.y===2,'길 따라 재기',a);ok(P.along([{x:1,y:0}],{x:0,y:0},5)===null,'길이 짧으면 없음');}
+/* 보스전: 막기·비키기 안내는 7.77초쯤 보이고 물러난다. 배운 것으로 치지는 않아 다음 지역에서 이어 배운다. 보통 적과의 싸움은 그대로 */
+{const X=world();X.newGame();const b=mob(1,0,{boss:true});enter(X,'dist00',[b]);X.tick(.016);X.hurt=null;for(let i=0;i<3;i++){b.hp-=30;X.tick(.016);}ok(X.see().want==='guard','보스 앞에서도 막기를 알려 준다');
+ const wait=s=>{for(let i=0;i<s*10;i++)X.tick(.1);};wait(7);ok(X.see().want==='guard','7초까지는 보인다');wait(1);ok(X.see().want===null&&!X.see().mem.guard,'그다음엔 물러나고, 배운 것으로 치지 않는다');
+ b.attack=swing(.2);X.ran.length=0;X.tick(.016);ok(X.ran[0]===.016&&!X.see().now,'물러난 뒤에는 늦추지도 않는다');b.attack=null;enter(X,'dist01',[mob(1,0)]);X.tick(.016);ok(X.see().want==='guard','다음 지역에서 이어 배운다');wait(12);ok(X.see().want==='guard','보통 적 앞에서는 시간으로 물러나지 않는다');}
 console.log(`R2071 cpu ${n-bad}/${n}`);process.exit(bad?1:0);

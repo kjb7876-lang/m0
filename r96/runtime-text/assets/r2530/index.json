@@ -1,0 +1,13 @@
+{
+ "round": "R2530",
+ "note": "코드로 그린 그림. 외부 그림 없음. 초상은 assets/r1770, 조각 그림은 assets/r2100, 붓글씨·붓 자국·낙관은 assets/r2293 을 그대로 쓴다.",
+ "files": [
+  {
+   "file": "hair.webp",
+   "use": "아직 돌아오지 않은 자리에 드리우는 먹빛 머리카락",
+   "source": "이 저장소의 scripts/build-self-growth-r2530.py",
+   "bytes": 164748,
+   "sha256": "31ba21023634d58f94f82846e55f2a589a18182173d26f7bead3e5bb6276aeab"
+  }
+ ]
+}

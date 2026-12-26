@@ -262,7 +262,7 @@ function makeBody(rig){
    if(f.m==='hop'){f.u=Math.min(1,f.u+dt/f.dur);const m=toModel(f.end),q=[m[0],m[1],wrap(f.end[2]-yaw)/D];carry(f,q,f.u,f.h);if(f.u>=1)plant(f,q[0],q[1],q[2]*D);continue;}
    if(f.m!=='plant'&&f.m!=='step'){air(f);f.m='step';f.u=0;f.dur=Math.max(.15,Math.hypot(f.b[0]-to[0],f.b[2]-to[1])/FOOT);f.h=Math.max(.02,.05-f.b[1]*.3);f.to=null;}
    if(f.m==='step'){f.u=Math.min(1,f.u+dt/f.dur);const w=toWorld(to[0],to[1]),k=1-Math.exp(-22*dt);f.to=f.to?[mix(f.to[0],w[0],k),mix(f.to[1],w[1],k)]:w;const m=toModel(f.to),q=[m[0],m[1],to[2]];carry(f,q,f.u,f.h);if(f.u>=1)plant(f,q[0],q[1],q[2]*D);continue;}
-   hold(f,dt);if(after&&since<.24||stride||braked&&f.k!==lead&&since<1.1)continue;/* 멈춘 뒤에는 앞발만 한 번 물리고, 뒷발은 가만히 서 있다가 나중에 고친다 */const e=Math.hypot(f.b[0]-to[0],f.b[2]-to[1]),y=Math.abs(wrap(f.yaw-to[2]*D)),o=other(f.k),og=footing(o.k,wide),oe=o.m==='plant'?Math.hypot(o.b[0]-og[0]-near[0],o.b[2]-og[1]-near[1]):0;
+   hold(f,dt);if(after&&since<.24||stride||braked&&f.k!==lead&&since<1.1&&!hard&&!f.away)continue;/* 멈춘 뒤에는 앞발만 한 번 물리고, 뒷발은 가만히 서 있다가 나중에 고친다(맞아서 물러서는 발과 되돌아오는 발은 바로) */const e=Math.hypot(f.b[0]-to[0],f.b[2]-to[1]);if(hard)f.away=true;else if(e<=slack)f.away=false;const y=Math.abs(wrap(f.yaw-to[2]*D)),o=other(f.k),og=footing(o.k,wide),oe=o.m==='plant'?Math.hypot(o.b[0]-og[0]-near[0],o.b[2]-og[1]-near[1]):0;
    if((e>slack||y>32*D)&&o.m==='plant'&&(braked&&since<1.1||e+y*.2>=oe-1e-6)){air(f);f.m='step';f.to=null;f.u=0;f.dur=hard?.17:clamp(.15+.22*e,.16,.3)*(since>1?1.35:1);f.h=Math.min(.06,.03+.1*e);}}}
  // 옮기는 발의 평균 빠르기 한도(m/초). 베는 도중에 달리기를 멈추면 디딜 때가 이미 지났을 수 있다 → 순간이동하지 않고 이 빠르기로 마저 디딘다.
  const FOOT=6,SWING=7;// SWING = 날아가던 발이 새 걸음으로 이어 받는 빠르기 한도
@@ -379,12 +379,13 @@ function armsOf(T,pel,qp,qc,clear,dt){if(!T.both||!rig.fist||T.stow>0||T.plant>0
  function clearGround(R,sh,tw){const e=add(sh,mul(qv(qm(R.ar,qi(rig.bind.ar.q)),rig.bind.ar.d),rig.ur));for(let i=0;i<3;i++){const v=qv(R.w,TIPWAY),y=add(add(e,mul(qv(R.fr,rig.fist.arm),rig.fist.l)),qv(grasp(R.fr,qv(R.w,[0,1,0]),tw).hr,HOLE.at))[1];if(y+v[1]*VIEW.len>VIEW.tip-1e-3)return;R.w=qn(qm(qto(v,apart(v,[0,-1,0],Math.acos(clamp((y-VIEW.tip)/VIEW.len,-1,1)))),R.w));}}
  // 손목이 사람 한도(VIEW.wrist: 굽힘, 비틀기)에 얼마나 찼나(1 = 한도)
  const strainOf=(fr,ax,tw)=>{const q=grasp(fr,ax,tw),z=qm(q.hr,qi(qm(q.fr,rig.fist.q))),u=qv(q.fr,rig.fist.arm),d=Math.abs(2*Math.atan2(z[0]*u[0]+z[1]*u[1]+z[2]*u[2],z[3])),turn=d>PI?2*PI-d:d,fold=2*Math.acos(clamp(Math.abs(z[3])/Math.max(1e-6,Math.cos(turn/2)),0,1));return Math.max(fold/VIEW.wrist[0],turn/VIEW.wrist[1]);};
-// 맞음: from = 때린 쪽(모델 기준), k = 세기. 넷째 값은 탑(R1589)만 쓴다: 온몸이 받는 몫(reel), 뒤로 젖혀지는 몫(back), 어깨가 돌아가는 몫(turn), 맞은 어깨 쪽으로 기우는 몫(roll, 늘 더하는 몫 bias), 칼 든 팔이 휘둘리는 몫(arm). 돌아가는 쪽은 맞을 때마다 번갈아 바뀐다
- function struck(from,k,{reel=1,back=1,turn=.35,roll=0,bias=0,arm=0}={}){const d=unit([-from[0],0,-from[2]],[0,0,-1]),cur=Math.min(1,len(hit.pel.x)/.09),a=k*reel*(1-.55*cur)*(mode==='attack'?.45:mode==='run'?.6:1),to=hits++%2?1:-1,tw=to*turn,w=[d[2],0,-d[0]],lean=add(mul(w,back),mul(d,to*roll+bias));
+// 맞음: from = 때린 쪽(모델 기준), k = 세기. 넷째 값(탑 R1589, 쿼터뷰 R2571): 온몸이 받는 몫(reel), 뒤로 젖혀지는 몫(back), 어깨가 돌아가는 몫(turn), 맞은 어깨 쪽으로 기우는 몫(roll, 늘 더하는 몫 bias), 칼 든 팔이 휘둘리는 몫(arm), 한 걸음 물러서기 시작하는 세기(step)와 그 발로 버티는 시간(stay). 돌아가는 쪽은 맞을 때마다 번갈아 바뀐다
+ const busy=()=>mode==='attack'||mode==='act';let flung=false;/* 쿼터뷰에서 휘둘린 팔 */
+ function struck(from,k,{reel=1,back=1,turn=.35,roll=0,bias=0,arm=0,step=1.14,stay=.4,side=false}={}){const d=unit([-from[0],0,-from[2]],[0,0,-1]),cur=Math.min(1,len(hit.pel.x)/.09),a=k*reel*(1-.55*cur)*(mode==='attack'?.45:mode==='run'?.6:1),to=side&&Math.abs(d[0])>.6?Math.sign(d[0])/* 옆에서 맞으면 맞은 어깨가 밀린다 */:hits++%2?1:-1,tw=to*turn,w=[d[2],0,-d[0]],lean=add(mul(w,back),mul(d,to*roll+bias));
   // 때린 힘은 골반·가슴에 먼저(.04초 동안), 고개는 반대로 꺾였다가 늦게 따라 젖혀진다
-  hit.push.push({t:0,len:.04,on:['pel',[d[0]*3.6*a,-.75*a,d[2]*3.6*a]]},{t:0,len:.04,on:['chest',add(mul(lean,7*a),[0,tw*7*a,0])]},{t:0,len:.04,on:['head',mul(w,-3.2*a)]},{t:0,len:.05,on:['arm',add(mul(w,4.6*a),[0,to*arm*a,0])]},{t:-.045,len:.03,on:['head',mul(lean,11.5*a)]});
-  // 큰 한 방(최대 체력의 15% 넘게)에 서 있으면: 밀리는 쪽에 있는 발이 한 걸음 물러 디뎌 버티고, 곧 겨눔 자리로 돌아온다
-  if(k<1.14||mode!=='stand')return;if(brace)brace.t=.4;else if(F().every(f=>f.m==='plant')){const al=f=>f.b[0]*d[0]+f.b[2]*d[2];brace={k:al(feet.R)>=al(feet.L)?'R':'L',w:rot(d[0]*.17,d[2]*.17,yaw),t:.4};}}
+  hit.push.push({t:0,len:.04,on:['pel',[d[0]*3.6*a,-.75*a,d[2]*3.6*a]]},{t:0,len:.04,on:['chest',add(mul(lean,7*a),[0,tw*7*a,0])]},{t:0,len:.04,on:['head',mul(w,-3.2*a)]},{t:0,len:.05,on:['arm',add(mul(w,4.6*a),[0,side&&busy()?0/* 베거나 기술을 쓰는 중엔 칼 든 팔이 제 길을 간다(손목이 90도 꺾였다) */:to*arm*a,0])]},{t:-.045,len:.03,on:['head',mul(lean,11.5*a)]});
+  // 큰 한 방(탑은 최대 체력의 15%, 쿼터뷰는 10%)에 서 있으면: 밀리는 쪽에 있는 발이 한 걸음 물러 디뎌 버티고, 곧 겨눔 자리로 돌아온다
+  flung=side;if(k<step||mode!=='stand')return;if(brace)brace.t=stay;else if(F().every(f=>f.m==='plant')){const al=f=>f.b[0]*d[0]+f.b[2]*d[2];brace={k:al(feet.R)>=al(feet.L)?'R':'L',w:rot(d[0]*.17,d[2]*.17,yaw),t:stay};}}
  function shove(dt){for(const p of hit.push){const a=clamp(p.t,0,p.len),b=clamp(p.t+dt,0,p.len);p.t+=dt;if(b>a)hit[p.on[0]].v=add(hit[p.on[0]].v,mul(p.on[1],(b-a)/p.len));}hit.push=hit.push.filter(p=>p.t<p.len);}
  // 옷자락: 허리 둘레 관절 여덟 개를 저마다 무게 달린 추로 본다 — 붙은 자리(골반과 함께 돌고 기운 자락 끝)의 빠르기가 바뀐 만큼 뒤처지고, 맞바람에 밀리고, 되돌아 흔들리며 가라앉는다.
  //  몸이 떨어지면 부풀고 내려앉으면 붙는다. 다리 쪽으로는 덜 밀린다. 몸이 멈춘 순간(히트스톱)에도 이어서 흐른다.
@@ -436,7 +437,7 @@ function armsOf(T,pel,qp,qc,clear,dt){if(!T.both||!rig.fist||T.stow>0||T.plant>0
   const N={t};fade(I.pel,W.pel,di);N.pel=add(T.pel,I.pel.x);for(const k of TORSO){fade(I[k],W[k]*(k==='qh'?.85:1),di);N[k]=qn(qm(qe(I[k].x),T[k]));}
   // 얹는 몸짓: 관성 기울기, 맞은 반응, 고개가 먼저 돌고 골반이 늦게 도는 것
   if(dt>0){const o=dirModel(off.x[0],off.x[2]),lean1=resting?-HALT.lean:1.75,to=[-o[1]*lean1,0,o[0]*lean1];for(let i=0;i<3;i++)tilt.x[i]+=(to[i]-tilt.x[i])*(1-Math.exp(-26*dt));
-   if(!freeze){shove(dt);ring(hit.pel,13,.72,dt);ring(hit.chest,12.5,.5,dt);ring(hit.head,11.5,.5,dt);ring(hit.arm,10,.5,dt);}
+   if(!freeze){shove(dt);ring(hit.pel,13,.72,dt);ring(hit.chest,12.5,.5,dt);ring(hit.head,11.5,.5,dt);ring(hit.arm,flung&&busy()?20:10,flung&&busy()?.9:.5,dt);}
    const see=clamp(wrap((moving?dirW:aim)-yaw)*.7,-48*D,48*D);look+=(see-look)*(1-Math.exp(-24*dt));}
   // 발을 먼저 놓고 몸을 그 위에 얹는다
   const prone=n.fell||!!act&&/^u\d/.test(act.id);/* 쓰러지거나 일어나는 동안: 아래 발끝·무릎 규칙은 이때만 쓴다(기술과 탑의 구르기는 그대로) */
@@ -488,7 +489,7 @@ const stats={frames:0,hooks:0,builds:0,hits:0,errors:0};let lastError=null;const
 const G=(f,d)=>{try{const v=f();return v===undefined?d:v;}catch(_){return d;}};
 let on=G(()=>localStorage.getItem(KEY),null)!=='off';{const m=/[?&]motion81=([01])\b/.exec(G(()=>location.search,'')||'');if(m)on=m[1]==='1';}
 const host=()=>{const r=window.__STORYWORLD_PHASE1__?.controller?.state?.three;return r?.scene&&r?.T?r:null;},combo=()=>window.__STORYWORLD_SWORD_COMBO_R1347__||null;
-let rig=null,hooked=null,mainP=null,hurtAt=null;
+let rig=null,hooked=null,mainP=null,hurtAt=null;const REEL={reel:.98,back:1.05,turn:1,roll:.45,arm:3.4,step:.95,stay:.27,side:true};// 쿼터뷰에서 맞을 때(R2571): 영웅이 70픽셀로 보여, 젖혀지는 것만으로는 안 읽힌다 → 어깨가 돌아가고 칼 든 팔이 휘둘리고 한 발 물러선다
 const sub2=(a,b)=>[a[0]-b[0],a[1]-b[1]],arr=q=>[q.x,q.y,q.z,q.w],vec=v=>[v.x,v.y,v.z];
 function bindOf(T,sk,b){const i=sk.bones.indexOf(b),j=sk.bones.indexOf(b.parent);if(i<0||j<0)return arr(b.quaternion);const q=new T.Quaternion();new T.Matrix4().multiplyMatrices(sk.boneInverses[j],new T.Matrix4().copy(sk.boneInverses[i]).invert()).decompose(new T.Vector3(),q,new T.Vector3());return qn(arr(q));}
 function build(T,g,at3){const model=at3?at3.model:g.getObjectByName('r1305-hwando-3d-model'),mount=at3?at3.mount:g.getObjectByName('r1313-hwando-weapon');/* at3 = 다른 무대(무한의 탑, R1586)의 몸·칼·겨눔 자리 */if(!model||!mount||!mount.parent)return null;let body=null;model.traverse(o=>{if(!body&&o.isSkinnedMesh&&!o.material?.userData?.r1305Ink)body=o;});if(!body)return null;
@@ -580,7 +581,7 @@ function draw(cam){const M=applied;if(!M)return;const C=combo();if(!C||!C.on()){
  // 점검·사진용 자세 고르기(R1347 preview): 베기 때가 시간과 따로 움직이면 이음·관성 없이 고른 자세를 그대로 보여 준다(보통 때는 베기 때가 이번이나 앞 장면의 시간만큼 간다)
  const fell=!!P&&!(P.hp>0)&&!!X0,c0=attackInfo(M),c=fell?null:c0,dt=now-(M.drawn??now),was=M.cut,off=x=>Math.min(Math.abs(x-dt),Math.abs(x-M.step)),posing=!!c&&c.id!==M.spent/* 쓰러지느라 끊긴 베기는 되살아난 순간 도중부터 다시 보여도 고른 자세가 아니다: 누운 몸이 한 장면 서 있는 자세로 튀었다 */&&dt<.1&&(was&&was.id===c.id?(c.tau===was.tau&&dt===0?M.posing:off(c.tau-was.tau)>.006):c.tau>Math.max(dt,M.step)+.03),turn=posing!==M.posing||posing&&(!was||was.id!==c.id||was.tau!==c.tau);
  if(M.drawn!==now||!M.pose||turn){const f=G(()=>window.__STORYWORLD_FACE3D_R1314__.inspect().last?.target,null);
-  if(hurtAt&&hurtAt.p===P){const h=hurtAt;hurtAt=null;const x=h.x-P.x,y=h.y-P.y,ry=M.g.rotation.y+(M.extra||0),s=Math.sin(ry),cs=Math.cos(ry);if(Math.hypot(x,y)>.01)M.core.struck([x*cs-y*s,0,x*s+y*cs],h.k);else M.core.struck([0,0,1],h.k);stats.hits++;}
+  if(hurtAt&&hurtAt.p===P){const h=hurtAt;hurtAt=null;const x=h.x-P.x,y=h.y-P.y,ry=M.g.rotation.y+(M.extra||0),s=Math.sin(ry),cs=Math.cos(ry);if(Math.hypot(x,y)>.01)M.core.struck([x*cs-y*s,0,x*s+y*cs],h.k,REEL);else M.core.struck([0,0,1],h.k,REEL);stats.hits++;}
   // 기술(R1585): 지금 시전의 자세와, 게임이 정한 몸 방향에서 더 돌아설 각. 끝나면 더 돈 각을 부드럽게 거둔다
   const now0=X0&&!posing?X0.current({base:M.g.rotation.y,extra:M.extra||0,shown:M.shown,attack:c?game-c.tau:null,busy:!!c&&c.tau<=c.strike+c.stay+.06,dt:Math.max(0,dt)}):null,act=now0&&!now0.rest?now0:null,e0=M.extra||0;if(now0&&now0.rest)M.extra=now0.extra;/* 기술이 끝나고 서 있는 동안은 겨눴던 쪽을 그대로 본다 */else if(act){if(act.cut)act.cut=beat(act.cut);M.extra=act.extra;}else{M.extra=wrap(e0)*Math.exp(-11*Math.max(0,dt));if(Math.abs(M.extra)<1e-4)M.extra=0;}
   if(act&&c&&/^d\d/.test(act.id)||fell&&c0)M.spent=c0.id;/* 막느라 끊은 베기는 막기를 풀어도 이어 보여 주지 않는다: 남은 끝자락만 튀어나왔다 */
