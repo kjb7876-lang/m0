@@ -47313,6 +47313,66 @@
       "sha256": "aaae24b68a8d37734cb7e77421435976aa4693cee83e8a8657d944a3385c8020"
     },
     {
+      "path": "assets/r2950/ember-gash.webp",
+      "bytes": 142142,
+      "sha256": "b7df3f0064b66e3e1cebf29209ef1953dd390db8aa2eac33f0bd4957f654f8fd"
+    },
+    {
+      "path": "assets/r2950/flesh-gash.webp",
+      "bytes": 86440,
+      "sha256": "0a93fb87106bd61c79ed82dfdcbe3065587a601139c90dbce5878ae55c870220"
+    },
+    {
+      "path": "assets/r2950/glass-gash.webp",
+      "bytes": 153600,
+      "sha256": "ff55adc2d729458e88ae988ec7ae5a574901f8312fc2d471961f156262c969ad"
+    },
+    {
+      "path": "assets/r2950/metal-gash.webp",
+      "bytes": 129408,
+      "sha256": "e41d95bc4c991c37b7ddc58bde9474d3e96d5e2321c73598324cd1e725f11444"
+    },
+    {
+      "path": "assets/r2950/shade-gash.webp",
+      "bytes": 114932,
+      "sha256": "7cde7fcb1ac335cee41db7a5c8edaf45f8d2416f82e1534ac25666d96123d5ea"
+    },
+    {
+      "path": "assets/r2950/stone-gash.webp",
+      "bytes": 131636,
+      "sha256": "fe252a79a9511f21fdba4d86128cc7a70dce791f308e28da7c5e36c3e5c9d150"
+    },
+    {
+      "path": "assets/r2951/dist01.webp",
+      "bytes": 146874,
+      "sha256": "425906872a375d7c5d94e3f00e600b6f48938089451c9f089e9deebdf91a8af7"
+    },
+    {
+      "path": "assets/r2951/dist02.webp",
+      "bytes": 187766,
+      "sha256": "bae79bdc318a3b7c156ddd6352bd97e731b1b92514aa2c651aecd53408aec5d5"
+    },
+    {
+      "path": "assets/r2951/dist03.webp",
+      "bytes": 98316,
+      "sha256": "dce7d54ea21d678bed3ab2c7d9f3573456e61f72246620240388f374ea3ff678"
+    },
+    {
+      "path": "assets/r2951/dist04.webp",
+      "bytes": 116016,
+      "sha256": "3bda5c473bdef656c4fda53a7ffaa6808d2f40ebc4ae6974a92ff3c9a6889446"
+    },
+    {
+      "path": "assets/r2951/dist05.webp",
+      "bytes": 66018,
+      "sha256": "54e420da6a65eb3570761c1ac6952da57a207124aa04f6ebf07ad016e86dd9cc"
+    },
+    {
+      "path": "assets/r2951/dist06.webp",
+      "bytes": 121824,
+      "sha256": "063eb4d366b7d54479f164e5bd7a7e839f2a4e3c04b8c5a6616917c235ab829e"
+    },
+    {
       "path": "assets/r299/arch.webp",
       "bytes": 42342,
       "sha256": "21c45295331c035f9c1cf3cf83fd7f9391b08dc030750558b78aebb31996aca2"
@@ -96873,6 +96933,11 @@
       "sha256": "fccca8513af4426bd8b126f638355868c928838be3fe63bab1d1f48e797b8278"
     },
     {
+      "path": "boss-impact-r2950.js",
+      "bytes": 17207,
+      "sha256": "f4d0b4716ab6571e4d68f1775152d3b49c7404fd2466f8226984d4a868618bc8"
+    },
+    {
       "path": "boss-life-r1484.js",
       "bytes": 4876,
       "sha256": "d366932eaa50dc914a96d974333570d5c034d3fd5c5ad1836576772cdf57022b"
@@ -96913,6 +96978,11 @@
       "sha256": "e6c39a67cd630f5e1d0d8267b3254b54bdf24a3827d23551877428d6ca3d1444"
     },
     {
+      "path": "boss-scenes-r2951.js",
+      "bytes": 62917,
+      "sha256": "5dedf2a4c677e4103926a890188722fb9e3a772650127986dcad80a29e158e97"
+    },
+    {
       "path": "boss-signature-r1642.js",
       "bytes": 8288,
       "sha256": "46ce2d6106afde1ee852fe3d0acab6cf4a863652d594deeed0b892e866568ba3"
@@ -96929,8 +96999,8 @@
     },
     {
       "path": "boss-stage-r1641.js",
-      "bytes": 31878,
-      "sha256": "9c440d79eb8a88ffbde552b430ee1d3f0814ecd9d643571d98ba4ecf45d1342c"
+      "bytes": 31979,
+      "sha256": "f726e9006803d1329ce643cb2ac4507ce2c4d2b729953ee10a5ed4b8e247018a"
     },
     {
       "path": "boss-unique-r1358.js",
@@ -98839,8 +98909,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 6622498,
-      "sha256": "3ea6768f99420874fa14ea16f1c7f3fb5f0dfbb5569398333228d44658471597"
+      "bytes": 6622592,
+      "sha256": "591d1bd171ee8958987d8ab6a34fb37640c2d79ed3f43d09ce29ce93e2127386"
     },
     {
       "path": "ink-chars-r1090.js",
@@ -100769,8 +100839,8 @@
     },
     {
       "path": "summoning-r251.js",
-      "bytes": 11559,
-      "sha256": "05020c92cdf97c2cb133abefa8c2c94eaaa5381f44a4eeeb0882568c3217c588"
+      "bytes": 12026,
+      "sha256": "f9d7d317eacb0eb24948626c940fb9082e04b8d4c648e7fdcddc528a0cf33a73"
     },
     {
       "path": "surface-r435.js",
@@ -101253,9 +101323,9 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 20250,
-  "totalBytes": 2843097103,
-  "webHTMLSha256": "3ea6768f99420874fa14ea16f1c7f3fb5f0dfbb5569398333228d44658471597",
+  "fileCount": 20264,
+  "totalBytes": 2844672861,
+  "webHTMLSha256": "591d1bd171ee8958987d8ab6a34fb37640c2d79ed3f43d09ce29ce93e2127386",
   "largest": [
     {
       "path": "index.html",
