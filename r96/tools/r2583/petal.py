@@ -20,11 +20,12 @@ def frame(kind,i):
     M=rot(.95*np.sin(t)+.35,t+kind*1.3,.55*np.sin(t+.8)+(.5 if kind else -.4))
     G=P.reshape(n,n,3);du=np.gradient(G,axis=1);dv=np.gradient(G,axis=0);nn=np.cross(dv,du).reshape(-1,3);nn/=np.linalg.norm(nn,axis=1,keepdims=True)+1e-9
     Q=P@M.T;nn=nn@M.T;back=nn[:,2]<0;nn[back]*=-1
-    L=np.array([-.45,.72,.53]);d=np.clip(nn@L,0,1);sh=np.where(d>.62,1.,np.where(d>.28,.74,.50))                 # 세 단계 먹 명암
+    L=np.array([-.45,.72,.53]);d=np.clip(nn@L,0,1);sh=np.where(d>.62,1.,np.where(d>.28,.78,.60))                 # 세 단계 먹 명암
     base=np.array([.50,.050,.055])[None]*(1-u[:,None])+np.array([.80,.105,.060])[None]*u[:,None]
-    col=base*np.where(back,.62,1.)[:,None]*sh[:,None]*(1-.42*vn)[:,None]
+    col=base*np.where(back,.80,1.)[:,None]*sh[:,None]*(1-.42*vn)[:,None]
     k=np.clip((e-.55)/.45,0,1)[:,None];col=col*(1-k)+np.array([.10,.030,.030])*k                                    # 탄 가장자리
     glow=np.exp(-((e-.48)/.13)**2)[:,None]*(u[:,None]>.25);col=col+glow*np.array([.72,.27,.05])*np.where(back,.45,.8)[:,None]   # 타들어 가는 불씨 선
+    ridge=np.exp(-(nn[:,2]/.17)**2)[:,None];col=col*(1+.5*ridge)+ridge*np.array([.95,.40,.22])*np.where(back,.8,1.)[:,None]*(1-.75*k)   # 옆으로 선 때: 휘어진 등선에 밝은 선이 하나 서서 얇은 꽃잎으로 읽힌다
     px=((Q[:,0]*.80+.5)*R).astype(int).clip(0,R-1);py=((.5-Q[:,1]*.80)*R).astype(int).clip(0,R-1)
     o=np.argsort(Q[:,2],kind='stable');im=np.zeros((R,R,3));A=np.zeros((R,R));im[py[o],px[o]]=col[o];A[py[o],px[o]]=1
     a=Image.fromarray((A*255).astype('uint8')).filter(ImageFilter.MaxFilter(5)).filter(ImageFilter.MinFilter(3));c=Image.fromarray((im.clip(0,1)*255).astype('uint8'))
