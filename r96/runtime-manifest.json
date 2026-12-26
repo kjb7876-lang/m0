@@ -97854,8 +97854,8 @@
     },
     {
       "path": "hero-rig-r1600.js",
-      "bytes": 142701,
-      "sha256": "2f971c3211fd8381f9dbba2e76bb494b3dc0e476f3de5e1cbff4e00cff48b903"
+      "bytes": 142820,
+      "sha256": "b450bb2ebc942b2ed2e9c9d4ffcd862ed5b2a0c04228f005d9f0149fcf2a99dd"
     },
     {
       "path": "hero-row-r1106.js",
@@ -98424,8 +98424,8 @@
     },
     {
       "path": "michaela-wand-ink-r2577.js",
-      "bytes": 7553,
-      "sha256": "fc1f72aad9fc8b3d2a62103cf8105976baae9665b829cd313ab84ab1812fc594"
+      "bytes": 8044,
+      "sha256": "bbc51be89def744e70d5d2cc0fac4493b0b51d32c3c6691c10e01239114ef730"
     },
     {
       "path": "midboss-puppet-r981.js",
@@ -100584,7 +100584,7 @@
     }
   ],
   "fileCount": 20116,
-  "totalBytes": 2830292592,
+  "totalBytes": 2830293202,
   "webHTMLSha256": "c0fbbe22a4033dd0773f925f3f70d34bfce84e09867f3c3dc370af35533f44f9",
   "largest": [
     {
