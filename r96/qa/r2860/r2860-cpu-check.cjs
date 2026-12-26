@@ -19,6 +19,7 @@ ok(!!B3,'새 파일이 열림');const pu=B3?.pure;
 if(pu){const D=Math.PI/180,C=45*D,rel=y=>{let a=(y-C)%(2*Math.PI);if(a>Math.PI)a-=2*Math.PI;if(a<=-Math.PI)a+=2*Math.PI;return a/D;};
  ok(near(rel(pu.face(1,-1,C,1)),90,.01)&&near(rel(pu.face(-1,1,C,1)),-90,.01),'오른쪽·왼쪽으로 가면 그쪽 옆모습');
  ok(Math.abs(rel(pu.face(1,1,C,1)))>=40&&Math.abs(rel(pu.face(-1,-1,C,-1)))<=130,'정면·정뒤로는 돌지 않아 늘 생김새가 읽힘',[rel(pu.face(1,1,C,1)),rel(pu.face(-1,-1,C,-1))]);
+ {const R=[];for(let k=0;k<24;k++){const t=k*Math.PI/12;R.push(Math.abs(rel(pu.face(Math.sin(t),Math.cos(t),C,1))));}ok(R.every(v=>v>=64&&v<=114),'어느 쪽으로 가도 몸 길이가 읽히는 옆모습(2D 보다 짧은 덩어리로 안 보이게)',R.map(v=>+v.toFixed(0)));}
  ok(rel(pu.face(1,1,C,1))>0&&rel(pu.face(1,1,C,-1))<0,'똑바로 앞이면 보던 쪽을 지킴');ok(Number.isFinite(pu.face(0,0,C,1))&&Number.isFinite(pu.face(NaN,1,C,1)),'방향이 비어도 값이 나옴');
  const L=(s,u)=>pu.leap({stage:s,u,t:u*.3});ok(L('wind',0)===0&&near(L('wind',1),.4,1e-6)&&near(L('dash',0),.4,1e-6)&&L('dash',1)>.54&&L('dash',1)<=.68&&L('leave',1)<=1&&L('leave',0)>=L('strike',1)-1e-6,'고유 스킬: 웅크림, 덮침, 내려찍음, 가라앉음이 판정 차례와 맞음');
  let up=true,p=-1;for(const [s,m] of [['wind',10],['dash',10],['strike',10],['leave',10]])for(let i=0;i<=m;i++){const v=L(s,i/m);if(v<p-1e-9)up=false;p=v;}ok(up,'되감기지 않음');

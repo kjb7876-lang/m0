@@ -100529,8 +100529,8 @@
     },
     {
       "path": "spirit-beast-3d-r2860.js",
-      "bytes": 11900,
-      "sha256": "2252c4a546aeb66f243963303f950a2dfa3f953ab651204fa520b952fe223b9b"
+      "bytes": 12187,
+      "sha256": "b32759ba403d8cf0f02d6af4f0ca52df1b475c121a04e138cc1364174f4ce64c"
     },
     {
       "path": "spirit-beast-passive.js",
@@ -101199,7 +101199,7 @@
     }
   ],
   "fileCount": 20239,
-  "totalBytes": 2839782127,
+  "totalBytes": 2839782414,
   "webHTMLSha256": "d2d2b946f2dad16985a43118535af31359b4dafa6383187dfdb9b0fea9f4046f",
   "largest": [
     {
