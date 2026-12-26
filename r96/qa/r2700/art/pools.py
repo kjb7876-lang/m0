@@ -1,4 +1,4 @@
-# R2700 땅에 남는 것 석 장(독 웅덩이 하나를 색만 돌려 쓰던 자리): p_web 거미줄 깔개, p_spore 포자밭, p_void 얼굴이 떠오르는 먹 웅덩이
+# R2700 땅에 남는 것 넉 장(독 웅덩이 하나를 색만 돌려 쓰던 자리): p_web 거미줄 깔개, p_spore 포자밭, p_void 얼굴이 떠오르는 먹 웅덩이, p_acid 끓는 점액
 #  python pools.py <날기 시트 폴더> <낼 폴더>   6×2 칸, 칸 288×160. 0~4 자라남, 5~8 되풀이, 9~11 스러짐. 가운데 (144,84), 원 반지름 가로 120·세로 60
 import sys,math,random
 import numpy as np
@@ -64,3 +64,12 @@ def field(name,f,seed,cnt,lo,hi,sink,tone=(1,1,1)):
 pack('p_web',[web(f) for f in range(N)])
 pack('p_spore',[Image.alpha_composite(blot(f,77,(.13,.15,.09),.78,.6,1),field('spore',f,3,17,30,52,.22,(.85,.88,.78))) for f in range(N)])
 pack('p_void',[Image.alpha_composite(blot(f,91,(.045,.04,.06),.88,.7,1),field('scream',f,8,9,40,60,.30)) for f in range(N)])
+def acid(f):# 끓는 점액: 탁한 올리브빛 웅덩이에 거품이 부풀다 터지고, 반쯤 가라앉은 덩어리
+    o=blot(f,63,(.15,.17,.06),.86,.62,1);im=Image.new('RGBA',(W*S,H*S),(0,0,0,0));d=ImageDraw.Draw(im);g=grow(f)
+    for k in range(26):
+        r=random.Random(700+k);a,q=r.random()*math.tau,math.sqrt(r.random())*.70;ph=((f if f<5 else 5+(f-5)%4)*.25+r.random())%1
+        if q>g*.8:continue
+        x,y=(CX+math.cos(a)*RX*q)*S,(CY+math.sin(a)*RY*q)*S;u=r.uniform(2.2,6)*S*(.35+.65*ph);al=int(255*fade(f)*(1 if ph<.85 else .35))
+        d.ellipse((x-u,y-u*.75,x+u,y+u*.6),fill=(30,33,12,al),outline=(150,158,84,int(al*.8)),width=S//2);d.ellipse((x-u*.55,y-u*.55,x-u*.1,y-u*.2),fill=(214,220,150,int(al*.75)))
+    return Image.alpha_composite(o,im.resize((W,H),Image.LANCZOS))
+pack('p_acid',[Image.alpha_composite(acid(f),field('glob',f,21,6,34,50,.42,(.95,.95,.8))) for f in range(N)])

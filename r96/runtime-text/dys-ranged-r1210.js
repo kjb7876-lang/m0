@@ -363,6 +363,7 @@ function spirit(c,q,left,frame,ah,opacity){
 function residentTell(c,variant,e,aim,g,ah){
  const pr=G('project'),o=pr(e.x,e.y),to=pr(aim.x,aim.y);
  if(variant==='herb'){
+  if(shotArt()?.tele(c,e,'herb',g,aim,1,shotArt().sigFor('잠식된 약방 아낙')))return;/* R2702 바닥 고리 없이 손에서 약초 다발이 자란다 */
   const r=herb.radius*unit()*ISO;
   strip(SH.greenWarn,8,256,Math.floor(g*7),to.x,to.y,2.45*r,.5+.45*g,1.225*r);
   cell(HERB,6,0,o.x+Math.sign(to.x-o.x)*ah*.23,o.y-ah*(.46+.27*g),ah*.48,ah*.48,.5+.5*g);
@@ -374,6 +375,7 @@ function residentTell(c,variant,e,aim,g,ah){
  }
 }
 function drawResident(c,x,age,ah,pr,U){
+ if(x.kind==='herb'&&shotArt()?.herb(c,x,age))return;
  const {target,u}=x,v=Math.max(0,Math.min(1,age/u.flight)),to=pr(target.x,target.y);
  if(x.kind==='echo'){
   const left=to.x<pr(x.ox,x.oy).x,fade=Math.min(1,(x.life-age)/u.fade);
