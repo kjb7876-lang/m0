@@ -2,3 +2,4 @@
 202-black-pillar-gargoyle-a pillarGargoyleBeast r2812-dist05-black-pillar-gargoyle-beast
 step relief233 r2812-late-footsteps
 08-clockwork-scavenger clockworkScavenger r2812-ep1b09-clockwork-scavenger
+17-patched-rag-golem relief193 r2812-patched-rag-golem
