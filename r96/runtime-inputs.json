@@ -19327,6 +19327,14 @@
     "hero-blink-r2573.js",
     "combat-feel-r2461.js",
     "first-boss-stage-r2460.js",
+    "assets/r2464/bark-gash.webp",
+    "boss-impact-r2950.js",
+    "assets/r2950/flesh-gash.webp",
+    "assets/r2950/glass-gash.webp",
+    "assets/r2950/metal-gash.webp",
+    "assets/r2950/shade-gash.webp",
+    "assets/r2950/stone-gash.webp",
+    "assets/r2950/ember-gash.webp",
     "hwando-ink-band-r2576.js",
     "michaela-wand-ink-r2577.js",
     "save-file-r2660.js",
@@ -19416,7 +19424,6 @@
     "assets/r2700/web.webp",
     "assets/r2700/yoyo.webp",
     "mob-shots-r2700.js",
-    "assets/r2464/bark-gash.webp",
     "assets/r2700/herb.webp",
     "assets/r2700/p_acid.webp",
     "assets/r2930/npc/michaela-bust.webp",
@@ -20501,5 +20508,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "9c7f7c88c179c514aa6c04bc8772e9a51df72bfc256159317833801ae0392b5e"
+  "runtimeManifestSHA256": "bd8ef4116cccea944e18072c1debe18f39a89d5dba2012e4173cca7a2b7c25e6"
 }

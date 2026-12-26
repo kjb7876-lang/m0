@@ -1422,7 +1422,7 @@ jobs:
           node r96/qa/r2130/r2130-action-check.cjs
           node r96/qa/r2130/dance-warp-check.cjs
           python3 r96/qa/r2130/ink-sheet-check.py
-          node r96/qa/r2460/r2460-cpu-check.cjs && node r96/qa/r2464/r2464-cpu-check.cjs
+          node r96/qa/r2460/r2460-cpu-check.cjs && node r96/qa/r2464/r2464-cpu-check.cjs && node r96/qa/r2950/r2950-cpu-check.cjs
           node r96/qa/r2461/r2461-play-check.cjs
           node r96/qa/r1739/r1739-cpu-check.cjs
           node r96/qa/r2160/r2160-cpu-check.cjs
