@@ -114,13 +114,16 @@ function freeSpot(o,ang,r){for(const d of [0,.6,-.6,1.2,-1.2,2.2,-2.2,Math.PI]){
 // ── 발동 ──
 function others(){const real=P(),skip=new Set([HERO,real&&!real.r720Ally?real.hero:null]);return heroIds().filter(k=>!skip.has(k)&&O1025(k));}/* R1025: 스토리는 서사 지역에 들어선 영웅만 */
 function pickTrio(){const ids=others();for(let i=ids.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[ids[i],ids[j]]=[ids[j],ids[i]];}return ids.slice(0,HERO_N);}
-function preload(){try{ask([...Object.values(ARB_ART),ARB_ORB],'arb');if(!trio||!trio.length)trio=pickTrio();for(const id of L1025(P())||trio)if(!heroReady(id)&&heroLoad(id))break;/* 한 번에 한 명씩: 전투 중 일곱 명치를 한꺼번에 받지 않는다 */}catch(err){fail(err);}}
+// R2861: 아르벨리아를 보스의 새 3D 몸으로. 싸우는 동안 모델을 미리 받아 두고, 준비된 뒤에만 몸 그림에 이름표를 붙여 3D 가 대신 서게 한다
+const ARB_3D=Object.freeze({name:'아르벨리아를 묶은 변조 명령',zone:'kair02'}),B3D=()=>{try{return window.__STORYWORLD_BOSS3D_R1590__||null;}catch(_){return null;}};
+function arb3d(){try{if(W1025(HERO,WEIGHTS).some(([k,w])=>k==='arbelia'&&w>0))B3D()?.prepare?.(ARB_3D.name,ARB_3D.zone);}catch(err){fail(err);}}
+function preload(){arb3d();try{ask([...Object.values(ARB_ART),ARB_ORB],'arb');if(!trio||!trio.length)trio=pickTrio();for(const id of L1025(P())||trio)if(!heroReady(id)&&heroLoad(id))break;/* 한 번에 한 명씩: 전투 중 일곱 명치를 한꺼번에 받지 않는다 */}catch(err){fail(err);}}
 function realArbelia(){try{const r=curRoom();return !!(r&&Array.isArray(r.enemies)&&r.enemies.some(e=>e&&e.hp>0&&(e.nativeId===ARB_ID||String(e.id||'').endsWith(ARB_ID))));}catch(_){return false;}}
 function dirTo(o,tg){let ux=0,uy=0;if(tg){ux=tg.x-o.x;uy=tg.y-o.y;}const L=Math.hypot(ux,uy);if(!(L>1e-6)){const a=aim();return {ux:Math.cos(a),uy:Math.sin(a),a};}return {ux:ux/L,uy:uy/L,a:Math.atan2(uy,ux)};}
 function ap(){try{return typeof attackPower==='function'?Number(attackPower())||0:0;}catch(_){return 0;}}
 function startCollapse(base){return {...base,kind:'collapse',pulses:0,marks:[],spots:[],ghostAt:[],lastGhost:-1e9,lastSpot:-1e9,gx:base.owner.x,gy:base.owner.y,flip:1};}
 function startArbelia(base,d){const o=base.owner;if(realArbelia())return null;if(!Object.values(ARB_ART).every(ready)){ask([...Object.values(ARB_ART),ARB_ORB],'arb');return null;}
- const p=freeSpot(o,d.a-Math.PI/2,ARB_OFF),ent={id:'r949:arbelia',name:ARB_NAME,x:p.x,y:p.y,flip:false,pose:'idle',poseUntil:-1e9};
+ const p=freeSpot(o,d.a-Math.PI/2,ARB_OFF),ent={id:'r949:arbelia',name:ARB_NAME,x:p.x,y:p.y,flip:false,pose:'idle',poseUntil:-1e9,hp:1,maxHp:1,flash:0,moving:false};
  const x={...base,kind:'arbelia',ent,casts:[],next:0};x.props=[mkProp('arbelia',ent,0)];addProp(x,x.props[0]);blinkAt(ent.x,ent.y,1.7);return x;}
 // R1787: 둘러선 자리를 조금 돌려 윤서하의 바로 앞(화면 아래)을 비우고, 바로 뒤에 오는 한 명은 한 칸 더 물린다 — 같은 세로줄에 붙어 서면 윤서하의 얼굴·상체를 가리거나 섞였다.
 const HERO_CLEAR=.4,HERO_BACK=2.6,signed=a=>Math.atan2(Math.sin(a),Math.cos(a));
@@ -190,20 +193,20 @@ function arbCast(x,kind,t){const o=x.owner,ent=x.ent,tg=nearestTo(o,ARB_AIM_R),c
  else if(kind==='donut'){c.x=ent.x;c.y=ent.y;c.reps=ARB_DONUT.reps;c.gap=ARB_DONUT.gap;}
  else if(kind==='circle'){const p=tg||{x:o.x+Math.cos(aim())*3,y:o.y+Math.sin(aim())*3};c.x=p.x;c.y=p.y;c.reps=ARB_CIRCLE.reps;c.gap=ARB_CIRCLE.gap;faceTo(ent,p);}
  else{c.x=o.x;c.y=o.y;c.reps=1;c.gap=0;}
- ent.pose='windup';ent.poseUntil=t+ARB_WIND;x.casts.push(c);}
+ ent.pose='windup';ent.poseUntil=t+ARB_WIND;ent.r2860Act={start:t,releaseAt:t+ARB_WIND,endAt:t+ARB_WIND+.7,angle:kind==='line'?Math.atan2(c.uy,c.ux):Math.atan2(c.y-ent.y,c.x-ent.x),melee:false};x.casts.push(c);}
 function arbStrike(x,c,t){const ent=x.ent,p=x.power;stats.arbReps[c.kind]++;c.hitAt=t;ent.pose='attack';ent.poseUntil=t+.35;shakeBy(c.kind==='circle'?1.5:3);play('r546Atk_'+HERO);
  if(c.kind==='line'){for(const e of enemiesNow()){const px=e.x-c.x,py=e.y-c.y,along=px*c.ux+py*c.uy,off=Math.abs(px*c.uy-py*c.ux),r=e.radius||0;if(along<-r||along>ARB_LINE.len+r||off>ARB_LINE.w/2+r)continue;deal(e,p*ARB_LINE.k,'arb-line');}}
  else if(c.kind==='donut'){for(const e of enemiesNow()){const d=dist(e,c),r=e.radius||0;if(d<ARB_DONUT.r0-r||d>ARB_DONUT.r1+r)continue;deal(e,p*ARB_DONUT.k,'arb-donut');}}
  else if(c.kind==='circle'){for(const e of enemiesNow()){if(dist(e,c)>ARB_CIRCLE.r+(e.radius||0))continue;deal(e,p*ARB_CIRCLE.k,'arb-circle');}
   c.px=c.x;c.py=c.y;const tg=nearestTo(x.owner,ARB_AIM_R);if(tg&&c.rep+1<c.reps){c.x=tg.x;c.y=tg.y;faceTo(ent,tg);}}
  else{for(const e of enemiesNow()){const d=dist(e,c);if(d<=ARB_ROOM.safe||d>ARB_ROOM.r+(e.radius||0))continue;deal(e,p*ARB_ROOM.k,'arb-room');if(!major(e)&&e.hp>0&&fin(e.cd))e.cd=Math.max(e.cd,ARB_ROOM.delay);}}}
-function stepArbelia(x,t,dt){const o=x.owner,ent=x.ent;
+function stepArbelia(x,t,dt){const o=x.owner,ent=x.ent;ent.moving=false;
  if(x.next<ARB_AT.length&&t-x.t0>=ARB_AT[x.next]-1e-9){arbCast(x,ARB_ORDER[x.next%ARB_ORDER.length],t);x.next++;}
  for(const c of x.casts){while(!c.done&&t-c.t0>=ARB_WIND+c.rep*c.gap-1e-9){arbStrike(x,c,t);c.rep++;if(c.rep>=c.reps)c.done=true;}}
  x.casts=x.casts.filter(c=>!c.done||t-c.hitAt<.5);
  if(t>=ent.poseUntil)ent.pose=x.until-t<.45?'leave':'idle';
  const d=dist(ent,o);if(d>HERO_FOLLOW){const p=freeSpot(o,aim()-Math.PI/2,ARB_OFF);blinkAt(ent.x,ent.y,1.7);ent.x=p.x;ent.y=p.y;blinkAt(ent.x,ent.y,1.7);}
- else if(d>ARB_FOLLOW&&ent.pose==='idle'){const s=Math.min(ARB_SPEED*dt,d-ARB_FOLLOW*.6);walk(ent,(o.x-ent.x)/d*s,(o.y-ent.y)/d*s);faceTo(ent,o);}}
+ else if(d>ARB_FOLLOW&&ent.pose==='idle'){const s=Math.min(ARB_SPEED*dt,d-ARB_FOLLOW*.6);walk(ent,(o.x-ent.x)/d*s,(o.y-ent.y)/d*s);faceTo(ent,o);ent.moving=true;}}
 
 // ── ① 평행세계 소집 ──
 function stepHeroes(x,t,dt){const o=x.owner;
@@ -317,8 +320,9 @@ function footRing(x,y,t,z,k,alpha){const q=project(x,y),AH=typeof actorHeight===
  dial(q.x,q.y,R,t,alpha*.9,z,[[5,.55],[.9,.8]]);});return q;}
 function drawSummon(p){const x=acts.find(a=>a.props.includes(p));if(!x||typeof project!=='function'||typeof ctx==='undefined'||!ctx)return;const t=T(),{z,AH}=scale(),fade=Math.min(1,(t-x.t0)/.3)*Math.min(1,Math.max(0,x.until-t)/.3);
  if(x.kind==='arbelia'){const e=x.ent,q=footRing(e.x,e.y,t,z,1.7,fade),path=ARB_ART[e.pose]||ARB_ART.idle,size=AH*ARB_SIZE,bob=Math.sin(t*2.2)*2.5*z;
-  try{if(typeof shadow==='function')shadow(q.x,q.y,size*.2,{alpha:fade});}catch(_){}
-  if(typeof sprite==='function')sprite(ready(path)?path:ARB_ART.idle,q.x,q.y-AH*.06+bob,size,{alpha:.96*fade,flip:!!e.flip});stats.bodyDraws++;return;}
+  let solid=false;try{solid=typeof ctx.scope==='function'&&!!B3D()?.invite?.(e,{...ARB_3D,foe:nearestTo(e,ARB_AIM_R),tall:size});}catch(err){fail(err);}
+  try{if(!solid&&typeof shadow==='function')shadow(q.x,q.y,size*.2,{alpha:fade});}catch(_){}
+  const body=()=>{if(typeof sprite==='function')sprite(ready(path)?path:ARB_ART.idle,q.x,q.y-AH*.06+(solid?0:bob),size,{alpha:(solid?1:.96)*fade,flip:!!e.flip});};if(solid)ctx.scope({id:'enemy:'+e.id,kind:'enemy',x:e.x,y:e.y},body);else body();stats.bodyDraws++;return;}
  const s=p.r949Ref;if(!s||!s.body)return;if(!heroReady(s.hero)){heroLoad(s.hero);return;}/* 몸 없이 고리만 세우지 않는다 */s.body.x=s.x;s.body.y=s.y;
  let at=null;try{at=as(s,()=>window.__STORYWORLD_HERO2D_RULES_R1374__.stand(player));}catch(_){}at=at||s;/* 고리는 그려지는 몸 발밑에(걷는 동안 2D 몸은 떠난 자리에 선다) */footRing(at.x,at.y,t+s.idx,z,1,fade);
  ctx.save();try{ctx.globalAlpha*=fade;as(s,()=>drawHero());}finally{ctx.restore();}stats.bodyDraws++;}
