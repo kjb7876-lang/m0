@@ -36054,8 +36054,8 @@
     },
     {
       "path": "assets/r1600/seoha-3d.glb",
-      "bytes": 1291644,
-      "sha256": "d188e3c152c73a5cba2377de486ef8d3c55b8b948e2635c5973269387b42260d"
+      "bytes": 1290536,
+      "sha256": "7c9bf79728103d386eb3b01b7aac37c2bb0020c076bfb6a9c47b652b2cfc5d59"
     },
     {
       "path": "assets/r1600/seoha-motion.bin",
@@ -100154,8 +100154,8 @@
     },
     {
       "path": "hero-look-r1600.js",
-      "bytes": 87386,
-      "sha256": "24d1ee8cc818181f07227f19fc732a46f388712707c9475df94124d3954eee8c"
+      "bytes": 88507,
+      "sha256": "887d8d33bc45fbdadae77168171691963f09368467451c5f8d49b1f409d2098b"
     },
     {
       "path": "hero-motion-r1600.js",
@@ -102959,7 +102959,7 @@
     }
   ],
   "fileCount": 20591,
-  "totalBytes": 2895470148,
+  "totalBytes": 2895470161,
   "webHTMLSha256": "db95d0a58822d764e87948095070e1801e5a7e208414392a44465b64fc0eb96d",
   "largest": [
     {

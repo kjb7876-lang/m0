@@ -64,7 +64,7 @@ put(k*ss(.5,1.4,fold)*(.25+.75*front)*.50*ss(.90,.86,y),[.225,.245,.300]);put(k*
 for yy in(.722,):q=np.abs(y-yy-.006*np.cos(np.radians(an)));k2=leg*ss(.0150,.0135,q);put(k2*(x<0),np.array([.150,.120,.115])[None]*(1+.8*front)[:,None]);put(leg*(x<0)*line(q-.0135,.0022),GO*.95)
 # knee and shin: steel plates. a broad lit plane down the middle, dark at the sides, so that every step reads
 kn=leg&(y<=.56)&(y>.13);pl=np.clip(rel(kn,.95),.35,2.4);sh_=np.exp(-((an-4)/30.)**2);st1=np.array([.072,.084,.116])*(1-sh_)[:,None]+np.array([.250,.290,.365])*sh_[:,None];put(kn*ss(.565,.555,y)*ss(.13,.15,y),st1*pl[:,None]*(1+.06*fine)[:,None])
-cap=leg*np.clip(1-ss(.030,.034,np.hypot((ax-cx-.004)*.95,(y-.512)*.92)),0,1)*(z>cz);put(cap,(np.array([.40,.44,.51])[None]*np.clip(rel(leg&(cap>.5),1.15),.28,1.9)[:,None]*(.62+.50*ss(.482,.540,y))[:,None]))
+cap=leg*np.clip(1-ss(.030,.034,np.hypot((ax-cx-.004)*.95,(y-.512)*.92)),0,1)*(z>cz);put(cap,(np.array([.33,.37,.44])[None]*np.clip(rel(leg&(cap>.5),1.0),.32,1.35)[:,None]*(.66+.40*ss(.482,.540,y))[:,None]))   # R2918: never brighter than the face (it flashed white in the run)
 vee=np.abs(y-(.437-.012+.30*np.abs(ax-cx)));put(leg*line(vee,.0052)*(np.abs(an)<78)*(z>cz),GO*1.05);put(leg*line(vee-.0105,.0030)*(np.abs(an)<78)*(z>cz)*(y<.47),INK*.5)
 # the light in the shin: long enough to be seen
 lx=np.abs(ax-cx-.004);g=leg*(z>cz)*ss(.0088,.0066,lx+.0035*ss(.372,.305,y))*ss(.300,.308,y)*ss(.412,.406,y);put(leg*(z>cz)*ss(.0135,.0110,lx)*ss(.292,.300,y)*ss(.420,.413,y),INK*.4);put(g,[.62,.95,1.]);em+=(np.array([.10,.66,.86])[None]*g[:,None])
