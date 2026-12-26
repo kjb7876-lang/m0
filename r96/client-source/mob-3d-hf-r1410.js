@@ -234,7 +234,7 @@ const NEW3D={
  relief175:{glb:'assets/mob3d/r2797-mercy-corrector.glb',name:'기계화 제8단계 자비 교정관',size:/17-mechanized-stage8-mercy-corrector/,eye:12},// R2797(부조 → 입체) cult02
  relief190:{glb:'assets/mob3d/r2804-root-spilled-afterimage.glb',name:'뿌리에서 쏟아진 잔영',size:/02-root-spilled-afterimage/,eye:12,turn:50,samong:true},// R2804(다시 지음)
  relief193:{glb:'assets/mob3d/r2805-patched-rag-golem.glb',name:'기운 누더기 골렘',size:/17-patched-rag-golem/,eye:12,turn:50,samong:true},// R2805(팔다리와 무기를 공격 원화에서 따로 떠서 지음)
- relief199:{glb:'assets/mob3d/r2235-faceless-student.glb',name:'얼굴 없는 학생',size:/21-faceless-student/,eye:12,card:true,samong:true},// R2235 ep1a09
+ relief199:{glb:'assets/mob3d/r2807-faceless-student.glb',name:'얼굴 없는 학생',size:/21-faceless-student/,eye:12,turn:35,samong:true},// R2807(원화 조각을 둘러 다시 지음)
  relief200:{glb:'assets/mob3d/r2802-chalk-escaped-writing.glb',name:'칠판을 벗어난 글씨',size:/03-chalk-escaped-writing/,eye:12,px:212,turn:35,samong:true},// R2802(다시 지음)
  relief203:{glb:'assets/mob3d/r2802-re-raised-challenger.glb',name:'다시 일으켜 세워진 도전자',size:/18-re-raised-challenger/,eye:12,turn:50,samong:true},// R2802(다시 지음)
  relief205:{glb:'assets/mob3d/r2805-rule-keeping-mannequin.glb',name:'규칙을 어기지 않는 마네킹',size:/20-rule-keeping-mannequin/,eye:12,turn:50,samong:true},// R2805(팔다리와 무기를 공격 원화에서 따로 떠서 지음)
@@ -242,17 +242,17 @@ const NEW3D={
  relief208:{glb:'assets/mob3d/r2805-insomnia-faceless-patient.glb',name:'불면병동 무안 환자',size:/24-insomnia-faceless-patient/,eye:12,px:230,turn:35,samong:true},// R2805(팔다리와 무기를 공격 원화에서 따로 떠서 지음)
  relief220:{glb:'assets/mob3d/r2795-alien-invader.glb',name:'외계 침공군',size:/05-alien-invader/,eye:12,samong:true},// R2795(부조 → 입체) u201
  relief227:{glb:'assets/mob3d/r2796-bomb-memory-cyber-hound.glb',name:'폭격기억 사이보그 사냥개',size:/20-bomb-memory-cyber-hound/,eye:12,samong:true},// R2796(부조 → 입체) u201
- relief231:{glb:'assets/mob3d/r2243-red-correction-mark.glb',name:'붉은 교정 표시',size:/15-red-correction-mark/,eye:12,card:true,samong:true},// R2243 ep1a10
+ relief231:{glb:'assets/mob3d/r2807-red-correction-mark.glb',name:'붉은 교정 표시',size:/15-red-correction-mark/,eye:12,px:205,turn:40,samong:true},// R2807(원화 조각을 둘러 다시 지음)
  relief233:{glb:'assets/mob3d/r2244-late-footsteps.glb',name:'정해진 시각에 도착하지 못한 발자국',size:/06-late-footsteps/,eye:12,card:true,samong:true},// R2244 ep1a10
  relief235:{glb:'assets/mob3d/r2796-stand-gaze.glb',name:'관람석의 시선',size:/07-stand-gaze/,eye:12,samong:true},// R2796(부조 → 입체) ep1a10
- relief238:{glb:'assets/mob3d/r2246-torn-photo-wraith.glb',name:'찢어진 사진의 망령',size:/08-torn-photo-wraith/,eye:12,card:true,samong:true},// R2246 ep1a10
+ relief238:{glb:'assets/mob3d/r2807-torn-photo-wraith.glb',name:'찢어진 사진의 망령',size:/08-torn-photo-wraith/,eye:12,turn:35,samong:true},// R2807(원화 조각을 둘러 다시 지음)
  relief239:{glb:'assets/mob3d/r2805-ending-splice.glb',name:'결말 접합체',size:/11-ending-splice/,eye:12,turn:50,samong:true},// R2805(팔다리와 무기를 공격 원화에서 따로 떠서 지음)
  relief240:{glb:'assets/mob3d/r2796-city-eating-endings.glb',name:'서로의 결말을 먹는 도시',size:/10-city-eating-endings/,eye:12,samong:true},// R2796(부조 → 입체) ep1a10
  relief241:{glb:'assets/mob3d/r2795-next-seat-shot.glb',name:'다음 자리를 노리는 사격',size:/16-next-seat-shot/,eye:12,samong:true},// R2795(부조 → 입체) ep1a10
  relief246:{glb:'assets/mob3d/r2801-paper-figure.glb',name:'종이 형상',size:/22-paper-figure/,eye:12,samong:true},// R2801(다시 지음)
  relief249:{glb:'assets/mob3d/r2796-sealed-names.glb',name:'막힌 이름들',size:/12-sealed-names/,eye:12,samong:true},// R2796(부조 → 입체) ep1a10
  relief252:{glb:'assets/mob3d/r2805-wall-clockhand-wreck.glb',name:'성벽과 시곗바늘의 잔해',size:/13-wall-clockhand-wreck/,eye:12,turn:50,samong:true},// R2805(팔다리와 무기를 공격 원화에서 따로 떠서 지음)
- relief150a:{glb:'assets/mob3d/r2216-kair03-timecore-order-wave-1.glb',name:'시간핵의 명령 파동 1',size:/105-kair03-timecore-order-wave-1/,eye:12,card:true},// R2216 kair03
+ relief150a:{glb:'assets/mob3d/r2807-kair03-timecore-order-wave-1.glb',name:'시간핵의 명령 파동 1',size:/105-kair03-timecore-order-wave-1/,eye:12,turn:45},// R2807(원화 조각을 둘러 다시 지음)
  relief150b:{glb:'assets/mob3d/r2794-kair03-timecore-order-wave-3.glb',name:'시간핵의 명령 파동 3',size:/106-kair03-timecore-order-wave-3/,eye:12},// R2794(부조 → 입체) kair03
  pursuerAngel:{glb:'assets/mob3d/r2786-dist03-violet-pursuer-angel.glb',name:'보라검 추격천사',size:/04-violet-blade-pursuer-angel/,eye:12,turn:28},// R2786 입체 · R1803 dist03
  bucklerComrade:{glb:'assets/mob3d/r2785-dist04-revived-buckler-comrade.glb',name:'되살아난 방패동료',size:/23-revived-buckler-comrade/,eye:12,turn:28},// R2785(R1804) dist04
@@ -271,6 +271,7 @@ const NEW3D={
  stabilizer:{glb:'assets/mob3d/r2784-ep1a08-stabilization-enforcer.glb',name:'안정화 집행체',size:/210-stabilization-enforcer/,eye:12,turn:45},// R2784(R1976 부조 → 입체) ep1a08
  fallenGuard:{glb:'assets/mob3d/r2786-ep1a09b-fallen-guard.glb',name:'쓰러진 수호병',size:/211-fallen-sentinel\//,eye:12,turn:28},// R2786(R1983 부조 → 입체) ep1a09b
  fallenSentinel:{glb:'assets/mob3d/r2805-fallen-sentinel.glb',name:'중간보스 · 쓰러진 수호병',size:/212-fallen-sentinel-mid/,eye:12,turn:50},// R2805(팔다리와 무기를 공격 원화에서 따로 떠서 지음)
+ gate07:{glb:'assets/mob3d/r2807-kair05-time-gatekeeper-07.glb',name:'시간수문장 07',size:/130-kair05-time-gatekeeper-07/,eye:12,turn:40},// R2807(원화 조각을 둘러 지음)
  facelessClapper:{glb:'assets/mob3d/r2785-ep1b05-faceless-applause.glb',name:'얼굴 없는 남자의 박수',size:/070-ep1b05-faceless-mans-applause/,eye:12,turn:25,px:200},// R2785(R2010) ep1b05
  stitchedFox:{glb:'assets/mob3d/r2785-ep1b06-stuffed-fox-demon.glb',name:'박제된 여우의 악마',size:/072-ep1b06-stuffed-fox-demon/,eye:12,turn:25,px:200},// R2785(R2014) ep1b06
  allBacksCoin:{glb:'assets/mob3d/r2787-ep1b06-all-backs-coin.glb',name:'모든 면이 뒷면인 동전',size:/074-ep1b06-all-backs-coin/,eye:12,turn:45,px:186},// R2787 입체 · R2015 ep1b06

@@ -173,6 +173,7 @@ EXTRA['r1410:corridorScream']='3d';// R1965 복도 비명잔영 새 3D
 EXTRA['r1410:lampAngel']='3d';// R1966 소독등 타락천사 새 3D
 EXTRA['r1410:pilgrimDemon']='3d';// R1967 소환진 순례악마 새 3D
 EXTRA['r1410:fallenSentinel']='3d';// R1968 쓰러진 수호병 새 3D
+EXTRA['r1410:gate07']='3d';// R2807 시간수문장 07 새 3D(12-26 사용자 모든몹 3d화)
 EXTRA['r1410:prideMask']='3d';// R1970 오만의 흰 가면 새 3D
 EXTRA['r1410:glassWraith2']='3d';// R1971 유리 망령 새 3D
 EXTRA['r1410:circleAngel']='3d';// R1973 소환진 타락천사 새 3D
