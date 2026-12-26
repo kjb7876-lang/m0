@@ -103,14 +103,14 @@ def R_():
 def Dash():
     """blink: a short ducking slip with the sword held close"""
     T=.46;m=new(T);K=m.key;at_guard(m,0)
-    K(.06,pel=(.0,-.26,.06),pr=(-22,18,-3),sp=(-6,18,-2),hd=(-2,-8,0),g=(-.18,-.16,.20),b=(-.34,.30,-.89));K(.16,pel=(.0,-.31,.10),pr=(-26,24,-3),sp=(-10,18,-2),hd=(-2,-14,0),g=(-.19,-.17,.19),b=(-.30,.26,-.92))
-    K(.28,pel=(.0,-.24,-.02),pr=(-28,6,-2),sp=(0,8,-1),hd=(-2,2,0),g=(-.16,-.10,.20),b=(-.30,.62,-.72));at_guard(m,T);L,R=feet_guard(m)
+    K(.06,pel=(.0,-.26,.06),pr=(-22,18,-3),sp=(-6,18,-2),hd=(-2,-8,0),g=(-.27,-.20,.17),b=(-.52,.16,-.84));K(.16,pel=(.0,-.31,.10),pr=(-26,24,-3),sp=(-10,18,-2),hd=(-2,-14,0),g=(-.29,-.22,.15),b=(-.50,.10,-.86))
+    K(.28,pel=(.0,-.24,-.02),pr=(-28,6,-2),sp=(0,8,-1),hd=(-2,2,0),g=(-.24,-.15,.17),b=(-.52,.55,-.65));at_guard(m,T);L,R=feet_guard(m)
     L.step(.02,.12,.15,.52,6,h=.07);R.step(.03,.15,-.18,-.34,-30,h=.05,heel=30);R.step(.22,.34,-.20,-.13,-44,h=.05);L.step(.30,.43,.13,.36,8,h=.05);return m
 def Guard():
     """blade across the body, left palm behind the flat; loops with small breathing"""
     T=1.6;m=Motion(Ctrl(rig),T,cyc=True);m.smooth=True
     for i in range(6):
-        w=2*np.pi*i/6;b=.5-.5*np.cos(w);m.key(i*T/6,pel=(-.01+.004*np.sin(w),-.20-.008*b,-.03),pr=(-30,8,0),sp=(-6,8-1.5*b,0),hd=(-2,8,0),g=(-.17,-.10+.006*b,.34),b=(.74,.63,.22),e=(-.5,.8,.35,.6),eR=(.8,-.55,-.1),fpL=(.21,.13+.006*b,.36),ftL=(-70,0,0,0),fistL=(6,10,6,8),eL=(.85,-.45,.1))
+        w=2*np.pi*i/6;b=.5-.5*np.cos(w);m.key(i*T/6,pel=(-.01+.004*np.sin(w),-.20-.008*b,-.03),pr=(-30,8,0),sp=(-6,8-1.5*b,0),hd=(-2,8,0),g=(-0.17,-0.1+.006*b,0.41),b=(.74,.63,.22),e=(-.5,.8,.35,.6),eR=(.8,-.55,-.1),fpL=(0.21,0.13+.006*b,0.43),ftL=(-70,0,0,0),fistL=(6,10,6,8),eL=(.85,-.45,.1))
     m.freehand['L']=1;m.foot('L',.14,.40,10);m.foot('R',-.22,-.20,-46);return m
 def Death():
     """the blow lands, both knees go one after the other, the sword sinks point first in front to the right and carries him for a breath. then its hilt drops away under him and he falls over it on his face"""

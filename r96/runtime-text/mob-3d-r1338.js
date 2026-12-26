@@ -34,7 +34,7 @@ const sv3=()=>window.__STORYWORLD_MOB_DIM_R1385__?.survival3d?.()===true;// R178
 const inStory=()=>{if(sv3())return true;try{return typeof room==='object'&&!!room&&(room.layer==='STORY'||room.layer==null)&&!room.samongR103&&!room.survivalR600&&ZONES.has(String(room.id));}catch(_){return false;}};
 const active=()=>on&&inStory()||(window.__STORYWORLD_MOB_DIM_R1385__?.active?.('r1338',false)??false)&&inStory();
 const enemyById=id=>{try{return (room?.enemies||[]).find(e=>String(e.id)===id)||null;}catch(_){return null;}};
-const baseName=n=>String(n||'').replace(/\s*·\s*짙은 형상$/,'').replace(/^중간보스\s*·\s*/,'').replace(/\s+(후속 증원|증원|추격대)$/,'').replace(/\s+\d+$/,'').trim();// murder02·03 은 '… 잔향 3' 처럼 번호가 붙는다
+const baseName=n=>String(n||'').replace(/\s*·\s*(?:짙은 형상|분신)$/,'').replace(/^(?:중간보스|출현 둥지)\s*·\s*/,'').replace(/\s+(후속 증원|증원|추격대)$/,'').replace(/\s+\d+$/,'').trim();// murder02·03 은 '… 잔향 3' 처럼 번호가 붙는다
 const kindOfPath=p=>{const s=String(p||'');if(!s||/^r409/.test(s)&&!/:u:/.test(s))return null;for(const id in KINDS)if(KINDS[id].test.test(s))return id;return null;};
 const memo=new Map();// enemyId → kind | ''
 const BY_NAME=new Map(Object.entries(KINDS).map(([id,k])=>[k.name,id]));

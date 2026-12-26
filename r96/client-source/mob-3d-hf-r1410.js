@@ -266,7 +266,7 @@ const NEW3D={
  prideMask:{glb:'assets/mob3d/r2784-ep1a10-white-mask-of-pride.glb',name:'오만의 흰 가면',size:/14-white-mask-of-pride/,eye:12,turn:44},// R2784(R1970 부조 → 입체) ep1a10
  glassWraith2:{glb:'assets/mob3d/r2783-ep1a09-glass-wraith.glb',name:'유리 망령',size:/07-glass-wraith/,eye:12,turn:48},// R2783 입체 · R1971 ep1a09
  circleAngel:{glb:'assets/mob3d/r2783-dist06-summoning-fallen-angel.glb',name:'소환진 타락천사',size:/206-summoning-fallen-angel/,eye:12,turn:28},// R2783 입체 · R1973 dist06
- pillarGargoyle:{glb:'assets/mob3d/r2786-dist05-black-pillar-gargoyle.glb',name:'검은기둥 가고일 수호자',size:/203-black-pillar-gargoyle-b/,eye:12,turn:28,twins:{'202-black-pillar-gargoyle-a':'pillarGargoyleBeast'}},// R2786(R1974 부조 → 입체) dist05
+ pillarGargoyle:{glb:'assets/mob3d/r1974-dist05-black-pillar-gargoyle.glb',name:'검은기둥 가고일 수호자',size:/203-black-pillar-gargoyle-b/,eye:12,card:true,twins:{'202-black-pillar-gargoyle-a':'pillarGargoyleBeast'}},// R1974 dist05
  pillarGargoyleBeast:{glb:'assets/mob3d/r2320-dist05-black-pillar-gargoyle-beast.glb',name:'검은기둥 가고일 수호자 2',size:/202-black-pillar-gargoyle-a/,eye:12,card:true},// R2320 dist05(같은 이름의 네발 원화)
  stabilizer:{glb:'assets/mob3d/r2784-ep1a08-stabilization-enforcer.glb',name:'안정화 집행체',size:/210-stabilization-enforcer/,eye:12,turn:45},// R2784(R1976 부조 → 입체) ep1a08
  fallenGuard:{glb:'assets/mob3d/r2786-ep1a09b-fallen-guard.glb',name:'쓰러진 수호병',size:/211-fallen-sentinel\//,eye:12,turn:28},// R2786(R1983 부조 → 입체) ep1a09b
@@ -433,13 +433,13 @@ const samongOn=()=>inSamong()&&window.__STORYWORLD_MOB3D_MASTER_R1396__?.mode?.(
 // R1326: 7대죄 지역은 늘 3D, 불면귀 마을은 늘 2D(사용자 11-26).
 const active=()=>(window.__STORYWORLD_MOB3D_ZONE_R1326__?.pick?.(on)??on)&&inStory()||(window.__STORYWORLD_MOB_DIM_R1385__?.active?.('r1410',false)??false)&&inStory()||samongOn();
 const enemyById=id=>{try{return (room?.enemies||[]).find(e=>String(e.id)===id)||null;}catch(_){return null;}};
-const fullName=n=>String(n||'').replace(/\s*·\s*짙은 형상$/,'').replace(/^중간보스\s*·\s*/,'중간보스 · ').replace(/\s+(후속 증원|증원|추격대)$/,'').replace(/\s+\d+$/,'').trim(),baseName=n=>fullName(n).replace(/^중간보스 · /,'').trim();// murder02·03 은 '… 잔향 3' 처럼 번호가 붙는다
+const fullName=n=>String(n||'').replace(/\s*·\s*(?:짙은 형상|분신)$/,'').replace(/^출현 둥지\s*·\s*/,'').replace(/^중간보스\s*·\s*/,'중간보스 · ').replace(/\s+(후속 증원|증원|추격대)$/,'').replace(/\s+\d+$/,'').trim(),baseName=n=>fullName(n).replace(/^중간보스 · /,'').trim();// murder02·03 은 '… 잔향 3' 처럼 번호가 붙는다
 const kindOfPath=p=>{const s=String(p||'');if(!s||/^r409/.test(s)&&!/:u:/.test(s))return null;for(const id in KINDS)if(KINDS[id].test.test(s))return id;return null;};
 const memo=new Map();// enemyId → kind | ''
 // 종류를 고른 때의 이름. 정리표(R2291)·R200·R380 은 첫 그리기 뒤에 이름을 바꾸기도 해서, 이름이 달라졌으면 그 몹만 다시 고른다. 이름표는 한 장면에 한 번만 만든다.
 const memoName=new Map();let nameNow=null;
 function stale(id){if(!nameNow){nameNow=new Map();try{for(const e of room?.enemies||[])nameNow.set(String(e.id),e.name);}catch(_){}}if(!nameNow.has(id))return false;/* 쓰러져 방에서 빠진 몹은 그대로 */return memoName.has(id)&&nameNow.get(id)!==memoName.get(id);}
-const exactName=n=>String(n||'').replace(/\s*·\s*짙은 형상$/,'').replace(/^중간보스\s*·\s*/,'').replace(/\s+(후속 증원|증원|추격대)$/,'').trim();
+const exactName=n=>String(n||'').replace(/\s*·\s*(?:짙은 형상|분신)$/,'').replace(/^(?:중간보스|출현 둥지)\s*·\s*/,'').replace(/\s+(후속 증원|증원|추격대)$/,'').trim();
 function enemyKind(id,rows){if(memo.has(id)&&!stale(id))return memo.get(id);const e=enemyById(id);if(!e)return memo.get(id)??null;memoName.set(id,e.name);
  {let q=e.boss?null:NEW_NAME.get(fullName(e.name).replace(/^(중간보스 · .+?)\s+우두머리$/,'$1'))||newKind(baseName(e.name));/* R1983: 중간보스 그림이 따로 있는 이름은 '중간보스 · …' 줄이 먼저 */if(q)q=twinOf(q,e,rows);if(q&&(NEW3D[q]?.samong&&!sv3()?samongOn():window.__STORYWORLD_MOB_DIM_R1385__?.use?.('r1410',q,false)===true)){memo.set(id,q);return q;}}/* R2234: 표의 samong:true 는 사몽 방에서만(무한생존은 다른 몹과 같게) */
  let k=null;for(const c of rows){k=kindOfPath(c.sourcePath);if(k)break;}
