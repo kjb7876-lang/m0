@@ -35414,8 +35414,8 @@
     },
     {
       "path": "assets/r1590/ep1b01-spirit-doctor-pastor.glb",
-      "bytes": 535880,
-      "sha256": "6f79269a25df06086a7274e0f048aaba813fa3c2872b18402a204521af0820da"
+      "bytes": 535836,
+      "sha256": "2c2115d0bbf5fbdc4b09d5ff49d177b7f6eba2aa34c861191e94a1e930e78c83"
     },
     {
       "path": "assets/r1590/ep1b02-boss-sloth-man.glb",
@@ -35714,8 +35714,8 @@
     },
     {
       "path": "assets/r1590/samong-ra-spirit-dogyeom.glb",
-      "bytes": 541028,
-      "sha256": "fdf0e3fe65aba972c0e83ba450d38e0e55f2faababd9e3dc67e8e10c43b5262b"
+      "bytes": 540984,
+      "sha256": "2326d2a0f48f7db7c0f3a2807fd3f5a0e7a4de12ff11899d52b98f77c40868d6"
     },
     {
       "path": "assets/r1590/samong-rc-boss-judge.glb",
@@ -35764,28 +35764,28 @@
     },
     {
       "path": "assets/r1590/samong-s03-spirit-baek-jaein.glb",
-      "bytes": 547352,
-      "sha256": "08e4bfc7dd91cb0dcc83fd728ebaadf0bc20587f916d117939bc734d1b3c3ba1"
+      "bytes": 547304,
+      "sha256": "fdd69edad95872fde620a15487f1995ff1aaa42bdb3dd2298f33275d83d6b4c0"
     },
     {
       "path": "assets/r1590/samong-s03-spirit-baek-taegang.glb",
-      "bytes": 527620,
-      "sha256": "fdb25250eb15c0b9d4a99e9bfd414e79989cdde4aaf295a4d51ff6313edade00"
+      "bytes": 527572,
+      "sha256": "21bc2be311fde297e1c87f26e46418ceea2b3506505fdbf404c868e2e3149fda"
     },
     {
       "path": "assets/r1590/samong-s03-spirit-han-siwoo.glb",
-      "bytes": 550092,
-      "sha256": "9a43239e592ba2d99c34e83b7765aba779446d0ca8e80ca26a84efb2b7d7b3a0"
+      "bytes": 550044,
+      "sha256": "ee3da10f6525a61eecd81611afcce7ddbea3dced8f0209f1fc34a5373816d6e8"
     },
     {
       "path": "assets/r1590/samong-s04-spirit-arin.glb",
-      "bytes": 572920,
-      "sha256": "1627ac0c527d9a8b078d9b069de11da64abce108ca4054e9ddc08782121ce904"
+      "bytes": 572876,
+      "sha256": "2a47c01d86d9f02b19f9b6ec4be65bca21713c17947527b27bba38211d67ead8"
     },
     {
       "path": "assets/r1590/samong-s04-spirit-taegyeong.glb",
-      "bytes": 521644,
-      "sha256": "07a270f9b77b2e3ce5612355ee751bd560d638a4f5aeca2efc048d9ed196f0cb"
+      "bytes": 521604,
+      "sha256": "51212bd8c6db4bb3e09d0f7625eea008af2a28cbb86751de9bd017f26cdff3b0"
     },
     {
       "path": "assets/r1590/samong-s06-boss-command-craft.glb",
@@ -47924,8 +47924,8 @@
     },
     {
       "path": "assets/r2935/sn08/atk_side6.webp",
-      "bytes": 162498,
-      "sha256": "7b053d1a2901f573f2f6e98f40dbc022f79afb1e9d9d0ff248bcfcc8745abfb7"
+      "bytes": 164592,
+      "sha256": "5a62efbb011c6a4523977ea81c5f86c4954f7bfa7e5316bd7d5dbeb688626b4c"
     },
     {
       "path": "assets/r2935/sn08/atk_up6.webp",
@@ -47979,8 +47979,8 @@
     },
     {
       "path": "assets/r2935/sn09/atk_side6.webp",
-      "bytes": 195522,
-      "sha256": "405dfad93cceac546bb202f3402cb081500d409d7ed63caee7d070e63b12614d"
+      "bytes": 197972,
+      "sha256": "d525b1cdf323cef753cfe1abe63d0eaa7b0c82c29f886fe1d90641712559ed35"
     },
     {
       "path": "assets/r2935/sn09/atk_up6.webp",
@@ -48034,8 +48034,8 @@
     },
     {
       "path": "assets/r2935/sn13/atk_side6.webp",
-      "bytes": 176382,
-      "sha256": "10cd512df9b6faefe353e29a00d8a003c6deedbad59679bc37d4813663bbaabf"
+      "bytes": 178274,
+      "sha256": "447c458c5a9b1cc5eab5d64d716f207bf5e81b6fc23e69ca731765e7d892e2da"
     },
     {
       "path": "assets/r2935/sn13/atk_up6.webp",
@@ -48089,8 +48089,8 @@
     },
     {
       "path": "assets/r2935/sn14/atk_side6.webp",
-      "bytes": 191538,
-      "sha256": "5ee523d4a7f949e662bcfd59909194152f0232b20f425d83825ab04793149887"
+      "bytes": 194032,
+      "sha256": "4679892607ce7a9fc8990ba3e8097d8a6adb52a33fa5843ddc3f9164e33a5b4f"
     },
     {
       "path": "assets/r2935/sn14/atk_up6.webp",
@@ -48199,8 +48199,8 @@
     },
     {
       "path": "assets/r2935/sn19/atk_side6.webp",
-      "bytes": 179638,
-      "sha256": "b2469b3cf2cb54fbec775784aee642ee184436d05111b45bb9568f08a097dd95"
+      "bytes": 181536,
+      "sha256": "7544eafe6ef448a16a90d50a6cb36d7a5bf134dc9d09aa587c325ee22ccab62f"
     },
     {
       "path": "assets/r2935/sn19/atk_up6.webp",
@@ -48454,8 +48454,8 @@
     },
     {
       "path": "assets/r2935/ts05/atk_side6.webp",
-      "bytes": 206294,
-      "sha256": "13cb9e8ca65cbbc113b1204336fbe51846f858ce6ff8fb1e134f4bf29e82c8b6"
+      "bytes": 209154,
+      "sha256": "2baf26dad1ed9637d7c9c1e05faa3f5cb869a370df71c9b77e01e3b82f33997a"
     },
     {
       "path": "assets/r2935/ts05/atk_up6.webp",
@@ -48564,8 +48564,8 @@
     },
     {
       "path": "assets/r2935/ts09/atk_side6.webp",
-      "bytes": 165114,
-      "sha256": "fec364f362c482e5e0016198f0f2d3b602a7ed9b0bef66b5148f0dc49bf94df8"
+      "bytes": 167676,
+      "sha256": "cef69ce9a574998f0b1e42e26da3585cb5cf7fe1cfe5da002f999f94fb95cdd6"
     },
     {
       "path": "assets/r2935/ts09/atk_up6.webp",
@@ -99469,8 +99469,8 @@
     },
     {
       "path": "era-cast-r2935.js",
-      "bytes": 15299,
-      "sha256": "52b7c1868aa06943bb3de3a806ebe299fa4de745a46c23b236329ea1890de45a"
+      "bytes": 15318,
+      "sha256": "7fa3a10deb1a7a69f13e1873858881a819c1d9a0030c891e68a1dcd9927cfc8f"
     },
     {
       "path": "era-r191.js",
@@ -102634,7 +102634,7 @@
     }
   ],
   "fileCount": 20526,
-  "totalBytes": 2874771606,
+  "totalBytes": 2874787559,
   "webHTMLSha256": "aea94df051c08a5560d2efa6853727540766b55b76bc4e45d8c9cbc0bf640d88",
   "largest": [
     {

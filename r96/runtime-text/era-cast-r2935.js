@@ -69,7 +69,7 @@ const T=window.__STORYWORLD_MOB_DIR_ART_R1377_DATA__,MAP=new Map(),stats={swappe
 for(const [key,c] of Object.entries(CAST)){if(T&&T.enemies)T.enemies[key]=c.row;for(const [a,b] of Object.entries(c.swap))MAP.set(a,b);}
 /* R2946 악성 사념체(사용자 2026-12-26 "응 사념체애들특히"): 상투·댕기·저고리 차림을 정본의 요즘 사람으로 다시 그렸다. 칸·발 줄·동작이 옛 시트와 같아 R1462·R1463 의 표는 그대로 두고 그림만 바꿔 건넨다.
    서윤 저녁 원피스 / 서문철 금 간 안경 / 지연 블라우스와 식당 앞치마 / 지수 후드 집업.
-   R2947 제미나이 원화판(사용자 2026-12-26 "추천한 열셋만"): 백태강 검은 도복과 휜 칼 / 백재인 검은 도복과 푸른 안개 / 한시우 흰 도복 / 도겸 셔츠와 큰 붓 / 의목사 의사 가운과 청진기 / 아린 물감 묻은 앞치마와 빈 액자 / 태경 정장과 넥타이. 새 3D 인형에서 뽑은 시트라 2D 와 3D 가 같은 사람이다.
+   R2947 제미나이 원화판(사용자 2026-12-26 "추천한 열셋만"): 백태강 검은 도복과 손목의 끊어진 사슬 / 백재인 검은 도복과 푸른 안개 / 한시우 흰 도복 / 도겸 셔츠와 큰 붓 / 의목사 의사 가운과 청진기 / 아린 물감 묻은 앞치마와 빈 액자 / 태경 정장과 넥타이. 새 3D 인형에서 뽑은 시트라 2D 와 3D 가 같은 사람이다.
    은서(TS-12)의 검은 한복은 요즘 장례의 상복이라 그대로 둔다. 고유 스킬 그림(skill_fx8)도 그대로 */
 const SPIRIT=['r1462/sn08','r1462/sn09','r1462/sn13','r1462/sn14','r1462/sn15','r1462/sn19','r1462/sn20','r1463/ts02','r1463/ts05','r1463/ts07','r1463/ts09'];
 for(const d of SPIRIT)for(const f of['idle_side4','walk_side6','walk_up4','walk_down4','atk_side6','atk_up6','atk_down6','hit_side3','death_side6','skill_cast_side8','body'])MAP.set(`assets/${d}/${f}.webp`,`assets/r2935/${d.slice(6)}/${f}.webp`);
