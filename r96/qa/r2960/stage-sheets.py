@@ -79,7 +79,7 @@ def cold():
 def wire():
     """조여 오는 명령선: 붉게 달아오른 가는 줄에 짧은 가시 눈금"""
     im = strip(); d = ImageDraw.Draw(im)
-    for w, col in ((128, (38, 6, 8)), (92, (196, 40, 28)), (56, (255, 134, 84)), (26, (255, 248, 226))): d.line((0, mid, W * 2, mid), fill=col + (255,), width=w)
+    for w, col in ((128, (30, 6, 8)), (92, (122, 26, 22)), (52, (196, 74, 44)), (18, (255, 206, 158))): d.line((0, mid, W * 2, mid), fill=col + (255,), width=w)
     for i in range(24): x = i * W * 2 / 24 + 16; s = 1 if i % 2 else -1; d.polygon([(x - 17, mid + s * 40), (x + 17, mid + s * 40), (x + 26, mid + s * 108)], fill=(40, 8, 8, 255)); d.polygon([(x - 8, mid + s * 42), (x + 9, mid + s * 42), (x + 22, mid + s * 92)], fill=(255, 150, 104, 255))
     return done(im)
 
