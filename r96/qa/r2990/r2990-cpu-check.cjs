@@ -78,4 +78,8 @@ const widest=(L,f)=>{const a=L.map(q=>ang(q,f)).sort((x,y)=>x-y);let w=0,m=0;for
 // 10. 연쇄 터짐은 한꺼번에가 아니라 파도처럼 하나씩
 {let last=NaN;const at=[];for(let i=0;i<C.BURST_QUEUE;i++){last=P.burstAt(5,last);at.push(last);}assert.ok(Math.abs(at[0]-5-C.BURST_WAIT)<1e-9,'첫 터짐은 잠깐 뒤');for(let i=1;i<at.length;i++)assert.ok(at[i]-at[i-1]>=.03&&at[i]-at[i-1]<=.08,'하나씩 '+i);assert.ok(at.at(-1)-5<=2.5,'가득 차도 2.5초 안');
  assert.ok(Math.abs(P.burstAt(99,at.at(-1))-99-C.BURST_WAIT)<1e-9,'한참 뒤엔 바로');assert.ok(Math.abs(P.burstAt(1,1e9)-1-C.BURST_WAIT)<1e-9,'새 판으로 시계가 돌아가도 바로');assert.ok(Number.isFinite(P.burstAt(NaN,NaN)));ok('연쇄 터짐이 하나씩 이어짐');}
+// 11. 총공세는 예전처럼 네 줄기가 아니라 앞에서 본 대열이 무리마다 바뀌며 온다
+{const A={x0:1,y0:1,x1:86,y1:112},focus={x:43,y:56},one=(k,sides)=>P.spots({shape:'all',n:24,focus,A,sides,rnd:mul(k+3),index:k});const four=['E','S','W','N'],got=[0,1,2,3].map(k=>one(k,four).shape);
+ assert.equal(new Set(got).size,4,'네 무리가 모두 다른 대열 '+got);assert.ok(!got.includes('all'));for(let k=0;k<4;k++)for(const sides of [four,['E'],['S','N']]){const r=one(k,sides);assert.equal(r.list.length,24);for(const q of r.list)assert.ok(Number.isFinite(q.x)&&Number.isFinite(q.y)&&q.x>=A.x0&&q.x<=A.x1&&q.y>=A.y0&&q.y<=A.y1);}
+ assert.equal(one(1,[]).list.length,0,'둥지가 모두 부서지면 안 나옴');ok('총공세는 무리마다 대열이 바뀜 '+got);}
 console.log('OK R2990 CPU '+n+'묶음');

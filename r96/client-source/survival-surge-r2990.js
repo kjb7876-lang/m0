@@ -21,7 +21,8 @@ const FORM=Object.freeze({
  tide:Object.freeze({name:'해일',line:'한 면이 통째로 밀려옵니다',size:72,g:26,pace:.95,chest:true}),
  ring:Object.freeze({name:'포위',line:'둘러싸였습니다',size:72,g:28,pace:1}),
  spiral:Object.freeze({name:'소용돌이',line:'사방에서 휘돌며 옵니다',size:72,g:24,pace:1.08}),
- all:Object.freeze({name:'총공세',line:'남은 모두가 옵니다',size:96,g:32,pace:1.05,chest:true})});
+ all:Object.freeze({name:'총공세',line:'모든 대열이 차례로 몰려옵니다',size:96,g:32,pace:1.05,chest:true})});
+const FINALE=Object.freeze(['tide','ring','pincer','spiral']);// 총공세: 앞에서 겪은 대열이 무리마다 바뀌며 온다
 const FIRST=Object.freeze(['herd','pincer','hunt','ring','tide','spiral']);
 const G=(f,d)=>{try{const v=f();return v===undefined?d:v;}catch(_){return d;}},fin=(v,d)=>Number.isFinite(+v)?+v:d,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
 const stats={waves:0,groups:0,mobs:0,leaders:0,chests:0,opened:0,gifts:0,relics:0,fevers:0,bursts:0,burstHits:0,feverKills:0,errors:0};let lastError=null;const fail=e=>{stats.errors++;lastError=String(e?.stack||e).slice(0,400);};
@@ -39,7 +40,7 @@ const groupSize=(n,cap)=>{const c=Math.max(6,fin(cap,30));return Math.max(4,Math
 // 다음 무리가 나올 때인가. since = 앞 무리가 다 나온 뒤 흐른 초, alive = 살아 있는 물결 몹, room = 상한까지 남은 자리, want = 무리 크기
 function ready(o){const s=+o.since,a=+o.alive,r=+o.room,w=+o.want;if(![s,a,r,w].every(Number.isFinite)||r<1||s<C.LULL_MIN)return false;if(s>=C.STUCK)return true;return r>=w*.7&&(a<=w*.3||s>=C.LULL_MAX);}
 // 무리의 자리. hold = 다 모인 뒤 한꺼번에 걷는다. 돌려주는 gap = 포위에서 비어 있는 쪽 이름
-function spots(o){const A=o.A,f=o.focus,sides=(o.sides||[]).filter(s=>s in BEAR),rnd=typeof o.rnd==='function'?o.rnd:Math.random,n=Number.isFinite(+o.n)?clamp(Math.floor(+o.n),0,200):0,idx=Math.abs(Math.floor(fin(o.index,0))),shape=SHAPES.includes(o.shape)?o.shape:'herd';
+function spots(o){const A=o.A,f=o.focus,sides=(o.sides||[]).filter(s=>s in BEAR),rnd=typeof o.rnd==='function'?o.rnd:Math.random,n=Number.isFinite(+o.n)?clamp(Math.floor(+o.n),0,200):0,idx=Math.abs(Math.floor(fin(o.index,0))),shape=o.shape==='all'?FINALE[idx%FINALE.length]:SHAPES.includes(o.shape)?o.shape:'herd';
  const out=[];let gap=null,hold=true;if(!n||!sides.length||!A||!f)return {list:out,gap,hold,side:null,shape};
  const at=(a,r)=>({x:clamp(f.x+Math.cos(a)*r,A.x0+.8,A.x1-.8),y:clamp(f.y+Math.sin(a)*r,A.y0+.8,A.y1-.8)}),R=C.RING_R,j=k=>(rnd()-.5)*k,side=sides[idx%sides.length],b=BEAR[side];
  const column=(s,k,m)=>{const a=BEAR[s],row=Math.floor(k/3),lane=k%3-1,r=R+row*.95+j(.25),w=lane*.95+j(.3);return at(a+Math.atan2(w,r)+m,Math.hypot(r,w));};
@@ -53,7 +54,6 @@ function spots(o){const A=o.A,f=o.focus,sides=(o.sides||[]).filter(s=>s in BEAR)
   else{const g0=BEAR[open]+C.GAP/2,span=TAU-C.GAP;for(let i=0;i<n;i++)out.push(at(g0+span*(n>1?i/(n-1):.5),R+(i%2)*.9+j(.2)));}}
  else if(shape==='spiral'){hold=false;const d=idx%2?-1:1,ph=rnd();for(let i=0;i<n;i++){const u=(((ph+d*(i+.5)/n)%1)+1)%1;out.push(at(sides.length===4?u*TAU:onArc(u),R+j(.3)));}}
  else if(shape==='hunt'){out.push(at(b,R+2.4));for(let i=1;i<n;i++){const a=i/(n-1)*TAU,r=1.7+(i%2)*.9,c0={x:Math.cos(b)*(R+2.4)+Math.cos(a)*r,y:Math.sin(b)*(R+2.4)+Math.sin(a)*r},d=Math.hypot(c0.x,c0.y);out.push(at(Math.atan2(c0.y,c0.x),Math.max(C.MIN_R,d)));}}
- else if(shape==='all'){for(let i=0;i<n;i++)out.push(column(sides[i%sides.length],Math.floor(i/sides.length),0));}
  else{const m=j(.24);for(let i=0;i<n;i++)out.push(column(side,i,m));}
  return {list:out,gap,hold,side,shape};}
 // 보물함 한 개에 든 강화 수. 작은 함이 두 번 이어졌으면 이번엔 큰 함
