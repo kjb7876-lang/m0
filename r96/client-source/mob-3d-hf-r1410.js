@@ -216,7 +216,7 @@ const NEW3D={
  dogWolf:{glb:'assets/mob3d/r2021-ep1b07-dog-and-wolf-hour.glb',name:'개와 늑대의 시간',size:/079-ep1b07-dog-and-wolf-hour/,eye:12,turn:25,px:200},// R2021 ep1b07
  relief119:{glb:'assets/mob3d/r2805-mechanized-prison-knight.glb',name:'기계화 감옥 공명기사',size:/15-mechanized-prison-knight/,eye:12,turn:50},// R2805(팔다리와 무기를 공격 원화에서 따로 떠서 지음)
  relief150:{glb:'assets/mob3d/r2794-kair03-timecore-order-wave-5.glb',name:'시간핵의 명령 파동',size:/107-kair03-timecore-order-wave-5/,eye:12,twins:{'105-kair03-timecore':'relief150a','106-kair03-timecore':'relief150b'},also:['시간핵의 명령 잔류']},// R2794(부조 → 입체) kair03
- relief152:{glb:'assets/mob3d/r2802-hando01-wall-erosion-seal-soldier.glb',name:'성벽 침식 봉인병',size:/108-hando01-wall-erosion-seal-soldier/,eye:12,turn:35},// R2802(다시 지음)
+ relief152:{glb:'assets/mob3d/r2808-hando01-wall-erosion-seal-soldier.glb',name:'성벽 침식 봉인병',size:/108-hando01-wall-erosion-seal-soldier/,eye:12,turn:45},// R2808(팔다리 다시 지음)
  relief153:{glb:'assets/mob3d/r2794-hando01-nightmare-scout.glb',name:'악몽 정찰체',size:/110-hando01-nightmare-scout/,eye:12},// R2794(부조 → 입체) hando01
  relief154:{glb:'assets/mob3d/r2794-hando02-collapse-line-sentry.glb',name:'붕괴선 파수병',size:/112-hando02-collapse-line-sentry/,eye:12},// R2794(부조 → 입체) hando02
  relief155:{glb:'assets/mob3d/r2794-hando02-memory-excision-linker.glb',name:'기억절제 연결자',size:/111-hando02-memory-excision-linker/,eye:12},// R2794(부조 → 입체) hando02
@@ -235,12 +235,12 @@ const NEW3D={
  relief190:{glb:'assets/mob3d/r2804-root-spilled-afterimage.glb',name:'뿌리에서 쏟아진 잔영',size:/02-root-spilled-afterimage/,eye:12,turn:50,samong:true},// R2804(다시 지음)
  relief193:{glb:'assets/mob3d/r2805-patched-rag-golem.glb',name:'기운 누더기 골렘',size:/17-patched-rag-golem/,eye:12,turn:50,samong:true},// R2805(팔다리와 무기를 공격 원화에서 따로 떠서 지음)
  relief199:{glb:'assets/mob3d/r2807-faceless-student.glb',name:'얼굴 없는 학생',size:/21-faceless-student/,eye:12,turn:35,samong:true},// R2807(원화 조각을 둘러 다시 지음)
- relief200:{glb:'assets/mob3d/r2802-chalk-escaped-writing.glb',name:'칠판을 벗어난 글씨',size:/03-chalk-escaped-writing/,eye:12,px:212,turn:35,samong:true},// R2802(다시 지음)
- relief203:{glb:'assets/mob3d/r2802-re-raised-challenger.glb',name:'다시 일으켜 세워진 도전자',size:/18-re-raised-challenger/,eye:12,turn:50,samong:true},// R2802(다시 지음)
+ relief200:{glb:'assets/mob3d/r2808-chalk-escaped-writing.glb',name:'칠판을 벗어난 글씨',size:/03-chalk-escaped-writing/,eye:12,turn:45,px:212,samong:true},// R2808(팔다리 다시 지음)
+ relief203:{glb:'assets/mob3d/r2808-re-raised-challenger.glb',name:'다시 일으켜 세워진 도전자',size:/18-re-raised-challenger/,eye:12,turn:50,samong:true},// R2808(팔다리 다시 지음)
  relief205:{glb:'assets/mob3d/r2805-rule-keeping-mannequin.glb',name:'규칙을 어기지 않는 마네킹',size:/20-rule-keeping-mannequin/,eye:12,turn:50,samong:true},// R2805(팔다리와 무기를 공격 원화에서 따로 떠서 지음)
  relief207:{glb:'assets/mob3d/r2801-applause-stand-afterimage.glb',name:'박수치는 객석의 잔영',size:/25-applause-stand-afterimage/,eye:12,samong:true},// R2801(다시 지음)
  relief208:{glb:'assets/mob3d/r2805-insomnia-faceless-patient.glb',name:'불면병동 무안 환자',size:/24-insomnia-faceless-patient/,eye:12,px:230,turn:35,samong:true},// R2805(팔다리와 무기를 공격 원화에서 따로 떠서 지음)
- relief220:{glb:'assets/mob3d/r2795-alien-invader.glb',name:'외계 침공군',size:/05-alien-invader/,eye:12,samong:true},// R2795(부조 → 입체) u201
+ relief220:{glb:'assets/mob3d/r2808-alien-invader.glb',name:'외계 침공군',size:/05-alien-invader/,eye:12,turn:45,samong:true},// R2808(팔다리 다시 지음)
  relief227:{glb:'assets/mob3d/r2796-bomb-memory-cyber-hound.glb',name:'폭격기억 사이보그 사냥개',size:/20-bomb-memory-cyber-hound/,eye:12,samong:true},// R2796(부조 → 입체) u201
  relief231:{glb:'assets/mob3d/r2807-red-correction-mark.glb',name:'붉은 교정 표시',size:/15-red-correction-mark/,eye:12,px:205,turn:40,samong:true},// R2807(원화 조각을 둘러 다시 지음)
  relief233:{glb:'assets/mob3d/r2244-late-footsteps.glb',name:'정해진 시각에 도착하지 못한 발자국',size:/06-late-footsteps/,eye:12,card:true,samong:true},// R2244 ep1a10
@@ -359,7 +359,7 @@ const NEW3D={
  blindCultist:{glb:'assets/mob3d/r2805-blindfold-cultist.glb',name:'흑장미 눈가린 신도',size:/01-blindfold-cultist/,eye:12,turn:40},// R2805(팔다리와 무기를 공격 원화에서 따로 떠서 지음)
  stitchedHerald:{glb:'assets/mob3d/r2805-stitched-herald.glb',name:'피로 꿰맨 전령',size:/053-dist04-stitched-herald/,eye:12,turn:40},// R2805(팔다리와 무기를 공격 원화에서 따로 떠서 지음)
  drillKnight:{glb:'assets/mob3d/r2805-first-order-drill-knight.glb',name:'최초명령 훈련파동',also:['최초명령 훈련파동 우두머리'],size:/104-kair01-first-order-drill-wave/,eye:12},// R2805(팔다리와 무기를 공격 원화에서 따로 떠서 지음)
- samRopeSparrer:{glb:'assets/mob3d/r2802-samong-black-loop-sparrer.glb',name:'검은 고리의 대련생',size:/19-black-loop-sparrer/,eye:13,turn:50,samong:true},// R2802(다시 지음)
+ samRopeSparrer:{glb:'assets/mob3d/r2808-samong-black-loop-sparrer.glb',name:'검은 고리의 대련생',size:/19-black-loop-sparrer/,eye:13,turn:50,samong:true},// R2808(팔다리 다시 지음)
  samSunPatrol:{glb:'assets/mob3d/r2802-samong-black-sun-patrol.glb',name:'검은 태양의 학교 순찰자',size:/sun-patrol/,eye:14,turn:50,line:0x1f1816,rim:true,samong:true},// R2802(R2790 을 더 돌리고 밝힘) 사몽 S-02
  trialConnector:{glb:'assets/mob3d/r2802-cult06-machine-trial-connector.glb',name:'기계재판 연결자',size:/20-machine-trial-connector/,eye:12,turn:50,px:190},// R2802(다시 지음)
  apronDiner:{glb:'assets/mob3d/r2799-apron-diner.glb',name:'화형식당 앞치마 식객',size:/r200\/shades\/diner-ghoul/,eye:12,px:279,samong:true},// R2799 S-04

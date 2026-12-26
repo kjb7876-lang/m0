@@ -148,9 +148,12 @@ def make(folder,out,jo=.01,cells=(1,1,1),hy=.47,leg=0,ab=(.66,.60),hand=.42,sh=.
             return (m[:,::-1],c[:,::-1]) if 'side' in sh and X.get('flip') else (m,c)
         hull.art=pick
     if ta:
-        import arms;FE,FI=(q.get(folder.split('/')[-1],()) for q in (arms.FRONT,arms.FILL))
+        import arms;FE,FI=(q.get(folder.split('/')[-1],()) for q in (arms.FRONT,arms.FILL));SI=arms.SIDE.get(folder.split('/')[-1],())
         def pick2(fo,sh,i=0):
             m,c=old(fo,sh,i)
+            if SI and 'side' in sh:
+                m=m.copy()
+                for a,b,x,y in SI:m[b:y,a:x]=False
             if FE and 'side' not in sh:   # 뒷그림은 좌우를 뒤집은 자리
                 m=m.copy()
                 for a,b,x,y in FE:m[b:y,slice(a,x) if 'down' in sh else slice(512-x,512-a)]=False

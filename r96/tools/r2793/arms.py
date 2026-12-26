@@ -2,13 +2,28 @@
 표 = 몹 이름: [팔…]. 팔 = s 쪽(R·L), art (시트, 칸), path 어깨→손목(화소), r 반지름(화소), hand (상자, 반두께), sc 크기, el 팔꿈치 자리(0~1), dx 어깨를 바깥으로(m), dy 위로, out 벌어짐, more 손에 쥔 다른 덩이 [(상자, 반두께)…], fl 납작함"""
 from hull import *
 AK=('atk_side6',3)
+SIDE={   # 옆그림에서 지울 자리(앞뒤로 나온 손): 깎은 몸에 손 조각이 남지 않게
+ '108-hando01-wall-erosion-seal-soldier':[(306,290,512,358),(0,392,236,512)],
+ '05-alien-invader':[(308,288,512,404),(0,268,232,440)],
+ '18-re-raised-challenger':[(318,250,512,362),(0,236,222,344)],
+ '03-chalk-escaped-writing':[(318,292,512,408),(0,250,222,412)],
+}
 FRONT={   # 앞그림에서 지울 자리(따로 지은 팔다리가 대신한다): 깎기 전에 뺀다. x0,y0,x1,y1
+ '108-hando01-wall-erosion-seal-soldier':[(0,270,196,396),(314,270,512,396)],
+ '05-alien-invader':[(0,262,190,430),(345,250,512,430)],
+ '18-re-raised-challenger':[(0,236,222,338),(318,236,512,345)],
+ '03-chalk-escaped-writing':[(0,258,214,415),(298,262,512,415)],
  '17-patched-rag-golem':[(292,238,512,512)],
  '01-blindfold-cultist':[(216,392,286,512)],
  '117-murder04-vacancy-mark-remnant':[(0,292,188,512),(322,262,512,512)],
 }
 FILL={'01-blindfold-cultist':[(194,328,222,400),(303,322,340,394)]}   # 앞그림의 손: 모양은 두고 옷 빛깔로 덮는다
 ARMS={
+ '05-alien-invader':[dict(s=q,art=AK,path=[(300,330),(326,346),(352,360),(384,372),(410,381)],r=[20,21,19,17,14],hand=((402,352,492,446),15),el=.45,sc=1.08) for q in 'RL'],
+ '19-black-loop-sparrer':[dict(s=q,art=AK,path=[(272,247),(298,249),(324,250),(352,252),(378,254)],r=[25,25,24,23,20],hand=((366,220,432,290),30),el=.5,sc=1.22) for q in 'RL'],
+ '18-re-raised-challenger':[dict(s=q,art=AK,path=[(314,246),(340,249),(366,249),(392,249),(412,249)],r=[13,14,12,8,7],hand=((404,236,446,266),8),el=.5,sc=1.18) for q in 'RL'],
+ '108-hando01-wall-erosion-seal-soldier':[dict(s=q,art=AK,path=[(322,312),(334,337),(346,358),(368,382),(388,402)],r=[22,22,20,16,13],hand=((378,374,446,449),14),el=.5) for q in 'RL'],
+ '03-chalk-escaped-writing':[dict(s=q,art=AK,path=[(298,277),(322,277),(346,273),(370,269),(393,267)],r=[10,10,9,8,6],hand=((386,243,452,293),7),el=.5,sc=1.1) for q in 'RL'],
  '104-kair01-first-order-drill-wave':[dict(art=AK,path=[(238,232),(256,262),(274,294),(300,336)],r=[23,19,15,13],hand=((282,316,326,364),12),el=.55,at=(205,212),out=.10,sc=1.15,more=[((306,328,416,420),7)])],
  '01-blindfold-cultist':[dict(s=q,art=AK,path=[(284,274),(312,270),(348,267),(388,262),(402,257)],r=[17,18,18,15,7],hand=((396,228,454,276),6),el=.5) for q in 'RL'],
  '117-murder04-vacancy-mark-remnant':[dict(s=q,art=AK,path=[(306,350),(340,364),(380,374),(414,384)],r=[27,29,26,21],hand=((402,358,492,442),17),el=.45,at=((170,285) if q=='R' else (338,285)),out=.12) for q in 'RL'],
@@ -23,6 +38,11 @@ ARMS={
 }
 BAND={'01-blindfold-cultist':dict(uv=[(256,167),(284,167)],r=5.5,c=(270,167),rx=19,rz=20,tint=.55)}   # 머리에 두른 띠
 LEGS={   # 다리 = s 쪽, art, path 엉덩이→무릎→발목, r, foot (신 상자, 반두께). 길이는 몸의 다리에 맞춘다
+ '05-alien-invader':[dict(s=q,art=AK,path=[(262,366),(266,386),(262,408),(270,430),(284,448)],r=[26,24,19,16,15],foot=((262,442,370,488),18)) for q in 'RL'],
+ '19-black-loop-sparrer':[dict(s=q,art=AK,path=[(276,340),(300,358),(319,380),(327,412),(327,448)],r=[24,25,24,22,19],rk=1.18,foot=((302,440,388,489),21)) for q in 'RL'],
+ '18-re-raised-challenger':[dict(s=q,art=AK,path=[(282,364),(302,373),(320,388),(324,420),(322,454)],r=[8,10,12,12,10],rk=1.25,foot=((305,450,384,488),11)) for q in 'RL'],
+ '108-hando01-wall-erosion-seal-soldier':[dict(s=q,art=AK,path=[(306,372),(314,390),(322,412),(320,434),(316,452)],r=[27,27,25,23,22],foot=((291,446,377,489),19)) for q in 'RL'],
+ '03-chalk-escaped-writing':[dict(s=q,art=AK,path=[(240,356),(272,356),(301,362),(306,408),(314,452)],r=[13,13,11,9,8],rk=1.35,foot=((299,450,392,489),12)) for q in 'RL'],
  '01-blindfold-cultist':[dict(s=q,art=AK,path=[(272,366),(300,378),(324,392),(342,426),(354,456)],r=[24,22,20,17,15],foot=((337,452,406,488),13)) for q in 'RL'],
  '053-dist04-stitched-herald':[dict(s=q,art=AK,path=[(250,330),(282,346),(309,364),(300,412),(290,456)],r=[21,20,18,14,11],foot=((264,452,337,488),11)) for q in 'RL'],
  '20-rule-keeping-mannequin':[dict(s=q,art=('atk_side6',3),path=[(244,302),(252,335),(262,368),(269,412),(275,452)],r=[18,15,12,12,10],foot=((257,456,319,492),12)) for q in 'RL'],
@@ -31,6 +51,7 @@ LEGS={   # 다리 = s 쪽, art, path 엉덩이→무릎→발목, r, foot (신 �
  '17-patched-rag-golem':[dict(s=q,art=('atk_side6',3),path=[(256,356),(276,378),(294,400),(290,430),(288,462)],r=[36,35,34,33,32],foot=((249,454,348,489),26)) for q in 'RL'],
  '13-wall-clockhand-wreck':[dict(s=q,art=('atk_side6',3),path=[(280,366),(302,386),(320,402),(315,430),(308,452)],r=[34,34,34,33,34],foot=((266,434,388,484),28),stiff=1) for q in 'RL'],
 }
+PLATE={'03-chalk-escaped-writing':dict(box=(188,164,344,226),T=7,z=.165,s=1.04)}   # 앞그림의 얼굴 판: 부푼 머리 앞에 납작하게 단다
 def legs(a,name,folder,art,R,H):
     o=[]
     for q in LEGS.get(name,()):
@@ -55,6 +76,8 @@ def build(a,name,folder,art,R,H):
         th=nz((p[-1]-p[-2])[None])[0];u=V(th[0],-th[1],0);v=V(-u[1],u[0],0);f=nz((V(0,0,1)-d*d[2])[None])[0];M=np.outer(d,u)+np.outer(f,v)+np.outer(np.cross(d,f),V(0,0,1))
         for b,T in ([q['hand']] if 'hand' in q else [])+q.get('more',[]):a.slab(A,b,T,'fore'+n,W_,M=M*q.get('sc',1.),R=T*1.1,step=2.,tri=700,piv=tuple(p[-1]))
         o.append('a'+n)
+    if name in PLATE:
+        q=PLATE[name];A=art(folder,'walk_down4',a.cell);b=q['box'];a.slab(A,b,q['T'],'head',V(((b[0]+b[2])/2-a.cf)/KG,(488-(b[1]+b[3])/2)/KG-a.g0,R.J['head'][2]+q['z']),M=np.eye(3)*q.get('s',1.),R=q['T']*1.2,step=2.,tri=700)
     if name in BAND:
         q=BAND[name];A=art(folder,'walk_down4',a.cell);x,y=(q['c'][0]-a.cf)/KG,q['c'][1]+a.g0*KG;t=np.linspace(-np.pi,np.pi,13);z=(R.J['head'][2]+R.T['head'][2])/2+q.get('z',0.);a.rod((A[0],A[1]*q['tint']),q['uv'],[q['r']]*2,[(x+np.sin(v)*q['rx']/KG,y,z+np.cos(v)*q['rz']/KG) for v in t],[q['r']]*13,'head',n=26,m=8,flat=.4,side=(0,0,1.),w=200,h=24)
     return o

@@ -6318,6 +6318,31 @@
       "sha256": "5bbb5ed224748cd795b8c48d7bc9549e8755679f59e7d6d897a6c6e95eaae12d"
     },
     {
+      "path": "assets/mob3d/r2808-alien-invader.glb",
+      "bytes": 375360,
+      "sha256": "ca703fd681ecd86051302a7c7c264035caf27e0bd67453cf667a26783c5688b6"
+    },
+    {
+      "path": "assets/mob3d/r2808-chalk-escaped-writing.glb",
+      "bytes": 354872,
+      "sha256": "9c53c6caceccacbfa10787b6a8e7d4ddacab63875df4fe3899fbdadfb0a185d9"
+    },
+    {
+      "path": "assets/mob3d/r2808-hando01-wall-erosion-seal-soldier.glb",
+      "bytes": 333624,
+      "sha256": "bef88f33a15a84bd68600d75c802239103b2221dea3de47ef30ff7e36ef55b24"
+    },
+    {
+      "path": "assets/mob3d/r2808-re-raised-challenger.glb",
+      "bytes": 359212,
+      "sha256": "82f862947e1b3eaa40614414f6db72993f9a0187b2d560d4b0080790576459b0"
+    },
+    {
+      "path": "assets/mob3d/r2808-samong-black-loop-sparrer.glb",
+      "bytes": 399888,
+      "sha256": "7eb07a6230ba892d7e895ec123c713ffe951ce9d80bb369095f5944b6149f836"
+    },
+    {
       "path": "assets/murder/hotel_clerk.png",
       "bytes": 379123,
       "sha256": "e2d0f504bef1ddddbd61e9dcaf1c5b9705fd41eb2dd393e0ed23e61d096532fb"
@@ -101194,8 +101219,8 @@
     },
     {
       "path": "mob-3d-hf-r1410.js",
-      "bytes": 123789,
-      "sha256": "64c37024cbe432e5f26ad4c2b9fb5d1d38b3826e1bc46636280e00295c4051fe"
+      "bytes": 123838,
+      "sha256": "4504c9755923c4f1140a4d53cb4595faae17853c694a7d2a658f7fff17a3e446"
     },
     {
       "path": "mob-3d-hq-r1339.js",
@@ -103343,8 +103368,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 20668,
-  "totalBytes": 2925608606,
+  "fileCount": 20673,
+  "totalBytes": 2927431611,
   "webHTMLSha256": "3f1f5a7f3e2254a9179db82bda74e5427efb8cf2928087843dc9d1dbe1c17c2b",
   "largest": [
     {
