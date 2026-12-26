@@ -19,6 +19,7 @@ function step(p){const now=clock(),r=G(()=>room,null);if(who!==p||where!==r){who
  const most=weak()?3:clamp(POOL-(full(p)?0:CUT[tier(p)]),3,POOL),heat=clamp(+R101()?.heat?.()||0,0,1.3);
  if(A.length<most&&random()<dt*(.9+2.2*heat)*most/5){const front=random()<.5,side=random()<.5?-1:1;stats.shown++;
   A.push({x:p.x,z:p.y,front,right:side*(front?.52+.52*random():.20+.82*random()),near:front?.28+.30*random():-.34-.40*random(),y:1.60+.65*random(),v:.85+.3*random(),ph:random()*TAU,rot:(random()-.5)*.9,row:random()<.5?0:1,cell:random()*FRAMES,life:0,rest:0});}}
+const wide=q=>q.front?.85:1;/* 앞으로 지는 꽃잎은 조금 작게: 붉은 활과 겹칠 때 활의 일부로 읽히지 않게(심사 권고) */
 const look=(q,deep)=>{const t=q.life-q.rest,s=q.ph+t*2.6;return{i:floor(q.cell+t*SPIN*q.v)%FRAMES,right:q.right+.13*sin(s),turn:q.rot+.35*sin(s+1.2),a:.95*min(1,q.life/RISE)*(1-q.rest/REST)*(.7+.3*deep)};};
 // ── 3D 영웅 ──
 const VS='attribute vec2 aU;attribute float aA;varying vec2 vU;varying float vA;void main(){vU=aU;vA=aA;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}';
@@ -32,7 +33,7 @@ let M=null;function build(r,im){const T=r.T,g=new T.BufferGeometry(),ix=[],add=(
  const m=new T.Mesh(g,new T.ShaderMaterial({transparent:true,depthTest:true,depthWrite:false,side:T.DoubleSide,vertexShader:VS,fragmentShader:FS,uniforms:{tS:{value:t}}}));m.name='r2583-ember-petal';m.frustumCulled=false;m.renderOrder=ORDER;m.layers.mask=1<<Q.LAYER;m.visible=false;m.userData.r1055Skip=m.userData.r451=true;m.matrixAutoUpdate=false;return m;}
 const CORNER=[[-1,1,0,0],[1,1,1,0],[1,-1,1,1],[-1,-1,0,1]],E=.5/CELL;
 function draw(r,scene,deep,ground){const g=M.geometry,P=g.attributes.position,U=g.attributes.aU,O=g.attributes.aA,e=r.camera.matrixWorld.elements,l=hypot(e[8],e[10])||1,nx=e[8]/l,nz=e[10]/l;let n=0;
- for(const q of A){const k=look(q,deep),h=SIZE/2,c=cos(k.turn)*h,s=sin(k.turn)*h,x=q.x+e[0]*k.right+nx*q.near,y=ground+max(FLOOR,q.y),z=q.z+e[2]*k.right+nz*q.near;
+ for(const q of A){const k=look(q,deep),h=SIZE*wide(q)/2,c=cos(k.turn)*h,s=sin(k.turn)*h,x=q.x+e[0]*k.right+nx*q.near,y=ground+max(FLOOR,q.y),z=q.z+e[2]*k.right+nz*q.near;
   CORNER.forEach((v,i)=>{const a=v[0]*c-v[1]*s,b=v[0]*s+v[1]*c;P.setXYZ(n*4+i,x+e[0]*a+e[4]*b,y+e[1]*a+e[5]*b,z+e[2]*a+e[6]*b);U.setXY(n*4+i,(k.i+(v[2]?1-E:E))/FRAMES,(q.row+(v[3]?1-E:E))/2);O.setX(n*4+i,k.a);});n++;}
  P.needsUpdate=U.needsUpdate=O.needsUpdate=true;g.setDrawRange(0,n*6);if(M.parent!==scene)scene.add(M);M.visible=n>0;M.updateMatrixWorld(true);}
 function clear(){A.length=0;if(M)M.visible=false;}
@@ -40,7 +41,7 @@ const solid=()=>{const a=actor();return a&&a.id===HERO?a:null;};
 Q.each(scene=>{try{const r=host(),a=solid(),p=G(()=>player,null),deep=a&&r?depthOf(p):0,im=deep>0?picture():null;if(!im){if(M)M.visible=false;if(a)A.length=0;return;}if(!M)M=build(r,im);step(p);draw(r,scene,deep,a.g.position.y);}catch(e){fail(e);}});
 // ── 2D 영웅 ── 몸을 덮는 막이 아니라 작은 물건이므로 '몸 위 겹침' 옅게 하기(R1369)를 받지 않는다
 const OWNER=Object.freeze({id:'r2583:petal',kind:'projectile',groundAligned:false,r2583:true});
-function paint(img,front,deep){if(!A.some(q=>q.front===front))return;const H=actorHeight(),m=H/TALL,S=SIZE*m,go=()=>{for(const q of A){if(q.front!==front)continue;const k=look(q,deep),d=q.near*SQRT1_2,g=project(q.x+d,q.z+d);ctx.save();ctx.translate(g.x+k.right*m,g.y-max(FLOOR,q.y)*m);ctx.rotate(-k.turn);ctx.globalCompositeOperation='source-over';ctx.globalAlpha*=k.a;ctx.drawImage(img,k.i*CELL,q.row*CELL,CELL,CELL,-S/2,-S/2,S,S);ctx.restore();}};
+function paint(img,front,deep){if(!A.some(q=>q.front===front))return;const H=actorHeight(),m=H/TALL,S=SIZE*m,go=()=>{for(const q of A){if(q.front!==front)continue;const k=look(q,deep),d=q.near*SQRT1_2,g=project(q.x+d,q.z+d);ctx.save();ctx.translate(g.x+k.right*m,g.y-max(FLOOR,q.y)*m);ctx.rotate(-k.turn);ctx.globalCompositeOperation='source-over';ctx.globalAlpha*=k.a;ctx.drawImage(img,k.i*CELL,q.row*CELL,CELL,CELL,-S*wide(q)/2,-S*wide(q)/2,S*wide(q),S*wide(q));ctx.restore();}};
  if(typeof ctx.scope==='function')ctx.scope(OWNER,go);else go();}
 // 한 장면에 영웅 그리기가 여러 번 불리면(분신) 첫 번째만 진짜 영웅이다(R1202 와 같은 까닭). 같은 장면이면 쌓인 그리기 명령이 앞서 다 그린 뒤보다 줄지 않는다
 const count=()=>Array.isArray(ctx.commands)?ctx.commands.length:-1;let seenT=NaN,seenC=null,from=0,till=0;const again=()=>time===seenT&&ctx.commands===seenC&&till>from&&count()>=till;

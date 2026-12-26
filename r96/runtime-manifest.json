@@ -35880,7 +35880,7 @@
     {
       "path": "assets/r1600/hunter-motion.bin",
       "bytes": 190852,
-      "sha256": "6fadaee841b9e9999905e1ab5ba61346553cb37ce175da263d27d13216192b54"
+      "sha256": "d2f88511128556ff55ffb5c45d5dfd5577ea2c102a56619211f6fb34c1cd98af"
     },
     {
       "path": "assets/r1600/lauren-3d.glb",
@@ -46299,8 +46299,13 @@
     },
     {
       "path": "assets/r2583/ember-petal.webp",
-      "bytes": 23160,
-      "sha256": "9a87ea370fcdbc939ad2f75143113e0adfc0463b7df5b7c92db1ff3d6c5c2490"
+      "bytes": 25348,
+      "sha256": "db94168938e6f388a507e3fe79921d0cf9b6e4eee29731eb4c3b54bc79c0f85a"
+    },
+    {
+      "path": "assets/r2586/blood-ink.webp",
+      "bytes": 47704,
+      "sha256": "67261be4de1f22e3dfcea04324429a957de23ef46ad1ea11e378d8160acc1b1e"
     },
     {
       "path": "assets/r2700/b_blade.webp",
@@ -97819,8 +97824,8 @@
     },
     {
       "path": "decode-ahead-r1714.js",
-      "bytes": 33140,
-      "sha256": "012b4c7b042a1d704fd153b4017e7615148e683b56242cf01ddf2e72ddbab3f5"
+      "bytes": 33175,
+      "sha256": "4fcfb85778b2b4bebed82be006a8b9cdbeef2557b081adddb46ec5459e824a29"
     },
     {
       "path": "delivery/additional-audio13-20261005/processed/sfx-candidate/Resonance_energy_gai__2-1791000424116-211cce07.ogg",
@@ -98533,6 +98538,11 @@
       "sha256": "d168323765342d1320cf963164763eac2a2a071364616272e30462148752455b"
     },
     {
+      "path": "hero-hurt-r2586.js",
+      "bytes": 5083,
+      "sha256": "e7d1ef34bffad07d9dd33f523b10d2fbef862502f15f95e9c18adfc08fb94da9"
+    },
+    {
       "path": "hero-idle-hit-r710.js",
       "bytes": 3966,
       "sha256": "fc624139df7d38a447501471c4ed21eff3663619e8567457525570c3e1bdd04b"
@@ -98564,8 +98574,8 @@
     },
     {
       "path": "hero-petal-r2583.js",
-      "bytes": 8038,
-      "sha256": "fcd3fc56e85fed3a8ee3cf0d20bc070d5c464abe2a2f08abbaf7c0c78b956e50"
+      "bytes": 8228,
+      "sha256": "0e9618b1463049869d948eb5aad108ad449eaaf0e241102af8771a3cb5235975"
     },
     {
       "path": "hero-polish-3d-r1320.js",
@@ -98639,8 +98649,8 @@
     },
     {
       "path": "hero-visibility-r350.js",
-      "bytes": 19088,
-      "sha256": "cc2a43662ae52b990b26a0502deb165720cd2f924690a55355291805a51b3e4f"
+      "bytes": 19324,
+      "sha256": "8eb0618809855c9be3d5679a100c01d1028dfca210db0df5b2ef6dd6b36e960d"
     },
     {
       "path": "hero-walk-3d-r1310.js",
@@ -98919,8 +98929,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 6622734,
-      "sha256": "47c97cc502217284a801b902ab0a35fca7d6d3f54f6af2bfe23d67579d017dc8"
+      "bytes": 6622779,
+      "sha256": "c40ddca89e2437c4ff9a7b2da20a0855dfe2eb51c848f24f5c1071d6feceb14a"
     },
     {
       "path": "ink-chars-r1090.js",
@@ -101338,9 +101348,9 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 20267,
-  "totalBytes": 2844746815,
-  "webHTMLSha256": "47c97cc502217284a801b902ab0a35fca7d6d3f54f6af2bfe23d67579d017dc8",
+  "fileCount": 20269,
+  "totalBytes": 2844802296,
+  "webHTMLSha256": "c40ddca89e2437c4ff9a7b2da20a0855dfe2eb51c848f24f5c1071d6feceb14a",
   "largest": [
     {
       "path": "index.html",

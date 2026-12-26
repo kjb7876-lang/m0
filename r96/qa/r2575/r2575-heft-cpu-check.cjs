@@ -1,6 +1,7 @@
 // R2575 출발·멈춤·뒤돌기의 무게: 갑자기 멈추면 앞발로 버티며 몸이 뒤로 젖혀지고, 떠날 때는 앞으로 쏟아지고, 뒤돌 때는 낮게 버티며 새 쪽으로 눕는다.
 // 견줄 값은 고치기 전 코드로 적어 둔다: SRC=<예전 client-source> R2575_KEEP=1 node …  →  before.json
 //  기억사수 줄은 R2900 에서 달리는 자세를 새로 짜며 같은 예전 코드(R2575 앞)에 새 동작 파일을 넣어 다시 적었다. 서기·이어 치기·기술·맞기·쓰러짐 값은 그대로다.
+//  헌터 줄은 R2587 에서 쉬는 자세와 달리는 자세의 활 든 팔을 고치며 같은 방법으로(예전 코드에 새 동작 파일) 다시 적었다. 서기·이어 치기·기술·맞기·쓰러짐 값은 그대로다.
 const fs=require('fs'),path=require('path'),S=require('../r1610/sim.cjs'),{hypot,abs,min,max,atan2,PI,sin,cos,round}=Math,D=180/PI,F=path.join(__dirname,'before.json'),KEEP=process.env.R2575_KEEP;
 const NAME={slayer:'슬레이어',seoha:'윤서하',neon:'네온',michaela:'미카엘라',lauren:'라우렌',hunter:'헌터',persona:'페르소나',ego:'EGO',gunner:'기억사수'},IDS=Object.keys(NAME);
 let n=0,bad=0;const ok=(c,t,v)=>{n++;if(!c)bad++;console.log((c?'PASS ':'FAIL ')+t+(v===undefined?'':' '+JSON.stringify(v)));};
