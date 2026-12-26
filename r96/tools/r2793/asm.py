@@ -155,7 +155,28 @@ def shoes(fo,o):
         rows=[(0,{}),(.12,{'s0':(-5,4,3),'s1':(-6,4,3),'cap':(-9,6,5)})]+[(t,{'s0':(0,0,0),'s1':(0,0,0),**D(u,c_)}) for t,u,c_ in ((.36,.42,.18),(.52,.66,.40),(.70,.88,.72),(.86,1.,1.),(.96,.99,.95),(1.10,1.02,1.01),(1.6,1.02,1.01))]
         return [('Idle',idle,IT,True),('Walk',walk,WT,True),('Attack',atk,1.,False),('Hit',hit,.44,False),('Death',e.keyed(rows),1.6,False)]
     return a,R,cl
-SPEC={'119-murder04-concealed-record-link':(book,'r1395/119-murder04-concealed-record-link',dict(GAIN=.9,CON=1.1,SAT=1.1,CR=.5)),'154-kair08-time-gatekeeper-27':(gate,'r1395/154-kair08-time-gatekeeper-27',dict(GAIN=.95,CON=1.1,SAT=1.2,CR=.5)),'06-late-footsteps':(shoes,'r1394/06-late-footsteps',dict(GAIN=.72,CON=1.1,SAT=1.,CR=.6,floor=0.))}
+def yoke(fo,o):
+    """멍에에 사슬 셋으로 매달린 등롱"""
+    F,S,B=art(fo,'walk_down4',0),art(fo,'idle_side4',0),art(fo,'walk_up4',0);a=Asm();R=Rig();c=V(0,(488-196)/KG,0);R.add('root',V(0,0,0),V(0,.1,0));R.add('hips',c,c+V(0,.1,0),'root');R.add('ln',c-V(0,.08,0),V(0,.6,0),'hips');R.add('l2',V(0,(488-292)/KG,0),V(0,.3,0),'ln')
+    for A,b,bk,M,T in ((F,(104,146,408,239),(104,146,408,239),np.eye(3),19),):a.slab(A,b,T,'hips',V(0,(488-196)/KG,0),back=(B,bk),M=M,R=15,tri=4200,piv=((b[0]+b[2])/2,196))
+    b=(197,286,316,449);a.slab(F,b,63,'l2',V(0,(488-368)/KG,0),back=(B,b),R=54,tri=3600,piv=(256.5,368))
+    ch=[(V(s*82/KG,0,0),V(s*42/KG,0,.0)) for s in (1,-1)]+[(V(0,0,0),V(0,0,0))]
+    for k,(p,q) in enumerate(ch):
+        p=p+V(0,(488-(228 if k<2 else 226))/KG,0);q=q+V(0,(488-(326 if k<2 else 302))/KG,0);d=nz((q-p)[None])[0];L=np.linalg.norm(q-p);n=5 if k<2 else 4;u=nz(np.cross(d,V(.3,.1,.9))[None])[0];w=np.cross(d,u)
+        for i in range(n):
+            m=p+d*L*(i+.5)/n;x=u if i%2 else w;h=L/n*.72;t=np.linspace(0,2*np.pi,9);a.rod(F,[(249,238),(249,262)],[4,4],[tuple(V(v[0],488-v[1]*KG,v[2])) for v in (m+d*h*np.cos(j)+x*.040*np.sin(j) for j in t)],[3.6]*9,'hips',n=13,m=6,w=60,h=12)
+            f=(i+.5)/n;a.W[-len(a.P[-1]):]=[{'hips':1-f,'ln':f}]*len(a.P[-1])
+    def cl(e):
+        IT=3.2;WT=1.3
+        idle=lambda t:(lambda p:e.mkd({'hips.t':(.012*S_(p,.2),.035*S_(p),0),'hips':(2*S_(p,.1),6*S_(p,.3),2.5*S_(p,.2)),'ln':(5*S_(p,.35),0,5*S_(p,.1)),'l2':(4*S_(p,.45),10*S_(p,.4),4*S_(p,.2))}))(t/IT)
+        walk=lambda t:(lambda p:e.mkd({'hips.t':(.02*S_(p,.2),.04*S_(2*p),0),'hips':(12+4*S_(p,.2),6*S_(p),5*S_(p,.1)),'ln':(-3+13*S_(p,.4),0,9*S_(p,.25)),'l2':(8*S_(p,.55),8*S_(p,.2),7*S_(p,.4))}))(t/WT)
+        A=lambda z,y,x,l,m,w=0.:{'hips.t':(0,y,z),'hips':(x,w,0),'ln':(l,0,0),'l2':(m,0,0)}
+        K=[(.12,A(-.03,.02,-4,6,4)),(.34,A(-.18,.08,-20,30,18,-12)),(.42,A(-.20,.09,-23,34,22,-14)),(.50,A(.26,-.02,15,-44,-26,8)),(.58,A(.27,-.03,17,-48,-30,10)),(.76,A(.08,0,4,14,12))];atk=e.keyed([(0,{})]+K+[(1.,z0(K))])
+        K=[(.06,{'hips.t':(.02,.02,-.10),'hips':(-14,9,7),'ln':(18,0,8),'l2':(12,0,6)}),(.17,{'hips.t':(.01,0,-.06),'hips':(-6,4,3),'ln':(-12,0,-6),'l2':(-9,0,-4)})];hit=e.keyed([(0,{})]+K+[(.44,z0(K))])
+        D=lambda y,x,z_,l,m,up=0.:{'hips.t':(.03,y,-.10*abs(y)),'hips':(x,16*abs(y),z_),'ln':(l,0,12*abs(y)),'l2':(m,0,0),'l2.t':(0,up,0)}
+        return [('Idle',idle,IT,True),('Walk',walk,WT,True),('Attack',atk,1.,False),('Hit',hit,.44,False),('Death',e.keyed([(0,{}),(.12,D(.04,-9,6,14,8)),(.36,D(-.30,-6,-7,-26,-14)),(.58,D(-.72,8,-10,-42,-34,.05)),(.80,D(-1.12,13,-14,-58,-40,.08)),(.92,D(-1.07,10,-12,-54,-42,.08)),(1.08,D(-1.14,14,-15,-60,-40,.08)),(1.6,D(-1.14,14,-15,-60,-41,.08))]),1.6,False)]
+    return a,R,cl
+SPEC={'172-kair10-time-gatekeeper-42':(yoke,'r1395/172-kair10-time-gatekeeper-42',dict(GAIN=1.2,CON=1.0,SAT=1.2,CR=.15)),'119-murder04-concealed-record-link':(book,'r1395/119-murder04-concealed-record-link',dict(GAIN=.9,CON=1.1,SAT=1.1,CR=.5)),'154-kair08-time-gatekeeper-27':(gate,'r1395/154-kair08-time-gatekeeper-27',dict(GAIN=.95,CON=1.1,SAT=1.2,CR=.5)),'06-late-footsteps':(shoes,'r1394/06-late-footsteps',dict(GAIN=.72,CON=1.1,SAT=1.,CR=.6,floor=0.))}
 def make(name,out,**o):
     T0=time.time();f,fo,K=SPEC[name];K={**dict(SAT=1.2,CON=1.1,GAIN=.9,CR=.5,floor=0.),**K,**o};a,R,cl=f(fo,K);P,N,F=np.vstack(a.P),nz(np.vstack(a.N)),np.vstack(a.F);im,uv=a.pack()
     class M:parts=[{'P':P[:,None],'UV':uv,'W':[[w] for w in a.W],'tag':'body'}]

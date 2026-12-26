@@ -6,7 +6,7 @@ const {world,run,read,ROOT,CS,RT}=require('../mob3d/lib.cjs').tools;
 let n=0;const ok=(v,m)=>{n++;assert.ok(v,m);},eq=(a,b,m)=>{n++;assert.strictEqual(a,b,m);};
 const GATES='01 02 03 04 05 06 08 09 10 11 12 13 14 15 16 17 18 25 34 36 37 38 39 41 44 46'.split(' ');
 // 부조 인형으로 바꿨다가 입체로 되돌리는 열셋(영웅과 겹치면 옅어지고 옆에서 판자로 보였다)
-const OLD3D=['19','22','23','43','45'],CARD=['28','30','31'];/* R2800: 새 몸이 8.37 을 못 넘은 수문장은 앞 판 그대로 */
+const OLD3D=['22','43'],CARD=[];/* R2801: 나머지 여섯은 새 몸으로 바뀜 */
 const BACK={19:'kair07',21:'kair07',22:'kair07',23:'kair07',26:'kair08',28:'kair08',30:'kair08',31:'kair09',32:'kair09',40:'kair10',43:'kair02',45:'kair02',48:'kair02'};GATES.push(...Object.keys(BACK).filter(g=>!CARD.includes(g)));
 const C=Math.PI/4,src=read(CS+'mob-3d-hf-r1410.js');
 (async()=>{
@@ -33,7 +33,7 @@ const C=Math.PI/4,src=read(CS+'mob-3d-hf-r1410.js');
  // 고르는 규칙은 그대로: 버튼이 꺼져 있으면(2D) 여전히 2D
  const on=await run({mode:'on',room:{id:'kair04',enemies:[]}},{name:'시간수문장 01'},'assets/x/01.webp'),off=await run({mode:'off',room:{id:'kair04',enemies:[]}},{name:'시간수문장 01'},'assets/x/01.webp');
  eq(on.kind,'timeGate01','3D 로 켜면 새 옆모습의 수문장');eq(off.neu,0,'2D 로 두면 3D 를 받지 않음');
- for(const g in BACK)for(const nm of ['시간수문장 '+g,'시간수문장 '+g+' · 짙은 형상']){const q=await run({mode:'on',room:{id:BACK[g],enemies:[]}},{name:nm},'assets/x/01.webp');eq(q.kind,(OLD3D.includes(g)?'timeGate':'gate')+g,nm+' 은 심사를 통과한 모델(R2800: 옛 입체·새 몸·부조 인형)');eq(q.neu,1,nm+' 모델 하나만 받음');eq(A.isCard(q.kind),CARD.includes(g),nm+' 부조 인형 여부');}
+ for(const g in BACK)for(const nm of ['시간수문장 '+g,'시간수문장 '+g+' · 짙은 형상']){const q=await run({mode:'on',room:{id:BACK[g],enemies:[]}},{name:nm},'assets/x/01.webp');eq(q.kind,(OLD3D.includes(g)?'timeGate':'gate')+g,nm+' 은 심사를 통과한 모델(옛 입체·새 몸)');eq(q.neu,1,nm+' 모델 하나만 받음');eq(A.isCard(q.kind),CARD.includes(g),nm+' 부조 인형 여부');}
  // 판정은 그대로(20·24 는 R2793 에서 입체 몸으로 바뀜)
  for(const g of ['20','24'])eq((await run({mode:'on',room:{id:'kair07',enemies:[]}},{name:'시간수문장 '+g},'assets/x/01.webp')).kind,'gate'+g,'그대로 '+g);
  // 다른 몹은 그대로
