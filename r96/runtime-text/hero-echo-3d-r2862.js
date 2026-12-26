@@ -97,9 +97,13 @@ function stand(s,b,P,e,yaw,k){q1.setFromAxisAngle(v1.set(0,1,0),yaw);s.C.compose
 
 // ── 한 장면 ──
 let want=null,serial=0,hooked=false;
-const source=S=>S&&S.g?.visible?S:null;
-function take(list,S){if(!hooked&&SHADE()?.kit){hooked=true;SHADE().kit.each(scene=>{try{step(scene);}catch(e){fail(e);if(B)for(const s of B.slots)hide(s);}});}
- want=null;serial++;if(!on||!Array.isArray(list))return;const r=G(()=>window.__STORYWORLD_PHASE1__.controller.state.three,null),s=source(S);if(!r?.T||!s||stats.errors>=20||!ready(r,s))return;const L=pick(list,{ink:s.id==='hwando',trail:true});want={...L,serial};}
+// 조종 영웅의 3D 몸(R1302 가 화면에 세워 둔 것). 숨겨졌으면 2D 로 그리는 장면이다
+const NAME=/^r1305-(.+)-3d-shared$/;let held=null;
+function source(r){if(!held||held.g.parent!==r.scene||!held.g.visible){held=null;for(const g of r.scene.children){const m=g.visible&&NAME.exec(g.name);if(m){held={g,id:m[1]};break;}}}return held;}
+function take(list){if(!hooked&&SHADE()?.kit){hooked=true;SHADE().kit.each(scene=>{try{step(scene);}catch(e){fail(e);if(B)for(const s of B.slots)hide(s);}});}
+ want=null;serial++;if(!on||!Array.isArray(list))return;const r=G(()=>window.__STORYWORLD_PHASE1__.controller.state.three,null),s=r?.T&&r.scene?source(r):null;if(!s||stats.errors>=20||!ready(r,s))return;const L=pick(list,{ink:s.id==='hwando',trail:true});want={...L,serial};}
+// 그리기 바로 앞: 다른 덧씌우기(몸 고르기 R1302, 앞뒤 정하기 R1689 …)는 인스턴스의 render 를 감싸고, 여기는 맨 안쪽(원형)이라 그들이 2D 분신까지 다 읽은 뒤에 불린다
+{const C=G(()=>window.StoryPhase1.CommandScene.prototype,null);if(C&&typeof C.render==='function'){const base=C.render,w=function(list){if(this===G(()=>window.__STORYWORLD_PHASE1__.controller.state.three.commands,null))try{take(list);}catch(e){fail(e);}return base.apply(this,arguments);};for(const k of Object.keys(base))w[k]=base[k];C.render=w;}}
 let did=-1;
 function step(scene){if(did===serial)return;did=serial;const b=B;if(!b)return;if(!want||!b.g.visible){for(const s of b.slots)hide(s);return;}
  const t0=performance.now(),now=clock(),p=G(()=>player,null);T??=b.T;m1??=new T.Matrix4();m2??=new T.Matrix4();q1??=new T.Quaternion();v1??=new T.Vector3();v2??=new T.Vector3();b.scene=scene;
