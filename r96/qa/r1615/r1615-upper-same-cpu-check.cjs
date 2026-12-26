@@ -4,6 +4,7 @@
 //  12-26 R2575: 떠나고 멈출 때의 무게를 넣어 달리다 멈추기 줄거리(아홉 영웅의 "달리기" 칸)만 새 값으로 다시 적음. 베기·기술 칸은 그대로
 //  12-26 R2571: 다시 짠 동작 일곱 칸(슬레이어 W, 윤서하 베기, 네온 Q·W, 미카엘라 베기, 헌터 Q, 기억사수 E)만 새 값으로 다시 적음. 나머지 칸은 그대로
 //  12-26 R2900: 아래로 달릴 때 두 다리가 보이도록 총을 옆으로 눕혀, 기억사수의 "달리기" 칸(왼손 6.3cm)만 새 값으로 다시 적음. 한도 1.5cm 와 나머지 칸은 그대로
+//  12-26 R2587: 활이 가슴을 뚫지 않게 활 든 팔을 앞으로 내밀어, 헌터의 "달리기" 칸만 새 값으로 다시 적음(가장 큰 차이 10.4cm). 한도 1.5cm 와 나머지 칸은 그대로
 const fs=require('fs'),path=require('path'),S=require('../r1610/sim.cjs'),{play}=S,{max,hypot}=Math,KO={slayer:'슬레이어',seoha:'윤서하',neon:'네온',michaela:'미카엘라',lauren:'라우렌',hunter:'헌터',persona:'페르소나',ego:'EGO',gunner:'기억사수'},NAMES=['골반','가슴','머리','왼 팔뚝','오른 팔뚝','왼손','오른손'],F=path.join(__dirname,'upper-was.json'),keep=process.env.R1615_KEEP?{}:JSON.parse(fs.readFileSync(F,'utf8'));let n=0,fail=0;const ok=(c,s,d)=>{n++;if(!c)fail++;console.log((c?'PASS ':'FAIL ')+s+' '+JSON.stringify(d));};
 for(const id of Object.keys(KO)){const m=S.load(id),cd=S.interval(id),L=S.lead(id),sk=['Q','W','E','R','F'].filter(s=>m.clips[s]);let c=100;const sc=[['베기',[...Array(m.strokes)].map((_,q)=>[.5+q*cd,{attack:{id:++c,lead:L,cd}}]),m.strokes*cd+1.6],...sk.map(s=>[s,[[.5,{skill:{id:++c,name:s}}]],m.clips[s].T+1.2]),['달리기',[[.4,{moving:true,vel:[0,1],yaw:0}],[1.4,{moving:false}]],2.4]],got={};
  for(const [k,ev,T] of sc)got[k]=play(id,m,ev,T,60).filter((_,i)=>i%18===12).map(r=>[...r.p.slice(0,21)].map(v=>Math.round(v*1000)));

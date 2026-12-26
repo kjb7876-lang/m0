@@ -25,7 +25,7 @@ for v in rows:
   expected[v["path"]]=v["sha256"]
  if v["path"] == "hero-face-r1550.js" or v["path"] in ("hwando-body-r1580.js","hwando-motion-r1581.js","hero-feet-r1582.js","hwando-body-r1583.js","hwando-acts-r1585.js","hwando-tower-r1586.js","assets/r1313/hwando-r1583.glb") or v["path"].startswith(("assets/r1550/","assets/r1583/")):
   expected[v["path"]]=v["sha256"]
- if v["path"] in ("hero-rig-r1600.js","hero-look-r1600.js","hero-motion-r1600.js","hero-tower-r1600.js","hero-shade-r1617.js","hero-blink-r2573.js","hwando-ink-band-r2576.js","michaela-wand-ink-r2577.js","hero-foot-r2581.js") or v["path"].startswith("assets/r1600/"):
+ if v["path"] in ("hero-rig-r1600.js","hero-look-r1600.js","hero-motion-r1600.js","hero-tower-r1600.js","hero-shade-r1617.js","hero-blink-r2573.js","hwando-ink-band-r2576.js","michaela-wand-ink-r2577.js","hero-foot-r2581.js","hero-petal-r2583.js", "hero-hurt-r2586.js") or v["path"].startswith("assets/r1600/"):
   expected[v["path"]]=v["sha256"]
  if v["path"] == "combat-pace-r2360.js":
   expected[v["path"]]=v["sha256"]
