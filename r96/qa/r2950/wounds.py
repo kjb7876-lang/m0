@@ -27,18 +27,18 @@ def taper(S,reach,k=1.3):
 # ── 살: 얇은 틈에서 먹피가 채찍처럼 휘어 나가고, 끝이 방울로 끊긴다 ──
 BLOOD=[(0,'#1a0407'),(.35,'#5e0a10'),(.68,'#b01a1f'),(.9,'#e2553f'),(1,'#ffd9c0')]
 def flesh(i):
-    u=(i+.55)/N; x,y=grid(W,W); C=Cell(W,W); R=np.random.default_rng(2950); g=ease(u); X,Y=axes(x,y); fade=1-smooth(.5,.95,u); L=.74*(.4+.6*g)
-    n=noise(31,Y*.4,X*.3,6)-.5; prof=np.clip(1-(Y/L)**2,0,1); wide=.04*g*(1-.75*smooth(.25,.9,u)); bend=.16*Y*Y
+    u=(i+.55)/N; x,y=grid(W,W); C=Cell(W,W); R=np.random.default_rng(2950); g=ease(u); X,Y=axes(x,y); fade=1-smooth(.5,.95,u); L=.66*(.4+.6*g)
+    n=noise(31,Y*.4,X*.3,6)-.5; prof=np.clip(1-(Y/L)**2,0,1); wide=.029*g*(1-.75*smooth(.25,.9,u)); bend=.16*Y*Y
     lip=(prof>.01)*(wide*2.1*prof**.8+.004)-.004-np.abs(X+n*.06-bend); C.over(ramp(np.clip(.35+n*.6+lip*3,0,1),BLOOD),smooth(-.004,.02,lip)*fade)
-    core=wide*prof-np.abs(X+n*.06-bend); C.over(ramp(np.clip(.62-smooth(.03,.22,u)*.6+n*.2,0,1),BLOOD),smooth(-.002,.015,core)*fade)
+    core=wide*prof-np.abs(X+n*.06-bend); C.over(ramp(np.clip(.48-smooth(.03,.2,u)*.46+n*.2,0,1),BLOOD),smooth(-.002,.015,core)*fade)
     # 휘어지는 채찍 세 가닥: 앞머리가 먼저 나가고 꼬리가 끊긴다
     for k in range(4):
         a0=[-.62,-.12,.34,.8][k]+R.normal(0,.05); cv=[.95,-.7,.8,-.9][k]; l=[.86,1.02,.94,.7][k]; s0=[-.42,-.1,.18,.4][k]; head=min(1,u/.34)**.6; tail=smooth(.16,.85,u); P=[]
         for t in np.linspace(tail*.95,head,15):
             a=a0+cv*(t-.45)*.9; P.append((s0*.35+np.cos(a)*l*t*.92,s0*(1-t*.3)+np.sin(a)*l*t*.8+.34*u*u*t+.05*np.sin(t*9+k*2+u*3)))
         if head-tail<.06: continue
-        d,s=ribbon(x,y,P,.022,[.075,.1,.085,.065][k]*(1-.5*smooth(.4,1,u))); d=d+(noise(40+k,s*.5,d*.06,5)-.5)*(.3+1.1*smooth(.2,.7,u)); gl=smooth(.35,.8,d)*(1-smooth(.25,.7,u))
-        C.over(ramp(np.clip(.14+.42*np.clip(d,0,1)+.36*gl,0,1),BLOOD),smooth(0,.22,d)*(1-smooth(.62,.98,u)))
+        d,s=ribbon(x,y,P,.018,[.058,.078,.066,.05][k]*(1-.5*smooth(.4,1,u))); d=d+(noise(40+k,s*.5,d*.06,5)-.5)*(.3+1.1*smooth(.2,.7,u)); gl=smooth(.35,.8,d)*(1-smooth(.25,.7,u))
+        C.over(ramp(np.clip(.09+.38*np.clip(d,0,1)+.32*gl,0,1),BLOOD),smooth(0,.22,d)*(1-smooth(.62,.98,u)))
     for j in range(20):
         px,py,a,k=fly(R,u,.95,.5,1.06,.36); s=R.uniform(.016,.05)
         if k>=1: continue
