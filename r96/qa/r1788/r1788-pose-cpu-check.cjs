@@ -16,7 +16,7 @@ const seen=(F,by)=>F.shown.filter(s=>s.by===by),poses=L=>[...new Set(L.map(s=>s.
 // 몸을 부르는 네 길. call 은 조종 영웅의 시계가 켜진 그 순간에 부른다
 const WAYS={
  r720:{name:'배치 영웅',make:()=>field('gunner',[],{files:['r720']}).foe(50,48),call:F=>F.place('slayer','hwando','seoha','neon'),want:4},
- r949:{name:'윤서하가 부른 영웅',make:()=>{const F=field('seoha',[],{camp:false,files:['r949']}).foe(50,52);F.E.qaTrio(['slayer','hwando','neon']);F.E.qaForce('heroes');return F;},call:F=>F.C.hitEnemy(F.C.room.enemies[0],1,{kind:'basic',sourceHero:'seoha'}),want:3},
+ r949:{name:'윤서하가 부른 영웅',make:()=>{const F=field('seoha',[],{camp:false,files:['r949']}).foe(50,52);F.E.qaTrio(['slayer','hwando','neon']);F.E.qaForce('heroes');return F;},call:F=>F.C.hitEnemy(F.C.room.enemies[0],1,{kind:'basic',sourceHero:'seoha'}),want:1/* R2740: 한 번에 한 명 */},
  r952:{name:'헌터의 사냥 분대',make:()=>{const F=field('hunter',[],{camp:false,files:['r952']}).foe(50,52);return F;},call:F=>{F.S.force('squad');F.me.attackCD=0;F.C.basicAttack();},want:2},
  r1157:{name:'EGO 가 부른 영웅',make:()=>{const F=field('ego',[],{camp:false,files:['r1157']}).foe(50,52);F.Q.qaRandom(()=>0);/* 늘 같은 영웅을 부른다 */return F;},call:F=>F.Q.qaSummon(),want:1}};
 

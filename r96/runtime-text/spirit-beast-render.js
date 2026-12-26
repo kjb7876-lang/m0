@@ -26,6 +26,8 @@
   const BLINK_FADE = .36;
   const motionQuery = window.matchMedia?.('(prefers-reduced-motion: reduce)');
   let cutin = null;
+  // R2860: the 3D bodies. Every call answers false until that beast's model is ready, and the sheet is drawn as before.
+  const beast3d = () => window.__STORYWORLD_BEAST3D_R2860__;
 
   function ready(id) {
     return sheets.get(id)?.ready === true;
@@ -39,6 +41,7 @@
 
   function preload(id) {
     if (!Object.hasOwn(looks, id)) return Promise.resolve(false);
+    try { beast3d()?.preload(id); } catch (_) { /* the sheet still works */ }
     const cached = sheets.get(id);
     if (cached && !needsPreload(id)) {
       sheets.delete(id);
@@ -153,6 +156,8 @@
       const k = i / (near ? 2 : 3), life = clamp(1 - (age - k * .1) / (BLINK_FADE - .12), 0, 1);
       if (life <= 0) continue;
       const x = from.x + (to.x - from.x) * k, y = from.y + (to.y - from.y) * k - rise * (1 - k) - (cast.lift || 0) * unit * Math.sqrt(3) / 2 * k - body;
+      if (beast3d()?.echo(cast, i, { size, unit, lift: (b.lift || 0) * (1 - k) + (cast.lift || 0) * k, x: b.x + (b.tx - b.x) * k, y: b.y + (b.ty - b.y) * k,
+        dx: to.x === from.x ? undefined : b.tx - b.x, dy: to.x === from.x ? undefined : b.ty - b.y, flip: back, k, opacity: (near ? .3 : .42) * life })) continue;
       stamp(sheet, cast.serial + ':echo' + i, tower, b.x + (b.tx - b.x) * k, b.y + (b.ty - b.y) * k, x, y, size, back, 2, 0, (near ? .3 : .42) * life, plain ? 1 : 1 + .16 * (1 - life));
     }
     if (age < .2 && cast.phase === 'companion') {
@@ -280,6 +285,7 @@
     // The echoes a blink leaves behind go under the arriving body.
     if (!impact && cast.blink) paintBlink(cast, sheet, size, flip, unit, tower, reduced || lite);
     if (size <= 0 || (!tower && (cx < -size || cx > W + size || cy < -size || cy > H + size))) return;
+    if (!impact && beast3d()?.body(cast, { size, unit, lift: cast.lift || 0, opacity, flip, reduced })) return;
     const art = () => ctx.drawImage(sheet.image, frame * 256, 256, 256, 256, cx - size / 2, cy - size / 2, size, size);
     const drawSprite = holes ? () => {
       ctx.save();
@@ -351,6 +357,7 @@
   }
 
   function draw() {
+    beast3d()?.begin();
     const list = window.SpiritBeastPassive?.visuals();
     if (!list?.length || modal || loading || !started) {
       if (cutin?.el.hasAttribute('data-on')) cutin.el.removeAttribute('data-on');

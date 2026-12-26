@@ -104,8 +104,9 @@ A.add(Object.assign({zone:'cult03',D:17,
   // 회로 벽
   dark(k.root,Lp([[CX-26,GR+3],[CX-26,40],[CX+140,40],[CX+140,GR+3]],true),'#0d070a',1.4);const cir=[];for(let i=0;i<7;i++){const y=64+i*32;cir.push(el('path',{d:`M${CX-26} ${y}l28 0l10 ${i%2?10:-10}l40 0l8 ${i%2?-8:8}l60 0`,fill:'none',stroke:ROSE,'stroke-width':1.3},k.root));dark(k.root,ell(CX+12+(i%3)*30,y+(i%2?10:-10),3,3),'#1a0d13',.7);}
   const cg=k.glowAt(CX+30,170,170,ROSE);
-  const ex=[[PX,{robe:'long',robeFill:'#4a4f5c',legs:'#262a33',hat:HATS.doctor,seed:5}],[PX+44,{robe:'long',robeFill:'#5c4a52',legs:'#2f2228',hat:HATS.nurse,seed:8}]].map(([x,o])=>actor(k.root,o,x,GR+2,-1,S,STAND));
+  const ex=[[PX,{robe:'long',robeFill:'#4a4f5c',legs:'#262a33',hat:HATS.doctor,seed:5}],[PX+44,{robe:'long',robeFill:'#e4e2db',legs:'#17181d',hat:HATS.patient,seed:8}/* R2945 백이온: 흰 가운과 진홍 스톨, 흰 목깃 */]].map(([x,o])=>actor(k.root,o,x,GR+2,-1,S,STAND));
   const ns=[];ex.forEach((a,i)=>{for(let j=0;j<4;j++)ns.push(nerve(k.root,[a.w.x+9,GR-66+j*5],[a.w.x+70+j*10,GR-110-j*16+i*20],[CX-26,70+j*40+i*20],1.5));});const run=riders(k.root,ns,2,'#f0c4d0',1.3);
+  const stole=ex[1].fig.nearProp;el('path',{d:'M42.4 43L46.8 43L49 82L47.4 110L42.6 110L44.6 82Z',fill:'#8f1f2a',stroke:'#caa35a','stroke-width':.7},stole);el('path',{d:'M38.4 39.6L45.4 39.2L45.8 42L38.2 42.4Z',fill:'#f4f0e8',stroke:'#17181d','stroke-width':.5},stole);
   const eyes=ex.map(a=>el('circle',{r:1.5,fill:'#0a0508',stroke:'#f4f0e8','stroke-width':.6},k.root));
   const hero=actor(k.root,HWANDO,PX-58-SP*2.6,GR+2,1,S,STAND);
   return(t,dt)=>{cam(t);dip(t);op(cg,.35+.12*Math.sin(t*2.6));cir.forEach((n,i)=>op(n,.5+.5*Math.sin(t*2.6-i*.6)**2));run(t,.28,1);

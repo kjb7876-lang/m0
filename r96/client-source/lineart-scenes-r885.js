@@ -185,7 +185,13 @@ A.add(Object.assign({zone:'murder03',D:17,
   for(let i=0;i<9;i++){const a=Math.PI+.25+i*.3,x=CX+Math.cos(a)*(RX+6),y=CY+Math.sin(a)*(RY+2),h=R(22,48);sh(RG,Lp([[x-9,y],[x-9,y-h],[x+9,y-h],[x+9,y]],true),.7);if(i%2)el('rect',{x:f(x-4),y:f(y-h+6),width:4,height:5,fill:AMB,opacity:.7},RG);}
   const cars=[0,1,2,3,4].map(i=>({n:el('circle',{r:2.2,fill:'#fff1c4'},RG),g:k.glowAt(0,0,14,'#fff1c4'),ph:i/5}));const zb=[0,1,2,3,4].map(i=>sh(RG,'',.4));
   // 파란불 집행체
-  const EXE=grp(k.root);dark(EXE,`M${EX-20} ${CY+RY+40}L${EX-15} ${CY-36}Q${EX-15} ${CY-50} ${EX} ${CY-50}Q${EX+15} ${CY-50} ${EX+15} ${CY-36}L${EX+20} ${CY+RY+40}Z`,'#0b0d11',1.3);dark(EXE,Lp([[EX-13,CY-92],[EX+13,CY-92],[EX+13,CY-48],[EX-13,CY-48]],true),'#0b0d11',1.3);el('circle',{cx:EX,cy:CY-80,r:6,fill:'#141a22',stroke:INK,'stroke-width':.6},EXE);const lamp=el('circle',{cx:EX,cy:CY-61,r:6.5,fill:GRN},EXE),lg=k.glowAt(EX,CY-61,60,GRN);
+  // R2943: 신호등 머리의 검은 기둥 → 파란 우비를 뒤집어쓴 사람. 등에 꺾인 가드레일을 지고 손에 보행자 신호등을 들었다
+  const COAT='#1c3a6e',EXE=grp(k.root),BY=CY+RY+38,rail=grp(EXE);for(const o of [0,9])ink(rail,`M${EX-6} ${CY-62+o}Q${EX+26} ${CY-80+o} ${EX+40} ${CY-44+o}Q${EX+46} ${CY-26+o} ${EX+34} ${CY-6+o}`,1.5);for(const [x,y] of [[12,-71],[30,-64],[42,-40],[41,-18]])ink(rail,`M${EX+x} ${CY+y-3}l-2 15`,1.1);
+  dark(EXE,`M${EX-9} ${BY}l0 -14l8 0l0 14ZM${EX+3} ${BY}l0 -14l8 0l0 14Z`,'#0d1014',1);
+  dark(EXE,`M${EX-13} ${CY-40}Q${EX-22} ${CY-34} ${EX-21} ${CY-8}L${EX-27} ${BY-16}l7 6l4 -7l7 9l6 -8l7 8l5 -9l7 7l5 -8l4 5L${EX+20} ${CY-8}Q${EX+21} ${CY-34} ${EX+13} ${CY-40}Z`,COAT,1.3);ink(EXE,`M${EX-1} ${CY-34}L${EX-3} ${BY-18}M${EX-14} ${CY-4}L${EX-17} ${BY-20}M${EX+12} ${CY-2}L${EX+15} ${BY-20}`,.55,{opacity:.6});
+  const hood=dark(EXE,`M${EX-14} ${CY-36}Q${EX-18} ${CY-66} ${EX-2} ${CY-70}Q${EX+16} ${CY-68} ${EX+14} ${CY-36}Q${EX} ${CY-28} ${EX-14} ${CY-36}Z`,COAT,1.3);dark(EXE,ell(EX-4,CY-49,7.6,10),'#04060a',.8);for(const x of [-7,-1])el('circle',{cx:EX+x,cy:CY-50,r:1.1,fill:GRN},EXE);
+  dark(EXE,`M${EX-15} ${CY-32}Q${EX-26} ${CY-14} ${EX-25} ${CY+10}l8 2Q${EX-13} ${CY-8} ${EX-7} ${CY-22}Z`,COAT,1.1);
+  const signal=grp(EXE),SX=EX-22,SY=CY+30;dark(signal,`M${SX-9} ${SY-16}h18v33h-18Z`,'#0b0d11',1.2);dark(signal,`M${SX-6} ${SY-13}h12v11h-12Z`,'#3a1216',.6);const lamp=el('rect',{x:SX-6,y:SY+2,width:12,height:12,fill:GRN},signal),lg=k.glowAt(SX,SY+8,60,GRN);
   const cards=[0,1,2,3].map(i=>{const g=grp(EXE);sh(g,'M-13 -8L13 -8L13 8L-13 8Z',.8);lines(g,-9,0,18,1,R,INK,7,1.4);return g;});
   const hero=actor(k.root,HWANDO,300,GR+2,1,S,STAND);
   return(t,dt)=>{cam(t);dip(t);const a=t<5.8;vis(RF,true);vis(DN,a);vis(RG,!a);rain(t,0,.5);
