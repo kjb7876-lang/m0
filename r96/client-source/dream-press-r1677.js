@@ -13,7 +13,7 @@
 if(typeof window==='undefined'||window.__STORYWORLD_DREAM_PRESS_R1677__)return;
 const REV='R1677-dream-press-1',KEY='storyworld.r1677.dream',D=window.__STORYWORLD_DREAM_SCORE_R1677__;
 let prefs={on:true};try{const v=JSON.parse(localStorage.getItem(KEY)||'null');if(typeof v?.on==='boolean')prefs.on=v.on;}catch(_){}
-const stats={waves:0,placed:0,kept:0,casts:0,errors:0};let lastError=null;const fail=e=>{stats.errors++;lastError=String(e?.stack||e?.message||e).slice(0,300);};
+const stats={waves:0,placed:0,aside:0,kept:0,casts:0,errors:0};let lastError=null;const fail=e=>{stats.errors++;lastError=String(e?.stack||e?.message||e).slice(0,300);};
 const fin=Number.isFinite,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),hyp=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),TAU=Math.PI*2,G=(f,d)=>{try{const v=f();return v===undefined?d:v;}catch(_){return d;}};
 
 // ── 모양(순수) ── a: 영웅에게서 앞으로 몇 칸, b: 옆으로 몇 칸. r0: 가장 앞줄까지의 거리
@@ -65,6 +65,11 @@ function pace(beat,s={}){const t=fin(s.t)?s.t:0,i=fin(s.i)?s.i:0,cyc=(T,off,lo)=
   case'hush':return s.still?.65:1.2;}
  return 1;}
 
+/* 자리를 정한 뒤 몹이 나올 때까지 앞 무리가 걸어와 그 자리에 서 있을 수 있다. 서는 순간 이미 선 몹(standing)과 겹치면 가장 가까운 빈자리로 비켜 선다(R1698). kept 는 아직 안 온 이웃의 자리. 빈자리가 없으면 그대로 */
+function aside(p,o){const gap=(l,x,y,d)=>l.every(e=>(e.x-x)**2+(e.y-y)**2>=d*d-1e-6);if(gap(o.standing,p.x,p.y,o.apart))return p;const h=o.hero,d0=Math.hypot(p.x-h.x,p.y-h.y),lo=Math.min(o.lo,d0),hi=Math.max(o.hi,d0),f0=Math.atan2(p.y-h.y,p.x-h.x);
+ for(let R=.4;R<=5.2;R+=.3){const m=Math.max(8,Math.round(R*8));for(let i=0;i<m;i++){const f=f0+(i%2?-1:1)*Math.ceil(i/2)/m*Math.PI*2,x=p.x+Math.cos(f)*R,y=p.y+Math.sin(f)*R,d=Math.hypot(x-h.x,y-h.y);if(d>=lo&&d<=hi&&gap(o.standing,x,y,o.apart)&&gap(o.kept,x,y,.85)&&o.free(x,y))return{x,y};}}
+ return p;}
+
 // ── 게임 쪽 ──
 const T=()=>typeof time==='number'&&fin(time)?time:0,here=()=>typeof room!=='undefined'&&room?room:null,hero=()=>typeof player!=='undefined'&&player&&fin(player.x+player.y)?player:null;
 const solo=()=>{const m=G(()=>window.__STORYWORLD_COOP_SIM_R62__?.mode?.(),null);return !m||m==='off';};
@@ -86,7 +91,7 @@ const wayOf=(r,h)=>{const e=r.exploration?.samongR103?.exit;return e&&fin(e.x+e.
 const FIT=[[1,1.15],[.8,1.15],[.55,1.15],[1.25,1.15],[.3,1.15],[.72,.85],[.4,.85],[.15,.85]];/* 폭과 이웃 사이: 벌려 세우는 것을 먼저, 좁은 길에서만 붙인다 */
 const TURNS=[0,.45,-.45,.9,-.9,1.57,-1.57,Math.PI];
 /* 이미 서 있는 몹(방금 나와 아직 자리를 못 받은 것은 뺀다). 그 위에 겹쳐 세우면 두 무리가 한 덩어리로 보인다 */
-const APART=1.2;function crowd(st){const l=st.r.enemies.filter(e=>alive(e)&&(st.by.has(e)||!st.fresh?.has(e))&&fin(e.x+e.y));return(x,y)=>l.some(e=>{const a=e.x-x,b=e.y-y;return a*a+b*b<APART*APART;});}
+const APART=1.2,standing=st=>st.r.enemies.filter(e=>alive(e)&&(st.by.has(e)||!st.fresh?.has(e))&&fin(e.x+e.y));function crowd(st){const l=standing(st);return(x,y)=>l.some(e=>{const a=e.x-x,b=e.y-y;return a*a+b*b<APART*APART;});}
 /* 무리 하나의 자리를 정한다. 벽에 막히면 옆으로 돌려 보고, 폭을 줄여 본다. 그래도 없으면 null(예전 그 자리) */
 function layout(st,h,n){const r=st.r,near=st.mode==='H',r0=near?6.5:8.5,lo=near?6:8,hi=near?12:14.5,rel=wave(st.z.form,n,{k:st.k,r0,gap:st.z.opt.gap}),t=T(),base=axis(st.z.from,st.k,{way:wayOf(r,h),move:st.move,t,step:st.z.opt.step||60}),near_=crowd(st);let best=null;
  for(const turn of TURNS){const f=base+turn,ux=Math.cos(f),uy=Math.sin(f),spots=[],used=[];let score=-Math.abs(turn)*1.2;
@@ -102,7 +107,7 @@ function lanes(st,n){const top=st.r.samongR103.r162Top;if(!st.cells&&Array.isArr
 function open(st,h){const want=st.mode==='H'?11:size(st.mode,progressOf(st.r),st.z.opt),n=st.limit>0?Math.min(want,st.limit):want,lane=st.mode==='D'||st.mode==='G',L=(lane?lanes(st,n):layout(st,h,n))||{spots:[],ux:1,uy:0,lane};
  st.g={k:st.k,n,count:0,spots:L.spots,ux:L.ux,uy:L.uy,lane:!!L.lane,form:st.z.form==='mix'?MIX[st.k%MIX.length]:st.z.form,bornAt:T(),readyAt:T()+.9};st.k++;st.limit=0;stats.waves++;}
 const shut=st=>{if(st.g){st.g.readyAt=Math.min(st.g.readyAt,T()+.3);if(st.primed&&!st.g.lane){const way=st.primed;st.primed=false;st.spell=begun({kind:'hold',way,met:true,at:st.g.readyAt,x:0,y:0,set:new Set([...st.by].filter(([e,m])=>m.g===st.g&&alive(e)).map(([e])=>e))});}}st.g=null;};
-function join(st,e,h){if(!st.g)open(st,h);const g=st.g,i=g.count++,p=g.spots[i];if(p){e.x=e.homeX=p.x;e.y=e.homeY=p.y;e.nav=[];e.stuck=0;stats.placed++;}else stats.kept++;
+function join(st,e,h){if(!st.g)open(st,h);const g=st.g,i=g.count++,q0=g.spots[i],at=q0||{x:e.x,y:e.y},near=st.mode==='H',q=aside(at,{hero:h,lo:g.lane?0:near?6:8,hi:g.lane?99:near?12:14.5,apart:APART,standing:standing(st),kept:g.spots.slice(i+1).filter(Boolean),free:(x,y)=>free(x,y,st.r)&&sees(at,{x,y},st.r)&&(!g.lane||(st.cells||[]).some(c=>Math.abs(c.x-x)<.75&&Math.abs(c.y-y)<.75))}),p=q===at?q0:g.lane&&q0?{...q0,x:q.x,y:q.y}:{x:q.x,y:q.y,a:(q.x-h.x)*g.ux+(q.y-h.y)*g.uy,b:(q.y-h.y)*g.ux-(q.x-h.x)*g.uy};if(q!==at)stats.aside++;if(p){e.x=e.homeX=p.x;e.y=e.homeY=p.y;e.nav=[];e.stuck=0;stats.placed++;}else stats.kept++;
  g.readyAt=T()+.9;st.by.set(e,{g,i,a:p?p.a:0,b:p?p.b:0,at:-9,o:null});if(!g.lane)look(e,h);if(g.count<g.n)return 0;shut(st);return g.n;}
 /* 새로 나온 몹을 무리에 넣고, 무리가 덜 찼으면 다음 묶음을 바로, 다 찼으면 그만큼 쉬었다가 부른다(평균 빠르기는 그대로) */
 function gather(st){const r=st.r,h=hero(),x=r.samongR103,t=T();if(!h)return;const fresh=[];let done=0;for(let i=r.enemies.length-1;i>=0;i--){const e=r.enemies[i];if(st.seen.has(e))break;st.seen.add(e);if(swarmed(e))fresh.push(e);}st.fresh=new Set(fresh);
@@ -145,6 +150,6 @@ if(typeof document==='undefined'||document.readyState==='complete')install();els
 function set(v){prefs.on=(v&&typeof v==='object'?v.on:v)!==false;try{localStorage.setItem(KEY,JSON.stringify(prefs));}catch(_){}if(!prefs.on&&cur){states.delete(cur.r);cur=null;}return{...prefs};}
 try{window.__STORYWORLD_STORY_TONE_R1671__?.addToggle?.('dreamR1677','꿈마다 다른 무리의 모양(사몽)',()=>prefs.on,v=>set({on:v}));}catch(e){fail(e);}
 window.__STORYWORLD_DREAM_PRESS_R1677__=Object.freeze({revision:REV,KEY,set,cast,owns:r=>prefs.on&&!!scoreOf(r),ready:()=>!!cur&&cur.r===here(),segment:r=>prefs.on&&scoreOf(r)?segment({progress:progressOf(r),portal:!!r.samongR103.portal}):null,
- pure:Object.freeze({wave,axis,size,period,refill,pace,segment,rateOf}),
+ pure:Object.freeze({aside,wave,axis,size,period,refill,pace,segment,rateOf}),
  inspect:()=>{const st=cur;return{revision:REV,on:prefs.on,installed,zone:st?.id||null,mode:st?.mode??null,form:st?.z.form||null,from:st?.z.from||null,beat:st?.z.beat||null,progress:st?progressOf(st.r):null,segment:st?segment({progress:progressOf(st.r),portal:!!st.r.samongR103.portal}):null,waves:st?.k||0,group:st?.g?{n:st.g.n,count:st.g.count}:null,waiting:!!st?.primed,spell:st?.spell?{kind:st.spell.kind,way:st.spell.way||null,count:st.spell.set.size}:null,stats:{...stats},lastError};}});
 })();
