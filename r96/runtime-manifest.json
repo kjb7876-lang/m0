@@ -46934,8 +46934,8 @@
     },
     {
       "path": "assets/r2740/hunter-lod.bin",
-      "bytes": 48040,
-      "sha256": "65a2cfee66778fce61efe2f8de4ec477c958e62e05d5e599b6a2c21b35cfca70"
+      "bytes": 48044,
+      "sha256": "f47f0daf1f06f7b15d818659391ec479395235b53caf85ca7161c42b3e50b103"
     },
     {
       "path": "assets/r2740/hwando-lod.bin",
@@ -46964,13 +46964,13 @@
     },
     {
       "path": "assets/r2740/seoha-lod.bin",
-      "bytes": 40524,
-      "sha256": "fb569b67f8ece333fb20d2db60690f105b1cb22ed1a76675f60743a35de4b93f"
+      "bytes": 40168,
+      "sha256": "9574467d6708a32d3408bd92906f384314b9dbe4d18d14e8a31a5db6fbe2ca0e"
     },
     {
       "path": "assets/r2740/slayer-lod.bin",
-      "bytes": 58500,
-      "sha256": "4ce5a059b2771386768703f646c0db61e80f282eda4daf8fe017933392871371"
+      "bytes": 58524,
+      "sha256": "21634051bba13d54ddbc86c735e3f4ae28db47f2eae8aec209b8df1a6a05d29b"
     },
     {
       "path": "assets/r275/mobs/ash-mason.webp",
@@ -102959,7 +102959,7 @@
     }
   ],
   "fileCount": 20591,
-  "totalBytes": 2895470476,
+  "totalBytes": 2895470148,
   "webHTMLSha256": "db95d0a58822d764e87948095070e1801e5a7e208414392a44465b64fc0eb96d",
   "largest": [
     {
