@@ -261,14 +261,14 @@ const NEW3D={
  relief252:{glb:'assets/mob3d/r2252-wall-clockhand-wreck.glb',name:'성벽과 시곗바늘의 잔해',size:/13-wall-clockhand-wreck/,eye:12,card:true,samong:true},// R2252 kair05
  relief150a:{glb:'assets/mob3d/r2216-kair03-timecore-order-wave-1.glb',name:'시간핵의 명령 파동 1',size:/105-kair03-timecore-order-wave-1/,eye:12,card:true},// R2216 kair03
  relief150b:{glb:'assets/mob3d/r2216-kair03-timecore-order-wave-3.glb',name:'시간핵의 명령 파동 3',size:/106-kair03-timecore-order-wave-3/,eye:12,card:true},// R2216 kair03
- pursuerAngel:{glb:'assets/mob3d/r1803-dist03-violet-pursuer-angel.glb',name:'보라검 추격천사',size:/04-violet-blade-pursuer-angel/,eye:12,card:true},// R1803 dist03
- bucklerComrade:{glb:'assets/mob3d/r1804-dist04-revived-buckler-comrade.glb',name:'되살아난 방패동료',size:/23-revived-buckler-comrade/,eye:12,card:true},// R1804 dist04
+ pursuerAngel:{glb:'assets/mob3d/r2786-dist03-violet-pursuer-angel.glb',name:'보라검 추격천사',size:/04-violet-blade-pursuer-angel/,eye:12,turn:28},// R2786 입체 · R1803 dist03
+ bucklerComrade:{glb:'assets/mob3d/r2785-dist04-revived-buckler-comrade.glb',name:'되살아난 방패동료',size:/23-revived-buckler-comrade/,eye:12,turn:28},// R2785(R1804) dist04
  namelessComrade:{glb:'assets/mob3d/r2783-dist04-nameless-comrade.glb',name:'이름 잃은 전우',size:/05-nameless-comrade/,eye:12,turn:28},// R2783 입체 · R1805 dist04
  wardenKnight:{glb:'assets/mob3d/r2783-dist04-revived-warden-knight.glb',name:'되살아난 수호기사',size:/201-revived-warden-knight/,eye:12,turn:28},// R2783 입체 · R1961 dist04
  pillarCaster:{glb:'assets/mob3d/r2783-dist05-black-pillar-spellcaster.glb',name:'검은기둥 주문사',size:/06-black-pillar-spellcaster/,eye:12,turn:28},// R2783 입체 · R1962 dist05
- infectedMedic:{glb:'assets/mob3d/r1964-ep1a08-quarantine-infected-medic.glb',name:'격리실 감염 의료인',size:/208-quarantine-infected-medic/,eye:12,card:true},// R1964 ep1a08
- corridorScream:{glb:'assets/mob3d/r1965-ep1a08-corridor-scream.glb',name:'복도 비명잔영',size:/214-corridor-scream/,eye:12,card:true},// R1965 ep1a08
- lampAngel:{glb:'assets/mob3d/r1966-ep1a08-disinfection-lamp-angel.glb',name:'소독등 타락천사',size:/13-disinfection-lamp-fallen-angel/,eye:12,card:true},// R1966 ep1a08
+ infectedMedic:{glb:'assets/mob3d/r2786-ep1a08-quarantine-infected-medic.glb',name:'격리실 감염 의료인',size:/208-quarantine-infected-medic/,eye:12,turn:28},// R2786(R1964 부조 → 입체) ep1a08
+ corridorScream:{glb:'assets/mob3d/r2786-ep1a08-corridor-scream.glb',name:'복도 비명잔영',size:/214-corridor-scream/,eye:12,turn:28},// R2786 입체 · R1965 ep1a08
+ lampAngel:{glb:'assets/mob3d/r2786-ep1a08-disinfection-lamp-angel.glb',name:'소독등 타락천사',size:/13-disinfection-lamp-fallen-angel/,eye:12,turn:28},// R2786 입체 · R1966 ep1a08
  pilgrimDemon:{glb:'assets/mob3d/r2784-dist05-summoning-pilgrim-demon.glb',name:'소환진 순례악마',size:/204-summoning-pilgrim-demon/,eye:12,turn:28},// R2784(R1967 부조 → 입체) dist05
  prideMask:{glb:'assets/mob3d/r2784-ep1a10-white-mask-of-pride.glb',name:'오만의 흰 가면',size:/14-white-mask-of-pride/,eye:12,turn:44},// R2784(R1970 부조 → 입체) ep1a10
  glassWraith2:{glb:'assets/mob3d/r2783-ep1a09-glass-wraith.glb',name:'유리 망령',size:/07-glass-wraith/,eye:12,turn:48},// R2783 입체 · R1971 ep1a09
@@ -276,21 +276,30 @@ const NEW3D={
  pillarGargoyle:{glb:'assets/mob3d/r1974-dist05-black-pillar-gargoyle.glb',name:'검은기둥 가고일 수호자',size:/203-black-pillar-gargoyle-b/,eye:12,card:true,twins:{'202-black-pillar-gargoyle-a':'pillarGargoyleBeast'}},// R1974 dist05
  pillarGargoyleBeast:{glb:'assets/mob3d/r2320-dist05-black-pillar-gargoyle-beast.glb',name:'검은기둥 가고일 수호자 2',size:/202-black-pillar-gargoyle-a/,eye:12,card:true},// R2320 dist05(같은 이름의 네발 원화)
  stabilizer:{glb:'assets/mob3d/r2784-ep1a08-stabilization-enforcer.glb',name:'안정화 집행체',size:/210-stabilization-enforcer/,eye:12,turn:45},// R2784(R1976 부조 → 입체) ep1a08
- fallenGuard:{glb:'assets/mob3d/r1983-ep1a09b-fallen-guard.glb',name:'쓰러진 수호병',size:/211-fallen-sentinel\//,eye:12,card:true},// R1983 ep1a09b
+ fallenGuard:{glb:'assets/mob3d/r2786-ep1a09b-fallen-guard.glb',name:'쓰러진 수호병',size:/211-fallen-sentinel\//,eye:12,turn:28},// R2786(R1983 부조 → 입체) ep1a09b
  fallenSentinel:{glb:'assets/mob3d/r1968-dist03-fallen-sentinel.glb',name:'중간보스 · 쓰러진 수호병',size:/212-fallen-sentinel-mid/,eye:12,card:true},// R1968 ep1a09b(같은 이름의 일반 몹과 그림이 다름)
- facelessClapper:{glb:'assets/mob3d/r2010-ep1b05-faceless-applause.glb',name:'얼굴 없는 남자의 박수',size:/070-ep1b05-faceless-mans-applause/,eye:12,card:true,px:200},// R2010 ep1b05
- stitchedFox:{glb:'assets/mob3d/r2014-ep1b06-stuffed-fox-demon.glb',name:'박제된 여우의 악마',size:/072-ep1b06-stuffed-fox-demon/,eye:12,card:true,px:200},// R2014 ep1b06
- allBacksCoin:{glb:'assets/mob3d/r2015-ep1b06-all-backs-coin.glb',name:'모든 면이 뒷면인 동전',size:/074-ep1b06-all-backs-coin/,eye:12,card:true,px:200},// R2015 ep1b06
+ facelessClapper:{glb:'assets/mob3d/r2785-ep1b05-faceless-applause.glb',name:'얼굴 없는 남자의 박수',size:/070-ep1b05-faceless-mans-applause/,eye:12,turn:25,px:200},// R2785(R2010) ep1b05
+ stitchedFox:{glb:'assets/mob3d/r2785-ep1b06-stuffed-fox-demon.glb',name:'박제된 여우의 악마',size:/072-ep1b06-stuffed-fox-demon/,eye:12,turn:25,px:200},// R2785(R2014) ep1b06
+ allBacksCoin:{glb:'assets/mob3d/r2787-ep1b06-all-backs-coin.glb',name:'모든 면이 뒷면인 동전',size:/074-ep1b06-all-backs-coin/,eye:12,turn:45,px:186},// R2787 입체 · R2015 ep1b06
  spikeCandy:{glb:'assets/mob3d/r2016-ep1b06b-hedgehog-spike-candy.glb',name:'고슴도치 가시 사탕',size:/076-ep1b06b-hedgehog-spike-candy/,eye:12,card:true,px:200},// R2016 ep1b06b
- blizzardFox:{glb:'assets/mob3d/r2017-ep1b06b-blizzard-fox-demon.glb',name:'눈보라 속 여우 악마',size:/075-ep1b06b-blizzard-fox-demon/,eye:12,card:true,px:200},// R2017 ep1b06b
- oldYoyo:{glb:'assets/mob3d/r2018-ep1b06b-old-toy-yoyo.glb',name:'낡은 장난감 요요',size:/077-ep1b06b-old-toy-yoyo/,eye:12,card:true,px:200},// R2018 ep1b06b
+ blizzardFox:{glb:'assets/mob3d/r2785-ep1b06b-blizzard-fox-demon.glb',name:'눈보라 속 여우 악마',size:/075-ep1b06b-blizzard-fox-demon/,eye:12,turn:25,px:216},// R2785(R2017) ep1b06b
+ oldYoyo:{glb:'assets/mob3d/r2785-ep1b06b-old-toy-yoyo.glb',name:'낡은 장난감 요요',size:/077-ep1b06b-old-toy-yoyo/,eye:12,turn:45,px:224},// R2785(R2018) ep1b06b
  emberWolf:{glb:'assets/mob3d/r2019-ep1b07-wolf-in-flames.glb',name:'불길 속의 늑대',size:/078-ep1b07-wolf-in-flames/,eye:12,card:true,px:200},// R2019 ep1b07
- emberDragon:{glb:'assets/mob3d/r2020-ep1b07-dragon-in-flames.glb',name:'불길 속의 용',size:/080-ep1b07-dragon-in-flames/,eye:12,card:true,px:200},// R2020 ep1b07
- electrodeWarden:{glb:'assets/mob3d/r2023-ep1b08-electrode-warden-knight.glb',name:'전극기계수호기사',size:/081-ep1b08-electrode-warden-knight/,eye:12,card:true,px:200},// R2023 ep1b08
- springWalker:{glb:'assets/mob3d/r2027-ep1b09-walking-small-robot.glb',name:'걸어다니는 소형 로봇',size:/086-ep1b09-walking-small-robot/,eye:12,card:true,px:200},// R2027 ep1b09
- snowLurker:{glb:'assets/mob3d/r2028-ep1b09-snowfield-lurking-walker.glb',name:'설원 잠복 보행기',size:/084-ep1b09-snowfield-lurking-walker/,eye:12,card:true,px:200},// R2028 ep1b09
+ emberDragon:{glb:'assets/mob3d/r2785-ep1b07-dragon-in-flames.glb',name:'불길 속의 용',size:/080-ep1b07-dragon-in-flames/,eye:12,turn:25,px:200},// R2785(R2020) ep1b07
+ electrodeWarden:{glb:'assets/mob3d/r2787-ep1b08-electrode-warden-knight.glb',name:'전극기계수호기사',size:/081-ep1b08-electrode-warden-knight/,eye:12,turn:25},// R2787 입체 · R2023 ep1b08
+ springWalker:{glb:'assets/mob3d/r2787-ep1b09-walking-small-robot.glb',name:'걸어다니는 소형 로봇',size:/086-ep1b09-walking-small-robot/,eye:12,turn:25,px:220},// R2787 입체 · R2027 ep1b09
+ snowLurker:{glb:'assets/mob3d/r2787-ep1b09-snowfield-lurking-walker.glb',name:'설원 잠복 보행기',size:/084-ep1b09-snowfield-lurking-walker/,eye:12,turn:25},// R2787 입체 · R2028 ep1b09
  clockworkScavenger:{glb:'assets/mob3d/r2029-ep1b09-clockwork-scavenger.glb',name:'태엽 수집자',size:/08-clockwork-scavenger/,eye:12,card:true,px:200},// R2029 ep1b09
- memoryLinker:{glb:'assets/mob3d/r2044-u206-memory-migration-linker.glb',name:'기계화 기억이주 연결자',size:/093-u206-memory-migration-linker/,eye:12,card:true},// R2044 u206
+ memoryLinker:{glb:'assets/mob3d/r2787-u206-memory-migration-linker.glb',name:'기계화 기억이주 연결자',size:/093-u206-memory-migration-linker/,eye:12,turn:25,rim:true},// R2787 입체 · R2044 u206
+ meadowWolf:{glb:'assets/mob3d/r2788-last304-meadow-wolf.glb',name:'중립초원 늑대',size:/100-last304-meadow-wolf/,eye:12,turn:36,px:200,rim:true,line:0x5a5040},// R2788 입체 · R2051 last304
+ forestGoblinNew:{glb:'assets/mob3d/r2788-last305-forest-goblin.glb',name:'숲 고블린',size:/102-last305-forest-goblin/,eye:12,turn:34,px:200,rim:true,line:0x35261c},// R2788 입체 · R2053 last305
+ fluteGoblinNew:{glb:'assets/mob3d/r2788-last305-flute-goblin.glb',name:'피리 고블린',size:/103-last305-flute-goblin/,eye:12,turn:34,px:200,rim:true},// R2788 입체 · R2054 last305
+ verdictSeal:{glb:'assets/mob3d/r2789-cult06-superego-verdict-seal.glb',name:'SUPER EGO 판결인장',size:/19-superego-verdict-seal/,eye:12,turn:25,px:200,line:0x37343a,rim:true},// R2789 입체 · R2254 cult06
+ guiltCrystal:{glb:'assets/mob3d/r2789-cult06-guilt-compression-crystal.glb',name:'죄책감 압축결정',size:/21-guilt-compression-crystal/,eye:12,turn:25,px:200},// R2789 입체 · R2256 cult06
+ incisionCrystal:{glb:'assets/mob3d/r2789-cult03-superego-incision-crystal.glb',name:'SUPER EGO 절개결정',size:/10-superego-incision-crystal/,eye:12,turn:25,px:200},// R2789 입체 · R2258 cult03
+ idSlime:{glb:'assets/mob3d/r2789-cult03-id-residue-slime.glb',name:'ID 잔류 점액체',size:/11-id-residue-slime/,eye:12,turn:28,px:200,rim:true},// R2789 입체 · R2259 cult03
+ chipKeeper:{glb:'assets/mob3d/r2789-cult04-summoning-seat-chip-keeper.glb',name:'소환좌 칩 수호체',size:/12-summoning-seat-chip-keeper/,eye:12,turn:28,px:170,line:0x3a2c2a,rim:true},// R2789 입체 · R2260 cult04
+ armageddonCalc:{glb:'assets/mob3d/r2789-cult04-armageddon-calc-crystal.glb',name:'아마겟돈 계산결정',size:/13-armageddon-calc-crystal/,eye:12,turn:25,px:215},// R2789 입체 · R2261 cult04
  gourmetScrap:{glb:'assets/r2007/ep1b04-discarded-ingredients.glb',name:'버려진 최고급 식재료',size:/067-ep1b04-discarded-ingredients/,eye:12,turn:25,px:200},// R2007 ep1b04
  banknoteBlade:{glb:'assets/r2013/ep1b06-banknote-blade.glb',name:'칼날이 된 지폐',size:/073-ep1b06-banknote-blade/,eye:12,turn:25,px:200},// R2013 ep1b06
  cursedSpearCoat:{glb:'assets/r2024/ep1b08-warlock-cursed-spear.glb',name:'흑마법사의 저주창',size:/082-ep1b08-warlock-cursed-spear/,eye:12,turn:25,px:200},// R2024 ep1b08
