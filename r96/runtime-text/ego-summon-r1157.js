@@ -83,7 +83,9 @@ function clampCD(b,t){if(!b)return;for(const k of ['specialCD','blinkCD'])if(fin
 
 // ── 부르기·끝내기 ──
 function spot(o,ang){for(const d of [0,.7,-.7,1.4,-1.4,Math.PI]){for(const r of [OFF,OFF*.6]){const x=o.x+Math.cos(ang+d)*r,y=o.y+Math.sin(ang+d)*r;if(!G(()=>wallAt(x,y,.3),false))return {x,y};}}return {x:o.x,y:o.y};}
-function summon(o){const t=T();if(live.length>=MAX_LIVE){stats.refused++;return null;}const all=pool(o);if(!all.length){stats.refused++;return null;}const drawn=all.filter(bodyReady),ids=drawn.length?drawn:all;/* 몸 그림이 온 영웅부터 */
+// R2740(사용자 2026-12-26 01:28Z "ego는 최대 2영웅만 동시소환가능하도록"): EGO 가 부른 영웅이 또 부른 영웅(헌터의 슬레이어)도 둘 안에 센다. 헌터 자신의 분신은 영웅 수가 아니다.
+const nested=()=>live.reduce((n,s)=>n+s.links.reduce((k,l)=>k+G(()=>l.obj.units.filter(u=>u&&u.body&&u.kind!==s.hero).length,0),0),0),free=()=>Math.max(0,MAX_LIVE-live.length-nested());
+function summon(o){const t=T();if(!(free()>0)){stats.refused++;return null;}const all=pool(o);if(!all.length){stats.refused++;return null;}const drawn=all.filter(bodyReady),solid=drawn.filter(id=>G(()=>window.__STORYWORLD_ALLY_HERO3D_R2740__.ready(id),false)===true),ids=solid.length?solid:drawn.length?drawn:all;/* 3D 몸이 온 영웅부터, 없으면 2D 그림이 온 영웅부터 */
  const id=ids[Math.floor(rnd()*ids.length)%ids.length],ang=Math.PI*.75+live.length*1.4+(rnd()-.5)*.8,p=spot(o,ang);
  const s={owner:o,hero:id,x:p.x,y:p.y,ox:p.x-o.x,oy:p.y-o.y,t0:t,until:t+DUR,ext:0,links:[],room:room0(),body:null,prop:null,next:t+.25,idx:serial,cd:{},rot:0};
  s.body=mkBody(o,id,p.x,p.y);s.prop={id:'r1157:'+s.body.id,r1157Prop:true,x:p.x,y:p.y,solid:false,visible:true,autoTargetEligible6:false,label:'소환 영웅',height:66};
@@ -192,7 +194,7 @@ if(typeof drawProp==='function'){const base=drawProp;drawProp=function(p,...a){i
 // R720 has(id): 영웅별 그리기 덧씌우기가 '그 영웅 몸이 판에 있다'를 알게 한다(R952 와 같은 방법)
 try{const R7=window.__STORYWORLD_HERO_DEFENSE_R720__;if(R7&&typeof R7.has==='function'){const has0=R7.has;window.__STORYWORLD_HERO_DEFENSE_R720__=Object.freeze({...R7,has:id=>has0(id)===true||live.some(s=>s.hero===id&&!!s.body)});}}catch(e){fail(e);}
 
-window.__STORYWORLD_EGO_SUMMON_R1157__=Object.freeze({revision:REV,tuning:Object.freeze({DUR,CD,EXT,MAX_EXT,MAX_LIVE,HERO_K,SKILL_GAP}),castJump,chain,
+window.__STORYWORLD_EGO_SUMMON_R1157__=Object.freeze({revision:REV,tuning:Object.freeze({DUR,CD,EXT,MAX_EXT,MAX_LIVE,HERO_K,SKILL_GAP}),castJump,chain,free,
  bodies:()=>live.filter(s=>s.body).map(s=>s.body),has:id=>live.some(s=>s.hero===id&&!!s.body),
  set(v){on=v!==false;try{localStorage.setItem(KEY,JSON.stringify({on}));}catch(_){}if(!on)cancelAll();return on;},
  qaRandom:f=>{rng=typeof f==='function'?f:null;return !!rng;},qaSummon:()=>{const o=P();return o&&isEgo(o)?!!summon(o):false;},

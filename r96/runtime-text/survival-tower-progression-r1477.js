@@ -54,7 +54,8 @@ function clear(token,stage,boss){
  if(!a||!stage?.towerR1431||G(()=>room,null)!==stage||!boss?.towerR1431||!(boss.deadRecorded||boss.hp<=0)||a.seen.has(stage))return false;
  const f=stage.towerInfoR1431?.floor,prev=a.cleared;
  if(!Number.isSafeInteger(f)||f<1||f>prev+1||!check(token,f).ok)return false;
- a.seen.add(stage);a.cleared=Math.max(prev,f);a.credits+=reward(f,a.S.diff,f>prev);return true;
+ a.seen.add(stage);a.cleared=Math.max(prev,f);a.credits+=reward(f,a.S.diff,f>prev);
+ G(()=>SV().towerXp(+boss.xpR3020>0?+boss.xpR3020:90,reqLevel(f,a.S.diff),f>prev),0);/* R3020: 탑도 무한생존 레벨·패시브 포인트를 키운다 */return true;
 }
 function abandon(token){const a=token&&visits.get(token);if(!a||a.r.active!==token)return false;a.r.active=null;return true;}
 function returned(token,oldStage){

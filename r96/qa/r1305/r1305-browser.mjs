@@ -14,12 +14,13 @@ const WEAPON={hwando:1,lauren:1,michaela:1,slayer:1,hunter:1,gunner:1};
 const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
 // R1327(사용자 11-26 "영웅은 3d를 기본으로"): 기본 켜짐이 됐으므로 ① '꺼짐이면 GLB 요청 0'·② 요청 수 검사는 3D 를 끈 사용자에서 시작한다.
 const {p}=await boot(b,{vp:{width:960,height:540},init:{'storyworld.r1302.hwando3d':'off','storyworld.r1374d.qa2d':'on'/* R1374d: 조종 영웅 3D 끄기는 개발 검사 키로만 */}});await go(p,process.env.ZONE||'dist00');
-const glbReq=[];p.on('request',r=>{const u=r.url();if(/\.glb(?:$|\?)/.test(u)&&!/\/assets\/r13(09|13|78)\//.test(u))glbReq.push(u.replace(/^.*\/assets\//,'assets/'));});
+// R2860(사용자 2026-12-26 "모든 소환하는것들도 3d로 나오게해줘"): 영웅마다 영물 GLB 하나를 함께 받는다 → 영웅 것과 따로 센다. 3D 를 끈 화면에서는 영물도 0 이어야 한다.
+const glbReq=[],petReq=[];p.on('request',r=>{const u=r.url();if(/\/assets\/r2860\/[^/]+\.glb(?:$|\?)/.test(u)){petReq.push(u.replace(/^.*\/assets\//,'assets/'));return;}if(/\.glb(?:$|\?)/.test(u)&&!/\/assets\/r13(09|13|78)\//.test(u))glbReq.push(u.replace(/^.*\/assets\//,'assets/'));});
 let fail=0;const ok=(c,m)=>{console.log((c?'ok  ':'FAIL')+' '+m);if(!c)fail++;};
 const I=()=>p.evaluate(()=>window.__STORYWORLD_HWANDO3D_R1302__.inspect());
 await p.evaluate(()=>{player.hp=player.maxHp=99999;for(const e of room.enemies){e.speed=0;e.damage=0;}});
 const rev=(await I()).revision;ok(/^R1305/.test(rev),'R1305 판 ('+rev+')');
-await p.waitForTimeout(1500);ok(glbReq.length===0,'① 기본 꺼짐: GLB 요청 0 ('+glbReq.length+')');
+await p.waitForTimeout(1500);ok(glbReq.length===0&&petReq.length===0,'① 기본 꺼짐: GLB 요청 0 ('+(glbReq.length+petReq.length)+')');
 ok(JSON.stringify(await p.evaluate(()=>window.__STORYWORLD_HWANDO3D_R1302__.heroes()))===JSON.stringify(['hwando','seoha','neon','lauren','michaela','slayer','hunter','gunner','persona','ego']),'API heroes() 10명');
 await p.evaluate(()=>window.__STORYWORLD_HWANDO3D_R1302__.set(true));
 const shots=[];
@@ -40,6 +41,7 @@ for(const h of HEROES){
 }
 const all=await I();ok(all.errors===0,'오류 0 ('+all.errors+(all.lastError?' '+all.lastError:'')+')');
 ok(new Set(glbReq).size===10&&glbReq.length===10,'GLB 요청 합계 10 (영웅마다 1, 중복 없음) '+glbReq.length);
+ok(petReq.length>0&&petReq.length<=10&&new Set(petReq).size===petReq.length,'영물 GLB 는 영웅마다 많아야 1, 중복 없음 '+petReq.length);
 // 영웅을 되돌려도 다시 읽지 않는다
 await p.evaluate(()=>{player.personaHeroR1113=false;player.egoSovereignR1046=false;player.hero='hwando';});await p.waitForFunction(()=>{const i=window.__STORYWORLD_HWANDO3D_R1302__.inspect();return i.hero==='hwando'&&i.shown;},null,{timeout:60000}).catch(()=>null);
 ok(glbReq.length===10&&(await I()).shown,'환도로 돌아와도 추가 요청 없음 ('+glbReq.length+')');

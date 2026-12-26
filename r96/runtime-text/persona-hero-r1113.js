@@ -361,7 +361,12 @@ function ui(){if(!hasDoc())return;const t=Date.now();if(t<uiAt)return;uiAt=t+200
  try{hud();}catch(e){fail(e);}
  try{watchPanel();relabelPanel();}catch(e){fail(e);}
  try{if(formActive()){hudName();const pt=document.getElementById('portrait'),u=url(PROFILE.portrait);if(pt&&pt.getAttribute('src')!==u)pt.src=u;}}catch(e){fail(e);}}
-function install(){registerGameHooks();wrapInst();wrapHud();wrapPfx();wrapHudDock();wrapToast();wrapBolt();if(hasDoc()){try{document.addEventListener('click',onClick,true);}catch(e){fail(e);}}
+// R2980: 영웅 변경창을 열 때 지금 형상이면 그 칸이 고른 칸(전에는 바탕 영웅이 떠서, 그대로 확정하면 형상이 풀렸다)
+// 그리고 확정한 형상은 엔진이 초상을 새로 읽기 직전에 켠다(전에는 0.2~0.5초 뒤에 켜져 바탕 영웅 초상이 먼저 떴다). 안내 글·뒷정리는 원래대로 ui() 가 한다
+function wrapPick(){const has=(f,k)=>G(()=>typeof f()==='function'&&!f()[k],false);
+ if(has(()=>showHeroes,'__r1113'))try{const base=showHeroes,w=function(isNew,...a){if(!isNew)want=formActive();const r=base.call(this,isNew,...a);try{if(hasDoc()&&document.getElementById('panel')?.querySelector('[data-hero]')){css();inject();}}catch(e){fail(e);}return r;};w.__r1113=true;showHeroes=w;}catch(e){fail(e);}
+ if(has(()=>refreshIcons,'__r1113'))try{const base=refreshIcons,w=function(...a){try{const p=pl();if(commit!=null&&p&&!G(()=>loading,true)&&G(()=>started,false))setForm(commit&&p.hero===BASE);}catch(e){fail(e);}return base.apply(this,a);};w.__r1113=true;refreshIcons=w;}catch(e){fail(e);}}
+function install(){registerGameHooks();wrapPick();wrapInst();wrapHud();wrapPfx();wrapHudDock();wrapToast();wrapBolt();if(hasDoc()){try{document.addEventListener('click',onClick,true);}catch(e){fail(e);}}
  try{setInterval(()=>{try{wrapInst();wrapHud();wrapPfx();wrapHudDock();wrapToast();wrapBolt();watch();ui();}catch(e){fail(e);}},250);}catch(e){fail(e);}}
 install();
 window.__STORYWORLD_PERSONA_HERO_R1113__=Object.freeze({revision:REV,profile:PROFILE,field:FIELD,base:BASE,tint:TINT,art:ART,walkSheets:WALK,walkRate:WALK_RATE,idleSheets:IDLE,scale:SCALE,orb:ORB,dock:DOCK,ramp,rampPixels,relabel,celestialTone,celestialTones:CEL_TONE,celestialRamp:(tone,r,g,b)=>{const t=TONES[tone];if(!t)return null;const i=lum(r,g,b)*3;return [t.lut[i],t.lut[i+1],t.lut[i+2]];},celestialNames:Object.freeze(Object.fromEntries(Object.entries(CEL_NAMES).map(([k,v])=>[k,CEL_PREFIX+v]))),

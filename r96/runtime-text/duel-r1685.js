@@ -54,17 +54,19 @@ const openLeft=(e,t=T())=>{const s=S.get(e);return Math.max(s?s.open-t:0,prefs.o
 function state(e){if(!e||typeof e!=='object'||!(e.hp>0)||!prefs.on)return null;if(plain(e)&&openLeft(e)>0)return'open';return cur&&cur.r===here()?S.get(e)?.role||null:null;}
 
 function drop(s,t){s.role='wait';s.last=t;s.spot=null;s.near=0;}
-function lead(s,t){s.role='lead';s.eyed=false;s.since=t;s.left=STYLES[s.style].turns;s.spot=null;stats.turns++;}
+/* R2680: 근접 몹은 섞어 쏘던 공격을 잃었고(사용자 12-26 '근접몹은 근접공격하도록'), 제자리에서 따로 쏘던 조형물 적도 없어졌다. 그 몫만큼 근접 몹은 한 차례에 한 대 더 친다: 그대로 두면 무리가 때리는 횟수가 4분의 1 넘게 줄었다. 나서는 수는 그대로다 */
+const turnsOf=s=>STYLES[s.style].turns+(s.blade?1:0);
+function lead(s,t){s.role='lead';s.eyed=false;s.since=t;s.left=s.full=turnsOf(s);s.spot=null;stats.turns++;}
 const starved=(x,t)=>x[1].role==='wait'&&t-Math.max(x[1].last,x[1].from??t)>STARVE&&!(x[1].open>t);
 function assign(st,t){const h=hero(),P=pressOf(st,t);if(!h||P.spell){for(const e of st.r.enemies){const s=S.get(e);if(s)s.role=null;}return;}
  const L=[];for(const e of st.r.enemies){if(!melee(e)||P.asleep.has(e.squadR373)||hyp(e,h)>NEAR||t<(+e.graceUntil||0)){const s=S.get(e);if(s&&!((e.attack||e.rangedWindup>0)&&s.role==='lead'))s.role=null;continue;}
-  const s=rec(e);if(e.hp<s.hp-1e-6)s.hurtAt=t;s.hp=e.hp;const d=hyp(e,h);s.near=d<=CLOSE&&t-s.last>1.4?(s.near||t):0;/* 방금 물러난 적은 아직 가까워도 다가선 것이 아니다 */L.push([e,s,d]);}
- st.n=L.length;const max=leadsOf(st.r.difficultyR63,P.rally);if(L.length<=max){for(const[,s]of L)if(s.role!=='lead'){lead(s,t);s.eyed=true;}else if(s.left<=0)s.left=STYLES[s.style].turns;return;}
+  const s=rec(e);if(e.hp<s.hp-1e-6)s.hurtAt=t;s.hp=e.hp;s.blade=G(()=>window.__STORYWORLD_MOB_RULES_R2680__.meleeOnly(e),false);const d=hyp(e,h);s.near=d<=CLOSE&&t-s.last>1.4?(s.near||t):0;/* 방금 물러난 적은 아직 가까워도 다가선 것이 아니다 */L.push([e,s,d]);}
+ st.n=L.length;const max=leadsOf(st.r.difficultyR63,P.rally);if(L.length<=max){for(const[,s]of L)if(s.role!=='lead'){lead(s,t);s.eyed=true;}else if(s.left<=0)s.left=s.full=turnsOf(s);return;}
  let on=L.filter(x=>x[1].role==='lead');for(const x of L)if(!x[1].role){drop(x[1],x[1].last);x[1].from=t;}
- for(const x of on){const[e,s]=x;if(e.attack||e.rangedWindup>0||s.open>t)continue;if(s.left<=0||t-s.since>STALE+(!running()&&x[2]<1.7&&s.left>=STYLES[s.style].turns?.9:0)/* R2680: 멎은 영웅의 코앞(1.7칸)까지 왔는데 아직 한 번도 치지 못한 적은 .9초 더 기다려 준다. 전에는 영웅에게 밀려나 늦게 닿은 적이 막 치려는 순간 차례를 잃었다 */){const r=STYLES[s.style].rest;drop(s,t);st.nextAt=Math.max(st.nextAt,t+r*.4);stats.swaps++;}}
+ for(const x of on){const[e,s]=x;if(e.attack||e.rangedWindup>0||s.open>t)continue;if(s.left<=0||t-s.since>STALE+(!running()&&x[2]<1.7&&s.left>=s.full?.9:0)/* R2680: 멎은 영웅의 코앞(1.7칸)까지 왔는데 아직 한 번도 치지 못한 적은 .9초 더 기다려 준다. 전에는 영웅에게 밀려나 늦게 닿은 적이 막 치려는 순간 차례를 잃었다 */){const r=STYLES[s.style].rest;drop(s,t);st.nextAt=Math.max(st.nextAt,t+r*.4);stats.swaps++;}}
  on=on.filter(x=>x[1].role==='lead');
  /* R2680: 6초 넘게 차례를 못 받은 적이 있으면, 이미 한 번 친 적이 남은 몫을 다 쓰지 않고 그 자리에서 차례를 건넨다. 여섯이 둘러서면 하나는 9초 내내 구경만 했다. 나서는 수는 그대로다 */
- if(steady()&&on.length>=max){const w=L.filter(x=>starved(x,t)).sort((a,b)=>a[2]-b[2])[0],o=w&&on.filter(y=>!y[0].attack&&!(y[0].rangedWindup>0)&&!(y[1].open>t)&&!y[1].near&&y[1].left<STYLES[y[1].style].turns).sort((a,b)=>a[1].left-b[1].left)[0];
+ if(steady()&&on.length>=max){const w=L.filter(x=>starved(x,t)).sort((a,b)=>a[2]-b[2])[0],o=w&&on.filter(y=>!y[0].attack&&!(y[0].rangedWindup>0)&&!(y[1].open>t)&&!y[1].near&&y[1].left<y[1].full).sort((a,b)=>a[1].left-b[1].left)[0];
   if(o){drop(o[1],t);on.splice(on.indexOf(o),1);lead(w[1],t);w[1].eyed=eyed(w[0]);on.push(w);stats.swaps++;}}
  /* 나선 뒤에 영웅이 돌아본 적은 등 뒤의 적에게 차례를 넘긴다(때리거나 바짝 다가선 적은 그대로) */
  const behind=L.filter(x=>x[1].role==='wait'&&!(x[1].open>t)&&!eyed(x[0]));for(const x of on.slice()){const[e,s]=x;if(!behind.length)break;if(e.attack||e.rangedWindup>0||s.near||t-s.since<.3||t-s.hurtAt<1.5||s.eyed||!eyed(e))continue;drop(s,t);on.splice(on.indexOf(x),1);behind.pop();st.nextAt=t;stats.swaps++;}
