@@ -1,0 +1,24 @@
+// R2917 기억사수가 화면 아래로 달려올 때 총과 총 잡은 모양 — 계산 회귀(Node, 화면은 안 그림)
+//  사용자(12-26) "그리고 기억사수모델링 특히 위에서 아래로 걸어갈때 총과 총잡은모션이 뭔가 이상해서 이거 확실하게 개선해줘"
+//  고치기 전: 총이 배 앞에 옆으로 누워 총구가 아래를 보고, 왼손은 총에 가려 5mm 칸으로 70~100칸만 보였다 → fail-first.txt
+//  node r96/qa/r2917/r2917-gunner-carry-cpu-check.cjs   (MOT=<예전 gunner-motion.bin> 이면 그 동작으로)
+const fs=require('fs'),path=require('path'),carry=require('./carry.cjs'),GLB=process.env.GLB,{max,min,hypot,abs,PI}=Math,FILE=process.env.MOT||path.join(__dirname,'../../runtime-text/assets/r1600/gunner-motion.bin'),WAS=path.join(__dirname,'was.json');let n=0,bad=0;const ok=(c,m,v)=>{n++;if(!c)bad++;console.log(c?'PASS':'FAIL',m,v===undefined?'':JSON.stringify(v));},r1=x=>Math.round(x*10)/10,span=(a,b,k)=>Array.from({length:k},(_,i)=>a+(b-a)*i/k),mx=(R,f)=>max(...R.map(f)),mn=(R,f)=>min(...R.map(f));
+const F={calm:false},RUN=[[0,F],[.5,{moving:true}]],C=.59,shot=(i,t)=>[t,{attack:{id:i,lead:.012,cd:.5}}],body=q=>Object.entries(q.all).filter(([k])=>!/Skirt|Cape|Coat|Cloth|Hair|Tail|Flap|Robe/.test(k)).reduce((s,[,v])=>s+v,0);
+const hash=()=>{const b=fs.readFileSync(FILE),k=b.readUInt32LE(4),H=JSON.parse(b.subarray(8,8+k)),s=H.stride*2,o={};for(const c in H.clips){const h=H.clips[c];let v=2166136261;for(let i=8+k+h.at*s;i<8+k+(h.at+h.n+1)*s;i++)v=Math.imul(v^b[i],16777619)>>>0;o[c]=v;}return o;};
+if(process.argv[2]==='--record'){fs.writeFileSync(WAS,JSON.stringify(hash()));console.log('적음');process.exit(0);}
+(async()=>{const T=span(1.4,1.4+C,18);
+ for(const [what,ev,at] of [['달릴 때',RUN,T],['쏘고 나서 다시 달릴 때',[...RUN,shot(1,1.2),shot(2,1.7)],span(2.9,2.9+C,9)]]){const R=await carry(ev,at);
+  ok(mn(R,r=>r.L)>=220&&mn(R,r=>r.R)>=220,`① ${what}: 두 장갑이 총에 안 가리고 보인다 [왼손, 오른손: 가장 적게 보인 5mm 칸]`,[mn(R,r=>r.L),mn(R,r=>r.R)]);
+  ok(mn(R,r=>r.lean)>=18&&mx(R,r=>r.lean)<=50,`② ${what}: 총구가 왼 어깨 쪽으로 비스듬히 들려 있다(화면에서 18~50도)`,[r1(mn(R,r=>r.lean)),r1(mx(R,r=>r.lean))]);
+  ok(mx(R,r=>r.cover/r.head)<=.01,`③ ${what}: 총이 얼굴을 안 가린다(머리에서 가린 몫)`,+mx(R,r=>r.cover/r.head).toFixed(3));
+  ok(mx(R,r=>r.bend[0])<=75&&mx(R,r=>r.bend[1])<=75,`④ ${what}: 두 손목이 75도 넘게 안 꺾인다 [왼, 오른]`,[r1(mx(R,r=>r.bend[0])),r1(mx(R,r=>r.bend[1]))]);}
+ {const R=await carry(RUN,Array.from({length:37},(_,i)=>1.4+i/60)),v=R.map(r=>[r.mid[0]-r.ch[0],r.mid[1]-r.ch[1]]),w=k=>max(...v.map(x=>x[k]))-min(...v.map(x=>x[k])),L=mx(R,r=>r.lean)-mn(R,r=>r.lean);let st=0,tw=0;for(let i=1;i<R.length;i++){st=max(st,hypot(v[i][0]-v[i-1][0],v[i][1]-v[i-1][1]));tw=max(tw,abs(R[i].lean-R[i-1].lean));}
+  ok(L>=6&&L<=20&&w(1)>=.02&&w(1)<=.10,'⑤ 달릴 때: 총이 걸음을 따라 흔들리되 휘두르지는 않는다 [기우는 폭 도, 위아래 폭 cm]',[r1(L),r1(w(1)*100)]);ok(st<=.02&&tw<=3,'⑤ 달릴 때: 한 장면(1/60초)에 튀지 않는다 [cm, 도]',[r1(st*100),r1(tw)]);
+  ok(max(hypot(v[0][0]-v[35][0],v[0][1]-v[35][1]))<=.02,'⑤ 달릴 때: 한 바퀴를 돌면 제자리로 이어진다(cm)',r1(hypot(v[0][0]-v[35][0],v[0][1]-v[35][1])*100));}
+ for(const y of[40,-40]){const R=await carry(RUN,span(1.4,1.4+C,6),y*PI/180);ok(mn(R,r=>r.L+r.R)>=300&&mx(R,r=>r.cover/r.head)<=.02,`⑥ 비스듬히(${y}도) 달릴 때도 총 쥔 손이 보이고 얼굴이 안 가린다 [두 장갑 칸, 머리에서 가린 몫]`,[mn(R,r=>r.L+r.R),+mx(R,r=>r.cover/r.head).toFixed(3)]);}
+ {const P=await carry.scan('gunner',RUN,T);ok(mx(P,body)<=25,'⑦ 달릴 때: 총이 팔, 가슴, 다리 어디도 안 뚫는다(스침만, 장면마다 25곳 안)',P.map(body));}
+ for(const [what,ev,a] of [['쉬다가 달려 나갈 때',[[0,{calm:true}],[1,{moving:true}]],1],['달리다 멈출 때',[...RUN,[1.4,{moving:false}]],1.4],['달리다 쏠 때',[...RUN,shot(1,1.4)],1.4]]){const R=await carry(ev,Array.from({length:36},(_,i)=>a-1/60+i/60));let tw=0,mv=0,at=0;for(let i=1;i<R.length;i++){const d=hypot(R[i].mid[0]-R[i].ch[0]-R[i-1].mid[0]+R[i-1].ch[0],R[i].mid[1]-R[i].ch[1]-R[i-1].mid[1]+R[i-1].ch[1]);if(d>mv){mv=d;at=i;}tw=max(tw,abs(R[i].lean-R[i-1].lean));}ok(mv<=(what==='달리다 쏠 때'?.16:.06),`⑧ ${what}: 총이 한 장면에 튀지 않는다 [가장 큰 cm, 몇째 장면]`,[r1(mv*100),at]);ok(mx(R,r=>r.cover/r.head)<=(what==='달리다 쏠 때'?1:.05),`⑧ ${what}: 지나가며 얼굴을 안 가린다(몫)`,+mx(R,r=>r.cover/r.head).toFixed(3));}
+ // 총 쥔 손이 검은 총몸에 안 묻히게: 짙은 장갑이되 총몸보다 한 단계 밝다(고치기 전 가운데 밝기 .16)
+ {const B=await carry.load('gunner',GLB),g=B.tie(/^(Index|Middle|Ring|Pinky|Weapon_Socket).*_[LR]$/),lum=c=>.3*c[0]+.59*c[1]+.11*c[2];let v=null;B.pose(RUN,[1.5],V=>{v=B.view(V,0,35,[0,.5,V[2]],.005,260,420,t=>g[t]>.8);});const o=[];for(let i=0;i<v.F.length;i++)if(v.F[i]>=0)o.push(i);const l=B.colours(v,o).map(lum).sort((a,b)=>a-b),m=l[l.length>>1];ok(o.length>400&&m>=.28&&m<=.50,'⑩ 두 장갑이 총몸과 갈려 보이게 한 단계 밝다 [칸, 가운데 밝기]',[o.length,+m.toFixed(2)]);}
+ const now=hash(),was=JSON.parse(fs.readFileSync(WAS)),d=Object.keys(was).filter(c=>c!=='run'&&now[c]!==was[c]);ok(!d.length&&Object.keys(now).length===Object.keys(was).length,'⑨ 달리기 말고 다른 동작 열일곱은 한 값도 안 바뀌었다',d);ok(now.run!==was.run,'⑨ 달리기는 새로 구웠다');
+ ok(fs.readFileSync(path.join(__dirname,'../../../.github/workflows/pages.yml'),'utf8').includes('qa/r2917/r2917-gunner-carry-cpu-check.cjs'),'배포 검사 목록에 있음');console.log(JSON.stringify({n,fail:bad}));process.exit(bad?1:0);})().catch(e=>{console.error(e);process.exit(1);});

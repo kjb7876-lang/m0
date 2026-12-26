@@ -4,6 +4,7 @@
 //  ③ 튀지 않는지, 여전히 날리는지, 서서 치고 기술을 쓸 때는 한 값도 그대로인지(lag 를 뺀 뼈대와 견줌)
 //  ④ 나머지 여섯 영웅의 뼈와 천은 한 값도 그대로인지(was.json 은 고치기 전에 적은 지문)
 //  고치기 전: SRC=<예전 client-source> node … → fail-first.txt.  WAS=1 이면 was.json 을 적는다.  뒤에 영웅 이름을 적으면 그 영웅만(rest = 나머지)
+//  R2917(12-26, 사용자가 시킨 새 총 드는 자세): rest 의 기억사수 값만 다시 적음(달리기 자세와 멈출 때 몸을 거두는 빠르기)
 const fs=require('fs'),path=require('path'),S=require('../r1610/sim.cjs'),{RIG,HE}=S,F=path.join(__dirname,'was.json'),{PI,sin,cos,min,max,abs,hypot,round,sqrt}=Math,D=180/PI;let n=0,bad=0;
 const ok=(c,m,v)=>{n++;if(!c)bad++;console.log(c?'PASS':'FAIL',m,v===undefined?'':JSON.stringify(v));},r1=x=>round(x*10)/10,mean=a=>a.reduce((x,y)=>x+y,0)/max(1,a.length),sd=a=>{const m=mean(a);return sqrt(mean(a.map(x=>(x-m)**2)));};
 const MOVES={'달리다 반대로 돌아섬':[[0,0],[1,1,0],[2,1,PI]],'달리다 옆으로 꺾음':[[0,0],[1,1,0],[2,1,PI/2]],'서 있다 뒤로 달려 나감':[[0,0],[1,1,PI]],'서 있다 앞으로 달려 나감':[[0,0],[1,1,0]],'서 있다 왼쪽으로':[[0,0],[1,1,PI/2]],'서 있다 오른쪽으로':[[0,0],[1,1,-PI/2]]};
