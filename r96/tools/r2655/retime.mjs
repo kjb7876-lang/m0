@@ -16,13 +16,14 @@ for(const nm of names.split(',')){const A=R.listAnimations().find(q=>q.getName()
  // 움직이지 않는 때
  const fix=new Set([0,F]),pin=t=>{fix.add(Math.max(0,Math.floor(t*FPS+1e-3)));fix.add(Math.min(F,Math.ceil(t*FPS-1e-3)));};for(const t of [m.hit,m.snap,...Object.values(m.marks||{}),...(m.quake||[]).map(q=>q[0]),...(m.vis||[]).map(q=>q[0]),...(m.loopAt||[])])if(Number.isFinite(t)&&t<=T)pin(t);for(const c of m.cut||[])if(Number.isFinite(c)){fix.add(Math.max(0,c-1));fix.add(c);fix.add(Math.min(F,c+1));}
  const P=[];for(let i=0;i<=F*SUB;i++)P.push(pose(c=>val(c,i/RATE)));const PA=[];{const k9=cand;cand=body;for(let i=0;i<=F*SUB;i++)PA.push(pose(c=>val(c,i/RATE)));cand=k9;}const all=PA.slice(1).map((p,i)=>Math.max(...p.map((v,k)=>D(v,PA[i][k])))*RATE);const raw=P.slice(1).map((p,i)=>Math.max(...p.map((v,k)=>D(v,P[i][k])))*RATE),sp=raw.map((v,i)=>{let s=0,n=0;for(let j=-3;j<=3;j++)if(raw[i+j]!==undefined){s+=raw[i+j];n++;}return s/n;});
+ /* 뼈가 도는 빠르기(1/60초에 몇 도): 단숨에 할 때 32도를 넘기지 않는다 */const DEG=(p,q)=>2*Math.acos(Math.min(1,Math.abs(p.reduce((x,v,k)=>x+v*q[k],0))))*57.2958,RC=CH.filter(c=>c.p==='rotation'&&!/^(b|s)?rt|gnd/.test(c.n.getName())),turnv=[];{let p=null;for(let i=0;i<=F*SUB;i++){const q=RC.map(c=>val(c,i/RATE));if(p)turnv.push(Math.max(...q.map((v,k)=>DEG(p[k],v)))*RATE/60);p=q;}}
  const map=new Float64Array(F+1);for(let i=0;i<=F;i++)map[i]=i/FPS;const damp=new Array(F+1).fill(null),K=[...fix].filter(i=>i>=0&&i<=F).sort((a,b)=>a-b),log=[];
  for(let q=0;q+1<K.length;q++){const a=K[q],b=K[q+1],len=(b-a)/FPS;if(len<.13)continue;const s=sp.slice(a*SUB,b*SUB),dr=s.filter(v=>v>LO&&v<HI).length/s.length;if(dr<.3)continue;
   const path=s.reduce((x,v)=>x+v/RATE,0),net=Math.max(...P[b*SUB].map((v,k)=>D(v,P[a*SUB][k])));let far=0;for(let i=a*SUB;i<=b*SUB;i++)far=Math.max(far,...P[i].map((v,k)=>D(v,P[a*SUB][k])));
   const top=[...s].sort((x,y)=>x-y)[Math.floor(s.length*.9)];
   if((net<.35*path||m.loopAt&&a/FPS>=m.loopAt[0]-.02&&b/FPS<=m.loopAt[1]+.05)&&len>.45&&far<.30&&top<HI){const k=Math.max(.4,Math.min(1,.36/top));for(let i=a+1;i<b;i++)damp[i]=[a/FPS,b/FPS,(i-a)/(b-a),k];log.push(`${(a/FPS).toFixed(2)}~${(b/FPS).toFixed(2)} 폭×${k.toFixed(2)}`);continue;}
   // 단숨에 하고 버틴다: 시간을 새로 나눔
-  const al=all.slice(a*SUB,b*SUB),w=s.map((v,i)=>v>LO&&v<FAST?Math.min(1,Math.max(.22,v/FAST,al[i]/WHOLE)):1)/* 날개·옷자락까지 온몸이 4.6 m/s 를 넘지 않게 */,n=s.length,used=w.reduce((x,v)=>x+v,0),spare=n-used;if(spare<n*.06)continue;
+  const al=all.slice(a*SUB,b*SUB),tv=turnv.slice(a*SUB,b*SUB),w=s.map((v,i)=>v>LO&&v<FAST?Math.min(1,Math.max(.22,v/FAST,al[i]/WHOLE,tv[i]/32)):1)/* 날개·옷자락까지 온몸이 4.6 m/s 를 넘지 않게 */,n=s.length,used=w.reduce((x,v)=>x+v,0),spare=n-used;if(spare<n*.06)continue;
   // 버틸 곳: 가장 느린 칸들(처음과 끝은 이어지는 움직임이 있으므로 조금 불리하게)
   /* 마지막 토막(끝나고 돌아가기)은 큰 자세를 먼저 버틴 뒤 단숨에 돌아간다 */const last=b===F&&a>0;let run=0;const cost=s.map((v,i)=>{run+=v/RATE;return v+(i<3?.25:0)+(last&&run>.22*path?9:0);}),lowv=Math.min(...cost),pick=cost.map((v,i)=>({v,i})).filter(o=>o.v<=Math.max(lowv*1.35,lowv+.08)&&o.v<9);const c0=pick.length?pick.reduce((x,o)=>o.v<x.v?o:x):{i:n-1};const hold=new Array(n).fill(0);let tot=0;for(let i=0;i<n;i++){const u=Math.abs(i-c0.i)/ (n>60?9:6);const h=Math.exp(-u*u)*(1/(.15+s[i]));hold[i]=h;tot+=h;}
   let cum=[0];for(let i=0;i<n;i++)cum.push(cum[i]+w[i]+spare*hold[i]/tot);
@@ -33,7 +34,7 @@ for(const nm of names.split(',')){const A=R.listAnimations().find(q=>q.getName()
  if(!log.length){console.log(nm,'고칠 곳 없음');continue;}
  // 새로 적기
  const buf=R.listBuffers()[0],inp=d.createAccessor().setType('SCALAR').setBuffer(buf).setArray(Float32Array.from({length:F+1},(_,i)=>i/FPS));
- const at=(c,i)=>{if(damp[i]){const [a,b,u,k]=damp[i],r=val(c,i/FPS),e=u*u*(3-2*u);const ch=c.p==='rotation'?slerp(val(c,a),val(c,b),e):mixv(val(c,a),val(c,b),e);return c.p==='rotation'?slerp(ch,r,k):mixv(ch,r,k);}return val(c,map[i]);};
+ const at=(c,i)=>{if(damp[i]){const [a,b,u,k]=damp[i],r=val(c,i/FPS),e=u*u*(3-2*u);const ch=c.p==='rotation'?slerp(val(c,a),val(c,b),e):mixv(val(c,a),val(c,b),e);/* 그 사이에 크게 도는 뼈(고리, 말린 사슬)는 줄이면 반대로 헛돈다 → 그대로 둔다 */if(c.p==='rotation'){c.wide??=new Map();if(!c.wide.has(a)){let m9=0;for(let t=a;t<=b+1e-6;t+=1/FPS){const z=(t-a)/(b-a),y=z*z*(3-2*z);m9=Math.max(m9,DEG(slerp(val(c,a),val(c,b),y),val(c,t)));}c.wide.set(a,m9>70);}if(c.wide.get(a))return r;}return c.p==='rotation'?slerp(ch,r,k):mixv(ch,r,k);}return val(c,map[i]);};
  for(const c of CH){const O=c.S.getOutput(),n9=c.v[0].length,old=O.getArray(),C=old.constructor,q=O.getNormalized()?(C===Int16Array?32767:C===Int8Array?127:1):0,arr=new C((F+1)*n9);let prev=null;for(let i=0;i<=F;i++){let v=at(c,i);if(c.p==='rotation'&&prev&&v.reduce((s,x,j)=>s+x*prev[j],0)<0)v=v.map(x=>-x);prev=v;for(let j=0;j<n9;j++)arr[i*n9+j]=q?Math.round(Math.max(-1,Math.min(1,v[j]))*q):v[j];}
   c.S.setInput(inp).setOutput(d.createAccessor().setType(O.getType()).setNormalized(O.getNormalized()).setBuffer(buf).setArray(arr));}
  // 표의 때: 옛 때 t 가 새로 나오는 때
