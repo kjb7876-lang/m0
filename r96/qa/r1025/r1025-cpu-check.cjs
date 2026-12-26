@@ -123,24 +123,24 @@ if(N.api){const u=N.api;u.tick();N.ctx.player.level=5;u.tick();u.tick();
 const O=mk({ls:{'storyworld.r1025.unlock':'0'},player:{level:1}});
 if(O.api)ok('끄기(localStorage storyworld.r1025.unlock=0): 모두 열림·소환 열림',O.api.unlocked('hwando','trio')&&O.api.summonOpen('neon')&&O.api.share('hwando')===1);
 
-// ── 소환 수: 레벨마다 하나씩, 최대 7명, 서사 순(사용자 02:19Z "영웅소환수 레벨올리면 하나씩 증가 ... 서사순으로", "최대 7영웅") ──
+// ── 소환 수: 열린 뒤로 늘 한 명, 서사 순 ── /* R2740: 사용자 2026-12-26 01:28Z "배치를 제외한 영웅소환은 하나의 영웅만" → 7명까지에서 한 명으로 */
 {const Q=mk({player:{level:1,hero:'seoha'}});const u=Q.api;
  if(u){ok('서사 순서 표',JSON.stringify(u.storyOrder())===JSON.stringify(['hunter','slayer','michaela','gunner','hwando','seoha','lauren','neon']));
   const cnt=lv=>{Q.ctx.player.level=lv;return u.summonCount('seoha');};
-  ok('스토리: Lv14 0명 / Lv15 1명 / Lv24 1명 / Lv25 2명',cnt(14)===0&&cnt(15)===1&&cnt(24)===1&&cnt(25)===2);
-  ok('스토리: Lv75 7명, Lv777 도 7명(상한)',cnt(75)===7&&cnt(777)===7&&cnt(74)===6);
+  ok('스토리: Lv14 0명 / Lv15 1명 / Lv24 1명 / Lv25 도 1명',cnt(14)===0&&cnt(15)===1&&cnt(24)===1&&cnt(25)===1);
+  ok('스토리: Lv74·75·777 도 한 명(상한)',cnt(75)===1&&cnt(777)===1&&cnt(74)===1);
   ok('소환 수는 NaN 레벨에도 0',cnt(NaN)===0);
   Q.ctx.player.level=777;ok('서사 전: 목록 비어 있음',u.summonList('seoha',['seoha']).length===0);
   Q.ctx.visited.add('STORY:dreamRest');Q.ctx.visited.add('STORY:u201');
-  ok('열린 영웅만 서사 순(헌터·슬레이어·기억사수)',JSON.stringify(u.summonList('seoha',['seoha']))==='["hunter","slayer","gunner"]');
+  ok('열린 영웅 가운데 서사 순 첫째 한 명, 빼면 그다음 열린 영웅(헌터→슬레이어→기억사수, 안 열린 미카엘라는 건너뜀)',JSON.stringify([['seoha'],['seoha','hunter'],['seoha','hunter','slayer'],['seoha','hunter','slayer','gunner']].map(x=>u.summonList('seoha',x)))==='[["hunter"],["slayer"],["gunner"],[]]');
   for(const z of ['restEp1b','restU2','kair01','hando01'])Q.ctx.visited.add('STORY:'+z);
-  ok('모두 열림 Lv777: 자기 빼고 7명 서사 순',JSON.stringify(u.summonList('seoha',['seoha']))==='["hunter","slayer","michaela","gunner","hwando","lauren","neon"]');
-  Q.ctx.player.level=25;ok('Lv25: 앞의 2명(헌터·슬레이어)',JSON.stringify(u.summonList('seoha',['seoha']))==='["hunter","slayer"]');
+  {const ex=['seoha'],L=[];for(let i=0;i<9;i++){const l=u.summonList('seoha',ex);if(!l.length)break;L.push(...l);ex.push(...l);}ok('모두 열림 Lv777: 한 명씩, 자기 빼고 일곱 영웅이 서사 순',JSON.stringify(L)==='["hunter","slayer","michaela","gunner","hwando","lauren","neon"]');};
+  Q.ctx.player.level=25;ok('Lv25: 앞의 한 명(헌터)',JSON.stringify(u.summonList('seoha',['seoha']))==='["hunter"]');
   ok('exclude 로 조종 영웅 뺌',!u.summonList('seoha',['seoha','hunter']).includes('hunter'));}
  const V=mk({survival:true,survLv:1});const v=V.api;
  if(v){const c=lv=>{V.surv.lv=lv;return v.summonCount('seoha');};
-  ok('생존: Lv3 0 / Lv4 1 / Lv6 2 / Lv16 7 / Lv99 7 (2레벨마다 하나)',c(3)===0&&c(4)===1&&c(5)===1&&c(6)===2&&c(16)===7&&c(15)===6&&c(99)===7);
-  V.surv.lv=16;ok('생존: 서사 없어도 7명 서사 순',JSON.stringify(v.summonList('seoha',['seoha']))==='["hunter","slayer","michaela","gunner","hwando","lauren","neon"]');}
+  ok('생존: Lv3 0 / Lv4 부터 Lv99 까지 1',c(3)===0&&[4,5,6,15,16,99].every(n=>c(n)===1));
+  V.surv.lv=16;ok('생존: 서사 없어도 부름(서사 순 첫째)',JSON.stringify(v.summonList('seoha',['seoha']))==='["hunter"]');}
 }
 ok('서하: 소환 목록을 R1025 summonList 로(서사 순·레벨별 수)',/summonList\('seoha'/.test(C(MODS.seoha))||/L1025\(/.test(C(MODS.seoha)));
 // 서사 지역 표 = 정본 화자 + R461 규칙에서 다시 만든 값

@@ -1171,11 +1171,11 @@ drawEnemy=function(e){if(!renderable3(e))return;const q=project(e.x,e.y),p=e.com
 /* R2090-start */
 // R2090(사용자 2026-12-24 승인 "응 그렇게 해 너가 추천한대로"): 싸우지 않는 먼 몹은 한 장면씩 번갈아 새로 모은다. 몹 한 마리를 모을 때마다 덧씌우기 60여 겹을 지나서, 장면 모으기에서 가장 큰 몫이었다.
 //  쉬는 장면에는 바로 앞 장면에 그 몹이 낸 명령을 몹이 화면에서 움직인 만큼 옮겨 싣는다 → 자리는 장면마다 맞고, 걷는 그림 칸만 한 장면 늦을 수 있다. 같은 몹이 두 장면 잇달아 쉬지 않는다.
-//  영웅 가까이·공격·맞음·죽음·등장·보스·중간보스·3D 몹, 방향·상태·체력·그림·확대가 바뀐 장면은 예전 길 그대로다. 끄기: __STORYWORLD_MOB_TURNS_R2090__.set(false)
+//  영웅 가까이·공격·맞음·죽음·등장·보스·중간보스, 방향·상태·체력·그림·확대가 바뀐 장면은 예전 길 그대로다. 3D 몹도 번갈아 모은다(R2097: 3D 몸은 이 명령의 자리·투명도·차례만 읽어 결과가 같다). 끄기: __STORYWORLD_MOB_TURNS_R2090__.set(false)
 const mobTurnsR2090={on:true,frame:0,seq:0,near:4,jump:.6,drawn:0,reused:0,refused:0},mobMemosR2090=new WeakMap();
 try{mobTurnsR2090.on=localStorage.getItem('storyworld.r2090.mobTurns')!=='off';}catch(_){}
 window.__STORYWORLD_MOB_TURNS_R2090__=Object.freeze({revision:'R2090-mob-turns-1',set(v){mobTurnsR2090.on=v!==false;try{localStorage.setItem('storyworld.r2090.mobTurns',mobTurnsR2090.on?'on':'off');}catch(_){}return mobTurnsR2090.on;},turn(){mobTurnsR2090.frame++;return drawMobTurnR2090;}/* 장면마다 한 번 */,inspect:()=>({...mobTurnsR2090})});
-function mobCalmR2090(e){return e.hp>0&&!e.attack&&!(e.rangedWindup>0)&&!(e.hitTimer>0)&&!(e.flash>0)&&!(e.knockTimer>0)&&!e.boss&&!e.midboss&&!e.persona&&(e.spawnState===undefined||e.spawnState==='active')&&e.state!=='attack'&&!(e.storyAttackUntil5>time)&&!e.r286?.mode&&!e.r1210?.mode&&!e.r61Action&&!String(e.name||'').includes('보스')&&Math.hypot(e.x-player.x,e.y-player.y)>=mobTurnsR2090.near&&window.__STORYWORLD_MOB3D_MASTER_R1396__?.on?.()!==true;}
+function mobCalmR2090(e){return e.hp>0&&!e.attack&&!(e.rangedWindup>0)&&!(e.hitTimer>0)&&!(e.flash>0)&&!(e.knockTimer>0)&&!e.boss&&!e.midboss&&!e.persona&&(e.spawnState===undefined||e.spawnState==='active')&&e.state!=='attack'&&!(e.storyAttackUntil5>time)&&!e.r286?.mode&&!e.r1210?.mode&&!e.r61Action&&!String(e.name||'').includes('보스')&&Math.hypot(e.x-player.x,e.y-player.y)>=mobTurnsR2090.near;}
 const MOB_LOOK_R2090=['hp','direction','moving','state','path','name','phase','lastAttackKind','weapon','visible','hidden','disabled','stunned','frozen'],mobSideR2090=e=>window.__STORYWORLD_ENEMY_FACE_R444__?.left?.(e);
 // 자리를 옮길 수 있는 값만 아는 명령이면 깊은 사본을, 하나라도 모르는 값이 있으면 null 을 돌려준다(뒤 단계의 덧씌우기가 명령을 고쳐 쓰므로 그리자마자 떠 둔다).
 const MOB_KNOWN_R2090=new Set(['owner','style','clips','points','paths','sourceRect','imageSize','image','immutableTint','r1377Foot'/* 화면 자리 한 점 */]);
@@ -13728,8 +13728,8 @@ function worldArtR74(profile){
 <script src="./samong-art-r1394-data.js"></script>
 <script src="./samong-art-r1837-data.js"></script>
 <script src="./mob-2d-r1395-data.js"></script>
-<script src="./era-cast-r2935.js"></script>
 <script src="./mob-2d-r1392-data.js"></script>
+<script src="./era-cast-r2935.js"></script>
 <script src="./mob-2d-r1452-data.js"></script>
 <script src="./mob-uniform-r1435-data.js"></script>
 <script src="./mob-2d-r1454-data.js"></script>
@@ -13790,6 +13790,8 @@ function worldArtR74(profile){
 <script src="./clutch-r1564b.js"></script>
 <script src="./action-r2130.js"></script>
 <script src="./first-boss-stage-r2460.js"></script>
+<script src="./boss-impact-r2950.js"></script>
+<script src="./boss-scenes-r2951.js"></script>
 <script src="./combat-feel-r2461.js"></script>
 <script src="./terrain-over-r1739.js"></script>
 <script src="./door-see-r1562.js"></script>
@@ -13941,6 +13943,7 @@ function worldArtR74(profile){
 <script src="./hero-rig-r1600.js"></script>
 <script src="./hero-look-r1600.js"></script>
 <script src="./hero-motion-r1600.js"></script>
+<script src="./hero-echo-3d-r2862.js"></script>
 <script src="./hwando-3d-r1302.js"></script>
 <script src="./hero-walk-3d-r1310.js"></script>
 <script src="./slayer-blade-3d-r1309.js"></script>
@@ -14075,11 +14078,15 @@ function worldArtR74(profile){
 <script src="./hero-tower-r1600.js"></script>
 <script src="./tower-slayer-r1813.js"></script>
 <script src="./hwando-tower-r1586.js"></script>
+<script src="./ally-hero3d-r2740.js"></script>
+<script src="./spirit-beast-3d-r2860.js"></script>
 <script src="./hero-shade-r1617.js"></script>
 <script src="./hero-blink-r2573.js"></script>
 <script src="./hwando-ink-band-r2576.js"></script>
 <script src="./michaela-wand-ink-r2577.js"></script>
 <script src="./hero-foot-r2581.js"></script>
+<script src="./hero-petal-r2583.js"></script>
+<script src="./hero-hurt-r2586.js"></script>
 <script src="./telegraph-plus-r1398.js"></script>
 <script src="./telegraph-assets-r1398.js"></script>
 <script src="./boss-gimmick-data-r1640.js"></script>

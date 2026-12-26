@@ -339,7 +339,7 @@ ${TP}.r87-pause button:first-of-type{margin-top:16px}
 /* 준비 중에 비치던 임시 보스 이름은 R2300(hud-craft)이 가린다 — :has 안에서 style 을 읽으면 막대 하나가 줄 때마다 화면 전체를 다시 계산했다 */
 ${TP} .r87-loadstep{font-size:14px!important;opacity:1!important;color:${MUTE}}
 ${TP} .r87-loadbar{width:100%!important;height:5px!important;margin-top:14px!important;background:#8a7c6859!important}${TP} .r87-loadbar i{background:${KICK}!important}
-${T0} #r1477Return{font:700 14px/1.3 ${SER}!important;letter-spacing:0!important;color:${LIGHT}!important;background:#0f0d0cd9!important;border:1px solid #8f7f62!important;border-radius:2px!important;box-shadow:none!important}${T0} #r1477Return:is(:hover,:focus-visible){background:#3a2e24!important;border-color:#d9c79c!important}${T0} #r1477Return span:last-child{font-family:${SER}!important;border-radius:2px!important}
+${T0} :is(#r1477Return,#r3020Pick){font:700 14px/1.3 ${SER}!important;letter-spacing:0!important;color:${LIGHT}!important;background:#0f0d0cd9!important;border:1px solid #8f7f62!important;border-radius:2px!important;box-shadow:none!important}${T0} :is(#r1477Return,#r3020Pick):is(:hover,:focus-visible){background:#3a2e24!important;border-color:#d9c79c!important}${T0} #r1477Return span:last-child{font-family:${SER}!important;border-radius:2px!important}
 @media (max-height:520px){${T0} body:has(#r1487Card) :is(footer,#bossbar){visibility:hidden}${TW}{padding:16px 30px 14px;border-image-width:70px;border-image-outset:11px}${TC} h3{font-size:28px}${TC}>h3+p{margin:0;font-size:14px}${TC} button{margin-top:8px;padding:8px 10px;gap:4px;min-height:0;font-size:14px}${TC} button::before{height:62px}${TC} button~p{margin-top:8px;line-height:1.45}${TC} label{margin-top:8px;padding-top:8px}${TP}>div:first-child{font-size:26px}${TP} button{margin-top:7px}${TP}.r87-pause button:first-of-type{margin-top:8px}}
 @media (min-height:900px) and (min-width:1500px){${TW}{zoom:1.22}}
 @media (min-height:1300px) and (min-width:2200px){${TW}{zoom:1.62}}
@@ -355,7 +355,7 @@ const kindOf=q=>{for(const[k,s]of KINDS)if(q.querySelector(s))return k;return q.
 const el=(t,c,x)=>{const e=D.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;};
 const g=(f,d)=>{try{const v=f();return v==null?d:v;}catch(_){return d;}};
 // ── 창마다 덧붙이는 것(없던 것만 하나씩, 있던 것은 옮기거나 지우지 않는다) ──
-const heroId=()=>g(()=>player.hero||player.id||player.kind,'')||g(()=>progress.hero,'');
+const heroId=()=>g(()=>window.__STORYWORLD_HERO_GATE_R1770__.who(),'')/* R2980: EGO·페르소나는 제 그림 */||g(()=>player.hero||player.id||player.kind,'')||g(()=>progress.hero,'');
 const ORB='./assets/r600/dots/sv-core-02.webp';/* 정화 구슬 시트(256×320 여덟 칸)의 첫 칸 */
 function menu(q){if(q.querySelector('.r2293Art'))return;const G=window.__STORYWORLD_HERO_GATE_R1770__,id=heroId(),a=el('div','r2293Art');a.setAttribute('aria-hidden','true');
  const pic=el('div','g'),src=g(()=>G.art(id),'')||`./assets/r1770/art-${id||'hwando'}.webp`;pic.style.backgroundImage=`url("${src}")`;a.append(pic);
