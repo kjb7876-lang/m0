@@ -129,9 +129,9 @@ def hammer(a,raw,h):
     c=asm_pt((-.485,444,z(116)));u=nz(np.cross(d,V(1,0,0))[None])[0];p=[c-u*.30,c-u*.20,c-u*.17,c+u*.17,c+u*.20,c+u*.30];a.rod(A,[(98,410),(118,441),(138,472)],[17,17,17],[((q[0]),488-q[1]*KG,q[2]) for q in p],[33,33,25,25,33,33],'foreR',n=26,m=16,w=300,h=110,dent=.02,box=1,**T)
 def asm_pt(q):return V(q[0],(488-q[1])/KG,q[2])
 HAM={'17-mechanized-stage8-mercy-corrector':dict(flip=1,leg=(296,322,46,338),erase={'walk_down4':[(0,342,197,512)],'idle_side4':[(0,352,200,512),(0,340,190,512)],'walk_side6':[(0,346,212,512),(0,400,222,460)],'walk_up4':[(313,372,512,448)]},build=hammer)}
-def make(folder,out,cells=(1,1,1),hy=.47,leg=0,ab=(.66,.60),hand=.42,sh=.80,robe=0.,style='swipe',arm='R',stoop=0,step_=.24,WT=1.,armw=1.,heavy=1.,SAT=1.3,CON=1.35,GAIN=1.1,CR=1.,tri=13000,split=1,cut=0,legs=1,fall='fwd',sag=.4,fp=1.,floor=0.,fy=0.,lk=1.,hs=.93,pit=1.,tw=1.,pb=1.,tint=None,ham=0,er=2.2,one_=0,dk=0.,edge=.95,**hk):
+def make(folder,out,jo=.01,cells=(1,1,1),hy=.47,leg=0,ab=(.66,.60),hand=.42,sh=.80,robe=0.,style='swipe',arm='R',stoop=0,step_=.24,WT=1.,armw=1.,heavy=1.,SAT=1.3,CON=1.35,GAIN=1.1,CR=1.,tri=13000,split=1,cut=0,legs=1,fall='fwd',sag=.4,fp=1.,floor=0.,fy=0.,lk=1.,hs=.93,pit=1.,tw=1.,pb=1.,tint=None,ham=0,er=2.2,one_=0,dk=0.,edge=.95,**hk):
     global ONE
-    ONE=one_;T0=time.time();hull.ER=er;hull.DK=dk;hk.setdefault('bm',1 if hk.get('dz') else 0);hk.setdefault('one',.30);hk.setdefault('bridge',1);X=HAM.get(folder.split('/')[-1]) if ham else None;old=hull.art
+    ONE=one_;T0=time.time();hull.ER=er;hull.DK=dk;hull.JO=jo;hk.setdefault('bm',1 if hk.get('dz') else 0);hk.setdefault('one',.30);hk.setdefault('bridge',1);X=HAM.get(folder.split('/')[-1]) if ham else None;old=hull.art
     if X:   # 옆그림이 왼쪽을 보는 몹은 뒤집고, 큰 무기는 그림에서 지운 뒤 따로 지어 손에 쥐인다
         def pick(fo,sh,i=0):
             m,c=old(fo,sh,i);m=m.copy()

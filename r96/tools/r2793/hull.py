@@ -2,7 +2,7 @@
 from lib import *
 from scipy.ndimage import distance_transform_edt as edt,gaussian_filter as gf,map_coordinates as mc,label
 AS=ROOT+'/r96/runtime-text/assets/';KG=200.
-DK=0.;ER=2.2   # 먹선·흰 테가 두꺼운 원화는 이만큼 안쪽 색으로 가장자리를 다시 채운다
+JO=.01;DK=0.;ER=2.2   # 먹선·흰 테가 두꺼운 원화는 이만큼 안쪽 색으로 가장자리를 다시 채운다
 def art(folder,sheet,i=0):
     a=np.asarray(Image.open(AS+folder+'/'+sheet+'.webp').convert('RGBA'));h=a.shape[0];a=a[:,h*i:h*(i+1)]
     if h!=512:a=np.asarray(Image.fromarray(a).resize((512,512),3))
@@ -98,7 +98,7 @@ class Hull:
         yy=(488-s.gy)/KG;xx=s.gx/KG;YY,XX=np.meshgrid(yy,xx,indexing='ij');s.parts=[]
         for n,f in cuts:
             V_=np.minimum(s.V+.12,np.clip(f(XX,YY)*KG/s.H,-6,6)[:,:,None]);L,k=label(V_>0);z=np.bincount(L.ravel());z[0]=0
-            if k>1 and n!='tr':V_=s.join(V_-.12,.01)+.12;L,k=label(V_>0);z=np.bincount(L.ravel());z[0]=0   # 가는 발목과 손목에서 끊긴 발·손을 잇는다
+            if k>1 and n!='tr':V_=s.join(V_-.12,JO if n in('aL','aR') else .01)+.12;L,k=label(V_>0);z=np.bincount(L.ravel());z[0]=0   # 가는 발목과 손목에서 끊긴 발·손을 잇는다
             if k:V_=np.where((L>0)&(z[L]<z.max()*.06),-.5,V_)
             P,F=s.net(V_)
             if len(F)>60:s.parts.append((n,P,F))
@@ -167,5 +167,6 @@ class Hull:
 def tone(img,SAT=1.,CON=1.,GAIN=1.,CR=0.):
     g=img.astype(np.float32)*GAIN
     if CR:   # 게임에서는 몸이 100화소 남짓이라 결이 뭉개진다 → 잔결과 덩어리 명암을 미리 세운다
-        for r,k in ((2.2,.7),(9,.8)):q=g@np.array([.3,.59,.11],np.float32);d=q-cv2.GaussianBlur(q,(0,0),r);g=g*np.clip((q+d*k*CR)/(q+1.),.25,2.2)[...,None]
+        # CR<0: 잔결은 문질러 지우고 큰 덩어리 명암만 남긴다(주름·글씨가 많아 게임에서 지저분해 보이는 몹)
+        for r,k in (((2.2,.7),(9,.8)) if CR>0 else ((3.2,1.),(12,-.6))):q=g@np.array([.3,.59,.11],np.float32);d=q-cv2.GaussianBlur(q,(0,0),r);g=g*np.clip((q+d*k*CR)/(q+1.),.25,2.2)[...,None]
     l=(g@np.array([.3,.59,.11],np.float32))[...,None];g=l+(g-l)*SAT;l=g.mean(2,keepdims=True);g=g*((np.clip((l-88)*CON+88,3,250))/(l+1e-3));return untone(np.clip(g,0,255).astype(np.uint8))

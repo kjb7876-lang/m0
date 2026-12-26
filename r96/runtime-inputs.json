@@ -19828,13 +19828,8 @@
     "assets/mob3d/r2796-stand-gaze.glb",
     "assets/mob3d/r2797-mercy-corrector.glb",
     "assets/mob3d/r2797-time-gatekeeper-27.glb",
-    "assets/mob3d/r2798-blindfold-cultist.glb",
     "assets/mob3d/r2798-brainwash-signal-slime.glb",
-    "assets/mob3d/r2798-earcovered-cultist.glb",
-    "assets/mob3d/r2798-ego-seizing-connector.glb",
     "assets/mob3d/r2798-nerve-cable-devourer.glb",
-    "assets/mob3d/r2798-stitched-herald.glb",
-    "assets/mob3d/r2798-time-gatekeeper-42.glb",
     "assets/mob3d/r2799-apron-diner.glb",
     "assets/mob3d/r2799-torn-extra-man.glb",
     "assets/mob3d/r2801-applause-stand-afterimage.glb",
@@ -19879,7 +19874,12 @@
     "assets/mob3d/r2802-samong-black-loop-sparrer.glb",
     "assets/mob3d/r2802-samong-black-sun-patrol.glb",
     "assets/mob3d/r2802-torn-photo-wraith.glb",
-    "assets/mob3d/r2802-wall-clockhand-wreck.glb"
+    "assets/mob3d/r2802-wall-clockhand-wreck.glb",
+    "assets/mob3d/r2803-blindfold-cultist.glb",
+    "assets/mob3d/r2803-earcovered-cultist.glb",
+    "assets/mob3d/r2803-ego-seizing-connector.glb",
+    "assets/mob3d/r2803-stitched-herald.glb",
+    "assets/mob3d/r2803-time-gatekeeper-42.glb"
   ],
   "mediaPaths": [
     "assets/final42-r88/effects/081/atlas.png",
@@ -20954,5 +20954,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "bbbe42bd25fb4eb827a622228177cf7ceb8c413a34cf91d6e68ed113442398d1"
+  "runtimeManifestSHA256": "e50cb649c334cafeb9b04b5b85acc907d863f083127cafab3e30cd399dc497c8"
 }

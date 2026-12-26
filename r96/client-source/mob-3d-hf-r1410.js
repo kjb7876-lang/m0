@@ -347,14 +347,14 @@ const NEW3D={
  drugCraver:{glb:'assets/mob3d/r1980-ep1a10-drug-craver.glb',name:'약을 갈망하는 자',size:/drug-craver/,eye:12,turn:28},// R1980 ep1a10
  webBoundGuard:{glb:'assets/mob3d/r1981-dist01-web-bound-guardian.glb',name:'거미줄에 묶인 수호병',size:/web-bound-guardian|webguard-/,eye:12,turn:28},// R1981 dist01
  swampSpirit:{glb:'assets/mob3d/r1982-dist02-swamp-spirit.glb',name:'늪에서 되살아난 혼령체',size:/swamp-spirit|swampspirit-/,eye:12,turn:28},// R1982 dist02
- stitchedHerald:{glb:'assets/mob3d/r2798-stitched-herald.glb',name:'피로 꿰맨 전령',size:/053-dist04-stitched-herald/,eye:12},// R2798 dist04
+ stitchedHerald:{glb:'assets/mob3d/r2803-stitched-herald.glb',name:'피로 꿰맨 전령',size:/053-dist04-stitched-herald/,eye:12,turn:40},// R2803(다시 지음)
  drillKnight:{glb:'assets/mob3d/r2801-first-order-drill-knight.glb',name:'최초명령 훈련파동',also:['최초명령 훈련파동 우두머리'],size:/104-kair01-first-order-drill-wave/,eye:12},// R2801(다시 지음)
- egoConnector:{glb:'assets/mob3d/r2798-ego-seizing-connector.glb',name:'EGO 탈취 연결자',size:/02-ego-seizing-connector/,eye:12},// R2798 hando03
- blindCultist:{glb:'assets/mob3d/r2798-blindfold-cultist.glb',name:'흑장미 눈가린 신도',size:/01-blindfold-cultist/,eye:12},// R2798 cult01
- deafCultist:{glb:'assets/mob3d/r2798-earcovered-cultist.glb',name:'흑장미 귀막은 신도',size:/02-earcovered-cultist/,eye:12},// R2798 cult01
+ egoConnector:{glb:'assets/mob3d/r2803-ego-seizing-connector.glb',name:'EGO 탈취 연결자',size:/02-ego-seizing-connector/,eye:12,turn:30},// R2803(다시 지음)
+ blindCultist:{glb:'assets/mob3d/r2803-blindfold-cultist.glb',name:'흑장미 눈가린 신도',size:/01-blindfold-cultist/,eye:12,turn:40},// R2803(다시 지음)
+ deafCultist:{glb:'assets/mob3d/r2803-earcovered-cultist.glb',name:'흑장미 귀막은 신도',size:/02-earcovered-cultist/,eye:12,turn:40},// R2803(다시 지음)
  signalSlime:{glb:'assets/mob3d/r2798-brainwash-signal-slime.glb',name:'세뇌 신호 점액체',size:/03-brainwash-signal-slime/,eye:12},// R2798 cult01
  cableDevourer:{glb:'assets/mob3d/r2798-nerve-cable-devourer.glb',name:'신경 케이블 포식체',size:/05-nerve-cable-devourer/,eye:12},// R2798 cult02
- gate42:{glb:'assets/mob3d/r2798-time-gatekeeper-42.glb',name:'시간수문장 42',size:/172-kair10-time-gatekeeper-42/,eye:12},// R2798 kair10
+ gate42:{glb:'assets/mob3d/r2803-time-gatekeeper-42.glb',name:'시간수문장 42',size:/172-kair10-time-gatekeeper-42/,eye:12,turn:50},// R2803(다시 지음)
  gate07:{glb:'assets/mob3d/r2801-kair05-time-gatekeeper-07.glb',name:'시간수문장 07',size:/130-kair05-time-gatekeeper-07/,eye:12,turn:50},// R2801(다시 지음)
  gate19:{glb:'assets/mob3d/r2801-kair07-time-gatekeeper-19.glb',name:'시간수문장 19',size:/145-kair07-time-gatekeeper-19/,eye:12,turn:50},// R2801(다시 지음)
  gate23:{glb:'assets/mob3d/r2801-kair07-time-gatekeeper-23.glb',name:'시간수문장 23',size:/149-kair07-time-gatekeeper-23/,eye:12,turn:50},// R2801(다시 지음)

@@ -6063,39 +6063,14 @@
       "sha256": "eadf79e0ee0a8c20820e462208903b50eaa77464f53f2f82f412b26c3e1c2678"
     },
     {
-      "path": "assets/mob3d/r2798-blindfold-cultist.glb",
-      "bytes": 326204,
-      "sha256": "118515f114465a26a0d6b9259ee0b750ae9c7031af1d575551a00b5c223ff94f"
-    },
-    {
       "path": "assets/mob3d/r2798-brainwash-signal-slime.glb",
       "bytes": 292032,
       "sha256": "6c8c69e2f8443be6900dae941951a501a65e2cf875c3fa4a98405ea920d4eb1d"
     },
     {
-      "path": "assets/mob3d/r2798-earcovered-cultist.glb",
-      "bytes": 339284,
-      "sha256": "bfcc7ade8c58d097cec81b5024fefcc3801b2e49410da9ad793133dc2155f84f"
-    },
-    {
-      "path": "assets/mob3d/r2798-ego-seizing-connector.glb",
-      "bytes": 336520,
-      "sha256": "21f5834932cb48e59a2eea902f25f1658fffcbf1f2caa5426f3617109702ca73"
-    },
-    {
       "path": "assets/mob3d/r2798-nerve-cable-devourer.glb",
       "bytes": 361548,
       "sha256": "435ec0402bf889b26dffdbf0616df25cef7b4b79e5f735891a65890101e18c49"
-    },
-    {
-      "path": "assets/mob3d/r2798-stitched-herald.glb",
-      "bytes": 345416,
-      "sha256": "53698f8312f9bae056dff33908c23beeafb91e051412038d249234dbd92f6385"
-    },
-    {
-      "path": "assets/mob3d/r2798-time-gatekeeper-42.glb",
-      "bytes": 269456,
-      "sha256": "3ec0519de2cd2122c1340eacf017475d8640c55b9bcee05d59524dad7661f044"
     },
     {
       "path": "assets/mob3d/r2799-apron-diner.glb",
@@ -6234,8 +6209,8 @@
     },
     {
       "path": "assets/mob3d/r2802-chalk-escaped-writing.glb",
-      "bytes": 392644,
-      "sha256": "9cd67889297701fbf6cdf53211f4f565bc2336cd297814a0b87f425a28cbdd25"
+      "bytes": 270160,
+      "sha256": "eb680fc8dec1ed2660dad620dd236c7553551030e459ae638afb65daa794b43e"
     },
     {
       "path": "assets/mob3d/r2802-concealed-record-link.glb",
@@ -6254,8 +6229,8 @@
     },
     {
       "path": "assets/mob3d/r2802-ep1b09-clockwork-scavenger.glb",
-      "bytes": 507756,
-      "sha256": "661757ebd4b80e7e43a214338268531fd75ca36d93574cf710d3e206de191c19"
+      "bytes": 377552,
+      "sha256": "ad7b78c1d3d4e9c88242168c3795d7f954964dc1add5c327cd20f889b83d74e1"
     },
     {
       "path": "assets/mob3d/r2802-faceless-student.glb",
@@ -6264,8 +6239,8 @@
     },
     {
       "path": "assets/mob3d/r2802-fallen-sentinel.glb",
-      "bytes": 513836,
-      "sha256": "eff5d29f9ad6701d041ce75334539142c404d7efc76637b7cb20a12771dce04a"
+      "bytes": 399396,
+      "sha256": "70a60607f64cf81a82c3f9b8594aeee9a457cee25d81603d8d3e3189a3f395a0"
     },
     {
       "path": "assets/mob3d/r2802-hando01-wall-erosion-seal-soldier.glb",
@@ -6274,8 +6249,8 @@
     },
     {
       "path": "assets/mob3d/r2802-insomnia-faceless-patient.glb",
-      "bytes": 327452,
-      "sha256": "9cb045b7c32021cd7794fa756db8cecd344da1acdd837d23ae9b8c90c1e81c8e"
+      "bytes": 273024,
+      "sha256": "ebd21e8542b3de34585a2e38fd890e94ccc7b277ac8bd9706c4e9163002194a8"
     },
     {
       "path": "assets/mob3d/r2802-mechanized-prison-knight.glb",
@@ -6321,6 +6296,31 @@
       "path": "assets/mob3d/r2802-wall-clockhand-wreck.glb",
       "bytes": 432468,
       "sha256": "718908c8cdd444061cecb18ba48947b936644f11da120a3e683e614792087967"
+    },
+    {
+      "path": "assets/mob3d/r2803-blindfold-cultist.glb",
+      "bytes": 304132,
+      "sha256": "3ced2e2060fe4949460c59479a65a0947a64fa2e2af2e4594cb663f6ff3b4391"
+    },
+    {
+      "path": "assets/mob3d/r2803-earcovered-cultist.glb",
+      "bytes": 323844,
+      "sha256": "f44cbcb731cc8e9e8aca143f60447bccb5bc158fe46a1bea1de95e72dff34227"
+    },
+    {
+      "path": "assets/mob3d/r2803-ego-seizing-connector.glb",
+      "bytes": 323152,
+      "sha256": "496ed183aef8c2eb523e8771de8d416bb2d31b8866fc6966990a856f31e8846b"
+    },
+    {
+      "path": "assets/mob3d/r2803-stitched-herald.glb",
+      "bytes": 304260,
+      "sha256": "f5156831a236a18ff929c86824e3ecb5745147a622bcd3ba84e3ef96fbe0e375"
+    },
+    {
+      "path": "assets/mob3d/r2803-time-gatekeeper-42.glb",
+      "bytes": 179264,
+      "sha256": "53bfb462a29a7b8c23773c1351f811467f0dd4bd4145d07ed7c792ab733d91ad"
     },
     {
       "path": "assets/murder/hotel_clerk.png",
@@ -101199,8 +101199,8 @@
     },
     {
       "path": "mob-3d-hf-r1410.js",
-      "bytes": 122950,
-      "sha256": "f27292bf2decf7b6765b2516599318dea9364b869f0051e6f2e81510facc7d25"
+      "bytes": 123029,
+      "sha256": "892b7736271509a043f888015c96df98265e7c9e5f91da7db1263ac2c5cb254a"
     },
     {
       "path": "mob-3d-hq-r1339.js",
@@ -103349,7 +103349,7 @@
     }
   ],
   "fileCount": 20669,
-  "totalBytes": 2926283102,
+  "totalBytes": 2925679397,
   "webHTMLSha256": "3f1f5a7f3e2254a9179db82bda74e5427efb8cf2928087843dc9d1dbe1c17c2b",
   "largest": [
     {

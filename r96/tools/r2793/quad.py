@@ -55,7 +55,7 @@ def clips(R,P,spec,leg,K):
     def walk(t):
         p=t/WT;return e.mkd({**{n:step(p+ph[n],st,.11*hv*K['lift'],.60,K['toe'],K['toe']*.5,0,0) for n in lg},'hips.t':(.022*S_(p,.05)*hv,-.030*hv+.020*hv*C_(2*p,.1),0),'hips':(1.5*S_(2*p,.1),4*S_(p,.02),3.0*S_(p,.05)*hv),'body':(1.5*S_(2*p,.2),-4*S_(p,.04),-2*S_(p,.05)),'chest':(2*S_(2*p,.3),-4*S_(p,.06),-1.5*S_(p,.05)*hv),'neck':(3*S_(2*p,.35),2*S_(p,.1),0),'head':(4*S_(2*p,.45),3*S_(p,.15),0),**nk(lambda i:[(5*S_(2*p,.12*i),0,5*S_(p,.15*i)),(7*S_(2*p,.12*i+.12),0,6*S_(p,.15*i+.1)),(9*S_(2*p,.12*i+.24),6*S_(p,.1*i),0)])})
     fr=[n for n,z,_ in leg if z>K['fz']];hd=K['bite']
-    A=lambda b,y,pit,h,n,ft=0.,fy=0.,ch=0.:{'hips.t':(0,y,b),'hips':(pit,0,0),'chest':(ch,0,0),'neck':(n,0,0),'head':(h,0,0),**{q:(0,fy,ft,0,0) for q in fr},**nk(lambda i:[(n*1.2,0,0),(n*1.5,0,0),(h*.8,0,0)])}
+    A=lambda b,y,pit,h,n,ft=0.,fy=0.,ch=0.:{'hips.t':(0,y+(.11*(K['pit']-1) if pit<-2 else 0),b),'hips':(pit*(K['pit'] if pit<0 else 1+(K['pit']-1)*.5),0,0),'chest':(ch,0,0),'neck':(n,0,0),'head':(h,0,0),**{q:(0,fy,ft,0,0) for q in fr},**nk(lambda i:[(n*1.2,0,0),(n*1.5,0,0),(h*.8,0,0)])}
     atk=[(0,{}),(.13,A(.01,-.02,1,4,3)),(.34,A(-bk*.9,-.07*lh,-3,-14*hd,-9*hd,K['pull'],K['rear'],ch=-4)),(.42,A(-bk,-.09*lh,-4,-17*hd,-11*hd,K['pull'],K['rear'],ch=-5)),(.50,A(ln,-.10*lh,4,10*hd,12*hd,ln*.9,0,ch=5)),(.58,A(ln*1.04,-.13*lh,5,14*hd,14*hd,ln*.9,0,ch=6)),(.76,A(ln*.4,-.05*lh,2,4,4,ln*.45,.04))]
     z0={k:(0,)*len(v) for _,q in atk for k,v in q.items()};atk=e.keyed(atk+[(1.,z0)])
     hit=[(0,{}),(.06,{'hips.t':(.02,-.03,-.08),'hips':(-3,5,3),'body':(-3,4,2),'chest':(-4,4,3),'neck':(-10,-6,4),'head':(-16,-10,6),**nk(lambda i:[(-10,4*(-1)**i,6),(-16,0,8),(-18,0,0)])}),(.17,{'hips.t':(.01,-.02,-.06),'chest':(-2,2,1),'neck':(-4,-2,2),'head':(-6,-4,2)}),(.30,{'neck':(3,0,0),'head':(3,0,0)})]
@@ -66,7 +66,7 @@ def clips(R,P,spec,leg,K):
         return o
     death=e.keyed([(0,{}),(.12,{'hips.t':(.01,.0,-.05),'hips':(-3,4,3),'chest':(-4,3,2),'neck':(-9,-5,3),'head':(-14,-8,5),**nk(lambda i:[(-10,0,6),(-14,0,8),(-16,0,0)])}),(.42,sl(.55,.5,.35)),(.52,sl(.60,.6,.45)),(.78,sl(1.,1.,.95)),(.90,sl(.96,.9,.88)),(1.08,sl(1.02,1.05,1.03)),(1.6,sl(1.03,1.08,1.06))])
     return e,[('Idle',idle,IT,True),('Walk',walk,WT,True),('Attack',atk,1.,False),('Hit',hit,.44,False),('Death',death,1.6,False)]
-BASE=dict(wing={},fz=.7,fold=0,cells=(0,0,0),side='idle_side4',low=(None,None,None),top=(None,None,None),front='front',w=.5,infl=None,tri=9500,step=.17,WT=1.0,heavy=1.,lift=1.,toe=14,wave=.5,back=.13,lunge=.20,bite=1.,drop=.86,roll=8,nd=6,nf=32,spl=.16,sag=.5,flat_=.52,sinkm=.3,legon='',pull=-.02,rear=.03,nsink=0.,gb=.05,floor=0.,SAT=1.3,CON=1.35,GAIN=1.,CR=1.,zz=(.28,.62,.80),up=None,tint=None,roof=.55,hk={})
+BASE=dict(pit=1.,wing={},fz=.7,fold=0,cells=(0,0,0),side='idle_side4',low=(None,None,None),top=(None,None,None),front='front',w=.5,infl=None,tri=9500,step=.17,WT=1.0,heavy=1.,lift=1.,toe=14,wave=.5,back=.13,lunge=.20,bite=1.,drop=.86,roll=8,nd=6,nf=32,spl=.16,sag=.5,flat_=.52,sinkm=.3,legon='',pull=-.02,rear=.03,nsink=0.,gb=.05,floor=0.,SAT=1.3,CON=1.35,GAIN=1.,CR=1.,zz=(.28,.62,.80),up=None,tint=None,roof=.55,hk={})
 def make(name,out,**o):
     T0=time.time();K={**BASE,**SPEC[name],**o};fo=K['folder'];sh=('walk_down4',K['side'],'walk_up4');raw=[art(fo,q,i) for q,i in zip(sh,K['cells'])];S=carve(raw[1],K['low'][1],K['top'][1]);r=np.where(S[0].any(1))[0];y0,y1=r[0],r[-1]
     if K['front']=='side':   # 정면 그림이 비스듬한 몹: 옆그림 앞가슴의 결로 둥근 앞모습을 만든다
