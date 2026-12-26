@@ -37,8 +37,9 @@ const area=c=>Math.abs(c.points[1][0]-c.points[0][0])*Math.abs(c.points[3][1]-c.
 const excluded=e=>!!(!e||e.persona||e.r170Tower||e.r446Pillar||e.r251Circle||e.towerR193||e.r193Tower||e.prop||e.object);
 function wantLeft(e){try{const v=window.__STORYWORLD_ENEMY_FACE_R444__?.left?.(e);return typeof v==='boolean'?v:null;}catch(_){return null;}}
 // 명령 주인 id 는 'enemy:<id>'·'r248:mob:<id>'·'enemy:<id>:r373c0'(겹) 꼴 → id 가 ':' 경계로 들어 있으면 같은 몹.
-const esc=v=>String(v).replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
-function enemyFor(id,map){if(map.has(id))return map.get(id);let hit=null;try{const s=String(id);for(const e of room.enemies){if(!e||e.id==null)continue;if(e.id===id||new RegExp('(^|:)'+esc(e.id)+'($|:)').test(s)){hit=e;break;}}}catch(_){}map.set(id,hit);return hit;}
+// R3100: 장면마다 (주인 수 × 몹 수)번 정규식을 새로 만들던 것(몹 60마리면 수천 번)을 글자 찾기로 바꿨다. 답은 '(^|:)id($|:)' 와 같다.
+function within(s,id){if(!id)return s===''||s[0]===':'||s.endsWith(':')||s.includes('::');for(let i=s.indexOf(id);i>=0;i=s.indexOf(id,i+1)){const z=i+id.length;if((i===0||s[i-1]===':')&&(z===s.length||s[z]===':'))return true;}return false;}
+function enemyFor(id,map){if(map.has(id))return map.get(id);let hit=null;try{const s=String(id);for(const e of room.enemies){if(!e||e.id==null)continue;if(e.id===id||within(s,String(e.id))){hit=e;break;}}}catch(_){}map.set(id,hit);return hit;}
 const artKey=c=>{const a=artOf(c);return a.path+'#'+a.cell;};
 // 한 프레임의 명령 전체를 보고 몹마다 몸 그림의 좌우를 맞춘다.
 function fix(cmds){if(!prefs.on||!Array.isArray(cmds)||!cmds.length)return;if(typeof room!=='object'||!room||!Array.isArray(room.enemies)||typeof project!=='function')return;
