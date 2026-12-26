@@ -6228,6 +6228,31 @@
       "sha256": "3a59bb346d9bf29432af3d8ef62edfae97add02c877221cec28e8cceac60d3d2"
     },
     {
+      "path": "assets/mob3d/r2796-bomb-memory-cyber-hound.glb",
+      "bytes": 307744,
+      "sha256": "286b801f70444a661443f064b0210a6423185fbd82c2100de0c13f26a3c05cd2"
+    },
+    {
+      "path": "assets/mob3d/r2796-city-eating-endings.glb",
+      "bytes": 404376,
+      "sha256": "23753bc493af637022cf61c6f243359832175456c7d12e3dd53495e45c537f1d"
+    },
+    {
+      "path": "assets/mob3d/r2796-faceless-student.glb",
+      "bytes": 415468,
+      "sha256": "12515a95e654d4b6e806ebd5edb3e1bbb0a289c0f26e9f9fecc903bc1c5da1f3"
+    },
+    {
+      "path": "assets/mob3d/r2796-sealed-names.glb",
+      "bytes": 401088,
+      "sha256": "0b9d10bbf751543ff128345cdf4542fc3828b85f2f0c1509419024f379fbdee4"
+    },
+    {
+      "path": "assets/mob3d/r2796-stand-gaze.glb",
+      "bytes": 412112,
+      "sha256": "188189368ce9e7930f5a7fbb8b7a7c69d0648639e4e825450a2e79d1d54a53c3"
+    },
+    {
       "path": "assets/murder/hotel_clerk.png",
       "bytes": 379123,
       "sha256": "e2d0f504bef1ddddbd61e9dcaf1c5b9705fd41eb2dd393e0ed23e61d096532fb"
@@ -99544,8 +99569,8 @@
     },
     {
       "path": "mob-3d-hf-r1410.js",
-      "bytes": 121233,
-      "sha256": "99685cbcf2b326c0797e097c3c3dd651f39e813974a346eeb415fd30b3e0f053"
+      "bytes": 121285,
+      "sha256": "58c073b2b0de383466a459b851852e3e0f8ebb07b88b70510fd3f00faa89549d"
     },
     {
       "path": "mob-3d-hq-r1339.js",
@@ -101683,8 +101708,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 20336,
-  "totalBytes": 2880528204,
+  "fileCount": 20341,
+  "totalBytes": 2882469044,
   "webHTMLSha256": "3ea6768f99420874fa14ea16f1c7f3fb5f0dfbb5569398333228d44658471597",
   "largest": [
     {

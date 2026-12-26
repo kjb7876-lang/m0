@@ -1077,6 +1077,7 @@ jobs:
           node r96/qa/r2793/r2793-cpu-check.cjs
           node r96/qa/r2794/r2794-cpu-check.cjs
           node r96/qa/r2795/r2795-cpu-check.cjs
+          node r96/qa/r2796/r2796-cpu-check.cjs
           node r96/qa/r2234/r2234-cpu-check.cjs
           python3 r96/qa/r2291/r2291-tint-check.py
       - name: R1397 draw cache budgets for big sheets (PC outline 14M, idle textures 60s) + hero sheet pre-upload CPU check

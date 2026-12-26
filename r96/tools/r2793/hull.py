@@ -104,20 +104,30 @@ class Hull:
     def grid(s,P):return np.stack([(488-P[:,1]*KG-s.gy[0])/s.H,(P[:,0]*KG-s.gx[0])/s.H,(P[:,2]*KG-s.gz[0])/s.H])
     def normal(s,P):
         g=s.grid(P);n=np.stack([mc(gf(s.G[...,i],1.),g,order=1,mode='nearest') for i in (1,0,2)],1);n[:,0]*=-1;n[:,2]*=-1;return nz(n)   # 바깥 = 값이 줄어드는 쪽, 높이는 격자가 거꾸로
-    def paint(s,P,N,sharp=8.):
+    def paint(s,P,N,sharp=8.,up=0.):
         """면 방향에 따라 앞·옆·뒤 원화를 이어 칠한다"""
         X,Y_,Zz=P.T;y=488-Y_*KG;S=lambda A,u,v:np.stack([mc(A[1][...,c],[v,u],order=1,mode='nearest') for c in range(3)],1)
-        f=S(s.F,X*KG+s.cf,y);b=S(s.B,s.cb-X*KG,s.yb(y));d=S(s.S,Zz*KG+s.cs,s.ys(y));N=N/(np.hypot(N[:,0],N[:,2])[:,None]+1e-3);wf=np.clip(N[:,2],0,1)**sharp;wb=np.clip(-N[:,2],0,1)**sharp;wd=(np.abs(N[:,0])*.92)**sharp;t=wf+wb+wd+1e-6;return (f*(wf/t)[:,None]+b*(wb/t)[:,None]+d*(wd/t)[:,None])
-    def build(s,tri=11000,K=2,size=(2048,1024)):
+        f=S(s.F,X*KG+s.cf,y);b=S(s.B,s.cb-X*KG,s.yb(y));d=S(s.S,Zz*KG+s.cs,s.ys(y));Nu=N[:,1].copy();N=N/(np.hypot(N[:,0],N[:,2])[:,None]+1e-3);wf=np.clip(N[:,2],0,1)**sharp;wb=np.clip(-N[:,2],0,1)**sharp;wd=(np.abs(N[:,0])*.92)**sharp;t=wf+wb+wd+1e-6;o=f*(wf/t)[:,None]+b*(wb/t)[:,None]+d*(wd/t)[:,None]
+        if up:q=np.clip((Nu-.74)/.2,0,1)[:,None];o=o*(1-q)+q*S(s.S,Zz*KG+s.cs,s.ys(y)+np.abs(X)*KG*up)
+        return o
+    def build(s,tri=11000,K=2,size=(2048,1024),up=0.):
         P,F=s.reduce(tri);N=s.normal(P)
         if s.tag is not None:   # 가른 면은 제 모양에서 바깥쪽을 셈한다
             g=nz(np.cross(P[F[:,1]]-P[F[:,0]],P[F[:,2]]-P[F[:,0]]));o=1 if (g*N[F].mean(1)).sum(1).mean()>0 else -1;q=np.zeros_like(P);[np.add.at(q,F[:,i],np.cross(P[F[:,1]]-P[F[:,0]],P[F[:,2]]-P[F[:,0]])*o) for i in range(3)];N=nz(q+1e-12)
         fn=nz(np.cross(P[F[:,1]]-P[F[:,0]],P[F[:,2]]-P[F[:,0]]));flip=(fn*N[F].mean(1)).sum(1).mean()<0
         if flip:F=F[:,::-1];fn=-fn
-        nn=nz(fn+N[F].mean(1));ch=np.argmax(np.stack([nn[:,2]*1.15,-nn[:,2]*1.15,nn[:,0],-nn[:,0]],1),1)
-        lo,hi=P.min(0),P.max(0);pad=6;hh=int((hi[1]-lo[1])*KG*K)+2*pad;wx=int((hi[0]-lo[0])*KG*K)+2*pad;wz=int((hi[2]-lo[2])*KG*K)+2*pad;tot=2*wx+2*wz;q=min(1.,(size[0]-8*pad-8)/(tot-8*pad),(size[1]-2*pad-2)/(hh-2*pad));K*=q;im=np.zeros((size[1],size[0],3),np.float32)
-        hh=int((hi[1]-lo[1])*KG*K)+2*pad;wx=int((hi[0]-lo[0])*KG*K)+2*pad;wz=int((hi[2]-lo[2])*KG*K)+2*pad;off=[0,wx,2*wx,2*wx+wz];op=[];on=[];ouv=[];of=[];base=0
-        for c in range(4):
+        nn=nz(fn+N[F].mean(1));ch=np.argmax(np.stack([nn[:,2]*1.15,-nn[:,2]*1.15,nn[:,0],-nn[:,0]]+([nn[:,1]*.95] if up else []),1),1)
+        lo,hi=P.min(0),P.max(0);pad=6;hh=int((hi[1]-lo[1])*KG*K)+2*pad;wx=int((hi[0]-lo[0])*KG*K)+2*pad;wz=int((hi[2]-lo[2])*KG*K)+2*pad;tot=2*wx+(3 if up else 2)*wz;q=min(1.,(size[0]-10*pad-8)/(tot-10*pad) if up else (size[0]-8*pad-8)/(tot-8*pad),(size[1]-2*pad-2)/((max(hh,wx) if up else hh)-2*pad));K*=q;im=np.zeros((size[1],size[0],3),np.float32)
+        hh=int((hi[1]-lo[1])*KG*K)+2*pad;wx=int((hi[0]-lo[0])*KG*K)+2*pad;wz=int((hi[2]-lo[2])*KG*K)+2*pad;off=[0,wx,2*wx,2*wx+wz,2*wx+2*wz];op=[];on=[];ouv=[];of=[];base=0
+        for c in range(5 if up else 4):
+            if c==4:   # 윗면 칸: 가로 = 앞뒤, 세로 = 좌우
+                u,v=np.meshgrid(np.arange(wz),np.arange(wx));A=np.zeros((wz*wx,3));A[:,2]=(lo[2]+(u-pad)/(KG*K)).ravel();A[:,0]=(lo[0]+(v-pad)/(KG*K)).ravel();hit=np.full(len(A),np.nan)
+                for r in np.linspace(hi[1],lo[1],64):
+                    A[:,1]=r;m=np.isnan(hit)
+                    if not m.any():break
+                    g=mc(s.V,s.grid(A[m]),order=1,mode='nearest')>-.1;hit[np.where(m)[0][g]]=r
+                hm=hit.reshape(wx,wz);ix=edt(np.isnan(hm),return_distances=False,return_indices=True);A[:,1]=hm[ix[0],ix[1]].ravel();im[:wx,off[4]:off[4]+wz]=s.paint(A,s.normal(A),up=up).reshape(wx,wz,3)
+                t=F[ch==4];vs,inv=np.unique(t,return_inverse=True);q=P[vs];op.append(q);on.append(N[vs]);ouv.append(np.stack([(off[4]+pad+(q[:,2]-lo[2])*KG*K+.5)/size[0],(pad+(q[:,0]-lo[0])*KG*K+.5)/size[1]],1));of.append(inv.reshape(-1,3)+base);base+=len(vs);continue
             ax=2 if c<2 else 0;sg=1 if c in (0,2) else -1;w=wx if c<2 else wz;L=hi if sg>0 else lo;u,v=np.meshgrid(np.arange(w),np.arange(hh));o=0 if c<2 else 2
             a=lo[o]+(u-pad)/(KG*K);yy=hi[1]-(v-pad)/(KG*K);A=np.zeros((w*hh,3));A[:,o]=a.ravel();A[:,1]=yy.ravel()
             # 그쪽에서 처음 만나는 겉면
@@ -126,7 +136,7 @@ class Hull:
                 A[:,ax]=r;m=np.isnan(hit)
                 if not m.any():break
                 g=mc(s.V,s.grid(A[m]),order=1,mode='nearest')>-.1;ii=np.where(m)[0][g];hit[ii]=r
-            hm=hit.reshape(hh,w);bad=np.isnan(hm);ix=edt(bad,return_distances=False,return_indices=True);hm=hm[ix[0],ix[1]];A[:,ax]=hm.ravel();Nn=s.normal(A);im[:hh,off[c]:off[c]+w]=s.paint(A,Nn).reshape(hh,w,3)
+            hm=hit.reshape(hh,w);bad=np.isnan(hm);ix=edt(bad,return_distances=False,return_indices=True);hm=hm[ix[0],ix[1]];A[:,ax]=hm.ravel();Nn=s.normal(A);im[:hh,off[c]:off[c]+w]=s.paint(A,Nn,up=up).reshape(hh,w,3)
             t=F[ch==c];vs,inv=np.unique(t,return_inverse=True);q=P[vs];op.append(q);on.append(N[vs]);ouv.append(np.stack([(off[c]+pad+(q[:,o]-lo[o])*KG*K+.5)/size[0],(pad+(hi[1]-q[:,1])*KG*K+.5)/size[1]],1));of.append(inv.reshape(-1,3)+base);base+=len(vs)
         s.otag=None if s.tag is None else np.concatenate([s.tag[np.unique(F[ch==c])] for c in range(4)]);s.out=(np.vstack(op),np.vstack(on),np.vstack(of),np.clip(im,0,255).astype(np.uint8),np.vstack(ouv));return s.out
 def tone(img,SAT=1.,CON=1.,GAIN=1.,CR=0.):
