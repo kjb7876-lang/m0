@@ -355,7 +355,7 @@ const kindOf=q=>{for(const[k,s]of KINDS)if(q.querySelector(s))return k;return q.
 const el=(t,c,x)=>{const e=D.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;};
 const g=(f,d)=>{try{const v=f();return v==null?d:v;}catch(_){return d;}};
 // ── 창마다 덧붙이는 것(없던 것만 하나씩, 있던 것은 옮기거나 지우지 않는다) ──
-const heroId=()=>g(()=>player.hero||player.id||player.kind,'')||g(()=>progress.hero,'');
+const heroId=()=>g(()=>window.__STORYWORLD_HERO_GATE_R1770__.who(),'')/* R2980: EGO·페르소나는 제 그림 */||g(()=>player.hero||player.id||player.kind,'')||g(()=>progress.hero,'');
 const ORB='./assets/r600/dots/sv-core-02.webp';/* 정화 구슬 시트(256×320 여덟 칸)의 첫 칸 */
 function menu(q){if(q.querySelector('.r2293Art'))return;const G=window.__STORYWORLD_HERO_GATE_R1770__,id=heroId(),a=el('div','r2293Art');a.setAttribute('aria-hidden','true');
  const pic=el('div','g'),src=g(()=>G.art(id),'')||`./assets/r1770/art-${id||'hwando'}.webp`;pic.style.backgroundImage=`url("${src}")`;a.append(pic);
