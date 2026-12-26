@@ -47428,9 +47428,14 @@
       "sha256": "50e4fb412e7d60d2fb78ce769745208beb1c4fcba484d6395bcbe09eba0a95b1"
     },
     {
+      "path": "assets/r2990/gift.webp",
+      "bytes": 58616,
+      "sha256": "b1082f27d068c05b455ab2a37460149c3316effbbb46f5503765046088197c4b"
+    },
+    {
       "path": "assets/r2990/purge.webp",
-      "bytes": 105596,
-      "sha256": "fed9757f34f7e1fa4ecd7729bc87444b64efd2d5f6a2309352e4a2e23e624e90"
+      "bytes": 140302,
+      "sha256": "f1169ade08bc4abb2dce86d2a6b7fc779cac806cefce18f962ce6115cb14250e"
     },
     {
       "path": "assets/r302/fx/gunner/blink.webp",
@@ -97759,8 +97764,8 @@
     },
     {
       "path": "decode-ahead-r1714.js",
-      "bytes": 33175,
-      "sha256": "6fc1eb8a33b9d7be16c775c0fa97d5f34497b928d1c42733c7966f316b4c3831"
+      "bytes": 33193,
+      "sha256": "bd465a1da7d595dbd0fb6ee5a70e561460c9f1c2c0facf1a7f7fbf29d36e0f28"
     },
     {
       "path": "delivery/additional-audio13-20261005/processed/sfx-candidate/Resonance_energy_gai__2-1791000424116-211cce07.ogg",
@@ -100834,8 +100839,8 @@
     },
     {
       "path": "survival-surge-r2990.js",
-      "bytes": 25638,
-      "sha256": "ec021f52acfe55d9e0b2eab06ded50f409ec1444f0d77411e6567cf8b58e9c08"
+      "bytes": 29475,
+      "sha256": "33a50f4a74cea090ef6348498eef671ab2782cb786d0296fd82a1715ccfd7ac1"
     },
     {
       "path": "survival-tower-progression-r1477.js",
@@ -101273,8 +101278,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 20254,
-  "totalBytes": 2843494182,
+  "fileCount": 20255,
+  "totalBytes": 2843591359,
   "webHTMLSha256": "6fc99cdd586160ac5488688395e4d83f6df4e606732449f72fff2c16f64f3f3e",
   "largest": [
     {

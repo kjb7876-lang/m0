@@ -82,4 +82,13 @@ const widest=(L,f)=>{const a=L.map(q=>ang(q,f)).sort((x,y)=>x-y);let w=0,m=0;for
 {const A={x0:1,y0:1,x1:86,y1:112},focus={x:43,y:56},one=(k,sides)=>P.spots({shape:'all',n:24,focus,A,sides,rnd:mul(k+3),index:k});const four=['E','S','W','N'],got=[0,1,2,3].map(k=>one(k,four).shape);
  assert.equal(new Set(got).size,4,'네 무리가 모두 다른 대열 '+got);assert.ok(!got.includes('all'));for(let k=0;k<4;k++)for(const sides of [four,['E'],['S','N']]){const r=one(k,sides);assert.equal(r.list.length,24);for(const q of r.list)assert.ok(Number.isFinite(q.x)&&Number.isFinite(q.y)&&q.x>=A.x0&&q.x<=A.x1&&q.y>=A.y0&&q.y<=A.y1);}
  assert.equal(one(1,[]).list.length,0,'둥지가 모두 부서지면 안 나옴');ok('총공세는 무리마다 대열이 바뀜 '+got);}
+// 12. 심사(12-26) 지적: 열린 함이 영웅을 가리지 않고, 다 준 뒤 0.6초 안에 사라지고, 터짐은 옆으로 번지고, 얻은 것이 영웅에게 날아든다
+{const p={x:43,y:56},scr=(a,b)=>({x:(a.x-a.y)-(b.x-b.y),y:((a.x+a.y)-(b.x+b.y))/2}),free=()=>true;
+ for(const from of [{x:43,y:56},{x:44.3,y:56},{x:42,y:56.6},{x:43,y:57.3},{x:41.8,y:55.2}]){const q=P.chestSeat(from,p,free),d=scr(q,p);assert.ok(d.y<=-.5&&Math.abs(d.x)>=1,'영웅보다 뒤, 옆으로 한 칸쯤 '+JSON.stringify(d));assert.ok(Math.hypot(q.x-p.x,q.y-p.y)<=2.2,'너무 멀지 않음');}
+ assert.ok(scr(P.chestSeat({x:44.3,y:56},p,free),p).x>0&&scr(P.chestSeat({x:41.7,y:56},p,free),p).x<0,'떨어진 쪽으로 비킴');
+ const wall=q=>scr(q,p).x<0;const w=P.chestSeat({x:44.3,y:56},p,wall);assert.ok(scr(w,p).x<0&&scr(w,p).y<=-.5,'한쪽이 막히면 반대쪽');const none=P.chestSeat({x:44.3,y:56},p,()=>false);assert.ok(Number.isFinite(none.x)&&scr(none,p).y<0,'다 막혀도 영웅 뒤');
+ assert.equal(P.chestAlpha({x:43,y:54.5},p,9),1,'영웅 뒤의 함은 또렷');assert.ok(P.chestAlpha({x:43.4,y:56.4},p,9)<=.3,'영웅이 함 뒤로 가면 옅게');assert.equal(P.chestAlpha({x:48,y:60},p,9),1,'멀면 그대로');assert.equal(P.chestAlpha({x:43,y:54.5},p,0),0,'다 사라짐');assert.ok(C.CHEST_OUT>0&&C.CHEST_OUT<=.6,'다 준 뒤 '+C.CHEST_OUT);
+ const Q=[{x:9,y:0},{x:1,y:0},{x:4,y:0},{x:2,y:0}];let at={x:0,y:0};const seq=[];while(Q.length){const i=P.nextBurst(Q,at);at=Q.splice(i,1)[0];seq.push(at.x);}assert.deepEqual(seq,[1,2,4,9],'가장 가까운 다음 적으로 번짐');assert.equal(P.nextBurst([{x:5,y:5}],null),0);assert.equal(P.nextBurst([],null),-1);assert.ok(C.BURST_GAP>=.06,'번지는 순서가 눈에 보이는 틈');
+ const h={x:100,y:100},c={x:0,y:0};const a0=P.giftAt(c,h,0,50),a1=P.giftAt(c,h,1,50),m=P.giftAt(c,h,.4,50);assert.ok(Math.hypot(a0.x-c.x,a0.y-c.y)<1e-6&&Math.hypot(a1.x-h.x,a1.y-h.y)<1e-6,'함에서 나와 영웅에게');assert.ok(m.y<c.y,'먼저 튀어 오름');
+ const s=rd('survival-surge-r2990.js');assert.ok(s.includes('assets/r2990/gift.webp')&&fs.existsSync(path.join(root,'r96/runtime-text/assets/r2990/gift.webp'))&&rd('decode-ahead-r1714.js').includes('r2990/gift.webp'),'날아드는 보석 그림');assert.ok(/r2990g[^]*>정화</.test(s),'폭주 막대 이름');ok('함은 영웅 뒤로 비키고 빨리 사라짐, 터짐은 옆으로 번짐, 얻은 것이 영웅에게 날아듦, 막대 이름');}
 console.log('OK R2990 CPU '+n+'묶음');

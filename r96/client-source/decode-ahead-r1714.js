@@ -26,7 +26,7 @@ const FX=Object.freeze(Object.fromEntries(Object.entries({
   /* R2096 */ 'r190/blood/blood-death.webp','vfx/ultimate-crown.webp','r438/fx/hero-healing.webp','r438/fx/hero-barrier.webp','r2130/ink-slash.webp',
   /* R2413 */ 'r2402/mob-blade.webp','r2402/mob-blunt.webp','r2402/mob-claw.webp','r2402/mob-shade.webp',
   /* R2581 */ 'r2581/foot-ink.webp',
-  /* R2990 */ 'r2990/chest.webp','r2990/purge.webp','r2990/bloom.webp'],
+  /* R2990 */ 'r2990/chest.webp','r2990/purge.webp','r2990/bloom.webp','r2990/gift.webp'],
  hwando:['r108/eden/hit.webp','r590/hwando-q-wind-blade.webp','r108/eden/slash.webp','r302/fx/hwando/special.webp','r590/hwando-e-delayed-flash.webp',
   'r590/hwando-a-draw-cut.webp','hero-authored-v314rc5/hwando-action-atlas.png','r302/fx/hwando/e.webp','r100/sig-gather-pale.webp','r1063/r439/hwando/attack-e.webp',
   'r1041/fx-h6-hwando-iai.webp','r100/sig-hit-gold.webp','r302/fx/hwando/basic.webp','r590/hwando-sigil-front.webp','r945/hwando-ink-sweep.webp','r100/sig-aura-pale.webp',

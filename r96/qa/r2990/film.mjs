@@ -1,5 +1,5 @@
 // R2990 무한생존 장면을 게임 시계로 한 장씩 찍는다(헤드리스 소프트웨어 그래픽 — 실제 GPU·손맛 확인이 아니다, CI 밖).
-//  SW_URL=… node film.mjs <나올 폴더> <물결 번호> <앞 초> <찍을 초> [장/초=30] [가로x세로=1280x720]   LV=올릴 경험치 LS='{"키":"값"}' FEVER=찍기 시작하고 몇 초 뒤 폭주(새 판만) MOB3D=on|off WALK=1(보물함이 있으면 방향 단추로 걸어가 연다)
+//  SW_URL=… node film.mjs <나올 폴더> <물결 번호> <앞 초> <찍을 초> [장/초=30] [가로x세로=1280x720]   LV=올릴 경험치 LS='{"키":"값"}' FEVER=찍기 시작하고 몇 초 뒤 폭주(새 판만) MOB3D=on|off CHEST=5@1(1초 뒤 영웅 곁에 다섯 개짜리 함) WALK=1(보물함이 있으면 방향 단추로 걸어가 연다)
 import fs from 'node:fs';import {createRequire} from 'node:module';const {chromium}=createRequire(import.meta.url)('playwright');
 const [,,out,wave='1',pre='4',sec='6',fps='30',size='1280x720']=process.argv,[W,H]=size.split('x').map(Number),E=process.env,URL=E.SW_URL||'http://127.0.0.1:4410/m0/',t0=Date.now(),lg=m=>console.log(((Date.now()-t0)/1000).toFixed(0)+'초',m);fs.mkdirSync(out,{recursive:true});
 const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']}),ctx=await b.newContext({viewport:{width:W,height:H},deviceScaleFactor:1});
@@ -14,6 +14,7 @@ const run=async s=>{for(let i=0;i<Math.round(s*4);i++){await p.evaluate(()=>{__s
 await run(2.5);await p.evaluate(n=>{const q=window.__STORYWORLD_SURVIVAL_WINGS_R1430__.qa;if(n>1){for(const e of room.enemies)if(e.r1430Wave){e.hp=0;killEnemy(e);}q.done(n-1);q.rest(0);}},+wave);await run(+pre);
 await p.evaluate(()=>{for(let i=0;i<3;i++)draw();updateHUD();});await p.waitForTimeout(3500);
 const N=Math.round(+sec*+fps),log=[];for(let i=0;i<N;i++){if(E.FEVER&&i===Math.round(+E.FEVER*+fps))await p.evaluate(()=>window.__STORYWORLD_SURVIVAL_SURGE_R2990__?.qa.fever());
+ if(E.CHEST){const [k,at]=E.CHEST.split('@').map(Number);if(i===Math.round((at||0)*+fps))await p.evaluate(k=>window.__STORYWORLD_SURVIVAL_SURGE_R2990__?.qa.drop(player.x+2.6,player.y+.4,k),k);}
  log.push(await p.evaluate(n=>{__step(n);draw();updateHUD();const Z=window.__STORYWORLD_SURVIVAL_R600__,s=window.__STORYWORLD_SURVIVAL_SURGE_R2990__?.inspect();return {t:+time.toFixed(2),n:room.enemies.filter(e=>e.r1430Wave&&e.hp>0).length,k:Z.state().kills,w:window.__STORYWORLD_SURVIVAL_WINGS_R1430__.state().w.n,sh:s?.wave?.shape,ch:s?.chests.length,hot:s?.fever.hot};},Math.max(1,Math.round(60/+fps))));
  await p.screenshot({path:`${out}/${String(i).padStart(4,'0')}.jpg`,type:'jpeg',quality:86,timeout:120000});}
 fs.writeFileSync(out+'/log.json',JSON.stringify(log));lg(JSON.stringify([log[0],log.at(-1),errs]));await b.close();
