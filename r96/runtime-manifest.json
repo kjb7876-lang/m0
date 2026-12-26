@@ -98358,6 +98358,11 @@
       "sha256": "60fa29fb25bf55c51ef31a258b8a72b70ba55bf425d6614d170e962a385acc3c"
     },
     {
+      "path": "hand-ink-r2908.js",
+      "bytes": 12555,
+      "sha256": "3b3ddfe25f06d3565ffca4c3b3477a8c8037dbf2d28002becb04848c79f46cd3"
+    },
+    {
       "path": "hero-3d-default-r1327.js",
       "bytes": 2760,
       "sha256": "e58757c0954eba8ecf8da09f9ca0f493b53d8751ca311a25cdda99b1202cb5c8"
@@ -98859,8 +98864,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 6622589,
-      "sha256": "07c6fa9e1891fc4466d7336214e8765ddc9fbfc6286cca628bb03a6f78311f7b"
+      "bytes": 6622633,
+      "sha256": "f832dcd6b8facbd8d8e34ccb3889d35a4d5c0097ca8fbc10584052361a10dd86"
     },
     {
       "path": "ink-chars-r1090.js",
@@ -101273,9 +101278,9 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 20254,
-  "totalBytes": 2843192989,
-  "webHTMLSha256": "07c6fa9e1891fc4466d7336214e8765ddc9fbfc6286cca628bb03a6f78311f7b",
+  "fileCount": 20255,
+  "totalBytes": 2843205588,
+  "webHTMLSha256": "f832dcd6b8facbd8d8e34ccb3889d35a4d5c0097ca8fbc10584052361a10dd86",
   "largest": [
     {
       "path": "index.html",
