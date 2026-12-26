@@ -4,7 +4,7 @@
 //  three 와 읽는 도구는 빌드된 site 것을 쓴다(먼저 python3 scripts/build-r96.py). 실제 그리기만 흉내이고 뼈대·동작·읽기는 진짜다.
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),{pathToFileURL}=require('node:url');
-const ROOT=path.resolve(__dirname,'../../..'),SITE=path.join(ROOT,'r96/hospital-three-pc/site'),RT=path.join(ROOT,'r96/runtime-text'),SRC=path.join(ROOT,'r96/client-source/boss3d-atelier-r1590.js'),MASTER=path.join(ROOT,'r96/client-source/mob3d-master-r1396.js'),KINDS=['a','b','c','d','e'].map(x=>path.join(ROOT,`r96/client-source/boss3d-kinds-${x}.js`)).filter(f=>fs.existsSync(f));
+const ROOT=path.resolve(__dirname,'../../..'),SITE=path.join(ROOT,'r96/hospital-three-pc/site'),RT=path.join(ROOT,'r96/runtime-text'),SRC=path.join(ROOT,'r96/client-source/boss3d-atelier-r1590.js'),MASTER=path.join(ROOT,'r96/client-source/mob3d-master-r1396.js'),KINDS=['a','b','c','d','e'].map(x=>path.join(ROOT,`r96/client-source/boss3d-kinds-${x}.js`)).concat(path.join(ROOT,'r96/client-source/boss3d-beat-r2655.js')).filter(f=>fs.existsSync(f));
 // '다른 지역에서는 2D' 검사에 쓸, 새 3D 보스가 하나도 없는 지역(보스 표가 늘어도 검사의 뜻이 그대로이도록 표에서 찾는다)
 const BOSSED=new Set([SRC,...KINDS].filter(f=>fs.existsSync(f)).flatMap(f=>[...fs.readFileSync(f,'utf8').matchAll(/zone:(\[[^\]]*\]|'[^']*')/g)].flatMap(m=>m[1].match(/'[^']+'/g).map(x=>x.slice(1,-1))))),OTHER=['last302','last304','dist05'].find(z=>!BOSSED.has(z));if(!OTHER)throw Error('새 3D 보스가 없는 지역을 찾지 못함: 목록을 늘려야 함');
 let mods=null;

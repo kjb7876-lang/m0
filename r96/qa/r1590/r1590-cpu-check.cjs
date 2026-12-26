@@ -3,7 +3,7 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto'),{stage,ROOT,RT,SRC,OTHER}=require('./stage.cjs');
 let n=0,fail=0;const ok=(c,m,x)=>{n++;if(!c)fail++;console.log((c?'ok  ':'FAIL')+' '+m+(x===undefined?'':' '+JSON.stringify(x)));};
-const F='boss3d-atelier-r1590.js',GLB='assets/r1590/l301-boss-fallen-knight.glb',SHA='622a6431c65578d6ffe24bb68c3c8ac7e976b87289fc086ede652bd7d574469e',KEY='storyworld.r1396.mob3d',dt=1/60;
+const F='boss3d-atelier-r1590.js',GLB='assets/r1590/l301-boss-fallen-knight.glb',SHA='6a9c826a56792a647f7ad87e4c7918dbc2364a19c321a77acf40518f114091ba',KEY='storyworld.r1396.mob3d',dt=1/60;
 const has=(l,k)=>l.includes(k),BODY='body:b1',OVER='r448:over:body:b1';
 const visible=S=>!!S.card()?.visible;
 (async()=>{
@@ -132,7 +132,7 @@ const visible=S=>!!S.card()?.visible;
  {const S=await stage({dom:true,storage:{[KEY]:'off'}}),e=S.boss();S.draw(dt,e);e.attack={elapsed:0,angle:0,shape154:{windup:3}};S.button().click();for(let i=0;i<200;i++){e.attack.elapsed+=dt;S.draw(dt,e);await new Promise(r=>setImmediate(r));}
   ok(S.live().state==='ready'&&!visible(S)&&S.busy()&&!/없어요/.test(S.tip()),'휘두르던 공격이 끝나기를 기다리는 동안은 계속 바꾸는 중',S.tip());e.attack=null;for(let i=0;i<3;i++)S.draw(dt,e);ok(visible(S)&&!S.busy()&&/3D로 바꿨/.test(S.tip()),'끝나면 3D',S.tip());}
  {const S=await stage({dom:true,storage:{[KEY]:'off'},fetchFail:99}),e=S.boss();S.draw(dt,e);S.button().click();for(let i=0;i<60;i++){S.W.time+=.5;S.draw(dt,e);await new Promise(r=>setImmediate(r));if(!S.busy())break;}ok(/받지 못해/.test(S.tip())&&!S.busy()&&has(S.draw(dt,e),BODY),'끝내 못 받으면 그렇게 알리고 2D',S.tip());}
- {const S=await stage({dom:true,room:{id:'last300',layer:'STORY',enemies:[]}}),e=S.boss({name:'다른 몹'});S.draw(dt,e);S.button().click();S.W.time+=3;S.draw(dt,e);ok(!S.busy()&&/모델이 없어/.test(S.tip()),'다른 방의 안내는 그대로',S.tip());
+ {const S=await stage({dom:true,storage:{[KEY]:'off'}/* R2920: 2D 를 고른 사람에서 시작 */,room:{id:'last300',layer:'STORY',enemies:[]}}),e=S.boss({name:'다른 몹'});S.draw(dt,e);S.button().click();S.W.time+=3;S.draw(dt,e);ok(!S.busy()&&/모델이 없어/.test(S.tip()),'다른 방의 안내는 그대로',S.tip());
   // 드나든 뒤에도 '불러오는 중'이 끝없이 남지 않음
   S.button().click();S.W.room={id:'last301',layer:'STORY',enemies:[]};S.button().click();let q=S.boss();await S.ready(q);S.W.room={id:'restLast2',layer:'STORY',enemies:[]};for(let i=0;i<40;i++){S.W.time+=1;S.pump();}S.W.room={id:'last301',layer:'STORY',enemies:[]};q=S.boss();await S.ready(q);S.draw(dt,q);
   S.button().click();S.draw(dt,q);S.button().click();for(let i=0;i<3;i++)S.draw(dt,q);ok(!S.busy()&&/3D로 바꿨/.test(S.tip()),'방을 드나든 뒤에도 바로 바꿨다고 함',S.tip());}

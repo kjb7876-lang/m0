@@ -162,7 +162,7 @@ const restP=(()=>{const P=[],Q=[];m.def.t.forEach((t,i)=>{const p=m.def.parents[
  ok(Array.isArray(lap)&&Array.isArray(calm)&&a.length===b.length&&a.length>3000&&d===0,'달리기·돌기·멈춤·막기·쉬기에서는 외투가 전과 똑같이 움직임(앞자락 얹기는 쏠 때만) [가장 큰 차이]',d);
  ok(OTHERS.every(h=>{const c=g0.__STORYWORLD_HERO_LOOK_R1600__.HEROES[h]?.body?.coat;return c?.lap===undefined&&c?.calm===undefined;}),'앞자락 얹기는 기억사수 외투에만');}
 {/* 어두운 갈색 바닥에서 몸을 떼어 내는 밝은 테 한 줄: 먹선 바깥, 게임 화면에서 1~1.5픽셀, 예전의 두꺼운 크림색이 아니라 하늘빛 흰색, 안쪽 주름에는 서지 않는다. 화면이 작을 때 굵기에 곱하는 배율은 본편 연결 파일에서 읽는다. 폭 2~3픽셀인 앞자락을 먹선이 다 먹지 않게 먹선은 한 픽셀 안(다른 영웅은 1.35 그대로) */const p=CFG?.pale||[],l=CFG?.line||{},px=l.px??1.35,lo=+(/A\.look\.screen\(q\.width,q\.height,clamp\(px\/200,([\d.]+),/.exec(motSrc)||[])[1],w=((l.wide??2.25)-px)*lo;
- ok(p.length===3&&min(...p)>=.88&&p[2]>=p[0]+.06&&w>=1.1&&w<=1.5&&px*lo>=.8&&px*lo<=1&&CFG.paleIn>=.25,'먹선 바깥의 밝은 테: 하늘빛 흰색, 게임에서 1.1~1.5픽셀, 몸 바깥에만. 먹선은 한 픽셀 안 [색, 테, 먹선, 안쪽을 비우는 깊이]',[p,r3(w),r3(px*lo),CFG?.paleIn??null]);}
+ ok(p.length===3&&.2126*p[0]+.7152*p[1]+.0722*p[2]>=.45&&.2126*p[0]+.7152*p[1]+.0722*p[2]<=.62&&p[2]>=p[0]*1.5&&w>=1.1&&w<=1.5&&px*lo>=.8&&px*lo<=1&&CFG.paleIn>=.25,'먹선 바깥의 밝은 테: 푸른 중간 밝기(12-26 R2900: 사용자가 아래로 걸을 때 그림이 버그 같다고 한 원인 가운데 하나가 흰 외투와 한 덩이가 되던 하늘빛 흰 테라 바꿈), 게임에서 1.1~1.5픽셀, 몸 바깥에만. 먹선은 한 픽셀 안 [색, 테, 먹선, 안쪽을 비우는 깊이]',[p,r3(w),r3(px*lo),CFG?.paleIn??null]);}
 
 // ── ⑦ 본편 연결
 {const w=mk(),H=w.__STORYWORLD_HERO_R1600__;ok(H.on()&&H.heroes().includes(ID)&&OTHERS.every(h=>H.heroes().includes(h)),'본편 연결 표에 있음(먼저 넣은 영웅 일곱도 그대로)',H.heroes());const r=await w.fetch(OLD),b=await r.arrayBuffer(),d=await w.fetch(DELTA);ok(b.byteLength===glb.length&&w.calls.includes(BIN)&&!w.calls.includes(OLD)&&d.ok===false,'새 모델과 동작을 함께 받고 예전 파일은 안 받음',w.calls);
