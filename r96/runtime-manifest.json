@@ -35809,8 +35809,8 @@
     },
     {
       "path": "assets/r1600/michaela-3d.glb",
-      "bytes": 1468932,
-      "sha256": "4648a877150e96ed882a7ec2d5176675137fcb2d55cf3e3fa0a54e643be767e6"
+      "bytes": 1433508,
+      "sha256": "25d0a06de961a3a0a8f4181767c4d8709078214ce8f6a6a6d64a60556ebd5094"
     },
     {
       "path": "assets/r1600/michaela-motion.bin",
@@ -35829,8 +35829,8 @@
     },
     {
       "path": "assets/r1600/persona-3d.glb",
-      "bytes": 1071720,
-      "sha256": "9aede2edb63d5a023de36e4e578efd307b9da766041518432acdd7e5d8cfae0b"
+      "bytes": 1064368,
+      "sha256": "9bfe8548049b6e353ca20bdc03f6c01e0009c7ce95a008ed9a652fdd18aac3f5"
     },
     {
       "path": "assets/r1600/persona-motion.bin",
@@ -35839,8 +35839,8 @@
     },
     {
       "path": "assets/r1600/seoha-3d.glb",
-      "bytes": 1249860,
-      "sha256": "f504fb1720728a378c5667a13caf3c9e243b4a52ffe1c4cf2cb8e29ee7ae6984"
+      "bytes": 1271320,
+      "sha256": "8f744ccaaa7c8ed2b26b8e926e63e3ba8f2e1696f41d104a07d763e9af116802"
     },
     {
       "path": "assets/r1600/seoha-motion.bin",
@@ -100609,7 +100609,7 @@
     }
   ],
   "fileCount": 20121,
-  "totalBytes": 2831286688,
+  "totalBytes": 2831265372,
   "webHTMLSha256": "9d8568ddeb5a4919ecb87f232ba49d75f9fbe91050ab33b6ea43d2d4ad8cec01",
   "largest": [
     {
