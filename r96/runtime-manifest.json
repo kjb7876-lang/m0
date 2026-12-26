@@ -36070,7 +36070,7 @@
     {
       "path": "assets/r1600/slayer-motion.bin",
       "bytes": 252100,
-      "sha256": "080d82cd7faeaedc1d9f7e39b7db9e5c0a70fce8ee418d31cf5187e7fad99e1c"
+      "sha256": "3cd06e08ce5b5ba09053500e44eba2030acfbf2cc19d374e1c2bc2f9f118c362"
     },
     {
       "path": "assets/r1600/soul-flame.webp",
@@ -98784,8 +98784,8 @@
     },
     {
       "path": "hero-look-r1600.js",
-      "bytes": 85674,
-      "sha256": "ab9b479089cb1d586c4e495e4f22b3157bac9fe0934726641d4d68ba1116f29b"
+      "bytes": 85750,
+      "sha256": "6e816eb4830b80debfd339094778a328638f6a00e91e4de184cd0d4b6584643e"
     },
     {
       "path": "hero-motion-r1600.js",
@@ -98824,8 +98824,8 @@
     },
     {
       "path": "hero-rig-r1600.js",
-      "bytes": 150122,
-      "sha256": "e61f8647601415c9d2b32b7dd1cc8d19d4fb32b8b0aa8b067289563a60ca9724"
+      "bytes": 151119,
+      "sha256": "90e4a99d524ccea7d7d6d0e4e0220c3b622946da865f5111034fe20eb626d382"
     },
     {
       "path": "hero-row-r1106.js",
@@ -101589,7 +101589,7 @@
     }
   ],
   "fileCount": 20317,
-  "totalBytes": 2859337155,
+  "totalBytes": 2859338228,
   "webHTMLSha256": "9836ac30491cceeafb41aa4a58f4a3ce22893a1cad33e127be51a88d8e266f6a",
   "largest": [
     {

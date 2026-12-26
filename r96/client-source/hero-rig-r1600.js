@@ -74,7 +74,12 @@ function create(def,m,opt={}){const LIFTS=!!m.lift;
  // (바로 닿아야 하는 달리며 베기는 들어 올리는 동작을 빨리 감지 않고 건너뛴다)
  /* 메아리(동작 파일의 echo): 게임은 공격이 빨라져도 늘 누르고 e초 뒤에 한 발 더 낸다 → 그 획만 e초째 자세가 그때 오게 맞추고 나머지 시간을 남은 동작에 쓴다. .008 은 그 탄이 e초를 막 넘긴 장면에 나기 때문 */
  const strokeTime=u=>{const s=max(0,u-S.lag),q=S.rush/* 대기 시간이 빨리 줄 때(몰아치기)는 더 빨리 돌려 획을 끝까지 긋는다 */,r=max(q?.08:.12,S.cd-S.lead),k=min((m.stroke-m.hit)/r,q?2.6:1.5),e=S.from?0:m.echo?.[S.stroke];if(e&&s>S.lead){const E=max(e+.008,S.lead+.02);return s<=E?m.hit+(s-S.lead)*e/(E-S.lead):min(m.stroke,m.hit+e+(s-E)*min((m.stroke-m.hit-e)/max(.08,S.cd-E),q?2.6:1.5));}return s<=S.lead?m.hit-(S.lead-s)*min(m.hit/S.lead,q?2.6:1.35):min(m.stroke,S.from&&s>=S.from.s?S.from.u+(s-S.from.s)*S.from.k:m.hit+(s-S.lead)*k);};
- function poseAt(o,ahead){const t=S.t+ahead;
+ // ── 양날(R2589) ── 앞뒤가 같은 대검(opt.twin)은 손 안에서 반 바퀴 돌려 쥐어도 같은 칼이다. 구운 동작마다 어느 날이 앞인지가 달라, 그대로 이으면 베고 난 칼이 손 안에서 반 바퀴 헛돈다
+ //  → 동작이 바뀌는 순간 보이던 칼에 더 가까운 쪽으로 쥔다. 칼의 자리와 두 손의 자리는 그대로다(칼에서 본 왼손도 함께 반 바퀴)
+ const TWIN=!!opt.twin&&weapon!==undefined,twinTurn=o=>{const q=o.q,v=o.v,a=q[QW],b=q[QW+1],c=q[QL],d=q[QL+1];q[QW]=-q[QW+2];q[QW+1]=q[QW+3];q[QW+2]=a;q[QW+3]=-b;q[QL]=q[QL+2];q[QL+1]=q[QL+3];q[QL+2]=-c;q[QL+3]=-d;v[6]=-v[6];v[8]=-v[8];return o;};
+ const nearFace=()=>{S.twin=false;const q=poseAt(P0,0).q,d=D.q,w=QW,same=d[w]*q[w]+d[w+1]*q[w+1]+d[w+2]*q[w+2]+d[w+3]*q[w+3],other=-d[w]*q[w+2]+d[w+1]*q[w+3]+d[w+2]*q[w]-d[w+3]*q[w+1];S.twin=abs(other)>abs(same);};
+ const poseAt=(o,ahead)=>{posed(o,ahead);return S.twin?twinTurn(o):o;};
+ function posed(o,ahead){const t=S.t+ahead;
   if(S.kind==='run')return sample('run',S.runT+ahead*S.runRate,o);
   if(S.kind==='rise')return sample('Death',max(0,S.t-ahead*RISE.rate),o);
   if(S.kind==='attack')sample('chain',S.stroke*m.stroke+min(strokeTime(t),m.stroke-1e-4),o);
@@ -85,7 +90,7 @@ function create(def,m,opt={}){const LIFTS=!!m.lift;
   return o;}
  function go(kind,clip,blend){S.kind=kind;S.clip=clip;S.t=0;S.since=0;S.layered=false;S.turn=S.from=null;S.hold=S.lag=0;hl=blend;cut=true;}
  // 이어 붙이기: 지금 보이는 자세·속도와 새 동작의 차이를 재 두고, 그 차이만 임계 감쇠로 지운다
- function takeOffset(dt){poseAt(P0,0);poseAt(P1,1/120);const f=fresh?0:/* 길게 끊긴 두 장면의 차이는 빠르기가 아니다: .035초부터 덜 믿고 .08초면 버린다. 그대로 밀면 창이 손에서 빠져 혼자 날아간다 */clamp((.08-lastDt)/.045,0,1)/max(lastDt,1/240),adv=min(min(dt,.025)*f,2);/* 이번 장면에 보였어야 할 옛 자세 = 지난 자세 + 그 빠르기 × 한 장면. 이것과 새 동작의 차이를 재야 바뀌는 순간 멈칫하거나 뒤로 튀지 않는다 */
+ function takeOffset(dt){if(TWIN&&!fresh)nearFace();poseAt(P0,0);poseAt(P1,1/120);const f=fresh?0:/* 길게 끊긴 두 장면의 차이는 빠르기가 아니다: .035초부터 덜 믿고 .08초면 버린다. 그대로 밀면 창이 손에서 빠져 혼자 날아간다 */clamp((.08-lastDt)/.045,0,1)/max(lastDt,1/240),adv=min(min(dt,.025)*f,2);/* 이번 장면에 보였어야 할 옛 자세 = 지난 자세 + 그 빠르기 × 한 장면. 이것과 새 동작의 차이를 재야 바뀌는 순간 멈칫하거나 뒤로 튀지 않는다 */
   for(let j=0;j<NQ;j++){const a=j*4,b=j*3;if(fresh){for(let k=0;k<3;k++)off.x[b+k]=off.w[b+k]=0;continue;}
    
    tq[0]=-D1.q[a];tq[1]=-D1.q[a+1];tq[2]=-D1.q[a+2];tq[3]=D1.q[a+3];qmul(tq,4,D.q,a,tq,0);qlog(tv,0,tq,4);for(let k=0;k<3;k++)tv[6+k]=tv[k]*adv;qexp(tq,8,tv,6);qmul(tq,12,tq,8,D.q,a);
