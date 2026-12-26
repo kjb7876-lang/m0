@@ -40,7 +40,7 @@ const eq=(c,m,s,b)=>c.mid===m&&c.sub===s&&c.boss===b;
   h=await mk();await load(h,s);T(h,30);c=count(h);ok(z+': 새 창에서 불러와도 같다',h.run('room.samongR103.zone')===z&&eq(c,0,0,0),c);
   // ⑤ 살려 둔 우두머리는 돌아온다(다시 시작으로 건너뛰지 못한다)
   h=await mk();await go(h,z);T(h,5);climb(h,410,{leaveMid:1,leaveSub:1});const L0=count(h);s=save(h);await load(h,s);T(h,30);c=count(h);ok(z+': 살려 둔 중간보스 1·준보스 1은 불러온 뒤 그 수만큼만 돌아온다',L0.mid===1&&L0.sub===1&&eq(c,1,1,0),{L0,c});
-  ok(z+': 돌아온 준보스를 본떠 둘레의 몹이나 탑이 준보스를 불러내지 않는다',h.run(LIVE+".every(e=>!(e.r1206Fill||e.r170Summoned)||!/준보스/.test(e.name))")&&h.run(LIVE+".filter(e=>e.r170Tower).every(e=>!/준보스/.test(e.r170Tower.snap||''))")&&h.run(LIVE+".some(e=>e.r170Tower)"),h.run(LIVE+".filter(e=>e.r1206Fill||e.r170Tower).map(e=>e.name).join()"));
+  ok(z+': 돌아온 준보스를 본떠 둘레의 몹이나 탑이 준보스를 불러내지 않는다',h.run(LIVE+".every(e=>!(e.r1206Fill||e.r170Summoned)||!/준보스/.test(e.name))")&&h.run(LIVE+".filter(e=>e.r170Tower).every(e=>!/준보스/.test(e.r170Tower.snap||''))")&&/* R2680 사용자 12-26 '조형물이 적으로나타나 공격하는거 없애주셈': 탑 대신 일반 몹이 채운다 → 탑이 아니라 채운 몹이 있어야 이 검사가 뜻이 있다 */h.run(LIVE+".some(e=>e.r1206Fill)&&!"+LIVE+".some(e=>e.r170Tower)"),h.run(LIVE+".filter(e=>e.r1206Fill||e.r170Tower).map(e=>e.name).join()"));
   kill(h,'mid');kill(h,'sub');const b=climb(h,590);ok(z+': 이어서 하면 남은 것만 차례로 나온다(중간보스 5번째, 준보스 5·6번째)',b.mid===1&&b.sub===2,b);
   // ⑥ 옛 저장(기록 없음): 지난 처치 수만큼은 이미 나온 것으로 본다. 보스는 알 수 없으니 다시 나온다
   const old=JSON.parse(s);delete old.samongR103.grade;old.samongR103.kills=630;await load(h,JSON.stringify(old));T(h,30);c=count(h);ok(z+': 옛 저장도 한꺼번에 쏟아지지 않는다',eq(c,0,0,1),c);

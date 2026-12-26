@@ -1,0 +1,2 @@
+# bash pk.sh <이름…> : f/<이름>.glb → p/<이름>.glb (webp·meshopt)
+cd /tmp/w/gt; mkdir -p /tmp/h/p /tmp/h/tmp; for n in "$@"; do echo $n; done | xargs -P 4 -I{} sh -c 'G=node_modules/.bin/gltf-transform; T=/tmp/h/tmp/{}; $G resample /tmp/h/f/{}.glb $T.a.glb >/dev/null && $G prune $T.a.glb $T.b.glb >/dev/null && $G webp $T.b.glb $T.c.glb --quality 90 >/dev/null && $G meshopt $T.c.glb /tmp/h/p/{}.glb --level medium >/dev/null'; ls -la /tmp/h/p | awk '{print $9,$5}'

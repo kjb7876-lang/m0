@@ -1,0 +1,1 @@
+cd /tmp/w; export NODE_PATH=$(npm root -g); for n in "$@"; do node look.mjs /tmp/h/f/$n.glb /tmp/h/f/$n.v.png "Idle,0,0,12,330,170;Idle,0,60,25,330,170;Idle,0,90,8,330,170;Death,.4,60,25,330,150;Attack,.42,70,20,330,170;Attack,.5,70,20,330,170;Death,.98,60,30,330,170" 7 >/dev/null 2>&1; done

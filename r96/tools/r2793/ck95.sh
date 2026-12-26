@@ -1,0 +1,1 @@
+bash /tmp/h/put95.sh "$@" >/dev/null; cd /tmp/w/wts/r96; for n in "$@"; do k=$(grep "/$n/" qa/r2795/r2795-cpu-check.cjs | grep -o "relief[0-9a-z]*" | head -1); echo $k; done | xargs -P 4 -I{} sh -c 'echo "{} $(node qa/r2795/r2795-cpu-check.cjs {} 2>&1 | tail -1 | cut -c1-200)"'
