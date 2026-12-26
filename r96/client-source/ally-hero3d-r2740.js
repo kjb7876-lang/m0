@@ -32,6 +32,7 @@ function lighten(T,scene,buf,dec){const V=new DataView(buf),n=V.getUint32(0,true
  for(let i=0;i<n;i++){const nv=V.getUint32(4+i*12,true),count=V.getUint32(8+i*12,true),len=V.getUint32(12+i*12,true),g=geo.find(q=>!used.has(q)&&q.attributes.position.count===nv);if(g){used.add(g);const out=new Uint8Array(count*4);dec.decodeGltfBuffer(out,count,4,new Uint8Array(buf,at,len),'TRIANGLES');g.setIndex(new T.BufferAttribute(new Uint32Array(out.buffer),1));hit++;}at+=len+3&~3;}return hit;}
 const known=id=>G(()=>H13().heroes().includes(id),false);
 function load(id){const r=host();if(!on||!id||!r||!known(id))return null;let m=models[id];if(m&&(m.phase!=='old'||m.tries>=3||performance.now()<m.again))return m;
+ if(HEROES[id])G(()=>ensureImages(heroPaths(id)));/* 윤서하·EGO 는 2D 그림이 온 영웅만 부른다 */
  m=models[id]={phase:'wait',tries:(m?.tries||0)+1,scene:null,pool:[],again:0};stats.loads++;
  // 하나씩: 모델 여러 개를 한꺼번에 풀면 화면이 멈칫한다
  queue=queue.then(async()=>{const url=glb(id),lod=fetch('assets/r2740/'+id+'-lod.bin',{credentials:'same-origin'}).then(q=>q.ok?q.arrayBuffer():null).catch(()=>null),[{GLTFLoader},{MeshoptDecoder},{clone},data]=await Promise.all([import('./vendor/three/examples/jsm/loaders/GLTFLoader.js'),import('./vendor/three/examples/jsm/libs/meshopt_decoder.module.js'),import('./vendor/three/examples/jsm/utils/SkeletonUtils.js'),fetch(url,{credentials:'same-origin'}).then(q=>{if(!q.ok)throw Error('HTTP '+q.status+' '+url);return q.arrayBuffer();})]);
@@ -58,6 +59,8 @@ const extra=A=>A.look?[A.look.trail.mesh,A.look.shade.mesh]:[];
 function hideA(A){A.g.visible=false;for(const o of extra(A))o.visible=false;}
 function restart(A){A.body=NaN;A.yv=0;A.act=A.cut=null;A.was=null;if(A.look){A.look.rig.reset();A.look.trail.clear();A.mem=Object.assign(R16().pure.memory(),{n:A.mem.n});}else{A.M.core.forget();A.mem=ACT().memory();}}
 function release(A){hideA(A);A.p=null;A.t=NaN;models[A.id]?.pool.push(A);}
+// 한꺼번에 여럿 나오는 몸(헌터의 분신 넷)은 배우를 미리 채워 둔다: 한 번에 하나씩, 나오는 순간에 만들면 한두 장면 비어 보인다
+function spare(id,n){const m=models[id],r=host();if(!r||m?.phase!=='ready'||m.making||m.pool.length+cast.filter(a=>a.id===id).length>=n)return false;m.making=true;build(r,id,m).then(a=>{m.pool.push(a);},fail).finally(()=>{m.making=false;});return true;}
 // 몸 하나에 배우 하나. 같은 몸이 한 장면에 다른 자리에 또 그려지면(슬레이어의 그림자 베기) 둘째부터는 첫 배우의 자세를 베낀다
 const cast=[];let frame=0;
 function actorFor(r,p,id,nth){let A=cast.find(a=>a.p===p&&a.nth===nth&&a.id===id);if(A)return A;const m=models[id];if(!m||m.phase!=='ready')return null;A=m.pool.pop();
@@ -122,7 +125,7 @@ const done=new WeakSet();function wrapCommands(){const s=host()?.commands;if(!s|
 // ── 미리 받기 ── 부르고 나서 받으면 2D 로 나왔다가 3D 로 바뀐다. 배치한 영웅은 놓자마자, 부르는 영웅을 조종하면 부를 영웅을 하나씩
 function wanted(){const p=G(()=>player,null),W=[];if(!p)return W;for(const b of [...G(()=>window.__STORYWORLD_HERO_DEFENSE_R720__.allies().map(a=>a.hero),[]),...G(()=>window.__STORYWORLD_HERO_DEFENSE_R720__.bodies().map(idOf),[]),...G(()=>window.__STORYWORLD_EGO_SUMMON_R1157__.bodies().map(idOf),[]),...G(()=>window.__STORYWORLD_HUNTER_SQUAD_R952__.bodies().map(idOf),[])])W.push(b);
  const id=idOf(p),U=window.__STORYWORLD_PASSIVE_UNLOCK_R1025__;if(id==='hunter'&&G(()=>U.summonOpen('slayer'),true))W.push('slayer','hunter');if(id==='seoha')W.push(...G(()=>U.summonList('seoha',['seoha']),[]));if(id==='ego')W.push(...G(()=>Object.keys(HEROES).filter(h=>h!=='hwando'),[]));return [...new Set(W)].filter(h=>typeof h==='string'&&known(h));}
-let mainAt=0;function warm(){if(!on||!G(()=>H13().on()&&H13().inspect().ready,false)||!G(()=>!loading&&!!room,false))return;if(!mainAt)mainAt=performance.now();if(performance.now()-mainAt<1500)return;if(Object.values(models).some(m=>m.phase==='wait'))return;for(const id of wanted())if(!models[id]||models[id].phase==='old'){const m=load(id);if(m&&m.phase==='wait')return;}}
+let mainAt=0;function warm(){if(!on||!G(()=>H13().on()&&H13().inspect().ready,false)||!G(()=>!loading&&!!room,false))return;if(!mainAt)mainAt=performance.now();if(performance.now()-mainAt<1500)return;if(Object.values(models).some(m=>m.phase==='wait'))return;for(const id of wanted())if(!models[id]||models[id].phase==='old'){const m=load(id);if(m&&m.phase==='wait')return;}if(idOf(player)==='hunter')spare('hunter',4);}
 setInterval(()=>{try{wrapHero();wrapCommands();warm();}catch(e){fail(e);}},400);wrapHero();if(typeof addEventListener==='function')addEventListener('load',()=>{try{wrapHero();}catch(e){fail(e);}});
 window.__STORYWORLD_ALLY_HERO3D_R2740__=Object.freeze({revision:REV,on:()=>on,set(v){on=v!==false;G(()=>localStorage.setItem(KEY,on?'on':'off'));if(!on){for(const A of cast.splice(0))release(A);drawn=[];last=[];}return on;},can,ready,load,standing,hook:()=>{wrapHero();wrapCommands();},actors:()=>cast.map(A=>({id:A.id,p:A.p,g:A.g,look:A.look||null})),
  qaReady(v){forced=Array.isArray(v)?new Set(v):null;return !!forced;},pure:Object.freeze({idOf,isBody,isFoot,take}),
