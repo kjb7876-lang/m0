@@ -153,7 +153,7 @@ function mine(src){const o=P();if(!o||o.hero!==HERO||o.r949Summon)return false;i
 if(typeof hitEnemy==='function'){const base=hitEnemy;hitEnemy=function(e,value,source,...a){const r=base.call(this,e,value,source,...a);
  try{if(cur.length){if(r!==false)stats.heroHits++;}else if(!inner&&r!==false&&e&&on()&&mine(source))roll(e);}catch(err){fail(err);}return r;};}
 // 소환 영웅 몸으로 도는 동안: 공격력은 0.25배(서하 레벨·패시브로 계산된 값 기준), 지연 작업은 같은 몸으로 다시 끼워 돌리고, 쏜 탄에는 표식을 붙이고, 처치 경험치는 조종 영웅에게 준다.
-if(typeof attackPower==='function'){const base=attackPower;attackPower=function(...a){const v=base.apply(this,a);return cur.length&&fin(v)?v*HERO_K*(curS()?.k||1)*M1207(HERO):v;};}
+if(typeof attackPower==='function'){const base=attackPower;attackPower=function(...a){const v=base.apply(this,a);return cur.length&&fin(v)?v*HERO_K*M1207(HERO)*(curS()?.k||1):v;};}
 if(typeof delay==='function'){const base=delay;delay=function(sec,fn,...r){const s=curS();if(s&&typeof fn==='function'){const b=s.body,f=fn;fn=function(...x){if(!validS(s)||s.body!==b)return;return as(s,()=>f.apply(this,x));};}return base.call(this,sec,fn,...r);};}
 if(typeof makeShot==='function'){const base=makeShot;makeShot=function(x,y,ang,spd,dmg,opt,...r){if(cur.length)opt={...(opt||{}),r949Summon:true};return base.call(this,x,y,ang,spd,dmg,opt,...r);};}
 if(typeof gainXP==='function'){const base=gainXP;gainXP=function(...a){if(cur.length&&realP&&player!==realP){const b=player;player=realP;try{return base.apply(this,a);}finally{player=b;}}return base.apply(this,a);};}
