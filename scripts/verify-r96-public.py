@@ -135,6 +135,8 @@ for v in rows:
   expected[v['path']]=v['sha256']
  if v['path'] in ['hp-band-damage-r1440.js']:
   expected[v['path']]=v['sha256']
+ if v['path']=='survival-surge-r2990.js' or v['path'].startswith('assets/r2990/'):
+  expected[v['path']]=v['sha256']
  if v['path'] in ['survival-wings-r1430.js','survival-r600.js','hero-defense-r720.js','survival-coop-r1149.js','assets/r1430/portal-gold.webp']:
   expected[v['path']]=v['sha256']
 # R580: Pages 배포본은 r96/pages-exclude.json 접두어 파일을 빼고, PNG 는 무손실 재압축본(pages-deploy.json)을 올린다.

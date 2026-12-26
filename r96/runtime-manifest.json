@@ -47263,6 +47263,21 @@
       "sha256": "cdc76a956337c52edb4e0486935279a4509b388401ba030b3011b2e49aaf6965"
     },
     {
+      "path": "assets/r2990/bloom.webp",
+      "bytes": 183980,
+      "sha256": "3ad2bd6edd023463da8aada43adde5c9a8cde13a6345814eb27c6c7f764a4853"
+    },
+    {
+      "path": "assets/r2990/chest.webp",
+      "bytes": 80742,
+      "sha256": "50e4fb412e7d60d2fb78ce769745208beb1c4fcba484d6395bcbe09eba0a95b1"
+    },
+    {
+      "path": "assets/r2990/purge.webp",
+      "bytes": 105596,
+      "sha256": "fed9757f34f7e1fa4ecd7729bc87444b64efd2d5f6a2309352e4a2e23e624e90"
+    },
+    {
       "path": "assets/r302/fx/gunner/blink.webp",
       "bytes": 36996,
       "sha256": "335b57ea3caae0844abd19db24aa02ce195c7182566aace3975aa7b48549d3c9"
@@ -97589,8 +97604,8 @@
     },
     {
       "path": "decode-ahead-r1714.js",
-      "bytes": 33103,
-      "sha256": "c859cab9989d9d3b5b4e65a54d2ace5026261eb912259f2707822c8f76afb304"
+      "bytes": 33175,
+      "sha256": "6fc1eb8a33b9d7be16c775c0fa97d5f34497b928d1c42733c7966f316b4c3831"
     },
     {
       "path": "delivery/additional-audio13-20261005/processed/sfx-candidate/Resonance_energy_gai__2-1791000424116-211cce07.ogg",
@@ -98679,8 +98694,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 6622360,
-      "sha256": "5756839b865d8b1284db07bf805fab6cd187faf67eba49e190feb7c8be69e245"
+      "bytes": 6622410,
+      "sha256": "4aba4997f5acd822064829e9ae24225fd870bb8bce951bde5a0f246f8603c7df"
     },
     {
       "path": "ink-chars-r1090.js",
@@ -100639,18 +100654,23 @@
     },
     {
       "path": "survival-r600.js",
-      "bytes": 112848,
-      "sha256": "bec21ae97778e2abe5243e486c3ba238f5292d4963e0d3eb36d5c4144f89ea91"
+      "bytes": 113167,
+      "sha256": "f25b1657670d97e2358b7ecc0a2067bb892e67be84a63305537b65089f653066"
     },
     {
       "path": "survival-relic-r1482.js",
-      "bytes": 52325,
-      "sha256": "4f9ba892e38ec80c5cb4b37cf8a01793e4e0bb065d1e78f4791753e37b3160f5"
+      "bytes": 53050,
+      "sha256": "699745b03c16a8ba93bba07e011cb5e60f446474bb169f19580d5bbaf4d9b3f1"
     },
     {
       "path": "survival-samong-r1006.js",
       "bytes": 6856,
       "sha256": "7086bc5ad134d35418120f1e9be316437ac2a0a71d367dd2667320baf086b08a"
+    },
+    {
+      "path": "survival-surge-r2990.js",
+      "bytes": 25421,
+      "sha256": "94f0f2aa622c5bbc85468a68e596d688ab6264a6e32ecef0e498e84dd78ab1c7"
     },
     {
       "path": "survival-tower-progression-r1477.js",
@@ -100659,8 +100679,8 @@
     },
     {
       "path": "survival-wings-r1430.js",
-      "bytes": 69883,
-      "sha256": "007f7a1de11fdcd9917a45d637305f9e777a353c0ebeff0acfe03cc324afffab"
+      "bytes": 71618,
+      "sha256": "7ea3302b668eaeb236095815e5543953a5240ae04da58ad932fdc6ae3d4fe083"
     },
     {
       "path": "swamp-hands-r474.js",
@@ -101083,9 +101103,9 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 20216,
-  "totalBytes": 2836268479,
-  "webHTMLSha256": "5756839b865d8b1284db07bf805fab6cd187faf67eba49e190feb7c8be69e245",
+  "fileCount": 20220,
+  "totalBytes": 2836667119,
+  "webHTMLSha256": "4aba4997f5acd822064829e9ae24225fd870bb8bce951bde5a0f246f8603c7df",
   "largest": [
     {
       "path": "index.html",
