@@ -266,17 +266,17 @@ const NEW3D={
  namelessComrade:{glb:'assets/mob3d/r2783-dist04-nameless-comrade.glb',name:'이름 잃은 전우',size:/05-nameless-comrade/,eye:12,turn:28},// R2783 입체 · R1805 dist04
  wardenKnight:{glb:'assets/mob3d/r2783-dist04-revived-warden-knight.glb',name:'되살아난 수호기사',size:/201-revived-warden-knight/,eye:12,turn:28},// R2783 입체 · R1961 dist04
  pillarCaster:{glb:'assets/mob3d/r2783-dist05-black-pillar-spellcaster.glb',name:'검은기둥 주문사',size:/06-black-pillar-spellcaster/,eye:12,turn:28},// R2783 입체 · R1962 dist05
- infectedMedic:{glb:'assets/mob3d/r1964-ep1a08-quarantine-infected-medic.glb',name:'격리실 감염 의료인',size:/208-quarantine-infected-medic/,eye:12,card:true},// R1964 ep1a08
+ infectedMedic:{glb:'assets/mob3d/r2784-ep1a08-quarantine-infected-medic.glb',name:'격리실 감염 의료인',size:/208-quarantine-infected-medic/,eye:12,turn:28},// R2784(R1964 부조 → 입체) ep1a08
  corridorScream:{glb:'assets/mob3d/r2783-ep1a08-corridor-scream.glb',name:'복도 비명잔영',size:/214-corridor-scream/,eye:12,turn:28},// R2783 입체 · R1965 ep1a08
  lampAngel:{glb:'assets/mob3d/r2783-ep1a08-disinfection-lamp-angel.glb',name:'소독등 타락천사',size:/13-disinfection-lamp-fallen-angel/,eye:12,turn:28},// R2783 입체 · R1966 ep1a08
- pilgrimDemon:{glb:'assets/mob3d/r1967-dist05-summoning-pilgrim-demon.glb',name:'소환진 순례악마',size:/204-summoning-pilgrim-demon/,eye:12,card:true},// R1967 dist05
- prideMask:{glb:'assets/mob3d/r1970-ep1a10-white-mask-of-pride.glb',name:'오만의 흰 가면',size:/14-white-mask-of-pride/,eye:12,card:true},// R1970 ep1a10
+ pilgrimDemon:{glb:'assets/mob3d/r2784-dist05-summoning-pilgrim-demon.glb',name:'소환진 순례악마',size:/204-summoning-pilgrim-demon/,eye:12,turn:28},// R2784(R1967 부조 → 입체) dist05
+ prideMask:{glb:'assets/mob3d/r2784-ep1a10-white-mask-of-pride.glb',name:'오만의 흰 가면',size:/14-white-mask-of-pride/,eye:12,turn:44},// R2784(R1970 부조 → 입체) ep1a10
  glassWraith2:{glb:'assets/mob3d/r2783-ep1a09-glass-wraith.glb',name:'유리 망령',size:/07-glass-wraith/,eye:12,turn:48},// R2783 입체 · R1971 ep1a09
  circleAngel:{glb:'assets/mob3d/r2783-dist06-summoning-fallen-angel.glb',name:'소환진 타락천사',size:/206-summoning-fallen-angel/,eye:12,turn:28},// R2783 입체 · R1973 dist06
- pillarGargoyle:{glb:'assets/mob3d/r1974-dist05-black-pillar-gargoyle.glb',name:'검은기둥 가고일 수호자',size:/203-black-pillar-gargoyle-b/,eye:12,card:true,twins:{'202-black-pillar-gargoyle-a':'pillarGargoyleBeast'}},// R1974 dist05
+ pillarGargoyle:{glb:'assets/mob3d/r2784-dist05-black-pillar-gargoyle.glb',name:'검은기둥 가고일 수호자',size:/203-black-pillar-gargoyle-b/,eye:12,turn:28,twins:{'202-black-pillar-gargoyle-a':'pillarGargoyleBeast'}},// R2784(R1974 부조 → 입체) dist05
  pillarGargoyleBeast:{glb:'assets/mob3d/r2320-dist05-black-pillar-gargoyle-beast.glb',name:'검은기둥 가고일 수호자 2',size:/202-black-pillar-gargoyle-a/,eye:12,card:true},// R2320 dist05(같은 이름의 네발 원화)
- stabilizer:{glb:'assets/mob3d/r1976-ep1a08-stabilization-enforcer.glb',name:'안정화 집행체',size:/210-stabilization-enforcer/,eye:12,card:true},// R1976 ep1a08
- fallenGuard:{glb:'assets/mob3d/r1983-ep1a09b-fallen-guard.glb',name:'쓰러진 수호병',size:/211-fallen-sentinel\//,eye:12,card:true},// R1983 ep1a09b
+ stabilizer:{glb:'assets/mob3d/r2784-ep1a08-stabilization-enforcer.glb',name:'안정화 집행체',size:/210-stabilization-enforcer/,eye:12,turn:45},// R2784(R1976 부조 → 입체) ep1a08
+ fallenGuard:{glb:'assets/mob3d/r2784-ep1a09b-fallen-guard.glb',name:'쓰러진 수호병',size:/211-fallen-sentinel\//,eye:12,turn:28},// R2784(R1983 부조 → 입체) ep1a09b
  fallenSentinel:{glb:'assets/mob3d/r1968-dist03-fallen-sentinel.glb',name:'중간보스 · 쓰러진 수호병',size:/212-fallen-sentinel-mid/,eye:12,card:true},// R1968 ep1a09b(같은 이름의 일반 몹과 그림이 다름)
  facelessClapper:{glb:'assets/mob3d/r2010-ep1b05-faceless-applause.glb',name:'얼굴 없는 남자의 박수',size:/070-ep1b05-faceless-mans-applause/,eye:12,card:true,px:200},// R2010 ep1b05
  stitchedFox:{glb:'assets/mob3d/r2014-ep1b06-stuffed-fox-demon.glb',name:'박제된 여우의 악마',size:/072-ep1b06-stuffed-fox-demon/,eye:12,card:true,px:200},// R2014 ep1b06
