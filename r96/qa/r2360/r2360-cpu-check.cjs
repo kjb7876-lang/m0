@@ -24,7 +24,7 @@ const HEROES=['hwando','seoha','neon','michaela','lauren','hunter','slayer','gun
   /* 흘려보내는 동안 저절로 켜지는 각성(R571 이 대기 ×.77)이 비율에 섞이지 않게 */globalThis.CALM=()=>{player.hp=maxHP();player.ego=0;player.samong=0;};
   globalThis.FOE=()=>room.enemies.find(e=>e.boss&&e.hp>0);0`);
  async function enter(z){run(`if(room){room.enemies=[];room.engaged=false;room.finalizing=false;room.encounterStage='fieldReady';room.activeEncounter='';}projectiles=[];hazards=[];delayed=[];delete world['STORY:${z}'];0`);await run(`enterRegion('${z}',null,{layer:'STORY',travel777R72:true,noStory:true,difficultyR63:'normal'})`);await flush();skip();
-  run(`{const b=FOE();room.enemies=room.enemies.filter(e=>e===b||!e.boss&&!e.midboss).slice(0,40);if(!room.enemies.includes(b))room.enemies.push(b);room.engaged=false;room.encounterStage='bossReady';room.activeEncounter='finalBoss';summon3([b],'boss');b.spawnState='active';b.x=player.x+2;b.y=player.y;b.graceUntil=0;}0`);}
+  run(`{const b=FOE();room.enemies=room.enemies.filter(e=>e===b||!e.boss&&!e.midboss).slice(0,40);if(!room.enemies.includes(b))room.enemies.push(b);room.engaged=false;room.encounterStage='bossReady';room.activeEncounter='finalBoss';summon3([b],'boss');b.spawnState='active';b.x=player.x+2;b.y=player.y;b.graceUntil=0;player.hp=maxHP();}0`);}
  await enter('last305');
  // ── 영웅 기술 재사용 시간: Q
  //  길이 둘이다. 'key' = 누르거나 자동으로 special() 을 부름, 'chain' = 기억사수·사냥꾼 연계가 틱 안에서 스스로 씀. 길마다 원래 값이 달라 따로 견준다

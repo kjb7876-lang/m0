@@ -273,7 +273,7 @@ function wrapTower(){const B=window[TOWER];if(!B||B.__r1583||typeof B.dress!=='f
 
 try{if(active){wrapFetch();wrapApi();}}catch(e){fail(e);}
 if(active)(function loop(){try{hook();wrapTower();}catch(e){fail(e);}requestAnimationFrame(loop);})();
-window.__STORYWORLD_HWANDO_BODY_R1583__=Object.freeze({revision:REV,glb:GLB,hood:HOOD,on:()=>active,own,sword:()=>active?SWORD:null,set:v=>{G(()=>localStorage.setItem(KEY,v?'on':'off'));return !!v;},look:()=>last,
+window.__STORYWORLD_HWANDO_BODY_R1583__=Object.freeze({revision:REV,glb:GLB,hood:HOOD,on:()=>active,own,sword:()=>active?SWORD:null,set:v=>{G(()=>localStorage.setItem(KEY,v?'on':'off'));return !!v;},look:()=>last,dress:(T,model)=>dress(T,model,'host'),tend,/* R2740: 배치·소환된 환도도 본편과 같은 겉칠을 입는다 */
  pure:Object.freeze({limber,route,servedApi,edgePower,lineScale,lineGap,keenPx,farness,measure,trail,LOOK,EDGE,SMEAR,VERT,FRAG}),
  inspect:()=>({revision:REV,on:active,...stats,where:last?last.where:null,sword:!!(last&&last.sword),edge:last?+last.U.uEdge.value.y.toFixed(3):0,lastError})});
 })();

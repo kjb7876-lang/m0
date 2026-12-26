@@ -107,6 +107,7 @@ function sprayAngle(src){try{let s=src&&Number.isFinite(src.x)&&Number.isFinite(
  return Math.random()*Math.PI*2;}
 function spawn(damage,src){if(!prefs.blood||typeof player==='undefined'||!player)return 0;const now=T();if(now<lastSpawn)lastSpawn=-1;if(now-lastSpawn<.08){stats.bloodSkipped++;return 0;}lastSpawn=now;
  const share=clamp(damage/(maxHp()*.12)),k=.95+.6*share,a=sprayAngle(src),big=damage>=maxHp()*.05,x=player.x,y=player.y,id=++serial;
+ /* R2586: 줄기와 방울로 튀는 새 먹피 그림이 맡으면 예전 시트는 그리지 않는다 */try{if(window.__STORYWORLD_HURT_INK_R2586__?.spawn({x,y,angle:a,share,big})){stats.bloodSpawned++;return 1;}}catch(e){fail(e);}
  const add=row=>{while(list.length>=MAX)list.shift();list.push({id,x,y,...row});};
  // 피 튐 시트는 오른쪽 아래(+45°)로 뿌려지게 그려져 있다 → 회전 = 뿌릴 각 − 45°
  add({sheet:'splash',t0:now,k:k*1.25,z:.55,rot:a-Math.PI/4,fps:30,alpha:1});
