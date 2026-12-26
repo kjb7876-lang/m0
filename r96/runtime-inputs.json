@@ -19341,13 +19341,10 @@
     "assets/mob3d/r1980-ep1a10-drug-craver.glb",
     "assets/mob3d/r1981-dist01-web-bound-guardian.glb",
     "assets/mob3d/r1982-dist02-swamp-spirit.glb",
-    "assets/mob3d/r2783-dist03-violet-pursuer-angel.glb",
     "assets/mob3d/r2783-dist04-nameless-comrade.glb",
     "assets/mob3d/r2783-dist04-revived-warden-knight.glb",
     "assets/mob3d/r2783-dist05-black-pillar-spellcaster.glb",
     "assets/mob3d/r2783-dist06-summoning-fallen-angel.glb",
-    "assets/mob3d/r2783-ep1a08-corridor-scream.glb",
-    "assets/mob3d/r2783-ep1a08-disinfection-lamp-angel.glb",
     "assets/mob3d/r2783-ep1a09-glass-wraith.glb"
   ],
   "mediaPaths": [
@@ -20423,5 +20420,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "f6449e73c8e0707c09ea7292b1ac98124c2052eb8e01453e50b66e165992fbc0"
+  "runtimeManifestSHA256": "15082114d845371f325b68d0af40c43a68f9643174e78ee01f051f8c896ed30b"
 }
