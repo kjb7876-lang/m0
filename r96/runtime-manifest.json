@@ -49,8 +49,8 @@
     },
     {
       "path": "ally-hero3d-r2740.js",
-      "bytes": 23000,
-      "sha256": "10deafb42692fdce7f2d80725b618e0dc6124ce5f2f2ae88bee4a2432fbd3d0c"
+      "bytes": 23167,
+      "sha256": "cf43bc0a70bbb91dd6a47596cb148e1a9e148bc9457e872e093c230fb3220068"
     },
     {
       "path": "ambience-r125.js",
@@ -97873,6 +97873,11 @@
       "sha256": "a38ce4e9bc6eef38a3f49a05f986cd5294f4fe16d19f3e496792bd4920b27b99"
     },
     {
+      "path": "hero-echo-3d-r2862.js",
+      "bytes": 16450,
+      "sha256": "751bae7c4140d1cb00bd056c28e7aa43ac6b053c7a86802e2f9abe7d831f0c58"
+    },
+    {
       "path": "hero-face-r1550.js",
       "bytes": 16916,
       "sha256": "d663a2f4d9a94a9a17c94b364fa52fd79d09cff54d6e433edaeec025a2353e82"
@@ -98209,8 +98214,8 @@
     },
     {
       "path": "hwando-3d-r1302.js",
-      "bytes": 70165,
-      "sha256": "7feef088baff319122aebde92d8c75ddc36838f106c8af668e4d23db08f04f69"
+      "bytes": 70301,
+      "sha256": "387e79ee526c40bd4467750bb5c071f6ca5690c7548ad048c7f8ec78c58a01c9"
     },
     {
       "path": "hwando-acts-r1585.js",
@@ -98309,8 +98314,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 6622272,
-      "sha256": "b45877fe94d3299f67e480ee892d9caefec4ab9b8e00b2ba4abf8a1e84bfe16e"
+      "bytes": 6622320,
+      "sha256": "28cef7e4a2651f7b863244bddae65c7f5702383674964f9e5277c36c8de16577"
     },
     {
       "path": "ink-chars-r1090.js",
@@ -100708,9 +100713,9 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 20141,
-  "totalBytes": 2834612696,
-  "webHTMLSha256": "b45877fe94d3299f67e480ee892d9caefec4ab9b8e00b2ba4abf8a1e84bfe16e",
+  "fileCount": 20142,
+  "totalBytes": 2834629497,
+  "webHTMLSha256": "28cef7e4a2651f7b863244bddae65c7f5702383674964f9e5277c36c8de16577",
   "largest": [
     {
       "path": "index.html",

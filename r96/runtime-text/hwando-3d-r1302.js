@@ -801,7 +801,7 @@ function consume(r,commands,frame){if(!active()){caught=null;hide();return;}if(!
 // R350/R448의 ThreeRenderer 래퍼가 몸 상자를 먼저 쓴 뒤 호출하는 CommandScene.render 바로 앞에서만 몸을 뺀다.
 // 그래서 덧씌움 순서와 무관하게 원래 가림/유령 효과와 재귀 분신을 보존하고, 같은 scene의 층 1→2→3 pass는 그대로 둔다.
 let frameContext=null;
-function wrapCommands(r){const scene=r?.commands;if(!scene||typeof scene.render!=='function'||scene.render.__r1304)return;const base=scene.render,w=function(commands){try{consume(r,commands,frameContext);}catch(e){fail(e);hide();}try{return base.apply(this,arguments);}finally{frameContext=null;}};w.__r1304=true;scene.render=w;}
+function wrapCommands(r){const scene=r?.commands;if(!scene||typeof scene.render!=='function'||scene.render.__r1304)return;const base=scene.render,w=function(commands){try{consume(r,commands,frameContext);}catch(e){fail(e);hide();}window.__STORYWORLD_HERO_ECHO3D_R2862__?.take(commands,ready&&group?.visible?{g:group,id:HERO}:null);/* R2862: 분신도 3D 몸으로 */try{return base.apply(this,arguments);}finally{frameContext=null;}};w.__r1304=true;scene.render=w;}
 function prepare(r,frame){stats.frames++;frameContext=frame;wrapCommands(r);syncHero();if(!active()){caught=null;hide();return;}if(!ready){caught=null;hide();load(r);return;}loadSideArt(HERO);attach(r);}
 let depth=0;const wrapped=new WeakSet();
 const wrapFn=fn=>{if(fn.__r1304)return fn;const w=function(frame){if(depth===0){try{prepare(this,frame);}catch(e){fail(e);hide();}}depth++;try{return fn.apply(this,arguments);}finally{depth--;}};w.__r1304=w.__r1302=true;return w;};

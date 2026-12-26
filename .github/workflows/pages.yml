@@ -1400,6 +1400,7 @@ jobs:
           node r96/qa/r2740/r2740-cpu-check.cjs
           node r96/qa/r2860/r2860-cpu-check.cjs
           node r96/qa/r2860/r2860-guest-check.cjs
+          node r96/qa/r2860/r2862-echo-check.cjs
           node r96/qa/r1789/r1789-cpu-check.cjs
           node r96/qa/r2480/r2480-cpu-check.cjs
           node r96/qa/r2180/r2180-cpu-check.cjs

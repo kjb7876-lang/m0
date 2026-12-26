@@ -28,8 +28,10 @@ const isFoot=c=>!!c&&c.kind==='image'&&c.owner?.kind==='contact'||!!c&&c.kind===
 const models=Object.create(null);let forced=null,queue=Promise.resolve();
 const glb=id=>id===HW?'assets/r1302/hwando-3d.glb':'assets/r1305/'+id+'-3d.glb';/* 새 파일로 바꿔 받기는 R1600·R1583 이 맡는다 */
 // 가벼운 삼각형 목록(tools/r2740/lod.mjs): 배치 영웅은 화면에서 작고 여럿이라 몸·테두리 두 겹을 원본(영웅 하나에 약 18만)대로 그리면 무겁다. 꼭짓점·뼈·그림은 원본 그대로이고, 원본 파일이 바뀌어 수가 안 맞으면 쓰지 않는다
-function lighten(T,scene,buf,dec){const V=new DataView(buf),n=V.getUint32(0,true),geo=[];scene.traverse(o=>{if(o.isMesh&&o.geometry.index)geo.push(o.geometry);});const used=new Set();let at=4+n*12,hit=0;
- for(let i=0;i<n;i++){const nv=V.getUint32(4+i*12,true),count=V.getUint32(8+i*12,true),len=V.getUint32(12+i*12,true),g=geo.find(q=>!used.has(q)&&q.attributes.position.count===nv);if(g){used.add(g);const out=new Uint8Array(count*4);dec.decodeGltfBuffer(out,count,4,new Uint8Array(buf,at,len),'TRIANGLES');g.setIndex(new T.BufferAttribute(new Uint32Array(out.buffer),1));hit++;}at+=len+3&~3;}return hit;}
+// 도형마다 맞는 목록을 찾아 돌려준다(분신 R2862 도 쓴다)
+function thin(T,geo,buf,dec){const V=new DataView(buf),n=V.getUint32(0,true),out=new Map();let at=4+n*12;
+ for(let i=0;i<n;i++){const nv=V.getUint32(4+i*12,true),count=V.getUint32(8+i*12,true),len=V.getUint32(12+i*12,true),g=geo.find(q=>!out.has(q)&&q.attributes.position.count===nv);if(g){const b=new Uint8Array(count*4);dec.decodeGltfBuffer(b,count,4,new Uint8Array(buf,at,len),'TRIANGLES');out.set(g,new T.BufferAttribute(new Uint32Array(b.buffer),1));}at+=len+3&~3;}return out;}
+function lighten(T,scene,buf,dec){const geo=[];scene.traverse(o=>{if(o.isMesh&&o.geometry.index)geo.push(o.geometry);});const cuts=thin(T,geo,buf,dec);for(const [g,x] of cuts)g.setIndex(x);return cuts.size;}
 const known=id=>G(()=>H13().heroes().includes(id),false);
 function load(id){const r=host();if(!on||!id||!r||!known(id))return null;let m=models[id];if(m&&(m.phase!=='old'||m.tries>=3||performance.now()<m.again))return m;
  if(HEROES[id])G(()=>ensureImages(heroPaths(id)));/* 윤서하·EGO 는 2D 그림이 온 영웅만 부른다 */
@@ -128,6 +130,6 @@ function wanted(){const p=G(()=>player,null),W=[];if(!p)return W;for(const b of 
 let mainAt=0;function warm(){if(!on||!G(()=>H13().on()&&H13().inspect().ready,false)||!G(()=>!loading&&!!room,false))return;if(!mainAt)mainAt=performance.now();if(performance.now()-mainAt<1500)return;if(Object.values(models).some(m=>m.phase==='wait'))return;for(const id of wanted())if(!models[id]||models[id].phase==='old'){const m=load(id);if(m&&m.phase==='wait')return;}if(idOf(player)==='hunter')spare('hunter',4);}
 setInterval(()=>{try{wrapHero();wrapCommands();warm();}catch(e){fail(e);}},400);wrapHero();if(typeof addEventListener==='function')addEventListener('load',()=>{try{wrapHero();}catch(e){fail(e);}});
 window.__STORYWORLD_ALLY_HERO3D_R2740__=Object.freeze({revision:REV,on:()=>on,set(v){on=v!==false;G(()=>localStorage.setItem(KEY,on?'on':'off'));if(!on){for(const A of cast.splice(0))release(A);drawn=[];last=[];}return on;},can,ready,load,standing,hook:()=>{wrapHero();wrapCommands();},actors:()=>cast.map(A=>({id:A.id,p:A.p,g:A.g,look:A.look||null})),
- qaReady(v){forced=Array.isArray(v)?new Set(v):null;return !!forced;},pure:Object.freeze({idOf,isBody,isFoot,take}),
+ qaReady(v){forced=Array.isArray(v)?new Set(v):null;return !!forced;},pure:Object.freeze({idOf,isBody,isFoot,take,thin}),
  inspect:()=>({revision:REV,on,models:Object.fromEntries(Object.entries(models).map(([k,m])=>[k,m.phase])),light:Object.fromEntries(Object.entries(models).map(([k,m])=>[k,m.light||0])),actors:cast.map(A=>({id:A.id,x:A.e?.x,y:A.e?.y,a:A.e?.a,shown:A.g.visible,pose:A.look?{...A.look.rig.state}:A.act?A.act.id:A.cut?A.cut.move:'stand'})),...stats,ms:+(stats.ms/Math.max(1,stats.frames)).toFixed(3),lastError})});
 })();
