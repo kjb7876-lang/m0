@@ -219,7 +219,7 @@ const ACTS={
 
 // ── 움직임 ──
 function darkTo(){return S.mode==='sleep'?1:S.mode==='intro'?(S.snapped?mix(.55,1,ease((S.t-S.snap-.5)/1)):.3):S.mode==='turn'?mix(.4,1,ease((S.t-.7)/1)):S.mode==='dead'?mix(S.D.dim||.42,1,ease((S.t-lasts()+.9)/.8)):1;}
-function animate(dt){clock.game+=dt;if(!S)return;const k=(a,b,r)=>a+(b-a)*(1-Math.exp(-dt*r));S.dark=k(S.dark,darkTo(),S.mode==='intro'?7:4);S.open=k(S.open,S.want,2.6);S.lit+=clamp(S.litTo-S.lit,-dt*6,dt*6);S.go+=clamp(S.goTo-S.go,-dt,dt*.8);S.die+=clamp(S.dieTo-S.die,-dt,dt*.7);S.flash*=Math.exp(-dt*7);S.wave[0]+=dt*7.5;S.wave[1]*=Math.exp(-dt*1.1);ACTS[S.z].tick?.(dt);
+function animate(dt){clock.game+=dt;if(!S)return;if(S.mode==='dead'&&S.t>lasts()-1){/* 바닥에 열린 것도 장면과 함께 걷힌다 */S.goTo=S.want=S.litTo=0;}const k=(a,b,r)=>a+(b-a)*(1-Math.exp(-dt*r));S.dark=k(S.dark,darkTo(),S.mode==='intro'?7:4);S.open=k(S.open,S.want,2.6);S.lit+=clamp(S.litTo-S.lit,-dt*6,dt*6);S.go+=clamp(S.goTo-S.go,-dt,dt*.8);S.die+=clamp(S.dieTo-S.die,-dt,dt*.7);S.flash*=Math.exp(-dt*7);S.wave[0]+=dt*7.5;S.wave[1]*=Math.exp(-dt*1.1);ACTS[S.z].tick?.(dt);
  for(let i=strands.length-1;i>=0;i--){const s=strands[i];if(s.wait>0){s.wait-=dt;continue;}s.age+=dt;const end=s.life-s.age;if(end<=0||s.to<=0&&s.grow<=.002){strands.splice(i,1);continue;}
   const d=s.to-s.grow;s.grow+=Math.sign(d)*Math.min(Math.abs(d),dt*s.speed*(d<0?.6:1));s.fade=s.kind==='beam'?ease(s.age/.35)*ease(end/.6):clamp(end/.35);s.vib*=Math.exp(-dt*3.4);
   const K=s.soft?24:60,C=s.soft?3:4.6;for(let a=0;a<3;a++){s.v[a]+=((s.rest[a]-s.o[a])*K-s.v[a]*C)*dt;s.o[a]=clamp(s.o[a]+s.v[a]*dt,-6,6);}}
