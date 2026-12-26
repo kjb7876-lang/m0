@@ -234,7 +234,7 @@ const NEW3D={
  relief175:{glb:'assets/mob3d/r2797-mercy-corrector.glb',name:'기계화 제8단계 자비 교정관',size:/17-mechanized-stage8-mercy-corrector/,eye:12},// R2797(부조 → 입체) cult02
  relief190:{glb:'assets/mob3d/r2804-root-spilled-afterimage.glb',name:'뿌리에서 쏟아진 잔영',size:/02-root-spilled-afterimage/,eye:12,turn:50,samong:true},// R2804(다시 지음)
  relief193:{glb:'assets/mob3d/r2805-patched-rag-golem.glb',name:'기운 누더기 골렘',size:/17-patched-rag-golem/,eye:12,turn:50,samong:true},// R2805(팔다리와 무기를 공격 원화에서 따로 떠서 지음)
- relief199:{glb:'assets/mob3d/r2807-faceless-student.glb',name:'얼굴 없는 학생',size:/21-faceless-student/,eye:12,turn:35,samong:true},// R2807(원화 조각을 둘러 다시 지음)
+ relief199:{glb:'assets/mob3d/r2235-faceless-student.glb',name:'얼굴 없는 학생',size:/21-faceless-student/,eye:12,card:true,samong:true},// R2235 ep1a09
  relief200:{glb:'assets/mob3d/r2808-chalk-escaped-writing.glb',name:'칠판을 벗어난 글씨',size:/03-chalk-escaped-writing/,eye:12,turn:45,px:212,samong:true},// R2808(팔다리 다시 지음)
  relief203:{glb:'assets/mob3d/r2808-re-raised-challenger.glb',name:'다시 일으켜 세워진 도전자',size:/18-re-raised-challenger/,eye:12,turn:50,samong:true},// R2808(팔다리 다시 지음)
  relief205:{glb:'assets/mob3d/r2805-rule-keeping-mannequin.glb',name:'규칙을 어기지 않는 마네킹',size:/20-rule-keeping-mannequin/,eye:12,turn:50,samong:true},// R2805(팔다리와 무기를 공격 원화에서 따로 떠서 지음)
@@ -251,7 +251,7 @@ const NEW3D={
  relief241:{glb:'assets/mob3d/r2795-next-seat-shot.glb',name:'다음 자리를 노리는 사격',size:/16-next-seat-shot/,eye:12,samong:true},// R2795(부조 → 입체) ep1a10
  relief246:{glb:'assets/mob3d/r2801-paper-figure.glb',name:'종이 형상',size:/22-paper-figure/,eye:12,samong:true},// R2801(다시 지음)
  relief249:{glb:'assets/mob3d/r2796-sealed-names.glb',name:'막힌 이름들',size:/12-sealed-names/,eye:12,samong:true},// R2796(부조 → 입체) ep1a10
- relief252:{glb:'assets/mob3d/r2805-wall-clockhand-wreck.glb',name:'성벽과 시곗바늘의 잔해',size:/13-wall-clockhand-wreck/,eye:12,turn:50,samong:true},// R2805(팔다리와 무기를 공격 원화에서 따로 떠서 지음)
+ relief252:{glb:'assets/mob3d/r2252-wall-clockhand-wreck.glb',name:'성벽과 시곗바늘의 잔해',size:/13-wall-clockhand-wreck/,eye:12,card:true,samong:true},// R2252 kair05
  relief150a:{glb:'assets/mob3d/r2807-kair03-timecore-order-wave-1.glb',name:'시간핵의 명령 파동 1',size:/105-kair03-timecore-order-wave-1/,eye:12,turn:45},// R2807(원화 조각을 둘러 다시 지음)
  relief150b:{glb:'assets/mob3d/r2794-kair03-timecore-order-wave-3.glb',name:'시간핵의 명령 파동 3',size:/106-kair03-timecore-order-wave-3/,eye:12},// R2794(부조 → 입체) kair03
  pursuerAngel:{glb:'assets/mob3d/r2786-dist03-violet-pursuer-angel.glb',name:'보라검 추격천사',size:/04-violet-blade-pursuer-angel/,eye:12,turn:28},// R2786 입체 · R1803 dist03

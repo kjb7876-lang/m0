@@ -6249,8 +6249,8 @@
     },
     {
       "path": "assets/mob3d/r2805-fallen-sentinel.glb",
-      "bytes": 393648,
-      "sha256": "327508dd9b67e979c51871dfe2af2c2cf29eb4b997b9af762b35e8daa78bb9ac"
+      "bytes": 422008,
+      "sha256": "3fe26bb1bb959a213e2121b1f38e29e594d212480457410bce80f5334c50a7e9"
     },
     {
       "path": "assets/mob3d/r2805-first-order-drill-knight.glb",
@@ -6264,23 +6264,23 @@
     },
     {
       "path": "assets/mob3d/r2805-mechanized-prison-knight.glb",
-      "bytes": 419868,
-      "sha256": "2e739ed14716d879340f45ba10ec171ddd098574527d875c49f5b6f4820933a8"
+      "bytes": 415532,
+      "sha256": "1fe4175ff7337461b177cec87186f8e6d408274247e3e76745b028e5505ba51e"
     },
     {
       "path": "assets/mob3d/r2805-murder04-vacancy-mark-remnant.glb",
-      "bytes": 391888,
-      "sha256": "e529a967e59bb8676cf78b49e8d6b9eccdd812810fa6da271a34ea3eb7c7fbd6"
+      "bytes": 392292,
+      "sha256": "ea8d1aa944868b57b31962b1bf545d6e150b151006d2c5b20d33508f434f73ee"
     },
     {
       "path": "assets/mob3d/r2805-patched-rag-golem.glb",
-      "bytes": 348452,
-      "sha256": "f136466cfaee37f661c4b715a56b1084cdadf1721cce3470c0219f34154cc264"
+      "bytes": 348476,
+      "sha256": "4504d0f8cf2263e63067d2071a9009258a79c6d4e2b4db8cc2b9f21b7f53b9e6"
     },
     {
       "path": "assets/mob3d/r2805-rule-keeping-mannequin.glb",
-      "bytes": 251140,
-      "sha256": "3104c51458ed3d14831bad45acc8b75e5480cd081ff1c978978fc9858acb76be"
+      "bytes": 254388,
+      "sha256": "6728749d1b53adbcfa9cebe0501d5090d95e92a317594cfd0c6225eebc25d23f"
     },
     {
       "path": "assets/mob3d/r2805-stitched-herald.glb",
@@ -6288,19 +6288,9 @@
       "sha256": "0795cee29d4c51ccddc2e6b27f846e029d61fcb828074813dde9a6b80e1cef3e"
     },
     {
-      "path": "assets/mob3d/r2805-wall-clockhand-wreck.glb",
-      "bytes": 463320,
-      "sha256": "ab0cc006958f143bc53f7fc75826b06ff5405edb47d6136a66a39c91e13cb96e"
-    },
-    {
-      "path": "assets/mob3d/r2807-faceless-student.glb",
-      "bytes": 355712,
-      "sha256": "376547779decd7f398ea414633e2813574d95e92ea8a266141daaecfdeac18e2"
-    },
-    {
       "path": "assets/mob3d/r2807-kair03-timecore-order-wave-1.glb",
-      "bytes": 653052,
-      "sha256": "21e93d0df6671ba200864086b6987b615df79a3a96b0d3c259f0beb16f486a40"
+      "bytes": 636228,
+      "sha256": "6ad21bad9115fbd0077f1539bb80bb1fad806c2e3150fe8efa6e36c30f1a558f"
     },
     {
       "path": "assets/mob3d/r2807-kair05-time-gatekeeper-07.glb",
@@ -6309,13 +6299,13 @@
     },
     {
       "path": "assets/mob3d/r2807-red-correction-mark.glb",
-      "bytes": 407780,
-      "sha256": "2a00020c59e2bcb61067cc0218598536ffe38e22fa11e5b2fdcd798fed713bdf"
+      "bytes": 407576,
+      "sha256": "4eb4e45b0a643941c1bf9ea3da3d2eecd6ebf6964710056550517fc9c66d98d7"
     },
     {
       "path": "assets/mob3d/r2807-torn-photo-wraith.glb",
-      "bytes": 400884,
-      "sha256": "5bbb5ed224748cd795b8c48d7bc9549e8755679f59e7d6d897a6c6e95eaae12d"
+      "bytes": 409564,
+      "sha256": "c32765a5fb7d917db737da2511c888b77f4a15f0e0432ca324251b6c5bae0e5b"
     },
     {
       "path": "assets/mob3d/r2808-alien-invader.glb",
@@ -101229,8 +101219,8 @@
     },
     {
       "path": "mob-3d-hf-r1410.js",
-      "bytes": 123881,
-      "sha256": "68bdb17b744690d6f702234ec34ae80f48a5754912c1c331574cc05433f6e2d5"
+      "bytes": 123795,
+      "sha256": "1a4c5d27dc64cdf0a319b032afb0f8ce01994b0935f861ecd8608bce3eef43f4"
     },
     {
       "path": "mob-3d-hq-r1339.js",
@@ -103378,8 +103368,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 20675,
-  "totalBytes": 2927939714,
+  "fileCount": 20673,
+  "totalBytes": 2927139948,
   "webHTMLSha256": "3f1f5a7f3e2254a9179db82bda74e5427efb8cf2928087843dc9d1dbe1c17c2b",
   "largest": [
     {

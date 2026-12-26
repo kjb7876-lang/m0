@@ -131,7 +131,7 @@ def hammer(a,raw,h):
 def asm_pt(q):return V(q[0],(488-q[1])/KG,q[2])
 TA=224   # 따로 지은 팔 결의 높이(화소)
 HAM={'17-mechanized-stage8-mercy-corrector':dict(flip=1,leg=(296,322,46,338),erase={'walk_down4':[(0,342,197,512)],'idle_side4':[(0,352,200,512),(0,340,190,512)],'walk_side6':[(0,346,212,512),(0,400,222,460)],'walk_up4':[(313,372,512,448)]},build=hammer)}
-def make(folder,out,jo=.01,cells=(1,1,1),hy=.47,leg=0,ab=(.66,.60),hand=.42,sh=.80,robe=0.,style='swipe',arm='R',stoop=0,step_=.24,WT=1.,armw=1.,heavy=1.,SAT=1.3,CON=1.35,GAIN=1.1,CR=1.,tri=13000,split=1,cut=0,legs=1,fall='fwd',sag=.4,fp=1.,floor=0.,fy=0.,lk=1.,hs=.93,pit=1.,tw=1.,pb=1.,rc=54.,ln=1.,stp=1.,fb=1.,wb=0.,ta=0,tint=None,ham=0,er=2.2,one_=0,dk=0.,edge=.95,**hk):
+def make(folder,out,jo=.01,cells=(1,1,1),hy=.47,leg=0,ab=(.66,.60),hand=.42,sh=.80,robe=0.,style='swipe',arm='R',stoop=0,step_=.24,WT=1.,armw=1.,heavy=1.,SAT=1.3,CON=1.35,GAIN=1.1,CR=1.,tri=13000,split=1,cut=0,legs=1,fall='fwd',sag=.4,fp=1.,floor=0.,fy=0.,lk=1.,hs=.93,pit=1.,tw=1.,pb=1.,rc=54.,ln=1.,stp=1.,fb=1.,wb=0.,ta=0,tint=None,ham=0,er=2.2,one_=0,cln=0,dk=0.,edge=.95,**hk):
     global ONE,NOARM
     ONE=one_;NOARM=()
     if ta:import arms;NOARM=tuple('a'+q.get('s','R') for q in arms.ARMS[folder.split('/')[-1]] if 'at' in q)
@@ -168,6 +168,8 @@ def make(folder,out,jo=.01,cells=(1,1,1),hy=.47,leg=0,ab=(.66,.60),hand=.42,sh=.
     h.edge=edge
     if split:h.split(cuts(h,ab,hand,sh,cut=cut,hy=hy,leg=legs and robe<.3))
     P,N,F,im,uv=h.build(tri=tri,**(dict(size=(2048,900)) if X else dict(size=(2048,1024-TA)) if ta else {}));g0=P[:,1].min();g0=(488-np.where(old(folder,'walk_down4',cells[0])[0].any(1))[0][-1])/KG if ta and arms.FRONT.get(folder.split('/')[-1]) and robe>=.3 else g0;P=P-V(0,g0,0)   # 발까지 지운 몹은 원화의 발끝이 바닥
+    if cln:   # 옆그림의 겹친 팔 때문에 몸에 묻은 넓은 검은 얼룩을 지운다. 가는 금(판 이음매)은 남긴다
+        g_=cv2.cvtColor(im.astype(np.uint8),cv2.COLOR_RGB2GRAY);k_=lambda n:cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(n,n));w=cv2.dilate(cv2.morphologyEx((g_<cln).astype(np.uint8),cv2.MORPH_OPEN,k_(7)),k_(15));im=cv2.inpaint(im.astype(np.uint8),w,5,cv2.INPAINT_TELEA)
     # 그림마다 두 발의 높이가 조금 다르다 → 둘 다 바닥에 닿게 다리를 내린다
     HH=P[:,1].max();t=P[:,1]<hy*HH;md=getattr(h,'mid',0.);g=h.otag if h.otag is not None else np.full(len(P),'tr')
     for s in (1,-1):
