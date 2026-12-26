@@ -35904,8 +35904,8 @@
     },
     {
       "path": "assets/r1600/neon-3d.glb",
-      "bytes": 1457940,
-      "sha256": "bc9b02640e2652a0520311acb23444977c29ebce4818f85a5f22ed1d75e12805"
+      "bytes": 1457980,
+      "sha256": "f61f157ded52155a4dad2556e4736a76a262d6bab847dbbbd7984ce3303d61d4"
     },
     {
       "path": "assets/r1600/neon-motion.bin",
@@ -98484,8 +98484,8 @@
     },
     {
       "path": "hero-look-r1600.js",
-      "bytes": 86650,
-      "sha256": "e1c0273b0103ea36d11b5165137cca192069ea0363b858cf80c5628f9e321ee3"
+      "bytes": 86932,
+      "sha256": "dbb78f27bb6ede04450c920027453c2bf304676837e3d06bf5e93100429c4cd0"
     },
     {
       "path": "hero-motion-r1600.js",
@@ -98524,8 +98524,8 @@
     },
     {
       "path": "hero-rig-r1600.js",
-      "bytes": 152649,
-      "sha256": "0f47d56d80669acfc3fdfd1e3f9bf3322f735eed6af8a603b15536258e98a07c"
+      "bytes": 153946,
+      "sha256": "bc90a443c0fd60a1943afd8cb90f9787c43598ba2bcbc641abd7872a92a946d5"
     },
     {
       "path": "hero-row-r1106.js",
@@ -101279,7 +101279,7 @@
     }
   ],
   "fileCount": 20255,
-  "totalBytes": 2843270373,
+  "totalBytes": 2843271992,
   "webHTMLSha256": "f832dcd6b8facbd8d8e34ccb3889d35a4d5c0097ca8fbc10584052361a10dd86",
   "largest": [
     {
