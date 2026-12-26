@@ -18,7 +18,7 @@ const bez=(p,t)=>{const u=1-t;return[0,1,2].map(i=>u*u*u*p[0][i]+3*u*u*t*p[1][i]
 /* 띠 하나를 t 에서 둘로 자른다. 뒤 토막은 끝(끊긴 자리)이 마지막 점이 되도록 거꾸로 돌려준다 */
 const split=(p,t)=>{const L=(a,b)=>a.map((v,i)=>mix(v,b[i],t)),a=L(p[0],p[1]),b=L(p[1],p[2]),c=L(p[2],p[3]),d=L(a,b),e=L(b,c),m=L(d,e);return[[p[0].slice(),a,d,m],[p[3].slice(),c,e,m.slice()]];};
 /* 방 한가운데를 둘러싼 자리. 각도 0 = 화면 위쪽(x+y 가 줄어드는 쪽), + 는 화면 오른쪽으로 */
-const seat=()=>G(()=>window.__STORYWORLD_BOSS_ROOMS_R3080__.seat(),null)||S?.D.seat||RULE.seat,around=(a,r)=>{const c=seat();return[c.x+Math.cos(a-Math.PI*.75)*r,c.y+Math.sin(a-Math.PI*.75)*r];};
+const seat=()=>G(()=>window.__STORYWORLD_BOSS_ROOMS_R3080__.seat(),null)||(S?.dream?DREAM().seat():null)||S?.D.seat||RULE.seat,around=(a,r)=>{const c=seat();return[c.x+Math.cos(a-Math.PI*.75)*r,c.y+Math.sin(a-Math.PI*.75)*r];};
 /* 뒤에 선 것은 높이, 앞에 선 것은 낮게: 싸움을 가리지 않는다 */
 const back=a=>.5+.5*Math.cos(a);
 
@@ -45,8 +45,10 @@ const busy=()=>G(()=>!!(modal||loading||typeof storyScene!=='undefined'&&storySc
 const cinema=()=>G(()=>window.__STORYWORLD_CINEMA_MODE_R370__.prefs().on===true,false);
 const seenOf=(k,z)=>G(()=>JSON.parse(localStorage.getItem(k)||'[]'),[]).includes(z),mark=(k,z)=>G(()=>{const l=JSON.parse(localStorage.getItem(k)||'[]');if(!l.includes(z)){l.push(z);localStorage.setItem(k,JSON.stringify(l));}});
 /* 이야기의 그 보스 방과, 같은 보스를 쓰는 이야기의 문·탑 쿼터뷰(R3080)에서만. 무한생존 본진·완전 3D·되찾아온 방·영화 모드·함께하기에서는 원래 전투 그대로 */
+/* R2966 사몽의 대면 구역: 열쇠는 구역 id, 자리는 단상, 보스는 그 방이 세운 보스, 국면은 진술·매듭이 풀린 만큼 */
+const DREAM=()=>window.__STORYWORLD_DREAM_BOSS_R2966__,dream=()=>G(()=>DREAM().key(),null),at=()=>dream()||G(()=>zone,'');
 const ROOMS=()=>window.__STORYWORLD_BOSS_ROOMS_R3080__,roomKind=()=>G(()=>ROOMS().kind(),null);
-function here(){const r=R();return !!(on&&r&&G(()=>started,false)&&SCENES[G(()=>zone,'')]&&r.layer==='STORY'&&!r.egoVisitId151&&solo()&&!cinema()
+function here(){const r=R();return !!(on&&r&&G(()=>started,false)&&SCENES[at()]&&(r.layer==='STORY'||!!dream())&&!r.egoVisitId151&&solo()&&!cinema()
  &&(roomKind()||!r.survivalR600&&!G(()=>window.__STORYWORLD_SURVIVAL_R600__.active(),false)&&!G(()=>window.__STORYWORLD_TOWER_R1431__.here(),false)));}
 const alive=e=>!!e&&e.hp>0&&!e.deadRecorded&&(!e.spawnState||e.spawnState==='active');
 const bossIn=(r,id)=>(r?.enemies||[]).find(e=>e&&(e.nativeId===id||e.id===id)&&!e.r945Clone&&!e.r61Summoned)||null;
@@ -54,14 +56,15 @@ const B3=()=>window.__STORYWORLD_BOSS3D_R1590__,act3=(k,o)=>G(()=>B3().act(S.e,k
 
 // ── 진행 ──
 let S=null;const lasts=()=>S.D.dead||RULE.dead[S.z],/* 이야기가 정한 패배(R75)는 보스의 체력을 남긴 채 끝난다 */lost=()=>S.room?.r75Falling===true&&!roomKind()/* 이야기의 문·탑은 이 값을 늘 참으로 두어 그 패배를 끈다 */,/* 뒤 글을 놓아주는 때 */handAt=()=>S.cut??lasts()-RULE.rest;const clock={game:0,real:0,dt:0},slow={k:1,left:0};
-function fresh(r,e,z){return{z,D:SCENES[z],room:r,e,mode:'sleep',t:0,stage:0,holdTo:0,hx:e.x,hy:e.y,snap:RULE.snap,end:RULE.intro,snapped:false,acted:false,named:false,later:null,cut:null,pace:1,q:[],wave:[9,0],open:0,want:0,lit:0,litTo:0,go:0,goTo:0,die:0,dieTo:0,flash:0,dark:1,done:false,seen:seenOf(SEEN,z)};}
+function fresh(r,e,z){return{z,D:SCENES[z],room:r,e,dream:!!dream(),mode:'sleep',t:0,stage:0,holdTo:0,hx:e.x,hy:e.y,snap:RULE.snap,end:RULE.intro,snapped:false,acted:false,named:false,later:null,cut:null,pace:1,q:[],wave:[9,0],open:0,want:0,lit:0,litTo:0,go:0,goTo:0,die:0,dieTo:0,flash:0,dark:1,done:false,seen:seenOf(SEEN,z)};}
 function slowmo(k,sec){if(calm())return;slow.k=k;slow.left=sec;}
 function hold(sec){S.holdTo=Math.max(S.holdTo,T()+sec);S.hx=S.e.x;S.hy=S.e.y;S.e.r1640Quiet=Math.max(+S.e.r1640Quiet||0,S.holdTo+.4);}
 /* 장면의 사건: 시각(장면 안의 초) → 할 일. 차례대로 한 번씩 */
 const on1=(t,f)=>S.q.push({t,f});
 function cue(){S.q.sort((a,b)=>a.t-b.t);while(S&&S.q.length&&S.q[0].t<=S.t+1e-9){const c=S.q.shift();stats.events++;c.f();}}
 function go(mode){S.mode=mode;S.t=0;S.q.length=0;}
-function begin(){const e=S.e,f=e.hp/Math.max(1,+e.maxHp||1);S.stage=stageOf(f);
+const level=f=>S.dream?DREAM().stage(f):stageOf(f);
+function begin(){const e=S.e,f=e.hp/Math.max(1,+e.maxHp||1);S.stage=level(f);
  if(S.stage>0||f<.985){/* 이어 하기: 지나간 등장은 다시 보여 주지 않는다 */go('fight');S.snapped=true;ACTS[S.z].ready();form3(S.stage);return;}
  stats.intros++;go('intro');ACTS[S.z].intro(S.snap);S.t=calm()||S.seen?RULE.again:0;hold(RULE.intro-S.t);mark(SEEN,S.z);if(S.t<.01)thump(.8);}
 function turn(n){S.stage=n;stats.turns++;go('turn');hold(RULE.held);S.wave=[0,1.3];slowmo(.35,.45);shake(.5);form3(n);act3('form'+n);thump(1);ACTS[S.z].turn(n);}
@@ -73,10 +76,10 @@ function tickStage(dt){const e=S.e;S.t+=dt*S.pace;
  if(S.mode==='intro'){if(!S.acted&&S.t>=S.snap-1.2){S.acted=true;const a=act3('intro');if(a?.marks?.snap>0){const d=S.t+a.marks.snap-S.snap;if(d>0){for(const c of S.q)if(c.t>=S.snap-.02)c.t+=d;S.snap+=d;S.end+=d;}hold(S.end-S.t);}}
   cue();if(!S.snapped&&S.t>=S.snap){S.snapped=true;S.wave=[0,1.6];S.flash=.7;shake(.8);thump(1);rumble(.9,1);slowmo(.3,.26);ACTS[S.z].snap();nameCard();}if(S.t>=S.end)go('fight');return;}
  cue();if(S.mode==='turn'&&S.t>=RULE.turnT)go('fight');
- if(S.mode==='fight'){const n=stageOf(f);if(n>S.stage)turn(n);}
+ if(S.mode==='fight'){const n=level(f);if(n>S.stage)turn(S.dream?S.stage+1:n);}
  if(S.mode==='dead'&&!S.done&&S.t>=lasts())S.done=true;}
-function step(dt){const r=R();if(!here()){if(S)leave();return;}if(S&&(S.room!==r||S.z!==G(()=>zone,'')))leave();
- if(!S){const z=G(()=>zone,''),e=bossIn(r,SCENES[z].id);if(!e||!(e.hp>0)||e.deadRecorded)return;S=fresh(r,e,z);ACTS[z].set();}
+function step(dt){const r=R();if(!here()){if(S)leave();return;}if(S&&(S.room!==r||S.z!==at()))leave();
+ if(!S){const z=at(),e=dream()?DREAM().boss(r):bossIn(r,SCENES[z].id);if(!e||!(e.hp>0)||e.deadRecorded)return;S=fresh(r,e,z);if(S.dream){css();lamp(true);}ACTS[z].set();}
  tickStage(dt);if(S?.mode==='dead'&&S.t>=handAt()&&S.later){const f=S.later;S.later=null;f();}}
 function leave(){const f=S?.later;S=null;slow.left=0;undress();if(f&&G(()=>started,false)&&R()?.cleared!==true)G(f);}
 
@@ -88,7 +91,7 @@ function shot(){const e=S.e,p=P(),C=seat();if(calm()||!p)return[1,0,0];const see
  if(S.mode==='turn')return see(ease(S.t/.22)*(1-ease((S.t-1.1)/.65)),S.t<.55?1.3:1.04,.6);
  if(S.mode==='dead'){const L=lasts(),k=ease(S.t/.2)*(1-ease((S.t-L+1)/.9));return see(k,S.t<.8?1.38:S.D.far||1.02,.7);}
  return[1,0,0];}
-function camera(base,self,args,dt){if(raw!==null&&G(()=>zoom===shown,false))zoom=raw;raw=null;const p=P();let z=1,x=0,y=0;if(S&&p&&!busy())[z,x,y]=shot();
+function camera(base,self,args,dt){if(raw!==null&&G(()=>zoom===shown,false))zoom=raw;raw=null;const p=P();let z=1,x=0,y=0;if(S&&p&&!busy()){[z,x,y]=shot();if(S.dream&&!calm()&&!(S.mode==='dead'&&S.done))z*=1.17;/* 사몽의 큰 방에서는 이야기 방의 대결(R2130)만큼 다가선다 */}
  const g=1-Math.exp(-dt/.09);cam.z+=(z-cam.z)*g;cam.x+=(x-cam.x)*g;cam.y+=(y-cam.y)*g;if(Math.abs(cam.z-1)<.002&&z===1)cam.z=1;if(Math.hypot(cam.x,cam.y)<.01&&!x&&!y)cam.x=cam.y=0;
  let sx=0,sy=0;if(shakeA>.01){const t=clock.real*47;sx=Math.sin(t)*shakeA*.16;sy=Math.sin(t*1.31+2)*shakeA*.16;shakeA*=Math.exp(-dt*6.5);}else shakeA=0;
  const X=cam.x+sx,Y=cam.y+sy;let r;if(p&&(X||Y)){const a=p.x,b=p.y;p.x=a+X;p.y=b+Y;try{r=base.apply(self,args);}finally{p.x=a;p.y=b;}}else r=base.apply(self,args);
@@ -121,7 +124,7 @@ function spray(x,h,y,cell,n,v,o={}){if(low())n=Math.ceil(n*.45);for(let i=0;i<n;
 function fall(cell,n,o={}){for(let i=0;i<(low()?Math.ceil(n/2):n);i++){const a=rnd(TAU),r=rnd(o.r??5.4,.6),[x,y]=around(a,r);thing({x,y,h:rnd(o.h??6.5,3.6),cell,s:rnd(o.s??.42,(o.s??.42)*.6),rot:rnd(TAU),spin:rnd(1.4,-1.4),vx:rnd(.4,-.4),vy:rnd(.4,-.4),vh:-.4,g:.75,drag:.9,life:rnd(4.4,3),in:.4,wait:rnd(o.over??1.2),kind:'leaf',add:o.add??0});}}
 const free=(a,r)=>{for(let k=r;k>3.4;k-=.4){const[x,y]=around(a,k);if(!G(()=>blocked(x,y,.3),false))return[x,y];}return around(a,3.4);};
 const of=(L,k)=>L.filter(q=>q.kind===k);
-function undress(){strands.length=things.length=0;drop();}
+/* 사몽의 어두운 구역(손전등)에서는 장면이 서 있는 동안만 어둠을 옅게 한다 */const lamp=v=>G(()=>document.body.classList.toggle('r2966Dream',!!v));function undress(){lamp(false);strands.length=things.length=0;drop();}
 /* 하늘에서 내려오는 빛기둥 */
 const beam=(x,y,o={})=>strand({p:[V(x,-.05,y),V(x,3,y),V(x,6,y),V(x,9,y)],row:S.D.K.beam,w:o.w??1.5,w1:o.w1??2.2,grow:1,a:0,add:.9,sway:0,rep:.1,flow:.05,life:o.life??3,kind:'beam',wait:o.wait??0});
 
@@ -315,7 +318,7 @@ function paint(r){if(!S||!here()){if(X)for(const m of X.meshes)m.visible=false;r
 
 // ── 화면 겹 ── 위아래 검은 띠와 붓글씨 이름
 let cineOn=false,nameEl=null;function cine(v){G(()=>ROOMS().hush(v));if(v===cineOn)return;cineOn=v;css();G(()=>document.body.classList.toggle('r2951Cine',v));}
-function css(){if(G(()=>document.getElementById('r2951Css'),null))return;G(()=>{const s=document.createElement('style');s.id='r2951Css';s.textContent="body.r2951Cine #stage>*:not(canvas):not(#r2951Bars):not(#r2951Name):not(#vignetteR100):not(#ambienceR100):not(#darkR123):not(#r2130Veil):not(#hurtFlashR101):not(#passiveEnvironmentR62):not(#cinemaR114):not(#r182Cone),body.r2951Cine #combat-hud-r51,body.r2951Cine #r1153-status-hud,body.r2951Cine #r780Marks,body.r2951Cine #hint,body.r2951Cine #r1141Narr.music,body.r2951Cine>header>*,body.r2951Cine>footer{opacity:0!important;transition:none!important}body.r2951Cine #r1141Narr:not(.music){background:radial-gradient(closest-side,rgba(5,4,7,.74),rgba(5,4,7,.46) 58%,rgba(5,4,7,0))!important}body.r2951Cine>header{background:#050406!important;border-color:transparent!important;box-shadow:none!important}#r2951Bars{position:absolute;inset:0;z-index:6;pointer-events:none;overflow:hidden}#r2951Bars i{position:absolute;left:0;right:0;height:9%;background:#050406;transition:transform .4s cubic-bezier(.3,0,.2,1)}#r2951Bars i:first-child{top:0;transform:translateY(-101%)}#r2951Bars i:last-child{bottom:0;transform:translateY(101%)}body.r2951Cine #r2951Bars i{transform:none}#r2951Name{position:absolute;left:6%;top:62%;transform:translate(0,-50%);transform-origin:0 50%;z-index:7;pointer-events:none;text-align:left;color:#f3ece0;font-family:'SWInk','Nanum Brush Script','Nanum Myeongjo',serif;line-height:1;white-space:nowrap}#r2951Name small{display:block;font-size:clamp(17px,3.6vh,34px);margin-bottom:.35em;color:#d8c9ab;text-shadow:0 0 3px #000,0 0 12px #000}#r2951Name b{display:block;font-weight:400;font-size:clamp(32px,8.4vh,88px);text-shadow:0 0 2px #0a0709,0 3px 0 #0a0709,0 0 26px #0a0709,0 0 54px var(--c)}#r2951Name i{display:block;height:3px;margin:.5em 0 0;width:86%;background:linear-gradient(90deg,var(--c),var(--c) 60%,transparent)}";document.head.appendChild(s);const b=document.createElement('div');b.id='r2951Bars';b.setAttribute('aria-hidden','true');b.appendChild(document.createElement('i'));b.appendChild(document.createElement('i'));document.getElementById('stage')?.appendChild(b);});}
+function css(){if(G(()=>document.getElementById('r2951Css'),null))return;G(()=>{const s=document.createElement('style');s.id='r2951Css';s.textContent="body.r2951Cine #stage>*:not(canvas):not(#r2951Bars):not(#r2951Name):not(#vignetteR100):not(#ambienceR100):not(#darkR123):not(#r2130Veil):not(#hurtFlashR101):not(#passiveEnvironmentR62):not(#cinemaR114):not(#r182Cone),body.r2951Cine #combat-hud-r51,body.r2951Cine #r1153-status-hud,body.r2951Cine #r780Marks,body.r2951Cine #hint,body.r2951Cine #r1141Narr.music,body.r2951Cine>header>*,body.r2951Cine>footer,body.r2951Cine>#r177Doc{opacity:0!important;transition:none!important}#darkR123,#r182Cone{transition:opacity .6s}body.r2966Dream #darkR123,body.r2966Dream #r182Cone{opacity:.2!important}body.r2951Cine #r1141Narr:not(.music){background:radial-gradient(closest-side,rgba(5,4,7,.74),rgba(5,4,7,.46) 58%,rgba(5,4,7,0))!important}body.r2951Cine>header{background:#050406!important;border-color:transparent!important;box-shadow:none!important}#r2951Bars{position:absolute;inset:0;z-index:6;pointer-events:none;overflow:hidden}#r2951Bars i{position:absolute;left:0;right:0;height:9%;background:#050406;transition:transform .4s cubic-bezier(.3,0,.2,1)}#r2951Bars i:first-child{top:0;transform:translateY(-101%)}#r2951Bars i:last-child{bottom:0;transform:translateY(101%)}body.r2951Cine #r2951Bars i{transform:none}#r2951Name{position:absolute;left:6%;top:62%;transform:translate(0,-50%);transform-origin:0 50%;z-index:7;pointer-events:none;text-align:left;color:#f3ece0;font-family:'SWInk','Nanum Brush Script','Nanum Myeongjo',serif;line-height:1;white-space:nowrap}#r2951Name small{display:block;font-size:clamp(17px,3.6vh,34px);margin-bottom:.35em;color:#d8c9ab;text-shadow:0 0 3px #000,0 0 12px #000}#r2951Name b{display:block;font-weight:400;font-size:clamp(32px,8.4vh,88px);text-shadow:0 0 2px #0a0709,0 3px 0 #0a0709,0 0 26px #0a0709,0 0 54px var(--c)}#r2951Name i{display:block;height:3px;margin:.5em 0 0;width:86%;background:linear-gradient(90deg,var(--c),var(--c) 60%,transparent)}";document.head.appendChild(s);const b=document.createElement('div');b.id='r2951Bars';b.setAttribute('aria-hidden','true');b.appendChild(document.createElement('i'));b.appendChild(document.createElement('i'));document.getElementById('stage')?.appendChild(b);});}
 function nameCard(){if(S.named||typeof document==='undefined')return;S.named=true;G(()=>{const st=document.getElementById('stage');if(!st)return;css();nameEl?.remove?.();const d=nameEl=document.createElement('div'),full=String(S.e.name||'').replace(/\s*\([^)]*\)\s*$/,''),i=full.lastIndexOf(' · '),w=WAVE[S.D.ground];d.id='r2951Name';d.setAttribute('aria-hidden','true');d.style.setProperty('--c','rgb('+w.map(v=>Math.round(v*165)).join()+')');if(i>0){const s=document.createElement('small');s.textContent=full.slice(i+3);d.appendChild(s);}const b=document.createElement('b');b.textContent=i>0?full.slice(0,i):full;d.appendChild(b);d.appendChild(document.createElement('i'));d.style.opacity='0';st.appendChild(d);d.at=clock.real;});}
 function nameTick(){const d=nameEl;if(!d)return;const t=clock.real-d.at,k=out(t/.26);if(t>1.9||!S){d.remove();nameEl=null;return;}d.style.opacity=(k*(1-ease((t-1.45)/.45))).toFixed(3);d.style.transform='translate(0,-50%) scale('+(mix(1.7,1,k)+t*.012).toFixed(4)+')';}
 
@@ -331,9 +334,9 @@ function install(){if(installed||typeof tick!=='function'||typeof tickEnemies!==
  /* 처치 장면이 끝난 뒤에 다음 이야기로 */
  if(typeof finishEncounter==='function'){const b=finishEncounter;finishEncounter=like(function(...a){if(S&&here()&&!roomKind()/* 일기토·탑은 제 정산이 따로 기다린다 */&&S.room===R()&&!calm()&&(S.mode==='dead'?S.t<handAt():S.e.hp<=0)){S.later=()=>b.apply(this,a);return;}return b.apply(this,a);},b);}
  /* 이야기가 정한 패배는 finishEncounter 를 거치지 않고 곧장 뒤 글을 연다 → 그 글만 붙든다 */
- if(typeof playScenes==='function'){const b=playScenes;playScenes=like(function(...a){if(S&&here()&&S.room===R()&&lost()&&!S.later&&!calm()&&(S.mode!=='dead'||S.t<handAt())){S.later=()=>b.apply(this,a);return;}return b.apply(this,a);},b);}
+ if(typeof playScenes==='function'){const b=playScenes;playScenes=like(function(...a){if(S&&here()&&S.room===R()&&(lost()||S.dream&&S.e.hp<=0)&&!S.later&&!calm()&&(S.mode!=='dead'||S.t<handAt())){S.later=()=>b.apply(this,a);return;}return b.apply(this,a);},b);}
  /* 처치 장면 동안 떨어진 물건은 이름표가 빈 채로 먼저 나온다 → 장면이 끝난 뒤에 보인다 */
- if(typeof drawProp==='function'){const b=drawProp;drawProp=like(function(a,...r){if(a?.passivePointDropR64&&S?.mode==='dead'&&cineOn)return;return b.call(this,a,...r);},b);}
+ if(typeof drawProp==='function'){const b=drawProp;drawProp=like(function(a,...r){if(a?.passivePointDropR64&&S?.mode==='dead'&&cineOn)return;/* 사몽 단상 바로 위에 매달린 전등은 보스와 장면을 가린다 */if(S?.dream&&/_hang_/.test(a?.r1620)&&Math.hypot(a.x-seat().x,a.y-seat().y)<3)return;return b.call(this,a,...r);},b);}
  if(typeof showSettings==='function'){const b=showSettings;showSettings=like(function(...a){const r=b.apply(this,a);G(()=>{const g=document.querySelector('#panel .settings')||document.querySelector('.settings');if(g&&!document.getElementById('r2951Set')){const l=document.createElement('label'),c=document.createElement('input');c.type='checkbox';c.id='r2951Set';c.checked=on;c.onchange=()=>set(c.checked);l.appendChild(c);l.appendChild(document.createTextNode(' 보스 장면(등장·전환·처치)'));g.appendChild(l);}});return r;},b);}
  return true;}
 function set(v){on=typeof v==='object'?v?.on!==false:!!v;G(()=>localStorage.setItem(KEY,on?'on':'off'));if(!on&&S)leave();return on;}

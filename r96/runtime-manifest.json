@@ -44845,12 +44845,12 @@
     {
       "path": "assets/r2066/index.json",
       "bytes": 2285,
-      "sha256": "07259d2714ebe987e5f3cf948dd9b5bdf4530a50ae5cbce6345383dc721c4275"
+      "sha256": "86d071eba5e62e4436b65747cfdfc4826f75f33dbf215a24bb7dce79e3574a31"
     },
     {
       "path": "assets/r2066/ink.woff2",
-      "bytes": 103756,
-      "sha256": "045d573abf197d1e943161010573a03690e2470b145b667c91e36fc50bea8d75"
+      "bytes": 103828,
+      "sha256": "9a18c4a84fc5742b4736a60934dd39bbc68fafa8c0f3b0ba65b3471b22c8cad4"
     },
     {
       "path": "assets/r2066/logo.webp",
@@ -49186,6 +49186,31 @@
       "path": "assets/r2965/cult04.webp",
       "bytes": 132462,
       "sha256": "c9f51abdf2bc7f68972e428d24f506d86b6c1827d682078e70dbf4ae59433ec1"
+    },
+    {
+      "path": "assets/r2966/s01.webp",
+      "bytes": 136366,
+      "sha256": "e1b91fb4cadaefb474452ac6445dc04867581361016ef0575c808bfedfddb47e"
+    },
+    {
+      "path": "assets/r2966/s02.webp",
+      "bytes": 138780,
+      "sha256": "49c639bfc1614a96693914e79424804c711ccf8912f54cadea76eb4faa73d51f"
+    },
+    {
+      "path": "assets/r2966/s03.webp",
+      "bytes": 123198,
+      "sha256": "d9b903fa6c39cef56cc8748904fc1309e21264e3ba587e993759baf107a637b7"
+    },
+    {
+      "path": "assets/r2966/s04a.webp",
+      "bytes": 94564,
+      "sha256": "91819e222c5e926d3dbfb9db9731614d057b1cbb775f74293e669d249c1f7fec"
+    },
+    {
+      "path": "assets/r2966/s04b.webp",
+      "bytes": 126048,
+      "sha256": "c39cd21055b26ab2585807b0a6790bfcbc287877cf59f2f8f426a333989179f7"
     },
     {
       "path": "assets/r299/arch.webp",
@@ -98834,8 +98859,8 @@
     },
     {
       "path": "boss-scene-attacks-r3052.js",
-      "bytes": 19880,
-      "sha256": "cee65c286c99b832df5c6763e95adb33ffa860c81cd35e894fbd53cc535d2e78"
+      "bytes": 20063,
+      "sha256": "8b29ba746b84b9d17f76e0f80bacb773e3ab8129b07e10daece9b15ee066275d"
     },
     {
       "path": "boss-scene-attacks-r3053.js",
@@ -98873,9 +98898,14 @@
       "sha256": "fcc0298a40dbbddaa1029f3af616a3eeef3338b16c7f2ab4956dfb6dfeaccce1"
     },
     {
+      "path": "boss-scene-attacks-r3060.js",
+      "bytes": 5362,
+      "sha256": "fe4ee75038cf9de4b737fead6038ed28020137a268a160bddae48e0c5314b862"
+    },
+    {
       "path": "boss-scenes-r2951.js",
-      "bytes": 67144,
-      "sha256": "5b41b091b8aa43dc62e9e0cdae987530bef85678b525c5f8dd2d89d8e4e09560"
+      "bytes": 68231,
+      "sha256": "2ecb5e1d90e032b281249a77f1cafbf58d30e4dc3ab105b1711246b09c4f4b3e"
     },
     {
       "path": "boss-scenes-r2953.js",
@@ -98931,6 +98961,11 @@
       "path": "boss-scenes-r2965.js",
       "bytes": 10981,
       "sha256": "9ee5d774ac7c6c45d5fdc11ca822129ac397baae8b2d7ddf17715013775676a8"
+    },
+    {
+      "path": "boss-scenes-r2966.js",
+      "bytes": 33418,
+      "sha256": "f74e0daa7f2f8e417715132c613f24ca666a04d45a5de922538a7a8778e53dfe"
     },
     {
       "path": "boss-signature-r1642.js",
@@ -100189,8 +100224,8 @@
     },
     {
       "path": "first-hud-r2069.js",
-      "bytes": 28813,
-      "sha256": "c268cc545230b8de0250ec94ef985dcf44d1a10d0eb80ca19b691d0ca270d4ba"
+      "bytes": 28816,
+      "sha256": "ce2cffda8df9d97a1b12ee7877cb787b86e438f89eca999cbbe51d035344d26c"
     },
     {
       "path": "first-sound-r2073.js",
@@ -100874,8 +100909,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 6624081,
-      "sha256": "da64fa34a0017f91d1ddf6312a9a058ce9e95178e4509bb9921c86a7028327d3"
+      "bytes": 6624182,
+      "sha256": "70787581218aef107daec3e161005e72502626e16b5dcbca5b3532a1bc105c84"
     },
     {
       "path": "ink-chars-r1090.js",
@@ -102184,8 +102219,8 @@
     },
     {
       "path": "samong-r103.js",
-      "bytes": 90967,
-      "sha256": "94fb75fb4705107fd4fa023a02b28a46c6fb38919bac27d63f2877bc62e1ff07"
+      "bytes": 91078,
+      "sha256": "47354896e393b7822da3cf1ecfe4d2400c5435c6f7d66fc9823a722e5d6ba274"
     },
     {
       "path": "samong-r161.js",
@@ -103298,9 +103333,9 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 20659,
-  "totalBytes": 2902055122,
-  "webHTMLSha256": "da64fa34a0017f91d1ddf6312a9a058ce9e95178e4509bb9921c86a7028327d3",
+  "fileCount": 20666,
+  "totalBytes": 2902714415,
+  "webHTMLSha256": "70787581218aef107daec3e161005e72502626e16b5dcbca5b3532a1bc105c84",
   "largest": [
     {
       "path": "index.html",
