@@ -42,6 +42,9 @@ const telling=e=>!!e&&!major(e)&&e.hp>0&&(e.attack&&!e.attack.committed||e.range
 const SCULPT='assets/r161/sculpture/memory-fragment.webp';
 const STATUE=/statue|effigy|shrine|obelisk|pillar|idol|monument|altar|grave|anchor|vat|pylon|reliquary|memorial|seal/i;
 const samongRoom=()=>!!room?.samongR103;
+// R2680(사용자 2026-12-26 "조형물이 적으로나타나 공격하는거 없애주셈"): 본편과 사몽 구역에 조형물 적을 세우지 않고 그 자리를 지역의 일반 몹으로 채운다.
+//  사몽 F 구역(조각 깨기)의 조각만 문을 여는 물건으로 남고, 때리지도 불러내지도 않는다. 시스템의 거부권 문 앞 터렛도 서지 않는다.
+const noThings=()=>window.__STORYWORLD_MOB_RULES_R2680__?.noThings?.()===true;
 function zoneMode(){try{const z=window.__STORYWORLD_SAMONG_ZONES_R115__?.zone?.(room.samongR103?.zone);return z?.mode||(z?.kind==='combat'?'C':z?.kind||'');}catch(_){return'';}}
 // R526(사용자 2026-11-10 "나오면 안되는 조형물"): 빈 기념비(기와지붕 게시판, blank_memorial)는 R272 에서 본편 어디에도 두지 않기로 한 그림인데, 조형물만 빼고 탑(적) 그림으로는 남아 있었다.
 //  → 그 그림이 뽑히던 지역(8곳)의 탑은 피의 제단으로 선다(실내 지역에 무너진 돌기둥을 세우지 않으려고 목록의 다음 석상으로 넘기지 않는다). 다른 지역은 그대로.
@@ -58,7 +61,7 @@ const SPECIAL=new Set(['ep1a08']);// 특수 병동(본편 미로 진행·집결 
 const canonTower=()=>{try{const P=window.__STORYWORLD_PROPS_R272__;return !P?.towerOk||P.towerOk(room)!==false;}catch(_){return true;}};
 // R1206(사용자 2026-11-19 "세뇌당한 기억의 조각은 각 맵당 1개체만 나오게, 빈자리는 그 맵 다른 몹으로 메꿔"): 사몽 구역의 조각은 많아야 1개.
 //  예전 수(F 6·B/D/G 2·H/C 1) 중 빠진 자리는 그 맵 잡몹(조각을 본뜬 몹과 같은 몹)으로 채운다. F 구역 문 조건(r173Need)은 실제로 선 수(1)를 따른다.
-function samongPlan(m){const old=m==='F'?6:m==='B'||m==='D'||m==='G'?2:m==='H'||m==='C'||m==='combat'?1:0;const towers=Math.min(1,old);return{old,towers,fill:old-towers};}
+function samongPlan(m){const old=m==='F'?6:m==='B'||m==='D'||m==='G'?2:m==='H'||m==='C'||m==='combat'?1:0;const towers=noThings()&&m!=='F'?0:Math.min(1,old);return{old,towers,fill:old-towers};}
 function wanted(){if(!live()||!solo()||SPECIAL.has(room.id))return 0;if(!canonTower())return 0;if(samongRoom())return samongPlan(zoneMode()).towers;// R173: F(조각 깨기)는 6개 → R1206: 1개
  try{if(typeof safeRegion==='function'&&safeRegion())return 0;}catch(_){}return (room.enemies||[]).filter(e=>e.hp>0&&!major(e)).length>=20?1:0;}
 const okCell=(x,y)=>{try{return typeof blocked!=='function'||[[0,0],[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,-1],[1,-1],[-1,1]].every(([a,b])=>!blocked(x+a*.8,y+b*.8,.3,room));}catch(_){return true;}};
@@ -72,9 +75,9 @@ function nearSpot(){const key=String(room.id);if(spotKey!==key){spotKey=key;spot
 // R795: 본뜰 잡몹을 글자로 떠 둘 때 방 객체·자기 자신을 가리키는 필드는 뺀다 — R390 이 싸움에 든 몹에 e.r390Engaged = 방 객체를 적어 두는데,
 //  그대로 JSON.stringify 하면 순환 참조로 터져 조형물이 서지 않았고(방은 '이미 세움'으로 적혀 다시 시도도 안 함) 방 전체를 떠 넣을 뻔했다.
 function snapOf(e){const stack=[],R=typeof room==='object'?room:null;return JSON.stringify(e,function(k,v){if(k==='r390Engaged')return undefined;if(v&&typeof v==='object'){while(stack.length&&stack[stack.length-1]!==this)stack.pop();if(v===R||stack.includes(v))return undefined;stack.push(v);}return v;});}
-function place(){const want=prefs.towers?wanted():0,key=String(room.id)+':'+String(room.samongR103?.zone||''),x=room.samongR103;if(!want){placedKey=key;if(x&&x.r173PlacedKey!==key){x.r173PlacedKey=key;x.r173Need=0;}return;}if(placedKey===key)return;// 한 구역에 한 번만(깨진 탑이 다시 서지 않게)
+function place(){const quiet=noThings(),plan=prefs.towers?wanted():0,story=quiet&&!samongRoom(),want=story?0:plan,key=String(room.id)+':'+String(room.samongR103?.zone||''),x=room.samongR103;if(!want&&!(quiet&&(story?plan:prefs.towers&&solo()&&samongPlan(zoneMode()).fill))){placedKey=key;if(x&&x.r173PlacedKey!==key){x.r173PlacedKey=key;x.r173Need=0;}return;}if(placedKey===key)return;// 한 구역에 한 번만(깨진 탑이 다시 서지 않게)
  if(x&&x.r173PlacedKey===key){placedKey=key;return;}// 같은 방 객체로 다시 들어와도 깨진 탑은 다시 서지 않는다
- const art=artFor();if(!art)return;const donor=(room.enemies||[]).find(e=>e.hp>0&&!major(e)&&!e.r170Tower&&!e.samongSubR170/* R1735: 준보스를 본떠 탑이 준보스를 계속 불러내지 않게 */);if(!donor)return;placedKey=key;
+ const art=want?artFor():null;if(want&&!art)return;const donor=(room.enemies||[]).find(e=>e.hp>0&&!major(e)&&!e.r170Tower&&!e.samongSubR170/* R1735: 준보스를 본떠 탑이 준보스를 계속 불러내지 않게 */);if(!donor)return;placedKey=key;
  let atk=40;try{atk=Math.max(1,Number(attackPower())||40);if(player.samong>0)atk/=7;else if(player.ego>0)atk/=1.55*(1+.07*Math.max(0,(player.egoStackR169||1)-1));}catch(_){}/* 잠깐 버프(사몽·EGO) 뺀 값 */const snap=snapOf(donor),taken=[];
  for(let n=towers().length;n<want;n++){const at=spotFor(n,taken);if(!at)break;taken.push(at);let e;try{e=JSON.parse(snap);}catch(_){break;}
   Object.assign(e,{id:'r170:tower:'+room.id+':'+n,x:at.x,y:at.y,homeX:at.x,homeY:at.y,nav:[],navAt:0,attack:null,rangedWindup:0,deadRecorded:false,spawnState:'active',
@@ -84,7 +87,8 @@ function place(){const want=prefs.towers?wanted():0,key=String(room.id)+':'+Stri
   e.maxHp=e.hp=Math.round(samongRoom()?atk*25:Math.max(60,(Number(donor.maxHp)||60)/(donor.meleeHpSW35||1)*6));e.damage=(Number(donor.damage)||10)*1.3;e.defScale=1;e.cd=99;
   room.enemies.push(e);stats.towers++;if(x)x.r173Towers=(x.r173Towers||0)+1;try{if(typeof ensureImages==='function')ensureImages([art.path]);}catch(_){}}
  // R1206: 빠진 조각 자리는 그 맵 잡몹으로(조각 자리 후보에, 없으면 본뜬 몹 곁에). 한 구역에 한 번만(placedKey).
- if(samongRoom()){const fill=samongPlan(zoneMode()).fill;for(let n=0;n<fill;n++){const at=spotFor(want+n,taken)||{x:donor.x+Math.cos(n*2.4)*1.2,y:donor.y+Math.sin(n*2.4)*1.2};taken.push(at);let m;try{m=JSON.parse(snap);}catch(_){break;}
+ if(samongRoom()||story){const fill=story?2:samongPlan(zoneMode()).fill;for(let n=0;n<fill;n++){const at=spotFor(want+n,taken)||{x:donor.x+Math.cos(n*2.4)*1.2,y:donor.y+Math.sin(n*2.4)*1.2};taken.push(at);let m;try{m=JSON.parse(snap);}catch(_){break;}
+   if(story){/* 본편: 분대(R373)에 끼지 않는 홑몹으로, 이미 섰거나 쓰러뜨렸으면 다시 세우지 않는다 */const id='r1206:fill:'+room.id+':'+n;if(room.cleared||room.defeatedActorIds?.has?.(id)||room.enemies.some(o=>o.id===id))continue;Object.assign(m,{squadR373:null,squadLeaderR373:false,r373Anchor:undefined,r373Slot:undefined,r373From:undefined});if(donor.squadLeaderR373&&donor.r373Base){m.name=donor.r373Name||m.name;for(const k of ['maxHp','damage'])if(donor.r373Base[k]>0)m[k]=donor.r373Base[k];}}
    Object.assign(m,{id:'r1206:fill:'+room.id+':'+n,x:at.x,y:at.y,homeX:at.x,homeY:at.y,nav:[],navAt:0,attack:null,rangedWindup:0,deadRecorded:false,spawnState:'active',r1206Fill:true});
    m.hp=m.maxHp;if(typeof blocked==='function'&&blocked(m.x,m.y,.25,room)){m.x=donor.x;m.y=donor.y;}room.enemies.push(m);stats.fills=(stats.fills||0)+1;}}
  if(x){x.r173PlacedKey=key;x.r173Need=x.r173Towers||0;}}// 실제로 선 수(자리가 모자라면 6보다 적다) — F 구역 문 조건은 이 수를 따른다
@@ -95,7 +99,7 @@ function cast(e){const t=e.r170Tower;t.casts++;stats.casts++;const px=player.x,p
  if(t.casts%2===0&&t.summoned<12){const live=(room.enemies||[]).filter(x=>x.hp>0).length;if(live<70)for(let k=0;k<2;k++){let m;try{m=JSON.parse(t.snap);}catch(_){break;}const a=Math.random()*6.28;
    Object.assign(m,{id:'r170:sum:'+e.id+':'+(t.summoned++),x:px+Math.cos(a)*1.1,y:py+Math.sin(a)*1.1,homeX:px,homeY:py,nav:[],navAt:0,attack:null,rangedWindup:0,deadRecorded:false,spawnState:'active',cd:1.6+k*.4,r170Summoned:true});
    m.hp=m.maxHp;if(typeof blocked==='function'&&blocked(m.x,m.y,.25,room)){m.x=px;m.y=py;}room.enemies.push(m);stats.summons++;try{const X=window.__STORYWORLD_PIXELFX_R163__;if(X?.has?.('pvfx-rift-portal'))X.play('pvfx-rift-portal',m.x,m.y,{k:.75,until:T()+1.6,fade:.5,tint:{a:[110,8,18],b:[255,96,96]}});}catch(_){}/* R178: 육망성에서 나오는 자리에 균열 문(CC0 PVFX, 핏빛). R440: 이 시트는 반복(loop)이라 until 없이 부르면 지역을 나갈 때까지 빨간 원 둘이 남았다 → 1.6초(두 바퀴) 뒤, 끝 0.5초 옅어지며 지운다 */}}}
-function towerTick(){for(const e of towers()){if(RETIRED.test(String(e.r170Tower.art||''))){const a=artFor();if(a&&!RETIRED.test(String(a.path))){e.r170Tower.art=a.path;e.r170Tower.h=a.h;stats.reskinned++;try{if(typeof ensureImages==='function')ensureImages([a.path]);}catch(_){}}}/* R526 */if(e.hp<=0)continue;e.cd=Math.max(e.cd||0,9);e.attack=null;e.rangedWindup=0;const t=e.r170Tower;
+function towerTick(){const quiet=noThings();for(const e of towers()){if(RETIRED.test(String(e.r170Tower.art||''))){const a=artFor();if(a&&!RETIRED.test(String(a.path))){e.r170Tower.art=a.path;e.r170Tower.h=a.h;stats.reskinned++;try{if(typeof ensureImages==='function')ensureImages([a.path]);}catch(_){}}}/* R526 */if(e.hp<=0)continue;e.cd=Math.max(e.cd||0,9);e.attack=null;e.rangedWindup=0;const t=e.r170Tower;if(quiet){t.next=T()+9;continue;}
   if(Math.hypot(player.x-e.x,player.y-e.y)>11){t.next=Math.max(t.next,T()+1.5);continue;}if(T()>=t.next){t.next=T()+6;cast(e);}}}
 // 피의 육망성 → 촉수
 function hexPath(c,r,rot){c.beginPath();for(let k=0;k<2;k++){for(let i=0;i<=3;i++){const a=rot+k*Math.PI/3+i*2*Math.PI/3,x=Math.cos(a)*r,y=Math.sin(a)*r;i?c.lineTo(x,y):c.moveTo(x,y);}}}
@@ -155,7 +159,7 @@ const SENTRY={base:'assets/world-r80/r80-000.webp',head:'assets/sw0017/u204-sent
 const SENTRY_HEAD=Array.from({length:2},(_,i)=>({path:SENTRY.head,assetFrame:{sourceRect:[i*155,0,155,54],pivot:[155*SENTRY.headPivot,27],visibleHeight:54}}));
 const SENTRY_PAL={a:[118,43,21],b:[255,177,83]};
 const sentries=new WeakMap();
-const sentryRoom=()=>room?.id==='u204'&&room.layer==='STORY'&&!room.samongR103;
+const sentryRoom=()=>!noThings()&&room?.id==='u204'&&room.layer==='STORY'&&!room.samongR103;
 const sentryDoor=()=>room.exploration?.worldR74?.doors?.find(d=>d.id===room.exploration.bossDoorId&&d.r78BossDoor);
 function placeSentry(){
  const gate=sentryDoor();
@@ -709,7 +713,7 @@ try{
   if(live()&&academyRoom(room)&&!loading&&!modal&&!storyScene&&player.hp>0){try{academyStep(room,academyState(room));}catch(e){fail(e);}}
   const r=base.apply(this,a);try{if(T()>before&&live()&&CHAPTER_BOSSES[room.id])stepChapterBoss(room);
   if(T()>before&&live()&&sandRoom(room)&&!loading&&!modal&&!storyScene&&player.hp>0)stepBlackSand(room,T()-before);
-  if(T()>before&&live()&&sentryRoom()&&!loading&&!modal&&!storyScene)stepSentry();if(live()&&prefs.towers){if(T()>=at||T()<at-5){at=T()+.7;if(samongRoom())place();else if(T()>=storyAt&&nearSpot())place();}towerTick();}if(live()){if(academyRoom(room)||sandRooms.get(room)?.field||typeof hazards!=='undefined'&&hazards.some(h=>h?.r170)||room?.samongR103?.r173Light||zoneMode()==='D')arm();else disarm();}}catch(e){fail(e);}return r;};}
+  if(T()>before&&live()&&sentryRoom()&&!loading&&!modal&&!storyScene)stepSentry();if(live()&&prefs.towers){if(T()>=at||T()<at-5){at=T()+.7;if(samongRoom())place();else if(noThings()/* 대신 서는 일반 몹은 들어설 때 바로 선다(눈앞에 솟지 않게) */||T()>=storyAt&&nearSpot())place();}towerTick();}if(live()){if(academyRoom(room)||sandRooms.get(room)?.field||typeof hazards!=='undefined'&&hazards.some(h=>h?.r170)||room?.samongR103?.r173Light||zoneMode()==='D')arm();else disarm();}}catch(e){fail(e);}return r;};}
  if(typeof moveActor==='function'){const base=moveActor;moveActor=function(e,dx,dy,...a){
   const f=sandSlow;
   if(e===player&&f?.r===room&&T()<f.end&&sandBoss(f.owner)&&sandFieldAt(e,f,room)){

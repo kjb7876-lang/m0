@@ -21,7 +21,7 @@ function eligible(e){return e&&!e.r763&&!e.boss&&!e.midboss&&!e.persona&&!e.stat
 function free(x,y){try{if(typeof blocked==='function'&&blocked(x,y,RAD,room))return false;if(typeof clearLine==='function'&&!clearLine({x,y},player))return false;return true;}catch(_){return false;}}
 function puff(x,y,delay){try{const P=window.__STORYWORLD_PIXELFX_R163__;if(P?.has?.('pvfx-void-implosion'))P.play('pvfx-void-implosion',x,y,{k:.55,delay:delay||0,tint:{a:[40,10,30],b:[150,90,170],veil:.8}});}catch(_){}}
 // 공격 시작 직전: 필요하면 자리를 옮기고 true(옮김)/false 를 돌려준다
-function flank(e){if(!on||!eligible(e)||typeof player!=='object'||!player)return false;stats.checks++;
+function flank(e){if(!on||window.__STORYWORLD_MOB_RULES_R2680__?.noBlink?.(e)/* R2680 일반 몹은 순간이동하지 않는다: 그 자리에서 친다 */||!eligible(e)||typeof player!=='object'||!player)return false;stats.checks++;
  const {sx,sy}=scr(e.x,e.y,player.x,player.y);if(Math.abs(sx)>=Math.abs(sy)*.8)return false;
  if(e.r230At!=null&&T()-e.r230At<GAP){stats.skipped++;return false;}e.r230At=T();
  const range=Number(e.combatProfile?.attackShape?.range)||1.4,r=Math.max(.8,range*.75),k=r/Math.SQRT2;

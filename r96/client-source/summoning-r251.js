@@ -50,6 +50,7 @@ function tickCircles(){if(!here())return;
     try{if(typeof toast==='function')toast('소환진이 깨지며 발밑이 갈라진다',3);}catch(_){}try{if(typeof saveGame==='function')saveGame(false);}catch(_){}}continue;}
   e.cd=Math.max(e.cd||0,9);e.attack=null;e.rangedWindup=0;
   if(Math.hypot(player.x-e.x,player.y-e.y)>11){t.next=Math.max(t.next,T()+1.5);continue;}
+  if(window.__STORYWORLD_MOB_RULES_R2680__?.noThings?.()){t.next=T()+9;continue;}/* R2680(사용자 2026-12-26 "조형물이 … 공격하는거 없애주셈"): 부술 수 있는 물건으로 남고 공격하지 않는다 */
   if(T()>=t.next){t.next=T()+5.5;cast(e);}}
  for(let i=fx.length-1;i>=0;i--){const f=fx[i];if(T()-f.t0>f.warn+1.4)fx.splice(i,1);}}
 // 그림
