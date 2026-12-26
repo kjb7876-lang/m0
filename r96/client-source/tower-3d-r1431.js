@@ -848,7 +848,7 @@ function spawnBoss(){const info=stage.towerInfoR1431,src=info.src,def=G(()=>regi
  try{e=actor3(src.profile,'r1431:'+stage.id+':'+(++serial),t.boss.x,t.boss.y,!info.entry.mid,'STORY',def,!!info.entry.mid);}catch(err){fail(err);return null;}if(!e)return null;
  if(!e.nativeId)e.nativeId=src.nativeId;e.name=String(src.name||e.name||'').replace(/\s*(후속 증원|증원|추격대)$/,'');
  e.r61PreserveHealth=true;e.r61PreserveDamage=true;e.spawnState='active';e.homeX=t.boss.x;e.homeY=t.boss.y;e.explorationLeash=null;e.graceUntil=now()+.6;e.cd=Math.max(.6,e.cd||1);e.towerR1431=true;
- const sc=scaleOf(S.cycle),hp0=+src.maxHp>0?+src.maxHp:+src.hp>0?+src.hp:+e.maxHp||1,d0=+src.damage>0?+src.damage:+e.damage||8;e.maxHp=e.hp=Math.max(1,Math.round(hp0*sc.hp));e.damage=d0*sc.dmg;
+ const sc=scaleOf(S.cycle),hp0=+src.maxHp>0?+src.maxHp:+src.hp>0?+src.hp:+e.maxHp||1,d0=+src.damage>0?+src.damage:+e.damage||8;e.maxHp=e.hp=Math.max(1,Math.round(hp0*sc.hp*(G(()=>window.__STORYWORLD_SURVIVAL_R600__.towerTough(S.floor),1)||1)));/* R3020: 권장 레벨 처치 시간 맞춤 */e.damage=d0*sc.dmg;
  if(e.combatProfile)e.combatProfile={...e.combatProfile,aggro:80};
  /* 초당 6% 상한(최소 17초)은 무한생존 것을 그대로 */try{window.__STORYWORLD_SURVIVAL_R600__&&window.__STORYWORLD_SURVIVAL_R600__.pure.guardBossHp(e,now);}catch(err){fail(err);}
  if(!info.entry.mid){stage.engaged=true;e.phaseStage='active';e.phaseAge=0;e.rest=1.2;e.cd=1.5;}
@@ -949,7 +949,7 @@ function install(){if(installed)return true;if(typeof makeRoom!=='function'||typ
  const enterBase=enterRegion;enterRegion=async function(...a){if(!entering&&S&&S.active&&!(returningWing(a[0],a[2]?.layer)&&a[2]?.restore===true&&a[2]?.noStory===true)){/* 메뉴 등 다른 길로 탑을 떠남: 탑 그림을 치우고 그대로 보낸다 */deactivate();S=null;}return enterBase.apply(this,a);};
  if(typeof cameraTick==='function'){const base=cameraTick;cameraTick=function(...a){unzoom();const r=base.apply(this,a);try{if((here()||loadingNext())&&typeof zoom==='number'&&fin(zoom)&&zoom>0){Z.raw=zoom;const big=!!(S&&S.big);Z.f=big?1:TOWER_ZOOM;zoom=Z.set=zoomIn(zoom,true,big);}}catch(e){fail(e);}return r;};}
  const tickBase=tick;tick=function(dt){const r=tickBase.apply(this,arguments);try{step();}catch(e){fail(e);}return r;};
- if(typeof gainXP==='function'){const base=gainXP;gainXP=function(...a){if(here()&&inKill)return;return base.apply(this,a);};}
+ if(typeof gainXP==='function'){const base=gainXP;gainXP=function(...a){if(here()&&inKill){if(S.boss&&+a[0]>0)S.boss.xpR3020=+a[0];/* R3020: 층을 깬 순간 R1477 이 한 번 준다 */return;}return base.apply(this,a);};}
  if(typeof hitEnemy==='function'){const base=hitEnemy;hitEnemy=function(...a){if(!here())return base.apply(this,a);inHit++;try{return base.apply(this,a);}finally{inHit--;}};}
  if(typeof killEnemy==='function'){const base=killEnemy;killEnemy=function(e,...a){if(!here()||!e||e.deadRecorded)return base.apply(this,[e,...a]);inKill=true;const hideBoss=!!(e.boss&&['last301','hando01'].includes(G(()=>zone,'')));/* 스토리 처치 가로채기(보스를 살려 두는 연출)는 e.boss 로 고른다 — R600 과 같이 이 한 번만 내린다 */if(hideBoss)e.boss=false;
    try{return base.apply(this,[e,...a]);}finally{inKill=false;if(hideBoss)e.boss=true;try{const r=G(()=>room,null);if(r&&Array.isArray(r.passivePointDropsR64)&&r.passivePointDropsR64.length)r.passivePointDropsR64.length=0;if(r&&Array.isArray(r.props)&&r.props.some(q=>q&&q.passivePointDropR64))r.props=r.props.filter(q=>!(q&&q.passivePointDropR64));}catch(err){fail(err);}}};}
@@ -985,6 +985,7 @@ const RETURN_LABEL='무한생존 본진으로 귀환';
 function courseControls(on){
  try{
   let el=document.getElementById('r1477Return');if(!on){el?.remove();return;}
+  if(!document.getElementById('r3020ReturnCss')){const s=document.createElement('style');s.id='r3020ReturnCss';s.textContent='#modal:not(.hidden)~:is(#r1477Return,#r3020Pick){visibility:hidden!important}@media(max-height:520px){#r3020Pick{top:calc(38% - 54px)!important}}';(document.head||document.body).appendChild(s);}/* R3020: 탑 안에서 여는 고르기·P 창을 귀환 단추가 덮지 않게 */
   if(el)return;el=document.createElement('button');el.type='button';el.id='r1477Return';el.title=RETURN_LABEL+' (B)';el.setAttribute('aria-label',RETURN_LABEL+' (B 키)');
   const a=document.createElement('span');a.textContent='◀ ';a.setAttribute('aria-hidden','true');a.style.color='#d8b45a';
   const t=document.createElement('span');t.textContent=RETURN_LABEL;

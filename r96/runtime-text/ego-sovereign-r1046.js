@@ -226,7 +226,8 @@ function cutin(){if(!cutinQueued||!hasDoc())return;if(G(()=>loading||storyScene|
 function ui(){if(!hasDoc())return;const t=Date.now();if(t<uiAt)return;uiAt=t+200;
  try{if(commit!=null&&!G(()=>loading,true)&&G(()=>started,false)){const p=pl();if(p){const on=commit&&p.hero===P.base;setForm(on);if(on){if(typeof toast==='function')toast(P.title+' · '+P.hint,4);}commit=null;want=false;}}}catch(e){fail(e);}
  try{if(document.getElementById('panel')?.querySelector('[data-hero]')){css();inject();}}catch(e){fail(e);}
- try{cutin();}catch(e){fail(e);}}
+ try{cutin();}catch(e){fail(e);}
+ try{watchPanel();}catch(e){fail(e);}}
 // ---- 전장 그림(임시): 형상 중 몸 뒤 붉은 R100 손그림 오라 + 관측 폐기 순간 바닥 소용돌이 1회 ----
 const AURA='assets/r100/sig-aura-red.webp',GATHER=OD.fx.sheet,asked=new Map();
 function image(path){try{const r=typeof readyImage==='function'?readyImage(path):null;if(r?.image)return r.image;const t=Date.now();if(t-(asked.get(path)||0)>1500){asked.set(path,t);if(typeof addImage==='function')addImage(path,'R1046 EGO');}}catch(e){fail(e);}return null;}
@@ -241,8 +242,19 @@ function wrapScope(){const DC=window.StoryPhase1?.DrawCommands;if(!DC?.prototype
  try{const c=typeof ctx!=='undefined'?ctx:null;if(c&&Object.prototype.hasOwnProperty.call(c,'scope')&&!c.scope.__r1046)c.scope=DC.prototype.scope;}catch(_){}}
 // 선택창 형상일 때 HUD 이름·초상(RC151 변신 중에는 RC151 이 정한 그대로)
 function wrapHUD(){if(typeof updateHUD!=='function'||updateHUD.__r1046||(wrapHUD.n|0)>=4)return;wrapHUD.n=(wrapHUD.n|0)+1;/* R1196: 다시 감싸기 상한 — R420 과 번갈아 감싸 1시간 7,200겹이 쌓였다 */const base=updateHUD;const w=function(...a){const r=base.apply(this,a);try{if(formActive()&&!rcActive()&&hasDoc()){const n=document.getElementById('heroName');if(n&&n.textContent!==P.title)n.textContent=P.title;const pt=document.getElementById('portrait'),u=url(P.portrait);if(pt&&pt.getAttribute('src')!==u)pt.src=u;}}catch(e){fail(e);}return r;};w.__r1046=true;updateHUD=w;}
+// R2980: 영웅 변경창을 열 때 지금 형상이면 그 칸이 고른 칸(전에는 바탕 영웅이 떠서, 그대로 확정하면 형상이 풀렸다)
+// 그리고 확정한 형상은 엔진이 초상을 새로 읽기 직전에 켠다(전에는 0.2~0.5초 뒤에 켜져 바탕 영웅 초상이 먼저 떴다). 안내 글·뒷정리는 원래대로 ui() 가 한다
+function wrapPick(){const has=(f,k)=>G(()=>typeof f()==='function'&&!f()[k],false);
+ if(has(()=>showHeroes,'__r1046'))try{const base=showHeroes,w=function(isNew,...a){if(!isNew)want=formActive();const r=base.call(this,isNew,...a);try{if(hasDoc()&&document.getElementById('panel')?.querySelector('[data-hero]')){css();inject();}}catch(e){fail(e);}return r;};w.__r1046=true;showHeroes=w;}catch(e){fail(e);}
+ if(has(()=>refreshIcons,'__r1046'))try{const base=refreshIcons,w=function(...a){try{const p=pl();if(commit!=null&&p&&!G(()=>loading,true)&&G(()=>started,false))setForm(commit&&p.hero===P.base);}catch(e){fail(e);}return base.apply(this,a);};w.__r1046=true;refreshIcons=w;}catch(e){fail(e);}}
+// R2981: 성장 창(P)의 이름표 '환도 · 고유 …'·'PASSIVE / 환도' 는 엔진이 바탕 영웅 이름으로 쓴다 → 형상이면 EGO. 소개·기록 글의 환도(칼·계보)는 정본이라 건드리지 않는다
+const LABEL_RX=/환도(?= · 고유 )|(PASSIVE \/ )환도/g;
+function relabelPanel(){const panel=document.getElementById('panel');if(!panel||typeof document.createTreeWalker!=='function'||!formActive()||panel.querySelector('[data-hero]'))return;
+ const tw=document.createTreeWalker(panel,4);for(let x=tw.nextNode();x;x=tw.nextNode()){const v=x.nodeValue||'',t=v.replace(LABEL_RX,(m,a)=>(a||'')+P.name);if(t!==v)x.nodeValue=t;}}
+let panelObs=null;function watchPanel(){if(panelObs||typeof MutationObserver!=='function')return;const panel=document.getElementById('panel');if(!panel)return;
+ panelObs=new MutationObserver(()=>{try{relabelPanel();}catch(e){fail(e);}});panelObs.observe(panel,{childList:true,subtree:true,characterData:true});}
 let wrapAt=0;
-function install(){registerGameHooks();wrapHUD();try{wrapScope();}catch(e){fail(e);}if(hasDoc()){try{document.addEventListener('click',onClick,true);}catch(e){fail(e);}}
+function install(){registerGameHooks();wrapPick();if(hasDoc())try{watchPanel();}catch(e){fail(e);}wrapHUD();try{wrapScope();}catch(e){fail(e);}if(hasDoc()){try{document.addEventListener('click',onClick,true);}catch(e){fail(e);}}
  if(typeof setInterval==='function')setInterval(()=>{try{wrapHUD();wrapAwake();addTierDef();if(Date.now()>wrapAt){wrapAt=Date.now()+2000;wrapScope();}if(hasDoc()&&!G(()=>started,false))ui();}catch(e){fail(e);}},500);}
 install();
 window.__STORYWORLD_EGO_SOVEREIGN_R1046__=Object.freeze({revision:REV,data:D,field:FIELD,unlocked,unlock,active,formActive,setForm,present,discard,samongCleared,

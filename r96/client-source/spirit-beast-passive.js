@@ -101,7 +101,7 @@
   }
   function mode() {
     return window.__STORYWORLD_SKILL_UNLOCK_R1275__?.mode?.() ||
-      (window.__STORYWORLD_SURVIVAL_R600__?.here?.() ? 'survival' : 'story');
+      ((window.__STORYWORLD_SURVIVAL_R600__?.inRun ?? window.__STORYWORLD_SURVIVAL_R600__?.here)?.() ? 'survival' : 'story');
   }
   function unlockLevel(hero, m = mode()) {
     const base = window.__STORYWORLD_SKILL_UNLOCK_R1275__?.at?.('p1', m) ?? (m === 'survival' ? 30 : 77);
@@ -111,7 +111,7 @@
     const p = current(), hero = heroId(p);
     if (!hero || !(p.hp > 0)) return null;
     const m = mode(), survival = window.__STORYWORLD_SURVIVAL_R600__;
-    const level = m === 'survival' ? (survival?.wings?.S?.()?.lv ?? survival?.state?.()?.lv) : p.level;
+    const level = m === 'survival' ? (survival?.runLevel?.() ?? survival?.wings?.S?.()?.lv ?? survival?.state?.()?.lv) : p.level;
     return Number(level) >= unlockLevel(hero, m) ? catalog[hero].id : null;
   }
   function description() {
