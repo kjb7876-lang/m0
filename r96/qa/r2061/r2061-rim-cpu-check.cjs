@@ -6,6 +6,7 @@
 const fs=require('fs'),path=require('path'),vm=require('vm'),crypto=require('crypto'),{pathToFileURL}=require('url');const R=path.join(__dirname,'..','..'),SRC=process.env.R2061_SRC||path.join(R,'client-source');
 let fail=0,n=0;const ok=(c,m,x)=>{n++;console.log((c?'ok  ':'FAIL')+' '+m+(x===undefined?'':' '+JSON.stringify(x)));if(!c)fail++;};const sha=t=>crypto.createHash('sha256').update(t).digest('hex').slice(0,16);
 // 고치기 전(eba03ebd) 껍질 셰이더 해시: [먹선, 밝은 테]. EGO 는 먹선만 못박는다
+//  12-26 R2900: 흰 외투와 한 덩이로 붙어 보이던 기억사수의 밝은 테를 푸른빛으로 바꿔, 기억사수의 밝은 테 해시 하나만 새 값으로 다시 적음. 먹선과 다른 여덟 영웅은 그대로
 const WAS=JSON.parse(fs.readFileSync(path.join(__dirname,'rim-was.json'),'utf8'));
 (async()=>{const T=await import(pathToFileURL(path.join(R,'hospital-three-pc/site/vendor/three/build/three.module.js')).href);
 const g={console,Math,Date,Map,WeakMap,WeakSet,Set,Object,Number,String,JSON,Promise,Error,Array,Float32Array,Float64Array,Int8Array,Int16Array,Uint8Array,Uint16Array,Uint32Array,DataView,ArrayBuffer,TextDecoder,Symbol,RegExp};g.window=g;for(const f of ['hero-rig-r1600.js','hero-look-r1600.js'])vm.runInNewContext(fs.readFileSync(path.join(SRC,f),'utf8'),g);const RIG=g.__STORYWORLD_HERO_RIG_R1600__,LK=g.__STORYWORLD_HERO_LOOK_R1600__;
