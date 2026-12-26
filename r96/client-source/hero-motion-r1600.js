@@ -97,6 +97,19 @@ function clearFeet(list,hero,at){if(!Array.isArray(list)||!hero||!at)return list
 // 기술을 쓰려고 당긴 것과 화살 없는 당김은 기본 공격이 아니다. 놓는 순간 간격이 이미 정해져 있어 함께 넘긴다
 function bowSwing(cycle,cd){const l=cycle&&cycle.lead;return l&&!l.skill&&l.shots>0&&fin(l.req)&&fin(l.rel)?{at:l.req,lead:l.rel-l.req,hero:'hunter',cd:fin(cd)&&cd>.12?cd:null}:null;}
 
+// ── 눈길과 상처(R2582) ── 서 있거나 달리는 동안 무엇을 바라보는가. M = 기억, foes = 적들, hit = 방금 친 적. 돌려주는 at = 세계 각(몸의 각과 같은 잣대), soft = 급하지 않은 눈길, off = 몸 앞에서 벗어난 각
+//  보던 적이 살아 있고 SEE 안이면 다른 적이 STICK 만큼 더 가까워질 때까지 그대로 본다(둘 사이에서 고개가 왔다 갔다 하지 않게). 쉬는 동안(calm)에는 이따금 좌우를 천천히 둘러본다
+const SEE=9,STICK=.72,GLANCE=Object.freeze({every:[4.2,8.5],hold:[1.1,2.3],off:[.32,.62]});
+function gaze(M,p,foes,now,hit){const d=e=>Math.hypot(e.x-p.x,e.y-p.y),ok=e=>!!e&&e.hp>0&&fin(e.x+e.y)&&d(e)<=SEE;let b=null,n=SEE;for(const e of foes||[])if(ok(e)){const q=d(e);if(q<n){n=q;b=e;}}
+ const was=M.eye;let e=ok(hit)?hit:ok(was)&&(foes||[]).includes(was)&&(!b||n>d(was)*STICK)?was:b;M.eye=e||null;if(e&&d(e)>.05){M.next=null;return{at:Math.atan2(e.x-p.x,e.y-p.y),soft:false};}
+ if(!p.calm||p.moving||e){M.next=null;return null;}
+ const mix=(r,k)=>r[0]+(r[1]-r[0])*k,rnd=()=>{M.seed=(Math.imul(M.seed??(Math.floor(now*997)|1),1103515245)+12345)&0x7fffffff;return M.seed/0x80000000;};
+ if(!fin(M.next)||now-M.next>60){M.next=now+mix(GLANCE.every,rnd());M.side=rnd()<.5?-1:1;M.off=0;}
+ if(now>=M.next){if(!M.off){M.off=M.side*mix(GLANCE.off,rnd());M.till=now+mix(GLANCE.hold,rnd());if(rnd()<.8)M.side=-M.side;}else if(now>=M.till){M.off=0;M.next=now+mix(GLANCE.every,rnd());}}
+ return M.off?{off:M.off,soft:true}:null;}
+// 다친 정도: 남은 체력 35% 부터 숙기 시작해 15% 면 다 숙인다
+const wounded=p=>{const k=p.hp/p.maxHp;return k>0?clamp((.35-k)/.20,0,1):0;};
+
 // ── 게임 값 읽기 ──
 const host=()=>{const r=window.__STORYWORLD_PHASE1__?.controller?.state?.three;return r?.scene&&r?.T&&r?.projection?r:null;};
 const P=()=>G(()=>player,null),clock=()=>{const t=G(()=>time,NaN);return fin(t)?t:performance.now()/1000;};
@@ -110,7 +123,7 @@ const ownsAll=p=>{const o=OWNED[p.hero];return !!o&&['w','e','r'].every(k=>o.inc
 // 왼손 협주를 하는 몸(EGO)만: 협주 기술(R1094)이 센 횟수와 연타 수
 const kitOf=(p,m)=>m&&m.casts&&P()===p?G(()=>{const k=window.__STORYWORLD_EGO_KIT_R1094__.inspect();return k.active?k.stats:null;},null):null;
 function snapshot(p,id,now,m=null){const r=p.storyWER?.ready||{},k=s=>ownReady(p,s,now)??(+r[p.hero+':'+s]||0),v=n=>+p[n]||0;
- return{hero:id,key:p.hero,egoLeft:v('ego'),arts:m&&m.clips.F?['F']:null,kit:kitOf(p,m),combo:v('combo'),now,x:+p.x,y:+p.y,hp:+p.hp,moving:!!p.moving,onRoute:G(()=>p===player&&route.length>0,false),chasing:G(()=>p===player&&!!command,false),guard:!!p.guard,attackAnim:v('attackAnim'),attackCD:v('attackCD'),skillAnim:v('skillAnim'),specialCD:v('specialCD'),blinkCD:v('blinkCD'),dashAnim:v('dashAnim'),hurtAnim:v('hurtAnim'),ready:{w:k('w'),e:k('e'),r:k('r')},
+ return{hero:id,key:p.hero,egoLeft:v('ego'),arts:m&&m.clips.F?['F']:null,kit:kitOf(p,m),combo:v('combo'),now,x:+p.x,y:+p.y,hp:+p.hp,top:G(()=>p===player?maxHP():NaN,NaN)||+p.maxHp,moving:!!p.moving,onRoute:G(()=>p===player&&route.length>0,false),chasing:G(()=>p===player&&!!command,false),guard:!!p.guard,attackAnim:v('attackAnim'),attackCD:v('attackCD'),skillAnim:v('skillAnim'),specialCD:v('specialCD'),blinkCD:v('blinkCD'),dashAnim:v('dashAnim'),hurtAnim:v('hurtAnim'),ready:{w:k('w'),e:k('e'),r:k('r')},
   swing:(p.hero==='hunter'?bowSwing(G(()=>window.__STORYWORLD_HUNTER_CYCLE_R1364__.inspect(),null),v('attackCD')):G(()=>window.__STORYWORLD_HIT_SYNC_R1552__.swing(),null))||null,dancing:G(()=>window.__STORYWORLD_DANCES_R74__.moving(p),false)===true,interval:G(()=>HEROES[p.hero].interval,.6),foe:()=>nearest(p),threat:()=>!!nearest(p,WARY),casts:()=>lastCast(p,now),sure:ownsAll(p),gun:gunShot(p,id)};}
 // 기술이 겨눈 쪽(세계 각). 게임이 남긴 시전 기록의 표적, 없으면 화면 조준
 function skillAim(p,at){const a=G(()=>window.__STORYWORLD_CURRENT_HERO__.actions(p),null)||[];for(let i=a.length-1;i>=0;i--){const r=a[i];if(r.state!=='skill'||Math.abs(r.at-at)>.1)continue;if(r.target&&fin(r.target.x+r.target.y)){const x=r.target.x-r.origin.x,y=r.target.y-r.origin.y;if(Math.hypot(x,y)>.05)return Math.atan2(y,x);}break;}
@@ -135,7 +148,9 @@ function gunAim(A,p,now){const s=A.shot;if(s&&now>=s.at&&now-s.at<=AIM_HOLD)retu
 const SETTLE=4.74,TURN=Object.freeze({walk:30,skill:40,Dash:60,rest:14});
 function faceGoal(g){const f=window.__STORYWORLD_FACE3D_R1314__;if(!G(()=>f.on(),false))return NaN;const l=f.inspect()?.last;return l&&l.hero===g.name&&fin(l.target)?l.target:NaN;}
 function turnTo(A,goal,w,dt){if(!fin(A.body)){A.yv=0;return goal;}const e=Math.exp(-w*dt),x=wrap(A.body-goal),q=((A.yv||0)+w*x)*dt;A.yv=((A.yv||0)-w*q)*e;return goal+(x+q)*e;}
-function restart(A){A.look.rig.reset();A.look.trail.clear();A.M=Object.assign(memory(),{n:A.M.n,cd:A.M.cd});A.off=0;A.hold=false;A.shot=null;A.body=NaN;A.yv=0;A.hitAt=-9;A.x=A.g.position.x;A.z=A.g.position.z;}
+const LIVE_KEY='storyworld.r2582.alive';let lively=G(()=>localStorage.getItem(LIVE_KEY),null)!=='off';/* 끄면 예전처럼 앞만 보고 선다 */
+function eyes(A,p,s,I,now){if(!lively){I.look=NaN;I.soft=false;I.wound=0;return;}const w=s.swing,e=gaze(A.eyes||(A.eyes={}),{x:s.x,y:s.y,calm:I.calm,moving:s.moving},live(),now,w&&now-w.at<.9?w.target:null);I.look=e?e.at??I.yaw+e.off:NaN;I.soft=!!e&&e.soft;I.wound=wounded({hp:s.hp,maxHp:s.top});}
+function restart(A){A.eyes=null;A.look.rig.reset();A.look.trail.clear();A.M=Object.assign(memory(),{n:A.M.n,cd:A.M.cd});A.off=0;A.hold=false;A.shot=null;A.body=NaN;A.yv=0;A.hitAt=-9;A.x=A.g.position.x;A.z=A.g.position.z;}
 function advance(A,p,r){const g=A.g,k=g.scale.y||1,now=clock(),perf=performance.now()/1000,rm=G(()=>room,null);
  // 얼굴 방향(R1314)이 정한 값에 기술 겨눔만 더한다. 여러 번 그려도 겹쳐 더하지 않게 내가 넣은 값은 되돌려 읽는다
  if(g.rotation.y!==A.set)A.face=g.rotation.y;
@@ -157,7 +172,7 @@ function advance(A,p,r){const g=A.g,k=g.scale.y||1,now=clock(),perf=performance.
  if(!w){A.yv=0;if(!led?.hold)A.off=wrap(A.off+wrap(want-A.off)*(1-Math.exp(-dt*rate)));}I.turn=w;
  // 자리: 화면 배율이 바뀌어도 튀지 않게 움직인 만큼만 모델 단위로 쌓는다
  A.X+=(g.position.x-A.x)/k;A.Z+=(g.position.z-A.z)/k;A.x=g.position.x;A.z=g.position.z;
- I.x=A.X;I.z=A.Z;I.y=g.position.y/k;I.yaw=led?led.yaw:A.face+A.off;A.body=led&&!led.hold?A.face+A.off:I.yaw;I.moving=I0.moving;I.stride=I0.stride;I.calm=I0.calm;I.guard=I0.guard;I.dead=I0.dead;I.attack=I0.attack;I.skill=I0.skill;I.cast=I0.cast;
+ I.x=A.X;I.z=A.Z;I.y=g.position.y/k;I.yaw=led?led.yaw:A.face+A.off;A.body=led&&!led.hold?A.face+A.off:I.yaw;I.moving=I0.moving;I.stride=I0.stride;I.calm=I0.calm;eyes(A,p,s,I,now);I.guard=I0.guard;I.dead=I0.dead;I.attack=I0.attack;I.skill=I0.skill;I.cast=I0.cast;
  if(I0.hurt&&I0.hurt.id>n0){const h=I0.hurt,c=Math.cos(I.yaw),q=Math.sin(I.yaw);I.hurt=h.wx===null?{id:h.id,dx:0,dz:-1,k:h.k}:{id:h.id,dx:c*h.wx-q*h.wz,dz:q*h.wx+c*h.wz,k:h.k};}
  A.look.update(dt,I);stats.frames++;}
 // 어깨 빛(공용 3D 영웅)은 예전 자세의 머리와 '그 장면 처음의 몸 방향'에 맞춰 적혀 있다 → 새 머리 자리로 옮기고, 그 뒤 몸이 더 돈 만큼 되돌려 늘 화면 왼쪽 어깨 옆에서 카메라를 보게 한다.
@@ -226,6 +241,7 @@ let hooked=null;
 if(on)(function tick(){try{const r=host();if(r&&r.scene!==hooked){const scene=r.scene,prev=scene.onBeforeRender;
   scene.onBeforeRender=function(...a){try{prev?.apply(this,a);}finally{try{step(scene);}catch(e){fail(e);}}};hooked=scene;}if(r)wrapCommands(r);}catch(e){fail(e);}requestAnimationFrame(tick);})();
 window.__STORYWORLD_HERO_R1600__=Object.freeze({revision:REV,on:()=>on,heroes:()=>Object.keys(MODELS),set:v=>{G(()=>localStorage.setItem(KEY,v?'on':'off'));return !!v;},own,ownHero,nock,handLight,castHand,gunMuzzle,gunTip,muzzleNow,spearTip,nape,motion:id=>files[id]?.phase==='new'?files[id].motion:null,actor:()=>shown,
- pure:Object.freeze({route:servedUrl,memory,sense,bowSwing,gunShot,servedApi,clearFeet,HOLD,turnTo,SETTLE,TURN}),
+ alive:Object.freeze({on:()=>lively,set:v=>{lively=!!v;G(()=>localStorage.setItem(LIVE_KEY,v?'on':'off'));return lively;}}),
+ pure:Object.freeze({route:servedUrl,memory,sense,bowSwing,gunShot,servedApi,clearFeet,HOLD,turnTo,SETTLE,TURN,gaze,wounded}),
  inspect:()=>({revision:REV,on,hooked:!!hooked,files:Object.fromEntries(Object.entries(files).map(([k,v])=>[k,v.phase])),actor:shown?{id:shown.id,...shown.look.rig.state,yaw:+shown.I.yaw.toFixed(3),off:+shown.off.toFixed(3),speed:+shown.look.rig.root.speed.toFixed(2),half:half()}:null,...stats,events:{...stats.events},lastError})});
 })();

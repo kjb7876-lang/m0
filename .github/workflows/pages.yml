@@ -1572,6 +1572,7 @@ jobs:
           node r96/qa/r2579/r2579-hwando-on-beat-cpu-check.cjs
           echo 60 30 20 rest | tr ' ' '\n' | xargs -P 4 -I{} node r96/qa/r2580/r2580-gun-hips-cpu-check.cjs {}
           echo slayer ego lauren neon persona seoha michaela hunter gunner rest | tr ' ' '\n' | xargs -P 4 -I{} node r96/qa/r2581/r2581-foot-ink-cpu-check.cjs {}
+          echo slayer ego lauren neon persona seoha michaela hunter gunner hwando game | tr ' ' '\n' | xargs -P 4 -I{} node r96/qa/r2582/r2582-gaze-cpu-check.cjs {}
           node r96/qa/r2579/r2579-hwando-body-cpu-check.cjs
           node r96/qa/r2575/r2575-stop-now-cpu-check.cjs
           node r96/qa/r2571/r2571-ink-band-cpu-check.cjs
