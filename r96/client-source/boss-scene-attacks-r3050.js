@@ -20,11 +20,12 @@ const K=()=>Q.S.D.K,C=()=>Q.S.D.C;
 let A=null,serial=0;const turns=new WeakMap();
 const ready=e=>!!(on&&installed&&Q.S&&Q.S.e===e&&Q.S.mode==='fight'&&e.hp>0&&F.owns(e)&&!calm());
 const hits=(t,k,test)=>A.hits.push({t,k,test,done:false});
+/* t 부터 until 까지 훑고 지나가는 것: 닿는 순간 한 번만 때린다 */const touch=(t,until,k,test)=>A.hits.push({t,until,k,test,done:false});
 /* 장면의 물건을 잠시 빌린다. 돌려주면 그 물건은 제 움직임으로 돌아간다 */
 const lend=(q,move)=>{const old={move:q.move,s:q.s,a:q.a,front:q.front,h:q.h,base:q.base};q.move=(v,dt)=>{if(A)move(v,dt);};A.back.push(()=>{Object.assign(q,{move:old.move,s:old.s,a:old.a,front:old.front,base:old.base});if(old.base)q.h=old.h;});return q;};
 const own=q=>{if(q)A.mine.push(q);return q;};
-function strike(h){const p=P(),e=A.e;if(!p||!(p.hp>0)||p.invincible>0||!h.test(p))return;const d=A.power*h.k;if(A.dealt+d>A.power*RULE.cap+1e-9)return;
- const r=G(()=>hurt(d,{r1346:A.key,r3050:A.id,source:e,enemy:e,kind:'r1346-signature'}),false);if(r===false||REJECT.includes(r))return;A.dealt+=d;stats.hits++;stats.dealt+=d;}
+function strike(h){const p=P(),e=A.e;if(!p||!(p.hp>0)||p.invincible>0||!h.test(p))return;const d=A.power*h.k*A.k;if(A.dealt+d>A.power*RULE.cap+1e-9)return;
+ const r=G(()=>hurt(d,{r1346:A.key,r3050:A.id,source:e,enemy:e,kind:A.brand?'r1346-signature':'r3050-scene'}),false)/* brand:false 인 공격은 낙인(R1358)을 남기지 않는다 */;if(r===false||REJECT.includes(r))return;A.dealt+=d;stats.hits++;stats.dealt+=d;}
 const dust=(x,y,n=8)=>{spray(x,.15,y,C().dust,Math.ceil(n/2),2.6,{leaf:true,s:.34});spray(x,.2,y,C().metal,n,5,{s:.26});};
 
 // ── 잔인한 구원 ── 두 손은 사슬에 묶여 있어서 사슬이 팽팽하게 따라온다
@@ -64,15 +65,18 @@ function bite(){const q=of(things,'fox')[0];if(!q)return null;const e=A.e,p=P(),
  return{len:HIT+.98,sound:[[0,()=>noise(.14,.9,420,90)],[.9,()=>whoosh(1.3)]],tick(){const t=A.t;if(tail&&out){const b=[e.x-dir[0]*.7,.4,e.y-dir[1]*.7],m=[out.x,out.h,out.y];lay(tail,[b,[b[0]-dir[0]*.6,2.4,b[2]-dir[1]*.6],[mix(b[0],m[0],.6),Math.max(m[1],2.6)+.5,mix(b[2],m[2],.6)],m]);tail.a=.92*ease(span(t,.05,.4))*(1-span(t,HIT+.18,HIT+.42));}
   if(!shut&&t>=HIT){shut=true;spray(aim.x,.8,aim.y,C().spark,low()?4:10,4.6,{s:.2,add:.6,flat:.6});spray(aim.x,.2,aim.y,C().flake,low()?5:12,4.6,{s:.26,leaf:true});spray(aim.x,1.2,aim.y,C().fan,3,3.4,{leaf:true,s:.5});thump(1.2);clank(.6);noise(.2,.4,700,90);shake(.5);}}};}
 
-const MOVES=Object.freeze({u202:[{name:'감싸 쥐는 손',run:clap},{name:'내리누르는 손',run:press}],ep1b06b:[{name:'그림자 채찍',run:lash},{name:'맘몬의 입',run:bite}]});
+const MOVES={u202:[{name:'감싸 쥐는 손',run:clap},{name:'내리누르는 손',run:press}],ep1b06b:[{name:'그림자 채찍',run:lash},{name:'맘몬의 입',run:bite}]};
+/* 다른 장면의 공격을 더한다(R3051~). 이미 있는 자리는 덮지 않는다 */const add=(z,list)=>{if(MOVES[z]||!list?.length)return false;MOVES[z]=list;return true;};
 const next=e=>{const L=ready(e)&&MOVES[Q.S.z];return L?L[(turns.get(e)||0)%L.length]:null;};
 const seen=e=>{const p=P();return!!p&&Math.hypot(p.x-e.x,p.y-e.y)<=RULE.reach&&G(()=>clearLine(e,p),true)!==false;};
-function begin(e,m,key){const n=turns.get(e)||0;A={id:++serial,name:m.name,e,S:Q.S,key,n,t:0,last:T(),power:Math.max(1,+e.damage||20),dealt:0,hits:[],back:[],mine:[],run:null,v:[0,0],p0:null};
+function begin(e,m,key){const n=turns.get(e)||0;A={id:++serial,name:m.name,e,S:Q.S,key,n,t:0,last:T(),power:Math.max(1,+e.damage||20),k:m.k??1,brand:m.brand>1?Math.floor(n/2)%m.brand===0:m.brand!==false,dealt:0,hits:[],back:[],mine:[],run:null,v:[0,0],p0:null};
  const run=G(()=>m.run(),null);if(!run){for(const f of A.back.reverse())G(f);A=null;return false;}A.run=run;turns.set(e,n+1);
- /* 몸의 시전 동작(보스 3D 는 이 시각부터 .55초 뒤에 내지른다)을 첫 타격에 맞춘다 */e.r1346CastT=T()+Math.max(0,Math.min(...A.hits.map(h=>h.t))-.55);return true;}
+ /* 몸의 시전 동작(보스 3D 는 이 시각부터 .55초 뒤에 내지른다)을 첫 타격에 맞춘다 */if(A.hits.length)e.r1346CastT=T()+Math.max(0,Math.min(...A.hits.map(h=>h.t))-.55);return true;}
 /* 고유 스킬 차례가 오면 R1346 이 묻는다. 참이면 이 공격이 그 차례를 대신한다 */
 function take(e,key){if(A||!MOVES[Q.S?.z]||!ready(e)||!seen(e))return false;try{if(!begin(e,next(e),key))return false;}catch(x){fail(x);A=null;return false;}stats.casts++;return true;}
 const title=e=>A?null:seen(e)?next(e)?.name||null:null;
+/* 이미 제 판정을 가진 고유 스킬(R1239 같은 것)에 장면의 물건만 함께 움직인다. 여기서는 때리지 않는다 */
+function join(e,name,run){if(!ready(e))return false;if(A)finish();try{const ok=begin(e,{name,run},String(e.nativeId||''));if(ok)stats.sins++;return ok;}catch(x){fail(x);A=null;return false;}}
 function finish(){const a=A;if(!a)return;for(const f of a.back.reverse())G(f);for(const q of a.mine){for(const L of[strands,things]){const i=L.indexOf(q);if(i>=0)L.splice(i,1);}}A=null;}
 
 // ── 불을 지른 남자 ── R1263 의 시전(자리와 시각)을 읽어 불짐승을 그 자리에 놓는다
@@ -100,12 +104,13 @@ function sinRun(c){const e=A.e,f=c.flags,hid=[...of(things,'beast'),...of(strand
 function sin(c){if(c?.k!=='wrath'||Q.S?.z!=='ep1b07'||!ready(c.boss))return false;if(A)finish();try{const ok=begin(c.boss,{name:'분노의 변신',run:()=>sinRun(c)},'b07-boss');if(ok){c.boss.r1346CastT=T();stats.sins++;}return ok;}catch(x){fail(x);A=null;return false;}}
 
 function step(){if(!A)return;const S=Q.S,now=T();if(!on||S!==A.S||S.mode!=='fight'||!(A.e.hp>0)||!F.owns(A.e)){finish();return;}
- const dt=clamp(now-A.last,0,.1),was=A.t;A.last=now;A.t+=dt;{/* 영웅이 걷는 빠르기(순간이동은 셈하지 않는다) */const p=P(),q=A.p0;if(p&&q&&dt>0){const x=(p.x-q[0])/dt,y=(p.y-q[1])/dt,k=near(dt,8),fast=Math.hypot(x,y)>7;for(const[i,v]of[[0,x],[1,y]])A.v[i]+=((fast?0:v)-A.v[i])*k;}A.p0=p?[p.x,p.y]:null;}for(const[t,f]of A.run.sound||[])if(t>=was&&t<A.t)G(f);A.run.tick?.(dt);for(const h of A.hits)if(!h.done&&A.t>=h.t){h.done=true;strike(h);}
+ const dt=clamp(now-A.last,0,.1),was=A.t;A.last=now;A.t+=dt;{/* 영웅이 걷는 빠르기(순간이동은 셈하지 않는다) */const p=P(),q=A.p0;if(p&&q&&dt>0){const x=(p.x-q[0])/dt,y=(p.y-q[1])/dt,k=near(dt,8),fast=Math.hypot(x,y)>7;for(const[i,v]of[[0,x],[1,y]])A.v[i]+=((fast?0:v)-A.v[i])*k;}A.p0=p?[p.x,p.y]:null;}for(const[t,f]of A.run.sound||[])if(t>=was&&t<A.t)G(f);A.run.tick?.(dt);for(const h of A.hits)if(!h.done&&A.t>=h.t){if(h.until){if(A.t>h.until)h.done=true;else{const p=P();if(p&&h.test(p)){h.done=true;strike(h);}}}else{h.done=true;strike(h);}}
  if(A&&(A.t>=A.run.len||A.run.over?.()))finish();}
 function install(){if(installed||typeof tick!=='function')return installed;installed=true;const b=tick;tick=Object.assign(function(...a){const r=b.apply(this,a);try{step();}catch(e){fail(e);finish();}return r;},b);return true;}
 const set=v=>{on=typeof v==='object'?v?.on!==false:!!v;G(()=>localStorage.setItem(KEY,on?'on':'off'));if(!on)finish();return on;};
 if(typeof document!=='undefined'&&document.readyState==='complete')install();else if(typeof addEventListener==='function')addEventListener('load',()=>{try{install();}catch(e){fail(e);}},{once:true});
-window.__STORYWORLD_SCENE_ATTACKS_R3050__=Object.freeze({revision:'R3050',pure:Object.freeze({RULE,MOVES}),take,title,sin,install,set,
+window.__STORYWORLD_SCENE_ATTACKS_R3050__=Object.freeze({revision:'R3050',pure:Object.freeze({RULE,MOVES}),take,title,sin,install,set,add,join,
+ kit:Object.freeze({now:()=>A,hits,touch,lend,own,lay,blend,near,cube,span,side,deep,K,C,P,T,G}),
  inspect:()=>({revision:'R3050',on,installed,now:A?{id:A.id,name:A.name,t:A.t,hits:A.hits.map(h=>h.t)}:null,stats:{...stats},lastError}),
  /* 점검용: 이름으로 바로 쓰게 한다 */cast:name=>{const e=Q.S?.e,m=(MOVES[Q.S?.z]||[]).find(v=>v.name===name);if(!m||A||!ready(e))return false;const ok=begin(e,m,String(e.nativeId||''));if(ok)stats.casts++;return ok;}});
 })();
