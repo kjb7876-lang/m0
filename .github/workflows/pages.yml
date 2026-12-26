@@ -2654,6 +2654,7 @@ jobs:
           node r96/qa/r1700/r2088-small-costs-cpu-check.cjs
           node r96/qa/r1700/r2089-rewrap-cpu-check.cjs
           node r96/qa/r1700/r2090-mob-turns-cpu-check.cjs
+          node r96/qa/r2097/r2097-cpu-check.cjs
           node r96/qa/r1700/r2091-split-draw-cpu-check.cjs
           node r96/qa/r1700/r2092-split-plan-cpu-check.cjs
           node r96/qa/r1700/r2093-rows-quiet-cpu-check.cjs
