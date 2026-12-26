@@ -40,7 +40,7 @@ const CAST={'b02-boss@ep1b02':{
   ...Object.fromEntries([1,2,3,4].map(i=>[`assets/r104/bosses/mb-ep1b08-p${i}.webp`,GUARD+`p${i}-435.webp`])),...Object.fromEntries(['side','up','down'].map(v=>[`assets/r974/move/mb-ep1b08-${v}.webp`,GUARD+`move-${v}-384.webp`])),
   'assets/rc140/story-cycle-motions/mb-ep1b08.png':GUARD+'trio-724.webp'}},
 'b06b-boss@ep1b06b':{/* R2940: 검은 누더기 망토(R1395) → 산장에서 앓는 어머니를 흔들던 가난한 소년. R2948 제미나이 원화판(사용자 2026-12-26 "추천한 열셋만"): 큰 솜 점퍼와 털 장화, 금이 스민 소매, 공격할 때 황금 손 */
- row:{name:'소년이 된 총지배인 · 맘몬',r2940:1,full:1,anyRef:1,idle:[],block:[],cell:512,foot:488,cx:256,vis:372,sheets:set(BOY,477)},
+ row:{name:'소년이 된 총지배인 · 맘몬',r2940:1,full:1,anyRef:1,idle:[],block:[],cell:512,foot:488,cx:256,vis:328,sheets:set(BOY,477)},
  swap:{
   ...Object.fromEntries(['walk_side6','atk_side6','hit_side3','walk_up4','atk_up6','walk_down4','atk_down6'].map(f=>['assets/r1395/015-mammon-boy-general-manager/'+f+'.webp',BOY+f+'.webp'])),'assets/r1395/015-mammon-boy-general-manager/idle_side4.webp':BOY+'idle4-512.webp',
   ...Object.fromEntries([1,2,3,4].map(i=>[`assets/r104/bosses/b06b-boss-p${i}.webp`,BOY+`p${i}-296.webp`])),'assets/sw0014/b06b-boss-gait.webp':BOY+'gait6-227.webp'}},
@@ -53,7 +53,7 @@ const CAST={'b02-boss@ep1b02':{
  swap:{...six('assets/r1395/042-vacancy-ledger-night-auditor/',NIGHT),...Object.fromEntries([1,2,3,4].map(i=>[`assets/r104/bosses/mb-murder02-p${i}.webp`,NIGHT+`p${i}-305.webp`])),
   'assets/r1029/float/mb-murder02-p4.webp':NIGHT+'float8-212.webp','assets/r1367/mb-murder02-walk8.webp':NIGHT+'walk8-231.webp','assets/rc140/story-cycle-motions/mb-murder02.png':NIGHT+'trio-724.webp'}},
 'mb-murder01@murder01':{/* R2943: 검은 누더기 망토(R1395) → 비 오는 밤 횡단보도의 목격자. R2948 제미나이 원화판(사용자 2026-12-26 "추천한 열셋만"): 젖은 투명 우비와 형광 안전 조끼, 등에 진 쓰레기봉투와 라바콘 더미 */
- row:{name:'파란불 역주행 목격자',r2943:1,full:1,anyRef:1,idle:[],block:[],cell:512,foot:488,cx:256,vis:385,sheets:set(WIT,482)},
+ row:{name:'파란불 역주행 목격자',r2943:1,full:1,anyRef:1,idle:[],block:[],cell:512,foot:488,cx:256,vis:309,sheets:set(WIT,482)},
  swap:{...six('assets/r1395/041-blue-signal-wrong-way-witness/',WIT),...Object.fromEntries([1,2,3,4].map(i=>[`assets/r104/bosses/mb-murder01-p${i}.webp`,WIT+`p${i}-367.webp`])),
   'assets/r1029/float/mb-murder01-p4.webp':WIT+'float8-252.webp','assets/r1367/mb-murder01-walk8.webp':WIT+'walk8-282.webp','assets/rc140/story-cycle-motions/mb-murder01.png':WIT+'trio-724.webp'}},
 'blue-executor@murder03':{/* R2944: 검은 누더기와 나무 상자(R1395) → 옥상의 파란불 집행체. R2948 제미나이 원화판(사용자 2026-12-26 "추천한 열셋만"): 얼굴 없는 검은 우비, 등에 진 보행자 신호등과 횡단보도 표지, 손에 꺾인 신호등 기둥 */
