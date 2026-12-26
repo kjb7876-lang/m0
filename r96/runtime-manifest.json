@@ -35349,8 +35349,8 @@
     },
     {
       "path": "assets/r1590/dist02-boss-swamplord.glb",
-      "bytes": 1598440,
-      "sha256": "7ae0dd0346e428310247a88099d72320e54b39a0881e430b280ce182ee51e453"
+      "bytes": 1598300,
+      "sha256": "982c7fcfa8ce6de205717ace525bbac0e74b5339d1143ac6ed5c167ce54ee460"
     },
     {
       "path": "assets/r1590/dist03-boss-bloodhunter.glb",
@@ -98344,8 +98344,8 @@
     },
     {
       "path": "boss3d-beat-r2655.js",
-      "bytes": 18952,
-      "sha256": "8752e10a0ce491ca435da8fc038d821ae42f427c6d467751c507bada26a2bad2"
+      "bytes": 18916,
+      "sha256": "4aa0e37b8bbbaa6dfd6505e5ae015d8cfc0e4acc117bbfc8715cbe1ea7f587fe"
     },
     {
       "path": "boss3d-kinds-a.js",
@@ -102659,7 +102659,7 @@
     }
   ],
   "fileCount": 20531,
-  "totalBytes": 2874972251,
+  "totalBytes": 2874972075,
   "webHTMLSha256": "55d610bc480065b3fcf46f8f315fb19ae5589227e0c0e3c77863f566847c5694",
   "largest": [
     {
