@@ -4,8 +4,11 @@
 //  · 새 인물을 넣을 때: CAST 에 한 덩어리를 더한다. 옛 파일과 새 파일의 가로·세로가 같아야 칸이 어긋나지 않는다(검사 r96/qa/r2935).
 (function(){'use strict';
 if(window.__STORYWORLD_ERA_CAST_R2935__)return;
-const DIR='assets/r2935/sloth-man/',LEV='assets/r2935/leviathan/',COOK='assets/r2935/kitchen-overseer/',GUARD='assets/r2935/corpse-bodyguard/',BOY='assets/r2935/mammon-boy/',MAN='assets/generated-v31224/actors-normalized/',
- sheet=(f,n,foot,more)=>({path:DIR+f+n+'.webp',n,feet:Array(n).fill(foot),...more}),lev=(f,n,foot,more)=>({...sheet(f,n,foot,more),path:LEV+f+n+'.webp'}),cook=(f,n,foot,more)=>({...sheet(f,n,foot,more),path:COOK+f+n+'.webp'}),guard=(f,n,foot,more)=>({...sheet(f,n,foot,more),path:GUARD+f+n+'.webp'}),boy=(f,n,foot,more)=>({...sheet(f,n,foot,more),path:BOY+f+n+'.webp'});
+const DIR='assets/r2935/sloth-man/',LEV='assets/r2935/leviathan/',COOK='assets/r2935/kitchen-overseer/',GUARD='assets/r2935/corpse-bodyguard/',BOY='assets/r2935/mammon-boy/',DOC='assets/r2935/stabilizer/',NIGHT='assets/r2935/night-auditor/',WIT='assets/r2935/wrong-way-witness/',BLUE='assets/r2935/blue-executor/',PASTOR='assets/r2935/heretic-pastor-baekion/',MAN='assets/generated-v31224/actors-normalized/',
+ sheet=(f,n,foot,more)=>({path:DIR+f+n+'.webp',n,feet:Array(n).fill(foot),...more}),lev=(f,n,foot,more)=>({...sheet(f,n,foot,more),path:LEV+f+n+'.webp'}),cook=(f,n,foot,more)=>({...sheet(f,n,foot,more),path:COOK+f+n+'.webp'}),guard=(f,n,foot,more)=>({...sheet(f,n,foot,more),path:GUARD+f+n+'.webp'}),boy=(f,n,foot,more)=>({...sheet(f,n,foot,more),path:BOY+f+n+'.webp'}),
+ /** 자세 아홉 장 한 벌: 땅줄 g 하나에 몸 가운데만 다른 장(공격·쓰러짐)을 따로 적는다 */
+ set=(d,g,cx={})=>Object.fromEntries([['idle_side',6],['walk_side',6],['atk_side',6],['hit_side',3],['death_side',6],['walk_up',4],['atk_up',6],['walk_down',4],['atk_down',6]].map(([f,n])=>[f,{path:d+f+n+'.webp',n,feet:Array(n).fill(g),...(cx[f]?{cx:cx[f]}:{})}])),
+ six=(d,o,fs=['walk_side6','atk_side6','walk_up4','atk_up6','walk_down4','atk_down6'])=>Object.fromEntries(fs.map(f=>[d+f+'.webp',o+f+'.webp']));
 const CAST={'b02-boss@ep1b02':{
  row:{name:'나태에 잠식된 남자',r2935:1,full:1,anyRef:1,idle:[],block:[],cell:512,foot:488,cx:256,vis:340,sheets:{
   idle_side:sheet('idle_side',6,481),walk_side:sheet('walk_side',6,481),atk_side:sheet('atk_side',6,482),hit_side:sheet('hit_side',3,481),death_side:sheet('death_side',6,439,{cx:327}),
@@ -46,7 +49,28 @@ const CAST={'b02-boss@ep1b02':{
   walk_up:boy('walk_up',4,477),atk_up:boy('atk_up',6,477),walk_down:boy('walk_down',4,480),atk_down:boy('atk_down',6,459)}},
  swap:{
   ...Object.fromEntries(['walk_side6','atk_side6','hit_side3','walk_up4','atk_up6','walk_down4','atk_down6'].map(f=>['assets/r1395/015-mammon-boy-general-manager/'+f+'.webp',BOY+f+'.webp'])),'assets/r1395/015-mammon-boy-general-manager/idle_side4.webp':BOY+'idle4-512.webp',
-  ...Object.fromEntries([1,2,3,4].map(i=>[`assets/r104/bosses/b06b-boss-p${i}.webp`,BOY+`p${i}-296.webp`])),'assets/sw0014/b06b-boss-gait.webp':BOY+'gait6-227.webp'}}};
+  ...Object.fromEntries([1,2,3,4].map(i=>[`assets/r104/bosses/b06b-boss-p${i}.webp`,BOY+`p${i}-296.webp`])),'assets/sw0014/b06b-boss-gait.webp':BOY+'gait6-227.webp'}},
+'mb-ep1a08@ep1a08':{/* R2941: 피에 전 갈색 누더기(R1395) → 1408호 병원의 안정화 감독. 흰 의사 가운, 청록 수술복과 모자·긴 장갑, 흰 병원 신발. 가면과 형광등 막대는 그대로 */
+ row:{name:'백의 안정화 감독',game:'백의 안정화 감독',r2941:1,full:1,anyRef:1,idle:[],block:[],cell:512,foot:488,cx:256,vis:396,sheets:set(DOC,479,{atk_side:181})},
+ swap:{...six('assets/r1395/215-stabilization-supervisor/',DOC,['walk_side6','atk_side6','hit_side3','walk_up4','atk_up6','walk_down4','atk_down6']),'assets/r1395/215-stabilization-supervisor/idle_side4.webp':DOC+'idle4-512.webp',
+  ...Object.fromEntries([1,2,3,4].map(i=>[`assets/r104/bosses/mb-ep1a08-p${i}.webp`,DOC+`p${i}-359.webp`])),...Object.fromEntries(['side','up','down'].map(v=>[`assets/r974/move/mb-ep1a08-${v}.webp`,DOC+`move-${v}-384.webp`])),'assets/rc140/story-cycle-motions/mb-ep1a08-atlas.png':DOC+'atlas3-512.webp'}},
+'mb-murder02@murder02':{/* R2942: 청동 등짐의 갈색 누더기(R1395) → 빈 방의 장부를 지키는 밤 당직 직원. 진홍 제복 외투와 금줄, 흰 셔츠에 검은 넥타이, 명찰, 흰 장갑, 검은 구두. 새장 머리와 종과 장부는 그대로 */
+ row:{name:'공실장부 당직감사',r2942:1,full:1,anyRef:1,idle:[],block:[],cell:512,foot:488,cx:256,vis:395,sheets:set(NIGHT,478,{death_side:196})},
+ swap:{...six('assets/r1395/042-vacancy-ledger-night-auditor/',NIGHT),...Object.fromEntries([1,2,3,4].map(i=>[`assets/r104/bosses/mb-murder02-p${i}.webp`,NIGHT+`p${i}-305.webp`])),
+  'assets/r1029/float/mb-murder02-p4.webp':NIGHT+'float8-212.webp','assets/r1367/mb-murder02-walk8.webp':NIGHT+'walk8-231.webp','assets/rc140/story-cycle-motions/mb-murder02.png':NIGHT+'trio-724.webp'}},
+'mb-murder01@murder01':{/* R2943: 검은 누더기 망토(R1395) → 비 오는 밤 횡단보도의 목격자. 흙탕물 튄 투명 우비, 형광 안전 조끼, 붉은 고무 장갑, 남색 작업 바지. 등에 진 표지판과 신호등은 그대로 */
+ row:{name:'파란불 역주행 목격자',r2943:1,full:1,anyRef:1,idle:[],block:[],cell:512,foot:488,cx:256,vis:395,sheets:set(WIT,479,{atk_side:270,death_side:182})},
+ swap:{...six('assets/r1395/041-blue-signal-wrong-way-witness/',WIT),...Object.fromEntries([1,2,3,4].map(i=>[`assets/r104/bosses/mb-murder01-p${i}.webp`,WIT+`p${i}-367.webp`])),
+  'assets/r1029/float/mb-murder01-p4.webp':WIT+'float8-252.webp','assets/r1367/mb-murder01-walk8.webp':WIT+'walk8-282.webp','assets/rc140/story-cycle-motions/mb-murder01.png':WIT+'trio-724.webp'}},
+'blue-executor@murder03':{/* R2944: 검은 누더기와 나무 상자(R1395) → 옥상의 파란불 집행체. 파란 우비와 고무 장화, 등에 꺾인 가드레일, 손에 보행자 신호등 */
+ row:{name:'파란불',r2944:1,full:1,anyRef:1,idle:[],block:[],cell:512,foot:488,cx:256,vis:393,sheets:set(BLUE,479,{atk_side:273,death_side:172})},
+ swap:{...six('assets/r1395/044-blue-executor/',BLUE),...six('assets/r1377/blue-executor-murder03/',BLUE,['walk_side8','idle_side6','walk_up4','atk_up6','walk_down4','atk_down6']),'assets/episode1b/generated-v394/blue_executor.webp':BLUE+'pose-418.webp',
+  ...Object.fromEntries(['attack','charge','idle'].flatMap(k=>[[`assets/generated-story10-cycle-20261005/cyclic-murder/blue_executor_${k}.png`,BLUE+k+'-1254.webp'],[`assets/r1349/mobs/blueexec-blue_executor_${k}.webp`,BLUE+k+'-1229.webp']])),
+  'assets/r1029/float/blue-executor-charge.webp':BLUE+'float8-250.webp','assets/r1224/float/blue-executor-idle.webp':BLUE+'float8-194.webp','assets/r1367/blue-executor-charge-walk8.webp':BLUE+'walk8-300.webp','assets/r1367/blue-executor-idle-walk8.webp':BLUE+'walk8-233.webp'}},
+'c103-boss@cult03':{/* R2945: 파란 갑옷의 기사와 날개(R1377·R1392) → 교단의 이단 목사. 흰 가운과 검은 목사복, 흰 목깃, 금줄 두른 진홍 스톨, 등에 부러진 예배당 의자 널. 옛 자세 한 장(boss-actions-20261011/c103-boss-poses)은 사몽의 다른 보스도 쓰므로 바꾸지 않는다 */
+ row:{name:'이단의목사 백이온',game:'이단의목사 백이온',r2945:1,full:1,anyRef:1,idle:[],block:[],cell:512,foot:488,cx:256,vis:396,sheets:(o=>({...o,death_side:{...o.death_side,feet:Array(6).fill(474)}}))(set(PASTOR,480,{death_side:197}))},
+ swap:{...six('assets/r1392/24-heretic-pastor-baekion/',PASTOR,['walk_side6','atk_side6','hit_side3','walk_up4','atk_up6','walk_down4','atk_down6']),'assets/r1392/24-heretic-pastor-baekion/idle_side4.webp':PASTOR+'idle4-512.webp',
+  ...six('assets/r1377/c103-boss-cult03/',PASTOR,['idle_side6','walk_side6','atk_side6','walk_up4','atk_up6','walk_down4','atk_down6']),'assets/r1349/mobs/baekion-c103-boss-poses.webp':PASTOR+'poses4-600.webp','assets/r1349/mobs/baekion-c103-boss-poses-float.webp':PASTOR+'float8-600.webp'}}};
 const T=window.__STORYWORLD_MOB_DIR_ART_R1377_DATA__,MAP=new Map(),stats={swapped:0};
 for(const [key,c] of Object.entries(CAST)){if(T&&T.enemies)T.enemies[key]=c.row;for(const [a,b] of Object.entries(c.swap))MAP.set(a,b);}
 /** 옛 그림의 주소면 새 그림의 주소를, 아니면 받은 그대로 */
