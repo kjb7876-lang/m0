@@ -34,7 +34,7 @@ function stare(o){const A=now(),r=wheel(o);if(!r)return null;const L=of(things,o
 const flute=(...L)=>()=>L.forEach(v=>chime(v,.8));
 const TABLE={
  last305:[{name:'늑대 몰이',run:()=>rush({lend:'wolf',cells:['walkA','leap','leap'],walk:['walkA','walkB'],n:4,gap:.3,R:3.1,s:2.55,leap:1.25,puff:'leaf',lit:[1.06,1.06,.94],spread:.62,bite:.13,pull:flute(5,8),hit:{fire:2,bits:[['leaf',7,3.6,.28,1]],sound:()=>noise(.16,.22,700,180)}})},
-  {name:'솟구치는 말뚝',brand:false,run:()=>march({row:'mist',cell:'stake',n:7,tall:4,tint:[1.08,1,.92],bit:'leaf',pull:flute(1,3),hit:{fire:0,bits:[['leaf',12,4.6,.42,1]],sound:()=>clank(.7)}})}],
+  {name:'솟구치는 말뚝',brand:false,run:()=>march({row:'mist',cell:'stake',group:true,stand:1.25,n:7,tall:3.1,tint:[1.12,1.02,.92],bit:'leaf',pull:flute(1,3),hit:{fire:0,bits:[['leaf',12,4.6,.42,1]],sound:()=>clank(.7)}})}],
  last301:[{name:'여섯 줄기의 검격',k:.9,run:()=>rush({lend:'form',cells:['form','raise','lunge'],n:6,per:3,gap:.52,R:2.9,s:2.9,dash:.16,pass:2,trail:'slash',wide:.58,glow:.5,lit:[1.6,1.6,1.65],tint:[1.35,1.3,1.7],pull:()=>clank(.7),hit:{fire:9,bits:[['feather',5,3.6,.42,1],['stone',4,4.6,.24]],sound:()=>clank(1.7)}})},
   {name:'성벽을 넘는 바다',k:.9,brand:false,run:()=>wave({row:'brine',lip:['brine','beam'],lipW:[2.1,.16],h:2.5,thick:1.9,rows:4,w:1.9,foam:'drop',pull:()=>noise(.18,1,800,140)})}],
  last302:[{name:'손목을 감는 실',k:.8,run:()=>snare({row:'thread',n:7,w:.075,w1:.075,rep:.9,fan:.44,high:5.8,pull:()=>chime(7,.6),hit:{fire:4,bits:[['scrap',8,3.8,.26,1]],sound:()=>noise(.12,.16,5200,2400,'highpass')}})},
