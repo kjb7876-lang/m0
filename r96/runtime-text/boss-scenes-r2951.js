@@ -341,6 +341,6 @@ window.__STORYWORLD_BOSS_SCENES_R2951__=Object.freeze({revision:REV,pure:Object.
  inspect:()=>({revision:REV,on,installed,zone:S?.z||null,mode:S?.mode||null,t:S?.t||0,stage:S?.stage||0,snapped:!!S?.snapped,hold:S?.holdTo||0,open:S?.open||0,lit:S?.lit||0,go:S?.go||0,die:S?.die||0,dark:S?.dark??1,strands:strands.length,things:things.length,meshes:X?X.meshes.length:0,waiting:!!S?.later,cam:{...cam},stats:{...stats},lastError}),
  /* 다음 묶음의 보스 장면(R2953~)이 같은 틀에 방을 더한다. 이미 있는 방은 바꾸지 않는다 */add:(z,D,act,ground,wave)=>{if(SCENES[z])return false;GROUND[D.ground]=ground;WAVE[D.ground]=wave;ACTS[z]=act;SCENES[z]=D;return true;},
  kit:Object.freeze({get S(){return S;},V,clamp,mix,ease,rnd,TAU,strands,things,strand,kick,pluck,endOf,bez,cut,thing,spray,fall,free,around,back,seat,of,on1,foot,beam,chime,clank,thump,noise,rumble,whoosh,shake,low,hero:P}),
- look:()=>({strands:strands.map(s=>({kind:s.kind,i:s.i,grow:s.grow,p:s.p,o:s.o})),things:things.map(q=>({kind:q.kind,i:q.i,cell:q.cell,x:q.x,h:q.h,y:q.y,s:q.s,rise:q.rise,age:q.age}))}),
+ look:()=>({strands:strands.map(s=>({kind:s.kind,i:s.i,grow:s.grow,p:s.p,o:s.o,to:s.to,row:s.row,flow:s.flow,life:s.life})),things:things.map(q=>({kind:q.kind,i:q.i,cell:q.cell,x:q.x,h:q.h,y:q.y,s:q.s,rise:q.rise,age:q.age,riseTo:q.riseTo,life:q.life}))}),
  qa:(k,v)=>{if(!S)return false;if(k==='again'){S.seen=false;go('sleep');S.snapped=S.acted=S.named=false;S.snap=RULE.snap;S.end=RULE.intro;undress();ACTS[S.z].set();}else if(k==='turn')turn(v);return true;}});
 })();

@@ -15,7 +15,7 @@ for v in rows:
   expected[v["path"]]=v["sha256"]
  if v["path"] == 'boss-impact-r2950.js' or v["path"].startswith("assets/r2950/"):
   expected[v["path"]]=v["sha256"]
- if v["path"] in ('boss-scenes-r2951.js', 'boss-scenes-r2953.js', 'boss-passage-r2954.js', 'boss-scenes-r2956.js', 'boss-scenes-r2957.js') or v["path"].startswith(("assets/r2951/", "assets/r2953/", "assets/r2956/", "assets/r2957/")):
+ if v["path"] in ('boss-scenes-r2951.js', 'boss-scenes-r2953.js', 'boss-passage-r2954.js', 'boss-scenes-r2956.js', 'boss-scenes-r2957.js','boss-scenes-r2958.js') or v["path"].startswith(("assets/r2951/", "assets/r2953/", "assets/r2956/", "assets/r2957/", "assets/r2958/")):
   expected[v["path"]]=v["sha256"]
  if v["path"] in ('action-r2130.js', 'first-boss-stage-r2460.js', 'combat-feel-r2461.js') or v["path"].startswith("assets/r2130/"):
   expected[v["path"]]=v["sha256"]
