@@ -11,10 +11,10 @@ if(unit){const F=vm.runInNewContext('const NEW3D={a:{px:200,card:true},b:{card:t
  for(const bad of [NaN,0,undefined])near(F.cardUnit({kind:'a',cellU:bad,card:{}},{ppu:30,tall:1}),1,'경계: 2D 를 아직 못 쟀으면 예전 길 '+bad);near(F.cardUnit({kind:'a',cellU:2},{ppu:30,tall:1}),1,'회귀: 부조가 아닌 몸');
  const q={card:{by:{},view:{v:'S',m:1},art:'0',node:{scale:{set(x,y,z){this.x=x;this.y=y;}}}}};F.showCard(q);near(q.card.node.scale.x,1,'경계: 배율을 정하기 전');}
 ok(/i\.card\.unit=cardUnit\(i,r\)/.test(src),'자리를 잡을 때마다 배율을 맞춤');
-{// R2001~R2030 부조 인형 열둘의 원화 배율. 12-26 사용자 "모든몹 3d화해줘 고품질로" 로 하나씩 입체 모델(r278x~r28xx-, turn)로 바뀌므로 수를 세지 않고 이름으로 본다: 열둘 모두 표에 있고, 부조든 입체든 배율이 맞아야 한다
+{// R2001~R2030 부조 인형 열둘의 원화 배율. 12-26 사용자 "모든몹 3d화해줘 고품질로" 로 하나씩 입체 모델(r278x-, turn)로 바뀌므로 수를 세지 않고 이름으로 본다: 열둘 모두 표에 있고, 부조든 입체든 배율이 맞아야 한다
  const names='facelessClapper stitchedFox allBacksCoin spikeCandy blizzardFox oldYoyo emberWolf emberDragon electrodeWarden springWalker snowLurker clockworkScavenger'.split(' ');
  for(const k of names){const rows=[...src.matchAll(new RegExp('^ '+k+':\\{glb:\'(assets/[^\']+)\'.*$','gm'))];ok(rows.length===1,k+' 표에 한 줄 '+rows.length);if(!rows[0])continue;
-  const [row,glb]=rows[0],card=/\bcard:true/.test(row),solid=/\bturn:\d+/.test(row)&&/^assets\/mob3d\/r2(7[89]|8\d)\d-/.test(glb),px=+(row.match(/\bpx:(\d+)/)||[])[1]||(card?NaN:200);
+  const [row,glb]=rows[0],card=/\bcard:true/.test(row),solid=/\bturn:\d+/.test(row)&&/^assets\/mob3d\/r27[89]\d-/.test(glb),px=+(row.match(/\bpx:(\d+)/)||[])[1]||(card?NaN:200);
   ok(card!==solid,k+' 부조 인형이거나 새 입체 모델');ok(px>=120&&px<=260,k+' 원화 배율 '+px);ok(fs.existsSync(path.join(R,'runtime-text',glb)),k+' 모델 파일');}}
 ok(src===fs.readFileSync(path.join(R,'runtime-text/mob-3d-hf-r1410.js'),'utf8'),'원본 = 사본');
 ok(fs.readFileSync(path.join(ROOT,'.github/workflows/pages.yml'),'utf8').includes('node r96/qa/r2323/r2323-cpu-check.cjs'),'CI 줄');

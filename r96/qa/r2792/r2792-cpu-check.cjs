@@ -6,7 +6,7 @@ const {world,run,read,ROOT,CS,RT}=require('../mob3d/lib.cjs').tools;
 let n=0;const ok=(v,m)=>{n++;assert.ok(v,m);},eq=(a,b,m)=>{n++;assert.strictEqual(a,b,m);};
 const GATES='01 02 03 04 05 06 08 09 10 11 12 13 14 15 16 17 18 25 34 36 37 38 39 41 44 46'.split(' ');
 // 부조 인형으로 바꿨다가 입체로 되돌리는 열셋(영웅과 겹치면 옅어지고 옆에서 판자로 보였다)
-const OLD3D=['22'],CARD=[];/* R2801: 나머지 일곱은 새 몸으로 바뀜 */
+const OLD3D=['22','43'],CARD=[];/* R2801: 나머지 여섯은 새 몸으로 바뀜 */
 const BACK={19:'kair07',21:'kair07',22:'kair07',23:'kair07',26:'kair08',28:'kair08',30:'kair08',31:'kair09',32:'kair09',40:'kair10',43:'kair02',45:'kair02',48:'kair02'};GATES.push(...Object.keys(BACK).filter(g=>!CARD.includes(g)));
 const C=Math.PI/4,src=read(CS+'mob-3d-hf-r1410.js');
 (async()=>{
