@@ -116,11 +116,11 @@ if(uM<.5){/* 검은 소용돌이: 방이 통째로 감겨 들어간다 */
  c=mix(c,vec3(.17,.13,.12)*(.45+1.1*ss(-.1,.12,f.y+f.x*.5)),st*ss(.12,.4,k)*ss(R,R+.1,r));
  float ed=r-R+(n-.5)*.1;c+=vec3(1.,.36,.12)*exp(-abs(ed-.02)*26.)*ss(.1,.4,k)*(1.-ss(.55,.8,k))*.75*n*1.6;c*=ss(0.,.09,ed);}
 else if(uM<1.5){/* 빛이 퍼진다(p.x=1 이면 풍경이 함께 뒤틀린다) */
- vec2 u=v;float tw=uP.x*k*k;u.x+=sin(v.y*8.+uS*2.1)*.07*tw;u.y+=sin(v.x*6.-uS*1.7)*.05*tw;u=uC+rot((u-uC)*A,tw*.5*exp(-r*2.)*sin(uS*1.3))/A;
- for(int i=0;i<8;i++)c+=tap(mix(u,uC,float(i)/7.*k*.16))/8.;
+ vec2 u=v;float tw=uP.x*k*sqrt(k);u.x+=sin(v.y*8.+uS*2.1)*.07*tw;u.y+=sin(v.x*6.-uS*1.7)*.05*tw;u=uC+rot((u-uC)*A,tw*.5*exp(-r*2.)*sin(uS*1.3))/A;
+ for(int i=0;i<8;i++)c+=tap(mix(u,uC,float(i)/7.*k*.16))/8.;c=mix(c,pow(max(c,0.),vec3(.7))*1.1,uP.x*ss(0.,.14,k));/* 어두운 방에서도 뒤틀리는 풍경이 보이게 */
  float an=atan(p.y,p.x),n=fb(vec2(cos(an),sin(an))*3.4+uS*.12),ray=pow(n*1.25,2.2);vec3 L=mix(vec3(1.,.84,.56),vec3(.9,.95,1.),uP.x);
  float b=exp(-r*mix(8.,.5,ss(0.,.75,k)))*ss(0.,.6,k)*(.5+1.5*ray*ss(.02,.3,r)+k*.7);
- float col=uP.x*exp(-abs(p.x)*mix(16.,1.4,k))*k*.6;b+=col;c=c*(1.-uP.x*k*.4)+L*b*1.25;c=mix(c,L,ss(.55,.8,k)*.92);c*=1.-ss(.8,1.,k);
+ float col=uP.x*exp(-abs(p.x)*mix(16.,1.4,k))*k*.6;b+=col;c=c*(1.-uP.x*k*.2)+L*b*mix(1.25,.95,uP.x);c=mix(c,L,ss(.55,.8,k)*.92);c*=.8/max(.8,max(c.r,max(c.g,c.b)));/* 가장 밝은 순간도 여든 */c*=1.-ss(.8,1.,k);
  vec2 g=vec2(p.x*7.+sin(uS+v.y*4.)*.3,p.y*7.+uS*.6);vec2 gi=floor(g),gf=fract(g)-.5;float gh=h2(gi);c+=L*step(.8,gh)*exp(-dot(gf,gf)*90.)*ss(.05,.3,k)*(1.-ss(.75,.9,k))*.8;}
 else if(uM<2.5){/* 기억이 가장자리부터 타들어 간다 */
  float d=fb(v*A*3.4+2.)*.62+fb(v*A*13.)*.12+(1.-ss(0.,1.05,r))*.55,th=mix(.02,1.32,k);c=tap(uC+(v-uC)*(1.-k*.05));float g=dot(c,vec3(.3,.55,.15));c=mix(c,vec3(g)*vec3(1.02,.96,.86),ss(0.,.5,k));
@@ -141,12 +141,13 @@ else if(uM<4.5){/* 떨어진다 */
 else if(uM<5.5){/* 불이 꺼지고, 어둠에서 병상이 밀려온다 */
  float fl=slow(3.);c=tap(v)*mix(1.,.36+.24*fl,ss(.0,.12,k))*(1.-ss(.12,.3,k));float hy=.7+.02*sin(uS*9.)*k,trav=uS*1.6+pow(k,3.)*9.,vis=ss(.16,.36,k);vec3 b=vec3(0.);float hit=0.,zz=99.;
  /* 침대 줄: 화면 한 점에서 깊이 z 로 나아가며 매트리스 윗면·앞면·옆면·다리 가운데 가장 먼저 닿는 것을 찾는다 */
- float hh=hy-v.y;if(hh>.012){float s=hh/.62,x0=(v.x-.5)*uA*1.55,r0=floor((.5/s*1.9+trav)/2.7);
-  for(int i=0;i<3;i++){float row=r0+float(i),z0=(row*2.7+.3-trav)/1.9,z1=(row*2.7+2.4-trav)/1.9,sh=(h2(vec2(row,5.))-.5)*.5+sin(uS*7.+row)*.02;if(z1<.02)continue;z0=max(z0,.02);
+ float hh=hy-v.y;if(hh>.012){float s=hh/.62,x0=(v.x-.5)*uA*1.55,r0=floor((.29/s*1.9+trav)/2.7);
+  for(int i=0;i<4;i++){float row=r0+float(i),z0=(row*2.7+.3-trav)/1.9,z1=(row*2.7+2.4-trav)/1.9,sh=(h2(vec2(row,5.))-.5)*.5+sin(uS*7.+row)*.02;if(z1<.02)continue;z0=max(z0,.02);
    /* 앞면(발치) */float X=x0*z0+sh,H=1.-s*z0,c0=floor(X/1.5+.5),lx=X-c0*1.5;
-   if(H>.0&&H<.46&&abs(lx)<.5&&h2(vec2(c0,row))>.1&&z0<zz){float m=step(.29,H),lg=step(.43,abs(lx)),rl=step(abs(H-.2),.018);if(m+lg+rl>.5){zz=z0;hit=1.;float ob=h2(vec2(c0,row));vec3 cl=vec3(.46,.5,.47)*(.6+.5*fb(vec2(lx*7.+ob*9.,H*5.)))*(.75+.25*ss(.29,.44,H));if(ob>.72)cl=mix(cl,vec3(.2,.03,.028),ss(.45,.65,fb(vec2(lx*5.,H*4.)+ob*7.))*.9);b=m>.5?cl:vec3(.15,.175,.18);}}
-   /* 윗면 */float zt=.54/s;if(zt>=z0&&zt<=z1&&zt<zz){float Xt=x0*zt+sh,ct=floor(Xt/1.5+.5),l=Xt-ct*1.5,fz=(zt*1.9+trav)-(row*2.7+1.35),ob=h2(vec2(ct,row));if(abs(l)<.5&&ob>.1){zz=zt;hit=1.;vec2 f=vec2(l,fz);float cr=fb(f*vec2(5.,3.)+ob*31.),fo=fb(vec2(l*3.+fz*1.5+ob*5.,fz*2.));vec3 t=vec3(.68,.72,.68)*(.5+.55*cr+.35*ss(.45,.6,fo));if(fz>.5&&abs(l)<.36&&fz<.98){float e=min(.36-abs(l),min(fz-.5,.98-fz));t=vec3(.86,.88,.83)*(.62+.45*ss(0.,.12,e))*(.85+.25*cr);}else if(ob>.72)t=mix(t,vec3(.22,.03,.028),ss(.48,.62,fb(f*2.4+ob*9.))*.92);t*=.7+.3*ss(.5,.4,abs(l));b=t;}}
-   /* 옆면: 가운데서 벗어난 침대는 안쪽 옆이 보인다 */for(int j=0;j<2;j++){float cx=c0+(x0>0.?float(j):-float(j)),zs=(cx*1.5+(x0>0.?-.5:.5)-sh)/(abs(x0)<.001?.001:x0),Hs=1.-s*zs;if(zs>z0&&zs<z1&&zs<zz&&Hs>0.&&Hs<.46&&h2(vec2(cx,row))>.1){float fz=(zs*1.9+trav)-(row*2.7+1.35),m=step(.29,Hs),lg=step(.95,abs(fz)),rl=step(abs(Hs-.2),.018);if(m+lg+rl>.5){zz=zs;hit=1.;b=m>.5?vec3(.33,.37,.35)*(.6+.5*fb(vec2(fz*4.,Hs*5.)))*(.7+.3*ss(.29,.44,Hs)):vec3(.12,.14,.145);}}}
+   if(H>.0&&H<.46&&abs(lx)<.5&&h2(vec2(c0,row))>.1&&z0<zz){float hem=.17+.09*fb(vec2(lx*3.+c0*7.,row))+.015*sin(lx*34.+row),m=step(hem,H),lg=step(.43,abs(lx)),rl=step(abs(H-.2),.018);if(m+lg+rl>.5){zz=z0;hit=1.;float ob=h2(vec2(c0,row));vec3 cl=vec3(.46,.5,.47)*(.62+.3*fb(vec2(lx*7.+ob*9.,H*3.))+.16*sin(lx*34.+row+H*3.)*ss(.46,.2,H))*(.6+.4*ss(.12,.44,H));if(ob>.72)cl=mix(cl,vec3(.2,.05,.042),ss(.38,.86,fb(vec2(lx*5.,H*4.)+ob*7.))*.6);b=m>.5?cl:vec3(.15,.175,.18);}}
+   /* 윗면 */float zt=.54/s;if(zt>=z0&&zt<=z1&&zt<zz){float Xt=x0*zt+sh,ct=floor(Xt/1.5+.5),l=Xt-ct*1.5,fz=(zt*1.9+trav)-(row*2.7+1.35),ob=h2(vec2(ct,row));if(abs(l)<.5&&ob>.1){zz=zt;hit=1.;vec2 f=vec2(l,fz);float cr=fb(f*vec2(5.,3.)+ob*31.),fo=fb(vec2(l*3.+fz*1.5+ob*5.,fz*2.));vec3 t=vec3(.68,.72,.68)*(.66+.28*cr+.16*ss(.35,.7,fo));if(fz>.5&&abs(l)<.36&&fz<.98){float e=min(.36-abs(l),min(fz-.5,.98-fz));t=vec3(.86,.88,.83)*(.62+.45*ss(0.,.12,e))*(.85+.25*cr);}else if(ob>.72){float st=fb(f*2.1+ob*9.)*.8+cr*.2;t=mix(t,vec3(.36,.15,.12),ss(.34,.6,st)*.4);t=mix(t,vec3(.2,.05,.042),ss(.5,.85,st)*.62);};t*=.7+.3*ss(.5,.4,abs(l));b=t;}}
+   /* 옆면: 가운데서 벗어난 침대는 안쪽 옆이 보인다 */for(int j=0;j<2;j++){float cx=c0+(x0>0.?float(j):-float(j)),zs=(cx*1.5+(x0>0.?-.5:.5)-sh)/(abs(x0)<.001?.001:x0),Hs=1.-s*zs;if(zs>z0&&zs<z1&&zs<zz&&Hs>0.&&Hs<.46&&h2(vec2(cx,row))>.1){float fz=(zs*1.9+trav)-(row*2.7+1.35),m=step(.17+.09*fb(vec2(fz*2.4+cx*5.,row))+.015*sin(fz*21.+cx),Hs),lg=step(.95,abs(fz)),rl=step(abs(Hs-.2),.018);if(m+lg+rl>.5){zz=zs;hit=1.;b=m>.5?vec3(.33,.37,.35)*(.62+.3*fb(vec2(fz*4.,Hs*3.))+.16*sin(fz*21.+cx+Hs*3.)*ss(.46,.2,Hs))*(.6+.4*ss(.12,.44,Hs)):vec3(.12,.14,.145);}}}
+   /* 머리맡의 쇠 난간 */if(hit<.5&&z1>.02){float Xh=x0*z1+sh,ch=floor(Xh/1.5+.5),l=Xh-ch*1.5,Hh=1.-s*z1;if(abs(l)<.5&&Hh>.4&&Hh<.72&&h2(vec2(ch,row))>.1){float bar=max(step(.455,abs(l)),max(step(.67,Hh),step(abs(fract(l*4.+.5)-.5),.07)));if(bar>.5){zz=z1;hit=1.;b=vec3(.3,.34,.34)*(.65+.35*ss(.4,.72,Hh));}}}
    if(hit>.5)break;}}
  float lamp=.7+.3*slow(floor(zz*.35)+5.);b*=exp(-zz*.27)*1.35*(.5+.5*ss(.15,1.5,zz))*lamp*vec3(.86,1.,.93);if(hit<.5){float hh=hy-v.y;if(hh>.01){float z=.62/hh;b=vec3(.045,.055,.052)*exp(-z*.3)*(.6+.6*fb(vec2((v.x-.5)*z*6.,z*3.8+trav*2.)));}}
  c+=b*vis;c+=vec3(.75,.85,.8)*ss(.72,.9,k)*.35*fb(v*A*vec2(3.,9.)+uS*4.);c*=1.-ss(.84,.97,k);}
@@ -154,7 +155,7 @@ else if(uM<6.5){/* 시간이 멎고, 허공이 찢어져 검은 모래가 쏟아
  float w=pow(ss(.22,1.,k),2.1)*1.5+ss(.2,.26,k)*.004,y=v.y*7.,zg=(abs(fract(y*.5)-.5)-.25)*.16+(abs(fract(y*1.37+.3)-.5)-.25)*.07+(fb(vec2(y*3.,2.))-.5)*.06,x=p.x-zg+.04,reach=ss(0.,.34,k*1.0-abs(v.y-.62)*.42-.1),e=abs(x)-w*reach-(reach>.02?.0:-9.*0.);
  vec2 u=v-vec2((x<0.?-1.:1.)*w*reach*.5/uA,0.);c=tap(u);float g=dot(c,vec3(.3,.56,.14));c=mix(c,vec3(g)*vec3(.8,.9,1.02),ss(0.,.16,k));
  float gr=h2(floor(vec2(p.x*230.,p.y*230.+floor(uS*46.)*3.))),fl=fb(vec2(p.x*26.,p.y*3.+uS*5.));vec3 sd=vec3(.02,.02,.026)+vec3(.24,.25,.29)*step(.9,gr*.6+fl*.62)*.8;
- vec2 q=vec2(p.x*24.+floor(p.y*42.)*7.3,p.y*42.);float row=floor(q.y),cm=step(.86,h2(vec2(row,floor(uS*5.))))*step(.4,h2(vec2(floor(q.x-uS*22.),row)))*ss(.5,.34,abs(fract(q.y)-.5));sd+=vec3(.2,.72,.74)*cm*.5*ss(0.,-.08,e);
+ vec2 q=vec2(p.x*24.+floor(p.y*42.)*7.3,p.y*42.);float row=floor(q.y),cm=step(.94,h2(vec2(row,floor(uS*2.5))))*step(.4,h2(vec2(floor(q.x-uS*22.),row)))*ss(.22,.04,abs(fract(q.y)-.5));sd+=vec3(.3,.6,.62)*cm*.24*ss(0.,-.08,e);
  float in_=ss(.003,-.003,e)*step(.001,reach);c*=1.-.6*exp(-max(e,0.)*18.)*step(.001,reach);c+=vec3(.7,.86,.95)*exp(-abs(e)*150.)*step(.001,reach)*.8;c=mix(c,sd,in_);c*=1.-ss(.8,1.,k);}
 else{/* 눈꺼풀이 감긴다 */
  float o=k<.3?mix(1.25,.3,ss(.04,.3,k)):k<.5?mix(.3,.72,ss(.3,.5,k)):mix(.72,-.12,ss(.5,.86,k)),b=.002+k*.02;for(int i=0;i<12;i++){float f=float(i);vec2 d=vec2(cos(f*2.4),sin(f*2.4))*sqrt(f/12.)*b;c+=tap(v+d/A+vec2(0.,(1.-min(o,1.))*.02))/12.;}
