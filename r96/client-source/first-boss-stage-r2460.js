@@ -18,7 +18,7 @@ const RULE=Object.freeze({turn:[.65,.3],intro:5.4,snap:2.6,again:2.1,see:9.5,tur
  /* R2463 마지막 버팀: 국면마다 큰 기술을 한 번 보이기 전에는 이 체력 아래로 내려가지 않는다(8초 만에 끝나 셋째 국면의 큰 기술을 못 보던 것). 한 방에 over 넘게 깎는 영웅은 막지 않는다 */ stand:Object.freeze({at:Object.freeze([.305,.305,.1]),over:.35}),
  /* R2464 한 대의 무게: 이어 벨수록 보스 몸이 오래 굳었다(freeze, 초) 세게 밀리고(push, 보스 3D 의 shove) 화면이 칼이 간 쪽으로 밀린다(cam, 칸). 게임 시간을 멈추는 것은 깊은 한 칼과 영웅이 맞을 때뿐.
   * 영웅이 맞으면 몸이 밀리기 시작한 뒤(after)에 멈춰 그 자세가 보인다(R2571). least·gap = 멈칫할 만한 피해(최대 체력의 몫)와 간격 */
- blow:Object.freeze({freeze:Object.freeze([.04,.045,.05,.06,.1]),push:Object.freeze([.8,.9,1.05,1.2,2]),cam:Object.freeze([.09,.095,.105,.12,.2]),max:.4,hurt:Object.freeze({after:.035,stop:.09,cam:.24,least:.012,gap:.45}),slam:Object.freeze({cam:.07,shake:.16,gap:.3,reach:3.4})})});
+ blow:Object.freeze({freeze:Object.freeze([.04,.045,.05,.06,.1]),push:Object.freeze([.8,.9,1.05,1.2,2]),cam:Object.freeze([.09,.095,.105,.12,.2]),max:.4,hurt:Object.freeze({after:.06,stop:.09,cam:.24,least:.012,gap:.45}),slam:Object.freeze({cam:.07,shake:.16,gap:.3,reach:3.4})})});
 const stageOf=f=>f<=RULE.turn[1]?2:f<=RULE.turn[0]?1:0;
 /* 심장 박동: 두 번 치고 쉰다(쿵-쿵) */
 const pulse=(t,bpm)=>{const p=((t*bpm/60)%1+1)%1,a=p<.36?Math.exp(-p*13):0,b=p>=.24?Math.exp(-(p-.24)*10)*.62:0;return clamp(Math.max(a,b));};
