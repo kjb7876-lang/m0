@@ -26,7 +26,7 @@ function swing(o){const A=now(),n=o.n??2,gap=o.gap??.46,LEN=o.len??5.2,TOP=LEN+.
 // ── 장면마다 두 가지 ── k = 한 대의 세기, brand:false = 낙인(R1358)을 남기지 않는다. 옛 고유 스킬이 걸던 부담에 맞춘 값(qa/r3054)
 const hush=()=>noise(.1,.8,2400,500);
 const TABLE={
- kair04:[{name:'모래 낫',k:.9,run:()=>sweep({row:'hour',trail:'sand',w:.46,w1:.8,rep:.24,flow:2.2,bit:'grain',pull:hush,crack:()=>noise(.2,.4,1700,240)})},
+ kair04:[{name:'모래 낫',k:.9,run:()=>sweep({row:'sand',trail:'beam',edge:.3,w:.66,w1:1.1,rep:.24,flow:2.2,bit:'grain',pull:hush,crack:()=>noise(.2,.4,1700,240)})},
   {name:'닫히는 관문',brand:false,run:()=>shut({lend:'leaf',s:3,pull:()=>rumble(.8,.8),hit:{fire:8,bits:[['grain',10,4.4,.22]],sound:()=>clank(1.7)}})}],
  kair05:[{name:'끊기지 않는 동력',k:.6,run:()=>stab({lend:'link',n:3,gap:.3,w:.34,w1:.24,tall:4.2,pull:()=>chime(3,.8),hit:{fire:7,bits:[['grain',4,3.8,.22]],sound:()=>clank(.9)}})},
   {name:'짓누르는 명령',k:.6,brand:false,run:()=>plunge({lend:'edict',n:2,s:1.75,high:4.6,sink:.42,pull:()=>chime(1,.8),hit:{fire:5,bits:[['ash',5,3.8,.26],['grain',5,4.4,.2]],sound:()=>clank(1.4)}})}],
