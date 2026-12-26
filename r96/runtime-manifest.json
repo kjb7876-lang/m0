@@ -96904,8 +96904,8 @@
     },
     {
       "path": "boss-cinematic-r568.js",
-      "bytes": 44162,
-      "sha256": "e762bc21167e654c45194f7ce21675116cbccc0e4d53b5b06ac4f04a4a430df1"
+      "bytes": 44900,
+      "sha256": "6a5be0dda458525b754efff696ede5b511b10229de0ccd670540cb4660a24d10"
     },
     {
       "path": "boss-echo-look-r1218.js",
@@ -98079,8 +98079,8 @@
     },
     {
       "path": "ego-sovereign-r1046.js",
-      "bytes": 25768,
-      "sha256": "7861f701ae460250cda9a044abc2950c4f199837e24bc2cbb3de83a5cda719d0"
+      "bytes": 26825,
+      "sha256": "82707d30197b08fc265b964f36e825f415e16bd0a642ea8cfd0c016fbb699531"
     },
     {
       "path": "ego-summon-r1157.js",
@@ -98499,13 +98499,13 @@
     },
     {
       "path": "hero-fx-r102.js",
-      "bytes": 53532,
-      "sha256": "0f4bfb44fb6b77eb94e5ae0910589db94f49ffa8177a67dda9b78e23e8ad4f91"
+      "bytes": 53902,
+      "sha256": "cb4e975a2c4cdca3bb067a8d3835dc222adb43577a7db2e869f769f228fca067"
     },
     {
       "path": "hero-gate-r1770.js",
-      "bytes": 41742,
-      "sha256": "a856f0370fcb9491c5c356127b936fcab39abb9263d6e8c67c1fa2eeacaf2e22"
+      "bytes": 42195,
+      "sha256": "0682930adbf371f7f52c633de30a42dfd4847ca5411cac366955882dc653c80b"
     },
     {
       "path": "hero-ground-r821.js",
@@ -101324,7 +101324,7 @@
     }
   ],
   "fileCount": 20264,
-  "totalBytes": 2844672861,
+  "totalBytes": 2844675479,
   "webHTMLSha256": "591d1bd171ee8958987d8ab6a34fb37640c2d79ed3f43d09ce29ce93e2127386",
   "largest": [
     {

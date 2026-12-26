@@ -169,6 +169,9 @@ function find(p){const s=p.querySelector('#heroRowR101 .heroRowR101'),c=p.queryS
 function idOf(b){if(!b)return null;const d=b.dataset;if(d.r1176==='3d')return 'ego3d';if(d.egoR1046||d.r600hero==='ego')return 'ego';if(d.personaR1113)return 'persona';return d.hero||d.r600hero||d.xPick||null;}
 const look=()=>G(()=>window.__STORYWORLD_EGO_FORM_R1176__.look(),'2d')==='3d'?'ego3d':'ego';
 // R2980 지금 조종하는 영웅의 그림 열쇠. EGO·페르소나는 player.hero 가 환도·라우렌이라 그 값만 보면 바탕 영웅 그림이 나온다 → 영웅 그림을 쓰는 창은 이것을 묻는다
+// R2981: 숨은 영웅의 보스 등장 컷신(R568) 그림 — hero 는 전신 원화, back 은 뒷모습 시트에서 몸이 든 한 칸
+const EGO_CINE=F({hero:'assets/r1046/ego-cutin.webp',back:F({path:'assets/r1176/ego2d/idle-rear.webp',x:59,y:57,w:108,h:163})});
+const CINE=F({ego:EGO_CINE,ego3d:EGO_CINE,persona:F({hero:'assets/r1174/persona-awake.webp',back:F({path:'assets/r1104b/persona-walk-rear.webp',x:664,y:60,w:205,h:418})})});
 const who=()=>{const h=G(()=>player.hero,null);if(h==='lauren'&&G(()=>window.__STORYWORLD_PERSONA_HERO_R1113__.formActive(),false))return 'persona';if(h==='hwando'&&G(()=>window.__STORYWORLD_EGO_SOVEREIGN_R1046__.formActive(),false))return look();return H[h]?h:null;};
 let want=null;// 방금 누른 숨은 영웅(창이 다시 그려져 그 칸이 아직 안 끼워진 순간에도 바탕 영웅이 비치지 않게)
 function current(v){const cells=[...v.row.children],lit=b=>b.classList.contains('selected')||b.classList.contains('sel'),on3=cells.find(b=>b.classList.contains('r1176on'));
@@ -237,5 +240,5 @@ function install(){const p=panel();if(!p||typeof MutationObserver!=='function')r
  document.addEventListener('click',onPick,true);window.addEventListener('keydown',onKey,true);p.addEventListener('touchstart',onDown,{passive:true});p.addEventListener('touchend',onUp,{passive:true});apply();}
 try{install();}catch(e){fail(e);}
 function set(v){on=v!==false&&v!=='off';G(()=>localStorage.setItem(KEY,on?'on':'off'));apply();return on;}
-window.__STORYWORLD_HERO_GATE_R1770__=F({revision:REV,table:H,who,bars,step,art,face,sheet,apply,move,set,inspect:()=>({revision:REV,on,open:openKind,hero:last,want,stats:{...stats},lastError})});
+window.__STORYWORLD_HERO_GATE_R1770__=F({revision:REV,table:H,who,cine:CINE,bars,step,art,face,sheet,apply,move,set,inspect:()=>({revision:REV,on,open:openKind,hero:last,want,stats:{...stats},lastError})});
 })();
