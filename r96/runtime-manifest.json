@@ -35934,43 +35934,43 @@
     },
     {
       "path": "assets/r1590/samong-s07-boss-persona-gunner.glb",
-      "bytes": 1157496,
-      "sha256": "e45384c85d8a48a1f2398fa9f0d6d2ff79a66b60c173ffb61495dd314e238231"
+      "bytes": 1338852,
+      "sha256": "7e96bc689b075a75bef322d40a4b77ca80a441d13c826d8c766b072d261f388a"
     },
     {
       "path": "assets/r1590/samong-s07-boss-persona-hunter.glb",
-      "bytes": 1465168,
-      "sha256": "d0bc24745cc91ec36b083c191fa5fb65a8ccd7f0a32e3e15241546e073a3b0c1"
+      "bytes": 1532896,
+      "sha256": "f304b7416953fbc3cf34d6139ee06073f3b53f0d3d906aa528c8f07a99851a6b"
     },
     {
       "path": "assets/r1590/samong-s07-boss-persona-hwando.glb",
-      "bytes": 1522780,
-      "sha256": "ac62caa4ec7a54da500bf42eca2cacdd8e35a82f2a8883bd038050ee9527e44f"
+      "bytes": 1614272,
+      "sha256": "f092387a8d712c4a27268de9ba1efde66a949b160fe740ced4a354388f5a556a"
     },
     {
       "path": "assets/r1590/samong-s07-boss-persona-lauren.glb",
-      "bytes": 1252500,
-      "sha256": "474d049d733fc6ad822cd2860def72797ea83d855b2694a64be4ff3e6f4aecaf"
+      "bytes": 1425944,
+      "sha256": "ef314d5a3a4b1fb44a080593959eb77d91d88401826df1857c34523f053c4ae7"
     },
     {
       "path": "assets/r1590/samong-s07-boss-persona-michaela.glb",
-      "bytes": 1431656,
-      "sha256": "4a323c116850044021be6ed4c61a944c11349b1c28a7882f708ed8378c05a1f1"
+      "bytes": 1588280,
+      "sha256": "18e32f738fe895bf49a580bd8c3caae6630d2c2208bc946bb91686cff8ce6488"
     },
     {
       "path": "assets/r1590/samong-s07-boss-persona-neon.glb",
-      "bytes": 1451576,
-      "sha256": "55e11d7065324abeb3b4bb701ac14f0e9165329bb160e5e0cb438f0a15363683"
+      "bytes": 1565316,
+      "sha256": "c6301ba7301cbd83ade57702a41881239efb56bba7edb83c3a2c51f89769f70e"
     },
     {
       "path": "assets/r1590/samong-s07-boss-persona-seoha.glb",
-      "bytes": 1317616,
-      "sha256": "17cf9d004a0e522a621e662729b3fd74c58ad1535fb80938ae6d1d83183049db"
+      "bytes": 1511764,
+      "sha256": "5f5eac0c55b2cd9c0d39356b3a313e23b80735ab902ff602c9dc24b2c155966b"
     },
     {
       "path": "assets/r1590/samong-s07-boss-persona-slayer.glb",
-      "bytes": 1410564,
-      "sha256": "487dd907747cb36e79554c2df768a7996581176595d86d3cb165b5e3e3b8bce2"
+      "bytes": 1571432,
+      "sha256": "e0a587059ebef4607bcee5469d15b196e111e45b56e4026daa890251ec66e7b5"
     },
     {
       "path": "assets/r1590/u201-boss-rival-superhuman.glb",
@@ -102989,7 +102989,7 @@
     }
   ],
   "fileCount": 20597,
-  "totalBytes": 2893675874,
+  "totalBytes": 2894815274,
   "webHTMLSha256": "3f1f5a7f3e2254a9179db82bda74e5427efb8cf2928087843dc9d1dbe1c17c2b",
   "largest": [
     {
