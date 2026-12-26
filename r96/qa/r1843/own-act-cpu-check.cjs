@@ -82,6 +82,9 @@ const swap=(A,m)=>(m.vis||[]).some(([t])=>t>0&&A.t>=t-1e-6&&A.t<t+dt*1.6);
 const gap=(a,b)=>{let m=0;for(const k in a){const d=Math.abs(a[k].reduce((s,v,i)=>s+v*b[k][i],0));m=Math.max(m,2*Math.acos(Math.min(1,d))*180/Math.PI);}return m;};
 (async()=>{
  for(const kid in SET){if(ONLY.length&&!ONLY.includes(kid))continue;const Q=SET[kid],[S,e,L]=await start(kid),B=S.api,A=L.A,C=A.clips,P=S.W.player;
+  // 사슬·천·장식까지 한 뼈라도 숫자가 아닌 값이 되면 그 뒤로 몸 전체가 화면에서 사라진다(최초명령 코어가 첫 포효 뒤 사라지던 일). 이 보스의 모든 동작이 끝날 때까지 장면마다 본다
+  let broke=null;{const run9=S.run;S.run=(k,f)=>run9(k,()=>{const r=f?.();if(!broke){const b=Object.entries(A.bones).filter(([,q])=>![...q.position.toArray(),...q.quaternion.toArray(),...q.scale.toArray()].every(Number.isFinite)).map(([k])=>k);if(b.length)broke=[A.cur?.name,+A.t.toFixed(2),b.length,...b.slice(0,3)];}return r;});}
+  {const bad=[];for(const k in C)for(const [i,K] of Object.entries(C[k].m.bend||{})){const w=L.X.chains[i].b.length+1;for(const r of K)if(r.length<w||!r.every(Number.isFinite))bad.push([k,+i,r[0],r.length,w]);}ok(!bad.length,kid+': 사슬 굽힘 줄마다 마디 수만큼 값이 있음',bad.slice(0,3));}
   /* 카드 인형은 거울이 저절로 되고 온몸 뼈대는 몸째 돌아서므로 왼쪽 짝이 없다. 조각 인형(발록)만 짝이 있다 */const card=!!L.card,pair=!card&&!!C.atk1m,want=['greet','form1','form2','kneel'].flatMap(k=>pair?[k,k+'m']:[k]);const miss=want.filter(k=>!C[k]?.m.solo);ok(!miss.length,kid+': 제 큰 동작과 왼쪽 짝이 모두 있음',miss);if(miss.length)continue;
   // 몸에 붙은 낫다리 밑동은 0.2초 안에 한 바퀴 가까이 헛돌지 않는다(R2618: 뒤 아래 낫이 -85도와 275도를 오가며 공격 첫머리와 쓰러질 때 한 바퀴 돌던 버그)
   for(const b of Q.still||[]){let best=0,at='';for(const k in C)for(const t of C[k].tr){if(t.n!==b||!t.q)continue;const a=[],T=i=>t.t?t.t[i]:i*C[k].dur/(t.k-1);for(let i=0;i<t.k;i++){let g=2*Math.atan2(t.v[i*4+2],t.v[i*4+3])*180/Math.PI;if(i)g=a[i-1]+((g-a[i-1]+540)%360+360)%360-180;a.push(g);for(let j=i-1;j>=0&&T(i)-T(j)<=.2001;j--)if(Math.abs(g-a[j])>best){best=Math.abs(g-a[j]);at=k+' '+T(j).toFixed(2);}}}ok(best>0&&best<180,kid+': '+b+' 낫다리가 한 바퀴 헛돌지 않음(0.2초에 도는 도)',[+best.toFixed(0),at]);}
@@ -108,6 +111,7 @@ const gap=(a,b)=>{let m=0;for(const k in a){const d=Math.abs(a[k].reduce((s,v,i)
    S3.run(300);e3.r1640Open=S3.W.time+2;S3.run(50);A3.rage(e3,2,{rest:true});e3.hp=0;S3.run(300);ok(L3.pose==='death'&&!L3.big&&!L3.rage,kid+': 받아 둔 채 죽으면 그대로 쓰러짐',L3.pose);}
   ok(S.finite()&&!B.inspect().lastError,kid+': 오류 없음',B.inspect().lastError);
   // ⑥ 모션 줄이기: 울림 없음
+  ok(!broke,kid+': 큰 동작과 공격 내내 깨진 뼈가 없음',broke);
   {const [S2,e2,L2]=await start(kid,Q);S2.W.settings=Object.assign(S2.W.settings||{},{reducedMotion:true});S2.api.act(e2,'form1');let j=0;S2.run(120,()=>{j=Math.max(j,Math.hypot(L2.jx,L2.jy));});ok(j===0,kid+': 모션 줄이기면 떨지 않음',j);}}
  // ⑦ 제 인사가 없는 보스는 예전처럼 공통 포효, 울림·불기운 값이 없거나 망가져도 0
  {const [S,e,L]=await start('netchoir',{name:'네트워크 합창체',zone:'cult02'});ok(!L.A.clips.greet,'네트워크 합창체: 제 인사가 아직 없음');S.api.rage(e,0);S.run(3);ok(L.big?.clip==='roar'&&!!L.big.syn,'네트워크 합창체: 공통 포효',L.big?.clip);{S.run(200);e.rest=0;S.api.rage(e,1,{rest:true});S.run(3);ok(L.big?.clip==='roar'&&e.rest>1&&e.rest<=2.4,'네트워크 합창체: 공통 포효는 예전처럼 2.4초까지만 섬',e.rest);S.run(200);e.rest=0;}const {quakeAt,heatAt}=S.api;ok(typeof quakeAt==='function'&&quakeAt({},1)===0&&quakeAt({quake:[]},1)===0&&quakeAt({quake:[[1,.03]]},.99)===0&&near(quakeAt({quake:[[1,.03]]},1),.03,1e-9)&&quakeAt({quake:[[1,.03]]},1.5)===0,'울림 값의 끝');ok(typeof heatAt==='function'&&heatAt({},1)===0&&heatAt({heat:[]},1)===0&&heatAt({heat:[[0,0],[1,1],[2,0]]},1)===1&&heatAt({heat:[[0,0],[1,1],[2,0]]},9)===0&&heatAt({heat:[[.5,.2]]},0)===.2,'불기운 값의 끝');}

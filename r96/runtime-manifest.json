@@ -35544,8 +35544,8 @@
     },
     {
       "path": "assets/r1590/kair01-first-command-core.glb",
-      "bytes": 1116048,
-      "sha256": "9a2ccb7cc21aa4301f5e452e160d493a40cb91bb5dbb76f9d84cad5d48a12daf"
+      "bytes": 1123184,
+      "sha256": "c05243b353fccad18429f6c5cf9de31417329a56a36345d2eb2c1b8d851d4042"
     },
     {
       "path": "assets/r1590/kair02-arbelia-tampered.glb",
@@ -98339,8 +98339,8 @@
     },
     {
       "path": "boss3d-atelier-r1590.js",
-      "bytes": 188835,
-      "sha256": "637f4ca6a5514ad08d8c9473fe7109dc74d53f8da81d3768da55a9e4d772b837"
+      "bytes": 189043,
+      "sha256": "61470ec3f26e5a6573bb08dd0b036813c8199a0eb844b3d5b736c3cca5628e02"
     },
     {
       "path": "boss3d-beat-r2655.js",
@@ -102659,7 +102659,7 @@
     }
   ],
   "fileCount": 20531,
-  "totalBytes": 2875162712,
+  "totalBytes": 2875170056,
   "webHTMLSha256": "55d610bc480065b3fcf46f8f315fb19ae5589227e0c0e3c77863f566847c5694",
   "largest": [
     {
