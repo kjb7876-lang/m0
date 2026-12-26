@@ -360,7 +360,7 @@ function figure(parent,o={}){
  const R=grp(parent);if(o.shadow!==false)el('ellipse',{cx:40,cy:120.8,rx:o.shadowR||13,ry:2.7,fill:'#000',opacity:0.3},R);/* R889: 발밑 그림자 — 인물이 바닥에 붙어 보이게 */
  const capeG=grp(R),cape=o.cape?paint(capeG,o.cape):null,capeTrim=o.cape?pen(capeG,PEN*0.5):null;
  const farArm=limb(R,3.6);if(o.sleeve)solid(farArm,o.sleeve);
- const legs=[limb(R,4.2),limb(R,4.2)];if(o.legs)legs.forEach(l=>solid(l,o.legs));
+ const legs=[limb(R,o.legW||4.2),limb(R,o.legW||4.2)]/* R2935 legW: 통 넓은 바지 */;if(o.legs)legs.forEach(l=>solid(l,o.legs));
  const shoes=[blot(R),blot(R)],upper=grp(R),body=o.robeFill?paint(upper,o.robeFill):shape(upper);
  const seam=pen(upper,PEN*0.55),seam2=pen(upper,PEN*0.55),nearArm=limb(upper,3.6);if(o.sleeve)solid(nearArm,o.sleeve);
  const handF=el('circle',{r:1.9,fill:PAPER,stroke:INK,'stroke-width':PEN*0.7},R),handN=el('circle',{r:1.9,fill:PAPER,stroke:INK,'stroke-width':PEN*0.7},upper);
@@ -373,7 +373,7 @@ function figure(parent,o={}){
   const kF=s.legPts?s.legPts[1][1]:p.feet[p.front].knee,aF=s.legPts?s.legPts[1][2]:p.feet[p.front].ankle,aR=s.legPts?s.legPts[0][2]:p.feet[1-p.front].ankle;
   const lean=s.lean||0;upper.setAttribute('transform',`rotate(${f(lean)} 40 ${f(74+b)})`);
   const S0=[41,41+b+breath],robe=o.robe||'coat';
-  if(robe==='coat'||robe==='uniform'){const fx=Math.max(kF[0]+2.4,46.4),hem=robe==='uniform'?80+b:92,hemY=s.legPts?Math.min(hem,s.legPts[0][0][1]+4):hem;
+  if(robe==='coat'||robe==='uniform'){const fx=Math.max(kF[0]+2.4,46.4),hem=robe==='uniform'?(o.hem||80)+b:92,hemY=s.legPts?Math.min(hem,s.legPts[0][0][1]+4):hem;
    body.setAttribute('d',`M${f(S0[0]-6)} ${f(S0[1]+1)}Q${f(S0[0]-1)} ${f(S0[1]-2.4)} ${f(S0[0]+5)} ${f(S0[1]+1)}L${f(Math.min(fx-0.6,48))} ${f(66+b)}Q${f(Math.min(fx,49))} ${f(76+b*0.5)} ${f(Math.min(Math.max(fx,aF[0]-4),50))} ${f(hemY)}L${f(30.6)} ${f(hemY+1)}L${f(33.2)} ${f(66+b)}Z`);
    seam.setAttribute('d',`M${f(S0[0]+2.6)} ${f(S0[1]+4)}L${f(S0[0]+3.8)} ${f(Math.min(66+b,hemY-2))}`);seam2.setAttribute('d',robe==='uniform'||o.belt?`M${f(32.6)} ${f(64+b)}L${f(48.4)} ${f(64+b)}`:'');}
   else{const hemY=robe==='long'?116:100,fxK=Math.max(kF[0]+3,47),fxA=robe==='long'?Math.max(aF[0]+3,47.5):Math.max(kF[0]+4,48.5),bx=Math.min((robe==='long'?aR[0]:40-(40-aR[0])*0.5)-3,33);
