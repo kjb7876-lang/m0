@@ -46,6 +46,7 @@ const U1025=(h,a,k)=>{try{const u=window.__STORYWORLD_PASSIVE_UNLOCK_R1025__,v=u
 const C1033=(h,k,o,x)=>{try{window.__STORYWORLD_PASSIVE_CUTIN_R1033__?.fire(h,k,o,x);}catch(_){}};/* R1033 세 번째 특수 패시브 컷인(1·2단·몸·끔은 그쪽에서 거름) */
 const K1157=(o,x,k)=>{try{const E=window.__STORYWORLD_EGO_SUMMON_R1157__;if(E&&o&&o.r1157Summon)E.chain(o,x,k);}catch(_){}};/* R1157: EGO 가 부른 영웅이 또 소환하면 둘 다 7초 연장·같이 끝 */
 const B1157=p=>{try{const E=window.__STORYWORLD_EGO_SUMMON_R1157__;return !!E&&E.bodies().includes(p);}catch(_){return false;}};/* R1157 소환 몸도 주인 */
+const F1157=p=>{if(!p||!p.r1157Summon)return true;try{return !(window.__STORYWORLD_EGO_SUMMON_R1157__.free()<1);}catch(_){return true;}};/* R2740: EGO 의 두 자리가 찼으면 EGO 가 부른 헌터는 슬레이어를 더 부르지 않는다(분신만 부르는 기러기진은 그대로) */
 const NAMES={call:'혈맹 호출',shade:'혈영 강습',squad:'기러기진 섬멸'},BEAT=.42;
 let errors=0,lastError=null;const fail=e=>{errors++;lastError=String(e?.stack||e).slice(0,300);};
 const G=(f,d)=>{try{const v=f();return v===undefined?d:v;}catch(_){return d;}};
@@ -109,7 +110,7 @@ function mkUnit(sq,kind,i,x,y,mul){const u={sq,kind,i,x,y,mul,body:null,prop:nul
  Object.defineProperty(u.prop,'r952Unit',{value:u,enumerable:false});return u;}
 function start(s,p,tier){const t=T(),rm=G(()=>room,null);if(!rm||!NAMES[tier])return false;const foes=foesNow();
  const sq={tier,t0:t,end:t+CFG.life,room:rm,owner:p,state:s,units:[],shades:[],aim:null,slots:[],form:null};
- const ally=O1025(ALLY);if(!ally&&tier!=='squad')return false;const sp=spotNear(p,nearestTo(p,CFG.slayer.seek,foes));if(ally)sq.units.push(mkUnit(sq,ALLY,0,sp.x,sp.y,CFG.slayer.mul));
+ const ally=O1025(ALLY)&&F1157(p);if(!ally&&tier!=='squad')return false;const sp=spotNear(p,nearestTo(p,CFG.slayer.seek,foes));if(ally)sq.units.push(mkUnit(sq,ALLY,0,sp.x,sp.y,CFG.slayer.mul));
  if(tier==='squad'){for(let i=0;i<CFG.squad.count;i++)sq.units.push(mkUnit(sq,HERO,i,p.x,p.y,CFG.squad.mul));
   sq.form={id:'r952:form:'+(++serial),r952Prop:true,r952Form:true,x:p.x,y:p.y,solid:false,visible:true,autoTargetEligible6:false,label:'',height:1};Object.defineProperty(sq.form,'r952Squad',{value:sq,enumerable:false});}
  formation(sq,foes);for(const u of sq.units)u.body=mkBody(p,u);
@@ -121,7 +122,7 @@ function end(sq){const i=live.indexOf(sq);if(i>=0)live.splice(i,1);if(sq.state.s
  for(const r of new Set([sq.room,G(()=>room,null)]))try{if(r&&Array.isArray(r.props)&&r.props.some(p=>p&&p.r952Prop&&(p.r952Unit?.sq===sq||p.r952Squad===sq)))r.props=r.props.filter(p=>!(p&&p.r952Prop&&(p.r952Unit?.sq===sq||p.r952Squad===sq)));}catch(e){fail(e);}
  for(const u of sq.units){if(u.body){u.body.hp=0;u.body=null;}}sq.shades.length=0;}
 function endAll(){for(const sq of live.slice())end(sq);}
-function onSwing(p){const s=st(p),t=T();s.stats.swings++;warm();if(!solo()){s.stats.coopSkipped++;return;}if(s.squad)return;let tier=null;
+function onSwing(p){const s=st(p),t=T();s.stats.swings++;warm();if(!solo()){s.stats.coopSkipped++;return;}if(s.squad||p.r949Summon/* R2740: 윤서하가 부른 헌터는 또 부르지 않는다(윤서하의 소환은 한 명) */)return;let tier=null;
  if(s.force){tier=s.force;s.force=null;}
  else{/* R1401: 시간 되감기(사망 뒤 '저장 지점 불러오기'·슬롯 불러오기·새 여정) 뒤 옛 굴림·대기 시각이 미래에 남아 분대 발동이 되돌아간 시간만큼 멈췄다 → 남은 대기를 한 번의 최대치로 자른다 */
   if(s.rollAt>t+CFG.gap+.5)s.rollAt=t;{const cap=D971(HERO,CFG.icd);if(s.readyAt>t+cap+.5)s.readyAt=t+cap;}
