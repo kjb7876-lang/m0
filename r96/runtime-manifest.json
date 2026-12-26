@@ -5328,6 +5328,11 @@
       "sha256": "4d30ac2b784aa027339a991b75ab2b76ca58af45006942d8bb7f5b13acf477b1"
     },
     {
+      "path": "assets/mob3d/r1974-dist05-black-pillar-gargoyle.glb",
+      "bytes": 655480,
+      "sha256": "60277416fc191ea4992eceecc6e1962e0fb1366b21d294b62bef86ca548694ef"
+    },
+    {
       "path": "assets/mob3d/r1975-dist06-hellgate-sentry-demon.glb",
       "bytes": 330148,
       "sha256": "1f96bae71e6dc6fc21ecc3a85f4e7a19e20705379fd14e5f69d8e25e80864b07"
@@ -5486,6 +5491,11 @@
       "path": "assets/mob3d/r2028-ep1b09-snowfield-lurking-walker.glb",
       "bytes": 708400,
       "sha256": "6466857b6ccfb4a04ff53bc03e8f35e78507bfe066f83de1447023c6041f0018"
+    },
+    {
+      "path": "assets/mob3d/r2029-ep1b09-clockwork-scavenger.glb",
+      "bytes": 773636,
+      "sha256": "5e190802981c458c179789f5f958cead489c0e5ea0d775711492854be92c1551"
     },
     {
       "path": "assets/mob3d/r2044-u206-memory-migration-linker.glb",
@@ -5696,6 +5706,11 @@
       "path": "assets/mob3d/r2243-red-correction-mark.glb",
       "bytes": 470744,
       "sha256": "9f0f21e8b89c63f7f7dcb00f83b3d0455a6810b135c3a1e1dc276044afd12e0d"
+    },
+    {
+      "path": "assets/mob3d/r2244-late-footsteps.glb",
+      "bytes": 486164,
+      "sha256": "acaa55c73faceedacc2abba9b5660d72dc0d026f529ea2566201d2a404952778"
     },
     {
       "path": "assets/mob3d/r2245-stand-gaze.glb",
@@ -6053,6 +6068,11 @@
       "sha256": "e71cbc3d0d688b18e872e50d4ffa343f867f89872d3332d9dda8da94c9b9f83d"
     },
     {
+      "path": "assets/mob3d/r2801-kair02-time-gatekeeper-45.glb",
+      "bytes": 405112,
+      "sha256": "ce9b16aae4e92d1bf5a7fe7c46d62d1cb6486dc35472855f7429f1c352ea2862"
+    },
+    {
       "path": "assets/mob3d/r2801-kair07-time-gatekeeper-19.glb",
       "bytes": 525028,
       "sha256": "8bc1def49c78d6c4429a60bb5b62aaa37887a1f2bf7fca0ea5530a12fdb0b882"
@@ -6243,11 +6263,6 @@
       "sha256": "2151cdf1387ad0f5a7c2515f1e6c8e0ddc8a29c76ee7b6c64e0f37f6b60e0761"
     },
     {
-      "path": "assets/mob3d/r2811-kair02-time-gatekeeper-45.glb",
-      "bytes": 424816,
-      "sha256": "79c2e84b688e707cbc23fa44bfc9305d91b427950ee9333d01c5f72d1c019be6"
-    },
-    {
       "path": "assets/mob3d/r2811-kair02-time-gatekeeper-48.glb",
       "bytes": 443292,
       "sha256": "d1ef4788e9f22c17bbbefb8cabefa025925eaf04c3de0028049f03c378169385"
@@ -6279,23 +6294,8 @@
     },
     {
       "path": "assets/mob3d/r2812-dist05-black-pillar-gargoyle-beast.glb",
-      "bytes": 366756,
-      "sha256": "8b1bb19312404aba38788ab0338293ca118234371740da9ce1e182c93c51140d"
-    },
-    {
-      "path": "assets/mob3d/r2812-dist05-black-pillar-gargoyle.glb",
-      "bytes": 272676,
-      "sha256": "321f1f02dc671215d20e75f3b2086e7fe6769fc780e07cedec8257936fbb45e3"
-    },
-    {
-      "path": "assets/mob3d/r2812-ep1b09-clockwork-scavenger.glb",
-      "bytes": 510880,
-      "sha256": "39eabf2c76f61a5be904bb10a16630b39c4692e99a21e30ded43b2afa6b1f4a7"
-    },
-    {
-      "path": "assets/mob3d/r2812-late-footsteps.glb",
-      "bytes": 208228,
-      "sha256": "43874a0f91e798f337f60b6b7f22fac570a84e86c96e8be065924ce3a7296cdd"
+      "bytes": 368768,
+      "sha256": "41bebc83d30a8ea8a51c3c5532b3e41480c01de3b571eaa4080ad5ae4e3111b0"
     },
     {
       "path": "assets/mob3d/r2812-patched-rag-golem.glb",
@@ -101179,8 +101179,8 @@
     },
     {
       "path": "mob-3d-hf-r1410.js",
-      "bytes": 123369,
-      "sha256": "6b4dabd896fe72011b1c64095b4fcc31a5bad65312e001b2dcf4a5f23d8a0392"
+      "bytes": 123390,
+      "sha256": "ccbbc1978f1416ce208d3110c305966e561afa4fe4fc18a197c43e13fbef844c"
     },
     {
       "path": "mob-3d-hq-r1339.js",
@@ -103329,7 +103329,7 @@
     }
   ],
   "fileCount": 20665,
-  "totalBytes": 2922438022,
+  "totalBytes": 2923343847,
   "webHTMLSha256": "3f1f5a7f3e2254a9179db82bda74e5427efb8cf2928087843dc9d1dbe1c17c2b",
   "largest": [
     {

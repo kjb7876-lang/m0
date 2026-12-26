@@ -19863,19 +19863,19 @@
     "assets/mob3d/r2809-shadow-without-white.glb",
     "assets/mob3d/r2811-kair09-time-gatekeeper-31.glb",
     "assets/mob3d/r2811-kair09-time-gatekeeper-32.glb",
-    "assets/mob3d/r2811-kair02-time-gatekeeper-45.glb",
     "assets/mob3d/r2811-murder03-rooftop-memory-echo.glb",
     "assets/mob3d/r2811-next-seat-shot.glb",
     "assets/mob3d/r2811-kair02-time-gatekeeper-48.glb",
     "assets/mob3d/r2811-wall-clockhand-wreck.glb",
     "assets/mob3d/r2811-hando02-collapse-line-sentry.glb",
-    "assets/mob3d/r2812-dist05-black-pillar-gargoyle.glb",
     "assets/mob3d/r2812-dist05-black-pillar-gargoyle-beast.glb",
-    "assets/mob3d/r2812-ep1b09-clockwork-scavenger.glb",
-    "assets/mob3d/r2812-late-footsteps.glb",
     "assets/mob3d/r2801-kair09-time-gatekeeper-35.glb",
     "assets/mob3d/r2235-faceless-student.glb",
-    "assets/mob3d/r2812-patched-rag-golem.glb"
+    "assets/mob3d/r2812-patched-rag-golem.glb",
+    "assets/mob3d/r1974-dist05-black-pillar-gargoyle.glb",
+    "assets/mob3d/r2244-late-footsteps.glb",
+    "assets/mob3d/r2029-ep1b09-clockwork-scavenger.glb",
+    "assets/mob3d/r2801-kair02-time-gatekeeper-45.glb"
   ],
   "mediaPaths": [
     "assets/final42-r88/effects/081/atlas.png",
@@ -20950,5 +20950,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "e0a7de0e180b884f38d9d4f753536e09109d39918777aabb7462c2c1fa0107e2"
+  "runtimeManifestSHA256": "2c88c7e3a9ff1b720f947305c21ae42332d63732efae6ae1056133b3029b35f7"
 }
