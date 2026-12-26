@@ -35789,8 +35789,8 @@
     },
     {
       "path": "assets/r1600/hunter-3d.glb",
-      "bytes": 1323528,
-      "sha256": "b4d49ed6d7c75081f0415cd22f9637b487e559eaec15422072fa87a4febf65d6"
+      "bytes": 1261868,
+      "sha256": "9828db27f2ced94da9618afc9390fed38f1221dcb0e0a13b4a40e775ddb5a8c9"
     },
     {
       "path": "assets/r1600/hunter-motion.bin",
@@ -35799,8 +35799,8 @@
     },
     {
       "path": "assets/r1600/lauren-3d.glb",
-      "bytes": 1334600,
-      "sha256": "b5d24c6395c615a690dd93ba0b8f2a626822863cc0fdeb8e8cef3fa1d257b6a3"
+      "bytes": 1308196,
+      "sha256": "508919f62e2f4a5d19442d1655ef00b60b0b6c8b2e3be6ba3b23ed615def9c25"
     },
     {
       "path": "assets/r1600/lauren-motion.bin",
@@ -35819,8 +35819,8 @@
     },
     {
       "path": "assets/r1600/neon-3d.glb",
-      "bytes": 1565124,
-      "sha256": "eacb6722205f1ec5a90df483e1c71569a18427e713fcf048dd1d26377a5dea0c"
+      "bytes": 1457940,
+      "sha256": "bc9b02640e2652a0520311acb23444977c29ebce4818f85a5f22ed1d75e12805"
     },
     {
       "path": "assets/r1600/neon-motion.bin",
@@ -101054,7 +101054,7 @@
     }
   ],
   "fileCount": 20210,
-  "totalBytes": 2834430606,
+  "totalBytes": 2834235358,
   "webHTMLSha256": "7d131a19358feeb18423a6fe2576cb48a9bd4b34037add3216e36f99c73fdcb3",
   "largest": [
     {
