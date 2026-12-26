@@ -2,7 +2,7 @@
  *  2. 아르벨리아 7초간 소환 아르벨로아 보스몹그대로 대려와서 스킬사용하면됨 소환몹임 3. 7초간 서하에게 잔상이 생겨나며 곧곧에 시계들과 톱니바퀴가 돌아가고 적에게 시간폭발이 일어남").
  * 키는 늘리지 않는다. 서하 본인의 타격이 적에게 들어갈 때 0.35초에 한 번 굴려 5%(사몽 발현 중 배율, 최대 20%)로 발동하고, 한 번 발동하면 7초 이어진다. 발동한 순간부터 14초는 다시 굴리지 않는다.
  *  ③ 시간 붕괴(50%): 7초 동안 서하 뒤로 잔상이 남고, 둘레 곳곳에 시계와 톱니바퀴가 돌며, 0.48초마다(14번) 7.5칸 안 적 최대 3곳에 시계가 감겼다가 시간 폭발(1.3칸, 공격력 0.45배, 한 박자에 같은 적은 한 번).
- *  ① 평행세계 소집(30%): 다른 영웅 셋이 7초 동안 서하 곁에 나타난다. 영웅마다 조종 영웅과 같은 모양의 '몸'을 두고 그 몸을 엔진의 player 자리에 잠깐 끼운 채
+ *  ① 평행세계 소집(30%): 다른 영웅 하나가(R2740, 예전에는 셋~일곱) 7초 동안 서하 곁에 나타난다. 영웅마다 조종 영웅과 같은 모양의 '몸'을 두고 그 몸을 엔진의 player 자리에 잠깐 끼운 채
  *     엔진 기본 공격·고유기(Q)·본편 W·E·R 과 영웅 그리기를 그대로 부른다(R720 배치 영웅과 같은 길, 몸에 r720Ally 표식 → 영웅별 그리기 상태가 몸마다 따로).
  *     레벨·패시브·스킬 단계는 서하 것을 함께 쓰고(서하 스탯 비례), 그 몸으로 계산한 공격력은 0.25배. 기본 공격 간격 1.3배, 스킬은 1.6초에 한 번. 적은 소환 영웅을 노리지 않는다.
  *  ② 수문장 아르벨리아(20%): 카이로 02 의 보스 '아르벨리아, 유예의 수문장'(kair-great-03)을 그 그림 그대로 아군 소환수로 7초 부른다. 보스전의 패턴 넷을 차례로 한 번씩 쓴다:
@@ -22,13 +22,13 @@ const G971=(h,a)=>{try{const g=window.__STORYWORLD_PASSIVE_GROWTH_R971__,v=g&&g.
 const M1207=h=>{try{const v=window.__STORYWORLD_PASSIVE_GROWTH_R971__?.damage?.(h);return Number.isFinite(v)&&v>0?Math.min(1,v):1;}catch(_){return 1;}};/* R1207 확률 상향만큼 고정 피해 배율(체력 비례 피해에는 안 씀) */
 const U1025=(h,a,k)=>{try{const u=window.__STORYWORLD_PASSIVE_UNLOCK_R1025__,v=u&&u.mask(h,a,k);return Array.isArray(v)&&v.length===a.length&&v.every(x=>Number.isFinite(x)&&x>=0)?v:a;}catch(_){return a;}},S1025=h=>{try{const v=window.__STORYWORLD_PASSIVE_UNLOCK_R1025__?.share(h);return Number.isFinite(v)?Math.max(0,Math.min(1,v)):1;}catch(_){return 1;}},W1025=(h,w)=>{try{const v=window.__STORYWORLD_PASSIVE_UNLOCK_R1025__?.weights(h,w);return v||w;}catch(_){return w;}},A1025=(h,k)=>{try{const u=window.__STORYWORLD_PASSIVE_UNLOCK_R1025__;return u?u.unlocked(h,k)!==false:true;}catch(_){return true;}},O1025=id=>{try{const u=window.__STORYWORLD_PASSIVE_UNLOCK_R1025__;return u?u.summonOpen(id)!==false:true;}catch(_){return true;}};/* R1025 특수 패시브 레벨별 해금·소환 영웅 서사 확인(파일 없으면 원래 값) */
 const C1033=(h,k,o,x)=>{try{window.__STORYWORLD_PASSIVE_CUTIN_R1033__?.fire(h,k,o,x);}catch(_){}};/* R1033 세 번째 특수 패시브 컷인(1·2단·몸·끔은 그쪽에서 거름) */
-const L1025=real=>{try{const u=window.__STORYWORLD_PASSIVE_UNLOCK_R1025__;return u&&typeof u.summonList==='function'?u.summonList('seoha',['seoha',real&&real.hero]):null;}catch(_){return null;}};/* R1025: 소환 영웅 = 서사 순, 레벨마다 하나씩 최대 7명 */
+const L1025=real=>{try{const u=window.__STORYWORLD_PASSIVE_UNLOCK_R1025__;return u&&typeof u.summonList==='function'?u.summonList('seoha',['seoha',real&&real.hero]):null;}catch(_){return null;}};/* R1025: 부를 수 있는 영웅. R2740 부터 한 번에 한 명 */
 const K1157=(o,x,k)=>{try{const E=window.__STORYWORLD_EGO_SUMMON_R1157__;if(E&&o&&o.r1157Summon)E.chain(o,x,k);}catch(_){}};/* R1157: EGO 가 부른 영웅이 또 소환하면 둘 다 7초 연장·같이 끝 */
 const WEIGHTS=[['collapse',.5],['heroes',.3],['arbelia',.2]];
 // ③ 시간 붕괴
 const COL_PULSES=14,COL_PULSE0=.15,COL_GAP=.48,COL_WIND=.35,COL_R=7.5,COL_SPOTS=3,COL_BOOM_R=1.3,COL_K=.45,COL_STUN=.25,COL_BOOM_T=.45,GH_GAP=.14,GH_LIFE=.45,GH_MAX=6,SPOT_GAP=.4,SPOT_LIFE=2.4,SPOT_MAX=7;
 // ① 평행세계 소집
-const HERO_N=3,HERO_K=.25,HERO_PACE=1.3,HERO_BEAT=1.6,HERO_OFF=1.5,HERO_LEASH=3.2,HERO_FOLLOW=7,HERO_SPEED=3.6;
+const HERO_N=1,HERO_K=.25,HERO_PACE=1.3,HERO_BEAT=1.6,HERO_OFF=1.5,HERO_LEASH=3.2,HERO_FOLLOW=7,HERO_SPEED=3.6;
 // ② 수문장 아르벨리아
 const ARB_ID='kair-great-03',ARB_NAME='아르벨리아',ARB_SIZE=2.05,ARB_OFF=1.6,ARB_FOLLOW=3.2,ARB_SPEED=3.4,ARB_AT=[.6,2.2,3.8,5.4],ARB_WIND=.45,ARB_AIM_R=9,
  ARB_LINE={len:7.2,w:.86,k:2.2},ARB_DONUT={r0:2.45,r1:6.15,k:.9,reps:2,gap:.58},ARB_CIRCLE={r:2,k:.6,reps:4,gap:.29},ARB_ROOM={safe:2.4,r:9,k:1.0,delay:.7};

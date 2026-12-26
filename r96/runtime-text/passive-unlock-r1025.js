@@ -22,8 +22,8 @@ const NAMES=Object.freeze({moon:'묵월',clones:'칠묵영',trio:'삼협묵희',
  needle:'혈침',swords:'성혈검우',lattice:'혈격자',volley:'하트 세례',tower:'쉼터 오르골탑',bloom:'연심 대개화',collapse:'시간 붕괴',heroes:'평행세계 소집',arbelia:'수문장 아르벨리아',
  lance:'쌍갈래 뇌창',fog:'생화학 경보',storm:'천공 낙뢰',call:'혈맹 호출',shade:'혈영 강습',squad:'기러기진 섬멸',cloak:'잔영 위장',barrage:'표적 소거 난사',summon:'귀환 전우'});
 const GATE=Object.freeze({hunter:'dreamRest',slayer:'dreamRest',michaela:'restEp1b',gunner:'u201',hwando:'restU2',seoha:'kair01',lauren:'hando01',neon:'hando01'});
-// 소환 수(사용자 02:19Z "영웅소환수 레벨올리면 하나씩 증가 ... 서사순으로", "최대 7영웅"): 소환 갈래가 열린 레벨에 1명, 그 뒤 STEP 레벨마다 +1, 최대 7명.
-const ORDER=Object.freeze(['hunter','slayer','michaela','gunner','hwando','seoha','lauren','neon']),SUMMON_MAX=7,SUMMON_STEP=Object.freeze({story:10,survival:2}),SUMMON_KIND=Object.freeze({seoha:'heroes'});
+// 소환 수: 소환 갈래가 열리면 한 명(R2740, 사용자 2026-12-26 01:28Z "배치를 제외한 영웅소환은 하나의 영웅만 소환"). 그 전에는 레벨마다 늘어 최대 7명이었다.
+const ORDER=Object.freeze(['hunter','slayer','michaela','gunner','hwando','seoha','lauren','neon']),SUMMON_MAX=1,SUMMON_STEP=Object.freeze({story:10,survival:2}),SUMMON_KIND=Object.freeze({seoha:'heroes'});
 let on=true;try{const v=localStorage.getItem(LS);if(v==='0'||v==='false')on=false;}catch(_){}
 const stats={queries:0,masked:0,summonBlocked:0,toasts:0,errors:0};let lastError=null,cachedLv=1,cachedHero=null,lastTick=null;
 // R1275(사용자 2026-11-20 "qwer 확률발동 1 23순서"): 문턱은 R1275 표(Q→W→E→R 다음 패시브 1·2·3)를 따른다. R1275 이 없으면 위 LEVELS 그대로.
