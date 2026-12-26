@@ -52,27 +52,46 @@ def vinyl():
 
 
 def scales():
-    """뱀의 몸: 어긋나게 겹친 비늘, 위쪽에 젖은 빛, 배는 옅다"""
+    """레비아탄의 검은 뱀: 어긋나게 겹친 비늘, 위쪽에 젖은 빛, 배는 옅다"""
     im = strip(); d = ImageDraw.Draw(im); w2, h2 = W * 2, H * N; mid = h2 / 2; n = 44; st = w2 / n; R = 9; r = random.Random(4); T = [[r.random() for _ in range(n)] for _ in range(R)]
-    d.rectangle((0, 8, w2, h2 - 8), fill=(7, 14, 12, 255))
+    d.rectangle((0, 8, w2, h2 - 8), fill=(3, 4, 8, 255))
     for j in range(R):
         y = 20 + (h2 - 40) * (j + .5) / R; v = (y - mid) / mid; lum = max(0, 1 - (v + .42) ** 2 * 1.7)
         for i in range(-1, n + 1):
-            x = (i + (j % 2) * .5) * st; col = lerp((12, 38, 28), (72, 142, 98), lum * (.65 + .35 * T[j][i % n])) if v < .52 else lerp((70, 84, 62), (136, 146, 108), .3 + .5 * T[j][i % n]); d.polygon([(x, y), (x + st * .52, y - h2 / R * .56), (x + st * 1.04, y), (x + st * .52, y + h2 / R * .56)], fill=col + (255,))
-            if lum > .7: d.line((x + st * .2, y - 5, x + st * .52, y - h2 / R * .36), fill=lerp(col, (206, 246, 226), .7) + (255,), width=6)
+            x = (i + (j % 2) * .5) * st; col = lerp((8, 11, 17), (58, 70, 92), lum * (.65 + .35 * T[j][i % n])) if v < .52 else lerp((40, 46, 56), (92, 100, 116), .3 + .5 * T[j][i % n]); d.polygon([(x, y), (x + st * .52, y - h2 / R * .56), (x + st * 1.04, y), (x + st * .52, y + h2 / R * .56)], fill=col + (255,))
+            if lum > .7: d.line((x + st * .2, y - 5, x + st * .52, y - h2 / R * .36), fill=lerp(col, (206, 224, 250), .7) + (255,), width=6)
     return done(im)
 
 
 def gut():
     """꿈틀거리는 창자: 마디마다 부풀고 젖은 빛이 맺힌다"""
-    im = Image.new('RGBA', (W, H)); px = im.load(); n = 17
+    im = Image.new('RGBA', (W, H)); px = im.load(); n = 9
     for x in range(W):
-        t = x / W * n + .62 * math.sin(x / W * math.tau * 4) + .3 * math.sin(x / W * math.tau * 9 + 1); f = t % 1; bulge = math.sin(math.pi * f) ** .8 * (.72 + .28 * math.sin(x / W * math.tau * 5 + 2)); R = (.78 + .18 * bulge) * H / 2; vein = .5 + .5 * math.sin(x / W * math.tau * 5)
+        t = x / W * n + .62 * math.sin(x / W * math.tau * 4) + .3 * math.sin(x / W * math.tau * 9 + 1); f = t % 1; bulge = math.sin(math.pi * f) ** .8 * (.72 + .28 * math.sin(x / W * math.tau * 5 + 2)); R = (.58 + .2 * bulge + .17 * (.5 + .5 * math.sin(x / W * math.tau * 3 + .7)) + .05 * math.sin(x / W * math.tau * 7)) * H / 2; vein = .5 + .5 * math.sin(x / W * math.tau * 5)
         for y in range(H):
             v = (y + .5 - H / 2 + math.sin(x / W * math.tau * 3) * 1.6) / R
             if abs(v) >= 1: continue
-            z = math.sqrt(1 - v * v); l = max(0, .25 + .75 * (z * .55 - v * .72)) * (.74 + .26 * bulge); k = lerp((58, 20, 20), (186, 104, 88), min(1, l * 1.15)); hl = max(0, 1 - math.hypot((f - .42) / .2, (v + .46) / .16)); k = lerp(k, (255, 226, 214), hl * .85); e = min(1, (1 - abs(v)) * 6); px[x, y] = lerp((20, 5, 8), k, e) + (int(255 * min(1, (1 - abs(v)) * 9)),)
+            z = math.sqrt(1 - v * v); l = max(0, .25 + .75 * (z * .55 - v * .72)) * (.74 + .26 * bulge); k = lerp((52, 21, 20), (156, 92, 74), min(1, l * 1.15)); hl = max(0, 1 - math.hypot((f - .42) / .2, (v + .46) / .16)); k = lerp(k, (255, 226, 214), hl * .85); e = min(1, (1 - abs(v)) * 6); px[x, y] = lerp((20, 5, 8), k, e) + (int(255 * min(1, (1 - abs(v)) * 9)),)
     return im
+
+
+def buried(im, k=.24):
+    """막의 위쪽은 어둠에 묻힌다(걸린 봉 없이 떠 보이지 않게)"""
+    a = np.asarray(im).astype(float); on = a[..., 3] > 20; xs = np.where(on.any(0))[0]; top = on.argmax(0); L = np.polyval(np.polyfit(xs, top[xs], 1), np.arange(a.shape[1])); t = np.clip((np.arange(a.shape[0])[:, None] - L[None] - 3) / (a.shape[0] * k), 0, 1); a[..., 3] *= t * t * (3 - 2 * t); return Image.fromarray(a.astype(np.uint8), 'RGBA')
+
+
+def plug(m, most=160):
+    """작은 구멍(술 장식의 그늘)만 메운다"""
+    m = m.point(lambda v: 255 * (v > 127))
+    while True:
+        a = np.asarray(m); at = np.argwhere(a == 0)
+        if not len(at): return m.point(lambda v: 0 if v == 90 else 255)
+        ImageDraw.floodfill(m, (int(at[0][1]), int(at[0][0])), 130); m = m.point(lambda v, big=(np.asarray(m) == 130).sum() > most: (90 if big else 255) if v == 130 else v)
+
+
+def cloth(im):
+    """붉은 천과 금줄만 남긴다: 문틀·틈의 검은 자투리를 걷는다"""
+    a = np.asarray(im).astype(float); r, G, b = a[..., 0], a[..., 1], a[..., 2]; ok = (r > G * 1.75) & (r > 34) | (r > 128) & (G > 96) & (r - b > 34); m = Image.fromarray((ok * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(5)).filter(ImageFilter.MinFilter(5)).filter(ImageFilter.MedianFilter(5)); m = plug(m).filter(ImageFilter.GaussianBlur(.6)); a[..., 3] *= np.asarray(m) / 255; return whole(Image.fromarray(a.astype(np.uint8), 'RGBA'))
 
 
 def thread(col, hi, ink):
@@ -105,11 +124,11 @@ def grin(k):
 
 def serpent():
     """뱀의 머리(옆모습 위에서): 벌린 턱, 송곳니, 초록 눈"""
-    o = Clay(); sk = c(44, 92, 74); n = noise(17, 14, 3)[..., None]
-    d, s = tube([(-1.05, .34), (-.7, .2), (-.42, .02)], .3, .3); o.add(.26 * np.sqrt(np.clip(1 - d ** 2, 0, 1)), sm(1, .96, d), sk * (.6 + n * .8)); d, s = tube([(-.4, .18), (-.05, .42), (.3, .52), (.62, .46)], .17, .07); o.add(.08 + .14 * np.sqrt(np.clip(1 - d ** 2, 0, 1)), sm(1, .94, d), c(120, 134, 98) * (.7 + n * .5))
+    o = Clay(); sk = c(38, 46, 62); n = noise(17, 14, 3)[..., None]
+    d, s = tube([(-1.05, .34), (-.7, .2), (-.42, .02)], .3, .3); o.add(.26 * np.sqrt(np.clip(1 - d ** 2, 0, 1)), sm(1, .96, d), sk * (.6 + n * .8)); d, s = tube([(-.4, .18), (-.05, .42), (.3, .52), (.62, .46)], .17, .07); o.add(.08 + .14 * np.sqrt(np.clip(1 - d ** 2, 0, 1)), sm(1, .94, d), c(84, 92, 106) * (.7 + n * .5))
     mm = sm(1, .95, np.hypot((X - .12) / .5, (Y - .2) / .22)); o.add(np.full((S, S), .05), mm, c(120, 30, 44)); d, s = tube([(-.5, -.02), (-.1, -.26), (.36, -.16), (.8, .1)], .31, .12); o.add(.12 + .27 * np.sqrt(np.clip(1 - d ** 2, 0, 1)) + g(.02, -.22, .14, .08, .07), sm(1, .96, d), sk * (.6 + n * .85))
     for x, y, L in ((.52, .12, .3), (.2, .14, .16)): d, s = tube([(x, y - .04), (x + .02, y + L * .6), (x - .06, y + L)], .045, .006); o.add(.42 + .03 * np.sqrt(np.clip(1 - d ** 2, 0, 1)), sm(1, .9, d), c(240, 234, 210))
-    e = np.hypot((X - .1) / .085, (Y + .17) / .07); o.h += .05 * (e < 1); o.paint(sm(1, .9, e), c(188, 236, 120)); o.light(sm(1.6, .4, e), c(60, 96, 24)); o.paint(sm(.022, .01, np.abs(X - .1)) * (e < .9), c(6, 12, 8)); o.paint(g(.7, .02, .025, .02), c(8, 16, 12)); return o.image(.7, fill=(.3, .46, .4))
+    e = np.hypot((X - .1) / .085, (Y + .17) / .07); o.h += .05 * (e < 1); o.paint(sm(1, .9, e), c(188, 236, 120)); o.light(sm(1.6, .4, e), c(60, 96, 24)); o.paint(sm(.022, .01, np.abs(X - .1)) * (e < .9), c(6, 12, 8)); o.paint(g(.7, .02, .025, .02), c(8, 16, 12)); return o.image(.7, fill=(.3, .4, .54))
 
 
 def knife():
@@ -164,7 +183,7 @@ def sheet(z):
         return [gut(), wisp((132, 122, 58), 8, (40, 34, 18)), beam((255, 226, 168)), P.tube()], [fit(q(262, 388, 162, 104), base=True), knife(), pan(), plate(), plate(False), fit(q(0, 382, 86, 108), base=True), note(False), note(True), fit(q(0, 254, 114, 124), base=True), shard((150, 144, 134), (226, 220, 208), (255, 254, 248)), spark((255, 196, 110)), ash((112, 104, 84))]
     if z == 'ep1b05':
         cu = q(0, 0, 172, 270); hd = Clay()
-        return [thread((186, 26, 46), (255, 132, 136), (38, 4, 12)), P.cloth((168, 26, 42), (74, 8, 20), (224, 84, 84)), beam((255, 176, 184)), wisp((214, 60, 96), 15, (60, 10, 30))], [fist(hd).image(.3, fill=(.55, .24, .3)), grin(0), grin(1), fit(whole(poly(cu, [(10, 30), (84, 58), (88, 92), (60, 130), (62, 160), (82, 224), (40, 206), (10, 196)])), base=True), fit(whole(poly(cu, [(84, 58), (146, 84), (150, 260), (86, 226), (110, 200), (116, 150), (90, 96)])), base=True), fit(q(268, 242, 66, 148), base=True), fit(whole(poly(q(268, 392, 70, 140), [(0, 0), (70, 0), (70, 40), (64, 72), (6, 72), (0, 40)])), base=True), fit(q(0, 274, 170, 168), base=True), petal(), shard((120, 90, 92), (222, 206, 200), (255, 250, 246)), spark((255, 120, 130)), feather()]
+        return [thread((186, 26, 46), (255, 132, 136), (38, 4, 12)), P.cloth((168, 26, 42), (74, 8, 20), (224, 84, 84)), beam((255, 176, 184)), wisp((214, 60, 96), 15, (60, 10, 30))], [fist(hd).image(.3, fill=(.55, .24, .3)), grin(0), grin(1), buried(fit(cloth(poly(cu, [(10, 30), (84, 58), (88, 92), (60, 130), (62, 160), (82, 224), (40, 206), (10, 196)])), base=True)), buried(fit(cloth(poly(cu, [(84, 58), (146, 84), (150, 260), (86, 226), (110, 200), (116, 150), (90, 96)])), base=True)), fit(q(268, 242, 66, 148), base=True), fit(whole(poly(q(268, 392, 70, 140), [(0, 0), (70, 0), (70, 40), (64, 72), (6, 72), (0, 40)])), base=True), fit(q(0, 274, 170, 168), base=True), petal(), shard((120, 90, 92), (222, 206, 200), (255, 250, 246)), spark((255, 120, 130)), feather()]
     raise SystemExit('모르는 지역: ' + z)
 
 

@@ -17,13 +17,14 @@ const ACTS={
  /* 솔로몬의 봉인식: 검은 바다 */
  ep1b01:{
   at:[-1.95,-1.42,-.9,-.36,.36,.9,1.42,1.95],
-  spout(x,y,k=1){const{K,C}=Q.S.D;strand({p:[V(x,-.1,y),V(x+rnd(.12,-.12),1*k,y),V(x+rnd(.2,-.2),2*k,y),V(x+rnd(.3,-.3),2.7*k,y)],row:K.water,w:1.25*k,w1:.8*k,speed:4.4,life:.85,rep:.3,flow:-1.5,sway:.02,a:.95,kind:'spout'});for(const s of of(strands,'spout'))s.veil=true;spray(x,1.6*k,y,C.drop,low()?3:6,3.6*k,{s:.24});},
+  spout(x,y,k=1){const{K,C}=Q.S.D,s=strand({p:[V(x,-.1,y),V(x+rnd(.12,-.12),0,y),V(x+rnd(.2,-.2),0,y),V(x+rnd(.3,-.3),0,y)],row:K.water,w:.95*k,w1:.5*k,grow:1,life:.95,rep:.3,flow:-1.5,sway:.02,a:.95,kind:'spout'});if(s){s.veil=2;s.top=3.6*k;}this.surge();for(let i=0;i<(low()?2:4);i++){const b=rnd(TAU);thing({x:x+Math.cos(b)*.3*k,y:y+Math.sin(b)*.3*k,h:.12,cell:C.drop,s:rnd(.34,.2)*k,vx:Math.cos(b)*1.1,vy:Math.sin(b)*1.1,vh:rnd(2.6,1.4),g:9,life:.5,out:.2,kind:'bit'});}spray(x,1.6*k,y,C.drop,low()?3:6,3.6*k,{s:.24});},
+  surge(){for(const s of of(strands,'spout')){const h=s.top*(1-Math.pow(1-clamp(s.age/.3),3));for(let k=1;k<4;k++)s.p[k][1]=h*[0,.37,.74,1][k];}},
   demon(i,o={}){const a=this.at[i],[x,y]=free(a,4.5+(i%2)*.75),{C}=Q.S.D;return thing({x,y,cell:i%2?C.other:C.one,s:1.75+back(a)*.55,base:true,rise:0,riseTo:1,speed:2.1,flip:a>0,tint:[.74,1.02,1.1],kind:'demon',i,...o});},
   /* 보스를 도는 검은 물결 두 줄 */
   swell(k){const e=Q.S.e,c=k%3,d=TAU/4.6,b=(k>2?-1:1)*this.turnA+c*TAU/3,r=this.wide*(k>2?1.34:1),q=.48*r,h=.24+.1*Math.sin(this.turnA*2+k),P=u=>[e.x+Math.cos(u)*r,e.y+Math.sin(u)*r],[x0,y0]=P(b),[x3,y3]=P(b+d);return[V(x0,h,y0),V(x0-Math.sin(b)*q,h+.16,y0+Math.cos(b)*q),V(x3+Math.sin(b+d)*q,h+.05,y3-Math.cos(b+d)*q),V(x3,h,y3)];},
   tide(k,o={}){return strand({p:this.swell(k),row:Q.S.D.K.water,w:k>2?.34:.46,rep:.24,flow:.7,sway:0,speed:2.6,a:.5,add:.55,kind:'tide',i:k,...o});},
   set(){this.turnA=0;this.wide=2.6;this.wideTo=2.6;const{C}=Q.S.D;[-2.35,2.35].forEach((a,i)=>{const[x,y]=free(a,4.7);thing({x,y,cell:i?C.sealB:C.sealA,s:1.6,base:true,rise:1,tint:[.86,.88,.9],kind:'stone',i});});Q.S.want=1.6;Q.S.open=1.6;},
-  tick(dt){this.turnA=(this.turnA+dt*.6)%TAU;this.wide+=(this.wideTo-this.wide)*(1-Math.exp(-dt*4));for(const s of of(strands,'tide')){const w=this.swell(s.i);for(let k=0;k<4;k++)for(let j=0;j<3;j++)s.p[k][j]=w[k][j];}},
+  tick(dt){this.turnA=(this.turnA+dt*.6)%TAU;this.wide+=(this.wideTo-this.wide)*(1-Math.exp(-dt*4));this.surge();for(const s of of(strands,'tide')){const w=this.swell(s.i);for(let k=0;k<4;k++)for(let j=0;j<3;j++)s.p[k][j]=w[k][j];}},
   ready(){for(let i=0;i<8;i++)this.demon(i,{rise:1});for(let k=0;k<6;k++)this.tide(k,{grow:1});Q.S.want=6.8;},
   intro(sn){Q.S.want=6.8;rumble(.9,2.4);for(let k=0;k<6;k++)on1(.15+k*.1,()=>this.tide(k));/* 갈라진 수면 아래에서 악마의 형상이 차례로 */[3,4,2,5,1,6,0,7].forEach((i,n)=>on1(.25+n*(sn-.65)/8,()=>{const q=this.demon(i);if(q)this.spout(q.x,q.y,.8);noise(.09,.5,900,240);chime(6-(n>>1),.5);}));},
   snap(){const e=Q.S.e,{C}=Q.S.D;this.wide=1.2;this.wideTo=2.8;for(let i=0;i<(low()?3:6);i++){const a=i/6*TAU;this.spout(e.x+Math.cos(a)*1.7,e.y+Math.sin(a)*1.7,1.05);}spray(e.x,1.2,e.y,C.drop,14,5.6,{s:.28});for(const q of of(things,'demon')){q.riseTo=1.12;on1(Q.S.t+.3,()=>{q.riseTo=1;});}noise(.2,.9,2400,260);},
@@ -38,7 +39,7 @@ const ACTS={
   spot(i){const[a,r]=this.heap[i],e=Q.S.e,b=a*1.25-Math.PI*.75;return[e.x+Math.cos(b)*r*.72,e.y+Math.sin(b)*r*.72];},
   bag(i,o={}){const[,,h,s]=this.heap[i],[x,y]=this.spot(i),{C}=Q.S.D,q=thing({x,y,h,cell:i<5&&i!==2?C.pile:C.bag,s,base:true,rise:0,riseTo:1,speed:3.6,flip:i%2,rot:i>4?rnd(.2,-.2):0,tint:i<5&&i!==2?[.66,.63,.6]:[.44,.44,.5],kind:'bag',i,...o});if(q)glide(q,(v,k)=>{if(!Q.S)return;const[X,Y]=this.spot(i);v.x+=(X-v.x)*k;v.y+=(Y-v.y)*k;},5);return q;},
   /* 창문을 가린 검은 비닐: 뒤쪽에 다섯 장 */
-  sheet(i,o={}){const a=(i-2)*.36,[x,y]=around(a,5.2+(i%2)*.12),n=(i%2?.14:-.12);return strand({p:[V(x,4.5,y),V(x+n,3.2,y-n),V(x-n,1.8,y+n),V(x+n*2,.35,y-n*2)],row:Q.S.D.K.vinyl,w:1.95,w1:1.7,speed:2.4,rep:.13,sway:.035,a:1,kind:'vinyl',i,front:0,...o});},
+  sheet(i,o={}){const a=(i-2)*.36,[x,y]=around(a,5.2+(i%2)*.12),n=(i%2?.14:-.12);const s=strand({p:[V(x+n*2,.3,y-n*2),V(x-n,2.1,y+n),V(x+n,4,y-n),V(x,5.9,y)],row:Q.S.D.K.vinyl,w:1.7,w1:1.95,speed:2.4,rep:.13,sway:.035,a:1,kind:'vinyl',i,front:0,...o});if(s)s.veil=true;return s;},
   litter(x,y,n){spray(x,.5,y,Q.S.D.C.note,n,3.4,{leaf:true,s:.36});spray(x,.3,y,Q.S.D.C.dust,n+2,3,{leaf:true,s:.24});},
   set(){const{C}=Q.S.D;for(let i=0;i<5;i++)this.sheet(i,{grow:1});const[x,y]=free(1.75,4.9);thing({x,y,cell:C.tv,s:1.7,base:true,rise:1,tint:[.86,.84,.82],kind:'tv',i:0});for(let i=0;i<3;i++)this.bag(i,{rise:.55,riseTo:.55});Q.S.want=2.4;Q.S.open=2.4;Q.S.lit=Q.S.litTo=.35;},
   ready(){for(const q of of(things,'bag'))q.life=0;for(let i=0;i<9;i++)this.bag(i,{rise:1});this.big(0,0);this.big(1,0);Q.S.want=6.6;},
@@ -50,7 +51,7 @@ const ACTS={
   dead(){const{C}=Q.S.D,e=Q.S.e,c=seat();
    /* 약병을 밟아 부순 자리에서 인장의 빛이 솟아 쓰레기 산을 가른다 */spray(e.x,.3,e.y,C.splinter,9,3.6,{s:.2});on1(.35,()=>{beam(e.x-.3,e.y-.3,{life:1.5,w:.9,w1:1.5});whoosh(1.1);chime(6);});
    row(things,'bag').reverse().forEach((q,i)=>on1(.55+i*.06,()=>{q.move=null;q.base=false;q.h+=q.s*.42;const s=q.i===2||q.i===7?(i%2?1:-1):(this.heap[q.i][0]>0?1:-1);q.vx=s*rnd(3.4,2.2)*.7;q.vy=-s*rnd(3.4,2.2)*.7;q.vh=rnd(2.6,1.2);q.g=11;q.spin=s*rnd(3.4,1.4);q.life=q.age+rnd(1.3,1);q.out=.45;this.litter(q.x,q.y,1);if(i%2)thump(.4);}));
-   /* 창문 앞에 서서 검은 비닐을 같이 뜯기 시작했다 */[2,1,3,0,4].forEach((k,i)=>on1(1.5+i*.36,()=>{const s=row(strands,'vinyl').find(v=>v.i===k);if(s){const got=cut(s,.08,.7);for(const g of got){g.rest=[rnd(.6,-.6),-4.6,rnd(.6,-.6)];g.life=1.2;kick(g,rnd(3,-3),-3,rnd(3,-3));}}Q.S.litTo=i+1;noise(.1,.35,4200,900,'highpass');chime(3+i);}));
+   /* 창문 앞에 서서 검은 비닐을 같이 뜯기 시작했다 */[2,1,3,0,4].forEach((k,i)=>on1(1.5+i*.3,()=>{const s=row(strands,'vinyl').find(v=>v.i===k);if(s){const got=cut(s,.55,.7);for(const g of got){g.veil=true;g.rest=[rnd(.6,-.6),-5.4,rnd(.6,-.6)];g.life=.8;kick(g,rnd(3,-3),-3,rnd(3,-3));}}Q.S.litTo=i+1;noise(.1,.35,4200,900,'highpass');chime(3+i);}));
    for(const k of ['junk','tv'])for(const q of of(things,k))on1(2.2+q.i*.2,()=>leave(q,1));on1(1.2,()=>{Q.S.dieTo=1;});on1(3.2,()=>{fall(C.dust,8,{r:4,s:.2,over:.6});for(let i=0;i<9;i++){const[x,y]=around(rnd(1,-1),rnd(4,1.4));thing({x,y,h:rnd(2.4,.8),cell:C.spark,s:rnd(.16,.09),vh:.25,flat:.8,add:.6,in:.4,life:rnd(1.7,1.1),kind:'bit'});}beam(c.x,c.y,{life:1.8,w:2,w1:3});});}},
 
  /* 금이 간 안경: 목을 감은 뱀 */
@@ -81,7 +82,9 @@ const ACTS={
  /* 탐식의 주방: 위장이 된 바닥 */
  ep1b04:{
   at:[-1.75,-1.12,-.48,.48,1.12,1.75],beat:0,
-  loop(i,o={}){const a=this.at[i],d=a>0?-1:1,[x0,y0]=around(a-d*.17,4.7),[x3,y3]=around(a+d*.33,4.1),h=1.4+back(a)*1.7;return strand({p:[V(x0,-.3,y0),V(x0,h*1.12,y0),V(mix(x0,x3,.8),h*1.3,mix(y0,y3,.8)),V(x3,-.25,y3)],row:Q.S.D.K.gut,w:.62,w1:.42,rep:.2,sway:.012,flow:.05,speed:1.5,kind:'gut',i,...o});},
+  foot(i,o={}){for(const[x,y]of this.ends(i))thing({x,y,cell:Q.S.D.C.meat,s:.98,base:true,rise:0,riseTo:1,speed:2.2,flip:i%2,tint:[.8,.74,.72],kind:'root',i,...o});},
+  ends(i){const a=this.at[i],d=a>0?-1:1;return[around(a-d*.17,4.7),around(a+d*.33,4.1)].map(([x,y])=>[x+.16,y+.16]);},
+  loop(i,o={}){this.foot(i,o.grow?{rise:1}:{});const a=this.at[i],d=a>0?-1:1,[x0,y0]=around(a-d*.17,4.7),[x3,y3]=around(a+d*.33,4.1),h=1.4+back(a)*1.7;return strand({p:[V(x0,-.3,y0),V(x0,h*1.12,y0),V(mix(x0,x3,.8),h*1.3,mix(y0,y3,.8)),V(x3,-.25,y3)],row:Q.S.D.K.gut,w:.7,w1:.46,rep:.15,sway:.012,flow:.05,speed:1.5,kind:'gut',i,...o});},
   mound(i,o={}){const a=[-1.42,-.02,1.42][i],[x,y]=free(a,i===1?4.6:4.3);return thing({x,y,cell:Q.S.D.C.meat,s:i===1?2.7:2.1,base:true,rise:0,riseTo:1,speed:1.5,flip:i===2,tint:[.92,.82,.8],kind:'meat',i,...o});},
   /* 마구 던져진 식칼과 프라이팬이 머리 위를 돈다 */
   tool(i,o={}){const{C}=Q.S.D,q=thing({x:0,y:0,h:.6,cell:i%2?C.pan:C.knife,s:i%2?1.05:.95,rot:i*1.1,spin:(i%2?1:-1)*(1.1+i*.12),in:.2,kind:'tool',i,...o});if(!q)return null;const p=this.orbit(i);q.x=p[0];q.y=p[2];q.move=(v,dt)=>{if(!Q.S)return;const w=this.orbit(v.i),k=1-Math.exp(-dt*3.2);v.x+=(w[0]-v.x)*k;v.h+=(w[1]-v.h)*k;v.y+=(w[2]-v.y)*k;};return q;},
@@ -98,7 +101,7 @@ const ACTS={
   dead(){const{C}=Q.S.D,e=Q.S.e;spray(e.x,1.4,e.y,C.love,6,3.6,{leaf:true,s:.44});
    /* 치부를 인정하자 가루가 되며 */for(let i=0;i<5;i++)on1(.25+i*.22,()=>spray(e.x+rnd(.6,-.6),.5+i*.5,e.y+rnd(.6,-.6),C.ash,6,2.2,{leaf:true,s:.34}));
    row(things,'tool').forEach((q,i)=>on1(.45+i*.22,()=>{q.move=null;q.g=12;q.vh=.6;q.spin*=.4;q.kind='fallen';q.life=q.age+2.6;q.out=.6;on1(.45+i*.22+.72,()=>{clank(.9);spray(q.x,.15,q.y,C.spark,2,2,{s:.16,add:.6,flat:.6});});}));
-   [0,5,1,4,2,3].forEach((k,i)=>on1(.9+i*.18,()=>{const s=row(strands,'gut').find(v=>v.i===k);if(s){s.to=0;s.speed=2.4;}noise(.06,.4,480,140);}));for(const q of of(things,'meat'))on1(1.1+q.i*.22,()=>{q.riseTo=0;q.speed=1.1;leave(q,1.1);});on1(1.6,()=>{Q.S.dieTo=1;whoosh(.7);});
+   [0,5,1,4,2,3].forEach((k,i)=>on1(.9+i*.18,()=>{const s=row(strands,'gut').find(v=>v.i===k);if(s){s.to=0;s.speed=2.4;}for(const q of of(things,'root'))if(q.i===k){q.riseTo=0;q.speed=1.8;leave(q,.7);}noise(.06,.4,480,140);}));for(const q of of(things,'meat'))on1(1.1+q.i*.22,()=>{q.riseTo=0;q.speed=1.1;leave(q,1.1);});on1(1.6,()=>{Q.S.dieTo=1;whoosh(.7);});
    /* 최고급이 아닐 뿐이었다. 버려졌던 접시 하나 */on1(2.4,()=>{Q.S.goTo=1;const c=seat();beam(c.x,c.y,{life:2.3,w:1.5,w1:2.4});thing({x:c.x,y:c.y,h:.42,cell:C.food,s:1.15,in:.5,out:.5,life:RULE_END-Q.S.t,front:0,kind:'served'});chime(5);for(const q of of(things,'ware'))leave(q,1.4);});on1(2.9,()=>{fall(C.photo,2,{r:2.4,s:.42,over:.2});fall(C.love,5,{r:3.6,s:.36,over:.6});chime(8);});}},
 
  /* 붉은 하이힐: 등에서 이어진 실 */
@@ -159,5 +162,5 @@ const SCENES={
  ep1b04:[{id:'b04-boss',name:'위장이 된 주방',K:{gut:0,bile:1,beam:2,grease:3},C:{meat:0,knife:1,pan:2,food:3,plate:4,bin:5,love:6,photo:7,cart:8,chip:9,spark:10,ash:11,bit:9},tint:[.055,.02,.02],ground:'gut',seat:SEAT.white,dead:4.9,tall:.5,far:.98},[1,.62,.46]],
  ep1b05:[{id:'b05-boss',name:'등에 이어진 실',K:{thread:0,cloth:1,beam:2,glow:3},C:{hand:0,smile:1,tear:2,left:3,right:4,lamp:5,heel:6,seats:7,petal:8,china:9,spark:10,feather:11},tint:[.06,.012,.022],ground:'stage',seat:SEAT.stage,dead:5,tall:1.1,far:.94,dim:.4},[1,.36,.4]]};
 for(const z of Object.keys(SCENES)){const[D,wave]=SCENES[z];D.src='assets/r2956/'+z+'.webp';F.add(z,D,ACTS[z],GROUND[D.ground],wave);}
-window.__STORYWORLD_BOSS_SCENES_R2956__=Object.freeze({revision:'R2956',zones:Object.keys(SCENES)});
+window.__STORYWORLD_BOSS_SCENES_R2956__=Object.freeze({revision:'R2956',zones:Object.keys(SCENES),kit:Object.freeze({row,leave,glide,drop,land})});
 })();
