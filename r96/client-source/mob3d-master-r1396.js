@@ -227,7 +227,6 @@ EXTRA['r1410:roseDewNew']='3d';// R2052 장미이슬 슬라임 새 3D(R2788)
 EXTRA['r1410:egoBinder']='3d';// R2257 EGO 구속 연결자 새 3D(R2789, 12-26 사용자 모든몹 3d화)
 EXTRA['r1410:drillKnight']='3d';// R2798 최초명령 훈련기사 새 3D
 EXTRA['r1410:stitchedHerald']='3d';// R2798 피로 꿰맨 전령 새 3D
-EXTRA['r1410:blindCultist']='3d';// R2798 흑장미 눈가린 신도 새 3D
 const TABLE=Object.assign({},EXTRA,typeof base.table89==='function'?base.table89():{},SUPERSEDE);
 const HAS3D=new Set(Object.keys(TABLE).filter(k=>TABLE[k]==='3d').map(k=>k.split(':')[0]));
 const zone=()=>{try{return typeof room==='object'&&room?String(room.id||''):'';}catch(_){return '';}};
