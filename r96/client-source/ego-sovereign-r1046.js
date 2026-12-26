@@ -226,7 +226,8 @@ function cutin(){if(!cutinQueued||!hasDoc())return;if(G(()=>loading||storyScene|
 function ui(){if(!hasDoc())return;const t=Date.now();if(t<uiAt)return;uiAt=t+200;
  try{if(commit!=null&&!G(()=>loading,true)&&G(()=>started,false)){const p=pl();if(p){const on=commit&&p.hero===P.base;setForm(on);if(on){if(typeof toast==='function')toast(P.title+' · '+P.hint,4);}commit=null;want=false;}}}catch(e){fail(e);}
  try{if(document.getElementById('panel')?.querySelector('[data-hero]')){css();inject();}}catch(e){fail(e);}
- try{cutin();}catch(e){fail(e);}}
+ try{cutin();}catch(e){fail(e);}
+ try{watchPanel();}catch(e){fail(e);}}
 // ---- 전장 그림(임시): 형상 중 몸 뒤 붉은 R100 손그림 오라 + 관측 폐기 순간 바닥 소용돌이 1회 ----
 const AURA='assets/r100/sig-aura-red.webp',GATHER=OD.fx.sheet,asked=new Map();
 function image(path){try{const r=typeof readyImage==='function'?readyImage(path):null;if(r?.image)return r.image;const t=Date.now();if(t-(asked.get(path)||0)>1500){asked.set(path,t);if(typeof addImage==='function')addImage(path,'R1046 EGO');}}catch(e){fail(e);}return null;}
@@ -246,8 +247,14 @@ function wrapHUD(){if(typeof updateHUD!=='function'||updateHUD.__r1046||(wrapHUD
 function wrapPick(){const has=(f,k)=>G(()=>typeof f()==='function'&&!f()[k],false);
  if(has(()=>showHeroes,'__r1046'))try{const base=showHeroes,w=function(isNew,...a){if(!isNew)want=formActive();const r=base.call(this,isNew,...a);try{if(hasDoc()&&document.getElementById('panel')?.querySelector('[data-hero]')){css();inject();}}catch(e){fail(e);}return r;};w.__r1046=true;showHeroes=w;}catch(e){fail(e);}
  if(has(()=>refreshIcons,'__r1046'))try{const base=refreshIcons,w=function(...a){try{const p=pl();if(commit!=null&&p&&!G(()=>loading,true)&&G(()=>started,false))setForm(commit&&p.hero===P.base);}catch(e){fail(e);}return base.apply(this,a);};w.__r1046=true;refreshIcons=w;}catch(e){fail(e);}}
+// R2981: 성장 창(P)의 이름표 '환도 · 고유 …'·'PASSIVE / 환도' 는 엔진이 바탕 영웅 이름으로 쓴다 → 형상이면 EGO. 소개·기록 글의 환도(칼·계보)는 정본이라 건드리지 않는다
+const LABEL_RX=/환도(?= · 고유 )|(PASSIVE \/ )환도/g;
+function relabelPanel(){const panel=document.getElementById('panel');if(!panel||typeof document.createTreeWalker!=='function'||!formActive()||panel.querySelector('[data-hero]'))return;
+ const tw=document.createTreeWalker(panel,4);for(let x=tw.nextNode();x;x=tw.nextNode()){const v=x.nodeValue||'',t=v.replace(LABEL_RX,(m,a)=>(a||'')+P.name);if(t!==v)x.nodeValue=t;}}
+let panelObs=null;function watchPanel(){if(panelObs||typeof MutationObserver!=='function')return;const panel=document.getElementById('panel');if(!panel)return;
+ panelObs=new MutationObserver(()=>{try{relabelPanel();}catch(e){fail(e);}});panelObs.observe(panel,{childList:true,subtree:true,characterData:true});}
 let wrapAt=0;
-function install(){registerGameHooks();wrapPick();wrapHUD();try{wrapScope();}catch(e){fail(e);}if(hasDoc()){try{document.addEventListener('click',onClick,true);}catch(e){fail(e);}}
+function install(){registerGameHooks();wrapPick();if(hasDoc())try{watchPanel();}catch(e){fail(e);}wrapHUD();try{wrapScope();}catch(e){fail(e);}if(hasDoc()){try{document.addEventListener('click',onClick,true);}catch(e){fail(e);}}
  if(typeof setInterval==='function')setInterval(()=>{try{wrapHUD();wrapAwake();addTierDef();if(Date.now()>wrapAt){wrapAt=Date.now()+2000;wrapScope();}if(hasDoc()&&!G(()=>started,false))ui();}catch(e){fail(e);}},500);}
 install();
 window.__STORYWORLD_EGO_SOVEREIGN_R1046__=Object.freeze({revision:REV,data:D,field:FIELD,unlocked,unlock,active,formActive,setForm,present,discard,samongCleared,
