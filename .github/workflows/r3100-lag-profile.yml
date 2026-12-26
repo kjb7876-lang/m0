@@ -1,11 +1,6 @@
 name: R3100 lag profile (headless evidence, not a gate)
 on:
-  pull_request:
-    branches: [main]
-    paths:
-      - 'r96/qa/r3100/**'
-      - '.github/workflows/r3100-lag-profile.yml'
-  workflow_dispatch:
+  workflow_dispatch: # 재고 싶을 때만 손으로 켠다(러너를 오래 쓴다)
 permissions:
   contents: read
 concurrency:
