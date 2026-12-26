@@ -1563,6 +1563,8 @@ jobs:
           node r96/qa/r2571/r2571-hit-reaction-cpu-check.cjs
           node r96/qa/r2571/r2571-bold-moves-cpu-check.cjs
           node r96/qa/r2574/r2574-bold-strokes-cpu-check.cjs
+          node r96/qa/r2575/r2575-heft-cpu-check.cjs
+          node r96/qa/r2575/r2575-stop-now-cpu-check.cjs
           node r96/qa/r2571/r2571-ink-band-cpu-check.cjs
           node r96/qa/r2571/r2571-hwando-hurt-cpu-check.cjs
           node r96/qa/r2573/r2573-blink-husk-cpu-check.cjs
