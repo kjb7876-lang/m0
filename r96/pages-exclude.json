@@ -105,7 +105,8 @@
     {"prefix": "assets/r1425/", "round": "R1864", "reason": "R1308 · R1446 방식 · 묶음165(2026-12-25, #1816 이펙트 시트로 r1446 Pages 여유가 46.1MB 로 줄어듦): 옛 몹 3D GLB 폴더(GLB 만, fetch 로만 부름)를 Cloudflare 자산 프로젝트에서 받음"},
     {"prefix": "assets/r1414/", "round": "R1864", "reason": "R1308 · R1446 방식 · 묶음165(2026-12-25, #1816 이펙트 시트로 r1446 Pages 여유가 46.1MB 로 줄어듦): 옛 몹 3D GLB 폴더(GLB 만, fetch 로만 부름)를 Cloudflare 자산 프로젝트에서 받음"},
     {"prefix": "assets/r2860/", "round": "R2860", "reason": "R1308 · R1446 방식 · R2860(2026-12-26, r1446 Pages 여유가 49.6MB 로 줄어듦): 소환수 3D GLB 폴더(GLB 만, fetch 로만 부름)를 Cloudflare 자산 프로젝트에서 받음"},
-    {"prefix": "assets/r1358/", "round": "R1864", "reason": "R1308 · R1446 방식 · 묶음176(2026-12-26, #1835·#1867 로 r1446 Pages 여유가 48.5MB 로 줄어듦): 옛 보스 고유 스킬 그림 폴더(webp, 이미지로만 부름, asset-route 가 crossOrigin 으로 CDN 에서 받음)를 Cloudflare 자산 프로젝트에서 받음"}
+    {"prefix": "assets/r1358/", "round": "R1864", "reason": "R1308 · R1446 방식 · 묶음176(2026-12-26, #1835·#1867 로 r1446 Pages 여유가 48.5MB 로 줄어듦): 옛 보스 고유 스킬 그림 폴더(webp, 이미지로만 부름, asset-route 가 crossOrigin 으로 CDN 에서 받음)를 Cloudflare 자산 프로젝트에서 받음"},
+    {"prefix": "assets/r1452/", "round": "R1864", "reason": "R1308 · R1446 방식 · 묶음177(2026-12-26, #1876 시대 맞춘 보스 그림 38MB 로 r1446 Pages 여유가 26.6MB 로 줄어듦, r2935 새 그림은 Pages 에 남겨야 함): 옛 일반 몹 2D 시트 폴더 R1452(webp, 기본 3D 뒤로는 2D 를 고를 때만 부름, asset-route 가 crossOrigin 으로 CDN 에서 받음)를 Cloudflare 자산 프로젝트에서 받음"}
   ],
   "losslessPng": {"tool": "pyoxipng==9.1.1", "level": 2, "strip": "safe", "pixelCheck": "Pillow RGBA 디코딩 바이트 비교, 다르면 원본 유지"}
 }
