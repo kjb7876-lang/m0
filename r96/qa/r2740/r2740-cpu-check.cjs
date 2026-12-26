@@ -73,11 +73,12 @@ const G0=f=>{try{return f();}catch(_){return null;}};
   ok(h.context.__STORYWORLD_MOB_DEPTH_R1689__.fighters?.().length===1,'몹 앞뒤 정하기가 지금 선 3D 배치 영웅 하나를 셈');A.pure.take(again);A.qaReady(null);
  }
  // ── 같은 모델 파일은 한 번만 받기 ── 조종 영웅(R1302)과 배치·소환 영웅(R2740)이 같은 파일을 쓴다. CI 1835 에서 영웅을 차례로 바꾸면 10번이 아니라 15번 받은 것을 잡음
- {const D=h.context.__STORYWORLD_HWANDO3D_R1302__.glbData;const fs=require('fs'),path=require('path');ok(typeof D==='function','모델 바이트를 나눠 쓰는 길이 있음');
-  if(D){const keep=h.context.fetch,got=[];let bad404=true;h.context.fetch=u=>{got.push(u);return Promise.resolve(u.includes('gone')&&bad404?{ok:false,status:404}:{ok:true,arrayBuffer:async()=>new ArrayBuffer(8)});};
-   try{const [a,b]=await Promise.all([D('assets/x/a.glb'),D('assets/x/a.glb')]);ok(a===b&&a.byteLength===8&&got.length===1,'함께 달라고 해도 한 번만 받음',{got});await D('assets/x/b.glb');ok(got.length===2,'경계: 다른 파일은 따로 받음');
-    const e=await D('assets/x/gone.glb').then(()=>null,x=>String(x.message));ok(/404/.test(e||''),'경계: 못 받으면 이유와 함께 실패',e);bad404=false;ok((await D('assets/x/gone.glb').catch(()=>null))?.byteLength===8,'회귀: 실패는 기억하지 않아 다시 받을 수 있음');}finally{h.context.fetch=keep;}}
-  const src=n=>fs.readFileSync(path.join(__dirname,'../../client-source',n),'utf8');ok(/glbData\(GLB\)/.test(src('hwando-3d-r1302.js'))&&/H13\(\)\.glbData\(url\)/.test(src('ally-hero3d-r2740.js')),'두 곳 모두 그 길로 받음');}
+ {const S=h.context.__STORYWORLD_ALLY_HERO3D_R2740__?.pure.shareFetch;ok(typeof S==='function','모델 바이트를 나눠 쓰는 길이 있음');
+  if(S){const w=run('window'),keep=w.fetch,got=[];let gone=true;w.fetch=u=>{got.push(u);return Promise.resolve(u.includes('gone')&&gone?{ok:false,status:404}:{ok:true,status:200,arrayBuffer:async()=>new ArrayBuffer(8)});};
+   try{S();const D=async u=>{const q=await w.fetch(u,{credentials:'same-origin'});if(!q.ok)throw Error('HTTP '+q.status);return q.arrayBuffer();},A='assets/r1305/a-3d.glb',B='assets/r1302/b-3d.glb',C='assets/r1305/gone-3d.glb';
+    const [a,b]=await Promise.all([D(A),D(A)]);ok(a===b&&a.byteLength===8&&got.length===1,'함께 달라고 해도 한 번만 받음',{got});await D(A);await D(B);ok(got.length===2,'나중에 달라고 해도 다시 받지 않고, 다른 파일은 따로 받음',{got});
+    const e=await D(C).then(()=>null,x=>String(x.message));ok(/404/.test(e||''),'경계: 못 받으면 그 이유가 그대로 전해짐',e);await wait(3);gone=false;ok((await D(C).catch(()=>null))?.byteLength===8,'회귀: 실패는 기억하지 않아 다시 받을 수 있음');
+    const n0=got.length;await D('assets/r1396/mob-3d.glb');await D('assets/r1396/mob-3d.glb');ok(got.length===n0+2,'경계: 영웅 모델이 아닌 파일은 손대지 않음');S();S();const f=w.fetch;S();ok(w.fetch===f,'여러 번 걸어도 한 겹');}finally{w.fetch=keep;}}}
  // ── 몹과의 앞뒤 ──
  {const D=h.context.__STORYWORLD_MOB_DEPTH_R1689__;ok(typeof D.fighters==='function','몹 앞뒤 정하기가 3D 배치·소환 영웅도 봄');}
  console.log(JSON.stringify({total:n,failed:bad,method:'node vm + 실제 게임 코드, 픽셀·GPU·실제 플레이 아님'}));process.exit(bad?1:0);
