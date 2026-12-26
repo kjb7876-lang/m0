@@ -1695,6 +1695,8 @@ jobs:
           node r96/qa/r2937/sister-cpu-check.cjs
           node r96/qa/r2938/cast-cpu-check.cjs
           node r96/qa/r2946/spirit-cpu-check.cjs
+          node r96/qa/r2947/spirit3d-cpu-check.cjs
+          node r96/qa/r2947/sheet-size-cpu-check.cjs
           node r96/qa/r1838/boss-size-cpu-check.cjs
           node r96/qa/r1840/big-act-cpu-check.cjs
           node r96/qa/r1841/common-act-cpu-check.cjs
@@ -1705,6 +1707,7 @@ jobs:
           node r96/qa/r2654/strike-precision-cpu-check.cjs
           node r96/qa/r2655/beat-cpu-check.cjs
           node r96/qa/r2655/act-rhythm-cpu-check.cjs
+          node r96/qa/r3030/weapon-strike-cpu-check.cjs
           # R1921 bosses of parts 6-8: same-named ordinary mobs keep their own look, model files match the tables
           node r96/qa/r1921/r1921-cpu-check.cjs
           node r96/qa/r1921/strike-floor.cjs

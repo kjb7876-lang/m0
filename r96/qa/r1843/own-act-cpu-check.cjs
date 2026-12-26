@@ -32,6 +32,8 @@ const SET={balrog:{name:'발록 · 지옥의 문지기',zone:'dist06',melee:['at
  mammonAdult:{name:'회장에게 고용된 총지배인 · 맘몬',zone:'ep1b06',melee:['atk1','atk2']},
  thornWarden:{name:'겨울숲 가시파수',zone:'ep1b06b',melee:['atk1','atk2']},
  mammonBoy:{name:'소년이 된 총지배인 · 맘몬',zone:'ep1b06b',melee:['atk1','atk2']},
+ wrongwaywitness:{name:'파란불 역주행 목격자',zone:'murder01',melee:['atk1','atk2']},
+ blueexecutor:{name:'파란불',zone:'murder03',melee:['atk1','atk2']},
  flameKnight:{name:'호텔 화염기사',zone:'ep1b07',melee:['atk1','atk2']},
  wrathEar:{name:'불을 지른 청소부 · 분노의 귀',zone:'ep1b07',melee:['atk1','atk2']},
  corpseBodyguard:{name:'흑마법사의 시체경호체',zone:'ep1b08',melee:['atk1','atk2']},
