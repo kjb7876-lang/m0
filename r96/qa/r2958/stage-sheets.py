@@ -155,7 +155,7 @@ def reel():
 
 def armor(k):
     """상처가 덧대어진 갑옷 조각: 우그러진 철판, 꿰맨 틈, 붉게 비치는 금"""
-    o = Clay(); r = random.Random(30 + k); n = noise(24 + k, 9, 3)[..., None]; e = np.maximum(np.abs(X + .12 * Y * (1 if k else -1)) / (.62 + .1 * np.sin(Y * 5 + k)), np.abs(Y) / (.88 + .06 * np.sin(X * 6 + k))); o.add(.2 + .22 * dome(np.clip(e, 0, 1)) + .05 * (noise(40 + k, 7) - .5), sm(1, .97, e), c(74, 56, 96) * (.45 + n * .9))
+    o = Clay(); r = random.Random(30 + k); n = noise(24 + k, 9, 3)[..., None]; ax, ay = np.abs(X + .08 * Y * (1 if k else -1)) / .66, np.abs(Y) / .92; e = np.maximum(np.maximum(ax, ay), (ax + ay) / 1.74); o.add(.2 + .22 * dome(np.clip(e, 0, 1)) + .05 * (noise(40 + k, 7) - .5), sm(1, .97, e), c(92, 80, 116) * (.5 + n * .8)); q = np.abs(e - .84); o.paint(sm(.03, .012, q), c(34, 26, 46), .9); o.paint(sm(.03, .012, np.abs(e - .885)), c(176, 164, 196), .6); o.paint(sm(.022, .008, np.abs(np.abs(Y) - .3)) * (e < .84), c(38, 28, 50), .75)
     pts = [(-.4, -.7), (-.1, -.3), (-.2, .1), (.2, .4), (.1, .78)] if k else [(.44, -.62), (.12, -.2), (.24, .14), (-.18, .36), (-.24, .8)]
     for a, b in zip(pts, pts[1:]): d, s = tube([a, b], .06, .06); o.h -= .08 * (d < 1); o.paint(sm(1.5, 1, d), c(26, 14, 20)); o.paint(sm(.85, .3, d), c(236, 44, 34)); o.light(sm(2.4, .2, d) * .9, c(168, 18, 12))
     for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
