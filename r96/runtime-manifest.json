@@ -35914,8 +35914,8 @@
     },
     {
       "path": "assets/r1600/persona-3d.glb",
-      "bytes": 1064368,
-      "sha256": "9bfe8548049b6e353ca20bdc03f6c01e0009c7ce95a008ed9a652fdd18aac3f5"
+      "bytes": 1127000,
+      "sha256": "7ae6b5a56fd26063a1aff53d19b1e4dd5cac43657ddb0130f2f61c429fa67931"
     },
     {
       "path": "assets/r1600/persona-motion.bin",
@@ -101279,7 +101279,7 @@
     }
   ],
   "fileCount": 20255,
-  "totalBytes": 2843207741,
+  "totalBytes": 2843270373,
   "webHTMLSha256": "f832dcd6b8facbd8d8e34ccb3889d35a4d5c0097ca8fbc10584052361a10dd86",
   "largest": [
     {
