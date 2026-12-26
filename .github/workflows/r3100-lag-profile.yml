@@ -16,7 +16,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        scn: ['story:dist00', 'story:dist06', 'story:u204', 'survival:8', 'survival:20', 'samong:P-2', 'tower:3']
+        scn: ['story:dist00', 'story:dist06', 'story:u204', 'survival:8', 'survival:20', 'samong:sz115-P-2', 'tower:3']
     runs-on: ubuntu-22.04
     timeout-minutes: 45
     steps:
@@ -51,7 +51,7 @@ jobs:
           python -m http.server 4399 --bind 127.0.0.1 --directory out > /tmp/http.log 2>&1 &
           sleep 2
           OUT="$PWD/ev/bench.jsonl" PROF="$PWD/ev" timeout 1500 node r96/qa/r1700/bench.mjs 2>&1 | tee ev/bench.txt
-          for f in ev/*.cpuprofile; do node r96/qa/r3100/profsum.mjs "$f" 45 180 | tee "${f%.cpuprofile}.txt"; done
+          for f in ev/*.cpuprofile; do node r96/qa/r3100/profsum.mjs "$f" 180 0.45 | tee "${f%.cpuprofile}.txt"; done
       - name: Keep evidence
         if: always()
         uses: actions/upload-artifact@v4
