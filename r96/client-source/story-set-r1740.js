@@ -46,6 +46,13 @@ function backed(A,id,list){const W=((id==='ep1a08'?window.__STORYWORLD_SURVIVAL_
  return list.map(([p,remake])=>{const k=p.up?(p.flip?1:0):side(p,0)!==null?0:side(p,1)!==null?1:-1;if(k<0)return p;const d=side(p,k);if(d===null)return p;
   const f=p.foot.length?p.foot:[[-.8,-.8,.8,.8]],lo=Math.min(...f.map(v=>v[k?1:0])),hi=Math.max(...f.map(v=>v[k?3:2])),base=p.up?0:Math.min(...f.map(v=>v[k?0:1])),near=(k?A.x0:A.y0)+.12+Math.max(p.up?d:.2,d)-base,along=k?p.gy:p.gx,span=[along+lo-.25,along+hi+.25];
   if(used[k].some(u=>span[0]<u[1]&&span[1]>u[0]))return null;used[k].push(span);const q=k?remake(near,p.gy):remake(p.gx,near);if(q)q.wallR2760=true;return q;});}
+//  R2761 무대 바닥 그림: 방 벽을 따라 두르던 테두리(RIM 지역)는 무대 벽을 한 바퀴 두르고, 물건 곁의 빛은 그 물건을 따라간다(물건이 빠졌으면 빛도 뺀다). 무대 밖으로 나간 그림은 flat 이 벽에서 자른다.
+const RIM=new Set(['murder02']),BY=2.2;
+function rim(A,line){const kinds=new Map();for(const[c,w,a,P]of line||[]){const k=[c,w,a].join();if(!kinds.has(k))kinds.set(k,[c,w,a,Math.max(P[0],P[1])]);}let base=null;const out=[];
+ for(const[c,w,a,at]of kinds.values()){base??=at;const d=.46+at-base,x0=A.x0+d,y0=A.y0+d,x1=A.x1-d,y1=A.y1-d;for(const q of[[x0,y0,x1,y0],[x1,y0,x1,y1],[x1,y1,x0,y1],[x0,y1,x0,y0]])out.push([c,w,a,q]);}return out;}
+//  from=[[순번,x,y]…] 자료에 적힌 자리, to(순번)=지금 자리 [x,y] · null(빠져서 빛도 뺌) · undefined(그대로)
+function follow(decals,from,to){return decals.flatMap(d=>{if(!d[5]?.glow)return[d];const x=(d[1]+d[3])/2,y=(d[2]+d[4])/2;let best=null,m=BY;for(const q of from){const e=Math.hypot(q[1]-x,q[2]-y);if(e<m){m=e;best=q;}}
+ const p=best?to(best[0]):undefined;if(p===undefined)return[d];if(!p)return[];const dx=p[0]-best[1],dy=p[1]-best[2];return dx||dy?[[d[0],d[1]+dx,d[2]+dy,d[3]+dx,d[4]+dy,d[5]]]:[d];});}
 function rowsOf(r){const z=specOf(r);if(!z)return null;const L=r.exploration;let m=memo.get(L);if(m)return m;
  const key=keyOf(r),boxes=(z.solid||[]).map(b=>b.slice()),lamp=(x,y,t,c)=>({x,y,item:'r1740-'+t,color:c,ceiling438:true,role:'set'}),lamps=(z.lights||[]).map(l=>lamp(...l));
  const FIT=L.bossRoomR1741===key?window.__STORYWORLD_BOSS_ROOMS_R1741__:null,list=[...(z.props||[]),...(FIT?.EXTRA[key]||[])];
@@ -54,7 +61,8 @@ function rowsOf(r){const z=specOf(r);if(!z)return null;const L=r.exploration;let
  for(const p of rows){const o=list[Number(p.id.split(':').pop())][3]||{};
   if(p.src[8]&&!o.free&&!o.up)for(const f of p.foot)boxes.push([p.gx+f[0],p.gy+f[1],p.gx+f[2],p.gy+f[3]]);
   if(p.src[10]&&!o.dark){const[dx,dy,t,c]=p.src[10];lamps.push(lamp(p.gx+(p.flip?dy:dx),p.gy+(p.flip?dx:dy),t,o.l?c.map(v=>v*o.l):c));}}
- m={z,floor:FIT?list=>FIT.dress(L,{decal:list,line:z.line},moves):null/* 바닥 그림을 새 벽선에 맞춘다 */,key,rows,boxes,lamps,near:nearOf(boxes),skins:new Map()};memo.set(L,m);stats.rooms++;return m;}
+ m={z,arena:A||null,glow:seat&&!A?list=>follow(list,(z.props||[]).map((q,i)=>[i,q[1],q[2]]),i=>seat[i]||undefined/* 뺀 물건(0)의 빛은 남긴다(R1746) */):null,floor:FIT?list=>FIT.dress(L,{decal:list,line:z.line},moves):A?list=>{const at=new Map(rows.map(p=>[Number(p.id.split(':').pop()),[p.gx,p.gy]])),own=RIM.has(key);
+   return{decal:follow(own?list.filter(d=>!d[5]?.rep):list/* 방마다 다르던 바닥재 네모 */,(z.props||[]).map((q,i)=>[i,q[1],q[2]]),i=>at.get(i)||null),line:own?rim(A,z.line):z.line};}:null/* 바닥 그림을 새 벽선에 맞춘다 */,key,rows,boxes,lamps,near:nearOf(boxes),skins:new Map()};memo.set(L,m);stats.rooms++;return m;}
 //  단서 자리의 일반 작업대 그림 → 그 장면의 물건(자료 skin: 단서 차례대로). 읽기·표시·자리는 원래 소품 그대로다.
 //   swap: 이정표처럼 자리는 살리고 그림만 이 장면의 물건으로 바꾼다({종류: [그림, 놓기 설정]} — 종류는 samongR103 이름 또는 id 앞머리).
 function skinOf(p,m){const sw=m.z.swap,kind=p.samongR103,clue=p.r115Clue&&m.z.skin,mark=p.r115Stmt!=null&&m.z.mark;if(p.r162Frag||!clue&&!mark&&!(sw&&(kind in sw)))return p;let q=m.skins.get(p.id);
@@ -153,8 +161,14 @@ function cutOut(list,cells){if(!cells?.length)return list;const out=[];for(const
   for(const c of cells){const[x,y]=c,n=[];for(const q of R){const[a,b,e,f]=q,l=Math.max(a,x),t=Math.max(b,y),r=Math.min(e,x+1),w=Math.min(f,y+1);if(l>=r||t>=w){n.push(q);continue;}hit=1;if(b<t)n.push([a,b,e,t]);if(w<f)n.push([a,w,e,f]);if(a<l)n.push([a,t,l,w]);if(r<e)n.push([r,t,e,w]);}R=n;}
   if(!hit)out.push(d);else for(const q of R)out.push([d[0],...q,o.win||o.grid?o:{...o,win:d.slice(1,5)}]);}return out;}
 const decalsOf=r=>{const m=r&&rowsOf(r);return m?cutOut(m.z.decal||[],r.exploration.teethR1740):null;};
-function flat(r,m,decals=m.z.decal){const fit=m.floor?.(decals)||{decal:decals,line:m.z.line};const T=r.T,G=new T.Group();G.name='r1740-floor';G.userData.r1740=true;const own=o=>{r.spatialResources?.add(o);return o;};
- const add=(g,mat,y,order,name)=>{try{if(r.sightState24)window.StoryPhase1?.attachSight24?.(mat,r.sightState24);}catch(_){}const me=new T.Mesh(own(g),own(mat));me.name=name;me.position.y=y;me.layers.set(2);me.renderOrder=order;me.userData.presentationOnly=true;me.userData.r1740=true;G.add(me);stats.meshes++;return me;};
+//  R2761 무한생존 무대: 바닥 그림을 벽 안쪽에서 자른다(이야기 지도가 무대보다 넓은 곳은 차선·대리석이 벽 밖 허공에 떠 있었다). 세모마다 네 변으로 잘라 무늬·색은 그 자리 값 그대로 잇는다.
+function trim(A,g,at=[0,0]){const names=Object.keys(g.attributes),P=g.attributes.position.array,N=P.length/3,out=i=>P[3*i]<A.x0-1e-6||P[3*i]>A.x1+1e-6||P[3*i+2]<A.y0-1e-6||P[3*i+2]>A.y1+1e-6;let any=false;for(let i=0;i<N&&!any;i++)any=out(i);if(!any)return null;
+ const src=names.map(n=>g.attributes[n]),pack=i=>src.flatMap(a=>Array.from(a.array.slice(i*a.itemSize,(i+1)*a.itemSize))),px=names.slice(0,names.indexOf('position')).reduce((s,n)=>s+g.attributes[n].itemSize,0),ix=g.index.array,V=[],idx=[];
+ for(let t=0;t+2<ix.length;t+=3){let poly=[pack(ix[t]),pack(ix[t+1]),pack(ix[t+2])];for(const[o,lim,s]of[[0,A.x0,1],[0,A.x1,-1],[2,A.y0,1],[2,A.y1,-1]]){const next=[],d=v=>(v[px+o]-lim)*s;for(let i=0;i<poly.length;i++){const a=poly[i],b=poly[(i+1)%poly.length],da=d(a),db=d(b);if(da>=0)next.push(a);if(da>=0!==db>=0){const k=da/(da-db);next.push(a.map((v,j)=>v+(b[j]-v)*k));}}poly=next;if(poly.length<3)break;}
+  if(poly.length<3)continue;const n=V.length;V.push(...poly);for(let i=1;i+1<poly.length;i++)idx.push(n,n+i,n+i+1);}
+ let o=0;const attrs={};for(let i=0;i<names.length;i++){const w=src[i].itemSize,b=o;attrs[names[i]]=[V.flatMap(v=>v.slice(b,b+w)),w];o+=w;}return{attrs,idx};}
+function flat(r,m,decals=m.z.decal){if(m.glow)decals=m.glow(decals||[]);const fit=m.floor?.(decals)||{decal:decals,line:m.z.line};const T=r.T,G=new T.Group();G.name='r1740-floor';G.userData.r1740=true;const own=o=>{r.spatialResources?.add(o);return o;};
+ const add=(g,mat,y,order,name)=>{const cut=m.arena&&g.index&&trim(m.arena,g);if(cut){g=new T.BufferGeometry();for(const k in cut.attrs)g.setAttribute(k,new T.Float32BufferAttribute(...cut.attrs[k]));g.setIndex(cut.idx);g.computeBoundingSphere();}try{if(r.sightState24)window.StoryPhase1?.attachSight24?.(mat,r.sightState24);}catch(_){}const me=new T.Mesh(own(g),own(mat));me.name=name;me.position.y=y;me.layers.set(2);me.renderOrder=order;me.userData.presentationOnly=true;me.userData.r1740=true;G.add(me);stats.meshes++;return me;};
  const base={transparent:true,depthWrite:false,toneMapped:false,side:T.DoubleSide,polygonOffset:true},sets=new Map();
  for(const d of fit.decal||[]){const o=d[5]||{},k=[d[0],o.color??'',o.a??1,o.z||0,o.glow?1:0,o.raw?1:0,(o.rep||[]).length,o.grid||0,(o.win||[]).join()].join('|');let s=sets.get(k);if(!s)sets.set(k,s={d,o,pos:[],uv:[],idx:[]});const[,x0,y0,x1,y1]=d,[ru,rv]=o.rep||[1,1],W=o.win||(o.grid?[0,0,o.grid,o.grid]:null),U=x=>(x-W[0])/(W[2]-W[0]),V=y=>(o.win?1:0)-(y-W[1])/(W[3]-W[1]),u=W?[[U(x0),V(y0)],[U(x1),V(y0)],[U(x1),V(y1)],[U(x0),V(y1)]]:o.turn?[[0,rv],[0,0],[ru,0],[ru,rv]]:[[0,rv],[ru,rv],[ru,0],[0,0]],n=s.pos.length/3;
   s.pos.push(x0,0,y0,x1,0,y0,x1,0,y1,x0,0,y1);s.uv.push(...u.flat());s.idx.push(n,n+2,n+1,n,n+3,n+2);}
@@ -249,6 +263,6 @@ const device=id=>{const d=prefs.on?D.device[id]:null;return d?{...d}:null;};
 function pilot(){try{window.__STORYWORLD_MAMMON_MINIATURE_PILOT__?.set?.(!(prefs.on&&D.zone.ep1b06));}catch(e){fail(e);}}
 pilot();
 function set(o){if(o&&typeof o.on==='boolean')prefs.on=o.on;if(o&&typeof o.seats==='boolean'&&o.seats!==(prefs.seats!==false)){prefs.seats=o.seats;memo=new WeakMap();}pilot();try{localStorage.setItem(KEY,JSON.stringify(prefs));}catch(_){}return{...prefs};}
-window.__STORYWORLD_STORY_SET_R1740__=Object.freeze({revision:REV,data:D,specOf,rowsOf,hideOf,keyOf,hit,lamps,bare,tone,hue,frame,walls,roofs:ROOFS,apronOf,dusk,cutOut,decalsOf,ribbon,splitAt,splitOn,pic,flowAt,shadeOf:(R,A,soft)=>shade(null,R,A,soft),day,mood,pools,air,device,door,set,prefs:()=>({...prefs}),register:k=>{merge(k);memo=new WeakMap();looks();pilot();},
+window.__STORYWORLD_STORY_SET_R1740__=Object.freeze({revision:REV,data:D,specOf,rowsOf,hideOf,keyOf,hit,lamps,bare,tone,hue,frame,walls,roofs:ROOFS,apronOf,dusk,cutOut,decalsOf,ribbon,trim,flat,splitAt,splitOn,pic,flowAt,shadeOf:(R,A,soft)=>shade(null,R,A,soft),day,mood,pools,air,device,door,set,prefs:()=>({...prefs}),register:k=>{merge(k);memo=new WeakMap();looks();pilot();},
  inspect:()=>{const r=now(),m=r?rowsOf(r):null;return{revision:REV,prefs:{...prefs},stats:{...stats},lastError,zone:keyOf(r),placed:m?m.rows.length:0,boxes:m?m.boxes.length:0,lamps:m?m.lamps.length:0};}});
 })();
