@@ -1,7 +1,7 @@
 'use strict';
 // R2090 — 멀리서 싸우지 않는 몹은 한 장면씩 번갈아 새로 모은다(사용자 승인 2026-12-24 14:40Z, 큰 방법 '나').
 //  쉬는 장면에는 바로 앞 장면의 명령을 몹이 화면에서 움직인 만큼 옮겨 싣는다. 자리는 장면마다 정확하고, 걷는 그림 칸만 한 장면 늦을 수 있다.
-//  영웅 가까이·공격·맞음·죽음·등장·보스·중간보스·3D 몹은 예전처럼 장면마다 새로 모은다.
+//  영웅 가까이·공격·맞음·죽음·등장·보스·중간보스는 예전처럼 장면마다 새로 모은다.
 const fs = require('node:fs'), path = require('node:path'), vm = require('node:vm');
 const ROOT = process.env.R96 || path.resolve(__dirname, '../..'), read = p => fs.readFileSync(path.join(ROOT, p), 'utf8');
 const index = read('runtime-text/index.html'), phase = read('runtime-text/dist/phase1.js');
@@ -55,7 +55,7 @@ const sameAs = (a, b) => a.length === b.length && a.every((c, i) => { const p = 
   const change = { '체력이 줄면': e => { e.hp -= 1; }, '방향이 바뀌면': e => { e.direction = e.direction === 'left' ? 'right' : 'left'; }, '걷다 서면': e => { e.moving = !e.moving; }, '상태가 바뀌면': e => { e.state = e.state === 'idle' ? 'move' : 'idle'; }, '그림이 바뀌면': e => { e.path += 'x'; }, '블링크로 멀리 옮기면': e => { e.x += 3; } };
   for (const [n, f] of Object.entries(change)) { const w = world(); w.room.enemies = [mob('a', 9, 5), mob('b', 10, 6)]; w.frame(); w.frame(); let miss = 0; for (let i = 0; i < 10; i++) { for (const e of w.room.enemies) f(e); if (n.startsWith('블링크')) for (const e of w.room.enemies) if (i % 2) e.x -= 6; miss += 2 - w.frame().real.length; } ok(n + ' 그 장면에 새로 모은다', has && miss === 0, miss); }
   { const w = world(); w.room.enemies = [mob('a', 9, 5), mob('b', 10, 6)]; w.frame(); let miss = 0; for (let i = 0; i < 8; i++) { w.zoom += .01; miss += 2 - w.frame().real.length; } ok('확대·축소하는 동안은 새로 모은다', has && miss === 0, miss); }
-  { const w = world(); w.mob3d = true; w.room.enemies = [mob('a', 9, 5), mob('b', 10, 6)]; let miss = 0; for (let i = 0; i < 8; i++) miss += 2 - w.frame().real.length; ok('3D 몹을 켜면 예전 그대로', has && miss === 0, miss); }
+  { const w = world(); w.mob3d = true; w.room.enemies = [mob('a', 9, 5), mob('b', 10, 6)]; let n = 0, bad = 0; for (let i = 0; i < 8; i++) { const r = w.frame(); n += r.real.length; if (!sameAs(r.cmds, w.truth())) bad++; } ok('3D 몹을 켜도 번갈아 모으고 명령은 같다(R2097, 사용자 2026-12-26 결정)', has && bad === 0 && (n === 9 || n === 8), [n, bad]); }
   { const w = world({ off: true }); w.room.enemies = [mob('a', 9, 5), mob('b', 10, 6)]; let miss = 0; for (let i = 0; i < 8; i++) miss += 2 - w.frame().real.length; ok('저장된 설정이 off 면 예전 그대로', has && miss === 0, miss); w.API.set(true); let n = 0; for (let i = 0; i < 8; i++) n += w.frame().real.length; ok('다시 켜면 번갈아 모은다', n === 9 || n === 8, n); } }
 
 { // ④ 옮겨 실을 수 없는 그림: 장면마다 다시 칠하는 캔버스, 글자, 그러데이션

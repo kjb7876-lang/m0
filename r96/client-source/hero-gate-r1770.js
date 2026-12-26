@@ -168,6 +168,11 @@ function find(p){const s=p.querySelector('#heroRowR101 .heroRowR101'),c=p.queryS
  if(p.querySelector('#coopHero62'))return {kind:'coop',row:p.querySelector('.x-row'),stage:p.querySelector('.x-stage')};return null;}
 function idOf(b){if(!b)return null;const d=b.dataset;if(d.r1176==='3d')return 'ego3d';if(d.egoR1046||d.r600hero==='ego')return 'ego';if(d.personaR1113)return 'persona';return d.hero||d.r600hero||d.xPick||null;}
 const look=()=>G(()=>window.__STORYWORLD_EGO_FORM_R1176__.look(),'2d')==='3d'?'ego3d':'ego';
+// R2980 지금 조종하는 영웅의 그림 열쇠. EGO·페르소나는 player.hero 가 환도·라우렌이라 그 값만 보면 바탕 영웅 그림이 나온다 → 영웅 그림을 쓰는 창은 이것을 묻는다
+// R2981: 숨은 영웅의 보스 등장 컷신(R568) 그림 — hero 는 전신 원화, back 은 뒷모습 시트에서 몸이 든 한 칸
+const EGO_CINE=F({hero:'assets/r1046/ego-cutin.webp',back:F({path:'assets/r1176/ego2d/idle-rear.webp',x:59,y:57,w:108,h:163})});
+const CINE=F({ego:EGO_CINE,ego3d:EGO_CINE,persona:F({hero:'assets/r1174/persona-awake.webp',back:F({path:'assets/r1104b/persona-walk-rear.webp',x:664,y:60,w:205,h:418})})});
+const who=()=>{const h=G(()=>player.hero,null);if(h==='lauren'&&G(()=>window.__STORYWORLD_PERSONA_HERO_R1113__.formActive(),false))return 'persona';if(h==='hwando'&&G(()=>window.__STORYWORLD_EGO_SOVEREIGN_R1046__.formActive(),false))return look();return H[h]?h:null;};
 let want=null;// 방금 누른 숨은 영웅(창이 다시 그려져 그 칸이 아직 안 끼워진 순간에도 바탕 영웅이 비치지 않게)
 function current(v){const cells=[...v.row.children],lit=b=>b.classList.contains('selected')||b.classList.contains('sel'),on3=cells.find(b=>b.classList.contains('r1176on'));
  let id=idOf(on3||cells.find(b=>lit(b)&&!b.classList.contains('r1113under')&&!b.classList.contains('r1176dim'))||cells.find(lit));if(id==='ego'&&!on3)id=look();
@@ -196,7 +201,8 @@ function stageOn(v,id){const st=v.stage,h=H[id];if(!st||!h)return;const p=panel(
   st.style.setProperty('--sil','url("'+U(silOf(id))+'")');stats.staged++;
   const t=G(()=>performance.now(),0),changed=last!==null&&last!==id;st.classList.remove('x-swap');if(changed){stats.swaps++;lastAt=t;}
   // 들어오는 중에 무대가 다시 그려지면(R263·R101 이 같은 영웅을 한 번 더 그림) 처음부터 다시 하거나 끊기지 않고 지나간 만큼 건너뛰어 잇는다
-  if(lastAt&&t-lastAt<800&&!still())enter(st,id,t-lastAt);last=id;}}
+  if(lastAt&&t-lastAt<800&&!still())enter(st,id,t-lastAt);last=id;}
+ const gh=st.querySelector('.x-ghost'),gt=name?.textContent;if(gh&&gt&&gh.textContent!==gt)gh.textContent=gt;/* R2980: EGO 이름은 무대를 만든 뒤에 바뀐다 → 뒤 붓글씨에 '환도'가 남지 않게 */}
 const seen=new Map();function warm(path){if(seen.has(path))return seen.get(path);const im=new Image();im.decoding='async';const q=new Promise(r=>{im.onload=()=>r(true);im.onerror=()=>r(false);});im.src=U(path);const o={q,im};seen.set(path,o);q.then(ok=>{o.ok=ok;});return o;}
 // 눈은 미리 읽혔을 때만 띄운다(늦게 뜨는 눈은 오히려 걸리적거린다)
 function enter(st,id,ago){const e=warm(eyeOf(id));st.style.setProperty('--sk','-'+Math.round(ago)+'ms');st.classList.add('x-swap');const eye=st.querySelector('.x-eye');if(e.ok&&eye){st.style.setProperty('--eye','url("'+U(eyeOf(id))+'")');if(ago<1)stats.eyes++;}else if(eye)eye.style.display='none';}
@@ -234,5 +240,5 @@ function install(){const p=panel();if(!p||typeof MutationObserver!=='function')r
  document.addEventListener('click',onPick,true);window.addEventListener('keydown',onKey,true);p.addEventListener('touchstart',onDown,{passive:true});p.addEventListener('touchend',onUp,{passive:true});apply();}
 try{install();}catch(e){fail(e);}
 function set(v){on=v!==false&&v!=='off';G(()=>localStorage.setItem(KEY,on?'on':'off'));apply();return on;}
-window.__STORYWORLD_HERO_GATE_R1770__=F({revision:REV,table:H,bars,step,art,face,sheet,apply,move,set,inspect:()=>({revision:REV,on,open:openKind,hero:last,want,stats:{...stats},lastError})});
+window.__STORYWORLD_HERO_GATE_R1770__=F({revision:REV,table:H,who,cine:CINE,bars,step,art,face,sheet,apply,move,set,inspect:()=>({revision:REV,on,open:openKind,hero:last,want,stats:{...stats},lastError})});
 })();
