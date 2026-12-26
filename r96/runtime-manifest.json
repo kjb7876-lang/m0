@@ -100834,8 +100834,8 @@
     },
     {
       "path": "survival-surge-r2990.js",
-      "bytes": 25487,
-      "sha256": "dba035354849aad88d1ffc1251ad3f8ba197c3257e9133f65571bd74e25d7dd6"
+      "bytes": 25562,
+      "sha256": "51f139946762ff9757a6a799632fb9ff90a2be550b5a3eacc07684eb0ace14b5"
     },
     {
       "path": "survival-tower-progression-r1477.js",
@@ -101274,7 +101274,7 @@
     }
   ],
   "fileCount": 20254,
-  "totalBytes": 2843492417,
+  "totalBytes": 2843492492,
   "webHTMLSha256": "6fc99cdd586160ac5488688395e4d83f6df4e606732449f72fff2c16f64f3f3e",
   "largest": [
     {
