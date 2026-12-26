@@ -35344,8 +35344,8 @@
     },
     {
       "path": "assets/r1590/ep1b03-boss-leviathan.glb",
-      "bytes": 1078976,
-      "sha256": "d1175d084bd5838db1836f3c0f2fa80be2c972469b26a202e5e0bcf67adfedbb"
+      "bytes": 1080664,
+      "sha256": "120d270706e92df15d305e0064f23c8acc1599110d2c27f36b612b7d70c7a43a"
     },
     {
       "path": "assets/r1590/ep1b04-boss-beelzebub.glb",
@@ -47136,6 +47136,76 @@
       "path": "assets/r2930/npc/michaela-seat6.webp",
       "bytes": 83892,
       "sha256": "fb465db1e4064ca82c7a5b9cfda0ff580520e967feefc964a169689879d83e30"
+    },
+    {
+      "path": "assets/r2935/leviathan/atk_down6.webp",
+      "bytes": 103600,
+      "sha256": "8bf00fd9dc5cf20c2aa2389ecf8048318dae0888234f791fa640194706d7ae3c"
+    },
+    {
+      "path": "assets/r2935/leviathan/atk_side6.webp",
+      "bytes": 102868,
+      "sha256": "fb532e4493cba05ae97f2377e91b7442873c08c7da0b56b3cd98e73520c5b159"
+    },
+    {
+      "path": "assets/r2935/leviathan/atk_up6.webp",
+      "bytes": 104036,
+      "sha256": "f81279c5fc92709ec5bf80b9d82abef73306bbcb3783ea26b795b675c4453024"
+    },
+    {
+      "path": "assets/r2935/leviathan/attack-672.webp",
+      "bytes": 15576,
+      "sha256": "73d479d68e5af033c3ef6533c8ac4c46781ff6f0f6f3cf79088469f76833f6bc"
+    },
+    {
+      "path": "assets/r2935/leviathan/death_side6.webp",
+      "bytes": 86942,
+      "sha256": "4a4df18d1b6fb9431ba45d5bdafcc0024c0133dfce3950f9ab33640f3219407b"
+    },
+    {
+      "path": "assets/r2935/leviathan/float8-502.webp",
+      "bytes": 45076,
+      "sha256": "b60f435b6da9f672eb8bda51e14e70bfc96fe2dd5bc7990021a3784a7a6ef24e"
+    },
+    {
+      "path": "assets/r2935/leviathan/hit4-672.webp",
+      "bytes": 46806,
+      "sha256": "d63f23a13f1fc5042387dc2758831f0d642ea0298bc58e7c272441ceaa8a33b4"
+    },
+    {
+      "path": "assets/r2935/leviathan/hit_side3.webp",
+      "bytes": 49628,
+      "sha256": "ab51816c72ccaa97711c0930cfb4f673b42288649e48fd2fa9eefc02cec6fab4"
+    },
+    {
+      "path": "assets/r2935/leviathan/idle6-672.webp",
+      "bytes": 75442,
+      "sha256": "2f81353eac7cd02bef60642e976438ce31d43b4859374a86a6404e0d21f08762"
+    },
+    {
+      "path": "assets/r2935/leviathan/idle_side6.webp",
+      "bytes": 92028,
+      "sha256": "0ab2d37485665ecca9254ea97c26f32911df54b1462ca0b59451699d9bbb10ba"
+    },
+    {
+      "path": "assets/r2935/leviathan/phase0-672.webp",
+      "bytes": 12436,
+      "sha256": "2f2096d9cdbd372018a0bf586c41fd9836d82b988a091a30af5e5fe4be44df42"
+    },
+    {
+      "path": "assets/r2935/leviathan/walk_down4.webp",
+      "bytes": 60568,
+      "sha256": "5f817f7ef9a600481433f06159e00da74b9d9dd380f31e5619eea0490449a013"
+    },
+    {
+      "path": "assets/r2935/leviathan/walk_side6.webp",
+      "bytes": 96126,
+      "sha256": "2febb29b2713dba0c9c9e66ab25da257d67c8be65ce692b09b8b87b99c1f9771"
+    },
+    {
+      "path": "assets/r2935/leviathan/walk_up4.webp",
+      "bytes": 57200,
+      "sha256": "6b94988f90a3482eb998238a73bd43cb6fc6581c909761cc93a1fece3ce8040c"
     },
     {
       "path": "assets/r2935/sloth-man/atk_down6.webp",
@@ -96864,8 +96934,8 @@
     },
     {
       "path": "boss3d-kinds-b.js",
-      "bytes": 7858,
-      "sha256": "4e965020a6b7bcf14518a569057c72ca562833d5f340ad20edee8a24933800c5"
+      "bytes": 7875,
+      "sha256": "b33b546914225717ac222259ea56809db9813ba29421c656a2ae21dc9da3d956"
     },
     {
       "path": "boss3d-kinds-c.js",
@@ -97999,8 +98069,8 @@
     },
     {
       "path": "era-cast-r2935.js",
-      "bytes": 3781,
-      "sha256": "303686ea979c6576f4dc6eab5f51786a91ee7ac750f6c38e14942cbd32744b5a"
+      "bytes": 5319,
+      "sha256": "141a9074a1dbdf820963afe7b11c3ddfa124f0635bf54ec8b1b5c36dfda7ab17"
     },
     {
       "path": "era-r191.js",
@@ -98854,8 +98924,8 @@
     },
     {
       "path": "lineart-scenes-r882.js",
-      "bytes": 80439,
-      "sha256": "a8d8da38f05a667d1267e75004de99291d951ab60042de31e04c26c8a7bc2c1b"
+      "bytes": 81266,
+      "sha256": "837c3d296989695b2a46d7da23206680afbdd01cd3a2aca6035ba8ecf240046c"
     },
     {
       "path": "lineart-scenes-r883.js",
@@ -101148,8 +101218,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 20229,
-  "totalBytes": 2835990146,
+  "fileCount": 20243,
+  "totalBytes": 2836942548,
   "webHTMLSha256": "e884b2395671aed4830ab0f396dd4dce89b4554987df1113669c27e5534435fb",
   "largest": [
     {

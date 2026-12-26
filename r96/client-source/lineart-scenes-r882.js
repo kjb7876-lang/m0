@@ -18,6 +18,8 @@ const HAIRL=(c,hair,hat,line)=>{hair.setAttribute('d',`M${P(c,3.6,-1.6)}Q${P(c,4
 const TOQUE=(c,hair,hat,line)=>{hair.setAttribute('d','');hat.setAttribute('d',`M${P(c,-4,-3.6)}L${P(c,-4.6,-10)}Q${P(c,-7,-15)} ${P(c,-2.4,-14.6)}Q${P(c,0,-17.6)} ${P(c,2.6,-14.6)}Q${P(c,7,-15)} ${P(c,4.6,-10)}L${P(c,4,-3.6)}Z`);line.setAttribute('d',`M${P(c,-4.3,-6)}L${P(c,4.3,-6)}`);};
 // 헝클어진 짧은 머리(R2935)
 const MESSY=(c,hair,hat,line)=>{hair.setAttribute('d',`M${P(c,-3.9,3)}Q${P(c,-6.4,-.4)} ${P(c,-5.4,-3.4)}Q${P(c,-6,-5)} ${P(c,-4.6,-5.6)}Q${P(c,-3,-7.8)} ${P(c,-.2,-7)}Q${P(c,2,-7.8)} ${P(c,3.4,-6)}Q${P(c,5.4,-5.4)} ${P(c,4.9,-2.8)}Q${P(c,5.3,-1.4)} ${P(c,4.5,-.4)}L${P(c,3.3,-2)}L${P(c,2.5,-.4)}L${P(c,.9,-2.2)}L${P(c,-.5,-.6)}L${P(c,-1.9,-1.8)}Q${P(c,-2.4,1.2)} ${P(c,-3.9,3)}Z`);hat.setAttribute('d','');line.setAttribute('d','');};
+// 올려 묶은 머리(R2937)
+const BUN=(c,hair,hat,line)=>{hair.setAttribute('d',`M${P(c,4.1,-1.9)}Q${P(c,4.6,-5.8)} ${P(c,.2,-6)}Q${P(c,-4.9,-5.9)} ${P(c,-5,-.6)}Q${P(c,-4.9,2.2)} ${P(c,-3.4,3.9)}Q${P(c,-2.7,1.4)} ${P(c,-2,-.6)}Q${P(c,.4,-3.3)} ${P(c,4.1,-1.9)}ZM${P(c,-2.6,-5.2)}Q${P(c,-6.2,-4.9)} ${P(c,-5.9,-7.7)}Q${P(c,-5.3,-10.3)} ${P(c,-2.7,-9.7)}Q${P(c,-.4,-8.9)} ${P(c,-1,-6.6)}Q${P(c,-1.5,-5.3)} ${P(c,-2.6,-5.2)}Z`);hat.setAttribute('d','');line.setAttribute('d',`M${P(c,2.6,-1.8)}L${P(c,3,1.4)}`);};
 // 쓰레기봉투
 const bag=(p,x,y,s,R)=>{const g=grp(p);dark(g,smoothD([[x-12*s,y],[x-14*s,y-9*s],[x-7*s,y-18*s],[x-2*s,y-20*s]])+`L${f(x-4*s)} ${f(y-26*s)}L${f(x+4*s)} ${f(y-25*s)}L${f(x+2*s)} ${f(y-20*s)}`+smoothD([[x+2*s,y-20*s],[x+8*s,y-17*s],[x+14*s,y-9*s],[x+12*s,y]]).replace('M','L')+'Z','#0b0b09',.9);
  ink(g,`M${f(x-6*s)} ${f(y-13*s)}q${f(3*s)} ${f(-4*s)} ${f(7*s)} ${f(-3*s)}M${f(x+3*s)} ${f(y-8*s)}q${f(3*s)} ${f(2*s)} ${f(4*s)} ${f(5*s)}`,.4,{opacity:.6});return g;};
@@ -120,7 +122,7 @@ A.add({zone:'ep1b02',paper:'#191a15',ink:'#dcd8c6',sky:[[0,'#0d0e0b'],[0.5,'#1d1
 // ───────── ep1b03 금이 간 안경 ─────────
 A.add({zone:'ep1b03',paper:'#17171d',ink:'#dcdbe6',sky:[[0,'#0c0c12'],[0.5,'#1c1c26'],[1,'#111117']],line:'rgba(200,190,235,.42)',D:17,
  subs:[[1.0,5.2,'사진 속 여자의 얼굴에는 칼자국과 볼펜 자국이 어지럽게 겹쳐 있었다.'],[6.2,9.6,'누나의 몽세에 들어가자 유리 조각과 서늘한 칼날이 앞에서 쏟아지고 있었다.'],[10.2,13.2,'그것들을 피해 잠시 물러나자 금 간 안경을 쓴 누나가 나타나고 있었다.'],[13.8,16.4,'그녀의 목에는 시꺼먼 뱀이 감겨 있었다.']],
- build(k){const R=seeded(1203),GR=298,S=1.1,SC=1.45,SX=474,SIS={robe:'dress',robeFill:'#3a3a4a',hat:HAIRL,seed:9,restN:2,restF:-2};
+ build(k){const R=seeded(1203),GR=298,S=1.1,SC=1.45,SX=474,/* R2937: 정본의 누나(올려 묶은 머리, 검은 정장). 2D·3D 와 같은 사람 */SIS={robe:'uniform',robeFill:'#15151b',legs:'#15151b',sleeve:'#15151b',legW:5.6,hem:83,hat:BUN,seed:9,restN:2,restF:-2};
   const cam=k.track([[0,250,214,1.5],[2.4,330,190,1.7],[5.4,410,142,3.7],[5.7,300,200,1.12,'cut'],[9.6,300,200,1.22],[10.3,430,176,2.3],[13.4,462,158,3.5],[17,468,154,4.0]]),dip=dipper(k,[5.7]);
   const A1=grp(k.root),B1=grp(k.root),B2=grp(k.glow),BF=grp(k.front);
   // A: 먼지 없는 집, 벽의 사진
@@ -139,6 +141,7 @@ A.add({zone:'ep1b03',paper:'#17171d',ink:'#dcdbe6',sky:[[0,'#0c0c12'],[0.5,'#1c1
   ink(B1,`M-80 ${GR+3}L720 ${GR+3}`,1);scratches(B1,22,R,GR+10,356);k.glowAt(SX,170,150,'#5a4a7a',B2);
   const sis=actor(B1,SIS,SX,GR,-1,SC,STAND),hero=actor(B1,EXO,196,GR,1,S,STAND);
   const SN=grp(B1),FLS='#050507',coil=[0,1].map(()=>dark(SN,'',FLS,.7)),neck=dark(SN,'',FLS,.7),shead=dark(SN,'',FLS,.7),seye=el('circle',{r:.7,fill:'#e04a3a'},SN),tongue=el('path',{d:'',fill:'none',stroke:'#e04a3a','stroke-width':.5,'stroke-linecap':'round'},SN),scl=ink(SN,'',.3,{opacity:.6});
+  coil.forEach(n=>SN.appendChild(n));/* 목을 감은 고리가 뱀의 뿌리를 덮는다 */
   const GL=grp(B1),lens=[0,1].map(()=>el('circle',{r:3.4,fill:'rgba(200,220,240,.14)',stroke:INK,'stroke-width':.7},GL)),bridge=ink(GL,'',.6),crack=el('path',{d:'',fill:'none',stroke:'#ffffff','stroke-width':.55,'stroke-linecap':'round','stroke-linejoin':'round'},GL),glint=ink(GL,'',.5,{opacity:.8});
   const shards=[];for(let i=0;i<34;i++){const bladeQ=i%4===0,s=R(4,11),d=bladeQ?'M-16 0L0 -2.4L18 0L0 2.4Z':`M${f(-s)} ${f(R(-s,s)*.5)}L${f(R(-2,3))} ${f(-s*R(.5,1))}L${f(s)} ${f(R(-2,4))}L${f(R(-3,2))} ${f(s*R(.4,.9))}Z`;
    shards.push({n:el('path',{d,fill:bladeQ?'#eef2f6':'#bcd6e6','fill-opacity':bladeQ?.95:.5,stroke:INK,'stroke-width':.5,'stroke-linejoin':'round'},i%3?B1:BF),y:R(70,292),sp:R(150,260),ph:R(0,1),rs:bladeQ?0:R(-260,260),a0:bladeQ?R(170,190):R(0,360),bladeQ});}
@@ -150,9 +153,9 @@ A.add({zone:'ep1b03',paper:'#17171d',ink:'#dcdbe6',sky:[[0,'#0c0c12'],[0.5,'#1c1
     shards.forEach(q=>{const x=660-((t*q.sp+q.ph*760)%760),hit=clamp((x-230)/60,0,1);q.n.setAttribute('transform',`translate(${f(x)} ${f(q.y+Math.sin(t*2+q.ph*9)*4)}) rotate(${f(q.a0+t*q.rs)})`);op(q.n,(q.bladeQ?1:.9)*hit*thin*(x<SX-40||q.y<GR-150||q.n.parentNode===BF?1:.0));});
     const hc=sis.at(sis.st.head[0],sis.st.head[1]),u=SC,sw=Math.sin(t*1.7)*2.2,tight=es(t,13.8,15.4);
     coil.forEach((n,i)=>n.setAttribute('d',ell(hc[0]+2+i*.8,hc[1]+(8.2+i*3.4-tight*.6*i)*u*.92,(5.6-i*.3-tight*.5)*u,(1.9)*u)));
-    const N=[[hc[0]+7*u,hc[1]+9*u],[hc[0]+11*u,hc[1]+1*u],[hc[0]+9.5*u,hc[1]-8*u],[hc[0]+3*u+sw,hc[1]-12.5*u],[hc[0]-5*u+sw*1.4,hc[1]-11*u]];neck.setAttribute('d',band(N,3.6*u,2.6*u));
-    const hp=N[4];shead.setAttribute('d',`M${P(hp,2,-2.6)}L${P(hp,-7,-1.6)}L${P(hp,-10,1)}L${P(hp,-6,2.8)}L${P(hp,2,2.6)}Z`);setA(seye,{cx:hp[0]-5,cy:hp[1]-.2});
-    tongue.setAttribute('d',Math.sin(t*6)>.2?`M${P(hp,-10,1)}l-5 1l-2.4 -1.6M${P(hp,-15,2)}l-2.4 1.6`:'');scl.setAttribute('d',N.slice(1,4).map(p=>`M${P(p,-2,0)}l4 1`).join(''));
+    const N=[[hc[0]+1.5*u,hc[1]+11*u],[hc[0]+8.6*u,hc[1]+8.4*u],[hc[0]+11.4*u,hc[1]+1*u],[hc[0]+9.5*u,hc[1]-8*u],[hc[0]+3*u+sw,hc[1]-12.5*u],[hc[0]-5*u+sw*1.4,hc[1]-11*u]];neck.setAttribute('d',band(N,3.6*u,2.6*u));
+    const hp=N[5];shead.setAttribute('d',`M${P(hp,2.4,-3.2)}Q${P(hp,-3.4,-5.4)} ${P(hp,-10.2,-.8)}Q${P(hp,-11.4,.7)} ${P(hp,-9.6,1.6)}Q${P(hp,-3.4,4.2)} ${P(hp,2.4,3.2)}Z`);setA(seye,{cx:hp[0]-5,cy:hp[1]-.2});
+    tongue.setAttribute('d',Math.sin(t*6)>.2?`M${P(hp,-10,1)}l-5 1l-2.4 -1.6M${P(hp,-15,2)}l-2.4 1.6`:'');scl.setAttribute('d',N.slice(2,5).map(p=>`M${P(p,-2,0)}l4 1`).join(''));
     const e0=[hc[0]-3.9*u,hc[1]-.4*u],e1=[hc[0]+1.5*u,hc[1]-.6*u];setA(lens[0],{cx:e0[0],cy:e0[1],r:2.5*u});setA(lens[1],{cx:e1[0],cy:e1[1],r:2.3*u});
     bridge.setAttribute('d',`M${f(e0[0]+2.5*u)} ${f(e0[1])}L${f(e1[0]-2.3*u)} ${f(e1[1])}M${f(e1[0]+2.3*u)} ${f(e1[1])}L${f(hc[0]+4.6*u)} ${f(hc[1]-1.4*u)}`);
     crack.setAttribute('d',`M${P(e0,-3,-2.6)}l2 1.7l-.9 1.5l2.4 1.3l-.5 1.7l2 1.6M${P(e0,-1,.6)}l-2.4 1.6M${P(e0,1.5,1.9)}l2 -.9M${P(e0,-1.9,-.9)}l2.6 -1.9M${P(e1,-2,1.2)}l1.6 -1.4l.4 1.4l1.8 -1.2`);glint.setAttribute('d',`M${P(e1,-1.6,-1.6)}l1.4 -1`);
