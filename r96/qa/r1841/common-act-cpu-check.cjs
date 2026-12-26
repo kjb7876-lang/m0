@@ -5,12 +5,12 @@
 const {stage}=require('../r1590/stage.cjs');
 let n=0,fail=0;const ok=(c,m,x)=>{n++;if(!c)fail++;console.log((c?'ok  ':'FAIL')+' '+m+(x===undefined?'':' '+JSON.stringify(x)));};
 const ON={'storyworld.r1396.mob3d':'on'},dt=1/60,near=(a,b,e=.03)=>Math.abs(a-b)<=e;
-/* 루시퍼와 타락천사 기사는 R1847·R1848 에서 제 큰 동작을 받았다(qa/r1843) → 아직 공통 몸짓을 쓰는 웃는 가면(카드)과 순찰자(온몸 뼈대)로 잰다 */
-const SET={lucifer:{name:'루시퍼 · 가면 벗은 초천사',zone:'ep1a11'},smilingmask:{name:'초천사의 웃는 가면',zone:'ep1a11'},patroller:{name:'순찰자',zone:'ep1a09',room:{samongR103:{zone:'sz115-S02-8'}}},rootkeeper:{name:'뿌리의 문지기',zone:'dist00'},gateframe:{name:'기억의 문 수호 프레임',zone:'u203'},memcensor:{name:'기계화 제12단계 기억 검열기',zone:'u204'}};
-const start=async kid=>{const q=SET[kid],S=await stage({kid,room:{id:q.zone,layer:'STORY',enemies:[],...q.room},storage:ON}),e=S.boss({name:q.name});S.W.player.x=3;S.W.player.y=1;await S.ready(e);S.run=(m,f)=>{for(let i=0;i<m;i++){S.draw(dt,e);if(f&&f(i)===false)return i;}return m;};S.run(40);return [S,e,S.live()];};
+/* 루시퍼·타락천사 기사는 R1847·R1848, 웃는 가면은 R2597 에서 제 큰 동작을 받았다(qa/r1843) → 아직 공통 몸짓을 쓰는 네트워크 합창체(카드)와 순찰자(온몸 뼈대)로 잰다 */
+const SET={lucifer:{name:'루시퍼 · 가면 벗은 초천사',zone:'ep1a11'},netchoir:{name:'네트워크 합창체',zone:'cult02'},patroller:{name:'순찰자',zone:'ep1a09',room:{samongR103:{zone:'sz115-S02-8'}}},rootkeeper:{name:'뿌리의 문지기',zone:'dist00'},gateframe:{name:'기억의 문 수호 프레임',zone:'u203'},memcensor:{name:'기계화 제12단계 기억 검열기',zone:'u204'}};
+const start=async (kid,q=SET[kid])=>{const S=await stage({kid,room:{id:q.zone,layer:'STORY',enemies:[],...q.room},storage:ON}),e=S.boss({name:q.name});S.W.player.x=3;S.W.player.y=1;await S.ready(e);S.run=(m,f)=>{for(let i=0;i<m;i++){S.draw(dt,e);if(f&&f(i)===false)return i;}return m;};S.run(40);return [S,e,S.live()];};
 const swing=(S,e,W=.8)=>{e.attack={angle:Math.atan2(S.W.player.y-e.y,S.W.player.x-e.x),elapsed:0,windup:W,duration:W+.9,castWindup150:W};};
 (async()=>{
- for(const kid of ['smilingmask','patroller']){const [S,e,L]=await start(kid),B=S.api,A=L.A,C=A.clips;
+ for(const kid of ['netchoir','patroller']){const [S,e,L]=await start(kid),B=S.api,A=L.A,C=A.clips;
   if(typeof B.rage!=='function'||!B.act(e,'kneel',{hold:1})){ok(false,kid+': 공통 몸짓이 있음');continue;}S.run(260);
   // ① 무릎 꿇기: 쓰러짐의 앞부분만 쓰고, 버틴 만큼 머물고, 다시 선다
   {const r=B.act(e,'kneel',{hold:2}),t0=S.W.time;ok(r&&r.marks.down>.4&&r.marks.up>r.marks.down&&near(r.marks.up-r.marks.down,2),kid+': 무릎 꿇기의 때',r);
@@ -41,6 +41,11 @@ const swing=(S,e,W=.8)=>{e.attack={angle:Math.atan2(S.W.player.y-e.y,S.W.player.
  // ⑩ 내리치는 시전을 가진 보스는 치켜든 자세에서 포효한다(내리친 뒤의 웅크린 자세가 아니라)
  for(const [kid,up] of [['gateframe',true],['memcensor',true],['lucifer',false]]){const [S,e,L]=await start(kid),A=L.A,m=A.clips.cast.m,r=S.api.act(e,'roar'),t0=S.W.time;let top=0,mid=null,p=null,jump=0;S.run(300,()=>{if(!L.big)return false;const el=S.W.time-t0;top=Math.max(top,A.t);if(mid===null&&el>r.marks.roar+.3)mid=A.t;if(p!=null&&Math.abs(A.t-p)>.2)jump++;p=A.t;});
   ok(up?top<=m.snap+.001&&near(mid,m.snap,.08):top>m.hit&&near(mid,m.hit,.12),kid+(up?': 치켜든 자세로 포효':': 터진 자세로 포효'),[top,mid,m.snap,m.hit]);ok(!jump,kid+': 포효가 건너뛰지 않음',jump);S.run(30);ok(!L.big&&S.finite(),kid+': 포효가 끝남');}
+ /* ⑬ 심사 지적(R2598): 순찰자는 한 발로 매달린 듯 치켜들지 않고 선 채로 고개만 천천히 들고, 역전 관리자는 가슴을 덜 젖혀 머리가 어깨판에 숨지 않고, 장부감시자는 뒤로 눕기 전에 멈춘다. 다른 보스는 그대로 */
+ {const Q={patroller:SET.patroller,reversal:{name:'제14단계 역전 관리자',zone:'u205'},ledgerWatcher:{name:'금고 장부감시자',zone:'ep1b06'},netchoir:SET.netchoir,gateframe:SET.gateframe},R={};for(const kid in Q){const [S,,L]=await start(kid,Q[kid]);R[kid]=[S.W.BOSS_SYN_R1841.make,L.A.clips];}
+  const scan=(kid,name)=>{const [make,C]=R[kid],q=make(kid,C,name,name==='kneel'?1.4:undefined),o={clips:new Set,chest:0,head:0,lean:0,top:0,dur:q.dur,hit:q.hit,marks:q.marks};let p=null,j=0;for(let el=0;el<=q.dur;el+=dt){const a=q.at(el);o.clips.add(a.c);for(const k of ['chest','head','lean'])o[k]=Math.min(o[k],a[k]);if(name==='kneel')o.top=Math.max(o.top,a.t);if(p)j=Math.max(j,Math.abs(a.head-p.head),Math.abs(a.chest-p.chest));p=a;}o.jump=j;o.clips=[...o.clips];return o;};
+  for(const nm of ['roar','form2']){const a=scan('patroller',nm),b=scan('reversal',nm),c=scan('gateframe',nm),d=scan('netchoir',nm);ok(a.clips.join()==='idle'&&a.head<-6&&a.head>-15&&a.lean>-4&&a.jump<4,'순찰자 '+nm+': 선 채로 고개를 든다',a);ok(b.chest>-8.5&&b.chest<-3&&b.head<-10,'역전 관리자 '+nm+': 가슴을 절반만 젖힘',b);ok(c.chest<-11&&c.clips.join()==='cast'&&d.chest<-11&&d.clips.join()==='cast','다른 보스 '+nm+': 그대로',[c.chest,d.chest]);ok(near(a.hit,d.hit+.04,1e-6)||near(a.hit,d.hit,1e-6),'순찰자 '+nm+': 터지는 때는 그대로',[a.hit,d.hit]);}
+  const k=scan('ledgerWatcher','kneel'),g=scan('gateframe','kneel');ok(k.top>.25&&k.top<.5,'장부감시자: 눕기 전에 멈춤',k.top);ok(near(k.marks.down,g.marks.down,1e-9)&&near(k.dur,g.dur,1e-9),'장부감시자: 무릎의 때는 그대로',[k.marks,g.marks]);}
  // ⑪ 처음 마주친 인사(0): 모습도 화남도 그대로 두고 포효만. 싸움 쪽이 등장을 부르면 기다리던 인사는 버린다
  {const [S,e,L]=await start('rootkeeper'),B=S.api;ok(B.rage(e,0)===true,'인사: 받아 줌');S.run(4);ok(L.big&&!/^form/.test(L.big.clip)&&!B.form(e)&&!L.rg,'인사: 변신하지 않음',[L.big?.clip,B.form(e),L.rg]);S.run(300);e.attack={elapsed:0};B.rage(e,0);e.attack=null;const r=B.act(e,'intro');ok(r&&!L.rage,'인사: 등장이 대신함',L.rage);}
  // ⑫ 싸움의 전환(boss-stage-r1641)이 화남을 부른다: 보스마다 전환마다 한 번, 혼자일 때만 쉼, 3D 가 없거나 고장 나도 싸움은 그대로

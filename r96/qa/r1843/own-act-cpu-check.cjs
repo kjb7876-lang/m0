@@ -10,7 +10,15 @@ const SET={balrog:{name:'발록 · 지옥의 문지기',zone:'dist06',melee:['at
  swamplord:{name:'늪의 뿔악마 군주',zone:'dist02',melee:['atk1','atk2']},
  bloodhunter:{name:'핏빛 수호로 추격자',zone:'dist03',melee:['atk1','atk2']},
  lucifer:{name:'루시퍼 · 가면 벗은 초천사',zone:'ep1a11',melee:['atk1','atk2']},
- fallenKnight:{name:'타락천사 기사',zone:'last301',melee:['atk1','atk2']}};
+ fallenKnight:{name:'타락천사 기사',zone:'last301',melee:['atk1','atk2']},
+ fallencomrade:{name:'첫 동료의 악마잔영',zone:'dist04',melee:['atk1','atk2']},
+ messenger:{name:'숨이 끊긴 전령의 그림자',zone:'dist05',melee:['atk1','atk2']},
+ blackpillar:{name:'소환진 검은기둥',zone:'dist06',melee:['atk1','atk2'],hot:true},
+ stabilizer:{name:'백의 안정화 감독',zone:'ep1a08',melee:['atk1','atk2']},
+ deepsurgeon:{name:'병원 심부의 집도의',zone:'ep1a08',melee:['atk1','atk2']},
+ syringewraith:{name:'중독을 부르는 주사기 환영체',zone:'ep1a09',melee:['atk1','atk2']},
+ ruincore:{name:'오만의 폐허핵',zone:'ep1a10',melee:['atk1','atk2']},
+ smilingmask:{name:'초천사의 웃는 가면',zone:'ep1a11',melee:['atk1','atk2']}};
 const ONLY=(process.env.ONLY||'').split(',').filter(Boolean);
 const start=async(kid,q=SET[kid],o={})=>{const S=await stage({kid,room:{id:q.zone,layer:'STORY',enemies:[]},storage:ON,...o}),e=S.boss({name:q.name});S.W.player.x=e.x+2;S.W.player.y=e.y;await S.ready(e);S.run=(m,f)=>{for(let i=0;i<m;i++){S.draw(dt,e);if(f&&f(i)===false)return i;}return m;};S.run(40);return [S,e,S.live()];};
 const pose=L=>Object.fromEntries(Object.entries(L.A.bones).filter(([k])=>k!=='gnd'&&!(L.sim??=new Set((L.X.chains||[]).flatMap(c=>c.b))).has(k)/* 튀는 진흙과, 게임이 그때그때 흔드는 천·장식은 몸의 자세가 아니다 */).map(([k,b])=>[k,b.quaternion.toArray()]));
@@ -29,7 +37,7 @@ const gap=(a,b)=>{let m=0;for(const k in a){const d=Math.abs(a[k].reduce((s,v,i)
    ok(near(S.W.time-t0,C[name].dur-.05,.12),kid+'.'+name+': 끝까지 감',[S.W.time-t0,C[name].dur]);ok((card||turn<.2)&&!flip,kid+'.'+name+': 도중에 돌아서거나 짝이 바뀌지 않음',[turn,flip]);ok(jump<75,kid+'.'+name+': 한 장면에 튀지 않음(도)',+jump.toFixed(1));ok(shake>.008&&shake<.05&&late<1e-9,kid+'.'+name+': 울림은 구르고 박는 순간에만',[shake,late]);if(Q.hot)ok(hot>1.7,kid+'.'+name+': 불이 달아오름',hot);S.run(30);ok(!L.big&&/idle|turn/.test(L.pose),kid+'.'+name+': 다시 섬',L.pose);}
   if(Q.hot){S.run(240);ok(L.hot>1.05&&L.hot<1.4,kid+': 화난 뒤에는 늘 조금 더 뜨거움',L.hot);}
   // ③ 기믹을 풀면 제 무릎 꿇기: 빈틈만큼 버티고, 되풀이 이음매가 없고, 불이 사그라든다
-  {const t=S.W.time;e.r1640Open=t+4;S.run(3);ok(L.big?.clip==='kneel'&&!L.big.syn,kid+': 제 무릎 꿇기',L.pose);let jump=0,p=null,low=9,cold=9;S.run(230,()=>{const q=pose(L);if(p&&!swap(A,A.cur.m))jump=Math.max(jump,gap(p,q));p=q;if(S.W.time-t>1.2&&S.W.time-t<3.6){low=Math.min(low,A.bones.hips.position.y);cold=Math.min(cold,L.hot||0);}});ok(jump<40,kid+': 버티는 동안 튀지 않음(도)',+jump.toFixed(1));if(Q.hot)ok(cold<.85,kid+': 무릎 꿇은 동안 불이 사그라듦',cold);S.run(120);ok(!L.big,kid+': 빈틈이 끝나면 일어섬',L.pose);e.r1640Open=0;S.run(30);}
+  {const t=S.W.time;e.r1640Open=t+4;S.run(3);ok(L.big?.clip==='kneel'&&!L.big.syn,kid+': 제 무릎 꿇기',L.pose);let jump=0,p=null,low=9,cold=9;S.run(230,()=>{const q=pose(L);if(p&&!swap(A,A.cur.m))jump=Math.max(jump,gap(p,q));p=q;if(S.W.time-t>1.2&&S.W.time-t<3.6){low=Math.min(low,(A.bones.hips||A.bones.sp3).position.y);cold=Math.min(cold,L.hot||0);}});ok(jump<40,kid+': 버티는 동안 튀지 않음(도)',+jump.toFixed(1));if(Q.hot)ok(cold<.85,kid+': 무릎 꿇은 동안 불이 사그라듦',cold);S.run(120);ok(!L.big,kid+': 빈틈이 끝나면 일어섬',L.pose);e.r1640Open=0;S.run(30);}
   // ④ 공격: 차례로 돌려 쓰고, 셋째 공격은 두 발이 떴다가 닿는 순간 땅을 딛는다
   {const seen=new Set();let bad=[];const foot=()=>{if(!Q.hop)return 0;L.g.updateMatrixWorld(true);return Math.min(...['footL','footR'].map(b=>(A.bones[b].matrixWorld.elements[13]-L.h)/L.scale));},rest0=foot();P.x=e.x+1.3;P.y=e.y-1.3;S.run(90);for(let i=0;i<6;i++){const W=.8;e.attack={angle:Math.atan2(P.y-e.y,P.x-e.x),elapsed:0,windup:W,duration:W+.9,castWindup150:W};let hit=null,up=0,gnd=9;S.run(170,()=>{if(e.attack)e.attack.elapsed+=dt;const el=e.attack?.elapsed??9,c=L.act?.clip;if(c){seen.add(c);const y=foot();if(c===Q.hop){if(A.t>.55&&A.t<.75)up=Math.max(up,y);if(A.t>=.86&&A.t<.95)gnd=Math.min(gnd,y);}if(near(el,W,.009))hit=A.t-C[c].m.hit;}if(el>1.7){e.attack=null;}});if(hit===null||Math.abs(hit)>.02)bad.push(hit);if(up)ok(up-rest0>.4&&Math.abs(gnd-rest0)<.02,kid+': 날아올랐다가 닿는 순간 디딤(발목 높이 m: 선 자세, 뜬 때, 닿은 때)',[rest0,up,gnd]);}ok(Q.melee.every(k=>seen.has(k))&&seen.size===Q.melee.length,kid+': 공격을 모두 돌려 씀',[...seen]);ok(!bad.length,kid+': 닿는 때가 판정과 같음',bad);}
   // ⑤ 끊김: 큰 동작 중에 새 공격이 오면 접고 때린다. 죽으면 곧바로 쓰러진다
@@ -44,6 +52,6 @@ const gap=(a,b)=>{let m=0;for(const k in a){const d=Math.abs(a[k].reduce((s,v,i)
   // ⑥ 모션 줄이기: 울림 없음
   {const [S2,e2,L2]=await start(kid,Q);S2.W.settings=Object.assign(S2.W.settings||{},{reducedMotion:true});S2.api.act(e2,'form1');let j=0;S2.run(120,()=>{j=Math.max(j,Math.hypot(L2.jx,L2.jy));});ok(j===0,kid+': 모션 줄이기면 떨지 않음',j);}}
  // ⑦ 제 인사가 없는 보스는 예전처럼 공통 포효, 울림·불기운 값이 없거나 망가져도 0
- {const [S,e,L]=await start('smilingmask',{name:'초천사의 웃는 가면',zone:'ep1a11'});ok(!L.A.clips.greet,'웃는 가면: 제 인사가 아직 없음');S.api.rage(e,0);S.run(3);ok(L.big?.clip==='roar'&&!!L.big.syn,'웃는 가면: 공통 포효',L.big?.clip);const {quakeAt,heatAt}=S.api;ok(typeof quakeAt==='function'&&quakeAt({},1)===0&&quakeAt({quake:[]},1)===0&&quakeAt({quake:[[1,.03]]},.99)===0&&near(quakeAt({quake:[[1,.03]]},1),.03,1e-9)&&quakeAt({quake:[[1,.03]]},1.5)===0,'울림 값의 끝');ok(typeof heatAt==='function'&&heatAt({},1)===0&&heatAt({heat:[]},1)===0&&heatAt({heat:[[0,0],[1,1],[2,0]]},1)===1&&heatAt({heat:[[0,0],[1,1],[2,0]]},9)===0&&heatAt({heat:[[.5,.2]]},0)===.2,'불기운 값의 끝');}
+ {const [S,e,L]=await start('netchoir',{name:'네트워크 합창체',zone:'cult02'});ok(!L.A.clips.greet,'네트워크 합창체: 제 인사가 아직 없음');S.api.rage(e,0);S.run(3);ok(L.big?.clip==='roar'&&!!L.big.syn,'네트워크 합창체: 공통 포효',L.big?.clip);const {quakeAt,heatAt}=S.api;ok(typeof quakeAt==='function'&&quakeAt({},1)===0&&quakeAt({quake:[]},1)===0&&quakeAt({quake:[[1,.03]]},.99)===0&&near(quakeAt({quake:[[1,.03]]},1),.03,1e-9)&&quakeAt({quake:[[1,.03]]},1.5)===0,'울림 값의 끝');ok(typeof heatAt==='function'&&heatAt({},1)===0&&heatAt({heat:[]},1)===0&&heatAt({heat:[[0,0],[1,1],[2,0]]},1)===1&&heatAt({heat:[[0,0],[1,1],[2,0]]},9)===0&&heatAt({heat:[[.5,.2]]},0)===.2,'불기운 값의 끝');}
  console.log(`\nR1843 제 큰 동작: ${n-fail}/${n}${fail?' 실패 '+fail:' 모두 통과'}`);process.exit(fail?1:0);
 })().catch(e=>{console.log(String(e?.stack||e));process.exit(1);});
