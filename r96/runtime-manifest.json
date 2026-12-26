@@ -5838,6 +5838,36 @@
       "sha256": "bc09822421bd6e1b7aec941d56252fa48e07006ca4a3b5eaf33147725f0c8797"
     },
     {
+      "path": "assets/mob3d/r2786-dist03-violet-pursuer-angel.glb",
+      "bytes": 382604,
+      "sha256": "3d48e2730116906a4912f55b24386d636cbd7ab6fe588ce8a28db2aebe4f6851"
+    },
+    {
+      "path": "assets/mob3d/r2786-dist05-black-pillar-gargoyle.glb",
+      "bytes": 368688,
+      "sha256": "e59ce4d376a635b1947886847983cc6f7c36ccf817493529893d70baddced1ad"
+    },
+    {
+      "path": "assets/mob3d/r2786-ep1a08-corridor-scream.glb",
+      "bytes": 396156,
+      "sha256": "ad519f6493be591619fa425375cee2f1764b78216e7bab969d28e3d60e5f6f87"
+    },
+    {
+      "path": "assets/mob3d/r2786-ep1a08-disinfection-lamp-angel.glb",
+      "bytes": 409848,
+      "sha256": "e7c32b5af156096392033267abda0ae8f4542060fcaa9cde99146c87e477fac9"
+    },
+    {
+      "path": "assets/mob3d/r2786-ep1a08-quarantine-infected-medic.glb",
+      "bytes": 280408,
+      "sha256": "11cb370ca414b3e3bef55dd754fda6e11fe098bcdf89647234954a16d17f0a51"
+    },
+    {
+      "path": "assets/mob3d/r2786-ep1a09b-fallen-guard.glb",
+      "bytes": 424904,
+      "sha256": "273177bdf18b5db46e1edbc981770061a82e8b3b2306828c5599108e61f4c9d2"
+    },
+    {
       "path": "assets/murder/hotel_clerk.png",
       "bytes": 379123,
       "sha256": "e2d0f504bef1ddddbd61e9dcaf1c5b9705fd41eb2dd393e0ed23e61d096532fb"
@@ -99059,8 +99089,8 @@
     },
     {
       "path": "mob-3d-hf-r1410.js",
-      "bytes": 115880,
-      "sha256": "f332d65112ffbb4347a93e8b17561e6aeccbad0eb0dd2a409e83b2b67f34b2a7"
+      "bytes": 115991,
+      "sha256": "a4eab8654de9e841335b4a288ac9b43717b67d1d99451fd40498ea81ada599df"
     },
     {
       "path": "mob-3d-hq-r1339.js",
@@ -101188,8 +101218,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 20237,
-  "totalBytes": 2845554535,
+  "fileCount": 20243,
+  "totalBytes": 2847817254,
   "webHTMLSha256": "4f14bcc37401a6809c85847fbe46735153a3d77cffbadb6ac9feab90f4ce5e57",
   "largest": [
     {
