@@ -111,6 +111,10 @@ let tries=0;
 function gate(){const M=window.__STORYWORLD_HOSPITAL_MOTION_R53__;if(!M||typeof M.canPrepare!=='function'||M.__r2680)return !!M?.__r2680;if(!M.__r1672&&tries<110)return false;/* R1672 의 문지기가 선 뒤 그 바깥에 선다 */
  window.__STORYWORLD_HOSPITAL_MOTION_R53__=Object.freeze({...M,__r2680:true,canPrepare(e,kind,...a){try{if(chasing(e)===false||kind==='ranged'&&meleeOnly(e)){stats.denied++;return false;}}catch(x){fail(x);}return M.canPrepare.call(this,e,kind,...a);}});return true;}
 function arm(){try{if(gate())return;}catch(e){fail(e);}if(++tries<=114&&typeof setTimeout==='function')setTimeout(arm,250);}
+/* 조형물 적 대신 서는 일반 몹은 지역에 들어서거나 이어하기가 끝나는 순간 이미 서 있다: 첫 장면 뒤에 늦게 솟지 않게(world-combat 전수 검사가 잡음) */
+const settle=out=>{try{if(out!==false)window.__STORYWORLD_COMBAT_R170__?.settle?.();}catch(e){fail(e);}return out;};
+if(typeof enterRegion==='function'){const base=enterRegion;enterRegion=async function(...a){return settle(await base.apply(this,a));};}
+if(typeof restoreSave==='function'){const base=restoreSave;restoreSave=async function(...a){return settle(await base.apply(this,a));};}
 /* 자리와 걸음을 감싸는 다른 파일(R425·R1672)의 바깥에 서야 하므로 모두 실린 뒤에 감싼다 */
 if(typeof document==='undefined'||document.readyState==='complete')install();else addEventListener('load',()=>{try{install();}catch(e){fail(e);}},{once:true});
 function set(v){if(v&&typeof v==='object'){for(const k of Object.keys(prefs))if(typeof v[k]==='boolean')prefs[k]=v[k];}else prefs.on=v!==false;zoneT=-1;try{localStorage.setItem(KEY,JSON.stringify(prefs));}catch(_){}return{...prefs};}
