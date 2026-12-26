@@ -32,20 +32,59 @@ const SET={balrog:{name:'발록 · 지옥의 문지기',zone:'dist06',melee:['at
  mammonAdult:{name:'회장에게 고용된 총지배인 · 맘몬',zone:'ep1b06',melee:['atk1','atk2']},
  thornWarden:{name:'겨울숲 가시파수',zone:'ep1b06b',melee:['atk1','atk2']},
  mammonBoy:{name:'소년이 된 총지배인 · 맘몬',zone:'ep1b06b',melee:['atk1','atk2']},
+ wrongwaywitness:{name:'파란불 역주행 목격자',zone:'murder01',melee:['atk1','atk2']},
+ blueexecutor:{name:'파란불',zone:'murder03',melee:['atk1','atk2']},
  flameKnight:{name:'호텔 화염기사',zone:'ep1b07',melee:['atk1','atk2']},
  wrathEar:{name:'불을 지른 청소부 · 분노의 귀',zone:'ep1b07',melee:['atk1','atk2']},
  corpseBodyguard:{name:'흑마법사의 시체경호체',zone:'ep1b08',melee:['atk1','atk2']},
  hotelChairman:{name:'백색 정장의 호텔 그룹 회장',zone:'ep1b08',melee:['atk1','atk2']},
  computeCore:{name:'생체부트로더 연산핵',zone:'ep1b09',melee:['atk1','atk2']},
- cyborgChairman:{name:'사이보그 회장 · 생체 부트로더',zone:'ep1b09',melee:['atk1','atk2'],still:['g1','g2','g3','g4']}};
+ cyborgChairman:{name:'사이보그 회장 · 생체 부트로더',zone:'ep1b09',melee:['atk1','atk2'],still:['g1','g2','g3','g4']},
+ warmanager:{name:'제4단계 전쟁관리자',zone:'u201',melee:['atk1','atk2']},
+ mercy:{name:'제8단계 자비 교정관',zone:'u202',melee:['atk1','atk2']},
+ gateframe:{name:'기억의 문 수호 프레임',zone:'u203',melee:['atk1','atk2']},
+ controller:{name:'컨트롤러 · 기억의 문',zone:'u203',melee:['atk1','atk2']},
+ memcensor:{name:'기계화 제12단계 기억 검열기',zone:'u204',melee:['atk1','atk2']},
+ reversal:{name:'제14단계 역전 관리자',zone:'u205',melee:['atk1','atk2']},
+ core:{name:'제17단계 중앙이주 코어',zone:'u206',melee:['atk1','atk2']},
+ puppetmist:{name:'꼭두각시 실안개',zone:'last302',melee:['atk1','atk2']},
+ bulmyeongwi:{name:'불면귀',zone:'last303',melee:['atk1','atk2']},
+ goblinchief:{name:'고블린 추장',zone:'last305',melee:['atk1','atk2']},
+ firstcmd:{name:'최초명령 코어 오염체',zone:'kair01',melee:['atk1','atk2']},
+ arbelia:{name:'아르벨리아를 묶은 변조 명령',zone:'kair02',melee:['atk1','atk2']},
+ sirenmor:{name:'세이렌 모르',zone:'kair03',melee:['atk1','atk2']},
+ restharvest:{name:'휴식 수확관 · 과로의 수문장',zone:'kair04',melee:['atk1','atk2']},
+ gate49:{name:'상위수문장 49',zone:'kair04',melee:['atk1','atk2']},
+ gate50:{name:'상위수문장 50',zone:'kair04',melee:['atk1','atk2']},
+ gate51:{name:'상위수문장 51',zone:'kair05',melee:['atk1','atk2']},
+ gate52:{name:'상위수문장 52',zone:'kair06',melee:['atk1','atk2']},
+ gate53:{name:'상위수문장 53',zone:'kair07',melee:['atk1','atk2']},
+ gate54:{name:'상위수문장 54',zone:'kair07',melee:['atk1','atk2']},
+ upper55:{name:'상위수문장 55',zone:'kair08',melee:['atk1','atk2']},
+ upper56:{name:'상위수문장 56',zone:'kair09',melee:['atk1','atk2']},
+ upper57:{name:'상위수문장 57',zone:'kair09',melee:['atk1','atk2']},
+ upper58:{name:'상위수문장 58',zone:'kair10',melee:['atk1','atk2']},
+ upper59:{name:'상위수문장 59',zone:'kair02',melee:['atk1','atk2']},
+ upper60:{name:'상위수문장 60',zone:'kair02',melee:['atk1','atk2']},
+ gate01:{name:'대수문장 01',zone:'kair05',melee:['atk1','atk2']},
+ gate02:{name:'대수문장 02',zone:'kair06',melee:['atk1','atk2']},
+ gate04:{name:'대수문장 04',zone:'kair07',melee:['atk1','atk2']},
+ gate05:{name:'대수문장 05',zone:'kair08',melee:['atk1','atk2']},
+ gate06:{name:'대수문장 06',zone:'kair10',melee:['atk1','atk2']},
+ gravekeeper:{name:'망각 묘지기 · 삭제된 선택',zone:'kair09',melee:['atk1','atk2']},
+ rivalsuper:{name:'상대 초인',zone:'u201',dream:true/* 사몽 방 */,melee:['atk1','atk2']},
+ cultseal:{name:'교주의 인장',zone:'last302',dream:true,melee:['atk1','atk2']}};
 const ONLY=(process.env.ONLY||'').split(',').filter(Boolean);
-const start=async(kid,q=SET[kid],o={})=>{const S=await stage({kid,room:{id:q.zone,layer:'STORY',enemies:[]},storage:ON,...o}),e=S.boss({name:q.name});S.W.player.x=e.x+2;S.W.player.y=e.y;await S.ready(e);S.run=(m,f)=>{for(let i=0;i<m;i++){S.draw(dt,e);if(f&&f(i)===false)return i;}return m;};S.run(40);return [S,e,S.live()];};
+const start=async(kid,q=SET[kid],o={})=>{const S=await stage({kid,room:{id:q.zone,layer:'STORY',enemies:[],...(q.dream?{samongR103:{}}:{})},storage:ON,...o}),e=S.boss({name:q.name});S.W.player.x=e.x+2;S.W.player.y=e.y;await S.ready(e);S.run=(m,f)=>{for(let i=0;i<m;i++){S.draw(dt,e);if(f&&f(i)===false)return i;}return m;};S.run(40);return [S,e,S.live()];};
 const pose=L=>Object.fromEntries(Object.entries(L.A.bones).filter(([k])=>k!=='gnd'&&!(L.sim??=new Set((L.X.chains||[]).flatMap(c=>c.b))).has(k)/* 튀는 진흙과, 게임이 그때그때 흔드는 천·장식은 몸의 자세가 아니다 */).map(([k,b])=>[k,b.quaternion.toArray()]));
 /** 그림 묶음이 바뀌는 때(카드 인형)를 막 지났나 */
 const swap=(A,m)=>(m.vis||[]).some(([t])=>t>0&&A.t>=t-1e-6&&A.t<t+dt*1.6);
 const gap=(a,b)=>{let m=0;for(const k in a){const d=Math.abs(a[k].reduce((s,v,i)=>s+v*b[k][i],0));m=Math.max(m,2*Math.acos(Math.min(1,d))*180/Math.PI);}return m;};
 (async()=>{
  for(const kid in SET){if(ONLY.length&&!ONLY.includes(kid))continue;const Q=SET[kid],[S,e,L]=await start(kid),B=S.api,A=L.A,C=A.clips,P=S.W.player;
+  // 사슬·천·장식까지 한 뼈라도 숫자가 아닌 값이 되면 그 뒤로 몸 전체가 화면에서 사라진다(최초명령 코어가 첫 포효 뒤 사라지던 일). 이 보스의 모든 동작이 끝날 때까지 장면마다 본다
+  let broke=null;{const run9=S.run;S.run=(k,f)=>run9(k,()=>{const r=f?.();if(!broke){const b=Object.entries(A.bones).filter(([,q])=>![...q.position.toArray(),...q.quaternion.toArray(),...q.scale.toArray()].every(Number.isFinite)).map(([k])=>k);if(b.length)broke=[A.cur?.name,+A.t.toFixed(2),b.length,...b.slice(0,3)];}return r;});}
+  {const bad=[];for(const k in C)for(const [i,K] of Object.entries(C[k].m.bend||{})){const w=L.X.chains[i].b.length+1;for(const r of K)if(r.length<w||!r.every(Number.isFinite))bad.push([k,+i,r[0],r.length,w]);}ok(!bad.length,kid+': 사슬 굽힘 줄마다 마디 수만큼 값이 있음',bad.slice(0,3));}
   /* 카드 인형은 거울이 저절로 되고 온몸 뼈대는 몸째 돌아서므로 왼쪽 짝이 없다. 조각 인형(발록)만 짝이 있다 */const card=!!L.card,pair=!card&&!!C.atk1m,want=['greet','form1','form2','kneel'].flatMap(k=>pair?[k,k+'m']:[k]);const miss=want.filter(k=>!C[k]?.m.solo);ok(!miss.length,kid+': 제 큰 동작과 왼쪽 짝이 모두 있음',miss);if(miss.length)continue;
   // 몸에 붙은 낫다리 밑동은 0.2초 안에 한 바퀴 가까이 헛돌지 않는다(R2618: 뒤 아래 낫이 -85도와 275도를 오가며 공격 첫머리와 쓰러질 때 한 바퀴 돌던 버그)
   for(const b of Q.still||[]){let best=0,at='';for(const k in C)for(const t of C[k].tr){if(t.n!==b||!t.q)continue;const a=[],T=i=>t.t?t.t[i]:i*C[k].dur/(t.k-1);for(let i=0;i<t.k;i++){let g=2*Math.atan2(t.v[i*4+2],t.v[i*4+3])*180/Math.PI;if(i)g=a[i-1]+((g-a[i-1]+540)%360+360)%360-180;a.push(g);for(let j=i-1;j>=0&&T(i)-T(j)<=.2001;j--)if(Math.abs(g-a[j])>best){best=Math.abs(g-a[j]);at=k+' '+T(j).toFixed(2);}}}ok(best>0&&best<180,kid+': '+b+' 낫다리가 한 바퀴 헛돌지 않음(0.2초에 도는 도)',[+best.toFixed(0),at]);}
@@ -72,6 +111,7 @@ const gap=(a,b)=>{let m=0;for(const k in a){const d=Math.abs(a[k].reduce((s,v,i)
    S3.run(300);e3.r1640Open=S3.W.time+2;S3.run(50);A3.rage(e3,2,{rest:true});e3.hp=0;S3.run(300);ok(L3.pose==='death'&&!L3.big&&!L3.rage,kid+': 받아 둔 채 죽으면 그대로 쓰러짐',L3.pose);}
   ok(S.finite()&&!B.inspect().lastError,kid+': 오류 없음',B.inspect().lastError);
   // ⑥ 모션 줄이기: 울림 없음
+  ok(!broke,kid+': 큰 동작과 공격 내내 깨진 뼈가 없음',broke);
   {const [S2,e2,L2]=await start(kid,Q);S2.W.settings=Object.assign(S2.W.settings||{},{reducedMotion:true});S2.api.act(e2,'form1');let j=0;S2.run(120,()=>{j=Math.max(j,Math.hypot(L2.jx,L2.jy));});ok(j===0,kid+': 모션 줄이기면 떨지 않음',j);}}
  // ⑦ 제 인사가 없는 보스는 예전처럼 공통 포효, 울림·불기운 값이 없거나 망가져도 0
  {const [S,e,L]=await start('netchoir',{name:'네트워크 합창체',zone:'cult02'});ok(!L.A.clips.greet,'네트워크 합창체: 제 인사가 아직 없음');S.api.rage(e,0);S.run(3);ok(L.big?.clip==='roar'&&!!L.big.syn,'네트워크 합창체: 공통 포효',L.big?.clip);{S.run(200);e.rest=0;S.api.rage(e,1,{rest:true});S.run(3);ok(L.big?.clip==='roar'&&e.rest>1&&e.rest<=2.4,'네트워크 합창체: 공통 포효는 예전처럼 2.4초까지만 섬',e.rest);S.run(200);e.rest=0;}const {quakeAt,heatAt}=S.api;ok(typeof quakeAt==='function'&&quakeAt({},1)===0&&quakeAt({quake:[]},1)===0&&quakeAt({quake:[[1,.03]]},.99)===0&&near(quakeAt({quake:[[1,.03]]},1),.03,1e-9)&&quakeAt({quake:[[1,.03]]},1.5)===0,'울림 값의 끝');ok(typeof heatAt==='function'&&heatAt({},1)===0&&heatAt({heat:[]},1)===0&&heatAt({heat:[[0,0],[1,1],[2,0]]},1)===1&&heatAt({heat:[[0,0],[1,1],[2,0]]},9)===0&&heatAt({heat:[[.5,.2]]},0)===.2,'불기운 값의 끝');}

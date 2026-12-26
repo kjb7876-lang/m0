@@ -366,7 +366,7 @@ function coreTick(dt){const st=CS(),c=room.survivalR600.centre,core=S.core,t=G((
    const L=e.r600Slot,tx=L?c.x+Math.cos(L.a)*L.r:c.x,ty=L?c.y+Math.sin(L.a)*L.r:c.y;
    const d0=Math.hypot(sn.x-tx,sn.y-ty),was=!!e.r600AtCore,at=was?d0<SLOT_LEAVE:!!L&&d0<SLOT_ARRIVE;e.r600AtCore=at;
    if(at){if(!was&&L){e.x=tx;e.y=ty;}else{e.x=sn.x;e.y=sn.y;}e.moving=false;}// R1495b: 닿는 순간 자리 한가운데에 선다(남은 0.06칸까지 채움) — 옆 고리 몹과 간격이 좁아지지 않게.
-   else{const q=coreStep(e,sn,tx,ty,Math.max(0,Math.min(1.25*(e.speed||1)*dt,L?d0:d0-CORE_STOP)),dt);e.x=q.x;e.y=q.y;e.moving=true;}
+   else{const q=coreStep(e,sn,tx,ty,Math.max(0,Math.min(coreStride(e,dt),L?d0:d0-CORE_STOP)),dt);e.moving=q.x!==sn.x||q.y!==sn.y;e.x=q.x;e.y=q.y;}
    e.direction=typeof facing==='function'?G(()=>facing(c.x-e.x,c.y-e.y),e.direction):e.direction;}
   else{e.r600AtCore=false;e.r600Slot=null;}
   const dc=Math.hypot(e.x-c.x,e.y-c.y);
@@ -395,6 +395,8 @@ function coreStep(e,sn,tx,ty,len,dt){const a=Math.atan2(ty-sn.y,tx-sn.x),at=b=>(
   if(s0)for(const side of [s0,-s0])for(const d of TURNS)if(open(a+side*d)){e.r600Side=side;return at(a+side*d);}
   if(!s0)for(const d of TURNS)for(const side of [1,-1])if(open(a+side*d)){e.r600Side=side;return at(a+side*d);}}
  return at(a);}
+// R2991: 물결 무리가 모이는 동안(걸음 0) 정말 서 있는다. 예전엔 0 을 1 로 읽어 다 모이기 전에 걸어 나갔다
+function coreStride(e,dt){const v=+e.speed;return e.speed===0&&e.r2990Pace>0?0:1.25*(v>0?v:1)*dt;}
 function snapCoreWalkers(){if(!here())return;for(const e of room.enemies){if(!living(e)||!e.r600Core||e.r600Boss)continue;const dp=heroDist(e);/* R2990: 조형물을 지나는 중이면 다 빠져나온 뒤에 영웅을 쫓는다. 안에서 엔진 걸음으로 바꾸면 안전한 자리로 1~2칸 훌쩍 옮겨졌다 */e.r600Chase=e.r600Chase?dp<=CHASE_OFF:dp<=CHASE_ON&&!inProp(e);e.r600Snap=e.r600Chase?null:{x:e.x,y:e.y};}}
 // R1495: 코어에 붙은 몹은 1초마다 코어를 친다 — 그 박자에 맞춰 그릴 때만 공격 자세(준비→휘두르기)를 보여 준다. 판정·피해 없음(그림 전용, 그린 뒤 되돌림).
 function coreSwing(e,t){if(!e||!e.r600AtCore||e.r600Chase||e.attack||!(e.hp>0)||e.boss||e.midboss||e.persona||e.r600Boss)return null;const sh=e.combatProfile?.attackShape;if(!sh)return null;
@@ -705,6 +707,6 @@ window.__STORYWORLD_SURVIVAL_R600__=Object.freeze({revision:REV,start,qaCredit:v
  state:()=>S?{tainted,diff:S.diff,playT:S.playT,choiceIdx:S.choiceIdx,pickRem,narrMinEnd:S.narrMinEnd||0,ready:!!S.ready,startPos:S.startPos||null,i:S.i,loop:S.loop,id:S.ids[S.i],phase:S.phase,narrating:S.narrating,narrEndAt:S.narrEndAt,bossUp:S.bossUp,kills:S.kills,core:{...S.core,stats:CS()},choiceQ,gems:gems.length,over:S.over,ids:S.ids.length,lv:S.lv,hero:S.hero,secs:Math.round(((S.over&&S.overSecs)||(Date.now()-S.startWall)/1000))}:null,
   finaleWave:()=>{try{if(!here()||!S||S.over||!S.ready)return 0;return tickSpawn(true)||0;}catch(e){fail(e);return 0;}},/* R1010 결전 물결 */
  track:()=>prefs.track,setTrack,narr:()=>({playing:narrPlaying(),queued:N.q.length,cur:N.cur?.text||null,list:[N.cur?.text,...N.q.map(x=>x.text)].filter(Boolean)}),narrate:(scenes,opt)=>{try{return here()?narrPlay(scenes,opt):0;}catch(e){fail(e);return 0;}},/* R1010: 결전 대면 서사를 생존 자막으로 */skipNarration:()=>{N.q.length=0;if(S){S.narrMinEnd=0;/* 서사가 벽시계로 이미 끝났어도 남은 최소 웨이브 길이를 지금으로 당긴다 */if(!S.narrating&&S.narrEndAt>G(()=>time,0))S.narrEndAt=G(()=>time,0);}/* 일부러 건너뛰면 최소 웨이브 길이도 함께 끝낸다 */if(N.cur){N.gen++;N.cur=null;narrNext();}},
- pure:Object.freeze({lendNormals,GEM_THIN_MIN,gemThin,FORMS_R1171,pickIds,baseHero,secretStep,BOSS_PLAN,bossPlan,bossShare,bossSpots,BOSS_GAP,DIFFS,diffOf,CHOICE_EVERY,WINDOW_MAX,choiceDue,windowPicks,xpNeed,levelUps,stageIds,arena,spawning,nextPhase,advance,cap,hpMul,mobCurve,mobHp,BOSS_MIN_MULT,BOSS_DPS_CAP,guardBossHp,trackOf,TRACKS,healCue,SFX,bossStats,mobDamage,smoothAtk,BOSS_HP,coreStats,pickThree,sentences,TAIL,CORE0,CORE_UPS}),
+ pure:Object.freeze({coreStride,lendNormals,GEM_THIN_MIN,gemThin,FORMS_R1171,pickIds,baseHero,secretStep,BOSS_PLAN,bossPlan,bossShare,bossSpots,BOSS_GAP,DIFFS,diffOf,CHOICE_EVERY,WINDOW_MAX,choiceDue,windowPicks,xpNeed,levelUps,stageIds,arena,spawning,nextPhase,advance,cap,hpMul,mobCurve,mobHp,BOSS_MIN_MULT,BOSS_DPS_CAP,guardBossHp,trackOf,TRACKS,healCue,SFX,bossStats,mobDamage,smoothAtk,BOSS_HP,coreStats,pickThree,sentences,TAIL,CORE0,CORE_UPS}),
  inspect:()=>({revision:REV,stats:{...stats},lastError,coreLabelText,active:!!S?.active,here:here(),pending})});
 })();
