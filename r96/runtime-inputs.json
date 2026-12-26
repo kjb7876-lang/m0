@@ -19337,7 +19337,18 @@
     "assets/r2740/neon-lod.bin",
     "assets/r2740/persona-lod.bin",
     "assets/r2740/seoha-lod.bin",
-    "assets/r2740/slayer-lod.bin"
+    "assets/r2740/slayer-lod.bin",
+    "spirit-beast-3d-r2860.js",
+    "assets/r2860/chameleon.glb",
+    "assets/r2860/clock-rabbit.glb",
+    "assets/r2860/dart-frog.glb",
+    "assets/r2860/drone.glb",
+    "assets/r2860/goshawk.glb",
+    "assets/r2860/lamb.glb",
+    "assets/r2860/mammoth.glb",
+    "assets/r2860/phoenix.glb",
+    "assets/r2860/thunderbird.glb",
+    "assets/r2860/tiger.glb"
   ],
   "mediaPaths": [
     "assets/final42-r88/effects/081/atlas.png",
@@ -20412,5 +20423,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "5ec9db42faab92ce5e9a187e33efc1cf1954ae226af5cad210f091ecbae887e7"
+  "runtimeManifestSHA256": "d3b0c0a75c57ef297801f21aa7527c6f47f5a2be26650c0b29d4407455590316"
 }

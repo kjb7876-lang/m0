@@ -21,7 +21,7 @@ for v in rows:
   expected[v["path"]]=v["sha256"]
  if v["path"] == 'hud-craft-r2300.js' or v["path"].startswith("assets/r2300/"):
   expected[v["path"]]=v["sha256"]
- if v["path"] == "ally-hero3d-r2740.js" or v["path"].startswith("assets/r2740/"):
+ if v["path"] in ("ally-hero3d-r2740.js", "spirit-beast-3d-r2860.js") or v["path"].startswith(("assets/r2740/", "assets/r2860/")):
   expected[v["path"]]=v["sha256"]
  if v["path"] == 'hero-gate-r1770.js' or v["path"].startswith("assets/r1770/"):
   expected[v["path"]]=v["sha256"]
