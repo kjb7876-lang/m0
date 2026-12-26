@@ -7,6 +7,7 @@ const L=[
  {kind:'gate29',name:'시간수문장 29',zone:'kair08',glb:'assets/mob3d/r2801-kair08-time-gatekeeper-29.glb',art:'assets/r1395/156-kair08-time-gatekeeper-29/',others:['상위수문장 49','대수문장 01'],turn:50},
  {kind:'gate30',name:'시간수문장 30',zone:'kair08',glb:'assets/mob3d/r2801-kair08-time-gatekeeper-30.glb',art:'assets/r1395/157-kair08-time-gatekeeper-30/',sit:true,others:['상위수문장 49','대수문장 01'],turn:50},
  {kind:'gate33',name:'시간수문장 33',zone:'kair09',glb:'assets/mob3d/r2801-kair09-time-gatekeeper-33.glb',art:'assets/r1395/162-kair09-time-gatekeeper-33/',others:['상위수문장 49','대수문장 01'],turn:50},
+ {kind:'gate35',name:'시간수문장 35',zone:'kair09',glb:'assets/mob3d/r2801-kair09-time-gatekeeper-35.glb',art:'assets/r1395/164-kair09-time-gatekeeper-35/',others:['상위수문장 49','대수문장 01'],turn:50},
  {kind:'relief156',name:'무명 검흔',zone:'hando02',glb:'assets/mob3d/r2801-hando02-nameless-sword-trace.glb',art:'assets/r1395/113-hando02-nameless-sword-trace/',turn:50},
  {kind:'relief159',name:'빗속 횡단보도의 기억 잔향',zone:'murder01',glb:'assets/mob3d/r2801-murder01-rain-crosswalk-echo-1.glb',art:'assets/r1395/115-murder01-rain-crosswalk-echo-1/',turn:50},
  {kind:'relief164',name:'제출되지 못한 문장',zone:'murder04',glb:'assets/mob3d/r2801-murder04-unsubmitted-sentence.glb',art:'assets/r1395/118-murder04-unsubmitted-sentence/',turn:50},
