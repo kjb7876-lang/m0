@@ -211,9 +211,7 @@ const NEW3D={
  trenchEcho:{glb:'assets/r2033/u201-trench-echo-knight.glb',name:'참호 공명기사',size:/089-u201-trench-echo-knight/,eye:12,turn:34,px:190,rim:true},// R2033 u201
  mercyJar:{glb:'assets/r2037/u202-false-mercy-collector.glb',name:'가짜 자비 수집가',size:/u2-false-mercy-collector-walk-d1/,eye:14,turn:36,px:206,rim:true},// R2037 u202
  mechWatchSpider:{glb:'assets/r2040/u204-mech-threshold-watch-spider.glb',name:'기계화 문턱 관측거미',size:/218-threshold-observer-spider/,eye:12,turn:28,px:222,rim:true},// R2040 u204
- gate24:{glb:'assets/mob3d/r1994-kair07-time-gatekeeper-24.glb',name:'시간수문장 24',size:/150-kair07-time-gatekeeper-24/,eye:12,card:true},// R1994 kair07
  gate27:{glb:'assets/mob3d/r1997-kair08-time-gatekeeper-27.glb',name:'시간수문장 27',size:/154-kair08-time-gatekeeper-27/,eye:12,card:true},// R1997 kair08
- gate29:{glb:'assets/mob3d/r1999-kair08-time-gatekeeper-29.glb',name:'시간수문장 29',size:/156-kair08-time-gatekeeper-29/,eye:12,card:true},// R1999 kair08
  movingTrash:{glb:'assets/mob3d/r2003-ep1b02-moving-trash.glb',name:'살아 움직이는 쓰레기들',size:/061-ep1b02-moving-trash/,eye:12,turn:42,px:200},// R2003 ep1b02
  dogWolf:{glb:'assets/mob3d/r2021-ep1b07-dog-and-wolf-hour.glb',name:'개와 늑대의 시간',size:/079-ep1b07-dog-and-wolf-hour/,eye:12,turn:25,px:200},// R2021 ep1b07
  relief119:{glb:'assets/mob3d/r1988-mechanized-prison-knight.glb',name:'기계화 감옥 공명기사',size:/15-mechanized-prison-knight/,eye:12,card:true},// R1988 kair07
@@ -324,9 +322,6 @@ const NEW3D={
  samSunPatrol:{glb:'assets/mob3d/r2790-samong-black-sun-patrol.glb',name:'검은 태양의 학교 순찰자',size:/sun-patrol/,eye:14,turn:28,line:0x1f1816,rim:true,samong:true},// R2790 입체 · R2269 사몽 S-02
  samRopeSparrer:{glb:'assets/mob3d/r2790-samong-black-loop-sparrer.glb',name:'검은 고리의 대련생',size:/19-black-loop-sparrer/,eye:13,turn:28,line:0x24211f,rim:true,samong:true},// R2790 입체 · R2271 사몽 S-03
  tramPassenger:{glb:'assets/r2277/s05-tram-passenger.glb',name:'물감 철로의 유령 승객',size:/tram-passenger/,eye:12,turn:14,px:200,samong:true,rim:true},// R2277 sz115-S05
- gate20:{glb:'assets/mob3d/r1990-kair07-time-gatekeeper-20.glb',name:'시간수문장 20',size:/146-kair07-time-gatekeeper-20/,eye:12,card:true},// R1990 kair07
- gate33:{glb:'assets/mob3d/r2200-kair09-time-gatekeeper-33.glb',name:'시간수문장 33',size:/162-kair09-time-gatekeeper-33/,eye:12,card:true},// R2200 kair09
- gate35:{glb:'assets/mob3d/r2202-kair09-time-gatekeeper-35.glb',name:'시간수문장 35',size:/164-kair09-time-gatekeeper-35/,eye:12,card:true},// R2202 kair09
  unionCrystal:{glb:'assets/r2193/c102-e2-union-frequency-crystal.glb',name:'합일 주파수 결정',size:/06-union-frequency-crystal/,eye:12,turn:28,px:200,rim:true},// R2193 cult02
  biomechNightmare:{glb:'assets/r2196/c105-e2-biomech-nightmare.glb',name:'생체기계 악몽',size:/16-biomech-nightmare/,eye:12,turn:28,px:200,rim:true},// R2196 cult05
  instinctCrystal:{glb:'assets/r2197/c105-e3-instinct-extraction-crystal.glb',name:'본능 추출 결정',size:/17-instinct-extraction-crystal/,eye:12,turn:28,px:200,rim:true},// R2197 cult05
@@ -338,6 +333,25 @@ const NEW3D={
  insomniaFog:{glb:'assets/mob3d/r2058-last303-insomnia-fog-remnant.glb',name:'불면귀의 안개 잔영',size:/10-insomnia-fog-remnant/,eye:12,turn:40,px:210,rim:true,mirror:true},// R2058 last303
  hellgateSentry:{glb:'assets/mob3d/r1975-dist06-hellgate-sentry-demon.glb',name:'지옥문 파수악마',size:/205-hellgate-sentry-demon/,eye:12,turn:45},// R1975 dist06
  marketSuspect:{glb:'assets/mob3d/r1979-ep1a10-blackmarket-dealer.glb',name:'암시장의 수상한 자',size:/mobs\/blackmarket-/,eye:12,turn:40},// R1979 ep1a10
+ gate07:{glb:'assets/mob3d/r2793-kair05-time-gatekeeper-07.glb',name:'시간수문장 07',size:/130-kair05-time-gatekeeper-07/,eye:12},// R2793 kair05
+ gate19:{glb:'assets/mob3d/r2793-kair07-time-gatekeeper-19.glb',name:'시간수문장 19',size:/145-kair07-time-gatekeeper-19/,eye:12},// R2793 kair07
+ gate20:{glb:'assets/mob3d/r2793-kair07-time-gatekeeper-20.glb',name:'시간수문장 20',size:/146-kair07-time-gatekeeper-20/,eye:12},// R2793 kair07
+ gate21:{glb:'assets/mob3d/r2793-kair07-time-gatekeeper-21.glb',name:'시간수문장 21',size:/147-kair07-time-gatekeeper-21/,eye:12},// R2793 kair07
+ gate23:{glb:'assets/mob3d/r2793-kair07-time-gatekeeper-23.glb',name:'시간수문장 23',size:/149-kair07-time-gatekeeper-23/,eye:12},// R2793 kair07
+ gate24:{glb:'assets/mob3d/r2793-kair07-time-gatekeeper-24.glb',name:'시간수문장 24',size:/150-kair07-time-gatekeeper-24/,eye:12},// R2793 kair07
+ gate26:{glb:'assets/mob3d/r2793-kair08-time-gatekeeper-26.glb',name:'시간수문장 26',size:/153-kair08-time-gatekeeper-26/,eye:12},// R2793 kair08
+ gate28:{glb:'assets/mob3d/r2793-kair08-time-gatekeeper-28.glb',name:'시간수문장 28',size:/155-kair08-time-gatekeeper-28/,eye:12},// R2793 kair08
+ gate29:{glb:'assets/mob3d/r2793-kair08-time-gatekeeper-29.glb',name:'시간수문장 29',size:/156-kair08-time-gatekeeper-29/,eye:12},// R2793 kair08
+ gate30:{glb:'assets/mob3d/r2793-kair08-time-gatekeeper-30.glb',name:'시간수문장 30',size:/157-kair08-time-gatekeeper-30/,eye:12},// R2793 kair08
+ gate31:{glb:'assets/mob3d/r2793-kair09-time-gatekeeper-31.glb',name:'시간수문장 31',size:/160-kair09-time-gatekeeper-31/,eye:12},// R2793 kair09
+ gate32:{glb:'assets/mob3d/r2793-kair09-time-gatekeeper-32.glb',name:'시간수문장 32',size:/161-kair09-time-gatekeeper-32/,eye:12},// R2793 kair09
+ gate33:{glb:'assets/mob3d/r2793-kair09-time-gatekeeper-33.glb',name:'시간수문장 33',size:/162-kair09-time-gatekeeper-33/,eye:12},// R2793 kair09
+ gate35:{glb:'assets/mob3d/r2793-kair09-time-gatekeeper-35.glb',name:'시간수문장 35',size:/164-kair09-time-gatekeeper-35/,eye:12},// R2793 kair09
+ gate40:{glb:'assets/mob3d/r2793-kair10-time-gatekeeper-40.glb',name:'시간수문장 40',size:/170-kair10-time-gatekeeper-40/,eye:12},// R2793 kair10
+ gate43:{glb:'assets/mob3d/r2793-kair02-time-gatekeeper-43.glb',name:'시간수문장 43',size:/175-kair02-time-gatekeeper-43/,eye:12},// R2793 kair02
+ gate45:{glb:'assets/mob3d/r2793-kair02-time-gatekeeper-45.glb',name:'시간수문장 45',size:/177-kair02-time-gatekeeper-45/,eye:12},// R2793 kair02
+ gate47:{glb:'assets/mob3d/r2793-kair02-time-gatekeeper-47.glb',name:'시간수문장 47',size:/179-kair02-time-gatekeeper-47/,eye:12},// R2793 kair02
+ gate48:{glb:'assets/mob3d/r2793-kair02-time-gatekeeper-48.glb',name:'시간수문장 48',size:/180-kair02-time-gatekeeper-48/,eye:12},// R2793 kair02
  drugCraver:{glb:'assets/mob3d/r1980-ep1a10-drug-craver.glb',name:'약을 갈망하는 자',size:/drug-craver/,eye:12,turn:28},// R1980 ep1a10
  webBoundGuard:{glb:'assets/mob3d/r1981-dist01-web-bound-guardian.glb',name:'거미줄에 묶인 수호병',size:/web-bound-guardian|webguard-/,eye:12,turn:28},// R1981 dist01
  swampSpirit:{glb:'assets/mob3d/r1982-dist02-swamp-spirit.glb',name:'늪에서 되살아난 혼령체',size:/swamp-spirit|swampspirit-/,eye:12,turn:28},// R1982 dist02

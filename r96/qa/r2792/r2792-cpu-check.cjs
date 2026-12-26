@@ -32,8 +32,8 @@ const C=Math.PI/4,src=read(CS+'mob-3d-hf-r1410.js');
  // 고르는 규칙은 그대로: 버튼이 꺼져 있으면(2D) 여전히 2D
  const on=await run({mode:'on',room:{id:'kair04',enemies:[]}},{name:'시간수문장 01'},'assets/x/01.webp'),off=await run({mode:'off',room:{id:'kair04',enemies:[]}},{name:'시간수문장 01'},'assets/x/01.webp');
  eq(on.kind,'timeGate01','3D 로 켜면 새 옆모습의 수문장');eq(off.neu,0,'2D 로 두면 3D 를 받지 않음');
- for(const g in BACK)for(const nm of ['시간수문장 '+g,'시간수문장 '+g+' · 짙은 형상']){const q=await run({mode:'on',room:{id:BACK[g],enemies:[]}},{name:nm},'assets/x/01.webp');eq(q.kind,'timeGate'+g,nm+' 은 입체 모델');eq(q.neu,1,nm+' 모델 하나만 받음');eq(A.isCard(q.kind),false,nm+' 부조 인형이 아님');}
- // 아직 입체판이 없는 수문장은 부조 인형 그대로
+ for(const g in BACK)for(const nm of ['시간수문장 '+g,'시간수문장 '+g+' · 짙은 형상']){const q=await run({mode:'on',room:{id:BACK[g],enemies:[]}},{name:nm},'assets/x/01.webp');eq(q.kind,(g==='22'?'timeGate':'gate')+g,nm+' 은 입체 모델(22 말고는 R2793 에서 원화를 깎은 새 몸)');eq(q.neu,1,nm+' 모델 하나만 받음');eq(A.isCard(q.kind),false,nm+' 부조 인형이 아님');}
+ // 판정은 그대로(20·24 는 R2793 에서 입체 몸으로 바뀜)
  for(const g of ['20','24'])eq((await run({mode:'on',room:{id:'kair07',enemies:[]}},{name:'시간수문장 '+g},'assets/x/01.webp')).kind,'gate'+g,'그대로 '+g);
  // 다른 몹은 그대로
  for(const [k,d] of [['eggKeeper',28],['bogMage',24],['scentTracker',14]])ok(Math.abs(Math.abs(A.turn(k,C+Math.PI/2))-d*Math.PI/180)<1e-9,'그대로 '+k);

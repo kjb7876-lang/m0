@@ -1,0 +1,19 @@
+g19 kind=P fall=sink side=.3 twist=14 seed=1 bend=.8 sag=.84 GAIN=.95
+g21 side=1. twist=10 seed=2 hy=.5 fall=sink sag=.86 droop=.1
+g23 side=.5 twist=12 seed=4 hy=.4 fall=sink sag=.82 GAIN=1.
+g26 kind=P fall=sink side=0 twist=6 seed=5 bend=1.15 reach=1.2
+g28 kind=P fall=sink side=0 twist=8 seed=6 bend=1.05 crumb=.05
+g30 kind=P fall=sink side=.3 twist=12 seed=7 crumb=.05 sag=.6
+g31 kind=P fall=sink side=.4 twist=10 seed=8 bend=.75
+g32 kind=P fall=sink side=.3 twist=8 seed=9
+g40 bend=.25 side=0 twist=22 seed=10 hy=.5 fall=sink sag=.82
+g43 side=.8 twist=16 seed=11 bend=.7 fall=sink
+g45 side=.7 twist=26 seed=12 bend=.8 fall=sink crumb=.03
+g48 side=.4 twist=12 seed=13 hy=.5
+g07 side=.6 twist=10 seed=14 bend=.75 fall=sink
+g20 side=.7 twist=10 seed=15 hy=.55 fall=sink sag=.82
+g24 kind=P fall=sink side=0 twist=6 seed=16 bend=.45 sag=.84
+g29 side=.6 twist=8 seed=18 bend=.7 hy=.5
+g33 side=0 twist=16 seed=19 bend=.7 hy=.45
+g35 side=.6 twist=8 seed=20 bend=.8 fall=sink
+g47 side=.7 twist=8 seed=22 bend=.8

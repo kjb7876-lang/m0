@@ -1,0 +1,97 @@
+"""앞·옆·뒤 원화 세 장에서 입체 몸을 깎아 낸다: 높이마다 앞그림 폭과 옆그림 깊이로 둥근 단면을 세워 이어 붙이고, 겉면은 면이 보는 쪽의 원화를 이어 칠한다."""
+from lib import *
+from scipy.ndimage import distance_transform_edt as edt,gaussian_filter as gf,map_coordinates as mc,label
+AS=ROOT+'/r96/runtime-text/assets/';KG=200.
+def art(folder,sheet,i=0):
+    a=np.asarray(Image.open(AS+folder+'/'+sheet+'.webp').convert('RGBA'));h=a.shape[0];a=a[:,h*i:h*(i+1)]
+    if h!=512:a=np.asarray(Image.fromarray(a).resize((512,512),3))
+    m=a[...,3]>150;L,n=label(m);z=np.bincount(L.ravel());z[0]=0;m=np.isin(L,np.where(z>60)[0]);m[492:]=False
+    e=edt(m)>2.2;ix=edt(~e,return_distances=False,return_indices=True);rgb=a[...,:3][ix[0],ix[1]].astype(np.float32);far=edt(~e)>3
+    s=np.stack([cv2.GaussianBlur(rgb[...,c],(0,0),2.5) for c in range(3)],-1);rgb=np.where(far[...,None],s,rgb);return m,rgb
+def segs(r):
+    d=np.diff(np.r_[0,r.astype(int),0]);a=np.where(d==1)[0];b=np.where(d==-1)[0];return [(x,y) for x,y in zip(a,b) if y-x>=3]
+def thick(m):
+    """화소마다 그 자리에 들어가는 가장 큰 원의 반지름: 가는 곁가지(주둥이, 팔, 뿔)를 몸통과 가른다"""
+    e=edt(m);T=np.zeros(m.shape,np.float32)
+    for R in np.r_[np.arange(3,20,2),np.arange(20,e.max(),5)]:
+        c=e>=R
+        if not c.any():break
+        T[(edt(~c)<=R)&m]=R
+    return gf(T,2.5)/np.maximum(gf(m.astype(np.float32),2.5),.2)*m,e.max()
+def room(T,mx,k,a=.42,b=.62):
+    """곁가지면 반지름의 k 배까지만, 몸통이면 막지 않는다"""
+    q=np.clip((T/mx-a)/(b-a),0,1);return T*k*(1-q)+q*400
+class Hull:
+    def __init__(s,folder,sheets=('walk_down4','walk_side6','walk_up4'),step=3,p=2.3,thin=1.5,cells=(0,0,0),blur=.75,fx=0,sx=0,limb=1.15,part=(.42,.62),crumb=.004,fat=1.5):
+        s.fat=fat
+        F,S,B=[art(folder,q,i) for q,i in zip(sheets,cells)];s.F,s.S,s.B=F,S,B;mf,ms=F[0],S[0]
+        xf=np.where(mf.any(0))[0];xs=np.where(ms.any(0))[0];s.cf=fx or (xf[0]+xf[-1])/2;xb=np.where(B[0].any(0))[0];s.cb=(xb[0]+xb[-1])/2;s.cs=sx or 256.
+        yf=np.where(mf.any(1))[0];ys=np.where(ms.any(1))[0];yb=np.where(B[0].any(1))[0];s.y=(yf,ys,yb);H=step
+        # 높이 맞추기: 옆그림과 뒷그림의 위아래 끝을 앞그림에 맞춘다
+        fit=lambda q:lambda y:q[0]+(y-yf[0])*(q[-1]-q[0])/max(1,yf[-1]-yf[0]);s.ys,s.yb=fit(ys),fit(yb)
+        x0=int((xf[0]-s.cf)//H)-3;x1=int((xf[-1]-s.cf)//H)+4;z0=int((xs[0]-s.cs)//H)-3;z1=int((xs[-1]-s.cs)//H)+4;gx=np.arange(x0,x1+1)*H;gz=np.arange(z0,z1+1)*H;gy=np.arange(yf[0]-3*H,yf[-1]+4*H,H)
+        Lf,Ls=room(*thick(mf),limb,*part),room(*thick(ms),limb,*part);ax=np.clip(np.round(gx+s.cf),0,511).astype(int);az=np.clip(np.round(gz+s.cs),0,511).astype(int)
+        V_=np.full((len(gy),len(gx),len(gz)),-6.,np.float32);X,Zz=np.meshgrid(gx,gz,indexing='ij')
+        for k,y in enumerate(gy):
+            if not(yf[0]<=y<=yf[-1]):continue
+            a=segs(mf[int(round(y))]);b=segs(ms[int(np.clip(round(s.ys(y)),0,511))])
+            if not a or not b:continue
+            wide=max(q[1]-q[0] for q in a)
+            for (p0,p1) in a:
+                cx,hx=(p0+p1)/2-s.cf,max((p1-p0)/2,s.fat*H)
+                for (q0,q1) in b:
+                    cz,hz=(q0+q1)/2-s.cs,max((q1-q0)/2,s.fat*H);hz2=min(hz,max(thin*hx,6.)) if hx*2<wide*.7 else hz;hx2=min(hx,max(thin*2.2*hz,6.));f=1-(np.abs((X-cx)/hx2)**p+np.abs((Zz-cz)/hz2)**p);q=f*min(hx2,hz2)/2;q=np.minimum(q,Lf[y,ax][:,None]-np.abs(Zz-cz));q=np.minimum(q,Ls[int(np.clip(round(s.ys(y)),0,511)),az][None,:]-np.abs(X-(cx if len(a)<2 else 0)));V_[k]=np.maximum(V_[k],np.clip(q/H,-6,6))
+        V_=gf(V_,(blur*1.15,blur,blur));L,n=label(V_>-.12);z=np.bincount(L.ravel());z[0]=0;V_=np.where((L>0)&(z[L]<max(40,z.sum()*crumb)),-.5,V_);s.V,s.gx,s.gy,s.gz,s.H=V_,gx,gy,gz,H;s.G=np.stack(np.gradient(V_),-1)
+        s.P,s.Fc=s.net(V_+.12)
+    def net(s,V_):
+        """겉면 뜨기(surface nets)"""
+        a=V_>0;n=V_.shape;c=np.zeros((n[0]-1,n[1]-1,n[2]-1,3));w=np.zeros(c.shape[:3])
+        O=[(i,j,k) for i in (0,1) for j in (0,1) for k in (0,1)];sl=lambda o:V_[o[0]:n[0]-1+o[0],o[1]:n[1]-1+o[1],o[2]:n[2]-1+o[2]]
+        for i,p in enumerate(O):
+            for q in O[i+1:]:
+                if sum(abs(x-y) for x,y in zip(p,q))!=1:continue
+                u,v=sl(p),sl(q);m=(u>0)!=(v>0);t=np.where(m,u/np.where(m,u-v,1),0)
+                for ax in range(3):c[...,ax]+=np.where(m,p[ax]+t*(q[ax]-p[ax]),0)
+                w+=m
+        ok=w>0;idx=np.full(ok.shape,-1);idx[ok]=np.arange(ok.sum());g=np.stack(np.meshgrid(*[np.arange(q) for q in ok.shape],indexing='ij'),-1);P=(g[ok]+c[ok]/w[ok][:,None]);F=[]
+        for ax in range(3):
+            o=[slice(1,-1)]*3;A=np.moveaxis(a,ax,0);m=A[:-1]!=A[1:];I=np.moveaxis(idx,ax,0);u=A[:-1];m=m[:,1:-1,1:-1];q=np.stack([I[:,:-1,:-1],I[:,1:,:-1],I[:,1:,1:],I[:,:-1,1:]],-1)[m];fl=u[:,1:-1,1:-1][m];q=np.where((fl if ax!=1 else ~fl)[:,None],q,q[:,::-1]);F.append(q)
+        return P,np.vstack(F)
+    def world(s,P):
+        """격자 → 몸 자리(m)"""
+        return np.stack([(s.gx[0]+P[:,1]*s.H)/KG,(488-(s.gy[0]+P[:,0]*s.H))/KG,(s.gz[0]+P[:,2]*s.H)/KG],1)
+    def reduce(s,tri=11000):
+        import bpy
+        m=bpy.data.meshes.new('h');P=s.world(s.P);m.from_pydata(P.tolist(),[],s.Fc.tolist());m.validate();o=bpy.data.objects.new('h',m);bpy.context.collection.objects.link(o)
+        sm=o.modifiers.new('s','SMOOTH');sm.factor=.5;sm.iterations=2;t=o.modifiers.new('t','TRIANGULATE');d=o.modifiers.new('d','DECIMATE');d.ratio=min(1,tri/(2*len(s.Fc)))
+        e=o.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh();P=np.array([v.co[:] for v in e.vertices]);F=np.array([p.vertices[:] for p in e.polygons]);bpy.data.objects.remove(o);return P,F
+    def grid(s,P):return np.stack([(488-P[:,1]*KG-s.gy[0])/s.H,(P[:,0]*KG-s.gx[0])/s.H,(P[:,2]*KG-s.gz[0])/s.H])
+    def normal(s,P):
+        g=s.grid(P);n=np.stack([mc(gf(s.G[...,i],1.),g,order=1,mode='nearest') for i in (1,0,2)],1);n[:,0]*=-1;n[:,2]*=-1;return nz(n)   # 바깥 = 값이 줄어드는 쪽, 높이는 격자가 거꾸로
+    def paint(s,P,N,sharp=8.):
+        """면 방향에 따라 앞·옆·뒤 원화를 이어 칠한다"""
+        X,Y_,Zz=P.T;y=488-Y_*KG;S=lambda A,u,v:np.stack([mc(A[1][...,c],[v,u],order=1,mode='nearest') for c in range(3)],1)
+        f=S(s.F,X*KG+s.cf,y);b=S(s.B,s.cb-X*KG,s.yb(y));d=S(s.S,Zz*KG+s.cs,s.ys(y));wf=np.clip(N[:,2],0,1)**sharp;wb=np.clip(-N[:,2],0,1)**sharp;wd=(np.abs(N[:,0])*.92)**sharp;t=wf+wb+wd+1e-6;return (f*(wf/t)[:,None]+b*(wb/t)[:,None]+d*(wd/t)[:,None])
+    def build(s,tri=11000,K=2,size=(2048,1024)):
+        P,F=s.reduce(tri);N=s.normal(P);fn=nz(np.cross(P[F[:,1]]-P[F[:,0]],P[F[:,2]]-P[F[:,0]]));flip=(fn*N[F].mean(1)).sum(1).mean()<0
+        if flip:F=F[:,::-1];fn=-fn
+        nn=nz(fn+N[F].mean(1));ch=np.argmax(np.stack([nn[:,2]*1.15,-nn[:,2]*1.15,nn[:,0],-nn[:,0]],1),1)
+        lo,hi=P.min(0),P.max(0);pad=6;hh=int((hi[1]-lo[1])*KG*K)+2*pad;wx=int((hi[0]-lo[0])*KG*K)+2*pad;wz=int((hi[2]-lo[2])*KG*K)+2*pad;tot=2*wx+2*wz;q=min(1.,(size[0]-8*pad-8)/(tot-8*pad),(size[1]-2*pad-2)/(hh-2*pad));K*=q;im=np.zeros((size[1],size[0],3),np.float32)
+        hh=int((hi[1]-lo[1])*KG*K)+2*pad;wx=int((hi[0]-lo[0])*KG*K)+2*pad;wz=int((hi[2]-lo[2])*KG*K)+2*pad;off=[0,wx,2*wx,2*wx+wz];op=[];on=[];ouv=[];of=[];base=0
+        for c in range(4):
+            ax=2 if c<2 else 0;sg=1 if c in (0,2) else -1;w=wx if c<2 else wz;L=hi if sg>0 else lo;u,v=np.meshgrid(np.arange(w),np.arange(hh));o=0 if c<2 else 2
+            a=lo[o]+(u-pad)/(KG*K);yy=hi[1]-(v-pad)/(KG*K);A=np.zeros((w*hh,3));A[:,o]=a.ravel();A[:,1]=yy.ravel()
+            # 그쪽에서 처음 만나는 겉면
+            R=np.linspace(hi[ax],lo[ax],64) if sg>0 else np.linspace(lo[ax],hi[ax],64);hit=np.full(len(A),np.nan)
+            for r in R:
+                A[:,ax]=r;m=np.isnan(hit)
+                if not m.any():break
+                g=mc(s.V,s.grid(A[m]),order=1,mode='nearest')>-.1;ii=np.where(m)[0][g];hit[ii]=r
+            hm=hit.reshape(hh,w);bad=np.isnan(hm);ix=edt(bad,return_distances=False,return_indices=True);hm=hm[ix[0],ix[1]];A[:,ax]=hm.ravel();Nn=s.normal(A);im[:hh,off[c]:off[c]+w]=s.paint(A,Nn).reshape(hh,w,3)
+            t=F[ch==c];vs,inv=np.unique(t,return_inverse=True);q=P[vs];op.append(q);on.append(N[vs]);ouv.append(np.stack([(off[c]+pad+(q[:,o]-lo[o])*KG*K+.5)/size[0],(pad+(hi[1]-q[:,1])*KG*K+.5)/size[1]],1));of.append(inv.reshape(-1,3)+base);base+=len(vs)
+        s.out=(np.vstack(op),np.vstack(on),np.vstack(of),np.clip(im,0,255).astype(np.uint8),np.vstack(ouv));return s.out
+def tone(img,SAT=1.,CON=1.,GAIN=1.,CR=0.):
+    g=img.astype(np.float32)*GAIN
+    if CR:   # 게임에서는 몸이 100화소 남짓이라 결이 뭉개진다 → 잔결과 덩어리 명암을 미리 세운다
+        for r,k in ((2.2,.7),(9,.8)):q=g@np.array([.3,.59,.11],np.float32);d=q-cv2.GaussianBlur(q,(0,0),r);g=g*np.clip((q+d*k*CR)/(q+1.),.25,2.2)[...,None]
+    l=(g@np.array([.3,.59,.11],np.float32))[...,None];g=l+(g-l)*SAT;l=g.mean(2,keepdims=True);g=g*((np.clip((l-88)*CON+88,3,250))/(l+1e-3));return untone(np.clip(g,0,255).astype(np.uint8))
