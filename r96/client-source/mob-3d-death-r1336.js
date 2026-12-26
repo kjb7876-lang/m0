@@ -26,7 +26,7 @@ function spot(fx){const x=+fx.x,y=+fx.y,f=fx.r2130Fly,go=window.__STORYWORLD_ACT
 function decide(fx){if(fx.r1336===undefined){fx.r1336=false;try{fx.r1336=shown3d(fx.sourceId);if(fx.r1336)stats.deaths++;else stats.skipped2d++;}catch(e){fail(e);}}return fx.r1336;}
 function own(c,fx,at,name){c.owner={...(c.owner||{}),kind:'enemy',id:'enemy:'+fx.sourceId,x:at.x,y:at.y,r350:undefined,alive:false,name:name||c.owner?.name,r1336Dying:true};stats.retagged++;}
 // R2780: R462 를 거치지 않고 제 죽음을 스스로 그리는 몹(R763 불면귀 마을 사람)이 부른다. start 뒤에 쌓인 그림 명령이 그 몹의 몸이다.
-function adopt(fx,start,name){try{const rec=typeof ctx==='object'&&ctx&&Array.isArray(ctx.commands)?ctx.commands:null;if(!on||!rec||!fx||fx.sourceId==null||!decide(fx))return false;const at=spot(fx);
+function adopt(fx,start,name){try{const rec=typeof ctx==='object'&&ctx&&Array.isArray(ctx.commands)?ctx.commands:null;if(!on||!rec||!fx||fx.sourceId==null||!decide(fx))return false;const at=spot(fx);if(name)fx.r1336Name=name;/* R2781 이 연기 색을 고른다 */
   for(let i=rec.length-1;i>=start;i--)if(rec[i]?.kind==='image')own(rec[i],fx,at,name);return true;}catch(e){fail(e);return false;}}
 function wrap(){if(typeof drawBurnDeath3!=='function')return false;if(drawBurnDeath3.__r1336)return true;if(!drawBurnDeath3.__r462)return false; // R462 가 먼저 감싼 뒤 바깥에 선다
  const base=drawBurnDeath3;const w=function(fx,...a){
