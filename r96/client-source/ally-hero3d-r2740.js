@@ -57,12 +57,14 @@ function can(p){return on&&!!p&&p.r720Ally===true&&(!!forced||G(()=>H13().on(),f
 
 // ── 배우 ──
 const SHADE_V='varying vec2 vU;void main(){vU=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',SHADE_F='uniform float uA;varying vec2 vU;void main(){float d=length(vU);gl_FragColor=vec4(.02,.015,.02,uA*(1.-smoothstep(.15,1.,d)));}';
+// 배치 몸은 화면에서 작다: 네온은 옷이 어두워 바닥에 묻히므로 조금 밝게, 슬레이어·페르소나는 가는 먹선이 끊기므로 조금 굵게(조종 영웅은 그대로)
+const LIT={neon:1.12},LINE={slayer:1.15,persona:1.15};
 async function build(r,id,m){const T=r.T,model=m.clone(m.scene),g=new T.Group();g.name='r2740-ally-'+id;model.name='r2740-'+id+'-model';g.add(model);g.visible=false;
  const A={id,T,g,model,p:null,t:NaN,x:0,z:0,X:0,Z:0,body:NaN,yv:0,dir:NaN,seen:0,room:null,I:{x:0,y:0,z:0,yaw:0,moving:false}};stats.builds++;
  if(id===HW){model.traverse(o=>{if(o.isMesh)o.material=o.material.clone();});const mount=await TOWER().arm(T,model,HW);if(!mount)throw Error('R2740 hwando sword');
   A.M=KIT().build(T,g,{model,mount,carry:undefined,cuts:B=>B,lift:0});if(!A.M||!A.M.rig.mouth)throw Error('R2740 hwando kit');A.M.baseY=model.position.y;A.M.extra=0;A.k=BODY().dress(T,model);A.mem=ACT().memory();A.idx=-1;A.v=new T.Vector3();
   const s=A.shade=new T.Mesh(new T.PlaneGeometry(1.15,.95).rotateX(-Math.PI/2),new T.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{uA:{value:.5}},vertexShader:SHADE_V,fragmentShader:SHADE_F}));s.position.y=.014;s.renderOrder=LOOK().ORDER.shade;s.frustumCulled=false;g.add(s);}
- else{A.look=LOOK().mount(T,model,R16().motion(id),id,{half:true,over:true});A.mem=R16().pure.memory();}
+ else{A.look=LOOK().mount(T,model,R16().motion(id),id,{half:true,over:true});const lit=LIT[id];if(lit)for(const u of ['uLit','uShade'])A.look.uniforms[u].value.multiplyScalar(lit);A.mem=R16().pure.memory();}
  g.traverse(o=>{o.layers.set(LAYER);o.userData.r1055Skip=o.userData.r451=true;if(o.isMesh){o.castShadow=o.receiveShadow=false;}});return A;}
 const extra=A=>A.look?[A.look.trail.mesh,A.look.shade.mesh]:[];
 function hideA(A){A.g.visible=false;for(const o of extra(A))o.visible=false;}
@@ -110,7 +112,7 @@ function stage(r,L){const t0=performance.now(),q=r.projection,S=r.scene,now=cloc
   try{const g=A.g;if(g.parent!==S)S.add(g);g.visible=true;g.scale.setScalar(k);g.position.set(e.x,e.h||0,e.y);
    if(A.id===HW){if(n&&!A.pose)A.t=NaN;driveHwando(A,e,now,k,r);g.rotation.y=A.yaw;KIT().write(A.M,A.pose);A.shade.material.uniforms.uA.value=.5*e.a;for(const m of A.k.mats)m.src.opacity=e.a;g.updateMatrixWorld(true);BODY().tend(A.k,now,g,q.width,q.height,px,g.position.y,k);}
    else{const B=n?cast.find(a=>a.p===e.p&&a.nth===0&&a.id===A.id):null;if(n&&B)copyFrom(A,B,e);else drive(A,e,now,k);g.rotation.y=A.body;const K=A.look;for(const o of extra(A)){if(o.parent!==S)S.add(o);o.layers.mask=1<<LAYER;o.scale.setScalar(k);}
-    const tm=K.trail.mesh,sm=K.shade.mesh;if(n)tm.visible=false;tm.position.set(e.x-A.I.x*k,g.position.y-A.I.y*k,e.y-A.I.z*k);sm.visible=true;sm.position.set(e.x,g.position.y+.014,e.y);K.screen(q.width,q.height,clamp(px/200,.8,1.6));K.fade(e.a);K.uniforms.uTone.value.w=g.position.y;g.updateMatrixWorld(true);tm.updateMatrixWorld(true);sm.updateMatrixWorld(true);}
+    const tm=K.trail.mesh,sm=K.shade.mesh;if(n)tm.visible=false;tm.position.set(e.x-A.I.x*k,g.position.y-A.I.y*k,e.y-A.I.z*k);sm.visible=true;sm.position.set(e.x,g.position.y+.014,e.y);K.screen(q.width,q.height,clamp(px/200,.95,1.6)*(LINE[A.id]||1));K.fade(e.a);K.uniforms.uTone.value.w=g.position.y;g.updateMatrixWorld(true);tm.updateMatrixWorld(true);sm.updateMatrixWorld(true);}
    stats.shown++;A.bad=0;}catch(x){fail(x);hideA(A);if((A.bad=(A.bad||0)+1)>=5){const m=models[A.id];if(m){m.phase='old';m.tries=3;}}}}
  for(let i=cast.length-1;i>=0;i--)if(cast[i].seen!==frame)release(cast.splice(i,1)[0]);stats.frames++;stats.ms+=performance.now()-t0;}
 
@@ -118,10 +120,12 @@ function stage(r,L){const t0=performance.now(),q=r.projection,S=r.scene,now=cloc
 let depth=0,skips=null,drawn=[],draws=0,last=[],gen=0;
 // 다른 파일이 뒤늦게 또 감싸면 맨 바깥에서 다시 감싼다. 앞서 감싼 겹은 그냥 지나가게 한다(겹이 둘 다 일하면 안쪽 몸이 분신으로 읽힌다)
 function wrapHero(){if(typeof drawHero!=='function'||drawHero.__r2740||gen>=8)return;const base=drawHero,mine=++gen,w=function(...a){if(mine!==gen)return base.apply(this,a);const p=G(()=>player,null),rec=G(()=>ctx,null),L=rec&&Array.isArray(rec.commands)?rec.commands:null;
-  if(depth){/* 몸 안에서 다시 부른 그리기(분신)는 예전 2D 그대로 */const s=L?L.length:0;try{return base.apply(this,a);}finally{if(skips&&L)skips.push([s,L.length]);}}
-  draws++;if(!L||!can(p))return base.apply(this,a);const s=L.length,al=fin(rec.globalAlpha)?rec.globalAlpha:1,keep=skips;depth++;skips=[];try{return base.apply(this,a);}finally{depth--;const cut=skips;skips=keep;try{mark(p,L,s,al,cut);}catch(e){fail(e);}}};
+  if(depth){/* 몸 안에서 다시 부른 그리기(분신)는 예전 2D 그대로 */const s=L?L.length:0;try{return base.apply(this,a);}finally{if(skips&&L)for(let i=s;i<L.length;i++)skips.add(bare(L[i]));}}
+  draws++;if(!L||!can(p))return base.apply(this,a);const s=L.length,al=fin(rec.globalAlpha)?rec.globalAlpha:1,keep=skips;depth++;skips=new Set();try{return base.apply(this,a);}finally{depth--;const cut=skips;skips=keep;try{mark(p,L,s,al,cut);}catch(e){fail(e);}}};
  for(const k of Object.keys(base))G(()=>{w[k]=base[k];});w.__r2740=true;drawHero=w;G(()=>{if(window.drawHero!==w)window.drawHero=w;});}
-function mark(p,L,s,al,cut){const e={p,id:idOf(p),x:p.x,y:p.y,h:+p.renderHeight||0,a:0};let n=0;for(let i=s;i<L.length;i++){if(cut.some(([a,b])=>i>=a&&i<b))continue;const c=L[i]?.kind==='r1785'?L[i].r1785:L[i];if(isBody(c)){c.r2740=e;if(c.owner.kind==='hero'){n++;e.a=Math.max(e.a,fin(c.style?.globalAlpha)?c.style.globalAlpha:1);}}else if(isFoot(c))c.r2740=e;}
+// 분신은 '몇 번째 명령'이 아니라 명령 자체와 주인의 표지로 가린다: 바깥 덧씌우기가 명령을 끼워 넣거나 빼면 차례가 밀리고, 되풀이 분신(R1524)은 drawHero 를 다시 부르지 않는다. 예전에는 분신이 본체로 읽혀 사라지고 하나만 2D 로 남았다
+const bare=c=>c?.kind==='r1785'?c.r1785:c,isEcho=c=>c?.owner?.r945Clone===true||c?.owner?.r767Clone===true;
+function mark(p,L,s,al,cut){const e={p,id:idOf(p),x:p.x,y:p.y,h:+p.renderHeight||0,a:0};let n=0;for(let i=s;i<L.length;i++){const c=bare(L[i]);if(isEcho(c)){if(isBody(c))c.r2862A=e;/* 이 몸의 분신: R2862 가 3D 로 세운다 */continue;}if(cut.has(c))continue;if(isBody(c)){c.r2740=e;if(c.owner.kind==='hero'){n++;e.a=Math.max(e.a,fin(c.style?.globalAlpha)?c.style.globalAlpha:1);}}else if(isFoot(c))c.r2740=e;}
  if(!n)e.a=al;/* 2D 그림이 아직 안 온 몸 */e.a=clamp(e.a,0,1);drawn.push(e);}
 // 화면에 넘길 목록에서 2D 몸과 그 비침(유령)을 빼고, 3D 로 세울 몸들을 돌려준다. 새로 그린 것이 없는 목록(멈춘 장면을 다시 보임)이면 앞 장면의 것을 그대로 쓴다
 function take(list){const S=new Set(drawn),keys=new Set();let w=0;for(let i=0;i<list.length;i++){const c=list[i];if(c&&c.r2740){S.add(c.r2740);if(c.key!=null)keys.add(String(c.key));stats.taken++;continue;}list[w++]=c;}list.length=w;
@@ -133,7 +137,8 @@ const done=new WeakSet();function wrapCommands(){const s=host()?.commands;if(!s|
 
 // ── 미리 받기 ── 부르고 나서 받으면 2D 로 나왔다가 3D 로 바뀐다. 배치한 영웅은 놓자마자, 부르는 영웅을 조종하면 부를 영웅을 하나씩
 function wanted(){const p=G(()=>player,null),W=[];if(!p)return W;for(const b of [...G(()=>window.__STORYWORLD_HERO_DEFENSE_R720__.allies().map(a=>a.hero),[]),...G(()=>window.__STORYWORLD_HERO_DEFENSE_R720__.bodies().map(idOf),[]),...G(()=>window.__STORYWORLD_EGO_SUMMON_R1157__.bodies().map(idOf),[]),...G(()=>window.__STORYWORLD_HUNTER_SQUAD_R952__.bodies().map(idOf),[])])W.push(b);
- const id=idOf(p),U=window.__STORYWORLD_PASSIVE_UNLOCK_R1025__;if(id==='hunter'&&G(()=>U.summonOpen('slayer'),true))W.push('slayer','hunter');if(id==='seoha')W.push(...G(()=>U.summonList('seoha',['seoha']),[]));if(id==='ego')W.push(...G(()=>Object.keys(HEROES).filter(h=>h!=='hwando'),[]));return [...new Set(W)].filter(h=>typeof h==='string'&&known(h));}
+ // 부를 수 있는 영웅도 미리: 조종 영웅뿐 아니라 배치한 헌터·윤서하·EGO 가 부를 영웅까지(배치한 몸들을 다 받은 다음에)
+ const U=window.__STORYWORLD_PASSIVE_UNLOCK_R1025__;for(const id of new Set([idOf(p),...W])){if(id==='hunter'&&G(()=>U.summonOpen('slayer'),true))W.push('slayer','hunter');if(id==='seoha')W.push(...G(()=>U.summonList('seoha',['seoha']),[]));if(id==='ego')W.push(...G(()=>Object.keys(HEROES).filter(h=>h!=='hwando'),[]));}return [...new Set(W)].filter(h=>typeof h==='string'&&known(h));}
 let mainAt=0;function warm(){if(!on||!G(()=>H13().on()&&H13().inspect().ready,false)||!G(()=>!loading&&!!room,false))return;if(!mainAt)mainAt=performance.now();if(performance.now()-mainAt<1500)return;if(Object.values(models).some(m=>m.phase==='wait'))return;for(const id of wanted())if(!models[id]||models[id].phase==='old'){const m=load(id);if(m&&m.phase==='wait')return;}if(idOf(player)==='hunter')spare('hunter',4);}
 setInterval(()=>{try{wrapHero();wrapCommands();warm();}catch(e){fail(e);}},400);wrapHero();if(typeof addEventListener==='function')addEventListener('load',()=>{try{wrapHero();}catch(e){fail(e);}});
 window.__STORYWORLD_ALLY_HERO3D_R2740__=Object.freeze({revision:REV,on:()=>on,set(v){on=v!==false;G(()=>localStorage.setItem(KEY,on?'on':'off'));if(!on){for(const A of cast.splice(0))release(A);drawn=[];last=[];}return on;},can,ready,load,standing,hook:()=>{wrapHero();wrapCommands();},actors:()=>cast.map(A=>({id:A.id,p:A.p,g:A.g,look:A.look||null})),
