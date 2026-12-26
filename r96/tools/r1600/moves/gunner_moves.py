@@ -129,11 +129,11 @@ def calm(T_=4.8):
     m.foot('L',.105,.085,10);m.foot('R',-.105,-.045,-34);return m
 def run(T_=.59):
     """low port: the muzzle leads the way down-left, both hands stay on the rifle, shoulders swing it only a little"""
-    m=newg(T_,cyc=True);PT=[-4,0,0,9,40,72,62,38,18,2,-13,-9,-4];SW=[(.33,.0,.360,-.594),(.45,.0,.495,-.396),(.55,.0,.500,-.108),(.65,.0,.450,.165),(.76,.0,.372,.400),(.87,.0,.243,.498),(.945,.0,.150,.476)];m.extra.append(legs_of(RunLeg(c,'R',T_,V,0.,z0=.395,x=.068,yaw=3,swing=SW,pit=PT),RunLeg(c,'L',T_,V,.5,z0=.395,x=.068,yaw=3,swing=SW,pit=PT)));N=12;K=K_(m,PATROL)
+    m=newg(T_,cyc=True);PT=[-4,0,0,9,40,72,62,38,18,2,-13,-9,-4];SW=[(.33,.0,.360,-.594),(.45,.0,.495,-.396),(.55,.0,.500,-.108),(.65,.0,.450,.165),(.76,.0,.372,.400),(.87,.0,.243,.498),(.945,.0,.150,.476)];m.extra.append(legs_of(RunLeg(c,'R',T_,V,0.,z0=.395,x=.092,yaw=2,swing=SW,pit=PT),RunLeg(c,'L',T_,V,.5,z0=.395,x=.092,yaw=2,swing=SW,pit=PT)));N=12;K=K_(m,PATROL)
     for i in range(N):
         p=i/N;w=2*np.pi*p;w2=2*w;a=np.cos(w-.30)
         K(p*T_,pel=(.012*np.sin(w),-.092-.032*np.cos(w2-4*np.pi*.10),-.030),pr=(-6+10*np.cos(w-.25),14+1.6*np.cos(w2-1.2),3.4*np.sin(w-.1)),sp=(-4-15*np.cos(w-.42),12+2.2*np.cos(w2-1.9),-3.2*np.sin(w-.2)),hd=(-1-1.5*np.cos(w-.5),2+1.5*np.cos(w2-2.4),1.5*np.sin(w-.4)),shrug=.6,kL=0,kR=0,
-          st=0.,g=(-.125+.010*a,-.198+.016*np.cos(w2-.7),.202),bw=(44-7*np.cos(w-.75),22.5+3.2*np.cos(w2-1.4),16+3*np.sin(w-.4)),lh=(.225,64,42),eR=(.72,-.45,-.55),eL=(.80,-.55,-.20))
+          st=0.,g=(-.135+.010*a,-.205+.016*np.cos(w2-.7),.202),bw=(62-7*np.cos(w-.75),6+3.2*np.cos(w2-1.4),16+3*np.sin(w-.4)),lh=(.225,64,42),eR=(.72,-.45,-.55),eL=(.80,-.55,-.20))
     return m
 def Guard(T_=1.6):
     """the rifle is thrown up as a bar: barrel high on the left, stock low on the right, knees deep behind it"""
