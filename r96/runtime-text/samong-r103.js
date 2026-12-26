@@ -292,7 +292,7 @@
   const sites=r.exploration.nodes.filter(n=>{const d=Math.hypot(n.x-player.x,n.y-player.y);return d>8&&d<22&&Math.hypot(n.x-L.exit.x,n.y-L.exit.y)>4&&(!L.save||Math.hypot(n.x-L.save.x,n.y-L.save.y)>4);});
   for(let n=0;n<2&&sites.length;n++){const s=sites.splice(Math.floor(Math.random()*sites.length),1)[0];const ml=zoneMobs(zm,ep),e=spawn(zm?ml[S.serial%ml.length]:ep.mobs[S.serial%ep.mobs.length],s,{name:zm?.mobName||ep.mobName,hpScale:.6,tag:'z',aggro:9.5});if(e){e.damage=(e.damage||8)*.8;e.speed=(e.speed||1)*1.25;}}}
  function tickAscent(dt){const r=room,x=r.samongR103,ep=EP[x.ep],L=r.exploration.samongR103,z=zoneOf(x.zone),bd=z?.boss||ep.boss;
-  if(z&&S.zoneDone.includes(z.id)){if(!x.portal)openPortal(r,L.dais,nextTitle(z));return;}
+  if(z&&S.zoneDone.includes(z.id)){if(!x.portal&&!window.__STORYWORLD_BOSS_SCENES_R2951__?.ending?.()/* R2966: 끝 장면이 끝난 뒤에 문이 열린다 */)openPortal(r,L.dais,nextTitle(z));return;}
   if(!x.born){x.born=1;for(const q of L.landings)for(let n=0;n<2;n++){const g=ep.guard?.[n%ep.guard.length];if(g)spawn(g,{x:q.x+(n?1.2:-1.2),y:q.y+(n?-.6:.6)},{tag:'g',hpScale:.8,aggro:8});}
    const b=spawn(bd.donor,L.dais,{boss:true,name:bd.name,tag:'b'});if(b){b.spawnState='hidden';b.samongBoss=true;b.patternsR103=R162P(bd.patterns);x.boss=b.id;}}
   const b=r.enemies.find(e=>e.id===x.boss);

@@ -65,4 +65,6 @@ for(const[k,o]of Object.entries({'무한생존':{survival:true},'생존 방':{ro
 {const a=world({fit:1.6}),b=world({fit:3.47});cut(a);cut(b);ok(a.S().size<b.S().size&&a.S().size>=1.5&&b.S().size<=3,'몸이 클수록 자국도 크다('+a.S().size.toFixed(2)+' / '+b.S().size.toFixed(2)+')');}
 {const F=vm.createContext({window:{},console,Math,Object,JSON,Map,Set,WeakMap,WeakSet,navigator:{},localStorage:{getItem:()=>null}});F.addEventListener=()=>{};F.window.addEventListener=()=>{};vm.runInContext(src('first-boss-stage-r2460.js'),F);const A=F.window.__STORYWORLD_FIRST_BOSS_R2460__.pure,R=A.RULE.blow;
  ok(JSON.stringify(R.freeze)===JSON.stringify(pure.RULE.freeze)&&JSON.stringify(R.push)===JSON.stringify(pure.RULE.push)&&JSON.stringify(R.cam)===JSON.stringify(pure.RULE.cam)&&JSON.stringify(R.hurt)===JSON.stringify(pure.RULE.hurt),'문지기에서 고른 값과 같다');ok([[1,0],[-.6,.8],[0,-1]].every(([x,y])=>near(A.turnOf(x,y),pure.turnOf(x,y))),'자국의 방향 셈도 같다');}
+/* R2953 심사에서 받은 다듬을 것 */ok(mat('타락천사 기사')==='metal'&&mat('미카엘라')==='shade'&&mat('백색 사수')==='shade','갑옷 입은 기사는 쇠, 사람과 빛은 그대로');
+ok(pure.deepOf(1.6)===.88&&pure.deepOf(2.19)===.88&&pure.deepOf(2.2)===1&&pure.deepOf(2.96)===1&&pure.deepOf(0)===1&&pure.deepOf(undefined)===1,'작은 보스의 깊은 한 칼만 12% 작다');
 console.log(`${n-bad}/${n}`);process.exit(bad?1:0);
