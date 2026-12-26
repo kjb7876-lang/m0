@@ -44845,12 +44845,12 @@
     {
       "path": "assets/r2066/index.json",
       "bytes": 2285,
-      "sha256": "386e7cd253eb15e0ac43fdf6e5be7ef0335c3b21a198c0534c9b407017d4d74b"
+      "sha256": "f98a0728870a2562f2b575a654d9f8c3f46ff36e0d14b6e1b4c337f19d5b6cf0"
     },
     {
       "path": "assets/r2066/ink.woff2",
-      "bytes": 103564,
-      "sha256": "fbca4d4de103e0feac97e95e23331aa90b004737ce525ee04f9a72984a4eec02"
+      "bytes": 103576,
+      "sha256": "c86c35de56ca8e0ee87c9bfff2051d61c3cb863d97ea23e37dd3813f77c1b326"
     },
     {
       "path": "assets/r2066/logo.webp",
@@ -49136,6 +49136,26 @@
       "path": "assets/r2962/hando03.webp",
       "bytes": 123178,
       "sha256": "031be7c19b7067468c7998dde1af5734f1262f5975bcc662d26c6a01c0bf6827"
+    },
+    {
+      "path": "assets/r2963/murder01.webp",
+      "bytes": 130854,
+      "sha256": "dd50bccf9d04f0f8d527290a8d54cb37dc79872d88228f9568ffd57baf8b11ef"
+    },
+    {
+      "path": "assets/r2963/murder02.webp",
+      "bytes": 117870,
+      "sha256": "1a9218ca79c76014b66d5b5522f04b0a75501b762a5f265b7db7b1858b7a52c8"
+    },
+    {
+      "path": "assets/r2963/murder03.webp",
+      "bytes": 103144,
+      "sha256": "830bcc94cdc3dad092f426db4775cbf4405d892f7318a3d6c7094b3fb5c031cb"
+    },
+    {
+      "path": "assets/r2963/murder04.webp",
+      "bytes": 141390,
+      "sha256": "d4de388030102c4e6f39ba6544076a0c64c81d157d76aefe9919ac303213b741"
     },
     {
       "path": "assets/r299/arch.webp",
@@ -98774,8 +98794,8 @@
     },
     {
       "path": "boss-scene-attacks-r3051.js",
-      "bytes": 30729,
-      "sha256": "ca4452c12e497b680dffc92dd4672a2172e60b390683557f8fe9194dae3df551"
+      "bytes": 31113,
+      "sha256": "f253d30159d06baf7fd383f2eee51af2c69c26e46074db8b3d17ec18d611bc53"
     },
     {
       "path": "boss-scene-attacks-r3052.js",
@@ -98784,8 +98804,8 @@
     },
     {
       "path": "boss-scene-attacks-r3053.js",
-      "bytes": 8189,
-      "sha256": "d783bdb980104e0f9fd111d49fd44c815ab4aa12eb22492f1733314494995ce4"
+      "bytes": 8756,
+      "sha256": "3ff08955fc8583f54dff6feba0c2ca6e451287507c48bcec0486bb96fe4bd36e"
     },
     {
       "path": "boss-scene-attacks-r3054.js",
@@ -98801,6 +98821,11 @@
       "path": "boss-scene-attacks-r3056.js",
       "bytes": 3029,
       "sha256": "9b64a80b81e57dcc270ae3eff1789f32f3bcfca9b5bde48565159fa7efe72d04"
+    },
+    {
+      "path": "boss-scene-attacks-r3057.js",
+      "bytes": 3754,
+      "sha256": "c47e948fa55825f593d3d351837c1abceb1acce93a8c4d0d1d50cfcdb047da8f"
     },
     {
       "path": "boss-scenes-r2951.js",
@@ -98846,6 +98871,11 @@
       "path": "boss-scenes-r2962.js",
       "bytes": 21258,
       "sha256": "0fc5f16388a02740b4a658457fd0cc45116a0abb2fab978e955861d3b97bea4f"
+    },
+    {
+      "path": "boss-scenes-r2963.js",
+      "bytes": 25262,
+      "sha256": "ceb55a7c9917918dfb98a50eca27bbf950bb067f4f590bba7f82b7242aa83485"
     },
     {
       "path": "boss-signature-r1642.js",
@@ -100104,8 +100134,8 @@
     },
     {
       "path": "first-hud-r2069.js",
-      "bytes": 28573,
-      "sha256": "35745232015abcab4b5e721cc94d1c4456d1232273df32475da53e7b542b1769"
+      "bytes": 28576,
+      "sha256": "19f211309bf61725f0ea3b8d2fe5845c4108d3de69311c5b0eb95f9d5ac31d46"
     },
     {
       "path": "first-sound-r2073.js",
@@ -100789,8 +100819,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 6623732,
-      "sha256": "35f8ceefe24959ca9526bda9db841be519be8fec462cbd5792d4d36ee2aefbee"
+      "bytes": 6623833,
+      "sha256": "0cddc4bd614333057ce5552e3ae3efd7b23a1cd18d6ba5b9151d732a924191ba"
     },
     {
       "path": "ink-chars-r1090.js",
@@ -103213,9 +103243,9 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 20642,
-  "totalBytes": 2900663680,
-  "webHTMLSha256": "35f8ceefe24959ca9526bda9db841be519be8fec462cbd5792d4d36ee2aefbee",
+  "fileCount": 20648,
+  "totalBytes": 2901187021,
+  "webHTMLSha256": "0cddc4bd614333057ce5552e3ae3efd7b23a1cd18d6ba5b9151d732a924191ba",
   "largest": [
     {
       "path": "index.html",

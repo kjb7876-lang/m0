@@ -13,8 +13,8 @@
    "file": "ink.woff2",
    "use": "지역 이름·난이도 붓글씨(쓰는 글자만)",
    "source": "East Sea Dokdo",
-   "bytes": 103564,
-   "sha256": "fbca4d4de103e0feac97e95e23331aa90b004737ce525ee04f9a72984a4eec02"
+   "bytes": 103576,
+   "sha256": "c86c35de56ca8e0ee87c9bfff2051d61c3cb863d97ea23e37dd3813f77c1b326"
   },
   {
    "file": "face.woff2",
