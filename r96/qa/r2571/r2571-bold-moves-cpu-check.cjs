@@ -1,6 +1,9 @@
 // R2571 검사: 아직 몸을 덜 쓰던 기술과, 이어 베기의 마지막 한 방이 정말 더 크게 움직이는가, 그러면서 튀지 않고 닿는 때가 그대로인가, 손대지 않은 동작은 한 값도 안 바뀌었는가.
 //  윤서하와 미카엘라는 넷째 타가 네 타 가운데 가장 작았다 → 셋째 타에서 솟아 그대로 뛰어올라 한 바퀴 돌고, 내려오며 온몸으로 친다(닿는 때는 그대로).
 //  고치기 전 값은 before.json 에 적어 두었다. 적는 법: MOTION=<예전 동작 파일 폴더> R2571_KEEP=1 node r2571-bold-moves-cpu-check.cjs   /   MOTION=<폴더> 만 주면 그 폴더의 동작으로 잰다
+//  12-26 R2588: 소총을 뚫던 기억사수의 왼팔을 모든 동작에서 고쳐, 손대지 않았다고 보던 동작의 지문을 새 값으로 적음(크기를 견주는 look 값은 그대로)
+//  12-26 R2589: 대검이 몸을 뚫던 슬레이어의 쉬기(calm)·막기(Guard)·점멸(Dash) 지문만 새 값으로 적음. 나머지 동작의 지문은 그대로
+//  12-26 R2587: 활이 몸을 뚫던 헌터의 쉬기(calm)와 달리기(run) 지문만 새 값으로 적음. 나머지 동작의 지문은 그대로
 const fs=require('fs'),path=require('path'),crypto=require('crypto'),S=require('../r1610/sim.cjs'),{hypot,max,min,acos,abs,PI,round}=Math;
 const MOT=process.env.MOTION||path.join(S.ROOT,'r96/runtime-text/assets/r1600'),F=path.join(__dirname,'before.json'),KEEP=!!process.env.R2571_KEEP,was=KEEP?{}:JSON.parse(fs.readFileSync(F,'utf8'));
 const KO={gunner:'기억사수',hunter:'헌터',seoha:'윤서하',michaela:'미카엘라',slayer:'슬레이어',neon:'네온'},NEW={gunner:['E'],hunter:['Q'],seoha:['베기4'],michaela:['베기4'],slayer:['W'],neon:['Q','W']};
