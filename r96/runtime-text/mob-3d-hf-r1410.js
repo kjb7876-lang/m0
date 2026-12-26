@@ -331,7 +331,7 @@ const NEW3D={
  cultureSlime:{glb:'assets/r2195/c105-e1-id-culture-slime.glb',name:'ID 배양 점액체',size:/id-culture-slime/,eye:12,turn:28,px:200,rim:true},// R2195 cult05
  herbWifeNew:{glb:'assets/mob3d/r2055-last302-herb-wife.glb',name:'잠식된 약방 아낙',size:/villagers\/herbwife-/,eye:12,turn:40,px:268,rim:true,mirror:true},// R2055 last302
  fisherNew:{glb:'assets/mob3d/r2056-last302-fisher.glb',name:'잠식된 어부',size:/villagers\/fisher-/,eye:12,turn:40,px:268,rim:true,mirror:true},// R2056 last302
- sobokNew:{glb:'assets/mob3d/r2057-last302-white-maiden.glb',name:'잠식된 소복 처녀',size:/villagers\/sobok-/,eye:12,turn:40,px:268,rim:true,mirror:true},// R2057 last302
+ sobokNew:{glb:'assets/mob3d/r2057-last302-white-maiden.glb',name:'잠식된 소복 처녀',size:/villagers\/sobok-/,eye:12,turn:40,px:268,rim:true,mirror:true,line:0x5f606c},// R2057 last302
  insomniaFog:{glb:'assets/mob3d/r2058-last303-insomnia-fog-remnant.glb',name:'불면귀의 안개 잔영',size:/10-insomnia-fog-remnant/,eye:12,turn:40,px:210,rim:true,mirror:true},// R2058 last303
 };// NEW3D 끝
 for(const [id,v] of Object.entries(NEW3D))TABLE[id]=[v.glb,/(?!)/,v.name,false];
@@ -391,7 +391,8 @@ function cardView(yaw,prev){const D=Math.PI/180;let d=Number.isFinite(yaw)?(yaw-
  return {v,m,off:v==='F'?lim(d*.4):v==='B'?lim((d-Math.sign(d)*180)*.2):lim(m*(a-75)*.2)};}
 // 그 시각에 보일 그림: [[때, 이름]…] 에서 지난 것 가운데 마지막. 없으면 선 그림 '0'
 const cardArt=(list,t)=>{let k='0';if(Array.isArray(list))for(const [t0,a] of list)if(t>=t0)k=a;return k;},CARD_POSE={idle:'Idle',walk:'Walk',attack:'Attack',hit:'Hit',death:'Death'};
-const shells=id=>isCard(id)?[]:Object.hasOwn(RIM,id)?[...INK,RIM[id]]:INK.slice();
+// line: 먹선 색을 바꾼 몹. 흰 옷에서는 한 점보다 가는 검은 선이 점선으로 끊겨 보여 옷 그늘 빛으로 옅게(R2057)
+const inkOf=id=>NEW3D[id]?.line?[{...INK[0],color:NEW3D[id].line}]:INK,shells=id=>isCard(id)?[]:Object.hasOwn(RIM,id)?[...inkOf(id),RIM[id]]:inkOf(id).slice();
 const GHOST_PREFIX=['r350:ghost:','r448:ghost:','r448:over:'];
 // 몹이 가진 그림 중 몸이 아닌 것(이펙트·표식) — 빼지 않는다.
 const NOT_BODY=/(^|[\/_.-])(fx|vfx|pixelfx|effects?|sigil|telegraph|smoke|spark|blood|proj|projectile|bullet|beam|aura|halo|shadow|icon|bar)([\/_.-]|$)/i;

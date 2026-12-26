@@ -32,4 +32,5 @@ for(const k of ['herbwife','fisher','sobok']){const w=make(),fx=w.fx(k),C=w.draw
 {const w=make(),fx=w.fx('fisher',{r2130Fly:{x:4,y:3,t:.4}});w.win.__STORYWORLD_ACTION_R2130__={pure:{flightAt:u=>({go:Math.max(0,Math.min(1,u))})}};eq(w.draw(fx,10)[0].owner.x,4,'날아가는 몸은 맞은 자리에서');eq(w.draw(fx,10.4)[0].owner.x,6,'떨어진 자리로');}
 for(const f of ['bulmyeongwi-r760.js','mob-3d-death-r1336.js','mob3d-master-r1396.js','mob-3d-r1317.js','mob-3d-hf-r1410.js'])ok(rd('client-source/'+f)===rd('runtime-text/'+f),'원본 = 사본 '+f);
 ok(fs.readFileSync(path.join(ROOT,'.github/workflows/pages.yml'),'utf8').includes('node r96/qa/r2780/r2780-cpu-check.cjs'),'CI 줄');
+{const s=rd('client-source/mob-3d-hf-r1410.js');ok(/sobokNew:\{[^}]*line:0x[4-7]/.test(s),'소복 처녀는 옅은 윤곽선(흰 옷에 검은 점선이 섰음)');ok(/inkOf=id=>NEW3D\[id\]\?\.line\?/.test(s),'윤곽선 색을 표에서 읽음');ok(!/herbWifeNew:\{[^}]*line:/.test(s),'다른 몹은 그대로');}
 if(fail){console.log('R2780 cpu-check FAIL '+fail+'/'+n);process.exit(1);}console.log('R2780 cpu-check PASS '+n);

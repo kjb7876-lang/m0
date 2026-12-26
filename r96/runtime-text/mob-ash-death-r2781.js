@@ -51,7 +51,7 @@ float r2781N(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(m
 // r2781A = 삭은 정도, 식은 정도, 바닥 높이, 몸 높이. 몸 위쪽이 먼저 삭고, 삭는 가장자리만 얇게 빛난다.
 const BODY=ink=>`if(r2781A.y>0.){float r2781O=clamp((r2781Y-r2781A.z)/r2781A.w,0.,1.);vec3 r2781Q=r2781P*r2781K;float r2781D=.44*(.68*r2781N(r2781Q*13.)+.32*r2781N(r2781Q*41.))+.56*(1.-r2781O)+.02-r2781A.x;
 if(r2781D<0.)discard;${ink?'':`float r2781L=dot(gl_FragColor.rgb,vec3(.3,.59,.11));
-gl_FragColor.rgb=mix(gl_FragColor.rgb,r2781C*(.55+1.7*r2781L),r2781A.y);
+gl_FragColor.rgb=mix(gl_FragColor.rgb,r2781C*(.5+3.*r2781L),r2781A.y);
 gl_FragColor.rgb=mix(gl_FragColor.rgb,r2781E,step(.001,r2781A.x)*(1.-smoothstep(.0,.03,r2781D)));`}}
 `;
 const atEnd=(s,add)=>{const k=s.lastIndexOf('}');return s.slice(0,k)+add+s.slice(k);};
@@ -87,7 +87,7 @@ function hang(i,s){s.grid=[];i.model?.traverse?.(o=>{if(/^g\d\d$/.test(o.name))s
  i.mixer.update=function(...a){put(s);const r=s.update.apply(this,a);try{const h=+i.card.h||1.7,m=i.card.view?.m<0?-1:1;for(const q of s.grid){const p=q.b.position;q.x=p.x;q.y=p.y;q.z=p.z;q.set=true;const v=fold(s.style,p.x,p.y,h,+i.card.bot||0,s.now,s.side*m);p.set(v[0],v[1],p.z+v[2]);}}catch(e){fail(e);}return r;};}
 function step(i,s,t){s.now=t-s.at;const a=i.actions;
  if(i.card&&s.update){for(const k in a){const w=k==='idle';a[k].a.enabled=w;a[k].a.setEffectiveWeight(w?1:0);}}
- dress(i,s);const u=ramp(s.now,s.from,s.to),A=s.u.a.value;A.x=1.2*u*(.3+.7*u);A.y=.92*smooth(ramp(s.now,.05,s.from+.3));if(s.now>.05)A.y=Math.max(A.y,.004);A.z=i.g.position.y;if(u>0&&!s.lay)s.lay=i.card?s.h*.6:Math.max(.12,top(i,s)-i.g.position.y);A.w=s.lay||s.h;/* 삭기 시작할 때의 실제 몸 높이: 누운 몸도 위에서부터 삭는다 */
+ dress(i,s);const u=ramp(s.now,s.from,s.to),A=s.u.a.value;A.x=1.2*u*(.3+.7*u);A.y=.92*smooth(ramp(s.now,.18,s.from+.36));if(u>0)A.y=Math.max(A.y,.004);/* 0.3초쯤은 몸의 밝고 어두운 면이 남는다 */A.z=i.g.position.y;if(u>0&&!s.lay)s.lay=i.card?s.h*.6:Math.max(.12,top(i,s)-i.g.position.y);A.w=s.lay||s.h;/* 삭기 시작할 때의 실제 몸 높이: 누운 몸도 위에서부터 삭는다 */
  if(u>0&&s.burst<3&&s.now>=s.from+s.burst*(s.to-s.from)*.27){shed(i,s,t);s.burst++;}}
 
 // ---- 재 조각: 모든 몹이 함께 쓰는 점 묶음 하나 ----
@@ -101,7 +101,7 @@ void main(){float a=now-born.x,u=a/born.y;if(a<0.||u>=1.){gl_Position=vec4(2.,2.
 float s=born.z*6.2832,d=(1.-exp(-2.2*a))/2.2;vec3 p=position+vel*d+vec3(sin(a*3.1+s),0.,cos(a*2.7+s))*.07*u+vec3(0.,.22*a*a,0.);
 gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);gl_PointSize=max(1.5,(.13+.17*fract(born.z*7.3))*(1.-.45*u)*projectionMatrix[1][1]*H*.5/gl_Position.w);v=vec4(min(1.,a*14.)*(1.-smoothstep(.55,1.,u)),born.w,s+a*(2.+3.*fract(born.z*3.7)),floor(fract(born.z*13.1)*8.));}`,
   fragmentShader:`uniform sampler2D map;varying vec4 v;void main(){vec2 q=gl_PointCoord-.5;float c=cos(v.z),s=sin(v.z);q=mat2(c,s,-s,c)*q;if(max(abs(q.x),abs(q.y))>.47)discard;vec4 k=texture2D(map,vec2((v.w+q.x+.5)/8.,((v.y>.5?0.:1.)+q.y+.5)/2.));if(k.a*v.x<.03)discard;gl_FragColor=vec4(k.rgb*(v.y>.5?1.15:.8),k.a*v.x);}`});
- P?.o.removeFromParent();const o=new T.Points(g,m);o.name='r2781-ash';o.frustumCulled=false;o.renderOrder=1e4;r.scene.add(o);return P={scene:r.scene,o,m,A};}
+ P?.o.removeFromParent();const o=new T.Points(g,m);o.name='r2781-ash';o.frustumCulled=false;o.renderOrder=1e4;o.onBeforeRender=()=>{const t=G(()=>time,NaN);if(fin(t))m.uniforms.now.value=t;};/* 죽는 몹이 없어도 시계는 흐른다. 멈추면 조각이 허공에 남는다 */r.scene.add(o);return P={scene:r.scene,o,m,A};}
 function shed(i,s,t){const r=host();if(!r)return;const p=pool(r);p.o.layers.mask=i.g.layers.mask;while(recent.length&&t-recent[0]>1||recent[0]>t)recent.shift();recent.push(t);
  const want=Math.round((low()?C.LOW:C.FLAKES)*Math.min(1,C.CROWD*3/Math.max(1,recent.length))/3),L=s.L.filter(o=>o.visible!==false&&!isInk(o)&&typeof o.getVertexPosition==='function');if(!L.length||want<1)return;probe||=new r.T.Vector3();
  const e=s.e,q=G(()=>player,null),dx=e&&q?e.x-q.x:0,dy=e&&q?e.y-q.y:0,m=Math.hypot(dx,dy)||1,first=next;
