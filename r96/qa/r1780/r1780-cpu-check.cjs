@@ -3,7 +3,7 @@
 const fs=require('fs'),vm=require('vm'),path=require('path'),assert=require('assert');
 const ROOT=path.resolve(__dirname,'../../..'),CS=ROOT+'/r96/client-source/';
 let n=0,unrefs=0;const ok=(c,m)=>{assert.ok(c,m);n++;};const eq=(a,b,m)=>{assert.strictEqual(a,b,m);n++;};
-const KEY='storyworld.r1396.mob3d';
+const KEY='storyworld.r1396.mob3d',TWO={[KEY]:'off'};// R2920: 고른 적 없으면 3D 로 시작한다. 아래 검사는 따로 적지 않으면 '2D 를 고른 사람'에서 시작한다. 고른 적 없는 사람은 ls:{} 로 적는다
 
 function dom({mobile=false}={}){
  const all=[];
@@ -22,7 +22,7 @@ function dom({mobile=false}={}){
  const attached=e=>{for(let p=e;p;p=p.parentNode)if(p===body||p===head)return true;return false;};
  return {body,head,documentElement:body,createElement:t=>mk(t),getElementById:id=>all.find(e=>e.id===id&&attached(e))||null,querySelector:s=>s==='nav.topnav'?nav:null,nav,menu,stage};}
 
-function load({webdriver=false,search='',room={id:'ep1b03',layer:'STORY'},ls={},modal=false,mobile=false,brokenStore=false,noDom=false}={}){
+function load({webdriver=false,search='',room={id:'ep1b03',layer:'STORY'},ls=TWO,modal=false,mobile=false,brokenStore=false,noDom=false}={}){
  const win={},store={...ls},timers=[],mods={},clock={t:1000};const doc=noDom?undefined:dom({mobile});
  const ctx={window:win,navigator:{webdriver},location:{search},room,modal,storyScene:null,started:true,console,document:doc,performance:{now:()=>clock.t},setInterval:f=>{timers.push(f);return {unref(){unrefs++;}};},
   localStorage:{getItem:k=>{if(brokenStore)throw Error('no store');return k in store?store[k]:null;},setItem:(k,v)=>{if(brokenStore)throw Error('no store');store[k]=String(v);}}};
@@ -38,14 +38,15 @@ const shown=b=>b.getAttribute('aria-pressed')==='true'?'3D':'2D';
  btn().fire('click');eq(D.use('r1316','trash',false),true,'한 번 → 즉시 3D');eq(store[KEY],'on','저장 on');eq(shown(btn()),'3D','표시 3D');ok(/3D/.test(tip()),'안내 글 3D');
  btn().fire('click');eq(D.use('r1316','trash',true),false,'두 번 → 즉시 2D');eq(store[KEY],'off','저장 off');eq(shown(btn()),'2D','표시 2D');ok(/2D/.test(tip()),'안내 글 2D');
  for(let i=0;i<21;i++)btn().fire('click');eq(M.on(),true,'빠른 연타 21번 뒤 홀수 = 3D');eq(shown(btn()),'3D','연타 뒤에도 표시 일치');}
+{const {btn,D,M}=load({ls:{}});eq(shown(btn()),'3D','고른 적 없음 → 처음부터 3D(R2920)');eq(D.use('r1316','trash',false),true,'처음부터 3D');btn().fire('click');eq(shown(btn()),'2D','한 번 → 2D');eq(M.explicit(),true,'이제 고른 것');}
 // 2) 다시 열어도 고른 쪽 그대로
 eq(shown(load({ls:{[KEY]:'on'}}).btn()),'3D','저장 on → 3D');eq(shown(load({ls:{[KEY]:'off'}}).btn()),'2D','저장 off → 2D');
 // 3) 저장소가 막힌 브라우저에서도 이번 판은 전환된다
-{const {btn,D}=load({brokenStore:true});btn().fire('click');eq(D.use('r1316','trash',false),true,'저장 실패해도 전환');}
+{const {btn,D}=load({brokenStore:true});btn().fire('click');eq(D.use('r1316','trash',false),false,'저장 실패해도 2D 로 전환');btn().fire('click');eq(D.use('r1316','trash',false),true,'저장 실패해도 3D 로 전환');}
 // 4) 기본 3D 보스(R1590 타락천사 기사): 정한 적 없으면 3D, 버튼은 그 방에서 실제 화면대로 3D 로 보이고 한 번에 2D
 const knight={zone:'last301',name:'타락천사 기사',replaces:'r1410:fallenKnight'};
-{const t=load({room:{id:'last301',layer:'STORY'}});eq(t.M.want3d(),true,'정한 적 없음 → 기본 3D 보스는 3D');eq(shown(t.btn()),'2D','등록 전');t.M.prefer3d(knight);t.tick();eq(shown(t.btn()),'3D','기본 3D 보스 방: 화면대로 3D');
- eq(t.D.use('r1316','trash',false),false,'정한 적 없으면 다른 몹은 그대로 2D');
+{const t=load({ls:{},room:{id:'last301',layer:'STORY'}});eq(t.M.want3d(),true,'정한 적 없음 → 기본 3D 보스는 3D');eq(shown(t.btn()),'3D','등록 전에도 3D(R2920)');t.M.prefer3d(knight);t.tick();eq(shown(t.btn()),'3D','기본 3D 보스 방: 화면대로 3D');
+ eq(t.D.use('r1316','trash',false),true,'정한 적 없으면 다른 몹도 3D(R2920)');eq(t.D.use('r1410','fallenKnight',false),false,'정한 적 없을 때도 옛 3D 모델과 겹치지 않음');
  t.btn().fire('click');eq(t.M.want3d(),false,'한 번 → 그 보스도 2D');eq(t.store[KEY],'off','off 저장');eq(shown(t.btn()),'2D','표시 2D');
  t.btn().fire('click');eq(t.M.want3d(),true,'다시 → 3D');eq(t.D.use('r1410','fallenKnight',false),false,'옛 3D 모델과 겹치지 않음');
  t.room.id='ep1b03';eq(t.D.use('r1410','fallenKnight',false),true,'다른 지역은 옛 표 그대로');}
@@ -64,9 +65,9 @@ for(const room of [{id:'last302',layer:'STORY'},{id:'u204',layer:'STORY'}]){cons
 {const t=load({room:{id:'dist06',layer:'STORY',towerR1431:true}});eq(t.btn().hidden,true,'탑 감춤');t.room.towerR1431=false;t.tick();eq(t.btn().hidden,false,'탑 밖 보임');}
 {const t=load({room:null});eq(t.btn().hidden,true,'방 없음 감춤');}
 // 9) 회귀: 자동 검사(webdriver)는 정하지 않으면 예전 화면 그대로(버튼 없음·기본 3D 보스도 끔), DOM 이 없어도 읽힘
-{const t=load({webdriver:true});eq(t.btn(),null,'webdriver 버튼 없음');eq(t.M.want3d(),false,'webdriver 기본 3D 보스 끔');eq(t.M.mode(),'legacy','legacy');}
-{const t=load({webdriver:true,search:'?mob3d96=0'});ok(t.btn(),'webdriver 라도 주소로 정하면 버튼');}
-eq(load({noDom:true}).M.on(),false,'DOM 없이 읽기');
+{const t=load({webdriver:true,ls:{}});eq(t.btn(),null,'webdriver 버튼 없음');eq(t.M.want3d(),false,'webdriver 기본 3D 보스 끔');eq(t.M.mode(),'legacy','legacy');}
+{const t=load({webdriver:true,ls:{},search:'?mob3d96=0'});ok(t.btn(),'webdriver 라도 주소로 정하면 버튼');}
+eq(load({noDom:true}).M.on(),false,'DOM 없이 읽기');eq(load({noDom:true,ls:{}}).M.on(),true,'DOM 없이도 기본 3D');
 {const u=unrefs;load();ok(unrefs>u,'되풀이 확인이 node 검사를 붙잡지 않음(unref)');}
 // 10) 설정 칸도 같은 값
 {const {M}=load();eq(M.toggle(),true,'toggle() 3D');eq(M.toggle(),false,'toggle() 2D');}
