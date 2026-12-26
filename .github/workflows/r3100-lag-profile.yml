@@ -31,8 +31,16 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - name: Build site
-        run: python scripts/build-r96.py
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+          path: before
+          persist-credentials: false
+          fetch-depth: 1
+          show-progress: false
+      - name: Build both sites
+        run: |
+          (cd before && git log -1 --format='main %h' && python scripts/build-r96.py | tail -1) & python scripts/build-r96.py | tail -1; wait
       - name: Install pinned test browser
         run: |
           npm install --no-save --ignore-scripts playwright@1.56.0
@@ -47,15 +55,17 @@ jobs:
           N: '300'
         run: |
           mkdir -p out ev
-          [ -e out/m0 ] || ln -s "$PWD/r96/hospital-three-pc/site" out/m0
+          mkdir -p out-old; ln -s "$PWD/r96/hospital-three-pc/site" out/m0; ln -s "$PWD/before/r96/hospital-three-pc/site" out-old/m0
           python -m http.server 4399 --bind 127.0.0.1 --directory out > /tmp/http.log 2>&1 &
-          sleep 2
+          python -m http.server 4398 --bind 127.0.0.1 --directory out-old > /tmp/http-old.log 2>&1 &
+          sleep 2; NEW=http://127.0.0.1:4399/m0/ OLD=http://127.0.0.1:4398/m0/
           AT=60,600,1500 timeout 900 node r96/qa/r3100/wraps.mjs 2>&1 | tee ev/wraps.txt
-          OLD="attack-over-hurt-r1246.js=r96/qa/r3100/before/attack-over-hurt-r1246.js,hero-attack-tone-r1306.js=r96/qa/r3100/before/hero-attack-tone-r1306.js"
           for k in 1 2; do
-            echo "== 앞 $k"; SWAP="$OLD" N=1500 STEP=300 timeout 900 node r96/qa/r3100/growth.mjs 2>&1 | tee -a ev/growth-old.txt
-            echo "== 뒤 $k"; N=1500 STEP=300 timeout 900 node r96/qa/r3100/growth.mjs 2>&1 | tee -a ev/growth-new.txt
+            echo "== 앞 $k"; SW_URL=$OLD N=1500 STEP=300 timeout 900 node r96/qa/r3100/growth.mjs 2>&1 | tee -a ev/growth-old.txt
+            echo "== 뒤 $k"; SW_URL=$NEW N=1500 STEP=300 timeout 900 node r96/qa/r3100/growth.mjs 2>&1 | tee -a ev/growth-new.txt
           done
+          node r96/qa/r3100/table.mjs ev/growth-old.txt ev/growth-new.txt
+          pip install -q pillow; for w in OLD NEW; do echo "== 사진 $w"; SW_URL=${!w} OUT="$PWD/ev/$w" timeout 600 node r96/qa/r3100/shots.mjs; done; python r96/qa/r3100/diff.py ev/OLD ev/NEW
       - name: Keep evidence
         if: always()
         uses: actions/upload-artifact@v4

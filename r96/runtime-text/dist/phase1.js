@@ -2324,11 +2324,13 @@ function cloneSpatialMaterialR73(source){
 }
 const ACTOR_HEIGHTS_R1703=[.30,.58,.82],ACTOR_SIDES_R1703=[-.13,0,.13];
 // True when an actor standing behind the wall has at least one body point inside the wall's projected outline.
-function wallCoversR1703(wall,origin,depth,actors){
- const b=wall.bounds,ox=origin.x,oy=origin.y;
+// R3100: the outline is kept at the zoom it was measured at. All of its points spread from the wall's own origin in proportion to the zoom,
+// so `scale` (zoom now / zoom then) carries it over and a camera that breathes during a fight no longer rebuilds every wall every frame.
+function wallCoversR1703(wall,origin,depth,actors,scale=1){
+ const b=wall.bounds,left=b[0]*scale,top=b[1]*scale,right=b[2]*scale,bottom=b[3]*scale,ox=origin.x,oy=origin.y;
  for(const e of actors){
-  if(!(depth>e.depth+.04)||!(e.right-ox>=b[0]&&e.left-ox<=b[2]&&e.bottom-oy>=b[1]&&e.top-oy<=b[3]))continue;
-  for(let i=0;i<e.points.length;i+=2){const x=e.points[i]-ox,y=e.points[i+1]-oy;if(x>=b[0]&&x<=b[2]&&y>=b[1]&&y<=b[3]&&polygonContains(wall.hull,[x,y]))return true;}
+  if(!(depth>e.depth+.04)||!(e.right-ox>=left&&e.left-ox<=right&&e.bottom-oy>=top&&e.top-oy<=bottom))continue;
+  for(let i=0;i<e.points.length;i+=2){const x=e.points[i]-ox,y=e.points[i+1]-oy;if(x>=left&&x<=right&&y>=top&&y<=bottom&&polygonContains(wall.hull,[x/scale,y/scale]))return true;}
  }
  return false;
 }
@@ -2348,13 +2350,13 @@ function contextualWallOcclusion54(renderer,frame){
   const mesh=entry.mesh,w=mesh.userData.originalWall;if(!w||!mesh.visible)continue;
   const origin=projection.worldToScreen(w.x,w.y);
   let cached=mesh.userData.wallHullR73;
-  if(!cached||cached.width!==w.width||cached.depth!==w.depth||cached.height!==w.height||cached.angle!==w.angle||cached.zoom!==projection.zoom||cached.tile!==projection.tile){
+  if(!cached||cached.width!==w.width||cached.depth!==w.depth||cached.height!==w.height||cached.angle!==w.angle||cached.tile!==projection.tile||Math.abs(projection.zoom/cached.zoom-1)>.15){
    const a=w.angle||0,ca=Math.cos(a),sa=Math.sin(a),corners=[];
    for(const h of [0,w.height||0])for(const[x,y]of[[-w.width/2,-w.depth/2],[w.width/2,-w.depth/2],[w.width/2,w.depth/2],[-w.width/2,w.depth/2]]){const p=projection.worldToScreen(w.x+x*ca+y*sa,w.y-x*sa+y*ca,h);corners.push([p.x-origin.x,p.y-origin.y]);}
    corners.sort((p,q)=>p[0]-q[0]||p[1]-q[1]);const cross=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]),half=points=>{const h=[];for(const p of points){while(h.length>1&&cross(h.at(-2),h.at(-1),p)<=0)h.pop();h.push(p);}return h;};
    const hull=half(corners).slice(0,-1).concat(half(corners.slice().reverse()).slice(0,-1));cached={width:w.width,depth:w.depth,height:w.height,angle:w.angle,zoom:projection.zoom,tile:projection.tile,hull,bounds:[Math.min(...hull.map(p=>p[0])),Math.min(...hull.map(p=>p[1])),Math.max(...hull.map(p=>p[0])),Math.max(...hull.map(p=>p[1]))]};mesh.userData.wallHullR73=cached;built++;
   }
-  const target=wallCoversR1703(cached,origin,(w.x+w.y)/2,actors)?.42:1;
+  const target=wallCoversR1703(cached,origin,(w.x+w.y)/2,actors,projection.zoom/cached.zoom)?.42:1;
   let state=mesh.userData.occlusion54;if(!state&&target===1)continue;
   if(!state){
    const original=Array.isArray(mesh.material)?mesh.material:[mesh.material],unique=new Map(),materials=original.map(m=>{if(!unique.has(m)){const c=cloneSpatialMaterialR73(m);c.transparent=true;renderer.spatialResources.add(c);unique.set(m,c);}return unique.get(m);});

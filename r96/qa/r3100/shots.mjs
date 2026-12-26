@@ -1,0 +1,6 @@
+// R3100 두 판의 같은 순간을 찍는다(진짜로 그림). SW_URL=… SCN=… OUT=폴더 AT=90,600,1500 node shots.mjs   같은 씨앗·가상 시계라 두 판의 싸움이 같다.
+import path from 'node:path';import {open} from '../r1700/lib.mjs';
+const E = process.env, AT = (E.AT || '90,600,1500').split(',').map(Number), S = await open(), {A} = S, scn = E.SCN; if (!/^survival/.test(scn)) await S.boot(); await S.go(scn); await S.pilot(); let done = 0;
+for (const at of AT) { const r = await A(async n => { await __vt.run(n, null, [], 1); await __vt.settle(8000, 60); __pfCfg.nullgl = false; __vt.step(); await __vt.settle(8000, 60); const c = __STORYWORLD_PHASE1__.controller.state.three.commands, h = []; for (const e of room.enemies) h.push(e.x.toFixed(4) + ',' + e.y.toFixed(4) + ',' + Math.round(e.hp)); return {t: time.toFixed(4), x: player.x.toFixed(5), y: player.y.toFixed(5), zoom: zoom.toFixed(6), rnd: __vt.calls, rows: c.rows.size, en: h.join(' ')}; }, at - done); done = at + 1;
+  await S.shot(path.join(E.OUT, scn.replace(/\W+/g, '-') + '-' + at + '.png')); await A(() => { __pfCfg.nullgl = true; }); let k = 0; for (const c of r.en) k = (k * 31 + c.charCodeAt(0)) >>> 0; console.log('사진', scn, at, JSON.stringify({...r, en: k})); }
+const errs = await S.errs(); if (errs.length) console.log('오류', errs.slice(0, 3)); await S.b.close();

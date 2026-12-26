@@ -1,7 +1,7 @@
-// R3100 영웅 그리기 감싸기가 놀수록 겹쳐 쌓이지 않는지(가짜 시계로 2분). node r3100-cpu-check.cjs   고치기 전 파일로 돌리려면 BEFORE=1
+// R3100 영웅 그리기 감싸기가 놀수록 겹쳐 쌓이지 않는지(가짜 시계로 2분). node r3100-cpu-check.cjs   고치기 전 파일로 돌리려면 BEFORE=<그 파일들이 있는 폴더>
 'use strict';const fs=require('fs'),path=require('path'),vm=require('vm');
-const SRC=path.join(__dirname,'../../client-source'),old=f=>path.join(__dirname,'before',f);let ok=0,bad=0;const t=(n,c,x='')=>{c?ok++:bad++;console.log((c?'ok  ':'FAIL ')+n+(x!==''?' ('+x+')':''));};
-const read=f=>fs.readFileSync(process.env.BEFORE==='1'&&fs.existsSync(old(f))?old(f):path.join(SRC,f),'utf8');
+const SRC=path.join(__dirname,'../../client-source'),old=f=>path.join(process.env.BEFORE||'',f);let ok=0,bad=0;const t=(n,c,x='')=>{c?ok++:bad++;console.log((c?'ok  ':'FAIL ')+n+(x!==''?' ('+x+')':''));};
+const read=f=>fs.readFileSync(process.env.BEFORE&&fs.existsSync(old(f))?old(f):path.join(SRC,f),'utf8');
 // R1302 의 감싸기는 파일 전체가 3D 도구를 부르므로 그 함수만 떼어 실제 글자 그대로 돌린다
 const h3=fs.readFileSync(path.join(SRC,'hwando-3d-r1302.js'),'utf8').split('\n'),from=h3.findIndex(l=>l.startsWith('function wrapHero()'));let to=from;while(!/wrappedHero\.__r1304=true;drawHero=wrappedHero;\}$/.test(h3[to]))to++;
 const wrap1302='(()=>{let caught=null,heroDepth=0,heroWraps=0,heroGeneration=0,ready=false;const stats={heroCalls:0},nestedCommands=new WeakSet(),active=()=>false,fail=e=>{throw e;},commandArea=()=>0,heroCommands=()=>[];\n'+h3.slice(from,to+1).join('\n')+'\n(function tick(){wrapHero();requestAnimationFrame(tick);})();})();';
@@ -23,4 +23,12 @@ run('player.attackAnim=0;drawHero()');t('그냥 맞으면 피격 그림 그대�
 // 나중에 표식 없는 남이 감싸면 다시 바깥으로 나온다
 run('{const b=drawHero;drawHero=function(...a){return b.apply(this,a);};}');W.run(5000);t('남이 바깥을 차지하면 다시 맨 바깥으로 나온다',W.box.__STORYWORLD_HERO_ATTACK_TONE_R1306__.inspect().installed===true&&run('drawHero.__r1246')===true);
 const after=W.depth();W.run(120000);t('그 뒤에도 쌓이지 않는다',W.depth()<=after+1,after+' → '+W.depth());
+// 벽 비침: 싸우며 카메라 확대가 숨 쉬는 동안, 기억한 벽 윤곽으로 고른 답이 장면마다 윤곽을 새로 만든 답과 같은지
+{const p1=fs.readFileSync(path.join(__dirname,'../../runtime-text/dist/phase1.js'),'utf8'),box={console,window:{},structuredClone,performance:{now:()=>0},URL};box.window=box;box.globalThis=box;vm.createContext(box);vm.runInContext(p1,box);const api=box.StoryPhase1;let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+ const mat=()=>({opacity:1,depthWrite:true,clone(){return mat();}}),mk=()=>{seed=99;return{projection:new api.Projection(),spatialResources:new Set(),wallRows:new Map(Array.from({length:70},(_,i)=>[i,{mesh:{visible:true,material:mat(),userData:{originalWall:{x:rnd()*24+3,y:rnd()*24+3,width:rnd()*5+.4,depth:rnd()*2+.3,height:rnd()*2.5+.8,angle:i%3?0:rnd()*3}}}}]))};};
+ const A=mk(),B=mk();let differ=0,builtA=0,builtB=0,faded=0;const near=(a,b)=>a.length===b.length&&a.every((v,i)=>v===b[i]);
+ for(let i=0;i<900;i++){const zoom=.8*(1+.14*Math.sin(i/23)+.05*Math.sin(i/3)),cam={width:1280,height:720,zoom,camX:15+4*Math.sin(i/60),camY:15+4*Math.cos(i/47),tile:40},frame={zone:'dist00',time:i/60,viewport:{zoom},entities:Array.from({length:30},(_,k)=>({alive:true,hero:!k,enemy:!!k,height:66,x:15+9*Math.sin(i/90+k*2.1),y:15+9*Math.cos(i/70+k*1.7)}))};
+  for(const r of [A,B])r.projection.configure(cam);for(const e of B.wallRows.values())delete e.mesh.userData.wallHullR73;api.contextualWallOcclusion54(A,frame);api.contextualWallOcclusion54(B,frame);builtA+=A.occlusionStats54.hullsBuilt;builtB+=B.occlusionStats54.hullsBuilt;faded+=A.occlusionStats54.fadedWalls;
+  const look=r=>[...r.wallRows.values()].map(e=>e.mesh.userData.occlusion54?.alpha??1);if(!near(look(A),look(B)))differ++;}
+ t('확대가 숨 쉬어도 벽 비침이 새로 셈한 것과 900장면 모두 같다',differ===0&&faded>900,'다른 장면 '+differ+', 비친 벽 '+faded);t('벽 윤곽을 다시 만드는 일이 20분의 1 아래로 준다',builtA<builtB/20,builtB+' → '+builtA);}
 console.log(`R3100 ${ok}/${ok+bad}`);process.exitCode=bad?1:0;
