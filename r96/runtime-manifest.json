@@ -35769,8 +35769,8 @@
     },
     {
       "path": "assets/r1590/samong-s03-spirit-baek-taegang.glb",
-      "bytes": 527572,
-      "sha256": "975264c62a0e2196f92cdad86c378c7233bc5b4a6c5ad942fabdcefc2a4618c8"
+      "bytes": 518788,
+      "sha256": "0f06fe227026e2fa7a7a0aeaa8dfd7f46a58d9ba1fb79629f5b9a6d1552dbfe9"
     },
     {
       "path": "assets/r1590/samong-s03-spirit-han-siwoo.glb",
@@ -98354,8 +98354,8 @@
     },
     {
       "path": "boss3d-kinds-b.js",
-      "bytes": 7968,
-      "sha256": "b981f281475333d13e39e5441cb05bd06bf6ba887195b96ab7d4702e3a9f7504"
+      "bytes": 7967,
+      "sha256": "58f039c241dd5aa89bc27336260a550224e0965c5c394f3ad9219b7bee540b03"
     },
     {
       "path": "boss3d-kinds-c.js",
@@ -102659,7 +102659,7 @@
     }
   ],
   "fileCount": 20531,
-  "totalBytes": 2874887494,
+  "totalBytes": 2874878709,
   "webHTMLSha256": "55d610bc480065b3fcf46f8f315fb19ae5589227e0c0e3c77863f566847c5694",
   "largest": [
     {

@@ -2,7 +2,7 @@
 'use strict';
 module.exports={
  /* R2947 악성 사념체: dream 에 적은 구역 하나에서만 3D */
- spiritBaekTaegang:{name:'백태강 악성 사념체',zones:['dist04'],dream:'sz115-S03-2',glb:'assets/r1590/samong-s03-spirit-baek-taegang.glb',sha:'975264c62a0e2196f92cdad86c378c7233bc5b4a6c5ad942fabdcefc2a4618c8',max:8e5,art:'assets/r2935/sn08/walk_side6.webp',def:true,feet:false,melee:['atk1','atk2'],hold:3.8},
+ spiritBaekTaegang:{name:'백태강 악성 사념체',zones:['dist04'],dream:'sz115-S03-2',glb:'assets/r1590/samong-s03-spirit-baek-taegang.glb',sha:'0f06fe227026e2fa7a7a0aeaa8dfd7f46a58d9ba1fb79629f5b9a6d1552dbfe9',max:8e5,art:'assets/r2935/sn08/walk_side6.webp',def:true,feet:false,melee:['atk1','atk2'],hold:3.8},
  spiritBaekJaein:{name:'백재인 악성 사념체',zones:['dist04'],dream:'sz115-S03-3',glb:'assets/r1590/samong-s03-spirit-baek-jaein.glb',sha:'fdd69edad95872fde620a15487f1995ff1aaa42bdb3dd2298f33275d83d6b4c0',max:8e5,art:'assets/r2935/sn19/walk_side6.webp',def:true,feet:false,melee:['atk1','atk2'],hold:3.8},
  spiritHanSiwoo:{name:'한시우 악성 사념체',zones:['dist04'],dream:'sz115-S03-6',glb:'assets/r1590/samong-s03-spirit-han-siwoo.glb',sha:'ee3da10f6525a61eecd81611afcce7ddbea3dced8f0209f1fc34a5373816d6e8',max:8e5,art:'assets/r2935/sn09/walk_side6.webp',def:true,feet:false,melee:['atk1','atk2'],hold:3.8},
  spiritDogyeom:{name:'도겸 악성 사념체',zones:['ep1a10'],dream:'sz115-RA-3',glb:'assets/r1590/samong-ra-spirit-dogyeom.glb',sha:'2326d2a0f48f7db7c0f3a2807fd3f5a0e7a4de12ff11899d52b98f77c40868d6',max:8e5,art:'assets/r2935/sn13/walk_side6.webp',def:true,feet:false,melee:['atk1','atk2'],hold:3.8},
