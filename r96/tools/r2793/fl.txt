@@ -31,12 +31,12 @@ g47 side=.7 twist=8 seed=22 bend=.8
 120-murder03-rooftop-memory-echo-1 side=.7 twist=12 seed=13 fall=sink sag=.66
 12-repeated-fall-causality-echo side=.6 twist=12 seed=14 hy=.45
 16-mechanized-obedience-seal-orb cells=(1,0,1) bend=.35 side=.5 twist=20 seed=15 hy=.4 fall=sink sag=.7 droop=.2 dz=.8 CR=.5 CON=1.1 pit=.55 reach=1.25
-02-root-spilled-afterimage kind=P fall=sink side=.4 twist=12 seed=16 CR=.5 CON=1.15 GAIN=.92 sag=.48 th=62 pit=.6 reach=1.4
+02-root-spilled-afterimage kind=P fall=sink side=.4 twist=12 seed=16 CR=-.7 CON=1.05 GAIN=1.0 sag=.48 dz=.55 pit=.6 reach=1.4
 25-applause-stand-afterimage side=.6 twist=8 seed=17 hy=.45 fall=sink sag=.82
 15-red-correction-mark side=.7 twist=14 seed=18 hy=.5 CR=.5 CON=1.2 GAIN=.84 fall=sink sag=.66 dz=.62 pit=.55 reach=1.25
 22-paper-figure side=.3 twist=14 seed=19 hy=.5 CR=.6 CON=1.05 GAIN=.8 fall=sink sag=.55
 116-murder02-erased-cctv-echo-1 bend=.3 side=0 twist=16 seed=20 hy=.5 CR=.5 CON=1.1 GAIN=.85 crumb=.05 fall=sink sag=.70 droop=.2
-104-kair01-first-order-drill-wave bend=.5 side=.7 twist=26 seed=22 hy=.25 ex=drill tri=10000 fall=sink sag=.55 CR=.6 CON=1.1 GAIN=1.08
+104-kair01-first-order-drill-wave bend=.5 side=.7 twist=26 seed=22 hy=.25 ex=drill tri=9600 fall=sink sag=.55 CR=.6 CON=1.1 GAIN=1.08
 03-brainwash-signal-slime kind=P side=0 ex=slime tri=9500 twist=10 seed=23 fall=sink bend=1. sag=.55 CR=.6 CON=1.1 GAIN=.95
 20-machine-trial-connector side=.5 twist=10 seed=24 bend=.6 hy=.35 dz=.5 CR=.4 CON=1.1 GAIN=1.05 crumb=.006 pit=.55 reach=1.25 fall=sink sag=.5 rl=0
 119-murder04-concealed-record-link side=1.2 twist=8 seed=25 bend=.7 hy=.4 dz=.45 CR=.4 CON=1.1 GAIN=1. fall=sink sag=.6 pit=.55 reach=1.25 bm=1

@@ -1,20 +1,21 @@
 108-hando01-wall-erosion-seal-soldier cells=(0,4,0) robe=.9 style=push heavy=1.2 WT=1.1 armw=.72 step_=.18 CR=.15 CON=1.0 SAT=1.1 GAIN=1.05
 18-re-raised-challenger cells=(1,1,1) robe=.9 style=thrust dz=.62 bk=0 armw=.75 step_=.2  GAIN=.85 SAT=1. er=4 dk=36 edge=.8  pb=1.6 tw=.5 CR=.15 CON=1.0
-11-ending-splice cells=(1,2,1) style=thrust armw=.8 hy=.45 GAIN=1. CR=.15 CON=1.0 SAT=1.1
+11-ending-splice cells=(1,2,1) style=thrust hy=.45 GAIN=1. CR=.15 CON=1.0 SAT=1.1 rc=118 ln=1.0 armw=1.0 ta=1 stp=1.5 tri=17000
 05-alien-invader cells=(1,2,1) style=lunge heavy=1.2 hy=.36 hand=.22 sh=.72 armw=.8 fat=2.2 fall=slump sag=.5 GAIN=.82 SAT=1.
-24-insomnia-faceless-patient cells=(1,2,1) robe=.8 style=lunge WT=1.2 hy=.36 sh=.62 hand=.34 armw=.8 step_=.18 CON=1.0 SAT=1.1 GAIN=0.92 CR=-.85
+24-insomnia-faceless-patient cells=(1,2,1) robe=.8 WT=1.2 hy=.36 sh=.62 hand=.34 step_=.18 CON=1.0 SAT=1.1 GAIN=0.92 CR=-.85 style=thrust ln=1.1 armw=1.0 tw=0.5 ta=1 rc=128
 03-chalk-escaped-writing cells=(1,2,1) style=thrust hy=.44 hand=.27 cut=.225 sh=.72 armw=.8 CON=1.0 SAT=1.1 CR=-.85 jo=.3 blur=.9 dz=.65 GAIN=1.25 pb=1.6 tw=.5
-17-patched-rag-golem cells=(1,3,1) style=thrust arm=L dz=.62 heavy=1.1 WT=1.25 hy=.38 hand=.32 sh=.74 floor=.01 fy=.022 step_=.12 armw=.7 fall=slump sag=.5 lk=.3 fp=.2 hs=.85 GAIN=.78 SAT=1.2 er=5 tw=.4 pb=1.2 CR=.15 CON=1.0
-13-wall-clockhand-wreck cells=(1,2,1) style=push dz=.72 heavy=1.1 WT=1.3 hy=.36 hand=.40 armw=.3 step_=.16 floor=.004 pit=.4 lk=.6 fp=.4 hs=.7 SAT=.8 er=4 tw=.6 CR=.15 CON=1.0 GAIN=0.88
-15-mechanized-prison-knight cells=(1,3,1) style=thrust dz=.7 heavy=1.2 WT=1.1 armw=1. fall=slump sag=.66 GAIN=.78 SAT=1.1 cut=.01 er=4 one_=-1 tw=.6 CR=.15 CON=1.0
-117-murder04-vacancy-mark-remnant cells=(0,0,0) style=push dz=.75 heavy=1.3 WT=1.2 hy=.33 hand=.28 armw=.62 fall=slump sag=.4 fp=.92 SAT=1.1 er=4 CR=.15 CON=1.0 GAIN=1.0
+17-patched-rag-golem cells=(1,3,1) style=thrust arm=L dz=.62 heavy=1.1 WT=1.25 hy=.38 hand=.32 sh=.74 floor=.01 fy=.022 fall=slump sag=.5 lk=.3 fp=.2 hs=.85 GAIN=.78 SAT=1.2 er=5 tw=.4 pb=1.2 CR=.15 CON=1.0 ta=1 rc=112 ln=1.0 stp=1.4 armw=1.0 step_=0.18 tri=14500 wb=.09 fb=.3
+13-wall-clockhand-wreck cells=(1,2,1) dz=.72 heavy=1.1 WT=1.3 hy=.36 hand=.40 step_=.13 floor=.004 pit=.4 lk=.3 fp=.2 hs=.85 SAT=.8 er=4 tw=.6 CR=.15 CON=1.0 GAIN=0.88 ta=1 style=thrust rc=105 ln=.6 armw=1.0 tri=16000 fall=slump sag=.45 wb=.09 fb=.3 stp=1.1
+15-mechanized-prison-knight cells=(1,3,1) style=thrust dz=.7 heavy=1.2 WT=1.1 armw=1. fall=slump sag=.66 GAIN=.95 SAT=.5 tint=(.99,1.,.98) cut=.01 er=4 one_=-1 CR=.15 CON=1.0 ta=1 rc=112 ln=.8 tw=.5 stp=1.5
+117-murder04-vacancy-mark-remnant cells=(0,0,0) style=push dz=.75 heavy=1.3 WT=1.2 hy=.33 hand=.28 fall=slump sag=.4 fp=.92 SAT=1.1 er=4 CR=.15 GAIN=1.0 ta=1 rc=100 ln=0.9 stp=1.2 armw=1.0 CON=0.85 tri=10500 fb=0.2 pb=1.3
 16-next-seat-shot cells=(1,1,1) robe=.9 style=shoot hy=.38 step_=.18 fall=slump sag=.5 GAIN=.7 SAT=1.5
-20-rule-keeping-mannequin cells=(1,1,1) style=thrust hy=.50 armw=1.1 GAIN=1.0 SAT=.5 tint=(1.0,1.,.95) dk=110 dz=.6 edge=.62 tw=.2 pb=2.5 CR=.15 CON=1.0
-212-fallen-sentinel-mid cells=(0,0,0) robe=1.4 style=push dz=.6 heavy=1.3 WT=1.3 armw=.5 step_=.08 fall=slump sag=.5 SAT=.85 hs=1.03 fp=.2 er=4 dk=45 edge=.7 pb=1.2 CON=1.0 CR=-.7 blur=1.3 GAIN=1.0
+20-rule-keeping-mannequin cells=(1,1,1) style=thrust hy=.50 armw=1.1 SAT=.25 tint=(1.03,.99,.94) dk=110 dz=.6 edge=.62 tw=.2 pb=2.5 CR=.15 CON=1.0 rc=112 ln=0.7 ta=1 stp=1.5 tri=17000 GAIN=1.0 wb=.09 fb=.3
+212-fallen-sentinel-mid cells=(0,0,0) robe=1.4 dz=.6 heavy=1.3 WT=1.3 step_=.08 fall=slump sag=.5 SAT=.85 hs=1.03 fp=.2 er=4 dk=45 edge=.7 CON=1.0 CR=-.7 blur=1.3 GAIN=1.0 style=thrust rc=110 ln=0.7 armw=1.0 ta=1 fb=0.2 wb=.09 tw=0.15 pb=2.0
 08-torn-photo-wraith cells=(1,0,1) sheets=('walk_down4','idle_side4','walk_up4') style=lunge armw=.8 hy=.45 hand=.42 fall=slump sag=.55 GAIN=1.0 hs=.6 CR=.15 CON=1.0 SAT=1.1
 17-mechanized-stage8-mercy-corrector cells=(1,3,1) ham=1 style=swipe heavy=1.2 WT=1.15 hy=.47 hand=.36 armw=.6 sh=.76 step_=.18 fall=slump sag=.55 CR=.5 CON=1.1 GAIN=1.05 SAT=1.1 tri=11500
-053-dist04-stitched-herald cells=(0,0,0) style=lunge jo=.3 dz=.7 heavy=1.1 armw=.75 sh=.72 hand=.44 hy=.45 er=3 CR=.15 CON=1.0 GAIN=1.12 SAT=1.
-01-blindfold-cultist cells=(3,5,3) sheets=('walk_down4','walk_side6','walk_up4') robe=.9 style=push dz=.6 hy=.40 hand=.40 sh=.72 armw=.75 CR=.15 CON=1.05 GAIN=1.25 pb=1.8 tw=.5 heavy=1.3
+053-dist04-stitched-herald cells=(0,0,0) jo=.3 dz=.7 heavy=1.1 sh=.72 hand=.44 hy=.45 er=3 CR=.4 CON=.95 GAIN=1.15 SAT=1. style=thrust rc=112 ln=1.5 armw=1.0 tw=0.6 ta=1 stp=1.5 tri=17000 wb=.09 fb=.3
+01-blindfold-cultist sheets=('walk_down4','walk_side6','walk_up4') robe=.9 dz=.6 hy=.40 hand=.40 sh=.72 CR=.15 CON=1.05 GAIN=1.25 tw=.5 heavy=1.3 ta=1 style=thrust rc=112 ln=1.3 stp=1.5 armw=1.0 cells=(0,5,0) tri=13800 fb=0.3 pb=1.6 wb=.09 SAT=.95
 02-earcovered-cultist cells=(3,1,1) sheets=('walk_down4','walk_side6','walk_up4') robe=.9 style=lunge hy=.40 armw=.6 dz=.7 CR=.15 CON=1.05 GAIN=1.25
 19-black-loop-sparrer cells=(1,1,1) style=lunge dz=.66 hy=.47 hand=.62 sh=.80 ab=(1.4,1.4) armw=.1 GAIN=.95 SAT=1.1  er=3 CR=.15 CON=1.0
 08-clockwork-scavenger cells=(1,1,1) style=thrust arm=R dz=.75 hy=.36 hand=.30 sh=.72 cut=.115 one_=-1 GAIN=1. heavy=1.2 WT=1.15 step_=.16 er=3 tw=.6 CON=1.0 SAT=.9 CR=-.7 blur=1.3
+02-root-spilled-afterimage cells=(0,0,0) robe=1.4 style=thrust dz=.7 hy=.30 hand=.12 sh=.62 armw=.8 step_=.05 jo=.3 er=3 CR=-.7 CON=1.05 GAIN=1.0

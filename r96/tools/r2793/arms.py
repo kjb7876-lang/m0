@@ -1,0 +1,60 @@
+"""팔 따로 짓기: 공격 그림에서 곧게 뻗은 팔(과 무기)을 떠내 관과 덩이로 지어 어깨에 단다. 깎은 몸에서는 그쪽 팔을 뺀다(R2805).
+표 = 몹 이름: [팔…]. 팔 = s 쪽(R·L), art (시트, 칸), path 어깨→손목(화소), r 반지름(화소), hand (상자, 반두께), sc 크기, el 팔꿈치 자리(0~1), dx 어깨를 바깥으로(m), dy 위로, out 벌어짐, more 손에 쥔 다른 덩이 [(상자, 반두께)…], fl 납작함"""
+from hull import *
+AK=('atk_side6',3)
+FRONT={   # 앞그림에서 지울 자리(따로 지은 팔다리가 대신한다): 깎기 전에 뺀다. x0,y0,x1,y1
+ '17-patched-rag-golem':[(292,238,512,512)],
+ '01-blindfold-cultist':[(216,392,286,512)],
+ '117-murder04-vacancy-mark-remnant':[(0,292,188,512),(322,262,512,512)],
+}
+FILL={'01-blindfold-cultist':[(194,328,222,400),(303,322,340,394)]}   # 앞그림의 손: 모양은 두고 옷 빛깔로 덮는다
+ARMS={
+ '104-kair01-first-order-drill-wave':[dict(art=AK,path=[(238,232),(256,262),(274,294),(300,336)],r=[23,19,15,13],hand=((282,316,326,364),12),el=.55,at=(205,212),out=.10,sc=1.15,more=[((306,328,416,420),7)])],
+ '01-blindfold-cultist':[dict(s=q,art=AK,path=[(284,274),(312,270),(348,267),(388,262),(402,257)],r=[17,18,18,15,7],hand=((396,228,454,276),6),el=.5) for q in 'RL'],
+ '117-murder04-vacancy-mark-remnant':[dict(s=q,art=AK,path=[(306,350),(340,364),(380,374),(414,384)],r=[27,29,26,21],hand=((402,358,492,442),17),el=.45,at=((170,285) if q=='R' else (338,285)),out=.12) for q in 'RL'],
+ '053-dist04-stitched-herald':[dict(s=q,art=AK,path=[(290,258),(306,290),(324,322),(342,338)],r=[14,17,18,8],hand=((334,322,406,368),6),el=.45,out=.16,sc=1.15) for q in 'RL'],
+ '20-rule-keeping-mannequin':[dict(art=('atk_side6',3),path=[(222,229),(250,229),(284,230),(322,231)],r=[10,9.5,8,7],hand=((318,216,358,246),9),el=.55,sc=1.12),dict(s='L',art=('atk_side6',3),path=[(208,214),(208,240),(209,280),(210,322)],r=[9,9,8.5,8],hand=((200,318,228,354),8),el=.5,sc=1.12)],
+ '11-ending-splice':[dict(art=('atk_side6',3),path=[(292,226),(318,226),(350,229),(376,231),(386,229)],r=[19,17,15,14,8],hand=((380,206,462,248),7),el=.5),dict(s='L',art=('atk_side6',3),path=[(272,212),(240,220),(212,234),(192,254),(186,264)],r=[18,17,15,13,8],hand=((156,256,194,297),7),el=.5)],
+ '24-insomnia-faceless-patient':[dict(art=('atk_side6',3),path=[(312,272),(330,280),(350,284),(394,288)],r=[17,17,11,8],hand=((388,268,428,312),6),el=.5,sc=1.35)],
+ '212-fallen-sentinel-mid':[dict(art=('atk_side6',3),path=[(312,212),(340,220),(376,218),(422,217),(436,215)],r=[24,21,17,14,11],hand=((428,186,490,246),10),el=.45,sc=1.32,out=.10)],
+ '15-mechanized-prison-knight':[dict(art=('atk_side6',3),path=[(232,212),(262,238),(284,250),(300,252)],r=[30,20,14,13],hand=((294,234,330,276),15),el=.5,more=[((322,200,488,276),7)])],
+ '17-patched-rag-golem':[dict(art=('atk_side6',3),path=[(286,280),(310,292),(350,296),(392,300),(414,300)],r=[36,38,40,42,36],el=.45,s='L',at=(318,250),out=.16)],
+ '13-wall-clockhand-wreck':[dict(art=('atk_side6',3),path=[(286,300),(310,302),(350,304),(395,302),(424,300)],r=[30,31,30,29,24],el=.42,hard=1,sc=1.18)],
+}
+BAND={'01-blindfold-cultist':dict(uv=[(256,167),(284,167)],r=5.5,c=(270,167),rx=19,rz=20,tint=.55)}   # 머리에 두른 띠
+LEGS={   # 다리 = s 쪽, art, path 엉덩이→무릎→발목, r, foot (신 상자, 반두께). 길이는 몸의 다리에 맞춘다
+ '01-blindfold-cultist':[dict(s=q,art=AK,path=[(272,366),(300,378),(324,392),(342,426),(354,456)],r=[24,22,20,17,15],foot=((337,452,406,488),13)) for q in 'RL'],
+ '053-dist04-stitched-herald':[dict(s=q,art=AK,path=[(250,330),(282,346),(309,364),(300,412),(290,456)],r=[21,20,18,14,11],foot=((264,452,337,488),11)) for q in 'RL'],
+ '20-rule-keeping-mannequin':[dict(s=q,art=('atk_side6',3),path=[(244,302),(252,335),(262,368),(269,412),(275,452)],r=[18,15,12,12,10],foot=((257,456,319,492),12)) for q in 'RL'],
+ '11-ending-splice':[dict(s='R',art=('atk_side6',3),path=[(268,328),(305,342),(328,362),(320,410),(312,452)],r=[27,23,21,18,18],foot=((277,455,349,488),13)),dict(s='L',art=('atk_side6',3),path=[(228,356),(202,380),(182,398),(160,428),(146,456)],r=[24,21,18,9,8],foot=((122,455,178,484),12))],
+ '15-mechanized-prison-knight':[dict(s=q,art=('atk_side6',3),path=[(256,312),(280,332),(301,350),(314,392),(326,430)],r=[25,22,20,23,22],foot=((290,424,385,489),20)) for q in 'RL'],
+ '17-patched-rag-golem':[dict(s=q,art=('atk_side6',3),path=[(256,356),(276,378),(294,400),(290,430),(288,462)],r=[36,35,34,33,32],foot=((249,454,348,489),26)) for q in 'RL'],
+ '13-wall-clockhand-wreck':[dict(s=q,art=('atk_side6',3),path=[(280,366),(302,386),(320,402),(315,430),(308,452)],r=[34,34,34,33,34],foot=((266,434,388,484),28),stiff=1) for q in 'RL'],
+}
+def legs(a,name,folder,art,R,H):
+    o=[]
+    for q in LEGS.get(name,()):
+        n=q['s'];A=art(folder,*q['art']);p=np.array(q['path'],float);l=np.r_[0,np.cumsum(np.linalg.norm(np.diff(p,axis=0),axis=1))];S,K,E_=R.J['th'+n],R.J['si'+n],R.J['ft'+n];b=q['foot'][0];hf=(b[3]-b[1])/KG;sc=(S[1]-hf*.8)/l[-1];k=l[2]/l[-1];an=V(E_[0],hf*.8,E_[2]);kn=S+(an-S)*k+V(0,0,.02)
+        R.J['si'+n]=R.T['th'+n]=kn;R.J['ft'+n]=R.T['si'+n]=an;R.T['ft'+n]=V(an[0],.012,an[2]+(b[2]-p[-1][0])/KG-.03)
+        pt_=[S+(kn-S)*(x/l[2]) if x<=l[2] else kn+(an-kn)*((x-l[2])/(l[-1]-l[2])) for x in l];i=len(a.W);rr=q.get('rk',1.)*np.array(q['r'])
+        a.rod(A,[tuple(v) for v in p],q['r'],[(v[0],488-v[1]*KG,v[2]) for v in pt_],list(rr),'si'+n,n=24,m=14,side=(-1. if n=='R' else 1.,0,0),flat=.92,w=280,h=90)
+        for j,v in enumerate(a.P[-1]):
+            t=float(np.clip((kn[1]-v[1])/max(.09,rr.max()/KG*.9)+.5,0,1));t=t*t*(3-2*t);h=0. if q.get('stiff') else float(np.clip((v[1]-S[1]+.07)/.10,0,1));f=float(np.clip((an[1]-v[1])/.06+.5,0,1));w={'hips':h*.6,'th'+n:(1-t)*(1-h*.6),'si'+n:t*(1-f),'ft'+n:t*f};a.W[i+j]={m:x for m,x in w.items() if x>.01}
+        cx=(p[-1][0]);a.slab(A,b,q['foot'][1],'ft'+n,V(an[0],0.,an[2]),M=asm_side(n),R=q['foot'][1]*1.2,step=2.5,tri=700,piv=(cx,b[3]-2));o.append('l'+n)
+    return o
+def asm_side(n):return np.array([[0,0,-1.],[0,1,0],[1,0,0]])   # 그림의 오른쪽이 앞(+Z)
+def build(a,name,folder,art,R,H):
+    """→ 뺄 팔 이름들. 뼈 자리도 새 팔에 맞춘다"""
+    o=[]
+    for q in ARMS[name]:
+        n=q.get('s','R');s=1 if n=='L' else -1;sc=q.get('sc',1.)/KG;A=art(folder,*q['art']);p=np.array(q['path'],float);l=np.r_[0,np.cumsum(np.linalg.norm(np.diff(p,axis=0),axis=1))]*sc;S=(R.J['arm'+n] if 'at' not in q else V((q['at'][0]-a.cf)/KG,(488-q['at'][1])/KG-a.g0,R.J['arm'+n][2]))+V(s*q.get('dx',0.),q.get('dy',0.),q.get('dz',0.));d=nz(V(s*q.get('out',.10),-1,q.get('fw',.06))[None])[0];e=l[-1]*q.get('el',.5)
+        R.J['arm'+n]=S;R.J['fore'+n]=R.T['arm'+n]=S+d*e;W_=S+d*l[-1];R.T['fore'+n]=W_
+        i=len(a.W);a.rod(A,[tuple(v) for v in p],q['r'],[(v[0],488-v[1]*KG,v[2]) for v in (S+d*x for x in l)],[v*sc*KG for v in q['r']],'fore'+n,n=22,m=14,side=(-s*1.,0,0),flat=q.get('fl',.9),w=260,h=90,**(dict(hard=1,box=1,dent=.02) if q.get('hard') else {}))
+        for k,v in enumerate(a.P[-1]):
+            t=float(np.clip(((v-S)@d-e)/max(.07,max(q['r'])*sc*.7)+.5,0,1));t=t*t*(3-2*t);a.W[i+k]={m:w for m,w in (('arm'+n,1-t),('fore'+n,t)) if w>.01}
+        th=nz((p[-1]-p[-2])[None])[0];u=V(th[0],-th[1],0);v=V(-u[1],u[0],0);f=nz((V(0,0,1)-d*d[2])[None])[0];M=np.outer(d,u)+np.outer(f,v)+np.outer(np.cross(d,f),V(0,0,1))
+        for b,T in ([q['hand']] if 'hand' in q else [])+q.get('more',[]):a.slab(A,b,T,'fore'+n,W_,M=M*q.get('sc',1.),R=T*1.1,step=2.,tri=700,piv=tuple(p[-1]))
+        o.append('a'+n)
+    if name in BAND:
+        q=BAND[name];A=art(folder,'walk_down4',a.cell);x,y=(q['c'][0]-a.cf)/KG,q['c'][1]+a.g0*KG;t=np.linspace(-np.pi,np.pi,13);z=(R.J['head'][2]+R.T['head'][2])/2+q.get('z',0.);a.rod((A[0],A[1]*q['tint']),q['uv'],[q['r']]*2,[(x+np.sin(v)*q['rx']/KG,y,z+np.cos(v)*q['rz']/KG) for v in t],[q['r']]*13,'head',n=26,m=8,flat=.4,side=(0,0,1.),w=200,h=24)
+    return o
