@@ -19475,7 +19475,9 @@
     "assets/r2951/dist06.webp",
     "boss-impact-r2950.js",
     "boss-scenes-r2951.js",
-    "mob-rules-r2680.js"
+    "mob-rules-r2680.js",
+    "assets/r2583/ember-petal.webp",
+    "hero-petal-r2583.js"
   ],
   "mediaPaths": [
     "assets/final42-r88/effects/081/atlas.png",
@@ -20550,5 +20552,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "ee12cbe711065884a3220a1253b056a92a6dc5fab12bbb9bf1c5b84c5bad2d5f"
+  "runtimeManifestSHA256": "8e7795c2a7519fb04510f68659de477e3c76eef885c188362143870ca46040c5"
 }
