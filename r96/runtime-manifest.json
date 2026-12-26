@@ -45613,6 +45613,11 @@
       "sha256": "458f1ac168f008bf2b7e6a3f66283ca19296b60fdd76d4026b84eaab116c3add"
     },
     {
+      "path": "assets/r2464/bark-gash.webp",
+      "bytes": 150372,
+      "sha256": "1edd63f4c37051b77b6a28ce3c00b38751e355299931f97d4f000f4fad7813c2"
+    },
+    {
       "path": "assets/r248/mobs/index.json",
       "bytes": 31827,
       "sha256": "5e1b80c4d8b1f9e1d552b008b499fc3196fa64665f27ecf75c52bda18ad4ec87"
@@ -97524,8 +97529,8 @@
     },
     {
       "path": "first-boss-stage-r2460.js",
-      "bytes": 67056,
-      "sha256": "b0dfb59d3ff92be5fcc852d8a9916e7730ed4a3f026a7b2fd10172b3430961b4"
+      "bytes": 73387,
+      "sha256": "562cea32eab5021c37805eb6d92d641cc4beb51716c3f70de67e978765ff777e"
     },
     {
       "path": "first-duel-r2071.js",
@@ -100583,8 +100588,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 20116,
-  "totalBytes": 2830699890,
+  "fileCount": 20117,
+  "totalBytes": 2830856593,
   "webHTMLSha256": "65fafac04dffd930688615cc1ad4836318930753ca428ec75e73cb2eb8799ed4",
   "largest": [
     {
