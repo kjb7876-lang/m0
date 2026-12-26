@@ -36,3 +36,5 @@ g47 side=.7 twist=8 seed=22 bend=.8
 15-red-correction-mark side=.7 twist=14 seed=18 hy=.5 CR=.8 CON=1.2 GAIN=.84 fall=sink sag=.66
 22-paper-figure side=.3 twist=14 seed=19 hy=.5 CR=.6 CON=1.05 GAIN=.8 fall=sink sag=.55
 116-murder02-erased-cctv-echo-1 bend=.3 side=0 twist=16 seed=20 hy=.5 CR=.5 CON=1.1 GAIN=.85 crumb=.05 fall=sink sag=.70 droop=.2
+104-kair01-first-order-drill-wave bend=.5 side=.7 twist=26 seed=22 hy=.25 ex=drill tri=10000 fall=sink sag=.55 CR=.6 CON=1.1 GAIN=1.08
+03-brainwash-signal-slime kind=P side=0 ex=slime tri=9500 twist=10 seed=23 fall=sink bend=1. sag=.55 CR=.6 CON=1.1 GAIN=.95

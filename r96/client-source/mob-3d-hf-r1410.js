@@ -355,6 +355,16 @@ const NEW3D={
  drugCraver:{glb:'assets/mob3d/r1980-ep1a10-drug-craver.glb',name:'약을 갈망하는 자',size:/drug-craver/,eye:12,turn:28},// R1980 ep1a10
  webBoundGuard:{glb:'assets/mob3d/r1981-dist01-web-bound-guardian.glb',name:'거미줄에 묶인 수호병',size:/web-bound-guardian|webguard-/,eye:12,turn:28},// R1981 dist01
  swampSpirit:{glb:'assets/mob3d/r1982-dist02-swamp-spirit.glb',name:'늪에서 되살아난 혼령체',size:/swamp-spirit|swampspirit-/,eye:12,turn:28},// R1982 dist02
+ stitchedHerald:{glb:'assets/mob3d/r2798-stitched-herald.glb',name:'피로 꿰맨 전령',size:/053-dist04-stitched-herald/,eye:12},// R2798 dist04
+ drillKnight:{glb:'assets/mob3d/r2798-first-order-drill-knight.glb',name:'최초명령 훈련파동',also:['최초명령 훈련파동 우두머리'],size:/104-kair01-first-order-drill-wave/,eye:12},// R2798 kair01, 화면 이름은 최초명령 훈련기사
+ egoConnector:{glb:'assets/mob3d/r2798-ego-seizing-connector.glb',name:'EGO 탈취 연결자',size:/02-ego-seizing-connector/,eye:12},// R2798 hando03
+ blindCultist:{glb:'assets/mob3d/r2798-blindfold-cultist.glb',name:'흑장미 눈가린 신도',size:/01-blindfold-cultist/,eye:12},// R2798 cult01
+ deafCultist:{glb:'assets/mob3d/r2798-earcovered-cultist.glb',name:'흑장미 귀막은 신도',size:/02-earcovered-cultist/,eye:12},// R2798 cult01
+ signalSlime:{glb:'assets/mob3d/r2798-brainwash-signal-slime.glb',name:'세뇌 신호 점액체',size:/03-brainwash-signal-slime/,eye:12},// R2798 cult01
+ cableDevourer:{glb:'assets/mob3d/r2798-nerve-cable-devourer.glb',name:'신경 케이블 포식체',size:/05-nerve-cable-devourer/,eye:12},// R2798 cult02
+ gate42:{glb:'assets/mob3d/r2798-time-gatekeeper-42.glb',name:'시간수문장 42',size:/172-kair10-time-gatekeeper-42/,eye:12},// R2798 kair10
+ apronDiner:{glb:'assets/mob3d/r2799-apron-diner.glb',name:'화형식당 앞치마 식객',size:/r200\/shades\/diner-ghoul/,eye:12,px:279,samong:true},// R2799 S-04
+ extraMan:{glb:'assets/mob3d/r2799-torn-extra-man.glb',name:'찢긴 호외의 잔향',size:/samong-s05-wraith-officer/,eye:12,px:268,samong:true},// R2799 S-05, 화면 이름은 찢긴 호외 속 사람의 잔향
 };// NEW3D 끝
 for(const [id,v] of Object.entries(NEW3D))TABLE[id]=[v.glb,/(?!)/,v.name,false];
 // R1450l(12-17): 보스 3D 품질 1·2단계 — 몸 구조별 동작 라이브러리(걸음 성격·고유 공격·예비동작·정점 멈춤·무기 1.3~1.5배) 5종.

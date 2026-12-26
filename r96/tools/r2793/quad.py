@@ -54,19 +54,19 @@ def clips(R,P,spec,leg,K):
     ph={n:(.0 if s>0 else .5)+K['wave']*(1-z) for n,z,s in leg}
     def walk(t):
         p=t/WT;return e.mkd({**{n:step(p+ph[n],st,.11*hv*K['lift'],.60,K['toe'],K['toe']*.5,0,0) for n in lg},'hips.t':(.022*S_(p,.05)*hv,-.030*hv+.020*hv*C_(2*p,.1),0),'hips':(1.5*S_(2*p,.1),4*S_(p,.02),3.0*S_(p,.05)*hv),'body':(1.5*S_(2*p,.2),-4*S_(p,.04),-2*S_(p,.05)),'chest':(2*S_(2*p,.3),-4*S_(p,.06),-1.5*S_(p,.05)*hv),'neck':(3*S_(2*p,.35),2*S_(p,.1),0),'head':(4*S_(2*p,.45),3*S_(p,.15),0),**nk(lambda i:[(5*S_(2*p,.12*i),0,5*S_(p,.15*i)),(7*S_(2*p,.12*i+.12),0,6*S_(p,.15*i+.1)),(9*S_(2*p,.12*i+.24),6*S_(p,.1*i),0)])})
-    fr=[n for n,z,_ in leg if z>.7];hd=K['bite']
+    fr=[n for n,z,_ in leg if z>K['fz']];hd=K['bite']
     A=lambda b,y,pit,h,n,ft=0.,fy=0.,ch=0.:{'hips.t':(0,y,b),'hips':(pit,0,0),'chest':(ch,0,0),'neck':(n,0,0),'head':(h,0,0),**{q:(0,fy,ft,0,0) for q in fr},**nk(lambda i:[(n*1.2,0,0),(n*1.5,0,0),(h*.8,0,0)])}
     atk=[(0,{}),(.13,A(.01,-.02,1,4,3)),(.34,A(-bk*.9,-.07*lh,-3,-14*hd,-9*hd,K['pull'],K['rear'],ch=-4)),(.42,A(-bk,-.09*lh,-4,-17*hd,-11*hd,K['pull'],K['rear'],ch=-5)),(.50,A(ln,-.10*lh,4,10*hd,12*hd,ln*.9,0,ch=5)),(.58,A(ln*1.04,-.13*lh,5,14*hd,14*hd,ln*.9,0,ch=6)),(.76,A(ln*.4,-.05*lh,2,4,4,ln*.45,.04))]
     z0={k:(0,)*len(v) for _,q in atk for k,v in q.items()};atk=e.keyed(atk+[(1.,z0)])
     hit=[(0,{}),(.06,{'hips.t':(.02,-.03,-.08),'hips':(-3,5,3),'body':(-3,4,2),'chest':(-4,4,3),'neck':(-10,-6,4),'head':(-16,-10,6),**nk(lambda i:[(-10,4*(-1)**i,6),(-16,0,8),(-18,0,0)])}),(.17,{'hips.t':(.01,-.02,-.06),'chest':(-2,2,1),'neck':(-4,-2,2),'head':(-6,-4,2)}),(.30,{'neck':(3,0,0),'head':(3,0,0)})]
     z0={k:(0,)*len(v) for _,q in hit for k,v in q.items()};hit=e.keyed(hit+[(.44,z0)])
     def sl(u,p,q):   # 다리가 벌어지며 배가 바닥에 닿고, 머리가 마지막에 떨어진다
-        o={'hips.t':(.03*u,-lh*K['drop']*u,.03*u),'hips':(0,4*u,K['roll']*u),'body':(1*p,2*u,-2*u),'chest':(1.5*p,2*u,3*u),'neck':(K['nd']*.5*q,4*u,4*u),'head':(K['nd']*q,8*u,8*u),**{b+'.t':(0,-K['lid']*u,0) for b in R.order if b.startswith('ld')},**{b+'.t':(0,-K['sink']*q,0) for b in R.order if b.startswith('pt')},**{b:(6*q,0,(14 if i%2 else -10)*q) for i,b in enumerate(b for b in R.order if b.startswith('pt'))},**nk(lambda i:[(K['nf']*(.9 if i<3 else .35)*q,0,12*(-1)**i*q),(K['nf']*(.7 if i<3 else .5)*q,0,10*(-1)**i*q),(K['nf']*.3*q,0,0)]),**{n+'.t':(0,-K['nsink']*q*(i<3),0) for i,n in enumerate(neck)}}
+        o={'hips.t':(.03*u,-lh*K['drop']*u,.03*u),'hips':(0,4*u,K['roll']*u),'body':(1*p,2*u,-2*u),'chest':(1.5*p,2*u,3*u),'neck':(K['nd']*.5*q,4*u,4*u),'head':(K['nd']*q,8*u,8*u),**{b+'.t':(0,-K['lid']*u,0) for b in R.order if b.startswith('ld')},**{b+'.t':(0,-K['sink']*q,0) for b in R.order if b.startswith('pt')},**{b:((-K['fold'] if K['wing'] else 6)*q,0,((-16 if b[-1]=='L' else 16) if K['wing'] else 14 if i%2 else -10)*q) for i,b in enumerate(b for b in R.order if b.startswith('pt'))},**nk(lambda i:[(K['nf']*(.9 if i<3 else .35)*q,0,12*(-1)**i*q),(K['nf']*(.7 if i<3 else .5)*q,0,10*(-1)**i*q),(K['nf']*.3*q,0,0)]),**{n+'.t':(0,-K['nsink']*q*(i<3),0) for i,n in enumerate(neck)}}
         for n,z,s in leg:o[n]=(s*K['spl']*u,.015*u,(z-.45)*K['spl']*1.4*u,(20 if z<.5 else -12)*u,s*18*u)
         return o
     death=e.keyed([(0,{}),(.12,{'hips.t':(.01,.0,-.05),'hips':(-3,4,3),'chest':(-4,3,2),'neck':(-9,-5,3),'head':(-14,-8,5),**nk(lambda i:[(-10,0,6),(-14,0,8),(-16,0,0)])}),(.42,sl(.55,.5,.35)),(.52,sl(.60,.6,.45)),(.78,sl(1.,1.,.95)),(.90,sl(.96,.9,.88)),(1.08,sl(1.02,1.05,1.03)),(1.6,sl(1.03,1.08,1.06))])
     return e,[('Idle',idle,IT,True),('Walk',walk,WT,True),('Attack',atk,1.,False),('Hit',hit,.44,False),('Death',death,1.6,False)]
-BASE=dict(cells=(0,0,0),side='idle_side4',low=(None,None,None),top=(None,None,None),front='front',w=.5,infl=None,tri=9500,step=.17,WT=1.0,heavy=1.,lift=1.,toe=14,wave=.5,back=.13,lunge=.20,bite=1.,drop=.86,roll=8,nd=6,nf=32,spl=.16,sag=.5,flat_=.52,sinkm=.3,legon='',pull=-.02,rear=.03,nsink=0.,gb=.05,floor=0.,SAT=1.3,CON=1.35,GAIN=1.,CR=1.,zz=(.28,.62,.80),up=None,tint=None,roof=.55,hk={})
+BASE=dict(wing={},fz=.7,fold=0,cells=(0,0,0),side='idle_side4',low=(None,None,None),top=(None,None,None),front='front',w=.5,infl=None,tri=9500,step=.17,WT=1.0,heavy=1.,lift=1.,toe=14,wave=.5,back=.13,lunge=.20,bite=1.,drop=.86,roll=8,nd=6,nf=32,spl=.16,sag=.5,flat_=.52,sinkm=.3,legon='',pull=-.02,rear=.03,nsink=0.,gb=.05,floor=0.,SAT=1.3,CON=1.35,GAIN=1.,CR=1.,zz=(.28,.62,.80),up=None,tint=None,roof=.55,hk={})
 def make(name,out,**o):
     T0=time.time();K={**BASE,**SPEC[name],**o};fo=K['folder'];sh=('walk_down4',K['side'],'walk_up4');raw=[art(fo,q,i) for q,i in zip(sh,K['cells'])];S=carve(raw[1],K['low'][1],K['top'][1]);r=np.where(S[0].any(1))[0];y0,y1=r[0],r[-1]
     if K['front']=='side':   # 정면 그림이 비스듬한 몹: 옆그림 앞가슴의 결로 둥근 앞모습을 만든다
@@ -107,6 +107,13 @@ def make(name,out,**o):
             g=K['gb']
             for t in S1:
                 u=float(sm(cu[0]-g,cu[0]+g,t));w=float(sm(cu[1]-g,cu[1]+g,t));z={a[0]:1-u,a[1]:u*(1-w),a[2]:u*w};ws.append({b:x for b,x in z.items() if x>.01})
+    for n,w in K['wing'].items():   # 날개처럼 얇은 판: 옆그림 조각을 부풀려 등에 단다
+        from asm import Asm,SIDE,ry,rz
+        i=col[n];x0,y0,x1,y1=w['box'];b=A_[w.get('sheet','side')];im[1024-STRIP+3:1021,i*pw+3:(i+1)*pw-3]=cv2.resize(b[1][y0:y1,x0:x1],(pw-6,STRIP-6),interpolation=cv2.INTER_CUBIC)
+        for s in (1,-1):
+            t=Asm();at=V(w['x']*s,(488-w['piv'][1])/KG,(w['piv'][0]+w.get('dz',0)-cs)/KG);t.slab(b,w['box'],w.get('T',5.),'z',at,M=ry(-w['yaw']*s)@rz(-w.get('tilt',0)*s)@SIDE,R=w.get('R',8.),step=2.2,tri=w.get('tri',500),piv=w['piv'])
+            v,nn,f=np.vstack(t.P),np.vstack(t.N),np.vstack(t.F);u=np.vstack(t.U)[:,1:];AP.append(v);AN.append(nn);AF.append(f+nb);nb+=len(v);AU.append(np.stack([(i*pw+5+u[:,0]*(pw-10))/2048,(1024-STRIP+5+u[:,1]*(STRIP-10))/1024],1))
+            m='pt'+n+('L' if s>0 else 'R');R.add(m,at,v[np.abs(v-at).sum(1).argmax()],'ld'+w['on']);ws+=[{m:1.}]*len(v)
     P,N,F,uv=np.vstack(AP),np.vstack(AN),np.vstack(AF),np.vstack(AU);g=P[:,1].min();P=P-V(0,g,0)
     for b in list(R.J):R.J[b]=R.J[b]-V(0,g,0);R.T[b]=R.T[b]-V(0,g,0)
     R.J['root']=V(0,0,0);R.T['root']=V(0,.1,0);K['H']=float(P[:,1].max());K['lh']=float(np.mean([R.J['th'+n][1] for n,_,_ in leg]))

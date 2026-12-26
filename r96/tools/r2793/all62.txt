@@ -60,3 +60,10 @@ g33 r1395/162-kair09-time-gatekeeper-33
 g35 r1395/164-kair09-time-gatekeeper-35
 g42 r1395/172-kair10-time-gatekeeper-42
 g47 r1395/179-kair02-time-gatekeeper-47
+202-black-pillar-gargoyle-a r1395/202-black-pillar-gargoyle-a
+212-fallen-sentinel-mid r1395/212-fallen-sentinel-mid
+053-dist04-stitched-herald r1395/053-dist04-stitched-herald
+01-blindfold-cultist r1392/01-blindfold-cultist
+02-earcovered-cultist r1392/02-earcovered-cultist
+104-kair01-first-order-drill-wave r1395/104-kair01-first-order-drill-wave
+03-brainwash-signal-slime r1392/03-brainwash-signal-slime

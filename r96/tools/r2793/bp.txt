@@ -13,3 +13,6 @@
 212-fallen-sentinel-mid cells=(0,0,0) robe=1.4 style=slam heavy=1.3 WT=1.3 armw=.5 step_=.08 fall=slump sag=.86 CR=.5 CON=1.05 GAIN=.92 SAT=1.05 hs=1.03 fp=.2
 08-torn-photo-wraith cells=(1,0,1) sheets=('walk_down4','idle_side4','walk_up4') style=lunge armw=.8 hy=.45 hand=.42 fall=slump sag=.55 CR=.4 CON=1.15 GAIN=1.0 hs=.6
 17-mechanized-stage8-mercy-corrector cells=(1,3,1) ham=1 style=swipe heavy=1.2 WT=1.15 hy=.47 hand=.36 armw=.6 sh=.76 step_=.18 fall=slump sag=.55 CR=.5 CON=1.1 GAIN=1.05 SAT=1.1 tri=11500
+053-dist04-stitched-herald cells=(0,0,0) style=lunge heavy=1.1 armw=.7 sh=.72 hand=.44 hy=.45 fall=slump sag=.7 CR=.25 CON=.80 GAIN=1.08 SAT=.9
+01-blindfold-cultist cells=(3,5,3) sheets=('walk_down4','walk_side6','walk_up4') robe=.9 style=lunge hy=.40 hand=.40 sh=.72 armw=.7 fall=slump sag=.55 CR=.4 CON=1. GAIN=1.05
+02-earcovered-cultist cells=(3,1,1) sheets=('walk_down4','walk_side6','walk_up4') robe=.9 style=lunge hy=.40 armw=.6 fall=slump sag=.7 CR=.4 CON=1. GAIN=1.05
