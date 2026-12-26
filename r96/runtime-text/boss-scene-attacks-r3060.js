@@ -17,7 +17,7 @@ const Q=F.kit,{now,cube,span,side,P}=N.kit,{V,ease,mix,things,of,chime,clank,noi
 // ── 장면마다 두 가지 ── k = 한 대의 세기, brand:false = 낙인(R1358)을 남기지 않는다. 옛 고유 스킬이 걸던 부담에 맞춘 값(qa/r3060)
 const TABLE={
  'sz115-S01-5':[{name:'재단 가위',k:.8,run:()=>snip(()=>pinch({lend:'shears',s:3.1,pull:()=>clank(.7),hit:{fire:4,bits:[['petal',9,4.4,.26,1]],sound:()=>{clank(1.9);noise(.14,.3,5200,1200);}}}))},
-  {name:'주전자의 검은 혀',brand:2,run:()=>arc({row:'tongue',from:spout,n:3,gap:.3,w:.95,w1:.6,rep:.09,flow:1.8,tall:2.6,edge:['thread','thread'],pull:()=>noise(.14,.7,420,120),hit:{fire:3,bits:[['petal',5,4,.24,1]],sound:()=>noise(.18,.35,900,160)}})}],
+  {name:'주전자의 검은 혀',brand:2,run:()=>arc({row:'tongue',from:spout,n:3,gap:.3,w:1.05,w1:.7,rep:.09,flow:1.8,tall:2.4,bow:2,front:1,edge:['thread','thread'],pull:()=>noise(.14,.7,420,120),hit:{fire:3,bits:[['petal',5,4,.24,1]],sound:()=>noise(.18,.35,900,160)}})}],
  'sz115-S02-8':[{name:'열쇠 꾸러미',run:()=>swing({lend:'keys',n:2,s:2.5,lit:[1.4,1.34,1.2],pull:()=>clank(.8),hit:{fire:8,bits:[['dust',6,4.4,.22]],sound:()=>clank(1.8)}})},
   {name:'저절로 쓰이는 문장',brand:2,run:()=>rake({row:'chalk',n:5,gap:.6,w:.62,bit:'dust',glow:.3,pull:()=>noise(.08,.8,5200,3400,'highpass'),crack:()=>noise(.16,.3,4600,900)})}],
  'sz115-S03-7':[{name:'되감기는 태엽',brand:2,run:()=>wheel({row:'coil',n:6,w:.78,w1:.62,rep:.09,tall:2.9,veil:true,bit:'bit',pull:()=>clank(.9),hit:{fire:6,bits:[['bit',9,4.8,.24]],sound:()=>clank(1.7)}})},
