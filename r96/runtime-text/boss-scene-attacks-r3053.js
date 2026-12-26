@@ -15,11 +15,11 @@ function rush(o){const A=now(),e=A.e,p=P(),n=o.n??3,per=o.per??1,gap=o.gap??.36,
  for(let w=0;w<waves;w++){const at=HIT+w*gap,m=aimer(at-DASH-.06,w===1?.2:0);m.at=at;M.push(m);hits(at,BLOW,h=>Math.hypot(h.x-m.x,h.y-m.y)<(o.r??.84));}
  here.sort(per>1?(a,b)=>a.i-b.i:(a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y));
  for(let i=0;i<n;i++)L.push(here.length>=n?here[i]:own(thing({x:e.x,y:e.y,cell:C()[o.cells[0]],s:o.s??2.4,base:true,rise:1,in:.2,out:.2,tint:o.tint,kind:'r3053-run',i})));if(L.some(q=>!q))return null;
- const toBoss=Math.atan2(e.y-p.y,e.x-p.x);
- L.forEach((q,i)=>{const w=per>1?i%waves:i,m=M[w],at=m.at,go=at-DASH,b=o.line?toBoss+(i-(n-1)/2)*.1:per>1?i/n*TAU+.35:Math.atan2(q.y-p.y,q.x-p.x),D=R0+.5,c=Math.cos(b),s=Math.sin(b),face=side(-c,-s)<0?-1:1,late=o.line?i*.42:0;let cut=false,step=i*.4,px=q.x,py=q.y;
+ const toBoss=Math.atan2(e.y-p.y,e.x-p.x);/* spread = 한 덩어리로 겹치지 않게 벌려 서는 각도. 서 있던 차례는 지킨다 */const mid=Math.atan2(L.reduce((v,q)=>v+q.y,0)/n-p.y,L.reduce((v,q)=>v+q.x,0)/n-p.x),turnOf=q=>{const a=Math.atan2(q.y-p.y,q.x-p.x)-mid;return Math.atan2(Math.sin(a),Math.cos(a));},order=L.map((_,i)=>i).sort((a,b)=>turnOf(L[a])-turnOf(L[b])),rank=L.map((_,i)=>order.indexOf(i));
+ L.forEach((q,i)=>{const w=per>1?i%waves:i,m=M[w],at=m.at,go=at-DASH,b=o.line?toBoss+(i-(n-1)/2)*.1:per>1?i/n*TAU+.35:o.spread?mid+(rank[i]-(n-1)/2)*o.spread:Math.atan2(q.y-p.y,q.x-p.x),D=R0+.5,c=Math.cos(b),s=Math.sin(b),bite=o.bite??0,face=side(-c,-s)<0?-1:1,late=o.line?i*.42:0;let cut=false,step=i*.4,px=q.x,py=q.y;
   /* 빌려 간 사이에도 제 자리는 계속 움직인다: 본을 하나 떠 두었다가 그 자리로 돌아간다 */const home={...q};A.back.push(()=>{if(q.move===home.move)Object.assign(q,{...home,tint:q.tint});});
   borrow(q,(v,dt,was)=>{const t=A.t;home.move?.(home,dt);let u=t;if(o.jerk&&t<go){const f=t*6.5+i*.3,b0=Math.floor(f);u=(b0+clamp((f-b0)*3)-i*.3)/6.5;}
-   const in_=ease(span(u,.03+i*.04,.62+i*.05)),coil=ease(span(t,go-.34,go-.02)),k=span(t,go,at),after=span(t,at,at+.24),off=ease(span(t,at+.42,at+1.12)),r=mix(R0+late+.5*coil,0,k*k)-PASS*(1-(1-after)*(1-after)),sway=o.jerk?0:Math.sin(t*3+i*2)*.16*in_*(1-coil);
+   const in_=ease(span(u,.03+i*.04,.62+i*.05)),coil=ease(span(t,go-.34,go-.02)),k=span(t,go,at),/* 문 채로 잠깐 머문 다음 지나간다 */after=span(t,at+bite,at+bite+.24),off=ease(span(t,at+.42,at+1.12)),r=mix(R0+late+.5*coil,0,k*k)-PASS*(1-(1-after)*(1-after)),sway=o.jerk?0:Math.sin(t*3+i*2)*.16*in_*(1-coil);
    const X=m.x+c*r-s*sway,Y=m.y+s*r+c*sway;v.x=mix(mix(home.x,X,in_),home.x,off);v.y=mix(mix(home.y,Y,in_),home.y,off);v.s=mix(was.s,o.s??was.s,in_*(1-off));v.base=true;v.rise=v.riseTo=1;
    const air=Math.sin(Math.PI*span(t,go,at+.2))*(o.leap??0),mx=(v.x-px)-(v.y-py),mv=Math.hypot(v.x-px,v.y-py);px=v.x;py=v.y;step+=mv*1.6;v.h=mix(home.h,air+(t<go?Math.abs(Math.sin(step*Math.PI))*.05:0),in_*(1-off));
    v.flip=t<go-.3&&Math.abs(mx)>.004&&in_<.95?(mx<0?-1:1):t<at+.42?face:mx<0?-1:1;v.cell=t>=go-.05&&t<at+.34?C()[o.cells[2]]:t>=go-.36&&t<go?C()[o.cells[1]]:o.walk?C()[o.walk[Math.floor(step)%2]]:C()[o.cells[0]];
@@ -28,15 +28,15 @@ function rush(o){const A=now(),e=A.e,p=P(),n=o.n??3,per=o.per??1,gap=o.gap??.36,
  return{len:END+1.16,sound:[[0,()=>o.pull?.()],[.45,()=>o.pull?.()]],tick(dt){for(const m of M){m.tick(dt);if(!m.done&&A.t>=m.at){m.done=true;crash(m.x,m.y,{v:.8,shake:.3,...o.hit});}}}};}
 
 /* 감기지 않는 눈: 둘러싸는 동안 모두 뜬다 */
-function stare(o){const A=now(),r=wheel(o);if(!r)return null;const L=of(things,o.lend),c=L.map(q=>[q.cell,q.a,q.flat]);A.back.push(()=>L.forEach((q,i)=>{[q.cell,q.a,q.flat]=c[i];}));const base=r.tick;return{...r,tick(dt){base(dt);const t=A.t;L.forEach((q,i)=>{const wake=t>.15+i*.07&&t<2.5;q.cell=wake?C().open:c[i][0];q.a=wake?1:c[i][1];q.flat=wake?clamp((t-.15-i*.07)/.12,.3,1)*(1-.25*clamp(1-Math.abs(t-.92)*9)):c[i][2];});}};}
+function stare(o){const A=now(),r=wheel(o);if(!r)return null;const L=of(things,o.lend),c=L.map(q=>[q.cell,q.a,q.flat]);A.back.push(()=>L.forEach((q,i)=>{[q.cell,q.a,q.flat]=c[i];}));const base=r.tick;return{...r,tick(dt){base(dt);const t=A.t;L.forEach((q,i)=>{const wake=t>.15+i*.07&&t<2.5;q.cell=wake?C()[o.open??'open']:c[i][0];q.a=wake?1:c[i][1];q.flat=wake?clamp((t-.15-i*.07)/.12,.3,1)*(1-.25*clamp(1-Math.abs(t-.92)*9)):c[i][2];});}};}
 
 // ── 장면마다 두 가지 ── k = 한 대의 세기, brand:false = 낙인(R1358)을 남기지 않는다. 옛 고유 스킬이 걸던 부담에 맞춘 값(qa/r3053)
 const flute=(...L)=>()=>L.forEach(v=>chime(v,.8));
 const TABLE={
- last305:[{name:'늑대 몰이',run:()=>rush({lend:'wolf',cells:['walkA','leap','leap'],walk:['walkA','walkB'],n:4,gap:.3,R:3.1,s:2.55,leap:1.25,puff:'leaf',lit:[1.75,1.7,1.4],pull:flute(5,8),hit:{fire:2,bits:[['leaf',7,3.6,.28,1]],sound:()=>noise(.16,.22,700,180)}})},
-  {name:'솟구치는 말뚝',brand:false,run:()=>march({row:'mist',cell:'stake',n:7,tall:4,tint:[1.6,1.5,1.3],bit:'leaf',pull:flute(1,3),hit:{fire:1,bits:[['leaf',4,3.8,.28,1]],sound:()=>clank(.7)}})}],
+ last305:[{name:'늑대 몰이',run:()=>rush({lend:'wolf',cells:['walkA','leap','leap'],walk:['walkA','walkB'],n:4,gap:.3,R:3.1,s:2.55,leap:1.25,puff:'leaf',lit:[1.06,1.06,.94],spread:.62,bite:.13,pull:flute(5,8),hit:{fire:2,bits:[['leaf',7,3.6,.28,1]],sound:()=>noise(.16,.22,700,180)}})},
+  {name:'솟구치는 말뚝',brand:false,run:()=>march({row:'mist',cell:'stake',n:7,tall:4,tint:[1.08,1,.92],bit:'leaf',pull:flute(1,3),hit:{fire:0,bits:[['leaf',12,4.6,.42,1]],sound:()=>clank(.7)}})}],
  last301:[{name:'여섯 줄기의 검격',k:.9,run:()=>rush({lend:'form',cells:['form','raise','lunge'],n:6,per:3,gap:.52,R:2.9,s:2.9,dash:.16,pass:2,trail:'slash',wide:.58,glow:.5,lit:[1.6,1.6,1.65],tint:[1.35,1.3,1.7],pull:()=>clank(.7),hit:{fire:9,bits:[['feather',5,3.6,.42,1],['stone',4,4.6,.24]],sound:()=>clank(1.7)}})},
-  {name:'성벽을 넘는 바다',k:.9,brand:false,run:()=>wave({row:'brine',crest:'shade',h:2.1,thick:1.5,rows:4,w:1.9,foam:'drop',pull:()=>noise(.18,1,800,140)})}],
+  {name:'성벽을 넘는 바다',k:.9,brand:false,run:()=>wave({row:'brine',lip:['brine','beam'],lipW:[2.1,.16],h:2.5,thick:1.9,rows:4,w:1.9,foam:'drop',pull:()=>noise(.18,1,800,140)})}],
  last302:[{name:'손목을 감는 실',k:.8,run:()=>snare({row:'thread',n:7,w:.075,w1:.075,rep:.9,fan:.44,high:5.8,pull:()=>chime(7,.6),hit:{fire:4,bits:[['scrap',8,3.8,.26,1]],sound:()=>noise(.12,.16,5200,2400,'highpass')}})},
   {name:'끌려온 주민',k:.7,brand:2,run:()=>rush({lend:'puppet',cells:['limp','elbow','reach'],n:3,gap:.42,R:2.9,s:2.45,jerk:true,pass:.9,dash:.18,pull:()=>noise(.06,.14,3800,2600,'highpass'),hit:{fire:0,bits:[['scrap',8,3.6,.3,1],['ash',4,3,.24,1]],sound:()=>noise(.12,.3,1600,300)}})}],
  last303:[{name:'잠을 빼앗는 시선',run:()=>stare({lend:'eye',n:8,s:1.35,h:1.3,bit:'ash',leaf:true,pull:()=>rumble(.6,.7),hit:{fire:6,bits:[['ash',9,3.6,.3,1]],sound:()=>noise(.2,.5,420,80)}})},

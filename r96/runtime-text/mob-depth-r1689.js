@@ -28,12 +28,12 @@ function behind(commands,line,box,was,fx){/* fx 를 주면 같은 한 바퀴에�
  rest.sort((a,b)=>b.d-a.d);const picked=[];
  for(const m of rest){let yes=hits(m.b,m.old?wide:box);for(let i=picked.length-1;!yes&&i>=0;i--)yes=hits(picked[i].b,m.b);/* 바로 앞에서 고른 몹부터 본다: 떼에서는 거의 곧바로 맞는다 */if(yes)picked.push(m);}// 앞에서 뒤로 훑으므로 한 번이면 번짐이 끝난다
  return picked;}
-let was=new Set();
+let was=new Set();const wasOf=new WeakMap();/* 3D 로 선 배치·소환 영웅(R2740)마다 따로 기억한다 */
 const cell=v=>Math.floor(v*4);
-function sink(commands,line,box){const fx=[],L=behind(commands,line,box,was,fx),now=new Set();let n=0;
+function sink(commands,line,box,body){const fx=[],L=behind(commands,line,box,body?wasOf.get(body):was,fx),now=new Set();let n=0;
  for(const {c,d} of L){c.spatialRole='body';const o=c.owner;if(o.id!==undefined)now.add(o.id);
   if(line-d>UPRIGHT){const s=(Math.max(d,line-UPRIGHT-STEP*++n)-d)/2,x=o.x+s,y=o.y+s;c.owner={...o,r83DoorPlane:{ax:x-1,ay:y+1,bx:x+1,by:y-1}};}}
- was=now;
+ if(body)wasOf.set(body,now);else was=now;
  if(L.length){const at=new Map();/* 자리로 바로 찾는다: 몹 떼에서 이펙트마다 모두 견주지 않게 */
   for(const m of L){const o=m.c.owner,x1=cell(o.x+SAME),y0=cell(o.y-SAME),y1=cell(o.y+SAME);for(let x=cell(o.x-SAME);x<=x1;x++)for(let y=y0;y<=y1;y++){const k=x*4096+y,l=at.get(k);if(l)l.push(m);else at.set(k,[m]);}}
   for(const c of fx){const o=c.owner;if(o.r350||o.groundAligned||c.kind!=='image'&&c.kind!=='fill'&&c.kind!=='stroke')continue;
@@ -41,13 +41,16 @@ function sink(commands,line,box){const fx=[],L=behind(commands,line,box,was,fx),
  stats.sunk+=L.length;return L.length;}
 function frame(commands){if(!on||!Array.isArray(commands)||typeof player!=='object'||!player||player.visible===false||typeof room!=='object'||!room||!fin(player.x+player.y))return 0;
  if(G(()=>window.__STORYWORLD_HWANDO3D_R1302__.on())!==true)return 0;// 2D 영웅은 몹과 같은 층이라 원래 순서가 맞다
- stats.frames++;const q=project(player.x,player.y),h=actorHeight();return sink(commands,player.x+player.y,[q.x-h*.34,q.y-h*1.05,q.x+h*.34,q.y+h*.06]);}
+ stats.frames++;const h=actorHeight(),box=o=>{const q=project(o.x,o.y);return [q.x-h*.34,q.y-h*1.05,q.x+h*.34,q.y+h*.06];},F=fighters();if(!F.length)return sink(commands,player.x+player.y,box(player));
+ // 뒤에 선 영웅부터: 그 뒤의 몹은 누구에게도 앞이 아니다. 몹과 이펙트만 먼저 추려 영웅 수만큼 다시 훑지 않게 한다
+ const few=commands.filter(c=>isBody(c)||c?.owner?.kind==='effect');let n=0;for(const e of [...F,{x:player.x,y:player.y}].sort((a,b)=>a.x+a.y-b.x-b.y))n+=sink(few,e.x+e.y,box(e),e.p);return n;}
+const fighters=()=>(G(()=>window.__STORYWORLD_ALLY_HERO3D_R2740__.standing())||[]).filter(e=>e&&e.a>.5&&fin(e.x+e.y));
 const done=new WeakSet();
 function hook(){try{const scene=window.__STORYWORLD_PHASE1__?.controller?.state?.three?.commands;if(!scene||typeof scene.render!=='function'||done.has(scene))return;
  const cur=scene.render;if(!cur.__r1304)return;// R1302 가 먼저 감싼 뒤 그 바깥에 선다(표지를 이어받아 서로 다시 감싸지 않는다)
  const w=function(commands){try{frame(commands);}catch(e){fail(e);}return cur.apply(this,arguments);};
  for(const k of Object.keys(cur))w[k]=cur[k];w.__r1304=w.__r1689=true;scene.render=w;done.add(scene);}catch(e){fail(e);}}
 setInterval(hook,400);hook();
-window.__STORYWORLD_MOB_DEPTH_R1689__=Object.freeze({revision:REV,behind,sink,hook,on:()=>on,set:v=>{on=!!v;try{localStorage.setItem(KEY,on?'on':'off');}catch(_){}return on;},
+window.__STORYWORLD_MOB_DEPTH_R1689__=Object.freeze({revision:REV,behind,sink,fighters,hook,on:()=>on,set:v=>{on=!!v;try{localStorage.setItem(KEY,on?'on':'off');}catch(_){}return on;},
  inspect:()=>({revision:REV,on,stats:{...stats},lastError,presentationOnly:true})});
 })();

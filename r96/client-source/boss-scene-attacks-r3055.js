@@ -10,14 +10,14 @@ const{chime,clank,noise,rumble}=F.kit,{volley,plunge,sweep,march,wheel,arc,roots
 
 // ── 장면마다 두 가지 ── k = 한 대의 세기, brand:false = 낙인(R1358)을 남기지 않는다. 옛 고유 스킬이 걸던 부담에 맞춘 값(qa/r3055)
 const TABLE={
- kair09:[{name:'날아드는 기억의 파편',k:.85,run:()=>volley({lend:'shard',n:4,gap:.24,s:1.5,axis:.5,pull:()=>chime(6,.7),hit:{bits:[['slab',5,4.4,.22],['ash',4,3.2,.26,1]],sound:()=>chime(9)}})},
+ kair09:[{name:'날아드는 기억의 파편',k:.85,run:()=>volley({lend:'shard',n:4,gap:.24,s:1.5,axis:.5,stick:.42,lit:[1.1,1.1,1.16],pull:()=>chime(6,.7),hit:{bits:[['slab',5,4.4,.22],['ash',4,3.2,.26,1]],sound:()=>chime(9)}})},
   {name:'솟구치는 비석',brand:false,run:()=>march({row:'mist',cell:'stone',n:7,tall:3.2,tint:[1.35,1.3,1.6],bit:'ash',pull:()=>rumble(.6,.8),hit:{fire:1,bits:[['slab',4,4.4,.28]],sound:()=>clank(.8)}})}],
  kair10:[{name:'조여드는 여섯 고리',run:()=>noose({row:'glyph',rings:2,w:.46,rep:.22,pull:()=>chime(2,.8),hit:{fire:8,bits:[['ash',6,3.6,.24,1]],sound:()=>clank(1.4)}})},
-  {name:'좁혀 오는 모래기둥',brand:2,run:()=>wheel({row:'sand',n:6,w:1.05,tall:3,bit:'grain',pull:()=>noise(.14,1,900,240),hit:{fire:3,bits:[['grain',9,4.2,.22]],sound:()=>noise(.2,.4,1300,220)}})}],
+  {name:'좁혀 오는 모래기둥',brand:2,run:()=>wheel({row:'sand',n:6,w:1.35,tall:3.5,halo:'beam',bit:'grain',pull:()=>noise(.14,1,900,240),hit:{fire:3,bits:[['grain',9,4.2,.22]],sound:()=>noise(.2,.4,1300,220)}})}],
  kair02:[{name:'다시 걷는 그림자',k:.5,run:()=>rush({lend:'shade',cells:['shade','lunge','lunge'],n:3,gap:.4,R:2.9,s:2.6,pass:1.8,tint:[1.15,1.05,1.2],pull:()=>noise(.1,.6,420,130),hit:{fire:2,bits:[['chip',7,3.8,.26,1]],sound:()=>noise(.16,.24,700,180)}})},
   {name:'떨어지는 기록',k:.6,brand:false,run:()=>volley({lend:'record',n:5,gap:.21,s:1.25,axis:.5,pull:()=>noise(.07,.5,3200,1400),hit:{bits:[['chip',7,4,.24,1]],sound:()=>noise(.14,.3,2600,500)}})}],
- kair03:[{name:'시간을 거두는 바늘',k:.75,run:()=>sweep({row:'needle',trail:'sand',w:.5,w1:.62,rep:.3,flow:0,bit:'grain',pull:()=>clank(.7),crack:()=>clank(1.5)})},
-  {name:'일어서는 케이블',k:.75,brand:false,run:()=>arc({row:'cable',from:roots('cable',v=>V(v[0],.2,v[2])),n:3,gap:.3,w:.5,w1:.24,flow:1.4,tall:3.4,pull:()=>noise(.1,.5,1800,420),hit:{fire:8,bits:[['ash',4,3.2,.26,1]],sound:()=>noise(.14,.26,4200,700)}})}]};
+ kair03:[{name:'시간을 거두는 바늘',k:.75,run:()=>sweep({row:'needle',trail:'sand',dust:true,tip:'spade',w:.42,w1:.2,rep:.3,flow:0,bit:'grain',pull:()=>clank(.7),crack:()=>clank(1.5)})},
+  {name:'일어서는 케이블',k:.75,brand:false,run:()=>arc({row:'cable',from:roots('cable',v=>V(v[0],.2,v[2])),n:3,gap:.3,w:.74,w1:.32,flow:1.4,tall:3.4,pull:()=>noise(.1,.5,1800,420),hit:{fire:8,bits:[['ash',4,3.2,.26,1]],sound:()=>noise(.14,.26,4200,700)}})}]};
 for(const z of Object.keys(TABLE))N.add(z,TABLE[z]);
 window.__STORYWORLD_SCENE_ATTACKS_R3055__=Object.freeze({revision:'R3055',pure:Object.freeze({TABLE})});
 })();

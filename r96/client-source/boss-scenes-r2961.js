@@ -18,7 +18,7 @@ const ACTS={
   on:[6,9,12],posts:[-2.05,-1.42,-.86,.86,1.42,2.05],
   /* 두 겹으로 천천히 돈다. 끝은 늘 아래를 향한다 */
   orbit(i){const e=Q.S.e,g=i%2,a=i/12*TAU*(1)+(i%3)*.12+this.beat*(g?-.22:.3),r=(g?3.55:2.75)+.14*Math.sin(this.beat*1.3+i);return[e.x+Math.cos(a)*r,1.75+g*.95+.22*Math.sin(this.beat*1.7+i*1.9),e.y+Math.sin(a)*r];},
-  shard(i,o={}){const[x,h,y]=this.orbit(i),q=thing({x,y,h,cell:Q.S.D.C[i%3===1?'thin':'dial'],s:.95+.12*(i%3),in:.25,tint:[.84,.8,1],kind:'shard',i,...o});if(!q)return q;q.move=(v,dt)=>{if(!Q.S)return;const[a,b,c]=this.orbit(i),k=near(dt,5);v.x+=(a-v.x)*k;v.h+=(b-v.h)*k;v.y+=(c-v.y)*k;v.rot=.28*Math.sin(this.beat*1.5+i*2.3);v.flat=.7+.3*Math.abs(Math.cos(this.beat*.9+i));};return q;},
+  shard(i,o={}){const[x,h,y]=this.orbit(i),q=thing({x,y,h,cell:Q.S.D.C[['dial','thin','slab'][i%3]],flip:i>2,s:.95+.12*(i%3),in:.25,tint:[.84,.8,1],kind:'shard',i,...o});if(!q)return q;q.move=(v,dt)=>{if(!Q.S)return;const[a,b,c]=this.orbit(i),k=near(dt,5);v.x+=(a-v.x)*k;v.h+=(b-v.h)*k;v.y+=(c-v.y)*k;v.rot=.28*Math.sin(this.beat*1.5+i*2.3);v.flat=.7+.3*Math.abs(Math.cos(this.beat*.9+i));};return q;},
   /* 묘지기의 손에서 파편으로 이어진 명령선 */
   tie(q){const e=Q.S.e,b=V(q.x,q.h+q.s*.34,q.y);return slack(V(e.x-.1,1.95,e.y-.1),b,-.3,.12*Math.sin(this.beat*2+q.i));},
   bind(i,o={}){const q=of(things,'shard').find(v=>v.i===i);return q&&strand({p:this.tie(q),row:Q.S.D.K.order,w:.09,rep:.42,flow:.7,sway:0,speed:3.4,a:.85,kind:'order',i,...o});},

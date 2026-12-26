@@ -79,8 +79,8 @@ def cold():
 def wire():
     """조여 오는 명령선: 붉게 달아오른 가는 줄에 짧은 가시 눈금"""
     im = strip(); d = ImageDraw.Draw(im)
-    for w, col in ((86, (30, 6, 8)), (54, (150, 30, 26)), (24, (255, 112, 74)), (9, (255, 236, 204))): d.line((0, mid, W * 2, mid), fill=col + (255,), width=w)
-    for i in range(24): x = i * W * 2 / 24 + 16; s = 1 if i % 2 else -1; d.polygon([(x - 15, mid + s * 18), (x + 15, mid + s * 18), (x + 22, mid + s * 88)], fill=(40, 8, 8, 255)); d.polygon([(x - 7, mid + s * 20), (x + 8, mid + s * 20), (x + 19, mid + s * 72)], fill=(255, 150, 104, 255))
+    for w, col in ((128, (38, 6, 8)), (92, (196, 40, 28)), (56, (255, 134, 84)), (26, (255, 248, 226))): d.line((0, mid, W * 2, mid), fill=col + (255,), width=w)
+    for i in range(24): x = i * W * 2 / 24 + 16; s = 1 if i % 2 else -1; d.polygon([(x - 17, mid + s * 40), (x + 17, mid + s * 40), (x + 26, mid + s * 108)], fill=(40, 8, 8, 255)); d.polygon([(x - 8, mid + s * 42), (x + 9, mid + s * 42), (x + 22, mid + s * 92)], fill=(255, 150, 104, 255))
     return done(im)
 
 
@@ -89,18 +89,15 @@ def nerve():
     im = strip(); d = ImageDraw.Draw(im); w = lambda x: 58 + 20 * wave(x, 6, .4) + 8 * wave(x, 13, 1)
     P = lambda k, off=0: [(x, mid + off + s * w(x) * k) for s, L in ((-1, range(0, W * 2 + 1, 10)), (1, range(W * 2, -1, -10))) for x in L]
     d.polygon(P(1.28), fill=(16, 10, 24, 255)); d.polygon(P(1), fill=(112, 88, 138, 255)); d.polygon(P(.55, -18), fill=(172, 146, 196, 255)); d.polygon(P(.2, -34), fill=(232, 214, 246, 255))
-    for p, a in ((0, 30), (3.14, 30)):
-        L = [(x, mid + 10 + wave(x, 4, p) * a) for x in range(0, W * 2 + 1, 12)]
-        for z, col in ((24, (18, 34, 70)), (15, (74, 176, 246)), (6, (232, 250, 255))): d.line(L, fill=col + (255,), width=z, joint='curve')
+    # 가운데를 끊김 없이 지나는 신호 한 가닥. 굵어졌다 가늘어질 뿐 점으로 나뉘지 않는다
+    for z, g, col in ((25, 13, (18, 34, 78)), (16, 11, (74, 176, 246)), (7, 8, (236, 251, 255))): d.polygon([(x, mid + 12 + 12 * wave(x, 2, .3) + s * (z + g * max(0, wave(x, 3, 1)))) for s, L in ((-1, range(0, W * 2 + 1, 10)), (1, range(W * 2, -1, -10))) for x in L], fill=col + (255,))
     return done(im)
 
 
 def pulse():
-    """한 발 앞서 오는 신호: 어두운 신경 위를 희고 푸른 맥이 짧게 끊어져 달린다"""
-    im = strip(); d = ImageDraw.Draw(im); gl = Image.new('RGBA', im.size); e = ImageDraw.Draw(gl); d.line((0, mid, W * 2, mid), fill=(24, 18, 40, 255), width=70); d.line((0, mid - 8, W * 2, mid - 8), fill=(96, 76, 130, 255), width=26); L = [(i * W * 2 / 7 + 30, (150, 90, 190, 60, 160, 110, 80)[i]) for i in range(7)]
-    for x, w in L: e.line((x, mid, x + w, mid), fill=(60, 160, 255, 230), width=112)
-    im = Image.alpha_composite(im, gl.filter(BLUR(14))); d = ImageDraw.Draw(im)
-    for x, w in L: d.line((x, mid, x + w, mid), fill=(120, 214, 255, 255), width=66); d.line((x + 12, mid, x + w - 8, mid), fill=(250, 254, 255, 255), width=32)
+    """한 발 앞서 오는 신호: 끊기지 않는 한 가닥 빛 위를 부푼 맥이 달려간다"""
+    im = strip(); d = ImageDraw.Draw(im); gl = Image.new('RGBA', im.size); e = ImageDraw.Draw(gl); hump = lambda x: max(math.exp(-(((x / (W * 2) - q + .5) % 1 - .5) / .075) ** 2) * z for q, z in ((.3, 1), (.78, .7))); P = lambda b, g: [(x, mid + s * (b + g * hump(x) + 5 * wave(x, 9, .7))) for s, L in ((-1, range(0, W * 2 + 1, 8)), (1, range(W * 2, -1, -8))) for x in L]
+    d.polygon(P(40, 34), fill=(24, 18, 44, 255)); e.polygon(P(26, 52), fill=(60, 150, 255, 235)); im = Image.alpha_composite(im, gl.filter(BLUR(13))); d = ImageDraw.Draw(im); d.polygon(P(19, 44), fill=(92, 178, 255, 255)); d.polygon(P(9, 30), fill=(244, 252, 255, 255))
     return done(im)
 
 

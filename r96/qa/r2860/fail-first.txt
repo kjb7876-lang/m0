@@ -1,0 +1,91 @@
+PASS phoenix 크기가 알맞음(삼각형 4천~1만4천, 420KB 아래) 
+PASS phoenix 뼈 무게 합과 번호가 맞음 
+PASS phoenix 발이 바닥, 옆에서만 보이는 판이 아님(두께) 
+PASS phoenix 앞이 +Z 
+PASS phoenix 동작 넷 
+PASS phoenix idle 은 끝과 처음이 이어짐 
+PASS phoenix run 은 끝과 처음이 이어짐 
+PASS phoenix 고유 스킬에서 몸이 크게 움직임 
+PASS goshawk 크기가 알맞음(삼각형 4천~1만4천, 420KB 아래) 
+PASS goshawk 뼈 무게 합과 번호가 맞음 
+PASS goshawk 발이 바닥, 옆에서만 보이는 판이 아님(두께) 
+PASS goshawk 앞이 +Z 
+PASS goshawk 동작 넷 
+PASS goshawk idle 은 끝과 처음이 이어짐 
+PASS goshawk run 은 끝과 처음이 이어짐 
+PASS goshawk 고유 스킬에서 몸이 크게 움직임 
+PASS drone 크기가 알맞음(삼각형 4천~1만4천, 420KB 아래) 
+PASS drone 뼈 무게 합과 번호가 맞음 
+PASS drone 발이 바닥, 옆에서만 보이는 판이 아님(두께) 
+PASS drone 앞이 +Z 
+PASS drone 동작 넷 
+PASS drone idle 은 끝과 처음이 이어짐 
+PASS drone run 은 끝과 처음이 이어짐 
+PASS drone 고유 스킬에서 몸이 크게 움직임 
+PASS dart-frog 크기가 알맞음(삼각형 4천~1만4천, 420KB 아래) 
+PASS dart-frog 뼈 무게 합과 번호가 맞음 
+PASS dart-frog 발이 바닥, 옆에서만 보이는 판이 아님(두께) 
+PASS dart-frog 앞이 +Z 
+PASS dart-frog 동작 넷 
+PASS dart-frog idle 은 끝과 처음이 이어짐 
+PASS dart-frog run 은 끝과 처음이 이어짐 
+PASS dart-frog 고유 스킬에서 몸이 크게 움직임 
+PASS lamb 크기가 알맞음(삼각형 4천~1만4천, 420KB 아래) 
+PASS lamb 뼈 무게 합과 번호가 맞음 
+PASS lamb 발이 바닥, 옆에서만 보이는 판이 아님(두께) 
+PASS lamb 앞이 +Z 
+PASS lamb 동작 넷 
+PASS lamb idle 은 끝과 처음이 이어짐 
+PASS lamb run 은 끝과 처음이 이어짐 
+PASS lamb 고유 스킬에서 몸이 크게 움직임 
+PASS mammoth 크기가 알맞음(삼각형 4천~1만4천, 420KB 아래) 
+PASS mammoth 뼈 무게 합과 번호가 맞음 
+PASS mammoth 발이 바닥, 옆에서만 보이는 판이 아님(두께) 
+PASS mammoth 앞이 +Z 
+PASS mammoth 동작 넷 
+PASS mammoth idle 은 끝과 처음이 이어짐 
+PASS mammoth run 은 끝과 처음이 이어짐 
+PASS mammoth 고유 스킬에서 몸이 크게 움직임 
+PASS clock-rabbit 크기가 알맞음(삼각형 4천~1만4천, 420KB 아래) 
+PASS clock-rabbit 뼈 무게 합과 번호가 맞음 
+PASS clock-rabbit 발이 바닥, 옆에서만 보이는 판이 아님(두께) 
+PASS clock-rabbit 앞이 +Z 
+PASS clock-rabbit 동작 넷 
+PASS clock-rabbit idle 은 끝과 처음이 이어짐 
+PASS clock-rabbit run 은 끝과 처음이 이어짐 
+PASS clock-rabbit 고유 스킬에서 몸이 크게 움직임 
+PASS tiger 크기가 알맞음(삼각형 4천~1만4천, 420KB 아래) 
+PASS tiger 뼈 무게 합과 번호가 맞음 
+PASS tiger 발이 바닥, 옆에서만 보이는 판이 아님(두께) 
+PASS tiger 앞이 +Z 
+PASS tiger 동작 넷 
+PASS tiger idle 은 끝과 처음이 이어짐 
+PASS tiger run 은 끝과 처음이 이어짐 
+PASS tiger 고유 스킬에서 몸이 크게 움직임 
+PASS chameleon 크기가 알맞음(삼각형 4천~1만4천, 420KB 아래) 
+PASS chameleon 뼈 무게 합과 번호가 맞음 
+PASS chameleon 발이 바닥, 옆에서만 보이는 판이 아님(두께) 
+PASS chameleon 앞이 +Z 
+PASS chameleon 동작 넷 
+PASS chameleon idle 은 끝과 처음이 이어짐 
+PASS chameleon run 은 끝과 처음이 이어짐 
+PASS chameleon 고유 스킬에서 몸이 크게 움직임 
+PASS thunderbird 크기가 알맞음(삼각형 4천~1만4천, 420KB 아래) 
+PASS thunderbird 뼈 무게 합과 번호가 맞음 
+PASS thunderbird 발이 바닥, 옆에서만 보이는 판이 아님(두께) 
+PASS thunderbird 앞이 +Z 
+PASS thunderbird 동작 넷 
+PASS thunderbird idle 은 끝과 처음이 이어짐 
+PASS thunderbird run 은 끝과 처음이 이어짐 
+PASS thunderbird 고유 스킬에서 몸이 크게 움직임 
+FAIL 새 파일이 열림 ""
+FAIL 3D 가 맡으면 2D 몸을 안 그림 {"draws":[0,0],"calls":[]}
+PASS 모델이 아직이면 2D 몸 
+PASS 새 파일이 없어도 예전 그대로 
+FAIL 덤벼드는 잔상도 3D [0,0]
+PASS 적중 그림은 그대로 
+FAIL 순간이동 잔상도 3D [0,0,0,256,0,0,0,0,256,0]
+FAIL 고유 스킬도 3D ""
+FAIL 화면·공개 점검·목록·CI 에 모두 들어감 [false,false,false,false]
+FAIL 모델 열 개가 목록에 있음 ""
+{"total":90,"failed":7}
