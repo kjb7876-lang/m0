@@ -34,8 +34,8 @@ const models=Object.create(null);let mods=null;
 function lib(){return mods||=Promise.all([import('./vendor/three/examples/jsm/loaders/GLTFLoader.js'),import('./vendor/three/examples/jsm/utils/SkeletonUtils.js')]);}
 function load(id){let m=models[id];if(!use()||!IDS.has(id)||m&&(m.phase!=='old'||m.tries>=3||performance.now()<m.again))return m||null;const r=host();if(!r)return null;m=models[id]={phase:'wait',tries:(m?.tries||0)+1,again:0,id,pool:[],ghosts:[]};stats.loads++;
  (async()=>{const [{GLTFLoader},{clone}]=await lib(),path='assets/r2860/'+id+'.glb',g=await new GLTFLoader().loadAsync(G(()=>urlFor(path),path)||path);if(!g.animations.length)throw Error('R2860 clips '+id);
-  m.scene=g.scene;m.clips=g.animations;m.clone=clone;const q=host()||r;for(const A of [build(q.T,m,false),build(q.T,m,true),build(q.T,m,true)]){(A.ghost?m.ghosts:m.pool).push(A);q.scene.add(A.g);A.g.visible=true;}
-  /* 부르기 전에 셰이더까지 준비해 나오는 순간 멈칫하지 않게 */try{const c=q.renderer.compileAsync?.(m.pool[0].g,q.camera,q.scene);if(c)await Promise.race([c.catch(()=>{}),new Promise(f=>setTimeout(f,4000))]);}finally{for(const A of [...m.pool,...m.ghosts])if(!A.used)A.g.visible=false;}
+  m.scene=g.scene;m.clips=g.animations;m.clone=clone;const q=host()||r;for(const A of [build(q.T,m,false),build(q.T,m,true),build(q.T,m,true)])(A.ghost?m.ghosts:m.pool).push(A);
+  /* 부르기 전에 셰이더까지 준비해 나오는 순간 멈칫하지 않게 */await prewarm(q,[...m.pool,...m.ghosts].map(A=>A.g));
   m.phase='ready';})().catch(e=>{m.phase='old';m.again=performance.now()+8000;stats.failed++;fail(e);});return m;}
 
 // ── 배우 ──
@@ -51,6 +51,8 @@ function build(T,m,ghost){const g=new T.Group(),model=m.clone(m.scene);g.name='r
  if(!ghost){const s=A.shade=new T.Mesh(new T.PlaneGeometry(1,1).rotateX(-Math.PI/2),new T.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{uA:{value:.4}},vertexShader:SHADE_V,fragmentShader:SHADE_F}));s.renderOrder=-10;g.add(s);}
  g.traverse(o=>{o.layers.set(LAYER);o.userData.r1055Skip=o.userData.r451=true;o.frustumCulled=false;if(o.isMesh)o.castShadow=o.receiveShadow=false;});
  A.mix=new T.AnimationMixer(model);A.act={};for(const c of m.clips){const a=A.act[c.name]=A.mix.clipAction(c);a.play();a.setEffectiveWeight(0);a.len=c.duration;}stats.built++;return A;}
+// 셰이더를 미리 짓는다. 따로 둔 장면에 담아 지으므로 짓는 몇 초 동안 지도 원점에 몸이 비치지 않는다(빛은 진짜 장면의 것)
+async function prewarm(q,gs){const s=new q.T.Scene();for(const g of gs){s.add(g);g.visible=true;}try{const c=q.renderer.compileAsync?.(s,q.camera,q.scene);if(c)await Promise.race([c.catch(()=>{}),new Promise(f=>setTimeout(f,4000))]);}catch(_){}finally{for(const g of gs)if(g.parent===s){g.visible=false;s.remove(g);}}}
 const setPose=(A,L)=>{for(const k in A.act)A.act[k].setEffectiveWeight(0);for(const [k,u,w] of L){const a=A.act[k];if(a&&w>0){a.time=clamp(u,0,1)*a.len*.99999;a.setEffectiveWeight(w);}}A.mix.update(0);};
 
 // ── 그리는 쪽이 넘겨 준 이번 장면의 몸들 ──

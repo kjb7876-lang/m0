@@ -49,7 +49,7 @@ function load(id){const r=host();if(!on||!id||!r||!known(id))return null;let m=m
   await MeshoptDecoder.ready;const loader=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);if(id===HW)TOWER().prefetchWeapon(HW,loader);const g=await loader.parseAsync(data,new URL('.',new URL(url,document.baseURI)).href);
   if(id===HW&&!g.scene.getObjectByName('Grip_R'))throw Error('R2740 hwando body');const thin=await lod;if(thin)try{m.light=lighten(r.T,g.scene,thin,MeshoptDecoder);}catch(e){fail(e);}m.scene=g.scene;m.clone=clone;
   // 첫 몸을 미리 만들어 셰이더까지 준비해 둔다 → 불러낸 순간 멈칫하지 않는다
-  const A=await build(host()||r,id,m);m.pool.push(A);const q=host();if(q){q.scene.add(A.g);A.g.visible=true;try{const c=q.renderer.compileAsync?.(A.g,q.camera,q.scene);if(c)await Promise.race([c.catch(()=>{}),new Promise(f=>setTimeout(f,4000))]);}finally{if(!A.p)A.g.visible=false;}}
+  const A=await build(host()||r,id,m);m.pool.push(A);const q=host();if(q)await prewarm(q,[A.g]);
   m.phase='ready';}).catch(e=>{m.phase='old';m.again=performance.now()+15000;stats.failed++;fail(e);});return m;}
 const ready=id=>forced?forced.has(id):models[id]?.phase==='ready';
 // 이 몸을 3D 로 보일 수 있는가(R1374 가 2D 규칙을 걸지 말지도 이것으로 정한다)
@@ -66,9 +66,11 @@ async function build(r,id,m){const T=r.T,model=m.clone(m.scene),g=new T.Group();
   const s=A.shade=new T.Mesh(new T.PlaneGeometry(1.15,.95).rotateX(-Math.PI/2),new T.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{uA:{value:.5}},vertexShader:SHADE_V,fragmentShader:SHADE_F}));s.position.y=.014;s.renderOrder=LOOK().ORDER.shade;s.frustumCulled=false;g.add(s);}
  else{A.look=LOOK().mount(T,model,R16().motion(id),id,{half:true,over:true});const lit=LIT[id];if(lit)for(const u of ['uLit','uShade'])A.look.uniforms[u].value.multiplyScalar(lit);A.mem=R16().pure.memory();}
  g.traverse(o=>{o.layers.set(LAYER);o.userData.r1055Skip=o.userData.r451=true;if(o.isMesh){o.castShadow=o.receiveShadow=false;}});return A;}
+// 셰이더를 미리 짓는다. 따로 둔 장면에 담아 지으므로 짓는 몇 초 동안 지도 원점에 몸이 비치지 않는다(빛은 진짜 장면의 것)
+async function prewarm(q,gs){const s=new q.T.Scene();for(const g of gs){s.add(g);g.visible=true;}try{const c=q.renderer.compileAsync?.(s,q.camera,q.scene);if(c)await Promise.race([c.catch(()=>{}),new Promise(f=>setTimeout(f,4000))]);}catch(_){}finally{for(const g of gs)if(g.parent===s){g.visible=false;s.remove(g);}}}
 const extra=A=>A.look?[A.look.trail.mesh,A.look.shade.mesh]:[];
 function hideA(A){A.g.visible=false;for(const o of extra(A))o.visible=false;}
-function restart(A){A.body=NaN;A.yv=0;A.act=A.cut=null;A.was=null;if(A.look){A.look.rig.reset();A.look.trail.clear();A.mem=Object.assign(R16().pure.memory(),{n:A.mem.n});}else{A.M.core.forget();A.mem=ACT().memory();}}
+function restart(A){A.body=NaN;A.yv=0;A.act=A.cut=null;A.was=null;if(A.look){A.look.rig.reset();A.look.trail.clear();A.mem=Object.assign(R16().pure.memory(),{n:A.mem.n});}else{A.M.core.forget();A.mem=ACT().memory();A.pose=null;/* 옛 자세가 남아 있으면 driveHwando 가 첫 장면을 건너뛰어 그대로 굳는다(R2866) */}}
 function release(A){hideA(A);A.p=null;A.t=NaN;models[A.id]?.pool.push(A);}
 // 한꺼번에 여럿 나오는 몸(헌터의 분신 넷)은 배우를 미리 채워 둔다: 한 번에 하나씩, 나오는 순간에 만들면 한두 장면 비어 보인다
 function spare(id,n){const m=models[id],r=host();if(!r||m?.phase!=='ready'||m.making||m.pool.length+cast.filter(a=>a.id===id).length>=n)return false;m.making=true;build(r,id,m).then(a=>{m.pool.push(a);},fail).finally(()=>{m.making=false;});return true;}
