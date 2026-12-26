@@ -5,6 +5,7 @@
 //  ⑤ 기억사수의 두 손이 선택 창 초상처럼 손끝까지 장갑인지
 //  ④ 손대지 않은 영웅의 뼈·획·먹선 값은 한 값도 안 바뀌었는지(was.json, 고치기 전에 적음)
 //  고치기 전: SRC=<예전 client-source> GLB=<예전 모델 폴더> node … → fail-first.txt.  WAS=1 이면 was.json 을 적는다
+//  12-26 R2909: 달리거나 도는 동안 외투 자락의 기울기를 묶어(coat.hem) was.json 의 bones 가운데 일곱 영웅의 줄만 다시 적음. 서서 치고 기술을 쓸 때는 비트까지 같은 것을 qa/r2909 ③ 이 본다
 const fs=require('fs'),path=require('path'),vm=require('vm'),{load:body,S}=require('../r2902/body.cjs'),F=path.join(__dirname,'was.json'),{PI,sin,cos,min,max,abs,ceil,hypot,round}=Math,D=180/PI;let n=0,bad=0;
 const ok=(c,m,v)=>{n++;if(!c)bad++;console.log(c?'PASS':'FAIL',m,v===undefined?'':JSON.stringify(v));},r1=x=>round(x*10)/10,mean=a=>a.reduce((x,y)=>x+y,0)/a.length;
 const g={console,Math,Object,Array,Float32Array,Float64Array,Int8Array,Int16Array,Uint8Array,Uint16Array,Uint32Array,DataView,ArrayBuffer,JSON,Number,String,Error,Map,Set,WeakMap,WeakSet,Symbol,Reflect,Promise,Proxy,isFinite,performance,Date,document:{querySelector:()=>null,addEventListener(){}},addEventListener(){},location:{search:''}};g.window=g;vm.runInNewContext(fs.readFileSync(S.SRC+'/hero-look-r1600.js','utf8'),g);const LOOK=g.__STORYWORLD_HERO_LOOK_R1600__,HE=LOOK.HEROES;
