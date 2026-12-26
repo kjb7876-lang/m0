@@ -1052,14 +1052,11 @@ jobs:
           node r96/qa/r2027/r2027-cpu-check.cjs
           node r96/qa/r2028/r2028-cpu-check.cjs
           node r96/qa/r2044/r2044-cpu-check.cjs
-          node r96/qa/r2050/r2050-cpu-check.cjs
           node r96/qa/r2051/r2051-cpu-check.cjs
-          node r96/qa/r2052/r2052-cpu-check.cjs
           node r96/qa/r2053/r2053-cpu-check.cjs
           node r96/qa/r2054/r2054-cpu-check.cjs
           node r96/qa/r2254/r2254-cpu-check.cjs
           node r96/qa/r2256/r2256-cpu-check.cjs
-          node r96/qa/r2257/r2257-cpu-check.cjs
           node r96/qa/r2258/r2258-cpu-check.cjs
           node r96/qa/r2259/r2259-cpu-check.cjs
           node r96/qa/r2260/r2260-cpu-check.cjs
@@ -1077,6 +1074,9 @@ jobs:
           node r96/qa/r2802/r2802-cpu-check.cjs
           node r96/qa/r2269/r2269-cpu-check.cjs
           node r96/qa/r2799/r2799-cpu-check.cjs
+          node r96/qa/r2050/r2050-cpu-check.cjs
+          node r96/qa/r2052/r2052-cpu-check.cjs
+          node r96/qa/r2257/r2257-cpu-check.cjs
           node r96/qa/r2234/r2234-cpu-check.cjs
           node r96/qa/r2320/r2320-cpu-check.cjs
           python3 r96/qa/r2291/r2291-tint-check.py
@@ -1315,6 +1315,7 @@ jobs:
       - name: R1275 스킬·확률 패시브 레벨 해금·개별 강화 CPU 검사
         run: |
           node r96/qa/r1275/r1275-cpu-check.cjs
+          node r96/qa/r3020/r3020-cpu-check.cjs
           node r96/qa/spirit-beasts/combat.cjs
           node r96/qa/spirit-beasts/package.cjs
           node --unhandled-rejections=strict r96/qa/sw38/events.cjs
@@ -1419,6 +1420,14 @@ jobs:
           node r96/qa/r1788/r1788-hit-cpu-check.cjs
           node r96/qa/r1788/r1788-form-color-cpu-check.cjs
           node r96/qa/r1788/r1788-once-cpu-check.cjs
+          node r96/qa/r2740/r2740-cpu-check.cjs
+          node r96/qa/r2740/r2865-seoha-power-check.cjs
+          node r96/qa/r2740/r2866-lifecycle-check.cjs
+          node r96/qa/r2860/r2860-cpu-check.cjs
+          node r96/qa/r2860/r2860-guest-check.cjs
+          node r96/qa/r2860/r2862-echo-check.cjs
+          node r96/qa/r2860/r2864-ally-echo-check.cjs
+          node r96/qa/r2860/r2863-summoned-mob-name-check.cjs
           node r96/qa/r1789/r1789-cpu-check.cjs
           node r96/qa/r2480/r2480-cpu-check.cjs
           node r96/qa/r2180/r2180-cpu-check.cjs
@@ -1444,7 +1453,7 @@ jobs:
           node r96/qa/r2130/r2130-action-check.cjs
           node r96/qa/r2130/dance-warp-check.cjs
           python3 r96/qa/r2130/ink-sheet-check.py
-          node r96/qa/r2460/r2460-cpu-check.cjs && node r96/qa/r2464/r2464-cpu-check.cjs
+          node r96/qa/r2460/r2460-cpu-check.cjs && node r96/qa/r2464/r2464-cpu-check.cjs && node r96/qa/r2950/r2950-cpu-check.cjs && node r96/qa/r2951/r2951-cpu-check.cjs
           node r96/qa/r2461/r2461-play-check.cjs
           node r96/qa/r1739/r1739-cpu-check.cjs
           node r96/qa/r2160/r2160-cpu-check.cjs
@@ -1480,12 +1489,15 @@ jobs:
       - name: Check R1677 dream groups, feel and devices in the built game (real engine in Node)
         run: |
           node r96/qa/r1677/r1677-play-check.cjs
+          node r96/qa/r1698/r1698-cpu-check.cjs
+          node r96/qa/r1698/r1698-play-check.cjs
           node r96/qa/r1682/r1682-play-check.cjs
           node r96/qa/r1684/r1684-play-check.cjs
           node r96/qa/r1685/r1685-play-check.cjs
           node r96/qa/r2440/r2440-cpu-check.cjs
           node r96/qa/r2440/r2440-play-check.cjs
           node r96/qa/r2700/r2700-cpu-check.cjs
+          node r96/qa/r2703/r2703-cpu-check.cjs
           node r96/qa/r1683/r1683-play-check.cjs
           # R1681: 장치 67곳을 네 갈래로 나눠 함께 돌린다. 하나라도 실패하면 이 단계가 실패한다
           pids=(); for part in "story 0/3" "story 1/3" "story 2/3" "dream 0/1"; do node r96/qa/r1681/r1681-play-check.cjs $part & pids+=($!); done
@@ -1599,7 +1611,18 @@ jobs:
           node r96/qa/r2902/r2902-hero-backs-cpu-check.cjs
           node r96/qa/r2902/r2903-persona-front-cpu-check.cjs
           node r96/qa/r2904/r2904-three-backs-cpu-check.cjs
+          node r96/qa/r2583/r2583-ember-petal-cpu-check.cjs
+          node r96/qa/r2584/r2584-tip-on-hit-cpu-check.cjs
+          node r96/qa/r2585/r2585-ink-through-hit-cpu-check.cjs
+          node r96/qa/r2586/r2586-hurt-ink-cpu-check.cjs
+          node r96/qa/r2587/r2587-hunter-bow-cpu-check.cjs
+          node r96/qa/r2588/r2588-gunner-arms-cpu-check.cjs
+          node r96/qa/r2589/r2589-slayer-grip-cpu-check.cjs
+          node r96/qa/r2905/r2905-spear-cpu-check.cjs
+          node r96/qa/r2906/r2906-gunner-hand-cpu-check.cjs
+          node r96/qa/r2906/r2906-hurt-spot-cpu-check.cjs
           echo slayer ego lauren neon persona seoha michaela hunter gunner rest | tr ' ' '\n' | xargs -P 4 -I{} node r96/qa/r2581/r2581-foot-ink-cpu-check.cjs {}
+          echo slayer ego lauren neon persona seoha michaela hunter gunner hwando game | tr ' ' '\n' | xargs -P 4 -I{} node r96/qa/r2582/r2582-gaze-cpu-check.cjs {}
           node r96/qa/r2579/r2579-hwando-body-cpu-check.cjs
           node r96/qa/r2575/r2575-stop-now-cpu-check.cjs
           node r96/qa/r2571/r2571-ink-band-cpu-check.cjs
@@ -1675,6 +1698,10 @@ jobs:
           node r96/qa/r1837/sheet-cpu-check.cjs
           # R2935 the man consumed by sloth is a present-day young man in 3D, 2D, and the entrance scene
           node r96/qa/r2935/era-cast-cpu-check.cjs
+          # R2937 Leviathan is the sister of the canon: cracked glasses, black suit, a black snake round the neck
+          node r96/qa/r2937/sister-cpu-check.cjs
+          node r96/qa/r2938/cast-cpu-check.cjs
+          node r96/qa/r2946/spirit-cpu-check.cjs
           node r96/qa/r1838/boss-size-cpu-check.cjs
           node r96/qa/r1840/big-act-cpu-check.cjs
           node r96/qa/r1841/common-act-cpu-check.cjs
@@ -1827,7 +1854,7 @@ jobs:
       - name: R1502 tower boss roster measured one region per idle slice on title/Survival (no 56-room stall a few seconds into Survival or on tower entry; story/loading/tower untouched; same roster) CPU check
         run: node r96/qa/r1502/r1502-cpu-check.cjs
       - name: R1507 Survival 666 mobs per region (waves flow without rest inside a region, higher alive cap, nest guards are wandering mid-bosses) CPU check
-        run: node r96/qa/r1507/r1507-cpu-check.cjs
+        run: node r96/qa/r1507/r1507-cpu-check.cjs && node r96/qa/r2990/r2990-cpu-check.cjs
       - name: R1575 무한생존 31번째 장에서 적이 안 나와 멈추던 것(CPU)
         run: node r96/qa/r1575/r1575-cpu-check.cjs && node r96/qa/r1732/r1732-cpu-check.cjs && node r96/qa/r1733/r1733-cpu-check.cjs
       - name: R1520 normal mob HP curve eased (early x1.5 to late x0.7; Story damage divisor, Survival swarm HP) CPU check
@@ -2208,6 +2235,8 @@ jobs:
           node r96/qa/r2069/r2069-cpu-check.cjs
           node r96/qa/r2293/r2293-cpu-check.cjs
           node r96/qa/r2300/r2300-cpu-check.cjs
+          node r96/qa/r2980/r2980-cpu-check.cjs
+          node r96/qa/r2981/r2981-cpu-check.cjs
           node r96/qa/r2074/r2074-cpu-check.cjs
           node r96/qa/r2075/r2075-cpu-check.cjs
           node r96/qa/r2076/r2076-cpu-check.cjs
@@ -2711,6 +2740,7 @@ jobs:
           node r96/qa/r1700/r2088-small-costs-cpu-check.cjs
           node r96/qa/r1700/r2089-rewrap-cpu-check.cjs
           node r96/qa/r1700/r2090-mob-turns-cpu-check.cjs
+          node r96/qa/r2097/r2097-cpu-check.cjs
           node r96/qa/r1700/r2091-split-draw-cpu-check.cjs
           node r96/qa/r1700/r2092-split-plan-cpu-check.cjs
           node r96/qa/r1700/r2093-rows-quiet-cpu-check.cjs

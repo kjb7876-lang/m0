@@ -96,7 +96,7 @@ function pick(s){if(s.force){const k=s.force;s.force=null;return k;}
  if(k){const cap=D971(HERO,CFG[k].icd,k);if(s.ready[k]>T()+cap+.5)s.ready[k]=T()+cap;}
  return k&&T()>=s.ready[k]?k:null;}
 function onSwing(p){const s=st(p);s.stats.rolls++;if(!solo()){s.stats.coopSkipped++;s.force=null;return;}
- const k=pick(s);if(!k)return;s.ready[k]=T()+D971(HERO,CFG[k].icd,k);ownRoom=RM();
+ const k=pick(s);if(k!=='summon')scout();if(!k)return;s.ready[k]=T()+D971(HERO,CFG[k].icd,k);ownRoom=RM();
  if(k==='cloak')castCloak(s,p);else if(k==='barrage')castBarrage(s,p);else castSummon(s,p);}
 // ① 잔영 위장
 function castCloak(s,p){s.stats.cloaks++;s.cloakT0=T();s.cloakUntil=T()+CFG.cloak.duration;
@@ -121,15 +121,20 @@ function artOf(bid,p){let route=null,owned=null;try{const fam=['line','cone'].in
  const path=norm(p.projectileArt?.source||route?.projectile||owned?.sprite||p.impactSprite||p.impactFallbackSprite||'');
  return {path,warn:norm(p.projectileArt?.source||route?.telegraph||path),impact:norm(p.impactSprite||route?.impact||path)};}
 function spot(p,i,n){const base=i/n*Math.PI*2+.6;for(const r of [2.2,2.8,1.6,3.4,3.9])for(let k=0;k<8;k++){const a=base+k*Math.PI/4*(k%2?1:-1),x=p.x+Math.cos(a)*r,y=p.y+Math.sin(a)*r;if(open(x,y,.6)&&line(p,{x,y})&&!allies.some(v=>Math.hypot(v.a.x-x,v.a.y-y)<1.1))return {x,y};}return null;}
+// R2861: 귀환 전우를 보스의 새 3D 몸으로. 부를 셋을 공격하는 동안 미리 골라 모델을 받아 두면 첫 장면부터 3D 로 나온다(못 받았거나 2D 를 고른 사람은 예전 그림 그대로)
+let nextUp=[];const B3D=()=>{try{return window.__STORYWORLD_BOSS3D_R1590__||null;}catch(_){return null;}};
+const N3D=(zid,bid)=>bid==='u204-mid'?'기계화 제12단계 기억 검열기':bossDef(zid,bid)?.d.name;/* 그 지역에서 나올 때의 이름(R380 이 앞말을 붙인다) */
+function shuffled(){const here=new Set(allies.map(v=>v.bid)),pool=BOSSES.filter(b=>!here.has(b[1])&&bossDef(b[0],b[1]));for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]];}return pool;}
+function scout(){try{const api=B3D();if(!api?.prepare||!(U1025(HERO,[1,1,1],['cloak','barrage','summon'])[2]>0))return;if(!nextUp.length)nextUp=shuffled().slice(0,CFG.summon.count);for(const [zid,bid] of nextUp)if(!api.prepare(N3D(zid,bid),zid)){nextUp=[];return;}}catch(e){nextUp=[];fail(e);}}
 function castSummon(s,p){const S=CFG.summon,room0=RM(),n=Math.min(S.count,S.max-allies.length);s.stats.summons++;if(n<=0||typeof actor3!=='function')return;
- const here=new Set(allies.map(v=>v.bid)),pool=BOSSES.filter(b=>!here.has(b[1])&&bossDef(b[0],b[1]));for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]];}
+ const rest=shuffled(),pool=[...nextUp.filter(b=>rest.includes(b)),...rest.filter(b=>!nextUp.includes(b))];nextUp=[];
  const paths=[];let made=0;
  for(const [zid,bid] of pool){if(made>=n)break;const q=spot(p,made,n);if(!q)continue;const src=bossDef(zid,bid);let a=null;
   try{a=actor3(src.d,'r953:'+(++serial)+':'+bid,q.x,q.y,false,'STORY',src.def,true);}catch(e){fail(e);}if(!a)continue;
   a.boss=false;a.midboss=true;a.r953Ally=true;a.spawnState='active';a.visible=true;a.hp=a.maxHp;a.phase=0;a.tell=0;a.state='idle';a.homeX=q.x;a.homeY=q.y;
   const foe=nearestTo(a,S.seek);if(foe)faceAlly(a,foe.x-a.x,foe.y-a.y);
   const pats=patternsOf(zid,bid,src.d.name);allies.push({a,owner:p,zone:zid,bid,s,t0:T(),until:T()+S.duration,leaveAt:null,castAt:T()+S.firstCast+made*.22,k:made,pats,room:room0});made++;
-  paths.push(a.path,...Object.values(a.profile?.frames||{}).map(frame=>frame?.path));for(const pt of pats){const art=artOf(bid,pt);paths.push(art.path,art.warn,art.impact);}
+  paths.push(a.path,atlasOf(zid,bid),...Object.values(a.profile?.frames||{}).map(frame=>frame?.path));for(const pt of pats){const art=artOf(bid,pt);paths.push(art.path,art.warn,art.impact);}
   addVis({k:'call',x:q.x,y:q.y,life:1.2});}
  if(made)C1033(HERO,'summon',p,{art:allies.slice(-made).map(v=>v.a.path)});
  if(made){say(NAME.summon,p.x,p.y);sfx('special');try{if(typeof ensureImages==='function')Promise.resolve(ensureImages([...new Set(paths.filter(Boolean))])).catch(()=>{});}catch(e){fail(e);}arm();}}
@@ -164,6 +169,7 @@ function allyCast(A,foe){const S=CFG.summon,a=A.a,t=T(),idx=A.k%A.pats.length,p=
  a.storyAttackState5=A.k%2?'attackA':'attackB';
  a.storyAttackStart5=first.releaseAt;
  a.storyAttackUntil5=Math.max(t+S.windup+.75,...cast.rows.map(row=>row.releaseAt+.18));
+ {const dx=foe.x-a.x,dy=foe.y-a.y;a.r2860Act={start:t,releaseAt:first.releaseAt,endAt:first.releaseAt+.75,angle:Math.atan2(lineLike?first.targetY-a.y:dy,lineLike?first.targetX-a.x:dx),melee:Math.hypot(dx,dy)<=2.4};}
  a.state='attack';a.stateAge=0;a.r953PoseUntil=a.storyAttackUntil5;arm();
 }
 function inFoot(h,e){try{if(typeof footprintContains154==='function'&&typeof lockPatternFootprint154==='function')return !!footprintContains154(lockPatternFootprint154(h),e.x,e.y,e.radius||.3);}catch(err){fail(err);}return Math.hypot(e.x-h.x,e.y-h.y)<=h.radius+(e.radius||.3);}
@@ -176,7 +182,7 @@ function stepHazards(placed){const t=T(),rm=RM();for(let i=hz.length-1;i>=0;i--)
 function stepAllies(dt,placed){const S=CFG.summon,t=T(),rm=RM();for(let i=allies.length-1;i>=0;i--){const A=allies[i],a=A.a,p=A.owner;
   if(A.room!==rm||!ownerPresent(A.s,A.owner,placed)){allies.splice(i,1);continue;}
   if(A.leaveAt!=null){if(t>=A.leaveAt+S.leave)allies.splice(i,1);continue;}
-  if(t>=A.until){A.leaveAt=A.until;a.state='idle';a.moving=false;a.storyAttackState5=null;a.storyAttackUntil5=0;addVis({k:'mend',x:a.x,y:a.y,life:S.leave+.8});continue;}
+  if(t>=A.until){A.leaveAt=A.until;a.state='idle';a.moving=false;a.storyAttackState5=null;a.storyAttackUntil5=0;a.r2860Act=null;addVis({k:'mend',x:a.x,y:a.y,life:S.leave+.8});continue;}
   a.flash=0;a.hp=a.maxHp;const posing=t<(a.r953PoseUntil||0);if(!posing&&a.state==='attack')a.state='idle';
   const foe=nearestTo(a,S.seek),goal=foe||p,d=Math.hypot(goal.x-a.x,goal.y-a.y),want=foe?S.keep:S.leash;
   a.moveDX=a.moveDY=0;
@@ -211,7 +217,9 @@ function moteTex(){return make('mote',32,32,(g,w,h)=>{for(const [r,c] of [[15,'r
   g.fillStyle='rgba(255,255,255,.95)';g.beginPath();g.moveTo(w/2,5);g.lineTo(w/2+4,h/2);g.lineTo(w/2,h-5);g.lineTo(w/2-4,h/2);g.closePath();g.fill();});}
 const asked={t:0};
 function allPaths(){return Object.values(SHEET).map(S=>S.path);}
-function bossPaths(){const out=[];for(const [zid,bid] of BOSSES){const src=bossDef(zid,bid);if(!src)continue;out.push(src.d.path);for(const p of patternsOf(zid,bid,src.d.name)){const a=artOf(bid,p);out.push(a.path,a.warn,a.impact);}}return [...new Set(out.filter(Boolean))];}
+/** 몸 그림이 통짜 동작판(rc140)인 중간보스의 그 판. 이것을 안 받으면 몸이 그려지지 않는다(기억의 문 수호 프레임·중앙이주 코어가 고리와 이름만 보이던 것) */
+function atlasOf(zid,bid){try{return norm(portable.assetMap.zones.find(z=>z.id===zid)?.midbossMotionProfiles?.find(m=>m.id===bid)?.atlas?.path);}catch(_){return '';}}
+function bossPaths(){const out=[];for(const [zid,bid] of BOSSES){const src=bossDef(zid,bid);if(!src)continue;out.push(src.d.path,atlasOf(zid,bid));for(const p of patternsOf(zid,bid,src.d.name)){const a=artOf(bid,p);out.push(a.path,a.warn,a.impact);}}return [...new Set(out.filter(Boolean))];}
 let warmedBoss=false;
 function warm(){try{veilTex();lockTex();friendTex();pillarTex();moteTex();if(typeof ensureImages!=='function')return;Promise.resolve(ensureImages(allPaths())).catch(()=>{});
   if(!warmedBoss&&isG(P())){warmedBoss=true;Promise.resolve(ensureImages(bossPaths())).catch(()=>{});}}catch(e){fail(e);}}
@@ -250,7 +258,7 @@ function drawFriend(A){const a=A.a,t=T(),h=H(),u=unit(),g=project(a.x,a.y),k=A.l
  if(cell('friend','friend',(t-A.t0)*SHEET.friend.fps,g.x,g.y,w/SHEET.friend.fill,{alpha:k,free:true})){if(!low())cell('friend','friend',(t-A.t0)*SHEET.friend.fps,g.x,g.y,w/SHEET.friend.fill,{alpha:.35*k,add:true,free:true});return k;}
  img('friend',friendTex(),g.x,g.y,w,w*.5,{alpha:k,free:true});img('friend',friendTex(),g.x,g.y,w,w*.5,{alpha:.5*k,add:true,free:true});return k;}
 // 아군 보스 몸: 엔진 적 그리기 그대로(보스 그림·자세 사슬). 나타날 때·돌아갈 때만 옅게.
-function drawAlly(A){const k=drawFriend(A);if(typeof drawEnemy!=='function')return;ctx.save();try{ctx.globalAlpha*=clamp(.15+.85*k,0,1);drawEnemy(A.a);}catch(e){fail(e);}finally{ctx.restore();}
+function drawAlly(A){const k=drawFriend(A);if(typeof drawEnemy!=='function')return;ctx.save();try{ctx.globalAlpha*=clamp(.15+.85*k,0,1);try{B3D()?.invite?.(A.a,{zone:A.zone,name:N3D(A.zone,A.bid),foe:nearestTo(A.a,CFG.summon.seek)});}catch(e){fail(e);}drawEnemy(A.a);}catch(e){fail(e);}finally{ctx.restore();}
  // 벗 표지: 보스 이름(원래 이름 그대로)을 코발트로 — 적 이름표(상아색)와 구분
  if(k>.5&&!low()&&typeof ctx.fillText==='function')scoped('label',()=>{ctx.save();try{const g=project(A.a.x,A.a.y);ctx.globalAlpha*=k;ctx.font='11px "Malgun Gothic",sans-serif';ctx.textAlign='center';ctx.fillStyle='#9cc4ff';ctx.shadowColor='#000';ctx.shadowBlur=4;ctx.fillText(String(A.a.name||''),g.x,g.y-H()*1.72);ctx.shadowBlur=0;}catch(e){fail(e);}finally{ctx.restore();}});}
 function drawAll(){const t=T(),lo=low(),h=H(),u=unit();refill();

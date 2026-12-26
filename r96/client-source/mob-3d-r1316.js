@@ -65,7 +65,7 @@ const inStory=()=>{if(sv3())return true;try{return typeof room==='object'&&!!roo
 // R1326: 7대죄 지역은 늘 3D, 불면귀 마을은 늘 2D(사용자 11-26).
 const active=()=>(window.__STORYWORLD_MOB3D_ZONE_R1326__?.pick?.(on)??on)&&inStory()||(window.__STORYWORLD_MOB_DIM_R1385__?.active?.('r1316',false)??false)&&inStory();
 const enemyById=id=>{try{return (room?.enemies||[]).find(e=>String(e.id)===id)||null;}catch(_){return null;}};
-const baseName=n=>String(n||'').replace(/\s*·\s*짙은 형상$/,'').replace(/^중간보스\s*·\s*/,'').replace(/\s+(후속 증원|우두머리|증원|추격대)$/,'').trim();
+const baseName=n=>String(n||'').replace(/\s*·\s*(?:짙은 형상|분신)$/,'').replace(/^(?:중간보스|출현 둥지)\s*·\s*/,'').replace(/\s+(후속 증원|우두머리|증원|추격대)$/,'').trim();
 const kindOfPath=p=>{const s=String(p||'');if(!s||/^r409/.test(s)&&!/:u:/.test(s))return null;for(const id in KINDS)if(KINDS[id].test.test(s))return id;return null;};
 const memo=new Map();// enemyId → kind | ''
 const OWN={slime:'signalSlime',cable:'cableDevourer',moth:'ashMoth',goat:'ramDemon',refuse:'moldSack',envy:'envyHusk',heel:'heelBlade',carrier:'memoryCarrier',nurse:'clothWatcher',vial:'vialCarrier',mask:'refusalMask',void:'portalWraith',hound:'wrathHound',trash:'movingTrash',mason:'relief152',scar:'relief156',glass:'glassWraith2',mannequin:'facelessClapper',robot:'springWalker',snow:'snowLurker'};// 자기 새 3D 가 따로 있는 몹

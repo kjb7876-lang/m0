@@ -203,14 +203,11 @@ EXTRA['r1410:springWalker']='3d';// R2027 걸어다니는 소형 로봇 새 3D
 EXTRA['r1410:snowLurker']='3d';// R2028 설원 잠복 보행기 새 3D
 EXTRA['r1410:clockworkScavenger']='3d';// R2029 태엽 수집자 새 3D
 EXTRA['r1410:memoryLinker']='3d';// R2044 기계화 기억이주 연결자 새 3D
-EXTRA['r1410:meadowSlime']='3d';// R2050 중립초원 슬라임 새 3D(R2788)
 EXTRA['r1410:meadowWolf']='3d';// R2051 중립초원 늑대 새 3D(R2788)
-EXTRA['r1410:roseDewNew']='3d';// R2052 장미이슬 슬라임 새 3D(R2788)
 EXTRA['r1410:forestGoblinNew']='3d';// R2053 숲 고블린 새 3D(R2788)
 EXTRA['r1410:fluteGoblinNew']='3d';// R2054 피리 고블린 새 3D(R2788)
 EXTRA['r1410:verdictSeal']='3d';// R2254 SUPER EGO 판결인장 새 3D(R2789, 12-26 사용자 모든몹 3d화)
 EXTRA['r1410:guiltCrystal']='3d';// R2256 죄책감 압축결정 새 3D(R2789, 12-26 사용자 모든몹 3d화)
-EXTRA['r1410:egoBinder']='3d';// R2257 EGO 구속 연결자 새 3D(R2789, 12-26 사용자 모든몹 3d화)
 EXTRA['r1410:incisionCrystal']='3d';// R2258 SUPER EGO 절개결정 새 3D(R2789, 12-26 사용자 모든몹 3d화)
 EXTRA['r1410:idSlime']='3d';// R2259 ID 잔류 점액체 새 3D(R2789, 12-26 사용자 모든몹 3d화)
 EXTRA['r1410:chipKeeper']='3d';// R2260 소환좌 칩 수호체 새 3D(R2789, 12-26 사용자 모든몹 3d화)
@@ -229,6 +226,9 @@ EXTRA['r1410:gate07']='3d';// R2801 시간수문장 07 새 3D(12-26 사용자 �
 EXTRA['r1410:trialConnector']='3d';// R2802 기계재판 연결자 새 3D(12-26 사용자 모든몹 3d화)
 EXTRA['r1410:samRopeSparrer']='3d';// R2802 검은 고리의 대련생 새 3D(12-26 사용자 모든몹 3d화)
 EXTRA['r1410:samSunPatrol']='3d';// R2802 검은 태양의 학교 순찰자 새 3D(12-26 사용자 모든몹 3d화)
+EXTRA['r1410:meadowSlime']='3d';// R2050 중립초원 슬라임 새 3D(R2788)
+EXTRA['r1410:roseDewNew']='3d';// R2052 장미이슬 슬라임 새 3D(R2788)
+EXTRA['r1410:egoBinder']='3d';// R2257 EGO 구속 연결자 새 3D(R2789, 12-26 사용자 모든몹 3d화)
 const TABLE=Object.assign({},EXTRA,typeof base.table89==='function'?base.table89():{},SUPERSEDE);
 const HAS3D=new Set(Object.keys(TABLE).filter(k=>TABLE[k]==='3d').map(k=>k.split(':')[0]));
 const zone=()=>{try{return typeof room==='object'&&room?String(room.id||''):'';}catch(_){return '';}};

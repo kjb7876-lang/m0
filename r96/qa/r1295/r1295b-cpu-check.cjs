@@ -26,7 +26,7 @@ function world({level=15,open=['dreamRest','restEp1b','u201','restU2','kair01'],
  check('⑨ 서사 안 연 네온·라우렌·서하는 안 나옴',!seen.neon&&!seen.lauren&&!seen.seoha);}
 {const procs={v:0};const sb=world({procs});const U=sb.window.__STORYWORLD_PASSIVE_UNLOCK_R1025__;const a=U.summonList('seoha',['seoha']);let same=true;for(let i=0;i<50;i++)if(JSON.stringify(U.summonList('seoha',['seoha']))!==JSON.stringify(a))same=false;
  check('⑩ 소집 전까지 같은 묶음(미리 받은 그림 = 부를 영웅)',same);}
-{const sb=world({level:200});const U=sb.window.__STORYWORLD_PASSIVE_UNLOCK_R1025__;const l=U.summonList('seoha',['seoha','hwando']);check('⑪ 소환 수 ≥ 열린 수면 원래 목록, 제외(조종 영웅 환도) 지킴 '+JSON.stringify(l),!l.includes('hwando')&&!l.includes('seoha')&&l.length===4);}
+{const sb=world({level:200});const U=sb.window.__STORYWORLD_PASSIVE_UNLOCK_R1025__;const l=U.summonList('seoha',['seoha','hwando']);check('⑪ 소환 수 ≥ 열린 수면 원래 목록, 제외(조종 영웅 환도) 지킴 '+JSON.stringify(l),!l.includes('hwando')&&!l.includes('seoha')&&l.length===1/* R2740: 늘 한 명 */);}
 {const sb=world({open:[]});const U=sb.window.__STORYWORLD_PASSIVE_UNLOCK_R1025__;check('⑫ 서사 하나도 안 열면 빈 목록',U.summonList('seoha',['seoha']).length===0);}
 {const sb=world({mix:false});const U=sb.window.__STORYWORLD_PASSIVE_UNLOCK_R1025__;let all=true;for(let i=0;i<30;i++)if(JSON.stringify(U.summonList('seoha',['seoha']))!=='["hunter"]')all=false;check('⑬ 끄면 원래(서사 순)',all);}
 {const sb=world();const U=sb.window.__STORYWORLD_PASSIVE_UNLOCK_R1025__;check('⑭ 서하 아닌 호출은 원래 그대로',JSON.stringify(U.summonList('hunter',['hunter']))===JSON.stringify(U.r1295Base.summonList('hunter',['hunter'])));}
