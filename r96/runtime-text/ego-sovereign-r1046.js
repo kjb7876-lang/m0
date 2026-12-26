@@ -241,8 +241,13 @@ function wrapScope(){const DC=window.StoryPhase1?.DrawCommands;if(!DC?.prototype
  try{const c=typeof ctx!=='undefined'?ctx:null;if(c&&Object.prototype.hasOwnProperty.call(c,'scope')&&!c.scope.__r1046)c.scope=DC.prototype.scope;}catch(_){}}
 // 선택창 형상일 때 HUD 이름·초상(RC151 변신 중에는 RC151 이 정한 그대로)
 function wrapHUD(){if(typeof updateHUD!=='function'||updateHUD.__r1046||(wrapHUD.n|0)>=4)return;wrapHUD.n=(wrapHUD.n|0)+1;/* R1196: 다시 감싸기 상한 — R420 과 번갈아 감싸 1시간 7,200겹이 쌓였다 */const base=updateHUD;const w=function(...a){const r=base.apply(this,a);try{if(formActive()&&!rcActive()&&hasDoc()){const n=document.getElementById('heroName');if(n&&n.textContent!==P.title)n.textContent=P.title;const pt=document.getElementById('portrait'),u=url(P.portrait);if(pt&&pt.getAttribute('src')!==u)pt.src=u;}}catch(e){fail(e);}return r;};w.__r1046=true;updateHUD=w;}
+// R2980: 영웅 변경창을 열 때 지금 형상이면 그 칸이 고른 칸(전에는 바탕 영웅이 떠서, 그대로 확정하면 형상이 풀렸다)
+// 그리고 확정한 형상은 엔진이 초상을 새로 읽기 직전에 켠다(전에는 0.2~0.5초 뒤에 켜져 바탕 영웅 초상이 먼저 떴다). 안내 글·뒷정리는 원래대로 ui() 가 한다
+function wrapPick(){const has=(f,k)=>G(()=>typeof f()==='function'&&!f()[k],false);
+ if(has(()=>showHeroes,'__r1046'))try{const base=showHeroes,w=function(isNew,...a){if(!isNew)want=formActive();const r=base.call(this,isNew,...a);try{if(hasDoc()&&document.getElementById('panel')?.querySelector('[data-hero]')){css();inject();}}catch(e){fail(e);}return r;};w.__r1046=true;showHeroes=w;}catch(e){fail(e);}
+ if(has(()=>refreshIcons,'__r1046'))try{const base=refreshIcons,w=function(...a){try{const p=pl();if(commit!=null&&p&&!G(()=>loading,true)&&G(()=>started,false))setForm(commit&&p.hero===P.base);}catch(e){fail(e);}return base.apply(this,a);};w.__r1046=true;refreshIcons=w;}catch(e){fail(e);}}
 let wrapAt=0;
-function install(){registerGameHooks();wrapHUD();try{wrapScope();}catch(e){fail(e);}if(hasDoc()){try{document.addEventListener('click',onClick,true);}catch(e){fail(e);}}
+function install(){registerGameHooks();wrapPick();wrapHUD();try{wrapScope();}catch(e){fail(e);}if(hasDoc()){try{document.addEventListener('click',onClick,true);}catch(e){fail(e);}}
  if(typeof setInterval==='function')setInterval(()=>{try{wrapHUD();wrapAwake();addTierDef();if(Date.now()>wrapAt){wrapAt=Date.now()+2000;wrapScope();}if(hasDoc()&&!G(()=>started,false))ui();}catch(e){fail(e);}},500);}
 install();
 window.__STORYWORLD_EGO_SOVEREIGN_R1046__=Object.freeze({revision:REV,data:D,field:FIELD,unlocked,unlock,active,formActive,setForm,present,discard,samongCleared,
