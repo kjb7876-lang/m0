@@ -5328,9 +5328,34 @@
       "sha256": "60277416fc191ea4992eceecc6e1962e0fb1366b21d294b62bef86ca548694ef"
     },
     {
+      "path": "assets/mob3d/r1975-dist06-hellgate-sentry-demon.glb",
+      "bytes": 330148,
+      "sha256": "1f96bae71e6dc6fc21ecc3a85f4e7a19e20705379fd14e5f69d8e25e80864b07"
+    },
+    {
       "path": "assets/mob3d/r1976-ep1a08-stabilization-enforcer.glb",
       "bytes": 688100,
       "sha256": "7e783bf4b053a829e278dcee5757c9c62e87e8ec844233f64d02201b4e168d49"
+    },
+    {
+      "path": "assets/mob3d/r1979-ep1a10-blackmarket-dealer.glb",
+      "bytes": 394664,
+      "sha256": "352d0e43854c0bef8b899a0e66441ebc7ea798e604c4042fdefae4c659fa6f45"
+    },
+    {
+      "path": "assets/mob3d/r1980-ep1a10-drug-craver.glb",
+      "bytes": 373760,
+      "sha256": "3b2550628aeb7ee08d3a1175c2c47ad8820dd19809188c53690b340908bb1019"
+    },
+    {
+      "path": "assets/mob3d/r1981-dist01-web-bound-guardian.glb",
+      "bytes": 382592,
+      "sha256": "620b46cdf778ead78bcb9647a8f5289ca35a5b99dfb6ce2d394c7ab15fa111a7"
+    },
+    {
+      "path": "assets/mob3d/r1982-dist02-swamp-spirit.glb",
+      "bytes": 413608,
+      "sha256": "7ab999e0925ce4b437eb20807a9cc59c685510d7177e77bcdf1d6bad9fa88e1f"
     },
     {
       "path": "assets/mob3d/r1983-ep1a09b-fallen-guard.glb",
@@ -44536,6 +44561,11 @@
       "path": "assets/r2025/ep1b08-hexagram-black-magic-subject.glb",
       "bytes": 469084,
       "sha256": "2ab3a76085da2edf7dfbdfbbd85cbeac4cb92cdc0eeba1bc0be0355541c125dc"
+    },
+    {
+      "path": "assets/r2025/ep1b08-hexagram-subject-modern-r2782.glb",
+      "bytes": 437640,
+      "sha256": "faee83b20d9238284dbe6c17ba645e90ea3d87d73f29d1f6169cb6e1b175b20e"
     },
     {
       "path": "assets/r2026/ep1b09-steel-jaw-cyborg-dog.glb",
@@ -99044,8 +99074,8 @@
     },
     {
       "path": "mob-3d-hf-r1410.js",
-      "bytes": 114442,
-      "sha256": "bb38c8f1d691e448fd7b5d8da209094818b8e261999fe7a70012e9175f5fd4fe"
+      "bytes": 115664,
+      "sha256": "b775001091f24977c6f6251748ebdf4bfe2c9ee8be7d1551c64fa2b124cfb84a"
     },
     {
       "path": "mob-3d-hq-r1339.js",
@@ -99399,8 +99429,8 @@
     },
     {
       "path": "mob3d-master-r1396.js",
-      "bytes": 36246,
-      "sha256": "af46112ecc413b49c75099ee91ed81018b40da2f5e27fd2a87a0bf9dcacbef41"
+      "bytes": 36629,
+      "sha256": "98fe47750639aedb50b5d4068e8e07833fde9fea440b1e86c4f5121f2f6ac11e"
     },
     {
       "path": "mobile-bonus-r286.js",
@@ -101183,8 +101213,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 20236,
-  "totalBytes": 2837773594,
+  "fileCount": 20242,
+  "totalBytes": 2840107611,
   "webHTMLSha256": "3ea6768f99420874fa14ea16f1c7f3fb5f0dfbb5569398333228d44658471597",
   "largest": [
     {
