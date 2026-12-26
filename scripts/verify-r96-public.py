@@ -15,7 +15,7 @@ for v in rows:
   expected[v["path"]]=v["sha256"]
  if v["path"] == 'boss-impact-r2950.js' or v["path"].startswith("assets/r2950/"):
   expected[v["path"]]=v["sha256"]
- if v["path"] == 'boss-scenes-r2951.js' or v["path"].startswith("assets/r2951/"):
+ if v["path"] in ('boss-scenes-r2951.js', 'boss-scenes-r2953.js', 'boss-passage-r2954.js', 'boss-scenes-r2956.js', 'boss-scenes-r2957.js','boss-scenes-r2958.js', 'boss-scenes-r2959.js', 'boss-scenes-r2960.js', 'boss-scenes-r2961.js', 'boss-scenes-r2962.js','boss-scenes-r2963.js', 'boss-scenes-r2964.js', 'boss-scenes-r2965.js', 'boss-scene-attacks-r3050.js','boss-scene-attacks-r3051.js','boss-scene-attacks-r3052.js', 'boss-scene-attacks-r3053.js', 'boss-scene-attacks-r3054.js', 'boss-scene-attacks-r3055.js', 'boss-scene-attacks-r3056.js','boss-scene-attacks-r3057.js', 'boss-scene-attacks-r3058.js', 'boss-scene-attacks-r3059.js') or v["path"].startswith(("assets/r2951/", "assets/r2953/", "assets/r2956/", "assets/r2957/", "assets/r2958/")):
   expected[v["path"]]=v["sha256"]
  if v["path"] in ('action-r2130.js', 'first-boss-stage-r2460.js', 'combat-feel-r2461.js') or v["path"].startswith("assets/r2130/"):
   expected[v["path"]]=v["sha256"]
