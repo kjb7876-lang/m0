@@ -5968,11 +5968,6 @@
       "sha256": "dd731768ade8d19d83db0755db6d3f0395fa06185cb46624e9159d656180a52c"
     },
     {
-      "path": "assets/mob3d/r2793-kair07-time-gatekeeper-20.glb",
-      "bytes": 467472,
-      "sha256": "a0cede9aa23ee72ba921bac7d70eb8cae9f443f7ac31e6b8ce9e035fc1caf241"
-    },
-    {
       "path": "assets/mob3d/r2793-kair07-time-gatekeeper-21.glb",
       "bytes": 545264,
       "sha256": "a205c44a6264357dd596cc2cc51e19cf01b01c2e4acd799714052503b8d2beec"
@@ -5988,19 +5983,9 @@
       "sha256": "3cbcf85b595b3eaae2e70e2bd6c3372a9bdc87e81a023dd1ed28ee1f90c630df"
     },
     {
-      "path": "assets/mob3d/r2793-kair09-time-gatekeeper-32.glb",
-      "bytes": 366192,
-      "sha256": "7074136da0257eb1a77a58cef18f39a48f340f6aed6e900f85378bb072cd9623"
-    },
-    {
       "path": "assets/mob3d/r2793-kair10-time-gatekeeper-40.glb",
       "bytes": 547820,
       "sha256": "1c95de65a508782214637a3c61f8a18f8d688ccc91a990d2729db00cc8f1abe6"
-    },
-    {
-      "path": "assets/mob3d/r2794-applause-stand-afterimage.glb",
-      "bytes": 319012,
-      "sha256": "51ea8e5db1c66094638477e5b016160624995b7a4f2048cb7aa665c4b9a9b60f"
     },
     {
       "path": "assets/mob3d/r2794-hando01-nightmare-scout.glb",
@@ -6038,19 +6023,9 @@
       "sha256": "5d2a488b111152470e4d796310803ad1ace067a5f4e3bee8836a22d7956b74ca"
     },
     {
-      "path": "assets/mob3d/r2794-paper-figure.glb",
-      "bytes": 355416,
-      "sha256": "d847f5cebf57d24a07092c502a3ac74da3bb84577ad77203ebfc7416d3be02af"
-    },
-    {
       "path": "assets/mob3d/r2794-repeated-fall-causality-echo.glb",
       "bytes": 396956,
       "sha256": "7095299d938b702416dedeb2575e3f829b64b6630eba92238199e2f660fd8fd2"
-    },
-    {
-      "path": "assets/mob3d/r2794-saebit-hotel-fire-echo.glb",
-      "bytes": 444520,
-      "sha256": "98c3c022084838666f06808362ac6beb2346cd8e8148b2c1857c87d41727427b"
     },
     {
       "path": "assets/mob3d/r2794-shadow-without-white.glb",
@@ -6096,6 +6071,166 @@
       "path": "assets/mob3d/r2797-time-gatekeeper-27.glb",
       "bytes": 166304,
       "sha256": "eadf79e0ee0a8c20820e462208903b50eaa77464f53f2f82f412b26c3e1c2678"
+    },
+    {
+      "path": "assets/mob3d/r2798-brainwash-signal-slime.glb",
+      "bytes": 292032,
+      "sha256": "6c8c69e2f8443be6900dae941951a501a65e2cf875c3fa4a98405ea920d4eb1d"
+    },
+    {
+      "path": "assets/mob3d/r2798-nerve-cable-devourer.glb",
+      "bytes": 361548,
+      "sha256": "435ec0402bf889b26dffdbf0616df25cef7b4b79e5f735891a65890101e18c49"
+    },
+    {
+      "path": "assets/mob3d/r2799-apron-diner.glb",
+      "bytes": 300408,
+      "sha256": "ce7df36e01397f0beb7a24bf17aec9e9ee24dffe4029a94752370360079ace85"
+    },
+    {
+      "path": "assets/mob3d/r2799-torn-extra-man.glb",
+      "bytes": 323084,
+      "sha256": "b911b21cc30b02c6e26a2233fca371411e8d9bebb4180d4c64506cc38e859974"
+    },
+    {
+      "path": "assets/mob3d/r2801-applause-stand-afterimage.glb",
+      "bytes": 316748,
+      "sha256": "6e9479d4fc5a5535947cc966ff6c6fe0f462b81d5bff497ff8a6de7fc461d8d0"
+    },
+    {
+      "path": "assets/mob3d/r2801-hando02-nameless-sword-trace.glb",
+      "bytes": 286556,
+      "sha256": "e71cbc3d0d688b18e872e50d4ffa343f867f89872d3332d9dda8da94c9b9f83d"
+    },
+    {
+      "path": "assets/mob3d/r2801-kair02-time-gatekeeper-45.glb",
+      "bytes": 405112,
+      "sha256": "ce9b16aae4e92d1bf5a7fe7c46d62d1cb6486dc35472855f7429f1c352ea2862"
+    },
+    {
+      "path": "assets/mob3d/r2801-kair07-time-gatekeeper-19.glb",
+      "bytes": 525028,
+      "sha256": "8bc1def49c78d6c4429a60bb5b62aaa37887a1f2bf7fca0ea5530a12fdb0b882"
+    },
+    {
+      "path": "assets/mob3d/r2801-kair07-time-gatekeeper-20.glb",
+      "bytes": 467336,
+      "sha256": "c5e52fc3caef0d87d07d70be3fe0076d1b3ded9785551a2851206b5659feb420"
+    },
+    {
+      "path": "assets/mob3d/r2801-kair07-time-gatekeeper-23.glb",
+      "bytes": 532320,
+      "sha256": "cce004aff973d8c26991214419a3ced9fb21bb65408d3f9c2000527c86ecacb1"
+    },
+    {
+      "path": "assets/mob3d/r2801-kair08-time-gatekeeper-28.glb",
+      "bytes": 518132,
+      "sha256": "d03f9950f1d4964f01ffe997ba68dd056566e1be0f679db3227f05ff5ab80fd6"
+    },
+    {
+      "path": "assets/mob3d/r2801-kair08-time-gatekeeper-29.glb",
+      "bytes": 384224,
+      "sha256": "a7bc220d619bb1bb61dc908c9cb5ec1836f6dae9af8e284bbf2d0dd8d5d2064e"
+    },
+    {
+      "path": "assets/mob3d/r2801-kair08-time-gatekeeper-30.glb",
+      "bytes": 425376,
+      "sha256": "cd4904ae45b88968cabbd09dd952d41f784fce82ffe3994c3deb1543a7ed1ceb"
+    },
+    {
+      "path": "assets/mob3d/r2801-kair09-time-gatekeeper-31.glb",
+      "bytes": 393352,
+      "sha256": "110cb157f0e43dc028fe912870fb8b259e46102c4eadac088eecb8792e907b91"
+    },
+    {
+      "path": "assets/mob3d/r2801-kair09-time-gatekeeper-32.glb",
+      "bytes": 366792,
+      "sha256": "5df6d0b1b56c9c20574122ecf2f9837ea0be5a97e9ea561be5ad717331ee2957"
+    },
+    {
+      "path": "assets/mob3d/r2801-kair09-time-gatekeeper-33.glb",
+      "bytes": 311972,
+      "sha256": "d04c845a4b0a7f99e00f44b7d7462f4fa6791f2c6a2a01404477c3090e88c717"
+    },
+    {
+      "path": "assets/mob3d/r2801-kair09-time-gatekeeper-35.glb",
+      "bytes": 463464,
+      "sha256": "191f75c6a75e04ebd0b05f1849201e6c2aaa2a8e2ffb981c01a712a52776fb35"
+    },
+    {
+      "path": "assets/mob3d/r2801-mechanized-obedience-seal-orb.glb",
+      "bytes": 423000,
+      "sha256": "dd121b33429e6123b7bd6fbddeb81865a6a9044232109b5da948cecf157039cb"
+    },
+    {
+      "path": "assets/mob3d/r2801-murder01-rain-crosswalk-echo-1.glb",
+      "bytes": 293428,
+      "sha256": "72253f76e53a01b2d2f7385ff39e21769bfb28059a60fdccd7abd751c5b19af5"
+    },
+    {
+      "path": "assets/mob3d/r2801-murder04-unsubmitted-sentence.glb",
+      "bytes": 261632,
+      "sha256": "c5a066fe1faac52f8b1217afc3947d9bc7f491facef2a9a2ea14d597e6806537"
+    },
+    {
+      "path": "assets/mob3d/r2801-paper-figure.glb",
+      "bytes": 356788,
+      "sha256": "6196d3bbd48e5a0580cba911c5499387893d9d37f8564baf83ea0640efc9427e"
+    },
+    {
+      "path": "assets/mob3d/r2801-saebit-hotel-fire-echo.glb",
+      "bytes": 445352,
+      "sha256": "3048863700c90fa6bd85cec0e7147b0661cafdeecd535832dc8903f62ba0a52d"
+    },
+    {
+      "path": "assets/mob3d/r2802-chalk-escaped-writing.glb",
+      "bytes": 270160,
+      "sha256": "eb680fc8dec1ed2660dad620dd236c7553551030e459ae638afb65daa794b43e"
+    },
+    {
+      "path": "assets/mob3d/r2802-concealed-record-link.glb",
+      "bytes": 441312,
+      "sha256": "ebceaadbeae23a62de7dad2fa77fde0c898fd92151f3b7fb1fbb7a7357e9708f"
+    },
+    {
+      "path": "assets/mob3d/r2802-cult06-machine-trial-connector.glb",
+      "bytes": 394776,
+      "sha256": "9be6b1aa8a61d6c4a649cb47789a71d473634861af307c4e3b9b97eca78c61a3"
+    },
+    {
+      "path": "assets/mob3d/r2802-hando01-wall-erosion-seal-soldier.glb",
+      "bytes": 332216,
+      "sha256": "8000f2f45b6128eed534c682e3972fc77cd9274b74127b68cf21e989f4356670"
+    },
+    {
+      "path": "assets/mob3d/r2802-re-raised-challenger.glb",
+      "bytes": 359424,
+      "sha256": "0a32dcc2b16819aef308af731b8656a3d829fdfcf4e57a5e294c3083d27eafd2"
+    },
+    {
+      "path": "assets/mob3d/r2802-samong-black-loop-sparrer.glb",
+      "bytes": 384272,
+      "sha256": "a09dc22ebc722da6f01b9a8f1125cec7ace9af357f0c7be8ef45f73db7480df0"
+    },
+    {
+      "path": "assets/mob3d/r2802-samong-black-sun-patrol.glb",
+      "bytes": 347944,
+      "sha256": "198aca45be96bea315dfd2fddf98140416ca1629318cb734ad712d9add95e57b"
+    },
+    {
+      "path": "assets/mob3d/r2803-earcovered-cultist.glb",
+      "bytes": 323844,
+      "sha256": "f44cbcb731cc8e9e8aca143f60447bccb5bc158fe46a1bea1de95e72dff34227"
+    },
+    {
+      "path": "assets/mob3d/r2803-ego-seizing-connector.glb",
+      "bytes": 323152,
+      "sha256": "496ed183aef8c2eb523e8771de8d416bb2d31b8866fc6966990a856f31e8846b"
+    },
+    {
+      "path": "assets/mob3d/r2803-time-gatekeeper-42.glb",
+      "bytes": 179264,
+      "sha256": "53bfb462a29a7b8c23773c1351f811467f0dd4bd4145d07ed7c792ab733d91ad"
     },
     {
       "path": "assets/murder/hotel_clerk.png",
@@ -49161,6 +49296,11 @@
       "path": "assets/r2951/dist06.webp",
       "bytes": 121824,
       "sha256": "063eb4d366b7d54479f164e5bd7a7e839f2a4e3c04b8c5a6616917c235ab829e"
+    },
+    {
+      "path": "assets/r2982/ego-back.webp",
+      "bytes": 113166,
+      "sha256": "d01b5ed46a7717daec12ba71e35a4a50e8a4534ac81058ce215a17bd5e3b6a0e"
     },
     {
       "path": "assets/r299/arch.webp",
@@ -100324,8 +100464,8 @@
     },
     {
       "path": "hero-gate-r1770.js",
-      "bytes": 42195,
-      "sha256": "0682930adbf371f7f52c633de30a42dfd4847ca5411cac366955882dc653c80b"
+      "bytes": 42303,
+      "sha256": "0b5e2801159c6a23796a215cc850f29068f6e3c6b257b3b06bf3edfdc05aaf3b"
     },
     {
       "path": "hero-ground-r821.js",
@@ -101014,8 +101154,8 @@
     },
     {
       "path": "mob-3d-hf-r1410.js",
-      "bytes": 119785,
-      "sha256": "20d08d206e2bee84b9c404a7d1553c6e26f41d934cd1a1b7924c23d3c44f864a"
+      "bytes": 122125,
+      "sha256": "d933458db0a6e2fde5586029770da009c2ddc4b32949d6060d7d5cc9de38e951"
     },
     {
       "path": "mob-3d-hq-r1339.js",
@@ -101034,8 +101174,8 @@
     },
     {
       "path": "mob-3d-r1316.js",
-      "bytes": 33608,
-      "sha256": "577fd8e17bb8977257146233ca2c888299e2de111499741d7cad078feaf87fc4"
+      "bytes": 33650,
+      "sha256": "ecf6a627c578c01883ecb00dd8bd8094a4cf4fd7dc0a301988f5e409f9d3a00f"
     },
     {
       "path": "mob-3d-r1317.js",
@@ -101374,8 +101514,8 @@
     },
     {
       "path": "mob3d-master-r1396.js",
-      "bytes": 37914,
-      "sha256": "5bd84712893a3e5c7f287d898a33492c6adabf447561327a900c581e2041b90a"
+      "bytes": 38751,
+      "sha256": "8234b8574402e79ce50ad770431d056e08eb193607eec2f02c268206c65f63d3"
     },
     {
       "path": "mobile-bonus-r286.js",
@@ -103168,8 +103308,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 20633,
-  "totalBytes": 2905073780,
+  "fileCount": 20661,
+  "totalBytes": 2915047709,
   "webHTMLSha256": "68996e11090942ddc3e49eca734337ffef7c523923fba6e9921512a0b2a9314c",
   "largest": [
     {
