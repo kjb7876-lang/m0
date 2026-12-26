@@ -135,7 +135,7 @@ def run(T_=.59):
     for i in range(N):
         p=i/N;w=2*np.pi*p;w2=2*w;a=np.cos(w-.30)
         K(p*T_,pel=(.012*np.sin(w),-.092-.032*np.cos(w2-4*np.pi*.10),-.030),pr=(-6+10*np.cos(w-.25),14+1.6*np.cos(w2-1.2),3.4*np.sin(w-.1)),sp=(-4-15*np.cos(w-.42),12+2.2*np.cos(w2-1.9),-3.2*np.sin(w-.2)),hd=(-1-1.5*np.cos(w-.5),2+1.5*np.cos(w2-2.4),1.5*np.sin(w-.4)),shrug=.6,kL=0,kR=0,
-          st=0.,g=(-.135+.010*a+GX[0],-.205+.016*np.cos(w2-.7)+GX[1],.202+GX[2]),bw=(62-7*np.cos(w-.75),6+3.2*np.cos(w2-1.4),16+3*np.sin(w-.4)),lh=(.300,22,26),eR=(.72,-.45,-.55),eL=(.80,-.55,-.20))
+          st=0.,g=(-.135+.010*a+GX[0],-.205+.016*np.cos(w2-.7)+GX[1],.202+GX[2]),bw=(62-7*np.cos(w-.75),6+3.2*np.cos(w2-1.4),16+3*np.sin(w-.4)),lh=(.228,22,30),eR=(.72,-.45,-.55),eL=(.80,-.55,-.20))
     m.backR=.08;return m
 def Guard(T_=1.6):
     """the rifle is thrown up as a bar: barrel high on the left, stock low on the right, knees deep behind it"""
