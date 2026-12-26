@@ -19713,7 +19713,30 @@
     "assets/mob3d/r2056-last302-fisher.glb",
     "assets/mob3d/r2057-last302-white-maiden.glb",
     "assets/mob3d/r2058-last303-insomnia-fog-remnant.glb",
-    "mob-ash-death-r2781.js"
+    "mob-ash-death-r2781.js",
+    "assets/mob3d/r1975-dist06-hellgate-sentry-demon.glb",
+    "assets/mob3d/r1979-ep1a10-blackmarket-dealer.glb",
+    "assets/mob3d/r1980-ep1a10-drug-craver.glb",
+    "assets/mob3d/r1981-dist01-web-bound-guardian.glb",
+    "assets/mob3d/r1982-dist02-swamp-spirit.glb",
+    "assets/mob3d/r2783-dist04-nameless-comrade.glb",
+    "assets/mob3d/r2783-dist04-revived-warden-knight.glb",
+    "assets/mob3d/r2783-dist05-black-pillar-spellcaster.glb",
+    "assets/mob3d/r2783-dist06-summoning-fallen-angel.glb",
+    "assets/mob3d/r2783-ep1a09-glass-wraith.glb",
+    "assets/mob3d/r2784-dist05-summoning-pilgrim-demon.glb",
+    "assets/mob3d/r2784-ep1a08-stabilization-enforcer.glb",
+    "assets/mob3d/r2784-ep1a10-white-mask-of-pride.glb",
+    "assets/r2025/ep1b08-hexagram-subject-modern-r2782.glb",
+    "samong-seats-r2760.js",
+    "wall-seams-r2760.js",
+    "assets/r1590/ep1b01-spirit-doctor-pastor.glb",
+    "assets/r1590/samong-ra-spirit-dogyeom.glb",
+    "assets/r1590/samong-s03-spirit-baek-jaein.glb",
+    "assets/r1590/samong-s03-spirit-baek-taegang.glb",
+    "assets/r1590/samong-s03-spirit-han-siwoo.glb",
+    "assets/r1590/samong-s04-spirit-arin.glb",
+    "assets/r1590/samong-s04-spirit-taegyeong.glb"
   ],
   "mediaPaths": [
     "assets/final42-r88/effects/081/atlas.png",
@@ -20788,5 +20811,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "5ac642f6ba76559f4f6f73a0e5a271452bc2c28d278107e2da666de7902edf53"
+  "runtimeManifestSHA256": "aaa5bb3d7f366627ac6cd0d88c05ca0e3db0c1d290d93d3e87d5fe738191993d"
 }

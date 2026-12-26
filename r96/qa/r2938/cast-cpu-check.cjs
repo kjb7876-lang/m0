@@ -22,7 +22,7 @@ const BOSS={
   doll:{fn:'kid',want:[/CO='#5d6449'/,/scarf=mk\('#8e2c2a'/,/scarf\.setAttribute\('d'/]}},
  // R2941~R2945. 아래 다섯은 3D 의 뼈와 동작을 그대로 두고 그림판만 다시 칠했다
  // 정본: 1408호 병원의 안정화 감독. 피에 전 갈색 누더기(R1395) → 흰 의사 가운과 수술 모자·장갑, 흰 병원 신발
- 'mb-ep1a08@ep1a08':{name:'백의 안정화 감독',dir:'assets/r2935/stabilizer/',files:18,kid:'stabilizer',glb:'assets/r1590/ep1a08-boss-stabilizer.glb',was:'000f502e185717b938ce9c18b752ee94e0b1619679c1d3948ee5864750e00cd4',max:1.1e6,vis:[380,400],
+ 'mb-ep1a08@ep1a08':{name:'백의 안정화 감독',dir:'assets/r2935/stabilizer/',files:18,kid:'stabilizer',glb:'assets/r1590/ep1a08-boss-stabilizer.glb',was:'000f502e185717b938ce9c18b752ee94e0b1619679c1d3948ee5864750e00cd4',max:1.1e6,vis:[300,345]/* R2948: 머리 위로 솟던 형광등 막대가 없어져 선 키가 곧 사람 키 */,
   old:{...six('assets/r1395/215-stabilization-supervisor/'),'assets/r1395/215-stabilization-supervisor/idle_side4.webp':[2048,512],'assets/r1395/215-stabilization-supervisor/hit_side3.webp':[1536,512],...Object.fromEntries([1,2,3,4].map(i=>[`assets/r104/bosses/mb-ep1a08-p${i}.webp`,[359,480]])),
    ...Object.fromEntries(['side','up','down'].map(v=>[`assets/r974/move/mb-ep1a08-${v}.webp`,[1536,384]])),'assets/rc140/story-cycle-motions/mb-ep1a08-atlas.png':[1536,1024]},
   keep:['assets/r1358/mb-ep1a08-fluorescent-tube.webp','assets/vfx/v31330/mb-ep1a08/tear.webp','assets/r104/bosses/mb-ep1b05-p1.webp','assets/rc140/story-cycle-motions/mb-ep1a08s-atlas.png']},

@@ -1573,6 +1573,10 @@ jobs:
           node r96/qa/r2579/r2579-hwando-on-beat-cpu-check.cjs
           echo 60 30 20 rest | tr ' ' '\n' | xargs -P 4 -I{} node r96/qa/r2580/r2580-gun-hips-cpu-check.cjs {}
           node r96/qa/r2900/r2900-run-front-cpu-check.cjs
+          node r96/qa/r2901/r2901-gunner-body-cpu-check.cjs
+          node r96/qa/r2902/r2902-hero-backs-cpu-check.cjs
+          node r96/qa/r2902/r2903-persona-front-cpu-check.cjs
+          node r96/qa/r2904/r2904-three-backs-cpu-check.cjs
           echo slayer ego lauren neon persona seoha michaela hunter gunner rest | tr ' ' '\n' | xargs -P 4 -I{} node r96/qa/r2581/r2581-foot-ink-cpu-check.cjs {}
           node r96/qa/r2579/r2579-hwando-body-cpu-check.cjs
           node r96/qa/r2575/r2575-stop-now-cpu-check.cjs
@@ -1654,6 +1658,8 @@ jobs:
           node r96/qa/r2937/sister-cpu-check.cjs
           node r96/qa/r2938/cast-cpu-check.cjs
           node r96/qa/r2946/spirit-cpu-check.cjs
+          node r96/qa/r2947/spirit3d-cpu-check.cjs
+          node r96/qa/r2947/sheet-size-cpu-check.cjs
           node r96/qa/r1838/boss-size-cpu-check.cjs
           node r96/qa/r1840/big-act-cpu-check.cjs
           node r96/qa/r1841/common-act-cpu-check.cjs
@@ -2624,6 +2630,11 @@ jobs:
           node r96/qa/r1743/r1743-device-rally-check.cjs
           node r96/qa/r1746/r1746-hidden-cpu-check.cjs
           node r96/qa/r1747/r1747-front-cpu-check.cjs
+          node r96/qa/r2760/r2760-cpu-check.cjs
+          node r96/qa/r2760/r2760-chests-cpu-check.cjs
+          node r96/qa/r2760/r2760-seats-cpu-check.cjs
+          node r96/qa/r2760/r2760-survival-cpu-check.cjs
+          node r96/qa/r2761/r2761-cpu-check.cjs
           node r96/qa/r1748/r1748-small-flaws-cpu-check.cjs
       - name: R1740 큰 방 볼거리와 바닥 선 CPU 검사
         run: node r96/qa/r1740/r1740-sights-cpu-check.cjs
@@ -2665,6 +2676,12 @@ jobs:
           node r96/qa/r2056/r2056-cpu-check.cjs
           node r96/qa/r2057/r2057-cpu-check.cjs
           node r96/qa/r2058/r2058-cpu-check.cjs
+          node r96/qa/r1975/r1975-cpu-check.cjs
+          node r96/qa/r1979/r1979-cpu-check.cjs
+          node r96/qa/r1980/r1980-cpu-check.cjs
+          node r96/qa/r1981/r1981-cpu-check.cjs
+          node r96/qa/r1982/r1982-cpu-check.cjs
+          node r96/qa/r2782/r2782-cpu-check.cjs
           node r96/qa/r2780/r2780-cpu-check.cjs
           node r96/qa/r2781/r2781-cpu-check.cjs
           node r96/qa/r2400/r2413-cpu-check.cjs

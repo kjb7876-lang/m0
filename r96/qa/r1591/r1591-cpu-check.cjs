@@ -17,11 +17,11 @@ const B={
 // 부별 표(R1821): 보스 줄은 kinds/ 의 제 부 파일에 적는다. ONLY=이름표,… 로 몇 보스만 볼 수 있다
 for(const f of fs.readdirSync(path.join(__dirname,'kinds')).filter(f=>f.endsWith('.cjs')).sort())Object.assign(B,require(path.join(__dirname,'kinds',f)));
 const ALL={...B};/* 보스를 골라 볼 때도 같은 방에 사는 다른 보스는 알아야 한다 */const ONLY=(process.env.ONLY||'').split(',').filter(Boolean);if(ONLY.length)for(const k of Object.keys(B))if(!ONLY.includes(k))delete B[k];
-const plain=z=>({id:z,layer:'STORY',enemies:[]});/* dream: 사몽 방에서만 나오는 보스(표의 room 칸). zones 에는 그 장이 빌린 지역 id 를 적는다 */
+const plain=z=>({id:z,layer:'STORY',enemies:[]});/* dream: 사몽 방에서만 나오는 보스(표의 room 칸). 글자로 적으면 그 구역에서만. zones 에는 그 장이 빌린 지역 id 를 적는다 */
 (async()=>{
  const src=[SRC,...KINDS].map(f=>fs.readFileSync(f,'utf8')).join('\n'),man=['runtime-inputs.json','runtime-manifest.json'].map(j=>fs.readFileSync(path.join(ROOT,'r96',j),'utf8')),ver=fs.readFileSync(path.join(ROOT,'scripts/verify-r96-public.py'),'utf8');
  ok(fs.readFileSync(path.join(ROOT,'.github/workflows/pages.yml'),'utf8').includes('qa/r1591/r1591-cpu-check.cjs'),'배포 검사 목록');ok(ver.includes("assets/r1590/"),'공개 확인 목록에 모델 자리');
- for(const [kid,k] of Object.entries(B)){const room=z=>({...plain(z),...(k.dream?{samongR103:{}}:{})}),t=m=>k.name.split(' ')[0]+': '+m,open=async(o={},b={})=>{const S=await stage({kid,room:room(o.zone||k.zones[0]),storage:ON,...o});if(k.hero)S.W.player.hero=o.hero||k.hero;/* hero: 지금 영웅이 이 사람일 때만 나오는 보스(페르소나는 내 얼굴을 쓴다) */const e=S.boss({name:k.name,...b});const d=S.draw;S.draw=(q,x,y={})=>d(q,x,{path:k.art,...y});return {S,e,vis:()=>!!S.card()?.visible};};
+ for(const [kid,k] of Object.entries(B)){const room=z=>({...plain(z),...(k.dream?{samongR103:typeof k.dream==='string'?{zone:k.dream}:{}}:{})}),t=m=>k.name.split(' ')[0]+': '+m,open=async(o={},b={})=>{const S=await stage({kid,room:room(o.zone||k.zones[0]),storage:ON,...o});if(k.hero)S.W.player.hero=o.hero||k.hero;/* hero: 지금 영웅이 이 사람일 때만 나오는 보스(페르소나는 내 얼굴을 쓴다) */const e=S.boss({name:k.name,...b});const d=S.draw;S.draw=(q,x,y={})=>d(q,x,{path:k.art,...y});return {S,e,vis:()=>!!S.card()?.visible};};
   // ① 파일
   const f=path.join(RT,k.glb),b=fs.existsSync(f)?fs.readFileSync(f):Buffer.alloc(0);ok(crypto.createHash('sha256').update(b).digest('hex')===k.sha&&b.length>1e5&&b.length<k.max,t('심사받은 모델 그대로, 크기 한도 안'),b.length);ok(man.every(m=>m.includes(k.glb)),t('내려받기 목록 두 곳에 모델'));
   ok(src.includes(k.glb)&&src.includes("name:'"+k.name+"'"),t('보스 표에 있음'));if(!src.includes(k.glb))continue;
@@ -61,7 +61,7 @@ const plain=z=>({id:z,layer:'STORY',enemies:[]});/* dream: 사몽 방에서만 �
     ok(Math.abs(L().hv-(k.hover||0)*L().scale)<1e-6&&L().scale>.2,t(k.hover?'늘 바닥에서 떠 있음':'바닥을 딛고 섬'),+(L().hv/L().scale).toFixed(3));
     // 공격 원화로 바뀌는 순간: 앞으로 내지르기는 온몸 원화 한 장, 앞 그림의 잔상은 두 장 안에 사라짐
     const strike=(deg,alt)=>{const r=(45-deg)*Math.PI/180,q={elapsed:0,angle:r,shape154:{windup:.7}},V=[],H=[];S.W.player.x=e.x+Math.cos(r)*3;S.W.player.y=e.y+Math.sin(r)*3;for(let i=0;i<150;i++)S.draw(dt,e);L().alt=alt;e.attack=q;for(let i=0;i<78;i++){q.elapsed+=dt;S.draw(dt,e);V.push([q.elapsed,vis()]);H.push(L().gh?.visible?L().gh.material.uniforms.uA.value:0);}e.attack=null;for(let i=0;i<150;i++)S.draw(dt,e);return {at:V.find(v=>v[0]>=.7)[1],max:Math.max(...H),long:H.reduce((o,v)=>{o.n=v>.1?o.n+1:0;o.m=Math.max(o.m,o.n);return o;},{n:0,m:0}).m};};
-    if(k.strike){const T9=[90,0].map(d=>strike(d,0));ok(T9[0].at===k.strike.S&&T9[1].at===k.strike.F,t('닿는 순간 옆과 앞 모두 온몸이 한 장인 공격 원화'),T9.map(x=>x.at));ok(T9.every(x=>x.long>0&&x.long<=2&&x.max<.62),t('그림이 바뀔 때 앞 그림의 잔상은 두 장 안에 사라짐(두 몸이 겹쳐 보이지 않게)'),T9.map(x=>[x.long,+x.max.toFixed(2)]));}
+    if(k.strike){const W9=[['S',90],['F',0]].filter(([v])=>k.strike[v]),T9=W9.map(([,d])=>strike(d,0));/* 앞 공격을 앞 그림의 팔로 하는 보스(R2948)는 F 를 적지 않는다: 옆만 본다 */ok(W9.length>0&&T9.every((x,i)=>x.at===k.strike[W9[i][0]]),t('닿는 순간 옆과 앞 모두 온몸이 한 장인 공격 원화'),T9.map(x=>x.at));ok(T9.every(x=>x.long>0&&x.long<=2&&x.max<.62),t('그림이 바뀔 때 앞 그림의 잔상은 두 장 안에 사라짐(두 몸이 겹쳐 보이지 않게)'),T9.map(x=>[x.long,+x.max.toFixed(2)]));}
     // 번짐 빛의 색: 모델이 정하면(suns.tint, 보랏빛 수정 같은 것) 그 색을 반쯤 더해 섞고, 정하지 않으면 예전 금빛 그대로
     {const u=L().li?.mesh.material.uniforms,g=k.tint||[1,.82,.46];if(u||k.tint)ok(!!u?.uTi&&u.uTi.value.toArray().every((v,i)=>Math.abs(v-g[i])<1e-6)&&u.uAd.value===(k.tint?.6:0),t(k.tint?'번짐 빛이 이 보스의 색':'번짐 빛은 금빛 그대로'),u?.uTi&&[...u.uTi.value.toArray(),u.uAd.value]);}
     // 그림이 바뀌는 때와 게임 시각이 1/60초 칸에서 딱 겹쳐도(더해 온 시각은 끝자리가 조금 모자란다) 새 그림은 새 자세로 그린다
