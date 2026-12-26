@@ -73,18 +73,24 @@ def worn(col,**k):
     """땀과 얼룩이 밴 천"""
     b=fab(col,1.08,**k);f0=b.fn
     def f(o,H,W,hm,wm,r):
-        c=f0(o,H,W,hm,wm,r);q=np.random.RandomState(int(col[0])+9);n=cv2.GaussianBlur(q.normal(size=(H,W)).astype(np.float32),(0,0),max(1.5,.035*H/max(hm,.01)));n/=n.std()+1e-6;return c*(1-.30*smooth(np.clip((n-.7)/.7,0,1)))[...,None]
+        c=f0(o,H,W,hm,wm,r);q=np.random.RandomState(int(col[0])+9);n=cv2.GaussianBlur(q.normal(size=(H,W)).astype(np.float32),(0,0),max(1.5,.035*H/max(hm,.01)));n/=n.std()+1e-6;return c*(1-.10*np.clip(n,-1,1))[...,None]   # 동그란 얼룩은 위장 무늬로 보였다(심사) → 넓고 옅은 때만
     b.fn=f;return b
 import cv2
+# 털모자: 민머리와 얼룩 옷이 군인처럼 보였다(심사) → 거리에서 흔히 보는 모자
+KN=lambda c:fab(c,1.08,weave=.16,fold=.06,seam=0,dirt=.12);i1=len(M.parts);ys=[27,33,42,52,61]
+BC=[at(np.interp(y,HY,[(a+b)/2 for a,b in zip(HB,HF)])-(5 if y<40 else 1.5),y) for y in ys]
+limb(M,BC,{'S':(S,'head',[(280,45,8),(280,60,8)])},HD,nu=30,nv=16,wide=[.030,.074,.106,.120,.121],deep=[.036,.100,.142,.158,.160],tag='hat',cap=(.012,.0),dens=2.2,bump=lambda a,v:1+.012*np.sin(26*a))
+limb(M,[at(279,52),at(279.5,55),at(280,62),at(280,66)],{'S':(S,'head',[(280,45,8),(280,60,8)])},HD,nu=30,nv=8,wide=[.120,.130,.131,.120],deep=[.158,.170,.171,.158],tag='brim',dens=2.2,bump=lambda a,v:1+.016*np.sin(26*a))
+for q in M.parts[i1:]:q['paint']=KN((58,62,68) if q['tag']=='hat' else (46,50,56))
 for q in M.parts:
     t=q['tag']
-    if t in ('shirt','arm','collar','placket'):q['paint']=worn((122,108,80),fold=.17,weave=.07,dirt=.22)
-    elif t in ('leg','pants'):q['paint']=worn((100,95,80),fold=.17,weave=.06,dirt=.30)
-    elif t=='boot':q['paint']=worn((88,74,60),fold=.10,weave=.03,dirt=.25)
+    if t in ('shirt','arm','collar','placket'):q['paint']=worn((112,70,58),fold=.17,weave=.07,dirt=.26)
+    elif t in ('leg','pants'):q['paint']=worn((66,68,78),fold=.17,weave=.06,dirt=.30)
+    elif t=='boot':q['paint']=worn((128,122,112),fold=.08,weave=.03,dirt=.30)
     elif t in ('head','ear','palm','finger','wrist','hand','nose'):   # 이마와 주먹의 번들거림을 누른다
         def matte(f0):
             def f(o,H,W,hm,wm,r):c=f0(o,H,W,hm,wm,r).astype(np.float32);l=c.mean(-1,keepdims=True)+1e-3;return c*np.where(l>104,(104+(l-104)*.30)/l,1.)
             return f
         q['paint'].fn=matte(q['paint'].fn)
-    elif t=='button':q['paint']=fab((150,140,116))
+    elif t=='button':q['paint']=fab((70,52,44))
 if __name__=='__main__':print(M.tris(),len(M.parts))

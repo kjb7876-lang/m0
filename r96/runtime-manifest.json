@@ -5344,8 +5344,8 @@
     },
     {
       "path": "assets/mob3d/r1980-ep1a10-drug-craver.glb",
-      "bytes": 367980,
-      "sha256": "1b2a4cff01afbd61432d51b8403a4a83916e5f1811bdecbafa8d133d943f70c6"
+      "bytes": 373760,
+      "sha256": "3b2550628aeb7ee08d3a1175c2c47ad8820dd19809188c53690b340908bb1019"
     },
     {
       "path": "assets/mob3d/r1981-dist01-web-bound-guardian.glb",
@@ -44564,8 +44564,8 @@
     },
     {
       "path": "assets/r2025/ep1b08-hexagram-subject-modern-r2782.glb",
-      "bytes": 445660,
-      "sha256": "dd829103bf4d9f77f6e90bd4f87a2566c323bc749cb5136c3cb017949fd64dc6"
+      "bytes": 437640,
+      "sha256": "faee83b20d9238284dbe6c17ba645e90ea3d87d73f29d1f6169cb6e1b175b20e"
     },
     {
       "path": "assets/r2026/ep1b09-steel-jaw-cyborg-dog.glb",
@@ -100654,7 +100654,7 @@
     }
   ],
   "fileCount": 20130,
-  "totalBytes": 2835213576,
+  "totalBytes": 2835211336,
   "webHTMLSha256": "2e7a8d9734c842293bd27131bb0543856850a2d2269a5df2838a5f9eebbc3f7e",
   "largest": [
     {

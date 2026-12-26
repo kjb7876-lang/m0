@@ -4,8 +4,8 @@
 import base25;from base25 import *
 from fab import fab
 from art18 import shell,disc
-OUT={'bun','ribbon','tail','skirt','skirtin','sash','strap','med','hem'}
-M.parts=[q for q in M.parts if q['tag'] not in OUT and not (q['tag']=='btn' and q['P'][...,2].mean()>.06 and q['P'][...,1].mean()<1.40 and abs(q['P'][...,0].mean())<.24 and q['P'][...,1].mean()>1.02) and not (q['tag']=='rim' and q['P'][...,1].mean()>1.60)]
+OUT={'bun','ribbon','tail','skirt','skirtin','sash','strap','med','hem','pack','ring','hose'}   # 등의 상자와 굵은 관은 배낭으로 보였다(심사)
+M.parts=[q for q in M.parts if q['tag'] not in OUT and not (q['P'][...,2].mean()<-.17 and abs(q['P'][...,0].mean())<.05 and 1.<q['P'][...,1].mean()<1.42) and not (q['tag']=='btn' and q['P'][...,2].mean()>.06 and q['P'][...,1].mean()<1.40 and abs(q['P'][...,0].mean())<.24 and q['P'][...,1].mean()>1.02) and not (q['tag']=='btn' and q['P'][...,2].mean()<-.06 and q['P'][...,1].mean()>.95) and not (q['tag']=='rim' and q['P'][...,1].mean()>1.60)]
 dye=lambda t,p:[q.__setitem__('paint',p) for q in M.parts if q['tag']==t]
 TH=lambda P:(lambda t:WT(cat(np.array(P),np.array([t*(len(P)-1)]))[0],0,0))
 def wire(P,r,p,W=None,tag='cable',nv=14,nu=6,tip=None):
@@ -29,15 +29,24 @@ def pad(p,n,W,r=.027,up=Y):
     disc(M,p-n*.002,n,up,(r,r),[(0,.010),(.62,.010),(1.,.0)],W,F,'arm',(205,250),(4,4),nu=14,tag='pad',dens=2.);M.parts[-1]['paint']=PAD;disc(M,p+n*.008,n,up,(r*.46,r*.46),[(0,.016),(.7,.014),(1.,.0)],W,F,'arm',(205,250),(4,4),nu=10,tag='stud',dens=2.);M.parts[-1]['paint']=STEEL
 for k,(x,y) in enumerate(VX):
     p=skin(x*1.10+(0 if abs(x)>.01 else 0),C0+(y-C0)*1.10,.004);n=axn(p);pad(p,n,WT(p,0,0));m=1 if (x>.01 or k==0) else -1
-    if k in (0,3):Q=[p+n*.016,p+n*.030+V(m*.035,.004,0),sf(m*46,y+(.10 if k==0 else -.035),.020),sf(m*84,y+(.10 if k==0 else -.03),.026),sf(m*128,y+(.04 if k==0 else 0),.030),V(m*.075,min(y,1.36),-.205)]
-    else:Q=[p+n*.016,p+n*.026+V(m*.020,.0,0),sf(m*66,y+.015,.018),sf(m*98,y+.020,.024),sf(m*138,y+.01,.030),V(m*.078,y,-.215)]
+    if k in (0,3):Q=[p+n*.016,p+n*.030+V(m*.035,.004,0),sf(m*46,y+(.10 if k==0 else -.035),.020),sf(m*84,y+(.10 if k==0 else -.03),.026),sf(m*128,y+(.04 if k==0 else 0),.030),sf(m*166,min(y,1.36),.030)]
+    else:Q=[p+n*.016,p+n*.026+V(m*.020,.0,0),sf(m*66,y+.015,.018),sf(m*98,y+.020,.024),sf(m*138,y+.01,.030),sf(m*166,y,.030)]
     wire(Q,.0082,RUB,nv=18)
 for k in range(6):
     a,b=VX[k],VX[(k+1)%6];P=[skin(a[0]*1.1*(1-t)+b[0]*1.1*t,C0+((a[1]-C0)*(1-t)+(b[1]-C0)*t)*1.1-.012*math.sin(math.pi*t),.011) for t in np.linspace(.12,.88,7)];wire(P,.0062,LEAD,nv=9)
+# ---------- 등뼈를 따라 박힌 쇠마디: 맨등이 보이게 좁게 ----------
+VY=np.linspace(1.405,1.055,8);IRON=fab((112,112,120),1.05,fold=.10,weave=.05,dirt=.3)
+for i,y in enumerate(VY):
+    c=sf(180,y,.0);w=.040-.0016*i;n=nz(c*V(0,0,1));W=WT(c,0,0)
+    limb(M,[c+Y*.021+n*.004,c+Y*.014+n*.014,c+n*.018,c-Y*.014+n*.014,c-Y*.021+n*.004],{'F':(F,'arm',[(210,220,4),(210,240,4)])},W,front=Z,nu=12,nv=8,wide=[w*.5,w,w*1.05,w,w*.5],deep=[.008,.016,.022,.016,.008],tag='vert',cap=(.004,.004),dens=2.2,sq=.7);M.parts[-1]['paint']=IRON
+    tb(M,[c+n*.028-Y*.004,c+n*.076-Y*.014,c+n*.128-Y*.044],[.0150,.0110,.0035],W,F,'arm',(210,220),(205,250),nu=8,nv=6,tag='spur',tip=.7);M.parts[-1]['paint']=STEEL
+    if i in (1,3,5):   # 갈비를 따라 굽은 가는 쇠살과 살에 박힌 자리
+        for m in (1,-1):
+            Q=[sf(m*a,y-.030*(1-(a-104)/76.),.012) for a in (176,162,146,128,110)];wire(Q,.0070,IRON,nv=14,tag='rib',tip=.8);e=sf(m*110,y-.028,.004);disc(M,e,nz(e*V(1,0,1)),Y,(.016,.016),[(0,.010),(.6,.009),(1.,.0)],WT(e,0,0),F,'arm',(205,250),(4,4),nu=10,tag='stud',dens=2.);M.parts[-1]['paint']=STEEL
 # ---------- 관자놀이와 이마의 전극 ----------
 for m in (1,-1):
     e=V(m*.083,1.600,HZ+.030);n=nz(V(m*1.,.10,.42));pad(e,n,H1,r=.021)
-    wire([e+n*.014,e+n*.034+V(0,-.010,-.020),V(m*.104,1.540,HZ-.055),V(m*.090,1.470,HZ-.110),V(m*.060,1.420,-.130),V(m*.040,1.385,-.205)],.0082,RUB,W=lambda t:ramp(t,[(.45,'head'),(.85,'chest')]),nv=16)
+    wire([e+n*.014,e+n*.034+V(0,-.010,-.020),V(m*.104,1.540,HZ-.055),V(m*.090,1.470,HZ-.110),V(m*.060,1.420,-.130),sf(m*170,1.385,.034)],.0082,RUB,W=lambda t:ramp(t,[(.45,'head'),(.85,'chest')]),nv=16)
 # ---------- 배를 조인 구속 벨트 하나 ----------
 def belt(y,hw,p,tag,o=.012,th=.010,tilt=.0):
     P=[sf(a,y+tilt*math.cos(math.radians(a)),o) for a in np.linspace(-180,180,33)];tape(P,[nz(V(math.sin(math.radians(a))*1.1,0,math.cos(math.radians(a)))) for a in np.linspace(-180,180,33)],[hw,hw],th,p,tag,nv=33,dens=1.5)
