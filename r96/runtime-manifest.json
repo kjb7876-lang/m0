@@ -35259,38 +35259,38 @@
     },
     {
       "path": "assets/r1590/dist01-boss-violet-angel.glb",
-      "bytes": 1199540,
-      "sha256": "c080a4f293c459b11138744a0c44d933e39a17de4123b68aadedd531e2f86b1e"
+      "bytes": 1204928,
+      "sha256": "cff9538f5fac48d9cc675a78cbde0b54b5728cc1fe694f392f25d04471d0d560"
     },
     {
       "path": "assets/r1590/dist02-boss-swamplord.glb",
-      "bytes": 1598260,
-      "sha256": "1f34f88353bff5a083dd1527ba86831f40c0ad3f1a477eec9b38b45ad0811bba"
+      "bytes": 1598440,
+      "sha256": "7ae0dd0346e428310247a88099d72320e54b39a0881e430b280ce182ee51e453"
     },
     {
       "path": "assets/r1590/dist03-boss-bloodhunter.glb",
-      "bytes": 1385044,
-      "sha256": "c13e5b96351ede16cafc65cb955bc8a7726a7a6893de9db93992d07b7e78ed3b"
+      "bytes": 1384888,
+      "sha256": "6146f0a73bcb87fb24a89acfe1dbbb3ae532df513f24017a142d5d4603f3e3c6"
     },
     {
       "path": "assets/r1590/dist04-boss-fallen-comrade.glb",
-      "bytes": 1306612,
-      "sha256": "77471a313fed74147d1b63af9fb2e71a337548f33c4efca00dafcbeb5f030348"
+      "bytes": 1307932,
+      "sha256": "518aeeffba61649a88518c304345f0e71b0552ef5b2a689325163efd61730c4c"
     },
     {
       "path": "assets/r1590/dist05-boss-messenger.glb",
-      "bytes": 1574172,
-      "sha256": "e8addb1da88005c7d81d628cfdb6dc26793338d6fd12c3c4db87cf7450c9b543"
+      "bytes": 1575636,
+      "sha256": "8ddef5a9950358b2c7fa5b675577aef26b8733f5d98ae0f6220eef2c44ebc8c3"
     },
     {
       "path": "assets/r1590/dist06-boss-balrog.glb",
-      "bytes": 1149896,
-      "sha256": "d22d84185434bccc80031d026285aa50bd1b88f7a2603111d43f5a5534202344"
+      "bytes": 1149244,
+      "sha256": "14b5429cfffe6fc8641b910dc7a9473f1522a0ed3dc9ec3d23834c81cd6a22af"
     },
     {
       "path": "assets/r1590/dist06-boss-black-pillar.glb",
-      "bytes": 1305292,
-      "sha256": "91404bcb5c139358a40f2ce2354681dcd8617a8a1e90691768ae2d382aa4c53a"
+      "bytes": 1305288,
+      "sha256": "d4d2407638f36900c1da1094afa6f5390ee2f8f500eb764452d4fe942fda9026"
     },
     {
       "path": "assets/r1590/ep1a08-boss-deep-surgeon.glb",
@@ -35304,8 +35304,8 @@
     },
     {
       "path": "assets/r1590/ep1a09-boss-syringe-wraith.glb",
-      "bytes": 1412536,
-      "sha256": "22091250b26fcb42e6bb4cbbcbd1069cf64a8c6ac23618965fc8b9897d0c4939"
+      "bytes": 1414232,
+      "sha256": "ad43a283da0a31d3b85434dcb5bdafbf1830069ccad6c421b63e05fb7ac639ce"
     },
     {
       "path": "assets/r1590/ep1a10-boss-ruin-core.glb",
@@ -35314,8 +35314,8 @@
     },
     {
       "path": "assets/r1590/ep1a11-boss-lucifer.glb",
-      "bytes": 1069948,
-      "sha256": "3e87c8f86ebe0b8be708839ece983d2cc9dd82e57b50d6a783624114697af154"
+      "bytes": 1069444,
+      "sha256": "1c86d456695c69acc820c53200861efaa6b34f1d6176bbe82a6edfc36aea42cd"
     },
     {
       "path": "assets/r1590/ep1a11-boss-smiling-mask.glb",
@@ -35564,8 +35564,8 @@
     },
     {
       "path": "assets/r1590/l301-boss-fallen-knight.glb",
-      "bytes": 1526420,
-      "sha256": "622a6431c65578d6ffe24bb68c3c8ac7e976b87289fc086ede652bd7d574469e"
+      "bytes": 1525400,
+      "sha256": "6a9c826a56792a647f7ad87e4c7918dbc2364a19c321a77acf40518f114091ba"
     },
     {
       "path": "assets/r1590/last302-boss-cult-seal.glb",
@@ -96319,8 +96319,13 @@
     },
     {
       "path": "boss3d-atelier-r1590.js",
-      "bytes": 184647,
-      "sha256": "4c0deb9024f93b9c7433d2869dc0013953c16af8554fbef4f5ec426c46aba4df"
+      "bytes": 186291,
+      "sha256": "e274e2b3a721fbee6d8a0d0b6d39260ebf34aa6b369784256f08cc020496dff9"
+    },
+    {
+      "path": "boss3d-beat-r2655.js",
+      "bytes": 19966,
+      "sha256": "d755fd2ddc69a5f504a9d0b30fece3193e0902fa1fe91cfa11cb2d0c1ad3155f"
     },
     {
       "path": "boss3d-kinds-a.js",
@@ -98199,8 +98204,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 6621880,
-      "sha256": "65fafac04dffd930688615cc1ad4836318930753ca428ec75e73cb2eb8799ed4"
+      "bytes": 6621927,
+      "sha256": "2ab080f7a4a432e425c1640dc66e08f2233e164fe998010c7085620ce344c0e5"
     },
     {
       "path": "ink-chars-r1090.js",
@@ -100583,9 +100588,9 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 20116,
-  "totalBytes": 2831043627,
-  "webHTMLSha256": "65fafac04dffd930688615cc1ad4836318930753ca428ec75e73cb2eb8799ed4",
+  "fileCount": 20117,
+  "totalBytes": 2831072996,
+  "webHTMLSha256": "2ab080f7a4a432e425c1640dc66e08f2233e164fe998010c7085620ce344c0e5",
   "largest": [
     {
       "path": "index.html",

@@ -1642,6 +1642,8 @@ jobs:
           node r96/qa/r1849/see-through-cpu-check.cjs
           node r96/qa/r2604/one-order-cpu-check.cjs
           node r96/qa/r2654/strike-precision-cpu-check.cjs
+          node r96/qa/r2655/beat-cpu-check.cjs
+          node r96/qa/r2655/act-rhythm-cpu-check.cjs
           # R1921 bosses of parts 6-8: same-named ordinary mobs keep their own look, model files match the tables
           node r96/qa/r1921/r1921-cpu-check.cjs
           node r96/qa/r1921/strike-floor.cjs
