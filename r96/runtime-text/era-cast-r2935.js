@@ -4,8 +4,8 @@
 //  · 새 인물을 넣을 때: CAST 에 한 덩어리를 더한다. 옛 파일과 새 파일의 가로·세로가 같아야 칸이 어긋나지 않는다(검사 r96/qa/r2935).
 (function(){'use strict';
 if(window.__STORYWORLD_ERA_CAST_R2935__)return;
-const DIR='assets/r2935/sloth-man/',LEV='assets/r2935/leviathan/',MAN='assets/generated-v31224/actors-normalized/',
- sheet=(f,n,foot,more)=>({path:DIR+f+n+'.webp',n,feet:Array(n).fill(foot),...more}),lev=(f,n,foot,more)=>({...sheet(f,n,foot,more),path:LEV+f+n+'.webp'});
+const DIR='assets/r2935/sloth-man/',LEV='assets/r2935/leviathan/',COOK='assets/r2935/kitchen-overseer/',GUARD='assets/r2935/corpse-bodyguard/',BOY='assets/r2935/mammon-boy/',MAN='assets/generated-v31224/actors-normalized/',
+ sheet=(f,n,foot,more)=>({path:DIR+f+n+'.webp',n,feet:Array(n).fill(foot),...more}),lev=(f,n,foot,more)=>({...sheet(f,n,foot,more),path:LEV+f+n+'.webp'}),cook=(f,n,foot,more)=>({...sheet(f,n,foot,more),path:COOK+f+n+'.webp'}),guard=(f,n,foot,more)=>({...sheet(f,n,foot,more),path:GUARD+f+n+'.webp'}),boy=(f,n,foot,more)=>({...sheet(f,n,foot,more),path:BOY+f+n+'.webp'});
 const CAST={'b02-boss@ep1b02':{
  row:{name:'나태에 잠식된 남자',r2935:1,full:1,anyRef:1,idle:[],block:[],cell:512,foot:488,cx:256,vis:340,sheets:{
   idle_side:sheet('idle_side',6,481),walk_side:sheet('walk_side',6,481),atk_side:sheet('atk_side',6,482),hit_side:sheet('hit_side',3,481),death_side:sheet('death_side',6,439,{cx:327}),
@@ -23,7 +23,30 @@ const CAST={'b02-boss@ep1b02':{
  swap:{
   ...Object.fromEntries(['walk_side6','atk_side6','walk_up4','atk_up6','walk_down4','atk_down6'].map(f=>['assets/r1395/007-leviathan-hotel-assistant-manager/'+f+'.webp',LEV+f+'.webp'])),
   'assets/r620/bosses/b03-idle6.webp':LEV+'idle6-672.webp','assets/r620/bosses/b03-hit4.webp':LEV+'hit4-672.webp','assets/r1029/float/1a8ca2c5759b-ep1b03-envy-sister-phase0.webp':LEV+'float8-502.webp',[MAN+'1a8ca2c5759b_ep1b03_envy_sister_phase0.webp']:LEV+'phase0-672.webp',
-  ...Object.fromEntries(['','assets/r99/clean/','assets/r425/clean/','assets/r700/clean/'].map(d=>[d+MAN+'9f845f4d58bf_envy-human-attack.webp',LEV+'attack-672.webp']))}}};
+  ...Object.fromEntries(['','assets/r99/clean/','assets/r425/clean/','assets/r700/clean/'].map(d=>[d+MAN+'9f845f4d58bf_envy-human-attack.webp',LEV+'attack-672.webp']))}},
+'mb-ep1b04@ep1b04':{/* R2938: 갈색 누더기를 걸친 중세 푸줏간 주인(R1395) → 요즘 호텔 조리사. 흰 조리모, 얼룩진 흰 조리복, 검은 앞치마. 무쇠 솥과 배 속의 불은 그대로 */
+ row:{name:'폐기주방 감독',r2938:1,full:1,anyRef:1,idle:[],block:[],cell:512,foot:488,cx:256,vis:314,sheets:{
+  idle_side:cook('idle_side',6,483),walk_side:cook('walk_side',6,484),atk_side:cook('atk_side',6,483),hit_side:cook('hit_side',3,483),death_side:cook('death_side',6,457,{cx:253}),
+  walk_up:cook('walk_up',4,482),atk_up:cook('atk_up',6,482),walk_down:cook('walk_down',4,484),atk_down:cook('atk_down',6,452)}},
+ swap:{
+  ...Object.fromEntries(['walk_side6','atk_side6','walk_up4','atk_up6','walk_down4','atk_down6'].map(f=>['assets/r1395/010-waste-kitchen-overseer/'+f+'.webp',COOK+f+'.webp'])),
+  ...Object.fromEntries([1,2,3,4].map(i=>[`assets/r104/bosses/mb-ep1b04-p${i}.webp`,COOK+`p${i}-457.webp`])),...Object.fromEntries(['side','up','down'].map(v=>[`assets/r974/move/mb-ep1b04-${v}.webp`,COOK+`move-${v}-384.webp`])),
+  [MAN+'947dfea12b7e_discarded_kitchen_overseer.webp']:COOK+'idle-672.webp','assets/episode1b/generated-v393/discarded_kitchen_overseer.webp':COOK+'idle-418.webp','assets/rc140/story-cycle-motions/mb-ep1b04-atlas.png':COOK+'atlas3-512.webp'}},
+'mb-ep1b08@ep1b08':{/* R2939: 실크해트와 금 자수, 청록 누더기의 유럽 무덤지기(R1395) → 요즘 경호원의 시체. 검은 선글라스, 귀 무전기, 검은 정장에 넥타이. 자세와 손톱은 그대로 */
+ row:{name:'흑마법사의 시체경호체',r2939:1,full:1,anyRef:1,idle:[],block:[],cell:512,foot:488,cx:256,vis:352,sheets:{
+  idle_side:guard('idle_side',6,490),walk_side:guard('walk_side',6,488),atk_side:guard('atk_side',6,489),hit_side:guard('hit_side',3,489),death_side:guard('death_side',6,476,{cx:218}),
+  walk_up:guard('walk_up',4,492),atk_up:guard('atk_up',6,490),walk_down:guard('walk_down',4,490),atk_down:guard('atk_down',6,480)}},
+ swap:{
+  ...Object.fromEntries(['walk_side6','atk_side6','walk_up4','atk_up6','walk_down4','atk_down6'].map(f=>['assets/r1395/020-black-mage-corpse-warden/'+f+'.webp',GUARD+f+'.webp'])),
+  ...Object.fromEntries([1,2,3,4].map(i=>[`assets/r104/bosses/mb-ep1b08-p${i}.webp`,GUARD+`p${i}-435.webp`])),...Object.fromEntries(['side','up','down'].map(v=>[`assets/r974/move/mb-ep1b08-${v}.webp`,GUARD+`move-${v}-384.webp`])),
+  'assets/rc140/story-cycle-motions/mb-ep1b08.png':GUARD+'trio-724.webp'}},
+'b06b-boss@ep1b06b':{/* R2940: 검은 누더기 망토(R1395) → 산장에서 앓는 어머니를 흔들던 가난한 소년. 누빈 솜 점퍼, 빨간 목도리, 골덴 바지, 털 장화. 황금 깃털과 동전 주머니는 그대로 */
+ row:{name:'소년이 된 총지배인 · 맘몬',r2940:1,full:1,anyRef:1,idle:[],block:[],cell:512,foot:488,cx:256,vis:380,sheets:{
+  idle_side:boy('idle_side',6,476),walk_side:boy('walk_side',6,475),atk_side:boy('atk_side',6,477),hit_side:boy('hit_side',3,475),death_side:boy('death_side',6,467,{cx:207}),
+  walk_up:boy('walk_up',4,477),atk_up:boy('atk_up',6,477),walk_down:boy('walk_down',4,480),atk_down:boy('atk_down',6,459)}},
+ swap:{
+  ...Object.fromEntries(['walk_side6','atk_side6','hit_side3','walk_up4','atk_up6','walk_down4','atk_down6'].map(f=>['assets/r1395/015-mammon-boy-general-manager/'+f+'.webp',BOY+f+'.webp'])),'assets/r1395/015-mammon-boy-general-manager/idle_side4.webp':BOY+'idle4-512.webp',
+  ...Object.fromEntries([1,2,3,4].map(i=>[`assets/r104/bosses/b06b-boss-p${i}.webp`,BOY+`p${i}-296.webp`])),'assets/sw0014/b06b-boss-gait.webp':BOY+'gait6-227.webp'}}};
 const T=window.__STORYWORLD_MOB_DIR_ART_R1377_DATA__,MAP=new Map(),stats={swapped:0};
 for(const [key,c] of Object.entries(CAST)){if(T&&T.enemies)T.enemies[key]=c.row;for(const [a,b] of Object.entries(c.swap))MAP.set(a,b);}
 /** 옛 그림의 주소면 새 그림의 주소를, 아니면 받은 그대로 */

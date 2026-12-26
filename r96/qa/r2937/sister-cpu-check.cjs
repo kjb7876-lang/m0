@@ -17,7 +17,7 @@ const E=T.enemies,D=E[KEY],API=W.__STORYWORLD_ERA_CAST_R2935__,get=p=>{const i=n
  for(const [k,c] of Object.entries(NEED)){const S=D?.sheets?.[k],p=S?.path||'';ok(S?.n===c&&p.startsWith(NEW)&&has(p),k+': 새 그림이 있다',p);if(!p||!has(p))continue;const [w,h,a]=size(art(p));ok(w===512*c&&h===512&&a,`${k}: ${c}칸, 투명 바탕`,[w,h,a]);ok(fs.statSync(art(p)).size<260000,k+': 260 KB 안',fs.statSync(art(p)).size);
   ok(S.feet?.length===c&&S.feet.every(v=>v>=470&&v<=495&&v===S.feet[0]),k+': 칸마다 같은 발 줄',S.feet);}
  ok(D&&D.vis>=before[KEY].vis*.93&&D.vis<=before[KEY].vis*1.07,'키는 옛 그림과 7% 안',[before[KEY].vis,D&&D.vis]);
- ok(Object.keys(before).length===Object.keys(E).length&&Object.keys(before).every(k=>MINE.includes(k)||JSON.stringify(E[k])===JSON.stringify(before[k])),'다른 몹의 그림 줄은 그대로');}
+ ok(Object.keys(before).length===Object.keys(E).length&&Object.keys(before).every(k=>MINE.includes(k)||/assets\/r2935\//.test(JSON.stringify(E[k]))/* 뒤에 다시 그린 보스(r2938) */||JSON.stringify(E[k])===JSON.stringify(before[k])),'다른 몹의 그림 줄은 그대로');}
 // ③ 옛 그림 길
 const g='assets/generated-v31224/actors-normalized/',d7='assets/r1395/007-leviathan-hotel-assistant-manager/',OLD={...Object.fromEntries(['walk_side6','atk_side6','atk_up6','atk_down6'].map(f=>[d7+f+'.webp',[3072,512]])),...Object.fromEntries(['walk_up4','walk_down4'].map(f=>[d7+f+'.webp',[2048,512]])),
  'assets/r620/bosses/b03-idle6.webp':[4032,384],'assets/r620/bosses/b03-hit4.webp':[2688,384],'assets/r1029/float/1a8ca2c5759b-ep1b03-envy-sister-phase0.webp':[4016,256],[g+'1a8ca2c5759b_ep1b03_envy_sister_phase0.webp']:[672,384],[g+'9f845f4d58bf_envy-human-attack.webp']:[672,384],
