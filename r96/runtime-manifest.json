@@ -6073,6 +6073,101 @@
       "sha256": "1c95de65a508782214637a3c61f8a18f8d688ccc91a990d2729db00cc8f1abe6"
     },
     {
+      "path": "assets/mob3d/r2794-applause-stand-afterimage.glb",
+      "bytes": 319012,
+      "sha256": "51ea8e5db1c66094638477e5b016160624995b7a4f2048cb7aa665c4b9a9b60f"
+    },
+    {
+      "path": "assets/mob3d/r2794-hando01-nightmare-scout.glb",
+      "bytes": 335768,
+      "sha256": "b9e2e05bde709744f4a1031a5b5cb1a6ffd977f9d3fc4fd5ec263f45e701dbe4"
+    },
+    {
+      "path": "assets/mob3d/r2794-hando02-collapse-line-sentry.glb",
+      "bytes": 414544,
+      "sha256": "9962e9caf24021e287ecf14ac00a62c8e34a13e7a6e711735a59a561ee993d02"
+    },
+    {
+      "path": "assets/mob3d/r2794-hando02-memory-excision-linker.glb",
+      "bytes": 385392,
+      "sha256": "16f825556bea0610515d25125478998b9d611028a91283cf5036efdfa503e8c1"
+    },
+    {
+      "path": "assets/mob3d/r2794-hando02-nameless-sword-trace.glb",
+      "bytes": 308120,
+      "sha256": "b9d7bb1e0b7b124bb10a99cb01ae2a887ddcfe7eeea3be13163e24518c95ecd3"
+    },
+    {
+      "path": "assets/mob3d/r2794-kair03-timecore-order-wave-1.glb",
+      "bytes": 508608,
+      "sha256": "505e951c4a1e146fb716f7ca40263929b4358134154e008a2554b70baca0ca10"
+    },
+    {
+      "path": "assets/mob3d/r2794-kair03-timecore-order-wave-3.glb",
+      "bytes": 373616,
+      "sha256": "354cb6a5c6854ab3116504e90a6e12566feb3177324c6b548afa1178f4681a95"
+    },
+    {
+      "path": "assets/mob3d/r2794-kair03-timecore-order-wave-5.glb",
+      "bytes": 404644,
+      "sha256": "c34a90a5eef603f74b486a349125166455798addb6d3b9f3d5cd2e80eeef7101"
+    },
+    {
+      "path": "assets/mob3d/r2794-mechanized-obedience-seal-orb.glb",
+      "bytes": 504140,
+      "sha256": "d7225b6ceceaf42c1e8e81e5749749b08e538126296de49ee2dd16c1415e2127"
+    },
+    {
+      "path": "assets/mob3d/r2794-murder01-rain-crosswalk-echo-1.glb",
+      "bytes": 322216,
+      "sha256": "849511a4fa7746ec53cc09ec0ea85b4ce09754005cecf07818997a228a0df241"
+    },
+    {
+      "path": "assets/mob3d/r2794-murder02-erased-cctv-echo-1.glb",
+      "bytes": 312308,
+      "sha256": "f72fcef6b256d37c747ce70ce1fd5ee5d7e18dbacbd83de2616461254facf98b"
+    },
+    {
+      "path": "assets/mob3d/r2794-murder03-rooftop-memory-echo-1.glb",
+      "bytes": 474240,
+      "sha256": "5d2a488b111152470e4d796310803ad1ace067a5f4e3bee8836a22d7956b74ca"
+    },
+    {
+      "path": "assets/mob3d/r2794-murder04-unsubmitted-sentence.glb",
+      "bytes": 352832,
+      "sha256": "ed328e8b2ea5eb4ea06a75007c3b14f09505baee085f47b775d1db402d056915"
+    },
+    {
+      "path": "assets/mob3d/r2794-paper-figure.glb",
+      "bytes": 355416,
+      "sha256": "d847f5cebf57d24a07092c502a3ac74da3bb84577ad77203ebfc7416d3be02af"
+    },
+    {
+      "path": "assets/mob3d/r2794-red-correction-mark.glb",
+      "bytes": 369572,
+      "sha256": "9f683763ef7abcb7a321d0588608d349c1b975f51539f2db70c222cb900609b0"
+    },
+    {
+      "path": "assets/mob3d/r2794-repeated-fall-causality-echo.glb",
+      "bytes": 396956,
+      "sha256": "7095299d938b702416dedeb2575e3f829b64b6630eba92238199e2f660fd8fd2"
+    },
+    {
+      "path": "assets/mob3d/r2794-root-spilled-afterimage.glb",
+      "bytes": 360464,
+      "sha256": "9cdeab485cf1131383c35baa19d139ec936c6692c026d99b51569c1a07d416a6"
+    },
+    {
+      "path": "assets/mob3d/r2794-saebit-hotel-fire-echo.glb",
+      "bytes": 444520,
+      "sha256": "98c3c022084838666f06808362ac6beb2346cd8e8148b2c1857c87d41727427b"
+    },
+    {
+      "path": "assets/mob3d/r2794-shadow-without-white.glb",
+      "bytes": 290352,
+      "sha256": "3f05c4d10d09d107adcd7bc243dc0fdff711a5e7cbad41b1ad885b0cb4248168"
+    },
+    {
       "path": "assets/murder/hotel_clerk.png",
       "bytes": 379123,
       "sha256": "e2d0f504bef1ddddbd61e9dcaf1c5b9705fd41eb2dd393e0ed23e61d096532fb"
@@ -99389,8 +99484,8 @@
     },
     {
       "path": "mob-3d-hf-r1410.js",
-      "bytes": 120955,
-      "sha256": "e854132e1abfb2185079d756ab9e015a9a8ccc96246bdf7e0cf354f9a86bc45b"
+      "bytes": 121125,
+      "sha256": "9490b58bf79f49c4da016ceeae3270cd3b737fa8ebe0ab0d22c87284ddd66fbc"
     },
     {
       "path": "mob-3d-hq-r1339.js",
@@ -101528,8 +101623,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 20305,
-  "totalBytes": 2867837350,
+  "fileCount": 20324,
+  "totalBytes": 2875070240,
   "webHTMLSha256": "3ea6768f99420874fa14ea16f1c7f3fb5f0dfbb5569398333228d44658471597",
   "largest": [
     {

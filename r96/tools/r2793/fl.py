@@ -79,10 +79,13 @@ def clips(R,H,kind,bend,side,twist,fall,seed,reach=1.,sag=.66,droop=0):
 def make(folder,out,kind='F',hy=.42,bend=1.,side=.6,twist=8.,fall='top',seed=1,reach=1.,sag=.66,droop=0,SAT=1.3,CON=1.35,GAIN=1.1,CR=1.,tri=12000,**hk):
     T0=time.time();h=Hull(folder,**hk);P,N,F,im,uv=h.build(tri=tri)
     if kind=='P':P=P-V(0,P[:,1].min(),0)   # 앉은 몸은 바닥에 붙인다(원화는 살짝 떠 있다)
+    else:P=P+V(0,np.clip(P[:,1].min(),.07,.13)-P[:,1].min(),0)   # 떠 있는 몸은 흔들려도 바닥에 닿지 않고, 2D 보다 높이 뜨지도 않게
     R,ws,H=rig(P,kind,hy,side)
     class M:parts=[{'P':P[:,None],'UV':uv,'W':[[w] for w in ws],'tag':'body'}]
     c=clips(R,H,kind,bend,side,twist,fall,seed,reach,sag,droop);c.ground(M,lo=-.012,clips=('Idle','Walk','Attack','Hit','Death'));res={}
+    g0=c.gnd
     for n,f,d,lp in c.CL:
+        c.gnd=(*g0[:2],.032 if kind=='F' and lp else g0[2],*g0[3:])   # 떠 있는 몸은 쉴 때와 걸을 때 바닥에서 떨어져 있다
         c.bake(n,f,d,lp);Ps,Ws=c.LOG[n];c.LIFT[n]=c._lift(n,Ps,Ws,lp);res[n]=c.bake(n,f,d,lp)
     Image.fromarray(im).save(out+'.png');print(os.path.basename(out),write_glb(out+'.glb',R,M,P,N,F,tone(im,SAT,CON,GAIN,CR),res),'높이',round(H,2),'앞',P[:,2].max().round(2),round(time.time()-T0,1),'초')
 if __name__=='__main__':

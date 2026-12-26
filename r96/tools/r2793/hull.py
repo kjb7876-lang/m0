@@ -22,7 +22,7 @@ def room(T,mx,k,a=.42,b=.62):
     """곁가지면 반지름의 k 배까지만, 몸통이면 막지 않는다"""
     q=np.clip((T/mx-a)/(b-a),0,1);return T*k*(1-q)+q*400
 class Hull:
-    def __init__(s,folder,sheets=('walk_down4','walk_side6','walk_up4'),step=3,p=2.3,thin=1.5,cells=(0,0,0),blur=.75,fx=0,sx=0,limb=1.15,part=(.42,.62),crumb=.004,fat=1.5):
+    def __init__(s,folder,sheets=('walk_down4','walk_side6','walk_up4'),step=3,p=2.3,thin=1.5,cells=(0,0,0),blur=.75,fx=0,sx=0,limb=1.15,part=(.42,.62),crumb=.004,fat=1.5,one=0.):
         s.fat=fat
         F,S,B=[art(folder,q,i) for q,i in zip(sheets,cells)];s.F,s.S,s.B=F,S,B;mf,ms=F[0],S[0]
         xf=np.where(mf.any(0))[0];xs=np.where(ms.any(0))[0];s.cf=fx or (xf[0]+xf[-1])/2;xb=np.where(B[0].any(0))[0];s.cb=(xb[0]+xb[-1])/2;s.cs=sx or 256.
@@ -32,9 +32,16 @@ class Hull:
         x0=int((xf[0]-s.cf)//H)-3;x1=int((xf[-1]-s.cf)//H)+4;z0=int((xs[0]-s.cs)//H)-3;z1=int((xs[-1]-s.cs)//H)+4;gx=np.arange(x0,x1+1)*H;gz=np.arange(z0,z1+1)*H;gy=np.arange(yf[0]-3*H,yf[-1]+4*H,H)
         Lf,Ls=room(*thick(mf),limb,*part),room(*thick(ms),limb,*part);ax=np.clip(np.round(gx+s.cf),0,511).astype(int);az=np.clip(np.round(gz+s.cs),0,511).astype(int)
         V_=np.full((len(gy),len(gx),len(gz)),-6.,np.float32);X,Zz=np.meshgrid(gx,gz,indexing='ij')
+        keep={}   # one: 두 다리가 겹친 옆그림에서 들린 뒷발을 뺀다(바닥을 딛는 쪽만 따라 올라간다)
+        if one:
+            c=None
+            for y in range(int(ys[-1]),int(ys[-1]-one*(ys[-1]-ys[0])),-1):
+                q=segs(ms[y])
+                if not q:continue
+                q=max(q,key=lambda t:t[1]-t[0]) if c is None else min(q,key=lambda t:max(t[0]-c,c-t[1],0));c=(q[0]+q[1])/2 if c is None else c*.7+.3*(q[0]+q[1])/2;keep[y]=[q]
         for k,y in enumerate(gy):
             if not(yf[0]<=y<=yf[-1]):continue
-            a=segs(mf[int(round(y))]);b=segs(ms[int(np.clip(round(s.ys(y)),0,511))])
+            a=segs(mf[int(round(y))]);ky=int(np.clip(round(s.ys(y)),0,511));b=keep.get(ky) or segs(ms[ky])
             if not a or not b:continue
             wide=max(q[1]-q[0] for q in a)
             for (p0,p1) in a:
@@ -60,10 +67,24 @@ class Hull:
     def world(s,P):
         """격자 → 몸 자리(m)"""
         return np.stack([(s.gx[0]+P[:,1]*s.H)/KG,(488-(s.gy[0]+P[:,0]*s.H))/KG,(s.gz[0]+P[:,2]*s.H)/KG],1)
+    def split(s,cuts):
+        """몸을 조각으로 가른다: cuts = [(이름, 함수(X,Y m) → 안쪽이면 + 인 거리 m)…]. 조각마다 닫힌 겉면이 따로 생겨 팔을 들어도 옷과 늘어붙지 않는다"""
+        yy=(488-s.gy)/KG;xx=s.gx/KG;YY,XX=np.meshgrid(yy,xx,indexing='ij');s.parts=[]
+        for n,f in cuts:
+            V_=np.minimum(s.V+.12,np.clip(f(XX,YY)*KG/s.H,-6,6)[:,:,None]);L,k=label(V_>0);z=np.bincount(L.ravel());z[0]=0
+            if k:V_=np.where((L>0)&(z[L]<z.max()*.06),-.5,V_)
+            P,F=s.net(V_);s.parts.append((n,P,F))
+        return s
     def reduce(s,tri=11000):
+        if not getattr(s,'parts',None):s.tag=None;return s.deci(s.P,s.Fc,tri)
+        t=sum(len(F) for _,_,F in s.parts);A=[];B=[];s.tag=[];b=0
+        for n,P,F in s.parts:
+            p,f=s.deci(P,F,max(500,int(tri*len(F)/t)));A.append(p);B.append(f+b);b+=len(p);s.tag+=[n]*len(p)
+        s.tag=np.array(s.tag);return np.vstack(A),np.vstack(B)
+    def deci(s,P,Fc,tri):
         import bpy
-        m=bpy.data.meshes.new('h');P=s.world(s.P);m.from_pydata(P.tolist(),[],s.Fc.tolist());m.validate();o=bpy.data.objects.new('h',m);bpy.context.collection.objects.link(o)
-        sm=o.modifiers.new('s','SMOOTH');sm.factor=.5;sm.iterations=2;t=o.modifiers.new('t','TRIANGULATE');d=o.modifiers.new('d','DECIMATE');d.ratio=min(1,tri/(2*len(s.Fc)))
+        m=bpy.data.meshes.new('h');P=s.world(P);m.from_pydata(P.tolist(),[],Fc.tolist());m.validate();o=bpy.data.objects.new('h',m);bpy.context.collection.objects.link(o)
+        sm=o.modifiers.new('s','SMOOTH');sm.factor=.5;sm.iterations=2;t=o.modifiers.new('t','TRIANGULATE');d=o.modifiers.new('d','DECIMATE');d.ratio=min(1,tri/(2*len(Fc)))
         e=o.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh();P=np.array([v.co[:] for v in e.vertices]);F=np.array([p.vertices[:] for p in e.polygons]);bpy.data.objects.remove(o);return P,F
     def grid(s,P):return np.stack([(488-P[:,1]*KG-s.gy[0])/s.H,(P[:,0]*KG-s.gx[0])/s.H,(P[:,2]*KG-s.gz[0])/s.H])
     def normal(s,P):
@@ -73,7 +94,10 @@ class Hull:
         X,Y_,Zz=P.T;y=488-Y_*KG;S=lambda A,u,v:np.stack([mc(A[1][...,c],[v,u],order=1,mode='nearest') for c in range(3)],1)
         f=S(s.F,X*KG+s.cf,y);b=S(s.B,s.cb-X*KG,s.yb(y));d=S(s.S,Zz*KG+s.cs,s.ys(y));wf=np.clip(N[:,2],0,1)**sharp;wb=np.clip(-N[:,2],0,1)**sharp;wd=(np.abs(N[:,0])*.92)**sharp;t=wf+wb+wd+1e-6;return (f*(wf/t)[:,None]+b*(wb/t)[:,None]+d*(wd/t)[:,None])
     def build(s,tri=11000,K=2,size=(2048,1024)):
-        P,F=s.reduce(tri);N=s.normal(P);fn=nz(np.cross(P[F[:,1]]-P[F[:,0]],P[F[:,2]]-P[F[:,0]]));flip=(fn*N[F].mean(1)).sum(1).mean()<0
+        P,F=s.reduce(tri);N=s.normal(P)
+        if s.tag is not None:   # 가른 면은 제 모양에서 바깥쪽을 셈한다
+            g=nz(np.cross(P[F[:,1]]-P[F[:,0]],P[F[:,2]]-P[F[:,0]]));o=1 if (g*N[F].mean(1)).sum(1).mean()>0 else -1;q=np.zeros_like(P);[np.add.at(q,F[:,i],np.cross(P[F[:,1]]-P[F[:,0]],P[F[:,2]]-P[F[:,0]])*o) for i in range(3)];N=nz(q+1e-12)
+        fn=nz(np.cross(P[F[:,1]]-P[F[:,0]],P[F[:,2]]-P[F[:,0]]));flip=(fn*N[F].mean(1)).sum(1).mean()<0
         if flip:F=F[:,::-1];fn=-fn
         nn=nz(fn+N[F].mean(1));ch=np.argmax(np.stack([nn[:,2]*1.15,-nn[:,2]*1.15,nn[:,0],-nn[:,0]],1),1)
         lo,hi=P.min(0),P.max(0);pad=6;hh=int((hi[1]-lo[1])*KG*K)+2*pad;wx=int((hi[0]-lo[0])*KG*K)+2*pad;wz=int((hi[2]-lo[2])*KG*K)+2*pad;tot=2*wx+2*wz;q=min(1.,(size[0]-8*pad-8)/(tot-8*pad),(size[1]-2*pad-2)/(hh-2*pad));K*=q;im=np.zeros((size[1],size[0],3),np.float32)
@@ -89,7 +113,7 @@ class Hull:
                 g=mc(s.V,s.grid(A[m]),order=1,mode='nearest')>-.1;ii=np.where(m)[0][g];hit[ii]=r
             hm=hit.reshape(hh,w);bad=np.isnan(hm);ix=edt(bad,return_distances=False,return_indices=True);hm=hm[ix[0],ix[1]];A[:,ax]=hm.ravel();Nn=s.normal(A);im[:hh,off[c]:off[c]+w]=s.paint(A,Nn).reshape(hh,w,3)
             t=F[ch==c];vs,inv=np.unique(t,return_inverse=True);q=P[vs];op.append(q);on.append(N[vs]);ouv.append(np.stack([(off[c]+pad+(q[:,o]-lo[o])*KG*K+.5)/size[0],(pad+(hi[1]-q[:,1])*KG*K+.5)/size[1]],1));of.append(inv.reshape(-1,3)+base);base+=len(vs)
-        s.out=(np.vstack(op),np.vstack(on),np.vstack(of),np.clip(im,0,255).astype(np.uint8),np.vstack(ouv));return s.out
+        s.otag=None if s.tag is None else np.concatenate([s.tag[np.unique(F[ch==c])] for c in range(4)]);s.out=(np.vstack(op),np.vstack(on),np.vstack(of),np.clip(im,0,255).astype(np.uint8),np.vstack(ouv));return s.out
 def tone(img,SAT=1.,CON=1.,GAIN=1.,CR=0.):
     g=img.astype(np.float32)*GAIN
     if CR:   # 게임에서는 몸이 100화소 남짓이라 결이 뭉개진다 → 잔결과 덩어리 명암을 미리 세운다

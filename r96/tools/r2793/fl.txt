@@ -17,3 +17,22 @@ g29 side=.6 twist=8 seed=18 bend=.7 hy=.5
 g33 side=0 twist=16 seed=19 bend=.7 hy=.45
 g35 side=.6 twist=8 seed=20 bend=.8 fall=sink
 g47 side=.7 twist=8 seed=22 bend=.8
+107-kair03-timecore-order-wave-5 bend=.3 side=0 twist=24 seed=1 fall=sink hy=.5 CR=.6 CON=1.15 GAIN=.95
+105-kair03-timecore-order-wave-1 side=.5 twist=12 seed=2 fall=sink
+106-kair03-timecore-order-wave-3 side=.3 twist=12 seed=3 hy=.5
+110-hando01-nightmare-scout side=.4 twist=10 seed=4 hy=.5
+112-hando02-collapse-line-sentry kind=P fall=sink side=0 twist=6 seed=5 bend=.45
+111-hando02-memory-excision-linker side=.7 twist=14 seed=6 hy=.5 bend=.8
+113-hando02-nameless-sword-trace side=.3 twist=10 seed=7 bend=.8
+03-shadow-without-white side=.4 twist=8 seed=8 hy=.5 crumb=.02
+115-murder01-rain-crosswalk-echo-1 side=.4 twist=10 seed=9 hy=.5
+11-saebit-hotel-fire-echo side=.35 twist=14 seed=10 hy=.45 CR=.7 CON=1.2 GAIN=1. fall=sink sag=.74 droop=.2
+118-murder04-unsubmitted-sentence side=.35 twist=16 seed=11 hy=.5 CR=.7 CON=1.1 GAIN=.9 fall=sink sag=.66 droop=.1
+120-murder03-rooftop-memory-echo-1 side=.7 twist=12 seed=13 fall=sink sag=.66
+12-repeated-fall-causality-echo side=.6 twist=12 seed=14 hy=.45
+16-mechanized-obedience-seal-orb bend=.35 side=.5 twist=20 seed=15 hy=.4 fall=sink sag=.7 droop=.2
+02-root-spilled-afterimage kind=P fall=sink side=.4 twist=12 seed=16 CR=.6 CON=1.15 GAIN=.92 sag=.48
+25-applause-stand-afterimage side=.6 twist=8 seed=17 hy=.45 fall=sink sag=.82
+15-red-correction-mark side=.7 twist=14 seed=18 hy=.5 CR=.8 CON=1.2 GAIN=.84 fall=sink sag=.66
+22-paper-figure side=.3 twist=14 seed=19 hy=.5 CR=.6 CON=1.05 GAIN=.8 fall=sink sag=.55
+116-murder02-erased-cctv-echo-1 bend=.3 side=0 twist=16 seed=20 hy=.5 CR=.5 CON=1.1 GAIN=.85 crumb=.05 fall=sink sag=.70 droop=.2
