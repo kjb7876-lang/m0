@@ -1508,6 +1508,8 @@ jobs:
           node r96/qa/r1685/r1685-play-check.cjs
           node r96/qa/r2440/r2440-cpu-check.cjs
           node r96/qa/r2440/r2440-play-check.cjs
+          node r96/qa/r2680/r2680-cpu-check.cjs
+          printf '%s\n' 'blink 1/2' 'blink 2/2' 'sight 1/2' 'sight 2/2' 'thing 1/2' 'thing 2/2' 'hit 1/1' 'save 1/1' 'surv 1/1' | xargs -P3 -L1 sh -c 'ONLY=$0 PART=$1 node r96/qa/r2680/r2680-play-check.cjs'
           node r96/qa/r2700/r2700-cpu-check.cjs
           node r96/qa/r2703/r2703-cpu-check.cjs
           node r96/qa/r1683/r1683-play-check.cjs
@@ -1633,6 +1635,21 @@ jobs:
           node r96/qa/r2905/r2905-spear-cpu-check.cjs
           node r96/qa/r2906/r2906-gunner-hand-cpu-check.cjs
           node r96/qa/r2906/r2906-hurt-spot-cpu-check.cjs
+          node r96/qa/r2907/r2907-white-cloth-cpu-check.cjs
+          node r96/qa/r2908/r2908-hand-ink-cpu-check.cjs
+          node r96/qa/r2909/r2909-coat-turn-cpu-check.cjs
+          node r96/qa/r2910/r2910-persona-leather-cpu-check.cjs
+          node r96/qa/r2911/r2911-hem-follow-cpu-check.cjs
+          node r96/qa/r2912/r2912-tail-rise-cpu-check.cjs
+          node r96/qa/r2913/r2913-seoha-front-cpu-check.cjs
+          node r96/qa/r2914/r2914-slayer-front-cpu-check.cjs
+          node r96/qa/r2915/r2915-face-to-camera-cpu-check.cjs
+          node r96/qa/r2916/r2916-hwando-face-cpu-check.cjs
+          node r96/qa/r2917/r2917-gunner-carry-cpu-check.cjs
+          node r96/qa/r2918/r2918-seoha-face-cpu-check.cjs
+          node r96/qa/r2919/r2919-soul-off-gun-cpu-check.cjs
+          node r96/qa/r3100/r3100-first-arrow-cpu-check.cjs
+          node r96/qa/r3101/r3101-release-wrist-cpu-check.cjs
           echo slayer ego lauren neon persona seoha michaela hunter gunner rest | tr ' ' '\n' | xargs -P 4 -I{} node r96/qa/r2581/r2581-foot-ink-cpu-check.cjs {}
           echo slayer ego lauren neon persona seoha michaela hunter gunner hwando game | tr ' ' '\n' | xargs -P 4 -I{} node r96/qa/r2582/r2582-gaze-cpu-check.cjs {}
           node r96/qa/r2579/r2579-hwando-body-cpu-check.cjs
@@ -1704,6 +1721,7 @@ jobs:
           node r96/qa/r1821/r1821-cpu-check.cjs
           # R1835 boss clones get their own 3D body and never take the boss's, dream tables name the real host rooms
           node r96/qa/r1835/clone-cpu-check.cjs
+          node r96/qa/r2656/clone-fade-cpu-check.cjs
           # R1836 furnaces, eyes and cores of the listed bosses keep their own light in dark rooms, the others stay exactly as before
           node r96/qa/r1836/glow-cpu-check.cjs
           # R1837 the three S-06 leaders show the same body in 2D as in 3D (sheets rendered from their new models)
@@ -1714,6 +1732,8 @@ jobs:
           node r96/qa/r2937/sister-cpu-check.cjs
           node r96/qa/r2938/cast-cpu-check.cjs
           node r96/qa/r2946/spirit-cpu-check.cjs
+          node r96/qa/r2947/spirit3d-cpu-check.cjs
+          node r96/qa/r2947/sheet-size-cpu-check.cjs
           node r96/qa/r1838/boss-size-cpu-check.cjs
           node r96/qa/r1840/big-act-cpu-check.cjs
           node r96/qa/r1841/common-act-cpu-check.cjs
@@ -1724,6 +1744,8 @@ jobs:
           node r96/qa/r2654/strike-precision-cpu-check.cjs
           node r96/qa/r2655/beat-cpu-check.cjs
           node r96/qa/r2655/act-rhythm-cpu-check.cjs
+          node r96/qa/r3030/weapon-strike-cpu-check.cjs
+          node r96/qa/r3034/two-attacks-cpu-check.cjs
           # R1921 bosses of parts 6-8: same-named ordinary mobs keep their own look, model files match the tables
           node r96/qa/r1921/r1921-cpu-check.cjs
           node r96/qa/r1921/strike-floor.cjs
@@ -2249,6 +2271,7 @@ jobs:
           node r96/qa/r2300/r2300-cpu-check.cjs
           node r96/qa/r2980/r2980-cpu-check.cjs
           node r96/qa/r2981/r2981-cpu-check.cjs
+          node r96/qa/r2982/r2982-cpu-check.cjs
           node r96/qa/r2074/r2074-cpu-check.cjs
           node r96/qa/r2075/r2075-cpu-check.cjs
           node r96/qa/r2076/r2076-cpu-check.cjs

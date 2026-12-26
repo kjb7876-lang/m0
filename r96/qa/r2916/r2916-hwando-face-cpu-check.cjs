@@ -1,0 +1,22 @@
+// R2916 환도: 화면 앞을 볼 때 두건 등만 보이고 얼굴은 턱만 남던 것(카메라는 35도 위). 다른 아홉 영웅은 qa/r2915. 진짜 THREE 무대(qa/r1580)에서 게임과 같은 순서로 돌린다
+//  ① 카메라를 보고 서고, 달리고, 멈출 때 얼굴이 들려 있다(초당 60·30장)  ② 옆과 뒤를 볼 때는 그대로  ③ 베고 기술을 쓸 때 얼굴을 들되 손, 칼끝, 발, 몸은 한 값도 그대로  ④ 튀지 않고 목이 꺾이지 않는다
+//  ⑤ 영웅 층이 꺼졌거나(보는 쪽을 안 알려 줌) 쓰러졌을 때는 그대로.  고치기 전 → fail-first.txt
+process.env.HWANDO_BODY='r1583';const fs=require('fs'),path=require('path'),{stage,FILES}=require('../r1580/stage.cjs'),PURE=require('../r1610/sim.cjs').PURE,{abs,max,min,hypot,atan2,PI}=Math,D=180/PI;let n=0,bad=0;const ok=(c,m,v)=>{n++;if(!c)bad++;console.log(c?'PASS':'FAIL',m,v===undefined?'':JSON.stringify(v));},r1=x=>Math.round(x*10)/10,mean=a=>a.reduce((x,y)=>x+y,0)/max(1,a.length),dist=(a,b)=>hypot(...a.map((x,i)=>x-b[i]))*100;
+const go=async(T,say,live=true,hz=60,more=[])=>{const S=await stage({files:[...FILES,'hwando-motion-r1581.js',...more],swordGlb:undefined}),F=[],q=new S.T.Quaternion(),v=new S.T.Vector3(),c=S.camera.getWorldDirection(new S.T.Vector3());S.W.__STORYWORLD_HERO_R1600__={pure:PURE,alive:{on:()=>live}};
+ for(let i=0;i<Math.round(T*hz);i++)S.step(1/hz,say(i/hz,i)||{},s=>{const f=b=>{s.bone(b).getWorldQuaternion(q);v.set(0,0,1).applyQuaternion(q);return [v.x,v.y,v.z];},h=f('Head_Hood'),k=f('Spine_Chest'),up=a=>atan2(a[1],hypot(a[0],a[2]))*D;
+  F.push({t:i/hz,up:up(h),bend:up(h)-up(k),to:-(c.x*h[0]+c.z*h[2])/(hypot(c.x,c.z)*hypot(h[0],h[2])),q:[q.x,q.y,q.z,q.w],head:h,foot:[s.pos('Sole_L'),s.pos('Sole_R')],hand:[s.pos('Weapon_SocketHand_L'),s.pos('Weapon_SocketHand_R')],tip:s.pos('BladeTip'),body:['Pelvis','Spine_Chest','Arm_L','Forearm_L','Arm_R','Forearm_R','Shin_L','Shin_R'].map(b=>s.pos(b))});});return F;};
+const V=3.2,A={앞:[1,1],옆:[1,-1],'반대 옆':[-1,1],뒤:[-1,-1]},mv=(d,from=0,to=99)=>t=>({foe:null,move:t>=from&&t<to?A[d].map(x=>x*V/Math.SQRT2):null});
+(async()=>{// ①
+ for(const hz of [60,30]){const a=await go(3.2,mv('앞',0,1.8),true,hz),w=(f,g)=>a.filter(r=>r.t>=f&&r.t<g).map(r=>r.up),run=w(.7,1.8),stop=w(1.8,2.4),rest=w(2.5,3.2);
+  ok(min(...run)>=10&&max(...run)<=28,`① 초당 ${hz}장, 카메라 쪽으로 달릴 때 얼굴이 10~28도 들려 있다 [가장 낮게, 가장 높게]`,[r1(min(...run)),r1(max(...run))]);ok(min(...stop)>=5&&max(...stop)<=28,`① 초당 ${hz}장, 멈출 때도 고개를 떨구지 않는다`,[r1(min(...stop)),r1(max(...stop))]);ok(min(...rest)>=12&&max(...rest)<=28,`① 초당 ${hz}장, 멈춰 서서 카메라를 볼 때`,[r1(min(...rest)),r1(max(...rest))]);}
+ // ②
+ for(const d of ['옆','반대 옆','뒤']){const a=await go(2,mv(d,0,1.4)),b=await go(2,mv(d,0,1.4),false),w=max(...a.map((r,i)=>i<30?0:abs(r.up-b[i].up)));ok(w<=1.5,`② ${d}을 보고 달리고 멈출 때는 고개를 건드리지 않는다(도)`,r1(w));}
+ // ③
+ {const acts={'이어 베기':(t,i)=>({foe:[1.4,1.4],attack:i>=40&&(i-40)%29===0&&i<190})};for(const k of ['q','w','e','r'])acts[k.toUpperCase()]=(t,i)=>({foe:[1.6,1.6],cast:i===40?k:null});let dev=0,at='',most=0;const lift=[];
+  for(const [what,say] of Object.entries(acts)){const a=await go(2.6,say),b=await go(2.6,say,false);a.forEach((r,i)=>{const o=b[i];most=max(most,r.up-o.up);if(r.to>.8&&i>=40)lift.push(r.up-o.up);for(const [k,p,s] of [['손',r.hand,o.hand],['발',r.foot,o.foot],['몸',r.body,o.body],['칼끝',[r.tip],[o.tip]]])p.forEach((x,j)=>{const d=dist(x,s[j]);if(d>dev){dev=d;at=what+' '+k+' '+r.t.toFixed(2);}});});}
+  ok(mean(lift)>=6&&most<=25,'③ 카메라를 보고 베고 기술을 쓸 때 얼굴을 든다 [고르게, 가장 많이(도)]',[r1(mean(lift)),r1(most)]);ok(dev<1e-6,'③ 손, 칼끝, 발, 몸은 고개를 안 들 때와 한 값도 같다 [cm, 어디]',[+dev.toFixed(6),at]);}
+ // ④
+ {let step=0,bend=0,any=0;for(const say of [t=>({foe:null,move:(t<.8?A.뒤:A.앞).map(x=>x*2.2)}),t=>({foe:null,move:(t<.8?A.옆:A.앞).map(x=>x*2.2)}),(t,i)=>({foe:[1.4,1.4],move:t<.9?[2.2,2.2]:null,attack:i===66})]){const a=await go(2,say),b=await go(2,say,false);for(let i=8;i<a.length;i++){step=max(step,abs(a[i].up-a[i-1].up)-abs(b[i].up-b[i-1].up));bend=max(bend,a[i].bend);any=max(any,a[i].up-b[i].up);}}ok(any>6&&step<=2.6,'④ 돌아서고 멈추고 벨 때 고개가 끄덕이는 빠르기가 한 장면에 2.6도 넘게 늘지 않는다',r1(step));ok(any>6&&bend<=62,'④ 가슴에서 잰 목의 꺾임이 62도 안',r1(bend));}
+ // ⑤
+ {const say=(t,i)=>i>=60?{dead:true}:{foe:null,move:[2.2,2.2]},A=['hwando-acts-r1585.js'],a=await go(3.4,say,true,60,A),b=await go(3.4,say,false,60,A),w=max(...a.slice(-60).map((r,i)=>abs(r.up-b.slice(-60)[i].up)));ok(max(...a.slice(30,60).map((r,i)=>r.up-b[30+i].up))>6&&a[a.length-1].body[0][1]<a[59].body[0][1]-.25&&w<=1,'⑤ 쓰러진 몸은 고개를 들지 않는다(도)',r1(w));}
+ ok(fs.readFileSync(path.join(__dirname,'../../../.github/workflows/pages.yml'),'utf8').includes('qa/r2916/r2916-hwando-face-cpu-check.cjs'),'배포 검사 목록에 있음');console.log(JSON.stringify({n,fail:bad}));process.exit(bad?1:0);})().catch(e=>{console.error(e);process.exit(1);});
