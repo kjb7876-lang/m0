@@ -215,6 +215,10 @@ ${K('slots')} .card strong{font-family:${BR}!important;font-size:26px!important;
 ${K('slots')} .card p{flex:1;font-size:14px!important}
 ${K('slots')} .card .actions{margin-top:8px!important;gap:6px!important}
 ${K('slots')} .card button{padding:6px 10px!important;font-size:13.5px!important}
+${K('slots')} [data-file-slot]{white-space:nowrap!important;margin:0!important}
+${K('slots')} button[data-file-slot]:is(.primary,#_5):not(.x-own):not(:disabled){min-height:44px!important;padding:5px 54px 7px 26px!important;font-size:21px!important}
+${K('slots')} #slotsFileR2660{margin-right:10px!important}
+@media(max-height:480px){${K('slots')} :is(.card:has([data-file-slot]),.card:has([data-slot-file])){min-height:0!important;padding:8px 12px!important}${K('slots')} .card:has([data-file-slot]) p{margin:4px 0!important}}
 ${K('journal')} .cards{gap:14px!important}
 ${K('journal')} .card strong{font-size:16px!important}
 ${P} .keygrid{gap:0 24px!important;font-size:15px!important}
@@ -344,7 +348,7 @@ ${P}:not(#_4) :is(button,summary,a,label,input,select,details,article,.card):not
 @media (prefers-reduced-motion:reduce){${P} *,${P} h2::before{transition:none!important}}
 `;
 // ── 창 알아보기 ──
-const KINDS=[['menu','.r339Menu,#menuClose'],['settings','#settingsClose'],['world','.worldgrid'],['upgrades','#r115Book,#r62PassiveClose'],['gear','.r1032cards'],['passive','.r1032pl'],['diff','.r600Diffs'],['pick','.r600Cards'],['place','#r720Panel'],['slots','[data-slot-load]'],['region','#regionMap'],['journal','#journalClose'],['help','#helpClose']];
+const KINDS=[['menu','.r339Menu,#menuClose'],['settings','#settingsClose'],['world','.worldgrid'],['upgrades','#r115Book,#r62PassiveClose'],['gear','.r1032cards'],['passive','.r1032pl'],['diff','.r600Diffs'],['pick','.r600Cards'],['place','#r720Panel'],['slots','[data-slot-load],[data-file-slot]'],['region','#regionMap'],['journal','#journalClose'],['help','#helpClose']];
 const SKIP=['r2066m','r2066B','r2066T','r2066D','r2066L','r1770','r2530','r255-doc'];
 function skip(q){return SKIP.some(c=>q.classList.contains(c))||[...q.classList].some(c=>/^r2066/.test(c))||!!q.querySelector('#campaignNew54,.r600Heroes,.storyText,.x-bg,#loadFill,#reviveHome');}
 const kindOf=q=>{for(const[k,s]of KINDS)if(q.querySelector(s))return k;return q.querySelector('#r600Again')?'over':'etc';};
