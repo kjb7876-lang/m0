@@ -97084,8 +97084,8 @@
     },
     {
       "path": "boss-scene-attacks-r3050.js",
-      "bytes": 18661,
-      "sha256": "d4f0771c6d2cbb66a96d1aa344f4c884a048c10988279b0d8455a82096f22627"
+      "bytes": 19000,
+      "sha256": "5fe3574fc2e4487f99fc1e6241c36515c9c18f0e3e604d450dc89c3e02e8f42f"
     },
     {
       "path": "boss-scenes-r2951.js",
@@ -101454,7 +101454,7 @@
     }
   ],
   "fileCount": 20290,
-  "totalBytes": 2847482016,
+  "totalBytes": 2847482355,
   "webHTMLSha256": "9a245517fae13c9a5cf0bd7d600e283dd07437fad1a1f68ed5358bae6d9b8d58",
   "largest": [
     {
