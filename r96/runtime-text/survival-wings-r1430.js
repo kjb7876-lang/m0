@@ -37,6 +37,7 @@ function setEnabled(v){prefs.on=v===true;try{localStorage.setItem(KEY,JSON.strin
 function arenaOf(bounds){const b=Array.isArray(bounds)&&bounds.length===4&&bounds.every(Number.isFinite)?bounds:[0,0,60,60];
  const x0=Math.floor(b[0])+1,y0=Math.floor(b[1])+1,x1=Math.max(x0+8,Math.ceil(b[2])-1),y1=Math.max(y0+8,Math.ceil(b[3])-1);return {x0,y0,x1,y1,w:x1-x0,h:y1-y0,cx:(x0+x1)/2,cy:(y0+y1)/2};}
 // 코어에서 want 칸 떨어진 고리. 작은 지도에서는 벽 안쪽으로 당긴다(최소 3.2칸).
+const TWIN=5;/* 두 북쪽 입구 사이(칸) */
 const ringR=(A,want)=>Math.max(3.2,Math.min(want,Math.min(A.w,A.h)/2-1.2));
 function sidePos(A,side,r,shift=0){const s=Math.min(shift,Math.min(A.w,A.h)/2-1.2);
  if(side==='E')return {side,x:A.cx+r,y:A.cy+s};if(side==='S')return {side,x:A.cx-s,y:A.cy+r};if(side==='W')return {side,x:A.cx-r,y:A.cy-s};return {side:'N',x:A.cx+s,y:A.cy-r};}
@@ -44,7 +45,7 @@ function sidePos(A,side,r,shift=0){const s=Math.min(shift,Math.min(A.w,A.h)/2-1.
 function nestSpots(A){const r=ringR(A,C.NEST_R);return SIDES.map(s=>sidePos(A,s,r,C.NEST_SHIFT));}
 // 사냥터 넷(대각선 네 귀퉁이).
 function huntSpots(A){const d=ringR(A,C.HUNT_R)/Math.SQRT2+.01;return [[1,1],[-1,1],[-1,-1],[1,-1]].map(([sx,sy])=>({x:A.cx+sx*d,y:A.cy+sy*d}));}
-function portalSpot(A,side){return sidePos(A,SIDES.includes(side)?side:'E',ringR(A,C.PORTAL_R),0);}
+function portalSpot(A,side){if(side==='N2'){/* R3080: 북쪽 문 옆의 둘째 입구(완전 3D 탑). 둥지가 비켜 선 쪽의 반대편 */const q=portalSpot(A,'N');return {side,x:q.x-TWIN,y:q.y};}return sidePos(A,SIDES.includes(side)?side:'E',ringR(A,C.PORTAL_R),0);}
 // 물결 크기: 물결 번호로 늘다가 상한(PC 60·저사양 36), 난이도 몹 수 배율을 곱한다.
 /* R1507(사용자 12-20 "단계당 적 666마리"): 한 지역(물결 7개) 합이 언제나 666 — 예전 (8+1.5k)·상한 60 은 첫 지역 약 100마리였다. 동시에 화면에 있는 수는 step 의 cap 이 그대로 막는다(렉 그대로). 난이도·저사양은 동시 수·몹 세기로만 다르다 */
 const WAVE_666=Object.freeze([65,75,85,95,105,115,126]);
@@ -132,7 +133,7 @@ function duelBox(bounds){const A=arenaOf(bounds),w=Math.min(C.DUEL_W,A.w),h=Math
 
 // ── 다른 구역 고리(남·서·북은 다음 묶음, 북은 무한의 탑 R1431) ──
 const wings={};
-function registerWing(side,h){if(side!=='N')return false;/* R1508: 남·서는 이 파일이 연다(사몽·역행). 북 = 무한의 탑 */if(!h||typeof h.title!=='string'||typeof h.ready!=='function'||typeof h.enter!=='function')return false;wings[side]={title:h.title,ready:h.ready,enter:h.enter};return true;}
+function registerWing(side,h){if(side!=='N'&&side!=='N2')return false;/* R1508: 남·서는 이 파일이 연다(사몽·역행). 북 = 무한의 탑 */if(!h||typeof h.title!=='string'||typeof h.ready!=='function'||typeof h.enter!=='function')return false;wings[side]={title:h.title,ready:h.ready,enter:h.enter};return true;}
 
 // ── 멀티: 방장 → 손님 본진 상태 꾸러미(스냅샷 sv1149.w1430, 작게) ──
 const PHASES=['spawn','fight','rest'],DSTATES=['enter','in','won','leave','lost','abort','final'];/* R1508 final = 미카엘라 엔딩(뒤에 붙여 옛 번호 유지) */
@@ -190,7 +191,7 @@ function entered(kind,r){const x=ensureRun();if(!x||!r)return;const b=B(),S=x.S,
   say('일기토 · '+e.name+' — 본진은 배치 영웅과 정화 코어가 지킵니다',3.6);snd('boss');return;}
  // 본진
  placeBase(x,r);
- if(!G(()=>b.multi(),false))for(const k of ['S','W','N'])if(wings[k]){const q=portalSpot(A,k);r.props.push(prop('wing',k,q,wings[k].title));}/* 다른 방향 문(무한의 탑 등)은 아직 혼자 하기에서만 */
+ if(!G(()=>b.multi(),false))for(const k of ['S','W','N','N2'])if(wings[k]){const q=portalSpot(A,k);r.props.push(prop('wing',k,q,wings[k].title));}/* 다른 방향 문(무한의 탑 등)은 아직 혼자 하기에서만 */
  const lowFx=b.low();x.hunts=huntSpots(A).map(q=>({x:q.x,y:q.y,mobs:[],respawnAt:0,want:lowFx?2:3,cleared:false}));
  if(x.back){const bk=x.back;x.back=null;stats.returns++;
   if(bk.sim){S.core.hp=clamp(fin(bk.sim.core,S.core.hp),1,b.coreStats().max);x.w=waveClean(bk.sim.w);const n=returnMobs(bk.sim.mobs,waveCap(b.cap(),b.low())),/* R1508e: 간이 계산은 R1507 물결 상한(waveCap)까지 몹을 쌓는데, 돌아올 때 옛 상한(b.cap)으로 잘라 남은 적이 사라졌다(23→13) */c=r.survivalR600.centre;for(const q of backSpots(bk.sim.pos,n,A,c))waveMob(q,false);}
@@ -265,7 +266,7 @@ function step(dt){const x=ensureRun();if(!x)return false;const b=B(),S=x.S,t=now
  const ps=walkers(),mp=G(()=>b.multi(),false),on=q=>ps.some(p=>Math.hypot(p.x-q.x,p.y-q.y)<C.ENTER_R);
  if(ps.length&&!b.busy()&&(mp||!G(()=>modal,false))){/* 멀티는 강화 창을 열어 둔 채로도 전투가 흐른다 → 창 때문에 문이 막히지 않는다 */
   for(const k of so){if(!k.open)continue;const spot=x.portal&&x.portal.side===k.side?x.portal:portalSpot(A,k.side);if(spot&&on(spot)){enterDuel(k.key,k.side);return true;}}/* R1508b: 열린 쪽 어느 문이든 */
-  if(!mp&&!(wallR1513()<(x.wingRest||0)))for(const k of ['S','W','N']){const h=wings[k];if(!h||!G(()=>h.ready()===true,false))continue;const q=portalSpot(A,k);if(on(q)){enterWing(k,h);return true;}}}
+  if(!mp&&!(wallR1513()<(x.wingRest||0)))for(const k of ['S','W','N','N2']){const h=wings[k];if(!h||!G(()=>h.ready()===true,false))continue;const q=portalSpot(A,k);if(on(q)){enterWing(k,h);return true;}}}
  ui(t);return true;}
 function enterDuel(key,side){const x=X,b=B(),S=x.S,ent=side?sideAt(side,x.idx,x.sIdx,x.wIdx):chainAt(x.idx,x.sIdx,x.wIdx);if(!ent||x.busy||side&&!ent.avail)return false;const host=hostOf(ent.id);if(!host){say('문이 열리지 않았습니다 · 사몽 장을 찾지 못했습니다',3);return false;}x.busy=true;G(()=>window.__STORYWORLD_MOB_DIR_ART_R1377__.warmDuel(ent.id,ent.name,host),0);/* R1504d */
  x.simP=simParams();x.sim={core:S.core.hp,mobs:waveAlive(),w:waveClean(x.w),over:false};x.simAcc=0;b.creditGems();x.duel={idx:ent.i,side:ent.side,finale:ent.finale,id:ent.id,name:ent.name,key,boss:null,state:'enter',leave:false,t0:now()};
@@ -297,7 +298,7 @@ function duelStep(dt,t){const x=X,b=B(),S=x.S,D=x.duel;
  if(D.state==='in'){const e=D.boss,alive=e&&b.living(e);
   if(!alive){if(!room.enemies.some(q=>b.living(q))){D.state='won';D.wonAt=t;if(D.side==='S'){x.sIdx++;x.wonS=D.key;}else if(D.side==='W'){x.wIdx++;x.wonW=D.key;}else{x.idx++;x.wonKey=D.key;}delete x.keep[keepKey(D)];stats.wins++;say('일기토 승리 · '+D.name,3);snd('clear');}}
   else if(D.leave){D.state='leave';x.keep[keepKey(D)]=clamp(e.hp/Math.max(1,e.maxHp),.01,1);stats.leaves++;}}
- if(D.state==='won'){if(t-D.wonAt>=C.WIN_WAIT)goBack({sim:x.sim,won:true,side:D.side||'E'});}
+ if(D.state==='won'){if(t-D.wonAt>=C.WIN_WAIT&&!G(()=>window.__STORYWORLD_BOSS_ROOMS_R3080__.wait(D.wonAt),false)/* R3080: 처치 장면이 끝난 뒤에 */)goBack({sim:x.sim,won:true,side:D.side||'E'});}
  else if(D.state==='leave')goBack({sim:x.sim,left:true});
  else if(D.state==='lost')goBack({sim:x.sim,lost:true});
  else if(D.state==='abort')goBack({sim:x.sim});
@@ -310,7 +311,7 @@ function duelLost(){const x=X,D=x&&x.duel;if(!D||!G(()=>room.survivalR600.duelR1
 function enterWing(k,h){const x=X,b=B();if(x.busy)return;x.busy=true;/* R1485: 들어갈 때 본진 물결(살아 있는 몹·코어·물결 단계)을 적어 두고 돌아오면 그대로 되살린다 — 전에는 탑에 들어갔다 나오면 남은 물결이 통째로 사라졌다 */const snap=G(()=>room&&room.survivalR600?{core:x.S.core.hp,mobs:waveAlive(),pos:G(()=>waveSpots(),[]),w:waveClean(x.w)}:null,null);
  const home=G(()=>room,null);/* R1513(12-21, 죠죠 "무한의탑에 안 들어가지고 본부로 강제귀환"): 탑 층을 못 불러와 본진 방이 그대로면 본진을 다시 짓지 않는다
    — 전에는 resume 이 늘 b.go(back) 로 본진을 새로 지어 영웅을 시작 자리로 순간이동시켰다(물결 그림도 한 번 지워졌다 되살아남). */
- const api={suspend:()=>{x.suspended=true;},resume:()=>{x.suspended=false;
+ const api={/* R3080: 고른 입구의 시점. 완전 3D 입구가 없으면 예전처럼 들어가서 묻는다 */view:k==='N2'?'full3d':k==='N'&&G(()=>wings.N2.ready()===true,false)?'quarter':null,suspend:()=>{x.suspended=true;},resume:()=>{x.suspended=false;
   if(home&&G(()=>room,null)===home&&home.survivalR600&&!home.towerR1431&&!home.survivalR600.duelR1430&&G(()=>SV().here(),false)){stats.resumeKept=(stats.resumeKept||0)+1;
    /* 엔진 enterRegion 이 그림 읽기에 실패하면 '필수 그림을 읽지 못했습니다' 창(modal)을 띄운 채 돌아온다 — 다시 짓지 않으므로 그 창도 여기서 닫아 본진이 멈추지 않게 */
    try{if(typeof document!=='undefined'&&document.getElementById&&(document.getElementById('retryRegion')||document.getElementById('regionBack'))&&typeof closePanel==='function')closePanel(true);}catch(e){fail(e);}return true;}
@@ -335,13 +336,15 @@ function guestSync(st,S,stage){if(!st){if(X&&X.guest){X=null;uiHide();}return fa
 function mpCommand(playerId,cmd){const x=X;if(!x||x.guest||cmd!=='back')return false;const D=x.duel;if(!D||D.state!=='in'||!G(()=>B().multi(),false))return false;D.leave=true;stats.guestBacks=(stats.guestBacks||0)+1;return true;}
 
 // ── 그리기(둥지·포탈은 그 방 소품 차례에 그린다 — 엔진 그리기 순서 안, 새 캔버스 없음) ──
+/* R3080: 완전 3D 입구는 같은 소용돌이를 푸른빛으로(기록기가 받는 색 바꾸기만) */
+const LOOK_3D=Object.freeze({filter:'hue-rotate(165deg) saturate(1.15) brightness(1.1)',ink:'#bfe0f2'}),twin=()=>!!wings.N2&&G(()=>wings.N2.ready()===true,false);
 const img=p=>{const im=G(()=>readyImage(p),null)?.image;return im&&(im.naturalWidth||im.width)>0?im:null;};
 function drawWing(p){const x=X;if(!x||x.room!==G(()=>room,null))return;const t=now(),q=project(p.x,p.y),ah=Math.max(64,typeof actorHeight==='function'?actorHeight():70);
  let look=null,im=null,s=0,a=1,f=Math.floor(Math.max(0,t)*SHEET.fps)%SHEET.n,label='';
  if(p.r1430==='nest'){const n=x.nests.find(k=>k.side===p.r1430Side);if(!n||!nestUp(n,x.w.done))return;im=img(NEST_IMG);s=ah*1.9;a=.9;}
  else if(p.r1430==='portal'||p.r1430==='gate'){const sd=p.r1430Side||'E',L=PORTAL_LOOK[sd]||PORTAL_LOOK.E,k=sidesNow(x).find(q=>q.side===sd);im=img(PORTAL_IMG);look=L;/* R1508b: 쪽마다 따로 열린다 */
   if(k&&k.open){s=ah*(sd==='E'?2.6:3.2);/* 심사 1차(R1508): 남·서 문은 1.25배 */label=L.title+(k.name?' · '+k.name:'');}else{s=ah*1.5;a=k&&k.avail?.32:.16;f=0;}/* R1508: 차례가 아닌 문은 더 옅게 닫혀 있다 */}
- else{const h=wings[p.r1430Side];if(!h||x.guest||G(()=>B().multi(),false)||!G(()=>h.ready()===true,false))return;im=img(PORTAL_IMG);s=ah*2.4;label=h.title;}
+ else{const h=wings[p.r1430Side];if(!h||x.guest||G(()=>B().multi(),false)||!G(()=>h.ready()===true,false))return;im=img(PORTAL_IMG);s=ah*2.4;label=h.title;if(p.r1430Side==='N2')look=LOOK_3D;else if(twin())label+=' · 쿼터뷰';}
  if(!im||!(s>0)||!Number.isFinite(q.x)||!Number.isFinite(q.y))return;
  ctx.save();try{ctx.globalAlpha=a;if(look&&look.filter!=='none'&&'filter' in ctx)ctx.filter=look.filter;if(look&&label){/* 심사 2차(R1508): 열린 문 아래 같은 색 바닥 빛 — 같은 소용돌이 칸을 납작하게 더하기 합성(새 그림·blur 없음, 배경 ≤.35) */const gw=s*1.5,gh=s*.42,gy=q.y-gh*.5;if(Number.isFinite(gw)&&Number.isFinite(gy)){ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.3;ctx.drawImage(im,f*SHEET.w,0,SHEET.w,SHEET.h,q.x-gw/2,gy,gw,gh);ctx.globalCompositeOperation='source-over';ctx.globalAlpha=a;}}ctx.drawImage(im,f*SHEET.w,0,SHEET.w,SHEET.h,q.x-s/2,q.y-s*SHEET.py/SHEET.h,s,s);stats.draws++;
   if(label&&typeof ctx.fillText==='function')labelScope(p,()=>{if('filter' in ctx)ctx.filter='none';ctx.globalAlpha=1;ctx.font='bold 13px "Malgun Gothic",sans-serif';ctx.textAlign='center';ctx.textBaseline='bottom';const ty=q.y-s*.86,tw0=typeof ctx.measureText==='function'?ctx.measureText(label).width:0,lx=q.x;if(typeof ctx.fillRect==='function'&&Number.isFinite(tw0)){ctx.fillStyle='rgba(8,6,10,.78)';ctx.fillRect(lx-tw0/2-7,ty-16,tw0+14,20);}/* 심사 2차: 몹 그림 위에서도 읽히게 어두운 띠 */ctx.fillStyle='rgba(0,0,0,.85)';ctx.fillText(label,lx+1,ty+1);ctx.fillStyle=look?look.ink:'#f0dca0';ctx.fillText(label,lx,ty);});

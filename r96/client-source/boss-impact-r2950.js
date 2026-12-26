@@ -39,9 +39,9 @@ const load=()=>{const v=G(()=>localStorage.getItem(KEY),null);return v==='off'?f
 let on=load(),installed=false,lastError=null;const stats={cuts:0,deep:0,wounds:0,slams:0,errors:0},fail=e=>{stats.errors++;lastError=String(e&&e.stack||e).slice(0,300);};
 const T=()=>G(()=>time,0),P=()=>G(()=>player,null),R=()=>G(()=>room,null),B3=()=>window.__STORYWORLD_BOSS3D_R1590__;
 const calm=()=>G(()=>settings.reducedMotion===true,false)||G(()=>matchMedia('(prefers-reduced-motion: reduce)').matches,false),still=()=>calm()||G(()=>settings.shake===false,false);
-const here=()=>{const r=R();return !!(on&&r&&G(()=>started,false)&&(r.layer==='STORY'||r.layer==='DREAM')&&!r.survivalR600&&!r.egoVisitId151)&&!G(()=>modal||loading||typeof storyScene!=='undefined'&&storyScene,false)
+const here=()=>{const r=R();return !!(on&&r&&G(()=>started,false)&&(r.layer==='STORY'||r.layer==='DREAM')&&!r.egoVisitId151)&&!G(()=>modal||loading||typeof storyScene!=='undefined'&&storyScene,false)
  &&G(()=>window.__STORYWORLD_COOP_SIM_R62__?.mode()??'off','off')==='off'&&!G(()=>window.__STORYWORLD_CINEMA_MODE_R370__.prefs().on===true,false)
- &&!G(()=>window.__STORYWORLD_SURVIVAL_R600__.active(),false)&&!G(()=>window.__STORYWORLD_TOWER_R1431__.here(),false)&&!G(()=>window.__STORYWORLD_FIRST_BOSS_R2460__.owns(),false);};
+ &&(!!G(()=>window.__STORYWORLD_BOSS_ROOMS_R3080__.kind(),null)||!r.survivalR600&&!G(()=>window.__STORYWORLD_SURVIVAL_R600__.active(),false)&&!G(()=>window.__STORYWORLD_TOWER_R1431__.here(),false))&&!G(()=>window.__STORYWORLD_FIRST_BOSS_R2460__.owns(),false);};
 /* 보스·중간보스, 그리고 새 3D 보스 표에 이름이 있는 정예 수문장(카이로) */
 const chief=e=>!!e&&!e.r61Clone&&!e.r61Summoned&&(!!(e.boss||e.midboss||e.miniBoss)||!!find(e.name)&&G(()=>B3().takes(e),false)===true);
 

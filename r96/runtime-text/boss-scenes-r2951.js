@@ -18,7 +18,7 @@ const bez=(p,t)=>{const u=1-t;return[0,1,2].map(i=>u*u*u*p[0][i]+3*u*u*t*p[1][i]
 /* 띠 하나를 t 에서 둘로 자른다. 뒤 토막은 끝(끊긴 자리)이 마지막 점이 되도록 거꾸로 돌려준다 */
 const split=(p,t)=>{const L=(a,b)=>a.map((v,i)=>mix(v,b[i],t)),a=L(p[0],p[1]),b=L(p[1],p[2]),c=L(p[2],p[3]),d=L(a,b),e=L(b,c),m=L(d,e);return[[p[0].slice(),a,d,m],[p[3].slice(),c,e,m.slice()]];};
 /* 방 한가운데를 둘러싼 자리. 각도 0 = 화면 위쪽(x+y 가 줄어드는 쪽), + 는 화면 오른쪽으로 */
-const seat=()=>S?.D.seat||RULE.seat,around=(a,r)=>{const c=seat();return[c.x+Math.cos(a-Math.PI*.75)*r,c.y+Math.sin(a-Math.PI*.75)*r];};
+const seat=()=>G(()=>window.__STORYWORLD_BOSS_ROOMS_R3080__.seat(),null)||S?.D.seat||RULE.seat,around=(a,r)=>{const c=seat();return[c.x+Math.cos(a-Math.PI*.75)*r,c.y+Math.sin(a-Math.PI*.75)*r];};
 /* 뒤에 선 것은 높이, 앞에 선 것은 낮게: 싸움을 가리지 않는다 */
 const back=a=>.5+.5*Math.cos(a);
 
@@ -44,9 +44,10 @@ const solo=()=>{const m=G(()=>window.__STORYWORLD_COOP_SIM_R62__.mode(),null);re
 const busy=()=>G(()=>!!(modal||loading||typeof storyScene!=='undefined'&&storyScene),false);
 const cinema=()=>G(()=>window.__STORYWORLD_CINEMA_MODE_R370__.prefs().on===true,false);
 const seenOf=(k,z)=>G(()=>JSON.parse(localStorage.getItem(k)||'[]'),[]).includes(z),mark=(k,z)=>G(()=>{const l=JSON.parse(localStorage.getItem(k)||'[]');if(!l.includes(z)){l.push(z);localStorage.setItem(k,JSON.stringify(l));}});
-/* 이야기의 그 보스 방에서만. 무한생존·탑·되찾아온 방·영화 모드·함께하기에서는 원래 전투 그대로 */
-function here(){const r=R();return !!(on&&r&&G(()=>started,false)&&SCENES[G(()=>zone,'')]&&r.layer==='STORY'&&!r.egoVisitId151&&!r.survivalR600&&solo()&&!cinema()
- &&!G(()=>window.__STORYWORLD_SURVIVAL_R600__.active(),false)&&!G(()=>window.__STORYWORLD_TOWER_R1431__.here(),false));}
+/* 이야기의 그 보스 방과, 같은 보스를 쓰는 이야기의 문·탑 쿼터뷰(R3080)에서만. 무한생존 본진·완전 3D·되찾아온 방·영화 모드·함께하기에서는 원래 전투 그대로 */
+const ROOMS=()=>window.__STORYWORLD_BOSS_ROOMS_R3080__,roomKind=()=>G(()=>ROOMS().kind(),null);
+function here(){const r=R();return !!(on&&r&&G(()=>started,false)&&SCENES[G(()=>zone,'')]&&r.layer==='STORY'&&!r.egoVisitId151&&solo()&&!cinema()
+ &&(roomKind()||!r.survivalR600&&!G(()=>window.__STORYWORLD_SURVIVAL_R600__.active(),false)&&!G(()=>window.__STORYWORLD_TOWER_R1431__.here(),false)));}
 const alive=e=>!!e&&e.hp>0&&!e.deadRecorded&&(!e.spawnState||e.spawnState==='active');
 const bossIn=(r,id)=>(r?.enemies||[]).find(e=>e&&(e.nativeId===id||e.id===id)&&!e.r945Clone&&!e.r61Summoned)||null;
 const B3=()=>window.__STORYWORLD_BOSS3D_R1590__,act3=(k,o)=>G(()=>B3().act(S.e,k,o),null)||null,form3=n=>G(()=>B3().form(S.e,n),null);
@@ -291,7 +292,7 @@ function build(){const r=G(()=>window.__STORYWORLD_PHASE1__.controller.state.thr
  /* 색에 이미 투명도를 곱해 둔다: 한 번의 그리기에 덮는 것과 더하는 빛을 함께 담는다 */const mat=(vs,fs,front)=>new Tn.ShaderMaterial({vertexShader:vs,fragmentShader:fs,uniforms:{...u,uShow:{value:front?1:0},uCold:{value:D.cold?1:0}},side:Tn.DoubleSide,transparent:true,depthTest:true,depthWrite:false,toneMapped:false,blending:Tn.CustomBlending,blendSrc:Tn.OneFactor,blendDst:Tn.OneMinusSrcAlphaFactor});
  X={T:Tn,r,z:S.z,dead,u,meshes:[],v:new Tn.Vector3(),sz:new Tn.Vector2()};
  X.dark=mesh(new Tn.PlaneGeometry(2,2),new Tn.ShaderMaterial({vertexShader:'varying vec2 vS;void main(){vS=position.xy;gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:DARK_FS,uniforms:{uM0:{value:new Tn.Vector4()},uM1:{value:new Tn.Vector4()},uL:{value:[0,1].map(()=>new Tn.Vector4(0,0,1,0))},uTint:{value:new Tn.Vector3(...D.tint)},uDark:{value:1}},transparent:true,depthTest:false,depthWrite:false,toneMapped:false,blending:Tn.CustomBlending,blendSrc:Tn.OneFactor,blendDst:Tn.SrcAlphaFactor,blendSrcAlpha:Tn.ZeroFactor,blendDstAlpha:Tn.OneFactor}),-90000,'dark');
- const pg=new Tn.PlaneGeometry(18,18);pg.rotateX(-Math.PI/2);X.ground=mesh(pg,new Tn.ShaderMaterial({vertexShader:'varying vec2 vP;void main(){vP=position.xz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:GROUND_HEAD+'uniform vec3 uCol;'+GROUND[D.ground]+GROUND_TAIL,uniforms:{uT:u.uT,uOpen:{value:0},uDie:{value:0},uStage:{value:0},uLit:{value:0},uGo:{value:0},uFlash:{value:0},uWave:{value:new Tn.Vector2(9,0)},uWho:{value:new Tn.Vector4(99,99,99,99)},uCol:{value:new Tn.Vector3(...WAVE[D.ground])}},transparent:true,blending:Tn.NormalBlending,depthTest:true,depthWrite:false,toneMapped:false,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4}),-89000,'ground');X.ground.position.set(seat().x,.03,seat().y);
+ const pg=new Tn.PlaneGeometry(18,18);pg.rotateX(-Math.PI/2);X.ground=mesh(pg,new Tn.ShaderMaterial({vertexShader:'varying vec2 vP;void main(){vP=position.xz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:GROUND_HEAD+'uniform vec3 uCol;'+GROUND[D.ground]+GROUND_TAIL,uniforms:{uT:u.uT,uOpen:{value:0},uDie:{value:0},uStage:{value:0},uLit:{value:0},uGo:{value:0},uFlash:{value:0},uWave:{value:new Tn.Vector2(9,0)},uWho:{value:new Tn.Vector4(99,99,99,99)},uCol:{value:new Tn.Vector3(...WAVE[D.ground])}},transparent:true,blending:Tn.NormalBlending,depthTest:true,depthWrite:false,toneMapped:false,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4}),-89000,'ground');X.ground.position.set(seat().x,.03+G(()=>ROOMS().lift(),0),seat().y);
  const N=RULE.max;X.s=[0,1].map(f=>mesh(geo(Tn,N.strand,SA,ribbon(Tn,low()?16:26)),mat(STRAND_VS,STRAND_FS,f),f?88000:-88000,'strand-'+f));X.t=[0,1].map(f=>mesh(geo(Tn,N.thing,TA,card(Tn)),mat(THING_VS,THING_FS,f),f?88010:-87990,'thing-'+f));}
 function drop(){cine(false);nameEl?.remove?.();nameEl=null;if(!X)return;for(const m of X.meshes)m.removeFromParent();for(const d of X.dead)G(()=>d.dispose());X=null;}
 const put4=(a,i,x,y,z,w)=>{const q=a.array,o=i*4;q[o]=x;q[o+1]=y;q[o+2]=z;q[o+3]=w;};
@@ -328,7 +329,7 @@ function install(){if(installed||typeof tick!=='function'||typeof tickEnemies!==
  {const b=tickEnemies;tickEnemies=like(function(...a){const e=S&&S.holdTo>T()&&alive(S.e)?S.e:null;if(!e)return b.apply(this,a);const g=e.graceUntil;halt(e);e.graceUntil=T()+1;try{return b.apply(this,a);}finally{e.graceUntil=g;e.x=S?S.hx:e.x;e.y=S?S.hy:e.y;}},b);}
  if(typeof cameraTick==='function'){const b=cameraTick;cameraTick=like(function(...a){try{return camera(b,this,a,clamp(clock.dt||0,0,.1));}catch(e){fail(e);raw=null;return undefined;}},b);}
  /* 처치 장면이 끝난 뒤에 다음 이야기로 */
- if(typeof finishEncounter==='function'){const b=finishEncounter;finishEncounter=like(function(...a){if(S&&here()&&S.room===R()&&!calm()&&(S.mode==='dead'?S.t<handAt():S.e.hp<=0)){S.later=()=>b.apply(this,a);return;}return b.apply(this,a);},b);}
+ if(typeof finishEncounter==='function'){const b=finishEncounter;finishEncounter=like(function(...a){if(S&&here()&&!roomKind()/* 일기토·탑은 제 정산이 따로 기다린다 */&&S.room===R()&&!calm()&&(S.mode==='dead'?S.t<handAt():S.e.hp<=0)){S.later=()=>b.apply(this,a);return;}return b.apply(this,a);},b);}
  /* 이야기가 정한 패배는 finishEncounter 를 거치지 않고 곧장 뒤 글을 연다 → 그 글만 붙든다 */
  if(typeof playScenes==='function'){const b=playScenes;playScenes=like(function(...a){if(S&&here()&&S.room===R()&&lost()&&!S.later&&!calm()&&(S.mode!=='dead'||S.t<handAt())){S.later=()=>b.apply(this,a);return;}return b.apply(this,a);},b);}
  /* 처치 장면 동안 떨어진 물건은 이름표가 빈 채로 먼저 나온다 → 장면이 끝난 뒤에 보인다 */

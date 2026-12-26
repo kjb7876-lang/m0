@@ -47,9 +47,10 @@ const low=()=>G(()=>settings.lowFx===true,false)||G(()=>JSON.parse(localStorage.
 const solo=()=>{const m=G(()=>window.__STORYWORLD_COOP_SIM_R62__.mode(),null);return !m||m==='off';};
 const busy=()=>G(()=>!!(modal||loading||typeof storyScene!=='undefined'&&storyScene),false);
 const cinema=()=>G(()=>window.__STORYWORLD_CINEMA_MODE_R370__.prefs().on===true,false);
-/* 이야기의 첫 보스 방에서만. 무한생존·탑·되찾아온 방·영화 모드·함께하기에서는 원래 전투 그대로 */
-function here(){const r=R();return !!(on&&r&&G(()=>started,false)&&G(()=>zone,'')===ZONE&&r.layer==='STORY'&&!r.egoVisitId151&&!r.survivalR600&&solo()&&!cinema()
- &&!G(()=>window.__STORYWORLD_SURVIVAL_R600__.active(),false)&&!G(()=>window.__STORYWORLD_TOWER_R1431__.here(),false));}
+const ROOMS=()=>window.__STORYWORLD_BOSS_ROOMS_R3080__,roomKind=()=>G(()=>ROOMS().kind(),null);
+/* 이야기의 첫 보스 방과 이야기의 문·탑 쿼터뷰(R3080)의 문지기 방에서만. 무한생존·탑·되찾아온 방·영화 모드·함께하기에서는 원래 전투 그대로 */
+function here(){const r=R();return !!(on&&r&&G(()=>started,false)&&G(()=>zone,'')===ZONE&&r.layer==='STORY'&&!r.egoVisitId151&&solo()&&!cinema()
+ &&(roomKind()||!r.survivalR600&&!G(()=>window.__STORYWORLD_SURVIVAL_R600__.active(),false)&&!G(()=>window.__STORYWORLD_TOWER_R1431__.here(),false)));}
 const alive=e=>!!e&&e.hp>0&&!e.deadRecorded&&(!e.spawnState||e.spawnState==='active');
 const bossIn=r=>(r?.enemies||[]).find(e=>e&&e.boss&&e.nativeId===BOSS||e&&e.boss&&e.id===BOSS)||null;
 const B3=()=>window.__STORYWORLD_BOSS3D_R1590__,act3=(k,o)=>G(()=>B3().act(S.e,k,o),null)||null,form3=n=>G(()=>B3().form(S.e,n),null);
@@ -127,7 +128,7 @@ function heard(ev){if(!S||!here()||ev?.e!==S.e)return;const s=ev.spots?.[0];
  else if(ev.type==='pulse'){stats.pulses++;S.pulsed=true;S.ultAt=T()+1.6;S.flinch=1;thump(.9);rumble(.7,.8);shake(.4);rewrap();}
  else if(ev.type==='miss'){S.ultAt=T()+1;severed(false);}}
 function step(dt,real){const r=R();if(!here()){if(S)leave();return;}const e=S&&S.room===r?S.e:bossIn(r);if(S&&S.room!==r)leave();
- if(!S){if(!e||!(e.hp>0)||e.deadRecorded)return;S=fresh(r,e);dress();}
+ if(!S){if(!e||!(e.hp>0)||e.deadRecorded)return;S=fresh(r,e);settle();dress();}
  if(S.cut&&!S.cut.dead){const a=GIM()?.active?.(),h=a?.spots?.[0]?.hits||0;if(h>S.cut.hits){S.cut.hits=h;chop(h);}}
  if(S.e.hp>0)S.lastHp=S.e.hp;if(S.mode!=='sleep')echoes();if(S.mode==='fight'||S.mode==='ult')landing();
  if(S.owed>0&&(S.owed-=real)<=1e-6){S.owed=0;if(slow.left<RULE.blow.hurt.stop)slowmo(.06,RULE.blow.hurt.stop);}tickStage(dt,real);if(S&&S.mode==='dead')dieStep();else if(S)treeWall();if(S&&S.mode==='dead'&&S.t>=RULE.hold&&S.later){const f=S.later;S.later=null;f();}}
@@ -165,7 +166,9 @@ let grit=null;function rumble(v,d=.7){try{const s=settings;if(!s.sound||!(+s.vol
  const t=A.currentTime,n=A.createBufferSource(),f=A.createBiquadFilter(),g=A.createGain();n.buffer=grit;f.type='lowpass';f.frequency.setValueAtTime(900,t);f.frequency.exponentialRampToValueAtTime(140,t+d);g.gain.setValueAtTime(clamp(+s.volume)*.55*v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);n.connect(f).connect(g).connect(A.destination);n.start(t,Math.random()*.2,d);}catch(_){}}
 
 // ── 무대 배치 ── 단위는 바닥 칸, 높이 1 = 한 칸. 화면 위쪽(뒤)은 x+y 가 작은 쪽
-const LAYOUT=Object.freeze({cx:16,cy:13,tree:Object.freeze({x:10.6,y:8.1,heart:2.7,front:1.2}),ring:12,R:6.7});
+/* 이야기 방의 자리. 이야기의 문·탑(R3080)에서는 그 방 가운데만큼 통째로 옮긴다 */
+const AT={x:0,y:0},LAYOUT=Object.freeze({get cx(){return 16+AT.x;},get cy(){return 13+AT.y;},tree:Object.freeze({get x(){return 10.6+AT.x;},get y(){return 8.1+AT.y;},heart:2.7,front:1.2}),ring:12,R:6.7});
+function settle(){const c=G(()=>ROOMS().seat(),null);AT.x=c?c.x-16:0;AT.y=c?c.y-13:0;}
 const roots=[],wings=[],bits=[];let tree=[],ring=[],bind=[],teth=[],seedN=1;
 const V=(x,h,y)=>[x,h,y],add=(o)=>{const r={p:o.p,r0:o.r0,r1:o.r1??.02,grow:o.grow??0,to:o.to??1,speed:o.speed??3,wait:o.wait??0,pet:0,petAt:o.petAt??0,crumb:0,glow:o.glow??.3,seed:(seedN=(seedN*7+13)%997)/997,curl:o.curl??0,sway:o.sway??.06,life:o.life??Infinity,o:[0,0,0],v:[0,0,0],rest:[0,0,0],kind:o.kind,age:0,x:o.p[0][0],y:o.p[0][2],thorn:o.thorn??1};roots.push(r);return r;};
 const kick=(r,x,h,y)=>{r.v[0]+=x;r.v[1]+=h;r.v[2]+=y;};
@@ -214,7 +217,7 @@ function dieStep(){const e=S.e;if(!S.fell&&paper<=0){S.fell=true;severed(true);r
  if(!S.sunk&&S.t>4.4){S.sunk=true;shake(.35);for(const r of tree){r.to=0;r.speed=.9;r.life=r.age+3.4;}}}
 /* 뿌리에 묶인 날개: 깃 하나하나가 따로 접히고 펴진다 */
 function wingSet(){const L=LAYOUT.tree,put=(x,h,y,side,size,ph,lift)=>{const n=low()?12:20;for(const row of[0,1,2])for(let i=0;i<n;i++)wings.push({x,h,y,side,size,ph,lift,k:(i+(row===1?.5:0))/(n-1),row,i:wings.length,free:0,j:((i*37+row*11)%10)/10-.5});};
- put(L.x+1.15,3.1,L.y-.3,1,3.5,0,.25);put(L.x-.3,3.1,L.y+1.15,-1,3.5,.5,.25);put(19.7,2.3,8.3,1,2.2,1.7,-.35);put(10.4,2.1,16.8,-1,2.1,2.6,-.35);}
+ put(L.x+1.15,3.1,L.y-.3,1,3.5,0,.25);put(L.x-.3,3.1,L.y+1.15,-1,3.5,.5,.25);put(19.7+AT.x,2.3,8.3+AT.y,1,2.2,1.7,-.35);put(10.4+AT.x,2.1,16.8+AT.y,-1,2.1,2.6,-.35);}
 /* 깃 하나의 자리: 팔(어깨→손목)을 따라 뿌리내리고, 바깥 칼깃은 길게 펴지고 안쪽은 아래로 늘어진다 */
 function feather(w,t,B){const sh=Math.sin(t*.9+w.ph)*.1+Math.sin(t*2.1+w.ph)*.03+B*.07+(S.mode==='turn'?Math.sin(S.t*13)*.2*(1-ease(S.t/1.7)):0),k=w.k,out1=clamp(1-k/.5),arm=clamp((k-.5)/.5),W=w.size,wx=.36,wy=.44+w.lift*.4+sh*.6;
  const ox=(k<.5?wx+.1*out1:wx*(1-arm))*W,oy=(k<.5?wy+.06*out1:wy*(1-Math.pow(arm,1.5)))*W,ang=(k<.5?mix(-1.12,.62+w.lift,Math.pow(out1,1.15)):mix(-1.12,-1.62,arm))+sh*(.6+out1)+w.j*.05,len=W*(k<.5?mix(.62,.86,Math.sin(Math.PI*.5*Math.min(1,out1*1.5))*(1-.22*Math.pow(out1,4))):mix(.62,.34,arm))*[1,.56,.3][w.row]*(1+w.j*.08);return[ox*w.side,oy,w.side>0?ang:Math.PI-ang,len];}
@@ -386,7 +389,7 @@ function install(){if(installed||typeof tick!=='function'||typeof tickEnemies!==
  if(typeof hurt==='function'){const b=hurt;hurt=like(function(v,q,...a){const mine=S&&(S.mode==='fight'||S.mode==='ult')&&here()&&byBoss(q),p=mine?P():null,h=p?.hp,r=b.call(this,v,q,...a);if(p&&P()===p&&p.hp<h&&p.hp>0)try{wounded(h-p.hp);}catch(x){fail(x);}return r;},b);}
  if(typeof killEnemy==='function'){const b=killEnemy;killEnemy=like(function(e,...a){if(S&&e===S.e&&!e.deadRecorded){const from=Math.min(S.lastHp,e.maxHp),h=stand(from,Math.min(0,e.hp));if(h>0){e.hp=h;return;}}return b.call(this,e,...a);},b);}
  /* 처치 장면이 끝난 뒤에 다음 이야기로 */
- if(typeof finishEncounter==='function'){const b=finishEncounter;finishEncounter=like(function(...a){if(S&&here()&&S.room===R()&&(S.mode==='dead'?S.t<RULE.hold:S.e.hp<=0)&&!calm()){S.later=()=>b.apply(this,a);return;}return b.apply(this,a);},b);}
+ if(typeof finishEncounter==='function'){const b=finishEncounter;finishEncounter=like(function(...a){if(S&&here()&&!roomKind()&&S.room===R()&&(S.mode==='dead'?S.t<RULE.hold:S.e.hp<=0)&&!calm()){S.later=()=>b.apply(this,a);return;}return b.apply(this,a);},b);}
  GIM()?.on?.(ev=>{try{heard(ev);}catch(e){fail(e);}});
  if(typeof showSettings==='function'){const b=showSettings;showSettings=like(function(...a){const r=b.apply(this,a);G(()=>{const g=document.querySelector('#panel .settings')||document.querySelector('.settings');if(g&&!document.getElementById('r2460Set')){const l=document.createElement('label'),c=document.createElement('input');c.type='checkbox';c.id='r2460Set';c.checked=on;c.onchange=()=>set(c.checked);l.appendChild(c);l.appendChild(document.createTextNode(' 첫 보스 무대 연출(뿌리의 문지기)'));g.appendChild(l);}});return r;},b);}
  return true;}
@@ -395,7 +398,7 @@ function set(v){on=typeof v==='object'?v?.on!==false:!!v;G(()=>localStorage.setI
 if(typeof document!=='undefined'&&document.readyState==='complete')install();else if(typeof addEventListener==='function')addEventListener('load',()=>{try{install();}catch(e){fail(e);}},{once:true});
 window.__STORYWORLD_FIRST_BOSS_R2460__=Object.freeze({revision:REV,pure,install,set,
  /* 이 보스전을 이 무대가 맡고 있나(R1641 등장 카드·전환 그림과 R1640 의 2D 뿌리는 이때 쉰다) */
- owns:e=>!!S&&here()&&(!e||e===S.e),sig,flinch:()=>S?.flinch||0,tethered:()=>!!X&&!!S?.cut&&!S.cut.dead,
+ owns:e=>!!S&&here()&&(!e||e===S.e),sig,/* 처치 장면이 도는 동안(R3080 의 정산이 기다린다) */ending:()=>!!S&&here()&&!calm()&&(S.mode==='dead'?S.t<RULE.dead:!(S.e.hp>0)),layout:()=>({cx:LAYOUT.cx,cy:LAYOUT.cy,tree:{x:LAYOUT.tree.x,y:LAYOUT.tree.y}}),flinch:()=>S?.flinch||0,tethered:()=>!!X&&!!S?.cut&&!S.cut.dead,
  inspect:()=>({revision:REV,on,installed,mode:S?.mode||null,t:S?.t||0,stage:S?.stage||0,open:S?.open||0,flinch:S?.flinch||0,ult:S?.ult?S.ult.map(q=>({...q})):null,ultAt:S?.ultAt||0,roots:roots.length,bits:bits.length,meshes:X?X.meshes.length:0,cam:{...cam},stubs:roots.filter(r=>r.kind==='stub').map(r=>r.grow),hold:S?.holdTo||0,stats:{...stats},lastError}),
  qa:(k,v)=>{if(!S)return false;if(k==='t')S.t=v;else if(k==='ult')startUlt();else if(k==='again'){S.seen=false;S.t=0;}return true;}});
 })();
