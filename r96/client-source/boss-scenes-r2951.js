@@ -52,8 +52,8 @@ const bossIn=(r,id)=>(r?.enemies||[]).find(e=>e&&(e.nativeId===id||e.id===id)&&!
 const B3=()=>window.__STORYWORLD_BOSS3D_R1590__,act3=(k,o)=>G(()=>B3().act(S.e,k,o),null)||null,form3=n=>G(()=>B3().form(S.e,n),null);
 
 // ── 진행 ──
-let S=null;const lasts=()=>S.D.dead||RULE.dead[S.z];const clock={game:0,real:0,dt:0},slow={k:1,left:0};
-function fresh(r,e,z){return{z,D:SCENES[z],room:r,e,mode:'sleep',t:0,stage:0,holdTo:0,hx:e.x,hy:e.y,snap:RULE.snap,end:RULE.intro,snapped:false,acted:false,named:false,later:null,pace:1,q:[],wave:[9,0],open:0,want:0,lit:0,litTo:0,go:0,goTo:0,die:0,dieTo:0,flash:0,dark:1,done:false,seen:seenOf(SEEN,z)};}
+let S=null;const lasts=()=>S.D.dead||RULE.dead[S.z],/* 이야기가 정한 패배(R75)는 보스의 체력을 남긴 채 끝난다 */lost=()=>S.room?.r75Falling===true,/* 뒤 글을 놓아주는 때 */handAt=()=>S.cut??lasts()-RULE.rest;const clock={game:0,real:0,dt:0},slow={k:1,left:0};
+function fresh(r,e,z){return{z,D:SCENES[z],room:r,e,mode:'sleep',t:0,stage:0,holdTo:0,hx:e.x,hy:e.y,snap:RULE.snap,end:RULE.intro,snapped:false,acted:false,named:false,later:null,cut:null,pace:1,q:[],wave:[9,0],open:0,want:0,lit:0,litTo:0,go:0,goTo:0,die:0,dieTo:0,flash:0,dark:1,done:false,seen:seenOf(SEEN,z)};}
 function slowmo(k,sec){if(calm())return;slow.k=k;slow.left=sec;}
 function hold(sec){S.holdTo=Math.max(S.holdTo,T()+sec);S.hx=S.e.x;S.hy=S.e.y;S.e.r1640Quiet=Math.max(+S.e.r1640Quiet||0,S.holdTo+.4);}
 /* 장면의 사건: 시각(장면 안의 초) → 할 일. 차례대로 한 번씩 */
@@ -66,7 +66,7 @@ function begin(){const e=S.e,f=e.hp/Math.max(1,+e.maxHp||1);S.stage=stageOf(f);
 function turn(n){S.stage=n;stats.turns++;go('turn');hold(RULE.held);S.wave=[0,1.3];slowmo(.35,.45);shake(.5);form3(n);act3('form'+n);thump(1);ACTS[S.z].turn(n);}
 function die(){stats.deaths++;const again=seenOf(FELL,S.z);go('dead');S.holdTo=0;S.pace=again?RULE.brisk:1;mark(FELL,S.z);slowmo(.08,.22);shake(.7);thump(1);S.flash=1;ACTS[S.z].dead();}
 function tickStage(dt){const e=S.e;S.t+=dt*S.pace;
- if(S.mode!=='dead'&&(e.hp<=0||e.deadRecorded)){if(S.mode==='sleep')ACTS[S.z].ready();die();return;}
+ if(S.mode!=='dead'&&(e.hp<=0||e.deadRecorded||lost())){if(S.mode==='sleep')ACTS[S.z].ready();die();return;}
  const f=e.hp/Math.max(1,+e.maxHp||1);
  if(S.mode==='sleep'){const p=P();if(alive(e)&&p&&!busy()&&Math.hypot(e.x-p.x,e.y-p.y)<RULE.see)begin();return;}
  if(S.mode==='intro'){if(!S.acted&&S.t>=S.snap-1.2){S.acted=true;const a=act3('intro');if(a?.marks?.snap>0){const d=S.t+a.marks.snap-S.snap;if(d>0){for(const c of S.q)if(c.t>=S.snap-.02)c.t+=d;S.snap+=d;S.end+=d;}hold(S.end-S.t);}}
@@ -76,7 +76,7 @@ function tickStage(dt){const e=S.e;S.t+=dt*S.pace;
  if(S.mode==='dead'&&!S.done&&S.t>=lasts())S.done=true;}
 function step(dt){const r=R();if(!here()){if(S)leave();return;}if(S&&(S.room!==r||S.z!==G(()=>zone,'')))leave();
  if(!S){const z=G(()=>zone,''),e=bossIn(r,SCENES[z].id);if(!e||!(e.hp>0)||e.deadRecorded)return;S=fresh(r,e,z);ACTS[z].set();}
- tickStage(dt);if(S?.mode==='dead'&&S.t>=lasts()-RULE.rest&&S.later){const f=S.later;S.later=null;f();}}
+ tickStage(dt);if(S?.mode==='dead'&&S.t>=handAt()&&S.later){const f=S.later;S.later=null;f();}}
 function leave(){const f=S?.later;S=null;slow.left=0;undress();if(f&&G(()=>started,false)&&R()?.cleared!==true)G(f);}
 
 // ── 카메라·흔들림·소리 ──
@@ -328,7 +328,9 @@ function install(){if(installed||typeof tick!=='function'||typeof tickEnemies!==
  {const b=tickEnemies;tickEnemies=like(function(...a){const e=S&&S.holdTo>T()&&alive(S.e)?S.e:null;if(!e)return b.apply(this,a);const g=e.graceUntil;halt(e);e.graceUntil=T()+1;try{return b.apply(this,a);}finally{e.graceUntil=g;e.x=S?S.hx:e.x;e.y=S?S.hy:e.y;}},b);}
  if(typeof cameraTick==='function'){const b=cameraTick;cameraTick=like(function(...a){try{return camera(b,this,a,clamp(clock.dt||0,0,.1));}catch(e){fail(e);raw=null;return undefined;}},b);}
  /* 처치 장면이 끝난 뒤에 다음 이야기로 */
- if(typeof finishEncounter==='function'){const b=finishEncounter;finishEncounter=like(function(...a){if(S&&here()&&S.room===R()&&!calm()&&(S.mode==='dead'?S.t<lasts()-RULE.rest:S.e.hp<=0)){S.later=()=>b.apply(this,a);return;}return b.apply(this,a);},b);}
+ if(typeof finishEncounter==='function'){const b=finishEncounter;finishEncounter=like(function(...a){if(S&&here()&&S.room===R()&&!calm()&&(S.mode==='dead'?S.t<handAt():S.e.hp<=0)){S.later=()=>b.apply(this,a);return;}return b.apply(this,a);},b);}
+ /* 이야기가 정한 패배는 finishEncounter 를 거치지 않고 곧장 뒤 글을 연다 → 그 글만 붙든다 */
+ if(typeof playScenes==='function'){const b=playScenes;playScenes=like(function(...a){if(S&&here()&&S.room===R()&&lost()&&!S.later&&!calm()&&(S.mode!=='dead'||S.t<handAt())){S.later=()=>b.apply(this,a);return;}return b.apply(this,a);},b);}
  /* 처치 장면 동안 떨어진 물건은 이름표가 빈 채로 먼저 나온다 → 장면이 끝난 뒤에 보인다 */
  if(typeof drawProp==='function'){const b=drawProp;drawProp=like(function(a,...r){if(a?.passivePointDropR64&&S?.mode==='dead'&&cineOn)return;return b.call(this,a,...r);},b);}
  if(typeof showSettings==='function'){const b=showSettings;showSettings=like(function(...a){const r=b.apply(this,a);G(()=>{const g=document.querySelector('#panel .settings')||document.querySelector('.settings');if(g&&!document.getElementById('r2951Set')){const l=document.createElement('label'),c=document.createElement('input');c.type='checkbox';c.id='r2951Set';c.checked=on;c.onchange=()=>set(c.checked);l.appendChild(c);l.appendChild(document.createTextNode(' 보스 장면(등장·전환·처치)'));g.appendChild(l);}});return r;},b);}
@@ -337,7 +339,7 @@ function set(v){on=typeof v==='object'?v?.on!==false:!!v;G(()=>localStorage.setI
 if(typeof document!=='undefined'&&document.readyState==='complete')install();else if(typeof addEventListener==='function')addEventListener('load',()=>{try{install();}catch(e){fail(e);}},{once:true});
 window.__STORYWORLD_BOSS_SCENES_R2951__=Object.freeze({revision:REV,pure:Object.freeze({RULE,SCENES,stageOf,bez,split,around,back,GROUND}),install,set,
  /* 이 보스전을 이 장면이 맡고 있나(R1641 의 등장 카드와 전환 그림은 이때 쉰다) */owns:e=>!!S&&here()&&(!e||e===S.e),
- /* 처치 장면이 도는 동안(R251 소환진이 이때는 기다린다) */ending:()=>!!S&&here()&&!calm()&&(S.mode==='dead'?S.t<lasts():!(S.e.hp>0)),
+ /* 처치 장면이 도는 동안(R251 소환진이 이때는 기다린다) */ending:()=>!!S&&here()&&!calm()&&(S.mode==='dead'?S.t<lasts():!(S.e.hp>0)||lost()),/* 뒤 글을 붙들고 있나 */waiting:()=>!!S?.later,
  inspect:()=>({revision:REV,on,installed,zone:S?.z||null,mode:S?.mode||null,t:S?.t||0,stage:S?.stage||0,snapped:!!S?.snapped,hold:S?.holdTo||0,open:S?.open||0,lit:S?.lit||0,go:S?.go||0,die:S?.die||0,dark:S?.dark??1,strands:strands.length,things:things.length,meshes:X?X.meshes.length:0,waiting:!!S?.later,cam:{...cam},stats:{...stats},lastError}),
  /* 다음 묶음의 보스 장면(R2953~)이 같은 틀에 방을 더한다. 이미 있는 방은 바꾸지 않는다 */add:(z,D,act,ground,wave)=>{if(SCENES[z])return false;GROUND[D.ground]=ground;WAVE[D.ground]=wave;ACTS[z]=act;SCENES[z]=D;return true;},
  kit:Object.freeze({get S(){return S;},V,clamp,mix,ease,rnd,TAU,strands,things,strand,kick,pluck,endOf,bez,cut,thing,spray,fall,free,around,back,seat,of,on1,foot,beam,chime,clank,thump,noise,rumble,whoosh,shake,low,hero:P}),
