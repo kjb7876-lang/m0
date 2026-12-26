@@ -35349,8 +35349,8 @@
     },
     {
       "path": "assets/r1590/ep1b02-boss-sloth-man.glb",
-      "bytes": 1345912,
-      "sha256": "154675927aedc4723ed0002afe51578b3e48f96456112cbb7f4d96985540247e"
+      "bytes": 915048,
+      "sha256": "26e90586167d9699ae1500a4cf9a4c6ed8ff6ae06f0f432cdd6de72a06c15fbb"
     },
     {
       "path": "assets/r1590/ep1b02-boss-sloth-shell.glb",
@@ -47156,6 +47156,91 @@
       "path": "assets/r2930/npc/michaela-seat6.webp",
       "bytes": 83892,
       "sha256": "fb465db1e4064ca82c7a5b9cfda0ff580520e967feefc964a169689879d83e30"
+    },
+    {
+      "path": "assets/r2935/sloth-man/atk_down6.webp",
+      "bytes": 198614,
+      "sha256": "024d3e7aa2d39a216987fb7afc88732586f65e838dad3571be93c364e4d364cd"
+    },
+    {
+      "path": "assets/r2935/sloth-man/atk_side6.webp",
+      "bytes": 159974,
+      "sha256": "632dd542ce75a347c7f128412fa2402ed9803da1530ce70f708ec91a40f3af30"
+    },
+    {
+      "path": "assets/r2935/sloth-man/atk_up6.webp",
+      "bytes": 200124,
+      "sha256": "6afa3fab81b46a805cb8d0ba4c22f52f2c1fb21d78b0cb87d7f87ed96c4a73ca"
+    },
+    {
+      "path": "assets/r2935/sloth-man/burden8-256.webp",
+      "bytes": 102078,
+      "sha256": "73a807d2ebdeb93a90e0708b14cd5c55c8b3d4a7f31d6f6540fa85dbc2d9193c"
+    },
+    {
+      "path": "assets/r2935/sloth-man/death_side6.webp",
+      "bytes": 133340,
+      "sha256": "fe3765a30268ddc04c06008797ae5edab2fac154329fb7cba4d0fef92508f623"
+    },
+    {
+      "path": "assets/r2935/sloth-man/gait6.webp",
+      "bytes": 154368,
+      "sha256": "2ae58ede961b5129d0c86bc7439821317cd27624b7c6fd1aded722f47ee2e64b"
+    },
+    {
+      "path": "assets/r2935/sloth-man/hit4-256.webp",
+      "bytes": 51220,
+      "sha256": "eb635b8a82132d21eb3f70c6f4bc6b62b955095ee1a62583a54f1475ada2dd42"
+    },
+    {
+      "path": "assets/r2935/sloth-man/hit_side3.webp",
+      "bytes": 94380,
+      "sha256": "b5d46ddad36ea0b21bcaabdc854d65819fabb2d9834b40f3db32c001b52ff907"
+    },
+    {
+      "path": "assets/r2935/sloth-man/idle6-256.webp",
+      "bytes": 81096,
+      "sha256": "7a0fd92c7d6ce1319b3d443f3976c44c805e30e1fabe54a80ddde3f9984f2264"
+    },
+    {
+      "path": "assets/r2935/sloth-man/idle_side6.webp",
+      "bytes": 181432,
+      "sha256": "5c01e0b9c1add88e2ff1719ab7d483b441605824850b7766ccbb9d04f6cd347a"
+    },
+    {
+      "path": "assets/r2935/sloth-man/pose1.webp",
+      "bytes": 29592,
+      "sha256": "0b59142571b53ddf26e05436fb980cdcb2823bbb6338b0b3657174ec5d6df322"
+    },
+    {
+      "path": "assets/r2935/sloth-man/pose2.webp",
+      "bytes": 22546,
+      "sha256": "59762473b50bd815991b58583280c04384233cac7f64908fe531e56ce5990103"
+    },
+    {
+      "path": "assets/r2935/sloth-man/pose3.webp",
+      "bytes": 23980,
+      "sha256": "1c858f31e8134ed908c350fbb1b8b1366d06a8350bdc0bfca19052bd273737fa"
+    },
+    {
+      "path": "assets/r2935/sloth-man/pose4.webp",
+      "bytes": 31216,
+      "sha256": "be3463c5ba91de9b3eb65cc9bb723d77248efc3a4c9d5103709fa579f330c331"
+    },
+    {
+      "path": "assets/r2935/sloth-man/walk_down4.webp",
+      "bytes": 120494,
+      "sha256": "b191c890f37e688911fb2a3c20f6c480a0629d118d99ec93e5e580b6eda38c9a"
+    },
+    {
+      "path": "assets/r2935/sloth-man/walk_side6.webp",
+      "bytes": 184962,
+      "sha256": "6c187b85ee6f8648d6f60cf2308c78eaa58f972cc24bb95122b2bedf933cd52b"
+    },
+    {
+      "path": "assets/r2935/sloth-man/walk_up4.webp",
+      "bytes": 133744,
+      "sha256": "aaae24b68a8d37734cb7e77421435976aa4693cee83e8a8657d944a3385c8020"
     },
     {
       "path": "assets/r299/arch.webp",
@@ -96799,8 +96884,8 @@
     },
     {
       "path": "boss3d-kinds-b.js",
-      "bytes": 7818,
-      "sha256": "74a9f26827dafa5ac3f9a8669bc6a931199250ef5c464dd8574b72a6bf8a5dd3"
+      "bytes": 7858,
+      "sha256": "4e965020a6b7bcf14518a569057c72ca562833d5f340ad20edee8a24933800c5"
     },
     {
       "path": "boss3d-kinds-c.js",
@@ -97933,6 +98018,11 @@
       "sha256": "0dacd4997579b58aec95899ec6ff5829c047021a457a5acaabb2a2facd4fac55"
     },
     {
+      "path": "era-cast-r2935.js",
+      "bytes": 3781,
+      "sha256": "303686ea979c6576f4dc6eab5f51786a91ee7ac750f6c38e14942cbd32744b5a"
+    },
+    {
       "path": "era-r191.js",
       "bytes": 7455,
       "sha256": "fe2689833ffe1f2151e9265128a066327b5e53257c355f3d7a3f5c52fbd1a383"
@@ -98679,8 +98769,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 6622454,
-      "sha256": "34f16a1a172dd788996c6b4441b5e9861397d82fec33ba0645fb7d17ee67e89f"
+      "bytes": 6622498,
+      "sha256": "3ea6768f99420874fa14ea16f1c7f3fb5f0dfbb5569398333228d44658471597"
     },
     {
       "path": "ink-chars-r1090.js",
@@ -98769,8 +98859,8 @@
     },
     {
       "path": "lineart-cine-r880.js",
-      "bytes": 59962,
-      "sha256": "d370b57bfc82daf99be481e6f6bea4f9065885a2c54c5314d54c60f125fb6983"
+      "bytes": 60022,
+      "sha256": "26fa3ecd652cc9f3e216c7ddbdcf70c734d0c529836a10e22a1353a4b75b206a"
     },
     {
       "path": "lineart-ink-r1081.js",
@@ -98784,8 +98874,8 @@
     },
     {
       "path": "lineart-scenes-r882.js",
-      "bytes": 78666,
-      "sha256": "c6b3277ad7bdcfd1e14a47302a3c366c74d7b3f6dbd98ba3c86e35f028ad800f"
+      "bytes": 80439,
+      "sha256": "a8d8da38f05a667d1267e75004de99291d951ab60042de31e04c26c8a7bc2c1b"
     },
     {
       "path": "lineart-scenes-r883.js",
@@ -99109,8 +99199,8 @@
     },
     {
       "path": "mob-dir-art-r1377.js",
-      "bytes": 65300,
-      "sha256": "d6a663782259d647048dd87552fa68269c5f23211ed26beb1cd26e8663300491"
+      "bytes": 65402,
+      "sha256": "ee3890be1aad15e3cb373531df4bb288c346799ba3de88b958889a210dbf7cb2"
     },
     {
       "path": "mob-dots-motion-r1349.js",
@@ -101093,9 +101183,9 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 20218,
-  "totalBytes": 2836295498,
-  "webHTMLSha256": "34f16a1a172dd788996c6b4441b5e9861397d82fec33ba0645fb7d17ee67e89f",
+  "fileCount": 20236,
+  "totalBytes": 2837773594,
+  "webHTMLSha256": "3ea6768f99420874fa14ea16f1c7f3fb5f0dfbb5569398333228d44658471597",
   "largest": [
     {
       "path": "index.html",
