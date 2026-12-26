@@ -5,7 +5,7 @@
 const {stage}=require('../r1590/stage.cjs');
 let n=0,fail=0;const ok=(c,m,x)=>{n++;if(!c)fail++;console.log((c?'ok  ':'FAIL')+' '+m+(x===undefined?'':' '+JSON.stringify(x)));};
 const ON={'storyworld.r1396.mob3d':'on'},dt=1/60,r2=v=>+v.toFixed(3),K='rootkeeper',NAME='뿌리의 문지기',ZONE='dist00';
-const start=async(o={})=>{const S=await stage({kid:K,room:{id:ZONE,layer:'STORY',enemies:[]},storage:ON,...o}),e=S.boss({name:NAME});S.W.player.x=e.x+2;S.W.player.y=e.y;await S.ready(e);S.run=(m,f)=>{for(let i=0;i<m;i++){S.draw(dt,e);if(f&&f(i)===false)return i;}return m;};S.run(40);return [S,e,S.live()];};
+const start=async(o={})=>{const S=await stage({kid:K,room:{id:ZONE,layer:'STORY',enemies:[]},storage:ON,...o}),e=S.boss({name:NAME});S.W.player.x=e.x+2;S.W.player.y=e.y;await S.ready(e);S.run=(m,f)=>{for(let i=0;i<m;i++){S.draw(dt,e);if(f&&f(i)===false)return i;}return m;};S.W.settings={...(S.W.settings||{}),reducedMotion:true};/* 치기 직전의 떨림(.01 m)은 세계 시각에 따라 위상이 달라 잰 값이 실행마다 흔들린다: 떨림만 끄고 몸의 자리를 잰다 */S.run(40);return [S,e,S.live()];};
 /** 화면 평면(카드)에서 본 뼈의 자리: 앞(영웅 쪽) +x, 위 +y */
 const at=(S,L,b)=>{const p=S.bone(b),h=S.bone('hips');return [p.x,p.y,p.z,h.x,h.y,h.z];};
 const spot=(S,L,b)=>{const B=L.A.bones[b];L.scene.updateMatrixWorld(true);const v=new S.T.Vector3().setFromMatrixPosition(B.matrixWorld);return L.scene.worldToLocal?v:v;};
