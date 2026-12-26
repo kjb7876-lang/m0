@@ -41,7 +41,7 @@ function lock35(e,s,D,n,noFoot,flip,cu,ck){const t=T(),L=s.rs||(s.rs=[]);if(L.le
  const K=s.lock,o=s.ref&&!s.ref.prov?s.ref:null;
  if(!K){if(!L.length||t-L[L.length-1].t>=.03){L.push({t,v:n.visU,f:noFoot?NaN:n.footU,c:n.cxU,cu,ck});if(L.length>60)L.shift();}
   const v=med35(L.map(q=>q.v)),f=med35(L.map(q=>q.f)),c=med35(L.map(q=>q.c)),ground=Number.isFinite(f),own={visU:v,footU:ground?f:(o&&!o.typed?o.footU:n.footU),footGround:ground,cxU:c};
-  const ty=TYPE.get(typeKey(e,D)),near=ty&&Math.abs(v/ty.visU-1)<=.15,use=near?{visU:ty.visU,footU:ty.footGround||!ground?ty.footU:own.footU,footGround:ty.footGround||ground,cxU:ty.cxU}:own;
+  const ty=TYPE.get(typeKey(e,D)),near=ty&&Math.abs(v/ty.visU-1)<=(n.row&&ty.saved?.06:.15),/* R2814: 예전에 우연한 칸으로 굳혀 기기에 적어 둔 값은 6% 넘게 다르면 새로 잰 값으로 바꾼다 */use=near?{visU:ty.visU,footU:ty.footGround||!ground?ty.footU:own.footU,footGround:ty.footGround||ground,cxU:ty.cxU}:own;
   if(L.length>=8&&t-L[0].t>=.6){const cells=new Map();for(const q of L)if(q.ck&&q.cu>0&&!cells.has(q.ck))cells.set(q.ck,q.cu);s.lock={g:1,cells,pend:null,vis0:use.visU,foot0:use.footU,cx0:use.cxU,...use};L.length=0;s35.locks++;
    if(near)s35.shared++;else{/* 처음 굳힌 몹, 또는 적어 둔 값이 지금 그림과 15% 넘게 다름(적어 둔 값만 바꾼다 — 이번 판에 이미 그 크기로 나온 몹은 그대로) */if(!ty||ty.saved){if(TYPE.size>400)TYPE.delete(TYPE.keys().next().value);TYPE.set(typeKey(e,D),{...use});saveTypes();}}}
   return {...use,flip,prov:false};}
@@ -150,7 +150,7 @@ function heroDir(e){try{const pl=typeof player==='object'&&player?player:null;if
    처음 서 있을 때 그 대기 크기로 한 번에 바꾼다(그 뒤로는 서 있을 때만 천천히 따라감) */
 /* R1435: 처음 본 0.1초(움직이는지 아직 모름)·방금(0.2초 안) 움직인 몹의 그림은 '서 있는 표본'이 아니다 — 걷기 그림 키가 대기 기준에 섞여 들던 것 */
 function anyRef(e,s,c,atk){const t=T(),mv=s.move>.2||!!atk||(u35&&(!(t-s.seenT>=.1)||t-s.mvT<.2));if(mv&&s.ref)return null;const v=abox(c);if(!v||!(v.h>0))return null;const r=Array.isArray(c.sourceRect)&&c.sourceRect.length>=4?c.sourceRect:[0,0,100,100];
- return {path:'',rect:[r[0],r[1],r[2],r[3]],body:v.h*r[3],bbox:[0,0,r[2],v.b*r[3]],prov:mv};}
+ const w=u35?rowBox(c,v):v;return {path:'',rect:[r[0],r[1],r[2],r[3]],body:w.h*r[3],bbox:[0,0,r[2],w.b*r[3]],prov:mv,row:w!==v};}
 /* R1394 anyRef 몹은 엔진(빌린 원본 몹) 그림의 좌우 극성을 모르니, 서 있을 때·맞을 때 좌우도 R444 얼굴 방향을 바로 묻는다(Dots 시트는 오른쪽을 봄) */
 function faceSg(e,D,dflt){if(!D.anyRef&&!D.full)return dflt;try{const F=window.__STORYWORLD_ENEMY_FACE_R444__;if(F&&typeof F.left==='function'){const l=F.left(e);if(typeof l==='boolean')return l?-1:1;}}catch(_){}return dflt;}
 /* R1408b(사용자 11-30 "고쳐서 새그림으로 나오게"): 엔진 대기 표 몹(full 아님)도 대기를 아직 못 봤으면 지금 몸 그림 알파로 임시 기준(prov) — 시트가 있는 표만.
@@ -160,7 +160,7 @@ function remember(e,s,D,c,atk){if(u35&&(!s.ref||s.ref.prov))adopt35(e,s,D);let I
  const P=c.points,px=I.pad?.[0]||0,py=I.pad?.[1]||0,W=(P[1][0]-P[0][0])/(1+2*px),H=Hq(c)/(1+2*py),top=Math.min(P[0][1],P[3][1])+py*H,[,,rw,rh]=I.rect,B=I.bbox;
  const vis=H*I.body/rh,foot=top+H*B[3]/rh,cx=P[0][0]+W*(px+(B[0]+B[2])/2/rw);if(![vis,foot,cx].every(Number.isFinite)||vis<=0)return;
  /* 엔진 대기 그림이 출렁이거나(대기 애니) 대기 변형 그림이 번갈아 나와도 기준 키·발 줄이 흔들리지 않게 천천히 따라간다(R1377b QA 발 줄 폭) */
- const n={visU:vis/u,footU:(foot-G.y)/u,cxU:(cx-G.x)/u*(W<0?-1:1)},o=s.ref&&!(s.ref.prov&&!I.prov)?s.ref:null,q=o?.08:1;
+ const n={visU:vis/u,footU:(foot-G.y)/u,cxU:(cx-G.x)/u*(W<0?-1:1),row:!!I.row},o=s.ref&&!(s.ref.prov&&!I.prov)?s.ref:null,q=o?.08:1;
  /* 공중에 뜨는 대기 그림(I.noFoot, 예: h103 p4-float)은 발 줄을 가르치지 않는다 — 뜬 높이만큼 Dots 시트 발이 오르내리던 것(R1377c 격자 12~40px). 땅 대기 그림을 처음 보면 바로 그 발 줄로 맞춘다 */
  const fq=I.noFoot?0:(o&&o.footGround?q:1),fU=o?o.footU+(n.footU-o.footU)*fq:n.footU;
  if(u35&&!I.prov)s.ref=lock35(e,s,D,n,!!I.noFoot,W<0?-1:1,Hq(c)/u,srcOf(c).split('?')[0]+'|'+(Array.isArray(c.sourceRect)?c.sourceRect.map(Math.round).join(','):''));else if(u35&&I.prov&&s.ref&&!s.ref.prov){/* 같은 몹 기준을 이미 받았다 — 임시 기준으로 덮지 않는다 */}else
@@ -192,6 +192,14 @@ function abox(c){const r=Array.isArray(c.sourceRect)&&c.sourceRect.length>=4?c.s
   for(let y=0;y<Hh;y++){let n=0;for(let x=0;x<Ww;x++)if(d[(y*Ww+x)*4+3]>24)n++;rows.push(n);if(n>m)m=n;}
   if(m>0){let t=-1,b=-1;for(let y=0;y<Hh;y++)if(rows[y]>=m*.12){if(t<0)t=y;b=y;}if(t>=0)v={h:(b-t+1)/Hh,b:(b+1)/Hh};}}}catch(_){v=null;}
  ABOX.set(k,v);if(v){let L=PATHB.get(p);if(!L)PATHB.set(p,L=[]);if(L.length<24)L.push(v);}return v;}
+/* R2814: 엔진 대기 그림이 여러 칸짜리 시트면(날갯짓 네 칸의 몸 키가 칸의 59~95%) 처음 0.6초에 우연히 본 칸의 키로 기준이 굳어, 같은 몹이 만날 때마다 최대 29% 다르게 나왔다
+   (dist05 검은기둥 가고일 수호자 실측 2.06·2.32·2.66). → 지금 칸 대신 그 시트 같은 줄의 모든 칸 평균(키·발 줄)으로 잰다. 빈 칸은 빼고, 한 칸짜리·칸이 안 맞는 그림은 지금 칸 그대로 */
+const ROWB=new Map();
+function rowBox(c,v){const r=c.sourceRect,W=c.image?.naturalWidth||c.imageSize?.[0]||0;if(!Array.isArray(r)||r.length<4||!(r[2]>0)||!(W>0))return v;
+ const N=Math.round(W/r[2]),w=W/N,at=r[0]/w;if(N<2||N>16||Math.abs(w-r[2])>1.5||Math.abs(at-Math.round(at))*w>1.5)return v;
+ const k=srcOf(c).split('?')[0]+'|'+[N,r[1],r[2],r[3]].join(',');let m=ROWB.get(k);if(m!==undefined)return m||v;
+ const L=[];for(let i=0;i<N;i++){const x=i===Math.round(at)?r[0]:Math.round(i*w),q=x===r[0]?v:abox({...c,sourceRect:[x,r[1],r[2],r[3]]});if(q&&q.h>0)L.push(q);}
+ m=L.length>1?{h:med35(L.map(q=>q.h)),b:med35(L.map(q=>q.b))}:null;ROWB.set(k,m);return m||v;}
 const med=a=>{const q=a.slice().sort((x,y)=>x-y);return q[q.length>>1];};
 function fitEngine(e,s,c){if(c.r1377||c.r1377Fit||!s.ref)return false;const v=abox(c);if(!v)return false;const L=PATHB.get(srcOf(c).split('?')[0]);if(!L||!L.length)return false;
  const G=project(e.x,e.y),u=unitAt(e.x,e.y);if(!u||!G)return false;const h=Hq(c),mh=med(L.map(q=>q.h)),mb=med(L.map(q=>q.b));if(!(h>0&&mh>0))return false;
