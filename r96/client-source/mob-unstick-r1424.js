@@ -15,6 +15,9 @@ const stats={checked:0,hops:0,sidesteps:0,fromNav:0,noPath:0,blocked:0,errors:0}
 let on=true;try{on=localStorage.getItem(KEY)!=='off';}catch(_){}
 const G=(f,d)=>{try{const v=f();return v===undefined?d:v;}catch(_){return d;}};
 const last=new WeakMap();
+const slides=new Map(),PACE=2.4;/* 초당 칸 */
+function slide(){if(!slides.size)return;const rm=G(()=>room,null),t=G(()=>time,NaN);for(const [e,s] of slides){const d=Math.hypot(s.tx-s.fx,s.ty-s.fy),u=Math.min(1,(t-s.t)*PACE/(d||1)),x=s.fx+(s.tx-s.fx)*u,y=s.fy+(s.ty-s.fy)*u;
+  if(s.room!==rm||!(e.hp>0)||!(t>=s.t)||e.hitTimer>0||e.attack||Math.hypot(e.x-x,e.y-y)>.5){slides.delete(e);continue;}e.x=x;e.y=y;if(u>=1)slides.delete(e);}}
 function unstick(){if(!on)return;if(!G(()=>!!started&&!modal&&!loading,false))return;const rm=G(()=>room,null),pl=G(()=>player,null),t=G(()=>time,null);if(!rm||!pl||!Number.isFinite(t))return;
  const A=window.__STORYWORLD_AGGRO_CHASE_R390__;
  for(const e of rm.enemies||[]){if(!e||!(e.hp>0)||!(+e.stuck>=STUCK)||!(Number(e.speed)>=MINSPD)||e.boss||e.attack||e.rangedWindup>0||e.rest>0)continue;
@@ -33,10 +36,11 @@ function unstick(){if(!on)return;if(!G(()=>!!started&&!modal&&!loading,false))re
   let best=null,bd=Infinity;
   for(const c of cand){if(!free(e,c,r,rm))continue;const cd=Math.hypot(n.x-c.x,n.y-c.y)+(c.side?.05:0);if(cd<bd){bd=cd;best=c;}}
   if(!best){stats.blocked++;continue;}
-  e.x=best.x;e.y=best.y;e.stuck=0;e.nav=[];e.navAt=-Infinity;stats.hops++;if(best.side)stats.sidesteps++;}}
+  if(window.__STORYWORLD_MOB_RULES_R2680__?.noBlink?.(e))slides.set(e,{fx:e.x,fy:e.y,tx:best.x,ty:best.y,t,room:rm});/* R2680 순간이동 없음: 같은 자리까지 걸음 빠르기로 비켜선다 */else{e.x=best.x;e.y=best.y;}
+  e.stuck=0;e.nav=[];e.navAt=-Infinity;stats.hops++;if(best.side)stats.sidesteps++;}}
 // 새 자리와 가는 선(.1칸마다)이 몸 반지름으로 막히지 않아야 함
 function free(e,c,r,rm){if(!Number.isFinite(c.x)||!Number.isFinite(c.y))return false;const d=Math.hypot(c.x-e.x,c.y-e.y),k=Math.max(1,Math.ceil(d/.1));
  for(let i=1;i<=k;i++)if(G(()=>blocked(e.x+(c.x-e.x)*i/k,e.y+(c.y-e.y)*i/k,r,rm),true))return false;return true;}
-if(typeof tickEnemies==='function'){const base=tickEnemies;tickEnemies=function(...a){const res=base.apply(this,a);try{unstick();}catch(e){fail(e);}return res;};}
+if(typeof tickEnemies==='function'){const base=tickEnemies;tickEnemies=function(...a){const res=base.apply(this,a);try{slide();unstick();}catch(e){fail(e);}return res;};}
 window.__STORYWORLD_MOB_UNSTICK_R1424__=Object.freeze({revision:REV,set(v){on=!!v;try{localStorage.setItem(KEY,on?'on':'off');}catch(_){}return on;},inspect:()=>({revision:REV,on,stats:{...stats},lastError})});
 })();
