@@ -9,7 +9,7 @@
  const AGAIN=600000,made=[];let told=-Infinity;/* 닫으면 사라진다는 안내는 10분에 한 번 */
  const now=()=>{try{return performance.now();}catch(_){return Date.now();}};
  function tell(){if(typeof window.toast!=='function'||now()-told<AGAIN)return;told=now();
-  try{window.toast('이 브라우저가 저장을 막고 있어 창을 닫으면 진행이 사라집니다. 메뉴의 저장 파일 내보내기로 보관하세요.',7);}catch(_){}}
+  try{window.toast('이 브라우저가 저장을 막고 있어 창을 닫으면 진행이 사라집니다. 메뉴의 ‘세이브 파일 내보내기’로 보관하세요.',7);}catch(_){}}
  function memory(){const m=new Map();return Object.freeze({get length(){return m.size;},key:i=>[...m.keys()][i]??null,
   getItem:k=>{k=String(k);return m.has(k)?m.get(k):null;},setItem:(k,v)=>{k=String(k);m.set(k,String(v));if(/\.slot-r73\.\d$/.test(k))tell();},
   removeItem:k=>{m.delete(String(k));},clear:()=>m.clear()});}

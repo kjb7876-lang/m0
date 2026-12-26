@@ -19327,11 +19327,14 @@
     "hero-blink-r2573.js",
     "combat-feel-r2461.js",
     "first-boss-stage-r2460.js",
+    "hwando-ink-band-r2576.js",
+    "michaela-wand-ink-r2577.js",
+    "save-file-r2660.js",
+    "mob-ash-death-r2781.js",
     "assets/mob3d/r2055-last302-herb-wife.glb",
     "assets/mob3d/r2056-last302-fisher.glb",
     "assets/mob3d/r2057-last302-white-maiden.glb",
-    "assets/mob3d/r2058-last303-insomnia-fog-remnant.glb",
-    "mob-ash-death-r2781.js"
+    "assets/mob3d/r2058-last303-insomnia-fog-remnant.glb"
   ],
   "mediaPaths": [
     "assets/final42-r88/effects/081/atlas.png",
@@ -20406,5 +20409,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "b5db1766b9229482e23308040dfd5295e07d2521ddcc82c0a4e33dfecbf538b1"
+  "runtimeManifestSHA256": "3a3ef29ebfaf13994d81a1800dc329b760cc8a3f38316863af60983f00d45384"
 }
