@@ -211,14 +211,9 @@ const NEW3D={
  trenchEcho:{glb:'assets/r2033/u201-trench-echo-knight.glb',name:'참호 공명기사',size:/089-u201-trench-echo-knight/,eye:12,turn:34,px:190,rim:true},// R2033 u201
  mercyJar:{glb:'assets/r2037/u202-false-mercy-collector.glb',name:'가짜 자비 수집가',size:/u2-false-mercy-collector-walk-d1/,eye:14,turn:36,px:206,rim:true},// R2037 u202
  mechWatchSpider:{glb:'assets/r2040/u204-mech-threshold-watch-spider.glb',name:'기계화 문턱 관측거미',size:/218-threshold-observer-spider/,eye:12,turn:28,px:222,rim:true},// R2040 u204
- gate19:{glb:'assets/mob3d/r1989-kair07-time-gatekeeper-19.glb',name:'시간수문장 19',size:/145-kair07-time-gatekeeper-19/,eye:12,card:true},// R1989 kair07
- gate21:{glb:'assets/mob3d/r1991-kair07-time-gatekeeper-21.glb',name:'시간수문장 21',size:/147-kair07-time-gatekeeper-21/,eye:12,card:true},// R1991 kair07
- gate23:{glb:'assets/mob3d/r1993-kair07-time-gatekeeper-23.glb',name:'시간수문장 23',size:/149-kair07-time-gatekeeper-23/,eye:12,card:true},// R1993 kair07
  gate24:{glb:'assets/mob3d/r1994-kair07-time-gatekeeper-24.glb',name:'시간수문장 24',size:/150-kair07-time-gatekeeper-24/,eye:12,card:true},// R1994 kair07
- gate26:{glb:'assets/mob3d/r1996-kair08-time-gatekeeper-26.glb',name:'시간수문장 26',size:/153-kair08-time-gatekeeper-26/,eye:12,card:true},// R1996 kair08
  gate27:{glb:'assets/mob3d/r1997-kair08-time-gatekeeper-27.glb',name:'시간수문장 27',size:/154-kair08-time-gatekeeper-27/,eye:12,card:true},// R1997 kair08
  gate29:{glb:'assets/mob3d/r1999-kair08-time-gatekeeper-29.glb',name:'시간수문장 29',size:/156-kair08-time-gatekeeper-29/,eye:12,card:true},// R1999 kair08
- gate30:{glb:'assets/mob3d/r2000-kair08-time-gatekeeper-30.glb',name:'시간수문장 30',size:/157-kair08-time-gatekeeper-30/,eye:12,card:true},// R2000 kair08
  movingTrash:{glb:'assets/mob3d/r2003-ep1b02-moving-trash.glb',name:'살아 움직이는 쓰레기들',size:/061-ep1b02-moving-trash/,eye:12,turn:42,px:200},// R2003 ep1b02
  dogWolf:{glb:'assets/mob3d/r2021-ep1b07-dog-and-wolf-hour.glb',name:'개와 늑대의 시간',size:/079-ep1b07-dog-and-wolf-hour/,eye:12,turn:25,px:200},// R2021 ep1b07
  relief119:{glb:'assets/mob3d/r1988-mechanized-prison-knight.glb',name:'기계화 감옥 공명기사',size:/15-mechanized-prison-knight/,eye:12,card:true},// R1988 kair07
@@ -330,16 +325,8 @@ const NEW3D={
  samRopeSparrer:{glb:'assets/mob3d/r2790-samong-black-loop-sparrer.glb',name:'검은 고리의 대련생',size:/19-black-loop-sparrer/,eye:13,turn:28,line:0x24211f,rim:true,samong:true},// R2790 입체 · R2271 사몽 S-03
  tramPassenger:{glb:'assets/r2277/s05-tram-passenger.glb',name:'물감 철로의 유령 승객',size:/tram-passenger/,eye:12,turn:14,px:200,samong:true,rim:true},// R2277 sz115-S05
  gate20:{glb:'assets/mob3d/r1990-kair07-time-gatekeeper-20.glb',name:'시간수문장 20',size:/146-kair07-time-gatekeeper-20/,eye:12,card:true},// R1990 kair07
- gate22:{glb:'assets/mob3d/r1992-kair07-time-gatekeeper-22.glb',name:'시간수문장 22',size:/148-kair07-time-gatekeeper-22/,eye:12,card:true},// R1992 kair07
- gate28:{glb:'assets/mob3d/r1998-kair08-time-gatekeeper-28.glb',name:'시간수문장 28',size:/155-kair08-time-gatekeeper-28/,eye:12,card:true},// R1998 kair08
- gate31:{glb:'assets/mob3d/r2198-kair09-time-gatekeeper-31.glb',name:'시간수문장 31',size:/160-kair09-time-gatekeeper-31/,eye:12,card:true},// R2198 kair09
- gate32:{glb:'assets/mob3d/r2199-kair09-time-gatekeeper-32.glb',name:'시간수문장 32',size:/161-kair09-time-gatekeeper-32/,eye:12,card:true},// R2199 kair09
  gate33:{glb:'assets/mob3d/r2200-kair09-time-gatekeeper-33.glb',name:'시간수문장 33',size:/162-kair09-time-gatekeeper-33/,eye:12,card:true},// R2200 kair09
  gate35:{glb:'assets/mob3d/r2202-kair09-time-gatekeeper-35.glb',name:'시간수문장 35',size:/164-kair09-time-gatekeeper-35/,eye:12,card:true},// R2202 kair09
- gate40:{glb:'assets/mob3d/r2207-kair10-time-gatekeeper-40.glb',name:'시간수문장 40',size:/170-kair10-time-gatekeeper-40/,eye:12,card:true},// R2207 kair10
- gate43:{glb:'assets/mob3d/r2210-kair02-time-gatekeeper-43.glb',name:'시간수문장 43',size:/175-kair02-time-gatekeeper-43/,eye:12,card:true},// R2210 kair02
- gate45:{glb:'assets/mob3d/r2212-kair02-time-gatekeeper-45.glb',name:'시간수문장 45',size:/177-kair02-time-gatekeeper-45/,eye:12,card:true},// R2212 kair02
- gate48:{glb:'assets/mob3d/r2215-kair02-time-gatekeeper-48.glb',name:'시간수문장 48',size:/180-kair02-time-gatekeeper-48/,eye:12,card:true},// R2215 kair02
  unionCrystal:{glb:'assets/r2193/c102-e2-union-frequency-crystal.glb',name:'합일 주파수 결정',size:/06-union-frequency-crystal/,eye:12,turn:28,px:200,rim:true},// R2193 cult02
  biomechNightmare:{glb:'assets/r2196/c105-e2-biomech-nightmare.glb',name:'생체기계 악몽',size:/16-biomech-nightmare/,eye:12,turn:28,px:200,rim:true},// R2196 cult05
  instinctCrystal:{glb:'assets/r2197/c105-e3-instinct-extraction-crystal.glb',name:'본능 추출 결정',size:/17-instinct-extraction-crystal/,eye:12,turn:28,px:200,rim:true},// R2197 cult05
@@ -474,6 +461,8 @@ const SELF_LIT=.62;
 const FX_ALPHA=.3;
 // R1783: 흰 옷·흰 날개 모델은 스스로 빛 + 대비 올림에서 하얗게 날아가 얼굴과 주름이 안 보였다 → 대비를 올리기 전에 낮춘다
 const DIM_WHITE={violetAngel:.6};
+// R2792: 원화가 어두운 수문장은 아래 대비 올리기에서 어두운 결이 모두 새까맣게 뭉쳐 천과 갑옷이 안 보였다 → 대비를 올리기 전에 밝힌다.
+Object.assign(DIM_WHITE,{timeGate08:1.2,timeGate09:1.15,timeGate12:1.15,timeGate13:1.4,timeGate14:1.4,timeGate15:1.3,timeGate17:1.35,timeGate26:1.3,timeGate30:1.3,timeGate32:2.35,timeGate34:1.2,timeGate37:1.5,timeGate44:1.15});
 // R1988: 원화 결을 그대로 가진 판은 화면에서 100px 로 줄 때 밉맵이 흐린 단계를 골라 2D 보다 뿌옇다 → 한 단계 가까이 또렷한 쪽을 읽는다(1024 그림이라 반짝임은 거의 없다)
 const cardMap=(src,chunk,name='map_fragment')=>{const c=typeof chunk==='string'?chunk.replace(/texture2D\(\s*(\w+),\s*(\w+)\s*\)/,'texture2D( $1, $2, -.85 )'):null;return c&&c!==chunk?src.replace('#include <'+name+'>',c):src;};
 function tone(source,id){const dim=DIM_WHITE[id]||1,m=source.clone();m.transparent=true;m.opacity=1;m.depthTest=true;m.depthWrite=!isCard(id);m.side=T.DoubleSide;m.forceSinglePass=true;
@@ -483,7 +472,7 @@ function tone(source,id){const dim=DIM_WHITE[id]||1,m=source.clone();m.transpare
  if(!glow&&m.emissive&&m.map){m.emissive.setRGB(1,1,1);m.emissiveMap=m.map;m.emissiveIntensity=SELF_LIT;}
  m.alphaTest=Math.max(.005,m.alphaTest||0);
  const old=m.onBeforeCompile,key=m.customProgramCacheKey;m.onBeforeCompile=function(shader,...a){old?.call(this,shader,...a);if(isCard(id))for(const n of ['map_fragment','emissivemap_fragment'])shader.fragmentShader=cardMap(shader.fragmentShader,T.ShaderChunk?.[n],n);shader.fragmentShader=shader.fragmentShader.replace('#include <colorspace_fragment>',`#include <colorspace_fragment>
-${dim<1?'gl_FragColor.rgb*='+dim.toFixed(3)+';':''}
+${dim!==1?'gl_FragColor.rgb*='+dim.toFixed(3)+';':''}
 float r1410Luma=dot(gl_FragColor.rgb,vec3(.2126,.7152,.0722));
 gl_FragColor.rgb=clamp((mix(vec3(r1410Luma),gl_FragColor.rgb,.9)*1.2-.5)*1.22+.5,0.0,1.0);`);};
  m.customProgramCacheKey=function(){return(key?.call(this)||'')+'|r1410-hanji-tone-v1'+(dim<1?'|'+dim:'')+(isCard(id)?'|card':'');};m.needsUpdate=true;return m;}
@@ -645,7 +634,10 @@ STRIKE.rootRetainer=STRIKE.erosionSentry=.5;// R1806·R1807
 STRIKE.ashMoth=.5;
 STRIKE.eggKeeper=.5;STRIKE.memoryCarrier=.5;STRIKE.ramDemon=.5;STRIKE.scentTracker=.5;STRIKE.clothWatcher=.5;STRIKE.vialCarrier=.5;STRIKE.ruinCore=.5;STRIKE.sentryAngel=.5;STRIKE.sealHeap=.5;for(const id in NEW3D)STRIKE[id]=NEW3D[id].strike??.5;
 // R1801: 옛 3D 를 대신하는 몹(위 표, R1791~)은 2D/3D 단추로만 켠다. 늘 3D 인 지역(R1326: ep1b01~08)에서도 단추를 안 고른 자동 검사 화면은 예전 모델 하나만 그린다(둘이 겹치지 않게).
-const swapped=kid=>Object.hasOwn(STRIKE,kid);
+// R2792: 옛 시간수문장(r1450) 서른아홉. 이 가운데 열셋(19·21~23·26·28·30~32·40·43·45·48)은 부조 인형을 쓰다가 되돌렸다. 앞모습은 좋은데 몸이 납작해 옆을 보면 막대처럼 얇아졌다 → 옆을 볼수록 카메라 쪽으로 돌려세운다(값 = 도, 옆모습 폭이 앞모습의 85% 안팎이 되는 가장 작은 값).
+//  동작도 닿는 순간(절반)에 맞춘다. 무엇을 3D 로 고르는지는 예전 그대로라 swapped 에는 넣지 않는다.
+const GATE_TURN={timeGate01:35,timeGate02:50,timeGate03:50,timeGate04:50,timeGate05:50,timeGate06:54,timeGate08:50,timeGate09:54,timeGate10:45,timeGate11:35,timeGate12:54,timeGate13:50,timeGate14:54,timeGate15:50,timeGate16:0,timeGate17:54,timeGate18:45,timeGate19:54,timeGate21:0,timeGate22:54,timeGate23:50,timeGate25:0,timeGate26:0,timeGate28:0,timeGate30:50,timeGate31:25,timeGate32:0,timeGate34:50,timeGate36:0,timeGate37:0,timeGate38:0,timeGate39:50,timeGate40:45,timeGate41:35,timeGate43:50,timeGate44:0,timeGate45:54,timeGate46:45,timeGate48:0};for(const id in GATE_TURN)STRIKE[id]=.5;
+const swapped=kid=>Object.hasOwn(STRIKE,kid)&&!Object.hasOwn(GATE_TURN,kid);
 function strikeTime(i,e,d,s,dt){const hit=d*s,num=v=>typeof v==='number'&&Number.isFinite(v),A=e?.attack,a=A&&!A.storyWorldPose5&&num(A.elapsed)?A:null,rw=Number(e?.rangedWindup)||0,q=a?null:shotR1210(e,i.kind);let t;i.strikeHit=hit;i.strikeLeft=NaN;/* R2550: 닿기까지 남은 초와 준비 시간(strikeWind) */
  if(a){const sh=a.shape154||e.combatProfile?.attackShape||{},W=Math.max(.05,num(a.castWindup150)?a.castWindup150:num(sh.windup)?sh.windup:.45),rest=Math.max(.05,(num(sh.active)?sh.active:.15)+(num(sh.recovery)?sh.recovery:.35)),el=Math.max(0,a.elapsed);i.strikeLeft=W-el;i.strikeWind=W;
   t=el<W?hit*el/W:hit+(el-W)*Math.max(1,(d-hit)/rest);}
@@ -664,7 +656,7 @@ EYE.rootRetainer=EYE.erosionSentry=18;// R1806·R1807
 EYE.ashMoth=12;// 떠 있는 몸이라 원화가 더 낮은 눈높이로 그려졌다
 EYE.eggKeeper=12;EYE.memoryCarrier=14;EYE.ramDemon=12;EYE.scentTracker=12;EYE.clothWatcher=12;EYE.vialCarrier=12;EYE.ruinCore=14;EYE.sentryAngel=12;EYE.sealHeap=12;for(const id in NEW3D)EYE[id]=NEW3D[id].eye;
 // R1793: 원화의 옆 그림은 똑바른 옆모습이 아니라 머리를 우리 쪽으로 튼 비스듬한 그림이다 → 옆을 볼수록 카메라 쪽으로 돌려세운다(앞·뒤에서는 0, 사이는 이어짐).
-const TURN={eggKeeper:28};TURN.bogMage=24;/* R1809 */TURN.memoryCarrier=28;TURN.ramDemon=28;TURN.scentTracker=14;TURN.clothWatcher=35;TURN.vialCarrier=30;TURN.ruinCore=35;TURN.sentryAngel=18;TURN.sealHeap=25;for(const id in NEW3D)if(NEW3D[id].turn)TURN[id]=NEW3D[id].turn;
+const TURN={eggKeeper:28};TURN.bogMage=24;/* R1809 */TURN.memoryCarrier=28;TURN.ramDemon=28;TURN.scentTracker=14;TURN.clothWatcher=35;TURN.vialCarrier=30;TURN.ruinCore=35;TURN.sentryAngel=18;TURN.sealHeap=25;for(const id in NEW3D)if(NEW3D[id].turn)TURN[id]=NEW3D[id].turn;for(const id in GATE_TURN)if(GATE_TURN[id])TURN[id]=GATE_TURN[id];
 const turn=(kind,yaw)=>{const deg=TURN[kind];return deg&&Number.isFinite(yaw)?deg*Math.PI/180*Math.sin(CAM_YAW-yaw):0;};
 function eyeMatrix(yaw,el,deg){const a=Number(deg)*Math.PI/180;if(!Number.isFinite(yaw)||!(a>0)||!(el>.05&&el<1.5)||Math.abs(el-a)<1e-6)return null;
  const sy=Math.cos(a)/Math.cos(el),sz=Math.sin(a)/Math.sin(el),f=CAM_YAW-yaw,x=Math.sin(f),z=Math.cos(f),k=sz-1;// (x,z) = 몸 좌표에서 본 카메라 쪽
