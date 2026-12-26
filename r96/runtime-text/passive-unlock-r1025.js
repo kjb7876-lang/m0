@@ -35,9 +35,9 @@ const G=(f,d)=>{try{const v=f();return v===undefined?d:v;}catch(_){return d;}};
 const P=()=>G(()=>typeof player==='object'&&player?player:null,null);
 const isBody=p=>!!(p&&(p.r720Ally||p.r949Summon||p.r952Body||p.r952Unit));
 const SV=()=>G(()=>window.__STORYWORLD_SURVIVAL_R600__,null);
-function mode(){return G(()=>!!SV()?.here?.(),false)?'survival':'story';}
+function mode(){return G(()=>{const s=SV();return !!(s?.inRun?s.inRun():s?.here?.());},false)?'survival':'story';}/* R3020: 무한의 탑도 같은 판 */
 const toLv=v=>{v=Math.floor(Number(v));return Number.isFinite(v)?Math.max(0,v):0;};
-function level(){if(mode()==='survival')return toLv(G(()=>SV().state().lv,1));const p=P();if(p&&!isBody(p)){cachedLv=toLv(p.level);cachedHero=p.hero;}return cachedLv;}
+function level(){if(mode()==='survival')return toLv(G(()=>SV().runLevel?SV().runLevel():SV().state().lv,1));const p=P();if(p&&!isBody(p)){cachedLv=toLv(p.level);cachedHero=p.hero;}return cachedLv;}
 function tierOf(hero,kind){const t=TIERS[hero];if(!t)return -1;for(let i=0;i<3;i++)if(t[i].includes(kind))return i;return -1;}
 function unlocked(hero,kind){stats.queries++;if(!on)return true;try{const i=tierOf(hero,kind);if(i<0)return true;const p=P();if(p&&p.r1157Summon)return true;return level()>=LV(mode())[i];}catch(e){fail(e);return true;}}
 // 갈래별 확률 배열 → 잠긴 갈래 0(길이·순서 유지, 이상값 0)
