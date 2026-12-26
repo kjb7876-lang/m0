@@ -1,0 +1,18 @@
+FAIL slayer: 멈춘 그 장면부터 다리도 선다 7
+FAIL seoha: 멈춘 그 장면부터 다리도 선다 7
+FAIL neon: 멈춘 그 장면부터 다리도 선다 7
+FAIL michaela: 멈춘 그 장면부터 다리도 선다 7
+FAIL lauren: 멈춘 그 장면부터 다리도 선다 7
+FAIL hunter: 멈춘 그 장면부터 다리도 선다 7
+FAIL gunner: 멈춘 그 장면부터 다리도 선다 7
+FAIL 초당 24장에서도 바로 선다 2
+FAIL 초당 30장에서도 바로 선다 3
+FAIL 초당 144장에서도 바로 선다 17
+FAIL 길 끝에 닿아 서도 바로 선다 [true,true,true]
+PASS 길이 꺾이는 점에서 한 장면 끊겨도 이어 달린다(R1818 그대로) [true,true,true,true]
+PASS 길이 남았는데 막혀 못 가면 0.12초 뒤에는 선다(R1818 그대로) 7
+PASS 적을 쫓다 길을 다시 찾는 한 장면은 이어 달린다 [true,true,true]
+FAIL 적 앞에 닿아 서면 두 장면 안에 선다 7
+FAIL 키로 걸을 때도 누른 장면에 뛰고 뗀 장면에 선다 [false,true,true,true]
+PASS 밖에서 쓰던 이름(pure.route)은 그대로
+통과 4/17
