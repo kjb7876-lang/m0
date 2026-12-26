@@ -30,6 +30,11 @@ if(pu){const D=Math.PI/180,C=45*D,rel=y=>{let a=(y-C)%(2*Math.PI);if(a>Math.PI)a
  const L=(s,u)=>pu.leap({stage:s,u,t:u*.3});ok(L('wind',0)===0&&near(L('wind',1),.4,1e-6)&&near(L('dash',0),.4,1e-6)&&L('dash',1)>.54&&L('dash',1)<=.68&&L('leave',1)<=1&&L('leave',0)>=L('strike',1)-1e-6,'고유 스킬: 웅크림, 덮침, 내려찍음, 가라앉음이 판정 차례와 맞음');
  let up=true,p=-1;for(const [s,m] of [['wind',10],['dash',10],['strike',10],['leave',10]])for(let i=0;i<=m;i++){const v=L(s,i/m);if(v<p-1e-9)up=false;p=v;}ok(up,'되감기지 않음');
  const f=pu.foot({size:100,unit:50,lift:0},100/50);ok(near(f.k,2,1e-9)&&f.h===0,'2D 한 칸과 같은 크기, 발은 바닥',f);ok(pu.foot({size:100,unit:50,lift:.9}).h>.85,'나는 영물은 떠 있음');ok(pu.foot({size:0,unit:50,lift:0})===null&&pu.foot({size:NaN,unit:50,lift:0})===null,'크기가 비면 세우지 않음');}
+{/* 영웅 3D 를 끈 사람에게는 영물도 예전 그림이고 모델 파일을 받지 않는다(CI r1305 가 잡음: 2D 로 보는 화면에서 영물 GLB 를 하나 받았다) */
+ const set=v=>{w.__STORYWORLD_HWANDO3D_R1302__=v===null?undefined:{on:()=>v};},loads=()=>B3?.inspect().loads;w.__STORYWORLD_PHASE1__={controller:{state:{three:{scene:{},T:{},projection:{},renderer:{}}}}};
+ set(false);B3?.preload('tiger');ok(B3?.on()===false&&loads()===0,'영웅 3D 를 끄면 영물 3D 도 꺼지고 파일을 받지 않음',[B3?.on(),loads()]);
+ set(null);ok(B3?.on()===true,'영웅 3D 를 아직 모르면 켜진 것으로 봄');set(true);B3?.preload('tiger');ok(B3?.on()===true&&loads()===1,'영웅 3D 를 켜면 영물도 3D',[B3?.on(),loads()]);
+ B3?.set(false);ok(B3?.on()===false,'영물 3D 만 따로 끌 수도 있음');B3?.set(true);delete w.__STORYWORLD_PHASE1__;set(null);}
 // ── 3. 그리는 파일이 3D 에 맡기는가 ──
 function paint(three,cast){const draws=[],calls=[],c={window:null,performance:{now:()=>0},document:{getElementById:()=>null},location:{protocol:'http:'},W:800,H:450,TILE:32,zoom:1.4,time:5,modal:null,loading:false,started:true,settings:{},actorHeight:()=>90,project:(x,y)=>({x:400+(x-y)*40,y:200+(x+y)*20}),console,
   Image:class{constructor(){this.naturalWidth=1024;this.naturalHeight=512;}set src(v){setImmediate(()=>this.onload?.());}decode(){return Promise.resolve();}},ctx:{save(){},restore(){},translate(){},scale(){},rotate(){},drawImage(i,x,y){draws.push(y);},scope(o,f){f();}}};c.window=c;c.SpiritBeastPassive={visuals:()=>[cast]};if(three)c.__STORYWORLD_BEAST3D_R2860__={preload:id=>calls.push('load:'+id),begin:()=>calls.push('begin'),body:(k,q)=>{calls.push(['body',q]);return three.ok;},echo:(k,i,q)=>{calls.push(['echo',i,q]);return three.ok;}};

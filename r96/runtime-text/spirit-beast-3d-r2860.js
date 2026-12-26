@@ -11,6 +11,8 @@ const REV='R2860-beast3d-1',KEY='storyworld.r2860.beast3d',LAYER=2,D=Math.PI/180
 const fin=Number.isFinite,clamp=(v,a,b)=>v<a?a:v>b?b:v,wrapA=a=>Math.atan2(Math.sin(a),Math.cos(a)),G=(f,d)=>{try{const v=f();return v===undefined?d:v;}catch(_){return d;}};
 const stats={loads:0,failed:0,built:0,frames:0,shown:0,errors:0,ms:0};let lastError=null;const fail=e=>{stats.errors++;lastError=String(e&&e.stack||e).slice(0,300);};
 let on=G(()=>localStorage.getItem(KEY),null)!=='off';{const m=/[?&]beast3d=([01])\b/.exec(G(()=>location.search,'')||'');if(m)on=m[1]==='1';}
+// 영웅 3D 를 꺼 둔 화면에서는 영물도 예전 그림으로 두고 모델 파일을 받지 않는다
+const use=()=>on&&G(()=>window.__STORYWORLD_HWANDO3D_R1302__.on(),true)!==false;
 const host=()=>{const r=G(()=>window.__STORYWORLD_PHASE1__.controller.state.three,null);return r&&r.scene&&r.T&&r.projection&&r.renderer?r:null;};
 
 // ── 순수한 셈 ──
@@ -30,7 +32,7 @@ const foot=q=>q&&q.size>0&&q.unit>0?{k:q.size/q.unit,h:Math.max(0,+q.lift||0)}:n
 // ── 모델 ──
 const models=Object.create(null);let mods=null;
 function lib(){return mods||=Promise.all([import('./vendor/three/examples/jsm/loaders/GLTFLoader.js'),import('./vendor/three/examples/jsm/utils/SkeletonUtils.js')]);}
-function load(id){let m=models[id];if(!on||!IDS.has(id)||m&&(m.phase!=='old'||m.tries>=3||performance.now()<m.again))return m||null;const r=host();if(!r)return null;m=models[id]={phase:'wait',tries:(m?.tries||0)+1,again:0,id,pool:[],ghosts:[]};stats.loads++;
+function load(id){let m=models[id];if(!use()||!IDS.has(id)||m&&(m.phase!=='old'||m.tries>=3||performance.now()<m.again))return m||null;const r=host();if(!r)return null;m=models[id]={phase:'wait',tries:(m?.tries||0)+1,again:0,id,pool:[],ghosts:[]};stats.loads++;
  (async()=>{const [{GLTFLoader},{clone}]=await lib(),path='assets/r2860/'+id+'.glb',g=await new GLTFLoader().loadAsync(G(()=>urlFor(path),path)||path);if(!g.animations.length)throw Error('R2860 clips '+id);
   m.scene=g.scene;m.clips=g.animations;m.clone=clone;const q=host()||r;for(const A of [build(q.T,m,false),build(q.T,m,true),build(q.T,m,true)]){(A.ghost?m.ghosts:m.pool).push(A);q.scene.add(A.g);A.g.visible=true;}
   /* 부르기 전에 셰이더까지 준비해 나오는 순간 멈칫하지 않게 */try{const c=q.renderer.compileAsync?.(m.pool[0].g,q.camera,q.scene);if(c)await Promise.race([c.catch(()=>{}),new Promise(f=>setTimeout(f,4000))]);}finally{for(const A of [...m.pool,...m.ghosts])if(!A.used)A.g.visible=false;}
@@ -53,7 +55,7 @@ const setPose=(A,L)=>{for(const k in A.act)A.act[k].setEffectiveWeight(0);for(co
 
 // ── 그리는 쪽이 넘겨 준 이번 장면의 몸들 ──
 let list=[],last=[],drawn=false;const live=new Map();
-const ready=id=>on&&models[id]?.phase==='ready'&&!!host();
+const ready=id=>use()&&models[id]?.phase==='ready'&&!!host();
 const begin=()=>{list=[];drawn=true;};
 function body(c,q){if(!c||!ready(c.id)||!foot(q))return false;list.push({c,q,key:c,ghost:c.phase==='travel'});return true;}
 function echo(c,i,q){if(!c||!ready(c.id)||!foot(q))return false;list.push({c,q,key:c.serial+':'+i,ghost:true,echo:true});return true;}
@@ -79,6 +81,6 @@ function stage(r,L){const t0=performance.now(),S=r.scene,seen=new Set(),m=r.came
 // ── 화면에 넘기기 직전에 세운다 ── 새로 그린 것이 없는 장면(멈춘 화면)이면 앞 장면의 것을 그대로 둔다
 const done=new WeakSet();function wrap(){const s=host()?.commands;if(!s||typeof s.render!=='function'||done.has(s))return;const base=s.render,w=function(){try{if(drawn){last=list;list=[];drawn=false;}const r=host();if(r&&(last.length||live.size))stage(r,last);}catch(e){fail(e);}return base.apply(this,arguments);};for(const k of Object.keys(base))w[k]=base[k];s.render=w;done.add(s);}
 setInterval(()=>G(wrap),400);
-window.__STORYWORLD_BEAST3D_R2860__=Object.freeze({revision:REV,on:()=>on,set(v){on=v!==false;G(()=>localStorage.setItem(KEY,on?'on':'off'));return on;},preload:id=>{G(wrap);load(id);},ready,begin,body,echo,
- pure:Object.freeze({face,leap,foot,aside}),inspect:()=>({revision:REV,on,models:Object.fromEntries(Object.entries(models).map(([k,m])=>[k,m.phase])),actors:[...live].map(([k,A])=>({id:A.id,ghost:A.ghost,shown:A.g.visible,x:A.g.position.x,y:A.g.position.z,h:A.g.position.y,k:A.g.scale.x})),...stats,ms:+(stats.ms/Math.max(1,stats.frames)).toFixed(3),lastError})});
+window.__STORYWORLD_BEAST3D_R2860__=Object.freeze({revision:REV,on:use,set(v){on=v!==false;G(()=>localStorage.setItem(KEY,on?'on':'off'));return on;},preload:id=>{G(wrap);load(id);},ready,begin,body,echo,
+ pure:Object.freeze({face,leap,foot,aside}),inspect:()=>({revision:REV,on:use(),models:Object.fromEntries(Object.entries(models).map(([k,m])=>[k,m.phase])),actors:[...live].map(([k,A])=>({id:A.id,ghost:A.ghost,shown:A.g.visible,x:A.g.position.x,y:A.g.position.z,h:A.g.position.y,k:A.g.scale.x})),...stats,ms:+(stats.ms/Math.max(1,stats.frames)).toFixed(3),lastError})});
 })();
