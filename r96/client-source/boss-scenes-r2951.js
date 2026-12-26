@@ -301,7 +301,7 @@ function paint(r){if(!S||!here()){if(X)for(const m of X.meshes)m.visible=false;r
  const line=Math.min(Z(e.x,e.y),Z(p.x,p.y))+.2,n=[0,0];
  for(const s of strands){if(s.wait>0||s.grow<=.004)continue;const f=s.front??(Math.min(Z(s.p[0][0],s.p[0][2]),Z(s.p[3][0],s.p[3][2]))>line?1:0),g=X.s[f].geometry.attributes,i=n[f]++,q=s.p,k=s.o;
   put4(g.iA,i,q[0][0],q[0][1],q[0][2],s.w);put4(g.iB,i,q[1][0]+k[0]*.2,q[1][1]+k[1]*.2,q[1][2]+k[2]*.2,s.row);put4(g.iC,i,q[2][0]+k[0]*.62,q[2][1]+k[1]*.62,q[2][2]+k[2]*.62,s.rep);put4(g.iD,i,q[3][0]+k[0],q[3][1]+k[1],q[3][2]+k[2],s.w1);
-  put4(g.iK,i,s.grow,s.a*s.fade,s.add,s.vib);put4(g.iS,i,s.seed,s.sway,s.flow,s.row===S.D.K.flame?2:s.kind==='foot'?3:s.kind==='beam'||s.kind==='gyre'||s.kind==='rise'||s.kind==='soul'&&s.life<9?1:0);}
+  put4(g.iK,i,s.grow,s.a*s.fade,s.add,s.vib);put4(g.iS,i,s.seed,s.sway,s.flow,s.row===S.D.K.flame?2:s.kind==='foot'?3:s.veil||s.kind==='beam'||s.kind==='gyre'||s.kind==='rise'||s.kind==='soul'&&s.life<9?1:0);}
  sent(X.s[0],SA,n[0]);sent(X.s[1],SA,n[1]);n[0]=n[1]=0;
  const t=clock.game;for(const q of things.sort((a,b)=>Z(a.x,a.y)-Z(b.x,b.y))){if(q.wait>0||q.base&&q.rise<=.01)continue;const f=q.front??(Z(q.x,q.y)>line?1:0),g=X.t[f].geometry.attributes,i=n[f]++,b=q.bob?Math.sin(t*1.7+q.i*1.9)*q.bob:0;
   put4(g.iX,i,q.x,q.h+(q.base?0:b),q.y,q.s);put4(g.iY,i,q.rot,q.flip,q.flat,q.cell);put4(g.iC,i,q.tint[0],q.tint[1],q.tint[2],q.a*q.fade);put4(g.iE,i,q.add,q.base?clamp(q.rise+b):1,q.base?(S.D.water?2:1):0,0);}
