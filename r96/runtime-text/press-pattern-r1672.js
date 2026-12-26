@@ -133,7 +133,7 @@ function place(st,q){const r=st.r,h=hero();q.placed=true;let rows=q.members.filt
  const fit=list=>{const used=others.slice(),out=[];for(let i=0;i<rows.length;i++){const p=list[i],w=settle(r,q,q.x+t.x*p.a+nx*p.b,q.y+t.y*p.a+ny*p.b,roomy(rows[i]),used);if(!w)return null;out.push(w);used.push(w);}return out;};
  let use=s,spots=fit(s);if(!spots&&q.form!=='file'){use=column(rows.length,q.half);spots=fit(use);}if(!spots&&moved>1){use=cluster(rows.length);spots=fit(use);}
  if(!spots){/* 설 자리가 모자라면 뭉친 분대 그대로 */stats.kept++;q.form='near';q.x=rows.reduce((v,e)=>v+e.x,0)/rows.length;q.y=rows.reduce((v,e)=>v+e.y,0)/rows.length;return;}
- rows.forEach((e,i)=>{const m=st.by.get(e),p=use[i],w=spots[i];put(e,w);m.x=m.hx=w.x;m.y=m.hy=w.y;m.b=p.b;m.role=p.role||null;if(p.role==='rear'){e.spawnState='hidden';st.hidden.add(e);}if(h)look(e,h);});
+ rows.forEach((e,i)=>{const m=st.by.get(e),p=use[i],w=spots[i];put(e,w);m.x=m.hx=w.x;m.y=m.hy=w.y;m.b=p.b;m.role=p.role||null;if(p.role==='rear'&&!RULES()?.noBlink?.(e)/* R2680 숨었다 등 뒤에 솟지 않는다: 뒤쪽 셋도 제자리에 서 있다 걸어온다 */){e.spawnState='hidden';st.hidden.add(e);}if(h)look(e,h);});
  stats.placed++;}
 function windOf(st,t){const turn=Number(st.z.opt?.turn)||0,f=(st.wind+(turn>0?Math.floor(t/turn)*90:0))*D;return{x:Math.cos(f),y:Math.sin(f)};}
 function show(e,t,p){if(p)put(e,p);if(e.spawnState==='hidden'){e.spawnState='active';e.graceUntil=t+.9;e.cd=Math.max(.8,Number(e.cd)||0);e.state='idle';e.attack=null;}}
@@ -145,7 +145,7 @@ function reveal(st,q,back){const r=st.r,h=hero(),t=T(),rows=q.members.filter(e=>
    p=settle(r,h,h.x+Math.cos(f)*R,h.y+Math.sin(f)*R,rad,used,(x,y)=>{const d=Math.hypot(x-h.x,y-h.y);return d>=2.8&&d<=5.6&&(turn>75||((x-h.x)*u.x+(y-h.y)*u.y)>.4*d);});if(p)break;}
   show(e,t,p);const m=st.by.get(e);if(m){m.x=e.x;m.y=e.y;m.role=null;}used.push({x:e.x,y:e.y});if(h)look(e,h);
   if(p){stats.rears++;try{const P=window.__STORYWORLD_PIXELFX_R163__;if(P?.has?.('pvfx-void-implosion'))P.play('pvfx-void-implosion',e.x,e.y,{k:.55,tint:{a:[40,10,30],b:[150,90,170]}});}catch(_){}}});}
-function wake(st,q,why){if(q.awake)return;q.awake=true;q.wokeAt=T();stats.woken++;if(why==='hit')stats.hits++;const h=hero();
+function wake(st,q,why){if(q.awake)return;q.awake=true;q.wokeAt=T();q.seen=0;q.lost=0;q.grace=why==='hit'?RULES()?.RULE.grace||0:0;q.far=why==='chain'||why==='gate'||why==='lure';/* 다른 분대나 소리에 불려 멀리서 오는 분대는 한 번 가까이 올 때까지 놓침을 재지 않는다 */stats.woken++;if(why==='hit')stats.hits++;const h=hero();
  for(const e of q.members){const m=st.by.get(e);if(!m||!h)continue;m.th=Math.atan2(e.y-h.y,e.x-h.x);m.d0=hyp(e,h);}
  reveal(st,q,true);if(st.primed&&!q.rally){st.spell=begun({kind:'hold',way:st.primed,met:true,x:q.x,y:q.y,set:new Set(q.members)});st.primed=false;}
  if(st.z.order==='gate'&&!st.calm)for(const o of st.squads)if(!o.awake&&o.placed&&hyp(o,q)<=12)wake(st,o,'gate');}
@@ -198,13 +198,18 @@ function sense(st,dt){const h=hero(),t=T();if(!h)return;const last=st.trail[st.t
 function rouse(st,dt){const h=hero(),t=T();if(!h)return;let lead=null;
  for(const q of st.squads){if(q.rally||!q.placed)continue;let live=0,vis=0,dn=1e9,hit=false,close=null;
   for(const e of q.members){if(!alive(e))continue;live++;const p=q.hp.get(e);if(p!==undefined&&e.hp<p-1e-9)hit=true;/* 조금이라도 깎이면 맞은 것(R1687) */q.hp.set(e,e.hp);if(!shown(e))continue;vis++;const d=hyp(e,h);if(d<dn){dn=d;close=e;}}
-  q.live=live;if(q.awake||!live)continue;if(hit||!vis){wake(st,q,hit?'hit':'left');continue;}
+  q.live=live;if(q.awake&&live&&RULES()?.sight?.()){leave(st,q,dt,h,dn,close,hit);continue;}if(q.awake||!live)continue;if(hit||!vis){wake(st,q,hit?'hit':'left');continue;}
   if(st.calm&&dn>1.5){q.linger=0;continue;}
   if(dn>SIGHT){q.linger=0;continue;}
-  const s={dn,dc:hyp(h,q),along:(h.x-q.x)*q.tx+(h.y-q.y)*q.ty,linger:q.linger+dt};if(!sees(close,h,st.r)){q.linger=0;continue;}q.linger=s.linger;if(wakes(q.form,st.z.order,st.z.opt,s))wake(st,q,'near');}
+  const s={dn,dc:hyp(h,q),along:(h.x-q.x)*q.tx+(h.y-q.y)*q.ty,linger:q.linger+dt};if(!sees(close,h,st.r)){q.linger=0;continue;}q.linger=s.linger;/* R2680 보이면 대형과 상관없이 먼저 나선다(예전에는 반지·올가미가 2.5초를 서서 기다렸다) */if(RULES()?.sight?.()&&q.linger>=RULES().RULE.squad){wake(st,q,'near');continue;}if(wakes(q.form,st.z.order,st.z.opt,s))wake(st,q,'near');}
  // 차례 chain: 깨어 있는 분대가 거의 쓰러지면 가장 가까운 잠든 분대가 이어서 온다
  if(st.z.order==='chain'&&!st.calm&&st.squads.some(q=>q.awake&&!q.rally&&q.placed)&&!st.squads.some(q=>q.awake&&!q.rally&&q.live>1)&&st.squads.some(q=>q.awake&&!q.rally&&q.live<=1&&!q.linked)){for(const q of st.squads)if(!q.awake&&q.placed&&q.live&&hyp(q,h)<=24&&(!lead||hyp(q,h)<hyp(lead,h)))lead=q;for(const q of st.squads)if(q.awake)q.linked=true;if(lead)wake(st,lead,'chain');}
  for(const q of st.squads)if(q.awake&&q.wokeAt>t+2)q.wokeAt=t-30;/* 지역에 다시 들어오면 시간이 0 부터라 되돌아간 값 */}
+/* R2680 놓침: 분대가 통째로 그만 쫓고 제 대형 자리로 걸어 돌아간다. 다시 보이면 다시 나선다 */
+function leave(st,q,dt,h,dn,close,hit){const R=RULES().RULE;q.grace=hit?R.grace:Math.max(0,(q.grace||0)-dt);if(dn<=9)q.far=false;if(q.far||st.spell?.kind==='lure'&&q.members.some(e=>st.spell.set.has(e)))return;
+ q.lost=dn<=R.far&&close&&sees(close,h,st.r)?0:(q.lost||0)+dt;let out=0,n=0;for(const e of q.members)if(shown(e)){const m=st.by.get(e);out+=hyp(e,{x:m.hx??m.x,y:m.hy??m.y});n++;}
+ if(!n||!RULES().pure.quits({grace:q.grace,lost:q.lost},{d:dn,hd:out/n}))return;q.awake=false;q.off=false;q.linked=false;q.linger=0;q.lost=0;q.backAt=T();stats.left=(stats.left||0)+1;
+ for(const e of q.members){const m=st.by.get(e);if(!m)continue;m.x=m.hx??m.x;m.y=m.hy??m.y;m.oAt=undefined;m.o=null;m.trail=null;m.back=null;e.nav=[];}}
 /* guard: 앞선 적이 하나 이하로 남거나, 영웅이 가까이 오거나, 8초가 지나면 자리를 푼다 */
 function posted(st,m,h,t){if(m.role!=='post')return false;const q=m.q;if(q.off)return false;let out=0;for(const e of q.members)if(alive(e)&&st.by.get(e)?.role!=='post')out++;const boss=q.members.find(e=>alive(e)&&st.by.get(e)?.role==='post');
  if(out<=1||!boss||hyp(boss,h)<=3.6||t-q.wokeAt>(q.rally?8:12)||q.members.some(e=>st.by.get(e)?.role==='post'&&e.hp<e.maxHp-1e-6)){q.off=true;return false;}return true;}
@@ -217,7 +222,7 @@ function offsetOf(st,m,e,h,t){if(st.calm&&!m.q.rally)return null;if(m.oAt!==unde
  if(m.th===undefined){m.th=Math.atan2(e.y-h.y,e.x-h.x);m.d0=hyp(e,h);}
  const o=steer(q.form,{woke:t-q.wokeAt,i:m.i,b:m.b,th:m.th,d0:m.d0,spin,tx:q.tx,ty:q.ty,wx:w.x,wy:w.y,hx:h.x,hy:h.y,vx:st.vx,vy:st.vy,past:st.past});
  if(!o||!fin(o.x+o.y))return null;const p={x:h.x+o.x,y:h.y+o.y};if(isBlocked(p.x,p.y,.3,st.r)||!sees(e,p,st.r))return null;return m.o=o;}
-const AI=()=>window.__STORYWORLD_MOB_AI_R2440__;
+const AI=()=>window.__STORYWORLD_MOB_AI_R2440__,RULES=()=>window.__STORYWORLD_MOB_RULES_R2680__;
 let installed=false;
 function install(){if(installed||typeof tick!=='function')return;installed=true;
  if(typeof moveAI3==='function'){const base=moveAI3;moveAI3=function(e,goal,dt,...a){const st=cur;if(!st||!goal||!(e&&e.hp>0))return base.apply(this,arguments);let act=null;
@@ -237,8 +242,10 @@ function plan(st,m,e,goal,dt,h){const q=m.q,t=T(),d=hyp(e,h),sp=spellOn(st,e,t);
   if(!q.placed)return{stay:true};if(m.hx!==undefined&&(e.homeX!==m.hx||e.homeY!==m.hy)&&fin(e.homeX+e.homeY)){m.x=m.hx=e.homeX;m.y=m.hy=e.homeY;}/* 엔진이 제자리를 옮겼으면(벽 겹침 등) 그 자리를 받아들인다 */
   if(m.role==='orbit'&&!q.awake&&!st.calm&&d<=13&&e.speed>0){const f=Math.atan2(m.y-q.y,m.x-q.x)+st.spin*.55,R=Math.hypot(m.x-q.x,m.y-q.y),p={x:q.x+Math.cos(f)*R,y:q.y+Math.sin(f)*R};if(hyp(e,{x:m.x,y:m.y})<.5&&!isBlocked(p.x,p.y,body(e),st.r)){m.x=p.x;m.y=p.y;}if(hyp(e,m)>.12)return{goal:{x:m.x,y:m.y},k:.7};}
   const roam=st.calm&&!q.awake&&st.stance==='stray';if(roam){const p=WAYS()?.stroll(m,e,{...floor(st),t,others:q.members.map(o=>({e:o,m:st.by.get(o)})).filter(o=>o.m)});if(p)posts(st,[e],()=>[[e,p]]);}/* 흩어짐: 둘레를 서성인다 */
-  if((m.role!=='orbit'||q.awake||st.calm)&&hyp(e,m)>.3&&e.speed>0)return{goal:{x:m.x,y:m.y},k:roam?.6:st.calm&&!q.awake&&st.stance==='part'?1.5:1};/* 길을 비킬 때는 영웅이 닿기 전에 비켜서도록 서두른다 */if(roam)return{stay:true};
+  if((m.role!=='orbit'||q.awake||st.calm)&&hyp(e,m)>.3&&e.speed>0){const home=!q.awake&&q.backAt!==undefined&&!st.calm;/* R2680 놓치고 돌아가는 걸음: 엔진이 서성임으로 반만 준 시간을 제 빠르기로 되돌린다. 30초가 지나거나 3초 동안 가까워지지 못하면 선 자리를 제자리로 삼는다 */if(home){if(m.backOf!==q.backAt){m.backOf=q.backAt;m.best=Infinity;m.still=0;}}if(home&&(t-q.backAt>RULES()?.RULE.stuck||RULES()?.pure.stalled(m,hyp(e,m),RULES().frame()))){m.x=m.hx=e.homeX=e.x;m.y=m.hy=e.homeY=e.y;return{stay:true};}return{goal:{x:m.x,y:m.y},k:home&&dt>0?(RULES()?.frame?.()||dt)*RULES().RULE.back/dt:roam?.6:st.calm&&!q.awake&&st.stance==='part'?1.5:1};}/* 길을 비킬 때는 영웅이 닿기 전에 비켜서도록 서두른다 */if(roam)return{stay:true};
   if(d<=14)look(e,st.calm&&!q.awake?{x:2*e.x-h.x,y:2*e.y-h.y}:h);return{stay:true};}
+ /* R2680: 손 닿는 데까지 와서 박자를 기다리는 적은 선 채로 때를 본다. 그동안에도 영웅에게 파고들면 옆 적의 몸 간격과 영웅의 칼에 거푸 되밀려 제자리에서 오락가락했다. 조금 밀려났어도(0.7칸) 제 박자가 오면 그때 들어간다. 기다림의 상한(capOf)은 그대로다 */
+ {const w=waits.get(e);if(w&&t>=w.last&&t-w.last<.4&&t-w.t<capOf(st.z.beat,st.z.opt)&&d<=(Number(e.combatProfile?.attackShape?.range)||1.35)+.7&&AI()?.flow?.()!=null&&!AI().running()&&hyp(goal,h)<.4&&!beatOf(st,m,e,h,t).go){w.last=t;look(e,h);return{stay:true};}}
  const range=Number(e.combatProfile?.attackShape?.range)||1.35;if(d<=range+.7)return null;/* 붙어서 자리 잡는 걸음은 엔진·R425 그대로 */
  const b=beatOf(st,m,e,h,t);let k=b.w;if(q.rally&&st.z.order==='chain'){const g=Math.floor(m.i/6);if(g>lineOf(st,q,t))k=Math.min(k,.3);}
  if(k<0&&AI()?.flow?.()!=null&&(AI().running()||window.__STORYWORLD_DUEL_R1685__?.state?.(e)==='lead')){look(e,h);return{stay:true};}/* 되감기: 달리는 영웅 앞이나 제 차례에 나선 적은 뒷걸음 대신 멎는다(R2440) */
@@ -283,6 +290,7 @@ if(typeof document==='undefined'||document.readyState==='complete')install();els
 function set(v){prefs.on=(v&&typeof v==='object'?v.on:v)!==false;try{localStorage.setItem(KEY,JSON.stringify(prefs));}catch(_){}if(!prefs.on&&cur){try{releaseAll(cur);}catch(e){fail(e);}states.delete(cur.r);cur=null;}return{...prefs};}
 try{window.__STORYWORLD_STORY_TONE_R1671__?.addToggle?.('pressR1672','지역마다 다른 적의 접근 방식',()=>prefs.on,v=>set({on:v}));}catch(e){fail(e);}
 window.__STORYWORLD_PRESS_R1672__=Object.freeze({revision:REV,KEY,set,cast,owns:r=>!!zoneOf(r),ready:()=>!!cur&&cur.r===here()&&!cur.queue.length,pure:Object.freeze({slots,tempo,wakes,steer,formFor,capOf}),
+ /* R2680: 이 적의 분대(분대가 아니면 null) */squadOf:e=>{const st=cur,m=st&&st.r===here()&&st.by.get(e);return m&&m.q!==st.loose?m.q:null;},
  watched:e=>{try{return watched(e);}catch(err){fail(err);return false;}},
  closing:e=>{try{return closing(e);}catch(err){fail(err);return false;}},
  inspect:()=>{const st=cur,z=st?.z;return{revision:REV,on:prefs.on,zone:st?.id||null,form:z?.from||null,beat:z?.beat||null,order:z?.order||null,crowd:st?.crowd||0,gated:!!window.__STORYWORLD_HOSPITAL_MOTION_R53__?.__r1672,

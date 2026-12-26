@@ -22,7 +22,7 @@ class Hero:
     def __init__(s,h):
         s.h=h;s.J=json.load(open(f'{R}raw/{h}.json'));r=np.fromfile(f'{R}raw/{h}.vtx',dtype=DT);s.sc=s.J['scale'];s.V=r['p'][:,:3]*s.sc;s.N=unit(r['n'][:,:3].astype(float));s.UV=r['uv']/65535.;s.JO=r['j'].copy();s.W=r['w'].copy();s.F=np.fromfile(f'{R}raw/{h}.idx','<u2').reshape(-1,3).astype(int);s.names=s.J['joints'];s.raw=r;s.nf0=len(s.F)
         im=lambda k,sz=None:np.asarray(Image.open(f'{R}raw/{h}-{k}.webp').convert('RGB'),np.float32)/255
-        a=im('map');c=f'/tmp/w/tex/final-{h}.npy';c=np.load(c) if os.path.exists(c) else a;s.C=(c if np.abs(c-a).mean()<.02 else a).astype(np.float32).copy();s.O=cv2.resize(im('orm'),(S,S),interpolation=cv2.INTER_CUBIC);s.E=cv2.resize(im('emi'),(S,S),interpolation=cv2.INTER_CUBIC)
+        a=im('map');c=f'/tmp/w/tex/final-{h}.npy';c=np.load(c) if os.path.exists(c) else a;s.C=(c if c.shape==a.shape and np.abs(c-a).mean()<.02 else a).astype(np.float32).copy();s.O=cv2.resize(im('orm'),(S,S),interpolation=cv2.INTER_CUBIC);s.E=cv2.resize(im('emi'),(S,S),interpolation=cv2.INTER_CUBIC)
         s.weld();s.part()
     def weld(s):s.g=np.unique(np.round(s.V/s.sc).astype(int),axis=0,return_inverse=True)[1].reshape(-1)
     def part(s):
