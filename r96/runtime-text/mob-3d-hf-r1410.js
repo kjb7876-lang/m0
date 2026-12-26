@@ -267,7 +267,7 @@ const NEW3D={
  glassWraith2:{glb:'assets/mob3d/r2783-ep1a09-glass-wraith.glb',name:'유리 망령',size:/07-glass-wraith/,eye:12,turn:48},// R2783 입체 · R1971 ep1a09
  circleAngel:{glb:'assets/mob3d/r2783-dist06-summoning-fallen-angel.glb',name:'소환진 타락천사',size:/206-summoning-fallen-angel/,eye:12,turn:28},// R2783 입체 · R1973 dist06
  pillarGargoyle:{glb:'assets/mob3d/r1974-dist05-black-pillar-gargoyle.glb',name:'검은기둥 가고일 수호자',size:/203-black-pillar-gargoyle-b/,eye:12,card:true,twins:{'202-black-pillar-gargoyle-a':'pillarGargoyleBeast'}},// R1974 dist05
- pillarGargoyleBeast:{glb:'assets/mob3d/r2812-dist05-black-pillar-gargoyle-beast.glb',name:'검은기둥 가고일 수호자 2',size:/202-black-pillar-gargoyle-a/,eye:12,turn:45,px:216},// R2812 dist05(같은 이름의 네발 원화)
+ pillarGargoyleBeast:{glb:'assets/mob3d/r2812-dist05-black-pillar-gargoyle-beast.glb',name:'검은기둥 가고일 수호자 2',size:/202-black-pillar-gargoyle-a/,eye:12,turn:45,px:185},// R2812 dist05(같은 이름의 네발 원화)
  stabilizer:{glb:'assets/mob3d/r2784-ep1a08-stabilization-enforcer.glb',name:'안정화 집행체',size:/210-stabilization-enforcer/,eye:12,turn:45},// R2784(R1976 부조 → 입체) ep1a08
  fallenGuard:{glb:'assets/mob3d/r2786-ep1a09b-fallen-guard.glb',name:'쓰러진 수호병',size:/211-fallen-sentinel\//,eye:12,turn:28},// R2786(R1983 부조 → 입체) ep1a09b
  fallenSentinel:{glb:'assets/mob3d/r1968-dist03-fallen-sentinel.glb',name:'중간보스 · 쓰러진 수호병',size:/212-fallen-sentinel-mid/,eye:12,card:true},// R1968 ep1a09b(같은 이름의 일반 몹과 그림이 다름)
@@ -597,11 +597,21 @@ function liftCard(i,r,rows,dead,t){const P=r.projection,ppu=pxPerUnit(r),dt=Math
 function sizeFrom(i,rows,ppu,k,card,frames,frac=visibleFrac){const done=i.hs.length>=6;if(Number.isFinite(i.targetU)&&done&&!i.guess)return false;
  const re=k.size||k.test;let main=rows.filter(c=>re.test(String(c.sourcePath||''))),guess=false;
  if(main.length){if(i.guess){i.hs.length=0;i.guess=false;}}else if(!done&&(!k.size||(i.guess||!i.hs.length)&&frames-(i.born||0)>30)){main=rows;guess=!!k.size;}
- for(const c of main){const own=!!card&&!guess,f=own?1:frac(c),q=own?cardSize(c.points,card):quadH(c);if(f>0&&q>0){i.hs.push(f*q/ppu);i.guess=guess;if(k.size&&!guess)(i.cs??=[]).push(q/ppu);break;}}
+ for(const c of main){const own=!!card&&!guess,f=own?1:frac(c),q=own?cardSize(c.points,card):quadH(c);if(f>0&&q>0){i.hs.push(f*q/ppu);i.guess=guess;if(k.size&&!guess){(i.cs??=[]).push(q/ppu);i.csP=sheetOf(c);}break;}}
  if(i.hs.length){const s=[...i.hs].sort((a,b)=>a-b);i.targetU=s[s.length>>1];i.target=i.targetU*ppu;}
  // R2782: 새 원화를 기다리는 동안(30 장면)은 지금 그려지는 옛 그림의 보이는 키를 빌린다. 비워 두면 몹이 처음 나타날 때 잠깐 아주 작게 보였다. 굳는 값(hs·targetU)은 안 남긴다
  else for(const c of rows){const v=frac(c)*quadH(c)/ppu;if(v>0){i.tmpU=v;i.target=v*ppu;break;}}
  return true;}
+/** R2813: 2D 는 나타난 뒤 0.6초 동안 제 기준 키를 찾아가며 크기가 바뀐다(mob-dir-art-r1377 lock35). 처음 여섯 장면만 재고 굳히면 같은 몹이 만날 때마다 최대 25% 다르게 보였다.
+ *  → 다 잰 뒤에도 같은 시트가 0.5초 넘게 고른 크기로 그려지고 그 값이 4% 넘게 다르면 천천히 따라간다. 숨쉬기·짧은 튐·칸 크기가 다른 시트·공격과 피격 자세에는 움직이지 않는다. */
+const sheetOf=c=>String(c?.sourcePath||'').replace(/:[^]*$/,'');
+function settleSize(i,rows,ppu,k,t){if(!(i.cellU>0)||!i.csP||i.guess||!(ppu>0)||!Number.isFinite(t))return false;
+ const L=i.rs??=[],last=L.length?L[L.length-1][0]:-Infinity;if(t<last){L.length=0;i.goalT=undefined;}
+ if((i.pose==='idle'||i.pose==='walk')&&(t<last||t-last>=.045)){const c=rows.find(c=>(k.size||k.test).test(String(c.sourcePath||''))&&sheetOf(c)===i.csP),q=c?quadH(c)/ppu:0;
+  if(q>0){L.push([t,q]);while(L.length>8&&t-L[0][0]>.7)L.shift();
+   if(L.length>=8&&t-L[0][0]>=.5){const s=L.map(x=>x[1]).sort((a,b)=>a-b),m=s[s.length>>1];if(s[s.length-2]/s[1]<1.04&&(t-i.goalT<1||Math.abs(m/(i.goalU||i.cellU)-1)>.04)){if(!(t-i.goalT<1))i.goalT=t;i.goalU=m;}}}}
+ const dt=Math.max(0,Math.min(.1,t-i.settleT))||0;i.settleT=t;if(!i.goalU||i.goalU===i.cellU)return false;
+ const gap=i.goalU/i.cellU,r=Math.abs(gap-1)<.002?gap:1+(gap-1)*Math.min(1,dt*5);i.cellU=r===gap?i.goalU:i.cellU*r;i.targetU*=r;return true;}
 function measure2D(i,rows){const ppu=hostRenderer?pxPerUnit(hostRenderer):0;if(!(ppu>0)||!sizeFrom(i,rows,ppu,KINDS[i.kind],kinds[i.kind]?.card,stats.frames))return;
  if(i.cs)i.cellU=[...i.cs].sort((a,b)=>a-b)[i.cs.length>>1];}
 function pxPerUnit(r){const p=r.projection;return p.tile*p.zoom*Math.sqrt(1.5);}
@@ -755,7 +765,7 @@ function consume(r,commands){
   if(!i){try{i=create(eid,b.kid);{const e=enemyById(eid);if(e?.r2291&&window.__STORYWORLD_MOB_ROSTER_R2291__?.active(e))tintBody(i,e.r2291.tint);}i.born=stats.frames;i.salt=(Math.random()*12)|0;inst.set(eid,i);}catch(e){fail(e);continue;}}
   try{const e=enemyById(eid),dead=!!(e&&(e.hp<=0))||b.owner.alive===false;if(dead&&i.deadAt==null)i.deadAt=Number.isFinite(Number(e?.deadAt))?Number(e.deadAt):t;if(!dead)i.deadAt=null;
    if(dead&&t-i.deadAt>=(window.__STORYWORLD_BOSS_LIFE_R1484__?.deathHold?.(i,DEATH_HOLD)??DEATH_HOLD)){hide(i);i.seen=t;for(const c of b.rows)drop.add(c);continue;}
-   if(!dead)measure2D(i,b.rows);window.__STORYWORLD_MOB3D_STYLE_R1325__?.sample?.(i,b.rows);
+   if(!dead){measure2D(i,b.rows);settleSize(i,b.rows,pxPerUnit(r),KINDS[i.kind],t);}window.__STORYWORLD_MOB3D_STYLE_R1325__?.sample?.(i,b.rows);
    if(window.__STORYWORLD_MOB_DIM_R1385__?.prep?.('r1410',i,e,dead,stats.frames)===false){hide(i);i.seen=t;continue;}// R1783 무한생존: 크기를 다 잴 때까지는 2D 그림
    if(Number.isFinite(i.targetU))i.target=i.targetU*pxPerUnit(r);else if(Number.isFinite(i.tmpU))i.target=i.tmpU*pxPerUnit(r);
    i.target*=i.grow=window.__STORYWORLD_MOB_DIM_R1385__?.grow?.('r1410',i)??1;
@@ -796,7 +806,7 @@ function inspect(){const list=[...inst.values()];return {revision:REV,on,active:
  shown:list.filter(i=>i.visible).length,instances:list.map(i=>({id:i.id,kind:i.kind,pose:i.pose,visible:i.visible,target:Number.isFinite(i.target)?Math.round(i.target):null,yaw:Number.isFinite(i.yaw)?+i.yaw.toFixed(3):null,cell:Number.isFinite(i.cellU)?+i.cellU.toFixed(4):null,targetU:Number.isFinite(i.targetU)?+i.targetU.toFixed(4):null,scale:+(Number(i.g?.scale?.x)||0).toFixed(4)})),stats:{...stats},lastError,paths:JSON.parse(JSON.stringify(seenPaths))};}
 // 검사용: 표의 종류를 모두 미리 읽는다(실제 플레이에서는 그 몹이 처음 보일 때 읽음).
 function preload(){if(!T){const r=currentHost();if(r)T=r.T;}for(const id of Object.keys(KINDS))load(id);return Object.keys(KINDS).length;}
-window.__STORYWORLD_MOB3D_R1410__=Object.freeze({revision:REV,step:id=>movedOf(inst.get(String(id))),kinds:Object.freeze(Object.fromEntries(Object.entries(KINDS).map(([k,v])=>[k,v.glb]))),names:Object.freeze(Object.fromEntries(Object.entries(KINDS).map(([k,v])=>[k,v.name]))),on:()=>on,set,inspect,measure,preload,eyeMatrix,turn,flipped,wide,artScale,sizeOf:scaleFor,sizeRe:id=>KINDS[id]?.size||null,choosePose,atkYaw,shells,fadeLevel,fadeBody,tintBody,isCard,cardView,cardArt,cardMap,cardSize,sizeFrom,cardLift,seeLevel,warm:id=>{try{if(!T){const r=currentHost();if(r)T=r.T;}if(!KINDS[id]||!KINDS[id].glb)return false;load(id);return true;}catch(_){return false;}},kindOf:id=>memo.get(String(id))||null,strikeTime,
+window.__STORYWORLD_MOB3D_R1410__=Object.freeze({revision:REV,step:id=>movedOf(inst.get(String(id))),kinds:Object.freeze(Object.fromEntries(Object.entries(KINDS).map(([k,v])=>[k,v.glb]))),names:Object.freeze(Object.fromEntries(Object.entries(KINDS).map(([k,v])=>[k,v.name]))),on:()=>on,set,inspect,measure,preload,eyeMatrix,turn,flipped,wide,artScale,sizeOf:scaleFor,sizeRe:id=>KINDS[id]?.size||null,choosePose,atkYaw,shells,fadeLevel,fadeBody,tintBody,isCard,cardView,cardArt,cardMap,cardSize,settleSize,sizeFrom,cardLift,seeLevel,warm:id=>{try{if(!T){const r=currentHost();if(r)T=r.T;}if(!KINDS[id]||!KINDS[id].glb)return false;load(id);return true;}catch(_){return false;}},kindOf:id=>memo.get(String(id))||null,strikeTime,
  /* R1316 등 다른 오버레이가 같은 몹을 겹쳐 그리지 않게: 이 오버레이가 켜져 있고 이름이 표에 있으면 true(이 세 종류는 모두 보스 표시라 false) */
  takes:e=>{try{if(!e||!active())return false;const n=baseName(e.name);return !e.boss&&(BY_NAME.has(n)||BY_NAME.has(n.replace(/\s+우두머리$/,'')));}catch(_){return false;}}});
 })();

@@ -6294,8 +6294,8 @@
     },
     {
       "path": "assets/mob3d/r2812-dist05-black-pillar-gargoyle-beast.glb",
-      "bytes": 368768,
-      "sha256": "41bebc83d30a8ea8a51c3c5532b3e41480c01de3b571eaa4080ad5ae4e3111b0"
+      "bytes": 368928,
+      "sha256": "2a9df0855718b7f158db31305c3c0d0aa5613f64d011be5ab42a9b26247eac6d"
     },
     {
       "path": "assets/mob3d/r2812-patched-rag-golem.glb",
@@ -101179,8 +101179,8 @@
     },
     {
       "path": "mob-3d-hf-r1410.js",
-      "bytes": 123390,
-      "sha256": "ccbbc1978f1416ce208d3110c305966e561afa4fe4fc18a197c43e13fbef844c"
+      "bytes": 124936,
+      "sha256": "343669798e6984e5be06c4d3a400ccdfefa0d7a3e11caff1e3cfd4c4b761c2cf"
     },
     {
       "path": "mob-3d-hq-r1339.js",
@@ -103329,7 +103329,7 @@
     }
   ],
   "fileCount": 20665,
-  "totalBytes": 2923343847,
+  "totalBytes": 2923345553,
   "webHTMLSha256": "3f1f5a7f3e2254a9179db82bda74e5427efb8cf2928087843dc9d1dbe1c17c2b",
   "largest": [
     {
