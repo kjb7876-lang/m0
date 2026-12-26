@@ -19430,19 +19430,13 @@
     "assets/mob3d/r2056-last302-fisher.glb",
     "assets/mob3d/r2057-last302-white-maiden.glb",
     "assets/mob3d/r2058-last303-insomnia-fog-remnant.glb",
-    "assets/mob3d/r2783-dist03-violet-pursuer-angel.glb",
     "assets/mob3d/r2783-dist04-nameless-comrade.glb",
     "assets/mob3d/r2783-dist04-revived-warden-knight.glb",
     "assets/mob3d/r2783-dist05-black-pillar-spellcaster.glb",
     "assets/mob3d/r2783-dist06-summoning-fallen-angel.glb",
-    "assets/mob3d/r2783-ep1a08-corridor-scream.glb",
-    "assets/mob3d/r2783-ep1a08-disinfection-lamp-angel.glb",
     "assets/mob3d/r2783-ep1a09-glass-wraith.glb",
-    "assets/mob3d/r2784-dist05-black-pillar-gargoyle.glb",
     "assets/mob3d/r2784-dist05-summoning-pilgrim-demon.glb",
-    "assets/mob3d/r2784-ep1a08-quarantine-infected-medic.glb",
     "assets/mob3d/r2784-ep1a08-stabilization-enforcer.glb",
-    "assets/mob3d/r2784-ep1a09b-fallen-guard.glb",
     "assets/mob3d/r2784-ep1a10-white-mask-of-pride.glb",
     "assets/r2025/ep1b08-hexagram-subject-modern-r2782.glb",
     "mob-ash-death-r2781.js"
@@ -20520,5 +20514,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "fcb8a72ebc5888c2d2236a263da9253d354004f0a4f12b0a7da38f75149ebdc1"
+  "runtimeManifestSHA256": "8de5cc4c32e3f46e62056e8bbb53225a2ed4fbbb8c19756782e8d03d99884a75"
 }

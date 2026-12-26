@@ -5758,11 +5758,6 @@
       "sha256": "3b7412688cfe400ca38466edcc7c42055c2eb721120578ab0d7a4989f03cd380"
     },
     {
-      "path": "assets/mob3d/r2783-dist03-violet-pursuer-angel.glb",
-      "bytes": 357436,
-      "sha256": "2bae5723d8f113c1496c1fd6556d8382f8e2cd9f08c2255e828b107a866e53cc"
-    },
-    {
       "path": "assets/mob3d/r2783-dist04-nameless-comrade.glb",
       "bytes": 391688,
       "sha256": "50fe4a1608a860f46afa24101a0b16cf635e3082e6043b431bd6dfd553b7db67"
@@ -5783,24 +5778,9 @@
       "sha256": "274385461523b97104d7bcacd0336b65110a18d0f70ff511d0b9c6d07455c858"
     },
     {
-      "path": "assets/mob3d/r2783-ep1a08-corridor-scream.glb",
-      "bytes": 376672,
-      "sha256": "6c75a28aebfb80c5dab1130dfa43885765c3d8f4f857e298d347a2475f0001dd"
-    },
-    {
-      "path": "assets/mob3d/r2783-ep1a08-disinfection-lamp-angel.glb",
-      "bytes": 397252,
-      "sha256": "ddd5c93b0f966216e445f285ab81f0f2843144680ba16087ed5d10873792cbc7"
-    },
-    {
       "path": "assets/mob3d/r2783-ep1a09-glass-wraith.glb",
       "bytes": 314568,
       "sha256": "af13c57834caa20e88a93470949f74099cb3ae512eae86007572ac3a2eb4ecbb"
-    },
-    {
-      "path": "assets/mob3d/r2784-dist05-black-pillar-gargoyle.glb",
-      "bytes": 388872,
-      "sha256": "9136a235573ad5577aa2c7e71fec3bc208d2a0065da64f08d8c11987965ee7e8"
     },
     {
       "path": "assets/mob3d/r2784-dist05-summoning-pilgrim-demon.glb",
@@ -5808,19 +5788,9 @@
       "sha256": "63e4d4c0c861f4b724ddd5647304534167803e26e6c4b05ceaad5ff201cfaafe"
     },
     {
-      "path": "assets/mob3d/r2784-ep1a08-quarantine-infected-medic.glb",
-      "bytes": 295528,
-      "sha256": "4346dd30c695ea6ced1f44fbb09b2c3f1d89414326f2ccc1eeb98d57c7e1f976"
-    },
-    {
       "path": "assets/mob3d/r2784-ep1a08-stabilization-enforcer.glb",
       "bytes": 297288,
       "sha256": "8a4b0ee0aac13537cf76a94f7e3425c98f0ee24e550c4bc47383cb2e7072f41d"
-    },
-    {
-      "path": "assets/mob3d/r2784-ep1a09b-fallen-guard.glb",
-      "bytes": 424912,
-      "sha256": "da79be104b2198076231e5a9f1b54c2a5af4f4397c18895f6d2999932f0a1cba"
     },
     {
       "path": "assets/mob3d/r2784-ep1a10-white-mask-of-pride.glb",
@@ -99049,8 +99019,8 @@
     },
     {
       "path": "mob-3d-hf-r1410.js",
-      "bytes": 115902,
-      "sha256": "a542b913574a3dbeccd46e74d5ac7b70370c0d9a6ffdc44ade681f9de200ed0c"
+      "bytes": 115840,
+      "sha256": "154719f55011d6af3c92588893964155a4b038f0b0e96d53079f15c667a53bcc"
     },
     {
       "path": "mob-3d-hq-r1339.js",
@@ -101178,8 +101148,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 20235,
-  "totalBytes": 2843804053,
+  "fileCount": 20229,
+  "totalBytes": 2841563319,
   "webHTMLSha256": "4f14bcc37401a6809c85847fbe46735153a3d77cffbadb6ac9feab90f4ce5e57",
   "largest": [
     {
