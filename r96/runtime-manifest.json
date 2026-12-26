@@ -48958,6 +48958,11 @@
       "sha256": "063eb4d366b7d54479f164e5bd7a7e839f2a4e3c04b8c5a6616917c235ab829e"
     },
     {
+      "path": "assets/r2982/ego-back.webp",
+      "bytes": 113166,
+      "sha256": "d01b5ed46a7717daec12ba71e35a4a50e8a4534ac81058ce215a17bd5e3b6a0e"
+    },
+    {
       "path": "assets/r299/arch.webp",
       "bytes": 42342,
       "sha256": "21c45295331c035f9c1cf3cf83fd7f9391b08dc030750558b78aebb31996aca2"
@@ -100114,8 +100119,8 @@
     },
     {
       "path": "hero-gate-r1770.js",
-      "bytes": 42195,
-      "sha256": "0682930adbf371f7f52c633de30a42dfd4847ca5411cac366955882dc653c80b"
+      "bytes": 42303,
+      "sha256": "0b5e2801159c6a23796a215cc850f29068f6e3c6b257b3b06bf3edfdc05aaf3b"
     },
     {
       "path": "hero-ground-r821.js",
@@ -102953,8 +102958,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 20590,
-  "totalBytes": 2895450703,
+  "fileCount": 20591,
+  "totalBytes": 2895563977,
   "webHTMLSha256": "3f1f5a7f3e2254a9179db82bda74e5427efb8cf2928087843dc9d1dbe1c17c2b",
   "largest": [
     {

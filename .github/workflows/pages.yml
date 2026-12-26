@@ -2224,6 +2224,7 @@ jobs:
           node r96/qa/r2300/r2300-cpu-check.cjs
           node r96/qa/r2980/r2980-cpu-check.cjs
           node r96/qa/r2981/r2981-cpu-check.cjs
+          node r96/qa/r2982/r2982-cpu-check.cjs
           node r96/qa/r2074/r2074-cpu-check.cjs
           node r96/qa/r2075/r2075-cpu-check.cjs
           node r96/qa/r2076/r2076-cpu-check.cjs
