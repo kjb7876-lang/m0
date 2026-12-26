@@ -40,7 +40,7 @@ const CAST={'b02-boss@ep1b02':{
   ...Object.fromEntries([1,2,3,4].map(i=>[`assets/r104/bosses/mb-ep1b08-p${i}.webp`,GUARD+`p${i}-435.webp`])),...Object.fromEntries(['side','up','down'].map(v=>[`assets/r974/move/mb-ep1b08-${v}.webp`,GUARD+`move-${v}-384.webp`])),
   'assets/rc140/story-cycle-motions/mb-ep1b08.png':GUARD+'trio-724.webp'}},
 'b06b-boss@ep1b06b':{/* R2940: 검은 누더기 망토(R1395) → 산장에서 앓는 어머니를 흔들던 가난한 소년. R2948 제미나이 원화판(사용자 2026-12-26 "추천한 열셋만"): 큰 솜 점퍼와 털 장화, 금이 스민 소매, 공격할 때 황금 손 */
- row:{name:'소년이 된 총지배인 · 맘몬',r2940:1,full:1,anyRef:1,idle:[],block:[],cell:512,foot:488,cx:256,vis:372,sheets:set(BOY,477)},
+ row:{name:'소년이 된 총지배인 · 맘몬',r2940:1,full:1,anyRef:1,idle:[],block:[],cell:512,foot:488,cx:256,vis:328,sheets:set(BOY,477)},
  swap:{
   ...Object.fromEntries(['walk_side6','atk_side6','hit_side3','walk_up4','atk_up6','walk_down4','atk_down6'].map(f=>['assets/r1395/015-mammon-boy-general-manager/'+f+'.webp',BOY+f+'.webp'])),'assets/r1395/015-mammon-boy-general-manager/idle_side4.webp':BOY+'idle4-512.webp',
   ...Object.fromEntries([1,2,3,4].map(i=>[`assets/r104/bosses/b06b-boss-p${i}.webp`,BOY+`p${i}-296.webp`])),'assets/sw0014/b06b-boss-gait.webp':BOY+'gait6-227.webp'}},
@@ -53,7 +53,7 @@ const CAST={'b02-boss@ep1b02':{
  swap:{...six('assets/r1395/042-vacancy-ledger-night-auditor/',NIGHT),...Object.fromEntries([1,2,3,4].map(i=>[`assets/r104/bosses/mb-murder02-p${i}.webp`,NIGHT+`p${i}-305.webp`])),
   'assets/r1029/float/mb-murder02-p4.webp':NIGHT+'float8-212.webp','assets/r1367/mb-murder02-walk8.webp':NIGHT+'walk8-231.webp','assets/rc140/story-cycle-motions/mb-murder02.png':NIGHT+'trio-724.webp'}},
 'mb-murder01@murder01':{/* R2943: 검은 누더기 망토(R1395) → 비 오는 밤 횡단보도의 목격자. R2948 제미나이 원화판(사용자 2026-12-26 "추천한 열셋만"): 젖은 투명 우비와 형광 안전 조끼, 등에 진 쓰레기봉투와 라바콘 더미 */
- row:{name:'파란불 역주행 목격자',r2943:1,full:1,anyRef:1,idle:[],block:[],cell:512,foot:488,cx:256,vis:385,sheets:set(WIT,482)},
+ row:{name:'파란불 역주행 목격자',r2943:1,full:1,anyRef:1,idle:[],block:[],cell:512,foot:488,cx:256,vis:309,sheets:set(WIT,482)},
  swap:{...six('assets/r1395/041-blue-signal-wrong-way-witness/',WIT),...Object.fromEntries([1,2,3,4].map(i=>[`assets/r104/bosses/mb-murder01-p${i}.webp`,WIT+`p${i}-367.webp`])),
   'assets/r1029/float/mb-murder01-p4.webp':WIT+'float8-252.webp','assets/r1367/mb-murder01-walk8.webp':WIT+'walk8-282.webp','assets/rc140/story-cycle-motions/mb-murder01.png':WIT+'trio-724.webp'}},
 'blue-executor@murder03':{/* R2944: 검은 누더기와 나무 상자(R1395) → 옥상의 파란불 집행체. R2948 제미나이 원화판(사용자 2026-12-26 "추천한 열셋만"): 얼굴 없는 검은 우비, 등에 진 보행자 신호등과 횡단보도 표지, 손에 꺾인 신호등 기둥 */
@@ -69,7 +69,7 @@ const T=window.__STORYWORLD_MOB_DIR_ART_R1377_DATA__,MAP=new Map(),stats={swappe
 for(const [key,c] of Object.entries(CAST)){if(T&&T.enemies)T.enemies[key]=c.row;for(const [a,b] of Object.entries(c.swap))MAP.set(a,b);}
 /* R2946 악성 사념체(사용자 2026-12-26 "응 사념체애들특히"): 상투·댕기·저고리 차림을 정본의 요즘 사람으로 다시 그렸다. 칸·발 줄·동작이 옛 시트와 같아 R1462·R1463 의 표는 그대로 두고 그림만 바꿔 건넨다.
    서윤 저녁 원피스 / 서문철 금 간 안경 / 지연 블라우스와 식당 앞치마 / 지수 후드 집업.
-   R2947 제미나이 원화판(사용자 2026-12-26 "추천한 열셋만"): 백태강 검은 도복과 휜 칼 / 백재인 검은 도복과 푸른 안개 / 한시우 흰 도복 / 도겸 셔츠와 큰 붓 / 의목사 의사 가운과 청진기 / 아린 물감 묻은 앞치마와 빈 액자 / 태경 정장과 넥타이. 새 3D 인형에서 뽑은 시트라 2D 와 3D 가 같은 사람이다.
+   R2947 제미나이 원화판(사용자 2026-12-26 "추천한 열셋만"): 백태강 검은 도복과 손목의 끊어진 사슬 / 백재인 검은 도복과 푸른 안개 / 한시우 흰 도복 / 도겸 셔츠와 큰 붓 / 의목사 의사 가운과 청진기 / 아린 물감 묻은 앞치마와 빈 액자 / 태경 정장과 넥타이. 새 3D 인형에서 뽑은 시트라 2D 와 3D 가 같은 사람이다.
    은서(TS-12)의 검은 한복은 요즘 장례의 상복이라 그대로 둔다. 고유 스킬 그림(skill_fx8)도 그대로 */
 const SPIRIT=['r1462/sn08','r1462/sn09','r1462/sn13','r1462/sn14','r1462/sn15','r1462/sn19','r1462/sn20','r1463/ts02','r1463/ts05','r1463/ts07','r1463/ts09'];
 for(const d of SPIRIT)for(const f of['idle_side4','walk_side6','walk_up4','walk_down4','atk_side6','atk_up6','atk_down6','hit_side3','death_side6','skill_cast_side8','body'])MAP.set(`assets/${d}/${f}.webp`,`assets/r2935/${d.slice(6)}/${f}.webp`);

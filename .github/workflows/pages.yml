@@ -1670,6 +1670,7 @@ jobs:
           node r96/qa/r2654/strike-precision-cpu-check.cjs
           node r96/qa/r2655/beat-cpu-check.cjs
           node r96/qa/r2655/act-rhythm-cpu-check.cjs
+          node r96/qa/r3030/weapon-strike-cpu-check.cjs
           # R1921 bosses of parts 6-8: same-named ordinary mobs keep their own look, model files match the tables
           node r96/qa/r1921/r1921-cpu-check.cjs
           node r96/qa/r1921/strike-floor.cjs
@@ -1812,7 +1813,7 @@ jobs:
       - name: R1502 tower boss roster measured one region per idle slice on title/Survival (no 56-room stall a few seconds into Survival or on tower entry; story/loading/tower untouched; same roster) CPU check
         run: node r96/qa/r1502/r1502-cpu-check.cjs
       - name: R1507 Survival 666 mobs per region (waves flow without rest inside a region, higher alive cap, nest guards are wandering mid-bosses) CPU check
-        run: node r96/qa/r1507/r1507-cpu-check.cjs
+        run: node r96/qa/r1507/r1507-cpu-check.cjs && node r96/qa/r2990/r2990-cpu-check.cjs
       - name: R1575 무한생존 31번째 장에서 적이 안 나와 멈추던 것(CPU)
         run: node r96/qa/r1575/r1575-cpu-check.cjs && node r96/qa/r1732/r1732-cpu-check.cjs && node r96/qa/r1733/r1733-cpu-check.cjs
       - name: R1520 normal mob HP curve eased (early x1.5 to late x0.7; Story damage divisor, Survival swarm HP) CPU check
