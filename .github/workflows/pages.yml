@@ -1422,6 +1422,8 @@ jobs:
           node r96/qa/r2130/r2130-action-check.cjs
           node r96/qa/r2130/dance-warp-check.cjs
           python3 r96/qa/r2130/ink-sheet-check.py
+          node r96/qa/r2460/r2460-cpu-check.cjs
+          node r96/qa/r2461/r2461-play-check.cjs
           node r96/qa/r1739/r1739-cpu-check.cjs
           node r96/qa/r2160/r2160-cpu-check.cjs
       - name: Check R1640 boss gimmicks, entry cut-in, phase staging and signature call-outs
@@ -1448,7 +1450,7 @@ jobs:
       - name: Check R1674 route devices, arrow and three effects
         run: node r96/qa/r1674/r1674-cpu-check.cjs && python3 r96/qa/r1674/r1674-art-check.py
       - name: Check R1674 route devices in the built game (real engine in Node)
-        run: node r96/qa/r1674/r1674-play-check.cjs && node r96/qa/r2360/r2360-pose-check.cjs && node r96/qa/r2360/r2360-cpu-check.cjs && node r96/qa/r2360/r2360-r663off-check.cjs
+        run: node r96/qa/r1674/r1674-play-check.cjs && node r96/qa/r2360/r2360-pose-check.cjs && node r96/qa/r2360/r2360-cpu-check.cjs && node r96/qa/r2360/r2360-r663off-check.cjs && node r96/qa/r2360/r2360-pose3d-check.cjs --all
       - name: Check R1676 stacked effects never bury a living body
         run: node r96/qa/r1676/r1676-cpu-check.cjs && node r96/qa/r1695/r1695-cpu-check.cjs && node r96/qa/r1690/r1690-cpu-check.cjs && node r96/qa/r1693/r1693-cpu-check.cjs && node r96/qa/r1694/r1694-cpu-check.cjs && node r96/qa/r2079/r2079-cpu-check.cjs && node r96/qa/r1691/r1691-cpu-check.cjs && node r96/qa/r2400/r2400-cpu-check.cjs && python3 -W ignore r96/qa/r2400/sheet-check.py && node r96/qa/r2400/r2401-cpu-check.cjs && python3 -W ignore r96/qa/r2400/r2401-sheet-check.py && node r96/qa/r2400/r2402-cpu-check.cjs && python3 -W ignore r96/qa/r2400/r2402-sheet-check.py && node r96/qa/r2400/r2403-cpu-check.cjs && node r96/qa/r2400/r2404-cpu-check.cjs && node r96/qa/r2400/r2405-cpu-check.cjs && node r96/qa/r2400/r2406-cpu-check.cjs && python3 r96/qa/r2400/r2406-sheet-check.py && python3 -W ignore r96/qa/r2400/r2407-sheet-check.py && node r96/qa/r2400/r2408-cpu-check.cjs && python3 r96/qa/r2400/r2408-sheet-check.py && node r96/qa/r2400/r2409-cpu-check.cjs && node r96/qa/r2400/r2410-cpu-check.cjs && node r96/qa/r2400/r2411-cpu-check.cjs && node r96/qa/r2400/r2412-cpu-check.cjs && python3 r96/qa/r2400/r2412-sheet-check.py && python3 r96/qa/r2400/r2410-sheet-check.py && python3 r96/qa/r2400/r2409-sheet-check.py && python3 -W ignore r96/qa/r2400/r2403-sheet-check.py
       - name: Check R1677 dream episode groups, feel and device table
@@ -1635,6 +1637,9 @@ jobs:
           node r96/qa/r1838/boss-size-cpu-check.cjs
           node r96/qa/r1840/big-act-cpu-check.cjs
           node r96/qa/r1841/common-act-cpu-check.cjs
+          node r96/qa/r1839/reach-cpu-check.cjs
+          node r96/qa/r1843/own-act-cpu-check.cjs
+          node r96/qa/r1849/see-through-cpu-check.cjs
           # R1921 bosses of parts 6-8: same-named ordinary mobs keep their own look, model files match the tables
           node r96/qa/r1921/r1921-cpu-check.cjs
           node r96/qa/r1921/strike-floor.cjs
