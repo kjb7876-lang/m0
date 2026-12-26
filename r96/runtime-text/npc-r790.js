@@ -15,7 +15,7 @@
 //    보스(고블린 추장)를 쓰러뜨리면 쓰러진 자리(기억 제단 곁)에 패배한 두목이 서고, 장미 인장을 받아야 뒷이야기(제단의 서사·출구 문의 기억 = 정본 32장 뒷부분)가 시작된다. 그림은 이미 있는 보스 그림 그대로.
 //    헤드리스 실측: 출구 단계에서는 길잡이(R101 wardStep)가 출구 문보다 먼저 제단(room.objective)에서 뒷이야기를 읽는다 → 출구 문만 막으면 인장 없이 서사가 먼저 나온다. 그래서 제단과 출구 문을 함께 건다.
 //  · R792 셋째 묶음 = Dots 정식 시트. 앳된 남자는 CX-0072NP idle6(숨쉬기)·offer6(영웅이 다가오면 사발을 내밀고 멈춤)·흉상으로 바꾼다(ElevenLabs 대체 한 장은 더 쓰지 않음).
-//    병원 1막 두 사람(CX-0073SN): ep1a10 의료진 '도움을 청한다' · ep1a11 의목사(침대 곁 의자) '이야기를 듣는다'. 둘 다 보스를 쓰러뜨린 뒤 제단 곁, 뒷이야기 앞. 처치 막기 없음.
+//    병원 1막 두 사람(CX-0073SN): ep1a10 의료진 '도움을 청한다' · ep1a11 미카엘라(침대 곁 의자, R2930 전에는 남자 의목사) '이야기를 듣는다'. 둘 다 보스를 쓰러뜨린 뒤 제단 곁, 뒷이야기 앞. 처치 막기 없음.
 //  · R793 = 서윤(ep1b05). 보스 문 옆에 서 있고 '허락을 구한다' 를 골라야 보스 문의 기억이 시작된다(처치 막기 없음). 한이경(murder04)은 온 그림이 정본과 달라(남자로 그려짐) 넣지 않았다.
 //  · R794 = 한이경(murder04). 여자판 그림(CX-0073SN 04 r2)이 와서 보스 문 옆에 세운다. '사실을 밝히자고 전한다' 를 골라야 보스 문의 기억이 시작된다.
 //  · R796 = 주고받는 한두 마디(사용자 2026-11-12 "서사대화할때 한두마디정도 주고받을 수 있는 2-3개 선택지 … 답변 잘못고르면 npc가 질책하면서 몹이 몇마리소환되고 다시 대화를 해야하는, 서사를 바꾸지는 말고").
@@ -49,11 +49,13 @@ const DEFS=Object.freeze({last303:Object.freeze({talk:Object.freeze({ask:'드십
  name:'의료진',label:'의료진 · 도움 청하기',sub:'병원 복도 · 의료진',
  body:'차트를 든 의료진이 복도에 서 있다.',lore:'선택받은 수호자라는 이름을 내려놓자 치료가 필요한 내가 남았다.',
  take:'도움을 청한다',wait:'아직',done:'의료진에게 도움을 청했습니다.',toDoor:'기억의 제단에서 뒷이야기를 확인하세요.',first:'의료진에게 먼저 도움을 청하세요.',hud:'복도의 의료진 · 도움 청하기',seal:null,boss:null}),
- ep1a11:Object.freeze({talk:Object.freeze({ask:'루시퍼는 사라진 것이 아니라 잠시 물러났을 뿐입니다.',wrong:Object.freeze([Object.freeze({at:1,t:'내가 그를 영원히 없앴다',scold:'갈망과 오만, 수치심은 다시 찾아올 수 있습니다.'}),Object.freeze({at:2,t:'이제 혼자서도 충분하다',scold:'혼자가 되지 않는 쪽을 고르는 것이 싸움입니다.'})])}),kind:'physician',flag:'heardWorlds',phase:'exit',
- sprite:Object.freeze({path:'assets/r790/npc/physician-idle6.webp',w:384,h:384,px:192,py:352,vis:227,scale:.85,frames:6,fps:4}),bust:'assets/r790/npc/physician-bust.webp',bustPos:'50% 30%',bustFit:'cover',labelBelow:true,
- name:'의목사',label:'의목사 · 세 세계 이야기',sub:'침대 곁 · 의사이면서 목사',
- body:'검은 성직복 위에 흰 가운을 걸친 남자가 침대 곁 의자에 앉아 있다. 청진기와 오래된 은제 J인장이 함께 걸려 있다.',lore:'현세와 몽세, 내세 — 사람이 살아가는 현실, 정신과 무의식이 펼쳐지는 곳, 선과 악의 본질이 존재하는 세계.',
- take:'이야기를 듣는다',wait:'아직',done:'의목사에게서 현세와 몽세, 내세에 관해 배웠습니다.',toDoor:'기억의 제단에서 뒷이야기를 확인하세요.',first:'의목사의 이야기를 먼저 들으세요.',hud:'침대 곁 의목사 · 이야기 듣기',seal:null,boss:null}),
+ // R2930(사용자 2026-12-26 "교만루시퍼 잡고 나오는데 npc가 미카엘라가 아니라 남자의목사가나오는문제"): 정본 "침대 곁을 보니 미카엘라가 앉아 있었다. 검은 성직복 위로 흰 가운 … 십자가와 오래된 은제 인장".
+ //  그림 = Dots 앉은 의목사 시트의 몸 + Dots 미카엘라 흉상(CX-0174MN)의 머리(scripts/r2930-michaela-seated.py). 세이브 낱말 heardWorlds 그대로(옛 세이브가 이어진다).
+ ep1a11:Object.freeze({talk:Object.freeze({ask:'루시퍼는 사라진 것이 아니라 잠시 물러났을 뿐입니다.',wrong:Object.freeze([Object.freeze({at:1,t:'내가 그를 영원히 없앴다',scold:'갈망과 오만, 수치심은 다시 찾아올 수 있습니다.'}),Object.freeze({at:2,t:'이제 혼자서도 충분하다',scold:'혼자가 되지 않는 쪽을 고르는 것이 싸움입니다.'})])}),kind:'michaela',flag:'heardWorlds',phase:'exit',
+ sprite:Object.freeze({path:'assets/r2930/npc/michaela-seat6.webp',w:384,h:384,px:192,py:352,vis:233,scale:.872,frames:6,fps:4}),bust:'assets/r2930/npc/michaela-bust.webp',bustPos:'50% 22%',bustFit:'cover',labelBelow:true,
+ name:'미카엘라',label:'미카엘라 · 세 세계 이야기',sub:'침대 곁 · 의사이면서 목사',
+ body:'침대 곁에 미카엘라가 앉아 있다. 검은 성직복 위로 흰 가운을 입었고, 청진기 옆에는 십자가와 오래된 은제 인장이 보인다.',lore:'현세와 몽세, 내세 — 사람이 살아가는 현실, 정신과 무의식이 펼쳐지는 곳, 선과 악의 본질이 존재하는 세계.',
+ take:'이야기를 듣는다',wait:'아직',done:'미카엘라에게서 현세와 몽세, 내세에 관해 배웠습니다.',toDoor:'기억의 제단에서 뒷이야기를 확인하세요.',first:'미카엘라의 이야기를 먼저 들으세요.',hud:'침대 곁 미카엘라 · 이야기 듣기',seal:null,boss:null}),
  // R793 붉은 하이힐. 정본 17장 "서윤의 미소는 완벽했다. 그러나 아무도 보지 않을 때면 표정이 텅 비었다. 나는 그녀의 허락을 받고 몽세에 들어갔다."
  ep1b05:Object.freeze({talk:Object.freeze({ask:'제 몽세에 들어오시겠다고요?',wrong:Object.freeze([Object.freeze({at:0,t:'허락은 필요 없다. 그냥 들어간다',scold:'묻지 않고 들어온 사람은 이미 많았어요.'}),Object.freeze({at:2,t:'웃고 있으니 괜찮은 줄 알았다',scold:'아무도 보지 않을 때의 얼굴은 못 보셨군요.'})])}),kind:'seoyun',flag:'permission',phase:'door',sideFirst:-1/* 문 오른쪽은 앞 벽에 가린다(헤드리스 장면) → 왼쪽부터 */,
  sprite:Object.freeze({path:'assets/r790/npc/seoyun-idle6.webp',w:384,h:384,px:192,py:352,vis:284,scale:1.04,frames:6,fps:5}),bust:'assets/r790/npc/seoyun-bust.webp',bustPos:'50% 30%',bustFit:'cover',
@@ -83,8 +85,12 @@ const gateDoor=r=>{const d=defOf(r),id=d?.phase==='exit'?'door-2':r?.exploration
 const npc=(r=here())=>r?.props?.find(p=>p&&p.r790NPC)||null;
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 // 순수: 한 점(제단) 둘레 1.9칸에서 빈 자리. 오른쪽 아래부터 돌며 찾는다.
-function around(c,isBlocked,avoid=[]){if(!c||!Number.isFinite(c.x+c.y))return null;for(const rad of [1.9,2.2,1.6])for(let i=0;i<12;i++){const a=.35+i*Math.PI/6,q={x:c.x+Math.cos(a)*rad,y:c.y+Math.sin(a)*rad};
-  if(isBlocked(q.x,q.y,.34))continue;if(avoid.some(v=>Math.hypot(v.x-q.x,v.y-q.y)<1.5))continue;return q;}return null;}
+//  R2930: 앞(화면 아래 = x+·y+)에 기둥·벽이 있으면 몸이 가린다. 기둥은 화면에서 4.5칸 높이라(ep1a11 실측) 몸 너비(±.55칸)로 4.5칸 앞까지 본다.
+//   제단 바로 뒤(화면 위)는 지명 글자(C · 기억의 전투)와 얼굴이 겹친다 → 둘 다 괜찮은 첫 자리, 없으면 가장 나은 자리.
+const FRONT=4.5;function openFront(q,isBlocked){for(let d=.4;d<FRONT;d+=.2)for(const s of [0,-.55,.55])if(isBlocked(q.x+d+s,q.y+d-s,.27))return d;return FRONT;}
+const underLabel=(c,q)=>c.x+c.y-q.x-q.y>.5&&Math.abs((q.x-c.x)-(q.y-c.y))<2.1;
+function around(c,isBlocked,avoid=[]){if(!c||!Number.isFinite(c.x+c.y))return null;let best=null,top=-99;for(const rad of [1.9,2.2,1.6])for(let i=0;i<12;i++){const a=.35+i*Math.PI/6,q={x:c.x+Math.cos(a)*rad,y:c.y+Math.sin(a)*rad};
+  if(isBlocked(q.x,q.y,.34))continue;if(avoid.some(v=>Math.hypot(v.x-q.x,v.y-q.y)<1.5))continue;const f=openFront(q,isBlocked)-(underLabel(c,q)?1.5:0);if(f>=FRONT)return q;if(f>top){best=q;top=f;}}return best;}
 // 순수: 문에서 영웅이 다가오는 쪽으로 2.3칸, 옆으로 1.9칸(통로 가운데 줄은 비움). 막혔으면 가까운 빈 자리, 끝내 없으면 null.
 //  inward=false 보스 문(영웅은 보스 구역 바깥에서 옴) · true 출구 문(영웅은 보스 구역 안에서 옴).
 function spot(door,bounds,isBlocked,avoid=[],inward=false,sideSign=1){if(!door||!Number.isFinite(door.x+door.y))return null;const b=Array.isArray(bounds)&&bounds.length===4?bounds:[door.x-1,door.y-1,door.x+1,door.y-1],cx=(b[0]+b[2])/2,cy=(b[1]+b[3])/2;
