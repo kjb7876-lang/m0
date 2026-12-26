@@ -5868,6 +5868,36 @@
       "sha256": "273177bdf18b5db46e1edbc981770061a82e8b3b2306828c5599108e61f4c9d2"
     },
     {
+      "path": "assets/mob3d/r2787-ep1b06-all-backs-coin.glb",
+      "bytes": 196544,
+      "sha256": "ec757f1ba94c414b876774430a2ef817feb1124d5e07d60b96e64bee6cc0c03c"
+    },
+    {
+      "path": "assets/mob3d/r2787-ep1b08-electrode-warden-knight.glb",
+      "bytes": 495340,
+      "sha256": "e19a2be95b360c4295d62ef2856eb6aade08739a31bb0ba8de162d39d9eb6289"
+    },
+    {
+      "path": "assets/mob3d/r2787-ep1b09-clockwork-scavenger.glb",
+      "bytes": 580120,
+      "sha256": "b3c1729fbcc406fc910927814ffc0f369a48eed9e6706845d9186e36c25e0dd6"
+    },
+    {
+      "path": "assets/mob3d/r2787-ep1b09-snowfield-lurking-walker.glb",
+      "bytes": 492844,
+      "sha256": "73fa368a1327b39a2c61c70d9e6b94ad27c95d61a609eaee1e4e9905aa8a76bc"
+    },
+    {
+      "path": "assets/mob3d/r2787-ep1b09-walking-small-robot.glb",
+      "bytes": 255084,
+      "sha256": "76e857f743ecd1f6027ed265e3652cc73251afe60f065b93aa7657c3bb6d33d4"
+    },
+    {
+      "path": "assets/mob3d/r2787-u206-memory-migration-linker.glb",
+      "bytes": 312912,
+      "sha256": "89d2c35dfd87bbac6db74123e403fff7e6a8b95f4879c50aeafae2aca333d0f1"
+    },
+    {
       "path": "assets/murder/hotel_clerk.png",
       "bytes": 379123,
       "sha256": "e2d0f504bef1ddddbd61e9dcaf1c5b9705fd41eb2dd393e0ed23e61d096532fb"
@@ -99089,8 +99119,8 @@
     },
     {
       "path": "mob-3d-hf-r1410.js",
-      "bytes": 115991,
-      "sha256": "a4eab8654de9e841335b4a288ac9b43717b67d1d99451fd40498ea81ada599df"
+      "bytes": 116070,
+      "sha256": "32ab9d9bdc9c45c300ae1e125ee3950a540f34d14288e5ef77f2d8954df3f3de"
     },
     {
       "path": "mob-3d-hq-r1339.js",
@@ -101218,8 +101248,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 20243,
-  "totalBytes": 2847817254,
+  "fileCount": 20249,
+  "totalBytes": 2850150177,
   "webHTMLSha256": "4f14bcc37401a6809c85847fbe46735153a3d77cffbadb6ac9feab90f4ce5e57",
   "largest": [
     {
