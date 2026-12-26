@@ -170,7 +170,7 @@ const GO={
    push({k:'puddle',x:TGT.x,y:TGT.y,t0:t+1.4,life:4,R:2.4,pal:P.water});zone(null,TGT.x,TGT.y,2.4,t+1.4,4,D,'wet');},
  wisp(e,t,D){const n=7,tg=TGT;/* 이 시전의 목표를 붙잡아 둔다(다른 보스 시전이 TGT 를 바꿔도) — Codex 리뷰 */for(let i=0;i<n;i++){const d=t+.5+i*.32;const wf=push({k:'wisp',e,i,n,t0:t,launch:d,life:d-t+1.4,pal:P.wisp,seed:rnd()*6});/* 사몽 감속이 launch 를 밀어도 찾을 수 있게 그림을 직접 붙잡는다 — Codex 리뷰 */
    later(d,()=>{const x=tg.x,y=tg.y;const f=fx.includes(wf)?wf:null;if(f){f.tx=x;f.ty=y;}const h2=hz(e,x,y,.85,.7,1,D*.3,{kind:'wisp'});push({k:'mark',x,y,t0:T(),warn:.7,R:.85,pal:P.blood,h:h2});});}},
- nuke(e,t,D){const x=TGT.x,y=TGT.y,w=2.6;const f=push({k:'nuke',x,y,t0:t,warn:w,R:4,pal:P.blood,seed:rnd()*6});
+ nuke(e,t,D){const x=TGT.x,y=TGT.y,w=2.6;const f=push({k:'nuke',x,y,t0:t,warn:w,life:w+2.4/* 버섯구름이 다 피어오를 때까지(그림만) */,R:4,pal:P.blood,seed:rnd()*6});
    later(t,()=>{f.h=hz(e,x,y,4,w,w+.35,D*1.6,{kind:'nuke'});rf.h=hz(e,x,y,3.4,w+.4,w+7.4,D*.12,{kind:'radiation'});});
    const rf=push({k:'rad',x,y,t0:t+w+.3,life:7,R:3.4,pal:P.rad,seed:rnd()*6});zone(null,x,y,3.4,t+w+.3,7,D,'rad');},
  /* R1468 새 재해 — 그림은 R106 칠한 조각 합성(임시), 정식 프레임 시트는 Dots SW-R1468 요청 */
@@ -347,7 +347,7 @@ function tDraw(S0,name,F,x,y,w,hh,o){if(VB){const m0=S0.meta&&S0.meta[name];if(m
 const PREP={filth:[['gush','sludge'],['swirl','stench']],plague:[['cloud','pus']],confuse:[['swirl','daze'],['nova','daze']],mirage:[['hit','clotred']],dread:[['hit','clotred']],
  timeslip:[['dome','brassy']],overload:[['zap','arcred']],brand:[['hit','clotred']],volcano:[['rift','magma'],['blast','magma']],meteor:[['blast','magma'],['rift','magma']]};
 const SIGW={blood:['glow','rune'],ink:['rune','glow']};
-function prep(k){try{for(const p of PREP[k]||[])wantPaint(p[0],p[1]);const W=WARM[k],S0=SPR(),tint=!!PREP[k];for(const pn in SIGW)for(const nm of SIGW[pn])wantTint(nm,pn);
+function prep(k){try{window.__STORYWORLD_DISASTER_ART_R2403__?.warm(k);for(const p of PREP[k]||[])wantPaint(p[0],p[1]);const W=WARM[k],S0=SPR(),tint=!!PREP[k];for(const pn in SIGW)for(const nm of SIGW[pn])wantTint(nm,pn);
   if(W)for(const pn in W)if(P[pn]){if(tint)for(const nm of W[pn])wantTint(nm,pn);if(S0&&typeof S0.warm==='function')S0.warm(P[pn],W[pn]);}stats.preps=(stats.preps||0)+1;}catch(err){fail(err);}}
 /* 보스가 재해를 쓸 수 있게 된 순간(첫 재해 5초 전): 첫 재해의 그림을 굽고, 나머지 재해의 시트 파일은 불러만 둔다 */
 function preload(e){try{prep(kindOf(e));const ks=[...themedOf(e),secondOf(e),SECOND_ALT[kindOf(e)]];for(const k of ks)for(const p of PREP[k]||[])sheetImg(PAINT[p[0]].path);}catch(err){fail(err);}}
@@ -634,7 +634,7 @@ function drawAll(){const S0=SPR();if(!S0||typeof project!=='function')return;try
  for(const f of fx){const el=t-f.t0;if(el<0)continue;const q=project(f.x??f.e?.x??0,f.y??f.e?.y??0);
   const Rv=f.h&&Number.isFinite(f.h.radius)&&f.h.radius>0?f.h.radius:f.R;/* R205 광폭화가 위험지대 반지름을 키우면 그림도 따라간다(Codex 리뷰) */
   const sc=(fn)=>{if(typeof ctx.scope==='function')ctx.scope({id:'r330:hazard:'+f.k+':'+f.t0,kind:'effect',x:f.x??0,y:f.y??0},fn);else fn();};
-  sc(()=>{switch(f.k){
+  sc(()=>{if(window.__STORYWORLD_DISASTER_ART_R2403__?.draw(f,el,q,Rv*px(f.x??0,f.y??0),t,h,{see:mirSee}))return;/* R2403: 시트가 준비된 재해는 새 그림(false 면 아래 예전 그림) */switch(f.k){
   case'sigil':{const e=f.e,g=project(e.x,e.y),v=Math.min(1,el/SIGIL),out=el>SIGIL?Math.max(0,1-(el-SIGIL)/.35):1,R=h*(.38+.26*(1-(1-v)**3))*f.sc,y=g.y-h*1.75*f.sc;
    /* R1476d: 어두운 바탕 위에 검붉은 육망성을 덧칠(source-over) — 밝은 바닥 위에서 분홍·흰빛으로 뜨지 않게. 빛 더하기는 작은 번쩍임만 */
    SX.draw('glow',P.ink,g.x,y,R*1.7,R*1.7,{alpha:.7*out,blend:'source-over',overHero:true});SX.draw('rune',P.ink,g.x,y,R*2.14,R*2.14,{angle:t*1.3,alpha:out,blend:'source-over',overHero:true});

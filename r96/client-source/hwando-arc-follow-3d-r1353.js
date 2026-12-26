@@ -89,9 +89,13 @@ function sweep(r,id,q,now,busy,P2){if(q.skin&&!r.camera.layers.test(q.skin.layer
  const b=typeof project==='function'&&typeof player==='object'&&player?project(player.x,player.y):null;if(!b||!fin(b.x))return;const fresh=!s;if(fresh){s={id,t0:p.now,end:null,hot:now,size:1,pts:[]};spans.push(s);if(spans.length>MAX_SWINGS)spans.shift();stats.arcs=(stats.arcs|0)+1;}
  const w=p.d.angleTo(d),n=Math.sin(w);for(let k=fresh?0:1;k<=ARC.sub;k++){const f=k/ARC.sub,a=n<1e-3?1-f:Math.sin((1-f)*w)/n,c=n<1e-3?f:Math.sin(f*w)/n,at=P2(p.g.clone().lerp(g,f).add(root).sub(p.root.clone().lerp(root,f)).addScaledVector(p.d,a*(p.l+(l-p.l)*f)).addScaledVector(d,c*(p.l+(l-p.l)*f)));if(at.every(fin))s.pts.push([at[0]-b.x,at[1]-b.y]);}
  s.hot=now;const o=P2(root.clone()),e=P2(root.clone().add(new V(0,size,0)));s.size=Math.abs(e[1]-o[1])/Math.cos(Math.PI/6)||1;}
+// R2572 화면 크기는 .3초에 한 번(창 크기가 바뀌면 바로) 잰다: 글자가 바뀐 바로 뒤에 clientWidth 를 읽으면 브라우저가 배치를 억지로 다시 셈해, 장면마다(그리는 층마다) 읽던 동안 한 장면에 4ms 쯤 들었다
+const VIEW={el:null,w:0,h:0,at:-Infinity};
+function viewSize(el){const t=typeof performance==='object'?performance.now():Date.now();if(el!==VIEW.el||!(t-VIEW.at<300)||!(VIEW.w>0&&VIEW.h>0)){VIEW.el=el;VIEW.at=t;VIEW.w=el?.clientWidth||el?.width;VIEW.h=el?.clientHeight||el?.height;}return[VIEW.w,VIEW.h];}
+try{window.addEventListener?.('resize',()=>{VIEW.at=-Infinity;});}catch(_){}
 function record(){if(!on)return;const r=host(),id=shownHero(),api=comboApi();if(!r?.scene||!r.camera||!id||!api?.on?.())return;T=r.T||T;if(!T)return;
  const last=api.inspect?.().last?.[id],busy=!!last&&last.w>0&&!!last.move&&fin(last.t),q=rig(r,id);if(!q)return;
- const el=r.renderer?.domElement,cw=el?.clientWidth||el?.width,ch=el?.clientHeight||el?.height;if(!(cw>0&&ch>0))return;
+ const [cw,ch]=viewSize(r.renderer?.domElement);if(!(cw>0&&ch>0))return;
  const P2=v=>{const p=v.project(r.camera);return [(p.x+1)/2*cw,(1-p.y)/2*ch];};sweep(r,id,q,typeof time==='number'?time:0,busy,P2);if(!busy)return;const f0=P2(q.m.getWorldPosition(new T.Vector3())),tp=P2(q.tip.getWorldPosition(new T.Vector3()));
  if(![...f0,...tp].every(fin))return;const now=typeof time==='number'?time:0;
  let s=swings[swings.length-1];

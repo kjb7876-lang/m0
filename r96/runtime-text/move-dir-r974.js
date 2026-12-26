@@ -58,7 +58,7 @@ function track(e,s){const t=T();
  }
  const dt=s.lastT<0?0:Math.max(0,Math.min(.1,t-s.lastT));if(s.lastT>=0&&dt<=0)return;s.lastT=t;
  if(Number.isFinite(s.wx)&&dt>0){const d=Math.hypot(e.x-s.wx,e.y-s.wy),sp=d/dt,jump=d>.9;
-  if(!jump){if(sp>.18)s.stride=(s.stride+d/1.6)%1;let sx,sy;try{const a=project(s.wx,s.wy),b=project(e.x,e.y);sx=(b.x-a.x)/dt;sy=(b.y-a.y)/dt;}catch(_){sx=((e.x-s.wx)-(e.y-s.wy))/dt;sy=((e.x-s.wx)+(e.y-s.wy))/dt;}
+  if(!jump){if(sp>.18)s.stride=(s.stride+Math.max(d/1.6,dt/1.2))%1;/* R2380: 느린 거미도 네 발 그림이 1.2초에 한 바퀴는 돈다 */let sx,sy;try{const a=project(s.wx,s.wy),b=project(e.x,e.y);sx=(b.x-a.x)/dt;sy=(b.y-a.y)/dt;}catch(_){sx=((e.x-s.wx)-(e.y-s.wy))/dt;sy=((e.x-s.wx)+(e.y-s.wy))/dt;}
    if(Number.isFinite(sx)&&Number.isFinite(sy)){const k=Math.min(1,dt*6);s.hx+=(sx-s.hx)*k;s.hy+=(sy-s.hy)*k;const ax=Math.abs(s.hx),ay=Math.abs(s.hy),v=s.dir==='up'||s.dir==='down';
     const next=(v?ay<ax*.8:!(ay>ax*1.25))?'side':s.hy<0?'up':'down';
     if(village)villagerDirection(s,next,t);else s.dir=next;

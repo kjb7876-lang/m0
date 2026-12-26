@@ -222,19 +222,20 @@ function glowOrb(x,y,r,core,mid,alpha){ctx.save();try{ctx.globalAlpha*=alpha;con
  ctx.fillStyle='rgba(255,255,255,.85)';ctx.beginPath();ctx.ellipse(x-r*.34,y-r*.38,r*.22,r*.15,-.6,0,Math.PI*2);ctx.fill();
  ctx.strokeStyle=`rgba(${core},.9)`;ctx.lineWidth=Math.max(1.2,r*.08);ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.stroke();}finally{ctx.restore();}}
 function swirl(x,y,r,col,spin,n,alpha){ctx.save();try{ctx.globalAlpha*=alpha;ctx.lineWidth=Math.max(1.2,r*.09);for(let i=0;i<n;i++){const a0=spin+i*Math.PI*2/n;ctx.strokeStyle=`rgba(${col},${.75-.1*i})`;ctx.beginPath();ctx.ellipse(x,y,r*(1.15+.12*i),r*(.55+.06*i),-.3,a0,a0+Math.PI*.9);ctx.stroke();}}finally{ctx.restore();}}
-function ring(q,R,col,w,alpha,fillA){ctx.save();try{ctx.globalAlpha*=alpha;const prev=ctx.globalCompositeOperation;ctx.globalCompositeOperation='lighter';if(fillA){ctx.fillStyle=`rgba(${col},${fillA})`;ctx.beginPath();ctx.ellipse(q.x,q.y,R,R*.5,0,0,Math.PI*2);ctx.fill();}
+const HALO=()=>{try{return window.__STORYWORLD_HERO_HALO_R2406__||null;}catch(_){return null;}};/* R2406 붓 테두리 시트(없으면 아래 코드 그림) */
+function ring(q,R,col,w,alpha,fillA){if(HALO()?.draw('lauren',q.x,q.y,R,alpha))return;ctx.save();try{ctx.globalAlpha*=alpha;const prev=ctx.globalCompositeOperation;ctx.globalCompositeOperation='lighter';if(fillA){ctx.fillStyle=`rgba(${col},${fillA})`;ctx.beginPath();ctx.ellipse(q.x,q.y,R,R*.5,0,0,Math.PI*2);ctx.fill();}
  ctx.lineWidth=w;ctx.strokeStyle=`rgba(${col},.9)`;ctx.beginPath();ctx.ellipse(q.x,q.y,R,R*.5,0,0,Math.PI*2);ctx.stroke();ctx.globalCompositeOperation=prev;}finally{ctx.restore();}}
 function drawRepulse(x,t){const u=t-x.t0,v=Math.min(1,u/REP_LIFE),q=project(x.x,x.y),{z,T1,AH}=scale(),R=REP_R*x.k*T1*.5*(.25+.85*Math.sqrt(v)),a=1-v,id='r946:repulse:'+x.t0.toFixed(2);
  // R1151: LC-06 시트가 있으면 바닥 고리 대신 시트(고리가 커지기 시작하는 5번째 칸 → 24번째 칸을 REP_LIFE 동안). EGO 판(egoPaint)은 코드 그림 그대로.
  let rs=false;if(!egoPaint)sc({id:id+':sheet',kind:'effect',pxfSide:'hero',x:x.x,y:x.y},()=>{rs=sheet('repulse',(4+v*19.99)/12.5,q.x,q.y,REP_R*x.k*T1*1.1);});
- if(!rs)sc({id:id+':ring',kind:'effect',pxfSide:'hero',x:x.x,y:x.y,groundAligned:true},()=>{ring(q,R,VIO_HOT,Math.max(2,9*z*a),a,.12*a);ring(q,R*.72,VIO,Math.max(1,3*z),a*.8,0);});
- sc({id:id+':dome',kind:'effect',pxfSide:'hero',x:x.x,y:x.y+.01},()=>{ctx.save();try{ctx.globalAlpha*=a*.85;const prev=ctx.globalCompositeOperation;ctx.globalCompositeOperation='lighter';const cy=q.y-AH*.5;
+ if(!rs)sc({id:id+':ring',kind:'effect',pxfSide:'hero',x:x.x,y:x.y,groundAligned:true},()=>{ring(q,R,VIO_HOT,Math.max(2,9*z*a),a,.12*a);if(!HALO()?.ready('lauren'))ring(q,R*.72,VIO,Math.max(1,3*z),a*.8,0);});
+ if(!rs&&!HALO()?.ready('lauren'))sc({id:id+':dome',kind:'effect',pxfSide:'hero',x:x.x,y:x.y+.01},()=>{ctx.save();try{ctx.globalAlpha*=a*.85;const prev=ctx.globalCompositeOperation;ctx.globalCompositeOperation='lighter';const cy=q.y-AH*.5;
   ctx.strokeStyle=`rgba(${VIO_HOT},.8)`;ctx.lineWidth=Math.max(1.5,4*z*a);ctx.beginPath();ctx.ellipse(q.x,cy,R*.9,AH*(.55+.5*v),0,Math.PI,Math.PI*2);ctx.stroke();
   ctx.lineWidth=Math.max(1,2*z);for(let i=0;i<14;i++){const an=i*Math.PI*2/14+(x.seed||0),r0=R*.35,r1=R*(.6+.4*v);ctx.strokeStyle=`rgba(${VIO_HOT},${.55*a})`;ctx.beginPath();ctx.moveTo(q.x+Math.cos(an)*r0,q.y+Math.sin(an)*r0*.5-AH*.15);ctx.lineTo(q.x+Math.cos(an)*r1,q.y+Math.sin(an)*r1*.5-AH*.15);ctx.stroke();}
   ctx.globalCompositeOperation=prev;}finally{ctx.restore();}});}
 // R1198 하이라이트 덧그림(페르소나만). 시트가 없으면 바닥 고리 코드 그림.
 function hlRing(id,wx,wy,age,life,R,alpha){const q=project(wx,wy),{z}=scale(),v=Math.max(0,Math.min(1,age/life)),a=(1-v)*alpha;if(!(a>0))return;
- sc({id:id+':ring',kind:'effect',pxfSide:'hero',x:wx,y:wy,groundAligned:true},()=>{if(sheet('phRing',v*23.99/20,q.x,q.y,R,{alpha:Math.min(1,alpha*1.1)}))return;if(sheet('repulse',(4+v*19.99)/12.5,q.x,q.y,R*1.1,{alpha:a}))return;ring(q,R*.5*(.3+.8*Math.sqrt(v)),VIO_HOT,Math.max(2,8*z*(1-v)),a,.14*a);ring(q,R*.36*(.3+.8*Math.sqrt(v)),VIO,Math.max(1,3*z),a*.8,0);});}
+ sc({id:id+':ring',kind:'effect',pxfSide:'hero',x:wx,y:wy,groundAligned:true},()=>{if(sheet('phRing',v*23.99/20,q.x,q.y,R,{alpha:Math.min(1,alpha*1.1)}))return;if(sheet('repulse',(4+v*19.99)/12.5,q.x,q.y,R*1.1,{alpha:a}))return;ring(q,R*.5*(.3+.8*Math.sqrt(v)),VIO_HOT,Math.max(2,8*z*(1-v)),a,.14*a);if(!HALO()?.ready('lauren'))ring(q,R*.36*(.3+.8*Math.sqrt(v)),VIO,Math.max(1,3*z),a*.8,0);});}
 function hlBoom(id,wx,wy,age,R,alpha,ph,hd){if(!(age>=0&&age<BOOM_LIFE))return;const q=project(wx,wy),{AH}=scale(),v=age/BOOM_LIFE;
  sc({id:id+':boom',kind:'effect',pxfSide:'hero',x:wx,y:wy+.01},()=>{if(ph&&sheet(ph,age,q.x,q.y-AH*.3,R*(ph==='phBurst'?1.15:1),{alpha,...(hd||{})}))return;if(sheet('boom',BOOM_AT+age,q.x,q.y-AH*.3,R,{alpha}))return;if(v<.4)glowOrb(q.x,q.y-AH*.3,R*.25*(1-v/.4)+AH*.1,VIO_HOT,VIO,alpha*(1-v/.4));});}
 // 성능 7단계(perf7-r1043, 렉 전수조사 스레드 11-19 04:06Z '올리면 확실히 더 화려, 내리면 확실히 렉 감소'): 1·2단계 덧그림 끔, 3·4단계 주 그림 하나, 5~7단계 전부. 판정은 단계와 무관.
@@ -245,7 +246,7 @@ function drawHl(x,t){const tier=hlTier();if(tier<=0)return;const full=tier>=2,{T
  if(x.kind==='violet'&&x.launchT!=null){const v=t-x.launchT;hlBoom(id+':muzzle',x.sx,x.sy,v,T1*2.4*(x.vs||1),.95,'phBurst',heading(x));if(!full)return;hlRing(id,x.ox,x.oy,v,.7,T1*3.2*(x.vs||1),.9);
   if(x.end!=null)hlBoom(id+':end',x.x,x.y,t-x.end,T1*2.8*(x.vs||1),.9);}}
 function drawRed(x,t){if(x.hl)drawHl(x,t);const {z,AH}=scale(),q=project(x.x,x.y),lift=AH*.55,r=AH*.28*(x.vs||1),fade=x.end==null?1:Math.max(0,1-(t-x.end)/.3),id='r946:red:'+x.t0.toFixed(2);
- sc({id:id+':orb',kind:'effect',pxfSide:'hero',x:x.x,y:x.y},()=>{for(let i=0;i<x.trail.length;i++){const p=project(x.trail[i].x,x.trail[i].y),k=(i+1)/(x.trail.length+1);glowOrb(p.x,p.y-lift,r*(.35+.45*k),RED_HOT,RED,.22*k*fade);}
+ sc({id:id+':orb',kind:'effect',pxfSide:'hero',x:x.x,y:x.y},()=>{for(let i=0;i<x.trail.length;i++){const p=project(x.trail[i].x,x.trail[i].y),k=(i+1)/(x.trail.length+1);if(HALO()?.ready('lauren')&&sheet('red',t-x.t0-(1-k)*.4,p.x,p.y-lift,r*2*(.35+.45*k),{alpha:.3*k*fade,flip:heading(x).flip}))continue;glowOrb(p.x,p.y-lift,r*(.35+.45*k),RED_HOT,RED,.22*k*fade);}
   if(!sheet('red',t-x.t0,q.x,q.y-lift,r*2,{alpha:fade,flip:heading(x).flip})){glowOrb(q.x,q.y-lift,r,RED_HOT,RED,fade);swirl(q.x,q.y-lift,r,RED_HOT,t*9+(x.seed||0),3,fade*.9);}});}
 function drawBlue(x,t){if(x.hl)drawHl(x,t);const {z,T1,AH}=scale(),q=project(x.x,x.y),u=t-x.t0,v=Math.max(0,u-BLUE_FLY),lift=AH*.6,r=AH*.26*(x.vs||1),fade=v>BLUE_T?Math.max(0,1-(v-BLUE_T)/.3):1,id='r946:blue:'+x.t0.toFixed(2);
  if(u>=BLUE_FLY)sc({id:id+':disk',kind:'effect',pxfSide:'hero',x:x.x,y:x.y,groundAligned:true},()=>{const R=BLUE_R*x.k*T1*.5*Math.min(1,v/.2);if(sheet('disk',v,q.x,q.y,R*2,{alpha:fade*.9}))return;ring(q,R,BLUE,Math.max(1.5,2.5*z),fade*.75,.1);
@@ -260,7 +261,7 @@ function drawViolet(x,t){if(x.hl)drawHl(x,t);const {z,AH}=scale(),u=t-x.t0,lift=
   sc({id:id+':charge',kind:'effect',pxfSide:'hero',x:cx,y:cy},()=>{{const mf=project(cx+x.ux*.6,cy+x.uy*.6);if(sheet('fuse',u,mf.x,mf.y-lift,AH*.8*vs))return;}glowOrb(a.x,a.y-lift,r,RED_HOT,RED,1);glowOrb(b.x,b.y-lift,r,BLUE_HOT,BLUE,1);if(f>.6)glowOrb(m.x,m.y-lift,AH*.32*vs*(f-.6)/.4,VIO_HOT,VIO,(f-.6)/.4);
    ctx.save();try{ctx.globalCompositeOperation='lighter';ctx.strokeStyle=`rgba(${VIO_HOT},${.3+.5*f})`;ctx.lineWidth=Math.max(1,2*z);ctx.beginPath();ctx.moveTo(a.x,a.y-lift);ctx.lineTo(b.x,b.y-lift);ctx.stroke();}finally{ctx.restore();}});return;}
  const s=project(x.sx,x.sy),q=project(x.x,x.y),r=AH*.32*vs,fade=x.end==null?1:Math.max(0,1-(t-x.end)/VIO_TRAIL);
- sc({id:id+':scar',kind:'effect',pxfSide:'hero',x:(x.sx+x.x)/2,y:(x.sy+x.y)/2,groundAligned:true},()=>{ctx.save();try{ctx.globalAlpha*=fade*.8;ctx.strokeStyle=`rgba(${VOID},.7)`;ctx.lineWidth=Math.max(2,r*.35);ctx.beginPath();ctx.moveTo(s.x,s.y);ctx.lineTo(q.x,q.y);ctx.stroke();
+ sc({id:id+':scar',kind:'effect',pxfSide:'hero',x:(x.sx+x.x)/2,y:(x.sy+x.y)/2,groundAligned:true},()=>{if(HALO()?.streak('scar',s.x,s.y,q.x,q.y,r*2.2,fade*.8))return;ctx.save();try{ctx.globalAlpha*=fade*.8;ctx.strokeStyle=`rgba(${VOID},.7)`;ctx.lineWidth=Math.max(2,r*.35);ctx.beginPath();ctx.moveTo(s.x,s.y);ctx.lineTo(q.x,q.y);ctx.stroke();
   const prev=ctx.globalCompositeOperation;ctx.globalCompositeOperation='lighter';ctx.strokeStyle=`rgba(${VIO},.7)`;ctx.lineWidth=Math.max(1,1.6*z);for(const sgn of [-1,1]){ctx.beginPath();ctx.moveTo(s.x,s.y+sgn*r*.22);ctx.lineTo(q.x,q.y+sgn*r*.22);ctx.stroke();}ctx.globalCompositeOperation=prev;}finally{ctx.restore();}});
  // 혜성 꼬리: R1151 Dots LC-05b 꼬리 시트(은빛 끝이 구에 붙음), 시트가 없으면 지나온 길을 따라 작아지는 보라 구 열두 개
  sc({id:id+':trail',kind:'effect',pxfSide:'hero',x:(x.sx+x.x)/2,y:(x.sy+x.y)/2},()=>{const L=Math.hypot(q.x-s.x,q.y-s.y),n=12;if(sheet('tail',t-x.t0-VIO_CHARGE,q.x,q.y-lift,Math.max(r*1.5,Math.min(L,r*7)),{...heading(x),alpha:fade}))return;for(let i=n;i>=1;i--){const f=i/n,d=Math.min(L,r*7)*f,px=q.x+(s.x-q.x)/(L||1)*d,py=q.y+(s.y-q.y)/(L||1)*d;
@@ -275,18 +276,18 @@ function rockFaces(cx,cy,s,shape,z){rockShape(cx,cy,s,shape);ctx.fillStyle='rgba
  const prev=ctx.globalCompositeOperation;ctx.globalCompositeOperation='lighter';ctx.strokeStyle=`rgba(${VIO_HOT},.9)`;ctx.lineWidth=Math.max(1,1.5*z);ctx.beginPath();ctx.moveTo(cx-s*.2,cy-s*.22);ctx.lineTo(cx+s*.02,cy-s*.04);ctx.lineTo(cx-s*.08,cy+s*.2);ctx.moveTo(cx+s*.02,cy-s*.04);ctx.lineTo(cx+s*.25,cy+s*.05);ctx.stroke();ctx.globalCompositeOperation=prev;}
 function drawMeteor(x,t){const {z,AH}=scale(),o=x.owner&&ownerOk(x.owner)?x.owner:x,oq=project(o.x,o.y),u=t-x.t0,id='r946:meteor:'+x.t0.toFixed(2);
  x.rocks.forEach((r,i)=>{if(r.state==='done')return;const q=project(r.x,r.y),lift=AH*1.0*r.lift,h=r.h*z,cy=q.y-lift;
-  sc({id:'r946:meteor:rock'+i+':'+x.t0.toFixed(2),kind:'effect',pxfSide:'hero',x:r.x,y:r.y},()=>{ctx.save();try{
-   if(r.state!=='fly'){const prev=ctx.globalCompositeOperation;ctx.globalCompositeOperation='lighter';ctx.strokeStyle=`rgba(${VIO},.45)`;ctx.lineWidth=Math.max(1,1.5*z);ctx.beginPath();ctx.moveTo(oq.x,oq.y-AH*.6);ctx.quadraticCurveTo((oq.x+q.x)/2,cy-AH*.4,q.x,cy-h*.5);ctx.stroke();
+  sc({id:'r946:meteor:rock'+i+':'+x.t0.toFixed(2),kind:HALO()?.ready('rock')?'projectile':'effect'/* R2409: 끌어올린 돌은 단단한 물건이라 겹침 옅게(R1369)에 비치지 않는다 */,pxfSide:'hero',x:r.x,y:r.y},()=>{ctx.save();try{
+   if(r.state!=='fly'&&!HALO()?.ready('rock')){const prev=ctx.globalCompositeOperation;ctx.globalCompositeOperation='lighter';ctx.strokeStyle=`rgba(${VIO},.45)`;ctx.lineWidth=Math.max(1,1.5*z);ctx.beginPath();ctx.moveTo(oq.x,oq.y-AH*.6);ctx.quadraticCurveTo((oq.x+q.x)/2,cy-AH*.4,q.x,cy-h*.5);ctx.stroke();
     if(r.state==='orbit'&&u>MET_RISE+MET_ORBIT-.18&&r.target){const tq=project(r.target.x,r.target.y);ctx.setLineDash&&ctx.setLineDash([6*z,5*z]);ctx.strokeStyle=`rgba(${VIO_HOT},.6)`;ctx.beginPath();ctx.moveTo(q.x,cy-h*.5);ctx.lineTo(tq.x,tq.y-AH*.3);ctx.stroke();ctx.setLineDash&&ctx.setLineDash([]);}
     ctx.globalCompositeOperation=prev;}
    const wob=r.state==='fly'?0:Math.sin(t*22+i)*1.5*z;
-   if(!sheet('aura',u+i*.3,q.x+wob,cy-h*.5,Math.max(AH*1.05,h*1.35),{alpha:r.state==='fly'?.9:.8,squash:.9}))glowOrb(q.x,cy-h*.5,Math.max(AH*.26,h*.42),VIO_HOT,VIO,r.state==='fly'?.55:.35);
+   if(!sheet('aura',u+i*.3,q.x+wob,cy-h*.5,Math.max(AH*1.05,h*1.35),{alpha:HALO()?.ready('rock')?.5:r.state==='fly'?.9:.8,squash:.9}))glowOrb(q.x,cy-h*.5,Math.max(AH*.26,h*.42),VIO_HOT,VIO,r.state==='fly'?.55:.35);
    if(r.path&&typeof readyImage==='function'){const row=readyImage(r.path);if(row&&row.image){const b=row.crop||{w:row.image.naturalWidth||1,h:row.image.naturalHeight||1};
      if(typeof sprite==='function')sprite(r.path,q.x+wob,cy,h,{alpha:1});else{const w=h*b.w/b.h;if(b.x!=null)ctx.drawImage(row.image,b.x,b.y,b.w,b.h,q.x-w/2+wob,cy-h,w,h);else ctx.drawImage(row.image,q.x-w/2+wob,cy-h,w,h);}stats.draws++;return;}}
-   const s=Math.max(AH*.62,h);rockFaces(q.x+wob,cy-s*.4,s,r.shape||i,z);stats.draws++;
+   const s=Math.max(AH*.62,h);if(HALO()?.cell('rock',(r.shape||0)+i,q.x+wob,cy-s*.4,s*2.1,1)){stats.draws++;return;}rockFaces(q.x+wob,cy-s*.4,s,r.shape||i,z);stats.draws++;
   }finally{ctx.restore();}});});}
 function drawBoom(b,t){const {z,T1,AH}=scale(),u0=t-b.t0,v=Math.min(1,u0/.75),q=project(b.x,b.y),R=MET_R*b.k*T1*.5*(.3+.8*Math.sqrt(v)),a=1-v,id='r946:meteor:boom:'+b.t0.toFixed(2)+':'+b.x.toFixed(1);
- sc({id:id,kind:'effect',pxfSide:'hero',x:b.x,y:b.y,groundAligned:true},()=>{ring(q,R,VIO_HOT,Math.max(2,8*z*a),a,.18*a);ring(q,R*.6,VIO,Math.max(1,3*z),a,0);
+ sc({id:id,kind:'effect',pxfSide:'hero',x:b.x,y:b.y,groundAligned:true},()=>{ring(q,R,VIO_HOT,Math.max(2,8*z*a),a,.18*a);if(HALO()?.ready('lauren'))return;ring(q,R*.6,VIO,Math.max(1,3*z),a,0);
   ctx.save();try{ctx.globalAlpha*=a;ctx.fillStyle=`rgba(${VOID},.55)`;ctx.beginPath();ctx.ellipse(q.x,q.y,R*.35,R*.17,0,0,Math.PI*2);ctx.fill();}finally{ctx.restore();}});
  // R1151: LC-08 시트가 있으면 섬광 구 대신 시트(충돌 = 11번째 칸). 바닥 고리(범위 표시)는 그대로 둔다.
  let sh=false;if(u0<BOOM_LIFE)sc({id:id+':sheet',kind:'effect',pxfSide:'hero',x:b.x,y:b.y+.01},()=>{sh=sheet('boom',BOOM_AT+u0,q.x,q.y-AH*.3,MET_R*b.k*T1*1.05);});

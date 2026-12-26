@@ -1,0 +1,19 @@
+FAIL 재해마다 제 시트를 쓴다(폭탄·폭발·도깨비불은 앞뒤가 다르다)  disaster-art-r2403.js 없음
+FAIL 칸 차례가 뒤로 가지 않고 한 번짜리는 끝까지 돈다  disaster-art-r2403.js 없음
+FAIL 맞는 순간과 그림이 같다: 파도는 예고가 끝날 때 덮치고, 얼음은 그때 박히고, 폭발·도깨비불은 그 전에 안 나온다  disaster-art-r2403.js 없음
+FAIL 되풀이하는 그림은 처음과 끝이 이어지는 칸 수로 돈다  disaster-art-r2403.js 없음
+FAIL 투명도: 어느 때에도 .7 이하, 보통 합성, 넓게 깔리는 그림(안개·눈구름·물·방사능)은 .55 이하  disaster-art-r2403.js 없음
+FAIL 큰 그림은 모두 몸 뒤에 깔린다(영웅·보스·몹이 가려지지 않는다)  disaster-art-r2403.js 없음
+FAIL 작게 떠다니는 것(도깨비불·폭탄·약통)은 영웅 키의 절반 남짓을 넘지 않는다  disaster-art-r2403.js 없음
+FAIL 위험 반지름을 따라 커진다(두 배면 두 배)  disaster-art-r2403.js 없음
+FAIL 파도는 나아가는 쪽을 본다  disaster-art-r2403.js 없음
+FAIL 끝난 재해는 그리지 않고, 끝에서 서서히 옅어진다  disaster-art-r2403.js 없음
+FAIL 다루지 않는 재해·시트가 아직 없을 때·꺼 두었을 때는 false 로 예전 그림에 맡긴다  disaster-art-r2403.js 없음
+FAIL 둘 중 하나라도 못 받은 재해는 섞지 않는다(폭탄은 폭발까지 있어야 새 그림)  disaster-art-r2403.js 없음
+FAIL 미리 부르기는 그 재해가 쓰는 시트만, 한 번만  disaster-art-r2403.js 없음
+FAIL 이상한 값(NaN·반지름 0·사라진 도깨비불 주인)에도 멈추지 않는다  disaster-art-r2403.js 없음
+FAIL 그리다 오류가 나면 상태를 되돌리고 예전 그림에 맡긴다  disaster-art-r2403.js 없음
+FAIL 재해 하나에 그림 한 장(약한 기기 부담을 줄인다)  disaster-art-r2403.js 없음
+FAIL disaster-r330 이 그리기 앞에서 새 그림을 먼저 묻고 미리 부른다. 피해·판정 줄은 그대로  false
+FAIL 원본=배포 사본=목록, 시트 열다섯도 목록에 있고 장마다 290KB·모두 1.6MB 아래, 재해 파일보다 먼저 실린다  ENOENT: no such file or directory, open '/home/user/m0/r96/client-source/disaster-art-r2403.js'
+R2403 CPU 0/18
