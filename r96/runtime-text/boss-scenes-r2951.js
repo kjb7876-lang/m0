@@ -247,7 +247,7 @@ vec4 fire(){float h=vF.y,l=vF.z,x=vF.x+(ns(vec2(1.7,l*.9-uT*2.3))-.5)*1.1*h;floa
 vec4 foot(){float d=length(vec2(vE*2.-1.,vF.x));float g=max(0.,1.-d),f=.86+.14*sin(uT*9.+vF.z);vec3 c=mix(vec3(.62,.16,.03),vec3(1.,.72,.34),g*g);if(uCold>.5)c=c.bgr;return vec4(c,pow(g,1.5)*f);}
 /* 등불 아래 고인 흰빛 */
 vec4 pool(){float g=max(0.,1.-length(vec2(vE*2.-1.,vF.x)));return vec4(.86,.95,1.,g*g*(3.-2.*g));}
-void main(){vec4 t=vK.z>3.5?pool():vK.z>2.5?foot():vK.z>1.5?fire():texture2D(uMap,vU);float a=t.a*vK.x;if(vK.z>.5&&vK.z<1.5)a*=smoothstep(0.,vK.z>1.1?.3:.06,vE)*(1.-smoothstep(.55,1.,vE));if(uShow>.5)a*=mix(.24,1.,smoothstep(.55,1.15,length((gl_FragCoord.xy-uHero.xy)/uHero.zw)));if(a<.012)discard;gl_FragColor=vec4(t.rgb*a,a*(1.-vK.y));}`;
+void main(){vec4 t=vK.z>3.5?pool():vK.z>2.5?foot():vK.z>1.5?fire():texture2D(uMap,vU);float a=t.a*vK.x;if(vK.z>.5&&vK.z<1.5)a*=smoothstep(0.,vK.z>1.1?.3:.06,vE)*(1.-smoothstep(vK.z>1.3?.92:.55,1.,vE));if(uShow>.5)a*=mix(.24,1.,smoothstep(.55,1.15,length((gl_FragCoord.xy-uHero.xy)/uHero.zw)));if(a<.012)discard;gl_FragColor=vec4(t.rgb*a,a*(1.-vK.y));}`;
 const THING_VS=`attribute vec4 iX,iY,iC,iE;uniform vec3 uR,uU;varying vec2 vU,vQ;varying vec4 vC;varying vec3 vE;void main(){vec2 q=position.xy;q.y*=iY.z;float up=iE.z>.5?.5-(1.-iE.y)-.04:0.;q.y+=up;float c=cos(iY.x),s=sin(iY.x);q=vec2(q.x*iY.y*c-q.y*s,q.x*iY.y*s+q.y*c)*iX.w;vec3 p=iX.xyz+uR*q.x+uU*q.y;
  vU=vec2((mod(iY.w,4.)+uv.x)*.25,1.-(.25+(floor(iY.w*.25)+1.-uv.y)*.25));vQ=uv;vC=iC;vE=vec3(iE.x,iE.y,iE.z);gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`;
 const THING_FS=`precision highp float;uniform sampler2D uMap;uniform vec4 uHero;uniform float uShow;varying vec2 vU,vQ;varying vec4 vC;varying vec3 vE;
@@ -307,7 +307,7 @@ function paint(r){if(!S||!here()){if(X)for(const m of X.meshes)m.visible=false;r
  const line=Math.min(Z(e.x,e.y),Z(p.x,p.y))+.2,n=[0,0];
  for(const s of strands){if(s.wait>0||s.grow<=.004)continue;const f=s.front??(Math.min(Z(s.p[0][0],s.p[0][2]),Z(s.p[3][0],s.p[3][2]))>line?1:0),g=X.s[f].geometry.attributes,i=n[f]++,q=s.p,k=s.o;
   put4(g.iA,i,q[0][0],q[0][1],q[0][2],s.w);put4(g.iB,i,q[1][0]+k[0]*.2,q[1][1]+k[1]*.2,q[1][2]+k[2]*.2,s.row);put4(g.iC,i,q[2][0]+k[0]*.62,q[2][1]+k[1]*.62,q[2][2]+k[2]*.62,s.rep);put4(g.iD,i,q[3][0]+k[0],q[3][1]+k[1],q[3][2]+k[2],s.w1);
-  put4(g.iK,i,s.grow,s.a*s.fade,s.add,s.vib);put4(g.iS,i,s.seed,s.sway,s.flow,s.row===S.D.K.flame?2:s.pool?4:s.kind==='foot'?3:s.veil===2?1.2/* 밑동까지 넓게 흐린다 */:s.veil||s.kind==='beam'||s.kind==='gyre'||s.kind==='rise'||s.kind==='soul'&&s.life<9?1:0);}
+  put4(g.iK,i,s.grow,s.a*s.fade,s.add,s.vib);put4(g.iS,i,s.seed,s.sway,s.flow,s.row===S.D.K.flame?2:s.pool?4:s.kind==='foot'?3:s.veil===3?1.4/* 밑동만 바닥에 번지고 끝은 뾰족한 채로 둔다 */:s.veil===2?1.2/* 밑동까지 넓게 흐린다 */:s.veil||s.kind==='beam'||s.kind==='gyre'||s.kind==='rise'||s.kind==='soul'&&s.life<9?1:0);}
  sent(X.s[0],SA,n[0]);sent(X.s[1],SA,n[1]);n[0]=n[1]=0;
  const t=clock.game;for(const q of things.sort((a,b)=>Z(a.x,a.y)-Z(b.x,b.y))){if(q.wait>0||q.base&&q.rise<=.01)continue;const f=q.front??(Z(q.x,q.y)>line?1:0),g=X.t[f].geometry.attributes,i=n[f]++,b=q.bob?Math.sin(t*1.7+q.i*1.9)*q.bob:0;
   put4(g.iX,i,q.x,q.h+(q.base?0:b),q.y,q.s);put4(g.iY,i,q.rot,q.flip,q.flat,q.cell);put4(g.iC,i,q.tint[0],q.tint[1],q.tint[2],q.a*q.fade);put4(g.iE,i,q.add,q.base?clamp(q.rise+b):1,q.base?(S.D.water?2:1):0,0);}
