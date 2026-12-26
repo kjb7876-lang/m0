@@ -2653,6 +2653,12 @@ jobs:
         run: |
           node r96/qa/r1700/r1714-decode-ahead-cpu-check.cjs
           node r96/qa/r2096/r2096-cpu-check.cjs
+          node r96/qa/r2055/r2055-cpu-check.cjs
+          node r96/qa/r2056/r2056-cpu-check.cjs
+          node r96/qa/r2057/r2057-cpu-check.cjs
+          node r96/qa/r2058/r2058-cpu-check.cjs
+          node r96/qa/r2780/r2780-cpu-check.cjs
+          node r96/qa/r2781/r2781-cpu-check.cjs
           node r96/qa/r2400/r2413-cpu-check.cjs
       - name: Verify R1715 effect overlap trimming gives the same picture with less work
         run: node r96/qa/r1700/r1715-overlap-pass-cpu-check.cjs
