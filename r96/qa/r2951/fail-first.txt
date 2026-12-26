@@ -1,0 +1,8 @@
+NOT OK 늪: 북쪽을 가리키는 손이 마지막에 가라앉는다 [0,1,2,4,5]
+NOT OK 타격감 겹 다음에 실린다
+NOT OK 공개판 확인 목록에 있다
+NOT OK CI 에서 돈다
+node:fs:440
+Error: ENOENT: no such file or directory, open '/home/user/m0/r96/runtime-text/boss-scenes-r2951.js'
+}
+Node.js v22.24.0

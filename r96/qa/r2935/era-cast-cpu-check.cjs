@@ -36,13 +36,7 @@ for(const [o,[w,h]] of Object.entries(OLD)){const q=W.get('./'+o),p=q.replace(/^
  for(const p of ['./assets/r1395/063-ep1b03-long-snake-shadow/walk_side6.webp','./assets/r104/bosses/b03-boss-p1.webp','./assets/r2935/sloth-man/walk_side6.webp','data:image/png;base64,AAAA','blob:http://x/1','','./assets/r1163/bosses/b02-idle6.webp.bak'])ok(W.get(p)===p,'그대로 둔다: '+p.slice(0,50),W.get(p));
  {const i=new W.HTMLImageElement();let e=null;try{i.src=undefined;i.src=null;i.src=new URL(root+o);}catch(x){e=x;}ok(!e&&i._s===root+N,'이상한 값에도 멈추지 않고, 주소 객체도 알아본다',[String(e),i._s]);}
  {const i=new W.HTMLImageElement();i.setAttribute('src','./'+o);ok(i._s==='./'+N,'setAttribute 로 넣어도 새 그림',i._s);i.setAttribute('alt',o);ok(i.alt===o,'다른 속성은 그대로');}
- const pub='https://kjb7876-lang.github.io/m0/',C=world({cdn:1,host:'kjb7876-lang.github.io',root:pub});ok(C.get('./'+o)==='https://storyworld-m0-assets.pages.dev/'+N,'공개 주소: 새 그림은 자산 서버에서 받는다',C.get('./'+o));ok(C.get('./assets/r1462/sn08/walk_side6.webp')==='https://storyworld-m0-assets.pages.dev/assets/r2935/sn08/walk_side6.webp','공개 주소: 사념체의 새 그림도 자산 서버에서 받는다',C.get('./assets/r1462/sn08/walk_side6.webp'));
- {const i=new C.HTMLImageElement();i.src='./'+o;ok(i.crossOrigin==='anonymous','자산 서버 그림은 캔버스를 더럽히지 않게 받는다',i.crossOrigin);}
- // R1308 방식: 새 그림 폴더가 39 MB 라 Pages 남은 자리(R1446 ③, 50 MB 이상)를 넘긴다. 주소를 바꾸는 표, 자산 서버 목록, Pages 에서 빼는 목록 셋이 함께 맞아야 공개판에서 그림이 사라지지 않는다
- {const DIR='assets/r2935/',RT=JSON.parse(rd('client-source/asset-route-r1308.js').match(/const ROUTED=(\[[^\]]*\])/)[1].replace(/'/g,'"')),EX=JSON.parse(rd('pages-exclude.json')),CDN=JSON.parse(rd('asset-cdn.json')),e=EX.exclude.find(x=>x.prefix===DIR),M=JSON.parse(rd('runtime-manifest.json')).files.filter(f=>f.path.startsWith(DIR));
-  ok(RT.includes(DIR),'주소를 바꾸는 표에 있다');ok(CDN.prefixes.includes(DIR),'자산 서버 목록에 있다');ok(!!e&&/R1308/.test(e.reason)&&/Cloudflare/.test(e.reason),'Pages 에서 빼는 목록에 까닭과 함께 있다');ok(M.length>=17&&M.every(f=>f.bytes<=CDN.limits.maxFileBytes),'한 파일 크기 한도 안',M.length);
-  ok(rd('runtime-text/asset-route-r1308.js')===rd('client-source/asset-route-r1308.js'),'자산 주소 표의 사본');}
- ok(/pages\.dev\/assets\/r1395\/063/.test(C.get('./assets/r1395/063-ep1b03-long-snake-shadow/walk_side6.webp')),'공개 주소: 다른 그림은 하던 대로');
+ const pub='https://kjb7876-lang.github.io/m0/',C=world({cdn:1,host:'kjb7876-lang.github.io',root:pub});ok(C.get('./'+o)==='./'+N,'공개 주소: 새 그림은 자산 서버로 돌리지 않는다',C.get('./'+o));ok(/pages\.dev\/assets\/r1395\/063/.test(C.get('./assets/r1395/063-ep1b03-long-snake-shadow/walk_side6.webp')),'공개 주소: 다른 그림은 하던 대로');
  ok(/pages\.dev\/assets\/generated-v31224\/actors-normalized\/4d4341de35e5/.test(C.get('./'+g+'3aeb0a8a10c3_boss_sloth_human.webp')),'공개 주소: 남는 옛 그림은 자산 서버에서',C.get('./'+g+'3aeb0a8a10c3_boss_sloth_human.webp'));
  ok(API&&Object.isFrozen(API)&&API.swap('./'+o)==='./'+N,'창구');}
 // ① 3D
