@@ -11,7 +11,7 @@ const{V,around,chime,clank,noise,rumble,thump}=F.kit,{snare,volley,arc,grab}=W,{
 // ── 장면마다 두 가지 ── k = 한 대의 세기, brand:false = 낙인(R1358)을 남기지 않는다. 옛 고유 스킬이 걸던 부담에 맞춘 값(qa/r3056)
 const TABLE={
  hando01:[{name:'목을 조르는 의존',run:()=>snare({row:'signal',n:3,w:.3,w1:.34,rep:.3,fan:.8,high:4.4,flow:1.2,pull:()=>chime(3,.7),hit:{fire:5,bits:[['brick',4,3.8,.22],['slab',4,3.8,.22]],sound:()=>noise(.14,.3,1500,260)}})},
-  {name:'주인 없는 창',brand:2,run:()=>volley({lend:'spear',under:true,beside:.55,high:4.3,n:4,gap:.25,s:2.9,axis:-Math.PI/2,pull:()=>clank(.7),hit:{bits:[['slab',5,4.4,.24]],sound:()=>clank(1.2)}})}],
+  {name:'주인 없는 창',brand:2,run:()=>volley({lend:'spear',spread:3.3,beside:1.15,high:4,n:4,gap:.25,s:2.9,axis:Math.PI/2,pull:()=>clank(.7),hit:{bits:[['slab',5,4.4,.24]],sound:()=>clank(1.2)}})}],
  hando02:[{name:'내리꽂는 성문 사슬',k:.65,run:()=>arc({row:'chain',under:true,from:lintel,n:3,gap:.3,w:1,w1:.85,rep:.17,flow:.1,tall:4.4,pull:()=>clank(.8),hit:{fire:4,bits:[['slab',5,4.4,.26]],sound:()=>clank(1.6)}})},
   {name:'성문으로 몰려드는 적',k:.65,brand:false,run:()=>rush({lend:'raider',cells:['raider','raider','raider'],n:2,gap:.5,R:3,s:2.4,pass:1.9,lit:[1.1,1.05,1.05],pull:()=>thump(.7),hit:{fire:2,bits:[['slab',5,3.8,.24]],sound:()=>clank(1)}})}],
  hando03:[{name:'코어를 움켜쥔 손',run:()=>grab({cells:['claw'],n:4,s:1.9,foam:'slab',tint:[1.6,1.4,1.7],pull:()=>rumble(.6,.6),hit:{fire:3,bits:[['slab',9,4.4,.26]],sound:()=>thump(1.2)}})},

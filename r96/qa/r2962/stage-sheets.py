@@ -95,10 +95,12 @@ def dye(im, west):
 def pike(west):
     """주인 없는 창: 두 사람이 드는 바로 그 창. 원화에서 날과 자루 윗부분을 오려 자루만 이어 붙인다"""
     im = Image.open(os.path.join(LAUREN, 'actions-consistent-lauren-attack-back.webp')).convert('RGBA'); A = np.asarray(im.getchannel('A')) > 90; ys = np.nonzero(A.any(1))[0]; y0, y1 = ys.min(), ys.max(); xs = np.nonzero(A[y0:y0 + 20].any(0))[0]; c = int(xs.mean()); r = 15; cut = int(y0 + (y1 - y0) * .33)
-    o = Image.new('RGBA', (r * 2, y1 - y0)); o.paste(im.crop((c - r, y0, c + r, cut)), (0, 0)); rod = im.crop((c - r, cut - 8, c + r, cut - 7)).resize((r * 2, 14)); y = cut - y0
-    m = Image.new('L', rod.size, 0); ImageDraw.Draw(m).rectangle((r - 5, 0, r + 5, 14), fill=255); rod.putalpha(Image.fromarray(np.minimum(np.asarray(rod.getchannel('A')), np.asarray(m))))
-    while y < o.height: o.paste(rod, (0, y)); y += 14
-    return fit(dye(o, west))
+    hh = int((y1 - y0) * .3); n = int(hh * 2.7); k = 4  # 원화 그대로는 자루가 실처럼 가늘어 멀리서 사라진다 → 날은 그대로 두고 자루를 줄여 굵기를 살린다
+    o = Image.new('RGBA', (r * 2 * k, n * k)); d = ImageDraw.Draw(o); x = r * k
+    for w, col in ((20, (12, 9, 14)), (13, (92, 74, 70)), (5, (186, 158, 138))): d.rectangle((x - w - (3 if w == 5 else 0), int(hh * k * .9), x + w - (6 if w == 5 else 0), n * k - (0 if w == 20 else 5)), fill=col + (255,))
+    for y in range(int(hh * k * 1.25), n * k - 40, 150): d.rectangle((x - 18, y, x + 18, y + 34), fill=(12, 9, 14, 255)); d.rectangle((x - 13, y + 5, x + 13, y + 29), fill=((74, 116, 206) if west else (206, 66, 58)) + (255,))
+    head = dye(im.crop((c - r, y0, c + r, y0 + hh)), west).resize((r * 2 * k, hh * k), Image.LANCZOS).resize((int(r * 2 * k * 1.3), hh * k), Image.LANCZOS); q = Image.new('RGBA', (head.width, o.height)); q.paste(o, ((head.width - o.width) // 2, 0)); q.alpha_composite(head)
+    return fit(q)
 
 
 def links():
