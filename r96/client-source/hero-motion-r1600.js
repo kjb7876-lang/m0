@@ -70,7 +70,7 @@ function sense(M,s){const n0=M.n,fresh=!M.seen||s.now<M.now-1e-6||s.hero!==M.her
   // 손으로 싸우며 각성하면(손플레이 보상 R274) 대기 시간이 1.77~2.5배 빨리 준다 → 적힌 값만 믿으면 획이 끝나기 전에 다음 획이 와서 칼이 잘린다. 실제로 줄어드는 빠르기를 재고(두 장면 잇달아 같을 때만), 그만큼 획을 당긴다
   const el=s.now-M.now;if(el>1e-4&&p.attackCD>0&&s.attackCD>0&&s.attackCD<p.attackCD){const k=(p.attackCD-s.attackCD)/el;M.rate=clamp(Math.min(k,M.rateWas),1,3);M.rateWas=k;if(M.rate<1.04)M.rate=1;}
   const rush=M.rate>1,left=s.attackCD/M.rate;
-  if(press){M.swingAt=w.at;M.attack={id:++M.n,lead:w.lead,cd:w.cd||M.cd||s.interval||.6,at:w.at,hit:false};}
+  if(press){M.swingAt=w.at;M.attack={id:++M.n,lead:w.lead,cd:w.cd||M.cd||s.interval||.6,at:w.at,age:clamp(s.now-w.at,0,.1)/* 게임은 그 사이 벌써 이만큼 셌다(느린 화면은 두세 셈에 한 번 그린다) → 몸도 같은 때부터 */,hit:false};}
   else if(!synced&&s.attackAnim>p.attackAnim+.005){const step=s.now-(M.riseAt??-9);M.riseAt=s.now;const gun=!s.dancing&&s.gun||null;M.attack={id:++M.n,lead:s.dancing?DANCE_LEAD:gun?gun.lead:rush?clamp(left*.43,.05,ATTACK_LEAD):ATTACK_LEAD,k:gun?.k,cd:s.dancing?clamp(step,.14,.40):s.attackCD>.12?left:M.cd||s.interval||.6,at:s.now,hit:true};}
   if(w&&M.attack&&!M.attack.hit&&M.attack.at===w.at&&fin(w.hitAt)){/* 닿은 순간: 이번 획의 실제 간격을 안다. 진짜 맞혔을 때만 멈칫한다 */M.attack.hit=true;if(s.attackCD>0){M.cd=clamp(s.now-w.at+left,.16,3);M.attack.cd=M.cd;}if(w.target)M.attack.hold=HOLD;}
   if(M.attack&&!s.dancing){M.attack.rush=rush;if(rush&&M.attack.hit&&s.attackCD>0){M.attack.cd=clamp(s.now-M.attack.at+left,.14,3);if(w&&M.attack.at===w.at)M.cd=M.attack.cd;}}
