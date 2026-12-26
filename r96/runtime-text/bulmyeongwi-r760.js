@@ -319,7 +319,7 @@ function wrapDeath(){let ok=true;
  if(typeof spawnBurnDeath3==='function'&&!spawnBurnDeath3.__r763){const base=spawnBurnDeath3;const w=function(e){const k=e&&prefs.on?(e.r763Zone===zoneOf()?e.r763:kindFor(e)):null,r=base.apply(this,arguments);
    try{if(k&&typeof effects!=='undefined'&&Array.isArray(effects)){for(let i=effects.length-1;i>=0;i--){const f=effects[i];if(f?.type==='enemyBurnDeath'&&f.sourceId===e.id&&!f.r763){f.r763={k,flip:faceLeft(e)};if(f.r462===undefined)f.r462=null;f.life=Math.max(f.life||0,LIFE[k]);stats.deaths++;break;}}}}catch(err){fail(err);}return r;};
   w.__r763=true;try{spawnBurnDeath3=w;}catch(_){ok=false;}}else if(typeof spawnBurnDeath3!=='function')ok=false;
- if(typeof drawBurnDeath3==='function'&&!drawBurnDeath3.__r763){const base=drawBurnDeath3;const w=function(fx){try{if(fx?.r763&&prefs.on&&typeof drawAssetFrame3==='function'){drawDying(fx);return;}}catch(err){fail(err);}return base.apply(this,arguments);};
+ if(typeof drawBurnDeath3==='function'&&!drawBurnDeath3.__r763){const base=drawBurnDeath3;const w=function(fx){try{if(fx?.r763&&prefs.on&&typeof drawAssetFrame3==='function'){const start=typeof ctx==='object'&&ctx?.commands?.length||0;drawDying(fx);window.__STORYWORLD_MOB3D_DEATH_R1336__?.adopt?.(fx,start,V[fx.r763.k].name);return;}}catch(err){fail(err);}return base.apply(this,arguments);};
   w.__r763=true;try{drawBurnDeath3=w;}catch(_){ok=false;}}else if(typeof drawBurnDeath3!=='function')ok=false;
  return ok;}
 function drawDying(fx){const R=fx.r763,v=V[R.k],q=project(fx.x,fx.y),h=Number.isFinite(fx.bodyHeight)?fx.bodyHeight:60,a=Math.max(0,fx.age||0),life=fx.life||1;

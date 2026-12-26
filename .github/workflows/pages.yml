@@ -995,8 +995,8 @@ jobs:
         run: node r96/qa/r1385/r1385-cpu-check.cjs
       - name: R1389 3D scope (bosses + orb/box/machine/ghost mobs, quality 8.5 gate) CPU check
         run: node r96/qa/r1389/r1389-cpu-check.cjs
-      - name: R1396 single 3D mob/boss setting (default 2D, user list only) CPU check
-        run: node r96/qa/r1396/r1396-cpu-check.cjs
+      - name: R1396 single 3D mob/boss setting (R2920 default 3D) CPU check
+        run: node r96/qa/r1396/r1396-cpu-check.cjs && node r96/qa/r2920/r2920-cpu-check.cjs
       - name: R1780 one-tap 2D/3D mob switch button CPU check
         run: node r96/qa/r1780/r1780-cpu-check.cjs && node r96/qa/r1651/r1651-cpu-check.cjs
       - name: R1781 survival mode follows the 2D/3D button + R1791 new root tracker 3D CPU checks
@@ -1659,6 +1659,8 @@ jobs:
           node r96/qa/r1849/see-through-cpu-check.cjs
           node r96/qa/r2604/one-order-cpu-check.cjs
           node r96/qa/r2654/strike-precision-cpu-check.cjs
+          node r96/qa/r2655/beat-cpu-check.cjs
+          node r96/qa/r2655/act-rhythm-cpu-check.cjs
           # R1921 bosses of parts 6-8: same-named ordinary mobs keep their own look, model files match the tables
           node r96/qa/r1921/r1921-cpu-check.cjs
           node r96/qa/r1921/strike-floor.cjs
@@ -2656,6 +2658,12 @@ jobs:
         run: |
           node r96/qa/r1700/r1714-decode-ahead-cpu-check.cjs
           node r96/qa/r2096/r2096-cpu-check.cjs
+          node r96/qa/r2055/r2055-cpu-check.cjs
+          node r96/qa/r2056/r2056-cpu-check.cjs
+          node r96/qa/r2057/r2057-cpu-check.cjs
+          node r96/qa/r2058/r2058-cpu-check.cjs
+          node r96/qa/r2780/r2780-cpu-check.cjs
+          node r96/qa/r2781/r2781-cpu-check.cjs
           node r96/qa/r2400/r2413-cpu-check.cjs
       - name: Verify R1715 effect overlap trimming gives the same picture with less work
         run: node r96/qa/r1700/r1715-overlap-pass-cpu-check.cjs
