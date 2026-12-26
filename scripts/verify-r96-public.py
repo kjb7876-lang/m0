@@ -9,7 +9,7 @@ for v in rows:
   expected[v["path"]]=v["sha256"]
  if v["path"] == "survival-relic-r1482.js":
   expected[v["path"]]=v["sha256"]
- if v['path'].startswith('story-set-r1740') or v['path'].startswith('story-plans-r1740') or v['path'].startswith('boss-rooms-r1741') or v['path'].startswith('assets/r1740/'):
+ if v['path'].startswith('story-set-r1740') or v['path'].startswith('story-plans-r1740') or v['path'].startswith('boss-rooms-r1741') or v['path'] in('wall-seams-r2760.js','samong-seats-r2760.js') or v['path'].startswith('assets/r1740/'):
   expected[v['path']]=v['sha256']
  if v["path"] == "hero-ascend-r1510.js":
   expected[v["path"]]=v["sha256"]
