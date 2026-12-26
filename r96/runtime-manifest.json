@@ -96818,6 +96818,11 @@
       "sha256": "2ee3093b3c0b7a5ad2caac40f182964a0dd4797c6b2478bdc87343ee48a29299"
     },
     {
+      "path": "boss-passage-r2954.js",
+      "bytes": 26912,
+      "sha256": "0759adbb12f1fe0523f71ea8968c434e12ffc4c3171137254be014d3ff355543"
+    },
+    {
       "path": "boss-pattern-fx-r1040.js",
       "bytes": 14550,
       "sha256": "1dbb3f568c6615624ff4aef027207a21b799272dff3ccad1abed64b0e7560e61"
@@ -98774,8 +98779,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 6622501,
-      "sha256": "88289e113c3fe5ff74cd0a9c3b6ac99af5d4d1b31700c3444fdbc35aa388db61"
+      "bytes": 6622549,
+      "sha256": "d0ebee48b7dafdd4b3c5c4b5989ea96752ca2bc0eac0ba6f9a8e5450e2bba295"
     },
     {
       "path": "ink-chars-r1090.js",
@@ -101178,9 +101183,9 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 20235,
-  "totalBytes": 2838347663,
-  "webHTMLSha256": "88289e113c3fe5ff74cd0a9c3b6ac99af5d4d1b31700c3444fdbc35aa388db61",
+  "fileCount": 20236,
+  "totalBytes": 2838374623,
+  "webHTMLSha256": "d0ebee48b7dafdd4b3c5c4b5989ea96752ca2bc0eac0ba6f9a8e5450e2bba295",
   "largest": [
     {
       "path": "index.html",
