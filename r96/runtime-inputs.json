@@ -19416,7 +19416,9 @@
     "assets/r2700/web.webp",
     "assets/r2700/yoyo.webp",
     "mob-shots-r2700.js",
-    "assets/r2464/bark-gash.webp"
+    "assets/r2464/bark-gash.webp",
+    "assets/r2700/herb.webp",
+    "assets/r2700/p_acid.webp"
   ],
   "mediaPaths": [
     "assets/final42-r88/effects/081/atlas.png",
@@ -20491,5 +20493,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "62e56f3b9715936d203ada47c3b6263c4ed5d0d2c2cb9901c239cf6afb3647f4"
+  "runtimeManifestSHA256": "9d13ad8940dfe9431a3ff788ca3f555201839b4e2af5b020659a48269c7b7d74"
 }

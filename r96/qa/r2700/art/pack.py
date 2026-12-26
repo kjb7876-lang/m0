@@ -4,7 +4,7 @@ import numpy as np
 from post import finish
 from PIL import Image
 R='/tmp/fx27/raw/';O='/tmp/fx27/out/'
-D=dict(stamp=(1,1),thornrose=(.86,1.0),glob=(.9,.8),spore=(1.0,.85),candy=(.92,.85),vial=(.9,.8),clockhand=(1.05,1),mirror=(1.05,1),syringe=(1.05,1),paper=(1,1),scream=(.95,.9),e_snake=(1.22,.95))
+D=dict(stamp=(1,1),thornrose=(.86,1.0),glob=(.78,.85),spore=(.86,.9),candy=(.92,.85),vial=(.9,.8),clockhand=(1.05,1),mirror=(1.05,1),syringe=(1.05,1),paper=(1,1),scream=(.95,.9),e_snake=(1.22,.95),needle=(.72,1.1),fork=(.78,1.05),dart=(.85,1.05),serpent=(.82,1.05))
 DUST=dict(wood='#3a2e22',rose='#2a1016',bone='#8a8272',glass='#5a727e',vial='#2a4a38',paper='#8a7f68',metal='#4a4038',ember='#2a1814',ink='#1c1822',acid='#3c4a1e',blood='#3a0e12',thread='#8a8474',ice='#4a3c66')
 hx=lambda h:np.array([int(h[i:i+2],16) for i in(1,3,5)],np.float32)/255
 def noise(seed,n):
@@ -18,6 +18,11 @@ def over(a,b): # b 위에 a
     A,B=a[...,3:],b[...,3:];al=A+B*(1-A);c=(a[...,:3]*A+b[...,:3]*B*(1-A))/np.maximum(al,1e-4);return np.dstack([c,al])
 def fade(a,f): # 맞은 순간 뒤로는 가운데(영웅 몸 자리)를 옅게
     y,x=np.mgrid[-1:1:a.shape[0]*1j,-1:1:a.shape[1]*1j];m=np.clip(1.5-np.hypot(x/.34,y/.62),0,1);a[...,3]*=1-m*(0 if f<2 else .30 if f<3 else .55);return np.clip(a,0,1)
+# 풀밭·돌바닥에 묻히던 초록·가는 물건에 짙은 테를 두른다(R2702)
+RIM={'glob','spore','needle','dart','fork','serpent','herb'}
+def rim(im):
+    from PIL import ImageFilter
+    al=im.getchannel('A');big=al.filter(ImageFilter.MaxFilter(5)).filter(ImageFilter.GaussianBlur(.7));o=Image.merge('RGBA',[Image.new('L',im.size,v) for v in (15,12,10)]+[big.point(lambda v:int(v*.88))]);o.alpha_composite(im);return o
 tot=0
 for n in sorted(os.listdir(R)):
     if len(sys.argv)>1 and n not in sys.argv[1].split(','): continue
@@ -28,6 +33,7 @@ for n in sorted(os.listdir(R)):
         im=finish(R+n+'/%02d.png'%f,C,gamma=g,sat=s,contrast=1.10)
         if k=='h_':
             a=np.asarray(im,np.float32)/255;im=Image.fromarray((fade(over(a,dust(f,C,DUST[n[2:]],len(n)*7+3)),f)*255+.5).astype('uint8'),'RGBA')
+        if n in RIM: im=rim(im)
         W.paste(im,(f%cols*C,f//cols*C))
     p=O+n.replace('h_','h_')+'.webp';W.save(p,quality=80,alpha_quality=88 if C==144 else 70,method=6);tot+=os.path.getsize(p)
 print('합',tot)

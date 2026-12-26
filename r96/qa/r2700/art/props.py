@@ -334,7 +334,17 @@ def dart(u): # 뼈 피리에서 나온 독침
         a=k*2.094+.3
         for i in range(9): x=-.45-i*.055; L=.26*math.sin(pi*(i+2)/12); o.append(tube('f',[(x,0,0),(x-.10,math.cos(a)*L*.6,math.sin(a)*L*.6),(x-.24,math.cos(a)*L,math.sin(a)*L)],[.026,.026,.004],f,5))
     return ro(o,u)
-OBJ=dict(stamp=stamp,cup=cup,pencil=pencil,dart=dart,thornrose=thornrose,syringe=syringe,rootspear=rootspear,harpoon=harpoon,crystal=crystal,lipstick=lipstick,feather=feather,rocket=rocket,clockhand=clockhand,serpent=serpent,needle=needle,fork=fork,fist=fist,vial=vial,eye=eye,skull=skull,hellskull=hellskull,goat=goat,lava=lava,glob=glob,trash=trash,coin=coin,bill=bill,candy=candy,yoyo=yoyo,gear=gear,lantern=lantern,moth=moth,seedpod=seedpod,phone=phone,camera=camera_,paper=paper,news=news,cleaver=cleaver,spore=spore,ring=ring,mirror=mirror,web=web,mask=mask,scream=scream,hands=hands)
+def herb(u): # 잠식된 약방 아낙: 붉은 실로 묶은 썩은 약초 다발. 잎끝이 말리고 진이 떨어진다
+    l=m_plain('#4e5c1e',.62,spec=.2); d=m_plain('#6e4a22',.65,spec=.2); w=m_wood('#0d0a06','#3a2c1a','#8a704a'); t=m_thread('#2a0508','#8a1a22','#d05058'); g=m_liquid('#070905','#2a3410','#a8b85a',.08,'#5a6a1a',.25); o=[]; ph=u*2*pi
+    for i in range(9):
+        a=i*2.4; r=.03+.010*i; R=.16+.045*i; k=1.0-.05*i; cu=.12*math.sin(ph+i)
+        P=spline([(-.12,r*math.cos(a),r*math.sin(a)),(.22,R*.75*math.cos(a),R*.75*math.sin(a)),(.55*k+.1,R*1.1*math.cos(a),R*1.1*math.sin(a)),(.80*k+.1,(R*1.35)*math.cos(a+.15),(R*1.35+cu)*math.sin(a+.15)),(1.02*k+.06,(R*1.45)*math.cos(a+.3),R*1.45*math.sin(a+.3)-.14+cu)],26)
+        o.append(tube('l%d'%i,P,[.012+.205*math.sin(pi*min(1,(j/25)**.8))*(1+.20*(j%4==0)) for j in range(25)]+[.003],d if i%3==2 else l,12,shape=lambda w_,b:1-.78*abs(math.sin(b)))); o.append(tube('v%d'%i,[p+Vector((0,-.012,.012)) for p in P],[.013*(1-j/27) for j in range(26)],w,6))
+    for i in range(8): a=i*2.4; o.append(tube('s%d'%i,spline([(-.05,.05*math.cos(a),.05*math.sin(a)),(-.45,.07*math.cos(a),.07*math.sin(a)),(-.85-.05*(i%3),.17*math.cos(a+.3),.17*math.sin(a+.3))],14),.026,w,8))
+    for i in range(5): e=prim('tor',t,major_radius=.105,minor_radius=.022,location=(-.20+.042*i,0,0)); e.rotation_euler=(.12*(i%2),pi/2,0); o.append(e)
+    o.append(tube('tt',spline([(-.18,-.10,0),(-.34,-.16,-.12),(-.55,-.14,-.10+.10*math.sin(ph)),(-.80,-.16,-.26+.10*math.sin(ph+1.2))],20),.018,t,7))
+    return group([ro(o,u)]+[sph(g,.045*(1-((u+i/3)%1)*.6),(.45-.35*i-.35*((u+i/3)%1),-.12,-.30-.42*((u+i/3)%1)),(1,1,1.5),16) for i in range(3)])
+OBJ=dict(herb=herb,stamp=stamp,cup=cup,pencil=pencil,dart=dart,thornrose=thornrose,syringe=syringe,rootspear=rootspear,harpoon=harpoon,crystal=crystal,lipstick=lipstick,feather=feather,rocket=rocket,clockhand=clockhand,serpent=serpent,needle=needle,fork=fork,fist=fist,vial=vial,eye=eye,skull=skull,hellskull=hellskull,goat=goat,lava=lava,glob=glob,trash=trash,coin=coin,bill=bill,candy=candy,yoyo=yoyo,gear=gear,lantern=lantern,moth=moth,seedpod=seedpod,phone=phone,camera=camera_,paper=paper,news=news,cleaver=cleaver,spore=spore,ring=ring,mirror=mirror,web=web,mask=mask,scream=scream,hands=hands)
 if __name__=='__main__':
     import os,sys,time,traceback
     names=sys.argv[1].split(',') if sys.argv[1]!='all' else list(OBJ); fs=[int(x) for x in sys.argv[2].split(',')]; res=int(os.environ.get('RES','240')); sm=int(os.environ.get('SM','12'))
