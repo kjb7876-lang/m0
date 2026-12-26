@@ -1,0 +1,3 @@
+NOT OK 새 파일이 오류 없이 실린다
+NOT OK 앞 여섯 방 뒤에 1부 뒤쪽 네 방이 붙는다 ["dist01","dist02","dist03","dist04","dist05","dist06"]
+R2953 0/2
