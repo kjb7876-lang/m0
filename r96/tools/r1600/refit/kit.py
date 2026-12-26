@@ -185,28 +185,45 @@ def seal(s,least=60,sweep=True):
     from scipy.sparse import coo_matrix;from scipy.sparse.csgraph import connected_components
     new=np.arange(len(s.F))>=s.nf0;sg=np.where(True,1,1);log=dict(crumbs=0,caps=0,cut=0)
     def comp():s.weld();f=s.g[s.F];n=s.g.max()+1;c=connected_components(coo_matrix((np.ones(len(f)*2),(np.r_[f[:,0],f[:,1]],np.r_[f[:,1],f[:,2]])),(n,n)),directed=False)[1][f[:,0]];return f,c
-    for turn in range(6):
+    for turn in range(12):
         f,c=comp();ok=(f[:,0]!=f[:,1])&(f[:,1]!=f[:,2])&(f[:,0]!=f[:,2]);_,u=np.unique(np.sort(f,1)*[1,1,1],axis=0,return_index=True);n=np.bincount(c);small=(n[c]<least)&~new&sweep;keep=ok&~small;log['crumbs']+=int((~keep).sum());s.F,s.L,new=s.F[keep],s.L[keep],new[keep];f=f[keep]
         # open edges, walked into rings
         e=np.r_[f[:,[0,1]],f[:,[1,2]],f[:,[2,0]]];v=np.r_[s.F[:,[0,1]],s.F[:,[1,2]],s.F[:,[2,0]]];own=np.tile(np.arange(len(f)),3);key=np.sort(e,1);_,iv,ct=np.unique(key,axis=0,return_inverse=True,return_counts=True);k=np.flatnonzero(ct[iv.reshape(-1)]==1)
         if not len(k):break
-        nxt={}
-        for i in k:nxt.setdefault(e[i,0],[]).append(i)
         rings=[]
-        while nxt:
-            a0=next(iter(nxt));r=[];seen={};a=a0
-            while a in nxt:
-                if a in seen:      # a ring closed inside the walk: cut it off
-                    rings.append(r[seen[a]:]);r=r[:seen[a]];seen={e[i,0]:q for q,i in enumerate(r)};
-                    if not r and a not in nxt:break
-                seen[a]=len(r);i=nxt[a].pop()
-                if not nxt[a]:del nxt[a]
-                r.append(i);a=e[i,1]
-            if a in seen:rings.append(r[seen[a]:]);r=r[:seen[a]]
-            if r:rings.append(r)
+        if turn%2==0:      # follow the edges the way their faces run
+            nxt={}
+            for i in k:nxt.setdefault(e[i,0],[]).append(i)
+            while nxt:
+                a0=next(iter(nxt));r=[];seen={};a=a0
+                while a in nxt:
+                    if a in seen:      # a ring closed inside the walk: cut it off
+                        rings.append(r[seen[a]:]);r=r[:seen[a]];seen={e[i,0]:q for q,i in enumerate(r)};
+                        if not r and a not in nxt:break
+                    seen[a]=len(r);i=nxt[a].pop()
+                    if not nxt[a]:del nxt[a]
+                    r.append(i);a=e[i,1]
+                if a in seen:rings.append(r[seen[a]:]);r=r[:seen[a]]
+                if r:rings.append(r)
+        else:      # where sheets touch, that walk stops short: edges with an odd number of faces always close into loops
+            od=np.flatnonzero(ct%2==1);U=np.unique(key,axis=0);at={};left=set(od.tolist())
+            for q in od:[at.setdefault(int(w),[]).append(int(q)) for w in U[q]]
+            while left:
+                q=next(iter(left));a0,a=int(U[q][0]),int(U[q][1]);left.discard(q);path=[a0,a]
+                while path[-1]!=a0:
+                    w=[z for z in at[path[-1]] if z in left]
+                    if not w:break
+                    left.discard(w[0]);y=U[w[0]];path.append(int(y[1] if y[0]==path[-1] else y[0]))
+                    if path[-1] in path[:-1] and path[-1]!=a0:h=path.index(path[-1]);loops=path[h:];path=path[:h+1];rings.append(loops)
+                if path[-1]==a0:rings.append(path)
+            R2=[];edge={(int(a),int(b)):z for z,(a,b) in enumerate(e)}
+            for r in rings:
+                fw=sum((a,b) in edge for a,b in zip(r[:-1],r[1:]));bw=sum((b,a) in edge for a,b in zip(r[:-1],r[1:]));r=r if fw>=bw else r[::-1];R2.append([edge.get((a,b),edge.get((b,a))) for a,b in zip(r[:-1],r[1:])])
+                s._at=getattr(s,'_at',{});s._at[id(R2[-1])]=[v[z,0] if e[z,0]==a else v[z,1] for z,a in zip(R2[-1],r[:-1])]
+            rings=R2
         A=[];FF=[];LL=[];NW=[];base=len(s.V);VV=[];src=[]
         for r in rings:
-            p=[v[i,0] for i in r]+([v[r[-1],1]] if e[r[-1],1]!=e[r[0],0] else []);m=len(p);
+            p=s._at[id(r)] if turn%2 else [v[i,0] for i in r]+([v[r[-1],1]] if e[r[-1],1]!=e[r[0],0] else []);m=len(p);
             if m<3:continue
             P=s.V[p];b=base+len(src);src+=[p[0]]*m if m<=6 else p;VV+=list(P);t=[]
             if m<=6:t=[(b,b+q+1,b+q) for q in range(1,m-1)]
@@ -214,7 +231,9 @@ def seal(s,least=60,sweep=True):
                 src.append(p[int(np.argmin(np.linalg.norm(P-P.mean(0),axis=1)))]);VV.append(P.mean(0));t=[(b+m,b+(q+1)%m,b+q) for q in range(m)]
             FF+=t;LL+=[s.L[own[r[0]]]]*len(t);NW+=[new[own[r[0]]]]*len(t);
             s._w=getattr(s,'_w',[]);A+=[p[q] for q in range(m)]+([src[-1]] if m>6 else [])
-        if not FF:break
+        if not FF:
+            if turn%2:break
+            continue
         n0=len(s.V);log['caps']+=len(FF);s.V=np.r_[s.V,np.array(VV)];uvs=s.UV[src];s.UV=np.r_[s.UV,uvs];s.JO=np.r_[s.JO,s.JO[A]];s.W=np.r_[s.W,s.W[A]];FF=np.array(FF);fn=np.cross(s.V[FF[:,1]]-s.V[FF[:,0]],s.V[FF[:,2]]-s.V[FF[:,0]]);N=np.zeros((len(VV),3));[np.add.at(N,FF[:,q]-n0,fn) for q in range(3)];s.N=np.r_[s.N,unit(N)];s.F=np.r_[s.F,FF];s.L=np.r_[s.L,LL];new=np.r_[new,np.array(NW,bool)]
     # small new pieces: every face into four, until there are enough
     for _ in range(3):
