@@ -366,7 +366,7 @@ function coreTick(dt){const st=CS(),c=room.survivalR600.centre,core=S.core,t=G((
    const L=e.r600Slot,tx=L?c.x+Math.cos(L.a)*L.r:c.x,ty=L?c.y+Math.sin(L.a)*L.r:c.y;
    const d0=Math.hypot(sn.x-tx,sn.y-ty),was=!!e.r600AtCore,at=was?d0<SLOT_LEAVE:!!L&&d0<SLOT_ARRIVE;e.r600AtCore=at;
    if(at){if(!was&&L){e.x=tx;e.y=ty;}else{e.x=sn.x;e.y=sn.y;}e.moving=false;}// R1495b: 닿는 순간 자리 한가운데에 선다(남은 0.06칸까지 채움) — 옆 고리 몹과 간격이 좁아지지 않게.
-   else{const k=Math.max(0,Math.min(1.25*(e.speed||1)*dt,L?d0:d0-CORE_STOP))/Math.max(.001,d0);e.x=sn.x+(tx-sn.x)*k;e.y=sn.y+(ty-sn.y)*k;e.moving=true;}
+   else{const q=coreStep(e,sn,tx,ty,Math.max(0,Math.min(1.25*(e.speed||1)*dt,L?d0:d0-CORE_STOP)),dt);e.x=q.x;e.y=q.y;e.moving=true;}
    e.direction=typeof facing==='function'?G(()=>facing(c.x-e.x,c.y-e.y),e.direction):e.direction;}
   else{e.r600AtCore=false;e.r600Slot=null;}
   const dc=Math.hypot(e.x-c.x,e.y-c.y);
@@ -385,7 +385,17 @@ function pickSlot(e,p,c){const base=Math.atan2(p.y-c.y,p.x-c.x);for(let ring=0;r
  for(const o of room.enemies)if(o!==e&&o.r600Slot&&o.r600Slot.r===r&&living(o))taken.push(o.r600Slot.a);
  for(let k=0;k*sep<=Math.PI;k++)for(const sg of k?[1,-1]:[1]){const a=base+sg*k*sep;if(taken.every(b=>Math.abs(Math.atan2(Math.sin(a-b),Math.cos(a-b)))>=sep*.999))return {a,r};}}
  return {a:base,r:CORE_STOP+6*SLOT_GAP};}
-function snapCoreWalkers(){if(!here())return;for(const e of room.enemies){if(!living(e)||!e.r600Core||e.r600Boss)continue;const dp=heroDist(e);e.r600Chase=e.r600Chase?dp<=CHASE_OFF:dp<=CHASE_ON;e.r600Snap=e.r600Chase?null:{x:e.x,y:e.y};}}
+// R2990: 구슬로 걷는 길이 조형물을 그대로 뚫고 지나갔다. 그 안에서 영웅이 다가와 엔진 걸음으로 바뀌면 안전한 자리로 1~2칸 훌쩍 옮겨졌다.
+//  앞이 막히면 덜 꺾이는 쪽부터 비켜 걷고(한번 고른 쪽을 지킴), 4초 넘게 못 비키면 예전처럼 곧장 지나간다.
+const bodyR=e=>Math.max(.12,+(e.combatProfile?.bodyBlock?.r||e.radius||.3))+.14,propAt=(e,x,y)=>G(()=>blocked(x,y,bodyR(e),room)===true,false),inProp=e=>propAt(e,e.x,e.y),TURNS=[.5,.95,1.4,1.85,2.4];
+function coreStep(e,sn,tx,ty,len,dt){const a=Math.atan2(ty-sn.y,tx-sn.x),at=b=>({x:sn.x+Math.cos(b)*len,y:sn.y+Math.sin(b)*len});
+ let inside=null;const hit=(b,r)=>propAt(e,sn.x+Math.cos(b)*r,sn.y+Math.sin(b)*r),open=b=>!hit(b,Math.max(len,.24))&&(!hit(b,len)||(inside??=propAt(e,sn.x,sn.y)));
+ if(!(len>0)||open(a)){e.r600Turn=Math.max(0,(e.r600Turn||0)-dt);if(!(e.r600Turn>0))e.r600Side=0;return at(a);}
+ if((e.r600Turn||0)<4){e.r600Turn=(e.r600Turn||0)+dt;const s0=e.r600Side||0;
+  if(s0)for(const side of [s0,-s0])for(const d of TURNS)if(open(a+side*d)){e.r600Side=side;return at(a+side*d);}
+  if(!s0)for(const d of TURNS)for(const side of [1,-1])if(open(a+side*d)){e.r600Side=side;return at(a+side*d);}}
+ return at(a);}
+function snapCoreWalkers(){if(!here())return;for(const e of room.enemies){if(!living(e)||!e.r600Core||e.r600Boss)continue;const dp=heroDist(e);/* R2990: 조형물을 지나는 중이면 다 빠져나온 뒤에 영웅을 쫓는다. 안에서 엔진 걸음으로 바꾸면 안전한 자리로 1~2칸 훌쩍 옮겨졌다 */e.r600Chase=e.r600Chase?dp<=CHASE_OFF:dp<=CHASE_ON&&!inProp(e);e.r600Snap=e.r600Chase?null:{x:e.x,y:e.y};}}
 // R1495: 코어에 붙은 몹은 1초마다 코어를 친다 — 그 박자에 맞춰 그릴 때만 공격 자세(준비→휘두르기)를 보여 준다. 판정·피해 없음(그림 전용, 그린 뒤 되돌림).
 function coreSwing(e,t){if(!e||!e.r600AtCore||e.r600Chase||e.attack||!(e.hp>0)||e.boss||e.midboss||e.persona||e.r600Boss)return null;const sh=e.combatProfile?.attackShape;if(!sh)return null;
  const w=Math.min(.45,Math.max(.12,Number(sh.windup)||.3)),a=Math.min(.4,Math.max(.1,Number(sh.active)||.2)),p=t-(e.r600CoreAt||-9);if(!(p>=0))return null;
@@ -440,6 +450,8 @@ function renderChoice(total){
  setTimeout(()=>{try{document.getElementById('r600Pick0')?.focus?.();}catch(_){}},30);}
 
 // ── 끝 ──
+// R2990 보물함: 강화 n개를 고르기 창 없이 바로 붙인다(후보·한도는 고르기 창과 같음). 붙은 것의 이름·단계를 돌려준다.
+window.__STORYWORLD_SURVIVAL_GRANT_R2990__=n=>{const out=[];n=Math.max(0,Math.min(9,Math.floor(+n)||0));for(let k=0;k<n&&S?.active&&!S.over;k++){const o=pickThree(pool())[0];if(!o)break;apply({...o,auto:true});out.push({name:o.name,kind:o.kind,level:(+o.level||0)+1});if(o.kind==='mend')break;}return out;};
 function over(why){if(!S||S.over)return;snd('r546Fall',true);S.over=true;S.overWhy=why;S.overAt=G(()=>time,0);S.overWall=performance.now();S.overSecs=Math.round((Date.now()-S.startWall)/1000);narrStop();try{clearControls?.();}catch(_){}
  /* 코어 파괴는 Dots 파괴 시트(12칸 ≈ 1초)를 다 보여 준 뒤 결과 창 — 창이 열리면 화면이 멈추고 어두워져 파괴 장면이 안 보인다 */
  if(why==='core')S.panelAfter=S.overWall+DIE_MS;/* 창은 tick 감싸기가 이 시각 뒤에 연다 */else resultPanel();}

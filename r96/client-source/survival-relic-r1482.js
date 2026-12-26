@@ -106,6 +106,10 @@ function draw(){const S=cur(),r=live();if(!r||!base(S))return {ok:false,why:'off
  r.miss=had||hasT2(r.ids)?0:(r.miss|0)+1;return {ok:true,id,pity:roll.pity};}
 function combine(k){const S=cur(),r=live();if(!r||!base(S))return {ok:false,why:'off'};const f=recipeFor(r.ids,k);if(!f)return {ok:false,why:'recipe'};if(!spend(f.cost))return {ok:false,why:'cost'};
  const keep=r.ids.filter((_,i)=>i!==f.a&&i!==f.b);keep.push(f.out);r.ids=keep;bump(r);stats.combines++;return {ok:true,id:f.out};}
+// R2990 보물함: 짝이 맞는 성유물이 있으면 결정 없이 완성하고(높은 단계 먼저), 없으면 큰 함(more)에서 새 성유물 하나. 돌려주는 값 {id,name,made} 또는 null
+function gift(more){const S=cur(),r=live();if(!r||!base(S))return null;const f=recipesFor(r.ids).sort((a,b)=>BY[b.out].tier-BY[a.out].tier)[0];
+ if(f){r.ids=r.ids.filter((_,i)=>i!==f.a&&i!==f.b);r.ids.push(f.out);bump(r);stats.combines++;return {id:f.out,name:BY[f.out].name,made:true};}
+ if(!more||r.ids.length>=SLOTS)return null;const had=hasT2(r.ids),q=drawRoll(undefined,r.ids,r.miss);r.ids.push(q.id);bump(r);stats.draws++;r.miss=had||hasT2(r.ids)?0:(r.miss|0)+1;return {id:q.id,name:BY[q.id].name,made:false};}
 function sell(i){const S=cur(),r=live();if(!r||!base(S))return {ok:false,why:'off'};const id=r.ids[i];if(!id)return {ok:false,why:'none'};
  const back=REFUND[BY[id].tier]||0;if(!G(()=>HD().give(back)===true,false))return {ok:false,why:'off'};r.ids.splice(i,1);bump(r);
  if(r.awake&&topTier(r.ids)<2){/* 각성은 한 번 얻으면 판 끝까지 유지(되돌림 없음) */}stats.sells++;return {ok:true,id,back};}
@@ -380,7 +384,7 @@ function bind(rerender){try{const q=s=>document.querySelectorAll(s),re=m=>{try{r
  for(const b of q('[data-r1482wake]'))b.onclick=()=>{const r=wake();re(r.ok?'히든 각성!':WHY[r.why]);};
  for(const b of q('[data-r1482hidden]'))b.onclick=()=>{G(()=>HD().close(),0);const r=summonHidden();if(!r.ok)G(()=>toast(WHY[r.why],2.4),0);};}catch(e){fail(e);}}
 
-window.__STORYWORLD_SURVIVAL_RELIC_R1482__=Object.freeze({revision:REV,enabled,panelHtml,bind,draw,combine,sell,wake,summonHidden,hiddenReady,finalReady,finalEnter,
+window.__STORYWORLD_SURVIVAL_RELIC_R1482__=Object.freeze({revision:REV,enabled,panelHtml,bind,draw,combine,gift,sell,wake,summonHidden,hiddenReady,finalReady,finalEnter,
  state:()=>{const r=live();return r?{ids:[...r.ids],awake:r.awake,hiddenUp:hiddenUp(r),hiddenBeaten:r.hiddenBeaten,finalWon:r.finalWon,stats:{...(statsNow()||{})},final:F?{obAlive:F.obAlive,burst:G(()=>time,0)<F.burstUntil,zone:!!F.zone}:null}:null;},
  inspect:()=>({revision:REV,stats:{...stats},lastError,wing:wingReg,final:!!F,newWebGL:false}),
  pure:Object.freeze({COST,REFUND,SLOTS,REWARD,WAKE,CAP,WAKE_BONUS,FINAL,HIDDEN_HP,PITY,LS_RATE,RELICS,BY,RECIPES,T1,ICON_VER,ATLAS_SHEETS,ATLAS_MAP,FAM_COL,TIER_COL,FAM_NAME,relicIcon,svgIcon,sumStats,recipeFor,recipesFor,topTier,wakeOk,auraPlan,drawRoll,hasT2,partners,bookHtml,zoneSpots,inZone,bossMul,describe})});
