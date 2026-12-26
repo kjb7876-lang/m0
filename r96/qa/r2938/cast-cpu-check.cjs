@@ -16,13 +16,13 @@ const BOSS={
   old:{...six('assets/r1395/020-black-mage-corpse-warden/'),...Object.fromEntries([1,2,3,4].map(i=>[`assets/r104/bosses/mb-ep1b08-p${i}.webp`,[435,429]])),...Object.fromEntries(['side','up','down'].map(v=>[`assets/r974/move/mb-ep1b08-${v}.webp`,[1536,384]])),'assets/rc140/story-cycle-motions/mb-ep1b08.png':[2172,724]},
   keep:['assets/r104/bosses/mb-ep1b05-p1.webp','assets/r974/move/mb-ep1b05-side.webp','assets/r1358/mb-ep1b08-cathedral-spear.webp','assets/vfx/v31330/mb-ep1b08/tear.webp','assets/r1395/021-cyborg-chairman-bio-bootloader/walk_side6.webp']},
  // 정본: 산장에서 앓는 어머니를 흔들던 가난한 소년. 검은 누더기 망토(R1395) → 누빈 솜 점퍼, 빨간 목도리, 골덴 바지, 털 장화. 황금 깃털과 동전 주머니는 그대로
- 'b06b-boss@ep1b06b':{name:'소년이 된 총지배인 · 맘몬',dir:'assets/r2935/mammon-boy/',files:15,kid:'mammonBoy',glb:'assets/r1590/ep1b06b-boss-mammon-boy.glb',was:'b7e396dd0f779f0d1b9ba0f98c14a7ed2653a89b6af2e949e2c937ef078bf684',max:1.6e6,vis:[365,395],
+ 'b06b-boss@ep1b06b':{name:'소년이 된 총지배인 · 맘몬',dir:'assets/r2935/mammon-boy/',files:15,kid:'mammonBoy',glb:'assets/r1590/ep1b06b-boss-mammon-boy.glb',was:'b7e396dd0f779f0d1b9ba0f98c14a7ed2653a89b6af2e949e2c937ef078bf684',max:1.6e6,vis:[310,345],
   old:{...six('assets/r1395/015-mammon-boy-general-manager/'),'assets/r1395/015-mammon-boy-general-manager/idle_side4.webp':[2048,512],'assets/r1395/015-mammon-boy-general-manager/hit_side3.webp':[1536,512],...Object.fromEntries([1,2,3,4].map(i=>[`assets/r104/bosses/b06b-boss-p${i}.webp`,[296,433]])),'assets/sw0014/b06b-boss-gait.webp':[1362,344]},
   keep:['assets/r104/bosses/b05-boss-p1.webp','assets/sw0014/b05-boss-gait.webp','assets/vfx/v31323/boss/b06b-boss/ep1b06b_candy_yoyo_spike_burst.webp','assets/r1590/ep1b06b-boss-thorn-warden.glb'],
   doll:{fn:'kid',want:[/CO='#5d6449'/,/scarf=mk\('#8e2c2a'/,/scarf\.setAttribute\('d'/]}},
  // R2941~R2945. 아래 다섯은 3D 의 뼈와 동작을 그대로 두고 그림판만 다시 칠했다
  // 정본: 1408호 병원의 안정화 감독. 피에 전 갈색 누더기(R1395) → 흰 의사 가운과 수술 모자·장갑, 흰 병원 신발
- 'mb-ep1a08@ep1a08':{name:'백의 안정화 감독',dir:'assets/r2935/stabilizer/',files:18,kid:'stabilizer',glb:'assets/r1590/ep1a08-boss-stabilizer.glb',was:'000f502e185717b938ce9c18b752ee94e0b1619679c1d3948ee5864750e00cd4',max:1.1e6,vis:[380,400],
+ 'mb-ep1a08@ep1a08':{name:'백의 안정화 감독',dir:'assets/r2935/stabilizer/',files:18,kid:'stabilizer',glb:'assets/r1590/ep1a08-boss-stabilizer.glb',was:'000f502e185717b938ce9c18b752ee94e0b1619679c1d3948ee5864750e00cd4',max:1.1e6,vis:[300,345]/* R2948: 머리 위로 솟던 형광등 막대가 없어져 선 키가 곧 사람 키 */,
   old:{...six('assets/r1395/215-stabilization-supervisor/'),'assets/r1395/215-stabilization-supervisor/idle_side4.webp':[2048,512],'assets/r1395/215-stabilization-supervisor/hit_side3.webp':[1536,512],...Object.fromEntries([1,2,3,4].map(i=>[`assets/r104/bosses/mb-ep1a08-p${i}.webp`,[359,480]])),
    ...Object.fromEntries(['side','up','down'].map(v=>[`assets/r974/move/mb-ep1a08-${v}.webp`,[1536,384]])),'assets/rc140/story-cycle-motions/mb-ep1a08-atlas.png':[1536,1024]},
   keep:['assets/r1358/mb-ep1a08-fluorescent-tube.webp','assets/vfx/v31330/mb-ep1a08/tear.webp','assets/r104/bosses/mb-ep1b05-p1.webp','assets/rc140/story-cycle-motions/mb-ep1a08s-atlas.png']},
@@ -31,7 +31,7 @@ const BOSS={
   old:{...six('assets/r1395/042-vacancy-ledger-night-auditor/'),...Object.fromEntries([1,2,3,4].map(i=>[`assets/r104/bosses/mb-murder02-p${i}.webp`,[305,412]])),'assets/r1029/float/mb-murder02-p4.webp':[1696,256],'assets/r1367/mb-murder02-walk8.webp':[1848,344],'assets/rc140/story-cycle-motions/mb-murder02.png':[2172,724]},
   keep:['assets/r1358/mb-murder02-vacancy-ledger.webp','assets/r1367/murder04-mid-walk8.webp','assets/r104/bosses/mb-murder03-p4.webp']},
  // 정본: 비 오는 밤 횡단보도의 목격자. 검은 누더기 망토(R1395) → 흙탕물이 튄 투명 우비, 형광 안전 조끼, 붉은 고무 장갑, 남색 작업 바지
- 'mb-murder01@murder01':{name:'파란불 역주행 목격자',dir:'assets/r2935/wrong-way-witness/',files:16,kid:'wrongwaywitness',own:0,glb:'assets/r1590/murder01-boss-wrong-way-witness.glb',was:'b05184aa0456434d2ea12dc2458b203fab909af175d87feb624588e550d77224',max:1.62e6,vis:[380,405],
+ 'mb-murder01@murder01':{name:'파란불 역주행 목격자',dir:'assets/r2935/wrong-way-witness/',files:16,kid:'wrongwaywitness',own:0,glb:'assets/r1590/murder01-boss-wrong-way-witness.glb',was:'b05184aa0456434d2ea12dc2458b203fab909af175d87feb624588e550d77224',max:1.62e6,vis:[295,325],
   old:{...six('assets/r1395/041-blue-signal-wrong-way-witness/'),...Object.fromEntries([1,2,3,4].map(i=>[`assets/r104/bosses/mb-murder01-p${i}.webp`,[367,418]])),'assets/r1029/float/mb-murder01-p4.webp':[2016,256],'assets/r1367/mb-murder01-walk8.webp':[2256,344],'assets/rc140/story-cycle-motions/mb-murder01.png':[2172,724]},
   keep:['assets/r1358/mb-murder01-blue-light-streak.webp','assets/vfx/v31330/mb-murder01/tear.webp','assets/r104/bosses/mb-murder03-p1.webp']},
  // 정본: 옥상의 파란불 집행체. 검은 누더기와 나무 상자(R1395) → 파란 우비와 고무 장화, 등에 꺾인 가드레일, 손에 보행자 신호등

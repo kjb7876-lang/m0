@@ -11,7 +11,7 @@
 (()=>{'use strict';
 if(typeof window==='undefined'||window.__STORYWORLD_SURVIVAL_SURGE_R2990__)return;
 const REV='R2990-survival-surge-1',KEY='storyworld.r2990.surge',TAU=Math.PI*2;
-const C=Object.freeze({MIN_R:12,RING_R:13.5,GAP:1.25,LULL_MIN:1.1,LULL_MAX:4.8,STUCK:9,HOLD:2.6,NEED:45,NEED_STEP:15,NEED_MAX:120,FEVER:7,KEEP:4,DRAIN:4,BURST_R:2.1,BURST_HIT:6,BURST_FRAME:3,BURST_QUEUE:36,BURST_DMG:.6,BURST_WAIT:.07,BURST_GAP:.065,TAKE:1.35,CHEST_WAIT:14,CHEST_OUT:.55,GIFT:.5});
+const C=Object.freeze({MIN_R:12,RING_R:13.5,GAP:1.25,LULL_MIN:1.1,LULL_MAX:4.8,STUCK:9,HOLD:2.6,NEED:45,NEED_STEP:15,NEED_MAX:120,FEVER:7,KEEP:4,DRAIN:4,BURST_R:2.1,BURST_HIT:6,BURST_FRAME:3,BURST_QUEUE:36,BURST_DMG:.6,BURST_WAIT:.07,BURST_GAP:.065,TAKE:1.35,CHEST_WAIT:14,CHEST_OUT:.55,CORE_R:1.5,FEVER_TITLE:1.2,GIFT:.5});
 const SHAPES=Object.freeze(['herd','pincer','hunt','tide','ring','spiral','all']),BEAR=Object.freeze({E:0,S:Math.PI/2,W:Math.PI,N:-Math.PI/2}),NAME=Object.freeze({E:'동쪽',S:'남쪽',W:'서쪽',N:'북쪽'}),GAPS=Object.freeze(Object.values(NAME));
 // g = 무리 하나의 크기(동시 수 상한이 작으면 줄고 그만큼 무리 수가 는다), pace = 걸음 배수
 const FORM=Object.freeze({
@@ -68,13 +68,19 @@ function burstAt(t,last){t=fin(t,0);const a=t+C.BURST_WAIT,b=last+C.BURST_GAP;re
 function nextBurst(L,at){if(!L||!L.length)return -1;if(!at)return 0;let k=0,d=Infinity;for(let i=0;i<L.length;i++){const q=Math.hypot(L[i].x-at.x,L[i].y-at.y);if(q<d){d=q;k=i;}}return k;}
 // 열리는 함은 영웅보다 화면 뒤, 옆으로 한 칸쯤 비킨다(떨어져 있던 쪽 먼저, 막히면 반대쪽)
 const SEATS=Object.freeze([1.35,1.6,1.1]);
-function chestSeat(c,p,ok){const s=(c.x-c.y)-(p.x-p.y)>=0?1:-1;for(const d of SEATS)for(const k of [s,-s]){const q=k>0?{x:p.x+.05,y:p.y-d}:{x:p.x-d,y:p.y+.05};if(ok(q))return q;}return {x:p.x-.75,y:p.y-.75};}
+function chestSeat(c,p,ok,core){const s=(c.x-c.y)-(p.x-p.y)>=0?1:-1,far=q=>{if(!core)return true;const x=(q.x-q.y)-(core.x-core.y),y=((q.x+q.y)-(core.x+core.y))/2;/* 화면에서 구슬 체력 막대 자리 */return Math.hypot(q.x-core.x,q.y-core.y)>=C.CORE_R&&!(Math.abs(x)<2.2&&y>-.3&&y<2.6);};/* 구슬과 겹치지 않는 자리 먼저, 모자라면 영웅 바로 옆까지 */
+ for(const near of core?[far,()=>true]:[far]){for(const d of SEATS)for(const k of [s,-s]){const q=k>0?{x:p.x+.05,y:p.y-d}:{x:p.x-d,y:p.y+.05};if(near(q)&&ok(q))return q;}
+  if(core)for(const d of [1.3,1.6,1.9])for(const k of [s,-s]){const q={x:p.x+k*d,y:p.y-k*d};if(near(q)&&ok(q))return q;}}
+ return {x:p.x-.75,y:p.y-.75};}
 // 다 준 뒤 left 초 동안 옅어지고, 영웅이 함 뒤로 들어가면 옅게
 function chestAlpha(c,p,left){const f=clamp(left/C.CHEST_OUT,0,1);if(!p)return f;const sx=(c.x-c.y)-(p.x-p.y),sy=((c.x+c.y)-(p.x+p.y))/2;return sy>.05&&sy<1.7&&Math.abs(sx)<1.5?Math.min(f,.3):f;}
 // 얻은 것이 함(a)에서 튀어 올랐다가 영웅(b)에게 빨려 든다. k 0~1, up 은 튀는 높이(화면 점)
 function giftAt(a,b,k,up){k=clamp(k,0,1);const e=k*k*(3-2*k)*k;return {x:a.x+(b.x-a.x)*e,y:a.y+(b.y-a.y)*e-Math.sin(Math.PI*Math.min(1,k*1.15)**.7)*up*(1-e)};}
 function burstTargets(at,L){const out=[];for(const e of L||[]){if(!living(e)||big(e))continue;const d=Math.hypot(e.x-at.x,e.y-at.y);if(d<=C.BURST_R)out.push([d,e]);}return out.sort((a,b)=>a[0]-b[0]).slice(0,C.BURST_HIT).map(q=>q[1]);}
 
+// 무리가 나오는 중에 부서진 둥지(gone) 쪽 남은 자리는 살아 있는 둥지로 돌린다
+const sideOf=(q,f)=>{const a=Math.atan2(q.y-f.y,q.x-f.x);let best='E',d=9;for(const k in BEAR){const w=Math.abs(Math.atan2(Math.sin(a-BEAR[k]),Math.cos(a-BEAR[k])));if(w<d){d=w;best=k;}}return best;};
+function redirect(L,i,f,gone,nest){return L.map((q,k)=>k<i||!gone.includes(sideOf(q,f))?q:nest(q));}
 // ── 실행 ──
 const now=()=>G(()=>time,0),B=()=>G(()=>window.__STORYWORLD_SURVIVAL_R600__.wings,null),snd=k=>{try{if(typeof sound==='function')sound(k);}catch(_){}},say=(t,s)=>{try{toast(t,s||2.4);}catch(_){}};
 let lastBurst=null,st=null,fever=feverNew(),chests=[],queue=[],marks=[],miss=0,home=null,run=null,serial=0,shown=0,lastAt=NaN;
@@ -93,6 +99,7 @@ function spawn(x,t,env){try{sync(x);const w=x.w,f=formOf(w.n);
  if(st.i>=st.list.length){if(!ready({since:t-st.last,alive:env.alive,room:room0,want}))return true;
   const fo=focusOf(f.shape,env.A,env.c),s=spots({shape:f.shape,n:Math.min(want,Math.max(1,room0)),focus:fo,A:env.A,sides:env.sides,rnd:Math.random,index:st.k+x.side});
   Object.assign(st,{list:s.list,i:0,made:[],focus:fo,hold:s.hold,until:t+C.HOLD,k:st.k+1});stats.groups++;if(s.gap)say('포위 · '+s.gap+'이 비어 있습니다',2.4);else if(st.k>1&&f.shape==='herd'&&s.side)say('떼몰이 · '+NAME[s.side],1.4);}
+ {const gone=(st.sides||env.sides).filter(k=>!env.sides.includes(k));if(gone.length&&st.i<st.list.length)st.list=redirect(st.list,st.i,env.c,gone,env.nest);st.sides=env.sides.slice();}
  const p=G(()=>player,null),n=Math.min(env.low?4:6,st.list.length-st.i,w.left,room0);
  for(let q=0;q<n;q++){let at=st.list[st.i++];
   // 보이는 자리에서 솟아나지 않게: 영웅에게 너무 가깝거나 막힌 자리면 가장 가까운 살아 있는 둥지에서 나온다
@@ -129,7 +136,7 @@ function onKill(e){if(!on()||!base()||!run)return;if(e.r2990Chest){if(solo())dro
 // ── 보물함 ──
 function drop(e){const A=G(()=>room.survivalR600.arena,null);if(!A||chests.length>=6)return;const c={x:clamp(e.x,A.x0+1,A.x1-1),y:clamp(e.y,A.y0+1,A.y1-1),at:now(),open:false,openAt:0,give:[],next:0,endAt:null,k:e.r2990Kind||0};chests.push(c);stats.chests++;
  room.props.push({id:'r2990:chest:'+(++serial),r2990Chest:c,x:c.x,y:c.y,solid:false,visible:true,autoTargetEligible6:false,label:'보물함',height:64});say('보물함이 떨어졌습니다',2);snd('pickup');}
-function openChest(c,t){c.open=true;c.openAt=t;c.next=t+.42;stats.opened++;/* 영웅을 가리지 않게 옆 뒤로 튀어 가서 열린다 */{const p=G(()=>player,null);if(p&&Math.hypot(p.x-c.x,p.y-c.y)<3){const q=chestSeat(c,p,z=>!G(()=>blocked(z.x,z.y,.35,room),false));c.fx=c.x;c.fy=c.y;c.tx=q.x;c.ty=q.y;}}const k=c.k||chestRoll(Math.random(),miss);miss=k===1?miss+1:0;const L=G(()=>window.__STORYWORLD_SURVIVAL_GRANT_R2990__(k),[])||[];stats.gifts+=L.length;c.give=L.map(q=>({name:q.name,kind:q.kind,note:q.kind==='mend'?'':'단계 '+q.level}));
+function openChest(c,t){c.open=true;c.openAt=t;c.next=t+.42;stats.opened++;/* 영웅을 가리지 않게 옆 뒤로 튀어 가서 열린다 */{const p=G(()=>player,null);if(p&&Math.hypot(p.x-c.x,p.y-c.y)<3){const q=chestSeat(c,p,z=>!G(()=>blocked(z.x,z.y,.35,room),false),G(()=>room.survivalR600.centre,null));c.fx=c.x;c.fy=c.y;c.tx=q.x;c.ty=q.y;}}const k=c.k||chestRoll(Math.random(),miss);miss=k===1?miss+1:0;const L=G(()=>window.__STORYWORLD_SURVIVAL_GRANT_R2990__(k),[])||[];stats.gifts+=L.length;c.give=L.map(q=>({name:q.name,kind:q.kind,note:q.kind==='mend'?'':'단계 '+q.level}));
  const r=G(()=>window.__STORYWORLD_SURVIVAL_RELIC_R1482__.gift(k>=3),null);if(r){stats.relics++;c.give.push({name:r.name,kind:'relic',note:r.made?'조합 완성':'새 성유물'});}
  marks.push({k:'bloom',x:c.tx??c.x,y:c.ty??c.y,at:t+.2,life:.8,back:true,s:k===5?2.4:k===3?1.9:1.5});rowsOpen(k);snd('clear');}
 
@@ -154,7 +161,7 @@ function css(){if(document.getElementById('r2990Css'))return;const s=document.cr
  "#r2990Rows{position:fixed;left:50%;bottom:23%;transform:translateX(-50%);z-index:8978;pointer-events:none;display:flex;flex-flow:row wrap;justify-content:center;align-items:center;gap:5px 6px;width:min(620px,92vw);opacity:0;transition:opacity .35s}#r2990Rows.on{opacity:1}#r2990Rows h4{margin:0;flex:0 0 100%;text-align:center;font:400 clamp(24px,4.6vh,42px)/1 'SWBrush2990','Nanum Brush Script',serif;color:#ffc648;text-shadow:0 0 3px #0b0b0e,0 2px 0 #0b0b0e,0 0 12px #0b0b0ecc}#r2990Rows div{padding:4px 14px;border-radius:6px;background:rgba(10,7,9,.78);box-shadow:0 0 0 1px rgba(230,194,122,.5) inset;font:600 clamp(12px,2vh,15px) 'Malgun Gothic',sans-serif;color:#efe6d6;animation:r2990pop .28s cubic-bezier(.2,1.7,.4,1) both}#r2990Rows div em{font-style:normal;color:#c9b88c;margin-left:8px;font-weight:400}#r2990Rows div.relic{color:#a8f0e4;box-shadow:0 0 0 1px #58d8c2 inset}@keyframes r2990pop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}"+
  "body.r600Modal #r2990Title,body.r600Modal #r2990Rows{opacity:0!important}@media (max-height:500px){#r2990Title{top:26%}#r2990Rows{bottom:30%}}@media (prefers-reduced-motion:reduce){#r2990Title,#r2990Rows div{transition:opacity .2s;animation:none}}";document.head.appendChild(s);}
 const mk=id=>{css();const d=document.createElement('div');d.id=id;d.setAttribute('aria-hidden','true');document.body.appendChild(d);return d;};
-function title(a,b,gold){try{if(!elT||!elT.isConnected)elT=mk('r2990Title');elT.innerHTML='<b></b><span></span>';elT.firstChild.textContent=a;elT.lastChild.textContent=b||'';void elT.offsetWidth;elT.className=gold?'on gold':'on';tT=now()+(gold?1.7:1.9);}catch(e){fail(e);}}
+function title(a,b,gold){try{if(!elT||!elT.isConnected)elT=mk('r2990Title');elT.innerHTML='<b></b><span></span>';elT.firstChild.textContent=a;elT.lastChild.textContent=b||'';void elT.offsetWidth;elT.className=gold?'on gold':'on';tT=now()+(gold?C.FEVER_TITLE:1.9);}catch(e){fail(e);}}
 function rowsOpen(k){try{if(!elR||!elR.isConnected)elR=mk('r2990Rows');elR.innerHTML='';const h=document.createElement('h4');h.textContent=k===5?'큰 보물함 · 다섯':k===3?'보물함 · 셋':'보물함';elR.appendChild(h);elR.className='on';tR=now()+3.4;}catch(e){fail(e);}}
 function row(q){try{if(!elR)return;const d=document.createElement('div');if(q.kind==='relic')d.className='relic';d.textContent=(q.kind==='relic'?q.note+' · ':'')+q.name;if(q.kind!=='relic'&&q.note){const m=document.createElement('em');m.textContent=q.note;d.appendChild(m);}elR.appendChild(d);tR=now()+1.9;}catch(e){fail(e);}}
 let gW=-1,gOn=null;

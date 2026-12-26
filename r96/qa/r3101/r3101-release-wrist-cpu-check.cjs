@@ -1,0 +1,19 @@
+// R3101 헌터 오른 손목 — 셋째 화살을 놓은 바로 뒤 오른손이 팔뚝 위로 뒤집혀 접혔고(169도, 세 장면), 달리다가 쏘는 첫 화살은 팔꿈치가 얼굴 앞을 건너와 당기는 손목이 136도 접혔다. 놓은 손이 어느 화살에서도 사람 손목처럼 풀리는가(Node, 그래픽 없음).
+//  진짜 동작 계산기와 동작 파일을 돌려 팔뚝과 손(가운뎃손가락 뿌리)이 이루는 각을 읽는다. MOT=파일 로 고치기 전 동작을 넣어 견줄 수 있다.
+const fs=require('fs'),path=require('path'),S=require('../r1610/sim.cjs'),{acos,min,max,hypot,abs}=Math,D=180/Math.PI;let fail=0,n=0;const ok=(c,m,x)=>{n++;console.log((c?'ok  ':'FAIL')+' '+m+(x===undefined?'':' '+JSON.stringify(x)));if(!c)fail++;};
+const read=f=>{const b=fs.readFileSync(f);return S.RIG.readMotion(b.buffer.slice(b.byteOffset,b.byteOffset+b.length));},m=process.env.MOT?read(process.env.MOT):S.load('hunter'),V=[.612,.5,.612],MOST=95/* 활을 눕혀 쏘는 둘째 화살이 보는 쪽에 따라 73~94도로 가장 많이 굽는다. 뒤집힌 손목은 120도가 넘었다 */,FIRST=75/* 첫 화살 */,TURN=40/* 한 장면(1/60초)에 도는 각 */;
+const make=()=>S.RIG.create(m.def,m,S.HE.hunter.body||{});
+function bend(r,sd='R'){const P=x=>[0,1,2].map(k=>r.GP[r.ix[x+sd]*3+k]),[A,B,C]=['Forearm_','Weapon_Socket_','Middle1_'].map(P),u=B.map((v,k)=>v-A[k]),w=C.map((v,k)=>v-B[k]);return acos(max(-1,min(1,u.reduce((q,v,k)=>q+v*w[k],0)/hypot(...u)/hypot(...w))))*D;}
+// shots 발을 gap 초마다 쏜다(first 초 뒤부터). 장면마다 굽힘
+function chain({hz=60,shots=8,gap=.39,moving=false,view=V,stop=99}={}){const r=make(),I={x:0,y:0,z:0,yaw:0,moving,vel:[0,1],view},out=[];let k=0;for(let i=0;i<(.6+shots*gap+.4)*hz;i++){const t=i/hz-.6;if(t>=stop)I.moving=false;if(k<shots&&t>=k*gap-1e-9)I.attack={id:++k,lead:.12,cd:gap};if(I.moving)I.z+=m.speed/hz;r.step(1/hz,I);delete I.attack;out.push({t,k,b:bend(r)});}return out;}
+const top=rows=>{const w=rows.reduce((a,b)=>b.b>a.b?b:a);return[w.k,+w.b.toFixed(0)];};
+ok(String(fs.readFileSync(path.join(__dirname,'../../../.github/workflows/pages.yml'))).includes('qa/r3101/r3101-release-wrist-cpu-check.cjs'),'배포 검사 목록에 있음');
+{const v=[30,60,144].map(hz=>[hz,...top(chain({hz}))]);ok(v.every(x=>x[2]<=MOST),'서서 여덟 발을 이어 쏠 때 오른 손목이 '+MOST+'도 넘게 접히지 않음 [초당 장면, 몇째 발, 도]',v);}
+{const v=[.30,.39,.5].map(gap=>[gap,...top(chain({gap}))]);ok(v.every(x=>x[2]<=MOST),'쏘는 사이가 짧거나 길어도 같음 [초, 몇째 발, 도]',v);}
+{const v=[['달리며',{moving:true}],['둘째 발에서 멈춤',{moving:true,stop:.6}],['뒤에서 봄',{view:[-.612,.5,-.612]}],['옆에서 봄',{view:[.612,.5,-.612]}]].map(([k,o])=>[k,...top(chain(o))]);ok(v.every(x=>x[2]<=MOST),'달리며 쏘거나 멈추며 쏘거나 어느 쪽에서 봐도 같음',v);}
+{const v=[];for(const [k,o] of [['쉬다가',{}],['달리다가',{moving:true}],['달리다 멈추며',{moving:true,stop:0}]])for(const hz of [30,60,144])v.push([k,hz,top(chain({...o,hz,shots:1}))[1]]);ok(v.every(x=>x[2]<=FIRST),'첫 화살은 쉬다가·달리다가·멈추며 쏴도 손목이 '+FIRST+'도 안(R3100 의 첫 판은 달리다가 쏠 때 136도) [시작, 초당 장면, 도]',v);}
+{const r=chain(),v=max(...r.slice(1).map((x,i)=>abs(x.b-r[i].b)));ok(v<=TURN,'손목이 한 장면에 '+TURN+'도 넘게 튀지 않음',+v.toFixed(0));}
+{const v=[];for(const [k,name] of [['Q','Q'],['W','W'],['E','E'],['R','R'],['Dash','Dash']]){if(!m.clips[name])continue;const r=make(),I={x:0,y:0,z:0,yaw:0,moving:false,vel:[0,1],view:V};let w=0;for(let i=0;i<120;i++){if(i===30)I.skill={id:9,name};r.step(1/60,I);delete I.skill;w=max(w,bend(r));}v.push([k,+w.toFixed(0)]);}ok(v.every(x=>x[1]<=MOST),'기술과 회피에서도 같음',v);}
+{const r=make(),I={x:0,y:0,z:0,yaw:0,moving:false,vel:[0,1],view:V};let w=0;for(let i=0;i<150;i++){for(let k=0;k<3;k++)if(i===30+Math.round(k*.39*60))I.attack={id:k+1,lead:.12,cd:.39};if(i===30+Math.round((.78+.15)*60))I.hurt={id:1,dx:0,dz:-1,k:1};r.step(1/60,I);delete I.attack;delete I.hurt;w=max(w,bend(r));}ok(w<=MOST&&[...r.GP].every(Number.isFinite),'셋째 발을 놓는 순간 맞아도 접히지 않고 숫자도 안 깨짐',+w.toFixed(0));}
+{const k=read(path.join(S.ROOT,'r96/runtime-text/assets/r1600/hunter-motion.bin')),t=k.clips.chain,A=k.data.length/k.stride;ok(t.n===94&&abs(t.T-1.56)<1e-9&&k.hit===.12&&k.stroke===.39&&A>0,'박자(한 발 .39초, .12초에 놓음)와 네 발 길이는 그대로');}
+console.log(fail?'실패 '+fail+'/'+n:'통과 '+n+'/'+n);process.exit(fail?1:0);
