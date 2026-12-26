@@ -36,7 +36,7 @@ const FX=Object.freeze(Object.fromEntries(Object.entries({
   'r349/hwando-arc-r49.webp','r349/hwando-a-r49.webp','r91/walk/walk-hwando-sw.png','r92/floor/floor_dream_B_04.png',
   /* R2096 */ 'r2400/hit-hwando.webp','r590/hwando-r-finale-draw.webp','r590/hwando-iai-ring.webp',
   /* R2413 */ 'r2401/hwando-q.webp','r2401/dash-hwando.webp'],
- hunter:['r108/eden/hit.webp','r108/eden/fire.webp','r535/dots/hunter-volley.webp','r535/dots/hunter-burn.webp','r535/dots/hunter-q-storm-trail.webp',
+ hunter:[/* R2583 */ 'r2583/ember-petal.webp','r108/eden/hit.webp','r108/eden/fire.webp','r535/dots/hunter-volley.webp','r535/dots/hunter-burn.webp','r535/dots/hunter-q-storm-trail.webp',
   'r535/dots/hunter-z-ember-thorn.webp','r535/dots/hunter-z-split-pop.webp','r535/dots/hunter-gate.webp','r912/pj02-fly.webp','r100/sig-gather-orange.webp',
   'r100/sig-aura-orange.webp','r163/pixelfx/pvfx-mass-release.webp','r100/sig-slash-orange.webp','r912/pj02-hit.webp','r130/hunter/g-s.webp','r100/sig-hit-orange.webp',
   'r1306-2d/r425/hunter/attack-l.webp','r143/attack/hunter/attack-n.webp','r143/attack/hunter/attack-e.webp','r143/attack/hunter/attack-ne.webp',
