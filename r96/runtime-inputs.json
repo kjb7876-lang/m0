@@ -19464,7 +19464,15 @@
     "assets/mob3d/r2788-last304-meadow-wolf.glb",
     "assets/mob3d/r2788-last304-rose-dew-slime.glb",
     "assets/mob3d/r2788-last305-flute-goblin.glb",
-    "assets/mob3d/r2788-last305-forest-goblin.glb"
+    "assets/mob3d/r2788-last305-forest-goblin.glb",
+    "assets/mob3d/r2789-cult03-ego-binding-connector.glb",
+    "assets/mob3d/r2789-cult03-id-residue-slime.glb",
+    "assets/mob3d/r2789-cult03-superego-incision-crystal.glb",
+    "assets/mob3d/r2789-cult04-armageddon-calc-crystal.glb",
+    "assets/mob3d/r2789-cult04-summoning-seat-chip-keeper.glb",
+    "assets/mob3d/r2789-cult06-guilt-compression-crystal.glb",
+    "assets/mob3d/r2789-cult06-machine-trial-connector.glb",
+    "assets/mob3d/r2789-cult06-superego-verdict-seal.glb"
   ],
   "mediaPaths": [
     "assets/final42-r88/effects/081/atlas.png",
@@ -20539,5 +20547,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "d64eec79330254dee397a9a4afd9e52ef3587deae7f14f77bb0b2c3c689d2243"
+  "runtimeManifestSHA256": "ab23e76e9e43f1a6906341284e742928a16f0d870aef5749d004a2ee45862043"
 }

@@ -296,6 +296,14 @@ const NEW3D={
  roseDewNew:{glb:'assets/mob3d/r2788-last304-rose-dew-slime.glb',name:'장미이슬 슬라임',size:/101-last304-rose-dew-slime/,eye:12,turn:30,px:200,rim:true},// R2788 입체 · R2052 last304
  forestGoblinNew:{glb:'assets/mob3d/r2788-last305-forest-goblin.glb',name:'숲 고블린',size:/102-last305-forest-goblin/,eye:12,turn:34,px:200,rim:true,line:0x35261c},// R2788 입체 · R2053 last305
  fluteGoblinNew:{glb:'assets/mob3d/r2788-last305-flute-goblin.glb',name:'피리 고블린',size:/103-last305-flute-goblin/,eye:12,turn:34,px:200,rim:true},// R2788 입체 · R2054 last305
+ verdictSeal:{glb:'assets/mob3d/r2789-cult06-superego-verdict-seal.glb',name:'SUPER EGO 판결인장',size:/19-superego-verdict-seal/,eye:12,turn:25,px:200,line:0x37343a,rim:true},// R2789 입체 · R2254 cult06
+ trialConnector:{glb:'assets/mob3d/r2789-cult06-machine-trial-connector.glb',name:'기계재판 연결자',size:/20-machine-trial-connector/,eye:12,turn:50,px:190,line:0x3a2a20,rim:true},// R2789 입체 · R2255 cult06
+ guiltCrystal:{glb:'assets/mob3d/r2789-cult06-guilt-compression-crystal.glb',name:'죄책감 압축결정',size:/21-guilt-compression-crystal/,eye:12,turn:25,px:200},// R2789 입체 · R2256 cult06
+ egoBinder:{glb:'assets/mob3d/r2789-cult03-ego-binding-connector.glb',name:'EGO 구속 연결자',size:/09-ego-binding-connector/,eye:12,turn:28,px:200},// R2789 입체 · R2257 cult03
+ incisionCrystal:{glb:'assets/mob3d/r2789-cult03-superego-incision-crystal.glb',name:'SUPER EGO 절개결정',size:/10-superego-incision-crystal/,eye:12,turn:25,px:200},// R2789 입체 · R2258 cult03
+ idSlime:{glb:'assets/mob3d/r2789-cult03-id-residue-slime.glb',name:'ID 잔류 점액체',size:/11-id-residue-slime/,eye:12,turn:28,px:200,rim:true},// R2789 입체 · R2259 cult03
+ chipKeeper:{glb:'assets/mob3d/r2789-cult04-summoning-seat-chip-keeper.glb',name:'소환좌 칩 수호체',size:/12-summoning-seat-chip-keeper/,eye:12,turn:28,px:170,line:0x3a2c2a,rim:true},// R2789 입체 · R2260 cult04
+ armageddonCalc:{glb:'assets/mob3d/r2789-cult04-armageddon-calc-crystal.glb',name:'아마겟돈 계산결정',size:/13-armageddon-calc-crystal/,eye:12,turn:25,px:215},// R2789 입체 · R2261 cult04
  gourmetScrap:{glb:'assets/r2007/ep1b04-discarded-ingredients.glb',name:'버려진 최고급 식재료',size:/067-ep1b04-discarded-ingredients/,eye:12,turn:25,px:200},// R2007 ep1b04
  banknoteBlade:{glb:'assets/r2013/ep1b06-banknote-blade.glb',name:'칼날이 된 지폐',size:/073-ep1b06-banknote-blade/,eye:12,turn:25,px:200},// R2013 ep1b06
  cursedSpearCoat:{glb:'assets/r2024/ep1b08-warlock-cursed-spear.glb',name:'흑마법사의 저주창',size:/082-ep1b08-warlock-cursed-spear/,eye:12,turn:25,px:200},// R2024 ep1b08
