@@ -1,0 +1,20 @@
+// R2588 기억사수의 두 팔이 소총을 안 뚫고, 총몸이 가슴에 안 묻힌다 — 계산 회귀(Node, 그래픽 없음)
+//  사용자(12-26) "기억사수정면등 영웅들 품질 확연히 떨어지는것도 품질올려줘", "기억사수영웅위에서 아래로걸을때이미지가 좀 버그있는거 같은거지". 고치기 전: 왼 팔꿈치가 가슴 앞을 건너와 왼팔이 소총을 약 10cm 뚫었다
+//  node r96/qa/r2588/r2588-gunner-arms-cpu-check.cjs   (MOT=<예전 gunner-motion.bin> 이면 그 동작으로)
+const fs=require('fs'),path=require('path'),scan=require('./weapon.cjs'),{S}=require('../r2902/body.cjs'),was=JSON.parse(fs.readFileSync(path.join(__dirname,'was.json'))),{hypot,max,min,abs}=Math;let n=0,bad=0;const ok=(c,m,v)=>{n++;if(!c)bad++;console.log((c?'PASS ':'FAIL ')+m+(v===undefined?'':' '+JSON.stringify(v)));},r3=v=>+v.toFixed(3);
+const span=(a,b,k)=>Array.from({length:k},(_,i)=>a+(b-a)*i/(k-1)),L=.012,shot=k=>{const e=[[0,{calm:false}]];for(let i=0;i<=k;i++)e.push([.5+i*.62,{attack:{id:i+1,lead:L,cd:.6}}]);return[e,span(.52+k*.62,1.08+k*.62,9)];},skill=(s,b)=>[[[0,{calm:false}],[.5,{skill:{id:1,name:s}}]],span(.52,b,12)];
+const CASES={쉬기:[[[0,{calm:true}]],span(.8,5.4,8)],싸울자세:[[[0,{calm:false}]],span(1,3,3)],달리기:[[[0,{calm:false}],[.5,{moving:true}]],span(1.4,1.95,12)],멈춤:[[[0,{calm:false}],[.5,{moving:true}],[1.4,{moving:false}]],span(1.42,1.9,9)],출발:[[[0,{calm:false}],[.5,{moving:true}]],span(.52,.95,8)],'쉬다가 달리기':[[[0,{calm:true}],[1.2,{moving:true}]],span(1.22,1.7,8)],'쉬다가 싸우기':[[[0,{calm:true}],[1.2,{calm:false}]],span(1.22,1.8,8)],'첫 발':shot(0),'둘째 발':shot(1),'셋째 발':shot(2),'넷째 발':shot(3),Q:skill('Q',1.5),W:skill('W',1.2),E:skill('E',1.3),R:skill('R',1.3),'달리며 쏘기':[[[0,{calm:false}],[.5,{moving:true}],[1.2,{attack:{id:1,lead:L,cd:.6}}],[1.82,{attack:{id:2,lead:L,cd:.6}}]],span(1.22,2.5,12)],점멸:skill('Dash',1.),막기:[[[0,{calm:false}],[.5,{guard:true}],[1.1,{guard:false}]],span(.52,1.5,10)]};
+const at=(q,b)=>{const k=q.rig.ix[b]*3;return[q.rig.P[k],q.rig.P[k+1],q.rig.P[k+2]];},left=q=>Object.entries(q.all).filter(([k])=>/^(Arm|Forearm|Elbow|Pauldron)_L$/.test(k)).reduce((s,[,v])=>s+v,0),worst=(R,f)=>max(...R.map(f));
+(async()=>{const OUT={};for(const k in CASES)OUT[k]=await scan('gunner',...CASES[k]);
+ for(const k in OUT)ok(worst(OUT[k],left)<=6,k+': 왼팔이 소총을 뚫지 않는다(장면마다 6곳 안쪽, 스침만)',OUT[k].map(left));
+ const run=OUT.달리기,calm=OUT.쉬기;ok(worst(run,q=>q.n)<=60,'달리기: 총몸이 가슴과 배에 안 묻힌다(예전 약 1,200곳)',run.map(q=>q.n));ok(worst(calm,q=>q.n)<=90,'쉬기: 총몸이 몸에 안 묻힌다(예전 약 450곳)',calm.map(q=>q.n));
+ // 팔꿈치는 제 어깨 쪽에: 왼 팔꿈치가 가슴 한가운데를 넘어 오른쪽으로 가지 않는다(가슴에서 본 옆 거리)
+ const side=q=>{const c=q.rig.ix.Spine_Chest,[x,y,z,w]=q.rig.Q.slice(c*4,c*4+4),p=at(q,'Forearm_L').map((v,i)=>v-q.rig.P[c*3+i]);return(1-2*(y*y+z*z))*p[0]+2*(x*y+z*w)*p[1]+2*(x*z-y*w)*p[2];};
+ for(const k of['쉬기','싸울자세','달리기','첫 발'])ok(min(...OUT[k].map(side))>.08,k+': 왼 팔꿈치가 몸 왼쪽에 있다 [m]',r3(min(...OUT[k].map(side))));
+ // 두 손은 총에 닿아 있다: 손과 총의 거리가 장면마다 한결같다
+ const far=(q,h)=>{const a=at(q,h),b=at(q,'Weapon');return hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);};for(const k of['쉬기','싸울자세','달리기']){const d=OUT[k].map(q=>far(q,'Weapon_Socket_L'));ok(max(...d)-min(...d)<.02&&min(...d)>.2&&max(...d)<.45,k+': 왼손이 총몸 앞쪽을 한결같이 받친다 [m]',[r3(min(...d)),r3(max(...d))]);}
+ // 공격과 기술에서 총과 오른손, 몸통, 다리는 예전 그대로(총구가 가리키는 곳이 안 바뀐다)
+ const J=['Weapon','Weapon_Socket_R','Head','Pelvis','Foot_L','Foot_R'],now={};for(const k in was)now[k]=OUT[k].map(q=>J.map(b=>[...at(q,b).map(r3),...[0,1,2,3].map(i=>+q.rig.Q[q.rig.ix[b]*4+i].toFixed(5))]));if(process.argv[2]==='--record'){for(const k of['싸울자세','첫 발','둘째 발','셋째 발','넷째 발','Q','W','E','R'])now[k]=OUT[k].map(q=>J.map(b=>[...at(q,b).map(r3),...[0,1,2,3].map(i=>+q.rig.Q[q.rig.ix[b]*4+i].toFixed(5))]));fs.writeFileSync(path.join(__dirname,'was.json'),JSON.stringify(now));console.log('적음');process.exit(0);}
+ for(const k in was){let d=0,t=0;now[k].forEach((f,i)=>f.forEach((v,j)=>{const w=was[k][i][j];d=max(d,hypot(v[0]-w[0],v[1]-w[1],v[2]-w[2]));t=max(t,1-abs(v[3]*w[3]+v[4]*w[4]+v[5]*w[5]+v[6]*w[6]));}));ok(d<.006&&t<.0005,k+': 총, 오른손, 머리, 골반, 발은 예전 그대로 [m, 1-cos]',[r3(d),+t.toFixed(5)]);}
+ ok(Object.keys(was).length===9,'견줄 표가 아홉 동작을 담고 있다');
+ console.log(`통과 ${n-bad}/${n}`);process.exit(bad?1:0);})();
