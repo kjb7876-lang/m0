@@ -26,7 +26,7 @@
  // ③ R2161: 저장 공간이 모자라 자동 저장이 실패하면 콘솔 기록만 남고 화면에는 아무 안내가 없어, 창을 닫은 뒤에야 진행이 사라진 것을 알았다.
  //    첫 실패에 바로, 이어지면 3분마다 알리고 다시 되면 되었다고 알린다. 오류는 그대로 위로 던진다(엔진이 실패로 안다).
  let failedAt=null;const clock=()=>G(()=>performance.now(),0);
- function lost(){stats.failedSaves++;const t=clock();if(failedAt!==null&&t-failedAt<180000)return;failedAt=t;say('자동 저장이 되지 않습니다(브라우저 저장 공간 부족). 메뉴의 저장 파일 내보내기로 진행을 보관하세요.');}
+ function lost(){stats.failedSaves++;const t=clock();if(failedAt!==null&&t-failedAt<180000)return;failedAt=t;say('자동 저장이 되지 않습니다(브라우저 저장 공간 부족). 메뉴의 ‘세이브 파일 내보내기’로 진행을 보관하세요.');}
 
  // ② 같은 슬롯 쓰기 감시(엔진 saveGame·R73 입장 체크포인트·이관·새 여정 모두 이 길로 쓴다)
  SP.setItem=function(k,v){
@@ -42,7 +42,7 @@
   if(stored!==null&&mine!==undefined&&stored!==mine&&stored!==text){
    stats.conflicts++;
    try{set.call(this,conflictKey(n),text);}
-   catch(e){stats.lastError=String(e?.message||e).slice(0,160);const err=Error(`슬롯 ${n}: 다른 창에서 더 최근 진행이 저장돼 덮어쓰지 않았습니다. 저장 공간이 부족해 이 창 진행을 충돌 사본으로도 남기지 못했습니다 — 저장 파일 내보내기를 쓰세요.`);say(err.message);throw err;}
+   catch(e){stats.lastError=String(e?.message||e).slice(0,160);const err=Error(`슬롯 ${n}: 다른 창에서 더 최근 진행이 저장돼 덮어쓰지 않았습니다. 저장 공간이 부족해 이 창 진행을 충돌 사본으로도 남기지 못했습니다 — 메뉴의 ‘세이브 파일 내보내기’를 쓰세요.`);say(err.message);throw err;}
    const msg=`슬롯 ${n}: 다른 창에서 더 최근 진행이 저장돼 덮어쓰지 않았습니다. 이 창의 진행은 충돌 사본으로 보존했습니다(저장 슬롯 메뉴에서 적용).`;
    if(noticed.get(n)!==stored){noticed.set(n,stored);say(msg);}
    throw Error(msg);

@@ -19348,7 +19348,10 @@
     "assets/r2860/mammoth.glb",
     "assets/r2860/phoenix.glb",
     "assets/r2860/thunderbird.glb",
-    "assets/r2860/tiger.glb"
+    "assets/r2860/tiger.glb",
+    "hwando-ink-band-r2576.js",
+    "michaela-wand-ink-r2577.js",
+    "save-file-r2660.js"
   ],
   "mediaPaths": [
     "assets/final42-r88/effects/081/atlas.png",
@@ -20423,5 +20426,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "d3b0c0a75c57ef297801f21aa7527c6f47f5a2be26650c0b29d4407455590316"
+  "runtimeManifestSHA256": "fae0bc4ab8e20ff27473734c629b9d9604a146fe5915ad306e4fe3e0c677d72a"
 }
