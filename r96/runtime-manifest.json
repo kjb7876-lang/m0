@@ -5473,6 +5473,26 @@
       "sha256": "b6df76be1e5a6ff35ba62fe0ea85ec21b9b4016879e4fd6d9c0c15aaaaf389cd"
     },
     {
+      "path": "assets/mob3d/r2055-last302-herb-wife.glb",
+      "bytes": 370524,
+      "sha256": "f0d4c0b09d416cb7076b25dccbb006c523f75e447e9145bea4048e757b802dff"
+    },
+    {
+      "path": "assets/mob3d/r2056-last302-fisher.glb",
+      "bytes": 504316,
+      "sha256": "3d2ad29a8c29aaf9b87b98c32ea8f63763ec7a5f8f2d064e2ea148de746fe9c4"
+    },
+    {
+      "path": "assets/mob3d/r2057-last302-white-maiden.glb",
+      "bytes": 373608,
+      "sha256": "c7c9c8ee3f22da66fe8ea1fbc7a6ee57f5798d2957fe29c2336cb6126e0079c4"
+    },
+    {
+      "path": "assets/mob3d/r2058-last303-insomnia-fog-remnant.glb",
+      "bytes": 484588,
+      "sha256": "9e30da945bc893d8e3ab5a367a082a6c21c9892b9203a860038cf48ee93352e7"
+    },
+    {
       "path": "assets/mob3d/r2198-kair09-time-gatekeeper-31.glb",
       "bytes": 536416,
       "sha256": "9920ef26fd70b8a1a0fffde80b7c9652c234636d0892cbd04f8a1bb4eac9e1bb"
@@ -35259,113 +35279,113 @@
     },
     {
       "path": "assets/r1590/dist01-boss-violet-angel.glb",
-      "bytes": 1199540,
-      "sha256": "c080a4f293c459b11138744a0c44d933e39a17de4123b68aadedd531e2f86b1e"
+      "bytes": 1204928,
+      "sha256": "cff9538f5fac48d9cc675a78cbde0b54b5728cc1fe694f392f25d04471d0d560"
     },
     {
       "path": "assets/r1590/dist02-boss-swamplord.glb",
-      "bytes": 1598260,
-      "sha256": "1f34f88353bff5a083dd1527ba86831f40c0ad3f1a477eec9b38b45ad0811bba"
+      "bytes": 1598440,
+      "sha256": "7ae0dd0346e428310247a88099d72320e54b39a0881e430b280ce182ee51e453"
     },
     {
       "path": "assets/r1590/dist03-boss-bloodhunter.glb",
-      "bytes": 1385044,
-      "sha256": "c13e5b96351ede16cafc65cb955bc8a7726a7a6893de9db93992d07b7e78ed3b"
+      "bytes": 1384888,
+      "sha256": "6146f0a73bcb87fb24a89acfe1dbbb3ae532df513f24017a142d5d4603f3e3c6"
     },
     {
       "path": "assets/r1590/dist04-boss-fallen-comrade.glb",
-      "bytes": 1306612,
-      "sha256": "77471a313fed74147d1b63af9fb2e71a337548f33c4efca00dafcbeb5f030348"
+      "bytes": 1307932,
+      "sha256": "518aeeffba61649a88518c304345f0e71b0552ef5b2a689325163efd61730c4c"
     },
     {
       "path": "assets/r1590/dist05-boss-messenger.glb",
-      "bytes": 1574172,
-      "sha256": "e8addb1da88005c7d81d628cfdb6dc26793338d6fd12c3c4db87cf7450c9b543"
+      "bytes": 1575636,
+      "sha256": "8ddef5a9950358b2c7fa5b675577aef26b8733f5d98ae0f6220eef2c44ebc8c3"
     },
     {
       "path": "assets/r1590/dist06-boss-balrog.glb",
-      "bytes": 1149896,
-      "sha256": "d22d84185434bccc80031d026285aa50bd1b88f7a2603111d43f5a5534202344"
+      "bytes": 1149244,
+      "sha256": "14b5429cfffe6fc8641b910dc7a9473f1522a0ed3dc9ec3d23834c81cd6a22af"
     },
     {
       "path": "assets/r1590/dist06-boss-black-pillar.glb",
-      "bytes": 1305292,
-      "sha256": "91404bcb5c139358a40f2ce2354681dcd8617a8a1e90691768ae2d382aa4c53a"
+      "bytes": 1305288,
+      "sha256": "d4d2407638f36900c1da1094afa6f5390ee2f8f500eb764452d4fe942fda9026"
     },
     {
       "path": "assets/r1590/ep1a08-boss-deep-surgeon.glb",
-      "bytes": 1519800,
-      "sha256": "a5663eb8bd5fdf88f22d1ac775fd96839f17fecb7bdd7215471dccbc473a9aa0"
+      "bytes": 1520328,
+      "sha256": "ed65ce3010cfac5000c83634648563d73a855707feeee607f3ce1746882d5c69"
     },
     {
       "path": "assets/r1590/ep1a08-boss-stabilizer.glb",
-      "bytes": 1047148,
-      "sha256": "ed6f4db4adefde57785c27ae36398bfadc9b5cc038cf741454797688919471ec"
+      "bytes": 1047656,
+      "sha256": "000f502e185717b938ce9c18b752ee94e0b1619679c1d3948ee5864750e00cd4"
     },
     {
       "path": "assets/r1590/ep1a09-boss-syringe-wraith.glb",
-      "bytes": 1412536,
-      "sha256": "22091250b26fcb42e6bb4cbbcbd1069cf64a8c6ac23618965fc8b9897d0c4939"
+      "bytes": 1414232,
+      "sha256": "ad43a283da0a31d3b85434dcb5bdafbf1830069ccad6c421b63e05fb7ac639ce"
     },
     {
       "path": "assets/r1590/ep1a10-boss-ruin-core.glb",
-      "bytes": 1878784,
-      "sha256": "86f965cae44bf1b8f30c858592f9dc8d20d615e6a976de4fab1969a19feac069"
+      "bytes": 1876672,
+      "sha256": "0154546e2be4f4730f528f1281a95c4d288a8e1229ba4b40cfc57a9146d6ea20"
     },
     {
       "path": "assets/r1590/ep1a11-boss-lucifer.glb",
-      "bytes": 1069948,
-      "sha256": "3e87c8f86ebe0b8be708839ece983d2cc9dd82e57b50d6a783624114697af154"
+      "bytes": 1069444,
+      "sha256": "1c86d456695c69acc820c53200861efaa6b34f1d6176bbe82a6edfc36aea42cd"
     },
     {
       "path": "assets/r1590/ep1a11-boss-smiling-mask.glb",
-      "bytes": 1493152,
-      "sha256": "bb8fa48ffa24b63e2a8244122405aa4c5a146e3d12ffc4d58df4e60701c6cda3"
+      "bytes": 1497264,
+      "sha256": "c6f7622dc5b31f23642a4455c6bc9c5399bf1adc2fa4d28dc9868d66291068f4"
     },
     {
       "path": "assets/r1590/ep1b01-boss-gate72.glb",
-      "bytes": 1056972,
-      "sha256": "258cf42eb556774872fa693da5739fc1c9422c97c218725a1bfbdd72a914cc2f"
+      "bytes": 1090104,
+      "sha256": "73e8f03b8e20348805c10e715926447ba520f8721523a0145a80928370031c59"
     },
     {
       "path": "assets/r1590/ep1b02-boss-sloth-man.glb",
-      "bytes": 1346384,
-      "sha256": "6a4263760725feeb74a702f10e24c87c1fa0d0c7afe1d4616e9d195d517884a5"
+      "bytes": 1345912,
+      "sha256": "154675927aedc4723ed0002afe51578b3e48f96456112cbb7f4d96985540247e"
     },
     {
       "path": "assets/r1590/ep1b02-boss-sloth-shell.glb",
-      "bytes": 1436808,
-      "sha256": "5a0e4f546391b61be65a4b214a937232542935413b7588fe28d4173d781dbbc1"
+      "bytes": 1448228,
+      "sha256": "e5570c5e4ed64d23e64fd374e1cd427722bef91a584d9c3dfda78261e04ba13f"
     },
     {
       "path": "assets/r1590/ep1b03-boss-cracked-echo.glb",
-      "bytes": 1144232,
-      "sha256": "01941121bb4306af46cefb5453333a0a7bcbd40c481157f15a1244687991a13c"
+      "bytes": 1186484,
+      "sha256": "f983473443dcfd33a1dd7d70727eea3b6f7691a8348ec0023c0dda9e63d842d1"
     },
     {
       "path": "assets/r1590/ep1b03-boss-leviathan.glb",
-      "bytes": 1074528,
-      "sha256": "e8c8da4b84c21d94b0d11df3aeb9d05bcc3230f83d36cb8c13cbbade5a3aac32"
+      "bytes": 1078976,
+      "sha256": "d1175d084bd5838db1836f3c0f2fa80be2c972469b26a202e5e0bcf67adfedbb"
     },
     {
       "path": "assets/r1590/ep1b04-boss-beelzebub.glb",
-      "bytes": 1285720,
-      "sha256": "9ea1d7a02984c94662feb7b70d5947c4880517c7401fde6361c3ec10c732c8d9"
+      "bytes": 1241640,
+      "sha256": "d7d5cee6f5c738b077f62378c7d1392808614c5f731f68160f600661cb5bc780"
     },
     {
       "path": "assets/r1590/ep1b04-boss-kitchen-overseer.glb",
-      "bytes": 1534504,
-      "sha256": "25c7c53f593640294239eefebc52fd0660863f1faa42f001a8dcdc16fdb0c776"
+      "bytes": 1564436,
+      "sha256": "9c46717dc5782ece5609de497fe1081b3e95cafe19b35cab1733a7b4fcc5f5cc"
     },
     {
       "path": "assets/r1590/ep1b05-boss-seoyun.glb",
-      "bytes": 1085668,
-      "sha256": "2ca7a758cbba8db889e054e2ce3018188e2a7ec9adc9985be3b145456a927a13"
+      "bytes": 1065464,
+      "sha256": "d770bd9aea469b271c31fb6fd302f0e335db9af652d4a79e50476a875741242d"
     },
     {
       "path": "assets/r1590/ep1b05-boss-stage-director.glb",
-      "bytes": 1447988,
-      "sha256": "85e59278f3a12d063c5731b0647e59d1f964a44fc13d0a0c82a0c1226fada186"
+      "bytes": 1398568,
+      "sha256": "4023f340d197fad6be1f270c6412fa85d5d4beb1ceb1393264109920c9f932ba"
     },
     {
       "path": "assets/r1590/ep1b06-boss-general-manager.glb",
@@ -35374,13 +35394,13 @@
     },
     {
       "path": "assets/r1590/ep1b06-boss-ledger-watcher.glb",
-      "bytes": 1360116,
-      "sha256": "f7a506408827ac59c6ede596e4242db277f08d49a70a7b5687ec04cb3dd06a43"
+      "bytes": 1379220,
+      "sha256": "5977eb74f1c1a96d1aff5f03649929be70d108a74cf510d6195b1d0e42e12b25"
     },
     {
       "path": "assets/r1590/ep1b06-boss-mammon.glb",
-      "bytes": 726648,
-      "sha256": "3cf81d52536750d91673bd24e9937eb46492e4651c54311bc561fbc7f33937a4"
+      "bytes": 750636,
+      "sha256": "898c34d33f8c014e33f37ba01098866117de5cb7d20ba4283d5dd64820bfb8f6"
     },
     {
       "path": "assets/r1590/ep1b06-boss-white-guest.glb",
@@ -35389,33 +35409,33 @@
     },
     {
       "path": "assets/r1590/ep1b06b-boss-mammon-boy.glb",
-      "bytes": 1327068,
-      "sha256": "d6be8f3f761450b4377a484846b85e023dfb8b3a95aaa20bb5e4908aaf7658de"
+      "bytes": 1321436,
+      "sha256": "b7e396dd0f779f0d1b9ba0f98c14a7ed2653a89b6af2e949e2c937ef078bf684"
     },
     {
       "path": "assets/r1590/ep1b06b-boss-thorn-warden.glb",
-      "bytes": 1382308,
-      "sha256": "30851db69338583f52c7443bfbecb94135ea97f4636769fef0b4ec8528468f31"
+      "bytes": 1406720,
+      "sha256": "1d3aa1587123c58e4b79b05ded1b6c4db3b0c7782ceb8f8d17fa796d04414dc3"
     },
     {
       "path": "assets/r1590/ep1b07-boss-flame-knight.glb",
-      "bytes": 1224576,
-      "sha256": "369aa7c382c328d678c05aeec76aa7c8a2b481a69efb7c270fa151229fa8a0fa"
+      "bytes": 1245336,
+      "sha256": "2206606067ece7a92c67e03c468af06134ce8e255d6b5c226ca70ce6beea49da"
     },
     {
       "path": "assets/r1590/ep1b07-boss-wrath-ear.glb",
-      "bytes": 740352,
-      "sha256": "c895963491912e65dd82d3e773fef01e4490049fd11c98b3b899af784158754f"
+      "bytes": 748156,
+      "sha256": "600bdb8a976cd23c0e6be853ef05e85022a6861a3e04b3b55fe68ec3aedc0f61"
     },
     {
       "path": "assets/r1590/ep1b08-boss-corpse-bodyguard.glb",
-      "bytes": 1144740,
-      "sha256": "f4674b1b17b044d21bcccd391ab09c4852629582ef30b3f4ac32ba682807d828"
+      "bytes": 1142916,
+      "sha256": "3f1932f27310e08a5d45562fbd3b0d41acb39f584e155ac718f72141a76cfeb5"
     },
     {
       "path": "assets/r1590/ep1b08-boss-hotel-chairman.glb",
-      "bytes": 751084,
-      "sha256": "c956bdf3cfa44bdfda85011a88615cfa7a45fb3e56f952a47f1af77863bc5804"
+      "bytes": 752456,
+      "sha256": "f0f73c25eb7ce2d585226080d922f3d4a4491428a1b89c938fc8fec85000c55c"
     },
     {
       "path": "assets/r1590/ep1b08-boss-kang-jaeheon.glb",
@@ -35424,13 +35444,13 @@
     },
     {
       "path": "assets/r1590/ep1b09-boss-compute-core.glb",
-      "bytes": 560144,
-      "sha256": "fddb5eda9d22e06c08fca2c0e413eaad764389bf9ffe8b883ecee1e73000c550"
+      "bytes": 567224,
+      "sha256": "81ff5fc2c7f7f7050ddb8de5b0856b2a0d1ca2830fd03974fdf2e52395f8e2f4"
     },
     {
       "path": "assets/r1590/ep1b09-boss-cyborg-chairman.glb",
-      "bytes": 810248,
-      "sha256": "11ee96cfdcf5906d449c83a457bc87006315aa46be6f336dba2e5109624fbe01"
+      "bytes": 821156,
+      "sha256": "8222d75d760ffd0bbb761c11653667dc6696ec82aba4c570a35108852420fdfc"
     },
     {
       "path": "assets/r1590/hando01-boss-signal-devourer.glb",
@@ -35564,8 +35584,8 @@
     },
     {
       "path": "assets/r1590/l301-boss-fallen-knight.glb",
-      "bytes": 1526420,
-      "sha256": "622a6431c65578d6ffe24bb68c3c8ac7e976b87289fc086ede652bd7d574469e"
+      "bytes": 1525400,
+      "sha256": "6a9c826a56792a647f7ad87e4c7918dbc2364a19c321a77acf40518f114091ba"
     },
     {
       "path": "assets/r1590/last302-boss-cult-seal.glb",
@@ -35785,7 +35805,7 @@
     {
       "path": "assets/r1600/gunner-motion.bin",
       "bytes": 260420,
-      "sha256": "6c0ae20f30181e2b72abaad1e6812033a5b7f1c74c1176de8e617a66c0a8e64a"
+      "sha256": "32d7f3ad7d85997eb2ebbcbd611e4eba6e1b5fcd08c02a4c68063cb17f4898d9"
     },
     {
       "path": "assets/r1600/hunter-3d.glb",
@@ -96799,8 +96819,13 @@
     },
     {
       "path": "boss3d-atelier-r1590.js",
-      "bytes": 184647,
-      "sha256": "4c0deb9024f93b9c7433d2869dc0013953c16af8554fbef4f5ec426c46aba4df"
+      "bytes": 187259,
+      "sha256": "3c42583637cea3d3a13a604abdc0b064082dafe9163f27c20c465e69b930311c"
+    },
+    {
+      "path": "boss3d-beat-r2655.js",
+      "bytes": 19966,
+      "sha256": "d755fd2ddc69a5f504a9d0b30fece3193e0902fa1fe91cfa11cb2d0c1ad3155f"
     },
     {
       "path": "boss3d-kinds-a.js",
@@ -96864,8 +96889,8 @@
     },
     {
       "path": "bulmyeongwi-r760.js",
-      "bytes": 54088,
-      "sha256": "db722066043cd8fe084778f94ac84958c6c306a8265881c2ac85fad8c61041df"
+      "bytes": 54225,
+      "sha256": "28178f02f92717a1f44a86f775cbb2b3bd029f7c3b516c9b8165e0976bb73288"
     },
     {
       "path": "canon-throw-r471.js",
@@ -98314,8 +98339,8 @@
     },
     {
       "path": "hero-look-r1600.js",
-      "bytes": 84651,
-      "sha256": "751dbbf964a5703e442ebe033d550d24236e64a8fd08fe0bc652c37fce6e8b9b"
+      "bytes": 85045,
+      "sha256": "ef73ef79ae6b80d885190ea41b0c7d38ea07622f589b9a44f6629c8bdd8894d4"
     },
     {
       "path": "hero-motion-r1600.js",
@@ -98349,8 +98374,8 @@
     },
     {
       "path": "hero-rig-r1600.js",
-      "bytes": 145282,
-      "sha256": "cb359ce9bf8398aa7f01c73ac62d5b211a0f5a59ad67bb6620c3f6e231fd30e9"
+      "bytes": 146136,
+      "sha256": "04036e5d5e955ca23c03675cdc6c0a01162e041fa1847028835feba497d4be6e"
     },
     {
       "path": "hero-row-r1106.js",
@@ -98689,8 +98714,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 6622311,
-      "sha256": "5f93738b8f179e23e767986b5f05ded2502bfedb8630a14d59528232a44c0ac8"
+      "bytes": 6622407,
+      "sha256": "8e0dba3ddbc3dbf77d67eabe4b15cea0f39168e96bfd1bd19cafa1cafb88d8e4"
     },
     {
       "path": "ink-chars-r1090.js",
@@ -98959,13 +98984,13 @@
     },
     {
       "path": "mob-3d-death-r1336.js",
-      "bytes": 5374,
-      "sha256": "8b6dc169aa82ac0d11fe3b5e29831a2166a2ccf5337f6af12b4b285e360beae3"
+      "bytes": 6157,
+      "sha256": "a39e9eb92790e59463ce66b2246635fe2d98a5bc102e72566a9af31157c77faf"
     },
     {
       "path": "mob-3d-hf-r1410.js",
-      "bytes": 113466,
-      "sha256": "e0cd6a424c808c20e2982f4ab1f03f87590b32876133ec1dee14ebb6b3fee91e"
+      "bytes": 114442,
+      "sha256": "bb38c8f1d691e448fd7b5d8da209094818b8e261999fe7a70012e9175f5fd4fe"
     },
     {
       "path": "mob-3d-hq-r1339.js",
@@ -98989,8 +99014,8 @@
     },
     {
       "path": "mob-3d-r1317.js",
-      "bytes": 34219,
-      "sha256": "7c5e2e4b1332b1158fca34314f4bb42c07683e08ad05150af2d21806b91f2d57"
+      "bytes": 34242,
+      "sha256": "f6dc06106ccfe60228a4e551cef05be4336cf79d75a5a74e39219d3565ee2260"
     },
     {
       "path": "mob-3d-r1322.js",
@@ -99073,6 +99098,11 @@
       "sha256": "f4074eaa84e359d11be5c6da1abafc076bd3f2795fb3215d7892516907ee7300"
     },
     {
+      "path": "mob-ash-death-r2781.js",
+      "bytes": 19180,
+      "sha256": "bc4afe58d55ca88d7092c338baf3220a551404ea6c8a3e6404e2c5100fadf986"
+    },
+    {
       "path": "mob-attack-dots-r1065.js",
       "bytes": 34034,
       "sha256": "dd1c06b59b5bfe03120ca889fc3168f82e47870a68ebf25357a57541fce5801b"
@@ -99094,8 +99124,8 @@
     },
     {
       "path": "mob-death-r462.js",
-      "bytes": 56280,
-      "sha256": "c11223d500407539958d690a1ace1e23cc2bb28d5f6a0ec1800eb093a1cc9a1b"
+      "bytes": 56402,
+      "sha256": "b8ca50302a00a7b96dd0b95f68516ef1dc8dd635fedbd89dd8d13174a85679a5"
     },
     {
       "path": "mob-depth-r1689.js",
@@ -99314,8 +99344,8 @@
     },
     {
       "path": "mob3d-master-r1396.js",
-      "bytes": 35476,
-      "sha256": "46ec918945ab4a5331ca104f4719b15f9e20071e4c1882936baa83260bfe2da0"
+      "bytes": 36246,
+      "sha256": "af46112ecc413b49c75099ee91ed81018b40da2f5e27fd2a87a0bf9dcacbef41"
     },
     {
       "path": "mobile-bonus-r286.js",
@@ -101088,9 +101118,9 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 20217,
-  "totalBytes": 2835139201,
-  "webHTMLSha256": "5f93738b8f179e23e767986b5f05ded2502bfedb8630a14d59528232a44c0ac8",
+  "fileCount": 20223,
+  "totalBytes": 2837043878,
+  "webHTMLSha256": "8e0dba3ddbc3dbf77d67eabe4b15cea0f39168e96bfd1bd19cafa1cafb88d8e4",
   "largest": [
     {
       "path": "index.html",

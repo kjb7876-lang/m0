@@ -1,5 +1,5 @@
 // R1396 3D 몹·보스 설정 하나로 합치기(사용자 2026-11-28 12:42Z "3d키면 내가 지정한 3d몹들만 3d로 적용되고 기본은 다 2d로, 3d 키고 끄는거 설정에서 하나의 키로만 조절") CPU 검사.
-//  실제 오버레이(R1326·R1385·R1389·R1396)를 vm 에서 차례로 돌려 판정 결과를 본다: 기본 끔=전부 2D, 켬=사용자 지정(R1389 표)만 3D, 2D 지역 4곳 잠금,
+//  실제 오버레이(R1326·R1385·R1389·R1396)를 vm 에서 차례로 돌려 판정 결과를 본다: 기본 켬(R2920), 끔=전부 2D, 켬=사용자 지정(R1389 표)만 3D, 2D 지역 4곳 잠금,
 //  자동 검사(webdriver)는 키를 안 정하면 예전 값 그대로(기존 CI 장면 불변), 주소·키 우선순위, 실시간 전환, 설정 줄 하나, 빌드 연결.
 const fs=require('fs'),vm=require('vm'),path=require('path'),assert=require('assert');
 const ROOT=path.resolve(__dirname,'../../..'),CS=ROOT+'/r96/client-source/',RT=ROOT+'/r96/runtime-text/';
@@ -23,11 +23,12 @@ function load({webdriver=false,search='',zone='ep1b03',layer='STORY',ls={},extra
 function legacy(opt){const win={};const store=Object.assign({},opt.ls||{});const ctx={window:win,navigator:{webdriver:!!opt.webdriver},location:{search:opt.search||''},localStorage:{getItem:k=>k in store?store[k]:null,setItem:(k,v)=>{store[k]=String(v);}},room:{id:opt.zone||'ep1b03',layer:'STORY'},console};win.window=win;
  for(const f of ['mob-3d-zone-r1326.js','mob-dim-rule-r1385.js','mob-scope-r1389.js'])vm.runInNewContext(fs.readFileSync(CS+f,'utf8'),ctx);return {D:win.__STORYWORLD_MOB_DIM_R1385__,Z:win.__STORYWORLD_MOB3D_ZONE_R1326__};}
 
-// 1) 기본(사람 플레이, 키 없음) = 끔 → 모든 몹·보스 2D
-{const {D,Z,M}=load();ok(M&&/R1396/.test(M.revision),'API 있음');ok(M.on()===false&&M.mode()==='off','기본 꺼짐');
- for(const k of Object.keys(want)){const [t,kid]=k.split(':');ok(D.use(t,kid,true)===false,'기본 2D '+k);}
- for(const t of TAGS)ok(D.active(t,false)===false,'기본 오버레이 비활성 '+t);
- ok(D.use('r1315','glutton',true)===false&&D.use('r1338','balrog',true)===false&&D.use('r1382','wrathEar',true)===false,'설정 보스도 기본 2D');
+// 1) 기본(사람 플레이, 키 없음) = 켬(R2920, 사용자 2026-12-26 "기본화면 이제는 3d로 해줘"). 직접 끈 사람은 모든 몹·보스 2D
+{const {M}=load();ok(M&&/R1396/.test(M.revision),'API 있음');ok(M.on()===true&&M.mode()==='on'&&M.explicit()===false,'기본 켜짐');}
+{const {D,Z,M}=load({ls:{'storyworld.r1396.mob3d':'off'}});ok(M.on()===false&&M.mode()==='off','직접 끔');
+ for(const k of Object.keys(want)){const [t,kid]=k.split(':');ok(D.use(t,kid,true)===false,'끔 2D '+k);}
+ for(const t of TAGS)ok(D.active(t,false)===false,'끔 오버레이 비활성 '+t);
+ ok(D.use('r1315','glutton',true)===false&&D.use('r1338','balrog',true)===false&&D.use('r1382','wrathEar',true)===false,'설정 보스도 끄면 2D');
  ok(Z.pick(true)===false,'7대죄 지역 강제 3D(R1326)도 끔');}
 // 2) 켬 → R1389 표(사용자 지정)만 3D, 표 밖은 2D
 {const {D,M}=load({ls:{'storyworld.r1396.mob3d':'on'}});ok(M.on()===true,'키 on');
@@ -41,7 +42,8 @@ function legacy(opt){const win={};const store=Object.assign({},opt.ls||{});const
  ok(D.use('r1382','lucifer',false)===true,'루시퍼 3D(사용자 목록)');
  ok(D.use('r1338','balrog',false)===true,'발록 v4: 예전 설정(켜면 v4 3D)을 이 키가 이어받음 → 3D');
  {const {D:Dd}=load({zone:'dist06',ls:{'storyworld.r1396.mob3d':'on'}});ok(Dd.use('r1338','balrog',false)===true&&Dd.active('r1338',false)===true,'지옥문(dist06) 켬: 발록 3D·오버레이 활성');}
- {const {D:Dd}=load({zone:'dist06'});ok(Dd.use('r1338','balrog',true)===false&&Dd.active('r1338',true)===false,'지옥문(dist06) 기본 끔: 발록 2D');}
+ {const {D:Dd}=load({zone:'dist06',ls:{'storyworld.r1396.mob3d':'off'}});ok(Dd.use('r1338','balrog',true)===false&&Dd.active('r1338',true)===false,'지옥문(dist06) 끔: 발록 2D');}
+ {const {D:Dd}=load({zone:'dist06'});ok(Dd.use('r1338','balrog',false)===true&&Dd.active('r1338',false)===true,'지옥문(dist06) 기본(R2920): 발록 3D');}
  for(const k of ['r1322c:cyborgChairman','r1322c:controller','r1322c:sirenMor','r1322c:greatGatekeeper05']){const [t,kid]=k.split(':');ok(D.use(t,kid,true)===false,'2D 보류 보스(R1389b hold_2d) 켬에도 2D '+k);}
  ok(D.use('r1312','gatekeeper',true)===false,'뿌리의 문지기 2D');
  for(const t of ['r1316','r1317','r1322','r1322c','r1329','r1330','r1343','r1382','r1312','r1315'])ok(D.active(t,false)===true,'켬 오버레이 활성 '+t);
@@ -53,9 +55,10 @@ for(const z of ['u204','u205','last302','last303']){const {D}=load({zone:z,ls:{'
 // 4) 사몽 층은 켜도 2D. 무한생존은 이 키를 따른다(R1781, 사용자 2026-12-23 "무한생존모드에서도 3d하면 몹다 3d나오게")
 {const {D}=load({layer:'SAMONG',ls:{'storyworld.r1396.mob3d':'on'}});ok(D.use('r1316','trash',true)===false,'사몽 층 2D');}
 {const {D}=load({extra:{survivalR600:true},ls:{'storyworld.r1396.mob3d':'on'}});ok(D.use('r1316','trash',false)===true,'무한생존 켬 3D');}
-{const {D}=load({extra:{survivalR600:true}});ok(D.use('r1316','trash',true)===false,'무한생존 기본 2D');}
+{const {D}=load({extra:{survivalR600:true}});ok(D.use('r1316','trash',false)===true,'무한생존 기본 3D(R2920)');}
+{const {D}=load({extra:{survivalR600:true},ls:{'storyworld.r1396.mob3d':'off'}});ok(D.use('r1316','trash',true)===false,'무한생존 끔 2D');}
 // 5) 예전 개별 키는 무시(합쳐짐)
-{const {D}=load({ls:{'storyworld.r1338.balrog3d':'on','storyworld.r1316.mob3d':'on','storyworld.r1389.scope':'off','storyworld.r1385.dimrule':'off'}});
+{const {D}=load({ls:{'storyworld.r1396.mob3d':'off','storyworld.r1338.balrog3d':'on','storyworld.r1316.mob3d':'on','storyworld.r1389.scope':'off','storyworld.r1385.dimrule':'off'}});
  ok(D.use('r1338','balrog',true)===false&&D.use('r1316','trash',true)===false,'끔: 예전 개별 키가 켜져 있어도 2D');}
 {const {D}=load({ls:{'storyworld.r1396.mob3d':'on','storyworld.r1389.scope':'off','storyworld.r1385.dimrule':'off'}});
  ok(D.use('r1316','trash',false)===true&&D.use('r1322c','sirenMor',true)===false,'켬: R1385·R1389 개별 끄기와 상관없이 지정표');}
@@ -68,7 +71,7 @@ for(const z of ['u204','u205','last302','last303']){const {D}=load({zone:z,ls:{'
  for(const t of TAGS)ok(D.active(t,false)===L.D.active(t,false),'webdriver active 통과 '+t);ok(L.Z.pick(false)===load(opt).Z.pick(false),'webdriver R1326 통과');}
 {const {D}=load({webdriver:true,search:'?mob3d96=0'});ok(D.use('r1316','trash',true)===false,'webdriver ?mob3d96=0 → 2D');}
 // 8) 실시간 전환·저장
-{const {D,M,store}=load();ok(D.use('r1316','trash',false)===false,'전환 전 2D');M.set(true);ok(store['storyworld.r1396.mob3d']==='on','set(true) 저장');ok(D.use('r1316','trash',false)===true,'켠 즉시 3D');
+{const {D,M,store}=load({ls:{'storyworld.r1396.mob3d':'off'}});ok(D.use('r1316','trash',false)===false,'전환 전 2D');M.set(true);ok(store['storyworld.r1396.mob3d']==='on','set(true) 저장');ok(D.use('r1316','trash',false)===true,'켠 즉시 3D');
  M.set(false);ok(store['storyworld.r1396.mob3d']==='off'&&D.use('r1316','trash',true)===false,'끈 즉시 2D');}
 // 9) 설정 화면: 3D 몹 체크 하나만 보이고 예전 줄은 숨김(영웅 줄은 그대로)
 ok(/id="mob3dMasterR1396Toggle"/.test(src)&&/3D 몹·보스/.test(src),'새 설정 체크 하나');

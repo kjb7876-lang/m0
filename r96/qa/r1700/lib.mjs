@@ -1,7 +1,7 @@
 // R1700 렉 재기 공통 부분(헤드리스 전용, 게임에는 안 실림).
 //  가상 시계(vclock.js)와 같은 씨앗으로 처음부터 끝까지 같은 장면을 똑같이 되풀이한다 → 고치기 전·후를 같은 싸움으로 견준다.
 //  장면 이름(SCN): story:<지역> | samong:<구역, 예 S-04-1·RD-1> | survival:<단계 차례> | tower:<층> | tower3d:<층>(QUERY=?tower3d87=1) | cinema:<지역> | title
-//  환경: SW_URL(기본 http://127.0.0.1:4410/m0/), VIEW=1280x720, SEED, MOB3D=on|off(기본 off = 게임 기본값), HERO, TOUCH=1,
+//  환경: SW_URL(기본 http://127.0.0.1:4410/m0/), VIEW=1280x720, SEED, MOB3D=on|off(여기 기본은 off. 게임 기본값은 R2920부터 on 이니 실제 기본 화면은 MOB3D=on 으로 잰다), HERO, TOUCH=1,
 //        SWAP=이름.js=경로(오버레이 바꿔 끼우기, 여러 개는 쉼표. 경로 자리에 empty 면 빈 파일), LS='{"키":"값"}', QUERY, NULLGL=0(그리기도 진짜로), LIVE=1(그림을 기다리는 동안 타이머가 진짜로 흐름)
 import fs from 'node:fs';import path from 'node:path';import {fileURLToPath} from 'node:url';import {launch} from './cdp.mjs';
 const HERE=path.dirname(fileURLToPath(import.meta.url));
