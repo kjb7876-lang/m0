@@ -267,7 +267,7 @@ const NEW3D={
  glassWraith2:{glb:'assets/mob3d/r2783-ep1a09-glass-wraith.glb',name:'유리 망령',size:/07-glass-wraith/,eye:12,turn:48},// R2783 입체 · R1971 ep1a09
  circleAngel:{glb:'assets/mob3d/r2783-dist06-summoning-fallen-angel.glb',name:'소환진 타락천사',size:/206-summoning-fallen-angel/,eye:12,turn:28},// R2783 입체 · R1973 dist06
  pillarGargoyle:{glb:'assets/mob3d/r2812-dist05-black-pillar-gargoyle.glb',name:'검은기둥 가고일 수호자',size:/203-black-pillar-gargoyle-b/,eye:12,turn:35,twins:{'202-black-pillar-gargoyle-a':'pillarGargoyleBeast'}},// R2812 dist05
- pillarGargoyleBeast:{glb:'assets/mob3d/r2812-dist05-black-pillar-gargoyle-beast.glb',name:'검은기둥 가고일 수호자 2',size:/202-black-pillar-gargoyle-a/,eye:12,turn:45},// R2812 dist05(같은 이름의 네발 원화)
+ pillarGargoyleBeast:{glb:'assets/mob3d/r2812-dist05-black-pillar-gargoyle-beast.glb',name:'검은기둥 가고일 수호자 2',size:/202-black-pillar-gargoyle-a/,eye:12,turn:45,px:216},// R2812 dist05(같은 이름의 네발 원화)
  stabilizer:{glb:'assets/mob3d/r2784-ep1a08-stabilization-enforcer.glb',name:'안정화 집행체',size:/210-stabilization-enforcer/,eye:12,turn:45},// R2784(R1976 부조 → 입체) ep1a08
  fallenGuard:{glb:'assets/mob3d/r2786-ep1a09b-fallen-guard.glb',name:'쓰러진 수호병',size:/211-fallen-sentinel\//,eye:12,turn:28},// R2786(R1983 부조 → 입체) ep1a09b
  fallenSentinel:{glb:'assets/mob3d/r1968-dist03-fallen-sentinel.glb',name:'중간보스 · 쓰러진 수호병',size:/212-fallen-sentinel-mid/,eye:12,card:true},// R1968 ep1a09b(같은 이름의 일반 몹과 그림이 다름)
