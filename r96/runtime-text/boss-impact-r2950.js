@@ -20,7 +20,7 @@ const MATS=Object.freeze({flesh:kind('flesh',1,1,1,1.4),metal:kind('metal',.85,.
 /* 새 3D 모델의 검수 그림을 하나씩 보고 고른 몸의 재질. 이름에 이 말이 들어 있으면 그 재질이고, 모르는 이름은 그림자다(기계나 유령에서 피가 튀지 않게) */
 const BODY=Object.freeze({
  flesh:['보라검천사','늪의 뿔악마','핏빛 수호로 추격자','집도의','안정화 감독','루시퍼','나태에 잠식된 남자','레비아탄','폐기주방 감독','베엘제붑','무대감독','서윤','맘몬','총지배인','분노의 귀','시체경호체','호텔 그룹 회장','백색 손님','강재헌','고블린 추장','세이렌 모르','생체조 관리자','한리안','백이온','당직감사'],
- metal:['제72문','연산핵','사이보그','전쟁관리자','기억 검열기','역전 관리자','중앙이주 코어','최초명령 코어','휴식 수확관','대수문장','상위수문장','방화벽','집행핵','인과핵','코어 운반 집행자','환수검 모조체','적 지휘 개체','적 지휘 기체','상대 초인','나팔'],
+ metal:['타락천사 기사','제72문','연산핵','사이보그','전쟁관리자','기억 검열기','역전 관리자','중앙이주 코어','최초명령 코어','휴식 수확관','대수문장','상위수문장','방화벽','집행핵','인과핵','코어 운반 집행자','환수검 모조체','적 지휘 개체','적 지휘 기체','상대 초인','나팔'],
  ember:['발록','검은기둥','화염기사'],
  stone:['오만의 폐허핵','나태의 껍데기','수호 프레임','배양좌','교주의 인장','검은 고리','재판관','스토리텔러','상위수문장 54','상위수문장 58','상위수문장 60'],
  glass:['웃는 가면','비교잔영','상위수문장 55','상위수문장 56'],
@@ -31,17 +31,17 @@ const find=name=>{const s=String(name||'').replace(/상위 수문장/g,'상위�
 /* 바닥에 붙은 것은 밀지 않고, 떠 있는 핵은 절반만(보스 3D 스레드가 알려 준 이름) */
 const ROOTED=/검은기둥|방화벽|코어 아래의 검은 뿌리|배양좌/,FLOAT=/폐허핵|집행핵|연산핵|인과핵/,heft=name=>ROOTED.test(name)?0:FLOAT.test(name)?.5:1;
 /* 화면에서 칼이 민 쪽(오른쪽·위가 +) */const turnOf=(dx,dy)=>Math.atan2(-(dx+dy)*.5,dx-dy);
-/* 자국의 배율: 문지기의 몸키 2.96 에서 1 */const scaleOf=fit=>clamp(Math.sqrt((fit>0?fit:2.3)/2.96),.75,1.1),/* 벤 자리의 높이(칸): 몸키의 절반쯤 */highOf=fit=>clamp((fit>0?fit:2.3)*.5,.85,1.75);
-const pure=Object.freeze({RULE,MATS,BODY,matOf,known:n=>!!find(n),heft,turnOf,scaleOf,highOf});
+/* 자국의 배율: 문지기의 몸키 2.96 에서 1 */const scaleOf=fit=>clamp(Math.sqrt((fit>0?fit:2.3)/2.96),.75,1.1),/* 벤 자리의 높이(칸): 몸키의 절반쯤 */highOf=fit=>clamp((fit>0?fit:2.3)*.5,.85,1.75),/* 작은 보스에서는 깊은 한 칼이 몸을 다 가린다 → 12% 작게 */deepOf=fit=>fit>0&&fit<2.2?.88:1;
+const pure=Object.freeze({RULE,MATS,BODY,matOf,known:n=>!!find(n),heft,turnOf,scaleOf,highOf,deepOf});
 
 // ── 켜고 끄기 ──
 const load=()=>{const v=G(()=>localStorage.getItem(KEY),null);return v==='off'?false:v==='on'?true:!G(()=>navigator.webdriver===true,false);};
 let on=load(),installed=false,lastError=null;const stats={cuts:0,deep:0,wounds:0,slams:0,errors:0},fail=e=>{stats.errors++;lastError=String(e&&e.stack||e).slice(0,300);};
 const T=()=>G(()=>time,0),P=()=>G(()=>player,null),R=()=>G(()=>room,null),B3=()=>window.__STORYWORLD_BOSS3D_R1590__;
 const calm=()=>G(()=>settings.reducedMotion===true,false)||G(()=>matchMedia('(prefers-reduced-motion: reduce)').matches,false),still=()=>calm()||G(()=>settings.shake===false,false);
-const here=()=>{const r=R();return !!(on&&r&&G(()=>started,false)&&(r.layer==='STORY'||r.layer==='DREAM')&&!r.survivalR600&&!r.egoVisitId151)&&!G(()=>modal||loading||typeof storyScene!=='undefined'&&storyScene,false)
+const here=()=>{const r=R();return !!(on&&r&&G(()=>started,false)&&(r.layer==='STORY'||r.layer==='DREAM')&&!r.egoVisitId151)&&!G(()=>modal||loading||typeof storyScene!=='undefined'&&storyScene,false)
  &&G(()=>window.__STORYWORLD_COOP_SIM_R62__?.mode()??'off','off')==='off'&&!G(()=>window.__STORYWORLD_CINEMA_MODE_R370__.prefs().on===true,false)
- &&!G(()=>window.__STORYWORLD_SURVIVAL_R600__.active(),false)&&!G(()=>window.__STORYWORLD_TOWER_R1431__.here(),false)&&!G(()=>window.__STORYWORLD_FIRST_BOSS_R2460__.owns(),false);};
+ &&(!!G(()=>window.__STORYWORLD_BOSS_ROOMS_R3080__.kind(),null)||!r.survivalR600&&!G(()=>window.__STORYWORLD_SURVIVAL_R600__.active(),false)&&!G(()=>window.__STORYWORLD_TOWER_R1431__.here(),false))&&!G(()=>window.__STORYWORLD_FIRST_BOSS_R2460__.owns(),false);};
 /* 보스·중간보스, 그리고 새 3D 보스 표에 이름이 있는 정예 수문장(카이로) */
 const chief=e=>!!e&&!e.r61Clone&&!e.r61Summoned&&(!!(e.boss||e.midboss||e.miniBoss)||!!find(e.name)&&G(()=>B3().takes(e),false)===true);
 
@@ -55,7 +55,7 @@ function struck(e){const t=T(),p=P(),C=RULE;if(!p)return;let F=blows.get(e);if(!
  const skill=p.skillAnim>0||p.ultimateAnim>0,deep=F.n%C.chain===0||skill&&t-F.deepAt>C.skill,k=deep?C.chain-1:(F.n-1)%C.chain,[dx,dy]=away(e,p),side=F.n%2?1:-1,name=String(e.name||''),W=MATS[mat=matOf(name)],b=bodyOf(e),w=heft(name);
  if(t-camAt>=C.gap||t<camAt){camAt=t;nudge(dx,dy,C.cam[k]*W.cam);}
  if(w>0&&!b?.big)B3()?.shove?.(e,dx,dy,Math.min(2,C.push[k]*W.push)*w,C.freeze[k]*W.freeze);
- const s=scaleOf(b?.fit);gash(e,dx,dy,side,size=C.size[k]*s,high=Math.max(.8,highOf(b?.fit)+(Math.random()-.5)*.24));if(!deep)return;F.deepAt=t;stats.deep++;slowmo(.08,C.stop);}
+ const s=scaleOf(b?.fit);gash(e,dx,dy,side,size=C.size[k]*s*(deep?deepOf(b?.fit):1),high=Math.max(.8,highOf(b?.fit)+(Math.random()-.5)*.24));if(!deep)return;F.deepAt=t;stats.deep++;slowmo(.08,C.stop);}
 /* 이 방 보스의 공격인가. 재해(r330)는 따로 */
 const byBoss=q=>{if(!q||q.r330)return null;for(const e of R()?.enemies||[])if(chief(e)&&(q===e||q.source===e||q.enemy===e||q.owner===e||e.id!=null&&(q.owner===e.id||q.ownerId===e.id)))return e;return null;};
 function wounded(e,lost){const p=P(),H=RULE.hurt,t=T();if(!(lost>=H.least*(+p.maxHp||777))||t-hurtAt<H.gap&&t>=hurtAt)return;hurtAt=t;stats.wounds++;const[x,y]=away(e,p);nudge(-x,-y,H.cam);owed=H.after;}

@@ -37,10 +37,11 @@ function hit(e,mult,x,y,tag){if(!cast)return false;const base=Number(e.damage)||
  let r;try{const h=G('hurt');if(typeof h==='function')r=h(dmg,{x,y,owner:e.id,kind:'r1263-'+cast.k,r1263:cast.k,r1263part:tag});}catch(err){fail(err);}
  if(REJECT.has(r))return false;cast.dealt+=dmg;stats.hits++;stats.dealt+=dmg;return true;}
 const REJECT=new Set(['ignored','invulnerable','parried']);
-function clear(){cast=null;charm=null;}
+function clear(){if(cast)cast.done=true;cast=null;charm=null;}
 function hold(e,now){e.moving=false;e.nav=[];e.r230At=now;if(cast){e.x=cast.bx;e.y=cast.by;}}
 function start(e,k,now){const p=P();stats.casts++;stats.byBoss[k]=(stats.byBoss[k]||0)+1;
- cast={k,t0:now,room:G('room'),boss:e,bx:e.x,by:e.y,dealt:0,shots:[],clouds:[],splashes:[],wolves:[],fires:[],wires:[],phantoms:[],phase:null,done:false,flags:{}};}
+ cast={k,t0:now,room:G('room'),boss:e,bx:e.x,by:e.y,dealt:0,shots:[],clouds:[],splashes:[],wolves:[],fires:[],wires:[],phantoms:[],phase:null,done:false,flags:{}};
+ /* R3050: 장면의 불짐승이 이 시전을 직접 보여 준다(판정은 그대로, 평면 그림만 쉰다) */try{cast.staged=window.__STORYWORLD_SCENE_ATTACKS_R3050__?.sin?.(cast)===true;}catch(err){fail(err);}}
 // ---- 탐식 ----
 /* R1361: 프라이팬이 떨어진 자리의 기름빛 먹 튐 — Dots SW-R1352 D10-04(24칸 16fps, 판정 없음, 떨어진 뒤에만) */
 const PAN={fps:16,life:24/16,alpha:.35,near:1.2,nearAlpha:.3,filter:'brightness(.72) contrast(1.35)'};
@@ -152,7 +153,7 @@ function draw(){const c=G('ctx'),pr=G('project');if(!c||typeof pr!=='function'||
    /* 진홍 리본이 손목(몸 중간 높이)에 감기고, 칼끝 섬광이 목 앞에서 번뜩인다 */
    at('mark',Math.min(11,Math.floor(u*12)),p.x,p.y,U*1.15,U*1.15,(ah*.42+U*.575)/(U*1.15),1);
    at('blade',Math.floor((now-charm.t0)/.052)%8,p.x,p.y,U*1.05,U*1.05,(ah*.8+U*.525)/(U*1.05),1,toL);}}
- if(k==='wrath'){const f=cast.flags,b=f.bear;
+ if(k==='wrath'&&!cast.staged){const f=cast.flags,b=f.bear;
   if(cast.phase==='bear'&&b){const a=now-b.t0,fr=a<WR.rise?a/WR.rise*4.99:5+Math.floor(a*10)%3;at('bear',fr,b.x,b.y,U*4.2,U*4.2,.92,1,(b.vx||0)<0);}
   for(const w of cast.wolves)if(w.live)at('wolf',4+Math.floor((now-f.w0)*12+w.vx*3)%4,w.x,w.y,U*2.6,U*2.6,.92,1,w.vx<0);
   if(cast.phase==='dragon'){const da=now-f.d0;at('dragon',da<WR.dRise?da/WR.dRise*4.99:5+Math.floor(da*8)%3,e.x,e.y-.2,U*4.6,U*4.6,.92,Math.min(1,(WR.dRise+WR.pLife+.6-da)*2));
