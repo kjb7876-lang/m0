@@ -325,7 +325,7 @@
  function openPortal(r,at,label){const x=r.samongR103;if(x.portal)return;x.portal={x:at.x,y:at.y,label,at:time};r.objective={...r.objective,x:at.x,y:at.y};r.props.push(prop('portal',at,{label}));try{fx('sigil',at.x,at.y,{asset:VFX.cross,size:3,life:1.2});sound('clear');}catch(e){}toast(josa(label,'이','가')+' 열렸습니다. 가까이에서 '+(typeof KR291!=='undefined'&&KR291?KR291.i:'C')+'를 누르세요.',4);saveGame(false);}
  function stageCleared(r){const x=r.samongR103,ep=EP[x.ep],z=zoneOf(x.zone);r.engaged=false;
   if(z){if(!S.zoneDone.includes(z.id))S.zoneDone.push(z.id);const list=zonesOf(x.ep),last=list.indexOf(z)===list.length-1;if(last&&!S.cleared.includes(x.ep))S.cleared.push(x.ep);
-   const after=()=>{if(last&&ep.boss.final){ending();return;}const L=r.exploration.samongR103;openPortal(r,L.dais||L.exit,nextTitle(z));};const sc=zoneScenes(z,z.after||[],'after');if(sc.length)playScenes(sc,after);else after();saveGame(false);return;}
+   const after=()=>{if(last&&ep.boss.final){ending();return;}const L=r.exploration.samongR103;openPortal(r,L.dais||L.exit,nextTitle(z));};const sc=zoneScenes(z,z.after||[],'after');if(sc.length)playScenes(sc,after);else if((last&&ep.boss.final)||!window.__STORYWORLD_BOSS_SCENES_R2951__?.ending?.()/* R2969: 뒤 글이 없어도 끝 장면이 끝난 뒤에 문이 열린다. 여는 것은 tickAscent 가 한다 */)after();saveGame(false);return;}
   if(!S.cleared.includes(x.ep))S.cleared.push(x.ep);
   const after=()=>{if(ep.boss.final){ending();return;}openPortal(r,r.exploration.samongR103.dais,'다음 기억으로 향하는 문');};
   const sc=scenes(ep,'after');if(sc.length)playScenes(sc,after);else after();}

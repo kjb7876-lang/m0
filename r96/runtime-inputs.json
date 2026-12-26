@@ -19882,7 +19882,18 @@
     "assets/r2967/s05.webp",
     "assets/r2967/s06a.webp",
     "assets/r2967/s06b.webp",
-    "assets/r2967/s07.webp"
+    "assets/r2967/s07.webp",
+    "boss-scenes-r2968.js",
+    "boss-scenes-r2969.js",
+    "boss-scene-attacks-r3062.js",
+    "boss-scene-attacks-r3063.js",
+    "assets/r2968/b6.webp",
+    "assets/r2968/c3.webp",
+    "assets/r2968/c6.webp",
+    "assets/r2968/e3.webp",
+    "assets/r2969/f1.webp",
+    "assets/r2969/g3.webp",
+    "assets/r2969/m1.webp"
   ],
   "mediaPaths": [
     "assets/final42-r88/effects/081/atlas.png",
@@ -20957,5 +20968,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "006062a23cdb0af507b790f24af3ff91b5872f5ef3f708ceb8b24be2cf6629e0"
+  "runtimeManifestSHA256": "6a4f808be6c0a2569b01696e973265bbb14fdc231cdd0e5b3aeb0f219a26e91c"
 }
