@@ -47,6 +47,8 @@ const has=hero('michaela'),ribbon=!!has.w.wand?.trail()?.ink;ok(ribbon,'미카�
 // ⑦ 빛깔과 옅기
 {const K=has.w.wand?.CFG.ink,on=(b,a)=>K?K.ink.map((v,i)=>255*(v*a+b[i]/255*(1-a))):[0,255,0],g=[[78,140,82],[120,118,112]].map(b=>on(b,.66));ok(ribbon&&g.every(c=>max(...c)<=125&&c[0]>c[1]*1.5&&c[2]>=c[1])&&K.edge[0]>.9&&K.edge[1]<.7,'먹은 풀밭·돌바닥에서도 짙은 장미빛이다(회갈색·녹색으로 뜨지 않음), 날은 밝은 장미빛 [풀밭, 돌]',g.map(c=>c.map(round)));
  const S=hero('michaela');S.hit();S.run(LEAD+.02,60);const u=S.M()?.material?.uniforms,f=/mix\((\.\d+),(\.\d+),smoothstep\([^)]*\)\)\*uLv\*uA/.exec(S.M()?.material?.fragmentShader||''),k=u?.uLv?.value*u?.uA?.value;ok(!!f&&f[1]*k<=.30&&f[2]*k<=.666,'몸 앞은 .30, 가장 짙은 자리도 .666 아래',f&&[r2(f[1]*k),r2(f[2]*k)]);
+ // 안쪽(손 쪽) 가장자리는 자로 그은 듯 끊기지 않고 붓털 결로 풀린다. 다른 영웅의 띠를 그리는 셰이더는 그대로 둔다
+ {const src=S.M()?.material?.fragmentShader||'',m=/float inner\(float v\)\{return smoothstep\((-?[\d.]+),([\d.]+),v\*([\d.]+)\+([\d.]+)\*\(n1\(v\*([\d.]+)\+3\.\)-\.5\)\);\}/.exec(src),ss=(a,b,x)=>{x=max(0,min(1,(x-a)/(b-a)));return x*x*(3-2*x);},at=(v,n)=>m?ss(+m[1],+m[2],v*m[3]+m[4]*(n-.5)):1;ok(m&&at(0,.5)<.05&&at(.12,0)<.1&&at(.12,1)>.5&&at(.5,.2)>.95&&/a\*=inner\(v\)/.test(src)&&!/inner\(/.test(hero('slayer').L.trail.mesh.material.fragmentShader),'안쪽 가장자리는 붓털 결로 풀린다 [안쪽 끝, 12% 자리의 옅은 털·짙은 털, 가운데]',[at(0,.5),at(.12,0),at(.12,1),at(.5,.2)].map(r2));}
  S.L.sources[0].opacity=.3;S.run(.02,60);ok(ribbon&&u.uA.value<=.6*.3+1e-6,'영웅이 옅어지면 자국도 함께 옅어진다',r2(u?.uA?.value||0));}
 // ⑧ 그림이 없을 때, 늦게 올 때
 {const {S,out}=chain(60,2,{pic:false});ok(out.flat().every(r=>r.area===0)&&!S.M()?.visible&&ribbon,'그림이 아직 없으면 아무것도 안 그린다');S.w.pic=true;S.hit();let a=0;S.run(CD,60,()=>{a=max(a,S.seen().area);});ok(a>.4,'그림이 오면 다음 획부터',r2(a));}
