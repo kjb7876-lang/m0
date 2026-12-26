@@ -19420,7 +19420,9 @@
     "assets/r2700/herb.webp",
     "assets/r2700/p_acid.webp",
     "assets/r2930/npc/michaela-bust.webp",
-    "assets/r2930/npc/michaela-seat6.webp"
+    "assets/r2930/npc/michaela-seat6.webp",
+    "assets/r2583/ember-petal.webp",
+    "hero-petal-r2583.js"
   ],
   "mediaPaths": [
     "assets/final42-r88/effects/081/atlas.png",
@@ -20495,5 +20497,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "3b969f4ac3dbaa27ea40133ecdc8a52a476a2872c7da6c7bc649bac12edca060"
+  "runtimeManifestSHA256": "4b1121341594d3da77a4846c6cacfd2c95cfc2939e7f65a4b6b4d0cd35caaee8"
 }

@@ -208,7 +208,9 @@ const castHand=()=>{const A=handLight()?shown:null,q=host()?.projection,p=P();if
 //  2D 그림은 뼈가 움직이기 전에 적히므로 동작이 한 장면 나아간 만큼 미리 옮긴다
 //  화면이 느리면(한 장면이 .03초 넘게) 이번 장면에 새로 시작될 획·기술, 달리기 시작과 멈춤, 빠른 돌기로 창이 멀리 뛴다. 그것은 미리 읽을 수 없으니 그 한 장면만 빛을 끈다(clear 0).
 const leap=(A,p,dt)=>{if(!(dt>.03))return false;if(Math.abs(A.yv||0)*dt>.35)return true;const M={...A.M,attack:A.M.attack&&{...A.M.attack}}/* 엿보기만: 기억은 그대로 둔다 */,I=sense(M,snapshot(p,A.id,clock(),A.look.rig.motion)),n=A.M.n;return !!(I.moving!==A.I.moving||I.skill&&I.skill.id>n||I.attack&&I.attack.id>n);};
-const spearTip=()=>{try{const A=shown,p=P(),r=A&&A.look.cfg.reach,R=A&&A.look.rig;if(!r||!p||p.hero!==A.id||!ownHero(A.id))return null;const dt=clamp(clock()-A.t,0,.1)/* 몸이 한 장면에 나아가는 가장 긴 시간과 같게(advance) */,yaw=A.I.yaw,a=offset(A,R.forecast(dt,R.ix.Weapon,[0,r[1]-.05,0]),yaw),h=a&&offset(A,R.forecast(dt,R.ix.Head,[0,.09,0]),yaw),H=a&&Math.abs(offset(A,[0,1.5,0],0).y);if(!h)return null;
+// 이번 장면에 막 맞혀서 곧 멈칫할 시간(몸은 이 뒤에 안다). 멈칫 중이거나 헛쳤으면 0
+const landing=(A,p)=>{const a=A.M.attack;if(!a||a.hit)return 0;const w=snapshot(p,A.id,clock(),A.look.rig.motion).swing;return w&&a.at===w.at&&fin(w.hitAt)&&w.target?HOLD:0;};
+const spearTip=()=>{try{const A=shown,p=P(),r=A&&A.look.cfg.reach,R=A&&A.look.rig;if(!r||!p||p.hero!==A.id||!ownHero(A.id))return null;const dt=clamp(clock()-A.t,0,.1)/* 몸이 한 장면에 나아가는 가장 긴 시간과 같게(advance) */,yaw=A.I.yaw,w=landing(A,p),a=offset(A,R.forecast(dt,R.ix.Weapon,[0,r[1]-.05,0],w),yaw),h=a&&offset(A,R.forecast(dt,R.ix.Head,[0,.09,0],w),yaw),H=a&&Math.abs(offset(A,[0,1.5,0],0).y);if(!h)return null;
  const u=clamp((Math.hypot(a.x-h.x,a.y-h.y)/H-.14)/.2,0,1);return{x:a.x,y:a.y,clear:leap(A,p,dt)?0:u*u*(3-2*u)};}catch(e){fail(e);return null;}};
 
 // 총을 든 영웅의 총구: 발밑에서 화면으로 얼마나 떨어져 있는가(픽셀). 새 몸이 서 있을 때만 값이 있다(없으면 예전 2D 총구표를 쓴다)
@@ -222,11 +224,11 @@ function gunMuzzle(tg,echo){try{const A=armedActor(),p=P();if(!A||!tg||!fin(tg.x
   const k=echo&&rig.state.kind==='attack'?rig.state.stroke:rig.pick(gunShot(p,A.id).k??0)/* 몸놀림이 이번 장면에 고를 그 획 */,t=k*m.stroke+m.hit+(echo?m.echo?.[k]||0:0),o=offset(A,rig.peek('chain',t,rig.ix.Weapon,A.look.cfg.gun.muzzle),Math.atan2(dx,dy));if(o)A.shot={x:tg.x,y:tg.y,at:clock(),t};return o;}catch(e){fail(e);return null;}}
 function gunTip(){try{const A=armedActor(),p=P();if(!A)return null;const rig=A.look.rig,m=rig.motion,s=rig.state,g=A.look.cfg.gun,W=rig.ix.Weapon,wait=Math.max(0,clock()-A.t),fired=A.shot&&A.shot.at>A.t-1e-9;let a,b,yaw=A.I.yaw;
   if(fired){const t=A.shot.t;a=rig.peek('chain',t,W,g.muzzle);b=rig.peek('chain',t,W,g.back);yaw=Math.atan2(A.shot.x-p.x,A.shot.y-p.y);}
-  else if(s.kind==='attack'&&!s.layered){const t=s.stroke*m.stroke+Math.min(m.stroke-1e-4,rig.shotTime(s.t+wait));a=rig.peek('chain',t,W,g.muzzle);b=rig.peek('chain',t,W,g.back);if(A.shot)yaw=Math.atan2(A.shot.x-p.x,A.shot.y-p.y);}
+  else if(s.kind==='attack'&&!s.layered){const t=s.stroke*m.stroke+Math.min(m.stroke-1e-4,rig.shotAhead(wait,landing(A,p)));a=rig.peek('chain',t,W,g.muzzle);b=rig.peek('chain',t,W,g.back);if(A.shot)yaw=Math.atan2(A.shot.x-p.x,A.shot.y-p.y);}
   else return null;const o=offset(A,a,yaw),q=offset(A,b,yaw);return o&&q?{x:o.x,y:o.y,a:Math.atan2(o.y-q.y,o.x-q.x)}:null;}catch(e){fail(e);return null;}}
 
 // 기술(Q 광선·W·E)의 총구: 이번 장면에 그려질 자리를 몸 기준(앞 +Z, 세계 크기)으로. 2D 그림은 뼈가 움직이기 전에 적히므로 동작이 한 장면 나아간 만큼 미리 옮긴다. 처음 켜지는 장면부터 값이 있다(총구 조준 R1350 이 씀)
-function muzzleNow(){try{const A=armedActor();if(!A)return null;const k=A.g.scale.y||1,R=A.look.rig,G=A.look.cfg.gun,t=clamp(clock()-A.t,0,.1),at=l=>{const m=R.forecast(t,R.ix.Weapon,l);return fin(m[0]+m[1]+m[2])?{x:m[0]*k,y:m[1]*k,z:m[2]*k}:null;},m=at(G.muzzle);if(m)m.back=at(G.back);/* 총열의 뒤 끝: 화면에서 총열이 향한 각을 잴 때 */return m;}catch(e){fail(e);return null;}}
+function muzzleNow(){try{const A=armedActor();if(!A)return null;const k=A.g.scale.y||1,R=A.look.rig,G=A.look.cfg.gun,t=clamp(clock()-A.t,0,.1),w=landing(A,P()),at=l=>{const m=R.forecast(t,R.ix.Weapon,l,w);return fin(m[0]+m[1]+m[2])?{x:m[0]*k,y:m[1]*k,z:m[2]*k}:null;},m=at(G.muzzle);if(m)m.back=at(G.back);/* 총열의 뒤 끝: 화면에서 총열이 향한 각을 잴 때 */return m;}catch(e){fail(e);return null;}}
 
 // 목덜미가 발밑에서 화면으로 얼마나 떨어져 있는가(픽셀). EGO 등 뒤 광륜(R1048)이 여기에 붙는다
 const nape=()=>{const A=shown,q=host()?.projection;if(!A||!q||!ownHero(A.id))return null;const e=A.look.bones[A.look.rig.ix.Neck]?.matrixWorld.elements,g=A.g.position;if(!e)return null;const a=q.worldToScreen(e[12],e[14],e[13]),o=q.worldToScreen(g.x,g.z,g.y);return fin(a.x+a.y+o.x+o.y)?{x:a.x-o.x,y:a.y-o.y}:null;};
