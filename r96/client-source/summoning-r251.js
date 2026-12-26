@@ -22,7 +22,9 @@ function img(p){try{const r=typeof readyImage==='function'?readyImage(p):null;if
 const circles=()=>(typeof room==='object'&&room?.enemies||[]).filter(e=>e&&e.r251Circle);
 function freeNear(x,y){try{if(typeof blocked!=='function'||!blocked(x,y,.6,room))return{x,y};for(let r=.6;r<4;r+=.4)for(let k=0;k<12;k++){const a=k/12*Math.PI*2,px=x+Math.cos(a)*r,py=y+Math.sin(a)*r;if(!blocked(px,py,.6,room))return{x:px,y:py};}}catch(e){fail(e);}return{x,y};}
 // 발록이 쓰러지면 그 자리에 소환진
-function spawn(b){room.r251Spawned=true;let e;try{e=JSON.parse(JSON.stringify(b,(k,v)=>k==='nav'||k==='attack'||k==='aim'?undefined:v));}catch(err){fail(err);return;}
+function spawn(b){room.r251Spawned=true;let e;/* R2955: 기술을 쓰던 순간에 쓰러지면 기술 기록(r61Action.hazard.…)이 제자리를 가리켜 베끼기가 실패했고, 소환진이 아예 나오지 않았다 → 하던 기술은 베끼지 않고, 이미 지나온 물건은 다시 따라가지 않는다 */const up=[];try{e=JSON.parse(JSON.stringify(b,function(k,v){if(k==='nav'||k==='attack'||k==='aim'||k==='r61Action')return undefined;if(!v||typeof v!=='object')return v;while(up.length&&up[up.length-1]!==this)up.pop();if(up.includes(v))return undefined;up.push(v);return v;}));}catch(err){fail(err);return;}
+ /* R2952: 발록의 이름표를 물려받으면 기믹(R1640)과 국면 전환(R1641)이 소환진을 '체력 가득한 발록'으로 읽어, 매 틱 전환을 다시 걸며 시간이 30%로 느려진 채 풀리지 않았다 */
+ e.nativeId='r251-circle';for(const k of Object.keys(e))if(/^r(1346|1640|1641|1642|2510)/.test(k))delete e[k];
  const at=freeNear(b.x,b.y);
  Object.assign(e,{id:'r251:circle:'+room.id,name:'발록의 소환진',x:at.x,y:at.y,homeX:at.x,homeY:at.y,nav:[],navAt:0,attack:null,rangedWindup:0,aim:null,tell:0,deadRecorded:false,deadAt:undefined,spawnState:'active',
   boss:false,midboss:false,persona:false,phase:undefined,speed:0,ai:'melee',cd:99,r61PreserveHealth:true,r75Tower:true,defScale:1,flash:0,
@@ -40,8 +42,9 @@ function cast(e){const t=e.r251Circle;t.casts++;stats.casts++;const x=player.x,y
 // R1254(외부 리뷰 11-20): 엔진 사망 처리(killEnemy)는 죽은 보스를 room.enemies 에서 바로 뺀다 → 목록에서 '죽은 발록'을 찾던 예전 조건으로는
 //  소환진이 한 번도 생기지 않았다. 살아 있을 때 본 발록을 기억해 두고, 같은 방에서 그 발록이 목록에서 사라졌고 죽었으면(체력 0·사망 기록) 그 자리에 세운다.
 let seenB=null,seenRoom=null;
+const ending=()=>{try{return window.__STORYWORLD_BOSS_SCENES_R2951__?.ending?.()===true;}catch(_){return false;}};
 function tickCircles(){if(!here())return;
- if(!room.r251Spawned&&!player.r251Broken){const b=(room.enemies||[]).find(isBalrog);
+ if(!ending()&&!room.r251Spawned&&!player.r251Broken){const b=(room.enemies||[]).find(isBalrog);
   if(b){if(b.hp>0){seenB=b;seenRoom=room;}else spawn(b);}
   else if(seenB&&seenRoom===room&&(seenB.deadRecorded||!(seenB.hp>0))){const d=seenB;seenB=null;spawn(d);}}
  for(const e of circles()){const t=e.r251Circle;if(!(e.hp>0)){if(!t.broken){t.broken=true;player.r251Broken=true;stats.broken++;
