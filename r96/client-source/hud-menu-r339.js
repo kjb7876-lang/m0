@@ -13,7 +13,7 @@ const HIDE=['story-code-button','goldHudOpen','goldHudCast','goldHudSecond','gol
 // 묶음: [제목, [[버튼 id | 'proxy:<header id>', 보일 이름(없으면 원래 글자)]...]]
 const GROUPS=[
  ['진행',[['proxy:r263HeroBtn','영웅'],['proxy:journalBtn','기억'],['proxy:mapBtn','지도'],['menuGuide'],['menuHome']]],
- ['저장',[['menuSave'],['slotsOpenR73','저장 슬롯 · 불러오기'],['menuExport','저장 파일 내보내기'],['menuLoad','저장 파일 불러오기']]],
+ ['저장',[['menuSave'],['slotsOpenR73','저장 슬롯 · 불러오기'],['menuExport','세이브 파일 내보내기'],['menuLoad','세이브 파일로 이어하기']]],
  ['전투와 성장',[['goldOpen','황금실 제작·관리'],['proxy:goldHudCast','황금실 연속'],['proxy:goldHudSecond','황금실 연속 · 둘째'],['proxy:goldHudThird','황금실 연속 · 셋째'],['r103Grow'],['r169BookBtn']]],
  ['사몽',[['r103Menu'],['r62DreamMenu']]],
  ['설정',[['menuSettings'],['menuHelp'],['menuDiag'],['proxy:story-code-button','777']]],
