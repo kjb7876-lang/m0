@@ -1399,6 +1399,7 @@ jobs:
           node r96/qa/r1788/r1788-once-cpu-check.cjs
           node r96/qa/r2740/r2740-cpu-check.cjs
           node r96/qa/r2740/r2865-seoha-power-check.cjs
+          node r96/qa/r2740/r2866-lifecycle-check.cjs
           node r96/qa/r2860/r2860-cpu-check.cjs
           node r96/qa/r2860/r2860-guest-check.cjs
           node r96/qa/r2860/r2862-echo-check.cjs

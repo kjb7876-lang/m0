@@ -78,7 +78,7 @@ function slot(b,kind){const K=SHADE().kit.KIN[b.id],low=b.low;const u={uA:{value
   const put=shell=>{const m=sk?new T.SkinnedMesh(geo,mat(shell)):new T.Mesh(geo,mat(shell));if(sk){m.bindMode='detached';m.skeleton=sk;m.bindMatrix.copy(o.bindMatrix);}m.name='r2862-'+kind;m.frustumCulled=false;m.matrixAutoUpdate=m.matrixWorldAutoUpdate=false;m.updateMatrixWorld=()=>{};m.renderOrder=ink?shell?-8.6:-8.5:-8.4;m.layers.set(LAYER);m.visible=false;m.userData.r1055Skip=m.userData.r451=true;m.castShadow=m.receiveShadow=false;return m;};
   s.parts.push({i,sk,m:ink&&!low?[put(false),put(true)]:[put(false)]});});return s;}
 const each=(s,f)=>{for(const p of s.parts)for(const m of p.m)f(m,p);},hide=s=>{if(s.key!==null||s.parts[0]?.m[0].visible)each(s,m=>{m.visible=false;});s.key=null;s.pose=null;s.yaw=NaN;s.hit=-9;};
-function free(b){for(const s of b.slots)each(s,(m,p)=>{m.removeFromParent();m.material.dispose();p.sk?.dispose();});for(const q of b.src)if(q.geo!==q.o.geometry)q.geo.setIndex(null);}
+function free(b){for(const s of b.slots)each(s,(m,p)=>{m.removeFromParent();m.material.dispose();p.sk?.dispose();});for(const q of b.src)if(q.geo!==q.o.geometry){/* 정점 값은 조종 영웅과 함께 쓰므로 떼어 놓고, 줄인 삼각형 목록과 도형 등록만 GPU 에서 놓아준다 */for(const k of Object.keys(q.geo.attributes))q.geo.deleteAttribute(k);q.geo.dispose();}}
 const low=()=>!!G(()=>SHADE().kit.weak(),false);
 async function build(r,S,ally){const L=await lod(S.id);if(!S.g.parent&&!ally)return null;T=r.T;blank??={w:Object.assign(new T.DataTexture(new Uint8Array([150,150,150,255]),1,1),{needsUpdate:true}),b:Object.assign(new T.DataTexture(new Uint8Array([0,0,0,255]),1,1),{needsUpdate:true})};
  const src=[];S.g.traverse(o=>{if(usable(o))src.push(o);});if(!src.length)return null;
