@@ -116,7 +116,7 @@ function onKill(e){if(!on()||!base()||!run)return;if(e.r2990Chest){if(solo())dro
 // ── 보물함 ──
 function drop(e){const A=G(()=>room.survivalR600.arena,null);if(!A||chests.length>=6)return;const c={x:clamp(e.x,A.x0+1,A.x1-1),y:clamp(e.y,A.y0+1,A.y1-1),at:now(),open:false,openAt:0,give:[],next:0};chests.push(c);stats.chests++;
  room.props.push({id:'r2990:chest:'+(++serial),r2990Chest:c,x:c.x,y:c.y,solid:false,visible:true,autoTargetEligible6:false,label:'보물함',height:64});say('보물함이 떨어졌습니다',2);snd('pickup');}
-function openChest(c,t){c.open=true;c.openAt=t;c.next=t+.34;stats.opened++;const k=chestRoll(Math.random(),miss);miss=k===1?miss+1:0;const L=G(()=>B().grant(k),[])||[];stats.gifts+=L.length;c.give=L.map(q=>({name:q.name,kind:q.kind,note:q.kind==='mend'?'':'단계 '+q.level}));
+function openChest(c,t){c.open=true;c.openAt=t;c.next=t+.34;stats.opened++;const k=chestRoll(Math.random(),miss);miss=k===1?miss+1:0;const L=G(()=>window.__STORYWORLD_SURVIVAL_GRANT_R2990__(k),[])||[];stats.gifts+=L.length;c.give=L.map(q=>({name:q.name,kind:q.kind,note:q.kind==='mend'?'':'단계 '+q.level}));
  const r=G(()=>window.__STORYWORLD_SURVIVAL_RELIC_R1482__.gift(k>=3),null);if(r){stats.relics++;c.give.push({name:r.name,kind:'relic',note:r.made?'조합 완성':'새 성유물'});}
  marks.push({k:'bloom',x:c.x,y:c.y,at:t+.12,life:.8,s:k===5?2.4:k===3?1.9:1.5});rowsOpen(k);snd('clear');}
 
@@ -159,7 +159,7 @@ function install(){if(installed||typeof killEnemy!=='function'||typeof drawProp!
  return true;}
 if(typeof document!=='undefined'&&document.readyState==='complete')install();else if(typeof addEventListener==='function')addEventListener('load',()=>{try{install();}catch(e){fail(e);}},{once:true});
 window.__STORYWORLD_SURVIVAL_SURGE_R2990__=Object.freeze({revision:REV,on,set,size:n=>on()?size(n):0,label:n=>on()?formOf(n).name:'',spawn,step,vacuum,warm:()=>{for(const k in SHEET)image(SHEET[k].p);},
- qa:Object.freeze({drop:(x,y)=>drop({x,y}),fever:()=>{fever.g=1e9;return feverKill(fever,now(),1);},grant:n=>B().grant(n)}),
+ qa:Object.freeze({drop:(x,y)=>drop({x,y}),fever:()=>{fever.g=1e9;return feverKill(fever,now(),1);},grant:n=>window.__STORYWORLD_SURVIVAL_GRANT_R2990__(n)}),
  inspect:()=>({revision:REV,on:on(),installed,wave:st?{n:st.n,shape:st.f.shape,group:st.k,left:st.x.w.left,held:st.held.length,hero:!!st.focus?.hero}:null,fever:{...fever,need:feverNeed(fever),hot:now()<fever.until},chests:chests.map(c=>({x:c.x,y:c.y,open:c.open})),queue:queue.length,marks:marks.length,miss,stats:{...stats},lastError,GPU:false}),
  pure:Object.freeze({C,SHAPES,GAPS,BEAR,FORM,formOf,size,groupSize,ready,spots,chestRoll,feverNew,feverNeed,feverKill,feverStep,burstTargets,burstAt})});
 })();
