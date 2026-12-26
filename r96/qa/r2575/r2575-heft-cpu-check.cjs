@@ -6,7 +6,7 @@
 //  슬레이어 줄은 R2589 에서 대검의 날을 고쳐 쥐는 규칙과 쉬기·막기·점멸 동작을 고치며, 예전 코드(R2575 앞)에 그 규칙과 새 동작 파일만 넣어 다시 적었다(다른 여덟 영웅은 다시 적어도 한 값도 안 달라짐).
 //  헌터 줄은 R2587 에서 쉬는 자세와 달리는 자세의 활 든 팔을 고치며 같은 방법으로(예전 코드에 새 동작 파일) 다시 적었다. 서기·이어 치기·기술·맞기·쓰러짐 값은 그대로다.
 //  기억사수 줄은 R2917(12-26, 사용자가 시킨 새 총 드는 자세) 에서 같은 방법으로(예전 코드에 새 동작 파일) 다시 적었다. 두 손 2.5cm 한도는 그대로다.
-//  헌터 줄은 R3100(12-26, 쉬거나 달리다가 쏘는 첫 화살이 시위를 안 당긴 채 나가던 버그) 에서 예전 코드에 그 규칙(nocking)만 넣어 다시 적었다(다른 여덟 영웅은 다시 적어도 한 값도 안 달라짐). 한도는 그대로다.
+//  헌터 줄은 R3100(12-26, 쉬거나 달리다가 쏘는 첫 화살이 시위를 안 당긴 채 나가던 버그) 과 R3101(오른 손목) 에서 예전 코드에 그 규칙과 새 동작 파일만 넣어 다시 적었다(다른 여덟 영웅은 다시 적어도 한 값도 안 달라짐). 한도는 그대로다.
 const fs=require('fs'),path=require('path'),S=require('../r1610/sim.cjs'),{hypot,abs,min,max,atan2,PI,sin,cos,round}=Math,D=180/PI,F=path.join(__dirname,'before.json'),KEEP=process.env.R2575_KEEP;
 const NAME={slayer:'슬레이어',seoha:'윤서하',neon:'네온',michaela:'미카엘라',lauren:'라우렌',hunter:'헌터',persona:'페르소나',ego:'EGO',gunner:'기억사수'},IDS=Object.keys(NAME);
 let n=0,bad=0;const ok=(c,t,v)=>{n++;if(!c)bad++;console.log((c?'PASS ':'FAIL ')+t+(v===undefined?'':' '+JSON.stringify(v)));};
