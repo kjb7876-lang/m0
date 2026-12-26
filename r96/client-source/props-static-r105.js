@@ -72,7 +72,7 @@
     const sc=Math.min(...out.map(o=>Math.hypot(o.x-x,o.y-y)+.5*Math.abs((o.x-o.y)-(x-y))));if(sc>bs){bs=sc;best={x,y};}}
    if(!best)break;out.push(best);}
   return out;}
- // R2680(사용자 2026-12-26 "조형물이 적으로나타나 공격하는거 없애주셈"): 기둥 일곱은 같은 자리에 배경으로만 선다. 빈 싸움은 지역의 일반 몹 넷이 채운다.
+ // R2680(사용자 2026-12-26 "조형물이 적으로나타나 공격하는거 없애주셈"): 기둥 일곱은 같은 자리에 배경으로만 선다(새 맵 꾸밈 R1740 이 켜져 있으면 그쪽이 세운 기둥 일곱만 보이고 이 그림은 숨는다). 빈 싸움은 지역의 일반 몹 넷이 채운다.
  const still446=()=>window.__STORYWORLD_MOB_RULES_R2680__?.noThings?.()===true;
  function stand446(r,donor,spots,snap){spots.forEach((p,i)=>r.props.push({id:'r105:static:'+r.id+':pillar:'+i,path:ART.pillar.path,x:p.x,y:p.y,height:P446.h,solid:false,visible:true,enabled:true,autoTargetEligible6:false,r80PresentationOnly:true,r105Static:'pillar'}));
   const c=r.exploration?.centralArena||r.objective;for(const i of [0,2,4,6]){const p=spots[i];if(!p||!c)continue;let e;try{e=JSON.parse(snap);}catch(_){return;}const d=Math.hypot(c.x-p.x,c.y-p.y)||1;let x=p.x+(c.x-p.x)/d*1.3,y=p.y+(c.y-p.y)/d*1.3;if(blockedAt(r.exploration,x,y,.45)){x=p.x;y=p.y;}
