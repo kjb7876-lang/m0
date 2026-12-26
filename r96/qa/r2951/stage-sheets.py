@@ -7,6 +7,7 @@ from PIL import Image, ImageChops, ImageDraw, ImageFilter
 HERE = os.path.dirname(os.path.abspath(__file__)); A = os.path.join(HERE, '..', '..', 'runtime-text', 'assets'); OUT = os.path.join(A, 'r2951')
 W, H, N = 1024, 64, 4  # 띠 한 줄, 겹쳐 그려 줄이는 배수
 CELL = 256
+sys.path.insert(0, os.path.join(HERE, '..', 'r2953')); import relief  # 얼굴·자물쇠·머리뼈처럼 덩어리가 있는 것
 
 
 def lerp(a, b, k): return tuple(int(x + (y - x) * k) for x, y in zip(a, b))
@@ -137,15 +138,6 @@ def feather(tone=((150, 140, 140), (246, 240, 230)), ink=(20, 14, 18)):
     return draw4(f)
 
 
-def bone():
-    def f(d, im):
-        for g, c in ((26, (24, 18, 22)), (0, (206, 196, 176))):
-            d.line((250, 560, 780, 440), fill=c + (255,), width=86 + g * 2)
-            for x, y in ((230, 500), (250, 622), (770, 372), (802, 500)): d.ellipse((x - 74 - g, y - 66 - g, x + 74 + g, y + 66 + g), fill=c + (255,))
-        d.line((270, 528, 760, 416), fill=(246, 240, 224, 255), width=22); d.line((280, 590, 780, 476), fill=(150, 136, 122, 255), width=18)
-    return draw4(f)
-
-
 def shard(dark, base, hi, ink=(12, 9, 14)):
     def f(d, im):
         q = [(150, 560), (420, 330), (800, 300), (900, 470), (640, 640), (330, 720)]
@@ -171,56 +163,6 @@ def soft(im, mask, items):
         m = Image.new('L', im.size, 0); ImageDraw.Draw(m).ellipse(box, fill=int(255 * k)); m = ImageChops.multiply(m.filter(ImageFilter.GaussianBlur(bl)), mask); im.paste(Image.new('RGBA', im.size, c + (255,)), (0, 0), m)
 
 
-def face(warm=False):
-    """물밑에서 떠오르는 얼굴: 감은 눈, 물에 풀린 머리카락. warm = 잠깐 돌아온 사람의 얼굴빛"""
-    base, sh, hi, hair = ((222, 184, 150), (134, 82, 62), (255, 236, 206), (44, 28, 22)) if warm else ((172, 196, 186), (54, 86, 84), (236, 250, 240), (16, 26, 24))
-    def f(d, im):
-        r = random.Random(12)
-        def lock(x0, y0, sx, w, c): pts = [(x0 + sx * k / 14 + math.sin(k * .5 + x0) * 24, y0 + k * 52) for k in range(15)]; d.line(pts, fill=c + (255,), width=w, joint='curve')
-        for i in range(26): t = i / 25; lock(210 + t * 600, 150 + abs(t - .5) * 260, (t - .5) * 420 + r.uniform(-50, 50), r.randint(22, 46), lerp(hair, (70, 92, 70) if not warm else (92, 60, 44), r.random() * .5))
-        m = Image.new('L', im.size, 0); q = ImageDraw.Draw(m); q.polygon([(512 + 268 * math.sin(a) * (1 if math.cos(a) > -.1 else 1 - .3 * (-math.cos(a) - .1)), 500 - 360 * math.cos(a)) for a in [i / 80 * math.tau for i in range(80)]], fill=255)
-        im.paste(Image.new('RGBA', im.size, (10, 14, 16, 255)), (0, 0), m.filter(ImageFilter.MaxFilter(17))); im.paste(Image.new('RGBA', im.size, base + (255,)), (0, 0), m)
-        soft(im, m, [((560, 100, 900, 960), sh, .75, 60), ((300, 640, 420, 800), sh, .55, 34), ((310, 380, 480, 500), sh, .85, 26), ((548, 380, 716, 500), sh, .95, 26), ((520, 420, 580, 640), sh, .5, 20), ((330, 190, 560, 350), hi, .9, 50), ((470, 430, 514, 620), hi, .8, 14), ((330, 540, 440, 640), hi, .55, 30), ((440, 800, 560, 850), hi, .4, 20)])
-        e = ImageDraw.Draw(im); k = lerp(sh, (10, 10, 12), .7) + (255,)
-        for x in (394, 632): e.arc((x - 74, 372, x + 74, 482), 18, 162, fill=k, width=17); e.arc((x - 86, 300, x + 86, 420), 205, 335, fill=lerp(sh, base, .25) + (255,), width=16); [e.line((x - 50 + j * 25, 470 + 10 * (1 - abs(j - 2) / 2), x - 58 + j * 29, 496), fill=k, width=7) for j in range(5)]
-        e.arc((470, 590, 560, 652), 20, 160, fill=k, width=13); e.line([(430, 742), (474, 728), (512, 738), (552, 728), (600, 744)], fill=k, width=15, joint='curve'); e.arc((452, 700, 578, 792), 35, 145, fill=lerp(sh, base, .3) + (255,), width=14)
-        for i in range(34):
-            g = -1 if i % 2 else 1; t = (i // 2) / 16; x1 = 512 + g * (130 + 190 * t); y1 = 640 - 330 * (1 - t) ** 1.4 * .9
-            pts = [((1 - k) ** 2 * (512 + g * 6) + 2 * k * (1 - k) * (512 + g * (150 + 130 * t)) + k * k * x1, (1 - k) ** 2 * (112 + t * 26) + 2 * k * (1 - k) * (96 + 70 * (1 - t)) + k * k * y1) for k in [j / 14 for j in range(15)]]; d.line(pts, fill=lerp(hair, (70, 92, 70) if not warm else (92, 60, 44), r.random() * .6) + (255,), width=r.randint(16, 30), joint='curve')
-        for i in range(9): t = i / 8; lock(250 + t * 520, 150 + abs(t - .5) * 200, (t - .5) * 620, r.randint(12, 26), lerp(hair, (90, 116, 86) if not warm else (110, 76, 56), r.random() * .6)) if abs(t - .5) > .2 else None
-    return draw4(f)
-
-
-def skull():
-    """종처럼 매달린 머리뼈"""
-    def f(d, im):
-        m = Image.new('L', im.size, 0); q = ImageDraw.Draw(m); q.ellipse((230, 130, 800, 690), fill=255); q.rounded_rectangle((350, 560, 680, 860), 70, fill=255)
-        im.paste(Image.new('RGBA', im.size, (18, 14, 18, 255)), (0, 0), m.filter(ImageFilter.MaxFilter(33))); im.paste(Image.new('RGBA', im.size, (206, 198, 182, 255)), (0, 0), m)
-        soft(im, m, [((600, 130, 900, 900), (104, 92, 96), .85, 60), ((280, 180, 560, 400), (250, 246, 232), .9, 46), ((300, 560, 420, 700), (120, 106, 104), .7, 24)]); e = ImageDraw.Draw(im); k = (22, 15, 24, 255)
-        e.ellipse((318, 430, 486, 600), fill=k); e.ellipse((556, 430, 718, 600), fill=k); e.polygon([(520, 590), (478, 690), (562, 690)], fill=k); [e.line((x, 740, x, 850), fill=k, width=12) for x in range(400, 660, 44)]; e.line((362, 745, 670, 745), fill=k, width=12)
-        e.line([(640, 150), (600, 250), (650, 320), (620, 400)], fill=(70, 58, 62, 255), width=10, joint='curve')
-    return draw4(f)
-
-
-def lock():
-    """소환진 한가운데의 자물쇠: 열쇠 구멍에서 불빛이 샌다"""
-    def f(d, im):
-        ink, iron, lo, hi = (12, 10, 12, 255), (78, 76, 82, 255), (44, 42, 48, 255), (176, 172, 174, 255)
-        d.arc((300, 60, 724, 640), 180, 360, fill=ink, width=130); d.arc((324, 84, 700, 616), 180, 360, fill=iron, width=82); d.arc((336, 96, 688, 604), 196, 262, fill=hi, width=20); d.line((360, 340, 360, 470), fill=iron, width=76); d.line((664, 340, 664, 470), fill=lo, width=76)
-        d.rounded_rectangle((190, 420, 834, 960), 60, fill=ink); d.rounded_rectangle((216, 446, 808, 934), 40, fill=iron); d.polygon([(620, 446), (808, 446), (808, 934), (520, 934)], fill=lo); d.line((240, 474, 780, 474), fill=hi, width=16); d.line((244, 480, 244, 900), fill=hi, width=10)
-        for x in (270, 754):
-            for y in (504, 880): d.ellipse((x - 24, y - 24, x + 24, y + 24), fill=ink); d.ellipse((x - 14, y - 16, x + 12, y + 8), fill=hi)
-        for g, c in ((34, (150, 30, 12, 255)), (16, (244, 104, 34, 255)), (0, (255, 232, 170, 255))): d.ellipse((512 - 62 - g, 580 - g, 512 + 62 + g, 704 + g), fill=c); d.polygon([(486 - g, 680), (538 + g, 680), (566 + g, 850 + g), (458 - g, 850 + g)], fill=c)
-    return draw4(f)
-
-
-def drop(c, hi, ink):
-    def f(d, im):
-        q = [(120, 540)] + [(560 + 250 * math.cos(a), 512 + 170 * math.sin(a)) for a in [-2.2 + i / 24 * 4.4 for i in range(25)]]
-        d.polygon(q, fill=c + (255,)); d.line(q + q[:2], fill=ink + (255,), width=26, joint='curve'); d.ellipse((560, 400, 700, 480), fill=hi + (255,))
-    return draw4(f)
-
-
 def crest(c, core):
     """갑옷과 묘비에 새겨진 나무 문양(assets/r1740/atlas/dist04 의 방패·묘비와 같은 모양)"""
     def f(d, im):
@@ -240,22 +182,36 @@ def hands(i):
     return whole(poly(src('r105/props/dist02-hands.webp'), [[(0, 150), (100, 150), (146, 214), (174, 270), (206, 304), (222, 441), (0, 441)], [(120, 0), (390, 0), (390, 160), (314, 200), (312, 430), (210, 430), (208, 300), (178, 262), (150, 200), (120, 160)], [(316, 200), (380, 190), (512, 180), (512, 441), (300, 441)]][i]))
 
 
+def blade():
+    """무덤에서 뽑혀 나온 기사의 장검: 끝이 아래, 자루가 위. 흙도 투구도 없이 칼 한 자루만"""
+    def f(d, im):
+        P = lambda *q: [(x + 512, y) for x, y in q]
+        d.polygon(P((-50, 268), (50, 268), (40, 850), (0, 990), (-40, 850)), fill=(28, 32, 42, 255)); d.polygon(P((-38, 270), (0, 270), (0, 966), (-30, 846)), fill=(206, 220, 236, 255)); d.polygon(P((0, 270), (38, 270), (30, 846), (0, 966)), fill=(112, 128, 152, 255))
+        d.polygon(P((-9, 276), (9, 276), (5, 720), (-5, 720)), fill=(66, 78, 100, 255)); d.line(P((-32, 290), (-25, 838)), fill=(250, 253, 255, 255), width=7)
+        for x, y, s in ((-36, 430, 1), (34, 560, -1), (-31, 690, 1)): d.polygon(P((x - 6 * s, y - 16), (x + 14 * s, y), (x - 6 * s, y + 14)), fill=(28, 32, 42, 255))
+        d.polygon(P((-176, 214), (-150, 196), (150, 196), (176, 214), (168, 262), (60, 274), (-60, 274), (-168, 262)), fill=(26, 24, 30, 255)); d.polygon(P((-160, 216), (160, 216), (154, 250), (54, 260), (-54, 260), (-154, 250)), fill=(120, 104, 82, 255)); d.polygon(P((-158, 216), (158, 216), (154, 228), (-154, 228)), fill=(198, 176, 134, 255))
+        d.polygon(P((-30, 80), (30, 80), (26, 204), (-26, 204)), fill=(24, 20, 24, 255)); d.polygon(P((-20, 84), (20, 84), (17, 200), (-17, 200)), fill=(74, 50, 46, 255))
+        for y in range(94, 196, 24): d.line(P((-20, y + 12), (20, y)), fill=(136, 98, 76, 255), width=7)
+        d.ellipse((466, 18, 558, 100), fill=(26, 24, 30, 255)); d.ellipse((476, 27, 548, 91), fill=(132, 114, 88, 255)); d.ellipse((488, 34, 520, 60), fill=(212, 192, 148, 255))
+    return draw4(f)
+
+
 def sheet(z):
     """(띠 넷, 칸들). 칸 번호는 boss-scenes-r2951.js 의 CELLS 와 같다"""
     if z == 'dist01':
         ck = crop(z, 48, 320, 98, 140); sw = crop(z, 372, 369, 108, 126)
-        return [silk(3, 7), silk(8, 16, spread=.44), beam((178, 128, 255)), wisp((214, 176, 255), 4, (92, 44, 150))], [fit(ck, base=True), fit(skull()), fit(sw, base=True), feather(), bone(), shard((84, 50, 132), (146, 98, 214), (222, 196, 255)), spark((186, 130, 255))]
+        return [silk(3, 7), silk(8, 16, spread=.44), beam((178, 128, 255)), wisp((214, 176, 255), 4, (92, 44, 150))], [fit(ck, base=True), relief.skull(), fit(sw, base=True), feather(), relief.bone(), shard((84, 50, 132), (146, 98, 214), (222, 196, 255)), spark((186, 130, 255))]
     if z == 'dist02':
         wd = src('r105/props/dist02-waterweed.webp')
-        return [weed(6), wisp((66, 112, 102), 7, (10, 22, 22)), beam((255, 236, 190)), wisp((214, 255, 236), 9, (40, 120, 104))], [fit(hands(0), base=True), fit(hands(1), base=True), fit(hands(2), base=True), face(), fit(wd), feather(), drop((46, 96, 90), (206, 240, 226), (8, 16, 17)), spark((150, 214, 190), (236, 255, 246)), face(True)]
+        return [weed(6), wisp((66, 112, 102), 7, (10, 22, 22)), beam((255, 236, 190)), wisp((214, 255, 236), 9, (40, 120, 104))], [fit(hands(0), base=True), fit(hands(1), base=True), fit(hands(2), base=True), relief.drowned(), fit(wd), feather(), relief.drop(), spark((150, 214, 190), (236, 255, 246)), relief.drowned(True)]
     if z == 'dist03':
         ch = src('r105/props/dist03-chain.webp')
         return [chain(True), wisp((10, 6, 9), 11, (30, 12, 16)), beam((255, 96, 60)), flame(((150, 24, 18), (238, 92, 34), (255, 214, 130)), 3)], [fit(poly(ch, [(296, 150), (330, 140), (448, 200), (448, 281), (300, 281)])), shard((44, 38, 42), (92, 82, 84), (156, 144, 140)), ash(), spark((255, 98, 40)), fit(ch)]
     if z == 'dist04':
         sw = crop(z, 322, 187, 80, 161); hd = crop(z, 405, 333, 104, 122); gv = crop(z, 66, 209, 153, 154)
-        return [wisp((190, 236, 255), 13, (34, 84, 120)), chain(False), beam((150, 214, 255)), flame(((26, 62, 106), (86, 164, 220), (226, 248, 255)), 8)], [fit(sw, base=True), fit(hd, base=True), fit(gv, base=True), crest((120, 206, 255), (238, 251, 255)), ash((168, 176, 188)), shard((58, 62, 72), (120, 128, 142), (206, 216, 228)), spark((130, 206, 255))]
+        return [wisp((190, 236, 255), 13, (34, 84, 120)), chain(False), beam((150, 214, 255)), flame(((26, 62, 106), (86, 164, 220), (226, 248, 255)), 8)], [fit(sw, base=True), fit(hd, base=True), fit(gv, base=True), crest((120, 206, 255), (238, 251, 255)), ash((168, 176, 188)), shard((58, 62, 72), (120, 128, 142), (206, 216, 228)), spark((130, 206, 255)), blade()]
     if z == 'dist05':
-        return [chain(True), flame(((150, 26, 14), (240, 104, 32), (255, 226, 150)), 5), beam((255, 150, 72)), wisp((255, 210, 140), 15, (170, 50, 20))], [lock(), shard((40, 36, 40), (84, 78, 82), (150, 140, 138)), spark((255, 112, 40)), ash()]
+        return [chain(True), flame(((150, 26, 14), (240, 104, 32), (255, 226, 150)), 5), beam((255, 150, 72)), wisp((255, 210, 140), 15, (170, 50, 20))], [relief.lock(), shard((40, 36, 40), (84, 78, 82), (150, 140, 138)), spark((255, 112, 40)), ash()]
     if z == 'dist06':
         g = lambda x, y, w, h: crop(z, x, y, w, h)
         return [chain(True), flame(((132, 16, 10), (236, 84, 24), (255, 216, 124)), 2), beam((255, 128, 60)), wisp((22, 12, 26), 17, (52, 26, 60))], [fit(g(194, 383, 88, 156)), fit(g(417, 202, 86, 169)), fit(g(417, 374, 87, 159)), fit(poly(g(142, 0, 156, 200), [(0, 56), (62, 56), (62, 200), (0, 200)])), fit(poly(g(301, 0, 121, 199), [(8, 40), (92, 60), (92, 170), (30, 170), (8, 90)])), fit(g(301, 202, 113, 195), base=True), shard((38, 30, 34), (86, 72, 74), (168, 146, 138)), spark((255, 104, 34)), ash()]

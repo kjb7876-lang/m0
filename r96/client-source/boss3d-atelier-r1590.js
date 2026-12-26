@@ -146,7 +146,9 @@ function make(T,scene,anims,X,opt={}){
  const bones={};let skel=null,mesh=null;scene.traverse(o=>{if(o.isBone)bones[o.name]=o;if(o.isSkinnedMesh){mesh=o;skel=o.skeleton;}});
  const V=(a)=>a?new T.Vector3(a[0],a[1],a[2]):new T.Vector3(),Q=()=>new T.Quaternion();
  // ---- 동작
- const clips={};for(const c of anims){const tr=[];for(const k of c.tracks){const j=k.name.lastIndexOf('.'),n=k.name.slice(0,j),b=bones[n];if(!b)continue;tr.push({b,n,q:/quaternion$/.test(k.name),v:k.values,k:k.times.length});}const m=(X.clips&&X.clips[c.name])||{};clips[c.name]={name:c.name,base:X.puppet?c.name.replace(/m$/,''):X.card?c.name.replace(/[SFB]$/,''):c.name,dur:c.duration,fps:(c.tracks[0].times.length-1)/c.duration,tr,loop:!!m.loop,m};}
+ /* 뼈가 많은 모델은 옷자락·손가락 줄을 초당 15장으로 담는다(R3141). 읽을 때 다른 뼈와 같은 칸 수로 펴서, 그리는 길은 그대로 둔다 */
+ const full=(k,N,dur)=>{const n=k.times.length,w=k.values.length/n,o=new Float32Array(N*w),t9=k.times;for(let i=0,j=0;i<N;i++){const t=Math.min(t9[n-1],i*dur/(N-1));while(j<n-2&&t9[j+1]<=t)j++;const u=Math.max(0,Math.min(1,(t-t9[j])/(t9[j+1]-t9[j]))),a=j*w,b=a+w;let s=1,h=0;if(w===4)s=k.values[a]*k.values[b]+k.values[a+1]*k.values[b+1]+k.values[a+2]*k.values[b+2]+k.values[a+3]*k.values[b+3]<0?-1:1;for(let q=0;q<w;q++){const v=k.values[a+q]+(s*k.values[b+q]-k.values[a+q])*u;o[i*w+q]=v;h+=v*v;}if(w===4){h=Math.sqrt(h)||1;for(let q=0;q<4;q++)o[i*w+q]/=h;}}return o;};
+ const clips={};for(const c of anims){const tr=[],M9=c.tracks.reduce((m,k)=>Math.max(m,k.times.length),2),N9=c.tracks.some(k=>k.times.length>1&&k.times.length<M9*.6)?M9:c.tracks[0].times.length;for(const k of c.tracks){const j=k.name.lastIndexOf('.'),n=k.name.slice(0,j),b=bones[n];if(!b)continue;tr.push({b,n,q:/quaternion$/.test(k.name),v:k.times.length<N9*.6&&k.times.length>1?full(k,N9,c.duration):k.values,k:k.times.length<N9*.6?N9:k.times.length});}const m=(X.clips&&X.clips[c.name])||{};clips[c.name]={name:c.name,base:X.puppet?c.name.replace(/m$/,''):X.card?c.name.replace(/[SFB]$/,''):c.name,dur:c.duration,fps:(N9-1)/c.duration,tr,loop:!!m.loop,m};}
  const rest={};for(const n in bones)rest[n]={p:bones[n].position.clone(),q:bones[n].quaternion.clone()};
  const animated=new Set();for(const c in clips)for(const t of clips[c].tr)animated.add(t.n);
  // 카드 인형은 원화마다 관절 자리가 다르다. 어떤 동작에 열쇠가 없는 뼈는 쉬는 자리로 되돌려, 앞서 보이던 원화의 자리가 남지 않게 한다
@@ -788,9 +790,11 @@ function light(L,u){let l=null,N=null;try{const R=window.__STORYWORLD_LOCAL_LIGH
 // 2D 원화는 게임 카메라(내려보는 각 30도)보다 낮은 눈높이에서 그려져 있다. 같은 눈높이로 그려야 두건 정수리가 아니라 앞모습이 보이고 2D 몹 옆에 자연스럽게 선다.
 const EYE=18*Math.PI/180,MID0=1.12;
 const CV={p:null,q:null,c:null,up:null,e:null,q2:null};
+/** R3158 표의 wide 칸 {동작:[[시작, 끝, 폭(m)] …]}: 높이 뛰거나 팔·사슬을 멀리 뻗는 동안만 그림판을 넓혀 몸이 가장자리에서 일자로 잘리지 않게 한다. 왼쪽 거울(…m)은 제 것이 없으면 원래 동작의 것을 쓴다 */
+function wideOf(K,n,t){let v=0;const w=K.wide&&n?K.wide[n]||K.wide[n.replace(/m$/,'')]:0;if(w)for(const q of w)if(t>=q[0]&&t<=q[1]&&q[2]>v)v=q[2];return v;}
 /** 그림판 폭: 가만히 있을 때는 몸에 꼭 맞게(또렷하게), 칼을 크게 휘두를 때만 넓힌다. 뼈 끝점들이 화면에서 가운데로부터 얼마나 먼지로 정한다 */
 function boxOf(L){const K=KINDS[L.id],full=K.box||BOX;if(!K.tight)return full;const A=L.A,B=A.X.blade,mid=K.mid||MID0;let m=0;CV.b=CV.b||new T.Vector3();const cs=Math.cos(CAM_YAW),sn=Math.sin(CAM_YAW),at=(b,p)=>{if(p)CV.b.fromArray(p).applyMatrix4(b.matrixWorld);else CV.b.setFromMatrixPosition(b.matrixWorld);const o=L.g.position,x=(CV.b.x-o.x)/L.scale,y=(CV.b.y-o.y)/L.scale-mid,z=(CV.b.z-o.z)/L.scale;m=Math.max(m,Math.abs(x*cs-z*sn),Math.abs(y*.951-(x*sn+z*cs)*.309));};
- if(B&&A.bones[B.b])at(A.bones[B.b],B.q);for(const n in A.X.tails||{})if(A.bones[n])at(A.bones[n],A.X.tails[n]);for(const n in A.X.reach||{})if(A.bones[n])at(A.bones[n],A.X.reach[n]);const want=Math.max(K.tight,Math.min(full,2*(m+.34)));L.bx=!(L.bx>0)||want>L.bx?want:L.bx+(want-L.bx)*.06;return L.bx;}
+ if(B&&A.bones[B.b])at(A.bones[B.b],B.q);for(const n in A.X.tails||{})if(A.bones[n])at(A.bones[n],A.X.tails[n]);for(const n in A.X.reach||{})if(A.bones[n])at(A.bones[n],A.X.reach[n]);const want=Math.max(K.tight,Math.min(full,2*(m+.34)),wideOf(K,A.cur?.name,A.t));L.bx=!(L.bx>0)||want>L.bx?want:L.bx+(want-L.bx)*.06;return L.bx;}
 /** over 칸의 b 는 뼈 이름 하나이거나 여럿(두 손과 손가락, 손목의 끈). 꼭짓점마다 그 뼈들에 붙은 몫을 미리 더해 둔다 */
 function overMark(mesh,o){const g=mesh.geometry,a=g.attributes.skinIndex,w=g.attributes.skinWeight,B=new Set([].concat(o.b)),on=mesh.skeleton.bones.map(b=>B.has(b.name)),q=new Float32Array(a.count);for(let i=0;i<a.count;i++){let k=0;for(let j=0;j<4;j++)if(on[a.getComponent(i,j)])k+=w.getComponent(i,j);q[i]=Math.min(1,k);}g.setAttribute('aOver9',new T.BufferAttribute(q,1));}
 /** 모델의 over 칸 = {b: 뼈, d: 당기는 거리(m), at: {동작: [당기기 시작, 다 당김, 놓기 시작, 다 놓음](초)}}: deep 보스의 칼이 닿는 순간 앞에 선 영웅 뒤로 숨지 않게 그 뼈의 살만 보는 쪽으로 당겨 깊이를 잰다 */

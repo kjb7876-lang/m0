@@ -5,7 +5,7 @@
 //  ④ 글: 등장·65%·30%·기믹을 푼 순간의 정본 문장을 R450 상자에 한 번씩 띄운다(새로 쓴 문장 없음, 한 싸움에서 같은 문장은 한 번).
 //  · 판정·피해·재사용 시간은 그대로다. 시간을 늦추는 것은 혼자 할 때만(협동은 시간이 어긋난다). 모션 줄이기와 성능 1~2단계는 멈춘 카드 1.1초이고 느려짐·흔들림이 없다.
 //  · 사몽·역행·엔딩(R1643): 보스가 있는 구역에서 컷인·전환·예고를 한다. 전환은 대면 단계를 하나 풀 때마다(13층 후원자는 22초·44초). 글은 R115 가 창으로 보여 주므로 띄우지 않는다.
-//  · 무한생존·무한의 탑·표에 없는 사몽 방·EGO 재방문은 하지 않는다. 영화 모드는 글과 스킬 이름을 띄우지 않는다(낭독과 겹침).
+//  · 무한생존 본진·완전 3D 탑·표에 없는 사몽 방·EGO 재방문은 하지 않는다(이야기의 문과 탑 쿼터뷰는 R3080 부터 한다). 영화 모드는 글과 스킬 이름을 띄우지 않는다(낭독과 겹침).
 //  끄기: localStorage['storyworld.r1641.stage']='{"on":false}'. 점검: window.__STORYWORLD_BOSS_STAGE_R1641__.inspect()
 // Canonical source; copied to runtime-text by scripts/sync-r99.py.
 (()=>{'use strict';
@@ -20,12 +20,13 @@ const T=()=>G(()=>Number.isFinite(time)?time:0,0),DATA=()=>window.__STORYWORLD_B
 const solo=()=>{const m=G(()=>window.__STORYWORLD_COOP_SIM_R62__.mode(),null);return !m||m==='off';},cinema=()=>G(()=>window.__STORYWORLD_CINEMA_MODE_R370__.prefs().on===true,false);
 const calm=()=>G(()=>settings.reducedMotion===true,false)||G(()=>matchMedia('(prefers-reduced-motion: reduce)').matches,false),lite=()=>calm()||G(()=>JSON.parse(localStorage.getItem('storyworld.r1043.perf7')).step<=2,false);
 const waiting=()=>G(()=>!!(modal||loading||typeof storyScene!=='undefined'&&storyScene),false),alive=e=>!!e&&e.hp>0&&!e.deadRecorded&&(!e.spawnState||e.spawnState==='active');
-function allowed(){const r=G(()=>room,null);return !!(prefs.on&&DATA()&&G(()=>started,false)&&r&&(r.layer==='STORY'||DATA().rowOf(r)?.dream)&&!r.egoVisitId151&&!r.survivalR600&&!G(()=>window.__STORYWORLD_SURVIVAL_R600__.active(),false)&&!G(()=>window.__STORYWORLD_TOWER_R1431__.here(),false));}
+/* R3080: 이야기의 문과 탑 쿼터뷰는 같은 보스라 카드·전환·기술 이름을 함께 쓴다(정본 글은 그곳의 글과 겹치지 않게 띄우지 않는다) */const inRooms=()=>!!G(()=>window.__STORYWORLD_BOSS_ROOMS_R3080__.kind(),null);
+function allowed(){const r=G(()=>room,null);return !!(prefs.on&&DATA()&&G(()=>started,false)&&r&&(r.layer==='STORY'||DATA().rowOf(r)?.dream)&&!r.egoVisitId151&&(inRooms()||!r.survivalR600&&!G(()=>window.__STORYWORLD_SURVIVAL_R600__.active(),false)&&!G(()=>window.__STORYWORLD_TOWER_R1431__.here(),false)));}
 let book=new WeakMap(),lastT=-1,foe=null;/* foe = 지금 싸우는 보스 {e,row,room} */
 const rec=e=>{let b=book.get(e);if(!b)book.set(e,b={cut:false,wait:0,stage:0,plays:null});return b;};
 // ── 글 ── 정본 문장만. 창이 열렸거나 영화 모드·협동이면 R450 이 거절한다
 let cap=null;
-function say(e,row,i){const n=row.lines[i],B=BEATS();if(!n||!B?.say)return;const s=B.sentence(room.id,n);if(s&&B.say(s,e)){cap={text:s,until:T()+4.2};stats.captions++;}}
+function say(e,row,i){const n=row.lines[i],B=BEATS();if(!n||!B?.say||inRooms())return;const s=B.sentence(room.id,n);if(s&&B.say(s,e)){cap={text:s,until:T()+4.2};stats.captions++;}}
 // ── 그림 ──
 const asked=new Map();
 function ask(p){if(!p)return null;try{const r=typeof readyImage==='function'?readyImage(p):null;if(r?.image)return r.image;const n=G(()=>performance.now(),0);if(n-(asked.get(p)??-1e9)>1500){asked.set(p,n);if(typeof ensureImages==='function')Promise.resolve(ensureImages([p])).catch(()=>{});else if(typeof addImage==='function')addImage(p,'R1641 보스 연출');}}catch(e){fail(e);}return null;}
@@ -100,7 +101,7 @@ function announce(e,name,at){if(!prefs.on||!name||!alive(e)||!allowed()||cinema(
  if(sign&&sign.e===e&&sign.text!==text&&t<sign.until&&(at<=sign.at||t<=sign.at+.05))return false;/* 같은 보스의 두 스킬이 겹치면 먼저 쏘는 것부터 하나씩 */
  if(!sign||sign.e!==e||sign.text!==text||t>sign.at+RULE.late||at>sign.at+1){stats.labels++;sign={e,text,at,from:t};}sign.until=Math.max(at,t)+.25;post();return true;}
 /* 제 파일에 있는 스킬이 매 틱 부른다: 쏠 시각 next 를 받아, 기믹이 막 나왔거나 빈틈이면 뒤로 미룬 시각을 돌려준다. 이름이 있으면 .7초 전부터 띄운다 */
-function cue(e,name,next){const q=+e?.r1640Quiet||0,n=q>T()?Math.max(next,q+RULE.lead):next;if(name)announce(e,name,n);return n;}
+function cue(e,name,next){const q=+e?.r1640Quiet||0,n=q>T()?Math.max(next,q+RULE.lead):next;/* R3052: 이번 차례를 장면의 공격이 대신하면 그 이름과 때를 쓴다 */let m=null;try{m=window.__STORYWORLD_SCENE_ATTACKS_R3052__?.turn?.(e,name,n)||null;}catch(_){m=null;}if(m){if(m.name)announce(e,m.name,m.next);return m.next;}if(name)announce(e,name,n);return n;}
 /* 머리 위 글자와 줄 하나. u = 줄이 찬 정도 */
 /* 지금 그려진 몸 그림의 꼭대기까지 높이(px). 휘두를 때 키가 줄어도 글자가 따라 내려오지 않게 천천히 낮아진다 */
 function tall(e,q){const b=rec(e),t=T(),c=G(()=>window.__STORYWORLD_HIT_CENTER_R259__.centreOf(e),null),v=c&&Number.isFinite(c.top)?(q.y-c.top)/zoom:0,w=b.tall>0?b.tall-Math.max(0,t-b.tallT)*6:0;b.tallT=t;b.tall=Math.max(v,w)||TILE*4.4;return b.tall*zoom;}

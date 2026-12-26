@@ -854,7 +854,7 @@ function spawnBoss(){const info=stage.towerInfoR1431,src=info.src,def=G(()=>regi
  if(!info.entry.mid){stage.engaged=true;e.phaseStage='active';e.phaseAge=0;e.rest=1.2;e.cd=1.5;}
  stage.enemies.push(e);S.boss=e;return e;}
 async function go(floor){const list=roster();if(!list.length||!S)return false;const N=list.length;floor=Math.max(1,Math.floor(+floor)||1);const entry=list[bossIndexOf(floor,N)],id=entry.zone,def=G(()=>regionById[id],null);if(!def)return false;
- await probeAssets(assetsOf(roomOf(floor)));const prev=stage,prevFloor=S.floor,prevCycle=S.cycle,prevPhase=S.phase,prevBoss=S.boss;S.floor=floor;S.cycle=cycleOf(floor,N);S.phase='loading';S.boss=null;S.big=false;S.bigDone=false;BIG.top=BIG.bar=BIG.top1=null;BIG.shift=0;BIG.n=0;BIG.next=0;BIG.calls=0;
+ await probeAssets(assetsOf(roomOf(floor)));const prev=stage,prevFloor=S.floor,prevCycle=S.cycle,prevPhase=S.phase,prevBoss=S.boss;S.floor=floor;S.cycle=cycleOf(floor,N);S.phase='loading';S.waitDoor=false;S.boss=null;S.big=false;S.bigDone=false;BIG.top=BIG.bar=BIG.top1=null;BIG.shift=0;BIG.n=0;BIG.next=0;BIG.calls=0;
  queueRelease();stage=buildStage(entry,floor);if(S.lost||force2d)stage.tower2dR1431=true;
  const old=def.paths;def.paths=[...new Set([...(old||[]),...srcPaths(stage.towerInfoR1431.src)])];
  const vis=G(()=>visited,null),vkey=G(()=>layerKey(id,'STORY'),null),hadVisit=!!(vis&&vkey!=null&&vis.has(vkey));
@@ -896,15 +896,18 @@ function bigTick(){if(!S||S.phase!=='fight'||S.big&&S.bigDone||!S.big&&BIG.n>=BI
 function step(){if(!S||!S.active)return;evalMode();queueRelease();pumpRelease(false);if(!here()||G(()=>loading,false))return;stripProps();bigTick();
  const b=S.boss;if(S.phase==='fight'&&b&&(b.deadRecorded||!(b.hp>0))){S.phase='cleared';S.clearAt=now();stats.clears++;stage.cleared=false;
   if(wingProgress)course()?.clear(wingProgress,stage,b);
+  S.waitDoor=true;}
+ /* R3080: 기록은 쓰러진 순간에, 문은 처치 장면이 끝난 뒤에 */
+ if(S.phase==='cleared'&&S.waitDoor&&!G(()=>window.__STORYWORLD_BOSS_ROOMS_R3080__.wait(S.clearAt),false)){S.waitDoor=false;
   const access=wingProgress?course()?.check(wingProgress,S.floor+1):null;
   if(!access||access.ok)openDoor();
   try{toast(access&&!access.ok?(S.floor+1)+'층: 생존 Lv.'+access.level+' 필요 · 왼쪽 「본진으로 귀환」(B)으로 돌아가 레벨을 올리세요.':'봉인문이 열렸습니다 · 북쪽 문으로 들어가면 '+(S.floor+1)+'층 · 쉬려면 왼쪽 「본진으로 귀환」(B)',4.2);}catch(_){}}
- if(S.phase==='cleared'&&(!wingProgress||S.doorOpen)&&!busy&&now()-(S.clearAt||0)>.6&&!(now()-(S.advFailAt??-1e9)<ADV_RETRY)&&doorTrigger(stage.exploration,G(()=>player.x,NaN),G(()=>player.y,NaN)))advance();}
+ if(S.phase==='cleared'&&!S.waitDoor&&(!wingProgress||S.doorOpen)&&!busy&&now()-(S.clearAt||0)>.6&&!(now()-(S.advFailAt??-1e9)<ADV_RETRY)&&doorTrigger(stage.exploration,G(()=>player.x,NaN),G(()=>player.y,NaN)))advance();}
 function cleanupVisual(){try{clearFx();sfxClear(true);const r=R.r||host();dropRoom();if(r)restoreNative(r);const h=host();if(h&&h!==r)restoreNative(h);}catch(e){fail(e);}}
 function deactivate(){if(wingProgress)course()?.abandon(wingProgress);courseControls(false);wingProgress=null;wingApi=null;if(S)S.active=false;unzoom();queueRelease();cleanupVisual();stage=null;const d=document.getElementById('towerNoticeR1431');if(d)try{d.remove();}catch(_){}}
 async function enter(opt){if(busy||entering||(wingProgress&&(opt?.r1477Route!==wingProgress||S?.active)))return false;if(!install())return false;if(!G(()=>started,false)||G(()=>loading,false))return false;busy=true;
  try{const floor=Math.max(1,Math.floor(+(opt&&opt.floor))||1);if(!roster().length)return false;
-  if(!S||!S.active){S={active:true,floor:0,cycle:0,phase:'idle',boss:null,doorOpen:false,lost:false,seenThree:!!host(),origin:{zone:G(()=>zone,null),layer:G(()=>layer,'STORY'),x:G(()=>player.x,15),y:G(()=>player.y,19),guide:G(()=>guide,false)},best:0};stats.enters++;}
+  if(!S||!S.active){S={active:true,floor:0,cycle:0,phase:'idle',boss:null,doorOpen:false,lost:false,seenThree:!!host(),view:opt?.view==='quarter'||opt?.view==='full3d'?opt.view:null,origin:{zone:G(()=>zone,null),layer:G(()=>layer,'STORY'),x:G(()=>player.x,15),y:G(()=>player.y,19),guide:G(()=>guide,false)},best:0};stats.enters++;}
   S.doorOpen=false;const ok=await go(floor);if(!ok&&!stage){S.active=false;S=null;}return ok;}catch(e){fail(e);return false;}finally{busy=false;}}
 async function advance(){if(busy||entering||!S||!S.active)return false;
  if(wingProgress&&(S.phase!=='cleared'||!S.doorOpen||!course()?.check(wingProgress,S.floor+1)?.ok))return false;
@@ -1019,7 +1022,7 @@ async function courseWingEnter(api){
    if(k){stats.entryRetries=(stats.entryRetries||0)+1;closeLoadFail();await new Promise(f=>setTimeout(f,ENTRY_GAP));
     /* 본진 방이 그대로이고 같은 입장 차례일 때만 다시 */if(G(()=>room,null)!==home||!r.active(token)||S?.active)break;
     for(let w=0;w<20&&!enterable();w++)await new Promise(f=>setTimeout(f,100));}
-   ok=await enter({floor:token.floor,r1477Route:token});}
+   ok=await enter({floor:token.floor,r1477Route:token,view:api?.view});}
  }catch(e){fail(e);}
  if(!ok)stats.entryFails=(stats.entryFails||0)+1;
  if(ok&&r.active(token)){wingApi=api||null;courseControls(true);return true;}
@@ -1038,7 +1041,7 @@ function ownsWingTransition(id,options){
 // R1782: 본진과 탑 층이 같은 지역(예: 거미동굴 본진 · 1층 보라검천사도 거미동굴)이면 무한생존의 방 찾기가 먼저 본진 방을 돌려줘 탑에 못 들어갔다 → 무한생존이 '지금 이 지역은 탑 방인가'를 묻는다.
 function ownsRoom(id,l){return !!(stage&&S&&S.active&&id===stage.id&&!returningWing(id,l)&&l==='STORY'&&(entering||G(()=>room,null)===stage));}
 async function wingEnter(api){let sus=false;try{if(api&&typeof api.suspend==='function'){await api.suspend();sus=true;}}catch(e){fail(e);}
- let ok=false;try{ok=await enter({floor:1});}catch(e){fail(e);}
+ let ok=false;try{ok=await enter({floor:1,view:api?.view});}catch(e){fail(e);}
  if(ok)wingApi=api||null;else{
   if(sus&&typeof api.resume==='function'){try{await api.resume();}catch(e){fail(e);}}
   try{toast('무한의 탑 1층으로 넘어가지 못했습니다. 잠시 뒤 북쪽 포탈에 다시 들어가세요.',3.4);}catch(e){fail(e);}
@@ -1072,11 +1075,11 @@ function qaProbe(){const r=host();if(!r||!here())return null;const P=r.projectio
  for(const k of ['r1431qa:p','r1431qa:g','r1431qa:a']){const row=FX.rows.get(k);if(row)dropRow(row);}FX.tracks.delete('r1431qa:p');return out;}
 // 검사용: 지금 층 보스를 엔진 처치 길(killEnemy)로 바로 잡는다 — 초당 6% 체력 상한(무한생존 것)을 이 한 번만 푼다. 실제 플레이는 상한 그대로.
 function qaClear(){if(!here()||!S.boss)return false;const e=S.boss;try{const v=+e.hp;Object.defineProperty(e,'hp',{configurable:true,enumerable:true,writable:true,value:0});killEnemy(e);return e.deadRecorded===true;}catch(err){fail(err);return false;}}
-function state(){return {active:!!(S&&S.active),floor:S?S.floor:0,cycle:S?S.cycle:0,phase:S?S.phase:'idle',boss:stage&&stage.towerInfoR1431?stage.towerInfoR1431.entry.name:null,bossKey:stage&&stage.towerInfoR1431?stage.towerInfoR1431.entry.key:null,zone:stage?stage.id:null,
+function state(){return {active:!!(S&&S.active),view:S?S.view||null:null,floor:S?S.floor:0,cycle:S?S.cycle:0,phase:S?S.phase:'idle',boss:stage&&stage.towerInfoR1431?stage.towerInfoR1431.entry.name:null,bossKey:stage&&stage.towerInfoR1431?stage.towerInfoR1431.entry.key:null,zone:stage?stage.id:null,
  room:roomOf(S?S.floor:1).id,skin:SK.id,roomTemp:roomOf(S?S.floor:1).temp||R.source!=='glb',wing:!!wingApi,doorOpen:!!(stage&&stage.exploration.towerR1431.doorOpen),mode:stage&&stage.tower2dR1431===true?'2d':'3d',atlas:atlasAt(S?S.floor:1),family:roomOf(S?S.floor:1).family,variant:roomOf(S?S.floor:1).variant,n:rosterCache?rosterCache.length:0,best:S?S.best:0,here:here()};}
 function inspect(){return {revision:REV,stats:{...stats},roster:{rev:'R1502-rows-1',ready:rowsReady(),rows:ROWS.size,total:rowIds().length,steps:RS.steps,syncRows:RS.syncRows,saved:RS.saved,lastMs:Math.round(RS.lastMs),maxMs:Math.round(RS.maxMs),list:rosterCache?rosterCache.length:0},errors:stats.errors,lastError,room:{source:R.source,meshes:R.meshes,struct:{id:R.source==='glb'?R.structId:R.theme,pillars:structOf(R.theme).pillars.length,dais:structOf(R.theme).dais.sides+'/'+structOf(R.theme).dais.rim,meshes:R.structMeshes.length,hidden:R.structHidden.length,features:R.featN},steleText:R.steleText,doorAngle:R.doorAngle,atlas:R.atlas,theme:R.theme,viewHidden:R.viewHidden,swapped:R.swapped,temp:R.source!=='glb'||roomOf(S?S.floor:1).temp,skin:{id:SK.id,pending:SK.pending,failed:SK.failed,want:skinOf(roomOf(S?S.floor:1))?roomOf(S?S.floor:1).id:null},decor:{count:R.decorN,kinds:[...R.decorKinds],theme:R.theme,temp:true},doorFx:{present:!!R.doorFx,visible:!!(R.doorFx&&R.doorFx.visible),glow:R.glow},light:{pool:!!R.extra,gain:R.source==='glb'?GLB_GAIN[R.atlas]:PH_GAIN[R.atlas]}},fx:{...FX.st,on:FX.on},sfx:sfxInspect(),
  released:{...released,pending:pending.length},boss3d:bossGroups().some(g=>g.visible),cam:{...CAM,zoom:{factor:S&&S.big?1:TOWER_ZOOM,big:!!(S&&S.big),top:BIG.top,bar:BIG.bar,top1:BIG.top1,shift:BIG.shift||0,measures:BIG.n,applied:Z.raw!==null,raw:Z.raw}},installed,assets:assetState?{glb:assetState.glb,layout:!!assetState.layout}:null};}
-window.__STORYWORLD_TOWER_R1431__=Object.freeze({revision:REV,qaRoster:()=>roster(),enter,advance,exit,state,inspect,ownsWingTransition,ownsRoom,qaBossTop:()=>{try{return measureBig(true);}catch(e){return null;}},unlocked,wing:()=>({registered:wingReg,inside:!!wingApi}),rooms:()=>ALL_ROOMS.map(r=>({id:r.id,family:r.family,variant:r.variant,floors:[...r.floors],name:r.name,note:r.note||null,temp:r.temp,skin:!!r.skin})),roster:()=>roster().map(r=>({...r})),here,qaProbe,qaClear,qaSfx,
+window.__STORYWORLD_TOWER_R1431__=Object.freeze({revision:REV,qaRoster:()=>roster(),/* R3080: 완전 3D 입구(R1487)가 북쪽 문과 같은 조건·같은 길로 들어간다 */northReady,enterWing:(api,view)=>courseWingEnter({...(api||{}),view}),enter,advance,exit,state,inspect,ownsWingTransition,ownsRoom,qaBossTop:()=>{try{return measureBig(true);}catch(e){return null;}},unlocked,wing:()=>({registered:wingReg,inside:!!wingApi}),rooms:()=>ALL_ROOMS.map(r=>({id:r.id,family:r.family,variant:r.variant,floors:[...r.floors],name:r.name,note:r.note||null,temp:r.temp,skin:!!r.skin})),roster:()=>roster().map(r=>({...r})),here,qaProbe,qaClear,qaSfx,
  qaForce2d:v=>{force2d=!!v;evalMode();return force2d;},setCamera:o=>{if(o&&typeof o==='object'){if('distance'in o)CAM.distance=o.distance==null?null:+o.distance;if(fin(+o.near))CAM.near=+o.near;if(fin(+o.span)&&+o.span>0)CAM.span=+o.span;}return {...CAM};},setFx:v=>{FX.on=!!v;if(!FX.on)clearFx();return FX.on;},
  pure:Object.freeze({sfxFall,SFX_RING,sfxRingK,sfxHazardGLSL,SFX_DEF,SFX_SHOT,SFX_TRAIL,SFX_BODY,SFX_HOLE,sfxFrame,sfxUV,sfxAlpha,sfxShotOf,SFX_URL,bigShift,BIG_SHIFT_MAX,STRUCT,structOf,featuresOf,structBoxes,bigBoss,phTone,ROOMS,VARIANTS,ALL_ROOMS,LAP,variantOf,famOf,atlasAt,VAR_GAIN,STRUCT_VAR,VARIANT_SLOTS,roomOf,assetsOf,skinOf,skinSlot,skinUV,skinColor,SKIN_GAIN,SKIN_CYCLE,SKIN_SLOTS,viewRole,GLB_GAIN,PH_GAIN,GRADE,LIGHT,TOWER_ZOOM,TRANSITION,zoomIn,poolAt,doorGlow,decorOf,DECOR_KINDS,SPEC,NEAR,FADE_SPAN,TRAIL_N,TRAIL_ALPHA,ATLAS_TINT,modules,collisionOf,collisionFromLayout,buildLayout,doorTrigger,nearFade,camDistance,heroFxOffset,classify,uvOf,planeOf,groundQuad,velAngle,projectileRoll,cycleOf,bossIndexOf,scaleOf,atlasOf,rosterOf,releaseTree,dropCommand,exactName,baseName})});
 })();

@@ -16,7 +16,7 @@ async function samples(file){
    const E=ends.map(([n,p])=>{v.fromArray(p).applyMatrix4(B[n].matrixWorld);return [v.x,v.y,v.z];});let hi=-9,lo=9,wd=0;for(let i=0;i<P.length;i+=3){const y=P[i+1]*COS-P[i+2]*SIN;hi=Math.max(hi,y);lo=Math.min(lo,y);wd=Math.max(wd,Math.abs(P[i]));}
    out.push({c,t,hi,lo,wd,E,P,raw});}}
  return out;}
-const want=(s,k)=>{let m=0;for(const [x,y,z] of s.E)m=Math.max(m,Math.abs(x),Math.abs((y-k.mid)*COS-z*SIN));return Math.max(k.tight,Math.min(k.box,2*(m+.34)));};
+const want=(s,k)=>{let m=0;for(const [x,y,z] of s.E)m=Math.max(m,Math.abs(x),Math.abs((y-k.mid)*COS-z*SIN));let w=0;/* R3158 표의 wide 칸: 그 동작의 그때만 넓힌 폭 */for(const q of k.wide?.[s.c]||k.wide?.[s.c.replace(/m$/,'')]||[])if(s.t>=q[0]&&s.t<=q[1])w=Math.max(w,q[2]);return Math.max(k.tight,Math.min(k.box,2*(m+.34)),w);};
 /** 그림판 밖으로 나간 깊이(m) */const over=(s,k)=>{const h=want(s,k)/2;return Math.max(s.hi-k.mid*COS-h,k.mid*COS-s.lo-h,s.wd-h);};
 const worst=(S,k)=>S.map(s=>({c:s.c,t:s.t,o:over(s,k)})).sort((a,b)=>b.o-a.o)[0];
 module.exports={rows,samples,over,worst,want,MINE};
