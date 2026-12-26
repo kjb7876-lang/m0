@@ -83,7 +83,7 @@ function leave(){const f=S?.later;S=null;slow.left=0;undress();if(f&&G(()=>start
 let shakeA=0,raw=null,shown=null;const cam={z:1,x:0,y:0};
 const shake=a=>{if(!calm()&&G(()=>settings.shake!==false,true))shakeA=Math.max(shakeA,a);};
 function shot(){const e=S.e,p=P(),C=RULE.seat;if(calm()||!p)return[1,0,0];const see=(k,z,m)=>[mix(1,z,k),(e.x-p.x)*m*k,(e.y-p.y)*m*k];
- if(S.mode==='intro'){const a=ease(S.t/.6),d=ease((S.t-S.end+.9)/.85),wide=S.snapped?ease((S.t-S.snap)/.2):0;const k=a*(1-d);return[mix(1,mix(1.42,1.08,wide),k),(mix(C.x,e.x,ease(S.t/1.2))-p.x)*.85*k,(mix(C.y,e.y,ease(S.t/1.2))-p.y)*.85*k];}
+ if(S.mode==='intro'){const a=ease(S.t/.6),d=ease((S.t-S.end+.9)/.85),wide=S.snapped?ease((S.t-S.snap)/.2):0;const k=a*(1-d),tall=S.z==='dist06'?1.15:0/* 발록은 키가 커서 머리가 띠에 잘린다 */;return[mix(1,mix(tall?1.18:1.42,tall?.98:1.08,wide),k),(mix(C.x,e.x,ease(S.t/1.2))-p.x)*.85*k-tall*k,(mix(C.y,e.y,ease(S.t/1.2))-p.y)*.85*k-tall*k];}
  if(S.mode==='turn')return see(ease(S.t/.22)*(1-ease((S.t-1.1)/.65)),S.t<.55?1.3:1.04,.6);
  if(S.mode==='dead'){const L=RULE.dead[S.z],k=ease(S.t/.2)*(1-ease((S.t-L+1)/.9));return see(k,S.t<.8?1.38:S.z==='dist06'?.86:1.02,.7);}
  return[1,0,0];}

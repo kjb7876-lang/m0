@@ -47,6 +47,7 @@ for(const z of ZONES){const w=world(z),b=w.boss,N=RULE.max;let top=[0,0],clean=t
 {const w=world('dist01');w.run(6);w.boss.hp=0;w.call('finishEncounter');w.run(.3);w.F.set(false);ok(w.c.finished===1&&w.S().strands===0,'처치 도중에 꺼도 다음 이야기로 이어진다');}
 {const w=world('dist06',{marks:1.9});w.run(.6);w.run(2.2);ok(w.S().snapped&&w.S().stats.errors===0,'보스의 등장 동작이 길면 터지는 순간을 거기에 맞춘다');}
 {const w=world('dist02',{room:{enemies:[{id:'c',nativeId:'mb-dist02',r945Clone:true,hp:5,maxHp:5,x:16,y:13}]}});w.run(1);ok(w.S().mode===null,'분신만 있으면 시작하지 않는다');}
+{const top=z=>{const w=world(z);let m=0,up=0;w.run(1.6,()=>{m=Math.max(m,w.S().cam.z);up=Math.min(up,w.c.eye[0]+w.c.eye[1]-w.boss.x-w.boss.y);});return[m,up];},t=top('dist06'),n=top('dist03');ok(t[0]<n[0]-.1&&t[1]<n[1]-1,'키 큰 발록은 머리가 잘리지 않게 덜 당기고 위를 본다',[t,n]);}
 // ── 쉬는 때 ──
 for(const[o,m]of[[{robot:true},'자동 검사 브라우저'],[{store:{'storyworld.r2951.scenes':'off'}},'끈 때'],[{layer:'DREAM'},'사몽'],[{survival:true},'무한생존'],[{tower:true},'탑'],[{coop:true},'함께하기'],[{cinema:true},'영화 모드'],[{room:{egoVisitId151:'v'}},'되찾아온 방']]){const w=world('dist01',o);w.run(1);w.boss.hp=0;w.call('finishEncounter');w.run(.2);ok(w.S().mode===null&&w.S().strands===0&&w.c.finished===1&&w.c.dts.every(d=>near(d,1/60)),m+'에는 쉰다');}
 {const w=world('ep1a08');w.run(1);ok(w.S().mode===null,'다른 지역에서는 쉰다');}
