@@ -1,0 +1,6 @@
+FAIL 배치한 영웅이 부를 영웅을 미리 받음 slayer·michaela {"hunter":"ready","seoha":"ready","slayer":"ready"}
+PASS 준비: 배치한 영웅이 모두 서 있음 2
+PASS 준비: 화면 목록에 배치 몸이 실제로 들어옴 324
+PASS hunter·seoha 이 기술을 쓰는 동안 2D 영웅 몸·분신·잔상이 안 남음(150장면) 
+PASS 게임 오류 없음 
+{"ids":["hunter","seoha"],"total":5,"failed":1,"method":"헤드리스 크로뮴, 화면 목록만 읽음(화소·GPU 검증 아님)"}

@@ -5,7 +5,7 @@
 //     스토리·영화·사몽·777은 영웅 레벨, 무한생존은 생존 레벨을 쓴다.
 //     Q2 · W3 · E4 · R5 뒤, 확률 패시브 1·2·3을 레벨 77·78·79에 차례로 해금한다(SW-0015). 무한생존만 30·31·32.
 //  ② QWER: R663(점수로 배우기)이 locked() 에서 이 표를 먼저 묻는다 — 배웠어도 문턱 전이면 잠김(키·단추·cast·HUD 숨김 모두 R663 길 그대로).
-//     무한생존은 패시브 포인트가 없으므로 점수 없이 문턱만으로 열린다(예전엔 생존에서 W·E·R 이 끝까지 잠겨 있었음).
+//     무한생존·무한의 탑은 점수 없이 문턱만으로 1단계가 열린다. 레벨마다 받는 포인트(R3020)는 2단계부터 쓴다.
 //     함께하기(R62 협동·R1149 멀티)도 문턱은 같고, 점수 규칙은 예전처럼 혼자만.
 //  ③ 확률 패시브: R1025 가 갈래 1·2·3 문턱을 이 표에서 읽는다(R1025 패시브 모듈 8개 경로 그대로). EGO 천체 공명은 패시브1 문턱 뒤.
 //  ④ 개별 강화: R971 이 패시브 1·2·3 카드 세 장을 R62 P 창(스킬창)에 넣는다. 이 파일은 P 창에서
@@ -32,7 +32,7 @@ const P=()=>G(()=>typeof player==='object'&&player?player:null,null);
 const isBody=p=>!!(p&&(p.r720Ally||p.r949Summon||p.r952Body||p.r952Unit));
 const U=()=>window.__STORYWORLD_PASSIVE_UNLOCK_R1025__,P62=()=>window.__STORYWORLD_PROGRESSION_R62__;
 const toLv=v=>{v=Math.floor(Number(v));return Number.isFinite(v)?Math.max(0,v):0;};
-function mode(){const u=U();if(u&&typeof u.mode==='function')return G(()=>u.mode(),'story')==='survival'?'survival':'story';return G(()=>!!window.__STORYWORLD_SURVIVAL_R600__?.here?.(),false)?'survival':'story';}
+function mode(){const u=U();if(u&&typeof u.mode==='function')return G(()=>u.mode(),'story')==='survival'?'survival':'story';return G(()=>{const s=window.__STORYWORLD_SURVIVAL_R600__;return !!(s?.inRun?s.inRun():s?.here?.());},false)?'survival':'story';}
 function level(){const u=U();if(u&&typeof u.level==='function'){const v=G(()=>u.level(),NaN);if(Number.isFinite(v))return toLv(v);}
  if(mode()==='survival')return toLv(G(()=>window.__STORYWORLD_SURVIVAL_R600__.state().lv,1));const p=P();if(p&&!isBody(p))cachedLv=toLv(p.level);return cachedLv;}
 const levels=m=>({...(LEVELS[m]||LEVELS.story)});
