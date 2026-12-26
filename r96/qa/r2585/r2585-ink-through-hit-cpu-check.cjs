@@ -7,7 +7,7 @@ const fs=require('fs'),path=require('path'),vm=require('vm'),{pathToFileURL}=req
 const R=path.resolve(__dirname,'../..'),ROOT=path.resolve(R,'..'),SRC=process.env.R1618_SRC||path.join(R,'client-source'),{abs,max,min,hypot,round}=Math,BAND='assets/r1618/ink-band.webp';
 let n=0,fail=0;const ok=(c,m,v)=>{n++;if(!c)fail++;console.log((c?'ok   ':'FAIL ')+m+(v===undefined?'':' '+JSON.stringify(v)));};
 const rd=f=>{try{return fs.readFileSync(path.join(R,f));}catch(_){return null;}};
-// 12-26 R2905: 창 자루를 옆구리로 옮겨 휘두르는 길이 달라진 라우렌·네온의 헛친 획 값만 다시 적음(라우렌 넓이 -14%, 네온 +4%)
+// 12-26 R2905: 창 자루를 옆구리로 옮겨 휘두르는 길이 달라진 라우렌·네온의 헛친 획 값만 다시 적음(라우렌 넓이 -10%, 네온 +4%)
 // 12-26 R2589: 슬레이어의 쉬는 자세(대검이 몸 밖으로)와 날을 고쳐 쥐는 규칙이 바뀌어 슬레이어의 헛친 획 값만 다시 적음(차이 .05~.4%). 자국 코드와 다른 두 영웅의 값은 그대로
 // 영웅마다: 닿는 때, 한 번 치는 시간, 예전 궤적의 폭(m), 베는 획과 찌르는 획
 const H={slayer:{lead:.25,cd:.62,was:.68,full:1.34,cut:0,stab:null},lauren:{lead:.16,cd:.46,was:.54,full:.80,cut:0,stab:4},neon:{lead:.16,cd:.40,was:.52,full:.80,cut:1,stab:0}};

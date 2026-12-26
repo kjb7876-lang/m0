@@ -26,7 +26,7 @@ def stroke(A, E, W, pts, wid, hair, dry, rim=1., tone=0., seed=0):
     W[s] = np.where(up, np.clip(tone+.55*(n-.35)+.35*dry, 0, 1), W[s]); A[s] = np.maximum(A[s], a); E[s] = np.maximum(E[s]*(1-.5*a), e)
 def spray(big):
     """맞은 자리에서 +x 로 튀는 먹피: 짧은 번짐 + 끊어지는 줄기 + 방울. 단위는 칸 너비, 시간 0..1(.36초)"""
-    n = C*S; hair = noise(512, 256, 26, 1.5); fine = noise(n, n, 9, 1.4); lump = noise(n, n, 20, 20); K = 11+big*7; D = 14+big*10
+    n = C*S; hair = noise(512, 256, 26, 1.5); fine = noise(n, n, 9, 1.4); lump = noise(n, n, 20, 20); bead = noise(n, n, 5.5, 5.5); K = 11+big*7; D = 14+big*10
     el = np.clip(rng.normal(.16, .36, K), -.62, .95); sp = (.95+.95*rng.random(K)**1.3)*np.cos(el*.9)*(1+.14*big); w0 = (.0088+.0180*rng.random(K)**1.8)*(1+.14*big); cut = .34+.45*rng.random(K); lag = .05*rng.random(K); wob = rng.uniform(0, 6.3, K)
     ed = np.clip(rng.normal(.20, .62, D), -1.5, 1.6); sd = (.55+1.15*rng.random(D))*np.where(np.abs(ed) > .9, .6, 1); rd = .0042+.0095*rng.random(D)**2.2; ld = .10*rng.random(D); spk = (.25+.75*rng.random(13+3*big)**1.5)*(.55+.45*np.cos(np.arange(13+3*big)/(13+3*big)*2*np.pi+.24))
     G = 1.75; drag = 2.1
@@ -36,7 +36,7 @@ def spray(big):
     for j in range(N):
         t = (j+.55)/N; T = t*.62; A = np.zeros((n, n), np.float32); E = A.copy(); W = A.copy()
         g = 1-np.exp(-10*t); x, y = X-.030*g, Y-.030*t; th = np.arctan2(y, x); r = np.hypot(x, y); u = ((th/(2*np.pi)) % 1)*len(spk); a0 = np.floor(u).astype(int); f = u-a0; lobe = np.interp(np.abs(f-.5)*2, [0, .35, 1], [1, .55, 0])*spk[a0 % len(spk)]
-        R = (.026+.030*g)*(1+.22*np.cos(th))+lobe*(.018+.070*g); q = r/R+(fine-.5)*.16; m = sm(1.02, .90, q)*sm(t*2.0-.42, t*2.0-.16, .62*fine+.38*(1-np.clip(q, 0, 1)))*(t < .58); A = np.maximum(A, m*.97); E = m*sm(.62, .98, q); W = m*(.05+.55*np.clip(lump-.3, 0, 1)+.25*t)
+        R = (.026+.030*g)*(1+.22*np.cos(th))+lobe*(.018+.070*g); q = r/R+(fine-.5)*.16; m = sm(1.02, .90, q)*sm(t*2.0-.42, t*2.0-.26, .62*bead+.38*(1-np.clip(q, 0, 1)))*(t < .58); A = np.maximum(A, m*.97); E = m*sm(.62, .98, q); W = m*(.05+.55*np.clip(lump-.3, 0, 1)+.25*t)
         for i in range(K):
             q1 = max(0, T-lag[i]*.4+.045); L = .200-.095*t; q0 = max(0, q1-L*(1.15-.6*t))
             if q1 <= 0: continue
@@ -53,8 +53,8 @@ def spray(big):
 cell = lambda x: x.reshape(C, S, C, S, -1).mean((1, 3))
 def paint(a, e, w):
     """먹(검붉음) → 가장자리의 진한 붉은색 → 맺힌 물기 한 점. 곱해지지 않은 RGBA"""
-    ink = np.array([.055, .004, .014]); mid = np.array([.260, .008, .026]); edge = np.array([.830, .055, .066]); a, e, w = a[..., None], np.clip(e, 0, 1)[..., None], np.clip(w, 0, 1)[..., None]
-    c = ink+(mid-ink)*(.25+.75*w); c = c+(edge-c)*sm(.30, .95, e)*.92; return np.concatenate([c*a, a], 2)
+    ink = np.array([.055, .004, .014]); mid = np.array([.260, .008, .026]); edge = np.array([.930, .085, .080]); a, e, w = a[..., None], np.clip(e, 0, 1)[..., None], np.clip(w, 0, 1)[..., None]
+    c = ink+(mid-ink)*(.25+.75*w); c = c+(edge-c)*sm(.16, .80, e)*.95; return np.concatenate([c*a, a], 2)
 rows = []
 for big in (0, 0, 1):
     row = []
@@ -62,5 +62,11 @@ for big in (0, 0, 1):
         p = cell(paint(a, e, w)); x = np.minimum(np.arange(C)+.5, C-np.arange(C)-.5); p = p*(sm(1, 12, x)[None]*sm(1, 12, x)[:, None])[..., None]; row.append(p)
     rows.append(np.concatenate(row, 1))
 sheet = np.concatenate(rows, 0); al = sheet[..., 3:]; rgb = np.where(al > .004, sheet[..., :3]/np.maximum(al, .004), 0); im = Image.fromarray((np.clip(np.concatenate([rgb, al], 2), 0, 1)*255+.5).astype(np.uint8), 'RGBA'); im.save(sys.argv[1], quality=86, method=6, alpha_quality=90)
+# hero-hurt-r2586.js 의 BOX: 칸마다 그림이 있는 네모(짙기 10 넘는 곳, 2픽셀 넉넉히)
+A = np.array(Image.open(sys.argv[1]).convert('RGBA'))[..., 3] > 10; box = []
+for j in range(3):
+    for i in range(N):
+        q = A[j*C:j*C+C, i*C:i*C+C]; y = np.where(q.any(1))[0]; x = np.where(q.any(0))[0]; box.append(','.join(map(str, (max(0, x[0]-2), max(0, y[0]-2), min(C, x[-1]+3), min(C, y[-1]+3)))))
+print('BOX', '|'.join(box))
 if len(sys.argv) > 2:
     bg = np.concatenate([np.full((C, C*N, 3), c) for c in ([.42, .31, .29], [.24, .36, .20], [.62, .60, .58])], 0); Image.fromarray((np.clip(sheet[..., :3]+bg*(1-al), 0, 1)*255).astype(np.uint8)).save(sys.argv[2], quality=88)
