@@ -1708,6 +1708,7 @@ jobs:
           node r96/qa/r1921/r1921-cpu-check.cjs
           node r96/qa/r1921/strike-floor.cjs
           node r96/qa/r1921/frame-clip.cjs
+          node r96/qa/r3158/frame-wide-cpu-check.cjs
           # R1901 rig tables of every new 3D boss model (hit-shake table needs five finite numbers per bone, all 21 clips present)
           node r96/qa/r1901/boss3d-rig-cpu-check.cjs
           node r96/qa/r2001/r2001-cpu-check.cjs
