@@ -17,7 +17,7 @@ const C=Object.freeze({CARD:.36,BONE:.36,SPAN:1.08,LAST:1.6, // 삭기 시작(�
  POOL:1024,FLAKES:48,LOW:15,CROWD:14, // 재 조각: 묶음 크기, 몹 하나, 낮은 사양, 함께 죽는 몹이 많을 때
  SMOKE:.54,SMOKE_T:1.15,FX_LIFE:1.75}); // 연기: 가장 짙을 때, 한 덩이의 길이, 죽음 효과가 이어지는 시간
 const FAMILY=Object.freeze({
- ash:Object.freeze({edge:[.95,.42,.13],glow:.85,char:[.085,.075,.07],ember:.4,smoke:'brightness(0.13) saturate(0)'}),
+ ash:Object.freeze({edge:[1,.64,.27],glow:.8,char:[.07,.078,.086],ember:.25,smoke:'brightness(0.13) saturate(0)'}),
  ink:Object.freeze({edge:[.02,.02,.03],glow:.9,char:[.03,.03,.04],ember:0,smoke:'brightness(0.05) saturate(0)'}),
  mist:Object.freeze({edge:[.66,.78,.84],glow:.8,char:[.27,.32,.35],ember:0,smoke:'brightness(0.55) saturate(0.4)'}),
  spark:Object.freeze({edge:[.5,.82,1],glow:.62,char:[.06,.065,.075],ember:.25,smoke:'brightness(0.1) saturate(0)'})});
