@@ -22,7 +22,7 @@ function run600({multi=false,guest=false,diff='normal',lv=1,xp=0,where='base',ch
  vm.runInContext('const G=(f,d)=>{try{const v=f();return v==null?d:v;}catch(_){return d;}};',c);
  return c;}
 function load600(o){const c=run600(o);const one=re=>{const m=sv.match(re);return m?m[0]+'\n':'';};
- vm.runInContext(seg(sv,'const DIFFS=','const diffOf=')+one(/^const diffOf=.*$/m)+one(/^const xpNeed=.*$/m)+one(/^function levelUps.*$/m)+one(/^const live=.*$/m)+one(/^const here=.*$/m)+one(/^function baseAtk.*$/m)+one(/^const CAP=.*$/m)+seg(sv,'// ── R3020 성장 공유','// ── R3020 끝')+seg(sv,'function credit(v)','// ── 3택 강화 ──')+';this.api={credit,inRun,inTower,runLevel,towerXp,towerGain,towerGrowth,growthOf};',c);return c;}
+ vm.runInContext(seg(sv,'const DIFFS=','const diffOf=')+one(/^const diffOf=.*$/m)+one(/^const xpNeed=.*$/m)+one(/^function levelUps.*$/m)+one(/^const live=.*$/m)+one(/^const here=.*$/m)+one(/^function baseAtk.*$/m)+one(/^const CAP=.*$/m)+seg(sv,'// ── R3020 성장 공유','// ── R3020 끝')+seg(sv,'function credit(v)','// ── 3택 강화 ──')+';this.api={credit,inRun,inTower,runLevel,towerXp,towerGain,towerGrowth,growthOf,towerTough,TOWER_TUNE,tuneAt};',c);return c;}
 T('R600 성장 공유 조각',()=>{
  let c=load600({where:'tower'});ok('탑 안(무한생존 판): inRun 참·here 거짓',c.api.inRun()===true&&vm.runInContext('here()',c)===false);
  ok('본진: inRun 참',load600({where:'base'}).api.inRun()===true);ok('스토리 방: inRun 거짓',load600({where:'story'}).api.inRun()===false);
@@ -36,7 +36,7 @@ T('R600 성장 공유 조각',()=>{
  ok('다시 깬 층 = 보스 경험치 60%',c.api.towerGain(90,30,false)===54);
  ok('경계: 0·음수·NaN 경험치는 0',[0,-5,NaN,undefined].every(v=>c.api.towerGain(v,5,true)===0&&c.api.towerGain(v,5,false)===0));
  c=load600({where:'tower'});const g=c.api.towerXp(90,1,true);ok('탑에서 레벨업 → 무한생존 레벨·영웅 레벨·포인트가 바로 오름',g===90&&c.S.lv===2&&c.player.level===2&&c.player.points===1&&c.choiceQ===1,{g,lv:c.S.lv});
- ok('탑에서 쌓인 강화는 바로 고를 수 있게 표시',c.S.forceChoice===true);
+ ok('탑에서 쌓인 강화가 창을 저절로 띄우지 않음(층을 이어 오르는 길을 막지 않게)',!c.S.forceChoice&&c.choiceQ===1);
  c=load600({where:'base'});ok('본진·스토리에서 탑 경험치 거절',c.api.towerXp(90,1,true)===0&&c.S.lv===1&&load600({where:'story'}).api.towerXp(90,1,true)===0);
  c=load600({where:'tower'});c.S.over=true;ok('끝난 판에는 탑 경험치 없음',c.api.towerXp(90,1,true)===0);
  ok('판 레벨: 이어 온 영웅 레벨이 아니라 무한생존 레벨',load600({lv:4,level:40}).api.runLevel()===4);
@@ -47,8 +47,13 @@ T('R600 성장 공유 조각',()=>{
  // 실제 게임은 최대 체력이 늘 777 이고(R71) 체력 성장은 받는 피해 감소로 나타난다 → 777 을 그대로 견주면 성장이 없어도 1.6배가 된다.
  const real=o=>{const k=load600(o);k.maxHP=()=>777*(k.relic||1);k.__STORYWORLD_HEALTH_R71__={maxHP:777,legacyMaxHP:()=>260+35*(k.player.upgrades.vital||0)+5*(k.player.level-1)};return k;};
  let h=real({where:'tower',lv:1,level:1});q=h.api.towerGrowth(1);ok('최대 체력 777 고정: 성장 없으면 체력 배율 1',q.vital===1&&q.hit===1,q);
- h.player.level=30;q=h.api.towerGrowth(10);ok('777 고정: 권장 레벨과 같으면 체력 배율 1',q.vital===1,q);
- h.player.upgrades.vital=2;q=h.api.towerGrowth(10);ok('777 고정: 깊어지는 생명 2단계 = (405+70)/405',near(q.vital,475/405,1e-6),q);
+ h.player.level=30;Object.assign(h.player.upgrades,{power:7,vital:6});q=h.api.towerGrowth(10);ok('777 고정: 권장 레벨의 보통 성장이면 공격·체력 배율 1',near(q.hit,1,1e-6)&&near(q.vital,1,1e-6),q);
+ h.player.upgrades={};q=h.api.towerGrowth(10);ok('보통 성장보다 덜 커도 1 아래로 안 내려감',q.hit===1&&q.vital===1,q);
+ h.player.level=50;h.player.upgrades={power:8,vital:6};q=h.api.towerGrowth(10);ok('권장보다 더 키우면 배율이 오름',q.hit>1.2&&q.vital>1.1,q);
+ c=load600({where:'tower'});const TN=c.api.TOWER_TUNE,rows=['quarter','full3d'];ok('난이도 맞춤 표: 칸 수가 같고 모두 .5~4',rows.every(r=>TN[r].length===TN.lv.length&&TN[r].every(v=>v>=.5&&v<=4)),TN);
+ ok('맞춤 값: 권장 레벨 칸에서 표 값, 표 너머는 끝값',c.api.towerTough(10)===TN.quarter[TN.lv.indexOf(30)]&&c.api.tuneAt(999,TN.quarter)===TN.quarter.at(-1)&&c.api.towerTough(1,'full3d')===TN.full3d[0]);
+ ok('맞춤 값: 사이는 직선',near(c.api.tuneAt(3,[1,3],[1,5]),2)&&c.api.tuneAt(NaN,[1,3],[1,5])===1&&c.api.tuneAt(9,[1,3],[1,5])===3);
+ ok('무한생존 판 밖(시험용 탑)·멀티·본진은 맞춤 없음',[{where:'base'},{where:'story'},{where:'tower',multi:true}].every(o=>load600(o).api.towerTough(10)===1));
  h=real({where:'tower',lv:1,level:1});h.relic=1.2;q=h.api.towerGrowth(1);ok('777 고정: 최대 체력 유물 20% 도 반영',near(q.vital,1.2,1e-6),q);
  c.player.level=1;c.player.upgrades={};q=c.api.towerGrowth(10);ok('권장 레벨보다 낮아도 1 아래로는 안 내려감(예전보다 어려워지지 않음)',q.hit===1&&q.vital===1,q);
 });

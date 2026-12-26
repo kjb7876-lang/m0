@@ -785,7 +785,7 @@ function heroSkill(){const H=R.H,B=R.B,Q=rankSkill(Q3D,rank3d('q'));play(R.hero3
 function diffName(){return G(()=>{const ss=window.__STORYWORLD_SURVIVAL_R600__.wings.S();return ss&&ss.active?ss.diff:null;},null)||G(()=>room.difficultyR63,null)||'normal';}
 /* R2100 자아 회복도: 영웅이 주는 피해와 보스 초당 상한을 층 권장치에 맞춰 함께 바꾼다. r2100 이 없으면 1 */
 const selfFloor=()=>G(()=>TWR().state().floor,1),selfHit=()=>G(()=>window.__STORYWORLD_SELF_RECOVERY_R2100__.tower3d(selfFloor()),1),selfCap=()=>G(()=>window.__STORYWORLD_SELF_RECOVERY_R2100__.cap3d(selfFloor()),1);
-function diffNow(){const d=diff3d(diffName()),g=G(()=>SV3().towerGrowth(selfFloor()),null)||{hit:1,vital:1};return{...d,hero:d.hero*selfHit()*g.hit,boss:d.boss/g.vital};}
+function diffNow(){const d=diff3d(diffName()),g=G(()=>SV3().towerGrowth(selfFloor()),null)||{hit:1,vital:1};return{...d,hero:d.hero*selfHit()*g.hit/(G(()=>SV3().towerTough(selfFloor(),'full3d'),1)||1),boss:d.boss/g.vital};}
 /* R3020: 무한생존과 같은 레벨 잠금·기술 단계. 무한생존 판 밖에서 연 탑(시험용)은 예전 그대로 */
 const SV3=()=>window.__STORYWORLD_SURVIVAL_R600__,G663=()=>window.__STORYWORLD_SKILL_GROWTH_R663__,inRun3=()=>G(()=>SV3().inRun(),false);
 const lock3d=k=>inRun3()&&G(()=>G663().locked(k),false),rank3d=k=>inRun3()?G(()=>G663().rank(k),1):1;

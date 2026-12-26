@@ -848,7 +848,7 @@ function spawnBoss(){const info=stage.towerInfoR1431,src=info.src,def=G(()=>regi
  try{e=actor3(src.profile,'r1431:'+stage.id+':'+(++serial),t.boss.x,t.boss.y,!info.entry.mid,'STORY',def,!!info.entry.mid);}catch(err){fail(err);return null;}if(!e)return null;
  if(!e.nativeId)e.nativeId=src.nativeId;e.name=String(src.name||e.name||'').replace(/\s*(후속 증원|증원|추격대)$/,'');
  e.r61PreserveHealth=true;e.r61PreserveDamage=true;e.spawnState='active';e.homeX=t.boss.x;e.homeY=t.boss.y;e.explorationLeash=null;e.graceUntil=now()+.6;e.cd=Math.max(.6,e.cd||1);e.towerR1431=true;
- const sc=scaleOf(S.cycle),hp0=+src.maxHp>0?+src.maxHp:+src.hp>0?+src.hp:+e.maxHp||1,d0=+src.damage>0?+src.damage:+e.damage||8;e.maxHp=e.hp=Math.max(1,Math.round(hp0*sc.hp));e.damage=d0*sc.dmg;
+ const sc=scaleOf(S.cycle),hp0=+src.maxHp>0?+src.maxHp:+src.hp>0?+src.hp:+e.maxHp||1,d0=+src.damage>0?+src.damage:+e.damage||8;e.maxHp=e.hp=Math.max(1,Math.round(hp0*sc.hp*(G(()=>window.__STORYWORLD_SURVIVAL_R600__.towerTough(S.floor),1)||1)));/* R3020: 권장 레벨 처치 시간 맞춤 */e.damage=d0*sc.dmg;
  if(e.combatProfile)e.combatProfile={...e.combatProfile,aggro:80};
  /* 초당 6% 상한(최소 17초)은 무한생존 것을 그대로 */try{window.__STORYWORLD_SURVIVAL_R600__&&window.__STORYWORLD_SURVIVAL_R600__.pure.guardBossHp(e,now);}catch(err){fail(err);}
  if(!info.entry.mid){stage.engaged=true;e.phaseStage='active';e.phaseAge=0;e.rest=1.2;e.cd=1.5;}
@@ -982,7 +982,7 @@ const RETURN_LABEL='무한생존 본진으로 귀환';
 function courseControls(on){
  try{
   let el=document.getElementById('r1477Return');if(!on){el?.remove();return;}
-  if(!document.getElementById('r3020ReturnCss')){const s=document.createElement('style');s.id='r3020ReturnCss';s.textContent='#modal:not(.hidden)~#r1477Return{visibility:hidden!important}';(document.head||document.body).appendChild(s);}/* R3020: 탑 안에서 여는 고르기·P 창을 귀환 단추가 덮지 않게 */
+  if(!document.getElementById('r3020ReturnCss')){const s=document.createElement('style');s.id='r3020ReturnCss';s.textContent='#modal:not(.hidden)~:is(#r1477Return,#r3020Pick){visibility:hidden!important}';(document.head||document.body).appendChild(s);}/* R3020: 탑 안에서 여는 고르기·P 창을 귀환 단추가 덮지 않게 */
   if(el)return;el=document.createElement('button');el.type='button';el.id='r1477Return';el.title=RETURN_LABEL+' (B)';el.setAttribute('aria-label',RETURN_LABEL+' (B 키)');
   const a=document.createElement('span');a.textContent='◀ ';a.setAttribute('aria-hidden','true');a.style.color='#d8b45a';
   const t=document.createElement('span');t.textContent=RETURN_LABEL;

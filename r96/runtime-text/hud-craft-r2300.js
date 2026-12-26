@@ -130,7 +130,7 @@ ${T3} .slots img{position:absolute;left:8px;top:5px;width:calc(var(--d) - 10px);
 ${T3} .slots .r2300Ring{position:absolute;left:1px;top:-2px;width:calc(var(--d) + 4px);height:calc(var(--d) + 4px);background:var(--c);${RING};z-index:2}
 ${T3} .slots .r2300Num{position:absolute;left:0;right:0;top:0;height:var(--d);z-index:3;text-align:center}
 ${T3} .slots .r2300Num::before{content:attr(data-cd);${NUM(24)};${INK_('#fff8e8')};line-height:var(--d)!important}
-${T3} .slots span .r2300Num[data-cd^="Lv"]::before{font-size:15px!important;opacity:.92}/* R3020: 잠긴 기술의 여는 레벨은 작게(그림이 보이게) */
+${T3} .slots span .r2300Num[data-cd^="Lv"]::before{font-size:15px!important;opacity:.92}${T3} .slots span[data-cd^="Lv"] img{filter:saturate(.4) brightness(.76)}/* R3020: 잠긴 기술의 여는 레벨은 작게, 그림은 어둡게 */
 ${T3} .slots em{inset:3px auto auto 6px!important;width:calc(var(--d) - 6px);height:calc(var(--d) - 6px)!important;border-radius:50%;background:none!important}
 ${T3} .slots .x-cd{--c:#7d6d54}${T3} .slots .x-cd em{background:${SWEEP}!important}${T3} .slots .x-cd img{filter:saturate(.5)}
 ${T3} .slots span.on{--c:#ffe3a1}
