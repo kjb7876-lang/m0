@@ -1,7 +1,7 @@
 // R792 CPU 검사: 서사 핵심 NPC 셋째 묶음 — Dots 정식 시트로 바꾸기 + 병원 1막 두 사람.
 //  ① 앳된 남자(last303): ElevenLabs 한 장 → Dots idle6(숨쉬기 6칸) · 영웅이 다가오면 offer6(사발을 내미는 6칸, 끝 칸에서 멈춤) · 창 그림도 Dots 흉상.
 //  ② ep1a10 의료진(정본 10장 "그래도 나는 의료진에게 도움을 청했다") — 보스를 쓰러뜨린 뒤 제단 곁, '도움을 청한다' 를 골라야 뒷이야기.
-//  ③ ep1a11 의목사(정본 11장 "침대 옆에는 검은 성직복 위에 흰 가운을 걸친 남자가 앉아 있었다 … 그에게서 현세와 몽세, 내세에 관해 배웠다") — '이야기를 듣는다'.
+//  ③ ep1a11 미카엘라(R2930: 사용자 지시로 남자 의목사에서 바뀜, 자세한 검사는 qa/r2930. 옛 정본 11장 "침대 옆에는 검은 성직복 위에 흰 가운을 걸친 남자가 앉아 있었다 … 그에게서 현세와 몽세, 내세에 관해 배웠다") — '이야기를 듣는다'.
 //  정상·경계(칸 순환, 내밀기 끝 칸 고정, 멀어지면 되돌아감, 단계)·회귀(두목 한 장 그림·숨쉬기 그대로, 기록 안 섞임, 처치 막기는 불면귀만).
 'use strict';const fs=require('fs'),path=require('path'),vm=require('vm'),assert=require('assert');
 const R=path.join(__dirname,'../..');let n=0;const J=v=>v&&typeof v==='object'?JSON.parse(JSON.stringify(v)):v,ok=(c,m)=>{assert.ok(c,m);n++;},eq=(a,b,m)=>{assert.deepStrictEqual(J(a),J(b),m);n++;};
@@ -32,12 +32,12 @@ const P='assets/r790/npc/',draws=(w,k)=>{w.run('drawProp(room.props.find(p=>p.r7
 {const w=world({zoneId:'last303',phase:'door',ready:false});w.run('__log.added.length=0;tick(.1)');ok(w.log().added.includes(P+'youth-offer6.webp')&&w.log().added.includes(P+'youth-idle6.webp'),'설 때 두 시트를 청한다 '+w.log().added);}
 ok(!src.includes("'assets/r790/npc/youth.webp'"),'ElevenLabs 대체 한 장은 더 쓰지 않는다');
 // ── ②③ 병원 1막 두 사람 ──
-for(const z of [{id:'ep1a10',kind:'medic',flag:'askedHelp',name:'의료진',take:'도움을 청한다',art:'medic',first:/의료진/},{id:'ep1a11',kind:'physician',flag:'heardWorlds',name:'의목사',take:'이야기를 듣는다',art:'physician',first:/의목사/}]){
+for(const z of [{id:'ep1a10',kind:'medic',flag:'askedHelp',name:'의료진',take:'도움을 청한다',art:'medic',first:/의료진/},{id:'ep1a11',kind:'michaela',flag:'heardWorlds',name:'미카엘라',take:'이야기를 듣는다',sheet:'assets/r2930/npc/michaela-seat6.webp',bust:'assets/r2930/npc/michaela-bust.webp',first:/미카엘라/}]){
  ok(world({zoneId:z.id}).api.zones().includes(z.id),z.id+' 등록');
  for(const ph of ['route','rally','door','doorStory','boss']){const w=world({zoneId:z.id,phase:ph});w.run('tick(.1)');ok(!w.run('room.props.some(p=>p.r790NPC)'),z.id+' '+ph+': 없음');w.run('interact()');eq(w.log().base,1,z.id+' '+ph+': 원래 처리');}
  {const w=world({zoneId:z.id});w.run('tick(.1)');const p=w.run('room.props.find(p=>p.r790NPC)');ok(p,z.id+': 보스 뒤 제단 곁에 선다');eq(p.id,'r790:npc:'+z.id+':'+z.kind,'id');eq(p.solid,false,'길 안 막음');ok(Math.hypot(p.x-15,p.y-13)<=2.4,'제단 곁');
-  w.run('tick(3)');const d=draws(w);eq(d.path,P+z.art+'-idle6.webp',z.id+' 시트');eq(d.frame.assetFrame.sourceRect.slice(1),[0,384,384],'칸');eq(w.log().propBase.length,0,'엔진 길 안 탐');
-  w.run('interact()');eq(w.log().base,0,'제단: 뒷이야기 전에 창');const h=w.log().panel[0];ok(h.includes(z.name)&&h.includes(z.take),'창 글');ok(h.includes('./'+P+z.art+'-bust.webp'),'창 그림');ok(!/귀비탕|장미/.test(h),'다른 서사 글이 섞이지 않는다');ok(!/<script|onerror=/i.test(h),'스크립트 없음');
+  w.run('tick(3)');const d=draws(w);eq(d.path,z.sheet||P+z.art+'-idle6.webp',z.id+' 시트');eq(d.frame.assetFrame.sourceRect.slice(1),[0,384,384],'칸');eq(w.log().propBase.length,0,'엔진 길 안 탐');
+  w.run('interact()');eq(w.log().base,0,'제단: 뒷이야기 전에 창');const h=w.log().panel[0];ok(h.includes(z.name)&&h.includes(z.take),'창 글');ok(h.includes('./'+(z.bust||P+z.art+'-bust.webp')),'창 그림');ok(!/귀비탕|장미/.test(h),'다른 서사 글이 섞이지 않는다');ok(!/<script|onerror=/i.test(h),'스크립트 없음');
   w.run('__btn.npcWaitR790()');ok(!w.api.taken(),"'아직': 그대로");eq(w.log().base,0,'뒷이야기 안 시작');
   w.run('interact();__btn.npcTakeR790()');ok(w.api.taken(),'받음');eq(w.log().base,1,'제단 곁이면 바로 뒷이야기로');ok(w.log().save>=1,'저장');eq(w.run('serializeSave().npcR790'),{version:1,rooms:{['STORY:'+z.id]:{[z.flag]:true}}},'세이브 기록');
   w.run('interact()');eq(w.log().base,2,'받은 뒤엔 원래 처리');}

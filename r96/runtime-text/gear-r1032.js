@@ -197,6 +197,9 @@ if(typeof document!=='undefined')document.addEventListener('keydown',onKey,true)
 if(typeof document!=='undefined'&&document.readyState==='complete')install();else if(typeof addEventListener==='function')addEventListener('load',install);
 window.__STORYWORLD_GEAR_R1032__=Object.freeze({revision:REV,pure,install,upgrade,openGear,openPassive,gearHtml,passiveHtml,
  frags:()=>Math.floor(st.frags),levels:()=>({seal:st.seal,rose:st.rose,weapon:{...st.weapon}}),effects:cur,owned:item=>has(item),
+ /* R2660 세이브 파일: 합치면 조각이 불어나므로 들인 것이 더 많은 기록 하나를 고르고, 첫 처치 목록만 합친다 */data:()=>clean(st),
+ adopt:o=>{const n=clean(o),worth=s=>[s.seal,s.rose,...Object.values(s.weapon)].reduce((t,l)=>{for(let i=1;i<=l;i++)t+=cost(i);return t;},s.frags),done=[...new Set([...st.cleared,...n.cleared])].slice(-400);
+  const take=worth(n)>worth(st);if(!take&&done.length===st.cleared.length)return false;st={...(take?n:st),cleared:done};save();return take;},
  qaGive:n=>{if(!(+n>0))return false;st.frags=Math.min(1e9,st.frags+ +n);dirty=true;return true;},qaRoll:f=>{rnd=typeof f==='function'?f:Math.random;return true;},qaReset:()=>{st=blank();save();return true;},
  inspect:()=>({revision:REV,off,frags:st.frags,levels:levelsNow(),stored:{seal:st.seal,rose:st.rose,weapon:{...st.weapon}},owned:{seal:has('seal'),rose:has('rose')},queue:queue.length,stats:JSON.parse(JSON.stringify(stats)),lastError})});
 })();

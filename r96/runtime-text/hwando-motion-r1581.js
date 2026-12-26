@@ -523,7 +523,7 @@ const unease=f=>{let a=0,b=1;for(let i=0;i<18;i++){const x=(a+b)/2;if(x*x*(1.6-.
 function attackInfo(M){const C=combo();if(!C||!C.on())return null;const L=C.inspect().last?.hwando;if(!L||!L.move||!fin(L.t))return null;const P=C.pure,k=C.current('hwando'),i=P.MOVES.findIndex(m=>m.id===L.move),mv=P.MOVES[i];if(!mv)return null;
  const E=mv.strike*ATK,at=s=>P.sample('hwando',i,s/ATK),N=M.N,Q=o=>arr(o.quaternion);let bl=null;
  if(L.w>.98){let q=qm(Q(M.model),M.up);for(const b of [N.pel,N.chest,N.armR,N.foreR,M.mount.parent,M.mount])q=qm(q,Q(b));bl=unit(qv(q,[Math.sin(CURVE),Math.cos(CURVE),0]));}
- const S0=(mv.strike-P.CUT)*ATK;return {id:(k?k.at:'p')+':'+i,move:L.move,tau:L.t*ATK,start:S0,strike:E,stay:P.HOLD*ATK,at,path:f=>at(S0+(E-S0)*unease(f)),blade:bl,
+ const S0=(mv.strike-P.CUT)*ATK;return {id:(k?k.at:'p')+':'+i,move:L.move,beat:L.beat||null,tau:L.t*ATK,start:S0,strike:E,stay:P.HOLD*ATK,at,path:f=>at(S0+(E-S0)*unease(f)),blade:bl,
   spine:s=>edgeBack(at,s)};}
 // 이어 치면 나올 다음 동작과 그 움츠림 자세(R1347 은 1.6초 안에 이어 치면 다음 동작을 낸다)
 let ready=null;
@@ -579,7 +579,7 @@ function draw(cam){const M=applied;if(!M)return;const C=combo();if(!C||!C.on()){
  if(cam?.layers&&!(cam.layers.mask&M.g.layers.mask)){if(M.pose)write(M,M.pose);else applied=null;return;}
  const X0=acts(M),game=G(()=>typeof time==='number'?time:undefined,performance.now()/1000),now=X0?X0.clock():game,k=M.g.scale.y||1,P=G(()=>player,null);mainP=P;/* now = 몸의 시계: 쓰러져 게임 시간이 멈춘 동안에는 실제 시간만큼 더 간다 */
  // 점검·사진용 자세 고르기(R1347 preview): 베기 때가 시간과 따로 움직이면 이음·관성 없이 고른 자세를 그대로 보여 준다(보통 때는 베기 때가 이번이나 앞 장면의 시간만큼 간다)
- const fell=!!P&&!(P.hp>0)&&!!X0,c0=attackInfo(M),c=fell?null:c0,dt=now-(M.drawn??now),was=M.cut,off=x=>Math.min(Math.abs(x-dt),Math.abs(x-M.step)),posing=!!c&&c.id!==M.spent/* 쓰러지느라 끊긴 베기는 되살아난 순간 도중부터 다시 보여도 고른 자세가 아니다: 누운 몸이 한 장면 서 있는 자세로 튀었다 */&&dt<.1&&(was&&was.id===c.id?(c.tau===was.tau&&dt===0?M.posing:off(c.tau-was.tau)>.006):c.tau>Math.max(dt,M.step)+.03),turn=posing!==M.posing||posing&&(!was||was.id!==c.id||was.tau!==c.tau);
+ const fell=!!P&&!(P.hp>0)&&!!X0,c0=attackInfo(M),c=fell?null:c0,dt=now-(M.drawn??now),was=M.cut,off=x=>Math.min(Math.abs(x-dt),Math.abs(x-M.step)),posing=!!c&&!c.beat/* 누름 표를 따르는 베기(R2579)는 간격이 짧으면 드는 동안 시간보다 빨리 간다 → 고른 자세가 아니다. 고른 자세로 보면 이음과 관성을 꺼서 몸과 발이 튀었다 */&&c.id!==M.spent/* 쓰러지느라 끊긴 베기는 되살아난 순간 도중부터 다시 보여도 고른 자세가 아니다: 누운 몸이 한 장면 서 있는 자세로 튀었다 */&&dt<.1&&(was&&was.id===c.id?(c.tau===was.tau&&dt===0?M.posing:off(c.tau-was.tau)>.006):c.tau>Math.max(dt,M.step)+.03),turn=posing!==M.posing||posing&&(!was||was.id!==c.id||was.tau!==c.tau);
  if(M.drawn!==now||!M.pose||turn){const f=G(()=>window.__STORYWORLD_FACE3D_R1314__.inspect().last?.target,null);
   if(hurtAt&&hurtAt.p===P){const h=hurtAt;hurtAt=null;const x=h.x-P.x,y=h.y-P.y,ry=M.g.rotation.y+(M.extra||0),s=Math.sin(ry),cs=Math.cos(ry);if(Math.hypot(x,y)>.01)M.core.struck([x*cs-y*s,0,x*s+y*cs],h.k,REEL);else M.core.struck([0,0,1],h.k,REEL);stats.hits++;}
   // 기술(R1585): 지금 시전의 자세와, 게임이 정한 몸 방향에서 더 돌아설 각. 끝나면 더 돈 각을 부드럽게 거둔다
@@ -587,7 +587,7 @@ function draw(cam){const M=applied;if(!M)return;const C=combo();if(!C||!C.on()){
   if(act&&c&&/^d\d/.test(act.id)||fell&&c0)M.spent=c0.id;/* 막느라 끊은 베기는 막기를 풀어도 이어 보여 주지 않는다: 남은 끝자락만 튀어나왔다 */
   /* 골반·가슴이 늦게 따라 도는 것은 화면에 보이는 몸이 돈 만큼만 본다(기술이 일부러 도는 yawAt 은 빼고). 게임이 정한 방향을 보면, 등 뒤로 기술이나 점멸을 쓰는 순간 몸은 아직 안 도는데 몸통만 한 장면에 16도 돌아 칼 쥔 손이 24cm 튀었다 */
   const spun=act&&act.yawAt&&M.spin&&M.spin.id===act.id?wrap(act.yawAt(act.tau)-act.yawAt(M.spin.tau)):0;M.spin=act?{id:act.id,tau:act.tau}:null;
-  const ax=viewOf(M,host()?.camera),walk=go.now===game&&!posing&&!M.posing;if(walk&&c&&c.id!==go.id){go.id=c.id;const at=game-c.tau;goTo(at+.02,goalOf(M,at,fin(f)?f:M.g.rotation.y),.215,.4,.4);}
+  const ax=viewOf(M,host()?.camera),walk=go.now===game&&!posing&&!M.posing;if(walk&&c&&c.id!==go.id){go.id=c.id;const at=game-(c.beat?c.beat.age:c.tau);goTo(at+.02,goalOf(M,at,fin(f)?f:M.g.rotation.y),c.beat?clamp(c.beat.lead-.02,.08,.215):.215,.4,.4);}
   M.pose=M.core.step({now,fell,push:walk?go.x:[0,0],skid:walk&&(!P.moving||X0&&X0.gliding&&X0.gliding())?sub2(go.skid,M.skid||[0,0]):null/* 미끄러지다 걷기 시작하면 남은 미끄러짐도 걸음으로 친다 → 두 다리가 몸의 진짜 빠르기로 걷는다 */,later:walk&&go.seg&&!(go.out&&(P.moving||P.skillAnim>0||P.dashAnim>0))/* 달리며 벤 첫 장면에 잡힌 내딛기는 다음 장면에 거둔다: 그걸 믿고 디딜 자리를 옮기면 뜬 발이 한 장면에 30cm 앞으로 튀었다 되돌아온다 */?s=>sub2(goAt(game+s),go.x):null,still:posing||M.posing,root:[M.g.position.x/k,M.g.position.z/k],yaw:M.g.rotation.y+M.extra,turned:spun,act,rest:!!M.acted,cut:c&&c.id===M.spent&&!act?null:c,next:act?null:nextInfo(game),aim:act?null:fin(f)?f:null,calm:!near(),view:ax,clear:clearer(ax)});M.acted=!!act;M.shown=M.g.rotation.y+M.extra;M.skid=walk?go.skid:[0,0];if(dt>0)M.step=dt;M.cut=c&&{id:c.id,tau:c.tau};M.posing=posing;M.drawn=now;stats.frames++;}
  write(M,M.pose);M.low=fell||M.spin&&/^u\d/.test(M.spin.id)?down(M):null;haloTo(M,host()?.camera);}
 function undo(){const M=applied;if(!M)return;applied=null;M.nodes.forEach((o,i)=>{o.quaternion.copy(M.save[i].q);o.position.copy(M.save[i].p);});M.model.updateMatrixWorld(true);haloBack(M);}
