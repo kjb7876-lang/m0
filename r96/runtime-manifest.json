@@ -35870,7 +35870,7 @@
     {
       "path": "assets/r1600/gunner-motion.bin",
       "bytes": 260420,
-      "sha256": "c121a5ee578c9a9fb551eae887f81e76e48f3d8081ace8cf15abe9a1220d5a54"
+      "sha256": "629229aea4f6ae252140f0d5cc309d4482b02f48987aa208796e7fb2fc185735"
     },
     {
       "path": "assets/r1600/hunter-3d.glb",
@@ -46304,8 +46304,8 @@
     },
     {
       "path": "assets/r2586/blood-ink.webp",
-      "bytes": 47704,
-      "sha256": "67261be4de1f22e3dfcea04324429a957de23ef46ad1ea11e378d8160acc1b1e"
+      "bytes": 59022,
+      "sha256": "c18fcefe8b6ca559b538f73f743d91c8ee3b589d8643f820d005c1dc4036dd82"
     },
     {
       "path": "assets/r2700/b_blade.webp",
@@ -98469,8 +98469,8 @@
     },
     {
       "path": "hero-hurt-r2586.js",
-      "bytes": 5083,
-      "sha256": "e7d1ef34bffad07d9dd33f523b10d2fbef862502f15f95e9c18adfc08fb94da9"
+      "bytes": 5733,
+      "sha256": "05347cb590914d3e25ebf4f6bad5b727caf9083b85e3a438fcfc8d8e01f22e83"
     },
     {
       "path": "hero-idle-hit-r710.js",
@@ -101274,7 +101274,7 @@
     }
   ],
   "fileCount": 20254,
-  "totalBytes": 2843191038,
+  "totalBytes": 2843203006,
   "webHTMLSha256": "07c6fa9e1891fc4466d7336214e8765ddc9fbfc6286cca628bb03a6f78311f7b",
   "largest": [
     {
