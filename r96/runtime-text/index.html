@@ -5597,24 +5597,26 @@ function isEgoVisit151(){return !!(ego151?.active&&egoRoom151&&room===egoRoom151
  function floorRecordR2088(C,f,row,art,brightness){const had=Object.prototype.hasOwnProperty.call(C,'push'),push=C.push,alpha=C.globalAlpha,outer=C.clips.length;let got=null,n=0;
   C.push=function(kind,data){if(n++===0&&kind==='image'&&!data.mutable&&this.globalAlpha===alpha)got={data,filter:this.filter,clips:this.clips.slice(outer)};else got=null;return push.call(this,kind,data);};
   try{texturedFloor(f,row,art,0,brightness);}finally{if(had)C.push=push;else delete C.push;}floorReuseR2088.drawn++;return got;}
- const movedR2088=(p,x,y)=>{const out=new Array(p.length);for(let i=0;i<p.length;i++)out[i]=[p[i][0]+x,p[i][1]+y];return out;};
+ const movedR2088=(p,x,y,k=1)=>{const out=new Array(p.length);for(let i=0;i<p.length;i++)out[i]=[p[i][0]*k+x,p[i][1]*k+y];return out;};
+ // R3100: 싸우는 동안 카메라 확대가 장면마다 조금씩 변해(R2130 일기토·타격 줌) 기억을 장면마다 버렸다(dist00 에서 한 장면 1.9번). 타일의 점은 (0,0) 자리에서 확대에 비례해 벌어질 뿐이므로,
+ //  기억할 때의 확대와 지금 확대의 비를 곱해 옮긴다. 확대는 열쇠(sig)에서 뺀다.
  function floorRunR2088(list,row,art,brightness){
   const C=ctx;if(!floorReuseR2088.on||!(C instanceof api.DrawCommands)||C.__r298Active){for(const f of list)texturedFloor(f,row,art,0,brightness);return;}
-  const m=C.matrix,rect=art.floorRect,sig=[zoom,TILE,W,H,C.dpr,m[0],m[1],m[2],m[3],layer,player?.samong>0,brightness,C.globalAlpha>0,row.image,rect[0],rect[1],rect[2],rect[3]];
-  let M=floorMemosR2088.get(list);if(!M||!sig.every((v,i)=>v===M.sig[i])){floorMemosR2088.set(list,M={sig,fresh:true,items:new Map(),ref:null,box:null});floorReuseR2088.resets++;for(const f of list)texturedFloor(f,row,art,0,brightness);return;}
+  const m=C.matrix,rect=art.floorRect,sig=[TILE,W,H,C.dpr,m[0],m[1],m[2],m[3],layer,player?.samong>0,brightness,C.globalAlpha>0,row.image,rect[0],rect[1],rect[2],rect[3]];
+  let M=floorMemosR2088.get(list);if(!M||!sig.every((v,i)=>v===M.sig[i])){floorMemosR2088.set(list,M={sig,items:new Map(),ref:null,box:null});floorReuseR2088.resets++;for(const f of list)texturedFloor(f,row,art,0,brightness);return;}
   const o=project(0,0),at=C.point(o.x,o.y);
-  if(!M.box){M.box=new Float64Array(list.length*4);list.forEach((f,i)=>{let a=Infinity,b=Infinity,c=-Infinity,d=-Infinity;for(const p of f.points){const q=project(...p),x=q.x-o.x,y=q.y-o.y;a=Math.min(a,x);b=Math.min(b,y);c=Math.max(c,x);d=Math.max(d,y);}M.box.set([a,b,c,d],i*4);});}
-  const box=M.box,left=-200-o.x,right=W+200-o.x,top=-200-o.y,bottom=H+200-o.y;let probe=true;
+  if(!M.box){M.box=new Float64Array(list.length*4);list.forEach((f,i)=>{let a=Infinity,b=Infinity,c=-Infinity,d=-Infinity;for(const p of f.points){const q=project(...p),x=q.x-o.x,y=q.y-o.y;a=Math.min(a,x);b=Math.min(b,y);c=Math.max(c,x);d=Math.max(d,y);}M.box.set([a/zoom,b/zoom,c/zoom,d/zoom],i*4);});}
+  const box=M.box,left=(-200-o.x)/zoom,right=(W+200-o.x)/zoom,top=(-200-o.y)/zoom,bottom=(H+200-o.y)/zoom;let probe=true;
   for(let i=0,k=0;i<list.length;i++,k+=4){if(box[k+2]<left||box[k]>right||box[k+3]<top||box[k+1]>bottom)continue;
    const kept=probe?null:M.items.get(i);
    if(!kept){const got=floorRecordR2088(C,list[i],row,art,brightness),r=M.ref;
     if(got){const d=got.data;if(!r||r.image!==d.image||r.filter!==got.filter||r.tint!==d.immutableTint){if(r)M.items.clear();M.ref={image:d.image,filter:got.filter,tint:d.immutableTint};}
-     M.items.set(i,{x:at[0],y:at[1],filter:got.filter,image:d.image,sourcePath:d.sourcePath,tint:d.immutableTint,rect:d.sourceRect.slice(),size:d.imageSize.slice(),points:movedR2088(d.points,0,0),clips:got.clips.map(c=>({rule:c.rule,paths:c.paths.map(p=>({closed:p.closed,points:movedR2088(p.points,0,0)}))}))});}
+     M.items.set(i,{x:at[0],y:at[1],zoom,filter:got.filter,image:d.image,sourcePath:d.sourcePath,tint:d.immutableTint,rect:d.sourceRect.slice(),size:d.imageSize.slice(),points:movedR2088(d.points,0,0),clips:got.clips.map(c=>({rule:c.rule,paths:c.paths.map(p=>({closed:p.closed,points:movedR2088(p.points,0,0)}))}))});}
     else{M.items.clear();M.ref=null;}
     probe=false;continue;}
-   const x=at[0]-kept.x,y=at[1]-kept.y,clips=C.clips,filter=C.filter;
-   C.clips=clips.concat(kept.clips.map(c=>({paths:c.paths.map(p=>({points:movedR2088(p.points,x,y),closed:p.closed})),rule:c.rule})));C.filter=kept.filter;
-   try{C.push('image',{image:kept.image,mutable:false,sourcePath:kept.sourcePath,immutableTint:kept.tint,sourceRect:kept.rect.slice(),imageSize:kept.size.slice(),points:movedR2088(kept.points,x,y)});}finally{C.clips=clips;C.filter=filter;}floorReuseR2088.reused++;}
+   const k3=zoom/kept.zoom,x=at[0]-kept.x*k3,y=at[1]-kept.y*k3,clips=C.clips,filter=C.filter;
+   C.clips=clips.concat(kept.clips.map(c=>({paths:c.paths.map(p=>({points:movedR2088(p.points,x,y,k3),closed:p.closed})),rule:c.rule})));C.filter=kept.filter;
+   try{C.push('image',{image:kept.image,mutable:false,sourcePath:kept.sourcePath,immutableTint:kept.tint,sourceRect:kept.rect.slice(),imageSize:kept.size.slice(),points:movedR2088(kept.points,x,y,k3)});}finally{C.clips=clips;C.filter=filter;}floorReuseR2088.reused++;}
  }
  const propBase=drawProp;drawProp=function(w){if(!w?.terrainWall)return propBase(w);const art=room.exploration.surface.art,row=readyImage(art.path);if(!row)return;const h=(w.worldHeight||w.height/TILE)*TILE*Math.sqrt(1.5)*zoom,a=project(w.x-w.width/2,w.y-w.depth/2),b=project(w.x+w.width/2,w.y-w.depth/2),c=project(w.x+w.width/2,w.y+w.depth/2),d=project(w.x-w.width/2,w.y+w.depth/2),top=p=>({x:p.x,y:p.y-h});const paint=(points,rect,uv,brightness)=>{const [sx,sy,sw,sh]=rect,u0=Math.min(uv[0],uv[2]),u1=Math.max(uv[0],uv[2]),v0=Math.min(uv[1],uv[5]),v1=Math.max(uv[1],uv[5]);if(uv[2]<uv[0])points=[points[1],points[0],points[3],points[2]];if(uv[5]<uv[1])points=[points[3],points[2],points[1],points[0]];texturedQuad(points,row,[sx+u0*sw,sy+v0*sh,(u1-u0)*sw,(v1-v0)*sh],brightness,true);};
   const face=(p,q,start,length,brightness)=>{const height=w.worldHeight||w.height/TILE,mapped=height*art.wallRect[2]/art.wallRect[3];for(const f of api.terrainAxisTiles([{x:start,y:0,width:length,depth:mapped}],art)){const l=(f.x-start)/length,r=(f.x+f.width-start)/length,bottom=f.y/mapped*h,upper=(f.y+f.depth)/mapped*h,point=(t,z)=>({x:p.x+(q.x-p.x)*t,y:p.y+(q.y-p.y)*t-z});paint([point(l,bottom),point(r,bottom),point(r,upper),point(l,upper)],art.wallRect,f.uv.map((v,i)=>i%2?1-v:v),brightness);}};

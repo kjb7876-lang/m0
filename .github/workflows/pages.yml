@@ -2734,6 +2734,7 @@ jobs:
           node r96/qa/r1700/r2092-split-plan-cpu-check.cjs
           node r96/qa/r1700/r2093-rows-quiet-cpu-check.cjs
           node r96/qa/r1700/r2094-skin-sphere-cpu-check.cjs
+          node r96/qa/r3100/r3100-cpu-check.cjs
           node r96/qa/r2178/r2178-cpu-check.cjs
           node r96/qa/r2179/r2179-cpu-check.cjs
       - name: R986 Seoha passive Dots sheets (summon gate SE-07, time-room dial SE-06; falls back to R949 drawings; NaN-safe) CPU check

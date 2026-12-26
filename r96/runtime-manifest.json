@@ -98264,8 +98264,8 @@
     },
     {
       "path": "attack-over-hurt-r1246.js",
-      "bytes": 3528,
-      "sha256": "a19026fbd8fd85a89b91b1789c5bbe2630d2937a32d71b09b0ca69a467d8897d"
+      "bytes": 3781,
+      "sha256": "c1d80e115528435d20b088b48c814c521f88787c1fd43c03749d13d2677f46c2"
     },
     {
       "path": "audio-r108.js",
@@ -99479,8 +99479,8 @@
     },
     {
       "path": "dist/phase1.js",
-      "bytes": 695744,
-      "sha256": "11dd410c2556055bbc22fa24571b49d010e96de22cec625dccfe65de840e1e04"
+      "bytes": 696155,
+      "sha256": "0c440a78aea7a8e0a9629a21852296c6a5b3a732299448ddcc07e5d27718b88b"
     },
     {
       "path": "door-see-r1562.js",
@@ -99699,8 +99699,8 @@
     },
     {
       "path": "enemy-face-final-r1371.js",
-      "bytes": 8223,
-      "sha256": "57d9d068b2047186389cc3324d93117b50a349773d30c67351014d7e9e44bc95"
+      "bytes": 8556,
+      "sha256": "8a58367703d619c92e3d8844ce87a041906e0b3aeaaf7ed1f657a5dd517c77ab"
     },
     {
       "path": "enemy-face-r444.js",
@@ -100044,8 +100044,8 @@
     },
     {
       "path": "hero-attack-tone-r1306.js",
-      "bytes": 4702,
-      "sha256": "374b0aa53b7ef66ebf4aecb05c43317bc8dbaa8836ef9637b64ada2b00a5a376"
+      "bytes": 5024,
+      "sha256": "87dedb61d87c120f5038f93dcde40e3f83d77dcc8e7bcdbedd4b9a64242bf93c"
     },
     {
       "path": "hero-blink-r2573.js",
@@ -100529,8 +100529,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 6622930,
-      "sha256": "3f1f5a7f3e2254a9179db82bda74e5427efb8cf2928087843dc9d1dbe1c17c2b"
+      "bytes": 6623369,
+      "sha256": "5238736ed1efe34bc9bb09fc2ed2c4142944b172d77239220929375f89c63c84"
     },
     {
       "path": "ink-chars-r1090.js",
@@ -102954,8 +102954,8 @@
     }
   ],
   "fileCount": 20590,
-  "totalBytes": 2895450703,
-  "webHTMLSha256": "3f1f5a7f3e2254a9179db82bda74e5427efb8cf2928087843dc9d1dbe1c17c2b",
+  "totalBytes": 2895452461,
+  "webHTMLSha256": "5238736ed1efe34bc9bb09fc2ed2c4142944b172d77239220929375f89c63c84",
   "largest": [
     {
       "path": "index.html",

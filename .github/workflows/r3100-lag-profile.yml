@@ -1,0 +1,66 @@
+name: R3100 lag profile (headless evidence, not a gate)
+on:
+  workflow_dispatch: # 재고 싶을 때만 손으로 켠다(러너를 오래 쓴다)
+permissions:
+  contents: read
+concurrency:
+  group: r3100-lag-profile-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  profile:
+    strategy:
+      fail-fast: false
+      matrix:
+        scn: ['survival:8', 'samong:sz115-P-2']
+    runs-on: ubuntu-22.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+          show-progress: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+          path: before
+          persist-credentials: false
+          fetch-depth: 1
+          show-progress: false
+      - name: Build both sites
+        run: |
+          (cd before && git log -1 --format='main %h' && python scripts/build-r96.py | tail -1) & python scripts/build-r96.py | tail -1; wait
+      - name: Install pinned test browser
+        run: |
+          npm install --no-save --ignore-scripts playwright@1.56.0
+          ok=0; if timeout 240 npx playwright install --with-deps chromium; then ok=1; fi
+          if [ "$ok" != 1 ]; then npx playwright install chromium; fi
+      - name: Measure and sample
+        env:
+          SW_URL: http://127.0.0.1:4399/m0/
+          SCN: ${{ matrix.scn }}
+          MOB3D: 'on'
+          WARM: '60'
+          N: '300'
+        run: |
+          mkdir -p out ev
+          mkdir -p out-old; ln -s "$PWD/r96/hospital-three-pc/site" out/m0; ln -s "$PWD/before/r96/hospital-three-pc/site" out-old/m0
+          python -m http.server 4399 --bind 127.0.0.1 --directory out > /tmp/http.log 2>&1 &
+          python -m http.server 4398 --bind 127.0.0.1 --directory out-old > /tmp/http-old.log 2>&1 &
+          sleep 2; NEW=http://127.0.0.1:4399/m0/ OLD=http://127.0.0.1:4398/m0/
+          for k in 1 2; do for w in OLD NEW; do echo "== $w $k"; SW_URL=${!w} timeout 600 node r96/qa/r3100/heroes.mjs; done; done 2>&1 | tee ev/heroes.txt
+          SW_URL=$NEW WARM=900 N=60 PROF="$PWD/ev" timeout 900 node r96/qa/r1700/bench.mjs 2>&1 | cut -c1-300
+          for f in ev/*.cpuprofile; do node r96/qa/r3100/profsum.mjs "$f" 180 0.6; done
+      - name: Keep evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: r3100-${{ strategy.job-index }}
+          path: ev
+          if-no-files-found: warn
