@@ -10,7 +10,7 @@
 //    자산: R1395 새 2D 원화 → TRELLIS.2(허깅페이스) 메시 → Dots 리깅·5동작(idle·walk·attack·hit·death) v2 → 텍스처 1024 webp·meshopt.
 //    늘어남 검사 drag ≤0.37%, Root 돌기 0°. 공격 실루엣 폭 대기 대비 1.40·1.29배.
 //  · 구조는 R1410 그대로(2D 몸 그림 명령을 빼고 3D, 크기 = 2D 보이는 키, R1055 수묵·R451 국소광 제외, 공격 방향).
-//  · 켜고 끄기: R1396 설정 키 하나(storyworld.r1396.mob3d, 기본 꺼짐 = 2D). 켜면 R1396 EXTRA 의 r1410 두 종류만 3D. 따로 설정 줄은 없다.
+//  · 켜고 끄기: R1396 설정 키 하나(storyworld.r1396.mob3d, R2920부터 기본 켜짐 = 3D). 켜면 R1396 EXTRA 의 r1410 두 종류만 3D. 따로 설정 줄은 없다.
 //    자동 검사(navigator.webdriver)·키 미설정 legacy 에서는 꺼짐(기존 CI 장면 불변).
 //  · 미검증: GPU 실기기·모바일 프레임, 게임 카메라 거리 손맛, 보스 고유 스킬 연출과의 겹침(헤드리스 소프트웨어 렌더만).
 (()=>{'use strict';
@@ -329,6 +329,10 @@ const NEW3D={
  instinctCrystal:{glb:'assets/r2197/c105-e3-instinct-extraction-crystal.glb',name:'본능 추출 결정',size:/17-instinct-extraction-crystal/,eye:12,turn:28,px:200,rim:true},// R2197 cult05
  synapseSlime:{glb:'assets/r2194/c102-e3-overheated-synapse-slime.glb',name:'과열 시냅스 점액체',size:/overheated-synapse-slime/,eye:12,turn:28,px:200,rim:true},// R2194 cult02
  cultureSlime:{glb:'assets/r2195/c105-e1-id-culture-slime.glb',name:'ID 배양 점액체',size:/id-culture-slime/,eye:12,turn:28,px:200,rim:true},// R2195 cult05
+ herbWifeNew:{glb:'assets/mob3d/r2055-last302-herb-wife.glb',name:'잠식된 약방 아낙',size:/villagers\/herbwife-/,eye:12,turn:40,px:268,rim:true,mirror:true},// R2055 last302
+ fisherNew:{glb:'assets/mob3d/r2056-last302-fisher.glb',name:'잠식된 어부',size:/villagers\/fisher-/,eye:12,turn:40,px:268,rim:true,mirror:true},// R2056 last302
+ sobokNew:{glb:'assets/mob3d/r2057-last302-white-maiden.glb',name:'잠식된 소복 처녀',size:/villagers\/sobok-/,eye:12,turn:40,px:268,rim:true,mirror:true,line:0x5f606c},// R2057 last302
+ insomniaFog:{glb:'assets/mob3d/r2058-last303-insomnia-fog-remnant.glb',name:'불면귀의 안개 잔영',size:/10-insomnia-fog-remnant/,eye:12,turn:40,px:210,rim:true,mirror:true},// R2058 last303
 };// NEW3D 끝
 for(const [id,v] of Object.entries(NEW3D))TABLE[id]=[v.glb,/(?!)/,v.name,false];
 // R1450l(12-17): 보스 3D 품질 1·2단계 — 몸 구조별 동작 라이브러리(걸음 성격·고유 공격·예비동작·정점 멈춤·무기 1.3~1.5배) 5종.
@@ -387,7 +391,8 @@ function cardView(yaw,prev){const D=Math.PI/180;let d=Number.isFinite(yaw)?(yaw-
  return {v,m,off:v==='F'?lim(d*.4):v==='B'?lim((d-Math.sign(d)*180)*.2):lim(m*(a-75)*.2)};}
 // 그 시각에 보일 그림: [[때, 이름]…] 에서 지난 것 가운데 마지막. 없으면 선 그림 '0'
 const cardArt=(list,t)=>{let k='0';if(Array.isArray(list))for(const [t0,a] of list)if(t>=t0)k=a;return k;},CARD_POSE={idle:'Idle',walk:'Walk',attack:'Attack',hit:'Hit',death:'Death'};
-const shells=id=>isCard(id)?[]:Object.hasOwn(RIM,id)?[...INK,RIM[id]]:INK.slice();
+// line: 먹선 색을 바꾼 몹. 흰 옷에서는 한 점보다 가는 검은 선이 점선으로 끊겨 보여 옷 그늘 빛으로 옅게(R2057)
+const inkOf=id=>NEW3D[id]?.line?[{...INK[0],color:NEW3D[id].line}]:INK,shells=id=>isCard(id)?[]:Object.hasOwn(RIM,id)?[...inkOf(id),RIM[id]]:inkOf(id).slice();
 const GHOST_PREFIX=['r350:ghost:','r448:ghost:','r448:over:'];
 // 몹이 가진 그림 중 몸이 아닌 것(이펙트·표식) — 빼지 않는다.
 const NOT_BODY=/(^|[\/_.-])(fx|vfx|pixelfx|effects?|sigil|telegraph|smoke|spark|blood|proj|projectile|bullet|beam|aura|halo|shadow|icon|bar)([\/_.-]|$)/i;
