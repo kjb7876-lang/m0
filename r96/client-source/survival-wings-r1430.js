@@ -149,10 +149,11 @@ function mpUnpack(st){if(!st||typeof st!=='object'||st.v!==1||!Array.isArray(st.
 // ── 실행 ──
 const SV=()=>G(()=>window.__STORYWORLD_SURVIVAL_R600__,null),B=()=>G(()=>SV().wings,null),RP=()=>G(()=>SV().pure,null),HD=()=>G(()=>window.__STORYWORLD_HERO_DEFENSE_R720__,null);
 const now=()=>G(()=>time,0);
+const SG=()=>G(()=>{const g=window.__STORYWORLD_SURVIVAL_SURGE_R2990__;return g.on()?g:null;},null);/* R2990(사용자 12-26 "단순4방향웨이브로만하지말고"·"몹수고정안해도됨"): 물결마다 다른 모양·박자·마릿수. 끄거나 없으면 아래 예전 물결(지역 666) 그대로 */
 const diffCap=S=>G(()=>RP().diffOf(S.diff).cap,1);
 let X=null;
 function ensureRun(){const b=B(),S=b&&b.S();if(!S||!b.on())return null;
- if(!X||X.S!==S||X.guest){X={S,w:waveNew(waveSize(1,diffCap(S),b.low())),nests:nestsNew().map(n=>({...n,e:null,x:0,y:0})),hunts:[],portal:null,room:null,idx:0,sIdx:0,wIdx:0,wonKey:-1,wonS:-1,wonW:-1,keep:{},duel:null,sim:null,simP:null,simAcc:0,back:null,busy:false,retryAt:0,regionAt:NaN,spawnAt:0,side:0,mobDmg:8,wasOpen:false,upkeepAt:0,uiAt:0,suspended:false,midFor:0};stats.runs++;uiHide();}
+ if(!X||X.S!==S||X.guest){X={S,w:waveNew(waveSize(1,diffCap(S),b.low())),nests:nestsNew().map(n=>({...n,e:null,x:0,y:0})),hunts:[],portal:null,room:null,idx:0,sIdx:0,wIdx:0,wonKey:-1,wonS:-1,wonW:-1,keep:{},duel:null,sim:null,simP:null,simAcc:0,back:null,busy:false,retryAt:0,regionAt:NaN,spawnAt:0,side:0,mobDmg:8,wasOpen:false,upkeepAt:0,uiAt:0,suspended:false,midFor:0};X.w.left=SG()?.size(1)||X.w.left;stats.runs++;uiHide();}
  return X;}
 const arena=()=>G(()=>room.survivalR600.arena,null),centre=()=>G(()=>room.survivalR600.centre,null),rosterNow=()=>G(()=>room.survivalR600.roster,null);
 const free=q=>!G(()=>blocked(q.x,q.y,.45,room),false);
@@ -228,29 +229,37 @@ const keepKey=D=>D.side&&D.side!=='E'?D.side+D.idx:D.idx;/* 동은 예전처럼 
 const waveAlive=()=>{let n=0;for(const e of room.enemies)if(e.r1430Wave&&e.hp>0&&!e.deadRecorded&&e.spawnState!=='dead')n++;return n;};
 const waveSpots=()=>{const out=[];for(const e of room.enemies)if(e.r1430Wave&&e.hp>0&&!e.deadRecorded&&e.spawnState!=='dead'&&Number.isFinite(e.x)&&Number.isFinite(e.y))out.push({x:e.x,y:e.y});return out;};/* R1499: 탑에 들어갈 때 물결 몹 자리 */
 function simParams(){const b=B(),S=X.S,atk=b.baseAtk(),cs=b.coreStats(),P=RP(),lowFx=b.low(),dc=diffCap(S);
- return {dps:atk*fin(G(()=>HD().dpsMul(),0),0)+atk*1.1*cs.dmg*cs.shots/Math.max(.2,cs.rate),mobHp:P.mobHp(S.i,S.loop,S.diff,atk,false),mobDmg:X.mobDmg,coreMax:cs.max,regen:cs.regen,heal:cs.heal,cap:waveCap(b.cap(),lowFx),size:k=>waveSize(k,dc,lowFx)};}
+ return {dps:atk*fin(G(()=>HD().dpsMul(),0),0)+atk*1.1*cs.dmg*cs.shots/Math.max(.2,cs.rate),mobHp:P.mobHp(S.i,S.loop,S.diff,atk,false),mobDmg:X.mobDmg,coreMax:cs.max,regen:cs.regen,heal:cs.heal,cap:waveCap(b.cap(),lowFx),size:k=>SG()?.size(k)||waveSize(k,dc,lowFx)};}
 
+// 지역 끝 물결의 정예(중간보스, 사몽 장은 그 장의 보스). 돌려주는 값 = 그 몹(R2990 이 보물함을 맡긴다)
+function midIn(x,b,S,sides,A){x.midFor=0;let made=null;const R=rosterNow(),sd=sides[x.side%sides.length],nest=x.nests.find(q=>q.side===sd),q=near(nest,1.5,A);
+    const ext=G(()=>b.ext(),null);/* 사몽 장(R1006)은 그 장의 보스가 본진으로 온다(스토리 큰 보스는 동쪽 문에서 만난다) */
+    if(ext&&R&&R.boss){const e=b.boss(R.boss,q,true);if(e){made=e;e.r600Core=true;e.r1430Wave=true;S.bossUp=true;try{if(ext.post&&ext.post.length)b.narrate(ext.post);}catch(err){fail(err);}say('사몽의 주인 · '+e.name,3.4);snd('boss');}}
+    else if(R&&R.mid){const e=b.boss(R.mid,q,false);if(e){made=e;e.r600Core=true;e.r1430Wave=true;say('정예 물결 · '+e.name,3);snd('boss');}}
+    else for(let k=0;k<3;k++)waveMob(near(nest,1.5,A),true);
+   return made;}
+// R2990: 모양 물결의 우두머리(보물함을 진 정예). 정예 체력의 3배, 걸음은 무리와 같다
+function leaderMob(at){const x=X,b=B(),R=rosterNow();if(!R||!R.normal.length)return null;const e=b.spawn(R.normal[(x.S.serial||0)%R.normal.length],at,{major:true,mid:true});if(!e)return null;b.swarm(e,true);e.r600Core=true;e.r1430Wave=true;e.midboss=true;e.boss=false;e.maxHp=e.hp=Math.max(1,Math.round(e.maxHp*3));e.name='보물을 진 '+String(e.name||'').replace(/ · 짙은 형상$/,'');return e;}
 // 한 프레임(R600 step 이 부른다). 참 = 이 프레임은 여기서 돌렸다.
 function step(dt){const x=ensureRun();if(!x)return false;const b=B(),S=x.S,t=now();if(x.busy||x.suspended)return true;
  if(G(()=>room.survivalR600.duelR1430===true,false))return duelStep(dt,t);
  if(x.room!==room)entered('base',room);
  b.tokens();b.coreTick(dt);if(S.over)return true;
- if(Number.isFinite(x.regionAt)){b.gemTick(dt,true);if(t>=x.regionAt&&!b.gemCount()&&!b.busy()&&!G(()=>modal,false)){x.regionAt=NaN;x.busy=true;stats.regions++;Promise.resolve(b.next()).catch(fail).finally(()=>{x.busy=false;});}ui(t);return true;}
- b.gemTick(dt,false);
+ if(Number.isFinite(x.regionAt)){SG()?.step(x,dt,t);b.gemTick(dt,true);if(t>=x.regionAt&&!b.gemCount()&&!b.busy()&&!G(()=>modal,false)){x.regionAt=NaN;x.busy=true;stats.regions++;Promise.resolve(b.next()).catch(fail).finally(()=>{x.busy=false;});}ui(t);return true;}
+ b.gemTick(dt,!!SG()?.vacuum());/* R2990: 정화 폭주 동안 조각이 모두 끌려온다 */
  for(const n of x.nests){const e=n.e;if(e&&b.living(e))nestWander(e,t);}/* R1507: 둥지 둘레 배회(예전: 자리에 못 박음) */
  if(t>=x.upkeepAt||t<x.upkeepAt-1){x.upkeepAt=t+.5;upkeep(t);}
- const alive=waveAlive(),A=arena();
+ const alive=waveAlive(),A=arena(),surge=SG();
  if(x.w.phase==='spawn'&&x.w.left>0&&(t>=x.spawnAt||t<x.spawnAt-1)){x.spawnAt=t+.35;const sides=activeSides(x.nests,x.w.done);
   if(!sides.length)x.w.left=0;/* 둥지를 넷 다 부쉈으면 이 물결은 오지 않는다 */
+  else if(surge){const cap=waveCap(b.cap(),b.low());if(x.midFor===x.w.n&&cap>alive){const e=midIn(x,b,S,sides,A);if(e)e.r2990Chest=true;}
+   SG()?.spawn(x,t,{alive:waveAlive(),cap,low:b.low(),sides,A,c:centre(),mob:waveMob,leader:leaderMob,nest:q=>{let best=null,bd=1e9;for(const k of x.nests)if(sides.includes(k.side)){const d=Math.hypot(k.x-q.x,k.y-q.y);if(d<bd){bd=d;best=k;}}return near(best||q,1.5,A);}});x.side++;}
   else{const cap=waveCap(b.cap(),b.low()),n=Math.min(b.low()?4:6,x.w.left,cap-alive);
-   if(x.midFor===x.w.n&&n>0){x.midFor=0;const R=rosterNow(),sd=sides[x.side%sides.length],nest=x.nests.find(q=>q.side===sd),q=near(nest,1.5,A);
-    const ext=G(()=>b.ext(),null);/* 사몽 장(R1006)은 그 장의 보스가 본진으로 온다(스토리 큰 보스는 동쪽 문에서 만난다) */
-    if(ext&&R&&R.boss){const e=b.boss(R.boss,q,true);if(e){e.r600Core=true;e.r1430Wave=true;S.bossUp=true;try{if(ext.post&&ext.post.length)b.narrate(ext.post);}catch(err){fail(err);}say('사몽의 주인 · '+e.name,3.4);snd('boss');}}
-    else if(R&&R.mid){const e=b.boss(R.mid,q,false);if(e){e.r600Core=true;e.r1430Wave=true;say('정예 물결 · '+e.name,3);snd('boss');}}
-    else for(let k=0;k<3;k++)waveMob(near(nest,1.5,A),true);}
+   if(x.midFor===x.w.n&&n>0)midIn(x,b,S,sides,A);
    for(let k=0;k<n;k++){const sd=sides[(x.side++)%sides.length],nest=x.nests.find(q=>q.side===sd);if(waveMob(near(nest,1.5,A),(S.serial%13)===12))x.w.left--;else break;}}}
+ surge?.step(x,dt,t);
  const r=waveStep(x.w,dt,waveAlive());x.w=r.w;
- if(r.ev==='start'){x.w.left=waveSize(x.w.n,diffCap(S),b.low());x.midFor=waveKind(x.w.n)==='mid'?x.w.n:0;S.phase='pre';say('물결 '+x.w.n+(x.midFor?' · 정예 물결':''),2);}
+ if(r.ev==='start'){x.w.left=waveSize(x.w.n,diffCap(S),b.low());if(surge)x.w.left=surge.size(x.w.n);x.midFor=waveKind(x.w.n)==='mid'?x.w.n:0;S.phase='pre';if(!surge)say('물결 '+x.w.n+(x.midFor?' · 정예 물결':''),2);}
  else if(r.ev==='done'){stats.waves++;if(r.region&&waveAlive()>0)stats.forced++;/* R1508e: R1507 부터 1~6물결은 적이 남은 채 다음 물결로 이어지는 게 정상 — '90초 넘게 못 잡아 넘긴' 건 정리 단계(7번째) 시간 초과뿐 *//* 남은 적이 90초 넘게 안 죽어 넘긴 물결 */if(r.region&&G(()=>b.handoff(),false)===true){uiHide();say('마지막 대면',3);return true;/* R1006·R1010: 미카엘라 장은 7물결 뒤 결전·엔딩이 이어 간다 — 본진 물결은 여기서 멈춘다 */}
   if(r.region){x.regionAt=t+C.WIN_WAIT;S.phase='clear';S.bossUp=false;/* 배치 영웅 정화 보너스(R720)는 이 단계 표시를 본다 */try{b.prefetch();}catch(e){fail(e);}say('물결 '+x.w.done+' 정화 완료 · 다음 장으로 넘어갑니다',2.6);snd('clear');}}
  // 포탈
@@ -353,7 +362,7 @@ function labelScope(p,fn){const c=G(()=>ctx,null);if(c&&typeof c.scope==='functi
 const titleNow=()=>{const S=X&&X.S;if(!S)return '';const sid=S.ids[S.i];return String(G(()=>window.__STORYWORLD_SURVIVAL_SAMONG_R1006__.stage(sid).title,null)||G(()=>regionById[sid].title,'')||'');};
 function hudText(){const x=X;if(!x)return '';if(x.duel){const sd=x.duel.side||'E';return '일기토 · '+x.duel.name+' · '+PORTAL_LOOK[sd].side.slice(0,1)+' 구역 '+(x.duel.idx+1)+' / '+(LISTS[sd]||EAST).length;}
  const w=x.w,up=x.nests.filter(n=>nestUp(n,w.done)).length,ph=Number.isFinite(x.regionAt)?'정화 완료':w.phase==='spawn'?'몰려오는 적':w.phase==='fight'?'남은 적 정리':'숨 고르기 '+Math.max(0,Math.ceil(w.rest))+'초';
- return '본진 방어 · '+titleNow()+' · 물결 '+w.n+' · '+ph+' · 둥지 '+up+'/4'+((()=>{const op=sidesNow(x).filter(k=>k.open);return op.length?' · '+(op.length>1?op.map(k=>(PORTAL_LOOK[k.side]||PORTAL_LOOK.E).side.slice(0,1)).join('·')+' 문 열림(~'+op[0].closesAt+')':(PORTAL_LOOK[op[0].side]||PORTAL_LOOK.E).side+' 문 열림(물결 '+op[0].closesAt+'까지)'):'';})());}/* R1508b: 열린 쪽을 모두 */
+ return '본진 방어 · '+titleNow()+' · 물결 '+w.n+(SG()?' '+SG().label(w.n):'')+' · '+ph+' · 둥지 '+up+'/4'+((()=>{const op=sidesNow(x).filter(k=>k.open);return op.length?' · '+(op.length>1?op.map(k=>(PORTAL_LOOK[k.side]||PORTAL_LOOK.E).side.slice(0,1)).join('·')+' 문 열림(~'+op[0].closesAt+')':(PORTAL_LOOK[op[0].side]||PORTAL_LOOK.E).side+' 문 열림(물결 '+op[0].closesAt+'까지)'):'';})());}/* R1508b: 열린 쪽을 모두 */
 function resultHtml(){const x=X;if(!x)return '';return '<p class="small">본진 방어전 · 물결 '+x.w.n+'까지 · 동 구역 보스 '+x.idx+' / '+EAST.length+' 처치'+(x.sIdx||x.wIdx?' · 남 '+x.sIdx+' / '+SOUTH.length+' · 서 '+x.wIdx+' / '+WEST.length:'')+'</p>';}
 const CSS=/* 심사 1차: 화면 가운데(보스 몸 위)를 가리던 막대 → 보스 체력 띠 바로 아래 왼쪽에 작게. 자리는 ui() 가 header·#bossbar 아래로 맞춘다 */'#r1430Base{position:fixed;left:calc(8px + env(safe-area-inset-left,0px));top:calc(72px + env(safe-area-inset-top,0px));z-index:8981;display:none;flex-direction:column;align-items:stretch;gap:2px;padding:3px 7px 4px;max-width:min(240px,calc(30vw - 10px));overflow:hidden;border-radius:8px;background:rgba(10,7,9,.62);box-shadow:0 0 0 1px rgba(143,212,200,.3) inset;font:11px "Malgun Gothic",sans-serif;color:#e8e1d2;text-shadow:0 1px 2px #000;pointer-events:none}'+
  '#r1430Base.on{display:flex}#r1430Base .t{font-size:10.5px;line-height:1.2;white-space:normal;word-break:keep-all}#r1430Base .r{display:flex;align-items:center;gap:6px}#r1430Base .k{font-size:10px;color:#c9b88c;flex:0 0 auto}#r1430Base .bar{flex:1 1 40px;min-width:30px;height:6px;border-radius:4px;background:rgba(0,0,0,.6);overflow:hidden}#r1430Base .bar i{display:block;height:100%;background:linear-gradient(90deg,#3fa59a,#a8f0e4)}#r1430Base.warn .bar i{background:linear-gradient(90deg,#c2452f,#ff9a7a)}#r1430Base.warn{box-shadow:0 0 0 1px rgba(255,122,90,.7) inset}'+

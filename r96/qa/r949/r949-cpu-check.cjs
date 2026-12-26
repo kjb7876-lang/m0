@@ -132,14 +132,14 @@ if(exists){
 
  // ---- ① 평행세계 소집 ----
  g=env();A(g).qaForce('heroes');{const a=mob('a',12,10),weak=mob('weak',11,11,{hp:3,maxHp:3});g.room.enemies.push(a,weak);const P0=g.player;g.target='keep';g.command='cmd';g.route=[{x:1,y:1}];const rt=g.route;heroHit(g,'a');
-  let I=A(g).inspect();ok('three other heroes summoned, distinct, never seoha',I.active.kind==='heroes'&&I.summons.length===3&&new Set(I.summons.map(s=>s.hero)).size===3&&!I.summons.some(s=>s.hero==='seoha'));
+  let I=A(g).inspect();ok('one other hero summoned (R2740: 예전 셋), never seoha',I.active.kind==='heroes'&&I.summons.length===1&&!I.summons.some(s=>s.hero==='seoha'));
   ok('has(id) reports summoned heroes',I.summons.every(s=>A(g).has(s.hero))&&!A(g).has('seoha'));
-  ok('summons are props, not enemies',g.room.props.filter(p=>p.r949Prop).length===3&&g.room.enemies.length===2);
+  ok('summons are props, not enemies',g.room.props.filter(p=>p.r949Prop).length===1&&g.room.enemies.length===2);
   step(g,40,.05);I=A(g).inspect();
   ok('player object restored after every tick',vm.runInContext('player',g)===P0&&P0.hero==='seoha');
   ok('engine target/command/route of the controlled hero untouched',g.target==='keep'&&g.command==='cmd'&&g.route===rt&&rt.length===1);
-  const sb=g.basics.filter(b=>b.ally);ok('summons used the engine basic attack as their own hero',sb.length>=6&&sb.every(b=>b.hero!=='seoha')&&new Set(sb.map(b=>b.hero)).size===3);
-  const sh=g.hits.filter(h=>h.ally);ok('summon damage = 0.25× of AP from Seoha stats (=2.5)',sh.length>=6&&sh.every(h=>near(h.v,2.5)));
+  const sb=g.basics.filter(b=>b.ally);ok('summons used the engine basic attack as their own hero',sb.length>=2&&sb.every(b=>b.hero!=='seoha')&&new Set(sb.map(b=>b.hero)).size===1);
+  const sh=g.hits.filter(h=>h.ally);ok('summon damage = 0.25× of AP from Seoha stats (=2.5)',sh.length>=2&&sh.every(h=>near(h.v,2.5)));
   ok('summon hits never roll the passive',I.stats.rolls===1);
   ok('kill XP earned by a summon goes to the controlled hero',P0.xp>=12&&weak.deadRecorded===true);
   ok('summon delayed jobs ran as that summon',g.log.some(l=>l.delayed&&l.delayed!=='seoha'&&l.as===l.delayed));

@@ -1,0 +1,6 @@
+PASS 준비: 배치한 영웅이 모두 서 있음 4
+PASS 준비: 배치한 환도·EGO 가 수묵 분신을 부름 {"ink":280,"frames":150,"came":9091}
+PASS 준비: 화면 목록에 배치 몸이 실제로 들어옴 9091
+FAIL hwando·ego·slayer·gunner 이 기술을 쓰는 동안 2D 영웅 몸·분신·잔상이 안 남음(150장면) [["assets/r1063/r439/hwando/attack-e.webp | hero | 수묵 분신",{"n":242,"at":[46.4,57.3],"a":0.38}],["assets/r1176/ego2d/idle-right.webp | hero | 수묵 분신",{"n":161,"at":[38.4,57.4],"a":1}],["assets/r1139/ego/slash-right.webp | hero | 수묵 분신",{"n":71,"at":[38.4,57.4],"a":1}],["assets/r1176/ego2d/cast-right.webp | hero | 수묵 분신",{"n":47,"at":[34.8,57.3],"a":0.28}],["assets/r1257/r1063/r283/hwando/r271/walk-n.webp | hero | 수묵 분신",{"n":38,"at":[44.7,56.6],"a":0.65}],["assets/r1139/ego/trail-horizontal.webp | hero | 수묵 분신",{"n":27,"at":[38.4,57.4],"a":0.95}],["r953:friend | effect | 몸",{"n":9,"at":[null,null],"a":0.33}]]
+PASS 게임 오류 없음 
+{"ids":["hwando","ego","slayer","gunner"],"total":5,"failed":1,"method":"헤드리스 크로뮴, 화면 목록만 읽음(화소·GPU 검증 아님)"}

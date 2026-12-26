@@ -1,0 +1,14 @@
+FAIL 새 파일 hero-echo-3d-r2862 가 게임에 있음
+PASS 준비: 분신 일곱이 2D 그림으로 그려짐
+PASS 회귀: 분신 적중 수는 3D 와 상관없음
+PASS 시간이 지나면 분신이 없음
+PASS slayer 준비: 분신이 2D 로 그려짐
+PASS slayer 분신은 제 시간에 사라짐
+PASS neon 준비: 분신이 2D 로 그려짐
+PASS neon 분신은 제 시간에 사라짐
+PASS lauren 준비: 분신이 2D 로 그려짐
+PASS lauren 분신은 제 시간에 사라짐
+PASS 준비: 서하 공격 그림
+FAIL 조종 영웅 3D 가 준비된 장면에서만 불림(R1302 가 부름)
+FAIL 스크립트 차례
+{"total":13,"failed":3,"method":"node vm + 실제 게임 코드, 픽셀·GPU·실제 플레이 아님"}
