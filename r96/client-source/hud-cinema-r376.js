@@ -66,10 +66,12 @@ const r108=id=>{try{return urlFor(window.__STORYWORLD_HEROES_R108__?.portraitPat
 const bad=new Set();
 function frame(img){let f=img.parentElement;if(f?.id==='r376Pf')return f;f=document.createElement('span');f.id='r376Pf';img.parentNode.insertBefore(f,img);f.appendChild(img);const g=document.createElement('i');g.className='glow';f.appendChild(g);
  img.addEventListener('error',()=>{try{const id=G(()=>player?.hero,null);if(id&&img.src.includes('/r108/heroes/')){bad.add(id);stats.portraitErrors++;const u=heroArtUrl(id);if(u)img.src=u;}}catch(err){fail(err);}});return f;}
-function portrait(){try{if(!prefs.portrait)return;const img=document.getElementById('portrait'),id=G(()=>player?.hero,null);if(!img||!id||bad.has(id))return;css();const f=frame(img);
- let col='#d2b77e';try{col=HEROES?.[id]?.color||col;}catch(_){}if(f.style.getPropertyValue('--hc')!==col)f.style.setProperty('--hc',col);
+// R2980: EGO·페르소나는 player.hero 가 환도·라우렌이라 그 초상·테 색이 잠깐씩 비쳤다 → 형상이면 제 초상·제 색
+const formOf=id=>{const w=G(()=>window.__STORYWORLD_HERO_GATE_R1770__.who(),id);return w==='persona'?G(()=>window.__STORYWORLD_PERSONA_HERO_R1113__.profile,null):/^ego/.test(w||'')?G(()=>window.__STORYWORLD_EGO_SOVEREIGN_R1046__.data.profile,null):null;};
+function portrait(){try{if(!prefs.portrait)return;const img=document.getElementById('portrait'),id=G(()=>player?.hero,null);const form=formOf(id);if(!img||!id||(!form&&bad.has(id)))return;css();const f=frame(img);
+ let col='#d2b77e';try{col=form?.color||HEROES?.[id]?.color||col;}catch(_){}if(f.style.getPropertyValue('--hc')!==col)f.style.setProperty('--hc',col);
  // 엔진이 기본 그림(서 있는 앞모습)을 넣었을 때만 바꾼다 — EGO 컷인 등 다른 그림은 그대로.
- const src=img.getAttribute('src')||'',base=heroArtUrl(id);if(base&&(src===base||img.src===new URL(base,location.href).href)){img.src=r108(id);stats.portraits++;}}catch(e){fail(e);}}
+ const src=img.getAttribute('src')||'',base=heroArtUrl(id);if(base&&(src===base||img.src===new URL(base,location.href).href)){img.src=form?.portrait?urlFor(form.portrait):r108(id);stats.portraits++;}}catch(e){fail(e);}}
 try{if(typeof refreshIcons==='function'){const base=refreshIcons;refreshIcons=function(...a){const r=base.apply(this,a);portrait();return r;};}}catch(e){fail(e);}
 setInterval(()=>{sync();portrait();},250);
 // 처음 실릴 때 영화 모드가 꺼져 있는데 기억해 둔 nav 되돌리기가 남았으면(영화 모드 중 창을 닫은 경우) 되돌린다.

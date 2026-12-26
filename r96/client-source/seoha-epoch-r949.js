@@ -2,9 +2,9 @@
  *  2. 아르벨리아 7초간 소환 아르벨로아 보스몹그대로 대려와서 스킬사용하면됨 소환몹임 3. 7초간 서하에게 잔상이 생겨나며 곧곧에 시계들과 톱니바퀴가 돌아가고 적에게 시간폭발이 일어남").
  * 키는 늘리지 않는다. 서하 본인의 타격이 적에게 들어갈 때 0.35초에 한 번 굴려 5%(사몽 발현 중 배율, 최대 20%)로 발동하고, 한 번 발동하면 7초 이어진다. 발동한 순간부터 14초는 다시 굴리지 않는다.
  *  ③ 시간 붕괴(50%): 7초 동안 서하 뒤로 잔상이 남고, 둘레 곳곳에 시계와 톱니바퀴가 돌며, 0.48초마다(14번) 7.5칸 안 적 최대 3곳에 시계가 감겼다가 시간 폭발(1.3칸, 공격력 0.45배, 한 박자에 같은 적은 한 번).
- *  ① 평행세계 소집(30%): 다른 영웅 셋이 7초 동안 서하 곁에 나타난다. 영웅마다 조종 영웅과 같은 모양의 '몸'을 두고 그 몸을 엔진의 player 자리에 잠깐 끼운 채
+ *  ① 평행세계 소집(30%): 다른 영웅 하나가(R2740, 예전에는 셋~일곱) 7초 동안 서하 곁에 나타난다. 영웅마다 조종 영웅과 같은 모양의 '몸'을 두고 그 몸을 엔진의 player 자리에 잠깐 끼운 채
  *     엔진 기본 공격·고유기(Q)·본편 W·E·R 과 영웅 그리기를 그대로 부른다(R720 배치 영웅과 같은 길, 몸에 r720Ally 표식 → 영웅별 그리기 상태가 몸마다 따로).
- *     레벨·패시브·스킬 단계는 서하 것을 함께 쓰고(서하 스탯 비례), 그 몸으로 계산한 공격력은 0.25배. 기본 공격 간격 1.3배, 스킬은 1.6초에 한 번. 적은 소환 영웅을 노리지 않는다.
+ *     레벨·패시브·스킬 단계는 서하 것을 함께 쓰고(서하 스탯 비례), 그 몸으로 계산한 공격력은 0.25배에 '예전에 함께 왔을 인원'의 몫을 곱한 값(R2865). 기본 공격 간격 1.3배, 스킬은 1.6초에 한 번. 적은 소환 영웅을 노리지 않는다.
  *  ② 수문장 아르벨리아(20%): 카이로 02 의 보스 '아르벨리아, 유예의 수문장'(kair-great-03)을 그 그림 그대로 아군 소환수로 7초 부른다. 보스전의 패턴 넷을 차례로 한 번씩 쓴다:
  *     단일 초침 예고(7.2칸 직선, 2.2배) → 되감긴 시간로(자기 둘레 2.45~6.15칸 고리, 0.9배 두 번) → 시간조형 염동역행(적 자리 2칸 원, 0.6배 네 번) → 유예의 열린 시간방(서하 둘레 2.4칸 밖 9칸까지 1.0배 + 0.7초 지연).
  *     그 지역에 진짜 아르벨리아가 살아 있으면(카이로 02 보스전) 부르지 않고 시간 붕괴로 바꾼다.
@@ -22,13 +22,16 @@ const G971=(h,a)=>{try{const g=window.__STORYWORLD_PASSIVE_GROWTH_R971__,v=g&&g.
 const M1207=h=>{try{const v=window.__STORYWORLD_PASSIVE_GROWTH_R971__?.damage?.(h);return Number.isFinite(v)&&v>0?Math.min(1,v):1;}catch(_){return 1;}};/* R1207 확률 상향만큼 고정 피해 배율(체력 비례 피해에는 안 씀) */
 const U1025=(h,a,k)=>{try{const u=window.__STORYWORLD_PASSIVE_UNLOCK_R1025__,v=u&&u.mask(h,a,k);return Array.isArray(v)&&v.length===a.length&&v.every(x=>Number.isFinite(x)&&x>=0)?v:a;}catch(_){return a;}},S1025=h=>{try{const v=window.__STORYWORLD_PASSIVE_UNLOCK_R1025__?.share(h);return Number.isFinite(v)?Math.max(0,Math.min(1,v)):1;}catch(_){return 1;}},W1025=(h,w)=>{try{const v=window.__STORYWORLD_PASSIVE_UNLOCK_R1025__?.weights(h,w);return v||w;}catch(_){return w;}},A1025=(h,k)=>{try{const u=window.__STORYWORLD_PASSIVE_UNLOCK_R1025__;return u?u.unlocked(h,k)!==false:true;}catch(_){return true;}},O1025=id=>{try{const u=window.__STORYWORLD_PASSIVE_UNLOCK_R1025__;return u?u.summonOpen(id)!==false:true;}catch(_){return true;}};/* R1025 특수 패시브 레벨별 해금·소환 영웅 서사 확인(파일 없으면 원래 값) */
 const C1033=(h,k,o,x)=>{try{window.__STORYWORLD_PASSIVE_CUTIN_R1033__?.fire(h,k,o,x);}catch(_){}};/* R1033 세 번째 특수 패시브 컷인(1·2단·몸·끔은 그쪽에서 거름) */
-const L1025=real=>{try{const u=window.__STORYWORLD_PASSIVE_UNLOCK_R1025__;return u&&typeof u.summonList==='function'?u.summonList('seoha',['seoha',real&&real.hero]):null;}catch(_){return null;}};/* R1025: 소환 영웅 = 서사 순, 레벨마다 하나씩 최대 7명 */
+const L1025=real=>{try{const u=window.__STORYWORLD_PASSIVE_UNLOCK_R1025__;return u&&typeof u.summonList==='function'?u.summonList('seoha',['seoha',real&&real.hero]):null;}catch(_){return null;}};/* R1025: 부를 수 있는 영웅. R2740 부터 한 번에 한 명 */
 const K1157=(o,x,k)=>{try{const E=window.__STORYWORLD_EGO_SUMMON_R1157__;if(E&&o&&o.r1157Summon)E.chain(o,x,k);}catch(_){}};/* R1157: EGO 가 부른 영웅이 또 소환하면 둘 다 7초 연장·같이 끝 */
 const WEIGHTS=[['collapse',.5],['heroes',.3],['arbelia',.2]];
 // ③ 시간 붕괴
 const COL_PULSES=14,COL_PULSE0=.15,COL_GAP=.48,COL_WIND=.35,COL_R=7.5,COL_SPOTS=3,COL_BOOM_R=1.3,COL_K=.45,COL_STUN=.25,COL_BOOM_T=.45,GH_GAP=.14,GH_LIFE=.45,GH_MAX=6,SPOT_GAP=.4,SPOT_LIFE=2.4,SPOT_MAX=7;
 // ① 평행세계 소집
-const HERO_N=3,HERO_K=.25,HERO_PACE=1.3,HERO_BEAT=1.6,HERO_OFF=1.5,HERO_LEASH=3.2,HERO_FOLLOW=7,HERO_SPEED=3.6;
+// R2865: 예전에는 레벨마다 늘어 일곱 명까지 저마다 0.25배로 싸웠다. 한 명으로 줄이면서 소집 피해가 72% 줄어, 그 한 명이 함께 왔을 인원의 몫을 진다.
+// 잰 값(8초): 일곱 명 합계 약 6,840. 한 명은 예전 세기로 영웅마다 1,070~1,800(뽑히는 비중으로 평균 약 1,460) → 일곱 명 몫은 4.7배(같은 적을 두고 겹쳐 일곱 배가 아니었다). 한 명 늘 때마다 +.62
+const CROWD_K=.62,crowdK=real=>{let n=1;try{const v=window.__STORYWORLD_PASSIVE_UNLOCK_R1025__?.summonCrowd?.(HERO,[HERO,real&&real.hero]);if(fin(v))n=Math.max(1,Math.min(7,v));}catch(_){}return 1+(n-1)*CROWD_K;};
+const HERO_N=1,HERO_K=.25,HERO_PACE=1.3,HERO_BEAT=1.6,HERO_OFF=1.5,HERO_LEASH=3.2,HERO_FOLLOW=7,HERO_SPEED=3.6;
 // ② 수문장 아르벨리아
 const ARB_ID='kair-great-03',ARB_NAME='아르벨리아',ARB_SIZE=2.05,ARB_OFF=1.6,ARB_FOLLOW=3.2,ARB_SPEED=3.4,ARB_AT=[.6,2.2,3.8,5.4],ARB_WIND=.45,ARB_AIM_R=9,
  ARB_LINE={len:7.2,w:.86,k:2.2},ARB_DONUT={r0:2.45,r1:6.15,k:.9,reps:2,gap:.58},ARB_CIRCLE={r:2,k:.6,reps:4,gap:.29},ARB_ROOM={safe:2.4,r:9,k:1.0,delay:.7};
@@ -114,13 +117,16 @@ function freeSpot(o,ang,r){for(const d of [0,.6,-.6,1.2,-1.2,2.2,-2.2,Math.PI]){
 // ── 발동 ──
 function others(){const real=P(),skip=new Set([HERO,real&&!real.r720Ally?real.hero:null]);return heroIds().filter(k=>!skip.has(k)&&O1025(k));}/* R1025: 스토리는 서사 지역에 들어선 영웅만 */
 function pickTrio(){const ids=others();for(let i=ids.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[ids[i],ids[j]]=[ids[j],ids[i]];}return ids.slice(0,HERO_N);}
-function preload(){try{ask([...Object.values(ARB_ART),ARB_ORB],'arb');if(!trio||!trio.length)trio=pickTrio();for(const id of L1025(P())||trio)if(!heroReady(id)&&heroLoad(id))break;/* 한 번에 한 명씩: 전투 중 일곱 명치를 한꺼번에 받지 않는다 */}catch(err){fail(err);}}
+// R2861: 아르벨리아를 보스의 새 3D 몸으로. 싸우는 동안 모델을 미리 받아 두고, 준비된 뒤에만 몸 그림에 이름표를 붙여 3D 가 대신 서게 한다
+const ARB_3D=Object.freeze({name:'아르벨리아를 묶은 변조 명령',zone:'kair02'}),B3D=()=>{try{return window.__STORYWORLD_BOSS3D_R1590__||null;}catch(_){return null;}};
+function arb3d(){try{if(W1025(HERO,WEIGHTS).some(([k,w])=>k==='arbelia'&&w>0))B3D()?.prepare?.(ARB_3D.name,ARB_3D.zone);}catch(err){fail(err);}}
+function preload(){arb3d();try{ask([...Object.values(ARB_ART),ARB_ORB],'arb');if(!trio||!trio.length)trio=pickTrio();for(const id of L1025(P())||trio)if(!heroReady(id)&&heroLoad(id))break;/* 한 번에 한 명씩: 전투 중 일곱 명치를 한꺼번에 받지 않는다 */}catch(err){fail(err);}}
 function realArbelia(){try{const r=curRoom();return !!(r&&Array.isArray(r.enemies)&&r.enemies.some(e=>e&&e.hp>0&&(e.nativeId===ARB_ID||String(e.id||'').endsWith(ARB_ID))));}catch(_){return false;}}
 function dirTo(o,tg){let ux=0,uy=0;if(tg){ux=tg.x-o.x;uy=tg.y-o.y;}const L=Math.hypot(ux,uy);if(!(L>1e-6)){const a=aim();return {ux:Math.cos(a),uy:Math.sin(a),a};}return {ux:ux/L,uy:uy/L,a:Math.atan2(uy,ux)};}
 function ap(){try{return typeof attackPower==='function'?Number(attackPower())||0:0;}catch(_){return 0;}}
 function startCollapse(base){return {...base,kind:'collapse',pulses:0,marks:[],spots:[],ghostAt:[],lastGhost:-1e9,lastSpot:-1e9,gx:base.owner.x,gy:base.owner.y,flip:1};}
 function startArbelia(base,d){const o=base.owner;if(realArbelia())return null;if(!Object.values(ARB_ART).every(ready)){ask([...Object.values(ARB_ART),ARB_ORB],'arb');return null;}
- const p=freeSpot(o,d.a-Math.PI/2,ARB_OFF),ent={id:'r949:arbelia',name:ARB_NAME,x:p.x,y:p.y,flip:false,pose:'idle',poseUntil:-1e9};
+ const p=freeSpot(o,d.a-Math.PI/2,ARB_OFF),ent={id:'r949:arbelia',name:ARB_NAME,x:p.x,y:p.y,flip:false,pose:'idle',poseUntil:-1e9,hp:1,maxHp:1,flash:0,moving:false};
  const x={...base,kind:'arbelia',ent,casts:[],next:0};x.props=[mkProp('arbelia',ent,0)];addProp(x,x.props[0]);blinkAt(ent.x,ent.y,1.7);return x;}
 // R1787: 둘러선 자리를 조금 돌려 윤서하의 바로 앞(화면 아래)을 비우고, 바로 뒤에 오는 한 명은 한 칸 더 물린다 — 같은 세로줄에 붙어 서면 윤서하의 얼굴·상체를 가리거나 섞였다.
 const HERO_CLEAR=.4,HERO_BACK=2.6,signed=a=>Math.atan2(Math.sin(a),Math.cos(a));
@@ -128,8 +134,8 @@ function heroSlots(a,n){const step=Math.min(2,2*Math.PI/n),L=Array.from({length:
  return L.map(v=>({ang:v+turn,r:Math.abs(signed(v+turn+Math.PI*3/4))<HERO_CLEAR?HERO_BACK:HERO_OFF}));}
 function startHeroes(base,d){if(typeof basicAttack!=='function'||typeof drawHero!=='function')return null;const real=P();if(!real||real.r720Ally)return null;/* 조종 중인 서하만 영웅을 부른다(배치된 서하 몸은 시간 붕괴로) */
  const LS=L1025(real);let pool,cap;if(LS){pool=LS;cap=LS.length;}else{if(!trio||!trio.length)trio=pickTrio();pool=[...trio.filter(k=>O1025(k)),...others().filter(k=>!trio.includes(k))];cap=HERO_N;}const pickd=[];for(const id of pool){if(pickd.length>=cap)break;if(heroReady(id))pickd.push(id);else heroLoad(id);}
- if(!pickd.length)return null;const o=base.owner,x={...base,kind:'heroes',summons:[]};x.props=[];const slots=heroSlots(d.a,pickd.length);
- pickd.forEach((id,i)=>{const {ang,r}=slots[i],ox=Math.cos(ang)*r,oy=Math.sin(ang)*r,p=freeSpot(o,ang,r),s={hero:id,x:p.x,y:p.y,ox,oy,beat:base.t0+.8+i*.35,body:null,idx:i};
+ if(!pickd.length)return null;const o=base.owner,x={...base,kind:'heroes',summons:[]},share=crowdK(real)/pickd.length;x.props=[];const slots=heroSlots(d.a,pickd.length);
+ pickd.forEach((id,i)=>{const {ang,r}=slots[i],ox=Math.cos(ang)*r,oy=Math.sin(ang)*r,p=freeSpot(o,ang,r),s={hero:id,x:p.x,y:p.y,ox,oy,beat:base.t0+.8+i*.35,body:null,idx:i,k:share};
   s.body=mkBody(id,s);if(!s.body)return;x.summons.push(s);const pr=mkProp('hero',s,i);x.props.push(pr);addProp(x,pr);blinkAt(s.x,s.y,1);});
  if(!x.summons.length){dropProps(x);return null;}trio=null;return x;}
 function fire(kind,o,tg){const t=T(),d=dirTo(o,tg),base={owner:o,t0:t,until:t+DUR,power:ap(),room:curRoom(),props:[],seed:(stats.procTotal*7919)%360};let x=null;
@@ -147,7 +153,7 @@ function mine(src){const o=P();if(!o||o.hero!==HERO||o.r949Summon)return false;i
 if(typeof hitEnemy==='function'){const base=hitEnemy;hitEnemy=function(e,value,source,...a){const r=base.call(this,e,value,source,...a);
  try{if(cur.length){if(r!==false)stats.heroHits++;}else if(!inner&&r!==false&&e&&on()&&mine(source))roll(e);}catch(err){fail(err);}return r;};}
 // 소환 영웅 몸으로 도는 동안: 공격력은 0.25배(서하 레벨·패시브로 계산된 값 기준), 지연 작업은 같은 몸으로 다시 끼워 돌리고, 쏜 탄에는 표식을 붙이고, 처치 경험치는 조종 영웅에게 준다.
-if(typeof attackPower==='function'){const base=attackPower;attackPower=function(...a){const v=base.apply(this,a);return cur.length&&fin(v)?v*HERO_K*M1207(HERO):v;};}
+if(typeof attackPower==='function'){const base=attackPower;attackPower=function(...a){const v=base.apply(this,a);return cur.length&&fin(v)?v*HERO_K*M1207(HERO)*(curS()?.k||1):v;};}
 if(typeof delay==='function'){const base=delay;delay=function(sec,fn,...r){const s=curS();if(s&&typeof fn==='function'){const b=s.body,f=fn;fn=function(...x){if(!validS(s)||s.body!==b)return;return as(s,()=>f.apply(this,x));};}return base.call(this,sec,fn,...r);};}
 if(typeof makeShot==='function'){const base=makeShot;makeShot=function(x,y,ang,spd,dmg,opt,...r){if(cur.length)opt={...(opt||{}),r949Summon:true};return base.call(this,x,y,ang,spd,dmg,opt,...r);};}
 if(typeof gainXP==='function'){const base=gainXP;gainXP=function(...a){if(cur.length&&realP&&player!==realP){const b=player;player=realP;try{return base.apply(this,a);}finally{player=b;}}return base.apply(this,a);};}
@@ -190,20 +196,20 @@ function arbCast(x,kind,t){const o=x.owner,ent=x.ent,tg=nearestTo(o,ARB_AIM_R),c
  else if(kind==='donut'){c.x=ent.x;c.y=ent.y;c.reps=ARB_DONUT.reps;c.gap=ARB_DONUT.gap;}
  else if(kind==='circle'){const p=tg||{x:o.x+Math.cos(aim())*3,y:o.y+Math.sin(aim())*3};c.x=p.x;c.y=p.y;c.reps=ARB_CIRCLE.reps;c.gap=ARB_CIRCLE.gap;faceTo(ent,p);}
  else{c.x=o.x;c.y=o.y;c.reps=1;c.gap=0;}
- ent.pose='windup';ent.poseUntil=t+ARB_WIND;x.casts.push(c);}
+ ent.pose='windup';ent.poseUntil=t+ARB_WIND;ent.r2860Act={start:t,releaseAt:t+ARB_WIND,endAt:t+ARB_WIND+.7,angle:kind==='line'?Math.atan2(c.uy,c.ux):Math.atan2(c.y-ent.y,c.x-ent.x),melee:false};x.casts.push(c);}
 function arbStrike(x,c,t){const ent=x.ent,p=x.power;stats.arbReps[c.kind]++;c.hitAt=t;ent.pose='attack';ent.poseUntil=t+.35;shakeBy(c.kind==='circle'?1.5:3);play('r546Atk_'+HERO);
  if(c.kind==='line'){for(const e of enemiesNow()){const px=e.x-c.x,py=e.y-c.y,along=px*c.ux+py*c.uy,off=Math.abs(px*c.uy-py*c.ux),r=e.radius||0;if(along<-r||along>ARB_LINE.len+r||off>ARB_LINE.w/2+r)continue;deal(e,p*ARB_LINE.k,'arb-line');}}
  else if(c.kind==='donut'){for(const e of enemiesNow()){const d=dist(e,c),r=e.radius||0;if(d<ARB_DONUT.r0-r||d>ARB_DONUT.r1+r)continue;deal(e,p*ARB_DONUT.k,'arb-donut');}}
  else if(c.kind==='circle'){for(const e of enemiesNow()){if(dist(e,c)>ARB_CIRCLE.r+(e.radius||0))continue;deal(e,p*ARB_CIRCLE.k,'arb-circle');}
   c.px=c.x;c.py=c.y;const tg=nearestTo(x.owner,ARB_AIM_R);if(tg&&c.rep+1<c.reps){c.x=tg.x;c.y=tg.y;faceTo(ent,tg);}}
  else{for(const e of enemiesNow()){const d=dist(e,c);if(d<=ARB_ROOM.safe||d>ARB_ROOM.r+(e.radius||0))continue;deal(e,p*ARB_ROOM.k,'arb-room');if(!major(e)&&e.hp>0&&fin(e.cd))e.cd=Math.max(e.cd,ARB_ROOM.delay);}}}
-function stepArbelia(x,t,dt){const o=x.owner,ent=x.ent;
+function stepArbelia(x,t,dt){const o=x.owner,ent=x.ent;ent.moving=false;
  if(x.next<ARB_AT.length&&t-x.t0>=ARB_AT[x.next]-1e-9){arbCast(x,ARB_ORDER[x.next%ARB_ORDER.length],t);x.next++;}
  for(const c of x.casts){while(!c.done&&t-c.t0>=ARB_WIND+c.rep*c.gap-1e-9){arbStrike(x,c,t);c.rep++;if(c.rep>=c.reps)c.done=true;}}
  x.casts=x.casts.filter(c=>!c.done||t-c.hitAt<.5);
  if(t>=ent.poseUntil)ent.pose=x.until-t<.45?'leave':'idle';
  const d=dist(ent,o);if(d>HERO_FOLLOW){const p=freeSpot(o,aim()-Math.PI/2,ARB_OFF);blinkAt(ent.x,ent.y,1.7);ent.x=p.x;ent.y=p.y;blinkAt(ent.x,ent.y,1.7);}
- else if(d>ARB_FOLLOW&&ent.pose==='idle'){const s=Math.min(ARB_SPEED*dt,d-ARB_FOLLOW*.6);walk(ent,(o.x-ent.x)/d*s,(o.y-ent.y)/d*s);faceTo(ent,o);}}
+ else if(d>ARB_FOLLOW&&ent.pose==='idle'){const s=Math.min(ARB_SPEED*dt,d-ARB_FOLLOW*.6);walk(ent,(o.x-ent.x)/d*s,(o.y-ent.y)/d*s);faceTo(ent,o);ent.moving=true;}}
 
 // ── ① 평행세계 소집 ──
 function stepHeroes(x,t,dt){const o=x.owner;
@@ -317,8 +323,9 @@ function footRing(x,y,t,z,k,alpha){const q=project(x,y),AH=typeof actorHeight===
  dial(q.x,q.y,R,t,alpha*.9,z,[[5,.55],[.9,.8]]);});return q;}
 function drawSummon(p){const x=acts.find(a=>a.props.includes(p));if(!x||typeof project!=='function'||typeof ctx==='undefined'||!ctx)return;const t=T(),{z,AH}=scale(),fade=Math.min(1,(t-x.t0)/.3)*Math.min(1,Math.max(0,x.until-t)/.3);
  if(x.kind==='arbelia'){const e=x.ent,q=footRing(e.x,e.y,t,z,1.7,fade),path=ARB_ART[e.pose]||ARB_ART.idle,size=AH*ARB_SIZE,bob=Math.sin(t*2.2)*2.5*z;
-  try{if(typeof shadow==='function')shadow(q.x,q.y,size*.2,{alpha:fade});}catch(_){}
-  if(typeof sprite==='function')sprite(ready(path)?path:ARB_ART.idle,q.x,q.y-AH*.06+bob,size,{alpha:.96*fade,flip:!!e.flip});stats.bodyDraws++;return;}
+  let solid=false;try{solid=typeof ctx.scope==='function'&&!!B3D()?.invite?.(e,{...ARB_3D,foe:nearestTo(e,ARB_AIM_R),tall:size});}catch(err){fail(err);}
+  try{if(!solid&&typeof shadow==='function')shadow(q.x,q.y,size*.2,{alpha:fade});}catch(_){}
+  const body=()=>{if(typeof sprite==='function')sprite(ready(path)?path:ARB_ART.idle,q.x,q.y-AH*.06+(solid?0:bob),size,{alpha:(solid?1:.96)*fade,flip:!!e.flip});};if(solid)ctx.scope({id:'enemy:'+e.id,kind:'enemy',x:e.x,y:e.y},body);else body();stats.bodyDraws++;return;}
  const s=p.r949Ref;if(!s||!s.body)return;if(!heroReady(s.hero)){heroLoad(s.hero);return;}/* 몸 없이 고리만 세우지 않는다 */s.body.x=s.x;s.body.y=s.y;
  let at=null;try{at=as(s,()=>window.__STORYWORLD_HERO2D_RULES_R1374__.stand(player));}catch(_){}at=at||s;/* 고리는 그려지는 몸 발밑에(걷는 동안 2D 몸은 떠난 자리에 선다) */footRing(at.x,at.y,t+s.idx,z,1,fade);
  ctx.save();try{ctx.globalAlpha*=fade;as(s,()=>drawHero());}finally{ctx.restore();}stats.bodyDraws++;}

@@ -1,0 +1,24 @@
+node:fs:440
+    return binding.readFileUtf8(path, stringToFlags(options.flag));
+                   ^
+
+Error: ENOENT: no such file or directory, open '/home/user/m0/r96/client-source/boss-impact-r2950.js'
+NOT OK 호텔 화염기사 → ember (지금 metal)
+NOT OK 발록 · 지옥의 문지기 → ember (지금 stone)
+NOT OK 소환진 검은기둥 → ember (지금 stone)
+NOT OK 일곱 재질마다 제 그림이 있다
+/home/user/m0/r96/qa/r2950/r2950-cpu-check.cjs:38
+{const a=world({name:'오만의 폐허핵'}),b=world({name:'발록 · 지옥의 문지기'});cut(a);cut(b);ok(near(a.shoves[0][3]*2/M.stone.push,b.shoves[0][3]/M.ember.push,1e-6),'떠 있는 핵은 �
+                                                                                                                                           ^
+
+TypeError: Cannot read properties of undefined (reading 'push')
+    at Object.<anonymous> (/home/user/m0/r96/qa/r2950/r2950-cpu-check.cjs:38:140)
+    at Module._compile (node:internal/modules/cjs/loader:1781:14)
+    at Object..js (node:internal/modules/cjs/loader:1913:10)
+    at Module.load (node:internal/modules/cjs/loader:1505:32)
+    at Function._load (node:internal/modules/cjs/loader:1309:12)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:254:19)
+    at Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)
+    at node:internal/main/run_main_module:36:49
+
+Node.js v22.24.0

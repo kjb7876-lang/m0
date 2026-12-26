@@ -1,0 +1,34 @@
+PASS 준비: 허수아비 적
+FAIL 서하 소환 수(모두 열림) = 1 7
+PASS 서하 소환 수 Lv15 = 1
+FAIL 서하 소환 수 Lv25 = 1
+FAIL 서하 소환 수 Lv75 = 1
+FAIL 서하 소환 수 Lv777 = 1
+PASS 경계: 배우기 전(Lv1)에는 0
+FAIL 서하: 살아 있는 동안 또 불러도 한 명 {"ego":[],"squad":["slayer","hunter","hunter","hunter","hunter"],"seoha":["hunter","slayer","michaela","gunner","hwando","lauren","neon"]}
+PASS 서하: 시간이 지나면 사라짐 0
+PASS 서하: 시간이 지나면 사라짐 1
+PASS 서하: 시간이 지나면 사라짐 2
+FAIL 서하: 부를 때마다 정확히 한 명, 사라진 뒤 새로 부름 [7,7,7]
+FAIL 헌터 call: 부른 다른 영웅은 한 명 ["slayer","hunter","hunter","hunter","hunter","slayer"]
+FAIL 헌터 call: 살아 있는 동안 겹쳐 부르지 않음
+PASS 헌터 call: 시간이 지나면 사라짐
+PASS 헌터 shade: 부른 다른 영웅은 한 명
+PASS 헌터 shade: 살아 있는 동안 겹쳐 부르지 않음
+PASS 헌터 shade: 시간이 지나면 사라짐
+PASS 헌터 squad: 부른 다른 영웅은 한 명
+PASS 헌터 squad: 살아 있는 동안 겹쳐 부르지 않음
+PASS 헌터 squad: 시간이 지나면 사라짐
+PASS EGO: 첫 소환
+PASS EGO: 동시에 둘까지
+PASS EGO: 셋째는 거절
+FAIL 준비: EGO 가 헌터를 부름 {"ego":[],"squad":[],"seoha":[]}
+FAIL EGO+헌터: 헌터가 부른 슬레이어까지 둘 {"ego":[],"squad":[],"seoha":[]}
+FAIL EGO: 헌터가 부른 슬레이어가 있으면 더 부르지 않음 {"ego":[],"squad":[],"seoha":[]}
+PASS EGO 소환이 끝나면 헌터가 부른 슬레이어도 함께 사라짐
+FAIL 준비: 다시 헌터
+FAIL 준비: 둘째도 부름 {"ego":[],"squad":[],"seoha":[]}
+FAIL EGO: 이미 둘이면 부른 헌터도 슬레이어를 더 부르지 않음 {"ego":[],"squad":[],"seoha":[]}
+FAIL 새 파일 ally-hero3d-r2740 이 게임에 있음
+FAIL 몹 앞뒤 정하기가 3D 배치·소환 영웅도 봄
+{"total":33,"failed":16,"method":"node vm + 실제 게임 코드, 픽셀·GPU·실제 플레이 아님"}
