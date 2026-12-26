@@ -99,6 +99,7 @@ def make(name,out,**o):
             m=n+('L' if s>0 else 'R') if q.get('pair',1) else n;pt=np.array(q['p'],float);pt=np.stack([pt[:,0]*s,(488-pt[:,1])/KG,(pt[:,2]-cs)/KG],1);sd=q.get('side',(1,0,0));v,nn,f,S1,T1,cc,kk=tube(pt,np.array(q['r'])/KG,n=q.get('n',16),m=q.get('m',12),flat=q.get('flat',.9),side=(sd[0]*s,sd[1],sd[2]));i=col[q['pat']]
             AP.append(v);AN.append(nn);AF.append(f+nb);nb+=len(v);AU.append(np.stack([(i*pw+5+S1*(pw-10))/2048,(1024-STRIP+5+T1*(STRIP-10))/1024],1))
             if q.get('post'):R.add('pt'+n,pt[0],pt[-1],'ld'+q['post']);ws+=[{'pt'+n:1.} for _ in S1];continue
+            if q.get('claw'):ws+=[{'ft'+q['claw']+('L' if s>0 else 'R'):1.} for _ in S1];continue
             if q.get('neck'):
                 a=['nk'+m+x for x in 'abc'];pj=[pt[0],pt[1],pt[2]];tp=[pt[1],pt[2],pt[-1]];pr=q.get('on','body');cu=[kk[1],kk[2]]
             else:a=[x+m for x in ('th','si','ft')];pj=[pt[0],pt[1],pt[2]];tp=[pt[1],pt[2],pt[3]];zf=(pt[0][2]-lo[2])/(hi[2]-lo[2]);pr=q.get('on') or ('' if K['up'] else K['legon'])+('hips' if zf<.4 else 'chest' if zf>.6 else 'body');leg.append((m,float(np.clip(zf,0,1)),s));cu=[kk[1],kk[2]]

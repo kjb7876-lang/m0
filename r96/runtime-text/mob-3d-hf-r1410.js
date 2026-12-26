@@ -211,7 +211,7 @@ const NEW3D={
  trenchEcho:{glb:'assets/r2033/u201-trench-echo-knight.glb',name:'참호 공명기사',size:/089-u201-trench-echo-knight/,eye:12,turn:34,px:190,rim:true},// R2033 u201
  mercyJar:{glb:'assets/r2037/u202-false-mercy-collector.glb',name:'가짜 자비 수집가',size:/u2-false-mercy-collector-walk-d1/,eye:14,turn:36,px:206,rim:true},// R2037 u202
  mechWatchSpider:{glb:'assets/r2040/u204-mech-threshold-watch-spider.glb',name:'기계화 문턱 관측거미',size:/218-threshold-observer-spider/,eye:12,turn:28,px:222,rim:true},// R2040 u204
- gate27:{glb:'assets/mob3d/r1997-kair08-time-gatekeeper-27.glb',name:'시간수문장 27',size:/154-kair08-time-gatekeeper-27/,eye:12,card:true},// R1997 kair08
+ gate27:{glb:'assets/mob3d/r2797-time-gatekeeper-27.glb',name:'시간수문장 27',size:/154-kair08-time-gatekeeper-27/,eye:12},// R2797(부조 → 입체) kair08
  movingTrash:{glb:'assets/mob3d/r2003-ep1b02-moving-trash.glb',name:'살아 움직이는 쓰레기들',size:/061-ep1b02-moving-trash/,eye:12,turn:42,px:200},// R2003 ep1b02
  dogWolf:{glb:'assets/mob3d/r2021-ep1b07-dog-and-wolf-hour.glb',name:'개와 늑대의 시간',size:/079-ep1b07-dog-and-wolf-hour/,eye:12,turn:25,px:200},// R2021 ep1b07
  relief119:{glb:'assets/mob3d/r2795-mechanized-prison-knight.glb',name:'기계화 감옥 공명기사',size:/15-mechanized-prison-knight/,eye:12},// R2795(부조 → 입체) kair07
@@ -227,11 +227,11 @@ const NEW3D={
  relief162:{glb:'assets/mob3d/r2794-saebit-hotel-fire-echo.glb',name:'새빛호텔 화재 기록의 잔향',size:/11-saebit-hotel-fire-echo/,eye:12},// R2794(부조 → 입체) murder02
  relief163:{glb:'assets/mob3d/r2795-murder04-vacancy-mark-remnant.glb',name:'공실 표기 잔재',size:/117-murder04-vacancy-mark-remnant/,eye:12},// R2795(부조 → 입체) murder04
  relief164:{glb:'assets/mob3d/r2794-murder04-unsubmitted-sentence.glb',name:'제출되지 못한 문장',size:/118-murder04-unsubmitted-sentence/,eye:12},// R2794(부조 → 입체) murder04
- relief165:{glb:'assets/mob3d/r2228-murder04-concealed-record-link.glb',name:'은폐기록 연결체',size:/119-murder04-concealed-record-link/,eye:12,card:true},// R2228 murder04
+ relief165:{glb:'assets/mob3d/r2797-concealed-record-link.glb',name:'은폐기록 연결체',size:/119-murder04-concealed-record-link/,eye:12,turn:38},// R2797(부조 → 입체) murder04
  relief166:{glb:'assets/mob3d/r2794-murder03-rooftop-memory-echo-1.glb',name:'옥상으로 돌아온 기억 잔향',size:/120-murder03-rooftop-memory-echo-1/,eye:12},// R2794(부조 → 입체) murder03
  relief167:{glb:'assets/mob3d/r2794-repeated-fall-causality-echo.glb',name:'반복된 추락의 인과 잔향',size:/12-repeated-fall-causality-echo/,eye:12},// R2794(부조 → 입체) murder03
  relief171:{glb:'assets/mob3d/r2794-mechanized-obedience-seal-orb.glb',name:'기계화 복종 봉인구',size:/16-mechanized-obedience-seal-orb/,eye:12},// R2794(부조 → 입체) cult01
- relief175:{glb:'assets/mob3d/r2232-mechanized-stage8-mercy-corrector.glb',name:'기계화 제8단계 자비 교정관',size:/17-mechanized-stage8-mercy-corrector/,eye:12,card:true},// R2232 cult02
+ relief175:{glb:'assets/mob3d/r2797-mercy-corrector.glb',name:'기계화 제8단계 자비 교정관',size:/17-mechanized-stage8-mercy-corrector/,eye:12},// R2797(부조 → 입체) cult02
  relief190:{glb:'assets/mob3d/r2794-root-spilled-afterimage.glb',name:'뿌리에서 쏟아진 잔영',size:/02-root-spilled-afterimage/,eye:12,samong:true},// R2794(부조 → 입체) dist05
  relief193:{glb:'assets/mob3d/r2795-patched-rag-golem.glb',name:'기운 누더기 골렘',size:/17-patched-rag-golem/,eye:12,samong:true},// R2795(부조 → 입체) ep1b05
  relief199:{glb:'assets/mob3d/r2796-faceless-student.glb',name:'얼굴 없는 학생',size:/21-faceless-student/,eye:12,px:245,samong:true},// R2796(부조 → 입체) ep1a09
@@ -243,9 +243,9 @@ const NEW3D={
  relief220:{glb:'assets/mob3d/r2795-alien-invader.glb',name:'외계 침공군',size:/05-alien-invader/,eye:12,samong:true},// R2795(부조 → 입체) u201
  relief227:{glb:'assets/mob3d/r2796-bomb-memory-cyber-hound.glb',name:'폭격기억 사이보그 사냥개',size:/20-bomb-memory-cyber-hound/,eye:12,samong:true},// R2796(부조 → 입체) u201
  relief231:{glb:'assets/mob3d/r2794-red-correction-mark.glb',name:'붉은 교정 표시',size:/15-red-correction-mark/,eye:12,samong:true},// R2794(부조 → 입체) ep1a10
- relief233:{glb:'assets/mob3d/r2244-late-footsteps.glb',name:'정해진 시각에 도착하지 못한 발자국',size:/06-late-footsteps/,eye:12,card:true,samong:true},// R2244 ep1a10
+ relief233:{glb:'assets/mob3d/r2797-late-footsteps.glb',name:'정해진 시각에 도착하지 못한 발자국',size:/06-late-footsteps/,eye:12,samong:true},// R2797(부조 → 입체) ep1a10
  relief235:{glb:'assets/mob3d/r2796-stand-gaze.glb',name:'관람석의 시선',size:/07-stand-gaze/,eye:12,samong:true},// R2796(부조 → 입체) ep1a10
- relief238:{glb:'assets/mob3d/r2246-torn-photo-wraith.glb',name:'찢어진 사진의 망령',size:/08-torn-photo-wraith/,eye:12,card:true,samong:true},// R2246 ep1a10
+ relief238:{glb:'assets/mob3d/r2797-torn-photo-wraith.glb',name:'찢어진 사진의 망령',size:/08-torn-photo-wraith/,eye:12,samong:true},// R2797(부조 → 입체) ep1a10
  relief239:{glb:'assets/mob3d/r2795-ending-splice.glb',name:'결말 접합체',size:/11-ending-splice/,eye:12,samong:true},// R2795(부조 → 입체) ep1a10
  relief240:{glb:'assets/mob3d/r2796-city-eating-endings.glb',name:'서로의 결말을 먹는 도시',size:/10-city-eating-endings/,eye:12,samong:true},// R2796(부조 → 입체) ep1a10
  relief241:{glb:'assets/mob3d/r2795-next-seat-shot.glb',name:'다음 자리를 노리는 사격',size:/16-next-seat-shot/,eye:12,samong:true},// R2795(부조 → 입체) ep1a10
@@ -267,10 +267,10 @@ const NEW3D={
  glassWraith2:{glb:'assets/mob3d/r2783-ep1a09-glass-wraith.glb',name:'유리 망령',size:/07-glass-wraith/,eye:12,turn:48},// R2783 입체 · R1971 ep1a09
  circleAngel:{glb:'assets/mob3d/r2783-dist06-summoning-fallen-angel.glb',name:'소환진 타락천사',size:/206-summoning-fallen-angel/,eye:12,turn:28},// R2783 입체 · R1973 dist06
  pillarGargoyle:{glb:'assets/mob3d/r2786-dist05-black-pillar-gargoyle.glb',name:'검은기둥 가고일 수호자',size:/203-black-pillar-gargoyle-b/,eye:12,turn:28,twins:{'202-black-pillar-gargoyle-a':'pillarGargoyleBeast'}},// R2786(R1974 부조 → 입체) dist05
- pillarGargoyleBeast:{glb:'assets/mob3d/r2320-dist05-black-pillar-gargoyle-beast.glb',name:'검은기둥 가고일 수호자 2',size:/202-black-pillar-gargoyle-a/,eye:12,card:true},// R2320 dist05(같은 이름의 네발 원화)
+ pillarGargoyleBeast:{glb:'assets/mob3d/r2797-black-pillar-gargoyle-beast.glb',name:'검은기둥 가고일 수호자 2',size:/202-black-pillar-gargoyle-a/,eye:12,px:235},// R2797(부조 → 입체) dist05(같은 이름의 네발 원화)
  stabilizer:{glb:'assets/mob3d/r2784-ep1a08-stabilization-enforcer.glb',name:'안정화 집행체',size:/210-stabilization-enforcer/,eye:12,turn:45},// R2784(R1976 부조 → 입체) ep1a08
  fallenGuard:{glb:'assets/mob3d/r2786-ep1a09b-fallen-guard.glb',name:'쓰러진 수호병',size:/211-fallen-sentinel\//,eye:12,turn:28},// R2786(R1983 부조 → 입체) ep1a09b
- fallenSentinel:{glb:'assets/mob3d/r1968-dist03-fallen-sentinel.glb',name:'중간보스 · 쓰러진 수호병',size:/212-fallen-sentinel-mid/,eye:12,card:true},// R1968 ep1a09b(같은 이름의 일반 몹과 그림이 다름)
+ fallenSentinel:{glb:'assets/mob3d/r2797-fallen-sentinel.glb',name:'중간보스 · 쓰러진 수호병',size:/212-fallen-sentinel-mid/,eye:12},// R2797(부조 → 입체) ep1a09b(같은 이름의 일반 몹과 그림이 다름)
  facelessClapper:{glb:'assets/mob3d/r2785-ep1b05-faceless-applause.glb',name:'얼굴 없는 남자의 박수',size:/070-ep1b05-faceless-mans-applause/,eye:12,turn:25,px:200},// R2785(R2010) ep1b05
  stitchedFox:{glb:'assets/mob3d/r2785-ep1b06-stuffed-fox-demon.glb',name:'박제된 여우의 악마',size:/072-ep1b06-stuffed-fox-demon/,eye:12,turn:25,px:200},// R2785(R2014) ep1b06
  allBacksCoin:{glb:'assets/mob3d/r2787-ep1b06-all-backs-coin.glb',name:'모든 면이 뒷면인 동전',size:/074-ep1b06-all-backs-coin/,eye:12,turn:45,px:186},// R2787 입체 · R2015 ep1b06
