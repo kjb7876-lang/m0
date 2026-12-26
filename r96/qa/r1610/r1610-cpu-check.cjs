@@ -24,6 +24,7 @@ function hero(id){let n=0,fail=0;const ok=(c,s,d)=>{n++;if(!c)fail++;console.log
  // ⑦ 옆과 뒤의 상대를 쳐도 닿는 순간에는 몸이 다 돌아 있다(총은 누른 장면에 겨누는 길이 따로 있다: qa/r1609)
  if(id!=='gunner'){const e=[90,135,180].map(a=>{const r=play(id,m,[[.5,{yaw:a/D,...hit()}]],.5+L+.1,F),q=r.find(x=>x.t>=.5+L-1e-6);return abs(wrap(q.yaw-q.goal))*D;});ok(max(...e)<=8.5,'옆·뒤의 상대를 칠 때 닿는 순간 몸이 95% 넘게 돌아 있음(90·135·180도에서 남은 각)',e.map(r1));}
  // ⑧ 때와 자세는 그대로: 서서 이어 벨 때 닿는 순간의 두 손 자리를 고치기 전에 적어 둔 값과 견준다
+ //  12-26 R2905: 라우렌·네온의 두 손을 가슴 앞에서 오른쪽 옆구리로 일부러 옮겨(17~26cm) 두 줄만 새 값으로 적음. 창끝이 닿는 자리는 8cm 안(qa/r2905 ⑤). 한도 2cm 는 그대로
  //  12-26 R2588: 소총을 뚫던 기억사수의 왼팔을 고쳐 기억사수의 왼손 값만 새로 적음(11.7cm 옮겨짐). 오른손 값과 한도 2cm 는 그대로
  //  12-26 R2571: 윤서하·미카엘라의 넷째 획을 일부러 더 크게 다시 짜서 그 두 줄만 새 값으로 적음
  {const was=require('./hit-pose.json')[id],ev=[];for(let k=0;k<m.strokes;k++)ev.push([.5+k*cd,hit()]);const r=play(id,m,ev,.5+m.strokes*cd+.1,F),d=ev.map(([t],k)=>{const q=r.find(x=>x.t>=t+L-1e-6);return max(...[0,1].map(h=>hypot(...[0,1,2].map(i=>q.p[(5+h)*3+i]-was[k][h*3+i]))))*100;});ok(was.length===m.strokes&&d.every(x=>x<2),'서서 이어 벨 때 닿는 순간의 손 자리가 고치기 전과 같음(cm)',d.map(r1));}
