@@ -79,10 +79,14 @@ function inScene(){return['r2951Cine','r2460Cine'].some(k=>document.body?.classL
 function clearChips(t){/* R3080: 보스 장면 동안 상태 칩은 감춰져 있다 → 비킬 것이 없다(비키면 장면 뒤 기술 칸과 겹쳤다) */if(inScene())return;if(!el||typeof el.getBoundingClientRect!=='function'||t<lookAt)return;lookAt=t+.2;const c=window.__STORYWORLD_COMBAT_HUD_R51__?.inspect?.()?.last?.health?.statuses?.bounds;if(!c)return;
  const s=document.querySelector?.('canvas#combat-hud-r51')?.getBoundingClientRect?.(),oy=s?.top||0,ox=s?.left||0,r=el.getBoundingClientRect();if(!(r.bottom>c.top+oy&&r.top<c.bottom+oy+4&&r.right>c.left+ox&&r.left<c.right+ox))return;
  const to=Math.min(down+c.bottom+oy+4-r.top,down+innerHeight-8-r.bottom);if(to>down+.5)sink(to);}
+/* R3053: 자막이 떠 있는 동안 바로 아래에 겹치는 작은 안내 줄(#hint·#toast)은 자막이 걷힐 때까지 비킨다. 겹치지 않으면 그대로 두되, 보스 장면 동안에는 자막 하나만 남긴다 */
+const LINES=['hint','toast'];let mute=[],muteAt=0;
+function unmute(){for(const[n,v]of mute)n.style.visibility=v;mute=[];muteAt=0;}
+function hushLines(t){if(t<muteAt)return;muteAt=t+.2;if(!el||typeof el.getBoundingClientRect!=='function')return;const r=el.getBoundingClientRect(),sc=inScene();for(const id of LINES){const n=document.getElementById?.(id);if(!n?.getBoundingClientRect||!n.textContent||mute.some(m=>m[0]===n))continue;const b=n.getBoundingClientRect();if(b.width>0&&b.height>0&&(sc||b.top<r.bottom+3&&b.bottom>r.top-3&&b.left<r.right&&b.right>r.left)){mute.push([n,n.style.visibility]);n.style.visibility='hidden';}}}
 function show(text){const b=box();b.textContent=text;if(down)sink(0);lookAt=0;b.style.opacity='1';cur={until:T()+HOLD+Math.min(2.4,text.length*.03)};stats.shown++;}
 /* R3080: 이야기의 문·탑에서는 장면이 끝나는 순간 층 안내·기술 칸이 한꺼번에 돌아온다 → 장면 동안 읽힌 자막은 그때 걷는다(이야기는 예전 길이 그대로) */
 let sceneCap=false;
-function pump(){const t=T(),sc=inScene();if(!cur)sceneCap=false;else if(sc)sceneCap=true;else if(sceneCap&&window.__STORYWORLD_BOSS_ROOMS_R3080__?.kind?.())cur.until=t;if(cur)try{clearChips(t);}catch(e){fail(e);}if(cur&&t>=cur.until){if(el)el.style.opacity='0';cur=null;return;}
+function pump(){const t=T(),sc=inScene();if(!cur)sceneCap=false;else if(sc)sceneCap=true;else if(sceneCap&&window.__STORYWORLD_BOSS_ROOMS_R3080__?.kind?.())cur.until=t;if(cur)try{clearChips(t);hushLines(t);}catch(e){fail(e);}if(cur&&t>=cur.until){if(el)el.style.opacity='0';cur=null;unmute();return;}
  while(queue.length&&t-queue[0].at>QMAX)queue.shift();if(!cur&&queue.length&&!blockedNow())show(queue.shift().text);}
 const seen=new WeakMap();
 /* R1641: 한 싸움에서 같은 문장은 한 번만. 보스전 연출(boss-stage-r1641)이 say 로 같은 상자에 정본 문장을 띄운다 → 이미 띄운 문장이면 false */
@@ -108,8 +112,8 @@ function scan(){if(!on||typeof room==='undefined'||!room||typeof player==='undef
 const fought=[];
 let lastRoom=null;
 if(typeof tick==='function'){const base=tick;tick=function(...a){const r=base.apply(this,a);
- try{if(typeof started!=='undefined'&&started&&!(typeof loading!=='undefined'&&loading)){if(typeof room!=='undefined'&&room!==lastRoom){lastRoom=room;queue.length=0;fought.length=0;cur=null;if(el)el.style.opacity='0';}scan();pump();}}catch(e){fail(e);}return r;};}
-function set(o){if(o&&typeof o.on==='boolean'){on=o.on;try{localStorage.setItem(KEY,JSON.stringify({on}));}catch(_){}if(!on){queue.length=0;cur=null;if(el)el.style.opacity='0';}}return{on};}
+ try{if(typeof started!=='undefined'&&started&&!(typeof loading!=='undefined'&&loading)){if(typeof room!=='undefined'&&room!==lastRoom){lastRoom=room;queue.length=0;fought.length=0;cur=null;unmute();if(el)el.style.opacity='0';}scan();pump();}}catch(e){fail(e);}return r;};}
+function set(o){if(o&&typeof o.on==='boolean'){on=o.on;try{localStorage.setItem(KEY,JSON.stringify({on}));}catch(_){}if(!on){queue.length=0;cur=null;unmute();if(el)el.style.opacity='0';}}return{on};}
 window.__STORYWORLD_BATTLE_BEATS_R450__=Object.freeze({revision:REV,BEATS,sentence,say,set,
  resolveAll:()=>BEATS.map(b=>({zone:b[0],enemy:b[1],beat:b[2],text:sentence(b[0],b[3])})),
  inspect:()=>({revision:REV,on,queue:queue.length,showing:!!cur,stats:{...stats},lastError})});
