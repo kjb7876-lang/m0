@@ -53,7 +53,7 @@ const bossIn=(r,id)=>(r?.enemies||[]).find(e=>e&&(e.nativeId===id||e.id===id)&&!
 const B3=()=>window.__STORYWORLD_BOSS3D_R1590__,act3=(k,o)=>G(()=>B3().act(S.e,k,o),null)||null,form3=n=>G(()=>B3().form(S.e,n),null);
 
 // ── 진행 ──
-let S=null;const lasts=()=>S.D.dead||RULE.dead[S.z],/* 이야기가 정한 패배(R75)는 보스의 체력을 남긴 채 끝난다 */lost=()=>S.room?.r75Falling===true,/* 뒤 글을 놓아주는 때 */handAt=()=>S.cut??lasts()-RULE.rest;const clock={game:0,real:0,dt:0},slow={k:1,left:0};
+let S=null;const lasts=()=>S.D.dead||RULE.dead[S.z],/* 이야기가 정한 패배(R75)는 보스의 체력을 남긴 채 끝난다 */lost=()=>S.room?.r75Falling===true&&!roomKind()/* 이야기의 문·탑은 이 값을 늘 참으로 두어 그 패배를 끈다 */,/* 뒤 글을 놓아주는 때 */handAt=()=>S.cut??lasts()-RULE.rest;const clock={game:0,real:0,dt:0},slow={k:1,left:0};
 function fresh(r,e,z){return{z,D:SCENES[z],room:r,e,mode:'sleep',t:0,stage:0,holdTo:0,hx:e.x,hy:e.y,snap:RULE.snap,end:RULE.intro,snapped:false,acted:false,named:false,later:null,cut:null,pace:1,q:[],wave:[9,0],open:0,want:0,lit:0,litTo:0,go:0,goTo:0,die:0,dieTo:0,flash:0,dark:1,done:false,seen:seenOf(SEEN,z)};}
 function slowmo(k,sec){if(calm())return;slow.k=k;slow.left=sec;}
 function hold(sec){S.holdTo=Math.max(S.holdTo,T()+sec);S.hx=S.e.x;S.hy=S.e.y;S.e.r1640Quiet=Math.max(+S.e.r1640Quiet||0,S.holdTo+.4);}

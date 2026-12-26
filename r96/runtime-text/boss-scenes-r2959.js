@@ -42,7 +42,7 @@ const ACTS={
  /* 타락천사 기사: 여섯으로 갈라지는 형상과 검은 바다. 이야기에서는 열두 초를 넘기지 못한다(R75) */
  last301:{
   SPLIT:2,
-  /* 여섯이 에워싸는 가운데: 겨룰 때는 기사, 이야기대로 질 때는 영웅 */lost(){return Q.S.room?.r75Falling===true;},mid(){return this.lost()&&Q.hero()||Q.S.e;},
+  /* 여섯이 에워싸는 가운데: 겨룰 때는 기사, 이야기대로 질 때는 영웅 */lost(){return Q.S.room?.r75Falling===true&&!window.__STORYWORLD_BOSS_ROOMS_R3080__?.kind();},mid(){return this.lost()&&Q.hero()||Q.S.e;},
   /* 질 때는 화면 안쪽 반원에서 다가서고, 벤 뒤에는 영웅을 지나쳐 선다 */
   place(i){if(this.lost()){const e=this.mid(),b=-Math.PI*.75+(i-2.5)*.62,r=this.past?.has(i)?-1.25:2.7;return[e.x+Math.cos(b)*r,e.y+Math.sin(b)*r,b];}const e=this.mid(),b=i/6*TAU+Math.PI*.25+.52+this.beat*.1;return[e.x+Math.cos(b)*this.wide,e.y+Math.sin(b)*this.wide,b];},
   form(i,o={}){const e=Q.S.e,{C}=Q.S.D,q=thing({x:e.x,y:e.y,cell:[C.form,C.lunge,C.raise][i%3],s:2.75,base:true,rise:1,in:.3,a:.6,tint:[.86,.82,1.12],kind:'form',i,...o});if(q)q.move=(v,dt)=>{if(!Q.S)return;const p=this.place(i),k=near(dt,this.past?.has(i)?20:4.5);v.x+=(p[0]-v.x)*k;v.y+=(p[1]-v.y)*k;const c=this.mid();v.flip=-right(p[0]-c.x,p[1]-c.y);/* 앞을 가리는 형상은 옅게 */const f=clamp((p[0]+p[1]-c.x-c.y)/3);v.a+=((this.lost()?.92:mix(.62,.26,f))-v.a)*near(dt,5);v.h=.05+Math.sin(this.beat*1.7+i*1.1)*.05;};return q;},
@@ -57,7 +57,7 @@ const ACTS={
   intro(sn){Q.S.want=6.8;rumble(1.1,2.6);for(let k=0;k<3;k++)on1(.1+k*.25,()=>{this.sea(k);noise(.1,1.2,900,200);});fall(Q.S.D.C.feather,9,{s:.5,over:sn*.6});for(let k=0;k<3;k++)on1(.9+k*.3,()=>{const[x,y]=around(rnd(.8,-.8),4);spray(x,.3,y,Q.S.D.C.stone,3,3.4,{s:.3});thump(.5);});},
   snap(){const e=Q.S.e;spray(e.x,.3,e.y,Q.S.D.C.stone,12,5.6,{s:.32});spray(e.x,1.6,e.y,Q.S.D.C.feather,low()?5:11,5,{leaf:true,s:.46});glint(e.x,1.4,e.y,10,.24);clank(1.3);},
   turn(n){const e=Q.S.e;if(!this.six)this.split();this.tide=.35+.4*n;this.wide=3.1-n*.15;for(let i=0;i<6;i++)on1(.7+i*.05,()=>{this.slash(i,{kind:'cutline'});clank(.6);});for(const s of of(strands,'sea'))kick(s,0,4,0);glint(e.x,1.5,e.y,8);rumble(1.2,1.2);},
-  dead(){const{C}=Q.S.D;/* 사용자가 만든 추락 영상을 아직 안 봤으면 검격 뒤 바로 그 영상으로 넘긴다 */const film=window.__STORYWORLD_HWANDO_FALL_VIDEO_R617__?.inspect?.()?.prefs;if(Q.S.room?.r75Falling===true&&film?.on&&!film.seen?.includes('fall'))Q.S.cut=2.3;if(!of(things,'form').length)for(let i=0;i<6;i++)this.form(i);
+  dead(){const{C}=Q.S.D;/* 사용자가 만든 추락 영상을 아직 안 봤으면 검격 뒤 바로 그 영상으로 넘긴다 */const film=window.__STORYWORLD_HWANDO_FALL_VIDEO_R617__?.inspect?.()?.prefs;if(this.lost()&&film?.on&&!film.seen?.includes('fall'))Q.S.cut=2.3;if(!of(things,'form').length)for(let i=0;i<6;i++)this.form(i);
    /* 한쪽을 흘려내는 사이 나머지 다섯이 함께 지나간다 */for(let i=0;i<6;i++)on1(.75+i*(this.lost()?.12:.07),()=>{this.slash(i);if(this.lost()){this.past.add(i);const q=row(things,'form').find(v=>v.i===i);if(q){q.cell=C.lunge;q.tint=[1.2,1.15,1.4];}const h=this.mid();spray(h.x,1.2,h.y,C.spark,low()?2:4,4,{s:.24,add:.6});}clank(.9);whoosh(1);shake(.22);});on1(1.1,()=>{Q.S.flash=.6;});
    [0,3,1,4,2,5].forEach((k,n)=>on1(1.5+n*.24,()=>{const q=row(things,'form').find(v=>v.i===k);if(!q)return;q.move=null;q.vh=.35;leave(q,.75);q.out=.7;spray(q.x,1.3,q.y,C.feather,low()?2:4,2.4,{leaf:true,s:.4});chime(6-n,.6);}));
    on1(1.6,()=>{Q.S.dieTo=1;this.tide=1.5;});/* 발밑이 무너지고 바다가 받는다 */on1(2.4,()=>{Q.S.goTo=1;rumble(1.5,2.2);noise(.25,1.8,1400,160);for(const s of of(strands,'sea')){s.w=1;kick(s,0,5,0);}const c=seat();for(let k=0;k<4;k++)spray(c.x+rnd(2,-2),.2,c.y+rnd(2,-2),C.drop,low()?3:6,5,{s:.26});});}},

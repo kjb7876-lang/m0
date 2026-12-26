@@ -37,7 +37,7 @@ function setEnabled(v){prefs.on=v===true;try{localStorage.setItem(KEY,JSON.strin
 function arenaOf(bounds){const b=Array.isArray(bounds)&&bounds.length===4&&bounds.every(Number.isFinite)?bounds:[0,0,60,60];
  const x0=Math.floor(b[0])+1,y0=Math.floor(b[1])+1,x1=Math.max(x0+8,Math.ceil(b[2])-1),y1=Math.max(y0+8,Math.ceil(b[3])-1);return {x0,y0,x1,y1,w:x1-x0,h:y1-y0,cx:(x0+x1)/2,cy:(y0+y1)/2};}
 // 코어에서 want 칸 떨어진 고리. 작은 지도에서는 벽 안쪽으로 당긴다(최소 3.2칸).
-const TWIN=5;/* 두 북쪽 입구 사이(칸) */
+const TWIN=3.6;/* 두 북쪽 입구 사이: 화면에서 옆으로 나란히(왼쪽 아래 칸 방향) */
 const ringR=(A,want)=>Math.max(3.2,Math.min(want,Math.min(A.w,A.h)/2-1.2));
 function sidePos(A,side,r,shift=0){const s=Math.min(shift,Math.min(A.w,A.h)/2-1.2);
  if(side==='E')return {side,x:A.cx+r,y:A.cy+s};if(side==='S')return {side,x:A.cx-s,y:A.cy+r};if(side==='W')return {side,x:A.cx-r,y:A.cy-s};return {side:'N',x:A.cx+s,y:A.cy-r};}
@@ -45,7 +45,7 @@ function sidePos(A,side,r,shift=0){const s=Math.min(shift,Math.min(A.w,A.h)/2-1.
 function nestSpots(A){const r=ringR(A,C.NEST_R);return SIDES.map(s=>sidePos(A,s,r,C.NEST_SHIFT));}
 // 사냥터 넷(대각선 네 귀퉁이).
 function huntSpots(A){const d=ringR(A,C.HUNT_R)/Math.SQRT2+.01;return [[1,1],[-1,1],[-1,-1],[1,-1]].map(([sx,sy])=>({x:A.cx+sx*d,y:A.cy+sy*d}));}
-function portalSpot(A,side){if(side==='N2'){/* R3080: 북쪽 문 옆의 둘째 입구(완전 3D 탑). 둥지가 비켜 선 쪽의 반대편 */const q=portalSpot(A,'N');return {side,x:q.x-TWIN,y:q.y};}return sidePos(A,SIDES.includes(side)?side:'E',ringR(A,C.PORTAL_R),0);}
+function portalSpot(A,side){if(side==='N2'){/* R3080: 북쪽 문 옆의 둘째 입구(완전 3D 탑). 둥지가 비켜 선 쪽의 반대편 */const q=portalSpot(A,'N');return {side,x:q.x-TWIN,y:q.y+TWIN};}return sidePos(A,SIDES.includes(side)?side:'E',ringR(A,C.PORTAL_R),0);}
 // 물결 크기: 물결 번호로 늘다가 상한(PC 60·저사양 36), 난이도 몹 수 배율을 곱한다.
 /* R1507(사용자 12-20 "단계당 적 666마리"): 한 지역(물결 7개) 합이 언제나 666 — 예전 (8+1.5k)·상한 60 은 첫 지역 약 100마리였다. 동시에 화면에 있는 수는 step 의 cap 이 그대로 막는다(렉 그대로). 난이도·저사양은 동시 수·몹 세기로만 다르다 */
 const WAVE_666=Object.freeze([65,75,85,95,105,115,126]);

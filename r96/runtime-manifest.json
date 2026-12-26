@@ -97099,8 +97099,8 @@
     },
     {
       "path": "boss-rooms-r3080.js",
-      "bytes": 4044,
-      "sha256": "82a913c2b36053d65000869fc2fd934bc56f2b1c4e4be24905a95a7b12caea8c"
+      "bytes": 4109,
+      "sha256": "501d55e7c1aec57535222590ac8f9a84a6dacac2be1c9728496066786b3b0b4f"
     },
     {
       "path": "boss-root-bind-r1383.js",
@@ -97129,8 +97129,8 @@
     },
     {
       "path": "boss-scenes-r2951.js",
-      "bytes": 67025,
-      "sha256": "4bc06f810dc44291d6b226655978e6282b1154ae468448d56324f8af604f7904"
+      "bytes": 67121,
+      "sha256": "e15ac887736980f5c75dc16a9b47e83efe7897193671e1b4b6b4945a2e269bfa"
     },
     {
       "path": "boss-scenes-r2953.js",
@@ -97154,8 +97154,8 @@
     },
     {
       "path": "boss-scenes-r2959.js",
-      "bytes": 31891,
-      "sha256": "f15d63119c0aa582b938f85776d865ffa21e0c57f89ec2461474270bd8dedd52"
+      "bytes": 31924,
+      "sha256": "1d31d1af560aa85f0a9c216fcd60d9eb311447a57703b04cd09b69fcae645ed5"
     },
     {
       "path": "boss-signature-r1642.js",
@@ -101069,8 +101069,8 @@
     },
     {
       "path": "survival-wings-r1430.js",
-      "bytes": 70771,
-      "sha256": "8ff53fa8079caee73bd0e6f3935061d02a99d7eb1a55e6a33316eb90c1c89fa5"
+      "bytes": 70833,
+      "sha256": "967ac8d9de98032376cf83b41d1847a38efc086a48a0bc7eac2ac6ccd0e534f4"
     },
     {
       "path": "swamp-hands-r474.js",
@@ -101499,7 +101499,7 @@
     }
   ],
   "fileCount": 20299,
-  "totalBytes": 2848254538,
+  "totalBytes": 2848254794,
   "webHTMLSha256": "79043d61934109bbfe178d7273657916e7239361f54c90cb27a509e349392c9f",
   "largest": [
     {

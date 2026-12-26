@@ -28,7 +28,7 @@ const lift=()=>kind()==='tower'?DAIS:0;
 const ending=()=>G(()=>window.__STORYWORLD_BOSS_SCENES_R2951__.ending()===true,false)||G(()=>window.__STORYWORLD_FIRST_BOSS_R2460__.ending()===true,false);
 const wait=since=>!!kind()&&T()-(+since||0)<MAX&&ending();
 function set(v){on=v!==false;G(()=>localStorage.setItem(KEY,on?'on':'off'));return on;}
-/* 처치·등장 장면 동안 본진 상태 막대와 귀환 단추도 함께 물러난다(누르기는 그대로) */
-G(()=>{const s=document.createElement('style');s.id='r3080Css';s.textContent='body.r2951Cine #r1430Base,body.r2951Cine #r1430Dir,body.r2951Cine #r600Hud,body.r2951Cine #r1477Return,body.r2951Cine #towerNoticeR1431,body.r2951Cine #r1487Btn{opacity:0!important}';document.head.appendChild(s);});
+/* 처치·등장 장면 동안 본진 상태 막대·회상 글·알림·귀환 단추도 함께 물러난다(누르기는 그대로) */
+G(()=>{const s=document.createElement('style');s.id='r3080Css';s.textContent=['r2951Cine','r2460Cine'].flatMap(c=>['#r1430Base','#r1430Dir','#r600Hud','#r600Subs','#r1477Return','#towerNoticeR1431','#r1487Btn'].map(q=>'body.'+c+' '+q).concat('body.r1430Duel.'+c+' #toast')).join(',')+'{opacity:0!important}';document.head.appendChild(s);});
 window.__STORYWORLD_BOSS_ROOMS_R3080__=Object.freeze({revision:'R3080',kind,seat,lift,wait,set,inspect:()=>({on,kind:kind(),seat:seat(),ending:ending()})});
 })();
