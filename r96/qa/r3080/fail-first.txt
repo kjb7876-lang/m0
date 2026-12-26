@@ -1,0 +1,594 @@
+NOT OK 새 겹 파일이 있다
+NOT OK 방 가려내기 (실행 오류) "Cannot read properties of undefined (reading 'kind')"
+ok 지금 있는 장면
+NOT OK door dist01: 다가가면 등장 장면 null
+NOT OK door dist01: 싸움으로 넘어간다 null
+NOT OK door dist01: 물건이 이 방 가운데 둘레에 선다 [0,0]
+NOT OK door dist01: 65%·30% 국면 전환 {"intros":0,"turns":0,"deaths":0,"events":0,"errors":0}
+ok door dist01: 정산은 붙들지 않는다(그 방의 규칙이 따로 기다린다)
+NOT OK door dist01 (실행 오류) "Cannot read properties of undefined (reading 'wait')"
+NOT OK door dist02: 다가가면 등장 장면 null
+NOT OK door dist02: 싸움으로 넘어간다 null
+NOT OK door dist02: 물건이 이 방 가운데 둘레에 선다 [0,0]
+NOT OK door dist02: 65%·30% 국면 전환 {"intros":0,"turns":0,"deaths":0,"events":0,"errors":0}
+ok door dist02: 정산은 붙들지 않는다(그 방의 규칙이 따로 기다린다)
+NOT OK door dist02 (실행 오류) "Cannot read properties of undefined (reading 'wait')"
+NOT OK door dist03: 다가가면 등장 장면 null
+NOT OK door dist03: 싸움으로 넘어간다 null
+NOT OK door dist03: 물건이 이 방 가운데 둘레에 선다 [0,0]
+NOT OK door dist03: 65%·30% 국면 전환 {"intros":0,"turns":0,"deaths":0,"events":0,"errors":0}
+ok door dist03: 정산은 붙들지 않는다(그 방의 규칙이 따로 기다린다)
+NOT OK door dist03 (실행 오류) "Cannot read properties of undefined (reading 'wait')"
+NOT OK door dist04: 다가가면 등장 장면 null
+NOT OK door dist04: 싸움으로 넘어간다 null
+NOT OK door dist04: 물건이 이 방 가운데 둘레에 선다 [0,0]
+NOT OK door dist04: 65%·30% 국면 전환 {"intros":0,"turns":0,"deaths":0,"events":0,"errors":0}
+ok door dist04: 정산은 붙들지 않는다(그 방의 규칙이 따로 기다린다)
+NOT OK door dist04 (실행 오류) "Cannot read properties of undefined (reading 'wait')"
+NOT OK door dist05: 다가가면 등장 장면 null
+NOT OK door dist05: 싸움으로 넘어간다 null
+NOT OK door dist05: 물건이 이 방 가운데 둘레에 선다 [0,0]
+NOT OK door dist05: 65%·30% 국면 전환 {"intros":0,"turns":0,"deaths":0,"events":0,"errors":0}
+ok door dist05: 정산은 붙들지 않는다(그 방의 규칙이 따로 기다린다)
+NOT OK door dist05 (실행 오류) "Cannot read properties of undefined (reading 'wait')"
+NOT OK door dist06: 다가가면 등장 장면 null
+NOT OK door dist06: 싸움으로 넘어간다 null
+NOT OK door dist06: 물건이 이 방 가운데 둘레에 선다 [0,0]
+NOT OK door dist06: 65%·30% 국면 전환 {"intros":0,"turns":0,"deaths":0,"events":0,"errors":0}
+ok door dist06: 정산은 붙들지 않는다(그 방의 규칙이 따로 기다린다)
+NOT OK door dist06 (실행 오류) "Cannot read properties of undefined (reading 'wait')"
+NOT OK door ep1a08: 다가가면 등장 장면 null
+NOT OK door ep1a08: 싸움으로 넘어간다 null
+NOT OK door ep1a08: 물건이 이 방 가운데 둘레에 선다 [0,0]
+NOT OK door ep1a08: 65%·30% 국면 전환 {"intros":0,"turns":0,"deaths":0,"events":0,"errors":0}
+ok door ep1a08: 정산은 붙들지 않는다(그 방의 규칙이 따로 기다린다)
+NOT OK door ep1a08 (실행 오류) "Cannot read properties of undefined (reading 'wait')"
+NOT OK door ep1a09: 다가가면 등장 장면 null
+NOT OK door ep1a09: 싸움으로 넘어간다 null
+NOT OK door ep1a09: 물건이 이 방 가운데 둘레에 선다 [0,0]
+NOT OK door ep1a09: 65%·30% 국면 전환 {"intros":0,"turns":0,"deaths":0,"events":0,"errors":0}
+ok door ep1a09: 정산은 붙들지 않는다(그 방의 규칙이 따로 기다린다)
+NOT OK door ep1a09 (실행 오류) "Cannot read properties of undefined (reading 'wait')"
+NOT OK door ep1a10: 다가가면 등장 장면 null
+NOT OK door ep1a10: 싸움으로 넘어간다 null
+NOT OK door ep1a10: 물건이 이 방 가운데 둘레에 선다 [0,0]
+NOT OK door ep1a10: 65%·30% 국면 전환 {"intros":0,"turns":0,"deaths":0,"events":0,"errors":0}
+ok door ep1a10: 정산은 붙들지 않는다(그 방의 규칙이 따로 기다린다)
+NOT OK door ep1a10 (실행 오류) "Cannot read properties of undefined (reading 'wait')"
+NOT OK door ep1a11: 다가가면 등장 장면 null
+NOT OK door ep1a11: 싸움으로 넘어간다 null
+NOT OK door ep1a11: 물건이 이 방 가운데 둘레에 선다 [0,0]
+NOT OK door ep1a11: 65%·30% 국면 전환 {"intros":0,"turns":0,"deaths":0,"events":0,"errors":0}
+ok door ep1a11: 정산은 붙들지 않는다(그 방의 규칙이 따로 기다린다)
+NOT OK door ep1a11 (실행 오류) "Cannot read properties of undefined (reading 'wait')"
+NOT OK door ep1b01: 다가가면 등장 장면 null
+NOT OK door ep1b01: 싸움으로 넘어간다 null
+NOT OK door ep1b01: 물건이 이 방 가운데 둘레에 선다 [0,0]
+NOT OK door ep1b01: 65%·30% 국면 전환 {"intros":0,"turns":0,"deaths":0,"events":0,"errors":0}
+ok door ep1b01: 정산은 붙들지 않는다(그 방의 규칙이 따로 기다린다)
+NOT OK door ep1b01 (실행 오류) "Cannot read properties of undefined (reading 'wait')"
+NOT OK door ep1b02: 다가가면 등장 장면 null
+NOT OK door ep1b02: 싸움으로 넘어간다 null
+NOT OK door ep1b02: 물건이 이 방 가운데 둘레에 선다 [0,0]
+NOT OK door ep1b02: 65%·30% 국면 전환 {"intros":0,"turns":0,"deaths":0,"events":0,"errors":0}
+ok door ep1b02: 정산은 붙들지 않는다(그 방의 규칙이 따로 기다린다)
+NOT OK door ep1b02 (실행 오류) "Cannot read properties of undefined (reading 'wait')"
+NOT OK door ep1b03: 다가가면 등장 장면 null
+NOT OK door ep1b03: 싸움으로 넘어간다 null
+NOT OK door ep1b03: 물건이 이 방 가운데 둘레에 선다 [0,0]
+NOT OK door ep1b03: 65%·30% 국면 전환 {"intros":0,"turns":0,"deaths":0,"events":0,"errors":0}
+ok door ep1b03: 정산은 붙들지 않는다(그 방의 규칙이 따로 기다린다)
+NOT OK door ep1b03 (실행 오류) "Cannot read properties of undefined (reading 'wait')"
+NOT OK door ep1b04: 다가가면 등장 장면 null
+NOT OK door ep1b04: 싸움으로 넘어간다 null
+NOT OK door ep1b04: 물건이 이 방 가운데 둘레에 선다 [0,0]
+NOT OK door ep1b04: 65%·30% 국면 전환 {"intros":0,"turns":0,"deaths":0,"events":0,"errors":0}
+ok door ep1b04: 정산은 붙들지 않는다(그 방의 규칙이 따로 기다린다)
+NOT OK door ep1b04 (실행 오류) "Cannot read properties of undefined (reading 'wait')"
+NOT OK door ep1b05: 다가가면 등장 장면 null
+NOT OK door ep1b05: 싸움으로 넘어간다 null
+NOT OK door ep1b05: 물건이 이 방 가운데 둘레에 선다 [0,0]
+NOT OK door ep1b05: 65%·30% 국면 전환 {"intros":0,"turns":0,"deaths":0,"events":0,"errors":0}
+ok door ep1b05: 정산은 붙들지 않는다(그 방의 규칙이 따로 기다린다)
+NOT OK door ep1b05 (실행 오류) "Cannot read properties of undefined (reading 'wait')"
+NOT OK door ep1b06: 다가가면 등장 장면 null
+NOT OK door ep1b06: 싸움으로 넘어간다 null
+NOT OK door ep1b06: 물건이 이 방 가운데 둘레에 선다 [0,0]
+NOT OK door ep1b06: 65%·30% 국면 전환 {"intros":0,"turns":0,"deaths":0,"events":0,"errors":0}
+ok door ep1b06: 정산은 붙들지 않는다(그 방의 규칙이 따로 기다린다)
+NOT OK door ep1b06 (실행 오류) "Cannot read properties of undefined (reading 'wait')"
+NOT OK door ep1b06b: 다가가면 등장 장면 null
+NOT OK door ep1b06b: 싸움으로 넘어간다 null
+NOT OK door ep1b06b: 물건이 이 방 가운데 둘레에 선다 [0,0]
+NOT OK door ep1b06b: 65%·30% 국면 전환 {"intros":0,"turns":0,"deaths":0,"events":0,"errors":0}
+ok door ep1b06b: 정산은 붙들지 않는다(그 방의 규칙이 따로 기다린다)
+NOT OK door ep1b06b (실행 오류) "Cannot read properties of undefined (reading 'wait')"
+NOT OK door ep1b07: 다가가면 등장 장면 null
+NOT OK door ep1b07: 싸움으로 넘어간다 null
+NOT OK door ep1b07: 물건이 이 방 가운데 둘레에 선다 [0,0]
+NOT OK door ep1b07: 65%·30% 국면 전환 {"intros":0,"turns":0,"deaths":0,"events":0,"errors":0}
+ok door ep1b07: 정산은 붙들지 않는다(그 방의 규칙이 따로 기다린다)
+NOT OK door ep1b07 (실행 오류) "Cannot read properties of undefined (reading 'wait')"
+NOT OK door ep1b08: 다가가면 등장 장면 null
+NOT OK door ep1b08: 싸움으로 넘어간다 null
+NOT OK door ep1b08: 물건이 이 방 가운데 둘레에 선다 [0,0]
+NOT OK door ep1b08: 65%·30% 국면 전환 {"intros":0,"turns":0,"deaths":0,"events":0,"errors":0}
+ok door ep1b08: 정산은 붙들지 않는다(그 방의 규칙이 따로 기다린다)
+NOT OK door ep1b08 (실행 오류) "Cannot read properties of undefined (reading 'wait')"
+NOT OK door ep1b09: 다가가면 등장 장면 null
+NOT OK door ep1b09: 싸움으로 넘어간다 null
+NOT OK door ep1b09: 물건이 이 방 가운데 둘레에 선다 [0,0]
+NOT OK door ep1b09: 65%·30% 국면 전환 {"intros":0,"turns":0,"deaths":0,"events":0,"errors":0}
+ok door ep1b09: 정산은 붙들지 않는다(그 방의 규칙이 따로 기다린다)
+NOT OK door ep1b09 (실행 오류) "Cannot read properties of undefined (reading 'wait')"
+NOT OK door u201: 다가가면 등장 장면 null
+NOT OK door u201: 싸움으로 넘어간다 null
+NOT OK door u201: 물건이 이 방 가운데 둘레에 선다 [0,0]
+NOT OK door u201: 65%·30% 국면 전환 {"intros":0,"turns":0,"deaths":0,"events":0,"errors":0}
+ok door u201: 정산은 붙들지 않는다(그 방의 규칙이 따로 기다린다)
+NOT OK door u201 (실행 오류) "Cannot read properties of undefined (reading 'wait')"
+NOT OK door u202: 다가가면 등장 장면 null
+NOT OK door u202: 싸움으로 넘어간다 null
+NOT OK door u202: 물건이 이 방 가운데 둘레에 선다 [0,0]
+NOT OK door u202: 65%·30% 국면 전환 {"intros":0,"turns":0,"deaths":0,"events":0,"errors":0}
+ok door u202: 정산은 붙들지 않는다(그 방의 규칙이 따로 기다린다)
+NOT OK door u202 (실행 오류) "Cannot read properties of undefined (reading 'wait')"
+NOT OK door u204: 다가가면 등장 장면 null
+NOT OK door u204: 싸움으로 넘어간다 null
+NOT OK door u204: 물건이 이 방 가운데 둘레에 선다 [0,0]
+NOT OK door u204: 65%·30% 국면 전환 {"intros":0,"turns":0,"deaths":0,"events":0,"errors":0}
+ok door u204: 정산은 붙들지 않는다(그 방의 규칙이 따로 기다린다)
+NOT OK door u204 (실행 오류) "Cannot read properties of undefined (reading 'wait')"
+NOT OK door u205: 다가가면 등장 장면 null
+NOT OK door u205: 싸움으로 넘어간다 null
+NOT OK door u205: 물건이 이 방 가운데 둘레에 선다 [0,0]
+NOT OK door u205: 65%·30% 국면 전환 {"intros":0,"turns":0,"deaths":0,"events":0,"errors":0}
+ok door u205: 정산은 붙들지 않는다(그 방의 규칙이 따로 기다린다)
+NOT OK door u205 (실행 오류) "Cannot read properties of undefined (reading 'wait')"
+NOT OK door u206: 다가가면 등장 장면 null
+NOT OK door u206: 싸움으로 넘어간다 null
+NOT OK door u206: 물건이 이 방 가운데 둘레에 선다 [0,0]
+NOT OK door u206: 65%·30% 국면 전환 {"intros":0,"turns":0,"deaths":0,"events":0,"errors":0}
+ok door u206: 정산은 붙들지 않는다(그 방의 규칙이 따로 기다린다)
+NOT OK door u206 (실행 오류) "Cannot read properties of undefined (reading 'wait')"
+NOT OK door u203: 다가가면 등장 장면 null
+NOT OK door u203: 싸움으로 넘어간다 null
+NOT OK door u203: 물건이 이 방 가운데 둘레에 선다 [0,0]
+NOT OK door u203: 65%·30% 국면 전환 {"intros":0,"turns":0,"deaths":0,"events":0,"errors":0}
+ok door u203: 정산은 붙들지 않는다(그 방의 규칙이 따로 기다린다)
+NOT OK door u203 (실행 오류) "Cannot read properties of undefined (reading 'wait')"
+NOT OK door last305: 다가가면 등장 장면 null
+NOT OK door last305: 싸움으로 넘어간다 null
+NOT OK door last305: 물건이 이 방 가운데 둘레에 선다 [0,0]
+NOT OK door last305: 65%·30% 국면 전환 {"intros":0,"turns":0,"deaths":0,"events":0,"errors":0}
+ok door last305: 정산은 붙들지 않는다(그 방의 규칙이 따로 기다린다)
+NOT OK door last305 (실행 오류) "Cannot read properties of undefined (reading 'wait')"
+NOT OK door last301: 다가가면 등장 장면 null
+NOT OK door last301: 싸움으로 넘어간다 null
+NOT OK door last301: 물건이 이 방 가운데 둘레에 선다 [0,0]
+NOT OK door last301: 65%·30% 국면 전환 {"intros":0,"turns":0,"deaths":0,"events":0,"errors":0}
+ok door last301: 정산은 붙들지 않는다(그 방의 규칙이 따로 기다린다)
+NOT OK door last301 (실행 오류) "Cannot read properties of undefined (reading 'wait')"
+NOT OK door last302: 다가가면 등장 장면 null
+NOT OK door last302: 싸움으로 넘어간다 null
+NOT OK door last302: 물건이 이 방 가운데 둘레에 선다 [0,0]
+NOT OK door last302: 65%·30% 국면 전환 {"intros":0,"turns":0,"deaths":0,"events":0,"errors":0}
+ok door last302: 정산은 붙들지 않는다(그 방의 규칙이 따로 기다린다)
+NOT OK door last302 (실행 오류) "Cannot read properties of undefined (reading 'wait')"
+NOT OK door last303: 다가가면 등장 장면 null
+NOT OK door last303: 싸움으로 넘어간다 null
+NOT OK door last303: 물건이 이 방 가운데 둘레에 선다 [0,0]
+NOT OK door last303: 65%·30% 국면 전환 {"intros":0,"turns":0,"deaths":0,"events":0,"errors":0}
+ok door last303: 정산은 붙들지 않는다(그 방의 규칙이 따로 기다린다)
+NOT OK door last303 (실행 오류) "Cannot read properties of undefined (reading 'wait')"
+NOT OK tower dist01: 다가가면 등장 장면 null
+NOT OK tower dist01: 싸움으로 넘어간다 null
+NOT OK tower dist01: 물건이 이 방 가운데 둘레에 선다 [0,0]
+NOT OK tower dist01: 65%·30% 국면 전환 {"intros":0,"turns":0,"deaths":0,"events":0,"errors":0}
+ok tower dist01: 정산은 붙들지 않는다(그 방의 규칙이 따로 기다린다)
+NOT OK tower dist01 (실행 오류) "Cannot read properties of undefined (reading 'wait')"
+NOT OK tower dist02: 다가가면 등장 장면 null
+NOT OK tower dist02: 싸움으로 넘어간다 null
+NOT OK tower dist02: 물건이 이 방 가운데 둘레에 선다 [0,0]
+NOT OK tower dist02: 65%·30% 국면 전환 {"intros":0,"turns":0,"deaths":0,"events":0,"errors":0}
+ok tower dist02: 정산은 붙들지 않는다(그 방의 규칙이 따로 기다린다)
+NOT OK tower dist02 (실행 오류) "Cannot read properties of undefined (reading 'wait')"
+NOT OK tower dist03: 다가가면 등장 장면 null
+NOT OK tower dist03: 싸움으로 넘어간다 null
+NOT OK tower dist03: 물건이 이 방 가운데 둘레에 선다 [0,0]
+NOT OK tower dist03: 65%·30% 국면 전환 {"intros":0,"turns":0,"deaths":0,"events":0,"errors":0}
+ok tower dist03: 정산은 붙들지 않는다(그 방의 규칙이 따로 기다린다)
+NOT OK tower dist03 (실행 오류) "Cannot read properties of undefined (reading 'wait')"
+NOT OK tower dist04: 다가가면 등장 장면 null
+NOT OK tower dist04: 싸움으로 넘어간다 null
+NOT OK tower dist04: 물건이 이 방 가운데 둘레에 선다 [0,0]
+NOT OK tower dist04: 65%·30% 국면 전환 {"intros":0,"turns":0,"deaths":0,"events":0,"errors":0}
+ok tower dist04: 정산은 붙들지 않는다(그 방의 규칙이 따로 기다린다)
+NOT OK tower dist04 (실행 오류) "Cannot read properties of undefined (reading 'wait')"
+NOT OK tower dist05: 다가가면 등장 장면 null
+NOT OK tower dist05: 싸움으로 넘어간다 null
+NOT OK tower dist05: 물건이 이 방 가운데 둘레에 선다 [0,0]
+NOT OK tower dist05: 65%·30% 국면 전환 {"intros":0,"turns":0,"deaths":0,"events":0,"errors":0}
+ok tower dist05: 정산은 붙들지 않는다(그 방의 규칙이 따로 기다린다)
+NOT OK tower dist05 (실행 오류) "Cannot read properties of undefined (reading 'wait')"
+NOT OK tower dist06: 다가가면 등장 장면 null
+NOT OK tower dist06: 싸움으로 넘어간다 null
+NOT OK tower dist06: 물건이 이 방 가운데 둘레에 선다 [0,0]
+NOT OK tower dist06: 65%·30% 국면 전환 {"intros":0,"turns":0,"deaths":0,"events":0,"errors":0}
+ok tower dist06: 정산은 붙들지 않는다(그 방의 규칙이 따로 기다린다)
+NOT OK tower dist06 (실행 오류) "Cannot read properties of undefined (reading 'wait')"
+NOT OK tower ep1a08: 다가가면 등장 장면 null
+NOT OK tower ep1a08: 싸움으로 넘어간다 null
+NOT OK tower ep1a08: 물건이 이 방 가운데 둘레에 선다 [0,0]
+NOT OK tower ep1a08: 65%·30% 국면 전환 {"intros":0,"turns":0,"deaths":0,"events":0,"errors":0}
+ok tower ep1a08: 정산은 붙들지 않는다(그 방의 규칙이 따로 기다린다)
+NOT OK tower ep1a08 (실행 오류) "Cannot read properties of undefined (reading 'wait')"
+NOT OK tower ep1a09: 다가가면 등장 장면 null
+NOT OK tower ep1a09: 싸움으로 넘어간다 null
+NOT OK tower ep1a09: 물건이 이 방 가운데 둘레에 선다 [0,0]
+NOT OK tower ep1a09: 65%·30% 국면 전환 {"intros":0,"turns":0,"deaths":0,"events":0,"errors":0}
+ok tower ep1a09: 정산은 붙들지 않는다(그 방의 규칙이 따로 기다린다)
+NOT OK tower ep1a09 (실행 오류) "Cannot read properties of undefined (reading 'wait')"
+NOT OK tower ep1a10: 다가가면 등장 장면 null
+NOT OK tower ep1a10: 싸움으로 넘어간다 null
+NOT OK tower ep1a10: 물건이 이 방 가운데 둘레에 선다 [0,0]
+NOT OK tower ep1a10: 65%·30% 국면 전환 {"intros":0,"turns":0,"deaths":0,"events":0,"errors":0}
+ok tower ep1a10: 정산은 붙들지 않는다(그 방의 규칙이 따로 기다린다)
+NOT OK tower ep1a10 (실행 오류) "Cannot read properties of undefined (reading 'wait')"
+NOT OK tower ep1a11: 다가가면 등장 장면 null
+NOT OK tower ep1a11: 싸움으로 넘어간다 null
+NOT OK tower ep1a11: 물건이 이 방 가운데 둘레에 선다 [0,0]
+NOT OK tower ep1a11: 65%·30% 국면 전환 {"intros":0,"turns":0,"deaths":0,"events":0,"errors":0}
+ok tower ep1a11: 정산은 붙들지 않는다(그 방의 규칙이 따로 기다린다)
+NOT OK tower ep1a11 (실행 오류) "Cannot read properties of undefined (reading 'wait')"
+NOT OK tower ep1b01: 다가가면 등장 장면 null
+NOT OK tower ep1b01: 싸움으로 넘어간다 null
+NOT OK tower ep1b01: 물건이 이 방 가운데 둘레에 선다 [0,0]
+NOT OK tower ep1b01: 65%·30% 국면 전환 {"intros":0,"turns":0,"deaths":0,"events":0,"errors":0}
+ok tower ep1b01: 정산은 붙들지 않는다(그 방의 규칙이 따로 기다린다)
+NOT OK tower ep1b01 (실행 오류) "Cannot read properties of undefined (reading 'wait')"
+NOT OK tower ep1b02: 다가가면 등장 장면 null
+NOT OK tower ep1b02: 싸움으로 넘어간다 null
+NOT OK tower ep1b02: 물건이 이 방 가운데 둘레에 선다 [0,0]
+NOT OK tower ep1b02: 65%·30% 국면 전환 {"intros":0,"turns":0,"deaths":0,"events":0,"errors":0}
+ok tower ep1b02: 정산은 붙들지 않는다(그 방의 규칙이 따로 기다린다)
+NOT OK tower ep1b02 (실행 오류) "Cannot read properties of undefined (reading 'wait')"
+NOT OK tower ep1b03: 다가가면 등장 장면 null
+NOT OK tower ep1b03: 싸움으로 넘어간다 null
+NOT OK tower ep1b03: 물건이 이 방 가운데 둘레에 선다 [0,0]
+NOT OK tower ep1b03: 65%·30% 국면 전환 {"intros":0,"turns":0,"deaths":0,"events":0,"errors":0}
+ok tower ep1b03: 정산은 붙들지 않는다(그 방의 규칙이 따로 기다린다)
+NOT OK tower ep1b03 (실행 오류) "Cannot read properties of undefined (reading 'wait')"
+NOT OK tower ep1b04: 다가가면 등장 장면 null
+NOT OK tower ep1b04: 싸움으로 넘어간다 null
+NOT OK tower ep1b04: 물건이 이 방 가운데 둘레에 선다 [0,0]
+NOT OK tower ep1b04: 65%·30% 국면 전환 {"intros":0,"turns":0,"deaths":0,"events":0,"errors":0}
+ok tower ep1b04: 정산은 붙들지 않는다(그 방의 규칙이 따로 기다린다)
+NOT OK tower ep1b04 (실행 오류) "Cannot read properties of undefined (reading 'wait')"
+NOT OK tower ep1b05: 다가가면 등장 장면 null
+NOT OK tower ep1b05: 싸움으로 넘어간다 null
+NOT OK tower ep1b05: 물건이 이 방 가운데 둘레에 선다 [0,0]
+NOT OK tower ep1b05: 65%·30% 국면 전환 {"intros":0,"turns":0,"deaths":0,"events":0,"errors":0}
+ok tower ep1b05: 정산은 붙들지 않는다(그 방의 규칙이 따로 기다린다)
+NOT OK tower ep1b05 (실행 오류) "Cannot read properties of undefined (reading 'wait')"
+NOT OK tower ep1b06: 다가가면 등장 장면 null
+NOT OK tower ep1b06: 싸움으로 넘어간다 null
+NOT OK tower ep1b06: 물건이 이 방 가운데 둘레에 선다 [0,0]
+NOT OK tower ep1b06: 65%·30% 국면 전환 {"intros":0,"turns":0,"deaths":0,"events":0,"errors":0}
+ok tower ep1b06: 정산은 붙들지 않는다(그 방의 규칙이 따로 기다린다)
+NOT OK tower ep1b06 (실행 오류) "Cannot read properties of undefined (reading 'wait')"
+NOT OK tower ep1b06b: 다가가면 등장 장면 null
+NOT OK tower ep1b06b: 싸움으로 넘어간다 null
+NOT OK tower ep1b06b: 물건이 이 방 가운데 둘레에 선다 [0,0]
+NOT OK tower ep1b06b: 65%·30% 국면 전환 {"intros":0,"turns":0,"deaths":0,"events":0,"errors":0}
+ok tower ep1b06b: 정산은 붙들지 않는다(그 방의 규칙이 따로 기다린다)
+NOT OK tower ep1b06b (실행 오류) "Cannot read properties of undefined (reading 'wait')"
+NOT OK tower ep1b07: 다가가면 등장 장면 null
+NOT OK tower ep1b07: 싸움으로 넘어간다 null
+NOT OK tower ep1b07: 물건이 이 방 가운데 둘레에 선다 [0,0]
+NOT OK tower ep1b07: 65%·30% 국면 전환 {"intros":0,"turns":0,"deaths":0,"events":0,"errors":0}
+ok tower ep1b07: 정산은 붙들지 않는다(그 방의 규칙이 따로 기다린다)
+NOT OK tower ep1b07 (실행 오류) "Cannot read properties of undefined (reading 'wait')"
+NOT OK tower ep1b08: 다가가면 등장 장면 null
+NOT OK tower ep1b08: 싸움으로 넘어간다 null
+NOT OK tower ep1b08: 물건이 이 방 가운데 둘레에 선다 [0,0]
+NOT OK tower ep1b08: 65%·30% 국면 전환 {"intros":0,"turns":0,"deaths":0,"events":0,"errors":0}
+ok tower ep1b08: 정산은 붙들지 않는다(그 방의 규칙이 따로 기다린다)
+NOT OK tower ep1b08 (실행 오류) "Cannot read properties of undefined (reading 'wait')"
+NOT OK tower ep1b09: 다가가면 등장 장면 null
+NOT OK tower ep1b09: 싸움으로 넘어간다 null
+NOT OK tower ep1b09: 물건이 이 방 가운데 둘레에 선다 [0,0]
+NOT OK tower ep1b09: 65%·30% 국면 전환 {"intros":0,"turns":0,"deaths":0,"events":0,"errors":0}
+ok tower ep1b09: 정산은 붙들지 않는다(그 방의 규칙이 따로 기다린다)
+NOT OK tower ep1b09 (실행 오류) "Cannot read properties of undefined (reading 'wait')"
+NOT OK tower u201: 다가가면 등장 장면 null
+NOT OK tower u201: 싸움으로 넘어간다 null
+NOT OK tower u201: 물건이 이 방 가운데 둘레에 선다 [0,0]
+NOT OK tower u201: 65%·30% 국면 전환 {"intros":0,"turns":0,"deaths":0,"events":0,"errors":0}
+ok tower u201: 정산은 붙들지 않는다(그 방의 규칙이 따로 기다린다)
+NOT OK tower u201 (실행 오류) "Cannot read properties of undefined (reading 'wait')"
+NOT OK tower u202: 다가가면 등장 장면 null
+NOT OK tower u202: 싸움으로 넘어간다 null
+NOT OK tower u202: 물건이 이 방 가운데 둘레에 선다 [0,0]
+NOT OK tower u202: 65%·30% 국면 전환 {"intros":0,"turns":0,"deaths":0,"events":0,"errors":0}
+ok tower u202: 정산은 붙들지 않는다(그 방의 규칙이 따로 기다린다)
+NOT OK tower u202 (실행 오류) "Cannot read properties of undefined (reading 'wait')"
+NOT OK tower u204: 다가가면 등장 장면 null
+NOT OK tower u204: 싸움으로 넘어간다 null
+NOT OK tower u204: 물건이 이 방 가운데 둘레에 선다 [0,0]
+NOT OK tower u204: 65%·30% 국면 전환 {"intros":0,"turns":0,"deaths":0,"events":0,"errors":0}
+ok tower u204: 정산은 붙들지 않는다(그 방의 규칙이 따로 기다린다)
+NOT OK tower u204 (실행 오류) "Cannot read properties of undefined (reading 'wait')"
+NOT OK tower u205: 다가가면 등장 장면 null
+NOT OK tower u205: 싸움으로 넘어간다 null
+NOT OK tower u205: 물건이 이 방 가운데 둘레에 선다 [0,0]
+NOT OK tower u205: 65%·30% 국면 전환 {"intros":0,"turns":0,"deaths":0,"events":0,"errors":0}
+ok tower u205: 정산은 붙들지 않는다(그 방의 규칙이 따로 기다린다)
+NOT OK tower u205 (실행 오류) "Cannot read properties of undefined (reading 'wait')"
+NOT OK tower u206: 다가가면 등장 장면 null
+NOT OK tower u206: 싸움으로 넘어간다 null
+NOT OK tower u206: 물건이 이 방 가운데 둘레에 선다 [0,0]
+NOT OK tower u206: 65%·30% 국면 전환 {"intros":0,"turns":0,"deaths":0,"events":0,"errors":0}
+ok tower u206: 정산은 붙들지 않는다(그 방의 규칙이 따로 기다린다)
+NOT OK tower u206 (실행 오류) "Cannot read properties of undefined (reading 'wait')"
+NOT OK tower u203: 다가가면 등장 장면 null
+NOT OK tower u203: 싸움으로 넘어간다 null
+NOT OK tower u203: 물건이 이 방 가운데 둘레에 선다 [0,0]
+NOT OK tower u203: 65%·30% 국면 전환 {"intros":0,"turns":0,"deaths":0,"events":0,"errors":0}
+ok tower u203: 정산은 붙들지 않는다(그 방의 규칙이 따로 기다린다)
+NOT OK tower u203 (실행 오류) "Cannot read properties of undefined (reading 'wait')"
+NOT OK tower last305: 다가가면 등장 장면 null
+NOT OK tower last305: 싸움으로 넘어간다 null
+NOT OK tower last305: 물건이 이 방 가운데 둘레에 선다 [0,0]
+NOT OK tower last305: 65%·30% 국면 전환 {"intros":0,"turns":0,"deaths":0,"events":0,"errors":0}
+ok tower last305: 정산은 붙들지 않는다(그 방의 규칙이 따로 기다린다)
+NOT OK tower last305 (실행 오류) "Cannot read properties of undefined (reading 'wait')"
+NOT OK tower last301: 다가가면 등장 장면 null
+NOT OK tower last301: 싸움으로 넘어간다 null
+NOT OK tower last301: 물건이 이 방 가운데 둘레에 선다 [0,0]
+NOT OK tower last301: 65%·30% 국면 전환 {"intros":0,"turns":0,"deaths":0,"events":0,"errors":0}
+ok tower last301: 정산은 붙들지 않는다(그 방의 규칙이 따로 기다린다)
+NOT OK tower last301 (실행 오류) "Cannot read properties of undefined (reading 'wait')"
+NOT OK tower last302: 다가가면 등장 장면 null
+NOT OK tower last302: 싸움으로 넘어간다 null
+NOT OK tower last302: 물건이 이 방 가운데 둘레에 선다 [0,0]
+NOT OK tower last302: 65%·30% 국면 전환 {"intros":0,"turns":0,"deaths":0,"events":0,"errors":0}
+ok tower last302: 정산은 붙들지 않는다(그 방의 규칙이 따로 기다린다)
+NOT OK tower last302 (실행 오류) "Cannot read properties of undefined (reading 'wait')"
+NOT OK tower last303: 다가가면 등장 장면 null
+NOT OK tower last303: 싸움으로 넘어간다 null
+NOT OK tower last303: 물건이 이 방 가운데 둘레에 선다 [0,0]
+NOT OK tower last303: 65%·30% 국면 전환 {"intros":0,"turns":0,"deaths":0,"events":0,"errors":0}
+ok tower last303: 정산은 붙들지 않는다(그 방의 규칙이 따로 기다린다)
+NOT OK tower last303 (실행 오류) "Cannot read properties of undefined (reading 'wait')"
+ok base {}: 예전 전투 그대로
+ok dream {}: 예전 전투 그대로
+ok full {}: 예전 전투 그대로
+ok door {"coop":true}: 예전 전투 그대로
+ok tower {"cinema":true}: 예전 전투 그대로
+ok door {"robot":true}: 예전 전투 그대로
+ok door {"without":true}: 예전 전투 그대로
+ok tower {"without":true}: 예전 전투 그대로
+ok tower {"store":{"storyworld.r3080.rooms":"off"}}: 예전 전투 그대로
+ok door {"store":{"storyworld.r2951.scenes":"off"}}: 예전 전투 그대로
+ok 그 지역의 다른 보스(중간보스)에게는 장면이 붙지 않는다
+NOT OK 쉬는 곳 (실행 오류) "Cannot read properties of undefined (reading 'wait')"
+ok 장면 공격이 있는 보스
+NOT OK door u202: 전용 공격이 모두 나온다 [[],["감싸 쥐는 손","내리누르는 손"]]
+NOT OK door u202: 그 보스의 공격으로, 옛 상한 안에서 맞는다 0
+ok door u202: 공격도 이 방 안에서 움직인다
+NOT OK door ep1b06b: 전용 공격이 모두 나온다 [[],["그림자 채찍","맘몬의 입"]]
+NOT OK door ep1b06b: 그 보스의 공격으로, 옛 상한 안에서 맞는다 0
+ok door ep1b06b: 공격도 이 방 안에서 움직인다
+NOT OK door dist01: 전용 공격이 모두 나온다 [[],["조여드는 거미줄","떨어지는 고치"]]
+NOT OK door dist01: 그 보스의 공격으로, 옛 상한 안에서 맞는다 0
+ok door dist01: 공격도 이 방 안에서 움직인다
+NOT OK door dist02: 전용 공격이 모두 나온다 [[],["발목을 잡는 손","얼굴이 실린 물결"]]
+NOT OK door dist02: 그 보스의 공격으로, 옛 상한 안에서 맞는다 0
+ok door dist02: 공격도 이 방 안에서 움직인다
+NOT OK door dist03: 전용 공격이 모두 나온다 [[],["끊어진 사슬","일곱 그림자"]]
+NOT OK door dist03: 그 보스의 공격으로, 옛 상한 안에서 맞는다 0
+ok door dist03: 공격도 이 방 안에서 움직인다
+NOT OK door dist04: 전용 공격이 모두 나온다 [[],["동료의 칼","무덤에서 뻗은 손"]]
+NOT OK door dist04: 그 보스의 공격으로, 옛 상한 안에서 맞는다 0
+ok door dist04: 공격도 이 방 안에서 움직인다
+NOT OK door dist05: 전용 공격이 모두 나온다 [[],["기둥에서 뛰어내린 불","엇갈린 사슬"]]
+NOT OK door dist05: 그 보스의 공격으로, 옛 상한 안에서 맞는다 0
+ok door dist05: 공격도 이 방 안에서 움직인다
+NOT OK door dist06: 전용 공격이 모두 나온다 [[],["땅을 가르는 불","떨어지는 바위"]]
+NOT OK door dist06: 그 보스의 공격으로, 옛 상한 안에서 맞는다 0
+ok door dist06: 공격도 이 방 안에서 움직인다
+NOT OK door ep1a08: 전용 공격이 모두 나온다 [[],["떨어지는 등","닫히는 커튼"]]
+NOT OK door ep1a08: 그 보스의 공격으로, 옛 상한 안에서 맞는다 0
+ok door ep1a08: 공격도 이 방 안에서 움직인다
+NOT OK door ep1a09: 전용 공격이 모두 나온다 [[],["파고드는 줄","쏟아지는 약병"]]
+NOT OK door ep1a09: 그 보스의 공격으로, 옛 상한 안에서 맞는다 0
+ok door ep1a09: 공격도 이 방 안에서 움직인다
+NOT OK door ep1a10: 전용 공격이 모두 나온다 [[],["나를 속이던 말","깨진 달빛"]]
+NOT OK door ep1a10: 그 보스의 공격으로, 옛 상한 안에서 맞는다 0
+ok door ep1a10: 공격도 이 방 안에서 움직인다
+NOT OK door ep1b01: 전용 공격이 모두 나온다 [[],["솟구치는 물기둥","형상들의 해일"]]
+NOT OK door ep1b01: 그 보스의 공격으로, 옛 상한 안에서 맞는다 0
+ok door ep1b01: 공격도 이 방 안에서 움직인다
+NOT OK door ep1b02: 전용 공격이 모두 나온다 [[],["휘감는 비닐","무너지는 쓰레기 산"]]
+NOT OK door ep1b02: 그 보스의 공격으로, 옛 상한 안에서 맞는다 0
+ok door ep1b02: 공격도 이 방 안에서 움직인다
+NOT OK door ep1b03: 전용 공격이 모두 나온다 [[],["목을 노리는 뱀","깨져 나온 거울"]]
+NOT OK door ep1b03: 그 보스의 공격으로, 옛 상한 안에서 맞는다 0
+ok door ep1b03: 공격도 이 방 안에서 움직인다
+NOT OK door ep1b04: 전용 공격이 모두 나온다 [[],["날뛰는 부엌","삼키려는 위장"]]
+NOT OK door ep1b04: 그 보스의 공격으로, 옛 상한 안에서 맞는다 0
+ok door ep1b04: 공격도 이 방 안에서 움직인다
+NOT OK door ep1b05: 전용 공격이 모두 나온다 [[],["인형을 부리는 손","둘러선 웃는 가면"]]
+NOT OK door ep1b05: 그 보스의 공격으로, 옛 상한 안에서 맞는다 0
+ok door ep1b05: 공격도 이 방 안에서 움직인다
+NOT OK door ep1b06: 전용 공격이 모두 나온다 [[],["지폐의 올가미","떨어지는 금화"]]
+NOT OK door ep1b06: 그 보스의 공격으로, 옛 상한 안에서 맞는다 0
+ok door ep1b06: 공격도 이 방 안에서 움직인다
+NOT OK door ep1b08: 전용 공격이 모두 나온다 [[],["일곱 갈래 신호","웃는 화면"]]
+NOT OK door ep1b08: 그 보스의 공격으로, 옛 상한 안에서 맞는다 0
+ok door ep1b08: 공격도 이 방 안에서 움직인다
+NOT OK door ep1b09: 전용 공격이 모두 나온다 [[],["내리꽂는 다리","솟구치는 전선"]]
+NOT OK door ep1b09: 그 보스의 공격으로, 옛 상한 안에서 맞는다 0
+ok door ep1b09: 공격도 이 방 안에서 움직인다
+NOT OK door u201: 전용 공격이 모두 나온다 [[],["멈추지 않는 행진","쏟아지는 포탄"]]
+NOT OK door u201: 그 보스의 공격으로, 옛 상한 안에서 맞는다 0
+ok door u201: 공격도 이 방 안에서 움직인다
+NOT OK door u204: 전용 공격이 모두 나온다 [[],["지워지는 필름","지워진 얼굴들"]]
+NOT OK door u204: 그 보스의 공격으로, 옛 상한 안에서 맞는다 0
+ok door u204: 공격도 이 방 안에서 움직인다
+NOT OK door u205: 전용 공격이 모두 나온다 [[],["덮쳐 오는 그림자","거꾸로 흐르는 힘"]]
+NOT OK door u205: 그 보스의 공격으로, 옛 상한 안에서 맞는다 0
+ok door u205: 공격도 이 방 안에서 움직인다
+NOT OK door u206: 전용 공격이 모두 나온다 [[],["후려치는 테이프","떨어지는 그릇"]]
+NOT OK door u206: 그 보스의 공격으로, 옛 상한 안에서 맞는다 0
+ok door u206: 공격도 이 방 안에서 움직인다
+NOT OK door u203: 전용 공격이 모두 나온다 [[],["맞물리는 철판","갑옷을 묶던 사슬"]]
+NOT OK door u203: 그 보스의 공격으로, 옛 상한 안에서 맞는다 0
+ok door u203: 공격도 이 방 안에서 움직인다
+NOT OK door last305: 전용 공격이 모두 나온다 [[],["늑대 몰이","솟구치는 말뚝"]]
+NOT OK door last305: 그 보스의 공격으로, 옛 상한 안에서 맞는다 0
+ok door last305: 공격도 이 방 안에서 움직인다
+NOT OK door last301: 전용 공격이 모두 나온다 [[],["여섯 줄기의 검격","성벽을 넘는 바다"]]
+NOT OK door last301: 그 보스의 공격으로, 옛 상한 안에서 맞는다 0
+ok door last301: 공격도 이 방 안에서 움직인다
+NOT OK door last302: 전용 공격이 모두 나온다 [[],["손목을 감는 실","끌려온 주민"]]
+NOT OK door last302: 그 보스의 공격으로, 옛 상한 안에서 맞는다 0
+ok door last302: 공격도 이 방 안에서 움직인다
+NOT OK door last303: 전용 공격이 모두 나온다 [[],["잠을 빼앗는 시선","겹겹의 잔상"]]
+NOT OK door last303: 그 보스의 공격으로, 옛 상한 안에서 맞는다 0
+ok door last303: 공격도 이 방 안에서 움직인다
+NOT OK tower u202: 전용 공격이 모두 나온다 [[],["감싸 쥐는 손","내리누르는 손"]]
+NOT OK tower u202: 그 보스의 공격으로, 옛 상한 안에서 맞는다 0
+ok tower u202: 공격도 이 방 안에서 움직인다
+NOT OK tower ep1b06b: 전용 공격이 모두 나온다 [[],["그림자 채찍","맘몬의 입"]]
+NOT OK tower ep1b06b: 그 보스의 공격으로, 옛 상한 안에서 맞는다 0
+ok tower ep1b06b: 공격도 이 방 안에서 움직인다
+NOT OK tower dist01: 전용 공격이 모두 나온다 [[],["조여드는 거미줄","떨어지는 고치"]]
+NOT OK tower dist01: 그 보스의 공격으로, 옛 상한 안에서 맞는다 0
+ok tower dist01: 공격도 이 방 안에서 움직인다
+NOT OK tower dist02: 전용 공격이 모두 나온다 [[],["발목을 잡는 손","얼굴이 실린 물결"]]
+NOT OK tower dist02: 그 보스의 공격으로, 옛 상한 안에서 맞는다 0
+ok tower dist02: 공격도 이 방 안에서 움직인다
+NOT OK tower dist03: 전용 공격이 모두 나온다 [[],["끊어진 사슬","일곱 그림자"]]
+NOT OK tower dist03: 그 보스의 공격으로, 옛 상한 안에서 맞는다 0
+ok tower dist03: 공격도 이 방 안에서 움직인다
+NOT OK tower dist04: 전용 공격이 모두 나온다 [[],["동료의 칼","무덤에서 뻗은 손"]]
+NOT OK tower dist04: 그 보스의 공격으로, 옛 상한 안에서 맞는다 0
+ok tower dist04: 공격도 이 방 안에서 움직인다
+NOT OK tower dist05: 전용 공격이 모두 나온다 [[],["기둥에서 뛰어내린 불","엇갈린 사슬"]]
+NOT OK tower dist05: 그 보스의 공격으로, 옛 상한 안에서 맞는다 0
+ok tower dist05: 공격도 이 방 안에서 움직인다
+NOT OK tower dist06: 전용 공격이 모두 나온다 [[],["땅을 가르는 불","떨어지는 바위"]]
+NOT OK tower dist06: 그 보스의 공격으로, 옛 상한 안에서 맞는다 0
+ok tower dist06: 공격도 이 방 안에서 움직인다
+NOT OK tower ep1a08: 전용 공격이 모두 나온다 [[],["떨어지는 등","닫히는 커튼"]]
+NOT OK tower ep1a08: 그 보스의 공격으로, 옛 상한 안에서 맞는다 0
+ok tower ep1a08: 공격도 이 방 안에서 움직인다
+NOT OK tower ep1a09: 전용 공격이 모두 나온다 [[],["파고드는 줄","쏟아지는 약병"]]
+NOT OK tower ep1a09: 그 보스의 공격으로, 옛 상한 안에서 맞는다 0
+ok tower ep1a09: 공격도 이 방 안에서 움직인다
+NOT OK tower ep1a10: 전용 공격이 모두 나온다 [[],["나를 속이던 말","깨진 달빛"]]
+NOT OK tower ep1a10: 그 보스의 공격으로, 옛 상한 안에서 맞는다 0
+ok tower ep1a10: 공격도 이 방 안에서 움직인다
+NOT OK tower ep1b01: 전용 공격이 모두 나온다 [[],["솟구치는 물기둥","형상들의 해일"]]
+NOT OK tower ep1b01: 그 보스의 공격으로, 옛 상한 안에서 맞는다 0
+ok tower ep1b01: 공격도 이 방 안에서 움직인다
+NOT OK tower ep1b02: 전용 공격이 모두 나온다 [[],["휘감는 비닐","무너지는 쓰레기 산"]]
+NOT OK tower ep1b02: 그 보스의 공격으로, 옛 상한 안에서 맞는다 0
+ok tower ep1b02: 공격도 이 방 안에서 움직인다
+NOT OK tower ep1b03: 전용 공격이 모두 나온다 [[],["목을 노리는 뱀","깨져 나온 거울"]]
+NOT OK tower ep1b03: 그 보스의 공격으로, 옛 상한 안에서 맞는다 0
+ok tower ep1b03: 공격도 이 방 안에서 움직인다
+NOT OK tower ep1b04: 전용 공격이 모두 나온다 [[],["날뛰는 부엌","삼키려는 위장"]]
+NOT OK tower ep1b04: 그 보스의 공격으로, 옛 상한 안에서 맞는다 0
+ok tower ep1b04: 공격도 이 방 안에서 움직인다
+NOT OK tower ep1b05: 전용 공격이 모두 나온다 [[],["인형을 부리는 손","둘러선 웃는 가면"]]
+NOT OK tower ep1b05: 그 보스의 공격으로, 옛 상한 안에서 맞는다 0
+ok tower ep1b05: 공격도 이 방 안에서 움직인다
+NOT OK tower ep1b06: 전용 공격이 모두 나온다 [[],["지폐의 올가미","떨어지는 금화"]]
+NOT OK tower ep1b06: 그 보스의 공격으로, 옛 상한 안에서 맞는다 0
+ok tower ep1b06: 공격도 이 방 안에서 움직인다
+NOT OK tower ep1b08: 전용 공격이 모두 나온다 [[],["일곱 갈래 신호","웃는 화면"]]
+NOT OK tower ep1b08: 그 보스의 공격으로, 옛 상한 안에서 맞는다 0
+ok tower ep1b08: 공격도 이 방 안에서 움직인다
+NOT OK tower ep1b09: 전용 공격이 모두 나온다 [[],["내리꽂는 다리","솟구치는 전선"]]
+NOT OK tower ep1b09: 그 보스의 공격으로, 옛 상한 안에서 맞는다 0
+ok tower ep1b09: 공격도 이 방 안에서 움직인다
+NOT OK tower u201: 전용 공격이 모두 나온다 [[],["멈추지 않는 행진","쏟아지는 포탄"]]
+NOT OK tower u201: 그 보스의 공격으로, 옛 상한 안에서 맞는다 0
+ok tower u201: 공격도 이 방 안에서 움직인다
+NOT OK tower u204: 전용 공격이 모두 나온다 [[],["지워지는 필름","지워진 얼굴들"]]
+NOT OK tower u204: 그 보스의 공격으로, 옛 상한 안에서 맞는다 0
+ok tower u204: 공격도 이 방 안에서 움직인다
+NOT OK tower u205: 전용 공격이 모두 나온다 [[],["덮쳐 오는 그림자","거꾸로 흐르는 힘"]]
+NOT OK tower u205: 그 보스의 공격으로, 옛 상한 안에서 맞는다 0
+ok tower u205: 공격도 이 방 안에서 움직인다
+NOT OK tower u206: 전용 공격이 모두 나온다 [[],["후려치는 테이프","떨어지는 그릇"]]
+NOT OK tower u206: 그 보스의 공격으로, 옛 상한 안에서 맞는다 0
+ok tower u206: 공격도 이 방 안에서 움직인다
+NOT OK tower u203: 전용 공격이 모두 나온다 [[],["맞물리는 철판","갑옷을 묶던 사슬"]]
+NOT OK tower u203: 그 보스의 공격으로, 옛 상한 안에서 맞는다 0
+ok tower u203: 공격도 이 방 안에서 움직인다
+NOT OK tower last305: 전용 공격이 모두 나온다 [[],["늑대 몰이","솟구치는 말뚝"]]
+NOT OK tower last305: 그 보스의 공격으로, 옛 상한 안에서 맞는다 0
+ok tower last305: 공격도 이 방 안에서 움직인다
+NOT OK tower last301: 전용 공격이 모두 나온다 [[],["여섯 줄기의 검격","성벽을 넘는 바다"]]
+NOT OK tower last301: 그 보스의 공격으로, 옛 상한 안에서 맞는다 0
+ok tower last301: 공격도 이 방 안에서 움직인다
+NOT OK tower last302: 전용 공격이 모두 나온다 [[],["손목을 감는 실","끌려온 주민"]]
+NOT OK tower last302: 그 보스의 공격으로, 옛 상한 안에서 맞는다 0
+ok tower last302: 공격도 이 방 안에서 움직인다
+NOT OK tower last303: 전용 공격이 모두 나온다 [[],["잠을 빼앗는 시선","겹겹의 잔상"]]
+NOT OK tower last303: 그 보스의 공격으로, 옛 상한 안에서 맞는다 0
+ok tower last303: 공격도 이 방 안에서 움직인다
+NOT OK 스스로 쓰는 횟수도 이야기 모드와 같다 [[6,6],[0,0],[0,0]]
+ok 본진에서는 쓰지 않는다
+ok story: 벤 자국과 밀림 1
+NOT OK door: 벤 자국과 밀림 1
+NOT OK tower: 벤 자국과 밀림 1
+ok base: 벤 자국과 밀림 0
+ok dream: 벤 자국과 밀림 0
+ok full: 벤 자국과 밀림 0
+NOT OK door: 기술 이름을 띄운다
+NOT OK tower: 기술 이름을 띄운다
+ok base: 기술 이름을 띄우지 않는다
+ok dream: 기술 이름을 띄우지 않는다
+ok full: 기술 이름을 띄우지 않는다
+ok story: 첫 보스 무대도 열린다
+NOT OK story: 검은 나무가 그 방 가운데에 맞춰 선다
+NOT OK door: 첫 보스 무대도 열린다 null
+NOT OK door: 검은 나무가 그 방 가운데에 맞춰 선다
+NOT OK 뿌리의 문지기 (실행 오류) "Cannot read properties of undefined (reading 'wait')"
+ok 겹이 없으면 예전처럼 2.2초 뒤 본진으로
+NOT OK 처치 장면이 5초면 그 뒤에 본진으로(한 번, 승리로) [[2.233333333333335,true]]
+ok 장면이 없는 보스는 2.2초 그대로
+ok 겹이 없으면 예전처럼 바로 문이 열린다
+ok 깬 기록은 쓰러진 순간 남는다(장면 도중 나가도 잃지 않음)
+NOT OK 문과 다음 층은 처치 장면이 끝난 뒤 한 번 {"rec":[0],"door":[0],"next":[0.6]}
+NOT OK 북쪽에 입구 둘을 놓을 수 있다
+ok 다른 쪽은 여전히 못 덮는다
+ok 0,0,100,104: 두 입구가 겹치지 않고 경기장 안
+NOT OK 0,0,100,104: 다른 문·둥지와도 겹치지 않는다 [0,42.4,60,10,42.2,52.3,32.6]
+ok 0,0,100,104: 원래 입구 자리는 그대로
+ok 0,0,87,113: 두 입구가 겹치지 않고 경기장 안
+NOT OK 0,0,87,113: 다른 문·둥지와도 겹치지 않는다 [0,42.4,60,10,42.2,52.3,32.6]
+ok 0,0,87,113: 원래 입구 자리는 그대로
+ok 0,0,44,40: 두 입구가 겹치지 않고 경기장 안
+NOT OK 0,0,44,40: 다른 문·둥지와도 겹치지 않는다 [0,25.2,35.6,6,29.7,36.1,21.4]
+ok 0,0,44,40: 원래 입구 자리는 그대로
+ok 0,0,26,22: 두 입구가 겹치지 않고 경기장 안
+NOT OK 0,0,26,22: 다른 문·둥지와도 겹치지 않는다 [0,12.4,17.6,6,17.2,18.6,9.2]
+ok 0,0,26,22: 원래 입구 자리는 그대로
+NOT OK 완전 3D 입구를 스스로 놓는다 []
+NOT OK 북쪽 문이 열리는 때에 같이 열린다
+NOT OK 북쪽 문이 닫혀 있으면 닫힌다
+NOT OK 완전 3D 를 끄면 그 입구가 없다
+NOT OK 그 입구는 완전 3D 로 들여보낸다 []
+NOT OK 입구마다 시점 (실행 오류) "V is not a function"
+NOT OK 탑 상태에 고른 시점이 실린다
+NOT OK 장면보다 먼저 실린다
+NOT OK 공개판 확인 목록과 CI 에 있다
+NOT OK 원본과 실행본이 같다
+ok 숫자와 키를 바꾸지 않는다
+R3080 152/593

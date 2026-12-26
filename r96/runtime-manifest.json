@@ -98769,8 +98769,8 @@
     },
     {
       "path": "boss-impact-r2950.js",
-      "bytes": 17375,
-      "sha256": "3dedcb62da45744a6c7ee10b6ce1ca69cc6e5deee915fd18356b11455974484e"
+      "bytes": 17438,
+      "sha256": "2f4f891b2f96413cd76767b53b4549f8dad363155578ad02162d24fa99f90ab7"
     },
     {
       "path": "boss-life-r1484.js",
@@ -98811,6 +98811,11 @@
       "path": "boss-rooms-r1741.js",
       "bytes": 34896,
       "sha256": "6ba4877f822c2c1016731638c2df453cd92930b10ca0ce7658b2263d84726783"
+    },
+    {
+      "path": "boss-rooms-r3080.js",
+      "bytes": 4519,
+      "sha256": "2c18588be4ef0afbecc40d1ca12c76d9447e44fa847406e31a9f9aea432a6a81"
     },
     {
       "path": "boss-root-bind-r1383.js",
@@ -98869,8 +98874,8 @@
     },
     {
       "path": "boss-scenes-r2951.js",
-      "bytes": 66682,
-      "sha256": "5692ba4abea4c6ee7f5e2d7cf2781f5565957af68781246256c25b25a77b592b"
+      "bytes": 67144,
+      "sha256": "5b41b091b8aa43dc62e9e0cdae987530bef85678b525c5f8dd2d89d8e4e09560"
     },
     {
       "path": "boss-scenes-r2953.js",
@@ -98889,13 +98894,13 @@
     },
     {
       "path": "boss-scenes-r2958.js",
-      "bytes": 41608,
-      "sha256": "266dd14abe5cc319f74e40bce1a71bd391f4942296fa2e7a9ca6a9f79026a89b"
+      "bytes": 41757,
+      "sha256": "e451713c914239f491481f74d80ca822f86edbbee80f42a16d8c4b088b1981b3"
     },
     {
       "path": "boss-scenes-r2959.js",
-      "bytes": 31891,
-      "sha256": "f15d63119c0aa582b938f85776d865ffa21e0c57f89ec2461474270bd8dedd52"
+      "bytes": 31924,
+      "sha256": "1d31d1af560aa85f0a9c216fcd60d9eb311447a57703b04cd09b69fcae645ed5"
     },
     {
       "path": "boss-scenes-r2960.js",
@@ -98944,8 +98949,8 @@
     },
     {
       "path": "boss-stage-r1641.js",
-      "bytes": 32227,
-      "sha256": "016b44b7d633302b3a4b5fa7b7868db33bbd27b241119a373849d89ad2a8cbd0"
+      "bytes": 32577,
+      "sha256": "d25806956e2c922583d2246c4d29ef361c0c9b834e03da89b556ed26e1e2e582"
     },
     {
       "path": "boss-unique-r1358.js",
@@ -100169,8 +100174,8 @@
     },
     {
       "path": "first-boss-stage-r2460.js",
-      "bytes": 73523,
-      "sha256": "9405d83793cecb0ed1f5196033a8bdaf639cfaa86f83cf4c9ee51eb7dce79597"
+      "bytes": 74277,
+      "sha256": "bc0acf5be344c9da669bccdee61a0770693d3474f2c2f78e98ff3ff475047e48"
     },
     {
       "path": "first-duel-r2071.js",
@@ -100869,8 +100874,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 6624035,
-      "sha256": "f5ffff937fe131982025840047438e4e7f2ce8d3421d8f5a4f4834724105b46f"
+      "bytes": 6624081,
+      "sha256": "da64fa34a0017f91d1ddf6312a9a058ce9e95178e4509bb9921c86a7028327d3"
     },
     {
       "path": "ink-chars-r1090.js",
@@ -102864,8 +102869,8 @@
     },
     {
       "path": "survival-wings-r1430.js",
-      "bytes": 71618,
-      "sha256": "7ea3302b668eaeb236095815e5543953a5240ae04da58ad932fdc6ae3d4fe083"
+      "bytes": 72760,
+      "sha256": "11b6bcd2f134fd87d824b6c694df2ccaba1a7ca29c21ec40d05c536557e6c144"
     },
     {
       "path": "swamp-hands-r474.js",
@@ -102964,8 +102969,8 @@
     },
     {
       "path": "tower-3d-r1431.js",
-      "bytes": 176575,
-      "sha256": "9af11554c997aab29b7e628dc6a5899bfa980ec9427031dd6cc9f70363cd01ab"
+      "bytes": 177116,
+      "sha256": "d11a06a9bcfb4957ebe42b8f063519cc9a6acb5d99823141751c404d1139b4c5"
     },
     {
       "path": "tower-boss3d-r2490.js",
@@ -102974,8 +102979,8 @@
     },
     {
       "path": "tower-full3d-r1487.js",
-      "bytes": 145394,
-      "sha256": "3e2d1542b9244e766eda893978d7ff04ca9d486759b8ba1ea6e6df1b8acdcb49"
+      "bytes": 146603,
+      "sha256": "9f5145ba09800b445f4c1d996031e0fbc70f35f06e2b419e5b3fb4a769d96787"
     },
     {
       "path": "tower-hero-model-r1509.js",
@@ -103293,9 +103298,9 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 20658,
-  "totalBytes": 2902045854,
-  "webHTMLSha256": "f5ffff937fe131982025840047438e4e7f2ce8d3421d8f5a4f4834724105b46f",
+  "fileCount": 20659,
+  "totalBytes": 2902055122,
+  "webHTMLSha256": "da64fa34a0017f91d1ddf6312a9a058ce9e95178e4509bb9921c86a7028327d3",
   "largest": [
     {
       "path": "index.html",
