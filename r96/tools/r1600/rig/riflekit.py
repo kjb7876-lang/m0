@@ -95,7 +95,7 @@ def _elb(j):
             r=ch.T@(f['E'+k]-P);z=ch.T@(f['S'+k]-P);E[a,i]=r;S[a,i]=z;side=r[0]*sg;up=r[1]-z[1]
             C[a,i]=(max(0,abs(f['twist'+k])-55)/25)**2+(max(0,f['dev'+k]-40)/22)**2+.35*(1-np.cos(np.radians(d)))+(1-.85*kp)*(max(0,.19-side)/.045)**2*(r[2]<.17)+(max(0,up+.02)/.08)**2+kp*((max(0,.055-f['E'+k][1])/.03)**2+(max(0,f['E'+k][1]-.19)/.05)**2)      # on the ground the elbows rest out at the sides, neither in the earth nor up behind the back
             if k=='L' and kp<.5:C[a,i]=(max(0,abs(f['twistL'])-55)/22)**2+(max(0,f['devL']-38)/20)**2+(max(0,up+.08)/.08)**2+clear(Rg,Pg,f,q,s.c.ix)
-            if k=='R' and s.cyc and q.get('st_',1.)<1:C[a,i]+=clearR(Pg,f,q,s.c.ix)
+            if k=='R' and s.cyc and q.get('st_',1.)<1:C[a,i]+=clearR(Pg,f,q,s.c.ix)+(1-q.get('st_',1.))*(max(0,r[2]-getattr(s,'backR',9.))/.05)**2      # backR: the right elbow stays this far back, so that the arm does not whip round when he runs up and fires at once (qa/r1610)
     return C,E,S
 class Shot(Hero):
     """preview with the rifle in the hands"""
