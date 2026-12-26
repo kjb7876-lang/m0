@@ -5,5 +5,4 @@ require('../mob3d/hull.cjs')('R2793',__filename,[
  {kind:'gate26',name:'시간수문장 26',zone:'kair08',glb:'assets/mob3d/r2793-kair08-time-gatekeeper-26.glb',art:'assets/r1395/153-kair08-time-gatekeeper-26/',sit:true,others:['상위수문장 49','대수문장 01']},
  {kind:'gate40',name:'시간수문장 40',zone:'kair10',glb:'assets/mob3d/r2793-kair10-time-gatekeeper-40.glb',art:'assets/r1395/170-kair10-time-gatekeeper-40/',others:['상위수문장 49','대수문장 01']},
  {kind:'gate47',name:'시간수문장 47',zone:'kair02',glb:'assets/mob3d/r2793-kair02-time-gatekeeper-47.glb',art:'assets/r1395/179-kair02-time-gatekeeper-47/',others:['상위수문장 49','대수문장 01']},
- {kind:'gate48',name:'시간수문장 48',zone:'kair02',glb:'assets/mob3d/r2793-kair02-time-gatekeeper-48.glb',art:'assets/r1395/180-kair02-time-gatekeeper-48/',others:['상위수문장 49','대수문장 01']},
 ]);

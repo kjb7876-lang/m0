@@ -5668,11 +5668,6 @@
       "sha256": "5feeeea371bc8b0acd428e58ee678c295e177184dfbf1f7ce6d524214adb310c"
     },
     {
-      "path": "assets/mob3d/r2235-faceless-student.glb",
-      "bytes": 654108,
-      "sha256": "ea232663ef9d272f111d9d5079408b72545a2b15bd6a9a29082d121598518cf2"
-    },
-    {
       "path": "assets/mob3d/r2236-chalk-escaped-writing.glb",
       "bytes": 753076,
       "sha256": "fbb8a0a35b48ec102ee7622325dc701e64ebf47a2fdcb7eea95c48d14f5dee7e"
@@ -5751,11 +5746,6 @@
       "path": "assets/mob3d/r2251-sealed-names.glb",
       "bytes": 655960,
       "sha256": "ec1051d767b3b42d2892c44222c4011789c90454c5a86eba0b1bb1ea5edaba21"
-    },
-    {
-      "path": "assets/mob3d/r2252-wall-clockhand-wreck.glb",
-      "bytes": 760864,
-      "sha256": "7960266fdb47c0def8d5c6a36268e9e13ced6157f53c5a3837c2e82e3e3bee76"
     },
     {
       "path": "assets/mob3d/r2320-dist05-black-pillar-gargoyle-beast.glb",
@@ -5963,11 +5953,6 @@
       "sha256": "012c1ba82b899f3db130a5213f0edafe627c65b2def4b0ec4b600c3355fd82f9"
     },
     {
-      "path": "assets/mob3d/r2793-kair02-time-gatekeeper-48.glb",
-      "bytes": 422996,
-      "sha256": "dd731768ade8d19d83db0755db6d3f0395fa06185cb46624e9159d656180a52c"
-    },
-    {
       "path": "assets/mob3d/r2793-kair07-time-gatekeeper-21.glb",
       "bytes": 545264,
       "sha256": "a205c44a6264357dd596cc2cc51e19cf01b01c2e4acd799714052503b8d2beec"
@@ -5993,11 +5978,6 @@
       "sha256": "b9e2e05bde709744f4a1031a5b5cb1a6ffd977f9d3fc4fd5ec263f45e701dbe4"
     },
     {
-      "path": "assets/mob3d/r2794-hando02-collapse-line-sentry.glb",
-      "bytes": 414544,
-      "sha256": "9962e9caf24021e287ecf14ac00a62c8e34a13e7a6e711735a59a561ee993d02"
-    },
-    {
       "path": "assets/mob3d/r2794-hando02-memory-excision-linker.glb",
       "bytes": 385392,
       "sha256": "16f825556bea0610515d25125478998b9d611028a91283cf5036efdfa503e8c1"
@@ -6018,11 +5998,6 @@
       "sha256": "f72fcef6b256d37c747ce70ce1fd5ee5d7e18dbacbd83de2616461254facf98b"
     },
     {
-      "path": "assets/mob3d/r2794-murder03-rooftop-memory-echo-1.glb",
-      "bytes": 474240,
-      "sha256": "5d2a488b111152470e4d796310803ad1ace067a5f4e3bee8836a22d7956b74ca"
-    },
-    {
       "path": "assets/mob3d/r2794-repeated-fall-causality-echo.glb",
       "bytes": 396956,
       "sha256": "7095299d938b702416dedeb2575e3f829b64b6630eba92238199e2f660fd8fd2"
@@ -6036,11 +6011,6 @@
       "path": "assets/mob3d/r2795-alien-invader.glb",
       "bytes": 507316,
       "sha256": "8eb394bda6008e1d11b12cfb60a4b92319677b1083833ed43171f85cbd8c6a72"
-    },
-    {
-      "path": "assets/mob3d/r2795-next-seat-shot.glb",
-      "bytes": 440492,
-      "sha256": "6bf861507625c53eb3630738f349ec7f7d55a7a7f9e3ddf47b74a31dda308c15"
     },
     {
       "path": "assets/mob3d/r2796-bomb-memory-cyber-hound.glb",
@@ -6103,11 +6073,6 @@
       "sha256": "e71cbc3d0d688b18e872e50d4ffa343f867f89872d3332d9dda8da94c9b9f83d"
     },
     {
-      "path": "assets/mob3d/r2801-kair02-time-gatekeeper-45.glb",
-      "bytes": 405112,
-      "sha256": "ce9b16aae4e92d1bf5a7fe7c46d62d1cb6486dc35472855f7429f1c352ea2862"
-    },
-    {
       "path": "assets/mob3d/r2801-kair07-time-gatekeeper-19.glb",
       "bytes": 525028,
       "sha256": "8bc1def49c78d6c4429a60bb5b62aaa37887a1f2bf7fca0ea5530a12fdb0b882"
@@ -6138,24 +6103,9 @@
       "sha256": "cd4904ae45b88968cabbd09dd952d41f784fce82ffe3994c3deb1543a7ed1ceb"
     },
     {
-      "path": "assets/mob3d/r2801-kair09-time-gatekeeper-31.glb",
-      "bytes": 393352,
-      "sha256": "110cb157f0e43dc028fe912870fb8b259e46102c4eadac088eecb8792e907b91"
-    },
-    {
-      "path": "assets/mob3d/r2801-kair09-time-gatekeeper-32.glb",
-      "bytes": 366792,
-      "sha256": "5df6d0b1b56c9c20574122ecf2f9837ea0be5a97e9ea561be5ad717331ee2957"
-    },
-    {
       "path": "assets/mob3d/r2801-kair09-time-gatekeeper-33.glb",
       "bytes": 311972,
       "sha256": "d04c845a4b0a7f99e00f44b7d7462f4fa6791f2c6a2a01404477c3090e88c717"
-    },
-    {
-      "path": "assets/mob3d/r2801-kair09-time-gatekeeper-35.glb",
-      "bytes": 463464,
-      "sha256": "191f75c6a75e04ebd0b05f1849201e6c2aaa2a8e2ffb981c01a712a52776fb35"
     },
     {
       "path": "assets/mob3d/r2801-mechanized-obedience-seal-orb.glb",
@@ -6341,6 +6291,56 @@
       "path": "assets/mob3d/r2809-shadow-without-white.glb",
       "bytes": 246368,
       "sha256": "88b149a3134b57bbdba2cd6872f41bf2f477624736624167e1e1c1f03cf7f77a"
+    },
+    {
+      "path": "assets/mob3d/r2811-faceless-student.glb",
+      "bytes": 361192,
+      "sha256": "3b44b79e6d065d528412cb96ced9998868c299d8027131bf2e62a987907a9d6d"
+    },
+    {
+      "path": "assets/mob3d/r2811-hando02-collapse-line-sentry.glb",
+      "bytes": 294696,
+      "sha256": "2151cdf1387ad0f5a7c2515f1e6c8e0ddc8a29c76ee7b6c64e0f37f6b60e0761"
+    },
+    {
+      "path": "assets/mob3d/r2811-kair02-time-gatekeeper-45.glb",
+      "bytes": 415044,
+      "sha256": "9c4803459878f958b05f780116c4e90f2a85c01eea916b328ba11ecca1567eb7"
+    },
+    {
+      "path": "assets/mob3d/r2811-kair02-time-gatekeeper-48.glb",
+      "bytes": 443292,
+      "sha256": "d1ef4788e9f22c17bbbefb8cabefa025925eaf04c3de0028049f03c378169385"
+    },
+    {
+      "path": "assets/mob3d/r2811-kair09-time-gatekeeper-31.glb",
+      "bytes": 528976,
+      "sha256": "66d0ccd1fd8faafdf4e1c22419f08fb7669041e9cb3ceed72bf6d83de7f5e514"
+    },
+    {
+      "path": "assets/mob3d/r2811-kair09-time-gatekeeper-32.glb",
+      "bytes": 527484,
+      "sha256": "51354a3f6d537552de04a2c51e2dcc006f16c0ae66a135d2af238919c98d6d54"
+    },
+    {
+      "path": "assets/mob3d/r2811-kair09-time-gatekeeper-35.glb",
+      "bytes": 605084,
+      "sha256": "3e96088204c5eaf9e4a2ef971652c312a255c48cd8ea383ffde3272b4d642c0c"
+    },
+    {
+      "path": "assets/mob3d/r2811-murder03-rooftop-memory-echo.glb",
+      "bytes": 418624,
+      "sha256": "f061de6638eb89d531d9851a0c79dcf5d5958d7dfafe0dfcfbc2c53dafa07782"
+    },
+    {
+      "path": "assets/mob3d/r2811-next-seat-shot.glb",
+      "bytes": 372196,
+      "sha256": "1de62898d1443d8f2879cca158bdfe914ec347f18149094ffadaab408e7e5167"
+    },
+    {
+      "path": "assets/mob3d/r2811-wall-clockhand-wreck.glb",
+      "bytes": 564356,
+      "sha256": "d4e46a1a54def299bbddb2f7df6b659a89a5ee70db0a67d32187b54db5345277"
     },
     {
       "path": "assets/murder/hotel_clerk.png",
@@ -101219,8 +101219,8 @@
     },
     {
       "path": "mob-3d-hf-r1410.js",
-      "bytes": 123795,
-      "sha256": "1a4c5d27dc64cdf0a319b032afb0f8ce01994b0935f861ecd8608bce3eef43f4"
+      "bytes": 123715,
+      "sha256": "1183d465eae0a9bea2723df2b5f98642e23a590f303ee0ccfb5e59e381b4dac6"
     },
     {
       "path": "mob-3d-hq-r1339.js",
@@ -103369,7 +103369,7 @@
     }
   ],
   "fileCount": 20673,
-  "totalBytes": 2927139948,
+  "totalBytes": 2926874848,
   "webHTMLSha256": "3f1f5a7f3e2254a9179db82bda74e5427efb8cf2928087843dc9d1dbe1c17c2b",
   "largest": [
     {

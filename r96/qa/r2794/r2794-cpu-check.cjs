@@ -3,9 +3,7 @@ require('../mob3d/hull.cjs')('R2794',__filename,[
  {kind:'relief150',name:'시간핵의 명령 파동',zone:'kair03',glb:'assets/mob3d/r2794-kair03-timecore-order-wave-5.glb',art:'assets/r1395/107-kair03-timecore-order-wave-5/'},
  {kind:'relief150b',name:'시간핵의 명령 파동 3',zone:'kair03',glb:'assets/mob3d/r2794-kair03-timecore-order-wave-3.glb',art:'assets/r1395/106-kair03-timecore-order-wave-3/',twin:'relief150'},
  {kind:'relief153',name:'악몽 정찰체',zone:'hando01',glb:'assets/mob3d/r2794-hando01-nightmare-scout.glb',art:'assets/r1395/110-hando01-nightmare-scout/'},
- {kind:'relief154',name:'붕괴선 파수병',zone:'hando02',glb:'assets/mob3d/r2794-hando02-collapse-line-sentry.glb',art:'assets/r1395/112-hando02-collapse-line-sentry/',sit:true},
  {kind:'relief155',name:'기억절제 연결자',zone:'hando02',glb:'assets/mob3d/r2794-hando02-memory-excision-linker.glb',art:'assets/r1395/111-hando02-memory-excision-linker/'},
- {kind:'relief166',name:'옥상으로 돌아온 기억 잔향',zone:'murder03',glb:'assets/mob3d/r2794-murder03-rooftop-memory-echo-1.glb',art:'assets/r1395/120-murder03-rooftop-memory-echo-1/'},
  {kind:'relief167',name:'반복된 추락의 인과 잔향',zone:'murder03',glb:'assets/mob3d/r2794-repeated-fall-causality-echo.glb',art:'assets/r1452/12-repeated-fall-causality-echo/'},
  {kind:'relief161',name:'지워진 CCTV 기록의 잔향',zone:'murder02',glb:'assets/mob3d/r2794-murder02-erased-cctv-echo-1.glb',art:'assets/r1395/116-murder02-erased-cctv-echo-1/'},
 ]);
