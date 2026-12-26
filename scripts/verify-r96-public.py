@@ -13,6 +13,10 @@ for v in rows:
   expected[v['path']]=v['sha256']
  if v["path"] == "hero-ascend-r1510.js":
   expected[v["path"]]=v["sha256"]
+ if v["path"] == 'boss-impact-r2950.js' or v["path"].startswith("assets/r2950/"):
+  expected[v["path"]]=v["sha256"]
+ if v["path"] == 'boss-scenes-r2951.js' or v["path"].startswith("assets/r2951/"):
+  expected[v["path"]]=v["sha256"]
  if v["path"] in ('action-r2130.js', 'first-boss-stage-r2460.js', 'combat-feel-r2461.js') or v["path"].startswith("assets/r2130/"):
   expected[v["path"]]=v["sha256"]
  if v["path"] in ('first-face-r2066.js', 'first-tale-r2067.js', 'first-hud-r2069.js', 'first-sound-r2073.js','first-duel-r2071.js','first-step-r2074.js','story-note-r2068.js','css-has-r2178.js') or v["path"].startswith(("assets/r2066/", "assets/r2069/")):
@@ -20,6 +24,8 @@ for v in rows:
  if v["path"] == 'ui-craft-r2293.js' or v["path"].startswith("assets/r2293/"):
   expected[v["path"]]=v["sha256"]
  if v["path"] == 'hud-craft-r2300.js' or v["path"].startswith("assets/r2300/"):
+  expected[v["path"]]=v["sha256"]
+ if v["path"] in ("ally-hero3d-r2740.js", "spirit-beast-3d-r2860.js", "hero-echo-3d-r2862.js") or v["path"].startswith(("assets/r2740/", "assets/r2860/")):
   expected[v["path"]]=v["sha256"]
  if v["path"] == 'hero-gate-r1770.js' or v["path"].startswith("assets/r1770/"):
   expected[v["path"]]=v["sha256"]
@@ -134,6 +140,8 @@ for v in rows:
  if v['path'] in ['mob-depth-r1689.js']:
   expected[v['path']]=v['sha256']
  if v['path'] in ['hp-band-damage-r1440.js']:
+  expected[v['path']]=v['sha256']
+ if v['path']=='survival-surge-r2990.js' or v['path'].startswith('assets/r2990/'):
   expected[v['path']]=v['sha256']
  if v['path'] in ['survival-wings-r1430.js','survival-r600.js','hero-defense-r720.js','survival-coop-r1149.js','assets/r1430/portal-gold.webp']:
   expected[v['path']]=v['sha256']

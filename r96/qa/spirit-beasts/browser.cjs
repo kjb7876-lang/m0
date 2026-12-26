@@ -130,12 +130,15 @@ async function verifyAnimal(page,shoot,shot) {
   const trace=await page.evaluate(()=>({stats:SpiritBeastPassive.inspect(),eligible:SpiritBeastPassive.eligibleId(),hero:player.hero,combo:player.combo,now:time,room:room.id,hp:window.__spiritTest.active.map(e=>e.hp),seen:window.__spiritTest.seen,records:window.__spiritTest.frames,sources:window.__spiritTest.admitted,clear:clearLine(player,window.__spiritTest.active[0]),open:!modal&&!loading}));
   console.log('native attack',JSON.stringify(trace));
   assert(trace.seen.includes('travel'),'native basic attack must summon a travelling animal');
-  await page.waitForFunction(()=>window.__spiritTest.frames.some(f=>f[2]===0),null,{timeout:10000});
+  // R2860 (user 2026-12-26: every summoned thing is 3D): the body and its echo are 3D actors now; the sheet row 0 is the fallback.
+  await page.waitForFunction(()=>window.__spiritTest.frames.some(f=>f[2]===0)||(window.__STORYWORLD_BEAST3D_R2860__?.inspect().actors||[]).some(a=>a.id==='phoenix'&&a.ghost&&a.shown),null,{timeout:10000});
   // The echo began while the page was stepping: let the game draw it before reading the scene.
   await page.evaluate(()=>new Promise(done=>{let n=0;const next=()=>++n>3?done():requestAnimationFrame(next);next();}));
   const opacityFor=phase=>page.evaluate(phase=>{
     const c=window.__STORYWORLD_PHASE1__?.controller?.state;
     if(c?.active!=='three')return null;
+    const actors=phase==='impact'?[]:(window.__STORYWORLD_BEAST3D_R2860__?.inspect().actors||[]).filter(a=>a.id==='phoenix'&&a.shown&&a.ghost===(phase==='travel'));
+    if(actors.length)return Math.max(...actors.map(a=>a.a));
     const rows=[...c.three.commands.rows].filter(([key,row])=>key.includes('spirit-beast:')&&key.includes(':'+phase+':')&&row.mesh.visible);
     return Math.max(0,...rows.map(([,row])=>row.mesh.material.opacity));
   },phase);
