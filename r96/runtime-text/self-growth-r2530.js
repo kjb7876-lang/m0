@@ -232,6 +232,7 @@ if(typeof closePanel==='function'){const base=closePanel;closePanel=function(...
 if(typeof showMenu==='function'){const base=showMenu;showMenu=function(...a){const r=base.apply(this,a);try{entry();soon();}catch(e){fail(e);}return r;};}
 try{css();}catch(e){fail(e);}
 window.__STORYWORLD_SELF_GROWTH_R2530__=F({revision:REV,open,log:()=>S.log.map(x=>({...x})),seen:()=>S.seen,
+ adopt(l){if(S.log.length)return false;const log=cleanLog(l);if(!log.length)return false;S.log=log;save();return true;},/* R2660 세이브 파일: 이 기기에 기록이 없을 때만 */
  set(p){if(typeof p?.on==='boolean')prefs.on=p.on;try{localStorage.setItem(PREF,JSON.stringify(prefs));}catch(_){}if(!prefs.on){wait=null;hide();if(view)closePanel(true);}return {...prefs};},
  pure:F({BOX,STAGES,shards,filled,stageOf,mult,times,show,heart,flow}),
  inspect:()=>({revision:REV,prefs:{...prefs},open:!!view,busy:!!view?.busy,frames,cost:costs.length?costs.reduce((a,b)=>a+b)/costs.length:0,stats:{...stats},lastError})});

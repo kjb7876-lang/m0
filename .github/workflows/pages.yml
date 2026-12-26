@@ -2559,7 +2559,7 @@ jobs:
       - name: R1566 menu open and close never leaves the game check
         run: node r96/qa/r1566/r1566-cpu-check.cjs && node r96/qa/r1730/r1730-cpu-check.cjs
       - name: R1567 thoughtform midboss is summoned check and R1646 easy tier boss health check
-        run: node r96/qa/r1567/r1567-cpu-check.cjs && node r96/qa/r1646/r1646-cpu-check.cjs && node r96/qa/r2100/r2100-cpu-check.cjs && node r96/qa/r2100/r2100-engine-check.cjs && node r96/qa/r2530/r2530-cpu-check.cjs && node r96/qa/r2170/r2170-cpu-check.cjs && node r96/qa/r2171/r2171-cpu-check.cjs && node r96/qa/r2172/r2172-cpu-check.cjs
+        run: node r96/qa/r1567/r1567-cpu-check.cjs && node r96/qa/r1646/r1646-cpu-check.cjs && node r96/qa/r2100/r2100-cpu-check.cjs && node r96/qa/r2100/r2100-engine-check.cjs && node r96/qa/r2530/r2530-cpu-check.cjs && node r96/qa/r2660/r2660-cpu-check.cjs && node r96/qa/r2170/r2170-cpu-check.cjs && node r96/qa/r2171/r2171-cpu-check.cjs && node r96/qa/r2172/r2172-cpu-check.cjs
       - name: R1568 guide retries a refused portal crossing check
         run: node r96/qa/r1568/r1568-cpu-check.cjs
       - name: R1569 survival co-op nest health follows player count check

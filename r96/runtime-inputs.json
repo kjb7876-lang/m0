@@ -19326,7 +19326,8 @@
     "skill-sig-r2401.js",
     "hero-blink-r2573.js",
     "combat-feel-r2461.js",
-    "first-boss-stage-r2460.js"
+    "first-boss-stage-r2460.js",
+    "save-file-r2660.js"
   ],
   "mediaPaths": [
     "assets/final42-r88/effects/081/atlas.png",
@@ -20401,5 +20402,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "fcb7f22c6eb95aca064d08eb3b21c3caf0cf72946d0411349a206b68f0a6e17b"
+  "runtimeManifestSHA256": "43ce979ea59c066289530dcd87820b87628e5f9137a9925a86bd66775baf7054"
 }
