@@ -17,7 +17,6 @@ const L=[
  {kind:'gate20',name:'시간수문장 20',zone:'kair07',glb:'assets/mob3d/r2801-kair07-time-gatekeeper-20.glb',art:'assets/r1395/146-kair07-time-gatekeeper-20/',others:['상위수문장 49','대수문장 01']},
  {kind:'gate32',name:'시간수문장 32',zone:'kair09',glb:'assets/mob3d/r2801-kair09-time-gatekeeper-32.glb',art:'assets/r1395/161-kair09-time-gatekeeper-32/',sit:true,others:['상위수문장 49','대수문장 01']},
  {kind:'relief162',name:'새빛호텔 화재 기록의 잔향',zone:'murder02',glb:'assets/mob3d/r2801-saebit-hotel-fire-echo.glb',art:'assets/r1452/11-saebit-hotel-fire-echo/'},
- {kind:'relief207',name:'박수치는 객석의 잔영',zone:'u201',glb:'assets/mob3d/r2801-applause-stand-afterimage.glb',art:'assets/r1394/25-applause-stand-afterimage/',samong:'sz115-S06-1'},
  {kind:'relief246',name:'종이 형상',zone:'u201',glb:'assets/mob3d/r2801-paper-figure.glb',art:'assets/r1452/22-paper-figure/',samong:'sz115-S06-1'},
 ];
 require('../mob3d/hull.cjs')('R2801',__filename,L);

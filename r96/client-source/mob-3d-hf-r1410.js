@@ -221,7 +221,7 @@ const NEW3D={
  relief154:{glb:'assets/mob3d/r2794-hando02-collapse-line-sentry.glb',name:'붕괴선 파수병',size:/112-hando02-collapse-line-sentry/,eye:12},// R2794(부조 → 입체) hando02
  relief155:{glb:'assets/mob3d/r2794-hando02-memory-excision-linker.glb',name:'기억절제 연결자',size:/111-hando02-memory-excision-linker/,eye:12},// R2794(부조 → 입체) hando02
  relief156:{glb:'assets/mob3d/r2801-hando02-nameless-sword-trace.glb',name:'무명 검흔',size:/113-hando02-nameless-sword-trace/,eye:12,turn:50},// R2801(다시 지음)
- relief158:{glb:'assets/mob3d/r2794-shadow-without-white.glb',name:'백은 없는 그림자',size:/03-shadow-without-white/,eye:12},// R2794(부조 → 입체) hando03
+ relief158:{glb:'assets/mob3d/r2809-shadow-without-white.glb',name:'백은 없는 그림자',size:/03-shadow-without-white/,eye:12,turn:45},// R2809(팔·창 달아 다시 지음)
  relief159:{glb:'assets/mob3d/r2801-murder01-rain-crosswalk-echo-1.glb',name:'빗속 횡단보도의 기억 잔향',size:/115-murder01-rain-crosswalk-echo-1/,eye:12,turn:50,also:['끊어진 통화의 인과 잔향']},// R2801(다시 지음)
  relief161:{glb:'assets/mob3d/r2794-murder02-erased-cctv-echo-1.glb',name:'지워진 CCTV 기록의 잔향',size:/116-murder02-erased-cctv-echo-1/,eye:12},// R2794(부조 → 입체) murder02
  relief162:{glb:'assets/mob3d/r2801-saebit-hotel-fire-echo.glb',name:'새빛호텔 화재 기록의 잔향',size:/11-saebit-hotel-fire-echo/,eye:12},// R2801(다시 지음)
@@ -238,7 +238,7 @@ const NEW3D={
  relief200:{glb:'assets/mob3d/r2808-chalk-escaped-writing.glb',name:'칠판을 벗어난 글씨',size:/03-chalk-escaped-writing/,eye:12,turn:45,px:212,samong:true},// R2808(팔다리 다시 지음)
  relief203:{glb:'assets/mob3d/r2808-re-raised-challenger.glb',name:'다시 일으켜 세워진 도전자',size:/18-re-raised-challenger/,eye:12,turn:50,samong:true},// R2808(팔다리 다시 지음)
  relief205:{glb:'assets/mob3d/r2805-rule-keeping-mannequin.glb',name:'규칙을 어기지 않는 마네킹',size:/20-rule-keeping-mannequin/,eye:12,turn:50,samong:true},// R2805(팔다리와 무기를 공격 원화에서 따로 떠서 지음)
- relief207:{glb:'assets/mob3d/r2801-applause-stand-afterimage.glb',name:'박수치는 객석의 잔영',size:/25-applause-stand-afterimage/,eye:12,samong:true},// R2801(다시 지음)
+ relief207:{glb:'assets/mob3d/r2809-applause-stand-afterimage.glb',name:'박수치는 객석의 잔영',size:/25-applause-stand-afterimage/,eye:12,turn:35,px:172,samong:true},// R2809(팔·창 달아 다시 지음)
  relief208:{glb:'assets/mob3d/r2805-insomnia-faceless-patient.glb',name:'불면병동 무안 환자',size:/24-insomnia-faceless-patient/,eye:12,px:230,turn:35,samong:true},// R2805(팔다리와 무기를 공격 원화에서 따로 떠서 지음)
  relief220:{glb:'assets/mob3d/r2808-alien-invader.glb',name:'외계 침공군',size:/05-alien-invader/,eye:12,turn:45,samong:true},// R2808(팔다리 다시 지음)
  relief227:{glb:'assets/mob3d/r2796-bomb-memory-cyber-hound.glb',name:'폭격기억 사이보그 사냥개',size:/20-bomb-memory-cyber-hound/,eye:12,samong:true},// R2796(부조 → 입체) u201

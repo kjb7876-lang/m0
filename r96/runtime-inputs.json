@@ -19883,7 +19883,9 @@
     "assets/mob3d/r2808-chalk-escaped-writing.glb",
     "assets/mob3d/r2808-hando01-wall-erosion-seal-soldier.glb",
     "assets/mob3d/r2808-re-raised-challenger.glb",
-    "assets/mob3d/r2808-samong-black-loop-sparrer.glb"
+    "assets/mob3d/r2808-samong-black-loop-sparrer.glb",
+    "assets/mob3d/r2809-applause-stand-afterimage.glb",
+    "assets/mob3d/r2809-shadow-without-white.glb"
   ],
   "mediaPaths": [
     "assets/final42-r88/effects/081/atlas.png",
@@ -20958,5 +20960,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "94ecd2a9064765aa82fc28641908546706e4e8c8ec5b9f5eabcc0e67825e6fb2"
+  "runtimeManifestSHA256": "9cb8cd5bce1f06b7225e47358c6d2699e7864933d64076de252e912571c69602"
 }

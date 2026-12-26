@@ -6343,6 +6343,16 @@
       "sha256": "7eb07a6230ba892d7e895ec123c713ffe951ce9d80bb369095f5944b6149f836"
     },
     {
+      "path": "assets/mob3d/r2809-applause-stand-afterimage.glb",
+      "bytes": 261692,
+      "sha256": "0b748e502d836802114e380f86822081adfd73d588a149732423f58af4f21784"
+    },
+    {
+      "path": "assets/mob3d/r2809-shadow-without-white.glb",
+      "bytes": 246368,
+      "sha256": "88b149a3134b57bbdba2cd6872f41bf2f477624736624167e1e1c1f03cf7f77a"
+    },
+    {
       "path": "assets/murder/hotel_clerk.png",
       "bytes": 379123,
       "sha256": "e2d0f504bef1ddddbd61e9dcaf1c5b9705fd41eb2dd393e0ed23e61d096532fb"
@@ -101219,8 +101229,8 @@
     },
     {
       "path": "mob-3d-hf-r1410.js",
-      "bytes": 123838,
-      "sha256": "4504c9755923c4f1140a4d53cb4595faae17853c694a7d2a658f7fff17a3e446"
+      "bytes": 123881,
+      "sha256": "68bdb17b744690d6f702234ec34ae80f48a5754912c1c331574cc05433f6e2d5"
     },
     {
       "path": "mob-3d-hq-r1339.js",
@@ -103368,8 +103378,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 20673,
-  "totalBytes": 2927431611,
+  "fileCount": 20675,
+  "totalBytes": 2927939714,
   "webHTMLSha256": "3f1f5a7f3e2254a9179db82bda74e5427efb8cf2928087843dc9d1dbe1c17c2b",
   "largest": [
     {
