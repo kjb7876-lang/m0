@@ -88,7 +88,7 @@ html.r90-ui .muted{color:#b8ad9c}html.r90-ui .bar{border-color:#75634e;border-ra
    const proxy=new Proxy(c,{get(t,k){if(k==='fillRect')return(...a)=>{if(healthRects>0){healthRects--;return;}return t.fillRect(...a);};if(k==='fillText')return(text,...a)=>{if(text===number)return;return t.fillText(text,...a);};const v=t[k];return typeof v==='function'?v.bind(t):v;},set(t,k,v){t[k]=v;return true;}});
    api.paint(proxy,m);const b=m.health,x=b.x-b.width/2,y=b.y;c.save();try{c.shadowBlur=0;c.globalAlpha=1;c.fillStyle='rgba(9,12,10,.9)';c.fillRect(x-1,y-1,b.width+2,4);c.fillStyle='#26322c';c.fillRect(x,y,b.width,2);c.fillStyle=b.ratio<=.28?'#95624f':'#697e69';c.fillRect(x,y,b.width*b.ratio,2);
     if(b.shieldRatio>0){c.fillStyle='#607982';c.fillRect(x,y+4,b.width*b.shieldRatio,1);}
-    if(observation.numbers){c.font='9px "Malgun Gothic",sans-serif';c.textAlign='center';c.fillStyle='#c5c9bc';c.shadowColor='#080c09';c.shadowBlur=2;c.fillText(number,b.x,b.textY??y-5);}
+    if(observation.numbers){c.font='800 11px "Nanum Myeongjo","Noto Serif KR",Batang,serif';c.textAlign='center';c.fillStyle='#c5c9bc';c.shadowColor='#080c09';c.shadowBlur=2;c.fillText(number,b.x,b.textY??y-5);}
    }finally{c.restore();}
   }
   if(prefs.target)paintTarget(c,targetActor());stats.hudPaints++;

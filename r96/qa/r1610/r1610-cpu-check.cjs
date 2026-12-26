@@ -24,6 +24,7 @@ function hero(id){let n=0,fail=0;const ok=(c,s,d)=>{n++;if(!c)fail++;console.log
  // ⑦ 옆과 뒤의 상대를 쳐도 닿는 순간에는 몸이 다 돌아 있다(총은 누른 장면에 겨누는 길이 따로 있다: qa/r1609)
  if(id!=='gunner'){const e=[90,135,180].map(a=>{const r=play(id,m,[[.5,{yaw:a/D,...hit()}]],.5+L+.1,F),q=r.find(x=>x.t>=.5+L-1e-6);return abs(wrap(q.yaw-q.goal))*D;});ok(max(...e)<=8.5,'옆·뒤의 상대를 칠 때 닿는 순간 몸이 95% 넘게 돌아 있음(90·135·180도에서 남은 각)',e.map(r1));}
  // ⑧ 때와 자세는 그대로: 서서 이어 벨 때 닿는 순간의 두 손 자리를 고치기 전에 적어 둔 값과 견준다
+ //  12-26 R2571: 윤서하·미카엘라의 넷째 획을 일부러 더 크게 다시 짜서 그 두 줄만 새 값으로 적음
  {const was=require('./hit-pose.json')[id],ev=[];for(let k=0;k<m.strokes;k++)ev.push([.5+k*cd,hit()]);const r=play(id,m,ev,.5+m.strokes*cd+.1,F),d=ev.map(([t],k)=>{const q=r.find(x=>x.t>=t+L-1e-6);return max(...[0,1].map(h=>hypot(...[0,1,2].map(i=>q.p[(5+h)*3+i]-was[k][h*3+i]))))*100;});ok(was.length===m.strokes&&d.every(x=>x<2),'서서 이어 벨 때 닿는 순간의 손 자리가 고치기 전과 같음(cm)',d.map(r1));}
  // ⑩ 자동 플레이. 40초씩, 같은 씨앗은 늘 같은 줄거리
  for(const [fps,seeds,cap,many] of [[60,[1,2,3],24,3],[24,[4],34,3],[144,[5],20,2]]){let v={v:0},cnt=0,sunk=0,nan=0,lg={v:0};for(const seed of seeds){const T=40,r=play(id,m,S.script(id,m,seed,T),T,fps),d=drag(r),l=turn(r,fps,['Shin_L','Shin_R']);if(d.v>v.v)v={...d,seed};if(l.v>lg.v)lg=l;const s=[0,0],hot=[0,0];for(let i=1;i<r.length;i++){const a=r[i],b=r[i-1];if(!a.p.every(Number.isFinite))nan++;for(const f of [0,1]){const p=a.foot[f],q=b.foot[f];sunk=max(sunk,-p[1]);if(far(a,b)||p[1]>=.02||q[1]>=.02){s[f]=hot[f]=0;continue;}s[f]+=hypot(p[0]-q[0],p[2]-q[2])*100;if(s[f]>16&&!hot[f]){hot[f]=1;cnt++;}}}}

@@ -25,7 +25,7 @@ function st(i){let s=i.r1484;if(!s){s=i.r1484={ph:Math.random()*Math.PI*2,kick:-
 function retrigger(i,t){if(!i)return true;const s=st(i);s.kick=t;stats.recoils++;if(!fixOn())return true;
  const h=G(()=>i.actions.hit.clip.duration,.4);if(fin(i.hitAt)&&fin(t)&&t-i.hitAt>=0&&t-i.hitAt<h+C.HIT_GAP){stats.skipped++;return false;}stats.retrigger++;return true;}
 // 2) 걷기 판정 늦추기
-function walk(i,mv,t){mv=!!mv;if(!i||!fixOn()||!fin(t))return mv;const s=st(i);if(s.walk===undefined){s.walk=mv;return mv;}
+function walk(i,mv,t,sure){mv=!!mv;if(!i||!fixOn()||!fin(t))return mv;const s=st(i);if(mv&&sure===true){s.walk=true;s.flip=NaN;return true;}/* R2380: 스스로 걷는 것이 확실하면 기다리지 않는다(.22초 선 채로 미끄러졌다) */if(s.walk===undefined){s.walk=mv;return mv;}
  if(mv===s.walk){s.flip=NaN;return mv;}if(!fin(s.flip))s.flip=t;if(t-s.flip>=C.WALK_HOLD||t<s.flip){s.walk=mv;s.flip=NaN;return mv;}stats.walkHeld++;return s.walk;}
 // 3) 사망 연출 길이
 function deathHold(i,base){const d=G(()=>i.actions.death.clip.duration,NaN);if(!fixOn()||!fin(d)||d<=0)return base;const v=Math.min(C.DEATH_MAX,Math.max(base,d+C.DEATH_PAD));if(v>base)stats.deathLong++;return v;}

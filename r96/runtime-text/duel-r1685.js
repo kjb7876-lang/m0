@@ -43,6 +43,8 @@ function scene(){const r=here();if(!mine(r)){cur=null;return null;}if(!cur||cur.
 /* 잠든 무리와 장치에 걸린 동안은 R1672 의 것 */
 function pressOf(st,t){if(t-st.at>=.2||t<st.at){st.at=t;const i=G(()=>PRESS().inspect(),null);st.press={asleep:new Set((i?.squads||[]).filter(q=>!q.awake).map(q=>q.id)),spell:!!i?.spell,rally:!!i?.rally};}return st.press;}
 /* 눈길의 지역(R1672 gaze): 영웅이 보는 적은 머뭇거리고 등 뒤의 적이 다가온다 → 보이는 적에게는 차례를 주지 않는다 */
+/* R2440: 영웅이 달리는 동안의 판단(달리는가, 다음 차례는 누가 유리한가). 그 파일이 없거나 꺼져 있으면 예전 그대로 */
+const AI=()=>window.__STORYWORLD_MOB_AI_R2440__,running=()=>G(()=>AI().running(),false)===true,steady=()=>G(()=>AI().flow()!=null,false)===true,edge=e=>{const v=G(()=>+AI().edge(e),0);return fin(v)?v:0;};
 const creeps=e=>G(()=>PRESS().closing(e),false)===true;
 const eyed=e=>G(()=>PRESS().watched(e),false)===true;
 /* 화면에서 영웅 바로 뒤에 숨은 자리인가 → 맞상대는 되도록 몸이 보이는 적으로 */
@@ -67,7 +69,7 @@ function assign(st,t){const h=hero(),P=pressOf(st,t);if(!h||P.spell){for(const e
   if(on.length>=max){const o=on.filter(y=>!y[0].attack&&!(y[0].rangedWindup>0)&&y[1].hurtAt<s.hurtAt-.5&&(hit||!(y[1].near&&t-y[1].near>=CLOSE_FOR))).sort((a,b)=>a[1].since-b[1].since)[0];if(o){drop(o[1],t);on.splice(on.indexOf(o),1);}else if(!hit||on.length>max)continue;}
   lead(s,t);s.eyed=eyed(x[0]);on.push(x);stats.provoked++;}
  /* 다음 차례: 오래 쉰 적, 가까운 적 */
- while(on.length<max&&(t>=st.nextAt||!on.length)){let b=null,v=-1e9;for(const x of L){if(x[1].role!=='wait')continue;const w=(eyed(x[0])?-WATCH:0)-(tucked(x[0],h)?2:0)+Math.min(9,t-x[1].last)-x[2]*.8+(x[1].open>t?-9:0);if(w>v){v=w;b=x;}}if(!b)break;lead(b[1],t);b[1].eyed=eyed(b[0]);/* 오래 기다려 보이는데도 나선 적은 제 차례를 채운다 */on.push(b);st.nextAt=t+.25;}}
+ while(on.length<max&&(t>=st.nextAt||!on.length)){let b=null,v=-1e9;for(const x of L){if(x[1].role!=='wait')continue;const w=(eyed(x[0])?-WATCH:0)-(tucked(x[0],h)?2:0)+Math.min(9,t-x[1].last)-x[2]*.8+(steady()&&t-x[1].last>5?3:edge(x[0]))/* 앞길·등 뒤가 유리해도 5초 넘게 기다린 적이 먼저다: 구경만 하는 적이 없게(R2440) */+(x[1].open>t?-9:0);if(w>v){v=w;b=x;}}if(!b)break;lead(b[1],t);b[1].eyed=eyed(b[0]);/* 오래 기다려 보이는데도 나선 적은 제 차례를 채운다 */on.push(b);st.nextAt=t+.25;}}
 
 // ── 둘러섬 ──
 const isBlocked=(x,y,r)=>G(()=>blocked(x,y,r,here()),true),sees=(a,b)=>G(()=>clearLine(a,b,here()),true)!==false;
@@ -83,19 +85,25 @@ const INNER=4,BACK=2.2;
 function spotFor(st,e,s,h,t){let near=0;for(const o of st.r.enemies)if(o!==e&&o.hp>0){const q=S.get(o);if(q?.role==='wait'&&q.spot&&!q.spot.far)near++;}const far=near>=INNER;
  const z=sizeOf(e),R0=(far?BACK:0)+STYLES[s.style].ring+Math.min(.9,Math.max(0,z[0]-1.8)*.6)+s.seed*.35,a0=Math.atan2(e.y-h.y,e.x-h.x),hb=boxAt(h,HERO),B=[],P=[];
  for(const o of st.r.enemies){if(o===e||!(o.hp>0)||hyp(o,h)>7)continue;const so=S.get(o),q=so?.role==='wait'&&so.spot||o;P.push(q);B.push([boxAt(q,sizeOf(o)),so?.role==='lead'?2:1.7]);}
- const C=[];for(let k=-5;k<=5;k++)for(const dr of[0,1.15,2.1]){const f=a0+k*.36+s.spin*.09,R=R0+dr,p={x:h.x+Math.cos(f)*R,y:h.y+Math.sin(f)*R},b=boxAt(p,z);let v=Math.abs(k)*.07+dr*.16+cover(b,hb)*(p.x+p.y>h.x+h.y?4:1.2);for(const[q,w]of B)v+=cover(b,q)*w;if(grazes(e,p,h))v+=.7;if(s.bad&&t<s.bad[2]&&Math.hypot(p.x-s.bad[0],p.y-s.bad[1])<1.4)v+=1.5;C.push([v,p]);}
+ const cool=steady(),d0=hyp(e,h),C=[];for(let k=-5;k<=5;k++)for(const dr of[0,1.15,2.1]){const f=a0+k*.36+s.spin*.09,R=R0+dr,p={x:h.x+Math.cos(f)*R,y:h.y+Math.sin(f)*R},b=boxAt(p,z);let v=Math.abs(k)*.07+dr*.16+cover(b,hb)*(p.x+p.y>h.x+h.y?4:1.2);for(const[q,w]of B)v+=cover(b,q)*w;if(grazes(e,p,h))v+=.7;if(cool&&d0>R0+.4&&(p.x-e.x)*(h.x-e.x)+(p.y-e.y)*(h.y-e.y)<0)v+=1.4;/* 멀리서 오던 적이 등을 돌려 더 멀어지는 자리로 가지 않는다(R2440) */if(cool&&s.went&&t-s.went[2]<1.2&&(p.x-e.x)*s.went[0]+(p.y-e.y)*s.went[1]<-.2*Math.hypot(p.x-e.x,p.y-e.y))v+=1.6;/* 방금 걸어온 길을 되밟지 않는다 */if(cool&&s.spin*k<0)v+=.25;/* 도는 쪽은 바꾸지 않는다 */if(s.bad&&t<s.bad[2]&&Math.hypot(p.x-s.bad[0],p.y-s.bad[1])<1.4)v+=1.5;C.push([v,p]);}
  C.sort((a,b)=>a[0]-b[0]);let n=0;for(const[,p]of C){if(P.some(q=>Math.hypot(q.x-p.x,q.y-p.y)<GAP))continue;if(++n>12)break;if(isBlocked(p.x,p.y,.34)||!sees(h,p)||!sees(e,p))continue;
   return{...p,far,r:hyp(p,h),hx:h.x,hy:h.y,at:0,stay:1.6+1.8*s.seed+.4*((s.spin+1)/2)};}
  return null;}
+/* R2440: 지금 선 자리가 이미 괜찮은가 — 고리 안팎 알맞은 거리이고, 영웅을 앞에서 가리지 않고, 서로 겹치지 않고, 영웅이 보인다. 그러면 걷지 않고 그 자리에 선다 */
+function settled(st,e,s,h){const d=hyp(e,h),ring=STYLES[s.style].ring;if(d<Math.max(2.2,ring-.8)||d>ring+1.6||hides(e,h)||!sees(e,h))return null;let near=0;
+ for(const o of st.r.enemies){if(o===e||!(o.hp>0))continue;if(hyp(o,e)<GAP*.8)return null;const q=S.get(o);if(q?.role==='wait'&&q.spot&&!q.spot.far&&hyp(q.spot,h)<ring+1.6)near++;}
+ return near>=INNER&&d<ring+.9?null:{x:e.x,y:e.y,far:false,r:d,hx:h.x,hy:h.y,at:T(),stay:2.4+1.8*s.seed};}
 const hides=(e,h)=>e.x+e.y>h.x+h.y&&cover(boxAt(e,sizeOf(e)),boxAt(h,HERO))>.05;
 const fronts=(e,h)=>e.x+e.y>h.x+h.y&&cover(boxAt({x:h.x+(e.x-h.x)*.6,y:h.y+(e.y-h.y)*.6},sizeOf(e)),boxAt(h,HERO))>.05;
 /* 기다리는 적의 걸음. {stay} 또는 {goal,k} */
 const shooter=e=>e.ai==='hybrid'&&e.weapon!=='blade';
 function pace(st,e,s,h,t){if(s.open>t)return{stay:true};const d=hyp(e,h),ring=STYLES[s.style].ring;
  if(shooter(e)&&d>=3&&d<=4.3){if(s.spot&&!s.spot.at)s.spot=null;return{stay:true};}/* 쏘는 적은 거리 띠(R1053, 3칸 밖)에 들어오면 그 자리에 선다: 한 발 들어오거나 자리를 옮기느라 올가미가 흐트러지지 않게 */
+ /* 달리는 영웅을 두고는 자리를 다시 고르지 않는다(R2440): 고리에서 너무 멀어졌을 때만 영웅 쪽으로 곧장 좁히고, 닿으면 선 채로 지켜본다. 영웅이 멎으면 그때 한 번 고른다 */
+ if(running()){const back=ring+(s.spot?.far?BACK:0);s.chase=d>back+(s.chase?.5:creeps(e)?1:2);if(s.spot&&!s.chase&&!s.spot.at&&d>2.4&&hyp(s.spot,h)>2&&hyp(s.spot,h)<back+2)return hyp(e,s.spot)<.3?{stay:true}:{goal:{x:s.spot.x,y:s.spot.y},k:.7};s.feintAt=Math.max(s.feintAt||0,t+.8);if(s.chase)s.spot=null;/* 쫓기 시작했으면 두고 온 옛 자리로 되돌아가지 않는다 */return s.chase?{goal:{x:h.x,y:h.y},k:.85}:{stay:true};}s.chase=false;
  if(!s.feintAt||t<s.feintAt-9)s.feintAt=t+2+3*s.seed;if(t>=s.feintAt&&d<ring+1.6&&d>2.2&&!fronts(e,h)){/* 영웅 앞에 선 적은 들어오지 않는다(가리므로) */s.feint=t;s.feintAt=t+3.2+3*s.seed;stats.feints++;}
  if(t-s.feint<.34&&t>=s.feint)return d>2.3?{goal:{x:h.x,y:h.y},k:.8}:{stay:true};/* 한 발 들어왔다 */
- const p=s.spot;if((!p||Math.hypot(h.x-p.hx,h.y-p.hy)>1.1||p.at&&(t-p.at>p.stay||d>p.r+1&&creeps(e)/* 등 뒤에서 다가올 적은 고리 밖에 굳어 있지 않는다 */))&&st.picks>0&&!(t<s.pickAt)){st.picks--;s.spot=spotFor(st,e,s,h,t);if(!s.spot)s.pickAt=t+.35;}/* 한 장면에 둘까지만 고른다 */
+ const p=s.spot;if((!p||Math.hypot(h.x-p.hx,h.y-p.hy)>1.1||p.at&&(t-p.at>p.stay||d>p.r+1&&creeps(e)/* 등 뒤에서 다가올 적은 고리 밖에 굳어 있지 않는다 */||steady()&&d>Math.max(p.r,ring+(p.far?BACK:0))+.8/* 맞아 멀리 밀려난 적은 선 채로 구경하지 않고 고리로 돌아온다(R2440) */))&&st.picks>0&&!(t<s.pickAt)){st.picks--;const moved=!p||Math.hypot(h.x-p.hx,h.y-p.hy)>1.1;s.spot=moved&&steady()&&settled(st,e,s,h)||spotFor(st,e,s,h,t);if(!s.spot)s.pickAt=t+.35;}/* 한 장면에 둘까지만 고른다 */
  const q=s.spot;if(!q){const v=d||1;if(d<2.2){const g={x:h.x+(e.x-h.x)/v*2.6,y:h.y+(e.y-h.y)/v*2.6};if(!isBlocked(g.x,g.y,.34))return{goal:g,k:1};}return{stay:true};}
  const gap=hyp(e,q);if(q.at||gap<.3){if(!q.at)q.at=t;return{stay:true};}
  return{goal:{x:q.x,y:q.y},k:d<2.1?(t-s.last<1.3?1.4:1):gap>1.6?.85:.55};}
@@ -105,8 +113,9 @@ function pace(st,e,s,h,t){if(s.open>t)return{stay:true};const d=hyp(e,h),ring=ST
 const SIDE=.05,reach=e=>Math.max(.8,(+e.combatProfile?.attackShape?.range||1)*.75);
 const veilOf=(e,h,R)=>{const z=sizeOf(e),hb=boxAt(h,HERO);return b=>{const p={x:h.x+Math.cos(b)*R,y:h.y+Math.sin(b)*R};return p.x+p.y>h.x+h.y-SIDE?cover(boxAt(p,z),hb):0;};};
 function aside(e,h){const R=reach(e),a=Math.atan2(e.y-h.y,e.x-h.x),veil=veilOf(e,h,R);if(veil(a)<=.12)return null;
- for(const w of[.6,-.6,1.1,-1.1,1.6,-1.6,2.1,-2.1]){const p={x:h.x+Math.cos(a+w)*R,y:h.y+Math.sin(a+w)*R};if(veil(a+w)<=.08&&!isBlocked(p.x,p.y,.34)&&sees(e,p))return p;}return null;}
-function flank(e,goal){const s=cur&&cur.r===here()&&S.get(e),h=s&&s.role==='lead'&&!e.attack?hero():null;if(!h||!goal||Math.hypot(goal.x-h.x,goal.y-h.y)>.3)return null;const d=hyp(e,h),R=reach(e);if(d>4)return null;const a=Math.atan2(e.y-h.y,e.x-h.x);
+ const s=S.get(e),u=s&&steady()&&T()-(s.wayAt??-9)<1.2?s.way:1;/* 돌아드는 쪽을 한 번 정하면 1.2초는 지킨다: 영웅이 움직일 때마다 좌우로 뒤집히지 않게(R2440) */
+ for(const m of[.6,-.6,1.1,-1.1,1.6,-1.6,2.1,-2.1]){const w=m*u;const p={x:h.x+Math.cos(a+w)*R,y:h.y+Math.sin(a+w)*R};if(veil(a+w)<=.08&&!isBlocked(p.x,p.y,.34)&&sees(e,p)){if(s){s.way=Math.sign(w);s.wayAt=T();}return p;}}return null;}
+function flank(e,goal){const s=cur&&cur.r===here()&&S.get(e),h=s&&s.role==='lead'&&!e.attack?hero():null;if(!h||!goal||Math.hypot(goal.x-h.x,goal.y-h.y)>.3)return null;const d=hyp(e,h),R=reach(e);if(d>4||running())return null;/* 달리는 영웅에게는 옆으로 돌아 들지 않고 곧장 간다: 돌아 들 자리가 영웅을 따라 뛰어다녀 곁에서 이리저리 꺾였다(R2440) */const a=Math.atan2(e.y-h.y,e.x-h.x);
  const p=aside(e,h);if(p){s.round=T();return p;}const veil=veilOf(e,h,R);
  if(d<R+.15)return null;
  for(const o of cur.r.enemies){if(o===e||!(o.hp>0)||hyp(o,h)>=d-.1||hyp(o,h)>2.2)continue;let k=a-Math.atan2(o.y-h.y,o.x-h.x);k=Math.atan2(Math.sin(k),Math.cos(k));if(Math.abs(k)>.75)continue;
@@ -137,7 +146,7 @@ function after(st,dt){st.picks=2;const t=T(),h=hero();if(!h||here()!==st.r)retur
   /* 이미 손 닿는 데 선 맞상대는 엔진이 걸리지 않는다 → 가리고 있으면 여기서 마저 돌린다(1.1초까지) */
   if(s.role==='lead'&&!k&&!shot&&!e.moving&&walk&&!(s.open>t)&&!(e.rest>0)&&!(e.hitTimer>0)&&t-s.since<1.1&&hyp(e,h)<2.2){const g=aside(e,h);if(g){s.round=t;walk(e,g,dt);look(e,h);}continue;}
   const p=still.get(e);if(!p||k||shot||!s.role)continue;const moved=Math.hypot(e.x-p[0],e.y-p[1]);if(moved>.25)continue;/* 블링크·밀쳐내기는 그대로 */
-  if(moved>0){e.x=p[0];e.y=p[1];}halt(e,h);if(e.rest>0||e.hitTimer>0||!walk)continue;shoved(e,s,h,t);const act=pace(st,e,s,h,t);if(act.stay)continue;still.delete(e);const x=e.x,y=e.y;walk(e,act.goal,dt*act.k*(hyp(e,h)<=STYLES[s.style].ring?1:eyed(e)?.3:creeps(e)?1.4:1)/* 눈길의 지역: 둘러서러 오는 걸음도 보는 앞에서는 머뭇거리고 등 뒤에서는 빨라진다 */);s.step=[e.x-x,e.y-y,e.x,e.y,t+dt*1.5];s.stuck=Math.hypot(e.x-x,e.y-y)<.004?(s.stuck||0)+dt:0;if(s.stuck>.3)giveUp(s,t);if(hyp(e,h)<4.5&&t-s.feint>.34)look(e,h);}}
+  if(moved>0){e.x=p[0];e.y=p[1];}halt(e,h);if(e.rest>0||e.hitTimer>0||!walk)continue;shoved(e,s,h,t);const act=pace(st,e,s,h,t);if(act.stay)continue;still.delete(e);const x=e.x,y=e.y;walk(e,act.goal,dt*act.k*(hyp(e,h)<=STYLES[s.style].ring?1:eyed(e)?.3:creeps(e)?1.4:1)/* 눈길의 지역: 둘러서러 오는 걸음도 보는 앞에서는 머뭇거리고 등 뒤에서는 빨라진다 */);s.step=[e.x-x,e.y-y,e.x,e.y,t+dt*1.5];{const l=Math.hypot(e.x-x,e.y-y);if(l>.004)s.went=[(e.x-x)/l,(e.y-y)/l,t];}s.stuck=Math.hypot(e.x-x,e.y-y)<.004?(s.stuck||0)+dt:0;if(s.stuck>.3)giveUp(s,t);if(hyp(e,h)<4.5&&t-s.feint>.34)look(e,h);}}
 
 // ── 공격 시작의 문 ── 기다리는 적과 무너진 적은 치지 못한다
 function deny(e,kind){if(!prefs.on||!e||e.attack)return false;const st=cur;if(!st||st.r!==here())return false;const s=S.get(e);if(!s)return false;if(plain(e)&&openLeft(e)>0)return true;const t=T();return s.role==='wait'||s.role==='lead'&&t-(s.round??-9)<.12&&t-Math.max(s.since,s.swung??-9)<1.1;}/* 돌아 드는 중이면 1.1초까지는 치지 않고 마저 돈다 */

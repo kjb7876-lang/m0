@@ -32,9 +32,9 @@ class Foot:
     def step(s,t0,t1,x,z,yaw,h=.07,heel=18,land=-6,arc=(0,0)):s.st.append((t0,t1,x,z,yaw,h,heel,land,arc));s.st.sort();return s
     def pivot(s,t0,t1,yaw):s.pv.append((t0,t1,yaw));s.pv.sort();return s
     def heel(s,*keys):s.hl+=list(keys);return s
-    def spin(s,t0,t1,yawfn,about=None,h=0.,heel=0.):
-        """turn with the body between t0 and t1 (about=None: on the own ball; else orbit around that point, lifted by h)"""
-        s.sp=getattr(s,'sp',[])+[(t0,t1,yawfn,about,h,heel)];return s
+    def spin(s,t0,t1,yawfn,about=None,h=0.,heel=0.,to=None):
+        """turn with the body between t0 and t1 (about=None: on the own ball; else orbit around that point, lifted by h). to: where a leap comes down"""
+        s.sp=getattr(s,'sp',[])+[(t0,t1,yawfn,about,h,heel,to)];return s
     def __call__(s,t):
         x,z,y=s.x0;lift=0.;pit=0.;ev=sorted([(a[0],0,a) for a in s.st]+[(a[0],1,a) for a in s.pv]+[(a[0],2,a) for a in getattr(s,'sp',[])],key=lambda e:e[0])
         for t0,kd,e in ev:
@@ -42,9 +42,10 @@ class Foot:
             if kd==1:
                 k=ease((t-e[0])/(e[1]-e[0]));y=y+(e[2]-y)*k;continue
             if kd==2:
-                _,t1,fn,ab,h,hp=e;tot=fn(t1)-fn(t0);turn=360*np.round(tot/360) or tot;d=(fn(min(t,t1))-fn(t0))*turn/tot;u=np.clip((t-t0)/(t1-t0),0,1)
+                _,t1,fn,ab,h,hp,to=e;tot=fn(t1)-fn(t0);turn=360*np.round(tot/360) or tot;d=(fn(min(t,t1))-fn(t0))*turn/tot;u=np.clip((t-t0)/(t1-t0),0,1)
                 if ab is not None:
                     r=np.radians(d);c_,s_=np.cos(r),np.sin(r);dx,dz=x-ab[0],z-ab[1];x,z=ab[0]+c_*dx+s_*dz,ab[1]-s_*dx+c_*dz
+                if to is not None:k=ease(u);x,z=x+(to[0]-x)*k,z+(to[1]-z)*k
                 y=y+d;lift=h*np.sin(np.pi*u)**.8 if 0<u<1 else 0.;pit=hp*np.sin(np.pi*u) if u<1 else 0.;continue
             _,t1,nx,nz,ny,h,hp,ld,arc=e;u=np.clip((t-t0)/(t1-t0),0,1);k=ease(u)
             x,z,y=x+(nx-x)*k+arc[0]*np.sin(np.pi*k),z+(nz-z)*k+arc[1]*np.sin(np.pi*k),y+(ny-y)*k
@@ -54,7 +55,7 @@ class Foot:
             pit+=float(s._h(t)[0])
         r=np.radians(y);c,sn=np.cos(r),np.sin(r);bx=x-(c*s.d[0]+sn*s.d[1]);bz=z-(-sn*s.d[0]+c*s.d[1])
         return bx,bz,y,lift,pit
-BODY=('pel','pr','sp','hd','g','eR','eL','shR','shL','kL','kR','shrug','bL','bR','fpL','fpR','ftL','ftR','fistL','fistR','swL','swR','slL','slR')
+BODY=('pel','pr','sp','hd','g','eR','eL','shR','shL','kL','kR','shrug','bL','bR','fpL','fpR','ftL','ftR','fistL','fistR','swL','swR','slL','slR','kp')
 class Motion:
     def __init__(s,ctrl,T,cyc=False,lead=None):
         s.c=ctrl;s.T=T;s.cyc=T if cyc else None;s.K={k:[] for k in BODY};s.B=[];s.E=[];s.feet={};s.lead=dict(pel=0.,pr=0.,sp=0.,hd=0.,g=0.);s.lead.update(lead or {});s.freehand={};s.extra=[];s.wrap=0.;s.smooth=False
@@ -159,7 +160,7 @@ class Motion:
             s.ch2['sw'+k]=PchipInterpolator(tt,v*(1 if k=='L' else -1))
         # hand roll on the handle and lean: cheapest smooth path over the whole clip, starting and ending on the given grips
         if s.path is not None and pass_==0:
-            n=int(round(s.T*60));t=np.arange(n+1)/60
+            n=int(round(s.T*60));t=np.linspace(0,s.T,n+1)      # the last sample is the end itself, or a loop does not close
             for k in'LR':
                 Jt=[];Lt=[];have=[]
                 for i,x in enumerate(t):
@@ -182,7 +183,7 @@ class Motion:
                 if rep>1:m0=N//3;p=np.r_[p[m0:2*m0],p[m0]]
                 a=np.degrees(np.unwrap(np.radians(g[p])));l=Lt[np.arange(len(have)),p];a=np.interp(np.arange(n+1),have,a);l=np.interp(np.arange(n+1),have,l);w=np.arange(-6,7)/60;gs=np.exp(-(w/.03)**2/2);gs/=gs.sum()
                 if s.cyc:
-                    turn=a[-1]-a[0];f=lambda v,e=0:np.convolve(np.r_[v[-7:-1]-e,v,v[1:7]+e],gs,'valid');a=f(a,turn);l=f(l)
+                    turn=360*round((a[-1]-a[0])/360);a=a-(a[-1]-a[0]-turn)*np.linspace(0,1,len(a));l=l-(l[-1]-l[0])*np.linspace(0,1,len(l));f=lambda v,e=0:np.convolve(np.r_[v[-7:-1]-e,v,v[1:7]+e],gs,'valid');a=f(a,turn);l=f(l)
                 else:
                     def f(v,e0,e1):
                         o=np.convolve(np.r_[[v[0]]*6,v,[v[-1]]*6],gs,'valid');x=np.arange(len(o))/60.

@@ -83,7 +83,11 @@ function dimg(k){const f=DM[k].f;try{const g=typeof readyImage==='function'?read
 function dcell(im,k,fr,cx,cy,W){const S=DM[k];ctx.drawImage(im,(fr%6)*DC,Math.floor(fr/6)*DC,DC,DC,cx-W/2,cy-S.py*W/DC,W,W);stats.sheetDraws=(stats.sheetDraws||0)+1;}
 function sc(o,f){if(typeof ctx!=='undefined'&&ctx&&typeof ctx.scope==='function')ctx.scope(o,f);else f();}
 function scale(){const z=typeof zoom==='number'&&zoom>0?zoom:1,TL=typeof TILE==='number'?TILE:34;return {z,T1:TL*z*Math.SQRT2,AH:typeof actorHeight==='function'?actorHeight():66*z};}
+// R2408: 새 시트(피안화 기둥)를 받았으면 그 한 장만. 땅에 닿는 순간(.18)은 예전과 같다
+const lily=()=>{const H=window.__STORYWORLD_HERO_HALO_R2406__;return H?.lilyReady?.()?H:null;};
+const lilyCell=u=>u<.18?u/.18*4:u<.6?4+(u-.18)/.42*4:8+(u-.6)/.75*8;
 function drawPillar(p,t){const u=(t-p.t0)/p.life;if(u<0||u>=1.35)return;const q=project(p.x,p.y),{z,T1,AH}=scale(),id='r563:pillar:'+p.t0.toFixed(3)+':'+p.x.toFixed(1);
+ const L=lily();if(L){sc({id:id+':rose',kind:'projectile',groundAligned:true,pxfSide:'hero',x:p.x,y:p.y}/* 몸 뒤에: 영웅·적의 몸을 가리지 않는다 */,()=>L.lily(Math.min(15,lilyCell(u)),q.x,q.y,AH*(p.grand?6:4.3),.66));return;}
  // Dots 빛기둥: 바닥 빛살·기둥 아래쪽을 시트로(맞는 칸 4 = 땅에 닿는 순간 = 코드 기둥 drop 끝). 하늘까지 이어지는 위쪽은 코드 기둥을 옅게 남긴다.
  const pk=p.grand?'grand':'pillar',dp=dimg(pk);let soft=1;if(dp){soft=.45;const age=t-p.t0,fr=Math.floor(age*(4/(p.life*.18)));if(fr<24){const W=p.r*T1/DM[pk].span*1.25;
   sc({id:id+':sheet',kind:'effect',pxfSide:'hero',x:p.x,y:p.y},()=>{ctx.save();try{ctx.globalCompositeOperation='lighter';dcell(dp,pk,fr,q.x,q.y,W);}finally{ctx.restore();}});}}
@@ -104,6 +108,7 @@ function drawPillar(p,t){const u=(t-p.t0)/p.life;if(u<0||u>=1.35)return;const q=
   ctx.fillStyle=`rgba(${WHITE},.85)`;for(let i=0;i<5;i++){const ph=(t*2.2+rnd(i+p.t0))%1,yy=top+(yEnd-top)*ph,xx=q.x+(rnd(i*5+p.x)-.5)*w*.7;ctx.beginPath();ctx.ellipse(xx,yy,1.6*z,4.5*z,0,0,Math.PI*2);ctx.fill();}
  }finally{ctx.restore();}});}
 function drawSky(s,t){const u=(t-s.t0)/SKY_LIFE;if(u>=1)return;const q=project(s.x,s.y),{z,AH}=scale(),open=Math.min(1,u/.25),fade=u<.75?1:Math.max(0,1-(u-.75)/.25),cy=Math.max(24*z,q.y-AH*3.4),R=AH*2.6*open;
+ const L=lily();if(L){sc({id:'r563:sky:'+s.t0.toFixed(2),kind:'projectile',groundAligned:true,pxfSide:'hero',x:s.x,y:s.y},()=>L.lily(u<.3?8+u/.3*4:u<.8?12:12+(u-.8)/.2*4,q.x,cy-AH*.5,AH*6,.5*fade,true));return;}
  const dh=dimg('halo');if(dh){const fr=Math.min(23,Math.floor(u*24)),W=AH*5.2/DM.halo.span;
   sc({id:'r563:sky:'+s.t0.toFixed(2),kind:'effect',pxfSide:'hero',x:s.x,y:s.y},()=>{ctx.save();try{ctx.globalCompositeOperation='lighter';dcell(dh,'halo',fr,q.x,cy,W);}finally{ctx.restore();}});return;}
  sc({id:'r563:sky:'+s.t0.toFixed(2),kind:'effect',pxfSide:'hero',x:s.x,y:s.y},()=>{ctx.save();try{ctx.globalAlpha*=fade;ctx.globalCompositeOperation='lighter';

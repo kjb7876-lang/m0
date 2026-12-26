@@ -48,7 +48,7 @@ const NB=18,NV=26;/* 이어 붙이는 값 18: 골반 자리 3 · 무기 자리 3
 const LOWER=['Pelvis','Thigh_L','Shin_L','Foot_L','Toe_L','Thigh_R','Shin_R','Foot_R','Toe_R'];
 const FINGERS=['Index','Middle','Ring','Pinky'];
 // 몸놀림 한 벌. def={names,parents,t:[[x,y,z]…],q:[[x,y,z,w]…]}(쉬는 자세의 부모 기준 값), m=readMotion 결과, opt=영웅별 표
-function create(def,m,opt={}){
+function create(def,m,opt={}){const LIFTS=!!m.lift;
  const N=def.names.length,ix=Object.fromEntries(def.names.map((n,i)=>[n,i])),par=def.parents,need=n=>{const i=ix[n];if(i===undefined)throw Error('R1600 bone '+n);return i;};
  const RT=Float64Array.from(def.t.flat()),RQ=Float64Array.from(def.q.flat()),LQ=RQ.slice(),LT=RT.slice(),GQ=new Float64Array(N*4),GP=new Float64Array(N*3),G0Q=new Float64Array(N*4),G0P=new Float64Array(N*3);
  for(let i=0;i<N;i++)if(par[i]>=i)throw Error('R1600 bone order');
@@ -148,6 +148,7 @@ function create(def,m,opt={}){
   S.halt=false;
   for(const f of feet){const c=18+f.n*4;if(f.brace===1){f.want=true;f.T[0]=f.b[0];f.T[1]=0;f.T[2]=f.b[1];}
    /* 목표 발의 빠르기(모델 기준) */for(let k=0;k<3;k++)f.Tv[k]=still||f.brace===1?0:rebase?(P1.v[c+k]-P0.v[c+k])*120:dt>0?(f.T[k]-f.Tp[k])/dt:0;f.Tp.set(f.T);}
+  if(push.k>0){/* 맞고 물러서는 발: 디딜 자리만 옮기면 내딛는 법이 알아서 한 발 옮기고, 다시 돌려놓으면 제자리로 거둔다 */const f=feet[push.n];f.T[0]+=push.x*push.k;f.T[2]+=push.z*push.k;}
   for(const f of feet){const T=f.T,o=f.o,v=f.ov;let now=false;if(run&&S.act>0&&!rebase&&f.mode==='air'){/* 뻗고 있던 다리는 도는 골반에 매달려 함께 돌며 접힌다 */const c=cos(TW.d),s=sin(TW.d);for(const q of [o,v]){const x=q[0],z=q[2];q[0]=c*x+s*z;q[2]=c*z-s*x;}}
    const start=(mode,dur)=>{/* 앞 장면의 자리와 빠르기에서 이어 간다 */if(f.brace===1){/* 버티는 발은 제가 날던 힘으로 내려선다. 디딜 자리를 벌써 지나쳤으면 더 나가지 않는다 */const a=f.b[0]-f.out[0],b=f.b[1]-f.out[2],c=cos(R.yaw),s=sin(R.yaw),x=c*f.wv[0]-s*f.wv[2],z=s*f.wv[0]+c*f.wv[2];if(a*x+b*z<0){f.wv[0]*=.2;f.wv[2]*=.2;}}else if(f.wv[0]||f.wv[2]){f.wv[0]-=R.kx;f.wv[2]-=R.kz;const x=f.wv[0]-R.ix,z=f.wv[2]-R.iz,q=14/max(14,hypot(x,f.wv[1],z));/* 도는 발이 달리기로 넘어갈 때 몸보다 너무 빨리 뒤로 날아가지 않게 */f.wv[0]=R.ix+x*q;f.wv[1]*=q;f.wv[2]=R.iz+z*q;}{const q=mode==='step'?0:dt;/* 내딛는 발은 f.u 가 이번 장면을 센다 */for(let k=0;k<3;k++)tv[k]=f.W[k]+f.wv[k]*q;}toModel(tv,6,tv,0);o[0]=tv[6]-T[0];o[1]=tv[7]-T[1];o[2]=tv[8]-T[2];f.oy=wrap(f.yaw-R.yaw-f.Ty);const c=cos(R.yaw),s=sin(R.yaw),x=f.wv[0]-R.ix,z=f.wv[2]-R.iz;v[0]=c*x-s*z-f.Tv[0];v[1]=f.wv[1]-f.Tv[1];v[2]=s*x+c*z-f.Tv[2];if(run&&S.act>0&&dt>0){/* 도는 골반에서 본 빠르기 */const w=TW.d/dt;v[0]-=w*(spin?tv[8]-GP[pelvis*3+2]:o[2]);v[2]+=w*(spin?tv[6]-GP[pelvis*3]:o[0]);}const n=hypot(v[0],v[1],v[2]),m=mode==='step'?(f.brace===1?.80:.42)/max(dur,.05):run&&!spin&&!(TW.w>0)?SWING.cap:4;if(n>m)for(let k=0;k<3;k++)v[k]*=m/n;f.y=run?clamp(26-(min(n,m)-4)*1.3,SWING.y,26):clamp(23-(hypot(o[0],o[2])-.2)*20,SWING.y,23);/* 멈춰 있던 발은 한 장면에 튀어 나가지 않고, 땅에 남았다가 몸을 따라잡는다 */f.mode=mode;f.u=0;if(dur)f.dur=dur;now=run&&!spin;/* 자리는 벌써 이번 장면 끝의 것이다: 이 장면에는 더 밀지 않는다 */};
    if(f.mode==='new'){f.mode='air';o.fill(0);v.fill(0);f.oy=0;}
@@ -155,7 +156,7 @@ function create(def,m,opt={}){
    else if(R.jump){/* 순간 이동: 몸에서 본 발 자리에서 이어 간다 */for(let k=0;k<3;k++)o[k]=f.out[k]-T[k];v.fill(0);f.oy=wrap(f.oyaw-f.Ty);f.mode='air';}
    else if(glide){if(rebase||f.mode!=='air')start('air');}
    else if(f.mode==='down'){toModel(tv,6,f.W,0);const ex=tv[6]-T[0],ez=tv[8]-T[2],ey=abs(wrap(f.yaw-R.yaw-f.Ty)),e=f.err=hypot(ex,ez),other=feet[1-f.n];
-    if(!f.want&&!(spin&&(f.held+=dt)<max(.02,dt*1.1)&&e<.45))start('air');else if(run){if(e>.45||far(f,tv[6],tv[8],f.yaw-R.yaw)>REACH){/* 몸이 벌써 떠났다: 다리가 다 펴지기 전에 살짝 들어 다음 디딤까지 가져간다 */start('air');v[1]+=2.2;f.skip=true;}}
+    if(!f.want&&!(spin&&(f.held+=dt)<max(.02,dt*1.1)&&e<.45)){start('air');if(LIFTS&&!run&&S.act>0&&!rebase&&dt>0&&f.Tv[1]>1.2/* 살짝 뒤척이는 발 말고 정말 드는 발만 */&&e<.07+hypot(f.Tv[0],f.Tv[2])*dt){for(let k=0;k<3;k++)o[k]+=f.Tv[k]*dt;v.fill(0);}/* 발을 높이 들어 내딛도록 짠 동작(머리에 lift)은 디딘 자리에 있던 그대로 따라간다. 멈춰 있던 발의 빠르기에서 이으면 들어 올린 높이가 거의 다 깎여 발을 끌며 내딛는 것처럼 보인다 */}else if(run){if(e>.45||far(f,tv[6],tv[8],f.yaw-R.yaw)>REACH){/* 몸이 벌써 떠났다: 다리가 다 펴지기 전에 살짝 들어 다음 디딤까지 가져간다 */start('air');v[1]+=2.2;f.skip=true;}}
     else if(f.brace===2&&(f.hold-=dt)>0);/* 버티는 중 */else if((f.brace=0,e>STEP.near||ey>STEP.turn)&&((other.mode==='down'&&other.want)||e>.30||ey>50*DEG)||e>.03&&!fell&&far(f,tv[6],tv[8],f.yaw-R.yaw)>1.004/* 엉덩이가 떠나 다리가 다 펴지고도 모자란다: 다른 발을 기다리지 않고 옮겨 딛는다 */){start('step',STEP.dur*clamp(.70+e*1.2+ey*.2,.75,1.2)*(S.clip==='calm'&&S.kind==='idle'?1.6:1));f.h=STEP.lift*clamp(.45+e*2.6+ey*.4,.5,1.5);stats.steps++;}}
    else if(f.brace===1&&rebase){start('step',clamp(.06+f.out[1]*.14,.06,.11));f.h=.012;}
    else if(rebase){if(run&&!spin&&f.want&&f.mode==='air'&&f.out[1]<.12)f.wv.fill(0);/* 딛는 방식이 바뀌며 바로 딛을 발은 지나가던 빠르기를 버리고 보이던 그 자리에 내려선다 */if(run&&!spin)start('air');/* 자세를 고치던 발은 그대로 달리기의 뒷발이 된다 */else start(f.mode,f.mode==='step'?max(.12,f.dur*(1-f.u),fell?.12+min(.18,hypot(f.out[0]-T[0],f.out[2]-T[2])*.26):0):0);}
@@ -199,7 +200,7 @@ function create(def,m,opt={}){
   OA.on=true;OA.late=late;S.arms=max(0,S.arms-dt);if(late){qcmul(LQ,OA.a*4,GQ,par[OA.a]*4,GQ,OA.a*4);qcmul(LQ,OA.f*4,GQ,OA.a*4,GQ,OA.f*4);qcmul(LQ,OA.h*4,GQ,OA.f*4,GQ,OA.h*4);fkFrom(OA.list);}}
  // 실제로 보인 왼팔(IK 뒤)과 무기에서 본 왼손 자리를 남긴다 → 다음에 동작이 바뀔 때 여기서 이어 간다(놓을 때도 다시 쥘 때도 손이 돌아가지 않는다)
  const mArmL=['Arm_'+OFFH,'Forearm_'+OFFH,'Weapon_Socket_'+OFFH].map(n=>[m.bones.indexOf(n),need(n)]);
- function shown(missed){for(const [j,b] of mArmL)for(let k=0;k<4;k++)D.q[j*4+k]=LQ[b*4+k];if(weapon===undefined)return;const h=arm[0].h,W=weapon*4;qcmul(D.q,QL,GQ,W,GQ,h*4);if(missed)return;/* 팔이 짧아 자루에 못 닿은 손은 노리던 자리를 기억한다: 벌어진 틈을 제자리로 여기면 다음 동작이 그 틈을 더 벌린다 */tv[0]=GP[h*3]-GP[weapon*3];tv[1]=GP[h*3+1]-GP[weapon*3+1];tv[2]=GP[h*3+2]-GP[weapon*3+2];rotc(D.v,6,GQ,W,tv,0);}
+ function shown(missed){for(const [j,b] of mArmL){for(let k=0;k<4;k++)D.q[j*4+k]=LQ[b*4+k];if(flung&&b===arm[0].a)qmul(D.q,j*4,armWas,4,LQ,b*4);/* 맞아 휘둘린 몫은 용수철이 따로 얹는다: 여기 적어 두면 동작이 바뀌는 순간 두 번 얹혀 손이 14cm 튄다 */}if(weapon===undefined)return;const h=arm[0].h,W=weapon*4;qcmul(D.q,QL,GQ,W,GQ,h*4);if(missed)return;/* 팔이 짧아 자루에 못 닿은 손은 노리던 자리를 기억한다: 벌어진 틈을 제자리로 여기면 다음 동작이 그 틈을 더 벌린다 */tv[0]=GP[h*3]-GP[weapon*3];tv[1]=GP[h*3+1]-GP[weapon*3+1];tv[2]=GP[h*3+2]-GP[weapon*3+2];rotc(D.v,6,GQ,W,tv,0);}
  // ── 왼손 협주 ── I.cast={id,name} 이 새로 오면 그 이름의 구운 동작에서 노는 팔만 읽어 지금 자세 위에 얹는다. 손은 가슴이 어디로 돌아 있든 몸 앞(+z)을 가리킨다.
  // 이어 붙이기가 기억하는 자세(D)에는 넣지 않는다 → 손짓이 끝나면 하던 동작의 팔로 그대로 돌아가고, 도중에 동작이 바뀌어도 튀지 않는다
  const SING=Object.freeze({in:.085,out:.16,up:.75/* 몸을 낮춘 획에서는 내려간 어깨만큼 팔을 더 들어 손이 적의 가슴 높이를 가리킨다 */,most:.44,cross:64/* 가슴이 노는 팔 쪽으로 이보다 더 돌면 팔이 몸을 가로질러야 한다 */,open:95,fade:40}),sing=m.casts?.length&&weapon!==undefined?makeSing():null;
@@ -215,12 +216,28 @@ function create(def,m,opt={}){
   for(let e=9;e<13;e++){const v=e+(OFFH==='L'?0:4);P.v[v]+=(o.v[v]-P.v[v])*w;}}
  // ── 맞은 반응·기울기: 감쇠 용수철 ──
  const spr=(w,z)=>({x:0,v:0,w,z,step(dt,t=0){let n=Math.ceil(dt*240)||1;const h=dt/n;while(n--){this.v+=((t-this.x)*this.w*this.w-2*this.z*this.w*this.v)*h;this.x+=this.v*h;}return this.x;}});
- const hit={p:spr(15,.42),r:spr(14,.4),y:spr(13,.45),hp:spr(10,.38),hr:spr(9.5,.38),bz:spr(12,.6),bx:spr(12,.6)},lean={p:spr(9,.75),r:spr(9,.75)};
+ const hit={p:spr(12,.5),r:spr(12,.5),y:spr(12,.5),hp:spr(9.5,.42),hr:spr(9.5,.42),bz:spr(10,.6),bx:spr(10,.6),ax:spr(10,.42),az:spr(10,.42)},lean={p:spr(9,.75),r:spr(9,.75)};
+ // ── 출발·멈춤·뒤돌기의 무게(R2575) ── 게임 속 영웅은 한 장면 만에 서고 떠난다. 자리와 빠르기는 그대로 두고 몸만 그 힘을 받는다: 멈추면 무릎을 굽혀 버티며 뒤로 젖혀지고, 떠날 때는 앞으로 쏟아지고, 뒤돌 때는 낮게 눌러앉아 새 쪽으로 눕는다.
+ // lean = 제 달리기 빠르기만큼 바뀔 때 가슴이 눕는 정도(라디안), sink = 그때 골반이 내려가는 길이(m). 치거나 기술을 쓰기 시작하면 바로 거둔다(때리는 자리는 달라지지 않는다)
+ const HEFT={sway:[8.2,.55],dip:[14,.7]/* 젖힘과 낮아짐이 흔들리는 빠르기와 잦아드는 정도 */,stop:[.33,.10],start:[.26,.045],turn:[.13,.05],most:1.15,hip:.45/* 골반이 함께 눕는 몫. 나머지는 허리가 굽는다 */,soak:.022/* 힘이 몸에 전해지는 시간: 바뀌는 첫 장면에 몸이 툭 튀지 않는다 */,fade:opt.snap?75:34/* 총은 누른 장면부터 겨누므로 더 빨리 거둔다 */,back:18},HF=Object.assign({},HEFT,opt.heft||{}),heft={x:spr(...HF.sway),z:spr(...HF.sway),y:spr(...HF.dip),q:[0,0,0]/* 아직 몸에 다 전해지지 않은 힘 */,w:1,wait:0,on:false};
+ const PEAK=(w,z)=>w*exp(z/sqrt(1-z*z)*Math.atan2(sqrt(1-z*z),z));/* 용수철이 1 만큼 나가게 하는 첫 빠르기 */
+ function shove(x,z,[l,k]){const v=m.speed,q=hypot(x,z)/v;if(!(q>.4))return;const e=min(1,2/q)*l*PEAK(...HF.sway)/v;const Q=heft.q;Q[0]+=x*e;Q[1]-=min(2,q)*k*PEAK(...HF.dip);Q[2]+=z*e;heft.on=true;
+  const a=HF.most*HF.stop[0]*PEAK(...HF.sway),b=HF.most*HF.stop[1]*PEAK(...HF.dip),n=hypot(heft.x.v+Q[0],heft.z.v+Q[2]);if(n>a){Q[0]=(heft.x.v+Q[0])*a/n-heft.x.v;Q[2]=(heft.z.v+Q[2])*a/n-heft.z.v;}Q[1]=max(Q[1],-b-heft.y.v);}
+ function heftGo(H,dt,legs){H.w+=((legs?1:0)-H.w)*(1-exp(-dt*(legs?HF.back:HF.fade)));const n=Math.ceil(dt*240)||1,h=dt/n,k=1-exp(-h/HF.soak),Q=H.q;for(let i=0;i<n;i++){H.x.v+=Q[0]*k;H.y.v+=Q[1]*k;H.z.v+=Q[2]*k;for(let j=0;j<3;j++)Q[j]*=1-k;H.x.step(h);H.y.step(h);H.z.step(h);}}
+ function heftStep(dt,ran,vx,vz){const legs=(S.kind==='run'||S.kind==='idle'||S.kind==='guard')&&!S.layered&&!S.dead;if(R.jump||S.dead){heft.wait=0;}
+  else if(legs){if(ran&&S.kind!=='run'){heft.wait=0;shove(-vx,-vz,HF.stop);}else if(S.kind==='run'){if(!ran)heft.wait=.12;else if(R.veer)shove(R.ix-vx,R.iz-vz,HF.turn);if(heft.wait>0){if(R.inst>.5*m.speed){heft.wait=0;shove(R.ix-vx,R.iz-vz,HF.start);/* 기술이나 공격을 하며 벌써 달리던 몸은 그것이 끝났다고 또 떠나는 것이 아니다 */}else heft.wait-=dt;}}}else heft.wait=0;
+  if(!heft.on)return;heftGo(heft,dt,legs);heft.legs=legs;if(abs(heft.x.x)+abs(heft.z.x)+abs(heft.y.x)<1e-5&&abs(heft.x.v)+abs(heft.z.v)+abs(heft.y.v)+abs(heft.q[0])+abs(heft.q[1])+abs(heft.q[2])<1e-4){for(const k of [heft.x,heft.z,heft.y])k.x=k.v=0;heft.q.fill(0);heft.w=1;heft.on=false;}}
  // ── 무거운 칼(opt.heavy) ── 꺾거나 떠나거나 서면 칼끝이 가던 쪽으로 밀렸다가 한 번 지나쳐 돌아온다. 밀리는 쪽은 세계 방향으로 기억한다(몸이 휙 돌아도 칼은 가던 쪽에 남는다). 무기를 쥔 손목만 돌리고, 받친 손은 handIK 가 자루를 따라간다
  const heavy=opt.heavy||null,drag=heavy&&{x:spr(heavy.w,heavy.z),z:spr(heavy.w,heavy.z),k:0};
  // ── 얼굴 비키기(opt.heavy.face = [칼날 가운데와 얼굴 사이(화면, m), 편을 바꾸는 여유, 가장 많이 비키는 각]) ── 세워 든 칼이 보는 쪽과 얼굴 사이에 오면, 칼이 이미 나가 있는 편으로 손목에서 더 눕힌다
  const veer=heavy&&heavy.face&&{x:[spr(18,1),spr(18,1),spr(18,1)],c:[0,0,0],k:0,e:0,lever:1,front:0,side:0,top:0,loop:null,home:0,ran:0,head:need('Head')},YUP=[0,1,0],FACE=[0,.09,.06];
- function flinch(dx,dz,k=1){const n=hypot(dx,dz)||1;dx/=n;dz/=n;k*=1.7;hit.p.v+=dz*4.6*k;hit.r.v+=dx*4*k;hit.y.v+=(dx||.4)*3.2*k;hit.hp.v+=dz*3.4*k;hit.hr.v+=dx*3*k;hit.bz.v+=dz*.62*k;hit.bx.v+=dx*.5*k;stats.flinches++;}
+ /* R2571 맞으면 온몸으로 맞는다: 골반이 밀리며 무릎이 꺾이고, 가슴이 젖혀지고, 팔은 제자리에 남으려다 늦게 끌려오고, 밀린 쪽 발이 한 발 물러서 버틴다. 조작은 막지 않는다 — 공격·기술·달리기에 들어가면 절반으로 줄고, 그 전에 맞은 몫은 빠르게 지운다(HURT.cut) */
+ const HURT=Object.freeze({act:.5,guard:.75,dead:.3,cut:27,dip:.5,free:.95,held:.62,step:.17,hold:.27}),push={n:0,x:0,z:0,k:0,t:9,on:false};let hw=1,hitT=9,flung=false;const armWas=new Float64Array(8);
+ function flinch(dx,dz,k=1){const n=hypot(dx,dz)||1;dx/=n;dz/=n;hit.p.v+=dz*16.4*k;hit.r.v+=dx*15*k;hit.y.v+=(dx||.4)*7*k;hit.hp.v+=dz*8.4*k;hit.hr.v+=dx*7.4*k;hit.bz.v+=dz*2.9*k;hit.bx.v+=dx*2.9*k;hit.ax.v+=dz*9.4*k;hit.az.v+=dx*8*k;hitT=0;stats.flinches++;
+  if(k>=.75&&!push.on&&(S.kind==='idle'||S.kind==='guard')&&R.inst<.5){const f=feet[0].T[0]*dx+feet[0].T[2]*dz>feet[1].T[0]*dx+feet[1].T[2]*dz?feet[0]:feet[1];if(f.mode==='down'){push.on=true;push.n=f.n;push.x=dx*HURT.step*min(k,1.15);push.z=dz*HURT.step*min(k,1.15);push.k=1;push.t=0;}}}
+ // 한 장면만큼 가라앉히고, 지금 몸에 얹을 몫(hw)을 정한다
+ function hurtStep(dt){const act=S.kind==='attack'||S.kind==='skill'||S.kind==='run'||S.layered,goal=S.dead?HURT.dead:act?HURT.act:S.kind==='guard'?HURT.guard:1;hw+=(goal-hw)*(1-exp(-dt*(goal<hw?S.dead?10:26:9)));hitT+=dt;const q=act&&hitT>S.since?exp(-dt*HURT.cut):1;for(const k in hit){hit[k].step(dt);if(q<1){hit[k].x*=q;hit[k].v*=q;}}
+  if(push.on){const f=feet[push.n],stay=(S.kind==='idle'||S.kind==='guard')&&R.inst<.5&&!R.jump;push.t+=dt;if(!stay||push.t>.6)push.k=max(0,push.k-dt/.09);else if(push.t>HURT.hold&&f.mode==='down')push.k=0;if(push.k<=0||R.jump){push.k=0;push.on=false;}}}
  const addRot=(i,x,y,z)=>{const a=hypot(x,y,z);if(a<1e-5)return;axq(tq,0,x/a,y/a,z/a,a);/* 모델 축 기준으로 더한다 */const p=par[i]*4;qcmul(tq,4,GQ,p,tq,0);qmul(tq,8,tq,4,GQ,p);qmul(tq,12,tq,8,LQ,i*4);for(let k=0;k<4;k++)LQ[i*4+k]=tq[12+k];};
  // ── 천·머리카락 ──
  const cloth=opt.cloth===false?null:makeCloth();
@@ -546,8 +563,9 @@ function create(def,m,opt={}){
   let kx=0,kz=0;const vx0=R.vx,vz0=R.vz;if(dt>0){const vx=R.jump?R.ix:mx/dt,vz=R.jump?R.iz:mz/dt,a=1-exp(-dt/.045),b=1-exp(-dt/.20);kx=R.ix-vx;kz=R.iz-vz;R.kx=kx*.65;R.kz=kz*.65;{const n=hypot(vx,vz);R.veer=!R.jump&&n>1.6&&R.inst>1.6&&R.ix*vx+R.iz*vz<VEER*n*R.inst;}R.ix=vx;R.iz=vz;R.inst=hypot(vx,vz);R.vx+=(vx-R.vx)*a;R.vz+=(vz-R.vz)*a;R.pace+=(R.inst-R.pace)*a;/* 빠르기만 따로 고른다: 방향을 꺾는 동안 속도(vx,vz)는 0 을 지나지만 몸은 느려지지 않는다 */R.sx+=(vx-R.sx)*b;R.sz+=(vz-R.sz)*b;}
   R.speed=hypot(R.vx,R.vz);const c=cos(R.yaw),s=sin(R.yaw),ax=R.vx-R.sx,az=R.vz-R.sz,fw=s*ax+c*az,sd=c*ax-s*az;
   S.legT=I.moving||I.stride?(S.legT??0)+dt:0;const v0=max(R.speed,.76*R.pace),v=clamp((v0+(S.legT>0?max(0,R.inst-v0)*clamp((.24-S.legT)/.12,0,1):0)/* 떠나는 처음에는 몸이 벌써 제 빠르기다. 그 뒤로는 고른 빠르기로 천천히 넘긴다(한 장면에 바꾸면 보폭이 뛰어 두 발이 튄다) */)/m.speed,.25,1.6);S.runRate=S.kind==='run'&&S.since<.1?1:clamp(v>=1?v:pow(v,.55),.62,1.35);S.stride=clamp(v/S.runRate,.35,1.05);
-  if(dt>0||cut){const ran=S.kind==='run'||S.layered;graph(dt,I);if(dt>0)S.runT=(S.runT+dt*S.runRate)%m.clips.run.T;if(cut){takeOffset(dt);stats.cuts++;S.legs=max(S.legs,.25);S.arms=ARMS.t;if(snap)decay(dt);}else decay(dt);snap=false;
+  const was=S.kind==='run';if(dt>0||cut){const ran=S.kind==='run'||S.layered;graph(dt,I);if(dt>0)S.runT=(S.runT+dt*S.runRate)%m.clips.run.T;if(cut){takeOffset(dt);stats.cuts++;S.legs=max(S.legs,.25);S.arms=ARMS.t;if(snap)decay(dt);}else decay(dt);snap=false;
    if(hypot(kx,kz)>1.2){/* 몸에는 관성이 있다: 갑자기 서거나 떠나면 골반이 조금 늦게 따라온다 */const q=opt.carry??.55;off.u[0]+=(c*kx-s*kz)*q;off.u[2]+=(s*kx+c*kz)*q;if(ran&&hypot(kx,kz)>2.5&&!R.jump&&(S.kind==='idle'||S.kind==='guard')){S.halt=true;off.u[1]-=BRACE.sink*Math.E*2*Math.LN2/hl;/* 무릎을 굽혀 버틴다 */}}}
+  if(dt>0)heftStep(dt,was,vx0,vz0);
   blendIn(poseAt(P,0),off);
   if(dt>0){D1.q.set(D.q);D1.v.set(D.v);D.q.set(P.q);D.v.set(P.v);lastDt=dt;}
   if(I.hurt&&I.hurt.id!==S.hurtId){S.hurtId=I.hurt.id;flinch(I.hurt.dx||0,I.hurt.dz??-1,I.hurt.k??1);}
@@ -556,9 +574,10 @@ function create(def,m,opt={}){
   LT[pelvis*3]=P.v[0];LT[pelvis*3+1]=P.v[1];LT[pelvis*3+2]=P.v[2];if(weapon!==undefined){for(let k=0;k<4;k++)LQ[weapon*4+k]=P.q[QW+k];for(let k=0;k<3;k++)LT[weapon*3+k]=P.v[3+k];}
   S.act=S.kind==='attack'||S.kind==='skill'||S.kind==='guard'||S.kind==='rec'?.5:max(0,S.act-dt);fk(GQ,GP);footwork(dt,S.stride);rebase=false;
   // 몸에 얹는 것: 가속 기울기, 맞은 반응
-  const grounded=!S.dead,lp=lean.p.step(dt,grounded?clamp(fw*.030,-.20,.20):0),lr=lean.r.step(dt,grounded?clamp(sd*.026,-.16,.16):0);for(const k in hit)hit[k].step(dt);
-  LT[pelvis*3]+=hit.bx.x;LT[pelvis*3+2]+=hit.bz.x;LT[pelvis*3+1]-=.10*hypot(hit.bx.x,hit.bz.x);
-  addRot(pelvis,lp*.45,0,-lr*.5);fk(GQ,GP);/* 총: 허리 아래가 기울어도 가슴은 그만큼 되돌려 총구가 표적을 떠나지 않는다 */if(SNAP)S.level=(S.level||0)+((S.kind==='attack'||S.kind==='skill'&&S.clip!=='Dash'?1:0)-(S.level||0))*(1-exp(-dt*60));const lv=S.level||0;addRot(need('Spine_Low'),lp*.4+hit.p.x*.5,hit.y.x*.4,-lr*.3-hit.r.x*.5);fkFrom(LOWCHAIN);addRot(need('Spine_Chest'),lp*(.25-1.10*lv)+hit.p.x*.4,hit.y.x*.5,lr*.8*lv-hit.r.x*.4);fkFrom(CHCHAIN);addRot(need('Head'),-lp*.5-hit.p.x*.35+hit.hp.x*.8,0,-hit.hr.x*.7+hit.r.x*.3);
+  const grounded=!S.dead;let lp=lean.p.step(dt,grounded?clamp(fw*.030,-.20,.20):0),lr=lean.r.step(dt,grounded?clamp(sd*.026,-.16,.16):0);hurtStep(dt);let bend=0;if(heft.on){const w=heft.w,h=(s*heft.x.x+c*heft.z.x)*w;lp+=h;bend=h*(.45-HF.hip);lr+=(c*heft.x.x-s*heft.z.x)*w;LT[pelvis*3+1]+=heft.y.x*w;}
+  const hp=hit.p.x*hw,hr=hit.r.x*hw,hy=hit.y.x*hw;LT[pelvis*3]+=hit.bx.x*hw;LT[pelvis*3+2]+=hit.bz.x*hw;LT[pelvis*3+1]-=HURT.dip*hypot(hit.bx.x,hit.bz.x)*hw;
+  addRot(pelvis,lp*.45-bend,0,-lr*.5);fk(GQ,GP);/* 총: 허리 아래가 기울어도 가슴은 그만큼 되돌려 총구가 표적을 떠나지 않는다 */if(SNAP)S.level=(S.level||0)+((S.kind==='attack'||S.kind==='skill'&&S.clip!=='Dash'?1:0)-(S.level||0))*(1-exp(-dt*60));const lv=S.level||0;addRot(need('Spine_Low'),lp*.4+hp*.5+bend,hy*.4,-lr*.3-hr*.5);fkFrom(LOWCHAIN);addRot(need('Spine_Chest'),lp*(.25-1.10*lv)+hp*.4,hy*.5,lr*.8*lv-hr*.4);fkFrom(CHCHAIN);addRot(need('Head'),-lp*.5-hp*.35+hit.hp.x*.8*hw,0,-hit.hr.x*.7*hw+hr*.3);
+  flung=false;if(hw*(abs(hit.ax.x)+abs(hit.az.x))>.004)for(let n=0;n<2;n++){if(!n){const i=arm[0].a*4;for(let k=0;k<4;k++)armWas[k]=LQ[i+k];}const w=hw*(n||weapon===undefined?(weapon===undefined?HURT.free*.85:HURT.held):HURT.free)*(S.kind==='attack'||S.kind==='skill'?.4:1);addRot(arm[n].a,hit.ax.x*w,-hit.az.x*1.15*w/* 앞에 내민 손은 옆으로 남는다 */,-hit.az.x*w);if(!n){const i=arm[0].a*4;tq[0]=-LQ[i];tq[1]=-LQ[i+1];tq[2]=-LQ[i+2];tq[3]=LQ[i+3];qmul(armWas,4,armWas,0,tq,0);flung=true;}fkFrom(arm[n].list);}
   fk(GQ,GP);if(drag)dragStep(dt,vx0-R.vx,vz0-R.vz,s,c);if(veer)veerStep(dt,!!eye&&!S.dead&&S.kind==='run'&&!S.layered,!!eye&&!S.dead&&S.kind==='idle'&&S.since<.5);
   // 다리가 닿지 않으면 골반을 낮춘다
   let drop=0;for(const f of feet){footRot(f);const h=f.thigh*3,dx=f.out[0]-tv[0]-GP[h],dy=f.out[1]-tv[1]-GP[h+1],dz=f.out[2]-tv[2]-GP[h+2],L=(f.l1+f.l2)*.985,d=hypot(dx,dy,dz);if(d>L&&f.mode!=='air'&&S.kind!=='run'&&!S.layered&&!TW.on){const r=L*L-dx*dx-dz*dz;drop=max(drop,r>0?-dy-sqrt(r):.12);}}
@@ -582,7 +601,7 @@ function create(def,m,opt={}){
    /* 꺾거나 떠나며 흔들린 만큼은 지금 자세에서 더 비킨다 */if(V.side){const h=V.head*3,w=weapon*3;rot(tv,0,GQ,V.head*4,FACE,0);for(let k=0;k<3;k++)tv[k]+=GP[h+k]-GP[w+k];rot(tv,3,GQ,weapon*4,YUP,0);veerGap(tv,0,tv,3);top=max(top,V.front*clamp((D*.75-V.e*V.side)/V.lever,0,most));}if(run)V.ran=top;else top=max(top,V.ran*(1-sstep(.10,.36,S.since)));}
   V.k+=((on?1:0)-V.k)*(1-exp(-dt/(on?.09:.05)));for(let i=0;i<3;i++)V.x[i].step(dt,-V.side*top*V.c[i]);V.top=top;if(!on&&V.k<.002){V.side=0;for(const x of V.x)x.x=x.v=0;return;}addRot(arm[1].h,V.x[0].x*V.k,V.x[1].x*V.k,V.x[2].x*V.k);fkFrom(arm[1].list);}
  const LOWCHAIN=below(need('Spine_Low')),CHCHAIN=below(need('Spine_Chest'));
- function reset(){fresh=cut=true;R.first=true;for(const k of ['vx','vz','sx','sz','ix','iz','inst','speed','pace'])R[k]=0;/* 새 자리에서는 달려오던 바람도 없다 */S.act=S.legs=S.arms=0;OA.on=OA.late=false;for(const f of feet){f.mode='new';f.kn=f.hn=false;}for(const o of [hit,lean])for(const k in o){o[k].x=o[k].v=0;}if(drag){drag.x.x=drag.x.v=drag.z.x=drag.z.v=drag.k=0;}if(veer){veer.k=veer.side=veer.top=veer.ran=veer.home=0;for(const x of veer.x)x.x=x.v=0;}if(cloth){cloth.first=true;cloth.acc=cloth.rx=cloth.rz=0;}if(bow)bow.first=true;if(halo){halo.first=true;halo.goal=halo.roll;halo.w=0;halo.key='';}S.kind='idle';S.clip='idle';S.t=0;S.stroke=-1;S.layered=false;S.dead=false;S.turn=S.from=null;TW.on=false;TW.w=R.air=0;S.drop=S.hold=S.lag=0;S.cast=null;if(sing)sing.w=0;}
+ function reset(){fresh=cut=true;R.first=true;for(const k of [heft.x,heft.z,heft.y])k.x=k.v=0;heft.q.fill(0);heft.w=1;heft.wait=0;heft.on=false;for(const k of ['vx','vz','sx','sz','ix','iz','inst','speed','pace'])R[k]=0;/* 새 자리에서는 달려오던 바람도 없다 */S.act=S.legs=S.arms=0;OA.on=OA.late=false;for(const f of feet){f.mode='new';f.kn=f.hn=false;}for(const o of [hit,lean])for(const k in o){o[k].x=o[k].v=0;}push.on=false;push.k=0;hw=1;hitT=9;if(drag){drag.x.x=drag.x.v=drag.z.x=drag.z.v=drag.k=0;}if(veer){veer.k=veer.side=veer.top=veer.ran=veer.home=0;for(const x of veer.x)x.x=x.v=0;}if(cloth){cloth.first=true;cloth.acc=cloth.rx=cloth.rz=0;}if(bow)bow.first=true;if(halo){halo.first=true;halo.goal=halo.roll;halo.w=0;halo.key='';}S.kind='idle';S.clip='idle';S.t=0;S.stroke=-1;S.layered=false;S.dead=false;S.turn=S.from=null;TW.on=false;TW.w=R.air=0;S.drop=S.hold=S.lag=0;S.cast=null;if(sing)sing.w=0;}
  strides();
  // 자세 o 에서 뼈 i 에 붙은 점 l 의 자리(모델 기준: 몸 앞이 +z). 지금 움직임은 건드리지 않는다
  const peekO=newPose(),peekQ=new Float64Array(N*4),peekX=new Float64Array(N*3),aft={x:off.x.slice(),w:off.w.slice(),p:off.p.slice(),u:off.u.slice()};
@@ -590,7 +609,10 @@ function create(def,m,opt={}){
  // 구운 동작 n 의 t 초째에서. 총알이 나갈 총구를 미리 묻는 데 쓴다
  const peek=(n,t,i,l)=>pointIn(sample(n,t,peekO),i,l);
  // 지금 보이는 자세에서 dt 뒤로: 이어 붙이며 남은 차이가 그때까지 줄어드는 것까지 센다. 2D 그림이 이번 장면에 그려질 뼈 자리를 먼저 알아야 할 때 쓴다
- function forecast(dt,i,l){for(const k in aft)aft[k].set(off[k]);const a=pointIn(blendIn(poseAt(peekO,0),aft),i,l);decay(dt,aft);const b=pointIn(blendIn(poseAt(peekO,dt),aft),i,l),r=[0,0,0];if(l)rot(r,0,GQ,i*4,l,0);for(let k=0;k<3;k++)r[k]+=GP[i*3+k]+b[k]-a[k];return r;}
+ // dt 초 뒤 무게가 이 점을 얼마나 더 옮기는가(느린 화면에서 창끝 빛이 몸보다 뒤처지지 않게)
+ function heftAhead(dt,r){if(!heft.on||!(dt>0))return;const H={x:{...heft.x},y:{...heft.y},z:{...heft.z},q:heft.q.slice(),w:heft.w},s=sin(R.yaw),c=cos(R.yaw);heftGo(H,dt,heft.legs);const h=(s*H.x.x+c*H.z.x)*H.w-(s*heft.x.x+c*heft.z.x)*heft.w,o=(c*H.x.x-s*H.z.x)*H.w-(c*heft.x.x-s*heft.z.x)*heft.w,b=h*(.45-HF.hip);
+  for(const [j,p,q] of [[pelvis,h*.45-b,o*.5],[ix.Spine_Low,h*.4+b,o*.3],[ix.Spine_Chest,h*.25,0]]){const x=r[0]-GP[j*3],y=r[1]-GP[j*3+1],z=r[2]-GP[j*3+2];r[0]+=q*y;r[1]-=q*x+p*z;r[2]+=p*y;}r[1]+=H.y.x*H.w-heft.y.x*heft.w;}
+ function forecast(dt,i,l){for(const k in aft)aft[k].set(off[k]);const a=pointIn(blendIn(poseAt(peekO,0),aft),i,l);decay(dt,aft);const b=pointIn(blendIn(poseAt(peekO,dt),aft),i,l),r=[0,0,0];if(l)rot(r,0,GQ,i*4,l,0);for(let k=0;k<3;k++)r[k]+=GP[i*3+k]+b[k]-a[k];heftAhead(dt,r);return r;}
  const self={names:def.names,show:SHOW>0||!!halo||!!veer/* 보는 쪽을 알려 달라(I.view) */,ix,peek,pick,shotTime:strokeTime,forecast,hold:()=>weapon===undefined?0:min(P.v[17],ease(grip)),strokeAt:()=>strokeTime(S.t)/* 지금 획의 몇 초째 자세인가 */,parents:par,LQ,LT,GQ,GP,step,reset,flinch,sample,motion:m,state:S,root:R,feet,arms:arm,cloth,bow,veer,stats,toWorld,
   blade(o,r){rot(tv,0,GQ,weapon*4,[0,r,0],0);tv[0]+=GP[weapon*3];tv[1]+=GP[weapon*3+1];tv[2]+=GP[weapon*3+2];toWorld(o,0,tv,0);return o;},
   // 뼈 i(또는 그 뼈에 붙은 점 l)의 세계 자리

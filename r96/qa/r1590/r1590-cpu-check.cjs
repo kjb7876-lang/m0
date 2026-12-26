@@ -3,7 +3,7 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto'),{stage,ROOT,RT,SRC,OTHER}=require('./stage.cjs');
 let n=0,fail=0;const ok=(c,m,x)=>{n++;if(!c)fail++;console.log((c?'ok  ':'FAIL')+' '+m+(x===undefined?'':' '+JSON.stringify(x)));};
-const F='boss3d-atelier-r1590.js',GLB='assets/r1590/l301-boss-fallen-knight.glb',SHA='622a6431c65578d6ffe24bb68c3c8ac7e976b87289fc086ede652bd7d574469e',KEY='storyworld.r1396.mob3d',dt=1/60;
+const F='boss3d-atelier-r1590.js',GLB='assets/r1590/l301-boss-fallen-knight.glb',SHA='6a9c826a56792a647f7ad87e4c7918dbc2364a19c321a77acf40518f114091ba',KEY='storyworld.r1396.mob3d',dt=1/60;
 const has=(l,k)=>l.includes(k),BODY='body:b1',OVER='r448:over:body:b1';
 const visible=S=>!!S.card()?.visible;
 (async()=>{

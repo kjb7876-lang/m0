@@ -217,6 +217,7 @@ function offsetOf(st,m,e,h,t){if(st.calm&&!m.q.rally)return null;if(m.oAt!==unde
  if(m.th===undefined){m.th=Math.atan2(e.y-h.y,e.x-h.x);m.d0=hyp(e,h);}
  const o=steer(q.form,{woke:t-q.wokeAt,i:m.i,b:m.b,th:m.th,d0:m.d0,spin,tx:q.tx,ty:q.ty,wx:w.x,wy:w.y,hx:h.x,hy:h.y,vx:st.vx,vy:st.vy,past:st.past});
  if(!o||!fin(o.x+o.y))return null;const p={x:h.x+o.x,y:h.y+o.y};if(isBlocked(p.x,p.y,.3,st.r)||!sees(e,p,st.r))return null;return m.o=o;}
+const AI=()=>window.__STORYWORLD_MOB_AI_R2440__;
 let installed=false;
 function install(){if(installed||typeof tick!=='function')return;installed=true;
  if(typeof moveAI3==='function'){const base=moveAI3;moveAI3=function(e,goal,dt,...a){const st=cur;if(!st||!goal||!(e&&e.hp>0))return base.apply(this,arguments);let act=null;
@@ -240,11 +241,12 @@ function plan(st,m,e,goal,dt,h){const q=m.q,t=T(),d=hyp(e,h),sp=spellOn(st,e,t);
   if(d<=14)look(e,st.calm&&!q.awake?{x:2*e.x-h.x,y:2*e.y-h.y}:h);return{stay:true};}
  const range=Number(e.combatProfile?.attackShape?.range)||1.35;if(d<=range+.7)return null;/* 붙어서 자리 잡는 걸음은 엔진·R425 그대로 */
  const b=beatOf(st,m,e,h,t);let k=b.w;if(q.rally&&st.z.order==='chain'){const g=Math.floor(m.i/6);if(g>lineOf(st,q,t))k=Math.min(k,.3);}
+ if(k<0&&AI()?.flow?.()!=null&&(AI().running()||window.__STORYWORLD_DUEL_R1685__?.state?.(e)==='lead')){look(e,h);return{stay:true};}/* 되감기: 달리는 영웅 앞이나 제 차례에 나선 적은 뒷걸음 대신 멎는다(R2440) */
  if(k<0){const p=m.trail&&m.trail.pop();if(p&&hyp(p,e)>.02){m.back=p;}if(m.back&&hyp(m.back,e)>.1)return{goal:m.back,k:-k};return{stay:true};}
  if(st.z.beat==='rewind'){const l=m.trail||(m.trail=[]),z=l[l.length-1];if(!z||hyp(z,e)>.3){l.push({x:e.x,y:e.y});if(l.length>10)l.shift();}m.back=null;}
  if(k<=.01){look(e,h);return{stay:true};}
  let g=null;if(d>3.2&&Math.hypot(goal.x-h.x,goal.y-h.y)<.3){if(q.form==='file'&&m.i>0){let p=null;for(const o of q.members)if(alive(o)&&shown(o)&&st.by.get(o)?.i<m.i&&(!p||st.by.get(o).i>st.by.get(p).i))p=o;if(p&&hyp(p,h)<d-.4&&hyp(p,e)>1.1&&sees(e,p,st.r))g={x:p.x,y:p.y};}
-  else{const o=offsetOf(st,m,e,h,t);if(o)g={x:h.x+o.x,y:h.y+o.y};}}
+  else{let o=offsetOf(st,m,e,h,t);if(o&&AI()?.running?.())o=AI().bend(o.x,o.y,d);/* 달리는 영웅에게는 대형을 지키느라 영웅 너머로 걷지 않는다(R2440) */if(o)g={x:h.x+o.x,y:h.y+o.y};}}
  return{goal:g,k};}
 /* 올가미가 조이는 중인가: 깨어난 지 5초 안의 쏘는 적이 아직 고리 거리(3.9칸) 밖이면 참(3.6 이면 옆 몹에 밀려 3칸 안으로 들어올 때가 있다). 이동안만 R1053 의 거리 띠(제자리)를 쉬고 고리째 걸어 들어온다 */
 const CLOSE={sec:5,to:3.9};

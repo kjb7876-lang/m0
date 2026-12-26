@@ -40,9 +40,13 @@ let T=null,hookedScene=null,parts=null;
 function rig(r){const g=r.scene.getObjectByName('r1305-'+HERO+'-3d-shared');if(!g||!g.visible)return null;
  if(!parts||parts.g!==g){const m=g.getObjectByName('r1305-'+HERO+'-3d-model'),w=g.getObjectByName('r1313-'+HERO+'-weapon');let tip=null;w?.traverse(o=>{if(!tip&&/^BladeTip/.test(o.name||''))tip=o;});if(!m||!tip)return null;parts={g,m,tip};}return parts;}
 const swings=[];const MAX_SWINGS=4;
+// R2572 화면 크기는 .3초에 한 번(창 크기가 바뀌면 바로) 잰다: 글자가 바뀐 바로 뒤에 clientWidth 를 읽으면 브라우저가 배치를 억지로 다시 셈해, 장면마다(그리는 층마다) 읽던 동안 한 장면에 4ms 쯤 들었다
+const VIEW={el:null,w:0,h:0,at:-Infinity};
+function viewSize(el){const t=typeof performance==='object'?performance.now():Date.now();if(el!==VIEW.el||!(t-VIEW.at<300)||!(VIEW.w>0&&VIEW.h>0)){VIEW.el=el;VIEW.at=t;VIEW.w=el?.clientWidth||el?.width;VIEW.h=el?.clientHeight||el?.height;}return[VIEW.w,VIEW.h];}
+try{window.addEventListener?.('resize',()=>{VIEW.at=-Infinity;});}catch(_){}
 function record(){if(!on)return;const r=host(),api=comboApi();if(!r?.scene||!r.camera||!shown()||!api?.on?.())return;T=r.T||T;if(!T)return;
  const last=api.inspect?.().last?.[HERO];if(!last||!(last.w>0)||!last.move||!fin(last.t))return;const q=rig(r);if(!q)return;
- const el=r.renderer?.domElement,cw=el?.clientWidth||el?.width,ch=el?.clientHeight||el?.height;if(!(cw>0&&ch>0))return;
+ const [cw,ch]=viewSize(r.renderer?.domElement);if(!(cw>0&&ch>0))return;
  const P2=v=>{const p=v.project(r.camera);return [(p.x+1)/2*cw,(1-p.y)/2*ch];},f0=P2(q.m.getWorldPosition(new T.Vector3())),tp=P2(q.tip.getWorldPosition(new T.Vector3()));
  if(![...f0,...tp].every(fin))return;const now=typeof time==='number'?time:0;
  let s=swings[swings.length-1];

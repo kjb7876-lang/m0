@@ -1,0 +1,29 @@
+FAIL hwando: 처음 쓰는 기술 그림을 미리 푼다 ["r2400/hit-hwando","r590/hwando-r-finale-draw","r590/hwando-iai-ring"]
+FAIL hunter: 처음 쓰는 기술 그림을 미리 푼다 ["r2400/hit-hunter"]
+FAIL slayer: 처음 쓰는 기술 그림을 미리 푼다 ["r2400/hit-slayer","r1814/slayer-bloodwave-a","r1814/slayer-bloodwave-b","r1814/slayer-bloodwave-c","r1814/slayer-r-whirl","r1814/slayer-w-ignite-back","r1814/slayer-w-ignite-front","r1814/slayer-w-pool","r587/slayer-hit","r585/slayer-burst-small","r585/slayer-r-aura-back","r585/slayer-r-aura-front","r947/slayer-cast-ring","r947/slayer-lattice-beam","r947/slayer-lattice-end"]
+FAIL gunner: 처음 쓰는 기술 그림을 미리 푼다 ["r2400/hit-gunner","r561/gunner-w-tracer","r561/gunner-e-rifle"]
+FAIL seoha: 처음 쓰는 기술 그림을 미리 푼다 ["r2400/hit-seoha","vfx/generated/v300/cross-seal","r564/dots/seoha-clock","r564/dots/seoha-timestop-shatter","r564/dots/seoha-haste-dial","r302/fx/seoha/e","r302/fx/seoha/w","r1153/seoha-clockwork"]
+FAIL neon: 처음 쓰는 기술 그림을 미리 푼다 ["r2400/hit-neon","r302/fx/neon/w"]
+FAIL michaela: 처음 쓰는 기술 그림을 미리 푼다 ["r2400/hit-michaela"]
+FAIL lauren: 처음 쓰는 기술 그림을 미리 푼다 ["r2400/hit-lauren","r946/lauren-aura","r946/lauren-boom"]
+FAIL all: 처음 쓰는 기술 그림을 미리 푼다 ["r190/blood/blood-death","vfx/ultimate-crown","r438/fx/hero-healing","r438/fx/hero-barrier","r2130/ink-slash"]
+ok   여덟 영웅이 다 있다
+ok   목록의 그림이 모두 있는 파일이다
+ok   all: 같은 그림을 두 번 적지 않았다
+ok   hwando: 같은 그림을 두 번 적지 않았다
+ok   hunter: 같은 그림을 두 번 적지 않았다
+ok   slayer: 같은 그림을 두 번 적지 않았다
+ok   gunner: 같은 그림을 두 번 적지 않았다
+ok   seoha: 같은 그림을 두 번 적지 않았다
+ok   neon: 같은 그림을 두 번 적지 않았다
+ok   michaela: 같은 그림을 두 번 적지 않았다
+ok   lauren: 같은 그림을 두 번 적지 않았다
+ok   hwando: 다른 영웅의 그림이 섞이지 않았다
+ok   hunter: 다른 영웅의 그림이 섞이지 않았다
+ok   slayer: 다른 영웅의 그림이 섞이지 않았다
+ok   gunner: 다른 영웅의 그림이 섞이지 않았다
+ok   seoha: 다른 영웅의 그림이 섞이지 않았다
+ok   neon: 다른 영웅의 그림이 섞이지 않았다
+ok   michaela: 다른 영웅의 그림이 섞이지 않았다
+ok   lauren: 다른 영웅의 그림이 섞이지 않았다
+19/28 통과

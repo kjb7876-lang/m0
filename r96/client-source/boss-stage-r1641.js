@@ -62,7 +62,9 @@ function crest(P,im){if(P.rect||!(P.n>0))return NaN;return G(()=>{const N=32,n=M
  for(let j=0;j<N;j++)for(let q=0;q<n;q++){let on=0;for(let i=0;i<N;i++)if(d[(j*n*N+q*N+i)*4+3]>70)on++;if(on>=2)return j/N*P.cell;}return NaN;},NaN);}
 /* 카드 안의 자리: 선 몸은 가슴 위로 크게, 낮고 넓은 몸(전선 똬리)은 통째로. 장식이 카드 위로 넘치면 넘친 만큼 줄이고(최대 28%) 내린다 */
 function place(P,w,h){const wide=P.span>P.vis*1.5;let s=Math.min(h*1.22/P.vis,wide?w*.95/P.span:Infinity);if(P.span>0)s*=clamp(w*.42/(P.span*s),1,1.5);/* 마른 사람은 상체가 카드를 채우게 */let y=wide?h*.44-(P.foot-P.vis/2)*s:h*.07-(P.foot-P.vis)*s;const o=h*.02-(y+P.top*s);if(o>0){s*=Math.max(.72,1-o/h*.8);y=h*.04-P.top*s;}return {s,cx:wide?P.mid:P.cx,y};}
-function cutIn(e,row){const still=lite(),q=project(e.x,e.y),left=q.x>G(()=>W,960)*.5,name=String(e.name||'').replace(/\s*\([^)]*\)\s*$/,''),i=name.lastIndexOf(' · ');
+/* R2460: 첫 보스 무대가 맡은 싸움은 등장 카드와 전환 그림을 그쪽이 그린다 */
+const staged=e=>G(()=>window.__STORYWORLD_FIRST_BOSS_R2460__.owns(e),false)===true;
+function cutIn(e,row){if(staged(e))return;const still=lite(),q=project(e.x,e.y),left=q.x>G(()=>W,960)*.5,name=String(e.name||'').replace(/\s*\([^)]*\)\s*$/,''),i=name.lastIndexOf(' · ');
  cut={e,room,id:e.nativeId,name,still,left,age:0,dur:still?RULE.still:RULE.cut,pose:pose(e),fx:signature(e),tone:row.tone,drawn:-1};stats.cutins++;
  if(!card||!card.isConnected){card=layerEl('r1641Cut','div');const band=document.createElement('i');card.cv=document.createElement('canvas');band.appendChild(card.cv);card.nm=document.createElement('b');card.appendChild(band);card.appendChild(card.nm);}
  card.className=left?'l':'r';card.nm.textContent='';if(i>0){const s=document.createElement('small');s.textContent=name.slice(0,i);card.nm.appendChild(s);}const t=document.createElement('span');t.textContent=i>0?name.slice(i+3):name;card.nm.appendChild(t);
@@ -79,7 +81,7 @@ function cutFrame(){const c=cut,a=c.age,out=c.dur-a,k=Math.min(ease(a/(c.still?.
  x.restore();x.globalAlpha=1;}
 // ── 페이즈 전환 ──
 let slow=0,wash=null,bursts=[];
-function phase(e,row,n){stats.phases++;const quiet=lite();wash={age:0,tone:row.tone,top:n>1?.62:.46,still:quiet};e.r1346CastT=T();roar(e,n);
+function phase(e,row,n){if(staged(e)){stats.phases++;e.r1346CastT=T();return;}stats.phases++;const quiet=lite();wash={age:0,tone:row.tone,top:n>1?.62:.46,still:quiet};e.r1346CastT=T();roar(e,n);
  if(!quiet&&solo()&&!(G(()=>window.__STORYWORLD_CLUTCH_R1564B__.inspect().slow,0)>0))slow=RULE.slow;
  const F=row.dream?signature(e):family(e);if(F){ask(F.path);bursts.push({e,room,F,t:T(),prop:{id:'r1641:'+room.id+':'+n,x:e.x-.01,y:e.y-.01,path:F.path,height:60,label:'보스 전환',solid:false,visible:true,enabled:true,interactive:false,autoTargetEligible6:false,r80PresentationOnly:true}});const b=bursts[bursts.length-1];b.prop.r1641=b;room.props.push(b.prop);}
  if(!quiet)G(()=>{shake=Math.max(shake||0,.35);});G(()=>{const s=sound('boss');s?.catch?.(()=>{});});say(e,row,n);}
@@ -103,26 +105,26 @@ function cue(e,name,next){const q=+e?.r1640Quiet||0,n=q>T()?Math.max(next,q+RULE
 /* 지금 그려진 몸 그림의 꼭대기까지 높이(px). 휘두를 때 키가 줄어도 글자가 따라 내려오지 않게 천천히 낮아진다 */
 function tall(e,q){const b=rec(e),t=T(),c=G(()=>window.__STORYWORLD_HIT_CENTER_R259__.centreOf(e),null),v=c&&Number.isFinite(c.top)?(q.y-c.top)/zoom:0,w=b.tall>0?b.tall-Math.max(0,t-b.tallT)*6:0;b.tallT=t;b.tall=Math.max(v,w)||TILE*4.4;return b.tall*zoom;}
 /* R1656: 엔진 글자층(#phase1-labels)의 글자는 R2069 가 모두 11px 로 맞추고, ctx 로 그린 줄은 3D 장면 속에 들어가 벽·나무에 가리고 어두운 색보정까지 탔다 → 글자·먹 바탕·줄·금빛을 글자층 바로 아래의 요소 하나에 담는다. 엔진 글자는 비치지 않게(알파 0) 자리만 남겨 다른 글자가 계속 비켜 가게 하고, 글자층이 없으면(예비 2D 화면) 예전처럼 ctx 에 그린다 */
-const FACE='400 $px "SWInk","Nanum Brush Script","Nanum Myeongjo",serif',INKS={open:34,skill:26};let mat=null,matUsed=false,matFor=null;
+const FACE='400 $px "SWInk","Nanum Brush Script","Nanum Myeongjo",serif',INKS={open:34,must:31,skill:26};let mat=null,matUsed=false,matFor=null;
 const MAT_CSS='#r1641Sign{position:absolute;left:0;top:0;width:0;height:0;z-index:1;pointer-events:none;visibility:hidden}#r1641Sign i{position:absolute;display:block}'
  +'#r1641Sign .m{inset:calc(var(--h)*-1.02) calc(var(--w)*-.5 - var(--h)*.85) calc(var(--h)*-.62);background:radial-gradient(50% 50% at 50% 50%,rgba(9,8,8,.8),rgba(9,8,8,.56) 48%,rgba(9,8,8,0))}'
  +'#r1641Sign .b{left:calc(var(--w)*-.5);top:var(--d);width:var(--w);height:3px;background:rgba(11,13,14,.85);box-shadow:0 0 0 1px rgba(11,13,14,.85)}#r1641Sign u{position:absolute;inset:0;transform-origin:0 50%;background:var(--c)}'
  +'#r1641Sign .g{inset:calc(var(--h)*-1.5) calc(var(--w)*-.5 - var(--h)*1.3) calc(var(--h)*-1.1);background:radial-gradient(50% 50% at 50% 50%,rgba(255,226,150,.85),rgba(240,184,74,.4) 38%,rgba(240,184,74,0));opacity:0}'
  +'#r1641Sign b{position:absolute;left:0;top:0;transform:translate(-50%,-80%);font:400 var(--h)/1 "SWInk","Nanum Brush Script","Nanum Myeongjo",serif;color:var(--i);white-space:pre;letter-spacing:.01em;text-shadow:0 0 2px #000,0 0 5px #000,0 1px 9px rgba(0,0,0,.8)}'
  +'#r1641Sign.x-pop b{animation:r1641Word .22s cubic-bezier(.2,.9,.3,1) 1 both}@keyframes r1641Word{from{transform:translate(-50%,-80%) scale(1.5);opacity:.2}to{transform:translate(-50%,-80%) scale(1)}}'
- +'#r1641Sign.x-pop .g{animation:r1641Pop .4s ease-out 1 both}@keyframes r1641Pop{from{opacity:.95;transform:scale(.55)}to{opacity:0;transform:scale(1.35)}}';
+ +'#r1641Sign.x-word b{animation:r1641Word .22s cubic-bezier(.2,.9,.3,1) 1 both}#r1641Sign.x-pop .g{animation:r1641Pop .4s ease-out 1 both}@keyframes r1641Pop{from{opacity:.95;transform:scale(.55)}to{opacity:0;transform:scale(1.35)}}';
 function matOf(){const L=G(()=>document.getElementById('phase1-labels'),null),P=L&&(L.parentNode||L.parent);if(!P)return null;if(mat&&mat.isConnected!==false&&(mat.parentNode||mat.parent)===P)return mat;
  if(!document.getElementById('r1641SignCss')){const c=document.createElement('style');c.id='r1641SignCss';c.textContent=MAT_CSS;document.head.appendChild(c);}
  const m=document.createElement('div');m.id='r1641Sign';m.setAttribute('aria-hidden','true');const part=c=>{const i=document.createElement('i');i.className=c;m.appendChild(i);return i;};part('m');part('g');m.fillBar=document.createElement('u');part('b').appendChild(m.fillBar);m.word=document.createElement('b');m.appendChild(m.word);if(P.insertBefore)P.insertBefore(m,L);else P.appendChild(m);return mat=m;}
 function lay(kind,key,text,ink,x,Y,w,px,u,bar,fresh){const m=matOf();if(!m)return false;const s=m.style;s.transform=`translate(${x.toFixed(1)}px,${Y.toFixed(1)}px)`;s.setProperty('--w',w.toFixed(1)+'px');s.setProperty('--h',px+'px');s.setProperty('--d',Math.round(px*.3)+'px');s.setProperty('--c',bar);s.setProperty('--i',ink);if(m.word.textContent!==text)m.word.textContent=text;s.visibility='visible';m.fillBar.style.transform='scaleX('+clamp(u,0,1).toFixed(3)+')';
- if(matFor!==key){matFor=key;m.classList.remove('x-pop');if(kind==='open'&&fresh&&!lite()){G(()=>void m.offsetWidth);m.classList.add('x-pop');}}matUsed=true;return true;}
+ if(matFor!==key){matFor=key;m.classList.remove('x-pop','x-word');if((kind==='open'||kind==='must')&&fresh&&!lite()){G(()=>void m.offsetWidth);m.classList.add(kind==='open'?'x-pop':'x-word');}}matUsed=true;return true;}
 const lift=()=>{if(!matUsed&&mat&&mat.style.visibility!=='hidden'){mat.style.visibility='hidden';matFor=null;}matUsed=false;};
 const SIDE={on:14,off:6},span=()=>G(()=>W,0)||G(()=>innerWidth,960);
 /* 위가 막혀 글자가 보스 머리에 얹히면(휴대폰: 체력 막대 바로 밑) 영웅 반대쪽 옆으로 비켜 선다. 방향은 한 번 정하면 그 글자가 떠 있는 동안 지킨다 */
 function aside(e,q,low,k,w){const b=rec(e),t=T();if(!(t-b.sideT<.5)){b.side=0;}b.sideT=t;if(low>SIDE.on*k&&!b.side){const p=G(()=>project(player.x,player.y),q);b.side=p.x>q.x?-1:1;}else if(low<SIDE.off*k)b.side=0;if(!b.side)return q.x;
  const c=G(()=>window.__STORYWORLD_HIT_CENTER_R259__.centreOf(e),null),half=Math.max(TILE*zoom*.55,Math.min(TILE*zoom*1.3,(c?.w||0)/2)),X=s=>q.x+s*(half+w/2+8*k),fit=x=>x-w/2>8&&x+w/2<span()-8;if(!fit(X(b.side))&&fit(X(-b.side)))b.side=-b.side;return X(b.side);}
 function plate(e,text,u,ink,bar,kind='skill',age=9){const q=project(e.x,e.y),k=clamp(zoom,.85,1.35),line=G(()=>window.__STORYWORLD_BOSS_GIMMICK_R1640__.nameLine(e),null),px=Math.round(INKS[kind]*k),free=Math.min(q.y-tall(e,q)-16*k-28,line===null?1e9:line-13-9*k),y=Math.max(46*k,free);/* 그려진 몸 꼭대기와, 엔진이 쓰는 보스 이름 한 줄(글자 높이 11px) 가운데 높은 쪽 위로 비켜 선다 */
- const put=()=>{ctx.save();try{ctx.font=FACE.replace('$',px);ctx.textAlign='center';const tw=ctx.measureText(text).width,w=Math.max(54,tw)*1.02,b=3*k,low=(x,v)=>G(()=>window.__STORYWORLD_BOSS_GIMMICK_R1640__.under(x,v,tw,k),v);let Y=low(q.x,y);const x=aside(e,q,Y-free,k,w);if(x!==q.x)Y=low(x,Math.max(y,q.y-TILE*zoom*1.1));
+ const put=()=>{ctx.save();try{ctx.font=FACE.replace('$',px);ctx.textAlign='center';const tw=G(()=>window.__STORYWORLD_BOSS_GIMMICK_R1640__.wide(text),null)??ctx.measureText(text).width,w=Math.max(54,tw)*1.02,b=3*k,low=(x,v)=>G(()=>window.__STORYWORLD_BOSS_GIMMICK_R1640__.under(x,v,tw,k),v);let Y=low(q.x,y);const x=aside(e,q,Y-free,k,w);if(x!==q.x)Y=low(x,Math.max(y,q.y-TILE*zoom*1.1));
   const on=lay(kind,kind+text+(kind==='open'?e.r1640Open:''),text,ink,x,Y,w,px,u,bar,age<.5);if(on)ctx.globalAlpha=0;ctx.fillStyle=ink;ctx.shadowColor='#000';ctx.shadowBlur=3;ctx.fillText(text,x,Y);ctx.shadowBlur=0;tag={t:T(),C:ctx.commands,x,w:w/2,top:Y-px*.8,low:Y+px*.3+5*k,k};
   if(!on){ctx.fillStyle='rgba(11,13,14,.8)';ctx.fillRect(x-w/2-1,Y+6*k-1,w+2,b+2);ctx.fillStyle=bar;ctx.fillRect(x-w/2,Y+6*k,w*clamp(u,0,1),b);}}finally{ctx.restore();}};
  tag=null;if(typeof ctx.scope==='function')ctx.scope({id:'r1641:sign',kind:'objective',x:e.x,y:e.y,enemy:true,ownerType:'enemy'},put);else put();stats.draws++;}
@@ -135,6 +137,7 @@ const HINT=/ · (?:기억의 전투|기억 표식|복원한 기억)$/;
 function hush(e){const C=ctx.commands;if(!Array.isArray(C))return;for(const c of C)if(c?.kind==='text'&&(c.text===e.name||HINT.test(c.text||'')))c.style={...c.style,globalAlpha:0};}
 /* 빈틈이 열린 동안은 줄어드는 금빛 줄, 고유 스킬 예고는 차오르는 붉은 줄 */
 function drawSign(){if(cinema())return;/* 바탕은 이번 장면에 글자를 그렸을 때만 남는다(lift) */const o=opened();if(o){hush(o);const all=Math.max(.1,+o.r1640Span||3),left=o.r1640Open-T();plate(o,'빈틈',left/all,'#ffe9ae','#f0b84a','open',Math.max(0,all-left));return;}
+ /* R2510: 기믹을 못 풀어 벌이 온 순간 */const m=G(()=>window.__STORYWORLD_GIMMICK_MUST_R2510__.sign(),null);if(m){hush(m.e);plate(m.e,m.text,m.u,m.ink,m.bar,'must',m.age);return;}
  const s=sign;if(s)hush(s.e);if(s)plate(s.e,s.text,(T()-s.from)/Math.max(.05,s.at-s.from),'#f3d9cf','#D12835');}
 /* 지역 보스 앞을 지키는 중간보스: 이름 카드만 한 번(글·전환 없음). 기둥처럼 서 있기만 하는 것은 뺀다 */
 function minor(row,boss,dt){for(const q of room.enemies)if(q&&q.midboss&&q!==boss&&!q.stationary&&!q.r61Clone&&!q.r61Summoned&&alive(q)&&q.hp<+q.maxHp&&Math.hypot(q.x-player.x,q.y-player.y)<RULE.near){const b=rec(q);if(b.cut){if(!b.mad&&q.hp<=q.maxHp*.5){b.mad=true;roar(q,1);}/* R1841: 체력 절반에서 한 번 포효 */continue;}const P=pose(q);b.wait+=dt;if(!P||ask(P.path)||b.wait>=RULE.wait){b.cut=true;cutIn(q,row);}return;}}

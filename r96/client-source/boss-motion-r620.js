@@ -121,6 +121,11 @@ function target(e,s,c,t,dt){
   s.stepPh+=dt*2*Math.PI*f;const b=Math.abs(Math.sin(s.stepPh));oy=-H*.028*b*am;sy=1+(-.022*(1-b)+.01*b)*am;sx=1+.012*(1-b)*am;sh=((s.vx||1)*.045+.014*Math.sin(s.stepPh))*am;}
  else{const ph=t*2*Math.PI/1.9+s.seed,b=Math.sin(ph);sy=1+.016*b;sx=1-.008*b;sh=.011*Math.sin(ph*.5);}
  return {fx,fy,sx,sy,sh,ox,oy,gest};}
+// R2360: 큰 기술을 쓰고 멈춰 선 동안(e.r2360Open 까지) 지친 몸 — 영웅 쪽으로 약 7도 숙이고, 숨은 평소의 1.5배로 크고 느리게. 끝나기 0.2초 전부터 몸을 세워 다시 움직인다고 알린다.
+//  평소 몸짓 위에 얹는다(맞은 밀림은 그대로 보인다). 공격·준비·걷기·기믹 빈틈(r1640Open)에는 얹지 않는다.
+function tired(e,s,t,dt,G,cast){const left=Number(e.r2360Open)-t,on=left>.2&&left<60&&!e.attack&&!cast&&!G.gest&&!(e.r1640Open>t)&&s.move<=.5;
+ s.weary=(s.weary||0)+((on?1:0)-(s.weary||0))*(1-Math.exp(-dt*(on?9:16)));if(!(s.weary>.004)){s.weary=0;return;}
+ const w=s.weary,b=Math.sin(t*2*Math.PI/2.6),hit=t-s.hitAt>=0&&t-s.hitAt<.24;G.sh=G.sh*(1-.6*w)+dirToHero(e)*.12*w;if(!hit){G.sy+=(.975+.024*b-G.sy)*w;G.sx+=(1.012-.012*b-G.sx)*w;}}
 function apply(c,G,s){c.points=c.points.map(p=>{if(!Array.isArray(p))return p;const dx=p[0]-G.fx,dy=p[1]-G.fy;return [G.fx+dx*s.sx+s.sh*(-dy)+s.ox,G.fy+dy*s.sy+s.oy,...p.slice(2)];});}
 function process(e,cmds,st0,still){
  const c=bodyCmd(cmds,st0);if(!c)return;const s=stOf(e),t=T();const dt=s.lastT<0?0:Math.max(0,Math.min(.1,t-s.lastT));s.lastT=t;
@@ -142,6 +147,7 @@ function process(e,cmds,st0,still){
  if(still){if(sheet)stats.stillSheet=(stats.stillSheet||0)+1;return;}
  const G=target(e,s,c,t,dt),k=dt>0?Math.min(1,dt*16):1;
  if(sheet==='idle'||sheet==='walk'){const q=G.gest?.8:.3;/* 시트는 제 움직임이 있어 숨·걸음 출렁임은 0.3배만. 원거리 몸짓(모으기·내밀기)은 시트에 없는 동작이라 0.8배 */G.sy=1+(G.sy-1)*q;G.sx=1+(G.sx-1)*q;G.sh*=q;}else if(sheet==='hit'){G.ox*=.5;G.sh*=.4;G.sy=1+(G.sy-1)*.4;}
+ tired(e,s,t,dt,G,cast);
  for(const n of ['sx','sy','sh','ox','oy'])s[n]+=(G[n]-s[n])*k;
  const curPath=srcOf(c),rect=String(c.sourceRect||'');
  let ghost=null;
