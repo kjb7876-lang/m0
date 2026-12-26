@@ -215,7 +215,7 @@ let wait=null,timer=0,shown=null;const HOLD=1.5,HOLD_UP=2.7;
 function told(d){const to=pct(d?.to),from=Math.min(to,pct(d?.from));if(!(to>from))return;if(!cheat()){S.log.unshift({name:String(d.name||'보스').slice(0,40),where:String(d.where||'').slice(0,40),gain:r2(d.gain??to-from),to});S.log.length=Math.min(30,S.log.length);save();}
  if(!usable())return;if(wait){wait.to=Math.max(wait.to,to);wait.from=Math.min(wait.from,from);stats.merged++;}else wait={from,to,until:performance.now()+90000};
  image(U(G(()=>GATE().art(heroId()),''))).catch(()=>{});clearTimeout(timer);timer=setTimeout(tryShow,1800);/* 조각이 날아와 스며드는 1.8초(R2100) 뒤에 */}
-const blocked=()=>G(()=>modal||loading||!!storyScene||!started||D.hidden,true)||!!$('r1138Curtain');
+const blocked=()=>G(()=>modal||loading||!!storyScene||!started||D.hidden,true)||!!$('r1138Curtain')||/* 보스 처치 장면(R2951)이 끝난 뒤에 */G(()=>window.__STORYWORLD_BOSS_SCENES_R2951__.ending(),false)===true;
 function tryShow(){try{if(!wait)return;if(performance.now()>wait.until||!usable()){wait=null;return;}if(blocked()||shown){timer=setTimeout(tryShow,350);return;}const w=wait;wait=null;moment(w).catch(e=>{fail(e);hide();});}catch(e){fail(e);}}
 function hide(){if(!shown)return;cancelAnimationFrame(shown.raf);shown.el.remove();shown=null;}
 async function moment({from,to}){css();const el=D.createElement('div'),m=shown={el,raf:0};el.id='r2530Moment';el.setAttribute('aria-hidden','true');const up=stageOf(to)>stageOf(from),small=innerHeight<=520,P=await portrait(heroId(),Math.round((small?76:124)*Math.min(2.2,G(()=>devicePixelRatio,1)*1.7)));if(shown!==m)return;if(blocked()){shown=null;wait={from,to,until:performance.now()+90000};timer=setTimeout(tryShow,350);return;}
