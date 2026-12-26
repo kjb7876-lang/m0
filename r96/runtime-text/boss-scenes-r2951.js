@@ -241,7 +241,9 @@ float h1(vec2 p){return fract(sin(dot(p,vec2(41.3,289.1)))*43758.5453);}float ns
 /* 불: 위로 흐르는 잡음이 혀처럼 갈라진다. 속이 희고 가장자리가 먹처럼 검붉다 */
 vec4 fire(){float h=vF.y,l=vF.z,x=vF.x+(ns(vec2(1.7,l*.9-uT*2.3))-.5)*1.1*h;float n=ns(vec2(x*2.4+3.,l*1.7-uT*3.6))*.62+ns(vec2(x*5.2,l*3.6-uT*6.2))*.38;float w=.66*pow(max(0.,1.-h),.62)*(.12+.88*sqrt(smoothstep(0.,.2,h)));float f=1.-abs(x)/max(.02,w)+(n-.5)*(.7+1.7*h)-smoothstep(.55,1.,h)*.35;float b=smoothstep(0.,.1,f)*smoothstep(0.,.045,h-.05*x*x);float s=ns(vec2(x*8.+n*3.,l*3.2-uT*5.))*.6+ns(vec2(x*17.,l*7.-uT*9.))*.4,v=f*1.05+(s-.5)*.62*(1.-smoothstep(.9,1.3,f));vec3 c=mix(vec3(.07,.012,.01),vec3(.46,.06,.02),smoothstep(.02,.26,v));c=mix(c,vec3(.93,.3,.06),smoothstep(.18,.55,v));c=mix(c,vec3(1.,.66,.22),smoothstep(.45,.88,v));c=mix(c,vec3(1.,.95,.76),smoothstep(.8,1.2,v)*(1.-h*.75));c=mix(c,vec3(.05,.03,.035),smoothstep(.55,1.,h)*(1.-smoothstep(.2,.55,v))*.7);if(uCold>.5)c=c.bgr*vec3(.7,1.,1.05);return vec4(c,b);}
 vec4 foot(){float d=length(vec2(vE*2.-1.,vF.x));float g=max(0.,1.-d),f=.86+.14*sin(uT*9.+vF.z);vec3 c=mix(vec3(.62,.16,.03),vec3(1.,.72,.34),g*g);if(uCold>.5)c=c.bgr;return vec4(c,pow(g,1.5)*f);}
-void main(){vec4 t=vK.z>2.5?foot():vK.z>1.5?fire():texture2D(uMap,vU);float a=t.a*vK.x;if(vK.z>.5&&vK.z<1.5)a*=smoothstep(0.,.06,vE)*(1.-smoothstep(.55,1.,vE));if(uShow>.5)a*=mix(.24,1.,smoothstep(.55,1.15,length((gl_FragCoord.xy-uHero.xy)/uHero.zw)));if(a<.012)discard;gl_FragColor=vec4(t.rgb*a,a*(1.-vK.y));}`;
+/* 등불 아래 고인 흰빛 */
+vec4 pool(){float g=max(0.,1.-length(vec2(vE*2.-1.,vF.x)));return vec4(.86,.95,1.,g*g*(3.-2.*g));}
+void main(){vec4 t=vK.z>3.5?pool():vK.z>2.5?foot():vK.z>1.5?fire():texture2D(uMap,vU);float a=t.a*vK.x;if(vK.z>.5&&vK.z<1.5)a*=smoothstep(0.,.06,vE)*(1.-smoothstep(.55,1.,vE));if(uShow>.5)a*=mix(.24,1.,smoothstep(.55,1.15,length((gl_FragCoord.xy-uHero.xy)/uHero.zw)));if(a<.012)discard;gl_FragColor=vec4(t.rgb*a,a*(1.-vK.y));}`;
 const THING_VS=`attribute vec4 iX,iY,iC,iE;uniform vec3 uR,uU;varying vec2 vU,vQ;varying vec4 vC;varying vec3 vE;void main(){vec2 q=position.xy;q.y*=iY.z;float up=iE.z>.5?.5-(1.-iE.y)-.04:0.;q.y+=up;float c=cos(iY.x),s=sin(iY.x);q=vec2(q.x*iY.y*c-q.y*s,q.x*iY.y*s+q.y*c)*iX.w;vec3 p=iX.xyz+uR*q.x+uU*q.y;
  vU=vec2((mod(iY.w,4.)+uv.x)*.25,1.-(.25+(floor(iY.w*.25)+1.-uv.y)*.25));vQ=uv;vC=iC;vE=vec3(iE.x,iE.y,iE.z);gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`;
 const THING_FS=`precision highp float;uniform sampler2D uMap;uniform vec4 uHero;uniform float uShow;varying vec2 vU,vQ;varying vec4 vC;varying vec3 vE;
@@ -301,7 +303,7 @@ function paint(r){if(!S||!here()){if(X)for(const m of X.meshes)m.visible=false;r
  const line=Math.min(Z(e.x,e.y),Z(p.x,p.y))+.2,n=[0,0];
  for(const s of strands){if(s.wait>0||s.grow<=.004)continue;const f=s.front??(Math.min(Z(s.p[0][0],s.p[0][2]),Z(s.p[3][0],s.p[3][2]))>line?1:0),g=X.s[f].geometry.attributes,i=n[f]++,q=s.p,k=s.o;
   put4(g.iA,i,q[0][0],q[0][1],q[0][2],s.w);put4(g.iB,i,q[1][0]+k[0]*.2,q[1][1]+k[1]*.2,q[1][2]+k[2]*.2,s.row);put4(g.iC,i,q[2][0]+k[0]*.62,q[2][1]+k[1]*.62,q[2][2]+k[2]*.62,s.rep);put4(g.iD,i,q[3][0]+k[0],q[3][1]+k[1],q[3][2]+k[2],s.w1);
-  put4(g.iK,i,s.grow,s.a*s.fade,s.add,s.vib);put4(g.iS,i,s.seed,s.sway,s.flow,s.row===S.D.K.flame?2:s.kind==='foot'?3:s.veil||s.kind==='beam'||s.kind==='gyre'||s.kind==='rise'||s.kind==='soul'&&s.life<9?1:0);}
+  put4(g.iK,i,s.grow,s.a*s.fade,s.add,s.vib);put4(g.iS,i,s.seed,s.sway,s.flow,s.row===S.D.K.flame?2:s.pool?4:s.kind==='foot'?3:s.veil||s.kind==='beam'||s.kind==='gyre'||s.kind==='rise'||s.kind==='soul'&&s.life<9?1:0);}
  sent(X.s[0],SA,n[0]);sent(X.s[1],SA,n[1]);n[0]=n[1]=0;
  const t=clock.game;for(const q of things.sort((a,b)=>Z(a.x,a.y)-Z(b.x,b.y))){if(q.wait>0||q.base&&q.rise<=.01)continue;const f=q.front??(Z(q.x,q.y)>line?1:0),g=X.t[f].geometry.attributes,i=n[f]++,b=q.bob?Math.sin(t*1.7+q.i*1.9)*q.bob:0;
   put4(g.iX,i,q.x,q.h+(q.base?0:b),q.y,q.s);put4(g.iY,i,q.rot,q.flip,q.flat,q.cell);put4(g.iC,i,q.tint[0],q.tint[1],q.tint[2],q.a*q.fade);put4(g.iE,i,q.add,q.base?clamp(q.rise+b):1,q.base?(S.D.water?2:1):0,0);}
@@ -338,7 +340,7 @@ window.__STORYWORLD_BOSS_SCENES_R2951__=Object.freeze({revision:REV,pure:Object.
  /* 처치 장면이 도는 동안(R251 소환진이 이때는 기다린다) */ending:()=>!!S&&here()&&!calm()&&(S.mode==='dead'?S.t<lasts():!(S.e.hp>0)),
  inspect:()=>({revision:REV,on,installed,zone:S?.z||null,mode:S?.mode||null,t:S?.t||0,stage:S?.stage||0,snapped:!!S?.snapped,hold:S?.holdTo||0,open:S?.open||0,lit:S?.lit||0,go:S?.go||0,die:S?.die||0,dark:S?.dark??1,strands:strands.length,things:things.length,meshes:X?X.meshes.length:0,waiting:!!S?.later,cam:{...cam},stats:{...stats},lastError}),
  /* 다음 묶음의 보스 장면(R2953~)이 같은 틀에 방을 더한다. 이미 있는 방은 바꾸지 않는다 */add:(z,D,act,ground,wave)=>{if(SCENES[z])return false;GROUND[D.ground]=ground;WAVE[D.ground]=wave;ACTS[z]=act;SCENES[z]=D;return true;},
- kit:Object.freeze({get S(){return S;},V,clamp,mix,ease,rnd,TAU,strands,things,strand,kick,pluck,endOf,bez,cut,thing,spray,fall,free,around,back,seat,of,on1,beam,chime,clank,thump,noise,rumble,whoosh,shake,low,hero:P}),
+ kit:Object.freeze({get S(){return S;},V,clamp,mix,ease,rnd,TAU,strands,things,strand,kick,pluck,endOf,bez,cut,thing,spray,fall,free,around,back,seat,of,on1,foot,beam,chime,clank,thump,noise,rumble,whoosh,shake,low,hero:P}),
  look:()=>({strands:strands.map(s=>({kind:s.kind,i:s.i,grow:s.grow,p:s.p,o:s.o})),things:things.map(q=>({kind:q.kind,i:q.i,cell:q.cell,x:q.x,h:q.h,y:q.y,s:q.s,rise:q.rise,age:q.age}))}),
  qa:(k,v)=>{if(!S)return false;if(k==='again'){S.seen=false;go('sleep');S.snapped=S.acted=S.named=false;S.snap=RULE.snap;S.end=RULE.intro;undress();ACTS[S.z].set();}else if(k==='turn')turn(v);return true;}});
 })();
