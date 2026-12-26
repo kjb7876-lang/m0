@@ -170,11 +170,13 @@ function nextMove(prev,now,hero){const go=!!prev&&prev.hero===hero&&Number.isFin
 //  앞 베기가 .35초를 넘겨야 다음을 시작하던 옛 규칙은 공격 간격이 .35초 가까이로 줄면 누름을 놓쳐, 피해가 들어간 뒤에야 칼이 돌았다. 표가 없으면(군무·협동·맞춤 끔) 옛 규칙 그대로.
 // 닿기까지 left 초 남았을 때 동작에 남은 시간(초). 간격이 짧아 줄어든 만큼은 칼을 드는 앞쪽에서만 줄이고, 내려치는 뒤쪽(.45)은 제 빠르기로 둔다 — 고르게 줄이면 치는 순간 머리가 한 장면에 13cm 넘게 튄다
 function windup(left,lead,full){if(full<=lead)return left*full/lead;const q=lead*.45;return left<=q?left:q+(left-q)*(full-q)/(lead-q);}
-function tracker(){let atkT=-1,lastAtk=0,last=NaN,beat=NaN,lead=0;
+function tracker(){let atkT=-1,lastAtk=0,last=NaN,seen=NaN/* 마지막으로 본 누름 */,beat=NaN/* 지금 베는 누름 */,lead=0,left=NaN/* 베다가 걷기 시작한 때 */;
  return {feed(now,a,moving,press,strikeOf){a=num(a,0);now=num(now,Number.isFinite(last)?last:0);const dt=Number.isFinite(last)?clamp(now-last,0,.1):0;last=now;let start=false;
-  const el=press&&press.lead>0?now-press.at:NaN;if(el>=0&&el<.3&&press.at!==beat){beat=press.at;lead=press.lead;atkT=el;lastAtk=a;start=true;}
-  else{if(lead&&atkT>=0&&now>=beat)atkT=now-beat;if(a>lastAtk+1e-4&&(atkT<0||atkT>ATK_SEC*.7)){atkT=0;lead=0;start=true;}lastAtk=a;if(a>0&&atkT<0){atkT=0;lead=0;start=true;}}
-  if(lead){const S=strikeOf?.(start)??.5,t=atkT<lead?S-windup(lead-atkT,lead,S*ATK_SEC)/ATK_SEC:S+(atkT-lead)/ATK_SEC;if(atkT>=0&&t<1&&!(moving&&a<=0))return {active:true,start,t,sync:true,age:atkT,lead};atkT=-1;lead=0;return {active:false,start:false,t:0};}
+  const el=press&&press.lead>0?now-press.at:NaN;const fresh=el>=0&&el<.3&&press.at!==seen;if(fresh)seen=press.at;if(lead&&atkT>=0&&now>=beat)atkT=now-beat;
+  if(fresh&&!moving/* 걷는 중의 공격은 게임이 기다리지 않고 바로 때린다 → 옛 규칙 */){beat=press.at;lead=press.lead;atkT=el;lastAtk=a;start=true;}
+  else{if(a>lastAtk+1e-4&&(atkT<0||atkT>ATK_SEC*.7)){atkT=0;lead=0;start=true;}lastAtk=a;if(a>0&&atkT<0){atkT=0;lead=0;start=true;}}
+  if(!moving)left=NaN;else if(!(left>=0))left=atkT;
+  if(lead){const S=strikeOf?.(start)??.5,t=atkT<lead?S-windup(lead-atkT,lead,S*ATK_SEC)/ATK_SEC:S+(atkT-lead)/ATK_SEC;if(atkT>=0&&t<1&&!(moving&&a<=0&&!(press&&press.at===beat&&left<lead&&atkT<lead+.04)/* 치켜들다 걷기 시작해도 누른 공격이 살아 있으면 닿을 때까지는 벤다: 닿기 한 장면 앞에서 접으면 칼이 허공에 멎고 손목이 꺾인다 */))return {active:true,start,t,sync:true,age:atkT,lead};atkT=-1;lead=0;return {active:false,start:false,t:0};}
   let active=false,t=0;if(atkT>=0&&atkT<ATK_SEC&&!(moving&&a<=0)){active=true;t=atkT/ATK_SEC;atkT+=dt;}else{atkT=-1;start=false;}
   return {active,start,t};}};}
 
