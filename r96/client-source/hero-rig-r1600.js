@@ -590,7 +590,7 @@ function create(def,m,opt={}){const LIFTS=!!m.lift;
   fk(GQ,GP);if(drag)dragStep(dt,vx0-R.vx,vz0-R.vz,s,c);if(veer)veerStep(dt,!!eye&&!S.dead&&S.kind==='run'&&!S.layered,!!eye&&!S.dead&&S.kind==='idle'&&S.since<.5);
   // 다리가 닿지 않으면 골반을 낮춘다
   let drop=0;for(const f of feet){footRot(f);const h=f.thigh*3,dx=f.out[0]-tv[0]-GP[h],dy=f.out[1]-tv[1]-GP[h+1],dz=f.out[2]-tv[2]-GP[h+2],L=(f.l1+f.l2)*.985,d=hypot(dx,dy,dz);if(d>L&&f.mode!=='air'&&S.kind!=='run'&&!S.layered&&!TW.on){const r=L*L-dx*dx-dz*dz;drop=max(drop,r>0?-dy-sqrt(r):.12);}}
-  S.drop=(S.drop||0)+(clamp(drop,0,hips.on?.045/* 뒤따라 도는 다리는 곧 옮겨 딛는다: 그 한두 장면 때문에 온몸이 꺼지지 않게 */:.14)-(S.drop||0))*(1-exp(-dt*40));if(S.drop>1e-4){LT[pelvis*3+1]-=S.drop;fk(GQ,GP);}
+  S.drop=(S.drop||0)+(clamp(drop,0,.14-(hips.on?.095*sstep(.35,.9,abs(hips.y)):0)/* 크게 뒤따라 도는 다리는 곧 옮겨 딛는다: 그 한두 장면 때문에 온몸이 꺼지지 않게 */)-(S.drop||0))*(1-exp(-dt*40));if(S.drop>1e-4){LT[pelvis*3+1]-=S.drop;fk(GQ,GP);}
   // 덧얹은 기울기는 발 회전을 건드리지 않는다: 구운 발 회전(P)을 되살려 IK
   S.legs=S.kind==='run'||S.layered||TW.on?.25:max(0,S.legs-dt);for(const f of feet)legIK(f,dt);
   /* 놓았던 왼손은 제 길로 오다가 손잡이가 가까워지면 그때 감아쥔다(멀리 있는 칼에 팔이 딸려 가 한순간에 펴지지 않는다) */if(P.v[17]<.01)grip=0;else if(grip<1&&weapon!==undefined){rot(tv,0,GQ,weapon*4,P.v,6);const h=arm[0].h*3,w=weapon*3,d=hypot(GP[w]+tv[0]-GP[h],GP[w+1]+tv[1]-GP[h+1],GP[w+2]+tv[2]-GP[h+2]);grip=min(arm[0].far>.004?.9:1,grip+dt/(opt.regrip||.13)*(S.since>.32?1:clamp(1.3-d/(opt.near||.16),0,1)));}if(bow)bowRoll(dt,I.view);const gw=min(P.v[17],ease(grip));if(weapon!==undefined&&gw>.004)handIK(gw);

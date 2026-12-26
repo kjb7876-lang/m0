@@ -97124,8 +97124,8 @@
     },
     {
       "path": "decode-ahead-r1714.js",
-      "bytes": 33066,
-      "sha256": "ac82d6cc64f9fe4a74e4ddd45cc8dd3bf352620270fce8eef9e6332642d8e664"
+      "bytes": 33103,
+      "sha256": "c859cab9989d9d3b5b4e65a54d2ace5026261eb912259f2707822c8f76afb304"
     },
     {
       "path": "delivery/additional-audio13-20261005/processed/sfx-candidate/Resonance_energy_gai__2-1791000424116-211cce07.ogg",
@@ -97794,8 +97794,8 @@
     },
     {
       "path": "hero-foot-r2581.js",
-      "bytes": 11193,
-      "sha256": "59667488042e1b08157f4a70509ca3c6b6cbf6169ac7e5a714133679eb6e565b"
+      "bytes": 11256,
+      "sha256": "e874836f662b7d588483e9f93ead668b57a330057594d0794eada0bf3afa9cd7"
     },
     {
       "path": "hero-fx-3d-r1336.js",
@@ -97874,8 +97874,8 @@
     },
     {
       "path": "hero-rig-r1600.js",
-      "bytes": 145245,
-      "sha256": "6914c2ef63443b7d192d230225c1793aec69f4a704ce8f4a2acd4eb95bf45a9d"
+      "bytes": 145282,
+      "sha256": "cb359ce9bf8398aa7f01c73ac62d5b211a0f5a59ad67bb6620c3f6e231fd30e9"
     },
     {
       "path": "hero-row-r1106.js",
@@ -100604,7 +100604,7 @@
     }
   ],
   "fileCount": 20120,
-  "totalBytes": 2831184335,
+  "totalBytes": 2831184472,
   "webHTMLSha256": "04861b59d42e698fbe970143bc21bb047270b9b25a721dc6065dffabf6c1e097",
   "largest": [
     {
