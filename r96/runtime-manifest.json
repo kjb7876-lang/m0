@@ -35554,8 +35554,8 @@
     },
     {
       "path": "assets/r1590/ep1b02-boss-sloth-shell.glb",
-      "bytes": 1448228,
-      "sha256": "e5570c5e4ed64d23e64fd374e1cd427722bef91a584d9c3dfda78261e04ba13f"
+      "bytes": 1486600,
+      "sha256": "bf17c27c34da6b989abf44f578e62670473a061f7d3a6b16cd750d247e11f9f3"
     },
     {
       "path": "assets/r1590/ep1b03-boss-cracked-echo.glb",
@@ -35619,8 +35619,8 @@
     },
     {
       "path": "assets/r1590/ep1b07-boss-flame-knight.glb",
-      "bytes": 1245336,
-      "sha256": "2206606067ece7a92c67e03c468af06134ce8e255d6b5c226ca70ce6beea49da"
+      "bytes": 1279196,
+      "sha256": "75bccffa9e79e0df9cad6bbd9dfc6c5cbc6afc292bb1ffd67f58c2ed2a8dfad3"
     },
     {
       "path": "assets/r1590/ep1b07-boss-wrath-ear.glb",
@@ -98654,8 +98654,8 @@
     },
     {
       "path": "boss3d-beat-r2655.js",
-      "bytes": 18916,
-      "sha256": "08e3ccff64eba1273657b0ade59f50fbdf3fa3a2d2c0ec689e75cb78c0f2d059"
+      "bytes": 18988,
+      "sha256": "d0926539e4d80c153cdc025cb2312a971131718511073a0ee8ee27b9a08048d3"
     },
     {
       "path": "boss3d-kinds-a.js",
@@ -98664,8 +98664,8 @@
     },
     {
       "path": "boss3d-kinds-b.js",
-      "bytes": 7967,
-      "sha256": "58f039c241dd5aa89bc27336260a550224e0965c5c394f3ad9219b7bee540b03"
+      "bytes": 7970,
+      "sha256": "41ab9d4d983169afeaf0b51c867b2d2499dcac9d334b5c97b5ce99198f940809"
     },
     {
       "path": "boss3d-kinds-c.js",
@@ -102989,7 +102989,7 @@
     }
   ],
   "fileCount": 20597,
-  "totalBytes": 2891264550,
+  "totalBytes": 2891336857,
   "webHTMLSha256": "3f1f5a7f3e2254a9179db82bda74e5427efb8cf2928087843dc9d1dbe1c17c2b",
   "largest": [
     {
