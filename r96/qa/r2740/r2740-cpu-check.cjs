@@ -32,11 +32,13 @@ const G0=f=>{try{return f();}catch(_){return null;}};
   run('qE.set(false);qE.set(true)');
   // 헌터만 나오게 골라 부른다
   const call=id=>run(`(()=>{qHero('hwando',true)/* 게임 시간이 흐르면 아직 열지 않은 형상 표시는 꺼진다 */;for(let i=0;i<400;i++){const v=i/400;qE.qaRandom(()=>v);const k=qE.inspect().live;if(!qE.qaSummon())return null;const s=qE.inspect().summons;if(s[s.length-1].hero==='${id}'){qE.qaRandom(null);return '${id}';}qE.set(false);qE.set(true);}return null;})()`);
-  ok(call('hunter')==='hunter','준비: EGO 가 헌터를 부름',E());run(`window.qB=qE.bodies()[0];qE.qaAs(qB,()=>{qH.force('squad',qB);qFoes();qB.attackCD=0;target=room.enemies[0].id;basicAttack();})`);
+  // EGO 는 그림이 온 영웅만 부른다. 그림은 뒤늦게 오므로 올 때까지 기다린다
+  const come=async id=>{for(let i=0;i<40;i++){if(call(id)===id)return true;await new Promise(f=>setTimeout(f,100));}return false;};
+  ok(await come('hunter'),'준비: EGO 가 헌터를 부름',E());run(`window.qB=qE.bodies()[0];qE.qaAs(qB,()=>{qH.force('squad',qB);qFoes();qB.attackCD=0;target=room.enemies[0].id;basicAttack();})`);
   let q=E(),total=q.ego.length+q.squad.filter(x=>x!=='hunter').length;ok(total===2,'EGO+헌터: 헌터가 부른 슬레이어까지 둘',q);
   run('qE.qaSummon()');q=E();ok(q.ego.length+q.squad.filter(x=>x!=='hunter').length===2,'EGO: 헌터가 부른 슬레이어가 있으면 더 부르지 않음',q);
   run('qE.set(false);qE.set(true);qStep(2)');ok(E().squad.length===0,'EGO 소환이 끝나면 헌터가 부른 슬레이어도 함께 사라짐',E());
-  ok(call('hunter')==='hunter','준비: 다시 헌터');run('qE.qaSummon()');ok(E().ego.length===2,'준비: 둘째도 부름',E());
+  ok(await come('hunter'),'준비: 다시 헌터');run('qE.qaSummon()');ok(E().ego.length===2,'준비: 둘째도 부름',E());
   run(`window.qB=qE.bodies()[0];qE.qaAs(qB,()=>{qH.force('call',qB);qFoes();qB.attackCD=0;target=room.enemies[0].id;basicAttack();})`);q=E();ok(q.ego.length+q.squad.filter(x=>x!=='hunter').length===2,'EGO: 이미 둘이면 부른 헌터도 슬레이어를 더 부르지 않음',q);
   run('qE.set(false);qE.set(true)');}
  // 윤서하가 부른 헌터는 또 다른 영웅을 부르지 않는다(부른 영웅이 둘이 되던 것)
@@ -70,6 +72,12 @@ const G0=f=>{try{return f();}catch(_){return null;}};
   ok(again.filter(c=>c.r2740).length===mk.length,'회귀: 누가 또 감싸도 몸 그림에 표지가 그대로 붙음',{was:mk.length,now:again.filter(c=>c.r2740).length});
   ok(h.context.__STORYWORLD_MOB_DEPTH_R1689__.fighters?.().length===1,'몹 앞뒤 정하기가 지금 선 3D 배치 영웅 하나를 셈');A.pure.take(again);A.qaReady(null);
  }
+ // ── 같은 모델 파일은 한 번만 받기 ── 조종 영웅(R1302)과 배치·소환 영웅(R2740)이 같은 파일을 쓴다. CI 1835 에서 영웅을 차례로 바꾸면 10번이 아니라 15번 받은 것을 잡음
+ {const D=h.context.__STORYWORLD_HWANDO3D_R1302__.glbData;const fs=require('fs'),path=require('path');ok(typeof D==='function','모델 바이트를 나눠 쓰는 길이 있음');
+  if(D){const keep=h.context.fetch,got=[];let bad404=true;h.context.fetch=u=>{got.push(u);return Promise.resolve(u.includes('gone')&&bad404?{ok:false,status:404}:{ok:true,arrayBuffer:async()=>new ArrayBuffer(8)});};
+   try{const [a,b]=await Promise.all([D('assets/x/a.glb'),D('assets/x/a.glb')]);ok(a===b&&a.byteLength===8&&got.length===1,'함께 달라고 해도 한 번만 받음',{got});await D('assets/x/b.glb');ok(got.length===2,'경계: 다른 파일은 따로 받음');
+    const e=await D('assets/x/gone.glb').then(()=>null,x=>String(x.message));ok(/404/.test(e||''),'경계: 못 받으면 이유와 함께 실패',e);bad404=false;ok((await D('assets/x/gone.glb').catch(()=>null))?.byteLength===8,'회귀: 실패는 기억하지 않아 다시 받을 수 있음');}finally{h.context.fetch=keep;}}
+  const src=n=>fs.readFileSync(path.join(__dirname,'../../client-source',n),'utf8');ok(/glbData\(GLB\)/.test(src('hwando-3d-r1302.js'))&&/H13\(\)\.glbData\(url\)/.test(src('ally-hero3d-r2740.js')),'두 곳 모두 그 길로 받음');}
  // ── 몹과의 앞뒤 ──
  {const D=h.context.__STORYWORLD_MOB_DEPTH_R1689__;ok(typeof D.fighters==='function','몹 앞뒤 정하기가 3D 배치·소환 영웅도 봄');}
  console.log(JSON.stringify({total:n,failed:bad,method:'node vm + 실제 게임 코드, 픽셀·GPU·실제 플레이 아님'}));process.exit(bad?1:0);
