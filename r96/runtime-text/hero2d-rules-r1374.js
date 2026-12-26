@@ -34,7 +34,7 @@ function coopLocal(){try{const C=window.__STORYWORLD_COOP_SIM_R62__,m=C&&typeof 
 function shown3D(p){try{const H=window.__STORYWORLD_HWANDO3D_R1302__;if(!H||typeof H.on!=='function'||!H.on())return false;const ids=typeof H.heroes==='function'?H.heroes():[];return Array.isArray(ids)&&ids.includes(p.hero);}catch(_){return false;}}
 // 이 몸이 2D 로 그려지는가
 function is2D(p){if(!p||typeof p!=='object'||!fin(p.x)||!fin(p.y))return false;
- if(p.r720Ally)return true;
+ if(p.r720Ally){/* R2740: 새 3D 몸으로 서는 배치·소환 영웅은 2D 규칙(좌우만·블링크 이동)을 받지 않는다 */try{if(window.__STORYWORLD_ALLY_HERO3D_R2740__?.can(p))return false;}catch(_){}return true;}
  const local=coopLocal();if(local&&p!==local)return true;/* 협동 동료 */
  if(!prefs.player)return false;return !shown3D(p);}
 function aimTarget(p){let t=null;try{t=typeof target!=='undefined'?target:null;}catch(_){t=null;}if(!(t&&fin(t.x)&&fin(t.y)))t=p.targetR720;return t&&fin(t.x)&&fin(t.y)?t:null;}

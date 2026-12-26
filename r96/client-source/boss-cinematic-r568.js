@@ -67,8 +67,12 @@ function ghostArt(row){const p=row.ghost,a=cellArt(p);if(!a)return null;try{cons
  g.globalCompositeOperation='destination-in';let gr;if(p.sway){gr=g.createLinearGradient(0,a.h*.55,0,a.h);gr.addColorStop(0,'rgba(0,0,0,1)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(0,0,a.w,a.h);}
  else{const ry=Math.min(a.ay+6,a.h-a.ay)*1.02,rx=Math.min(a.ax,a.w-a.ax);g.save();g.translate(a.ax,a.ay-8);g.scale(rx,ry);gr=g.createRadialGradient(0,0,.5,0,0,1);gr.addColorStop(0,'rgba(0,0,0,1)');gr.addColorStop(.55,'rgba(0,0,0,.72)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(-a.w/rx,-a.h/ry,a.w*2/rx,a.h*2/ry);g.restore();}
  return{img:c,x:0,y:0,w:a.w,h:a.h,ax:a.ax,ay:a.ay,eyes:(p.eyes||[]).map(([x,y])=>[x-a.ox,y-a.oy])};}catch(e){fail(e);return null;}}
-const backPath=()=>{try{return heroArt[player.hero]?.idle?.back||null;}catch(_){return null;}};
-const heroPath=()=>{try{const a=heroArt[player.hero];return a?.awakening||a?.idle?.right||null;}catch(_){return null;}};
+// R2981: 숨은 영웅은 player.hero 가 바탕 영웅(환도·라우렌)이라 지금 형상의 컷신 그림을 먼저 묻는다(그림 표는 hero-gate-r1770). back 은 시트에서 몸이 든 한 칸
+const formArt=()=>{try{const G=window.__STORYWORLD_HERO_GATE_R1770__;return G?.cine?.[G.who()]||null;}catch(_){return null;}};
+const backPath=()=>{const f=formArt();if(f)return f.back.path;try{return heroArt[player.hero]?.idle?.back||null;}catch(_){return null;}};
+const heroPath=()=>{const f=formArt();if(f)return f.hero;try{const a=heroArt[player.hero];return a?.awakening||a?.idle?.right||null;}catch(_){return null;}};
+function backArt(path){const c=formArt()?.back;if(c?.path!==path)return art(path);
+ try{const im=typeof readyImage==='function'?readyImage(path)?.image:null;if(!im||(im.naturalWidth||im.width||0)<c.x+c.w||(im.naturalHeight||im.height||0)<c.y+c.h)return null;return{img:im,x:c.x,y:c.y,w:c.w,h:c.h};}catch(_){return null;}}
 // R2174: 표에 자세(pose)가 없는 보스는 엔진 옛 원화 대신 지금 몸을 그리는 그림 한 칸
 const lookOf=e=>{try{return window.__STORYWORLD_MOB_DIR_ART_R1377__?.portrait?.(e,'front')||null;}catch(_){return null;}};
 function lookArt(e){const p=lookOf(e);if(!p)return art(e?.path);const im=typeof readyImage==='function'?readyImage(p.path)?.image:null,c=window.__STORYWORLD_MOB_DIR_ART_R1377__?.tight?.(p.path,p.crop)||p.crop;return im&&c?{img:im,x:c.x,y:c.y,w:c.w,h:c.h}:null;}
@@ -258,7 +262,7 @@ function play(opt={}){if(active||typeof document==='undefined')return false;cons
  // 보스 화면 자리(배경 다가가기 초점)
  try{if(typeof project==='function'){const q=project(e.x,e.y),gw=(innerWidth||1280),gh=(innerHeight||720);o.fx=clamp(q.x/gw,.15,.85);o.fy=clamp(q.y/gh,.2,.8);}}catch(_){}
  const hp=heroPath(),bp=backPath(),extra=rowArt(row),posed=!!extra[0];want([hp,bp,lookOf(e)?.path||e.path,...extra]);const born=performance.now();
- const arts=()=>{if(!o.hero){o.hero=complete(art(hp));if(o.hero){o.heroDark=tinted(o.hero,'#050304');o.heroRim=edged(o.hero,row.light,-Math.max(2,o.hero.w*.005),Math.max(1,o.hero.w*.003));}}if(!o.back&&bp){o.back=cleaned(art(bp));if(o.back){o.backDark=tinted(o.back,'#050304');o.backRim=tinted(o.back,row.light);}}if(row.ghost&&!o.ghost)o.ghost=ghostArt(row);if(extra[2]&&!o.bill)o.bill=readyImage(extra[2])?.image||null;if(!o.boss){o.boss=cellArt(row.pose)||(posed&&performance.now()-born<2500?null:complete(lookArt(e)));if(o.boss){o.bossDark=tinted(o.boss,'#070305');o.bossRim=(row.pose?edged:tinted)(o.boss,row.light);}}};
+ const arts=()=>{if(!o.hero){o.hero=complete(art(hp));if(o.hero){o.heroDark=tinted(o.hero,'#050304');o.heroRim=edged(o.hero,row.light,-Math.max(2,o.hero.w*.005),Math.max(1,o.hero.w*.003));}}if(!o.back&&bp){o.back=cleaned(backArt(bp));if(o.back){o.backDark=tinted(o.back,'#050304');o.backRim=tinted(o.back,row.light);}}if(row.ghost&&!o.ghost)o.ghost=ghostArt(row);if(extra[2]&&!o.bill)o.bill=readyImage(extra[2])?.image||null;if(!o.boss){o.boss=cellArt(row.pose)||(posed&&performance.now()-born<2500?null:complete(lookArt(e)));if(o.boss){o.bossDark=tinted(o.boss,'#070305');o.bossRim=(row.pose?edged:tinted)(o.boss,row.light);}}};
  arts();if(!o.hero||!o.boss)stats.missingArt++;
  o.scene=build(o);
  snapshot(s=>{if(o.done)return;o.snap=s;try{o.scene=build(o);}catch(err){fail(err);}});

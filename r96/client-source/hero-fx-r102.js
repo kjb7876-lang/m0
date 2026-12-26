@@ -372,7 +372,9 @@ function drawOwn(){if(!list.length||typeof ctx==='undefined'||!ctx)return;for(co
  ctx.save();try{scope({id:e.id,kind:'effect',x:e.x,y:e.y,r102:true,...(e.who?{r720Hero:e.who}:null)},()=>e.kind==='pattern'?drawPattern(e,u):drawCast(e,u));}catch(err){fail(err);}finally{ctx.restore();}}}
 
 // ---- growth notes: upgrade panels, tier-up toast ----------------------------------------------
-function tierLine(p=player){const i=info(p),F=palOf(p.hero),hero=typeof HEROES!=='undefined'?HEROES[p.hero]?.name||p.hero:p.hero;
+const LINE_FORM=Object.freeze({ego:{hero:'EGO',name:'언주',name2:'흰빛'},ego3d:{hero:'EGO',name:'언주',name2:'흰빛'},persona:{hero:'페르소나',name:'언주',name2:'흑빛'}});// R2981: 숨은 영웅은 제 이름·제 색으로
+function tierLine(p=player){let form=null;try{form=p===player?LINE_FORM[window.__STORYWORLD_HERO_GATE_R1770__?.who?.()]:null;}catch(_){}
+ const i=info(p),F=form||palOf(p.hero),hero=form?form.hero:typeof HEROES!=='undefined'?HEROES[p.hero]?.name||p.hero:p.hero;
  return'스킬 연출 '+i.tier+'/'+TOP+'단계 · '+hero+' '+F.name+'+'+F.name2+' · 성장 '+i.score+(i.next!=null?' → 다음 단계 '+i.next:' (최대)')+' · 고유 기술·고유 패시브 1, 공통 패시브 0.5, 반복 패시브 0.3~0.5씩';}
 function decoratePanel(){const panel=document.getElementById('panel');if(!panel||!live())return;const cards=panel.querySelector('.cards');if(!cards)return;
  let note=document.getElementById('r102TierNote');if(!note){note=document.createElement('p');note.id='r102TierNote';note.className='small';cards.parentNode.insertBefore(note,cards);}note.textContent=tierLine();

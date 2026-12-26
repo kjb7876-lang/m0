@@ -55,10 +55,13 @@ function procCards(p){const G=GR(),defs=window.__STORYWORLD_WER__?.defs?.[p.hero
  return['w','e','r'].map(slot=>{const lv=Number(st?.procs?.[p.hero+':'+slot])||0,max=G.MAX_LEVEL||7,next=lv<max?G.procCost(lv+1):null,now=Math.round(G.procChance(lv)*100),after=next!=null?Math.round(G.procChance(lv+1)*100):now,
    off=!open||next==null||!(p.points>=next),name=defs[slot]?.[0]||slot.toUpperCase();
    return'<button class="card upgrade r169card" data-r169="r169proc:'+slot+'" '+(off?'disabled':'')+'>'+(icon?'<img src="'+esc(icon)+'" alt="">':'')+'<strong>'+SLOT_KEY[slot]+' · '+esc(name)+' '+lv+'단계 / '+max+'</strong><small>발동 '+now+'%'+(next!=null?' → '+after+'%':'')+' · 기본 공격 때 이 기술이 확률로 저절로 나갑니다.'+(open?'':' 사몽 루트를 시작하면 열립니다.')+' <br>'+(next!=null?'강화 비용 '+next+'점 (k단계 k²점)':'최대 단계')+'</small></button>';}).join('');}
+// R3020: 무한생존·탑에서 보스를 잡아야 열리는 강화(R1477)는 포인트로도 먼저 사지 못한다. 0 = 열림, n = 필요한 처치 수
+const T1477=()=>window.__STORYWORLD_SURVIVAL_TOWER_PROGRESSION_R1477__;
+function bossNeed(id){try{const t=T1477();return t&&t.filterOffers([{id}]).length===0?t.pure.needSkill(id):0;}catch(e){fail(e);return 0;}}
 function talentCards(p){if(typeof UPGRADES==='undefined'||typeof rank!=='function')return'';const H=typeof HEROES!=='undefined'?HEROES[p.hero]:null;
- return UPGRADES.filter(u=>!u.dream||layer==='DREAM').map(u=>{const n=rank(u.id),title=u.hero&&H?H.name+' · '+u.name:u.name,img=typeof VFX!=='undefined'&&typeof urlFor==='function'&&VFX[u.icon]?urlFor(VFX[u.icon]):'';
-  return'<button class="card upgrade r169card" data-r169="r169up:'+esc(u.id)+'" '+(p.points<1||n>=u.max?'disabled':'')+'>'+(img?'<img src="'+esc(img)+'" alt="">':'')+'<strong>'+esc(title)+' '+n+' / '+u.max+'</strong><small>'+esc(u.text)+' <br>강화 비용 1점</small></button>';}).join('');}
-function buyTalent(id){const p=player;const u=UPGRADES.find(x=>x.id===id);if(!p||!u||p.points<=0||rank(u.id)>=u.max||u.dream&&layer!=='DREAM')return false;
+ return UPGRADES.filter(u=>!u.dream||layer==='DREAM').map(u=>{const n=rank(u.id),nb=bossNeed(u.id),title=u.hero&&H?H.name+' · '+u.name:u.name,img=typeof VFX!=='undefined'&&typeof urlFor==='function'&&VFX[u.icon]?urlFor(VFX[u.icon]):'';
+  return'<button class="card upgrade r169card" data-r169="r169up:'+esc(u.id)+'" '+(p.points<1||n>=u.max||nb?'disabled':'')+'>'+(img?'<img src="'+esc(img)+'" alt="">':'')+'<strong>'+esc(title)+' '+n+' / '+u.max+'</strong><small>'+esc(u.text)+(nb?' 탑·동쪽 보스 '+nb+'명 처치 뒤 열립니다.':'')+' <br>강화 비용 1점</small></button>';}).join('');}
+function buyTalent(id){const p=player;const u=UPGRADES.find(x=>x.id===id);if(!p||!u||p.points<=0||rank(u.id)>=u.max||u.dream&&layer!=='DREAM'||bossNeed(id))return false;
  p.points--;const k=upgradeKey(u);p.upgrades[k]=(p.upgrades[k]||0)+1;if(u.id==='vital')p.hp=Math.min(maxHP(),p.hp+(window.__STORYWORLD_HEALTH_R71__?.scaleLegacyHeal(35,p)??35));
  try{sound('upgrade',true);}catch(_){}try{saveGame(false);}catch(_){}stats.talentBuys++;return true;}
 function css(){if(document.getElementById('r169UpCss'))return;const s=document.createElement('style');s.id='r169UpCss';
@@ -77,5 +80,5 @@ try{
  if(typeof showUpgrades==='function'){const base=showUpgrades;showUpgrades=function(...a){squareCosts();noteText();const r=base.apply(this,a);try{merge();}catch(e){fail(e);}return r;};}
 }catch(e){fail(e);}
 function set(p){prefs={...prefs,...p};try{localStorage.setItem(KEY,JSON.stringify(prefs));}catch(_){}}
-window.__STORYWORLD_UPGRADES_R169__=Object.freeze({revision:REV,set,nextCost,buyTalent,/* R237 자동 스킬레벨업이 같은 구매 규칙을 쓰도록 */squared:()=>[...SQUARE],ratios:()=>{const p=typeof player==='object'?player:null;return p?ratios(p):null;},TRI,inspect:()=>({revision:REV,prefs:{...prefs},stats:{...stats},squared:[...SQUARE],lastError})});
+window.__STORYWORLD_UPGRADES_R169__=Object.freeze({revision:REV,set,nextCost,buyTalent,/* R237 자동 스킬레벨업이 같은 구매 규칙을 쓰도록 */bossNeed,squared:()=>[...SQUARE],ratios:()=>{const p=typeof player==='object'?player:null;return p?ratios(p):null;},TRI,inspect:()=>({revision:REV,prefs:{...prefs},stats:{...stats},squared:[...SQUARE],lastError})});
 })();

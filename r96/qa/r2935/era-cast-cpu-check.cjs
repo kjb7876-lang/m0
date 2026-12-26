@@ -21,7 +21,7 @@ const W=world(),API=W.__STORYWORLD_ERA_CAST_R2935__,E=W.__STORYWORLD_MOB_DIR_ART
 {const NEED={idle_side:6,walk_side:6,atk_side:6,hit_side:3,death_side:6,walk_up:4,atk_up:6,walk_down:4,atk_down:6};ok(D&&D.name==='나태에 잠식된 남자'&&D.full===1&&D.anyRef===1&&D.cell===512&&D.vis>=300&&D.vis<=420,'표 한 줄의 규격',D&&D.vis);
  for(const [k,c] of Object.entries(NEED)){const S=D?.sheets?.[k],p=S?.path||'';ok(S?.n===c&&p.startsWith('assets/r2935/sloth-man/')&&has(p),k+': 새 그림이 있다',p);if(!has(p)||!p)continue;const [w,h,a]=size(art(p));ok(w===512*c&&h===512&&a,`${k}: ${c}칸, 투명 바탕`,[w,h,a]);ok(fs.statSync(art(p)).size<260000,k+': 260 KB 안',fs.statSync(art(p)).size);
   ok(S.feet?.length===c&&S.feet.every(v=>v>=(k==='death_side'?420:460)/* 짐이 바닥으로 무너지는 그림은 발 아래로도 내려가므로 칸 아래쪽을 비워 둔다 */&&v<=500&&v===S.feet[0]),k+': 칸마다 같은 발 줄',S.feet);}
- const old=JSON.parse(W.before);ok(Object.keys(old).length===Object.keys(E).length&&Object.keys(old).every(k=>k===KEY||JSON.stringify(E[k])===JSON.stringify(old[k])),'다른 몹의 그림 줄은 그대로');}
+ const old=JSON.parse(W.before);ok(Object.keys(old).length===Object.keys(E).length&&Object.keys(old).every(k=>k===KEY||/assets\/r2935\//.test(JSON.stringify(E[k]))/* 뒤에 다시 그린 보스는 제 검사가 본다(r2937, 바뀐 줄 전체 목록은 r2938) */||JSON.stringify(E[k])===JSON.stringify(old[k])),'다른 몹의 그림 줄은 그대로');}
 // ③ 옛 그림 길
 const g='assets/generated-v31224/actors-normalized/',OLD={...Object.fromEntries([1,2,3,4].map(i=>[`assets/r104/bosses/b02-boss-p${i}.webp`,[388,443]])),'assets/r1163/bosses/b02-idle6.webp':[1536,256],'assets/r1163/bosses/b02-hit4.webp':[1024,256],'assets/r380/mobs/sloth-burden-man-v1.webp':[2048,256],'assets/sw0014/b02-boss-gait.webp':[1884,344],
  ...Object.fromEntries(['walk_side6','atk_side6','idle_side6','atk_up6','atk_down6'].map(f=>[`assets/r1377/b02-boss-ep1b02/${f}.webp`,[3072,512]])),...Object.fromEntries(['walk_up4','walk_down4'].map(f=>[`assets/r1377/b02-boss-ep1b02/${f}.webp`,[2048,512]])),
@@ -33,10 +33,10 @@ for(const [o,[w,h]] of Object.entries(OLD)){const q=W.get('./'+o),p=q.replace(/^
 // ④ 주소의 생김새와 다른 그림
 {const o='assets/r1395/005-man-consumed-by-sloth/walk_side6.webp',N='assets/r2935/sloth-man/walk_side6.webp',root='http://127.0.0.1:4396/m0/';
  ok(W.get(o)===N,'상대 주소');ok(W.get('./'+o)==='./'+N,'점 붙은 상대 주소');ok(W.get(root+o)===root+N,'절대 주소');ok(W.get('./'+o+'?v=3')==='./'+N+'?v=3','물음표 꼬리',W.get('./'+o+'?v=3'));
- for(const p of ['./assets/r1395/010-waste-kitchen-overseer/walk_side6.webp','./assets/r104/bosses/b03-boss-p1.webp','./assets/r2935/sloth-man/walk_side6.webp','data:image/png;base64,AAAA','blob:http://x/1','','./assets/r1163/bosses/b02-idle6.webp.bak'])ok(W.get(p)===p,'그대로 둔다: '+p.slice(0,50),W.get(p));
+ for(const p of ['./assets/r1395/063-ep1b03-long-snake-shadow/walk_side6.webp','./assets/r104/bosses/b03-boss-p1.webp','./assets/r2935/sloth-man/walk_side6.webp','data:image/png;base64,AAAA','blob:http://x/1','','./assets/r1163/bosses/b02-idle6.webp.bak'])ok(W.get(p)===p,'그대로 둔다: '+p.slice(0,50),W.get(p));
  {const i=new W.HTMLImageElement();let e=null;try{i.src=undefined;i.src=null;i.src=new URL(root+o);}catch(x){e=x;}ok(!e&&i._s===root+N,'이상한 값에도 멈추지 않고, 주소 객체도 알아본다',[String(e),i._s]);}
  {const i=new W.HTMLImageElement();i.setAttribute('src','./'+o);ok(i._s==='./'+N,'setAttribute 로 넣어도 새 그림',i._s);i.setAttribute('alt',o);ok(i.alt===o,'다른 속성은 그대로');}
- const pub='https://kjb7876-lang.github.io/m0/',C=world({cdn:1,host:'kjb7876-lang.github.io',root:pub});ok(C.get('./'+o)==='./'+N,'공개 주소: 새 그림은 자산 서버로 돌리지 않는다',C.get('./'+o));ok(/pages\.dev\/assets\/r1395\/010/.test(C.get('./assets/r1395/010-waste-kitchen-overseer/walk_side6.webp')),'공개 주소: 다른 그림은 하던 대로');
+ const pub='https://kjb7876-lang.github.io/m0/',C=world({cdn:1,host:'kjb7876-lang.github.io',root:pub});ok(C.get('./'+o)==='./'+N,'공개 주소: 새 그림은 자산 서버로 돌리지 않는다',C.get('./'+o));ok(/pages\.dev\/assets\/r1395\/063/.test(C.get('./assets/r1395/063-ep1b03-long-snake-shadow/walk_side6.webp')),'공개 주소: 다른 그림은 하던 대로');
  ok(/pages\.dev\/assets\/generated-v31224\/actors-normalized\/4d4341de35e5/.test(C.get('./'+g+'3aeb0a8a10c3_boss_sloth_human.webp')),'공개 주소: 남는 옛 그림은 자산 서버에서',C.get('./'+g+'3aeb0a8a10c3_boss_sloth_human.webp'));
  ok(API&&Object.isFrozen(API)&&API.swap('./'+o)==='./'+N,'창구');}
 // ① 3D
