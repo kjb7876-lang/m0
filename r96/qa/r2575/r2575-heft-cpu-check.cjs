@@ -10,6 +10,8 @@ const MOVE={stop:[[.3,go(0)],[T0,{moving:false}]],start:[[T0,go(0)]],turn:[[.3,g
 const span=(rows,a,b,f,g)=>rows.filter(r=>r.t>=T0+a-1e-6&&r.t<=T0+b+1e-6).map(f).reduce((x,y)=>g(x,y));
 const same=(id,m)=>{/* 출발·멈춤·뒤돌기가 없는 줄거리: 한 비트도 바뀌면 안 된다 */const cd=S.interval(id),L=S.lead(id),A=(i,t)=>[t,{attack:{id:i,lead:L,cd}}],o={};
  o['서기']=S.play(id,m,[],1.2);o['이어 치기']=S.play(id,m,[0,1,2,3,4].map(i=>A(i+1,.4+i*cd)),.4+cd*6);o['기술']=S.play(id,m,['Q','W','E','R'].filter(k=>m.clips[k]).map((k,i)=>[.4+i*1.5,{skill:{id:i+1,name:k}}]),6.4);o['맞기·막기']=S.play(id,m,[[.4,{hurt:{id:1,dx:0,dz:-1}}],[1,{guard:true}],[1.6,{guard:false}]],2.2);o['쓰러짐']=S.play(id,m,[[.4,{dead:true}]],1.6);
+ // 기술·공격을 하며 이미 달리던 몸은 그것이 끝날 때 떠나는 힘을 또 받지 않는다(몸째 도는 기술과 획은 끝나야 '달리기'로 넘어가서, 벌써 제 빠르기인 몸이 한 번 더 앞으로 쏟아졌다. qa/r1818 이 자동 검사에서 잡음)
+ for(const k of ['Q','W','E','R'])if(m.clips[k])o['달리며 '+k]=S.play(id,m,[[.4,{skill:{id:1,name:k}}],[.45,go(0)]],2.2);o['달리며 이어 치기']=S.play(id,m,[...[0,1,2,3,4,5,6,7].map(i=>A(i+1,.4+i*cd)),[.45,go(0)]],.4+cd*9);
  return Object.fromEntries(Object.entries(o).map(([k,r])=>[k,require('crypto').createHash('sha256').update(Buffer.concat(r.map(x=>Buffer.concat([Buffer.from(x.p.buffer,x.p.byteOffset,x.p.byteLength),...x.q.map(q=>Buffer.from(Float64Array.from(q).buffer))])))).digest('hex').slice(0,16)]));};
 // 초당 24·60·144장에서 가장 젖힌 정도
 const byFps=(id,m)=>[24,60,144].map(fps=>{const r=S.play(id,m,MOVE.stop,2.3,fps),e=lean(r.at(-1));return +(e-r.filter(x=>x.t>=T0&&x.t<=T0+.22).map(x=>lean(x)).reduce((a,b)=>min(a,b))).toFixed(1);});
@@ -45,6 +47,6 @@ for(const id of process.argv[2]&&process.argv[2]!=='-'?process.argv[2].split(','
  {/* 무게는 그때뿐이다: 옛 자세 표의 여섯 순간 가운데 떠난 뒤 0.17초 말고는 몸뼈가 예전 그대로 */const d=now.table.map((q,i)=>+max(...BONE.map((_,k)=>{const w=was.table[i];const e=z=>hypot(...[0,1,2,3].map(j=>q[k*4+j]-z*w[k*4+j]));return 4*Math.asin(min(e(1),e(-1))/2)*D;})).toFixed(2));ok(d[0]>2&&max(...d.slice(1))<=.5,N+'떠난 뒤 0.17초에만 다르고, 0.8초 달린 뒤·멈춘 뒤 치기·R 은 몸뼈가 예전과 0.5도 안',d);}
  {/* 느린 화면(초당 15장): 창끝·총구의 빛은 한 장면 앞을 내다보고 그린다(forecast). 떠나고 멈춘 뒤에도, 어느 쪽을 보든 목이 내다본 자리에 온다 */let far=0,sum=0,c=0;for(const a of [0,PI*.75,-PI/2]){const r=S.RIG.create(m.def,m,S.HE[id].body||{}),I={x:0,y:0,z:0,yaw:a,moving:false,vel:[0,0],view:[.612,.5,.612]},dt=1/15,V=m.speed,nk=r.ix.Neck;for(let i=0;i<40;i++){I.moving=i>=8&&i<24;I.vel=I.moving?[sin(a),cos(a)]:[0,0];if(I.moving){I.x+=sin(a)*V*dt;I.z+=cos(a)*V*dt;}const f=r.forecast(dt,nk,[0,0,0]);r.step(dt,I);if(i>8&&i<13||i>24&&i<34){const d=hypot(...f.map((v,k)=>v-r.GP[nk*3+k]))*100;far=max(far,d);sum+=d;c++;}}}ok(far<=4.5&&sum/c<=1.8,N+'초당 15장에서 한 장면 앞을 내다본 목 자리가 실제와 맞는다 [가장 먼 cm, 평균 cm]',[+far.toFixed(1),+(sum/c).toFixed(1)]);}
  // ⑦ 출발·멈춤이 없으면 한 비트도 안 바뀐다
- {const d=Object.keys(was.same).filter(k=>was.same[k]!==now.same[k]);ok(!d.length,N+'서기·이어 치기·기술·맞기·막기·쓰러짐은 한 비트도 안 바뀜',d);}
+ {const d=Object.keys(now.same).filter(k=>was.same[k]!==now.same[k]);ok(!d.length,N+'서기·이어 치기·기술·맞기·막기·쓰러짐, 달리며 쓰는 기술과 공격은 한 비트도 안 바뀜',d);}
 }
 console.log(`통과 ${n-bad}/${n}`);process.exit(bad?1:0);
