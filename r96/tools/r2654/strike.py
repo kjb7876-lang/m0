@@ -65,7 +65,7 @@ def fb(H,v,WB,VIS,big):
     pin=lambda q,x=0,y=0:{'pin'+a_:(q,s*x,y,0)}
     ft=lambda n,*q:{'foot'+(a_ if n=='a' else b_):(s*q[0],q[1],s*q[2],0)}
     a=[(0,STAND),(.10,A(6,8,3,-5,-4,y=-.085,chest=-s,head=s)),(C1,A(-22,-14,-6,0,0,y=-.06,x=.02*s,hips=s,chest=-2*s,head=2*s))]
-    HI=A(0,0,-10,5,6,6,x=-.04*k if F else -.13,y=.03*k,hips=2*s if F else 2,spine=2*s if F else 2,chest=(6*s if F else 6)*k,neck=-s,head=-6*s if F else 5,sk=2*s,halo=5)|ft('a',0,.05,-6)
+    HI=A(0,0,-10,5,6,6,x=-.04*k if F else -.155,y=.03*k,hips=2*s if F else 2,spine=2*s if F else 2,chest=(6*s if F else 6)*k,neck=-s,head=-6*s if F else 5,sk=2*s,halo=5)|ft('a',0,.05,-6)
     r=[(C1,A(52,52,30,-20,-8,x=0,y=-.07,hips=-s,chest=-2*s,head=2*s,sk=-s,halo=-2*s)|ft('b',-.10,.03,0)|ft('a',.06,.02,0)),(f_(9),A(24,26,18,-6,-2,x=-.02*s,y=-.01,hips=0,chest=s,head=-s,sk=s,halo=2*s)|ft('b',0,0,0)|ft('a',.02,.05,-4)),
        (f_(13),HI),(f_(17),HI|dict(y=.012*k)),(SN,HI|dict(y=-.02*k,**{'arm'+a_:-5*s,'fore'+a_:-4*s})),(C3,HI|dict(y=-.03*k))]
     b=[(C3,A(-80,-62,-22,-12,-8,x=-.02 if F else -.14,y=.13,hips=2 if F else 9,spine=2 if F else 4,chest=5 if F else 9,head=-5 if F else 4,sk=2,halo=5)|pin(0)|ft('b',.0,.06,0)),
