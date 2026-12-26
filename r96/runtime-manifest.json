@@ -5963,6 +5963,21 @@
       "sha256": "40e66313ed1e173928061d6817c36c79f84b8fc6c8b5b42ba70e8eb19abf2197"
     },
     {
+      "path": "assets/mob3d/r2790-samong-black-loop-sparrer.glb",
+      "bytes": 457028,
+      "sha256": "0644796fc9ca91fb7b483b467442172e208ec141ba66dbb17dd4ca99eb1cf90e"
+    },
+    {
+      "path": "assets/mob3d/r2790-samong-black-sun-patrol.glb",
+      "bytes": 362240,
+      "sha256": "90d128e2a4a7864e6484703df492642276908ea698f48093fe50af5fc8a9860d"
+    },
+    {
+      "path": "assets/mob3d/r2790-samong-stitched-button-doll.glb",
+      "bytes": 265976,
+      "sha256": "f854d43774b8668111829661c944ff24f73e62095fcc27c1016c3b27edd01493"
+    },
+    {
       "path": "assets/murder/hotel_clerk.png",
       "bytes": 379123,
       "sha256": "e2d0f504bef1ddddbd61e9dcaf1c5b9705fd41eb2dd393e0ed23e61d096532fb"
@@ -99184,8 +99199,8 @@
     },
     {
       "path": "mob-3d-hf-r1410.js",
-      "bytes": 118661,
-      "sha256": "fa1f3bbd8bd49735184a8d729b500a20b10af5066345e72dd4ae3b07244e2857"
+      "bytes": 119305,
+      "sha256": "7e92a9d00a63a4462d7d513812bc13a507eab09ed918b5a58472f4ca2f16a47a"
     },
     {
       "path": "mob-3d-hq-r1339.js",
@@ -99339,8 +99354,8 @@
     },
     {
       "path": "mob-dir-art-r1377.js",
-      "bytes": 65300,
-      "sha256": "d6a663782259d647048dd87552fa68269c5f23211ed26beb1cd26e8663300491"
+      "bytes": 65408,
+      "sha256": "54996c85981c93e8590e01ba00c837bfb71b1d51d70a18193142cc71b85c3480"
     },
     {
       "path": "mob-dots-motion-r1349.js",
@@ -99539,8 +99554,8 @@
     },
     {
       "path": "mob3d-master-r1396.js",
-      "bytes": 37781,
-      "sha256": "d96d1225bd54a7176c2d09ee684ad97fb911adef70235c5172816e701be49f3d"
+      "bytes": 38133,
+      "sha256": "c6e7906cea0e815ff5ee10b3b8121b22f1039fa7562360336bf7176f95ee008c"
     },
     {
       "path": "mobile-bonus-r286.js",
@@ -100134,8 +100149,8 @@
     },
     {
       "path": "samong-art-r1394-data.js",
-      "bytes": 25303,
-      "sha256": "a567b16bb909be9bf6bd9338ff711975a82062e4be39dad820467f6c8331d62f"
+      "bytes": 25718,
+      "sha256": "6111a8231d4e96fe60347b30b72d59e6d9cd63bf9ea77a3187331200fe55360c"
     },
     {
       "path": "samong-art-r1837-data.js",
@@ -101313,8 +101328,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 20262,
-  "totalBytes": 2856285889,
+  "fileCount": 20265,
+  "totalBytes": 2857372652,
   "webHTMLSha256": "4f14bcc37401a6809c85847fbe46735153a3d77cffbadb6ac9feab90f4ce5e57",
   "largest": [
     {

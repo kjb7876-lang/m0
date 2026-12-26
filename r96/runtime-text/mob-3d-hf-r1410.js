@@ -325,6 +325,9 @@ const NEW3D={
  cultureEngineer:{glb:'assets/r2284/s06-culture-engineer.glb',name:'배양 공병',size:/dys-engineer-v2/,eye:12,turn:14,px:160,samong:true,rim:true},// R2284 sz115-S06
  bulwarkCharger:{glb:'assets/r2283/s06-bulwark-charger.glb',name:'방벽 돌진체',size:/dys-bulwark-v2/,eye:12,turn:14,px:160,samong:true,rim:true},// R2283 sz115-S06
  membraneRaider:{glb:'assets/r2282/s06-membrane-raider.glb',name:'막익 급습체',size:/dys-membrane-v1/,eye:12,turn:14,px:229,samong:true,rim:true},// R2282 sz115-S06
+ samStitchDoll:{glb:'assets/mob3d/r2790-samong-stitched-button-doll.glb',name:'꿰맨 아기 인형',size:/prop-doll/,eye:13,turn:40,line:0x2c211c,rim:true,samong:true},// R2790 입체 · R2266 사몽 S-01
+ samSunPatrol:{glb:'assets/mob3d/r2790-samong-black-sun-patrol.glb',name:'검은 태양의 학교 순찰자',size:/sun-patrol/,eye:14,turn:28,line:0x1f1816,rim:true,samong:true},// R2790 입체 · R2269 사몽 S-02
+ samRopeSparrer:{glb:'assets/mob3d/r2790-samong-black-loop-sparrer.glb',name:'검은 고리의 대련생',size:/19-black-loop-sparrer/,eye:13,turn:28,line:0x24211f,rim:true,samong:true},// R2790 입체 · R2271 사몽 S-03
  tramPassenger:{glb:'assets/r2277/s05-tram-passenger.glb',name:'물감 철로의 유령 승객',size:/tram-passenger/,eye:12,turn:14,px:200,samong:true,rim:true},// R2277 sz115-S05
  gate20:{glb:'assets/mob3d/r1990-kair07-time-gatekeeper-20.glb',name:'시간수문장 20',size:/146-kair07-time-gatekeeper-20/,eye:12,card:true},// R1990 kair07
  gate22:{glb:'assets/mob3d/r1992-kair07-time-gatekeeper-22.glb',name:'시간수문장 22',size:/148-kair07-time-gatekeeper-22/,eye:12,card:true},// R1992 kair07
