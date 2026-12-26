@@ -5818,11 +5818,6 @@
       "sha256": "e4b9f66e9250ad85197ef100a0b9a40941bd145f48a591dcdd5618ab220812c8"
     },
     {
-      "path": "assets/mob3d/r2785-ep1b06b-hedgehog-spike-candy.glb",
-      "bytes": 436800,
-      "sha256": "bd5d5fe2ab21de0e64f33eec6d810fc9afa7452c50ecd58cf4e14b37c45ba66e"
-    },
-    {
       "path": "assets/mob3d/r2785-ep1b06b-old-toy-yoyo.glb",
       "bytes": 283268,
       "sha256": "cea03c7f76a2a2d9f3790e15fe01432617623fc55cb79f101467114ed059f0cb"
@@ -5831,11 +5826,6 @@
       "path": "assets/mob3d/r2785-ep1b07-dragon-in-flames.glb",
       "bytes": 595708,
       "sha256": "6ee7d7d90589ad77786b25ee5366627fdf388f6fe7727c51e92f513e40a6dc3c"
-    },
-    {
-      "path": "assets/mob3d/r2785-ep1b07-wolf-in-flames.glb",
-      "bytes": 635932,
-      "sha256": "bc09822421bd6e1b7aec941d56252fa48e07006ca4a3b5eaf33147725f0c8797"
     },
     {
       "path": "assets/mob3d/r2786-dist03-violet-pursuer-angel.glb",
@@ -5878,11 +5868,6 @@
       "sha256": "e19a2be95b360c4295d62ef2856eb6aade08739a31bb0ba8de162d39d9eb6289"
     },
     {
-      "path": "assets/mob3d/r2787-ep1b09-clockwork-scavenger.glb",
-      "bytes": 580120,
-      "sha256": "b3c1729fbcc406fc910927814ffc0f369a48eed9e6706845d9186e36c25e0dd6"
-    },
-    {
       "path": "assets/mob3d/r2787-ep1b09-snowfield-lurking-walker.glb",
       "bytes": 492844,
       "sha256": "73fa368a1327b39a2c61c70d9e6b94ad27c95d61a609eaee1e4e9905aa8a76bc"
@@ -5898,19 +5883,9 @@
       "sha256": "89d2c35dfd87bbac6db74123e403fff7e6a8b95f4879c50aeafae2aca333d0f1"
     },
     {
-      "path": "assets/mob3d/r2788-last304-meadow-slime.glb",
-      "bytes": 323960,
-      "sha256": "87f533141312bf3d821cdbafe5ebdc43e14efeb2cb44666fc299d6cf2fa9c13a"
-    },
-    {
       "path": "assets/mob3d/r2788-last304-meadow-wolf.glb",
       "bytes": 493832,
       "sha256": "e0e238448f8deb7851fcd4aa6763c722d7e35340de66d82927a9c0f67f1a7b8e"
-    },
-    {
-      "path": "assets/mob3d/r2788-last304-rose-dew-slime.glb",
-      "bytes": 258520,
-      "sha256": "207500dad260fb6fd18aaf9f971e4bd0d747b73d72510389a56437df2affeca3"
     },
     {
       "path": "assets/mob3d/r2788-last305-flute-goblin.glb",
@@ -5921,11 +5896,6 @@
       "path": "assets/mob3d/r2788-last305-forest-goblin.glb",
       "bytes": 726232,
       "sha256": "5a21d1aaa7801f19521674b3c1e681f224d3c98eabc3bb2e3613b5ecc5a11d82"
-    },
-    {
-      "path": "assets/mob3d/r2789-cult03-ego-binding-connector.glb",
-      "bytes": 669152,
-      "sha256": "2ae23556d48ee62191ee32f11bcc2ad930bfc88cebb7fa0173d1ae890118a3e6"
     },
     {
       "path": "assets/mob3d/r2789-cult03-id-residue-slime.glb",
@@ -5953,11 +5923,6 @@
       "sha256": "e1b116c2f1bb9a4117af44e780cd2ef464be177489df6fc050c09a0810ef35d6"
     },
     {
-      "path": "assets/mob3d/r2789-cult06-machine-trial-connector.glb",
-      "bytes": 433268,
-      "sha256": "b4835e222f4d532f8c1b088208759c86dcff41dd315fad2c081d96ad1f89399c"
-    },
-    {
       "path": "assets/mob3d/r2789-cult06-superego-verdict-seal.glb",
       "bytes": 356856,
       "sha256": "40e66313ed1e173928061d6817c36c79f84b8fc6c8b5b42ba70e8eb19abf2197"
@@ -5976,6 +5941,41 @@
       "path": "assets/mob3d/r2790-samong-stitched-button-doll.glb",
       "bytes": 265976,
       "sha256": "f854d43774b8668111829661c944ff24f73e62095fcc27c1016c3b27edd01493"
+    },
+    {
+      "path": "assets/mob3d/r2791-cult03-ego-binding-connector.glb",
+      "bytes": 558332,
+      "sha256": "605c1a379a0a0ad1625785d6f1de25f0138ec111b60e3b8190acf528f6c57e8c"
+    },
+    {
+      "path": "assets/mob3d/r2791-cult06-machine-trial-connector.glb",
+      "bytes": 466352,
+      "sha256": "9d8fa915206b5f321a02ec191185062a86a4fbc43f9ea4a4c15c0a0ea8fbb405"
+    },
+    {
+      "path": "assets/mob3d/r2791-ep1b06b-hedgehog-spike-candy.glb",
+      "bytes": 338964,
+      "sha256": "d56bbea102c32ad1843a72f366c71a98cc6d23c7b8c4c966d8b1ee74ca104f85"
+    },
+    {
+      "path": "assets/mob3d/r2791-ep1b07-wolf-in-flames.glb",
+      "bytes": 705492,
+      "sha256": "6d12aa99fd0f26fb57abb739cbea1be9cf5038766a978ee1e365c4d606829b07"
+    },
+    {
+      "path": "assets/mob3d/r2791-ep1b09-clockwork-scavenger.glb",
+      "bytes": 551240,
+      "sha256": "e49f51d0e5059e839fd8da8fd84c5408795bf721f063643006e258c52458d8ed"
+    },
+    {
+      "path": "assets/mob3d/r2791-last304-meadow-slime.glb",
+      "bytes": 323052,
+      "sha256": "30cdbe00bd15bc875aaed13df6302adc5acbf67122a87daca72a54092c92bdbc"
+    },
+    {
+      "path": "assets/mob3d/r2791-last304-rose-dew-slime.glb",
+      "bytes": 258604,
+      "sha256": "f913ae7a75c069f2084fe1f869a378bee9417b7bf5c8257b978dec4565298de8"
     },
     {
       "path": "assets/murder/hotel_clerk.png",
@@ -99294,8 +99294,8 @@
     },
     {
       "path": "mob-3d-hf-r1410.js",
-      "bytes": 119317,
-      "sha256": "0402d0997ca5f93a5b5931db3025a70ab69e3644171bc4df9faf3e2b8b904bf5"
+      "bytes": 119359,
+      "sha256": "9563a1ab86c3724c041f5d1e02137ebcc0bd19f3d2ab104daf80293f3cc0a348"
     },
     {
       "path": "mob-3d-hq-r1339.js",
@@ -101434,7 +101434,7 @@
     }
   ],
   "fileCount": 20286,
-  "totalBytes": 2858902892,
+  "totalBytes": 2858767218,
   "webHTMLSha256": "3ea6768f99420874fa14ea16f1c7f3fb5f0dfbb5569398333228d44658471597",
   "largest": [
     {

@@ -1,6 +1,6 @@
 // R2019 불길 속의 늑대(ep1b07) 새 3D CPU 검사. 공용 검사는 ../mob3d/lib.cjs.
 //  이 몹만의 모습: 낮게 숙인 머리, 등줄기에 굴뚝처럼 솟은 그루터기들, 뒤로 흐르는 불꽃 꼬리, 낮췄다가 뒷발로 땅을 밀며 앞발로 덮치기.
-require('../mob3d/lib.cjs')({round:'R2019',kind:'emberWolf',name:'불길 속의 늑대',zone:'ep1b07',glb:'assets/mob3d/r2785-ep1b07-wolf-in-flames.glb',art:'assets/r1395/078-ep1b07-wolf-in-flames/',old:['r1330:fireWolf'],oldGlb:'assets/r1330/sw-sin7-15-fire-wolf.glb',others:['불길 속의 용','개와 늑대의 시간'],eye:[8,18],turn:25,H:[.98,1.25],reach:[1.0,1.35],hitY:[.65,1.2]},
+require('../mob3d/lib.cjs')({round:'R2019',kind:'emberWolf',name:'불길 속의 늑대',zone:'ep1b07',glb:'assets/mob3d/r2791-ep1b07-wolf-in-flames.glb',art:'assets/r1395/078-ep1b07-wolf-in-flames/',old:['r1330:fireWolf'],oldGlb:'assets/r1330/sw-sin7-15-fire-wolf.glb',others:['불길 속의 용','개와 늑대의 시간'],eye:[8,18],turn:25,H:[.98,1.25],reach:[1.0,1.35],hitY:[.65,1.2]},
  ({M,dur,rest,range,mm,span,ok})=>{
   ok(span(rest,2)>1.7&&span(rest,2)<2.2,'앞뒤로 긴 몸 '+span(rest,2).toFixed(2));ok(span(rest,0)<.62,'좁은 몸 '+span(rest,0).toFixed(2));
   const at=(a,b)=>mm(rest,1,p=>p[2]>a&&p[2]<b&&Math.abs(p[0])<.12)[1],st=[at(-.02,.17),at(.24,.42)],gap=at(.19,.22);ok(st.every(v=>v>gap+.03),'등에 따로 솟은 그루터기 '+st.map(v=>v.toFixed(2))+' / 사이 '+gap.toFixed(2));

@@ -19465,10 +19465,8 @@
     "assets/mob3d/r2785-ep1b05-faceless-applause.glb",
     "assets/mob3d/r2785-ep1b06-stuffed-fox-demon.glb",
     "assets/mob3d/r2785-ep1b06b-blizzard-fox-demon.glb",
-    "assets/mob3d/r2785-ep1b06b-hedgehog-spike-candy.glb",
     "assets/mob3d/r2785-ep1b06b-old-toy-yoyo.glb",
     "assets/mob3d/r2785-ep1b07-dragon-in-flames.glb",
-    "assets/mob3d/r2785-ep1b07-wolf-in-flames.glb",
     "assets/mob3d/r2786-dist03-violet-pursuer-angel.glb",
     "assets/mob3d/r2786-dist05-black-pillar-gargoyle.glb",
     "assets/mob3d/r2786-ep1a08-corridor-scream.glb",
@@ -19477,26 +19475,28 @@
     "assets/mob3d/r2786-ep1a09b-fallen-guard.glb",
     "assets/mob3d/r2787-ep1b06-all-backs-coin.glb",
     "assets/mob3d/r2787-ep1b08-electrode-warden-knight.glb",
-    "assets/mob3d/r2787-ep1b09-clockwork-scavenger.glb",
     "assets/mob3d/r2787-ep1b09-snowfield-lurking-walker.glb",
     "assets/mob3d/r2787-ep1b09-walking-small-robot.glb",
     "assets/mob3d/r2787-u206-memory-migration-linker.glb",
-    "assets/mob3d/r2788-last304-meadow-slime.glb",
     "assets/mob3d/r2788-last304-meadow-wolf.glb",
-    "assets/mob3d/r2788-last304-rose-dew-slime.glb",
     "assets/mob3d/r2788-last305-flute-goblin.glb",
     "assets/mob3d/r2788-last305-forest-goblin.glb",
-    "assets/mob3d/r2789-cult03-ego-binding-connector.glb",
     "assets/mob3d/r2789-cult03-id-residue-slime.glb",
     "assets/mob3d/r2789-cult03-superego-incision-crystal.glb",
     "assets/mob3d/r2789-cult04-armageddon-calc-crystal.glb",
     "assets/mob3d/r2789-cult04-summoning-seat-chip-keeper.glb",
     "assets/mob3d/r2789-cult06-guilt-compression-crystal.glb",
-    "assets/mob3d/r2789-cult06-machine-trial-connector.glb",
     "assets/mob3d/r2789-cult06-superego-verdict-seal.glb",
     "assets/mob3d/r2790-samong-black-loop-sparrer.glb",
     "assets/mob3d/r2790-samong-black-sun-patrol.glb",
-    "assets/mob3d/r2790-samong-stitched-button-doll.glb"
+    "assets/mob3d/r2790-samong-stitched-button-doll.glb",
+    "assets/mob3d/r2791-cult03-ego-binding-connector.glb",
+    "assets/mob3d/r2791-cult06-machine-trial-connector.glb",
+    "assets/mob3d/r2791-ep1b06b-hedgehog-spike-candy.glb",
+    "assets/mob3d/r2791-ep1b07-wolf-in-flames.glb",
+    "assets/mob3d/r2791-ep1b09-clockwork-scavenger.glb",
+    "assets/mob3d/r2791-last304-meadow-slime.glb",
+    "assets/mob3d/r2791-last304-rose-dew-slime.glb"
   ],
   "mediaPaths": [
     "assets/final42-r88/effects/081/atlas.png",
@@ -20571,5 +20571,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "2d45edcbb451d7bd35de5f7964ad6875a8acf738466ae5b4dd0a962ebbd0e703"
+  "runtimeManifestSHA256": "ca35a7091418ee3362f01d57b5b8af494ddd3915ad2f6ac7f68c7deb9cd67854"
 }

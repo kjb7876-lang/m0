@@ -281,25 +281,25 @@ const NEW3D={
  facelessClapper:{glb:'assets/mob3d/r2785-ep1b05-faceless-applause.glb',name:'얼굴 없는 남자의 박수',size:/070-ep1b05-faceless-mans-applause/,eye:12,turn:25,px:200},// R2785(R2010) ep1b05
  stitchedFox:{glb:'assets/mob3d/r2785-ep1b06-stuffed-fox-demon.glb',name:'박제된 여우의 악마',size:/072-ep1b06-stuffed-fox-demon/,eye:12,turn:25,px:200},// R2785(R2014) ep1b06
  allBacksCoin:{glb:'assets/mob3d/r2787-ep1b06-all-backs-coin.glb',name:'모든 면이 뒷면인 동전',size:/074-ep1b06-all-backs-coin/,eye:12,turn:45,px:186},// R2787 입체 · R2015 ep1b06
- spikeCandy:{glb:'assets/mob3d/r2785-ep1b06b-hedgehog-spike-candy.glb',name:'고슴도치 가시 사탕',size:/076-ep1b06b-hedgehog-spike-candy/,eye:12,turn:50,px:200},// R2785(R2016) ep1b06b
+ spikeCandy:{glb:'assets/mob3d/r2791-ep1b06b-hedgehog-spike-candy.glb',name:'고슴도치 가시 사탕',size:/076-ep1b06b-hedgehog-spike-candy/,eye:12,turn:50,px:200},// R2791 R2785(R2016) ep1b06b
  blizzardFox:{glb:'assets/mob3d/r2785-ep1b06b-blizzard-fox-demon.glb',name:'눈보라 속 여우 악마',size:/075-ep1b06b-blizzard-fox-demon/,eye:12,turn:25,px:216},// R2785(R2017) ep1b06b
  oldYoyo:{glb:'assets/mob3d/r2785-ep1b06b-old-toy-yoyo.glb',name:'낡은 장난감 요요',size:/077-ep1b06b-old-toy-yoyo/,eye:12,turn:45,px:224},// R2785(R2018) ep1b06b
- emberWolf:{glb:'assets/mob3d/r2785-ep1b07-wolf-in-flames.glb',name:'불길 속의 늑대',size:/078-ep1b07-wolf-in-flames/,eye:12,turn:25,px:200},// R2785(R2019) ep1b07
+ emberWolf:{glb:'assets/mob3d/r2791-ep1b07-wolf-in-flames.glb',name:'불길 속의 늑대',size:/078-ep1b07-wolf-in-flames/,eye:12,turn:25,px:200},// R2791 R2785(R2019) ep1b07
  emberDragon:{glb:'assets/mob3d/r2785-ep1b07-dragon-in-flames.glb',name:'불길 속의 용',size:/080-ep1b07-dragon-in-flames/,eye:12,turn:25,px:200},// R2785(R2020) ep1b07
  electrodeWarden:{glb:'assets/mob3d/r2787-ep1b08-electrode-warden-knight.glb',name:'전극기계수호기사',size:/081-ep1b08-electrode-warden-knight/,eye:12,turn:25},// R2787 입체 · R2023 ep1b08
  springWalker:{glb:'assets/mob3d/r2787-ep1b09-walking-small-robot.glb',name:'걸어다니는 소형 로봇',size:/086-ep1b09-walking-small-robot/,eye:12,turn:25,px:220},// R2787 입체 · R2027 ep1b09
  snowLurker:{glb:'assets/mob3d/r2787-ep1b09-snowfield-lurking-walker.glb',name:'설원 잠복 보행기',size:/084-ep1b09-snowfield-lurking-walker/,eye:12,turn:25},// R2787 입체 · R2028 ep1b09
- clockworkScavenger:{glb:'assets/mob3d/r2787-ep1b09-clockwork-scavenger.glb',name:'태엽 수집자',size:/08-clockwork-scavenger/,eye:12,turn:25,px:216},// R2787 입체 · R2029 ep1b09
+ clockworkScavenger:{glb:'assets/mob3d/r2791-ep1b09-clockwork-scavenger.glb',name:'태엽 수집자',size:/08-clockwork-scavenger/,eye:12,turn:44,px:216},// R2791 R2787 입체 · R2029 ep1b09
  memoryLinker:{glb:'assets/mob3d/r2787-u206-memory-migration-linker.glb',name:'기계화 기억이주 연결자',size:/093-u206-memory-migration-linker/,eye:12,turn:25,rim:true},// R2787 입체 · R2044 u206
- meadowSlime:{glb:'assets/mob3d/r2788-last304-meadow-slime.glb',name:'중립초원 슬라임',size:/099-last304-meadow-slime/,eye:12,turn:44,px:166,rim:true},// R2788 입체 · R2050 last304
+ meadowSlime:{glb:'assets/mob3d/r2791-last304-meadow-slime.glb',name:'중립초원 슬라임',size:/099-last304-meadow-slime/,eye:12,turn:44,px:166,rim:true},// R2791 R2788 입체 · R2050 last304
  meadowWolf:{glb:'assets/mob3d/r2788-last304-meadow-wolf.glb',name:'중립초원 늑대',size:/100-last304-meadow-wolf/,eye:12,turn:36,px:200,rim:true,line:0x5a5040},// R2788 입체 · R2051 last304
- roseDewNew:{glb:'assets/mob3d/r2788-last304-rose-dew-slime.glb',name:'장미이슬 슬라임',size:/101-last304-rose-dew-slime/,eye:12,turn:30,px:200,rim:true},// R2788 입체 · R2052 last304
+ roseDewNew:{glb:'assets/mob3d/r2791-last304-rose-dew-slime.glb',name:'장미이슬 슬라임',size:/101-last304-rose-dew-slime/,eye:12,turn:30,px:200,rim:true},// R2791 R2788 입체 · R2052 last304
  forestGoblinNew:{glb:'assets/mob3d/r2788-last305-forest-goblin.glb',name:'숲 고블린',size:/102-last305-forest-goblin/,eye:12,turn:34,px:200,rim:true,line:0x35261c},// R2788 입체 · R2053 last305
  fluteGoblinNew:{glb:'assets/mob3d/r2788-last305-flute-goblin.glb',name:'피리 고블린',size:/103-last305-flute-goblin/,eye:12,turn:34,px:200,rim:true},// R2788 입체 · R2054 last305
  verdictSeal:{glb:'assets/mob3d/r2789-cult06-superego-verdict-seal.glb',name:'SUPER EGO 판결인장',size:/19-superego-verdict-seal/,eye:12,turn:25,px:200,line:0x37343a,rim:true},// R2789 입체 · R2254 cult06
- trialConnector:{glb:'assets/mob3d/r2789-cult06-machine-trial-connector.glb',name:'기계재판 연결자',size:/20-machine-trial-connector/,eye:12,turn:50,px:190,line:0x3a2a20,rim:true},// R2789 입체 · R2255 cult06
+ trialConnector:{glb:'assets/mob3d/r2791-cult06-machine-trial-connector.glb',name:'기계재판 연결자',size:/20-machine-trial-connector/,eye:12,turn:54,px:190,line:0x3a2a20,rim:true},// R2791 R2789 입체 · R2255 cult06
  guiltCrystal:{glb:'assets/mob3d/r2789-cult06-guilt-compression-crystal.glb',name:'죄책감 압축결정',size:/21-guilt-compression-crystal/,eye:12,turn:25,px:200},// R2789 입체 · R2256 cult06
- egoBinder:{glb:'assets/mob3d/r2789-cult03-ego-binding-connector.glb',name:'EGO 구속 연결자',size:/09-ego-binding-connector/,eye:12,turn:28,px:200},// R2789 입체 · R2257 cult03
+ egoBinder:{glb:'assets/mob3d/r2791-cult03-ego-binding-connector.glb',name:'EGO 구속 연결자',size:/09-ego-binding-connector/,eye:12,turn:28,px:200},// R2791 R2789 입체 · R2257 cult03
  incisionCrystal:{glb:'assets/mob3d/r2789-cult03-superego-incision-crystal.glb',name:'SUPER EGO 절개결정',size:/10-superego-incision-crystal/,eye:12,turn:25,px:200},// R2789 입체 · R2258 cult03
  idSlime:{glb:'assets/mob3d/r2789-cult03-id-residue-slime.glb',name:'ID 잔류 점액체',size:/11-id-residue-slime/,eye:12,turn:28,px:200,rim:true},// R2789 입체 · R2259 cult03
  chipKeeper:{glb:'assets/mob3d/r2789-cult04-summoning-seat-chip-keeper.glb',name:'소환좌 칩 수호체',size:/12-summoning-seat-chip-keeper/,eye:12,turn:28,px:170,line:0x3a2c2a,rim:true},// R2789 입체 · R2260 cult04

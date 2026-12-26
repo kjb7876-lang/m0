@@ -1,6 +1,6 @@
 // R2029 태엽 수집자(ep1b09) 새 3D CPU 검사. 공용 검사는 ../mob3d/lib.cjs.
 //  이 몹만의 모습: 두건 속 놋쇠 열쇠구멍 가면, 오른쪽 어깨 위의 쥐덫과 구부러진 철사, 정강이까지 늘어진 오른팔 집게, 왼팔에 안은 태엽 열쇠 다발. 집게를 벌려 앞으로 내지르기.
-require('../mob3d/lib.cjs')({round:'R2029',kind:'clockworkScavenger',name:'태엽 수집자',zone:'ep1b09',glb:'assets/mob3d/r2787-ep1b09-clockwork-scavenger.glb',art:'assets/r1452/08-clockwork-scavenger/',old:['r1322:clockwork','r1322:clockworkLeader'],oldGlb:'assets/r1322/mob-clockwork-collector-3d.glb',others:['강철 턱의 사이보그 개','걸어다니는 소형 로봇','설원 잠복 보행기'],eye:[8,18],turn:25,H:[1.55,1.80],reach:[.95,1.30],hitY:[.75,1.25]},
+require('../mob3d/lib.cjs')({round:'R2029',kind:'clockworkScavenger',name:'태엽 수집자',zone:'ep1b09',glb:'assets/mob3d/r2791-ep1b09-clockwork-scavenger.glb',art:'assets/r1452/08-clockwork-scavenger/',old:['r1322:clockwork','r1322:clockworkLeader'],oldGlb:'assets/r1322/mob-clockwork-collector-3d.glb',others:['강철 턱의 사이보그 개','걸어다니는 소형 로봇','설원 잠복 보행기'],eye:[8,18],turn:44,H:[1.55,1.80],reach:[.95,1.30],hitY:[.75,1.25]},
  ({M,dur,rest,range,mm,span,ok})=>{
   const trap=rest.filter(p=>p[1]>1.28&&p[0]<-.30);ok(trap.length>60&&mm(trap,0)[0]<-.45,'오른쪽 어깨 위의 쥐덫 '+mm(trap,0).map(v=>v.toFixed(2)));ok(!rest.some(p=>p[1]>1.40&&p[0]>.40),'왼쪽 어깨 위는 비어 있음');
   const claw=rest.filter(p=>p[0]<-.38&&p[1]<.62&&p[1]>.15);ok(claw.length>20&&mm(claw,1)[0]<.40,'집게가 정강이까지 늘어짐 '+mm(claw,1)[0].toFixed(2));
