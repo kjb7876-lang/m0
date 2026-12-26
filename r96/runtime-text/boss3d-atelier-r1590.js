@@ -919,7 +919,7 @@ function hits(L,e,dead,dt){const fl=Number(e?.flash)||0;if(!dead&&fl>L.flash+1e-
  L.flash=fl;L.hp=e?.hp;L.cool=Math.max(0,(L.cool||0)-dt);L.fl=Math.max(0,(L.fl||0)-dt*2.6);L.mat.userData.u9.uFlash9.value=L.fl*.5;}
 let frameT=null;
 function consume(r,cmds){stats.frames++;if(!on()||!Array.isArray(cmds)||!open()){hideAll();return;}T=r.T;host=r;floorTop=paintedTo(cmds);stands(cmds);const t=Number.isFinite(frameT)?frameT:(typeof time==='number'?time:0);
- const by=new Map();for(const c of cmds){if(c?.kind!=='image'||c.owner?.kind!=='enemy'||c.owner.r350)continue;let id=String(c.owner.id||'');if(id.startsWith('r248:mob:'))id=id.slice(9);else if(id.startsWith('enemy:'))id=id.slice(6);else continue;let b=by.get(id);if(!b)by.set(id,b=[]);b.push(c);}
+ const by=new Map();for(const c of cmds){if(c?.kind!=='image'||c.owner?.kind!=='enemy'||c.owner.r350)continue;let id=String(c.owner.id||'');if(id.startsWith('r248:mob:'))id=id.slice(9);else if(id.startsWith('enemy:'))id=id.slice(6);else if(id.startsWith('r161:puppet:'))id=id.slice(12);/* 사몽 방의 꼭두각시 길(R161) */else continue;let b=by.get(id);if(!b)by.set(id,b=[]);b.push(c);}
  const seen=new Set(),drop=new Set(),who9=new Map();try{for(const e of room.enemies)if(e&&!who9.has(String(e.id)))who9.set(String(e.id),e);}catch(_){}
  for(const [eid,rows0] of by){const e=who9.get(eid),kid=kindOf(e);if(!kid)continue;
   const two=echo(e);if(two){if(flat[kid]!==undefined||said()<=0&&weak())continue;}/* 본체가 2D 인 싸움에서는 분신도 2D */else{if(flat[kid]!==undefined&&flat[kid]!==eid)delete flat[kid];if(said()<=0&&(weak()||flat[kid]===eid)){flat[kid]=eid;continue;}/* 느린 기기: 이번 싸움은 2D 로 */}

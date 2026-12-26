@@ -34,6 +34,10 @@ const run=async(S,e,k,f)=>{for(let i=0;i<k;i++){S.draw(dt,e);f?.(i);await tick()
   await run(S,e,120);const t3=S.W.time;e.r1462Cast={t0:t3,t1:t3+1};await run(S,e,3);ok(p()==='cast','터지는 때가 안 적힌 기록도 시전',p());}else ok(false,'한시우 무대');}
  // 영웅 쪽을 본다
  {const [S,e,up]=await open('spiritHanSiwoo');if(up){for(const [x,y] of [[6,0],[0,6],[-6,0]]){S.W.player.x=x;S.W.player.y=y;await run(S,e,30);const t=S.W.time;e.r1462Cast={t0:t,t1:t+1,rel:.5,angle:Math.atan2(y,x)};await run(S,e,28);const w=Math.atan2(x,y),d=Math.abs(Math.atan2(Math.sin(S.live().yaw-w),Math.cos(S.live().yaw-w)));ok(d<.35,'기술을 쓸 때 영웅 쪽을 봄 '+[x,y],+d.toFixed(2));e.r1462Cast=null;await run(S,e,100);}}}
+ // 사몽 방에서는 몸을 꼭두각시 길(R161)로 그리는 사념체가 있다(백태강·백재인·도겸·아린·태경). 이름표가 달라도 새 3D 로 나오고 2D 몸은 남지 않는다
+ for(const [kid,[nm]] of Object.entries(WHO))for(const own of ['r161:puppet:','r248:mob:']){const [S,e]=await open(kid,{max:0});let up=false;for(let i=0;i<80&&!up;i++){S.draw(dt,e,{own});await tick();up=S.live()?.quad?.visible===true;}
+  const left=S.draw(dt,e,{own});ok(up&&!left.includes('body:'+e.id)&&!left.includes('r448:over:body:'+e.id)&&left.includes('body:other'),nm+': '+own+' 길로 그려도 새 3D',left.length);}
+ {const [S,e]=await open('spiritArin',{max:0});for(let i=0;i<30;i++){S.draw(dt,e,{own:'모르는길:'});await tick();}const left=S.draw(dt,e,{own:'모르는길:'});ok(left.includes('body:'+e.id)&&!S.api.inspect().lastError,'모르는 이름표의 그림은 건드리지 않음',left.length);}
  // 엔진 쪽: 기록에 터지는 때를 함께 적는다
  ok(/r1462Cast=\{t0:now,t1:now\+k\.cast,rel:k\.release/.test(SRC('thoughtform-r1462.js')),'기술 기록에 터지는 때가 적힘');
  console.log(fail?`FAIL ${fail}/${n}`:`ALL PASS ${n}`);process.exit(fail?1:0);})().catch(e=>{console.error(e);process.exit(1);});
