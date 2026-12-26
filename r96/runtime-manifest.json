@@ -35874,8 +35874,8 @@
     },
     {
       "path": "assets/r1600/hunter-3d.glb",
-      "bytes": 1261868,
-      "sha256": "9828db27f2ced94da9618afc9390fed38f1221dcb0e0a13b4a40e775ddb5a8c9"
+      "bytes": 1263044,
+      "sha256": "9b6b19496daaa1c8c0ce426c7b7bb9109bd87b6cc285f8beea6c1d04687d64a9"
     },
     {
       "path": "assets/r1600/hunter-motion.bin",
@@ -35924,8 +35924,8 @@
     },
     {
       "path": "assets/r1600/seoha-3d.glb",
-      "bytes": 1271320,
-      "sha256": "8f744ccaaa7c8ed2b26b8e926e63e3ba8f2e1696f41d104a07d763e9af116802"
+      "bytes": 1291644,
+      "sha256": "d188e3c152c73a5cba2377de486ef8d3c55b8b948e2635c5973269387b42260d"
     },
     {
       "path": "assets/r1600/seoha-motion.bin",
@@ -35934,8 +35934,8 @@
     },
     {
       "path": "assets/r1600/slayer-3d.glb",
-      "bytes": 1532464,
-      "sha256": "05958644bcf1dca12599b6acce131f515449c88d5423121416a2446b8e2cf3c6"
+      "bytes": 1440968,
+      "sha256": "73ddd38367b534e4232da33e2999d11fc95e5659ede7c3ef0d4010781a0d2ab1"
     },
     {
       "path": "assets/r1600/slayer-motion.bin",
@@ -98484,8 +98484,8 @@
     },
     {
       "path": "hero-look-r1600.js",
-      "bytes": 86932,
-      "sha256": "dbb78f27bb6ede04450c920027453c2bf304676837e3d06bf5e93100429c4cd0"
+      "bytes": 87014,
+      "sha256": "c82ebedc480d83a41e86fba336de962a532390858ada11826c634ac297574053"
     },
     {
       "path": "hero-motion-r1600.js",
@@ -98524,8 +98524,8 @@
     },
     {
       "path": "hero-rig-r1600.js",
-      "bytes": 153946,
-      "sha256": "bc90a443c0fd60a1943afd8cb90f9787c43598ba2bcbc641abd7872a92a946d5"
+      "bytes": 155432,
+      "sha256": "86d407b3eeb37f35140ccd95ee5237766c358dfb7efc689aa7f836dfc5bfbbbe"
     },
     {
       "path": "hero-row-r1106.js",
@@ -101279,7 +101279,7 @@
     }
   ],
   "fileCount": 20255,
-  "totalBytes": 2843271992,
+  "totalBytes": 2843203564,
   "webHTMLSha256": "f832dcd6b8facbd8d8e34ccb3889d35a4d5c0097ca8fbc10584052361a10dd86",
   "largest": [
     {

@@ -344,6 +344,7 @@ void main(){vec4 a=cell(tI,vI,uI),b=cell(tF,vF,uF),c=b+a*(1.-b.a);if(c.a<.004)di
    const lv=+host.__STORYWORLD_HIT_TRANSLUCENT_R1271__?.level?.(),k=lv>=.05&&lv<=1?min(1,lv/.666):1,ix=rig.ix;
    for(const b of list){if(!b.mesh.visible)continue;const age=now-b.t0;if(!on||age>=b.show){b.mesh.visible=false;continue;}const U=b.mesh.material.uniforms;frame(U.uI.value,age,b.show,cfg.sheets[0].a);frame(U.uF.value,b.cut?age:9,b.show*.6,cfg.sheets[1].a);U.uCap.value=cfg.cap*k;U.uBody.value=cfg.body*k;rig.at(ix.Head,null,o1);rig.at(ix.Pelvis,null,o0);U.uP0.value.set(o0[0],(rig.root.y||0)+.25,o0[2]);U.uP1.value.set(o1[0],o1[1]+.10,o1[2]);b.mesh.layers.mask=parent.layers.mask;}}};}
 // ── 바닥 그림자 ── 그림자 한 토막 = 바닥에 누운 알약꼴 [ax,az,bx,bz,굵기,번짐,진하기,0]. 앞의 둘은 두 장화, 나머지는 몸·팔다리·대검
+const FACE_UP=17;/* 몸이 카메라를 볼 때 얼굴이 들려 있을 높이(도, R2915): 35도 위에서 내려다보면 반듯한 머리는 정수리만 보인다 */
 const ORDER=Object.freeze({ring:-13,shade:-12,body:-9}),CAPS=16,SHADE=Object.freeze({max:.60,cast:.34,foot:.60,gone:.30,lie:.63/* 누운 몸은 바닥에 맞닿아 있다: 장화 밑처럼 진하고, 토막 굵기만큼 둘레로 번진다 */});
 // 본편 빛은 왼쪽 위 앞에서 온다: 키 1에 화면 오른쪽 .50, 뒤쪽 .10 으로 눕는 그림자(세계 축. 카메라가 45도 돌아 있다). 뒤로 많이 눕히면 몸에 가려 안 보인다
 const LIGHT=Object.freeze([(.50-.10)*Math.SQRT1_2,-(.50+.10)*Math.SQRT1_2]);
@@ -409,7 +410,7 @@ function mount(T,model,motionBuf,id,opt={}){const cfg=HEROES[id],RIG=host.__STOR
   // 뼈 값 옮기기. 뿌리(root)는 묶음 안에서 그대로 두고 회전·자리는 묶음(group)이 맡는다
   apply(){const {LQ,LT}=rig;for(let i=0;i<bones.length;i++){const b=bones[i],k=i*4,j=i*3;b.quaternion.set(LQ[k],LQ[k+1],LQ[k+2],LQ[k+3]);b.position.set(LT[j],LT[j+1],LT[j+2]);}if(rig.bow)bones[rig.ix.Arrow].scale.setScalar(rig.bow.arrow?1:1e-4);/* 메긴 화살은 시위를 쥔 동안만 보인다(날아가는 화살은 게임이 그린다) */},
   // 한 장면: I 는 계산기 입력(세계 자리는 모델 크기 1 기준)
-  update(dt,I){if(rig.bow||rig.show)I.view=self.view;/* 활은 보는 쪽에 맞춰 기울인다 */rig.step(dt,I);self.apply();now+=dt;const s=rig.state,act=s.kind==='attack'||(s.kind==='skill'&&s.clip!=='Dash');
+  update(dt,I){I.view=self.view;I.face=FACE_UP;/* 활은 보는 쪽에 맞춰 기울고, 얼굴은 보는 쪽으로 들린다 */rig.step(dt,I);self.apply();now+=dt;const s=rig.state,act=s.kind==='attack'||(s.kind==='skill'&&s.clip!=='Dash');
    if(!armed){/* 맨손: 이어 쏘기는 닿는 순간 앞뒤로, 기술은 손이 빠른 동안 밝아진다 */let g=0;if(s.kind==='attack'){const u=s.t-s.lead;g=u<0?clamp(1+u/.10,0,1):exp(-u/.10);if(gun){const e=u-(motion.echo?.[s.stroke]??9);if(e>0)g=max(g,exp(-e/.10));}}
     else if(gun){/* 총: 기술마다 정해진 쏘는 때에. 길게 쏘는 것([부터, 까지])은 모이다가 그동안 내내 */if(act)for(const h of motion.shots?.[s.clip]||[]){const a=h[0]??h,b=h[1]??h,t=s.t;g=max(g,t<a?clamp(1-(a-t)/(b>a?.16:.05),0,1)*(b>a?.8:.5):t<=b?1:exp((b-t)/.07));}}
     else if(act&&dt>0){for(const a of rig.arms){rig.at(a.h,null,b0);const q=a.was||(a.was=[...b0]);g=max(g,clamp((hypot(b0[0]-q[0]-I.x+(a.ox??I.x),b0[1]-q[1],b0[2]-q[2]-I.z+(a.oz??I.z))/dt-2)/7,0,1));a.was=[...b0];a.ox=I.x;a.oz=I.z;}}
