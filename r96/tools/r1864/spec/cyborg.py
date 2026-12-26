@@ -98,7 +98,7 @@ from drift import N as K_
 S_,C_=math.sin,math.cos;PI2=2*math.pi
 RA={v:{n:math.degrees(math.atan2(-(b[1]-a[1]),b[0]-a[0])) for n,(a,b) in J[v]['xb'].items()} for v in 'SFB'}
 for v in RA:
-    for n in ('h1','g3'):RA[v][n]%=360   # 왼쪽 낫은 왼쪽 아래를 200~280도로 센다
+    for n in ("h1","g3")+(("g4",) if v=="S" else ()):RA[v][n]%=360   # 왼쪽 낫은 왼쪽 아래를 200~280도로, 옆모습의 뒤 아래 낫(g4)도 270도 안팎으로 센다(-85 로 세면 첫 동작에서 한 바퀴 헛돈다)
 def sc(v,**d):
     """낫다리 마디가 가리킬 방향(도, 앞 0 위 90, 몸에 견준 각도) → 뼈의 덧값"""
     r=RA[v];o={}

@@ -1572,6 +1572,7 @@ jobs:
           node r96/qa/r2578/r2578-land-on-hit-cpu-check.cjs
           node r96/qa/r2579/r2579-hwando-on-beat-cpu-check.cjs
           echo 60 30 20 rest | tr ' ' '\n' | xargs -P 4 -I{} node r96/qa/r2580/r2580-gun-hips-cpu-check.cjs {}
+          node r96/qa/r2900/r2900-run-front-cpu-check.cjs
           echo slayer ego lauren neon persona seoha michaela hunter gunner rest | tr ' ' '\n' | xargs -P 4 -I{} node r96/qa/r2581/r2581-foot-ink-cpu-check.cjs {}
           node r96/qa/r2579/r2579-hwando-body-cpu-check.cjs
           node r96/qa/r2575/r2575-stop-now-cpu-check.cjs
@@ -1654,6 +1655,8 @@ jobs:
           node r96/qa/r1849/see-through-cpu-check.cjs
           node r96/qa/r2604/one-order-cpu-check.cjs
           node r96/qa/r2654/strike-precision-cpu-check.cjs
+          node r96/qa/r2655/beat-cpu-check.cjs
+          node r96/qa/r2655/act-rhythm-cpu-check.cjs
           # R1921 bosses of parts 6-8: same-named ordinary mobs keep their own look, model files match the tables
           node r96/qa/r1921/r1921-cpu-check.cjs
           node r96/qa/r1921/strike-floor.cjs
@@ -2651,6 +2654,12 @@ jobs:
         run: |
           node r96/qa/r1700/r1714-decode-ahead-cpu-check.cjs
           node r96/qa/r2096/r2096-cpu-check.cjs
+          node r96/qa/r2055/r2055-cpu-check.cjs
+          node r96/qa/r2056/r2056-cpu-check.cjs
+          node r96/qa/r2057/r2057-cpu-check.cjs
+          node r96/qa/r2058/r2058-cpu-check.cjs
+          node r96/qa/r2780/r2780-cpu-check.cjs
+          node r96/qa/r2781/r2781-cpu-check.cjs
           node r96/qa/r2400/r2413-cpu-check.cjs
       - name: Verify R1715 effect overlap trimming gives the same picture with less work
         run: node r96/qa/r1700/r1715-overlap-pass-cpu-check.cjs
