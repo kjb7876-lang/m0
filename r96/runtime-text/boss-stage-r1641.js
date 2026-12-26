@@ -62,8 +62,8 @@ function crest(P,im){if(P.rect||!(P.n>0))return NaN;return G(()=>{const N=32,n=M
  for(let j=0;j<N;j++)for(let q=0;q<n;q++){let on=0;for(let i=0;i<N;i++)if(d[(j*n*N+q*N+i)*4+3]>70)on++;if(on>=2)return j/N*P.cell;}return NaN;},NaN);}
 /* 카드 안의 자리: 선 몸은 가슴 위로 크게, 낮고 넓은 몸(전선 똬리)은 통째로. 장식이 카드 위로 넘치면 넘친 만큼 줄이고(최대 28%) 내린다 */
 function place(P,w,h){const wide=P.span>P.vis*1.5;let s=Math.min(h*1.22/P.vis,wide?w*.95/P.span:Infinity);if(P.span>0)s*=clamp(w*.42/(P.span*s),1,1.5);/* 마른 사람은 상체가 카드를 채우게 */let y=wide?h*.44-(P.foot-P.vis/2)*s:h*.07-(P.foot-P.vis)*s;const o=h*.02-(y+P.top*s);if(o>0){s*=Math.max(.72,1-o/h*.8);y=h*.04-P.top*s;}return {s,cx:wide?P.mid:P.cx,y};}
-/* R2460: 첫 보스 무대가 맡은 싸움은 등장 카드와 전환 그림을 그쪽이 그린다 */
-const staged=e=>G(()=>window.__STORYWORLD_FIRST_BOSS_R2460__.owns(e),false)===true;
+/* R2460·R2951: 첫 보스 무대와 제1부 보스 장면이 맡은 싸움은 등장 카드와 전환 그림을 그쪽이 그린다 */
+const staged=e=>G(()=>window.__STORYWORLD_FIRST_BOSS_R2460__.owns(e),false)===true||G(()=>window.__STORYWORLD_BOSS_SCENES_R2951__.owns(e),false)===true;
 function cutIn(e,row){if(staged(e))return;const still=lite(),q=project(e.x,e.y),left=q.x>G(()=>W,960)*.5,name=String(e.name||'').replace(/\s*\([^)]*\)\s*$/,''),i=name.lastIndexOf(' · ');
  cut={e,room,id:e.nativeId,name,still,left,age:0,dur:still?RULE.still:RULE.cut,pose:pose(e),fx:signature(e),tone:row.tone,drawn:-1};stats.cutins++;
  if(!card||!card.isConnected){card=layerEl('r1641Cut','div');const band=document.createElement('i');card.cv=document.createElement('canvas');band.appendChild(card.cv);card.nm=document.createElement('b');card.appendChild(band);card.appendChild(card.nm);}
