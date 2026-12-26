@@ -98424,8 +98424,8 @@
     },
     {
       "path": "michaela-wand-ink-r2577.js",
-      "bytes": 8477,
-      "sha256": "3f3b78b05c00f36bf308ae89c049bc6e799b6043a4aefb369f489aa07107faab"
+      "bytes": 9779,
+      "sha256": "370e9f023899323125c8ec2cd39cc0968ce3b4585791939411cf50ef6a95dd93"
     },
     {
       "path": "midboss-puppet-r981.js",
@@ -100584,7 +100584,7 @@
     }
   ],
   "fileCount": 20116,
-  "totalBytes": 2830293635,
+  "totalBytes": 2830294937,
   "webHTMLSha256": "c0fbbe22a4033dd0773f925f3f70d34bfce84e09867f3c3dc370af35533f44f9",
   "largest": [
     {
