@@ -246,7 +246,7 @@ let skyKind=null;
 function layer(){try{if(typeof document==='undefined'||!document?.createElement)return null;const host=document.getElementById?.('stage')||document.body;if(!host)return null;
  if(!dimEl){dimEl=document.createElement('div');dimEl.className='r1468-sky';Object.assign(dimEl.style,{position:'absolute',left:'0',top:'0',right:'0',bottom:'0',pointerEvents:'none',zIndex:'4',opacity:'0',transition:'none',
   background:skyBg(null)});host.appendChild(dimEl);}
- if(!banEl){banEl=document.createElement('div');banEl.className='r1468-banner';Object.assign(banEl.style,{position:'absolute',left:'0',right:'0',top:'16%',textAlign:'center',pointerEvents:'none',zIndex:'6',opacity:'0',
+ if(!banEl){banEl=document.createElement('div');banEl.className='r1468-banner';banEl.id='r1468Banner';Object.assign(banEl.style,{position:'absolute',left:'0',right:'0',top:'16%',textAlign:'center',pointerEvents:'none',zIndex:'6',opacity:'0',
   font:'700 34px "Nanum Myeongjo","Noto Serif KR",serif',letterSpacing:'.32em',color:'rgb(214,198,172)',textShadow:'0 0 18px rgba(209,40,53,.85), 0 2px 0 rgba(11,13,14,.9)'});host.appendChild(banEl);}
  return host;}catch(err){fail(err);return null;}}
 function banner(k,e){if(!layer()||!banEl)return;if(dimEl&&skyKind!==k){skyKind=k;dimEl.style.background=skyBg(k);}banEl.textContent=label(k);banEl.style.opacity='1';banUntil=T()+1.8;stats.banners=(stats.banners||0)+1;}
@@ -272,6 +272,7 @@ function tickAll(dt){try{paintOmen();}catch(err){fail(err);}try{pumpBake(T());}c
   if(t>=e.r330Next&&!(e.attack&&e.attack.committed)){if(window.__STORYWORLD_BOSS_SKILL_MIX_R1465__?.commonOk?.('disaster',e,t)===false){e.r330Next=t+3;continue;}/* R1465: 고유 스킬 위주 — 공용 재해는 비율·간격을 채운 뒤에만 */e.r330Next=t+(isBoss(e)?13:18)+rnd()*2;cast(e);try{window.__STORYWORLD_BOSS_SKILL_MIX_R1465__?.note?.('common',e,'disaster',t);}catch(_){}}}
  // 회오리: 영웅을 쫓아가며 빨아들인다 / 홍수: 밀어낸다 / 화산: 시전한 보스가 쓰러지면 그 자리에서 식어 가라앉는다
  for(const f of fx){if(f.k==='volcano'&&f.cut==null&&f.src&&!(f.src.e&&f.src.e.hp>0)&&t>=f.t0&&t-f.t0<f.warn+f.act){f.cut=t-f.t0;f.life=Math.min(f.life,f.cut+1.3);}
+  /* R2464: 독안개도 시전자가 쓰러지면 .8초 안에 걷힌다(처치 장면을 덮지 않게). 판정도 함께 끝난다 */if(f.k==='fog'&&f.cut==null&&f.src&&!(f.src.e&&f.src.e.hp>0)){f.cut=t-f.t0;f.life=Math.min(f.life,f.cut+.8);if(f.h)f.h.life=Math.min(f.h.life,f.h.age||0);for(const z of zones)if(z.f===f)z.end=Math.min(z.end,t);}
   if(f.k==='tornado'&&t>=f.t0&&t-f.t0<f.life){const e=f.owner,tg=aimFor(f),dx=tg.x-f.x,dy=tg.y-f.y,L=Math.hypot(dx,dy)||1,sp=1.9*dt;
    let nx=f.x+dx/L*Math.min(sp,L),ny=f.y+dy/L*Math.min(sp,L);try{if(typeof blocked==='function'&&blocked(nx,ny,.3,room)){nx=f.x;ny=f.y;}}catch(_){}f.x=nx;f.y=ny;if(f.h){f.h.x=nx;f.h.y=ny;/* R62 협동 판정이 캐시한 발자국(footprint154)도 새 자리로 — Codex 리뷰 */delete f.h.footprint154;}
    if(typeof moveActor==='function')for(const a of heroes()){if(!(a&&a.hp>0)||a.invincible>0)continue;const ax=a.x-f.x,ay=a.y-f.y,la=Math.hypot(ax,ay);if(la<2.4&&la>.25)try{moveActor(a,-ax/la*dt*1.1,-ay/la*dt*1.1);}catch(_){}}}}

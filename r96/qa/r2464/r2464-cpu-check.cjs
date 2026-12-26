@@ -63,4 +63,20 @@ for(const[o,m]of[[{b3:false},'3D 보스가 없어도'],[{old:true},'미는 길�
  ok(Math.abs(w.boss.hp-305)<1e-6,'그동안에도 문턱은 지킨다('+w.boss.hp+')');ok(at>=1.8&&at<=2.6,'무릎 꿇은 뒤 1.8초는 온전히 보이고 그다음 큰 기술('+at.toFixed(2)+'초)');}
 {const w=world({zone:'dist01'});cut(w);w.call('hurt',40,w.boss);ok(peak(w)[0]<1e-6&&w.shoves.length===0,'다른 방은 그대로');}
 {const w=world();w.F.set(false);const t=w.c.time;cut(w);w.call('hurt',40,w.boss);ok(peak(w)[0]<1e-6&&w.shoves.length===0&&near(w.c.time-t,.3,1e-6),'무대를 끄면 모두 쉰다');}
+/* 쓰러진 보스의 독안개: 처치 장면을 덮지 않게 .8초 안에 걷히고 더는 아프지 않다. 살아 있으면 예전 그대로 */
+{const fs=require('fs'),path=require('path'),root=path.resolve(__dirname,'../..');
+ const t0=fs.readFileSync(path.join(root,'qa/r1468/r1468-cpu-check.cjs'),'utf8'),from=t0.indexOf('function boot('),to=t0.indexOf('// ① 종류'),src=fs.readFileSync(path.join(root,'client-source/disaster-r330.js'),'utf8');
+ const {boot,BOSS}=new Function('src',t0.slice(from,to)+';return {boot,BOSS};')(src);
+ const play=(dieAt)=>{const b=boot(),e=BOSS('b','시험 보스');b.room.enemies.push(e);b.g.setT(10);b.g.tick();b.D.cast(e,'poison');let last=0,hurt=0,hz=null;for(let t=10;t<=22;t+=.05){b.player.x=5;b.player.y=5;b.g.setT(t);const was=(b.env.__hurts||[]).length;if(dieAt&&t>=dieAt)e.hp=0;b.g.tick();for(const h of b.hazards)if(h.r330)h.age=(h.age||0)+.05;hz=hz||b.hazards.find(h=>/poison/.test(h.type||''));b.draws.length=0;b.g.drawFx();if(b.draws.some(d=>d.sc==='fog'))last=t-10;if((b.env.__hurts||[]).length>was)hurt=t-10;}return {last,hurt,hz,err:b.D.inspect().stats.errors};};
+ const alive=play(0),dead=play(13),edge=play(10.4);
+ ok(alive.last>6&&alive.hz&&alive.hz.life>=6.4,'살아 있는 보스의 독안개는 예전처럼 6.5초('+alive.last.toFixed(2)+')');
+ ok(dead.last>=3.1&&dead.last<=3.9,'보스가 쓰러지면 독안개가 .8초 안에 걷힌다('+dead.last.toFixed(2)+')');
+ ok(dead.hz&&dead.hz.life<=3.1,'걷히는 안개는 더 아프지 않다('+(dead.hz&&dead.hz.life.toFixed(2))+')');
+ ok(edge.last<=1.3,'예고 중에 쓰러져도 남지 않는다('+edge.last.toFixed(2)+')');ok(alive.err+dead.err+edge.err===0,'재해 오류 없음');
+ /* 재해 이름(화면 16% 높이의 큰 글자)이 떠 있는 동안 기술 이름은 그 아래로 */
+ const G0=fs.readFileSync(path.join(root,'client-source/boss-gimmick-r1640.js'),'utf8'),a=G0.indexOf("const PANELS="),z=G0.indexOf('function place(row,e)');
+ const under=(op)=>{let now=5000;const el=(l,t,r,b,st)=>({style:st||{},getBoundingClientRect:()=>({left:l,top:t,right:r,bottom:b,width:r-l,height:b-t})}),els={stage:el(0,0,1280,720),r1468Banner:op===null?null:el(0,115,1280,160,{opacity:op})};
+  const f=new Function('document','performance','W','H','TILE','zoom','project','MUST','G','clamp',G0.slice(a,z)+';return under;')({getElementById:i=>els[i]||null},{now:()=>now},1280,720,32,1,()=>({x:0,y:0}),()=>({sign:()=>null}),(fn,d)=>{try{return fn();}catch(_){return d;}},(v,a,b)=>Math.min(b,Math.max(a,v)));return y=>f(640,y,200,1);};
+ ok(under('1')(140)>=160+13,'재해 이름과 겹치면 기술 이름을 그 아래로('+under('1')(140)+')');ok(under('0.4')(150)>=173,'옅어지는 동안에도 비킨다');ok(under('0')(140)===140&&under(null)(140)===140,'재해 이름이 없으면 제자리');ok(under('1')(400)===400,'멀리 있는 글자는 그대로');
+ ok(/banEl\.id='r1468Banner'/.test(src),'재해 이름 요소에 이름표');}
 console.log(`R2464 ${n-bad}/${n}`);process.exit(bad?1:0);
