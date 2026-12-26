@@ -22,19 +22,24 @@ function shown3d(id){const sid=String(id);for(const k of Object.keys(window)){if
 function spot(fx){const x=+fx.x,y=+fx.y,f=fx.r2130Fly,go=window.__STORYWORLD_ACTION_R2130__?.pure?.flightAt,t=typeof time==='number'?time:NaN;
  if(!f||typeof go!=='function'||!(f.t>0)||!Number.isFinite(f.x)||!Number.isFinite(f.y)||!Number.isFinite(t))return{x,y};
  f.r1336At??=t;const g=go((t-f.r1336At)/f.t).go;return{x:f.x+(x-f.x)*g,y:f.y+(y-f.y)*g};}
+// 처음 그릴 때 한 번만 정한다: 죽는 동안 3D 몸이 잠깐 안 보여도 판정이 바뀌지 않는다
+function decide(fx){if(fx.r1336===undefined){fx.r1336=false;try{fx.r1336=shown3d(fx.sourceId);if(fx.r1336)stats.deaths++;else stats.skipped2d++;}catch(e){fail(e);}}return fx.r1336;}
+function own(c,fx,at,name){c.owner={...(c.owner||{}),kind:'enemy',id:'enemy:'+fx.sourceId,x:at.x,y:at.y,r350:undefined,alive:false,name:name||c.owner?.name,r1336Dying:true};stats.retagged++;}
+// R2780: R462 를 거치지 않고 제 죽음을 스스로 그리는 몹(R763 불면귀 마을 사람)이 부른다. start 뒤에 쌓인 그림 명령이 그 몹의 몸이다.
+function adopt(fx,start,name){try{const rec=typeof ctx==='object'&&ctx&&Array.isArray(ctx.commands)?ctx.commands:null;if(!on||!rec||!fx||fx.sourceId==null||!decide(fx))return false;const at=spot(fx);
+  for(let i=rec.length-1;i>=start;i--)if(rec[i]?.kind==='image')own(rec[i],fx,at,name);return true;}catch(e){fail(e);return false;}}
 function wrap(){if(typeof drawBurnDeath3!=='function')return false;if(drawBurnDeath3.__r1336)return true;if(!drawBurnDeath3.__r462)return false; // R462 가 먼저 감싼 뒤 바깥에 선다
  const base=drawBurnDeath3;const w=function(fx,...a){
   if(!on||!fx||fx.sourceId==null)return base.apply(this,[fx,...a]);
-  if(fx.r1336===undefined){fx.r1336=false;try{fx.r1336=shown3d(fx.sourceId);if(fx.r1336)stats.deaths++;else stats.skipped2d++;}catch(e){fail(e);}}
-  if(!fx.r1336)return base.apply(this,[fx,...a]);
+  if(!decide(fx))return base.apply(this,[fx,...a]);
   const rec=typeof ctx==='object'&&ctx&&Array.isArray(ctx.commands)?ctx.commands:null,start=rec?rec.length:0;
   const r=base.apply(this,[fx,...a]);
   try{const look=fx.r462?.look;if(rec&&look){const at=spot(fx),lk=key(look.path);let df=null;try{const D=window.__STORYWORLD_MOB_ATTACK_DOTS_R1065__?.deathFrame?.(look,+fx.age||0);df=D?key(D.path):null;}catch(_){}
     for(let i=rec.length-1;i>=start;i--){const c=rec[i];if(c?.kind!=='image')continue;const ck=key(c.sourcePath);
      // Dots 죽음 시트(R1065) 몹은 R462 가 look 경로 대신 시트 칸을 그린다 → 그 칸도 같은 주인으로 다시 달아 3D 가 받아 죽음 동작을 튼다(빼면 받을 명령이 없어 3D 가 바로 사라짐).
-     if(ck===lk||(df&&ck===df)){c.owner={...(c.owner||{}),kind:'enemy',id:'enemy:'+fx.sourceId,x:at.x,y:at.y,r350:undefined,alive:false,name:look.name||c.owner?.name,r1336Dying:true};stats.retagged++;if(ck!==lk)stats.dotsRetagged++;}}}}catch(e){fail(e);}
+     if(ck===lk||(df&&ck===df)){own(c,fx,at,look.name);if(ck!==lk)stats.dotsRetagged++;}}}}catch(e){fail(e);}
   return r;};
  w.__r462=true;w.__r1336=true;try{drawBurnDeath3=w;stats.wraps++;}catch(e){fail(e);return false;}return true;}
 let tries=0;(function arm(){if(wrap())return;if(++tries<160)setTimeout(arm,250);})();
-window.__STORYWORLD_MOB3D_DEATH_R1336__=Object.freeze({revision:REV,on:()=>on,set:v=>{on=!!v;try{localStorage.setItem(KEY,on?'on':'off');}catch(_){}return on;},inspect:()=>({revision:REV,on,wrapped:typeof drawBurnDeath3==='function'&&!!drawBurnDeath3.__r1336,stats:{...stats},lastError})});
+window.__STORYWORLD_MOB3D_DEATH_R1336__=Object.freeze({revision:REV,adopt,on:()=>on,set:v=>{on=!!v;try{localStorage.setItem(KEY,on?'on':'off');}catch(_){}return on;},inspect:()=>({revision:REV,on,wrapped:typeof drawBurnDeath3==='function'&&!!drawBurnDeath3.__r1336,stats:{...stats},lastError})});
 })();

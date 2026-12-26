@@ -329,6 +329,10 @@ const NEW3D={
  instinctCrystal:{glb:'assets/r2197/c105-e3-instinct-extraction-crystal.glb',name:'본능 추출 결정',size:/17-instinct-extraction-crystal/,eye:12,turn:28,px:200,rim:true},// R2197 cult05
  synapseSlime:{glb:'assets/r2194/c102-e3-overheated-synapse-slime.glb',name:'과열 시냅스 점액체',size:/overheated-synapse-slime/,eye:12,turn:28,px:200,rim:true},// R2194 cult02
  cultureSlime:{glb:'assets/r2195/c105-e1-id-culture-slime.glb',name:'ID 배양 점액체',size:/id-culture-slime/,eye:12,turn:28,px:200,rim:true},// R2195 cult05
+ herbWifeNew:{glb:'assets/mob3d/r2055-last302-herb-wife.glb',name:'잠식된 약방 아낙',size:/villagers\/herbwife-/,eye:12,turn:40,px:268,rim:true,mirror:true},// R2055 last302
+ fisherNew:{glb:'assets/mob3d/r2056-last302-fisher.glb',name:'잠식된 어부',size:/villagers\/fisher-/,eye:12,turn:40,px:268,rim:true,mirror:true},// R2056 last302
+ sobokNew:{glb:'assets/mob3d/r2057-last302-white-maiden.glb',name:'잠식된 소복 처녀',size:/villagers\/sobok-/,eye:12,turn:40,px:268,rim:true,mirror:true},// R2057 last302
+ insomniaFog:{glb:'assets/mob3d/r2058-last303-insomnia-fog-remnant.glb',name:'불면귀의 안개 잔영',size:/10-insomnia-fog-remnant/,eye:12,turn:40,px:210,rim:true,mirror:true},// R2058 last303
 };// NEW3D 끝
 for(const [id,v] of Object.entries(NEW3D))TABLE[id]=[v.glb,/(?!)/,v.name,false];
 // R1450l(12-17): 보스 3D 품질 1·2단계 — 몸 구조별 동작 라이브러리(걸음 성격·고유 공격·예비동작·정점 멈춤·무기 1.3~1.5배) 5종.
