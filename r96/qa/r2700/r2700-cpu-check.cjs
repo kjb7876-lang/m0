@@ -57,6 +57,8 @@ ok('그 방에 나온 원거리 몹의 그림만 미리 받는다',!!S&&(()=>{co
 // 잇기
 ok('R1210 이 먼저 묻는다(겨눔·날기) 그리고 쏠 때 몹을 적어 둔다',/MOB_SHOT_R2700__/.test(r1210)&&/\.tele\(c,e,kind/.test(r1210)&&/\.live\(c,x,age,now\)/.test(r1210)&&/sig:/.test(r1210));
 ok('일반 몹이 겨눌 때 바닥에 코드 도형을 그리지 않는다(고유 그림이 있는 몹)',/tele\(c,e,kind,g,aim,k,sig\)\)\{/.test(r1210));
+/* 웅덩이 시트에서 그림이 차지하는 반너비 = 칸 반너비의 .73(칸 288px 중 210px, PIL 로 잰 값). 보이는 가장자리가 아픈 원의 가장자리와 맞아야 한다 */
+ok('웅덩이 그림의 가장자리가 아픈 범위와 맞는다(.95~1.1배)',!!S?.pools&&['기계화 문턱 관측거미','포낭 곡사체','학대기록 공허체'].every(n=>{const c=world(),x=item('radiation',{sig:sig(n),shown:true});c.S.live(c.ctx,x,1.4,11.4);const w=c.calls[0].args.at(-2),r=U.radiation.radius*Math.SQRT2*32,q=w/2*.73/r;return q>=.95&&q<=1.1;}));
 ok('R912 의 맞는 그림과 겹치지 않는다',/MOB_SHOT_R2700__\?\.owns\(b\)/.test(read('client-source/projectile-sheets-r912.js')));
 const idx=read('runtime-text/index.html');ok('index 에 한 번, R1210·R912 보다 뒤에',(idx.match(/<script src="\.\/mob-shots-r2700\.js"><\/script>/g)||[]).length===1&&idx.indexOf('mob-shots-r2700.js')>Math.max(idx.indexOf('dys-ranged-r1210.js'),idx.indexOf('projectile-size-r911.js')));
 ok('공개판 검사 목록과 CI 에 있다',/mob-shots-r2700\.js/.test(fs.readFileSync(ROOT+'/scripts/verify-r96-public.py','utf8'))&&/assets\/r2700\//.test(fs.readFileSync(ROOT+'/scripts/verify-r96-public.py','utf8'))&&/r2700-cpu-check\.cjs/.test(fs.readFileSync(ROOT+'/.github/workflows/pages.yml','utf8')));

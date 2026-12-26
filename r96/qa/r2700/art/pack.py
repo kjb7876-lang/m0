@@ -4,7 +4,7 @@ import numpy as np
 from post import finish
 from PIL import Image
 R='/tmp/fx27/raw/';O='/tmp/fx27/out/'
-D=dict(stamp=(1,1),thornrose=(.86,1.0),glob=(.9,.8),spore=(1.0,.85),candy=(.92,.85),vial=(.9,.8),clockhand=(1.05,1),mirror=(1.05,1),syringe=(1.05,1),paper=(1,1),scream=(.95,.9))
+D=dict(stamp=(1,1),thornrose=(.86,1.0),glob=(.9,.8),spore=(1.0,.85),candy=(.92,.85),vial=(.9,.8),clockhand=(1.05,1),mirror=(1.05,1),syringe=(1.05,1),paper=(1,1),scream=(.95,.9),e_snake=(1.22,.95))
 DUST=dict(wood='#3a2e22',rose='#2a1016',bone='#8a8272',glass='#5a727e',vial='#2a4a38',paper='#8a7f68',metal='#4a4038',ember='#2a1814',ink='#1c1822',acid='#3c4a1e',blood='#3a0e12',thread='#8a8474',ice='#4a3c66')
 hx=lambda h:np.array([int(h[i:i+2],16) for i in(1,3,5)],np.float32)/255
 def noise(seed,n):

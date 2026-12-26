@@ -33,7 +33,27 @@ def snakehead(at,pre,mat,sc=1.0,ph=0):
     d=(Vector(at)-Vector(pre)).normalized(); d=(d*.35+Vector((.75,-.45,.1))).normalized(); at=Vector(at); f=m_pale(); e=m_emit('#b8e06a',3,'#4a7a1c'); sd=d.cross(Vector((0,0,1))).normalized(); up=sd.cross(d)
     tube('u',spline([at-d*.05,at+d*.14*sc+up*.09*sc,at+d*.36*sc+up*.13*sc],12),[v*sc for v in (.10,.13,.145,.145,.135,.125,.11,.09,.07,.055,.04,.02)],mat,14); tube('d',spline([at-d*.05,at+d*.12*sc-up*.10*sc,at+d*.30*sc-up*.24*sc],10),[v*sc for v in (.09,.09,.085,.08,.07,.06,.05,.04,.03,.015)],mat,12)
     for q in (-1,1): sph(e,.028*sc,at+d*.17*sc+up*.16*sc+sd*.10*sc*q,n=10); thorn(at+d*.32*sc+up*.10*sc+sd*.05*sc*q,-up+d*.15,.17*sc,.022*sc,f)
-def e_snake(k): m=m_chitin('#070b0c','#1c3034','#6b8f8c',.3); crater(k); clods(k,7,6); stalks(k,m,4,1.45,.135,2,seg=18,lean=.55,lump=.02,tipf=lambda a,b,i:snakehead(a,b,m,1.75-.12*i))
+def e_snake(k):
+    # 큰 뱀 하나가 솟아 몸을 S 로 접었다가(0~3) 앞으로 물고(4~6) 되돌아 가라앉는다. 작은 뱀 둘이 곁에서 고개를 든다
+    m=m_chitin('#030404','#0d1716','#2a3830',.55); b=m_pale('#14120c','#453f2e','#857a5a'); crater(k,.42); clods(k,7,7); st=ramp(k,3,4.6)*(1-ramp(k,6,8.5))
+    def one(x,y,h,R,g,st,dx,seed):
+        if g<.06: return
+        w=.05*math.sin(k*.9+seed); C=[(x,y,-.25),(x-.30*dx,y,h*.26),(x+.26*dx+w,y+.04,h*.54),(x-.24*dx+w-.10*st,y,h*.82),(x+(.06+.30*st)*dx,y-.06,h*(1.05-.12*st)),(x+(.32+.36*st)*dx,y-.14,h*(1.0-.40*st))]
+        S=spline(C,60); n=max(6,int(60*g)); S=S[:n]; rr=[R*(1.12-.52*(j/59)**1.1)*min(1,.55+(n-1-j)*.09) for j in range(n)]
+        tube('b',S,rr,m,22,shape=lambda i,a:1+.045*math.cos(i*pi)+.02*math.sin(a*6+i))
+        if n>16: tube('v',[p+Vector((.035*dx,-.55*q,.0)) for p,q in zip(S,rr)][4:],[q*.62 for q in rr][4:],b,12,shape=lambda i,a:1+.10*math.cos(i*pi/2))
+        a,p=S[-1],S[-4]; snakehead2(a,p,m,R/.15*1.15,.35+.65*st if n>40 else .2,dx)
+    one(-.05,0,1.75,.165,rise(k),st,1,0); one(.30,.24,.80,.085,rise(k-.6)*.95,st*.3,1,2); one(-.40,.16,1.05,.09,rise(k-1)*.95,st*.3,-1,4)
+def snakehead2(at,pre,mat,sc,gape,dx):
+    f=m_pale(); e=m_emit('#c8d070',2.2,'#4a5a14'); r=m_flesh('#2a0608','#6e1a1c','#b85a50'); d=((Vector(at)-Vector(pre)).normalized()*.5+Vector((.8*dx,-.42,.02))).normalized(); sd=d.cross(Vector((0,0,1))).normalized(); up=sd.cross(d); at=Vector(at)
+    U=(d+up*(.10+.55*gape)).normalized(); D=(d-up*(.15+.80*gape)).normalized(); flat=lambda i,a:1+.30*math.cos(a)**2 if i>2 else 1
+    tube('u',spline([at-d*.10*sc,at+U*.16*sc,at+U*.34*sc,at+U*.56*sc-up*.05*sc],16),[v*sc for v in(.10,.115,.13,.14,.145,.14,.13,.12,.108,.096,.086,.076,.066,.055,.04,.015)],mat,16,shape=flat)
+    tube('d',spline([at-d*.08*sc,at+D*.16*sc,at+D*.44*sc],12),[v*sc for v in(.09,.095,.095,.09,.084,.076,.068,.06,.052,.043,.03,.012)],mat,14,shape=flat)
+    tube('r',[at-d*.02*sc,at+d*.10*sc,at+d*.22*sc],[.10*sc,.085*sc,.02*sc],r,12)
+    for q in(-1,1):
+        sph(e,.030*sc,at+U*.24*sc+up*.055*sc+sd*.105*sc*q,n=12)
+        thorn(at+U*.44*sc-up*.03*sc+sd*.06*sc*q,D*.6-U*.25-up*.4,.24*sc,.026*sc,f); thorn(at+D*.32*sc+sd*.05*sc*q,up+d*.3,.10*sc,.016*sc,f)
+    if gape>.5: tube('t',spline([at+d*.12*sc,at+d*.42*sc-up*.05*sc,at+d*.66*sc+up*.04*sc],10),[.022*sc]*7+[.016*sc,.01*sc,.004*sc],r,6)
 def e_gut(k):
     f=m_liquid('#1c0608','#6a2224','#c87a6c',.16); t=m_pale(); crater(k); clods(k,8,5)
     def mouth(a,b,i):

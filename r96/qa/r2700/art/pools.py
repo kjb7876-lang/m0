@@ -29,20 +29,20 @@ def web(f):
     def line(P,w,al,c=(196,190,176)):
         ds.line([(x+S*1.2,y+S*1.6) for x,y in P],fill=(16,14,12,int(al*.8)),width=int(w*S*1.5),joint='curve');d.line(P,fill=c+(int(al),),width=max(1,int(w*S)),joint='curve')
     for a,l in zip(A,L):
-        P=[pt(a+math.sin(t*5+a)*.03,l*g*t/9) for t in range(10)];line(P,1.5,225)
+        P=[pt(a+math.sin(t*5+a)*.03,l*g*t/9) for t in range(10)];line(P,2.1,240)
     for ring in range(1,9):
         q=ring/8.6;r=random.Random(100+ring)
         if q>g:break
         for i in range(n):
             a,b=A[i],A[(i+1)%n]+(math.tau if i==n-1 else 0)
             if r.random()<.13 or q>min(L[i],L[(i+1)%n]):continue
-            j=r.uniform(-.025,.025);P=[pt(a+(b-a)*t/6,(q+j)*(1-.17*math.sin(t/6*math.pi))) for t in range(7)];line(P,.8+.5*(ring<3),185,(178,173,162))
+            j=r.uniform(-.025,.025);P=[pt(a+(b-a)*t/6,(q+j)*(1-.17*math.sin(t/6*math.pi))) for t in range(7)];line(P,1.15+.5*(ring<3),215,(178,173,162))
     for k in range(11):# 실에 감긴 덩어리와 마른 벌레
         r=random.Random(300+k);a,q=r.random()*math.tau,r.uniform(.2,.85)
         if q>g:continue
         x,y=pt(a,q);u=r.uniform(3,7)*S;ds.ellipse((x-u,y-u*.3,x+u*1.1,y+u*.9),fill=(14,12,10,150));d.ellipse((x-u*.8,y-u*.75,x+u*.8,y+u*.45),fill=(120,112,98,240));
         for k in range(5):t=r.uniform(-.7,.7);d.line([(x-u*.75,y+u*t*.5-u*.15),(x+u*.75,y-u*t*.4-u*.15)],fill=(208,202,188,220),width=S//2)
-    o=Image.alpha_composite(sh.filter(ImageFilter.GaussianBlur(S*.7)),im).resize((W,H),Image.LANCZOS);b=blot(f,41,(.10,.095,.085),.38,.35);o=Image.alpha_composite(b,o)
+    o=Image.alpha_composite(sh.filter(ImageFilter.GaussianBlur(S*.7)),im).resize((W,H),Image.LANCZOS);b=blot(f,41,(.07,.065,.06),.62,.35);o=Image.alpha_composite(b,o)
     if fade(f)<1:o.putalpha(o.getchannel('A').point(lambda v:int(v*fade(f))))
     return o
 def field(name,f,seed,cnt,lo,hi,sink,tone=(1,1,1)):

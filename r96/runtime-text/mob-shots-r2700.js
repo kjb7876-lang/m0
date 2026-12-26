@@ -76,7 +76,7 @@ function prop(c,sig,x,y,size,ang,age,alpha,trail){const im=image(P(sig.p));if(!i
  c.save();try{c.globalAlpha=A;if(sig.f)c.filter=sig.f;c.translate(x,y);if(sig.m==='o'){c.rotate(ang);if(left)c.scale(1,-1);}else{if(left)c.scale(-1,1);c.rotate(clamp(Math.sin(ang)*.4,-.4,.4));}cell(c,im,8,1,f,S,S,-S/2,-S/2);}finally{c.restore();}
  count(sig.p);return true;}
 /* 땅에 남는 것: 6×2 칸(288×160), 가운데 (144,84), 가로 반지름 120. 몸 뒤에 깔고 판정 넓이에 맞춘다 */
-function pool(c,sig,x,age,u){const im=image(P(POOL[sig.p]));if(!im)return false;const k=u.radius/Math.SQRT2,q=project(x.tx,x.ty),r=Math.abs(project(x.tx+k,x.ty-k).x-q.x),w=r*2.4,ht=w*160/288,left=u.pool-age,f=age<.4?Math.min(4,Math.floor(age/.08)):left<.3?Math.min(11,9+Math.floor((.3-left)/.1)):5+Math.floor(age*7)%4;
+function pool(c,sig,x,age,u){const im=image(P(POOL[sig.p]));if(!im)return false;const k=u.radius/Math.SQRT2,q=project(x.tx,x.ty),r=Math.abs(project(x.tx+k,x.ty-k).x-q.x),w=r*2.74,ht=w*160/288,left=u.pool-age,f=age<.4?Math.min(4,Math.floor(age/.08)):left<.3?Math.min(11,9+Math.floor((.3-left)/.1)):5+Math.floor(age*7)%4;
  scoped(c,LOW,{x:x.tx,y:x.ty},()=>{c.save();try{c.globalAlpha=FLY;if(sig.f)c.filter=sig.f;cell(c,im,6,2,f,w,ht,q.x-w/2,q.y-ht*84/160);}finally{c.restore();}});count(POOL[sig.p]);return true;}
 function shade(c,x,y,w,alpha){const im=image(P('shadow'));if(!im)return;c.save();try{c.globalAlpha=alpha;c.drawImage(im,x-w/2,y-w/4,w,w/2);}finally{c.restore();}}
 const scr=(a,x,y)=>{const p=project(x,y),q=project(x+Math.cos(a),y+Math.sin(a)),v=Math.atan2(q.y-p.y,q.x-p.x);return fin(v)?v:0;};

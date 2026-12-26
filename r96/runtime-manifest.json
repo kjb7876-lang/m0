@@ -46304,8 +46304,8 @@
     },
     {
       "path": "assets/r2700/e_snake.webp",
-      "bytes": 57634,
-      "sha256": "062d27828b5bd23433f2769162a43a5b1582591eb1a573357e404e409ad63c02"
+      "bytes": 62192,
+      "sha256": "a154a186d77ce74bbf9422ce353f107cf99c9fecf8740183bd7c5becaa52cd4c"
     },
     {
       "path": "assets/r2700/e_thread.webp",
@@ -46479,8 +46479,8 @@
     },
     {
       "path": "assets/r2700/p_web.webp",
-      "bytes": 116360,
-      "sha256": "fdd9992518af45ff1013fb3b6e8b9b78314af8de64b8d6d4dd0683f4768389fb"
+      "bytes": 115832,
+      "sha256": "9ade346983ef33ff19f296bba168c40677793d11f98dceaa3d3bd0ab5b4817ef"
     },
     {
       "path": "assets/r2700/paper.webp",
@@ -99174,8 +99174,8 @@
     },
     {
       "path": "mob-shots-r2700.js",
-      "bytes": 28055,
-      "sha256": "741818211129a4b571eadaa8905926fef629a3993986c378168ac696b7a508b6"
+      "bytes": 28056,
+      "sha256": "c7d746ae5c4fef2dab03d083b1d9dc17565ef1b421ac181c6154b1f03454c94b"
     },
     {
       "path": "mob-squads-r373.js",
@@ -101004,7 +101004,7 @@
     }
   ],
   "fileCount": 20200,
-  "totalBytes": 2833933633,
+  "totalBytes": 2833937664,
   "webHTMLSha256": "c14e04f7d30b4ca0b9ea909576722a9d4f1e573c9f4ca479525e599e39c00f26",
   "largest": [
     {
