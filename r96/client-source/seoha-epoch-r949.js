@@ -4,7 +4,7 @@
  *  ③ 시간 붕괴(50%): 7초 동안 서하 뒤로 잔상이 남고, 둘레 곳곳에 시계와 톱니바퀴가 돌며, 0.48초마다(14번) 7.5칸 안 적 최대 3곳에 시계가 감겼다가 시간 폭발(1.3칸, 공격력 0.45배, 한 박자에 같은 적은 한 번).
  *  ① 평행세계 소집(30%): 다른 영웅 하나가(R2740, 예전에는 셋~일곱) 7초 동안 서하 곁에 나타난다. 영웅마다 조종 영웅과 같은 모양의 '몸'을 두고 그 몸을 엔진의 player 자리에 잠깐 끼운 채
  *     엔진 기본 공격·고유기(Q)·본편 W·E·R 과 영웅 그리기를 그대로 부른다(R720 배치 영웅과 같은 길, 몸에 r720Ally 표식 → 영웅별 그리기 상태가 몸마다 따로).
- *     레벨·패시브·스킬 단계는 서하 것을 함께 쓰고(서하 스탯 비례), 그 몸으로 계산한 공격력은 0.25배. 기본 공격 간격 1.3배, 스킬은 1.6초에 한 번. 적은 소환 영웅을 노리지 않는다.
+ *     레벨·패시브·스킬 단계는 서하 것을 함께 쓰고(서하 스탯 비례), 그 몸으로 계산한 공격력은 0.25배에 '예전에 함께 왔을 인원'의 몫을 곱한 값(R2865). 기본 공격 간격 1.3배, 스킬은 1.6초에 한 번. 적은 소환 영웅을 노리지 않는다.
  *  ② 수문장 아르벨리아(20%): 카이로 02 의 보스 '아르벨리아, 유예의 수문장'(kair-great-03)을 그 그림 그대로 아군 소환수로 7초 부른다. 보스전의 패턴 넷을 차례로 한 번씩 쓴다:
  *     단일 초침 예고(7.2칸 직선, 2.2배) → 되감긴 시간로(자기 둘레 2.45~6.15칸 고리, 0.9배 두 번) → 시간조형 염동역행(적 자리 2칸 원, 0.6배 네 번) → 유예의 열린 시간방(서하 둘레 2.4칸 밖 9칸까지 1.0배 + 0.7초 지연).
  *     그 지역에 진짜 아르벨리아가 살아 있으면(카이로 02 보스전) 부르지 않고 시간 붕괴로 바꾼다.
@@ -28,6 +28,9 @@ const WEIGHTS=[['collapse',.5],['heroes',.3],['arbelia',.2]];
 // ③ 시간 붕괴
 const COL_PULSES=14,COL_PULSE0=.15,COL_GAP=.48,COL_WIND=.35,COL_R=7.5,COL_SPOTS=3,COL_BOOM_R=1.3,COL_K=.45,COL_STUN=.25,COL_BOOM_T=.45,GH_GAP=.14,GH_LIFE=.45,GH_MAX=6,SPOT_GAP=.4,SPOT_LIFE=2.4,SPOT_MAX=7;
 // ① 평행세계 소집
+// R2865: 예전에는 레벨마다 늘어 일곱 명까지 저마다 0.25배로 싸웠다. 한 명으로 줄이면서 소집 피해가 72% 줄어, 그 한 명이 함께 왔을 인원의 몫을 진다.
+// 잰 값(8초): 일곱 명 합계 약 6,840. 한 명은 예전 세기로 영웅마다 1,070~1,800(뽑히는 비중으로 평균 약 1,460) → 일곱 명 몫은 4.7배(같은 적을 두고 겹쳐 일곱 배가 아니었다). 한 명 늘 때마다 +.62
+const CROWD_K=.62,crowdK=real=>{let n=1;try{const v=window.__STORYWORLD_PASSIVE_UNLOCK_R1025__?.summonCrowd?.(HERO,[HERO,real&&real.hero]);if(fin(v))n=Math.max(1,Math.min(7,v));}catch(_){}return 1+(n-1)*CROWD_K;};
 const HERO_N=1,HERO_K=.25,HERO_PACE=1.3,HERO_BEAT=1.6,HERO_OFF=1.5,HERO_LEASH=3.2,HERO_FOLLOW=7,HERO_SPEED=3.6;
 // ② 수문장 아르벨리아
 const ARB_ID='kair-great-03',ARB_NAME='아르벨리아',ARB_SIZE=2.05,ARB_OFF=1.6,ARB_FOLLOW=3.2,ARB_SPEED=3.4,ARB_AT=[.6,2.2,3.8,5.4],ARB_WIND=.45,ARB_AIM_R=9,
@@ -131,8 +134,8 @@ function heroSlots(a,n){const step=Math.min(2,2*Math.PI/n),L=Array.from({length:
  return L.map(v=>({ang:v+turn,r:Math.abs(signed(v+turn+Math.PI*3/4))<HERO_CLEAR?HERO_BACK:HERO_OFF}));}
 function startHeroes(base,d){if(typeof basicAttack!=='function'||typeof drawHero!=='function')return null;const real=P();if(!real||real.r720Ally)return null;/* 조종 중인 서하만 영웅을 부른다(배치된 서하 몸은 시간 붕괴로) */
  const LS=L1025(real);let pool,cap;if(LS){pool=LS;cap=LS.length;}else{if(!trio||!trio.length)trio=pickTrio();pool=[...trio.filter(k=>O1025(k)),...others().filter(k=>!trio.includes(k))];cap=HERO_N;}const pickd=[];for(const id of pool){if(pickd.length>=cap)break;if(heroReady(id))pickd.push(id);else heroLoad(id);}
- if(!pickd.length)return null;const o=base.owner,x={...base,kind:'heroes',summons:[]};x.props=[];const slots=heroSlots(d.a,pickd.length);
- pickd.forEach((id,i)=>{const {ang,r}=slots[i],ox=Math.cos(ang)*r,oy=Math.sin(ang)*r,p=freeSpot(o,ang,r),s={hero:id,x:p.x,y:p.y,ox,oy,beat:base.t0+.8+i*.35,body:null,idx:i};
+ if(!pickd.length)return null;const o=base.owner,x={...base,kind:'heroes',summons:[]},share=crowdK(real)/pickd.length;x.props=[];const slots=heroSlots(d.a,pickd.length);
+ pickd.forEach((id,i)=>{const {ang,r}=slots[i],ox=Math.cos(ang)*r,oy=Math.sin(ang)*r,p=freeSpot(o,ang,r),s={hero:id,x:p.x,y:p.y,ox,oy,beat:base.t0+.8+i*.35,body:null,idx:i,k:share};
   s.body=mkBody(id,s);if(!s.body)return;x.summons.push(s);const pr=mkProp('hero',s,i);x.props.push(pr);addProp(x,pr);blinkAt(s.x,s.y,1);});
  if(!x.summons.length){dropProps(x);return null;}trio=null;return x;}
 function fire(kind,o,tg){const t=T(),d=dirTo(o,tg),base={owner:o,t0:t,until:t+DUR,power:ap(),room:curRoom(),props:[],seed:(stats.procTotal*7919)%360};let x=null;
@@ -150,7 +153,7 @@ function mine(src){const o=P();if(!o||o.hero!==HERO||o.r949Summon)return false;i
 if(typeof hitEnemy==='function'){const base=hitEnemy;hitEnemy=function(e,value,source,...a){const r=base.call(this,e,value,source,...a);
  try{if(cur.length){if(r!==false)stats.heroHits++;}else if(!inner&&r!==false&&e&&on()&&mine(source))roll(e);}catch(err){fail(err);}return r;};}
 // 소환 영웅 몸으로 도는 동안: 공격력은 0.25배(서하 레벨·패시브로 계산된 값 기준), 지연 작업은 같은 몸으로 다시 끼워 돌리고, 쏜 탄에는 표식을 붙이고, 처치 경험치는 조종 영웅에게 준다.
-if(typeof attackPower==='function'){const base=attackPower;attackPower=function(...a){const v=base.apply(this,a);return cur.length&&fin(v)?v*HERO_K*M1207(HERO):v;};}
+if(typeof attackPower==='function'){const base=attackPower;attackPower=function(...a){const v=base.apply(this,a);return cur.length&&fin(v)?v*HERO_K*(curS()?.k||1)*M1207(HERO):v;};}
 if(typeof delay==='function'){const base=delay;delay=function(sec,fn,...r){const s=curS();if(s&&typeof fn==='function'){const b=s.body,f=fn;fn=function(...x){if(!validS(s)||s.body!==b)return;return as(s,()=>f.apply(this,x));};}return base.call(this,sec,fn,...r);};}
 if(typeof makeShot==='function'){const base=makeShot;makeShot=function(x,y,ang,spd,dmg,opt,...r){if(cur.length)opt={...(opt||{}),r949Summon:true};return base.call(this,x,y,ang,spd,dmg,opt,...r);};}
 if(typeof gainXP==='function'){const base=gainXP;gainXP=function(...a){if(cur.length&&realP&&player!==realP){const b=player;player=realP;try{return base.apply(this,a);}finally{player=b;}}return base.apply(this,a);};}

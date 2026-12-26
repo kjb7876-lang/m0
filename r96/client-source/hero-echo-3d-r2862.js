@@ -2,7 +2,7 @@
 //  · 사용자 2026-12-26 02:09Z "소환몹도 3d화해주고 모든 소환하는것들도 3d로 나오게해줘".
 //  · 그리기는 그대로 부르고, 화면에 넘기기 직전에 분신의 2D 몸 그림만 빼서 그 자리·진하기로 3D 몸을 세운다. 분신의 수·자리·피해·소리·바닥 먹·물보라는 읽기만 한다.
 //  · 몸은 새로 받지 않는다. 조종 영웅의 도형과 그림을 같이 쓰고 뼈대 값만 베껴 온다. 삼각형은 배치 영웅(R2740)의 가벼운 목록을 쓴다.
-//  · 수묵 분신: 먹 세 단계로 칠한 몸 + 먹선. 저마다 맡은 적을 보고, 벨 때는 조종 영웅이 마지막으로 벤 동작을 제 때에 되풀이한다.
+//  · 수묵 분신: 먹 세 단계로 칠한 몸 + 먹선(풀밭에서 2D 보다 옅어 보여 R2865 에서 짙은 먹의 몫과 먹선을 늘렸다). 저마다 맡은 적을 보고, 벨 때는 조종 영웅이 마지막으로 벤 동작을 제 때에 되풀이한다.
 //  · 배치·소환 영웅(R2740)의 분신도 같다: 그 배우의 몸과 자세를 베낀다. 여럿이 겹쳐 서므로 먹선 겹은 빼고 몸 한 겹만 그린다.
 //  · 잔상·실검무 분신: 떠난 순간의 자세로 굳은 옅은 몸.
 //  · 3D 영웅을 껐거나 아직 안 왔으면 예전 2D 그대로. 끄기: localStorage storyworld.r2862.echo3d='off'. 점검: window.__STORYWORLD_HERO_ECHO3D_R2862__.inspect()
@@ -57,8 +57,8 @@ const FS_INK=LIB+`void main(){float wash=n3(vB*vec3(5.,3.2,5.)),fine=n3(vB*vec3(
  vec3 n=normalize(vN),INKC=vec3(.040,.044,.058);float f=abs(n.z),lit=clamp(dot(n,normalize(vec3(-.52,.62,.58)))*.5+.5,0.,1.);
  if(uShell>.5){gl_FragColor=vec4(dec(INKC*.7),uA);}else{
  float l=pow(max(dot(texture2D(tM,vU).rgb,vec3(.2126,.7152,.0722)),0.),.4545),t=l*.62+lit*.50+(wash-.5)*.26+(fine-.5)*.08;
- vec3 c=INKC;c=mix(c,vec3(.185,.195,.225),smoothstep(.40,.50,t));c=mix(c,vec3(.44,.455,.48),smoothstep(.66,.76,t));c=mix(c,vec3(.74,.75,.76),smoothstep(.93,1.03,t));
- c=mix(c,INKC,smoothstep(.42,.12,f)*(1.-.75*lit));c=mix(c,uTint*.92,smoothstep(.40,.16,f)*smoothstep(.60,.80,lit)*smoothstep(.36,.60,fine)*.85);
+ vec3 c=INKC;c=mix(c,vec3(.185,.195,.225),smoothstep(.46,.56,t));c=mix(c,vec3(.40,.415,.44),smoothstep(.74,.84,t));c=mix(c,vec3(.72,.73,.74),smoothstep(1.00,1.10,t));
+ c=mix(c,INKC,smoothstep(.50,.16,f)*(1.-.60*lit));c=mix(c,uTint*.92,smoothstep(.40,.16,f)*smoothstep(.60,.80,lit)*smoothstep(.36,.60,fine)*.85);
  c=mix(c,INKC,smoothstep(.42,.02,vB.y+(wash-.5)*.24)*.85);c=mix(c,INKC*.6,smoothstep(-.07,-.01,edge));vec3 e=texture2D(tE,vU).rgb;c=mix(c,uHot,clamp(max(e.r,max(e.g,e.b))*1.4,0.,1.));
  gl_FragColor=vec4(dec(clamp(c,0.,1.)),uA);}
 #include <colorspace_fragment>
@@ -73,7 +73,7 @@ let T=null,B=null,making=null,blank=null;const INKERS=new Set(['hwando','ego']),
 const lod=id=>lods[id]??=Promise.all([fetch('assets/r2740/'+id+'-lod.bin',{credentials:'same-origin'}).then(q=>q.ok?q.arrayBuffer():null).catch(()=>null),import('./vendor/three/examples/jsm/libs/meshopt_decoder.module.js').then(async m=>{await m.MeshoptDecoder.ready;return m.MeshoptDecoder;})]).then(([b,d])=>b&&{b,d});
 function thinOf(o,cuts){const x=cuts.get(o.geometry);if(!x)return o.geometry;const g=new T.BufferGeometry();for(const k of ['position','normal','uv','skinIndex','skinWeight'])if(o.geometry.attributes[k])g.setAttribute(k,o.geometry.attributes[k]);g.setIndex(x);return g;}
 function slot(b,kind){const K=SHADE().kit.KIN[b.id],low=b.low;const u={uA:{value:0},uGrow:{value:1},uHome:{value:new T.Matrix4()},uTint:{value:new T.Vector3(...K.tint)},uInk:{value:new T.Vector3(...K.ink)},uHot:{value:new T.Vector3(...K.hot)}},s={kind,u,parts:[],C:new T.Matrix4(),yaw:NaN,key:null,born:0,hit:-9,seen:0,pose:null},ink=kind==='ink';
- b.src.forEach(({o,geo},i)=>{const map=o.material.map;map?.updateMatrix();const mat=shell=>new T.ShaderMaterial({name:'r2862-'+kind,vertexShader:VS,fragmentShader:ink?FS_INK:FS_TRAIL,transparent:true,depthTest:true,depthWrite:ink,side:shell?T.BackSide:T.FrontSide,uniforms:{...u,tM:{value:map||blank.w},tE:{value:o.material.emissiveMap||blank.b},uUv:{value:map?map.matrix:new T.Matrix3()},uShell:{value:shell?1:0},uW:{value:shell?.013:0}}});
+ b.src.forEach(({o,geo},i)=>{const map=o.material.map;map?.updateMatrix();const mat=shell=>new T.ShaderMaterial({name:'r2862-'+kind,vertexShader:VS,fragmentShader:ink?FS_INK:FS_TRAIL,transparent:true,depthTest:true,depthWrite:ink,side:shell?T.BackSide:T.FrontSide,uniforms:{...u,tM:{value:map||blank.w},tE:{value:o.material.emissiveMap||blank.b},uUv:{value:map?map.matrix:new T.Matrix3()},uShell:{value:shell?1:0},uW:{value:shell?.018:0}}});
   let sk=null;if(o.isSkinnedMesh){sk=new T.Skeleton(o.skeleton.bones,o.skeleton.boneInverses);sk.update=()=>{};sk.computeBoneTexture();}
   const put=shell=>{const m=sk?new T.SkinnedMesh(geo,mat(shell)):new T.Mesh(geo,mat(shell));if(sk){m.bindMode='detached';m.skeleton=sk;m.bindMatrix.copy(o.bindMatrix);}m.name='r2862-'+kind;m.frustumCulled=false;m.matrixAutoUpdate=m.matrixWorldAutoUpdate=false;m.updateMatrixWorld=()=>{};m.renderOrder=ink?shell?-8.6:-8.5:-8.4;m.layers.set(LAYER);m.visible=false;m.userData.r1055Skip=m.userData.r451=true;m.castShadow=m.receiveShadow=false;return m;};
   s.parts.push({i,sk,m:ink&&!low?[put(false),put(true)]:[put(false)]});});return s;}

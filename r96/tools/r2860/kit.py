@@ -27,6 +27,13 @@ class Beast:
         s.alpha = cv2.resize(al, None, fx=K, fy=K, interpolation=cv2.INTER_CUBIC)
         s.bones, s.parts, s.clips = [], [], {}
         s.ground = ground if ground is not None else np.where(al > 90)[0].max()
+    def pop(s, poly, gain=.5, blur=5.0, lift=0.0, eye=()):
+        """얼굴처럼 작은 자리의 명암을 또렷하게(R2865): 넓게 흐린 그림과의 차이를 gain 만큼 더하고 lift 만큼 밝힌다. eye = [(u, v, r)] 는 더 짙게"""
+        m = cv2.GaussianBlur(poly_mask(poly, K).astype(np.float32), (0, 0), 2.5 * K)[..., None]
+        L = s.tex.mean(2, keepdims=True); d = L - cv2.GaussianBlur(L, (0, 0), blur * K)[..., None]; T = s.tex * (1 + m * np.clip(d * gain / np.maximum(L, 24), -.5, .5) + m * lift)
+        for u, v, r in eye:
+            yy, xx = np.mgrid[:256 * K, :256 * K]; q = np.exp(-(((xx / K - u) ** 2 + (yy / K - v) ** 2) / r ** 2) ** 2)[..., None]; T = T * (1 - .62 * q)
+        s.tex = np.clip(T, 0, 255)
     # ---- 뼈: (이름, 부모, z, y, x) 원화 좌표
     def bone(s, name, parent, u, v, x=0.0):
         s.bones.append(dict(n=name, p=parent, u=u, v=v, x=x)); return name

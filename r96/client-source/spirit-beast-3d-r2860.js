@@ -14,14 +14,17 @@ let on=G(()=>localStorage.getItem(KEY),null)!=='off';{const m=/[?&]beast3d=([01]
 const host=()=>{const r=G(()=>window.__STORYWORLD_PHASE1__.controller.state.three,null);return r&&r.scene&&r.T&&r.projection&&r.renderer?r:null;};
 
 // ── 순수한 셈 ──
-// 볼 쪽: 가는 쪽을 보되 화면 정면·정뒤로는 돌지 않는다(옆모습에서 앞으로 24도, 뒤로 22도까지만: 더 돌면 머리와 네 발이 겹쳐 2D 보다 짧은 덩어리로 보였다). cam = 카메라를 마주 보는 각, was = 보던 쪽(+1 오른쪽)
-const FRONT=24*D,BACK=22*D;
+// 볼 쪽: 가는 쪽을 보되 화면 정면·정뒤로는 돌지 않는다(옆모습에서 앞으로 24도, 뒤로 4도까지만: 더 돌면 머리와 네 발이 겹쳐 2D 보다 짧은 덩어리로 보였고, 뒤로 돌면 얼굴이 털에 가렸다). cam = 카메라를 마주 보는 각, was = 보던 쪽(+1 오른쪽)
+const FRONT=24*D,BACK=4*D;
 function face(dx,dy,cam,was){const a=fin(dx)&&fin(dy)&&(dx||dy)?wrapA(Math.atan2(dx,dy)-cam):NaN;if(!fin(a))return cam+(was<0?-1:1)*Math.PI/2;const s=Math.abs(Math.sin(a))<.12?(was<0?-1:1):Math.sign(a),off=clamp(Math.abs(a)-Math.PI/2,-FRONT,BACK);return cam+s*(Math.PI/2+off);}
 // 고유 스킬의 차례(웅크림 → 덮침 → 내려찍음 → 사라짐)를 leap 동작의 0~1 로
 const leap=f=>f.stage==='wind'?.4*clamp(f.u,0,1):f.stage==='dash'?.4+.2*clamp(f.u,0,1):f.stage==='strike'?.6+.2*clamp(f.u>0?f.u:(f.t||0)/.18,0,1):f.stage==='leave'?.8+.2*clamp(f.u,0,1):0;
 // 2D 한 칸(size 화소)과 같은 크기로, 발은 바닥에서 lift 만큼 위
 // 네 발 짐승은 비스듬히 서면 2D 옆모습보다 짧아 보인다 → 그만큼 키운다
 const BULK={tiger:1.22,lamb:1.2,'clock-rabbit':1.15,mammoth:1.12,chameleon:1.18};
+// R2865: 날개나 머리가 큰 영물은 영웅 곁에 설 때 몸이 겹쳐 한 덩어리로 보였다 → 그림만 화면 옆으로 그만큼 비켜 세운다(판정·탄의 자리는 그대로). 화면 가로 = x-y
+const WIDE={phoenix:.4,thunderbird:.4,goshawk:.3,drone:.2,mammoth:.35,lamb:.3};
+function aside(id,c){const o=c.owner,a=WIDE[id];if(!a||!o||!fin(o.x)||!fin(o.y))return {x:c.x,y:c.y};const w=(c.x-o.x-c.y+o.y)*Math.SQRT1_2,f=clamp((2.4-Math.hypot(c.x-o.x,c.y-o.y))/1.2,0,1),k=a*f*f*(3-2*f)*clamp(w/.4,-1,1)*Math.SQRT1_2;return {x:c.x+k,y:c.y-k};}
 const foot=q=>q&&q.size>0&&q.unit>0?{k:q.size/q.unit,h:Math.max(0,+q.lift||0)}:null;
 
 // ── 모델 ──
@@ -67,7 +70,7 @@ function stage(r,L){const t0=performance.now(),S=r.scene,seen=new Set(),m=r.came
  for(const e of L){const A=actor(e),f=foot(e.q);if(!A||!f)continue;seen.add(e.key);const c=e.c,q=e.q,a=clamp(+q.opacity||0,0,1);if(a<=.01){A.g.visible=false;continue;}
   try{const g=A.g;if(g.parent!==S)S.add(g);g.visible=true;const prev=A.t;pose(A,e);const dt=fin(prev)?clamp((+c.age||0)-prev,0,.1):0;
    const want=face(q.dx??c.dx,q.dy??c.dy,cam,A.side||(q.flip?-1:1)),jumped=c.blink&&c.blink!==A.blink;A.blink=c.blink;A.yaw=!fin(A.yaw)||jumped||A.ghost?want:A.yaw+wrapA(want-A.yaw)*(1-Math.exp(-dt*14));A.side=Math.sin(wrapA(A.yaw-cam))<0?-1:1;
-   g.position.set(q.x??c.x,f.h,q.y??c.y);g.rotation.y=A.yaw;const k=f.k*(BULK[A.id]||1);g.scale.setScalar(k);if(A.ghost)g.scale.z=k*(q.stretch||1.08);
+   const at=A.ghost?c:aside(A.id,c);g.position.set(q.x??at.x,f.h,q.y??at.y);g.rotation.y=A.yaw;const k=f.k*(BULK[A.id]||1);g.scale.setScalar(k);if(A.ghost)g.scale.z=k*(q.stretch||1.08);
    for(const p of A.mats)p.opacity=A.ghost||a<.9?a:1;A.U.uInk.value=clamp(1.9/q.size,.004,.02);
    if(A.shade){A.shade.position.y=(.012-f.h)/f.k;const far=clamp(1-f.h/3.2,.3,1);A.shade.scale.set(.42*(1+.3*f.h),1,.72*(1+.2*f.h));A.shade.material.uniforms.uA.value=.46*far*a;}
    g.updateMatrixWorld(true);stats.shown++;}catch(x){fail(x);A.g.visible=false;if((A.bad=(A.bad||0)+1)>5){const q2=models[c.id];q2.phase='old';q2.tries=3;}}}
@@ -77,5 +80,5 @@ function stage(r,L){const t0=performance.now(),S=r.scene,seen=new Set(),m=r.came
 const done=new WeakSet();function wrap(){const s=host()?.commands;if(!s||typeof s.render!=='function'||done.has(s))return;const base=s.render,w=function(){try{if(drawn){last=list;list=[];drawn=false;}const r=host();if(r&&(last.length||live.size))stage(r,last);}catch(e){fail(e);}return base.apply(this,arguments);};for(const k of Object.keys(base))w[k]=base[k];s.render=w;done.add(s);}
 setInterval(()=>G(wrap),400);
 window.__STORYWORLD_BEAST3D_R2860__=Object.freeze({revision:REV,on:()=>on,set(v){on=v!==false;G(()=>localStorage.setItem(KEY,on?'on':'off'));return on;},preload:id=>{G(wrap);load(id);},ready,begin,body,echo,
- pure:Object.freeze({face,leap,foot}),inspect:()=>({revision:REV,on,models:Object.fromEntries(Object.entries(models).map(([k,m])=>[k,m.phase])),actors:[...live].map(([k,A])=>({id:A.id,ghost:A.ghost,shown:A.g.visible,x:A.g.position.x,y:A.g.position.z,h:A.g.position.y,k:A.g.scale.x})),...stats,ms:+(stats.ms/Math.max(1,stats.frames)).toFixed(3),lastError})});
+ pure:Object.freeze({face,leap,foot,aside}),inspect:()=>({revision:REV,on,models:Object.fromEntries(Object.entries(models).map(([k,m])=>[k,m.phase])),actors:[...live].map(([k,A])=>({id:A.id,ghost:A.ghost,shown:A.g.visible,x:A.g.position.x,y:A.g.position.z,h:A.g.position.y,k:A.g.scale.x})),...stats,ms:+(stats.ms/Math.max(1,stats.frames)).toFixed(3),lastError})});
 })();

@@ -12,7 +12,14 @@ def rig(B, hip, chest, neck, head, nose, tail, hind, fore, hx, fx):
             for j, t in enumerate(L[:-1]): q = B.bone(f'{nm}{j}{s}', q, *t, x * k)
             B.bones[-1]['tip'] = (*L[-1], x * k)
 def leg(o, nm, side, a, b, c): o[f'{nm}0{side}'] = (a, 0, 0); o[f'{nm}1{side}'] = (b, 0, 0); o[f'{nm}2{side}'] = (c, 0, 0)
-def motions(B, tail=4, run=.46, gait='gallop', amp=1.0, lift=6, heavy=False, tuck=1.0, ears=(), tw=1.0, back=1.0, trunk=()):
+def motions(B, tail=4, run=.46, gait='gallop', amp=1.0, lift=6, heavy=False, tuck=1.0, ears=(), tw=1.0, back=1.0, trunk=(), nod=(0, 0)):
+    # nod = 고개를 드는 각(목, 머리): 모든 동작에 더한다. 숙인 얼굴이 털 뭉치에 묻히던 양·매머드(R2865)
+    def held(f):
+        def g(t):
+            o = f(t)
+            for b, a in zip(('neck', 'head'), nod): r = o.get(b, (0, 0, 0)); o[b] = (r[0] - a, r[1], r[2])
+            return o
+        return g if any(nod) else f
     def tails(o, t, up, wag, lag=.14, cur=0):
         for i in range(tail): o[f'tail{i}'] = (up * (1 if i == 0 else .35) + cur * i + 5 * S(t - i * lag) * tw, wag * S(t * 1 - .1 - i * lag) * tw, 0)
     def ear(o, t, k):
@@ -53,4 +60,4 @@ def motions(B, tail=4, run=.46, gait='gallop', amp=1.0, lift=6, heavy=False, tuc
         for i, s in enumerate('LR'):
             leg(o, 'h', s, -22 * w + 52 * d - 16 * l, 30 * w - 8 * d + 12 * l, -10 * w + 22 * d); leg(o, 'f', s, 20 * w - (66 if i == 0 else 54) * d * amp - 14 * l, -18 * w + 8 * d + 6 * l, 10 * w - 14 * d + 6 * l)
         return o
-    B.clip('idle', 1.8 if not heavy else 2.4, idle); B.clip('run', run, gallop if gait == 'gallop' else trot, 30); B.clip('shot', .5, shot, 30); B.clip('leap', 1.0, leap, 30)
+    B.clip('idle', 1.8 if not heavy else 2.4, held(idle)); B.clip('run', run, held(gallop if gait == 'gallop' else trot), 30); B.clip('shot', .5, held(shot), 30); B.clip('leap', 1.0, held(leap), 30)
