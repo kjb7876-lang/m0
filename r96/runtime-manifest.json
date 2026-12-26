@@ -35774,8 +35774,8 @@
     },
     {
       "path": "assets/r1600/gunner-3d.glb",
-      "bytes": 1246748,
-      "sha256": "92c22832c8d6cffcfef83dbdaba8695d62187c8ad4cf76139a25aac6351a8f3c"
+      "bytes": 1332472,
+      "sha256": "6ea70ba1ba20d1a120eccc93e4ec48516806211f6fc79eae3cbea21d8cf9cfb8"
     },
     {
       "path": "assets/r1600/gunner-flash.webp",
@@ -97840,7 +97840,7 @@
     {
       "path": "hero-look-r1600.js",
       "bytes": 85045,
-      "sha256": "ef73ef79ae6b80d885190ea41b0c7d38ea07622f589b9a44f6629c8bdd8894d4"
+      "sha256": "3a4a28b0604a982d58c23c0f4c1ec5a141c006878acf54b561c0f738ed2d5151"
     },
     {
       "path": "hero-motion-r1600.js",
@@ -100609,7 +100609,7 @@
     }
   ],
   "fileCount": 20121,
-  "totalBytes": 2831199816,
+  "totalBytes": 2831285540,
   "webHTMLSha256": "9d8568ddeb5a4919ecb87f232ba49d75f9fbe91050ab33b6ea43d2d4ad8cec01",
   "largest": [
     {

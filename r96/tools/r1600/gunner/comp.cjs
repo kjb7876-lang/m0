@@ -1,0 +1,8 @@
+// node comp.cjs file.glb : the separate pieces of the body
+const fs=require('fs'),{pathToFileURL}=require('url');(async()=>{const {MeshoptDecoder}=await import(pathToFileURL('/tmp/wt-fix/r96/runtime-text/vendor/three/examples/jsm/libs/meshopt_decoder.module.js').href);await MeshoptDecoder.ready;
+const glb=fs.readFileSync(process.argv[2]),jl=glb.readUInt32LE(12),j=JSON.parse(glb.subarray(20,20+jl)),body=glb.subarray(28+jl);
+const src=fs.readFileSync('/tmp/wt-fix/r96/qa/r1609/r1609-cpu-check.cjs','utf8').split('\n'),i0=src.findIndex(l=>l.startsWith('const acc=i=>'));const acc=eval('('+src.slice(i0,i0+2).join('\n').replace('const acc=','').replace(/;\s*$/,'')+')');
+const nb=j.nodes.find(x=>x.name==='gunner-body-r1600'),pr=j.meshes[nb.mesh].primitives[0],X=Float64Array.from(acc(pr.attributes.POSITION),(v,i)=>v*nb.scale[i%3]+(nb.translation||[0,0,0])[i%3]),I=acc(pr.indices),NV=X.length/3;
+const id=new Map(),w=new Int32Array(NV);for(let i=0;i<NV;i++){const k=X[i*3]+','+X[i*3+1]+','+X[i*3+2];if(!id.has(k))id.set(k,id.size);w[i]=id.get(k);}const par=[...Array(id.size).keys()],find=a=>{while(par[a]!==a)a=par[a]=par[par[a]];return a;};for(let t=0;t<I.length;t+=3){par[find(w[I[t]])]=find(w[I[t+1]]);par[find(w[I[t+1]])]=find(w[I[t+2]]);}
+const C=new Map();for(let i=0;i<NV;i++){const c=find(w[i]);let q=C.get(c);if(!q)C.set(c,q={n:0,lo:[9,9,9],hi:[-9,-9,-9]});q.n++;for(let k=0;k<3;k++){q.lo[k]=Math.min(q.lo[k],X[i*3+k]);q.hi[k]=Math.max(q.hi[k],X[i*3+k]);}}
+const L=[...C.values()].filter(q=>q.n>30).sort((a,b)=>b.n-a.n);console.log(C.size,'조각',L.length);for(const q of L)console.log(q.n,q.lo.map(v=>v.toFixed(2)).join(','),'→',q.hi.map(v=>v.toFixed(2)).join(','));})();
