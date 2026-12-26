@@ -28,7 +28,7 @@ const P=shells('ego'),wide=m=>+(/\*uPx\*([\d.]+)\*gl_Position\.w/.exec(m.vertexS
  const hid=[];for(let h=.06;h<1.72;h+=.005)if(!(at(h)<2*h))hid.push(+h.toFixed(3));ok(hid.length===0,'발치까지 테가 끊기지 않음(본편 카메라 30도, 바닥 뒤로 숨는 높이)',hid.length?[hid[0],hid[hid.length-1]]:[]);
  const v=[0,.05,.1,.2,.3,.45,.6,.8,1.2,1.7].map(h=>+at(h).toFixed(3));ok(v.every((x,i)=>i===0||x>=v[i-1]),'높이에 따라 매끄럽게 깊어짐',v);ok(!m||P.pale.uniforms.uTone===P.L.uniforms.uTone,'바닥 높이는 몸과 같은 값을 씀(점프·언덕에서도 맞음)');ok(P.pale.uniforms.uPx===P.L.uniforms.uPx,'화면 크기도 몸과 같은 값을 씀');}
 // ④ 다른 것은 그대로
-{const bad=[];for(const id of HERO){const s=shells(id),w=WAS[id];if(!w||text(s.ink)!==w[0]||id!=='ego'&&text(s.pale)!==w[1])bad.push(id);}ok(HERO.length===9&&bad.length===0,'EGO 의 먹선과 다른 여덟 영웅의 먹선·밝은 테 셰이더는 그대로(기억사수는 R1609 새 몸을 넣을 때 값을 더함)',bad);}
+{const bad=[];for(const id of HERO){const s=shells(id),w=WAS[id];if(!w||text(s.ink)!==w[0]||id!=='ego'&&text(s.pale)!==w[1])bad.push(id);}/* 12-26 R2907: 기억사수의 흰 외투에 먹선이 까만 점으로 새던 것을 막으려고 안쪽 선이 서는 깊이(inkIn)를 .08 에서 .18 로 올려 기억사수 줄만 다시 적음 */ok(HERO.length===9&&bad.length===0,'EGO 의 먹선과 다른 여덟 영웅의 먹선·밝은 테 셰이더는 그대로(기억사수는 R1609 새 몸을 넣을 때 값을 더함)',bad);}
 {const c={slayer:[.80,.66,.56],seoha:[.34,.47,.62],neon:[.40,.64,.58],michaela:[.80,.56,.68],lauren:[.70,.57,.82],hunter:[.96,.88,.78],persona:[.96,.86,.80]},bad=Object.keys(c).filter(k=>c[k].some((x,i)=>LK.HEROES[k].pale[i]!==x));ok(bad.length===0,'다른 일곱 영웅의 테 색도 그대로',bad);}
 {const s=shells('ego',{light:[.3,-.3],pale:false});ok(!s.pale&&!!s.ink,'탑에서는 밝은 테가 없음(그대로)');}
 console.log(JSON.stringify({n,fail}));process.exitCode=fail?1:0;})().catch(e=>{console.error(e);process.exit(1);});

@@ -1,0 +1,1 @@
+export NODE_PATH=$(npm root -g); cd /tmp/w; for k in "$@"; do node look.mjs /tmp/h/f/$k.glb /tmp/h/f/$k.v.png "Idle,0,0,18,200,85;Idle,0,90,18,200,85;Walk,.3,60,18,200,85;Attack,.42,90,18,200,85;Attack,.52,90,18,200,85;Attack,.52,40,18,200,85;Death,.35,60,18,200,85;Death,1,60,18,200,85;Death,1,0,18,200,85" 9 2>&1 | grep '^E'; done

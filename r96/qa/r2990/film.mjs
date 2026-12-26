@@ -12,7 +12,7 @@ await p.evaluate(([lv,walk])=>{window.requestAnimationFrame=()=>0;let clk=perfor
  if(lv>0){Z.qaCredit(lv);Z.qaPlayT(77*3);}},[+(E.LV||0),!!E.WALK]);
 const run=async s=>{for(let i=0;i<Math.round(s*4);i++){await p.evaluate(()=>{__step(15);});await p.waitForTimeout(4);}};
 await run(2.5);await p.evaluate(n=>{const q=window.__STORYWORLD_SURVIVAL_WINGS_R1430__.qa;if(n>1){for(const e of room.enemies)if(e.r1430Wave){e.hp=0;killEnemy(e);}q.done(n-1);q.rest(0);}},+wave);await run(+pre);
-await p.evaluate(()=>{for(let i=0;i<3;i++)draw();updateHUD();});await p.waitForTimeout(3500);
+await p.evaluate(()=>{window.__STORYWORLD_SURVIVAL_SURGE_R2990__?.warm();for(let i=0;i<3;i++)draw();updateHUD();});await p.waitForTimeout(3500);
 const N=Math.round(+sec*+fps),log=[];for(let i=0;i<N;i++){if(E.FEVER&&i===Math.round(+E.FEVER*+fps))await p.evaluate(()=>window.__STORYWORLD_SURVIVAL_SURGE_R2990__?.qa.fever());
  if(E.CHEST){const [k,at]=E.CHEST.split('@').map(Number);if(i===Math.round((at||0)*+fps))await p.evaluate(k=>window.__STORYWORLD_SURVIVAL_SURGE_R2990__?.qa.drop(player.x+2.6,player.y+.4,k),k);}
  log.push(await p.evaluate(n=>{__step(n);draw();updateHUD();const Z=window.__STORYWORLD_SURVIVAL_R600__,s=window.__STORYWORLD_SURVIVAL_SURGE_R2990__?.inspect();return {t:+time.toFixed(2),n:room.enemies.filter(e=>e.r1430Wave&&e.hp>0).length,k:Z.state().kills,w:window.__STORYWORLD_SURVIVAL_WINGS_R1430__.state().w.n,sh:s?.wave?.shape,ch:s?.chests.length,hot:s?.fever.hot};},Math.max(1,Math.round(60/+fps))));

@@ -1,0 +1,3 @@
+# bash try94.sh <이름> <종류> "<값>" … : 값마다 지어 r2794 검사를 돌려 본다(게임 자리는 안 건드림)
+n=$1; k=$2; shift 2; cd /tmp/h; f=$(awk -v n=$n '$1==n{print $2}' all62.txt); b=$(awk -v n=$n '$1==n{$1="";print}' fl94.txt | sed 's/fall=[a-z]*//;s/sag=[.0-9]*//;s/droop=[.0-9]*//'); i=0
+for a in "$@"; do i=$((i+1)); (export M0=/tmp/w/wts OMP_NUM_THREADS=1; /tmp/w/venv/bin/python fl.py $f f/T$i-$n $b $a >/dev/null 2>&1; bash pk.sh T$i-$n >/dev/null; echo "$a => $(node dz.cjs T$i-$n | tail -1 | grep -o "rest top.*pts now[^,]*,[^,]*") $(node /tmp/w/wts/r96/qa/r1339/stretch-check.mjs p/T$i-$n.glb 2>/dev/null | grep -o "slab.*")") & [ $((i%4)) = 0 ] && wait; done; wait

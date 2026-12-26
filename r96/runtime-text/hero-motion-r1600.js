@@ -180,7 +180,12 @@ function advance(A,p,r){const g=A.g,k=g.scale.y||1,now=clock(),perf=performance.
 function moveSpirit(A,before){let s=A.spirit;if(!s||s.parent!==A.g)s=A.spirit=A.g.children.find(o=>o.name==='hero-spirit-light-batch')||null;const pos=s?.geometry?.attributes?.position,v=pos?.version;if(!s||!A.head)return;const y=q=>clamp(q,1.02,1.75);
  if(before){if(v!==A.ver){A.ver=v;A.head.getWorldPosition(A.legacy);A.g.worldToLocal(A.legacy);}return;}
  A.head.getWorldPosition(A.v);A.g.worldToLocal(A.v);const l=A.legacy,a=quadTurn(pos?.array,host()?.camera?.matrixWorld?.elements,A.g.rotation.y),c=Math.cos(a),n=Math.sin(a);
- s.rotation.set(0,a,0);s.position.set(A.v.x-(l.x*c+l.z*n),y(A.v.y)-y(l.y),A.v.z-(l.z*c-l.x*n));const r=host();if(r)LOOK().soul?.(r.T,s,clock(),r.camera);/* 납작한 점 대신 일렁이는 혼불(R1614) */}
+ s.rotation.set(0,a,0);s.position.set(A.v.x-(l.x*c+l.z*n),y(A.v.y)-y(l.y),A.v.z-(l.z*c-l.x*n));const r=host();if(A.look.cfg.gun)clearGun(A,s,pos?.array,r?.camera?.matrixWorld?.elements);if(r)LOOK().soul?.(r.T,s,clock(),r.camera);/* 납작한 점 대신 일렁이는 혼불(R1614) */}
+// 총을 세워 안고 위로 달리면 총구가 화면 왼쪽 어깨 위로 나와 혼불 한가운데를 지난다 → 총구가 불꽃 높이에 있는 동안만 불꽃이 총구 바깥으로 비켜선다. 걸음마다 총이 오르내려도 따라 떨지 않게 빨리 물러나고 천천히 돌아온다(R2919)
+const ASIDE=Object.freeze({gap:.18/* 총구에서 불꽃 가운데까지 m */,max:.34,near:.18,far:.30/* 총구와 불꽃의 높이 차이가 이보다 크면 비키지 않음 */,out:9,back:1.4,hold:.25/* 달리는 동안에는 거의 그 자리에 머문다 */});
+function clearGun(A,s,p,e){const now=clock(),dt=clamp(now-(A.asideAt??now),0,.1);A.asideAt=now;if(!p||!e)return;const m=A.g.matrixWorld,k=A.g.scale.y||1,W=A.look.bones[A.look.rig.ix.Weapon];s.updateMatrix();const a=A.v.fromArray(A.look.cfg.gun.muzzle).applyMatrix4(W.matrixWorld),X=a.x*e[0]+a.y*e[1]+a.z*e[2],Y=a.x*e[4]+a.y*e[5]+a.z*e[6];a.set((p[0]+p[6])/2,(p[1]+p[7])/2,(p[2]+p[8])/2).applyMatrix4(s.matrix).applyMatrix4(m);
+ const dx=(a.x*e[0]+a.y*e[1]+a.z*e[2]-X)/k,dy=Math.abs(a.x*e[4]+a.y*e[5]+a.z*e[6]-Y)/k,u=clamp((ASIDE.far-dy)/(ASIDE.far-ASIDE.near),0,1),want=clamp(dx+ASIDE.gap,0,ASIDE.max)*u*u*(3-2*u),was=A.aside||0;A.aside=was+(want-was)*(1-Math.exp(-dt*(want>was?ASIDE.out:want>0?ASIDE.hold:ASIDE.back)));if(!fin(A.aside))A.aside=0;
+ const c=Math.cos(A.g.rotation.y),n=Math.sin(A.g.rotation.y);s.position.x-=A.aside*(e[0]*c-e[2]*n);s.position.y-=A.aside*e[1];s.position.z-=A.aside*(e[2]*c+e[0]*n);}
 // 네모가 적힌 뒤 몸이 돈 만큼(되돌릴 각). 적힐 때의 몸 방향은 남아 있지 않아 네모에서 되읽는다: 네모의 앞(두 변의 외적)은 그때 몸에서 본 카메라 쪽이다
 function quadTurn(p,cam,yaw){if(!p||!cam||Math.hypot(cam[8],cam[10])<1e-3)return 0;const ax=p[3]-p[0],ay=p[4]-p[1],az=p[5]-p[2],bx=p[9]-p[0],by=p[10]-p[1],bz=p[11]-p[2],x=ay*bz-az*by,z=ax*by-ay*bx;if(!(x*x+z*z>1e-12))return 0;
  const a=wrap(Math.atan2(cam[8],cam[10])-Math.atan2(x,z)-yaw);return fin(a)?a:0;}
