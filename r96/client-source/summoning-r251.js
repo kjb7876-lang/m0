@@ -22,7 +22,7 @@ function img(p){try{const r=typeof readyImage==='function'?readyImage(p):null;if
 const circles=()=>(typeof room==='object'&&room?.enemies||[]).filter(e=>e&&e.r251Circle);
 function freeNear(x,y){try{if(typeof blocked!=='function'||!blocked(x,y,.6,room))return{x,y};for(let r=.6;r<4;r+=.4)for(let k=0;k<12;k++){const a=k/12*Math.PI*2,px=x+Math.cos(a)*r,py=y+Math.sin(a)*r;if(!blocked(px,py,.6,room))return{x:px,y:py};}}catch(e){fail(e);}return{x,y};}
 // 발록이 쓰러지면 그 자리에 소환진
-function spawn(b){room.r251Spawned=true;let e;try{e=JSON.parse(JSON.stringify(b,(k,v)=>k==='nav'||k==='attack'||k==='aim'?undefined:v));}catch(err){fail(err);return;}
+function spawn(b){room.r251Spawned=true;let e;/* R2955: 기술을 쓰던 순간에 쓰러지면 기술 기록(r61Action.hazard.…)이 제자리를 가리켜 베끼기가 실패했고, 소환진이 아예 나오지 않았다 → 하던 기술은 베끼지 않고, 이미 지나온 물건은 다시 따라가지 않는다 */const up=[];try{e=JSON.parse(JSON.stringify(b,function(k,v){if(k==='nav'||k==='attack'||k==='aim'||k==='r61Action')return undefined;if(!v||typeof v!=='object')return v;while(up.length&&up[up.length-1]!==this)up.pop();if(up.includes(v))return undefined;up.push(v);return v;}));}catch(err){fail(err);return;}
  /* R2952: 발록의 이름표를 물려받으면 기믹(R1640)과 국면 전환(R1641)이 소환진을 '체력 가득한 발록'으로 읽어, 매 틱 전환을 다시 걸며 시간이 30%로 느려진 채 풀리지 않았다 */
  e.nativeId='r251-circle';for(const k of Object.keys(e))if(/^r(1346|1640|1641|1642|2510)/.test(k))delete e[k];
  const at=freeNear(b.x,b.y);
