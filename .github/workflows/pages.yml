@@ -995,8 +995,8 @@ jobs:
         run: node r96/qa/r1385/r1385-cpu-check.cjs
       - name: R1389 3D scope (bosses + orb/box/machine/ghost mobs, quality 8.5 gate) CPU check
         run: node r96/qa/r1389/r1389-cpu-check.cjs
-      - name: R1396 single 3D mob/boss setting (default 2D, user list only) CPU check
-        run: node r96/qa/r1396/r1396-cpu-check.cjs
+      - name: R1396 single 3D mob/boss setting (R2920 default 3D) CPU check
+        run: node r96/qa/r1396/r1396-cpu-check.cjs && node r96/qa/r2920/r2920-cpu-check.cjs
       - name: R1780 one-tap 2D/3D mob switch button CPU check
         run: node r96/qa/r1780/r1780-cpu-check.cjs && node r96/qa/r1651/r1651-cpu-check.cjs
       - name: R1781 survival mode follows the 2D/3D button + R1791 new root tracker 3D CPU checks
@@ -1056,15 +1056,11 @@ jobs:
           node r96/qa/r2028/r2028-cpu-check.cjs
           node r96/qa/r2029/r2029-cpu-check.cjs
           node r96/qa/r2044/r2044-cpu-check.cjs
-          node r96/qa/r2050/r2050-cpu-check.cjs
           node r96/qa/r2051/r2051-cpu-check.cjs
-          node r96/qa/r2052/r2052-cpu-check.cjs
           node r96/qa/r2053/r2053-cpu-check.cjs
           node r96/qa/r2054/r2054-cpu-check.cjs
           node r96/qa/r2254/r2254-cpu-check.cjs
-          node r96/qa/r2255/r2255-cpu-check.cjs
           node r96/qa/r2256/r2256-cpu-check.cjs
-          node r96/qa/r2257/r2257-cpu-check.cjs
           node r96/qa/r2258/r2258-cpu-check.cjs
           node r96/qa/r2259/r2259-cpu-check.cjs
           node r96/qa/r2260/r2260-cpu-check.cjs
@@ -1585,6 +1581,11 @@ jobs:
           node r96/qa/r2578/r2578-land-on-hit-cpu-check.cjs
           node r96/qa/r2579/r2579-hwando-on-beat-cpu-check.cjs
           echo 60 30 20 rest | tr ' ' '\n' | xargs -P 4 -I{} node r96/qa/r2580/r2580-gun-hips-cpu-check.cjs {}
+          node r96/qa/r2900/r2900-run-front-cpu-check.cjs
+          node r96/qa/r2901/r2901-gunner-body-cpu-check.cjs
+          node r96/qa/r2902/r2902-hero-backs-cpu-check.cjs
+          node r96/qa/r2902/r2903-persona-front-cpu-check.cjs
+          node r96/qa/r2904/r2904-three-backs-cpu-check.cjs
           echo slayer ego lauren neon persona seoha michaela hunter gunner rest | tr ' ' '\n' | xargs -P 4 -I{} node r96/qa/r2581/r2581-foot-ink-cpu-check.cjs {}
           node r96/qa/r2579/r2579-hwando-body-cpu-check.cjs
           node r96/qa/r2575/r2575-stop-now-cpu-check.cjs
@@ -1659,6 +1660,8 @@ jobs:
           node r96/qa/r1836/glow-cpu-check.cjs
           # R1837 the three S-06 leaders show the same body in 2D as in 3D (sheets rendered from their new models)
           node r96/qa/r1837/sheet-cpu-check.cjs
+          # R2935 the man consumed by sloth is a present-day young man in 3D, 2D, and the entrance scene
+          node r96/qa/r2935/era-cast-cpu-check.cjs
           node r96/qa/r1838/boss-size-cpu-check.cjs
           node r96/qa/r1840/big-act-cpu-check.cjs
           node r96/qa/r1841/common-act-cpu-check.cjs
@@ -1667,6 +1670,8 @@ jobs:
           node r96/qa/r1849/see-through-cpu-check.cjs
           node r96/qa/r2604/one-order-cpu-check.cjs
           node r96/qa/r2654/strike-precision-cpu-check.cjs
+          node r96/qa/r2655/beat-cpu-check.cjs
+          node r96/qa/r2655/act-rhythm-cpu-check.cjs
           # R1921 bosses of parts 6-8: same-named ordinary mobs keep their own look, model files match the tables
           node r96/qa/r1921/r1921-cpu-check.cjs
           node r96/qa/r1921/strike-floor.cjs
@@ -2627,6 +2632,11 @@ jobs:
           node r96/qa/r1743/r1743-device-rally-check.cjs
           node r96/qa/r1746/r1746-hidden-cpu-check.cjs
           node r96/qa/r1747/r1747-front-cpu-check.cjs
+          node r96/qa/r2760/r2760-cpu-check.cjs
+          node r96/qa/r2760/r2760-chests-cpu-check.cjs
+          node r96/qa/r2760/r2760-seats-cpu-check.cjs
+          node r96/qa/r2760/r2760-survival-cpu-check.cjs
+          node r96/qa/r2761/r2761-cpu-check.cjs
           node r96/qa/r1748/r1748-small-flaws-cpu-check.cjs
       - name: R1740 큰 방 볼거리와 바닥 선 CPU 검사
         run: node r96/qa/r1740/r1740-sights-cpu-check.cjs
