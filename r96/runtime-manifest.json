@@ -35324,8 +35324,8 @@
     },
     {
       "path": "assets/r1590/ep1b01-boss-gate72.glb",
-      "bytes": 1090372,
-      "sha256": "09f327d27873100a0983583dfd87b9b128ac64eefed143b07fccd98462bdcbbd"
+      "bytes": 1090200,
+      "sha256": "b6c2c451af3a16706dae794357084f72f5d0f9dc27db739f4da2079262d979b0"
     },
     {
       "path": "assets/r1590/ep1b02-boss-sloth-man.glb",
@@ -100589,7 +100589,7 @@
     }
   ],
   "fileCount": 20117,
-  "totalBytes": 2831196825,
+  "totalBytes": 2831196653,
   "webHTMLSha256": "2ab080f7a4a432e425c1640dc66e08f2233e164fe998010c7085620ce344c0e5",
   "largest": [
     {
