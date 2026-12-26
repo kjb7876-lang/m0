@@ -2826,7 +2826,7 @@ jobs:
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     needs: [verify, verify-cpu, verify-cpu-2, verify-summon]
     runs-on: ubuntu-22.04
-    timeout-minutes: 20
+    timeout-minutes: 45
     permissions:
       contents: read
       pages: write
