@@ -11,6 +11,7 @@ def rz(a):a=np.radians(a);return np.array([[np.cos(a),-np.sin(a),0],[np.sin(a),n
 SIDE=np.array([[0,0,-1.],[0,1,0],[1,0,0]])   # 옆그림 조각: 그림의 오른쪽이 앞(+Z)
 pt=lambda q:V(q[0],(488-q[1])/KG,q[2])
 class Asm:
+    op=5   # 가는 끝을 지우는 폭(화소)
     def __init__(s):s.P=[];s.N=[];s.F=[];s.U=[];s.W=[];s.im=[];s.n=0
     def tex(s,a):s.im.append(np.clip(a,0,255).astype(np.uint8));return len(s.im)-1
     def add(s,v,n,f,i,uv,w):
@@ -18,7 +19,7 @@ class Asm:
         s.P.append(v);s.N.append(n);s.F.append(np.asarray(f)+s.n);s.n+=len(v);s.U.append(np.c_[np.full(len(v),i),np.clip(uv,0,1)]);s.W+=[{w:1.}]*len(v) if isinstance(w,str) else w
     def slab(s,A,box,T,bone,at,back=None,M=np.eye(3),R=10.,step=2.5,tri=900,piv=None,ends=None):
         """그림 조각을 부풀린 덩이. T 반두께(화소), R 가장자리가 둥글어지는 폭(화소), back (그림,상자)=뒷면 결, piv 조각 안의 기준점(없으면 가운데), at 그 점이 놓일 자리"""
-        x0,y0,x1,y1=box;m=np.zeros((512,512),bool);m[y0:y1,x0:x1]=A[0][y0:y1,x0:x1];m=cv2.morphologyEx(m.astype(np.uint8),cv2.MORPH_OPEN,np.ones((5,5),np.uint8))>0;L,_=label(m);z=np.bincount(L.ravel());z[0]=0;m=L==z.argmax()
+        x0,y0,x1,y1=box;m=np.zeros((512,512),bool);m[y0:y1,x0:x1]=A[0][y0:y1,x0:x1];m=cv2.morphologyEx(m.astype(np.uint8),cv2.MORPH_OPEN,np.ones((s.op,s.op),np.uint8))>0;L,_=label(m);z=np.bincount(L.ravel());z[0]=0;m=L==z.argmax()
         e=gf(edt(m).astype(np.float32),.8);q=int(T/step)+3;xs=np.arange(x0-6,x1+6,step);ys=np.arange(y0-6,y1+6,step);zs=np.arange(-q,q+1)*step;c=e[np.clip(ys,0,511).astype(int)][:,np.clip(xs,0,511).astype(int)];d=np.clip(1-c/R,0,1);w=np.where(c>.4,T*np.sqrt(np.clip(1-d*d,0,1)),-4.)
         Vv=gf(np.minimum(w[:,:,None]-np.abs(zs)[None,None],8.),.5);G,Fc=Hull.net(None,Vv);px=piv or ((x0+x1)/2,(y0+y1)/2)
         class Q:world=staticmethod(lambda G:np.stack([(xs[0]+G[:,1]*step-px[0])/KG,(px[1]-ys[0]-G[:,0]*step)/KG,(zs[0]+G[:,2]*step)/KG],1))
@@ -179,6 +180,10 @@ def yoke(fo,o):
 SPEC={'172-kair10-time-gatekeeper-42':(yoke,'r1395/172-kair10-time-gatekeeper-42',dict(GAIN=1.2,CON=1.0,SAT=1.2,CR=.15)),'119-murder04-concealed-record-link':(book,'r1395/119-murder04-concealed-record-link',dict(GAIN=.9,CON=1.1,SAT=1.1,CR=.5)),'154-kair08-time-gatekeeper-27':(gate,'r1395/154-kair08-time-gatekeeper-27',dict(GAIN=.95,CON=1.1,SAT=1.2,CR=.5)),'06-late-footsteps':(shoes,'r1394/06-late-footsteps',dict(GAIN=.72,CON=1.1,SAT=1.,CR=.6,floor=0.))}
 def make(name,out,**o):
     T0=time.time();f,fo,K=SPEC[name];K={**dict(SAT=1.2,CON=1.1,GAIN=.9,CR=.5,floor=0.),**K,**o};a,R,cl=f(fo,K);P,N,F=np.vstack(a.P),nz(np.vstack(a.N)),np.vstack(a.F);im,uv=a.pack()
+    if K.get('dy'):   # 통째로 내리거나 올림(떠 있는 높이)
+        P=P+V(0,K['dy'],0)
+        for b in R.J:
+            if b!='root':R.J[b]=R.J[b]+V(0,K['dy'],0);R.T[b]=R.T[b]+V(0,K['dy'],0)
     class M:parts=[{'P':P[:,None],'UV':uv,'W':[[w] for w in a.W],'tag':'body'}]
     e=Engine(R,M.parts,lift='hips',clamp=('Death',),floor=K['floor']);res=e.author(cl(e),verbose=os.environ.get('VB')=='1')
     im=tone(im,K['SAT'],K['CON'],K['GAIN'],K['CR']);Image.fromarray(im).save(out+'.png');print(os.path.basename(out),write_glb(out+'.glb',R,M,P,N,F,im,res),'높이',round(float(P[:,1].max()),2),'바닥',round(float(P[:,1].min()),3),'삼각형',len(F),round(time.time()-T0,1),'초')

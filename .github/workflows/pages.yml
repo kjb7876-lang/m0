@@ -1034,7 +1034,6 @@ jobs:
           node r96/qa/r1970/r1970-cpu-check.cjs
           node r96/qa/r1971/r1971-cpu-check.cjs
           node r96/qa/r1973/r1973-cpu-check.cjs
-          node r96/qa/r1974/r1974-cpu-check.cjs
           node r96/qa/r2321/r2321-cpu-check.cjs
           node r96/qa/r2322/r2322-cpu-check.cjs
           node r96/qa/r2323/r2323-cpu-check.cjs
@@ -1066,15 +1065,25 @@ jobs:
           node r96/qa/r2792/r2792-cpu-check.cjs
           node r96/qa/r2793/r2793-cpu-check.cjs
           node r96/qa/r2794/r2794-cpu-check.cjs
-          node r96/qa/r2795/r2795-cpu-check.cjs
           node r96/qa/r2796/r2796-cpu-check.cjs
           node r96/qa/r2797/r2797-cpu-check.cjs
           node r96/qa/r2798/r2798-cpu-check.cjs
+          node r96/qa/r2807/r2807-cpu-check.cjs
+          node r96/qa/r2801/r2801-cpu-check.cjs
+          node r96/qa/r2804/r2804-cpu-check.cjs
+          node r96/qa/r2805/r2805-cpu-check.cjs
+          node r96/qa/r2808/r2808-cpu-check.cjs
+          node r96/qa/r2809/r2809-cpu-check.cjs
+          node r96/qa/r2810/r2810-cpu-check.cjs
+          node r96/qa/r2811/r2811-cpu-check.cjs
           node r96/qa/r1968/r1968-cpu-check.cjs
           node r96/qa/r1988/r1988-cpu-check.cjs
+          node r96/qa/r2234/r2234-cpu-check.cjs
+          node r96/qa/r1974/r1974-cpu-check.cjs
           node r96/qa/r2029/r2029-cpu-check.cjs
-          node r96/qa/r2216/r2216-cpu-check.cjs
-          node r96/qa/r2801/r2801-cpu-check.cjs
+          node r96/qa/r2812/r2812-cpu-check.cjs
+          node r96/qa/r2813/r2813-cpu-check.cjs
+          node r96/qa/r2806/r2806-cpu-check.cjs
           node r96/qa/r2802/r2802-cpu-check.cjs
           node r96/qa/r2803/r2803-cpu-check.cjs
           node r96/qa/r2269/r2269-cpu-check.cjs
@@ -1082,8 +1091,6 @@ jobs:
           node r96/qa/r2050/r2050-cpu-check.cjs
           node r96/qa/r2052/r2052-cpu-check.cjs
           node r96/qa/r2257/r2257-cpu-check.cjs
-          node r96/qa/r2234/r2234-cpu-check.cjs
-          node r96/qa/r2320/r2320-cpu-check.cjs
           python3 r96/qa/r2291/r2291-tint-check.py
       - name: R1397 draw cache budgets for big sheets (PC outline 14M, idle textures 60s) + hero sheet pre-upload CPU check
         run: node r96/qa/r1397/r1397-cpu-check.cjs

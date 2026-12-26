@@ -6233,6 +6233,121 @@
       "sha256": "53bfb462a29a7b8c23773c1351f811467f0dd4bd4145d07ed7c792ab733d91ad"
     },
     {
+      "path": "assets/mob3d/r2804-root-spilled-afterimage.glb",
+      "bytes": 278932,
+      "sha256": "4a5291fac8019ed56f8a33e97808dc9c87c17290bac87359515d5f3b00522d00"
+    },
+    {
+      "path": "assets/mob3d/r2805-ending-splice.glb",
+      "bytes": 249584,
+      "sha256": "0970443f6ee20bc265d5aed5ca938c680558d5b83b4f02020be96a5db2a738c2"
+    },
+    {
+      "path": "assets/mob3d/r2805-first-order-drill-knight.glb",
+      "bytes": 373904,
+      "sha256": "d5416b618f8777525f867cec8d09522b1a6cdf1c8f527bff9c927eae1c706b1f"
+    },
+    {
+      "path": "assets/mob3d/r2805-insomnia-faceless-patient.glb",
+      "bytes": 268096,
+      "sha256": "c86d981f79a9b49b9be0c3b46f44f254f5e7983b7c84e8636cd3e2bec8181220"
+    },
+    {
+      "path": "assets/mob3d/r2805-murder04-vacancy-mark-remnant.glb",
+      "bytes": 392292,
+      "sha256": "ea8d1aa944868b57b31962b1bf545d6e150b151006d2c5b20d33508f434f73ee"
+    },
+    {
+      "path": "assets/mob3d/r2805-stitched-herald.glb",
+      "bytes": 354052,
+      "sha256": "0795cee29d4c51ccddc2e6b27f846e029d61fcb828074813dde9a6b80e1cef3e"
+    },
+    {
+      "path": "assets/mob3d/r2807-kair03-timecore-order-wave-1.glb",
+      "bytes": 636228,
+      "sha256": "6ad21bad9115fbd0077f1539bb80bb1fad806c2e3150fe8efa6e36c30f1a558f"
+    },
+    {
+      "path": "assets/mob3d/r2807-kair05-time-gatekeeper-07.glb",
+      "bytes": 625920,
+      "sha256": "859f4c65100137f6eecc9a470d1203b00ad50ae8e36088137b8eaf36050cc8b1"
+    },
+    {
+      "path": "assets/mob3d/r2807-red-correction-mark.glb",
+      "bytes": 407576,
+      "sha256": "4eb4e45b0a643941c1bf9ea3da3d2eecd6ebf6964710056550517fc9c66d98d7"
+    },
+    {
+      "path": "assets/mob3d/r2807-torn-photo-wraith.glb",
+      "bytes": 409564,
+      "sha256": "c32765a5fb7d917db737da2511c888b77f4a15f0e0432ca324251b6c5bae0e5b"
+    },
+    {
+      "path": "assets/mob3d/r2808-alien-invader.glb",
+      "bytes": 375360,
+      "sha256": "ca703fd681ecd86051302a7c7c264035caf27e0bd67453cf667a26783c5688b6"
+    },
+    {
+      "path": "assets/mob3d/r2808-re-raised-challenger.glb",
+      "bytes": 359212,
+      "sha256": "82f862947e1b3eaa40614414f6db72993f9a0187b2d560d4b0080790576459b0"
+    },
+    {
+      "path": "assets/mob3d/r2809-applause-stand-afterimage.glb",
+      "bytes": 261692,
+      "sha256": "0b748e502d836802114e380f86822081adfd73d588a149732423f58af4f21784"
+    },
+    {
+      "path": "assets/mob3d/r2809-shadow-without-white.glb",
+      "bytes": 246360,
+      "sha256": "39fc95ddf1494f6e6b0ce7c8a95485eeb53a8dd65774f23523cec54778d05a94"
+    },
+    {
+      "path": "assets/mob3d/r2811-hando02-collapse-line-sentry.glb",
+      "bytes": 294696,
+      "sha256": "2151cdf1387ad0f5a7c2515f1e6c8e0ddc8a29c76ee7b6c64e0f37f6b60e0761"
+    },
+    {
+      "path": "assets/mob3d/r2811-kair02-time-gatekeeper-48.glb",
+      "bytes": 443292,
+      "sha256": "d1ef4788e9f22c17bbbefb8cabefa025925eaf04c3de0028049f03c378169385"
+    },
+    {
+      "path": "assets/mob3d/r2811-kair09-time-gatekeeper-31.glb",
+      "bytes": 528284,
+      "sha256": "5417cf4b00f1530d189b9e5e57282b76bf3d9d897ba71c9357bddc13acf0922f"
+    },
+    {
+      "path": "assets/mob3d/r2811-kair09-time-gatekeeper-32.glb",
+      "bytes": 527484,
+      "sha256": "51354a3f6d537552de04a2c51e2dcc006f16c0ae66a135d2af238919c98d6d54"
+    },
+    {
+      "path": "assets/mob3d/r2811-murder03-rooftop-memory-echo.glb",
+      "bytes": 418624,
+      "sha256": "f061de6638eb89d531d9851a0c79dcf5d5958d7dfafe0dfcfbc2c53dafa07782"
+    },
+    {
+      "path": "assets/mob3d/r2811-next-seat-shot.glb",
+      "bytes": 372196,
+      "sha256": "fb1975031f0f0cade5dfc6f03abc1e270edf54da3b59c12ba3ef8ce0b7b8e71e"
+    },
+    {
+      "path": "assets/mob3d/r2811-wall-clockhand-wreck.glb",
+      "bytes": 564356,
+      "sha256": "d4e46a1a54def299bbddb2f7df6b659a89a5ee70db0a67d32187b54db5345277"
+    },
+    {
+      "path": "assets/mob3d/r2812-dist05-black-pillar-gargoyle-beast.glb",
+      "bytes": 368928,
+      "sha256": "2a9df0855718b7f158db31305c3c0d0aa5613f64d011be5ab42a9b26247eac6d"
+    },
+    {
+      "path": "assets/mob3d/r2812-patched-rag-golem.glb",
+      "bytes": 351768,
+      "sha256": "d56efd73e33fb3b227c6fb5d1626fab92e81c658e761c043b138891c3bdc5bb7"
+    },
+    {
       "path": "assets/murder/hotel_clerk.png",
       "bytes": 379123,
       "sha256": "e2d0f504bef1ddddbd61e9dcaf1c5b9705fd41eb2dd393e0ed23e61d096532fb"
@@ -101154,8 +101269,8 @@
     },
     {
       "path": "mob-3d-hf-r1410.js",
-      "bytes": 122125,
-      "sha256": "d933458db0a6e2fde5586029770da009c2ddc4b32949d6060d7d5cc9de38e951"
+      "bytes": 124936,
+      "sha256": "343669798e6984e5be06c4d3a400ccdfefa0d7a3e11caff1e3cfd4c4b761c2cf"
     },
     {
       "path": "mob-3d-hq-r1339.js",
@@ -101179,8 +101294,8 @@
     },
     {
       "path": "mob-3d-r1317.js",
-      "bytes": 34271,
-      "sha256": "a9239833cd118808071efe9522af595454cc4e25a52ebb7c44ae57dd9eac62f9"
+      "bytes": 34296,
+      "sha256": "9495a0c16d0ce2e1e7ac2ee34ffe48fe34477a353c7c31f7f3b51c5b4ffb244a"
     },
     {
       "path": "mob-3d-r1322.js",
@@ -101264,8 +101379,8 @@
     },
     {
       "path": "mob-ash-death-r2781.js",
-      "bytes": 19180,
-      "sha256": "bc4afe58d55ca88d7092c338baf3220a551404ea6c8a3e6404e2c5100fadf986"
+      "bytes": 19433,
+      "sha256": "1e49bdd952f72ae1b43dd08061f9f76470d599558c0345aab5126c1c785be871"
     },
     {
       "path": "mob-attack-dots-r1065.js",
@@ -101514,8 +101629,8 @@
     },
     {
       "path": "mob3d-master-r1396.js",
-      "bytes": 38751,
-      "sha256": "8234b8574402e79ce50ad770431d056e08eb193607eec2f02c268206c65f63d3"
+      "bytes": 38992,
+      "sha256": "4e9c36b5e6324cd61405ae2d60d6243b80385c8f071bb8122ebd0d31721316d5"
     },
     {
       "path": "mobile-bonus-r286.js",
@@ -103308,8 +103423,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 20661,
-  "totalBytes": 2915047725,
+  "fileCount": 20684,
+  "totalBytes": 2924159455,
   "webHTMLSha256": "68996e11090942ddc3e49eca734337ffef7c523923fba6e9921512a0b2a9314c",
   "largest": [
     {
