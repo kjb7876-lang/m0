@@ -18,4 +18,9 @@ ok('어두워짐은 0에서 시작해 1로 끝나고 되돌아가지 않는다',
 ok('기본은 켜짐, 자동 검사 브라우저에서는 꺼짐',A.inspect().on===true&&make({},true).inspect().on===false);
 {const s={},B=make(s);B.set(false);ok('끄기가 저장되고 다음에도 꺼져 있다',B.inspect().on===false&&make(s).inspect().on===false);B.set(true);ok('다시 켤 수 있다',make(s,true).inspect().on===true);}
 ok('판정·보상·저장 글은 건드리지 않는다',!/\b(damage|gainXP|gainResonance|points)\s*[+*-]?=/.test(src)&&!/progress\s*[\[.][^;]{0,40}=(?!=)/.test(src));ok('새 키를 쓰지 않는다',!/keydown|keyup/.test(src));
+// 빛에 예민한 사람: 화면을 덮는 빛은 1초에 3번 넘게 바뀌지 않는다(심사 2026-12-26). 곱게 부서지는 모래알·빗금(crack)은 화면 밝기를 바꾸지 않아 뺀다
+{const cut=(a,b)=>{const i=src.indexOf(a),j=src.indexOf(b,i+1);return i<0||j<0?'':src.slice(i,j);},hz=t=>[...t.matchAll(/floor\(uS\*(\d+\.?\d*)\)/g)].map(m=>+m[1]);
+ const crack=src.indexOf('uS*46.'),beds=cut('uM<5.5','uM<6.5'),slow=src.match(/float slow\(float n\)\{float t=uS\*(\d+\.?\d*);/);
+ ok('병상 장면을 찾았다',beds.length>500&&crack>0,beds.length);ok('병상의 방 불빛·침대 불빛이 뚝뚝 바뀌지 않는다',hz(beds).length===0,hz(beds));ok('흔들리는 빛은 1초에 3번 아래',!!slow&&+slow[1]<3&&/lamp=[^;]*slow\(/.test(beds)&&/fl=slow\(/.test(beds),slow&&slow[1]);
+ const rush=beds.match(/trav=uS\*(\d+\.?\d*)\+pow\(k,3\.\)\*(\d+\.?\d*)/),sec=ROWS.ep1b09.sec;ok('밀려오는 침대 줄도 1초에 3줄 아래로 지나간다',!!rush&&(+rush[1]+3*rush[2]/sec)/2.7<3,rush&&(+rush[1]+3*rush[2]/sec)/2.7);}
 const n=checks.filter(Boolean).length;console.log(`R2954 ${n}/${checks.length} 통과`);process.exit(n===checks.length?0:1);

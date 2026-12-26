@@ -103,6 +103,8 @@ float fb(vec2 p){float s=0.,a=.5;for(int i=0;i<4;i++){s+=a*vn(p);p=p*2.03+17.1;a
 vec3 tap(vec2 u){vec2 e=smoothstep(vec2(-.004),vec2(.02),u)*smoothstep(vec2(-.004),vec2(.02),1.-u);return texture2D(uT,clamp(u,0.,1.)).rgb*e.x*e.y;}
 vec2 rot(vec2 p,float a){float c=cos(a),s=sin(a);return vec2(c*p.x-s*p.y,s*p.x+c*p.y);}
 float ss(float a,float b,float x){return smoothstep(a,b,x);}
+/* 불빛의 흔들림: 1초에 두 번 넘게 바뀌지 않고 부드럽게 이어진다(빛에 예민한 사람) */
+float slow(float n){float t=uS*2.;return mix(h2(vec2(floor(t),n)),h2(vec2(floor(t)+1.,n)),ss(.1,.9,fract(t)));}
 void main(){vec2 A=vec2(uA,1.),p=(v-uC)*A;float k=uK,r=length(p);vec3 c=vec3(0.);
 if(uM<.5){/* 검은 소용돌이: 방이 통째로 감겨 들어간다 */
  float q=k*k,lr=log(r+.03),R=mix(-.12,.13,ss(.08,.5,k))+ss(.6,1.,k)*1.7;
@@ -126,9 +128,9 @@ else if(uM<2.5){/* 기억이 가장자리부터 타들어 간다 */
  vec2 g2=v*A*18.+vec2(sin(uS+v.y*7.)*.5,-uS*2.2);vec2 gi=floor(g2),gf=fract(g2)-.5;float gh=h2(gi);c+=vec3(1.,.5,.16)*step(.93,gh)*exp(-dot(gf,gf)*70.)*ss(.1,.3,k)*(1.-ss(.8,1.,k));}
 else if(uM<3.5){/* 금고 벽이 갈라지고 눈보라가 들이친다 */
  float g=pow(ss(.06,.72,k),1.6)*uA*.62,x=p.x+(fb(vec2(v.y*5.,1.))-.5)*.12+(fb(vec2(v.y*21.,4.))-.5)*.03,sd=x<0.?-1.:1.,e=abs(x)-g;vec2 u=v-vec2(sd*g/uA,0.);c=tap(u);
- float wind=fb(vec2(p.x*2.2-uS*3.2,p.y*7.+p.x*1.6+uS*.7)),sn=0.;for(int i=0;i<3;i++){float s=9.+float(i)*8.;vec2 q=rot(v*A,-.32)*vec2(s*.42,s)+vec2(uS*(7.+float(i)*3.),uS*2.+float(i)*5.);vec2 qi=floor(q),qf=fract(q)-.5;sn+=step(.7,h2(qi+float(i)*13.))*ss(.42,.0,length(qf*vec2(.8,2.4)));}
- vec3 st=mix(vec3(.2,.28,.38),vec3(.86,.92,.97),ss(.25,.75,wind+(1.-r)*.18));c*=1.-.8*exp(-max(e,0.)*9.)*ss(.03,.2,k);c+=vec3(.75,.88,1.)*exp(-max(e,0.)*24.)*ss(.05,.2,k)*.55;c=mix(c,st,ss(.012,-.012,e)*ss(.04,.12,k));
- c+=vec3(.9,.95,1.)*sn*ss(.1,.6,k)*(.25+.75*ss(.25,-.05,e))*.8;c=mix(c,vec3(.84,.9,.95),ss(.6,.82,k)*.85);c*=1.-ss(.82,1.,k);}
+ float wind=fb(vec2(p.x*2.2-uS*1.7,p.y*7.+p.x*1.6+uS*.4)),sn=0.;for(int i=0;i<3;i++){float s=9.+float(i)*8.;vec2 q=rot(v*A,-.32)*vec2(s*.42,s)+vec2(uS*(7.+float(i)*3.),uS*2.+float(i)*5.);vec2 qi=floor(q),qf=fract(q)-.5;sn+=step(.7,h2(qi+float(i)*13.))*ss(.42,.0,length(qf*vec2(.8,2.4)));}
+ vec3 st=mix(vec3(.36,.45,.56),vec3(.76,.83,.89),ss(.2,.85,wind+(1.-r)*.18));c*=1.-.8*exp(-max(e,0.)*9.)*ss(.03,.2,k);c+=vec3(.75,.88,1.)*exp(-max(e,0.)*24.)*ss(.05,.2,k)*.55;c=mix(c,st,ss(.012,-.012,e)*ss(.04,.12,k));
+ c+=vec3(.9,.95,1.)*sn*ss(.1,.6,k)*(.25+.75*ss(.25,-.05,e))*.5;c=mix(c,vec3(.77,.83,.89),ss(.6,.82,k)*.85);c*=1.-ss(.82,1.,k);}
 else if(uM<4.5){/* 떨어진다 */
  float q=k*k,z=1.+uP.z*q,a=uP.x*ss(.05,.85,k);for(int i=0;i<10;i++){float f=float(i)/9.-.5;vec2 s=rot(p*(z+f*q*.35*uP.z),a+f*q*.12*uP.x);s.y-=uP.y*q*1.15+f*q*.34*uP.y;c+=tap(uC+s/A)/10.;}
  c*=1.-.55*q;float st=0.;for(int i=0;i<3;i++){float s=26.+float(i)*22.;vec2 g=vec2((v.x-.5)*uA*s*(1.+(v.y-.5)*.25),v.y*(2.2+float(i))-uS*(1.+k*5.+float(i)));vec2 gi=floor(g),gf=fract(g);st+=step(.8,h2(gi+float(i)*9.))*ss(.5,.0,abs(gf.x-.5)*2.6)*ss(0.,.5,gf.y)*ss(1.,.6,gf.y)*(.5-float(i)*.12);}
@@ -137,7 +139,7 @@ else if(uM<4.5){/* 떨어진다 */
  if(uP.w>1.5){float wl=mix(-.25,1.35,pow(ss(.28,.92,k),1.4))+(fb(vec2(v.x*3.4+uS*.7,uS*.5))-.5)*.2+sin(v.x*9.+uS*2.3)*.015,e=wl-v.y,fo=fb(vec2(v.x*13.+uS*.6,v.y*26.-uS*1.5));vec3 w=mix(vec3(.035,.06,.075),vec3(.004,.007,.012),ss(0.,.55,e));w+=vec3(.2,.32,.36)*pow(fb(vec2(v.x*7.+fo,v.y*11.-uS)),4.)*exp(-max(e,0.)*4.)*2.2;c=mix(c,w,ss(0.,.012,e));c+=vec3(.78,.86,.86)*exp(-abs(e-.012)*42.)*ss(.3,.62,fo)*.9+vec3(.5,.6,.62)*ss(.6,.8,fo)*exp(-max(e,0.)*13.)*step(0.,e)*.5;}
  c*=1.-ss(.74,1.,k);}
 else if(uM<5.5){/* 불이 꺼지고, 어둠에서 병상이 밀려온다 */
- float fl=step(.35,h2(vec2(floor(uS*13.),3.)));c=tap(v)*mix(1.,.12+.5*fl,ss(.0,.12,k))*(1.-ss(.12,.3,k));float hy=.7+.02*sin(uS*9.)*k,trav=uS*1.6+pow(k,3.)*26.,vis=ss(.16,.36,k);vec3 b=vec3(0.);float hit=0.,zz=99.;
+ float fl=slow(3.);c=tap(v)*mix(1.,.36+.24*fl,ss(.0,.12,k))*(1.-ss(.12,.3,k));float hy=.7+.02*sin(uS*9.)*k,trav=uS*1.6+pow(k,3.)*9.,vis=ss(.16,.36,k);vec3 b=vec3(0.);float hit=0.,zz=99.;
  /* 침대 줄: 화면 한 점에서 깊이 z 로 나아가며 매트리스 윗면·앞면·옆면·다리 가운데 가장 먼저 닿는 것을 찾는다 */
  float hh=hy-v.y;if(hh>.012){float s=hh/.62,x0=(v.x-.5)*uA*1.55,r0=floor((.5/s*1.9+trav)/2.7);
   for(int i=0;i<3;i++){float row=r0+float(i),z0=(row*2.7+.3-trav)/1.9,z1=(row*2.7+2.4-trav)/1.9,sh=(h2(vec2(row,5.))-.5)*.5+sin(uS*7.+row)*.02;if(z1<.02)continue;z0=max(z0,.02);
@@ -146,7 +148,7 @@ else if(uM<5.5){/* 불이 꺼지고, 어둠에서 병상이 밀려온다 */
    /* 윗면 */float zt=.54/s;if(zt>=z0&&zt<=z1&&zt<zz){float Xt=x0*zt+sh,ct=floor(Xt/1.5+.5),l=Xt-ct*1.5,fz=(zt*1.9+trav)-(row*2.7+1.35),ob=h2(vec2(ct,row));if(abs(l)<.5&&ob>.1){zz=zt;hit=1.;vec2 f=vec2(l,fz);float cr=fb(f*vec2(5.,3.)+ob*31.),fo=fb(vec2(l*3.+fz*1.5+ob*5.,fz*2.));vec3 t=vec3(.68,.72,.68)*(.5+.55*cr+.35*ss(.45,.6,fo));if(fz>.5&&abs(l)<.36&&fz<.98){float e=min(.36-abs(l),min(fz-.5,.98-fz));t=vec3(.86,.88,.83)*(.62+.45*ss(0.,.12,e))*(.85+.25*cr);}else if(ob>.72)t=mix(t,vec3(.22,.03,.028),ss(.48,.62,fb(f*2.4+ob*9.))*.92);t*=.7+.3*ss(.5,.4,abs(l));b=t;}}
    /* 옆면: 가운데서 벗어난 침대는 안쪽 옆이 보인다 */for(int j=0;j<2;j++){float cx=c0+(x0>0.?float(j):-float(j)),zs=(cx*1.5+(x0>0.?-.5:.5)-sh)/(abs(x0)<.001?.001:x0),Hs=1.-s*zs;if(zs>z0&&zs<z1&&zs<zz&&Hs>0.&&Hs<.46&&h2(vec2(cx,row))>.1){float fz=(zs*1.9+trav)-(row*2.7+1.35),m=step(.29,Hs),lg=step(.95,abs(fz)),rl=step(abs(Hs-.2),.018);if(m+lg+rl>.5){zz=zs;hit=1.;b=m>.5?vec3(.33,.37,.35)*(.6+.5*fb(vec2(fz*4.,Hs*5.)))*(.7+.3*ss(.29,.44,Hs)):vec3(.12,.14,.145);}}}
    if(hit>.5)break;}}
- float lamp=.55+.45*step(.22,h2(vec2(floor(uS*8.),floor(zz*.35))));b*=exp(-zz*.27)*1.35*lamp*vec3(.86,1.,.93);if(hit<.5){float hh=hy-v.y;if(hh>.01){float z=.62/hh;b=vec3(.045,.055,.052)*exp(-z*.3)*(.6+.6*fb(vec2((v.x-.5)*z*6.,z*3.8+trav*2.)));}}
+ float lamp=.7+.3*slow(floor(zz*.35)+5.);b*=exp(-zz*.27)*1.35*(.5+.5*ss(.15,1.5,zz))*lamp*vec3(.86,1.,.93);if(hit<.5){float hh=hy-v.y;if(hh>.01){float z=.62/hh;b=vec3(.045,.055,.052)*exp(-z*.3)*(.6+.6*fb(vec2((v.x-.5)*z*6.,z*3.8+trav*2.)));}}
  c+=b*vis;c+=vec3(.75,.85,.8)*ss(.72,.9,k)*.35*fb(v*A*vec2(3.,9.)+uS*4.);c*=1.-ss(.84,.97,k);}
 else if(uM<6.5){/* 시간이 멎고, 허공이 찢어져 검은 모래가 쏟아진다 */
  float w=pow(ss(.22,1.,k),2.1)*1.5+ss(.2,.26,k)*.004,y=v.y*7.,zg=(abs(fract(y*.5)-.5)-.25)*.16+(abs(fract(y*1.37+.3)-.5)-.25)*.07+(fb(vec2(y*3.,2.))-.5)*.06,x=p.x-zg+.04,reach=ss(0.,.34,k*1.0-abs(v.y-.62)*.42-.1),e=abs(x)-w*reach-(reach>.02?.0:-9.*0.);
