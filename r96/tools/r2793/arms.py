@@ -2,7 +2,9 @@
 표 = 몹 이름: [팔…]. 팔 = s 쪽(R·L), art (시트, 칸), path 어깨→손목(화소), r 반지름(화소), hand (상자, 반두께), sc 크기, el 팔꿈치 자리(0~1), dx 어깨를 바깥으로(m), dy 위로, out 벌어짐, more 손에 쥔 다른 덩이 [(상자, 반두께)…], fl 납작함"""
 from hull import *
 AK=('atk_side6',3)
-SIDE={   # 옆그림에서 지울 자리(앞뒤로 나온 손): 깎은 몸에 손 조각이 남지 않게
+SIDE={
+ '08-clockwork-scavenger':[(100,262,186,445)],
+ '203-black-pillar-gargoyle-b':[(100,290,196,420),(318,290,420,420),(180,140,248,250),(285,140,335,235)],   # 옆그림에서 지울 자리(앞뒤로 나온 손): 깎은 몸에 손 조각이 남지 않게
  '16-next-seat-shot':[(284,255,512,346)],
  '212-fallen-sentinel-mid':[(280,60,460,112),(384,60,460,196)],
  '108-hando01-wall-erosion-seal-soldier':[(306,290,512,358),(0,392,236,512)],
@@ -10,7 +12,9 @@ SIDE={   # 옆그림에서 지울 자리(앞뒤로 나온 손): 깎은 몸에 �
  '18-re-raised-challenger':[(318,250,512,362),(0,236,222,344)],
  '03-chalk-escaped-writing':[(318,292,512,408),(0,250,222,412)],
 }
-FRONT={   # 앞그림에서 지울 자리(따로 지은 팔다리가 대신한다): 깎기 전에 뺀다. x0,y0,x1,y1
+FRONT={
+ '08-clockwork-scavenger':[(90,258,188,450)],
+ '203-black-pillar-gargoyle-b':[(100,140,236,262),(100,262,204,350),(283,140,400,372),(300,372,400,400)],   # 앞그림에서 지울 자리(따로 지은 팔다리가 대신한다): 깎기 전에 뺀다. x0,y0,x1,y1
  '13-wall-clockhand-wreck':[(100,130,236,206)],
  '16-next-seat-shot':[(288,262,380,378)],
  '212-fallen-sentinel-mid':[(220,50,380,108),(220,50,282,150),(346,50,380,170)],
@@ -24,6 +28,8 @@ FRONT={   # 앞그림에서 지울 자리(따로 지은 팔다리가 대신한�
 }
 FILL={'01-blindfold-cultist':[(194,328,222,400),(303,322,340,394)]}   # 앞그림의 손: 모양은 두고 옷 빛깔로 덮는다
 ARMS={
+ '08-clockwork-scavenger':[dict(art=AK,path=[(216,252),(250,251),(285,254),(320,257),(366,253)],r=[25,26,24,14,12],hand=((364,208,466,288),8),el=.5,sc=.84,out=.22,sd=(.5,0,-.85))],
+ '203-black-pillar-gargoyle-b':[dict(s=q,art=AK,path=[(318,262),(345,292),(366,293),(392,291),(414,289)],r=[12,11,10,9,9],hand=((410,274,484,310),7),el=.45,sc=1.0,out=.34,dy=.0,sd=((-.5 if q=='L' else .5),0,-.85)) for q in 'RL'],
  '16-next-seat-shot':[dict(s='L',art=('atk_side6',3),path=[(248,240),(274,240),(298,237),(326,239),(352,237),(380,234)],r=[13,14,11,12,11.5,15],el=.33,at=(296,240),out=.2,sc=1.14,fl=1.,sd=(-.55,0,-.85))],
  '05-alien-invader':[dict(s=q,art=AK,path=[(300,330),(326,346),(352,360),(384,372),(410,381)],r=[20,21,19,17,14],hand=((402,352,492,446),15),el=.45,sc=1.08) for q in 'RL'],
  '19-black-loop-sparrer':[dict(s=q,art=AK,path=[(272,247),(298,249),(324,250),(352,252),(378,254)],r=[25,25,24,23,20],hand=((366,220,432,290),30),el=.5,sc=1.22) for q in 'RL'],
@@ -44,7 +50,7 @@ ARMS={
 }
 TOWER={'13-wall-clockhand-wreck':[('chest',[(224,200),(172,222),(122,240)],[20,23,22],[(236,206,.10),(178,226,-.08),(118,246,-.30)],[21,25,24],.62)]+[('chest',[(x,y+50),(x,y+22),(x,y)],[12,12,13],[(x-2,y+46,z),(x-2,y+17,z),(x-2,y+15,z),(x-2,y-2,z)],[12,12,16,16],1.) for x,y,z in ((216,150,.06),(187,160,-.06),(157,175,-.18),(127,192,-.29))]}   # 어깨 위 성벽과 탑 넷
 BAND={'01-blindfold-cultist':dict(uv=[(256,167),(284,167)],r=5.5,c=(270,167),rx=19,rz=20,tint=.55)}   # 머리에 두른 띠
-LEGS={   # 다리 = s 쪽, art, path 엉덩이→무릎→발목, r, foot (신 상자, 반두께). 길이는 몸의 다리에 맞춘다
+LEGS={ '08-clockwork-scavenger':[dict(s=q,art=AK,path=[(318,346),(335,362),(348,388),(342,414),(336,440)],r=[26,26,24,20,20],foot=((305,434,413,478),20),sd=(0,0,-1.)) for q in 'RL'], '203-black-pillar-gargoyle-b':[dict(s=q,art=AK,path=[(298,318),(326,338),(349,362),(306,400),(320,452)],r=[18,17,14,12,11],under=-.03,rk=1.2,foot=((291,452,398,488),12),sd=(0,0,-1.)) for q in 'RL'],   # 다리 = s 쪽, art, path 엉덩이→무릎→발목, r, foot (신 상자, 반두께). 길이는 몸의 다리에 맞춘다
  '05-alien-invader':[dict(s=q,art=AK,path=[(262,366),(266,386),(262,408),(270,430),(284,448)],r=[26,24,19,16,15],foot=((262,442,370,488),18)) for q in 'RL'],
  '19-black-loop-sparrer':[dict(s=q,art=AK,path=[(276,340),(300,358),(319,380),(327,412),(327,448)],r=[24,25,24,22,19],rk=1.18,foot=((302,440,388,489),21)) for q in 'RL'],
  '18-re-raised-challenger':[dict(s=q,art=AK,path=[(282,364),(302,373),(320,388),(324,420),(322,454)],r=[8,10,12,12,10],rk=1.25,foot=((305,450,384,488),11)) for q in 'RL'],
@@ -58,13 +64,15 @@ LEGS={   # 다리 = s 쪽, art, path 엉덩이→무릎→발목, r, foot (신 �
  '17-patched-rag-golem':[dict(s=q,art=('atk_side6',3),path=[(256,356),(276,378),(294,400),(290,430),(288,462)],r=[36,35,34,33,32],foot=((249,454,348,489),26)) for q in 'RL'],
  '13-wall-clockhand-wreck':[dict(s=q,art=('atk_side6',3),path=[(280,366),(302,386),(320,402),(315,430),(308,452)],r=[34,34,34,33,34],foot=((266,434,388,484),28),stiff=1,hard=1,sd=(0,0,-1.)) for q in 'RL'],
 }
-PLATE={'03-chalk-escaped-writing':[dict(box=(188,164,344,226),T=7,z=.165,s=1.04)],   # 앞그림의 얼굴 판: 부푼 머리 앞에 납작하게 단다
+PLATE={'08-clockwork-scavenger':[dict(box=(154,150,238,250),T=9,z=-.10,s=1.05,tri=700,bone='chest'),dict(box=(256,330,304,452),T=4,z=.13,s=.7,tri=300,bone='hips',swing='thL',sw=.45,y=.13),dict(box=(166,318,258,418),T=5,z=.10,s=.7,tri=400,bone='hips',swing='thR',y=.10),dict(art=('walk_up4',0),fx=-1.,poly=[(270,300),(302,300),(322,372),(306,430),(290,456),(266,440),(252,360)],box=(250,300,324,458),T=5,z=-.19,s=.72,tri=400,bone='hips',swing='thR',y=.12),dict(art=('walk_up4',0),fx=-1.,poly=[(205,300),(268,300),(256,350),(246,400),(236,425),(160,425),(160,360)],box=(158,300,270,426),T=5,z=-.17,s=.72,tri=400,bone='hips',swing='thR',y=.12),dict(art=('walk_up4',0),fx=-1.,poly=[(306,310),(345,330),(360,420),(322,420),(320,372)],box=(304,310,362,422),T=5,z=-.15,s=.72,tri=250,bone='hips',swing='thL',y=.12)],
+ '203-black-pillar-gargoyle-b':[dict(box=(281,140,328,368),T=9,z=-.12,s=1.12,tri=800,bone='chest'),dict(box=(190,180,236,362),T=9,z=-.12,s=1.12,tri=700,bone='chest')],
+ '03-chalk-escaped-writing':[dict(box=(188,164,344,226),T=7,z=.165,s=1.04)],   # 앞그림의 얼굴 판: 부푼 머리 앞에 납작하게 단다
  '212-fallen-sentinel-mid':[dict(sheet=('idle_side4',0),box=(306,80,440,192),ax=306,T=9,z=.10,s=1.05,tri=900)],
 }   # 투구 볏: 옆그림의 부채꼴을 얇게 세운다
 def legs(a,name,folder,art,R,H):
     o=[]
     for q in LEGS.get(name,()):
-        n=q['s'];A=art(folder,*q['art']);p=np.array(q['path'],float);l=np.r_[0,np.cumsum(np.linalg.norm(np.diff(p,axis=0),axis=1))];S,K,E_=R.J['th'+n],R.J['si'+n],R.J['ft'+n];b=q['foot'][0];hf=(b[3]-b[1])/KG;sc=(S[1]-hf*.8)/l[-1];k=l[2]/l[-1];an=V(E_[0],hf*.8,E_[2]);kn=S+(an-S)*k+V(0,0,.02)
+        n=q['s'];A=art(folder,*q['art']);p=np.array(q['path'],float);l=np.r_[0,np.cumsum(np.linalg.norm(np.diff(p,axis=0),axis=1))];S,K,E_=R.J['th'+n],R.J['si'+n],R.J['ft'+n];b=q['foot'][0];hf=(b[3]-b[1])/KG;sc=(S[1]-hf*.8)/l[-1];k=l[2]/l[-1];an=V(E_[0],hf*.8,E_[2] if 'under' not in q else S[2]+q['under']);kn=S+(an-S)*k+V(0,0,.02)
         R.J['si'+n]=R.T['th'+n]=kn;R.J['ft'+n]=R.T['si'+n]=an;R.T['ft'+n]=V(an[0],.012,an[2]+(b[2]-p[-1][0])/KG-.03)
         pt_=[S+(kn-S)*(x/l[2]) if x<=l[2] else kn+(an-kn)*((x-l[2])/(l[-1]-l[2])) for x in l];i=len(a.W);rr=q.get('rk',1.)*np.array(q['r'])
         a.rod(A,[tuple(v) for v in p],q['r'],[(v[0],488-v[1]*KG,v[2]) for v in pt_],list(rr),'si'+n,n=24,m=14,side=q.get('sd',(-1. if n=='R' else 1.,0,0)),flat=.92,w=280,h=90,**(dict(hard=1,dent=.07) if q.get('hard') else {}))
@@ -73,6 +81,9 @@ def legs(a,name,folder,art,R,H):
         cx=(p[-1][0]);a.slab(A,b,q['foot'][1],'ft'+n,V(an[0],0.,an[2]),M=asm_side(n),R=q['foot'][1]*1.2,step=2.5,tri=700,piv=(cx,b[3]-2));o.append('l'+n)
     return o
 def asm_side(n):return np.array([[0,0,-1.],[0,1,0],[1,0,0]])   # 그림의 오른쪽이 앞(+Z)
+def shard_cut(A,poly):
+    from PIL import Image,ImageDraw
+    m=Image.new('L',A[0].shape[::-1],0);ImageDraw.Draw(m).polygon([tuple(p) for p in poly],fill=255);return A[0]&(np.asarray(m)>0),A[1]
 def build(a,name,folder,art,R,H):
     """→ 뺄 팔 이름들. 뼈 자리도 새 팔에 맞춘다"""
     o=[]
@@ -86,7 +97,9 @@ def build(a,name,folder,art,R,H):
         for b,T in ([q['hand']] if 'hand' in q else [])+q.get('more',[]):a.slab(A,b,T,'fore'+n,W_,M=M*q.get('sc',1.),R=T*1.1,step=2.,tri=700,piv=tuple(p[-1]))
         o.append('a'+n)
     for q in PLATE.get(name,()):
-        side='sheet' in q;A=art(folder,*(q['sheet'] if side else ('walk_down4',a.cell)));b=q['box'];a.slab(A,b,q['T'],q.get('bone','head'),V((q['ax']-a.cf)/KG if side else ((b[0]+b[2])/2-a.cf)/KG,(488-(b[1]+b[3])/2)/KG-a.g0+q.get('y',0.),R.J['head'][2]+q['z']),M=(asm_side('R') if side else np.eye(3))*q.get('s',1.),R=q['T']*1.2,step=2.,tri=q.get('tri',700))
+        side='sheet' in q;A=art(folder,*(q['sheet'] if side else q.get('art',('walk_down4',a.cell))));A=shard_cut(A,q['poly']) if 'poly' in q else A;b=q['box'];i=len(a.W);a.slab(A,b,q['T'],q.get('bone','head'),V((q['ax']-a.cf)/KG if side else ((b[0]+b[2])/2-a.cf)/KG,(488-(b[1]+b[3])/2)/KG-a.g0+q.get('y',0.),R.J['head'][2]+q['z']),M=(asm_side('R') if side else np.diag([q.get('fx',1.)]*1+[1.,q.get('fx',1.)]))*q.get('s',1.),R=q['T']*1.2,step=2.,tri=q.get('tri',700))
+        if 'swing' in q:   # 옷자락: 위는 허리, 아래로 갈수록 넓적다리를 따라가 걸을 때 흔들리고 쓰러질 때 접힌다
+            v=np.vstack(a.P)[i:,1];t=np.clip((v.max()-v)/(np.ptp(v)+1e-6)*1.,0,q.get('sw',.7));a.W[i:]=[{m:w for m,w in ((q.get('bone','hips'),1-x),(q['swing'],x)) if w>.01} for x in t.tolist()]
     for bone,uv,ur,P_,r_,fl in TOWER.get(name,()):   # 모난 탑과 성벽: 앞그림 띠를 두른 네모 들보. P_ = (앞그림 x, y, 앞뒤 m)
         a.rod(art(folder,'walk_down4',a.cell),uv,ur,[((x-a.cf)/KG,y+a.g0*KG,R.J['head'][2]+z) for x,y,z in P_],r_,bone,n=9,m=16,side=(0,0,1.),flat=fl,hard=1,box=1,dent=.05,w=120,h=70)
     if name in BAND:

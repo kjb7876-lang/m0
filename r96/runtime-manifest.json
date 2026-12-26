@@ -5328,11 +5328,6 @@
       "sha256": "4d30ac2b784aa027339a991b75ab2b76ca58af45006942d8bb7f5b13acf477b1"
     },
     {
-      "path": "assets/mob3d/r1974-dist05-black-pillar-gargoyle.glb",
-      "bytes": 655480,
-      "sha256": "60277416fc191ea4992eceecc6e1962e0fb1366b21d294b62bef86ca548694ef"
-    },
-    {
       "path": "assets/mob3d/r1975-dist06-hellgate-sentry-demon.glb",
       "bytes": 330148,
       "sha256": "1f96bae71e6dc6fc21ecc3a85f4e7a19e20705379fd14e5f69d8e25e80864b07"
@@ -5491,11 +5486,6 @@
       "path": "assets/mob3d/r2028-ep1b09-snowfield-lurking-walker.glb",
       "bytes": 708400,
       "sha256": "6466857b6ccfb4a04ff53bc03e8f35e78507bfe066f83de1447023c6041f0018"
-    },
-    {
-      "path": "assets/mob3d/r2029-ep1b09-clockwork-scavenger.glb",
-      "bytes": 773636,
-      "sha256": "5e190802981c458c179789f5f958cead489c0e5ea0d775711492854be92c1551"
     },
     {
       "path": "assets/mob3d/r2044-u206-memory-migration-linker.glb",
@@ -5708,11 +5698,6 @@
       "sha256": "9f0f21e8b89c63f7f7dcb00f83b3d0455a6810b135c3a1e1dc276044afd12e0d"
     },
     {
-      "path": "assets/mob3d/r2244-late-footsteps.glb",
-      "bytes": 486164,
-      "sha256": "acaa55c73faceedacc2abba9b5660d72dc0d026f529ea2566201d2a404952778"
-    },
-    {
       "path": "assets/mob3d/r2245-stand-gaze.glb",
       "bytes": 776764,
       "sha256": "ad91a0f791eff3614651bb7171c8f3afb56850be802ebc1882c7fd3fef3701fc"
@@ -5746,11 +5731,6 @@
       "path": "assets/mob3d/r2251-sealed-names.glb",
       "bytes": 655960,
       "sha256": "ec1051d767b3b42d2892c44222c4011789c90454c5a86eba0b1bb1ea5edaba21"
-    },
-    {
-      "path": "assets/mob3d/r2320-dist05-black-pillar-gargoyle-beast.glb",
-      "bytes": 766008,
-      "sha256": "3b7412688cfe400ca38466edcc7c42055c2eb721120578ab0d7a4989f03cd380"
     },
     {
       "path": "assets/mob3d/r2783-dist04-nameless-comrade.glb",
@@ -6341,6 +6321,26 @@
       "path": "assets/mob3d/r2811-wall-clockhand-wreck.glb",
       "bytes": 564356,
       "sha256": "d4e46a1a54def299bbddb2f7df6b659a89a5ee70db0a67d32187b54db5345277"
+    },
+    {
+      "path": "assets/mob3d/r2812-dist05-black-pillar-gargoyle-beast.glb",
+      "bytes": 358380,
+      "sha256": "65b7eacdb1b6d15017f1a308a179ec9bac8b68e8c17bd0be600752bb288a5b2c"
+    },
+    {
+      "path": "assets/mob3d/r2812-dist05-black-pillar-gargoyle.glb",
+      "bytes": 299820,
+      "sha256": "43d03ec94e26e72f997c4018eca5623dc932805635b85f558463adab76821a5f"
+    },
+    {
+      "path": "assets/mob3d/r2812-ep1b09-clockwork-scavenger.glb",
+      "bytes": 510880,
+      "sha256": "39eabf2c76f61a5be904bb10a16630b39c4692e99a21e30ded43b2afa6b1f4a7"
+    },
+    {
+      "path": "assets/mob3d/r2812-late-footsteps.glb",
+      "bytes": 208228,
+      "sha256": "43874a0f91e798f337f60b6b7f22fac570a84e86c96e8be065924ce3a7296cdd"
     },
     {
       "path": "assets/murder/hotel_clerk.png",
@@ -101219,8 +101219,8 @@
     },
     {
       "path": "mob-3d-hf-r1410.js",
-      "bytes": 123715,
-      "sha256": "1183d465eae0a9bea2723df2b5f98642e23a590f303ee0ccfb5e59e381b4dac6"
+      "bytes": 123707,
+      "sha256": "f06485047fa67e92ca1362e72683a57d6bc962b0048b0f81f3ad9abeacad9a6b"
     },
     {
       "path": "mob-3d-hq-r1339.js",
@@ -103369,7 +103369,7 @@
     }
   ],
   "fileCount": 20673,
-  "totalBytes": 2926874848,
+  "totalBytes": 2925570860,
   "webHTMLSha256": "3f1f5a7f3e2254a9179db82bda74e5427efb8cf2928087843dc9d1dbe1c17c2b",
   "largest": [
     {

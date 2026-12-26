@@ -19099,7 +19099,6 @@
     "assets/mob3d/r1970-ep1a10-white-mask-of-pride.glb",
     "assets/mob3d/r1971-ep1a09-glass-wraith.glb",
     "assets/mob3d/r1973-dist06-summoning-fallen-angel.glb",
-    "assets/mob3d/r1974-dist05-black-pillar-gargoyle.glb",
     "assets/mob3d/r1976-ep1a08-stabilization-enforcer.glb",
     "assets/mob3d/r1983-ep1a09b-fallen-guard.glb",
     "assets/mob3d/r1988-mechanized-prison-knight.glb",
@@ -19116,7 +19115,6 @@
     "assets/mob3d/r2023-ep1b08-electrode-warden-knight.glb",
     "assets/mob3d/r2027-ep1b09-walking-small-robot.glb",
     "assets/mob3d/r2028-ep1b09-snowfield-lurking-walker.glb",
-    "assets/mob3d/r2029-ep1b09-clockwork-scavenger.glb",
     "assets/mob3d/r2044-u206-memory-migration-linker.glb",
     "assets/mob3d/r2216-kair03-timecore-order-wave-1.glb",
     "assets/mob3d/r2216-kair03-timecore-order-wave-3.glb",
@@ -19154,7 +19152,6 @@
     "assets/mob3d/r2249-next-seat-shot.glb",
     "assets/mob3d/r2250-paper-figure.glb",
     "assets/mob3d/r2251-sealed-names.glb",
-    "assets/mob3d/r2320-dist05-black-pillar-gargoyle-beast.glb",
     "assets/r2293/OFL.txt",
     "assets/r2293/brush.woff2",
     "assets/r2293/edge.webp",
@@ -19184,7 +19181,6 @@
     "assets/mob3d/r2210-kair02-time-gatekeeper-43.glb",
     "assets/mob3d/r2212-kair02-time-gatekeeper-45.glb",
     "assets/mob3d/r2215-kair02-time-gatekeeper-48.glb",
-    "assets/mob3d/r2244-late-footsteps.glb",
     "assets/r1590/murder03-boss-blue-executor.glb",
     "assets/r945/hwando-ink-moon.webp",
     "assets/r1590/samong-s06-boss-command-craft.glb",
@@ -19883,7 +19879,11 @@
     "assets/mob3d/r2811-kair02-time-gatekeeper-48.glb",
     "assets/mob3d/r2811-wall-clockhand-wreck.glb",
     "assets/mob3d/r2811-faceless-student.glb",
-    "assets/mob3d/r2811-hando02-collapse-line-sentry.glb"
+    "assets/mob3d/r2811-hando02-collapse-line-sentry.glb",
+    "assets/mob3d/r2812-dist05-black-pillar-gargoyle.glb",
+    "assets/mob3d/r2812-dist05-black-pillar-gargoyle-beast.glb",
+    "assets/mob3d/r2812-ep1b09-clockwork-scavenger.glb",
+    "assets/mob3d/r2812-late-footsteps.glb"
   ],
   "mediaPaths": [
     "assets/final42-r88/effects/081/atlas.png",
@@ -20958,5 +20958,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "01129c3cec92a288f67b1d537e2ae17226e5102b1f2364216bb32d2038c5caa8"
+  "runtimeManifestSHA256": "0bede64fc0f620cde2037269eb02937e42da7c5d967569c8b15c93008d2aa1a2"
 }

@@ -52,7 +52,7 @@ def rig(h,P,hy,leg,ab,hand,robe,sh):
         x=lx[s];R.add('th'+n,V(x*.82,Y(hy-.01),zh),V(x*.95,Y(hy*.53),zk),'hips');R.add('si'+n,V(x*.95,Y(hy*.53),zk+.012),V(x,Y(.055),zf-.03),'th'+n);R.add('ft'+n,V(x,Y(.055),zf-.03),V(x,lo+.01,zf+.09),'si'+n)
         side=sm(-cw,cw,(P[:,0]-mid)*s)
         if h.otag is not None:side=np.where(h.otag=='l'+n,1.,np.where(np.char.startswith(h.otag.astype(str),'l'),0.,side))
-        up=sm(hy+.02,hy-.10-.06*robe,y)*(1-.35*robe);up=up if h.otag is None or not legs_ else np.where(h.otag=='tr',up*.4,up);q=side*up;kn=sm(hy*.53+.035,hy*.53-.035,y);an=sm(.085,.035,y)
+        up=sm(hy+.02,hy-.10-.06*robe,y)*(1-.35*robe);up=up if h.otag is None or not legs_ else np.where(h.otag=='tr',up*.4,up);q=side*up*LW;kn=sm(hy*.53+.035,hy*.53-.035,y);an=sm(.085,.035,y)
         W['th'+n]=q*(1-kn);W['si'+n]=q*kn*(1-an);W['ft'+n]=q*kn*an
     L=W['thL']+W['siL']+W['ftL']+W['thR']+W['siR']+W['ftR']
     for n in ('hips','body','chest'):W[n]=W[n]*(1-L)
@@ -75,6 +75,8 @@ def rig(h,P,hy,leg,ab,hand,robe,sh):
 def fin(rows):
     """마지막 칸에서 움직인 뼈를 모두 제자리로(안 적은 뼈는 마지막 값에 머문다)"""
     t,d=rows[-1];return rows[:-1]+[(t,{**{k:(0,)*len(v) for _,q in rows[:-1] for k,v in q.items()},**d})]
+LW=1.   # 몸통 아랫단이 넓적다리를 따라가는 정도(다리를 따로 단 몹은 줄인다)
+LA=1.   # 쓰러질 때 왼팔(물건을 안은 팔)이 벌어지는 정도
 def clips(R,parts,H,style,arm,stoop,st,wt,armw,heavy,fall='fwd',sag=.4,fp=1.,floor=0.,fy=0.,lk=1.,hs=.93,pit=1.,tw_=1.,pb=1.,rc=54.,ln=1.,stp=1.,fb=1.,wb=0.):
     e=Engine(R,parts,ik={n:dict(b=('th'+n[1],'si'+n[1],'ft'+n[1]),sp='world',body=.45) for n in ('lR','lL')},lift='hips',clamp=('Idle','Walk','Attack','Hit','Death'),floor=floor,base={'hips.t':(0,-.012,0)});IT=2.8;a=armw;g=stoop
     # 몸이 바닥에 눕는 동작은 발을 풀어 준다
@@ -119,7 +121,7 @@ def clips(R,parts,H,style,arm,stoop,st,wt,armw,heavy,fall='fwd',sag=.4,fp=1.,flo
        (1.05,{'hips.t':(.02,-hp*.85,.22),'hips':(72,8,6),'body':(9,3,-3),'head':(-4,18,-7)}),(1.18,{'hips.t':(.02,-hp*.88,.22),'hips':(84,8,6),'body':(8,3,-3),'chest':(3,0,0),'head':(-2,20,-8),'arm*':(-15,0,17*a),'fore*':(-6*a,0,0)}),(1.6,{'hips.t':(.02,-hp*.88,.22),'hips':(84,8,6),'body':(8,3,-3),'chest':(3,0,0),'neck':(-4,0,0),'head':(-2,20,-8),'arm*':(-15,0,17*a),'fore*':(-6*a,0,0),'lR':(-.04,.05,-kn*1.02,82,0),'lL':(.04,.05,-kn*.86,80,0)})])
     if fall=='slump':   # 몸통이 두꺼운 몹: 무릎이 꺾이고 윗몸이 제 무게로 주저앉는다
         J=R.J;l1,l2=np.linalg.norm(J['chest']-J['body']),np.linalg.norm(J['neck']-J['chest']);z0,z1=.55*kn*lk,.42*kn*lk
-        def sl(u,p,r,ar,f):return {'hips.t':(.02*u,-hp*hs*min(1,u*1.05),.04),'hips':(5*p,5*u,3*u),'body':(15*p,3*u,-3*u),'chest':(15*p,2*u,-3*u),'neck':(8*p,0,0),'head':(16*p,7*u,-6*u),'body.t':(0,-l1*sag*u,0),'chest.t':(0,-l1*sag*u,0),'neck.t':(0,-l2*sag*u,0),'arm*':(ar-10*u,0,r),'fore*':(f*1.6*a,0,0),'lR':(-.07*u,.13*lk*u,-z0,78*u*fp,0),'lL':(.07*u,.13*lk*u,-z1,74*u*fp,0)}
+        def sl(u,p,r,ar,f):return {'hips.t':(.02*u,-hp*hs*min(1,u*1.05),.04),'hips':(5*p,5*u,3*u),'body':(15*p,3*u,-3*u),'chest':(15*p,2*u,-3*u),'neck':(8*p,0,0),'head':(16*p,7*u,-6*u),'body.t':(0,-l1*sag*u,0),'chest.t':(0,-l1*sag*u,0),'neck.t':(0,-l2*sag*u,0),'armR':(ar-10*u,0,r),'armL':((ar-10*u)*LA,0,r*LA),'foreR':(f*1.6*a,0,0),'foreL':(f*1.6*a*LA,0,0),'lR':(-.07*u,.13*lk*u,-z0,78*u*fp,0),'lL':(.07*u,.13*lk*u,-z1,74*u*fp,0)}
         death=e.keyed([(0,{}),(.12,{'hips.t':(.01,-.02,-.05),'hips':(-4,5,3),'body':(-12,6,3),'chest':(-9,4,2),'head':(-16,-6,4),'arm*':(-12*a,0,14*a),'fore*':(-22*a,0,0)}),(.42,sl(.55,.5,20,2,-10)),(.52,sl(.58,.6,22,2,-10)),(.78,sl(1.,1.,60,-16,-22)),(.90,sl(.95,.9,55,-14,-18)),(1.08,sl(1.02,1.06,63,-17,-24)),(1.6,sl(1.03,1.1,64,-18,-25))])
     return e,[('Idle',idle,IT,True),('Walk',walk,WT,True),('Attack',atk,1.,False),('Hit',hit,.44,False),('Death',death,1.6,False)]
 def hammer(a,raw,h):
@@ -131,10 +133,11 @@ def hammer(a,raw,h):
 def asm_pt(q):return V(q[0],(488-q[1])/KG,q[2])
 TA=224   # 따로 지은 팔 결의 높이(화소)
 HAM={'17-mechanized-stage8-mercy-corrector':dict(flip=1,leg=(296,322,46,338),erase={'walk_down4':[(0,342,197,512)],'idle_side4':[(0,352,200,512),(0,340,190,512)],'walk_side6':[(0,346,212,512),(0,400,222,460)],'walk_up4':[(313,372,512,448)]},build=hammer)}
-def make(folder,out,jo=.01,cells=(1,1,1),hy=.47,leg=0,ab=(.66,.60),hand=.42,sh=.80,robe=0.,style='swipe',arm='R',stoop=0,step_=.24,WT=1.,armw=1.,heavy=1.,SAT=1.3,CON=1.35,GAIN=1.1,CR=1.,tri=13000,split=1,cut=0,legs=1,fall='fwd',sag=.4,fp=1.,floor=0.,fy=0.,lk=1.,hs=.93,pit=1.,tw=1.,pb=1.,rc=54.,ln=1.,stp=1.,fb=1.,wb=0.,ta=0,tint=None,ham=0,er=2.2,one_=0,cln=0,dk=0.,edge=.95,**hk):
+def make(folder,out,jo=.01,cells=(1,1,1),hy=.47,leg=0,ab=(.66,.60),hand=.42,sh=.80,robe=0.,style='swipe',arm='R',stoop=0,step_=.24,WT=1.,armw=1.,heavy=1.,SAT=1.3,CON=1.35,GAIN=1.1,CR=1.,tri=13000,split=1,cut=0,legs=1,fall='fwd',sag=.4,fp=1.,floor=0.,fy=0.,lk=1.,hs=.93,pit=1.,tw=1.,pb=1.,rc=54.,ln=1.,stp=1.,fb=1.,wb=0.,ta=0,tint=None,ham=0,er=2.2,one_=0,la=1.,hug='',lw=1.,cln=0,dk=0.,edge=.95,**hk):
     global ONE,NOARM
-    ONE=one_;NOARM=()
+    global LA,LW;LA=la;LW=lw;ONE=one_;NOARM=()
     if ta:import arms;NOARM=tuple('a'+q.get('s','R') for q in arms.ARMS[folder.split('/')[-1]] if 'at' in q)
+    if hug:NOARM=tuple(NOARM)+('a'+hug,)   # 물건을 끌어안은 팔: 몸통에 붙여 둔다
     T0=time.time();hull.ER=er;hull.DK=dk;hull.JO=jo;hk.setdefault('bm',1 if hk.get('dz') else 0);hk.setdefault('one',.30);hk.setdefault('bridge',1);X=HAM.get(folder.split('/')[-1]) if ham else None;old=hull.art
     if X:   # 옆그림이 왼쪽을 보는 몹은 뒤집고, 큰 무기는 그림에서 지운 뒤 따로 지어 손에 쥐인다
         def pick(fo,sh,i=0):
