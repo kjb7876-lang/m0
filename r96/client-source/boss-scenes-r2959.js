@@ -41,7 +41,7 @@ const ACTS={
 
  /* 타락천사 기사: 여섯으로 갈라지는 형상과 검은 바다. 이야기에서는 열두 초를 넘기지 못한다(R75) */
  last301:{
-  SPLIT:3,
+  SPLIT:2,
   place(i){const e=Q.S.e,b=i/6*TAU+Math.PI*.25+.52+this.beat*.1;return[e.x+Math.cos(b)*this.wide,e.y+Math.sin(b)*this.wide,b];},
   form(i,o={}){const e=Q.S.e,{C}=Q.S.D,q=thing({x:e.x,y:e.y,cell:[C.form,C.lunge,C.raise][i%3],s:2.75,base:true,rise:1,in:.3,a:.6,tint:[.86,.82,1.12],kind:'form',i,...o});if(q)q.move=(v,dt)=>{if(!Q.S)return;const p=this.place(i),k=near(dt,4.5);v.x+=(p[0]-v.x)*k;v.y+=(p[1]-v.y)*k;v.flip=-right(p[0]-Q.S.e.x,p[1]-Q.S.e.y);/* 앞을 가리는 형상은 옅게 */const f=clamp((p[0]+p[1]-Q.S.e.x-Q.S.e.y)/3);v.a+=(mix(.62,.26,f)-v.a)*near(dt,5);v.h=.05+Math.sin(this.beat*1.7+i*1.1)*.05;};return q;},
   split(){if(this.six)return;this.six=true;const e=Q.S.e;for(let i=0;i<6;i++)on1(Q.S.t+i*.07,()=>{this.form(i);whoosh(1);});for(let i=0;i<6;i++)spray(e.x,1.4,e.y,Q.S.D.C.feather,2,4.4,{leaf:true,s:.42});clank(1);noise(.16,.7,1800,260);shake(.3);},
