@@ -982,7 +982,7 @@ const RETURN_LABEL='무한생존 본진으로 귀환';
 function courseControls(on){
  try{
   let el=document.getElementById('r1477Return');if(!on){el?.remove();return;}
-  if(!document.getElementById('r3020ReturnCss')){const s=document.createElement('style');s.id='r3020ReturnCss';s.textContent='body:has(#modal:not(.hidden)) #r1477Return{visibility:hidden!important}';(document.head||document.body).appendChild(s);}/* R3020: 탑 안에서 여는 고르기·P 창을 귀환 단추가 덮지 않게 */
+  if(!document.getElementById('r3020ReturnCss')){const s=document.createElement('style');s.id='r3020ReturnCss';s.textContent='#modal:not(.hidden)~#r1477Return{visibility:hidden!important}';(document.head||document.body).appendChild(s);}/* R3020: 탑 안에서 여는 고르기·P 창을 귀환 단추가 덮지 않게 */
   if(el)return;el=document.createElement('button');el.type='button';el.id='r1477Return';el.title=RETURN_LABEL+' (B)';el.setAttribute('aria-label',RETURN_LABEL+' (B 키)');
   const a=document.createElement('span');a.textContent='◀ ';a.setAttribute('aria-hidden','true');a.style.color='#d8b45a';
   const t=document.createElement('span');t.textContent=RETURN_LABEL;
