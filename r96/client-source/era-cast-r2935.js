@@ -73,6 +73,11 @@ const CAST={'b02-boss@ep1b02':{
   ...six('assets/r1377/c103-boss-cult03/',PASTOR,['idle_side6','walk_side6','atk_side6','walk_up4','atk_up6','walk_down4','atk_down6']),'assets/r1349/mobs/baekion-c103-boss-poses.webp':PASTOR+'poses4-600.webp','assets/r1349/mobs/baekion-c103-boss-poses-float.webp':PASTOR+'float8-600.webp'}}};
 const T=window.__STORYWORLD_MOB_DIR_ART_R1377_DATA__,MAP=new Map(),stats={swapped:0};
 for(const [key,c] of Object.entries(CAST)){if(T&&T.enemies)T.enemies[key]=c.row;for(const [a,b] of Object.entries(c.swap))MAP.set(a,b);}
+/* R2946 악성 사념체(사용자 2026-12-26 "응 사념체애들특히"): 상투·댕기·저고리 차림을 정본의 요즘 사람으로 다시 그렸다. 칸·발 줄·동작이 옛 시트와 같아 R1462·R1463 의 표는 그대로 두고 그림만 바꿔 건넨다.
+   백태강·백재인 짧은 머리의 도복 / 한시우 짧은 머리의 흰 도복 / 도겸·아린 셔츠와 물감 묻은 앞치마 / 의목사 의사 가운과 청진기 / 서윤 저녁 원피스 / 서문철 금 간 안경 / 지연 블라우스와 식당 앞치마 / 지수 후드 집업 / 태경 셔츠와 넥타이.
+   은서(TS-12)의 검은 한복은 요즘 장례의 상복이라 그대로 둔다. 고유 스킬 그림(skill_fx8)도 그대로 */
+const SPIRIT=['r1462/sn08','r1462/sn09','r1462/sn13','r1462/sn14','r1462/sn15','r1462/sn19','r1462/sn20','r1463/ts02','r1463/ts05','r1463/ts07','r1463/ts09'];
+for(const d of SPIRIT)for(const f of['idle_side4','walk_side6','walk_up4','walk_down4','atk_side6','atk_up6','atk_down6','hit_side3','death_side6','skill_cast_side8','body'])MAP.set(`assets/${d}/${f}.webp`,`assets/r2935/${d.slice(6)}/${f}.webp`);
 /** 옛 그림의 주소면 새 그림의 주소를, 아니면 받은 그대로 */
 function swap(v){const s=typeof v==='string'?v:v&&typeof v==='object'&&typeof v.href==='string'?v.href:'';if(s.length<20||s.length>600||s.startsWith('data:'))return v;
  const cut=s.search(/[?#]/),e=cut<0?s.length:cut;
