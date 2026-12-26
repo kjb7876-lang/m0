@@ -19796,7 +19796,12 @@
     "assets/r2935/wrong-way-witness/walk8-282.webp",
     "assets/r2935/wrong-way-witness/walk_down4.webp",
     "assets/r2935/wrong-way-witness/walk_side6.webp",
-    "assets/r2935/wrong-way-witness/walk_up4.webp"
+    "assets/r2935/wrong-way-witness/walk_up4.webp",
+    "survival-surge-r2990.js",
+    "assets/r2990/chest.webp",
+    "assets/r2990/purge.webp",
+    "assets/r2990/bloom.webp",
+    "assets/r2990/gift.webp"
   ],
   "mediaPaths": [
     "assets/final42-r88/effects/081/atlas.png",
@@ -20871,5 +20876,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "cc32e39a48e52204f2846e7ac91f55ad7c7d6fbdd5da9e6d3deea4b9561be144"
+  "runtimeManifestSHA256": "5bc706bb5788af719d6c72f897417911a4bb2b83ca7c6e7b06645f38c751192a"
 }
