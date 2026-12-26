@@ -40,7 +40,7 @@ async function look(kid,room,{storage=ON,foe=true,prep}={}){const k=B[kid],S=awa
   if(k.west){
    {const q=await look(kid,surv(k),{prep:door('W')});ok(q.shown&&only(q)&&!q.err,t('서쪽 「역행의 문」: 3D 를 켜면 새 3D'),q.got);}
    {const q=await look(kid,surv(k,{duelR1430:undefined}));ok(q.shown&&only(q),t('본진 물결의 그 장 보스도 3D 를 켜면 새 3D'),q.got);}
-   {const a=await look(kid,surv(k),{prep:door('W'),storage:{}}),b=await look(kid,surv(k),{prep:door('W'),storage:OFF});ok(a.flat&&!a.got.length&&b.flat&&!b.got.length,t('서쪽 문: 고른 적이 없거나 2D 를 골랐으면 2D, 모델도 받지 않음'),[a.got,b.got]);}
+   {const a=await look(kid,surv(k),{prep:door('W'),storage:{}}),b=await look(kid,surv(k),{prep:door('W'),storage:OFF});ok(!a.flat&&a.got.length>0,t('서쪽 문: 고른 적이 없으면 3D(R2920)'),a.got);ok(b.flat&&!b.got.length,t('서쪽 문: 2D 를 골랐으면 2D, 모델도 받지 않음'),b.got);}
    {const q=await look(kid,surv(k),{prep:door('E')});ok(q.flat&&!q.got.length,t('동쪽 「이야기의 문」은 3D 를 켜도 늘 2D'),q.got);}
   }else{const q=await look(kid,surv(k),{prep:door('W')});ok(!q.got.includes(glb)&&q.flat,t('무한생존의 그 장 보스가 아니므로 그 문에서 이 모델은 받지 않음'),q.got);}
   {const o=await look(kid,surv(k,{roster:{samongKey:'RA'}}),{prep:door('W')}),b=await look(kid,surv(k,{duelR1430:undefined,roster:{normal:[]}}));ok(o.flat&&!o.got.length&&b.flat&&!b.got.length,t('무한생존에서 다른 장이거나 같은 지역의 이야기 차례이면 받지 않음'),[o.got,b.got]);}

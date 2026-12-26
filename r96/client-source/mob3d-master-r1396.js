@@ -1,6 +1,6 @@
 // R1396 3D 몹·보스 설정 하나로 합치기(사용자 2026-11-28 12:42Z "3d키면 내가 지정한 3d몹들만 3d로 적용되고 기본은 다 2d로 나오게,
 //  즉 3d키고 끄는거 설정에서 하나의 키로만 조절하게 합치고 병합하고 삭제할거 삭제해").
-//  · 키 하나: storyworld.r1396.mob3d('on'|'off'), 주소 ?mob3d96=1·0(주소가 키보다 우선). 기본 꺼짐 → 모든 몹·보스 2D.
+//  · 키 하나: storyworld.r1396.mob3d('on'|'off'), 주소 ?mob3d96=1·0(주소가 키보다 우선). R2920부터 기본 켜짐(고른 적 없으면 3D), 끄면 모든 몹·보스 2D.
 //  · 켜면: 사용자가 지정한 3D 몹(R1389 표 = 사용자 목록 1~7부 + 문턱 규칙, scripts/r1389-scope.py)만 3D, 표 밖은 2D.
 //    설정 보스: 베엘제붑(탐식)·분노의 귀·나태 남자는 7대죄 사용자 목록이라 3D, 발록 v4 는 예전 설정(기본 2D·켜면 v4 3D)을 이어받아 3D(R1396b).
 //    2D 지역 4곳(시스템의 거부권 u204·관리자의 권한 u205·잠들지 못하는 마을 last302·한약과 불면귀 last303)과 이야기 층 밖(사몽·무한생존)은 늘 2D.
@@ -16,14 +16,15 @@
 if(typeof window==='undefined'||window.__STORYWORLD_MOB3D_MASTER_R1396__)return;
 const base=window.__STORYWORLD_MOB_DIM_R1385__,zoneApi=window.__STORYWORLD_MOB3D_ZONE_R1326__;
 if(!base)return;
-const REV='R1396-mob3d-master-6',KEY='storyworld.r1396.mob3d';
+const REV='R1396-mob3d-master-7',KEY='storyworld.r1396.mob3d';
 const LOCK2D=new Set(['u204','u205','last302','last303']);
 // R2038(사용자 2026-12-23 "모든보스와몹쓰리디 고품질"): 위 네 지역도 심사를 넘은 새 3D 가 있는 몹은 단추를 켠 때 3D. 표에 적은 '종류 → 지역'만 열리고, 옛 3D 는 그 지역에서 계속 2D.
 // R2780(사용자 2026-12-26 "불면귀마을몹등 모든몹 3d화해줘"): 불면귀 마을 넷은 두 지역에서 열린다. 값은 지역 하나 또는 지역 목록.
 const openAt=(k,z)=>[].concat(OPEN2D[k]||[]).includes(z);
 const OPEN2D={},OPENZONE={u204:true,u205:true,last302:true,last303:true};// 지역마다 따로 끄기: false 로 바꾸면 그 지역은 새 몹까지 모두 2D
 const EXTRA={'r1315:glutton':'3d','r1382:wrathEar':'3d','r1382:slothMan':'3d','r1338:balrog':'3d','r1410:computeCore':'3d','r1410:fallenKnight':'3d','r1410:greatGatekeeper02':'3d','r1410:hanLian':'3d','r1410:networkChorus':'3d','r1410:baekion':'3d','r1410:cultLeader':'3d','r1410:execCore':'3d','r1410:violetAngel':'3d','r1410:restHarvester':'3d','r1410:greatGatekeeper04':'3d','r1410:greatGatekeeper05':'3d','r1410:oblivionGravekeeper':'3d','r1410:ledgerAuditor':'3d','r1410:blueExecutor':'3d','r1410:gate72':'3d','r1410:flameKnight':'3d','r1410:firstComradeShade':'3d','r1410:blackPillar':'3d','r1410:enemyCommandEntity':'3d','r1410:enemyCommandCraft':'3d','r1410:rootRetainer':'3d','r1410:erosionSentry':'3d','r1410:mudSpider':'3d','r1410:bogMage':'3d','r1410:mechCaster':'3d','r1410:fluteGoblin':'3d','r1410:steelJawDog':'3d','r1410:mechSpider1':'3d','r1410:prisonKnight':'3d','r1410:warDrone':'3d','r1410:trenchKnight':'3d','r1410:finalGateKnight':'3d','r1410:drillWaveLeader':'3d','r1410:orderWave5':'3d','r1410:upperGate49':'3d','r1410:upperGate50':'3d','r1410:timeGate05':'3d','r1410:orderWave1':'3d','r1410:timeGate01':'3d','r1410:timeGate06':'3d','r1410:timeGate02':'3d','r1410:timeGate04':'3d','r1410:upperGate51':'3d','r1410:timeGate03':'3d','r1410:timeGate08':'3d','r1410:timeGate10':'3d','r1410:timeGate11':'3d','r1410:upperGate52':'3d','r1410:timeGate13':'3d','r1410:timeGate14':'3d','r1410:timeGate16':'3d','r1410:timeGate21':'3d','r1410:upperGate54':'3d','r1410:timeGate23':'3d','r1410:timeGate09':'3d','r1410:timeGate12':'3d','r1410:timeGate19':'3d','r1410:timeGate22':'3d','r1410:timeGate15':'3d','r1410:timeGate17':'3d','r1410:timeGate18':'3d','r1410:upperGate53':'3d','r1410:upperGate55':'3d','r1410:collapseSentry':'3d','r1410:timeGate25':'3d','r1410:timeGate26':'3d','r1410:timeGate28':'3d','r1410:timeGate30':'3d','r1410:upperGate56':'3d','r1410:timeGate31':'3d','r1410:timeGate32':'3d','r1410:timeGate34':'3d','r1410:timeGate36':'3d','r1410:timeGate37':'3d','r1410:timeGate38':'3d','r1410:timeGate45':'3d','r1410:timeGate46':'3d','r1410:timeGate48':'3d','r1410:timeGate39':'3d','r1410:timeGate41':'3d','r1410:upperGate60':'3d','r1410:timeGate40':'3d','r1410:timeGate44':'3d','r1410:orderWave3':'3d','r1410:forestGoblin':'3d','r1410:roseDewSlime':'3d','r1410:timeGate43':'3d'};// R1410·R1411: QA 3D 9·7분야 통과 HF 보스·중간보스 2종(11-30, 제72문은 7분야 미달로 뺌)
-let mode='off',explicit=false;
+// R2920(사용자 2026-12-26 "기본화면 이제는 3d로 해줘"): 고른 적 없으면 3D. 기본값은 저장하지 않고(explicit=false), 직접 고른 2D·3D 는 그대로 지킨다.
+let mode='on',explicit=false;
 try{if(navigator.webdriver)mode='legacy';}catch(_){}
 try{const v=localStorage.getItem(KEY);if(v==='on'||v==='off'){mode=v;explicit=true;}}catch(_){}
 try{const m=/[?&]mob3d96=([01])\b/.exec(location.search);if(m){mode=m[1]==='1'?'on':'off';explicit=true;}}catch(_){}
@@ -266,7 +267,7 @@ const allowed=()=>tower()?!tower2d():survival3d()||mode==='on'&&story()&&!LOCK2D
 const PREFER=[];
 const preferHere=()=>story()&&!tower()?PREFER.filter(p=>p.zone===zone()):[];
 function prefer3d(p){if(!p||!p.zone)return false;PREFER.push(Object.freeze({zone:String(p.zone),name:String(p.name||''),replaces:String(p.replaces||'')}));return true;}
-const want3d=()=>mode==='legacy'?false:survival()?survival3d():explicit?mode==='on':true;
+const want3d=()=>survival()?survival3d():mode==='on';
 const opened=(tag,kid)=>mode==='on'&&story()&&!tower()&&LOCK2D.has(zone())&&OPENZONE[zone()]===true&&(kid==null?Object.keys(OPEN2D).some(k=>k.startsWith(tag+':')&&openAt(k,zone())):openAt(tag+':'+kid,zone()));// R2038 잠긴 지역에서 열린 새 몹
 function decide(tag,kid){if(mode!=='legacy'&&preferHere().some(p=>p.replaces===tag+':'+kid))return '2d';if(mode==='legacy'&&!tower())return base.decide(tag,kid);return opened(tag,kid)||allowed()&&(TABLE[tag+':'+kid]==='3d'||(tower()||survival3d())&&TOWER3D[tag+':'+kid]==='3d'||survival3d()&&SURVIVAL_EXTRA[tag+':'+kid]==='3d')?'3d':'2d';}
 function use(tag,kid,b){if(mode==='legacy'&&!tower())return base.use(tag,kid,b);return decide(tag,kid)==='3d';}
@@ -274,8 +275,8 @@ function active(tag,b){if(mode==='legacy'&&!tower())return base.active(tag,b);re
 window.__STORYWORLD_MOB_DIM_R1385__=Object.freeze(Object.assign({},base,{revision96:REV,use,active,decide,opened,survival3d,liveCap,mayCreate,bodySize,prep,grow,trimInk,fullName,base96:base}));
 if(zoneApi){const pick0=zoneApi.pick;window.__STORYWORLD_MOB3D_ZONE_R1326__=Object.freeze(Object.assign({},zoneApi,{pick:on=>mode==='legacy'?pick0(on):false}));}
 function set(v){mode=v?'on':'off';explicit=true;try{localStorage.setItem(KEY,mode);}catch(_){}sync();return mode==='on';}
-// R1780 지금 화면이 어느 쪽인가: 고른 적 있으면 그 값, 없으면 이 방에 기본 3D 보스가 있을 때만 3D
-const showing=()=>storyDuel()?false:explicit?mode==='on':mode!=='legacy'&&preferHere().length>0;
+// R1780 지금 화면이 어느 쪽인가(R2920: 고른 적 없으면 3D)
+const showing=()=>!storyDuel()&&mode==='on';
 const only2d=()=>LOCK2D.has(zone())&&!survival()&&!(OPENZONE[zone()]===true&&Object.keys(OPEN2D).some(k=>openAt(k,zone())));
 const partly2d=()=>LOCK2D.has(zone())&&!survival()&&!only2d();// R2038 새 몹만 3D 로 열린 지역
 // 누른 뒤 반응: 모델을 받는 동안 3D 칸이 깜빡이고, 다 뜨거나 받을 것이 없으면 멈춘다. 알림은 버튼 곁 말풍선(#mob3dTipR1780).
@@ -297,7 +298,7 @@ const HIDE='#mob3dHqR1339Row,#mob3dR1312Row,#mob3dR1315Row,#mob3dR1316Row,#mob3d
 function css(){try{if(document.getElementById('r1396Css'))return;const s=document.createElement('style');s.id='r1396Css';s.textContent=HIDE+'{display:none!important}';(document.head||document.documentElement).appendChild(s);}catch(_){}}
 function row(){const doc=document;if(doc.getElementById('mob3dMasterR1396Row'))return;const host=doc.getElementById('combatScreenR1021')||doc.getElementById('quickSettingsR114');if(!host)return;
  const d=doc.createElement('div');d.id='mob3dMasterR1396Row';d.className='r1021-row';
- d.innerHTML='<label style="white-space:nowrap"><input type="checkbox" id="mob3dMasterR1396Toggle"> 3D 몹·보스</label><p class="small muted">화면의 2D·3D 버튼과 같은 설정입니다. 끄면 모든 몹·보스를 2D 원화로 그립니다. 켜면 지정한 3D 몹·보스(2~7부·7대죄·주사실 등)만 입체 모델로 그리고, 시스템의 거부권·관리자의 권한·잠들지 못하는 마을·한약과 불면귀에서는 새 3D 가 있는 몹만 입체이고 나머지는 2D 그대로입니다. 무한 생존도 이 설정을 따르고, 이야기의 문 보스는 늘 2D, 무한의 탑은 늘 3D입니다. 영웅 3D 는 따로입니다.</p>';
+ d.innerHTML='<label style="white-space:nowrap"><input type="checkbox" id="mob3dMasterR1396Toggle"> 3D 몹·보스</label><p class="small muted">화면의 2D·3D 버튼과 같은 설정이고 처음에는 켜져 있습니다. 끄면 모든 몹·보스를 2D 원화로 그립니다. 켜면 지정한 3D 몹·보스(2~7부·7대죄·주사실 등)만 입체 모델로 그리고, 시스템의 거부권·관리자의 권한·잠들지 못하는 마을·한약과 불면귀에서는 새 3D 가 있는 몹만 입체이고 나머지는 2D 그대로입니다. 무한 생존도 이 설정을 따르고, 이야기의 문 보스는 늘 2D, 무한의 탑은 늘 3D입니다. 영웅 3D 는 따로입니다.</p>';
  host.appendChild(d);const el=d.querySelector('#mob3dMasterR1396Toggle');if(el){el.checked=showing();el.onchange=()=>set(!!el.checked);}}
 // R1780 화면 버튼 하나. 자리만 옮긴다: PC = 위쪽 메뉴 왼쪽, 휴대폰(머리줄이 숨음) = 톱니 아래.
 const BTN='mob3dSwitchR1780',TIP='mob3dTipR1780',SEEN='storyworld.r1780.seen',BCSS='#'+BTN+'{display:inline-flex;align-items:center;gap:6px;touch-action:manipulation}#'+BTN+'[hidden],body.r376cine #'+BTN+'{display:none!important}#'+BTN+' b{padding:1px 6px;border-radius:2px;font-weight:600;opacity:.62}#'+BTN+' b.on{opacity:1;background:#d8c08a;color:#17120c;text-shadow:none}'

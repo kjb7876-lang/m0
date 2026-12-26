@@ -232,7 +232,7 @@ function place(e,s,D,c,S,f,sg,cmds,st0){let im=img(S.path);if(!im){stats.waiting
 const LOOKS=new Map();
 /* R1454(사용자 2026-12-09 발록 Gemini 죽음 6칸): 표에 death_side 시트가 있는 몹은 R462 재 소멸이 마지막 칸 대신 그 6칸을 쓰게 시트 정보를 남긴다 */
 function deathOf(D){const S=D&&D.sheets&&D.sheets.death_side;if(!S||!S.path||!(S.n>0))return null;try{img(S.path);}catch(_){}/* 죽기 전에 미리 읽어 둔다 */
- return {path:S.path,n:S.n,cell:D.cell||512,cx:D.cx||256,foot:D.foot||488,feet:Array.isArray(S.feet)?S.feet.slice():null,vis:S.vis||D.vis};}
+ return {path:S.path,n:S.n,cell:D.cell||512,cx:S.cx||D.cx||256/* R2935: 등짐이 뒤로 무너지는 시트는 몸 가운데가 칸 가운데가 아니다 */,foot:D.foot||488,feet:Array.isArray(S.feet)?S.feet.slice():null,vis:S.vis||D.vis};}
 function keepLook(e,path,rect,pivot,vh,vis,flip,cmd,cell,death){if(!e||e.id==null)return;const z=typeof zoom==='number'&&zoom>0?zoom:1;let L=LOOKS.get(e.id);
  if(!L){if(LOOKS.size>300){const it=LOOKS.keys();for(let i=0;i<60;i++)LOOKS.delete(it.next().value);}L={r1416:true,frame:{assetFrame:{}}};LOOKS.set(e.id,L);}
  const A=L.frame.assetFrame;A.sourceRect=rect;A.pivot=pivot;A.visibleHeight=vh;L.path=path;L.h=vis/z;L.flip=!!flip;L.name=e.name;L.nativeId=e.nativeId;L.id=e.id;L.t=T();L.cmd=cmd||null;L.cell=cell||0;L.z=z;L.death=death||null;}
