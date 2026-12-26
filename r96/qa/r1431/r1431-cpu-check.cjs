@@ -84,7 +84,7 @@ const L=P.buildLayout('last301',host,P.collisionOf(P.modules()));
 }
 
 // ③ 3D 판정: 탑 방은 3D 고정, 무한생존·사몽은 그대로
-function loadDim({webdriver=false,search='',zone='last301',layer='STORY',ls={},extra={}}={}){
+function loadDim({webdriver=false,search='',zone='last301',layer='STORY',ls=webdriver?{}:{'storyworld.r1396.mob3d':'off'}/* R2920: 고른 적 없으면 3D 라, 따로 적지 않으면 2D 를 고른 사람 */,extra={}}={}){
  const win={};const store=Object.assign({},ls);const room=Object.assign({id:zone,layer},extra);
  const ctx={window:win,navigator:{webdriver},location:{search},localStorage:{getItem:k=>k in store?store[k]:null,setItem:(k,v)=>{store[k]=String(v);},removeItem:k=>{delete store[k];}},room,console};win.window=win;
  for(const f of ['mob-3d-zone-r1326.js','mob-dim-rule-r1385.js','mob-scope-r1389.js','mob3d-master-r1396.js'])vm.runInNewContext(fs.readFileSync(CS+f,'utf8'),ctx);
@@ -99,7 +99,8 @@ const BOSS3D=[['r1410','fallenKnight'],['r1410','greatGatekeeper02'],['r1338','b
 {const {D}=loadDim({extra:{towerR1431:true,tower2dR1431:true}});for(const [t,k] of BOSS3D)ok(D.use(t,k,true)===false&&D.active(t,true)===false,'탑 방 GPU 대체(저사양·문맥 잃음): 2D '+t+':'+k);}
 {const {D}=loadDim({extra:{towerR1431:true,tower2dR1431:true},ls:{'storyworld.r1396.mob3d':'on'}});ok(D.use('r1410','fallenKnight',false)===false,'GPU 대체는 설정이 켜져 있어도 2D');}
 // 회귀: 탑이 아닌 방은 예전 그대로
-{const {D}=loadDim();for(const [t,k] of BOSS3D)ok(D.use(t,k,true)===false,'회귀: 보통 방 기본 2D '+t+':'+k);}
+{const {D}=loadDim();for(const [t,k] of BOSS3D)ok(D.use(t,k,true)===false,'회귀: 보통 방 끄면 2D '+t+':'+k);}
+{const {D,M}=loadDim({ls:{}});ok(M.mode()==='on','고른 적 없으면 켬(R2920)');for(const [t,k] of BOSS3D)ok(D.use(t,k,false)===true,'보통 방 고른 적 없음 3D '+t+':'+k);}
 // R1781(사용자 2026-12-23 "무한생존모드에서도 3d하면 몹다 3d나오게"): 무한생존 방은 설정을 따른다
 {const {D}=loadDim({extra:{survivalR600:true},ls:{'storyworld.r1396.mob3d':'on'}});for(const [t,k] of BOSS3D)ok(D.use(t,k,false)===true&&D.active(t,false)===true,'무한생존 방: 켜면 3D '+t+':'+k);}
 {const {D}=loadDim({extra:{survivalR600:true}});for(const [t,k] of BOSS3D)ok(D.use(t,k,true)===false&&D.active(t,true)===false,'회귀: 무한생존 방은 끄면 2D '+t+':'+k);}
