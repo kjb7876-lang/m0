@@ -103464,8 +103464,8 @@
     },
     {
       "path": "spirit-beast-3d-r2860.js",
-      "bytes": 13728,
-      "sha256": "13b0a83900e90d390f21082a49c5fc0e9ce95994a2c3ac8e0f6234839cef78c3"
+      "bytes": 14090,
+      "sha256": "a153f1e65fce88a2fbf424e5d648d0b1af0673411799a4cb0b1f654a11f43283"
     },
     {
       "path": "spirit-beast-passive.js",
@@ -103474,8 +103474,8 @@
     },
     {
       "path": "spirit-beast-render.js",
-      "bytes": 20612,
-      "sha256": "1e27e6c7d8de1440ac9f894cc2de674c8891ff4e02e2343245d4eba17d4f0ba6"
+      "bytes": 21207,
+      "sha256": "91a3e61accf37e8c78fe7ec653bf37fb33c5fa869f41494eb019610dd4f44277"
     },
     {
       "path": "static-render-pause-r1249.js",
@@ -103819,8 +103819,8 @@
     },
     {
       "path": "tower-beast-r3280.js",
-      "bytes": 17873,
-      "sha256": "c32a4c5c112338e60c1062ed83959d95747b9e4feac24728d6c23929b152ebdf"
+      "bytes": 18559,
+      "sha256": "0d90342d669928fb1e7c309b9c8984bc532faef55cf857b19ced015b04208a8d"
     },
     {
       "path": "tower-boss3d-r2490.js",
@@ -104149,7 +104149,7 @@
     }
   ],
   "fileCount": 20829,
-  "totalBytes": 2953076198,
+  "totalBytes": 2953077841,
   "webHTMLSha256": "dc14fd206def54e2c84adb10e696a66ce1bbd58404bf4015cf6ccfac3a07489a",
   "largest": [
     {
