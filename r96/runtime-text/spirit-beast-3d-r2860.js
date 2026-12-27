@@ -63,11 +63,13 @@ function body(c,q){if(!c||!ready(c.id)||!foot(q))return false;list.push({c,q,key
 function echo(c,i,q){if(!c||!ready(c.id)||!foot(q))return false;list.push({c,q,key:c.serial+':'+i,ghost:true,echo:true});return true;}
 function actor(e){let A=live.get(e.key);if(A)return A;const m=models[e.c.id],P=e.ghost?m.ghosts:m.pool;const r=host();if(!r)return null;A=P.pop()||build(r.T,m,e.ghost);A.used=true;A.id=e.c.id;A.yaw=A.t=NaN;A.run=0;A.at=null;live.set(e.key,A);return A;}
 function drop(k,A){live.delete(k);A.used=false;A.g.visible=false;const m=models[A.id],P=A.ghost?m.ghosts:m.pool;if(P.length<6)P.push(A);else A.g.parent?.remove(A.g);}
+// R3281: 새는 나타나는 동안 날개를 편 자세로 머물다가 치기 시작한다(접힌 날개로 나타나면 네모난 덩어리로 보였다). 동작의 0~.1초가 날개를 다 편 때
+const BIRD=new Set(['goshawk','phoenix','thunderbird']),SPREAD=.45,beat=(id,age)=>!BIRD.has(id)?age:age<SPREAD?age*.2:age-SPREAD*.8;
 function pose(A,e){const c=e.c,q=e.q,age=+c.age||0;let dt=fin(A.t)?age-A.t:0;if(dt<0||dt>.5)dt=0;A.t=age;const fast=A.id==='phoenix'||A.id==='goshawk'||A.id==='thunderbird'||A.id==='drone';
  if(e.echo){setPose(A,[['run',.2+.3*e.q.k,1]]);return 0;}if(c.phase==='travel'){setPose(A,[['leap',.52+.1*clamp(+c.progress||0,0,1),1]]);return 0;}
  // 걷기: 지난 장면과의 거리로 안다. 순간이동은 걸음이 아니다
  const b=c.blink,jumped=!!b&&age-b.at<.06,v=A.at&&dt>0&&!jumped?Math.hypot(c.x-A.at[0],c.y-A.at[1])/dt:0;A.at=[c.x,c.y];if(dt>0)A.run+=(clamp((v-.5)/1.2,0,1)-A.run)*(1-Math.exp(-dt*12));
- const calm=q.reduced,I=A.act.idle.len*(calm?2:1),R=A.act.run.len,idle=['idle',age/I%1,1],run=['run',age/R%1,1];
+ const calm=q.reduced,I=A.act.idle.len*(calm?2:1),R=A.act.run.len,wing=beat(A.id,age),idle=['idle',wing/I%1,1],run=['run',wing/R%1,1];
  if(c.phase==='finish'&&c.finish){const u=leap(c.finish);if(calm){idle[2]=.65;setPose(A,[idle,['leap',u,.35]]);}else{const w=c.finish.stage==='wind'?clamp((c.finish.t||0)/.1,0,1):1;idle[2]=1-w;setPose(A,[idle,['leap',u,w]]);}return v;}
  const s=age-(+c.lastShot||-9),L=.42,w=s>=0&&s<L&&!calm?Math.min(1,(L-s)/.14):0,r=calm?0:fast?.35+.65*A.run:A.run;run[2]=r*(1-w);idle[2]=(1-r)*(1-w);setPose(A,[idle,run,['shot',.24+.76*s/L,w]]);return v;}
 function stage(r,L){const t0=performance.now(),S=r.scene,seen=new Set(),m=r.camera.matrixWorld.elements,cam=Math.atan2(m[8],m[10]);/* 카메라가 놓인 쪽 */
@@ -85,6 +87,6 @@ const done=new WeakSet();function wrap(){const s=host()?.commands;if(!s||typeof 
 setInterval(()=>G(wrap),400);
 window.__STORYWORLD_BEAST3D_R2860__=Object.freeze({revision:REV,on:use,set(v){on=v!==false;G(()=>localStorage.setItem(KEY,on?'on':'off'));return on;},preload:id=>{G(wrap);load(id);},ready,begin,body,echo,
  /* R3280: 무한의 탑 완전 3D 가 제 장면에 같은 몸을 세울 때 쓴다(그 화면은 늘 3D 라 영웅 3D 끔 설정과 상관없이 받는다) */
- kit:Object.freeze({load:id=>load(id,true),ready:id=>on&&models[id]?.phase==='ready',build:(T,id,ghost)=>build(T,models[id],ghost),pose,face,bulk:id=>BULK[id]||1}),
+ kit:Object.freeze({load:id=>load(id,true),ready:id=>on&&models[id]?.phase==='ready',build:(T,id,ghost)=>build(T,models[id],ghost),pose,face,beat,bulk:id=>BULK[id]||1}),
  pure:Object.freeze({face,leap,foot,aside}),inspect:()=>({revision:REV,on:use(),models:Object.fromEntries(Object.entries(models).map(([k,m])=>[k,m.phase])),actors:[...live].map(([k,A])=>({id:A.id,ghost:A.ghost,shown:A.g.visible,a:+(A.mats[0]?.opacity??0).toFixed(3),x:A.g.position.x,y:A.g.position.z,h:A.g.position.y,k:A.g.scale.x})),...stats,ms:+(stats.ms/Math.max(1,stats.frames)).toFixed(3),lastError})});
 })();
