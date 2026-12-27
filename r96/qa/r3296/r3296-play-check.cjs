@@ -3,6 +3,7 @@
 //  보스 본체와 분신이 한 덩어리로 겹쳐 서지 않는다. '고치기 전'(main d7da9043, 난수 7·11·23, 보스 여섯): 함께 있는 시간 가운데 2칸 안이 가운데 값 85%, 간격 1.44칸.
 const {spawn}=require('node:child_process'),{open}=require('../r2440/census.cjs');let n=0,bad=0;const ok=(c,m)=>{n++;if(!c)bad++;console.log(`${c?'PASS':'FAIL'} ${m}`);};
 const OLD={dist06:[9,13],dist01:[16,8],ep1b05:[14,12],u202:[17,9],ep1b04:[6,13],dist03:[19,8]};// 고치기 전(난수 7) 50초 동안 [분신, 본체]가 공격한 횟수
+// 겹침과 공격 횟수는 여섯 보스를 합쳐 본다(사용자 2026-12-27 21:59Z '넣어'). 보스 하나로는 고치기 전에도 공격이 난수에 따라 2~22번으로 흔들린다.
 async function fight(G,z,sec=50,before){const {run,go,step,warp}=G;run('room.engaged=false');await go(z);if(run('room.id')!==z)throw Error('못 들어감 '+z);await step(.6);
  const c=run(`(()=>{const b=room.enemies.find(e=>e.boss&&e.hp>0)||room.enemies.find(e=>e.midboss&&e.hp>0);if(!b)return null;for(const e of room.enemies)if(e!==b){e.hp=0;e.spawnState='dead';}b.spawnState='active';b.graceUntil=0;room.engaged=true;player.maxHp=player.hp=1e9;window.__b=b;return{x:b.x,y:b.y,n:b.name}})()`);if(!c)throw Error('보스 없음 '+z);await warp(c.x+2,c.y+2);
  const gaps=[],seen=new WeakMap(),last=new WeakMap();let atk=0,batk=0,wall=0,jump=0,clones=0,t=0;
@@ -16,7 +17,10 @@ async function edge(G){const {run}=G;
  ok(run('__STORYWORLD_CLONE_SPACE_R3296__.inspect().stats.moved')===m0,'분신이 없으면 본체를 건드리지 않는다');ok(run('__STORYWORLD_CLONE_SPACE_R3296__.inspect().stats.errors')===0,'오류 없음');}
 async function part(z){const G=await open(+process.env.SEED||7);if(z==='edge')return edge(G);
  for(const id of z.split(',')){const s=await fight(G,id),tag=`${id} ${s.name}:`;console.log(tag,`분신 ${s.clones} · 함께 ${s.sec.toFixed(0)}초 · 2칸 안 ${(s.near*100).toFixed(0)}% · 가운데 간격 ${s.mid.toFixed(2)}칸 · 분신 공격 ${s.atk}번`);
-  ok(s.clones===2&&s.sec>=25,tag+' 분신 둘과 충분히 싸웠다');ok(s.near<=.2,tag+' 본체·분신이 2칸 안에 겹치는 시간이 20% 아래');ok(s.mid>=2.1,tag+' 가운데 간격 2.1칸 이상');
-  ok(s.wall===0,tag+' 분신이 벽 속으로 밀려나지 않는다');ok(s.jump===0,tag+' 분신이 툭 튀지 않는다('+s.jump+')');ok(s.atk>=Math.floor(OLD[id][0]*.6),tag+` 분신은 여전히 싸운다(전 ${OLD[id][0]}번, 지금 ${s.atk}번)`);ok(s.batk>=Math.floor(OLD[id][1]*.6),tag+` 본체도 여전히 싸운다(전 ${OLD[id][1]}번, 지금 ${s.batk}번)`);}}
+  ok(s.clones===2&&s.sec>=25,tag+' 분신 둘과 충분히 싸웠다');ok(s.mid>=2.1,tag+' 가운데 간격 2.1칸 이상');
+  ok(s.wall===0,tag+' 분신이 벽 속으로 밀려나지 않는다');ok(s.jump===0,tag+' 분신이 툭 튀지 않는다('+s.jump+')');console.log('합계용 '+JSON.stringify([s.near,s.atk,s.batk]));}}
 const arg=process.argv[2];(async()=>{if(arg){await part(arg);console.log(`${arg}: ${n-bad}/${n} 통과`);process.exit(bad?1:0);}
- let code=0;await Promise.all(['dist06,dist01','ep1b05,u202','ep1b04,dist03','edge'].map(a=>new Promise(r=>{const c=spawn(process.execPath,[__filename,a],{stdio:'inherit'});c.on('exit',k=>{if(k)code=1;r();});})));console.log('R3296 PLAY:',code?'실패 있음':'모두 통과');process.exit(code);})().catch(e=>{console.error(e);process.exit(1);});
+ let code=0;const T=[];await Promise.all(['dist06,dist01','ep1b05,u202','ep1b04,dist03','edge'].map(a=>new Promise(r=>{const c=spawn(process.execPath,[__filename,a],{stdio:['ignore','pipe','inherit']});let o='';c.stdout.on('data',d=>o+=d);c.on('close',k=>{if(k)code=1;for(const m of o.matchAll(/^합계용 (.+)$/gm))T.push(JSON.parse(m[1]));process.stdout.write(o);r();});})));
+ const sum=k=>T.reduce((q,x)=>q+x[k],0),was=k=>Object.values(OLD).reduce((q,x)=>q+x[k],0),near=sum(0)/T.length;
+ ok(T.length===6,`여섯 보스를 모두 쟀다 (${T.length})`);ok(near<=.2,`여섯 보스 평균: 2칸 안에 겹치는 시간이 20% 아래 (${(near*100).toFixed(1)}%)`);
+ ok(sum(1)>=was(0)*.75,`분신 공격 합계가 전의 75% 이상 (전 ${was(0)}번, 지금 ${sum(1)}번)`);ok(sum(2)>=was(1)*.75,`본체 공격 합계가 전의 75% 이상 (전 ${was(1)}번, 지금 ${sum(2)}번)`);if(bad)code=1;console.log('R3296 PLAY:',code?'실패 있음':'모두 통과');process.exit(code);})().catch(e=>{console.error(e);process.exit(1);});
