@@ -487,7 +487,7 @@ const DIM_WHITE={violetAngel:.6};
 Object.assign(DIM_WHITE,{timeGate08:1.2,timeGate09:1.15,timeGate12:1.15,timeGate13:1.4,timeGate14:1.4,timeGate15:1.3,timeGate17:1.35,timeGate26:1.3,timeGate30:1.3,timeGate32:2.35,timeGate34:1.2,timeGate37:1.5,timeGate44:1.15});
 // R1988: 원화 결을 그대로 가진 판은 화면에서 100px 로 줄 때 밉맵이 흐린 단계를 골라 2D 보다 뿌옇다 → 한 단계 가까이 또렷한 쪽을 읽는다(1024 그림이라 반짝임은 거의 없다)
 const cardMap=(src,chunk,name='map_fragment')=>{const c=typeof chunk==='string'?chunk.replace(/texture2D\(\s*(\w+),\s*(\w+)\s*\)/,'texture2D( $1, $2, -.85 )'):null;return c&&c!==chunk?src.replace('#include <'+name+'>',c):src;};
-function tone(source,id){const dim=DIM_WHITE[id]||1,m=source.clone();m.transparent=true;m.opacity=1;m.depthTest=true;m.depthWrite=!isCard(id);m.side=T.DoubleSide;m.forceSinglePass=true;
+function tone(source,id){const dim=(DIM_WHITE[id]||1)*(source.userData?.r2822Gain||1),m=source.clone();m.transparent=true;m.opacity=1;m.depthTest=true;m.depthWrite=!isCard(id);m.side=T.DoubleSide;m.forceSinglePass=true;
  if('metalness'in m)m.metalness=0;if('roughness'in m)m.roughness=Math.max(.78,m.roughness||0);
  // 몹 고유 빛(emissiveMap 이 따로 있는 눈·균열·약병·등불)은 그대로, 나머지는 원화를 스스로 .5 비춰 어두운 바닥에서 결이 보이게(2D 몹 그림은 조명 없이 원화 밝기).
  const glow=!!m.emissiveMap||(m.emissive&&(m.emissive.r+m.emissive.g+m.emissive.b)>.05);
@@ -499,7 +499,7 @@ function tone(source,id){const dim=DIM_WHITE[id]||1,m=source.clone();m.transpare
 ${dim!==1?'gl_FragColor.rgb*='+dim.toFixed(3)+';':''}
 float r1410Luma=dot(gl_FragColor.rgb,vec3(.2126,.7152,.0722));
 gl_FragColor.rgb=clamp((mix(vec3(r1410Luma),gl_FragColor.rgb,.9)*1.2-.5)*1.22+.5,0.0,1.0);`);};
- m.customProgramCacheKey=function(){return(key?.call(this)||'')+'|r1410-hanji-tone-v1'+(dim<1?'|'+dim:'')+(isCard(id)?'|card':'')+(ao?'|ao':'');};m.needsUpdate=true;return m;}
+ m.customProgramCacheKey=function(){return(key?.call(this)||'')+'|r1410-hanji-tone-v1'+(dim!==1?'|'+dim:'')+(isCard(id)?'|card':'')+(ao?'|ao':'');};m.needsUpdate=true;return m;}
 function inkMaterial(scaleX,ink){const w=(ink.width/Math.max(1e-9,Math.abs(scaleX)||1)).toFixed(6);const m=new T.MeshBasicMaterial({color:ink.color,side:T.BackSide,transparent:true,opacity:ink.opacity??1,depthTest:true,depthWrite:!ink.pale});
  if(ink.pale){m.premultipliedAlpha=true;m.blending=T.CustomBlending;m.blendEquation=T.MaxEquation;}/* 잎 껍질이 여러 겹 겹쳐도 더 밝아지지 않는다 */
  m.onBeforeCompile=shader=>{shader.vertexShader=shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n#if defined( USE_SKINNING )\ntransformed += normalize( objectNormal ) * '+w+';\n#endif');};
@@ -508,6 +508,18 @@ function addInk(model,k,id){const skinned=[];model.traverse(o=>{if(o.isSkinnedMe
  for(const mesh of skinned)for(const ink of shells(id)){const key=Math.abs(mesh.scale.x).toFixed(9)+'|'+ink.color;let m=k.ink.get(key);if(!m){m=inkMaterial(mesh.scale.x,ink);k.ink.set(key,m);}
   const shell=new T.SkinnedMesh(mesh.geometry,m);shell.name='r1410-ink-shell';shell.userData.r1410Ink=true;shell.userData.r1410Slot=ink.slot;shell.bind(mesh.skeleton,mesh.bindMatrix);shell.bindMode=mesh.bindMode;
   shell.frustumCulled=false;shell.position.copy(mesh.position);shell.quaternion.copy(mesh.quaternion);shell.scale.copy(mesh.scale);shell.layers.set(HOST_LAYER);mesh.parent.add(shell);}}
+/*r2822:begin*/
+// R2822: 이미 지은 모델의 굴곡 그늘. 점마다 한 바이트씩 한 파일에 모아 두고(r96/tools/r2793/shade-all.py) 모델을 부를 때 점 빛깔로 입힌다.
+//  게임에서 몹은 100화소 남짓이라 결보다 덩어리의 그늘이 형태를 말해 준다. 점 수가 다르거나 파일을 못 받으면 모델은 그대로 나온다.
+let shadeFile=null;
+const shadeBook=()=>shadeFile||(shadeFile=(async()=>{try{const r=await fetch('assets/r2822/mob-shade.bin',{credentials:'same-origin'});if(!r.ok)return null;const b=await r.arrayBuffer(),n=new DataView(b).getUint32(0,true);
+ return{index:JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,n))),bytes:new Uint8Array(b,4+n)};}catch(_){return null;}})());
+async function shadeModel(scene,glb){let off=false;try{off=localStorage.getItem('storyworld.r2822.shade')==='off';}catch(_){}
+ const book=off?null:await shadeBook(),row=book&&Object.hasOwn(book.index,glb)&&book.index[glb];if(!row)return;const [at,count,gain]=row;
+ scene.traverse(o=>{if(!o.isMesh||o.geometry.attributes.color||o.geometry.attributes.position.count!==count||Array.isArray(o.material))return;
+  const c=new Uint8Array(count*3);for(let i=0;i<count;i++)c[i*3]=c[i*3+1]=c[i*3+2]=book.bytes[at+i];o.geometry.setAttribute('color',new T.BufferAttribute(c,3,true));
+  const m=o.material.clone();m.vertexColors=true;m.name='paint-ao';m.userData={...m.userData,r2822Gain:gain};o.material=m;});}
+/*r2822:end*/
 function load(id){
  const k=kinds[id]||(kinds[id]={state:'idle'});if(k.state!=='idle'||!T)return;k.state='loading';stats.loads++;const t0=performance.now();
  Promise.all([modules(),fetch(KINDS[id].glb,{credentials:'same-origin'}).then(r=>{if(!r.ok)throw Error('GLB HTTP '+r.status);return r.arrayBuffer();})])
@@ -518,6 +530,7 @@ function load(id){
   let card=null;if(isCard(id)){gltf.scene.traverse(o=>{if(o.userData?.card)card=o.userData.card;});if(!card)throw Error(id+' GLB 에 card 값 없음');card={...card,clips:{}};
    for(const v of CARD_VIEWS)card.clips[v]=Object.fromEntries(Object.keys(clips).map(q=>[q,gltf.animations.find(a=>a.name.toLowerCase()===q+v.toLowerCase())]));for(const v of CARD_VIEWS)for(const [p,c] of Object.entries(card.clips[v]))if(!c)throw Error(id+' GLB 에 클립 없음: '+p+v);Object.assign(clips,card.clips.S);}
   for(const [p,c] of Object.entries(clips))if(!c)throw Error(id+' GLB 에 클립 없음: '+p);
+  await shadeModel(gltf.scene,KINDS[id].glb);
   // R1450g(12-09, R1369 이펙트 투명도): assets/r1450/ ASTRA4 GLB 의 fx-* 재질(공격 이펙트 도형)은 불투명 단색이 아니라 가산·투명 .3, 먹선 없음.
   const fxA=/^assets\/r1450\//.test(KINDS[id].glb),isFx=src=>fxA&&/^fx-/i.test(src?.name||'');
   const cache=new Map();gltf.scene.traverse(o=>{if(!o.isMesh)return;const one=src=>{if(!cache.has(src)){const m=tone(src,id);if(isFx(src)){m.opacity=FX_ALPHA;m.blending=T.AdditiveBlending;m.depthWrite=false;m.alphaTest=0;m.userData.r1450Fx=true;}cache.set(src,m);}return cache.get(src);};o.material=Array.isArray(o.material)?o.material.map(one):one(o.material);if((Array.isArray(o.material)?o.material:[o.material]).some(m=>m.userData?.r1450Fx))o.userData.r1450Fx=true;});

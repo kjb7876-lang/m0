@@ -10,7 +10,7 @@ def shade(P,N,F,k=1.,vox=.026,far=.36,nd=48,seed=3):
     c=N@D.T;W=np.clip(c-.12,0,None)*(1+.35*D[:,1]);oc=np.zeros(len(P));st=np.arange(.055,far,vox*.95);T=np.zeros((len(P),nd));o=P+N*.022
     for d in st[::-1]:   # 먼 데서 가까운 데로: 가장 가까운 가림이 남는다
         h=G[tuple(((o[:,None]+D[None]*d-lo)/vox).astype(int).transpose(2,0,1))];T=np.where(h,1-.75*d/far,T)
-    oc=(T*W).sum(1)/W.sum(1)
+    oc=(T*W).sum(1)/np.maximum(W.sum(1),1e-9)
     # 이웃끼리 고르게(같은 자리의 점을 묶고 두 번 문지른다)
     _,g=np.unique(np.round(P,3),axis=0,return_inverse=True);g=g.ravel();E=np.vstack([F[:,[0,1]],F[:,[1,2]],F[:,[2,0]]]);M=g.max()+1
     x=np.bincount(g,oc,M)/np.bincount(g,minlength=M)

@@ -47558,6 +47558,11 @@
       "sha256": "a3869c441d580d58eb5f1a0d8d5ff2ea4232ae16afc2eb39201f9071954547a5"
     },
     {
+      "path": "assets/r2822/mob-shade.bin",
+      "bytes": 1054012,
+      "sha256": "ab188f172e5ed80d10613bf7e3fef74b467255baa471f818a7853e08551b8e59"
+    },
+    {
       "path": "assets/r283/hwando/index.json",
       "bytes": 8962,
       "sha256": "fe7ba5f351a2c51c1b8fbed6fc9819f55d25775ba5458dd95142130192a35192"
@@ -101734,8 +101739,8 @@
     },
     {
       "path": "mob-3d-hf-r1410.js",
-      "bytes": 125130,
-      "sha256": "bf9ed9b185cfa6adaac51a58d76d762316db132a9d5e693c89bca5e10122273e"
+      "bytes": 126682,
+      "sha256": "554c6f3e344ca1779c1e3e0249b8dbeae6511a6ffe803386e1335c1569be1f64"
     },
     {
       "path": "mob-3d-hq-r1339.js",
@@ -103888,8 +103893,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 20777,
-  "totalBytes": 2937199549,
+  "fileCount": 20778,
+  "totalBytes": 2938255113,
   "webHTMLSha256": "1eb6db7c57ac7d0f0c53964076516948c7fdb633793e2c3956e1f648f28f4da3",
   "largest": [
     {
