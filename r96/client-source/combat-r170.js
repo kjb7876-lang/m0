@@ -511,7 +511,9 @@ function unboostChapterBoss(e){
 // R1646(사용자 2026-12-24 카드 "이지만 낮추기"): 숨은 보스에 걸려 있던 난이도 체력 배율(R63 이지 .2·노말 .25·하드 .4)이
 // 보스가 나타날 때(summon3) R61 이 체력을 원래 값으로 되돌리면서 풀려, 세 난이도의 보스 체력이 똑같았다.
 // 이지만 노말의 이지/노말 배율(80%)로 낮추고 노말·하드는 지금 숫자를 그대로 둔다. 무한생존은 제 난이도 표를 쓰므로 뺀다.
+// R2683(사용자 2026-12-27 카드 "노말의 1.3배로"): 하드의 중간보스·악성 사념체만 노말의 1.3배. 끝 보스와 노말은 그대로.
 // 한 명씩 나오는 시련·수문장·최종 보스(spawnTrial3·spawnCosmic3)는 R63 이 소환 뒤 배율을 다시 걸어 주므로 뺀다(ownTier).
+const HARD_MIDBOSS=1.3;
 let ownTier=0;
 function bossBases(r){
  if(ownTier||window.__STORYWORLD_SURVIVAL_R600__?.active?.())return null;
@@ -521,6 +523,10 @@ function easeSpawnedBosses(rows){
  const tiers=window.__STORYWORLD_CAMPAIGN_R63R1__?.tiers,normalize=window.__STORYWORLD_HEALTH_R71__?.normalizeBoss;
  if(!rows||!tiers||!normalize)return;
  for(const [e,base] of rows){
+  // 하드 중간보스: 이번 소환에서 체력이 되돌아온 몹만(기준이 바뀜) 한 번 곱한다. 이미 1.3배인 몹을 다시 불러도 되돌아온 뒤 한 번이다.
+  if(e.difficultyFactorR63===tiers.hard.hp&&e.midboss&&!e.boss&&!e.trial&&!e.persona&&!e.cosmic&&e.hp>0&&Math.abs(e.difficultyBaseHpR63/base-1)>.001){
+   e.difficultyBaseHpR63*=HARD_MIDBOSS;normalize(e,'r2683-hard-midboss');continue;
+  }
   // 배율이 풀리면 R71 이 되돌아온 체력에 맞춰 기준 체력을 부풀린다. 기준이 커진 이지 보스만 고친다.
   if(e.difficultyFactorR63!==tiers.easy.hp||!(e.difficultyBaseHpR63>base*1.001)||!(e.hp>0))continue;
   e.difficultyBaseHpR63*=tiers.easy.hp/tiers.normal.hp;
