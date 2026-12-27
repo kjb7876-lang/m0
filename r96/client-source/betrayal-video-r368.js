@@ -38,8 +38,6 @@ function inject(){try{const R=typeof regionById!=='undefined'?regionById:null,z=
  stats.injected++;return true;}catch(e){fail(e);return false;}}
 inject();
 if(typeof enterRegion==='function'){const base=enterRegion;enterRegion=async function(id,...a){if(id===ZONE)inject();const out=await base.call(this,id,...a);try{if(eligible(here()))preload();}catch(e){fail(e);}return out;};}
-/* R2681: 저장한 뒤 게임을 새로 켜고 이어하면 엔진이 지역을 정의대로 다시 짓는다 → 그 전에 넣지 않으면 발록이 사라진다 */
-if(typeof restoreSave==='function'){const base=restoreSave;restoreSave=function(...a){inject();return base.apply(this,a);};}
 
 // ── 색: 결전의 날 발록만, 그릴 때 필터를 덧붙인다(원본 그림 그대로) ──
 const tinted=e=>prefs.tint&&isBalrog(e)&&here()?.id===ZONE;
