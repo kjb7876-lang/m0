@@ -6348,6 +6348,141 @@
       "sha256": "d56efd73e33fb3b227c6fb5d1626fab92e81c658e761c043b138891c3bdc5bb7"
     },
     {
+      "path": "assets/mob3d/r2815-applause-stand-afterimage.glb",
+      "bytes": 265804,
+      "sha256": "d48a6dadd1c99712afd52a9ee45a51d6dd2388528d43434857d0983650e0e910"
+    },
+    {
+      "path": "assets/mob3d/r2815-ending-splice.glb",
+      "bytes": 249372,
+      "sha256": "f9fcf0baa44396aa1e57a932b3daba7de6aa9491ec171deb1bf5199d1c446b6d"
+    },
+    {
+      "path": "assets/mob3d/r2815-kair02-time-gatekeeper-48.glb",
+      "bytes": 433060,
+      "sha256": "c0a4096004646bf44b87e4b95f4c18bea72a0771888fe2d0f702535aa784a186"
+    },
+    {
+      "path": "assets/mob3d/r2815-kair03-timecore-order-wave-1.glb",
+      "bytes": 636380,
+      "sha256": "d0a4c9e647abd848f3bae860fa29dca143e9fff2c1a1a6928e88c19b2693948e"
+    },
+    {
+      "path": "assets/mob3d/r2815-mercy-corrector.glb",
+      "bytes": 306348,
+      "sha256": "959de748e52de29cba6fa472ee20a108635d33abf2bc53616051245ba531a2c7"
+    },
+    {
+      "path": "assets/mob3d/r2815-murder03-rooftop-memory-echo.glb",
+      "bytes": 418648,
+      "sha256": "fcb65c70b05560b31e2343add3d5343bcb5ea34674901791e4baffff49ef16d8"
+    },
+    {
+      "path": "assets/mob3d/r2815-red-correction-mark.glb",
+      "bytes": 407604,
+      "sha256": "2b0c5c5b4161b1ab17bd6d2742e6e6580c12f26f6217e2e87bf2ca3c46109e82"
+    },
+    {
+      "path": "assets/mob3d/r2815-repeated-fall-causality-echo.glb",
+      "bytes": 421968,
+      "sha256": "05fb3e2483a497dfd7780ffd66e5919b06284e0976964b279ef624c98209e565"
+    },
+    {
+      "path": "assets/mob3d/r2815-saebit-hotel-fire-echo.glb",
+      "bytes": 534068,
+      "sha256": "e4a5c55ad9c53997507f6c8194f9393eb19f4e19ec00c81e0852b359058d3670"
+    },
+    {
+      "path": "assets/mob3d/r2815-shadow-without-white.glb",
+      "bytes": 244224,
+      "sha256": "f5301b45d1caa74e3b9a7e256a386b5bf06f97452b7f58301c8add814bb0e3c4"
+    },
+    {
+      "path": "assets/mob3d/r2815-torn-photo-wraith.glb",
+      "bytes": 409564,
+      "sha256": "dd7d7e32234f696d3b79e11761ba6e91742cb7c0b8223f3a157b577905647d18"
+    },
+    {
+      "path": "assets/mob3d/r2816-kair02-time-gatekeeper-47.glb",
+      "bytes": 440792,
+      "sha256": "d6ae8503d4b1e614ed3709ae3de7583d86c01db78ca38c9ec0cb764f9916b9bc"
+    },
+    {
+      "path": "assets/mob3d/r2816-kair07-time-gatekeeper-19.glb",
+      "bytes": 751512,
+      "sha256": "efb37d3d64bacd0cc4fa723139b1865adc8b4aa9d04d4314c845ac9a16576948"
+    },
+    {
+      "path": "assets/mob3d/r2816-kair07-time-gatekeeper-20.glb",
+      "bytes": 427180,
+      "sha256": "b4f42820b01c974c07c86ee85079f1655e0844f4cd373b84f7c88247bfbe6061"
+    },
+    {
+      "path": "assets/mob3d/r2816-kair07-time-gatekeeper-21.glb",
+      "bytes": 530740,
+      "sha256": "d62bfc44060b6a57b9514edea9dd9c11d4b307a7f3b995f07759403ba4c21052"
+    },
+    {
+      "path": "assets/mob3d/r2816-kair07-time-gatekeeper-23.glb",
+      "bytes": 578312,
+      "sha256": "7bcc656adb250c56f13bfa8b4e819f0358a5c18deb90da484526941271795355"
+    },
+    {
+      "path": "assets/mob3d/r2816-kair07-time-gatekeeper-24.glb",
+      "bytes": 411028,
+      "sha256": "42edb5715cd136f3eced5c584500f8cdadbfd1284d418a693205ff5b30aa2991"
+    },
+    {
+      "path": "assets/mob3d/r2816-kair08-time-gatekeeper-29.glb",
+      "bytes": 394284,
+      "sha256": "c1369aded1d0ac758a9bd94fa665b1b9a6d328f59a9c06c0872fa54031c4d974"
+    },
+    {
+      "path": "assets/mob3d/r2816-kair10-time-gatekeeper-40.glb",
+      "bytes": 434672,
+      "sha256": "995b31a72dbc9c5c3abd25581a4b763bb3f69b7ddfb5768b0dce39e1474d43c2"
+    },
+    {
+      "path": "assets/mob3d/r2817-kair03-timecore-order-wave-5.glb",
+      "bytes": 354460,
+      "sha256": "72e5a2affa5baac2d2d29b9dd1c7b63cdb7c84592760ea320ad84bc9adaba9d2"
+    },
+    {
+      "path": "assets/mob3d/r2817-mechanized-obedience-seal-orb.glb",
+      "bytes": 376572,
+      "sha256": "ecd20e31da33a7ebca32711a8f12e1273264cf986aeb70e09da039607dea8202"
+    },
+    {
+      "path": "assets/mob3d/r2817-murder02-erased-cctv-echo-1.glb",
+      "bytes": 275372,
+      "sha256": "bde24e2b18b4c0b5347b6ae7215abe0e8097bdc94bb9f62c15088f9dac191705"
+    },
+    {
+      "path": "assets/mob3d/r2817-root-spilled-afterimage.glb",
+      "bytes": 491852,
+      "sha256": "485da8150acb9677a3a1774c6d0dcd5ed58d049bacdbe066fd889cb0ececbe2c"
+    },
+    {
+      "path": "assets/mob3d/r2818-hando01-nightmare-scout.glb",
+      "bytes": 460596,
+      "sha256": "5ef5938b6bff3dae6f07d9e48003ae485e59650ed7a5654394281ee1c63a689c"
+    },
+    {
+      "path": "assets/mob3d/r2818-kair03-timecore-order-wave-3.glb",
+      "bytes": 480596,
+      "sha256": "67943cad81863318152e2ecc9843cad72e11dc4da2f8b0f1ecbd465686d39f1d"
+    },
+    {
+      "path": "assets/mob3d/r2818-kair09-time-gatekeeper-33.glb",
+      "bytes": 382476,
+      "sha256": "48b1e5958117d43ff0f25d855f97744cbe4bf8b1e6fc2bf628c39f40547731c3"
+    },
+    {
+      "path": "assets/mob3d/r2818-murder04-unsubmitted-sentence.glb",
+      "bytes": 423708,
+      "sha256": "ed6c75e918604bc45f762f353736b89e8d741efc19f05c21a234e881e6acedd7"
+    },
+    {
       "path": "assets/murder/hotel_clerk.png",
       "bytes": 379123,
       "sha256": "e2d0f504bef1ddddbd61e9dcaf1c5b9705fd41eb2dd393e0ed23e61d096532fb"
@@ -101734,8 +101869,8 @@
     },
     {
       "path": "mob-3d-hf-r1410.js",
-      "bytes": 124936,
-      "sha256": "343669798e6984e5be06c4d3a400ccdfefa0d7a3e11caff1e3cfd4c4b761c2cf"
+      "bytes": 124869,
+      "sha256": "5fa0538080d85f761972ef2d0f024ce017285cbd74b05a772e4dbb593c1db690"
     },
     {
       "path": "mob-3d-hq-r1339.js",
@@ -103888,8 +104023,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 20777,
-  "totalBytes": 2935980561,
+  "fileCount": 20804,
+  "totalBytes": 2947521686,
   "webHTMLSha256": "1eb6db7c57ac7d0f0c53964076516948c7fdb633793e2c3956e1f648f28f4da3",
   "largest": [
     {
