@@ -18,7 +18,8 @@ ok(fs.existsSync(path.join(root,'client-source',CAST)),CAST+' 있음');
 if(fs.existsSync(path.join(root,'client-source',CAST)))new Function('window',rd(CAST))(win);
 const E=win.__STORYWORLD_MOB_DIR_ART_R1377_DATA__.enemies;
 const NEED={idle_side:4,walk_side:6,atk_side:6,hit_side:3,walk_up:4,atk_up:6,walk_down:4,atk_down:6,death_side:6};
-const B={'코어 아래의 검은 뿌리':'black-root','순찰자':'patroller'};
+const B={'코어 아래의 검은 뿌리':'black-root','순찰자':'patroller','강재헌':'kang-jaeheon'};
+const CASTFIX=new Set(['코어 아래의 검은 뿌리','순찰자']); // 시전 자세를 손질본으로 바꾼 보스(강재헌은 R1464 원본 그대로)
 for(const [name,slug] of Object.entries(B)){
  const k='@samongboss:'+name,e=E[k];ok(!!e&&e.name===name,k+' 표 항목·이름');if(!e)continue;
  ok(e.cell===512&&e.foot===488&&e.cx===256,k+' 칸 규격 512/488/256');
@@ -29,9 +30,11 @@ for(const [name,slug] of Object.entries(B)){
   const f=path.join(root,'runtime-text',a.path);ok(fs.existsSync(f),k+' '+s+' 파일');
   if(fs.existsSync(f)){const z=webpSize(f);ok(!!z&&z[0]===512*n&&z[1]===512,k+' '+s+' 크기 '+(512*n)+'x512 ('+z+')');ok(fs.statSync(f).size<3000000,k+' '+s+' 3MB 미만');}}
  ok(!!e.sheets.cast_side&&e.sheets.cast_side.n===6,k+' R1464 시전 자세가 이 몸 표에 붙음');
- {const cp=e.sheets.cast_side&&e.sheets.cast_side.path,R=win.__STORYWORLD_SAMONG_BOSS_DOTS_R1464__;ok(cp===`assets/r2185/${slug}/cast_side6.webp`,k+' 시전 자세는 손질한 R2185 파일 ('+cp+')');
-  ok(R&&R.cast[name]&&R.cast[name].path===cp,k+' R1464 cast 객체도 같은 경로(직접 읽는 길)');
-  const f=path.join(root,'runtime-text',cp||'x');if(fs.existsSync(f)){const z=webpSize(f);ok(!!z&&z[0]===3072&&z[1]===512,k+' 시전 파일 3072x512');}else ok(false,k+' 시전 파일 있음');}
+ {const cp=e.sheets.cast_side&&e.sheets.cast_side.path,R=win.__STORYWORLD_SAMONG_BOSS_DOTS_R1464__;
+  if(CASTFIX.has(name)){ok(cp===`assets/r2185/${slug}/cast_side6.webp`,k+' 시전 자세는 손질한 R2185 파일 ('+cp+')');
+   ok(R&&R.cast[name]&&R.cast[name].path===cp,k+' R1464 cast 객체도 같은 경로(직접 읽는 길)');
+   const f=path.join(root,'runtime-text',cp||'x');if(fs.existsSync(f)){const z=webpSize(f);ok(!!z&&z[0]===3072&&z[1]===512,k+' 시전 파일 3072x512');}else ok(false,k+' 시전 파일 있음');}
+  else ok(/^assets\/r1464\//.test(cp||''),k+' 시전 자세는 R1464 원본 ('+cp+')');}
 }
 // 회귀: 기존 R1464 보스 몸 3종과 그 시전은 그대로
 for(const n of ['상대 초인','일곱 번째 나팔','검은 고리'])ok(!!E['@samongboss:'+n]&&E['@samongboss:'+n].name===n,'기존 @samongboss:'+n+' 유지');

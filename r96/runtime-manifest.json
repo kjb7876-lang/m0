@@ -45768,6 +45768,51 @@
       "sha256": "3df22510a7db5cda8ab61cf91a34beb9cbe51316881d385d0f729b34f3e33465"
     },
     {
+      "path": "assets/r2185/kang-jaeheon/atk_down6.webp",
+      "bytes": 114680,
+      "sha256": "96d8bcf6e93f32aa464a0af4ebcb1259102ab77f8c2adc0107c9b56cc3aac5b7"
+    },
+    {
+      "path": "assets/r2185/kang-jaeheon/atk_side6.webp",
+      "bytes": 108512,
+      "sha256": "90100d723522e245ccb885bc03c9d4083312de06a4586080af0da61510122606"
+    },
+    {
+      "path": "assets/r2185/kang-jaeheon/atk_up6.webp",
+      "bytes": 102942,
+      "sha256": "573bb929538c37ea676d2d99e53847eb543ad08c227784c7bed421e31e96ea9c"
+    },
+    {
+      "path": "assets/r2185/kang-jaeheon/death_side6.webp",
+      "bytes": 82220,
+      "sha256": "0dc2cd3b7d4de8127123e8a9b70b7c9d3d1026175315e5922679a477f9d901d0"
+    },
+    {
+      "path": "assets/r2185/kang-jaeheon/hit_side3.webp",
+      "bytes": 53806,
+      "sha256": "a10e2d2e6c710a12596576ea4ba2b8447a18876952bdca4fb74bdf1c421cdbec"
+    },
+    {
+      "path": "assets/r2185/kang-jaeheon/idle_side4.webp",
+      "bytes": 58334,
+      "sha256": "7854a455f7a8b434229d3961a757d07b87116542707965b53b306940858339ba"
+    },
+    {
+      "path": "assets/r2185/kang-jaeheon/walk_down4.webp",
+      "bytes": 69920,
+      "sha256": "f4284d2b00065ef47e13219320aaeaf726dc87220ff8f7ea77fa72ff692cb64c"
+    },
+    {
+      "path": "assets/r2185/kang-jaeheon/walk_side6.webp",
+      "bytes": 115520,
+      "sha256": "c37544925e1f01a9ff14a045dbc306a393ff5b334d11dcbedbb4a09d42002ca6"
+    },
+    {
+      "path": "assets/r2185/kang-jaeheon/walk_up4.webp",
+      "bytes": 68196,
+      "sha256": "b099798ebce7169edaf126a3962ed79baf60593c6ce76581d45c20ad4bc0d901"
+    },
+    {
       "path": "assets/r2185/patroller/atk_down6.webp",
       "bytes": 107424,
       "sha256": "11e34d29b59d750fdc161970aa5f500c98bd69e012d2a90e956a2c8f7f0efe23"
@@ -102999,8 +103044,8 @@
     },
     {
       "path": "samong-boss-dots-r2185-data.js",
-      "bytes": 2644,
-      "sha256": "c180c0bcaf1a0e59fe8288b28060ad03207cda85fe59ec35ba4b9e56d864fdd1"
+      "bytes": 3681,
+      "sha256": "d129a9315a7c5a08bd86ecc44bbf8123bb138d9a43544df088e060a82d7bde54"
     },
     {
       "path": "samong-boss-own-r1464.js",
@@ -104188,8 +104233,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 20837,
-  "totalBytes": 2956998817,
+  "fileCount": 20846,
+  "totalBytes": 2957773984,
   "webHTMLSha256": "3f84b7616338387e142ba09b1153b1bdfa799be6811d9b9a8d583691df9d0e96",
   "largest": [
     {

@@ -14,7 +14,7 @@ spec = importlib.util.spec_from_file_location('r1394apply', os.path.join(ROOT, '
 CELL, FOOT, CX = 512, 488, 256
 NEED = {'idle_side': 4, 'walk_side': 6, 'atk_side': 6, 'hit_side': 3, 'walk_up': 4, 'atk_up': 6, 'walk_down': 4, 'atk_down': 6, 'death_side': 6}
 CASTS = {'01': ('코어 아래의 검은 뿌리', 'assets/r1464/s1-black-root/cast/atk_side6.webp', 'black-root', lambda: bright_sheet(6)), '03': ('순찰자', 'assets/r1464/s3-patroller-steps/cast/atk_side6.webp', 'patroller', lambda: face_sheet(6))}  # R1464 시전 자세도 같은 손질(원본은 그대로 두고 새 파일)
-BODY = {'01': ('black-root', '코어 아래의 검은 뿌리'), '03': ('patroller', '순찰자')}
+BODY = {'01': ('black-root', '코어 아래의 검은 뿌리'), '03': ('patroller', '순찰자'), '04': ('kang-jaeheon', '강재헌')}
 
 
 # ---- 심사 1차(QA 12-24, 순찰자 8.07·검은 뿌리 8.43) 손질 ----
@@ -136,9 +136,10 @@ def main():
             M['sheets'][key] = {'path': rel, 'n': n, 'feet': feet}
             if apply:
                 dst = os.path.join(ROOT, 'r96', 'runtime-text', rel); os.makedirs(os.path.dirname(dst), exist_ok=True); im.save(dst, 'WEBP', quality=90, method=6)
-        cn, csrc, cslug, cfn = CASTS[num]
-        cim = cfn()(Image.open(os.path.join(ROOT, 'r96', 'runtime-text', csrc)).convert('RGBA')); crel = f'assets/r2185/{cslug}/cast_side6.webp'; casts[cn] = crel
-        if apply:
+        if num in CASTS:
+            cn, csrc, cslug, cfn = CASTS[num]
+            cim = cfn()(Image.open(os.path.join(ROOT, 'r96', 'runtime-text', csrc)).convert('RGBA')); crel = f'assets/r2185/{cslug}/cast_side6.webp'; casts[cn] = crel
+        if apply and num in CASTS:
             dst = os.path.join(ROOT, 'r96', 'runtime-text', crel); os.makedirs(os.path.dirname(dst), exist_ok=True); cim.save(dst, 'WEBP', quality=90, method=6)
         stand = sorted(x for x in stand if x > 0); M['vis'] = max(250, stand[len(stand) // 2]) if stand else 340
         print(num, name, 'vis', M['vis']); out['@samongboss:' + name] = M
