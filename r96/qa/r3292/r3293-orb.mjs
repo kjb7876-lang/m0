@@ -9,5 +9,5 @@ await p.waitForTimeout(3000);await skip(p);const pts=()=>p.evaluate(()=>{const q
 console.log('before',await pts());const shot=t=>p.screenshot({path:`${process.env.OUT||'/tmp/ex'}/${z}-orb${off?'-off':''}-${t}.png`});await shot('0');
 await p.evaluate(()=>{const q=room.props.find(q=>q.passivePointDropR64),t=tick;if(!q)return;player.x=q.x-1.2;player.y=q.y;player.nav=[];tick=d=>{const r=t(d);if(window.__k===1&&!room.props.includes(q))window.__k=.02;return r;};});
 await p.waitForFunction(()=>!room.props.some(q=>q.passivePointDropR64),null,{timeout:60000});
-for(const age of[.05,.2,.3,.36]){await p.evaluate(a=>{for(const e of effects)if(/r3293/.test(e.type))e.age=a;window.__k=.0001;},age);await p.waitForTimeout(1500);await shot('a'+age);}
+for(const age of[.05,.2,.3,.36,.4,.44]){await p.evaluate(a=>{for(const e of effects)if(/r3293|orb-land/.test(e.type))e.age=a;window.__k=.0001;},age);await p.waitForTimeout(1500);await shot('a'+age);}
 await p.evaluate(()=>window.__k=1);await p.waitForTimeout(5000);console.log('after',await pts());await b.close();

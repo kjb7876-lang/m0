@@ -7,7 +7,7 @@ const kill=()=>p.evaluate(()=>{for(const e of [...room.enemies])if(e.hp>0){e.spa
 const near=(id,d=2.4)=>p.evaluate(([id,d])=>{const q=room.exploration.worldR74.doors.find(q=>q.id===id),c=[];for(const[a,b]of[[0,d],[0,-d],[d,0],[-d,0]])if(!blocked(q.x+a,q.y+b,.3,room))c.push([q.x+a,q.y+b]);const o=room.objective;/*방 안쪽*/c.sort((a,b)=>Math.hypot(a[0]-o.x,a[1]-o.y)-Math.hypot(b[0]-o.x,b[1]-o.y));window.__pin=id==='door-2'?c[0]:c[c.length-1];return JSON.stringify(c);},[id,d]);
 const shot=async t=>{await p.waitForTimeout(9000);console.log(t,await ph(),await p.evaluate(()=>{const h=document.getElementById('hint'),c=getComputedStyle(h);return JSON.stringify({hint:h.textContent,vis:c.visibility,disp:c.display,log:__log.splice(0).slice(-4)});}));await p.screenshot({path:`${process.env.OUT||'/tmp/ex'}/${z}-${t}.png`});};
 for(let i=0;i<4;i++){await kill();await p.waitForTimeout(1200);}console.log('field',await ph());
-await near('door-0');await p.waitForTimeout(800);await p.evaluate(()=>interact());await p.waitForTimeout(500);await skip(p);await p.waitForTimeout(800);console.log('door',await ph());
+await near('door-0');await shot('boss-door');await p.evaluate(()=>interact());await p.waitForTimeout(500);await skip(p);await p.waitForTimeout(800);console.log('door',await ph());
 await p.evaluate(()=>{const b=room.exploration.worldWardR81.bossBounds;window.__pin=[room.objective.x,room.objective.y];});await p.waitForTimeout(2500);console.log('boss',await ph());
 for(let i=0;i<10;i++){await kill();await p.waitForTimeout(1500);await skip(p);}
 await near('door-2',4.2);await shot('exit-4');await near('door-2',2.4);await shot('exit-2');
