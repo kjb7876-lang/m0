@@ -1,7 +1,8 @@
 // R1094 EGO 협주 기술(사용자 2026-11-16 01:52Z "히든영웅은 기본적으로 페르소나보스 공격과스킬 환도영웅공격과스킬 콜라보해서 너가 적절히 배분해서 사용하도록해").
 //  EGO(R1046 히든 영웅 형상, 몸은 환도의 계보)가 쓰는 기술은 환도의 기술을 그대로 두고, 그 뒤에 페르소나 보스의 9가지 공격(원본 rc134 persona-skills 그림)을
 //  아군 탄으로 이어 붙인다. 키는 늘리지 않는다 — A·Q·W·E·R·F 의 기존 기술마다 페르소나 기술 하나가 따라 나간다(배분표 DECK).
-//   A 기본 공격: 환도 베기 + 3타마다 '악의의 관통'(창 3), 5타마다 '욕망의 씨앗'(구슬 3)
+//   A 기본 공격: 환도 베기만. R3205(사용자 12-26 23:48Z "기본공격은 근접으로 하게해줘, ego히든영웅도"): 3·5타마다 따라 나가던 탄(악의의 관통·욕망의 씨앗)을 뺐다.
+//     협주탄은 Q·W·E·R·F 에만 남고, 탄이 맡던 몫은 칼 피해(BLADE)로 옮겨 처치 시간을 지킨다.
 //   Q 특수: 환도 정화 연참 + 페르소나 기술 순환(순수악의의 분기 → 내면의 소용돌이 → 악의 시선 → 욕망의 일식)
 //   W 월섬 회천 + '감춘 충동'(마름모 3, 시차) · E 백은 유영보 + '악의 시선'(눈 3, 도착 지점에서) · R EGO 환수검 + '끝없는 갈망'(시계 6, 사방) + '되비친 집착' 보호막
 //   F EGO 각성 + '욕망의 일식'(일식 구 2, 느리고 큼)
@@ -10,7 +11,7 @@
 //  끄기: localStorage storyworld.r1094.egoKit = {"on":false}. 새 저장 필드·키 없음.
 (()=>{'use strict';
 if(typeof window==='undefined'||window.__STORYWORLD_EGO_KIT_R1094__)return;
-const REV='R1094-ego-kit-4-R1121',KEY='storyworld.r1094.egoKit',ART='assets/rc134/persona-skills/';
+const REV='R1094-ego-kit-5-r3205',KEY='storyworld.r1094.egoKit',ART='assets/rc134/persona-skills/';
 const fin=Number.isFinite,clamp=(v,a,b)=>fin(v)?Math.min(b,Math.max(a,v)):a;
 const F=Object.freeze;
 // 페르소나 보스 원본 기술(index.html personaSkills3 와 같은 이름·모양). factor = 공격력 대비 탄 하나의 피해.
@@ -26,12 +27,13 @@ const SKILL=F({
  shield:F({key:'shield',name:'되비친 집착',count:4,spread:1.15,speed:10,factor:.2,pierce:1,life:.7,scale:.7,shield:15})});
 // 배분표: 환도 기술(키) → 따라 나가는 페르소나 기술. 순환은 쓸 때마다 다음 칸.
 const DECK=F({
- basic:F({every:F([F({n:3,skill:'lance'}),F({n:5,skill:'orb'})]),delay:.08}),
+ basic:F({every:F([]),delay:.08}),/* R3205: 기본 공격은 칼만 */
  special:F({cycle:F(['star','vortex','eye','eclipse']),delay:.45,power:'special'}),
  w:F({cycle:F(['diamond']),delay:.3}),
  e:F({cycle:F(['eye']),delay:.35}),
  r:F({cycle:F(['clock','shield']),delay:.5,together:true}),
  ego:F({cycle:F(['eclipse']),delay:.2})});
+const BLADE=1.25;/* R3205: 기본 공격 칼 피해 배수 = 빠진 탄 몫 */
 let on=true;try{const v=JSON.parse(localStorage.getItem(KEY)||'null');if(v&&v.on===false)on=false;}catch(_){}
 const stats={basic:0,special:0,w:0,e:0,r:0,ego:0,shots:0,blocked:0,errors:0,hitTint:0,sigTint:0,softTint:0,orchidSoft:0};let lastError=null,lastSkill=null;const turn={special:0,w:0,e:0,r:0,ego:0};
 const fail=e=>{stats.errors++;lastError=String(e?.message||e).slice(0,200);};
@@ -67,9 +69,10 @@ function fire(id,kind){const spec=SKILL[id];const p=pl();if(!spec||!p||typeof ma
 function follow(kind,ids,after){if(!ids.length)return;const run=()=>{try{if(!active())return;for(const id of ids)fire(id,kind);}catch(e){fail(e);}};if(after>0&&typeof delay==='function')delay(after,run,'hero');else run();}
 // ---- 환도 기술에 이어 붙이기 ----
 // 한 번만 감싼다(다른 오버레이가 나중에 바깥을 다시 감싸도 표시가 안쪽에 묻혀 보이지 않으므로 표시 대신 이 파일의 기록으로 — 겹쳐 감싸면 기술이 여러 번 나감)
-const done={};
+const done={};let swing=0;/* 기본 공격 안인가 */
 function wrapAll(){
- if(typeof basicAttack==='function'&&!done.basic){done.basic=true;const base=basicAttack;basicAttack=function(...a){const c0=pl()?.combo;const r=base.apply(this,a);
+ if(typeof hitEnemy==='function'&&!done.blade){done.blade=true;const base=hitEnemy;hitEnemy=function(e,v,src,...r){return base.call(this,e,swing>0&&src==null&&v>0&&active()?v*BLADE:v,src,...r);};}
+ if(typeof basicAttack==='function'&&!done.basic){done.basic=true;const base=basicAttack;basicAttack=function(...a){const c0=pl()?.combo;swing++;let r;try{r=base.apply(this,a);}finally{swing--;}
   try{const q=pl();if(active()&&q&&q.combo>c0){const ids=basicPlan(q.combo);if(ids.length){stats.basic++;follow('basic',ids,DECK.basic.delay);}}}catch(e){fail(e);}return r;};}
  if(typeof special==='function'&&!done.special){done.special=true;const base=special;special=function(...a){const cd0=+pl()?.specialCD||0;const r=base.apply(this,a);
   try{const q=pl();if(active()&&q&&+q.specialCD>cd0+.01){stats.special++;follow('special',cyclePick('special',turn.special++),DECK.special.delay);}}catch(e){fail(e);}return r;};}
@@ -121,7 +124,7 @@ function watchWER(){const p=pl(),t=now();if(!p||t==null)return;const R=p.storyWE
 window.__STORYWORLD_POST_HOOKS__.register('__r1094', {tick: watchWER}, fail);
 function install(){wrapAll();wrapHit();}
 install();try{setInterval(()=>{try{install();}catch(e){fail(e);}},1000);}catch(_){}
-window.__STORYWORLD_EGO_KIT_R1094__=Object.freeze({revision:REV,SKILL,DECK,basicPlan,cyclePick,angles,castJump,active,hitOpt,HIT_FILTER,SIG_FILTER,SOFT_FILTER,orchidAlpha,
+window.__STORYWORLD_EGO_KIT_R1094__=Object.freeze({revision:REV,SKILL,DECK,BLADE,basicPlan,cyclePick,angles,castJump,active,hitOpt,HIT_FILTER,SIG_FILTER,SOFT_FILTER,orchidAlpha,
  set(v){on=v!==false;try{localStorage.setItem(KEY,JSON.stringify({on}));}catch(_){}return on;},
  inspect:()=>({revision:REV,on,active:active(),stats:{...stats},turn:{...turn},lastSkill,lastError})});
 })();

@@ -62,7 +62,7 @@ const usable=()=>prefs.on&&!!SELF()&&G(()=>SELF().inspect().prefs.on,true)&&!G((
 const calm=()=>G(()=>settings.reducedMotion===true,false)||G(()=>matchMedia('(prefers-reduced-motion:reduce)').matches,false);
 
 // ── 초상 ──
-function heroId(){if(G(()=>window.__STORYWORLD_PERSONA_HERO_R1113__.formActive(),false))return 'persona';if(G(()=>window.__STORYWORLD_EGO_SOVEREIGN_R1046__.formActive(),false))return G(()=>window.__STORYWORLD_EGO_FORM_R1176__.look(),'')==='3d'?'ego3d':'ego';return G(()=>player.hero,'')||'hwando';}
+function heroId(){if(G(()=>window.__STORYWORLD_PERSONA_HERO_R1113__.formActive(),false))return 'persona';if(G(()=>window.__STORYWORLD_EGO_SOVEREIGN_R1046__.formActive(),false))return 'ego';return G(()=>player.hero,'')||'hwando';}
 const images=new Map();function image(src){let e=images.get(src);if(!e){const i=new Image();e=new Promise((y,n)=>{i.onload=()=>(i.decode?i.decode():Promise.resolve()).then(()=>y(i),()=>y(i));i.onerror=()=>{images.delete(src);n(Error('그림 없음 '+src));};});i.src=src;images.set(src,e);}return e;}
 const path=poly=>{const p=new Path2D();poly.forEach(([x,y],i)=>i?p.lineTo(x,y):p.moveTo(x,y));p.closePath();return p;};
 const boxOf=poly=>{let a=9,b=9,c=-9,d=-9;for(const [x,y] of poly){a=Math.min(a,x);b=Math.min(b,y);c=Math.max(c,x);d=Math.max(d,y);}return [a,b,c-a,d-b];};

@@ -100549,8 +100549,8 @@
     },
     {
       "path": "ego-form-r1176.js",
-      "bytes": 16465,
-      "sha256": "8eda545d4fb9b2daa2df00db42926a6b18d2395f7489556d322848e75d91c24d"
+      "bytes": 10989,
+      "sha256": "70d3e34d6ab38db9e0a59b769772ba1bf71e6d34b2e496d048677fb718f7e14d"
     },
     {
       "path": "ego-fx-split-r1265.js",
@@ -100569,8 +100569,8 @@
     },
     {
       "path": "ego-kit-r1094.js",
-      "bytes": 16156,
-      "sha256": "8d7e7682c4743af1b8b735c67e5448f95a6406a281855ac04b5c699c92f39693"
+      "bytes": 16729,
+      "sha256": "b388463ec12aec4ec8533efd74f15ff50ef398422c053f3e466e2ed6050c583b"
     },
     {
       "path": "ego-motion-r1048-sheets.js",
@@ -100604,8 +100604,8 @@
     },
     {
       "path": "ego-sovereign-r1046-data.js",
-      "bytes": 8368,
-      "sha256": "72e5a2d32e0771ee77453cd329b1c581c1aba112cf7156da9944bb1a2c5fe2ac"
+      "bytes": 8313,
+      "sha256": "6088b169d1a6c70d5856b4917027d2de0a17a0e0146aee1dd2cfc80a25771afe"
     },
     {
       "path": "ego-sovereign-r1046.js",
@@ -100994,8 +100994,8 @@
     },
     {
       "path": "hero-defense-r720.js",
-      "bytes": 90630,
-      "sha256": "59f52acf1193be1fd793584fd19cbd7e55cddc6d194e329880313d35bae98df3"
+      "bytes": 90845,
+      "sha256": "6e6f299dd63fb1f98962fe76e3ca08fb264bb15fc48b7ed7cf816a9a85f975eb"
     },
     {
       "path": "hero-dots-fx-r1041.js",
@@ -101044,8 +101044,8 @@
     },
     {
       "path": "hero-gate-r1770.js",
-      "bytes": 42303,
-      "sha256": "0b5e2801159c6a23796a215cc850f29068f6e3c6b257b3b06bf3edfdc05aaf3b"
+      "bytes": 41999,
+      "sha256": "8469286c1440eaa08c6a0603c929212d46e0b22f25514d5f9d95a4381654a17f"
     },
     {
       "path": "hero-ground-r821.js",
@@ -101649,8 +101649,8 @@
     },
     {
       "path": "melee-reach-r1815.js",
-      "bytes": 5717,
-      "sha256": "aa7ffa66ffe338710beaa5c314c6b7e06ce7bc27c73703be48ee0e91c8b904b8"
+      "bytes": 6407,
+      "sha256": "1091090b3ae254ef1a5ae9a5d29537f923bfc2455ea99520c0a5fc405586063e"
     },
     {
       "path": "memory-voice-r1223.js",
@@ -102994,8 +102994,8 @@
     },
     {
       "path": "self-growth-r2530.js",
-      "bytes": 39643,
-      "sha256": "6d29eefec635d71e3c113f98929338889eff50d2d02a4e37367639021b822534"
+      "bytes": 39574,
+      "sha256": "04acaa3f3201cb6641b2c7913af564283234fc2898008043edab8709b51387d9"
     },
     {
       "path": "self-recovery-r2100.js",
@@ -103889,7 +103889,7 @@
     }
   ],
   "fileCount": 20777,
-  "totalBytes": 2936386768,
+  "totalBytes": 2936382342,
   "webHTMLSha256": "1eb6db7c57ac7d0f0c53964076516948c7fdb633793e2c3956e1f648f28f4da3",
   "largest": [
     {

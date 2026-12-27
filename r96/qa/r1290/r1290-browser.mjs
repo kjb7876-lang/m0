@@ -13,7 +13,7 @@ await p.evaluate(async()=>{const P=window.__STORYWORLD_PROGRESSION_R71__;if(P?.d
 await p.waitForFunction(()=>!loading,null,{timeout:180000});await skip();
 // 기억사수로 잠깐 → EGO(3D)로 전환(실제 영웅창 길)
 async function pick(id0,lk){return p.evaluate(async([id0,lk])=>{showHeroes(false);await new Promise(r=>setTimeout(r,60));
- const q=()=>(id0==='ego'?document.querySelector(lk==='3d'?'#panel [data-r1176="3d"]':'#panel [data-ego-r1046]'):null)||document.querySelector(`#panel [data-hero="${id0}"]:not(#r263Stage)`);
+ const q=()=>(id0==='ego'?document.querySelector('#panel [data-ego-r1046]'):null)||document.querySelector(`#panel [data-hero="${id0}"]:not(#r263Stage)`);
  let el=q();for(let k=0;k<100&&!el;k++){await new Promise(r=>setTimeout(r,50));el=q();}if(!el)return{err:'no card'};/* 실제 길: 영웅창의 '3D EGO' 칸을 누른다(모습 3d + 원래 EGO 칸 누르기) */el.click();await new Promise(r=>setTimeout(r,120));document.getElementById('chooseHero')?.click();for(let k=0;k<400&&(loading||modal);k++)await new Promise(r=>setTimeout(r,25));
  return{hero:player.hero,ego:!!player.egoSovereignR1046,look:window.__STORYWORLD_EGO_FORM_R1176__.look()};},[id0,lk]);}
 await p.evaluate(()=>{player.invincible=1e9;try{window.__STORYWORLD_EGO_SOVEREIGN_R1046__.unlock('secret-777')}catch(_){}});
