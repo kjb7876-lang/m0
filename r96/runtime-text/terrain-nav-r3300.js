@@ -77,6 +77,8 @@ function search(S,rad,from,to,snap=0,limit=9000,share=false){if(share){frame();i
 const M=new WeakMap();let seed=0;const mem=e=>{let s=M.get(e);if(!s)M.set(e,s={j:(seed++*.618)%1,dAt:-1,direct:true,gx:0,gy:0,way:null,until:-1,path:null,pAt:-9,none:-1,x:e.x,y:e.y,mvAt:-1,near:-1,left:null,see:true,sAt:-1,last:-9});return s;};
 let budget=0,budT=-1;
 function next(e,goal){if(!prefs.on||!prefs.mob||!e||!goal||!fin(goal.x+goal.y)||!fin(e.x+e.y))return null;const r=here(),h=hero();if(!r||typeof blocked!=='function')return null;
+ /* 영웅 곁에서 옆자리로 돌아 드는 걸음(R1685 등)은 벽을 도는 길이 아니다: 영웅이 보이고 4.5칸 안이면 엔진에 맡긴다. 여기서 맡으면 옆자리 대신 영웅에게 곧장 붙어 큰 몸이 영웅을 가렸다 */
+ if(h){const q=Math.hypot(goal.x-h.x,goal.y-h.y);if(q>.3&&q<=3&&Math.hypot(e.x-h.x,e.y-h.y)<4.5&&sees(e)){const m=M.get(e);if(m){m.way=m.path=null;m.direct=true;m.dAt=-1;}return null;}}
  try{const S=open(r);if(!S.w)return null;stats.asked++;const t=T(),s=mem(e);if(t<s.last||s.room!==r){s.room=r;s.dAt=s.until=s.none=s.near=s.sAt=-1;s.pAt=-9;s.way=s.path=null;s.x=e.x;s.y=e.y;s.mvAt=t;}
   if(t-s.last>.3){s.x=e.x;s.y=e.y;s.mvAt=t;}s.last=t;
   /* 걸으라는데 .5초 동안 .12칸도 못 갔으면: 둘레를 새로 재고, 줄을 당기지 않고 바로 앞 마디부터 디딘다 */
@@ -101,9 +103,11 @@ function forget(S,g,x,y,m=4){const ci=Math.round(x*4)-S.x0,cj=Math.round(y*4)-S.
 /* 영웅이 보이는가(.15초에 한 번). 둘러서는 적(R1685)·거리 띠(R1053)·박자(R1672)가 묻는다: 벽 너머에서 기다리지 않게 */
 function sees(e){if(!prefs.on||!prefs.mob||!e)return true;const h=hero(),r=here();if(!h||!r||typeof clearLine!=='function')return true;const s=mem(e),t=T();if(t>=s.sAt||t<s.sAt-1){s.see=G(()=>clearLine(e,h,r),true)!==false;s.sAt=t+.13+s.j*.04;if(!s.see)s.seen=null;else if(s.seen==null||t<s.seen)s.seen=t;}return s.see;}
 /* 쏘는 적이 이 자리에 서도 되는가(R1210 거리 지키기가 묻는다). 모서리에서 막 보이기 시작한 자리에 서면 옆 몹에 살짝만 밀려도 안 보여 떨고, 좁은 목에 서면 뒤따르는 적이 모두 막힌다
- * → .45초쯤 더 들어와서 서고, 벽을 돌아 오는 적이 바로 뒤에 있으면 3.6칸까지 자리를 내주며 다가선다 */
-function steady(e){if(!prefs.on||!prefs.mob||!e)return true;if(!sees(e))return false;const s=mem(e),t=T(),h=hero(),r=here();if(!h||!r||s.seen==null)return true;if(t-s.seen<.45)return false;
- if(!(t<s.plugAt&&t>s.plugAt-1)){s.plugAt=t+.2+s.j*.05;s.plug=false;const d=Math.hypot(h.x-e.x,h.y-e.y);if(d>3.6)for(const o of r.enemies){if(o===e||!(o.hp>0)||Math.abs(o.x-e.x)>1.3||Math.abs(o.y-e.y)>1.3||!way(o))continue;if((M.get(o).left??0)>d){s.plug=true;stats.gaveWay++;break;}}}return !s.plug;}
+ * → .45초쯤 더 들어와서 서고, 벽을 돌아 오던 적이 바로 뒤에서 걸음이 막혀 있으면 3.6칸까지 자리를 내주며 다가선다.
+ * 영웅이 달리는 동안은 보였다 안 보였다가 잦아 이 규칙이 오히려 갈팡질팡하게 하므로(R2440 검사) 영웅이 멈춘 싸움에서만 쓴다 */
+let anchor=null;function settledHero(h,t){if(!anchor||t<anchor.t||Math.hypot(h.x-anchor.x,h.y-anchor.y)>.5)anchor={x:h.x,y:h.y,t};return t-anchor.t>.6;}
+function steady(e){if(!prefs.on||!prefs.mob||!e)return true;const t=T(),h=hero(),r=here();if(!h||!r)return true;const calm=settledHero(h,t);if(!sees(e))return !calm;const s=mem(e);if(!calm||s.seen==null)return true;if(t-s.seen<.45)return false;
+ if(!(t<s.plugAt&&t>s.plugAt-1)){s.plugAt=t+.2+s.j*.05;s.plug=false;const d=Math.hypot(h.x-e.x,h.y-e.y);if(d>3.6)for(const o of r.enemies){if(o===e||!(o.hp>0)||Math.abs(o.x-e.x)>1.3||Math.abs(o.y-e.y)>1.3||!way(o))continue;const m=M.get(o);if(t-m.mvAt>.25&&(m.left??0)>d){s.plug=true;stats.gaveWay++;break;}}}return !s.plug;}
 /* 지금 벽을 도는 중이면 그 마디. 허락된 방향으로 꺾어 걷는 R425 와 몹 간격 R113·R115 가 묻는다 */
 function way(e){if(!prefs.on||!prefs.mob)return null;const s=M.get(e);const t=T();return s&&t>=s.last&&t-s.last<.1&&!s.direct&&s.way||null;}
 function openLine(e,ax,ay,bx,by){const r=here();return !!r&&clear(ax,ay,bx,by,classOf(M.get(e)?.rad??radius(e)),r);}

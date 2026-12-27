@@ -43,7 +43,7 @@ if(src&&ai){
  /* ⑨ 보이는가 */
  {const w=world([[14.8,4,15.2,16]]),e=w.mob(12,10),f=w.mob(20,14);ok('⑨ sees: 벽 너머 거짓, 트인 곳 참',w.api.sees(e)===false&&w.api.sees(f)===true);}
  /* 쏘는 적이 설 자리와 뒤로 밀지 않기 */
- {const w=world([[14.8,4,15.2,16]]),e=w.mob(12,10);ok('⑨ steady: 벽 너머에서는 서지 않는다',w.api.steady(e)===false);e.x=14.2;e.y=19;w.time+=1;const a=w.api.steady(e);w.time+=.6;ok('⑨ steady: 막 보이기 시작하면 조금 더 들어오고, 그 뒤에는 선다',a===false&&w.api.steady(e)===true);
+ {const w=world([[14.8,4,15.2,16]]),e=w.mob(12,10);ok('⑨ steady: 영웅이 막 달려온 때는 간섭하지 않는다',w.api.steady(e)===true);w.time+=1;ok('⑨ steady: 벽 너머에서는 서지 않는다',w.api.steady(e)===false);e.x=14.2;e.y=19;w.time+=1;const a=w.api.steady(e);w.time+=.6;ok('⑨ steady: 막 보이기 시작하면 조금 더 들어오고, 그 뒤에는 선다',a===false&&w.api.steady(e)===true);
   const f=w.mob(13,18.8);w.time+=1;w.moveAI3(f,w.player,1/30);const wf=w.api.way(f);w.time+=.02;ok('⑨ steady: 벽을 도는 적이 뒤에 있으면 자리를 내준다',wf?w.api.steady(e)===false:w.api.steady(e)===true,wf);ok('⑨ way: 트인 곳의 적에게는 없다',w.api.way(e)===null);}
  /* ⑩ 영웅 */
  {const w=world([[22,8,26,12]]);w.commandMove({x:22.4,y:10});const p=w.moves[0];ok('⑩ 벽을 누르면 가장 가까운 설 자리로 간다',w.toasts()===0&&w.route.length&&!w.blocked(p.x,p.y,.29)&&Math.hypot(p.x-22.4,p.y-10)<1.2,p);w.commandMove({x:20,y:12});ok('⑩ 걸을 수 있는 곳을 누르면 그 점 그대로',w.moves[1].x===20&&w.moves[1].y===12);w.commandMove({x:24,y:-9});ok('⑩ 맵 밖 먼 곳은 예전처럼 알린다',w.toasts()===1);}
