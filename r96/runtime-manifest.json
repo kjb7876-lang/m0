@@ -35859,8 +35859,8 @@
     },
     {
       "path": "assets/r1590/cult03-boss-heretic-pastor-baekion.glb",
-      "bytes": 719916,
-      "sha256": "a18e44ea218b9b1bbf31ebcb1aa16b0d55c7d0561e1850eb3e300e9e0bcec43e"
+      "bytes": 720692,
+      "sha256": "797ae1f8044c1bed305b64c949599019e086883e2445d49dc91f519fe7745bc4"
     },
     {
       "path": "assets/r1590/cult03-boss-heretic-pastor-rian.glb",
@@ -35994,8 +35994,8 @@
     },
     {
       "path": "assets/r1590/ep1b04-boss-kitchen-overseer.glb",
-      "bytes": 594108,
-      "sha256": "a31633df6e6848aed6f1afc65889d06750fdcd2c83004900efe5fd1fbceed388"
+      "bytes": 594004,
+      "sha256": "df0cf83cd1ec21c9f02255e58b007b8372002d6878f18318e44fc410930a0f52"
     },
     {
       "path": "assets/r1590/ep1b05-boss-seoyun.glb",
@@ -103599,7 +103599,7 @@
     }
   ],
   "fileCount": 20719,
-  "totalBytes": 2930862617,
+  "totalBytes": 2930863289,
   "webHTMLSha256": "21db275d64f015ed69a3bf325d1ed21747b5317f5e2bb033d4cc567eab58ac3b",
   "largest": [
     {
