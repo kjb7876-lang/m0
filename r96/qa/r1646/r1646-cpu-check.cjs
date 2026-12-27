@@ -1,7 +1,7 @@
 'use strict';
 // R1646: 난이도를 바꿔도 보스 체력이 똑같던 버그. 사용자 2026-12-24 결정 "이지만 낮추기"
 //  = 이지 보스 체력은 지금의 80%, 노말·하드는 지금 숫자 그대로.
-// R2683: 사용자 2026-12-27 카드 "노말의 1.3배로" = 하드의 중간보스·악성 사념체만 노말의 1.3배(끝 보스는 그대로).
+// R2683·R2684: 사용자 2026-12-27 카드 "노말의 1.3배로"·"끝 보스도 1.3배로" = 하드의 중간보스·악성 사념체·이야기 끝 보스는 노말의 1.3배.
 //  원인: 숨어 있는 보스에는 난이도 배율(이지 .2·노말 .25·하드 .4)이 걸려 있지만, 나타나는 순간(summon3) R61 이 체력을 원래 값으로 되돌리고 배율을 다시 안 곱했다.
 //  실제 빌드(site)를 Node VM 에서 돌린다. 문까지 걸어가는 길은 건너뛰고 보스를 바로 부른다. 브라우저 실제 흐름은 qa/r1646/tier-browser.mjs.
 //  node r1646-cpu-check.cjs            대표 지역 13곳
@@ -13,8 +13,8 @@ const near=(a,b,t=.02)=>Math.abs(a-b)<=t;
 // 보스 체력은 끝자리가 666 이 되게 천 단위로 맞춘 뒤 1.66 을 곱한다(R71). 80% 도 같은 규칙으로 정확히 맞아야 한다.
 const eased=n=>(Math.max(0,Math.round((n.canon*.8-666)/1000))*1000+666)*1.66*(n.special?2:1);
 // 끝자리 맞춤(천 단위 반올림 ±500, 666)이 노말과 하드에 따로 들어가 실제 비율은 1.27~1.33 이 된다.
-const hard=n=>n.mid?(Math.max(0,Math.round((n.canon*1.3-666)/1000))*1000+666)*1.66:n.max;
-// 고치기 전 main(185be8773)에서 잰, 나타난 뒤의 최대 체력. 노말·하드는 이 숫자 그대로여야 한다.
+const hard=n=>(Math.max(0,Math.round((n.canon*1.3-666)/1000))*1000+666)*1.66*(n.special?2:1);
+// 고치기 전 main(185be8773)에서 잰, 나타난 뒤의 최대 체력. 노말은 이 숫자 그대로여야 한다.
 const NOW={dist00:{'dist00-boss':42606},dist06:{'mb-dist06':54226,'dist06-boss':54226},ep1a08:{'mb-ep1a08':55886},ep1b09:{'mb-ep1b09':84106,'b09-boss':168211},u203:{'u203-mid':97386,'u203-boss':194771},
  last305:{'l305-boss':104026},last301:{'l301-boss':105686},last303:{'l303-boss':218011},kair05:{'kair-great-01':117306},kair03:{'k103-boss':261171},hando03:{'mb-hando03':138886,'h103-boss':277771},murder03:{'mb-murder03':null,'blue-executor':null},cult04:{'c104-mid':160466,'c104-boss':320931}};
 (async()=>{
@@ -35,7 +35,7 @@ const NOW={dist00:{'dist00-boss':42606},dist06:{'mb-dist06':54226,'dist06-boss':
   const E=got.easy.rows,N=got.normal.rows,H=got.hard.rows,brief=()=>E.map((e,i)=>[e.id,Math.round(e.max),Math.round(N[i]?.max),Math.round(H[i]?.max)]);
   check(z+' 보스가 세 난이도에서 모두 나타남',[got.easy,got.normal,got.hard].every(g=>g.ok===true&&g.rows.length>0&&g.rows.length===E.length),[got.easy.ok,got.normal.ok,got.hard.ok]);
   check(z+' 이지 보스 체력은 노말의 80%(끝자리 666 규칙)',E.every((e,i)=>near(e.max,eased(N[i]),.5)&&e.max<N[i].max),brief());
-  check(z+' 하드는 중간보스만 노말의 1.3배(끝자리 666 규칙), 끝 보스는 노말과 같음',H.every((e,i)=>near(e.max,hard(N[i]),.5)&&(!e.mid||Math.abs(e.max-N[i].max*1.3)<=830*2.3+332)),brief());
+  check(z+' 하드는 중간보스·끝 보스 모두 노말의 1.3배(끝자리 666 규칙)',H.every((e,i)=>near(e.max,hard(N[i]),.5)&&Math.abs(e.max-N[i].max*1.3)<=(830*2.3+332)*(N[i].special?2:1)),brief());
   check(z+' 가득 찬 체력으로 나타나고 저장용 값(기준×배율)도 맞음',['easy','normal','hard'].every(d=>got[d].rows.every(e=>near(e.hp,e.max,.5)&&near(e.base*e.factor,e.canon,.5))),E);
   check(z+' 일반 몹 체력은 안 바뀜',['easy','normal','hard'].every(d=>got[d].mobKept),0);
   if(NOW[z]){const want=NOW[z];check(z+' 노말 숫자가 고치기 전과 같음',N.every(e=>want[e.id]==null||near(e.max,want[e.id],1)),N.map(e=>[e.id,e.max]));}
@@ -50,12 +50,12 @@ const NOW={dist00:{'dist00-boss':42606},dist06:{'mb-dist06':54226,'dist06-boss':
   h.context.saved1646=JSON.parse(JSON.stringify(run('serializeSave()')));await run('restoreSave(saved1646)');await flush();run(skip);
   const c=run("(()=>{const e=room.enemies.find(BIG);return e?ROW(e):null;})()");
   check(z+' 저장했다 불러와도 이지 체력과 남은 비율이 그대로',c&&near(c.max,a.max,1)&&near(c.hp/c.max,.5,.005),[a.max,c]);}
- // R2683 하드 중간보스와 사념체: 다시 적용·다시 부르기·두 번 이어하기에도 1.3배가 한 번만
- for(const z of ['dist06','kair02']){const pick=z==='kair02'?"(room.enemies.find(e=>e.nativeId==='r1462-sn16'))":"(room.enemies.find(e=>e.midboss&&e.hp>0))",ready=async d=>{await enter(z,d);run('for(let i=0;i<5;i++)tick(1/30)');return run(`(()=>{const e=${pick};if(!e)return null;const ok=CALL([e]);return {ok,...ROW(e)};})()`);};
-  const n=await ready('normal'),a=await ready('hard');check(z+' 준비: 하드 중간보스(사념체)가 노말의 1.3배로 나타남',n&&a&&n.mid&&near(a.max,hard(n),.5)&&near(a.hp,a.max,.5),[n,a]);if(!a)continue;
+ // R2683·R2684 하드 중간보스·사념체·끝 보스(불면귀 = 특수 보스 2배): 다시 적용·다시 부르기·두 번 이어하기에도 1.3배가 한 번만
+ for(const [z,who] of [['dist06','mid'],['kair02','spirit'],['dist06','end'],['last303','end']]){const pick=who==='end'?"(room.enemies.find(e=>e.boss&&!e.midboss&&e.hp>0))":who==='spirit'?"(room.enemies.find(e=>e.nativeId==='r1462-sn16'))":"(room.enemies.find(e=>e.midboss&&e.hp>0))",ready=async d=>{await enter(z,d);run('for(let i=0;i<5;i++)tick(1/30)');return run(`(()=>{const e=${pick};if(!e)return null;const ok=CALL([e]);return {ok,...ROW(e)};})()`);};
+  const n=await ready('normal'),a=await ready('hard');check(z+` 준비: 하드 ${who} 가 노말의 1.3배로 나타남`,n&&a&&n.mid===(who!=='end')&&near(a.max,hard(n),.5)&&near(a.hp,a.max,.5),[n,a]);if(!a)continue;
   const b=run(`(()=>{const e=${pick};__STORYWORLD_CAMPAIGN_R63R1__.reapplyRoom();tick(1/60);const r=ROW(e);e.hp=e.maxHp*.5;e.spawnState='hidden';const ok=CALL([e]);return {ok,r,again:ROW(e)};})()`);
-  check(z+' 하드를 다시 적용하거나 다시 불러도 1.3배가 한 번만',b.ok&&near(b.r.max,a.max,.5)&&near(b.again.max,a.max,.5)&&near(b.again.hp/b.again.max,.5,.001),[a.max,b]);
-  for(const k of [1,2]){h.context.saved1646=JSON.parse(JSON.stringify(run('serializeSave()')));await run('restoreSave(saved1646)');await flush();run(skip);const c=run(`(()=>{const e=${pick};return e?ROW(e):null;})()`);check(z+` 하드 ${k}번 이어해도 체력과 남은 비율이 그대로`,c&&near(c.max,a.max,1)&&near(c.hp/c.max,.5,.02),[a.max,c]);}}
+  check(z+' '+who+' 하드를 다시 적용하거나 다시 불러도 1.3배가 한 번만',b.ok&&near(b.r.max,a.max,.5)&&near(b.again.max,a.max,.5)&&near(b.again.hp/b.again.max,.5,.001),[a.max,b]);
+  for(const k of [1,2]){h.context.saved1646=JSON.parse(JSON.stringify(run('serializeSave()')));await run('restoreSave(saved1646)');await flush();run(skip);const c=run(`(()=>{const e=${pick};return e?ROW(e):null;})()`);check(z+` ${who} 하드 ${k}번 이어해도 체력과 남은 비율이 그대로`,c&&near(c.max,a.max,1)&&near(c.hp/c.max,.5,.02),[a.max,c]);}}
  // 경계: 최대 체력이 아주 작거나 이미 쓰러진 보스
  await enter('last305','easy');{const r=run("(()=>{const e=room.enemies.find(BIG);e.hp=1;const ok=CALL([e]);return {ok,...ROW(e)};})()");check('체력 1 로 나타나도 0 이하·최대 초과가 안 됨',r.hp>0&&r.hp<=r.max,r);}
  // 쓰러진 중간보스가 남아 있는 방에서 남은 보스만 부르는 실제 순서(R78 beginBoss 는 살아 있는 보스만 넘긴다)
@@ -71,6 +71,13 @@ const NOW={dist00:{'dist00-boss':42606},dist06:{'mb-dist06':54226,'dist06-boss':
   check('사몽 시련 여섯: 이지 80%, 노말·하드 그대로',six.easy.length===6&&six.easy.every(e=>near(e[1]/195326,.8))&&['normal','hard'].every(d=>six[d].length===6&&six[d].every(e=>near(e[1],195326,1))),six);}
  // 무한생존은 제 난이도 표를 따로 쓴다 → 손대지 않는다
  await enter('last305','easy');{const r=run("(()=>{const S=window.__STORYWORLD_SURVIVAL_R600__;window.__STORYWORLD_SURVIVAL_R600__={...S,active:()=>true};try{const e=room.enemies.find(BIG);const ok=CALL([e]);return {ok,...ROW(e)};}finally{window.__STORYWORLD_SURVIVAL_R600__=S;}})()");check('무한생존 중에는 바꾸지 않음',r.ok&&near(r.max,104026,1),r);}
+ // 같은 보스를 쓰는 무한생존(이야기의 문 포함)·무한의 탑은 하드에서도 그대로다
+ for(const mode of ['survival','tower']){await enter('last305','hard');const r=run(`(()=>{const S=window.__STORYWORLD_SURVIVAL_R600__;if('${mode}'==='tower')room.towerR1431=true;else window.__STORYWORLD_SURVIVAL_R600__={...S,active:()=>true};try{const e=room.enemies.find(BIG);const ok=CALL([e]);return {ok,...ROW(e)};}finally{window.__STORYWORLD_SURVIVAL_R600__=S;delete room.towerR1431;}})()`);check(mode+' 하드 보스 체력은 그대로',r.ok&&near(r.max,104026,1),r);}
+ // R2684 광폭화 재생: 실제 엔진에서 하드 끝 보스만 초당 0.3%. 무한생존·탑은 하드도 0.6%. 이어한 뒤에도 같다.
+ {const regen=mode=>run(`(()=>{const S=window.__STORYWORLD_SURVIVAL_R600__,e=room.enemies.find(e=>e.boss&&!e.midboss&&e.hp>0);if(e.spawnState!=='active')CALL([e]);if('${mode}'==='tower')room.towerR1431=true;if('${mode}'==='survival')window.__STORYWORLD_SURVIVAL_R600__={...S,active:()=>true};
+   const hit=hitEnemy;try{hitEnemy=()=>false;player.hp=maxHP();e.hp=e.maxHp*.2;tick(1/60);let up=0,t=0;for(let i=0;i<60;i++){player.hp=maxHP();const b=e.hp;tick(1/60);up+=e.hp-b;t+=1/60;}return up/e.maxHp/t;}finally{hitEnemy=hit;window.__STORYWORLD_SURVIVAL_R600__=S;delete room.towerR1431;}})()`);
+  for(const [z,d,mode,want] of [['last305','easy','',.006],['last305','normal','',.006],['last305','hard','',.003],['dist06','hard','',.003],['last305','hard','tower',.006]]){await enter(z,d);const r=regen(mode);check(`${z} ${d} ${mode||'이야기'} 광폭화 재생 초당 ${want*100}%`,near(r,want,.0002),r);}
+  await enter('last305','hard');regen('');h.context.saved1646=JSON.parse(JSON.stringify(run('serializeSave()')));await run('restoreSave(saved1646)');await flush();run(skip);const r=regen('');check('하드 끝 보스 이어한 뒤에도 재생 초당 0.3%',near(r,.003,.0002),r);}
  const x=run("({e:window.__STORYWORLD_COMBAT_R170__.inspect().stats.errors,l:window.__STORYWORLD_COMBAT_R170__.inspect().lastError})");check('오류 없음',x.e===0,x);
  console.log(JSON.stringify({passed,failed}));process.exitCode=failed?1:0;
 })().catch(e=>{console.error(e.stack);process.exitCode=1;});
