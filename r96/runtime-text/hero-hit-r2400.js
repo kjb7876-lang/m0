@@ -6,12 +6,12 @@
 //    그림은 qa/r2400/art/hits.py 가 잡음·거리장으로 그린 프레임 시트(12칸, 외부 그림 없음). 먹 테가 있어 밝은 바닥·어두운 바닥에서 모두 읽힌다.
 //  · 그 몹 위에 겹치던 옛 타격 층은 새 그림이 나온 동안(마지막 타격 뒤 1초) 그리지 않는다. 영웅이 맞는 그림·적 표식·큰 시전 그림·다른 자리의 그림은 그대로다.
 //  · 한 몹에 한 장. 연타는 .2초가 지나야 새로 시작한다. 투명도는 R1369·R1475: 몸 자리는 첫 .1초 .666 → .16초 .28, 몸 밖으로 날아간 조각은 .666 까지.
-//  판정·피해·재사용 대기·소리는 그대로. 페르소나는 끊어지는 붉은 현과 반쪽 가면(R2402). 시트를 못 받으면 예전 먹 튐(R1561b)이 나온다.
+//  판정·피해·재사용 대기·소리는 그대로. 페르소나는 날 하나짜리 핏빛 초승달(R3270, 예전의 붉은 현과 가면 조각은 번잡해서 뺌). 시트를 못 받으면 예전 먹 튐(R1561b)이 나온다.
 //  끄기: localStorage['storyworld.r2400.heroHit']='{"on":false}'
 (()=>{'use strict';
 if(typeof window==='undefined'||window.__STORYWORLD_HERO_HIT_R2400__)return;
 const REV='R2400-hero-hit-1',KEY='storyworld.r2400.heroHit',CELL=192,COLS=6,FRAMES=12,STEP=1/30,POOL=16,AGAIN=.2,QUIET=1;
-const HAS=new Set(['hwando','seoha','neon','michaela','lauren','hunter','slayer','gunner','ego','persona']),SIZE={hwando:1.3,ego:1.3,slayer:1.3,lauren:1.05,hunter:.84,persona:1.35};// 칸 한 변(영웅 키의 배수)
+const HAS=new Set(['hwando','seoha','neon','michaela','lauren','hunter','slayer','gunner','ego','persona']),SIZE={hwando:1.3,ego:1.3,slayer:1.3,lauren:1.05,hunter:.84,persona:1};// 칸 한 변(영웅 키의 배수)
 const path=h=>'assets/r2400/hit-'+h+'.webp';
 let on=true;try{if(JSON.parse(localStorage.getItem(KEY)||'null')?.on===false)on=false;}catch(_){}
 const stats={spawned:0,drawn:0,cleaned:0,fallback:0,errors:0};let lastError=null,last=null;const fail=e=>{stats.errors++;lastError=String(e?.stack||e).slice(0,240);};

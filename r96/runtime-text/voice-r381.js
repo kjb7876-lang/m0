@@ -29,7 +29,13 @@ const pre=new Map();
 function preload(text){try{const id=idOf(text);if(!IDS.has(id)||pre.has(id))return false;const a=new Audio();a.preload='auto';a.src=url(id);pre.set(id,a);stats.preloaded++;
  while(pre.size>3)pre.delete(pre.keys().next().value);return true;}catch(e){fail(e);return false;}}
 let cur=null;
-function stop(){const c=cur;cur=null;if(!c)return;c.dead=true;clearTimeout(c.stallT);try{c.a.pause();c.a.removeAttribute('src');c.a.load();}catch(_){}}
+// R3290: 넘길 때 뚝 끊지 않고 0.12초 동안 줄이며 멈춘다. 아직 소리가 없거나 화면이 숨었거나 {now:true} 면 바로 멈춘다.
+const FADE=120,STEPS=6,fading=new Set();
+function cut(c){fading.delete(c);clearTimeout(c.fadeT);try{c.a.pause();c.a.removeAttribute('src');c.a.load();}catch(_){}}
+function release(c,now){if(!c||fading.has(c))return;c.dead=true;clearTimeout(c.stallT);const a=c.a,v=a.volume;a.onplaying=null;
+ if(now||document.hidden||a.paused||!(a.currentTime>0)||!(v>0))return cut(c);
+ fading.add(c);let k=0;const step=()=>{if(++k>=STEPS)return cut(c);try{a.volume=v*(1-k/STEPS);}catch(_){}c.fadeT=setTimeout(step,FADE/STEPS);};step();}
+function stop(o){const c=cur;cur=null;if(o?.now)for(const f of [...fading])cut(f);release(c,o?.now);}
 // 재생: 끝·오류는 한 번만 알린다. 받기가 8초 넘게 멈추면 오류로 본다(영화 모드가 브라우저 음성으로 돌아감).
 function play(text,o={}){stop();const id=idOf(text);if(!IDS.has(id))return null;
  const a=pre.get(id)||new Audio();pre.delete(id);if(!a.src)a.src=url(id);
@@ -46,9 +52,9 @@ function play(text,o={}){stop();const id=idOf(text);if(!IDS.has(id))return null;
  arm();
  a.onplaying=()=>{clearTimeout(h.stallT);if(C&&C.isCdn(a.src))C.ok();o.onstart?.();};
  start();
- return Object.freeze({id,stop:()=>{if(cur===h)stop();else{h.dead=true;try{a.pause();}catch(_){}}},duration:()=>a.duration||NaN});}
+ return Object.freeze({id,stop:()=>{if(cur===h)stop();else if(!h.dead)release(h);},duration:()=>a.duration||NaN});}
 // 탭을 숨기면 멈추고 돌아오면 이어서.
-addEventListener('visibilitychange',()=>{try{if(!cur)return;if(document.hidden)cur.a.pause();else cur.a.play()?.catch?.(()=>{});}catch(_){}});
+addEventListener('visibilitychange',()=>{try{if(document.hidden)for(const f of [...fading])cut(f);if(!cur)return;if(document.hidden)cur.a.pause();else cur.a.play()?.catch?.(()=>{});}catch(_){}});
 window.__STORYWORLD_VOICE_R381__=Object.freeze({revision:'R381-voice-1',count:IDS.size,sample:D.sample||'',has,play,stop,preload,idOf,url,
  inspect:()=>({revision:'R381-voice-1',count:IDS.size,model:D.model||'',speaker:D.speaker||'',playing:cur?.id||null,stats:{...stats},lastError})});
 })();
