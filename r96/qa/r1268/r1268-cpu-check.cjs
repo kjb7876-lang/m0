@@ -96,6 +96,13 @@ const run=(sb,sec,dt=1/60)=>{for(let i=0;i<Math.round(sec/dt);i++)vm.runInContex
  const D=mk({id:'d',x:0,y:.8,hp:10,cd:9,range:1.35,attack:{el:0},r286:{mode:'dash'}});S.room.enemies.push(D);const dy=D.x;run(S,.1);ok(D.x>dy+.2,'R286 돌진 중엔 고정 안 함');
  S.__STORYWORLD_STILL_ATTACK_R1268__.set({pin:false});m.attack={el:0};const x2=m.x;run(S,.1);ok(m.x>x2+.2,'pin 끄면 예전처럼 밀림');S.__STORYWORLD_STILL_ATTACK_R1268__.set({pin:true});
  ok(S.__STORYWORLD_STILL_ATTACK_R1268__.inspect().stats.pinned>0,'고정 횟수 기록');}
+/* R3311: 공격 중에 맞아 벽 여백(몸+.14)으로 밀린 적. 엔진은 장면마다 떼어 놓는데 고정이 그걸 되돌려, 공격이 끝나는 순간 밀린 만큼이 한꺼번에 튀었다 */
+{const S=sandbox({noEnemy:1});vm.runInContext(`const safe=(e,x)=>x<=1;window.__STORYWORLD_HOSPITAL_NAV_R52__=Object.freeze({isSafe:safe});const t2=tick;tick=function(dt){const r=t2.apply(this,arguments);for(const e of room.enemies){if(e.drift)e.x+=e.drift;if(!safe(e,e.x))e.x=e.home;}return r};`,S);S.__STORYWORLD_STILL_ATTACK_R1268__.install();
+ const m=mk({id:'w',x:1.3,y:0,hp:10,cd:9,range:1.35,home:.9,attack:{el:0}});S.room.enemies.push(m);run(S,1/60);ok(m.x===.9,'벽 여백에 밀려 들어간 적: 엔진이 떼어 놓은 자리를 되돌리지 않음');
+ const x=m.x;m.drift=.03;run(S,.1);ok(Math.abs(m.x-x)<1e-9,'떼어 놓인 뒤에는 그 자리에서 다시 고정(다른 규칙이 밀어도)');
+ m.x=1;run(S,1/60);ok(m.x===1,'경계: 벽 여백 바로 바깥(안전한 자리)은 그대로 고정');
+ m.x=1.3;m.home=1.2;run(S,1/60);ok(m.x===1.3,'회귀: 옮긴 자리도 안전하지 않으면 예전처럼 고정');}
+{const S=sandbox({noEnemy:1});vm.runInContext(`const t2=tick;tick=function(dt){const r=t2.apply(this,arguments);for(const e of room.enemies)e.x+=.05;return r};`,S);S.__STORYWORLD_STILL_ATTACK_R1268__.install();const m=mk({id:'n',x:.5,y:0,hp:10,cd:9,range:1.35,attack:{el:0}});S.room.enemies.push(m);run(S,.1);ok(m.x===.5&&S.__STORYWORLD_STILL_ATTACK_R1268__.inspect().stats.errors===0,'벽 잣대가 없는 곳에서는 예전처럼 고정, 오류 0');}
 // 15) Dots 검수(#914): 남은 버튼 입력은 시간 역행(새 여정 time 0)·영웅/플레이어 바뀜이면 버림, 짧은 정지→이동→정지 반복에도 1회만
 {const S=sandbox();S.time=100;S.WALK=true;run(S,.05);vm.runInContext('basicAttack(true)',S);ok(S.__STORYWORLD_STILL_ATTACK_R1268__.inspect().pending,'걷는 중 입력 기억');
  vm.runInContext('time=0;player={x:0,y:0,moving:false,attackCD:0,hp:100,hero:"B"}',S);S.WALK=false;run(S,.3);ok(S.log.filter(x=>x.k==='atk').length===0,'새 여정(시간 역행·새 플레이어)에선 남은 입력 안 나감');ok(!S.__STORYWORLD_STILL_ATTACK_R1268__.inspect().pending,'남은 입력 0');}
