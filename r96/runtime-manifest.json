@@ -6043,9 +6043,24 @@
       "sha256": "6e9479d4fc5a5535947cc966ff6c6fe0f462b81d5bff497ff8a6de7fc461d8d0"
     },
     {
+      "path": "assets/mob3d/r2801-hando02-nameless-sword-trace.glb",
+      "bytes": 286556,
+      "sha256": "e71cbc3d0d688b18e872e50d4ffa343f867f89872d3332d9dda8da94c9b9f83d"
+    },
+    {
       "path": "assets/mob3d/r2801-kair02-time-gatekeeper-45.glb",
       "bytes": 405112,
       "sha256": "ce9b16aae4e92d1bf5a7fe7c46d62d1cb6486dc35472855f7429f1c352ea2862"
+    },
+    {
+      "path": "assets/mob3d/r2801-kair08-time-gatekeeper-28.glb",
+      "bytes": 518132,
+      "sha256": "d03f9950f1d4964f01ffe997ba68dd056566e1be0f679db3227f05ff5ab80fd6"
+    },
+    {
+      "path": "assets/mob3d/r2801-kair08-time-gatekeeper-30.glb",
+      "bytes": 425376,
+      "sha256": "cd4904ae45b88968cabbd09dd952d41f784fce82ffe3994c3deb1543a7ed1ceb"
     },
     {
       "path": "assets/mob3d/r2801-kair09-time-gatekeeper-31.glb",
@@ -6126,6 +6141,11 @@
       "path": "assets/mob3d/r2805-murder04-vacancy-mark-remnant.glb",
       "bytes": 392292,
       "sha256": "ea8d1aa944868b57b31962b1bf545d6e150b151006d2c5b20d33508f434f73ee"
+    },
+    {
+      "path": "assets/mob3d/r2805-stitched-herald.glb",
+      "bytes": 354052,
+      "sha256": "0795cee29d4c51ccddc2e6b27f846e029d61fcb828074813dde9a6b80e1cef3e"
     },
     {
       "path": "assets/mob3d/r2807-kair05-time-gatekeeper-07.glb",
@@ -6268,11 +6288,6 @@
       "sha256": "995b31a72dbc9c5c3abd25581a4b763bb3f69b7ddfb5768b0dce39e1474d43c2"
     },
     {
-      "path": "assets/mob3d/r2817-hando02-nameless-sword-trace.glb",
-      "bytes": 482852,
-      "sha256": "4bd58340c25b50438b4b6b2f921f1a0cb42ac83787bf53acdc0b722c0f7cf29e"
-    },
-    {
       "path": "assets/mob3d/r2817-kair03-timecore-order-wave-5.glb",
       "bytes": 354460,
       "sha256": "72e5a2affa5baac2d2d29b9dd1c7b63cdb7c84592760ea320ad84bc9adaba9d2"
@@ -6303,16 +6318,6 @@
       "sha256": "67943cad81863318152e2ecc9843cad72e11dc4da2f8b0f1ecbd465686d39f1d"
     },
     {
-      "path": "assets/mob3d/r2818-kair08-time-gatekeeper-28.glb",
-      "bytes": 584128,
-      "sha256": "7f1b8a2c061a4f097da43f8365019062e6bd33f41ab7cd29ba11dd05eec62dac"
-    },
-    {
-      "path": "assets/mob3d/r2818-kair08-time-gatekeeper-30.glb",
-      "bytes": 461324,
-      "sha256": "a3865fc7fcc9b82e785478be8dc9ecf5ce5c27bca00fedf9d0c3d2fe13c623a9"
-    },
-    {
       "path": "assets/mob3d/r2818-kair09-time-gatekeeper-33.glb",
       "bytes": 382476,
       "sha256": "48b1e5958117d43ff0f25d855f97744cbe4bf8b1e6fc2bf628c39f40547731c3"
@@ -6321,11 +6326,6 @@
       "path": "assets/mob3d/r2818-murder04-unsubmitted-sentence.glb",
       "bytes": 423708,
       "sha256": "ed6c75e918604bc45f762f353736b89e8d741efc19f05c21a234e881e6acedd7"
-    },
-    {
-      "path": "assets/mob3d/r2818-stitched-herald.glb",
-      "bytes": 294480,
-      "sha256": "de8f0b7224e025bc640a7e379ab57ca66dfc00dffbe4024bd0cba70db6e6a683"
     },
     {
       "path": "assets/mob3d/r2819-alien-invader.glb",
@@ -101734,8 +101734,8 @@
     },
     {
       "path": "mob-3d-hf-r1410.js",
-      "bytes": 124744,
-      "sha256": "7bfb72b3cc142501670d6f92a0105a80c71b9f5c66f7e94ca79940d476472534"
+      "bytes": 124794,
+      "sha256": "1571aa26fe11acf5038274a6a84742e983ffa9f882d40f55af58c9be62669ec3"
     },
     {
       "path": "mob-3d-hq-r1339.js",
@@ -103889,7 +103889,7 @@
     }
   ],
   "fileCount": 20777,
-  "totalBytes": 2937127631,
+  "totalBytes": 2936889013,
   "webHTMLSha256": "1eb6db7c57ac7d0f0c53964076516948c7fdb633793e2c3956e1f648f28f4da3",
   "largest": [
     {
