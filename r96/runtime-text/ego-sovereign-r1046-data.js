@@ -41,7 +41,7 @@ const abilities=F([
  F({id:'rc151-fusion',name:'융합 정화',kind:'existing',source:'RC151',key:'Q',desc:'아홉 갈래 창탄과 봉인 — 보호막과 회복.'}),
  F({id:'rc151-red-time',name:'적색 시간',kind:'existing',source:'RC151',key:'F',desc:'EGO 진입 뒤 시계가 붉게 멈추면, 받는 공격이 확률로 닿지 않은 일이 된다.'}),
  // R1094 협주(사용자 11-16 01:52Z "페르소나보스 공격과스킬 환도영웅공격과스킬 콜라보"): 환도의 기술 뒤에 페르소나 보스의 기술이 따라 나간다. 판정·배분은 ego-kit-r1094.js. 키는 늘리지 않는다.
- F({id:'collab-basic',name:'베기와 관통',kind:'collab',source:'R1094',key:'A',hwando:'기본 베기',persona:F(['악의의 관통','욕망의 씨앗']),desc:'세 번째 베기마다 붉은 창 셋, 다섯 번째마다 욕망의 씨앗 셋이 따라 나간다.'}),
+ F({id:'collab-basic',name:'베기',kind:'collab',source:'R1094',key:'A',hwando:'기본 베기',persona:F([]),desc:'칼이 닿는 적만 벤다. 붉은 창과 욕망의 씨앗은 기술에만 따라 나간다.'}),
  F({id:'collab-special',name:'정화 연참 · 악의의 순환',kind:'collab',source:'R1094',key:'Q',hwando:'정화 연참',persona:F(['순수악의의 분기','내면의 소용돌이','악의 시선','욕망의 일식']),desc:'연참 뒤 페르소나의 기술 넷이 차례로 돌아가며 이어진다.'}),
  F({id:'collab-w',name:'월섬 회천 · 감춘 충동',kind:'collab',source:'R1094',key:'W',hwando:'월섬 회천',persona:F(['감춘 충동']),desc:'회천 뒤 마름모 셋이 시차를 두고 뻗는다.'}),
  F({id:'collab-e',name:'백은 유영보 · 악의 시선',kind:'collab',source:'R1094',key:'E',hwando:'백은 유영보',persona:F(['악의 시선']),desc:'내디딘 자리에서 눈 셋이 적을 겨눈다.'}),

@@ -20,13 +20,14 @@ function load(store){const ls={m:new Map(Object.entries(store||{})),getItem(k){r
 const L=load();const A=L.A;ok(!!A&&!L.err,'문서·게임 없이도 실림(API 열림)',L.err);
 if(!A){console.log(`\nR1176 cpu: ${n-bad}/${n} 통과`);process.exit(1);}
 // ① 모습 저장·전환
-ok(A.look()==='2d','기본 모습 = 2d(지금 공개판과 같은 그림)',A.look());
-ok(A.set('3d')==='3d'&&A.look()==='3d'&&L.ls.getItem(A.storageKey)==='3d','set(3d) → 저장');
-ok(A.toggle()==='2d'&&A.toggle()==='3d'&&A.toggle()==='2d','toggle 은 2d↔3d 를 계속 오감');
+// R3207(사용자 2026-12-26 'ego히든영웅 3d만남겨'): 모습은 언제나 3d, 2d 로 바꿀 길 없음
+ok(A.look()==='3d','기본 모습 = 3d',A.look());
+ok(A.set('2d')==='3d'&&A.look()==='3d','set(2d) 를 불러도 3d');
+ok(A.toggle()==='3d'&&A.toggle()==='3d','toggle 도 3d 그대로');
 for(const v of ['4d','',null,undefined,3,{},'3D ']){const b=A.look();ok(A.set(v)===b&&A.look()===b,'잘못된 값은 무시: '+JSON.stringify(v));}
 ok(A.set('3D')==='3d','대문자 3D 도 받음');
 ok(load({'storyworld.r1176.egoLook':'3d'}).A.look()==='3d','저장된 3d 로 시작');
-ok(load({'storyworld.r1176.egoLook':'garbage'}).A.look()==='2d','깨진 저장값이면 2d');
+ok(['2d','garbage'].every(v=>load({'storyworld.r1176.egoLook':v}).A.look()==='3d'),'예전에 2d 로 저장한 기기·깨진 저장값도 3d');
 ok(A.storageKey==='storyworld.r1176.egoLook'&&!/egoSovereignR1046\s*=|localStorage\.setItem\((?!KEY)/.test(SRC),'저장은 모습 열쇠 하나뿐(해금·형상·수치 저장 안 건드림)');
 ok(A.LOOKS&&A.LOOKS['2d'].name==='2D EGO'&&A.LOOKS['3d'].name==='3D EGO','이름: 2D EGO · 3D EGO');
 // ② ~ ⑤ 명령 손질(shape) — R1048 이 만든 영웅 몫 명령 모양
@@ -94,5 +95,5 @@ ok(A.shape(null,0,{look:'3d'}).ghosts===0&&A.shape([],5,{look:'3d'}).ghosts===0&
  {const c=swing();A.shape(c,1,{look:'2d',nested:true,basicNow:false,basicWas:false,img});ok(c.filter(isBody).every(x=>/r1176\/ego2d\//.test(x.sourcePath)),'분신 몸도 같은 Dots 인물');}
  ok(Array.isArray(A.D2_ALL)&&A.D2_ALL.length===21&&A.D2_ALL.every(x=>fs.existsSync(path.join(ROOT,'r96/runtime-text',x))),'2D 시트 21장이 저장소에 있음',A.D2_ALL.filter(x=>!fs.existsSync(path.join(ROOT,'r96/runtime-text',x))));}
 // 칸 UI 순수 계산
-ok(A.cellLabel('EGO','2d')==='2D EGO'&&A.cellLabel('EGO','3d')==='3D EGO'&&A.cellLabel('2D EGO','3d')==='3D EGO'&&A.cellLabel('','3d')==='3D EGO','칸 이름 붙이기(되풀이해도 한 번만)');
+ok(A.cellLabel===undefined&&!/data-r1176look|r1176Set/.test(SRC),'2D·3D 두 칸과 모습 단추를 만드는 코드 없음(R3207)');
 console.log(`\nR1176 cpu: ${n-bad}/${n} 통과`);process.exit(bad?1:0);

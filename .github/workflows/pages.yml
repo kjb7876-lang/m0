@@ -1486,6 +1486,7 @@ jobs:
           node r96/qa/r2324/r2324-squad-race-check.cjs
           node r96/qa/r1687/r1687-play-check.cjs
           node r96/qa/r1815/r1815-play-check.cjs
+          node r96/qa/r3205/r3205-play-check.cjs
           node r96/qa/r2061/r2061-sync-play-check.cjs
           node r96/qa/r1819/r1819-play-check.cjs
           node r96/qa/r2340/r2340-cpu-check.cjs

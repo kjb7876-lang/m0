@@ -6,7 +6,7 @@ const b=await chromium.launch();const ctx=await b.newContext({viewport:{width:96
 const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(String(e).slice(0,300)));
 await p.goto(URL);await p.locator('#campaignNew54').click({timeout:300000});await p.locator('.heroRowR101 button[data-hero="hwando"]').waitFor({timeout:30000});await p.waitForTimeout(800);
 if(MODE!=='hwando'){await p.evaluate(()=>{const E=window.__STORYWORLD_EGO_SOVEREIGN_R1046__;E.unlock?.('qa');E.refresh?.();});await p.waitForTimeout(900);
- await p.locator(`#panel .heroRowR101 [data-r1176="${MODE}"]`).click();}else await p.locator('#panel .heroRowR101 button[data-hero="hwando"]').click();
+ await p.locator(`#panel .heroRowR101 [data-ego-r1046]`).click();}else await p.locator('#panel .heroRowR101 button[data-hero="hwando"]').click();
 await p.waitForTimeout(300);await p.locator('#slotConfirmR73').click();await p.waitForFunction(()=>started&&!loading,null,{timeout:300000});
 const skip=()=>p.evaluate(()=>{for(let i=0;i<200&&storyScene;i++)advanceScene();if(modal)closePanel(true);});await skip();
 const waitG=s=>p.evaluate(async s=>{const t0=time;for(let i=0;i<4000&&time-t0<s;i++)await new Promise(r=>setTimeout(r,15));},s);

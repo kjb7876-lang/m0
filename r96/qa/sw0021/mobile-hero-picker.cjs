@@ -80,15 +80,15 @@ async function main() {
         assert.equal(d.count, 8);
         if (shots) await page.screenshot({ path: shots + '/desktop.png' });
       } else {
-        if (label === 'unlocked') await page.locator('#heroRowR101 [data-r1176="3d"]').waitFor();
+        if (label === 'unlocked') await page.locator('#heroRowR101 [data-ego-r1046]').waitFor();
         await verifyMobile(page, label);
         if (label === 'unlocked') {
-          const forms = await page.locator('#heroRowR101 [data-r1176]').evaluateAll(buttons => buttons.map(button => {
+          const forms = await page.locator('#heroRowR101 [data-ego-r1046]').evaluateAll(buttons => buttons.map(button => {
             const strip = button.parentElement.getBoundingClientRect();
             const box = button.getBoundingClientRect();
             return box.left >= strip.left && box.right <= strip.right;
           }));
-          assert.deepEqual(forms, [true, true], 'both unlocked EGO forms must start in view');
+          assert.deepEqual(forms, [true], 'the single unlocked EGO choice must start in view');
         }
         if (!baseline && label === 'landscape') {
           const gunner = page.locator('#heroRowR101 [data-hero=gunner]');

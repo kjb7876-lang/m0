@@ -1,4 +1,4 @@
-// R1176 헤드리스 확인: 히든 영웅 EGO '2D EGO'·'3D EGO' 두 모습 — 영웅창 두 칸·전환·저장, 3D 모습 몸 일관, 공격 잔상·분신 궤적 겹침 0, 이펙트 두 모습 동일
+// R1176 헤드리스 확인(R3207 뒤: EGO 는 3D 한 모습) — 영웅창 한 칸, 옛 2D 저장값이 있어도 3D, 몸 일관, 공격 잔상·분신 궤적 겹침 0
 //  (헤드리스 소프트웨어 렌더링 — GPU·실기기·자연 플레이 확인 아님). 실행: SW_URL=http://127.0.0.1:4410/m0/ node r96/qa/r1176/r1176-browser.mjs [스크린샷 폴더]
 import {createRequire} from 'node:module';import fs from 'node:fs';
 let chromium;try{({chromium}=createRequire(import.meta.url)('playwright'));}catch(_){({chromium}=createRequire('/opt/node22/lib/node_modules/')('playwright'));}
@@ -7,31 +7,24 @@ let n=0,bad=0;const ok=(c,m,d)=>{n++;if(!c)bad++;console.log((c?'ok  ':'FAIL')+'
 const W=960,H=540;
 const b=await chromium.launch();const ctx=await b.newContext({viewport:{width:W,height:H},deviceScaleFactor:1});
 const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(String(e).slice(0,300)));
+await p.addInitScript(()=>{if(!sessionStorage.q1176){sessionStorage.q1176='1';localStorage.setItem('storyworld.r1176.egoLook','2d');}});/* 예전에 2D 를 골라 둔 기기 */
 await p.goto(URL);await p.locator('#campaignNew54').click({timeout:300000});await p.locator('.heroRowR101 button[data-hero="hwando"]').waitFor({timeout:30000});await p.waitForTimeout(800);
 const API=()=>p.evaluate(()=>!!window.__STORYWORLD_EGO_FORM_R1176__);
 ok(await API(),'R1176 모듈 실림');
 if(!(await API())){await b.close();console.log(`\nR1176 browser: ${n-bad}/${n} 통과`);process.exit(1);}
 ok(await p.evaluate(()=>document.querySelectorAll('#panel [data-r1176]').length)===0,'해금 전: EGO 칸 없음(두 칸도 없음)');
 await p.evaluate(()=>{const E=window.__STORYWORLD_EGO_SOVEREIGN_R1046__;E.unlock?.('qa');E.refresh?.();});await p.waitForTimeout(900);
-const cells=await p.evaluate(()=>[...document.querySelectorAll('#panel .heroRowR101 [data-r1176]')].map(c=>({look:c.dataset.r1176,text:c.textContent.replace(/HIDDEN/,'').trim(),ego:c.hasAttribute('data-ego-r1046'),w:c.getBoundingClientRect().width|0})));
-ok(cells.length===2&&cells[0].look==='2d'&&cells[1].look==='3d'&&cells[0].text==='2D EGO'&&cells[1].text==='3D EGO','영웅 선택창: 2D EGO · 3D EGO 두 칸이 나란히',cells);
-ok(cells.length===2&&cells[0].ego&&!cells[1].ego&&cells[0].w>20&&cells[1].w>20,'원래 EGO 칸 하나 + 모습 칸 하나(선택 처리는 한 영웅)',cells);
+const cells=await p.evaluate(()=>[...document.querySelectorAll('#panel .heroRowR101 [data-ego-r1046]')].map(c=>({text:c.textContent.replace(/HIDDEN/,'').trim(),w:c.getBoundingClientRect().width|0})));
+ok(cells.length===1&&/^EGO/.test(cells[0].text)&&cells[0].w>20&&!(await p.evaluate(()=>/[23]D EGO/.test(document.getElementById('panel').textContent))),'영웅 선택창: EGO 는 한 칸, 2D·3D 글자 없음',cells);
 if(SH)await p.screenshot({path:SH+'/select.png'});
-await p.locator('#panel .heroRowR101 [data-r1176="3d"]').click();await p.waitForTimeout(400);
-let st=await p.evaluate(()=>({look:__STORYWORLD_EGO_FORM_R1176__.look(),saved:localStorage.getItem('storyworld.r1176.egoLook'),sel:!!document.querySelector('#panel [data-ego-r1046].selected'),on3:document.querySelector('#panel .heroRowR101 [data-r1176="3d"]').classList.contains('r1176on'),on2:document.querySelector('#panel .heroRowR101 [data-r1176="2d"]').classList.contains('r1176on')}));
-ok(st.look==='3d'&&st.saved==='3d'&&st.sel&&st.on3&&!st.on2,'3D EGO 칸 누름 → EGO 선택 + 모습 3d 저장 + 3D 칸만 켜짐 표시',st);
-await p.locator('#panel .heroRowR101 [data-r1176="2d"]').click();await p.waitForTimeout(400);
-st=await p.evaluate(()=>({look:__STORYWORLD_EGO_FORM_R1176__.look(),sel:!!document.querySelector('#panel [data-ego-r1046].selected'),on2:document.querySelector('#panel .heroRowR101 [data-r1176="2d"]').classList.contains('r1176on')}));
-ok(st.look==='2d'&&st.sel&&st.on2,'2D EGO 칸 누름 → 같은 EGO 선택 + 모습 2d',st);
-await p.locator('#panel .heroRowR101 button[data-hero="lauren"]').click();await p.waitForTimeout(300);
-ok(await p.evaluate(()=>!document.querySelector('#panel [data-r1176].r1176on')&&__STORYWORLD_EGO_FORM_R1176__.look()==='2d'),'다른 영웅을 고르면 두 칸 모두 선택 표시 꺼짐(모습 값은 그대로)');
-await p.locator('#panel .heroRowR101 [data-r1176="3d"]').click();await p.waitForTimeout(300);
+await p.locator('#panel .heroRowR101 [data-ego-r1046]').click();await p.waitForTimeout(400);
+ok(await p.evaluate(()=>__STORYWORLD_EGO_FORM_R1176__.look()==='3d'&&!!document.querySelector('#panel [data-ego-r1046].selected')),'EGO 칸 누름 → EGO 선택, 모습 3d');
 await p.locator('#slotConfirmR73').click();await p.waitForFunction(()=>started&&!loading,null,{timeout:300000});
 const skip=()=>p.evaluate(()=>{for(let i=0;i<200&&storyScene;i++)advanceScene();if(modal)closePanel(true);});await skip();
 const waitG=s=>p.evaluate(async s=>{const t0=time;for(let i=0;i<4000&&time-t0<s;i++)await new Promise(r=>setTimeout(r,15));},s);
 const reset=()=>p.evaluate(()=>{for(const k in player)if(/CD$/.test(k))player[k]=0;player.resonance=100;player.invincible=1e6;});
 /* R1046 은 시작 뒤 주기 점검에서 형상을 켠다 — 그 한 박자를 기다린다(최대 8초) */await p.waitForFunction(()=>window.__STORYWORLD_EGO_SOVEREIGN_R1046__.formActive(),null,{timeout:8000}).catch(()=>{});
-ok(await p.evaluate(()=>window.__STORYWORLD_EGO_SOVEREIGN_R1046__.formActive()),'3D EGO 칸으로 시작 → EGO 형상(같은 영웅)');
+ok(await p.evaluate(()=>window.__STORYWORLD_EGO_SOVEREIGN_R1046__.formActive()),'EGO 칸으로 시작 → EGO 형상');
 await p.evaluate(async()=>{await window.__STORYWORLD_CHEAT777__.activate('777');});await p.waitForFunction(()=>!loading,null,{timeout:90000});await skip();
 await p.evaluate(()=>{enterRegion('dist02',null,{restore:true});});await p.waitForFunction(()=>!loading&&zone==='dist02',null,{timeout:200000});await skip();await waitG(1.5);
 // 렌더러가 실제로 받은 명령을 render 뒤에 기록
@@ -54,11 +47,11 @@ async function round(look,shot){await p.evaluate(l=>{__STORYWORLD_EGO_FORM_R1176
  await waitG(1.2);await p.keyboard.up('KeyA');await waitG(.4);await reset();await p.keyboard.press('KeyQ');await waitG(.7);
  return p.evaluate(idleN=>{__q.on=false;const R=__q.rows,idle=R.slice(0,idleN),atk=R.slice(idleN);const kinds=rows=>{const s={};for(const r of rows)for(const b of r.body)s[b]=(s[b]||0)+1;return s;};const fx={};for(const r of R)Object.assign(fx,r.fx);
   return{frames:R.length,idleKinds:kinds(idle),atkKinds:kinds(atk),ghost:R.reduce((a,r)=>a+r.ghost,0),maxTrail:Math.max(0,...R.map(r=>r.trail+r.slashOld)),trailFrames:R.filter(r=>r.trail>0).length,slashOld:R.reduce((a,r)=>a+r.slashOld,0),maxHalo:Math.max(0,...R.map(r=>r.halo)),impact:R.filter(r=>r.impact>0).length,maxBody:Math.max(0,...R.map(r=>r.body.length)),noBody:R.filter(r=>!r.body.length).length,fx:Object.keys(fx).sort(),sizes:(()=>{const s={};for(const r of R)for(const k in r.size||{})s[k+':'+r.size[k]]=1;return Object.keys(s).sort();})(),err:__q.err};},idleN);}
-const r3=await round('3d','3d');await waitG(1.2);const r2=await round('2d','2d');
-console.log('3d',JSON.stringify(r3));console.log('2d',JSON.stringify(r2));
+/* 둘째 판은 옛 2D 를 억지로 부른 것 — 그래도 3D 여야 한다 */const r3=await round('3d','3d');await waitG(1.2);const r2=await round('2d','2d');
+console.log('3d',JSON.stringify(r3));console.log('set(2d)',JSON.stringify(r2));
 ok(r3.frames>20&&r2.frames>20&&!r3.err&&!r2.err,'기록된 프레임 충분',[r3.frames,r2.frames]);
 ok(Object.keys(r3.idleKinds).join()==='3d'&&Object.keys(r3.atkKinds).join()==='3d','3D EGO: 대기·공격·스킬 몸이 전부 3D 렌더 시트(수묵·Dots 인물 섞임 0)',[r3.idleKinds,r3.atkKinds]);
-ok(!r2.idleKinds['3d']&&!r2.idleKinds.ink&&r2.idleKinds.dots>0&&!r2.atkKinds['3d']&&!r2.atkKinds.ink&&r2.atkKinds.dots>0,'2D EGO: 대기·기본 공격 몸이 모두 Dots 붓 그림 한 인물(수묵 굽기 몸·3D 몸 0)',[r2.idleKinds,r2.atkKinds]);
+ok(Object.keys(r2.idleKinds).join()==='3d'&&Object.keys(r2.atkKinds).join()==='3d','옛 2D 를 불러도 몸은 전부 3D(Dots 붓 그림 인물 0)',[r2.idleKinds,r2.atkKinds]);
 ok(r3.ghost===0&&r2.ghost===0,'두 모습: 공격 잔상 몸 0',[r3.ghost,r2.ghost]);
 ok(r3.maxTrail<=1&&r2.maxTrail<=1,'두 모습: 한 화면 검 궤적 1장 이하(분신 몫 겹침 0)',[r3.maxTrail,r2.maxTrail]);
 ok(r3.maxHalo<=1&&r2.maxHalo<=1,'두 모습: 광륜 1장 이하',[r3.maxHalo,r2.maxHalo]);
@@ -73,16 +66,11 @@ ok(r3.maxBody<=2&&r2.maxBody<=2,'본체 겹침: 한 프레임 몸 그림 최대 
 // 판정·수치는 한 영웅: 모습을 바꿔도 형상·영웅·체력·대기 값이 그대로
 const same=await p.evaluate(()=>{const snap=()=>JSON.stringify([player.hero,player.egoSovereignR1046,maxHP(),attackPower(),Object.keys(player.progressionR62?.ranks||{}).length]);const a=snap();__STORYWORLD_EGO_FORM_R1176__.set('3d');const b=snap();__STORYWORLD_EGO_FORM_R1176__.set('2d');return a===b&&a===snap();});
 ok(same,'모습 전환은 영웅·형상·최대 체력·공격력·강화 기록을 바꾸지 않음');
-// 게임 도중 전환: 설정 창 '전투 화면' 구역의 모습 단추(모든 모드)
-await p.evaluate(()=>{__STORYWORLD_EGO_FORM_R1176__.set('2d');showSettings();});await p.waitForTimeout(900);
-const hasSet=await p.evaluate(()=>!!document.querySelector('#r1176Set [data-r1176look="3d"]'));ok(hasSet,'설정 창: EGO 모습 단추 줄');
-if(hasSet){await p.locator('#r1176Set [data-r1176look="3d"]').click();await p.waitForTimeout(400);
- ok(await p.evaluate(()=>__STORYWORLD_EGO_FORM_R1176__.look()==='3d'&&document.querySelector('#r1176Set [data-r1176look="3d"]').classList.contains('on')&&!document.querySelector('#r1176Set [data-r1176look="2d"]').classList.contains('on')),'설정 창 단추로 3D 전환(창은 그대로, 켜진 단추 표시)');
- await p.locator('#r1176Set [data-r1176look="2d"]').click();await p.waitForTimeout(400);ok(await p.evaluate(()=>__STORYWORLD_EGO_FORM_R1176__.look()==='2d'),'다시 2D 로(계속 오감)');
- const box=await p.evaluate(()=>{const r=document.querySelector('#r1176Set [data-r1176look="3d"]').getBoundingClientRect();return[r.width|0,r.height|0];});ok(box[0]>=80&&box[1]>=40,'단추 크기 손가락으로 누를 만함(80×40 이상)',box);if(SH)await p.screenshot({path:SH+'/settings.png'});}
+// 설정 창에 모습 단추가 남지 않음
+await p.evaluate(()=>showSettings());await p.waitForTimeout(900);ok(await p.evaluate(()=>!document.querySelector('#r1176Set,[data-r1176look]')),'설정 창: EGO 모습 단추 줄 없음');if(SH)await p.screenshot({path:SH+'/settings.png'});
 await p.evaluate(()=>{if(modal)closePanel(true);});
 // 저장: 새로 열어도 모습이 남음
-await p.evaluate(()=>{__STORYWORLD_EGO_FORM_R1176__.set('3d');});await p.reload();await p.waitForFunction(()=>!!window.__STORYWORLD_EGO_FORM_R1176__,null,{timeout:300000});
+await p.reload();await p.waitForFunction(()=>!!window.__STORYWORLD_EGO_FORM_R1176__,null,{timeout:300000});
 ok(await p.evaluate(()=>__STORYWORLD_EGO_FORM_R1176__.look())==='3d','새로 열어도 모습 3d 유지(형태 선택만 저장)');
 const I=await p.evaluate(()=>__STORYWORLD_EGO_FORM_R1176__.inspect());ok(I.stats.errors===0,'R1176 오류 0',I);
 ok(errs.length===0,'페이지 오류 0',errs);

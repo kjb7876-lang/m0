@@ -16,7 +16,7 @@ const who=()=>{try{return G.who();}catch(e){return String(e.message);}},set=(her
 ok(who()===null,'플레이어가 없으면 null',who());
 set('hwando',{[EGO]:true});E.set(false);ok(who()==='hwando','EGO 끄기 스위치면 바탕 영웅',who());E.set(true);// 형상 판정은 모듈의 formActive 를 그대로 따른다
 E.unlock('x');P.unlock('x');let look='2d';w.__STORYWORLD_EGO_FORM_R1176__={look:()=>look};
-for(const [h,o,l,e] of [['hwando',{},'2d','hwando'],['lauren',{},'2d','lauren'],['hwando',{[EGO]:true},'2d','ego'],['hwando',{[EGO]:true},'3d','ego3d'],['lauren',{[PER]:true},'2d','persona'],['lauren',{[PER]:true},'3d','persona'],['seoha',{[EGO]:true,[PER]:true},'2d','seoha'],['lauren',{[EGO]:true},'2d','lauren'],['hwando',{[PER]:true},'2d','hwando']]){set(h,o);look=l;ok(who()===e,`지금 영웅 ${h} ${Object.keys(o)} ${l} → ${e}`,who());}look='2d';
+for(const [h,o,l,e] of [['hwando',{},'2d','hwando'],['lauren',{},'2d','lauren'],['hwando',{[EGO]:true},'2d','ego'],['hwando',{[EGO]:true},'3d','ego']/* R3207: EGO 는 한 모습 */,['lauren',{[PER]:true},'2d','persona'],['lauren',{[PER]:true},'3d','persona'],['seoha',{[EGO]:true,[PER]:true},'2d','seoha'],['lauren',{[EGO]:true},'2d','lauren'],['hwando',{[PER]:true},'2d','hwando']]){set(h,o);look=l;ok(who()===e,`지금 영웅 ${h} ${Object.keys(o)} ${l} → ${e}`,who());}look='2d';
 set('없는영웅');ok(who()===null,'표에 없는 영웅은 null',who());
 // 하단 초상: 엔진이 바탕 그림을 넣은 바로 그 자리에서(기다림 없이) 제 그림·제 색
 const hud=()=>{w.refreshIcons();return [els.portrait.src,els.portrait.parentElement.style.getPropertyValue('--hc')];};let h;
