@@ -10,7 +10,7 @@ async function boot(){const h=createHarness({timeoutMs:60000});await h.boot();aw
  h.tk=k=>{h.run(`for(let i=0;i<${k};i++){player.hp=maxHP();player.invincible=999;tick(1/30);}`);h.run(CLEAR);};
  h.load=async s=>{h.context.sv=JSON.parse(s);await h.run('restoreSave(sv)');h.run(CLEAR);};
  h.save=()=>JSON.stringify(h.run('serializeSave()'));
- h.majors=()=>JSON.parse(h.run("JSON.stringify(room.enemies.filter(e=>(e.boss||e.midboss)&&e.hp>0).map(e=>({nid:e.nativeId,hp:e.hp,max:e.maxHp,st:e.spawnState,x:e.x,y:e.y})))"));
+ h.majors=()=>JSON.parse(h.run("JSON.stringify(room.enemies.filter(e=>(e.boss||e.midboss)&&e.hp>0).map(e=>({nid:e.nativeId,hp:e.hp,max:e.maxHp,dmg:e.damage,st:e.spawnState,x:e.x,y:e.y})))"));
  h.st=()=>JSON.parse(h.run("JSON.stringify({engaged:room.engaged,stage:room.encounterStage,active:room.activeEncounter,phase:__STORYWORLD_WORLD_COMBAT_R78__.state(room)?.phase||null})"));
  h.kill=f=>h.run(`for(const e of room.enemies)if((${f})&&e.hp>0){e.hp=0;killEnemy(e);}`);
  h.arena=()=>h.run("{const b=room.exploration.worldWardR81?.bossBounds;if(b&&__STORYWORLD_WORLD_COMBAT_R78__.state(room)){let q=null;for(let y=b[1]+1;y<b[3]-1&&!q;y+=.5)for(let x=b[0]+1;x<b[2]-1&&!q;x+=.5)if(!blocked(x,y,.4,room))q=[x,y];if(q){player.x=q[0];player.y=q[1];}}}");
@@ -35,7 +35,8 @@ const near=(a,b,t)=>Math.abs(a-b)<=t;
   for(const [w,mk] of [['같은 창',async()=>A],['새 창',boot]]){const h=await mk();await h.load(sv);const t=`${z} ${w}`;const c=h.majors().find(e=>e.nid===nid),s1=h.st();
    ok(!!c&&c.st==='active',`${t}: 불러온 직후에도 ${nid} 가 깨어 있음 (${c?c.st:'없음'})`);
    ok(!!c&&near(c.hp/c.max,.37,.01)&&near(c.max,b.max,b.max*.01),`${t}: 체력이 이어짐 ${c?Math.round(c.hp)+'/'+Math.round(c.max):'-'} (저장 ${Math.round(b.hp)}/${Math.round(b.max)})`);
-   ok(!!c&&Math.hypot(c.x-b.x,c.y-b.y)<.8,`${t}: 자리가 이어짐`);ok(s1.engaged===true&&s1.active===s0.active,`${t}: 싸움 상태가 이어짐 ${JSON.stringify(s1)}`);
+   ok(!!c&&Math.hypot(c.x-b.x,c.y-b.y)<.8,`${t}: 자리가 이어짐`);
+   /* R2682: 이어할 때마다 공격력에 지역 배수가 또 곱해졌다(1.15~1.65배씩) → 두 번 이어해도 처음 만난 값 */ok(!!c&&near(c.dmg,b.dmg,.01),`${t}: 공격력이 이어짐 ${c?c.dmg.toFixed(1):'-'} (저장 ${b.dmg.toFixed(1)})`);{const again=h.save();await h.load(again);h.tk(10);const c2=h.majors().find(e=>e.nid===nid);ok(!!c2&&near(c2.dmg,b.dmg,.01)&&near(c2.max,b.max,b.max*.01),`${t}: 두 번 이어해도 공격력·최대 체력 그대로 ${c2?c2.dmg.toFixed(1)+' '+Math.round(c2.max):'-'}`);}ok(s1.engaged===true&&s1.active===s0.active,`${t}: 싸움 상태가 이어짐 ${JSON.stringify(s1)}`);
    h.tk(30);const d=h.majors().filter(e=>e.nid===nid);ok(d.length===1&&d[0].st==='active'&&near(d[0].hp/d[0].max,.37,.03),`${t}: 1초 뒤에도 하나뿐이고 체력 그대로 (${d.map(e=>e.st+' '+(e.hp/e.max).toFixed(2)).join(',')})`);
    if(first)ok(!h.majors().some(e=>e.nid===first),`${t}: 먼저 쓰러뜨린 ${first} 는 다시 안 나옴`);
    if(w==='새 창'){h.kill(`e.nativeId===${JSON.stringify(nid)}`);const after=h.save();h.tk(20);ok(!h.majors().some(e=>/^r1462-/.test(e.nid)),`${t}: 쓰러뜨리면 사념체가 더 안 나옴`);if(s0.phase)ok(h.st().phase==='exit',`${t}: 출구 단계로 넘어감 ${h.st().phase}`);

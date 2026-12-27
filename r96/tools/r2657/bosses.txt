@@ -1,0 +1,116 @@
+chipfirewall|cult01|칩 제단 방화벽|
+netchoir|cult02|네트워크 합창체|
+rian|cult03|이단의목사 한리안|
+baekion|cult03|이단의목사 백이온|
+incubseat|cult04|적그리스도 배양좌|
+hierarch|cult04|교만의 사이보그 교주|
+bioman|cult05|ID 생체조 관리자|
+execcore|cult06|기계재판 집행핵|
+rootkeeper|dist00|뿌리의 문지기|
+violetangel|dist01|보라검천사|
+swamplord|dist02|늪의 뿔악마 군주|
+bloodhunter|dist03|핏빛 수호로 추격자|
+fallencomrade|dist04|첫 동료의 악마잔영|
+messenger|dist05|숨이 끊긴 전령의 그림자|
+blackpillar|dist06|소환진 검은기둥|
+balrog|dist06|발록 · 지옥의 문지기|
+stabilizer|ep1a08|백의 안정화 감독|
+deepsurgeon|ep1a08|병원 심부의 집도의|
+syringewraith|ep1a09|중독을 부르는 주사기 환영체|
+ruincore|ep1a10|오만의 폐허핵|
+smilingmask|ep1a11|초천사의 웃는 가면|
+lucifer|ep1a11|루시퍼 · 가면 벗은 초천사|
+spiritDoctorPastor|ep1b01|의목사 A 악성 사념체|
+gate72|ep1b01|교만의 잔향 · 제72문|
+slothShell|ep1b02|나태의 껍데기 파수|
+slothMan|ep1b02|나태에 잠식된 남자|
+crackedEcho|ep1b03|금이 간 비교잔영|
+leviathan|ep1b03|호텔 부매니저 · 레비아탄|
+kitchenOverseer|ep1b04|폐기주방 감독|
+beelzebub|ep1b04|최고급 호텔의 총주방장 · 탐식의 귀 베엘제붑|
+stageDirector|ep1b05|심장빛 무대감독|
+seoyun|ep1b05|붉은 하이힐의 서윤|
+ledgerWatcher|ep1b06|금고 장부감시자|
+mammonAdult|ep1b06|회장에게 고용된 총지배인 · 맘몬|
+thornWarden|ep1b06b|겨울숲 가시파수|
+mammonBoy|ep1b06b|소년이 된 총지배인 · 맘몬|
+flameKnight|ep1b07|호텔 화염기사|
+wrathEar|ep1b07|불을 지른 청소부 · 분노의 귀|
+corpseBodyguard|ep1b08|흑마법사의 시체경호체|
+hotelChairman|ep1b08|백색 정장의 호텔 그룹 회장|
+computeCore|ep1b09|생체부트로더 연산핵|
+cyborgChairman|ep1b09|사이보그 회장 · 생체 부트로더|
+signaldevourer|hando01|의존 신호 포식자|
+corecarrier|hando02|코어 운반 집행자|
+phantomreplica|hando03|환수검 모조체|
+nightmareking|hando03|EGO 강탈 악몽왕|
+firstcmd|kair01|최초명령 코어 오염체|
+arbelia|kair02|아르벨리아를 묶은 변조 명령|
+upper59|kair02|상위수문장 59|
+upper60|kair02|상위수문장 60|
+sirenmor|kair03|세이렌 모르|
+restharvest|kair04|휴식 수확관 · 과로의 수문장|
+gate49|kair04|상위수문장 49|
+gate50|kair04|상위수문장 50|
+gate01|kair05|대수문장 01|
+gate51|kair05|상위수문장 51|
+gate02|kair06|대수문장 02|
+gate52|kair06|상위수문장 52|
+gate04|kair07|대수문장 04|
+gate53|kair07|상위수문장 53|
+gate54|kair07|상위수문장 54|
+gate05|kair08|대수문장 05|
+upper55|kair08|상위수문장 55|
+gravekeeper|kair09|망각 묘지기 · 삭제된 선택|
+upper56|kair09|상위수문장 56|
+upper57|kair09|상위수문장 57|
+gate06|kair10|대수문장 06|
+upper58|kair10|상위수문장 58|
+fallenKnight|last301|타락천사 기사|
+puppetmist|last302|꼭두각시 실안개|
+bulmyeongwi|last303|불면귀|
+goblinchief|last305|고블린 추장|
+wrongwaywitness|murder01|파란불 역주행 목격자|
+nightAuditor|murder02|공실장부 당직감사|
+rooftopcustodian|murder03|옥상 인과보관인|
+blueexecutor|murder03|파란불|
+sealedCore|murder04|진술 봉쇄 인과핵|
+warmanager|u201|제4단계 전쟁관리자|
+mercy|u202|제8단계 자비 교정관|
+gateframe|u203|기억의 문 수호 프레임|
+controller|u203|컨트롤러 · 기억의 문|
+memcensor|u204|기계화 제12단계 기억 검열기|
+reversal|u205|제14단계 역전 관리자|
+core|u206|제17단계 중앙이주 코어|
+*|sz115-M-1|*0|
+*|sz115-S02-8|*0|
+*|sz115-RC-6|*0|
+*|sz115-P-2|*0|
+*|sz115-RA-3|*0|
+*|sz115-RB-6|*0|
+*|sz115-RC-3|*0|
+*|sz115-RE-3|*0|
+*|sz115-RF-1|*0|
+*|sz115-RG-3|*0|
+*|sz115-S01-5|*0|
+*|sz115-S03-2|*0|
+*|sz115-S03-3|*0|
+*|sz115-S03-6|*0|
+*|sz115-S03-7|*0|
+*|sz115-S04-11|*0|
+*|sz115-S04-14|*0|
+*|sz115-S04-6|*0|
+*|sz115-S04-9|*0|
+*|sz115-S05-6|*0|
+*|sz115-S06-18|*0|
+*|sz115-S06-23|*0|
+*|sz115-S06-3|*0|
+*|sz115-S06-5|*0|
+*|sz115-S07-3|*0|
+*|sz115-S07-3|*0|michaela
+*|sz115-S07-3|*0|lauren
+*|sz115-S07-3|*0|seoha
+*|sz115-S07-3|*0|neon
+*|sz115-S07-3|*0|slayer
+*|sz115-S07-3|*0|hunter
+*|sz115-S07-3|*0|gunner

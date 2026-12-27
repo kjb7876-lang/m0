@@ -31,9 +31,7 @@ function kit(opt={}){const iv=[];const sb={console,JSON,Object,Array,Number,Stri
 const persona=s=>/assets\/rc134\/persona-skills\/[a-z-]+\.png$/.test(s.asset)&&s.sourceProjectile5?.path===s.asset&&!/hwando/.test(String(s.storyWorldKey5||'')+s.sourceProjectile5?.owner);
 // ① 전투 지역: 탄은 나가고 그림은 페르소나 원본
 {const{sb,run}=kit();run('basicAttack();basicAttack();basicAttack();flush()');
- ok(sb.shots.length===3,'전투: 3타 악의의 관통 3발',sb.shots.length);
- ok(sb.shots.length>0&&sb.shots.every(persona),'전투: 3타 탄 그림 = 페르소나 lance 원본(환도 hwando-a 아님)',sb.shots.map(s=>[s.asset,s.storyWorldKey5]));
- ok(sb.shots.every(s=>/lance\.png$/.test(s.asset)),'3타 탄 = lance');
+ ok(sb.shots.length===0,'전투: 기본 공격은 칼만 — 날아가는 탄 0(R3206, 사용자 2026-12-26 "기본공격은 근접으로 … ego히든영웅도")',sb.shots.length);
  run('shots.length=0;special();flush()');ok(sb.shots.length===6&&sb.shots.every(persona)&&sb.shots.every(s=>/star\.png$/.test(s.asset)),'전투: Q 순수악의의 분기 6발 = star 원본',sb.shots.map(s=>s.asset));
  run('shots.length=0;ego();flush()');ok(sb.shots.length===2&&sb.shots.every(persona)&&sb.shots.every(s=>/eclipse\.png$/.test(s.asset)),'전투: F EGO 각성 욕망의 일식 2발 = eclipse 원본',sb.shots.map(s=>s.asset));
  ok(sb.shots.every(s=>s.friendly===true&&s.owner==='hero'&&Number.isFinite(s.dmg)&&s.dmg>0),'아군 탄·피해 유한(회귀)');}
@@ -43,9 +41,9 @@ const persona=s=>/assets\/rc134\/persona-skills\/[a-z-]+\.png$/.test(s.asset)&&s
  ok(sb.player.combo===5&&sb.player.specialCD===10&&sb.player.ego===3,'거점: 환도 기술 자체는 그대로(회귀)');
  ok(!(sb.player.shield>0),'거점: 되비친 집착 보호막도 안 생김');}
 // ③ 늦게 나가는 탄(시차)이 거점에 들어간 뒤 풀려도 쏘지 않는다
-{const{sb,run}=kit();run('player.combo=0;basicAttack();basicAttack();basicAttack();SAFE=true;flush()');ok(sb.shots.length===0,'지연 중 거점 진입: 탄 0',sb.shots.length);}
+{const{sb,run}=kit();run('special();SAFE=true;flush()');ok(sb.shots.length===0,'지연 중 거점 진입: 탄 0',sb.shots.length);}
 // ④ safeRegion 함수가 없는 판(옛 빌드)에서도 그대로 쏜다(경계)
-{const{sb,run}=kit({noSafeFn:true});run('basicAttack();basicAttack();basicAttack();flush()');ok(sb.shots.length===3&&sb.shots.every(persona),'safeRegion 없음: 그대로 3발·원본 그림');}
+{const{sb,run}=kit({noSafeFn:true});run('special();flush()');ok(sb.shots.length===6&&sb.shots.every(persona),'safeRegion 없음: Q 그대로 6발·원본 그림');}
 // ⑤ 다른 영웅의 아군 탄(엔진 감싸기)은 건드리지 않는다(회귀)
 {const{sb,run}=kit();run('makeShot(0,0,0,10,5,{friendly:true,owner:"hero"})');ok(/hwando-a\.webp$/.test(sb.shots[0].asset),'일반 아군 탄은 엔진 그림 그대로');}
 console.log(`\nR1121 cpu: ${n-bad}/${n} 통과`);process.exit(bad?1:0);

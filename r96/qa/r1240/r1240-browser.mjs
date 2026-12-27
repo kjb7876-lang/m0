@@ -13,7 +13,7 @@ const layout=p=>p.evaluate(()=>{const P=document.getElementById('panel');if(!P)r
  const row=P.querySelector('#heroRowR101 .heroRowR101')||P.querySelector('.cards');const cells=row?[...row.children].filter(c=>c.matches('button')):[];
  const vis=el=>{if(!el)return {ok:false};let r=el.getBoundingClientRect();/* 가로 띠(R1106) 안에서는 띠를 옮겨 보이는 칸으로 친다 */const sc=el.parentElement;if(sc&&sc.scrollWidth>sc.clientWidth+2){const s=sc.getBoundingClientRect();if(r.left<s.left||r.right>s.right){sc.scrollLeft+=r.left-s.left-8;r=el.getBoundingClientRect();}}
   const x=r.left+r.width/2,y=r.top+Math.min(r.height/2,24),hit=document.elementFromPoint(x,y);return {ok:r.top>=lo-1&&r.bottom<=hi+1&&r.left>=L-1&&r.right<=Rt+1&&!!hit&&el.contains(hit),top:r.top|0,bottom:r.bottom|0,x:x|0,y:y|0};};
- const name=c=>c.dataset.hero||(c.dataset.egoR1046?'ego2d':c.dataset.r1176==='3d'?'ego3d':c.dataset.personaR1113?'persona':'?');
+ const name=c=>c.dataset.hero||(c.dataset.egoR1046?'ego':c.dataset.personaR1113?'persona':'?');
  const go=P.querySelector('#chooseHero,#slotConfirmR73');
  return {panel:[lo|0,hi|0],cells:cells.map(c=>({id:name(c),...vis(c)})),go:go?{id:go.id,...vis(go)}:null,stage:(()=>{const s=document.getElementById('r263Stage');if(!s)return null;const r=s.getBoundingClientRect();return [r.top|0,r.bottom|0];})()};});
 const state=p=>p.evaluate(()=>({hero:player.hero,ego:!!window.__STORYWORLD_EGO_SOVEREIGN_R1046__?.formActive?.(),persona:!!window.__STORYWORLD_PERSONA_HERO_R1113__?.formActive?.(),look:window.__STORYWORLD_EGO_FORM_R1176__?.look?.(),modal:!!modal,loading}));
@@ -26,24 +26,24 @@ for(const S of SIZES){const [W,H]=S.split('x').map(Number);const mobile=W<800;
  const skip=()=>p.evaluate(()=>{for(let i=0;i<200&&storyScene;i++)advanceScene();if(modal)closePanel(true);});await skip();
  await p.evaluate(async()=>{await window.__STORYWORLD_CHEAT777__.activate('777');});await p.waitForFunction(()=>!loading,null,{timeout:120000});await skip();await p.waitForTimeout(1200);await skip();
  const settle=async()=>{for(let i=0,prev='';i<30;i++){await p.waitForTimeout(500);const L=await layout(p),k=JSON.stringify(L&&[L.stage,L.cells.map(c=>[c.id,c.top,c.bottom])]);if(L&&L.cells.length>=8&&L.cells.every(c=>c.bottom>c.top)&&k===prev)break;prev=k;}};
- const open=async()=>{await p.evaluate(()=>{if(modal)closePanel(true);window.__STORYWORLD_HERO_SELECT_R263__.open();});await p.waitForFunction(()=>document.querySelectorAll('#panel .cards > [data-persona-r1113],#panel .cards > [data-r1176="3d"]').length===2,null,{timeout:20000}).catch(()=>{});/* 헤드리스는 게임 틱이 느려 EGO·페르소나 칸 끼우기(0.25초 주기)와 맞춤(0.2초 주기)이 늦게 끝난다 — 칸 11개가 자리 잡고 두 번 잰 자리가 같을 때까지(최대 15초) */
-  for(let i=0,prev='';i<30;i++){await p.waitForTimeout(500);const L=await layout(p),k=JSON.stringify(L&&[L.stage,L.cells.map(c=>[c.id,c.top,c.bottom])]);if(L&&L.cells.length===11&&L.cells.every(c=>c.bottom>c.top)&&k===prev)break;prev=k;}};
+ const open=async()=>{await p.evaluate(()=>{if(modal)closePanel(true);window.__STORYWORLD_HERO_SELECT_R263__.open();});await p.waitForFunction(()=>document.querySelectorAll('#panel .cards > [data-persona-r1113],#panel .cards > [data-ego-r1046]').length===2,null,{timeout:20000}).catch(()=>{});/* 헤드리스는 게임 틱이 느려 EGO·페르소나 칸 끼우기(0.25초 주기)와 맞춤(0.2초 주기)이 늦게 끝난다 — 칸 11개가 자리 잡고 두 번 잰 자리가 같을 때까지(최대 15초) */
+  for(let i=0,prev='';i<30;i++){await p.waitForTimeout(500);const L=await layout(p),k=JSON.stringify(L&&[L.stage,L.cells.map(c=>[c.id,c.top,c.bottom])]);if(L&&L.cells.length===10&&L.cells.every(c=>c.bottom>c.top)&&k===prev)break;prev=k;}};
  await open();L=await layout(p);
- ok(L&&L.cells.length===11,S+' 영웅 변경창: 칸 11개(EGO 2D·3D + 8명 + 페르소나)',L&&L.cells.map(c=>c.id));
+ ok(L&&L.cells.length===10,S+' 영웅 변경창: 칸 10개(EGO + 8명 + 페르소나, R3207)',L&&L.cells.map(c=>c.id));
  ok(L&&L.cells.every(c=>c.ok)&&L.go?.ok,S+' 영웅 변경창: 모든 칸과 "이 영웅으로 변경"이 스크롤 없이 창 안에 보이고 그 자리를 누르면 그 칸',L&&{panel:L.panel,stage:L.stage,bad:L.cells.filter(c=>!c.ok),go:L.go});
  ok(L&&L.stage&&L.stage[1]-L.stage[0]>=90,S+' 고른 영웅 무대는 남아 있음(없애지 않음)',L&&L.stage);
  if(FULL.has(S)){
   const jumps=[];
-  const want=['seoha','neon','michaela','lauren','hunter','slayer','gunner','hwando','persona','ego2d','ego3d','michaela'];
+  const want=['seoha','neon','michaela','lauren','hunter','slayer','gunner','hwando','persona','ego','michaela'];
   for(const id of want){await open();const L2=await layout(p);const c=L2.cells.find(x=>x.id===id);if(!c||!c.ok){ok(false,S+' 실제 마우스로 '+id+' 칸 누르기',c);continue;}
    await p.mouse.click(c.x,c.y);await p.waitForTimeout(600);const L3=await layout(p);if(!L3?.go?.ok){ok(false,S+' '+id+' 고른 뒤 변경 단추 보임',L3?.go);continue;}
    jumps.push(Math.abs(L3.go.y-L2.go.y));
-   await p.mouse.click(L3.go.x,L3.go.y);/* 페르소나·EGO 형상은 창이 닫힌 뒤 주기 점검(0.25초)에서 켜진다 — 기대 상태가 될 때까지 최대 12초 */await p.waitForFunction(id=>{if(modal||loading)return false;const e=!!window.__STORYWORLD_EGO_SOVEREIGN_R1046__?.formActive?.(),q=!!window.__STORYWORLD_PERSONA_HERO_R1113__?.formActive?.(),lk=window.__STORYWORLD_EGO_FORM_R1176__?.look?.();return id==='ego2d'?player.hero==='hwando'&&e&&lk==='2d':id==='ego3d'?player.hero==='hwando'&&e&&lk==='3d':id==='persona'?player.hero==='lauren'&&q:player.hero===id&&!e&&!q;},id,{timeout:12000}).catch(()=>{});const st=await state(p);
-   const good=id==='ego2d'?st.hero==='hwando'&&st.ego&&st.look==='2d':id==='ego3d'?st.hero==='hwando'&&st.ego&&st.look==='3d':id==='persona'?st.hero==='lauren'&&st.persona:st.hero===id&&!st.ego&&!st.persona;
+   await p.mouse.click(L3.go.x,L3.go.y);/* 페르소나·EGO 형상은 창이 닫힌 뒤 주기 점검(0.25초)에서 켜진다 — 기대 상태가 될 때까지 최대 12초 */await p.waitForFunction(id=>{if(modal||loading)return false;const e=!!window.__STORYWORLD_EGO_SOVEREIGN_R1046__?.formActive?.(),q=!!window.__STORYWORLD_PERSONA_HERO_R1113__?.formActive?.(),lk=window.__STORYWORLD_EGO_FORM_R1176__?.look?.();return id==='ego'?player.hero==='hwando'&&e&&lk==='3d':id==='persona'?player.hero==='lauren'&&q:player.hero===id&&!e&&!q;},id,{timeout:12000}).catch(()=>{});const st=await state(p);
+   const good=id==='ego'?st.hero==='hwando'&&st.ego&&st.look==='3d':id==='persona'?st.hero==='lauren'&&st.persona:st.hero===id&&!st.ego&&!st.persona;
    ok(good&&!st.modal,S+' 실제 마우스로 '+id+' 칸 → 이 영웅으로 변경 → 그 영웅으로 바뀜',st);}
   ok(jumps.length>=10&&Math.max(...jumps)<=2,S+' 영웅 칸을 눌러도 "이 영웅으로 변경" 단추 자리가 그대로(창 내용이 위로 튀지 않음)',jumps);
   // 빠른 손: 히든 칸(페르소나·EGO)을 누르고 곧바로(0.05초) '이 영웅으로 변경' — 창이 다시 그려져 히든 칸이 아직 다시 안 끼워진 순간에도 그 히든 영웅으로
-  for(const id of ['persona','ego2d']){await p.evaluate(()=>{player.hero='seoha';if(window.__STORYWORLD_EGO_SOVEREIGN_R1046__?.formActive?.())window.__STORYWORLD_EGO_SOVEREIGN_R1046__.setForm?.(false);window.__STORYWORLD_PERSONA_HERO_R1113__?.setForm?.(false);});
+  for(const id of ['persona','ego']){await p.evaluate(()=>{player.hero='seoha';if(window.__STORYWORLD_EGO_SOVEREIGN_R1046__?.formActive?.())window.__STORYWORLD_EGO_SOVEREIGN_R1046__.setForm?.(false);window.__STORYWORLD_PERSONA_HERO_R1113__?.setForm?.(false);});
    await open();const L2=await layout(p),c=L2.cells.find(x=>x.id===id);if(!c?.ok||!L2.go?.ok){ok(false,S+' 빠른 손 '+id+' 칸 보임',c);continue;}
    await p.mouse.click(c.x,c.y);await p.waitForTimeout(50);await p.mouse.click(L2.go.x,L2.go.y);
    await p.waitForFunction(id=>{if(modal||loading)return false;const e=!!window.__STORYWORLD_EGO_SOVEREIGN_R1046__?.formActive?.(),q=!!window.__STORYWORLD_PERSONA_HERO_R1113__?.formActive?.();return id==='persona'?player.hero==='lauren'&&q:player.hero==='hwando'&&e;},id,{timeout:12000}).catch(()=>{});

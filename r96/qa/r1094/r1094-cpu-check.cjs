@@ -29,7 +29,7 @@ function kit(opt={}){const iv=[];const sb={console,JSON,Object,Array,Number,Stri
  vm.runInContext(rd(path.join(R,'client-source/ego-sovereign-r1046.js')),sb);
  vm.runInContext(SRC,sb,{filename:N});return{sb,iv,run:c=>vm.runInContext(c,sb),K:sb.__STORYWORLD_EGO_KIT_R1094__};}
 {const{K}=kit();ok(!!K&&/^R1094-ego-kit-/.test(K.revision),'모듈');
- ok(JSON.stringify(K.basicPlan(3))==='["lance"]'&&JSON.stringify(K.basicPlan(5))==='["orb"]'&&JSON.stringify(K.basicPlan(15))==='["lance","orb"]'&&K.basicPlan(1).length===0&&K.basicPlan(NaN).length===0,'기본 공격 배분: 3타 관통·5타 씨앗·15타 둘 다');
+ ok([1,3,5,15,NaN].every(n=>K.basicPlan(n).length===0),'기본 공격 배분: 몇 번째 타든 협주탄 없음(R3206 근접)');
  ok([0,1,2,3,4].map(k=>K.cyclePick('special',k)[0]).join()==='star,vortex,eye,eclipse,star','Q 순환: 분기→소용돌이→시선→일식→처음으로');
  ok(K.cyclePick('r',0).join()==='clock,shield'&&K.cyclePick('w',3).join()==='diamond'&&K.cyclePick('e',0).join()==='eye'&&K.cyclePick('ego',1).join()==='eclipse','W·E·R·F 배분');
  const ring=K.angles(K.SKILL.clock,0);ok(ring.length===6&&Math.abs(ring[3]-Math.PI)<1e-9,'시계: 사방 6갈래');
@@ -37,7 +37,7 @@ function kit(opt={}){const iv=[];const sb={console,JSON,Object,Array,Number,Stri
  const names=new Set(Object.values(K.SKILL).map(s=>s.key));ok(names.size===9,'페르소나 보스 9가지 기술 모두 배분');
  ok(Object.values(K.SKILL).every(s=>s.factor>0&&s.factor<=.7),'탄 하나 피해 ≤ 공격력 70%(보수적)');}
 {const{sb,run,K}=kit();run('basicAttack();basicAttack();flush()');ok(sb.shots.length===0,'1·2타: 페르소나 탄 없음');
- run('basicAttack();flush()');ok(sb.shots.length===3&&sb.shots.every(s=>s.friendly===true&&s.owner==='hero'&&/persona-skills\/lance\.png$/.test(s.asset)&&Math.abs(s.dmg-2.2)<1e-9),'3타: 악의의 관통 3발(아군 탄·원본 그림·공격력 22%)',sb.shots[0]);
+ run('basicAttack();flush()');ok(sb.shots.length===0,'3타: 기본 공격은 칼만, 날아가는 탄 0(R3206)',sb.shots[0]);
  run('shots.length=0;special();flush()');ok(sb.shots.length===6&&sb.shots.every(s=>/star\.png$/.test(s.asset)),'Q: 환도 특수 뒤 순수악의의 분기 6발');
  run('shots.length=0;special();flush()');ok(sb.shots.length===0,'Q 대기 중 다시 누름: 이어 붙이지 않음');
  run('shots.length=0;player.specialCD=0;special();flush()');ok(sb.shots.length===5&&/vortex\.png$/.test(sb.shots[0].asset),'다음 Q: 내면의 소용돌이 5발');
@@ -50,7 +50,7 @@ function kit(opt={}){const iv=[];const sb={console,JSON,Object,Array,Number,Stri
  ok(K.inspect().stats.errors===0,'내부 오류 0',K.inspect().lastError);}
 {const{sb,iv,run}=kit();/* 다른 오버레이가 나중에 바깥을 감싼 뒤 1초 재설치가 돌아도 한 번만 */run('var o1=special;special=function(){return o1.apply(this,arguments)};var o2=basicAttack;basicAttack=function(){return o2.apply(this,arguments)};var o3=tick;tick=function(){return o3.apply(this,arguments)}');
  for(const f of iv)f();for(const f of iv)f();run('special();flush()');ok(sb.shots.length===6,'바깥에 감싼 뒤 재설치해도 Q 뒤 페르소나 기술은 한 번(겹쳐 감싸기 없음)',sb.shots.length);
- run('shots.length=0;basicAttack();basicAttack();basicAttack();flush()');ok(sb.shots.length===3,'기본 공격도 한 번',sb.shots.length);}
+ run('shots.length=0;basicAttack();basicAttack();basicAttack();flush()');ok(sb.shots.length===0,'기본 공격은 탄 없음(R3206)',sb.shots.length);}
 {const{sb,run}=kit({rc:true});run('basicAttack();basicAttack();basicAttack();special();ego();flush()');ok(sb.shots.length===0,'RC151 변신 중엔 0(그쪽 기술표)');}
 {const{sb,run}=kit({form:false});run('basicAttack();basicAttack();basicAttack();special();ego();player.storyWER.ready["hwando:r"]=time+13;tick();flush()');ok(sb.shots.length===0,'일반 환도(형상 아님)는 0 — 기존 영웅 회귀 없음');}
 {const{sb,run}=kit({store:{'storyworld.r1094.egoKit':'{"on":false}'}});run('basicAttack();basicAttack();basicAttack();flush()');ok(sb.shots.length===0,'끄기 설정이면 0');}

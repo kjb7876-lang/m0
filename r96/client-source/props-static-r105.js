@@ -75,8 +75,13 @@
  // R2680(사용자 2026-12-26 "조형물이 적으로나타나 공격하는거 없애주셈"): 기둥 일곱은 같은 자리에 배경으로만 선다(새 맵 꾸밈 R1740 이 켜져 있으면 그쪽이 세운 기둥 일곱만 보이고 이 그림은 숨는다). 빈 싸움은 지역의 일반 몹 넷이 채운다.
  const still446=()=>window.__STORYWORLD_MOB_RULES_R2680__?.noThings?.()===true;
  function stand446(r,donor,spots,snap){spots.forEach((p,i)=>r.props.push({id:'r105:static:'+r.id+':pillar:'+i,path:ART.pillar.path,x:p.x,y:p.y,height:P446.h,solid:false,visible:true,enabled:true,autoTargetEligible6:false,r80PresentationOnly:true,r105Static:'pillar'}));
-  const c=r.exploration?.centralArena||r.objective;for(const i of [0,2,4,6]){const p=spots[i];if(!p||!c)continue;let e;try{e=JSON.parse(snap);}catch(_){return;}const d=Math.hypot(c.x-p.x,c.y-p.y)||1;let x=p.x+(c.x-p.x)/d*1.3,y=p.y+(c.y-p.y)/d*1.3;if(blockedAt(r.exploration,x,y,.45)){x=p.x;y=p.y;}
-   Object.assign(e,{id:'r2680:fill:'+r.id+':'+i,x,y,homeX:x,homeY:y,nav:[],navAt:0,attack:null,rangedWindup:0,deadRecorded:false,spawnState:'active',squadR373:null,squadLeaderR373:false,r373Anchor:undefined});e.hp=e.maxHp;r.enemies.push(e);s446.fills=(s446.fills||0)+1;}
+  const c=r.exploration?.centralArena||r.objective;const kept=window.__STORYWORLD_MOB_RULES_R2680__?.kept?.(r)||null;/* 이어하기: 저장에 적힌 몹만, 적힌 체력으로(R2681) */
+  for(const i of [0,2,4,6]){const p=spots[i],id='r2680:fill:'+r.id+':'+i,row=kept?.find(o=>o.id===id);if(!p||!c||kept&&!(row?.hp>0)||r.cleared||r.defeatedActorIds?.has?.(id)||r.enemies.some(o=>o.id===id))continue;
+   const from=row&&r.enemies.filter(e=>e.nativeId===row.nativeId&&!major446(e)&&!e.r170Tower&&!/:fill:/.test(e.id)&&!e.wardChampionR81).sort((a,b)=>(b.name===row.name)-(a.name===row.name))[0]||donor;let e;try{e=JSON.parse(from===donor?snap:JSON.stringify(from));}catch(_){return;}
+   if(from.squadLeaderR373&&from.r373Base){e.name=from.r373Name||e.name;for(const k of ['maxHp','damage'])if(from.r373Base[k]>0)e[k]=from.r373Base[k];}const d=Math.hypot(c.x-p.x,c.y-p.y)||1;let x=p.x+(c.x-p.x)/d*1.3,y=p.y+(c.y-p.y)/d*1.3;if(blockedAt(r.exploration,x,y,.45)){x=p.x;y=p.y;}
+   Object.assign(e,{id,x,y,homeX:x,homeY:y,nav:[],navAt:0,attack:null,rangedWindup:0,deadRecorded:false,spawnState:'active',squadR373:null,squadLeaderR373:false,r373Anchor:undefined});e.r61PreserveHealth=true;/* 본뜬 몹의 체력에 이미 난이도가 들어 있다(R61 이 다시 매겨 2.4배 단단해졌음) */e.hp=e.maxHp;
+   if(row){if(typeof row.name==='string'&&row.name)e.name=row.name;if(typeof row.path==='string'&&row.path)e.path=row.path;if(row.maxHp>0)e.maxHp=row.maxHp;e.hp=Math.min(row.hp,e.maxHp);if(Number.isFinite(row.x+row.y)&&!blockedAt(r.exploration,row.x,row.y,.25)){e.x=row.x;e.y=row.y;}}
+   r.enemies.push(e);s446.fills=(s446.fills||0)+1;}
   if(typeof addImage==='function')try{addImage(ART.pillar.path);}catch(e){fail(e);}}
  function place446(r){if(!r||r.id!==P446.region||r.samongR103||r.exploration?.type==='r103-samong'||!r.exploration?.floorCells?.length||!Array.isArray(r.enemies))return;
   if(r.r446Pillars===r.id||pillars446(r).length){r.r446Pillars=r.id;return;}
@@ -100,6 +105,6 @@
   let due=null;for(const e of live){const t=e.r170Tower;if(Math.hypot(player.x-e.x,player.y-e.y)>P446.range)t.next=Math.max(t.next,now+.5);if(now-last446<P446.gap)t.next=Math.max(t.next,last446+P446.gap);if(t.next<=now&&(!due||t.casts<due.r170Tower.casts||t.casts===due.r170Tower.casts&&t.next<due.r170Tower.next))due=e;}// 덜 친 기둥부터 — 일곱이 돌아가며 친다
   for(const e of live)if(e!==due&&e.r170Tower.next<=now)e.r170Tower.next=now+P446.gap;}
  if(typeof tick==='function'){const base=tick;tick=function(...a){const out=base.apply(this,a);try{tick446();}catch(e){fail(e);}return out;};}
- window.__STORYWORLD_SEVEN_PILLARS_R446__=Object.freeze({revision:P446.rev,config:P446,place:place446,inspect:()=>({revision:P446.rev,stats:{...s446},failures,lastError,pillars:pillars446(typeof room!=='undefined'?room:null).map(e=>({id:e.id,x:+e.x.toFixed(2),y:+e.y.toFixed(2),hp:e.hp,maxHp:e.maxHp,casts:e.r170Tower?.casts||0,next:e.r170Tower?.next}))})});
+ window.__STORYWORLD_SEVEN_PILLARS_R446__=Object.freeze({revision:P446.rev,config:P446,place:place446,settle:()=>{const r=typeof room!=='undefined'?room:null;if(r&&r.id===P446.region&&still446()&&on446()&&solo446())place446(r);},/* R2681: 들어서거나 이어하기가 끝난 자리에서 바로 채운다 */inspect:()=>({revision:P446.rev,stats:{...s446},failures,lastError,pillars:pillars446(typeof room!=='undefined'?room:null).map(e=>({id:e.id,x:+e.x.toFixed(2),y:+e.y.toFixed(2),hp:e.hp,maxHp:e.maxHp,casts:e.r170Tower?.casts||0,next:e.r170Tower?.next}))})});
  window.__STORYWORLD_STATIC_PROPS_R105__=Object.freeze({revision:REV,art:ART,plan:PLAN,dress,inspect:()=>({revision:REV,failures,lastError,stats:{...stats},current:typeof room!=='undefined'?room?.r105Static||null:null})});
 })();

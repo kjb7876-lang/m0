@@ -32,8 +32,9 @@ const CHASE_MIN=.1;
 let inTick=false,walked=false,stoodFor=null,chaseFrom=-9;
 const cmd=()=>typeof command==='undefined'?null:command;
 // 칼 영웅의 사거리는 몸집만큼 늘어난다(R1815 fit). 엔진이 멈추는 선(82%)이 원래 칼 길이 안쪽이면 원래 길이까지만 서 있는다 → 고른 적에게는 붙어서 친다
-function canHit(p,e){const h=HEROES[p.hero],near=h.melee||h.type==='blade'||h.type==='heavy',blade=window.__STORYWORLD_MELEE_REACH_R1815__?.reach?.(p.hero)??h.range;
- return Math.hypot(e.x-p.x,e.y-p.y)<=(!near?h.range*(p.attackCD<.05?.95:.93):h.range*.82<=blade?blade:h.range)&&clearLine(p,e);}
+// R3205: 네온처럼 빨리 휘두르는 영웅은 칠 차례 한두 틱 앞에서 적이 칼끝을 벗어나면 다시 걷느라 다섯에 한 번을 놓쳤다 → 쏘는 영웅의 95% 처럼, 곧 휘두를 참이면 칼이 적의 몸에 닿는 데까지는 서서 친다
+function canHit(p,e){const h=HEROES[p.hero],near=h.melee||h.type==='blade'||h.type==='heavy',M=window.__STORYWORLD_MELEE_REACH_R1815__,blade=M?.reach?.(p.hero)??h.range,soon=p.attackCD<.05;
+ return (Math.hypot(e.x-p.x,e.y-p.y)<=(!near?h.range*(soon?.95:.93):h.range*.82<=blade?blade:h.range)||soon&&M?.touches?.(e)===true)&&clearLine(p,e);}
 function wrapPath(){try{if(typeof findPath!=='function'||findPath===mine.path)return false;const base=findPath;
  const f=function(from,to){try{if(inTick&&!walked&&cfg.on&&from===P()&&to&&to.hp>0&&to.id===cmd()&&canHit(from,to)){stats.stood++;stoodFor=to.id;return[];}}catch(e){fail(e);}return base.apply(this,arguments);};
  for(const k of Object.keys(base))try{f[k]=base[k];}catch(_){}
