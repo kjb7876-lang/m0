@@ -3,7 +3,6 @@
 const L=[
  {kind:'gate35',name:'시간수문장 35',zone:'kair09',glb:'assets/mob3d/r2801-kair09-time-gatekeeper-35.glb',art:'assets/r1395/164-kair09-time-gatekeeper-35/',others:['상위수문장 49','대수문장 01'],turn:50},
  {kind:'gate45',name:'시간수문장 45',zone:'kair02',glb:'assets/mob3d/r2801-kair02-time-gatekeeper-45.glb',art:'assets/r1395/177-kair02-time-gatekeeper-45/',others:['상위수문장 49','대수문장 01'],turn:50},
- {kind:'relief159',name:'빗속 횡단보도의 기억 잔향',zone:'murder01',glb:'assets/mob3d/r2801-murder01-rain-crosswalk-echo-1.glb',art:'assets/r1395/115-murder01-rain-crosswalk-echo-1/',turn:50},
  {kind:'relief246',name:'종이 형상',zone:'u201',glb:'assets/mob3d/r2801-paper-figure.glb',art:'assets/r1452/22-paper-figure/',samong:'sz115-S06-1'},
  {kind:'gate28',name:'시간수문장 28',zone:'kair08',glb:'assets/mob3d/r2801-kair08-time-gatekeeper-28.glb',art:'assets/r1395/155-kair08-time-gatekeeper-28/',sit:true,others:['상위수문장 49','대수문장 01'],turn:50},
  {kind:'gate30',name:'시간수문장 30',zone:'kair08',glb:'assets/mob3d/r2801-kair08-time-gatekeeper-30.glb',art:'assets/r1395/157-kair08-time-gatekeeper-30/',sit:true,others:['상위수문장 49','대수문장 01'],turn:50},
