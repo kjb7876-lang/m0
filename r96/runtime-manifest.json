@@ -51108,6 +51108,46 @@
       "sha256": "306281a2e7462de2224d9f00124a880abe0e03bcaffde7fb0b03464d8e7f3416"
     },
     {
+      "path": "assets/r3290/sfx/step-water-1.ogg",
+      "bytes": 5773,
+      "sha256": "de1dc03fb1881e3778fbd25ea22b3a87a22b21ec43938ec791d0dd93d6d96af9"
+    },
+    {
+      "path": "assets/r3290/sfx/step-water-2.ogg",
+      "bytes": 5926,
+      "sha256": "102b6554fd636768b4bdfd0c2bcc0abe113b16833143279a47466b42280f461e"
+    },
+    {
+      "path": "assets/r3290/sfx/storm-1.ogg",
+      "bytes": 12179,
+      "sha256": "546f48928e919378b84dbb9016170df9a9c377aaf283cc7e87cd2391df217aca"
+    },
+    {
+      "path": "assets/r3290/sfx/storm-2.ogg",
+      "bytes": 12271,
+      "sha256": "e6179c84c3dd99b549aa7b449832323aa7495425f4e0bb42aced1c602f06de90"
+    },
+    {
+      "path": "assets/r3290/sfx/tornado-1.ogg",
+      "bytes": 12520,
+      "sha256": "0ad038e507e7363247b0e35975da0813e5f43e2096ec197e943ee2d1e65367d9"
+    },
+    {
+      "path": "assets/r3290/sfx/tornado-2.ogg",
+      "bytes": 12392,
+      "sha256": "dc28c040bfbbed8e704ce4a268f293778164080cbf8b5a3491f11e97a2407f3c"
+    },
+    {
+      "path": "assets/r3290/sfx/volcano-1.ogg",
+      "bytes": 12750,
+      "sha256": "7f82ac3e615f9bffa31cae4407ed1127bc11164979cdde6aa370a968bcebe80a"
+    },
+    {
+      "path": "assets/r3290/sfx/volcano-2.ogg",
+      "bytes": 12742,
+      "sha256": "466ad08dc1c05b109c26d640969cd6b9a9060d76b1401c7275345394d1aaf023"
+    },
+    {
       "path": "assets/r349/hwando-a-r49.webp",
       "bytes": 29682,
       "sha256": "e8a87105b31f67742049c486ecbe35a6e01d3f3bd878121e9faad25a170ba472"
@@ -100329,8 +100369,8 @@
     },
     {
       "path": "cinema-mode-r370.js",
-      "bytes": 27070,
-      "sha256": "419c7e8c430b7827b12c20e2e8097575138833d12667742932ad784976a32437"
+      "bytes": 27080,
+      "sha256": "a75234c46cdbd8055aab50aae4e2936babe3427a932f3c4f5a2796a783933797"
     },
     {
       "path": "cinema-r114.js",
@@ -100594,8 +100634,8 @@
     },
     {
       "path": "disaster-r330.js",
-      "bytes": 140808,
-      "sha256": "2c0b8a9300f0986910696576ebb6821bb47b9a78a1a86ef0bc77c8fc3c8a6a1c"
+      "bytes": 141114,
+      "sha256": "69eece86fbd546d5b4ad594c925dc99a6e896ddbdc8efad5062021daeb4dd524"
     },
     {
       "path": "dist/phase1.js",
@@ -101654,8 +101694,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 6625013,
-      "sha256": "1eb6db7c57ac7d0f0c53964076516948c7fdb633793e2c3956e1f648f28f4da3"
+      "bytes": 6625052,
+      "sha256": "0ff845f6499ff04991c06fadc0e15b8bb3c571bd244829b33c6087bef2a72a86"
     },
     {
       "path": "ink-chars-r1090.js",
@@ -103254,13 +103294,18 @@
     },
     {
       "path": "sfx-mix-r993.js",
-      "bytes": 15815,
-      "sha256": "be00400ad51ca35a26417436a78292c2711fd8fdecb934c9210d6c027238564b"
+      "bytes": 16040,
+      "sha256": "8f06641a626689b8e778e0b7c5260b581a66c8436b5e86ea722d4a1cc863644a"
     },
     {
       "path": "sfx-punch-r1026.js",
       "bytes": 17301,
       "sha256": "fe7380dc748f1682afe194b91b77aee65b982ae3816f6f12a37ee9e3cc78ee90"
+    },
+    {
+      "path": "sfx-r3290.js",
+      "bytes": 2532,
+      "sha256": "719290081e8c6da8b99b7f528905d9b8e58eca5dee1822a770835f7320577aed"
     },
     {
       "path": "sfx-r541.js",
@@ -103269,8 +103314,8 @@
     },
     {
       "path": "sfx-rules-r1049.js",
-      "bytes": 11809,
-      "sha256": "67a88fbd986708d52794ff1d361a1b872503a8aefc5ad57c1075956537b716f6"
+      "bytes": 11852,
+      "sha256": "b0fa0be545f905435424992c2b06b99416a8133db788c830a81a413f7d7ebadf"
     },
     {
       "path": "shader-batch-r1534.js",
@@ -103964,8 +104009,8 @@
     },
     {
       "path": "voice-r381.js",
-      "bytes": 5529,
-      "sha256": "d1fa85846f97e4e311e68a0994ca0f75ef56b95498e5950a1671d1bb312eb6f8"
+      "bytes": 6195,
+      "sha256": "531e43cf67a5e4c9e218b885a933f08295afbdb321730fba32c3ac605695be6f"
     },
     {
       "path": "walk-face-r1491.js",
@@ -104064,8 +104109,8 @@
     },
     {
       "path": "world-retro-r89.js",
-      "bytes": 39545,
-      "sha256": "3433da1e55f776cd9e3d162168185b6030b688c57cdd9b1690e097140deb68e0"
+      "bytes": 40067,
+      "sha256": "9c4aae51d64a732f4d736a47dcc21492686b1acbddd448eff385640d30be7e9f"
     },
     {
       "path": "world-tiles-r118.js",
@@ -104083,9 +104128,9 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 20816,
-  "totalBytes": 2953013313,
-  "webHTMLSha256": "1eb6db7c57ac7d0f0c53964076516948c7fdb633793e2c3956e1f648f28f4da3",
+  "fileCount": 20825,
+  "totalBytes": 2953104209,
+  "webHTMLSha256": "0ff845f6499ff04991c06fadc0e15b8bb3c571bd244829b33c6087bef2a72a86",
   "largest": [
     {
       "path": "index.html",

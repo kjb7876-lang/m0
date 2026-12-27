@@ -227,11 +227,13 @@ function pick(e){const k=kindOf(e);if(!surge)return k;const n=e.r1468N=(e.r1468N
  if(n%2===0)return th[(n/2-1+hashOf(e))%th.length];/* R1476 테마 있는 보스: 자기 → 테마 → 짝 → 다음 테마 → 자기 … (같은 재해 연달아 없음) */
  if((n-1)/2%2===1){const sec=secAt(e,(n-3)/4);if(sec)return sec;}return k;}
 const LONG={volcano:6.4,nuke:5.5,eclipse:4.6,storm:4.6,bloodrain:5,quake:3.4,rockfall:3.6,filth:6,plague:5.5,confuse:3.6,mirage:3.4,dread:4.6,timeslip:4.4,overload:3.6,brand:5};
+/* R3290: 소리가 없던 재해에 소리(시전자가 쓰러지면 대기줄과 함께 취소) */
+function voice(k,t){for(const [d,s] of window.__STORYWORLD_SFX_R3290__?.cues?.(k)||[])later(t+d,()=>{if(typeof sound==='function')Promise.resolve(sound(s)).catch(()=>{});});}
 function cast(e,force){const k=force&&GO[force]?force:pick(e),t=T(),D=dmgBase(e);stats.casts++;stats.byKind[k]=(stats.byKind[k]||0)+1;prep(k);
  CUR={e,room};TGT=aimFor(e);try{push({k:'sigil',e,t0:t,life:SIGIL+.35,kind:k,sc:isBoss(e)?1.3:1});
- try{GO[k](e,t+SIGIL,D);}catch(err){fail(err);}
+ try{GO[k](e,t+SIGIL,D);voice(k,t+SIGIL);}catch(err){fail(err);}
  /* R1468 광폭: 체력 절반 아래 본보스는 1.8초 뒤 두 번째 파도(피해 절반) */
- if(surge&&isBoss(e)&&Number(e.maxHp)>0&&e.hp/e.maxHp<.5){stats.surges=(stats.surges||0)+1;later(t+SIGIL+1.8,()=>{if(!(e.hp>0))return;const was=TGT;TGT=aimFor(e);try{GO[k](e,T(),D*.5);}catch(err){fail(err);}finally{TGT=was;}});}}finally{CUR=null;}
+ if(surge&&isBoss(e)&&Number(e.maxHp)>0&&e.hp/e.maxHp<.5){stats.surges=(stats.surges||0)+1;later(t+SIGIL+1.8,()=>{if(!(e.hp>0))return;const was=TGT;TGT=aimFor(e);try{GO[k](e,T(),D*.5);voice(k,T());}catch(err){fail(err);}finally{TGT=was;}});}}finally{CUR=null;}
  if(surge){omen(e,k,t,t+SIGIL+(LONG[k]||3)+(isBoss(e)&&e.hp/e.maxHp<.5?1.8:0));banner(k,e);}
  try{if(typeof toast==='function'&&(stats.byKind[k]<=2))toast(label(k)+' — '+(e.name||'보스'),2.2);}catch(_){}}
 /* ---- R1468 압도 연출: 하늘 어둠(가장자리 ≤0.35, 일식 0.42, 가운데=영웅 자리는 가장자리의 1/4), 화면 흔들림(움직임 줄이기면 없음), 큰 재해 글자 ---- */

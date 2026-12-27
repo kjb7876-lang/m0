@@ -20026,7 +20026,16 @@
     "assets/mob3d/r2821-next-seat-shot.glb",
     "assets/mob3d/r2821-vacancy-mark-remnant.glb",
     "assets/mob3d/r2821-wall-clockhand-wreck.glb",
-    "assets/r2822/mob-shade.bin"
+    "assets/r2822/mob-shade.bin",
+    "assets/r3290/sfx/step-water-1.ogg",
+    "assets/r3290/sfx/step-water-2.ogg",
+    "assets/r3290/sfx/storm-1.ogg",
+    "assets/r3290/sfx/storm-2.ogg",
+    "assets/r3290/sfx/tornado-1.ogg",
+    "assets/r3290/sfx/tornado-2.ogg",
+    "assets/r3290/sfx/volcano-1.ogg",
+    "assets/r3290/sfx/volcano-2.ogg",
+    "sfx-r3290.js"
   ],
   "mediaPaths": [
     "assets/final42-r88/effects/081/atlas.png",
@@ -21101,5 +21110,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "80d2c340ffc7de6b7ee617fc2c84f723f5130aeac590c264e5ebd78d2a738b80"
+  "runtimeManifestSHA256": "e5f383c17cb4318231d696fa74083e4f41c1d183c9053efd5420c0da130db7ea"
 }
