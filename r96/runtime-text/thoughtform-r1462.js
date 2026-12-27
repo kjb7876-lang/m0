@@ -146,6 +146,7 @@ function addTo(r,id,b,s,dk){if(!s||!b)return null;registerArt();registerIdentity
  Object.assign(c,{id:zp+':'+s.nid,nativeId:s.nid,name:s.name,path:s.dir+'body.webp',midboss:true,boss:false,hp:b.maxHp,maxHp:b.maxHp,spawnState:'hidden',state:'idle',x:Number(b.homeX??b.x),y:Number(b.homeY??b.y),
   deadRecorded:false,attack:null,aim:null,r1462:s.sn,r1462Cast:null,floatR1462:true});
  {const q=clearSpot(r,c.x,c.y,b);c.x=c.homeX=q.x;c.y=c.homeY=q.y;}
+ if(restoreRooms)try{window.__STORYWORLD_SCALE_MELEE_R61__?.normalize?.(c,r);}catch(err){fail(err);}/* R2682: 이어하기에서 R61 이 처음 보는 몹으로 여기면 저장된 공격력에 지역 배수를 또 곱한다(이어할 때마다 1.15~1.65배) → 원래 있던 우두머리처럼 복원 전에 알려 둔다 */
  r.enemies.push(c);r.r1462Spawned=s.nid;r.r1462DK=dk||null;r.r1462Down=0;stats.spawned++;try{image(s.dir+s.skill.fx+'.webp');}catch(_){}stats.rooms++;return c;}
 const DKEY='storyworld.r1462.defeated';let defeated={};try{const v=JSON.parse(localStorage.getItem(DKEY)||'{}');if(v&&typeof v==='object')defeated=v;}catch(_){}
 const saveDef=()=>{try{localStorage.setItem(DKEY,JSON.stringify(defeated));}catch(_){}};
