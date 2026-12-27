@@ -1,0 +1,6 @@
+// R3294 구슬 줍는 거리(헤드리스): 실제로 떨어진 적 구슬에 2.3칸 → 1.9칸으로 다가가 언제 주워지는지 본다. node r3294-play.mjs dist03
+import {chromium,boot,go,skip} from '../r444/lib.mjs';const z=process.argv[2]||'dist03',b=await chromium.launch(),{p}=await boot(b,{vp:{width:640,height:360}});await go(p,z);
+await p.evaluate(()=>{window.hitEnemy=()=>{};for(const e of room.enemies){e.speed=0;e.damage=0;}const t=tick;tick=d=>{const r=t(d);player.hp=maxHP();if(window.__pin){player.x=__pin[0];player.y=__pin[1];player.nav=[];}return r;};});
+await p.evaluate(async()=>{window.__pin=[player.x,player.y];for(const e of room.enemies.filter(e=>e.hp>0&&!e.boss)){e.x=player.x+4;e.y=player.y;e.spawnState='active';e.hp=0;killEnemy(e);await new Promise(r=>setTimeout(r,40));if(room.passivePointDropsR64.length)break;}});
+const at=async d=>{await p.evaluate(d=>{const q=room.passivePointDropsR64[0]||window.__q;window.__q??={x:q.x,y:q.y,amount:q.amount};window.__pin=[q.x-d,q.y];window.__t0=time;},d);await p.waitForFunction(()=>time>__t0+.6,null,{timeout:60000});await skip(p);return p.evaluate(d=>({거리:d,남은구슬:room.passivePointDropsR64.length,흡입:__STORYWORLD_DOOR_ORB_R3293__.inspect().stats.soaked}),d);};
+const far=await at(2.3),near=await at(1.9);console.log(JSON.stringify([far,near]),far.남은구슬===1&&near.남은구슬===0&&near.흡입===1?'통과':'실패');await b.close();

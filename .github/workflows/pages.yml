@@ -2336,6 +2336,7 @@ jobs:
           node r96/qa/r3292/r3292-window-cpu-check.cjs
           node r96/qa/r3292/r3293-cpu-check.cjs
           node r96/qa/r3292/r3293-review-cpu-check.cjs
+          node r96/qa/r3294/r3294-cpu-check.cjs
       - name: R1229 video motion and effect bugs (enemy story-vfx shape layer removed, R241 meteors as frame sheet, projectile sheets kept across regions, Balrog one size x1.66, summoning pillar fixed, hunter walk stride) CPU check
         run: node r96/qa/r1229/r1229-cpu-check.cjs
       - name: R1287 boss meteor v2 sheet (24 frames, boss signature colour, 2x size, ground warning ring kept, cooldown x2, damage x3) CPU check

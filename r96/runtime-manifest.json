@@ -51113,6 +51113,11 @@
       "sha256": "cdc7e643ba9c9d83311b89bba555d9bdd70e82b0977ff9b859e783f56fc04799"
     },
     {
+      "path": "assets/r3290/sfx/index.json",
+      "bytes": 3937,
+      "sha256": "baf325c0e850a95ebffd0f74cd7baa6a67b82209b24e4a92b5d3523b35caea27"
+    },
+    {
       "path": "assets/r3290/sfx/step-water-1.ogg",
       "bytes": 5773,
       "sha256": "de1dc03fb1881e3778fbd25ea22b3a87a22b21ec43938ec791d0dd93d6d96af9"
@@ -100514,8 +100519,8 @@
     },
     {
       "path": "crates-r108.js",
-      "bytes": 9610,
-      "sha256": "24892becd3b71976aa2e593e634002d7620d6c47fec215670b66ac5cb91efc2b"
+      "bytes": 9624,
+      "sha256": "e0de9a76ab502b06da7bd2e99eab7cac2c5ac230d1dfb06c5d538fc02c61dc34"
     },
     {
       "path": "crop-lazy-r1533.js",
@@ -100649,8 +100654,8 @@
     },
     {
       "path": "door-orb-r3293.js",
-      "bytes": 7493,
-      "sha256": "142caf8ed16c0990ec1a0a24140efe171f938eee656d76b74b40556c343a543f"
+      "bytes": 7503,
+      "sha256": "c90792988527d06656749a2818adfefcdb1e45310bfcaa46e2be475e029a4b49"
     },
     {
       "path": "door-see-r1562.js",
@@ -101704,8 +101709,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 6625192,
-      "sha256": "dc14fd206def54e2c84adb10e696a66ce1bbd58404bf4015cf6ccfac3a07489a"
+      "bytes": 6625206,
+      "sha256": "9945549d865f2653a3866c56bdff1d60a923145897c7a216a120d1c7624a92f5"
     },
     {
       "path": "ink-chars-r1090.js",
@@ -104148,9 +104153,9 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 20829,
-  "totalBytes": 2953076198,
-  "webHTMLSha256": "dc14fd206def54e2c84adb10e696a66ce1bbd58404bf4015cf6ccfac3a07489a",
+  "fileCount": 20830,
+  "totalBytes": 2953080173,
+  "webHTMLSha256": "9945549d865f2653a3866c56bdff1d60a923145897c7a216a120d1c7624a92f5",
   "largest": [
     {
       "path": "index.html",
