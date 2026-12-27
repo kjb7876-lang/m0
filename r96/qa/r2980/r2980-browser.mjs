@@ -1,10 +1,9 @@
-// R2980 숨은 영웅(EGO 2D·3D, 페르소나)을 고르면 어느 정보창에도 바탕 영웅(환도·라우렌) 그림이 안 나오는지 — 브라우저 검사.
-// 쓰는 법: SW_URL=http://127.0.0.1:4410/ [OUT=폴더] [DPR=2] node r2980-browser.mjs [ego|ego3d|persona|hwando|lauren …]
+// R2980 숨은 영웅(EGO, 페르소나)을 고르면 어느 정보창에도 바탕 영웅(환도·라우렌) 그림이 안 나오는지 — 브라우저 검사.
+// 쓰는 법: SW_URL=http://127.0.0.1:4410/ [OUT=폴더] [DPR=2] node r2980-browser.mjs [ego|persona|hwando|lauren …]
 import {createRequire} from 'node:module';
 const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT||'playwright'),URL_=process.env.SW_URL||'http://127.0.0.1:4410/',OUT=process.env.OUT;
 let n=0,bad=0;const T={
- ego:{base:'hwando',sel:'[data-ego-r1046]:not([data-r1176="3d"])',nm:/^EGO/,hud:/EGO/,color:'#c8323f',alien:/환도/},
- ego3d:{base:'hwando',sel:'[data-r1176="3d"]',nm:/^EGO/,hud:/EGO/,color:'#c8323f',alien:/환도/},
+ ego:{base:'hwando',sel:'[data-ego-r1046]',nm:/^EGO/,hud:/EGO/,color:'#c8323f',alien:/환도/},
  persona:{base:'lauren',sel:'[data-persona-r1113]',nm:/^페르소나/,hud:/페르소나/,color:'#cc3428',alien:/라우렌/},
  hwando:{base:'hwando',sel:'[data-hero="hwando"]',nm:/^환도/,hud:/환도/},lauren:{base:'lauren',sel:'[data-hero="lauren"]',nm:/^라우렌/,hud:/라우렌/}};
 const ids=process.argv.length>2?process.argv.slice(2):Object.keys(T);
@@ -41,7 +40,7 @@ async function run(id){const t=T[id],ok=(c,m,d)=>{n++;if(!c)bad++;console.log(c?
   await p.evaluate(()=>{closePanel(true);showHeroes(false);});await p.waitForTimeout(600);await p.locator('#panel .cards '+t.sel).click();await p.waitForTimeout(600);await rec();await p.evaluate(()=>document.getElementById('chooseHero').click());await p.waitForFunction(()=>!loading&&!modal,null,{timeout:30000});await p.waitForTimeout(1200);
   h=[...await got('hud'),...await got('stage')];ok(String(await form())===String(want)&&(!t.alien||(h.length>0&&!h.some(isBase))),'변경창에서 다시 고르면 창·하단 모두 제 그림(잠깐도 안 비침)',h);
   // 무한 생존 영웅 고르기: 그림·이름·패시브
-  if(t.alien){await p.evaluate(()=>{closePanel(true);showTitle();});await p.waitForTimeout(500);await p.evaluate(()=>document.getElementById('survivalStartR600').click());await p.waitForTimeout(400);await p.evaluate(()=>document.querySelector('[data-r600diff]')?.click());const q=id==='persona'?'persona':'ego',c=id==='ego3d'?'[data-r1176="3d"]':'[data-r600hero="'+q+'"]:not([data-r1176="3d"])';await p.locator('.r600Heroes '+c).first().click();await p.waitForTimeout(700);
+  if(t.alien){await p.evaluate(()=>{closePanel(true);showTitle();});await p.waitForTimeout(500);await p.evaluate(()=>document.getElementById('survivalStartR600').click());await p.waitForTimeout(400);await p.evaluate(()=>document.querySelector('[data-r600diff]')?.click());const q=id==='persona'?'persona':'ego',c='[data-r600hero="'+q+'"]';await p.locator('.r600Heroes '+c).first().click();await p.waitForTimeout(700);
    const v=await p.evaluate(b=>{const st=document.getElementById('r600Stage'),k=HEROES[b];return {src:st.querySelector('.pt img').getAttribute('src'),nm:st.querySelector('.nm').textContent,basePassive:st.textContent.includes(k.passive)};},t.base);ok(v.src.endsWith('art-'+id+'.webp')&&t.nm.test(v.nm)&&!v.basePassive,'무한 생존 고르기: 제 그림·이름·패시브',v);}
   ok(!errs.length,'화면 오류 0',errs);}catch(e){ok(false,'예외',String(e).slice(0,300));}finally{await b.close();}}
 let i=0;await Promise.all([0,1,2].map(async()=>{while(i<ids.length)await run(ids[i++]);}));

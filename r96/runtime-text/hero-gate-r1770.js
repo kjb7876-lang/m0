@@ -26,7 +26,7 @@ const H=F({
  slayer:F({b:1.3,c:'#de1634',l:'#ffa3ae',d:'#6d0a1b',fx:.6,fy:.14,w:'피의 희생',e:'피의 대시',r:'피의 난도질',sig:'혈격자'}),
  gunner:F({c:'#467cff',l:'#a8c2ff',d:'#1b3a8e',fx:.46,fy:.18,w:'상태 정화',e:'팬텀 블링크',r:'시간 지연포',sig:'귀환 전우'}),
  ego:F({c:'#cc3428',l:'#ffb3a8',d:'#701511',fx:.5,fy:.27,base:'hwando',q:'정화 연참 · 악의의 순환',w:'월섬 회천 · 감춘 충동',e:'백은 유영보 · 악의 시선',r:'EGO 환수검 · 끝없는 갈망',sig:'삼협묵희'}),
- ego3d:F({c:'#cc3428',l:'#ffb3a8',d:'#701511',fx:.5,fy:.24,base:'hwando',q:'정화 연참 · 악의의 순환',w:'월섬 회천 · 감춘 충동',e:'백은 유영보 · 악의 시선',r:'EGO 환수검 · 끝없는 갈망',sig:'삼협묵희'}),
+ /* R3205: EGO 는 3D 하나라 'ego' 만 쓴다. 아래 줄은 두 모습을 되돌릴 때를 위해 남김 */ego3d:F({c:'#cc3428',l:'#ffb3a8',d:'#701511',fx:.5,fy:.24,base:'hwando',q:'정화 연참 · 악의의 순환',w:'월섬 회천 · 감춘 충동',e:'백은 유영보 · 악의 시선',r:'EGO 환수검 · 끝없는 갈망',sig:'삼협묵희'}),
  persona:F({b:1.3,c:'#cc3428',l:'#ffb3a8',d:'#701511',fx:.5,fy:.25,base:'lauren',q:'내면의 소용돌이',w:'순수악의의 분기',e:'욕망의 일식',r:'악의의 관통',sig:'(진) 유성 궤도'})});
 const art=id=>ROOT+'art-'+id+'.webp',face=id=>ROOT+'face-'+id+'.webp',eyeOf=id=>'assets/r1244/eye-'+(id==='ego3d'?'ego':id)+'.webp',silOf=id=>'assets/r1244/impact-'+(id==='ego3d'?'ego':id)+'.webp';
 const D=()=>G(()=>HEROES,{})||{},baseOf=id=>H[id]?.base||id;
@@ -166,21 +166,19 @@ function find(p){const s=p.querySelector('#heroRowR101 .heroRowR101'),c=p.queryS
  if(c&&c.querySelector('[data-hero]')&&p.querySelector('#chooseHero'))return {kind:'change',row:c,stage:p.querySelector('#r263Stage')};
  if(v&&v.querySelector('[data-r600hero]'))return {kind:'survival',row:v,stage:p.querySelector('#r600Stage')};
  if(p.querySelector('#coopHero62'))return {kind:'coop',row:p.querySelector('.x-row'),stage:p.querySelector('.x-stage')};return null;}
-function idOf(b){if(!b)return null;const d=b.dataset;if(d.r1176==='3d')return 'ego3d';if(d.egoR1046||d.r600hero==='ego')return 'ego';if(d.personaR1113)return 'persona';return d.hero||d.r600hero||d.xPick||null;}
-const look=()=>G(()=>window.__STORYWORLD_EGO_FORM_R1176__.look(),'2d')==='3d'?'ego3d':'ego';
+function idOf(b){if(!b)return null;const d=b.dataset;if(d.egoR1046||d.r600hero==='ego')return 'ego';if(d.personaR1113)return 'persona';return d.hero||d.r600hero||d.xPick||null;}
 // R2980 지금 조종하는 영웅의 그림 열쇠. EGO·페르소나는 player.hero 가 환도·라우렌이라 그 값만 보면 바탕 영웅 그림이 나온다 → 영웅 그림을 쓰는 창은 이것을 묻는다
 // R2981: 숨은 영웅의 보스 등장 컷신(R568) 그림 — hero 는 전신 원화, back 은 뒷모습에서 몸이 든 자리. R2982: EGO 뒷모습은 새 3D 모델의 뒤를 크게 찍은 한 장(앞 원화와 같은 두건·깃 망토, tools/r2982)
 const EGO_CINE=F({hero:'assets/r1046/ego-cutin.webp',back:F({path:'assets/r2982/ego-back.webp',x:4,y:4,w:674,h:857})});
 const CINE=F({ego:EGO_CINE,ego3d:EGO_CINE,persona:F({hero:'assets/r1174/persona-awake.webp',back:F({path:'assets/r1104b/persona-walk-rear.webp',x:664,y:60,w:205,h:418})})});
-const who=()=>{const h=G(()=>player.hero,null);if(h==='lauren'&&G(()=>window.__STORYWORLD_PERSONA_HERO_R1113__.formActive(),false))return 'persona';if(h==='hwando'&&G(()=>window.__STORYWORLD_EGO_SOVEREIGN_R1046__.formActive(),false))return look();return H[h]?h:null;};
+const who=()=>{const h=G(()=>player.hero,null);if(h==='lauren'&&G(()=>window.__STORYWORLD_PERSONA_HERO_R1113__.formActive(),false))return 'persona';if(h==='hwando'&&G(()=>window.__STORYWORLD_EGO_SOVEREIGN_R1046__.formActive(),false))return 'ego';return H[h]?h:null;};
 let want=null;// 방금 누른 숨은 영웅(창이 다시 그려져 그 칸이 아직 안 끼워진 순간에도 바탕 영웅이 비치지 않게)
-function current(v){const cells=[...v.row.children],lit=b=>b.classList.contains('selected')||b.classList.contains('sel'),on3=cells.find(b=>b.classList.contains('r1176on'));
- let id=idOf(on3||cells.find(b=>lit(b)&&!b.classList.contains('r1113under')&&!b.classList.contains('r1176dim'))||cells.find(lit));if(id==='ego'&&!on3)id=look();
+function current(v){const cells=[...v.row.children],lit=b=>b.classList.contains('selected')||b.classList.contains('sel');
+ let id=idOf(cells.find(b=>lit(b)&&!b.classList.contains('r1113under'))||cells.find(lit));
  if(want&&H[want]&&H[id]&&baseOf(id)===baseOf(want))return want;return H[id]?id:null;}
 // 창이 다시 그려지면 EGO·페르소나 칸은 각자의 주기 점검(0.2~0.5초) 뒤에야 끼워져 줄이 밀렸다 → 빠져 있으면 그 자리에서 바로 끼우게 부른다
-function hidden(v){if(v.kind!=='start'&&v.kind!=='change')return;const E=window.__STORYWORLD_EGO_SOVEREIGN_R1046__,Q=window.__STORYWORLD_PERSONA_HERO_R1113__,W=window.__STORYWORLD_EGO_FORM_R1176__;
- if(G(()=>E.unlocked(),false)&&!v.row.querySelector('[data-ego-r1046]'))G(()=>E.refresh());if(G(()=>Q.unlocked(),false)&&!v.row.querySelector('[data-persona-r1113]'))G(()=>Q.refresh());
- if(v.row.querySelector('[data-ego-r1046]')&&!v.row.querySelector('[data-r1176="3d"]'))G(()=>W.refresh());}
+function hidden(v){if(v.kind!=='start'&&v.kind!=='change')return;const E=window.__STORYWORLD_EGO_SOVEREIGN_R1046__,Q=window.__STORYWORLD_PERSONA_HERO_R1113__;
+ if(G(()=>E.unlocked(),false)&&!v.row.querySelector('[data-ego-r1046]'))G(()=>E.refresh());if(G(()=>Q.unlocked(),false)&&!v.row.querySelector('[data-persona-r1113]'))G(()=>Q.refresh());}
 // ── 무대·카드 꾸미기(되풀이해도 같은 결과) ──
 function hires(img,src,id){if(!img)return;const old=img.getAttribute('src');if(img.dataset.x1770===id&&(old===src||img.dataset.x1770bad===id))return;/* 다른 덧씌우기가 작은 그림으로 되돌려 놓으면 다시 큰 그림으로 */img.dataset.x1770=id;if(old&&src.includes('/art-'))img.style.setProperty('--lo','url("'+old+'")');/* 큰 그림을 읽는 동안 이미 있는 작은 초상이 비친다 */img.onerror=()=>{img.onerror=null;img.dataset.x1770bad=id;stats.fallbacks++;if(old)img.src=old;};if(old!==src)img.src=src;}
 function thumbs(v,cur){for(const b of v.row.children){const id=idOf(b),on=id===cur;if(b.classList.contains('x-on')!==on)b.classList.toggle('x-on',on);if(!H[id])continue;hires(b.querySelector('img'),U(face(id)),id);if(b.style.getPropertyValue('--c')!==H[id].c){b.style.setProperty('--c',H[id].c);b.style.setProperty('--l',H[id].l);b.style.setProperty('--b',H[id].b||.9);}
@@ -232,7 +230,7 @@ let touch=null;
 function onDown(e){touch=null;if(!openNow()||e.touches?.length!==1||e.target?.closest?.('button,input,select,label,a'))return;const t=e.touches[0];touch={x:t.clientX,y:t.clientY};}
 function onUp(e){try{const s=touch;touch=null;if(!s||!openNow())return;const t=e.changedTouches?.[0];if(!t)return;const dx=t.clientX-s.x,dy=t.clientY-s.y;if(Math.abs(dx)>=46&&Math.abs(dx)>Math.abs(dy)*1.6&&move(dx<0?1:-1))stats.swipes++;}catch(x){fail(x);}}
 let outer=null;
-function onPick(e){try{const b=e.target?.closest?.('#panel [data-r1176],#panel [data-ego-r1046],#panel [data-persona-r1113],#panel [data-hero],#panel [data-r600hero]');if(!b)return;
+function onPick(e){try{const b=e.target?.closest?.('#panel [data-ego-r1046],#panel [data-persona-r1113],#panel [data-hero],#panel [data-r600hero]');if(!b)return;
  if(outer&&outer!==e&&outer.eventPhase!==0)return;/* 숨은 영웅 칸이 바탕 영웅 칸을 대신 누르는 중첩 누르기 */outer=e;want=idOf(b);}catch(x){fail(x);}}
 let ob=null;
 function install(){const p=panel();if(!p||typeof MutationObserver!=='function')return;

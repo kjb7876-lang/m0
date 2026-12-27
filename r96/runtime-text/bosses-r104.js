@@ -12,7 +12,7 @@
  const PHASES={'b02-boss':[0,1],'b04-boss':[2],'b06-boss':[0,1],'b06b-boss':[0],'b07-boss':[0],'b08-boss':[0,1],'b09-boss':[1,2],'a11-boss':[0,1,2],'c104-boss':[0],'l301-boss':[0,1,2,3,4],'dist06-boss':[0,1,2,3,4],'h103-boss':[0,1]};// R1239: 루시퍼는 2·3단계도 같은 몸(masks-r1239 가 검게 물든 판으로 바꿈) — 전엔 옛 회색 저화질 그림으로 떨어졌다. R860: 열쇠 자세가 있는데 표에 빠져 옛 그림만 그리던 본보스 — 타락천사 기사·발록은 모든 단계가 같은 몸, EGO 강탈 악몽왕은 2단계(날개 고치 변신)만 원래 그림// R119: 교만의 사이보그 교주(Drive v17) — 그림 객체가 잠겨 있어 경로 단위 교체로 그린다
  // Native frame keys -> key pose (0 anticipation, 1 strike, 2 follow-through, 3 recovery).
  const POSE={anticipation:0,windup:0,prepare:0,charge:0,attack:1,attackA:1,strike:1,contact:1,attackB:2,hit:2,recover:2,follow:2,idle:3,move:3,recovery:3,death:3};
- const FIT=new Set(['l301-boss','dist06-boss','h103-boss','c104-boss']),fitIm=new WeakMap();
+ const FIT=new Set(['l301-boss','dist06-boss','h103-boss','c104-boss']),fitIm=new WeakMap(),fitPath=new WeakMap();
  const KEY='storyworld.r104.keyposes',stats={draws:0,swapped:0,patchedFrames:0,skippedPhase:0,loading:0,failures:0};let lastError=null,cur=null,cult=null,on=true;
  try{on=localStorage.getItem(KEY)!=='off';}catch{}
  const fail=e=>{stats.failures++;lastError=String(e?.message||e).slice(0,160);};
@@ -89,7 +89,7 @@
    if(curOk&&cur&&PHASES[cur.nativeId]&&typeof p==='string'&&!p.startsWith('assets/r104/')&&(formBody||p===cur.path||/actors-normalized|actors\/v3|cult-v3123\/pride_cyborg_cult_leader/.test(p))){
     const pose=formBody?(cult.action?.pose??3):/raised|windup|anticip|prepare|charge/i.test(p)?0:/attack|strike|cast/i.test(p)?1:3;
     const n=NEW[cur.nativeId][pose],row=imageBase.call(this,n.path,...a);
-    if(row){stats.swapped++;if(FIT.has(cur.nativeId)&&row.image&&typeof row.image==='object')fitIm.set(row.image,n.assetFrame.sourceRect);return row;}
+    if(row){stats.swapped++;if(FIT.has(cur.nativeId)&&row.image&&typeof row.image==='object'){fitIm.set(row.image,n.assetFrame.sourceRect);fitPath.set(row.image,n.path);}return row;}
    }
    return imageBase.call(this,p,...a);};
   // R860: 엔진·보스 전용 모듈(발록 bodyRect 등)은 옛 그림 기준 잘라 그리기 칸을 준다 → 바꾼 R104 그림은 칸 전체를 그리고,
@@ -106,6 +106,16 @@
    try{c.transform(1,0,-lean,height,lean*foot,(1-height)*foot);return od.call(this,im,...a);}
    finally{c.restore();}
   };
+  // R2681: 옛 그림 기준 칸은 새 그림보다 커서 엔진이 몸을 sprite 로 그리고, '방금 그린 몸' 기록(rc146Body…)을 남기지 않는다.
+  // 그래서 새 그림을 다 읽은 뒤로는 죽는 장면 등이 옛 몸을 썼다 → 실제로 그린 그림·키·좌우를 그대로 적는다.
+  function recordBody(e,p,height,opt){
+   const im=readyImage(p)?.image,fr=im&&fitIm.get(im),path=im&&fitPath.get(im);if(!fr||!path)return false;
+   const w=fr[2],h=fr[3],frame={path,assetFrame:{sourceRect:[0,0,w,h],pivot:[w/2,h],visibleHeight:h}},flip=opt?.flip===true;
+   e.rc146BodySprite=path;e.rc146BodyFrame=frame;e.rc146BodyHeight=height;const hot=window.__STORYWORLD_COMBAT_R7__?.filterFor?.(e);e.rc146BodyTransientFlash7=hot&&hot===opt?.filter?hot:null;
+   e.rc150AshCacheKey=path+'|'+JSON.stringify(frame.assetFrame)+'|[]|'+flip;
+   e.rc146BodyOptions={flip,angle:Number(opt?.angle)||0,filter:opt?.filter||'none',alpha:Number(opt?.alpha)||1};
+   stats.recorded=(stats.recorded||0)+1;return true;
+  }
   const base=drawEnemy;drawEnemy=function(e,...a){
    const prev=cur,prevOk=curOk,prevCult=cult;cur=e;cult=null;stats.draws++;
    try{cult=on?cultForm(e):null;curOk=allowed(e);if(curOk&&e.profile)patchSet(e.profile.frames,e.nativeId);}catch(err){curOk=false;fail(err);}
@@ -113,7 +123,9 @@
    const c=(formAttack||curOk&&FIT.has(e?.nativeId))&&typeof ctx!=='undefined'?ctx:null;
    const od=c&&typeof c.drawImage==='function'?c.drawImage:null;
    if(od)c.drawImage=formAttack?cultDraw(c,od):fitDraw(c,od);
-   try{return base.call(this,e,...a);}finally{if(od)c.drawImage=od;cur=prev;curOk=prevOk;cult=prevCult;}
+   const sp=curOk&&FIT.has(e.nativeId)&&e.hp>0&&typeof sprite==='function'?sprite:null;let noted=false;
+   if(sp)sprite=function(p,x,y,h,opt,...rest){if(!noted&&cur===e)try{noted=recordBody(e,p,h,opt);}catch(err){fail(err);}return sp.call(this,p,x,y,h,opt,...rest);};
+   try{return base.call(this,e,...a);}finally{if(sp)sprite=sp;if(od)c.drawImage=od;cur=prev;curOk=prevOk;cult=prevCult;}
   };
   return true;
  }

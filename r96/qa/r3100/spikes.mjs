@@ -1,0 +1,27 @@
+// R3100 튀는 장면과 메모리 새로 쓰기의 주인 찾기(헤드리스). SCN=survival:20 WARM=60 N=900 node spikes.mjs
+//  1) 3ms 넘게 걸린 그림 풀기·올리기·되읽기·셰이더 만들기를 부른 자리와 함께 적고, 40ms 넘은 장면에서 얼마를 차지했는지 본다.
+//  2) 이어서 AN 장면 동안 새로 쓴 메모리를 함수별로 어림한다(버려진 것까지).
+import {open, quant, mean} from '../r1700/lib.mjs';
+const E = process.env, WARM = +(E.WARM || 60), N = +(E.N || 900), AN = +(E.AN || 120), TOP = +(E.TOP || 40);
+for (const scn of (E.SCN || 'survival:20').split(',')) { const S = await open(), {A, cdp} = S;
+  if (!/^survival/.test(scn)) await S.boot(); await S.go(scn); await S.pilot(); await A(async n => { await __vt.run(n, null, [], 1); }, WARM);
+  await A(() => { const L = window.__slow = [], now = __vt.R.pn; window.__fr = 0;
+    const where = () => { const out = []; for (const l of String(new Error().stack || '').split('\n').slice(3)) { const m = /at (?:new )?([^\s(]*)[^/]*?\/?([\w.-]*)(?:\?[^:]*)?:(\d+):(\d+)\)?$/.exec(l); if (!m || /probe|vclock|three\.(core|module)/.test(m[2]) || !m[2] && /^<|^$/.test(m[1])) continue; const s = (m[1] || '()') + '@' + (m[2] || 'index').replace(/\.js$/, '') + ':' + m[3]; if (/decode-ahead/.test(s) || !out.some(x => x.split(':')[0] === s.split(':')[0])) out.push(s); if (out.length > 9) break; } return out.join(' < '); };
+    const size = a => { for (const s of a) if (s && typeof s === 'object') { const w = s.naturalWidth || s.videoWidth || s.width, h = s.naturalHeight || s.videoHeight || s.height; if (w) return [w, h, String(s.currentSrc || s.src || (s.tagName || s.constructor?.name)).split('/').slice(-2).join('/').slice(0, 70)]; } return a.filter(x => typeof x === 'number').slice(0, 6); };
+    const wrap = (P, n) => { const o = P?.[n]; if (typeof o !== 'function') return; P[n] = function (...a) { const s = now(); try { return o.apply(this, a); } finally { const d = now() - s; if (d > 3) { Error.stackTraceLimit = 40; L.push([__fr, n, +d.toFixed(1), size(a), where()]); } } }; };
+    for (const n of ['texImage2D', 'texSubImage2D', 'readPixels', 'linkProgram', 'getProgramParameter', 'getProgramInfoLog', 'generateMipmap', 'bufferData']) wrap(WebGL2RenderingContext.prototype, n);
+    for (const C of [CanvasRenderingContext2D, window.OffscreenCanvasRenderingContext2D]) for (const n of ['drawImage', 'getImageData', 'putImageData', 'fillText', 'measureText', 'fillRect', 'clearRect']) wrap(C?.prototype, n);
+    wrap(HTMLCanvasElement.prototype, 'toDataURL'); });
+  const r = await A(async N => { const js = []; for (let i = 0; i < N; i++) { __fr = i; const L = []; await __vt.run(1, null, L, 1); js.push(L[0]); } return {js, slow: __slow, room: room?.id, en: (room?.enemies || []).filter(e => e.hp > 0).length}; }, N);
+  const t = r.js.map(e => e[0] + e[1] + e[2]), by = new Map(); for (const s of r.slow) by.set(s[0], [...by.get(s[0]) || [], s]);
+  console.log('##', scn, '장면', N, '평균', mean(t), 'p50', quant(t, .5), 'p99', quant(t, .99), '최대', quant(t, 1), '| 40ms 넘음', t.filter(x => x > 40).length, '70ms', t.filter(x => x > 70).length, '100ms', t.filter(x => x > 100).length, '| 청소가 낀 장면', r.js.filter(e => e[5]).length, '할당KB', Math.round(mean(r.js.filter(e => !e[5]).map(e => e[4] / 1024))), '몹', r.en);
+  const p50 = quant(t, .5), long = t.map((x, i) => [x, i]).filter(e => e[0] > p50 + 25).sort((a, b) => b[0] - a[0]);
+  console.log('긴 장면', long.length, '개, 넘친 시간 합', Math.round(long.reduce((a, e) => a + e[0] - p50, 0)), 'ms, 그중 적힌 일', Math.round(long.reduce((a, e) => a + (by.get(e[1]) || []).reduce((x, s) => x + s[2], 0), 0)), 'ms, 청소가 낀 것', long.filter(e => r.js[e[1]][5]).length);
+  for (const [ms, i] of long.slice(0, 14)) console.log('  ' + String(i).padStart(4), ms.toFixed(0) + 'ms', r.js[i][5] ? '청소' : '', '타이머' + r.js[i][0].toFixed(0) + ' 화면' + r.js[i][1].toFixed(0) + ' 틈' + r.js[i][2].toFixed(0), (by.get(i) || []).map(s => s[1] + ' ' + s[2] + 'ms ' + JSON.stringify(s[3])).join(' + ').slice(0, 260));
+  const g = new Map(); for (const s of r.slow) { const k = s[1] + ' ' + s[4]; const o = g.get(k) || {n: 0, ms: 0, ex: new Set()}; o.n++; o.ms += s[2]; if (o.ex.size < 3) o.ex.add(JSON.stringify(s[3])); g.set(k, o); }
+  console.log('느린 일의 주인'); for (const [k, o] of [...g].sort((a, b) => b[1].ms - a[1].ms).slice(0, 16)) console.log('  ' + o.ms.toFixed(0) + 'ms ' + o.n + '번 ' + k.slice(0, 420) + ' :: ' + [...o.ex].join(' ').slice(0, 220));
+  await cdp.send('HeapProfiler.enable'); await cdp.send('HeapProfiler.startSampling', {samplingInterval: 32768, includeObjectsCollectedByMajorGC: true, includeObjectsCollectedByMinorGC: true});
+  await A(async n => { await __vt.run(n, null, [], 1); }, AN); const {profile} = await cdp.send('HeapProfiler.stopSampling');
+  const F = new Map(), Fi = new Map(); let all = 0; (function walk(n, p) { const c = n.callFrame, u = c.url.split('?')[0].split('/').pop() || (c.url ? 'index' : ''), k = (c.functionName || '()') + (c.url ? ' ' + u + ':' + (c.lineNumber + 1) + ':' + (c.columnNumber + 1) : ' < ' + p); if (n.selfSize && !/V\.|vclock|probe/.test(k)) { all += n.selfSize; F.set(k, (F.get(k) || 0) + n.selfSize); Fi.set(u, (Fi.get(u) || 0) + n.selfSize); } for (const x of n.children) walk(x, k); })(profile.head, '');
+  const kb = v => (v / 1024 / AN).toFixed(0).padStart(6) + 'KB '; console.log('새로 쓴 메모리(한 장면, 어림)', kb(all)); for (const [k, v] of [...F].sort((a, b) => b[1] - a[1]).slice(0, TOP)) console.log(kb(v) + k); console.log('파일별', [...Fi].sort((a, b) => b[1] - a[1]).slice(0, 14).map(([k, v]) => k + kb(v)).join(' | '));
+  const errs = await S.errs(); if (errs.length) console.log('오류', errs.slice(0, 3)); await S.b.close(); }

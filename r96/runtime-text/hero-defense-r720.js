@@ -46,6 +46,7 @@ const FORMS=Object.freeze({ego:Object.freeze({base:'hwando',field:'egoSovereignR
 const isForm=id=>typeof id==='string'&&Object.prototype.hasOwnProperty.call(FORMS,id);
 const formApi=id=>isForm(id)?G(()=>window[FORMS[id].api],null):null;
 const formOn=id=>isForm(id)&&G(()=>formApi(id).unlocked()===true,false);
+const shut=id=>isForm(id)&&!formOn(id);/* R3205: 해금 전인 숨은 영웅은 어떤 길로도 자리에 서지 못한다 */
 const baseOf=id=>isForm(id)?FORMS[id].base:id;
 function idOf(p){if(!p)return null;for(const k in FORMS){const f=FORMS[k];if(p[f.field]===true&&p.hero===f.base)return k;}return p.hero||null;}
 function info(id,H){const h=heroes(H);if(!isForm(id))return h[id];const f=FORMS[id],b=h[f.base];if(!b)return undefined;const pr=G(()=>formApi(id).profile||formApi(id).data.profile,null);
@@ -95,7 +96,7 @@ function doReplace(st,i,id,H){const s=st&&Number.isInteger(i)&&st.slots[i];if(!s
 // ── R1149b 멀티 배치(사용자 2026-11-18 07:35Z "4명이하일때는 각자 1명의 영웅만 배치가능하고 5명부터는 영웅배치 없이 각자 플레이하는 영웅으로만"):
 //  자리판(st.slots)은 모두가 함께 쓰고 자리마다 주인(owner)을 적는다. 지갑(w: 정화 결정·보유·조종 영웅)은 사람마다 따로. 방장만 규칙을 돌리고 손님은 명령 글을 보낸다.
 function mpOwn(st,owner){if(!st||!owner||!Array.isArray(st.slots))return -1;return st.slots.findIndex(s=>s&&s.owner===owner);}
-function mpPlace(st,w,owner,id,pos,env,capN,mains){if(!st||!w||!owner)return {ok:false,why:'off'};if(!w.owned||!w.owned[id])return {ok:false,why:'unowned'};if(w.main===id)return {ok:false,why:'main'};
+function mpPlace(st,w,owner,id,pos,env,capN,mains){if(!st||!w||!owner)return {ok:false,why:'off'};if(shut(id))return {ok:false,why:'unknown'};if(!w.owned||!w.owned[id])return {ok:false,why:'unowned'};if(w.main===id)return {ok:false,why:'main'};
  if(Array.isArray(mains)&&mains.includes(id))return {ok:false,why:'ally'};if(st.slots.some(s=>s.hero===id))return {ok:false,why:'placed'};
  if(!(capN>0)||st.slots.filter(s=>s.owner===owner).length>=capN||st.slots.length>=MAX.slots)return {ok:false,why:'full'};
  const r=spot(st,pos,env,-1);if(!r.ok)return r;st.slots.push({hero:id,ox:r.ox,oy:r.oy,lv:1,rangeLv:0,radiusLv:0,owner});return {ok:true,slot:st.slots.length-1};}
@@ -373,7 +374,7 @@ function mpSync(def){if(!multi()||!guest()||!def||typeof def!=='object')return f
  if(Array.isArray(res)&&res[0]!==gresN){if(gresN!==null)msg=res[1]?(WHY[res[1]]||'지금은 할 수 없습니다.'):'반영했습니다.';gresN=res[0];}else if(!Array.isArray(res)&&gresN===null)gresN=-1;
  if((key!==gkey||msg!==null)&&mine&&G(()=>modal,false)){gkey=key;try{render(msg||'');}catch(e){fail(e);}}gkey=key;return true;}
 const placementPoint=pos=>pos||G(()=>window.__STORYWORLD_SURVIVAL_COMMAND_R1124__?.placementPoint?.(),null)||P();
-function placeHere(id,pos){if(!here())return {ok:false,why:'off'};ensure();if(multi()){const q=placementPoint(pos);return q?mpDo('place',id,{x:q.x,y:q.y}):{ok:false,why:'off'};}const p=placementPoint(pos),e=env();if(!p||!e)return {ok:false,why:'off'};const r=doPlace(st,id,{x:p.x,y:p.y},e);if(r.ok){stats.places++;load(id);syncProps();}return r;}
+function placeHere(id,pos){if(shut(id))return {ok:false,why:'unknown'};if(!here())return {ok:false,why:'off'};ensure();if(multi()){const q=placementPoint(pos);return q?mpDo('place',id,{x:q.x,y:q.y}):{ok:false,why:'off'};}const p=placementPoint(pos),e=env();if(!p||!e)return {ok:false,why:'off'};const r=doPlace(st,id,{x:p.x,y:p.y},e);if(r.ok){stats.places++;load(id);syncProps();}return r;}
 function buy(id){if(!here())return {ok:false,why:'off'};ensure();if(multi()){const q=placementPoint();return mpDo('buy',id,q?{x:q.x,y:q.y}:null);}const lock=towerLock(id);if(lock)return {ok:false,why:'locked',need:lock.need};const r=doBuy(st,id);if(!r.ok)return r;stats.buys++;const pl=placeHere(id);if(!pl.ok)load(id);return {...r,placed:pl.ok,placeWhy:pl.ok?undefined:pl.why};}
 const T1477=()=>window.__STORYWORLD_SURVIVAL_TOWER_PROGRESSION_R1477__;const R1482=()=>window.__STORYWORLD_SURVIVAL_RELIC_R1482__;/* R1482 성유물 칸(혼자 하기 무한생존) */
 function towerLock(id){return multi()?null:G(()=>T1477()?.heroLock(id,st.main),null);}
