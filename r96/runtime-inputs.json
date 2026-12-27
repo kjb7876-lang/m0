@@ -20038,7 +20038,8 @@
     "sfx-r3290.js",
     "assets/r3270/swing-persona.webp",
     "persona-basic-r3270.js",
-    "tower-beast-r3280.js"
+    "tower-beast-r3280.js",
+    "door-orb-r3293.js"
   ],
   "mediaPaths": [
     "assets/final42-r88/effects/081/atlas.png",
@@ -21113,5 +21114,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "6e36966d8a6c256c10530442b4167e352a2a43bfab8e94340fc68efb28da8967"
+  "runtimeManifestSHA256": "6e0897a2bbd48e4eef24e03c3e97eca3968dad34be2c9c0a20ecdca8c41dd05e"
 }
