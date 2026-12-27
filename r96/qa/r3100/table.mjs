@@ -1,0 +1,3 @@
+// R3100 growth.mjs 의 두 기록을 견준다: node table.mjs 앞.txt 뒤.txt
+import fs from 'node:fs';const rd = f => { const o = {}; for (const l of fs.readFileSync(f, 'utf8').split('\n')) { const m = /^\s*(\d+) 평균\s+([\d.]+) \| 몹 (\S+) .*새 메모리KB (\d+)/.exec(l); if (m) (o[m[1]] ||= []).push([+m[2], +m[4], m[3]]); } return o; };
+const [a, b] = process.argv.slice(2).map(rd), mid = (l, i) => l.map(x => x[i]).sort((x, y) => x - y)[(l.length - 1) >> 1]; for (const k in a) if (b[k]) console.log('표', k.padStart(5), '장면까지: 한 장면', mid(a[k], 0), '→', mid(b[k], 0), 'ms (' + ((mid(b[k], 0) / mid(a[k], 0) - 1) * 100).toFixed(0) + '%) | 새 메모리', mid(a[k], 1), '→', mid(b[k], 1), 'KB | 몹', a[k][0][2], b[k][0][2], '| 잰 값', a[k].map(x => x[0]).join('·'), '/', b[k].map(x => x[0]).join('·'));
