@@ -16,7 +16,7 @@ const path=h=>'assets/r2400/hit-'+h+'.webp';
 let on=true;try{if(JSON.parse(localStorage.getItem(KEY)||'null')?.on===false)on=false;}catch(_){}
 const stats={spawned:0,drawn:0,cleaned:0,fallback:0,errors:0};let lastError=null,last=null;const fail=e=>{stats.errors++;lastError=String(e?.stack||e).slice(0,240);};
 const fin=v=>typeof v==='number'&&Number.isFinite(v),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),G=(f,d)=>{try{const v=f();return v===undefined?d:v;}catch(_){return d;}};
-const pool=Array.from({length:POOL},()=>({on:false,e:null,at:0,x:0,y:0,ox:0,oy:0,rot:0,flip:1,size:0,base:0,hero:'',ally:null})),quiet=new Map();
+const pool=Array.from({length:POOL},()=>({on:false,e:null,at:0,wait:0,x:0,y:0,ox:0,oy:0,rot:0,flip:1,size:0,base:0,hero:'',ally:null})),quiet=new Map();
 const fx={type:'r2400Hit',r720Shared:true,x:0,y:0,age:0,life:1,alpha:1};
 const owners=new Map(),ownerOf=p=>{const k=p.hero+':'+(p.ally||'');let o=owners.get(k);if(!o)owners.set(k,o=Object.freeze({id:'r2400:mark:'+p.hero,kind:'projectile'/* 몸을 떠나 날아가는 조각(R1812 검기와 같은 길). 몸 위 투명도는 시트와 alphaAt 이 스스로 지킨다 */,sourcePath:path(p.hero),groundAligned:false,...(p.ally?{r720Hero:p.ally}:{})}));return o;};
 let home=null,installed=false,warmed='';
@@ -24,6 +24,8 @@ const image=h=>{const s=path(h),r=typeof readyImage==='function'?readyImage(s):n
 // 지금 때린 이: 배치 영웅(R720) → 형상(페르소나, EGO) → 조종 영웅
 function actor(){const ally=window.__STORYWORLD_ACTING_ALLY_R720__||null,h=ally||G(()=>player.hero,'');if(!ally&&G(()=>window.__STORYWORLD_PERSONA_HERO_R1113__.formActive(),false)===true)return{ally,hero:'persona'};if(!ally&&G(()=>window.__STORYWORLD_EGO_SOVEREIGN_R1046__.active(),false)===true)return{ally,hero:'ego'};return{ally,hero:h};}
 const alphaAt=age=>age<=.1?.666:.62;/* 몸 자리(시트 가운데)가 .16초부터 .28 아래로 옅어지는 것은 시트에 구워 두었다(art/hits.py clear). 몸 밖으로 나간 조각은 시전 상한(.666)까지 보인다 */
+/* R3273 페르소나는 손끝에서 초승달이 미끄러져 나가므로(R3270) 적중 그림만 그 날이 닿을 때 맞춰 거리에 따라 .03~.06초 뒤에 낸다. 피해·소리 시각은 그대로, 소환수가 때린 몫과 R3270 을 껐을 때는 바로 */
+const late=(hero,h,e)=>hero!=='persona'||h.own===false||!G(()=>window.__STORYWORLD_PERSONA_BASIC_R3270__.inspect().on,false)?0:.03+.03*clamp(Math.hypot(e.x-player.x,e.y-player.y)/3.15,0,1);
 function hit(e,h){try{if(!on||!installed||!e||!h||!fin(e.x+e.y+h.dx+h.dy)||!(h.dx||h.dy))return false;const who=actor();if(!HAS.has(who.hero))return false;if(!image(who.hero)){stats.fallback++;return false;}
  const t=time;if(home!==room){for(const p of pool)p.on=false;quiet.clear();home=room;}
  let p=pool.find(q=>q.on&&q.e===e);quiet.set(e,t);if(p&&t>=p.at&&t-p.at<AGAIN)return true;
@@ -32,16 +34,16 @@ function hit(e,h){try{if(!on||!installed||!e||!h||!fin(e.x+e.y+h.dx+h.dy)||!(h.d
  p=p||pool.find(q=>!q.on);if(!p)return true;/* 열여섯을 넘으면 새 그림은 쉬되 옛 층도 되살리지 않는다 */
  const X=h.dx-h.dy,Y=(h.dx+h.dy)*.5,n=Math.hypot(X,Y)||1,vx=X/n,vy=Y/n,k=G(()=>window.__STORYWORLD_HIT_IMPACT_R1553__.inspect().zoom,1)||1,unit=TILE*Math.max(.05,zoom)*k,q=project(e.x,e.y),foot=H*.52+(q.y-H*.52)*k,c=G(()=>window.__STORYWORLD_HIT_CENTER_R259__.centreOf(e),null);
  const lift=c&&fin(c.cy)?clamp((foot-c.cy)/unit,.3,2.4):.9,wide=c&&fin(c.w)?clamp(c.w/unit*.5,.3,1.1):.45,ah=G(()=>actorHeight(),66)*k/unit;
- Object.assign(p,{on:true,e,at:t,x:e.x,y:e.y,ox:vx*wide*.4,oy:-lift+vy*wide*.3,flip:vx<0?-1:1,rot:Math.atan2(vy,vx),size:(SIZE[who.hero]||1.18)*ah*clamp(wide/.6,.9,1.35)*(h.heavy?1.4:h.own===false?.8:1),hero:who.hero,ally:who.ally});p.base=p.size;p.size*=crowd;if(crowd<1)for(const q of pool)if(q.on&&t-q.at>=0&&t-q.at<.034)q.size=Math.min(q.size,q.base*crowd);
+ Object.assign(p,{on:true,e,at:t,wait:late(who.hero,h,e),x:e.x,y:e.y,ox:vx*wide*.4,oy:-lift+vy*wide*.3,flip:vx<0?-1:1,rot:Math.atan2(vy,vx),size:(SIZE[who.hero]||1.18)*ah*clamp(wide/.6,.9,1.35)*(h.heavy?1.4:h.own===false?.8:1),hero:who.hero,ally:who.ally});p.base=p.size;p.size*=crowd;if(crowd<1)for(const q of pool)if(q.on&&t-q.at>=0&&t-q.at<.034)q.size=Math.min(q.size,q.base*crowd);
  last={rot:p.rot,flip:p.flip,size:p.size,hero:p.hero};stats.spawned++;fx.x=e.x;fx.y=e.y;fx.age=0;if(!effects.includes(fx))effects.push(fx);return true;}catch(err){fail(err);return false;}}
 // 동행 짐승·잔상처럼 R1553 을 거치지 않고 때리는 길이 있다(옛 층만 남던 자리) → 이번 틱에 체력이 줄었는데 새 그림이 없는 몹을 찾는다
 const seen=[],hpOf=[];
 function snapshot(){const L=G(()=>room.enemies,null);if(!Array.isArray(L)||!HAS.has(actor().hero))return 0;let n=0;for(const e of L)if(e&&e.hp>0&&Math.abs(e.x-player.x)<14&&Math.abs(e.y-player.y)<14){seen[n]=e;hpOf[n++]=e.hp;if(n>=80)break;}return n;}
 function missed(n){for(let i=0;i<n;i++){const e=seen[i];seen[i]=null;if(!(e.hp<hpOf[i])||quiet.has(e)&&time-quiet.get(e)<.05||G(()=>window.__STORYWORLD_COOP_SIM_R62__.mode()!=='off',false))continue;const dx=e.x-player.x,dy=e.y-player.y;hit(e,{own:false,heavy:false,dx:dx||1e-3,dy});}}
 function step(){const h=actor().hero;if(HAS.has(h)&&warmed!==h+':'+G(()=>room.id,'')){warmed=h+':'+G(()=>room.id,'');image(h);}/* 지역이 바뀌면 그림이 비워지므로 첫 타격 전에 부른다 */
- const t=time;let live=0;for(const p of pool){if(!p.on)continue;if(home!==room||t<p.at||t-p.at>=FRAMES*STEP){p.on=false;p.e=null;}else live++;}
+ const t=time;let live=0;for(const p of pool){if(!p.on)continue;if(home!==room||t<p.at||t-p.at>=FRAMES*STEP+p.wait){p.on=false;p.e=null;}else live++;}
  for(const [e,s] of quiet)if(home!==room||t<s||t-s>QUIET)quiet.delete(e);fx.age=live?0:9;if(live&&!effects.includes(fx))effects.push(fx);}
-function paint(){const g=ctx;if(!g||home!==room)return;const unit=TILE*zoom;for(const p of pool){if(!p.on)continue;const im=image(p.hero);if(!im)continue;const age=time-p.at,f=clamp(Math.floor(age/STEP),0,FRAMES-1),q=project(p.x,p.y),s=p.size*unit;
+function paint(){const g=ctx;if(!g||home!==room)return;const unit=TILE*zoom;for(const p of pool){if(!p.on)continue;const im=image(p.hero);if(!im)continue;const age=time-p.at-p.wait;if(age<-1e-6)continue;const f=clamp(Math.floor(age/STEP+1e-6),0,FRAMES-1),q=project(p.x,p.y),s=p.size*unit;
   const run=()=>{g.save();try{g.globalCompositeOperation='source-over';g.globalAlpha=alphaAt(age);g.translate(q.x+p.ox*unit,q.y+p.oy*unit);g.rotate(p.rot);if(p.flip<0)g.scale(1,-1);g.drawImage(im,f%COLS*CELL,Math.floor(f/COLS)*CELL,CELL,CELL,-s/2,-s/2,s,s);}finally{g.restore();}};
   if(typeof g.scope==='function')g.scope(ownerOf(p),run);else run();stats.drawn++;}}
 // ── 겹친 옛 타격 층 ── 새 그림이 붙은 몹의 몸 자리에 그려진 것만 뺀다
