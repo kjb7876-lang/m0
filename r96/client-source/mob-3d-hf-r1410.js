@@ -225,7 +225,7 @@ const NEW3D={
  relief159:{glb:'assets/mob3d/r2819-rain-crosswalk-echo.glb',name:'빗속 횡단보도의 기억 잔향',size:/115-murder01-rain-crosswalk-echo-1/,eye:12,turn:45,also:['끊어진 통화의 인과 잔향']},// R2819(다시 지음)
  relief161:{glb:'assets/mob3d/r2817-murder02-erased-cctv-echo-1.glb',name:'지워진 CCTV 기록의 잔향',size:/116-murder02-erased-cctv-echo-1/,eye:12,turn:40},// R2817(다시 지음)
  relief162:{glb:'assets/mob3d/r2815-saebit-hotel-fire-echo.glb',name:'새빛호텔 화재 기록의 잔향',size:/11-saebit-hotel-fire-echo/,eye:12,turn:40},// R2815(다시 지음)
- relief163:{glb:'assets/mob3d/r2805-murder04-vacancy-mark-remnant.glb',name:'공실 표기 잔재',size:/117-murder04-vacancy-mark-remnant/,eye:12,turn:50},// R2805(팔다리와 무기를 공격 원화에서 따로 떠서 지음)
+ relief163:{glb:'assets/mob3d/r2821-vacancy-mark-remnant.glb',name:'공실 표기 잔재',size:/117-murder04-vacancy-mark-remnant/,eye:12,turn:40},// R2821(다시 지음)
  relief164:{glb:'assets/mob3d/r2818-murder04-unsubmitted-sentence.glb',name:'제출되지 못한 문장',size:/118-murder04-unsubmitted-sentence/,eye:12,turn:50},// R2818(다시 지음)
  relief165:{glb:'assets/mob3d/r2802-concealed-record-link.glb',name:'은폐기록 연결체',size:/119-murder04-concealed-record-link/,eye:12,turn:50},// R2802(다시 지음)
  relief166:{glb:'assets/mob3d/r2815-murder03-rooftop-memory-echo.glb',name:'옥상으로 돌아온 기억 잔향',size:/120-murder03-rooftop-memory-echo-1/,eye:12,turn:40},// R2815(다시 지음)
@@ -248,10 +248,10 @@ const NEW3D={
  relief238:{glb:'assets/mob3d/r2815-torn-photo-wraith.glb',name:'찢어진 사진의 망령',size:/08-torn-photo-wraith/,eye:12,turn:35,samong:true},// R2815(다시 지음)
  relief239:{glb:'assets/mob3d/r2815-ending-splice.glb',name:'결말 접합체',size:/11-ending-splice/,eye:12,turn:50,samong:true},// R2815(다시 지음)
  relief240:{glb:'assets/mob3d/r2820-city-eating-endings.glb',name:'서로의 결말을 먹는 도시',size:/10-city-eating-endings/,eye:12,turn:30,samong:true},// R2820(다시 지음)
- relief241:{glb:'assets/mob3d/r2811-next-seat-shot.glb',name:'다음 자리를 노리는 사격',size:/16-next-seat-shot/,eye:12,turn:35,samong:true},// R2811
+ relief241:{glb:'assets/mob3d/r2821-next-seat-shot.glb',name:'다음 자리를 노리는 사격',size:/16-next-seat-shot/,eye:12,turn:40,samong:true},// R2821(다시 지음)
  relief246:{glb:'assets/mob3d/r2801-paper-figure.glb',name:'종이 형상',size:/22-paper-figure/,eye:12,samong:true},// R2801(다시 지음)
  relief249:{glb:'assets/mob3d/r2820-sealed-names.glb',name:'막힌 이름들',size:/12-sealed-names/,eye:12,turn:35,samong:true},// R2820(다시 지음)
- relief252:{glb:'assets/mob3d/r2811-wall-clockhand-wreck.glb',name:'성벽과 시곗바늘의 잔해',size:/13-wall-clockhand-wreck/,eye:12,turn:35,samong:true},// R2811 kair05
+ relief252:{glb:'assets/mob3d/r2821-wall-clockhand-wreck.glb',name:'성벽과 시곗바늘의 잔해',size:/13-wall-clockhand-wreck/,eye:12,turn:35,samong:true},// R2821(다시 지음)
  relief150a:{glb:'assets/mob3d/r2815-kair03-timecore-order-wave-1.glb',name:'시간핵의 명령 파동 1',size:/105-kair03-timecore-order-wave-1/,eye:12,turn:45},// R2815(다시 지음)
  relief150b:{glb:'assets/mob3d/r2818-kair03-timecore-order-wave-3.glb',name:'시간핵의 명령 파동 3',size:/106-kair03-timecore-order-wave-3/,eye:12,turn:40},// R2818(다시 지음)
  pursuerAngel:{glb:'assets/mob3d/r2786-dist03-violet-pursuer-angel.glb',name:'보라검 추격천사',size:/04-violet-blade-pursuer-angel/,eye:12,turn:28},// R2786 입체 · R1803 dist03
@@ -358,7 +358,7 @@ const NEW3D={
  gate45:{glb:'assets/mob3d/r2801-kair02-time-gatekeeper-45.glb',name:'시간수문장 45',size:/177-kair02-time-gatekeeper-45/,eye:12,turn:50},// R2801(다시 지음)
  stitchedHerald:{glb:'assets/mob3d/r2805-stitched-herald.glb',name:'피로 꿰맨 전령',size:/053-dist04-stitched-herald/,eye:12,turn:40},// R2805(팔다리와 무기를 공격 원화에서 따로 떠서 지음)
  drillKnight:{glb:'assets/mob3d/r2819-first-order-drill-knight.glb',name:'최초명령 훈련파동',also:['최초명령 훈련파동 우두머리'],size:/104-kair01-first-order-drill-wave/,eye:12,turn:45},// R2819(다시 지음)
- samRopeSparrer:{glb:'assets/mob3d/r2802-samong-black-loop-sparrer.glb',name:'검은 고리의 대련생',size:/19-black-loop-sparrer/,eye:13,turn:50,samong:true},// R2802(다시 지음)
+ samRopeSparrer:{glb:'assets/mob3d/r2821-black-loop-sparrer.glb',name:'검은 고리의 대련생',size:/19-black-loop-sparrer/,eye:13,turn:40,samong:true},// R2821(다시 지음)
  samSunPatrol:{glb:'assets/mob3d/r2802-samong-black-sun-patrol.glb',name:'검은 태양의 학교 순찰자',size:/sun-patrol/,eye:14,turn:50,line:0x1f1816,rim:true,samong:true},// R2802(R2790 을 더 돌리고 밝힘) 사몽 S-02
  trialConnector:{glb:'assets/mob3d/r2802-cult06-machine-trial-connector.glb',name:'기계재판 연결자',size:/20-machine-trial-connector/,eye:12,turn:50,px:190},// R2802(다시 지음)
  apronDiner:{glb:'assets/mob3d/r2799-apron-diner.glb',name:'화형식당 앞치마 식객',size:/r200\/shades\/diner-ghoul/,eye:12,px:279,samong:true},// R2799 S-04
@@ -487,17 +487,19 @@ const DIM_WHITE={violetAngel:.6};
 Object.assign(DIM_WHITE,{timeGate08:1.2,timeGate09:1.15,timeGate12:1.15,timeGate13:1.4,timeGate14:1.4,timeGate15:1.3,timeGate17:1.35,timeGate26:1.3,timeGate30:1.3,timeGate32:2.35,timeGate34:1.2,timeGate37:1.5,timeGate44:1.15});
 // R1988: 원화 결을 그대로 가진 판은 화면에서 100px 로 줄 때 밉맵이 흐린 단계를 골라 2D 보다 뿌옇다 → 한 단계 가까이 또렷한 쪽을 읽는다(1024 그림이라 반짝임은 거의 없다)
 const cardMap=(src,chunk,name='map_fragment')=>{const c=typeof chunk==='string'?chunk.replace(/texture2D\(\s*(\w+),\s*(\w+)\s*\)/,'texture2D( $1, $2, -.85 )'):null;return c&&c!==chunk?src.replace('#include <'+name+'>',c):src;};
-function tone(source,id){const dim=DIM_WHITE[id]||1,m=source.clone();m.transparent=true;m.opacity=1;m.depthTest=true;m.depthWrite=!isCard(id);m.side=T.DoubleSide;m.forceSinglePass=true;
+function tone(source,id){const dim=(DIM_WHITE[id]||1)*(source.userData?.r2822Gain||1),m=source.clone();m.transparent=true;m.opacity=1;m.depthTest=true;m.depthWrite=!isCard(id);m.side=T.DoubleSide;m.forceSinglePass=true;
  if('metalness'in m)m.metalness=0;if('roughness'in m)m.roughness=Math.max(.78,m.roughness||0);
  // 몹 고유 빛(emissiveMap 이 따로 있는 눈·균열·약병·등불)은 그대로, 나머지는 원화를 스스로 .5 비춰 어두운 바닥에서 결이 보이게(2D 몹 그림은 조명 없이 원화 밝기).
  const glow=!!m.emissiveMap||(m.emissive&&(m.emissive.r+m.emissive.g+m.emissive.b)>.05);
  if(!glow&&m.emissive&&m.map){m.emissive.setRGB(1,1,1);m.emissiveMap=m.map;m.emissiveIntensity=SELF_LIT;}
  m.alphaTest=Math.max(.005,m.alphaTest||0);
- const old=m.onBeforeCompile,key=m.customProgramCacheKey;m.onBeforeCompile=function(shader,...a){old?.call(this,shader,...a);if(isCard(id))for(const n of ['map_fragment','emissivemap_fragment'])shader.fragmentShader=cardMap(shader.fragmentShader,T.ShaderChunk?.[n],n);shader.fragmentShader=shader.fragmentShader.replace('#include <colorspace_fragment>',`#include <colorspace_fragment>
+ const ao=m.vertexColors&&m.name==='paint-ao';
+ // 점마다 적힌 굴곡 그늘(COLOR_0, R2821 r96/tools/r2793/ao.py)은 스스로 비추는 빛에도 곱한다. 안 그러면 절반이 지워진다.
+ const old=m.onBeforeCompile,key=m.customProgramCacheKey;m.onBeforeCompile=function(shader,...a){old?.call(this,shader,...a);if(isCard(id))for(const n of ['map_fragment','emissivemap_fragment'])shader.fragmentShader=cardMap(shader.fragmentShader,T.ShaderChunk?.[n],n);if(ao)shader.fragmentShader=shader.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance*=vColor.rgb;');shader.fragmentShader=shader.fragmentShader.replace('#include <colorspace_fragment>',`#include <colorspace_fragment>
 ${dim!==1?'gl_FragColor.rgb*='+dim.toFixed(3)+';':''}
 float r1410Luma=dot(gl_FragColor.rgb,vec3(.2126,.7152,.0722));
 gl_FragColor.rgb=clamp((mix(vec3(r1410Luma),gl_FragColor.rgb,.9)*1.2-.5)*1.22+.5,0.0,1.0);`);};
- m.customProgramCacheKey=function(){return(key?.call(this)||'')+'|r1410-hanji-tone-v1'+(dim<1?'|'+dim:'')+(isCard(id)?'|card':'');};m.needsUpdate=true;return m;}
+ m.customProgramCacheKey=function(){return(key?.call(this)||'')+'|r1410-hanji-tone-v1'+(dim!==1?'|'+dim:'')+(isCard(id)?'|card':'')+(ao?'|ao':'');};m.needsUpdate=true;return m;}
 function inkMaterial(scaleX,ink){const w=(ink.width/Math.max(1e-9,Math.abs(scaleX)||1)).toFixed(6);const m=new T.MeshBasicMaterial({color:ink.color,side:T.BackSide,transparent:true,opacity:ink.opacity??1,depthTest:true,depthWrite:!ink.pale});
  if(ink.pale){m.premultipliedAlpha=true;m.blending=T.CustomBlending;m.blendEquation=T.MaxEquation;}/* 잎 껍질이 여러 겹 겹쳐도 더 밝아지지 않는다 */
  m.onBeforeCompile=shader=>{shader.vertexShader=shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n#if defined( USE_SKINNING )\ntransformed += normalize( objectNormal ) * '+w+';\n#endif');};
@@ -506,6 +508,21 @@ function addInk(model,k,id){const skinned=[];model.traverse(o=>{if(o.isSkinnedMe
  for(const mesh of skinned)for(const ink of shells(id)){const key=Math.abs(mesh.scale.x).toFixed(9)+'|'+ink.color;let m=k.ink.get(key);if(!m){m=inkMaterial(mesh.scale.x,ink);k.ink.set(key,m);}
   const shell=new T.SkinnedMesh(mesh.geometry,m);shell.name='r1410-ink-shell';shell.userData.r1410Ink=true;shell.userData.r1410Slot=ink.slot;shell.bind(mesh.skeleton,mesh.bindMatrix);shell.bindMode=mesh.bindMode;
   shell.frustumCulled=false;shell.position.copy(mesh.position);shell.quaternion.copy(mesh.quaternion);shell.scale.copy(mesh.scale);shell.layers.set(HOST_LAYER);mesh.parent.add(shell);}}
+/*r2822:begin*/
+// R2822: 이미 지은 모델의 굴곡 그늘. 점마다 한 바이트씩 한 파일에 모아 두고(r96/tools/r2793/shade-all.py) 모델을 부를 때 점 빛깔로 입힌다.
+//  게임에서 몹은 100화소 남짓이라 결보다 덩어리의 그늘이 형태를 말해 준다. 점 수가 다르거나 파일을 못 받으면 모델은 그대로 나온다.
+let shadeFile=null;
+const shadeBook=()=>shadeFile||(shadeFile=(async()=>{try{const r=await fetch('assets/r2822/mob-shade.bin',{credentials:'same-origin'});if(!r.ok)return null;const b=await r.arrayBuffer(),n=new DataView(b).getUint32(0,true);
+ return{index:JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,n))),bytes:new Uint8Array(b,4+n)};}catch(_){return null;}})());
+// 첫 부름부터 2.5초까지만 기다린다. 그 안에 못 받으면 그늘 없이 내보내고, 늦게라도 받으면 그 뒤에 부르는 모델부터 입힌다.
+let shadeLimit=null;
+const shadeSoon=()=>Promise.race([shadeBook(),shadeLimit||(shadeLimit=new Promise(r=>setTimeout(r,2500,null)))]);
+async function shadeModel(scene,glb){let off=false;try{off=localStorage.getItem('storyworld.r2822.shade')==='off';}catch(_){}
+ const book=off?null:await shadeSoon(),row=book&&Object.hasOwn(book.index,glb)&&book.index[glb];if(!row)return;const [at,count,gain]=row;
+ scene.traverse(o=>{if(!o.isMesh||o.geometry.attributes.color||o.geometry.attributes.position.count!==count||Array.isArray(o.material))return;
+  const c=new Uint8Array(count*3);for(let i=0;i<count;i++)c[i*3]=c[i*3+1]=c[i*3+2]=book.bytes[at+i];o.geometry.setAttribute('color',new T.BufferAttribute(c,3,true));
+  const m=o.material.clone();m.vertexColors=true;m.name='paint-ao';m.userData={...m.userData,r2822Gain:gain};o.material=m;});}
+/*r2822:end*/
 function load(id){
  const k=kinds[id]||(kinds[id]={state:'idle'});if(k.state!=='idle'||!T)return;k.state='loading';stats.loads++;const t0=performance.now();
  Promise.all([modules(),fetch(KINDS[id].glb,{credentials:'same-origin'}).then(r=>{if(!r.ok)throw Error('GLB HTTP '+r.status);return r.arrayBuffer();})])
@@ -516,6 +533,7 @@ function load(id){
   let card=null;if(isCard(id)){gltf.scene.traverse(o=>{if(o.userData?.card)card=o.userData.card;});if(!card)throw Error(id+' GLB 에 card 값 없음');card={...card,clips:{}};
    for(const v of CARD_VIEWS)card.clips[v]=Object.fromEntries(Object.keys(clips).map(q=>[q,gltf.animations.find(a=>a.name.toLowerCase()===q+v.toLowerCase())]));for(const v of CARD_VIEWS)for(const [p,c] of Object.entries(card.clips[v]))if(!c)throw Error(id+' GLB 에 클립 없음: '+p+v);Object.assign(clips,card.clips.S);}
   for(const [p,c] of Object.entries(clips))if(!c)throw Error(id+' GLB 에 클립 없음: '+p);
+  await shadeModel(gltf.scene,KINDS[id].glb);
   // R1450g(12-09, R1369 이펙트 투명도): assets/r1450/ ASTRA4 GLB 의 fx-* 재질(공격 이펙트 도형)은 불투명 단색이 아니라 가산·투명 .3, 먹선 없음.
   const fxA=/^assets\/r1450\//.test(KINDS[id].glb),isFx=src=>fxA&&/^fx-/i.test(src?.name||'');
   const cache=new Map();gltf.scene.traverse(o=>{if(!o.isMesh)return;const one=src=>{if(!cache.has(src)){const m=tone(src,id);if(isFx(src)){m.opacity=FX_ALPHA;m.blending=T.AdditiveBlending;m.depthWrite=false;m.alphaTest=0;m.userData.r1450Fx=true;}cache.set(src,m);}return cache.get(src);};o.material=Array.isArray(o.material)?o.material.map(one):one(o.material);if((Array.isArray(o.material)?o.material:[o.material]).some(m=>m.userData?.r1450Fx))o.userData.r1450Fx=true;});

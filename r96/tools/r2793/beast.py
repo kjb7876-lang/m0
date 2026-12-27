@@ -234,7 +234,7 @@ def make(name,out):
     T0=time.time();f,fo=SP[name];a,R,G,K=f(fo);K={**KP,**K};P,N,F=np.vstack(a.P),nz(np.vstack(a.N)),np.vstack(a.F);im,uv=a.pack();g=P[:,1].min();P=P-V(0,g,0);wx=K.get('wx',1.);P=P*V(wx,1,1);N=nz(N/V(wx,1,1))   # wx 어깨·다리 벌림
     for b in R.J:
         if b!='root':R.J[b]=(R.J[b]-V(0,g,0))*V(wx,1,1);R.T[b]=(R.T[b]-V(0,g,0))*V(wx,1,1)
-    K['H']=float(P[:,1].max());K['lh']=float(np.mean([R.J['th'+n][1] for n,_,_ in G]));K['lid']=K.get('LID',0.);K['sink']=0.;zz=[q for _,q,_ in G];lo,hi=min(zz),max(zz);G=[(n,float((q-lo)/(hi-lo)),s) for n,q,s in G]
+    K['H']=float(P[:,1].max());K['lh']=float(np.mean([R.J['th'+n][1] for n,_,_ in G]));K['lid']=K.get('LID',0.);K['sink']=0.;zz=[q for _,q,_ in G];lo,hi=min(zz),max(zz);G=[(n,float((q-lo)/((hi-lo) or 1.)),s) for n,q,s in G]
     class M:parts=[{'P':P[:,None],'UV':uv,'W':[[w] for w in a.W],'tag':'body'}]
     e,CL=clips(R,M.parts,K,G,K);X=K.get('X',{})
     def ex(fn,x):

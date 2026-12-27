@@ -6518,6 +6518,26 @@
       "sha256": "90e65eb00c08071652ab156bbe6a428b07900a9655cb23c7a67872501c0423fd"
     },
     {
+      "path": "assets/mob3d/r2821-black-loop-sparrer.glb",
+      "bytes": 391436,
+      "sha256": "7bbb8439645ee1928ea598e5bccddc353e31ab661de9c7162f2a5447d0f71929"
+    },
+    {
+      "path": "assets/mob3d/r2821-next-seat-shot.glb",
+      "bytes": 523072,
+      "sha256": "c24bc48a556c74819d8796b9df4f004561c7dcd750a6331d28737b4161c2d13b"
+    },
+    {
+      "path": "assets/mob3d/r2821-vacancy-mark-remnant.glb",
+      "bytes": 422684,
+      "sha256": "8e11aff1164278c8f81bf6963e2b094ebf21a621c2c68ca70f371d50d3c16b93"
+    },
+    {
+      "path": "assets/mob3d/r2821-wall-clockhand-wreck.glb",
+      "bytes": 322092,
+      "sha256": "959723b58d0096cbff0c6becd97cd871cb5c02efadb34f702c909cd6ff666c15"
+    },
+    {
       "path": "assets/murder/hotel_clerk.png",
       "bytes": 379123,
       "sha256": "e2d0f504bef1ddddbd61e9dcaf1c5b9705fd41eb2dd393e0ed23e61d096532fb"
@@ -47726,6 +47746,11 @@
       "path": "assets/r281/index.json",
       "bytes": 3630,
       "sha256": "a3869c441d580d58eb5f1a0d8d5ff2ea4232ae16afc2eb39201f9071954547a5"
+    },
+    {
+      "path": "assets/r2822/mob-shade.bin",
+      "bytes": 1038983,
+      "sha256": "2f72f8d98724ea472dbd77955ccab871b933ef95b74ff8cde891e5e11cfe0365"
     },
     {
       "path": "assets/r283/hwando/index.json",
@@ -101904,8 +101929,8 @@
     },
     {
       "path": "mob-3d-hf-r1410.js",
-      "bytes": 124794,
-      "sha256": "b280dadb733ff625175c2ff2be273c590699f5bf311944fb11cfcb7e49f02cbe"
+      "bytes": 126988,
+      "sha256": "494cc577187cd5949ea30001426e0d70fa9d41250b0528b721d1599cf2494194"
     },
     {
       "path": "mob-3d-hq-r1339.js",
@@ -104058,8 +104083,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 20811,
-  "totalBytes": 2950312852,
+  "fileCount": 20816,
+  "totalBytes": 2953013313,
   "webHTMLSha256": "1eb6db7c57ac7d0f0c53964076516948c7fdb633793e2c3956e1f648f28f4da3",
   "largest": [
     {
