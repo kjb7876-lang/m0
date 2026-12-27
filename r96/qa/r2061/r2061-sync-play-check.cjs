@@ -27,7 +27,7 @@ const near=(a,b,e)=>typeof a==='number'&&Math.abs(a-b)<=e,FR=1/60;
  // 이어 베기: 협주탄은 세 번째·다섯 번째 피해 .08초 뒤 = 왼손을 뻗는 때
  const N=6;r=await play({n:N,sec:3.4});{const h=hits(r),lead=h.map((t,i)=>+(t-r.press[i]).toFixed(3)),L=shots(r,'lance'),O=shots(r,'small-orb');
   ok('EGO: 여섯 획 모두 누른 지 .25초 안팎에 닿는다',h.length===N&&r.press.length===N&&lead.every(v=>v>.18&&v<.27),{lead,press:r.press});
-  ok('EGO: 셋째 획에 창 셋, 다섯째 획에 구슬 셋이 피해 .08초 뒤에 나간다(여섯째에 창 셋 더)',L.length===6&&O.length===3&&[2,5].every((k,j)=>L.slice(j*3,j*3+3).every(s=>near(s[1]-h[k],.08,.036)))&&O.every(s=>near(s[1]-h[4],.08,.036)),{h,L,O});}
+  /* R3206: 사용자 2026-12-26 '기본공격은 근접으로 … ego히든영웅도' — 획만 여섯 번 닿고 탄은 없다 */ok('EGO: 여섯 획을 휘두르는 동안 창도 구슬도 나가지 않는다',h.length===N&&L.length===0&&O.length===0,{h,L,O});}
  // 초당 피해: 첫 타만 늦고 간격은 그대로
  {const a=await play({n:99,sec:6,sync:false}),b=await play({n:99,sec:6}),A=hits(a),B=hits(b),iv=x=>(x[x.length-1]-x[0])/(x.length-1);ok('EGO: 6초 동안 맞은 횟수와 평균 간격이 맞춤을 껐을 때와 같다',A.length>=10&&Math.abs(A.length-B.length)<=1&&near(iv(A),iv(B),.012),{off:[A.length,iv(A)],on:[B.length,iv(B)]});}
  // 닿기 전에 형상이 바뀌면 남의 몸으로 때리지 않는다
