@@ -5993,26 +5993,6 @@
       "sha256": "6bf861507625c53eb3630738f349ec7f7d55a7a7f9e3ddf47b74a31dda308c15"
     },
     {
-      "path": "assets/mob3d/r2796-bomb-memory-cyber-hound.glb",
-      "bytes": 307744,
-      "sha256": "286b801f70444a661443f064b0210a6423185fbd82c2100de0c13f26a3c05cd2"
-    },
-    {
-      "path": "assets/mob3d/r2796-city-eating-endings.glb",
-      "bytes": 404376,
-      "sha256": "23753bc493af637022cf61c6f243359832175456c7d12e3dd53495e45c537f1d"
-    },
-    {
-      "path": "assets/mob3d/r2796-sealed-names.glb",
-      "bytes": 401088,
-      "sha256": "0b9d10bbf751543ff128345cdf4542fc3828b85f2f0c1509419024f379fbdee4"
-    },
-    {
-      "path": "assets/mob3d/r2796-stand-gaze.glb",
-      "bytes": 412112,
-      "sha256": "188189368ce9e7930f5a7fbb8b7a7c69d0648639e4e825450a2e79d1d54a53c3"
-    },
-    {
       "path": "assets/mob3d/r2797-time-gatekeeper-27.glb",
       "bytes": 166304,
       "sha256": "eadf79e0ee0a8c20820e462208903b50eaa77464f53f2f82f412b26c3e1c2678"
@@ -6346,6 +6326,26 @@
       "path": "assets/mob3d/r2819-rain-crosswalk-echo.glb",
       "bytes": 352668,
       "sha256": "6e324cc4b312792776b9dfce1edb58545b8f4a9ec238e1b1e1081ec54bdaf4f1"
+    },
+    {
+      "path": "assets/mob3d/r2820-bomb-memory-cyber-hound.glb",
+      "bytes": 360420,
+      "sha256": "f30530b7c1c43dac7d9439f2b1a941cb90b4f1d88ec4224d1fce018d58f8f12f"
+    },
+    {
+      "path": "assets/mob3d/r2820-city-eating-endings.glb",
+      "bytes": 459080,
+      "sha256": "7ee152fa976da469f2d3b9d31818da78669cc824397a7e0ee8ea8955bd67e8dc"
+    },
+    {
+      "path": "assets/mob3d/r2820-sealed-names.glb",
+      "bytes": 598764,
+      "sha256": "135f43128e36377ac386e94dfc020cd84ddf795de062c48c36da97eb94932f51"
+    },
+    {
+      "path": "assets/mob3d/r2820-stand-gaze.glb",
+      "bytes": 499424,
+      "sha256": "90e65eb00c08071652ab156bbe6a428b07900a9655cb23c7a67872501c0423fd"
     },
     {
       "path": "assets/murder/hotel_clerk.png",
@@ -101734,8 +101734,8 @@
     },
     {
       "path": "mob-3d-hf-r1410.js",
-      "bytes": 124794,
-      "sha256": "1571aa26fe11acf5038274a6a84742e983ffa9f882d40f55af58c9be62669ec3"
+      "bytes": 124784,
+      "sha256": "569ee78934110441960c062dc40215d284eb3ef99456d7959c65f7b13c0c6a5b"
     },
     {
       "path": "mob-3d-hq-r1339.js",
@@ -103889,7 +103889,7 @@
     }
   ],
   "fileCount": 20777,
-  "totalBytes": 2936889013,
+  "totalBytes": 2937281371,
   "webHTMLSha256": "1eb6db7c57ac7d0f0c53964076516948c7fdb633793e2c3956e1f648f28f4da3",
   "largest": [
     {
