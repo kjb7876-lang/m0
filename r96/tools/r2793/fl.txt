@@ -24,7 +24,7 @@ g47 side=.7 twist=8 seed=22 bend=.8
 112-hando02-collapse-line-sentry kind=P fall=sink side=0 twist=6 seed=5 bend=.45
 111-hando02-memory-excision-linker side=.7 twist=14 seed=6 hy=.5 bend=.8
 113-hando02-nameless-sword-trace side=.3 twist=10 seed=7 bend=.8 dz=.7 CR=.5 CON=1.15 pit=.55 reach=1.25 ex=arch tri=11000 GAIN=1.3
-03-shadow-without-white twist=8 seed=8 hy=.5 crumb=.02 ex=limb pit=.6 CR=.2 CON=1.0 side=0 GAIN=1.55
+03-shadow-without-white twist=8 seed=8 hy=.5 crumb=.02 ex=limb pit=1.0 CR=.2 CON=1.0 side=0 GAIN=1.5
 115-murder01-rain-crosswalk-echo-1 side=.4 twist=10 seed=9 hy=.5 dz=.72 CR=.5 CON=1.15 crumb=.008 pit=.55 reach=1.25 ex=twigs tri=11000
 11-saebit-hotel-fire-echo side=.35 twist=14 seed=10 hy=.45 CR=.7 CON=1.2 GAIN=1. fall=sink sag=.74 droop=.2
 118-murder04-unsubmitted-sentence side=.35 twist=16 seed=11 hy=.5 CR=.4 CON=1.1 GAIN=.9 fall=sink sag=.66 droop=.1 dz=.44 pit=.55 reach=1.25
