@@ -1,0 +1,37 @@
+FAIL 파일이 있고 셈과 붙이는 문을 내보낸다
+FAIL ① 규칙 숫자는 본편 파일 하나에서 온다(7.77%·7초·잔상 셋 20%씩·고유 스킬 40%)
+FAIL ① 확률 경계: .0776 이면 나오고 .0777 이면 안 나온다 "Cannot read properties of undefined (reading 'sim')"
+FAIL ① 한 번의 공격(같은 번호)은 여러 발이 맞아도 한 번만 뽑는다 "Cannot read properties of undefined (reading 'sim')"
+FAIL ① 공격 번호가 없으면(영물·이어지는 피해) 뽑지 않는다 "Cannot read properties of undefined (reading 'sim')"
+FAIL ① 해금 전이면 뽑지 않는다 "Cannot read properties of undefined (reading 'sim')"
+FAIL ① 모델이 아직이면 뽑지 않고 받기를 부탁한다(보이지 않는 피해 없음) "Cannot read properties of undefined (reading 'sim')"
+FAIL ① 해금 레벨 경계는 본편 판정을 그대로: 생존 29 안 됨·30 됨, 기억사수 76 안 됨·77 됨, 이야기 76 안 됨·77 됨 [false,true,false,true,false,true]
+FAIL ① 한 번에 하나, 부른 뒤 7초가 지나야 다시(머무는 동안도 새로 안 나옴) "Cannot read properties of undefined (reading 'sim')"
+FAIL ② 잿불 불사조: 곁에 나타나 보스 곁으로 가서 잔상 셋 뒤 고유 스킬, 피해 합 = 기본 한 대 × 힘 × 직격 "Cannot read properties of undefined (reading 'sim')"
+FAIL ② 발도 참매: 곁에 나타나 보스 곁으로 가서 잔상 셋 뒤 고유 스킬, 피해 합 = 기본 한 대 × 힘 × 직격 "Cannot read properties of undefined (reading 'sim')"
+FAIL ② 기억 추적 드론: 곁에 나타나 보스 곁으로 가서 잔상 셋 뒤 고유 스킬, 피해 합 = 기본 한 대 × 힘 × 직격 "Cannot read properties of undefined (reading 'sim')"
+FAIL ② 뇌독 도약: 곁에 나타나 보스 곁으로 가서 잔상 셋 뒤 고유 스킬, 피해 합 = 기본 한 대 × 힘 × 직격 "Cannot read properties of undefined (reading 'sim')"
+FAIL ② 어린양의 축복: 곁에 나타나 보스 곁으로 가서 잔상 셋 뒤 고유 스킬, 피해 합 = 기본 한 대 × 힘 × 직격 "Cannot read properties of undefined (reading 'sim')"
+FAIL ② 자수정 맘모스: 곁에 나타나 보스 곁으로 가서 잔상 셋 뒤 고유 스킬, 피해 합 = 기본 한 대 × 힘 × 직격 "Cannot read properties of undefined (reading 'sim')"
+FAIL ② 시곗바늘 토끼: 곁에 나타나 보스 곁으로 가서 잔상 셋 뒤 고유 스킬, 피해 합 = 기본 한 대 × 힘 × 직격 "Cannot read properties of undefined (reading 'sim')"
+FAIL ② 적흑 맹호: 곁에 나타나 보스 곁으로 가서 잔상 셋 뒤 고유 스킬, 피해 합 = 기본 한 대 × 힘 × 직격 "Cannot read properties of undefined (reading 'sim')"
+FAIL ② 잔영 카멜레온: 곁에 나타나 보스 곁으로 가서 잔상 셋 뒤 고유 스킬, 피해 합 = 기본 한 대 × 힘 × 직격 "Cannot read properties of undefined (reading 'sim')"
+FAIL ② 적뢰 천둥새: 곁에 나타나 보스 곁으로 가서 잔상 셋 뒤 고유 스킬, 피해 합 = 기본 한 대 × 힘 × 직격 "Cannot read properties of undefined (reading 'sim')"
+FAIL ② 시간표가 본편과 같다: 첫 잔상 .85초 뒤, 고유 스킬 5.3초 뒤, 8초 안에 사라짐 "Cannot read properties of undefined (reading 'sim')"
+FAIL ② 프레임이 느려도(초당 15장·120장) 피해 합과 횟수가 같다 "Cannot read properties of undefined (reading 'sim')"
+FAIL ② 토끼는 보스를 잠시 늦추고(마무리 2초), 양은 영웅을 최대 체력의 2.5% 안에서 회복한다 "Cannot read properties of undefined (reading 'sim')"
+FAIL ② 소리: 잔상마다 한 번·고유 스킬 한 번, 맞을 때마다 한 번 "Cannot read properties of undefined (reading 'sim')"
+FAIL ② 보스가 걸어가도 따라붙고, 갑자기 뛰면 다시 순간이동한다 "Cannot read properties of undefined (reading 'sim')"
+FAIL ③ 벽 안에 서지 않는다: 벽까지의 거리보다 멀리 나가지 않음 "Cannot read properties of undefined (reading 'sim')"
+FAIL ③ 모든 자리·값이 유한하고, 보스와 겹쳐 서거나 거리 0 이어도 버틴다 "Cannot read properties of undefined (reading 'sim')"
+FAIL ④ 보스가 죽으면 더 때리지 않고 영웅 곁으로 돌아가 사라진다 "Cannot read properties of undefined (reading 'sim')"
+FAIL ④ 죽은 보스를 때린 공격으로는 나오지 않는다 "Cannot read properties of undefined (reading 'sim')"
+FAIL ④ 영웅이 쓰러지면 사라지고, clear 는 모두 비운다 "Cannot read properties of undefined (reading 'sim')"
+FAIL ④ 시간이 흐르지 않으면(일시정지) 아무것도 나아가지 않는다 "Cannot read properties of undefined (reading 'sim')"
+FAIL ④ 끄면 나오지 않고, 끈 값이 남는다 "Cannot read properties of undefined (reading 'sim')"
+FAIL ④ 피해를 주는 중에 다시 불려도 스스로를 부르지 않는다 "Cannot read properties of undefined (reading 'sim')"
+FAIL ⑤ 적중 그림은 첫 .1초 .6 이하, 그 뒤 .34 이하(R1369), 끝은 0 "Cannot read properties of undefined (reading 'pure')"
+FAIL ⑥ 탑: 영웅의 직접 공격만 뽑고 영물 피해는 뽑지 않으며, 영물 피해도 초당 상한(dpsTake)을 거친다 "function hurtBoss(frac,stop,heavy){const B=R.B;if(B.dead)return;frac=bossTake(frac,diffNow());frac=dpsTake(R.dps||(R.dps=[]),R.t,frac);if(!(frac>0))return;B.hp="
+FAIL ⑥ 탑: 세우기·한 걸음·그리기·치우기에 모두 이어짐
+FAIL ⑥ 화면·공개 점검·목록·CI 에 모두 들어감 [false,false,false,false,false]
+{"total":36,"failed":36}

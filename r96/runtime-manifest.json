@@ -101459,8 +101459,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 6625013,
-      "sha256": "1eb6db7c57ac7d0f0c53964076516948c7fdb633793e2c3956e1f648f28f4da3"
+      "bytes": 6625060,
+      "sha256": "05faef721a23a3b15c6c72cf3430261c0e17abf98f9625c169e5e30f202da4b0"
     },
     {
       "path": "ink-chars-r1090.js",
@@ -103209,18 +103209,18 @@
     },
     {
       "path": "spirit-beast-3d-r2860.js",
-      "bytes": 13356,
-      "sha256": "dc507098bad8f425d6ee31afd389fc88aad9f63cd6f73e333a7043d49c2fe03a"
+      "bytes": 13728,
+      "sha256": "13b0a83900e90d390f21082a49c5fc0e9ce95994a2c3ac8e0f6234839cef78c3"
     },
     {
       "path": "spirit-beast-passive.js",
-      "bytes": 32437,
-      "sha256": "9769e30f529afd47488d73f24e50d97f9dbbbe5603a587ae60daaa43d1cdc10f"
+      "bytes": 32764,
+      "sha256": "b6fa6127d96692abc8e7413d33b791c25b077aaf01df16c544904bfb7d3b3551"
     },
     {
       "path": "spirit-beast-render.js",
-      "bytes": 20150,
-      "sha256": "2c5812f5d12abbe5352f1c02094de011c3af2c5f643cd8a124d04fd705325a2c"
+      "bytes": 20612,
+      "sha256": "1e27e6c7d8de1440ac9f894cc2de674c8891ff4e02e2343245d4eba17d4f0ba6"
     },
     {
       "path": "static-render-pause-r1249.js",
@@ -103563,14 +103563,19 @@
       "sha256": "d11a06a9bcfb4957ebe42b8f063519cc9a6acb5d99823141751c404d1139b4c5"
     },
     {
+      "path": "tower-beast-r3280.js",
+      "bytes": 17873,
+      "sha256": "c32a4c5c112338e60c1062ed83959d95747b9e4feac24728d6c23929b152ebdf"
+    },
+    {
       "path": "tower-boss3d-r2490.js",
       "bytes": 11137,
       "sha256": "04a717d0fb0c6bd2faec9f76ab74dc013843ca84f53500101fcd6bc2edfaf1a0"
     },
     {
       "path": "tower-full3d-r1487.js",
-      "bytes": 146603,
-      "sha256": "9f5145ba09800b445f4c1d996031e0fbc70f35f06e2b419e5b3fb4a769d96787"
+      "bytes": 149079,
+      "sha256": "5ab82bc83bb5b119e98c51acc519222e8736940a87303c65abbdffa81e76e907"
     },
     {
       "path": "tower-hero-model-r1509.js",
@@ -103888,9 +103893,9 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 20777,
-  "totalBytes": 2936196145,
-  "webHTMLSha256": "1eb6db7c57ac7d0f0c53964076516948c7fdb633793e2c3956e1f648f28f4da3",
+  "fileCount": 20778,
+  "totalBytes": 2936217702,
+  "webHTMLSha256": "05faef721a23a3b15c6c72cf3430261c0e17abf98f9625c169e5e30f202da4b0",
   "largest": [
     {
       "path": "index.html",

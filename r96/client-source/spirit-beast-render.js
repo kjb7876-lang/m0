@@ -390,5 +390,15 @@
     }
   }
 
-  window.SpiritBeastRender = Object.freeze({ draw, preload, needsPreload, ready });
+  // R3280: the same small card for the full-3D tower, which never calls draw().
+  function announce(id, name) {
+    const sheet = sheets.get(id);
+    if (!sheet?.ready) return false;
+    showCutin({ id, name }, sheet, !!(settings.reducedMotion || settings.lowFx || motionQuery?.matches));
+    return true;
+  }
+  const sizeOf = id => looks[id]?.size || 2;
+  const artOf = id => looks[id]?.art || 'assets/spirit-beasts/' + id + '.webp';
+
+  window.SpiritBeastRender = Object.freeze({ draw, preload, needsPreload, ready, announce, sizeOf, artOf });
 })();
