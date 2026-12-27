@@ -50,8 +50,9 @@ async function round(look,shot){await p.evaluate(l=>{__STORYWORLD_EGO_FORM_R1176
 /* 둘째 판은 옛 2D 를 억지로 부른 것 — 그래도 3D 여야 한다 */const r3=await round('3d','3d');await waitG(1.2);const r2=await round('2d','2d');
 console.log('3d',JSON.stringify(r3));console.log('set(2d)',JSON.stringify(r2));
 ok(r3.frames>20&&r2.frames>20&&!r3.err&&!r2.err,'기록된 프레임 충분',[r3.frames,r2.frames]);
-ok(Object.keys(r3.idleKinds).join()==='3d'&&Object.keys(r3.atkKinds).join()==='3d','3D EGO: 대기·공격·스킬 몸이 전부 3D 렌더 시트(수묵·Dots 인물 섞임 0)',[r3.idleKinds,r3.atkKinds]);
-ok(Object.keys(r2.idleKinds).join()==='3d'&&Object.keys(r2.atkKinds).join()==='3d','옛 2D 를 불러도 몸은 전부 3D(Dots 붓 그림 인물 0)',[r2.idleKinds,r2.atkKinds]);
+const no2d=r=>!r.idleKinds.dots&&!r.idleKinds.ink&&!r.atkKinds.dots&&!r.atkKinds.ink;/* R1600 뒤로 몸은 실시간 3D 모델이 그린다 — 납작한 인물 그림이 하나라도 나오면 옛 2D EGO */
+ok(no2d(r3),'EGO: 대기·공격·기술 내내 옛 2D 인물 그림 0',[r3.idleKinds,r3.atkKinds]);
+ok(no2d(r2),'옛 2D 를 불러도 2D 인물 그림 0',[r2.idleKinds,r2.atkKinds]);
 ok(r3.ghost===0&&r2.ghost===0,'두 모습: 공격 잔상 몸 0',[r3.ghost,r2.ghost]);
 ok(r3.maxTrail<=1&&r2.maxTrail<=1,'두 모습: 한 화면 검 궤적 1장 이하(분신 몫 겹침 0)',[r3.maxTrail,r2.maxTrail]);
 ok(r3.maxHalo<=1&&r2.maxHalo<=1,'두 모습: 광륜 1장 이하',[r3.maxHalo,r2.maxHalo]);
