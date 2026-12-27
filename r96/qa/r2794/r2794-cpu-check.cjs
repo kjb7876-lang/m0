@@ -4,4 +4,5 @@ require('../mob3d/hull.cjs')('R2794',__filename,[
  {kind:'relief150b',name:'시간핵의 명령 파동 3',zone:'kair03',glb:'assets/mob3d/r2794-kair03-timecore-order-wave-3.glb',art:'assets/r1395/106-kair03-timecore-order-wave-3/',twin:'relief150'},
  {kind:'relief155',name:'기억절제 연결자',zone:'hando02',glb:'assets/mob3d/r2794-hando02-memory-excision-linker.glb',art:'assets/r1395/111-hando02-memory-excision-linker/'},
  {kind:'relief161',name:'지워진 CCTV 기록의 잔향',zone:'murder02',glb:'assets/mob3d/r2794-murder02-erased-cctv-echo-1.glb',art:'assets/r1395/116-murder02-erased-cctv-echo-1/'},
+ {kind:'relief153',name:'악몽 정찰체',zone:'hando01',glb:'assets/mob3d/r2794-hando01-nightmare-scout.glb',art:'assets/r1395/110-hando01-nightmare-scout/'},
 ]);

@@ -5988,6 +5988,11 @@
       "sha256": "1c95de65a508782214637a3c61f8a18f8d688ccc91a990d2729db00cc8f1abe6"
     },
     {
+      "path": "assets/mob3d/r2794-hando01-nightmare-scout.glb",
+      "bytes": 335768,
+      "sha256": "b9e2e05bde709744f4a1031a5b5cb1a6ffd977f9d3fc4fd5ec263f45e701dbe4"
+    },
+    {
       "path": "assets/mob3d/r2794-hando02-collapse-line-sentry.glb",
       "bytes": 414544,
       "sha256": "9962e9caf24021e287ecf14ac00a62c8e34a13e7a6e711735a59a561ee993d02"
@@ -6153,6 +6158,11 @@
       "sha256": "72253f76e53a01b2d2f7385ff39e21769bfb28059a60fdccd7abd751c5b19af5"
     },
     {
+      "path": "assets/mob3d/r2801-murder04-unsubmitted-sentence.glb",
+      "bytes": 261632,
+      "sha256": "c5a066fe1faac52f8b1217afc3947d9bc7f491facef2a9a2ea14d597e6806537"
+    },
+    {
       "path": "assets/mob3d/r2801-paper-figure.glb",
       "bytes": 356788,
       "sha256": "6196d3bbd48e5a0580cba911c5499387893d9d37f8564baf83ea0640efc9427e"
@@ -6228,6 +6238,11 @@
       "sha256": "ea8d1aa944868b57b31962b1bf545d6e150b151006d2c5b20d33508f434f73ee"
     },
     {
+      "path": "assets/mob3d/r2805-stitched-herald.glb",
+      "bytes": 354052,
+      "sha256": "0795cee29d4c51ccddc2e6b27f846e029d61fcb828074813dde9a6b80e1cef3e"
+    },
+    {
       "path": "assets/mob3d/r2807-kair05-time-gatekeeper-07.glb",
       "bytes": 625920,
       "sha256": "859f4c65100137f6eecc9a470d1203b00ad50ae8e36088137b8eaf36050cc8b1"
@@ -6279,18 +6294,13 @@
     },
     {
       "path": "assets/mob3d/r2815-applause-stand-afterimage.glb",
-      "bytes": 264360,
-      "sha256": "14419ccb4e1f55e75ccc62fc3d5c513a632b6378f8452a6f5db55dd193c3bf5d"
+      "bytes": 265804,
+      "sha256": "d48a6dadd1c99712afd52a9ee45a51d6dd2388528d43434857d0983650e0e910"
     },
     {
       "path": "assets/mob3d/r2815-ending-splice.glb",
       "bytes": 249372,
       "sha256": "f9fcf0baa44396aa1e57a932b3daba7de6aa9491ec171deb1bf5199d1c446b6d"
-    },
-    {
-      "path": "assets/mob3d/r2815-hando01-nightmare-scout.glb",
-      "bytes": 467104,
-      "sha256": "871ace43d013b3752680e6f4d3758ce29367814d2df70609f0b8d6da0e9ff8fc"
     },
     {
       "path": "assets/mob3d/r2815-kair02-time-gatekeeper-48.glb",
@@ -6313,11 +6323,6 @@
       "sha256": "fcb65c70b05560b31e2343add3d5343bcb5ea34674901791e4baffff49ef16d8"
     },
     {
-      "path": "assets/mob3d/r2815-murder04-unsubmitted-sentence.glb",
-      "bytes": 231308,
-      "sha256": "906fa39d42a272feebb93991c7ccdf68ecc8c893c15c2ac97ae9e0fc3add65eb"
-    },
-    {
       "path": "assets/mob3d/r2815-red-correction-mark.glb",
       "bytes": 407604,
       "sha256": "2b0c5c5b4161b1ab17bd6d2742e6e6580c12f26f6217e2e87bf2ca3c46109e82"
@@ -6336,11 +6341,6 @@
       "path": "assets/mob3d/r2815-shadow-without-white.glb",
       "bytes": 244224,
       "sha256": "f5301b45d1caa74e3b9a7e256a386b5bf06f97452b7f58301c8add814bb0e3c4"
-    },
-    {
-      "path": "assets/mob3d/r2815-stitched-herald.glb",
-      "bytes": 307644,
-      "sha256": "164895a4ba27085f5963331f0a4c8be1810d1f8bf3579d1f6a2852dc6c55989d"
     },
     {
       "path": "assets/mob3d/r2815-torn-photo-wraith.glb",
@@ -101444,8 +101444,8 @@
     },
     {
       "path": "mob-3d-hf-r1410.js",
-      "bytes": 124758,
-      "sha256": "c10b349c3f712e7f89e3f52da8bf27983c15d9c9273a7498b749766032bdf24d"
+      "bytes": 124812,
+      "sha256": "200e4fc8588ae2126b3cbc634603ecd1880dce4f62a2306a32098c151d94d8b1"
     },
     {
       "path": "mob-3d-hq-r1339.js",
@@ -103599,7 +103599,7 @@
     }
   ],
   "fileCount": 20719,
-  "totalBytes": 2931059757,
+  "totalBytes": 2931006651,
   "webHTMLSha256": "21db275d64f015ed69a3bf325d1ed21747b5317f5e2bb033d4cc567eab58ac3b",
   "largest": [
     {

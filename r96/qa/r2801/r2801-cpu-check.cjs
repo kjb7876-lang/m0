@@ -14,6 +14,7 @@ const L=[
  {kind:'relief171',name:'기계화 복종 봉인구',zone:'cult01',glb:'assets/mob3d/r2801-mechanized-obedience-seal-orb.glb',art:'assets/r1452/16-mechanized-obedience-seal-orb/',turn:50},
  {kind:'gate20',name:'시간수문장 20',zone:'kair07',glb:'assets/mob3d/r2801-kair07-time-gatekeeper-20.glb',art:'assets/r1395/146-kair07-time-gatekeeper-20/',others:['상위수문장 49','대수문장 01']},
  {kind:'relief246',name:'종이 형상',zone:'u201',glb:'assets/mob3d/r2801-paper-figure.glb',art:'assets/r1452/22-paper-figure/',samong:'sz115-S06-1'},
+ {kind:'relief164',name:'제출되지 못한 문장',zone:'murder04',glb:'assets/mob3d/r2801-murder04-unsubmitted-sentence.glb',art:'assets/r1395/118-murder04-unsubmitted-sentence/',turn:50},
 ];
 require('../mob3d/hull.cjs')('R2801',__filename,L);
 if(!process.argv[2])require('./fold.cjs')(L.map(m=>m.glb)).then(b=>{if(b)process.exitCode=1;console.log(b?'옆자락 FAIL '+b:'옆자락 PASS '+L.length);});
