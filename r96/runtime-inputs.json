@@ -19815,12 +19815,8 @@
     "assets/mob3d/r2791-ep1b07-wolf-in-flames.glb",
     "assets/mob3d/r2791-last304-meadow-slime.glb",
     "assets/mob3d/r2791-last304-rose-dew-slime.glb",
-    "assets/mob3d/r2793-kair02-time-gatekeeper-47.glb",
     "assets/mob3d/r2793-kair02-time-gatekeeper-48.glb",
-    "assets/mob3d/r2793-kair07-time-gatekeeper-21.glb",
-    "assets/mob3d/r2793-kair07-time-gatekeeper-24.glb",
     "assets/mob3d/r2793-kair08-time-gatekeeper-26.glb",
-    "assets/mob3d/r2793-kair10-time-gatekeeper-40.glb",
     "assets/mob3d/r2794-hando02-collapse-line-sentry.glb",
     "assets/mob3d/r2794-hando02-memory-excision-linker.glb",
     "assets/mob3d/r2794-kair03-timecore-order-wave-3.glb",
@@ -19843,15 +19839,9 @@
     "assets/mob3d/r2801-applause-stand-afterimage.glb",
     "assets/mob3d/r2801-hando02-nameless-sword-trace.glb",
     "assets/mob3d/r2801-kair02-time-gatekeeper-45.glb",
-    "assets/mob3d/r2801-kair07-time-gatekeeper-19.glb",
-    "assets/mob3d/r2801-kair07-time-gatekeeper-20.glb",
-    "assets/mob3d/r2801-kair07-time-gatekeeper-23.glb",
-    "assets/mob3d/r2801-kair08-time-gatekeeper-28.glb",
-    "assets/mob3d/r2801-kair08-time-gatekeeper-29.glb",
     "assets/mob3d/r2801-kair08-time-gatekeeper-30.glb",
     "assets/mob3d/r2801-kair09-time-gatekeeper-31.glb",
     "assets/mob3d/r2801-kair09-time-gatekeeper-32.glb",
-    "assets/mob3d/r2801-kair09-time-gatekeeper-33.glb",
     "assets/mob3d/r2801-kair09-time-gatekeeper-35.glb",
     "assets/mob3d/r2801-mechanized-obedience-seal-orb.glb",
     "assets/mob3d/r2801-murder01-rain-crosswalk-echo-1.glb",
@@ -19929,7 +19919,17 @@
     "assets/mob3d/r2815-saebit-hotel-fire-echo.glb",
     "assets/mob3d/r2815-shadow-without-white.glb",
     "assets/mob3d/r2815-stitched-herald.glb",
-    "assets/mob3d/r2815-torn-photo-wraith.glb"
+    "assets/mob3d/r2815-torn-photo-wraith.glb",
+    "assets/mob3d/r2816-kair07-time-gatekeeper-20.glb",
+    "assets/mob3d/r2816-kair07-time-gatekeeper-21.glb",
+    "assets/mob3d/r2816-kair07-time-gatekeeper-24.glb",
+    "assets/mob3d/r2816-kair08-time-gatekeeper-28.glb",
+    "assets/mob3d/r2816-kair08-time-gatekeeper-29.glb",
+    "assets/mob3d/r2816-kair09-time-gatekeeper-33.glb",
+    "assets/mob3d/r2816-kair10-time-gatekeeper-40.glb",
+    "assets/mob3d/r2816-kair02-time-gatekeeper-47.glb",
+    "assets/mob3d/r2816-kair07-time-gatekeeper-19.glb",
+    "assets/mob3d/r2816-kair07-time-gatekeeper-23.glb"
   ],
   "mediaPaths": [
     "assets/final42-r88/effects/081/atlas.png",
@@ -21004,5 +21004,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "3d918d013bc30b065e38f9be1fd5585bf1cc329d5f64ea65323173f5059db0f4"
+  "runtimeManifestSHA256": "185ed131d098c0fe3908538ba991a0a09cfd1ccda87564513955956fd169ce32"
 }

@@ -331,19 +331,19 @@ const NEW3D={
  insomniaFog:{glb:'assets/mob3d/r2058-last303-insomnia-fog-remnant.glb',name:'불면귀의 안개 잔영',size:/10-insomnia-fog-remnant/,eye:12,turn:40,px:210,rim:true,mirror:true},// R2058 last303
  hellgateSentry:{glb:'assets/mob3d/r1975-dist06-hellgate-sentry-demon.glb',name:'지옥문 파수악마',size:/205-hellgate-sentry-demon/,eye:12,turn:45},// R1975 dist06
  marketSuspect:{glb:'assets/mob3d/r1979-ep1a10-blackmarket-dealer.glb',name:'암시장의 수상한 자',size:/mobs\/blackmarket-/,eye:12,turn:40},// R1979 ep1a10
- gate20:{glb:'assets/mob3d/r2801-kair07-time-gatekeeper-20.glb',name:'시간수문장 20',size:/146-kair07-time-gatekeeper-20/,eye:12},// R2801(다시 지음)
- gate21:{glb:'assets/mob3d/r2793-kair07-time-gatekeeper-21.glb',name:'시간수문장 21',size:/147-kair07-time-gatekeeper-21/,eye:12},// R2793 kair07
- gate24:{glb:'assets/mob3d/r2793-kair07-time-gatekeeper-24.glb',name:'시간수문장 24',size:/150-kair07-time-gatekeeper-24/,eye:12},// R2793 kair07
+ gate20:{glb:'assets/mob3d/r2816-kair07-time-gatekeeper-20.glb',name:'시간수문장 20',size:/146-kair07-time-gatekeeper-20/,eye:12,turn:40},// R2816(다시 지음)
+ gate21:{glb:'assets/mob3d/r2816-kair07-time-gatekeeper-21.glb',name:'시간수문장 21',size:/147-kair07-time-gatekeeper-21/,eye:12,turn:40},// R2816(다시 지음)
+ gate24:{glb:'assets/mob3d/r2816-kair07-time-gatekeeper-24.glb',name:'시간수문장 24',size:/150-kair07-time-gatekeeper-24/,eye:12,turn:40},// R2816(다시 지음)
  gate26:{glb:'assets/mob3d/r2793-kair08-time-gatekeeper-26.glb',name:'시간수문장 26',size:/153-kair08-time-gatekeeper-26/,eye:12},// R2793 kair08
- gate28:{glb:'assets/mob3d/r2801-kair08-time-gatekeeper-28.glb',name:'시간수문장 28',size:/155-kair08-time-gatekeeper-28/,eye:12,turn:50},// R2801(다시 지음)
- gate29:{glb:'assets/mob3d/r2801-kair08-time-gatekeeper-29.glb',name:'시간수문장 29',size:/156-kair08-time-gatekeeper-29/,eye:12,turn:50},// R2801(다시 지음)
+ gate28:{glb:'assets/mob3d/r2816-kair08-time-gatekeeper-28.glb',name:'시간수문장 28',size:/155-kair08-time-gatekeeper-28/,eye:12,turn:40},// R2816(다시 지음)
+ gate29:{glb:'assets/mob3d/r2816-kair08-time-gatekeeper-29.glb',name:'시간수문장 29',size:/156-kair08-time-gatekeeper-29/,eye:12,turn:45},// R2816(다시 지음)
  gate30:{glb:'assets/mob3d/r2801-kair08-time-gatekeeper-30.glb',name:'시간수문장 30',size:/157-kair08-time-gatekeeper-30/,eye:12,turn:50},// R2801(다시 지음)
  gate31:{glb:'assets/mob3d/r2811-kair09-time-gatekeeper-31.glb',name:'시간수문장 31',size:/160-kair09-time-gatekeeper-31/,eye:12,turn:40},// R2811
  gate32:{glb:'assets/mob3d/r2811-kair09-time-gatekeeper-32.glb',name:'시간수문장 32',size:/161-kair09-time-gatekeeper-32/,eye:12,turn:40},// R2811
- gate33:{glb:'assets/mob3d/r2801-kair09-time-gatekeeper-33.glb',name:'시간수문장 33',size:/162-kair09-time-gatekeeper-33/,eye:12,turn:50},// R2801(다시 지음)
+ gate33:{glb:'assets/mob3d/r2816-kair09-time-gatekeeper-33.glb',name:'시간수문장 33',size:/162-kair09-time-gatekeeper-33/,eye:12,turn:45},// R2816(다시 지음)
  gate35:{glb:'assets/mob3d/r2801-kair09-time-gatekeeper-35.glb',name:'시간수문장 35',size:/164-kair09-time-gatekeeper-35/,eye:12,turn:50},// R2801(다시 지음)
- gate40:{glb:'assets/mob3d/r2793-kair10-time-gatekeeper-40.glb',name:'시간수문장 40',size:/170-kair10-time-gatekeeper-40/,eye:12},// R2793 kair10
- gate47:{glb:'assets/mob3d/r2793-kair02-time-gatekeeper-47.glb',name:'시간수문장 47',size:/179-kair02-time-gatekeeper-47/,eye:12},// R2793 kair02
+ gate40:{glb:'assets/mob3d/r2816-kair10-time-gatekeeper-40.glb',name:'시간수문장 40',size:/170-kair10-time-gatekeeper-40/,eye:12,turn:35},// R2816(다시 지음)
+ gate47:{glb:'assets/mob3d/r2816-kair02-time-gatekeeper-47.glb',name:'시간수문장 47',size:/179-kair02-time-gatekeeper-47/,eye:12,turn:40},// R2816(다시 지음)
  gate48:{glb:'assets/mob3d/r2815-kair02-time-gatekeeper-48.glb',name:'시간수문장 48',size:/180-kair02-time-gatekeeper-48/,eye:12,turn:40},// R2815(다시 지음)
  drugCraver:{glb:'assets/mob3d/r1980-ep1a10-drug-craver.glb',name:'약을 갈망하는 자',size:/drug-craver/,eye:12,turn:28},// R1980 ep1a10
  webBoundGuard:{glb:'assets/mob3d/r1981-dist01-web-bound-guardian.glb',name:'거미줄에 묶인 수호병',size:/web-bound-guardian|webguard-/,eye:12,turn:28},// R1981 dist01
@@ -353,8 +353,8 @@ const NEW3D={
  signalSlime:{glb:'assets/mob3d/r2798-brainwash-signal-slime.glb',name:'세뇌 신호 점액체',size:/03-brainwash-signal-slime/,eye:12},// R2798 cult01
  cableDevourer:{glb:'assets/mob3d/r2798-nerve-cable-devourer.glb',name:'신경 케이블 포식체',size:/05-nerve-cable-devourer/,eye:12},// R2798 cult02
  gate42:{glb:'assets/mob3d/r2803-time-gatekeeper-42.glb',name:'시간수문장 42',size:/172-kair10-time-gatekeeper-42/,eye:12,turn:50},// R2803(다시 지음)
- gate19:{glb:'assets/mob3d/r2801-kair07-time-gatekeeper-19.glb',name:'시간수문장 19',size:/145-kair07-time-gatekeeper-19/,eye:12,turn:50},// R2801(다시 지음)
- gate23:{glb:'assets/mob3d/r2801-kair07-time-gatekeeper-23.glb',name:'시간수문장 23',size:/149-kair07-time-gatekeeper-23/,eye:12,turn:50},// R2801(다시 지음)
+ gate19:{glb:'assets/mob3d/r2816-kair07-time-gatekeeper-19.glb',name:'시간수문장 19',size:/145-kair07-time-gatekeeper-19/,eye:12,turn:35},// R2816(다시 지음)
+ gate23:{glb:'assets/mob3d/r2816-kair07-time-gatekeeper-23.glb',name:'시간수문장 23',size:/149-kair07-time-gatekeeper-23/,eye:12,turn:30},// R2816(다시 지음)
  gate45:{glb:'assets/mob3d/r2801-kair02-time-gatekeeper-45.glb',name:'시간수문장 45',size:/177-kair02-time-gatekeeper-45/,eye:12,turn:50},// R2801(다시 지음)
  stitchedHerald:{glb:'assets/mob3d/r2815-stitched-herald.glb',name:'피로 꿰맨 전령',size:/053-dist04-stitched-herald/,eye:12,turn:40},// R2815(다시 지음)
  drillKnight:{glb:'assets/mob3d/r2805-first-order-drill-knight.glb',name:'최초명령 훈련파동',also:['최초명령 훈련파동 우두머리'],size:/104-kair01-first-order-drill-wave/,eye:12},// R2805(팔다리와 무기를 공격 원화에서 따로 떠서 지음)
