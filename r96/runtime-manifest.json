@@ -51083,16 +51083,6 @@
       "sha256": "306281a2e7462de2224d9f00124a880abe0e03bcaffde7fb0b03464d8e7f3416"
     },
     {
-      "path": "assets/r3272/gunner-r.webp",
-      "bytes": 707898,
-      "sha256": "9e598d8e3283c9077e68be9657a9b21420140cfa03f9d49a3fdc4d9247dad16e"
-    },
-    {
-      "path": "assets/r3272/hunter-r.webp",
-      "bytes": 431250,
-      "sha256": "56556d39f9716f2de29213092f203deba3e7936523cea2016c351b91df08fd83"
-    },
-    {
       "path": "assets/r3272/lauren-q.webp",
       "bytes": 599170,
       "sha256": "63c85a3af5d41313a46a851f66093069b63c2de38f3c84feae1c9513ac4a571f"
@@ -51116,16 +51106,6 @@
       "path": "assets/r3272/seoha-r.webp",
       "bytes": 822158,
       "sha256": "40d6ec8e3feaa8e278fd4776208542a5bbb5e44a9be850b59efc3c3efe1d7bdc"
-    },
-    {
-      "path": "assets/r3272/tornado.webp",
-      "bytes": 532016,
-      "sha256": "2a7709c9b0cac7378b84a562659686c7694c863544c030c52e5cbd314f88762e"
-    },
-    {
-      "path": "assets/r3272/vertigo.webp",
-      "bytes": 757456,
-      "sha256": "df35a3cc79376498a281395e6a7abdfd004996809069258f37af988dd6e61272"
     },
     {
       "path": "assets/r3272/wave.webp",
@@ -101089,8 +101069,8 @@
     },
     {
       "path": "gemini-fx-r3272.js",
-      "bytes": 1614,
-      "sha256": "98b9cb461b54473ad98237520e5de678f6a83b271a60e99398f26db59c90ba60"
+      "bytes": 1735,
+      "sha256": "dc69de1f97b8bd8c213407aa0b76ea8d1ad562ed2f932732408553d2c483039c"
     },
     {
       "path": "gimmick-must-r2510.js",
@@ -104113,8 +104093,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 20822,
-  "totalBytes": 2956658352,
+  "fileCount": 20818,
+  "totalBytes": 2954229853,
   "webHTMLSha256": "15857d62c148e4a66f01faf5b10e6b278e17c96fc9be591bdeaa9464cd26607f",
   "largest": [
     {
