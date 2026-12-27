@@ -33,6 +33,20 @@ ok('기억사수: 빛줄기 위 끝에 누런 물이 들지 않았다',max(share
 C=cells('tornado',6,12);W,H=C[0].size
 v=[round(share(c.resize((W//2,H//2),Image.BOX),lambda q:q[0]<q[1]*1.06 and q[1]>60),3) for c in C];ok('회오리: 풀빛으로 물든 자리가 없다',max(v)<.02,v)
 v=[max(q[0] for q in PX(c) if q[3]>200) for c in C];w=[round(share(c,lambda q:min(q[:3])>190),4) for c in C];ok('회오리: 흰 가면처럼 튀는 자리가 없다',max(w)<.002,(w,v))
+def mouths(c):
+    """벌린 입처럼 밝은 바람결 안에 혼자 뚫린, 세로로 길고 속이 찬 검은 덩어리의 수"""
+    W,H=c.size;p=c.load();y0,y1=int(H*.3),int(H*.74);D=[[p[x,y][3]>200 and max(p[x,y][:3])<62 for x in range(W)] for y in range(H)];seen=set();k=0
+    for y in range(y0,y1):
+        for x in range(W):
+            if not D[y][x] or (x,y) in seen:continue
+            q=[(x,y)];seen.add((x,y));B=[]
+            while q:
+                a,b=q.pop();B.append((a,b))
+                for u,v in((a+1,b),(a-1,b),(a,b+1),(a,b-1)):
+                    if 0<=u<W and y0<=v<y1 and D[v][u] and (u,v) not in seen:seen.add((u,v));q.append((u,v))
+            w=max(a for a,_ in B)-min(a for a,_ in B)+1;h=max(b for _,b in B)-min(b for _,b in B)+1;k+=70<=len(B)<=1400 and h>=w*1.2 and len(B)>=w*h*.6
+    return k
+v=[mouths(c) for c in C];ok('회오리: 비명 지르는 가면 얼굴(벌린 입)이 없다',sum(v)==0,v)
 # 머리카락: 머릿결에 풀빛이 없고, 위 끝이 한 줄로 잘리지 않고, 처음 두 칸 한가운데가 뚫리지 않았다
 C=cells('vertigo',6,16)
 v=[round(share(c,lambda q:q[1]>=q[0]*.97 and q[1]>70),3) for c in C[:13]];ok('머리카락: 머릿결이 풀빛이 아니다',max(v)<.02,v)

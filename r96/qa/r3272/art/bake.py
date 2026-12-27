@@ -84,6 +84,28 @@ def fix(c,n,i,s):
         v=f[...,:3].max(2);f[...,2]=v;f[...,1]=np.minimum(f[...,1],v*.86);f[...,0]=np.minimum(f[...,0],v*.62);f[...,:3]*=np.where(v>90,1.18,1)[...,None];f[...,3]=255*(f[...,3]/255)**.62;t=noise(1,w,9,60+i)[:1]*46+6;f[...,3]*=np.clip((Y-t)/34,0,1)**1.2
         if i<2:m=np.clip(1.3-np.hypot((X-w*.5)/(w*.045),(Y-h*.8)/(h*.018)),0,1);f[...,:3]*=1-m[...,None];f[...,3]=np.maximum(f[...,3],m*250)
     return f.clip(0,255).astype(np.uint8)
+# R3274 회오리 원본의 길게 늘어진 비명 얼굴은 널리 알려진 영화 가면과 닮아 쓰지 않는다. 얼굴 자리(cx,cy,rx,ry, 구운 칸 점)를 같은 회오리의 바람결로 모두 메운다.
+FACE=[[(133,253,30,42),(174,288,19,31)],[(205,185,34,49),(123,252,19,27),(160,295,21,31)],[(192,195,39,57),(147,290,20,31)],[(175,200,40,57),(137,293,21,31)],[(152,198,40,57)],[(130,192,34,48),(167,315,17,27)],
+[(130,193,32,44),(160,317,18,29)],[(192,222,30,46),(154,317,17,28)],[(168,230,30,44),(150,312,17,28)],[(143,228,26,39),(185,255,24,34)],[(125,222,26,38),(167,258,24,34)],[(148,258,24,36)]]
+def faceless(big):
+    ell=lambda sh,f,g=0:cv2.ellipse(np.zeros(sh,np.uint8),(f[0],f[1]),(f[2]+g,f[3]+g),0,0,360,255,-1);h,w=big[0].shape[:2];rgb=[unpre(p) for p in big]
+    busy=[(np.maximum.reduce([ell((h,w),f,1) for f in FACE[i]]) if FACE[i] else np.zeros((h,w),np.uint8))|((rgb[i][...,3]<235)*255).astype(np.uint8) for i in range(12)];out=[]
+    for b in busy:b[:142]|=1;b[355:]|=1 # 위 테와 발치는 결이 다르다
+    for i,c in enumerate(rgb):
+        im=c[...,:3].copy();a=c[...,3].copy();todo=busy[i]&254
+        for f in sorted(FACE[i],key=lambda f:-f[2]):
+            x0,x1,y0,y1=max(0,f[0]-f[2]-12),min(w,f[0]+f[2]+12),max(0,f[1]-f[3]-12),min(h,f[1]+f[3]+12);m=ell((h,w),f)[y0:y1,x0:x1];ring=((ell((h,w),f,11)[y0:y1,x0:x1]>0)&(todo[y0:y1,x0:x1]==0)).astype(np.uint8);best=None
+            for j in range(12): # 둘레가 가장 비슷하게 이어지는, 얼굴 없는 바람결을 열두 칸에서 찾는다
+                d=cv2.matchTemplate(cv2.GaussianBlur(rgb[j][...,:3],(0,0),1.2).astype(np.float32),cv2.GaussianBlur(im,(0,0),1.2)[y0:y1,x0:x1].astype(np.float32),cv2.TM_SQDIFF,mask=np.dstack([ring]*3).astype(np.float32))
+                need=(m>0)&(a[y0:y1,x0:x1]>200);bad=cv2.matchTemplate((busy[j]>0).astype(np.float32),need.astype(np.float32),cv2.TM_CCORR);d=d+bad*4e5;d[~np.isfinite(d)]=1e18;_,_,at,_=cv2.minMaxLoc(-d);at=np.unravel_index(np.argmin(d),d.shape);v=d[at]
+                if best is None or v<best[0]:best=(v,j,at)
+            _,j,(Y,X)=best;src=rgb[j][Y:Y+y1-y0,X:X+x1-x0,:3];wt=cv2.GaussianBlur(cv2.erode(m,np.ones((3,3))).astype(np.float32)/255,(0,0),1.6)[...,None]
+            dst=im[y0:y1,x0:x1].astype(np.float32);lo=lambda q:cv2.GaussianBlur(q,(0,0),14);rr=ring[...,None].astype(np.float32);shift=(lo((dst-src)*rr)/np.maximum(lo(np.dstack([rr]*3)),.02)).mean(2,keepdims=True).clip(-22,22);im[y0:y1,x0:x1]=(dst*(1-wt)+(src+shift)*wt).clip(0,255).astype(np.uint8);todo[y0:y1,x0:x1][m>0]=0
+        z=cv2.copyMakeBorder((a>60).astype(np.uint8),1,1,1,1,cv2.BORDER_CONSTANT);cv2.floodFill(z,None,(0,0),2);z=z[1:-1,1:-1] # 눈구멍으로 뚫려 있던 자리도 막는다
+        for f in FACE[i]:a[(ell((h,w),f)>0)&(z!=2)]=255
+        im[...,1]=np.minimum(im[...,1],im[...,2]*.86);im[...,0]=np.minimum(im[...,0],im[...,1]*.84) # 메운 자리도 같은 흙빛
+        out.append(pre(np.dstack([im,a])))
+    return out
 def pre(c):f=c.astype(np.float32);f[...,:3]*=f[...,3:]/255;return f
 def unpre(f):f=f.copy();a=f[...,3:];f[...,:3]=np.where(a>.5,f[...,:3]*255/np.maximum(a,.5),0);return f.clip(0,255).astype(np.uint8)
 def gray(p):return (p[...,:3].mean(2)*.6+p[...,3]*.4).clip(0,255).astype(np.uint8)
@@ -116,6 +138,7 @@ def bake(n):
     M=np.float32([[z,0,ax*cw-px*z],[0,z,ay*ch-py*z]]);big=[]
     for c in cells:
         p=pre(c);sg=max(0,(1/z-1)*.42);p=cv2.GaussianBlur(p,(0,0),sg) if sg>.25 else p;big.append(cv2.warpAffine(p,M,(cw,ch),flags=cv2.INTER_LINEAR))
+    if n=='09':big=faceless(big)
     fr=[None]*N
     for i,j in enumerate(at):fr[j]=big[i]
     for j in range(N):
