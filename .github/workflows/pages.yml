@@ -1443,6 +1443,7 @@ jobs:
           node r96/qa/r2740/r2866-lifecycle-check.cjs
           node r96/qa/r2860/r2860-cpu-check.cjs
           node r96/qa/r3280/r3280-cpu-check.cjs
+          node r96/qa/r3281/r3281-cpu-check.cjs
           node r96/qa/r2860/r2860-guest-check.cjs
           node r96/qa/r2860/r2862-echo-check.cjs
           node r96/qa/r2860/r2864-ally-echo-check.cjs
@@ -2336,6 +2337,7 @@ jobs:
           node r96/qa/r3292/r3292-window-cpu-check.cjs
           node r96/qa/r3292/r3293-cpu-check.cjs
           node r96/qa/r3292/r3293-review-cpu-check.cjs
+          node r96/qa/r3294/r3294-cpu-check.cjs
       - name: R1229 video motion and effect bugs (enemy story-vfx shape layer removed, R241 meteors as frame sheet, projectile sheets kept across regions, Balrog one size x1.66, summoning pillar fixed, hunter walk stride) CPU check
         run: node r96/qa/r1229/r1229-cpu-check.cjs
       - name: R1287 boss meteor v2 sheet (24 frames, boss signature colour, 2x size, ground warning ring kept, cooldown x2, damage x3) CPU check
@@ -2785,6 +2787,8 @@ jobs:
           node r96/qa/r2780/r2780-cpu-check.cjs
           node r96/qa/r2781/r2781-cpu-check.cjs
           node r96/qa/r2400/r2413-cpu-check.cjs
+          node r96/qa/r3272/r3272-cpu-check.cjs
+          python3 r96/qa/r3272/sheet-check.py
       - name: Verify R1715 effect overlap trimming gives the same picture with less work
         run: node r96/qa/r1700/r1715-overlap-pass-cpu-check.cjs
       - name: Verify R1716 per-draw lookups are not repeated

@@ -18,6 +18,13 @@
     chameleon:     { accent: '#ab5267', size: 1.96, thin: true, art: 'assets/r1811/chameleon-rim.webp' },
     thunderbird:   { accent: '#ff695d', size: 2.32, flying: true }
   };
+  // R3281: 소환 카드에 담는 자리(첫 칸의 x·y·너비·높이). 한 자리로 오리면 낮게 선 영물은 등만 보였다 → 영물마다 얼굴과 앞가슴이 들어오게 잡는다.
+  const CROPS = {
+    goshawk: [106, 75, 129, 86], tiger: [102, 116, 138, 92], lamb: [95, 80, 132, 88], mammoth: [87, 84, 150, 100],
+    'clock-rabbit': [96, 97, 126, 84], thunderbird: [82, 76, 135, 90], drone: [84, 74, 156, 104],
+    chameleon: [98, 105, 126, 84], phoenix: [105, 72, 132, 88], 'dart-frog': [74, 124, 126, 84]
+  };
+  const crop = id => CROPS[id] || [59, 37, 192, 128];
   const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
   // The third frame is the downstroke, the fourth folds the wing for recovery.
   const wing = [0, 1, 2, 2, 3, 1], stride = [0, 1, 2, 3, 2, 1];
@@ -117,7 +124,7 @@
     if (!g) return;
     g.clearRect(0, 0, 150, 100);
     // A close crop of the first right-facing action frame leaves the face and upper body visible.
-    g.drawImage(sheet.image, 59, 37, 192, 128, 0, 0, 150, 100);
+    g.drawImage(sheet.image, ...crop(cast.id), 0, 0, 150, 100);
     ui.el.style.setProperty('--beast-accent', looks[cast.id].accent);
     ui.name.textContent = cast.name;
     ui.el.dataset.beast = cast.id;
@@ -400,5 +407,5 @@
   const sizeOf = id => looks[id]?.size || 2;
   const artOf = id => looks[id]?.art || 'assets/spirit-beasts/' + id + '.webp';
 
-  window.SpiritBeastRender = Object.freeze({ draw, preload, needsPreload, ready, announce, sizeOf, artOf });
+  window.SpiritBeastRender = Object.freeze({ draw, preload, needsPreload, ready, announce, sizeOf, artOf, crop });
 })();
