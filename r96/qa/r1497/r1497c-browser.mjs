@@ -1,0 +1,59 @@
+// R1497c 헌터 E(회피 도약) Dots 프레임 시트 적용 검사 — 사용자 12-19 "원거리영웅은 분신 없이 이펙트만, 이펙트가 없으면 Dots 협업 프레임 애니메이션".
+//  ① 오버레이(__STORYWORLD_HUNTER_E_R1497C__)가 있고 시트 2장(burst·trail) 경로·sha 가 Dots 원본과 같으며, 받은 파일 바이트도 그 sha 다.
+//  ② 실제 게임에서 헌터로 E 를 누르면 한 번 재생되고 두 시트가 실제 그리기 명령에 들어간다(sourcePath). 같은 시전의 원천 정지 그림(warning·flight)은 빠진다.
+//     궤적은 가장 가까운 적의 반대쪽(회피 방향)을 본다.
+//  ③ 분신(R767)은 0 (R1497b 회귀).
+//  ④ 다른 원거리 영웅(서하 E)은 R292 seoha:e 그대로, 헌터 시트가 서하에 새지 않는다.
+//  ⑤ 끄기(storyworld.r292.fx off)면 헌터 시트도 안 그리고 원천 그림을 빼지 않는다. 페이지 오류 0.
+// 사용: URL=http://127.0.0.1:4410/m0/ node r96/qa/r1497/r1497c-browser.mjs
+import {createRequire} from 'node:module';
+const {chromium}=createRequire(import.meta.url)('playwright');
+const URL=process.env.URL||'http://127.0.0.1:4410/m0/';
+const SHA={e:'fe1b3ae8a3a67ae9d686aaf87cf4579e0fefceffe8b384e3f021c7e8fdc9a17b',eBurst:'9d9025de91bc2c61d17aaa1e17a0de633b30db57eee82ba18ead07051a68978d'};
+let fails=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fails++;};
+const b=await chromium.launch({args:['--disable-dev-shm-usage']});
+async function run(hero,fxOff){
+ const ctx=await b.newContext({viewport:{width:960,height:540}});
+ await ctx.addInitScript(o=>{try{localStorage.setItem('storyworld.r1487.towerView','quarter');localStorage.setItem('storyworld.r663.skillgrowth','{"on":false}');if(o)localStorage.setItem('storyworld.r292.fx','{"on":false}');}catch(_){}},fxOff);
+ const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(String(e).slice(0,300)));
+ await p.goto(URL+'?tower=2');await p.locator('#campaignNew54').click({timeout:240000});await p.locator('#slotConfirmR73').click({timeout:30000});
+ await p.waitForFunction(()=>started&&!loading,null,{timeout:240000});
+ const skip=()=>p.evaluate(()=>{for(let i=0;i<160&&storyScene;i++)advanceScene();if(modal)closePanel(true);});await skip();
+ await p.evaluate(async()=>{await window.__STORYWORLD_CHEAT777__.activate('777');});await p.waitForFunction(()=>!loading,null,{timeout:90000});await skip();
+ await p.evaluate(async h=>{await ensureImages(heroPaths(h));player.hero=h;window.__STORYWORLD_PERSONA_HERO_R1113__?.setForm?.(false);},hero);
+ await p.waitForTimeout(2500);await p.waitForFunction(()=>!loading,null,{timeout:120000});await skip();
+ await p.evaluate(()=>{player.invincible=1e9;window.__src={};window.__clones=0;const C=window.__STORYWORLD_CLONE_R767__;let last=0;
+  setInterval(()=>{const l=C?C.list():[];for(const c of l)if(c.t0>last){window.__clones++;}if(l.length)last=Math.max(last,...l.map(c=>c.t0));},16);
+  const DC=window.StoryPhase1.DrawCommands.prototype,fb=DC.finish;DC.finish=function(...a){try{for(const c of this.commands){const s=String(c.sourcePath||'');const m=s.match(/(r292\/fx\/|r1497c\/)(.*)$/);if(m)window.__src[m[2]]=(window.__src[m[2]]||0)+1;}}catch(_){}return fb.apply(this,a);};});
+ const en=await p.evaluate(()=>{const b=room.enemies.find(e=>e.hp>0);return b?[b.x,b.y]:null;});
+ if(en)await p.evaluate(([x,y])=>{player.x=x+2.5;player.y=y+2.5;},en);
+ await p.waitForTimeout(1200);
+ await p.evaluate(()=>{const Hx=window.__STORYWORLD_HUNTER_E_R1497C__;if(!Hx)return;const iv=setInterval(()=>{const l=Hx.inspect().list;if(l.length&&!window.__h1497cPlay){const en=room.enemies.filter(e=>e.hp>0).sort((a,b)=>Math.hypot(a.x-l[0].x,a.y-l[0].y)-Math.hypot(b.x-l[0].x,b.y-l[0].y))[0];window.__h1497cPlay={x:l[0].x,y:l[0].y,a:l[0].worldAngle,ex:en?.x,ey:en?.y};}},10);});
+ await p.keyboard.down('e');await p.waitForTimeout(400);await p.keyboard.up('e');
+ await p.waitForFunction(()=>{const s=window.__STORYWORLD_SKILL_FX_R292__?.inspect?.().stats;return s&&Object.keys(s.plays).some(k=>/:e$/.test(k));},null,{timeout:20000}).catch(()=>{});
+ await p.waitForTimeout(2500);
+ const r=await p.evaluate(async()=>{const F=window.__STORYWORLD_SKILL_FX_R292__,Hx=window.__STORYWORLD_HUNTER_E_R1497C__;const dig=async u=>{const b=await (await fetch(u)).arrayBuffer();return [...new Uint8Array(await crypto.subtle.digest('SHA-256',b))].map(x=>x.toString(16).padStart(2,'0')).join('');};
+  const sheets=Hx?Hx.sheets:null,files=sheets?{burst:await dig(sheets.burst.path),trail:await dig(sheets.trail.path)}:null;
+  const ins=Hx?Hx.inspect():null;const en=room.enemies.filter(e=>e.hp>0).sort((a,b)=>Math.hypot(a.x-player.x,a.y-player.y)-Math.hypot(b.x-player.x,b.y-player.y))[0];
+  return {sheets,files,ins,stats:F.inspect().stats,src:window.__src,clones:window.__clones,enemy:en?[en.x,en.y]:null,lastPlay:window.__h1497cPlay||null};});
+ await ctx.close();return {r,errs};
+}
+const H=await run('hunter',false);
+const R=H.r,SH=R.sheets;
+ok(!!SH&&SH.burst.sha256===SHA.eBurst&&SH.trail.sha256===SHA.e&&/r1497c\/hunter-e-burst\.webp$/.test(SH.burst.path)&&/r1497c\/hunter-e-trail\.webp$/.test(SH.trail.path),'① 오버레이 시트 2장 경로·sha = Dots 원본 '+JSON.stringify(SH&&{b:SH.burst.path,t:SH.trail.path}));
+ok(!!R.files&&R.files.burst===SHA.eBurst&&R.files.trail===SHA.e,'① 받은 파일 바이트 sha 일치 '+JSON.stringify(R.files&&{b:R.files.burst.slice(0,8),t:R.files.trail.slice(0,8)}));
+ok(!!R.ins&&R.ins.stats.plays===1,'② 헌터 E 한 번 → 한 번 재생 '+JSON.stringify(R.ins&&R.ins.stats));
+ok((R.src['hunter-e-burst.webp']|0)>0&&(R.src['hunter-e-trail.webp']|0)>0,'② 두 시트가 실제 그리기 명령에 들어감 '+JSON.stringify(R.src));
+ok(!!R.ins&&R.ins.stats.hidden>=2,'② 같은 시전의 원천 정지 그림(warning·flight) 뺌 hidden='+(R.ins&&R.ins.stats.hidden));
+{const L=R.lastPlay;const esc=L&&Number.isFinite(L.ex)?Math.atan2(L.y-L.ey,L.x-L.ex):null;const d=esc==null?9:Math.abs(Math.atan2(Math.sin(L.a-esc),Math.cos(L.a-esc)));
+ ok(d<.05,'② 궤적 = 가장 가까운 적의 반대쪽(회피 방향) 차 '+d.toFixed(3)+' rad');}
+ok(R.clones===0,'③ 헌터 E 분신 0 (R1497b 회귀) clones='+R.clones);
+ok(H.errs.length===0&&!(R.ins&&R.ins.stats.errors),'헌터 페이지·오버레이 오류 0 '+JSON.stringify(H.errs.slice(0,2)));
+const S=await run('seoha',false);
+ok((S.r.stats.plays['seoha:e']|0)>=1,'④ 서하 E 는 seoha/e 그대로 '+JSON.stringify(S.r.stats.plays));
+ok(!(S.r.src['hunter-e-burst.webp']|0)&&!(S.r.src['hunter-e-trail.webp']|0)&&!(S.r.ins&&S.r.ins.stats.plays),'④ 헌터 시트가 서하에 안 샘 '+JSON.stringify(S.r.src));
+ok(S.r.clones===0,'④ 서하 E 분신 0 clones='+S.r.clones);
+const O=await run('hunter',true);
+ok(!(O.r.src['hunter-e-burst.webp']|0)&&!(O.r.src['hunter-e-trail.webp']|0)&&!(O.r.ins&&O.r.ins.stats.hidden),'⑤ 끄기면 헌터 시트 안 그리고 원천 그림 안 뺌 '+JSON.stringify(O.r.src));
+ok(S.errs.length===0&&O.errs.length===0,'서하·끄기 페이지 오류 0');
+await b.close();console.log(fails?`R1497c FAIL ${fails}`:'R1497c PASS');process.exit(fails?1:0);

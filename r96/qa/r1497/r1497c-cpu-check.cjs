@@ -1,0 +1,57 @@
+// R1497c 헌터 E Dots 시트 CPU 검사(vm, 브라우저 없음) — CI 용. 실제 게임 검사는 r1497c-browser.mjs.
+//  ① 시트 2장 파일 sha = Dots SW-R1497 원본(3072×384 webp), 오버레이 표와 같음. R292 표(index.json)에는 hunter 가 없다(손대지 않음).
+//  ② 헌터 E warning → 한 번 재생, 같은 시전 warning·flight 원천 그림은 그리기에서 빠짐(효과 객체는 남음).
+//  ③ 그리기: burst·trail 두 시트, 8칸을 0.5초에 차례로, 궤적 회전 = 가장 가까운 적 반대쪽(화면각), 왼쪽이면 위아래 거울, source-over, ctx.filter 안 씀.
+//  ④ 서하 E·헌터 다른 슬롯(W)·다른 영웅이 헌터 이름을 단 시전은 무시. 그림이 아직 안 읽혔으면 원천 그림을 빼지 않는다.
+//  ⑤ 끄기(오버레이 키 또는 R292 끄기)면 재생·빼기 없음. 같은 castId 두 번 → 재생 한 번. 0.5초 뒤 목록 비고 표지(sentinel) 빠짐.
+const fs=require('fs'),path=require('path'),vm=require('vm'),crypto=require('crypto');
+const ROOT=path.resolve(__dirname,'../../..'),RT=p=>path.join(ROOT,'r96/runtime-text',p);
+let n=0,f=0;const ok=(c,m)=>{n++;if(c)console.log('ok  ',m);else{f++;console.log('FAIL',m);}};
+const SHA={burst:'9d9025de91bc2c61d17aaa1e17a0de633b30db57eee82ba18ead07051a68978d',trail:'fe1b3ae8a3a67ae9d686aaf87cf4579e0fefceffe8b384e3f021c7e8fdc9a17b'};
+const src=fs.readFileSync(path.join(ROOT,'r96/client-source/hunter-e-fx-r1497c.js'),'utf8');
+ok(fs.readFileSync(RT('hunter-e-fx-r1497c.js'),'utf8')===src,'runtime-text 사본 = client-source');
+for(const k of ['burst','trail']){const b=fs.readFileSync(RT('assets/r1497c/hunter-e-'+k+'.webp'));ok(crypto.createHash('sha256').update(b).digest('hex')===SHA[k],'① '+k+' 파일 sha = Dots 원본');
+ ok(b.slice(0,4).toString()==='RIFF'&&b.slice(8,12).toString()==='WEBP','① '+k+' webp');}
+const idx=JSON.parse(fs.readFileSync(RT('assets/r292/fx/index.json'),'utf8'));ok(!idx.effects.hunter,'① R292 표에 hunter 없음(그대로)');
+const html=fs.readFileSync(RT('index.html'),'utf8');ok(html.includes('<script src="./hunter-e-fx-r1497c.js"></script>'),'index.html 스크립트 태그');
+function boot(opt={}){
+ const ls=new Map(Object.entries(opt.ls||{}));const draws=[];let rot=null,sc=null,comp=null,filterSet=false;
+ const ctx={save(){},restore(){rot=null;sc=null;},translate(){},rotate(a){rot=a;},scale(x,y){sc=[x,y];},
+  set globalCompositeOperation(v){comp=v;},get globalCompositeOperation(){return comp;},set filter(v){filterSet=true;},
+  drawImage(im,sx,sy,sw,sh){draws.push({img:im.path,frame:sx/384,rot,sc:sc&&sc.slice(),comp});}};
+ const S={console,Math,JSON,Date,Promise,Map,Set,WeakSet,Number,String,Object,Array,
+  localStorage:{getItem:k=>ls.has(k)?ls.get(k):null,setItem:(k,v)=>ls.set(k,String(v))},
+  time:0,TILE:32,zoom:1,ctx,effects:[],player:{hero:opt.hero||'hunter',x:0,y:0},enemies:[{x:-3,y:0}],
+  project:(x,y)=>({x:x*32,y:y*32*.6}),actorHeight:()=>60,
+  readyImage:p=>opt.noImg?null:{image:{path:p}},ensureImages:()=>Promise.resolve()};
+ S.nearestEnemy=()=>S.enemies[0]||null;
+ S.fx=function(type,x,y,o){S.effects.push(Object.assign({type,x,y},o||{}));};
+ S.drawEffect=function(e){S.drawn=(S.drawn||[]);S.drawn.push(e);};
+ S.tick=function(){};S.window=S;vm.createContext(S);vm.runInContext(src,S);
+ return {S,draws,API:S.__STORYWORLD_HUNTER_E_R1497C__,filter:()=>filterSet};}
+const cast=(S,hero,slot,id,x=0,y=0)=>{for(const stage of ['warning','flight'])S.fx('storySourceSkill',stage==='flight'?x-4:x,stage==='flight'?y-3:y,{storyWER:true,sourceHero:hero,sourceSlot:slot,stage,castId:id,visualWorldAngle35:Math.PI,tx:x,ty:y});};
+const drawFrame=(S)=>{S.drawn=[];for(const e of S.effects.slice())S.drawEffect(e);};
+{const {S,draws,API,filter}=boot();ok(!!API&&API.revision.startsWith('R1497c'),'API 있음');
+ ok(API.sheets.burst.sha256===SHA.burst&&API.sheets.trail.sha256===SHA.trail,'① 오버레이 표 sha = 파일 sha');
+ cast(S,'hunter','e','wer:1');const ins=API.inspect();ok(ins.stats.plays===1,'② 한 번 재생');
+ const src2=S.effects.filter(e=>e.type==='storySourceSkill');ok(src2.length===2&&src2.every(e=>e.r1497cHidden),'② warning·flight 효과 객체는 남고 빼기 표시');
+ drawFrame(S);ok(!S.drawn.some(e=>e.type==='storySourceSkill'),'② 원천 그림은 그리기에서 빠짐');
+ const want=Math.atan2(0*.6,3*32);// 적(-3,0) 반대쪽 = +x 화면각 0
+ ok(draws.length===2&&draws.some(d=>/hunter-e-burst/.test(d.img))&&draws.some(d=>/hunter-e-trail/.test(d.img)),'③ 두 시트 그림 '+draws.map(d=>d.img.split('/').pop()).join(','));
+ const tr=draws.find(d=>/trail/.test(d.img));ok(tr&&Math.abs((tr.rot||0)-want)<1e-6&&tr.sc[1]>0,'③ 궤적 = 적 반대쪽, 오른쪽이라 거울 없음 rot='+(tr&&tr.rot));
+ ok(draws.every(d=>d.comp==='source-over')&&!filter(),'③ source-over, ctx.filter 안 씀');
+ const frames=[];for(let t=0;t<.5;t+=.0625){S.time=t;draws.length=0;drawFrame(S);frames.push(draws.find(d=>/burst/.test(d.img))?.frame);}
+ ok(JSON.stringify(frames)==='[0,1,2,3,4,5,6,7]','③ 8칸 0.5초 차례 '+JSON.stringify(frames));
+ cast(S,'hunter','e','wer:1');ok(API.inspect().stats.plays===1,'⑤ 같은 castId 두 번 → 재생 한 번');
+ S.time=.6;S.tick();ok(API.inspect().list.length===0&&!S.effects.some(e=>e.type==='r1497c-hunter-e'),'⑤ 0.5초 뒤 목록 비고 표지 빠짐');}
+{const {S,draws,API}=boot();S.enemies[0]={x:3,y:0};cast(S,'hunter','e','wer:2');drawFrame(S);const tr=draws.find(d=>/trail/.test(d.img));
+ ok(tr&&Math.abs(Math.abs(tr.rot)-Math.PI)<1e-6&&tr.sc[1]<0,'③ 적이 오른쪽이면 왼쪽으로, 위아래 거울 rot='+(tr&&tr.rot));}
+{const {S,draws,API}=boot();S.enemies.length=0;cast(S,'hunter','e','wer:3');drawFrame(S);const tr=draws.find(d=>/trail/.test(d.img));
+ ok(tr&&Math.abs(tr.rot||0)<1e-6,'③ 적 없으면 겨눈 쪽(π)의 반대 rot='+(tr&&tr.rot));}
+{const {S,API}=boot({hero:'seoha'});cast(S,'seoha','e','wer:4');ok(API.inspect().stats.plays===0&&!S.effects.some(e=>e.r1497cHidden),'④ 서하 E 무시');}
+{const {S,API}=boot();cast(S,'hunter','w','wer:5');ok(API.inspect().stats.plays===0&&!S.effects.some(e=>e.r1497cHidden),'④ 헌터 W 무시');}
+{const {S,API}=boot({hero:'gunner'});cast(S,'hunter','e','wer:6');ok(API.inspect().stats.plays===0,'④ 지금 영웅이 헌터가 아니면 무시');}
+{const {S,API}=boot({noImg:true});cast(S,'hunter','e','wer:7');drawFrame(S);ok(API.inspect().stats.plays===0&&S.drawn.filter(e=>e.type==='storySourceSkill').length===2,'④ 그림 안 읽혔으면 원천 그림 그대로');}
+{const {S,API}=boot({ls:{'storyworld.r1497c.hunterE':'0'}});cast(S,'hunter','e','wer:8');ok(API.inspect().stats.plays===0&&!S.effects.some(e=>e.r1497cHidden),'⑤ 오버레이 끄기');}
+{const {S,API}=boot({ls:{'storyworld.r292.fx':'{"on":false}'}});cast(S,'hunter','e','wer:9');ok(API.inspect().stats.plays===0&&!S.effects.some(e=>e.r1497cHidden),'⑤ R292 끄기도 따름');}
+console.log(JSON.stringify({n,fail:f}));process.exit(f?1:0);
