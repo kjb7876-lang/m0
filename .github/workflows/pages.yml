@@ -2791,6 +2791,7 @@ jobs:
           python3 r96/qa/r3272/sheet-check.py
           node r96/qa/r3273/r3273-cpu-check.cjs
           python3 r96/qa/r3273/sheet-check.py
+          python3 r96/qa/r3274/sheet-check.py
       - name: Verify R1715 effect overlap trimming gives the same picture with less work
         run: node r96/qa/r1700/r1715-overlap-pass-cpu-check.cjs
       - name: Verify R1716 per-draw lookups are not repeated

@@ -1,0 +1,47 @@
+== r3272-cpu-check (고치기 전)
+FAIL 열 장의 새 자리를 알려 주고, 다른 그림과 이상한 값은 받은 그대로 돌려준다  "hunter-r"
+ok   새 시트를 못 받았거나 끄면 옛 시트 자리
+ok   lauren-q: 칸마다 새 시트의 제 칸을 통째로 읽고, 화면의 자리·크기·때·투명도는 옛 시트와 같다
+ok   lauren-q: 새 시트가 있으면 옛 시트를 받지 않고, 못 받으면 옛 시트로 끝까지 그린다
+ok   neon-w: 칸마다 새 시트의 제 칸을 통째로 읽고, 화면의 자리·크기·때·투명도는 옛 시트와 같다
+ok   neon-w: 새 시트가 있으면 옛 시트를 받지 않고, 못 받으면 옛 시트로 끝까지 그린다
+ok   seoha-r: 칸마다 새 시트의 제 칸을 통째로 읽고, 화면의 자리·크기·때·투명도는 옛 시트와 같다
+ok   seoha-r: 새 시트가 있으면 옛 시트를 받지 않고, 못 받으면 옛 시트로 끝까지 그린다
+FAIL hunter-r: 칸마다 새 시트의 제 칸을 통째로 읽고, 화면의 자리·크기·때·투명도는 옛 시트와 같다  "Error: ENOENT: no such file or directory, open '/home/user/m0/r96/runtime-text/assets/r3272/hunter-r.webp'\n    at Object.openSync (node:fs:560:18)\n    at Object.readFileSync (node:fs:444:35)\n    at webpSize (/home/user/m0/r96/qa/r3272/r3272-cpu-check.cjs:6:31)\n    at /home/user/m0/r96/qa/r3272/r3272-cpu-check.cjs:24:152\n    at ok (/home/user/m0/r96/qa/r3272/r3272-cpu-check.cjs:3:36)\n    at Object."
+FAIL hunter-r: 새 시트가 있으면 옛 시트를 받지 않고, 못 받으면 옛 시트로 끝까지 그린다  ["assets/r2401/hunter-r.webp","assets/r2401/dash-hunter.webp"]
+FAIL gunner-r: 칸마다 새 시트의 제 칸을 통째로 읽고, 화면의 자리·크기·때·투명도는 옛 시트와 같다  "Error: ENOENT: no such file or directory, open '/home/user/m0/r96/runtime-text/assets/r3272/gunner-r.webp'\n    at Object.openSync (node:fs:560:18)\n    at Object.readFileSync (node:fs:444:35)\n    at webpSize (/home/user/m0/r96/qa/r3272/r3272-cpu-check.cjs:6:31)\n    at /home/user/m0/r96/qa/r3272/r3272-cpu-check.cjs:24:152\n    at ok (/home/user/m0/r96/qa/r3272/r3272-cpu-check.cjs:3:36)\n    at Object."
+FAIL gunner-r: 새 시트가 있으면 옛 시트를 받지 않고, 못 받으면 옛 시트로 끝까지 그린다  ["assets/r2401/gunner-r.webp"]
+ok   안 바꾼 기술 시트(neon-q)는 예전 그대로
+ok   재해 wave: 새 시트의 제 칸을 읽고 화면 크기·자리·투명도와 칸 순서는 옛 시트와 같다
+ok   재해 wave: 못 받으면 옛 시트
+ok   재해 nuke: 새 시트의 제 칸을 읽고 화면 크기·자리·투명도와 칸 순서는 옛 시트와 같다
+ok   재해 nuke: 못 받으면 옛 시트
+FAIL 재해 tornado: 새 시트의 제 칸을 읽고 화면 크기·자리·투명도와 칸 순서는 옛 시트와 같다  "Error: ENOENT: no such file or directory, open '/home/user/m0/r96/runtime-text/assets/r3272/tornado.webp'\n    at Object.openSync (node:fs:560:18)\n    at Object.readFileSync (node:fs:444:35)\n    at webpSize (/home/user/m0/r96/qa/r3272/r3272-cpu-check.cjs:6:31)\n    at /home/user/m0/r96/qa/r3272/r3272-cpu-check.cjs:32:161\n    at ok (/home/user/m0/r96/qa/r3272/r3272-cpu-check.cjs:3:36)\n    at Object.<"
+FAIL 재해 tornado: 못 받으면 옛 시트  [["assets/r2403/tornado.webp"],0]
+FAIL 재해 vertigo: 새 시트의 제 칸을 읽고 화면 크기·자리·투명도와 칸 순서는 옛 시트와 같다  "Error: ENOENT: no such file or directory, open '/home/user/m0/r96/runtime-text/assets/r3272/vertigo.webp'\n    at Object.openSync (node:fs:560:18)\n    at Object.readFileSync (node:fs:444:35)\n    at webpSize (/home/user/m0/r96/qa/r3272/r3272-cpu-check.cjs:6:31)\n    at /home/user/m0/r96/qa/r3272/r3272-cpu-check.cjs:32:161\n    at ok (/home/user/m0/r96/qa/r3272/r3272-cpu-check.cjs:3:36)\n    at Object.<"
+ok   재해 vertigo: 못 받으면 옛 시트
+ok   피안화 기둥: 열여섯 칸 모두 발(.5,.83)이 부른 자리에 선다, 거꾸로 달릴 때도
+ok   피안화 기둥: 못 받으면 옛 시트와 옛 기준점
+ok   빛기둥 기술: 앞 칸과 흩어지는 칸 모두 새 시트의 같은 발 자리에서 이어진다
+ok   빛기둥 기술: 다른 시트(fire)는 그대로, 새 시트를 못 받으면 옛 피안화
+ok   미리 풀 목록은 새 시트로 바꿔 부르고 옛 임시 시트는 부르지 않는다(받기·풀기가 두 배가 되지 않는다)
+FAIL 실제 목록에서 영웅마다 새 시트가 불린다  "hunter"
+FAIL 시트 열 장: 옛 칸 배치의 1~1.5배, 한 장 850KB·풀었을 때 16MB 아래  "Error: ENOENT: no such file or directory, open '/home/user/m0/r96/runtime-text/assets/r3272/hunter-r.webp'\n    at Object.openSync (node:fs:560:18)\n    at Object.readFileSync (node:fs:444:35)\n    at webpSize (/home/user/m0/r96/qa/r3272/r3272-cpu-check.cjs:6:31)\n    at /home/user/m0/r96/qa/r3272/r3272-cpu-check.cjs:46:175\n    at ok (/home/user/m0/r96/qa/r3272/r3272-cpu-check.cjs:3:36)\n    at Object."
+FAIL 원본=배포 사본=목록, 옛 임시 시트도 남아 있다  "Error: ENOENT: no such file or directory, open '/home/user/m0/r96/runtime-text/assets/r3272/hunter-r.webp'\n    at Object.openSync (node:fs:560:18)\n    at Object.readFileSync (node:fs:444:35)\n    at sha (/home/user/m0/r96/qa/r3272/r3272-cpu-check.cjs:47:90)\n    at /home/user/m0/r96/qa/r3272/r3272-cpu-check.cjs:47:552\n    at ok (/home/user/m0/r96/qa/r3272/r3272-cpu-check.cjs:3:36)\n    at Object.<ano"
+ok   태그는 기술 그림보다 앞, 공개 확인 목록과 자동 검사에 들어 있다
+R3272 CPU 19/30
+== r3274 sheet-check (다듬기 전에 구운 시트)
+FAIL 헌터: 오른쪽 불길 끝이 곧은 세로줄이 아니다  [10, 12, 98, 72, 61, 84, 82]
+ok   헌터: 불길이 뚝 끊기지 않고 끝까지 옅어진다  [0.068, 0.157, 0.246, 0.259, 0.26, 0.226, 0.218, 0.207, 0.147, 0.105, 0.097, 0.065, 0.041, 0.035, 0.015, 0.005]
+FAIL 기억사수: 땅을 두른 옅은 고리 조각이 없다  [113, 545, 600, 517, 576]
+FAIL 기억사수: 연기 속에 하늘빛·파란 네모 조각이 없다  [234, 236, 201, 152]
+ok   기억사수: 연기가 덩어리로 뚝 쪼개지지 않고 차츰 걷힌다  [33788, 32804, 30482, 26528, 18397, 16382, 9100, 7280, 2252, 542]
+ok   기억사수: 빛줄기 위 끝에 누런 물이 들지 않았다  
+FAIL 회오리: 풀빛으로 물든 자리가 없다  [0.134, 0.134, 0.167, 0.147, 0.124, 0.14, 0.13, 0.12, 0.124, 0.121, 0.149, 0.116]
+FAIL 회오리: 흰 가면처럼 튀는 자리가 없다  ([0.0038, 0.0045, 0.0056, 0.0063, 0.0024, 0.008, 0.0028, 0.0035, 0.0034, 0.004, 0.006, 0.0041], [240, 245, 244, 240, 242, 241, 239, 242, 241, 244, 247, 239])
+FAIL 머리카락: 머릿결이 풀빛이 아니다  [0.134, 0.14, 0.123, 0.112, 0.091, 0.094, 0.095, 0.078, 0.101, 0.094, 0.077, 0.066, 0.046]
+ok   머리카락: 위 끝이 한 줄로 잘리지 않았다  [0.03, 0.03, 0.01, 0.05, 0.05, 0.06, 0.02, 0.01]
+FAIL 머리카락: 소용돌이 한가운데가 뚫리지 않았다  [0, 0]
+FAIL 라우렌: 소용돌이 가운데 구멍이 없다  [0, 0, 0, 9, 2, 1, 0, 0, 0, 12]
+FAIL 미카엘라: 왼쪽 위 엉킨 깃털 뭉치가 없다  [706, 703, 749]
+R3274 시트 4/13
