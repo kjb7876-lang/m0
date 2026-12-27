@@ -7,7 +7,8 @@ from PIL import Image
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from ao import shade
 D,OUT=sys.argv[1:3]
-KEEP={'눈가린 신도','쓰러진 수호병','얼굴 없는 학생'}   # 사용자가 지금 모델 그대로 두라고 한 몹(12-27)
+KEEP={'눈가린 신도','쓰러진 수호병','얼굴 없는 학생',   # 사용자가 지금 모델 그대로 두라고 한 몹(12-27)
+      '거미줄에 묶인 수호병'}   # 원래 검은 다리가 더 묻힌다(심사 권고)
 def one(m):
     n=m['c'];b=open(f"{D}/{m['id']}.bin",'rb').read();P=np.frombuffer(b,'<f4',n*3).reshape(-1,3)*.85;N=np.frombuffer(b,'<f4',n*3,n*12).reshape(-1,3);F=np.frombuffer(b,'<u4',m['t'],n*24).reshape(-1,3).astype(int)
     N=N/np.maximum(np.linalg.norm(N,axis=1,keepdims=True),1e-6);g=np.asarray(Image.open(f"{D}/{m['id']}.webp").convert('L').resize((256,256)),float);l=float(np.median(g[g>12])) if (g>12).any() else 60.

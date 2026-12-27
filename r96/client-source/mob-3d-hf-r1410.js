@@ -514,8 +514,11 @@ function addInk(model,k,id){const skinned=[];model.traverse(o=>{if(o.isSkinnedMe
 let shadeFile=null;
 const shadeBook=()=>shadeFile||(shadeFile=(async()=>{try{const r=await fetch('assets/r2822/mob-shade.bin',{credentials:'same-origin'});if(!r.ok)return null;const b=await r.arrayBuffer(),n=new DataView(b).getUint32(0,true);
  return{index:JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,n))),bytes:new Uint8Array(b,4+n)};}catch(_){return null;}})());
+// 첫 부름부터 2.5초까지만 기다린다. 그 안에 못 받으면 그늘 없이 내보내고, 늦게라도 받으면 그 뒤에 부르는 모델부터 입힌다.
+let shadeLimit=null;
+const shadeSoon=()=>Promise.race([shadeBook(),shadeLimit||(shadeLimit=new Promise(r=>setTimeout(r,2500,null)))]);
 async function shadeModel(scene,glb){let off=false;try{off=localStorage.getItem('storyworld.r2822.shade')==='off';}catch(_){}
- const book=off?null:await shadeBook(),row=book&&Object.hasOwn(book.index,glb)&&book.index[glb];if(!row)return;const [at,count,gain]=row;
+ const book=off?null:await shadeSoon(),row=book&&Object.hasOwn(book.index,glb)&&book.index[glb];if(!row)return;const [at,count,gain]=row;
  scene.traverse(o=>{if(!o.isMesh||o.geometry.attributes.color||o.geometry.attributes.position.count!==count||Array.isArray(o.material))return;
   const c=new Uint8Array(count*3);for(let i=0;i<count;i++)c[i*3]=c[i*3+1]=c[i*3+2]=book.bytes[at+i];o.geometry.setAttribute('color',new T.BufferAttribute(c,3,true));
   const m=o.material.clone();m.vertexColors=true;m.name='paint-ao';m.userData={...m.userData,r2822Gain:gain};o.material=m;});}
