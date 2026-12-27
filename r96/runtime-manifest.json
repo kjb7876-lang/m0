@@ -6058,6 +6058,11 @@
       "sha256": "6e9479d4fc5a5535947cc966ff6c6fe0f462b81d5bff497ff8a6de7fc461d8d0"
     },
     {
+      "path": "assets/mob3d/r2801-hando02-nameless-sword-trace.glb",
+      "bytes": 286556,
+      "sha256": "e71cbc3d0d688b18e872e50d4ffa343f867f89872d3332d9dda8da94c9b9f83d"
+    },
+    {
       "path": "assets/mob3d/r2801-kair02-time-gatekeeper-45.glb",
       "bytes": 405112,
       "sha256": "ce9b16aae4e92d1bf5a7fe7c46d62d1cb6486dc35472855f7429f1c352ea2862"
@@ -6321,11 +6326,6 @@
       "path": "assets/mob3d/r2816-kair10-time-gatekeeper-40.glb",
       "bytes": 434672,
       "sha256": "995b31a72dbc9c5c3abd25581a4b763bb3f69b7ddfb5768b0dce39e1474d43c2"
-    },
-    {
-      "path": "assets/mob3d/r2817-hando02-nameless-sword-trace.glb",
-      "bytes": 482852,
-      "sha256": "4bd58340c25b50438b4b6b2f921f1a0cb42ac83787bf53acdc0b722c0f7cf29e"
     },
     {
       "path": "assets/mob3d/r2817-kair03-timecore-order-wave-5.glb",
@@ -101735,7 +101735,7 @@
     {
       "path": "mob-3d-hf-r1410.js",
       "bytes": 124876,
-      "sha256": "585d08225bd5dc0a8b63327566179f90993cdf05fbfb83773bbd47ebc33aa914"
+      "sha256": "6509e42a0c927af9f904b8f718294c4f92bd83ce7753503f4bd53199ca275561"
     },
     {
       "path": "mob-3d-hq-r1339.js",
@@ -103889,7 +103889,7 @@
     }
   ],
   "fileCount": 20777,
-  "totalBytes": 2936742927,
+  "totalBytes": 2936546631,
   "webHTMLSha256": "1eb6db7c57ac7d0f0c53964076516948c7fdb633793e2c3956e1f648f28f4da3",
   "largest": [
     {
