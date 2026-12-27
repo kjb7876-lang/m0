@@ -1,7 +1,5 @@
 // R2794 떠다니는 몹 열아홉: 부조 인형을 원화에서 깎은 입체 몸으로(도구 r96/tools/r2793). 재는 것은 ../mob3d/hull.cjs. 한 종만: node r2794-cpu-check.cjs <종류>
 require('../mob3d/hull.cjs')('R2794',__filename,[
- {kind:'relief150',name:'시간핵의 명령 파동',zone:'kair03',glb:'assets/mob3d/r2794-kair03-timecore-order-wave-5.glb',art:'assets/r1395/107-kair03-timecore-order-wave-5/'},
  {kind:'relief150b',name:'시간핵의 명령 파동 3',zone:'kair03',glb:'assets/mob3d/r2794-kair03-timecore-order-wave-3.glb',art:'assets/r1395/106-kair03-timecore-order-wave-3/',twin:'relief150'},
  {kind:'relief155',name:'기억절제 연결자',zone:'hando02',glb:'assets/mob3d/r2794-hando02-memory-excision-linker.glb',art:'assets/r1395/111-hando02-memory-excision-linker/'},
- {kind:'relief161',name:'지워진 CCTV 기록의 잔향',zone:'murder02',glb:'assets/mob3d/r2794-murder02-erased-cctv-echo-1.glb',art:'assets/r1395/116-murder02-erased-cctv-echo-1/'},
 ]);

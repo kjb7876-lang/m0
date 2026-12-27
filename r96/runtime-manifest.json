@@ -5983,16 +5983,6 @@
       "sha256": "354cb6a5c6854ab3116504e90a6e12566feb3177324c6b548afa1178f4681a95"
     },
     {
-      "path": "assets/mob3d/r2794-kair03-timecore-order-wave-5.glb",
-      "bytes": 404644,
-      "sha256": "c34a90a5eef603f74b486a349125166455798addb6d3b9f3d5cd2e80eeef7101"
-    },
-    {
-      "path": "assets/mob3d/r2794-murder02-erased-cctv-echo-1.glb",
-      "bytes": 312308,
-      "sha256": "f72fcef6b256d37c747ce70ce1fd5ee5d7e18dbacbd83de2616461254facf98b"
-    },
-    {
       "path": "assets/mob3d/r2794-murder03-rooftop-memory-echo-1.glb",
       "bytes": 474240,
       "sha256": "5d2a488b111152470e4d796310803ad1ace067a5f4e3bee8836a22d7956b74ca"
@@ -6063,11 +6053,6 @@
       "sha256": "6e9479d4fc5a5535947cc966ff6c6fe0f462b81d5bff497ff8a6de7fc461d8d0"
     },
     {
-      "path": "assets/mob3d/r2801-hando02-nameless-sword-trace.glb",
-      "bytes": 286556,
-      "sha256": "e71cbc3d0d688b18e872e50d4ffa343f867f89872d3332d9dda8da94c9b9f83d"
-    },
-    {
       "path": "assets/mob3d/r2801-kair02-time-gatekeeper-45.glb",
       "bytes": 405112,
       "sha256": "ce9b16aae4e92d1bf5a7fe7c46d62d1cb6486dc35472855f7429f1c352ea2862"
@@ -6091,11 +6076,6 @@
       "path": "assets/mob3d/r2801-kair09-time-gatekeeper-35.glb",
       "bytes": 463464,
       "sha256": "191f75c6a75e04ebd0b05f1849201e6c2aaa2a8e2ffb981c01a712a52776fb35"
-    },
-    {
-      "path": "assets/mob3d/r2801-mechanized-obedience-seal-orb.glb",
-      "bytes": 423000,
-      "sha256": "dd121b33429e6123b7bd6fbddeb81865a6a9044232109b5da948cecf157039cb"
     },
     {
       "path": "assets/mob3d/r2801-murder01-rain-crosswalk-echo-1.glb",
@@ -6156,11 +6136,6 @@
       "path": "assets/mob3d/r2803-time-gatekeeper-42.glb",
       "bytes": 179264,
       "sha256": "53bfb462a29a7b8c23773c1351f811467f0dd4bd4145d07ed7c792ab733d91ad"
-    },
-    {
-      "path": "assets/mob3d/r2804-root-spilled-afterimage.glb",
-      "bytes": 278932,
-      "sha256": "4a5291fac8019ed56f8a33e97808dc9c87c17290bac87359515d5f3b00522d00"
     },
     {
       "path": "assets/mob3d/r2805-first-order-drill-knight.glb",
@@ -6346,6 +6321,31 @@
       "path": "assets/mob3d/r2816-kair10-time-gatekeeper-40.glb",
       "bytes": 434672,
       "sha256": "995b31a72dbc9c5c3abd25581a4b763bb3f69b7ddfb5768b0dce39e1474d43c2"
+    },
+    {
+      "path": "assets/mob3d/r2817-hando02-nameless-sword-trace.glb",
+      "bytes": 482852,
+      "sha256": "4bd58340c25b50438b4b6b2f921f1a0cb42ac83787bf53acdc0b722c0f7cf29e"
+    },
+    {
+      "path": "assets/mob3d/r2817-kair03-timecore-order-wave-5.glb",
+      "bytes": 354460,
+      "sha256": "72e5a2affa5baac2d2d29b9dd1c7b63cdb7c84592760ea320ad84bc9adaba9d2"
+    },
+    {
+      "path": "assets/mob3d/r2817-mechanized-obedience-seal-orb.glb",
+      "bytes": 376572,
+      "sha256": "ecd20e31da33a7ebca32711a8f12e1273264cf986aeb70e09da039607dea8202"
+    },
+    {
+      "path": "assets/mob3d/r2817-murder02-erased-cctv-echo-1.glb",
+      "bytes": 275372,
+      "sha256": "bde24e2b18b4c0b5347b6ae7215abe0e8097bdc94bb9f62c15088f9dac191705"
+    },
+    {
+      "path": "assets/mob3d/r2817-root-spilled-afterimage.glb",
+      "bytes": 491852,
+      "sha256": "485da8150acb9677a3a1774c6d0dcd5ed58d049bacdbe066fd889cb0ececbe2c"
     },
     {
       "path": "assets/murder/hotel_clerk.png",
@@ -101444,8 +101444,8 @@
     },
     {
       "path": "mob-3d-hf-r1410.js",
-      "bytes": 124830,
-      "sha256": "a14e15e55710715096f4883fb5acd8975a5763543add9ff543fc8835fcf0816b"
+      "bytes": 124822,
+      "sha256": "cd8d1b8af7b8b50f67db08851082eb3617513f9b47ee81e1e8e30834a1776d98"
     },
     {
       "path": "mob-3d-hq-r1339.js",
@@ -103599,7 +103599,7 @@
     }
   ],
   "fileCount": 20719,
-  "totalBytes": 2931112949,
+  "totalBytes": 2931388609,
   "webHTMLSha256": "21db275d64f015ed69a3bf325d1ed21747b5317f5e2bb033d4cc567eab58ac3b",
   "largest": [
     {
