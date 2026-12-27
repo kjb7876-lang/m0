@@ -99474,8 +99474,8 @@
     },
     {
       "path": "boss-r205.js",
-      "bytes": 15975,
-      "sha256": "ee55689f181ecc55177a76b4b4d8f0f0e19b0573a3e283277eeaf1617b9f91dd"
+      "bytes": 16546,
+      "sha256": "043912eb6f3c2de09da443efe710da9cb0e930cbeac85e6d983baf9fcb3e53fb"
     },
     {
       "path": "boss-rig-r1488.js",
@@ -100349,8 +100349,8 @@
     },
     {
       "path": "combat-r170.js",
-      "bytes": 63635,
-      "sha256": "68f4b79a066270e49c651d1e7059dbbd54a2d6fdff51b675e8431d6590eb78e4"
+      "bytes": 63657,
+      "sha256": "9ec4f3366a8ff9321cc1d0f39588dffc52a1a1141ba323c629cd879543a700e2"
     },
     {
       "path": "combat-r98.js",
@@ -104024,7 +104024,7 @@
     }
   ],
   "fileCount": 20804,
-  "totalBytes": 2947521686,
+  "totalBytes": 2947522279,
   "webHTMLSha256": "1eb6db7c57ac7d0f0c53964076516948c7fdb633793e2c3956e1f648f28f4da3",
   "largest": [
     {
