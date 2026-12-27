@@ -25,7 +25,7 @@ const F=()=>window.__STORYWORLD_FIELDS_R61__;
 const bossClass=e=>!!(e&&(e.boss||e.persona||e.cosmic||e.trial));
 const R137=()=>window.__STORYWORLD_COMBAT_R137__;
 const midClass=e=>!!e&&!e.boss&&(e.midboss===true||e.wardChampionR81===true||!!R137()?.midClass?.(e));
-const ENRAGE_AT=.3,ENRAGE_STAT=1.66,ENRAGE_DMG=ENRAGE_STAT,ENRAGE_SIZE=1.06,ENRAGE_REGEN=.006,ENRAGE_RANGE=2,ECHO_GAP=26,MOVE_MAX=7;
+const ENRAGE_AT=.3,ENRAGE_STAT=1.66,ENRAGE_DMG=ENRAGE_STAT,ENRAGE_SIZE=1.06,ENRAGE_REGEN=.006,HARD_REGEN=.003,ENRAGE_RANGE=2,ECHO_GAP=26,MOVE_MAX=7;
 // R217(사용자 2026-11-02 "뿌리보스 분신사용쿨타임 증가 현재의 66프로이상너프", "보스들 크기 플레이어 최소1.6배이상은되도록 보라검천사보스 지금 너무 작게나옴"):
 //  · 뿌리의 문지기(dist00 보스) 환영 간격 ×3(26초 → 78초) — 사용 빈도 약 67% 줄임.  · 보스·중간보스는 그림 키가 영웅의 1.6배 아래로 내려가지 않게(중간보스 절반 규칙 뒤에 적용).
 const ROOT_GAP_MUL=3,MIN_BOSS_H=1.6;
@@ -77,10 +77,14 @@ function enrageTick(){const list=typeof hazards!=='undefined'&&Array.isArray(haz
 
 // R1150: 광폭화 중 공격 속도(쿨다운 1.66배 빨리)·초당 최대 체력 0.6% 재생. 재생은 R384 서사 붙잡기(hold) 동안 멈춘다(붙잡힌 보스가 음성 동안 차오르지 않게).
 const holdNow=()=>{try{return window.__STORYWORLD_CINEMA_SYNC_R384__?.inspect?.()?.bossMode==='hold';}catch(_){return false;}};
+// R2684(사용자 2026-12-27 카드 "1.3배 + 재생 0.3%"): 이야기 하드의 끝 보스는 체력이 노말의 1.3배(combat-r170 HARD_BOSS)라 0.6% 재생을 못 이긴다 → 그 보스만 초당 0.3%.
+//  무한생존·무한의 탑과, 한 명씩 나오는 시련·페르소나·수문장(1.3배를 받지 않음)은 0.6% 그대로.
+const hardStory=()=>room.difficultyR63==='hard'&&!room.towerR1431&&!window.__STORYWORLD_SURVIVAL_R600__?.active?.();
+const regenOf=e=>hardStory()&&!e.trial&&!e.persona&&!e.cosmic?HARD_REGEN:ENRAGE_REGEN;
 function enrageAfter(dt){if(!(dt>0)||!Number.isFinite(dt))return;let hold=null;
  for(const e of room.enemies||[]){if(!e||!e.r205Enraged||!(e.hp>0)||!bossClass(e))continue;
   if(Number.isFinite(e.cd)&&e.cd>0)e.cd=Math.max(0,e.cd-dt*(ENRAGE_STAT-1));
-  if(Number.isFinite(e.maxHp)&&e.maxHp>0&&e.hp<e.maxHp){if(hold===null)hold=holdNow();if(!hold){e.hp=Math.min(e.maxHp,e.hp+e.maxHp*ENRAGE_REGEN*dt);stats.regen=(stats.regen||0)+1;}}}}
+  if(Number.isFinite(e.maxHp)&&e.maxHp>0&&e.hp<e.maxHp){if(hold===null)hold=holdNow();if(!hold){e.hp=Math.min(e.maxHp,e.hp+e.maxHp*regenOf(e)*dt);stats.regen=(stats.regen||0)+1;}}}}
 // R1150: 방어 — 광폭화 보스가 받는 피해 ÷1.66.
 if(typeof hitEnemy==='function'){const base=hitEnemy;hitEnemy=function(e,value,...a){try{if(prefs.enrage&&e&&e.r205Enraged&&e.hp>0&&bossClass(e)&&solo()&&Number.isFinite(value)&&value>0){value/=ENRAGE_STAT;stats.guarded=(stats.guarded||0)+1;}}catch(err){fail(err);}return base.call(this,e,value,...a);};}
 // ---- 연결 ----------------------------------------------------------------------------------------
@@ -115,6 +119,6 @@ if(typeof drawEnemy==='function'){const base=drawEnemy;drawEnemy=function(e,...a
  const big=prefs.minSize&&recOK()&&e.hp>0&&(bossClass(e)||midClass(e)||e.midboss),st=big?ctx.commands.length:0;
  try{return base.apply(this,arguments);}finally{if(k!==1)e.defScale=ds;if(big)try{fitMin(st);}catch(err){fail(err);}}};}
 function set(p={}){for(const k of Object.keys(DEFAULTS))if(typeof p[k]==='boolean')prefs[k]=p[k];try{localStorage.setItem(KEY,JSON.stringify(prefs));}catch(_){}return{...prefs};}
-window.__STORYWORLD_BOSS_R205__=Object.freeze({revision:REV,fitBody,set,bossClass,midClass,enrage,scaleRanges,constants:{ENRAGE_AT,ENRAGE_DMG,ENRAGE_STAT,ENRAGE_REGEN,ENRAGE_SIZE,ENRAGE_RANGE,ECHO_GAP,MOVE_MAX,ROOT_GAP_MUL,MIN_BOSS_H},rootBoss,gapOf,
+window.__STORYWORLD_BOSS_R205__=Object.freeze({revision:REV,fitBody,set,bossClass,midClass,enrage,scaleRanges,constants:{ENRAGE_AT,ENRAGE_DMG,ENRAGE_STAT,ENRAGE_REGEN,HARD_REGEN,ENRAGE_SIZE,ENRAGE_RANGE,ECHO_GAP,MOVE_MAX,ROOT_GAP_MUL,MIN_BOSS_H},rootBoss,gapOf,
  inspect:()=>({revision:REV,prefs:{...prefs},stats:{...stats},moving:moving.size,lastError})});
 })();

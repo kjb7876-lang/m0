@@ -45,6 +45,16 @@ const mk=o=>({id:'boss',boss:true,hp:1000,maxHp:1000,defScale:2,radius:.9,x:5,y:
  const d=mk({id:'dead',hp:0});g.room.enemies.push(d);d.r205Enraged={at:0};g.step(1);ok('dead enraged boss is not revived',d.hp===0);
  const c=mk({id:'calm',hp:900});g.room.enemies.push(c);g.step(1);ok('no regen before enrage',c.hp===900);
  vm.runInContext('modal={}',g);b.hp=300;g.step(1);ok('no regen while paused (modal)',b.hp===300);}
+// R2684(사용자 2026-12-27 카드 "1.3배 + 재생 0.3%"): 이야기 하드의 끝 보스만 초당 0.3%, 이지·노말·무한생존·무한의 탑·한 명씩 나오는 시련·페르소나·수문장은 0.6% 그대로
+{const rate=(o={},room={},active=null)=>{const g=env(),b=mk({hp:250,...o});Object.assign(g.room,room);if(active!==null)g.window.__STORYWORLD_SURVIVAL_R600__={active:()=>active};g.room.enemies.push(b);g.step(1/60);const h0=b.hp;g.step(1);return b.hp-h0;};
+ for(const layer of ['STORY','DREAM'])ok('R2684 story hard end boss regenerates 0.3%/s ('+layer+')',near(rate({},{layer,difficultyR63:'hard'},false),3,.08),rate({},{layer,difficultyR63:'hard'},false));
+ for(const d of ['easy','normal',undefined,'HARD?'])ok('R2684 difficulty '+d+' keeps 0.6%/s',near(rate({},{difficultyR63:d},false),6,.15));
+ ok('R2684 survival hard keeps 0.6%/s',near(rate({},{difficultyR63:'hard'},true),6,.15));
+ ok('R2684 infinite tower hard keeps 0.6%/s',near(rate({},{difficultyR63:'hard',towerR1431:true},false),6,.15));
+ for(const k of ['trial','persona','cosmic'])ok('R2684 hard '+k+' boss keeps 0.6%/s',near(rate({[k]:true},{difficultyR63:'hard'},false),6,.15));
+ {const g=env(),b=mk({hp:999});g.room.difficultyR63='hard';b.r205Enraged={at:0};g.room.enemies.push(b);g.step(2);ok('R2684 hard regen never exceeds max HP',b.hp===1000,b.hp);}
+ {const g=env({hold:true}),b=mk({hp:250});g.room.difficultyR63='hard';g.room.enemies.push(b);g.step(1/60);const h0=b.hp;g.step(1);ok('R2684 hard regen also stops while held',b.hp===h0);}
+ {const g=env(),b=mk({hp:250});g.room.enemies.push(b);g.room.difficultyR63='hard';g.step(1/60);let h=b.hp;g.step(1);const x=b.hp-h;g.room.difficultyR63='normal';h=b.hp;g.step(1);ok('R2684 changing difficulty mid-fight changes the rate',near(x,3,.08)&&near(b.hp-h,6,.15),[x,b.hp-h]);}}
 // 생존 모드 체력 잠금(guardBossHp 처럼 접근자)에서도 재생이 들어감
 {const g=env(),b=mk({hp:250});let v=250;Object.defineProperty(b,'hp',{configurable:true,enumerable:true,get:()=>v,set:n=>{if(n>=v)v=n;else v=Math.max(n,v-60);}});
  g.room.enemies.push(b);g.step(1/60);const h0=b.hp;g.step(1);ok('regen goes through an hp accessor (survival guard)',near(b.hp-h0,6,.15),b.hp-h0);}
