@@ -19979,7 +19979,6 @@
     "assets/mob3d/r2819-memory-excision-linker.glb",
     "assets/mob3d/r2819-rain-crosswalk-echo.glb",
     "assets/mob3d/r2819-first-order-drill-knight.glb",
-    "assets/mob3d/r2819-alien-invader.glb",
     "assets/mob3d/r2801-hando02-nameless-sword-trace.glb",
     "assets/mob3d/r2801-kair08-time-gatekeeper-28.glb",
     "assets/mob3d/r2801-kair08-time-gatekeeper-30.glb",
@@ -19987,7 +19986,8 @@
     "assets/mob3d/r2820-bomb-memory-cyber-hound.glb",
     "assets/mob3d/r2820-city-eating-endings.glb",
     "assets/mob3d/r2820-sealed-names.glb",
-    "assets/mob3d/r2820-stand-gaze.glb"
+    "assets/mob3d/r2820-stand-gaze.glb",
+    "assets/mob3d/r2808-alien-invader.glb"
   ],
   "mediaPaths": [
     "assets/final42-r88/effects/081/atlas.png",
@@ -21062,5 +21062,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "fbf3edcd90dfeb961347f9a0a3ffb0bb1fe298571dacf40f21d69b12b6788530"
+  "runtimeManifestSHA256": "d198a1732d78fb633a6e4ab710f4f4db45c785d843bebbf562fd4ac9a088acad"
 }

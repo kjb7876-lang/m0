@@ -6133,6 +6133,11 @@
       "sha256": "859f4c65100137f6eecc9a470d1203b00ad50ae8e36088137b8eaf36050cc8b1"
     },
     {
+      "path": "assets/mob3d/r2808-alien-invader.glb",
+      "bytes": 375360,
+      "sha256": "ca703fd681ecd86051302a7c7c264035caf27e0bd67453cf667a26783c5688b6"
+    },
+    {
       "path": "assets/mob3d/r2808-re-raised-challenger.glb",
       "bytes": 359212,
       "sha256": "82f862947e1b3eaa40614414f6db72993f9a0187b2d560d4b0080790576459b0"
@@ -6306,11 +6311,6 @@
       "path": "assets/mob3d/r2818-murder04-unsubmitted-sentence.glb",
       "bytes": 423708,
       "sha256": "ed6c75e918604bc45f762f353736b89e8d741efc19f05c21a234e881e6acedd7"
-    },
-    {
-      "path": "assets/mob3d/r2819-alien-invader.glb",
-      "bytes": 433200,
-      "sha256": "81773f94ea3375d131e6b99076cf0ec6ea8cd08e3f32aa65bd164bff83e2b617"
     },
     {
       "path": "assets/mob3d/r2819-first-order-drill-knight.glb",
@@ -101734,8 +101734,8 @@
     },
     {
       "path": "mob-3d-hf-r1410.js",
-      "bytes": 124784,
-      "sha256": "569ee78934110441960c062dc40215d284eb3ef99456d7959c65f7b13c0c6a5b"
+      "bytes": 124794,
+      "sha256": "b280dadb733ff625175c2ff2be273c590699f5bf311944fb11cfcb7e49f02cbe"
     },
     {
       "path": "mob-3d-hq-r1339.js",
@@ -103889,7 +103889,7 @@
     }
   ],
   "fileCount": 20777,
-  "totalBytes": 2937281371,
+  "totalBytes": 2937223541,
   "webHTMLSha256": "1eb6db7c57ac7d0f0c53964076516948c7fdb633793e2c3956e1f648f28f4da3",
   "largest": [
     {
