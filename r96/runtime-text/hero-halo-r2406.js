@@ -31,9 +31,10 @@ const scorch=(x,y,R,a,t)=>on&&!!image('hunter')&&under(()=>cell('scorch',t*8,x,y
 const gears=(x,y,R,t,a,dir)=>{if(!on||!image('seoha-gears'))return false;const k=fin(t)?t*10:0;return under(()=>cell('gear',dir<0?-k:k,x,y,R*T.gear[2],.64*(fin(a)?a:0)));};
 /* R2408 피안화 기둥(16칸, 4×4): 앞 여덟 칸은 기둥, 뒤 여덟 칸은 흩어짐. (x,y) = 기둥 발, w = 칸 너비, down = 거꾸로 매달려 핀다 */
 const LP='assets/r2408/rose-pillar.webp';
-function lilyImage(){const r=typeof readyImage==='function'?readyImage(LP):null;if(r?.image)return r.image;const t=Date.now();if(t-(asked.get(LP)||0)>1500){asked.set(LP,t);if(typeof ensureImages==='function')Promise.resolve(ensureImages([LP])).catch(()=>{});}return null;}
-function lily(i,x,y,w,alpha,down){const im=on&&lilyImage();if(!im)return false;if(!(w>0)||!(alpha>.01)||!fin(x+y+w))return true;const n=clamp(Math.floor(i),0,15),px=n<8?.5:.4888,py=n<8?.83:.5581;
- ctx.save();try{ctx.globalCompositeOperation='source-over';ctx.globalAlpha*=Math.min(CAP,alpha);ctx.translate(x,y);if(down)ctx.scale(1,-1);ctx.drawImage(im,(n&3)*256,(n>>2)*256,256,256,-px*w,-py*w,w,w);stats.drawn++;}finally{ctx.restore();}return true;}
+const lilyPath=()=>window.__STORYWORLD_GEMINI_FX_R3272__?.path(LP)||LP;/* R3272 새 시트는 열여섯 칸 모두 발이 기준점 */
+function lilyImage(){const p=lilyPath();const r=typeof readyImage==='function'?readyImage(p):null;if(r?.image)return r.image;const t=Date.now();if(t-(asked.get(p)||0)>1500){asked.set(p,t);if(typeof ensureImages==='function')Promise.resolve(ensureImages([p])).catch(()=>{});}return null;}
+function lily(i,x,y,w,alpha,down){const im=on&&lilyImage();if(!im)return false;if(!(w>0)||!(alpha>.01)||!fin(x+y+w))return true;const n=clamp(Math.floor(i),0,15),foot=n<8||lilyPath()!==LP,px=foot?.5:.4888,py=foot?.83:.5581,c=im.naturalWidth/4||256;
+ ctx.save();try{ctx.globalCompositeOperation='source-over';ctx.globalAlpha*=Math.min(CAP,alpha);ctx.translate(x,y);if(down)ctx.scale(1,-1);ctx.drawImage(im,(n&3)*c,(n>>2)*c,c,c,-px*w,-py*w,w,w);stats.drawn++;}finally{ctx.restore();}return true;}
 /* R2409: 고른 영웅의 시트를 첫 발동 전에 받아 둔다. 지역이 바뀌면 그림이 비워지므로 그때마다 한 번 */
 const OWN=new Set(['lauren','seoha','michaela','hunter']);let warmed='';
 if(typeof tick==='function'){const base=tick,w=function(...a){const r=base.apply(this,a);try{const h=typeof player==='object'&&player?player.hero:'';if(on&&OWN.has(h)){const k=h+':'+(typeof room==='object'&&room?room.id:'');if(k!==warmed){const a=image(h),b=h!=='seoha'||image('seoha-gears');if(a&&b)warmed=k;}}}catch(_){}return r;};for(const k of Object.keys(base))try{w[k]=base[k];}catch(_){}tick=w;}

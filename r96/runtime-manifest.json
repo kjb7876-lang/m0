@@ -51113,6 +51113,36 @@
       "sha256": "cdc7e643ba9c9d83311b89bba555d9bdd70e82b0977ff9b859e783f56fc04799"
     },
     {
+      "path": "assets/r3272/lauren-q.webp",
+      "bytes": 599170,
+      "sha256": "63c85a3af5d41313a46a851f66093069b63c2de38f3c84feae1c9513ac4a571f"
+    },
+    {
+      "path": "assets/r3272/neon-w.webp",
+      "bytes": 815368,
+      "sha256": "7e7762c92d0cc7017098b4144ac0aee21ab1d5ebae95fd4ba532756e1187d198"
+    },
+    {
+      "path": "assets/r3272/nuke.webp",
+      "bytes": 673526,
+      "sha256": "457b16d545178e927e55d0485192aa960051bffb4ed052ee4921d796564e00ca"
+    },
+    {
+      "path": "assets/r3272/rose-pillar.webp",
+      "bytes": 646832,
+      "sha256": "3b24a278957078991326da0d2e8c007afe2bb7164e0f8ff1076fb6fbe856103a"
+    },
+    {
+      "path": "assets/r3272/seoha-r.webp",
+      "bytes": 822158,
+      "sha256": "40d6ec8e3feaa8e278fd4776208542a5bbb5e44a9be850b59efc3c3efe1d7bdc"
+    },
+    {
+      "path": "assets/r3272/wave.webp",
+      "bytes": 357166,
+      "sha256": "ada6154f5799a030ef2f4168be1658eb92a315b93c99ecfcf4d322666e60a192"
+    },
+    {
       "path": "assets/r3290/sfx/index.json",
       "bytes": 3937,
       "sha256": "baf325c0e850a95ebffd0f74cd7baa6a67b82209b24e4a92b5d3523b35caea27"
@@ -100589,8 +100619,8 @@
     },
     {
       "path": "decode-ahead-r1714.js",
-      "bytes": 33265,
-      "sha256": "38ffc9330d60a6b0899bfc920c0bf992bc72f1b9e3b92a54cbc5187726a94c17"
+      "bytes": 33394,
+      "sha256": "1f6f028d63921bfb645e4aa87bd11e9b91cbc98046a804538487a0a55ca9c7e4"
     },
     {
       "path": "delivery/additional-audio13-20261005/processed/sfx-candidate/Resonance_energy_gai__2-1791000424116-211cce07.ogg",
@@ -100639,8 +100669,8 @@
     },
     {
       "path": "disaster-art-r2403.js",
-      "bytes": 12816,
-      "sha256": "f4c5da7063f004c52430d85071aa11b93c82c25ef780088781c373be5e1a72f3"
+      "bytes": 13020,
+      "sha256": "c5fd333713b3939aa1927d255f5b86b9a40874b99c09348a6e03b1454d301534"
     },
     {
       "path": "disaster-r330.js",
@@ -101079,8 +101109,8 @@
     },
     {
       "path": "fx-eden-r108.js",
-      "bytes": 33483,
-      "sha256": "a53b598f39390ef939216aa91a2cf555c76c4c0bd3e630c2388a532a0b296731"
+      "bytes": 33752,
+      "sha256": "2a473af5707380909953717f212b0b77e2e54e0eace2a6a373f23e004b374171"
     },
     {
       "path": "fx-haze-r1690.js",
@@ -101116,6 +101146,11 @@
       "path": "gear-r1032.js",
       "bytes": 28092,
       "sha256": "91d4a126bbbe79c37fc44ee9da2a6312d602c855569a11acffbc98747f9a5f16"
+    },
+    {
+      "path": "gemini-fx-r3272.js",
+      "bytes": 1735,
+      "sha256": "dc69de1f97b8bd8c213407aa0b76ea8d1ad562ed2f932732408553d2c483039c"
     },
     {
       "path": "gimmick-must-r2510.js",
@@ -101304,8 +101339,8 @@
     },
     {
       "path": "hero-halo-r2406.js",
-      "bytes": 6436,
-      "sha256": "d39e739fcb34d3db5f1ea6afb637721fc6f080dd9e32b9bc93d4d7e34e4379ef"
+      "bytes": 6631,
+      "sha256": "79d3e71ab15aa340af1b04cf24f35830be69a0dc69fbddb693f7422c7d5f41b4"
     },
     {
       "path": "hero-harmony-r1030.js",
@@ -101709,8 +101744,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 6625206,
-      "sha256": "9945549d865f2653a3866c56bdff1d60a923145897c7a216a120d1c7624a92f5"
+      "bytes": 6625251,
+      "sha256": "3f84b7616338387e142ba09b1153b1bdfa799be6811d9b9a8d583691df9d0e96"
     },
     {
       "path": "ink-chars-r1090.js",
@@ -103389,8 +103424,8 @@
     },
     {
       "path": "skill-sig-r2401.js",
-      "bytes": 13553,
-      "sha256": "d7a518cb865d68d8956918f2f02e2bb4e31882dcecb3cc0a0bb8779192d57769"
+      "bytes": 13757,
+      "sha256": "9656e024d84ae115419e7a79ad594a493c07a8a5126ca5498c1f364a5baafc31"
     },
     {
       "path": "skill-style-r972.js",
@@ -104153,9 +104188,9 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 20830,
-  "totalBytes": 2953081816,
-  "webHTMLSha256": "9945549d865f2653a3866c56bdff1d60a923145897c7a216a120d1c7624a92f5",
+  "fileCount": 20837,
+  "totalBytes": 2956998817,
+  "webHTMLSha256": "3f84b7616338387e142ba09b1153b1bdfa799be6811d9b9a8d583691df9d0e96",
   "largest": [
     {
       "path": "index.html",

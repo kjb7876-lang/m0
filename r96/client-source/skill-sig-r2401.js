@@ -17,7 +17,7 @@ const TABLE=Object.freeze({
  'seoha-q':D(448,112,0,.5,12,.045,0,{reach:12,lift:.4}),'seoha-w':D(288,184,.5,.62,16,.06,236,{follow:true}),'seoha-r':D(448,256,.5,.58,20,.095,570),
  'gunner-r':D(320,288,.5,.74,18,.06,430),'hunter-r':D(288,224,.5,.64,16,.05,270),'michaela-q':D(320,208,.5,.6,16,.055,320),'michaela-w':D(448,112,0,.5,12,.05,0,{lift:.4,tall:96}),'michaela-e':D(224,352,.5,.82,14,.05,128),'hwando-q':D(320,208,.5,.62,14,.05,310,{follow:true}),
  ...Object.fromEntries(['lauren','neon','seoha','hunter','michaela','hwando'].map(h=>['dash-'+h,D(352,120,0,.5,12,.045,0,{lift:.3})]))});
-const path=k=>DIR+k+'.webp',OF=h=>Object.keys(TABLE).filter(k=>k.startsWith(h+'-')||k==='dash-'+h);
+const path=k=>{const p=DIR+k+'.webp';return window.__STORYWORLD_GEMINI_FX_R3272__?.path(p)||p;}/* R3272 새로 그린 시트 */,OF=h=>Object.keys(TABLE).filter(k=>k.startsWith(h+'-')||k==='dash-'+h);
 let on=true;try{if(JSON.parse(localStorage.getItem(KEY)||'null')?.on===false)on=false;}catch(_){}
 const stats={spawned:0,drawn:0,cleaned:0,fallback:0,errors:0};let lastError=null,home=null,warmed='',installed=false;const fail=e=>{stats.errors++;lastError=String(e?.stack||e).slice(0,240);};
 const fin=v=>typeof v==='number'&&Number.isFinite(v),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),G=(f,d)=>{try{const v=f();return v===undefined?d:v;}catch(_){return d;}};
@@ -51,7 +51,7 @@ function step(){const h=hero(),id=h+':'+G(()=>room.id,'');if(h&&on&&warmed!==id)
 function place(p){const T=TABLE[p.k],u=TILE/34*zoom,q=project(p.x,p.y),lift=(T.lift||0)*G(()=>actorHeight(),66*zoom);if(T.px){const w=T.px*u*p.s;return {q,a:0,flip:1,w,h:w*T.h/T.w,lift};}
  const e=project(p.tx,p.ty),L=Math.max(1,Math.hypot(e.x-q.x,e.y-q.y)),a=Math.atan2(e.y-q.y,e.x-q.x);return {q,a,flip:Math.cos(a)<0?-1:1,w:L,h:clamp(L*T.h/T.w*1.15,48*u,T.tall?T.tall*u:T.reach?104*u:74*u)*p.s,lift};}
 function paint(){const g=ctx;if(!g||home!==room)return;for(const p of pool){if(!p.on||over(p))continue;const im=image(p.k),T=TABLE[p.k];if(!im)continue;const f=clamp(Math.floor((time-p.at)/T.step+1e-6),0,T.n-1),b=place(p);
- const run=()=>{g.save();try{g.globalCompositeOperation='source-over';g.globalAlpha=ALPHA;g.translate(b.q.x,b.q.y);if(b.lift)g.translate(0,-b.lift);if(b.a)g.rotate(b.a);if(b.flip<0)g.scale(1,-1);if(p.mir)g.scale(-1,1);g.drawImage(im,f%T.cols*T.w,Math.floor(f/T.cols)*T.h,T.w,T.h,-T.ax*b.w,-T.ay*b.h,b.w,b.h);}finally{g.restore();}};
+ const run=()=>{g.save();try{g.globalCompositeOperation='source-over';g.globalAlpha=ALPHA;g.translate(b.q.x,b.q.y);if(b.lift)g.translate(0,-b.lift);if(b.a)g.rotate(b.a);if(b.flip<0)g.scale(1,-1);if(p.mir)g.scale(-1,1);const z=im.naturalWidth/(T.cols*T.w)||1;/* 촘촘한 시트(R3272)는 칸도 그만큼 크다 */g.drawImage(im,f%T.cols*T.w*z,Math.floor(f/T.cols)*T.h*z,T.w*z,T.h*z,-T.ax*b.w,-T.ay*b.h,b.w,b.h);}finally{g.restore();}};
  if(typeof g.scope==='function')g.scope(p.owner,run);else run();stats.drawn++;}}
 // ── 겹친 옛 시전 층 ── 새 그림이 깔린 자리에 그려진 것만 뺀다
 const OLD=new Set(['sigil','storySourceSkill','pxfSprite','r102-air','r106-d2s','r108-eden','r163-pixelfx','r292-skill-fx','r101-air','r561-gravity','r437-neon-chain']),KEEP=/passive|pool|fog|companion|spirit|pxf-state|status|enemy|boss|hit|r240\d|spear-tip/i;
