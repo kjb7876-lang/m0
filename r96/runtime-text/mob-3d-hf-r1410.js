@@ -495,11 +495,12 @@ function tone(source,id){const dim=(DIM_WHITE[id]||1)*(source.userData?.r2822Gai
  m.alphaTest=Math.max(.005,m.alphaTest||0);
  const ao=m.vertexColors&&m.name==='paint-ao';
  // 점마다 적힌 굴곡 그늘(COLOR_0, R2821 r96/tools/r2793/ao.py)은 스스로 비추는 빛에도 곱한다. 안 그러면 절반이 지워진다.
- const old=m.onBeforeCompile,key=m.customProgramCacheKey;m.onBeforeCompile=function(shader,...a){old?.call(this,shader,...a);if(isCard(id))for(const n of ['map_fragment','emissivemap_fragment'])shader.fragmentShader=cardMap(shader.fragmentShader,T.ShaderChunk?.[n],n);if(ao)shader.fragmentShader=shader.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance*=vColor.rgb;');shader.fragmentShader=shader.fragmentShader.replace('#include <colorspace_fragment>',`#include <colorspace_fragment>
-${dim!==1?'gl_FragColor.rgb*='+dim.toFixed(3)+';':''}
+ const old=m.onBeforeCompile,key=m.customProgramCacheKey;m.onBeforeCompile=function(shader,...a){old?.call(this,shader,...a);if(isCard(id))for(const n of ['map_fragment','emissivemap_fragment'])shader.fragmentShader=cardMap(shader.fragmentShader,T.ShaderChunk?.[n],n);if(ao)shader.fragmentShader=shader.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance*=vColor.rgb;');if(dim!==1){shader.uniforms.r1410Dim={value:dim};shader.fragmentShader='uniform float r1410Dim;\n'+shader.fragmentShader;}/* R2823 밝기는 값으로 넘긴다: 글에 적으면 몹마다 셰이더를 새로 만들어 처음 나올 때 멈칫한다 */
+  shader.fragmentShader=shader.fragmentShader.replace('#include <colorspace_fragment>',`#include <colorspace_fragment>
+${dim!==1?'gl_FragColor.rgb*=r1410Dim;':''}
 float r1410Luma=dot(gl_FragColor.rgb,vec3(.2126,.7152,.0722));
 gl_FragColor.rgb=clamp((mix(vec3(r1410Luma),gl_FragColor.rgb,.9)*1.2-.5)*1.22+.5,0.0,1.0);`);};
- m.customProgramCacheKey=function(){return(key?.call(this)||'')+'|r1410-hanji-tone-v1'+(dim!==1?'|'+dim:'')+(isCard(id)?'|card':'')+(ao?'|ao':'');};m.needsUpdate=true;return m;}
+ m.customProgramCacheKey=function(){return(key?.call(this)||'')+'|r1410-hanji-tone-v1'+(dim!==1?'|dim':'')+(isCard(id)?'|card':'')+(ao?'|ao':'');};m.needsUpdate=true;return m;}
 function inkMaterial(scaleX,ink){const w=(ink.width/Math.max(1e-9,Math.abs(scaleX)||1)).toFixed(6);const m=new T.MeshBasicMaterial({color:ink.color,side:T.BackSide,transparent:true,opacity:ink.opacity??1,depthTest:true,depthWrite:!ink.pale});
  if(ink.pale){m.premultipliedAlpha=true;m.blending=T.CustomBlending;m.blendEquation=T.MaxEquation;}/* 잎 껍질이 여러 겹 겹쳐도 더 밝아지지 않는다 */
  m.onBeforeCompile=shader=>{shader.vertexShader=shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n#if defined( USE_SKINNING )\ntransformed += normalize( objectNormal ) * '+w+';\n#endif');};
@@ -517,14 +518,16 @@ const shadeBook=()=>shadeFile||(shadeFile=(async()=>{try{const r=await fetch('as
 // 첫 부름부터 2.5초까지만 기다린다. 그 안에 못 받으면 그늘 없이 내보내고, 늦게라도 받으면 그 뒤에 부르는 모델부터 입힌다.
 let shadeLimit=null;
 const shadeSoon=()=>Promise.race([shadeBook(),shadeLimit||(shadeLimit=new Promise(r=>setTimeout(r,2500,null)))]);
-async function shadeModel(scene,glb){let off=false;try{off=localStorage.getItem('storyworld.r2822.shade')==='off';}catch(_){}
- const book=off?null:await shadeSoon(),row=book&&Object.hasOwn(book.index,glb)&&book.index[glb];if(!row)return;const [at,count,gain]=row;
+const shadeOff=()=>{try{return localStorage.getItem('storyworld.r2822.shade')==='off';}catch(_){return false;}};
+const shadeEarly=()=>{if(!shadeOff())shadeSoon();};// R2823 모델과 함께 받기 시작해 기다림을 줄인다
+async function shadeModel(scene,glb){let bare=false;scene.traverse(o=>{if(o.isMesh&&!o.geometry.attributes.color)bare=true;});if(!bare)return;// 제 그늘이 적힌 새 모델은 기다리지 않는다
+ const book=shadeOff()?null:await shadeSoon(),row=book&&Object.hasOwn(book.index,glb)&&book.index[glb];if(!row)return;const [at,count,gain]=row;if(at+count>book.bytes.length)return;
  scene.traverse(o=>{if(!o.isMesh||o.geometry.attributes.color||o.geometry.attributes.position.count!==count||Array.isArray(o.material))return;
   const c=new Uint8Array(count*3);for(let i=0;i<count;i++)c[i*3]=c[i*3+1]=c[i*3+2]=book.bytes[at+i];o.geometry.setAttribute('color',new T.BufferAttribute(c,3,true));
   const m=o.material.clone();m.vertexColors=true;m.name='paint-ao';m.userData={...m.userData,r2822Gain:gain};o.material=m;});}
 /*r2822:end*/
 function load(id){
- const k=kinds[id]||(kinds[id]={state:'idle'});if(k.state!=='idle'||!T)return;k.state='loading';stats.loads++;const t0=performance.now();
+ const k=kinds[id]||(kinds[id]={state:'idle'});if(k.state!=='idle'||!T)return;k.state='loading';stats.loads++;const t0=performance.now();shadeEarly();
  Promise.all([modules(),fetch(KINDS[id].glb,{credentials:'same-origin'}).then(r=>{if(!r.ok)throw Error('GLB HTTP '+r.status);return r.arrayBuffer();})])
  .then(async([M,data])=>{const base=new URL('.',new URL(KINDS[id].glb,document.baseURI)).href;const gltf=await new M.GLTFLoader().setMeshoptDecoder(M.MeshoptDecoder).parseAsync(data,base);
   const pick=re=>gltf.animations.find(a=>re.test(a.name));
