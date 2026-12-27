@@ -12,11 +12,11 @@ def rows(c,f):
     W,H=c.size;p=c.load();return [[f(p[x,y]) for x in range(W)] for y in range(H)]
 def share(c,f,a=90):
     q=[p for p in PX(c) if p[3]>a];return sum(map(f,q))/max(1,len(q))
-# 헌터: 오른쪽 불길이 한 줄에서 곧게 잘리지 않는다 = 줄마다 가장 오른쪽 또렷한 점이 같은 x 에 몰리지 않는다
+# 헌터: 오른쪽 불길이 한 세로줄에 맞춰 잘리지 않는다 = 불길 높이의 많은 줄이 오른쪽 끝 9점 안에서 끝나면 잘린 것(뾰족한 불꽃 끝이면 몇 줄뿐이다)
 C=cells('hunter-r',6,16);v=[]
-for c in C[2:9]:
-    W,H=c.size;p=c.load();e=[max((x for x in range(W*4//5,W) if p[x,y][3]>140),default=-1) for y in range(H)];top=max(e);v.append(sum(x>=top-2 for x in e if x>=0))
-ok('헌터: 오른쪽 불길 끝이 곧은 세로줄이 아니다',max(v)<=22,v)
+for c in C[2:11]:
+    W,H=c.size;p=c.load();e=[x for x in(max((x for x in range(W*4//5,W) if p[x,y][3]>140),default=-1) for y in range(H)) if x>=0];v.append(round(sum(x>=max(e)-9 for x in e)/len(e),2))
+ok('헌터: 오른쪽 불길 끝이 한 세로줄에 맞춰 잘리지 않았다',max(v)<=.6,v)
 g=[round(sum(PX(c.getchannel('A')))/255/c.width/c.height,3) for c in C]
 ok('헌터: 불길이 뚝 끊기지 않고 끝까지 옅어진다',all(b<=a*1.12+.002 for a,b in zip(g[4:],g[5:])) and .0005<g[14]<.03,g)
 # 기억사수: 금 바깥에 떠 있는 하늘빛 고리 조각이 없다, 연기 속에 또렷한 파란 네모가 없다, 연기가 한 칸에 반 넘게 꺼지지 않는다

@@ -106,6 +106,11 @@ def faceless(big):
         im[...,1]=np.minimum(im[...,1],im[...,2]*.86);im[...,0]=np.minimum(im[...,0],im[...,1]*.84) # 메운 자리도 같은 흙빛
         out.append(pre(np.dstack([im,a])))
     return out
+def rightflame(p,i):
+    # R3274 헌터 원본은 오른쪽 끝 불길이 칸에서 잘렸다: 걷어내고 같은 칸 왼쪽 끝 불길을 뒤집어 조금 키워 세운다 (구운 칸 점)
+    h,w=p.shape[:2];poly=lambda L,b:cv2.GaussianBlur(cv2.fillPoly(np.zeros((h,w),np.uint8),[np.array(L,np.int32)],255).astype(np.float32)/255,(0,0),b)[...,None]
+    take=poly([(0,82),(70,82),(80,138),(108,176),(116,216),(0,216)],1.5);gone=poly([(253,0),(253,132),(277,140),(283,206),(w,206),(w,0)] if i<7 else [(253,0),(253,118),(296,130),(300,182),(w,182),(w,0)],1.2)
+    z,fx,fy,tx,ty=1.16,78,204,290,194;o=p*(1-gone);return (lambda q:o+q*(1-o[...,3:]/255))(cv2.warpAffine(p*take,np.float32([[-z,0,tx+z*fx],[0,z,ty-z*fy]]),(w,h),flags=cv2.INTER_LINEAR))
 def pre(c):f=c.astype(np.float32);f[...,:3]*=f[...,3:]/255;return f
 def unpre(f):f=f.copy();a=f[...,3:];f[...,:3]=np.where(a>.5,f[...,:3]*255/np.maximum(a,.5),0);return f.clip(0,255).astype(np.uint8)
 def gray(p):return (p[...,:3].mean(2)*.6+p[...,3]*.4).clip(0,255).astype(np.uint8)
@@ -139,6 +144,7 @@ def bake(n):
     for c in cells:
         p=pre(c);sg=max(0,(1/z-1)*.42);p=cv2.GaussianBlur(p,(0,0),sg) if sg>.25 else p;big.append(cv2.warpAffine(p,M,(cw,ch),flags=cv2.INTER_LINEAR))
     if n=='09':big=faceless(big)
+    if n=='05':big=[rightflame(p,i) if 4<=i<=8 else p for i,p in enumerate(big)]
     fr=[None]*N
     for i,j in enumerate(at):fr[j]=big[i]
     for j in range(N):
@@ -161,7 +167,6 @@ def bake(n):
         if n not in('06','01'):e[i]=np.minimum(e[i],v)
     # 그림이 뚝 잘린 자리(원본 칸 경계)는 부드럽게 사라지게
     X=(np.arange(cw)-ax*cw)/k/fit;Y=(np.arange(ch)-ay*ch)/k/fit;sm=lambda v:np.clip(v,0,1)**1.5
-    if n=='05':e*=sm((122.5-X)/3)[None].astype(np.float32)
     if n=='06':e*=sm((Y+213)/46)[:,None].astype(np.float32)
     if n=='07':e*=sm((39.6-Y)/10)[:,None].astype(np.float32)
     if n=='09':e*=sm((18.3-Y)/8)[:,None].astype(np.float32)
