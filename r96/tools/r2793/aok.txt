@@ -1,0 +1,4 @@
+wreck .9
+vacancy .6
+shot .55
+sparr .45

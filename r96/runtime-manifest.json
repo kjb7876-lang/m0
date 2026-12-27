@@ -6088,11 +6088,6 @@
       "sha256": "0a32dcc2b16819aef308af731b8656a3d829fdfcf4e57a5e294c3083d27eafd2"
     },
     {
-      "path": "assets/mob3d/r2802-samong-black-loop-sparrer.glb",
-      "bytes": 384272,
-      "sha256": "a09dc22ebc722da6f01b9a8f1125cec7ace9af357f0c7be8ef45f73db7480df0"
-    },
-    {
       "path": "assets/mob3d/r2802-samong-black-sun-patrol.glb",
       "bytes": 347944,
       "sha256": "198aca45be96bea315dfd2fddf98140416ca1629318cb734ad712d9add95e57b"
@@ -6116,11 +6111,6 @@
       "path": "assets/mob3d/r2805-insomnia-faceless-patient.glb",
       "bytes": 268096,
       "sha256": "c86d981f79a9b49b9be0c3b46f44f254f5e7983b7c84e8636cd3e2bec8181220"
-    },
-    {
-      "path": "assets/mob3d/r2805-murder04-vacancy-mark-remnant.glb",
-      "bytes": 392292,
-      "sha256": "ea8d1aa944868b57b31962b1bf545d6e150b151006d2c5b20d33508f434f73ee"
     },
     {
       "path": "assets/mob3d/r2805-stitched-herald.glb",
@@ -6151,16 +6141,6 @@
       "path": "assets/mob3d/r2811-kair09-time-gatekeeper-32.glb",
       "bytes": 527484,
       "sha256": "51354a3f6d537552de04a2c51e2dcc006f16c0ae66a135d2af238919c98d6d54"
-    },
-    {
-      "path": "assets/mob3d/r2811-next-seat-shot.glb",
-      "bytes": 372196,
-      "sha256": "fb1975031f0f0cade5dfc6f03abc1e270edf54da3b59c12ba3ef8ce0b7b8e71e"
-    },
-    {
-      "path": "assets/mob3d/r2811-wall-clockhand-wreck.glb",
-      "bytes": 564356,
-      "sha256": "d4e46a1a54def299bbddb2f7df6b659a89a5ee70db0a67d32187b54db5345277"
     },
     {
       "path": "assets/mob3d/r2812-dist05-black-pillar-gargoyle-beast.glb",
@@ -6346,6 +6326,26 @@
       "path": "assets/mob3d/r2820-stand-gaze.glb",
       "bytes": 499424,
       "sha256": "90e65eb00c08071652ab156bbe6a428b07900a9655cb23c7a67872501c0423fd"
+    },
+    {
+      "path": "assets/mob3d/r2821-black-loop-sparrer.glb",
+      "bytes": 420940,
+      "sha256": "2ae6c4002a7c65c6e69b756b2c086cf36d1a4e3e42e27afdd5b2bff7229fb849"
+    },
+    {
+      "path": "assets/mob3d/r2821-next-seat-shot.glb",
+      "bytes": 523072,
+      "sha256": "c24bc48a556c74819d8796b9df4f004561c7dcd750a6331d28737b4161c2d13b"
+    },
+    {
+      "path": "assets/mob3d/r2821-vacancy-mark-remnant.glb",
+      "bytes": 422684,
+      "sha256": "8e11aff1164278c8f81bf6963e2b094ebf21a621c2c68ca70f371d50d3c16b93"
+    },
+    {
+      "path": "assets/mob3d/r2821-wall-clockhand-wreck.glb",
+      "bytes": 322092,
+      "sha256": "959723b58d0096cbff0c6becd97cd871cb5c02efadb34f702c909cd6ff666c15"
     },
     {
       "path": "assets/murder/hotel_clerk.png",
@@ -101734,8 +101734,8 @@
     },
     {
       "path": "mob-3d-hf-r1410.js",
-      "bytes": 124784,
-      "sha256": "569ee78934110441960c062dc40215d284eb3ef99456d7959c65f7b13c0c6a5b"
+      "bytes": 125120,
+      "sha256": "52b689983e54de67d055a5985aa10acd5435729af977429c9dbd268fbd560286"
     },
     {
       "path": "mob-3d-hq-r1339.js",
@@ -103889,7 +103889,7 @@
     }
   ],
   "fileCount": 20777,
-  "totalBytes": 2937281371,
+  "totalBytes": 2937257379,
   "webHTMLSha256": "1eb6db7c57ac7d0f0c53964076516948c7fdb633793e2c3956e1f648f28f4da3",
   "largest": [
     {

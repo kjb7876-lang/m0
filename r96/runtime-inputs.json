@@ -19839,21 +19839,17 @@
     "assets/mob3d/r2802-cult06-machine-trial-connector.glb",
     "assets/mob3d/r2802-hando01-wall-erosion-seal-soldier.glb",
     "assets/mob3d/r2802-re-raised-challenger.glb",
-    "assets/mob3d/r2802-samong-black-loop-sparrer.glb",
     "assets/mob3d/r2802-samong-black-sun-patrol.glb",
     "assets/mob3d/r2803-earcovered-cultist.glb",
     "assets/mob3d/r2803-ego-seizing-connector.glb",
     "assets/mob3d/r2803-time-gatekeeper-42.glb",
     "assets/r2982/ego-back.webp",
     "assets/mob3d/r2805-insomnia-faceless-patient.glb",
-    "assets/mob3d/r2805-murder04-vacancy-mark-remnant.glb",
     "assets/mob3d/r2807-kair05-time-gatekeeper-07.glb",
     "assets/mob3d/r2808-re-raised-challenger.glb",
     "assets/mob3d/r2811-hando02-collapse-line-sentry.glb",
     "assets/mob3d/r2811-kair09-time-gatekeeper-31.glb",
     "assets/mob3d/r2811-kair09-time-gatekeeper-32.glb",
-    "assets/mob3d/r2811-next-seat-shot.glb",
-    "assets/mob3d/r2811-wall-clockhand-wreck.glb",
     "assets/mob3d/r2812-dist05-black-pillar-gargoyle-beast.glb",
     "assets/mob3d/r2812-patched-rag-golem.glb",
     "assets/r2953/ep1a08.webp",
@@ -19987,7 +19983,11 @@
     "assets/mob3d/r2820-bomb-memory-cyber-hound.glb",
     "assets/mob3d/r2820-city-eating-endings.glb",
     "assets/mob3d/r2820-sealed-names.glb",
-    "assets/mob3d/r2820-stand-gaze.glb"
+    "assets/mob3d/r2820-stand-gaze.glb",
+    "assets/mob3d/r2821-black-loop-sparrer.glb",
+    "assets/mob3d/r2821-next-seat-shot.glb",
+    "assets/mob3d/r2821-vacancy-mark-remnant.glb",
+    "assets/mob3d/r2821-wall-clockhand-wreck.glb"
   ],
   "mediaPaths": [
     "assets/final42-r88/effects/081/atlas.png",
@@ -21062,5 +21062,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "fbf3edcd90dfeb961347f9a0a3ffb0bb1fe298571dacf40f21d69b12b6788530"
+  "runtimeManifestSHA256": "cba0b6f5cc6b596d4ed2c5fbfd38aff0f6414674ef1851ae1091e6166eac529a"
 }
