@@ -6,7 +6,7 @@ let chromium;try{({chromium}=createRequire(import.meta.url)('playwright'));}catc
 const E=process.env,BASE=E.SW_URL||'http://127.0.0.1:4410/m0/',OUT=E.OUT||'',FLOOR=+(E.FLOOR||9);let fail=0,n=0;
 const ok=(m,c,x)=>{n++;if(!c)fail++;console.log(c?'PASS':'FAIL',m,x===undefined?'':JSON.stringify(x).slice(0,500));},near=(a,b,e)=>Math.abs(a-b)<=e;
 const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--disable-dev-shm-usage']}),cx=await b.newContext({viewport:{width:960,height:540}});
-await cx.addInitScript(off=>{for(const [k,v] of Object.entries({'storyworld.r183.scene3d':'{"on":false}','storyworld.r1275.unlock':'0','storyworld.r790.npc':'{"on":false}',...(off?{'storyworld.r1813.towerSlayer':'{"on":false}'}:{})}))localStorage.setItem(k,v);},!!E.R1813_OFF);
+await cx.addInitScript(off=>{for(const [k,v] of Object.entries({'storyworld.r183.scene3d':'{"on":false}','storyworld.r1275.unlock':'0','storyworld.r790.npc':'{"on":false}','storyworld.r3280.towerBeast':'off'/* R3280: 확률로 나오는 영물의 피해가 여기서 세는 R·W 횟수에 섞이지 않게 */,...(off?{'storyworld.r1813.towerSlayer':'{"on":false}'}:{})}))localStorage.setItem(k,v);},!!E.R1813_OFF);
 const p=await cx.newPage(),errs=[];p.on('pageerror',e=>errs.push(String(e?.stack||e).slice(0,300)));
 await p.goto(BASE+'?tower3d87=1',{timeout:240000});await p.locator('#campaignNew54').click({timeout:240000,force:true});await p.locator('#slotConfirmR73').click({timeout:30000,force:true});await p.waitForFunction(()=>started&&!loading,null,{timeout:240000});
 const skip=()=>p.evaluate(()=>{for(let i=0;i<160&&storyScene;i++)advanceScene();if(modal&&!window.__STORYWORLD_TOWER_FULL3D_R1487__.state().active)closePanel(true);});await skip();

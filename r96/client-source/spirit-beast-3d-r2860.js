@@ -32,11 +32,11 @@ const foot=q=>q&&q.size>0&&q.unit>0?{k:q.size/q.unit,h:Math.max(0,+q.lift||0)}:n
 // ── 모델 ──
 const models=Object.create(null);let mods=null;
 function lib(){return mods||=Promise.all([import('./vendor/three/examples/jsm/loaders/GLTFLoader.js'),import('./vendor/three/examples/jsm/utils/SkeletonUtils.js')]);}
-function load(id){let m=models[id];if(!use()||!IDS.has(id)||m&&(m.phase!=='old'||m.tries>=3||performance.now()<m.again))return m||null;const r=host();if(!r)return null;m=models[id]={phase:'wait',tries:(m?.tries||0)+1,again:0,id,pool:[],ghosts:[]};stats.loads++;
- (async()=>{const [{GLTFLoader},{clone}]=await lib(),path='assets/r2860/'+id+'.glb',g=await new GLTFLoader().loadAsync(G(()=>urlFor(path),path)||path);if(!g.animations.length)throw Error('R2860 clips '+id);
+function load(id,force){let m=models[id];if(!use()&&!force||!IDS.has(id)||m&&(m.phase!=='old'||m.tries>=3||performance.now()<m.again))return m||null;const r=host();if(!r)return null;m=models[id]={phase:'wait',tries:(m?.tries||0)+1,again:0,id,pool:[],ghosts:[]};stats.loads++;
+ m.wait=(async()=>{const [{GLTFLoader},{clone}]=await lib(),path='assets/r2860/'+id+'.glb',g=await new GLTFLoader().loadAsync(G(()=>urlFor(path),path)||path);if(!g.animations.length)throw Error('R2860 clips '+id);
   m.scene=g.scene;m.clips=g.animations;m.clone=clone;const q=host()||r;for(const A of [build(q.T,m,false),build(q.T,m,true),build(q.T,m,true)])(A.ghost?m.ghosts:m.pool).push(A);
   /* 부르기 전에 셰이더까지 준비해 나오는 순간 멈칫하지 않게 */await prewarm(q,[...m.pool,...m.ghosts].map(A=>A.g));
-  m.phase='ready';})().catch(e=>{m.phase='old';m.again=performance.now()+8000;stats.failed++;fail(e);});return m;}
+  m.phase='ready';return true;})().catch(e=>{m.phase='old';m.again=performance.now()+8000;stats.failed++;fail(e);return false;});return m;}
 
 // ── 배우 ──
 const SHADE_V='varying vec2 vU;void main(){vU=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',SHADE_F='uniform float uA;varying vec2 vU;void main(){float d=length(vU);gl_FragColor=vec4(.02,.015,.02,uA*(1.-smoothstep(.1,1.,d)));}';
@@ -84,5 +84,7 @@ function stage(r,L){const t0=performance.now(),S=r.scene,seen=new Set(),m=r.came
 const done=new WeakSet();function wrap(){const s=host()?.commands;if(!s||typeof s.render!=='function'||done.has(s))return;const base=s.render,w=function(){try{if(drawn){last=list;list=[];drawn=false;}const r=host();if(r&&(last.length||live.size))stage(r,last);}catch(e){fail(e);}return base.apply(this,arguments);};for(const k of Object.keys(base))w[k]=base[k];s.render=w;done.add(s);}
 setInterval(()=>G(wrap),400);
 window.__STORYWORLD_BEAST3D_R2860__=Object.freeze({revision:REV,on:use,set(v){on=v!==false;G(()=>localStorage.setItem(KEY,on?'on':'off'));return on;},preload:id=>{G(wrap);load(id);},ready,begin,body,echo,
+ /* R3280: 무한의 탑 완전 3D 가 제 장면에 같은 몸을 세울 때 쓴다(그 화면은 늘 3D 라 영웅 3D 끔 설정과 상관없이 받는다) */
+ kit:Object.freeze({load:id=>load(id,true),ready:id=>on&&models[id]?.phase==='ready',build:(T,id,ghost)=>build(T,models[id],ghost),pose,face,bulk:id=>BULK[id]||1}),
  pure:Object.freeze({face,leap,foot,aside}),inspect:()=>({revision:REV,on:use(),models:Object.fromEntries(Object.entries(models).map(([k,m])=>[k,m.phase])),actors:[...live].map(([k,A])=>({id:A.id,ghost:A.ghost,shown:A.g.visible,a:+(A.mats[0]?.opacity??0).toFixed(3),x:A.g.position.x,y:A.g.position.z,h:A.g.position.y,k:A.g.scale.x})),...stats,ms:+(stats.ms/Math.max(1,stats.frames)).toFixed(3),lastError})});
 })();

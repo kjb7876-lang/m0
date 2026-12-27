@@ -11,7 +11,7 @@
  const REV='R664-ambience-1',DIR='assets/r664/ambience/',BEDS=['hall','wind','water','crowd','stone','night'];
  let on=true;try{on=localStorage.getItem('storyworld.r664.ambience')!=='0';}catch(_){}
  // 지역 id → 소리. 에피소드(assets/r308/bgm/index.json)와 같은 묶음. 사몽(sz…)은 R125 가 맡는다. 낱말 경계 정규식(예: 'ep1a080' 에는 안 걸림).
- const RULES=[[/^(?:hub|village|last30[23])$/,'crowd'],[/^dist\d+$/,'wind'],[/^last301$/,'wind'],[/^ep1a\d+b?$/,'hall'],[/^(?:dreamRest|ep1b01)$/,'stone'],[/^ep1b0[2-9]b?$/,'stone'],
+ const RULES=[[/^(?:hub|village|last30[23])$/,'crowd'],[/^dist02$/,'water'],/* R3293: 늪지대 */[/^dist\d+$/,'wind'],[/^last301$/,'wind'],[/^ep1a\d+b?$/,'hall'],[/^(?:dreamRest|ep1b01)$/,'stone'],[/^ep1b0[2-9]b?$/,'stone'],
   [/^(?:hando\d+|restHando)$/,'stone'],[/^(?:restEp1b|u20\d)$/,'hall'],[/^(?:kair\d+|restKairo|restLast3)$/,'hall'],[/^(?:restU2|last30[45])$/,'night'],[/^murder\d+$/,'water'],[/^cult\d+$/,'night']];
  function bedFor(z,env){z=String(z==null?'':z);if(!z||/^sz/.test(z)||env&&env.samong)return null;for(const[re,b]of RULES)if(re.test(z))return b;return null;}
  const stats={ticks:0,switches:0,loads:0,errors:0};let lastError=null;const failed=new Set(),bufs=new Map();

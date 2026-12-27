@@ -104,6 +104,7 @@ def ego(i):
     return C.image()
 def persona(i):
     """협주: 팽팽하던 붉은 현 다섯이 맞은 자리에서 끊어져 말려 올라가고, 금 간 흰 가면 조각이 튄다"""
+    # R3270: 지금 게임에 쓰는 페르소나 시트는 qa/r3270/art.py 가 굽는다(붉은 현·가면 조각이 번잡하다는 사용자 말). 이 함수는 옛 그림의 기록이다
     u=(i+.6)/N; pal=PAL['persona']; x,y=grid(W,W); C=Cell(W,W); R=np.random.default_rng(17); f=1-smooth(.55,1,u); snap=smooth(.1,.75,u); g=min(1,.55+u*4)
     # 활을 긋듯 지나간 짙은 언주 획
     c1,s1=np.cos(-.2),np.sin(-.2); X,Y=x*c1+y*s1,-x*s1+y*c1; v,k,q=crescent(X-.42,Y,1.05,.9,.17,93,min(1.1,.5+u*5),.9+u*.8,smooth(.25,.9,u)*.95); C.over(ramp(np.clip(q*1.1+(noise(94,k*.4,q*.8,8,oct=3)-.5)*.4,0,1),[(0,pal[3]),(.14,'#ff6a4d'),(.32,pal[2]),(.6,pal[1]),(1,pal[0])]),smooth(0,.2,v)*f)
