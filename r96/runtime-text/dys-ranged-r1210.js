@@ -468,12 +468,12 @@ function drawLive(c,now){const pr=G('project'),ah=AH(),U=unit();
     if(!strip(SH.orb,8,96,Math.floor(age*16)%8,q.x,q.y-lift,U*.75*K,1)){ell(c,{x:q.x,y:q.y-lift},U*.2*K,U*.16*K,COL.ink,.7,true);ell(c,{x:q.x,y:q.y-lift-U*.1*K},U*.07*K,U*.07*K,COL.bomb,blink,true);}low(c,wx,wy,()=>ell(c,q,6*K,3*K,COL.ink,.3,true));
     const t=pr(x.tx,x.ty),R=u.radius*U*ISO;low(c,x.tx,x.ty,()=>{if(!strip(SH.bombWarn,8,256,7,t.x,t.y,R*2/.68,.8,R/.68))ell(c,t,R,R*.5,COL.ink,.45,false,3);ell(c,t,R*(1-v*.6),R*.5*(1-v*.6),COL.bomb,.5,false,1.5);});}
    else{const pa=age-u.flight,q=pr(x.tx,x.ty),R=u.radius*U*ISO,f=Math.floor(pa/u.blast*24);
-    if(!grid(SH.blast,Math.min(23,f),q.x,q.y-R*1.05,R*2.6,R*2.6,1))ell(c,q,R,R*.5,COL.bomb,.6*(1-pa/u.blast),true);
+    grid(SH.blast,Math.min(23,f),q.x,q.y-R*1.05,R*2.6,R*2.6,1);/* R3273: 시트를 못 받았을 때의 연보라 원 도형은 다리를 물들여 뺌(아래 먹 튐이 남고, 시트는 img 가 다시 부른다) */
     /* Dots 먹 흩어짐 12칸 — 터짐 위에 땅바닥 먹물 */low(c,x.tx,x.ty,()=>strip(SH.inkBurst,12,256,Math.min(11,Math.floor(pa/u.blast*12)),q.x,q.y,R*2.4,.9,R*1.4));}}
   else{const u=x.u;
    if(age<u.flight){const v=age/u.flight,wx=x.ox+(x.tx-x.ox)*v,wy=x.oy+(x.ty-x.oy)*v,q=pr(wx,wy),lift=ah*(.45+1.1*v*(1-v)*2);grid(SH.mist,Math.floor(age*20),q.x,q.y-lift,U*1.1*K,U*1.1*K,.6);if(!strip(SH.capsule,8,96,Math.floor(age*16)%8,q.x,q.y-lift,U*.8*K,1)){ell(c,{x:q.x,y:q.y-lift},U*.22*K,U*.22*K,COL.ink,.55,true);ell(c,{x:q.x,y:q.y-lift},U*.1*K,U*.1*K,COL.rad,.9,true);}low(c,wx,wy,()=>ell(c,q,5*K,2.5*K,COL.ink,.3,true));}
    else{const pa=age-u.flight,k=Math.min(1,pa/.2)*Math.min(1,(u.pool-pa)/.4),q=pr(x.tx,x.ty),R=u.radius*U*ISO;
-    low(c,x.tx,x.ty,()=>grid(SH.pool,Math.floor(pa*12.5),q.x,q.y,R*2.3,R*1.25,.85*k));grid(SH.mist,Math.floor(pa*12.5)+7,q.x,q.y-R*.35,R*1.4,R*1.2,.55*k);}}
+    /* R3273: 김도 땅 주인으로(허벅지를 가로지르지 않게) */low(c,x.tx,x.ty,()=>{grid(SH.pool,Math.floor(pa*12.5),q.x,q.y,R*2.3,R*1.25,.85*k);grid(SH.mist,Math.floor(pa*12.5)+7,q.x,q.y-R*.35,R*1.4,R*1.2,.55*k);});}}
   }finally{if(tint)c.restore();}}}
 function drawFx(){const c=G('ctx'),room=G('room');if(!c||!room||typeof G('project')!=='function')return;
  /* R1214: 앞 효과가 합성 방식·필터를 남기면(스토리 지역) 우리 그림이 바닥 밑으로 깔린다 → 그리는 동안 기본값으로 */

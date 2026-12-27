@@ -36,6 +36,24 @@ def smoke(c,al):
     h,w=c.shape[:2];m=(c[...,3]>90).astype(np.uint8);z=cv2.morphologyEx(m,cv2.MORPH_CLOSE,cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(41,41)));z=cv2.copyMakeBorder(z,1,1,1,1,cv2.BORDER_CONSTANT)
     cv2.floodFill(z,None,(0,0),2);z=z[1:-1,1:-1];q=((z==0)|((z==1)&(m==0))).astype(np.uint8);q[int(h*.7):]=0;e=cv2.erode((z!=2).astype(np.uint8),cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(33,33)));q=cv2.dilate(q&e,np.ones((9,9)));b=cv2.GaussianBlur(q.astype(np.float32),(0,0),5)*al;a=c[...,3:].astype(np.float32)/255;y,x=np.mgrid[0:h,0:w];tex=np.clip(cv2.GaussianBlur(cv2.resize(np.random.default_rng(3).random((h//14,w//14)).astype(np.float32),(w,h),interpolation=cv2.INTER_CUBIC),(0,0),3)*1.6-.3,0,1)[...,None]
     bg=np.array([58,34,26],np.float32)*(1-tex)+np.array([104,72,58],np.float32)*tex;B=b[...,None];oa=a+B*(1-a);c[...,:3]=np.where(oa>.01,(c[...,:3]*a+bg*B*(1-a))/np.maximum(oa,.01),0).clip(0,255).astype(np.uint8);c[...,3]=(oa[...,0]*255).astype(np.uint8);return c
+def retouch(im,n):
+    # R3273 심사: 미카엘라 7칸의 엉킨 깃털 둘('7'처럼 읽힘)과 만개 칸 꽃 위 'ㄱ' 깃털을 원본에서 지운다 (원본 점 자리, 기둥 위는 한 바퀴 위 그림으로 메움)
+    if n!='01':return im
+    g=im[8,8].tolist();P=lambda *a:np.array([a],np.int32).reshape(-1,1,2)
+    ox,oy=1168+190,584+210;q=lambda L:P(*[(ox+x/6,oy+y/6) for x,y in L]);src=im;im=im.copy()
+    cv2.fillPoly(im,[q([(66,396),(110,310),(200,262),(375,258),(392,292),(318,330),(312,490),(284,496),(252,440),(222,560),(180,540),(196,400)])],g)
+    m=np.zeros(im.shape[:2],np.uint8);cv2.fillPoly(m,[q([(434,330),(500,305),(610,298),(640,250),(712,118),(748,130),(735,220),(670,330),(610,385),(720,382),(806,425),(720,452),(600,480),(520,480),(505,455),(556,392),(480,392),(440,370)])],255)
+    v=lambda L:P(*[(584+230+x/5,1168+160+y/5) for x,y in L]);cv2.fillPoly(im,[v([(262,90),(560,205),(560,280),(446,280),(446,425),(424,440),(421,560),(400,556),(366,552),(362,430),(346,405),(346,225)])],g)
+    cv2.fillPoly(m,[v([(370,556),(402,548),(446,625),(446,695),(408,690),(384,625)])],255)
+    u=m.copy();u[:1100]=0;out=cv2.inpaint(im,u,4,cv2.INPAINT_TELEA) # 꽃 위 끝자락만 둘레 색으로
+    d=61;w=cv2.GaussianBlur(cv2.dilate(m-u,np.ones((3,3))).astype(np.float32),(0,0),1.1)[...,None]/255 # 기둥은 한 바퀴 위(61점)의 가시 덩굴·금을 그대로 옮긴다
+    out=out*(1-w)+np.roll(im,d,0)*w
+    b=np.zeros_like(m);cv2.fillPoly(b,[q([(150,268),(262,244),(330,244),(425,330),(425,440),(330,446),(272,458),(150,410)])],255);w=cv2.GaussianBlur(b.astype(np.float32),(0,0),.9)[...,None]/255 # 깃털에 가렸던 왼쪽 굽이도 위 굽이(108점)로 잇는다
+    return (out*(1-w)+np.roll(src,(108,1),(0,1))*w).astype(np.uint8)
+def trim(c,s):
+    # R3273 서하: 금은 얼음 안에서만. 밝은 얼음을 메운 덩어리에서 벗어난 어두운 획은 지운다
+    a=c[...,3];L=c[...,:3].astype(np.float32)@np.array([.114,.587,.299],np.float32);ice=((a>120)&(L>118)).astype(np.uint8);E=lambda r:cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(2*r+1,2*r+1))
+    ice=cv2.morphologyEx(ice,cv2.MORPH_CLOSE,E(round(3.6*s)));z=cv2.copyMakeBorder(ice,1,1,1,1,cv2.BORDER_CONSTANT);cv2.floodFill(z,None,(0,0),2);ice=(z[1:-1,1:-1]!=2).astype(np.uint8);ice=cv2.dilate(ice,E(round(1.1*s)));f=cv2.GaussianBlur(ice.astype(np.float32),(0,0),.4*s);c[...,3]=(a*np.where(L<100,np.clip(f*1.6-.3,0,1),1)).astype(np.uint8);return c
 def pre(c):f=c.astype(np.float32);f[...,:3]*=f[...,3:]/255;return f
 def unpre(f):f=f.copy();a=f[...,3:];f[...,:3]=np.where(a>.5,f[...,:3]*255/np.maximum(a,.5),0);return f.clip(0,255).astype(np.uint8)
 def gray(p):return (p[...,:3].mean(2)*.6+p[...,3]*.4).clip(0,255).astype(np.uint8)
@@ -46,7 +64,7 @@ def mid(A,B,t):
 def bake(n):
     name,w,h,cols,N,at,rw,rh,ax,ay=T[n];im=cv2.imread(str(SRC/[p.name for p in SRC.glob(n+'_*')][0]));H,W=im.shape[:2]
     sx,sy,sw=STAR[n];q=W/sw;x,y,r=int(sx*q),int(sy*q),int(30*q)
-    o=pop(tint(key(im,BG[n]),n),n)
+    o=pop(tint(key(retouch(im,n),BG[n]),n),n)
     if n not in('08','09'):o[y-r:y+r,x-r:x+r,3]=0
     else:
         m=np.zeros((H,W),np.uint8);cv2.fillPoly(m,[np.array([[x,y-r],[x+r//3,y-r//3],[x+r,y],[x+r//3,y+r//3],[x,y+r],[x-r//3,y+r//3],[x-r,y],[x-r//3,y-r//3]])],255);m=cv2.dilate(m,np.ones((5,5)))
@@ -57,6 +75,7 @@ def bake(n):
     cells=[];box=[1e9,1e9,-1e9,-1e9]
     for i in range(12):
         x0,y0=round(i%4*gw),round(i//4*gh);c=clean(o[y0:round(y0+gh),x0:round(x0+gw)].copy(),int((s*1.3)**2*3));
+        if n=='03':c=clean(trim(c,s),int((s*1.3)**2*3))
         if n=='06' and i in(4,5,6):c=smoke(c,(.92,.9,.8)[i-4])
         cells.append(c)
         yy,xx=np.where(c[...,3]>60)
@@ -74,6 +93,7 @@ def bake(n):
             a=max(v for v in at if v<j);nx=[v for v in at if v>j]
             if nx:b=min(nx);t=(j-a)/(b-a);fr[j]=mid(big[at.index(a)],big[at.index(b)],t*.9)
             else:fr[j]=big[-1]*(.55 if j-a==1 else .22)
+    if n=='01':fr[7]=big[6] # 금 간 기둥은 사이 칸을 지어내면 덩굴이 일그러진다 → 그대로 한 칸 더
     if n=='04': # 마지막 원본 칸은 빈 그림: 시든 가지가 네 칸에 걸쳐 스러진다
         for j,al in ((20,.86),(21,.6),(22,.34),(23,.13)):fr[j]=big[10]*al
     e=np.ones((ch,cw),np.float32);r=5
@@ -88,10 +108,9 @@ def bake(n):
     if n=='09':e*=sm((18.3-Y)/8)[:,None].astype(np.float32)
     if n=='02': # 터진 고리 대신 소용돌이가 검은 점으로 말려 들어가 꺼진다
         A=big[9]
-        for j,(z2,an,al) in enumerate(((.84,-14,1),(.6,-34,1),(.36,-60,.95),(.16,-92,.8))):
+        for j,(z2,an,al) in enumerate(((.88,-10,1),(.72,-24,1),(.56,-42,1),(.41,-64,.95),(.28,-90,.88),(.17,-120,.7))):
             t=np.deg2rad(an);c1,s1=np.cos(t),np.sin(t);q=.52;R=np.float32([[c1*z2,-s1/q*z2,0],[s1*q*z2,c1*z2,0]]);ox,oy=ax*cw,ay*ch
             R[:,2]=[ox-R[0,0]*ox-R[0,1]*oy,oy-R[1,0]*ox-R[1,1]*oy];fr[18+j]=cv2.warpAffine(A,R,(cw,ch),flags=cv2.INTER_AREA)*al
-        fr[22]=big[11]*1.;fr[23]=big[11]*.5
     if n in('03','05'):
         for j in range(N):
             if j>=max(at)-(2 if n=='05' else 0):f=fr[j];f*=np.clip((f[...,3:]-60)/90,0,1) # 옅은 원판은 지우고 금·조각만

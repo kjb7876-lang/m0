@@ -51159,8 +51159,8 @@
     },
     {
       "path": "assets/r3272/lauren-q.webp",
-      "bytes": 599170,
-      "sha256": "63c85a3af5d41313a46a851f66093069b63c2de38f3c84feae1c9513ac4a571f"
+      "bytes": 616144,
+      "sha256": "babee32a1e8665bcf709def0599cf8d14fe39f7c08d65f58fd40c71f43ca4389"
     },
     {
       "path": "assets/r3272/neon-w.webp",
@@ -51174,13 +51174,13 @@
     },
     {
       "path": "assets/r3272/rose-pillar.webp",
-      "bytes": 646832,
-      "sha256": "3b24a278957078991326da0d2e8c007afe2bb7164e0f8ff1076fb6fbe856103a"
+      "bytes": 621658,
+      "sha256": "2908e9cebcd70d4d932a5082070006e3fbab8ea532d2feb01e3f09dae498400d"
     },
     {
       "path": "assets/r3272/seoha-r.webp",
-      "bytes": 822158,
-      "sha256": "40d6ec8e3feaa8e278fd4776208542a5bbb5e44a9be850b59efc3c3efe1d7bdc"
+      "bytes": 802978,
+      "sha256": "14dbcb9bfe357de9c161982410bd9f4382737f570d8593097538bfaa03430662"
     },
     {
       "path": "assets/r3272/wave.webp",
@@ -100824,8 +100824,8 @@
     },
     {
       "path": "dys-ranged-r1210.js",
-      "bytes": 63037,
-      "sha256": "d9cbd0c9353190862b2baec2ee3026beb597b842d16767d0bf993744193c1401"
+      "bytes": 63214,
+      "sha256": "87932a5a2ef7095b7e86119cd380d8c5f7dc660a3c2bdc3657c5ec07fd4f3e5f"
     },
     {
       "path": "edges-r188.js",
@@ -101394,8 +101394,8 @@
     },
     {
       "path": "hero-hit-r2400.js",
-      "bytes": 12375,
-      "sha256": "d9d042c7fcc9795a0e15618a95b273677683ed3c0831980819415567c102a817"
+      "bytes": 12913,
+      "sha256": "802babaa5b62920ca7e9c1bd5ece18e3bec9ede34c20ec914ce57c7ba41dd85f"
     },
     {
       "path": "hero-hurt-r2586.js",
@@ -104234,7 +104234,7 @@
     }
   ],
   "fileCount": 20846,
-  "totalBytes": 2957773984,
+  "totalBytes": 2957747319,
   "webHTMLSha256": "3f84b7616338387e142ba09b1153b1bdfa799be6811d9b9a8d583691df9d0e96",
   "largest": [
     {
