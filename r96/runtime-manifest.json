@@ -100319,8 +100319,8 @@
     },
     {
       "path": "crates-r108.js",
-      "bytes": 9610,
-      "sha256": "24892becd3b71976aa2e593e634002d7620d6c47fec215670b66ac5cb91efc2b"
+      "bytes": 9624,
+      "sha256": "e0de9a76ab502b06da7bd2e99eab7cac2c5ac230d1dfb06c5d538fc02c61dc34"
     },
     {
       "path": "crop-lazy-r1533.js",
@@ -100454,8 +100454,8 @@
     },
     {
       "path": "door-orb-r3293.js",
-      "bytes": 7493,
-      "sha256": "142caf8ed16c0990ec1a0a24140efe171f938eee656d76b74b40556c343a543f"
+      "bytes": 7503,
+      "sha256": "c90792988527d06656749a2818adfefcdb1e45310bfcaa46e2be475e029a4b49"
     },
     {
       "path": "door-see-r1562.js",
@@ -101509,8 +101509,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 6625096,
-      "sha256": "ab99952f920268b675b312bd9471d1d35dce151cd1c31b74753cdbb552bb1197"
+      "bytes": 6625110,
+      "sha256": "a2c69baf9db45af2a301bc29a9fa657ad9fb0c6a355679fdbe9eb683830f9226"
     },
     {
       "path": "ink-chars-r1090.js",
@@ -103944,8 +103944,8 @@
     }
   ],
   "fileCount": 20788,
-  "totalBytes": 2936299741,
-  "webHTMLSha256": "ab99952f920268b675b312bd9471d1d35dce151cd1c31b74753cdbb552bb1197",
+  "totalBytes": 2936299779,
+  "webHTMLSha256": "a2c69baf9db45af2a301bc29a9fa657ad9fb0c6a355679fdbe9eb683830f9226",
   "largest": [
     {
       "path": "index.html",

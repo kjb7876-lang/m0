@@ -2,7 +2,7 @@
  *  · 보스 구역 문·출구 문은 C 로 열어야 하는데 문에는 아무 글이 없고, 아래 안내 줄은 아직 못 가는 다음 지역을 '워프 ↘ 16m …' 로 가리켰다.
  *    → 누르기가 닿는 거리(3.2칸, R78 그대로)에서 문 위와 아래 줄에 누를 키를 적고, 다음 길이 열리기 전에는 '워프' 줄을 비운다.
  *  · 포인트 구슬은 밟으면 그냥 사라졌고 적이 떨어뜨린 구슬에는 소리도 없었다. → 있던 자리에서 영웅에게 빨려 들고, 그 구슬에만 줍는 소리를 낸다.
- *  판정·줍는 거리(1.35칸)·점수·저장은 건드리지 않는다. 끄기: localStorage storyworld.r3293.feel = '0'. Canonical source; copied by scripts/sync-r99.py. */
+ *  판정·줍는 거리(R3294 부터 2칸)·점수·저장은 건드리지 않는다. 끄기: localStorage storyworld.r3293.feel = '0'. Canonical source; copied by scripts/sync-r99.py. */
 (()=>{'use strict';
  if(window.__STORYWORLD_DOOR_ORB_R3293__)return;
  const G=(f,d)=>{try{const v=f();return v===undefined?d:v;}catch(_){return d;}},on=G(()=>localStorage.getItem('storyworld.r3293.feel'),null)!=='0';
