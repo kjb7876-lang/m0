@@ -59,8 +59,8 @@
     },
     {
       "path": "ambience-r664.js",
-      "bytes": 5588,
-      "sha256": "9a7b49d32b336589e51919ab3f497ce90b5df7ea6a7bfa681d5cde17c54f382a"
+      "bytes": 5631,
+      "sha256": "2b6fce077a5899246504f8080af261bde0f77aedde5541097723c2b669f3dcaf"
     },
     {
       "path": "approved-mobs-r380.js",
@@ -6516,6 +6516,26 @@
       "path": "assets/mob3d/r2820-stand-gaze.glb",
       "bytes": 499424,
       "sha256": "90e65eb00c08071652ab156bbe6a428b07900a9655cb23c7a67872501c0423fd"
+    },
+    {
+      "path": "assets/mob3d/r2821-black-loop-sparrer.glb",
+      "bytes": 391436,
+      "sha256": "7bbb8439645ee1928ea598e5bccddc353e31ab661de9c7162f2a5447d0f71929"
+    },
+    {
+      "path": "assets/mob3d/r2821-next-seat-shot.glb",
+      "bytes": 523072,
+      "sha256": "c24bc48a556c74819d8796b9df4f004561c7dcd750a6331d28737b4161c2d13b"
+    },
+    {
+      "path": "assets/mob3d/r2821-vacancy-mark-remnant.glb",
+      "bytes": 422684,
+      "sha256": "8e11aff1164278c8f81bf6963e2b094ebf21a621c2c68ca70f371d50d3c16b93"
+    },
+    {
+      "path": "assets/mob3d/r2821-wall-clockhand-wreck.glb",
+      "bytes": 322092,
+      "sha256": "959723b58d0096cbff0c6becd97cd871cb5c02efadb34f702c909cd6ff666c15"
     },
     {
       "path": "assets/murder/hotel_clerk.png",
@@ -46014,8 +46034,8 @@
     },
     {
       "path": "assets/r2400/hit-persona.webp",
-      "bytes": 116982,
-      "sha256": "3bd88165ed390042615a1429f73fceb5eb05593345f37e261346aeb91e3cad4a"
+      "bytes": 19430,
+      "sha256": "1535b5851051830af3e8cc2774642813820e410e6b0ae0dc16763413018e74f0"
     },
     {
       "path": "assets/r2400/hit-seoha.webp",
@@ -47726,6 +47746,11 @@
       "path": "assets/r281/index.json",
       "bytes": 3630,
       "sha256": "a3869c441d580d58eb5f1a0d8d5ff2ea4232ae16afc2eb39201f9071954547a5"
+    },
+    {
+      "path": "assets/r2822/mob-shade.bin",
+      "bytes": 1038983,
+      "sha256": "2f72f8d98724ea472dbd77955ccab871b933ef95b74ff8cde891e5e11cfe0365"
     },
     {
       "path": "assets/r283/hwando/index.json",
@@ -51081,6 +51106,51 @@
       "path": "assets/r325/pixel-readable/pf0ad5f9f7a51.webp",
       "bytes": 60710,
       "sha256": "306281a2e7462de2224d9f00124a880abe0e03bcaffde7fb0b03464d8e7f3416"
+    },
+    {
+      "path": "assets/r3270/swing-persona.webp",
+      "bytes": 31912,
+      "sha256": "cdc7e643ba9c9d83311b89bba555d9bdd70e82b0977ff9b859e783f56fc04799"
+    },
+    {
+      "path": "assets/r3290/sfx/step-water-1.ogg",
+      "bytes": 5773,
+      "sha256": "de1dc03fb1881e3778fbd25ea22b3a87a22b21ec43938ec791d0dd93d6d96af9"
+    },
+    {
+      "path": "assets/r3290/sfx/step-water-2.ogg",
+      "bytes": 5926,
+      "sha256": "102b6554fd636768b4bdfd0c2bcc0abe113b16833143279a47466b42280f461e"
+    },
+    {
+      "path": "assets/r3290/sfx/storm-1.ogg",
+      "bytes": 12179,
+      "sha256": "546f48928e919378b84dbb9016170df9a9c377aaf283cc7e87cd2391df217aca"
+    },
+    {
+      "path": "assets/r3290/sfx/storm-2.ogg",
+      "bytes": 12271,
+      "sha256": "e6179c84c3dd99b549aa7b449832323aa7495425f4e0bb42aced1c602f06de90"
+    },
+    {
+      "path": "assets/r3290/sfx/tornado-1.ogg",
+      "bytes": 12520,
+      "sha256": "0ad038e507e7363247b0e35975da0813e5f43e2096ec197e943ee2d1e65367d9"
+    },
+    {
+      "path": "assets/r3290/sfx/tornado-2.ogg",
+      "bytes": 12392,
+      "sha256": "dc28c040bfbbed8e704ce4a268f293778164080cbf8b5a3491f11e97a2407f3c"
+    },
+    {
+      "path": "assets/r3290/sfx/volcano-1.ogg",
+      "bytes": 12750,
+      "sha256": "7f82ac3e615f9bffa31cae4407ed1127bc11164979cdde6aa370a968bcebe80a"
+    },
+    {
+      "path": "assets/r3290/sfx/volcano-2.ogg",
+      "bytes": 12742,
+      "sha256": "466ad08dc1c05b109c26d640969cd6b9a9060d76b1401c7275345394d1aaf023"
     },
     {
       "path": "assets/r349/hwando-a-r49.webp",
@@ -100304,8 +100374,8 @@
     },
     {
       "path": "cinema-mode-r370.js",
-      "bytes": 27070,
-      "sha256": "419c7e8c430b7827b12c20e2e8097575138833d12667742932ad784976a32437"
+      "bytes": 27080,
+      "sha256": "a75234c46cdbd8055aab50aae4e2936babe3427a932f3c4f5a2796a783933797"
     },
     {
       "path": "cinema-r114.js",
@@ -100569,13 +100639,18 @@
     },
     {
       "path": "disaster-r330.js",
-      "bytes": 140808,
-      "sha256": "2c0b8a9300f0986910696576ebb6821bb47b9a78a1a86ef0bc77c8fc3c8a6a1c"
+      "bytes": 141114,
+      "sha256": "69eece86fbd546d5b4ad594c925dc99a6e896ddbdc8efad5062021daeb4dd524"
     },
     {
       "path": "dist/phase1.js",
       "bytes": 696155,
       "sha256": "0c440a78aea7a8e0a9629a21852296c6a5b3a732299448ddcc07e5d27718b88b"
+    },
+    {
+      "path": "door-orb-r3293.js",
+      "bytes": 7493,
+      "sha256": "142caf8ed16c0990ec1a0a24140efe171f938eee656d76b74b40556c343a543f"
     },
     {
       "path": "door-see-r1562.js",
@@ -101234,8 +101309,8 @@
     },
     {
       "path": "hero-hit-r2400.js",
-      "bytes": 12326,
-      "sha256": "d168323765342d1320cf963164763eac2a2a071364616272e30462148752455b"
+      "bytes": 12375,
+      "sha256": "d9d042c7fcc9795a0e15618a95b273677683ed3c0831980819415567c102a817"
     },
     {
       "path": "hero-hurt-r2586.js",
@@ -101629,8 +101704,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 6625528,
-      "sha256": "5e44b7a3bb40e4526ed154234cf5e23dfc01b7557de2d4bbc2c2b44790eac4b4"
+      "bytes": 6625707,
+      "sha256": "f1f0f11769c4697d03d429e677d907bfe62ddca2e6dfe1f0a364feb814eec866"
     },
     {
       "path": "ink-chars-r1090.js",
@@ -101904,8 +101979,8 @@
     },
     {
       "path": "mob-3d-hf-r1410.js",
-      "bytes": 124794,
-      "sha256": "b280dadb733ff625175c2ff2be273c590699f5bf311944fb11cfcb7e49f02cbe"
+      "bytes": 127596,
+      "sha256": "96994e4f0c0ad34ac779b2935fc634799779291e4053dd5727d878184a1dab1c"
     },
     {
       "path": "mob-3d-hq-r1339.js",
@@ -102588,6 +102663,11 @@
       "sha256": "4bcfe1013173d3801f0bd5c81d7aefaba53111cb4125a216689e00f2bf265521"
     },
     {
+      "path": "persona-basic-r3270.js",
+      "bytes": 6603,
+      "sha256": "e668db398dfb4bb60bb14d18f6797533629595fe3b7a2e5bb8649be6806a4cce"
+    },
+    {
       "path": "persona-cutin-r1174.js",
       "bytes": 16975,
       "sha256": "8c81492978f9d503fad5b87e38b84abce54dae91d579617407d5dc18f6402f0b"
@@ -103229,13 +103309,18 @@
     },
     {
       "path": "sfx-mix-r993.js",
-      "bytes": 15815,
-      "sha256": "be00400ad51ca35a26417436a78292c2711fd8fdecb934c9210d6c027238564b"
+      "bytes": 16040,
+      "sha256": "8f06641a626689b8e778e0b7c5260b581a66c8436b5e86ea722d4a1cc863644a"
     },
     {
       "path": "sfx-punch-r1026.js",
       "bytes": 17301,
       "sha256": "fe7380dc748f1682afe194b91b77aee65b982ae3816f6f12a37ee9e3cc78ee90"
+    },
+    {
+      "path": "sfx-r3290.js",
+      "bytes": 2532,
+      "sha256": "719290081e8c6da8b99b7f528905d9b8e58eca5dee1822a770835f7320577aed"
     },
     {
       "path": "sfx-r541.js",
@@ -103244,8 +103329,8 @@
     },
     {
       "path": "sfx-rules-r1049.js",
-      "bytes": 11809,
-      "sha256": "67a88fbd986708d52794ff1d361a1b872503a8aefc5ad57c1075956537b716f6"
+      "bytes": 11852,
+      "sha256": "b0fa0be545f905435424992c2b06b99416a8133db788c830a81a413f7d7ebadf"
     },
     {
       "path": "shader-batch-r1534.js",
@@ -103379,18 +103464,18 @@
     },
     {
       "path": "spirit-beast-3d-r2860.js",
-      "bytes": 13356,
-      "sha256": "dc507098bad8f425d6ee31afd389fc88aad9f63cd6f73e333a7043d49c2fe03a"
+      "bytes": 13728,
+      "sha256": "13b0a83900e90d390f21082a49c5fc0e9ce95994a2c3ac8e0f6234839cef78c3"
     },
     {
       "path": "spirit-beast-passive.js",
-      "bytes": 32437,
-      "sha256": "9769e30f529afd47488d73f24e50d97f9dbbbe5603a587ae60daaa43d1cdc10f"
+      "bytes": 32764,
+      "sha256": "b6fa6127d96692abc8e7413d33b791c25b077aaf01df16c544904bfb7d3b3551"
     },
     {
       "path": "spirit-beast-render.js",
-      "bytes": 20150,
-      "sha256": "2c5812f5d12abbe5352f1c02094de011c3af2c5f643cd8a124d04fd705325a2c"
+      "bytes": 20612,
+      "sha256": "1e27e6c7d8de1440ac9f894cc2de674c8891ff4e02e2343245d4eba17d4f0ba6"
     },
     {
       "path": "static-render-pause-r1249.js",
@@ -103738,14 +103823,19 @@
       "sha256": "d11a06a9bcfb4957ebe42b8f063519cc9a6acb5d99823141751c404d1139b4c5"
     },
     {
+      "path": "tower-beast-r3280.js",
+      "bytes": 17873,
+      "sha256": "c32a4c5c112338e60c1062ed83959d95747b9e4feac24728d6c23929b152ebdf"
+    },
+    {
       "path": "tower-boss3d-r2490.js",
       "bytes": 11137,
       "sha256": "04a717d0fb0c6bd2faec9f76ab74dc013843ca84f53500101fcd6bc2edfaf1a0"
     },
     {
       "path": "tower-full3d-r1487.js",
-      "bytes": 146603,
-      "sha256": "9f5145ba09800b445f4c1d996031e0fbc70f35f06e2b419e5b3fb4a769d96787"
+      "bytes": 149079,
+      "sha256": "5ab82bc83bb5b119e98c51acc519222e8736940a87303c65abbdffa81e76e907"
     },
     {
       "path": "tower-hero-model-r1509.js",
@@ -103944,8 +104034,8 @@
     },
     {
       "path": "voice-r381.js",
-      "bytes": 5529,
-      "sha256": "d1fa85846f97e4e311e68a0994ca0f75ef56b95498e5950a1671d1bb312eb6f8"
+      "bytes": 6195,
+      "sha256": "531e43cf67a5e4c9e218b885a933f08295afbdb321730fba32c3ac605695be6f"
     },
     {
       "path": "walk-face-r1491.js",
@@ -104044,8 +104134,8 @@
     },
     {
       "path": "world-retro-r89.js",
-      "bytes": 39545,
-      "sha256": "3433da1e55f776cd9e3d162168185b6030b688c57cdd9b1690e097140deb68e0"
+      "bytes": 41250,
+      "sha256": "6bcf7b147059417ab447c07d3ae39a4ab31256cb99bd7d83589842881e77f430"
     },
     {
       "path": "world-tiles-r118.js",
@@ -104063,9 +104153,9 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 20812,
-  "totalBytes": 2950338195,
-  "webHTMLSha256": "5e44b7a3bb40e4526ed154234cf5e23dfc01b7557de2d4bbc2c2b44790eac4b4",
+  "fileCount": 20830,
+  "totalBytes": 2953101541,
+  "webHTMLSha256": "f1f0f11769c4697d03d429e677d907bfe62ddca2e6dfe1f0a364feb814eec866",
   "largest": [
     {
       "path": "index.html",

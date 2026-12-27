@@ -2,8 +2,6 @@
 const L=[
  {kind:'gate31',name:'시간수문장 31',zone:'kair09',glb:'assets/mob3d/r2811-kair09-time-gatekeeper-31.glb',art:'assets/r1395/160-kair09-time-gatekeeper-31/',others:['상위수문장 49','대수문장 01'],turn:40},
  {kind:'gate32',name:'시간수문장 32',zone:'kair09',glb:'assets/mob3d/r2811-kair09-time-gatekeeper-32.glb',art:'assets/r1395/161-kair09-time-gatekeeper-32/',others:['상위수문장 49','대수문장 01'],turn:40},
- {kind:'relief241',name:'다음 자리를 노리는 사격',zone:'u201',glb:'assets/mob3d/r2811-next-seat-shot.glb',art:'assets/r1394/16-next-seat-shot/',samong:'sz115-S06-1',sit:true,turn:35},
- {kind:'relief252',name:'성벽과 시곗바늘의 잔해',zone:'kair05',glb:'assets/mob3d/r2811-wall-clockhand-wreck.glb',art:'assets/r1394/13-wall-clockhand-wreck/',samong:'sz115-S06-1',sit:true,turn:35},
  {kind:'relief154',name:'붕괴선 파수병',zone:'hando02',glb:'assets/mob3d/r2811-hando02-collapse-line-sentry.glb',art:'assets/r1395/112-hando02-collapse-line-sentry/',turn:35},
 ];
 require('../mob3d/hull.cjs')('R2811',__filename,L);

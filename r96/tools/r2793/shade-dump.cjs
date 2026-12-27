@@ -1,0 +1,13 @@
+// 표(NEW3D)에 있는 몹 모델마다 점 자리·법선·삼각형·원화를 풀어 적는다(R2822): node shade-dump.cjs <나갈 자리> → <이름>.bin/.webp, list.json
+const fs=require('fs'),path=require('path'),{pathToFileURL}=require('url'),RT=path.join(__dirname,'../../runtime-text/'),out=process.argv[2];
+(async()=>{const {MeshoptDecoder:D}=await import(pathToFileURL(RT+'vendor/three/examples/jsm/libs/meshopt_decoder.module.js').href);await D.ready;
+const src=fs.readFileSync(RT+'mob-3d-hf-r1410.js','utf8'),L=[],skip=[];
+for(const [,k,row] of src.matchAll(/^ ([A-Za-z0-9_]+):(\{glb:'assets\/mob3d\/.*)$/gm)){const f=row.match(/glb:'([^']+)'/)[1];if(L.some(x=>x.f===f)||/card:true/.test(row)){skip.push(k);continue;}
+ const B=fs.readFileSync(RT+f),n=B.readUInt32LE(12),g=JSON.parse(B.subarray(20,20+n)),bin=B.subarray(28+n);const prims=[];g.meshes.forEach((m,i)=>m.primitives.forEach((p,j)=>prims.push(p)));
+ if(prims.length!==1||prims[0].attributes.COLOR_0!=null){skip.push(k+'('+prims.length+')');continue;}
+ const get=(i,want)=>{const a=g.accessors[i],v=g.bufferViews[a.bufferView],x=v.extensions?.EXT_meshopt_compression,C={5120:Int8Array,5121:Uint8Array,5122:Int16Array,5123:Uint16Array,5125:Uint32Array,5126:Float32Array}[a.componentType],nc={SCALAR:1,VEC2:2,VEC3:3,VEC4:4}[a.type];let b,st;
+  if(x){b=new Uint8Array(x.count*x.byteStride);D.decodeGltfBuffer(b,x.count,x.byteStride,bin.subarray(x.byteOffset||0,(x.byteOffset||0)+x.byteLength),x.mode,x.filter);st=x.byteStride;}else{b=new Uint8Array(bin.subarray(v.byteOffset||0,(v.byteOffset||0)+v.byteLength));st=v.byteStride||nc*C.BYTES_PER_ELEMENT;}
+  const o=new want(a.count*nc),dv=new DataView(b.buffer,b.byteOffset),z=C.BYTES_PER_ELEMENT,rd={5120:'getInt8',5121:'getUint8',5122:'getInt16',5123:'getUint16',5125:'getUint32',5126:'getFloat32'}[a.componentType],q=a.normalized?{5120:127,5121:255,5122:32767,5123:65535}[a.componentType]:1;for(let r=0;r<a.count;r++)for(let c=0;c<nc;c++)o[r*nc+c]=dv[rd]((a.byteOffset||0)+r*st+c*z,true)/q;return[o,nc,a.count];};
+ const p=prims[0],[P,,c]=get(p.attributes.POSITION,Float32Array),[N,nn]=get(p.attributes.NORMAL,Float32Array),[F,,t]=get(p.indices,Uint32Array);const N3=new Float32Array(c*3);for(let i=0;i<c;i++)for(let j=0;j<3;j++)N3[i*3+j]=N[i*nn+j];
+ const nd=g.nodes.find(q=>q.mesh!=null),s=nd.skin!=null?1:(nd.scale?.[0]||1),im=g.images?.[0],bv=im&&g.bufferViews[im.bufferView];const id=path.basename(f,'.glb');fs.writeFileSync(out+'/'+id+'.bin',Buffer.concat([P,N3,F].map(a=>Buffer.from(a.buffer,a.byteOffset,a.byteLength))));if(bv)fs.writeFileSync(out+'/'+id+'.webp',bin.subarray(bv.byteOffset||0,(bv.byteOffset||0)+bv.byteLength));L.push({k,f,id,c,t,s,n:(row.match(/name:'([^']+)'/)||[])[1]});}
+fs.writeFileSync(out+'/list.json',JSON.stringify(L));console.log(L.length,'건너뜀',skip.join(' '));})();

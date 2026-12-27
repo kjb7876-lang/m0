@@ -25,7 +25,7 @@ for v in rows:
   expected[v["path"]]=v["sha256"]
  if v["path"] == 'hud-craft-r2300.js' or v["path"].startswith("assets/r2300/"):
   expected[v["path"]]=v["sha256"]
- if v["path"] in ("ally-hero3d-r2740.js", "spirit-beast-3d-r2860.js", "hero-echo-3d-r2862.js") or v["path"].startswith(("assets/r2740/", "assets/r2860/")):
+ if v["path"] in ("ally-hero3d-r2740.js", "spirit-beast-3d-r2860.js", "tower-beast-r3280.js", "hero-echo-3d-r2862.js") or v["path"].startswith(("assets/r2740/", "assets/r2860/")):
   expected[v["path"]]=v["sha256"]
  if v["path"] == 'hero-gate-r1770.js' or v["path"].startswith("assets/r1770/"):
   expected[v["path"]]=v["sha256"]
@@ -51,6 +51,8 @@ for v in rows:
   expected[v["path"]]=v["sha256"]
  if v["path"] in ("boss-life-r1484.js","tower-3d-r1431.js","boss-rig-r1488.js","tower-summon-r1489.js"):
   expected[v["path"]]=v["sha256"]
+ if v['path'] in ('sfx-r3290.js','door-orb-r3293.js') or v['path'].startswith('assets/r3290/'):
+  expected[v['path']]=v['sha256']
  if v['path']=='hero-sfx-r1476.js' or v['path'].startswith('assets/r1476/'):
   expected[v['path']]=v['sha256']
  if v['path'] in ('spirit-beast-passive.js','spirit-beast-render.js') or v['path'].startswith(('assets/spirit-beasts/','assets/r1811/')):
@@ -133,7 +135,7 @@ for v in rows:
   expected[v['path']]=v['sha256']
  if v['path'] in ['melee-reach-r1815.js','hit-sync-r1552.js','hit-impact-r1553.js','hit-juice-r1560.js','hit-splash-r1561b.js','hero-hit-r2400.js','step-clock-r1563.js','walk-pace-r2380.js','mob-motion-r2550.js','mob-ash-death-r2781.js','fx-height-r1564.js','clutch-r1564b.js','reduced-motion-r1720.js','path-reuse-r1729.js','door-see-r1562.js','gimmick-nav-r1670.js','boss-gimmick-data-r1640.js','boss-gimmick-r1640.js','boss-stage-r1641.js','boss-signature-r1642.js','slayer-r351.js','slayer-waves-r1812.js','slayer-blood-r425.js','slayer-sheets-r585.js','slayer-berserk-r586.js','slayer-dots-r1379.js','terrain-over-r1739.js','storage-safe-r2162.js','save-guard-r1248.js','gimmick-must-r2510.js','skill-sig-r2401.js','mob-hit-r2402.js','disaster-art-r2403.js','hero-halo-r2406.js'] or v['path'].startswith('assets/r1812/'):
   expected[v['path']]=v['sha256']
- if v['path'] in ['hero-aim-r2340.js','region-score-r1670-data.js','gimmick-nav-r1670.js','story-tone-r1671.js','device-way-r1681.js','ground-answer-r1682.js','strike-left-r1684.js','duel-r1685.js','press-pattern-r1672.js','map-node-r1674.js','dream-score-r1677-data.js','dream-press-r1677.js','combat-r170.js','bgm-map-r308.js','sfx-punch-r1026.js','dark-r123.js','mob-ai-r2440.js','mob-rules-r2680.js','terrain-nav-r3300.js','mob-shots-r2700.js'] or v['path'].startswith(('assets/r2700/','assets/r1674/','assets/r1677/','assets/r1681/')):
+ if v['path'] in ['hero-aim-r2340.js','region-score-r1670-data.js','gimmick-nav-r1670.js','story-tone-r1671.js','device-way-r1681.js','ground-answer-r1682.js','strike-left-r1684.js','duel-r1685.js','press-pattern-r1672.js','map-node-r1674.js','dream-score-r1677-data.js','dream-press-r1677.js','combat-r170.js','bgm-map-r308.js','sfx-punch-r1026.js','dark-r123.js','mob-ai-r2440.js','mob-rules-r2680.js','terrain-nav-r3300.js','mob-shots-r2700.js','persona-basic-r3270.js'] or v['path'].startswith(('assets/r2700/','assets/r3270/','assets/r1674/','assets/r1677/','assets/r1681/')):
   expected[v['path']]=v['sha256']
  if v['path'] in ['samong-set-r1620-data.js','samong-set-r1621-rg.js','samong-set-r1622-rf.js','samong-set-r1623-re.js','samong-set-r1624-rd.js','samong-set-r1625-rc.js','samong-set-r1626-ra.js','samong-set-r1627-s07.js','samong-set-r1628-s06.js','samong-set-r1629-s06b.js','samong-set-r1630-s05.js','samong-set-r1631-s04.js','samong-set-r1632-s03.js','samong-set-r1633-s02.js','samong-set-r1634-s01.js','samong-set-r1635-rb.js','samong-set-r1636-pathsa.js','samong-set-r1637-pathsb.js','samong-set-r1638-a.js','samong-set-r1638-b.js','samong-set-r1638-c.js','samong-set-r1620.js'] or v['path'].startswith('assets/r1620/'):
   expected[v['path']]=v['sha256']
