@@ -113,9 +113,16 @@ const SET={balrog:{name:'발록 · 지옥의 문지기',zone:'dist06',melee:['at
  personaHunter:{name:'페르소나',zone:'cult03',hero:'hunter',dream:true/* 사몽 방 */,melee:['atk1','atk2']},
  personaGunner:{name:'페르소나',zone:'cult03',hero:'gunner',dream:true/* 사몽 방 */,melee:['atk1','atk2']},
  storyteller:{name:'스토리텔러',zone:'cult05',dream:true/* 사몽 방 */,melee:['atk1','atk2']},
- patroller:{name:'순찰자',zone:'ep1a09',dream:true/* 사몽 방 */,melee:['atk1','atk2']}};
+ patroller:{name:'순찰자',zone:'ep1a09',dream:true/* 사몽 방 */,melee:['atk1','atk2']},
+ spiritDoctorPastor:{name:'의목사 A 악성 사념체',zone:'ep1b01',melee:['atk1','atk2']},
+ spiritBaekTaegang:{name:'백태강 악성 사념체',zone:'dist04',dream:'sz115-S03-2',melee:['atk1','atk2']},
+ spiritBaekJaein:{name:'백재인 악성 사념체',zone:'dist04',dream:'sz115-S03-3',melee:['atk1','atk2']},
+ spiritHanSiwoo:{name:'한시우 악성 사념체',zone:'dist04',dream:'sz115-S03-6',melee:['atk1','atk2']},
+ spiritDogyeom:{name:'도겸 악성 사념체',zone:'ep1a10',dream:'sz115-RA-3',melee:['atk1','atk2']},
+ spiritArin:{name:'아린 악성 사념체',zone:'ep1b08',dream:'sz115-S04-6',melee:['atk1','atk2']},
+ spiritTaegyeong:{name:'태경 악성 사념체',zone:'ep1b08',dream:'sz115-S04-9',melee:['atk1','atk2']}};
 const ONLY=(process.env.ONLY||'').split(',').filter(Boolean);
-const start=async(kid,q=SET[kid],o={})=>{const S=await stage({kid,room:{id:q.zone,layer:'STORY',enemies:[],...(q.dream?{samongR103:{}}:{})},storage:ON,...o}),e=S.boss({name:q.name});if(q.hero)S.W.player.hero=q.hero;/* 페르소나는 지금 영웅의 얼굴일 때만 나온다 */S.W.player.x=e.x+2;S.W.player.y=e.y;await S.ready(e);S.run=(m,f)=>{for(let i=0;i<m;i++){S.draw(dt,e);if(f&&f(i)===false)return i;}return m;};S.run(40);return [S,e,S.live()];};
+const start=async(kid,q=SET[kid],o={})=>{const S=await stage({kid,room:{id:q.zone,layer:'STORY',enemies:[],...(q.dream?{samongR103:typeof q.dream==='string'?{zone:q.dream}:{}}:{})},storage:ON,...o}),e=S.boss({name:q.name});if(q.hero)S.W.player.hero=q.hero;/* 페르소나는 지금 영웅의 얼굴일 때만 나온다 */S.W.player.x=e.x+2;S.W.player.y=e.y;await S.ready(e);S.run=(m,f)=>{for(let i=0;i<m;i++){S.draw(dt,e);if(f&&f(i)===false)return i;}return m;};S.run(40);return [S,e,S.live()];};
 const pose=L=>Object.fromEntries(Object.entries(L.A.bones).filter(([k])=>k!=='gnd'&&!(L.sim??=new Set([...(L.X.chains||[]).flatMap(c=>c.b),...(L.card?[]:L.X.flat||[]).map(f=>f.b)])).has(k)/* 튀는 진흙과, 게임이 그때그때 흔드는 천·장식, 게임이 보는 쪽으로 눕히는 납작한 날(봉합부인의 가위: 앞뒷면이 같아 반 바퀴 뒤집혀도 같은 그림)은 몸의 자세가 아니다 */).map(([k,b])=>[k,b.quaternion.toArray()]));
 /** 그림 묶음이 바뀌는 때(카드 인형)를 막 지났나 */
 const swap=(A,m)=>(m.vis||[]).some(([t])=>t>0&&A.t>=t-1e-6&&A.t<t+dt*1.6);
