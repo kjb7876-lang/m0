@@ -1,0 +1,245 @@
+{
+ "origin": "제미나이 679번 효과음 팩(사용자 전달 2026-12-27), 코드로 합성한 소리",
+ "files": [
+  {
+   "kind": "r544Click",
+   "path": "assets/r3295/sfx/click-1.ogg",
+   "bytes": 4664,
+   "sha256": "58398a4207f9378a256b73b42f98974d4e962a39f2f4ea69443053e120420249",
+   "sources": {
+    "02_ui_modal_parchment_open": "526c69e9e40de3d5e8669c8e3f6c287e8d5a00371bac747e9aae07b714e27ab9"
+   },
+   "rate": 1.0,
+   "dur": 0.127,
+   "peakDb": -11.1,
+   "riseMs": 6.3,
+   "low150": 0.0,
+   "harsh": 0.124,
+   "violations": [],
+   "tone": 0.209,
+   "toneBefore": 0.993
+  },
+  {
+   "kind": "r544Click",
+   "path": "assets/r3295/sfx/click-2.ogg",
+   "bytes": 4652,
+   "sha256": "4d28754b907d3fe98dd1d26ce6cd2ed11ff88412230ce1435b4ecb4fd83199d7",
+   "sources": {
+    "02_ui_modal_parchment_open": "526c69e9e40de3d5e8669c8e3f6c287e8d5a00371bac747e9aae07b714e27ab9"
+   },
+   "rate": 0.93,
+   "dur": 0.127,
+   "peakDb": -10.9,
+   "riseMs": 7.8,
+   "low150": 0.003,
+   "harsh": 0.104,
+   "violations": [],
+   "tone": 0.224,
+   "toneBefore": 0.993
+  },
+  {
+   "kind": "pickup",
+   "path": "assets/r3295/sfx/pickup-1.ogg",
+   "bytes": 6150,
+   "sha256": "d1ff4dc3b1cf3c963a286fd51172e4923c62493b315d90d738e4be87ded08c9f",
+   "sources": {
+    "14_hero_dodge_ink_dash": "a1b0d4ce23c52f7dcc070376b908a5bb62fd479f5a7f75de75b06bb1d3c9164c",
+    "05_orb_pickup_ink_chime": "affc32a80ff7cc3d0c99933ecd9992b42cd232239baddaae5628915d540b6542"
+   },
+   "rate": 1.0,
+   "dur": 0.417,
+   "peakDb": -11.1,
+   "riseMs": 37.1,
+   "low150": 0.0,
+   "harsh": 0.181,
+   "violations": [],
+   "tone": 0.342,
+   "toneBefore": 0.99
+  },
+  {
+   "kind": "pickup",
+   "path": "assets/r3295/sfx/pickup-2.ogg",
+   "bytes": 6152,
+   "sha256": "46d768aaf84d8264cc8b89ac73d5f86cd0cdd581ecccbe71ec579cb0f2b80a03",
+   "sources": {
+    "14_hero_dodge_ink_dash": "a1b0d4ce23c52f7dcc070376b908a5bb62fd479f5a7f75de75b06bb1d3c9164c",
+    "05_orb_pickup_ink_chime": "affc32a80ff7cc3d0c99933ecd9992b42cd232239baddaae5628915d540b6542"
+   },
+   "rate": 1.08,
+   "dur": 0.417,
+   "peakDb": -11.5,
+   "riseMs": 33.9,
+   "low150": 0.0,
+   "harsh": 0.27,
+   "violations": [],
+   "tone": 0.423,
+   "toneBefore": 0.99
+  },
+  {
+   "kind": "pickup",
+   "path": "assets/r3295/sfx/pickup-3.ogg",
+   "bytes": 6233,
+   "sha256": "60a7b1a732f6dfb6b1a94547d2308ec80c707bfccf2f02a5ed28db792442f798",
+   "sources": {
+    "14_hero_dodge_ink_dash": "a1b0d4ce23c52f7dcc070376b908a5bb62fd479f5a7f75de75b06bb1d3c9164c",
+    "05_orb_pickup_ink_chime": "affc32a80ff7cc3d0c99933ecd9992b42cd232239baddaae5628915d540b6542"
+   },
+   "rate": 0.94,
+   "dur": 0.417,
+   "peakDb": -10.8,
+   "riseMs": 37.3,
+   "low150": 0.0,
+   "harsh": 0.132,
+   "violations": [],
+   "tone": 0.325,
+   "toneBefore": 0.99
+  },
+  {
+   "kind": "r546Atk_michaela",
+   "path": "assets/r3295/sfx/slash-1.ogg",
+   "bytes": 5729,
+   "sha256": "eee1f033807587fd95c7bdee957754f54c34d213494f62e711ad18ddea16319c",
+   "sources": {
+    "08_michaela_blood_slash": "85bdea88cc702bf11f4b236300e81360eeca52518767e275a43ef1a3de79b3fe",
+    "14_hero_dodge_ink_dash": "a1b0d4ce23c52f7dcc070376b908a5bb62fd479f5a7f75de75b06bb1d3c9164c"
+   },
+   "rate": 1.0,
+   "dur": 0.337,
+   "peakDb": -10.9,
+   "riseMs": 46.9,
+   "low150": 0.0,
+   "harsh": 0.056,
+   "violations": [],
+   "tone": 0.415,
+   "toneBefore": 0.997
+  },
+  {
+   "kind": "r546Atk_michaela",
+   "path": "assets/r3295/sfx/slash-2.ogg",
+   "bytes": 5741,
+   "sha256": "699f4c1e2c4f0452c4fb0b2b2eae81d558a7c17f2cfc9949ab947eb22d334b0c",
+   "sources": {
+    "08_michaela_blood_slash": "85bdea88cc702bf11f4b236300e81360eeca52518767e275a43ef1a3de79b3fe",
+    "14_hero_dodge_ink_dash": "a1b0d4ce23c52f7dcc070376b908a5bb62fd479f5a7f75de75b06bb1d3c9164c"
+   },
+   "rate": 0.94,
+   "dur": 0.337,
+   "peakDb": -11.1,
+   "riseMs": 49.9,
+   "low150": 0.0,
+   "harsh": 0.036,
+   "violations": [],
+   "tone": 0.392,
+   "toneBefore": 0.997
+  },
+  {
+   "kind": "r546Atk_michaela",
+   "path": "assets/r3295/sfx/slash-3.ogg",
+   "bytes": 5634,
+   "sha256": "5e46535410536701348de1389e9a8cc597995f2cff4b100d0b9796b20fab34f3",
+   "sources": {
+    "08_michaela_blood_slash": "85bdea88cc702bf11f4b236300e81360eeca52518767e275a43ef1a3de79b3fe",
+    "14_hero_dodge_ink_dash": "a1b0d4ce23c52f7dcc070376b908a5bb62fd479f5a7f75de75b06bb1d3c9164c"
+   },
+   "rate": 1.06,
+   "dur": 0.337,
+   "peakDb": -11.8,
+   "riseMs": 44.2,
+   "low150": 0.0,
+   "harsh": 0.066,
+   "violations": [],
+   "tone": 0.395,
+   "toneBefore": 0.997
+  },
+  {
+   "kind": "r3295Quake",
+   "path": "assets/r3295/sfx/quake-1.ogg",
+   "bytes": 10079,
+   "sha256": "088c31fd723e93cc18630161b26187a489b11ad3e7ad05b8d817b073fce651c2",
+   "sources": {
+    "13_boss_disaster_rumble": "4700131566890178ca4cdfd43972b91ea00401e5b701c217721ce2ddd273e233"
+   },
+   "rate": 1.0,
+   "dur": 1.14,
+   "peakDb": -11.2,
+   "riseMs": 78.0,
+   "low150": 0.046,
+   "harsh": 0.041,
+   "violations": [],
+   "tone": 0.264,
+   "toneBefore": null
+  },
+  {
+   "kind": "r3295Quake",
+   "path": "assets/r3295/sfx/quake-2.ogg",
+   "bytes": 10244,
+   "sha256": "415ed6b32341514b2e40878cf6181bbe48b47c9e4429b01c62eefba6f3b31323",
+   "sources": {
+    "13_boss_disaster_rumble": "4700131566890178ca4cdfd43972b91ea00401e5b701c217721ce2ddd273e233"
+   },
+   "rate": 0.92,
+   "dur": 1.14,
+   "peakDb": -11.0,
+   "riseMs": 74.3,
+   "low150": 0.039,
+   "harsh": 0.029,
+   "violations": [],
+   "tone": 0.241,
+   "toneBefore": null
+  },
+  {
+   "kind": "r3295Quake",
+   "path": "assets/r3295/sfx/quake-3.ogg",
+   "bytes": 10092,
+   "sha256": "8308d3cdaf59f07d33fc118698d99e441d693367440ba54d047f0419f9faaf50",
+   "sources": {
+    "13_boss_disaster_rumble": "4700131566890178ca4cdfd43972b91ea00401e5b701c217721ce2ddd273e233"
+   },
+   "rate": 1.07,
+   "dur": 1.14,
+   "peakDb": -11.1,
+   "riseMs": 111.4,
+   "low150": 0.039,
+   "harsh": 0.049,
+   "violations": [],
+   "tone": 0.279,
+   "toneBefore": null
+  },
+  {
+   "kind": "r546Dodge",
+   "path": "assets/r3295/sfx/dash-1.ogg",
+   "bytes": 5449,
+   "sha256": "22f0fc7953f9f758070bf8034194c328340598224ab39794a240412eb2ff930f",
+   "sources": {
+    "14_hero_dodge_ink_dash": "a1b0d4ce23c52f7dcc070376b908a5bb62fd479f5a7f75de75b06bb1d3c9164c"
+   },
+   "rate": 1.0,
+   "dur": 0.277,
+   "peakDb": -11.0,
+   "riseMs": 50.7,
+   "low150": 0.0,
+   "harsh": 0.029,
+   "violations": [],
+   "tone": 0.188,
+   "toneBefore": 0.706
+  },
+  {
+   "kind": "r546Dodge",
+   "path": "assets/r3295/sfx/dash-2.ogg",
+   "bytes": 5418,
+   "sha256": "50d27bd79e146cb96d0147215ef1cb8cb9467f7ffa099748976ae8686f0a2937",
+   "sources": {
+    "14_hero_dodge_ink_dash": "a1b0d4ce23c52f7dcc070376b908a5bb62fd479f5a7f75de75b06bb1d3c9164c"
+   },
+   "rate": 0.93,
+   "dur": 0.277,
+   "peakDb": -10.7,
+   "riseMs": 51.3,
+   "low150": 0.0,
+   "harsh": 0.025,
+   "violations": [],
+   "tone": 0.181,
+   "toneBefore": 0.706
+  }
+ ]
+}
