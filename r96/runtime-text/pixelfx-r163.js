@@ -59,6 +59,6 @@ try{
  if(typeof enterRegion==='function'){const base=enterRegion;enterRegion=async function(...a){const r=await base.apply(this,a);list.length=0;return r;};}
 }catch(e){fail(e);}
 function set(p){prefs={...prefs,...p};try{localStorage.setItem(KEY,JSON.stringify(prefs));}catch(_){}}
-window.__STORYWORLD_PIXELFX_R163__=Object.freeze({revision:REV,dir:DIR,set,play,frameAt,stop,warm,ready:()=>!!meta,has:n=>!!meta?.[n],meta:()=>meta,
+window.__STORYWORLD_PIXELFX_R163__=Object.freeze({revision:REV,dir:DIR,set,play,frameAt,stop,/* R3297: 지금 재생 중인 것을 적어 두고(mark), 나중에 그 뒤에 생긴 것만 지운다(dropSince) */mark:()=>new Set(list),dropSince:m=>{for(let i=list.length-1;i>=0;i--)if(!m.has(list[i]))list.splice(i,1);if(!list.length&&typeof effects!=='undefined'){const i=effects.indexOf(SENT);if(i>=0)effects.splice(i,1);}},warm,ready:()=>!!meta,has:n=>!!meta?.[n],meta:()=>meta,
  inspect:()=>({revision:REV,prefs:{...prefs},stats:{...stats},active:list.map(e=>e.name),ready:!!meta,lastError})});
 })();
