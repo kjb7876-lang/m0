@@ -11,7 +11,7 @@
 (()=>{'use strict';
 if(typeof window==='undefined'||window.__STORYWORLD_HERO_HIT_R2400__)return;
 const REV='R2400-hero-hit-1',KEY='storyworld.r2400.heroHit',CELL=192,COLS=6,FRAMES=12,STEP=1/30,POOL=16,AGAIN=.2,QUIET=1;
-const HAS=new Set(['hwando','seoha','neon','michaela','lauren','hunter','slayer','gunner','ego','persona']),SIZE={hwando:1.3,ego:1.3,slayer:1.3,lauren:1.05,hunter:.84,persona:1.08};// 칸 한 변(영웅 키의 배수)
+const HAS=new Set(['hwando','seoha','neon','michaela','lauren','hunter','slayer','gunner','ego','persona']),SIZE={hwando:1.3,ego:1.3,slayer:1.3,lauren:1.05,hunter:.84,persona:1};// 칸 한 변(영웅 키의 배수)
 const path=h=>'assets/r2400/hit-'+h+'.webp';
 let on=true;try{if(JSON.parse(localStorage.getItem(KEY)||'null')?.on===false)on=false;}catch(_){}
 const stats={spawned:0,drawn:0,cleaned:0,fallback:0,errors:0};let lastError=null,last=null;const fail=e=>{stats.errors++;lastError=String(e?.stack||e).slice(0,240);};

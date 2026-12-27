@@ -1,4 +1,4 @@
-"""R3270 시트 검사(PIL 만): 칸마다 그림은 이어진 덩어리 하나(본날과 뒤따르는 겹은 둘까지), 흰 조각 없음, 붉고 어두운 색만, 칸 가장자리에 안 닿음."""
+"""R3270 시트 검사(PIL 만): 칸마다 그림은 이어진 덩어리 하나(스러지며 갈라져도 둘까지), 흰 조각 없음, 붉고 어두운 색만, 칸 가장자리에 안 닿음."""
 import os,sys,warnings;warnings.simplefilter("ignore")
 from PIL import Image
 R=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','..','runtime-text','assets');bad=[]
@@ -29,5 +29,6 @@ for f,W,cols,N in (('r2400/hit-persona.webp',192,6,12),('r3270/swing-persona.web
         if white>12: bad.append(f'{f} {i}칸 흰 조각 {white}')
         if cold>12: bad.append(f'{f} {i}칸 붉지 않은 색 {cold}')
         if any(a[k]>40 or a[W*(W-1)+k]>40 or a[k*W]>40 or a[k*W+W-1]>40 for k in range(W)): bad.append(f'{f} {i}칸 가장자리에 잘림')
-    if max(area)<W*W*.03 or area[-1]>max(area)*.05: bad.append(f'{f} 넓이 {area}')
+    lo,hi=(.05,.12) if W==256 else (.015,.05)  # 휘두름은 굵게, 적중은 가늘게
+    if not W*W*lo<max(area)<W*W*hi or area[-1]>max(area)*.05: bad.append(f'{f} 넓이 {area}')
 print('\n'.join(bad) or 'ok');sys.exit(bool(bad))

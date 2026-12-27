@@ -2,7 +2,7 @@
 //  원인: '꼬챙이'는 무기가 아니라 R2402 적중 시트(hit-persona.webp)에 그려 넣은 붉은 실 여섯 가닥과 흰 가면 조각이었다. 휘두르는 쪽에는 또렷한 그림이 없었다.
 //  고침: ① 적중 시트를 날 하나짜리 핏빛 초승달로 다시 구움(같은 파일, qa/r3270/art.py)
 //        ② 기본 공격이 나갈 때마다 손끝에서 초승달 한 장이 겨눈 쪽으로 미끄러져 나간다. 한 번은 위에서, 한 번은 아래에서 긋고 세 번째는 크게.
-//        ③ 그 자리에 겹치던 라우렌 휘두름(slash·은빛 베기 띠)과 라우렌 적중 균열(R411)은 이 형상에서만 그리지 않는다.
+//        ③ 그 자리에 겹치던 라우렌 휘두름(slash·은빛 베기 띠)과 라우렌 적중 균열(R411)·보라 중력 고리(R561 앞쪽)는 이 형상에서만 그리지 않는다.
 //  피해·사거리·박자·소리는 그대로. 페르소나 형상의 조종 영웅 본체만(배치 영웅·라우렌 본인·다른 영웅은 그대로). 그림을 못 받으면 예전 그대로.
 //  끄기: localStorage['storyworld.r3270.personaBasic']='off'
 (()=>{'use strict';
@@ -27,17 +27,17 @@ function step(){const p=player,me=form(),c=p.combo;if(home!==room){home=room;liv
  fx.age=live.length?0:9;if(live.length&&!effects.includes(fx))effects.push(fx);}
 const alphaAt=age=>age<=.1?.666:Math.max(.42,.666-(age-.1)*1.2);
 function paint(){const g=ctx,im=image();if(!g||!im||home!==room)return;const ah=actorHeight(),range=G(()=>HEROES[player.hero].range,3.15)||3.15;
- for(const s of live){const age=time-s.at,f=clamp(Math.floor(age/STEP+1e-6),0,FRAMES-1),q=project(s.x,s.y),t=project(s.x+Math.cos(s.angle)*range,s.y+Math.sin(s.angle)*range),dx=t.x-q.x,dy=t.y-q.y,n=Math.hypot(dx,dy)||1,rot=Math.atan2(dy,dx)+s.flip*.1,h=clamp(n/TIP,ah*1.12,ah*1.5)*(s.big?1.22:1);
+ for(const s of live){const age=time-s.at,f=clamp(Math.floor(age/STEP+1e-6),0,FRAMES-1),q=project(s.x,s.y),t=project(s.x+Math.cos(s.angle)*range,s.y+Math.sin(s.angle)*range),dx=t.x-q.x,dy=t.y-q.y,n=Math.hypot(dx,dy)||1,rot=Math.atan2(dy,dx)+s.flip*.1,h=clamp(n/TIP,ah*1.4,ah*1.8)*(s.big?1.22:1);
   const run=()=>{g.save();try{g.globalCompositeOperation='source-over';g.globalAlpha=alphaAt(age);g.translate(q.x+dx/n*h,q.y-ah*.5+dy/n*h);g.rotate(rot);if(s.flip<0)g.scale(1,-1);g.drawImage(im,f%COLS*CELL,Math.floor(f/COLS)*CELL,CELL,CELL,-h,-h,h*2,h*2);}finally{g.restore();}};
   if(typeof g.scope==='function')g.scope(OWNER,run);else run();stats.drawn++;}}
-/* 라우렌의 보랏빛 균열(R411)이 언주로 물들어 새 적중 그림 뒤에 얼룩으로 남던 것 */
-function clean(L,from){let n=from;for(let i=from;i<L.length;i++){const c=L[i];if(!/^r411:hero-hit:hit-teleport/.test(String(c?.owner?.id||'')))L[n++]=c;}stats.cleaned+=L.length-n;L.length=n;}
+/* 이 형상에 남던 라우렌 흔적 둘: 적중 균열(R411), 세 번째 공격에 깔리는 중력 우물의 앞 고리(R561, 뒤쪽만 언주로 바뀌고 앞은 보라로 남아 있었다) */
+function clean(L,from){let n=from;for(let i=from;i<L.length;i++){const c=L[i];if(!/^(?:r411:hero-hit:hit-teleport|r561:well:[^:]+:front)/.test(String(c?.owner?.id||'')))L[n++]=c;}stats.cleaned+=L.length-n;L.length=n;}
 const like=(b,w)=>{for(const k of Object.keys(b))try{w[k]=b[k];}catch(_){}return w;};let installed=false;
 function install(){if(installed||typeof tick!=='function'||typeof drawEffect!=='function')return installed;installed=true;
  const tb=tick;tick=like(tb,function(...a){const r=tb.apply(this,a);try{step();}catch(e){fail(e);}return r;});
  const eb=drawEffect;drawEffect=like(eb,function(f,...a){if(f===fx){try{if(live.length)paint();}catch(e){fail(e);}return;}
   if(f&&muted.has(f)&&form()){stats.muted++;return;}
-  const L=f?.type==='r411-sheet-fx'&&form()&&image()?G(()=>ctx.commands,null):null,n=Array.isArray(L)?L.length:0;try{return eb.call(this,f,...a);}finally{if(L&&L.length>n)try{clean(L,n);}catch(e){fail(e);}}});return true;}
+  const L=(f?.type==='r411-sheet-fx'||f?.type==='r561-gravity')&&form()&&image()?G(()=>ctx.commands,null):null,n=Array.isArray(L)?L.length:0;try{return eb.call(this,f,...a);}finally{if(L&&L.length>n)try{clean(L,n);}catch(e){fail(e);}}});return true;}
 if(typeof document!=='undefined'&&document.readyState==='complete')install();else if(typeof addEventListener==='function')addEventListener('load',()=>{try{install();}catch(e){fail(e);}},{once:true});
 window.__STORYWORLD_PERSONA_BASIC_R3270__=Object.freeze({revision:REV,set:v=>{on=v!==false;if(!on)live=[];try{localStorage.setItem(KEY,on?'on':'off');}catch(_){}return on;},inspect:()=>({revision:REV,on,installed,warm,live:live.length,last,stats:{...stats},lastError,GPU:false})});
 })();
