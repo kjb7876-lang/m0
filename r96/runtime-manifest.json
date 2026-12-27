@@ -100494,8 +100494,8 @@
     },
     {
       "path": "combat-flow-r425.js",
-      "bytes": 93001,
-      "sha256": "3a0f5e915cc7c0351c96cc6ff405738ef340d085de52536c14402130b4b345bb"
+      "bytes": 94058,
+      "sha256": "c7951f5e8a125714b9d6c045265b0f2ea1d622ca6b43d6cd0af1f509ee1b4c64"
     },
     {
       "path": "combat-guide-r1249.js",
@@ -100814,8 +100814,8 @@
     },
     {
       "path": "duel-r1685.js",
-      "bytes": 32387,
-      "sha256": "918e67350fde3705b410daa5d52b6692dfc275f1ec8aa61f73fde2819eb46f83"
+      "bytes": 32635,
+      "sha256": "01877da7f6d231caee4df894c0f1da530e6de2fa9293687c1bc501e74072dbd1"
     },
     {
       "path": "dynamic-vfx-r84.js",
@@ -100824,8 +100824,8 @@
     },
     {
       "path": "dys-ranged-r1210.js",
-      "bytes": 63214,
-      "sha256": "87932a5a2ef7095b7e86119cd380d8c5f7dc660a3c2bdc3657c5ec07fd4f3e5f"
+      "bytes": 63532,
+      "sha256": "c0bd732fed998ac12b0db98c4d2c7091ea6bdd7be0413c1db9ed47b27759438d"
     },
     {
       "path": "edges-r188.js",
@@ -100984,8 +100984,8 @@
     },
     {
       "path": "enemy-rules-r1053.js",
-      "bytes": 10442,
-      "sha256": "92b7be691bf5fe03170dae522dbd8d02dccf672602977ae8985fa1e96a3fde18"
+      "bytes": 10554,
+      "sha256": "e3f3adeb24eef5a4d3ffe58b0fded57f1a39d9f7d84309cb69e7c6afa29ee311"
     },
     {
       "path": "enemy-skill-pose-r442.js",
@@ -101789,8 +101789,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 6625251,
-      "sha256": "3f84b7616338387e142ba09b1153b1bdfa799be6811d9b9a8d583691df9d0e96"
+      "bytes": 6625766,
+      "sha256": "57756ebf8463ed07291044ad5b679d6da946514544da09062259c683b041382a"
     },
     {
       "path": "ink-chars-r1090.js",
@@ -102404,8 +102404,8 @@
     },
     {
       "path": "mob-unstick-r1424.js",
-      "bytes": 5469,
-      "sha256": "74cb8b4ae5f863de9c21f56cec93af87fc52dbf6e5b142588311c51559cdd593"
+      "bytes": 5561,
+      "sha256": "1c61566769a48f06a6d9566423132bb61a7a026408be170c1097f8163df077fb"
     },
     {
       "path": "mob-wingflap-r1466-data.js",
@@ -102819,13 +102819,13 @@
     },
     {
       "path": "play-r113.js",
-      "bytes": 39651,
-      "sha256": "793be1520f3faf9f045c81b660dd362a12e468db443f5adf1448e5be6df4a380"
+      "bytes": 40051,
+      "sha256": "b90b9199f433349fa0ebc0d31d190d0bc9c3000df168008e049884b239e3c297"
     },
     {
       "path": "play-r115.js",
-      "bytes": 33123,
-      "sha256": "4a7a9186372846c3c0331b0c2ff0ed642bea5295eb41c166802a5edb057f06cf"
+      "bytes": 33511,
+      "sha256": "78fac3c6a37210d0f8fdb0e493d4ca7ede2cecb99e3b0e84d3f2cccd56b2a2e7"
     },
     {
       "path": "play-r169.js",
@@ -102864,8 +102864,8 @@
     },
     {
       "path": "press-pattern-r1672.js",
-      "bytes": 46810,
-      "sha256": "2655ae9a8fa6a31e30a6ab74256c431305657317e217fc1bf443e8f8a62d2a97"
+      "bytes": 46975,
+      "sha256": "874b28e55bb608d6eddcd44f0b639f8e1e88b7cca5000f444828761a1fc36bc3"
     },
     {
       "path": "projectile-sheets-r912.js",
@@ -103838,6 +103838,11 @@
       "sha256": "55a062702f7dce1c7f81be421137bb16de84460bcca5890838e781cf1dd07668"
     },
     {
+      "path": "terrain-nav-r3300.js",
+      "bytes": 22048,
+      "sha256": "3e13ec9eddf137feb85e1133c25433dc0b8ff91d807a131bfeeef56a62761546"
+    },
+    {
       "path": "terrain-over-r1739.js",
       "bytes": 4844,
       "sha256": "30d3e521ea31227b76ee6e011394f749423487f040186aa30e5e60ae6be2379e"
@@ -104233,9 +104238,9 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 20846,
-  "totalBytes": 2957747319,
-  "webHTMLSha256": "3f84b7616338387e142ba09b1153b1bdfa799be6811d9b9a8d583691df9d0e96",
+  "fileCount": 20847,
+  "totalBytes": 2957772662,
+  "webHTMLSha256": "57756ebf8463ed07291044ad5b679d6da946514544da09062259c683b041382a",
   "largest": [
     {
       "path": "index.html",
