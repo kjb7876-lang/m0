@@ -5973,11 +5973,6 @@
       "sha256": "9962e9caf24021e287ecf14ac00a62c8e34a13e7a6e711735a59a561ee993d02"
     },
     {
-      "path": "assets/mob3d/r2794-hando02-memory-excision-linker.glb",
-      "bytes": 385392,
-      "sha256": "16f825556bea0610515d25125478998b9d611028a91283cf5036efdfa503e8c1"
-    },
-    {
       "path": "assets/mob3d/r2794-murder03-rooftop-memory-echo-1.glb",
       "bytes": 474240,
       "sha256": "5d2a488b111152470e4d796310803ad1ace067a5f4e3bee8836a22d7956b74ca"
@@ -6068,11 +6063,6 @@
       "sha256": "191f75c6a75e04ebd0b05f1849201e6c2aaa2a8e2ffb981c01a712a52776fb35"
     },
     {
-      "path": "assets/mob3d/r2801-murder01-rain-crosswalk-echo-1.glb",
-      "bytes": 293428,
-      "sha256": "72253f76e53a01b2d2f7385ff39e21769bfb28059a60fdccd7abd751c5b19af5"
-    },
-    {
       "path": "assets/mob3d/r2801-paper-figure.glb",
       "bytes": 356788,
       "sha256": "6196d3bbd48e5a0580cba911c5499387893d9d37f8564baf83ea0640efc9427e"
@@ -6128,11 +6118,6 @@
       "sha256": "53bfb462a29a7b8c23773c1351f811467f0dd4bd4145d07ed7c792ab733d91ad"
     },
     {
-      "path": "assets/mob3d/r2805-first-order-drill-knight.glb",
-      "bytes": 373904,
-      "sha256": "d5416b618f8777525f867cec8d09522b1a6cdf1c8f527bff9c927eae1c706b1f"
-    },
-    {
       "path": "assets/mob3d/r2805-insomnia-faceless-patient.glb",
       "bytes": 268096,
       "sha256": "c86d981f79a9b49b9be0c3b46f44f254f5e7983b7c84e8636cd3e2bec8181220"
@@ -6146,11 +6131,6 @@
       "path": "assets/mob3d/r2807-kair05-time-gatekeeper-07.glb",
       "bytes": 625920,
       "sha256": "859f4c65100137f6eecc9a470d1203b00ad50ae8e36088137b8eaf36050cc8b1"
-    },
-    {
-      "path": "assets/mob3d/r2808-alien-invader.glb",
-      "bytes": 375360,
-      "sha256": "ca703fd681ecd86051302a7c7c264035caf27e0bd67453cf667a26783c5688b6"
     },
     {
       "path": "assets/mob3d/r2808-re-raised-challenger.glb",
@@ -6346,6 +6326,26 @@
       "path": "assets/mob3d/r2818-stitched-herald.glb",
       "bytes": 294480,
       "sha256": "de8f0b7224e025bc640a7e379ab57ca66dfc00dffbe4024bd0cba70db6e6a683"
+    },
+    {
+      "path": "assets/mob3d/r2819-alien-invader.glb",
+      "bytes": 433200,
+      "sha256": "81773f94ea3375d131e6b99076cf0ec6ea8cd08e3f32aa65bd164bff83e2b617"
+    },
+    {
+      "path": "assets/mob3d/r2819-first-order-drill-knight.glb",
+      "bytes": 282616,
+      "sha256": "f6bfa32770ccf564a9b1b1d1b620c407091cc950a3acbb8e5c5e3fa4204ce7f6"
+    },
+    {
+      "path": "assets/mob3d/r2819-memory-excision-linker.glb",
+      "bytes": 237676,
+      "sha256": "d31053026e939e8f0b95a65a1c3e628b8a9708356ddaacc998512ca830ccdf7c"
+    },
+    {
+      "path": "assets/mob3d/r2819-rain-crosswalk-echo.glb",
+      "bytes": 352668,
+      "sha256": "6e324cc4b312792776b9dfce1edb58545b8f4a9ec238e1b1e1081ec54bdaf4f1"
     },
     {
       "path": "assets/murder/hotel_clerk.png",
@@ -101734,8 +101734,8 @@
     },
     {
       "path": "mob-3d-hf-r1410.js",
-      "bytes": 124819,
-      "sha256": "deefa5a163872f2d1a64b8b1fc7a522d9af9b846807db04fe7e1be72597b3d28"
+      "bytes": 124744,
+      "sha256": "7bfb72b3cc142501670d6f92a0105a80c71b9f5c66f7e94ca79940d476472534"
     },
     {
       "path": "mob-3d-hq-r1339.js",
@@ -103889,7 +103889,7 @@
     }
   ],
   "fileCount": 20777,
-  "totalBytes": 2937249630,
+  "totalBytes": 2937127631,
   "webHTMLSha256": "1eb6db7c57ac7d0f0c53964076516948c7fdb633793e2c3956e1f648f28f4da3",
   "largest": [
     {
