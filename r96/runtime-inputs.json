@@ -19817,10 +19817,8 @@
     "assets/mob3d/r2791-last304-rose-dew-slime.glb",
     "assets/mob3d/r2793-kair02-time-gatekeeper-48.glb",
     "assets/mob3d/r2793-kair08-time-gatekeeper-26.glb",
-    "assets/mob3d/r2794-hando01-nightmare-scout.glb",
     "assets/mob3d/r2794-hando02-collapse-line-sentry.glb",
     "assets/mob3d/r2794-hando02-memory-excision-linker.glb",
-    "assets/mob3d/r2794-kair03-timecore-order-wave-3.glb",
     "assets/mob3d/r2794-murder03-rooftop-memory-echo-1.glb",
     "assets/mob3d/r2794-shadow-without-white.glb",
     "assets/mob3d/r2795-alien-invader.glb",
@@ -19837,14 +19835,10 @@
     "assets/mob3d/r2799-torn-extra-man.glb",
     "assets/mob3d/r2801-applause-stand-afterimage.glb",
     "assets/mob3d/r2801-kair02-time-gatekeeper-45.glb",
-    "assets/mob3d/r2801-kair08-time-gatekeeper-28.glb",
-    "assets/mob3d/r2801-kair08-time-gatekeeper-30.glb",
     "assets/mob3d/r2801-kair09-time-gatekeeper-31.glb",
     "assets/mob3d/r2801-kair09-time-gatekeeper-32.glb",
-    "assets/mob3d/r2801-kair09-time-gatekeeper-33.glb",
     "assets/mob3d/r2801-kair09-time-gatekeeper-35.glb",
     "assets/mob3d/r2801-murder01-rain-crosswalk-echo-1.glb",
-    "assets/mob3d/r2801-murder04-unsubmitted-sentence.glb",
     "assets/mob3d/r2801-paper-figure.glb",
     "assets/mob3d/r2802-chalk-escaped-writing.glb",
     "assets/mob3d/r2802-concealed-record-link.glb",
@@ -19860,7 +19854,6 @@
     "assets/mob3d/r2805-first-order-drill-knight.glb",
     "assets/mob3d/r2805-insomnia-faceless-patient.glb",
     "assets/mob3d/r2805-murder04-vacancy-mark-remnant.glb",
-    "assets/mob3d/r2805-stitched-herald.glb",
     "assets/mob3d/r2807-kair05-time-gatekeeper-07.glb",
     "assets/mob3d/r2808-alien-invader.glb",
     "assets/mob3d/r2808-re-raised-challenger.glb",
@@ -19987,7 +19980,14 @@
     "assets/mob3d/r2817-kair03-timecore-order-wave-5.glb",
     "assets/mob3d/r2817-mechanized-obedience-seal-orb.glb",
     "assets/mob3d/r2817-murder02-erased-cctv-echo-1.glb",
-    "assets/mob3d/r2817-root-spilled-afterimage.glb"
+    "assets/mob3d/r2817-root-spilled-afterimage.glb",
+    "assets/mob3d/r2818-hando01-nightmare-scout.glb",
+    "assets/mob3d/r2818-murder04-unsubmitted-sentence.glb",
+    "assets/mob3d/r2818-kair08-time-gatekeeper-28.glb",
+    "assets/mob3d/r2818-kair09-time-gatekeeper-33.glb",
+    "assets/mob3d/r2818-kair08-time-gatekeeper-30.glb",
+    "assets/mob3d/r2818-kair03-timecore-order-wave-3.glb",
+    "assets/mob3d/r2818-stitched-herald.glb"
   ],
   "mediaPaths": [
     "assets/final42-r88/effects/081/atlas.png",
@@ -21062,5 +21062,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "8d788531b2de598eda4d35c67002923c5f2950504203b2096698ba40a8fa6c58"
+  "runtimeManifestSHA256": "8726f8287d6545a04d74c6c1363cf682ffaf58a0352ad0dd214cc723412b20b1"
 }

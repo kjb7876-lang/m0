@@ -79,8 +79,12 @@ NOF=0   # 깎은 몸에 발이 없는 몹(다리를 모두 따로 지음): 아�
 LW=1.   # 몸통 아랫단이 넓적다리를 따라가는 정도(다리를 따로 단 몹은 줄인다)
 LA=1.   # 쓰러질 때 왼팔(물건을 안은 팔)이 벌어지는 정도
 HANG=0.
+RP={}
 def clips(R,parts,H,style,arm,stoop,st,wt,armw,heavy,fall='fwd',sag=.4,fp=1.,floor=0.,fy=0.,lk=1.,hs=.93,pit=1.,tw_=1.,pb=1.,rc=54.,ln=1.,stp=1.,fb=1.,wb=0.):
-    e=Engine(R,parts,ik={n:dict(b=('th'+n[1],'si'+n[1],'ft'+n[1]),sp='world',body=.45) for n in ('lR','lL')},lift='hips',clamp=('Idle','Walk','Attack','Hit','Death'),floor=floor,base={'hips.t':(0,-.012,0)});IT=2.8;a=armw;g=stoop
+    e=Engine(R,parts,ik={n:dict(b=('th'+n[1],'si'+n[1],'ft'+n[1]),sp='world',body=.45) for n in ('lR','lL')},lift='hips',clamp=('Idle','Walk','Attack','Hit','Death'),floor=floor,base={'hips.t':(0,-.012,0)})
+    if RP:   # 서 있는 자세 자체를 바꾼다(굽은 등·꺾인 무릎·벌린 팔): 모든 동작에 더해진다
+        rp={};[rp.__setitem__(n,q) for k,v in RP.items() for n,q in e.exp(k,v)];x0=e.exp;e.base={n:v+rp.get(n,0.) for n,v in e.base.items()};e.exp=lambda k,v:[(n,q+rp.get(n,0.)) for n,q in x0(k,v)]
+    IT=2.8;a=armw;g=stoop
     # 몸이 바닥에 눕는 동작은 발을 풀어 준다
     def idle(t):
         p=t/IT;return e.mkd({'hips.t':(.010*S_(p,.1),-.016+.008*S_(p),0),'hips':(0,2*S_(p,.1),1.*S_(p,.1)),'body':(1.6*S_(p,.1),2.2*S_(p,.05),1.*S_(p,.3)),'chest':(2.4*S_(p,.18),1.5*S_(p,.12),0),'neck':(-1.5*S_(p,.25),3*S_(p,.2),0),'head':(-1.5*S_(p,.3),5*S_(p,.26),2*S_(p,.4)),'arm*':(2.5*S_(p,.3),0,2.5*S_(p,.2)*a),'fore*':(-3-2.5*S_(p,.36),0,0),**({'arm'+arm:(HANG+2*S_(p,.3),0,0)} if HANG else {})})
@@ -135,11 +139,12 @@ def hammer(a,raw,h):
 def asm_pt(q):return V(q[0],(488-q[1])/KG,q[2])
 TA=224   # 따로 지은 팔 결의 높이(화소)
 HAM={'17-mechanized-stage8-mercy-corrector':dict(flip=1,leg=(296,322,46,338),erase={'walk_down4':[(0,342,197,512)],'idle_side4':[(0,352,200,512),(0,340,190,512)],'walk_side6':[(0,346,212,512),(0,400,222,460)],'walk_up4':[(313,372,512,448)]},build=hammer)}
-def make(folder,out,jo=.01,cells=(1,1,1),hy=.47,leg=0,ab=(.66,.60),hand=.42,sh=.80,robe=0.,style='swipe',arm='R',stoop=0,step_=.24,WT=1.,armw=1.,heavy=1.,SAT=1.3,CON=1.35,GAIN=1.1,CR=1.,tri=13000,split=1,cut=0,legs=1,fall='fwd',sag=.4,fp=1.,floor=0.,fy=0.,lk=1.,hs=.93,pit=1.,tw=1.,pb=1.,rc=54.,ln=1.,stp=1.,fb=1.,wb=0.,ta=0,hang=0.,tint=None,ham=0,er=2.2,one_=0,la=1.,hug='',lw=1.,cln=0,nof=0,dk=0.,edge=.95,**hk):
+def make(folder,out,jo=.01,cells=(1,1,1),hy=.47,leg=0,ab=(.66,.60),hand=.42,sh=.80,robe=0.,style='swipe',arm='R',stoop=0,step_=.24,WT=1.,armw=1.,heavy=1.,SAT=1.3,CON=1.35,GAIN=1.1,CR=1.,tri=13000,split=1,cut=0,legs=1,fall='fwd',sag=.4,fp=1.,floor=0.,fy=0.,lk=1.,hs=.93,pit=1.,tw=1.,pb=1.,rc=54.,ln=1.,stp=1.,fb=1.,wb=0.,ta=0,hang=0.,tint=None,ham=0,er=2.2,one_=0,la=1.,hug='',lw=1.,cln=0,nof=0,dk=0.,edge=.95,rp='',**hk):
     global ONE,NOARM
     global LA,LW,NOF,HANG;HANG=hang;NOF=nof;LA=la;LW=lw;ONE=one_;NOARM=()
     if ta:import arms;NOARM=tuple('a'+q.get('s','R') for q in arms.ARMS[folder.split('/')[-1]] if 'at' in q)
     if hug:NOARM=tuple(NOARM)+('a'+hug,)   # 물건을 끌어안은 팔: 몸통에 붙여 둔다
+    global RP;RP={k:tuple(map(float,v.split('/'))) for k,v in (z.split(':') for z in rp.split(';') if z)}
     T0=time.time();hull.ER=er;hull.DK=dk;hull.JO=jo;hk.setdefault('bm',1 if hk.get('dz') else 0);hk.setdefault('one',.30);hk.setdefault('bridge',1);X=HAM.get(folder.split('/')[-1]) if ham else None;old=hull.art
     if ta:
         import arms
