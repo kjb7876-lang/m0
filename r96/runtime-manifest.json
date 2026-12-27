@@ -36319,23 +36319,23 @@
     },
     {
       "path": "assets/r1590/samong-s03-spirit-baek-taegang.glb",
-      "bytes": 552592,
-      "sha256": "45af50292e71825fc62374186ec48b058d5cace1684c25f362a10ba7862b6392"
+      "bytes": 552588,
+      "sha256": "64ee5cb324c93140b002c930e3d8ec7203e7381435a35a4a0ff3553c29a9812e"
     },
     {
       "path": "assets/r1590/samong-s03-spirit-han-siwoo.glb",
-      "bytes": 573672,
-      "sha256": "6b2f5737b6e1cf6e7be36f83af8f685f7e97760229e4fedb0bbe0424371a3368"
+      "bytes": 573668,
+      "sha256": "45b1c75869e832f787260fb4626b0b57298af356cb465455a36e3137d4d96a53"
     },
     {
       "path": "assets/r1590/samong-s04-spirit-arin.glb",
       "bytes": 597548,
-      "sha256": "f64fe8bbe4035e73678b2a73b233c6b4f990079c9792cd41652fdb27d9793a68"
+      "sha256": "eea1f6a8aa9232e6a93e8fef65cce671dd1f450a6c3d641dbbbc03a456ca2ff1"
     },
     {
       "path": "assets/r1590/samong-s04-spirit-taegyeong.glb",
       "bytes": 543636,
-      "sha256": "0334a48036926ec95b3a7eb62a961d7156d31d4773ad26785d54a953e8eb485f"
+      "sha256": "1a59c1aa80991ca183676ca609753a20788c20ce25401eb3e8a210bb704ba601"
     },
     {
       "path": "assets/r1590/samong-s06-boss-command-craft.glb",
@@ -36429,8 +36429,8 @@
     },
     {
       "path": "assets/r1590/u206-boss-migration-core.glb",
-      "bytes": 724264,
-      "sha256": "b302e434343c30a97e4611f0513c6b186bf4def6863ce42fae669048534969f7"
+      "bytes": 724272,
+      "sha256": "102883e7ec7304f400abd50b7e59b8ef3f0c1aa53ed8f7ffe3d2c8856f2bb79d"
     },
     {
       "path": "assets/r1600/ego-3d.glb",
