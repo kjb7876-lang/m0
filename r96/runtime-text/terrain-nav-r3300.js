@@ -30,7 +30,7 @@ function open(r){const L=r.exploration||null,t=T();if(store&&store.room===r&&sto
  return store=w>0&&h>0&&w*h<4e6?{room:r,layout:L,key:stateOf(r),keyAt:t,x0,y0,w,h,grids:new Map(),scan:0,wave:0}:{room:r,layout:L,key:'',keyAt:t,x0,y0,w:0,h:0,grids:new Map(),scan:0,wave:0};}
 function wipe(){for(const g of store.grids.values()){g.cell.fill(0);g.field=null;}store.wave++;stats.wiped++;}
 function gridOf(S,rad){const c=classOf(rad);let g=S.grids.get(c);if(!g){if(S.grids.size>=8)S.grids.delete(S.grids.keys().next().value);S.grids.set(c,g={r:c,cell:new Uint8Array(S.w*S.h),field:null});}return g;}
-function free(S,g,i,j){if(i<0||j<0||i>=S.w||j>=S.h)return false;const k=i+j*S.w,v=g.cell[k];if(v)return v===1;const b=blocked((i+S.x0)/4,(j+S.y0)/4,g.r,S.room);g.cell[k]=b?2:1;return !b;}
+function free(S,g,i,j){if(i<0||j<0||i>=S.w||j>=S.h)return false;const k=i+j*S.w,v=g.cell[k];if(v)return v===1;probes++;const b=blocked((i+S.x0)/4,(j+S.y0)/4,g.r,S.room);g.cell[k]=b?2:1;return !b;}
 /* 이웃 마디로 갈 수 있는가: 가운데 점과, 비스듬하면 양 옆 마디까지 */
 function link(S,g,i,j,d){const a=i+d[0],b=j+d[1];if(!free(S,g,a,b)||!free(S,g,i+d[0]/2,j+d[1]/2))return false;return d[2]===5||free(S,g,a,j)&&free(S,g,i,b);}
 /* 벽에 바짝 붙은 마디는 조금 비싸다: 모서리를 스치지 않고 돈다 */
@@ -41,15 +41,17 @@ function around(S,g,x,y,span=2){const ci=Math.round((x*4-S.x0)/STEP)*STEP,cj=Mat
  L.sort((a,b)=>a[2]-b[2]);const inWall=blocked(x,y,g.r,S.room),r=inWall?Math.max(.1,g.r-.16):g.r,o=[];for(const c of L){if(o.length>=5||o.length&&c[2]>o[0][2]+.6)break;if(clear(x,y,(c[0]+S.x0)/4,(c[1]+S.y0)/4,r,S.room))o.push(c);}return o;}
 
 // ── 흐름 ── 영웅에서 거꾸로 퍼지는 남은 거리. 끝까지 한 번에 풀지 않고, 묻는 마디에 닿을 때까지만 이어서 퍼뜨린다
-const FAR=300/* 30칸 */,POPS=1400;let pops=0,popT=-1;
-function fieldFor(S,g,h){const t=T(),f=g.field;if(popT!==t){popT=t;pops=0;}if(f&&f.wave===S.wave&&t>=f.at){const m=Math.hypot(h.x-f.x,h.y-f.y);if(m<.6||m<2&&t-f.at<.18)return f;}
+const FAR=300/* 30칸 */,POPS=1400;let pops=0;
+/* 처음 가 보는 곳에서는 칸마다 벽을 새로 재야 해서 한 장면에 몰리면 멈칫한다 → 한 장면에 새로 재는 칸을 묶고, 나머지는 다음 장면에 잇는다 */
+const PROBES=700;let probes=0,frameT=-1;const frame=()=>{const t=T();if(frameT!==t){frameT=t;pops=probes=0;}},spent=()=>probes>=PROBES;
+function fieldFor(S,g,h){const t=T(),f=g.field;frame();if(f&&f.wave===S.wave&&t>=f.at){const m=Math.hypot(h.x-f.x,h.y-f.y);if(m<.6||m<2&&t-f.at<.18)return f;}
  const n=S.w*S.h,o=f&&f.d.length===n?f:{d:new Uint16Array(n)};o.d.fill(65535);o.at=t;o.x=h.x;o.y=h.y;o.wave=S.wave;o.q=[];o.n=0;o.done=false;stats.fields++;
  /* 큰 몸은 벽에 붙은 영웅 자리에 설 수 없다 → 영웅이 보이는 가장 가까운 마디들에서 퍼뜨린다 */
  const ci=Math.round((h.x*4-S.x0)/STEP)*STEP,cj=Math.round((h.y*4-S.y0)/STEP)*STEP;let got=0;for(let ring=0;ring<=4&&(!got||ring<=2);ring++)for(let di=-ring;di<=ring;di++)for(let dj=-ring;dj<=ring;dj++){if(Math.max(Math.abs(di),Math.abs(dj))!==ring)continue;const i=ci+di*STEP,j=cj+dj*STEP;if(!free(S,g,i,j))continue;const x=(i+S.x0)/4,y=(j+S.y0)/4,l=Math.hypot(x-h.x,y-h.y);if(!clear(h.x,h.y,x,y,.12,S.room))continue;got++;push(o,i+j*S.w,Math.round(l*10));}
  g.field=o;return o;}
 function push(o,k,d){if(d>=o.d[k]||d>FAR)return;o.d[k]=d;(o.q[d]||(o.q[d]=[])).push(k);}
 /* k 마디의 남은 거리가 굳을 때까지 퍼뜨린다. true 굳음, false 닿지 않음, null 이번 장면 몫을 다 씀 */
-function settle(S,g,o,k){while(o.d[k]>=o.n){if(o.done)return false;const l=o.q[o.n];if(!l||!l.length){if(++o.n>FAR||o.n>=o.q.length){o.done=true;}continue;}if(pops>=POPS)return null;
+function settle(S,g,o,k){while(o.d[k]>=o.n){if(o.done)return false;const l=o.q[o.n];if(!l||!l.length){if(++o.n>FAR||o.n>=o.q.length){o.done=true;}continue;}if(pops>=POPS||spent())return null;
   const c=l.pop();if(o.d[c]!==o.n)continue;pops++;stats.popped++;const i=c%S.w,j=(c-i)/S.w,b=o.n+tight(S,g,i,j);for(const d of DIRS){const a=c+d[0]+d[1]*S.w;if(b+d[2]<o.d[a]&&link(S,g,i,j,d))push(o,a,b+d[2]);}}
  return true;}
 /* e 가 다음에 디딜 곳. {x,y} / false 길 없음 / null 다음 장면에 */
@@ -63,11 +65,11 @@ function pull(S,g,e,way,near){let p=way[0];if(near)return Math.hypot(p.x-e.x,p.y
 let heap=[];
 const up=n=>{let i=heap.length;heap.push(n);while(i){const p=(i-1)>>1;if(heap[p][0]<=n[0])break;heap[i]=heap[p];i=p;}heap[i]=n;};
 const down=()=>{const top=heap[0],n=heap.pop(),l=heap.length;if(l){let i=0;for(;;){let c=2*i+1;if(c>=l)break;if(c+1<l&&heap[c+1][0]<heap[c][0])c++;if(heap[c][0]>=n[0])break;heap[i]=heap[c];i=c;}heap[i]=n;}return top;};
-function search(S,rad,from,to,snap=0,limit=9000){const g=gridOf(S,rad),A=around(S,g,from.x,from.y);if(!A.length)return[];const stand=!blocked(to.x,to.y,g.r,S.room);let B=stand?around(S,g,to.x,to.y):[];
+function search(S,rad,from,to,snap=0,limit=9000,share=false){if(share){frame();if(spent())return null;}const g=gridOf(S,rad),A=around(S,g,from.x,from.y);if(!A.length)return[];const stand=!blocked(to.x,to.y,g.r,S.room);let B=stand?around(S,g,to.x,to.y):[];
  if(!B.length&&snap>0){const ci=Math.round((to.x*4-S.x0)/STEP)*STEP,cj=Math.round((to.y*4-S.y0)/STEP)*STEP,m=Math.ceil(snap*4/STEP);for(let di=-m;di<=m;di++)for(let dj=-m;dj<=m;dj++){const i=ci+di*STEP,j=cj+dj*STEP,l=Math.hypot((i+S.x0)/4-to.x,(j+S.y0)/4-to.y);if(l<=snap&&free(S,g,i,j))B.push([i,j,l]);}B.sort((a,b)=>a[2]-b[2]);B=B.slice(0,6);}
  if(!B.length)return[];const goal=new Map(B.map(c=>[c[0]+c[1]*S.w,c[2]*10*(stand?1:3)])),tx=B[0][0],ty=B[0][1],W=S.w,cost=new Map(),prev=new Map(),shut=new Set();heap=[];
  const H=(i,j)=>{const a=Math.abs(i-tx),b=Math.abs(j-ty);return Math.max(0,(Math.max(a,b)*5+Math.min(a,b)*2)/2-12);};for(const c of A){const k=c[0]+c[1]*W,d=c[2]*10;cost.set(k,d);up([d+H(c[0],c[1]),k,d]);}
- let n=0,end=null;while(heap.length&&n++<limit){const [,k,d]=down();if(k<0){end=-k-1;break;}if(shut.has(k)||d!==cost.get(k))continue;shut.add(k);const i=k%W,j=(k-i)/W;if(goal.has(k))up([d+goal.get(k),-k-1,d]);const b=d+tight(S,g,i,j);for(const q of DIRS){const a=k+q[0]+q[1]*W;if(shut.has(a))continue;const c=b+q[2];if(c<(cost.get(a)??Infinity)&&link(S,g,i,j,q)){cost.set(a,c);prev.set(a,k);up([c+H(i+q[0],j+q[1]),a,c]);}}}
+ let n=0,end=null;while(heap.length&&n++<limit){if(share&&spent())return null;/* 잰 칸은 남으므로 다음 장면에 거의 공짜로 여기까지 온다 */const [,k,d]=down();if(k<0){end=-k-1;break;}if(shut.has(k)||d!==cost.get(k))continue;shut.add(k);const i=k%W,j=(k-i)/W;if(goal.has(k))up([d+goal.get(k),-k-1,d]);const b=d+tight(S,g,i,j);for(const q of DIRS){const a=k+q[0]+q[1]*W;if(shut.has(a))continue;const c=b+q[2];if(c<(cost.get(a)??Infinity)&&link(S,g,i,j,q)){cost.set(a,c);prev.set(a,k);up([c+H(i+q[0],j+q[1]),a,c]);}}}
  stats.search++;if(end===null)return[];const way=[];for(let k=end;k!==undefined;k=prev.get(k)){const i=k%W;way.unshift({x:(i+S.x0)/4,y:((k-i)/W+S.y0)/4});}if(stand&&goal.get(end)>0)way.push({x:to.x,y:to.y});
  const out=[];let p=from,i=0;const thin=blocked(from.x,from.y,g.r,S.room)?Math.max(.1,g.r-.16):g.r;while(i<way.length){let j=i;while(j+1<way.length&&j-i<14&&clear(p.x,p.y,way[j+1].x,way[j+1].y,p===from?thin:g.r,S.room))j++;out.push(way[j]);p=way[j];i=j+1;}return out;}
 
@@ -88,9 +90,9 @@ function next(e,goal){if(!prefs.on||!prefs.mob||!e||!goal||!fin(goal.x+goal.y)||
   if(onHero){w=follow(S,g,e,h,t<s.near);if(w)stats.flow++;}
   else{while(s.path&&s.path.length&&Math.hypot(s.path[0].x-e.x,s.path[0].y-e.y)<.2)s.path.shift();
    if(s.path&&!s.path.length&&t-s.pAt<=1.2&&Math.hypot(goal.x-s.px,goal.y-s.py)<=.6){s.none=t+.7+s.j*.3;s.way=null;return null;}/* 갈 수 있는 끝까지 왔다: 그 마디에서 떨지 않는다 */
-   if(!s.path||!s.path.length||t-s.pAt>1.2||Math.hypot(goal.x-s.px,goal.y-s.py)>.6){if(budT!==t){budT=t;budget=2;}if(budget>0){budget--;s.path=search(S,rad,e,goal,1.2,2600);s.pAt=t;s.px=goal.x;s.py=goal.y;}else w=null;}
+   if(!s.path||!s.path.length||t-s.pAt>1.2||Math.hypot(goal.x-s.px,goal.y-s.py)>.6){if(budT!==t){budT=t;budget=2;}if(budget>0){budget--;const q=search(S,rad,e,goal,1.2,2600,true);if(q){s.path=q;s.pAt=t;s.px=goal.x;s.py=goal.y;}else{s.path=null;w=null;}}else w=null;}
    if(s.path&&s.path.length)w=s.path[0];else if(w!==null)w=false;}
-  if(w===null){stats.waited++;if(s.way){e.nav=[s.way];return s.way;}return null;}
+  if(w===null){stats.waited++;e.nav=s.way?[s.way]:[];return s.way||goal;}/* 답을 기다리는 몇 장면은 하던 대로 걷는다 */
   if(!w){s.none=t+.7+s.j*.3;s.way=null;stats.unreachable++;return null;}
   s.way={x:w.x,y:w.y};s.until=t+.22+s.j*.12;e.nav=[s.way];return s.way;
  }catch(x){fail(x);return null;}}
@@ -124,7 +126,7 @@ function install(){if(installed||typeof findPath!=='function'||typeof blocked!==
    try{if(prefs.on&&from&&to&&fin(from.x+from.y+to.x+to.y)){const R=r||here();
      /* 적의 길: 예산(R74)과 실패 기억(R272)을 거치지 않고 진짜 반지름으로 찾는다. 같은 물음은 .35초 동안 되쓴다 */
      if(prefs.mob&&from!==hero()&&foe(from)&&R===here()&&R.enemies?.includes(from)){const S=open(R);if(S.w){const s=mem(from),t=T(),q=s.ask;if(q&&t>=q.t&&t-q.t<.35&&q.room===R&&Math.hypot(q.x-to.x,q.y-to.y)<.3&&Math.hypot(q.fx-from.x,q.fy-from.y)<.5)return q.p.map(v=>({x:v.x,y:v.y}));
-       const p=clear(from.x,from.y,to.x,to.y,radius(from),R)?[{x:to.x,y:to.y}]:search(S,radius(from),from,to,.9,2600);s.ask={t,x:to.x,y:to.y,fx:from.x,fy:from.y,room:R,p};return p.map(v=>({x:v.x,y:v.y}));}}}}catch(x){fail(x);}
+       const p=clear(from.x,from.y,to.x,to.y,radius(from),R)?[{x:to.x,y:to.y}]:search(S,radius(from),from,to,.9,2600,true);if(!p)return[];s.ask={t,x:to.x,y:to.y,fx:from.x,fy:from.y,room:R,p};return p.map(v=>({x:v.x,y:v.y}));}}}}catch(x){fail(x);}
    const out=base.apply(this,arguments);
    try{if(prefs.on&&prefs.hero&&Array.isArray(out)&&!out.length&&from&&from===hero()&&to&&fin(to.x+to.y)){const R=r||here();if(R&&R===here())return heroPath(to,R,rad??.29);}}catch(x){fail(x);}
    return out;};}
