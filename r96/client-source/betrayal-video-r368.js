@@ -70,6 +70,9 @@ function close(o,reason){if(!current(o))return;o.closed=true;clearTimeout(o.stal
  // 영상이 실패하면 숨겨 둔 R317 장면을 다시 보여 준다(서사 유지). 끝까지 갔거나 건너뛰면 R317 을 닫는다.
  if(o.r317){try{if(failed&&o.r317.isConnected){R317()?.hold?.(false);o.r317.style.visibility='';stats.restoredR317++;}else R317()?.skip?.();}catch(e){fail(e);}}
  if(failed&&!o.r317&&o.lastTime<1){prefs.seen=false;save();}
+ // R3297(제미나이 679번 05:24 '컷신 종료 직후 보스 폭발 잔상'): 영상 동안 게임이 멈춰 있어, 쓰러지는 폭발이 영상이 끝난 뒤에야 처음부터 터졌다 → 그 순간부터 생긴 이펙트만 치운다(다른 겹이 이 뒤에 더하는 것까지).
+ if(!failed&&o.had&&typeof effects!=='undefined')effects=effects.filter(f=>o.had.has(f));
+ if(!failed&&o.px)try{window.__STORYWORLD_PIXELFX_R163__.dropSince(o.px);}catch(e){fail(e);}// 도트 이펙트는 제 목록을 따로 들고 있어 effects 만 치우면 다음 틱에 다시 나타난다
  o.fade.classList.add('on');setTimeout(()=>{try{o.video.removeAttribute('src');o.video.load();}catch(_){}o.root.remove();if(open===o)open=null;
   try{if(typeof keys!=='undefined'&&keys?.clear)keys.clear();o.focus?.focus?.({preventScroll:true});}catch(_){}},reason==='error'?0:460);}
 function key(e){if(!open)return false;e.preventDefault();e.stopImmediatePropagation();if(e.type==='keydown'&&!e.repeat&&(e.key==='Escape'||e.key==='Enter'||e.key===' '||e.code==='Space'))close(open,'skip');return true;}
@@ -107,7 +110,8 @@ function takeOver(r){if(!prefs.on||(prefs.seen&&!cineOn())||!eligible(r))return 
   if(!play(r,{r317:old}))return false;old.style.visibility='hidden';try{R317()?.hold?.(true);}catch(e){fail(e);}stats.replacedR317++;return true;}
  return play(r);}
 if(typeof killEnemy==='function'){const base=killEnemy;killEnemy=function(e,...a){const r=here(),want=isBalrog(e)&&!e.deadRecorded&&eligible(r)&&typeof started!=='undefined'&&started&&!(typeof loading!=='undefined'&&loading);
- const out=base.call(this,e,...a);if(want&&e.hp<=0&&e.deadRecorded&&r===here())try{takeOver(r);}catch(err){fail(err);}return out;};}
+ const had=want&&typeof effects!=='undefined'?new Set(effects):null,px=want?window.__STORYWORLD_PIXELFX_R163__?.mark?.():null,out=base.call(this,e,...a);
+ if(want&&e.hp<=0&&e.deadRecorded&&r===here())try{if(takeOver(r)&&open){open.had=had;open.px=px;}}catch(err){fail(err);}return out;};}
 // 재생 중 게임 멈춤(R317 과 같은 방식)
 if(typeof tick==='function'){const base=tick;tick=function(...a){if(open){if(here()&&open.room&&here()!==open.room)close(open,'skip');return;}return base.apply(this,a);};}
 window.__STORYWORLD_BETRAYAL_VIDEO_R368__=Object.freeze({revision:REV,KEY,SRC,POSTER,ZONE,TINT,CUES,
