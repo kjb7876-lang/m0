@@ -107,9 +107,11 @@ const hides=(e,h)=>e.x+e.y>h.x+h.y&&cover(boxAt(e,sizeOf(e)),boxAt(h,HERO))>.05;
 const fronts=(e,h)=>e.x+e.y>h.x+h.y&&cover(boxAt({x:h.x+(e.x-h.x)*.6,y:h.y+(e.y-h.y)*.6},sizeOf(e)),boxAt(h,HERO))>.05;
 /* 기다리는 적의 걸음. {stay} 또는 {goal,k} */
 const shooter=e=>e.ai==='hybrid'&&e.weapon!=='blade';
+/* R3312: 한 번 자리 잡은 쏘는 적은 영웅이 이만큼(칸) 멀어질 때까지 서 있는다. 맞아서 조금 밀린 영웅을 한 발씩 따라 걸어 올가미가 흐트러졌다 */
+const BAND=5.4;
 function pace(st,e,s,h,t){if(s.open>t)return{stay:true};const d=hyp(e,h),ring=STYLES[s.style].ring;
  if(d>2.2&&window.__STORYWORLD_NAV_R3300__?.sees(e)===false){s.spot=null;return{goal:{x:h.x,y:h.y},k:.9};}/* R3300: 벽 너머에서는 둘러설 자리가 나지 않아 그 자리에 굳어 섰다 → 영웅이 보일 때까지는 걸어온다 */
- if(shooter(e)&&d>=3&&d<=4.3){if(s.spot&&!s.spot.at)s.spot=null;return{stay:true};}/* 쏘는 적은 거리 띠(R1053, 3칸 밖)에 들어오면 그 자리에 선다: 한 발 들어오거나 자리를 옮기느라 올가미가 흐트러지지 않게 */
+ if(shooter(e)&&(s.band=d>=3&&d<=(s.band?BAND:4.3))){if(s.spot&&!s.spot.at)s.spot=null;return{stay:true};}/* 쏘는 적은 거리 띠(R1053, 3칸 밖)에 들어오면 그 자리에 선다: 한 발 들어오거나 자리를 옮기느라 올가미가 흐트러지지 않게 */
  /* 달리는 영웅을 두고는 자리를 다시 고르지 않는다(R2440): 고리에서 너무 멀어졌을 때만 영웅 쪽으로 곧장 좁히고, 닿으면 선 채로 지켜본다. 영웅이 멎으면 그때 한 번 고른다 */
  if(running()){const back=ring+(s.spot?.far?BACK:0);s.chase=d>back+(s.chase?.5:creeps(e)?1:2);if(s.spot&&!s.chase&&!s.spot.at&&d>2.4&&hyp(s.spot,h)>2&&hyp(s.spot,h)<back+2)return hyp(e,s.spot)<.3?{stay:true}:{goal:{x:s.spot.x,y:s.spot.y},k:.7};s.feintAt=Math.max(s.feintAt||0,t+.8);if(s.chase)s.spot=null;/* 쫓기 시작했으면 두고 온 옛 자리로 되돌아가지 않는다 */return s.chase?{goal:{x:h.x,y:h.y},k:.85}:{stay:true};}s.chase=false;
  if(!s.feintAt||t<s.feintAt-9)s.feintAt=t+2+3*s.seed;if(t>=s.feintAt&&d<ring+1.6&&d>2.2&&!fronts(e,h)){/* 영웅 앞에 선 적은 들어오지 않는다(가리므로) */s.feint=t;s.feintAt=t+3.2+3*s.seed;stats.feints++;}
