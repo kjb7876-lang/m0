@@ -6,6 +6,9 @@ const L=[
  {kind:'gate45',name:'시간수문장 45',zone:'kair02',glb:'assets/mob3d/r2801-kair02-time-gatekeeper-45.glb',art:'assets/r1395/177-kair02-time-gatekeeper-45/',others:['상위수문장 49','대수문장 01'],turn:50},
  {kind:'relief159',name:'빗속 횡단보도의 기억 잔향',zone:'murder01',glb:'assets/mob3d/r2801-murder01-rain-crosswalk-echo-1.glb',art:'assets/r1395/115-murder01-rain-crosswalk-echo-1/',turn:50},
  {kind:'relief246',name:'종이 형상',zone:'u201',glb:'assets/mob3d/r2801-paper-figure.glb',art:'assets/r1452/22-paper-figure/',samong:'sz115-S06-1'},
+ {kind:'relief164',name:'제출되지 못한 문장',zone:'murder04',glb:'assets/mob3d/r2801-murder04-unsubmitted-sentence.glb',art:'assets/r1395/118-murder04-unsubmitted-sentence/',turn:50},
+ {kind:'gate28',name:'시간수문장 28',zone:'kair08',glb:'assets/mob3d/r2801-kair08-time-gatekeeper-28.glb',art:'assets/r1395/155-kair08-time-gatekeeper-28/',sit:true,others:['상위수문장 49','대수문장 01'],turn:50},
+ {kind:'gate33',name:'시간수문장 33',zone:'kair09',glb:'assets/mob3d/r2801-kair09-time-gatekeeper-33.glb',art:'assets/r1395/162-kair09-time-gatekeeper-33/',others:['상위수문장 49','대수문장 01'],turn:50},
 ];
 require('../mob3d/hull.cjs')('R2801',__filename,L);
 if(!process.argv[2])require('./fold.cjs')(L.map(m=>m.glb)).then(b=>{if(b)process.exitCode=1;console.log(b?'옆자락 FAIL '+b:'옆자락 PASS '+L.length);});

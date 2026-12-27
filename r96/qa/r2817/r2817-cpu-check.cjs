@@ -7,3 +7,4 @@ const L=[
  {kind:'relief190',name:'뿌리에서 쏟아진 잔영',zone:'dist05',glb:'assets/mob3d/r2817-root-spilled-afterimage.glb',art:'assets/r1394/02-root-spilled-afterimage/',samong:'sz115-S01-2',sit:true,turn:50},
 ];
 require('../mob3d/hull.cjs')('R2817',__filename,L);
+if(!process.argv[2])require('../r2801/fold.cjs')(L.map(m=>m.glb)).then(b=>{if(b)process.exitCode=1;console.log(b?'옆자락 FAIL '+b:'옆자락 PASS '+L.length);});

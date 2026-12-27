@@ -5968,6 +5968,11 @@
       "sha256": "3cbcf85b595b3eaae2e70e2bd6c3372a9bdc87e81a023dd1ed28ee1f90c630df"
     },
     {
+      "path": "assets/mob3d/r2794-hando01-nightmare-scout.glb",
+      "bytes": 335768,
+      "sha256": "b9e2e05bde709744f4a1031a5b5cb1a6ffd977f9d3fc4fd5ec263f45e701dbe4"
+    },
+    {
       "path": "assets/mob3d/r2794-hando02-collapse-line-sentry.glb",
       "bytes": 414544,
       "sha256": "9962e9caf24021e287ecf14ac00a62c8e34a13e7a6e711735a59a561ee993d02"
@@ -6058,6 +6063,11 @@
       "sha256": "ce9b16aae4e92d1bf5a7fe7c46d62d1cb6486dc35472855f7429f1c352ea2862"
     },
     {
+      "path": "assets/mob3d/r2801-kair08-time-gatekeeper-28.glb",
+      "bytes": 518132,
+      "sha256": "d03f9950f1d4964f01ffe997ba68dd056566e1be0f679db3227f05ff5ab80fd6"
+    },
+    {
       "path": "assets/mob3d/r2801-kair08-time-gatekeeper-30.glb",
       "bytes": 425376,
       "sha256": "cd4904ae45b88968cabbd09dd952d41f784fce82ffe3994c3deb1543a7ed1ceb"
@@ -6073,6 +6083,11 @@
       "sha256": "5df6d0b1b56c9c20574122ecf2f9837ea0be5a97e9ea561be5ad717331ee2957"
     },
     {
+      "path": "assets/mob3d/r2801-kair09-time-gatekeeper-33.glb",
+      "bytes": 311972,
+      "sha256": "d04c845a4b0a7f99e00f44b7d7462f4fa6791f2c6a2a01404477c3090e88c717"
+    },
+    {
       "path": "assets/mob3d/r2801-kair09-time-gatekeeper-35.glb",
       "bytes": 463464,
       "sha256": "191f75c6a75e04ebd0b05f1849201e6c2aaa2a8e2ffb981c01a712a52776fb35"
@@ -6081,6 +6096,11 @@
       "path": "assets/mob3d/r2801-murder01-rain-crosswalk-echo-1.glb",
       "bytes": 293428,
       "sha256": "72253f76e53a01b2d2f7385ff39e21769bfb28059a60fdccd7abd751c5b19af5"
+    },
+    {
+      "path": "assets/mob3d/r2801-murder04-unsubmitted-sentence.glb",
+      "bytes": 261632,
+      "sha256": "c5a066fe1faac52f8b1217afc3947d9bc7f491facef2a9a2ea14d597e6806537"
     },
     {
       "path": "assets/mob3d/r2801-paper-figure.glb",
@@ -6153,6 +6173,11 @@
       "sha256": "ea8d1aa944868b57b31962b1bf545d6e150b151006d2c5b20d33508f434f73ee"
     },
     {
+      "path": "assets/mob3d/r2805-stitched-herald.glb",
+      "bytes": 354052,
+      "sha256": "0795cee29d4c51ccddc2e6b27f846e029d61fcb828074813dde9a6b80e1cef3e"
+    },
+    {
       "path": "assets/mob3d/r2807-kair05-time-gatekeeper-07.glb",
       "bytes": 625920,
       "sha256": "859f4c65100137f6eecc9a470d1203b00ad50ae8e36088137b8eaf36050cc8b1"
@@ -6204,18 +6229,13 @@
     },
     {
       "path": "assets/mob3d/r2815-applause-stand-afterimage.glb",
-      "bytes": 264360,
-      "sha256": "14419ccb4e1f55e75ccc62fc3d5c513a632b6378f8452a6f5db55dd193c3bf5d"
+      "bytes": 265804,
+      "sha256": "d48a6dadd1c99712afd52a9ee45a51d6dd2388528d43434857d0983650e0e910"
     },
     {
       "path": "assets/mob3d/r2815-ending-splice.glb",
       "bytes": 249372,
       "sha256": "f9fcf0baa44396aa1e57a932b3daba7de6aa9491ec171deb1bf5199d1c446b6d"
-    },
-    {
-      "path": "assets/mob3d/r2815-hando01-nightmare-scout.glb",
-      "bytes": 467104,
-      "sha256": "871ace43d013b3752680e6f4d3758ce29367814d2df70609f0b8d6da0e9ff8fc"
     },
     {
       "path": "assets/mob3d/r2815-kair02-time-gatekeeper-48.glb",
@@ -6238,11 +6258,6 @@
       "sha256": "fcb65c70b05560b31e2343add3d5343bcb5ea34674901791e4baffff49ef16d8"
     },
     {
-      "path": "assets/mob3d/r2815-murder04-unsubmitted-sentence.glb",
-      "bytes": 231308,
-      "sha256": "906fa39d42a272feebb93991c7ccdf68ecc8c893c15c2ac97ae9e0fc3add65eb"
-    },
-    {
       "path": "assets/mob3d/r2815-red-correction-mark.glb",
       "bytes": 407604,
       "sha256": "2b0c5c5b4161b1ab17bd6d2742e6e6580c12f26f6217e2e87bf2ca3c46109e82"
@@ -6261,11 +6276,6 @@
       "path": "assets/mob3d/r2815-shadow-without-white.glb",
       "bytes": 244224,
       "sha256": "f5301b45d1caa74e3b9a7e256a386b5bf06f97452b7f58301c8add814bb0e3c4"
-    },
-    {
-      "path": "assets/mob3d/r2815-stitched-herald.glb",
-      "bytes": 307644,
-      "sha256": "164895a4ba27085f5963331f0a4c8be1810d1f8bf3579d1f6a2852dc6c55989d"
     },
     {
       "path": "assets/mob3d/r2815-torn-photo-wraith.glb",
@@ -6303,19 +6313,9 @@
       "sha256": "42edb5715cd136f3eced5c584500f8cdadbfd1284d418a693205ff5b30aa2991"
     },
     {
-      "path": "assets/mob3d/r2816-kair08-time-gatekeeper-28.glb",
-      "bytes": 410012,
-      "sha256": "d7529a3fe965e2de8553b7ab97f30d684139f31f24d45ce4689d79df8caa44d7"
-    },
-    {
       "path": "assets/mob3d/r2816-kair08-time-gatekeeper-29.glb",
       "bytes": 394284,
       "sha256": "c1369aded1d0ac758a9bd94fa665b1b9a6d328f59a9c06c0872fa54031c4d974"
-    },
-    {
-      "path": "assets/mob3d/r2816-kair09-time-gatekeeper-33.glb",
-      "bytes": 342736,
-      "sha256": "872707b1e8b31dd2c38fe44abed18cd9ea6e816e77ea70e1c1410db1be0e10ab"
     },
     {
       "path": "assets/mob3d/r2816-kair10-time-gatekeeper-40.glb",
@@ -101444,8 +101444,8 @@
     },
     {
       "path": "mob-3d-hf-r1410.js",
-      "bytes": 124822,
-      "sha256": "cd8d1b8af7b8b50f67db08851082eb3617513f9b47ee81e1e8e30834a1776d98"
+      "bytes": 124876,
+      "sha256": "585d08225bd5dc0a8b63327566179f90993cdf05fbfb83773bbd47ebc33aa914"
     },
     {
       "path": "mob-3d-hq-r1339.js",
@@ -103599,7 +103599,7 @@
     }
   ],
   "fileCount": 20719,
-  "totalBytes": 2931388609,
+  "totalBytes": 2931412859,
   "webHTMLSha256": "21db275d64f015ed69a3bf325d1ed21747b5317f5e2bb033d4cc567eab58ac3b",
   "largest": [
     {
