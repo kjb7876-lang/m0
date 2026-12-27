@@ -105,6 +105,19 @@ def faceless(big):
         for f in FACE[i]:a[(ell((h,w),f)>0)&(z!=2)]=255
         im[...,1]=np.minimum(im[...,1],im[...,2]*.86);im[...,0]=np.minimum(im[...,0],im[...,1]*.84) # 메운 자리도 같은 흙빛
         out.append(pre(np.dstack([im,a])))
+    return body(out)
+def body(big):
+    # 메운 이음매가 보이던 칸은 깨끗한 세 칸(9·11·12)의 몸통을 통째로 옮겨 입힌다: 줄마다 가운데와 너비를 맞추고, 칸이 갈수록 결을 위로 밀어 감겨 오르게 한다. 위 테와 발치는 제 칸 그대로
+    h,w=big[0].shape[:2];yy,xx=np.mgrid[0:h,0:w].astype(np.float32);Y0,Y1=146,346
+    def side(p):
+        a=p[...,3]>128;l=np.array([np.argmax(r) if r.any() else w/2 for r in a],np.float32);r=np.array([w-1-np.argmax(r[::-1]) if r.any() else w/2 for r in a],np.float32);g=lambda v:cv2.GaussianBlur(v[None],(0,0),11)[0];return g((l+r)/2),np.maximum(g(r-l),1)
+    S=[side(p) for p in big];clean=[8,10,11];out=[]
+    for i,p in enumerate(big):
+        if i in clean:out.append(p);continue
+        k=clean[i%3];up=(i//3)*9-9;yb=np.clip((yy-Y0)/(Y1-Y0),0,1);sy=yy+up*np.sin(np.pi*yb)
+        c0,w0=S[i];c1,w1=S[k];q=lambda v:np.interp(sy.ravel(),np.arange(h),v).reshape(h,w).astype(np.float32)
+        t=(xx-c0[:,None])/w0[:,None];m=cv2.remap(big[k],q(c1)+t*q(w1),sy,cv2.INTER_CUBIC,borderMode=cv2.BORDER_CONSTANT).clip(0,255)
+        n=noise(1,w,7,i)[0]*10-5;wt=(np.clip((yy-Y0-n)/7+.5,0,1)*np.clip((Y1-yy+n)/16+.5,0,1))[...,None];out.append(p*(1-wt)+m*wt)
     return out
 def rightflame(p,i):
     # R3274 헌터 원본은 오른쪽 끝 불길이 칸에서 잘렸다: 걷어내고 같은 칸 왼쪽 끝 불길을 뒤집어 조금 키워 세운다 (구운 칸 점)
