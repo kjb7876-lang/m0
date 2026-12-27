@@ -68,11 +68,13 @@ function meshesOf(i){if(Array.isArray(i.meshes)&&i.meshes.length)return i.meshes
 const S=new WeakMap();
 function state(i){let s=S.get(i);if(!s){s={at:-1,skip:false,name:'',e:null,planted:false,L:meshesOf(i),side:1,burst:0};S.set(i,s);}return s;}
 const off=(i,s)=>!on||s.skip||tower();
+/** R2806: 부조 인형의 키(h)와 떠 있던 높이(bot)는 i.card 가 아니라 모델 마디의 userData.card 에 있다 */
+function sizeOf(i){const c=i.card,q=c?.node?.userData?.card,v=k=>fin(+c?.[k])?+c[k]:fin(+q?.[k])?+q[k]:0;return {h:v('h')||1.7,bot:v('bot')};}
 function begin(i,s,t){const T=host()?.T;if(!T)return false;s.at=t;s.fam=FAMILY[familyOf(s.name)];s.u=values(T);s.u.c.value.set(...s.fam.char);s.u.e.value.set(...s.fam.edge.map(v=>v*s.fam.glow));s.copies=new Map();s.base=new Map();s.burst=0;s.lay=0;stats.deaths++;
  const o=s.L.find(q=>q.skeleton?.boneInverses?.[0]),m=o?.skeleton.boneInverses[0].elements;s.u.k.value=m?Math.hypot(m[0],m[1],m[2])||1:1;/* 양자화된 꼭짓점을 미터로 */
- s.h=Math.max(.3,i.card?(+i.card.h||0)*(i.g.scale?.y||1)||1.7:top(i,s)-i.g.position.y);
+ s.h=Math.max(.3,i.card?sizeOf(i).h*(i.g.scale?.y||1):top(i,s)-i.g.position.y);
  const d=i.actions?.death?.clip?.duration||1.5;s.from=i.card?C.CARD:Math.min(.8,d*C.BONE);s.to=Math.min(C.LAST,s.from+C.SPAN);
- if(i.card){s.style=styleOf(s.name,+i.card.h||1.7,+i.card.bot||0);const p=G(()=>player,null),e=s.e;s.side=(p&&e?(e.x-e.y)-(p.x-p.y):1)<0?-1:1;hang(i,s);}
+ if(i.card){const z=sizeOf(i);s.style=styleOf(s.name,z.h,z.bot);const p=G(()=>player,null),e=s.e;s.side=(p&&e?(e.x-e.y)-(p.x-p.y):1)<0?-1:1;hang(i,s);}
  s.gone=()=>finish(i,s);i.g.addEventListener?.('removed',s.gone);return true;}
 let probe=null;
 function top(i,s){const T=host().T;probe||=new T.Vector3();let y=-1/0;for(const o of s.L){if(isInk(o)||o.visible===false||typeof o.getVertexPosition!=='function')continue;const n=o.geometry.attributes.position.count,k=Math.max(1,Math.floor(n/60));for(let q=0;q<n;q+=k){o.getVertexPosition(q,probe);y=Math.max(y,probe.applyMatrix4(o.matrixWorld).y);}}return Number.isFinite(y)?y:i.g.position.y+1.7;}
@@ -84,7 +86,7 @@ function finish(i,s){if(s.at<0)return;s.at=-1;for(const [o,m] of s.base||[])o.ma
 // 무너짐은 믹서가 뼈 값을 쓴 바로 뒤에 더하고, 다음 장면 믹서 앞에서 되돌린다(믹서는 바뀐 값만 쓴다)
 function put(s){for(const q of s.grid||[])if(q.set){q.b.position.set(q.x,q.y,q.z);q.set=false;}}
 function hang(i,s){s.grid=[];i.model?.traverse?.(o=>{if(/^g\d\d$/.test(o.name))s.grid.push({b:o,x:0,y:0,z:0,set:false});});if(!s.grid.length||typeof i.mixer?.update!=='function')return;s.update=i.mixer.update;
- i.mixer.update=function(...a){put(s);const r=s.update.apply(this,a);try{const h=+i.card.h||1.7,m=i.card.view?.m<0?-1:1;for(const q of s.grid){const p=q.b.position;q.x=p.x;q.y=p.y;q.z=p.z;q.set=true;const v=fold(s.style,p.x,p.y,h,+i.card.bot||0,s.now,s.side*m);p.set(v[0],v[1],p.z+v[2]);}}catch(e){fail(e);}return r;};}
+ i.mixer.update=function(...a){put(s);const r=s.update.apply(this,a);try{const {h,bot}=sizeOf(i),m=i.card.view?.m<0?-1:1;for(const q of s.grid){const p=q.b.position;q.x=p.x;q.y=p.y;q.z=p.z;q.set=true;const v=fold(s.style,p.x,p.y,h,bot,s.now,s.side*m);p.set(v[0],v[1],p.z+v[2]);}}catch(e){fail(e);}return r;};}
 function step(i,s,t){s.now=t-s.at;const a=i.actions;
  if(i.card&&s.update){for(const k in a){const w=k==='idle';a[k].a.enabled=w;a[k].a.setEffectiveWeight(w?1:0);}}
  dress(i,s);const u=ramp(s.now,s.from,s.to),A=s.u.a.value;A.x=1.2*u*(.3+.7*u);A.y=.92*smooth(ramp(s.now,.18,s.from+.36));if(u>0)A.y=Math.max(A.y,.004);/* 0.3초쯤은 몸의 밝고 어두운 면이 남는다 */A.z=i.g.position.y;if(u>0&&!s.lay)s.lay=i.card?s.h*.6:Math.max(.12,top(i,s)-i.g.position.y);A.w=s.lay||s.h;/* 삭기 시작할 때의 실제 몸 높이: 누운 몸도 위에서부터 삭는다 */

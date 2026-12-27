@@ -1,0 +1,10 @@
+g31 gate31 r2811-kair09-time-gatekeeper-31
+g32 gate32 r2811-kair09-time-gatekeeper-32
+g35 gate35 r2811-kair09-time-gatekeeper-35
+g45 gate45 r2811-kair02-time-gatekeeper-45
+roof relief166 r2811-murder03-rooftop-memory-echo
+16-next-seat-shot relief241 r2811-next-seat-shot
+g48 gate48 r2811-kair02-time-gatekeeper-48
+13-wall-clockhand-wreck relief252 r2811-wall-clockhand-wreck
+21-faceless-student relief199 r2811-faceless-student
+112 relief154 r2811-hando02-collapse-line-sentry

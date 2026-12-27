@@ -218,41 +218,41 @@ const NEW3D={
  relief150:{glb:'assets/mob3d/r2794-kair03-timecore-order-wave-5.glb',name:'시간핵의 명령 파동',size:/107-kair03-timecore-order-wave-5/,eye:12,twins:{'105-kair03-timecore':'relief150a','106-kair03-timecore':'relief150b'},also:['시간핵의 명령 잔류']},// R2794(부조 → 입체) kair03
  relief152:{glb:'assets/mob3d/r2802-hando01-wall-erosion-seal-soldier.glb',name:'성벽 침식 봉인병',size:/108-hando01-wall-erosion-seal-soldier/,eye:12,turn:35},// R2802(다시 지음)
  relief153:{glb:'assets/mob3d/r2794-hando01-nightmare-scout.glb',name:'악몽 정찰체',size:/110-hando01-nightmare-scout/,eye:12},// R2794(부조 → 입체) hando01
- relief154:{glb:'assets/mob3d/r2794-hando02-collapse-line-sentry.glb',name:'붕괴선 파수병',size:/112-hando02-collapse-line-sentry/,eye:12},// R2794(부조 → 입체) hando02
+ relief154:{glb:'assets/mob3d/r2811-hando02-collapse-line-sentry.glb',name:'붕괴선 파수병',size:/112-hando02-collapse-line-sentry/,eye:12,turn:35},// R2811(부조 → 입체) hando02
  relief155:{glb:'assets/mob3d/r2794-hando02-memory-excision-linker.glb',name:'기억절제 연결자',size:/111-hando02-memory-excision-linker/,eye:12},// R2794(부조 → 입체) hando02
  relief156:{glb:'assets/mob3d/r2801-hando02-nameless-sword-trace.glb',name:'무명 검흔',size:/113-hando02-nameless-sword-trace/,eye:12,turn:50},// R2801(다시 지음)
- relief158:{glb:'assets/mob3d/r2794-shadow-without-white.glb',name:'백은 없는 그림자',size:/03-shadow-without-white/,eye:12},// R2794(부조 → 입체) hando03
+ relief158:{glb:'assets/mob3d/r2809-shadow-without-white.glb',name:'백은 없는 그림자',size:/03-shadow-without-white/,eye:12,turn:45},// R2809(팔·창 달아 다시 지음)
  relief159:{glb:'assets/mob3d/r2801-murder01-rain-crosswalk-echo-1.glb',name:'빗속 횡단보도의 기억 잔향',size:/115-murder01-rain-crosswalk-echo-1/,eye:12,turn:50,also:['끊어진 통화의 인과 잔향']},// R2801(다시 지음)
  relief161:{glb:'assets/mob3d/r2794-murder02-erased-cctv-echo-1.glb',name:'지워진 CCTV 기록의 잔향',size:/116-murder02-erased-cctv-echo-1/,eye:12},// R2794(부조 → 입체) murder02
  relief162:{glb:'assets/mob3d/r2801-saebit-hotel-fire-echo.glb',name:'새빛호텔 화재 기록의 잔향',size:/11-saebit-hotel-fire-echo/,eye:12},// R2801(다시 지음)
- relief163:{glb:'assets/mob3d/r2226-murder04-vacancy-mark-remnant.glb',name:'공실 표기 잔재',size:/117-murder04-vacancy-mark-remnant/,eye:12,card:true},// R2226 murder04
+ relief163:{glb:'assets/mob3d/r2805-murder04-vacancy-mark-remnant.glb',name:'공실 표기 잔재',size:/117-murder04-vacancy-mark-remnant/,eye:12,turn:50},// R2805(팔다리와 무기를 공격 원화에서 따로 떠서 지음)
  relief164:{glb:'assets/mob3d/r2801-murder04-unsubmitted-sentence.glb',name:'제출되지 못한 문장',size:/118-murder04-unsubmitted-sentence/,eye:12,turn:50},// R2801(다시 지음)
  relief165:{glb:'assets/mob3d/r2802-concealed-record-link.glb',name:'은폐기록 연결체',size:/119-murder04-concealed-record-link/,eye:12,turn:50},// R2802(다시 지음)
- relief166:{glb:'assets/mob3d/r2794-murder03-rooftop-memory-echo-1.glb',name:'옥상으로 돌아온 기억 잔향',size:/120-murder03-rooftop-memory-echo-1/,eye:12},// R2794(부조 → 입체) murder03
+ relief166:{glb:'assets/mob3d/r2811-murder03-rooftop-memory-echo.glb',name:'옥상으로 돌아온 기억 잔향',size:/120-murder03-rooftop-memory-echo-1/,eye:12,turn:40},// R2811
  relief167:{glb:'assets/mob3d/r2794-repeated-fall-causality-echo.glb',name:'반복된 추락의 인과 잔향',size:/12-repeated-fall-causality-echo/,eye:12},// R2794(부조 → 입체) murder03
  relief171:{glb:'assets/mob3d/r2801-mechanized-obedience-seal-orb.glb',name:'기계화 복종 봉인구',size:/16-mechanized-obedience-seal-orb/,eye:12,turn:50},// R2801(다시 지음)
  relief175:{glb:'assets/mob3d/r2797-mercy-corrector.glb',name:'기계화 제8단계 자비 교정관',size:/17-mechanized-stage8-mercy-corrector/,eye:12},// R2797(부조 → 입체) cult02
- relief190:{glb:'assets/mob3d/r2233-root-spilled-afterimage.glb',name:'뿌리에서 쏟아진 잔영',size:/02-root-spilled-afterimage/,eye:12,card:true,samong:true},// R2233 dist05
- relief193:{glb:'assets/mob3d/r2234-patched-rag-golem.glb',name:'기운 누더기 골렘',size:/17-patched-rag-golem/,eye:12,card:true,samong:true},// R2234 ep1b05
+ relief190:{glb:'assets/mob3d/r2804-root-spilled-afterimage.glb',name:'뿌리에서 쏟아진 잔영',size:/02-root-spilled-afterimage/,eye:12,turn:50,samong:true},// R2804(다시 지음)
+ relief193:{glb:'assets/mob3d/r2812-patched-rag-golem.glb',name:'기운 누더기 골렘',size:/17-patched-rag-golem/,eye:12,turn:50,samong:true},// R2812(팔다리와 무기를 공격 원화에서 따로 떠서 지음)
  relief199:{glb:'assets/mob3d/r2235-faceless-student.glb',name:'얼굴 없는 학생',size:/21-faceless-student/,eye:12,card:true,samong:true},// R2235 ep1a09
  relief200:{glb:'assets/mob3d/r2802-chalk-escaped-writing.glb',name:'칠판을 벗어난 글씨',size:/03-chalk-escaped-writing/,eye:12,px:212,turn:35,samong:true},// R2802(다시 지음)
- relief203:{glb:'assets/mob3d/r2802-re-raised-challenger.glb',name:'다시 일으켜 세워진 도전자',size:/18-re-raised-challenger/,eye:12,turn:50,samong:true},// R2802(다시 지음)
+ relief203:{glb:'assets/mob3d/r2808-re-raised-challenger.glb',name:'다시 일으켜 세워진 도전자',size:/18-re-raised-challenger/,eye:12,turn:50,samong:true},// R2808(팔다리 다시 지음)
  relief205:{glb:'assets/mob3d/r2238-rule-keeping-mannequin.glb',name:'규칙을 어기지 않는 마네킹',size:/20-rule-keeping-mannequin/,eye:12,card:true,samong:true},// R2238 ep1b08
- relief207:{glb:'assets/mob3d/r2801-applause-stand-afterimage.glb',name:'박수치는 객석의 잔영',size:/25-applause-stand-afterimage/,eye:12,samong:true},// R2801(다시 지음)
- relief208:{glb:'assets/mob3d/r2240-insomnia-faceless-patient.glb',name:'불면병동 무안 환자',size:/24-insomnia-faceless-patient/,eye:12,card:true,samong:true},// R2240 ep1b08
- relief220:{glb:'assets/mob3d/r2795-alien-invader.glb',name:'외계 침공군',size:/05-alien-invader/,eye:12,samong:true},// R2795(부조 → 입체) u201
+ relief207:{glb:'assets/mob3d/r2809-applause-stand-afterimage.glb',name:'박수치는 객석의 잔영',size:/25-applause-stand-afterimage/,eye:12,turn:35,px:172,samong:true},// R2809(팔·창 달아 다시 지음)
+ relief208:{glb:'assets/mob3d/r2805-insomnia-faceless-patient.glb',name:'불면병동 무안 환자',size:/24-insomnia-faceless-patient/,eye:12,px:230,turn:35,samong:true},// R2805(팔다리와 무기를 공격 원화에서 따로 떠서 지음)
+ relief220:{glb:'assets/mob3d/r2808-alien-invader.glb',name:'외계 침공군',size:/05-alien-invader/,eye:12,turn:45,samong:true},// R2808(팔다리 다시 지음)
  relief227:{glb:'assets/mob3d/r2796-bomb-memory-cyber-hound.glb',name:'폭격기억 사이보그 사냥개',size:/20-bomb-memory-cyber-hound/,eye:12,samong:true},// R2796(부조 → 입체) u201
- relief231:{glb:'assets/mob3d/r2243-red-correction-mark.glb',name:'붉은 교정 표시',size:/15-red-correction-mark/,eye:12,card:true,samong:true},// R2243 ep1a10
+ relief231:{glb:'assets/mob3d/r2807-red-correction-mark.glb',name:'붉은 교정 표시',size:/15-red-correction-mark/,eye:12,px:205,turn:40,samong:true},// R2807(원화 조각을 둘러 다시 지음)
  relief233:{glb:'assets/mob3d/r2244-late-footsteps.glb',name:'정해진 시각에 도착하지 못한 발자국',size:/06-late-footsteps/,eye:12,card:true,samong:true},// R2244 ep1a10
  relief235:{glb:'assets/mob3d/r2796-stand-gaze.glb',name:'관람석의 시선',size:/07-stand-gaze/,eye:12,samong:true},// R2796(부조 → 입체) ep1a10
- relief238:{glb:'assets/mob3d/r2246-torn-photo-wraith.glb',name:'찢어진 사진의 망령',size:/08-torn-photo-wraith/,eye:12,card:true,samong:true},// R2246 ep1a10
- relief239:{glb:'assets/mob3d/r2247-ending-splice.glb',name:'결말 접합체',size:/11-ending-splice/,eye:12,card:true,samong:true},// R2247 ep1a10
+ relief238:{glb:'assets/mob3d/r2807-torn-photo-wraith.glb',name:'찢어진 사진의 망령',size:/08-torn-photo-wraith/,eye:12,turn:35,samong:true},// R2807(원화 조각을 둘러 다시 지음)
+ relief239:{glb:'assets/mob3d/r2805-ending-splice.glb',name:'결말 접합체',size:/11-ending-splice/,eye:12,turn:50,samong:true},// R2805(팔다리와 무기를 공격 원화에서 따로 떠서 지음)
  relief240:{glb:'assets/mob3d/r2796-city-eating-endings.glb',name:'서로의 결말을 먹는 도시',size:/10-city-eating-endings/,eye:12,samong:true},// R2796(부조 → 입체) ep1a10
- relief241:{glb:'assets/mob3d/r2795-next-seat-shot.glb',name:'다음 자리를 노리는 사격',size:/16-next-seat-shot/,eye:12,samong:true},// R2795(부조 → 입체) ep1a10
+ relief241:{glb:'assets/mob3d/r2811-next-seat-shot.glb',name:'다음 자리를 노리는 사격',size:/16-next-seat-shot/,eye:12,turn:35,samong:true},// R2811
  relief246:{glb:'assets/mob3d/r2801-paper-figure.glb',name:'종이 형상',size:/22-paper-figure/,eye:12,samong:true},// R2801(다시 지음)
  relief249:{glb:'assets/mob3d/r2796-sealed-names.glb',name:'막힌 이름들',size:/12-sealed-names/,eye:12,samong:true},// R2796(부조 → 입체) ep1a10
- relief252:{glb:'assets/mob3d/r2252-wall-clockhand-wreck.glb',name:'성벽과 시곗바늘의 잔해',size:/13-wall-clockhand-wreck/,eye:12,card:true,samong:true},// R2252 kair05
- relief150a:{glb:'assets/mob3d/r2216-kair03-timecore-order-wave-1.glb',name:'시간핵의 명령 파동 1',size:/105-kair03-timecore-order-wave-1/,eye:12,card:true},// R2216 kair03
+ relief252:{glb:'assets/mob3d/r2811-wall-clockhand-wreck.glb',name:'성벽과 시곗바늘의 잔해',size:/13-wall-clockhand-wreck/,eye:12,turn:35,samong:true},// R2811 kair05
+ relief150a:{glb:'assets/mob3d/r2807-kair03-timecore-order-wave-1.glb',name:'시간핵의 명령 파동 1',size:/105-kair03-timecore-order-wave-1/,eye:12,turn:45},// R2807(원화 조각을 둘러 다시 지음)
  relief150b:{glb:'assets/mob3d/r2794-kair03-timecore-order-wave-3.glb',name:'시간핵의 명령 파동 3',size:/106-kair03-timecore-order-wave-3/,eye:12},// R2794(부조 → 입체) kair03
  pursuerAngel:{glb:'assets/mob3d/r2786-dist03-violet-pursuer-angel.glb',name:'보라검 추격천사',size:/04-violet-blade-pursuer-angel/,eye:12,turn:28},// R2786 입체 · R1803 dist03
  bucklerComrade:{glb:'assets/mob3d/r2785-dist04-revived-buckler-comrade.glb',name:'되살아난 방패동료',size:/23-revived-buckler-comrade/,eye:12,turn:28},// R2785(R1804) dist04
@@ -267,10 +267,11 @@ const NEW3D={
  glassWraith2:{glb:'assets/mob3d/r2783-ep1a09-glass-wraith.glb',name:'유리 망령',size:/07-glass-wraith/,eye:12,turn:48},// R2783 입체 · R1971 ep1a09
  circleAngel:{glb:'assets/mob3d/r2783-dist06-summoning-fallen-angel.glb',name:'소환진 타락천사',size:/206-summoning-fallen-angel/,eye:12,turn:28},// R2783 입체 · R1973 dist06
  pillarGargoyle:{glb:'assets/mob3d/r1974-dist05-black-pillar-gargoyle.glb',name:'검은기둥 가고일 수호자',size:/203-black-pillar-gargoyle-b/,eye:12,card:true,twins:{'202-black-pillar-gargoyle-a':'pillarGargoyleBeast'}},// R1974 dist05
- pillarGargoyleBeast:{glb:'assets/mob3d/r2320-dist05-black-pillar-gargoyle-beast.glb',name:'검은기둥 가고일 수호자 2',size:/202-black-pillar-gargoyle-a/,eye:12,card:true},// R2320 dist05(같은 이름의 네발 원화)
+ pillarGargoyleBeast:{glb:'assets/mob3d/r2812-dist05-black-pillar-gargoyle-beast.glb',name:'검은기둥 가고일 수호자 2',size:/202-black-pillar-gargoyle-a/,eye:12,turn:45,px:185},// R2812 dist05(같은 이름의 네발 원화)
  stabilizer:{glb:'assets/mob3d/r2784-ep1a08-stabilization-enforcer.glb',name:'안정화 집행체',size:/210-stabilization-enforcer/,eye:12,turn:45},// R2784(R1976 부조 → 입체) ep1a08
  fallenGuard:{glb:'assets/mob3d/r2786-ep1a09b-fallen-guard.glb',name:'쓰러진 수호병',size:/211-fallen-sentinel\//,eye:12,turn:28},// R2786(R1983 부조 → 입체) ep1a09b
  fallenSentinel:{glb:'assets/mob3d/r1968-dist03-fallen-sentinel.glb',name:'중간보스 · 쓰러진 수호병',size:/212-fallen-sentinel-mid/,eye:12,card:true},// R1968 ep1a09b(같은 이름의 일반 몹과 그림이 다름)
+ gate07:{glb:'assets/mob3d/r2807-kair05-time-gatekeeper-07.glb',name:'시간수문장 07',size:/130-kair05-time-gatekeeper-07/,eye:12,turn:40},// R2807(원화 조각을 둘러 지음)
  facelessClapper:{glb:'assets/mob3d/r2785-ep1b05-faceless-applause.glb',name:'얼굴 없는 남자의 박수',size:/070-ep1b05-faceless-mans-applause/,eye:12,turn:25,px:200},// R2785(R2010) ep1b05
  stitchedFox:{glb:'assets/mob3d/r2785-ep1b06-stuffed-fox-demon.glb',name:'박제된 여우의 악마',size:/072-ep1b06-stuffed-fox-demon/,eye:12,turn:25,px:200},// R2785(R2014) ep1b06
  allBacksCoin:{glb:'assets/mob3d/r2787-ep1b06-all-backs-coin.glb',name:'모든 면이 뒷면인 동전',size:/074-ep1b06-all-backs-coin/,eye:12,turn:45,px:186},// R2787 입체 · R2015 ep1b06
@@ -337,13 +338,13 @@ const NEW3D={
  gate28:{glb:'assets/mob3d/r2801-kair08-time-gatekeeper-28.glb',name:'시간수문장 28',size:/155-kair08-time-gatekeeper-28/,eye:12,turn:50},// R2801(다시 지음)
  gate29:{glb:'assets/mob3d/r2801-kair08-time-gatekeeper-29.glb',name:'시간수문장 29',size:/156-kair08-time-gatekeeper-29/,eye:12,turn:50},// R2801(다시 지음)
  gate30:{glb:'assets/mob3d/r2801-kair08-time-gatekeeper-30.glb',name:'시간수문장 30',size:/157-kair08-time-gatekeeper-30/,eye:12,turn:50},// R2801(다시 지음)
- gate31:{glb:'assets/mob3d/r2801-kair09-time-gatekeeper-31.glb',name:'시간수문장 31',size:/160-kair09-time-gatekeeper-31/,eye:12,turn:50},// R2801(다시 지음)
- gate32:{glb:'assets/mob3d/r2801-kair09-time-gatekeeper-32.glb',name:'시간수문장 32',size:/161-kair09-time-gatekeeper-32/,eye:12},// R2801(다시 지음)
+ gate31:{glb:'assets/mob3d/r2811-kair09-time-gatekeeper-31.glb',name:'시간수문장 31',size:/160-kair09-time-gatekeeper-31/,eye:12,turn:40},// R2811
+ gate32:{glb:'assets/mob3d/r2811-kair09-time-gatekeeper-32.glb',name:'시간수문장 32',size:/161-kair09-time-gatekeeper-32/,eye:12,turn:40},// R2811
  gate33:{glb:'assets/mob3d/r2801-kair09-time-gatekeeper-33.glb',name:'시간수문장 33',size:/162-kair09-time-gatekeeper-33/,eye:12,turn:50},// R2801(다시 지음)
  gate35:{glb:'assets/mob3d/r2801-kair09-time-gatekeeper-35.glb',name:'시간수문장 35',size:/164-kair09-time-gatekeeper-35/,eye:12,turn:50},// R2801(다시 지음)
  gate40:{glb:'assets/mob3d/r2793-kair10-time-gatekeeper-40.glb',name:'시간수문장 40',size:/170-kair10-time-gatekeeper-40/,eye:12},// R2793 kair10
  gate47:{glb:'assets/mob3d/r2793-kair02-time-gatekeeper-47.glb',name:'시간수문장 47',size:/179-kair02-time-gatekeeper-47/,eye:12},// R2793 kair02
- gate48:{glb:'assets/mob3d/r2793-kair02-time-gatekeeper-48.glb',name:'시간수문장 48',size:/180-kair02-time-gatekeeper-48/,eye:12},// R2793 kair02
+ gate48:{glb:'assets/mob3d/r2811-kair02-time-gatekeeper-48.glb',name:'시간수문장 48',size:/180-kair02-time-gatekeeper-48/,eye:12,turn:40},// R2811
  drugCraver:{glb:'assets/mob3d/r1980-ep1a10-drug-craver.glb',name:'약을 갈망하는 자',size:/drug-craver/,eye:12,turn:28},// R1980 ep1a10
  webBoundGuard:{glb:'assets/mob3d/r1981-dist01-web-bound-guardian.glb',name:'거미줄에 묶인 수호병',size:/web-bound-guardian|webguard-/,eye:12,turn:28},// R1981 dist01
  swampSpirit:{glb:'assets/mob3d/r1982-dist02-swamp-spirit.glb',name:'늪에서 되살아난 혼령체',size:/swamp-spirit|swampspirit-/,eye:12,turn:28},// R1982 dist02
@@ -355,6 +356,8 @@ const NEW3D={
  gate19:{glb:'assets/mob3d/r2801-kair07-time-gatekeeper-19.glb',name:'시간수문장 19',size:/145-kair07-time-gatekeeper-19/,eye:12,turn:50},// R2801(다시 지음)
  gate23:{glb:'assets/mob3d/r2801-kair07-time-gatekeeper-23.glb',name:'시간수문장 23',size:/149-kair07-time-gatekeeper-23/,eye:12,turn:50},// R2801(다시 지음)
  gate45:{glb:'assets/mob3d/r2801-kair02-time-gatekeeper-45.glb',name:'시간수문장 45',size:/177-kair02-time-gatekeeper-45/,eye:12,turn:50},// R2801(다시 지음)
+ stitchedHerald:{glb:'assets/mob3d/r2805-stitched-herald.glb',name:'피로 꿰맨 전령',size:/053-dist04-stitched-herald/,eye:12,turn:40},// R2805(팔다리와 무기를 공격 원화에서 따로 떠서 지음)
+ drillKnight:{glb:'assets/mob3d/r2805-first-order-drill-knight.glb',name:'최초명령 훈련파동',also:['최초명령 훈련파동 우두머리'],size:/104-kair01-first-order-drill-wave/,eye:12},// R2805(팔다리와 무기를 공격 원화에서 따로 떠서 지음)
  samRopeSparrer:{glb:'assets/mob3d/r2802-samong-black-loop-sparrer.glb',name:'검은 고리의 대련생',size:/19-black-loop-sparrer/,eye:13,turn:50,samong:true},// R2802(다시 지음)
  samSunPatrol:{glb:'assets/mob3d/r2802-samong-black-sun-patrol.glb',name:'검은 태양의 학교 순찰자',size:/sun-patrol/,eye:14,turn:50,line:0x1f1816,rim:true,samong:true},// R2802(R2790 을 더 돌리고 밝힘) 사몽 S-02
  trialConnector:{glb:'assets/mob3d/r2802-cult06-machine-trial-connector.glb',name:'기계재판 연결자',size:/20-machine-trial-connector/,eye:12,turn:50,px:190},// R2802(다시 지음)
@@ -594,11 +597,21 @@ function liftCard(i,r,rows,dead,t){const P=r.projection,ppu=pxPerUnit(r),dt=Math
 function sizeFrom(i,rows,ppu,k,card,frames,frac=visibleFrac){const done=i.hs.length>=6;if(Number.isFinite(i.targetU)&&done&&!i.guess)return false;
  const re=k.size||k.test;let main=rows.filter(c=>re.test(String(c.sourcePath||''))),guess=false;
  if(main.length){if(i.guess){i.hs.length=0;i.guess=false;}}else if(!done&&(!k.size||(i.guess||!i.hs.length)&&frames-(i.born||0)>30)){main=rows;guess=!!k.size;}
- for(const c of main){const own=!!card&&!guess,f=own?1:frac(c),q=own?cardSize(c.points,card):quadH(c);if(f>0&&q>0){i.hs.push(f*q/ppu);i.guess=guess;if(k.size&&!guess)(i.cs??=[]).push(q/ppu);break;}}
+ for(const c of main){const own=!!card&&!guess,f=own?1:frac(c),q=own?cardSize(c.points,card):quadH(c);if(f>0&&q>0){i.hs.push(f*q/ppu);i.guess=guess;if(k.size&&!guess){(i.cs??=[]).push(q/ppu);i.csP=sheetOf(c);}break;}}
  if(i.hs.length){const s=[...i.hs].sort((a,b)=>a-b);i.targetU=s[s.length>>1];i.target=i.targetU*ppu;}
  // R2782: 새 원화를 기다리는 동안(30 장면)은 지금 그려지는 옛 그림의 보이는 키를 빌린다. 비워 두면 몹이 처음 나타날 때 잠깐 아주 작게 보였다. 굳는 값(hs·targetU)은 안 남긴다
  else for(const c of rows){const v=frac(c)*quadH(c)/ppu;if(v>0){i.tmpU=v;i.target=v*ppu;break;}}
  return true;}
+/** R2813: 2D 는 나타난 뒤 0.6초 동안 제 기준 키를 찾아가며 크기가 바뀐다(mob-dir-art-r1377 lock35). 처음 여섯 장면만 재고 굳히면 같은 몹이 만날 때마다 최대 25% 다르게 보였다.
+ *  → 다 잰 뒤에도 같은 시트가 0.5초 넘게 고른 크기로 그려지고 그 값이 4% 넘게 다르면 천천히 따라간다. 숨쉬기·짧은 튐·칸 크기가 다른 시트·공격과 피격 자세에는 움직이지 않는다. */
+const sheetOf=c=>String(c?.sourcePath||'').replace(/:[^]*$/,'');
+function settleSize(i,rows,ppu,k,t){if(!(i.cellU>0)||!i.csP||i.guess||!(ppu>0)||!Number.isFinite(t))return false;
+ const L=i.rs??=[],last=L.length?L[L.length-1][0]:-Infinity;if(t<last){L.length=0;i.goalT=undefined;}
+ if((i.pose==='idle'||i.pose==='walk')&&(t<last||t-last>=.045)){const c=rows.find(c=>(k.size||k.test).test(String(c.sourcePath||''))&&sheetOf(c)===i.csP),q=c?quadH(c)/ppu:0;
+  if(q>0){L.push([t,q]);while(L.length>8&&t-L[0][0]>.7)L.shift();
+   if(L.length>=8&&t-L[0][0]>=.5){const s=L.map(x=>x[1]).sort((a,b)=>a-b),m=s[s.length>>1];if(s[s.length-2]/s[1]<1.04&&(t-i.goalT<1||Math.abs(m/(i.goalU||i.cellU)-1)>.04)){if(!(t-i.goalT<1))i.goalT=t;i.goalU=m;}}}}
+ const dt=Math.max(0,Math.min(.1,t-i.settleT))||0;i.settleT=t;if(!i.goalU||i.goalU===i.cellU)return false;
+ const gap=i.goalU/i.cellU,r=Math.abs(gap-1)<.002?gap:1+(gap-1)*Math.min(1,dt*5);i.cellU=r===gap?i.goalU:i.cellU*r;i.targetU*=r;return true;}
 function measure2D(i,rows){const ppu=hostRenderer?pxPerUnit(hostRenderer):0;if(!(ppu>0)||!sizeFrom(i,rows,ppu,KINDS[i.kind],kinds[i.kind]?.card,stats.frames))return;
  if(i.cs)i.cellU=[...i.cs].sort((a,b)=>a-b)[i.cs.length>>1];}
 function pxPerUnit(r){const p=r.projection;return p.tile*p.zoom*Math.sqrt(1.5);}
@@ -698,7 +711,7 @@ function stepOf(i){const c=i?.card;if(!c?.foot||!i.visible||i.pose!=='attack'||c
 function movedOf(i){return i&&!i.card?(i.visible?window.__STORYWORLD_MOB_MOTION_R2550__?.shift?.(i)??null:null):stepOf(i);}
 function animate(i,e,dead,t,alpha){
  const dt=Number.isFinite(i.lastT)?Math.max(0,Math.min(.1,t-i.lastT)):0;i.lastT=t;
- const pose=choosePose(i,e,dead,t);if(pose!==i.pose){i.pose=pose;i.poseT=0;i.strikeT=0;i.strikeRw=0;if(!LOOP.has(pose))i.actions[pose].a.reset();}else i.poseT+=dt;
+ const pose=choosePose(i,e,dead,t);if(pose!==i.pose){if(pose==='death'||i.pose==='death')fadeBody(i,1);/* R2806: 겹쳐서 옅어진 복사본인 채로 죽으면 R2781 이 재질을 못 알아봐 흩어지지 않는다 → 원래 재질로 돌려놓고 넘긴다. 되살아날 때도 먼저 돌린다 */i.pose=pose;i.poseT=0;i.strikeT=0;i.strikeRw=0;if(!LOOP.has(pose))i.actions[pose].a.reset();}else i.poseT+=dt;
  let tx=NaN;if(e&&!dead){const dx=Number(e.moveDX)||0,dy=Number(e.moveDY)||0;if(pose==='walk'&&Math.hypot(dx,dy)>1e-5)tx=Math.atan2(dx,dy);
   else{tx=atkYaw(e);if(!Number.isFinite(tx)&&typeof player==='object'&&player)tx=Math.atan2(Number(player.x)-e.x,Number(player.y)-e.y);}}
  // R1414: 앞면이 넓고 옆이 얇은 보스(오르간 합창체)는 2D 처럼 늘 정면에 가깝게 — 걷지 않을 때 화면 아래(카메라 쪽, yaw π/4)로 FRONT 비율만큼 끌어당긴다.
@@ -752,7 +765,7 @@ function consume(r,commands){
   if(!i){try{i=create(eid,b.kid);{const e=enemyById(eid);if(e?.r2291&&window.__STORYWORLD_MOB_ROSTER_R2291__?.active(e))tintBody(i,e.r2291.tint);}i.born=stats.frames;i.salt=(Math.random()*12)|0;inst.set(eid,i);}catch(e){fail(e);continue;}}
   try{const e=enemyById(eid),dead=!!(e&&(e.hp<=0))||b.owner.alive===false;if(dead&&i.deadAt==null)i.deadAt=Number.isFinite(Number(e?.deadAt))?Number(e.deadAt):t;if(!dead)i.deadAt=null;
    if(dead&&t-i.deadAt>=(window.__STORYWORLD_BOSS_LIFE_R1484__?.deathHold?.(i,DEATH_HOLD)??DEATH_HOLD)){hide(i);i.seen=t;for(const c of b.rows)drop.add(c);continue;}
-   if(!dead)measure2D(i,b.rows);window.__STORYWORLD_MOB3D_STYLE_R1325__?.sample?.(i,b.rows);
+   if(!dead){measure2D(i,b.rows);settleSize(i,b.rows,pxPerUnit(r),KINDS[i.kind],t);}window.__STORYWORLD_MOB3D_STYLE_R1325__?.sample?.(i,b.rows);
    if(window.__STORYWORLD_MOB_DIM_R1385__?.prep?.('r1410',i,e,dead,stats.frames)===false){hide(i);i.seen=t;continue;}// R1783 무한생존: 크기를 다 잴 때까지는 2D 그림
    if(Number.isFinite(i.targetU))i.target=i.targetU*pxPerUnit(r);else if(Number.isFinite(i.tmpU))i.target=i.tmpU*pxPerUnit(r);
    i.target*=i.grow=window.__STORYWORLD_MOB_DIM_R1385__?.grow?.('r1410',i)??1;
@@ -793,7 +806,7 @@ function inspect(){const list=[...inst.values()];return {revision:REV,on,active:
  shown:list.filter(i=>i.visible).length,instances:list.map(i=>({id:i.id,kind:i.kind,pose:i.pose,visible:i.visible,target:Number.isFinite(i.target)?Math.round(i.target):null,yaw:Number.isFinite(i.yaw)?+i.yaw.toFixed(3):null,cell:Number.isFinite(i.cellU)?+i.cellU.toFixed(4):null,targetU:Number.isFinite(i.targetU)?+i.targetU.toFixed(4):null,scale:+(Number(i.g?.scale?.x)||0).toFixed(4)})),stats:{...stats},lastError,paths:JSON.parse(JSON.stringify(seenPaths))};}
 // 검사용: 표의 종류를 모두 미리 읽는다(실제 플레이에서는 그 몹이 처음 보일 때 읽음).
 function preload(){if(!T){const r=currentHost();if(r)T=r.T;}for(const id of Object.keys(KINDS))load(id);return Object.keys(KINDS).length;}
-window.__STORYWORLD_MOB3D_R1410__=Object.freeze({revision:REV,step:id=>movedOf(inst.get(String(id))),kinds:Object.freeze(Object.fromEntries(Object.entries(KINDS).map(([k,v])=>[k,v.glb]))),names:Object.freeze(Object.fromEntries(Object.entries(KINDS).map(([k,v])=>[k,v.name]))),on:()=>on,set,inspect,measure,preload,eyeMatrix,turn,flipped,wide,artScale,sizeOf:scaleFor,sizeRe:id=>KINDS[id]?.size||null,choosePose,atkYaw,shells,fadeLevel,fadeBody,tintBody,isCard,cardView,cardArt,cardMap,cardSize,sizeFrom,cardLift,seeLevel,warm:id=>{try{if(!T){const r=currentHost();if(r)T=r.T;}if(!KINDS[id]||!KINDS[id].glb)return false;load(id);return true;}catch(_){return false;}},kindOf:id=>memo.get(String(id))||null,strikeTime,
+window.__STORYWORLD_MOB3D_R1410__=Object.freeze({revision:REV,step:id=>movedOf(inst.get(String(id))),kinds:Object.freeze(Object.fromEntries(Object.entries(KINDS).map(([k,v])=>[k,v.glb]))),names:Object.freeze(Object.fromEntries(Object.entries(KINDS).map(([k,v])=>[k,v.name]))),on:()=>on,set,inspect,measure,preload,eyeMatrix,turn,flipped,wide,artScale,sizeOf:scaleFor,sizeRe:id=>KINDS[id]?.size||null,choosePose,atkYaw,shells,fadeLevel,fadeBody,tintBody,isCard,cardView,cardArt,cardMap,cardSize,settleSize,sizeFrom,cardLift,seeLevel,warm:id=>{try{if(!T){const r=currentHost();if(r)T=r.T;}if(!KINDS[id]||!KINDS[id].glb)return false;load(id);return true;}catch(_){return false;}},kindOf:id=>memo.get(String(id))||null,strikeTime,
  /* R1316 등 다른 오버레이가 같은 몹을 겹쳐 그리지 않게: 이 오버레이가 켜져 있고 이름이 표에 있으면 true(이 세 종류는 모두 보스 표시라 false) */
  takes:e=>{try{if(!e||!active())return false;const n=baseName(e.name);return !e.boss&&(BY_NAME.has(n)||BY_NAME.has(n.replace(/\s+우두머리$/,'')));}catch(_){return false;}}});
 })();

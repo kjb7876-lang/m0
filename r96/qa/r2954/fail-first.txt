@@ -1,0 +1,12 @@
+FAIL 소스가 있다
+FAIL 배포본과 같다
+FAIL index.html 에 한 번, 장면(R2953) 뒤에 실린다
+FAIL r96/runtime-inputs.json 에 있다
+FAIL r96/runtime-manifest.json 에 있다
+FAIL scripts/verify-r96-public.py 에 있다
+R2954 0/6
+FAIL 빌드된 게임에 이어 가는 길이 실려 있다
+
+real	0m11.682s
+user	0m15.695s
+sys	0m0.778s

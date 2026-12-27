@@ -173,6 +173,7 @@ EXTRA['r1410:corridorScream']='3d';// R1965 복도 비명잔영 새 3D
 EXTRA['r1410:lampAngel']='3d';// R1966 소독등 타락천사 새 3D
 EXTRA['r1410:pilgrimDemon']='3d';// R1967 소환진 순례악마 새 3D
 EXTRA['r1410:fallenSentinel']='3d';// R1968 쓰러진 수호병 새 3D
+EXTRA['r1410:gate07']='3d';// R2807 시간수문장 07 새 3D(12-26 사용자 모든몹 3d화)
 EXTRA['r1410:prideMask']='3d';// R1970 오만의 흰 가면 새 3D
 EXTRA['r1410:glassWraith2']='3d';// R1971 유리 망령 새 3D
 EXTRA['r1410:circleAngel']='3d';// R1973 소환진 타락천사 새 3D
@@ -225,6 +226,8 @@ EXTRA['r1410:samSunPatrol']='3d';// R2802 검은 태양의 학교 순찰자 새 
 EXTRA['r1410:meadowSlime']='3d';// R2050 중립초원 슬라임 새 3D(R2788)
 EXTRA['r1410:roseDewNew']='3d';// R2052 장미이슬 슬라임 새 3D(R2788)
 EXTRA['r1410:egoBinder']='3d';// R2257 EGO 구속 연결자 새 3D(R2789, 12-26 사용자 모든몹 3d화)
+EXTRA['r1410:drillKnight']='3d';// R2798 최초명령 훈련기사 새 3D
+EXTRA['r1410:stitchedHerald']='3d';// R2798 피로 꿰맨 전령 새 3D
 const TABLE=Object.assign({},EXTRA,typeof base.table89==='function'?base.table89():{},SUPERSEDE);
 const HAS3D=new Set(Object.keys(TABLE).filter(k=>TABLE[k]==='3d').map(k=>k.split(':')[0]));
 const zone=()=>{try{return typeof room==='object'&&room?String(room.id||''):'';}catch(_){return '';}};

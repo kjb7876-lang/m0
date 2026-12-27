@@ -1,0 +1,8 @@
+212-fallen-sentinel-mid fallenSentinel r2805-fallen-sentinel
+20-rule-keeping-mannequin relief205 r2805-rule-keeping-mannequin
+17-patched-rag-golem relief193 r2805-patched-rag-golem
+117-murder04-vacancy-mark-remnant relief163 r2805-murder04-vacancy-mark-remnant
+15-red-correction-mark relief231 r2807-red-correction-mark
+08-torn-photo-wraith relief238 r2807-torn-photo-wraith
+105-kair03-timecore-order-wave-1 relief150a r2807-kair03-timecore-order-wave-1
+15-mechanized-prison-knight relief119 r2805-mechanized-prison-knight

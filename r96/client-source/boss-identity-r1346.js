@@ -176,8 +176,10 @@ function liveBoss(e){return !!e&&e.hp>0&&!e.deadRecorded&&(!e.spawnState||e.spaw
 const BEHIND=[1.6,2,2.4,2.8,3.2];/* R1654: 벽 키 2.85칸은 화면에서 대각선 3.4칸 뒤 바닥까지 가린다(.4~1.2 는 fronted 가 봄) */
 const fronted=(x,y)=>[.4,.8,1.2].some(d=>blockedAt(x+d,y+d));
 function blockedAt(x,y){try{const bl=G('blocked'),r=G('room');return typeof bl==='function'&&bl(x,y,.25,r);}catch(_){return false;}}
-const MIX=()=>window.__STORYWORLD_BOSS_SKILL_MIX_R1465__;/* R1465: 고유 스킬 위주 — 재사용 시간·시전마다 배치 변주·고유 시전 셈 */
-function start(e,s,now){const p=hero();if(!p)return;e.r1346CastT=now;/* R1464: 시전 시각(R1377 이 사몽 보스 Dots 시전 자세 cast_side 를 이만큼 돌림) */const id=idOf(e),st=state.get(e)||{n:0};st.n++;state.set(e,st);
+const MIX=()=>window.__STORYWORLD_BOSS_SKILL_MIX_R1465__;const SCENE=()=>window.__STORYWORLD_SCENE_ATTACKS_R3050__;/* R1465: 고유 스킬 위주 — 재사용 시간·시전마다 배치 변주·고유 시전 셈 */
+function start(e,s,now){const p=hero();if(!p)return;const id=idOf(e),st=state.get(e)||{n:0};st.n++;state.set(e,st);
+ /* R3050: 등장 장면에 서 있던 것(강철 손·그림자)이 이 차례를 대신 때린다. 횟수·재사용 시간·피해 상한은 그대로다 */try{if(SCENE()?.take?.(e,id)===true){try{MIX()?.note?.('unique',e,'r1346-signature',now);}catch(err){fail(err);}return;}}catch(err){fail(err);}
+ e.r1346CastT=now;/* R1464: 시전 시각(R1377 이 사몽 보스 Dots 시전 자세 cast_side 를 이만큼 돌림) */
  let v=null;try{v=MIX()?.variant?.(e,s.sig,st.n)||null;}catch(err){fail(err);}
  const shape=v&&ARCH.includes(v.shape)?v.shape:s.sig.shape,sh=sheetOf(s.sig.sheet),lead=Math.floor(sh.n*TUNE.impact)/sh.fps;
  let pts=shape==='chase'?[]:layout(shape,e,p,id+(v&&v.salt?':'+v.salt:''),st.n);if(v&&shape!=='chase'){try{pts=MIX().shapeSpots(pts,v,e,p)||pts;}catch(err){fail(err);}}pts=pts.filter(q=>!blockedAt(q.x,q.y));
@@ -199,7 +201,7 @@ function step(){const now=T(),r=G('room'),p=hero();if(!prefs.on||!r||!p){casts=[
   const d=Math.hypot(p.x-e.x,p.y-e.y);if(d>TUNE.range){if(st.next)st.next=Math.max(st.next,now+2);continue;}
   if(!st.next){st.next=now+(MIX()?.first?.(e)??TUNE.first);image(sheetOf(s.sig.sheet)?.path);/* R1642: 첫 시전이 그림 없이 터지지 않게 미리 부른다 */continue;}
   if(e.r1640Quiet>now)st.next=Math.max(st.next,e.r1640Quiet+.7);/* R1640: 기믹이 막 나왔거나 빈틈인 동안 큰 스킬을 새로 쓰지 않는다 */
-  if(now>=st.next-.7)window.__STORYWORLD_BOSS_STAGE_R1641__?.announce?.(e,s.sig.label||s.sig.why,st.next);/* R1641: 쏘기 .7초 전에 스킬 이름 */
+  if(now>=st.next-.7)window.__STORYWORLD_BOSS_STAGE_R1641__?.announce?.(e,SCENE()?.title?.(e)||s.sig.label||s.sig.why,st.next);/* R1641: 쏘기 .7초 전에 스킬 이름 */
   if(now>=st.next&&!casts.some(C=>C.e===e&&(C.rows.some(w=>!w.hit)||C.chase&&C.chase.left>0))){st.next=now+(MIX()?.cd?.(e,TUNE.cd)??TUNE.cd)+(hash(idOf(e)+st.n)%100)/100*TUNE.jitter;start(e,s,now);}}
  if(casts.length)arm();}
 /* R1648: 그림 폭. 시트에 inner 가 있으면 보스에게 붙어 솟는 자리(2칸 안)만 그만큼 작게 그린다(판정 원은 그대로) */
