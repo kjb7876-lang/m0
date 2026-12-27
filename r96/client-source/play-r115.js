@@ -110,12 +110,15 @@ function assistTick(){if(!assisting()){return;}const t=now();
 
 // ---- ④ 몹 간격 -----------------------------------------------------------------------------------
 const rad=e=>clamp(finite(e.combatProfile?.hurtbox?.r,finite(e.radius,.32)),.2,.9);
+/* R3300: 벽을 돌아 오는 몹은 앞 몹 때문에 뒤로 밀리지 않는다. 옆과 앞으로 벌리는 몫은 그대로 */
+function apart(e,x,y){const w=window.__STORYWORLD_NAV_R3300__?.way?.(e);if(w){const dx=w.x-e.x,dy=w.y-e.y,l=Math.hypot(dx,dy),back=l>1e-4?(x*dx+y*dy)/l:0;if(back<0){x-=dx/l*back;y-=dy/l*back;}}return [x,y];}
 function spacingTick(dt){if(!prefs.spacing)return;const list=[];for(const e of room.enemies||[]){if(liveFoe(e)&&!major(e)&&!e.samongPatrolR115&&Math.abs(e.x-player.x)<15&&Math.abs(e.y-player.y)<15)list.push(e);if(list.length>=70)break;}
  const F=window.__STORYWORLD_COMBAT_FLOW_R425__,anc=typeof F?.anchored==='function'?e=>{try{return !!F.anchored(e);}catch(_){return false;}}:()=>false,fix=list.map(anc);
  const n=list.length,k=clamp(dt,0,.05)*2.2;for(let i=0;i<n;i++){const a=list[i];if(a.attack)continue;for(let j=i+1;j<n;j++){const b=list[j],dx=b.x-a.x,dy=b.y-a.y,want=rad(a)+rad(b)+.42;if(Math.abs(dx)>want||Math.abs(dy)>want)continue;const d=Math.hypot(dx,dy);if(d>=want)continue;
   const fa=fix[i],fb=fix[j]||!!b.attack;if(fa&&fb)continue;/* R115-play-3: 줄 서서 기다리는 몹(R425 anchored)은 밀지 않는다 — 밀리면 뒤로 미끄러졌다 다시 걸어 들어오며 앞뒤로 흔들렸다 */
   const ux=d>1e-4?dx/d:Math.cos(i*7+j),uy=d>1e-4?dy/d:Math.sin(i*7+j),m=Math.min(.03,(want-d)*k);
-  if(!fa&&!blockedAt(a.x-ux*m,a.y-uy*m,rad(a)*.8)){a.x-=ux*m;a.y-=uy*m;}if(!fb&&!blockedAt(b.x+ux*m,b.y+uy*m,rad(b)*.8)){b.x+=ux*m;b.y+=uy*m;}stats.spaced++;if(fa||fb)stats.anchored=(stats.anchored||0)+1;}}}
+  const [ax,ay]=apart(a,-ux*m,-uy*m),[bx,by]=apart(b,ux*m,uy*m);
+  if(!fa&&!blockedAt(a.x+ax,a.y+ay,rad(a)*.8)){a.x+=ax;a.y+=ay;}if(!fb&&!blockedAt(b.x+bx,b.y+by,rad(b)*.8)){b.x+=bx;b.y+=by;}stats.spaced++;if(fa||fb)stats.anchored=(stats.anchored||0)+1;}}}
 
 // ---- ⑤ 조형물 묻기 (play-r113 접지 단계가 묻는다) --------------------------------------------------
 const NOSINK=/wall|door|gate|banner|torch|relief|frame|window|painting|chest|lamp|portal|record|clue|sign|sconce/i;

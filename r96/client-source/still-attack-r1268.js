@@ -89,6 +89,8 @@ function wrapEnemies(){try{if(typeof tickEnemies!=='function'||tickEnemies===min
 // ── 공격 중 고정 대상: 일반 몹·중간보스의 근접 준비~후딜·원거리 윈드업. 보스·페르소나(고유 패턴 이동)·R52 돌진·R286 돌진은 뺀다. ──
 function pinnable(e){try{if(!e||!(e.hp>0)||e.boss||e.persona)return false;if(!(e.attack||+e.rangedWindup>0))return false;if(e.r286&&e.r286.mode)return false;
  const C=window.__STORYWORLD_HOSPITAL_CHARGE_R52__;if(C&&typeof C.action==='function'&&C.action(e))return false;if(e.attack&&(e.attack.dash||e.attack.charge))return false;return true;}catch(_){return false;}}
+// R3311: 맞아서 벽 여백으로 밀려 들어간 적은 엔진(R54 reconcile)이 바로 안전한 자리로 떼어 놓는다. 그 걸음까지 되돌리면 공격이 끝나는 순간 한꺼번에 튀어 순간이동처럼 보인다 → 그때만 엔진 자리를 받아들인다.
+function freed(e,s){const safe=window.__STORYWORLD_HOSPITAL_NAV_R52__?.isSafe;return typeof safe==='function'&&!safe(e,s.x,s.y)&&safe(e,e.x,e.y);}
 function wrapHit(){try{if(typeof hitEnemy!=='function'||hitEnemy===mine.hit)return false;const base=hitEnemy;
  const f=function(e){try{if(e&&typeof e==='object')e.__r1268HitAt=now();}catch(_){}return base.apply(this,arguments);};
  f.__r1268=true;f.__r1268Base=base;for(const k of Object.keys(base))if(!(k in f))try{f[k]=base[k];}catch(_){}
@@ -104,7 +106,7 @@ function wrapTick(){try{if(typeof tick!=='function'||tick===mine.tick)return fal
   // 공격 중 고정(워3: 공격 동작 동안 유닛은 제자리): 이 틱 동안 다른 규칙(R425 자리 잡기·R115 간격·몸 겹침 밀기)이 민 걸음은 되돌린다.
   //  영웅 타격 넉백(hitEnemy)은 그대로 두고, 그 자리에서 다시 고정한다. 공격이 이 틱에 끝난(발사) 몹도 이 틱 걸음은 되돌림.
   if(pins)try{const t=now();for(const [e,s] of pins){if(!(e.hp>0)||e.__r1268HitAt===t)continue;if(!fin(s.x)||!fin(s.y))continue;
-    if(Math.hypot(e.x-s.x,e.y-s.y)>1e-6){e.x=s.x;e.y=s.y;e.moving=false;e.moveDX=e.moveDY=0;stats.pinned++;}}}catch(e){fail(e);}
+    if(Math.hypot(e.x-s.x,e.y-s.y)>1e-6){if(freed(e,s))continue;e.x=s.x;e.y=s.y;e.moving=false;e.moveDX=e.moveDY=0;stats.pinned++;}}}catch(e){fail(e);}
   try{const p=P();walked=!!(p&&p.moving);if(walked){walkAt=now();walkP=p;}
    else if(p&&(midRoute(p)||end&&end.p===p&&(p.x!==end.x||p.y!==end.y)&&Math.hypot(end.q.x-p.x,end.q.y-p.y)<.1))p.moving=true;}catch(e){fail(e);}/* 그리는 쪽(걷기 동작)이 그 한 틱을 멈춤으로 읽지 않게. 쫓는 길의 끝점에 닿는 틱도 몸은 갔다(R1819) */
   try{if(cfg.on&&pendingAt>-9){const t=now(),p=P(),age=t-pendingAt;

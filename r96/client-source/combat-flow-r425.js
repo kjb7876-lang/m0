@@ -214,6 +214,7 @@ if(typeof moveAI3==='function'){const base=moveAI3;moveAI3=function(e,goal,...a)
  const r=base.apply(this,[e,goal,...a]);
  try{if(on){const dx=e.x-x0,dy=e.y-y0,d=Math.hypot(dx,dy);if(d>1e-5){const dot=q=>{const px=q.x-x0,py=q.y-y0,pl=Math.hypot(px,py);return pl>1e-4?(dx*px+dy*py)/(d*pl):-2;};
    let tg=goal,c=dot(goal);const n=Array.isArray(e.nav)?e.nav[0]:null;if(n&&Number.isFinite(n.x)&&Number.isFinite(n.y)){const cn=dot(n);if(cn>c+1e-4){tg=n;c=cn;}}/* 엔진이 길 지점으로 바꿔 걸었으면 그 지점 */
+   const nv=window.__STORYWORLD_NAV_R3300__?.way?.(e);if(nv){const cv=dot(nv);if(cv>.985){tg=nv;c=cv;}}/* R3300: 벽을 도는 길이면 영웅 쪽과 방향이 비슷해도 그 마디가 목적지다(줄 서기도 하지 않는다) */
    if(c>.985){let w=WALK.get(e);if(!w)WALK.set(e,w={});const p=typeof player==='object'?player:null;w.gx=tg.x;w.gy=tg.y;w.t=T();w.ax=e.x;w.ay=e.y;w.hero=!!(p&&tg===goal&&Math.hypot(goal.x-p.x,goal.y-p.y)<.3);}}}}catch(err){fail(err);}
  return r;};}
 function leg(g,cls,vx,vy,dist,t,hero,e){const ang=wAng(vx,vy),[a1,d1,a2]=bracket(cls,ang),step=360/ALLOW[cls].length,sn=Math.sin(step*DEG),al=dist*Math.sin(Math.max(0,step-d1)*DEG)/sn,be=dist*Math.sin(d1*DEG)/sn;/* 목적지 = al·(a1 방향) + be·(a2 방향) */
@@ -226,12 +227,19 @@ function leg(g,cls,vx,vy,dist,t,hero,e){const ang=wAng(vx,vy),[a1,d1,a2]=bracket
  if(fresh||!(g.k>=1))g.k=Math.min(COMP,Math.max(1,(al+be)/Math.max(1e-6,dist)));
  if(c!==g.cur){if(c===a2&&side)g.sideAt=t;if(!fresh)stats.legTurns=(stats.legTurns||0)+1;g.cur=c;g.since=t;}
  return [c,a1,a2,al,be];}
+/* R3300: 벽을 도는 길에서는 꺾이는 모퉁이까지 비어 있는 다리부터 걷는다. 두 쪽 다 벽에 걸리면 그 마디까지는 엔진 걸음 그대로 곧게 간다(null) */
+function bend(g,e,x0,y0,gx,gy,c,a1,a2,al,be,t){const N=window.__STORYWORLD_NAV_R3300__;if(!N?.way?.(e)){g.bn=null;return c;}
+ const b=g.bn;if(b&&t<b.t&&t>=b.t-.3&&b.x===gx&&b.y===gy&&(b.c===null||b.c===c))return b.c;
+ const ok=a=>{const l=a===a1?al:be;if(l<=EPS)return false;const [wx,wy]=wDir(a),x=x0+wx*l,y=y0+wy*l;return N.clear(e,x0,y0,x,y)&&N.clear(e,x,y,gx,gy);};
+ const o=c===a1?a2:a1,r=ok(c)?c:ok(o)?o:null;g.bn={c:r,x:gx,y:gy,t:t+.2};return r;}
 function steer2(e,x0,y0,dt,t){if(straight(e)){const g=GS.get(e);if(g)g.cur=null;return false;}const dx=e.x-x0,dy=e.y-y0,d=Math.hypot(dx,dy);if(!(d>1e-4)||d>.25||d/Math.max(.004,+dt||1/60)>6)return false;
  let g=GS.get(e);if(!g)GS.set(e,g={cur:null,since:-9,lat:0,want:null,slotB:null,slotC:null});if(t-(g.last??-9)>.5){g.cur=null;g.k=null;g.lat=0;g.want=null;}g.last=t;
  const cls=gazeOf(e),eng=wAng(dx,dy),step=360/ALLOW[cls].length,w=WALK.get(e),known=!!(w&&w.t===t);
  const r=radius(e),ex=e.x,ey=e.y,go=(a,L)=>{const [wx,wy]=wDir(a);e.x=x0;e.y=y0;moveActor(e,wx*L,wy*L,r);return Math.hypot(e.x-x0,e.y-y0);};
  if(known){const vx=w.gx-x0,vy=w.gy-y0,dist=Math.hypot(vx,vy);if(dist<=Math.max(.12,d*2.5)){stats.legNear=(stats.legNear||0)+1;return false;}/* 다 왔으면 엔진 걸음 그대로 */
-  const [c,a1,a2,al,be]=leg(g,cls,vx,vy,dist,t,w.hero,e),L=d*(g.k||1);g.lat=0;g.want=null;g.alt=[g.cur===a1?a2:a1,g.cur===a1?be:al,L,t];
+  let [c,a1,a2,al,be]=leg(g,cls,vx,vy,dist,t,w.hero,e);const L=d*(g.k||1);
+  {const b=bend(g,e,x0,y0,w.gx,w.gy,c,a1,a2,al,be,t);if(b===null){g.cur=null;stats.legWalls=(stats.legWalls||0)+1;return false;}if(b!==c){c=b;g.cur=b;g.since=t;}}
+  g.lat=0;g.want=null;g.alt=[g.cur===a1?a2:a1,g.cur===a1?be:al,L,t];
   if(angD(c,eng)<2&&L<=d*1.02){stats.gazeKept=(stats.gazeKept||0)+1;return true;}
   let moved=go(c,L);if(moved<L*.3){const alt=c===a1?a2:a1;moved=(alt===a1?al:be)>EPS?go(alt,L):0;if(moved<L*.3){e.x=ex;e.y=ey;g.cur=null;stats.gazeBlocked=(stats.gazeBlocked||0)+1;return false;}g.cur=alt;g.since=t;}
   faceStep(e,e.x-x0,e.y-y0);stats.legSteps=(stats.legSteps||0)+1;stats['gaze_'+cls]=(stats['gaze_'+cls]||0)+1;return true;}
