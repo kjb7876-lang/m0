@@ -7,8 +7,8 @@ assert.strictEqual(rd('client-source/mob-dir-art-r1377.js'),rd('runtime-text/mob
 const SH=(k,nn)=>({path:`assets/r1395/tm/${k}${nn}.webp`,n:nn,feet:Array(nn).fill(488)}),entry=()=>({name:'재 나방',game:'재 나방',r1395:'t',full:1,anyRef:1,idle:[],block:[],cell:512,foot:488,cx:256,vis:340,
  sheets:Object.fromEntries([['idle_side',4],['walk_side',6],['walk_up',4],['walk_down',4],['atk_side',6],['atk_up',6],['atk_down',6],['hit_side',4]].map(([k,c])=>[k,SH(k,c)]))});
 // 엔진 그림: cols×rows 칸 시트. boxes[줄][칸] = 몸의 위·아래(칸 높이 비율), null = 빈 칸. hold = 그 칸을 보여 주는 초
-function world({boxes,w=200,W=null,store={},first=0,hold=.5,ready=true}={}){const cols=boxes[0].length,ctx={Math,String,Number,Array,Object,JSON,Map,WeakMap,WeakSet,Set,isFinite,RegExp,Uint8ClampedArray,performance:{now:()=>0},setTimeout:f=>{f();return 1;},localStorage:{getItem:k=>store[k]??null,setItem:(k,v)=>{store[k]=String(v);}}};
- ctx.window=ctx;ctx.__B={boxes,w,W:W??cols*w,cols,first,hold,ready,row:0,reads:0};vm.createContext(ctx);
+function world({boxes,w=200,W=null,store={},first=0,hold=.5,ready=true,index=null}={}){const cols=boxes[0].length,ctx={Math,String,Number,Array,Object,JSON,Map,WeakMap,WeakSet,Set,isFinite,RegExp,Uint8ClampedArray,performance:{now:()=>0},setTimeout:(f,ms)=>{if(!(ms>=5000))f();return 1;},localStorage:{getItem:k=>store[k]??null,setItem:(k,v)=>{store[k]=String(v);}}};
+ if(index)ctx.fetch=index;ctx.window=ctx;ctx.__B={boxes,w,W:W??cols*w,cols,first,hold,ready,row:0,reads:0};vm.createContext(ctx);
  vm.runInContext(`var time=0,room={id:'dist01',enemies:[]},player={x:3,y:9},ctx={commands:[]},__zoom=1;
   var document={createElement(){return {width:0,height:0,getContext(){const cv=this;return {drawImage(im,sx,sy){cv.__c=[Math.round((sx||0)/(__B.W/__B.cols)),Math.round((sy||0)/400)];},getImageData(x,y,W,H){__B.reads++;const d=new Uint8ClampedArray(W*H*4),b=__B.boxes[cv.__c[1]]?.[cv.__c[0]];
     if(b)for(let yy=Math.round(b[0]*H);yy<Math.round(b[1]*H);yy++)for(let xx=Math.floor(W*.3);xx<Math.ceil(W*.7);xx++)d[(yy*W+xx)*4+3]=255;return {data:d};}};}};}};
@@ -42,4 +42,19 @@ near(end(run(world({boxes:[FLAP],W:803,first:1,hold:9}),mob(),3)),REF,.02,'딱 �
 {const c=world({boxes:[FLAP],hold:.4}),e=mob(),a=end(run(c,e,2));e.__big=1.1;near(end(run(c,e,6)),a*1.1,.02,'몸이 실제로 커지면 따라감');}
 near(end(run(world({boxes:[FLAP,[[.6,1],[.6,1],[.6,1],[.6,1]]],first:2,hold:9}),mob(),3)),REF,.02,'다른 줄(다른 동작)의 칸은 섞지 않음');
 {const c=world({boxes:[FLAP],hold:.1});run(c,mob(),4);ok(c.__B.reads<=8,'칸마다 한 번만 읽음 '+c.__B.reads);}
-console.log('R2814 cpu-check PASS '+n);
+// 한 줄에 걷기와 공격이 섞인 시트(목록 index.json 의 move·attack): 서 있기·걷기 칸만 잰다. 피로 꿰맨 전령은 엎드린 공격 다섯 칸 때문에 12.5% 작아질 뻔했다
+const J=o=>({ok:true,json:()=>Promise.resolve(o)}),tick=async()=>{for(let i=0;i<12;i++)await null;},list=m=>({mobs:[{id:'t',path:'assets/test/sheet.png',...m}]});
+const MOVE=[[.10,1],[.08,1],[.12,1],[.10,1],[.09,1],[.11,1]],LOW=Array(5).fill([.40,1]),TALL=Array(5).fill([.02,1]),W6=end(run(world({boxes:flat(.9)}),mob(),3));
+(async()=>{
+ for(const [atk,m] of [[LOW,'엎드린 공격'],[TALL,'치켜든 공격']])for(const first of [0,3]){const c=world({boxes:[[...MOVE,...atk]],first,hold:.3,index:()=>Promise.resolve(J(list({move:[0,1,2,3,4,5],attack:[6,7,8,9,10]})))});await tick();near(end(run(c,mob(),1.7)),W6,.02,m+' 칸은 빼고 잼');}
+ {const c=world({boxes:[[...MOVE,...LOW]],first:7,hold:9,index:()=>Promise.resolve(J(list({move:[0,1,2,3,4,5],attack:[6,7,8,9,10]})))});await tick();const r=.9/.6;ok(end(run(c,mob(),3))>0,'공격 칸만 보여도 값이 있음 '+r);}
+ {const K=[[.52,1],...Array(4).fill([.52,1]),...Array(3).fill([.66,1]),[.8,1]];const c=world({boxes:[K,K],index:u=>Promise.resolve(J(/r375/.test(u)?list({states:{idle:[0],move:[1,2,3,4],attack:[5,6,7],hit:[8]}}):{mobs:[]}))});c.__B.row=1;await tick();near(end(run(c,mob(),3)),end(run(world({boxes:flat(.48)}),mob(),3)),.02,'방향마다 한 줄인 시트(states)');}
+ {const two=[[[.1,1],[.1,1],[.1,1]],[[.1,1],[.5,1],[.5,1]]];const c=world({boxes:two,index:()=>Promise.resolve(J(list({cols:3,move:[0,1,2,3],attack:[4,5]})))});await tick();near(end(run(c,mob(),3)),W6,.02,'칸이 다음 줄로 넘어가는 시트');}
+ {const c=world({boxes:[[...MOVE,...LOW]],hold:.3,index:()=>Promise.reject(Error('끊김'))}),e=mob();await tick();ok(end(run(c,e,3))>0,'목록을 못 읽어도 그려짐');}
+ {const q=[];const c=world({boxes:[[...MOVE,...LOW]],hold:.3,index:()=>new Promise(r=>q.push(()=>r(J(list({move:[0,1,2,3,4,5],attack:[6,7,8,9,10]})))))}),e=mob();run(c,e,2);for(const f of q)f();await tick();near(end(run(c,e,2)),W6,.02,'목록이 늦게 와도 그 뒤 제 크기');}
+ // 실제 목록: 심사에서 나온 시트들이 걷기 칸만 쓰게 되는지(경로가 맞는지)
+ {const A=world({boxes:[FLAP],index:u=>Promise.resolve(J(JSON.parse(rd('runtime-text/'+u))))});await tick();const f=A.__STORYWORLD_MOB_DIR_ART_R1377__.standCells;assert.strictEqual(typeof f,'function','standCells');
+  for(const id of ['twin-head-corpse','root-bound-ghoul','superego-inquisitor','censer-priest','ember-hound','signal-golem','clockwork-sentinel'])assert.deepStrictEqual([...f('assets/r275/mobs/'+id+'.webp').cells],[0,1,2,3,4,5],id);
+  assert.deepStrictEqual([...f('http://x/m0/assets/r380/mobs/swamp-mage-darkgreen-v1.webp').cells],[0,1,2,3]);assert.deepStrictEqual([...f('assets/r375/mobs/kair-44.webp').cells],[0,1,2,3,4]);ok(!f('assets/r198/mobs/M007-move.png'),'목록에 없는 시트는 한 줄 모두');n+=9;}
+ console.log('R2814 cpu-check PASS '+n);
+})().catch(e=>{console.error(e);process.exit(1);});
