@@ -20021,7 +20021,18 @@
     "assets/mob3d/r2820-bomb-memory-cyber-hound.glb",
     "assets/mob3d/r2820-city-eating-endings.glb",
     "assets/mob3d/r2820-sealed-names.glb",
-    "assets/mob3d/r2820-stand-gaze.glb"
+    "assets/mob3d/r2820-stand-gaze.glb",
+    "gemini-fx-r3272.js",
+    "assets/r3272/gunner-r.webp",
+    "assets/r3272/hunter-r.webp",
+    "assets/r3272/lauren-q.webp",
+    "assets/r3272/neon-w.webp",
+    "assets/r3272/nuke.webp",
+    "assets/r3272/rose-pillar.webp",
+    "assets/r3272/seoha-r.webp",
+    "assets/r3272/tornado.webp",
+    "assets/r3272/vertigo.webp",
+    "assets/r3272/wave.webp"
   ],
   "mediaPaths": [
     "assets/final42-r88/effects/081/atlas.png",
@@ -21096,5 +21107,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "2c7e9ecebc8c8efc3d24f47de7c322412cc16b12f0a91fe43ca7b4efd0ba7b4e"
+  "runtimeManifestSHA256": "45ee00b33678b5136b50e3608b02a419c9ceaf25987486c2325942b17bcc2280"
 }

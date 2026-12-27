@@ -18,14 +18,14 @@ const USES={tornado:['tornado'],snowcloud:['snowcloud'],icicle:['icicle'],frost:
 const WARM={tornado:['tornado'],ice:['snowcloud','icicle','frost'],poison:['canister','fog'],bomb:['bomb','blast','blaze'],flood:['wave','puddle'],wisp:['wisp','wisphit'],nuke:['nuke','rad'],meteor:['blaze'],magma:['blaze'],erupt:['blaze'],lava:['blaze'],radiation:['rad'],filth:USES.geyser,plague:USES.pustule,confuse:USES.vertigo,mirage:USES.phantom,dread:USES.pulse,timeslip:['stasis','echo'],overload:USES.arcline,brand:USES.brandlet};WARM.blizzard=WARM.ice;WARM.volcano=WARM.magma;
 let on=true;try{if(JSON.parse(localStorage.getItem(KEY)||'null')?.on===false)on=false;}catch(_){}
 const stats={drawn:0,fallback:0,errors:0},asked=new Map(),fin=Number.isFinite;let lastError=null;
-const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),path=k=>DIR+k+'.webp';
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),path=k=>{const p=DIR+k+'.webp';return window.__STORYWORLD_GEMINI_FX_R3272__?.path(p)||p;}/* R3272 새로 그린 시트 */;
 function image(k){const p=path(k),r=typeof readyImage==='function'?readyImage(p):null;if(r?.image)return r.image;const t=Date.now();if(t-(asked.get(p)||0)>1500){asked.set(p,t);if(typeof ensureImages==='function')Promise.resolve(ensureImages([p])).catch(()=>{});}return null;}
 const needs=k=>USES[k]||[],warm=k=>{if(on)for(const s of WARM[k]||[])image(s);};
 const BACK=Object.freeze({id:'r2403:disaster',kind:'projectile'/* 투명도는 아래 표가 정한다 */,groundAligned:true}),FRONT=Object.freeze({id:'r2403:disaster-small',kind:'projectile'});
 /* 뿌리의 문지기 대표 전투(R2460)는 3D 뿌리가 방을 채운다: 그동안은 예고와 닿는 순간만 온전히 보이고 뒷그림은 옅게 */
 const STAY=new Set(['tornado','fog','blaze']);let calm=1;const calmOf=(f,el)=>{let v=false;try{v=window.__STORYWORLD_FIRST_BOSS_R2460__?.owns?.()===true;}catch(_){}return !v?1:STAY.has(f.k)?.75:f.warn!=null&&el<f.warn+.15?1:.55;};
 /* 시트 한 칸: 땅 기준점 (x,y), 반지름 r 화면 점 */
-function cell(k,i,x,y,r,alpha,o={}){const T=table[k],im=image(k);if(!im)return false;i=clamp(Math.floor(i),0,T.n-1);if(!(alpha>.01)||!(r>0)||!fin(x+y+r))return true;const w=r/UNIT*T.size,h=Math.max(w*T.h/T.w,o.tall||0),run=()=>{ctx.save();try{ctx.translate(x,y);if(o.ang)ctx.rotate(o.ang);if(o.flip)ctx.scale(-1,1);ctx.globalAlpha=alpha*calm;ctx.globalCompositeOperation='source-over';ctx.drawImage(im,i%T.cols*T.w,Math.floor(i/T.cols)*T.h,T.w,T.h,-w*T.ax,-h*T.ay,w,h);stats.drawn++;}finally{ctx.restore();}};
+function cell(k,i,x,y,r,alpha,o={}){const T=table[k],im=image(k);if(!im)return false;i=clamp(Math.floor(i),0,T.n-1);if(!(alpha>.01)||!(r>0)||!fin(x+y+r))return true;const w=r/UNIT*T.size,h=Math.max(w*T.h/T.w,o.tall||0),run=()=>{ctx.save();try{ctx.translate(x,y);if(o.ang)ctx.rotate(o.ang);if(o.flip)ctx.scale(-1,1);ctx.globalAlpha=alpha*calm;ctx.globalCompositeOperation='source-over';const z=im.naturalWidth/(T.cols*T.w)||1;/* 촘촘한 시트(R3272)는 칸도 그만큼 크다 */ctx.drawImage(im,i%T.cols*T.w*z,Math.floor(i/T.cols)*T.h*z,T.w*z,T.h*z,-w*T.ax,-h*T.ay,w,h);stats.drawn++;}finally{ctx.restore();}};
  if(typeof ctx.scope==='function')ctx.scope(o.front?FRONT:BACK,run);else run();return true;}
 /* 가로 띠(핏줄·사슬·전선·번개): a 에서 b 까지 걸친다 */
 const bar=(k,i,a,b,alpha,tall)=>{const L=Math.hypot(b.x-a.x,b.y-a.y);return !(L>1)||cell(k,i,a.x,a.y,L*UNIT,alpha,{tall,ang:Math.atan2(b.y-a.y,b.x-a.x)});};/* tall: 짧은 구간에서도 실처럼 가늘어지지 않는 가장 낮은 높이 */

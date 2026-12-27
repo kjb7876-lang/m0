@@ -261,7 +261,7 @@ function pin(){const base=G(()=>releaseImageMemory,null);if(pinned||typeof base!
   const out=base.apply(this,a);for(const [p,r] of saved)if(!imageCache.has(p)){imageCache.set(p,r);stats.kept++;}return out;};
  releaseImageMemory=Object.assign(w,base);}
 /* 영웅의 목록 + R1397 이 그 영웅으로 배운 목록 */
-const effectsOf=hero=>[...new Set([...FX.all,...(Object.hasOwn(FX,hero)?FX[hero]:[]),...G(()=>window.__STORYWORLD_DRAW_CACHE_R1397__.warmList(),[])])];
+const effectsOf=hero=>[...new Set([...FX.all,...(Object.hasOwn(FX,hero)?FX[hero]:[]),...G(()=>window.__STORYWORLD_DRAW_CACHE_R1397__.warmList(),[])])].map(p=>G(()=>window.__STORYWORLD_GEMINI_FX_R3272__.path(p),p));/* R3272 새로 그린 시트로 바뀐 것은 새 자리에서 */
 let wasEntering=false;
 function tick(){try{expire();if(!on||!G(()=>started,false))return;pin();
   if(entering()){freeAll();if(!wasEntering&&roomy()){visit++;want(effects);}wasEntering=true;return;}

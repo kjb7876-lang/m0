@@ -68,7 +68,8 @@ function tintCanvas(sheet,F){const key=sheet+'#'+F.a.join()+'|'+F.b.join();let r
 // R2408: 빛기둥(holy)은 새로 그린 '피안화 기둥' 시트로 그린다(칸 배치·자리·때는 그대로). 예전 시트는 금빛 마법진이라 영웅 규칙(R337)·고유색에 어긋났고,
 //  다섯 조각으로 나눠 그려 밝기 제한(R1267)이 몸통만 옅게 해 하늘에 흰 띠가 남았다. 새 시트를 아직 못 받았으면 예전 그림
 const ROSE='assets/r2408/rose-pillar.webp';
-function rose(){try{const r=imageCache.get(ROSE);if(r)return r.ready&&r.image?r.image:null;addImage(ROSE,'R2408 rose pillar');}catch(e){fail(e);}return null;}
+const rosePath=()=>window.__STORYWORLD_GEMINI_FX_R3272__?.path(ROSE)||ROSE;// R3272: 새로 그린 시트는 열여섯 칸 모두 발(.5, .83)이 기준점
+function rose(){try{const p=rosePath(),r=imageCache.get(p);if(r)return r.ready&&r.image?r.image:null;addImage(p,'R2408 rose pillar');}catch(e){fail(e);}return null;}
 
 // ---- painted frames ----------------------------------------------------------------------------------------------
 // Draws cell `fr` of `sheet` with its pivot (share of the cell) at (x,y); `size` = px width of the whole 256 px cell.
@@ -84,7 +85,7 @@ function frame(sheet,fr,x,y,size,o){o=o||{};const alpha=(o.alpha??1)*tLight();si
   ctx.globalCompositeOperation=o.blend||'lighter';const dx=-piv[0]*size,dy=-piv[1]*size;
   // art cut off at the top of its cell (holy pillar): the top 22% is drawn in four bands that fade in, so no hard edge shows
   const cut=o.fade!==false&&bb[1]<=1&&sheet==='holy',bloom=sheet==='holy'?rose():null;
-  if(bloom){ctx.globalCompositeOperation='source-over';ctx.globalAlpha=a;ctx.drawImage(bloom,sx,sy,c,c,dx,dy,size,size);stats.bloom=(stats.bloom||0)+1;}
+  if(bloom){ctx.globalCompositeOperation='source-over';ctx.globalAlpha=a;const b=bloom.naturalWidth/4||c,foot=o.pivot&&rosePath()!==ROSE;ctx.drawImage(bloom,(fr&3)*b,(fr>>2)*b,b,b,foot?-.5*size:dx,foot?-.83*size:dy,size,size);stats.bloom=(stats.bloom||0)+1;}
   else if(cut){const band=c*.055,h4=size*.055;for(let k=0;k<4;k++){ctx.globalAlpha=a*(.12+.26*k+(k>2?.0:0));ctx.drawImage(src,sx,sy+band*k,c,band,dx,dy+h4*k,size,h4);stats.bands++;}
    ctx.globalAlpha=a;ctx.drawImage(src,sx,sy+band*4,c,c-band*4,dx,dy+h4*4,size,size-h4*4);}
   else{ctx.globalAlpha=a;ctx.drawImage(src,sx,sy,c,c,dx,dy,size,size);}
