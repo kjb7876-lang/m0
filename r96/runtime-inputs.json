@@ -19987,7 +19987,17 @@
     "boss-scenes-r2966.js",
     "boss-scenes-r2967.js",
     "boss-scenes-r2968.js",
-    "boss-scenes-r2969.js"
+    "boss-scenes-r2969.js",
+    "sfx-r3290.js",
+    "assets/r3290/sfx/index.json",
+    "assets/r3290/sfx/step-water-1.ogg",
+    "assets/r3290/sfx/step-water-2.ogg",
+    "assets/r3290/sfx/storm-1.ogg",
+    "assets/r3290/sfx/storm-2.ogg",
+    "assets/r3290/sfx/tornado-1.ogg",
+    "assets/r3290/sfx/tornado-2.ogg",
+    "assets/r3290/sfx/volcano-1.ogg",
+    "assets/r3290/sfx/volcano-2.ogg"
   ],
   "mediaPaths": [
     "assets/final42-r88/effects/081/atlas.png",
@@ -21062,5 +21072,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "ba6e0be4dbcd05567056cbe090e9c29f70ef06884e3c21eacd8d1ff3ecb18e46"
+  "runtimeManifestSHA256": "f61832059454a097dabaf1cecf2fa6deac8e423abec2c0d52b637e6cf4baf779"
 }

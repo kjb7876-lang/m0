@@ -135,7 +135,7 @@ const my=++gen,tn=tone(cur.text,cur.sceneEnd),rate=steadyRate(prefs.rate);
    if(rec){if(Q[0])R.preload(Q[0].text);setTimeout(()=>{if(my===gen&&rec){rec.stop();rec=null;done(false);}},(est*2+3)*1000);}}}catch(e){fail(e);rec=null;}}
  if(!rec)synth();}
 let speaking=false;
-function stopAll(){gen++;Q.length=0;reserve.length=0;cur=null;deadline=null;clearTimeout(timer);timer=null;try{speechSynthesis.cancel();}catch(_){}try{window.__STORYWORLD_VOICE_R381__?.stop?.();}catch(_){}show(null);}
+function stopAll(){gen++;Q.length=0;reserve.length=0;cur=null;deadline=null;clearTimeout(timer);timer=null;try{speechSynthesis.cancel();}catch(_){}try{window.__STORYWORLD_VOICE_R381__?.stop?.({now:true});}catch(_){}show(null);}
 // ── 자막 상자 ──
 let boxEl=null;
 function box(){if(boxEl&&boxEl.isConnected)return boxEl;try{if(!document.getElementById('r370Style')){const st=document.createElement('style');st.id='r370Style';

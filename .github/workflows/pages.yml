@@ -2324,6 +2324,8 @@ jobs:
               || { timeout 600 sudo apt-get update -qq || true; timeout 900 sudo apt-get install -y -qq --no-install-recommends ffmpeg; }
           fi
           node r96/qa/r1476/r1476-cpu-check.cjs
+          node r96/qa/r3290/r3290-cpu-check.cjs
+          node r96/qa/r3290/r3291-cpu-check.cjs
       - name: R1229 video motion and effect bugs (enemy story-vfx shape layer removed, R241 meteors as frame sheet, projectile sheets kept across regions, Balrog one size x1.66, summoning pillar fixed, hunter walk stride) CPU check
         run: node r96/qa/r1229/r1229-cpu-check.cjs
       - name: R1287 boss meteor v2 sheet (24 frames, boss signature colour, 2x size, ground warning ring kept, cooldown x2, damage x3) CPU check
