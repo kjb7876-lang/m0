@@ -8,7 +8,7 @@
 (()=>{'use strict';
  if(window.__STORYWORLD_CLONE_SPACE_R3296__)return;
  let on=true;try{on=localStorage.getItem('storyworld.r3296.space')!=='0';}catch(_){}
- const GAP=2.5,START=2.2,TIGHT=2.1,RINGS=[1.2,1.45,1.9,2.3],SPOKES=20,PACE=1.7,KEEP=.6,WAIT=4,REST=1,TURNS=[0,.5,-.5,1,-1,1.6,-1.6],TAU=Math.PI*2,stats={moved:0,held:0,errors:0},held=new WeakMap();let lastError=null;
+ const GAP=2.5,START=2.2,TIGHT=2.1,RINGS=[1.2,1.45,1.9,2.3],SPOKES=20,PACE=1.7,KEEP=.6,WAIT=4,REST=1,STILL=.5,TURNS=[0,.5,-.5,1,-1,1.6,-1.6],TAU=Math.PI*2,stats={moved:0,held:0,errors:0},held=new WeakMap();let lastError=null;
  const alive=e=>!!e&&e.hp>0&&!e.deadRecorded&&e.spawnState==='active',busy=e=>!!e.attack||e.rangedWindup>0||!!e.storyPreparedCast150||e.r61Action&&time<e.r61Action.endAt;
  const fits=(e,x,y)=>!blocked(x,y,.27,room);
  const gapAt=(x,y,others)=>{let m=Infinity;for(const o of others)m=Math.min(m,Math.hypot(x-o.x,y-o.y));return m;};
@@ -24,9 +24,12 @@
   for(const t of TURNS){const x=e.x+Math.cos(a0+t)*step,y=e.y+Math.sin(a0+t)*step;if(!fits(e,x,y))continue;e.moving=true;e.moveDX=x-e.x;e.moveDY=y-e.y;if(e.state==='idle')e.state='move';/* 미끄러지지 않고 걷는 몸짓으로 */e.x=x;e.y=y;stats.moved++;return true;}goals.delete(e);return false;}
  /* 자리를 잡으러 도는 동안은 분신의 새 공격을 잠깐 미룬다(본체는 미루지 않는다. 한 번에 WAIT 초까지만). 붙은 채로 거푸 치면 영영 못 떨어진다 */
  function wait(e,dt){const h=held.get(e)||{used:0,rest:0};if(h.rest>0){h.rest-=dt;held.set(e,h);return;}h.used+=dt;if(h.used>WAIT){h.used=0;h.rest=REST;}else{e.cd=Math.max(+e.cd||0,.12);stats.held++;}held.set(e,h);}
+ /* 본체는 영웅이 멈춰 있을 때만 비켜선다. 영웅이 움직이는 동안에는 엔진이 본체를 다가오게 하는데, 그때 비켜서면 앞뒤로 되돌아서기를 거듭했다(R2440 검사 분당 0번 → 23.8번) */
+ let mark=null,since=0;function heroStill(){if(!mark||Math.hypot(player.x-mark.x,player.y-mark.y)>.12||time<since){mark={x:player.x,y:player.y};since=time;}return time-since>=STILL;}
  function space(dt){const all=room?.enemies;if(!all||!(dt>0)||!player)return 0;let n=0;const clones=all.filter(e=>e?.r61Clone&&alive(e));if(!clones.length)return 0;
+  const still=heroStill();
   for(const id of new Set(clones.map(e=>e.r61Summoned?.owner))){const owner=all.find(o=>o.id===id&&alive(o));if(!owner)continue;const group=[...clones.filter(e=>e.r61Summoned?.owner===id),owner];
-   for(const e of group){if(busy(e))continue;const others=group.filter(o=>o!==e),spots=others.map(o=>goals.get(o)).filter(Boolean);
+   for(const e of group){if(busy(e))continue;if(e===owner&&!still){goals.delete(e);continue;}const others=group.filter(o=>o!==e),spots=others.map(o=>goals.get(o)).filter(Boolean);
     if(!shift(e,others,spots,dt))continue;n++;if(e===owner)continue;const g=goals.get(e);if(g&&Math.hypot(g.x-e.x,g.y-e.y)>.2&&gapAt(e.x,e.y,others)<TIGHT)wait(e,dt);}}return n;}
  /* 한 틱이 모두 끝난 뒤에 옮긴다: 적 걸음 틱 안에서 옮기면 R425 의 자리 지키기(calmStep·standStill)가 그 걸음을 바로 되돌렸다 */
  let last=null;const after=()=>{if(!on)return;try{const t=time,dt=t-last;last=t;if(started&&!modal&&!loading&&dt>0&&dt<.2)space(Math.min(dt,.05));}catch(e){stats.errors++;lastError=String(e?.message||e).slice(0,160);}};
