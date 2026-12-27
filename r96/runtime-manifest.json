@@ -100814,8 +100814,8 @@
     },
     {
       "path": "duel-r1685.js",
-      "bytes": 32635,
-      "sha256": "01877da7f6d231caee4df894c0f1da530e6de2fa9293687c1bc501e74072dbd1"
+      "bytes": 34263,
+      "sha256": "5de17b7a2b3acd2360b0370cddf23276d3a5444cd63bc101e873644ec80429c6"
     },
     {
       "path": "dynamic-vfx-r84.js",
@@ -104239,7 +104239,7 @@
     }
   ],
   "fileCount": 20847,
-  "totalBytes": 2957772662,
+  "totalBytes": 2957774290,
   "webHTMLSha256": "57756ebf8463ed07291044ad5b679d6da946514544da09062259c683b041382a",
   "largest": [
     {

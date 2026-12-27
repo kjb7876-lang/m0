@@ -97,4 +97,14 @@ const WIDE=";{const base=drawEnemy;drawEnemy=function(e){const n=ctx.commands.le
 {const w=open({n:1,each:{x:49.65,y:29.65},before:WIDE}),lum=(half,dx,dy,n=30)=>+(/brightness\(([\d.]+)\)/.exec(w.run(`(()=>{window.__half=${half};const e=room.enemies[0];let f='';for(let i=0;i<${n};i++){time+=1/30;e.x=player.x+${dx};e.y=player.y+${dy};ctx.commands=[];drawEnemy(e);f=ctx.commands[0].style.filter||'';}return f;})()`))?.[1]||1);w.go(.4);
  const back=lum(60,-.4,-.4),far=lum(60,-2.6,.4),front=lum(60,.5,.5),again=lum(60,-.4,-.4);ok('(준비) 혼자라 나선 적이다',w.st()[0]==='lead',w.st());
  ok('영웅 바로 뒤에서 겹치는 나선 적은 조금 어둡다(.78~.9), 기다리는 적보다는 밝다',back>=.78&&back<=.9&&again===back,[back,again]);ok('겹치지 않거나 앞에 선 나선 적은 제 밝기다',far===1&&front===1,[far,front]);}
+/* R3310(사용자 2026-12-27 카드 "고친 뒤 배포"): 걸어오는 시간과 앞 공격이 돌아 드는 1.1초를 다 써 버려, 앞을 가린 자리에서 같은 큰 몸이 거푸 치던 것.
+ * 치기 시작한 순간마다 play-check ⑩ 과 같은 몸 상자로 영웅을 가리는 넓이를 잰다 */
+{const COV=`(e=>{if(e.x+e.y<=player.x+player.y)return 0;const h=Math.min(4,1.9*(+e.combatProfile?.spriteRect?.height||1)*(+e.defScale||1)),B=(o,w,h)=>{const x=o.x-o.y,y=(o.x+o.y)/2;return[x-w*.42,y-h*.92,x+w*.42,y];},a=B(e,h*.8,h),b=B(player,1,1.9),w=Math.min(a[2],b[2])-Math.max(a[0],b[0]),v=Math.min(a[3],b[3])-Math.max(a[1],b[1]);return w>0&&v>0?w*v/(.84*1.9*.92):0;})`;
+ const fight=(ang,dist,o={},sec=9)=>{const w=open({extra:[{id:'big',name:'돌문지기',weapon:'claw',defScale:1.5,x:50+Math.cos(ang)*dist,y:30+Math.sin(ang)*dist,speed:1.5,__seen:true,...(o.each||{})}],...(o.open||{})}),e=w.all()[0],hit=[];let id=null;const d0=[];w.go(sec,1/30,()=>{o.frame?.(w,e);if(e.attack&&e.attack.id!==id){id=e.attack.id;hit.push(+w.run(`${COV}(room.enemies[0])`).toFixed(2));d0.push(+Math.hypot(e.x-w.run('player.x'),e.y-w.run('player.y')).toFixed(2));}});return{hit,d0,e,w};};
+ const C=Math.PI/4;/* 카메라 쪽 한가운데 */
+ for(const [n,a,d,each] of [['코앞에서',C,1],['네 칸 밖에서',C,4],['느린 걸음으로 네 칸 밖에서',C,4,{speed:.9}],['비스듬히',C-.6,3],['비스듬히(반대쪽)',C+.6,3]]){const r=fight(a,d,{each},each?.speed?14:9);ok(`R3310 카메라 쪽 ${n} 온 큰 몸: 세 번 넘게 치고, 어느 공격도 영웅을 앞에서 가리지 않는다`,r.hit.length>=3&&r.hit.every(v=>v<=.15),r.hit);}
+ {const r=fight(-3*C,3);ok('R3310 영웅 뒤에서 온 몸은 돌지 않고 곧장 친다',r.hit.length>=5&&r.hit.every(v=>v===0),r.hit);}
+ {let n=0;const r=fight(C,1,{frame:(w,e)=>{if(!e.attack){e.x=50.7;e.y=30.7;}}});ok('R3310 밀려서 끝내 돌지 못해도 싸움이 멎지 않는다(1.1초 뒤에는 친다)',r.hit.length>=3,r.hit);}
+ {const r=fight(C,1);ok('R3310 돌면서 파고들거나 멀어지지 않는다(닿을 거리 안)',r.d0.length>=3&&r.d0.every(d=>d>.5&&d<=1.6),r.d0);}
+ {const w=open({n:6,each:{defScale:1.5}});w.go(12);const st=w.calls().starts,gap=st.slice(1).reduce((m,s,i)=>Math.max(m,s[0]-st[i][0]),0);ok('R3310 큰 몸 여섯: 싸움이 고치기 전(가장 긴 틈 3.57초)보다 비지 않고 둘까지만 친다',gap<=3.57&&peak(w)===2&&w.D.inspect().stats.errors===0,[gap,peak(w),w.D.inspect().lastError]);}}
 const bad=checks.filter(c=>!c.p).length;console.log(`R1685 CPU ${checks.length-bad}/${checks.length}`);process.exit(bad?1:0);

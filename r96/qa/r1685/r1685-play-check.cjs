@@ -28,10 +28,7 @@ const ZONES=['dist03','dist01','ep1b01','murder04','u204','kair06','cult05','las
  const LC=[];for(const [i,z] of [[0,'dist03'],[0,'dist01'],[1,'cult05']]){if(i%of!==part-1)continue;await enter(z);await step(4);run('window.__lc=[0,0]');const R=[];await step(12,()=>{const r=run(COVER);if(r)R.push(r);});const m=k=>R.reduce((s,r)=>s+r[k],0)/Math.max(1,R.length);console.log('  ',z,'겹침',R.length,'영웅 앞',m(0).toFixed(3),'서로',m(1).toFixed(3));
   ok(`⑨ ${z}: 둘러선 적이 화면에서 영웅을 앞에서 가리지 않고(평균 8% 이하) 서로도 덜 겹친다(평균 10% 이하)`,R.length>20&&m(0)<=.08&&m(1)<=.1,[R.length,m(0),m(1)]);
   LC.push([z,...run('__lc')]);}
- if(part===1){/* 싸움은 조금만 달라져도 갈래가 바뀐다 → 큰 몸이 많은 두 지역을 합쳐 잰다.
-  한 판만 재면 .02 에서 .36 까지 흔들려(R3300 에서 같은 빌드로 스무 판씩 잼) 우연히 넘나든다 → 두 지역을 네 판씩 재어 고른다. 기준 20% 는 그대로 */
-  for(let k=1;k<4;k++)for(const z of ['dist03','dist01']){await enter(z);await step(3+k*.37);run('window.__lc=[0,0]');await step(10,()=>{run(COVER);});LC.push([z,...run('__lc')]);}
-  const L=LC.filter(l=>l[0]!=='cult05'),lc=L.reduce((s,l)=>s+l[1],0)/L.reduce((s,l)=>s+l[2],0);console.log('   치는 적이 영웅을 가림',L.map(l=>l[0]+' '+(l[1]/l[2]).toFixed(3)).join(' '),'합',lc.toFixed(3));
+ if(part===1){/* 싸움은 조금만 달라져도 갈래가 바뀐다 → 큰 몸이 많은 두 지역을 합쳐 잰다 */const L=LC.filter(l=>l[0]!=='cult05'),lc=L.reduce((s,l)=>s+l[1],0)/L.reduce((s,l)=>s+l[2],0);console.log('   치는 적이 영웅을 가림',L.map(l=>l[0]+' '+(l[1]/l[2]).toFixed(3)).join(' '),'합',lc.toFixed(3));
   ok('⑩ 큰 몸이 카메라 쪽에서 덮치지 않고 옆·뒤로 돌아 든다(dist03·dist01 에서 치는 적이 영웅을 가리는 넓이 평균 20% 이하, 돌아 들지 않으면 26%)',lc<=.2,lc);}
  if(part===1){await enter('dist03');await step(3);
   /* 영웅이 고른 상대 */
