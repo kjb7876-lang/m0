@@ -1,0 +1,10 @@
+g20 gate20 r2816-kair07-time-gatekeeper-20
+g21 gate21 r2816-kair07-time-gatekeeper-21
+g24 gate24 r2816-kair07-time-gatekeeper-24
+g28 gate28 r2816-kair08-time-gatekeeper-28
+g29 gate29 r2816-kair08-time-gatekeeper-29
+g33 gate33 r2816-kair09-time-gatekeeper-33
+g40 gate40 r2816-kair10-time-gatekeeper-40
+g47 gate47 r2816-kair02-time-gatekeeper-47
+g19 gate19 r2816-kair07-time-gatekeeper-19
+g23 gate23 r2816-kair07-time-gatekeeper-23

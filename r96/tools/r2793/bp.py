@@ -32,14 +32,14 @@ def cuts(h,ab,hand,sh,ov=.012,cut=0,hy=.47,leg=0):
     return o
 def rig(h,P,hy,leg,ab,hand,robe,sh):
     legs_=h.otag is not None and 'lL' in set(h.otag)
-    lo,hi=P[:,1].min(),P[:,1].max();H=hi-lo;Y=lambda f:lo+f*H;y=(P[:,1]-lo)/H
+    lo,hi=0. if NOF else P[:,1].min(),P[:,1].max();H=hi-lo;Y=lambda f:lo+f*H;y=(P[:,1]-lo)/H
     band=lambda a,b:P[(y>a)&(y<b)]
     foot=band(0,.10);lx={}
     for s in (1,-1):
         q=foot[foot[:,0]*s>.01];lx[s]=(np.median(q[:,0]) if len(q)>20 else s*.12) if not leg else s*leg
     zc=lambda a,b,c=lambda p:np.ones(len(p),bool):(lambda q:(q[:,2].min()+q[:,2].max())/2 if len(q) else 0.)(band(a,b)[c(band(a,b))])
     core=lambda p:np.abs(p[:,0])<.10
-    zh,zs,zt=zc(hy-.05,hy+.05,core),zc(.62,.72,core),zc(.88,1.,core);zf=float(np.median(foot[:,2]));zk=(zh+zf)/2
+    zh,zs,zt=zc(hy-.05,hy+.05,core),zc(.62,.72,core),zc(.88,1.,core);zf=float(np.median(foot[:,2])) if len(foot) else zh+.02;zk=(zh+zf)/2
     R=Rig();R.add('root',V(0,0,0),V(0,.1,0));R.add('hips',V(0,Y(hy),zh),V(0,Y(hy+.10),zh),'root');R.add('body',V(0,Y(hy+.08),zh*.7+zs*.3),V(0,Y(.66),zs),'hips');R.add('chest',V(0,Y(.66),zs),V(0,Y(sh+.03),zs),'body');R.add('neck',V(0,Y(sh+.03),zs*.5+zt*.5),V(0,Y(sh+.07),zt),'chest');R.add('head',V(0,Y(sh+.07),zt),V(0,Y(1),zt),'neck')
     W={n:np.zeros(len(P)) for n in ('hips','body','chest','neck','head')}
     # 등뼈
@@ -75,16 +75,22 @@ def rig(h,P,hy,leg,ab,hand,robe,sh):
 def fin(rows):
     """마지막 칸에서 움직인 뼈를 모두 제자리로(안 적은 뼈는 마지막 값에 머문다)"""
     t,d=rows[-1];return rows[:-1]+[(t,{**{k:(0,)*len(v) for _,q in rows[:-1] for k,v in q.items()},**d})]
+NOF=0   # 깎은 몸에 발이 없는 몹(다리를 모두 따로 지음): 아랫단을 바닥까지 늘이지 않고 키는 바닥부터 잰다
 LW=1.   # 몸통 아랫단이 넓적다리를 따라가는 정도(다리를 따로 단 몹은 줄인다)
 LA=1.   # 쓰러질 때 왼팔(물건을 안은 팔)이 벌어지는 정도
+HANG=0.
+RP={}
 def clips(R,parts,H,style,arm,stoop,st,wt,armw,heavy,fall='fwd',sag=.4,fp=1.,floor=0.,fy=0.,lk=1.,hs=.93,pit=1.,tw_=1.,pb=1.,rc=54.,ln=1.,stp=1.,fb=1.,wb=0.):
-    e=Engine(R,parts,ik={n:dict(b=('th'+n[1],'si'+n[1],'ft'+n[1]),sp='world',body=.45) for n in ('lR','lL')},lift='hips',clamp=('Idle','Walk','Attack','Hit','Death'),floor=floor,base={'hips.t':(0,-.012,0)});IT=2.8;a=armw;g=stoop
+    e=Engine(R,parts,ik={n:dict(b=('th'+n[1],'si'+n[1],'ft'+n[1]),sp='world',body=.45) for n in ('lR','lL')},lift='hips',clamp=('Idle','Walk','Attack','Hit','Death'),floor=floor,base={'hips.t':(0,-.012,0)})
+    if RP:   # 서 있는 자세 자체를 바꾼다(굽은 등·꺾인 무릎·벌린 팔): 모든 동작에 더해진다
+        rp={};[rp.__setitem__(n,q) for k,v in RP.items() for n,q in e.exp(k,v)];x0=e.exp;e.base={n:v+rp.get(n,0.) for n,v in e.base.items()};e.exp=lambda k,v:[(n,q+rp.get(n,0.)) for n,q in x0(k,v)]
+    IT=2.8;a=armw;g=stoop
     # 몸이 바닥에 눕는 동작은 발을 풀어 준다
     def idle(t):
-        p=t/IT;return e.mkd({'hips.t':(.010*S_(p,.1),-.016+.008*S_(p),0),'hips':(0,2*S_(p,.1),1.*S_(p,.1)),'body':(1.6*S_(p,.1),2.2*S_(p,.05),1.*S_(p,.3)),'chest':(2.4*S_(p,.18),1.5*S_(p,.12),0),'neck':(-1.5*S_(p,.25),3*S_(p,.2),0),'head':(-1.5*S_(p,.3),5*S_(p,.26),2*S_(p,.4)),'arm*':(2.5*S_(p,.3),0,2.5*S_(p,.2)*a),'fore*':(-3-2.5*S_(p,.36),0,0)})
+        p=t/IT;return e.mkd({'hips.t':(.010*S_(p,.1),-.016+.008*S_(p),0),'hips':(0,2*S_(p,.1),1.*S_(p,.1)),'body':(1.6*S_(p,.1),2.2*S_(p,.05),1.*S_(p,.3)),'chest':(2.4*S_(p,.18),1.5*S_(p,.12),0),'neck':(-1.5*S_(p,.25),3*S_(p,.2),0),'head':(-1.5*S_(p,.3),5*S_(p,.26),2*S_(p,.4)),'arm*':(2.5*S_(p,.3),0,2.5*S_(p,.2)*a),'fore*':(-3-2.5*S_(p,.36),0,0),**({'arm'+arm:(HANG+2*S_(p,.3),0,0)} if HANG else {})})
     def walk(t):
         p=t/WT;q=heavy;return e.mkd({'lR':step(p,st,.10*q,.60,28*pit,14*pit,0,4),'lL':step(p+.5,st,.10*q,.60,28*pit,14*pit,0,4),'hips.t':(.030*S_(p,.05)*q,-.045*q+.022*q*C_(2*p,.14),0),'hips':(3,8*S_(p,.02),4*S_(p,.05)*q),'body':(5+2*S_(2*p,.1),-8*S_(p,.04),-3.5*S_(p,.02)*q),'chest':(2,-6*S_(p,.06),0),'neck':(-3,4*S_(p,.05),0),'head':(-3+2.5*S_(2*p,.3),3*S_(p,.1),0),
-            'armL':(24*S_(p,.0)*a,0,3),'armR':(-24*S_(p,.0)*a,0,-3),'foreL':(-14+9*S_(p,.08)*a,0,0),'foreR':(-14-9*S_(p,.08)*a,0,0)})
+            'armL':(24*S_(p,.0)*a,0,3),'armR':(-24*S_(p,.0)*a,0,-3),'foreL':(-14+9*S_(p,.08)*a,0,0),'foreR':(-14-9*S_(p,.08)*a,0,0),**({'arm'+arm:(HANG+8*S_(p,.5),0,0)} if HANG else {})})
     WT=wt;s=1 if arm=='R' else -1;o='L' if arm=='R' else 'R';A_,F_='arm'+arm,'fore'+arm;B_,G_='arm'+o,'fore'+o;fw,bk=('lL','lR') if arm=='R' else ('lR','lL')   # 치는 팔 반대쪽 발이 나간다
     Z=lambda y,r:(y*s,r*s)
     if style=='slam':
@@ -112,7 +118,7 @@ def clips(R,parts,H,style,arm,stoop,st,wt,armw,heavy,fall='fwd',sag=.4,fp=1.,flo
     if fy:   # 발바닥이 두꺼운 몹: 뒤꿈치를 들 때 앞코가 바닥에 묻히지 않게 뒷발을 올린다
         for _,k in K:
             if bk in k:v=k[bk];k[bk]=(v[0],v[1]+fy,*v[2:])
-    atk=e.keyed(fin([(0,{})]+K+[(1.,{})]))
+    H0={A_:(HANG,0,0)} if HANG else {};atk=e.keyed(fin([(0,H0)]+K+[(1.,H0)]))   # HANG = 서 있을 때 무기 든 팔을 뒤로 당겨 두는 각
     hit=e.keyed([(0,{}),(.06,{'hips.t':(.02,-.02,-.07),'hips':(-5,6,3),'body':(-13,8,4),'chest':(-10,5,3),'neck':(8,-4,0),'head':(-14,-8,5),'arm*':(-14*a,0,12*a),'fore*':(-24*a,0,0),'lR':(0,0,-.05,0,0)}),(.17,{'hips.t':(.01,-.025,-.05),'body':(-6,4,2),'chest':(-4,2,1),'head':(-5,-3,2),'arm*':(-6*a,0,6*a),'fore*':(-14*a,0,0)}),(.30,{'body':(3,0,0),'head':(3,0,0)}),(.44,{})])
     hp=R.J['hips'][1];kn=hp-R.J['siL'][1]
     death=e.keyed([(0,{}),(.12,{'hips.t':(.01,-.02,-.05),'hips':(-4,5,3),'body':(-12,6,3),'chest':(-9,4,2),'head':(-16,-6,4),'arm*':(-12*a,0,14*a),'fore*':(-22*a,0,0)}),
@@ -133,12 +139,16 @@ def hammer(a,raw,h):
 def asm_pt(q):return V(q[0],(488-q[1])/KG,q[2])
 TA=224   # 따로 지은 팔 결의 높이(화소)
 HAM={'17-mechanized-stage8-mercy-corrector':dict(flip=1,leg=(296,322,46,338),erase={'walk_down4':[(0,342,197,512)],'idle_side4':[(0,352,200,512),(0,340,190,512)],'walk_side6':[(0,346,212,512),(0,400,222,460)],'walk_up4':[(313,372,512,448)]},build=hammer)}
-def make(folder,out,jo=.01,cells=(1,1,1),hy=.47,leg=0,ab=(.66,.60),hand=.42,sh=.80,robe=0.,style='swipe',arm='R',stoop=0,step_=.24,WT=1.,armw=1.,heavy=1.,SAT=1.3,CON=1.35,GAIN=1.1,CR=1.,tri=13000,split=1,cut=0,legs=1,fall='fwd',sag=.4,fp=1.,floor=0.,fy=0.,lk=1.,hs=.93,pit=1.,tw=1.,pb=1.,rc=54.,ln=1.,stp=1.,fb=1.,wb=0.,ta=0,tint=None,ham=0,er=2.2,one_=0,la=1.,hug='',lw=1.,cln=0,dk=0.,edge=.95,**hk):
+def make(folder,out,jo=.01,cells=(1,1,1),hy=.47,leg=0,ab=(.66,.60),hand=.42,sh=.80,robe=0.,style='swipe',arm='R',stoop=0,step_=.24,WT=1.,armw=1.,heavy=1.,SAT=1.3,CON=1.35,GAIN=1.1,CR=1.,tri=13000,split=1,cut=0,legs=1,fall='fwd',sag=.4,fp=1.,floor=0.,fy=0.,lk=1.,hs=.93,pit=1.,tw=1.,pb=1.,rc=54.,ln=1.,stp=1.,fb=1.,wb=0.,ta=0,hang=0.,tint=None,ham=0,er=2.2,one_=0,la=1.,hug='',lw=1.,cln=0,nof=0,dk=0.,edge=.95,rp='',**hk):
     global ONE,NOARM
-    global LA,LW;LA=la;LW=lw;ONE=one_;NOARM=()
+    global LA,LW,NOF,HANG;HANG=hang;NOF=nof;LA=la;LW=lw;ONE=one_;NOARM=()
     if ta:import arms;NOARM=tuple('a'+q.get('s','R') for q in arms.ARMS[folder.split('/')[-1]] if 'at' in q)
     if hug:NOARM=tuple(NOARM)+('a'+hug,)   # 물건을 끌어안은 팔: 몸통에 붙여 둔다
+    global RP;RP={k:tuple(map(float,v.split('/'))) for k,v in (z.split(':') for z in rp.split(';') if z)}
     T0=time.time();hull.ER=er;hull.DK=dk;hull.JO=jo;hk.setdefault('bm',1 if hk.get('dz') else 0);hk.setdefault('one',.30);hk.setdefault('bridge',1);X=HAM.get(folder.split('/')[-1]) if ham else None;old=hull.art
+    if ta:
+        import arms
+        if folder.split('/')[-1] in arms.FLIP:raw_=hull.art;old=hull.art=lambda fo,sh,i=0:(lambda q:(q[0][:,::-1],q[1][:,::-1]) if 'side' in sh else q)(raw_(fo,sh,i))
     if X:   # 옆그림이 왼쪽을 보는 몹은 뒤집고, 큰 무기는 그림에서 지운 뒤 따로 지어 손에 쥐인다
         def pick(fo,sh,i=0):
             m,c=old(fo,sh,i);m=m.copy()
@@ -175,7 +185,7 @@ def make(folder,out,jo=.01,cells=(1,1,1),hy=.47,leg=0,ab=(.66,.60),hand=.42,sh=.
         g_=cv2.cvtColor(im.astype(np.uint8),cv2.COLOR_RGB2GRAY);k_=lambda n:cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(n,n));w=cv2.dilate(cv2.morphologyEx((g_<cln).astype(np.uint8),cv2.MORPH_OPEN,k_(7)),k_(15));im=cv2.inpaint(im.astype(np.uint8),w,5,cv2.INPAINT_TELEA)
     # 그림마다 두 발의 높이가 조금 다르다 → 둘 다 바닥에 닿게 다리를 내린다
     HH=P[:,1].max();t=P[:,1]<hy*HH;md=getattr(h,'mid',0.);g=h.otag if h.otag is not None else np.full(len(P),'tr')
-    for s in (1,-1):
+    for s in () if nof else (1,-1):
         m=(g==('lL' if s>0 else 'lR')) if 'lL' in set(g) else t&((P[:,0]-md)*s>0)
         if m.any():lo=P[m,1].min();P[m,1]-=lo*np.clip(1-P[m,1]/(hy*HH),0,1)/(1-lo/(hy*HH))
     if h.otag is not None:m=h.otag!='tr';P[m]+=N[m]*.0016   # 겹친 면이 서로 비치지 않게 팔다리를 아주 조금 바깥으로
