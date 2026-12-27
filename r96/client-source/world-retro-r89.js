@@ -59,7 +59,7 @@ float r89Bayer(vec2 p){vec2 q=mod(p,4.);int i=int(q.x)+int(q.y)*4;float m[16]=fl
  const DITHER=`if(r89Dither>.5&&r89WorldPos.y>.06){vec2 r89fc=gl_FragCoord.xy;vec2 r89g=r89WorldPos.xz-vec2(r89WorldPos.y*1.2247);float r89d=(r89WorldPos.x+r89WorldPos.z)*.5;
  for(int i=0;i<${MAX_FOCUS};i++){if(i>=r89FocusCount)break;vec4 f=r89Focus[i];if(r89d>f.z+.04&&r89WorldPos.x>r89Back[i].x&&r89WorldPos.z>r89Back[i].y){if(r89Behind(r89WorldNormal,r89WorldPos,vec4(f.xyz,r89Side[i]))&&(i>0||r89WorldNormal.y<.5||!r89OnFloor(r89g)))continue;vec2 q=(r89fc-f.xy)/r89FocusR[i];float rr=dot(q,q);
  if(!r89OnFloor(r89g)){vec2 qb=q*vec2(3.2,1.55);rr=dot(qb,qb);}
- if(rr<1.){float keep=i==0?smoothstep(.84,1.,rr):smoothstep(.6,1.,rr);if(fract(52.9829189*fract(dot(floor(r89fc),vec2(0.06711056,0.00583715))))>=keep)discard;}}}}
+ if(rr<1.){float keep=i==0?smoothstep(.84,1.,rr):smoothstep(.8,1.,rr);if(fract(52.9829189*fract(dot(floor(r89fc),vec2(0.06711056,0.00583715))))>=keep)discard;}}}}
 `;
  // R1539: outdoor hedge lids (R100, R1332) only take the see-through window; their colour stays as authored.
  function gradeCode(role){if(role==='cap')return'';return `{vec3 c=gl_FragColor.rgb;float l=dot(c,vec3(.2126,.7152,.0722));
@@ -235,13 +235,23 @@ float r89Bayer(vec2 p){vec2 q=mod(p,4.);int i=int(q.x)+int(q.y)*4;float m[16]=fl
 
  // R3291: 벽 지붕(높이 2.85 = 바닥 3.5칸)이 이 자리의 발을 덮는가. 몹 그림은 지형 위에 그려지므로, 덮인 채 두면 검은 지붕 위에 올라선 것처럼 보인다.
  function footHidden(L,x,y){if(!L)return true;const {cells}=backIndex(L);for(let s=.5;s<=3.5;s+=.5)if(!cells.has(Math.floor(x+s)+','+Math.floor(y+s)))return true;return false;}
+ // R3292: 몹 창은 OPEN 초에 걸쳐 커지고 줄어든다. 전에는 몹이 벽 그늘의 경계를 넘거나 가까운 넷의 순서가 바뀔 때 창이 한 번에 켜지고 꺼졌다.
+ //  이미 연 몹은 한 칸 더 가까운 것으로 쳐서 엎치락뒤치락하지 않게 하고, 사라진 몹의 창은 있던 자리에서 닫는다. 지역에 막 들어섰으면 바로 다 연다.
+ const OPEN=.16,fades=new Map();let fadeL=null,fadeAt=0;
+ function fadeStart(frame){const t=frame.time,L=frame.exploration,dt=t-fadeAt,live=fadeL===L&&dt>=0&&dt<1;fadeL=L;fadeAt=t;if(!live)fades.clear();return live?dt/OPEN:-1;}
+ function fadeStep(hidden,step){const want=new Set(hidden.map(e=>e.id??e));
+  for(const [k,f] of fades)if(!want.has(k)&&(f.o-=step)<=0)fades.delete(k);
+  for(const e of hidden){const k=e.id??e,f=fades.get(k);if(f){f.o=Math.min(1,f.o+step);f.x=e.x;f.y=e.y;f.height=e.height;}else if(fades.size<MAX_FOCUS-1)fades.set(k,{x:e.x,y:e.y,height:e.height,o:step<0?1:Math.min(1,step)});}
+  return [...fades.values()].filter(f=>f.o>0).map(f=>({...f,open:f.o*f.o*(3-2*f.o)}));}
  function focusList(r,frame){const list=[];if(!prefs.dither||!seesThrough(frame))return list;
   const p=r.projection,zoom=p.zoom||1,hero=frame.entities?.find(e=>e.hero&&Number.isFinite(e.x+e.y));if(!hero)return list;
-  const sight=window.__STORYWORLD_SIGHT24__,actors=[hero,...(frame.entities||[]).filter(e=>e!==hero&&e.alive!==false&&e.enemy&&Number.isFinite(e.x+e.y)&&Math.hypot(e.x-hero.x,e.y-hero.y)<11&&footHidden(frame.exploration,e.x,e.y)&&(!sight?.enabled||sight.pointVisible(e.x,e.y))).sort((a,b)=>Math.hypot(a.x-hero.x,a.y-hero.y)-Math.hypot(b.x-hero.x,b.y-hero.y))].slice(0,FOCUS_R172);
+  const sight=window.__STORYWORLD_SIGHT24__,far=e=>Math.hypot(e.x-hero.x,e.y-hero.y),live=fadeStart(frame),held=e=>fades.has(e.id??e)?far(e)-1:far(e);
+  const hidden=(frame.entities||[]).filter(e=>e!==hero&&e.alive!==false&&e.enemy&&Number.isFinite(e.x+e.y)&&far(e)<11&&footHidden(frame.exploration,e.x,e.y)&&(!sight?.enabled||sight.pointVisible(e.x,e.y))).sort((a,b)=>held(a)-held(b)).slice(0,FOCUS_R172-1);
+  const actors=[hero,...fadeStep(hidden,live)];
   // The hero window also opens the floor around the feet: camera-side boundary
   // walls and the exterior roof otherwise hide ~4 units of walkable floor, which
   // reads as walking on a roof (R93).
-  for(const e of actors){const s=p.worldToScreen(e.x,e.y),h=Math.max(30,(e.height||66)*zoom);const back=backOf(frame.exploration,e.x,e.y);list.push(e.hero?{back,rows:floorRows(frame.exploration,e.x,e.y),x:s.x,y:s.y-h*.25,depth:(e.x+e.y)/2,side:e.x-e.y,rx:h*1.8,ry:h*1.4}:{back,x:s.x,y:s.y-h*.25,depth:(e.x+e.y)/2,side:e.x-e.y,rx:h,ry:h*.8});}
+  for(const e of actors){const s=p.worldToScreen(e.x,e.y),h=Math.max(30,(e.height||66)*zoom);const back=backOf(frame.exploration,e.x,e.y);list.push(e.hero?{back,rows:floorRows(frame.exploration,e.x,e.y),x:s.x,y:s.y-h*.25,depth:(e.x+e.y)/2,side:e.x-e.y,rx:h*1.8,ry:h*1.4}:{back,x:s.x,y:s.y-h*.25,depth:(e.x+e.y)/2,side:e.x-e.y,rx:h*e.open,ry:h*.8*e.open});}
   stats.focusMax=Math.max(stats.focusMax,list.length);return list;
  }
 
