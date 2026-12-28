@@ -42,6 +42,7 @@ jobs:
       - name: Check the window and take the pictures
         env:
           SW_URL: http://127.0.0.1:4398/m0/
+          LOG_SHOTS: '1'
         run: |
           set -o pipefail
           mkdir -p out "$RUNNER_TEMP/shots"

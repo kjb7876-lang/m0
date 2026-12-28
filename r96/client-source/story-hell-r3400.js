@@ -13,7 +13,7 @@
 // Canonical source; copied to runtime-text by scripts/sync-r99.py.
 (()=>{'use strict';
 if(typeof window==='undefined'||window.__STORYWORLD_STORY_HELL_R3400__)return;
-const REV='R3400-story-hell-1',NEED=90,POWER=3,HARM=4,CAP=.011,STEEP=9,BITE=12,RANK=Object.freeze(['easy','normal','hard','hell']);
+const REV='R3400-story-hell-1',NEED=90,POWER=3,HARM=12,CAP=.011,STEEP=20,BITE=12,RANK=Object.freeze(['easy','normal','hard','hell']);
 const LOST=new Set(['last301','hando01']);
 const G=(f,d)=>{try{const v=f();return v===undefined?d:v;}catch(_){return d;}};
 const stats={hits:0,capped:0,hurts:0,clears:0,lowered:0,errors:0};let lastError=null;const fail=e=>{stats.errors++;lastError=String(e?.stack||e).slice(0,300);};
@@ -22,7 +22,7 @@ const SR=()=>window.__STORYWORLD_SELF_RECOVERY_R2100__;
 // ── 규칙(순수 함수) ── p = 자아 회복도(0~100)
 const pct=p=>typeof p==='number'&&p>0?Math.min(100,p):0,ratio=p=>(1+pct(p)/100)/(1+NEED/100);
 const short=p=>Math.pow(Math.min(1,ratio(p)),POWER);          /* 주는 피해에 곱한다: 90% 부터 1 */
-const harm=p=>1/Math.pow(ratio(p),HARM);                      /* 받는 피해에 곱한다: 90% 에서 1, 100% 면 0.81 */
+const harm=p=>1/Math.pow(ratio(p),ratio(p)>=1?4:HARM);         /* 받는 피해에 곱한다: 90% 에서 1, 85% 1.4, 75% 2.7, 100% 면 0.81 */
 const bite=(p,big)=>harm(p)*(big?BITE:1);                       /* 보스·중간보스가 치는 것은 거기에 BITE 를 더 곱한다. 일반 몹은 무리라서 3배 그대로 */
 const capOf=(p,n=1)=>CAP*Math.pow(ratio(p),ratio(p)>=1?3:STEEP)*Math.max(1,n);/* 보스 하나가 1초에 잃을 수 있는 최대 체력의 몫. n = 함께 나와 있는 보스 수 */
 const rankOf=t=>RANK.indexOf(t),lower=(a,b)=>rankOf(b)<0?a:rankOf(a)<0||rankOf(b)<rankOf(a)?b:a;
