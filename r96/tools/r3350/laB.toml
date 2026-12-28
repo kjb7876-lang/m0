@@ -1,0 +1,28 @@
+name = "laB"
+[traits]
+solidity = 0.00
+fluidity = 0.80
+energy = 0.35
+weight = 0.00
+sharpness = 0.85
+glow = 0.50
+turbulence = 0.55
+[colours]
+body = ["#1a0a30", "#5a20b0", "#a060f0"]
+dark = "#08020f"
+edge = "#8a4cf0"
+core = "#c79aff"
+floor = "#3c1470"
+[layers]
+star = 0.0
+flash = 0.0
+ring = 0.0
+crest = 0.0
+splash = 0.0
+droplets = 0.0
+swirl = 0.0
+pool = 0.0
+dim = 0.0
+aura = 0.0
+haze = 0.0
+sparks = 0.25
