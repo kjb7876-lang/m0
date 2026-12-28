@@ -98,7 +98,7 @@ def logo():
 # 화면에 쓰는 글자만 추린다. 지역 이름은 r96/qa/r2066/region-names.json(게임에서 뽑은 64곳)에서 읽는다.
 FACE = '''처음부터 시작이어하기게임으로 돌아가기무한 생존으로 시작영화 모드로 시작저장 파일 불러오기조작 안내설정게임 저장 슬롯 현재
 이전 진행 불러오기정화 코어를 지키며 버티기자동 플레이 서사 자막과 음성함께 하기 안내혼자 하기온라인 방 만들기방 코드로 참가
-기억을 지나, 각자의 세계를 남기다.레벨 난이도로 입장 적용 첫 클리어 취소 이지 노말 하드 점 배 기본
+기억을 지나, 각자의 세계를 남기다.레벨 난이도로 입장 적용 첫 클리어 취소 이지 노말 하드 헬 점 배 기본
 처음부터 시작하면 환도로 첫 기억 앞에서 시작합니다. 기존 진행은 한 번 백업합니다. 사몽은 스토리의 마지막 기억을 완료하면 열립니다. 저장 슬롯 다른 슬롯은 저장 슬롯 메뉴에서 선택 혼자 하기 온라인 방 만들기 방 코드로 참가 함께 하기 안내'''
 
 FALL = '꿈속에서의 죽음은 곧 장면의 전환'  # 쓰러졌을 때의 정본 문장(R2076)
@@ -115,7 +115,7 @@ def fonts():
     canon = (ROOT / 'r96/client-source/story-canon-r106-data.js').read_text(); tale = json.loads(re.search(r'"prologue":(\{.*?\})', canon, re.S).group(1))
     src += tale['pre'] + tale['post']
     ascii_ = ''.join(map(chr, range(32, 127))) + '·—–…×+←→↑↓“”‘’'
-    for out, font, text in (('ink', 'EastSeaDokdo-Regular', names + more + boss + '이지노말하드기억을 잇는 중' + LEARN + ascii_), ('face', 'NanumMyeongjo-Bold', names + FACE + src + ascii_)):
+    for out, font, text in (('ink', 'EastSeaDokdo-Regular', names + more + boss + '이지노말하드헬기억을 잇는 중' + LEARN + ascii_), ('face', 'NanumMyeongjo-Bold', names + FACE + src + ascii_)):
         chars = ''.join(sorted(set(text) - {'\n'})); f = OUT / f'{out}.woff2'
         subprocess.run([sys.executable, '-m', 'fontTools.subset', str(FD / f'{font}.ttf'), '--text=' + chars, '--flavor=woff2', '--layout-features=*', '--obfuscate-names', f'--output-file={f}'], check=True)
         print(out, len(chars), f.stat().st_size)

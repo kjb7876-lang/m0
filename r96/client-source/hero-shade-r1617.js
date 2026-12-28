@@ -18,7 +18,7 @@ const KIN=Object.freeze({
  hunter:{grin:1,tint:[.95,.18,.16],hot:[1.,.80,.55],ink:[.030,.008,.012],eyes:1,slant:.60,hair:.32,curl:.2,k:2.9,box:3.7,arm:1.25},
  gunner:{tint:[.30,.52,1.],hot:[.72,.88,1.],ink:[.010,.016,.044],eyes:1,slant:.25,hair:.27,curl:.3,k:2.8,box:3.7,arm:1.18}});
 const LAG=[.05,.12,.19],SIZE=512,WEAK=256,BACK=.02,ORDER=-10.5,RISE=.20,FALL=.42,PEAK=.666,TOP=.777,REST=.8;
-let on=G(()=>localStorage.getItem(KEY),null)!=='off',T=null,L=null,hooked=null,seen=null;const stats={shown:0,warmed:0,frames:0,draws:0,floors:0,errors:0,ms:0,hooks:0};let lastError=null;const fail=e=>{stats.errors++;lastError=String(e&&e.stack||e).slice(0,300);};
+let on=G(()=>localStorage.getItem(KEY),null)==='on'/* R3103: 사용자 지시(2026-12-28)로 기본은 끔. 다시 켜려면 set(true) */,T=null,L=null,hooked=null,seen=null;const stats={shown:0,warmed:0,frames:0,draws:0,floors:0,errors:0,ms:0,hooks:0};let lastError=null;const fail=e=>{stats.errors++;lastError=String(e&&e.stack||e).slice(0,300);};
 const host=()=>{const r=window.__STORYWORLD_PHASE1__?.controller?.state?.three;return r&&r.scene&&r.camera&&r.renderer&&r.T?(T=r.T,r):null;},clock=()=>G(()=>time,NaN);
 // 약한 기기(모바일 낮은 단계)와 '가벼운 화면' 설정에서는 한 벌만, 작은 그림판에, 가닥 없이
 const weak=()=>G(()=>!!(typeof settings!=='undefined'&&settings?.lowFx),false)||G(()=>{const M=window.__STORYWORLD_MOBILE_TIER_R1023__;return!!M&&M.active()&&M.tier()<=1;},false);

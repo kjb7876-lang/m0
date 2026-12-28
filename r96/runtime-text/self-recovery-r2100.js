@@ -4,7 +4,7 @@
 //  ① 회복도 0~100%, 1% 마다 영웅 쪽이 주는 최종 피해 +1%(100% = 2배). 이야기·사몽·무한생존·무한의 탑, 모든 영웅·배치 영웅이 같이 쓴다. 저장 자리와 상관없이 이 기기의 계정 하나.
 //  ② 보스를 이기면 '자아의 조각'. 처음 이긴 보스는 꼭, 다시 이기면 30%(세 번 연속 안 나오면 네 번째는 꼭). 모드마다 50% 까지는 그대로, 그 뒤는 SLOW 배로 오른다.
 //  ③ 난이도: 적 체력 숫자는 건드리지 않는다(R61/R63/R71 정규화와 저장이 다시 계산하고, 무한생존 체력은 영웅 공격력에서 나온다). R1225·R1520 처럼 적이 받는 피해를 나눈다 = 체력을 곱한 것과 같다.
-//     권장 회복도: 이지 0 · 노멀 0→10(첫 처치만으로 따라감) · 하드 40 · 악몽 70 · 탑은 층마다 올라 50층 90. 들어가는 것은 막지 않고 숫자만 보여 준다.
+//     권장 회복도: 이지 0 · 노멀 0→10(첫 처치만으로 따라감) · 하드 40 · 악몽 70 · 이야기 헬 90(R3400) · 탑은 층마다 올라 50층 90. 들어가는 것은 막지 않고 숫자만 보여 준다.
 //  ④ 저장: localStorage storyworld.r2100.self + 저장 파일의 selfRecoveryR2100. 불러올 때 큰 쪽을 남긴다. 이미 깬 지역의 보스는 이긴 것으로 쳐 준다.
 //  ⑤ 777: 진짜 회복도는 안 오르고, 코드 창의 '자아 회복도' 칸으로 이 판만 바꿔 본다. 영화 모드: 효과·조각 없음(R384 서사 맞춤 피해가 따로 있음).
 //  ⑥ 멀티: 피해는 방장이 계산하므로 손님이 자기 회복도를 패시브 명령 자리(sv2100-숫자, R1149 와 같은 길)로 알린다. 안 알리면 0%. 조각은 저마다 자기 것을 얻는다.
@@ -17,11 +17,11 @@ const MAX=100,FAST=50,SLOW=.6,CHANCE=.3,PITY=3,TOP=50;
 const fz=Object.freeze;
 const GAIN=fz({story:fz({B:1,m:.5}),survival:fz({B:1,m:.5})});// 조각 하나: 보스 1%, 중간보스 0.5%. 어림 시간(하나만 100%까지) 이야기 약 28시간, 무한생존 약 16시간, 둘 다 약 13시간
 // 권장 회복도(%). 노멀은 앞부분 보스를 처음 이기며 차는 만큼만 따라 올라간다(이야기 16번째 지역·무한생존 8번째 장에서 10%).
-const REC=fz({easy:0,normal:10,hard:40,nightmare:70}),RAMP=fz({story:16,survival:8}),TOWER_REC=90;
+const REC=fz({easy:0,normal:10,hard:40,nightmare:70,hell:90/* R3400 이야기 헬 */}),RAMP=fz({story:16,survival:8}),TOWER_REC=90;
 // 권장치를 채워도 남는 단단함(적 체력을 곱한 것과 같다). 숫자는 이야기로 자란 영웅의 자동 전투를 헤드리스로 재서 정했다(2026-12-24, 노멀 보스 24종).
 //  하드 boss 1.5: 회복도 0% 에서는 광폭화 재생(초당 0.6%)과 비겨 안 끝나고, 40% 에서는 느리지만 끝난다. 손전투(R274, 최대 ×2.54)는 이보다 빠르다.
 //  특수 보스(SW-0020, 체력 2배 여덟)는 노멀에서도 이미 재생과 비기는 수준이라 하드에서 덜 단단하게, 가장 오래 걸리는 사이보그 회장(b09)은 노멀에서도 회복도만큼 쉬워지게 한다.
-const EXTRA=fz({story:fz({normal:fz({mob:1,boss:1,stuck:1/1.1}),hard:fz({mob:1,boss:1.5,special:.96,stuck:.83})}),survival:fz({hard:fz({mob:1,boss:1.4}),nightmare:fz({mob:1,boss:1.5})})}),TOWER_EXTRA=.3;
+const EXTRA=fz({story:fz({normal:fz({mob:1,boss:1,stuck:1/1.1}),hard:fz({mob:1,boss:1.5,special:.96,stuck:.83}),hell:fz({mob:1,boss:1.5,special:.96,stuck:.83})}),survival:fz({hard:fz({mob:1,boss:1.4}),nightmare:fz({mob:1,boss:1.5})})}),TOWER_EXTRA=.3;
 const G=(f,d)=>{try{const v=f();return v===undefined?d:v;}catch(_){return d;}};
 const stats={hits:0,drops:0,misses:0,credited:0,errors:0};let lastError=null;const fail=e=>{stats.errors++;lastError=String(e?.stack||e).slice(0,300);};
 
@@ -174,7 +174,7 @@ function cheatRow(){const input=$id('story-code-input'),anchor=$id('r1126PointsR
 if(typeof openPanel==='function'){const base=openPanel;openPanel=function(...a){const r=base.apply(this,a);const h=typeof a[0]==='string'?a[0]:'';if(/story-code-input|r71DifficultyOptions|data-r600diff/.test(h))Promise.resolve().then(()=>Promise.resolve()).then(()=>Promise.resolve()).then(()=>{try{h.includes('story-code-input')?cheatRow():cards();}catch(err){fail(err);}});return r;};}
 
 function setTest(v){if(!cheat())return {ok:false,message:'777 시험 모드가 켜져 있을 때만 바꿀 수 있습니다.'};const s=typeof v==='number'?v:String(v??'').trim()===''?NaN:Number(v);if(!Number.isFinite(s))return {ok:false,message:'자아 회복도는 0~100 사이 숫자로 적어 주세요.'};test=Math.min(MAX,Math.max(0,s));return {ok:true,value:test};}
-window.__STORYWORLD_SELF_RECOVERY_R2100__=fz({revision:REV,value,state:()=>clean(S),here:()=>here(),recommend:()=>rec(here()),kindOf,stepOf,bossesOf,tower3d,cap3d,bossCap,label,credit,announce,watch,setTest,
+window.__STORYWORLD_SELF_RECOVERY_R2100__=fz({revision:REV,value,state:()=>clean(S),here:()=>here(),recommend:()=>rec(here()),kindOf,stepOf,bossesOf,party,of:src=>owner(src),tower3d,cap3d,bossCap,label,credit,announce,watch,setTest,
  set(p){if(typeof p?.on==='boolean')prefs.on=p.on;try{localStorage.setItem(PREF,JSON.stringify(prefs));}catch(_){}return {...prefs};},
  pure:fz({MAX,FAST,SLOW,GAIN,CHANCE,PITY,REC,num,clean,merge,mult,gain,roll,rec,resist,show}),
  inspect:()=>({revision:REV,prefs:{...prefs},value:value(),state:clean(S),here:here(),peers:[...peers],stats:{...stats},lastError})});
