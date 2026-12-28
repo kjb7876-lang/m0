@@ -1,0 +1,30 @@
+ok   엔진이 비운 것은 기억에서 빠져 있다 
+FAIL 다시 달라면 같은 그림, 새로 받지 않음 3
+ok   남은 그림은 그대로 
+FAIL 들어가는 중(loading)에는 오래 걸려도 들고 있다 
+ok   들어간 뒤 한참 안 쓴 것은 놓는다 
+ok   못 받은 그림은 들고 있지 않는다(다시 받아 보기 그대로) 
+ok   오류 없음 null
+ok   PC 는 예전 그대로(다시 받음) 
+FAIL 휴대폰: 2048 은 1024 로 [2048,2048]
+ok   알파·색 설정을 잃지 않는다 {"premultiplyAlpha":"none","colorSpaceConversion":"none"}
+ok   경계: 1024 는 그대로 
+ok   정사각이 아닌 그림(2D 시트)은 그대로 
+ok   크기를 직접 정한 부름은 그대로 
+ok   줄이기를 못 하면 원래 그림 
+ok   PC 는 2048 그대로 
+FAIL 멈춤 evalmachine.<anonymous>:267
+ window.__STORYWORLD_POST_HOOKS__.register('__r1113', {
+                                  ^
+
+TypeError: Cannot read properties of undefined (reading 'register')
+    at registerGameHooks (evalmachine.<anonymous>:267:35)
+    at install (evalmachine.<anonymous>:369:20)
+    at evalmachine.<anonymous>:371:1
+    at evalmachine.<anonymous>:377:3
+    at Script.runInContext (node:vm:149:12)
+    at Object.runInContext (node:vm:301:6)
+    at /home/user/m0/r96/qa/r3315/r3315-cpu-check.cjs:34:156
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+FAIL 60장면 동안 바꿔 끼우기는 한 번뿐 120
+R3315 FAIL 1/29

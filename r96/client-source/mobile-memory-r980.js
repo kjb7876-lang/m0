@@ -33,15 +33,19 @@
 //   PC 에서도 사람이 그래픽 단계를 낮음·보통·높음으로 고르면 setTierHalf(true,true) 로 절반 사본을 쓴다(PC 기본은 그대로 원본).
 //   단계를 오가면 같은 그림이 절반·원본 두 텍스처로 동시에 쓰일 수 있어, 3D 장면 텍스처는 절반으로 내준 참조 수를 따로 세고
 //   release 때 그 수만큼 절반 쪽을 돌려준다(예전에는 원본이 텍스처 목록에 있으면 절반 참조가 영영 안 풀렸다).
+//  R3315(사용자 2026-12-28 "아이폰13미니로 세로모드에서 스토리모드첫맵진입 페르소나영웅으로 두번튕김진입실패"): 이야기 첫 지역에 들어가는 몇 초 동안
+//   그림 약 800종을 1,590~1,790번 받아 같은 그림이 두 벌씩 살아 있었다(생존이 아니면 ⑤가 쉬기 때문).
+//   ⑩ 휴대폰은 엔진이 비운 그림을 잠깐 들고 있다가 다시 달라고 하면 그것을 돌려준다. 들어간 뒤 20초 동안 아무도 안 찾은 그림은 놓는다(원래대로 비워짐).
+//   ⑪ 3D 영웅·몹의 긴 변 2048 이상 그림은 절반으로 푼다(그래픽 메모리와 원본이 각각 1/4, 영웅 하나 47MB → 12MB). 휴대폰 화면에서 몸은 200점이 안 된다.
 //  그림 원본 파일·전투·세이브는 바꾸지 않는다(표시 해상도·캐시만).
 (()=>{'use strict';
 if(window.__STORYWORLD_MOBILE_MEMORY_R980__)return;
-const REV='R1023-mobile-memory-8',KEY='storyworld.r980.mobileMemory';
+const REV='R3315-mobile-memory-9',KEY='storyworld.r980.mobileMemory';
 // 모바일 예산(픽셀 수, 1픽셀 = 4바이트)
 const MOBILE_PX={'r163-tint':12e6/* 약 48MB */,'r106-tint':6e6/* 약 24MB */,'r409-outline':3e6/* 약 12MB */};
 const AUDIO_MB=24,EVERY_MS=2000;
 let on=true,halfOn=true,lastError=null;try{const v=JSON.parse(localStorage.getItem(KEY)||'null');on=v?.on!==false;halfOn=v?.half!==false;}catch(_){}
-const stats={halfRefMismatch:0,halfRefOut:0,decodeSkipped:0,releaseSkipped:0,groundTrimmed:0,roomsCleared:0,checks:0,halfMade:0,halfPx:0,halfPeakPx:0,halfEvicted:0,halfDraws:0,halfTex:0,half2d:0,audioTrims:0,audioEvicted:0,audioEvictedMB:0,audioPeakMB:0,audioLastMB:0,errors:0};
+const stats={kept:0,reused:0,letGo:0,bodyHalved:0,halfRefMismatch:0,halfRefOut:0,decodeSkipped:0,releaseSkipped:0,groundTrimmed:0,roomsCleared:0,checks:0,halfMade:0,halfPx:0,halfPeakPx:0,halfEvicted:0,halfDraws:0,halfTex:0,half2d:0,audioTrims:0,audioEvicted:0,audioEvictedMB:0,audioPeakMB:0,audioLastMB:0,errors:0};
 function fail(e){stats.errors++;lastError=String(e?.stack||e).slice(0,300);}
 function mobile(){
  try{const m=window.__STORYWORLD_MOBILE_R63__;if(typeof m?.isMobile==='function')return !!m.isMobile();}catch(_){}
@@ -68,9 +72,28 @@ function trimAudio(){const B=cacheMap();if(!B)return;let total=0;for(const v of 
 // ⑤ 엔진 그림 캐시 비우기(지역 진입마다): 모바일 생존에서는 건너뛴다. 전역 함수라 엔진 안 호출도 이 이름을 다시 찾는다.
 let relWrapped=false;
 const survival=()=>{try{return typeof room!=='undefined'&&!!room?.survivalR600;}catch(_){return false;}};
+const spare=new Map()/* 경로 → [그림 줄, 비운 때] */,SPARE_MS=20000;let spareAt=0;
+const entering=()=>{try{return typeof loading!=='undefined'&&!!loading;}catch(_){return false;}};
+const rows=()=>{try{return typeof imageCache!=='undefined'&&imageCache instanceof Map?imageCache:null;}catch(_){return null;}};
 function wrapRelease(){if(relWrapped||typeof releaseImageMemory!=='function')return;const orig=releaseImageMemory;
  const w=function(){try{if(active()&&survival()){stats.releaseSkipped++;return;}}catch(e){fail(e);}return orig.apply(this,arguments);};
  try{releaseImageMemory=w;relWrapped=releaseImageMemory===w;}catch(e){fail(e);}}
+// ⑩ 비운 그림을 다시 달라고 하면 새로 받지 않는다. 지역 이동(엔진)과 영웅 바꾸기(R1281)가 모두 기억에서 delete 로 비우므로 그 한 곳에서 받는다
+let addWrapped=false;
+function wrapAdd(){const C=rows();if(addWrapped||typeof addImage!=='function'||!C)return;const orig=addImage,del=C.delete;
+ C.delete=function(k){try{const r=active()?this.get(k):null;if(r?.ready&&r.image instanceof HTMLImageElement){spare.delete(k);spare.set(k,[r,nowMs()]);stats.kept++;}}catch(e){fail(e);}return del.call(this,k);};
+ const w=function(path){try{if(spare.size){const k=typeof cleanPath==='function'?cleanPath(path):path,r=spare.get(k)?.[0];if(r){spare.delete(k);if(!rows().has(k)){rows().set(k,r);stats.reused++;}}}}catch(e){fail(e);}return orig.apply(this,arguments);};
+ try{Object.assign(w,orig);addImage=w;addWrapped=addImage===w;}catch(e){fail(e);}}
+function trimSpare(){if(!spare.size)return;if(entering()){spareAt=nowMs();return;}const old=nowMs()-SPARE_MS;if(spareAt>old)return;for(const[k,v]of spare)if(v[1]<=old){spare.delete(k);stats.letGo++;}}
+// ⑪ 3D 몸 그림(모델 파일에서 꺼낸 Blob, 긴 변 2048 이상)은 절반으로. 2D 시트는 Blob 으로 오지 않는다. 줄이지 못하면 원래 그림 그대로
+let bmWrapped=false;const BODY_PX=2048,isBlob=v=>typeof Blob==='function'&&v instanceof Blob;
+function wrapBitmap(){try{const orig=window.createImageBitmap;if(bmWrapped||typeof orig!=='function'||!active())return;
+ window.createImageBitmap=async function(...a){const b=await orig.apply(window,a);try{const o=a.length===2&&a[1]&&typeof a[1]==='object'?a[1]:{};
+   if(a.length>2||!active()||!halfOn||!tierHalf||o.resizeWidth||o.resizeHeight||!isBlob(a[0])||Math.max(b.width,b.height)<BODY_PX)return b;
+   const keep={premultiplyAlpha:o.premultiplyAlpha,colorSpaceConversion:o.colorSpaceConversion};for(const k in keep)if(keep[k]===undefined)delete keep[k];/* 뒤집기는 이미 되어 있다 */
+   const h=await orig.call(window,b,{...keep,resizeWidth:b.width/2,resizeHeight:b.height/2,resizeQuality:'high'});b.close?.();stats.bodyHalved++;return h;}catch(e){fail(e);return b;}};
+ bmWrapped=true;}catch(e){fail(e);}}
+wrapBitmap();/* 첫 화면에서 영웅 모델을 먼저 받으므로 바로 건다 */
 // ⑥ 지면 캐시: 지금 지역 그림 것만 남긴다(키 = 지역 그림 경로|층|각성). 다시 필요하면 엔진이 다시 굽는다.
 function trimGround(){try{if(typeof groundCache3==='undefined'||!(groundCache3 instanceof Map)||groundCache3.size<=1)return;
  const path=typeof regionById!=='undefined'&&typeof zone!=='undefined'?regionById[zone]?.map:null;
@@ -218,9 +241,9 @@ wrapHalf();
 // ④ R61 지난 방
 let lastStage=null;
 function trimRooms(){try{const H=window.__STORYWORLD_R61_OTHER_ROOMS__;if(!H||typeof room==='undefined'||!room?.survivalR600)return;if(room.id===lastStage)return;lastStage=room.id;const n=H.clear();if(n)stats.roomsCleared+=n;trimGround();}catch(e){fail(e);}}
-function check(){stats.checks++;try{wrapHalf();sweepHalves(true);if(!active())return;wrap();wrapRelease();trimAudio();trimRooms();}catch(e){fail(e);}}
+function check(){stats.checks++;try{wrapHalf();sweepHalves(true);if(!active())return;wrap();wrapAdd();wrapRelease();trimSpare();trimAudio();trimRooms();}catch(e){fail(e);}}
 let timer=null;
-function start(){wrapDecode();wrapHalf();wrap();wrapRelease();if(!timer)timer=setInterval(check,EVERY_MS);}
+function start(){wrapDecode();wrapHalf();wrapBitmap();wrap();wrapAdd();wrapRelease();if(!timer)timer=setInterval(check,EVERY_MS);}
 if(document.readyState==='complete')start();else window.addEventListener('load',start,{once:true});
 window.__STORYWORLD_MOBILE_MEMORY_R980__=Object.freeze({revision:REV,mobile,active,px,audioBudgetMB,usesHalfSource,check,roomsCleared:()=>stats.roomsCleared,
  set:v=>{on=v!==false;try{localStorage.setItem(KEY,JSON.stringify({on,half:halfOn}));}catch(_){}refreshLive();return on;},
