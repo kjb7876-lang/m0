@@ -18,6 +18,8 @@ const skip=()=>p.evaluate(()=>{for(let i=0;i<160&&storyScene;i++)advanceScene();
 await p.evaluate(async()=>{await window.__STORYWORLD_CHEAT777__.activate('777');});await p.waitForFunction(()=>!loading,null,{timeout:90000});await skip();
 const st=()=>p.evaluate(A+'.state()');const qa=(fn,...a)=>p.evaluate(([fn,a])=>window.__STORYWORLD_TOWER_FULL3D_R1487__.qa[fn](...a),[fn,a]);
 const waitT=async(sec,wall=150000)=>{const t0=(await st()).t,w0=Date.now();while(Date.now()-w0<wall){const s=await st();if(!s.active||s.t-t0>=sec)return s;await p.waitForTimeout(30);}return st();};
+/* A 는 누르고 있는 동안 도는 장면에서만 나간다. 느린 러너에서 눌렀다 바로 떼면 그 사이에 장면이 안 돌아 공격이 통째로 빠진다(R3350) → 게임 시간이 한 칸 갈 때까지 누른다 */
+const tapA=async()=>{await p.keyboard.down('a');await waitT(1e-4);await p.keyboard.up('a');};
 const fxNow=()=>p.evaluate(()=>window.__STORYWORLD_TOWER_FULL3D_R1487__.qa.fxList());
 for(const hero of HEROES){
  if((await st()).active){await p.evaluate(()=>window.__STORYWORLD_TOWER_FULL3D_R1487__.leave3d());await p.waitForTimeout(1500);}
@@ -28,7 +30,7 @@ for(const hero of HEROES){
  await qa('heroInvuln',true);await qa('freezeBoss',true);await qa('heroAt',0,2.5);await qa('bossAt',0,-2.2);await qa('look',0,-.28);await waitT(.5);
  const res={};
  for(const k of ['a','q','w','e','r']){await waitT(1.1);await qa('heroAt',0,2.5);await qa('look',0,-.28);await waitT(.15);const before=new Set();
-  await p.keyboard.press(k);const seen={};let shots=null;
+  await(k==='a'?tapA():p.keyboard.press(k));const seen={};let shots=null;
   for(let i=0;i<14;i++){await waitT(.045);const L=await fxNow();for(const f of L){if(f.t0<0)continue;const e=seen[f.id]||(seen[f.id]={key:f.key,use:f.use,frames:new Set(),op:0,role:f.role,color:f.color});if(f.fr!=null)e.frames.add(f.fr);if(f.vis)e.op=Math.max(e.op,f.op);}
    if(i===3)await p.screenshot({path:`${OUT}r1511-${hero}-${k}.jpg`,quality:72});}
   res[k]=Object.values(seen).map(e=>({...e,frames:[...e.frames]}));}
