@@ -101184,8 +101184,8 @@
     },
     {
       "path": "first-face-r2066.js",
-      "bytes": 35447,
-      "sha256": "f58d935749f15fa6958e66c5c9ca898ccc59ee8e5984bd7ef3fd63416789d2f1"
+      "bytes": 35629,
+      "sha256": "0cf31cb0cf790ac5aa24828d530090c83d345203691fcbd9ccad8eaa7d932737"
     },
     {
       "path": "first-hud-r2069.js",
@@ -101884,8 +101884,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 6626335,
-      "sha256": "1e03dbe47dfc389cce2e84871f137942feb2da60695f1f02698b2a9ac65fb478"
+      "bytes": 6627628,
+      "sha256": "ae8de9f66f3f7038cac8289b42187f7ad2f9f8166f49e1d62a5426370fbd7e8a"
     },
     {
       "path": "ink-chars-r1090.js",
@@ -102079,8 +102079,8 @@
     },
     {
       "path": "memory-replay-r3355.js",
-      "bytes": 11790,
-      "sha256": "88662749e2f4810cd7704562ff7b501b950c9837590607f59c78d044b4a1fd72"
+      "bytes": 14654,
+      "sha256": "f0387f0e0a126b5ab5a2de90992e028b7ac21f1aad28e78dc09de78c20e57314"
     },
     {
       "path": "memory-voice-r1223.js",
@@ -104344,8 +104344,8 @@
     }
   ],
   "fileCount": 20868,
-  "totalBytes": 2960138854,
-  "webHTMLSha256": "1e03dbe47dfc389cce2e84871f137942feb2da60695f1f02698b2a9ac65fb478",
+  "totalBytes": 2960143193,
+  "webHTMLSha256": "ae8de9f66f3f7038cac8289b42187f7ad2f9f8166f49e1d62a5426370fbd7e8a",
   "largest": [
     {
       "path": "index.html",

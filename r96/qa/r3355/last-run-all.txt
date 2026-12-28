@@ -1,460 +1,569 @@
 PASS 곁일을 마친 사람으로 시작한다
 PASS dist00 1번째: 보상 안내가 맞다
+PASS dist00 1번째: 고른 난이도다(normal)
 PASS dist01 → dist00 1번째: 처음 모습으로 열린다(적 42)
-PASS dist00 1번째: 끝까지 깬다(레벨 +1)
+PASS dist00 1번째: 끝까지 깬다(레벨 +2, 포인트 +3)
 PASS dist00 → dist01 1번째: 하던 맵으로 이어진다
 PASS dist00 2번째: 보상 안내가 맞다
+PASS dist00 2번째: 고른 난이도다(hard)
 PASS dist01 → dist00 2번째: 처음 모습으로 열린다(적 42)
-PASS dist00 2번째: 끝까지 깬다(레벨 +1)
+PASS dist00 2번째: 끝까지 깬다(레벨 +3, 포인트 +7)
 PASS dist00 → dist01 2번째: 하던 맵으로 이어진다
 PASS dist03 1번째: 보상 안내가 맞다
+PASS dist03 1번째: 고른 난이도다(normal)
 PASS dist04 → dist03 1번째: 처음 모습으로 열린다(적 55)
-PASS dist03 1번째: 끝까지 깬다(레벨 +1)
+PASS dist03 1번째: 끝까지 깬다(레벨 +2, 포인트 +3)
 PASS dist03 → dist04 1번째: 하던 맵으로 이어진다
 PASS dist03 2번째: 보상 안내가 맞다
+PASS dist03 2번째: 고른 난이도다(hard)
 PASS dist04 → dist03 2번째: 처음 모습으로 열린다(적 55)
-PASS dist03 2번째: 끝까지 깬다(레벨 +1)
+PASS dist03 2번째: 끝까지 깬다(레벨 +3, 포인트 +7)
 PASS dist03 → dist04 2번째: 하던 맵으로 이어진다
 PASS dist06 1번째: 보상 안내가 맞다
+PASS dist06 1번째: 고른 난이도다(normal)
 PASS ep1a08 → dist06 1번째: 처음 모습으로 열린다(적 48)
-PASS dist06 1번째: 끝까지 깬다(레벨 +1)
+PASS dist06 1번째: 끝까지 깬다(레벨 +2, 포인트 +3)
 PASS dist06 → ep1a08 1번째: 하던 맵으로 이어진다
 PASS dist06 2번째: 보상 안내가 맞다
+PASS dist06 2번째: 고른 난이도다(hard)
 PASS ep1a08 → dist06 2번째: 처음 모습으로 열린다(적 48)
-PASS dist06 2번째: 끝까지 깬다(레벨 +1)
+PASS dist06 2번째: 끝까지 깬다(레벨 +3, 포인트 +7)
 PASS dist06 → ep1a08 2번째: 하던 맵으로 이어진다
 PASS ep1a09b 1번째: 보상 안내가 맞다
+PASS ep1a09b 1번째: 고른 난이도다(normal)
 PASS ep1a10 → ep1a09b 1번째: 처음 모습으로 열린다(적 55)
-PASS ep1a09b 1번째: 끝까지 깬다(레벨 +1)
+PASS ep1a09b 1번째: 끝까지 깬다(레벨 +2, 포인트 +3)
 PASS ep1a09b → ep1a10 1번째: 하던 맵으로 이어진다
 PASS ep1a09b 2번째: 보상 안내가 맞다
+PASS ep1a09b 2번째: 고른 난이도다(hard)
 PASS ep1a10 → ep1a09b 2번째: 처음 모습으로 열린다(적 55)
-PASS ep1a09b 2번째: 끝까지 깬다(레벨 +1)
+PASS ep1a09b 2번째: 끝까지 깬다(레벨 +3, 포인트 +7)
 PASS ep1a09b → ep1a10 2번째: 하던 맵으로 이어진다
 PASS ep1b01 1번째: 보상 안내가 맞다
+PASS ep1b01 1번째: 고른 난이도다(normal)
 PASS ep1b02 → ep1b01 1번째: 처음 모습으로 열린다(적 45)
-PASS ep1b01 1번째: 끝까지 깬다(레벨 +1)
+PASS ep1b01 1번째: 끝까지 깬다(레벨 +2, 포인트 +3)
 PASS ep1b01 → ep1b02 1번째: 하던 맵으로 이어진다
 PASS ep1b01 2번째: 보상 안내가 맞다
+PASS ep1b01 2번째: 고른 난이도다(hard)
 PASS ep1b02 → ep1b01 2번째: 처음 모습으로 열린다(적 45)
-PASS ep1b01 2번째: 끝까지 깬다(레벨 +1)
+PASS ep1b01 2번째: 끝까지 깬다(레벨 +3, 포인트 +7)
 PASS ep1b01 → ep1b02 2번째: 하던 맵으로 이어진다
 PASS ep1b04 1번째: 보상 안내가 맞다
+PASS ep1b04 1번째: 고른 난이도다(normal)
 PASS ep1b05 → ep1b04 1번째: 처음 모습으로 열린다(적 46)
-PASS ep1b04 1번째: 끝까지 깬다(레벨 +1)
+PASS ep1b04 1번째: 끝까지 깬다(레벨 +2, 포인트 +3)
 PASS ep1b04 → ep1b05 1번째: 하던 맵으로 이어진다
 PASS ep1b04 2번째: 보상 안내가 맞다
+PASS ep1b04 2번째: 고른 난이도다(hard)
 PASS ep1b05 → ep1b04 2번째: 처음 모습으로 열린다(적 46)
-PASS ep1b04 2번째: 끝까지 깬다(레벨 +1)
+PASS ep1b04 2번째: 끝까지 깬다(레벨 +3, 포인트 +7)
 PASS ep1b04 → ep1b05 2번째: 하던 맵으로 이어진다
 PASS ep1b06b 1번째: 보상 안내가 맞다
+PASS ep1b06b 1번째: 고른 난이도다(normal)
 PASS ep1b07 → ep1b06b 1번째: 처음 모습으로 열린다(적 46)
-PASS ep1b06b 1번째: 끝까지 깬다(레벨 +1)
+PASS ep1b06b 1번째: 끝까지 깬다(레벨 +2, 포인트 +3)
 PASS ep1b06b → ep1b07 1번째: 하던 맵으로 이어진다
 PASS ep1b06b 2번째: 보상 안내가 맞다
+PASS ep1b06b 2번째: 고른 난이도다(hard)
 PASS ep1b07 → ep1b06b 2번째: 처음 모습으로 열린다(적 46)
-PASS ep1b06b 2번째: 끝까지 깬다(레벨 +1)
+PASS ep1b06b 2번째: 끝까지 깬다(레벨 +3, 포인트 +7)
 PASS ep1b06b → ep1b07 2번째: 하던 맵으로 이어진다
 PASS ep1b09 1번째: 보상 안내가 맞다
+PASS ep1b09 1번째: 고른 난이도다(normal)
 PASS restEp1b → ep1b09 1번째: 처음 모습으로 열린다(적 46)
-PASS ep1b09 1번째: 끝까지 깬다(레벨 +1)
+PASS ep1b09 1번째: 끝까지 깬다(레벨 +2, 포인트 +3)
 PASS ep1b09 → restEp1b 1번째: 하던 맵으로 이어진다
 PASS ep1b09 2번째: 보상 안내가 맞다
+PASS ep1b09 2번째: 고른 난이도다(hard)
 PASS restEp1b → ep1b09 2번째: 처음 모습으로 열린다(적 46)
-PASS ep1b09 2번째: 끝까지 깬다(레벨 +1)
+PASS ep1b09 2번째: 끝까지 깬다(레벨 +3, 포인트 +7)
 PASS ep1b09 → restEp1b 2번째: 하던 맵으로 이어진다
 PASS u204 1번째: 보상 안내가 맞다
+PASS u204 1번째: 고른 난이도다(normal)
 PASS u205 → u204 1번째: 처음 모습으로 열린다(적 45)
-PASS u204 1번째: 끝까지 깬다(레벨 +1)
+PASS u204 1번째: 끝까지 깬다(레벨 +2, 포인트 +3)
 PASS u204 → u205 1번째: 하던 맵으로 이어진다
 PASS u204 2번째: 보상 안내가 맞다
+PASS u204 2번째: 고른 난이도다(hard)
 PASS u205 → u204 2번째: 처음 모습으로 열린다(적 45)
-PASS u204 2번째: 끝까지 깬다(레벨 +1)
+PASS u204 2번째: 끝까지 깬다(레벨 +3, 포인트 +7)
 PASS u204 → u205 2번째: 하던 맵으로 이어진다
 PASS u203 1번째: 보상 안내가 맞다
+PASS u203 1번째: 고른 난이도다(normal)
 PASS restU2 → u203 1번째: 처음 모습으로 열린다(적 46)
-PASS u203 1번째: 끝까지 깬다(레벨 +1)
+PASS u203 1번째: 끝까지 깬다(레벨 +2, 포인트 +3)
 PASS u203 → restU2 1번째: 하던 맵으로 이어진다
 PASS u203 2번째: 보상 안내가 맞다
+PASS u203 2번째: 고른 난이도다(hard)
 PASS restU2 → u203 2번째: 처음 모습으로 열린다(적 46)
-PASS u203 2번째: 끝까지 깬다(레벨 +1)
+PASS u203 2번째: 끝까지 깬다(레벨 +3, 포인트 +7)
 PASS u203 → restU2 2번째: 하던 맵으로 이어진다
 PASS last301 1번째: 보상 안내가 맞다
+PASS last301 1번째: 고른 난이도다(normal)
 PASS last302 → last301 1번째: 처음 모습으로 열린다(적 1)
-PASS last301 1번째: 끝까지 깬다(레벨 +0)
+PASS last301 1번째: 끝까지 깬다(레벨 +0, 포인트 +0)
 PASS last301 → last302 1번째: 하던 맵으로 이어진다
 PASS last301 2번째: 보상 안내가 맞다
+PASS last301 2번째: 고른 난이도다(hard)
 PASS last302 → last301 2번째: 처음 모습으로 열린다(적 1)
-PASS last301 2번째: 끝까지 깬다(레벨 +0)
+PASS last301 2번째: 끝까지 깬다(레벨 +0, 포인트 +0)
 PASS last301 → last302 2번째: 하던 맵으로 이어진다
 PASS kair01 1번째: 보상 안내가 맞다
+PASS kair01 1번째: 고른 난이도다(normal)
 PASS kair04 → kair01 1번째: 처음 모습으로 열린다(적 32)
-PASS kair01 1번째: 끝까지 깬다(레벨 +1)
+PASS kair01 1번째: 끝까지 깬다(레벨 +2, 포인트 +3)
 PASS kair01 → kair04 1번째: 하던 맵으로 이어진다
 PASS kair01 2번째: 보상 안내가 맞다
+PASS kair01 2번째: 고른 난이도다(hard)
 PASS kair04 → kair01 2번째: 처음 모습으로 열린다(적 32)
-PASS kair01 2번째: 끝까지 깬다(레벨 +1)
+PASS kair01 2번째: 끝까지 깬다(레벨 +3, 포인트 +7)
 PASS kair01 → kair04 2번째: 하던 맵으로 이어진다
 PASS kair06 1번째: 보상 안내가 맞다
+PASS kair06 1번째: 고른 난이도다(normal)
 PASS kair07 → kair06 1번째: 처음 모습으로 열린다(적 38)
-PASS kair06 1번째: 끝까지 깬다(레벨 +1)
+PASS kair06 1번째: 끝까지 깬다(레벨 +2, 포인트 +3)
 PASS kair06 → kair07 1번째: 하던 맵으로 이어진다
 PASS kair06 2번째: 보상 안내가 맞다
+PASS kair06 2번째: 고른 난이도다(hard)
 PASS kair07 → kair06 2번째: 처음 모습으로 열린다(적 38)
-PASS kair06 2번째: 끝까지 깬다(레벨 +1)
+PASS kair06 2번째: 끝까지 깬다(레벨 +3, 포인트 +7)
 PASS kair06 → kair07 2번째: 하던 맵으로 이어진다
 PASS kair09 1번째: 보상 안내가 맞다
+PASS kair09 1번째: 고른 난이도다(normal)
 PASS kair10 → kair09 1번째: 처음 모습으로 열린다(적 39)
-PASS kair09 1번째: 끝까지 깬다(레벨 +1)
+PASS kair09 1번째: 끝까지 깬다(레벨 +2, 포인트 +3)
 PASS kair09 → kair10 1번째: 하던 맵으로 이어진다
 PASS kair09 2번째: 보상 안내가 맞다
+PASS kair09 2번째: 고른 난이도다(hard)
 PASS kair10 → kair09 2번째: 처음 모습으로 열린다(적 39)
-PASS kair09 2번째: 끝까지 깬다(레벨 +1)
+PASS kair09 2번째: 끝까지 깬다(레벨 +3, 포인트 +7)
 PASS kair09 → kair10 2번째: 하던 맵으로 이어진다
 PASS kair03 1번째: 보상 안내가 맞다
+PASS kair03 1번째: 고른 난이도다(normal)
 PASS restKairo → kair03 1번째: 처음 모습으로 열린다(적 34)
-PASS kair03 1번째: 끝까지 깬다(레벨 +1)
+PASS kair03 1번째: 끝까지 깬다(레벨 +2, 포인트 +3)
 PASS kair03 → restKairo 1번째: 하던 맵으로 이어진다
 PASS kair03 2번째: 보상 안내가 맞다
+PASS kair03 2번째: 고른 난이도다(hard)
 PASS restKairo → kair03 2번째: 처음 모습으로 열린다(적 34)
-PASS kair03 2번째: 끝까지 깬다(레벨 +1)
+PASS kair03 2번째: 끝까지 깬다(레벨 +3, 포인트 +7)
 PASS kair03 → restKairo 2번째: 하던 맵으로 이어진다
 PASS hando03 1번째: 보상 안내가 맞다
+PASS hando03 1번째: 고른 난이도다(normal)
 PASS restHando → hando03 1번째: 처음 모습으로 열린다(적 43)
-PASS hando03 1번째: 끝까지 깬다(레벨 +1)
+PASS hando03 1번째: 끝까지 깬다(레벨 +2, 포인트 +3)
 PASS hando03 → restHando 1번째: 하던 맵으로 이어진다
 PASS hando03 2번째: 보상 안내가 맞다
+PASS hando03 2번째: 고른 난이도다(hard)
 PASS restHando → hando03 2번째: 처음 모습으로 열린다(적 43)
-PASS hando03 2번째: 끝까지 깬다(레벨 +1)
+PASS hando03 2번째: 끝까지 깬다(레벨 +3, 포인트 +7)
 PASS hando03 → restHando 2번째: 하던 맵으로 이어진다
 PASS murder04 1번째: 보상 안내가 맞다
+PASS murder04 1번째: 고른 난이도다(normal)
 PASS murder03 → murder04 1번째: 처음 모습으로 열린다(적 45)
-PASS murder04 1번째: 끝까지 깬다(레벨 +1)
+PASS murder04 1번째: 끝까지 깬다(레벨 +2, 포인트 +3)
 PASS murder04 → murder03 1번째: 하던 맵으로 이어진다
 PASS murder04 2번째: 보상 안내가 맞다
+PASS murder04 2번째: 고른 난이도다(hard)
 PASS murder03 → murder04 2번째: 처음 모습으로 열린다(적 45)
-PASS murder04 2번째: 끝까지 깬다(레벨 +1)
+PASS murder04 2번째: 끝까지 깬다(레벨 +3, 포인트 +7)
 PASS murder04 → murder03 2번째: 하던 맵으로 이어진다
 PASS cult02 1번째: 보상 안내가 맞다
+PASS cult02 1번째: 고른 난이도다(normal)
 PASS cult05 → cult02 1번째: 처음 모습으로 열린다(적 45)
-PASS cult02 1번째: 끝까지 깬다(레벨 +1)
+PASS cult02 1번째: 끝까지 깬다(레벨 +2, 포인트 +3)
 PASS cult02 → cult05 1번째: 하던 맵으로 이어진다
 PASS cult02 2번째: 보상 안내가 맞다
+PASS cult02 2번째: 고른 난이도다(hard)
 PASS cult05 → cult02 2번째: 처음 모습으로 열린다(적 45)
-PASS cult02 2번째: 끝까지 깬다(레벨 +1)
+PASS cult02 2번째: 끝까지 깬다(레벨 +3, 포인트 +7)
 PASS cult02 → cult05 2번째: 하던 맵으로 이어진다
 PASS cult03 1번째: 보상 안내가 맞다
+PASS cult03 1번째: 고른 난이도다(normal)
 PASS cult04 → cult03 1번째: 처음 모습으로 열린다(적 46)
-PASS cult03 1번째: 끝까지 깬다(레벨 +1)
+PASS cult03 1번째: 끝까지 깬다(레벨 +2, 포인트 +3)
 PASS cult03 → cult04 1번째: 하던 맵으로 이어진다
 PASS cult03 2번째: 보상 안내가 맞다
+PASS cult03 2번째: 고른 난이도다(hard)
 PASS cult04 → cult03 2번째: 처음 모습으로 열린다(적 46)
-PASS cult03 2번째: 끝까지 깬다(레벨 +1)
+PASS cult03 2번째: 끝까지 깬다(레벨 +3, 포인트 +7)
 PASS cult03 → cult04 2번째: 하던 맵으로 이어진다
 PASS 안쪽 오류가 없다
-
-R3355 play 154/154 통과
+R3355 play 192/192 통과
 PASS 곁일을 마친 사람으로 시작한다
 PASS dist01 1번째: 보상 안내가 맞다
+PASS dist01 1번째: 고른 난이도다(normal)
 PASS dist02 → dist01 1번째: 처음 모습으로 열린다(적 47)
-PASS dist01 1번째: 끝까지 깬다(레벨 +1)
+PASS dist01 1번째: 끝까지 깬다(레벨 +2, 포인트 +3)
 PASS dist01 → dist02 1번째: 하던 맵으로 이어진다
 PASS dist01 2번째: 보상 안내가 맞다
+PASS dist01 2번째: 고른 난이도다(hard)
 PASS dist02 → dist01 2번째: 처음 모습으로 열린다(적 47)
-PASS dist01 2번째: 끝까지 깬다(레벨 +1)
+PASS dist01 2번째: 끝까지 깬다(레벨 +3, 포인트 +7)
 PASS dist01 → dist02 2번째: 하던 맵으로 이어진다
 PASS dist04 1번째: 보상 안내가 맞다
+PASS dist04 1번째: 고른 난이도다(normal)
 PASS dist05 → dist04 1번째: 처음 모습으로 열린다(적 55)
-PASS dist04 1번째: 끝까지 깬다(레벨 +1)
+PASS dist04 1번째: 끝까지 깬다(레벨 +2, 포인트 +3)
 PASS dist04 → dist05 1번째: 하던 맵으로 이어진다
 PASS dist04 2번째: 보상 안내가 맞다
+PASS dist04 2번째: 고른 난이도다(hard)
 PASS dist05 → dist04 2번째: 처음 모습으로 열린다(적 55)
-PASS dist04 2번째: 끝까지 깬다(레벨 +1)
+PASS dist04 2번째: 끝까지 깬다(레벨 +3, 포인트 +7)
 PASS dist04 → dist05 2번째: 하던 맵으로 이어진다
 PASS ep1a08 1번째: 보상 안내가 맞다
+PASS ep1a08 1번째: 고른 난이도다(normal)
 PASS ep1a09 → ep1a08 1번째: 처음 모습으로 열린다(적 30)
-PASS ep1a08 1번째: 끝까지 깬다(레벨 +1)
+PASS ep1a08 1번째: 끝까지 깬다(레벨 +2, 포인트 +3)
 PASS ep1a08 → ep1a09 1번째: 하던 맵으로 이어진다
 PASS ep1a08 2번째: 보상 안내가 맞다
+PASS ep1a08 2번째: 고른 난이도다(hard)
 PASS ep1a09 → ep1a08 2번째: 처음 모습으로 열린다(적 30)
-PASS ep1a08 2번째: 끝까지 깬다(레벨 +1)
+PASS ep1a08 2번째: 끝까지 깬다(레벨 +3, 포인트 +7)
 PASS ep1a08 → ep1a09 2번째: 하던 맵으로 이어진다
 PASS ep1a10 1번째: 보상 안내가 맞다
+PASS ep1a10 1번째: 고른 난이도다(normal)
 PASS ep1a11 → ep1a10 1번째: 처음 모습으로 열린다(적 55)
-PASS ep1a10 1번째: 끝까지 깬다(레벨 +1)
+PASS ep1a10 1번째: 끝까지 깬다(레벨 +2, 포인트 +3)
 PASS ep1a10 → ep1a11 1번째: 하던 맵으로 이어진다
 PASS ep1a10 2번째: 보상 안내가 맞다
+PASS ep1a10 2번째: 고른 난이도다(hard)
 PASS ep1a11 → ep1a10 2번째: 처음 모습으로 열린다(적 55)
-PASS ep1a10 2번째: 끝까지 깬다(레벨 +1)
+PASS ep1a10 2번째: 끝까지 깬다(레벨 +3, 포인트 +7)
 PASS ep1a10 → ep1a11 2번째: 하던 맵으로 이어진다
 PASS ep1b02 1번째: 보상 안내가 맞다
+PASS ep1b02 1번째: 고른 난이도다(normal)
 PASS ep1b03 → ep1b02 1번째: 처음 모습으로 열린다(적 46)
-PASS ep1b02 1번째: 끝까지 깬다(레벨 +1)
+PASS ep1b02 1번째: 끝까지 깬다(레벨 +2, 포인트 +3)
 PASS ep1b02 → ep1b03 1번째: 하던 맵으로 이어진다
 PASS ep1b02 2번째: 보상 안내가 맞다
+PASS ep1b02 2번째: 고른 난이도다(hard)
 PASS ep1b03 → ep1b02 2번째: 처음 모습으로 열린다(적 46)
-PASS ep1b02 2번째: 끝까지 깬다(레벨 +1)
+PASS ep1b02 2번째: 끝까지 깬다(레벨 +3, 포인트 +7)
 PASS ep1b02 → ep1b03 2번째: 하던 맵으로 이어진다
 PASS ep1b05 1번째: 보상 안내가 맞다
+PASS ep1b05 1번째: 고른 난이도다(normal)
 PASS ep1b06 → ep1b05 1번째: 처음 모습으로 열린다(적 46)
-PASS ep1b05 1번째: 끝까지 깬다(레벨 +1)
+PASS ep1b05 1번째: 끝까지 깬다(레벨 +2, 포인트 +3)
 PASS ep1b05 → ep1b06 1번째: 하던 맵으로 이어진다
 PASS ep1b05 2번째: 보상 안내가 맞다
+PASS ep1b05 2번째: 고른 난이도다(hard)
 PASS ep1b06 → ep1b05 2번째: 처음 모습으로 열린다(적 46)
-PASS ep1b05 2번째: 끝까지 깬다(레벨 +1)
+PASS ep1b05 2번째: 끝까지 깬다(레벨 +3, 포인트 +7)
 PASS ep1b05 → ep1b06 2번째: 하던 맵으로 이어진다
 PASS ep1b07 1번째: 보상 안내가 맞다
+PASS ep1b07 1번째: 고른 난이도다(normal)
 PASS ep1b08 → ep1b07 1번째: 처음 모습으로 열린다(적 46)
-PASS ep1b07 1번째: 끝까지 깬다(레벨 +1)
+PASS ep1b07 1번째: 끝까지 깬다(레벨 +2, 포인트 +3)
 PASS ep1b07 → ep1b08 1번째: 하던 맵으로 이어진다
 PASS ep1b07 2번째: 보상 안내가 맞다
+PASS ep1b07 2번째: 고른 난이도다(hard)
 PASS ep1b08 → ep1b07 2번째: 처음 모습으로 열린다(적 46)
-PASS ep1b07 2번째: 끝까지 깬다(레벨 +1)
+PASS ep1b07 2번째: 끝까지 깬다(레벨 +3, 포인트 +7)
 PASS ep1b07 → ep1b08 2번째: 하던 맵으로 이어진다
 PASS u201 1번째: 보상 안내가 맞다
+PASS u201 1번째: 고른 난이도다(normal)
 PASS u202 → u201 1번째: 처음 모습으로 열린다(적 45)
-PASS u201 1번째: 끝까지 깬다(레벨 +1)
+PASS u201 1번째: 끝까지 깬다(레벨 +2, 포인트 +3)
 PASS u201 → u202 1번째: 하던 맵으로 이어진다
 PASS u201 2번째: 보상 안내가 맞다
+PASS u201 2번째: 고른 난이도다(hard)
 PASS u202 → u201 2번째: 처음 모습으로 열린다(적 45)
-PASS u201 2번째: 끝까지 깬다(레벨 +1)
+PASS u201 2번째: 끝까지 깬다(레벨 +3, 포인트 +7)
 PASS u201 → u202 2번째: 하던 맵으로 이어진다
 PASS u205 1번째: 보상 안내가 맞다
+PASS u205 1번째: 고른 난이도다(normal)
 PASS u206 → u205 1번째: 처음 모습으로 열린다(적 45)
-PASS u205 1번째: 끝까지 깬다(레벨 +1)
+PASS u205 1번째: 끝까지 깬다(레벨 +2, 포인트 +3)
 PASS u205 → u206 1번째: 하던 맵으로 이어진다
 PASS u205 2번째: 보상 안내가 맞다
+PASS u205 2번째: 고른 난이도다(hard)
 PASS u206 → u205 2번째: 처음 모습으로 열린다(적 45)
-PASS u205 2번째: 끝까지 깬다(레벨 +1)
+PASS u205 2번째: 끝까지 깬다(레벨 +3, 포인트 +7)
 PASS u205 → u206 2번째: 하던 맵으로 이어진다
 PASS last304 1번째: 보상 안내가 맞다
+PASS last304 1번째: 고른 난이도다(normal)
 PASS last305 → last304 1번째: 처음 모습으로 열린다(적 44)
-PASS last304 1번째: 끝까지 깬다(레벨 +1)
+PASS last304 1번째: 끝까지 깬다(레벨 +2, 포인트 +3)
 PASS last304 → last305 1번째: 하던 맵으로 이어진다
 PASS last304 2번째: 보상 안내가 맞다
+PASS last304 2번째: 고른 난이도다(hard)
 PASS last305 → last304 2번째: 처음 모습으로 열린다(적 44)
-PASS last304 2번째: 끝까지 깬다(레벨 +1)
+PASS last304 2번째: 끝까지 깬다(레벨 +3, 포인트 +7)
 PASS last304 → last305 2번째: 하던 맵으로 이어진다
 PASS last302 1번째: 보상 안내가 맞다
+PASS last302 1번째: 고른 난이도다(normal)
 PASS last303 → last302 1번째: 처음 모습으로 열린다(적 42)
-PASS last302 1번째: 끝까지 깬다(레벨 +1)
+PASS last302 1번째: 끝까지 깬다(레벨 +2, 포인트 +3)
 PASS last302 → last303 1번째: 하던 맵으로 이어진다
 PASS last302 2번째: 보상 안내가 맞다
+PASS last302 2번째: 고른 난이도다(hard)
 PASS last303 → last302 2번째: 처음 모습으로 열린다(적 42)
-PASS last302 2번째: 끝까지 깬다(레벨 +1)
+PASS last302 2번째: 끝까지 깬다(레벨 +3, 포인트 +7)
 PASS last302 → last303 2번째: 하던 맵으로 이어진다
 PASS kair04 1번째: 보상 안내가 맞다
+PASS kair04 1번째: 고른 난이도다(normal)
 PASS kair05 → kair04 1번째: 처음 모습으로 열린다(적 39)
-PASS kair04 1번째: 끝까지 깬다(레벨 +1)
+PASS kair04 1번째: 끝까지 깬다(레벨 +2, 포인트 +3)
 PASS kair04 → kair05 1번째: 하던 맵으로 이어진다
 PASS kair04 2번째: 보상 안내가 맞다
+PASS kair04 2번째: 고른 난이도다(hard)
 PASS kair05 → kair04 2번째: 처음 모습으로 열린다(적 39)
-PASS kair04 2번째: 끝까지 깬다(레벨 +1)
+PASS kair04 2번째: 끝까지 깬다(레벨 +3, 포인트 +7)
 PASS kair04 → kair05 2번째: 하던 맵으로 이어진다
 PASS kair07 1번째: 보상 안내가 맞다
+PASS kair07 1번째: 고른 난이도다(normal)
 PASS kair08 → kair07 1번째: 처음 모습으로 열린다(적 39)
-PASS kair07 1번째: 끝까지 깬다(레벨 +1)
+PASS kair07 1번째: 끝까지 깬다(레벨 +2, 포인트 +3)
 PASS kair07 → kair08 1번째: 하던 맵으로 이어진다
 PASS kair07 2번째: 보상 안내가 맞다
+PASS kair07 2번째: 고른 난이도다(hard)
 PASS kair08 → kair07 2번째: 처음 모습으로 열린다(적 39)
-PASS kair07 2번째: 끝까지 깬다(레벨 +1)
+PASS kair07 2번째: 끝까지 깬다(레벨 +3, 포인트 +7)
 PASS kair07 → kair08 2번째: 하던 맵으로 이어진다
 PASS kair10 1번째: 보상 안내가 맞다
+PASS kair10 1번째: 고른 난이도다(normal)
 PASS kair02 → kair10 1번째: 처음 모습으로 열린다(적 38)
-PASS kair10 1번째: 끝까지 깬다(레벨 +1)
+PASS kair10 1번째: 끝까지 깬다(레벨 +2, 포인트 +3)
 PASS kair10 → kair02 1번째: 하던 맵으로 이어진다
 PASS kair10 2번째: 보상 안내가 맞다
+PASS kair10 2번째: 고른 난이도다(hard)
 PASS kair02 → kair10 2번째: 처음 모습으로 열린다(적 38)
-PASS kair10 2번째: 끝까지 깬다(레벨 +1)
+PASS kair10 2번째: 끝까지 깬다(레벨 +3, 포인트 +7)
 PASS kair10 → kair02 2번째: 하던 맵으로 이어진다
 PASS hando01 1번째: 보상 안내가 맞다
+PASS hando01 1번째: 고른 난이도다(normal)
 PASS hando02 → hando01 1번째: 처음 모습으로 열린다(적 36)
-PASS hando01 1번째: 끝까지 깬다(레벨 +0)
+PASS hando01 1번째: 끝까지 깬다(레벨 +0, 포인트 +0)
 PASS hando01 → hando02 1번째: 하던 맵으로 이어진다
 PASS hando01 2번째: 보상 안내가 맞다
+PASS hando01 2번째: 고른 난이도다(hard)
 PASS hando02 → hando01 2번째: 처음 모습으로 열린다(적 36)
-PASS hando01 2번째: 끝까지 깬다(레벨 +0)
+PASS hando01 2번째: 끝까지 깬다(레벨 +0, 포인트 +0)
 PASS hando01 → hando02 2번째: 하던 맵으로 이어진다
 PASS murder01 1번째: 보상 안내가 맞다
+PASS murder01 1번째: 고른 난이도다(normal)
 PASS murder02 → murder01 1번째: 처음 모습으로 열린다(적 34)
-PASS murder01 1번째: 끝까지 깬다(레벨 +1)
+PASS murder01 1번째: 끝까지 깬다(레벨 +2, 포인트 +3)
 PASS murder01 → murder02 1번째: 하던 맵으로 이어진다
 PASS murder01 2번째: 보상 안내가 맞다
+PASS murder01 2번째: 고른 난이도다(hard)
 PASS murder02 → murder01 2번째: 처음 모습으로 열린다(적 34)
-PASS murder01 2번째: 끝까지 깬다(레벨 +1)
+PASS murder01 2번째: 끝까지 깬다(레벨 +3, 포인트 +7)
 PASS murder01 → murder02 2번째: 하던 맵으로 이어진다
 PASS murder03 1번째: 보상 안내가 맞다
+PASS murder03 1번째: 고른 난이도다(normal)
 PASS cult01 → murder03 1번째: 처음 모습으로 열린다(적 36)
-PASS murder03 1번째: 끝까지 깬다(레벨 +1)
+PASS murder03 1번째: 끝까지 깬다(레벨 +2, 포인트 +3)
 PASS murder03 → cult01 1번째: 하던 맵으로 이어진다
 PASS murder03 2번째: 보상 안내가 맞다
+PASS murder03 2번째: 고른 난이도다(hard)
 PASS cult01 → murder03 2번째: 처음 모습으로 열린다(적 36)
-PASS murder03 2번째: 끝까지 깬다(레벨 +1)
+PASS murder03 2번째: 끝까지 깬다(레벨 +3, 포인트 +7)
 PASS murder03 → cult01 2번째: 하던 맵으로 이어진다
 PASS cult05 1번째: 보상 안내가 맞다
+PASS cult05 1번째: 고른 난이도다(normal)
 PASS cult06 → cult05 1번째: 처음 모습으로 열린다(적 45)
-PASS cult05 1번째: 끝까지 깬다(레벨 +1)
+PASS cult05 1번째: 끝까지 깬다(레벨 +2, 포인트 +3)
 PASS cult05 → cult06 1번째: 하던 맵으로 이어진다
 PASS cult05 2번째: 보상 안내가 맞다
+PASS cult05 2번째: 고른 난이도다(hard)
 PASS cult06 → cult05 2번째: 처음 모습으로 열린다(적 45)
-PASS cult05 2번째: 끝까지 깬다(레벨 +1)
+PASS cult05 2번째: 끝까지 깬다(레벨 +3, 포인트 +7)
 PASS cult05 → cult06 2번째: 하던 맵으로 이어진다
 PASS cult04 1번째: 보상 안내가 맞다
+PASS cult04 1번째: 고른 난이도다(normal)
 PASS village → cult04 1번째: 처음 모습으로 열린다(적 41)
-PASS cult04 1번째: 끝까지 깬다(레벨 +1)
+PASS cult04 1번째: 끝까지 깬다(레벨 +2, 포인트 +3)
 PASS cult04 → village 1번째: 하던 맵으로 이어진다
 PASS cult04 2번째: 보상 안내가 맞다
+PASS cult04 2번째: 고른 난이도다(hard)
 PASS village → cult04 2번째: 처음 모습으로 열린다(적 41)
-PASS cult04 2번째: 끝까지 깬다(레벨 +1)
+PASS cult04 2번째: 끝까지 깬다(레벨 +3, 포인트 +7)
 PASS cult04 → village 2번째: 하던 맵으로 이어진다
 PASS 안쪽 오류가 없다
-
-R3355 play 154/154 통과
+R3355 play 192/192 통과
 PASS 곁일을 마친 사람으로 시작한다
 PASS dist02 1번째: 보상 안내가 맞다
+PASS dist02 1번째: 고른 난이도다(normal)
 PASS dist03 → dist02 1번째: 처음 모습으로 열린다(적 55)
-PASS dist02 1번째: 끝까지 깬다(레벨 +1)
+PASS dist02 1번째: 끝까지 깬다(레벨 +2, 포인트 +3)
 PASS dist02 → dist03 1번째: 하던 맵으로 이어진다
 PASS dist02 2번째: 보상 안내가 맞다
+PASS dist02 2번째: 고른 난이도다(hard)
 PASS dist03 → dist02 2번째: 처음 모습으로 열린다(적 55)
-PASS dist02 2번째: 끝까지 깬다(레벨 +1)
+PASS dist02 2번째: 끝까지 깬다(레벨 +3, 포인트 +7)
 PASS dist02 → dist03 2번째: 하던 맵으로 이어진다
 PASS dist05 1번째: 보상 안내가 맞다
+PASS dist05 1번째: 고른 난이도다(normal)
 PASS dist06 → dist05 1번째: 처음 모습으로 열린다(적 59)
-PASS dist05 1번째: 끝까지 깬다(레벨 +1)
+PASS dist05 1번째: 끝까지 깬다(레벨 +2, 포인트 +3)
 PASS dist05 → dist06 1번째: 하던 맵으로 이어진다
 PASS dist05 2번째: 보상 안내가 맞다
+PASS dist05 2번째: 고른 난이도다(hard)
 PASS dist06 → dist05 2번째: 처음 모습으로 열린다(적 59)
-PASS dist05 2번째: 끝까지 깬다(레벨 +1)
+PASS dist05 2번째: 끝까지 깬다(레벨 +3, 포인트 +7)
 PASS dist05 → dist06 2번째: 하던 맵으로 이어진다
 PASS ep1a09 1번째: 보상 안내가 맞다
+PASS ep1a09 1번째: 고른 난이도다(normal)
 PASS ep1a09b → ep1a09 1번째: 처음 모습으로 열린다(적 39)
-PASS ep1a09 1번째: 끝까지 깬다(레벨 +1)
+PASS ep1a09 1번째: 끝까지 깬다(레벨 +2, 포인트 +3)
 PASS ep1a09 → ep1a09b 1번째: 하던 맵으로 이어진다
 PASS ep1a09 2번째: 보상 안내가 맞다
+PASS ep1a09 2번째: 고른 난이도다(hard)
 PASS ep1a09b → ep1a09 2번째: 처음 모습으로 열린다(적 39)
-PASS ep1a09 2번째: 끝까지 깬다(레벨 +1)
+PASS ep1a09 2번째: 끝까지 깬다(레벨 +3, 포인트 +7)
 PASS ep1a09 → ep1a09b 2번째: 하던 맵으로 이어진다
 PASS ep1a11 1번째: 보상 안내가 맞다
+PASS ep1a11 1번째: 고른 난이도다(normal)
 PASS dreamRest → ep1a11 1번째: 처음 모습으로 열린다(적 48)
-PASS ep1a11 1번째: 끝까지 깬다(레벨 +1)
+PASS ep1a11 1번째: 끝까지 깬다(레벨 +2, 포인트 +3)
 PASS ep1a11 → dreamRest 1번째: 하던 맵으로 이어진다
 PASS ep1a11 2번째: 보상 안내가 맞다
+PASS ep1a11 2번째: 고른 난이도다(hard)
 PASS dreamRest → ep1a11 2번째: 처음 모습으로 열린다(적 48)
-PASS ep1a11 2번째: 끝까지 깬다(레벨 +1)
+PASS ep1a11 2번째: 끝까지 깬다(레벨 +3, 포인트 +7)
 PASS ep1a11 → dreamRest 2번째: 하던 맵으로 이어진다
 PASS ep1b03 1번째: 보상 안내가 맞다
+PASS ep1b03 1번째: 고른 난이도다(normal)
 PASS ep1b04 → ep1b03 1번째: 처음 모습으로 열린다(적 46)
-PASS ep1b03 1번째: 끝까지 깬다(레벨 +1)
+PASS ep1b03 1번째: 끝까지 깬다(레벨 +2, 포인트 +3)
 PASS ep1b03 → ep1b04 1번째: 하던 맵으로 이어진다
 PASS ep1b03 2번째: 보상 안내가 맞다
+PASS ep1b03 2번째: 고른 난이도다(hard)
 PASS ep1b04 → ep1b03 2번째: 처음 모습으로 열린다(적 46)
-PASS ep1b03 2번째: 끝까지 깬다(레벨 +1)
+PASS ep1b03 2번째: 끝까지 깬다(레벨 +3, 포인트 +7)
 PASS ep1b03 → ep1b04 2번째: 하던 맵으로 이어진다
 PASS ep1b06 1번째: 보상 안내가 맞다
+PASS ep1b06 1번째: 고른 난이도다(normal)
 PASS ep1b06b → ep1b06 1번째: 처음 모습으로 열린다(적 46)
-PASS ep1b06 1번째: 끝까지 깬다(레벨 +1)
+PASS ep1b06 1번째: 끝까지 깬다(레벨 +2, 포인트 +3)
 PASS ep1b06 → ep1b06b 1번째: 하던 맵으로 이어진다
 PASS ep1b06 2번째: 보상 안내가 맞다
+PASS ep1b06 2번째: 고른 난이도다(hard)
 PASS ep1b06b → ep1b06 2번째: 처음 모습으로 열린다(적 46)
-PASS ep1b06 2번째: 끝까지 깬다(레벨 +1)
+PASS ep1b06 2번째: 끝까지 깬다(레벨 +3, 포인트 +7)
 PASS ep1b06 → ep1b06b 2번째: 하던 맵으로 이어진다
 PASS ep1b08 1번째: 보상 안내가 맞다
+PASS ep1b08 1번째: 고른 난이도다(normal)
 PASS ep1b09 → ep1b08 1번째: 처음 모습으로 열린다(적 46)
-PASS ep1b08 1번째: 끝까지 깬다(레벨 +1)
+PASS ep1b08 1번째: 끝까지 깬다(레벨 +2, 포인트 +3)
 PASS ep1b08 → ep1b09 1번째: 하던 맵으로 이어진다
 PASS ep1b08 2번째: 보상 안내가 맞다
+PASS ep1b08 2번째: 고른 난이도다(hard)
 PASS ep1b09 → ep1b08 2번째: 처음 모습으로 열린다(적 46)
-PASS ep1b08 2번째: 끝까지 깬다(레벨 +1)
+PASS ep1b08 2번째: 끝까지 깬다(레벨 +3, 포인트 +7)
 PASS ep1b08 → ep1b09 2번째: 하던 맵으로 이어진다
 PASS u202 1번째: 보상 안내가 맞다
+PASS u202 1번째: 고른 난이도다(normal)
 PASS u204 → u202 1번째: 처음 모습으로 열린다(적 45)
-PASS u202 1번째: 끝까지 깬다(레벨 +1)
+PASS u202 1번째: 끝까지 깬다(레벨 +2, 포인트 +3)
 PASS u202 → u204 1번째: 하던 맵으로 이어진다
 PASS u202 2번째: 보상 안내가 맞다
+PASS u202 2번째: 고른 난이도다(hard)
 PASS u204 → u202 2번째: 처음 모습으로 열린다(적 45)
-PASS u202 2번째: 끝까지 깬다(레벨 +1)
+PASS u202 2번째: 끝까지 깬다(레벨 +3, 포인트 +7)
 PASS u202 → u204 2번째: 하던 맵으로 이어진다
 PASS u206 1번째: 보상 안내가 맞다
+PASS u206 1번째: 고른 난이도다(normal)
 PASS u203 → u206 1번째: 처음 모습으로 열린다(적 45)
-PASS u206 1번째: 끝까지 깬다(레벨 +1)
+PASS u206 1번째: 끝까지 깬다(레벨 +2, 포인트 +3)
 PASS u206 → u203 1번째: 하던 맵으로 이어진다
 PASS u206 2번째: 보상 안내가 맞다
+PASS u206 2번째: 고른 난이도다(hard)
 PASS u203 → u206 2번째: 처음 모습으로 열린다(적 45)
-PASS u206 2번째: 끝까지 깬다(레벨 +1)
+PASS u206 2번째: 끝까지 깬다(레벨 +3, 포인트 +7)
 PASS u206 → u203 2번째: 하던 맵으로 이어진다
 PASS last305 1번째: 보상 안내가 맞다
+PASS last305 1번째: 고른 난이도다(normal)
 PASS last301 → last305 1번째: 처음 모습으로 열린다(적 42)
-PASS last305 1번째: 끝까지 깬다(레벨 +1)
+PASS last305 1번째: 끝까지 깬다(레벨 +2, 포인트 +3)
 PASS last305 → last301 1번째: 하던 맵으로 이어진다
 PASS last305 2번째: 보상 안내가 맞다
+PASS last305 2번째: 고른 난이도다(hard)
 PASS last301 → last305 2번째: 처음 모습으로 열린다(적 42)
-PASS last305 2번째: 끝까지 깬다(레벨 +1)
+PASS last305 2번째: 끝까지 깬다(레벨 +3, 포인트 +7)
 PASS last305 → last301 2번째: 하던 맵으로 이어진다
 PASS last303 1번째: 보상 안내가 맞다
+PASS last303 1번째: 고른 난이도다(normal)
 PASS restLast3 → last303 1번째: 처음 모습으로 열린다(적 45)
-PASS last303 1번째: 끝까지 깬다(레벨 +1)
+PASS last303 1번째: 끝까지 깬다(레벨 +2, 포인트 +3)
 PASS last303 → restLast3 1번째: 하던 맵으로 이어진다
 PASS last303 2번째: 보상 안내가 맞다
+PASS last303 2번째: 고른 난이도다(hard)
 PASS restLast3 → last303 2번째: 처음 모습으로 열린다(적 45)
-PASS last303 2번째: 끝까지 깬다(레벨 +1)
+PASS last303 2번째: 끝까지 깬다(레벨 +3, 포인트 +7)
 PASS last303 → restLast3 2번째: 하던 맵으로 이어진다
 PASS kair05 1번째: 보상 안내가 맞다
+PASS kair05 1번째: 고른 난이도다(normal)
 PASS kair06 → kair05 1번째: 처음 모습으로 열린다(적 38)
-PASS kair05 1번째: 끝까지 깬다(레벨 +1)
+PASS kair05 1번째: 끝까지 깬다(레벨 +2, 포인트 +3)
 PASS kair05 → kair06 1번째: 하던 맵으로 이어진다
 PASS kair05 2번째: 보상 안내가 맞다
+PASS kair05 2번째: 고른 난이도다(hard)
 PASS kair06 → kair05 2번째: 처음 모습으로 열린다(적 38)
-PASS kair05 2번째: 끝까지 깬다(레벨 +1)
+PASS kair05 2번째: 끝까지 깬다(레벨 +3, 포인트 +7)
 PASS kair05 → kair06 2번째: 하던 맵으로 이어진다
 PASS kair08 1번째: 보상 안내가 맞다
+PASS kair08 1번째: 고른 난이도다(normal)
 PASS kair09 → kair08 1번째: 처음 모습으로 열린다(적 38)
-PASS kair08 1번째: 끝까지 깬다(레벨 +1)
+PASS kair08 1번째: 끝까지 깬다(레벨 +2, 포인트 +3)
 PASS kair08 → kair09 1번째: 하던 맵으로 이어진다
 PASS kair08 2번째: 보상 안내가 맞다
+PASS kair08 2번째: 고른 난이도다(hard)
 PASS kair09 → kair08 2번째: 처음 모습으로 열린다(적 38)
-PASS kair08 2번째: 끝까지 깬다(레벨 +1)
+PASS kair08 2번째: 끝까지 깬다(레벨 +3, 포인트 +7)
 PASS kair08 → kair09 2번째: 하던 맵으로 이어진다
 PASS kair02 1번째: 보상 안내가 맞다
+PASS kair02 1번째: 고른 난이도다(normal)
 PASS kair03 → kair02 1번째: 처음 모습으로 열린다(적 36)
-PASS kair02 1번째: 끝까지 깬다(레벨 +1)
+PASS kair02 1번째: 끝까지 깬다(레벨 +2, 포인트 +3)
 PASS kair02 → kair03 1번째: 하던 맵으로 이어진다
 PASS kair02 2번째: 보상 안내가 맞다
+PASS kair02 2번째: 고른 난이도다(hard)
 PASS kair03 → kair02 2번째: 처음 모습으로 열린다(적 36)
-PASS kair02 2번째: 끝까지 깬다(레벨 +1)
+PASS kair02 2번째: 끝까지 깬다(레벨 +3, 포인트 +7)
 PASS kair02 → kair03 2번째: 하던 맵으로 이어진다
 PASS hando02 1번째: 보상 안내가 맞다
+PASS hando02 1번째: 고른 난이도다(normal)
 PASS hando03 → hando02 1번째: 처음 모습으로 열린다(적 37)
-PASS hando02 1번째: 끝까지 깬다(레벨 +1)
+PASS hando02 1번째: 끝까지 깬다(레벨 +2, 포인트 +3)
 PASS hando02 → hando03 1번째: 하던 맵으로 이어진다
 PASS hando02 2번째: 보상 안내가 맞다
+PASS hando02 2번째: 고른 난이도다(hard)
 PASS hando03 → hando02 2번째: 처음 모습으로 열린다(적 37)
-PASS hando02 2번째: 끝까지 깬다(레벨 +1)
+PASS hando02 2번째: 끝까지 깬다(레벨 +3, 포인트 +7)
 PASS hando02 → hando03 2번째: 하던 맵으로 이어진다
 PASS murder02 1번째: 보상 안내가 맞다
+PASS murder02 1번째: 고른 난이도다(normal)
 PASS murder04 → murder02 1번째: 처음 모습으로 열린다(적 35)
-PASS murder02 1번째: 끝까지 깬다(레벨 +1)
+PASS murder02 1번째: 끝까지 깬다(레벨 +2, 포인트 +3)
 PASS murder02 → murder04 1번째: 하던 맵으로 이어진다
 PASS murder02 2번째: 보상 안내가 맞다
+PASS murder02 2번째: 고른 난이도다(hard)
 PASS murder04 → murder02 2번째: 처음 모습으로 열린다(적 35)
-PASS murder02 2번째: 끝까지 깬다(레벨 +1)
+PASS murder02 2번째: 끝까지 깬다(레벨 +3, 포인트 +7)
 PASS murder02 → murder04 2번째: 하던 맵으로 이어진다
 PASS cult01 1번째: 보상 안내가 맞다
+PASS cult01 1번째: 고른 난이도다(normal)
 PASS cult02 → cult01 1번째: 처음 모습으로 열린다(적 45)
-PASS cult01 1번째: 끝까지 깬다(레벨 +1)
+PASS cult01 1번째: 끝까지 깬다(레벨 +2, 포인트 +3)
 PASS cult01 → cult02 1번째: 하던 맵으로 이어진다
 PASS cult01 2번째: 보상 안내가 맞다
+PASS cult01 2번째: 고른 난이도다(hard)
 PASS cult02 → cult01 2번째: 처음 모습으로 열린다(적 45)
-PASS cult01 2번째: 끝까지 깬다(레벨 +1)
+PASS cult01 2번째: 끝까지 깬다(레벨 +3, 포인트 +7)
 PASS cult01 → cult02 2번째: 하던 맵으로 이어진다
 PASS cult06 1번째: 보상 안내가 맞다
+PASS cult06 1번째: 고른 난이도다(normal)
 PASS cult03 → cult06 1번째: 처음 모습으로 열린다(적 45)
-PASS cult06 1번째: 끝까지 깬다(레벨 +1)
+PASS cult06 1번째: 끝까지 깬다(레벨 +2, 포인트 +3)
 PASS cult06 → cult03 1번째: 하던 맵으로 이어진다
 PASS cult06 2번째: 보상 안내가 맞다
+PASS cult06 2번째: 고른 난이도다(hard)
 PASS cult03 → cult06 2번째: 처음 모습으로 열린다(적 45)
-PASS cult06 2번째: 끝까지 깬다(레벨 +1)
+PASS cult06 2번째: 끝까지 깬다(레벨 +3, 포인트 +7)
 PASS cult06 → cult03 2번째: 하던 맵으로 이어진다
 PASS 안쪽 오류가 없다
-
-R3355 play 146/146 통과
+R3355 play 182/182 통과
