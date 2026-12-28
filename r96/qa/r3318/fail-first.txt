@@ -20,3 +20,42 @@ FAIL 재기 전에 비워진 그림은 재지 않고 null {"crops":1}
 PASS 다 읽은 뒤(interactive)에는 전처럼 imageCrop 을 부른다 
 PASS 다 읽은 뒤(complete)에는 전처럼 imageCrop 을 부른다 
 R3318 FAIL 7/20
+
+# R3320 고치기 전 빌드
+FAIL 영웅 그림이 아직 안 와도 첫 화면이 열린다 "기다리는 중"
+PASS 나머지 그림을 뒤에서 부른다 
+PASS 지역에 들어갈 때는 영웅 그림을 기다린다 
+FAIL 그림이 오면 들어간다 "false"
+PASS 들어갔을 때 영웅 그림이 다 와 있다 
+FAIL 뒤에서 받는 그림이 실패해도 첫 화면은 열린다 "끝"
+R3320 FAIL 3/6
+
+# R3320, R3318·R3319 만 든 판
+FAIL 영웅 그림이 아직 안 와도 첫 화면이 열린다 "기다리는 중"
+PASS 나머지 그림을 뒤에서 부른다 
+PASS 지역에 들어갈 때는 영웅 그림을 기다린다 
+PASS 기다리는 동안 바로 로딩 화면이 떠 있다 
+FAIL 그림이 오면 들어간다 "false"
+PASS 들어갔을 때 영웅 그림이 다 와 있다 
+FAIL 뒤에서 받는 그림이 실패해도 첫 화면은 열린다 "끝"
+
+# R3320, 첫 화면만 먼저 열리게 하고 겹쳐 기다리는 네 곳은 아직 고치지 않은 판
+FAIL 기다리는 동안 바로 로딩 화면이 떠 있다 false
+
+# R3321 고치기 전(R3320 까지 든 판)
+PASS 쉼터가 열린다 
+PASS 아직 안 온 이펙트 그림이 있다(시험 조건) 
+FAIL 그 그림을 기다리지 않고 새 여정 시작이 끝난다 "{\"b\":\"아직\",\"started\":true,\"loading\":false,\"zone\":\"hub\",\"room\":\"hub\",\"
+PASS 이동한 뒤에도 안 온 그림이 있다(시험 조건) 
+FAIL 다음 지역 이동도 바로 끝난다 "{\"b\":\"아직\",\"m\":\"아직\",\"started\":true,\"loading\":false,\"zone\":\"dist00\",\"room\":\"dist00\",\"e
+FAIL 그림이 온 뒤에도 여정이 이어진다 "{\"b\":false,\"m\":true,\"started\":false,\"loading\":false,\"zone\":\"dist00\",\"room\":\"dist00\",\"err\"
+PASS 늦은 그림도 끝내 받는다 
+FAIL 쉼터가 열리자마자 넘어가도 시작이 취소되지 않는다 "{\"b\":false,\"started\":false,\"loading\":false,\"zone\":\"dist00\",\"room\":\"di
+PASS 그림이 모두 빠를 때도 시작된다 
+FAIL 불러오기도 늦은 그림을 기다리지 않는다 "아직"
+FAIL 늦은 그림이 끝내 실패해도 여정은 이어진다 "{\"b\":\"아직\",\"started\":true,\"loading\":false,\"zone\":\"hub\",\"room\":\"hub\",\"err\"
+R3321 FAIL 6/11
+
+# R3321, 실제 브라우저(gap.mjs: 쉼터가 열린 뒤 남은 그림을 9초 붙잡고 바로 dist00 으로)
+R3320 까지 든 판 2/2 취소: started=false "새 여정을 저장하지 못했습니다"
+고친 판 2/2 정상

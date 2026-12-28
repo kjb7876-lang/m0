@@ -115,7 +115,7 @@
  // Load the already packaged clinical door with native hospital preloads.
  const registerHospitalLeaf=()=>{const r=regionById?.ep1a08;if(r&&!r.paths.includes(hospitalLeafPath))r.paths.push(hospitalLeafPath);};
  const compileBase=compileWorld;compileWorld=function(...args){const result=compileBase.apply(this,args);registerHospitalLeaf();return result;};
- const warmHospitalLeaf=async()=>{if(solo()&&room?.id==='ep1a08')await ensureImages([hospitalLeafPath]);};
+ const warmHospitalLeaf=async()=>{if(solo()&&room?.id==='ep1a08')ensureImages([hospitalLeafPath]).catch(e=>warn('병원 문 그림: '+e.message));/* R3321: 뒤에서 받는다 */};
  const enterBase=enterRegion;enterRegion=async function(...args){const result=await enterBase.apply(this,args);if(result!==false)await warmHospitalLeaf();return result;};
  const restoreBase=restoreSave;restoreSave=async function(...args){const result=await restoreBase.apply(this,args);if(result!==false)await warmHospitalLeaf();return result;};
  registerHospitalLeaf();
