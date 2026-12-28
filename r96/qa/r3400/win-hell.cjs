@@ -14,7 +14,7 @@ const [,,HERO,ZONES,TIERS,LEVELS,SEEDS,LIM='300']=process.argv;const {openGame}=
   globalThis.QQ={room,e:want,on:null,td:null,lost:null,tk:0,low:1};return {boss:want.name,L,atk:Math.round(attackPower()),left0:player.points,bhp:Math.round(want.maxHp),tier:room.difficultyR63};})()`);
  const each=`(()=>{const e=QQ.e;if(e.hp>0&&e.spawnState==='active'&&Math.hypot(e.x-player.x,e.y-player.y)>9){player.x=e.x-2.2;player.y=e.y+1.2;player.path=null;}
   const h=player.hp;tick(1/30);if(player.hp<h)QQ.tk+=(h-player.hp)/maxHP();if(e.spawnState==='active')QQ.on??=time;if(QQ.on!=null&&(e.hp<=0||e.deadRecorded))QQ.td??=time;if(player.hp<=0)QQ.lost??=time;QQ.low=Math.min(QQ.low,player.hp/maxHP());})()`;
- for(let i=0;i<+LIM*30;i++){run(each);pump(1/30);skip();if(i%5===4)await rest();if(run('QQ.td!=null||QQ.lost!=null||room!==QQ.room'))break;}
+ for(let i=0;i<+LIM*30;i++){run(each);pump(1/30);skip();if(i%15===0)run('for(const k of ["BOSS_CINEMATIC_R568","BETRAYAL_VIDEO_R368","MAPS_PALACE_SLUM_R317"])window["__STORYWORLD_"+k+"__"]?.skip?.();0');if(i%5===4)await rest();if(run('QQ.td!=null||QQ.lost!=null||room!==QQ.room'))break;}
  console.log(JSON.stringify({h:HERO,z:Z,cfg,seed:+seed,...s0,...run(`(()=>{const e=QQ.e;return {win:QQ.td!=null,lost:QQ.lost!=null,T:+((QQ.td??QQ.lost??time)-QQ.on).toFixed(0),left:QQ.td!=null?0:+(e.hp/e.maxHp*100).toFixed(1),taken:+QQ.tk.toFixed(1),low:+QQ.low.toFixed(2),err:window.__STORYWORLD_STORY_HELL_R3400__?.inspect().lastError||null};})()`),wall:Math.round((Date.now()-w0)/1000)}));
  if(run('player.hp<=0'))run("player.hp=maxHP();player.dead=false;modal=null;loading=false;0");}
  process.exit(0);
