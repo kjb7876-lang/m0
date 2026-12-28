@@ -40,6 +40,10 @@ if(src&&ai){
  {const w=world([[14.8,4,15.2,16]]),e=w.mob(12,10);for(let i=0;i<30;i++){w.time+=1/30;w.moveAI3(e,w.player,1/30);}w.time+=.4;w.api.next(e,w.player);const c0=w.count();for(let i=0;i<20;i++){w.time+=.005;w.api.next(e,w.player);}ok('⑦ 거듭 물어도 벽을 다시 재지 않는다(.1초에 한 번만)',w.count()-c0<160,w.count()-c0);}
  /* ⑧ 영웅이 아닌 곳으로 갈 때 */
  {const w=world([[14.8,4,15.2,16]],{hero:[3,27]}),e=w.mob(18,10),r=w.chase(e,16,{x:12,y:10});ok('⑧ 제자리로 돌아갈 때도 벽을 돈다',r.d<1.4,r);const p=w.findPath(e,{x:18,y:10},w.room,.28);ok('⑧ 몹이 묻는 findPath 도 예산 없이 진짜 길을 준다',p.length>1&&w.enginePaths===0,p.length);}
+ /* R3313: 달리는 영웅이 벽에 잠깐 가려질 때마다 반대쪽으로 도는 길을 곧바로 내, 몹이 반 걸음 갔다 되돌아섰다(r2440 calm, cult04) */
+ {/* 위로 쫓던 몹: 영웅이 벽 뒤로 숨는 순간 가까운 길은 아래쪽이다. run = 영웅이 쉬지 않고 달린 시간(R2440 이 잰다) */const up=run=>{const w=world([[14.8,4,15.2,16]],{hero:[14.2,6]}),e=w.mob(14.3,13.2);if(run!==undefined)w.__STORYWORLD_MOB_AI_R2440__={flow:()=>({run})};for(let i=0;i<20;i++){w.time+=1/30;w.player.y=6-i*.01;w.moveAI3(e,w.player,1/30);}const y0=e.y;let first=null;for(let i=0;i<60;i++){w.time+=1/30;w.player.x=17+(i%2)*.6;w.player.y=11;w.moveAI3(e,w.player,1/30);if(first===null&&e.y>y0+.05)first=i/30;}return{first,go:e.y-y0};},u=up(3),v=up(.6),n=up();
+  ok('R3313 계속 달리는 영웅이 막 가려졌을 때 방금 걸어온 쪽으로 곧바로 되돌아서지 않는다(.3초 넘게 더 지켜본다)',u.first!==null&&u.first-v.first>=.3,[u,v]);ok('R3313 그래도 1초 안에는 돌아서 쫓는다',u.first!==null&&u.first<=1&&u.go>.5,u);
+  ok('R3313 달리다 멈추거나 막 달리기 시작한 영웅, 달리기를 재지 못하는 곳에서는 예전처럼 바로 돈다',v.first<.45&&n.first===v.first,[v,n]);}
  /* ⑨ 보이는가 */
  {const w=world([[14.8,4,15.2,16]]),e=w.mob(12,10),f=w.mob(20,14);ok('⑨ sees: 벽 너머 거짓, 트인 곳 참',w.api.sees(e)===false&&w.api.sees(f)===true);}
  /* 쏘는 적이 설 자리와 뒤로 밀지 않기 */

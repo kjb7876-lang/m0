@@ -12,7 +12,7 @@
 if(typeof window==='undefined'||window.__STORYWORLD_NAV_R3300__)return;
 const REV='R3300-terrain-nav-1',KEY='storyworld.r3300.nav',prefs={on:true,mob:true,hero:true};
 try{const s=JSON.parse(localStorage.getItem(KEY)||'null');for(const k of Object.keys(prefs))if(typeof s?.[k]==='boolean')prefs[k]=s[k];}catch(_){}
-const stats={asked:0,direct:0,flow:0,search:0,fields:0,popped:0,unreachable:0,waited:0,nudged:0,gaveWay:0,snapped:0,heroFound:0,wiped:0,errors:0};let lastError=null;const fail=e=>{stats.errors++;lastError=String(e?.stack||e?.message||e).slice(0,300);};
+const stats={asked:0,direct:0,flow:0,search:0,fields:0,popped:0,unreachable:0,waited:0,nudged:0,wary:0,gaveWay:0,snapped:0,heroFound:0,wiped:0,errors:0};let lastError=null;const fail=e=>{stats.errors++;lastError=String(e?.stack||e?.message||e).slice(0,300);};
 const fin=Number.isFinite,G=(f,d)=>{try{const v=f();return v===undefined?d:v;}catch(_){return d;}},T=()=>typeof time==='number'&&fin(time)?time:0;
 const here=()=>typeof room!=='undefined'&&room?room:null,hero=()=>typeof player!=='undefined'&&player&&fin(player.x+player.y)?player:null;
 
@@ -76,6 +76,11 @@ function search(S,rad,from,to,snap=0,limit=9000,share=false){if(share){frame();i
 // ── 적의 걸음 ── 엔진 moveAI3 가 묻는다
 const M=new WeakMap();let seed=0;const mem=e=>{let s=M.get(e);if(!s)M.set(e,s={j:(seed++*.618)%1,dAt:-1,direct:true,gx:0,gy:0,way:null,until:-1,path:null,pAt:-9,none:-1,x:e.x,y:e.y,mvAt:-1,near:-1,left:null,see:true,sAt:-1,last:-9});return s;};
 let budget=0,budT=-1;
+/* R3313: 영웅이 달리는 동안 벽 뒤로 잠깐 가려지면 가까운 길이 반대쪽으로 바뀌곤 한다. 곧바로 따르면 반 걸음 갔다가 영웅이 다시 보이는 순간 되돌아온다
+ * → 방금(2.5초 안) 걸은 쪽과 반대로 돌라는 길은 .4초 서서 지켜본 뒤에 따른다. 1초 넘게 계속 달리는 영웅에게만 그렇게 한다: 달리다 멈추는 영웅에게는 늦게 돌아서는 바람에 오히려 두 번 되돌아섰다(qa/r2440 dist03 12 → 18번) */
+const WARY=.4,LONG=1,longRun=()=>G(()=>window.__STORYWORLD_MOB_AI_R2440__.flow().run,0)>LONG;
+function wary(e,s,t){const g=s.go;if(!g||t-s.goAt>2.5||!longRun())return false;const dx=s.way.x-e.x,dy=s.way.y-e.y,l=Math.hypot(dx,dy);if(l<1e-4||(dx*g[0]+dy*g[1])/l>-.34)return false;
+ if(!(t-s.turnTo<.2&&t>=s.turnTo))s.turnAt=t;s.turnTo=t;if(t-s.turnAt>=WARY)return false;s.mvAt=t;stats.wary++;return true;}
 function next(e,goal){if(!prefs.on||!prefs.mob||!e||!goal||!fin(goal.x+goal.y)||!fin(e.x+e.y))return null;const r=here(),h=hero();if(!r||typeof blocked!=='function')return null;
  /* 영웅 곁에서 옆자리로 돌아 드는 걸음(R1685 등)은 벽을 도는 길이 아니다: 영웅이 보이고 4.5칸 안이면 엔진에 맡긴다. 여기서 맡으면 옆자리 대신 영웅에게 곧장 붙어 큰 몸이 영웅을 가렸다 */
  if(h){const q=Math.hypot(goal.x-h.x,goal.y-h.y);if(q>.3&&q<=3&&Math.hypot(e.x-h.x,e.y-h.y)<4.5&&sees(e)){const m=M.get(e);if(m){m.way=m.path=null;m.direct=true;m.dAt=-1;}return null;}}
@@ -83,11 +88,12 @@ function next(e,goal){if(!prefs.on||!prefs.mob||!e||!goal||!fin(goal.x+goal.y)||
   if(t-s.last>.3){s.x=e.x;s.y=e.y;s.mvAt=t;}s.last=t;
   /* 걸으라는데 .5초 동안 .12칸도 못 갔으면: 둘레를 새로 재고, 줄을 당기지 않고 바로 앞 마디부터 디딘다 */
   if(Math.hypot(e.x-s.x,e.y-s.y)>.12){s.x=e.x;s.y=e.y;s.mvAt=t;}const rad=s.rad!==undefined&&s.radOf===e.combatProfile?s.rad:(s.radOf=e.combatProfile,s.rad=radius(e)),g=gridOf(S,rad);
+  /* 방금 걸은 쪽 */if(!fin(s.lx)||t<s.goAt||Math.hypot(e.x-s.lx,e.y-s.ly)>1){s.lx=e.x;s.ly=e.y;s.go=null;s.goAt=t;}else{const l=Math.hypot(e.x-s.lx,e.y-s.ly);if(l>.12){s.go=[(e.x-s.lx)/l,(e.y-s.ly)/l];s.goAt=t;s.lx=e.x;s.ly=e.y;}}
   if(t-s.mvAt>.5){s.mvAt=t;s.near=t+.8;s.until=s.dAt=-1;s.path=null;forget(S,g,e.x,e.y);stats.nudged++;}
   const onHero=!!h&&Math.hypot(goal.x-h.x,goal.y-h.y)<=1.7,cut=onHero?Math.max(.35,Math.min(1,(Number(e.combatProfile?.attackShape?.range)||1.2)*.6)):.05;
   if(t>=s.dAt||Math.hypot(goal.x-s.gx,goal.y-s.gy)>.45){s.direct=t>=s.near&&clear(e.x,e.y,goal.x,goal.y,g.r,r,cut);s.dAt=t+.1+s.j*.05;s.gx=goal.x;s.gy=goal.y;}
   if(s.direct){s.way=null;s.path=null;e.nav=[];stats.direct++;return goal;}
-  if(s.way&&t<s.until&&Math.hypot(s.way.x-e.x,s.way.y-e.y)>.14){e.nav=[s.way];return s.way;}
+  if(s.way&&t<s.until&&Math.hypot(s.way.x-e.x,s.way.y-e.y)>.14){e.nav=[s.way];return onHero&&wary(e,s,t)?{x:e.x,y:e.y}:s.way;}
   if(t<s.none)return null;let w;
   if(onHero){w=follow(S,g,e,h,t<s.near);if(w)stats.flow++;}
   else{while(s.path&&s.path.length&&Math.hypot(s.path[0].x-e.x,s.path[0].y-e.y)<.2)s.path.shift();
@@ -96,7 +102,7 @@ function next(e,goal){if(!prefs.on||!prefs.mob||!e||!goal||!fin(goal.x+goal.y)||
    if(s.path&&s.path.length)w=s.path[0];else if(w!==null)w=false;}
   if(w===null){stats.waited++;e.nav=s.way?[s.way]:[];return s.way||goal;}/* 답을 기다리는 몇 장면은 하던 대로 걷는다 */
   if(!w){s.none=t+.7+s.j*.3;s.way=null;stats.unreachable++;return null;}
-  s.way={x:w.x,y:w.y};s.until=t+.22+s.j*.12;e.nav=[s.way];return s.way;
+  s.way={x:w.x,y:w.y};s.until=t+.22+s.j*.12;e.nav=[s.way];return onHero&&wary(e,s,t)?{x:e.x,y:e.y}:s.way;
  }catch(x){fail(x);return null;}}
 /* 둘레 m 칸(4분의 1)에서 기억한 막힘을 다시 재고, 달라진 것이 있으면 흐름을 새로 퍼뜨린다 */
 function forget(S,g,x,y,m=4){const ci=Math.round(x*4)-S.x0,cj=Math.round(y*4)-S.y0;let turn=false;for(let j=Math.max(0,cj-m);j<=Math.min(S.h-1,cj+m);j++)for(let i=Math.max(0,ci-m);i<=Math.min(S.w-1,ci+m);i++){const k=i+j*S.w,v=g.cell[k];if(!v)continue;g.cell[k]=0;if(free(S,g,i,j)!==(v===1))turn=true;}if(turn)g.field=null;return turn;}

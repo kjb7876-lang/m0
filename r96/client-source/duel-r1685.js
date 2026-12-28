@@ -126,7 +126,7 @@ function pace(st,e,s,h,t){if(s.open>t)return{stay:true};const d=hyp(e,h),ring=ST
 const SIDE=.05,reach=e=>Math.max(.8,(+e.combatProfile?.attackShape?.range||1)*.75);
 const veilOf=(e,h,R)=>{const z=sizeOf(e),hb=boxAt(h,HERO);return b=>{const p={x:h.x+Math.cos(b)*R,y:h.y+Math.sin(b)*R};return p.x+p.y>h.x+h.y-SIDE?cover(boxAt(p,z),hb):0;};};
 /* R3310: 돌아 드는 데 쓸 수 있는 시간(초). 예전에는 차례를 받은 때부터 1.1초를 세어, 걸어오는 동안이나 앞 공격이 그 시간을 다 써 버렸다 → 앞을 가린 자리에서 같은 적이 서너 번 거푸 쳤다. 이제 영웅 곁에서 실제로 돈 시간만 세고, 한 번 칠 때마다 새로 준다 */
-const ROUND=1.1,CLOSEIN=2.2,roundLeft=(e,s)=>(s.turned||0)<Math.min(1.8,ROUND*Math.max(1,1.5/(+e.speed||1.5)));/* 걸음이 느린 큰 몸은 1.8초까지 */
+const ROUND=1.1,CLOSEIN=2.2,BULKY=2.4,BRIEF=.45,roundLeft=(e,s)=>(s.turned||0)<(sizeOf(e)[1]>=BULKY?Math.min(1.8,ROUND*Math.max(1,1.5/(+e.speed||1.5))):BRIEF);/* 키가 BULKY 칸을 넘는 큰 몸만 넉넉히(걸음이 느리면 1.8초까지) 돈다. 보통 몸까지 1.1초씩 돌게 하니 둘러싼 무리가 치는 횟수가 줄고 싸움이 비었다(R3313) */
 /* 여럿이 맞선 싸움에서 아무도 치지 않은 지 QUIET 초가 지났으면 돌던 적도 손을 쓴다: 도느라 싸움이 비지 않게 */
 /* 영웅이 달리다 막 멎었을 때는 자리를 고쳐 잡지 않는다(R2440): 또 달리면 돌던 적이 되돌아선다. 막 차례를 받은 1.1초는 예전대로 돈다 */
 const SETTLE=.8,mayRound=(e,s,st,t)=>roundLeft(e,s)&&(t-(st.movedAt??-9)>SETTLE||t-s.since<ROUND);
