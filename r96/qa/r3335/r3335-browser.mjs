@@ -7,7 +7,7 @@ const DEV={mp:[375,629,1,[0,0,34,0]],ml:[812,331,1,[0,50,21,50]],ph:[844,390,1,[
 const PH=process.env.PHASE||'mp',ST=/^s[pl]$/.test(PH),[W,H,T,INS=[0,0,0,0]]=DEV[PH],OUT=process.env.OUT||'';if(OUT)fs.mkdirSync(OUT,{recursive:true});
 const rows=[],ok=(n,v,d='')=>{rows.push(!!v);console.log((v?'PASS ':'FAIL ')+PH+' '+n+(d!==''?' — '+(typeof d==='string'?d:JSON.stringify(d)):''));};
 const b=await chromium.launch({args:['--disable-dev-shm-usage','--autoplay-policy=no-user-gesture-required']});
-const c=await b.newContext({viewport:{width:W,height:H},hasTouch:!!T,isMobile:!!T}),p=await c.newPage();p.setDefaultTimeout(30000);
+const c=await b.newContext({viewport:{width:W,height:H},hasTouch:!!T,isMobile:!!T,deviceScaleFactor:+(process.env.DSF||1)}),p=await c.newPage();p.setDefaultTimeout(30000);
 const errs=[];p.on('pageerror',e=>errs.push(String(e.message).slice(0,160)));
 const cdp=await c.newCDPSession(p);if(T)await cdp.send('Emulation.setSafeAreaInsetsOverride',{insets:{top:INS[0],topMax:INS[0],right:INS[1],rightMax:INS[1],bottom:INS[2],bottomMax:INS[2],left:INS[3],leftMax:INS[3]}});
 const until=async(f,ms=120000)=>{const e=Date.now()+ms;while(Date.now()<e){try{if(await p.evaluate(f))return true;}catch(_){}await p.waitForTimeout(500);}return false;};
@@ -63,7 +63,8 @@ if(T&&PH!=='perf'){
   await p.evaluate(()=>document.getElementById('r1124Return').click());await p.waitForTimeout(300);}
  // 아래 안내: 화면 위에 얹혀 읽히고, 아무것도 안 덮는다
  await p.evaluate(()=>{document.getElementById('hint').textContent='포탈 · 버튼을 눌러 이동 · 마수궁 피난 거점';toastUntil=0;});await until(()=>{toastUntil=0;return document.getElementById('hint').checkVisibility();},15000);/* 알림이 떠 있는 동안은 안내가 물러나므로 알림이 진 뒤에 잰다 */
- const h=await p.evaluate(async()=>{const e=document.getElementById('hint');e.textContent='포탈 · 버튼을 눌러 이동 · 마수궁 피난 거점';await new Promise(r=>{const o=new MutationObserver(()=>{e.textContent='포탈 · 버튼을 눌러 이동 · 마수궁 피난 거점';o.disconnect();r();});o.observe(e,{childList:true});setTimeout(r,1500);});e.getAnimations?.().forEach(a=>a.finish?.());const g=document.createRange();g.selectNodeContents(e);const r=g.getBoundingClientRect(),s=getComputedStyle(e);return {l:r.left,t:r.top,r:r.right,b:r.bottom,f:parseFloat(s.fontSize),vis:e.checkVisibility()};});
+ const hintBox=()=>p.evaluate(async()=>{const e=document.getElementById('hint');e.textContent='포탈 · 버튼을 눌러 이동 · 마수궁 피난 거점';await new Promise(r=>{const o=new MutationObserver(()=>{e.textContent='포탈 · 버튼을 눌러 이동 · 마수궁 피난 거점';o.disconnect();r();});o.observe(e,{childList:true});setTimeout(r,1500);});e.getAnimations?.().forEach(a=>a.finish?.());const g=document.createRange();g.selectNodeContents(e);const r=g.getBoundingClientRect(),s=getComputedStyle(e);return {l:r.left,t:r.top,r:r.right,b:r.bottom,f:parseFloat(s.fontSize),vis:e.checkVisibility(),why:[document.getElementById('noticeShelfR63R2').dataset.toast,document.getElementById('toast').textContent.slice(0,30),+(toastUntil-time).toFixed(2),s.display,document.body.className.slice(-60)]};});
+ let h=await hintBox();for(let i=0;i<25&&!h.vis&&h.why[0]==='1';i++){await p.waitForTimeout(1500);h=await hintBox();}/* 재는 사이 새 알림이 뜨면 진 뒤 다시 */
  ok('아래 안내: 11px 이상, 다른 칸과 안 겹침',h.vis&&h.f>=11&&!hit(h,nb.box)&&!hit(h,o1)&&!hit(h,o2)&&!hit(h,act)&&h.b<=H-Math.min(8,INS[2]),h);
 }
 if(!T){
