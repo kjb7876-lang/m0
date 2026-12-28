@@ -1,0 +1,15 @@
+// R3420 보스 스킬 일곱 개를 장착했을 때 한 장면에 드는 계산(ms)을 장착 전·후로 견준다(헤드리스, 그래픽 비용은 알 수 없음). r1700/lib.mjs 의 가상 시계를 쓴다.
+//  SW_URL=… SCN=story:kair03,survival:14,tower3d:30 VIEW=1280x720 TOUCH= node frame.mjs
+//  본편·무한생존은 한 판 안에서 장착 0 / 7 을 번갈아(4번씩) 재고, 완전 3D 탑은 들어갈 때 장착을 읽으므로 판을 따로 연다.
+import {open,quant,mean} from '../r1700/lib.mjs';
+const E=process.env,N=+(E.N||120),WARM=+(E.WARM||150),IDS=[3,16,29,42,55,68,81];
+const wear=(A,on)=>A(([on,IDS])=>{const B=__STORYWORLD_BOSS_SKILLS_R3420__,P=B.pure,test=window.__STORYWORLD_CHEAT777__.active()===true;if(!test){const S=P.blank();for(const i of IDS){P.add(S,B.data.rows[i].id,2);if(on)P.equip(S,B.uid(S.items.at(-1)));}localStorage.setItem('storyworld.r3420.bossSkills',JSON.stringify(P.pack(S)));const e=new Event('storage');e.key='storyworld.r3420.bossSkills';dispatchEvent(e);}
+ else{for(const u of B.store().eq.slice())if(u)B.unequip(u);if(on)for(const i of IDS){const id=B.data.rows[i].id;let it=B.store().items.find(q=>q.id===id);if(!it){B.gain(id,2);it=B.store().items.at(-1);}B.equip(B.uid(it));}}return B.equipped().filter(Boolean).length;},[on,IDS]);
+const block=(A,n)=>A(async n=>{const L=[],F=__STORYWORLD_BOSS_SKILL_FIGHT_R3421__,f0=F.inspect();let en=0;for(let i=0;i<n;i+=10){try{keys.add('attack');player.hp=maxHP();}catch(_){}await __vt.run(10,null,L,1);en+=(room?.enemies||[]).filter(e=>e.hp>0).length;}const f1=F.inspect();return {ms:L.map(e=>e[0]+e[1]+e[2]),en:en/(n/10),casts:f1.casts-f0.casts,tower:f1.towerCasts-f0.towerCasts,draw:f1.ms-f0.ms,draws:f1.draws-f0.draws,err:f1.lastError};},n);
+for(const scn of E.SCN.split(',')){const three=/^tower3d/.test(scn),out={0:[],7:[]},info={casts:0,draw:0,draws:0,en:0,n:0,err:null};
+ for(const pass of three?[0,7]:[1]){const S=await open(three?{QUERY:'?tower3d87=1',LS:JSON.stringify({'storyworld.r1487.towerView':'full3d'})}:{}),{A}=S;if(!/^survival/.test(scn))await S.boot();if(three)await wear(A,pass>0);await S.go(scn);await S.pilot();
+  if(three)await A(async()=>{const T=window.__STORYWORLD_TOWER_FULL3D_R1487__;for(let i=0;i<60&&!T.state().active;i++){try{T.enter3d();}catch(_){}await __vt.run(20);}T.qa.heroInvuln?.(true);});
+  await A(async n=>{await __vt.run(n,null,[],1);},WARM);const plan=three?[pass,pass,pass]:[0,7,0,7,0,7,0,7];
+  for(const k of plan){if(!three){await wear(A,k>0);await A(async()=>{await __vt.run(40,null,[],1);});}const r=await block(A,N);out[k].push(...r.ms);if(k){info.casts+=r.casts+r.tower;info.draw+=r.draw;info.draws+=r.draws;info.n+=N;}info.en+=r.en/plan.length;info.err||=r.err;}
+  const errs=await S.errs();if(errs.length)console.log('오류',errs.slice(0,3));if(three)console.log('  3D',pass,await A(()=>window.__STORYWORLD_TOWER_FULL3D_R1487__.state().active));await S.b.close();}
+ console.log(`## ${scn} ${E.VIEW||'1280x720'} 적 ${(info.en/(three?2:1)).toFixed(0)} | 장착 0: 평균 ${mean(out[0])} 가운데 ${quant(out[0],.5)} 95% ${quant(out[0],.95)} | 장착 7: 평균 ${mean(out[7])} 가운데 ${quant(out[7],.5)} 95% ${quant(out[7],.95)} ms | 발동 ${info.casts}번, 스킬 그리기 ${(info.draw/info.n).toFixed(3)}ms/장면, 조각 ${(info.draws/info.n).toFixed(1)}/장면${info.err?' | 오류 '+info.err:''}`);}

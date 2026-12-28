@@ -51338,6 +51338,11 @@
       "sha256": "45c9a845a6ecea689c08d46fb4939d5b72f06e96fdbcc4b843e6bd095ec4757e"
     },
     {
+      "path": "assets/r3420/icons.webp",
+      "bytes": 326608,
+      "sha256": "805403b19e1102842adb987cbb48bfb65ad000319beae63610092e281cf96148"
+    },
+    {
       "path": "assets/r349/hwando-a-r49.webp",
       "bytes": 29682,
       "sha256": "e8a87105b31f67742049c486ecbe35a6e01d3f3bd878121e9faad25a170ba472"
@@ -99948,9 +99953,29 @@
       "sha256": "5f5f0ddac9fde7d25e849af9bee51ce7e39078a6bbfde4091cfcbf96f2914ec9"
     },
     {
+      "path": "boss-skill-core-r3420.js",
+      "bytes": 22221,
+      "sha256": "f76bf2191082762836dfef3d6f9e576110994bdcb5e82e042bd3e15f68387500"
+    },
+    {
+      "path": "boss-skill-data-r3420.js",
+      "bytes": 18830,
+      "sha256": "831cfa062d4c6fce8f4a57603bb213e6bead8fa76ea724b91d8da010e2e92134"
+    },
+    {
+      "path": "boss-skill-fight-r3421.js",
+      "bytes": 18767,
+      "sha256": "ef70b303a96d0d359536e39864b853d63dedffcbfa09639e8e82c73df05a73dc"
+    },
+    {
       "path": "boss-skill-mix-r1465.js",
       "bytes": 16015,
       "sha256": "5d9efad7ea76235a17efd47f6aa2c42882b4d8b96510e65bb6383e4966d3b5d6"
+    },
+    {
+      "path": "boss-skill-window-r3422.js",
+      "bytes": 39283,
+      "sha256": "fe40cc9377830be45563fab0099f01057d4b2ce774fbddda5d3b9bbc343bc3c8"
     },
     {
       "path": "boss-stage-r1641.js",
@@ -101899,8 +101924,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 6628515,
-      "sha256": "20e7ef2aa4bf40171dd0403f925ede0e3eadad17f360d5efdec0f6d335aaf4a6"
+      "bytes": 6628858,
+      "sha256": "cfb808ea680dc876d94ed5c30a494cc71793dd43cde603c8836f402a3a4db8a5"
     },
     {
       "path": "ink-chars-r1090.js",
@@ -103674,8 +103699,8 @@
     },
     {
       "path": "spirit-beast-passive.js",
-      "bytes": 32764,
-      "sha256": "b6fa6127d96692abc8e7413d33b791c25b077aaf01df16c544904bfb7d3b3551"
+      "bytes": 32865,
+      "sha256": "3655269d8752ffc33c8491f39f94c1dbb0de8c54d3602aa90872e07766464875"
     },
     {
       "path": "spirit-beast-render.js",
@@ -104368,9 +104393,9 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 20873,
-  "totalBytes": 2960294454,
-  "webHTMLSha256": "20e7ef2aa4bf40171dd0403f925ede0e3eadad17f360d5efdec0f6d335aaf4a6",
+  "fileCount": 20878,
+  "totalBytes": 2960720607,
+  "webHTMLSha256": "cfb808ea680dc876d94ed5c30a494cc71793dd43cde603c8836f402a3a4db8a5",
   "largest": [
     {
       "path": "index.html",

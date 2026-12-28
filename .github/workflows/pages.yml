@@ -2784,6 +2784,11 @@ jobs:
           node r96/qa/r2760/r2760-survival-cpu-check.cjs
           node r96/qa/r2761/r2761-cpu-check.cjs
           node r96/qa/r1748/r1748-small-flaws-cpu-check.cjs
+      - name: R3420 헬 보스 스킬 — 드랍·보관 777·장착 7·칭호·발동(CPU)
+        run: |
+          node r96/qa/r3420/r3420-cpu-check.cjs
+          node r96/qa/r3420/r3420-play-check.cjs
+          pids=(); for i in 1 2 3; do node r96/qa/r3420/r3420-play-check.cjs skills $i/3 & pids+=($!); done; for p in "${pids[@]}"; do wait "$p"; done
       - name: R1740 큰 방 볼거리와 바닥 선 CPU 검사
         run: node r96/qa/r1740/r1740-sights-cpu-check.cjs
       - name: R1740 넓은 방에서도 올가미 대형이 조여 온다(CPU)
