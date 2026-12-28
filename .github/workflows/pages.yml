@@ -1662,6 +1662,7 @@ jobs:
           node r96/qa/r2919/r2919-soul-off-gun-cpu-check.cjs
           node r96/qa/r3100/r3100-first-arrow-cpu-check.cjs
           node r96/qa/r3101/r3101-release-wrist-cpu-check.cjs
+          node r96/qa/r3104/r3104-lauren-r-cpu-check.cjs
           echo slayer ego lauren neon persona seoha michaela hunter gunner rest | tr ' ' '\n' | xargs -P 4 -I{} node r96/qa/r2581/r2581-foot-ink-cpu-check.cjs {}
           echo slayer ego lauren neon persona seoha michaela hunter gunner hwando game | tr ' ' '\n' | xargs -P 4 -I{} node r96/qa/r2582/r2582-gaze-cpu-check.cjs {}
           node r96/qa/r2579/r2579-hwando-body-cpu-check.cjs
@@ -1797,6 +1798,7 @@ jobs:
           node r96/qa/r1921/frame-clip.cjs
           node r96/qa/r3158/frame-wide-cpu-check.cjs
           node r96/qa/r3160/strong-strike-cpu-check.cjs
+          node r96/qa/r3380/body-sense-cpu-check.cjs
           node r96/qa/r3159/leave-in-light-cpu-check.cjs
           node r96/qa/r2657/first-size-cpu-check.cjs
           # R3220~R3234 기믹을 풀면 보스가 무너진 것이 한눈에 보인다, 스토리텔러와 순찰자의 제 큰 동작
