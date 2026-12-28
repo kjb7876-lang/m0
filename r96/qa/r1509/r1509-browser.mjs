@@ -17,6 +17,8 @@ const skip=()=>p.evaluate(()=>{for(let i=0;i<160&&storyScene;i++)advanceScene();
 await p.evaluate(async()=>{await window.__STORYWORLD_CHEAT777__.activate('777');});await p.waitForFunction(()=>!loading,null,{timeout:90000});await skip();
 const st=()=>p.evaluate(A+'.state()');
 const waitT=async(sec,wall=120000)=>{const t0=(await st()).t,w0=Date.now();while(Date.now()-w0<wall){const s=await st();if(!s.active||s.t-t0>=sec)return s;await p.waitForTimeout(60);}return st();};
+/* A 는 누르고 있는 동안 도는 장면에서만 나간다. 느린 러너에서 눌렀다 바로 떼면 그 사이에 장면이 안 돌아 공격이 통째로 빠진다(R3350) → 게임 시간이 한 칸 갈 때까지 누른다 */
+const tapA=async()=>{await p.keyboard.down('a');await waitT(1e-4);await p.keyboard.up('a');};
 const fight=()=>p.waitForFunction(()=>{const s=window.__STORYWORLD_TOWER_FULL3D_R1487__.state();return s.active&&s.phase==='fight';},null,{timeout:240000});
 const setHero=id=>p.evaluate(id=>{player.hero=id==='persona'?'lauren':id==='ego'?'hwando':id;player.personaHeroR1113=id==='persona';player.egoSovereignR1046=id==='ego';},id);
 await setHero(HEROES[0]);
@@ -54,10 +56,10 @@ for(let i=0;i<HEROES.length;i++){const id=HEROES[i];
  ok(`④ ${id}: 한지 톤 재질·먹 테두리`,!!(pr&&(REBUILT.has(id)?pr.look:id==='hwando'?LOOK(pr):pr.tone)>=pr.mats-pr.ink&&pr.ink>0),pr&&{tone:pr.tone,look:pr.look,mats:pr.mats,ink:pr.ink});
  ok(`⑤ ${id}: R1503 모션 겹침이 새 모델에 잡힘(다리 뼈·걷기 발·공격 타격 순간)`,!!(m&&m.heroPrep&&m.heroPrep.legs>=4&&m.heroPrep.v0>0&&m.heroPrep.atk&&m.heroPrep.atk.peak>0&&!m.errors),m&&{prep:m.heroPrep,errors:m.errors,last:m.last});
  // ⑧ 슬레이어 대검 두 손(R1360): 공격하는 동안 왼손이 칼자루를 잡음(IK 가중치 1 까지, 왼손-칼자루 틈 ≤ 6 cm)
- if(id==='slayer'){let wMax=0,gapMin=9,fr0=((await HM()).slayer||{}).frames||0;for(let j=0;j<3;j++){await p.keyboard.press('a');for(let q=0;q<8;q++){await waitT(.06);const h=(await HM()).slayer||{};if(h.weight>wMax)wMax=h.weight;if(h.weight>.95&&h.gap!=null)gapMin=Math.min(gapMin,h.gap);}await waitT(.5);}
+ if(id==='slayer'){let wMax=0,gapMin=9,fr0=((await HM()).slayer||{}).frames||0;for(let j=0;j<3;j++){await tapA();for(let q=0;q<8;q++){await waitT(.06);const h=(await HM()).slayer||{};if(h.weight>wMax)wMax=h.weight;if(h.weight>.95&&h.gap!=null)gapMin=Math.min(gapMin,h.gap);}await waitT(.5);}
   const h=(await HM()).slayer||{};ok('⑧ 슬레이어: 공격 때 왼손도 대검 자루를 쥠(두 손)',(h.frames||0)>fr0&&wMax>.95&&gapMin<=.06,{wMax,gapMin,frames:(h.frames||0)-fr0});}
  // ⑨ 헌터 활(R1364): 쏠 때 시위가 당기는 손 쪽으로 ≥ 8 cm 당겨지고, 시위·활이 어두운 몸 위에서도 보이게 밝게
- if(id==='hunter'){let pm=0;for(let j=0;j<3;j++){await p.keyboard.press('a');for(let q=0;q<6;q++){await waitT(.03);const h=(await HM()).bow||{};pm=Math.max(pm,h.pull||0,h.pullMax||0);/* 당김은 게임 .1초뿐이라 짧게 물어서는 놓침 → 모듈이 그린 칸마다 잰 최대값도 봄 */}await waitT(.5);}
+ if(id==='hunter'){let pm=0;for(let j=0;j<3;j++){await tapA();for(let q=0;q<6;q++){await waitT(.03);const h=(await HM()).bow||{};pm=Math.max(pm,h.pull||0,h.pullMax||0);/* 당김은 게임 .1초뿐이라 짧게 물어서는 놓침 → 모듈이 그린 칸마다 잰 최대값도 봄 */}await waitT(.5);}
   const h=(await HM()).bow||{};ok('⑨ 헌터: 쏠 때 시위를 당김(≥ .08 m)',!!h.string&&pm>=.08,{pm,bow:h});
   const lum=await p.evaluate(()=>new Promise(res=>{const r=window.__STORYWORLD_PHASE1__.controller.state.three.renderer;const o=r.render;r.render=function(S,c){r.render=o;let L=[];S.traverse(x=>{if(!x.isMesh)return;let w=false;for(let n=x;n;n=n.parent)if(/^r1509-hunter-weapon$/.test(n.name||''))w=true;if(!w)return;for(const m of [].concat(x.material)){const e=m.emissive?(m.emissive.r+m.emissive.g+m.emissive.b)/3*(m.emissiveIntensity==null?1:m.emissiveIntensity):0;L.push(+e.toFixed(3));}});res(L);return o.apply(this,arguments);};}));
   ok('⑨ 헌터: 활 부품마다 스스로 빛(어두운 방·몸 위에서 보이게, 평균 ≥ .08·시위 ≥ .5)',lum.length>0&&lum.reduce((x,y)=>x+y,0)/lum.length>=.08&&Math.max(...lum)>=.5,{lum});}

@@ -19,6 +19,8 @@ const skip=()=>p.evaluate(()=>{for(let i=0;i<160&&storyScene;i++)advanceScene();
 await p.evaluate(async()=>{await window.__STORYWORLD_CHEAT777__.activate('777');});await p.waitForFunction(()=>!loading,null,{timeout:90000});await skip();
 const st=()=>p.evaluate(A+'.state()');const qa=(fn,...a)=>p.evaluate(([fn,a])=>window.__STORYWORLD_TOWER_FULL3D_R1487__.qa[fn](...a),[fn,a]);
 const waitT=async(sec,wall=120000)=>{const t0=(await st()).t,w0=Date.now();while(Date.now()-w0<wall){const s=await st();if(!s.active||s.t-t0>=sec)return s;await p.waitForTimeout(60);}return st();};
+/* A 는 누르고 있는 동안 도는 장면에서만 나간다. 느린 러너에서 눌렀다 바로 떼면 그 사이에 장면이 안 돌아 공격이 통째로 빠진다(R3350) → 게임 시간이 한 칸 갈 때까지 누른다 */
+const tapA=async()=>{await p.keyboard.down('a');await waitT(1e-4);await p.keyboard.up('a');};
 for(let i=0;i<30;i++){try{await p.evaluate(n=>window.__STORYWORLD_TOWER_R1431__.enter({floor:n}),FLOOR);break;}catch(e){await p.waitForTimeout(1000);}}
 await p.waitForFunction(()=>{const s=window.__STORYWORLD_TOWER_FULL3D_R1487__.state();return s.active&&s.phase==='fight';},null,{timeout:240000});
 await waitT(1.6);
@@ -49,7 +51,7 @@ const tdist=(A1,B1)=>{let m=0;for(let t=.04;t<=.42;t+=.02)m=Math.max(m,sd(sig(at
 const tilt=q=>{const [x,y,z,w]=q;const uy=1-2*(x*x+z*z);return Math.acos(Math.max(-1,Math.min(1,uy)));};
 await qa('heroInvuln',true);await qa('freezeBoss',true);await qa('heroAt',0,4);await qa('bossAt',0,-5);await qa('look',0,-.3);await waitT(.6);
 // ① 연타
-const C=[];for(let i=0;i<3;i++){C.push(traj(await rec(()=>p.keyboard.press('a'),.5)));}
+const C=[];for(let i=0;i<3;i++){C.push(traj(await rec(()=>tapA(),.5)));}
 {const s=await st();ok('① 연타 1·2·3 몸짓이 서로 다름(최대 차 ≥ .25 rad)',tdist(C[0],C[1])>=.25&&tdist(C[1],C[2])>=.25&&tdist(C[0],C[2])>=.25,{d01:tdist(C[0],C[1]),d12:tdist(C[1],C[2]),d02:tdist(C[0],C[2]),kind:s.kind});}
 await waitT(1.2);
 // ② 기술
@@ -61,9 +63,15 @@ await waitT(1.2);
 {await p.keyboard.down('ArrowRight');await waitT(.12);const L=await rec(()=>p.keyboard.press('s'),.4);await p.keyboard.up('ArrowRight');let m=0;for(const f of L)m=Math.max(m,tilt(f.wrapQ));ok('③ 움직이며 S 블링크 때 몸이 구름(래퍼 기울기 최대 ≥ 1.5 rad)',m>=1.5,{max:+m.toFixed(3),n:L.length});}
 await waitT(1);
 // ④ 피격
-{await qa('heroInvuln',false);const L=await rec(()=>qa('hurt',.03),.7);/* 환도(R1586)는 몸 묶음을 통째로 기울이지 않고 발을 딛은 채 상체가 받는다 → 묶음과 가슴 가운데 더 기운 쪽으로 잰다. 가슴은 맞기 직전부터 기운 각(반응이 없으면 여전히 0) */
+/* 가만히 선 환도도 숨 쉬며 가슴이 .1 rad 까지 오르내린다(R1581 stand, 한 숨 2π/1.9초). 맞은 뒤 0.7초의 각에는 그 숨이 섞여, 맞는 때에 따라 몸이 다 돌아왔는데도 .04 를 넘는다(R3350).
+   → 한 숨을 먼저 재서 0.7초 앞뒤로 가슴 각이 가장 비슷한 때를 고르고, 다음 숨의 같은 때에 때린다. 재는 법과 기준(.12 · .04)은 그대로 */
+const BREATH=2*Math.PI/1.9,upOf=([x,y,z,w])=>[2*(x*y+w*z),1-2*(x*x+z*z),2*(y*z-w*x)];
+const calmAt=L=>{const gap=(t,d)=>{const a=upOf(at(L,t).spineQ),b=upOf(at(L,t+d).spineQ);return Math.acos(Math.max(-1,Math.min(1,a[0]*b[0]+a[1]*b[1]+a[2]*b[2])));};let best=L[0].t,m=9;
+ for(let t=L[0].t;t<=L[0].t+BREATH;t+=.05){const g=Math.max(gap(t,.7),gap(t,.8),gap(t+.1,.7),gap(t+.1,.8));if(g<m){m=g;best=t;}}return {t:best+BREATH,rest:m};};
+{const calm=calmAt(await rec(null,BREATH+.9));for(let i=0;i<4;i++){const s=await st();if(s.t>=calm.t)break;await waitT(calm.t-s.t);}
+ await qa('heroInvuln',false);const L=await rec(async()=>{await waitT(1e-4);/* 맞기 직전 자세가 첫 칸에 꼭 담기게 */await qa('hurt',.03);},.7);/* 환도(R1586)는 몸 묶음을 통째로 기울이지 않고 발을 딛은 채 상체가 받는다 → 묶음과 가슴 가운데 더 기운 쪽으로 잰다. 가슴은 맞기 직전부터 기운 각(반응이 없으면 여전히 0) */
  const up=([x,y,z,w])=>[2*(x*y+w*z),1-2*(x*x+z*z),2*(y*z-w*x)],u0=up(L[0].spineQ),lean=f=>Math.max(tilt(f.wrapQ),Math.acos(Math.max(-1,Math.min(1,up(f.spineQ).reduce((a,v,i)=>a+v*u0[i],0)))));let m=0,mt=0;for(const f of L){const a=lean(f);if(a>m){m=a;mt=f.t-L[0].t;}}const end=lean(L[L.length-1]);
- ok('④ 피격 때 몸(묶음이나 가슴) 젖힘(≥ .12 rad) 뒤 0.7초에 제자리(< .04)',m>=.12&&end<.04,{max:+m.toFixed(3),at:+mt.toFixed(2),end:+end.toFixed(3)});await qa('heroInvuln',true);}
+ ok('④ 피격 때 몸(묶음이나 가슴) 젖힘(≥ .12 rad) 뒤 0.7초에 제자리(< .04)',m>=.12&&end<.04,{max:+m.toFixed(3),at:+mt.toFixed(2),end:+end.toFixed(3),rest:+calm.rest.toFixed(3)});await qa('heroInvuln',true);}
 await waitT(.6);
 // ⑥⑦ 보스 휘두르기·내려찍기 타격 맞춤(클립의 가장 빠른 뼈 움직임 시각 vs 예고 끝 시각)
 const strike=async(pat)=>{await qa('bossAt',0,-5);await qa('heroAt',0,4);await waitT(.8);await qa('freezeBoss',false);
@@ -92,7 +100,7 @@ await waitT(1);
 await waitT(.6);
 // ⑬ 걸으면서 공격: 상체는 공격, 다리는 걷기(다리 섞기 동작) + 영웅 공격 클립 타격 순간이 적중 시각(.16초)에 오게 빨라짐
 {await qa('heroAt',0,6);await qa('look',0,-.3);await waitT(.3);const m0=await p.evaluate(()=>{const M=window.__STORYWORLD_TOWER_MOTION_R1503__;return M?M.debug().legMix:0;});
- await p.keyboard.down('ArrowUp');await waitT(.15);await p.keyboard.press('a');await waitT(.35);await p.keyboard.up('ArrowUp');
+ await p.keyboard.down('ArrowUp');await waitT(.15);await tapA();await waitT(.35);await p.keyboard.up('ArrowUp');
  const d=await p.evaluate(()=>{const M=window.__STORYWORLD_TOWER_MOTION_R1503__;return M?M.debug():null;});
  ok('⑬ 걸으며 공격 때 다리는 걷기 유지(다리 섞기 동작)',!!(d&&d.legMix>m0),{before:m0,after:d&&d.legMix});
  ok('⑬ 영웅 공격 클립 타격 순간 = 적중 시각(배속 = 순간×길이÷.16, 1배 초과)',!!(d&&d.heroAtk&&d.heroAtk.speed>1&&Math.abs(d.heroAtk.peak*d.heroAtk.dur/d.heroAtk.speed-.16)<.02),d&&d.heroAtk);}
@@ -104,13 +112,13 @@ try{await p.screenshot({path:OUT+'r1503-fight.png'});}catch(_){}
  await p.waitForFunction(()=>{const s=window.__STORYWORLD_TOWER_FULL3D_R1487__.state();return s.active&&s.phase==='fight';},null,{timeout:180000}).catch(()=>{});await waitT(1);
  await p.waitForFunction(()=>!!window.__r1503,null,{timeout:60000}).catch(()=>{});
  await qa('heroInvuln',true);await qa('freezeBoss',true);await qa('heroAt',0,4);await qa('bossAt',0,-5);await qa('look',0,-.3);await waitT(.6);
- const s=await st();const G=[];for(let i=0;i<3;i++){await waitT(.5);G.push(traj(await rec(()=>p.keyboard.press('a'),.5)));}
+ const s=await st();const G=[];for(let i=0;i<3;i++){await waitT(.5);G.push(traj(await rec(()=>tapA(),.5)));}
  ok('⑭ 원거리 연타 1·2·3 몸짓이 서로 다름(≥ .15 rad)',s.kind==='ranged'&&tdist(G[0],G[1])>=.15&&tdist(G[1],G[2])>=.15&&tdist(G[0],G[2])>=.15,{kind:s.kind,d01:tdist(G[0],G[1]),d12:tdist(G[1],G[2]),d02:tdist(G[0],G[2])});
  await qa('heroAt',0,6);await p.keyboard.down('ArrowUp');await waitT(.5);await p.keyboard.up('ArrowUp');await waitT(.2);
  const r=await p.evaluate(()=>{const M=window.__STORYWORLD_TOWER_MOTION_R1503__;if(!M||!M.simSlip)return null;const hw=M.debug().heroWalk;return {now:M.simSlip('hero'),old:hw?M.simSlip('hero',{ts:Math.min(2.4,Math.max(1,hw.sp/2.1)),k:1}):null,hw,atk:M.debug().heroAtk};});
  ok('⑭ 원거리 영웅 걷기 발 미끄러짐 옛 배속 이하',!!(r&&r.now&&r.old&&r.now.slip<=r.old.slip+1e-3),r);}
 // ⑤ 쓰러짐(마지막: 판이 끝남)
-{await qa('look',1.1,-.3);await p.keyboard.press('a');await waitT(.9);const L0=await rec(null,.15);const f0=L0[L0.length-1];const yq=yawOnly(f0.wrapQ);const fwd=[2*(yq[1]*yq[3]),0,1-2*yq[1]*yq[1]];/* 래퍼 +Z(모델 앞) */
+{await qa('look',1.1,-.3);await tapA();await waitT(.9);const L0=await rec(null,.15);const f0=L0[L0.length-1];const yq=yawOnly(f0.wrapQ);const fwd=[2*(yq[1]*yq[3]),0,1-2*yq[1]*yq[1]];/* 래퍼 +Z(모델 앞) */
  await qa('heroInvuln',false);await qa('heroHp',.01);const L=await rec(()=>qa('hurt',.5),1.0);const f=L[L.length-1];const d=[f.head[0]-f.feet[0],f.head[1]-f.feet[1],f.head[2]-f.feet[2]];const dl=Math.hypot(...d)||1;const dot=(d[0]*fwd[0]+d[2]*fwd[2])/dl;
  ok('⑤ 쓰러짐 = 바라보던 쪽 앞으로 고꾸라짐(머리가 앞쪽·낮게, 등 뒤 카메라에서 보임)',dot>.6&&d[1]/dl<.5,{dot:+dot.toFixed(3),up:+(d[1]/dl).toFixed(3)});}
 ok('⑩ 페이지 오류 0',errs.length===0,errs);
