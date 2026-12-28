@@ -25,7 +25,7 @@ const obj=o=>!!o&&typeof o==='object'&&!Array.isArray(o),nat=(v,m=1e9)=>Number.i
 function gradeOf(r){let t=r*100;for(let i=0;i<GRADES.length;i++){t-=GRADES[i].odds;if(t<0)return i;}return 0;}
 /* 그 보스에게서 나올 스킬 하나. 표에 없는 보스(새 보스·이름 없는 우두머리)는 재해·유성우만 */
 function pickSkill(boss,dis,rnd){const b=Object.hasOwn(DATA.bosses,boss)?DATA.bosses[boss]:null,own=b?b.own:[],d=byId.has('d:'+(b?.disaster||dis))?'d:'+(b?.disaster||dis):'d:meteor',a=rnd(),u=rnd();if(own.length&&a<.7)return own[Math.min(own.length-1,Math.floor(u*own.length))];return a<.9?d:'d:meteor';}
-const salty=()=>{let s='';for(let i=0;i<7;i++)s+='0123456789abcdefghijkmnpqrstuvwxyz'[Math.floor(Math.random()*34)];return s;};
+/* 기기·판 번호는 게임의 주사위(Math.random)를 쓰지 않는다: 켜는 것만으로 다른 것의 뽑기 차례가 밀리지 않게 */let salts=0;const salty=()=>{let s='';const b=G(()=>crypto.getRandomValues(new Uint8Array(7)),null);let t=G(()=>Date.now(),1)*31+(++salts)*7919;for(let i=0;i<7;i++){s+='0123456789abcdefghijkmnpqrstuvwxyz'[(b?b[i]:Math.floor(t/7**i))%34];}return s;};
 const blank=()=>({salt:salty(),next:1,known:{},items:[],wait:[],eq:Array(SLOTS).fill(null),got:0,cut:0,kinds:{},grades:[0,0,0,0,0],titles:[],show:'auto',done:[]});
 const uid=it=>it.s+'.'+it.n;
 /* 스킬 하나 = {s:기기, n:차례, id:스킬, g:등급}. 저장할 때는 이름표를 한 번만 적고 번호로 가리킨다: "번호.등급.차례(36진)[.기기번호]" */
