@@ -2794,6 +2794,7 @@ jobs:
           node r96/qa/r3420/r3420-play-check.cjs modes
           node r96/qa/r3420/r3420-play-check.cjs modes survival
           pids=(); for i in 1 2 3; do node r96/qa/r3420/r3420-play-check.cjs skills $i/3 & pids+=($!); done; for p in "${pids[@]}"; do wait "$p"; done
+          node r96/qa/r3440/r3440-cpu-check.cjs
       - name: R1740 큰 방 볼거리와 바닥 선 CPU 검사
         run: node r96/qa/r1740/r1740-sights-cpu-check.cjs
       - name: R1740 넓은 방에서도 올가미 대형이 조여 온다(CPU)

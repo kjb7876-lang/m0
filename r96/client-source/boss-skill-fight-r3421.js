@@ -12,7 +12,7 @@
 (()=>{'use strict';
 const BS=window.__STORYWORLD_BOSS_SKILLS_R3420__;if(!BS||window.__STORYWORLD_BOSS_SKILL_FIGHT_R3421__)return;
 const REV='R3421-boss-skill-fight-1',TAU=Math.PI*2,F=Object.freeze,G=(f,d)=>{try{const v=f();return v===undefined?d:v;}catch(_){return d;}},clamp=(v,a,b)=>v<a?a:v>b?b:v;
-const RULE=F({CHANCE:.07,CD:7,GAP:.5,POWER:1.3,LEAD:.42,TARGETS:8,CASTS:5,RADIUS:1.15,WIDE:1.5,SLOW:1.2,HEAL:.008,SIZE:1.55,ALPHA:.62,BODY:.3});
+const RULE=F({CHANCE:.07,CD:7,GAP:.5,POWER:1.3,LEAD:.42,TARGETS:8,CASTS:5,RADIUS:1.15,WIDE:1.5,SLOW:1.2,HEAL:.008,SIZE:1.55,ALPHA:.62,BODY:.3,AIM:1.2});
 const TRAITS=F({p:F({name:'강타',text:'피해 +12%',mul:1.12}),s:F({name:'둔화',text:'맞은 적 1.2초 둔화',mul:1}),h:F({name:'흡수',text:'맞히면 체력 0.8% 회복',mul:1}),w:F({name:'광역',text:'넓은 범위 · 피해 -8%',mul:.92})});
 /* 모양: [이름, 성질, 계수] — 자리가 흩어져 적 하나를 덜 덮는 모양일수록 여럿을 맞히므로 계수를 조금 낮춘다 */
 const SHAPES=F({line:F(['직선','p',1]),zigzag:F(['지그재그','p',1]),cross:F(['십자','p',1]),chase:F(['추적','p',1.02]),ring:F(['고리','s',1]),wall:F(['벽','s',1]),spiral:F(['나선','h',.96]),orbit:F(['공전','h',.94]),expand:F(['퍼짐','w',1]),rain:F(['비','w',1])});
@@ -54,7 +54,7 @@ function onHit(e,src){const list=load();if(!list.length||dealing)return;const p=
 function cast(s,p,e,others){const sh=s.row.sheet,t=T(),n=sh.n/sh.fps,lead=n*RULE.LEAD,ap=G(()=>attackPower(),0);if(!(ap>0))return null;
  const rows=spots(s.shape,p,e,others).filter((q,i)=>!i||!wall(q.x,q.y)&&clearTo(e,q)).map((q,k)=>({x:q.x,y:q.y,t:t+q.d,k,hit:false}));/* k=0 은 겨눈 적 위 */
  const C={s,id:++serial,room:R(),p,core:e,t0:t,end:Math.max(...rows.map(q=>q.t))+n,lead,dmg:ap*s.power,rows,done:new Set(),healed:false,src:{kind:'boss-skill-r3421',bossSkillR3421:s.key,owner:'ally',ally:true,friendly:true,r118Splash:true,attackId:'r3421:'+serial}};
- rows.sort((a,b)=>a.x+a.y-b.x-b.y);casts.push(C);stats.casts++;G(()=>floatText(s.row.name,p.x,p.y-.35,'#f3e3b4'));arm();return C;}
+ rows.sort((a,b)=>a.x+a.y-b.x-b.y);casts.push(C);stats.casts++;if(!G(()=>window.__STORYWORLD_BOSS_SKILL_WINDOW_R3422__.named(s.row.name),false))G(()=>floatText(s.row.name,p.x,p.y-.35,'#f3e3b4'));arm();return C;}
 function strike(C,q){stats.strikes++;const r=C.room;dealing=true;try{for(const e of r.enemies.slice()){if(C.done.size>=RULE.TARGETS||R()!==r)break;if(C.done.has(e)||!alive(e))continue;const hx=e.x+(+e.combatProfile?.hurtbox?.x||0),hy=e.y+(+e.combatProfile?.hurtbox?.y||0),er=clamp(+e.radius||.3,.12,2.5);if((hx-q.x)**2+(hy-q.y)**2>(C.s.radius+er)**2)continue;
    const was=e.hp;C.done.add(e);if(hitEnemy(e,C.dmg,C.src)===false||!(e.hp<was)){C.done.delete(e);continue;}stats.hits++;stats.damage+=was-e.hp;if(C.s.trait==='s'&&e.hp>0){e.r75ArveliaSlowUntil=Math.max(e.r75ArveliaSlowUntil||0,T()+RULE.SLOW);G(()=>window.__STORYWORLD_DOTS_STATUS_R1153__.mark(e,'warp',RULE.SLOW));}
    if(C.s.trait==='h'&&!C.healed&&P()===C.p&&C.p.hp>0){C.healed=true;const m=G(()=>maxHP(),0),b=C.p.hp;if(m>b){C.p.hp=Math.min(m,b+m*RULE.HEAL);stats.healed+=C.p.hp-b;}}}}finally{dealing=false;}}
@@ -62,18 +62,27 @@ function step(){const t=T();if(t<lastT-.01||R()!==arena||P()!==actor||!(P()?.hp>
 /* 때린 순간은 엔진 hitEnemy 안의 영물 패시브(SpiritBeastPassive.onHit) 바로 다음 줄에서 부른다: 근접 기본 공격은 바깥에서 보면 출처가 비어 있다 */
 let warmAt=0;if(typeof tick==='function'){const base=tick;tick=function(...a){const r=base.apply(this,a);try{if(!paused()){const t=performance.now();if(t>=warmAt){warmAt=t+1500;/* 장착한 것의 그림만 미리 부른다 */if(started&&BP()?.isLocal(P()))for(const s of load())image(s.row.sheet.path);}step();}}catch(err){fail(err);}return r;};}
 
+/* 겨눈 자리(R3440)는 두 겹으로 나눠 그린다: 진한 겹은 영웅과 적의 몸 뒤, 옅은 겹은 몸 앞(영웅과 겹치면 BODY 까지, 적 위에서는 FRONT 까지). 그래서 바닥에서는 또렷하고 몸은 그대로 보인다.
+   투명한 여백까지 세어 큰 그림을 통째로 옅게 하던 규칙(R350·R409)은 이미 지킨 셈이라 건너뛴다(r350 표시) */
+function bodyOrder(cmds){let o=Infinity;for(const c of cmds)if((c?.owner?.kind==='hero'||c?.owner?.kind==='enemy')&&c.kind==='image'&&c.order<o)o=c.order;return o;}
+
 // ── 그리기 ── 적의 것과 다르게 옅고 희게. filter 는 밝기·채도만(기록기 안전)
-const TINT='saturate(.5) brightness(1.4)',SENT={type:'r3421-fx',x:0,y:0,age:0,life:Infinity};
+/* 겨눈 자리의 한 장(R3440)은 바닥에 묻히지 않게 제 색을 남기고, 같은 모양의 어두운 밑그림을 세 쪽으로 조금씩 밀어 깔아 고른 먹선을 두른다 */
+const TINT='saturate(.5) brightness(1.4)',AIM='saturate(1.35) brightness(1.2)',UNDER='brightness(0)',DARK=.5,RIM=.02,FRONT=.56,ROUND=[[0,-1],[.87,.5],[-.87,.5]],SENT={type:'r3421-fx',x:0,y:0,age:0,life:Infinity};
 function arm(){const l=G(()=>effects,null);if(Array.isArray(l)&&!l.includes(SENT)){SENT.age=0;l.push(SENT);}}
 /* 진하기: 피어오름 → 닿는 순간 가장 또렷 → 옅어짐. 몸을 덮는 자리는 .3 까지(R1369) */
 function shade(u,cover,x=RULE.ALPHA){const k=u<.12?.35+u*5:u>.6?Math.max(0,1-(u-.6)/.4):1;return clamp(k,0,1)*(cover?Math.min(RULE.BODY,x*.5):Math.min(RULE.ALPHA,x));}
 function draw(){const c=G(()=>ctx,null);if(!c||!casts.length)return;const t0=performance.now(),t=T(),calm=G(()=>settings.lowFx||settings.reducedMotion,false)===true,a=project(0,0),b=project(1,0),U=Math.hypot(b.x-a.x,b.y-a.y)*1.25,p=P(),hq=project(p.x,p.y),ah=G(()=>actorHeight(),0)||U*1.7,level=clamp(+G(()=>window.__STORYWORLD_HIT_TRANSLUCENT_R1271__.level(),RULE.ALPHA)||RULE.ALPHA,.05,1);/* 설정 '이펙트 불투명도' */
- for(const C of casts){const sh=C.s.row.sheet,im=image(sh.path);if(!im)continue;const life=sh.n/sh.fps,W=U*RULE.SIZE*sh.scale*(C.s.trait==='w'?1.12:1)*sh.w/256*(sh.h>sh.w?256/sh.h*1.1:1),H=W*sh.h/sh.w;
-  C.rows.forEach((q,i)=>{const e=t-q.t;if(e<0||e>=life||calm&&q.k>2/* 효과 줄이기: 겨눈 자리와 둘만 */)return;const f=Math.min(sh.n-1,Math.floor(e*sh.fps)),s=project(q.x,q.y),x=s.x-W/2,y=s.y-H*sh.py/sh.h;if(x>innerWidth*1.2||x+W<-innerWidth*.2)return;
-   const cover=Math.min(x+W*.8,hq.x+ah*.2)-Math.max(x+W*.2,hq.x-ah*.2)>ah*.12&&Math.min(y+H,hq.y)-Math.max(y,hq.y-ah)>ah*.3&&q.x+q.y>p.x+p.y-.2,al=shade(e/life,cover,level);if(al<=.01)return;
+ for(const C of casts){const sh=C.s.row.sheet,im=image(sh.path);if(!im)continue;const life=sh.n/sh.fps,wide=U*RULE.SIZE*sh.scale*(C.s.trait==='w'?1.12:1)*sh.w/256*(sh.h>sh.w?256/sh.h*1.1:1);
+  C.rows.forEach((q,i)=>{const W=wide*(q.k===0?RULE.AIM:1),H=W*sh.h/sh.w;const e=t-q.t;if(e<0||e>=life||calm&&q.k>2/* 효과 줄이기: 겨눈 자리와 둘만 */)return;const f=Math.min(sh.n-1,Math.floor(e*sh.fps)),s=project(q.x,q.y),x=s.x-W/2,y=s.y-H*sh.py/sh.h;if(x>innerWidth*1.2||x+W<-innerWidth*.2)return;
+   const list=c.commands,aim=q.k===0,floor=aim&&Array.isArray(list)?bodyOrder(list):Infinity,split=Number.isFinite(floor);
+   const cover=Math.min(x+W*.8,hq.x+ah*.2)-Math.max(x+W*.2,hq.x-ah*.2)>ah*.12&&Math.min(y+H,hq.y)-Math.max(y,hq.y-ah)>ah*.3&&q.x+q.y>p.x+p.y-.2,al=shade(e/life,cover&&!split,level);if(al<=.01)return;
    if(q.flip===undefined){const d=s.x-hq.x;q.flip=!!sh.face&&Math.abs(d)>U*.35&&Math.sign(d)!==sh.face;}
-   const put=()=>{c.save();try{c.globalAlpha=al;c.filter=TINT;if(q.flip){c.translate(s.x,0);c.scale(-1,1);c.translate(-s.x,0);}c.drawImage(im,f%sh.cols*sh.w,Math.floor(f/sh.cols)*sh.h,sh.w,sh.h,x,y,W,H);}finally{c.restore();}};
-   if(typeof c.scope==='function')c.scope({id:'hero-r3421:'+C.id+':'+i,kind:'effect',ownerType:'player',x:q.x,y:q.y,groundAligned:false,r1369edge:true,sourcePath:sh.path},put);else put();stats.draws++;});}
+   const one=(alpha,filter,dx=0,dy=0)=>{c.globalAlpha=alpha;c.filter=filter;c.drawImage(im,f%sh.cols*sh.w,Math.floor(f/sh.cols)*sh.h,sh.w,sh.h,x+dx,y+dy,W,H);};
+   const put=()=>{c.save();try{if(q.flip){c.translate(s.x,0);c.scale(-1,1);c.translate(-s.x,0);}if(split){const near=cover?Math.min(al,shade(e/life,true,level)):al/RULE.ALPHA*FRONT,far=1-(1-al)/(1-near);const d=Math.max(1.5,W*RIM);for(const [u,v] of ROUND)one(al/RULE.ALPHA*DARK,UNDER,u*d,v*d);one(far,AIM);one(near,AIM);}else one(al,aim?AIM:TINT);}finally{c.restore();}};
+   const from=split?list.length:0;
+   if(typeof c.scope==='function')c.scope({id:'hero-r3421:'+C.id+':'+i,kind:'effect',ownerType:'player',x:q.x,y:q.y,groundAligned:false,r1369edge:true,...(split?{r350:true}:null),sourcePath:sh.path},put);else put();
+   if(split)for(let n=from;n<Math.min(from+ROUND.length+1,list.length);n++)list[n].order=floor-.5+(n-from)*.01;stats.draws++;});}
  stats.ms+=performance.now()-t0;stats.frames++;}
 if(typeof drawEffect==='function'){const base=drawEffect;drawEffect=function(f,...a){if(f&&f.type==='r3421-fx'){try{draw();}catch(err){fail(err);}return;}return base.apply(this,[f,...a]);};}
 
