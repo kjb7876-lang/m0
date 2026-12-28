@@ -101884,8 +101884,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 6625860,
-      "sha256": "546dfa1ec83290ab5ad492b07f061037fa88dca4fbeee71fbf39570ccef6b9f7"
+      "bytes": 6626053,
+      "sha256": "8c1ebcaa7a44dbc5f095013f8cfef2fc6053c224ca4177c42ca197fe5eeee6f9"
     },
     {
       "path": "ink-chars-r1090.js",
@@ -102529,8 +102529,8 @@
     },
     {
       "path": "mobile-memory-r980.js",
-      "bytes": 23208,
-      "sha256": "068ff077ba5e91f16e686ea474b6c78d65808670c01f9733477a58b065cd98c7"
+      "bytes": 29096,
+      "sha256": "f3f396e640a68e210e4dd147f1a2d6a8f45e89f54b36a24ed7e16319bbf58e29"
     },
     {
       "path": "mobile-perf-r298.js",
@@ -102859,8 +102859,8 @@
     },
     {
       "path": "persona-hero-r1113.js",
-      "bytes": 57983,
-      "sha256": "dda18ed3ddb8a354e9a0101da527d8b2690682f42e9cf75c3c71dbf034aa54a7"
+      "bytes": 58615,
+      "sha256": "1c608e04c69db9a7fa432af5d3cf2937174eb03f5f4b3c2efabbfcc60167cbb8"
     },
     {
       "path": "persona-hud-clear-r1285.js",
@@ -104339,8 +104339,8 @@
     }
   ],
   "fileCount": 20867,
-  "totalBytes": 2960119710,
-  "webHTMLSha256": "546dfa1ec83290ab5ad492b07f061037fa88dca4fbeee71fbf39570ccef6b9f7",
+  "totalBytes": 2960126423,
+  "webHTMLSha256": "8c1ebcaa7a44dbc5f095013f8cfef2fc6053c224ca4177c42ca197fe5eeee6f9",
   "largest": [
     {
       "path": "index.html",
