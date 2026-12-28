@@ -1,0 +1,40 @@
+// R3550 헤드리스 브라우저 확인(그래픽·실플레이 아님): 실제 빌드에서 영상이 하나도 안 뜨고 안 받아지는지, 이야기·진행이 이어지는지, 배신 장면은 나오는지.
+// 쓰는 법: SW_URL=http://127.0.0.1:4410/m0/ node r96/qa/r3550/r3550-browser.mjs [start,zones,betrayal]  (SHOT=폴더면 사진)
+import {createRequire} from 'node:module';const {chromium}=createRequire(import.meta.url)('playwright');
+const URL=process.env.SW_URL||'http://127.0.0.1:4410/m0/',SHOT=process.env.SHOT||'',WANT=(process.argv[2]||'start,zones,betrayal').split(',');let n=0,bad=0;
+const ok=(c,m,d)=>{n++;if(!c)bad++;console.log(c?'ok  ':'FAIL',m,d===undefined?'':JSON.stringify(d).slice(0,400));};
+const b=await chromium.launch({args:['--autoplay-policy=no-user-gesture-required']});
+const ROOTS='#r309v,#r309,#r368v,#r369v,#r372v,#r617v',open=p=>p.evaluate(s=>document.querySelector(s)?.id||null,ROOTS);
+async function start(){const c=await b.newContext({viewport:{width:640,height:360}}),p=await c.newPage();p.setDefaultTimeout(200000);p.errs=[];p.mp4=[];p.on('pageerror',e=>p.errs.push(String(e).slice(0,200)));p.on('request',r=>{if(/\.mp4/.test(r.url()))p.mp4.push(r.url().split('/').slice(-2).join('/'));});
+ // 지금 쓰는 사람처럼: 예전에 켜 둔 값이 저장되어 있음
+ await p.addInitScript(()=>{Object.defineProperty(Navigator.prototype,'webdriver',{get:()=>false});if(!localStorage.getItem('x'))for(const [k,v] of Object.entries({x:'1','storyworld.r183.scene3d':'{"on":false}','storyworld.r309.opening':'{"on":true}','storyworld.r372.rootgate':'{"on":true,"seen":false}','storyworld.r369.poison':'{"on":true,"seen":false}','storyworld.r617.hwandofall':'{"on":true,"seen":[]}'}))localStorage.setItem(k,v);});
+ await p.goto(URL,{waitUntil:'commit'});await p.waitForFunction(()=>document.getElementById('campaignNew54')&&window.__STORYWORLD_VOICE_R381__);return p;}
+const begin=async p=>{await p.evaluate(()=>document.getElementById('campaignNew54').click());await p.waitForSelector('#slotConfirmR73',{state:'attached'});await p.evaluate(()=>document.getElementById('slotConfirmR73').click());await p.waitForFunction(()=>started&&!loading);await clear(p);};
+const clear=p=>p.evaluate(()=>{for(let i=0;i<160&&storyScene;i++)advanceScene();if(modal)closePanel(true);});
+const go=async(p,z)=>{/* 가림막(R1138)까지 걷혀 입장이 끝날 때까지 기다린다: 입장 글은 그 뒤에 열린다 */await p.evaluate(async z=>{await enterRegion(z,'hub',{layer:'STORY',restore:true});},z);await p.waitForFunction(z=>!loading&&room?.id===z,z);};
+// 게임이 이어지는가: 제때 열리는 이야기 창(정본 글)은 사람처럼 닫으면서 게임 시간이 .5초 흐르는지 본다. 영상이 덮으면 실패
+const runs=async p=>{const t=await p.evaluate(()=>time),end=Date.now()+45000;let v=null,s=null;while(Date.now()<end){v=v||await open(p);await clear(p);await p.evaluate(()=>{player.hp=player.maxHp;});await p.waitForTimeout(400);s=await p.evaluate(t=>({dt:+(time-t).toFixed(2),modal,h:document.querySelector('#panel h2')?.textContent,phase:window.__STORYWORLD_WORLD_COMBAT_R78__.state(room)?.phase}),t);if(s.dt>.5)break;}last=[v,s];return !v&&s.dt>.5;};let last=null;
+const T={async start(){const p=await start();await p.waitForTimeout(4000);
+  const s=await p.evaluate(()=>({v:document.querySelectorAll('video').length,bg:getComputedStyle(document.getElementById('r667t')||document.body).backgroundImage,mode:window.__STORYWORLD_TITLE_BG_R667__.inspect().mode}));ok(s.v===0&&/title-poster/.test(s.bg)&&!p.mp4.length,'첫 화면: 영상 없이 같은 장면의 정지 그림, 영상 내려받기 0',[s,p.mp4]);
+  if(SHOT)await p.screenshot({path:SHOT+'/title.jpg',quality:85});await begin(p);
+  await go(p,'dist00');await p.waitForTimeout(1500);let q=await p.evaluate(()=>({key:storyScene?.key,text:storyScene?.text===window.__STORYWORLD_NARRATIVE_R75__.special('prologue.pre','dist00')?.text,shown:!!modal}));
+  ok(!(await open(p))&&q.key==='STORY:r75:prologue.pre'&&q.text,'첫 몹 맵: 영상 대신 프롤로그 원문이 서사 창으로 뜸',q);if(SHOT)await p.screenshot({path:SHOT+'/prologue.jpg',quality:85});
+  await clear(p);q=await p.evaluate(()=>({read:readScenes.has('STORY:r75:prologue.pre'),door:nextScenes(regionById.dist00,'pre').map(s=>s.part),note:!!window.__STORYWORLD_STORY_COLLECT_R177__?.collected?.('STORY:r75:prologue.pre'),modal}));ok(q.read&&q.note&&!q.door.includes('prologue.pre')&&q.door.includes('pre')&&!q.modal,'닫으면 읽음·쪽지 모음에 남고 문에서 되풀이하지 않음',q);
+  ok(await runs(p),'닫으면 바로 싸움으로 이어짐(게임 시간이 흐름)');
+  // 문지기 문: 들판을 정리하고 문 앞에서 C(E)
+  q=await p.evaluate(async()=>{const r=room,W=window.__STORYWORLD_WORLD_COMBAT_R78__,wait=ms=>new Promise(f=>setTimeout(f,ms));for(let k=0;k<60&&W.state(r)?.phase!=='door';k++){player.hp=player.maxHp;for(const e of [...r.enemies])if(!e.boss&&!e.midboss&&e.hp>0){e.hp=0;killEnemy(e);}W.settle();await wait(100);}
+    const phase=W.state(r)?.phase;for(let i=0;i<50&&storyScene;i++)advanceScene();if(modal)closePanel(true);player.hp=player.maxHp;const d=r.exploration.worldR74.doors.find(d=>d.id===r.exploration.bossDoorId);player.x=d.x;player.y=d.y+1.5;const gate=window.__STORYWORLD_ROOT_GATE_VIDEO_R372__.atGate();const why=[!!modal,!!loading,player.hp>0,W.state(r)?.phase],ret=interact(),story0=storyScene?.key||null;await wait(700);return{why,ret,story0,phase,gate,story:storyScene?.key||null,vid:!!document.getElementById('r372v')};});
+  ok(q.phase==='door'&&!q.gate&&!q.vid&&/dist00:pre/.test(q.story||''),'문지기 문: 영상 없이 바로 보스 앞 이야기',q);await clear(p);await p.waitForTimeout(500);
+  ok(await p.evaluate(()=>window.__STORYWORLD_WORLD_COMBAT_R78__.state(room)?.phase==='boss')&await runs(p),'이야기를 닫으면 문이 열리고 게임이 이어짐',last);
+  ok(!p.mp4.length&&!p.errs.length,'영상 내려받기 0 · 화면 오류 0',[p.mp4,p.errs]);
+  await p.evaluate(()=>showSettings());ok(await p.evaluate(()=>document.getElementById('r309On')?.checked===false),'설정 창의 오프닝 영상 칸이 꺼짐으로 보임');
+  await p.evaluate(()=>document.getElementById('r309On').click());await p.reload({waitUntil:'commit'});await p.waitForFunction(()=>window.__STORYWORLD_INTRO_VIDEO_R309__&&window.__STORYWORLD_POISON_CITY_VIDEO_R369__);ok(await p.evaluate(()=>window.__STORYWORLD_INTRO_VIDEO_R309__.inspect().prefs.on===true&&window.__STORYWORLD_POISON_CITY_VIDEO_R369__.inspect().prefs.on===false),'그 칸을 켜면 새로 고친 뒤 오프닝만 다시 켜짐');await p.context().close();},
+ async zones(){const p=await start();await begin(p);await p.evaluate(()=>window.__STORYWORLD_CHEAT777__.activate('777'));await p.waitForFunction(()=>!loading);await clear(p);
+  for(const z of ['ep1a10','last302','last301']){await go(p,z);await p.waitForTimeout(1500);await clear(p);if(z==='last301')await p.evaluate(()=>{const e=room.enemies.find(e=>e.nativeId==='l301-boss');room.engaged=true;if(e)e.spawnState='active';player.hp=player.maxHp;});
+   const r=await runs(p);await p.waitForTimeout(1500);ok(!(await open(p))&&r,z+': 영상 없이 게임이 이어짐',last);}
+  await p.evaluate(()=>{room.r75Falling=true;});await p.waitForTimeout(2500);ok(!(await open(p)),'성벽 추락 뒤에도 영상 없음');ok(!p.mp4.length&&!p.errs.length,'영상 내려받기 0 · 화면 오류 0',[p.mp4,p.errs]);await p.context().close();},
+ async betrayal(){const p=await start();await begin(p);await p.evaluate(()=>window.__STORYWORLD_CHEAT777__.activate('777'));await p.waitForFunction(()=>!loading);await clear(p);await go(p,'ep1a09b');await p.waitForTimeout(1500);await clear(p);await p.waitForFunction(()=>(window.__STORYWORLD_BETRAYAL_VIDEO_R368__.inspect().preloaded?.ready||0)>=2,null,{timeout:30000}).catch(()=>{});
+  const q=await p.evaluate(async()=>{const B=window.__STORYWORLD_BETRAYAL_VIDEO_R368__,e=room.enemies.find(B.isBalrog);if(!e)return{boss:false};e.spawnState='active';e.hp=0;killEnemy(e);await new Promise(f=>setTimeout(f,2500));return{boss:true,open:!!document.getElementById('r368v'),...B.inspect()};});
+  ok(q.boss&&q.open&&/betrayal\.mp4/.test(p.mp4.join()),'배신 장면은 지금처럼 나옴',[q.boss,q.open,q.stats,p.mp4]);if(SHOT)await p.screenshot({path:SHOT+'/betrayal.jpg',quality:85});await p.evaluate(()=>window.__STORYWORLD_BETRAYAL_VIDEO_R368__.skip());await p.waitForTimeout(900);await clear(p);ok(!(await open(p))&&await runs(p),'닫으면 게임이 이어짐');ok(p.mp4.every(x=>/betrayal/.test(x))&&!p.errs.length,'받은 영상은 배신 장면뿐 · 화면 오류 0',[p.mp4,p.errs]);await p.context().close();}};
+for(const k of WANT)try{await T[k]();}catch(e){ok(false,k+' 예외',String(e).slice(0,300));}
+console.log(JSON.stringify({checks:n,failed:bad}));await b.close();process.exit(bad?1:0);

@@ -1,0 +1,16 @@
+FAIL 첫 화면: 영상 없이 같은 장면의 정지 그림, 영상 내려받기 0 [{"v":1,"bg":"url(\"http://127.0.0.1:4411/m0/assets/r2066/title-poster.jpg\")","mode":"video"},["r2066/title-loop.mp4"]]
+FAIL 첫 몹 맵: 영상 대신 프롤로그 원문이 서사 창으로 뜸 {"text":false,"shown":false}
+FAIL 닫으면 읽음·쪽지 모음에 남고 문에서 되풀이하지 않음 {"read":false,"door":["prologue.pre","pre"],"note":false,"modal":false}
+FAIL 닫으면 바로 싸움으로 이어짐(게임 시간이 흐름) 
+FAIL 문지기 문: 영상 없이 바로 보스 앞 이야기 {"why":[false,false,false,"door"],"ret":true,"story0":"STORY:r75:prologue.pre","phase":"door","gate":false,"story":"STORY:r75:prologue.pre","vid":false}
+FAIL 이야기를 닫으면 문이 열리고 게임이 이어짐 ["r309v",{"dt":0.83,"modal":false,"h":"악마화 나무의 정원","phase":"boss"}]
+FAIL 영상 내려받기 0 · 화면 오류 0 [["r2066/title-loop.mp4","r372/opening-book.mp4"],[]]
+FAIL 설정 창의 오프닝 영상 칸이 꺼짐으로 보임 
+FAIL 그 칸을 켜면 새로 고친 뒤 오프닝만 다시 켜짐 
+{"checks":9,"failed":9}
+FAIL ep1a10: 영상 없이 게임이 이어짐 ["r369v",{"dt":0.62,"modal":false,"h":"환자와 중독의 도시","phase":"route"}]
+FAIL last302: 영상 없이 게임이 이어짐 ["r617v",{"dt":0.58,"modal":false,"h":"잠들지 못하는 마을","phase":"route"}]
+ok   last301: 영상 없이 게임이 이어짐 [null,{"dt":0.51,"modal":false,"h":"타락천사 기사"}]
+ok   성벽 추락 뒤에도 영상 없음 
+FAIL 영상 내려받기 0 · 화면 오류 0 [["r2066/title-loop.mp4","r369/poison-city.mp4","r372/opening-book.mp4","r617/beach.mp4","r617/knight.mp4","r617/fall.mp4"],[]]
+{"checks":5,"failed":3}
