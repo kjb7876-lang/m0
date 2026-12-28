@@ -1,0 +1,29 @@
+name = "laA"
+[traits]
+solidity = 0.10
+fluidity = 0.55
+energy = 0.55
+weight = -0.60
+sharpness = 0.60
+glow = 0.46
+turbulence = 0.95
+[colours]
+body = ["#2a1048", "#6a2fb8", "#8a50e0"]
+dark = "#0a0414"
+edge = "#8a4cf0"
+core = "#c79aff"
+floor = "#4c1e86"
+[layers]
+star = 0.0
+flash = 0.0
+ring = 0.0
+crest = 0.0
+splash = 0.0
+droplets = 0.0
+swirl = 0.0
+pool = 0.0
+dim = 0.0
+aura = 0.0
+haze = 0.35
+sparks = 0.25
+wisps = 0.8
