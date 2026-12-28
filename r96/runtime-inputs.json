@@ -20078,6 +20078,7 @@
     "sfx-organic-r3295.js",
     "clone-space-r3296.js",
     "terrain-nav-r3300.js",
+    "ui-fit-r3335.js",
     "assets/r3350/slash/ego.webp",
     "assets/r3351/slash/slayer.webp",
     "assets/r3351/slash/lauren.webp"
@@ -21155,5 +21156,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "77098dd98158d69bf54402c414d0d4a3b008a37d8f91b1efcf83d2e9e0190077"
+  "runtimeManifestSHA256": "f2bc15888f1f2617601806a8785f25e24fb0a450b7c54ef360fb51d66d8ce99d"
 }
