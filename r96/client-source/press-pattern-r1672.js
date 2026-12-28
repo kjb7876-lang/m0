@@ -247,6 +247,7 @@ function plan(st,m,e,goal,dt,h){const q=m.q,t=T(),d=hyp(e,h),sp=spellOn(st,e,t);
  /* R2680: 손 닿는 데까지 와서 박자를 기다리는 적은 선 채로 때를 본다. 그동안에도 영웅에게 파고들면 옆 적의 몸 간격과 영웅의 칼에 거푸 되밀려 제자리에서 오락가락했다. 조금 밀려났어도(0.7칸) 제 박자가 오면 그때 들어간다. 기다림의 상한(capOf)은 그대로다 */
  {const w=waits.get(e);if(w&&t>=w.last&&t-w.last<.4&&t-w.t<capOf(st.z.beat,st.z.opt)&&d<=(Number(e.combatProfile?.attackShape?.range)||1.35)+.7&&AI()?.flow?.()!=null&&!AI().running()&&hyp(goal,h)<.4&&!beatOf(st,m,e,h,t).go){w.last=t;look(e,h);return{stay:true};}}
  const range=Number(e.combatProfile?.attackShape?.range)||1.35;if(d<=range+.7)return null;/* 붙어서 자리 잡는 걸음은 엔진·R425 그대로 */
+ if(window.__STORYWORLD_NAV_R3300__?.sees(e)===false)return null;/* R3300: 벽 너머에서는 박자와 대형을 쉬고 영웅이 보일 때까지 걸어온다 */
  const b=beatOf(st,m,e,h,t);let k=b.w;if(q.rally&&st.z.order==='chain'){const g=Math.floor(m.i/6);if(g>lineOf(st,q,t))k=Math.min(k,.3);}
  if(k<0&&AI()?.flow?.()!=null&&(AI().running()||window.__STORYWORLD_DUEL_R1685__?.state?.(e)==='lead')){look(e,h);return{stay:true};}/* 되감기: 달리는 영웅 앞이나 제 차례에 나선 적은 뒷걸음 대신 멎는다(R2440) */
  if(k<0){const p=m.trail&&m.trail.pop();if(p&&hyp(p,e)>.02){m.back=p;}if(m.back&&hyp(m.back,e)>.1)return{goal:m.back,k:-k};return{stay:true};}

@@ -56,7 +56,7 @@ function state(e){if(!e||typeof e!=='object'||!(e.hp>0)||!prefs.on)return null;i
 function drop(s,t){s.role='wait';s.last=t;s.spot=null;s.near=0;}
 /* R2680: 근접 몹은 섞어 쏘던 공격을 잃었고(사용자 12-26 '근접몹은 근접공격하도록'), 제자리에서 따로 쏘던 조형물 적도 없어졌다. 그 몫만큼 근접 몹은 한 차례에 한 대 더 친다: 그대로 두면 무리가 때리는 횟수가 4분의 1 넘게 줄었다. 나서는 수는 그대로다 */
 const turnsOf=s=>STYLES[s.style].turns+(s.blade?1:0);
-function lead(s,t){s.role='lead';s.eyed=false;s.since=t;s.left=s.full=turnsOf(s);s.spot=null;stats.turns++;}
+function lead(s,t){s.role='lead';s.eyed=false;s.turned=0;s.since=t;s.left=s.full=turnsOf(s);s.spot=null;stats.turns++;}
 const starved=(x,t)=>x[1].role==='wait'&&t-Math.max(x[1].last,x[1].from??t)>STARVE&&!(x[1].open>t);
 function assign(st,t){const h=hero(),P=pressOf(st,t);if(!h||P.spell){for(const e of st.r.enemies){const s=S.get(e);if(s)s.role=null;}return;}
  const L=[];for(const e of st.r.enemies){if(!melee(e)||P.asleep.has(e.squadR373)||hyp(e,h)>NEAR||t<(+e.graceUntil||0)){const s=S.get(e);if(s&&!((e.attack||e.rangedWindup>0)&&s.role==='lead'))s.role=null;continue;}
@@ -107,8 +107,11 @@ const hides=(e,h)=>e.x+e.y>h.x+h.y&&cover(boxAt(e,sizeOf(e)),boxAt(h,HERO))>.05;
 const fronts=(e,h)=>e.x+e.y>h.x+h.y&&cover(boxAt({x:h.x+(e.x-h.x)*.6,y:h.y+(e.y-h.y)*.6},sizeOf(e)),boxAt(h,HERO))>.05;
 /* 기다리는 적의 걸음. {stay} 또는 {goal,k} */
 const shooter=e=>e.ai==='hybrid'&&e.weapon!=='blade';
+/* R3312: 한 번 자리 잡은 쏘는 적은 영웅이 이만큼(칸) 멀어질 때까지 서 있는다. 맞아서 조금 밀린 영웅을 한 발씩 따라 걸어 올가미가 흐트러졌다 */
+const BAND=5.4;
 function pace(st,e,s,h,t){if(s.open>t)return{stay:true};const d=hyp(e,h),ring=STYLES[s.style].ring;
- if(shooter(e)&&d>=3&&d<=4.3){if(s.spot&&!s.spot.at)s.spot=null;return{stay:true};}/* 쏘는 적은 거리 띠(R1053, 3칸 밖)에 들어오면 그 자리에 선다: 한 발 들어오거나 자리를 옮기느라 올가미가 흐트러지지 않게 */
+ if(d>2.2&&window.__STORYWORLD_NAV_R3300__?.sees(e)===false){s.spot=null;return{goal:{x:h.x,y:h.y},k:.9};}/* R3300: 벽 너머에서는 둘러설 자리가 나지 않아 그 자리에 굳어 섰다 → 영웅이 보일 때까지는 걸어온다 */
+ if(shooter(e)&&(s.band=d>=3&&d<=(s.band?BAND:4.3))){if(s.spot&&!s.spot.at)s.spot=null;return{stay:true};}/* 쏘는 적은 거리 띠(R1053, 3칸 밖)에 들어오면 그 자리에 선다: 한 발 들어오거나 자리를 옮기느라 올가미가 흐트러지지 않게 */
  /* 달리는 영웅을 두고는 자리를 다시 고르지 않는다(R2440): 고리에서 너무 멀어졌을 때만 영웅 쪽으로 곧장 좁히고, 닿으면 선 채로 지켜본다. 영웅이 멎으면 그때 한 번 고른다 */
  if(running()){const back=ring+(s.spot?.far?BACK:0);s.chase=d>back+(s.chase?.5:creeps(e)?1:2);if(s.spot&&!s.chase&&!s.spot.at&&d>2.4&&hyp(s.spot,h)>2&&hyp(s.spot,h)<back+2)return hyp(e,s.spot)<.3?{stay:true}:{goal:{x:s.spot.x,y:s.spot.y},k:.7};s.feintAt=Math.max(s.feintAt||0,t+.8);if(s.chase)s.spot=null;/* 쫓기 시작했으면 두고 온 옛 자리로 되돌아가지 않는다 */return s.chase?{goal:{x:h.x,y:h.y},k:.85}:{stay:true};}s.chase=false;
  if(!s.feintAt||t<s.feintAt-9)s.feintAt=t+2+3*s.seed;if(t>=s.feintAt&&d<ring+1.6&&d>2.2&&!fronts(e,h)){/* 영웅 앞에 선 적은 들어오지 않는다(가리므로) */s.feint=t;s.feintAt=t+3.2+3*s.seed;stats.feints++;}
@@ -122,7 +125,15 @@ function pace(st,e,s,h,t){if(s.open>t)return{stay:true};const d=hyp(e,h),ring=ST
 /* 옆에 나란히 선 적도 반 발만 움직이면 영웅 앞에 그려진다 → 이만큼(칸)은 앞으로 친다 */
 const SIDE=.05,reach=e=>Math.max(.8,(+e.combatProfile?.attackShape?.range||1)*.75);
 const veilOf=(e,h,R)=>{const z=sizeOf(e),hb=boxAt(h,HERO);return b=>{const p={x:h.x+Math.cos(b)*R,y:h.y+Math.sin(b)*R};return p.x+p.y>h.x+h.y-SIDE?cover(boxAt(p,z),hb):0;};};
-function aside(e,h){const R=reach(e),a=Math.atan2(e.y-h.y,e.x-h.x),veil=veilOf(e,h,R);if(veil(a)<=.12)return null;
+/* R3310: 돌아 드는 데 쓸 수 있는 시간(초). 예전에는 차례를 받은 때부터 1.1초를 세어, 걸어오는 동안이나 앞 공격이 그 시간을 다 써 버렸다 → 앞을 가린 자리에서 같은 적이 서너 번 거푸 쳤다. 이제 영웅 곁에서 실제로 돈 시간만 세고, 한 번 칠 때마다 새로 준다 */
+const ROUND=1.1,CLOSEIN=2.2,BULKY=2.4,BRIEF=.45,roundLeft=(e,s)=>(s.turned||0)<(sizeOf(e)[1]>=BULKY?Math.min(1.8,ROUND*Math.max(1,1.5/(+e.speed||1.5))):BRIEF);/* 키가 BULKY 칸을 넘는 큰 몸만 넉넉히(걸음이 느리면 1.8초까지) 돈다. 보통 몸까지 1.1초씩 돌게 하니 둘러싼 무리가 치는 횟수가 줄고 싸움이 비었다(R3313) */
+/* 여럿이 맞선 싸움에서 아무도 치지 않은 지 QUIET 초가 지났으면 돌던 적도 손을 쓴다: 도느라 싸움이 비지 않게 */
+/* 영웅이 달리다 막 멎었을 때는 자리를 고쳐 잡지 않는다(R2440): 또 달리면 돌던 적이 되돌아선다. 막 차례를 받은 1.1초는 예전대로 돈다 */
+const SETTLE=.8,mayRound=(e,s,st,t)=>roundLeft(e,s)&&(t-(st.movedAt??-9)>SETTLE||t-s.since<ROUND);
+const QUIET=1.3,quiet=(st,t)=>st.n>1&&t-(st.busy??-9)>QUIET;
+
+/* 가리는지는 닿을 거리와 지금 선 거리 둘 다로 본다: 닿을 거리보다 바짝 붙은 몸이 더 가린다 */
+function aside(e,h){const d=hyp(e,h),R=d<=(+e.combatProfile?.attackShape?.range||1)?Math.max(reach(e),d):reach(e)/* 이미 손이 닿으면 파고들지 않고 그 거리로 돈다 */,a=Math.atan2(e.y-h.y,e.x-h.x),veil=veilOf(e,h,R);if(veil(a)<=.12&&(d>=R||veilOf(e,h,d)(a)<=.12))return null;
  const s=S.get(e),u=s&&steady()&&T()-(s.wayAt??-9)<1.2?s.way:1;/* 돌아드는 쪽을 한 번 정하면 1.2초는 지킨다: 영웅이 움직일 때마다 좌우로 뒤집히지 않게(R2440) */
  for(const m of[.6,-.6,1.1,-1.1,1.6,-1.6,2.1,-2.1]){const w=m*u;const p={x:h.x+Math.cos(a+w)*R,y:h.y+Math.sin(a+w)*R};if(veil(a+w)<=.08&&!isBlocked(p.x,p.y,.34)&&sees(e,p)){if(s){s.way=Math.sign(w);s.wayAt=T();}return p;}}return null;}
 function flank(e,goal){const s=cur&&cur.r===here()&&S.get(e),h=s&&s.role==='lead'&&!e.attack?hero():null;if(!h||!goal||Math.hypot(goal.x-h.x,goal.y-h.y)>.3)return null;const d=hyp(e,h),R=reach(e);if(d>4||running())return null;/* 달리는 영웅에게는 옆으로 돌아 들지 않고 곧장 간다: 돌아 들 자리가 영웅을 따라 뛰어다녀 곁에서 이리저리 꺾였다(R2440) */const a=Math.atan2(e.y-h.y,e.x-h.x);
@@ -147,19 +158,22 @@ function install(){if(installed||typeof tick!=='function')return;installed=true;
  if(typeof tickEnemies==='function'){const base=tickEnemies;tickEnemies=function(dt,...a){let st=null;still.clear();try{st=scene();if(st){const t=T();assign(st,t);for(const e of st.r.enemies){const s=S.get(e);if(s&&e.hp>0&&!e.attack&&(s.role==='wait'||s.role&&s.open>t))still.set(e,[e.x,e.y]);}}}catch(err){fail(err);still.clear();}let out;try{out=base.call(this,dt,...a);if(st)try{after(st,dt);}catch(err){fail(err);}}finally{still.clear();}return out;};}
  if(typeof drawEnemy==='function'){const base=drawEnemy;drawEnemy=function(e,...a){const c=G(()=>ctx.commands,null),n=Array.isArray(c)?c.length:-1,out=base.call(this,e,...a);if(n>=0&&e&&e.hp>0&&S.has(e)&&prefs.on)try{pose(e,c,n);}catch(err){fail(err);}return out;};}
  arm();}
-function after(st,dt){st.picks=2;const t=T(),h=hero();if(!h||here()!==st.r)return;for(const e of st.r.enemies){const s=S.get(e);if(!s||!(e.hp>0))continue;const k=e.attack,shot=e.rangedWindup>0;
-  if(k){if(s.atk!==k.id){s.atk=k.id;s.judged=false;s.landed=false;s.why='';if(s.role==='lead'){s.left--;s.since=t;}}
+function after(st,dt){st.picks=2;const t=T(),h=hero();if(!h||here()!==st.r)return;if(running())st.movedAt=t;if(st.r.enemies.some(e=>e.hp>0&&(e.attack||e.rangedWindup>0)&&hyp(e,h)<8))st.busy=t;for(const e of st.r.enemies){const s=S.get(e);if(!s||!(e.hp>0))continue;const k=e.attack,shot=e.rangedWindup>0;
+  if(k){if(s.atk!==k.id){s.atk=k.id;s.turned=0;s.judged=false;s.landed=false;s.why='';if(s.role==='lead'){s.left--;s.since=t;}}
    if(k.committed&&!s.judged){s.judged=true;if(!s.landed&&plain(e)){const f=k.shape154||e.combatProfile.attackShape;s.why=s.why||'miss';s.openFrom=t;s.open=t+(+f.active||0)+(+f.recovery||0)+OPEN;stats.opens++;}}}
   else if(s.atk!==null){s.atk=null;if(s.role==='lead'&&s.left>0&&s.open<=t)e.cd=Math.min(e.cd,STYLES[s.style].again);}
   /* 쏘기도 하는 적(hybrid): 한 발이 한 번이다 */
   if(shot&&!s.shot&&s.role==='lead'){s.left--;s.since=t;}else if(!shot&&s.shot&&s.role==='lead'&&s.left>0)e.cd=Math.min(e.cd,STYLES[s.style].again+.5);s.shot=shot;
-  /* 이미 손 닿는 데 선 맞상대는 엔진이 걸리지 않는다 → 가리고 있으면 여기서 마저 돌린다(1.1초까지) */
-  if(s.role==='lead'&&!k&&!shot&&!e.moving&&walk&&!(s.open>t)&&!(e.rest>0)&&!(e.hitTimer>0)&&t-s.since<1.1&&hyp(e,h)<2.2){const g=aside(e,h);if(g){s.round=t;walk(e,g,dt);look(e,h);}continue;}
+  if(s.role==='lead'&&!k&&s.round!==undefined&&t-s.round<dt*1.5&&hyp(e,h)<CLOSEIN)s.turned=(s.turned||0)+dt;
+  /* 이미 손 닿는 데 선 맞상대는 엔진이 걸리지 않는다 → 가리고 있으면 여기서 마저 돌린다(ROUND 까지) */
+  if(s.role==='lead'&&!k&&!shot&&!e.moving&&walk&&!(s.open>t)&&!(e.rest>0)&&!(e.hitTimer>0)&&mayRound(e,s,st,t)&&!running()&&hyp(e,h)<CLOSEIN){const g=aside(e,h);if(g){s.round=t;walk(e,g,dt);look(e,h);}continue;}
   const p=still.get(e);if(!p||k||shot||!s.role)continue;const moved=Math.hypot(e.x-p[0],e.y-p[1]);if(moved>.25)continue;/* 블링크·밀쳐내기는 그대로 */
   if(moved>0){e.x=p[0];e.y=p[1];}halt(e,h);if(e.rest>0||e.hitTimer>0||!walk)continue;shoved(e,s,h,t);const act=pace(st,e,s,h,t);if(act.stay)continue;still.delete(e);const x=e.x,y=e.y;walk(e,act.goal,dt*act.k*(hyp(e,h)<=STYLES[s.style].ring?1:eyed(e)?.3:creeps(e)?1.4:1)/* 눈길의 지역: 둘러서러 오는 걸음도 보는 앞에서는 머뭇거리고 등 뒤에서는 빨라진다 */);s.step=[e.x-x,e.y-y,e.x,e.y,t+dt*1.5];{const l=Math.hypot(e.x-x,e.y-y);if(l>.004)s.went=[(e.x-x)/l,(e.y-y)/l,t];}s.stuck=Math.hypot(e.x-x,e.y-y)<.004?(s.stuck||0)+dt:0;if(s.stuck>.3)giveUp(s,t);if(hyp(e,h)<4.5&&t-s.feint>.34)look(e,h);}}
 
 // ── 공격 시작의 문 ── 기다리는 적과 무너진 적은 치지 못한다
-function deny(e,kind){if(!prefs.on||!e||e.attack)return false;const st=cur;if(!st||st.r!==here())return false;const s=S.get(e);if(!s)return false;if(plain(e)&&openLeft(e)>0)return true;const t=T();return s.role==='wait'||s.role==='lead'&&t-(s.round??-9)<.12&&t-Math.max(s.since,s.swung??-9)<1.1;}/* 돌아 드는 중이면 1.1초까지는 치지 않고 마저 돈다 */
+function deny(e,kind){if(!prefs.on||!e||e.attack)return false;const st=cur;if(!st||st.r!==here())return false;const s=S.get(e);if(!s)return false;if(plain(e)&&openLeft(e)>0)return true;const t=T();if(s.role==='wait')return true;if(s.role!=='lead'||!mayRound(e,s,st,t)||quiet(st,t))return false;if(t-(s.round??-9)<.12)return true;/* 돌아 드는 중이면 정한 시간(ROUND)까지는 치지 않고 마저 돈다 */
+ /* R3310: 숨을 고르자마자 치려는 순간에도 가리고 있는지 먼저 본다. 전에는 걸음을 정하는 장면보다 공격이 먼저 시작돼, 앞을 가린 채 그대로 쳤다 */
+ const h=hero();if(kind==='melee'&&h&&!running()&&hyp(e,h)<CLOSEIN&&aside(e,h)){s.round=t;return true;}return false;}
 let tries=0;
 function gate(){const M=window.__STORYWORLD_HOSPITAL_MOTION_R53__;if(!M||typeof M.canPrepare!=='function')return false;if(M.__r1685)return true;if(!M.__r1672&&tries<100)return false;/* R1672 바깥에 선다 */
  window.__STORYWORLD_HOSPITAL_MOTION_R53__=Object.freeze({...M,__r1685:true,canPrepare(e,kind,...a){try{if(deny(e,kind)){stats.held++;return false;}}catch(err){fail(err);}return M.canPrepare.call(this,e,kind,...a);}});return true;}

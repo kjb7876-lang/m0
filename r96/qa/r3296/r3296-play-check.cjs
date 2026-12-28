@@ -6,17 +6,20 @@ const OLD={dist06:[9,13],dist01:[16,8],ep1b05:[14,12],u202:[17,9],ep1b04:[6,13],
 // 겹침과 공격 횟수는 여섯 보스를 합쳐 본다(사용자 2026-12-27 21:59Z '넣어'). 보스 하나로는 고치기 전에도 공격이 난수에 따라 2~22번으로 흔들린다.
 async function fight(G,z,sec=50,before){const {run,go,step,warp}=G;run('room.engaged=false');await go(z);if(run('room.id')!==z)throw Error('못 들어감 '+z);await step(.6);
  const c=run(`(()=>{const b=room.enemies.find(e=>e.boss&&e.hp>0)||room.enemies.find(e=>e.midboss&&e.hp>0);if(!b)return null;for(const e of room.enemies)if(e!==b){e.hp=0;e.spawnState='dead';}b.spawnState='active';b.graceUntil=0;room.engaged=true;player.maxHp=player.hp=1e9;window.__b=b;return{x:b.x,y:b.y,n:b.name}})()`);if(!c)throw Error('보스 없음 '+z);await warp(c.x+2,c.y+2);
- const gaps=[],seen=new WeakMap(),last=new WeakMap();let atk=0,batk=0,wall=0,jump=0,clones=0,t=0;
- before?.();await step(sec,()=>{run('player.hp=player.maxHp;for(const e of room.enemies)e.hp=e.maxHp');const L=run('room.enemies').filter(e=>e.r61Clone&&e.hp>0);clones=Math.max(clones,L.length);{const b=run('__b'),a=!!b.attack||b.rangedWindup>0;if(a&&!seen.get(b))batk++;seen.set(b,a);}if(!L.length)return;t++;const A=[run('__b'),...L];let m=99;for(let a=0;a<A.length;a++)for(let b=0;b<a;b++)m=Math.min(m,Math.hypot(A[a].x-A[b].x,A[a].y-A[b].y));gaps.push(m);
+ let cast=null,cut=0;const gaps=[],seen=new WeakMap(),last=new WeakMap();let atk=0,batk=0,wall=0,jump=0,clones=0,t=0;
+ before?.();await step(sec,()=>{run('player.hp=player.maxHp;for(const e of room.enemies)e.hp=e.maxHp');{const a=run('__b.r61Action');if(cast&&a!==cast&&cast.cancelled&&!cast.released)cut++;cast=a?.kind==='summon'?a:null;}const L=run('room.enemies').filter(e=>e.r61Clone&&e.hp>0);clones=Math.max(clones,L.length);{const b=run('__b'),a=!!b.attack||b.rangedWindup>0;if(a&&!seen.get(b))batk++;seen.set(b,a);}if(!L.length)return;t++;const A=[run('__b'),...L];let m=99;for(let a=0;a<A.length;a++)for(let b=0;b<a;b++)m=Math.min(m,Math.hypot(A[a].x-A[b].x,A[a].y-A[b].y));gaps.push(m);
   for(const e of A){if(e!==A[0]){const a=!!e.attack||e.rangedWindup>0;if(a&&!seen.get(e))atk++;seen.set(e,a);}G.h.context.__e=e;if(run('blocked(__e.x,__e.y,.2,room)'))wall++;const p=last.get(e);if(p&&Math.hypot(e.x-p[0],e.y-p[1])>.45)jump++;last.set(e,[e.x,e.y]);}});
- gaps.sort((a,b)=>a-b);return{name:c.n,clones,near:gaps.filter(g=>g<2).length/Math.max(1,gaps.length),mid:gaps[gaps.length>>1]||0,atk,batk,wall,jump,sec:t/30};}
+ gaps.sort((a,b)=>a-b);return{name:c.n,cut,clones,near:gaps.filter(g=>g<2).length/Math.max(1,gaps.length),mid:gaps[gaps.length>>1]||0,atk,batk,wall,jump,sec:t/30};}
 async function edge(G){const {run}=G;
  {const s=await fight(G,'dist01',22,()=>run('__STORYWORLD_CLONE_SPACE_R3296__.set(false)'));ok(s.clones>0&&s.near>.5,`끄면 예전처럼 겹친다(이 검사가 겹침을 정말 잰다) ${(s.near*100).toFixed(0)}%`);}
  run('__STORYWORLD_CLONE_SPACE_R3296__.set(true)');
  const m0=run('__STORYWORLD_CLONE_SPACE_R3296__.inspect().stats.moved');run('for(const e of room.enemies)if(e.r61Clone){e.hp=0;e.spawnState="dead";}');run('player.hp=player.maxHp');await G.step(1.5,()=>run('player.hp=player.maxHp;for(const e of room.enemies)if(e.r61Clone)e.hp=0;'));
  ok(run('__STORYWORLD_CLONE_SPACE_R3296__.inspect().stats.moved')===m0,'분신이 없으면 본체를 건드리지 않는다');ok(run('__STORYWORLD_CLONE_SPACE_R3296__.inspect().stats.errors')===0,'오류 없음');}
 async function part(z){const G=await open(+process.env.SEED||7);if(z==='edge')return edge(G);
- for(const id of z.split(',')){const s=await fight(G,id),tag=`${id} ${s.name}:`;console.log(tag,`분신 ${s.clones} · 함께 ${s.sec.toFixed(0)}초 · 2칸 안 ${(s.near*100).toFixed(0)}% · 가운데 간격 ${s.mid.toFixed(2)}칸 · 분신 공격 ${s.atk}번`);
+ for(const id of z.split(',')){let s=await fight(G,id);
+  // 영웅의 패링·회피 성공은 보스를 세워 준비하던 소환을 끊는다(설계된 보상, R1640). 그런 판은 분신이 모자라 겹침을 잴 수 없으니 난수만 바꿔 다시 잰다(두 번까지). 기준은 그대로다
+  for(let k=1;k<=2&&s.clones<2&&s.cut>0;k++){console.log(`${id}: 소환이 ${s.cut}번 끊겨 난수를 바꿔 다시 잰다`);s=await fight(await open((+process.env.SEED||7)+100*k),id);}
+  const tag=`${id} ${s.name}:`;console.log(tag,`분신 ${s.clones} · 함께 ${s.sec.toFixed(0)}초 · 2칸 안 ${(s.near*100).toFixed(0)}% · 가운데 간격 ${s.mid.toFixed(2)}칸 · 분신 공격 ${s.atk}번`);
   ok(s.clones===2&&s.sec>=25,tag+' 분신 둘과 충분히 싸웠다');ok(s.mid>=2.1,tag+' 가운데 간격 2.1칸 이상');
   ok(s.wall===0,tag+' 분신이 벽 속으로 밀려나지 않는다');ok(s.jump===0,tag+' 분신이 툭 튀지 않는다('+s.jump+')');console.log('합계용 '+JSON.stringify([s.near,s.atk,s.batk]));}}
 const arg=process.argv[2];(async()=>{if(arg){await part(arg);console.log(`${arg}: ${n-bad}/${n} 통과`);process.exit(bad?1:0);}

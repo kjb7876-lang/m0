@@ -140,7 +140,9 @@ const vel=new WeakMap();
 // 영웅에게서 PACK_FAR 칸 넘게 떨어져 걷는 일반 몹끼리는 PACK_GAP 칸까지 천천히 벌린다. 근접전·공격 중·보스는 예전 그대로.
 const PACK_GAP=1.05,PACK_FAR=3.2;
 const packFoe=e=>!e.attack&&!e.boss&&!e.midboss&&Math.hypot(e.x-player.x,e.y-player.y)>PACK_FAR;
-function loosen(a,b,ux,uy,d,ra){const k=Math.min(.012,(PACK_GAP-d)*.12);if(k<.0004)return;moveActor(a,-ux*k,-uy*k,ra);moveActor(b,ux*k,uy*k,radiusOf(b));stats.loosened=(stats.loosened||0)+1;}
+// R3300: 벽을 돌아 오는 몹은 앞 몹 때문에 뒤로 밀리지 않는다(좁은 모퉁이에서 걸음과 맞비겨 멎었다). 옆과 앞으로 벌리는 몫은 그대로.
+function shove(e,x,y,r){const w=window.__STORYWORLD_NAV_R3300__?.way?.(e);if(w){const dx=w.x-e.x,dy=w.y-e.y,l=Math.hypot(dx,dy);if(l>1e-4){const back=(x*dx+y*dy)/l;if(back<0){x-=dx/l*back;y-=dy/l*back;}}}moveActor(e,x,y,r);}
+function loosen(a,b,ux,uy,d,ra){const k=Math.min(.012,(PACK_GAP-d)*.12);if(k<.0004)return;shove(a,-ux*k,-uy*k,ra);shove(b,ux*k,uy*k,radiusOf(b));stats.loosened=(stats.loosened||0)+1;}
 function separate(dt){const list=[];for(const e of room.enemies){if(liveFoe(e)&&Math.abs(e.x-player.x)<16&&Math.abs(e.y-player.y)<16)list.push(e);if(list.length>=60)break;}
  const n=list.length;for(let i=0;i<n;i++){const a=list[i],ra=radiusOf(a),far=packFoe(a);
   {const dx=a.x-player.x,dy=a.y-player.y,d=Math.hypot(dx,dy),m=ra+.24;if(d>1e-4&&d<m&&!a.attack){const push=Math.min(.06,(m-d)*.5);moveActor(a,dx/d*push,dy/d*push,ra);stats.separations++;}}
