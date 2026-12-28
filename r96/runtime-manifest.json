@@ -104019,8 +104019,8 @@
     },
     {
       "path": "tower-full3d-r1487.js",
-      "bytes": 149079,
-      "sha256": "5ab82bc83bb5b119e98c51acc519222e8736940a87303c65abbdffa81e76e907"
+      "bytes": 149849,
+      "sha256": "9d0cf083b08c3d939d348056ae8308434abc45891c034fa59879a4a0a3f0b365"
     },
     {
       "path": "tower-hero-model-r1509.js",
@@ -104344,7 +104344,7 @@
     }
   ],
   "fileCount": 20868,
-  "totalBytes": 2960143873,
+  "totalBytes": 2960144643,
   "webHTMLSha256": "976d9a3c16339256d8e769e586f0f2c455da7a0bd7f082322e28d2fb0ef919a2",
   "largest": [
     {
