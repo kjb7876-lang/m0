@@ -26,9 +26,10 @@ const CLIPS=Object.freeze([
   cues:Object.freeze([[0.5,3.8,'몸 위로 밀려왔던 파도가 스르르 빠져나갔다.'],[4.0,8.6,'눈을 뜨니 젖은 모래 해안에 누워 있었다.']])})]);
 const byId=Object.fromEntries(CLIPS.map(c=>[c.id,c]));
 let prefs={on:true,seen:[]};try{const s=JSON.parse(localStorage.getItem(KEY)||'{}');prefs={...prefs,...s,seen:Array.isArray(s?.seen)?s.seen.filter(x=>byId[x]):[]};}catch(_){}
+const ownOn=prefs.on,OFF=window.__STORYWORLD_VIDEO_SWITCH_R3400__?.off('hwando')===true;if(OFF)prefs.on=false;/* R3400: 끈 동안에도 저장된 값은 그대로 둔다 */
 const stats={plays:0,skips:0,ended:0,errors:0,muted:0,stalled:0,room:0,preloads:0,waited:0};let lastError=null,open=null,pending=null,gateFn=null,closing=null;const pre={};
 const fail=e=>{stats.errors++;lastError=String(e?.message||e).slice(0,200);};
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(prefs));}catch(_){}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(OFF?{...prefs,on:ownOn}:prefs));}catch(_){}};
 const seen=id=>prefs.seen.includes(id);
 const mark=(id,v)=>{const has=seen(id);if(v&&!has)prefs.seen.push(id);else if(!v&&has)prefs.seen=prefs.seen.filter(x=>x!==id);else return;save();};
 const url=p=>{try{return typeof urlFor==='function'?urlFor(p):p;}catch(_){return p;}};

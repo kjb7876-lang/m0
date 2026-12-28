@@ -17,7 +17,7 @@ let prefs={on:true};try{const s=JSON.parse(localStorage.getItem(KEY)||'{}');if(s
 const stats={shown:0,hidden:0,plays:0,errors:0,rejects:0};let root=null,video=null,mode='idle',cdnFailed=false,localFailed=false,dead=false,lastError=null,want=false,bigFailed=false;
 const q=(()=>{try{return new URLSearchParams(window.location?.search||'').get('title667');}catch(_){return null;}})();
 function allowed(){if(!prefs.on)return false;try{if(navigator.webdriver&&q!=='1')return false;}catch(_){}return true;}
-function stillOnly(){if(q==='still')return true;try{if(navigator.connection?.saveData)return true;}catch(_){}
+function stillOnly(){if(q==='still'||window.__STORYWORLD_VIDEO_SWITCH_R3400__?.off('title'))return true;try{if(navigator.connection?.saveData)return true;}catch(_){}
  try{if(typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches)return true;}catch(_){}return false;}
 const $=id=>document.getElementById(id);
 function isTitle(){const m=$('modal'),p=$('panel');if(!m||!p||m.classList.contains('hidden'))return false;return !!(p.querySelector('#newBtn')||p.querySelector('#campaignNew54'));}

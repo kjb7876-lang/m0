@@ -101219,8 +101219,8 @@
     },
     {
       "path": "first-tale-r2067.js",
-      "bytes": 12611,
-      "sha256": "0ee85a42e01c12c12dc2e5bd65605ca4fd06b00faf15a76400c41c3c9673ebd6"
+      "bytes": 12995,
+      "sha256": "547ba9f382918979688009d1952e7121997c4d51293490e62d13c9e7ece3784c"
     },
     {
       "path": "first-use-r1255.js",
@@ -101834,8 +101834,8 @@
     },
     {
       "path": "hwando-fall-video-r617.js",
-      "bytes": 19973,
-      "sha256": "4bd2b65a01da3cfb146182f1c9313e48a4450d540f2ad489976d0076cf50f0e4"
+      "bytes": 20171,
+      "sha256": "4a4269c3eabf9b7678181250ae1d5505f7d86f7783fb9d73030a12dcfe7ca33b"
     },
     {
       "path": "hwando-ilseom-r975.js",
@@ -101899,8 +101899,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 6627670,
-      "sha256": "e2160e3b087b23f1004e38cb0dafa39944b0e0a774f5ec5ee774d63ff39d8e12"
+      "bytes": 6627718,
+      "sha256": "43c346711097e7eac0c9a2f0381103b0106668f86b43e6565d440bae526f54c5"
     },
     {
       "path": "ink-chars-r1090.js",
@@ -101924,8 +101924,8 @@
     },
     {
       "path": "intro-video-r309.js",
-      "bytes": 14199,
-      "sha256": "2bae840b78ad0d4fb9537ff6870240028eea0e1c2662db70d15926c850fee2c3"
+      "bytes": 14546,
+      "sha256": "d3286072be785d217e01504a81a9d588226af74cac75673f31d29f715bf80734"
     },
     {
       "path": "kair10-ritual-r1300.js",
@@ -102949,8 +102949,8 @@
     },
     {
       "path": "poison-city-video-r369.js",
-      "bytes": 11514,
-      "sha256": "73e4daa866c800e4721e58f83c14d921bccb382ddf838ab9e32ca5d4c52e053b"
+      "bytes": 11712,
+      "sha256": "6b145bc32db2378f45fb48ad637232c01fdb5be1a852ba8405deee9e2b027026"
     },
     {
       "path": "polish-r100-data.js",
@@ -103134,8 +103134,8 @@
     },
     {
       "path": "root-gate-video-r372.js",
-      "bytes": 12664,
-      "sha256": "73de6689ac3c9662f84e43b9a36e760b520af560ac2f2edcf4f623cfdf943e05"
+      "bytes": 12864,
+      "sha256": "f956f0247007375f9379ce52403689e9d9506c7f5b759fb858e7dccd1e8362c3"
     },
     {
       "path": "samong-art-r1394-data.js",
@@ -104014,8 +104014,8 @@
     },
     {
       "path": "title-bg-video-r667.js",
-      "bytes": 9049,
-      "sha256": "221c78fec82027f1798c1c097c6a06098f403f99cd0ba8438c2ba9b8142c7930"
+      "bytes": 9105,
+      "sha256": "165fce01f679b50dcc11e49a01a46bc700aad5976f44ce8f41e6303db34b6bb3"
     },
     {
       "path": "top-left-r899.js",
@@ -104186,6 +104186,11 @@
       "path": "video-render-pause-r619.js",
       "bytes": 4960,
       "sha256": "e30861f820c7f8d05d6ea10a5c84fac55d9db8dbd1717b5b92136eec3968a0b3"
+    },
+    {
+      "path": "video-switch-r3400.js",
+      "bytes": 1546,
+      "sha256": "db1ead4097ec6b25145ffe05469662f5a4a50ec38e3cb2883bfcc354fd614b2b"
     },
     {
       "path": "view-r217.js",
@@ -104363,9 +104368,9 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 20872,
-  "totalBytes": 2960282674,
-  "webHTMLSha256": "e2160e3b087b23f1004e38cb0dafa39944b0e0a774f5ec5ee774d63ff39d8e12",
+  "fileCount": 20873,
+  "totalBytes": 2960285651,
+  "webHTMLSha256": "43c346711097e7eac0c9a2f0381103b0106668f86b43e6565d440bae526f54c5",
   "largest": [
     {
       "path": "index.html",

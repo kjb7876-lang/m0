@@ -19,7 +19,7 @@ for v in rows:
   expected[v["path"]]=v["sha256"]
  if v["path"] in ('action-r2130.js', 'first-boss-stage-r2460.js', 'combat-feel-r2461.js') or v["path"].startswith("assets/r2130/"):
   expected[v["path"]]=v["sha256"]
- if v["path"] in ('first-face-r2066.js', 'first-tale-r2067.js', 'first-hud-r2069.js', 'first-sound-r2073.js','first-duel-r2071.js','first-step-r2074.js','story-note-r2068.js','css-has-r2178.js') or v["path"].startswith(("assets/r2066/", "assets/r2069/")):
+ if v["path"] in ('video-switch-r3400.js', 'first-face-r2066.js', 'first-tale-r2067.js', 'first-hud-r2069.js', 'first-sound-r2073.js','first-duel-r2071.js','first-step-r2074.js','story-note-r2068.js','css-has-r2178.js') or v["path"].startswith(("assets/r2066/", "assets/r2069/")):
   expected[v["path"]]=v["sha256"]
  if v["path"] == 'ui-craft-r2293.js' or v["path"].startswith("assets/r2293/"):
   expected[v["path"]]=v["sha256"]
