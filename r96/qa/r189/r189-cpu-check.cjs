@@ -22,6 +22,6 @@ ok("guide travel keeps the current map's tier by default (was forced to normal)"
 ok('a refused guide hand-off stays refused (picker opens as before)',G.takeNextNormal('no')===null);
 T.set('easy');ok('settings choice applies from the next guided map',G.takeNextNormal('ok')==='easy');
 ok('other guide API members preserved',typeof G.armNextNormal==='function');
-ok('settings select r189GuideTier with follow/easy/normal/hard',/s\.id='r189GuideTier'/.test(C('guide-difficulty-r189.js'))&&T.TIERS.join()==='follow,easy,normal,hard');
+ok('settings select r189GuideTier with follow/easy/normal/hard/hell',/s\.id='r189GuideTier'/.test(C('guide-difficulty-r189.js'))&&T.TIERS.join()==='follow,easy,normal,hard,hell');
 let fail=0;for(const c of checks){console.log((c.pass?'PASS ':'FAIL ')+c.name+(c.pass?'':' '+JSON.stringify(c.detail)));if(!c.pass)fail++;}
 if(fail){console.log(fail+' failed');process.exit(1);}console.log('all '+checks.length+' passed');

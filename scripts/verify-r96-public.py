@@ -37,7 +37,11 @@ for v in rows:
   expected[v["path"]]=v["sha256"]
  if v["path"] == "save-file-r2660.js":
   expected[v["path"]]=v["sha256"]
+ if v["path"] in ("boss-skill-data-r3420.js", "boss-skill-core-r3420.js", "boss-skill-fight-r3421.js", "boss-skill-window-r3422.js") or v["path"].startswith("assets/r3420/"):
+  expected[v["path"]]=v["sha256"]
  if v["path"] == "memory-replay-r3355.js":
+  expected[v["path"]]=v["sha256"]
+ if v["path"] == "story-hell-r3400.js":
   expected[v["path"]]=v["sha256"]
  if v["path"] == "self-growth-r2530.js" or v["path"].startswith("assets/r2530/"):
   expected[v["path"]]=v["sha256"]

@@ -1,0 +1,8 @@
+PASS 엔딩 뒤 마을, 사몽 열림 {"zone":"village","ending":true,"done":true,"dream":true,"live":null}
+PASS 마지막 맵을 다시 한다 {"zone":"cult04","ending":true,"done":false,"dream":false,"live":"cult04"}
+PASS 저장한다 
+PASS 새로 켜고 이어 하면 하던 다시 하기, 엔딩 기록도 그대로 {"zone":"cult04","ending":true,"done":false,"dream":false,"live":"cult04"}
+PASS 그만둬도 사몽이 열려 있다 {"zone":"village","ending":true,"done":true,"dream":true,"live":null}
+PASS 메뉴에 사몽 에피소드가 있다 
+PASS 화면 오류 없음 []
+R3357 browser 7/7 통과

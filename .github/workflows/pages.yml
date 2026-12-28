@@ -1671,6 +1671,7 @@ jobs:
           node r96/qa/r2573/r2573-blink-husk-cpu-check.cjs
           # R1617 the giant ink figure that rises behind a hero during R: only on R, behind heroes and mobs, within the opacity setting, light on weak devices
           node r96/qa/r1617/r1617-shade-cpu-check.cjs
+          node r96/qa/r3103/r3103-no-giant-cpu-check.cjs
           node r96/qa/r1618/r1618-ink-band-cpu-check.cjs
           node r96/qa/r1610/r1610-same-bones-cpu-check.cjs
           # R1611 every 3D hero kneels, falls forward and stays lying: nothing under the ground, weapon at hand, cloth and long hair asleep, a soft shade on the floor
@@ -2772,6 +2773,9 @@ jobs:
           node r96/qa/r3355/r3355-play-check.cjs
           node r96/qa/r3355/r3355-play-check.cjs odd
           node r96/qa/r3355/r3355-play-check.cjs tier
+          node r96/qa/r3355/r3355-play-check.cjs save
+          node r96/qa/r3400/r3400-cpu-check.cjs
+          node r96/qa/r3400/r3400-play-check.cjs
           node r96/qa/r1741/r1741-veil-cpu-check.cjs
           node r96/qa/r1743/r1743-ward-boss-rooms-cpu-check.cjs
           node r96/qa/r1743/r1743-device-rally-check.cjs
@@ -2783,6 +2787,13 @@ jobs:
           node r96/qa/r2760/r2760-survival-cpu-check.cjs
           node r96/qa/r2761/r2761-cpu-check.cjs
           node r96/qa/r1748/r1748-small-flaws-cpu-check.cjs
+      - name: R3420 헬 보스 스킬 — 드랍·보관 777·장착 7·칭호·발동(CPU)
+        run: |
+          node r96/qa/r3420/r3420-cpu-check.cjs
+          node r96/qa/r3420/r3420-play-check.cjs
+          node r96/qa/r3420/r3420-play-check.cjs modes
+          node r96/qa/r3420/r3420-play-check.cjs modes survival
+          pids=(); for i in 1 2 3; do node r96/qa/r3420/r3420-play-check.cjs skills $i/3 & pids+=($!); done; for p in "${pids[@]}"; do wait "$p"; done
       - name: R1740 큰 방 볼거리와 바닥 선 CPU 검사
         run: node r96/qa/r1740/r1740-sights-cpu-check.cjs
       - name: R1740 넓은 방에서도 올가미 대형이 조여 온다(CPU)
