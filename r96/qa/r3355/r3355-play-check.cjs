@@ -3,6 +3,7 @@
 //  node r3355-play-check.cjs          핵심(묻기·취소·확인·다시 깨기·반복·중간에 떠나기·저장·옛 길)
 //  node r3355-play-check.cjs odd          진행 방식이 다른 맵(병원 미로·져야 끝나는 결투·두 주인의 성)을 두 번씩
 //  node r3355-play-check.cjs tier         난이도 고르기와 보상(R3356)
+//  node r3355-play-check.cjs save         다시 하다가 저장·껐다 켜기·세이브 파일(R3357)
 //  node r3355-play-check.cjs all [n/m] 이야기의 모든 맵에서 되돌아가 다시 깨기(n/m = 나눠 돌리기)
 const {openGame}=require('../r1672/real-engine.cjs');
 const checks=[],ok=(n,p,d)=>{checks.push(!!p);console.log((p?'PASS ':'FAIL ')+n+(p||d===undefined?'':' '+JSON.stringify(d).slice(0,700)));};
@@ -74,6 +75,34 @@ const ASK='이전 맵의 기억으로 돌아가시겠습니까?',YES='memoryYesR
   await back();await go('hard');{const sv=J('serializeSave()');G.h.context.__sv=JSON.stringify(sv);await run('restoreSave(JSON.parse(__sv))');await settle();const b=me();await clear();ok('이어 해서 깨도 하드 보상',me().lv===b.lv+3,[b,me()]);}await next();
   await back();run('window.__t=ensureImages;ensureImages=async()=>{throw Error("시험");}');const m0=mode0();await go('easy');run('ensureImages=window.__t');ok('이동에 실패하면 난이도도 그대로',at()===B&&mode0()===m0&&!api().live,[at(),m0,mode0()]);run('closePanel(true)');
   run("player.level=HERO_LEVEL_CAP-1");await back();await go('hard');await clear();ok('레벨은 상한을 넘지 않는다',run('player.level===HERO_LEVEL_CAP'),run('player.level'));
+ }else if(mode==='save'){/* R3357: 다시 하다가 저장하고 껐다 켜도 지나온 기록이 그대로인가(사용자 12-28 제보: 마지막 맵을 다시 하다가 껐다 켜고 그만두면 엔딩 기록이 지워져 사몽이 잠긴다) */
+  await veteran();const F=await open(),fr=F.run,fj=x=>JSON.parse(fr('JSON.stringify('+x+')')),R='__STORYWORLD_MEMORY_REPLAY_R3355__',PROFILE='__STORYWORLD_STORY_PROFILE_R54__';fr('__STORYWORLD_PASSAGE_R2954__.set(false)');
+  const calm=async()=>{for(let i=0;i<40&&fr('loading');i++)await F.step(.1);F.skip();await F.step(1.4);};
+  /* 불러오는 동안 저장소에 적히는 것도 모두 본다 */fr("window.__puts=[];(()=>{const s=window.localStorage,b=s.setItem;s.setItem=function(k,v){__puts.push([String(k),String(v)]);return b.call(this,k,v);};})()");
+  const put=x=>{F.h.context.__sv=JSON.stringify(x);},load=async x=>{put(x);const r=await fr('restoreSave(JSON.parse(__sv))');await calm();return r!==false;};
+  const loadFile=async x=>{put(x);const r=await fr('window.__STORYWORLD_SAVE_FILE_R2660__.resume(__STORYWORLD_SAVE_FILE_R2660__.read(__sv),2)');await calm();return r===true;};
+  const open사몽=()=>fr(PROFILE+'.dreamUnlocked()')===true&&fr("chapterOpen(regionById.village,'STORY')")===true,keep=x=>({progress:Object.keys(x.progress.STORY).filter(k=>x.progress.STORY[k]===true).sort(),ending:x.ending.STORY,visited:[...x.visited].sort(),clears:Object.keys(x.progressionR62.progression?.clears||x.progressionR62.clears||{}).filter(k=>regionHas(k)).sort(),npc:x.npcR790,quest:x.questR840,level:x.player.level,dream:x.storyCampaignR54.dreamUnlocked}),regionHas=k=>run(`regionById['${k.split(':')[1]}']?.records.length>0&&!regionById['${k.split(':')[1]}'].safe`);
+  const same=(x,y)=>Object.keys(x).filter(k=>JSON.stringify(x[k])!==JSON.stringify(y[k]));
+  const END='cult04',HOME=order[order.indexOf(END)+1];
+  const start=async(a,z,tier='normal')=>{await stand(z);if(progressDone())run('ending.STORY=true');const S0=J('serializeSave()');await run(`${R}.begin('${a}','${tier}')`);await settle();return [S0,J('serializeSave()')];},progressDone=()=>run("progress.STORY.cult04===true");
+  const [E0,E1]=await start(END,HOME);ok('마지막 맵을 다시 하는 저장이다',E0.ending.STORY===true&&E1.zone===END&&E1.memoryReplayR3355?.zone===END&&E1.ending.STORY===true&&E1.progress.STORY[END]===true,[E1.zone,E1.ending]);
+  for(const [how,fn] of [['껐다 켜기',load],['세이브 파일',loadFile]]){
+   fr('__puts.length=0');ok(how+': 하던 다시 하기로 이어진다',await fn(E1)&&fr('zone')===END&&fj(R+'.inspect()').live===END,[fr('zone'),fj(R+'.inspect()')]);
+   const rows=fj('__puts').map(([k,v])=>{try{return JSON.parse(v);}catch(_){return null;}}).filter(v=>v?.progress?.STORY&&v.zone===END);ok(how+`: 불러오는 동안 적힌 저장 ${rows.length}개도 온전하다`,rows.length>0&&rows.every(v=>v.progress.STORY[END]===true&&v.ending.STORY===true&&v.memoryReplayR3355?.zone===END),rows.map(v=>[v.progress.STORY[END],v.ending.STORY,!!v.memoryReplayR3355]));
+   const M=fj('serializeSave()');ok(how+': 다시 하는 동안의 저장에도 엔딩이 남는다',M.ending.STORY===true&&M.memoryReplayR3355?.zone===END,M.ending);
+   ok(how+': 한 번 더 껐다 켜도 남는다',await fn(M)&&fj('serializeSave()').ending.STORY===true);
+   ok(how+': 그만두면 사몽이 열려 있다',await fr(R+'.leave()')===true&&(await calm(),open사몽()),[fr('zone'),fj('ending')]);const Z=fj('serializeSave()');ok(how+': 그만둔 저장이 하기 전과 같다',!Z.memoryReplayR3355&&!same(keep(E0),keep(Z)).length,same(keep(E0),keep(Z)));
+   ok(how+': 그 저장으로 다시 켜도 사몽이 열려 있다',await fn(Z)&&open사몽());}
+  /* 다른 길로 떠나도 */await load(E1);await fr("enterRegion('hub',null,{layer:'STORY',fastTravelR63:true})");await calm();ok('이어 한 뒤 쉼터로 떠나도 사몽이 열려 있다',fr('zone')==='hub'&&open사몽(),[fr('zone'),fj('ending')]);
+  /* 이미 지워진 저장 */
+  const cut=(x,f)=>{x=JSON.parse(JSON.stringify(x));f(x);return x;};
+  for(const [n,x,replay] of [['그만둔 뒤 저장',cut(E0,x=>{x.ending.STORY=false;x.storyCampaignR54.dreamUnlocked=false;}),false],['다시 하는 중 저장',cut(E1,x=>{x.ending.STORY=false;x.storyCampaignR54.dreamUnlocked=false;}),true],['불러오다 꺼진 저장',cut(E1,x=>{x.ending.STORY=false;delete x.progress.STORY[END];delete x.memoryReplayR3355;}),false]]){
+   const r=await load(x);if(replay){await fr(R+'.leave()');await calm();}ok('엔딩 기록이 지워진 저장을 되살린다: '+n,r&&open사몽()&&fj('serializeSave()').ending.STORY===true&&fj('serializeSave()').progress.STORY[END]===true,[fj('ending'),fr('progress.STORY.cult04')]);}
+  /* 아직 못 깬 사람에게 엔딩을 주지 않는다 */
+  await run(R+'.leave()');await settle();/* 앞에서 열어 둔 다시 하기를 접는다 */await stand(END);run("ending.STORY=false;delete player.progressionR62.clears['STORY:cult04']");{const x=J('serializeSave()'),r=await load(x);ok('마지막 맵을 못 깬 사람은 그대로 잠겨 있다',r&&fr('ending.STORY')===false&&fr('progress.STORY.cult04')!==true&&!open사몽(),[r,at(),fj('ending'),fr('progress.STORY.cult04'),x.progress.STORY.cult04,x.progressionR62.progression?.clears?.['STORY:cult04']]);}
+  {const [P0,P1]=await start('dist02','dist03');ok('다른 맵: 하던 다시 하기로 이어진다',await load(P1)&&fj(R+'.inspect()').live==='dist02');await fr(R+'.leave()');await calm();const Z=fj('serializeSave()');ok('다른 맵: 그만둔 저장이 하기 전과 같고 엔딩은 없다',!same(keep(P0),keep(Z)).length&&Z.ending.STORY===false,same(keep(P0),keep(Z)));
+   ok('다른 맵: 불러오다 꺼진 저장도 되살린다',await load(cut(P1,x=>{delete x.progress.STORY.dist02;delete x.memoryReplayR3355;}))&&fr('progress.STORY.dist02')===true&&fr('progress.STORY.dist03')!==true,fj('progress.STORY.dist02||null'));}
+  const fe=fj(R+'.inspect()');ok('새로 켠 게임에도 안쪽 오류가 없다',fe.stats.errors===0,fe);
  }else{
   const A='dist02',B='dist03';ok('다음 맵(dist03)에 선다',await stand(B));
   run("room.enemies.filter(e=>!e.boss&&!e.midboss).slice(0,3).forEach(e=>{e.hp=0;killEnemy(e);});player.level=9;player.points=5;player.progressionR62.ranks.endlessPower=3");const left=foes(),m0=me();
