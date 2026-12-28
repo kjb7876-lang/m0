@@ -1,0 +1,58 @@
+name: R3400 story hell difficulty window shots (headless evidence)
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'r96/qa/r3400/**'
+      - 'r96/client-source/story-hell-r3400.js'
+      - '.github/workflows/r3400-shots.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: r3400-shots-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  shots:
+    strategy:
+      fail-fast: false
+      matrix:
+        view: [pc, phone, tall]
+    runs-on: ubuntu-22.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+          show-progress: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Build site
+        run: python scripts/build-r96.py
+      - name: Install pinned test browser
+        run: |
+          npm install --no-save --ignore-scripts playwright@1.56.0
+          ok=0; if timeout 240 npx playwright install --with-deps chromium; then ok=1; fi
+          if [ "$ok" != 1 ]; then npx playwright install chromium; fi
+      - name: Check the window and take the pictures
+        env:
+          SW_URL: http://127.0.0.1:4398/m0/
+        run: |
+          set -o pipefail
+          mkdir -p out "$RUNNER_TEMP/shots"
+          ln -s "$PWD/r96/hospital-three-pc/site" out/m0
+          python -m http.server 4398 --bind 127.0.0.1 --directory out > /tmp/r3400-http.log 2>&1 &
+          sleep 2
+          OUT="$RUNNER_TEMP/shots" timeout 1800 node r96/qa/r3400/r3400-browser.mjs ${{ matrix.view }} 2>&1 | tee "$RUNNER_TEMP/shots/log.txt"
+      - name: Keep evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: r3400-shots-${{ matrix.view }}
+          path: ${{ runner.temp }}/shots
+          retention-days: 14

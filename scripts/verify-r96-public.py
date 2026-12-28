@@ -39,6 +39,8 @@ for v in rows:
   expected[v["path"]]=v["sha256"]
  if v["path"] == "memory-replay-r3355.js":
   expected[v["path"]]=v["sha256"]
+ if v["path"] == "story-hell-r3400.js":
+  expected[v["path"]]=v["sha256"]
  if v["path"] == "self-growth-r2530.js" or v["path"].startswith("assets/r2530/"):
   expected[v["path"]]=v["sha256"]
  if v["path"] == "self-recovery-r2100.js" or v["path"].startswith("assets/r2100/"):

@@ -10,8 +10,8 @@ if(typeof window==='undefined'||window.__STORYWORLD_MEMORY_REPLAY_R3355__)return
 const REV='R3355-memory-replay-1',L0='STORY',ASK='이전 맵의 기억으로 돌아가시겠습니까?',G=(f,d)=>{try{const v=f();return v===undefined?d:v;}catch(_){return d;}};
 const stats={asked:0,started:0,cleared:0,left:0,restored:0,refused:0,errors:0};let lastError=null;const fail=e=>{stats.errors++;lastError=String(e?.stack||e).slice(0,300);};
 const keyOf=id=>layerKey(id,L0),ROUTES=()=>window.__STORYWORLD_ROUTES_R72__,tierOf=id=>G(()=>window.__STORYWORLD_CAMPAIGN_R63R1__.mode(id,L0),'normal'),title=id=>regionById[id]?.title||id;
-/* 다시 깼을 때의 보상 [레벨, 포인트]. 포인트는 첫 클리어 표(1·3·7)와 같다 */
-const REWARD=Object.freeze({easy:[1,1],normal:[2,3],hard:[3,7]}),RANK=['easy','normal','hard'],tierOk=t=>RANK.includes(t),lower=(a,b)=>!tierOk(b)||RANK.indexOf(a)<=RANK.indexOf(b)?a:b,setTier=(id,t)=>{if(tierOk(t))G(()=>window.__STORYWORLD_CAMPAIGN_R63R1__.choose(id,L0,t));};
+/* 다시 깼을 때의 보상 [레벨, 포인트]. 포인트는 첫 클리어 표(1·3·7·21)와 같다. 헬(R3400)은 하드의 3배 */
+const REWARD=Object.freeze({easy:[1,1],normal:[2,3],hard:[3,7],hell:[9,21]}),RANK=['easy','normal','hard','hell'],tierOk=t=>RANK.includes(t),lower=(a,b)=>!tierOk(b)||RANK.indexOf(a)<=RANK.indexOf(b)?a:b,setTier=(id,t)=>{if(tierOk(t))G(()=>window.__STORYWORLD_CAMPAIGN_R63R1__.choose(id,L0,t));};
 const gain=(id,t)=>LOST.has(id)?'보상 없음':'레벨 +'+REWARD[t][0]+' · 포인트 +'+REWARD[t][1];
 
 // ── 지금 다시 하는 맵 ── progress·room 은 그때의 객체를 함께 쥔다(새 여정·불러오기로 통째로 바뀌면 옛 기록에 손대지 않는다)
@@ -47,7 +47,7 @@ async function begin(id,tier=tierOf(id)){
 async function leave(){const L=cur();if(!L||!free())return false;const to=L.from;return await enterRegion(to,null,{layer:L0,fastTravelR63:true,difficultyR63:tierOf(to)})===true;}
 
 // ── 묻는 창 ──
-const TIER={easy:'이지',normal:'노말',hard:'하드'};
+const TIER={easy:'이지',normal:'노말',hard:'하드',hell:'헬'};
 function ask(id){stats.asked++;
  openPanel('<div class="eyebrow">이전 맵의 기억</div><h2>'+ASK+'</h2><p><strong>'+escapeHTML(title(id))+'</strong></p><p style="word-break:keep-all">적과 보스가 처음 모습으로 돌아옵니다.<br>'+(LOST.has(id)?'이곳은 이야기에서 꼭 지는 싸움이라 레벨과 스킬포인트는 오르지 않습니다.':'다음 창에서 난이도를 고릅니다. 어려울수록 레벨과 스킬포인트가 더 많이 오릅니다.<br><strong>'+RANK.map(t=>TIER[t]+' '+REWARD[t][0]+'레벨·'+REWARD[t][1]+'포인트').join(', ')+'</strong>')+'</p><p class="small" style="word-break:keep-all">레벨과 스킬, 지금까지의 이야기는 그대로입니다. 지금 맵도 하던 데서 기다립니다.</p><div class="actions"><button id="memoryYesR3355" class="primary">돌아간다</button><button id="memoryNoR3355">머무른다</button></div>');
  button('memoryYesR3355',()=>{closePanel(true);return choose(id);});button('memoryNoR3355',()=>closePanel(true));G(()=>$('memoryYesR3355').focus({preventScroll:true}));return true;}

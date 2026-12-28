@@ -68,9 +68,9 @@ const give=()=>{if(S)tried.add(S.room);stats.gaveUp++;close();};
 let token=null;
 /* 고른 난이도를 이어 쓴다: 길잡이가 넘어갈 때(R189)와 같은 자리에서, 이 길로 넘어갈 때만 */
 function keepTier(){const g=window.__STORYWORLD_GUIDE_R77__;if(!g||g.__r2954||typeof g.takeNextNormal!=='function')return;const b=g.takeNextNormal;
- window.__STORYWORLD_GUIDE_R77__=Object.freeze({...g,__r2954:true,takeNextNormal(to,l,from){const t=token;if(t&&to===t.to&&l==='STORY'&&from===t.from){/* 길잡이가 다음 문을 여는 것과 똑같이 묻는다 → '길잡이 다음 지역 난이도'(R189)와 영화 모드의 '실화'(R376)가 그대로 이어진다 */const g0=guide;let r=null;try{guide=true;g.armNextNormal({kind:'portal',direction:t.dir,source:'r2954'},from,l);r=b.call(g,to,l,from);}catch(e){fail(e);}finally{guide=g0;}return ['easy','normal','hard'].includes(r)?r:t.tier;}return b.call(g,to,l,from);}});}
+ window.__STORYWORLD_GUIDE_R77__=Object.freeze({...g,__r2954:true,takeNextNormal(to,l,from){const t=token;if(t&&to===t.to&&l==='STORY'&&from===t.from){/* 길잡이가 다음 문을 여는 것과 똑같이 묻는다 → '길잡이 다음 지역 난이도'(R189)와 영화 모드의 '실화'(R376)가 그대로 이어진다 */const g0=guide;let r=null;try{guide=true;g.armNextNormal({kind:'portal',direction:t.dir,source:'r2954'},from,l);r=b.call(g,to,l,from);}catch(e){fail(e);}finally{guide=g0;}return ['easy','normal','hard','hell'].includes(r)?r:t.tier;}return b.call(g,to,l,from);}});}
 /* 길잡이로 들어온 지역에는 room.difficultyR63 이 비어 있을 수 있다 → 지역마다 저장된 선택을 읽는다 */
-const tierOf=r=>{const ok=v=>['easy','normal','hard'].includes(v)?v:null;return ok(r?.difficultyR63)||ok(G(()=>window.__STORYWORLD_CAMPAIGN_R63R1__.mode(r.id,'STORY'),null))||'normal';};
+const tierOf=r=>{const ok=v=>['easy','normal','hard','hell'].includes(v)?v:null;return ok(r?.difficultyR63)||ok(G(()=>window.__STORYWORLD_CAMPAIGN_R63R1__.mode(r.id,'STORY'),null))||'normal';};
 function start(r){S={mode:'pull',room:r,t:0,row:ROWS[r.id],tries:0,next:0,at:null};stats.passages++;view=open(S.row);tune(S.row.kind);gate();}
 function leave(){const r=S.room,d=way(r),p=P(),s=G(()=>window.__STORYWORLD_ROUTES_R72__.status(d),null),q=s?.point||door(r);if(q){p.x=q.x;p.y=q.y;p.nav=[];}
  G(()=>{keys.clear();});keepTier();if(!r.difficultyR63)G(()=>{r.difficultyR63=tierOf(r);});token={from:r.id,to:S.row.to,tier:tierOf(r),dir:d};S.tries++;S.going=true;const mine=S;
