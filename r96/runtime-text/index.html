@@ -12983,7 +12983,7 @@ function worldArtR74(profile){
  const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
  function targets(objective,portals=[],extra=[]){
   const rows=[];
-  for(const p of portals)if(p.visible&&finite(p.point))rows.push({id:'portal:'+p.direction,kind:'portal',point:p.point,reach:2.05,label:p.open?(p.role==='previous'?(window.__STORYWORLD_MEMORY_REPLAY_R3355__?.target()?'이전 기억':'이전 시작점'):'다음 기억'):'잠긴 문',data:p});
+  for(const p of portals)if(p.visible&&finite(p.point))rows.push({id:'portal:'+p.direction,kind:'portal',point:p.point,reach:2.05,label:p.open?(p.role==='previous'?(window.__STORYWORLD_MEMORY_REPLAY_R3355__?.door()?'이전 기억':'이전 시작점'):'다음 기억'):'잠긴 문',data:p});
   for(const t of extra.slice(0,64))if(t&&finite(t.point)&&['door','npc','object'].includes(t.kind))rows.push({...t,reach:Math.max(.7,Math.min(2.6,Number(t.reach)||1.7))});
   if(finite(objective))rows.push({id:'objective',kind:'objective',point:objective,reach:2.6,label:'기억·제단'});
   return rows;

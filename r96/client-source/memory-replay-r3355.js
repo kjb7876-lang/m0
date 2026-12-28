@@ -49,8 +49,11 @@ function ask(id){stats.asked++;
  button('memoryYesR3355',()=>{closePanel(true);return begin(id);});button('memoryNoR3355',()=>closePanel(true));G(()=>$('memoryYesR3355').focus({preventScroll:true}));return true;}
 
 // ── 엔진에 잇기 ──
+/* 사람이 문 앞에서 누른 것(interact)만 묻는다. 코드가 부르는 travel 은 원래대로 걸어간다.
+   마지막 맵(cult04)은 엔딩 뒤 마을 문으로 되돌아가 깬 모습을 보던 길을 남기고, 다시 하기는 메뉴에서 연다 */
+let pressing=0;const interactBase=interact;interact=function(...a){pressing++;try{return interactBase.apply(this,a);}finally{pressing--;}};
 const travelBase=travel;travel=function(d,...a){
- try{if(free()&&!modal&&transitionCD<=0){const id=target(),s=id&&ROUTES().status(d);if(s&&s.role==='previous'&&s.open&&s.destination===id&&distance(player,s.point)<=2.6)return ask(id);}}catch(e){fail(e);}
+ try{if(pressing&&free()&&!modal&&transitionCD<=0){const id=target(),s=id&&id!=='cult04'&&ROUTES().status(d);if(s&&s.role==='previous'&&s.open&&s.destination===id&&distance(player,s.point)<=2.6)return ask(id);}}catch(e){fail(e);}
  return travelBase.call(this,d,...a);};
 const enterBase=enterRegion;enterRegion=async function(id,from=null,o={}){
  const L=cur();if(o?.memoryR3355||!L?.progress||o?.restore&&id===L.id||id===L.id&&(o?.layer||layer)===L0){
@@ -81,7 +84,7 @@ const menuBase=showMenu;showMenu=function(...a){const r=menuBase.apply(this,a);t
   const t=target();if(cur())add('memoryLeaveR3355','다시 하기 그만두기',async()=>{if(!free())return stop();closePanel(true);return leave();});
   else if(t)add('memoryBackR3355','이전 맵의 기억으로',()=>free()?ask(t):stop());}}catch(e){fail(e);}return r;};
 /* 문 이름표: 다시 할 수 있는 맵이면 '이전 맵의 기억' */
-if(typeof drawExits==='function'){const base=drawExits;drawExits=function(...a){if(!G(target,null))return base.apply(this,a);const c=ctx,own=Object.prototype.hasOwnProperty.call(c,'fillText'),ft=c.fillText;c.fillText=function(t,...r){return ft.call(this,String(t).replace(/^이전 시작점 · /,'이전 맵의 기억 · '),...r);};try{return base.apply(this,a);}finally{if(own)c.fillText=ft;else delete c.fillText;}};}
+if(typeof drawExits==='function'){const base=drawExits;drawExits=function(...a){const t=G(target,null);if(!t||t==='cult04')return base.apply(this,a);const c=ctx,own=Object.prototype.hasOwnProperty.call(c,'fillText'),ft=c.fillText;c.fillText=function(t,...r){return ft.call(this,String(t).replace(/^이전 시작점 · /,'이전 맵의 기억 · '),...r);};try{return base.apply(this,a);}finally{if(own)c.fillText=ft;else delete c.fillText;}};}
 
-window.__STORYWORLD_MEMORY_REPLAY_R3355__=Object.freeze({revision:REV,target,begin,leave,ask:()=>{const t=target();return !!t&&free()&&ask(t);},inspect:()=>{const L=cur();return{revision:REV,live:L?.id||null,from:L?.from||null,target:G(target,null),stats:{...stats},lastError};}});
+window.__STORYWORLD_MEMORY_REPLAY_R3355__=Object.freeze({revision:REV,target,door:()=>{const t=target();return t==='cult04'?null:t;},begin,leave,ask:()=>{const t=target();return !!t&&free()&&ask(t);},inspect:()=>{const L=cur();return{revision:REV,live:L?.id||null,from:L?.from||null,target:G(target,null),stats:{...stats},lastError};}});
 })();

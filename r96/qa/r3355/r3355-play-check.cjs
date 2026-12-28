@@ -39,7 +39,9 @@ const ASK='이전 맵의 기억으로 돌아가시겠습니까?',YES='memoryYesR
   await step(.5);return run(`progress.STORY['${z}']===true`);};
  // a 를 깬 사람이 z 에서 a 로 두 번 되돌아가 끝까지 깬다. 두 번째는 '진짜로 깬 뒤'라 방 밖에 남는 기록(문·성문 수비 따위)까지 처음으로 돌아왔는지 드러난다
  const LOST=['last301','hando01'],look=()=>J("({n:room.enemies.filter(e=>e.hp>0&&!e.deadRecorded).length,open:__STORYWORLD_WORLD_R74__.inspect().doors.filter(d=>d.open).map(d=>d.id),gate:__STORYWORLD_OBJECTIVES_R75__.gateMask(),castle:__STORYWORLD_DEFENSE_R75__.inspect().state?.phase||'idle',eng:!!room.engaged,hosp:room.id==='ep1a08'?__STORYWORLD_HOSPITAL_MAZE_PROGRESSION__.inspect().state?.phase:0,ph:__STORYWORLD_WORLD_COMBAT_R78__.state(room)?.phase||0})");
- const pair=async(a,z)=>{await stand(z);let first=null;const up=LOST.includes(a)?0:1;for(let t=1;t<=2;t++){if(!await back()){ok(`${z} → ${a} ${t}번째: 돌아갈지 묻는다`,false,[at(),run('__html').slice(0,80)]);return;}
+ /* 마지막 맵은 엔딩 뒤 마을 문으로 걸어 들어가던 길을 남겨 두고 메뉴에서만 다시 한다 */
+ const byMenu=async()=>{run('window.__html="";showMenu()');await press('memoryBackR3355');return run('__html').includes(ASK);};
+ const pair=async(a,z)=>{await stand(z);let first=null;const up=LOST.includes(a)?0:1;for(let t=1;t<=2;t++){if(!await(a==='cult04'?byMenu():back())){ok(`${z} → ${a} ${t}번째: 돌아갈지 묻는다`,false,[at(),run('__html').slice(0,80)]);return;}
    ok(`${a} ${t}번째: 보상 안내가 맞다`,run("__html.includes('꼭 지는 싸움')")===!up);await press(YES);const here=at(),v=look(),b=me();first??=v;ok(`${z} → ${a} ${t}번째: 처음 모습으로 열린다(적 ${v.n})`,here===a&&v.n>0&&JSON.stringify(v)===JSON.stringify(first),[here,v,first]);
    const done=await clear(),c=me();ok(`${a} ${t}번째: 끝까지 깬다(레벨 +${up})`,done&&c.lv===b.lv+up&&c.pt>=b.pt+up,[done,look(),b,c,api()]);if(!done)return;
    run('__pick=0');/* 뒤 이야기가 남은 맵은 다 듣고 다시 누른다 */for(let q=0;q<3&&at()===a;q++){await portal('next');run('interact()');for(let k=0;k<200&&run('loading');k++)await new Promise(r=>setImmediate(r));await settle();}
@@ -88,6 +90,7 @@ const ASK='이전 맵의 기억으로 돌아가시겠습니까?',YES='memoryYesR
   await stand('ep1a08');{const prev=order[order.indexOf('ep1a08')-1];ok('병원에서도 묻는다',await back(),prev);await press(NO);}
   const rest=order.find((z,i)=>i>2&&safe(order[i-1])&&!safe(z));if(rest){await stand(rest);const asked=await back();await settle();ok('바로 전이 쉼터면 묻지 않고 걸어간다',!asked&&at()===order[order.indexOf(rest)-1],[rest,asked,at()]);}
   await stand(B);run(`progress.STORY['${A}']=false`);const a0=await back();await settle();ok('아직 못 깬 맵이면 묻지 않는다',!a0,[a0,at()]);run(`progress.STORY['${A}']=true`);
+  await stand(B);{const d=run("__STORYWORLD_ROUTES_R72__.visibleDirections().find(d=>__STORYWORLD_ROUTES_R72__.status(d).role==='previous')");await portal('previous');G.h.context.__d=d;await run('travel(__d)');await settle();ok('코드가 부르는 이동은 묻지 않고 깬 맵으로 걸어간다',at()===A&&!run('modal')&&run(`progress.STORY['${A}']`)===true&&phase()==='done'&&!api().live,[at(),phase(),api()]);}
   // 새 여정에 옛 기록이 새지 않는다
   await stand(B);await back();await press(YES);run("__STORYWORLD_SAVE_SLOTS_R73__.confirm('new',1)");await G.h.elements.get('slotConfirmR73').onclick();for(let i=0;i<200&&run('loading');i++)await new Promise(r=>setImmediate(r));let ng=true;if(at()!=='hub')ng=await run("newGame('hwando')");G.skip();ok('새 여정이 진짜로 열린다',ng!==false&&at()==='hub',[ng,at()]);ok('다시 하는 중 새 여정을 열면 깨끗하다',Object.keys(J('serializeSave()').progress.STORY).filter(k=>J('progress.STORY')[k]).length===0&&!J('serializeSave()').memoryReplayR3355&&!api().live,[J('progress.STORY'),api()]);
  }
