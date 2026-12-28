@@ -12847,7 +12847,7 @@ function worldArtR74(profile){
  // Test hospital progression may unlock its two authored gates remotely.
  // The existing three door IDs and R74 saved state remain the single source.
  function setHospitalDoorR1(id,open){if(open!==true||!solo()||room?.id!=='ep1a08'||!['door-0','door-2'].includes(id)||!doors(room).some(d=>d.id===id))return false;const k=key(room.id,room.layer),ids=new Set(opened[k]||[]);ids.add(id);opened[k]=[...ids].slice(0,3);generation++;route=[];command=null;for(const e of room.enemies){e.nav=[];e.navAt=time-.6;}window.__STORYWORLD_EXPLORATION__?.attach(room);return true;}
- window.__STORYWORLD_WORLD_R74__=Object.freeze({setHospitalDoorR1,openedFor:(id,l)=>[...(opened[key(id,l)]||[])],version,assetPaths,generation:()=>generation,interactions:()=>solo()?doors(room).map(target):[],canUse,use,isOpen,pursuing,atlasFrame,clean,inspect:()=>({revision:1,entries:{...entries},opened:JSON.parse(JSON.stringify(opened)),layout:room?.exploration?.worldR74||null,doors:doors(room).map(d=>({...d,open:isOpen(room,d)})),mobs:room?.enemies?.filter(e=>e.r74Monster).map(e=>({id:e.id,x:e.x,y:e.y,hp:e.hp,maxHp:e.maxHp,alert:pursuing(e),nav:e.nav?.length||0}))||[],metrics:{...metrics},events:[...events],limits:{rooms:limit,mobs:40,extra:6,pathQueriesPerQuarterSecond:2},coOpProtocolChanged:false})});
+ window.__STORYWORLD_WORLD_R74__=Object.freeze({/* R3355 */forget(id){if(delete opened['STORY:'+id])generation++;},setHospitalDoorR1,openedFor:(id,l)=>[...(opened[key(id,l)]||[])],version,assetPaths,generation:()=>generation,interactions:()=>solo()?doors(room).map(target):[],canUse,use,isOpen,pursuing,atlasFrame,clean,inspect:()=>({revision:1,entries:{...entries},opened:JSON.parse(JSON.stringify(opened)),layout:room?.exploration?.worldR74||null,doors:doors(room).map(d=>({...d,open:isOpen(room,d)})),mobs:room?.enemies?.filter(e=>e.r74Monster).map(e=>({id:e.id,x:e.x,y:e.y,hp:e.hp,maxHp:e.maxHp,alert:pursuing(e),nav:e.nav?.length||0}))||[],metrics:{...metrics},events:[...events],limits:{rooms:limit,mobs:40,extra:6,pathQueriesPerQuarterSecond:2},coOpProtocolChanged:false})});
  if(booted)registerArt();
 })();
 
@@ -12983,7 +12983,7 @@ function worldArtR74(profile){
  const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
  function targets(objective,portals=[],extra=[]){
   const rows=[];
-  for(const p of portals)if(p.visible&&finite(p.point))rows.push({id:'portal:'+p.direction,kind:'portal',point:p.point,reach:2.05,label:p.open?(p.role==='previous'?'이전 시작점':'다음 기억'):'잠긴 문',data:p});
+  for(const p of portals)if(p.visible&&finite(p.point))rows.push({id:'portal:'+p.direction,kind:'portal',point:p.point,reach:2.05,label:p.open?(p.role==='previous'?(window.__STORYWORLD_MEMORY_REPLAY_R3355__?.target()?'이전 기억':'이전 시작점'):'다음 기억'):'잠긴 문',data:p});
   for(const t of extra.slice(0,64))if(t&&finite(t.point)&&['door','npc','object'].includes(t.kind))rows.push({...t,reach:Math.max(.7,Math.min(2.6,Number(t.reach)||1.7))});
   if(finite(objective))rows.push({id:'objective',kind:'objective',point:objective,reach:2.6,label:'기억·제단'});
   return rows;
@@ -13283,7 +13283,7 @@ function worldArtR74(profile){
  const deathBase=showDeath;showDeath=function(...a){if(!egoRoom()&&layer==='STORY'&&zone==='last301'&&room?.engaged&&fall())return;const result=deathBase.apply(this,a),panel=$('panel'),h=panel?.querySelector('h2'),p=panel?.querySelector('p');if(h)h.textContent=data.specialTexts['death.collapse'];if(p)p.textContent=data.specialTexts['death.transition'];return result;};
  const returnBase=returnHome;returnHome=async function(...a){const result=await returnBase.apply(this,a);if(!loading)toast(data.specialTexts['return.sleep']);return result;};
  const endingBase=showEnding;showEnding=function(...a){const result=endingBase.apply(this,a);if(layer==='DREAM'){$('panel')?.querySelector('.campaignEnding54')?.remove();if(room?.persona?.completed){const b=document.createElement('button');b.textContent='마지막 수호자 EGO · 후속 기록';b.onclick=()=>playScenes([window.__STORYWORLD_NARRATIVE_R75__.special('followup.EGO')],()=>showEnding());$('panel').appendChild(b);}}return result;};
- window.__STORYWORLD_OBJECTIVES_R75__=Object.freeze({fall,actors,canUse,use,clean,sharedPose,gateMask:(r=room)=>ledger[key(r)]?.gateMask||0,remoteInteract(){if(mode()!=='host'||!['hando02','hando03'].includes(zone)||modal||loading)return false;const n=actors().find(n=>/owner$/.test(n.r75NarrativeNPC)&&canUse(target(n)));return n?use(target(n)):false;},goal(){if(egoRoom()||layer!=='STORY'||!['hando02','hando03'].includes(zone)||completed(zone)||!prerequisites3()&&!window.__STORYWORLD_DEFENSE_R75__?.controls(room)||room.engaged&&!window.__STORYWORLD_DEFENSE_R75__?.controls(room))return null;const n=actors().find(p=>!(state().gateMask&(1<<p.r75Gate)));return n?{...target(n),label:'두 주인의 성문 권한 연결'}:null;},inspect:()=>({ledger:JSON.parse(JSON.stringify(ledger)),actors:actors().map(p=>({id:p.id,kind:p.r75NarrativeNPC,x:p.x,y:p.y,door:p.doorId})),events:[...events],limits:{companions:2,pathsPerHalfSecond:2,companionContributionPerEnemy:.15,enemyRemainingFloor:.2}})});
+ window.__STORYWORLD_OBJECTIVES_R75__=Object.freeze({/* R3355 */forget:id=>delete ledger['STORY:'+id],fall,actors,canUse,use,clean,sharedPose,gateMask:(r=room)=>ledger[key(r)]?.gateMask||0,remoteInteract(){if(mode()!=='host'||!['hando02','hando03'].includes(zone)||modal||loading)return false;const n=actors().find(n=>/owner$/.test(n.r75NarrativeNPC)&&canUse(target(n)));return n?use(target(n)):false;},goal(){if(egoRoom()||layer!=='STORY'||!['hando02','hando03'].includes(zone)||completed(zone)||!prerequisites3()&&!window.__STORYWORLD_DEFENSE_R75__?.controls(room)||room.engaged&&!window.__STORYWORLD_DEFENSE_R75__?.controls(room))return null;const n=actors().find(p=>!(state().gateMask&(1<<p.r75Gate)));return n?{...target(n),label:'두 주인의 성문 권한 연결'}:null;},inspect:()=>({ledger:JSON.parse(JSON.stringify(ledger)),actors:actors().map(p=>({id:p.id,kind:p.r75NarrativeNPC,x:p.x,y:p.y,door:p.doorId})),events:[...events],limits:{companions:2,pathsPerHalfSecond:2,companionContributionPerEnemy:.15,enemyRemainingFloor:.2}})});
 })();
 
 </script>
@@ -13343,7 +13343,7 @@ function worldArtR74(profile){
  const restoreBase=restoreSave;restoreSave=async function(raw,...a){const prior=ledger;ledger=clean(raw);try{const result=await restoreBase.call(this,raw,...a);if(result===false)ledger=prior;else resume();return result;}catch(e){ledger=prior;throw e;}};
  const enterBase=enterRegion;enterRegion=async function(...a){const result=await enterBase.apply(this,a);if(result===true)resume();return result;};
  const newBase=newGame;newGame=async function(...a){const prior=ledger,before=player;ledger={};try{const result=await newBase.apply(this,a);if(result===false||player===before)ledger=prior;return result;}catch(e){ledger=prior;throw e;}};
- window.__STORYWORLD_DEFENSE_R75__=Object.freeze({controls,start,retry,goal,clean,gates,signalLabel,inspect:()=>({controlled:controls(room),state:ledger[key(room)]?JSON.parse(JSON.stringify(state())):null,gates:gates(),events:[...events],limits,people:room.props.filter(p=>p.r75FortPerson).map(p=>({id:p.id,frame:p.r75FortFrame,guard:p.guard,x:p.x,y:p.y}))})});
+ window.__STORYWORLD_DEFENSE_R75__=Object.freeze({/* R3355 */forget:id=>delete ledger['STORY:'+id],controls,start,retry,goal,clean,gates,signalLabel,inspect:()=>({controlled:controls(room),state:ledger[key(room)]?JSON.parse(JSON.stringify(state())):null,gates:gates(),events:[...events],limits,people:room.props.filter(p=>p.r75FortPerson).map(p=>({id:p.id,frame:p.r75FortFrame,guard:p.guard,x:p.x,y:p.y}))})});
 })();
 
 </script>
@@ -13958,6 +13958,7 @@ function worldArtR74(profile){
 <script src="./self-recovery-r2100.js"></script>
 <script src="./self-growth-r2530.js"></script>
 <script src="./save-file-r2660.js"></script>
+<script src="./memory-replay-r3355.js"></script>
 <script src="./mob-dash-r1221.js"></script>
 <script src="./mob-nodash-r1333.js"></script>
 <script src="./motion-fx-r1229.js"></script>

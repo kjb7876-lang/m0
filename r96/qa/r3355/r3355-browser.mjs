@@ -1,0 +1,32 @@
+// R3355 브라우저 검사(헤드리스 Chromium, 소프트웨어 렌더링 — GPU·실기기·자연 플레이 아님).
+//  다음 맵 들머리의 문 앞에서 실제 C 키(휴대폰은 화면 단추)로 묻는 창을 열고, 실제 단추를 눌러 바로 전 맵을 처음부터 연다.
+//  SW_URL=http://127.0.0.1:4410/m0/ OUT=폴더 node r3355-browser.mjs
+import {createRequire} from 'node:module';import fs from 'node:fs';import os from 'node:os';import path from 'node:path';
+const {chromium}=createRequire(import.meta.url)('playwright');
+const SITE=process.env.SW_URL||'http://127.0.0.1:4410/m0/',OUT=process.env.OUT||fs.mkdtempSync(path.join(os.tmpdir(),'r3355-'));fs.mkdirSync(OUT,{recursive:true});
+const b=await chromium.launch({env:{...process.env,LANG:'C.UTF-8',LC_ALL:'C.UTF-8'}}),errors=[],checks=[];
+const ok=(n,p,d='')=>{checks.push(!!p);console.log((p?'PASS ':'FAIL ')+n+' '+(typeof d==='string'?d:JSON.stringify(d)));};
+const ASK='이전 맵의 기억으로 돌아가시겠습니까?';
+async function run(name,o){const c=await b.newContext({viewport:{width:1280,height:720},deviceScaleFactor:2,locale:'ko-KR',timezoneId:'Asia/Seoul',...o});c.setDefaultTimeout(180000);
+ const p=await c.newPage();p.on('pageerror',e=>errors.push(name+' '+String(e).slice(0,200)));await p.goto(SITE,{timeout:180000,waitUntil:'domcontentloaded'});await p.locator('#campaignNew54').click();await p.locator('#slotConfirmR73').click();
+ const idle=()=>p.waitForFunction(()=>started&&!loading&&!window.__STORYWORLD_SAVE_SLOTS_R73__.inspect().busy,null,{timeout:240000}),clear=()=>p.evaluate(()=>{for(let i=0;i<160&&storyScene;i++)advanceScene();if(modal)closePanel(true);});
+ const shot=n=>p.screenshot({path:path.join(OUT,`${name}-${n}.jpg`),type:'jpeg',quality:88});
+ await idle();await clear();
+ await p.evaluate(async()=>{for(const z of ['hub','dist00','dist01','dist02']){progress.STORY[z]=true;visited.add('STORY:'+z);for(const k of ['pre','post','body'])for(let i=0;i<4;i++)readScenes.add('STORY:'+z+':'+k+':'+i);}visited.add('STORY:dist03');player.level=9;player.points=5;player.progressionR62.clears['STORY:dist02']=true;});
+ /* 새 여정의 첫 장면이 덜 끝났으면 이동이 거절된다 → 설 때까지 다시 */for(let i=0;i<10&&await p.evaluate(()=>zone!=='dist03');i++){await idle();await clear();await p.evaluate(()=>enterRegion('dist03',null,{fastTravelR63:true,layer:'STORY',difficultyR63:'normal'}));await p.waitForTimeout(1000);}
+ await idle();await p.waitForTimeout(1500);await clear();
+ await p.evaluate(()=>{const q=__STORYWORLD_ROUTES_R72__.points().previous;const e=room.exploration,c=e.floorCells.map(v=>({x:v[0]+.5,y:v[1]+.5})).filter(v=>{const d=Math.hypot(v.x-q.x,v.y-q.y);return d>7&&d<9&&!blocked(v.x,v.y,.35,room);})[0];player.x=c.x;player.y=c.y;player.nav=[];});/* 문에서 떨어졌다 돌아오면 문 이름이 보인다(R2074) */await p.waitForTimeout(2500);await p.evaluate(()=>{window.__names=[];const base=drawExits;drawExits=function(...a){const f=ctx.fillText,own=Object.prototype.hasOwnProperty.call(ctx,'fillText');ctx.fillText=function(t){__names.push(String(t));return f.apply(this,arguments);};try{return base.apply(this,a);}finally{if(own)ctx.fillText=f;else delete ctx.fillText;}};const q=__STORYWORLD_ROUTES_R72__.points().previous;player.x=q.x+.6;player.y=q.y;player.nav=[];cam={x:player.x,y:player.y};});await p.waitForTimeout(6000);await clear();ok(name+' 문 이름표가 이전 맵의 기억',await p.evaluate(()=>__names.some(t=>t.startsWith('이전 맵의 기억 · '))),await p.evaluate(()=>[...new Set(__names)].slice(0,12)));await shot('1-door');
+ const near=()=>p.evaluate(()=>{const q=__STORYWORLD_ROUTES_R72__.points().previous;player.x=q.x+.6;player.y=q.y;transitionCD=0;player.nav=[];});
+ const open=async()=>{for(let i=0;i<20;i++){await near();if(o.hasTouch){const t=p.locator('#touchUse');if(await t.isVisible().catch(()=>false))await t.tap().catch(()=>{});else await p.keyboard.press('c');}else await p.keyboard.press('c');await p.waitForTimeout(700);if(await p.locator('#memoryYesR3355').count())return true;}return false;};
+ ok(name+' 문 앞에서 누르면 묻는다',await open());await p.waitForTimeout(900);const t=await p.locator('#panel').innerText();ok(name+' 물음과 안내',t.includes(ASK)&&t.includes('스킬포인트 +1'),t.replace(/\s+/g,' ').slice(0,220));await shot('2-ask');
+ const fits=()=>p.evaluate(()=>{const q=document.getElementById('panel').getBoundingClientRect();return ['memoryYesR3355','memoryNoR3355'].every(i=>{const e=document.getElementById(i),r=e.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight&&r.left>=q.left-1&&r.right<=q.right+1&&e.scrollWidth<=e.clientWidth+1&&r.height>=34;});});
+ ok(name+' 단추가 화면 안에 다 보인다',await fits());
+ await p.locator('#memoryNoR3355').click();await p.waitForTimeout(300);ok(name+' 머무른다',await p.evaluate(()=>zone==='dist03'&&!modal));
+ ok(name+' 다시 묻는다',await open());/* 포인트는 자동 성장이 쓸 수 있어 누르기 직전 값과 견준다 */const pt0=await p.evaluate(()=>player.points);await p.locator('#memoryYesR3355').click();await p.waitForFunction(()=>zone==='dist02'&&!loading,null,{timeout:240000});await p.waitForTimeout(7000);await clear();await shot('3-replay');
+ const s=await p.evaluate(()=>({zone,n:room.enemies.filter(e=>e.hp>0).length,lv:player.level,pt:player.points,ph:__STORYWORLD_WORLD_COMBAT_R78__.state(room).phase,a:__STORYWORLD_MEMORY_REPLAY_R3355__.inspect(),pick:!!document.querySelector('.campaign-difficulty-r63')}));ok(name+' 바로 전 맵이 처음부터',s.zone==='dist02'&&s.n>5&&s.lv===9&&s.pt===pt0&&s.ph==='route'&&s.a.live==='dist02'&&!s.a.stats.errors&&!s.pick,s);
+ await clear();await p.evaluate(()=>showMenu());await p.waitForTimeout(1200);ok(name+' 메뉴 진행 묶음에 그만두기 단추',await p.evaluate(()=>!!document.querySelector('[data-r339="진행"] #memoryLeaveR3355')));await p.locator('#panel').getByText('진행',{exact:true}).first().click();await p.waitForTimeout(600);await shot('4-menu');
+ await p.locator('#memoryLeaveR3355').click();await p.waitForFunction(()=>zone==='dist03'&&!loading,null,{timeout:240000});ok(name+' 그만두면 하던 맵',await p.evaluate(()=>progress.STORY.dist02===true&&player.level===9));
+ await p.waitForTimeout(800);await clear();await p.evaluate(()=>showMenu());await p.waitForTimeout(1200);await p.locator('#panel').getByText('진행',{exact:true}).first().click();await p.waitForTimeout(600);await shot('5-menu-back');ok(name+' 메뉴 진행 묶음에 이전 맵 단추',await p.evaluate(()=>!!document.querySelector('[data-r339="진행"] #memoryBackR3355')));
+ await c.close();}
+const only=process.argv[2];if(only!=='phone')await run('pc',{});if(only!=='pc')await run('phone',{viewport:{width:844,height:390},isMobile:true,hasTouch:true});
+ok('화면 오류 없음',!errors.length,errors);await b.close();const bad=checks.filter(x=>!x).length;console.log(`R3355 browser ${checks.length-bad}/${checks.length} 통과 · ${OUT}`);process.exit(bad?1:0);
