@@ -104218,6 +104218,11 @@
       "sha256": "e30861f820c7f8d05d6ea10a5c84fac55d9db8dbd1717b5b92136eec3968a0b3"
     },
     {
+      "path": "video-switch-r3550.js",
+      "bytes": 1546,
+      "sha256": "37e1b673664f81582b79bb9a88e5c6f21a1610b3e509cce55a904f7701472a08"
+    },
+    {
       "path": "view-r217.js",
       "bytes": 2722,
       "sha256": "510186778818553660993cac7df12f0796ce7c0b399852e196e5266ee9f39566"
@@ -104393,8 +104398,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 20878,
-  "totalBytes": 2961417368,
+  "fileCount": 20879,
+  "totalBytes": 2961418914,
   "webHTMLSha256": "2adf11b16fc640f2da634e94abf5978c8e66c58db8303f42bed42a65f4071a5b",
   "largest": [
     {
