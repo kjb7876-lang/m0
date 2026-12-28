@@ -18,3 +18,5 @@
 6. `node r96/qa/r3380/body-sense-cpu-check.cjs` 로 잰다.
 
 걷기와 서기의 본은 CMU Graphics Lab Motion Capture Database 의 공개 기록이다.
+
+모델이 r1591 의 크기 한도를 넘으면 한도를 올리지 말고 `slim.mjs` 로 줄인다. 값이 똑같은 표를 함께 쓰게 하고 굽힘표의 끝자리를 끊는다. 더 줄여야 하면 `QB=12 PB=11` 로 뼈 각도와 자리를 더 적은 비트에 담는다(색욕: 살의 자리 차이 최대 2.6 mm). 몸통은 힘의 차례를 재는 곳이라 그대로 둔다.

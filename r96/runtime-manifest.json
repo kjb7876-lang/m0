@@ -36179,8 +36179,8 @@
     },
     {
       "path": "assets/r1590/ep1b04-boss-beelzebub.glb",
-      "bytes": 1309916,
-      "sha256": "849306f94527f87c22c691822ef99b793997b6d0f678b0dff9a049813db344b5"
+      "bytes": 1287092,
+      "sha256": "c5aed72ad72a1723c6f65b6006857322d64af4bfd37fb1040e0490c2e0781eea"
     },
     {
       "path": "assets/r1590/ep1b04-boss-kitchen-overseer.glb",
@@ -36189,8 +36189,8 @@
     },
     {
       "path": "assets/r1590/ep1b05-boss-seoyun.glb",
-      "bytes": 1142124,
-      "sha256": "dd6d0ff8870cdfa84416ba3d98fa25a3b09d5e8ed49948ac751c74e06d59f41c"
+      "bytes": 1095140,
+      "sha256": "4b6b2f8e25753c8bb7d0897901b0862c30abed6e8eb9808f0d184fc4731f580e"
     },
     {
       "path": "assets/r1590/ep1b05-boss-stage-director.glb",
@@ -104394,7 +104394,7 @@
     }
   ],
   "fileCount": 20878,
-  "totalBytes": 2961484868,
+  "totalBytes": 2961415060,
   "webHTMLSha256": "d7e14a901aee3d2b13fcb2a0c460beb7fd3bbe5c7b554c687183d591ef17333c",
   "largest": [
     {
