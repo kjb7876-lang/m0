@@ -85,11 +85,12 @@ function wrapAdd(){const C=rows();if(addWrapped||typeof addImage!=='function'||!
  const w=function(path){try{if(spare.size){const k=typeof cleanPath==='function'?cleanPath(path):path,r=spare.get(k)?.[0];if(r){spare.delete(k);if(!rows().has(k)){rows().set(k,r);stats.reused++;}}}}catch(e){fail(e);}return orig.apply(this,arguments);};
  try{Object.assign(w,orig);addImage=w;addWrapped=addImage===w;}catch(e){fail(e);}}
 function trimSpare(){if(!spare.size)return;if(entering()){spareAt=nowMs();return;}const old=nowMs()-SPARE_MS;if(spareAt>old)return;for(const[k,v]of spare)if(v[1]<=old){spare.delete(k);stats.letGo++;}}
-// ⑪ 3D 몸 그림(모델 파일에서 꺼낸 Blob, 긴 변 2048 이상)은 절반으로. 2D 시트는 Blob 으로 오지 않는다. 줄이지 못하면 원래 그림 그대로
+// ⑪ 3D 몸 그림(모델 파일에서 꺼낸 Blob, 긴 변 2048 이상)은 절반으로. R3317: 모델 읽기(three ImageBitmapLoader)는 알파를 곱하지 말라고만 하고 뒤집지 않는다.
+//   미리 풀기(R1714)는 2D 시트를 Blob 으로 넘기되 뒤집거나 아무 말도 없으므로 건드리지 않는다. 줄이지 못하면 원래 그림 그대로
 let bmWrapped=false;const BODY_PX=2048,isBlob=v=>typeof Blob==='function'&&v instanceof Blob;
 function wrapBitmap(){try{const orig=window.createImageBitmap;if(bmWrapped||typeof orig!=='function'||!active())return;
  window.createImageBitmap=async function(...a){const b=await orig.apply(window,a);try{const o=a.length===2&&a[1]&&typeof a[1]==='object'?a[1]:{};
-   if(a.length>2||!active()||!halfOn||!tierHalf||o.resizeWidth||o.resizeHeight||!isBlob(a[0])||Math.max(b.width,b.height)<BODY_PX)return b;
+   if(a.length>2||!active()||!halfOn||!tierHalf||o.resizeWidth||o.resizeHeight||!isBlob(a[0])||o.premultiplyAlpha!=='none'||o.imageOrientation||Math.max(b.width,b.height)<BODY_PX)return b;
    const keep={premultiplyAlpha:o.premultiplyAlpha,colorSpaceConversion:o.colorSpaceConversion};for(const k in keep)if(keep[k]===undefined)delete keep[k];/* 뒤집기는 이미 되어 있다 */
    const h=await orig.call(window,b,{...keep,resizeWidth:b.width/2,resizeHeight:b.height/2,resizeQuality:'high'});b.close?.();stats.bodyHalved++;return h;}catch(e){fail(e);return b;}};
  bmWrapped=true;}catch(e){fail(e);}}
@@ -251,9 +252,9 @@ function trail(){if(!active()||away)return;try{if(typeof started==='undefined'||
  const key=step+where+hero;if(key===trailWas)return;localStorage.setItem(TRAIL,JSON.stringify({step,where,hero,images:rows()?.size||0,at:Date.now()}));trailWas=key;}catch(_){/* 저장 공간이 없으면 적지 않는다 */}}
 function tellCrash(){let t=null;try{t=active()&&JSON.parse(localStorage.getItem(TRAIL)||'null');if(active())gone();}catch(_){gone();}if(!t?.step)return;lastCrash=t;
  try{const n=document.createElement('div');n.id='crashNoteR3316';n.setAttribute('role','status');
-  n.textContent='지난번에 게임이 갑자기 꺼졌어요. 꺼진 때: '+(t.where?t.where+(t.step==='enter'?'에 들어가는 중':'에서 놀던 중'):(t.step==='enter'?'들어가는 중':'놀던 중'))+(t.hero?' · '+t.hero:'');
-  n.style.cssText='position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 4px);z-index:2147483000;padding:6px 12px;background:rgba(12,10,14,.92);border:1px solid #6b5636;color:#e9dcc0;font:13px/1.45 "Nanum Myeongjo",AppleMyungjo,"Noto Serif KR",serif;text-align:center;word-break:keep-all';
-  if(window.innerWidth>window.innerHeight)n.style.left='62%';/* 가로에서는 비어 있는 오른쪽에 */
+  n.textContent='지난번에 게임이 갑자기 꺼졌어요.\n꺼진 때: '+(t.where?t.where+(t.step==='enter'?'에 들어가는 중':'에서 놀던 중'):(t.step==='enter'?'들어가는 중':'놀던 중'))+(t.hero?' · '+t.hero:'');
+  n.style.cssText='position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 4px);z-index:2147483000;padding:6px 12px;background:rgba(12,10,14,.92);border:1px solid #6b5636;color:#e9dcc0;font:13px/1.45 "Nanum Myeongjo",AppleMyungjo,"Noto Serif KR",serif;text-align:center;word-break:keep-all;white-space:pre-line';
+  if(window.innerWidth>window.innerHeight)n.style.left='57%';/* 가로에서는 비어 있는 오른쪽에 */
   n.onclick=()=>n.remove();document.body.appendChild(n);setTimeout(()=>n.remove(),15000);}catch(e){fail(e);}}
 let lastCrash=null;
 function startTrail(){tellCrash();setInterval(trail,1000);const leave=()=>{away=true;if(active())gone();},back=()=>{away=false;};

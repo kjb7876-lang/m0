@@ -36,3 +36,9 @@ FAIL 멈춤 SyntaxError: "undefined" is not valid JSON
     at JSON.parse (<anonymous>)
     at /home/user/m0/r96/qa/r3315/r3315-cpu-check.cjs:44:50
     at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+
+# R3317 고치기 전
+FAIL 미리 풀기가 부르는 2D 시트는 그대로 {}
+FAIL 미리 풀기가 부르는 2D 시트는 그대로 {"imageOrientation":"flipY",…}
+FAIL 알림은 두 줄로 나뉜다
+R3315 FAIL 3/48
