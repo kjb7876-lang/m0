@@ -101164,8 +101164,8 @@
     },
     {
       "path": "final42-hooks-r88.js",
-      "bytes": 16984,
-      "sha256": "927189b52a11fc86a6ae1e3521dc113bfd4860dbb4a98d6269d0f864173ba281"
+      "bytes": 17024,
+      "sha256": "e3593f62ed1201117ab86bb6e9c2899107cc52bb5da18382ecbd573aeb968f7f"
     },
     {
       "path": "final42-preview.html",
@@ -101899,8 +101899,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 6629657,
-      "sha256": "e71b41c808ac5808ba84fa39a3eb8d2df875780648f78620198da85f2f2f910e"
+      "bytes": 6630058,
+      "sha256": "acdb0513f0de425cc61ed77cc56682a8e77303c2b7f67a46d3ea42c33d707d1e"
     },
     {
       "path": "ink-chars-r1090.js",
@@ -102754,8 +102754,8 @@
     },
     {
       "path": "painted-vfx-r87.js",
-      "bytes": 10429,
-      "sha256": "b864eaabdc5980cbb92b727380424c19f8a785a73e28218d401b8b1289be2625"
+      "bytes": 10492,
+      "sha256": "2370ebf9fbe9a4f1e648d5ac51dcb0a7bec76b44e81041d6d0213278e7d06893"
     },
     {
       "path": "palette-r114-data.js",
@@ -104299,8 +104299,8 @@
     },
     {
       "path": "world-assets-r80.js",
-      "bytes": 11119,
-      "sha256": "60b885f19ed8a36aa09577186c77793cbb5dd0303297e4babec2a86b070bc737"
+      "bytes": 11247,
+      "sha256": "307729e4825409d1036048c868ef1a1077adf09eb0ace501f17e7df693bb8ef4"
     },
     {
       "path": "world-combat-r78.js",
@@ -104314,8 +104314,8 @@
     },
     {
       "path": "world-doors-r83.js",
-      "bytes": 19787,
-      "sha256": "52ca115949d51904ae7171b226a1d56befee3370173fd44b105fa312236dbe42"
+      "bytes": 19861,
+      "sha256": "2ca6e66ff129c47347276d8f8a5eb3d52370befa1c8f9056dfa30a39cda3306f"
     },
     {
       "path": "world-environment-r81.js",
@@ -104364,8 +104364,8 @@
     }
   ],
   "fileCount": 20872,
-  "totalBytes": 2960284661,
-  "webHTMLSha256": "e71b41c808ac5808ba84fa39a3eb8d2df875780648f78620198da85f2f2f910e",
+  "totalBytes": 2960285367,
+  "webHTMLSha256": "acdb0513f0de425cc61ed77cc56682a8e77303c2b7f67a46d3ea42c33d707d1e",
   "largest": [
     {
       "path": "index.html",
