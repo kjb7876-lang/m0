@@ -1,0 +1,16 @@
+FAIL 공격: 장면 사이에 눌렀다 떼면 다음 한 장면에만 눌린 것으로 본다 "TypeError: P.tapDown is not a function"
+FAIL 공격: 이미 한 장면 읽힌 누름은 떼는 즉시 멈춘다(회귀: 떼고 나서 한 번 더 치지 않음) "TypeError: P.tapDown is not a function"
+FAIL 공격: 떼자마자 다시 누르면 이어진다(경계) "TypeError: P.tapDown is not a function"
+FAIL 공격: 누르지 않은 것을 떼도 아무 일 없다(경계) "TypeError: P.tapUp is not a function"
+FAIL 공격: 비운 뒤에는 남은 톡이 되살아나지 않는다(경계) "TypeError: P.tapDown is not a function"
+FAIL 공명: 장면 사이에 눌렀다 떼면 다음 한 장면에만 눌린 것으로 본다 "TypeError: P.tapDown is not a function"
+FAIL 공명: 이미 한 장면 읽힌 누름은 떼는 즉시 멈춘다(회귀: 떼고 나서 한 번 더 치지 않음) "TypeError: P.tapDown is not a function"
+FAIL 공명: 떼자마자 다시 누르면 이어진다(경계) "TypeError: P.tapDown is not a function"
+FAIL 공명: 누르지 않은 것을 떼도 아무 일 없다(경계) "TypeError: P.tapUp is not a function"
+FAIL 공명: 비운 뒤에는 남은 톡이 되살아나지 않는다(경계) "TypeError: P.tapDown is not a function"
+FAIL A 를 누른 채 클릭을 톡 해도 이어진다 "TypeError: P.tapDown is not a function"
+ok   터치 단추의 0.06초 규칙은 그대로(회귀)
+FAIL 키보드 A·D 가 톡 규칙을 쓴다
+FAIL 왼쪽·오른쪽 클릭이 톡 규칙을 쓴다
+ok   원본 = 사본
+{"checks":15,"failed":13}
