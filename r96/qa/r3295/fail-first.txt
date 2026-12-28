@@ -1,0 +1,50 @@
+ok   다섯 소리 모두 두 가지 이상
+ok   파일 크기·sha256 이 목록과 같다
+ok   받은 원본을 그대로 보존했다
+ok   r544Click: 한 음에 몰린 몫이 .45 아래이고 예전보다 .3 넘게 줄었다
+ok   pickup: 한 음에 몰린 몫이 .45 아래이고 예전보다 .3 넘게 줄었다
+ok   r546Atk_michaela: 한 음에 몰린 몫이 .45 아래이고 예전보다 .3 넘게 줄었다
+ok   r546Dodge: 한 음에 몰린 몫이 .45 아래이고 예전보다 .3 넘게 줄었다
+ok   재해 소리는 전자음도 낮은 쿵도 아니다
+ok   소리 대규칙 위반 없음, 크기 고름, 시작이 뚝 튀지 않음
+ok   단추 소리는 짧다(.16초 아래)
+FAIL r544Click 이 새 소리로 난다 ["assets/r544/sfx/click-1.ogg"]
+FAIL pickup 이 새 소리로 난다 ["assets/r541/sfx/pickup-1.ogg","assets/r541/sfx/pickup-2.ogg"]
+FAIL r546Atk_michaela 이 새 소리로 난다 ["assets/r546/sfx/atk-michaela-1.ogg","assets/r546/sfx/atk-michaela-2.ogg"]
+FAIL r546Dodge 이 새 소리로 난다 ["assets/r546/sfx/dodge-1.ogg"]
+FAIL 지역 정리음은 순수한 전자음이던 둘째 장을 뺀다 ["assets/r546/sfx/clear-1.ogg","assets/r546/sfx/clear-2.ogg"]
+ok   다른 소리(다른 영웅·보스·몹)는 그대로
+ok   음량 값은 예전 그대로
+FAIL 새 파일을 받아 오도록 등록한다 
+FAIL 미카엘라의 공격과 회피를 실제로 부르면 새 소리가 난다 [["r546Atk_michaela",["assets/r546/sfx/atk-michaela-1.ogg","assets/r546/sfx/atk-michaela-2.ogg"]],["r546Dodge",["assets/r546/sfx/dodge-1.ogg"]]]
+ok   네온의 공격은 그대로
+FAIL 엔진이 소리 표를 다시 만들거나 비워도 새 소리로 돌아온다 
+FAIL 재해 소리도 표에 있다 
+FAIL 끄면 모두 예전 그대로 
+ok   효과음 겹 전체를 끈 사람에게 되살리지 않는다
+FAIL 유성우에 소리가 한두 번에서 세 번 난다 []
+FAIL 유성우 소리는 실제로 떨어지는 때와 맞는다 []
+ok   유성우 소리끼리 뭉치지 않는다
+FAIL 낙석에 소리가 한두 번에서 세 번 난다 []
+FAIL 낙석 소리는 실제로 떨어지는 때와 맞는다 []
+ok   낙석 소리끼리 뭉치지 않는다
+FAIL 지진 균열에 소리가 한두 번에서 세 번 난다 []
+FAIL 지진 균열 소리는 실제로 떨어지는 때와 맞는다 []
+ok   지진 균열 소리끼리 뭉치지 않는다
+ok   blizzard 재해는 건드리지 않는다
+ok   flood 재해는 건드리지 않는다
+ok   eclipse 재해는 건드리지 않는다
+ok   bomb 재해는 건드리지 않는다
+ok   화산은 예전 소리 그대로
+FAIL 보스가 쓰러지면 남은 소리는 나지 않는다 []
+ok   끄면 유성우는 예전처럼 조용하다
+FAIL 음량 정리표의 재해 줄에 들어 있다 
+FAIL sfx-organic-r3295.js 사본 일치 
+FAIL sfx-organic-r3295.js 태그 한 번 
+FAIL sfx-organic-r3295.js 공개판 기대 목록 
+FAIL clone-space-r3296.js 사본 일치 
+FAIL clone-space-r3296.js 태그 한 번 
+FAIL clone-space-r3296.js 공개판 기대 목록 
+FAIL 예전 소리 겹들보다 뒤에 실린다 
+FAIL 새 소리가 배포 목록에 있다 
+R3295 CPU: 23/49 통과
