@@ -79,7 +79,7 @@ function enrageTick(){const list=typeof hazards!=='undefined'&&Array.isArray(haz
 const holdNow=()=>{try{return window.__STORYWORLD_CINEMA_SYNC_R384__?.inspect?.()?.bossMode==='hold';}catch(_){return false;}};
 // R2684(사용자 2026-12-27 카드 "1.3배 + 재생 0.3%"): 이야기 하드의 끝 보스는 체력이 노말의 1.3배(combat-r170 HARD_BOSS)라 0.6% 재생을 못 이긴다 → 그 보스만 초당 0.3%.
 //  무한생존·무한의 탑과, 한 명씩 나오는 시련·페르소나·수문장(1.3배를 받지 않음)은 0.6% 그대로.
-const hardStory=()=>room.difficultyR63==='hard'&&!room.towerR1431&&!window.__STORYWORLD_SURVIVAL_R600__?.active?.();
+const hardStory=()=>(room.difficultyR63==='hard'||room.difficultyR63==='hell'/* R3400: 체력이 3배라 0.3% 도 하드의 3배만큼 아문다 */)&&!room.towerR1431&&!window.__STORYWORLD_SURVIVAL_R600__?.active?.();
 const regenOf=e=>hardStory()&&!e.trial&&!e.persona&&!e.cosmic?HARD_REGEN:ENRAGE_REGEN;
 function enrageAfter(dt){if(!(dt>0)||!Number.isFinite(dt))return;let hold=null;
  for(const e of room.enemies||[]){if(!e||!e.r205Enraged||!(e.hp>0)||!bossClass(e))continue;

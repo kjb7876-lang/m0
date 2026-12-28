@@ -47,7 +47,7 @@ addEventListener('keydown',ev=>{try{const P=window.__STORYWORLD_PROGRESSION_R71_
  const el=document.activeElement,tag=el?.tagName;if(tag==='INPUT'||tag==='TEXTAREA')return;
  if(ev.key==='Enter'||ev.key==='NumpadEnter'){if(tag==='BUTTON'&&el.id!=='r71DifficultyConfirm'&&!el.dataset?.r71Tier)return;if(ev.repeat){ev.preventDefault();return;}
   ev.preventDefault();ev.stopPropagation();stats.enter++;P.confirmDifficulty();return;}
- const tier={'1':'easy','2':'normal','3':'hard'}[ev.key];if(tier){ev.preventDefault();ev.stopPropagation();if(P.selectDifficulty(tier))stats.digit++;}}catch(err){fail(err);}},true);
+ const tier={'1':'easy','2':'normal','3':'hard','4':'hell'}[ev.key];if(tier){ev.preventDefault();ev.stopPropagation();if(P.selectDifficulty(tier))stats.digit++;}}catch(err){fail(err);}},true);
 
 // ---- 3. D2S survival rules ---------------------------------------------------------------------
 const SURV=()=>live()&&room.samongR103?.stage==='survival'&&solo()&&!(typeof loading!=='undefined'&&loading);
