@@ -20077,6 +20077,7 @@
     "assets/r3295/sfx/slash-3.ogg",
     "sfx-organic-r3295.js",
     "clone-space-r3296.js",
+    "terrain-nav-r3300.js",
     "ui-fit-r3335.js"
   ],
   "mediaPaths": [
@@ -21152,5 +21153,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "837224f08101cda68d102a474a3843f3f3020873d09efc9348ffa2b0b1722c35"
+  "runtimeManifestSHA256": "c9f360949fe6e78290c23529a0a559f3d427c000a06d65818dc33560d47f42e5"
 }

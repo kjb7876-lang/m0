@@ -70,7 +70,7 @@ function installTick(){if(tickOn)return true;if(typeof tickEnemies!=='function')
    if(major(e)){held.push([e,e.ai]);e.ai='melee';stats.approachHeld++;continue;}
    // ② 일반 원거리 몹: 쿨다운 중 3~6칸이면 그 자리에 선다(엔진의 3칸 경계 들락날락·4~6칸 맴돌기 대신 거리 띠). 3칸 안이면 엔진대로 물러서고 6칸 밖이면 다가간다.
    //    올가미 대형(R1672)이 막 깨어나 조여 오는 몇 초만 빼 준다(R1740b: 넓은 방에서 5칸 밖에 멈춰 있던 것). 다 조이면 다시 제자리.
-   const d=Math.hypot(p.x-e.x,p.y-e.y);if(fin(d)&&d>=RULE.keepNear&&d<RULE.keepFar&&fin(e.x)&&fin(e.y)&&!window.__STORYWORLD_PRESS_R1672__?.closing?.(e))kept.push([e,e.x,e.y]);}}catch(err){fail(err);}
+   const d=Math.hypot(p.x-e.x,p.y-e.y);if(fin(d)&&d>=RULE.keepNear&&d<RULE.keepFar&&fin(e.x)&&fin(e.y)&&!window.__STORYWORLD_PRESS_R1672__?.closing?.(e)&&window.__STORYWORLD_NAV_R3300__?.sees(e)!==false/* R3300 벽 너머에서는 거리 띠에 서지 않는다 */)kept.push([e,e.x,e.y]);}}catch(err){fail(err);}
   let out;try{out=base.apply(this,a);}finally{for(const [e,ai] of held)if(e.ai==='melee')e.ai=ai;
    for(const [e,x,y] of kept){if(attacking(e)||!alive(e))continue;if(e.x!==x||e.y!==y){e.x=x;e.y=y;stats.mobKept++;}e.moving=false;e.moveDX=e.moveDY=0;}}
   try{stats.ticks++;const r=R();if(prefs.on&&r&&Array.isArray(r.enemies)){for(const e of r.enemies)settle(e,null);}}catch(err){fail(err);}

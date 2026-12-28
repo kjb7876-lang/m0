@@ -23,7 +23,7 @@ function unstick(){if(!on)return;if(!G(()=>!!started&&!modal&&!loading,false))re
  for(const e of rm.enemies||[]){if(!e||!(e.hp>0)||!(+e.stuck>=STUCK)||!(Number(e.speed)>=MINSPD)||e.boss||e.attack||e.rangedWindup>0||e.rest>0)continue;
   if(['hidden','inactive','disabled','despawned','dead','summoning'].includes(e.spawnState))continue;
   if(!G(()=>!!A?.engaged?.(e),false))continue;const lt=last.get(e);if(lt!==undefined&&t-lt<EVERY)continue;
-  stats.checked++;const r=Number(e.combatProfile?.bodyBlock?.r)||.28;
+  stats.checked++;const r=window.__STORYWORLD_NAV_R3300__?.radius(e)||Number(e.combatProfile?.bodyBlock?.r)||.28;/* R3300 걸음이 실제로 쓰는 반지름 */
   /* 몹이 이미 가진 엔진 길(e.nav, moveAI3 가 .55초마다 다시 찾음)을 먼저 쓴다 — 새로 물으면 perf-r272·r360·r979·r1301 의 '실패한 길 기억'이 목적지 기준이라 빈 길이 나오기 쉬움(실제 엔진 전수: 질의 98% 빈 길) */
   const pick=a=>Array.isArray(a)?a.find(q=>q&&Number.isFinite(q.x)&&Number.isFinite(q.y)&&Math.hypot(q.x-e.x,q.y-e.y)>.05):null;
   let n=pick(e.nav);if(n)stats.fromNav++;

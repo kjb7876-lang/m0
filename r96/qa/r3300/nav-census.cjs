@@ -1,0 +1,66 @@
+// R3300 지형에 막히는 걸음 재기 — 빌드된 진짜 게임을 Node 안에서 돌려, 벽 너머 영웅을 쫓는 몹·보스와 영웅(눌러서 이동·방향키·길잡이)이 막히는 시간과 도착률을 센다.
+//  그림·GPU·손맛 검증은 아니다. 쓰기: node nav-census.cjs mob,boss,tap,keys,guide 결과.jsonl [지역,…]   PART=0/4 나눠 돌리기, SEED, OFF=끌 창구 이름들(예: NAV_R3300), GSEC 길잡이 초
+const fs=require('fs'),{openGame,hyp}=require('../r1672/real-engine.cjs');
+const DIR=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]],S=.5;
+function rng(seed){let s=seed>>>0;return()=>{s=(Math.imul(s,1664525)+1013904223)>>>0;return s/4294967296;};}
+/* 잣대: 반 칸 격자에서 영웅까지 진짜 걸어서 남은 거리. 게임의 길 찾기와 따로 센다 */
+function field(blk,to,r,far=20){const nd=new Map(),k=(i,j)=>i*4096+j,free=new Map(),ok=(i,j)=>{const q=k(i,j);let v=free.get(q);if(v===undefined)free.set(q,v=!blk(i*S,j*S,r));return v;};
+ const clear=(ax,ay,bx,by)=>{const n=Math.max(1,Math.ceil(Math.hypot(bx-ax,by-ay)/.12));for(let q=1;q<=n;q++)if(blk(ax+(bx-ax)*q/n,ay+(by-ay)*q/n,r))return false;return true;};
+ const b=[];const add=(d,i,j)=>{const q=k(i,j);if(!(d<(nd.get(q)??Infinity)))return;nd.set(q,d);const n=Math.floor(d*4);(b[n]||(b[n]=[])).push([d,i,j]);};
+ const ci=Math.round(to.x/S),cj=Math.round(to.y/S);for(let di=-3;di<=3;di++)for(let dj=-3;dj<=3;dj++){const i=ci+di,j=cj+dj,d=Math.hypot(i*S-to.x,j*S-to.y);if(d<=1.5&&ok(i,j)&&(d<=.75||clear(i*S,j*S,to.x,to.y)))add(d,i,j);}
+ for(let n=0;n<b.length;n++)for(const [d,i,j] of b[n]||[]){if(d>(nd.get(k(i,j))??0)+1e-9||d>far)continue;for(const[a,c]of DIR){const x=i+a,y=j+c;if(!ok(x,y)||a&&c&&(!ok(x,j)||!ok(i,y)))continue;const e=d+Math.hypot(a,c)*S;if(e<(nd.get(k(x,y))??Infinity)&&clear(i*S,j*S,x*S,y*S))add(e,x,y);}}
+ return (x,y)=>{let best=Infinity;const i0=Math.floor(x/S),j0=Math.floor(y/S);for(let i=i0-1;i<=i0+2;i++)for(let j=j0-1;j<=j0+2;j++){const v=nd.get(k(i,j));if(v===undefined)continue;const h=Math.hypot(i*S-x,j*S-y);if(v+h<best&&h<=1.1)best=v+h;}return best;};}
+const ordinary=e=>!!e&&e.hp>0&&e.spawnState==='active'&&!e.boss&&!e.midboss&&!e.persona&&!e.r170Tower&&!e.r75Tower&&e.r446Pillar==null&&!e.r251Circle&&!e.towerR193&&!e.r193Tower&&!e.prop&&!e.object&&!e.stationary&&e.speed>.3;
+async function open(seed,off=[]){const G=await openGame({seed}),{h,run}=G;/* 길 없음 기억(R272)이 진짜 시계를 보므로 게임 시간에 맞춘다 */let c=1000;const pump=G.pump;h.context.performance.now=()=>c;const st=G.step;
+ G.step=(sec,each)=>st(sec,i=>{c+=1000/30;return each?each(i):undefined;});await G.settle();for(const k of off)run(`window.__STORYWORLD_${k}__?.set?.({on:false})`);
+ h.context.__hk=1e-6;run('(()=>{const b=hitEnemy;hitEnemy=function(e,a,...r){return b.call(this,e,(+a||0)*__hk,...r);};const m=moveAI3;moveAI3=function(e,...a){e.__walk=time;return m.call(this,e,...a);};})()');return G;}
+/* 걸음(moveActor)이 실제로 쓰는 몸 반지름: 본편은 몸 + .14 (R52·R54) */const body=(G,e)=>{G.h.context.__e=e;return G.run('(()=>{const N=__STORYWORLD_HOSPITAL_NAV_R52__,C=__STORYWORLD_STORY_COMBAT_R54__,r=__e.combatProfile?.bodyBlock?.r||.28;return N?.hospital?.(room)?N.radius(__e):C?.extended?.(room,__e)?C.radius(__e):r;})()');};
+/* 벽 너머 쫓기. who: mob 무리, boss 보스 하나 */
+async function chase(G,z,who,rnd,shots=4){const {run,step,warp,h}=G,blk0=run('blocked'),room=run('room'),blk=(x,y,r)=>blk0(x,y,r,room),line=run('clearLine'),rows=[];
+ let all=run('room.enemies');if(who==='boss'){const L=all.filter(e=>(e.boss||e.midboss)&&e.hp>0&&!e.r75Tower/* 붙박인 탑(R75)은 걷지 않는다 */);const b=L.find(e=>e.boss)||L[0];if(!b)return rows;for(const e of all)if(e!==b){e.hp=0;e.spawnState='dead';}b.spawnState='active';b.graceUntil=0;b.attack=null;b.rangedWindup=0;room.engaged=true;b.__home=[b.x,b.y];}
+ const cells=room.exploration.floorCells;
+ for(let q=0;q<shots;q++){all=run('room.enemies');const L=who==='boss'?all.filter(e=>(e.boss||e.midboss)&&e.hp>0&&e.spawnState==='active'):all.filter(ordinary);if(!L.length)break;
+  let pick=null;for(let t=0;t<(who==='boss'?160:40)&&!pick;t++){const c=L[Math.floor(rnd()*L.length)],nr=cells.filter(f=>Math.abs(f[0]-c.x)<8&&Math.abs(f[1]-c.y)<8);if(!nr.length)continue;const f=nr[Math.floor(rnd()*nr.length)],p={x:f[0]+.2+rnd()*.6,y:f[1]+.2+rnd()*.6},d=hyp(p,c);if(d<2.5||d>8||blk(p.x,p.y,.27)||line(p,c,room))continue;if(who==='boss'){/* 보스는 제 싸움터(R431) 밖으로 나오지 않는다: 그 안에 선 영웅만 */const B=run('window.__STORYWORLD_BOSS_ARENA_R431__'),o=B?.arena?.(c);if(o&&hyp(o,p)>B.ARENA-.3)continue;}const D=field(blk,p,body(G,c),12),l=D(c.x,c.y);if(!(l<=10)||l<d*1.1)continue;pick={c,p,D};}
+  if(!pick)continue;const {p}=pick,Ds=new Map(),DF=r=>{const k=r.toFixed(2);if(!Ds.has(k))Ds.set(k,field(blk,p,r,14));return Ds.get(k);};
+  if(!await warp(p.x,p.y))continue;const team=[];for(const e of L){const D=DF(body(G,e)),l=D(e.x,e.y);if(l<=11&&hyp(e,p)<=9)team.push({e,far:who!=='boss'&&run('window.__STORYWORLD_MOB_RULES_R2680__')?.roleOf?.(e)==='ranged',D,l0:l,t:0,stall:0,lost:0,done:null,tr:[],sp:+e.speed||1});}
+  if(!team.length)continue;const T0=run('time'),need=Math.min(who==='boss'?16:14,Math.max(...team.map(s=>s.l0/s.sp*1.5+2))*(who==='boss'?2.5:1));
+  await step(need,i=>{h.context.__p=p;run('player.x=__p.x;player.y=__p.y');const now=run('time')-T0;if(i%75===0)for(const s of team){h.context.__e=s.e;run('hitEnemy(__e,1)');/* 깨우는 한 대: 체력을 되채우면 분대(R1672)가 맞은 줄 모른다 */}
+   let live=0;for(const s of team){const e=s.e;if(s.done!==null||s.gone)continue;if(!(e.hp>0)||e.spawnState!=='active'){s.gone=true;continue;}live++;
+    const l=s.D(e.x,e.y),busy=!!(e.attack||e.rangedWindup>0||e.rest>0||e.hitTimer>0||e.r61Action&&run('time')<e.r61Action.endAt);
+    if(hyp(e,p)<=(s.far?7.5:4.2)&&line(e,p,room)||l<=2){s.done=now;continue;}/* 쏘는 몹은 보이는 자리(R2680 발견 거리 7.5칸)까지 오면 제 일을 한다 */
+    if(busy||who==='boss'&&!(run('time')-e.__walk<.05)/* 등장 장면·기믹·쉼으로 엔진이 걸음을 시키지 않은 때는 막힌 것이 아니다 */){s.tr.length=0;continue;}s.t+=1/30;s.tr.push([e.x,e.y,l]);if(s.tr.length>30)s.tr.shift();if(s.tr.length===30){const a=s.tr[0],mv=Math.hypot(e.x-a[0],e.y-a[1]),g=a[2]-l;if(mv<.25*s.sp){s.stall+=1/30;if(s.t>1)s.at=[e.x,e.y];}else if(g<.1*s.sp)s.lost+=1/30;}}
+   return live?undefined:false;});
+  for(const s of team)if(!s.gone&&!(who==='boss'&&s.done===null&&s.t<s.l0/s.sp+.5)/* 걸을 틈이 없던 판은 세지 않는다 */)rows.push({z,who,name:s.e.name,far:s.far,r:body(G,s.e),sp:s.sp,l0:+s.l0.toFixed(2),ok:s.done!==null&&(who==='boss'?s.t:s.done)<=s.l0/s.sp*1.5+2,t:s.done,walk:+s.t.toFixed(2),stall:+s.stall.toFixed(2),lost:+s.lost.toFixed(2),at:s.at&&s.at.map(v=>+v.toFixed(2)),p:[+p.x.toFixed(2),+p.y.toFixed(2)],end:[+s.e.x.toFixed(2),+s.e.y.toFixed(2)]});}
+ return rows;}
+const park=G=>G.run("(()=>{for(const e of room.enemies){e.hp=0;e.spawnState='dead';e.deadRecorded=true;}room.engaged=false;})()");
+/* 눌러서 이동: 걸을 수 있는 곳(open), 벽에 붙은 곳(edge: 그 점은 막혔지만 .8칸 안에 설 자리가 있음) */
+async function tap(G,z,rnd,n=10){const {run,step,warp,h}=G,blk0=run('blocked'),room=run('room'),blk=(x,y,r)=>blk0(x,y,r,room),cells=room.exploration.floorCells,rows=[];park(G);
+ for(let q=0;q<n;q++){let a=null,g=null,D=null,kind=q%2?'edge':'open',l;for(let t=0;t<80&&!g;t++){const f=cells[Math.floor(rnd()*cells.length)];a={x:f[0]+rnd(),y:f[1]+rnd()};if(blk(a.x,a.y,.27))continue;const w={x:a.x+(rnd()-.5)*18,y:a.y+(rnd()-.5)*18},d=hyp(a,w);if(d<3)continue;const free=!blk(w.x,w.y,.3);if(kind==='open'!==free)continue;let end=w;if(kind==='edge'){end=null;for(let i=0;i<24&&!end;i++){const u=.3+.25*Math.floor(i/8),k=i%8*Math.PI/4,c={x:w.x+Math.cos(k)*u,y:w.y+Math.sin(k)*u};if(!blk(c.x,c.y,.3))end=c;}if(!end)continue;}
+    D=field(blk,end,.27,30);l=D(a.x,a.y);if(!(l<=26))continue;g=w;g.end=end;}
+  if(!g||!await warp(a.x,a.y))continue;h.context.__g={x:g.x,y:g.y};const p0=G.hero();run('guide=false;route=[];command=null;target=null;commandMove(__g)');const len=run('route.length');let done=null,still=0,last=p0;const T0=run('time');
+  await step(l/6.5*1.6+1.2,()=>{const p=G.hero(),now=run('time')-T0;if(hyp(p,last)<.02&&hyp(p,g)>1)still+=1/30;last=p;if(hyp(p,g)<=(kind==='edge'?1.15:.35)){done=now;return false;}});
+  rows.push({z,who:'tap',kind,l:+l.toFixed(1),taken:len>0,ok:done!==null,t:done,still:+still.toFixed(2),a:[+a.x.toFixed(2),+a.y.toFixed(2)],g:[+g.x.toFixed(2),+g.y.toFixed(2)],end:[+last.x.toFixed(2),+last.y.toFixed(2)]});}
+ return rows;}
+/* 방향키 여덟: 옆으로 .45칸만 비키면 1칸 넘게 갈 수 있는데 모서리에 걸려 서는가 */
+const KEYS={R:['ArrowRight'],L:['ArrowLeft'],U:['ArrowUp'],D:['ArrowDown'],RU:['ArrowRight','ArrowUp'],RD:['ArrowRight','ArrowDown'],LU:['ArrowLeft','ArrowUp'],LD:['ArrowLeft','ArrowDown']};
+async function keys(G,z,rnd,n=16){const {run,step,warp,h}=G,blk0=run('blocked'),room=run('room'),blk=(x,y,r)=>blk0(x,y,r,room),cells=room.exploration.floorCells,rows=[],list=Object.entries(KEYS);park(G);
+ const go=(a,vx,vy,max)=>{let m=0;for(let s=.08;s<=max;s+=.08){if(blk(a.x+vx*s,a.y+vy*s,.27))break;m=s;}return m;};
+ for(let q=0;q<n;q++){let a=null,k=null,v,side;for(let t=0;t<400&&!k;t++){const f=cells[Math.floor(rnd()*cells.length)],c={x:f[0]+rnd(),y:f[1]+rnd()};if(blk(c.x,c.y,.27))continue;const [name,ks]=list[q%8],sx=(ks.includes('ArrowRight')?1:0)-(ks.includes('ArrowLeft')?1:0),sy=(ks.includes('ArrowDown')?1:0)-(ks.includes('ArrowUp')?1:0),x=sx+2*sy,y=2*sy-sx,l=Math.hypot(x,y);v=[x/l,y/l];if(go(c,v[0],v[1],1.2)>.6)continue;
+    for(const s of[.15,.25,.35,.45])for(const w of[1,-1]){const o={x:c.x-v[1]*s*w,y:c.y+v[0]*s*w};if(!k&&!blk(o.x,o.y,.27)&&go(o,v[0],v[1],1.8)>=1.7&&go(c,-v[1]*w,v[0]*w,s)>=s-.1){k=[name,ks];a=c;side=s;}}}
+  if(!k||!await warp(a.x,a.y))continue;for(const c of k[1]){h.context.__k=c;run('keys.add(__k)');}const p0=G.hero();await step(.5);const p=G.hero();for(const c of k[1]){h.context.__k=c;run('keys.delete(__k)');}const f=(p.x-p0.x)*v[0]+(p.y-p0.y)*v[1];
+  rows.push({z,who:'keys',key:k[0],side,fwd:+f.toFixed(2),ok:f>=1.2,a:[+a.x.toFixed(2),+a.y.toFixed(2)],end:[+p.x.toFixed(2),+p.y.toFixed(2)]});}
+ return rows;}
+/* 길잡이: 켜 놓고 두면 싸우지도 걷지도 않고 서 있는 시간 */
+async function guide(G,z,sec){const {run,step,h}=G;h.context.__hk=50;const u0=JSON.parse(JSON.stringify(run('__STORYWORLD_GUIDE_UNSTICK_R222__.inspect().stats')));run('guide=true');let last=G.hero(),idle=0,walk=0,run1=0,worst=0,spot=null,jumps=0;const from=run('room.id');
+ await step(sec,()=>{if(run('room.id')!==from||run('loading'))return false;const p=G.hero(),d=hyp(p,last);last=p;if(d>1.2)jumps++;const near=run("room.enemies.some(e=>e.hp>0&&e.spawnState!=='hidden'&&Math.hypot(e.x-player.x,e.y-player.y)<4&&clearLine(player,e))")||run('player.attackAnim>0||player.skillAnim>0');if(near){run1=0;return;}if(d<.02){idle+=1/30;run1+=1/30;if(run1>worst){worst=run1;spot=[+p.x.toFixed(2),+p.y.toFixed(2)];}}else{walk+=1/30;run1=0;}});
+ const u1=run('__STORYWORLD_GUIDE_UNSTICK_R222__.inspect().stats'),du={};for(const k in u1)if((u1[k]||0)-(u0[k]||0))du[k]=(u1[k]||0)-(u0[k]||0);run('guide=false');h.context.__hk=1e-6;const left=run("room.enemies.filter(e=>e.hp>0&&e.spawnState==='active').length");
+ return[{z,who:'guide',idle:+idle.toFixed(1),walk:+walk.toFixed(1),worst:+worst.toFixed(1),spot,jumps,r222:du,left,moved:run('room.id')!==from}];}
+function sum(rows){const o={},by={};for(const r of rows)(by[r.who+(r.kind?':'+r.kind:'')]||(by[r.who+(r.kind?':'+r.kind:'')]=[])).push(r);for(const [k,l] of Object.entries(by)){const S=f=>l.reduce((a,r)=>a+(+f(r)||0),0),n=l.length;o[k]=k==='guide'?{n,idle:+S(r=>r.idle).toFixed(0),walk:+S(r=>r.walk).toFixed(0),worst:Math.max(...l.map(r=>r.worst)),jumps:S(r=>r.jumps)}:{n,okPct:+(100*S(r=>r.ok)/n).toFixed(1),...(k.startsWith('tap')?{takenPct:+(100*S(r=>r.taken)/n).toFixed(1),still:+S(r=>r.still).toFixed(1)}:k==='keys'?{fwd:+(S(r=>r.fwd)/n).toFixed(2)}:{walk:+S(r=>r.walk).toFixed(0),stallPct:+(100*S(r=>r.stall)/(S(r=>r.walk)||1)).toFixed(1),lostPct:+(100*S(r=>r.lost)/(S(r=>r.walk)||1)).toFixed(1),longStall:l.filter(r=>r.stall>=2).length})};}return o;}
+module.exports={open,chase,tap,keys,guide,field,sum,rng};
+if(require.main===module)(async()=>{if(process.argv[2]==='sum'){const rows=process.argv.slice(3).flatMap(f=>fs.readFileSync(f,'utf8').trim().split('\n').filter(Boolean).map(l=>JSON.parse(l)));console.log(JSON.stringify(sum(rows),null,1));return;}
+ const ways=(process.argv[2]||'mob').split(','),out=process.argv[3]||'/tmp/nav.jsonl',only=(process.argv[4]||'').split(',').filter(Boolean),[pi,pn]=(process.env.PART||'0/1').split('/').map(Number),seed=+process.env.SEED||11;fs.writeFileSync(out,'');
+ const G=await open(seed,(process.env.OFF||'').split(',').filter(Boolean)),{run}=G;let ids=[...run('Object.values(regionById).filter(r=>!r.safe).map(r=>r.id)')];if(only.length)ids=ids.filter(z=>only.includes(z));ids=ids.filter((_,i)=>i%pn===pi);const all=[];
+ for(const z of ids)for(const w of ways){const t0=Date.now(),rnd=rng(seed*7919+[...z+w].reduce((a,c)=>a*31+c.charCodeAt(0)|0,7));try{run('guide=false;auto=false;room.engaged=false;room.finalizing=false');await G.go(z);if(run('room.id')!==z)throw Error('못 들어감 '+run('room.id'));await G.step(.6);
+   const rows=w==='mob'||w==='boss'?await chase(G,z,w,rnd,+process.env.SHOTS||4):w==='tap'?await tap(G,z,rnd):w==='keys'?await keys(G,z,rnd):await guide(G,z,+process.env.GSEC||45);
+   for(const r of rows){all.push(r);fs.appendFileSync(out,JSON.stringify(r)+'\n');}console.log(z,w,JSON.stringify(sum(rows)),((Date.now()-t0)/1000).toFixed(0)+'s');}catch(e){console.log(z,w,'!',String(e.stack||e).slice(0,300));}}
+ console.log('합',JSON.stringify(sum(all)));process.exit(0);})().catch(e=>{console.error(e);process.exit(1);});

@@ -1122,7 +1122,7 @@ function attackContains3(shape,origin,angle,point,radius=.25){const dx=point.x-o
  if(shape.shape==='circle'){const c={x:origin.x+Math.cos(angle)*.45,y:origin.y+Math.sin(angle)*.45};return distance(c,point)<=shape.radius+radius;}
  const delta=Math.atan2(Math.sin(Math.atan2(dy,dx)-angle),Math.cos(Math.atan2(dy,dx)-angle));return d<=shape.range+radius&&Math.abs(delta)<=shape.angle+Math.asin(Math.min(1,radius/Math.max(.01,d)));}
 function moveAI3(e,goal,dt){const old={x:e.x,y:e.y};if(distance(e,goal)<.1)return;const r=e.combatProfile.bodyBlock.r;
- if(!clearPath3(e,goal,r,room)||e.stuck>.4){if(time-e.navAt>.55){e.nav=findPath(e,goal,room,r);e.navAt=time;}if(e.nav.length){goal=e.nav[0];if(distance(e,goal)<.35)e.nav.shift();}}
+ const wayR3300=window.__STORYWORLD_NAV_R3300__?.next(e,goal);if(wayR3300)goal=wayR3300;/* R3300: 진짜 걸음 반지름으로 찾은 다음 디딜 곳. 없으면 아래 예전 길 */else if(!clearPath3(e,goal,r,room)||e.stuck>.4){if(time-e.navAt>.55){e.nav=findPath(e,goal,room,r);e.navAt=time;}if(e.nav.length){goal=e.nav[0];if(distance(e,goal)<.35)e.nav.shift();}}
  const v=norm(goal.x-e.x,goal.y-e.y);moveActor(e,v.x*e.speed*dt,v.y*e.speed*dt,r);e.moveDX=e.x-old.x;e.moveDY=e.y-old.y;e.direction=facing(v.x,v.y);e.moving=Math.hypot(e.moveDX,e.moveDY)>.001;e.stuck=e.moving?0:e.stuck+dt;e.state=e.moving?'move':'idle';}
 function strike3(e){const a=e.attack,shape=a?.shape154||e.combatProfile.attackShape;if(!a)return;if(a.struckQuality)return; a.struckQuality=true;const origin=a.origin154||e;SW3.counts.melee++;e.lastAttackKind='melee';
  if(clearLine(origin,player)&&(a.footprint154?footprintContains154(a.footprint154,player.x,player.y-.15,.25):attackContains3(shape,origin,a.angle,{x:player.x,y:player.y-.15},.25))){hurt(e.damage*(e.weapon==='heavy'?1.25:1),e);if(e.weapon==='caster'){const v=norm(player.x-e.x,player.y-e.y);moveActor(player,v.x*.55,v.y*.55);}}}
@@ -1144,7 +1144,7 @@ tickEnemies=function(frameDT){const dt=frameDT;
   const d=distance(e,player),shape=e.combatProfile.attackShape;if(!(window.__STORYWORLD_WORLD_R74__?.pursuing(e)??false)&&(d>e.combatProfile.aggro||e.explorationGroup&&(d>7.15||distance(player,{x:e.homeX,y:e.homeY})>e.explorationLeash))){const wander={x:e.homeX+Math.sin(time*.35+e.homeX)*.7,y:e.homeY+Math.cos(time*.3+e.homeY)*.7};moveAI3(e,wander,frameDT*.5);continue;}
   if(e.cd<=0&&d<=shape.range+.15&&clearLine(e,player)&&(window.__STORYWORLD_HOSPITAL_MOTION_R53__?.canPrepare(e,'melee')??true)){e.direction=facing(player.x-e.x,player.y-e.y);e.attack={elapsed:0,angle:Math.atan2(player.y-.15-e.y,player.x-e.x),committed:false,id:++uid,origin154:Object.freeze({x:e.x,y:e.y}),shape154:Object.freeze({...shape})};e.attack.footprint154=meleeFootprint154(e.attack);const cast=window.__STORYWORLD_CAST5__?.prepare(e,'melee');if(cast)e.attack.castWindup150=cast.warning;e.state='attack';e.meleeStageQuality='windup';e.lastAttackKind='windup';continue;}
   if(e.cd<=0&&d>shape.range+.5&&d<8&&(e.ai==='hybrid'||e.ai==='ranged')&&clearLine(e,player)&&(window.__STORYWORLD_HOSPITAL_MOTION_R53__?.canPrepare(e,'ranged')??true)){e.direction=facing(player.x-e.x,player.y-e.y);e.rangedAim=Math.atan2(player.y-.15-e.y,player.x-e.x);if(!e.boss&&!e.midboss&&!e.persona)e.rangedSnapshot154=Object.freeze({origin:Object.freeze({x:e.x,y:e.y}),geometry:Object.freeze({shape:'capsule',x:e.x,y:e.y,originX:e.x,originY:e.y,angle:e.rangedAim,radius:28,width:.175})});const cast=window.__STORYWORLD_CAST5__?.prepare(e,'ranged');e.rangedWindup=cast?.warning??(e.persona?personaSkills3[e.beat%9].warning||.55:.55);e.state='attack';continue;}
-  let goal={x:player.x,y:player.y};if((e.ai==='ranged'||e.ai==='hybrid')&&d<3&&e.cd>0){const v=norm(e.x-player.x,e.y-player.y);goal={x:clamp(e.x+v.x*2,(window.__STORYWORLD_EXPLORATION__?.minimum('x')??0)+2,(window.__STORYWORLD_EXPLORATION__?.maximum('x')??N)-2),y:clamp(e.y+v.y*2,(window.__STORYWORLD_EXPLORATION__?.minimum('y')??0)+2,(window.__STORYWORLD_EXPLORATION__?.maximum('y')??N)-2)};}else if(e.ai==='ranged'&&d>4&&d<6){goal={x:e.x+Math.cos(time+e.homeX)*.6,y:e.y+Math.sin(time+e.homeY)*.6};}
+  let goal={x:player.x,y:player.y};if((e.ai==='ranged'||e.ai==='hybrid')&&d<3&&e.cd>0&&window.__STORYWORLD_NAV_R3300__?.sees(e)!==false){const v=norm(e.x-player.x,e.y-player.y);goal={x:clamp(e.x+v.x*2,(window.__STORYWORLD_EXPLORATION__?.minimum('x')??0)+2,(window.__STORYWORLD_EXPLORATION__?.maximum('x')??N)-2),y:clamp(e.y+v.y*2,(window.__STORYWORLD_EXPLORATION__?.minimum('y')??0)+2,(window.__STORYWORLD_EXPLORATION__?.maximum('y')??N)-2)};}else if(e.ai==='ranged'&&d>4&&d<6&&window.__STORYWORLD_NAV_R3300__?.sees(e)!==false/* R3300 벽 너머에서 제자리를 돌지 않는다 */){goal={x:e.x+Math.cos(time+e.homeX)*.6,y:e.y+Math.sin(time+e.homeY)*.6};}
   if(d>shape.range*.7||e.ai!=='melee')moveAI3(e,goal,frameDT);
  }
 };
@@ -5813,7 +5813,7 @@ function isEgoVisit151(){return !!(ego151?.active&&egoRoom151&&room===egoRoom151
  }
  const makeBase=makeRoom;makeRoom=function(...args){return arrange(makeBase.apply(this,args));};
  const moveBase=moveAI3;moveAI3=function(e,goal,dt){
-  if(e?.roleSix==='ranged'&&visible3(e)&&!majorActor3(e)&&e.cd>0&&!e.attack&&!(e.rangedWindup>0)&&goal&&Math.hypot(goal.x-player.x,goal.y-player.y)<.01){
+  if(e?.roleSix==='ranged'&&visible3(e)&&!majorActor3(e)&&e.cd>0&&!e.attack&&!(e.rangedWindup>0)&&goal&&Math.hypot(goal.x-player.x,goal.y-player.y)<.01&&window.__STORYWORLD_NAV_R3300__?.sees(e)!==false/* R3300 벽 너머에서 4.5칸 뒷자리에 굳어 서지 않는다 */){
    const d=distance(e,player),v=norm(e.x-player.x,e.y-player.y),p={x:player.x+v.x*4.5,y:player.y+v.y*4.5};
    if(d>0&&d<4.5&&!blocked(p.x,p.y,e.combatProfile.bodyBlock.r)&&distance(p,{x:e.homeX,y:e.homeY})<=e.explorationLeash&&clearLine(e,p)){goal=p;metrics.rearGoals++;}
   }return moveBase(e,goal,dt);
@@ -14098,6 +14098,7 @@ function worldArtR74(profile){
 <script src="./duel-r1685.js"></script>
 <script src="./mob-ai-r2440.js"></script>
 <script src="./mob-rules-r2680.js"></script>
+<script src="./terrain-nav-r3300.js"></script>
 <script src="./mob-shots-r2700.js"></script>
 <script src="./persona-basic-r3270.js"></script>
 <script src="./props-declutter-r1366.js"></script>
