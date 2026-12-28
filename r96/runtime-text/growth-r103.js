@@ -32,7 +32,7 @@
 
  // ---- difficulty → chest points (1~7) ------------------------------------------------------
  // R71 난이도(이지·노말·하드)와 세계(STORY·DREAM·사몽 구간)를 함께 봅니다.
- const CHEST=Object.freeze({easy:[1,2,2],normal:[3,4,5],hard:[6,7,7]});
+ const CHEST=Object.freeze({easy:[1,2,2],normal:[3,4,5],hard:[6,7,7],hell:[18,21,21]});
  function tier(){try{const t=window.__STORYWORLD_PROGRESSION_R71__?.inspect?.()?.difficultyTier;return CHEST[t]?t:'normal';}catch(e){return'normal';}}
  function chestPoints(){const row=CHEST[tier()];return inSamong()?row[2]:layer==='DREAM'?row[1]:row[0];}
 
@@ -81,7 +81,7 @@
   const pts=chestPoints();G.opened.push(id);if(G.opened.length>4000)G.opened.shift();player.points+=pts;
   p.chestR103=id;p.path=ASSET.open;p.r74Prop=undefined;p.height=CHEST_H.open;p.growthR103='chest';
   try{fx('sigil',p.x,p.y,{asset:VFX.cross,size:2.2,life:.9});sound('clear');}catch(e){}
-  toast('보물상자 · 패시브 포인트 +'+pts+' ('+({easy:'이지',normal:'노말',hard:'하드'}[tier()])+(inSamong()?' · 사몽':layer==='DREAM'?' · DREAM':'')+')',3.2);
+  toast('보물상자 · 패시브 포인트 +'+pts+' ('+({easy:'이지',normal:'노말',hard:'하드',hell:'헬'}[tier()])+(inSamong()?' · 사몽':layer==='DREAM'?' · DREAM':'')+')',3.2);
   try{updateHUD();}catch(e){}saveGame(false);return true;}
  const chestSeen=id=>G.opened.includes(id);
  // One chest per combat region, placed on a floor node away from the entry; never solid.

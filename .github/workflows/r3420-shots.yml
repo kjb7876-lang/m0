@@ -1,0 +1,62 @@
+name: R3420 boss skill window shots and frame cost (headless evidence)
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'r96/qa/r3420/**'
+      - 'r96/client-source/boss-skill-*.js'
+      - '.github/workflows/r3420-shots.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: r3420-shots-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  shots:
+    strategy:
+      fail-fast: false
+      matrix:
+        view: [pc, phone, tall, frame-pc, frame-phone]
+    runs-on: ubuntu-22.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+          show-progress: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Build site
+        run: python scripts/build-r96.py
+      - name: Install pinned test browser
+        run: |
+          npm install --no-save --ignore-scripts playwright@1.56.0
+          ok=0; if timeout 240 npx playwright install --with-deps chromium; then ok=1; fi
+          if [ "$ok" != 1 ]; then npx playwright install chromium; fi
+      - name: Check the window and take the pictures
+        env:
+          SW_URL: http://127.0.0.1:4397/m0/
+        run: |
+          set -o pipefail
+          mkdir -p out "$RUNNER_TEMP/shots"
+          ln -s "$PWD/r96/hospital-three-pc/site" out/m0
+          python -m http.server 4397 --bind 127.0.0.1 --directory out > /tmp/r3420-http.log 2>&1 &
+          sleep 2
+          case "${{ matrix.view }}" in
+            frame-pc) MOB3D=on SCN=story:kair03,survival:14,tower3d:30 timeout 2000 node r96/qa/r3420/frame.mjs 2>&1 | tee "$RUNNER_TEMP/shots/log.txt";;
+            frame-phone) MOB3D=on VIEW=812x375 TOUCH=1 SCN=story:kair03,survival:14,tower3d:30 timeout 2000 node r96/qa/r3420/frame.mjs 2>&1 | tee "$RUNNER_TEMP/shots/log.txt";;
+            *) OUT="$RUNNER_TEMP/shots" timeout 1800 node r96/qa/r3420/r3420-browser.mjs ${{ matrix.view }} 2>&1 | tee "$RUNNER_TEMP/shots/log.txt";;
+          esac
+      - name: Keep evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: r3420-shots-${{ matrix.view }}
+          path: ${{ runner.temp }}/shots
+          retention-days: 14

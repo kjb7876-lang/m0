@@ -23,7 +23,7 @@ const roomKeyOf=r=>r?keyOf(r.id,r.layer||G(()=>layer,'STORY')):'';
 //  → 없으면 R63 이 진입 전에 저장하는 지역별 선택(hapil.storyworld.campaign-r63.maps.v1)을 읽는다.
 const R63_STORE='hapil.storyworld.campaign-r63.maps.v1';let tierRaw=null,tierMap={};
 function storedTier(k){try{const st=window.__STORYWORLD_TEST_STORAGE_B1__?.store||localStorage;const raw=st.getItem(R63_STORE);if(raw!==tierRaw){tierRaw=raw;tierMap={};try{const j=JSON.parse(raw||'null');if(j?.maps&&typeof j.maps==='object')tierMap=j.maps;}catch(_){}}return tierMap[k]||null;}catch(_){return null;}}
-function tierOf(r){if(!r)return null;const t=r.difficultyR63;if(t==='easy'||t==='normal'||t==='hard')return t;return storedTier(roomKeyOf(r));}
+function tierOf(r){if(!r)return null;const t=r.difficultyR63;if(t==='easy'||t==='normal'||t==='hard'||t==='hell')return t;return storedTier(roomKeyOf(r));}
 function realRoom(r=G(()=>room,null)){return !!r&&solo()&&maps.has(roomKeyOf(r))&&tierOf(r)==='hard';}
 // ── 체력 2배 ──
 function boost(e){if(!e||!(e.hp>0)||e.deadRecorded)return false;const f=Number(e.difficultyFactorR63);if(!Number.isFinite(f)||f<=0)return false;
@@ -92,7 +92,7 @@ try{if(typeof enterRegion==='function'){const base=enterRegion;enterRegion=async
    const retry=!pick&&!opt?.fastTravelR63&&token?.key===k&&autoTokens.has(token);
    if(retry)nextOpt={...opt,difficultyR63:undefined,r376Auto777:undefined};
    const confirmed=opt?.r376Manual777===true;
-   const manual=confirmed&&opt?.fastTravelR63===true&&['easy','normal','hard'].includes(opt?.difficultyR63)&&manual777(id,l,opt);
+   const manual=confirmed&&opt?.fastTravelR63===true&&['easy','normal','hard','hell'].includes(opt?.difficultyR63)&&manual777(id,l,opt);
    if(confirmed&&!manual)return false;
    const eligible=automatic777()&&!pick&&!opt?.restore&&!opt?.fastTravelR63&&!nextOpt?.difficultyR63&&travel777(id,l,opt);
    if((manual||eligible)&&autoEntry)return false;

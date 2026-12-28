@@ -6,10 +6,10 @@
 //  storyworld.r189.guideTier 에 저장.
 (()=>{'use strict';
 if(window.__STORYWORLD_GUIDE_TIER_R189__)return;
-const REV='R189-guidetier-1',KEY='storyworld.r189.guideTier',TIERS=['follow','easy','normal','hard'],NAME={follow:'지금 지역과 같게',easy:'이지',normal:'노말',hard:'하드'};
+const REV='R189-guidetier-1',KEY='storyworld.r189.guideTier',TIERS=['follow','easy','normal','hard','hell'],NAME={follow:'지금 지역과 같게',easy:'이지',normal:'노말',hard:'하드',hell:'헬'};
 let tier='follow';try{const s=localStorage.getItem(KEY);if(TIERS.includes(s))tier=s;}catch(_){}
 const stats={applied:0,wrapped:0,errors:0};let lastError=null,last=null;const fail=e=>{stats.errors++;lastError=String(e?.message||e).slice(0,160);};
-function current(){try{const t=typeof room!=='undefined'?room?.difficultyR63:null;/* applyRoom 이 지금 지역 난이도를 room.difficultyR63 에 둔다 */if(['easy','normal','hard'].includes(t))return t;}catch(_){}return'normal';}
+function current(){try{const t=typeof room!=='undefined'?room?.difficultyR63:null;/* applyRoom 이 지금 지역 난이도를 room.difficultyR63 에 둔다 */if(['easy','normal','hard','hell'].includes(t))return t;}catch(_){}return'normal';}
 function pick(){return tier==='follow'?current():tier;}
 function wrap(){const G=window.__STORYWORLD_GUIDE_R77__;if(!G||typeof G.takeNextNormal!=='function'||G.__r189)return !!G?.__r189;
  const base=G.takeNextNormal;try{window.__STORYWORLD_GUIDE_R77__=Object.freeze({...G,__r189:true,takeNextNormal(destination,l,from){const r=base.call(G,destination,l,from);if(r!=='normal')return r;/* 길잡이 이동이 맞을 때만(원래 검사 통과) 고른 난이도로 */
