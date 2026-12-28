@@ -12,7 +12,7 @@
 (()=>{'use strict';
 const BS=window.__STORYWORLD_BOSS_SKILLS_R3420__;if(!BS||window.__STORYWORLD_BOSS_SKILL_FIGHT_R3421__)return;
 const REV='R3421-boss-skill-fight-1',TAU=Math.PI*2,F=Object.freeze,G=(f,d)=>{try{const v=f();return v===undefined?d:v;}catch(_){return d;}},clamp=(v,a,b)=>v<a?a:v>b?b:v;
-const RULE=F({CHANCE:.07,CD:7,GAP:.5,POWER:1.3,LEAD:.42,TARGETS:8,CASTS:5,RADIUS:1.15,WIDE:1.5,SLOW:1.2,HEAL:.008,SIZE:1.55,ALPHA:.62,BODY:.3,AIM:1.2});
+const RULE=F({CHANCE:.07,CD:7,GAP:.5,POWER:1.3,LEAD:.42,TARGETS:8,CASTS:5,RADIUS:1.15,WIDE:1.5,SLOW:1.2,HEAL:.008,SIZE:1.55,ALPHA:.62,BODY:.3,AIM:1.32});
 const TRAITS=F({p:F({name:'강타',text:'피해 +12%',mul:1.12}),s:F({name:'둔화',text:'맞은 적 1.2초 둔화',mul:1}),h:F({name:'흡수',text:'맞히면 체력 0.8% 회복',mul:1}),w:F({name:'광역',text:'넓은 범위 · 피해 -8%',mul:.92})});
 /* 모양: [이름, 성질, 계수] — 자리가 흩어져 적 하나를 덜 덮는 모양일수록 여럿을 맞히므로 계수를 조금 낮춘다 */
 const SHAPES=F({line:F(['직선','p',1]),zigzag:F(['지그재그','p',1]),cross:F(['십자','p',1]),chase:F(['추적','p',1.02]),ring:F(['고리','s',1]),wall:F(['벽','s',1]),spiral:F(['나선','h',.96]),orbit:F(['공전','h',.94]),expand:F(['퍼짐','w',1]),rain:F(['비','w',1])});
@@ -68,7 +68,7 @@ function bodyOrder(cmds){let o=Infinity;for(const c of cmds)if((c?.owner?.kind==
 
 // ── 그리기 ── 적의 것과 다르게 옅고 희게. filter 는 밝기·채도만(기록기 안전)
 /* 겨눈 자리의 한 장(R3440)은 바닥에 묻히지 않게 제 색을 남기고, 같은 모양의 어두운 밑그림을 세 쪽으로 조금씩 밀어 깔아 고른 먹선을 두른다 */
-const TINT='saturate(.5) brightness(1.4)',AIM='saturate(1.35) brightness(1.2)',UNDER='brightness(0)',DARK=.5,RIM=.02,FRONT=.56,ROUND=[[0,-1],[.87,.5],[-.87,.5]],SENT={type:'r3421-fx',x:0,y:0,age:0,life:Infinity};
+const TINT='saturate(.5) brightness(1.4)',AIM='saturate(1.35) brightness(1.2)',UNDER='brightness(0)',DARK=.62,RIM=.026,FRONT=.56,ROUND=[[0,-1],[.87,.5],[-.87,.5]],SENT={type:'r3421-fx',x:0,y:0,age:0,life:Infinity};
 function arm(){const l=G(()=>effects,null);if(Array.isArray(l)&&!l.includes(SENT)){SENT.age=0;l.push(SENT);}}
 /* 진하기: 피어오름 → 닿는 순간 가장 또렷 → 옅어짐. 몸을 덮는 자리는 .3 까지(R1369) */
 function shade(u,cover,x=RULE.ALPHA){const k=u<.12?.35+u*5:u>.6?Math.max(0,1-(u-.6)/.4):1;return clamp(k,0,1)*(cover?Math.min(RULE.BODY,x*.5):Math.min(RULE.ALPHA,x));}
