@@ -77,7 +77,7 @@ ${H} #panel #r1141NarrBtn{height:44px!important}
 ${H} #panel :is(#campaignNew54,#survivalStartR600,#cinemaStartR461,#campaignImport54,#campaignHelp54,#titleSettingsR84,#slotsOpenTitleR73,#x2066more){min-height:44px!important;min-width:44px!important}
 }
 /* 폭 760 이하 가로 휴대폰: 왼쪽 자리는 비워 두면서 그림·목록만 숨기던 것 → 다시 보인다 */
-@media (max-width:760px) and (max-height:520px){${P} :is(.r2293Art,.r2293Rail){display:block!important}}
+@media (min-width:560px) and (max-width:760px) and (max-height:520px){${P} :is(.r2293Art,.r2293Rail){display:block!important}}
 @media (max-width:760px){
 ${P} h2{padding-right:96px!important;font-size:28px!important;white-space:nowrap}
 ${P} h2.fitTight::after{content:none!important}

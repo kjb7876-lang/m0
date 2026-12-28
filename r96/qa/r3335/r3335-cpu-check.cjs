@@ -8,6 +8,7 @@ const m=/\/\*pure\*\/([\s\S]*?)\/\*end\*\//.exec(src);const S=m?vm.runInNewConte
 ok('있는 말은 뺌',S(L,'악마화 나무의 정원')==='물결 1 떼몰이 · 몰려오는 적 · 둥지 4/4 · 처치 1',S(L,'악마화 나무의 정원'));ok('지역이 다르면 지역 이름은 남김',S(L,'다른 곳').startsWith('악마화 나무의 정원 · 물결 1'));
 ok('강화 대기 글은 그대로',S(L+' · 강화 2 대기(9초)','악마화 나무의 정원').endsWith('강화 2 대기(9초)'));ok('회차가 있으면 회차는 남김',S('무한 생존 2회차 · 처치 3','')==='무한 생존 2회차 · 처치 3');ok('무한의 탑 글은 그대로',S('무한의 탑 · 3층 · 뿌리의 문지기 · 처치 2','x')==='무한의 탑 · 3층 · 뿌리의 문지기 · 처치 2');
 ok('다 빠지면 원래 글',S('무한 생존 · 본진 방어','')==='무한 생존 · 본진 방어');ok('빈 글·없는 값에 안전',S('','')===''&&S(null,null)==='');
+ok('작은 가로 휴대폰의 왼쪽 그림·목록은 폭 560 이상에서만(세로에서 글자판이 올라와 낮아져도 안 나옴)',/@media \(min-width:560px\) and \(max-width:760px\) and \(max-height:520px\)\{[^\n]*r2293Art/.test(src));
 // 닫힌 창은 크기를 재지 않는다: 창이 닫혔는지 보는 줄이 재는 줄보다 앞
 const hf=rd('client-source/hero-fit-r1240.js');const hp=hf.slice(hf.indexOf('function heroPanel('));ok('영웅 창 맞춤: 닫힘을 먼저 봄',hp.indexOf("contains('hidden')")>0&&hp.indexOf("contains('hidden')")<hp.indexOf('visible(P)'));
 const nc=rd('client-source/narrative-corner-r1141.js');const po=nc.slice(nc.indexOf('const panelOpen='));ok('서사 상자: 닫힘을 먼저 봄',po.indexOf("contains('hidden')")>0&&po.indexOf("contains('hidden')")<po.indexOf('vis(p)'));
