@@ -15,5 +15,8 @@ ok('난이도 수치를 바꾸지 않았다',/POWER=3,HARM=12,CAP=\.011,STEEP=35
  ok('진한 겹이 놓일 자리: 영웅과 적 가운데 가장 먼저 그리는 몸',at([c('scene',3),c('enemy',9),c('hero',7),c('hero',5,'fill')])===7&&at([c('scene',1)])===Infinity&&at([null,{}])===Infinity);}
 ok('화면 전체를 다시 셈하게 하는 :has 규칙이 없다',!/:has\(/.test(W.replace(/\/\*[\s\S]*?\*\//g,'')));
 {const f=[...C.matchAll(/(?:TINT|AIM|UNDER)='([^']+)'/g)].map(m=>m[1]);ok('그림판 필터는 기록기가 아는 것만',f.length===3&&f.every(x=>x.split(' ').every(y=>/^(brightness|saturate|contrast)\(/.test(y))),f);}
+// R3441 심사 권고: 테는 스티커처럼 두껍지 않게, 보라 테가 도는 그림은 고른 표시로 읽히지 않게
+{const rim=+(/RIM=([.\d]+)/.exec(C)||[])[1],w={};vm.runInNewContext(rd('client-source','boss-skill-data-r3420.js'),{window:w,Object});const paths=new Map(w.__STORYWORLD_BOSS_SKILL_DATA_R3420__.rows.map(r=>[r.sheet.path,r.name])),SOFT=vm.runInNewContext('('+(/const SOFT=(\{.*?\});/.exec(C)||[,'{}'])[1]+')');ok('겨눈 그림의 검은 테가 그림 너비의 1.8% 이하',rim>0&&rim<=.018,rim);
+ const key=[...paths].find(x=>x[1]==='솟는 뿌리')[0],soft=+(/saturate\(([.\d]+)\)/.exec(SOFT[key]||'')||[])[1];ok('솟는 뿌리의 채도를 낮춰 그린다(표의 이름이 진짜 그림 경로와 같다)',soft>0&&soft<=.8&&Object.keys(SOFT).every(x=>paths.has(x)),[key,SOFT]);}
 ok('CI 가 이 검사를 돌린다',fs.readFileSync(path.join(R,'../.github/workflows/pages.yml'),'utf8').includes('node r96/qa/r3440/r3440-cpu-check.cjs'));
 const bad=rows.filter(x=>!x).length;console.log(`R3440 cpu ${rows.length-bad}/${rows.length} 통과`);process.exit(bad?1:0);

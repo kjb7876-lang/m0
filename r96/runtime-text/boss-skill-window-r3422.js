@@ -79,7 +79,7 @@ function css(){if($('r3422Css'))return;const r=[],imp=d=>d.split(';').filter(Boo
  raw('@media (max-height:520px){'+M+'{'+imp('left:44px;bottom:52px;width:198px;min-height:44px;padding:2px 30px 4px 12px;font-size:18px;gap:6px')+'}'+M+' b{'+imp('font-size:17px')+'}}'+M+'.flat{'+imp('position:static;width:100%;grid-column:1/-1;margin:4px 0')+'}');
  raw('#panel.r2530'+NN+' .r3422Go{'+imp('margin-left:14px;min-height:44px;padding:2px 14px 4px;font:400 20px/1.2 '+BR+';color:#ffe3a6;background:none;border:0;border-bottom:2px solid #a83224;border-radius:0;box-shadow:none;cursor:pointer;white-space:nowrap')+'}');
  // 단추가 둘이 되면 초상의 이름과 레벨을 그만큼 올린다(R3440)
- raw('#panel'+NN+' .r2293Art.r3422Two .t{'+imp('padding-bottom:142px')+'}@media (max-height:520px){#panel'+NN+' .r2293Art.r3422Two .t{'+imp('padding-bottom:104px')+'}}');
+ raw('#panel'+NN+' .r2293Art.r3422Two .t{'+imp('padding-bottom:142px')+'}@media (max-height:520px){#panel'+NN+' .r2293Art.r3422Two .t{'+imp('padding-bottom:104px;background:linear-gradient(#0f0d0c00,#0f0d0cd9 24%,#0f0d0cea 60%)')+'}#panel'+NN+' .r2293Art.r3422Two .t span{'+imp('color:#f0e4cb')+'}}');
  // 이름 위 칭호, 머리 위 이름표, 얻은 순간의 쪽지
  const TT=`font-family:${BR};font-weight:400;background:var(--g);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 6px var(--a)) drop-shadow(0 1px 1px #000);white-space:nowrap`;
  raw(`#r3422Hud{position:absolute!important;left:87px;bottom:100%;z-index:3;margin:0 0 1px!important;font-size:20px;line-height:1.2;pointer-events:none;${TT}}

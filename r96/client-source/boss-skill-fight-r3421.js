@@ -68,18 +68,20 @@ function bodyOrder(cmds){let o=Infinity;for(const c of cmds)if((c?.owner?.kind==
 
 // ── 그리기 ── 적의 것과 다르게 옅고 희게. filter 는 밝기·채도만(기록기 안전)
 /* 겨눈 자리의 한 장(R3440)은 바닥에 묻히지 않게 제 색을 남기고, 같은 모양의 어두운 밑그림을 세 쪽으로 조금씩 밀어 깔아 고른 먹선을 두른다 */
-const TINT='saturate(.5) brightness(1.4)',AIM='saturate(1.35) brightness(1.2)',UNDER='brightness(0)',DARK=.62,RIM=.026,FRONT=.56,ROUND=[[0,-1],[.87,.5],[-.87,.5]],SENT={type:'r3421-fx',x:0,y:0,age:0,life:Infinity};
+/* 보라 테가 그림보다 먼저 보여 고른 표시처럼 읽히는 시트는 색을 눌러 그린다(R3441) */
+const SOFT={'assets/r1647/core-root.webp':'saturate(.5) brightness(1.3)'};
+const TINT='saturate(.5) brightness(1.4)',AIM='saturate(1.35) brightness(1.2)',UNDER='brightness(0)',DARK=.62,RIM=.0175,FRONT=.56,ROUND=[[0,-1],[.87,.5],[-.87,.5]],SENT={type:'r3421-fx',x:0,y:0,age:0,life:Infinity};
 function arm(){const l=G(()=>effects,null);if(Array.isArray(l)&&!l.includes(SENT)){SENT.age=0;l.push(SENT);}}
 /* 진하기: 피어오름 → 닿는 순간 가장 또렷 → 옅어짐. 몸을 덮는 자리는 .3 까지(R1369) */
 function shade(u,cover,x=RULE.ALPHA){const k=u<.12?.35+u*5:u>.6?Math.max(0,1-(u-.6)/.4):1;return clamp(k,0,1)*(cover?Math.min(RULE.BODY,x*.5):Math.min(RULE.ALPHA,x));}
 function draw(){const c=G(()=>ctx,null);if(!c||!casts.length)return;const t0=performance.now(),t=T(),calm=G(()=>settings.lowFx||settings.reducedMotion,false)===true,a=project(0,0),b=project(1,0),U=Math.hypot(b.x-a.x,b.y-a.y)*1.25,p=P(),hq=project(p.x,p.y),ah=G(()=>actorHeight(),0)||U*1.7,level=clamp(+G(()=>window.__STORYWORLD_HIT_TRANSLUCENT_R1271__.level(),RULE.ALPHA)||RULE.ALPHA,.05,1);/* 설정 '이펙트 불투명도' */
  for(const C of casts){const sh=C.s.row.sheet,im=image(sh.path);if(!im)continue;const life=sh.n/sh.fps,wide=U*RULE.SIZE*sh.scale*(C.s.trait==='w'?1.12:1)*sh.w/256*(sh.h>sh.w?256/sh.h*1.1:1);
   C.rows.forEach((q,i)=>{const W=wide*(q.k===0?RULE.AIM:1),H=W*sh.h/sh.w;const e=t-q.t;if(e<0||e>=life||calm&&q.k>2/* 효과 줄이기: 겨눈 자리와 둘만 */)return;const f=Math.min(sh.n-1,Math.floor(e*sh.fps)),s=project(q.x,q.y),x=s.x-W/2,y=s.y-H*sh.py/sh.h;if(x>innerWidth*1.2||x+W<-innerWidth*.2)return;
-   const list=c.commands,aim=q.k===0,floor=aim&&Array.isArray(list)?bodyOrder(list):Infinity,split=Number.isFinite(floor);
+   const list=c.commands,aim=q.k===0,tone=SOFT[sh.path]||AIM,floor=aim&&Array.isArray(list)?bodyOrder(list):Infinity,split=Number.isFinite(floor);
    const cover=Math.min(x+W*.8,hq.x+ah*.2)-Math.max(x+W*.2,hq.x-ah*.2)>ah*.12&&Math.min(y+H,hq.y)-Math.max(y,hq.y-ah)>ah*.3&&q.x+q.y>p.x+p.y-.2,al=shade(e/life,cover&&!split,level);if(al<=.01)return;
    if(q.flip===undefined){const d=s.x-hq.x;q.flip=!!sh.face&&Math.abs(d)>U*.35&&Math.sign(d)!==sh.face;}
    const one=(alpha,filter,dx=0,dy=0)=>{c.globalAlpha=alpha;c.filter=filter;c.drawImage(im,f%sh.cols*sh.w,Math.floor(f/sh.cols)*sh.h,sh.w,sh.h,x+dx,y+dy,W,H);};
-   const put=()=>{c.save();try{if(q.flip){c.translate(s.x,0);c.scale(-1,1);c.translate(-s.x,0);}if(split){const near=cover?Math.min(al,shade(e/life,true,level)):al/RULE.ALPHA*FRONT,far=1-(1-al)/(1-near);const d=Math.max(1.5,W*RIM);for(const [u,v] of ROUND)one(al/RULE.ALPHA*DARK,UNDER,u*d,v*d);one(far,AIM);one(near,AIM);}else one(al,aim?AIM:TINT);}finally{c.restore();}};
+   const put=()=>{c.save();try{if(q.flip){c.translate(s.x,0);c.scale(-1,1);c.translate(-s.x,0);}if(split){const near=cover?Math.min(al,shade(e/life,true,level)):al/RULE.ALPHA*FRONT,far=1-(1-al)/(1-near);const d=Math.max(1,W*RIM);for(const [u,v] of ROUND)one(al/RULE.ALPHA*DARK,UNDER,u*d,v*d);one(far,tone);one(near,tone);}else one(al,aim?tone:TINT);}finally{c.restore();}};
    const from=split?list.length:0;
    if(typeof c.scope==='function')c.scope({id:'hero-r3421:'+C.id+':'+i,kind:'effect',ownerType:'player',x:q.x,y:q.y,groundAligned:false,r1369edge:true,...(split?{r350:true}:null),sourcePath:sh.path},put);else put();
    if(split)for(let n=from;n<Math.min(from+ROUND.length+1,list.length);n++)list[n].order=floor-.5+(n-from)*.01;stats.draws++;});}

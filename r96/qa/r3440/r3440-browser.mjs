@@ -38,6 +38,12 @@ if(want('menu')){ // 1) 메뉴의 정화도 단추
   const cut=t.filter(e=>{const r=__ink(e),a=e.closest('.r2293Art').getBoundingClientRect();return !r||r.t<a.top||r.b>a.bottom||r.l<a.left||r.r>a.right;}).map(e=>e.textContent),q=B(o),h=document.elementFromPoint((q.l+q.r)/2,(q.t+q.b)/2);
   return {names:t.length,art:__V(document.querySelector('#panel .r2293Art')),bad,cut,hitOk:h===o||o.contains(h),tall:Math.round(q.b-q.t),inside:q.t>=0&&q.b<=innerHeight&&q.l>=0&&q.r<=innerWidth,btn:__r(o)};});
  ok('메뉴: 정화도 단추가 영웅 이름·레벨 줄·다른 단추를 덮지 않는다',(!m.art||m.names===2)&&!m.bad.length&&!m.cut.length,m);
+ { // R3441 이름과 레벨 줄은 그림의 가장 밝은 자리 위에서도 읽힌다: 글을 지우고 찍어 그 자리 바탕의 밝기를 잰다
+  const box=await p.evaluate(()=>[...document.querySelectorAll('#panel .r2293Art .t b,#panel .r2293Art .t span')].filter(__V).map(e=>({q:__ink(e),c:getComputedStyle(e).color.match(/[\d.]+/g).map(Number).slice(0,3),s:e.textContent})));
+  await p.evaluate(()=>{for(const e of document.querySelectorAll('#panel .r2293Art .t b,#panel .r2293Art .t span'))e.style.setProperty('-webkit-text-fill-color','transparent','important');});const z=(await p.screenshot({type:'png'})).toString('base64');await p.evaluate(()=>{for(const e of document.querySelectorAll('#panel .r2293Art .t b,#panel .r2293Art .t span'))e.style.removeProperty('-webkit-text-fill-color');});
+  const low=await p.evaluate(async([z,box])=>{const im=new Image();im.src='data:image/png;base64,'+z;await im.decode();const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const g=c.getContext('2d');g.drawImage(im,0,0);const k=im.width/innerWidth,Y=(r,g,b)=>{const f=v=>(v/=255)<=.04045?v/12.92:((v+.055)/1.055)**2.4;return .2126*f(r)+.7152*f(g)+.0722*f(b);};
+   return box.map(({q,c:o,s})=>{const d=g.getImageData(q.l*k|0,q.t*k|0,Math.max(1,(q.r-q.l)*k|0),Math.max(1,(q.b-q.t)*k|0)).data,L=[];for(let i=0;i<d.length;i+=4)L.push(Y(d[i],d[i+1],d[i+2]));L.sort((a,b)=>a-b);return [s,+((Y(...o)+.05)/(L[L.length*.95|0]+.05)).toFixed(2)];});},[z,box]);
+  ok('메뉴: 이름과 레벨 글이 가장 밝은 바탕 위에서도 대비 4.5 이상',!m.art||low.length===2&&low.every(x=>x[1]>=4.5),low);if(process.env.C)console.log('대비',JSON.stringify(low));}
  ok('메뉴: 정화도 단추가 화면 안에 있고 눌리며 높이 '+(T?44:30)+' 이상',m.inside&&m.hitOk&&m.tall>=(T?44:30),m);await clear();await wait(300);}
 
 if(want('book')){ // 2) 칭호 책과 창의 윗줄 단추
