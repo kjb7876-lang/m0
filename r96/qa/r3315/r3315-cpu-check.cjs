@@ -28,6 +28,7 @@ function boot(mobile){let now=0,fetched=0;const cache=new Map(),tm=[];
 {const {g,file}=boot(true),W=g.window.createImageBitmap,o={premultiplyAlpha:'none',colorSpaceConversion:'none'};const x=await W(file(2048,2048),o);ok('휴대폰: 2048 은 1024 로',x.width===1024&&x.height===1024,[x.width,x.height]);ok('알파·색 설정을 잃지 않는다',x.opt.premultiplyAlpha==='none'&&x.opt.colorSpaceConversion==='none',x.opt);
  const y=await W(file(1024,1024),o);ok('경계: 1024 는 그대로',y.width===1024);const z=await W(file(2048,1024),o);ok('2048×1024 몹 그림도 절반',z.width===1024&&z.height===512);const v=await W({width:2048,height:1024},o);ok('모델 파일이 아닌 그림(2D 시트·캔버스)은 그대로',v.width===2048);
  const r=await W(file(2048,2048),{...o,resizeWidth:2048,resizeHeight:2048});ok('크기를 직접 정한 부름은 그대로',r.width===2048);
+ /* R3317 미리 풀기(R1714)는 2D 시트를 Blob 으로 넘기고 크기가 원본과 같아야 한다 */for(const q of[{},{imageOrientation:'flipY',premultiplyAlpha:'none',colorSpaceConversion:'none'}]){const d=await W(file(2048,512),q);ok('미리 풀기가 부르는 2D 시트는 그대로 '+JSON.stringify(q).slice(0,24),d.width===2048);}
  const e=await W(file(2047,2047),o);ok('경계: 2047 은 그대로',e.width===2047);
  g.failResize=true;const q=await W(file(2048,2048),o);ok('줄이기를 못 하면 원래 그림',q.width===2048&&!q.closed);}
 {const {g,made,file}=boot(false);const x=await g.window.createImageBitmap(file(2048,2048),{});ok('PC 는 2048 그대로',x.width===2048&&made.length===1);}
@@ -41,7 +42,7 @@ function boot(mobile){let now=0,fetched=0;const cache=new Map(),tm=[];
  a.g.started=true;a.g.loading=true;a.tick();const t=JSON.parse(a.store[K]||'{}');ok('들어가는 중을 남긴다',t.step==='enter'&&t.where==='악마화 나무의 정원'&&t.hero==='페르소나',t);
  const b=run({...a.store});ok('꺼진 뒤 다시 열면 어디서 꺼졌는지 한 줄로 알린다',b.made.length===1&&/악마화 나무의 정원/.test(b.made[0].textContent)&&/들어가/.test(b.made[0].textContent)&&/페르소나/.test(b.made[0].textContent),b.made[0]?.textContent);
  ok('한 번 알리면 다음에는 다시 알리지 않는다',!(K in b.store)&&run({...b.store}).made.length===0);
- a.g.loading=false;a.tick();ok('놀이 중으로 바뀐다',JSON.parse(a.store[K]).step==='play');
+ ok('알림은 두 줄로 나뉜다',b.made[0].textContent.split('\n').length===2);a.g.loading=false;a.tick();ok('놀이 중으로 바뀐다',JSON.parse(a.store[K]).step==='play');
  a.g.player={hero:'hwando'};a.tick();ok('다른 영웅은 그 이름으로',JSON.parse(a.store[K]).hero==='환도');
  a.L.pagehide();ok('제대로 닫으면 지운다',!(K in a.store));a.tick();ok('닫히는 중에는 다시 적지 않는다',!(K in a.store));a.L.pageshow?.();a.tick();ok('돌아오면 다시 적는다',K in a.store);
  a.g.document.visibilityState='hidden';a.L.visibilitychange();a.tick();ok('다른 앱으로 가 있으면 지운다(뒤에서 꺼진 것은 튕김이 아니다)',!(K in a.store));

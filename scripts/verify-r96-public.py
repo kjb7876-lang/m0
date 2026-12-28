@@ -23,7 +23,7 @@ for v in rows:
   expected[v["path"]]=v["sha256"]
  if v["path"] == 'ui-craft-r2293.js' or v["path"].startswith("assets/r2293/"):
   expected[v["path"]]=v["sha256"]
- if v["path"] == 'hud-craft-r2300.js' or v["path"].startswith("assets/r2300/"):
+ if v["path"] in ('hud-craft-r2300.js', 'ui-fit-r3335.js') or v["path"].startswith("assets/r2300/"):
   expected[v["path"]]=v["sha256"]
  if v["path"] in ("ally-hero3d-r2740.js", "spirit-beast-3d-r2860.js", "tower-beast-r3280.js", "hero-echo-3d-r2862.js") or v["path"].startswith(("assets/r2740/", "assets/r2860/")):
   expected[v["path"]]=v["sha256"]
