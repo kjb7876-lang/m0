@@ -1,0 +1,20 @@
+name = "zL"
+[traits]
+solidity = 0.0
+fluidity = 0.0
+energy = 1.0
+weight = 0.1
+sharpness = 0.95
+glow = 0.95
+turbulence = 0.15
+[colours]
+body = ["#ff3a4a", "#ff5a60", "#ff3040"]
+dark = "#0a0002"
+edge = "#ffc8c8"
+core = "#ffffff"
+floor = "#5a0a10"
+[layers]
+star = 0.0
+flash = 0.0
+sparks = 0.4
+haze = 0.0

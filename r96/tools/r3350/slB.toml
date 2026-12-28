@@ -1,0 +1,29 @@
+name = "slB"
+[traits]
+solidity = 0.00
+fluidity = 0.70
+energy = 0.35
+weight = -0.40
+sharpness = 0.70
+glow = 0.85
+turbulence = 0.75
+[colours]
+body = ["#7a0410", "#d01420", "#ff3a20"]
+dark = "#1a0004"
+edge = "#ff5a30"
+core = "#ffe0b8"
+floor = "#a01010"
+[layers]
+star = 0.0
+flash = 0.0
+ring = 0.0
+crest = 0.0
+splash = 0.0
+droplets = 0.0
+swirl = 0.0
+pool = 0.0
+dim = 0.0
+aura = 0.0
+haze = 0.0
+sparks = 0.6
+wisps = 0.5

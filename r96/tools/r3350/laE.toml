@@ -1,0 +1,29 @@
+name = "laE"
+[traits]
+solidity = 0.0
+fluidity = 0.70
+energy = 0.30
+weight = 0.1
+sharpness = 1.0
+glow = 0.95
+turbulence = 0.20
+[colours]
+body = ["#9a50ff", "#b880ff", "#f0e0ff"]
+dark = "#6a20d0"
+edge = "#e0c8ff"
+core = "#ffffff"
+floor = "#202020"
+[layers]
+star = 0.0
+flash = 0.0
+ring = 0.0
+crest = 0.0
+splash = 0.0
+droplets = 0.0
+swirl = 0.0
+pool = 0.0
+dim = 0.0
+aura = 0.0
+haze = 0.0
+wisps = 0.0
+sparks = 0.0
