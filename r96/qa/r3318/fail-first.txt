@@ -1,0 +1,22 @@
+# 고치기 전 index.html
+FAIL 게임을 켜는 동안 지도를 하나도 묻지 않는다 ["a","b","c"]
+PASS 월드 짓기의 결과를 그대로 돌려준다 
+FAIL 방을 만들 때 그 지역만 묻는다 ["a","b","c"]
+PASS 그 방의 보스가 조형물 던지기를 갖는다 
+PASS 다른 기술과 일반 몹은 그대로 
+FAIL 같은 지역을 다시 만들 때는 다시 묻지 않는다 ["a","b","c"]
+PASS 조형물이 없는 지역의 기술은 그대로 
+PASS 병원과 모르는 지역은 묻지 않는다 
+PASS 월드를 다시 지은 뒤에도 준비한다 
+FAIL 함께 하기에서는 예전처럼 손대지 않는다 ["a","b","c"]
+PASS 혼자로 돌아오면 준비한다 
+PASS 바깥에서 부르는 enrich() 는 전처럼 모든 지역을 본다 
+FAIL 스크립트를 읽는 동안 온 그림은 바로 재지 않는다 {"crops":1}
+PASS 처음 읽을 때 한 번 재고 값이 같다 
+PASS 펼치기로도 값이 나온다 
+FAIL 다른 코드가 넣은 값이 이긴다 {"crops":1}
+PASS 잴 수 없는 그림은 전처럼 null 
+FAIL 재기 전에 비워진 그림은 재지 않고 null {"crops":1}
+PASS 다 읽은 뒤(interactive)에는 전처럼 imageCrop 을 부른다 
+PASS 다 읽은 뒤(complete)에는 전처럼 imageCrop 을 부른다 
+R3318 FAIL 7/20
