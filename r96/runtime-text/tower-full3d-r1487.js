@@ -316,7 +316,11 @@ const PAD_MIN=.06;/* 짧게 톡 누른 공격·공명이 한 장면 사이에 �
 function padDown(I,k,id){if(!PAD.some(q=>q[0]===k))return false;(I.pad=I.pad||new Map()).set(id,k);if(k==='atk'||k==='guard'){I[k]=true;if(I.padOff)delete I.padOff[k];}else I[k]=true;return true;}
 function padUp(I,id,t){const M=I.pad,k=M&&M.get(id);if(!k)return null;M.delete(id);if((k==='atk'||k==='guard')&&![...M.values()].includes(k))(I.padOff=I.padOff||{})[k]=t+PAD_MIN;return k;}
 function padTick(I,t){const o=I.padOff;if(!o)return;for(const k of ['atk','guard'])if(o[k]!=null&&t>=o[k]){delete o[k];I[k]=k==='atk'?!!I.katk:!!I.mguard;}}
-const pure=fz({PAD,PAD_ICON,cdView,PAD_MIN,padDown,padUp,padTick,ngCap,KEYS,settings,viewOf,isTrialBoss,offer,REASON,PITCH,clampPitch,forward,rightOf,orbit,facingYaw,wrapAng,ROOM,segBox,camCollide,moveDir,pushOut,slide,inArc,bossPick,ENRAGE,enraged,HIT_CAP,capHit,BOSS_DMG,HERO_DMG,rankSkill,BOSS_PAT,
+// R3375 키보드·마우스: 전투 계산은 장면마다 '지금 눌려 있나'만 읽는다 → 장면 사이에 눌렀다 떼면 사라졌다(초당 23장에서 0.02초 톡이 20번 중 9번만 나감).
+//  누른 뒤 게임 시간이 아직 흐르지 않았으면(한 번도 안 읽혔으면) 다음 한 장면까지만 누른 것으로 둔다. 이미 읽힌 누름은 떼는 즉시 멈춘다. keep = 다른 쪽(A 키·클릭)이 아직 누르고 있음
+function tapDown(I,k,t){if(!I[k])(I.tap=I.tap||{})[k]=t;I[k]=true;if(I.padOff)delete I.padOff[k];}
+function tapUp(I,k,t,keep){if(!keep&&I[k]&&I.tap&&I.tap[k]===t)(I.padOff=I.padOff||{})[k]=t+1e-6;else I[k]=!!keep;}
+const pure=fz({PAD,PAD_ICON,cdView,PAD_MIN,padDown,padUp,padTick,tapDown,tapUp,ngCap,KEYS,settings,viewOf,isTrialBoss,offer,REASON,PITCH,clampPitch,forward,rightOf,orbit,facingYaw,wrapAng,ROOM,segBox,camCollide,moveDir,pushOut,slide,inArc,bossPick,ENRAGE,enraged,HIT_CAP,capHit,BOSS_DMG,HERO_DMG,rankSkill,BOSS_PAT,
  trialFloor,canJump,trialHint,bossStart,RIM,rimShader,pickTowerBoss,sceneReuse,clipMap,bossGlbOf,BATCHES,inBatch,bossHeight,keyAction,KEYMAP,KEYMAPS,PRESETS,CTRL_KEY,presetOf,mouseAction,lockDefault,DIFF3D,diff3d,EASE3D,heroTake,bossTake,DEF,MELEE_REACH,GUARD,guardMul,SKILLS,walkRate,moveSlow,NG_FX,ngYaw,KEY_HINTS,LOCK_NEAR,cardKey,CAM_ACTS,CAM_RATE,camKeyStep,lockLook,lockStep,PAUSE_KEYS,pauseKey,EXIT_CONFIRM_S,KEY_HINT,LOCK_KEY,groundPick,easeGround,closeLift,closeShot,heroAlpha,dressKeep,HIT_FX,FLARE_URL,FLASH,flashAlpha,toEngine,fromEngine,hpSync,BOSS_DPS,dpsTake,FX_MAX,fxAlpha,nearFade,HEROES3D,heroKind,heroGlb,heroForm,heroBase,heroFxUrls,heroFxTint,FORM_NAME,BOSS_GLB,ROOM_GLB,LAYOUT_URL,SIZE,arenaBoxes});
 // ───────── 실행 ─────────
 const doc=typeof document!=='undefined'?document:null;
@@ -903,9 +907,9 @@ function onKey(ev){stats.keys=(stats.keys||0)+1;if(R.card&&ev.type==='keydown'){
  if(R.paused&&ev.type==='keydown'&&act!=='pause'){const m=ev.repeat?null:pauseKey(code);if(m==='resume')setPause(false);else if(m==='quarter')setTimeout(()=>toQuarter(),0);else if(m==='ctrl'){setPreset(preset()==='mouse'?'kb':'mouse');hudMsg(preset()==='mouse'?'조작: 마우스 조준식':'조작: 키보드만',1.6);}else if(m==='exit'){if(exitArmed(clock())){R.exitArm=0;setTimeout(()=>exitTower(),0);}else armExit();}ev.preventDefault();ev.stopImmediatePropagation();return;}
  if(CAM_ACTS.has(act)){if(ev.type==='keydown'){R.input.cam.add(act);if(lockOn()&&act!=='zoomIn'&&act!=='zoomOut'){setLock(false);hudMsg('보스 고정 시점 끔 · 5 로 다시 켭니다',1.6);}}else R.input.cam.delete(act);ev.preventDefault();ev.stopImmediatePropagation();return;}
  if(act==='lock'){if(ev.type==='keydown'&&!ev.repeat){setLock(!lockOn());hudMsg(lockOn()?'보스 고정 시점 켬 · 5 로 끕니다':'보스 고정 시점 끔 · 5 로 켭니다',1.6);}ev.preventDefault();ev.stopImmediatePropagation();return;}
- if(ev.type==='keydown'){if(MOVE_ACTS.has(act))R.input.keys.add(act);else if(act==='atk'){R.input.katk=true;R.input.atk=true;}else if(act==='skill'&&!ev.repeat)R.input.skill=true;else if(act==='dodge'&&!ev.repeat)R.input.dodge=true;else if(act==='guard')R.input.guard=true;else if((act==='w'||act==='e'||act==='r'||act==='ego')&&!ev.repeat)R.input[act]=true;else if(act==='view'&&!ev.repeat){setTimeout(()=>toQuarter(),0);}
+ if(ev.type==='keydown'){if(MOVE_ACTS.has(act))R.input.keys.add(act);else if(act==='atk'){R.input.katk=true;tapDown(R.input,'atk',R.t);}else if(act==='skill'&&!ev.repeat)R.input.skill=true;else if(act==='dodge'&&!ev.repeat)R.input.dodge=true;else if(act==='guard')tapDown(R.input,'guard',R.t);else if((act==='w'||act==='e'||act==='r'||act==='ego')&&!ev.repeat)R.input[act]=true;else if(act==='view'&&!ev.repeat){setTimeout(()=>toQuarter(),0);}
   else if(act==='pause'&&!ev.repeat)setPause(!R.paused);}
- else{if(MOVE_ACTS.has(act))R.input.keys.delete(act);else if(act==='atk'){R.input.katk=false;R.input.atk=false;}else if(act==='guard')R.input.guard=!!R.input.mguard;}
+ else{if(MOVE_ACTS.has(act))R.input.keys.delete(act);else if(act==='atk'){R.input.katk=false;tapUp(R.input,'atk',R.t);}else if(act==='guard')tapUp(R.input,'guard',R.t,!!R.input.mguard);}
  ev.preventDefault();ev.stopImmediatePropagation();}
 // 쿼터뷰(엔진)에서 V: 「완전 3D로」 단추가 보이면 같은 일(시점 전환 키 하나로 오감)
 function onQuarterKey(ev){if(ev.type!=='keydown'||ev.repeat||ev.ctrlKey||ev.metaKey||ev.altKey)return;if(['INPUT','TEXTAREA','SELECT'].includes(ev.target&&ev.target.tagName))return;if(keyAction(evCode(ev))!=='view')return;
@@ -914,10 +918,10 @@ function onQuarterKey(ev){if(ev.type!=='keydown'||ev.repeat||ev.ctrlKey||ev.meta
 function onPointer(ev){if(!R.active||!inStage(ev.target))return;if(ev.target.closest&&ev.target.closest('[data-r87],#r1487Card'))return;
  const ty=ev.type;
  if(ty==='mousedown'||ty==='pointerdown'&&ev.pointerType!=='mouse'){if(R.paused){ev.preventDefault();ev.stopImmediatePropagation();return;}
-  if(ty==='mousedown'){const ma=mouseAction(ev.button,preset());if(ma==='guard'){R.input.guard=true;R.input.mguard=true;}else if(ev.button===0){if(!R.locked&&!isTouch()){const cv=R.r.renderer.domElement;try{const pr=cv.requestPointerLock&&cv.requestPointerLock();if(pr&&pr.catch)pr.catch(()=>{});}catch(_){}}R.input.atk=true;}
+  if(ty==='mousedown'){const ma=mouseAction(ev.button,preset());if(ma==='guard'){tapDown(R.input,'guard',R.t);R.input.mguard=true;}else if(ev.button===0){if(!R.locked&&!isTouch()){const cv=R.r.renderer.domElement;try{const pr=cv.requestPointerLock&&cv.requestPointerLock();if(pr&&pr.catch)pr.catch(()=>{});}catch(_){}}tapDown(R.input,'atk',R.t);}
    else if(ev.button===2){R.input.skill=true;R.input.drag={x:ev.clientX,y:ev.clientY};}}
   else touchDown(ev);}
- else if(ty==='mouseup'){if(ev.button===0)R.input.atk=!!R.input.katk;if(ev.button===2){R.input.drag=null;if(R.input.mguard){R.input.mguard=false;R.input.guard=false;}}}
+ else if(ty==='mouseup'){if(ev.button===0)tapUp(R.input,'atk',R.t,!!R.input.katk);if(ev.button===2){R.input.drag=null;if(R.input.mguard){R.input.mguard=false;tapUp(R.input,'guard',R.t);}}}
  else if(ty==='pointerup'||ty==='pointercancel'){if(ev.pointerType!=='mouse')touchUp(ev);}
  else if(ty==='pointermove'&&ev.pointerType!=='mouse')touchMove(ev);
  // 마우스 pointerdown 에 preventDefault 하면 브라우저가 뒤따르는 mousedown 을 보내지 않는다(좌클릭 공격이 안 먹던 원인) → 마우스 포인터 사건은 막기만 한다.
