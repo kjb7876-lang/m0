@@ -221,12 +221,14 @@ function addImage(path,role=''){
    if(im.decode&&!decodeWastedR1710()){stage='decode';await im.decode();}stage='dimensions';if(!im.naturalWidth||!im.naturalHeight)throw Error('이미지 크기 0: '+path);
    // R1719: 싸우다 처음 부른 그림은 뒤에서 풀어 그래픽 카드에 올린 뒤에 쓰게 한다(많아야 0.6초). 바로 쓰면 다음 장면에 주 스레드가 푸느라 한 장에 최대 33ms 선다.
    try{await window.__STORYWORLD_DECODE_AHEAD_R1714__?.prepare?.(im,path);}catch(_){}
-   row.image=im;row.ready=true;assets.get(path).loaded=true;row.crop=imageCrop(im);return row;
+   row.image=im;row.ready=true;assets.get(path).loaded=true;if(document.readyState==='loading')cropLaterR3319(row,im);else row.crop=imageCrop(im);return row;
   }catch(e){last=e;const detail={path,source:safeImageURL153(source),page:safeImageURL153(location.href),baseURI:safeImageURL153(document.baseURI||location.href),protocol:location.protocol,stage,attempt:attempt+1,errorClass:e?.name||'Error',width:im?.naturalWidth||0,height:im?.naturalHeight||0,crossOrigin:im?.crossOrigin||null,cause:stage==='load'?'Image error event does not identify missing file, access policy or corrupt bytes':stage};row.attempts153.push(detail);if(e&&typeof e==='object')e.imageDiagnostic153=detail;if(attempt<2)await new Promise(r=>setTimeout(r,200));}
  }row.error=String(last);row.retryAtR2164=Date.now()+imageRetryGapR2164(row.triesR2164);assets.get(path).failed=true;throw last})();row.promise.catch(()=>{});return row;
 }
 // R2164: 못 받은 그림을 영영 '못 받음'으로 기억하지 않는다. 다시 부르면 4초, 8초, 16초… 최대 60초 간격으로 다시 받아 본다.
 function imageRetryGapR2164(tries){return Math.min(60000,4000*2**Math.max(0,tries-1))}
+// R3319: '쓸 때 재기'(R1533)는 스크립트를 다 읽은 뒤에야 걸려서, 그 전에 도착한 그림은 모두 바로 재느라 첫 화면이 약 2.8초 늦었다(클라우드 값). 그 사이의 그림도 처음 읽을 때 잰다.
+function cropLaterR3319(row,im){const fix=v=>Object.defineProperty(row,'crop',{value:v,writable:true,enumerable:true,configurable:true});Object.defineProperty(row,'crop',{enumerable:true,configurable:true,get(){const v=im.naturalWidth>0?imageCrop(im):null;fix(v);return v},set:fix})}
 function imageCrop(im){try{const limit=384,k=Math.min(1,limit/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.max(1,Math.ceil(im.naturalWidth*k));c.height=Math.max(1,Math.ceil(im.naturalHeight*k));const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0,c.width,c.height);const d=g.getImageData(0,0,c.width,c.height).data;let x0=c.width,y0=c.height,x1=-1,y1=-1;for(let y=0;y<c.height;y++)for(let x=0;x<c.width;x++)if(d[(y*c.width+x)*4+3]>18){x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}if(x1<x0)return null;return{x:Math.max(0,(x0-1)/k),y:Math.max(0,(y0-1)/k),w:Math.min(im.naturalWidth,(x1-x0+3)/k),h:Math.min(im.naturalHeight,(y1-y0+3)/k)}}catch(_){return null}}
 async function ensureImages(paths,progressFn){const list=[...new Set(paths.filter(Boolean).map(cleanPath))];let n=0;await pool(list,5,async path=>{await addImage(path).promise;n++;progressFn?.(n,list.length)});return list.length}
 async function pool(items,count,fn){let index=0;await Promise.all(Array.from({length:Math.min(count,items.length)},async()=>{while(index<items.length){const i=index++;await fn(items[i],i)}}))}
@@ -9960,7 +9962,7 @@ window.__STORYWORLD_STATUS_ATLAS_R58__=Object.freeze({"pxf-28":{"path":"assets/p
  const pathsFor=id=>{const l=layout(id),r=l?.scenery59;if(!r)return[];return [...new Set([l.surface.art.r59Backdrop.path,...r.props.map(p=>p.path),...r.style.props.map(api.sceneryPath59)])];};
  function assetFor(id,index=0){const l=layout(id),r=l?.scenery59;if(!r)return null;const n=r.style.props.length,i=((index%n)+n)%n;return api.sceneryPath59(r.style.props[i]);}
  for(const [path,hash]of Object.entries(window.__STORYWORLD_SCENERY_ASSETS_R59__||{})){imageInventory.add(path);register(path,'image','R59 generated narrative scenery');portable.runtimeAssetHashes[path]=hash;portable.assetExists[path]=true;if(!portable.assetMap.assets.some(a=>a.path===path))portable.assetMap.assets.push({path,sha256:hash,source:'R59 generated narrative scenery'});}
- function enrich(){for(const z of portable.assetMap?.zones||[]){if(z.id==='ep1a08'||!regionById[z.id])continue;for(const actor of z.actors||[]){
+ function enrich(only=null){for(const z of portable.assetMap?.zones||[]){if(only&&z.id!==only||z.id==='ep1a08'||!regionById[z.id])continue;for(const actor of z.actors||[]){
   if(!(actor.boss||actor.midboss)||changed.has(actor))continue;changed.add(actor);
   const i=[...actor.id].reduce((n,c)=>n+c.charCodeAt(0),0),path=assetFor(z.id,i);
   if(!path)continue;
@@ -9969,7 +9971,10 @@ window.__STORYWORLD_STATUS_ATLAS_R58__=Object.freeze({"pxf-28":{"path":"assets/p
    metrics.bossPatterns++;
   }
  }}}
- enrich();const compileBase=compileWorld;compileWorld=function(...args){const result=compileBase.apply(this,args);enrich();return result;};
+ /* R3318: 게임을 켤 때 모든 지역의 지도를 미리 만들어 여기서 물어보느라 첫 화면이 약 5.5초 늦었다(클라우드 값). 그 지역의 방을 만들 때 그 지역만 본다. 켤 때는 늘 혼자 하기였으니 함께 하기에서는 예전처럼 손대지 않는다. */
+ const enriched=new Set(),makeRoomR3318=makeRoom;
+ makeRoom=function(id,...args){if(!enriched.has(id)&&(window.__STORYWORLD_COOP_SIM_R62__?.mode?.()||'off')==='off'){enriched.add(id);enrich(id);}return makeRoomR3318.call(this,id,...args);};
+ const compileBase=compileWorld;compileWorld=function(...args){enriched.clear();return compileBase.apply(this,args);};
  function reservations(r=room){let m=borrowed.get(r);if(!m){m=new Map();borrowed.set(r,m);}return m;}
  function borrow(e,path,until){
   const rows=e&&room?.exploration?.scenery59?.props;if(!rows)return null;
