@@ -13,7 +13,7 @@
 // Canonical source; copied to runtime-text by scripts/sync-r99.py.
 (()=>{'use strict';
 if(typeof window==='undefined'||window.__STORYWORLD_STORY_HELL_R3400__)return;
-const REV='R3400-story-hell-1',NEED=90,POWER=3,HARM=12,CAP=.011,STEEP=20,BITE=12,RANK=Object.freeze(['easy','normal','hard','hell']);
+const REV='R3400-story-hell-1',NEED=90,POWER=3,HARM=12,CAP=.011,STEEP=35,BITE=12,RANK=Object.freeze(['easy','normal','hard','hell']);
 const LOST=new Set(['last301','hando01']);
 const G=(f,d)=>{try{const v=f();return v===undefined?d:v;}catch(_){return d;}};
 const stats={hits:0,capped:0,hurts:0,clears:0,lowered:0,errors:0};let lastError=null;const fail=e=>{stats.errors++;lastError=String(e?.stack||e).slice(0,300);};
