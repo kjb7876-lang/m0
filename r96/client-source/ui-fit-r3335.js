@@ -28,13 +28,14 @@ ${MO} #noticeShelfR63R2{bottom:var(--fitHint)!important;height:20px!important;pa
 ${MO} #noticeShelfR63R2 :is(#hint,#toast,#fatal,#phase1-status){padding:0 10px!important;font:700 12px/20px ${SER}!important;color:#f0e6cf!important;text-shadow:0 0 3px #000,0 1px 3px #000,0 0 9px #000!important}
 ${MO} #noticeShelfR63R2 #toast{color:#f3d6a3!important}
 ${MO} :is(#heroCard.mobile-hud-r63,#joystick,#touchUse){bottom:var(--fitLow)!important}
-${MO} #heroCard.mobile-hud-r63 #r2300Lv{left:-7px;right:auto;top:-9px;bottom:auto;width:28px;height:28px;font-size:13px}
+${MO} #heroCard.mobile-hud-r63 #r2300Lv{left:-4px;right:auto;top:-3px;bottom:auto;width:24px;height:24px;font-size:12px}
 ${MO} #r1141Narr{margin-left:calc(-1*${SR})}
 ${MO} #r1141Narr .n{font-size:11px;line-height:1.2}
 ${MO}.r600On #mobileMapR74{max-width:calc(50vw - 168px - ${SL})!important;min-width:0}
 ${MO} #r600Hud{z-index:21;min-width:0!important;pointer-events:none}
 ${MO} #r1124CommandBar{font-family:${SER}!important;color:#eadcbc!important;background:rgba(20,17,15,.8)!important;border:1px solid rgba(147,124,84,.42)!important;border-radius:1px!important;box-shadow:none!important}
 ${MO} #r1124CommandBar :is(b,strong,span,small,p,div,button){font-family:${SER}!important}
+${MO} #r1124CommandBar small{white-space:normal;word-break:keep-all;text-wrap:balance}
 ${MO} #r1124CommandBar button{min-height:44px;color:#eadcbc!important;background:#241d19!important;border:1px solid #937c546b!important;border-radius:1px!important}
 ${MO} #touchUse{color:#eadcbc!important;background:rgba(20,17,15,.84)!important;border:1px solid #c0924c!important;border-radius:1px!important;font:700 14px/1.2 ${SER}!important;box-shadow:none!important}
 ${MO} #r600Hud .s[data-fit]{font-size:0!important;white-space:nowrap}
@@ -52,8 +53,8 @@ ${MO} #r1124TouchHomeBtn{top:calc(${ST} + 8px)!important;bottom:auto!important;r
 ${MO} #r600Hud{top:calc(${ST} + 50px)!important}
 ${MO} #touchActionsR100{bottom:calc(var(--fitLow) + 72px)!important}
 ${MO} #r1141Narr .w{padding:3px 9px 3px}
-${MO} #r1124CommandBar{left:calc(${SL} + 8px)!important;top:calc(${ST} + 84px)!important;bottom:auto!important;width:212px!important;padding:6px 8px!important}
-${MO} #r1124CommandBar small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}${MO} #r1124CommandBar button{width:94px!important;min-width:0!important;margin:0!important;padding:4px!important;font-size:12.5px!important}
+${MO} #r1124CommandBar{left:calc(${SL} + 8px)!important;top:calc(${ST} + 84px)!important;bottom:auto!important;width:212px!important;padding:3px 8px!important}
+${MO} #r1124CommandBar small{display:block;line-height:1.25;margin-bottom:2px}${MO} #r1124CommandBar button{width:94px!important;min-width:0!important;margin:0!important;padding:4px!important;font-size:12.5px!important}
 }
 @media (pointer:coarse) and (orientation:landscape) and (max-height:480px){
 ${H} #panel.r2066T .hospitalStartButtons50{width:max-content!important;max-width:calc(100vw - 100px)!important}
@@ -75,6 +76,8 @@ ${P}.x-solo #r176Nav button[data-r176="back"]{width:44px!important;margin-left:-
 ${H} #panel #r1141NarrBtn{height:44px!important}
 ${H} #panel :is(#campaignNew54,#survivalStartR600,#cinemaStartR461,#campaignImport54,#campaignHelp54,#titleSettingsR84,#slotsOpenTitleR73,#x2066more){min-height:44px!important;min-width:44px!important}
 }
+/* 폭 760 이하 가로 휴대폰: 왼쪽 자리는 비워 두면서 그림·목록만 숨기던 것 → 다시 보인다 */
+@media (max-width:760px) and (max-height:520px){${P} :is(.r2293Art,.r2293Rail){display:block!important}}
 @media (max-width:760px){
 ${P} h2{padding-right:96px!important;font-size:28px!important;white-space:nowrap}
 ${P} h2.fitTight::after{content:none!important}
