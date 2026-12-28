@@ -2107,6 +2107,8 @@ jobs:
           node r96/qa/r980/r980-cpu-check.cjs
           node r96/qa/r3315/r3315-cpu-check.cjs
           node r96/qa/r3318/r3318-cpu-check.cjs
+          node r96/qa/r3318/r3320-boot-cpu-check.cjs
+          node r96/qa/r3318/r3321-late-art-cpu-check.cjs
       - name: R1006 survival samong chapters (16 samong stages after the 56 story regions, story-mode cue text, EP donors, M hands over to R1010) CPU check
         run: node r96/qa/r1006/r1006-cpu-check.cjs
       - name: R463 seven-sins boss art (one form per fight, one body height, no cut-out broom) CPU check
