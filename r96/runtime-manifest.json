@@ -101449,8 +101449,8 @@
     },
     {
       "path": "hero-fit-r1240.js",
-      "bytes": 9847,
-      "sha256": "060d6a101617390d1d02e334cd86ca7bf8cb504769e3d34dc93ca26c904b2ee5"
+      "bytes": 9955,
+      "sha256": "98c6477a5fffe687e0abae894a5e5cc337b74bac28b39f599daf90b0b7c93ead"
     },
     {
       "path": "hero-foot-r2581.js",
@@ -101884,8 +101884,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 6627628,
-      "sha256": "ae8de9f66f3f7038cac8289b42187f7ad2f9f8166f49e1d62a5426370fbd7e8a"
+      "bytes": 6627670,
+      "sha256": "e2160e3b087b23f1004e38cb0dafa39944b0e0a774f5ec5ee774d63ff39d8e12"
     },
     {
       "path": "ink-chars-r1090.js",
@@ -102079,8 +102079,8 @@
     },
     {
       "path": "memory-replay-r3355.js",
-      "bytes": 14654,
-      "sha256": "f0387f0e0a126b5ab5a2de90992e028b7ac21f1aad28e78dc09de78c20e57314"
+      "bytes": 14711,
+      "sha256": "a4a316c0b6eed7893b0badf91e4ff7378cb8391b0bedfdb74300c3299f4667d1"
     },
     {
       "path": "memory-voice-r1223.js",
@@ -102534,8 +102534,8 @@
     },
     {
       "path": "mobile-memory-r980.js",
-      "bytes": 29096,
-      "sha256": "f3f396e640a68e210e4dd147f1a2d6a8f45e89f54b36a24ed7e16319bbf58e29"
+      "bytes": 29541,
+      "sha256": "cb82deff6c0da2f61538eae76d38f1c9661872ad50a0ac9cdec48909271e36d2"
     },
     {
       "path": "mobile-perf-r298.js",
@@ -102674,8 +102674,8 @@
     },
     {
       "path": "narrative-corner-r1141.js",
-      "bytes": 14166,
-      "sha256": "89abd1bd945eed998723ca8ef8ad26b3fbc2993b797e448cd966025bbbefdd68"
+      "bytes": 14286,
+      "sha256": "a773eb2d1b3fe1c12b1683bc9efa74522a8a30b739f96aad33fcae373bd9fa3a"
     },
     {
       "path": "narrative-scroll-r1259.js",
@@ -104078,6 +104078,11 @@
       "sha256": "6df13f231a8510c72e0b94ed10ea08004dad9e3cbe5c9585ae61312b53f21d1f"
     },
     {
+      "path": "ui-fit-r3335.js",
+      "bytes": 16735,
+      "sha256": "5808ca5f1be4c80e88c045601a5f5aa94a5bd9e6c6964780b18ef7b2853cc8ca"
+    },
+    {
       "path": "ui-hanji-r1086.js",
       "bytes": 16883,
       "sha256": "25ee792067fc1400695e9b8a6502c25ef56c1014fa414d2aed42d2d269ff1f81"
@@ -104343,9 +104348,9 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 20868,
-  "totalBytes": 2960143190,
-  "webHTMLSha256": "ae8de9f66f3f7038cac8289b42187f7ad2f9f8166f49e1d62a5426370fbd7e8a",
+  "fileCount": 20869,
+  "totalBytes": 2960160697,
+  "webHTMLSha256": "e2160e3b087b23f1004e38cb0dafa39944b0e0a774f5ec5ee774d63ff39d8e12",
   "largest": [
     {
       "path": "index.html",

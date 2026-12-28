@@ -36,3 +36,18 @@ FAIL 멈춤 SyntaxError: "undefined" is not valid JSON
     at JSON.parse (<anonymous>)
     at /home/user/m0/r96/qa/r3315/r3315-cpu-check.cjs:44:50
     at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+
+# R3317 고치기 전
+FAIL 미리 풀기가 부르는 2D 시트는 그대로 {}
+FAIL 미리 풀기가 부르는 2D 시트는 그대로 {"imageOrientation":"flipY",…}
+FAIL 알림은 두 줄로 나뉜다
+R3315 FAIL 3/48
+
+# 알림 자리 옮기기 전(note-place.mjs, #1977 과 함께)
+FAIL 812x331 {"box":[463,275,800,327],"lines":2,"hit":[{"id":"x2066more","글자겹침":true}]}
+FAIL 800x360 {"box":[456,304,788,356],"lines":2,"hit":[{"id":"x2066more","글자겹침":true}]}
+FAIL 667x375 {"box":[380,300,655,371],"lines":3,"hit":[{"id":"slotsOpenTitleR73","글자겹침":true},{"id":"x2066more","글자겹침":true}]}
+PASS 375x629 {"box":[12,573,363,625],"lines":2,"hit":[]}
+PASS 375x553 {"box":[12,497,363,549],"lines":2,"hit":[]}
+PASS 360x640 {"box":[12,584,348,636],"lines":2,"hit":[]}
+꺼짐 알림 자리 FAIL 3/6
