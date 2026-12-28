@@ -114,6 +114,8 @@ function style(){let s=$('r3335Css');if(!on){s?.remove();D.documentElement.class
 
 // ── 렉: updateHUD 가 도는 동안의 글·감춤을 모아 마지막 것만 쓴다 ──
 const TEXT=['resText','questTitle','questText','hint','bossTitle','bossSpell','heroStats','questDestination','questUnlock','questInlineSummary','questToggle','egoCD','goldHudCast','touchUse'],real=Object.getOwnPropertyDescriptor(Node.prototype,'textContent');
+// 진짜 화면 요소일 때만 감싼다(화면 없이 돌리는 검사의 흉내 요소는 그대로 둔다)
+const dom=el=>!!real&&typeof Element==='function'&&el instanceof Element&&typeof el.hasAttribute==='function'?el:null;
 let depth=0;const held=new Map();
 function write(el){if(!held.has(el))return;const v=held.get(el);held.delete(el);if(real.get.call(el)===v&&!el.firstElementChild){stats.same++;return;}stats.writes++;real.set.call(el,v);}
 function holdText(el){if(!el||Object.prototype.hasOwnProperty.call(el,'textContent'))return;
@@ -133,7 +135,7 @@ function flush(root){const w=$('bossbar');if(w&&flags.size)for(const [c,v] of fl
 function holdLabel(el){if(!el||el.__r3335)return;el.__r3335=true;el.setAttribute=function(k,v){if(this.getAttribute(k)!==String(v))Element.prototype.setAttribute.call(this,k,v);};
  Object.defineProperty(el,'title',{configurable:true,enumerable:true,get(){return el.getAttribute('title')||'';},set(v){el.setAttribute('title',v);}});}
 function holdHidden(el){if(el)Object.defineProperty(el,'hidden',{configurable:true,enumerable:true,get(){return el.hasAttribute('hidden');},set(v){if(el.hasAttribute('hidden')!==!!v)el.toggleAttribute('hidden',!!v);}});}
-function hold(){holdHidden($('mobileAilmentR63'));for(const id of TEXT)holdText($(id));for(const id of ['story-wer-w','story-wer-e','story-wer-r']){holdLabel($(id));holdText($(id)?.querySelector('.cd'));}holdLabel($('questToggle'));holdClass($('bossbar'));
+function hold(){const el=id=>dom($(id));holdHidden(el('mobileAilmentR63'));for(const id of TEXT)holdText(el(id));for(const id of ['story-wer-w','story-wer-e','story-wer-r']){holdLabel(el(id));holdText(dom(el(id)?.querySelector('.cd')));}holdLabel(el('questToggle'));holdClass(el('bossbar'));
  const base=updateHUD;updateHUD=function(...a){depth++;try{return base.apply(this,a);}finally{if(--depth===0)try{flush();}catch(e){fail(e);}}};}
 
 // ── 생존 윗줄 줄이기 ──
