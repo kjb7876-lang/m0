@@ -28,3 +28,11 @@ TypeError: Cannot read properties of undefined (reading 'register')
     at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
 FAIL 60장면 동안 바꿔 끼우기는 한 번뿐 120
 R3315 FAIL 1/29
+
+# R3316 꺼짐 기록을 넣기 전
+FAIL 들어가는 중을 남긴다 {}
+FAIL 꺼진 뒤 다시 열면 어디서 꺼졌는지 한 줄로 알린다 
+FAIL 멈춤 SyntaxError: "undefined" is not valid JSON
+    at JSON.parse (<anonymous>)
+    at /home/user/m0/r96/qa/r3315/r3315-cpu-check.cjs:44:50
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)

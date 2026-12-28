@@ -31,6 +31,23 @@ function boot(mobile){let now=0,fetched=0;const cache=new Map(),tm=[];
  const e=await W(file(2047,2047),o);ok('경계: 2047 은 그대로',e.width===2047);
  g.failResize=true;const q=await W(file(2048,2048),o);ok('줄이기를 못 하면 원래 그림',q.width===2048&&!q.closed);}
 {const {g,made,file}=boot(false);const x=await g.window.createImageBitmap(file(2048,2048),{});ok('PC 는 2048 그대로',x.width===2048&&made.length===1);}
+// ④ 꺼짐 기록(R3316): 휴대폰에서 어디까지 가다 꺼졌는지 남기고, 다음에 열 때 한 줄로 알린다
+{const run=(store,mobile=true)=>{const tm=[],L={},made=[],g={Math,Number,JSON,Object,Set,Map,WeakMap,WeakSet,String,Array,Promise,Date:{now:()=>g.T},T:1e6,window:{addEventListener:(k,f)=>L[k]=f},performance:{now:()=>g.T},matchMedia:()=>({matches:false}),
+  localStorage:{getItem:k=>k in store?store[k]:null,setItem(k,v){if(store.full)throw Error('가득');store[k]=String(v);},removeItem(k){delete store[k];}},setInterval:(f,ms)=>(tm.push(f),1),setTimeout(){},clearTimeout(){},
+  document:{readyState:'complete',visibilityState:'visible',addEventListener:(k,f)=>L[k]=f,body:{appendChild:x=>made.push(x)},createElement:()=>({style:{},setAttribute(){},remove(){this.gone=true;}})},
+  imageCache:new Map([['a',{}]]),started:false,loading:false,zone:'dist00',HEROES:{hwando:{name:'환도'}},player:{hero:'lauren',personaHeroR1113:true},displayRegion:()=>'악마화 나무의 정원'};
+  g.window.__STORYWORLD_MOBILE_R63__={isMobile:()=>mobile};vm.createContext(g);vm.runInContext(SRC('mobile-memory-r980.js'),g);return {g,store,L,made,tick:(ms=1000)=>{g.T+=ms;tm.forEach(f=>f());},M:g.window.__STORYWORLD_MOBILE_MEMORY_R980__};};
+ const K='storyworld.r3316.trail',a=run({});a.tick();ok('제목 화면만 있을 때는 남기지 않는다',!(K in a.store));
+ a.g.started=true;a.g.loading=true;a.tick();const t=JSON.parse(a.store[K]||'{}');ok('들어가는 중을 남긴다',t.step==='enter'&&t.where==='악마화 나무의 정원'&&t.hero==='페르소나',t);
+ const b=run({...a.store});ok('꺼진 뒤 다시 열면 어디서 꺼졌는지 한 줄로 알린다',b.made.length===1&&/악마화 나무의 정원/.test(b.made[0].textContent)&&/들어가/.test(b.made[0].textContent)&&/페르소나/.test(b.made[0].textContent),b.made[0]?.textContent);
+ ok('한 번 알리면 다음에는 다시 알리지 않는다',!(K in b.store)&&run({...b.store}).made.length===0);
+ a.g.loading=false;a.tick();ok('놀이 중으로 바뀐다',JSON.parse(a.store[K]).step==='play');
+ a.g.player={hero:'hwando'};a.tick();ok('다른 영웅은 그 이름으로',JSON.parse(a.store[K]).hero==='환도');
+ a.L.pagehide();ok('제대로 닫으면 지운다',!(K in a.store));a.tick();ok('닫히는 중에는 다시 적지 않는다',!(K in a.store));a.L.pageshow?.();a.tick();ok('돌아오면 다시 적는다',K in a.store);
+ a.g.document.visibilityState='hidden';a.L.visibilitychange();a.tick();ok('다른 앱으로 가 있으면 지운다(뒤에서 꺼진 것은 튕김이 아니다)',!(K in a.store));
+ const c=run({[K]:'{깨짐'});ok('기록이 깨져 있어도 조용히 지나간다',c.made.length===0&&c.M.inspect().stats.errors===0);
+ const d=run({full:true});d.g.started=true;d.tick();ok('저장 공간이 없어도 게임은 그대로',d.M.inspect().stats.errors===0);
+ const e=run({[K]:JSON.stringify(t)},false);e.g.started=true;e.tick();ok('PC 는 알리지도 적지도 않는다',e.made.length===0&&e.store[K]===JSON.stringify(t));}
 // ③ 페르소나 칸
 for(const mobile of[true,false]){let live=0,cvs=0;const imgs=[];const g={console,Math,Number,JSON,Object,Set,Map,WeakMap,WeakSet,String,Array,Promise,URL,localStorage:{getItem:()=>null,setItem(){}},setInterval(){},performance:{now:()=>0}};g.window=g;
  g.addEventListener=()=>{};g.Image=class{set src(v){this._s=v;imgs.push(this);}get src(){return this._s;}};

@@ -242,13 +242,29 @@ wrapHalf();
 let lastStage=null;
 function trimRooms(){try{const H=window.__STORYWORLD_R61_OTHER_ROOMS__;if(!H||typeof room==='undefined'||!room?.survivalR600)return;if(room.id===lastStage)return;lastStage=room.id;const n=H.clear();if(n)stats.roomsCleared+=n;trimGround();}catch(e){fail(e);}}
 function check(){stats.checks++;try{wrapHalf();sweepHalves(true);if(!active())return;wrap();wrapAdd();wrapRelease();trimSpare();trimAudio();trimRooms();}catch(e){fail(e);}}
+// ⑫ R3316 꺼짐 기록: 휴대폰은 꺼지기 직전 아무 신호도 주지 않으므로, 하는 일을 1초마다 적어 두고 제대로 닫히면 지운다.
+//   남아 있으면 지난번에 꺼진 것이다. 다음에 열 때 어디서 꺼졌는지 한 줄로 알려 원인을 좁힌다(이 기기 안에만 적는다)
+const TRAIL='storyworld.r3316.trail';let away=false,trailWas='';
+const gone=()=>{try{trailWas='';localStorage.removeItem(TRAIL);}catch(_){}};
+function trail(){if(!active()||away)return;try{if(typeof started==='undefined'||!started&&!entering())return;
+ const p=typeof player!=='undefined'?player:null,step=entering()?'enter':'play',where=typeof displayRegion==='function'?String(displayRegion()):'',hero=p?.personaHeroR1113?'페르소나':(typeof HEROES!=='undefined'&&HEROES?.[p?.hero]?.name)||'';
+ const key=step+where+hero;if(key===trailWas)return;localStorage.setItem(TRAIL,JSON.stringify({step,where,hero,images:rows()?.size||0,at:Date.now()}));trailWas=key;}catch(_){/* 저장 공간이 없으면 적지 않는다 */}}
+function tellCrash(){let t=null;try{t=active()&&JSON.parse(localStorage.getItem(TRAIL)||'null');if(active())gone();}catch(_){gone();}if(!t?.step)return;lastCrash=t;
+ try{const n=document.createElement('div');n.id='crashNoteR3316';n.setAttribute('role','status');
+  n.textContent='지난번에 게임이 갑자기 꺼졌어요. 꺼진 때: '+(t.where?t.where+(t.step==='enter'?'에 들어가는 중':'에서 놀던 중'):(t.step==='enter'?'들어가는 중':'놀던 중'))+(t.hero?' · '+t.hero:'');
+  n.style.cssText='position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 4px);z-index:2147483000;padding:6px 12px;background:rgba(12,10,14,.92);border:1px solid #6b5636;color:#e9dcc0;font:13px/1.45 "Nanum Myeongjo",AppleMyungjo,"Noto Serif KR",serif;text-align:center;word-break:keep-all';
+  if(window.innerWidth>window.innerHeight)n.style.left='62%';/* 가로에서는 비어 있는 오른쪽에 */
+  n.onclick=()=>n.remove();document.body.appendChild(n);setTimeout(()=>n.remove(),15000);}catch(e){fail(e);}}
+let lastCrash=null;
+function startTrail(){tellCrash();setInterval(trail,1000);const leave=()=>{away=true;if(active())gone();},back=()=>{away=false;};
+ window.addEventListener('pagehide',leave);window.addEventListener('pageshow',back);document.addEventListener?.('visibilitychange',()=>document.visibilityState==='hidden'?leave():back());}
 let timer=null;
-function start(){wrapDecode();wrapHalf();wrapBitmap();wrap();wrapAdd();wrapRelease();if(!timer)timer=setInterval(check,EVERY_MS);}
+function start(){wrapDecode();wrapHalf();wrapBitmap();wrap();wrapAdd();wrapRelease();if(!timer){timer=setInterval(check,EVERY_MS);startTrail();}}
 if(document.readyState==='complete')start();else window.addEventListener('load',start,{once:true});
 window.__STORYWORLD_MOBILE_MEMORY_R980__=Object.freeze({revision:REV,mobile,active,px,audioBudgetMB,usesHalfSource,check,roomsCleared:()=>stats.roomsCleared,
  set:v=>{on=v!==false;try{localStorage.setItem(KEY,JSON.stringify({on,half:halfOn}));}catch(_){}refreshLive();return on;},
  setHalf:v=>{halfOn=v!==false;try{localStorage.setItem(KEY,JSON.stringify({on,half:halfOn}));}catch(_){}wrapHalf();refreshLive();return halfOn;},
  setHalfMin:v=>{const n=Number(v);if(Number.isFinite(n)&&n>=1e4&&n<=1e9)halfMin=n;return halfMin;},
  setTierHalf:(v,force)=>{tierHalf=v!==false;forceHalf=!!force;/* force: PC 에서 사람이 낮은 그래픽 단계를 골랐을 때 */if(tierHalf)wrapHalf();refreshLive();return tierHalf;},
- inspect:()=>({revision:REV,on,half:halfOn,tierHalf,forceHalf,halfMinPx:halfMin,live,mobile:mobile(),wrapped,relWrapped,decWrapped,sceneWrapped,halfMB:Math.round(stats.halfPx*4/1e5)/10,halfPeakMB:Math.round(stats.halfPeakPx*4/1e5)/10,halfBudgetMB:HALF_BUDGET_PX*4/1e6,priority:{eligible,maxAxis,rolePx:ROLE_PX,pixels:fullPixels,used:{...used}},budgets:{...MOBILE_PX,audioMB:AUDIO_MB},stats:{...stats},lastError,presentationOnly:true,gameplayChanged:false,savesTouched:false})});
+ inspect:()=>({revision:REV,on,lastCrash,half:halfOn,tierHalf,forceHalf,halfMinPx:halfMin,live,mobile:mobile(),wrapped,relWrapped,decWrapped,sceneWrapped,halfMB:Math.round(stats.halfPx*4/1e5)/10,halfPeakMB:Math.round(stats.halfPeakPx*4/1e5)/10,halfBudgetMB:HALF_BUDGET_PX*4/1e6,priority:{eligible,maxAxis,rolePx:ROLE_PX,pixels:fullPixels,used:{...used}},budgets:{...MOBILE_PX,audioMB:AUDIO_MB},stats:{...stats},lastError,presentationOnly:true,gameplayChanged:false,savesTouched:false})});
 })();

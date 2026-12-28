@@ -102529,8 +102529,8 @@
     },
     {
       "path": "mobile-memory-r980.js",
-      "bytes": 26640,
-      "sha256": "6fa9565d94b5dfc7130698586870013297a5b4bbd40fc7c932da114f7502ff1c"
+      "bytes": 29096,
+      "sha256": "f3f396e640a68e210e4dd147f1a2d6a8f45e89f54b36a24ed7e16319bbf58e29"
     },
     {
       "path": "mobile-perf-r298.js",
@@ -104334,7 +104334,7 @@
     }
   ],
   "fileCount": 20866,
-  "totalBytes": 2960094548,
+  "totalBytes": 2960097004,
   "webHTMLSha256": "df49c4d261e28909f9e1ce431d04f7a0cbba0a7d768004c7e45763506f2449c7",
   "largest": [
     {
