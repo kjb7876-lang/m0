@@ -16,7 +16,8 @@ const RULES=fz({
  easy:fz({take:.85,every:12,max:1,stay:false,ward:.8,floor:.6,mend:.03,rage:.1,rageMax:.1,soft:8,mul:1.5}),
  normal:fz({take:.7,every:12,max:3,stay:true,ward:.9,floor:.5,mend:.04,rage:.15,rageMax:.45,soft:0,mul:1.5}),
  hard:fz({take:.3,every:12,max:Infinity,stay:true,ward:.75,floor:.1,mend:.08,rage:.25,rageMax:1,soft:0,mul:1.5}),
- nightmare:fz({take:.15,every:10,max:Infinity,stay:true,ward:.65,floor:.05,mend:.12,rage:.4,rageMax:1.6,soft:0,mul:1.5})});
+ nightmare:fz({take:.15,every:10,max:Infinity,stay:true,ward:.65,floor:.05,mend:.12,rage:.4,rageMax:1.6,soft:0,mul:1.5}),
+ hell:fz({take:.15,every:10,max:Infinity,stay:true,ward:.65,floor:.05,mend:.12,rage:.4,rageMax:1.6,soft:0,mul:1.5})/* R3400 이야기 헬 = 악몽 규칙 */});
 const CAP=.8;/* 아물어도 최대 체력의 80% 까지. 가득 차면 싸움이 처음으로 돌아간 것으로 읽힌다(R1640 isFresh) */
 // 벌 고르기: 되살아나고 되감기고 약·먹이로 버티는 보스는 아물고(mend), 문·갑옷·규칙·기계로 막는 보스는 단단해지고(ward), 쫓고 불태우고 몰아치는 보스는 거세진다(rage).
 const Z=s=>s.split(' '),KIND={};

@@ -3,6 +3,7 @@
 //  ① 열 영웅 모두 R 에서만 한 번 뜬다(기본 공격·Q·W·E·점멸·막기에서는 안 뜬다) ② 바닥 그림자 다음, 영웅·몹 앞에 그려 아무것도 가리지 않는다
 //  ③ 불투명도는 사용자가 정한 이펙트 값(R1475)을 넘지 않는다 ④ 끝나면·죽으면·방이 바뀌면·끄면 사라진다 ⑤ 그림판을 쓴 뒤 렌더러를 되돌리고, 오류가 나도 게임은 그대로 간다
 //  ⑥ 영웅 뼈와 게임 값은 읽기만 한다 ⑦ 24·60·144장면에서 같은 자세를 같은 시간만큼 늦게 따라 한다 ⑧ 약한 기기에서는 가볍게 ⑨ 첫 R 때 멈칫하지 않게 미리 준비하고, 여러 번 써도 자원이 늘지 않는다
+//  R3103(사용자 2026-12-28 "일단은 뺴줘봐"): 거인은 이제 기본으로 꺼져 있다 → 이 검사는 켰을 때의 모습을 잰다(켜 둔 설정으로 시작). 기본으로 안 서는 것은 qa/r3103 이 잰다. 한도는 바꾸지 않았다.
 //  화면은 그리지 않는다(렌더러는 흉내). 실제 그림은 qa/r1617 촬영으로 본다. R1617_SRC=폴더 로 다른 파일을 넣어 견줄 수 있다. three 는 빌드된 site 것을 쓴다.
 const fs=require('fs'),path=require('path'),vm=require('vm'),{pathToFileURL}=require('url');
 const R=path.resolve(__dirname,'../..'),ROOT=path.resolve(R,'..'),{abs,max,min}=Math,FILE='hero-shade-r1617.js',HEROES=['slayer','hwando','ego','lauren','neon','persona','seoha','michaela','hunter','gunner'];
@@ -12,7 +13,7 @@ const rd=f=>{try{return fs.readFileSync(path.join(R,f));}catch(_){return null;}}
 const T=await import(pathToFileURL(path.join(R,'hospital-three-pc/site/vendor/three/build/three.module.js')).href);
 const near=(a,b,e=1e-4)=>abs(a-b)<=e;
 // 흉내 낸 게임: 뼈 넷(머리 포함)짜리 몸 하나와 무기 하나, 부르면 적어 두는 렌더러
-function world({id='slayer',tier=null,lowFx=false,level=.666,store={},throws=false,parts=true}={}){
+function world({id='slayer',tier=null,lowFx=false,level=.666,store={'storyworld.r1617.shade':'on'},throws=false,parts=true}={}){
  const log=[],made={rt:0,mat:0},scene=new T.Scene(),calls={game:0,compile:[],render:[]};scene.onBeforeRender=()=>{calls.game++;};
  class RT extends T.WebGLRenderTarget{constructor(...a){super(...a);made.rt++;this.addEventListener('dispose',()=>made.rt--);}}class SM extends T.ShaderMaterial{constructor(...a){super(...a);made.mat++;this.addEventListener('dispose',()=>made.mat--);}}
  const T2={...T,WebGLRenderTarget:RT,ShaderMaterial:SM};

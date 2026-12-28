@@ -1,0 +1,58 @@
+FAIL index.html: 스위치가 모든 영상 모듈보다 먼저 
+FAIL 배포 목록·사본 일치 video-switch-r3400.js 
+ok   배포 목록·사본 일치 intro-video-r309.js 
+ok   배포 목록·사본 일치 root-gate-video-r372.js 
+ok   배포 목록·사본 일치 poison-city-video-r369.js 
+ok   배포 목록·사본 일치 hwando-fall-video-r617.js 
+ok   배포 목록·사본 일치 title-bg-video-r667.js 
+ok   배포 목록·사본 일치 betrayal-video-r368.js 
+ok   배포 목록·사본 일치 first-tale-r2067.js 
+FAIL 공개판 확인 목록 
+FAIL pages.yml 검사 줄 
+ok   원본 영상 보존 r372/opening-book.mp4 
+ok   원본 영상 보존 r372/root-gate.mp4 
+ok   원본 영상 보존 r369/poison-city.mp4 
+ok   원본 영상 보존 r617/knight.mp4 
+ok   원본 영상 보존 r617/fall.mp4 
+ok   원본 영상 보존 r617/beach.mp4 
+ok   원본 영상 보존 r667/title-video/loop.mp4 
+ok   원본 영상 보존 r2066/title-loop.mp4 
+ok   원본 영상 보존 r368/betrayal.mp4 
+FAIL 기본: 배신 장면만 켜짐 null
+FAIL 깨진 설정이면 기본값 {깨진 
+FAIL 깨진 설정이면 기본값 null 
+FAIL 깨진 설정이면 기본값 [] 
+FAIL 깨진 설정이면 기본값 3 
+FAIL 깨진 설정이면 기본값 {"opening":"yes"} 
+FAIL 한 편만 다시 켤 수 있음 
+FAIL 배신 장면도 따로 끌 수 있음 
+FAIL 모르는 이름은 막지 않음 
+FAIL 켠 값이 저장되고 다른 영상은 그대로 
+FAIL 주소 표시 ?videos3400=1 이면 모두 켬(점검용) 
+FAIL 첫 화면: 영상 없이 정지 그림 · 처음 하는 사람 {"revision":"R667-title-bg-video-2","prefs":{"on":true},"mode":"loading","title":true,"shown":true,"video":null,"errors":0,"stats":{"shown":1,"hidden":0,"plays":0,"errors":0,"rejects":0},"lastError":null}
+FAIL 오프닝: 영상 없이 프롤로그 글이 첫 전투 전에 뜸 · 처음 하는 사람 [1,[]]
+ok   오프닝: 다시 들어가면 되풀이하지 않음 · 처음 하는 사람 
+FAIL 중독의 도시: 안 뜨고 게임이 멈추지 않음 · 처음 하는 사람 {"revision":"R369-poison-city-video-1","prefs":{"on":true,"seen":false},"open":false,"pending":true,"caption":"","time":null,"preloaded":{"error":false},"stats":{"plays":0,"skips":0,"ended":0,"errors":0,"muted":0,"stalled":0,"waitedStory":0,"preloads":1},"lastError":null}
+FAIL 환도의 기억 last301: 안 뜨고 게임이 멈추지 않음 · 처음 하는 사람 {"revision":"R617-hwando-fall-video-3","prefs":{"on":true,"seen":[]},"open":null,"pending":null,"caption":"","name":"","time":null,"preloaded":["knight","fall"],"stats":{"plays":0,"skips":0,"ended":0,"errors":0,"muted":0,"stalled":0,"room":0,"preloads":2,"waited":0},"lastError":null}
+FAIL 환도의 기억 last302: 안 뜨고 게임이 멈추지 않음 · 처음 하는 사람 {"revision":"R617-hwando-fall-video-3","prefs":{"on":true,"seen":[]},"open":null,"pending":"beach","caption":"","name":"","time":null,"preloaded":["beach"],"stats":{"plays":0,"skips":0,"ended":0,"errors":0,"muted":0,"stalled":0,"room":0,"preloads":1,"waited":0},"lastError":null}
+FAIL 뿌리의 문지기 문: 바로 원래 문 처리 · 처음 하는 사람 
+ok   배신 장면: 지금처럼 나옴 · 처음 하는 사람 
+FAIL 첫 화면: 영상 없이 정지 그림 · 켜 둔 설정이 저장된 사람 {"revision":"R667-title-bg-video-2","prefs":{"on":true},"mode":"loading","title":true,"shown":true,"video":null,"errors":0,"stats":{"shown":1,"hidden":0,"plays":0,"errors":0,"rejects":0},"lastError":null}
+FAIL 오프닝: 영상 없이 프롤로그 글이 첫 전투 전에 뜸 · 켜 둔 설정이 저장된 사람 [1,[]]
+ok   오프닝: 다시 들어가면 되풀이하지 않음 · 켜 둔 설정이 저장된 사람 
+FAIL 중독의 도시: 안 뜨고 게임이 멈추지 않음 · 켜 둔 설정이 저장된 사람 {"revision":"R369-poison-city-video-1","prefs":{"on":true,"seen":false},"open":false,"pending":true,"caption":"","time":null,"preloaded":{"error":false},"stats":{"plays":0,"skips":0,"ended":0,"errors":0,"muted":0,"stalled":0,"waitedStory":0,"preloads":1},"lastError":null}
+FAIL 환도의 기억 last301: 안 뜨고 게임이 멈추지 않음 · 켜 둔 설정이 저장된 사람 {"revision":"R617-hwando-fall-video-3","prefs":{"on":true,"seen":[]},"open":null,"pending":null,"caption":"","name":"","time":null,"preloaded":["knight","fall"],"stats":{"plays":0,"skips":0,"ended":0,"errors":0,"muted":0,"stalled":0,"room":0,"preloads":2,"waited":0},"lastError":null}
+FAIL 환도의 기억 last302: 안 뜨고 게임이 멈추지 않음 · 켜 둔 설정이 저장된 사람 {"revision":"R617-hwando-fall-video-3","prefs":{"on":true,"seen":[]},"open":null,"pending":"beach","caption":"","name":"","time":null,"preloaded":["beach"],"stats":{"plays":0,"skips":0,"ended":0,"errors":0,"muted":0,"stalled":0,"room":0,"preloads":1,"waited":0},"lastError":null}
+FAIL 뿌리의 문지기 문: 바로 원래 문 처리 · 켜 둔 설정이 저장된 사람 
+ok   배신 장면: 지금처럼 나옴 · 켜 둔 설정이 저장된 사람 
+FAIL 영화 모드: 프롤로그 창 없이 원래 입장 서사 []
+FAIL 협동: 프롤로그 창 없이 원래 입장 서사 []
+FAIL 이미 읽음: 프롤로그 창 없이 원래 입장 서사 []
+ok   자동 검사: 프롤로그 창 없이 원래 입장 서사 
+FAIL 프롤로그 끔: 프롤로그 창 없이 원래 입장 서사 []
+ok   서사 없이 들어가라는 입장에는 글을 열지 않음 
+ok   오프닝을 다시 켜면 영상이 나옴 
+ok   중독의 도시를 다시 켜면 영상을 받음 
+FAIL 끈 동안 저장된 원래 값(켜짐)을 덮지 않음 rootgate "{\"on\":true,\"seen\":false}"
+FAIL 끈 동안 저장된 원래 값(켜짐)을 덮지 않음 poison "{\"on\":true,\"seen\":false}"
+{"checks":57,"failed":33}
