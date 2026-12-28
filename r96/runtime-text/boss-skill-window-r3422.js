@@ -77,7 +77,7 @@ function css(){if($('r3422Css'))return;const r=[],imp=d=>d.split(';').filter(Boo
  // 여는 단추(메뉴)
  const M='#panel'+NN+' #r3422Open';raw(M+'{'+imp('position:absolute;left:72px;bottom:72px;z-index:6;pointer-events:auto;display:flex;align-items:center;gap:10px;width:268px;min-height:50px;height:auto;margin:0;padding:4px 50px 6px 16px;font:400 22px/1.1 '+BR+';text-align:left;color:#f1e8d3;background:'+STROKE+';border:0;border-radius:0;box-shadow:none;cursor:pointer;white-space:nowrap;filter:none')+'}'+M+' *{'+imp('-webkit-text-fill-color:currentColor;pointer-events:none')+'}'+M+' b{'+imp('margin-left:auto;font:400 22px/1 '+BR+';color:#ffd98c')+'}'+M+':is(:hover,:focus-visible){'+imp('color:#fff7e4;filter:brightness(1.35)')+'}');
  raw('@media (max-height:520px){'+M+'{'+imp('left:44px;bottom:52px;width:198px;min-height:44px;padding:2px 30px 4px 12px;font-size:18px;gap:6px')+'}'+M+' b{'+imp('font-size:17px')+'}}'+M+'.flat{'+imp('position:static;width:100%;grid-column:1/-1;margin:4px 0')+'}');
- raw('#panel.r2530'+NN+' .r3422Go{'+imp('margin-left:14px;min-height:42px;padding:2px 14px 4px;font:400 20px/1.2 '+BR+';color:#ffe3a6;background:none;border:0;border-bottom:2px solid #a83224;border-radius:0;box-shadow:none;cursor:pointer;white-space:nowrap')+'}');
+ raw('#panel.r2530'+NN+' .r3422Go{'+imp('margin-left:14px;min-height:44px;padding:2px 14px 4px;font:400 20px/1.2 '+BR+';color:#ffe3a6;background:none;border:0;border-bottom:2px solid #a83224;border-radius:0;box-shadow:none;cursor:pointer;white-space:nowrap')+'}');
  // 단추가 둘이 되면 초상의 이름과 레벨을 그만큼 올린다(R3440)
  raw('#panel'+NN+' .r2293Art.r3422Two .t{'+imp('padding-bottom:142px')+'}@media (max-height:520px){#panel'+NN+' .r2293Art.r3422Two .t{'+imp('padding-bottom:104px')+'}}');
  // 이름 위 칭호, 머리 위 이름표, 얻은 순간의 쪽지
