@@ -1,5 +1,5 @@
 // R3440 보스 스킬 화면에서 겹치고 잘리던 글의 완료 조건(헤드리스 크로미움·소프트웨어 렌더링. 실제 휴대폰·GPU·자연 플레이 아님).
-//  SW_URL=<주소> PHASE=mp|ml|ph|se|p12|p19 [ONLY=menu,book,card,hud,name,cast,hell] [OUT=그림 폴더] node r96/qa/r3440/r3440-browser.mjs
+//  SW_URL=<주소> PHASE=mp|ml|ph|se|p12|p19 [ONLY=menu,book,roll,card,hud,name,cast,hell] [OUT=그림 폴더] node r96/qa/r3440/r3440-browser.mjs
 //  mp 아이폰 13 미니 세로 · ml 같은 기기 가로 · ph 844×390 · se 667×375 · p12 1280×720 · p19 1920×1080
 import {createRequire} from 'node:module';import fs from 'node:fs';
 const {chromium}=createRequire(import.meta.url)('playwright');
@@ -61,6 +61,14 @@ if(want('book')){ // 2) 칭호 책과 창의 윗줄 단추
  await p.evaluate(()=>document.querySelector('#panel [data-do=mark]').click());await wait(200);await p.evaluate(()=>document.querySelector('#panel [data-do=dup]').click());await wait(300);const k4=await cut();await shot('bag-mark');ok('여럿 지우기: 윗줄 단추가 잘리지 않는다',!k4.bar.length,k4.bar);
  const g=await p.evaluate(()=>{const g=document.querySelector('#panel .grid').getBoundingClientRect(),c=document.querySelector('#panel .cell').getBoundingClientRect();return {rows:g.height/(c.height+6),bottom:g.bottom};});ok('여럿 지우기: 칸이 두 줄 이상 보인다',g.rows>=1.9&&g.bottom<=H,g);
  await clear();await wait(1500);await p.evaluate(()=>document.getElementById('r3422Card')?.remove());}
+if(want('roll')){ // R3442 보관함 굴리기: 줄을 새로 만들지 않고 돌려 쓴다. 기계 빠르기에 흔들리지 않게 '모두 다시 만들 때'와의 비로 잰다
+ await clear();await put(777);await p.evaluate(()=>__STORYWORLD_BOSS_SKILL_WINDOW_R3422__.open());await wait(900);
+ const same=()=>p.evaluate(()=>{const g=document.querySelector('#panel .grid'),W=__STORYWORLD_BOSS_SKILL_WINDOW_R3422__,m=g.scrollHeight-g.clientHeight,bad=[],snap=()=>[...g.querySelectorAll('.cell')].map(e=>{const q=e.getBoundingClientRect(),n=e.cloneNode(true),st=e.style;n.removeAttribute('style');return [Math.round(q.top),Math.round(q.left),Math.round(q.width),st.getPropertyValue('--c'),e.firstElementChild.style.backgroundPosition,n.className.trim(),n.dataset.u,n.getAttribute('aria-label'),n.textContent].join('|');}).sort();
+  for(const k of [0,.02,.3,.31,.33,.9,1,.98,.5,.52,.48,.45,0,.01,.03,1,.99,.97]){W.page(m*k);const a=snap();W.page(m*k,true);const b=snap();if(!a.length||a.join()!==b.join())bad.push([k,a.length,b.length,a.find((x,i)=>x!==b[i])]);/* 다음 걸음이 돌려 쓰기를 하도록 조금씩 간다 */W.page(m*k+90);W.page(m*k+180);const c=snap();W.page(m*k+180,true);const d=snap();if(c.join()!==d.join())bad.push([k,'걸음',c.length,d.length,c.find((x,i)=>x!==d[i])]);}return bad;});
+ const r1=await same();ok('보관함: 굴려서 본 칸이 새로 만든 칸과 그림·등급·이름·자리까지 같다',!r1.length,r1);
+ await p.evaluate(()=>document.querySelector('#panel [data-do=mark]').click());await wait(200);await p.evaluate(()=>document.querySelector('#panel [data-do=dup]').click());await wait(300);const r2=await same();ok('보관함(여럿 지우기): 지울 표시도 굴려서 본 칸과 새로 만든 칸이 같다',!r2.length,r2);
+ const hit=await p.evaluate(()=>{const g=document.querySelector('#panel .grid'),W=__STORYWORLD_BOSS_SKILL_WINDOW_R3422__;W.page(0);W.page(170);W.page(340);const q=g.getBoundingClientRect(),e=[.5,.4,.6,.3,.7].map(k=>document.elementFromPoint(q.left+q.width*.3,q.top+q.height*k)?.closest('.cell')).find(Boolean),u=e?.dataset.u,was=e?.classList.contains('mark');e?.click();const n=g.querySelector('.cell[data-u="'+u+'"]');return {u,was,now:n?.classList.contains('mark')};});ok('보관함: 굴린 뒤 누른 칸이 바로 그 스킬이다',!!hit.u&&hit.was!==hit.now,hit);
+ const sp=await p.evaluate(()=>{const g=document.querySelector('#panel .grid'),W=__STORYWORLD_BOSS_SKILL_WINDOW_R3422__,m=g.scrollHeight-g.clientHeight,L=[],A=[],step=Math.min(160,m/41),mid=a=>a.sort((x,y)=>x-y)[a.length>>1];for(let r=0;r<3;r++){W.page(0,true);for(let i=1;i<=40;i++)L.push(W.page(step*i));for(let i=0;i<14;i++)A.push(W.page(m*((i*7)%20)/20,true));}const a=mid(L),b=mid(A);return {step:+a.toFixed(2),all:+b.toFixed(2),ratio:+(a/b).toFixed(2)};});ok('보관함: 160픽셀 굴리는 값이 모두 다시 만드는 값의 45% 이하',sp.ratio<=.45,sp);if(process.env.C)console.log('굴리기',JSON.stringify(sp));await clear();}
 
 if(want('card')){ // 3) 얻은 순간의 쪽지
  await until(()=>!document.getElementById('r3422Card'),20000);await clear();
