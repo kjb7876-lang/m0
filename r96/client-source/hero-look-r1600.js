@@ -13,7 +13,7 @@ if(host.__STORYWORLD_HERO_LOOK_R1600__)return;
 const {min,max,hypot,exp,abs,PI}=Math,clamp=(v,a,b)=>v<a?a:v>b?b:v;
 const HEROES=Object.freeze({
  slayer:Object.freeze({rim:[.99,.55,.50],ink:[.075,.028,.030],pale:[.80,.66,.56],glow:[1.25,.16,.12],edge:[1,.88,.78],cool:[.13,.17,.25],lit:[1.13,1.08,1.02],shade:[.60,.55,.62],lift:.30,sat:1.04,
-  reach:[-.31,1.48],trail:Object.freeze({r0:.78,r1:1.46,dark:[.30,.01,.02],main:[.90,.06,.08],hot:[1,.82,.70],life:.13,a:.60,ink:Object.freeze({r0:.16,r1:1.50,ink:[.20,.0,.115],edge:[1.,.16,.12],life:.21,wash:.12/* 풀밭의 초록이 비쳐 올리브색이 되던 것: 먹에 검붉은 자줏빛을 섞고, 붉은 비침은 옅게 */})}),body:Object.freeze({alive:Object.freeze({tip:1.48})/* 늘어뜨린 칼끝이 땅에 묻히지 않게(R2582) */,regrip:.115,twin:true/* 양날 대검: 반 바퀴 돌려 쥐어도 같은 칼(R2589) */,heavy:Object.freeze({w:11,z:.42,kick:.44,most:3.9,rest:.70,face:[.195,.03,.37]/* 세워 든 칼이 얼굴 앞에 오면 이만큼 비킨다 */})/* 대검의 무게: 꺾을 때 칼끝이 늦게 따라온다 */,coat:Object.freeze({hem:Object.freeze([48,45,42,39])})})}),
+  reach:[-.31,1.48],trail:Object.freeze({r0:.78,r1:1.46,dark:[.30,.01,.02],main:[.90,.06,.08],hot:[1,.82,.70],life:.13,a:.60,ink:Object.freeze({sheet:'assets/r3351/slash/slayer.webp',r0:.16,r1:1.50,ink:[.20,.0,.115],edge:[1.,.16,.12],life:.21,wash:.12/* 풀밭의 초록이 비쳐 올리브색이 되던 것: 먹에 검붉은 자줏빛을 섞고, 붉은 비침은 옅게 */})}),body:Object.freeze({alive:Object.freeze({tip:1.48})/* 늘어뜨린 칼끝이 땅에 묻히지 않게(R2582) */,regrip:.115,twin:true/* 양날 대검: 반 바퀴 돌려 쥐어도 같은 칼(R2589) */,heavy:Object.freeze({w:11,z:.42,kick:.44,most:3.9,rest:.70,face:[.195,.03,.37]/* 세워 든 칼이 얼굴 앞에 오면 이만큼 비킨다 */})/* 대검의 무게: 꺾을 때 칼끝이 늦게 따라온다 */,coat:Object.freeze({hem:Object.freeze([48,45,42,39])})})}),
  // 윤서하: 크림색 긴 외투, 푸른 시계 후광(#78CEFF). 밝은 천이 허옇게 뜨지 않게 밝은 쪽을 눌러 둔다
  seoha:Object.freeze({rim:[.62,.80,.98],ink:[.040,.036,.060],pale:[.34,.47,.62],glow:[.47,.81,1.],cool:[.12,.20,.30],lit:[1.04,1.02,1.00],shade:[.56,.56,.68],lift:.20,sat:1.06,rimK:.36,crown:.34,air:.75/* 긴 머리·후광이 등에 드리운 붙박이 그늘은 머리가 움직이면 어긋난다 → 밝은 외투에서는 거의 뺀다 */,trail:null,body:Object.freeze({coat:Object.freeze({hem:Object.freeze([47,44,41,38]),lag:Object.freeze([9,8,14])/* 휙 돌거나 뛰쳐나갈 때 네 자락이 판자처럼 펼쳐지지 않게(R2909) */})}),tower:Object.freeze({crown:0,rim:[.45,.72,1.],lit:[.76,.72,.67],shade:[.32,.30,.37]})}),
  // 네온: 검은 찢긴 옷과 창날의 청록 번개(#34E6C4). 창은 손안에서 미끄러지므로 궤적은 창날 길이만큼만
@@ -24,7 +24,7 @@ const HEROES=Object.freeze({
   michaela:Object.freeze({rim:[.98,.66,.82],ink:[.052,.030,.046],pale:[.80,.56,.68],glow:[1.25,.34,.72],gem:.9,cool:[.17,.17,.28],lit:[1.00,.985,.985],shade:[.55,.55,.66],lift:.20,sat:1.06,rimK:.34,crown:.32,trail:null,wand:true,turn:1.25,body:Object.freeze({coat:Object.freeze({stiff:[200,150,120,100],g:6.4,hem:Object.freeze([50,47,44,41]),lag:Object.freeze([9,8,14])}),mane:Object.freeze({drag:2.4})/* 달릴 때 꽁지머리가 등에 붙어 까딱이지 않고 뒤로 날린다 */})/* 두꺼운 외투: 밑단이 안으로 말리지 않고 치마폭처럼 벌어진다 */,reach:[-.20,.58],tower:Object.freeze({crown:0,rim:[.95,.50,.72],lit:[.74,.70,.71],shade:[.32,.29,.36]})}),
   // 라우렌: 자주색 긴 외투와 강철 판금, 보랏빛 룬 건틀릿과 창날(#C8A0DF). 넓게 베는 창이라 궤적을 조금 길게 남긴다
   lauren:Object.freeze({rim:[.80,.64,1.],ink:[.042,.026,.054],pale:[.70,.57,.82],glow:[.66,.27,1.18],gem:.9,edge:[.95,.88,1.],blade:[.76,.86,1.02,1.18],cool:[.14,.14,.26],lit:[1.10,1.06,1.06],shade:[.56,.54,.66],lift:.26,sat:1.06,rimK:.44,crown:.30,
-   reach:[-.58,1.14],trail:Object.freeze({r0:.62,r1:1.16,dark:[.07,.01,.16],main:[.50,.17,.94],hot:[.95,.86,1.],life:.14,a:.60,ink:Object.freeze({r0:.38,r1:1.18,ink:[.045,.012,.10],edge:[.66,.36,1.],life:.21,stab:[4],back:1.5})}),body:Object.freeze({mane:Object.freeze({rise:Object.freeze([108,98,86,74,64,58])}),coat:Object.freeze({stiff:[260,220,200,180],g:9,hem:Object.freeze([42,40,38,36]),cone:[46,28,24,20]})/* 빳빳한 긴 외투: 엉덩이께에서 부풀지 않고 밑단까지 곧게 퍼진다. 앞자락이 옆으로 누우면 둥근 막대처럼 보여 들리는 각을 줄임 */}),tower:Object.freeze({crown:0,lift:.18,rim:[.62,.42,.98],lit:[1.00,.96,.97],shade:[.44,.42,.52]})}),
+   reach:[-.58,1.14],trail:Object.freeze({r0:.62,r1:1.16,dark:[.07,.01,.16],main:[.50,.17,.94],hot:[.95,.86,1.],life:.14,a:.60,ink:Object.freeze({sheet:'assets/r3351/slash/lauren.webp',r0:.38,r1:1.18,ink:[.045,.012,.10],edge:[.66,.36,1.],life:.21,stab:[4],back:1.5})}),body:Object.freeze({mane:Object.freeze({rise:Object.freeze([108,98,86,74,64,58])}),coat:Object.freeze({stiff:[260,220,200,180],g:9,hem:Object.freeze([42,40,38,36]),cone:[46,28,24,20]})/* 빳빳한 긴 외투: 엉덩이께에서 부풀지 않고 밑단까지 곧게 퍼진다. 앞자락이 옆으로 누우면 둥근 막대처럼 보여 들리는 각을 줄임 */}),tower:Object.freeze({crown:0,lift:.18,rim:[.62,.42,.98],lit:[1.00,.96,.97],shade:[.44,.42,.52]})}),
   // 헌터: 검은 가죽과 핏빛 문양(#E0202C), 왼손의 긴 활. 활은 베는 날이 아니라 궤적이 없다. 휘는 활은 몸과 같은 뼈대의 메시라 따로 돌리지 않는다
   hunter:Object.freeze({rim:[.98,.60,.55],ink:[.050,.024,.028],pale:[.96,.88,.78]/* 핏빛 이펙트 속에서 몸이 묻히지 않게 바깥 테는 상아색 */,glow:[1.25,.16,.14],gem:.9,cool:[.13,.16,.24],lit:[1.20,1.09,1.05],shade:[.58,.55,.64],lift:.36,sat:1.24,rimK:.46,crown:.42,reach:[-.60,.60]/* 활: 바닥 그늘은 손 위아래 두 활대 */,trail:null,body:Object.freeze({flow:true,regrip:.05,near:.30,mane:Object.freeze({rise:Object.freeze([108,98,86,74,64,58])}),coat:Object.freeze({stiff:[200,150,120,100],g:6.4,hem:Object.freeze([44,41,38,36])})}),tower:Object.freeze({crown:0,lift:.20,rim:[.98,.40,.38],lit:[1.02,.98,.96],shade:[.44,.42,.50]})}),
   // 페르소나: 먹빛 두건 망토와 붉은 안감(언주 #CC3428), 은발, 푸른 눈. 맨손으로 지휘하듯 쏜다. 망토는 가슴에 매달린다
@@ -36,10 +36,11 @@ const HEROES=Object.freeze({
   // EGO: 먹빛 갑옷과 두건, 언주 안감에 흰 깃털을 덮은 긴 망토, 짧은 조선 환도. 날이 손에서 88cm 라 궤적도 그만큼만. 먹빛 몸이 어두운 바닥에 묻히지 않게 바깥 테는 상아색
   ego:Object.freeze({rim:[.80,.80,.90],ink:[.034,.028,.040],pale:[.87,.81,.80],line:Object.freeze({ink:.062,deep:.45,wide:2.55})/* 깃털과 팔다리가 많이 겹치는 몸이라 작은 화면에서 선이 몸을 조각낸다 → 본편에선 뒤로 깊이 비는 바깥 테에만(발치는 얕게: 바닥에 묻히지 않음). 앞모습은 먹색뿐이라 갈색 바닥에 묻히므로 테는 한 픽셀 안팎으로 또렷하게 */,glow:[1.22,.17,.17],gem:.85,edge:[1,.86,.80],blade:[.10,.24,.62,.88],cool:[.12,.14,.25],lit:[1.07,1.05,1.06],shade:[.53,.54,.68],lift:.24,sat:1.06,rimK:.44,crown:.30,
    trail:Object.freeze({bend:1,r0:.42,r1:.87,dark:[.24,.01,.04],main:[.86,.08,.13],hot:[1,.86,.80],life:.13,a:.60}),
-   // 먹·언주·흰 깃 붓 자국: 예전 몸의 2D 붓 궤적(R1360)과 같은 도트 시트 두 장. line=시트에 그려진 붓 자국의 가운데 줄(칸 안 화소, 그은 차례), out=볼록한 쪽
-   brush:Object.freeze({gate:'__STORYWORLD_EGO_ARC_FOLLOW_R1360__',at:.78,cells:6,show:.34,cap:.62,body:.28,wide:.25,sheets:Object.freeze([
-    Object.freeze({path:'assets/r1139/ego/trail-horizontal.webp',a:.62,half:36,out:1,line:[[20,130],[45,143],[64,148],[83,151],[102,153],[121,153],[141,152],[160,149],[179,144],[198,136],[217,124],[240,106]]}),
-    Object.freeze({path:'assets/r1048/fx/ego_slash.webp',a:.50,half:42,out:-1,line:[[180,42],[200,58],[205,79],[200,101],[192,121],[180,139],[166,154],[149,166],[131,175],[111,181],[90,185],[67,187],[40,188]]})])}),reach:[-.24,.86],body:Object.freeze({alive:Object.freeze({tip:.90}),coat:Object.freeze({stiff:[120,60,34,22,16],g:8.4,cone:[52,34,28,26,26],inertia:.2,heavy:8,arms:[.05,.07,.05],whip:[5.5,1.4,8.5,10]/* 뒤로 당긴 팔이 깃털을 뚫지 않고 자락을 민다. 밀린 자락은 휙 뒤집히지 않는다(끝마디도 8.5m/초까지) */}),linger:.05,heft:Object.freeze({start:Object.freeze([.20,.045])/* 떠날 때 몸이 덜 젖혀야 깃털 끝이 어깨 쪽으로 들리지 않는다 */})}),tower:Object.freeze({crown:0,lift:.18,rim:[.98,.44,.42],lit:[1.02,.98,.97],shade:[.44,.42,.50]})})});
+   // 베기 자국(R3350): 먹에서 언주로 번지는 붓결에 흰 칼빛을 얹은 시트 한 장. slashfx(MIT)로 EGO 의 색과 붓결에 맞춰 뽑았다(만든 값: tools/r3350). 사용자 지시 2026-12-28 "넣어"
+   //  예전 도트 시트 두 장(assets/r1139/ego/trail-horizontal.webp, assets/r1048/fx/ego_slash.webp)은 2D 쪽이 계속 쓴다
+   //  arc=시트에 그려진 부채꼴의 가운데 줄 [가운데 x, y, 반지름, 시작 각, 끝 각](칸을 256 으로 본 화소와 도), half=띠 폭의 반, out=볼록한 쪽, ember=섞인 자리를 붉은 쪽으로 미는 세기(1=안 밂)
+   brush:Object.freeze({gate:'__STORYWORLD_EGO_ARC_FOLLOW_R1360__',at:.78,cells:12,show:.36,cap:.62,body:.28,wide:.25,ember:1.05,sheets:Object.freeze([
+    Object.freeze({path:'assets/r3350/slash/ego.webp',a:1,half:30,out:-1,arc:[128,196,98.56,168,12]})])}),reach:[-.24,.86],body:Object.freeze({alive:Object.freeze({tip:.90}),coat:Object.freeze({stiff:[120,60,34,22,16],g:8.4,cone:[52,34,28,26,26],inertia:.2,heavy:8,arms:[.05,.07,.05],whip:[5.5,1.4,8.5,10]/* 뒤로 당긴 팔이 깃털을 뚫지 않고 자락을 민다. 밀린 자락은 휙 뒤집히지 않는다(끝마디도 8.5m/초까지) */}),linger:.05,heft:Object.freeze({start:Object.freeze([.20,.045])/* 떠날 때 몸이 덜 젖혀야 깃털 끝이 어깨 쪽으로 들리지 않는다 */})}),tower:Object.freeze({crown:0,lift:.18,rim:[.98,.44,.42],lit:[1.02,.98,.97],shade:[.44,.42,.50]})})});
 // 본편 카메라 쪽(세계 축): 위로 30도, 대각선 45도
 const ISO=Object.freeze([Math.cos(PI/6)*Math.SQRT1_2,.5,Math.cos(PI/6)*Math.SQRT1_2]);
 const VS=`#include <common>
@@ -183,12 +184,13 @@ void main(){gl_FragColor=vec4(dec(uC),uA);
  m.userData.r1305Ink=true;m.userData.r1600=true;const s=mesh.isSkinnedMesh?new T.SkinnedMesh(mesh.geometry,m):new T.Mesh(mesh.geometry,m);s.name=name;if(mesh.isSkinnedMesh){s.bind(mesh.skeleton,mesh.bindMatrix);s.bindMode=mesh.bindMode;}s.frustumCulled=false;s.castShadow=s.receiveShadow=false;s.position.copy(mesh.position);s.quaternion.copy(mesh.quaternion);s.scale.copy(mesh.scale);s.renderOrder=mesh.renderOrder+order;s.layers.mask=mesh.layers.mask;s.userData.r1055Skip=s.userData.r451=true;mesh.parent.add(s);return s;}
 // ── 칼 궤적 ── 칼날 안쪽·끝 두 점의 지난 자리를 이어 만든 띠(세계 좌표, 모델 크기 1)
 // 먹 칼바람(R1618): 게임에 있던 먹 초승달 그림(R2130)을 곧게 편 띠를, 칼이 쓸고 간 자리 전체에 깐다. 가로 = 지난 시간(왼쪽이 칼날), 세로 = 칼 안쪽에서 칼끝, 네 줄 = 마르는 차례
-const BAND='assets/r1618/ink-band.webp',ROWS=4;let band=null,askedAt=0;
-function inkBand(T){if(band)return band;const im=typeof readyImage==='function'?readyImage(BAND)?.image:null;if(!im){const t=Date.now();if(t-askedAt>1500&&typeof ensureImages==='function'){askedAt=t;Promise.resolve(ensureImages([BAND])).catch(()=>{});}return null;}
- const t=new T.Texture(im);t.flipY=false;t.premultiplyAlpha=true;t.colorSpace=T.NoColorSpace;t.generateMipmaps=true;t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;t.anisotropy=4;t.needsUpdate=true;return band=t;}
-function makeTrail(T,cfg,layers,rig=null){const K=rig&&cfg.ink||null;if(K)inkBand(T);const N=48,SUB=8,M=N*SUB,FOLD=K?.fold??.5/* cos 60도 */,pos=new Float32Array(M*2*3),uv=new Float32Array(M*2*2),end=K?new Float32Array(M*4):null,idx=[];for(let i=0;i<M-1;i++){const a=i*2;idx.push(a,a+1,a+2,a+1,a+3,a+2);}
+//  R3351: 영웅마다 제 색과 재질로 뽑은 띠(ink.sheet, 512x256)가 있으면 그것을 색까지 그대로 입힌다. 자리와 마르는 차례는 같다. slashfx(MIT)로 만들었다(tools/r3350)
+const BAND='assets/r1618/ink-band.webp',ROWS=4,bands=new Map(),askedAt=new Map();
+function inkBand(T,path=BAND){const band=bands.get(path);if(band)return band;const im=typeof readyImage==='function'?readyImage(path)?.image:null;if(!im){const t=Date.now();if(t-(askedAt.get(path)||0)>1500&&typeof ensureImages==='function'){askedAt.set(path,t);Promise.resolve(ensureImages([path])).catch(()=>{});}return null;}
+ const t=new T.Texture(im);t.flipY=false;t.premultiplyAlpha=true;t.colorSpace=T.NoColorSpace;t.generateMipmaps=true;t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;t.anisotropy=4;t.needsUpdate=true;bands.set(path,t);return t;}
+function makeTrail(T,cfg,layers,rig=null){const K=rig&&cfg.ink||null;if(K)inkBand(T,K.sheet);const N=48,SUB=8,M=N*SUB,FOLD=K?.fold??.5/* cos 60도 */,pos=new Float32Array(M*2*3),uv=new Float32Array(M*2*2),end=K?new Float32Array(M*4):null,idx=[];for(let i=0;i<M-1;i++){const a=i*2;idx.push(a,a+1,a+2,a+1,a+3,a+2);}
  const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(pos,3).setUsage(35048));g.setAttribute('uv',new T.BufferAttribute(uv,2).setUsage(35048));if(K)g.setAttribute('aE',new T.BufferAttribute(end,2).setUsage(35048));g.setIndex(idx);
- const m=new T.ShaderMaterial({transparent:true,depthWrite:false,depthTest:true,side:T.DoubleSide,uniforms:{uD:{value:V3(T,cfg.dark)},uM:{value:V3(T,cfg.main)},uH:{value:V3(T,cfg.hot)},uA:{value:cfg.a},uS:{value:0},...(K?{tB:{value:null},uOn:{value:0},uI:{value:V3(T,K.ink)},uE:{value:V3(T,K.edge)},uLv:{value:1},uW:{value:K.wash??.36},uP0:{value:new T.Vector3()},uP1:{value:new T.Vector3()}}:{})},defines:K?{INK:1}:{},
+ const m=new T.ShaderMaterial({transparent:true,depthWrite:false,depthTest:true,side:T.DoubleSide,uniforms:{uD:{value:V3(T,cfg.dark)},uM:{value:V3(T,cfg.main)},uH:{value:V3(T,cfg.hot)},uA:{value:cfg.a},uS:{value:0},...(K?{tB:{value:null},uOn:{value:0},uOwn:{value:K.sheet?1:0},uI:{value:V3(T,K.ink)},uE:{value:V3(T,K.edge)},uLv:{value:1},uW:{value:K.wash??.36},uP0:{value:new T.Vector3()},uP1:{value:new T.Vector3()}}:{})},defines:K?{INK:1}:{},
   vertexShader:`varying vec2 vU;
 #ifdef INK
 attribute vec2 aE;uniform vec3 uP0,uP1;varying vec3 vS;varying vec4 vB;varying float vR;varying vec2 vE;
@@ -202,10 +204,10 @@ vec2 k=vec2(projectionMatrix[1][1]/projectionMatrix[0][0],1.);mat4 m=projectionM
 float h1(float n){return fract(sin(n*91.345+uS)*47453.5453);}float n1(float x){float i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(h1(i),h1(i+1.),f);}
 vec3 dec(vec3 c){return mix(pow((c+.055)/1.055,vec3(2.4)),c/12.92,vec3(lessThanEqual(c,vec3(.04045))));}
 #ifdef INK
-uniform sampler2D tB;uniform vec3 uI,uE;uniform float uOn,uLv,uW;varying vec3 vS;varying vec4 vB;varying float vR;varying vec2 vE;/* 제 획의 끝까지 남은 시간, 그 획이 마른 정도 */
+uniform sampler2D tB;uniform vec3 uI,uE;uniform float uOn,uLv,uW,uOwn;varying vec3 vS;varying vec4 vB;varying float vR;varying vec2 vE;/* 제 획의 끝까지 남은 시간, 그 획이 마른 정도 */
 void band(float u,float v){float uDry=vE.y,r=clamp(uDry,0.,3.),r0=floor(r),x=.012+.97*u,y=.02+.96*v;vec4 s=mix(texture2D(tB,vec2(x,(r0+y)*.25)),texture2D(tB,vec2(x,(min(r0+1.,3.)+y)*.25)),smoothstep(.15,.85,r-r0));
  float e=smoothstep(.22,.80,s.r/max(s.a,.01)),head=1.-smoothstep(.0,.42,u),w=uW*smoothstep(.02,.45,v)*(1.-smoothstep(.965,1.,v))*(1.-smoothstep(.35,.95,u))*(1.-uDry*.33);/* 붓털 사이로 비치는 엷은 고유색 */
- vec3 c=mix(mix(uI,uM*.22,.8*smoothstep(.40,.92,v)*(1.-.5*u))+uM*.10*n1(v*60.+u*3.),mix(uE,uH,head*.85),e);float a=s.a+w*(1.-s.a);if(a<.004)discard;c=(c*s.a+uM*w*(1.-s.a))/a;
+ vec3 c=mix(mix(uI,uM*.22,.8*smoothstep(.40,.92,v)*(1.-.5*u))+uM*.10*n1(v*60.+u*3.),mix(uE,uH,head*.85),e);if(uOwn>.5)c=s.rgb/max(s.a,.004);float a=s.a+w*(1.-s.a);if(a<.004)discard;c=(c*s.a+uM*w*(1.-s.a))/a;
  /* 칼이 멎으면 머리 쪽부터 붓털 결로 갈라지며 마른다 */a*=smoothstep(-.03,.09,vE.x-.19*uDry+.13*(n1(v*34.+2.)-.5)*min(uDry*2.,1.)+.03);
  /* 몸 앞을 지나는 자리는 옅게(R1369) */vec2 d=vB.zw-vB.xy,q=vS.xy/vS.z-vB.xy;float g=length(q-d*clamp(dot(q,d)/max(dot(d,d),1e-8),0.,1.))/vR;
  gl_FragColor=vec4(dec(c),a*mix(.28,.66,smoothstep(.85,1.35,g))*uLv*uA);
@@ -239,7 +241,7 @@ void main(){float u=clamp(vU.x,0.,1.),v=clamp(vU.y,0.,1.);
   stab(c,d,V,n,t0,life){for(let i=pts.length-1;i>=0;i--)if(pts[i].k)pts.splice(i,1);const x=d[1]*V[2]-d[2]*V[1],y=d[2]*V[0]-d[0]*V[2],z=d[0]*V[1]-d[1]*V[0],h=(K?.thrust??.25)/(hypot(x,y,z)||1),q=[x*h,y*h,z*h],to=-.45+.97*n*(2-n);for(let i=0;i<=8;i++){const u=i/8,at=-1.2+(to+1.2)*u,o=[0,1,2].map(k=>c[k]+d[k]*at);pts.push({a:o.map((v,k)=>v-q[k]),b:o.map((v,k)=>v+q[k]),t:t0-life*.8*(1-u),w:1,k:1,s:9});}},
   push(a,b,t,w,k=0,hold=.09,j=0,idle=0/* 이번 장면 가운데 맞혀서 멈칫한 몫 */){let s=9;if(K){if(j!==turn.j){turn.j=j;turn.n=0;}j+=turn.n/64;}if(K){const q=pts[pts.length-1];if(q&&!q.k&&q.j===j/* 다음 칼은 새 자국 */){w=max(w,q.w-(t-q.t)*(1-idle)/hold);s=w<.05?0:q.s+hypot(b[0]-q.b[0],b[1]-q.b[1],b[2]-q.b[2]);}else s=0;}pts.push({a:[...a],b:[...b],t,w,k,s,j});while(pts.length>N)pts.shift();if(K&&!k)crease();},clear(){pts.length=0;mesh.visible=false;},seed(){m.uniforms.uS.value=(m.uniforms.uS.value+1.7)%50;},
   // 먹 띠를 쓸 수 있나(그림이 아직 안 왔으면 예전 궤적으로 그린다). 바뀌는 순간에는 앞서 쌓인 자리를 비운다
-  inked(){if(!K)return null;const t=inkBand(T),was=m.uniforms.uOn.value;m.uniforms.tB.value=t;m.uniforms.uOn.value=t?1:0;if(was!==m.uniforms.uOn.value)pts.length=0;return t?K:null;},
+  inked(){if(!K)return null;const t=inkBand(T,K.sheet),was=m.uniforms.uOn.value;m.uniforms.tB.value=t;m.uniforms.uOn.value=t?1:0;if(was!==m.uniforms.uOn.value)pts.length=0;return t?K:null;},
   draw(now,life){while(pts.length&&now-pts[0].t>life*1.05)pts.shift();const n=pts.length;live=0;for(const p of pts)live=max(live,p.w);if(n<3||live<=.02){mesh.visible=false;return;}
    if(K&&m.uniforms.uOn.value){for(let i=n-1;i>=0;){let j=i,t=-1;while(j>=0&&pts[j].j===pts[i].j&&pts[j].k===pts[i].k){if(t<0&&pts[j].w>.35)t=pts[j].t;j--;}if(t<0)t=pts[j+1].t;for(let q=i;q>j;q--)pts[q].e=t;i=j;}const lv=+host.__STORYWORLD_HIT_TRANSLUCENT_R1271__?.level?.();m.uniforms.uLv.value=(lv>=.05&&lv<=1?min(1,lv/.666):1)/cfg.a;rig.at(rig.ix.Head,null,h1);rig.at(rig.ix.Pelvis,null,h0);m.uniforms.uP0.value.set(h0[0],(rig.root.y||0)+.25,h0[2]);m.uniforms.uP1.value.set(h1[0],h1[1]+.10,h1[2]);}
    const ink=!!(K&&m.uniforms.uOn.value);let q=0;const cr=(p0,p1,p2,p3,u,i)=>{const a=p1[i],b=(p2[i]-p0[i])*.5,c=p0[i]-2.5*p1[i]+2*p2[i]-.5*p3[i],d=1.5*(p1[i]-p2[i])+.5*(p3[i]-p0[i]);return a+u*(b+u*(c+u*d));};
@@ -290,7 +292,9 @@ void main(){float a=atan(vC.y,vC.x),r=length(vC)*(1.+.10*sin(a*3.+uT*7.)+.07*sin
 //  · 불투명도는 모두 합쳐 cap 까지, 몸 앞을 지나는 자리는 body 까지(이펙트 투명도 규칙 R1369·설정 R1475 를 따른다).
 const CELL=256,COLS=32,EARLY=.058/* 닿기 조금 전 가는 첫 칸부터 */,REACH_T=.115/* 닿은 뒤 이만큼 지나면 더 자라지 않는다 */,SPAN=Object.freeze({len:3.4,turn:3.6});
 // 시트 칸 안의 붓 자국을 COLS 토막으로: 토막마다 [안쪽 x,y, 가운데 x,y, 바깥쪽 x,y] (화소, 제 칸 안에서만)
-function brushStrip({line,half,out}){const at=[0];for(let i=1;i<line.length;i++)at.push(at[i-1]+hypot(line[i][0]-line[i-1][0],line[i][1]-line[i-1][1]));const len=at[at.length-1];let P=[];
+// 부채꼴로 그린 시트는 가운데 줄을 6도마다 찍어 쓴다
+const arcLine=([x,y,r,a,b])=>Array.from({length:27},(_,i)=>{const t=(a+(b-a)*i/26)*PI/180;return[x+r*Math.cos(t),y-r*Math.sin(t)];});
+function brushStrip({line,arc,half,out}){line||=arcLine(arc);const at=[0];for(let i=1;i<line.length;i++)at.push(at[i-1]+hypot(line[i][0]-line[i-1][0],line[i][1]-line[i-1][1]));const len=at[at.length-1];let P=[];
  for(let i=0,k=0;i<=COLS;i++){const s=len*i/COLS;while(k<at.length-2&&at[k+1]<s)k++;const u=(s-at[k])/(at[k+1]-at[k]);P.push([0,1].map(c=>line[k][c]+(line[k+1][c]-line[k][c])*u));}
  for(let r=0;r<2;r++)P=P.map((p,i)=>i&&i<COLS?[0,1].map(c=>(P[i-1][c]+2*p[c]+P[i+1][c])/4):p);
  const uv=new Float32Array((COLS+1)*6),fit=v=>clamp(v,2,CELL-2);P.forEach((p,i)=>{const a=P[max(0,i-1)],b=P[min(COLS,i+1)],x=b[0]-a[0],y=b[1]-a[1],k=half*out/(hypot(x,y)||1);uv.set([p[0]+y*k,p[1]-x*k,...p,p[0]-y*k,p[1]+x*k].map(fit),i*6);});return{uv,len};}
@@ -310,7 +314,7 @@ function makeBrush(T,cfg,parent){const N=COLS+1,strips=cfg.sheets.map(brushStrip
  // 게임이 이미 받아 둔 그림을 그대로 쓴다. 없으면 부탁만 하고 이번에는 그리지 않는다
  const textures=()=>{if(tex)return tex;const im=cfg.sheets.map(s=>img(s.path));if(im.some(v=>!v)){const t=Date.now();cfg.sheets.forEach((s,i)=>{if(!im[i]&&t-(asked.get(s.path)||0)>1500){asked.set(s.path,t);if(typeof ensureImages==='function')Promise.resolve(ensureImages([s.path])).catch(()=>{});}});return null;}
   return tex=im.map(v=>{const t=new T.Texture(v);t.flipY=false;t.premultiplyAlpha=true;t.colorSpace=T.NoColorSpace;t.generateMipmaps=true;t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;t.needsUpdate=true;return t;});};
- const uvOf=i=>{const s=strips[i].uv,o=new Float32Array(s.length);for(let k=0;k<s.length;k+=2){o[k]=s[k]/(CELL*cfg.cells);o[k+1]=s[k+1]/CELL;}return o;},uvs=[uvOf(0),uvOf(1)];
+ const uvOf=i=>{const s=strips[i].uv,o=new Float32Array(s.length);for(let k=0;k<s.length;k+=2){o[k]=s[k]/(CELL*cfg.cells);o[k+1]=s[k+1]/CELL;}return o;},uvs=[uvOf(0),uvOf(strips.length-1)];
  const list=[0,1].map(()=>{const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(new Float32Array(N*9),3).setUsage(35048));g.setAttribute('aInk',new T.BufferAttribute(uvs[0],2));g.setAttribute('aFlash',new T.BufferAttribute(uvs[1],2));g.setIndex(idx);
   const m=new T.ShaderMaterial({transparent:true,depthWrite:false,depthTest:true,side:T.DoubleSide,uniforms:{tI:{value:blank},tF:{value:blank},uI:{value:new T.Vector4()},uF:{value:new T.Vector4()},uCap:{value:cfg.cap},uBody:{value:cfg.body},uP0:{value:new T.Vector3()},uP1:{value:new T.Vector3()},uR:{value:cfg.wide}},
    vertexShader:`attribute vec2 aInk,aFlash;uniform vec3 uP0,uP1;uniform float uR;varying vec2 vI,vF;varying vec3 vS;varying vec4 vB;varying float vR;
@@ -320,7 +324,7 @@ vec3 dec(vec3 c){return mix(pow((c+.055)/1.055,vec3(2.4)),c/12.92,vec3(lessThanE
 vec4 cell(sampler2D t,vec2 p,vec4 f){return mix(texture2D(t,vec2(p.x+f.x,p.y)),texture2D(t,vec2(p.x+f.y,p.y)),f.z)*f.w;}
 void main(){vec4 a=cell(tI,vI,uI),b=cell(tF,vF,uF),c=b+a*(1.-b.a);if(c.a<.004)discard;
  vec2 d=vB.zw-vB.xy,w=vS.xy/vS.z-vB.xy;float r=length(w-d*clamp(dot(w,d)/max(dot(d,d),1e-8),0.,1.))/vR;
- vec3 q=c.rgb/c.a;q.gb=q.r*pow(clamp(q.gb/max(q.r,.001),0.,1.),vec2(1.9));/* 줄여 그리면 흰 심과 언주 테가 섞여 희부예진다 → 섞인 자리는 언주 쪽으로 */
+ vec3 q=c.rgb/c.a;q.gb=q.r*pow(clamp(q.gb/max(q.r,.001),0.,1.),vec2(${(cfg.ember??1.9).toFixed(2)}));/* 줄여 그리면 흰 심과 언주 테가 섞여 희부예진다 → 섞인 자리는 언주 쪽으로 */
  gl_FragColor=vec4(dec(q),min(c.a,mix(uBody,uCap,smoothstep(.85,1.35,r))));
 #include <colorspace_fragment>
 }`});
@@ -334,7 +338,7 @@ void main(){vec4 a=cell(tI,vI,uI),b=cell(tF,vF,uF),c=b+a*(1.-b.a);if(c.a<.004)di
   pos.needsUpdate=true;return true;};
  return{list,get alive(){return list.some(b=>b.mesh.visible);},clear(){cur=null;for(const b of list)b.mesh.visible=false;},
   // now: 쌓인 장면 시간, s: 계산기 상태, a·b: 칼날의 안쪽·끝 자리, V: 보는 쪽(단위 벡터). u = 지금 자세가 닿는 자세에서 몇 초 떨어졌나(맞혀서 멈칫하는 동안에는 그대로다)
-  step(now,s,rig,a,b,V){const on=host[cfg.gate]?.on?.()!==false,M=rig.motion,R=rig.root,l=hypot(V[0],V[2])||1;X[0]=V[2]/l;X[1]=0;X[2]=-V[0]/l;Y[0]=V[1]*X[2];Y[1]=V[2]*X[0]-V[0]*X[2];Y[2]=-V[1]*X[0];
+  step(now,s,rig,a,b,V){if(!tex&&now>.5)textures();/* 몸이 선 뒤 미리 부탁해 두어 첫 칼부터 자국이 나온다 */const on=host[cfg.gate]?.on?.()!==false,M=rig.motion,R=rig.root,l=hypot(V[0],V[2])||1;X[0]=V[2]/l;X[1]=0;X[2]=-V[0]/l;Y[0]=V[1]*X[2];Y[1]=V[2]*X[0]-V[0]*X[2];Y[2]=-V[1]*X[0];
    if(!on||s.kind!=='attack')cur=null;else{const cut=!M.thrust?.includes(s.stroke),u=rig.strokeAt()-M.hit;if(!cur||cur.id!==s.attackId)cur={id:s.attackId,S:[],b:null,end:false,u:-9,i:0,span:null};
     if(!cur.end&&u>cur.u+1e-6){const d=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],dot=(q,w)=>q[0]*w[0]+q[1]*w[1]+q[2]*w[2],put=c=>[u,dot(c,X),dot(c,Y),dot(c,V),dot(d,X),dot(d,Y)],at=k=>[0,1,2].map(i=>a[i]+d[i]*k);
      if(!cut){if(u>=-EARLY){const w=clamp((u+EARLY)/.10,0,1);if(!cur.at||cur.u<0){const q=cur.at,c=q&&u>0?-cur.u/(u-cur.u):1,mix=(v,w)=>v.map((x,i)=>x+(w[i]-x)*c),o=at(0);cur.at=q?[mix(q[0],o),mix(q[1],d)]:[o,d];}/* 자국은 닿는 순간의 칼 자리에 못박아, 칼을 거두어도 찌른 자리에 남아 앞으로만 뻗는다 */const [o,g]=cur.at,to=k=>put([0,1,2].map(i=>o[i]+g[i]*k));cur.S=[to(.10),to(1.05+1.45*w*(2-w))];}}
@@ -345,10 +349,10 @@ void main(){vec4 a=cell(tI,vI,uI),b=cell(tF,vF,uF),c=b+a*(1.-b.a);if(c.a<.004)di
        cur.e=e;cur.r=r;const P=cur.S.slice();for(let i=cur.i;i<=n;i++){const h=(i-f)/A.hz,c=where(i,[r[0]+R.vx*h,r[1],r[2]+R.vz*h,r[3]],e);P.push([t(i),dot(c,X),dot(c,Y)]);}/* 앞으로 갈 자리: 몸이 지금 빠르기로 계속 간다고 보고 */
        cur.span=brushSpan(P,cur.b?cur.span[0]:-1);}}
      cur.u=u;const S=cut?cur.span?cur.S.slice(cur.span[0],cur.span[1]+1):[]:cur.S,far=S.length>1?hypot(S[S.length-1][1]-S[0][1],S[S.length-1][2]-S[0][2]):0;
-     if(!cur.b&&u>=-EARLY&&far>.12&&textures()){const q=list.find(b=>!b.mesh.visible)||(list[0].t0<=list[1].t0?list[0]:list[1]);q.id=++id;q.stroke=s.stroke;q.cut=cut;q.t0=now;q.show=clamp(s.cd*.8,.17,cfg.show);q.mesh.visible=false;const U=q.mesh.material.uniforms;U.tI.value=tex[0];U.tF.value=tex[1];cur.b=q;}
+     if(!cur.b&&u>=-EARLY&&far>.12&&textures()){const q=list.find(b=>!b.mesh.visible)||(list[0].t0<=list[1].t0?list[0]:list[1]);q.id=++id;q.stroke=s.stroke;q.cut=cut;q.t0=now;q.show=clamp(s.cd*.8,.17,cfg.show);q.mesh.visible=false;const U=q.mesh.material.uniforms;U.tI.value=tex[0];U.tF.value=tex[1]||blank;cur.b=q;}
      if(cur.b&&lay(cur.b,S,V,R.y||0))cur.b.mesh.visible=true;if(cut?cur.b&&cur.i>cur.span[1]+1||s.t-s.lag-s.lead>REACH_T:u>.045)cur.end=true;}}
    const lv=+host.__STORYWORLD_HIT_TRANSLUCENT_R1271__?.level?.(),k=lv>=.05&&lv<=1?min(1,lv/.666):1,ix=rig.ix;
-   for(const b of list){if(!b.mesh.visible)continue;const age=now-b.t0;if(!on||age>=b.show){b.mesh.visible=false;continue;}const U=b.mesh.material.uniforms;frame(U.uI.value,age,b.show,cfg.sheets[0].a);frame(U.uF.value,b.cut?age:9,b.show*.6,cfg.sheets[1].a);U.uCap.value=cfg.cap*k;U.uBody.value=cfg.body*k;rig.at(ix.Head,null,o1);rig.at(ix.Pelvis,null,o0);U.uP0.value.set(o0[0],(rig.root.y||0)+.25,o0[2]);U.uP1.value.set(o1[0],o1[1]+.10,o1[2]);b.mesh.layers.mask=parent.layers.mask;}}};}
+   for(const b of list){if(!b.mesh.visible)continue;const age=now-b.t0;if(!on||age>=b.show){b.mesh.visible=false;continue;}const U=b.mesh.material.uniforms;frame(U.uI.value,age,b.show,cfg.sheets[0].a);frame(U.uF.value,b.cut?age:9,b.show*.6,cfg.sheets[1]?.a??0);U.uCap.value=cfg.cap*k;U.uBody.value=cfg.body*k;rig.at(ix.Head,null,o1);rig.at(ix.Pelvis,null,o0);U.uP0.value.set(o0[0],(rig.root.y||0)+.25,o0[2]);U.uP1.value.set(o1[0],o1[1]+.10,o1[2]);b.mesh.layers.mask=parent.layers.mask;}}};}
 // ── 바닥 그림자 ── 그림자 한 토막 = 바닥에 누운 알약꼴 [ax,az,bx,bz,굵기,번짐,진하기,0]. 앞의 둘은 두 장화, 나머지는 몸·팔다리·대검
 const FACE_UP=17;/* 몸이 카메라를 볼 때 얼굴이 들려 있을 높이(도, R2915): 35도 위에서 내려다보면 반듯한 머리는 정수리만 보인다 */
 const ORDER=Object.freeze({ring:-13,shade:-12,body:-9}),CAPS=16,SHADE=Object.freeze({max:.60,cast:.34,foot:.60,gone:.30,lie:.63/* 누운 몸은 바닥에 맞닿아 있다: 장화 밑처럼 진하고, 토막 굵기만큼 둘레로 번진다 */});

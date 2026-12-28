@@ -134,7 +134,8 @@ function step(dt,real){const r=R();if(!here()){if(S)leave();return;}const e=S&&S
  if(S.owed>0&&(S.owed-=real)<=1e-6){S.owed=0;if(slow.left<RULE.blow.hurt.stop)slowmo(.06,RULE.blow.hurt.stop);}tickStage(dt,real);if(S&&S.mode==='dead')dieStep();else if(S)treeWall();if(S&&S.mode==='dead'&&S.t>=RULE.hold&&S.later){const f=S.later;S.later=null;f();}}
 /* 나무 줄기 속으로는 걸어 들어가지 못한다: 방 가운데 쪽으로 밀어낸다 */
 function treeWall(){const p=P(),L=LAYOUT.tree,R0=1.75;if(!p)return;const dx=p.x-L.x,dy=p.y-L.y,d=Math.hypot(dx,dy);if(d>=R0||d<1e-4)return;const x=L.x+dx/d*R0,y=L.y+dy/d*R0;if(!G(()=>blocked(x,y,.29),false)){p.x=x;p.y=y;}else{const a=Math.atan2(LAYOUT.cy-L.y,LAYOUT.cx-L.x);p.x+=Math.cos(a)*(R0-d);p.y+=Math.sin(a)*(R0-d);}}
-function leave(){const f=S?.later;S=null;slow.left=0;jolt.x=jolt.y=jolt.vx=jolt.vy=0;paper=0;undress();if(f&&G(()=>started,false)&&R()?.cleared!==true)G(f);}
+/* R3355: 붙들어 둔 끝맺음은 그 보스의 방에서만 돌린다. 문을 먼저 나서면 다음 맵이 깬 것으로 적혔다 */
+function leave(){const f=S?.later,r=S?.room;S=null;slow.left=0;jolt.x=jolt.y=jolt.vx=jolt.vy=0;paper=0;undress();if(f&&r===R()&&G(()=>started,false)&&R()?.cleared!==true)G(f);}
 
 // ── 카메라·흔들림·소리 ──
 let shakeA=0,paper=0,raw=null,shown=null;const cam={z:1,x:0,y:0};

@@ -81,7 +81,8 @@ function tickStage(dt){const e=S.e;S.t+=dt*S.pace;
 function step(dt){const r=R();if(!here()){if(S)leave();return;}if(S&&(S.room!==r||S.z!==at()))leave();
  if(!S){const z=at(),e=dream()?DREAM().boss(r):bossIn(r,SCENES[z].id);if(!e||!(e.hp>0)||e.deadRecorded)return;S=fresh(r,e,z);if(S.dream){css();lamp(true);}ACTS[z].set();}
  tickStage(dt);if(S?.mode==='dead'&&S.t>=handAt()&&S.later){const f=S.later;S.later=null;f();}}
-function leave(){const f=S?.later;S=null;slow.left=0;undress();if(f&&G(()=>started,false)&&R()?.cleared!==true)G(f);}
+/* R3355: 붙들어 둔 끝맺음은 그 보스의 방에서만 돌린다. 문을 먼저 나서면 다음 맵이 깬 것으로 적혔다 */
+function leave(){const f=S?.later,r=S?.room;S=null;slow.left=0;undress();if(f&&r===R()&&G(()=>started,false)&&R()?.cleared!==true)G(f);}
 
 // ── 카메라·흔들림·소리 ──
 let shakeA=0,raw=null,shown=null;const cam={z:1,x:0,y:0};
