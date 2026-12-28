@@ -1,10 +1,10 @@
 'use strict';
-// R3400 게임 속 영상 끄기(배신 장면만 남김): 빌드 연결 · 기본값·경계값 · 실제 영상 모듈을 가짜 문서에서 돌려 <video> 가 만들어지는지.
+// R3550 게임 속 영상 끄기(배신 장면만 남김): 빌드 연결 · 기본값·경계값 · 실제 영상 모듈을 가짜 문서에서 돌려 <video> 가 만들어지는지.
 const fs=require('fs'),path=require('path'),vm=require('vm'),crypto=require('crypto');
 const ROOT=path.resolve(__dirname,'../../..'),R=path.join(ROOT,'r96');let n=0,bad=0;
 const ok=(c,m,d)=>{n++;if(!c)bad++;console.log(c?'ok  ':'FAIL',m,c||d===undefined?'':JSON.stringify(d).slice(0,300));};
 const rd=f=>{try{return fs.readFileSync(f,'utf8');}catch(_){return'';}},src=f=>rd(path.join(R,'client-source',f));
-const N='video-switch-r3400.js',S=src(N),html=rd(path.join(R,'runtime-text/index.html'));
+const N='video-switch-r3550.js',S=src(N),html=rd(path.join(R,'runtime-text/index.html'));
 const MODS={opening:'intro-video-r309.js',rootgate:'root-gate-video-r372.js',poison:'poison-city-video-r369.js',hwando:'hwando-fall-video-r617.js',title:'title-bg-video-r667.js',betrayal:'betrayal-video-r368.js'};
 // ① 연결
 const at=x=>html.indexOf('src="./'+x+'"');
@@ -12,10 +12,10 @@ ok(at(N)>0&&Object.values(MODS).every(f=>at(f)>at(N)),'index.html: 스위치가 
 const files=JSON.parse(rd(path.join(R,'runtime-manifest.json'))).files;
 for(const f of [N,...Object.values(MODS),'first-tale-r2067.js']){const row=files.find(x=>x.path===f);ok(!!row&&!!src(f)&&row.sha256===crypto.createHash('sha256').update(src(f)).digest('hex')&&rd(path.join(R,'runtime-text',f))===src(f),'배포 목록·사본 일치 '+f);}
 ok(rd(path.join(ROOT,'scripts/verify-r96-public.py')).includes("'"+N+"'"),'공개판 확인 목록');
-ok(rd(path.join(ROOT,'.github/workflows/pages.yml')).includes('node r96/qa/r3400/r3400-cpu-check.cjs'),'pages.yml 검사 줄');
+ok(rd(path.join(ROOT,'.github/workflows/pages.yml')).includes('node r96/qa/r3550/r3550-cpu-check.cjs'),'pages.yml 검사 줄');
 for(const f of ['r372/opening-book.mp4','r372/root-gate.mp4','r369/poison-city.mp4','r617/knight.mp4','r617/fall.mp4','r617/beach.mp4','r667/title-video/loop.mp4','r2066/title-loop.mp4','r368/betrayal.mp4'])ok(fs.existsSync(path.join(R,'runtime-text/assets',f)),'원본 영상 보존 '+f);
 // ② 스위치 값
-const K='storyworld.r3400.videos',sw=(st={},search='')=>{const w={location:{search}};if(!S)return null;vm.runInNewContext(S,{window:w,location:w.location,localStorage:{getItem:k=>st[k]??null,setItem(k,v){st[k]=String(v);}}});return w.__STORYWORLD_VIDEO_SWITCH_R3400__;};
+const K='storyworld.r3550.videos',sw=(st={},search='')=>{const w={location:{search}};if(!S)return null;vm.runInNewContext(S,{window:w,location:w.location,localStorage:{getItem:k=>st[k]??null,setItem(k,v){st[k]=String(v);}}});return w.__STORYWORLD_VIDEO_SWITCH_R3550__;};
 const offs=x=>x?Object.keys(MODS).filter(k=>x.off(k)):null,ALL=Object.keys(MODS).filter(k=>k!=='betrayal');
 ok(JSON.stringify(offs(sw()))===JSON.stringify(ALL),'기본: 배신 장면만 켜짐',offs(sw()));
 for(const b of ['{깨진','null','[]','3','{"opening":"yes"}'])ok(JSON.stringify(offs(sw({[K]:b})))===JSON.stringify(ALL),'깨진 설정이면 기본값 '+b);
@@ -23,7 +23,7 @@ ok(offs(sw({[K]:'{"poison":true}'}))?.includes('poison')===false&&offs(sw({[K]:'
 ok(sw({[K]:'{"betrayal":false}'})?.off('betrayal')===true,'배신 장면도 따로 끌 수 있음');
 ok(sw()?.off('없는것')===false,'모르는 이름은 막지 않음');
 {const st={},x=sw(st);x?.set({opening:true});ok(x?.off('opening')===false&&sw(st)?.off('opening')===false&&sw(st)?.off('poison')===true,'켠 값이 저장되고 다른 영상은 그대로');}
-ok(offs(sw({},'?videos3400=1'))?.length===0,'주소 표시 ?videos3400=1 이면 모두 켬(점검용)');
+ok(offs(sw({},'?videos3550=1'))?.length===0,'주소 표시 ?videos3550=1 이면 모두 켬(점검용)');
 // ③ 실제 모듈: 가짜 문서에서 만든 <video> 를 센다. saved = 전에 켜 둔 채 저장된 설정(지금 쓰는 사람)
 const LS={'storyworld.r309.opening':'{"on":true}','storyworld.r372.rootgate':'{"on":true,"seen":false}','storyworld.r369.poison':'{"on":true,"seen":false}','storyworld.r617.hwandofall':'{"on":true,"seen":[]}','storyworld.r667.titlebg':'{"on":true}','storyworld.r368.betrayal':'{"on":true,"tint":true,"seen":false}'};
 function world(id,o={}){const made=[],st={...LS,...(o.ls||{})},calls=[];

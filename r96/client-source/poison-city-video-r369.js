@@ -16,7 +16,7 @@ const CUES=Object.freeze([
  [3.7,6.6,'바닥에 흩어진 주사기들이 달빛을 반사했고…'],
  [6.8,11,'하지만 약에 손을 댄 데에는 내 호기심과 오만이 결정적이었다.']]);
 let prefs={on:true,seen:false};try{prefs={...prefs,...JSON.parse(localStorage.getItem(KEY)||'{}')};}catch(_){}
-const ownOn=prefs.on,OFF=window.__STORYWORLD_VIDEO_SWITCH_R3400__?.off('poison')===true;if(OFF)prefs.on=false;/* R3400: 끈 동안에도 저장된 값은 그대로 둔다 */
+const ownOn=prefs.on,OFF=window.__STORYWORLD_VIDEO_SWITCH_R3550__?.off('poison')===true;if(OFF)prefs.on=false;/* R3550: 끈 동안에도 저장된 값은 그대로 둔다 */
 const stats={plays:0,skips:0,ended:0,errors:0,muted:0,stalled:0,waitedStory:0,preloads:0};let lastError=null,open=null,pre=null,pending=null;
 const fail=e=>{stats.errors++;lastError=String(e?.message||e).slice(0,200);};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(OFF?{...prefs,on:ownOn}:prefs));}catch(_){}};

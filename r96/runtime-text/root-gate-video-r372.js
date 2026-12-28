@@ -14,7 +14,7 @@ if(window.__STORYWORLD_ROOT_GATE_VIDEO_R372__)return;
 const REV='R372-root-gate-video-1',KEY='storyworld.r372.rootgate',SRC='assets/r372/root-gate.mp4',POSTER='assets/r372/root-gate-poster.jpg',ZONE='dist00',
  STALL_MS=6000,HOLD_MS=700,NAME_AT=6.4,REACH=3.2,FALLBACK_NAME='뿌리의 문지기';
 let prefs={on:true,seen:false};try{prefs={...prefs,...JSON.parse(localStorage.getItem(KEY)||'{}')};}catch(_){}
-const ownOn=prefs.on,OFF=window.__STORYWORLD_VIDEO_SWITCH_R3400__?.off('rootgate')===true;if(OFF)prefs.on=false;/* R3400: 끈 동안에도 저장된 값은 그대로 둔다 */
+const ownOn=prefs.on,OFF=window.__STORYWORLD_VIDEO_SWITCH_R3550__?.off('rootgate')===true;if(OFF)prefs.on=false;/* R3550: 끈 동안에도 저장된 값은 그대로 둔다 */
 const stats={plays:0,skips:0,ended:0,errors:0,muted:0,stalled:0,triggers:0,continued:0,preloads:0};let lastError=null,open=null,pre=null;
 const fail=e=>{stats.errors++;lastError=String(e?.message||e).slice(0,200);};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(OFF?{...prefs,on:ownOn}:prefs));}catch(_){}};

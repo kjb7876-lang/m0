@@ -31,7 +31,7 @@ function eligible(){if(!prefs.on)return null;if(G(()=>room.id,'')!==ZONE||G(()=>
  if(G(()=>window.__STORYWORLD_CINEMA_MODE_R370__.prefs().on,false)||G(()=>window.__STORYWORLD_NARRATION_R1037__.storyOff(),false))return null;
  const co=G(()=>window.__STORYWORLD_COOP_SIM_R62__.mode(),'off');if(co&&co!=='off')return null;if(G(()=>window.__STORYWORLD_SURVIVAL_R600__.inspect().active,false))return null;
  const s=scene();if(!s||!s.key||G(()=>readScenes.has(s.key),true)||!sentences(s.text).length)return null;return s;}
-// R3400: 오프닝 영상이 꺼져 있을 때 같은 자리(첫 전투 전)에서 프롤로그를 보통 서사 창으로 연다. 읽음은 서사 창이 적고, 닫히면 쪽지 모음에 넣는다
+// R3550: 오프닝 영상이 꺼져 있을 때 같은 자리(첫 전투 전)에서 프롤로그를 보통 서사 창으로 연다. 읽음은 서사 창이 적고, 닫히면 쪽지 모음에 넣는다
 function tell(done){const s=eligible();if(!s||typeof playScenes!=='function')return false;playScenes([s],()=>{try{keep(s);}catch(e){fail(e);}done?.();});return true;}
 function keep(s){window.__STORYWORLD_PLAY_R169__?.collect?.({key:'story:'+s.key,title:s.title||'프롤로그',narr:s.narrator||'',text:s.text,place:G(()=>regionById[ZONE].title,'')});}
 function css(){if(document.getElementById('r2067Css'))return;const s=document.createElement('style');s.id='r2067Css';s.textContent=

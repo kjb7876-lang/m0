@@ -1,5 +1,5 @@
-// R3400 헤드리스 브라우저 확인(그래픽·실플레이 아님): 실제 빌드에서 영상이 하나도 안 뜨고 안 받아지는지, 이야기·진행이 이어지는지, 배신 장면은 나오는지.
-// 쓰는 법: SW_URL=http://127.0.0.1:4410/m0/ node r96/qa/r3400/r3400-browser.mjs [start,zones,betrayal]  (SHOT=폴더면 사진)
+// R3550 헤드리스 브라우저 확인(그래픽·실플레이 아님): 실제 빌드에서 영상이 하나도 안 뜨고 안 받아지는지, 이야기·진행이 이어지는지, 배신 장면은 나오는지.
+// 쓰는 법: SW_URL=http://127.0.0.1:4410/m0/ node r96/qa/r3550/r3550-browser.mjs [start,zones,betrayal]  (SHOT=폴더면 사진)
 import {createRequire} from 'node:module';const {chromium}=createRequire(import.meta.url)('playwright');
 const URL=process.env.SW_URL||'http://127.0.0.1:4410/m0/',SHOT=process.env.SHOT||'',WANT=(process.argv[2]||'start,zones,betrayal').split(',');let n=0,bad=0;
 const ok=(c,m,d)=>{n++;if(!c)bad++;console.log(c?'ok  ':'FAIL',m,d===undefined?'':JSON.stringify(d).slice(0,400));};
