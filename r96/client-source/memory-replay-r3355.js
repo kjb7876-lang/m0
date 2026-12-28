@@ -4,14 +4,15 @@
 //  · R3356(사용자 같은 날 "난이도도 다시 고를 수 있게 난이도에 맞게 보상도 비례하고"): 돌아갈 때마다 난이도를 다시 고르고, 보상은 REWARD 표대로 난이도를 따른다. 도중에 난이도를 바꾸면 그동안 가장 낮았던 것으로 준다. 그만두면 그 맵의 난이도도 예전대로다.
 //  · 엔진은 레벨을 '맵을 처음 깼을 때'만 준다(R62) → 다시 깨면 여기서 레벨과 포인트를 준다. 첫 클리어 난이도 보너스와 첫 클리어 기록은 다시 주지 않는다. 적이 떨구는 포인트는 원래 규칙 그대로다.
 //  · 도중에 떠나면(메뉴·쉼터·지도) 그 맵은 깬 상태로 돌아가고 보상은 없다. 하던 다음 맵은 두고 온 그대로다.
+//  · R3357(사용자 같은 날 제보): 다시 하던 저장을 불러올 때 엔진은 '마지막 맵을 깼는가'로 엔딩 기록을 다시 매긴다 → 깬 기록을 내려 둔 탓에 엔딩이 지워져 사몽이 잠겼다. 불러온 뒤 엔딩을 되돌리고, 불러오는 사이의 저장에도 기록을 채우고, 이미 지워진 저장은 불러올 때 되살린다.
 //  · 혼자 하는 이야기만. 무한생존·탑·사몽·되찾아온 방·영화 모드·함께하기는 원래대로.
 (()=>{'use strict';
 if(typeof window==='undefined'||window.__STORYWORLD_MEMORY_REPLAY_R3355__)return;
 const REV='R3355-memory-replay-1',L0='STORY',ASK='이전 맵의 기억으로 돌아가시겠습니까?',G=(f,d)=>{try{const v=f();return v===undefined?d:v;}catch(_){return d;}};
 const stats={asked:0,started:0,cleared:0,left:0,restored:0,refused:0,errors:0};let lastError=null;const fail=e=>{stats.errors++;lastError=String(e?.stack||e).slice(0,300);};
 const keyOf=id=>layerKey(id,L0),ROUTES=()=>window.__STORYWORLD_ROUTES_R72__,tierOf=id=>G(()=>window.__STORYWORLD_CAMPAIGN_R63R1__.mode(id,L0),'normal'),title=id=>regionById[id]?.title||id;
-/* 다시 깼을 때의 보상 [레벨, 포인트]. 포인트는 첫 클리어 표(1·3·7)와 같다 */
-const REWARD=Object.freeze({easy:[1,1],normal:[2,3],hard:[3,7]}),RANK=['easy','normal','hard'],tierOk=t=>RANK.includes(t),lower=(a,b)=>!tierOk(b)||RANK.indexOf(a)<=RANK.indexOf(b)?a:b,setTier=(id,t)=>{if(tierOk(t))G(()=>window.__STORYWORLD_CAMPAIGN_R63R1__.choose(id,L0,t));};
+/* 다시 깼을 때의 보상 [레벨, 포인트]. 포인트는 첫 클리어 표(1·3·7·21)와 같다. 헬(R3400)은 하드의 3배 */
+const REWARD=Object.freeze({easy:[1,1],normal:[2,3],hard:[3,7],hell:[9,21]}),RANK=['easy','normal','hard','hell'],tierOk=t=>RANK.includes(t),lower=(a,b)=>!tierOk(b)||RANK.indexOf(a)<=RANK.indexOf(b)?a:b,setTier=(id,t)=>{if(tierOk(t))G(()=>window.__STORYWORLD_CAMPAIGN_R63R1__.choose(id,L0,t));};
 const gain=(id,t)=>LOST.has(id)?'보상 없음':'레벨 +'+REWARD[t][0]+' · 포인트 +'+REWARD[t][1];
 
 // ── 지금 다시 하는 맵 ── progress·room 은 그때의 객체를 함께 쥔다(새 여정·불러오기로 통째로 바뀌면 옛 기록에 손대지 않는다)
@@ -47,7 +48,7 @@ async function begin(id,tier=tierOf(id)){
 async function leave(){const L=cur();if(!L||!free())return false;const to=L.from;return await enterRegion(to,null,{layer:L0,fastTravelR63:true,difficultyR63:tierOf(to)})===true;}
 
 // ── 묻는 창 ──
-const TIER={easy:'이지',normal:'노말',hard:'하드'};
+const TIER={easy:'이지',normal:'노말',hard:'하드',hell:'헬'};
 function ask(id){stats.asked++;
  openPanel('<div class="eyebrow">이전 맵의 기억</div><h2>'+ASK+'</h2><p><strong>'+escapeHTML(title(id))+'</strong></p><p style="word-break:keep-all">적과 보스가 처음 모습으로 돌아옵니다.<br>'+(LOST.has(id)?'이곳은 이야기에서 꼭 지는 싸움이라 레벨과 스킬포인트는 오르지 않습니다.':'다음 창에서 난이도를 고릅니다. 어려울수록 레벨과 스킬포인트가 더 많이 오릅니다.<br><strong>'+RANK.map(t=>TIER[t]+' '+REWARD[t][0]+'레벨·'+REWARD[t][1]+'포인트').join(', ')+'</strong>')+'</p><p class="small" style="word-break:keep-all">레벨과 스킬, 지금까지의 이야기는 그대로입니다. 지금 맵도 하던 데서 기다립니다.</p><div class="actions"><button id="memoryYesR3355" class="primary">돌아간다</button><button id="memoryNoR3355">머무른다</button></div>');
  button('memoryYesR3355',()=>{closePanel(true);return choose(id);});button('memoryNoR3355',()=>closePanel(true));G(()=>$('memoryYesR3355').focus({preventScroll:true}));return true;}
@@ -75,13 +76,23 @@ const completeBase=completeRegion;completeRegion=function(id,...a){
   player.level=Math.min(HERO_LEVEL_CAP,Math.max(1,Math.floor(player.level)||1)+levels);player.points=Math.max(0,Math.floor(player.points)||0)+points;
   toast('기억을 다시 이겨 냈습니다 · Lv.'+player.level+'\n'+TIER[t]+' · 레벨 +'+levels+' · 스킬포인트 +'+points,4);updateHUD();saveGame(false);}
  return out;};
-const serializeBase=serializeSave;serializeSave=function(...a){return real(held=>{const raw=serializeBase.apply(this,a);if(held&&raw&&zone===live.id&&layer===L0)raw.memoryReplayR3355={version:1,zone:live.id,from:live.from,tier:live.tier,mode:live.mode};return raw;});};
+/* 불러오는 사이(엔진이 방을 다 열기 전)에도 저장이 일어난다. 그때 게임이 꺼져도 잃지 않게 불러온 기록을 채워 적는다 */
+let loadingFrom=null;const fill=raw=>{const o=loadingFrom;if(!o||!raw?.progress||raw.zone!==o.id||raw.layer!==L0)return raw;raw.progress={...raw.progress,[L0]:{...raw.progress[L0],[o.id]:true}};if(o.ended)raw.ending={...raw.ending,[L0]:true};raw.memoryReplayR3355=o.mark;return raw;};
+/* 지워진 기록 되살리기. 첫 클리어 표(R62)는 그 맵을 정말 깼을 때만 적히고, 마지막 맵을 깨면 엔딩이 같은 순간에 적힌다 */
+const LAST='cult04',ended=raw=>raw?.progress?.[L0]?.[LAST]===true;
+function mend(raw){const id=raw?.zone,P=raw?.progress?.[L0],C=raw?.progressionR62?.progression?.clears||raw?.progressionR62?.clears;
+ /* 불러오다 꺼진 저장: 그 맵 안에 서 있는데 첫 클리어 표에는 있고 깬 기록만 없다 */
+ if(raw?.layer!==L0||!P||P[id]===true||C?.[L0+':'+id]!==true||raw.cheat777?.active===true||!regionById[id]?.records?.length||regionById[id].safe)return raw;
+ return {...raw,progress:{...raw.progress,[L0]:{...P,[id]:true}}};}
+const serializeBase=serializeSave;serializeSave=function(...a){if(loadingFrom)return fill(serializeBase.apply(this,a));return real(held=>{const raw=serializeBase.apply(this,a);if(held&&raw&&zone===live.id&&layer===L0)raw.memoryReplayR3355={version:1,zone:live.id,from:live.from,tier:live.tier,mode:live.mode};return raw;});};
 const restoreBase=restoreSave;restoreSave=async function(raw,...a){
+ raw=G(()=>mend(raw),raw);const end0=ended(raw);
  const prior=cur(),m=raw?.memoryReplayR3355,id=m?.zone,on=m?.version===1&&raw.zone===id&&raw.layer===L0&&!!regionById[id]&&!regionById[id].safe&&raw.progress?.[L0]?.[id]===true;let L=null,input=raw;
  if(on){const S={...raw.progress[L0]};delete S[id];input={...raw,progress:{...raw.progress,[L0]:S}};L={id,from:regionById[m.from]&&m.from!==id?m.from:'hub',stash:null,progress:null,room:null,tier:null,mode:null};}
- live=L;let out;try{out=await restoreBase.call(this,input,...a);}catch(e){live=prior;throw e;}
+ live=L;let out;const from=loadingFrom;loadingFrom=L?{id,mark:m,ended:end0}:null;try{out=await restoreBase.call(this,input,...a);}catch(e){live=prior;throw e;}finally{loadingFrom=from;}
  if(out===false){live=prior;return out;}
- if(L){L.progress=progress;L.room=room;L.tier=tierOk(m.tier)?m.tier:tierOf(id);L.mode=tierOk(m.mode)?m.mode:L.tier;live=L;if(zone===id&&layer===L0){undone();stats.restored++;}else{progress[L0][id]=true;live=null;}saveGame(false);}
+ const back=end0&&ending[L0]!==true;if(back)ending[L0]=true;
+ if(L){L.progress=progress;L.room=room;L.tier=tierOk(m.tier)?m.tier:tierOf(id);L.mode=tierOk(m.mode)?m.mode:L.tier;live=L;if(zone===id&&layer===L0){undone();stats.restored++;}else{progress[L0][id]=true;live=null;}saveGame(false);}else if(back)saveGame(false);
  return out;};
 /* 다른 모드로 넘어가 방이 바뀌었으면 다시 하기를 접는다 */
 /* 다시 하는 동안 지역 이름 곁에 표시하고, 도중에 낮춘 난이도를 적어 둔다 */

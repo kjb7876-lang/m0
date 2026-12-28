@@ -20083,6 +20083,12 @@
     "assets/r3351/slash/lauren.webp",
     "assets/r3351/slash/slayer.webp",
     "memory-replay-r3355.js",
+    "assets/r3420/icons.webp",
+    "boss-skill-core-r3420.js",
+    "boss-skill-data-r3420.js",
+    "boss-skill-fight-r3421.js",
+    "boss-skill-window-r3422.js",
+    "story-hell-r3400.js",
     "video-switch-r3550.js"
   ],
   "mediaPaths": [
@@ -21158,5 +21164,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "561490f7b0a0c2b0bda733439caef2e4c60526f7254529b169754243ca53540c"
+  "runtimeManifestSHA256": "99ee526f4464d4be84ecace83869a296c88dabe95af1bb7e21ea25ddab2a2f67"
 }

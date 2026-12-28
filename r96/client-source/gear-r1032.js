@@ -47,7 +47,7 @@ const lvOf=v=>{v=Math.floor(+v);return Number.isFinite(v)?Math.max(0,Math.min(MA
 function cost(n){n=+n;if(!Number.isInteger(n)||n<1||n>MAX)return Infinity;return BASE*n*n;}
 function effects(l){const s=lvOf(l?.seal),r=lvOf(l?.rose),w=lvOf(l?.weapon);
  return {lifesteal:.005+.01*s,defense:.02+.03*s,ego:.05+.07*s,critChance:.05+.03*r,critMult:1.5+.1*r,echo:ECHO_RATIO,damage:.07*w,cdr:.03*w};}
-const KIND=Object.freeze({mob:1,elite:3,mid:8,boss:30,quest:15}),DIFF=Object.freeze({easy:.75,normal:1,hard:1.5,combat:1.5});
+const KIND=Object.freeze({mob:1,elite:3,mid:8,boss:30,quest:15}),DIFF=Object.freeze({easy:.75,normal:1,hard:1.5,hell:4.5,combat:1.5});
 function gain(c){if(!c)return 0;const sv=c.survival===true;if(!sv&&c.layer!=='DREAM')return 0;/* 11:08Z: 사몽 층·무한생존만 */
  const b=KIND[c.kind]||0,d=Object.prototype.hasOwnProperty.call(DIFF,c.diff)?DIFF[c.diff]:1,i=Number.isFinite(+c.index)?Math.max(0,+c.index):0;
  const v=b*d*Math.min(3,1+i/20)*(sv?1.25:1);return Number.isFinite(v)?Math.max(0,v):0;}

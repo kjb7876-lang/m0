@@ -797,7 +797,7 @@ function heroSkill(){newAct();const H=R.H,B=R.B,Q=rankSkill(Q3D,rank3d('q'));pla
  else{for(const a of [-6,0,6])shoot(Q.dmg/3,a);hfx('flash');if(!hfx('q'))spawnFx('hq',{use:'air',role:'air',x:H.x-Math.sin(H.yaw)*.8,y:1.3,z:H.z-Math.cos(H.yaw)*.8,size:1.8,dur:.3,fade:true});}}
 // ── R1496 공명 방어·W/E/R/F 기술·난이도 ──
 /* R1505 SWB-001: 끝난(비활성) 무한생존 세션 난이도가 스토리 탑에 새지 않게 — 생존 중일 때만 생존 난이도 */
-function diffName(){return G(()=>{const ss=window.__STORYWORLD_SURVIVAL_R600__.wings.S();return ss&&ss.active?ss.diff:null;},null)||G(()=>room.difficultyR63,null)||'normal';}
+function diffName(){return G(()=>{const ss=window.__STORYWORLD_SURVIVAL_R600__.wings.S();return ss&&ss.active?ss.diff:null;},null)||G(()=>room.difficultyR63==='hell'?'hard':room.difficultyR63,null)||'normal';}/* R3400: 이야기의 헬은 탑에 없는 이름 → 하드로 본다 */
 /* R2100 자아 회복도: 영웅이 주는 피해와 보스 초당 상한을 층 권장치에 맞춰 함께 바꾼다. r2100 이 없으면 1 */
 const selfFloor=()=>G(()=>TWR().state().floor,1),selfHit=()=>G(()=>window.__STORYWORLD_SELF_RECOVERY_R2100__.tower3d(selfFloor()),1),selfCap=()=>G(()=>window.__STORYWORLD_SELF_RECOVERY_R2100__.cap3d(selfFloor()),1);
 function diffNow(){const d=diff3d(diffName()),g=G(()=>SV3().towerGrowth(selfFloor()),null)||{hit:1,vital:1};return{...d,hero:d.hero*selfHit()*g.hit/(G(()=>SV3().towerTough(selfFloor(),'full3d'),1)||1),boss:d.boss/g.vital};}
