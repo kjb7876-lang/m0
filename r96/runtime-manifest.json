@@ -36159,8 +36159,8 @@
     },
     {
       "path": "assets/r1590/ep1b02-boss-sloth-man.glb",
-      "bytes": 915048,
-      "sha256": "26e90586167d9699ae1500a4cf9a4c6ed8ff6ae06f0f432cdd6de72a06c15fbb"
+      "bytes": 1027696,
+      "sha256": "f3133851ec2d6e99bf3c073bb2f2a35d8a815be0f9e9e7c0593a82b3e94ceb24"
     },
     {
       "path": "assets/r1590/ep1b02-boss-sloth-shell.glb",
@@ -36174,13 +36174,13 @@
     },
     {
       "path": "assets/r1590/ep1b03-boss-leviathan.glb",
-      "bytes": 527580,
-      "sha256": "3f0de9b9bd45b542ce21e046b1047f596c4a9d3a8a26abf51b8f7b08bbe637e3"
+      "bytes": 702572,
+      "sha256": "2dde3f3f5eb105410b55bcb9ea066f51c14466b1d188fd8f6da5eda406cfffa0"
     },
     {
       "path": "assets/r1590/ep1b04-boss-beelzebub.glb",
-      "bytes": 1252812,
-      "sha256": "9f4895866ed214f407af43b018fdc9a5511b16d003490aa5601b39441443969f"
+      "bytes": 1287092,
+      "sha256": "c5aed72ad72a1723c6f65b6006857322d64af4bfd37fb1040e0490c2e0781eea"
     },
     {
       "path": "assets/r1590/ep1b04-boss-kitchen-overseer.glb",
@@ -36189,8 +36189,8 @@
     },
     {
       "path": "assets/r1590/ep1b05-boss-seoyun.glb",
-      "bytes": 1064280,
-      "sha256": "520b545d1f49158d88a351a2963fef6368a0c1ccbd1fe8b27dfd98f34c11aeff"
+      "bytes": 1095140,
+      "sha256": "4b6b2f8e25753c8bb7d0897901b0862c30abed6e8eb9808f0d184fc4731f580e"
     },
     {
       "path": "assets/r1590/ep1b05-boss-stage-director.glb",
@@ -36209,8 +36209,8 @@
     },
     {
       "path": "assets/r1590/ep1b06-boss-mammon.glb",
-      "bytes": 750636,
-      "sha256": "898c34d33f8c014e33f37ba01098866117de5cb7d20ba4283d5dd64820bfb8f6"
+      "bytes": 849440,
+      "sha256": "9b8882783945c7d49825b5306ded7365171d65957b7ace93215b30e80237f425"
     },
     {
       "path": "assets/r1590/ep1b06-boss-white-guest.glb",
@@ -36219,8 +36219,8 @@
     },
     {
       "path": "assets/r1590/ep1b06b-boss-mammon-boy.glb",
-      "bytes": 593972,
-      "sha256": "217e22332c9de0e5028255eceb5c7da6f221532ecb553f85a1e4b9e683f8ba77"
+      "bytes": 714248,
+      "sha256": "e6ab96d81c58612dc196e314663380316a4e2016d00d27e63d2e10cc75852ca4"
     },
     {
       "path": "assets/r1590/ep1b06b-boss-thorn-warden.glb",
@@ -36234,8 +36234,8 @@
     },
     {
       "path": "assets/r1590/ep1b07-boss-wrath-ear.glb",
-      "bytes": 747840,
-      "sha256": "7364938d08dd77e40b61c86ccdbc1b710a9e3d802fe56a963606bdfb811016a7"
+      "bytes": 865260,
+      "sha256": "79dcebdbd63b7514bb3ec88790c5579b427ce8c2b20e81b9794eef2e32caaa3b"
     },
     {
       "path": "assets/r1590/ep1b08-boss-corpse-bodyguard.glb",
@@ -36665,7 +36665,7 @@
     {
       "path": "assets/r1600/lauren-motion.bin",
       "bytes": 238608,
-      "sha256": "23d1b34538bd3b9f0b5973bc96a9db6e7db93b30ee56b69084b582e203311084"
+      "sha256": "33ca206b2081f02deb404f834804b67678b6ebb3fc3503da8e0319158a6ed820"
     },
     {
       "path": "assets/r1600/michaela-3d.glb",
@@ -99994,8 +99994,8 @@
     },
     {
       "path": "boss3d-beat-r2655.js",
-      "bytes": 22627,
-      "sha256": "157263c65220cd5d490739b4a0f98c861e63538700c93c47e9ad358633742602"
+      "bytes": 23441,
+      "sha256": "09bcb5e251b0ef77bf44151b2a66d558cfc88e6e5d77b1ef9c5b2bd4c26d298c"
     },
     {
       "path": "boss3d-kinds-a.js",
@@ -100004,8 +100004,8 @@
     },
     {
       "path": "boss3d-kinds-b.js",
-      "bytes": 8342,
-      "sha256": "d82abcda86980c4c1e5ca992118f8ad350d38df733732e02a768f7752be17f49"
+      "bytes": 8448,
+      "sha256": "aba7f76f21c696bdb7c70702502553c98e01a1f3d251c29960969cf5f53d5479"
     },
     {
       "path": "boss3d-kinds-c.js",
@@ -104399,7 +104399,7 @@
     }
   ],
   "fileCount": 20879,
-  "totalBytes": 2960736034,
+  "totalBytes": 2961426234,
   "webHTMLSha256": "001055b2f5ba299138a0d6fe792d8c24e385dbc043fd70f1a9e7fee0a9654af9",
   "largest": [
     {
