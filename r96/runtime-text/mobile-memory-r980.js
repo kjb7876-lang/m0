@@ -254,7 +254,7 @@ function tellCrash(){let t=null;try{t=active()&&JSON.parse(localStorage.getItem(
  try{const n=document.createElement('div');n.id='crashNoteR3316';n.setAttribute('role','status');
   n.textContent='지난번에 게임이 갑자기 꺼졌어요.\n꺼진 때: '+(t.where?t.where+(t.step==='enter'?'에 들어가는 중':'에서 놀던 중'):(t.step==='enter'?'들어가는 중':'놀던 중'))+(t.hero?' · '+t.hero:'');
   n.style.cssText='position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 4px);z-index:2147483000;padding:6px 12px;background:rgba(12,10,14,.92);border:1px solid #6b5636;color:#e9dcc0;font:13px/1.45 "Nanum Myeongjo",AppleMyungjo,"Noto Serif KR",serif;text-align:center;word-break:keep-all;white-space:pre-line';
-  if(window.innerWidth>window.innerHeight)n.style.left='57%';/* 가로에서는 비어 있는 오른쪽에 */
+  if(window.innerWidth>window.innerHeight)n.style.cssText+=';left:auto;width:max-content;max-width:60%;box-sizing:border-box;bottom:auto;top:calc(env(safe-area-inset-top,0px) + 8px);right:calc(env(safe-area-inset-right,0px) + 12px)';/* 가로에서는 단추가 없는 오른쪽 위에 */
   n.onclick=()=>n.remove();document.body.appendChild(n);setTimeout(()=>n.remove(),15000);}catch(e){fail(e);}}
 let lastCrash=null;
 function startTrail(){tellCrash();setInterval(trail,1000);const leave=()=>{away=true;if(active())gone();},back=()=>{away=false;};
