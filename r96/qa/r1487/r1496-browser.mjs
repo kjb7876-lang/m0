@@ -17,6 +17,8 @@ const skip=()=>p.evaluate(()=>{for(let i=0;i<160&&storyScene;i++)advanceScene();
 await p.evaluate(async()=>{await window.__STORYWORLD_CHEAT777__.activate('777');});await p.waitForFunction(()=>!loading,null,{timeout:90000});await skip();
 const st=()=>p.evaluate(A+'.state()');const qa=(fn,...a)=>p.evaluate(([fn,a])=>window.__STORYWORLD_TOWER_FULL3D_R1487__.qa[fn](...a),[fn,a]);
 const waitT=async(sec,wall=120000)=>{const t0=(await st()).t,w0=Date.now();while(Date.now()-w0<wall){const s=await st();if(!s.active||s.t-t0>=sec)return s;await p.waitForTimeout(120);}return st();};
+// A 는 누르고 있는 동안 도는 장면에서만 나간다: 게임 시간이 한 칸 갈 때까지 누른다(R3350)
+const tapA=async()=>{await p.keyboard.down('a');await waitT(1e-4);await p.keyboard.up('a');};
 const N=await p.evaluate(A+'.pure.trialFloor(window.__STORYWORLD_TOWER_R1431__.roster())');
 await p.evaluate(n=>window.__STORYWORLD_TOWER_R1431__.enter({floor:n}),N);
 await p.waitForFunction(()=>{const s=window.__STORYWORLD_TOWER_FULL3D_R1487__.state();return s.active&&s.phase==='fight';},null,{timeout:180000});
@@ -77,7 +79,7 @@ await waitT(1.5);
   if(k==='w'){try{await p.screenshot({path:OUT+'ranged-w.png'});}catch(_){}}await waitT(1);}
  const st7=await p.evaluate(A+'.inspect().stats'),hfOn7=await p.evaluate(()=>{const H=window.__STORYWORLD_TOWER_HEROFX_R1511__;return !!(H&&H.on());});
  if(hfOn7){ok('⑦ 원거리 이펙트(R1511 기억사수 프레임 시트 W·E·R)',st7.hfx&&['w','e','r'].every(k=>st7.hfx[k]>=1),st7.hfx);
-  await p.keyboard.press('a');const ops=[];for(let i=0;i<6;i++){await waitT(.08);ops.push(...(await qa('fxList')).filter(f=>/^x:/.test(f.key)&&f.vis&&f.role!=='hit').map(f=>f.op));}const cm=Math.max(0,...ops);ok('⑦ 이펙트 불투명도 ≤ .666(R1511 시트)',ops.length>0&&cm>0&&cm<=.666,{cm,n:ops.length});}
+  await tapA();const ops=[];for(let i=0;i<6;i++){await waitT(.08);ops.push(...(await qa('fxList')).filter(f=>/^x:/.test(f.key)&&f.vis&&f.role!=='hit').map(f=>f.op));}const cm=Math.max(0,...ops);ok('⑦ 이펙트 불투명도 ≤ .666(R1511 시트)',ops.length>0&&cm>0&&cm<=.666,{cm,n:ops.length});}
  else{const c=st7.ngCasts||{};ok('⑦ 원거리 이펙트(choir-rail·paper-tempest·crownfall)',c['choir-rail']>=1&&c['paper-tempest']>=1&&c['crownfall']>=1,c);const cm=st7.ngCapMax;ok('⑦ 이펙트 불투명도 배율 ≤ .666(첫 0.1초 .6)',typeof cm==='number'&&cm>0&&cm<=.666,cm);}}
 const ins=await p.evaluate(A+'.inspect()');ok('⑥ 오버레이 오류 0·페이지 오류 0',ins.stats.errors===0&&errs.length===0,{e:ins.lastError,errs:errs.slice(0,3)});
 await b.close();console.log(fail?'R1496 브라우저 실패 '+fail:'R1496 브라우저 통과');process.exit(fail?1:0);
