@@ -42,13 +42,9 @@ const alive=e=>!!e&&e.hp>0&&!e.deadRecorded&&!e.dead&&!e.ally&&!e.friendly&&!e.d
 const paused=()=>G(()=>!started||modal||loading||!!storyScene,true);
 const mix=chooser(),seen=new Set();let casts=[],serial=0,dealing=false,arena=null,actor=null,lastT=0;
 function clear(){casts=[];seen.clear();mix.reset();}
-/* 휴대폰: 일곱 장을 통째로 풀면 40MB 남짓이다 → 한 장씩 불러 가로세로 절반(한 장 1.5MB)으로 줄인 것만 쥐고 원본은 놓는다. 장착에서 빠지면 그것도 놓는다 */
-const phone=()=>G(()=>window.__STORYWORLD_MOBILE_R63__.isMobile(),false)===true,small=new Map();let fetching=false;
-function shrink(path){const q=small.get(path);if(q?.c)return q.c;if(fetching||q&&performance.now()<q.again)return null;const row={c:null,again:Infinity};small.set(path,row);fetching=true;const i=new Image();
- const end=ok=>{fetching=false;i.onload=i.onerror=null;if(!ok)row.again=performance.now()+4000;i.src='';};
- i.onload=()=>{try{if(small.get(path)!==row){end(true);return;}const c=document.createElement('canvas');c.width=i.naturalWidth>>1;c.height=i.naturalHeight>>1;const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(i,0,0,c.width,c.height);c.r3421Half=true;row.c=c;end(true);}catch(e){fail(e);end(false);}};i.onerror=()=>end(false);i.decoding='async';i.src=G(()=>urlFor(path),path);return null;}
-function trim(){if(!small.size)return;const keep=new Set(load().map(s=>s.row.sheet.path));for(const [k,q] of small)if(!keep.has(k)&&!casts.some(C=>C.s.row.sheet.path===k)){if(q.c)q.c.width=q.c.height=0;small.delete(k);}}
-const asked=new Map();function image(path){if(phone())return shrink(path);const im=G(()=>readyImage(path)?.image,null);if(im)return im;const t=G(()=>performance.now(),0);if(t-(asked.get(path)??-1e9)>1500){asked.set(path,t);G(()=>Promise.resolve(ensureImages([path])).catch(()=>{}));}return null;}
+const phone=()=>G(()=>window.__STORYWORLD_MOBILE_R63__.isMobile(),false)===true;
+/* 그림은 엔진의 그림 보관함으로만 부른다: 휴대폰은 R980 이 큰 그림을 절반 사본으로 올리고, 방을 옮기면 엔진이 비운다. 따로 줄인 캔버스를 쥐어 보았더니 휴대폰 화면에서 한 장면이 0.5~0.9초 멈췄다(2026-12-28 측정) */
+const asked=new Map();function image(path){const im=G(()=>readyImage(path)?.image,null);if(im)return im;const t=G(()=>performance.now(),0);if(t-(asked.get(path)??-1e9)>1500){asked.set(path,t);G(()=>Promise.resolve(ensureImages([path])).catch(()=>{}));}return null;}
 const clearTo=(a,b)=>G(()=>clearLine(a,b),true)!==false,wall=(x,y)=>G(()=>blocked(x,y,.2,room),false)===true;
 function onHit(e,src){const list=load();if(!list.length||dealing)return;const p=P(),r=R(),B=BP();if(!p||!r?.enemies||!(p.hp>0)||paused()||!B?.actionKey||!B.isLocal(p))return;const key=B.actionKey(src,p);if(key==null)return;
  if(arena!==r||actor!==p||T()<lastT){clear();arena=r;actor=p;}if(seen.has(key))return;if(seen.size>=192)seen.delete(seen.values().next().value);seen.add(key);if(casts.length>=RULE.CASTS)return;
@@ -64,7 +60,7 @@ function strike(C,q){stats.strikes++;const r=C.room;dealing=true;try{for(const e
    if(C.s.trait==='h'&&!C.healed&&P()===C.p&&C.p.hp>0){C.healed=true;const m=G(()=>maxHP(),0),b=C.p.hp;if(m>b){C.p.hp=Math.min(m,b+m*RULE.HEAL);stats.healed+=C.p.hp-b;}}}}finally{dealing=false;}}
 function step(){const t=T();if(t<lastT-.01||R()!==arena||P()!==actor||!(P()?.hp>0)){if(casts.length||seen.size)clear();lastT=t;return;}lastT=t;if(!casts.length)return;for(const C of casts){for(const q of C.rows)if(!q.hit&&t>=q.t+C.lead){q.hit=true;strike(C,q);if(R()!==C.room||P()!==C.p){clear();return;}}}casts=casts.filter(C=>t<C.end);if(casts.length)arm();}
 /* 때린 순간은 엔진 hitEnemy 안의 영물 패시브(SpiritBeastPassive.onHit) 바로 다음 줄에서 부른다: 근접 기본 공격은 바깥에서 보면 출처가 비어 있다 */
-let warmAt=0;if(typeof tick==='function'){const base=tick;tick=function(...a){const r=base.apply(this,a);try{if(!paused()){const t=performance.now();if(t>=warmAt){warmAt=t+1500;/* 장착한 것의 그림만 미리 부른다 */if(started&&BP()?.isLocal(P())){for(const s of load())image(s.row.sheet.path);trim();}}step();}}catch(err){fail(err);}return r;};}
+let warmAt=0;if(typeof tick==='function'){const base=tick;tick=function(...a){const r=base.apply(this,a);try{if(!paused()){const t=performance.now();if(t>=warmAt){warmAt=t+1500;/* 장착한 것의 그림만 미리 부른다 */if(started&&BP()?.isLocal(P()))for(const s of load())image(s.row.sheet.path);}step();}}catch(err){fail(err);}return r;};}
 
 // ── 그리기 ── 적의 것과 다르게 옅고 희게. filter 는 밝기·채도만(기록기 안전)
 const TINT='saturate(.5) brightness(1.4)',SENT={type:'r3421-fx',x:0,y:0,age:0,life:Infinity};
@@ -72,11 +68,11 @@ function arm(){const l=G(()=>effects,null);if(Array.isArray(l)&&!l.includes(SENT
 /* 진하기: 피어오름 → 닿는 순간 가장 또렷 → 옅어짐. 몸을 덮는 자리는 .3 까지(R1369) */
 function shade(u,cover,x=RULE.ALPHA){const k=u<.12?.35+u*5:u>.6?Math.max(0,1-(u-.6)/.4):1;return clamp(k,0,1)*(cover?Math.min(RULE.BODY,x*.5):Math.min(RULE.ALPHA,x));}
 function draw(){const c=G(()=>ctx,null);if(!c||!casts.length)return;const t0=performance.now(),t=T(),calm=G(()=>settings.lowFx||settings.reducedMotion,false)===true,a=project(0,0),b=project(1,0),U=Math.hypot(b.x-a.x,b.y-a.y)*1.25,p=P(),hq=project(p.x,p.y),ah=G(()=>actorHeight(),0)||U*1.7,level=clamp(+G(()=>window.__STORYWORLD_HIT_TRANSLUCENT_R1271__.level(),RULE.ALPHA)||RULE.ALPHA,.05,1);/* 설정 '이펙트 불투명도' */
- for(const C of casts){const sh=C.s.row.sheet,im=image(sh.path);if(!im)continue;const life=sh.n/sh.fps,z=im.r3421Half?.5:1,W=U*RULE.SIZE*sh.scale*(C.s.trait==='w'?1.12:1)*sh.w/256*(sh.h>sh.w?256/sh.h*1.1:1),H=W*sh.h/sh.w;
+ for(const C of casts){const sh=C.s.row.sheet,im=image(sh.path);if(!im)continue;const life=sh.n/sh.fps,W=U*RULE.SIZE*sh.scale*(C.s.trait==='w'?1.12:1)*sh.w/256*(sh.h>sh.w?256/sh.h*1.1:1),H=W*sh.h/sh.w;
   C.rows.forEach((q,i)=>{const e=t-q.t;if(e<0||e>=life||calm&&q.k>2/* 효과 줄이기: 겨눈 자리와 둘만 */)return;const f=Math.min(sh.n-1,Math.floor(e*sh.fps)),s=project(q.x,q.y),x=s.x-W/2,y=s.y-H*sh.py/sh.h;if(x>innerWidth*1.2||x+W<-innerWidth*.2)return;
    const cover=Math.min(x+W*.8,hq.x+ah*.2)-Math.max(x+W*.2,hq.x-ah*.2)>ah*.12&&Math.min(y+H,hq.y)-Math.max(y,hq.y-ah)>ah*.3&&q.x+q.y>p.x+p.y-.2,al=shade(e/life,cover,level);if(al<=.01)return;
    if(q.flip===undefined){const d=s.x-hq.x;q.flip=!!sh.face&&Math.abs(d)>U*.35&&Math.sign(d)!==sh.face;}
-   const put=()=>{c.save();try{c.globalAlpha=al;c.filter=TINT;if(q.flip){c.translate(s.x,0);c.scale(-1,1);c.translate(-s.x,0);}c.drawImage(im,f%sh.cols*sh.w*z,Math.floor(f/sh.cols)*sh.h*z,sh.w*z,sh.h*z,x,y,W,H);}finally{c.restore();}};
+   const put=()=>{c.save();try{c.globalAlpha=al;c.filter=TINT;if(q.flip){c.translate(s.x,0);c.scale(-1,1);c.translate(-s.x,0);}c.drawImage(im,f%sh.cols*sh.w,Math.floor(f/sh.cols)*sh.h,sh.w,sh.h,x,y,W,H);}finally{c.restore();}};
    if(typeof c.scope==='function')c.scope({id:'hero-r3421:'+C.id+':'+i,kind:'effect',ownerType:'player',x:q.x,y:q.y,groundAligned:false,r1369edge:true,sourcePath:sh.path},put);else put();stats.draws++;});}
  stats.ms+=performance.now()-t0;stats.frames++;}
 if(typeof drawEffect==='function'){const base=drawEffect;drawEffect=function(f,...a){if(f&&f.type==='r3421-fx'){try{draw();}catch(err){fail(err);}return;}return base.apply(this,[f,...a]);};}
@@ -100,5 +96,5 @@ let now3=null;const floatTower=name=>window.__STORYWORLD_BOSS_SKILL_WINDOW_R3422
 {const B=window.__STORYWORLD_TOWER_BEAST_R3280__;if(B?.mount)window.__STORYWORLD_TOWER_BEAST_R3280__=F({...B,mount(env){const base=B.mount(env);try{return load().length?tower(env,base):base;}catch(e){fail(e);return base;}}});}
 
 window.__STORYWORLD_BOSS_SKILL_FIGHT_R3421__=F({revision:REV,RULE,TRAITS,SHAPES,specOf,load,cast:(i=0)=>{const s=load()[i],p=P(),r=R();if(!s||!p||!r)return false;const e=r.enemies.filter(alive).sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y))[0];if(!e||!image(s.row.sheet.path))return false;if(arena!==r||actor!==p){clear();arena=r;actor=p;}return !!cast(s,p,e,r.enemies.filter(o=>o!==e&&alive(o)&&Math.hypot(o.x-e.x,o.y-e.y)<6));},
- casts:()=>casts,tower:()=>now3,onHit,clear,pure:F({spots,chooser,shade}),reset(){for(const k of Object.keys(stats))stats[k]=0;},inspect:()=>({revision:REV,...stats,live:casts.length,small:[...small.values()].filter(q=>q.c).length,lastError})});
+ casts:()=>casts,tower:()=>now3,onHit,clear,pure:F({spots,chooser,shade}),reset(){for(const k of Object.keys(stats))stats[k]=0;},inspect:()=>({revision:REV,...stats,live:casts.length,lastError})});
 })();

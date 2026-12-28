@@ -5,7 +5,7 @@ const {chromium}=createRequire(import.meta.url)('playwright');
 const SITE=process.env.SW_URL||'http://127.0.0.1:4410/m0/',OUT=process.env.OUT||fs.mkdtempSync(path.join(os.tmpdir(),'r3420-'));fs.mkdirSync(OUT,{recursive:true});
 const b=await chromium.launch({env:{...process.env,LANG:'C.UTF-8',LC_ALL:'C.UTF-8'}}),errors=[],checks=[];
 const ok=(n,p,d='')=>{checks.push(!!p);console.log((p?'PASS ':'FAIL ')+n+' '+(typeof d==='string'?d:JSON.stringify(d)).slice(0,900));};
-async function run(name,o){const phone=name!=='pc',c=await b.newContext({viewport:{width:1280,height:720},deviceScaleFactor:2,locale:'ko-KR',timezoneId:'Asia/Seoul',...o});c.setDefaultTimeout(180000);
+async function run(name,o){const phone=name!=='pc',c=await b.newContext({viewport:{width:1280,height:720},deviceScaleFactor:1,locale:'ko-KR',timezoneId:'Asia/Seoul',...o});c.setDefaultTimeout(180000);
  const p=await c.newPage();p.on('pageerror',e=>errors.push(name+' '+String(e?.stack||e).slice(0,300)));await p.goto(SITE,{timeout:180000,waitUntil:'domcontentloaded'});await p.locator('#campaignNew54').click();await p.locator('#slotConfirmR73').click();
  const idle=()=>p.waitForFunction(()=>started&&!loading&&!window.__STORYWORLD_SAVE_SLOTS_R73__.inspect().busy,null,{timeout:240000}),clear=()=>p.evaluate(()=>{for(let i=0;i<160&&storyScene;i++)advanceScene();if(modal)closePanel(true);});
  const shot=n=>p.screenshot({path:path.join(OUT,`${name}-${n}.jpg`),type:'jpeg',quality:88}),wait=ms=>p.waitForTimeout(ms),st=()=>p.evaluate(()=>({w:__STORYWORLD_BOSS_SKILL_WINDOW_R3422__.state(),i:__STORYWORLD_BOSS_SKILLS_R3420__.inspect(),e:__STORYWORLD_BOSS_SKILL_WINDOW_R3422__.inspect().lastError}));
@@ -41,9 +41,9 @@ async function run(name,o){const phone=name!=='pc',c=await b.newContext({viewpor
  // ⑦ 스스로 나가는 스킬: 보스 앞에서 하나씩
  /* 앞 검사 사이에 방이 비었을 수 있다 → 헬로 다시 들어간다 */for(let i=0;i<6&&!await p.evaluate(()=>room.difficultyR63==='hell'&&room.enemies.some(e=>e.hp>0&&(e.boss||e.midboss)));i++){await p.evaluate(()=>{delete world['STORY:dist03'];progress.STORY.dist03=false;return enterRegion('dist03',null,{layer:'STORY',restore:true,difficultyR63:'hell'});});await idle();await wait(1200);await clear();}
  await p.evaluate(()=>{const e=room.enemies.find(e=>e.boss||e.midboss)||room.enemies[0];e.spawnState='active';e.hp=e.maxHp=1e9;window.__boss=e;room.enemies=[e];});
- const place=()=>p.evaluate(()=>{const e=window.__boss;let a=[1.8,0];for(const q of [[1.8,0],[0,1.8],[1.4,-1.4],[-1.8,0]])if(!blocked(player.x+q[0],player.y+q[1],.4,room)){a=q;break;}e.x=player.x+a[0];e.y=player.y+a[1];});await place();await p.waitForFunction(()=>{const F=__STORYWORLD_BOSS_SKILL_FIGHT_R3421__;return F.load().filter(s=>readyImage(s.row.sheet.path)).length>=7||F.inspect().small>=7;},null,{timeout:60000}).catch(()=>{});
+ const place=()=>p.evaluate(()=>{const e=window.__boss;let a=[1.8,0];for(const q of [[1.8,0],[0,1.8],[1.4,-1.4],[-1.8,0]])if(!blocked(player.x+q[0],player.y+q[1],.4,room)){a=q;break;}e.x=player.x+a[0];e.y=player.y+a[1];});await place();await p.waitForFunction(()=>{const F=__STORYWORLD_BOSS_SKILL_FIGHT_R3421__;return F.load().filter(s=>readyImage(s.row.sheet.path)).length>=7;},null,{timeout:60000}).catch(()=>{});
  for(const i of [0,3]){await place();await p.evaluate(i=>__STORYWORLD_BOSS_SKILL_FIGHT_R3421__.cast(i),i);await wait(phone?420:420);await shot('8-cast'+i);await wait(1200);}
- const f=await p.evaluate(()=>__STORYWORLD_BOSS_SKILL_FIGHT_R3421__.inspect());ok(name+' 스킬이 그려지고 오류가 없다',f.draws>0&&!f.lastError,f);if(phone)ok(name+' 휴대폰은 절반 크기 그림 일곱 장만 쥔다',f.small===7,f.small);
+ const f=await p.evaluate(()=>__STORYWORLD_BOSS_SKILL_FIGHT_R3421__.inspect());ok(name+' 스킬이 그려지고 오류가 없다',f.draws>0&&!f.lastError,f);
  // ⑧ 얻은 순간: 진짜 헬 보스 처치
  const h0=(await st()).i.got;await p.evaluate(()=>{const e=window.__boss;room.difficultyR63='hell';e.hp=0;killEnemy(e);});await p.waitForSelector('#r3422Card.on',{timeout:60000}).catch(()=>{});await wait(500);ok(name+' 헬 보스를 이기면 쪽지가 뜬다',(await st()).i.got===h0+1&&await p.evaluate(()=>!!document.querySelector('#r3422Card.on')),(await st()).i);await shot('9-gain');
  // ⑨ 가득 찬 때
