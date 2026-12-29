@@ -10,6 +10,7 @@ const T3={Vector3:V3,Vector4:V4,BufferAttribute:class{constructor(a,s){this.arra
 class Mat{constructor(o={}){this.userData={};this.opacity=1;this.version=0;this.disposed=0;this.L=[];Object.assign(this,o);}set needsUpdate(v){if(v)this.version++;}onBeforeCompile(){}customProgramCacheKey(){return this.onBeforeCompile.toString();}
  clone(){const c=new Mat({name:this.name,opacity:this.opacity});c.userData=JSON.parse(JSON.stringify(this.userData));return c;}addEventListener(k,f){this.L.push(f);}removeEventListener(){}dispose(){this.disposed++;this.L.forEach(f=>f({target:this}));}}
 const SH=()=>({uniforms:{},vertexShader:'void main() {\n}',fragmentShader:'void main() {\ngl_FragColor=vec4(1.);\n#include <colorspace_fragment>\n}'});
+const fin0=v=>typeof v==='number'&&Number.isFinite(v)&&v>0;
 const uni=m=>{const s=SH();m.onBeforeCompile(s);return s.uniforms.r3580L?.value;};
 const whiteAt=(a,big)=>{const T=big?.05:.08;return a>=0&&a<T?(big?.24:.42)*(1-.5*a/T):0;},flashMix=(v,big)=>[1+v,(big?.1:.36)*v];
 function make({ls={},tower=false,flash=1,white=true,ash=false,glow=0}={}){
@@ -42,6 +43,14 @@ for(const [nm,o] of [['광과민 0',{flash:0}],['흰빛 설정 끔',{white:false
 // ③ 때리기 직전: 끝 .45초에만, 점점 밝게, 닿으면 꺼짐. 붉지 않음. 쏘는 몹도
 {const w=make(),m=new Mat(),i=body(w,[m]),e=E();const at=el=>{e.attack={elapsed:el,castWindup150:1};const q=frame(w,[[i,e]],1+el)[0];return q===m?null:uni(q);};eq(at(0),null,'준비 첫머리에는 없음');eq(at(.5),null,'닿기 .5초 앞에도 없음');const a=at(.7),b=at(.85),c=at(.98);ok(a&&b&&c&&a.w<b.w&&b.w<=c.w,'점점 밝게');ok(c.w>=1.25&&c.w<=1.7,'알아볼 만하되 타지 않게 '+c.w);ok(c.y>c.x*.7&&c.x>=c.z,'붉지 않은 따뜻한 빛 '+[c.x,c.y,c.z]);eq(at(1),null,'닿은 순간 꺼짐');eq(at(1.3),null,'거둘 때 없음');
  e.attack={elapsed:.25,shape154:{windup:.3}};ok(frame(w,[[i,e]],5)[0]!==m,'짧은 준비(.3초)도 밝아짐');e.attack={elapsed:NaN,castWindup150:1};eq(frame(w,[[i,e]],5.1)[0],m,'깨진 값');e.attack=null;e.rangedWindup=.8;eq(frame(w,[[i,e]],6)[0],m,'쏘기 첫머리');e.rangedWindup=.1;ok(frame(w,[[i,e]],6.7)[0]!==m,'쏘기 직전');}
+{// R3584 밝은 몸(깃털·흰 천)도 호박색으로: 예고빛이 맞은 흰빛과 헷갈리지 않게. 어두운 몸은 또렷이 밝아지게. 화면에 나오는 값(0~1 로 잘림)으로 잰다
+ const peak=(o={},el=.98)=>{const w=make(),m=new Mat(),i=body(w,[m]),e=E({attack:{elapsed:el,castWindup150:1},...o});const q=frame(w,[[i,e]],1)[0];return Object.assign(uni(q),{t:tint(q)});},tint=m=>{const s=SH();m.onBeforeCompile(s);ok(/\*r3584T\*r3580L\.w\+r3580L\.rgb/.test(s.fragmentShader),'셰이더 셈');const t=s.uniforms.r3584T.value;return [t.x,t.y,t.z];},out=(c,u)=>c.map((v,k)=>Math.min(1,Math.max(0,v*(u.t?.[k]??1)*u.w+[u.x,u.y,u.z][k]))),lum=c=>c[0]*.3+c[1]*.59+c[2]*.11;
+ const wh=(()=>{const w=make(),m=new Mat(),i=body(w,[m]),e=E();hit(w,e,1);return uni(frame(w,[[i,e]],1)[0]);})(),u=peak();
+ for(const [nm,c] of [['흰 깃털',[.82,.8,.76]],['흰 천',[.75,.72,.68]],['회색 돌',[.5,.5,.5]]]){const a=out(c,u),b=out(c,wh);ok(a[0]-a[2]>=.18,nm+': 노란 기가 뚜렷함 '+a.map(v=>v.toFixed(2)));ok(b[2]-a[2]>=.05&&(b[0]-b[2])<=(a[0]-a[2])-.12,nm+': 맞은 흰빛과 다른 색 '+b.map(v=>v.toFixed(2)));ok(lum(a)>=lum(c)+.1,nm+': 그래도 밝아짐');}
+ for(const [nm,c] of [['검은 갑옷',[.12,.11,.12]],['갈색 털',[.25,.18,.13]]]){const a=out(c,u);ok(lum(a)>=lum(c)*2,nm+': 어두운 몸은 두 배 넘게 밝아짐 '+a.map(v=>v.toFixed(2)));ok(a[1]>=a[0]*.6,nm+': 붉은 덩어리가 아님');ok(a[2]>=a[0]*.25,nm+': 레몬색이 아님 '+a.map(v=>v.toFixed(2)));}
+ {const w=make(),m=new Mat(),i=body(w,[m]),e=E();eq(tint(frame(w,[[i,e]],1)[0]).join(),'1,1,1','빛이 없으면 몸빛 그대로');hit(w,e,2);eq(tint(frame(w,[[i,e]],2)[0]).join(),'1,1,1','맞은 흰빛은 물들지 않음');}
+ // 몸이 클수록 조금 옅게(넓은 면이 영웅보다 먼저 보이지 않게). 작은 몸은 그대로, 아무리 커도 예고는 보임
+ const s=peak({defScale:1}),g=peak({defScale:1.8}),h=peak({defScale:6}),z=peak({defScale:.6});ok(g.x<s.x*.92&&g.w<s.w,'큰 몸은 조금 옅게 '+g.x+'/'+s.x);ok(h.x>=s.x*.55,'아주 큰 몸도 예고는 보임 '+h.x);eq(z.x,s.x,'작은 몸은 그대로');ok(peak({defScale:1.42}).x>=s.x*.8,'1.42배 떼 몹은 거의 그대로');ok(fin0(peak({defScale:NaN}).x),'깨진 크기');}
 {// 우두머리는 원래 약속(R1564b)의 불씨빛
  const w=make({glow:.25}),m=new Mat(),i=body(w,[m]),e=E({midboss:true,attack:{elapsed:.9,castWindup150:1}}),u=uni(frame(w,[[i,e]],1)[0]);ok(u.x>u.y*2,'우두머리는 불씨빛');near(u.w,.75,.03,'원화를 덜어 내는 몫');}
 {// 난전: 가까운 넷만. 맞은 빛이 예고빛보다 먼저
