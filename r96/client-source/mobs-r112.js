@@ -37,7 +37,7 @@ function prepare(id){const plan=PLAN[id],def=regionById?.[id];if(!plan||!def)ret
  for(const row of plan.cycle){if(!row)continue;const d=donor(row[0]);if(d.path)paths.add(d.path);for(const f of Object.values(d.profile?.frames||{}))if(f?.path)paths.add(f.path);}
  for(const p of paths)if(!(def.paths||[]).includes(p)&&typeof register==='function')register(p,'image','StoryWorld R112 몹 구성 · '+id);def.paths=[...paths];}
 // 그릴 몹이면 빌려 올 [원본 nativeId, 이름]을, 아니면 null을 돌려준다.
-function pick(e){if(!prefs.mix||!e||e.nativeId!=='murder04-e2')return null;const plan=PLAN[zoneOf(e)];if(!plan)return null;
+function pick(e){if(!prefs.mix||!e||e.nativeId!=='murder04-e2'||window.__STORYWORLD_THEME_MOBS_R3450__?.own())return null;/* R3450: 다른 지역 몹의 그림을 빌리지 않고 그 지역 몹의 색 변형이 선다 */const plan=PLAN[zoneOf(e)];if(!plan)return null;
  if(!ordinary(e)||/:r74-|:r40-/.test(String(e.id))||e.name==='뿌리 추적자')return null;
  if(!picks.has(e.id))picks.set(e.id,plan.cycle[hash(e.id)%plan.cycle.length]);return picks.get(e.id);}
 function view(e){const row=pick(e);if(!row)return null;const d=donor(row[0]),n=String(e.name||'').match(/\s(\d+)$/);
