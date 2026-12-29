@@ -74,8 +74,11 @@ const major=e=>!!(e.boss||e.midboss||e.persona||e.hero||e.r600Boss||e.r170Tower|
 const DREAM=/^사몽:/;
 const rowOf=n=>{const s=String(n||'').replace(DREAM,''),k=s.replace(SUF,'').trim();return Object.hasOwn(DROP,s)?DROP[s]:Object.hasOwn(DROP,k)?DROP[k]:null;};
 const coreOf=n=>{const s=String(n||'').replace(DREAM,'');return rowOf(s)&&Object.hasOwn(DROP,s)?s:s.replace(SUF,'').trim();};
+/** R3450: 사몽의 그 장 몹이 아니면 그 장 몹의 색 변형 */
+const THEME=()=>window.__STORYWORLD_THEME_MOBS_R3450__,themeOf=e=>THEME()?.rowFor?.(e,String(e.name||'').replace(DREAM,'').replace(SUF,'').trim())||null;
+const tintOf=t=>TINT[t]||THEME()?.tints?.[t]||null;
 /** 빠지는 몹이면 그 자리에 설 몹으로 바꾼다. 바꿨으면 true. */
-function see(e){if(!prefs.on||!e||e.r2291||typeof e.name!=='string'||major(e))return false;const q=rowOf(e.name);if(!q||(q.zone&&!q.zone.test(String(typeof room==='object'&&room?room.id:''))))return false;
+function see(e){if(!prefs.on||!e||e.r2291||typeof e.name!=='string'||major(e))return false;const q=themeOf(e)||rowOf(e.name);if(!q||(q.zone&&!q.zone.test(String(typeof room==='object'&&room?room.id:''))))return false;
  const from=e.name;e.name=from.replace(coreOf(from),q.as);e.r2291={from,as:q.as,tint:q.tint,label:q.label};if(typeof e.r373Name==='string')e.r373Name=e.r373Name.replace(coreOf(from),q.as);if(e.profile)e.profile={...e.profile,name:e.name};
  e.r200Shade=null;e.r380Mob=null;stats.taken++;return true;}
 /** 지금도 대신 선 몹인가 — 나중에 목표물('세뇌당한 기억의 조각' 석상)처럼 다른 것이 되면 제 그림·제 규칙으로 돌아간다 */
@@ -93,7 +96,7 @@ const MAX=32,PAINT=new Map();
 function bake(im,q){const w=im.naturalWidth||im.width,h=im.naturalHeight||im.height;if(!(w>0&&h>0))return null;const cv=document.createElement('canvas');cv.width=w;cv.height=h;const g=cv.getContext('2d');
  g.filter='brightness('+q.b+') contrast('+q.t+')';g.drawImage(im,0,0);g.filter='none';g.globalCompositeOperation='color';g.globalAlpha=q.k;g.fillStyle=q.c;g.fillRect(0,0,w,h);
  g.globalCompositeOperation='destination-in';g.globalAlpha=1;g.drawImage(im,0,0);g.globalCompositeOperation='source-over';stats.baked++;return cv;}
-function tinted(path,tint){const q=TINT[tint];if(!q||!path)return null;const key=path+'@r2291-'+tint,old=PAINT.get(key);if(old){PAINT.delete(key);PAINT.set(key,old);return old;}
+function tinted(path,tint){const q=tintOf(tint);if(!q||!path)return null;const key=path+'@r2291-'+tint,old=PAINT.get(key);if(old){PAINT.delete(key);PAINT.set(key,old);return old;}
  const row=typeof readyImage==='function'?readyImage(path):null;if(!row?.image)return null;try{const image=bake(row.image,q);if(!image)return null;/* R2179 렉: 표식이 없는 캔버스는 엔진이 '계속 바뀌는 그림'으로 보고 몹마다 장면마다 시트 전체를 베껴 다시 올린다(사몽 P-2 에서 한 장면 4.5번, 약 22ms). 테두리도 빠진다 */image.__storyworldStaticSource={path:key};const v={path:key,image};PAINT.set(key,v);imageCache.set(key,{...row,path:key,image,ready:true});
   while(PAINT.size>MAX){const k=PAINT.keys().next().value;PAINT.delete(k);imageCache.delete(k);}return v;}catch(e){fail(e);return null;}}
 // R200·R380 이 이름을 다시 고른 뒤에도 빠진 몹의 옛 그림이 나오지 않게 가장 바깥에서 한 번 더 본다
@@ -105,5 +108,5 @@ function share(){if(!prefs.on)return true;const D=window.__STORYWORLD_MOB_DIR_AR
 let tries=0;(function arm(){let ok=false;try{ok=install();ok=share()&&ok;}catch(e){fail(e);}if(!ok&&++tries<80)setTimeout(arm,250);})();
 // 끄고 켜기는 새로 불러올 때부터 듣는다: 이미 대신 선 몹의 이름·공격 방식·그림이 싸우는 도중에 어긋나지 않게
 let saved={...prefs};function set(p){saved={...saved,...p};try{localStorage.setItem(KEY,JSON.stringify(saved));}catch(_){}return {...saved};}
-window.__STORYWORLD_MOB_ROSTER_R2291__=Object.freeze({revision:REV,KEY,drop:DROP,renames:RENAME,tints:TINT,see,active,label,combatName,artOf,tinted,install,set,inspect:()=>({revision:REV,prefs:{...prefs},saved:{...saved},stats:{...stats},painted:PAINT.size,lastError})});
+window.__STORYWORLD_MOB_ROSTER_R2291__=Object.freeze({revision:REV,KEY,drop:DROP,renames:RENAME,get tints(){return{...TINT,...THEME()?.tints};},see,active,label,combatName,artOf,tinted,install,set,inspect:()=>({revision:REV,prefs:{...prefs},saved:{...saved},stats:{...stats},painted:PAINT.size,lastError})});
 })();
