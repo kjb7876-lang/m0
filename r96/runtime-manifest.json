@@ -36159,8 +36159,8 @@
     },
     {
       "path": "assets/r1590/ep1b01-boss-gate72.glb",
-      "bytes": 1099860,
-      "sha256": "6954d9e94d7935bf2e1fb6ce80210434364ac042e874a220d7bbe66dfc4d6ae8"
+      "bytes": 1088636,
+      "sha256": "9bacff5c670310e0eecd6b469d8ee0a54b2397898d692df8af56043bf8681a21"
     },
     {
       "path": "assets/r1590/ep1b01-spirit-doctor-pastor.glb",
@@ -100004,8 +100004,8 @@
     },
     {
       "path": "boss3d-beat-r2655.js",
-      "bytes": 23441,
-      "sha256": "09bcb5e251b0ef77bf44151b2a66d558cfc88e6e5d77b1ef9c5b2bd4c26d298c"
+      "bytes": 23405,
+      "sha256": "bcf8b575ead0bd6c2200e44f0e3e5c0f29ec91813af8330528c9f9113a39142d"
     },
     {
       "path": "boss3d-kinds-a.js",
@@ -100014,8 +100014,8 @@
     },
     {
       "path": "boss3d-kinds-b.js",
-      "bytes": 8448,
-      "sha256": "aba7f76f21c696bdb7c70702502553c98e01a1f3d251c29960969cf5f53d5479"
+      "bytes": 8449,
+      "sha256": "6e8729b87ad607a8966ae92b9003f4429e3801450a61cf25f5d932159a55c627"
     },
     {
       "path": "boss3d-kinds-c.js",
@@ -104414,7 +104414,7 @@
     }
   ],
   "fileCount": 20882,
-  "totalBytes": 2961914408,
+  "totalBytes": 2961903149,
   "webHTMLSha256": "9b543425318790bb4dc0d16b0932d249064b2459880ceda774148f30aebd55a8",
   "largest": [
     {
