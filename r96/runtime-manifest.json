@@ -35638,6 +35638,16 @@
       "sha256": "c55d2c988a89d851779be28282280119f1c2106ea0e78914c50f4cdc72fe0b3c"
     },
     {
+      "path": "assets/r1497c/hunter-e-plume.webp",
+      "bytes": 281278,
+      "sha256": "c02e2692cafa58e5eca4a1ec068f2b96395152918861d2d29f4ae0190c891c18"
+    },
+    {
+      "path": "assets/r1497c/hunter-e-trail.webp",
+      "bytes": 195062,
+      "sha256": "a674082770e34968e69106037840d569fe021c5d8c86811c2142f9b67d3c7c56"
+    },
+    {
       "path": "assets/r151/death/gunner/death-e.webp",
       "bytes": 28338,
       "sha256": "71ab8118c52c8d03893ec7cead5e64e922ad034062d81ba612e63c2c92c0b554"
@@ -36149,8 +36159,8 @@
     },
     {
       "path": "assets/r1590/ep1b01-boss-gate72.glb",
-      "bytes": 1099860,
-      "sha256": "6954d9e94d7935bf2e1fb6ce80210434364ac042e874a220d7bbe66dfc4d6ae8"
+      "bytes": 1088636,
+      "sha256": "9bacff5c670310e0eecd6b469d8ee0a54b2397898d692df8af56043bf8681a21"
     },
     {
       "path": "assets/r1590/ep1b01-spirit-doctor-pastor.glb",
@@ -99994,8 +100004,8 @@
     },
     {
       "path": "boss3d-beat-r2655.js",
-      "bytes": 23441,
-      "sha256": "09bcb5e251b0ef77bf44151b2a66d558cfc88e6e5d77b1ef9c5b2bd4c26d298c"
+      "bytes": 23405,
+      "sha256": "bcf8b575ead0bd6c2200e44f0e3e5c0f29ec91813af8330528c9f9113a39142d"
     },
     {
       "path": "boss3d-kinds-a.js",
@@ -100004,8 +100014,8 @@
     },
     {
       "path": "boss3d-kinds-b.js",
-      "bytes": 8448,
-      "sha256": "aba7f76f21c696bdb7c70702502553c98e01a1f3d251c29960969cf5f53d5479"
+      "bytes": 8449,
+      "sha256": "6e8729b87ad607a8966ae92b9003f4429e3801450a61cf25f5d932159a55c627"
     },
     {
       "path": "boss3d-kinds-c.js",
@@ -101828,6 +101838,11 @@
       "sha256": "f21a2e81fb98394f0d7e314f78ad3ce8ea28217ee5592937e73003b0b7ffdf7c"
     },
     {
+      "path": "hunter-e-fx-r1497c.js",
+      "bytes": 10237,
+      "sha256": "2747f1572480da4f6506fe7c7c8669115113c45b11d47133ccb89eaed1257c91"
+    },
+    {
       "path": "hunter-squad-r952.js",
       "bytes": 41632,
       "sha256": "9979cb84a11a804b64eda1b99f8de7b7e28651649b54a2ff144885c392c0bc81"
@@ -101934,8 +101949,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 6631467,
-      "sha256": "fe3b75d91e03336ef7a1f507c59a74d4b51a0246c54dbc8d4bbb312ab18afe54"
+      "bytes": 6631515,
+      "sha256": "952a319c64b7b579d9f85edb2902dc40dda2b529e0d25e1fcbb8a9c184fa5395"
     },
     {
       "path": "ink-chars-r1090.js",
@@ -104413,9 +104428,9 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 20882,
-  "totalBytes": 2961448338,
-  "webHTMLSha256": "fe3b75d91e03336ef7a1f507c59a74d4b51a0246c54dbc8d4bbb312ab18afe54",
+  "fileCount": 20885,
+  "totalBytes": 2961923704,
+  "webHTMLSha256": "952a319c64b7b579d9f85edb2902dc40dda2b529e0d25e1fcbb8a9c184fa5395",
   "largest": [
     {
       "path": "index.html",
