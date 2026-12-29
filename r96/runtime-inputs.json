@@ -20091,8 +20091,8 @@
     "story-hell-r3400.js",
     "video-switch-r3550.js",
     "hunter-e-fx-r1497c.js",
-    "assets/r1497c/hunter-e-burst.webp",
-    "assets/r1497c/hunter-e-trail.webp"
+    "assets/r1497c/hunter-e-trail.webp",
+    "assets/r1497c/hunter-e-plume.webp"
   ],
   "mediaPaths": [
     "assets/final42-r88/effects/081/atlas.png",
@@ -21167,5 +21167,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "bd19e0a7f8b02eb08325fc8853d37b6275d4af26e751ade8e20543ee6044108d"
+  "runtimeManifestSHA256": "f05387e654aefcf33ed8b094d84af9a3acc53980bac554a00aeda35cd468b642"
 }

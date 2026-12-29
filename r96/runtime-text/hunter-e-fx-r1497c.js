@@ -2,20 +2,26 @@
 //  이펙트가 없으면 닷츠나 제미나이랑 협업해서 프레임애니메이션 적용". R1497b 가 분신을 없앤 뒤 헌터 E 는 73a 원천 정지 그림(storySourceSkill
 //  warning·flight)만 남아 있었다 → Dots SW-R1497 r2(2026-12-29 납품, r1 은 게임에서 너무 옅어 진한 먹·굵은 획으로 다시 받음) 시트 2장으로 바꾼다.
 //   burst = 발밑에서 튀는 깃털·먹 바람결(8칸, 칸 가운데 아래를 발밑에) / trail = 물러서는 쪽으로 끌리는 주홍·실버 획(8칸, 오른쪽 진행 → 회피 방향으로 돌림).
-//  자산: assets/r1497c/hunter-e-burst.webp·hunter-e-trail.webp (3072×384, Dots 무손실 원본 바이트 그대로, sha 는 아래 SHEETS).
+//  자산: assets/r1497c/hunter-e-plume.webp(Dots 납품 이름 hunter-e-burst.webp — 바이트·sha 그대로, 이름만 바꿈: R1369 은 그림 이름의 'burst' 낱말로
+//   적중 이펙트(.16초 뒤 ≤.25)로 보아 회피 시전 깃털이 사라졌다)·hunter-e-trail.webp (3072×384, Dots 무손실 원본, sha 는 아래 SHEETS).
 //  거는 곳: 엔진 fx('storySourceSkill',…) 의 헌터 E warning 단계(시전 순간, 영웅 자리) 한 번. 회피 방향 = 가장 가까운 적의 반대쪽(없으면 겨눈 쪽의 반대).
 //  그림이 실제로 디코드된 뒤에만 같은 시전의 원천 정지 그림(warning·flight)을 그리기에서 뺀다(R292 서하 E 와 같은 규칙). 판정·피해·쿨타임·확률 회피(R1022)는 그대로.
-//  자리(R350 가림 옅게·R1369 몸 겹침 규칙 때문에 몸 위에 그리면 15~30% 로 사라짐): 그리기 상자를 시트의 실제 그림 범위(crop)로 줄이고,
-//   발밑 깃털은 바닥에 붙은 그림(groundAligned — 캐릭터 뒤·바닥 패스, R1369 배경 상한)으로 회피 반대쪽(박차고 나간 자리) .5칸에,
-//   궤적은 회피 쪽으로 1.5칸 떨어진 곳, 발목 높이(.1)에서 시작해 영웅 몸 상자와 거의 안 겹치게 한다(헤드리스 실측 R350 겹침 .47 → .2 아래).
+//  자리(R1497c 3판, 7분야 심사 12-29 8.04 지적 반영 — R350·R1369 규칙은 그대로 두고 그림 쪽만 맞춤):
+//   둘 다 바닥에 붙은 그림(groundAligned — 몸 뒤, R350 가림 대상 아님). 궤적은 발밑 .3칸에서 시작해 영웅과 이어지고 크기는 예전의 70%.
+//   깃털은 바닥에 눕힌 모양(세로 .45)으로 출발 자리에.
+//   궤적은 길이 방향 6조각으로 나눠 그린다(같은 변환·맞닿은 원본 칸이라 화면은 한 장) — R1369 몸 가림은 명령마다 축 정렬 상자로 재므로,
+//   비스듬히 돌린 한 장은 상자가 영웅 몸 상자를 통째로 덮어 실제로 안 덮어도 ×.5 로 옅어졌다(헤드리스 실측). 조각마다 상자가 작아 실제 겹친 만큼만 잰다.
+//   깃털은 원점을 그림 위쪽 끝에 둬 출발 자리 발밑에서 앞쪽 바닥으로 퍼지게 — R1369 는 몸 상자를 10% 넘게 덮는 이펙트만 옅게 하는데
+//   영웅 오라·EGO 후광이 몸을 늘 100% 덮으므로(실측) 10% 아래로 두어야 시전 상한 .666 을 받는다.
+//   자동 순간이동(R1194)을 켜면 시전 순간 자리(출발)에 깃털, 출발 → 도착 쪽으로 궤적이 남는다.
 //  분신·사람 실루엣 없음(R1497b 유지). 수묵 먹빛+주홍이라 source-over(screen 이면 먹이 사라짐). Three.js 기록기: ctx.filter 안 씀.
 //  끄기: localStorage['storyworld.r1497c.hunterE']='0' 또는 __STORYWORLD_HUNTER_E_R1497C__.set(false). R292 끄기(storyworld.r292.fx off)도 따른다.
 (()=>{'use strict';
 if(typeof window==='undefined'||window.__STORYWORLD_HUNTER_E_R1497C__)return;
-const REV='R1497c-hunter-e-fx-2',KEY='storyworld.r1497c.hunterE',CELL=384,FRAMES=8,DUR=.5;
+const REV='R1497c-hunter-e-fx-3',KEY='storyworld.r1497c.hunterE',CELL=384,FRAMES=8,DUR=.5;
 const SHEETS={
- burst:{path:'assets/r1497c/hunter-e-burst.webp',sha256:'c02e2692cafa58e5eca4a1ec068f2b96395152918861d2d29f4ae0190c891c18',origin:[192,300],scale:5.2,lift:0,crop:[30,72,350,340],push:-.5,ground:true},
- trail:{path:'assets/r1497c/hunter-e-trail.webp',sha256:'a674082770e34968e69106037840d569fe021c5d8c86811c2142f9b67d3c7c56',origin:[40,196],scale:6.0,lift:.1,crop:[21,130,363,256],push:1.5}};
+ burst:{path:'assets/r1497c/hunter-e-plume.webp',sha256:'c02e2692cafa58e5eca4a1ec068f2b96395152918861d2d29f4ae0190c891c18',origin:[190,85],scale:4.6,squash:.45,lift:0,crop:[30,72,350,340],push:0,ground:true},
+ trail:{path:'assets/r1497c/hunter-e-trail.webp',sha256:'a674082770e34968e69106037840d569fe021c5d8c86811c2142f9b67d3c7c56',origin:[40,196],scale:4.2,lift:0,crop:[21,130,363,256],push:.3,ground:true,slices:6}};
 const g=f=>{try{return f();}catch(_){return undefined;}};const fin=v=>typeof v==='number'&&Number.isFinite(v);
 let on=g(()=>localStorage.getItem(KEY))!=='0';
 const r292Off=()=>g(()=>JSON.parse(localStorage.getItem('storyworld.r292.fx')||'null')?.on===false)===true;
@@ -36,9 +42,9 @@ function screenAngle(x,y,a){const p=project(x,y),q=project(x+Math.cos(a),y+Math.
 function drawSheet(e,s,kind,fr,ang){const im=image(s);if(!im){stats.skipped++;return;}
  const unit=(typeof TILE==='number'?TILE:32)*(typeof zoom==='number'?zoom:1),px=e.x+Math.cos(e.angle)*(s.push||0),py=e.y+Math.sin(e.angle)*(s.push||0),q=project(px,py),sc=s.scale*unit/CELL,flip=kind==='trail'&&Math.cos(ang)<0;
  const c=s.crop||[0,0,CELL,CELL],cw=c[2]-c[0],ch=c[3]-c[1];
- ctx.save();try{const run=()=>{ctx.globalCompositeOperation='source-over';ctx.translate(q.x,q.y-H()*s.lift);if(kind==='trail'&&ang)ctx.rotate(ang);ctx.scale(sc,flip?-sc:sc);
-   ctx.drawImage(im,fr*CELL+c[0],c[1],cw,ch,c[0]-s.origin[0],c[1]-s.origin[1],cw,ch);};
-  if(typeof ctx.scope==='function')ctx.scope({id:'r1497c:'+kind+':'+e.t0,kind:'effect',x:px,y:py,r1497c:true,groundAligned:!!s.ground},run);else run();stats.drawn[kind]++;}catch(err){fail(err);}finally{ctx.restore();}}
+ ctx.save();try{const run=()=>{ctx.globalCompositeOperation='source-over';ctx.translate(q.x,q.y-H()*s.lift);if(kind==='trail'&&ang)ctx.rotate(ang);ctx.scale(sc,(flip?-sc:sc)*(s.squash||1));
+   const n=Math.max(1,s.slices|0);for(let i=0;i<n;i++){const a=c[0]+Math.round(cw*i/n),b=c[0]+Math.round(cw*(i+1)/n);ctx.drawImage(im,fr*CELL+a,c[1],b-a,ch,a-s.origin[0],c[1]-s.origin[1],b-a,ch);}};
+  if(typeof ctx.scope==='function')ctx.scope({id:'r1497c:'+(kind==='burst'?'plume':kind)+':'+e.t0,/* 주인 id 에도 R1369 적중 낱말(burst)을 넣지 않는다 */kind:'effect',x:px,y:py,r1497c:true,groundAligned:!!s.ground},run);else run();stats.drawn[kind]++;}catch(err){fail(err);}finally{ctx.restore();}}
 function drawAll(){if(!active()||typeof ctx==='undefined'||!ctx||typeof project!=='function')return;
  for(const e of list){const age=T()-e.t0;if(age<0||age>=DUR)continue;const fr=Math.min(FRAMES-1,Math.floor(age/DUR*FRAMES)),ang=screenAngle(e.x,e.y,e.angle);
   drawSheet(e,SHEETS.trail,'trail',fr,ang);drawSheet(e,SHEETS.burst,'burst',fr,0);e.lastFrame=fr;e.lastAngle=ang;}}

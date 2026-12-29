@@ -35638,7 +35638,7 @@
       "sha256": "c55d2c988a89d851779be28282280119f1c2106ea0e78914c50f4cdc72fe0b3c"
     },
     {
-      "path": "assets/r1497c/hunter-e-burst.webp",
+      "path": "assets/r1497c/hunter-e-plume.webp",
       "bytes": 281278,
       "sha256": "c02e2692cafa58e5eca4a1ec068f2b96395152918861d2d29f4ae0190c891c18"
     },
@@ -101829,8 +101829,8 @@
     },
     {
       "path": "hunter-e-fx-r1497c.js",
-      "bytes": 8111,
-      "sha256": "eefe5f9efd84f2cb176364b514236b6174dfc8c9fea2ea6d843cc8493d280731"
+      "bytes": 9249,
+      "sha256": "93f3da5ebacd5a9eeafeb6ac8d446d3dfff823699ea0e16a7ac4562cbb0f99b4"
     },
     {
       "path": "hunter-squad-r952.js",
@@ -104414,7 +104414,7 @@
     }
   ],
   "fileCount": 20882,
-  "totalBytes": 2961912282,
+  "totalBytes": 2961913420,
   "webHTMLSha256": "4966675e5964233c2b1662a131358e4c33ed0cd83d061566dfbd09614a8be226",
   "largest": [
     {
