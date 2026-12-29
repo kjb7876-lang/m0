@@ -1878,6 +1878,7 @@ jobs:
         run: |
           node r96/qa/r1518/r1518-cpu-check.cjs
           node r96/qa/r2185/r2185-cpu-check.cjs
+          node r96/qa/r2186/r2186-cpu-check.cjs
       - name: R1453 user story edit applied to canon, voice, captions, beats (CPU)
         run: node r96/qa/r1453/r1453-cpu-check.cjs
       - name: R1457 user story edit 2 (samong prelude, threshold, S-01) applied to samong text with voice ids (CPU)

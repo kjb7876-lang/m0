@@ -11,8 +11,8 @@ const TEMP=/assets\/(r248|r290|r410|r1179)\/mobs\//;
 // [구역(사몽 에피소드 구역 키 또는 스토리 지역:층), 이름, 그 이름이 모두 써야 할 채택 그림]
 const CASES=[
  ['sz115-S05-2','호외 신문의 밀고자 잔영',/assets\/r200\/shades\/extra-informant\./],
- ['sz115-S05-2','찢긴 호외의 잔향',/assets\/r380\/mobs\/samong-s05-wraith-/],
- ['sz115-S05-3','찢긴 호외의 잔향',/assets\/r380\/mobs\/samong-s05-wraith-/],
+ ['sz115-S05-2','찢긴 호외의 잔향',/assets\/(r380\/mobs\/samong-s05-wraith-|r2186\/torn-extra-echo\/)/],
+ ['sz115-S05-3','찢긴 호외의 잔향',/assets\/(r380\/mobs\/samong-s05-wraith-|r2186\/torn-extra-echo\/)/],
  ['sz115-S05-3','호외 신문의 밀고자 잔영',/assets\/r200\/shades\/extra-informant\./],
  ['sz115-S01-3','꿰맨 아기 인형',/assets\/r380\/mobs\/r200-stitched-golem-v2\./],
  ['ep1a11:DREAM','거짓천국 근위천사',/assets\/r380\/mobs\/false-heaven-guard-v1\./],
