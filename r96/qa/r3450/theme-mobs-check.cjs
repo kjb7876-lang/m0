@@ -30,6 +30,12 @@ const BORROWED={dist06:'검은기둥 주문사',ep1a10:'유리 망령',ep1a11:'�
  const role=JSON.parse(h.run(`(()=>{const T=window.__STORYWORLD_THEME_MOBS_R3450__,X=window.__STORYWORLD_DYS_RANGED_R1210__;const f=on=>{T.set({on});const L=makeRoom('dist06','STORY').enemies.filter(e=>/^dist06-m1/.test(e.nativeId||''));return L.map(e=>{e.spawnState='active';return [e.id,X.effRole(e),X.eligible(e)].join();});};const a=f(true),b=f(false);T.set({on:true});return JSON.stringify([a,b]);})()`));
  // 사용자 규칙(R2680): 공격은 보이는 몸대로 → 검을 든 타락천사로 선 자리는 다가와 치고, 끄면 원래 주문사처럼 쏜다. 마릿수는 같다.
  ok(role[0].length===role[1].length&&role[0].length>10&&!role[0].some(x=>/ranged/.test(x)),'추락의 색 변형은 보이는 몸대로 근접 '+role[0].filter(x=>/ranged/.test(x)));ok(role[1].filter(x=>/ranged,true/.test(x)).length>10,'끄면 원래 주문사 그대로');
+ // ── 3-1. 표에 적은 색 변형은 저마다 한 마리 이상 서고, 색 변형 때문에 멀리서 쏘던 몹이 다가와 치는 몹으로 바뀌지 않는다(제 지역에 쏘는 몸이 없는 추락만 예외)
+ const VR=JSON.parse(h.run(`(()=>{const T=window.__STORYWORLD_THEME_MOBS_R3450__;return JSON.stringify(T.variants.map(([z,,l])=>[z,l.map(q=>q.label)]));})()`));
+ for(const [z,ls] of VR){for(const l of ls)ok(on[z].filter(e=>e.shown.includes(l)).length>=2,`${z} 색 변형 '${l}' ${on[z].filter(e=>e.shown.includes(l)).length}마리`);
+  if(ls.length>1){const c=ls.map(l=>on[z].filter(e=>e.shown.includes(l)).length);ok(Math.max(...c)<=Math.min(...c)*4,`${z} 색 변형이 한쪽으로 쏠리지 않음 ${c}`);}}
+ const rg=JSON.parse(h.run(`(()=>{const T=window.__STORYWORLD_THEME_MOBS_R3450__,X=window.__STORYWORLD_DYS_RANGED_R1210__,S=window.__STORYWORLD_MOB_ROSTER_R2291__,o={};for(const z of ${JSON.stringify(VR.map(v=>v[0]))})o[z]=[false,true].map(on=>{T.set({on});return makeRoom(z,'STORY').enemies.filter(e=>!e.boss&&!/:r74-patrol:/.test(e.id)).map(e=>{S.see(e);return X.effRole(e)==='ranged'?1:0;}).join('');});T.set({on:true});return JSON.stringify(o);})()`));
+ for(const [z,[a,b]] of Object.entries(rg))if(z!=='dist06')ok(a===b,`${z} 쏘는 몹의 자리 그대로 ${[a,b].map(x=>x.replace(/0/g,'').length)}`);
  // ── 4. 회귀: 수·자리·체력·피해·속도·물결은 끈 때와 같다. 끄면 옛 이름
  const off=read(false,'STORY');for(const z of Object.keys(off)){const a=off[z].map(e=>e.s).join('\n'),b=(on[z]||[]).map(e=>e.s).join('\n');ok(a===b,z+' 수치 그대로');}
  ok(off.ep1b01.some(e=>/^유리 망령/.test(e.nm)),'끄면 옛 순찰');for(const z of ['dist00','dist03','dist05','ep1a09','ep1b09','kair03','ep1a09b'])if(off[z])ok(off[z].map(e=>e.shown).join()===on[z].map(e=>e.shown).join(),z+' 는 켜도 끈 때와 같음');

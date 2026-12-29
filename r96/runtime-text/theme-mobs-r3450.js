@@ -11,20 +11,23 @@ const v=(as,tint,label)=>Object.freeze({as,tint,label});/* 공격은 보이는 �
 const HOME=Object.freeze({ep1a09:'glass',ep1b09:'clock'});
 // 옮겨 온 순찰 가운데 다른 테마에서 온 것(cult05 의 '설원 아래의 기계 다리'는 R2291 이 같은 지역의 생체기계 악몽으로 세운다)
 const MOVED=/^(cult0[123]|kair07|hando0[123])$/;
-// [지역, 고르기, 색 변형(여럿이면 몹 id 로 고르게)]
+// [지역, 고르기, 색 변형(여럿이면 몹 id 로 고르게)]. 쏘는 몹의 변형은 쏘는 몸으로만 둔다(근접 몸으로 바꾸면 싸움의 거리가 달라진다)
 const VARIANT=Object.freeze([
  ['dist06',e=>/^dist06-m1(\b|-)/.test(String(e.nativeId||'')),[v('소환진 타락천사','ember','검은 불에 그을린 타락천사')]],
  ['murder01',e=>/^빗속 횡단보도의 기억 잔향/.test(e.name)&&pick(e,3)===2,[v('빗속 횡단보도의 기억 잔향','alarm','끊어지기 직전의 비상벨 잔향')]],
- ['murder02',e=>/^지워진 CCTV 기록의 잔향/.test(e.name)&&pick(e,2)===1,[v('지워진 CCTV 기록의 잔향','rusted','지워진 7층의 CCTV 잔향'),v('새빛호텔 화재 기록의 잔향','sooted','검게 지운 화재 기록')]],
- ['murder03',e=>/^옥상으로 돌아온 기억 잔향/.test(e.name)&&pick(e,2)===1,[v('옥상으로 돌아온 기억 잔향','dusk','옥상에 남은 저녁의 잔향'),v('반복된 추락의 인과 잔향','moon','멈추지 않는 추락의 잔향')]]]);
+ ['murder02',e=>/^지워진 CCTV 기록의 잔향/.test(e.name)&&pick(e,2)===1,[v('지워진 CCTV 기록의 잔향','rusted','지워진 7층의 CCTV 잔향'),v('지워진 CCTV 기록의 잔향','sooted','검게 덧칠된 CCTV 잔향')]],
+ ['murder03',e=>/^옥상으로 돌아온 기억 잔향/.test(e.name)&&pick(e,2)===1,[v('옥상으로 돌아온 기억 잔향','dusk','옥상에 남은 저녁의 잔향'),v('옥상으로 돌아온 기억 잔향','moon','달빛에 식은 옥상의 잔향')]]]);
 // 사몽: 장 → 그 장 몹이 아닌 이름 → 그 장 몹의 색 변형
 const DREAM=Object.freeze({
  P:Object.freeze({'부정의 잔영':v('뿌리에서 쏟아진 잔영','lull','자장가를 잃은 잔영'),'포구 검은 안개':v('뿌리에서 쏟아진 잔영','tide','검은 안개에 젖은 잔영')}),
  'S-01':Object.freeze({'뿌리에서 쏟아진 잔영':v('기운 누더기 골렘','rose','장미에 물든 누더기 골렘')})});
-const TINT=Object.freeze({ember:{c:'#8c3a24',k:.6,b:1.02,t:1.08},alarm:{c:'#a03a34',k:.62,b:1.1,t:1.06},rusted:{c:'#8a5a34',k:.62,b:1.1,t:1.06},sooted:{c:'#4f6274',k:.7,b:1.02,t:1.08},dusk:{c:'#9a4c50',k:.68,b:1.1,t:1.06},moon:{c:'#5f7ea0',k:.62,b:1.14,t:1.05},
- lull:{c:'#6a4fa6',k:.74,b:1.06,t:1.07},tide:{c:'#3f7480',k:.62,b:1.06,t:1.06},rose:{c:'#94394c',k:.56,b:1.08,t:1.05}});
+const TINT=Object.freeze({ember:{c:'#9c3018',k:.72,b:1.04,t:1.08},alarm:{c:'#a03a34',k:.62,b:1.1,t:1.06},rusted:{c:'#8a5a34',k:.62,b:1.1,t:1.06},sooted:{c:'#3f6488',k:.82,b:1.0,t:1.08},dusk:{c:'#9a4c50',k:.68,b:1.1,t:1.06},moon:{c:'#5f7ea0',k:.62,b:1.14,t:1.05},
+ lull:{c:'#7a4cb0',k:.76,b:1.1,t:1.07},tide:{c:'#2f8f94',k:.76,b:1.2,t:1.06},rose:{c:'#b02c4a',k:.76,b:1.16,t:1.05}});
 const isPatrol=e=>/:r74-patrol:/.test(String(e?.id||'')),TAIL=/(?:\s+(?:증원|후속 증원|추격대|우두머리))+$/;
-function pick(e,n){let h=2166136261;for(const c of String(e.id)){h^=c.charCodeAt(0);h=Math.imul(h,16777619);}return(h>>>0)%n;}
+function hash(e){let h=2166136261;for(const c of String(e.id)){h^=c.charCodeAt(0);h=Math.imul(h,16777619);}return h>>>0;}
+function pick(e,n){return hash(e)%n;}
+/** 두 번째 고르기: 맨 아래 비트는 글자들의 짝홀만 따라가 pick 과 늘 같으므로 섞은 뒤 위쪽 비트로 고른다 */
+function turn(e,n){let h=hash(e);h=Math.imul(h^h>>>15,2246822507);return(h>>>16)%n;}
 function wear(e,q){const n=String(e.name||''),pre=(n.match(/^중간보스 · /)||[''])[0],num=(n.slice(pre.length).match(/(?:\s+(?:\d+|증원|후속 증원|추격대|우두머리))+$/)||[''])[0];
  e.r3450=1;e.r3450From=n;delete e.r385Look;e.name=pre+q.as+num;e.r2291={from:e.name,as:q.as,tint:q.tint,label:q.label};e.r248Key=q.as;if(typeof e.r373Name==='string')e.r373Name=q.as;stats.variants++;}
 function home(e,r,id){const d=r.enemies.find(a=>a&&!isPatrol(a)&&!a.boss&&!a.wardChampionR81&&a.nativeId===e.nativeId&&!/^중간보스 · /.test(String(a.name)));if(!d)return;
@@ -32,7 +35,7 @@ function home(e,r,id){const d=r.enemies.find(a=>a&&!isPatrol(a)&&!a.boss&&!a.war
  e.r3450=1;e.r3450From=e.name;delete e.r385Look;delete e.r74Monster;if(d.r385Look)e.r385Look=d.r385Look.slice();e.r248Key=String(d.r248Key||nm).replace(TAIL,'');e.name=nm+lead;if(typeof e.r373Name==='string')e.r373Name=nm;stats.patrols++;}
 function apply(r,id){if(!prefs.on||!r||!Array.isArray(r.enemies)||r.samongR103)return r;
  for(const e of r.enemies){if(!e||e.r3450||e.boss||!isPatrol(e))continue;if((e.r74Monster==='glass'||e.r74Monster==='clock')&&HOME[id]!==e.r74Monster||e.r385Look&&MOVED.test(id))home(e,r,id);}
- for(const [z,want,list] of VARIANT)if(z===id)for(const e of r.enemies)if(e&&!e.boss&&!e.r2291&&!/^mb-/.test(String(e.nativeId||''))&&want(e))wear(e,list[pick({id:e.id+':v'},list.length)]);
+ for(const [z,want,list] of VARIANT)if(z===id)for(const e of r.enemies)if(e&&!e.boss&&!e.r2291&&!/^mb-/.test(String(e.nativeId||''))&&want(e))wear(e,list[turn(e,list.length)]);
  return r;}
 /** 사몽에서 이 장의 몹이 아니면 대신 설 색 변형 */
 function rowFor(e,name){if(!prefs.on||!e?.samongR103)return null;let z=null;try{const x=typeof room==='object'?room?.samongR103:null;if(!x)return null;const m=/^sz115-(S0\d|R[A-G]|M|P)-/.exec(String(x.zone||''));z=m?m[1].replace(/^S0/,'S-0'):x.key;}catch(_){return null;}
