@@ -3,6 +3,7 @@
 //  ② 헌터 E warning → 한 번 재생, 같은 시전 warning·flight 원천 그림은 그리기에서 빠짐(효과 객체는 남음).
 //  ③ 그리기: burst·trail 두 시트, 8칸을 0.5초에 차례로, 궤적 회전 = 가장 가까운 적 반대쪽(화면각), 왼쪽이면 위아래 거울, source-over, ctx.filter 안 씀.
 //  ④ 서하 E·헌터 다른 슬롯(W)·다른 영웅이 헌터 이름을 단 시전은 무시. 그림이 아직 안 읽혔으면 원천 그림을 빼지 않는다.
+//  ⑨ 2차 심사(12-29): 방향 = 엔진 dash 차례(누른 방향 → 7칸 안 적 반대 → 겨눈 쪽), flight 끝점이 오면 그쪽.
 //  ⑥ 자리(12-29 심사 반영): 그리기 상자 = crop, 둘 다 바닥(몸 뒤) 그림, 궤적 시작은 발밑 .4칸 안·크기 예전(6.0)의 70% 쯤, 깃털은 바닥에 눕힘(세로<가로)·출발 자리 .5칸 안,
 //     깃털 그림 이름에 R1369 적중 낱말(burst·hit·slash·impact…)이 없어 시전 상한을 받음.
 //  ⑤ 끄기(오버레이 키 또는 R292 끄기)면 재생·빼기 없음. 같은 castId 두 번 → 재생 한 번. 0.5초 뒤 목록 비고 표지(sentinel) 빠짐.
@@ -31,7 +32,8 @@ function boot(opt={}){
  S.drawEffect=function(e){S.drawn=(S.drawn||[]);S.drawn.push(e);};
  S.tick=function(){};S.window=S;vm.createContext(S);vm.runInContext(src,S);
  return {S,draws,API:S.__STORYWORLD_HUNTER_E_R1497C__,filter:()=>filterSet};}
-const cast=(S,hero,slot,id,x=0,y=0)=>{for(const stage of ['warning','flight'])S.fx('storySourceSkill',stage==='flight'?x-4:x,stage==='flight'?y-3:y,{storyWER:true,sourceHero:hero,sourceSlot:slot,stage,castId:id,visualWorldAngle35:Math.PI,tx:x,ty:y});};
+/* 엔진과 같은 꼴: warning·flight 모두 시전 자리(origin)에서, flight 는 실제 끝점(tx,ty)을 준다. end 를 안 주면 끝점 없음(제자리) — 시전 순간 방향 규칙만 본다 */
+const cast=(S,hero,slot,id,x=0,y=0,end=null)=>{for(const stage of ['warning','flight']){const o={storyWER:true,sourceHero:hero,sourceSlot:slot,stage,castId:id,visualWorldAngle35:Math.PI};if(stage==='flight'){o.tx=end?end[0]:x;o.ty=end?end[1]:y;}S.fx('storySourceSkill',x,y,o);}};
 const drawFrame=(S)=>{S.drawn=[];for(const e of S.effects.slice())S.drawEffect(e);};
 {const {S,draws,API,filter}=boot();ok(!!API&&API.revision.startsWith('R1497c'),'API 있음');
  ok(API.sheets.burst.sha256===SHA.burst&&API.sheets.trail.sha256===SHA.trail,'① 오버레이 표 sha = 파일 sha');
@@ -49,7 +51,15 @@ const drawFrame=(S)=>{S.drawn=[];for(const e of S.effects.slice())S.drawEffect(e
 {const {S,draws,API}=boot();S.enemies[0]={x:3,y:0};cast(S,'hunter','e','wer:2');drawFrame(S);const tr=draws.find(d=>/trail/.test(d.img));
  ok(tr&&Math.abs(Math.abs(tr.rot)-Math.PI)<1e-6&&tr.sc[1]<0,'③ 적이 오른쪽이면 왼쪽으로, 위아래 거울 rot='+(tr&&tr.rot));}
 {const {S,draws,API}=boot();S.enemies.length=0;cast(S,'hunter','e','wer:3');drawFrame(S);const tr=draws.find(d=>/trail/.test(d.img));
- ok(tr&&Math.abs(tr.rot||0)<1e-6,'③ 적 없으면 겨눈 쪽(π)의 반대 rot='+(tr&&tr.rot));}
+ ok(tr&&Math.abs(Math.abs(tr.rot)-Math.PI)<1e-6,'③ 적 없으면 엔진 dash 처럼 겨눈 쪽(π) rot='+(tr&&tr.rot));}
+{const {S,draws}=boot();S.keys=new Set(['ArrowLeft']);cast(S,'hunter','e','wer:8');drawFrame(S);const tr=draws.find(d=>/trail/.test(d.img));const w=Math.atan2(1,-1),want=Math.atan2(Math.sin(w)*.6,Math.cos(w));
+ ok(tr&&Math.abs(tr.rot-want)<1e-6,'⑨ 방향키 ← 누름 → 엔진 dash 와 같은 화면 → 세계 방향(적 반대보다 먼저) rot='+(tr&&tr.rot)+' 기대 '+want.toFixed(3));}
+{const {S,draws}=boot();S.enemies.length=0;S.nearestEnemy=r=>null;S.joystickVector={x:0,y:1};cast(S,'hunter','e','wer:9');drawFrame(S);const tr=draws.find(d=>/trail/.test(d.img));const w=Math.atan2(2,2),want=Math.atan2(Math.sin(w)*.6,Math.cos(w));
+ ok(tr&&Math.abs(tr.rot-want)<1e-6,'⑨ 조이스틱 아래 → 엔진 dash 방향 rot='+(tr&&tr.rot));}
+{const {S,draws}=boot();S.enemies[0]={x:-3,y:0};cast(S,'hunter','e','wer:10',0,0,[0,4]);drawFrame(S);const tr=draws.find(d=>/trail/.test(d.img));
+ ok(tr&&Math.abs(tr.rot-Math.PI/2)<1e-6,'⑨ flight 의 실제 끝점(0,4)이 오면 그쪽으로 바로잡음 rot='+(tr&&tr.rot));}
+{const {S,draws}=boot();S.enemies[0]={x:5,y:0};S.nearestEnemy=r=>(r==null||r>=5)?S.enemies[0]:null;cast(S,'hunter','e','wer:11');drawFrame(S);const tr=draws.find(d=>/trail/.test(d.img));
+ ok(tr&&Math.abs(Math.abs(tr.rot)-Math.PI)<1e-6,'⑨ 적이 7칸 밖이면(엔진 nearestEnemy(7) 없음) 겨눈 쪽 rot='+(tr&&tr.rot));}
 {const {S,API}=boot({hero:'seoha'});cast(S,'seoha','e','wer:4');ok(API.inspect().stats.plays===0&&!S.effects.some(e=>e.r1497cHidden),'④ 서하 E 무시');}
 {const {S,API}=boot();cast(S,'hunter','w','wer:5');ok(API.inspect().stats.plays===0&&!S.effects.some(e=>e.r1497cHidden),'④ 헌터 W 무시');}
 {const {S,API}=boot({hero:'gunner'});cast(S,'hunter','e','wer:6');ok(API.inspect().stats.plays===0,'④ 지금 영웅이 헌터가 아니면 무시');}

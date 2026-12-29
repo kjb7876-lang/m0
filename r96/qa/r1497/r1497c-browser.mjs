@@ -7,6 +7,8 @@
 //  ⑥ 몸 가림: 궤적이 R350 가림 비율 25% 아래, 발밑 깃털은 바닥(몸 뒤) 그림.
 //  ⑦ 심사(12-29 8.04 보류) 반영: 실제 렌더러가 받은 알파(R1369·R350 등 모두 지난 뒤) — 깃털 가장 진한 칸 .55~.666, 궤적 시작점은 영웅 발밑 .45칸 안.
 //  ⑧ 자동 순간이동 켬(storyworld.r1194.autoMove=1): 궤적은 출발 자리에서 도착 자리 쪽을 보고, 깃털은 출발 자리 .6칸 안.
+//  ⑨ 2차 심사(12-29 8.33) 반영: 궤적 방향 = 실제 회피 방향(엔진 dash: 누른 방향 → 7칸 안 적 반대 → 겨눈 쪽). 순간이동 켬에서
+//     방향키(←)를 누른 채 E, 적이 없는 곳(모두 30칸 밖)에서 E — 둘 다 궤적 방향과 실제 이동 방향 차 .35 rad 안.
 //  ⑤ 끄기(storyworld.r292.fx off)면 헌터 시트도 안 그리고 원천 그림을 빼지 않는다. 페이지 오류 0.
 // 사용: URL=http://127.0.0.1:4410/m0/ node r96/qa/r1497/r1497c-browser.mjs
 import {createRequire} from 'node:module';
@@ -15,7 +17,7 @@ const URL=process.env.URL||'http://127.0.0.1:4410/m0/';
 const SHA={e:'a674082770e34968e69106037840d569fe021c5d8c86811c2142f9b67d3c7c56',eBurst:'c02e2692cafa58e5eca4a1ec068f2b96395152918861d2d29f4ae0190c891c18'};
 let fails=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fails++;};
 const b=await chromium.launch({args:['--disable-dev-shm-usage']});
-async function run(hero,fxOff,auto){
+async function run(hero,fxOff,auto,opt={}){
  const ctx=await b.newContext({viewport:{width:960,height:540}});
  await ctx.addInitScript(o=>{try{localStorage.setItem('storyworld.r1487.towerView','quarter');localStorage.setItem('storyworld.r663.skillgrowth','{"on":false}');if(o.f)localStorage.setItem('storyworld.r292.fx','{"on":false}');localStorage.setItem('storyworld.r1194.autoMove',o.a?'1':'0');}catch(_){}},{f:fxOff,a:!!auto});
  const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(String(e).slice(0,300)));
@@ -30,6 +32,7 @@ async function run(hero,fxOff,auto){
   const DC=window.StoryPhase1.DrawCommands.prototype,fb=DC.finish;DC.finish=function(...a){try{for(const c of this.commands){const s=String(c.sourcePath||'');const m=s.match(/(r292\/fx\/|r1497c\/)(.*)$/);if(m)window.__src[m[2]]=(window.__src[m[2]]||0)+1;}}catch(_){}return fb.apply(this,a);};});
  const en=await p.evaluate(()=>{const b=room.enemies.find(e=>e.hp>0);return b?[b.x,b.y]:null;});
  if(en)await p.evaluate(([x,y])=>{player.x=x+2.5;player.y=y+2.5;},en);
+ if(opt.noEnemy)await p.evaluate(()=>{for(const e of room.enemies){e.x+=40;e.y+=40;e.speed=0;}});
  await p.waitForTimeout(1200);
  await p.evaluate(()=>{const Hx=window.__STORYWORLD_HUNTER_E_R1497C__;if(!Hx)return;const iv=setInterval(()=>{const l=Hx.inspect().list;if(l.length&&!window.__h1497cPlay){const en=room.enemies.filter(e=>e.hp>0).sort((a,b)=>Math.hypot(a.x-l[0].x,a.y-l[0].y)-Math.hypot(b.x-l[0].x,b.y-l[0].y))[0];window.__h1497cPlay={x:l[0].x,y:l[0].y,a:l[0].worldAngle,ex:en?.x,ey:en?.y};}},10);});
  await p.evaluate(()=>{window.__veil=[];window.__vhero=0;setInterval(()=>{const v=window.__STORYWORLD_HERO_VISIBILITY_R350__?.inspect?.();const A=window.__STORYWORLD_HUNTER_E_R1497C__;if(!v||!A||!A.inspect().list.length)return;window.__vhero++;for(const x of v.lastVeiled||[])if(/r1497c/.test(x[0]))window.__veil.push([x[0].split(':')[1].replace('plume','burst'),x[2]]);},20);});
@@ -44,7 +47,9 @@ async function run(hero,fxOff,auto){
   const S=window.__STORYWORLD_PHASE1__.controller.state.three.commands;const wrap=fn=>{const w=function(cmds,...a){const r=fn.apply(this,[cmds,...a]);look(cmds);return r;};w.r1497probe=true;return w;};
   if(Object.prototype.hasOwnProperty.call(S,'render'))S.render=wrap(S.render);else{const P=Object.getPrototypeOf(S);S.render=wrap(P.render);}});
  const dep=await p.evaluate(()=>[player.x,player.y]);
+ if(opt.arrow)await p.keyboard.down(opt.arrow);
  await p.keyboard.down('e');await p.waitForTimeout(400);await p.keyboard.up('e');
+ if(opt.arrow){await p.waitForTimeout(300);await p.keyboard.up(opt.arrow);}
  await p.waitForFunction(()=>{const s=window.__STORYWORLD_SKILL_FX_R292__?.inspect?.().stats;return s&&Object.keys(s.plays).some(k=>/:e$/.test(k));},null,{timeout:20000}).catch(()=>{});
  await p.waitForTimeout(2500);
  const r=await p.evaluate(async()=>{const F=window.__STORYWORLD_SKILL_FX_R292__,Hx=window.__STORYWORLD_HUNTER_E_R1497C__;const dig=async u=>{const b=await (await fetch(u)).arrayBuffer();return [...new Uint8Array(await crypto.subtle.digest('SHA-256',b))].map(x=>x.toString(16).padStart(2,'0')).join('');};
@@ -77,6 +82,11 @@ const A=await run('hunter',false,true);
  ok(mv>.3&&d<.35,'⑧ 순간이동 켬: 영웅 이동 '+mv.toFixed(2)+'칸, 궤적 방향과 도착 방향 차 '+d.toFixed(2)+' rad');
  const bp=R2.fa?.bpos||[];ok(!!L&&Math.hypot(L.x-R2.dep[0],L.y-R2.dep[1])<.6&&bp.length>0,'⑧ 순간이동 켬: 깃털·궤적은 출발 자리에서 '+(L?Math.hypot(L.x-R2.dep[0],L.y-R2.dep[1]).toFixed(2):'없음')+'칸');
  ok(A.errs.length===0,'⑧ 순간이동 켬 페이지 오류 0 '+JSON.stringify(A.errs.slice(0,2)));}
+
+const ang=(R2)=>{const L=R2.lastPlay,dx=R2.pos[0]-R2.dep[0],dy=R2.pos[1]-R2.dep[1],mv=Math.hypot(dx,dy);const d=L&&mv>.3?Math.abs(Math.atan2(Math.sin(L.a-Math.atan2(dy,dx)),Math.cos(L.a-Math.atan2(dy,dx)))):9;return {mv,d};};
+for(const [name,opt] of [['방향키 ← 누른 채',{arrow:'ArrowLeft'}],['적 없는 곳',{noEnemy:true}]]){const X=await run('hunter',false,true,opt);const q=ang(X.r);
+ ok(q.mv>.3&&q.d<.35,'⑨ 순간이동 켬·'+name+' E: 영웅 이동 '+q.mv.toFixed(2)+'칸, 궤적 방향과 실제 이동 방향 차 '+q.d.toFixed(2)+' rad');
+ ok(X.errs.length===0,'⑨ '+name+' 페이지 오류 0 '+JSON.stringify(X.errs.slice(0,2)));}
 const S=await run('seoha',false);
 ok((S.r.stats.plays['seoha:e']|0)>=1,'④ 서하 E 는 seoha/e 그대로 '+JSON.stringify(S.r.stats.plays));
 ok(!(S.r.src['hunter-e-plume.webp']|0)&&!(S.r.src['hunter-e-trail.webp']|0)&&!(S.r.ins&&S.r.ins.stats.plays),'④ 헌터 시트가 서하에 안 샘 '+JSON.stringify(S.r.src));

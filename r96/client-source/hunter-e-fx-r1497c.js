@@ -18,7 +18,7 @@
 //  끄기: localStorage['storyworld.r1497c.hunterE']='0' 또는 __STORYWORLD_HUNTER_E_R1497C__.set(false). R292 끄기(storyworld.r292.fx off)도 따른다.
 (()=>{'use strict';
 if(typeof window==='undefined'||window.__STORYWORLD_HUNTER_E_R1497C__)return;
-const REV='R1497c-hunter-e-fx-3',KEY='storyworld.r1497c.hunterE',CELL=384,FRAMES=8,DUR=.5;
+const REV='R1497c-hunter-e-fx-4',KEY='storyworld.r1497c.hunterE',CELL=384,FRAMES=8,DUR=.5;
 const SHEETS={
  burst:{path:'assets/r1497c/hunter-e-plume.webp',sha256:'c02e2692cafa58e5eca4a1ec068f2b96395152918861d2d29f4ae0190c891c18',origin:[190,85],scale:4.6,squash:.45,lift:0,crop:[30,72,350,340],push:0,ground:true},
  trail:{path:'assets/r1497c/hunter-e-trail.webp',sha256:'a674082770e34968e69106037840d569fe021c5d8c86811c2142f9b67d3c7c56',origin:[40,196],scale:4.2,lift:0,crop:[21,130,363,256],push:.3,ground:true,slices:6}};
@@ -35,8 +35,14 @@ const active=()=>on&&!r292Off();
 const ready=()=>!!(image(SHEETS.burst)&&image(SHEETS.trail));
 const list=[],SENT={type:'r1497c-hunter-e',x:0,y:0,age:0,life:Infinity,r1497cSentinel:true};
 function arm(){try{if(typeof effects!=='undefined'&&Array.isArray(effects)&&!effects.includes(SENT)){SENT.age=0;effects.push(SENT);}}catch(_){}}
-function escapeAngle(x,y,aim){const e=g(()=>typeof nearestEnemy==='function'?nearestEnemy(14):null);
- if(e&&fin(e.x)&&fin(e.y)&&Math.hypot(x-e.x,y-e.y)>.01)return Math.atan2(y-e.y,x-e.x);return fin(aim)?aim+Math.PI:0;}
+/* 엔진 dash(c,escape)(index.html) 와 같은 차례(2차 심사 12-29 8.33 — 방향키·적 없음에서 궤적이 실제 회피와 어긋남): 누른 방향(방향키·조이스틱,
+   화면 → 세계 norm(sx+2sy, 2sy−sx)) → 7칸 안 가장 가까운 적의 반대쪽 → 겨눈 쪽. 시전 직후 flight 단계가 실제 끝점(tx,ty)을 주면 그쪽으로 바로잡는다. */
+function escapeAngle(x,y,aim){
+ const k=g(()=>typeof keys!=='undefined'&&keys&&typeof keys.has==='function'?keys:null),j=g(()=>typeof joystickVector!=='undefined'?joystickVector:null)||{x:0,y:0};
+ const sx=(k&&k.has('ArrowRight')?1:0)-(k&&k.has('ArrowLeft')?1:0)+(+j.x||0),sy=(k&&k.has('ArrowDown')?1:0)-(k&&k.has('ArrowUp')?1:0)+(+j.y||0);
+ const vx=sx+2*sy,vy=2*sy-sx;if(Math.hypot(vx,vy)>1e-6)return Math.atan2(vy,vx);
+ const e=g(()=>typeof nearestEnemy==='function'?nearestEnemy(7):null);
+ if(e&&fin(e.x)&&fin(e.y)&&Math.hypot(x-e.x,y-e.y)>.01)return Math.atan2(y-e.y,x-e.x);return fin(aim)?aim:0;}
 function play(x,y,angle){if(!fin(x)||!fin(y))return null;if(list.length>=4)list.shift();const e={x,y,angle:fin(angle)?angle:0,t0:T()};list.push(e);stats.plays++;arm();return e;}
 function screenAngle(x,y,a){const p=project(x,y),q=project(x+Math.cos(a),y+Math.sin(a));return Math.atan2(q.y-p.y,q.x-p.x);}
 function drawSheet(e,s,kind,fr,ang){const im=image(s);if(!im){stats.skipped++;return;}
@@ -54,7 +60,8 @@ function install(){
  if(typeof fx==='function'&&!fx.r1497c){const base=fx;const w=function(type,x,y,opt){const n0=typeof effects!=='undefined'&&Array.isArray(effects)?effects.length:0,res=base.apply(this,arguments);
    try{const o=opt||{};const h=typeof player==='object'&&player?player.hero:null;
     if(type==='storySourceSkill'&&o.storyWER&&o.sourceSlot==='e'&&o.sourceHero==='hunter'&&h==='hunter'&&active()&&ready()){
-     if(o.stage==='warning'&&!hiddenCasts.has(o.castId)){hideCast(o.castId);const aim=fin(o.visualWorldAngle35)?o.visualWorldAngle35:fin(o.tx)?Math.atan2(o.ty-y,o.tx-x):null;play(x,y,escapeAngle(x,y,aim));}
+     if(o.stage==='warning'&&!hiddenCasts.has(o.castId)){hideCast(o.castId);const aim=fin(o.visualWorldAngle35)?o.visualWorldAngle35:fin(o.tx)?Math.atan2(o.ty-y,o.tx-x):null;const pe=play(x,y,escapeAngle(x,y,aim));if(pe)pe.castId=o.castId;}
+     if(o.stage==='flight'&&fin(o.tx)&&fin(o.ty)&&Math.hypot(o.tx-x,o.ty-y)>.05){for(const pe of list)if(pe.castId===o.castId){pe.angle=Math.atan2(o.ty-y,o.tx-x);pe.byEnd=true;}}
      if(o.stage==='warning'||o.stage==='flight'){for(let i=effects.length-1;i>=Math.max(0,n0-1);i--){const f=effects[i];if(f&&f.type===type&&f.x===x&&f.y===y&&!f.r1497cHidden){f.r1497cHidden=o.stage;stats.hidden++;break;}}}}
    }catch(err){fail(err);}return res;};w.r1497c=true;fx=w;}
  if(typeof drawEffect==='function'&&!drawEffect.r1497c){const base=drawEffect;const w=function(e,...a){if(e&&e.type==='r1497c-hunter-e'){try{drawAll();}catch(err){fail(err);}return;}
