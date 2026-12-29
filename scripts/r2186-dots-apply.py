@@ -5,6 +5,7 @@
 """
 import os, sys, json, hashlib, importlib.util
 from PIL import Image
+import numpy as np
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 def _mod(name, file):
     spec = importlib.util.spec_from_file_location(name, os.path.join(ROOT, 'scripts', file)); m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m); return m
@@ -13,13 +14,24 @@ CELL, FOOT, CX = 512, 488, 256
 NEED = {'idle_side': 4, 'walk_side': 6, 'atk_side': 6, 'hit_side': 3, 'walk_up': 4, 'atk_up': 6, 'walk_down': 4, 'atk_down': 6, 'death_side': 6}
 NUM, SLUG, NAME = '07', 'torn-extra-echo', '찢긴 호외의 잔향'; KEY = '@samong:' + NAME
 
+REF = ('idle_side', 'walk_side', 'hit_side')  # QA 1차(8.40): 시트마다 평균 밝기·청록 정도가 달라(73~79 vs 83~100) 공격·돌아설 때 몸이 약 20% 밝아짐 → 이 셋의 색을 기준으로 맞춘다
+def mean_rgb(im):
+    a = np.asarray(im); m = a[..., 3] > 128
+    return a[..., :3][m].astype(np.float64).mean(axis=0)
+def match(im, ref):
+    a = np.asarray(im).astype(np.float64); g = ref / mean_rgb(im)
+    a[..., :3] = np.clip(a[..., :3] * g, 0, 255)
+    return Image.fromarray(a.astype(np.uint8), 'RGBA'), g
+
 def main():
     src = sys.argv[1]; apply = '--apply' in sys.argv
     R = {'errors': [], 'sheets': {}}; M = {'name': NAME, 'r2186': NUM, 'full': 1, 'anyRef': 1, 'idle': [], 'block': [], 'cell': CELL, 'foot': FOOT, 'cx': CX, 'sheets': {}}; stand = []
+    refs = [mean_rgb(Image.open(os.path.join(src, NUM, f'{k}{NEED[k]}.png')).convert('RGBA')) for k in REF]; ref = np.mean(refs, axis=0)
+    R['ref'] = [round(float(x), 1) for x in ref]
     for sk, n in NEED.items():
         p = os.path.join(src, NUM, f'{sk}{n}.png')
         if not os.path.exists(p): R['errors'].append(f'시트 없음 {p}'); continue
-        im = Image.open(p).convert('RGBA')
+        im = Image.open(p).convert('RGBA'); im, gain = match(im, ref); R.setdefault('gain', {})[sk] = [round(float(x), 3) for x in gain]
         errs, feet, bodies = A95.check(im, n, False)
         R['errors'] += [f'{sk}: {e}' for e in errs]
         R['sheets'][sk] = {'sha256': hashlib.sha256(open(p, 'rb').read()).hexdigest()[:12], 'feet': feet, 'body': bodies}
