@@ -38,7 +38,7 @@ function roleByName(name){if(!prefs.on||!prefs.role)return null;return named(nam
 /* 이름표에도 없을 때: 엔진 전투 방식. 섞어 쓰는 몹은 무기를 본다 */
 const roleBy=(ai,weapon)=>ai==='ranged'?'ranged':ai==='hybrid'&&/caster|ranged/.test(String(weapon||''))?'ranged':'melee';
 const combatName=e=>e?.r2291?G(()=>window.__STORYWORLD_MOB_ROSTER_R2291__.combatName(e),e.name):e?.name;
-function roleOf(e){if(!e)return null;/* 분대 우두머리(R373)는 이름에서 번호가 빠지므로 원래 이름으로 본다 */if(e.squadLeaderR373&&e.r373Name&&GATE.test(e.r373Name))return named(e.r373Name);if(e.r2291&&!e.r2291.keep){/* 색 변형으로 대신 선 몹(R2291): 보이는 몸이 먼저 */const r=window.__STORYWORLD_DYS_RANGED_R1210__?.roleFor?.(e.name)||(named(e.name)==='melee'?'melee':null);if(r)return r;}return window.__STORYWORLD_DYS_RANGED_R1210__?.roleFor?.(combatName(e))||named(combatName(e))||roleBy(e.r1214Ai??e.ai,e.weapon);}
+function roleOf(e){if(!e)return null;/* 분대 우두머리(R373)는 이름에서 번호가 빠지므로 원래 이름으로 본다 */if(e.squadLeaderR373&&e.r373Name&&GATE.test(e.r373Name))return named(e.r373Name);if(e.r2291){/* 색 변형으로 대신 선 몹(R2291): 보이는 몸이 먼저 */const r=window.__STORYWORLD_DYS_RANGED_R1210__?.roleFor?.(e.name)||(named(e.name)==='melee'?'melee':null);if(r)return r;}return window.__STORYWORLD_DYS_RANGED_R1210__?.roleFor?.(combatName(e))||named(combatName(e))||roleBy(e.r1214Ai??e.ai,e.weapon);}
 /* 근접 몹인가: 원거리 공격(탄·겨누기·무기 던지기)을 시작하려는 파일이 묻는다 */
 const meleeOnly=e=>prefs.on&&prefs.role&&ordinary(e)&&!e.r61Clone&&roleOf(e)==='melee';
 
