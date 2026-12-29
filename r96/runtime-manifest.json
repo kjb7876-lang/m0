@@ -6544,8 +6544,8 @@
     },
     {
       "path": "assets/mob3d/r3451-audience-mirror.glb",
-      "bytes": 323420,
-      "sha256": "3325833bf8b62f1f286a9793c986efd4059b70a2d9758694573111df1a1e83cd"
+      "bytes": 325820,
+      "sha256": "a81e5be1875b0ec7266328bca6ca41d3894137605d3b8db2b34119aafb3335ff"
     },
     {
       "path": "assets/mob3d/r3451-clockhand-warden.glb",
@@ -6574,8 +6574,8 @@
     },
     {
       "path": "assets/mob3d/r3451-fishhook-manuscript.glb",
-      "bytes": 485832,
-      "sha256": "c131e3e39d546f9d4df218c0f771307d99e2b3fae467c1be5feb20c70dc00c92"
+      "bytes": 496144,
+      "sha256": "ab48bdb4d59e7658f2859edc4ac696a71ad4eb2553c3842ef7bd786b11023531"
     },
     {
       "path": "assets/mob3d/r3451-furnace-taxidermist.glb",
@@ -104514,7 +104514,7 @@
     }
   ],
   "fileCount": 20902,
-  "totalBytes": 2969282723,
+  "totalBytes": 2969295435,
   "webHTMLSha256": "279c47bf844bed7b6f5076fac7b21e9ce3081d6ba18ff3844b79b7501fba1054",
   "largest": [
     {
