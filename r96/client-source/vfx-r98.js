@@ -65,7 +65,7 @@
  function paint(id,x,y,{t=0,life=1,loop=false,scale=1,alpha=1,height,key,lift=0,offsetY=0}={}){
   const api=F42(),spec=F42D()[id];if(!api||!spec||!(alpha>0))return false;const d=spec.duration||1;
   const age=loop?((time-(key?.at??0))%d+d)%d:clamp(t,0,.999)*d;
-  const ok=api.render(id,{x,y,offsetY,age,scale,alpha,height,key:'r99:'+(key?.id||id)+(lift?':'+lift:''),sourceId:'r99:'+(key?.id||id)+(lift?':'+lift:'')});
+  const ok=api.render(id,{x,y,offsetY,age,scale,alpha:alpha*(key?.accent??1),height,key:'r99:'+(key?.id||id)+(lift?':'+lift:''),sourceId:'r99:'+(key?.id||id)+(lift?':'+lift:'')});
   ok?paintStats.drawn++:paintStats.fallback++;return ok;}
  function preload(){const api=F42();if(!api?.ensure)return;const f=family(),set=new Set();for(const k of[f,'boss','hero'])for(const id of Object.values(PAINT[k]||{}))set.add(id);for(const id of set)try{api.ensure(id);}catch(_){}const ck=CONTACT_BY[f];if(ck&&typeof addImage==='function')try{addImage(CONTACT[ck].path);}catch(_){}preloadSig();}
  // R100: the signature strips of the colours present in the room (plain
@@ -106,13 +106,87 @@
  const lagged=(k,d)=>clamp((k-d)/Math.max(.4,1-d),0,1);
 
  // ---- effect store --------------------------------------------------------
- const list=[],MAX=56;
- function add(e){if(list.length>=MAX)list.shift();e.id='r98:'+(++serial);e.at=time;if(e.life&&(e.kind==='impact'||e.kind==='release'||e.kind==='burst'))e.life*=1.3;list.push(e);return e;}
+ // Only the painted accents compete. Footprints, active wind-ups and
+ // root state remain readable even when an entire wave hits in one tick.
+ const list=[],MAX=56,sparkPool=[],tiers=Array.from({length:6},()=>[]);
+ const levels={large:0,medium:0,small:0,slow:false,reused:0,dimmed:0};
+ let stamp=-1,recovery=0;
+ function weight(e){
+  if(e.kind==='rootStain')return 5;
+  if(e.kind==='gather'||e.kind==='charge'||e.kind==='cast')return e.major?5:4;
+  if(e.kind==='rootIn'||e.kind==='rootOut')return 4;
+  if(e.kind==='spark')return e.finisher?3:0;
+  return e.major?3:e.heavy?2:1;
+ }
+ function retire(e){
+  if(e.kind==='spark'){
+   e.target=e.r720Hero=null;
+   if(sparkPool.length<MAX)sparkPool.push(e);
+  }
+  if(e===rootStain)rootStain=null;
+ }
+ function clearPaint(){
+  for(const e of list)retire(e);
+  for(const q of tiers)q.length=0;
+  list.length=0;rootStain=null;stamp=-1;recovery=0;levels.slow=false;
+ }
+ function add(e){
+  e.rank=weight(e);
+  if(list.length>=MAX){
+   let at=0;
+   for(let i=1;i<list.length;i++)if(list[i].rank<list[at].rank)at=i;
+   stats.dropped++;
+   if(list[at].rank>e.rank||list[at].rank===5){retire(e);return null;}
+   retire(list[at]);list.splice(at,1);
+  }
+  e.id='r98:'+(++serial);e.at=time;
+  if(e.life&&(e.kind==='impact'||e.kind==='release'||e.kind==='burst'))e.life*=1.3;
+  list.push(e);return e;
+ }
+ function spark(e){
+  for(const q of list)if(q.kind==='spark'&&q.target===e&&time-q.at<.09){
+   if(e.hp<=0){q.finisher=true;q.rank=3;}return;
+  }
+  let q=sparkPool.pop();
+  if(q)levels.reused++;
+  else q={kind:'spark',life:.34,th:THEMES.hero,n:9};
+  q.x=e.x;q.y=e.y;q.target=e;q.finisher=e.hp<=0;
+  q.r720Hero=window.__STORYWORLD_ACTING_ALLY_R720__||undefined;
+  if(add(q))stats.sparks++;
+ }
+ function frameBudget(ms){
+  if(ms!==stamp){
+   const gap=ms-stamp;
+   if(stamp>=0&&gap>0){
+    if(gap>20){levels.slow=true;recovery=0;}
+    else if(levels.slow&&++recovery>=12)levels.slow=false;
+   }
+   stamp=ms;
+  }
+  const low=levels.slow||lowFx();
+  levels.large=levels.medium=levels.small=0;
+  for(const q of tiers)q.length=0;
+  for(const e of list){
+   e.accent=0;e.simple=low;
+   if(e.kind!=='rootStain'&&(e.kind!=='impact'||!heldR1682(e)&&!leftR1684(e)))tiers[e.rank].push(e);
+  }
+  for(let rank=5;rank>=0;rank--){
+   const group=tiers[rank];
+   for(let j=group.length-1;j>=0;j--){
+    const e=group[j];
+    if((e.major||e.finisher)&&levels.large<(low?1:2)){levels.large++;e.accent=1;}
+    else if(rank>0&&levels.medium<(low?3:4)){levels.medium++;e.accent=.68;}
+    else if(rank>=4){e.accent=.35;levels.dimmed++;}
+    else if(rank===0&&levels.small<(low?3:7)){levels.small++;e.accent=.52;}
+   }
+   group.length=0;
+  }
+ }
  const age=e=>time-e.at;
  function scope(owner,fn){if(typeof ctx?.scope==='function')return ctx.scope(owner,fn);return fn();}
  const groundOwner=(e,x,y)=>({id:e.id+':g',kind:'hazard',x,y,groundAligned:true,r98:true});
  const airOwner=(e,x,y)=>({id:e.id+':a',kind:'effect',x,y,r98:true,r720Hero:e.r720Hero});
- const budget=()=>lowFx()?.45:1;
+
 
  // ---- drawing: ground layer -------------------------------------------------
  function drawCharge(e,t){const th=e.th,k=clamp(t,0,1),r=e.radius*1.7*(.7+.3*k);
@@ -154,7 +228,7 @@
   // third instead of vanishing on a full-bright frame.
   if(!loop){const k=clamp(t,0,1);alpha*=k<.08?.55+.45*(k/.08):k>.66?Math.max(0,1-(k-.66)/.34):1;size*=.9+.14*k;if(!(alpha>0))return false;}
   ctx.save();try{ctx.translate(q.x,q.y-lift);if(flat)ctx.scale(1,.56);if(angle)ctx.rotate(angle);ctx.globalCompositeOperation=blend;ctx.globalAlpha*=alpha;ctx.drawImage(row.image,i*S,0,S,S,-size/2,-size*ay,size,size);
-   if(glow>0){ctx.globalCompositeOperation='lighter';ctx.globalAlpha*=glow;ctx.drawImage(row.image,i*S,0,S,S,-size/2,-size*ay,size,size);}}finally{ctx.restore();}stats.signature=(stats.signature||0)+1;return true;}
+   if(glow>0&&(e.accent??1)===1&&!e.simple){ctx.globalCompositeOperation='lighter';ctx.globalAlpha*=glow;ctx.drawImage(row.image,i*S,0,S,S,-size/2,-size*ay,size,size);}}finally{ctx.restore();}stats.signature=(stats.signature||0)+1;return true;}
  // screen angle of a world direction, for the slash crescent
  function screenAngle(a){const o=P(0,0),d=P(Math.cos(a),Math.sin(a));return Math.atan2(d.y-o.y,d.x-o.x);}
  function contact(kind,x,y,t,size,alpha=1){const c=CONTACT[kind];if(!c||!(size>0))return false;const row=typeof readyImage==='function'?readyImage(c.path):null;
@@ -167,30 +241,30 @@
  // R1682: 땅을 치는 적이면 그 바닥(진흙·눈·마루…)이 대신 튄다 — 그 한 방의 꽃 불꽃은 쉬고 땅의 고리만 남는다. R1684: 베거나 부딪치는 적이면 맞은 자리에 그 적의 조각이 남는다.
  const heldR1682=e=>{try{return !!(e.by&&window.__STORYWORLD_GROUND_ANSWER_R1682__?.took(e.by));}catch(_){return false;}};
  const leftR1684=e=>{try{return !!(e.by&&window.__STORYWORLD_STRIKE_LEFT_R1684__?.holds(e.from));}catch(_){return false;}};
- function drawImpactAir(e,t){if(heldR1682(e))return;if(leftR1684(e))return;const M=e.major,p=paintFor(e),k0=clamp(t,0,1),sp=spots(e.g),many=sp.length>1;
+ function drawImpactAir(e,t){if(heldR1682(e))return;if(leftR1684(e))return;const M=e.major,p=paintFor(e),k0=clamp(t,0,1),sp=e.layout||(e.layout=spots(e.g)),many=sp.length>1;
   for(const o of sp){const k=lagged(k0,o.d);if(k<=0||k>=1&&many)continue;const E=many?o.ext:extent(e.g),c=o;
   const scale=clamp(1.3+E*.6,1.4,M?3.2:2.2)*(e.heavy?1.15:1)*(many?.9:1),s=e.g?.shape,slash=false&&(s==='arc'||s==='cone'||s==='capsule'||s==='line');// R121: 적 베기형 공격의 사선(/) 표식이 영웅 위에 겹쳐 기억사수 적중처럼 보였다(사용자) — 둥근 타격 표식으로 통일
   const sig=slash?sigStrip('slash',e,c.x,c.y,k,actorHeight()*scale*.95,{lift:actorHeight()*.38,angle:screenAngle(e.g.angle||0)+Math.PI,glow:.4*(1-k)}):sigStrip('hit',e,c.x,c.y,k,actorHeight()*scale*.9,{lift:actorHeight()*.3,glow:.45*(1-k)});
   if(!sig&&!paint(p.hit,c.x,c.y,{t:k,key:e,scale,alpha:1}))glow(c.x,c.y,actorHeight()*.3,(24+40*k)*zoom,e.th,1-k);
-  const ck=contactFor(e);if(ck)contact(ck,c.x,c.y,k,actorHeight()*scale*.85,.9);}}
+  const ck=contactFor(e);if(ck&&!e.simple&&(e.accent??1)>=.68)contact(ck,c.x,c.y,k,actorHeight()*scale*.85,.9);}}
  function drawCastAir(e,t){const k=clamp(t,0,1),M=e.major,p=paintFor(e);
   if(sigStrip('aura',e,e.x,e.y,k,actorHeight()*(M?2.1:1.4),{loop:true,alpha:.4+.55*k,ay:.66,glow:.4*k}))return;
   if(!paint(p.aura,e.x,e.y,{loop:true,key:e,scale:M?1.6:1,alpha:.35+.6*k}))glow(e.x,e.y,actorHeight()*.62,(11+12*k)*zoom*(M?1.6:1.1),e.th,.5+.5*k);}
  function drawReleaseAir(e,t){const k=clamp(t,0,1),p=paintFor(e);
   if(sigStrip('hit',e,e.x,e.y,k,actorHeight()*(e.major?1.6:1.1),{lift:actorHeight()*.55,alpha:.95,glow:.5*(1-k)}))return;
   if(!paint(p.hit,e.x,e.y,{t:k,key:e,scale:e.major?1.5:1,alpha:.9}))glow(e.x,e.y,actorHeight()*.62,(16+30*k)*zoom,e.th,1-k);}
- function drawGatherAir(e,t){const k=clamp(t,0,1),p=paintFor(e),sp=spots(e.g),many=sp.length>1;
+ function drawGatherAir(e,t){const k=clamp(t,0,1),p=paintFor(e),sp=e.layout||(e.layout=spots(e.g)),many=sp.length>1;
   const cross=many&&e.g.shape==='cross',z=cross?SLIM:1;
   for(const o of sp){const R=many?o.ext:extent(e.g),sc=clamp(1+R*.6,1.2,e.major?3.4:2.4)*z,dim=cross?bodyDim(o.x,o.y,actorHeight()*sc):1;
   if(sigStrip('gather',e,o.x,o.y,k,actorHeight()*sc*1.1,{loop:true,flat:true,alpha:(.35+.6*k)*dim,glow:.3*k}))continue;
   paint(p.gather,o.x,o.y,{loop:true,key:e,scale:sc,alpha:(.3+.6*k)*dim});}}
- function drawBurstAir(e,t){const M=e.major,p=paintFor(e),k0=clamp(t,0,1),sp=spots(e.g),many=sp.length>1,cross=many&&e.g.shape==='cross',late=cross?newer(e):1,mid=many?sp[cross?0:sp.length>>1]:sp[0];
+ function drawBurstAir(e,t){const M=e.major,p=paintFor(e),k0=clamp(t,0,1),sp=e.layout||(e.layout=spots(e.g)),many=sp.length>1,cross=many&&e.g.shape==='cross',late=cross?newer(e):1,mid=many?sp[cross?0:sp.length>>1]:sp[0];
   for(const o of sp){const keep=o===mid?1:late;if(!(keep>0))continue;const k=lagged(k0,o.d);if(k<=0||k>=1&&many)continue;const R=many?o.ext:extent(e.g),c=o;
   const scale=clamp(1.6+R*.7,1.8,M?3.6:2.6)*(cross?SLIM:many?.85:1),dim=keep*(cross?bodyDim(o.x,o.y,actorHeight()*scale):1);
   const a=sigStrip('hit',e,c.x,c.y,k,actorHeight()*scale,{lift:actorHeight()*.25,alpha:dim,glow:.55*(1-k)})||paint(p.hit,c.x,c.y,{t:k,key:e,scale,alpha:dim});
-  if(M&&p.burst&&(!many||o===mid))paint(p.burst,c.x,c.y,{t:k,key:e,scale:scale*.9,alpha:.85*dim,lift:1});
+  if(M&&p.burst&&(e.accent??1)===1&&!e.simple&&(!many||o===mid))paint(p.burst,c.x,c.y,{t:k,key:e,scale:scale*.9,alpha:.85*dim,lift:1});
   if(!a)glow(c.x,c.y,actorHeight()*.3,(30+60*k)*zoom,e.th,1-k);
-  const ck=contactFor(e);if(ck)contact(ck,c.x,c.y,k,actorHeight()*scale,dim);}}
+  const ck=contactFor(e);if(ck&&!e.simple&&(e.accent??1)>=.68)contact(ck,c.x,c.y,k,actorHeight()*scale,dim);}}
  function drawSparkAir(e,t){const vc=e.target&&window.__STORYWORLD_PLAY_R115__?.centreOf?.(e.target);if(vc&&typeof ctx?.translate==='function'){const q=project(e.x,e.y);ctx.save();try{ctx.translate(vc.cx-q.x,vc.cy-(q.y-actorHeight()*.5));return drawSpark0(e,t);}finally{ctx.restore();}}return drawSpark0(e,t);}
  function drawSpark0(e,t){const k=clamp(t,0,1);if(!paint(PAINT.hero.hit,e.x,e.y,{t:k,key:e,scale:.95,alpha:.95,offsetY:-actorHeight()*.42/* R1564: 그림 가운데가 발바닥에 놓여 발치에서 터지던 것 → 맞은 몸 */}))glow(e.x,e.y,actorHeight()*.5,(10+16*k)*zoom,e.th,1-k);}
 
@@ -201,8 +275,13 @@
  const AIR={charge:drawChargeAir,impact:drawImpactAir,cast:drawCastAir,release:drawReleaseAir,gather:drawGatherAir,burst:drawBurstAir,spark:drawSparkAir,rootIn:drawRootInAir,rootOut:drawRootOutAir};
  function progress(e){if(e.until===Infinity)return 0;return e.until!=null?clamp((time-e.at)/Math.max(.05,e.until-e.at),0,1):age(e)/e.life;}
  function drawLayer(table,counter){if(!prefs.effects||!list.length||typeof ctx==='undefined'||!ctx)return;
-  for(const e of list){const fn=table[e.kind];if(!fn)continue;const t=progress(e);if(t<0||t>1)continue;const o=table===GROUND?groundOwner(e,e.x,e.y):airOwner(e,e.x,e.y);
-   ctx.save();try{scope(o,()=>fn(e,t));stats[counter]++;}catch(err){fail(err);}finally{ctx.restore();}}}
+  if(table===AIR)frameBudget(typeof lastFrame==='number'?lastFrame:time*1000);
+  for(const e of list){const fn=table[e.kind];if(!fn||table===AIR&&!e.accent)continue;const t=progress(e);if(t<0||t>1)continue;const o=table===GROUND?groundOwner(e,e.x,e.y):airOwner(e,e.x,e.y);
+   ctx.save();try{
+    if(table===AIR)ctx.globalAlpha*=e.accent;
+    else if(e.rank<4)ctx.globalAlpha*=e.major?.72:.42;
+    scope(o,()=>fn(e,t));stats[counter]++;
+   }catch(err){fail(err);}finally{ctx.restore();}}}
 
  // ---- hooks: drawing ----------------------------------------------------------
  const SENTINEL={type:'r98-air',x:0,y:0,age:0,life:Infinity,r98Sentinel:true};
@@ -224,7 +303,7 @@
  if(R&&typeof R.render==='function'&&!R.__r98TelegraphFilter){const rb=R.render;R.render=function(frame){try{if(hide()&&Array.isArray(frame?.commands)){let w=0;const cs=frame.commands;for(let i=0;i<cs.length;i++){const c=cs[i];if(c?.owner?.r98Telegraph){stats.dropped++;continue;}cs[w++]=c;}cs.length=w;}}catch(err){fail(err);}return rb.call(this,frame);};R.__r98TelegraphFilter=true;}
 
  // ---- hooks: lifecycle ----------------------------------------------------------
- let rootStain=null;const seenAttack=new WeakSet(),struck=new WeakSet(),casting=new WeakMap(),seenHazard=new WeakSet();
+ let rootStain=null;const seenAttack=new WeakSet(),struck=new WeakSet(),casting=new WeakSet(),seenHazard=new WeakSet();
  const major=e=>!!(e?.boss||e?.midboss||e?.persona);
  function hazardGeometry(h){try{if(h.storyPattern5)return window.__STORYWORLD_FOOTPRINT154__?.lock?.(h)||null;if(h.type==='beam')return{shape:'capsule',x:h.x,y:h.y,originX:h.x,originY:h.y,angle:h.angle||0,radius:Math.min(12,h.reach||6),width:Math.max(.25,h.width||.35)};if(h.type==='field')return{shape:'circle',x:h.x,y:h.y,radius:h.radius||1};}catch(_){}return null;}
  function observe(dt){
@@ -233,7 +312,7 @@
    const a=e.attack;
    if(a&&a.footprint154){if(!seenAttack.has(a)){seenAttack.add(a);const windup=Math.max(.12,a.castWindup150??a.shape154?.windup??.5);add({kind:'charge',x:e.x,y:e.y,follow:e,attack:a,until:time+windup,th,radius:(M?1.0:.55)*(e.defScale||1),major:M,seed:hash(e.id)%628/100});stats.charges++;}
     if(a.committed&&!struck.has(a)){struck.add(a);const s=a.shape154||e.combatProfile?.attackShape||{};add({kind:'impact',by:a,from:e,g:a.footprint154,x:a.footprint154.x,y:a.footprint154.y,life:.62,th,heavy:s.shape==='circle'||e.weapon==='heavy'||e.weapon==='caster',major:M,seed:hash(a.id||e.id)%628/100});stats.impacts++;}}
-   if(e.rangedWindup>0){if(!casting.has(e)){casting.set(e,add({kind:'cast',x:e.x,y:e.y,follow:e,until:time+e.rangedWindup,th,major:M,seed:hash(e.id)%628/100}));stats.casts++;}}
+   if(e.rangedWindup>0){if(!casting.has(e)){casting.add(e);add({kind:'cast',x:e.x,y:e.y,follow:e,until:time+e.rangedWindup,th,major:M,seed:hash(e.id)%628/100});stats.casts++;}}
    else if(casting.has(e)){casting.delete(e);add({kind:'release',x:e.x,y:e.y,life:.4,th,major:M});stats.releases++;}
   }
   for(const h of(typeof hazards!=='undefined'?hazards:[])||[]){if(!h||seenHazard.has(h))continue;seenHazard.add(h);
@@ -250,23 +329,23 @@
   for(let i=list.length-1;i>=0;i--){const e=list[i];
    if(e.follow){e.x=e.follow.x;e.y=e.follow.y;if(e.kind==='charge'&&e.follow.attack!==e.attack)e.until=Math.min(e.until,time);if(e.kind==='cast'&&!(e.follow.rangedWindup>0))e.until=Math.min(e.until,time);}
    if(e.kind==='gather'){const h=e.h,alive=hazards.includes(h),released=h.row150?time>=h.row150.releaseAt||h.row150.stage==='cancel':h.age>=h.warning;
-    if(!alive||released){list.splice(i,1);if(alive&&!(h.row150?.stage==='cancel'))add({kind:'burst',g:e.g,x:e.g.x,y:e.g.y,life:e.major?.9:.7,th:e.th,major:e.major,seed:e.seed}),stats.bursts++;continue;}}
-   const done=e.until!=null?time>e.until+.02:age(e)>e.life;if(done)list.splice(i,1);
+    if(!alive||released){list.splice(i,1);retire(e);if(alive&&!(h.row150?.stage==='cancel'))add({kind:'burst',g:e.g,x:e.g.x,y:e.g.y,life:e.major?.9:.7,th:e.th,major:e.major,seed:e.seed}),stats.bursts++;continue;}}
+   const done=e.until!=null?time>e.until+.02:age(e)>e.life;if(done){retire(e);list.splice(i,1);}
   }
   if(!effects.includes(SENTINEL)){SENTINEL.age=0;effects.push(SENTINEL);}
  }
  let preloadRoom=null;
  const tickBase=tick;tick=function(dt){const result=tickBase.call(this,dt);try{if(typeof started!=='undefined'&&started&&!modal&&!loading){if(preloadRoom!==room&&room?.enemies?.length){preloadRoom=room;preloadSig();}observe(dt);}}catch(err){fail(err);}return result;};
  // Region changes clear native effects; drop ours too so nothing is drawn in the next room.
- if(typeof enterRegion==='function'){const eb=enterRegion;enterRegion=async function(...args){const r=await eb.apply(this,args);list.length=0;rootStain=null;try{preload();}catch(err){fail(err);}return r;};}
- if(typeof stopEffects==='function'){const sb=stopEffects;stopEffects=function(...args){list.length=0;rootStain=null;return sb.apply(this,args);};}
+ if(typeof enterRegion==='function'){const eb=enterRegion;enterRegion=async function(...args){const r=await eb.apply(this,args);clearPaint();try{preload();}catch(err){fail(err);}return r;};}
+ if(typeof stopEffects==='function'){const sb=stopEffects;stopEffects=function(...args){clearPaint();return sb.apply(this,args);};}
  // Player hits: a small spark burst in the hero's tone on the struck enemy.
- if(typeof hitEnemy==='function'){const hb=hitEnemy;hitEnemy=function(e,value,source,...rest){const before=e?.hp,result=hb.call(this,e,value,source,...rest);try{if(prefs.effects&&solo()&&e&&Number.isFinite(before)&&e.hp<before&&typeof time==='number'&&!list.some(q=>q.kind==='spark'&&q.target===e&&age(q)<.09)){add({kind:'spark',x:e.x,y:e.y,target:e,life:.34,th:THEMES.hero,n:9,r720Hero:window.__STORYWORLD_ACTING_ALLY_R720__||undefined/* R1788: 배치 영웅이 맞힌 불티는 그 영웅 것 */});stats.sparks++;}}catch(err){fail(err);}return result;};}
+ if(typeof hitEnemy==='function'){const hb=hitEnemy;hitEnemy=function(e,value,source,...rest){const before=e?.hp,result=hb.call(this,e,value,source,...rest);try{if(prefs.effects&&solo()&&e&&Number.isFinite(before)&&e.hp<before&&typeof time==='number')spark(e);}catch(err){fail(err);}return result;};}
 
  function settingsSection(){const host=document.getElementById('retroSettingsR98Combat')||document.getElementById('retroSettingsR93')||document.getElementById('retroSettingsR89');if(!host||document.getElementById('retroSettingsR98Vfx'))return;
   const s=document.createElement('section');s.id='retroSettingsR98Vfx';s.innerHTML='<h3>적 스킬 연출 (R98)</h3><p class="small muted">공격 시점·범위·피해는 그대로이고 보이는 연출만 바뀝니다. 설정은 저장 슬롯과 별도로 보관됩니다.</p>'+Object.keys(DEFAULTS).map(k=>'<label><input type="checkbox" id="r98v-'+k+'"> '+LABELS[k]+'</label> ').join('');
   host.parentNode.insertBefore(s,host.nextSibling);for(const k of Object.keys(DEFAULTS)){const el=s.querySelector('#r98v-'+k);el.checked=prefs[k];el.onchange=()=>set({[k]:el.checked});}}
  if(typeof showSettings==='function'){const sb=showSettings;showSettings=function(...args){const result=sb.apply(this,args);try{settingsSection();}catch(e){fail(e);}return result;};}
 
- window.__STORYWORLD_VFX_R98__=Object.freeze({prefs:()=>({...prefs}),set,themes:THEMES,active:()=>list.map(e=>({kind:e.kind,x:e.x,y:e.y,t:progress(e),...(heldR1682(e)||leftR1684(e)?{held:true}:{})})),inspect:()=>({revision:'R99-painted-enemy-skill-presentation',prefs:{...prefs},stats:{...stats},painted:{...paintStats},active:list.length,lastError,attackTimingChanged:false,footprintsChanged:false,damageChanged:false,savesTouched:false})});
+ window.__STORYWORLD_VFX_R98__=Object.freeze({prefs:()=>({...prefs}),set,themes:THEMES,active:()=>list.map(e=>({kind:e.kind,x:e.x,y:e.y,t:progress(e),...(heldR1682(e)||leftR1684(e)?{held:true}:{})})),inspect:()=>({revision:'R99-painted-enemy-skill-presentation',prefs:{...prefs},stats:{...stats},painted:{...paintStats},budget:{...levels,pooled:sparkPool.length},active:list.length,lastError,attackTimingChanged:false,footprintsChanged:false,damageChanged:false,savesTouched:false})});
 })();

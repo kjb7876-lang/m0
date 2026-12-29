@@ -97,14 +97,24 @@ function camera(base,self,args,dt){if(raw!==null&&G(()=>zoom===shown,false))zoom
  let sx=0,sy=0;if(shakeA>.01){const t=clock.real*47;sx=Math.sin(t)*shakeA*.16;sy=Math.sin(t*1.31+2)*shakeA*.16;shakeA*=Math.exp(-dt*6.5);}else shakeA=0;
  const X=cam.x+sx,Y=cam.y+sy;let r;if(p&&(X||Y)){const a=p.x,b=p.y;p.x=a+X;p.y=b+Y;try{r=base.apply(self,args);}finally{p.x=a;p.y=b;}}else r=base.apply(self,args);
  if(cam.z!==1&&G(()=>zoom>0,false)){raw=zoom;zoom=shown=raw*cam.z;}return r;}
-/* 소리: 게임이 이미 연 소리 장치가 있을 때만, 짧은 음 몇 가지를 그 자리에서 만든다 */
-function voice(f){try{const s=settings;if(!s.sound||!(+s.volume>0))return;const A=typeof audioContext!=='undefined'?audioContext:null;if(!A||A.state!=='running')return;f(A,A.currentTime,clamp(+s.volume));}catch(_){}}
-const tone=(A,t,type,f0,f1,len,v)=>{const o=A.createOscillator(),g=A.createGain();o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+len*.7);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+len);o.connect(g).connect(A.destination);o.start(t);o.stop(t+len+.05);};
-const thump=v=>voice((A,t,m)=>{tone(A,t,'sine',68,34,.34,m*.5*v);tone(A,t+.17,'sine',60,32,.34,m*.3*v);});
-/* 뼈 종·거미줄: 높고 메마른 소리. n 이 클수록 높다 */const chime=(n,v=1)=>voice((A,t,m)=>{const f=520*Math.pow(2,[0,3,5,7,10,12,15,17,19][((n%9)+9)%9]/12);tone(A,t,'triangle',f,f*.995,.9,m*.09*v);tone(A,t,'sine',f*2.76,f*2.7,.35,m*.05*v);});
-const clank=v=>voice((A,t,m)=>{for(const[f,d]of[[1180,0],[1730,.012],[640,.03]])tone(A,t+d,'square',f,f*.8,.16,m*.035*v);});
-let grit=null;const noise=(v,d,f0,f1,type='lowpass')=>voice((A,t,m)=>{if(!grit||grit.sampleRate!==A.sampleRate){grit=A.createBuffer(1,A.sampleRate,A.sampleRate);const q=grit.getChannelData(0);for(let i=0;i<q.length;i++)q[i]=Math.random()*2-1;}const n=A.createBufferSource(),f=A.createBiquadFilter(),g=A.createGain();n.buffer=grit;f.type=type;f.frequency.setValueAtTime(f0,t);f.frequency.exponentialRampToValueAtTime(f1,t+d);g.gain.setValueAtTime(m*v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);n.connect(f).connect(g).connect(A.destination);n.start(t,Math.random()*.2,d);});
-const rumble=(v,d=.8)=>noise(.2*v,d,700,110),splash=v=>noise(.12*v,.5,2600,500),whoosh=v=>noise(.1*v,.7,300,1900,'bandpass');
+// Use the existing short, conditioned game recordings. The normal SFX
+// bus owns master volume, voice stealing, cooldowns and scene cancellation.
+const cues713={thump:'lauren-hit',rumble:'ego-hit',clank:'hwando-hit',chime:'michaela-hit',
+ grit:'persona-hit',splash:'neon-launch',whoosh:'hunter-launch'};
+function sceneSound(name,amount){
+ if(!(amount>0)||typeof sound!=='function'||typeof soundProfiles==='undefined')return;
+ try{
+  if(typeof settings!=='undefined'&&(!settings.sound||!(settings.volume>0)))return;
+  const kind='r713_'+name;
+  if(!soundProfiles[kind]?.length)soundProfiles[kind]=[1,2].map(i=>({
+   key:kind+'_'+i,path:'assets/sw38/'+cues713[name]+'-'+i+'.mp3',gain:.8,r541:true
+  }));
+  sound(kind)?.catch?.(()=>{});
+ }catch(_){/* a missing audio device must not abort the boss scene */}
+}
+const thump=(v=1)=>sceneSound('thump',v),chime=(n,v=1)=>sceneSound('chime',v),
+ clank=(v=1)=>sceneSound('clank',v),noise=(v=1)=>sceneSound('grit',v),
+ rumble=(v=1)=>sceneSound('rumble',v),splash=(v=1)=>sceneSound('splash',v),whoosh=(v=1)=>sceneSound('whoosh',v);
 
 // ── 띠와 조각 ── 단위는 바닥 칸, 높이 1 = 한 칸
 const strands=[],things=[];let seq=0;

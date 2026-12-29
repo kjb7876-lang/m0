@@ -99874,8 +99874,8 @@
     },
     {
       "path": "boss-scenes-r2951.js",
-      "bytes": 68484,
-      "sha256": "492407ec20f4770ee8665376ebc127f80fbbc0a4dd04fde19a30720d1577b849"
+      "bytes": 67644,
+      "sha256": "06df7ca94c8acb6fc1f40152a1b7171a5e578b321c07d3ba66ad875265f102e6"
     },
     {
       "path": "boss-scenes-r2953.js",
@@ -101939,8 +101939,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 6631376,
-      "sha256": "9b543425318790bb4dc0d16b0932d249064b2459880ceda774148f30aebd55a8"
+      "bytes": 6632381,
+      "sha256": "4dccd6c1d0e79cc6341c2d2b423883fe49e5b2a0423aac0848e3b88d28cd7c80"
     },
     {
       "path": "ink-chars-r1090.js",
@@ -103549,8 +103549,8 @@
     },
     {
       "path": "sfx-mix-r993.js",
-      "bytes": 16053,
-      "sha256": "0ff899022a870a5c63253009ef9da2d9dfcd6553079752d0d24abd7ff5756d9a"
+      "bytes": 16624,
+      "sha256": "707b3c2eaa33a0f0232444e1a4f03fef1f7333744f4a872b395aae354047c76e"
     },
     {
       "path": "sfx-organic-r3295.js",
@@ -104209,8 +104209,8 @@
     },
     {
       "path": "vfx-r98.js",
-      "bytes": 32029,
-      "sha256": "36b771ab7ae4ae6396fa0580f01ac3aa3c0095bd4476ff128981089cd7aa870e"
+      "bytes": 34640,
+      "sha256": "390781c4236d83c9419907b3d043bc080d13425748ffc3d13f18454d51a6417c"
     },
     {
       "path": "vfx-retro-r89.js",
@@ -104414,8 +104414,8 @@
     }
   ],
   "fileCount": 20882,
-  "totalBytes": 2961903149,
-  "webHTMLSha256": "9b543425318790bb4dc0d16b0932d249064b2459880ceda774148f30aebd55a8",
+  "totalBytes": 2961906496,
+  "webHTMLSha256": "4dccd6c1d0e79cc6341c2d2b423883fe49e5b2a0423aac0848e3b88d28cd7c80",
   "largest": [
     {
       "path": "index.html",
