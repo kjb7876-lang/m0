@@ -6633,6 +6633,11 @@
       "sha256": "82567dd69b5604d58a4e74a08ccdb1876beecb6560cda7a22bea06dbfceb1862"
     },
     {
+      "path": "assets/mob3d/r3452-apron-guest.glb",
+      "bytes": 490980,
+      "sha256": "7358c2ea14ad4ea24f2fa14ff5ea8f91f6f7edaa82b28b48360b9dbc7661941a"
+    },
+    {
       "path": "assets/murder/hotel_clerk.png",
       "bytes": 379123,
       "sha256": "e2d0f504bef1ddddbd61e9dcaf1c5b9705fd41eb2dd393e0ed23e61d096532fb"
@@ -47899,8 +47904,8 @@
     },
     {
       "path": "assets/r2822/mob-shade.bin",
-      "bytes": 1038983,
-      "sha256": "2f72f8d98724ea472dbd77955ccab871b933ef95b74ff8cde891e5e11cfe0365"
+      "bytes": 1031233,
+      "sha256": "d3e056bd301109d3021ffacea2fa40941815dccfa8d54236dfee37ec3d35fa2f"
     },
     {
       "path": "assets/r283/hwando/index.json",
@@ -51446,6 +51451,51 @@
       "path": "assets/r3420/icons.webp",
       "bytes": 326608,
       "sha256": "805403b19e1102842adb987cbb48bfb65ad000319beae63610092e281cf96148"
+    },
+    {
+      "path": "assets/r3452/apron-guest/atk_down6.webp",
+      "bytes": 89464,
+      "sha256": "c7d26770829c31b9fddefaebcb91fb02c80e2918a4052fb5ccc15abeda8672a9"
+    },
+    {
+      "path": "assets/r3452/apron-guest/atk_side6.webp",
+      "bytes": 93358,
+      "sha256": "dc72dfffaa95cdf05eb95dec9b4df5c3bdb7e76529006050ec4b27a5017e020d"
+    },
+    {
+      "path": "assets/r3452/apron-guest/atk_up6.webp",
+      "bytes": 82254,
+      "sha256": "daa21c2014fb2e97929258d9567d9d1d46a6d843cd0aac25acb9c94b3ba7b59a"
+    },
+    {
+      "path": "assets/r3452/apron-guest/death_side6.webp",
+      "bytes": 122918,
+      "sha256": "4c0004a60c83f91034e0b3ad0afb04497176a05a88b623c8c5c7a9fbe8d6a9ef"
+    },
+    {
+      "path": "assets/r3452/apron-guest/hit_side3.webp",
+      "bytes": 41468,
+      "sha256": "5ac82b969325c50956d3653f795e3337dad7f0542960effcd3a5d49c78979b61"
+    },
+    {
+      "path": "assets/r3452/apron-guest/idle_side4.webp",
+      "bytes": 59888,
+      "sha256": "769768551034ec5872f1a43ec2e419700228997605e3186f3181497ae2a06202"
+    },
+    {
+      "path": "assets/r3452/apron-guest/walk_down4.webp",
+      "bytes": 55666,
+      "sha256": "d87a0c3e5200557ee6af050d3082d18642426383304f183dd9a3b64c6b654696"
+    },
+    {
+      "path": "assets/r3452/apron-guest/walk_side6.webp",
+      "bytes": 103150,
+      "sha256": "e21c185fb9c974d4f61100a6c2cf5228c8c05d0658da9945f95d247f9fdc7d93"
+    },
+    {
+      "path": "assets/r3452/apron-guest/walk_up4.webp",
+      "bytes": 50632,
+      "sha256": "b8750335d9d8b21c452f64d70b3961574ceba9c29c536475ca7585435e671e1e"
     },
     {
       "path": "assets/r349/hwando-a-r49.webp",
@@ -102034,8 +102084,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 6631422,
-      "sha256": "279c47bf844bed7b6f5076fac7b21e9ce3081d6ba18ff3844b79b7501fba1054"
+      "bytes": 6631469,
+      "sha256": "7009001653bceb8c21bff318d8e855484af0dbe5ac73a66d8ccaca06804ab559"
     },
     {
       "path": "ink-chars-r1090.js",
@@ -102308,14 +102358,19 @@
       "sha256": "f910ece185c92b83f1e431faefbbf6f41791eda856fa044f4be1c9f735c81d99"
     },
     {
+      "path": "mob-2d-r3452-data.js",
+      "bytes": 1552,
+      "sha256": "a9e6303b06b92a341ca8dc97dcc9b82ee5e2c6b32904f40772f2d71f05ad971c"
+    },
+    {
       "path": "mob-3d-death-r1336.js",
       "bytes": 6157,
       "sha256": "a39e9eb92790e59463ce66b2246635fe2d98a5bc102e72566a9af31157c77faf"
     },
     {
       "path": "mob-3d-hf-r1410.js",
-      "bytes": 130521,
-      "sha256": "84079062d833b88e6852505f545ce1a26118e6f5070a05a3513734c183a1b300"
+      "bytes": 130537,
+      "sha256": "0a19730ac193467ce832f651c42180510b3c1c322280c10242eaa31834bc75d1"
     },
     {
       "path": "mob-3d-hq-r1339.js",
@@ -102674,8 +102729,8 @@
     },
     {
       "path": "mob3d-master-r1396.js",
-      "bytes": 39582,
-      "sha256": "3e2babbc38f1ed8c92f4fee629ed9fafaecfe8c026698ff100cd5e4e936e9ee9"
+      "bytes": 39597,
+      "sha256": "272edfe65dc063eb01a0874455cebbdd1e02fd50c04847c417d82b4fbc6ba9dc"
     },
     {
       "path": "mobile-bonus-r286.js",
@@ -104513,9 +104568,9 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 20902,
-  "totalBytes": 2969295435,
-  "webHTMLSha256": "279c47bf844bed7b6f5076fac7b21e9ce3081d6ba18ff3844b79b7501fba1054",
+  "fileCount": 20913,
+  "totalBytes": 2970479093,
+  "webHTMLSha256": "7009001653bceb8c21bff318d8e855484af0dbe5ac73a66d8ccaca06804ab559",
   "largest": [
     {
       "path": "index.html",
