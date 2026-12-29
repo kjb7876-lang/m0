@@ -93,6 +93,7 @@ for v in rows:
  if v['path'] in ['boss3d-atelier-r1590.js','boss3d-beat-r2655.js'] or v['path'].startswith('boss3d-kinds-') or v['path'].startswith('assets/r1590/'):expected[v['path']]=v['sha256']
  if v['path'] in ['tower-3d-r1431.js'] or v['path'].startswith('assets/r1431/'):expected[v['path']]=v['sha256']
  if v['path'] in ['tower-full3d-r1487.js']:expected[v['path']]=v['sha256']
+ if v['path'] in ['hunter-e-fx-r1497c.js','assets/r1497c/hunter-e-plume.webp','assets/r1497c/hunter-e-trail.webp']:expected[v['path']]=v['sha256']
  if v['path'] in ['tower-motion-r1503.js','tower-boss3d-r2490.js','tower-hero-model-r1509.js']:expected[v['path']]=v['sha256']
  if v['path'] in ['tower-herofx-r1511.js','tower-slayer-r1813.js'] or v['path'].startswith(('assets/r1813/','assets/r1814/')):expected[v['path']]=v['sha256']
  if v['path'] in ['mob-reach-r1547.js','samong-zones-r115.js']:expected[v['path']]=v['sha256']
