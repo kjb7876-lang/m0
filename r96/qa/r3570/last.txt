@@ -1,0 +1,240 @@
+# R3570 마지막 실행(고친 판, 헤드리스)
+PASS 모듈이 있음
+PASS 보스 스킬 창(R3422) 뒤에 한 줄로 한 번 — [14142,14143]
+PASS runtime-manifest.json 에 있음
+PASS runtime-inputs.json 에 있음
+PASS 공개 확인 목록에 있음
+PASS 자동 검사(pages.yml)에 있음
+PASS 화면 전체 :has 를 쓰지 않음
+PASS 건너뛰기 단추가 있는 화면이 모두 표에 있음 — []
+PASS 보스 스킬 창에 알약 단추가 없음
+PASS 글만 든 창(사몽 기록·진료기록)은 한지로 — false
+PASS 이야기 창은 비켜 감
+PASS 첫 화면·쓰러짐 창은 비켜 감
+PASS 보통 창은 한지로
+PASS 글자 대비는 눈에 보이는 색(채움색)으로 잰다
+R3570 cpu: 14/14 PASS
+PASS mp 무한생존 난이도: 뒤로 단추가 비스듬한 어두운 단추 — ["polygon(12px 0px, 100% 0px, calc(100% - 12px) 100%, 0px 100%)","polygon(16px 0px, 100% 0px, 100% calc(100% - 16px), calc(100% - 16px) 100%, 0px 100%, 0px 16px)",44]
+PASS mp 무한생존 난이도: 카드가 두 귀 깎인 카드 — ["polygon(12px 0px, 100% 0px, calc(100% - 12px) 100%, 0px 100%)","polygon(16px 0px, 100% 0px, 100% calc(100% - 16px), calc(100% - 16px) 100%, 0px 100%, 0px 16px)",44]
+PASS mp 이야기 창 단추: 단추가 있음 — 2
+PASS mp 이야기 창 단추: 글꼴이 한 가지 계열 — []
+PASS mp 이야기 창 단추: 화면 안에서 눌림 — []
+PASS mp 이야기 창 단추: 손가락 크기 44 — []
+PASS mp 이야기 창: 네 단추가 모두 화면 안 — [["🔇 음성 앞으로 끄기",42,125,true,true],["계속 · Enter",166,166,true,true],["건너뛰기",42,114,true,true],["텍스트 항상 끄기",227,106,true,true]]
+PASS mp 이야기 창: '계속'은 붓 자국, '건너뛰기'는 종이 단추, 제목은 붓글씨 — [true,true,"3px 5px 3px 6px / 5px 3px 6px",true]
+PASS mp 이야기 창 단추: 글씨가 읽힘(대비 4.5 이상) — [["🔇 음성 앞으로 끄기",6.64],["계속 · Enter",4.71],["건너뛰기",11.87],["텍스트 항상 끄기",5.5]]
+PASS mp 이야기 창: 단추끼리 겹치지 않음
+PASS mp 이야기 창: '계속'을 누르면 다음 글
+PASS mp 이야기 창: 긴 글도 단추를 밀어내지 않음(글 자리 80 이상) — [241.90625,true,true,true]
+PASS mp 이야기 창: '건너뛰기'가 끝까지 넘김 — 1
+PASS mp 사몽 기록: 다른 창과 같은 한지 — [true,true,true,"\"Nanum Myeongjo\"",true]
+PASS mp 사몽 기록 단추: 단추가 있음 — 1
+PASS mp 사몽 기록 단추: 글꼴이 한 가지 계열 — []
+PASS mp 사몽 기록 단추: 모서리가 같음 — []
+PASS mp 사몽 기록 단추: 화면 안에서 눌림 — []
+PASS mp 사몽 기록 단추: 글씨가 읽힘(대비 4.5 이상) — [["닫기",9.64]]
+PASS mp 기억 다시 읽기도 같은 한지
+PASS mp 기억 다시 읽기: 계속이 화면 안
+PASS mp 쪽지 note: 이야기 창과 같은 한지 — ["3px 5px 3px 6px / 5px 3px 6px",true,"\"Nanum Myeongjo\"","\"Nanum Myeongjo\"","none","none",true,true]
+PASS mp 쪽지 note 단추: 단추가 있음 — 2
+PASS mp 쪽지 note 단추: 글꼴이 한 가지 계열 — []
+PASS mp 쪽지 note 단추: 모서리가 같음 — []
+PASS mp 쪽지 note 단추: 화면 안에서 눌림 — []
+PASS mp 쪽지 note 단추: 손가락 크기 44 — []
+PASS mp 쪽지 note: 글씨가 읽힘(대비 4.5 이상) — [["🔇 음성 앞으로 끄기",6.5],["쪽지 · 나무뿌리의 정",5.16],["검은 뿌리가 창턱을 넘",11.23],["그날 이후로 정원에는 ",11.23],["닫기",12.1],["항상 끄기",12.14]]
+PASS mp 쪽지 chart: 이야기 창과 같은 한지 — ["3px 5px 3px 6px / 5px 3px 6px",true,"\"Nanum Myeongjo\"","\"Nanum Myeongjo\"","none","none",true,true]
+PASS mp 쪽지 chart 단추: 단추가 있음 — 2
+PASS mp 쪽지 chart 단추: 글꼴이 한 가지 계열 — []
+PASS mp 쪽지 chart 단추: 모서리가 같음 — []
+PASS mp 쪽지 chart 단추: 화면 안에서 눌림 — []
+PASS mp 쪽지 chart 단추: 손가락 크기 44 — []
+PASS mp 쪽지 chart: 글씨가 읽힘(대비 4.5 이상) — [["🔇 음성 앞으로 끄기",6.5],["진료기록 · 나무뿌리의",5.87],["검은 뿌리가 창턱을 넘",11.23],["그날 이후로 정원에는 ",11.23],["닫기",12.1],["항상 끄기",12.14]]
+PASS mp 쪽지 shard: 이야기 창과 같은 한지 — ["3px 5px 3px 6px / 5px 3px 6px",true,"\"Nanum Myeongjo\"","\"Nanum Myeongjo\"","none","none",true,true]
+PASS mp 쪽지 shard 단추: 단추가 있음 — 2
+PASS mp 쪽지 shard 단추: 글꼴이 한 가지 계열 — []
+PASS mp 쪽지 shard 단추: 모서리가 같음 — []
+PASS mp 쪽지 shard 단추: 화면 안에서 눌림 — []
+PASS mp 쪽지 shard 단추: 손가락 크기 44 — []
+PASS mp 쪽지 shard: 글씨가 읽힘(대비 4.5 이상) — [["🔇 음성 앞으로 끄기",6.5],["기억 조각 · 나무뿌리",7.22],["검은 뿌리가 창턱을 넘",11.23],["그날 이후로 정원에는 ",11.23],["닫기",12.1],["항상 끄기",12.14]]
+PASS mp 쪽지 report: 이야기 창과 같은 한지 — ["3px 5px 3px 6px / 5px 3px 6px",true,"\"Nanum Myeongjo\"","\"Nanum Myeongjo\"","none","none",true,true]
+PASS mp 쪽지 report 단추: 단추가 있음 — 2
+PASS mp 쪽지 report 단추: 글꼴이 한 가지 계열 — []
+PASS mp 쪽지 report 단추: 모서리가 같음 — []
+PASS mp 쪽지 report 단추: 화면 안에서 눌림 — []
+PASS mp 쪽지 report 단추: 손가락 크기 44 — []
+PASS mp 쪽지 report: 글씨가 읽힘(대비 4.5 이상) — [["🔇 음성 앞으로 끄기",6.5],["누군가의 보고서 · 나",6.24],["검은 뿌리가 창턱을 넘",11.23],["그날 이후로 정원에는 ",11.23],["닫기",12.1],["항상 끄기",12.14]]
+PASS mp 쪽지: 제목·음성·단추가 겹치지 않음 — [[230.640625,239.40625,344,283.40625],[65,250.40625,220.640625,291],[0,0,0,0],[201.328125,418,254.984375,462],[0,0,0,0],[260.984375,418,344,462]]
+PASS mp 쪽지: 닫기가 닫음
+PASS mp 선 그림 컷신 단추: 단추가 있음 — 2
+PASS mp 선 그림 컷신 단추: 글꼴이 한 가지 계열 — []
+PASS mp 선 그림 컷신 단추: 모서리가 같음 — []
+PASS mp 선 그림 컷신 단추: 화면 안에서 눌림 — []
+PASS mp 선 그림 컷신 단추: 손가락 크기 44 — []
+PASS mp 선 그림 컷신: 두 단추가 겹치지 않음 — [["🔇 음성 앞으로 끄기",94,15,158.4375,44],["건너뛰기 ▸",260.671875,15.09375,98.328125,44]]
+PASS mp 선 그림 컷신: 글씨가 읽힘(대비 4.5 이상) — [["🔇 음성 앞으로 끄기",10.05],["건너뛰기 ▸",10.2]]
+PASS mp 선 그림 컷신: 건너뛰기가 닫음
+PASS mp 보스 컷신 단추: 단추가 있음 — 1
+PASS mp 보스 컷신 단추: 글꼴이 한 가지 계열 — []
+PASS mp 보스 컷신 단추: 모서리가 같음 — []
+PASS mp 보스 컷신 단추: 화면 안에서 눌림 — []
+PASS mp 보스 컷신 단추: 손가락 크기 44 — []
+PASS mp 나머지 컷신 여덟 곳도 단추가 똑같음 — {"r309":"Nanum Myeongjo|14.5px|3px 5px 3px 6px / 5px 3px 6px|rgba(13, 11, 14, 0.82)|rgb(234, 223, 200)|true","r309v":"Nanum Myeongjo|14.5px|3px 5px 3px 6px / 5px 3px 6px|rgba(13, 11, 14, 0.82)|rgb(234, 223, 200)|true","introR140":"Nanum Myeongjo|14.5px|3px 5px 3px 6px / 5px 3px 6px|rgba(13, 11, 14, 0.82)|rgb(234, 223, 200)|true","r317Cinema":"Nanum Myeongjo|14.5px|3px 5px 3px 6px / 5px 3px 6px|rgba(13, 11, 14, 0.82)|
+PASS mp 보스 스킬 창: 알약 대신 같은 모서리 — [["가장 높은 칭호 자동","3px 5px 3px 6px / 5px 3px 6px"],["칭호 숨기기","3px 5px 3px 6px / 5px 3px 6px"],["머리 위 이름표 켜짐","3px 5px 3px 6px / 5px 3px 6px"]]
+PASS mp 설정: 순간이동 설명이 가로로 읽힘(폭 180 이상) — [291,78]
+PASS mp 설정: 옆으로 넘치지 않음
+PASS mp 설정: 한 글자씩 세로로 선 글이 없음 — []
+PASS mp 진단 창: 제목과 돌아가기가 겹치지 않음 — [210,224]
+PASS mp 진단 창: 남색 칸이 종이 칸으로 — [1,"rgb(58, 50, 44)"]
+PASS mp 오르골: 같은 한지·같은 단추 — [true,"3px 5px 3px 6px / 5px 3px 6px","\"Nanum Myeongjo\"",44]
+PASS mp 끄면 예전 모양, 켜면 다시 새 모양 — ["3px 5px 3px 6px / 5px 3px 6px","6px","3px 5px 3px 6px / 5px 3px 6px","off",null]
+PASS mp 오류 없음 — []
+R3570 browser mp: 74/74 PASS
+PASS ph 무한생존 난이도: 뒤로 단추가 비스듬한 어두운 단추 — ["polygon(12px 0px, 100% 0px, calc(100% - 12px) 100%, 0px 100%)","polygon(16px 0px, 100% 0px, 100% calc(100% - 16px), calc(100% - 16px) 100%, 0px 100%, 0px 16px)",44]
+PASS ph 무한생존 난이도: 카드가 두 귀 깎인 카드 — ["polygon(12px 0px, 100% 0px, calc(100% - 12px) 100%, 0px 100%)","polygon(16px 0px, 100% 0px, 100% calc(100% - 16px), calc(100% - 16px) 100%, 0px 100%, 0px 16px)",44]
+PASS ph 이야기 창 단추: 단추가 있음 — 2
+PASS ph 이야기 창 단추: 글꼴이 한 가지 계열 — []
+PASS ph 이야기 창 단추: 화면 안에서 눌림 — []
+PASS ph 이야기 창 단추: 손가락 크기 44 — []
+PASS ph 이야기 창: 네 단추가 모두 화면 안 — [["🔇 음성 앞으로 끄기",41,125,true,true],["계속 · Enter",432,124,true,true],["건너뛰기",341,83,true,true],["텍스트 항상 끄기",168,106,true,true]]
+PASS ph 이야기 창: '계속'은 붓 자국, '건너뛰기'는 종이 단추, 제목은 붓글씨 — [true,true,"3px 5px 3px 6px / 5px 3px 6px",true]
+PASS ph 이야기 창 단추: 글씨가 읽힘(대비 4.5 이상) — [["🔇 음성 앞으로 끄기",6.91],["계속 · Enter",5.15],["건너뛰기",12.37],["텍스트 항상 끄기",5.73]]
+PASS ph 이야기 창: 단추끼리 겹치지 않음
+PASS ph 이야기 창: '계속'을 누르면 다음 글
+PASS ph 이야기 창: 긴 글도 단추를 밀어내지 않음(글 자리 80 이상) — [166.90625,true,true,true]
+PASS ph 이야기 창: '건너뛰기'가 끝까지 넘김 — 1
+PASS ph 사몽 기록: 다른 창과 같은 한지 — [true,true,true,"\"Nanum Myeongjo\"",true]
+PASS ph 사몽 기록 단추: 단추가 있음 — 1
+PASS ph 사몽 기록 단추: 글꼴이 한 가지 계열 — []
+PASS ph 사몽 기록 단추: 모서리가 같음 — []
+PASS ph 사몽 기록 단추: 화면 안에서 눌림 — []
+PASS ph 사몽 기록 단추: 글씨가 읽힘(대비 4.5 이상) — [["닫기",7.79]]
+PASS ph 기억 다시 읽기도 같은 한지
+PASS ph 기억 다시 읽기: 계속이 화면 안
+PASS ph 쪽지 note: 이야기 창과 같은 한지 — ["3px 5px 3px 6px / 5px 3px 6px",true,"\"Nanum Myeongjo\"","\"Nanum Myeongjo\"","none","none",true,true]
+PASS ph 쪽지 note 단추: 단추가 있음 — 2
+PASS ph 쪽지 note 단추: 글꼴이 한 가지 계열 — []
+PASS ph 쪽지 note 단추: 모서리가 같음 — []
+PASS ph 쪽지 note 단추: 화면 안에서 눌림 — []
+PASS ph 쪽지 note 단추: 손가락 크기 44 — []
+PASS ph 쪽지 note: 글씨가 읽힘(대비 4.5 이상) — [["🔇 음성 앞으로 끄기",6.71],["쪽지 · 나무뿌리의 정",5.1],["검은 뿌리가 창턱을 넘",11.12],["그날 이후로 정원에는 ",11.42],["닫기",11.79],["항상 끄기",12.14]]
+PASS ph 쪽지 chart: 이야기 창과 같은 한지 — ["3px 5px 3px 6px / 5px 3px 6px",true,"\"Nanum Myeongjo\"","\"Nanum Myeongjo\"","none","none",true,true]
+PASS ph 쪽지 chart 단추: 단추가 있음 — 2
+PASS ph 쪽지 chart 단추: 글꼴이 한 가지 계열 — []
+PASS ph 쪽지 chart 단추: 모서리가 같음 — []
+PASS ph 쪽지 chart 단추: 화면 안에서 눌림 — []
+PASS ph 쪽지 chart 단추: 손가락 크기 44 — []
+PASS ph 쪽지 chart: 글씨가 읽힘(대비 4.5 이상) — [["🔇 음성 앞으로 끄기",6.71],["진료기록 · 나무뿌리의",5.87],["검은 뿌리가 창턱을 넘",11.23],["그날 이후로 정원에는 ",11.3],["닫기",12.14],["항상 끄기",12.14]]
+PASS ph 쪽지 shard: 이야기 창과 같은 한지 — ["3px 5px 3px 6px / 5px 3px 6px",true,"\"Nanum Myeongjo\"","\"Nanum Myeongjo\"","none","none",true,true]
+PASS ph 쪽지 shard 단추: 단추가 있음 — 2
+PASS ph 쪽지 shard 단추: 글꼴이 한 가지 계열 — []
+PASS ph 쪽지 shard 단추: 모서리가 같음 — []
+PASS ph 쪽지 shard 단추: 화면 안에서 눌림 — []
+PASS ph 쪽지 shard 단추: 손가락 크기 44 — []
+PASS ph 쪽지 shard: 글씨가 읽힘(대비 4.5 이상) — [["🔇 음성 앞으로 끄기",6.71],["기억 조각 · 나무뿌리",7.22],["검은 뿌리가 창턱을 넘",11.23],["그날 이후로 정원에는 ",11.3],["닫기",12.14],["항상 끄기",12.14]]
+PASS ph 쪽지 report: 이야기 창과 같은 한지 — ["3px 5px 3px 6px / 5px 3px 6px",true,"\"Nanum Myeongjo\"","\"Nanum Myeongjo\"","none","none",true,true]
+PASS ph 쪽지 report 단추: 단추가 있음 — 2
+PASS ph 쪽지 report 단추: 글꼴이 한 가지 계열 — []
+PASS ph 쪽지 report 단추: 모서리가 같음 — []
+PASS ph 쪽지 report 단추: 화면 안에서 눌림 — []
+PASS ph 쪽지 report 단추: 손가락 크기 44 — []
+PASS ph 쪽지 report: 글씨가 읽힘(대비 4.5 이상) — [["🔇 음성 앞으로 끄기",6.71],["누군가의 보고서 · 나",6.25],["검은 뿌리가 창턱을 넘",11.23],["그날 이후로 정원에는 ",11.3],["닫기",12.14],["항상 끄기",12.14]]
+PASS ph 쪽지: 제목·음성·단추가 겹치지 않음 — [[243.640625,14,357,58],[33,25,233.640625,65.59375],[0,0,0,0],[214.328125,166.34375,267.984375,210.34375],[0,0,0,0],[273.984375,166.34375,357,210.34375]]
+PASS ph 쪽지: 닫기가 닫음
+PASS ph 선 그림 컷신 단추: 단추가 있음 — 2
+PASS ph 선 그림 컷신 단추: 글꼴이 한 가지 계열 — []
+PASS ph 선 그림 컷신 단추: 모서리가 같음 — []
+PASS ph 선 그림 컷신 단추: 화면 안에서 눌림 — []
+PASS ph 선 그림 컷신 단추: 손가락 크기 44 — []
+PASS ph 선 그림 컷신: 두 단추가 겹치지 않음 — [["🔇 음성 앞으로 끄기",554,12,158.4375,44],["건너뛰기 ▸",720.359375,12,98.328125,44]]
+PASS ph 선 그림 컷신: 글씨가 읽힘(대비 4.5 이상) — [["🔇 음성 앞으로 끄기",13.07],["건너뛰기 ▸",11]]
+PASS ph 선 그림 컷신: 건너뛰기가 닫음
+PASS ph 보스 컷신 단추: 단추가 있음 — 1
+PASS ph 보스 컷신 단추: 글꼴이 한 가지 계열 — []
+PASS ph 보스 컷신 단추: 모서리가 같음 — []
+PASS ph 보스 컷신 단추: 화면 안에서 눌림 — []
+PASS ph 보스 컷신 단추: 손가락 크기 44 — []
+PASS ph 나머지 컷신 여덟 곳도 단추가 똑같음 — {"r309":"Nanum Myeongjo|14.5px|3px 5px 3px 6px / 5px 3px 6px|rgba(13, 11, 14, 0.82)|rgb(234, 223, 200)|true","r309v":"Nanum Myeongjo|14.5px|3px 5px 3px 6px / 5px 3px 6px|rgba(13, 11, 14, 0.82)|rgb(234, 223, 200)|true","introR140":"Nanum Myeongjo|14.5px|3px 5px 3px 6px / 5px 3px 6px|rgba(13, 11, 14, 0.82)|rgb(234, 223, 200)|true","r317Cinema":"Nanum Myeongjo|14.5px|3px 5px 3px 6px / 5px 3px 6px|rgba(13, 11, 14, 0.82)|
+PASS ph 보스 스킬 창: 알약 대신 같은 모서리 — [["가장 높은 칭호 자동","3px 5px 3px 6px / 5px 3px 6px"],["칭호 숨기기","3px 5px 3px 6px / 5px 3px 6px"],["머리 위 이름표 켜짐","3px 5px 3px 6px / 5px 3px 6px"]]
+PASS ph 설정: 순간이동 설명이 가로로 읽힘(폭 180 이상) — [310,59]
+PASS ph 설정: 옆으로 넘치지 않음
+PASS ph 설정: 한 글자씩 세로로 선 글이 없음 — []
+PASS ph 진단 창: 제목과 돌아가기가 겹치지 않음 — [237,689]
+PASS ph 진단 창: 남색 칸이 종이 칸으로 — [1,"rgb(58, 50, 44)"]
+PASS ph 오르골: 같은 한지·같은 단추 — [true,"3px 5px 3px 6px / 5px 3px 6px","\"Nanum Myeongjo\"",44]
+PASS ph 끄면 예전 모양, 켜면 다시 새 모양 — ["3px 5px 3px 6px / 5px 3px 6px","6px","3px 5px 3px 6px / 5px 3px 6px","off",null]
+PASS ph 오류 없음 — []
+R3570 browser ph: 74/74 PASS
+PASS p12 무한생존 난이도: 뒤로 단추가 비스듬한 어두운 단추 — ["polygon(12px 0px, 100% 0px, calc(100% - 12px) 100%, 0px 100%)","polygon(16px 0px, 100% 0px, 100% calc(100% - 16px), calc(100% - 16px) 100%, 0px 100%, 0px 16px)",44]
+PASS p12 무한생존 난이도: 카드가 두 귀 깎인 카드 — ["polygon(12px 0px, 100% 0px, calc(100% - 12px) 100%, 0px 100%)","polygon(16px 0px, 100% 0px, 100% calc(100% - 16px), calc(100% - 16px) 100%, 0px 100%, 0px 16px)",44]
+PASS p12 쪽지 note: 이야기 창과 같은 한지 — ["3px 5px 3px 6px / 5px 3px 6px",true,"\"Nanum Myeongjo\"","\"Nanum Myeongjo\"","none","none",true,true]
+PASS p12 쪽지 note 단추: 단추가 있음 — 2
+PASS p12 쪽지 note 단추: 글꼴이 한 가지 계열 — []
+PASS p12 쪽지 note 단추: 모서리가 같음 — []
+PASS p12 쪽지 note 단추: 화면 안에서 눌림 — []
+PASS p12 쪽지 note: 글씨가 읽힘(대비 4.5 이상) — [["🔇 음성 앞으로 끄기",6.96],["쪽지 · 나무뿌리의 정",5.1],["검은 뿌리가 창턱을 넘",11.12],["그날 이후로 정원에는 ",11.42],["닫기",11.76]]
+PASS p12 쪽지 chart: 이야기 창과 같은 한지 — ["3px 5px 3px 6px / 5px 3px 6px",true,"\"Nanum Myeongjo\"","\"Nanum Myeongjo\"","none","none",true,true]
+PASS p12 쪽지 chart 단추: 단추가 있음 — 2
+PASS p12 쪽지 chart 단추: 글꼴이 한 가지 계열 — []
+PASS p12 쪽지 chart 단추: 모서리가 같음 — []
+PASS p12 쪽지 chart 단추: 화면 안에서 눌림 — []
+PASS p12 쪽지 chart: 글씨가 읽힘(대비 4.5 이상) — [["🔇 음성 앞으로 끄기",6.96],["진료기록 · 나무뿌리의",5.87],["검은 뿌리가 창턱을 넘",11.23],["그날 이후로 정원에는 ",11.3],["닫기",12.09]]
+PASS p12 쪽지 shard: 이야기 창과 같은 한지 — ["3px 5px 3px 6px / 5px 3px 6px",true,"\"Nanum Myeongjo\"","\"Nanum Myeongjo\"","none","none",true,true]
+PASS p12 쪽지 shard 단추: 단추가 있음 — 2
+PASS p12 쪽지 shard 단추: 글꼴이 한 가지 계열 — []
+PASS p12 쪽지 shard 단추: 모서리가 같음 — []
+PASS p12 쪽지 shard 단추: 화면 안에서 눌림 — []
+PASS p12 쪽지 shard: 글씨가 읽힘(대비 4.5 이상) — [["🔇 음성 앞으로 끄기",6.96],["기억 조각 · 나무뿌리",7.22],["검은 뿌리가 창턱을 넘",11.23],["그날 이후로 정원에는 ",11.3],["닫기",12.09],["항상 끄기",12.14]]
+PASS p12 쪽지 report: 이야기 창과 같은 한지 — ["3px 5px 3px 6px / 5px 3px 6px",true,"\"Nanum Myeongjo\"","\"Nanum Myeongjo\"","none","none",true,true]
+PASS p12 쪽지 report 단추: 단추가 있음 — 2
+PASS p12 쪽지 report 단추: 글꼴이 한 가지 계열 — []
+PASS p12 쪽지 report 단추: 모서리가 같음 — []
+PASS p12 쪽지 report 단추: 화면 안에서 눌림 — []
+PASS p12 쪽지 report: 글씨가 읽힘(대비 4.5 이상) — [["🔇 음성 앞으로 끄기",6.96],["누군가의 보고서 · 나",6.25],["검은 뿌리가 창턱을 넘",11.23],["그날 이후로 정원에는 ",11.3],["닫기",12.09],["항상 끄기",12.14]]
+PASS p12 쪽지: 제목·음성·단추가 겹치지 않음 — [[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]]
+PASS p12 쪽지: 닫기가 닫음
+PASS p12 오류 없음 — []
+R3570 browser p12: 29/29 PASS
+PASS p12 이야기 창 단추: 단추가 있음 — 2
+PASS p12 이야기 창 단추: 글꼴이 한 가지 계열 — []
+PASS p12 이야기 창 단추: 화면 안에서 눌림 — []
+PASS p12 이야기 창: 네 단추가 모두 화면 안 — [["🔇 음성 앞으로 끄기",67,125,true,true],["계속 · Enter",432,175,true,true],["건너뛰기",333,91,true,true],["텍스트 항상 끄기",200,106,true,true]]
+PASS p12 이야기 창: '계속'은 붓 자국, '건너뛰기'는 종이 단추, 제목은 붓글씨 — [true,true,"3px 5px 3px 6px / 5px 3px 6px",true]
+PASS p12 이야기 창 단추: 글씨가 읽힘(대비 4.5 이상) — [["🔇 음성 앞으로 끄기",6.82],["계속 · Enter",5.22],["건너뛰기",11.56],["텍스트 항상 끄기",5.71]]
+PASS p12 이야기 창: 단추끼리 겹치지 않음
+PASS p12 이야기 창: '계속'을 누르면 다음 글
+PASS p12 이야기 창: 긴 글도 단추를 밀어내지 않음(글 자리 80 이상) — [424.90625,true,true,true]
+PASS p12 이야기 창: '건너뛰기'가 끝까지 넘김 — 1
+PASS p12 사몽 기록: 다른 창과 같은 한지 — [true,true,true,"\"Nanum Myeongjo\"",true]
+PASS p12 사몽 기록 단추: 단추가 있음 — 1
+PASS p12 사몽 기록 단추: 글꼴이 한 가지 계열 — []
+PASS p12 사몽 기록 단추: 모서리가 같음 — []
+PASS p12 사몽 기록 단추: 화면 안에서 눌림 — []
+PASS p12 사몽 기록 단추: 글씨가 읽힘(대비 4.5 이상) — [["닫기",9.15]]
+PASS p12 기억 다시 읽기도 같은 한지
+PASS p12 기억 다시 읽기: 계속이 화면 안
+PASS p12 오류 없음 — []
+R3570 browser p12: 19/19 PASS
+PASS p12 선 그림 컷신 단추: 단추가 있음 — 2
+PASS p12 선 그림 컷신 단추: 글꼴이 한 가지 계열 — []
+PASS p12 선 그림 컷신 단추: 모서리가 같음 — []
+PASS p12 선 그림 컷신 단추: 화면 안에서 눌림 — []
+PASS p12 선 그림 컷신: 두 단추가 겹치지 않음 — [["🔇 음성 앞으로 끄기",977,17,158.4375,36],["건너뛰기 ▸",1143.28125,17.265625,98.328125,36]]
+PASS p12 선 그림 컷신: 글씨가 읽힘(대비 4.5 이상) — [["🔇 음성 앞으로 끄기",10.72],["건너뛰기 ▸",11.05]]
+PASS p12 선 그림 컷신: 건너뛰기가 닫음
+PASS p12 보스 컷신 단추: 단추가 있음 — 1
+PASS p12 보스 컷신 단추: 글꼴이 한 가지 계열 — []
+PASS p12 보스 컷신 단추: 모서리가 같음 — []
+PASS p12 보스 컷신 단추: 화면 안에서 눌림 — []
+PASS p12 나머지 컷신 여덟 곳도 단추가 똑같음 — {"r309":"Nanum Myeongjo|14.5px|3px 5px 3px 6px / 5px 3px 6px|rgba(13, 11, 14, 0.82)|rgb(234, 223, 200)|true","r309v":"Nanum Myeongjo|14.5px|3px 5px 3px 6px / 5px 3px 6px|rgba(13, 11, 14, 0.82)|rgb(234, 223, 200)|true","introR140":"Nanum Myeongjo|14.5px|3px 5px 3px 6px / 5px 3px 6px|rgba(13, 11, 14, 0.82)|rgb(234, 223, 200)|true","r317Cinema":"Nanum Myeongjo|14.5px|3px 5px 3px 6px / 5px 3px 6px|rgba(13, 11, 14, 0.82)|
+PASS p12 오류 없음 — []
+R3570 browser p12: 13/13 PASS
+PASS p12 보스 스킬 창: 알약 대신 같은 모서리 — [["가장 높은 칭호 자동","3px 5px 3px 6px / 5px 3px 6px"],["칭호 숨기기","3px 5px 3px 6px / 5px 3px 6px"],["머리 위 이름표 켜짐","3px 5px 3px 6px / 5px 3px 6px"]]
+PASS p12 설정: 순간이동 설명이 가로로 읽힘(폭 180 이상) — [488,39]
+PASS p12 설정: 옆으로 넘치지 않음
+PASS p12 설정: 한 글자씩 세로로 선 글이 없음 — []
+PASS p12 진단 창: 제목과 돌아가기가 겹치지 않음 — [399,1005]
+PASS p12 진단 창: 남색 칸이 종이 칸으로 — [1,"rgb(58, 50, 44)"]
+PASS p12 오르골: 같은 한지·같은 단추 — [true,"3px 5px 3px 6px / 5px 3px 6px","\"Nanum Myeongjo\"",36]
+PASS p12 끄면 예전 모양, 켜면 다시 새 모양 — ["3px 5px 3px 6px / 5px 3px 6px","0px","3px 5px 3px 6px / 5px 3px 6px","off",null]
+PASS p12 오류 없음 — []
+R3570 browser p12: 9/9 PASS
