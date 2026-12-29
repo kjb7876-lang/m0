@@ -32,6 +32,9 @@ ok('새 이펙트에 밀려난 것은 0.1초쯤에 걸쳐 사라진다(한 장�
  for(let k=0;k<14;k++){const a=w.draw(t);for(const e of old){const d=(prev[e.id]||0)-(a[e.id]||0);worst=Math.max(worst,d);}if(gone===null&&old.every(e=>!(a[e.id]>0)))gone=k*16;prev=a;t+=16;}
  assert(worst<=.25,'한 장면에 '+worst.toFixed(2)+' 만큼 뜀');assert(gone!==null&&gone<=160,'다 사라진 때 '+gone);});
 ok('새로 뜬 전조는 첫 장면부터 제 세기다(늦게 떠오르지 않음)',()=>{const w=rig();gather(w,{major:true});w.draw(16);const e=gather(w,{major:true});const a=w.draw(32);assert(a[e.id]>=.99,String(a[e.id]));});
+ok('영웅 발밑에 떨어진 타격은 다른 타격에 밀려도 옅게나마 보인다(맞았는데 아무것도 안 보이지 않게)',()=>{for(const ms of [16,33]){const w=rig();w.player={x:5,y:5};const near=w.add({kind:'impact',life:9,x:5.6,y:5.2}),far=w.add({kind:'impact',life:9,x:12,y:5});w.draw(ms);
+ for(let i=0;i<8;i++)w.add({kind:'impact',life:9,x:12+i,y:9});let a;for(let k=2;k<16;k++)a=w.draw(ms*k);
+ assert(Math.abs((a[near.id]||0)-.35)<1e-6,`${ms}ms 발밑 `+a[near.id]);assert(!(a[far.id]>0),'먼 것 '+a[far.id]);assert(w.levels.medium<=4,'중간 세기 '+w.levels.medium);}});
 ok('같은 장면을 두 번 그려도 세기가 같다',()=>{const w=rig();for(let i=0;i<6;i++)w.add({kind:'impact',life:9});w.draw(16);for(let i=0;i<4;i++)gather(w);const a=w.draw(32),b=w.draw(32);assert.deepEqual(b,a);});
 ok('느린 장면(50ms)에서도 0.2초 안에 정한 세기에 닿는다',()=>{const w=rig();for(let i=0;i<8;i++)w.add({kind:'impact',life:9});w.draw(50);for(let i=0;i<5;i++)gather(w);let a;for(let k=2;k<6;k++)a=w.draw(50*k);
  for(const e of w.list)assert(Math.abs((a[e.id]||0)-e.accent)<1e-6,`${e.kind} ${a[e.id]} ≠ ${e.accent}`);});

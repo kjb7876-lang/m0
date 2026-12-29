@@ -155,6 +155,8 @@
   q.r720Hero=window.__STORYWORLD_ACTING_ALLY_R720__||undefined;
   if(add(q))stats.sparks++;
  }
+ // A blow that lands on the hero stays faintly visible however many others compete.
+ const underfoot=e=>typeof player==='object'&&!!player&&Math.hypot(e.x-player.x,e.y-player.y)<1.7;
  function frameBudget(ms){
   let step=1;
   if(ms!==stamp){
@@ -179,7 +181,7 @@
     const e=group[j];
     if((e.major||e.finisher)&&levels.large<(low?1:2)){levels.large++;e.accent=1;}
     else if(rank>0&&levels.medium<(low?3:4)){levels.medium++;e.accent=.68;}
-    else if(rank>=4){e.accent=.35;levels.dimmed++;}
+    else if(rank>=4||rank>0&&underfoot(e)){e.accent=.35;levels.dimmed++;}
     else if(rank===0&&levels.small<(low?3:7)){levels.small++;e.accent=.52;}
    }
    group.length=0;
