@@ -20092,7 +20092,17 @@
     "video-switch-r3550.js",
     "hunter-e-fx-r1497c.js",
     "assets/r1497c/hunter-e-trail.webp",
-    "assets/r1497c/hunter-e-plume.webp"
+    "assets/r1497c/hunter-e-plume.webp",
+    "samong-judge-r1522-data.js",
+    "assets/r1522/a1-judge/atk_down6.webp",
+    "assets/r1522/a1-judge/atk_side6.webp",
+    "assets/r1522/a1-judge/atk_up6.webp",
+    "assets/r1522/a1-judge/death_side6.webp",
+    "assets/r1522/a1-judge/hit_side3.webp",
+    "assets/r1522/a1-judge/idle_side4.webp",
+    "assets/r1522/a1-judge/walk_down4.webp",
+    "assets/r1522/a1-judge/walk_side6.webp",
+    "assets/r1522/a1-judge/walk_up4.webp"
   ],
   "mediaPaths": [
     "assets/final42-r88/effects/081/atlas.png",
@@ -21167,5 +21177,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "c0b2a6311353b1b7045481dd89418106302e17697303d76496e3838e44de0b3a"
+  "runtimeManifestSHA256": "52717e52c08ecc7287aeb739825db080b4dda54581bb988ce43a5bb5b59a86b5"
 }

@@ -59,6 +59,8 @@ for v in rows:
   expected[v["path"]]=v["sha256"]
  if v['path'] in ('sfx-r3290.js','door-orb-r3293.js','sfx-organic-r3295.js','clone-space-r3296.js') or v['path'].startswith(('assets/r3290/','assets/r3295/')):
   expected[v['path']]=v['sha256']
+ if v['path']=='samong-judge-r1522-data.js' or v['path'].startswith('assets/r1522/'):
+  expected[v['path']]=v['sha256']
  if v['path']=='hero-sfx-r1476.js' or v['path'].startswith('assets/r1476/'):
   expected[v['path']]=v['sha256']
  if v['path'] in ('spirit-beast-passive.js','spirit-beast-render.js') or v['path'].startswith(('assets/spirit-beasts/','assets/r1811/')):
