@@ -45884,8 +45884,8 @@
     },
     {
       "path": "assets/r2187/mech-first-blue-remnant/atk_up6.webp",
-      "bytes": 140090,
-      "sha256": "c10c2503b5cb2cba0ac768b9e4e6b6a66b6366c37b6720e5fc0d748c2892607a"
+      "bytes": 139396,
+      "sha256": "e95ea7082735f497a99000f6a9dc5126524efafc3381ab454c62e2fd34392605"
     },
     {
       "path": "assets/r2187/mech-first-blue-remnant/death_side6.webp",
@@ -102259,8 +102259,8 @@
     },
     {
       "path": "mob-2d-r2187-data.js",
-      "bytes": 1537,
-      "sha256": "e92b2922fc1159e89d608ebb325cf1a94bd282118a1e483dc3ab02b9b7ed312e"
+      "bytes": 1547,
+      "sha256": "a9faefbd4f2329763729ad1aaa83afeaee8ea6ee6307aabd457f0e1c0bed36a1"
     },
     {
       "path": "mob-3d-death-r1336.js",
@@ -104464,7 +104464,7 @@
     }
   ],
   "fileCount": 20892,
-  "totalBytes": 2963001297,
+  "totalBytes": 2963000613,
   "webHTMLSha256": "41d1ae75332e9d92b3570f650322c6246b573a91896bf1302ae007b019f0317d",
   "largest": [
     {

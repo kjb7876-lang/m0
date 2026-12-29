@@ -1,4 +1,4 @@
-// R2187 Dots SW-2D-R1516C 07 일반 몹 '기계화 첫 기억 청람잔영'(R1452 이름 표) 새 몸 표·파일·불러오는 순서 검사 — 코드만
+// R2187 Dots SW-2D-R1516C 08 일반 몹 '기계화 첫 기억 청람잔영'(R1452 이름 표) 새 몸 표·파일·불러오는 순서 검사 — 코드만
 const fs=require('fs'),path=require('path');
 const root=path.resolve(__dirname,'../..');
 const rd=f=>fs.readFileSync(path.join(root,'client-source',f),'utf8');
