@@ -9,7 +9,7 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');const {modules,RT,ROOT}=require('../r1590/stage.cjs');
 /** 이 라운드에서 다시 지은 보스. tip = 손과 함께 치는 것, end = 그 공격에서 손 대신 치는 것(나태의 첫 공격은 등의 더미를 어깨 너머로 메친다), float = 다리 없이 떠다녀 발과 고관절은 재지 않음(제72문) */
-const BODY={leviathan:{tip:['snk3']},slothMan:{tip:['bag'],end:{atk1S:['loadT']}},mammonAdult:{},mammonBoy:{},wrathEar:{},seoyun:{},beelzebub:{tip:['pan']}};
+const BODY={leviathan:{tip:['snk3']},slothMan:{tip:['bag'],end:{atk1S:['loadT']}},mammonAdult:{},mammonBoy:{},wrathEar:{},seoyun:{},beelzebub:{tip:['pan']},gate72:{float:true}};
 const W0={};W0.window=W0;for(const p of 'abcde')vm.runInNewContext(fs.readFileSync(path.join(ROOT,`r96/client-source/boss3d-kinds-${p}.js`),'utf8'),W0);const K=Object.assign({},...W0.__STORYWORLD_BOSS3D_KINDS__);
 const deg=180/Math.PI,ptp=a=>Math.max(...a)-Math.min(...a),avg=a=>a.reduce((x,y)=>x+y,0)/a.length,r2=v=>+v.toFixed(3);
 const corr=(a,b)=>{const x=avg(a),y=avg(b);let p=0,q=0,s=0;a.forEach((v,i)=>{p+=(v-x)*(b[i]-y);q+=(v-x)**2;s+=(b[i]-y)**2;});return p/Math.sqrt(q*s||1);};
