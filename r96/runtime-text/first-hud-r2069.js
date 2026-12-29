@@ -148,7 +148,7 @@ function queue(){want={zone:G(()=>room.id,null)||G(()=>zone,null),at:performance
 if(typeof banner==='function'){const base=banner;banner=function(...a){const r=base.apply(this,a);if(on)try{queue();}catch(e){fail(e);}return r;};}
 // ── 지금 할 일(R2076) ──
 function say(ph,o){const first=o.gate?'문을 열려면 먼저'+(o.next?' · '+o.next:' 이 지역의 부탁을 마쳐야 합니다'):'',side=o.quest?' · '+o.quest:'';
- switch(ph){case 'route':return '두 갈래 길 가운데 하나로 중앙 전투실까지'+side;
+ switch(ph){case 'route':return '두 갈래 길 가운데 하나로 중앙 전투실까지'+(o.tool?' · 가는 길에 '+o.tool:'')+side;/* R3583: 나침반이 맵 장치를 가리키면 글도 함께 말한다 */
   case 'rally':return '중앙 전투실에 모여든 적과 싸우기'+(o.left>0?' · 남은 적 '+o.left:'')+side;
   case 'door':case 'doorStory':return first?'보스 '+first:'보스 문 앞에서 '+o.key;
   case 'boss':return '보스 구역의 적 쓰러뜨리기';
@@ -159,6 +159,7 @@ function goal(){if(!on)return null;try{const r=room;if(!r||r.layer==='DREAM')ret
  const ph=(r.id==='ep1a08'&&G(()=>W.__STORYWORLD_HOSPITAL_MAZE_PROGRESSION__.inspect().state.phase,null))||G(()=>W.__STORYWORLD_WORLD_COMBAT_R78__.state(r).phase,null);if(!ph)return null;
  const t=performance.now(),k=r.id+ph;if(k===goalKey&&t-goalAt<200)return goalText;goalKey=k;goalAt=t;/* 목표 글은 장면마다 고쳐 쓰이므로 0.2초에 한 번만 센다 */
  const o={left:0,quest:'',next:'',gate:false,key:G(()=>KR291.i,'C')};
+ if(ph==='route')o.tool=G(()=>{const g=W.__STORYWORLD_NAV_GOAL_R103__();return g&&g.kind==='objective'&&g.owner?String(g.label||''):'';},'')||'';
  if(ph==='rally')o.left=r.enemies.filter(e=>e&&e.hp>0&&!e.boss&&!e.hero&&!e.ally).length;
  // 이 지역의 부탁(R840)과 문을 막는 조건(R1060·R1093)은 원래 스크립트가 정한 대로 읽기만 한다
  const Q=W.__STORYWORLD_QUEST_R840__,q=G(()=>Q.inspect(),null),d=q&&q.zone===r.id?G(()=>Q.def(r.id),null):null;

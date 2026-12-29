@@ -20113,7 +20113,10 @@
     "assets/r2187/mech-first-blue-remnant/walk_side6.webp",
     "assets/r2187/mech-first-blue-remnant/walk_up4.webp",
     "mob-2d-r2187-data.js",
-    "theme-mobs-r3450.js"
+    "theme-mobs-r3450.js",
+    "first-calm-r3583.js",
+    "hero-through-r3581.js",
+    "mob-light-r3580.js"
   ],
   "mediaPaths": [
     "assets/final42-r88/effects/081/atlas.png",
@@ -21188,5 +21191,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "983e9f6cef45424f2865e5bf2e0d6704cf8cd800c00f3b156c00ad575d37ee3b"
+  "runtimeManifestSHA256": "125279238b8af317c09b7fbe97c2bc9a5406c3bf4f22c95bf382527c0625121e"
 }
