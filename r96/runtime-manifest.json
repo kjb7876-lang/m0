@@ -6564,8 +6564,8 @@
     },
     {
       "path": "assets/mob3d/r3451-empty-sleeve-trumpet.glb",
-      "bytes": 453656,
-      "sha256": "b08cbb785cc6a0c71cbe25b0d7f30673c05cde4ee43e01e369cb64d000fa8855"
+      "bytes": 453684,
+      "sha256": "96488fcea6c0649a3726e8b6247a6d60ccd6447b91c80f0b76fa997c6a292bb4"
     },
     {
       "path": "assets/mob3d/r3451-extra-informant.glb",
@@ -104514,7 +104514,7 @@
     }
   ],
   "fileCount": 20902,
-  "totalBytes": 2969271859,
+  "totalBytes": 2969271887,
   "webHTMLSha256": "279c47bf844bed7b6f5076fac7b21e9ce3081d6ba18ff3844b79b7501fba1054",
   "largest": [
     {

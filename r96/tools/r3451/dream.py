@@ -656,8 +656,8 @@ def trumpet(fo):
         pipe(a,BR,[e-ax*.050*k,e,e+ax*.045*k,e+ax*.082*k,e+ax*.083*k],[r[-1]*.92,r[-1]*1.05,r[-1]*1.30,r[-1]*1.62,2],bs[1],n=12,m=20);loop(a,B2,e+ax*.082*k,ax,R_*1.64,R_*1.64,4.*k,bs[1],n=26,m=6);oval(a,sheet(DK),R_*1.52,R_*1.52,e+ax*(.092*k),ax,bs[1],T=1.6,tri=110)
         for t in (.0,.6):loop(a,B2,e-ax*(.055+.07*t)*k,ax,R_*.98,R_*.98,2.4*k,bs[1],n=16,m=5)
     for s,n in ((1,'L'),(-1,'R')):
-        P=[V(x*s,Y(y),z) for x,y,z in AR[n]];ax=nzv(P[2]-P[1]);rod(a,CL,[_t(p) for p in (P[0]+V(-s*.02,.02,0),P[0]*.5+P[1]*.5,P[1])],[18,16,15],'ua'+n,n=9,m=14);bell([P[1]-ax*.02,P[1]*.6+P[2]*.4,P[2],P[2]+ax*.06],[15,17,20,22],('fa'+n,'fa'+n));t_=P[2]+ax*.20
-        b='tt'+n;R.add(b,t_-V(0,.12,0),t_-V(0,.40,0),'fa'+n);pipe(a,C2,[t_-V(0,.10,0),t_-V(0,.25,0)],1.4,b,n=4,m=4);leaf(a,TG[0],TG[1],1.6,b,t_-V(0,.24,0),TG[2],M=.42*ry(s*30),R=2,tri=60);H.append((b,s*60))
+        P=[V(x*s,Y(y),z) for x,y,z in AR[n]];ax=nzv(P[2]-P[1]);rod(a,CL,[_t(p) for p in (P[0]+V(-s*.02,.02,0),P[0]*.5+P[1]*.5,P[1])],[18,16,15],'ua'+n,n=9,m=14);bell([P[1]-ax*.02,P[1]*.6+P[2]*.4,P[2],P[2]+ax*.06],[15,17,20,22],('fa'+n,'fa'+n));dn=V(0,-1,0);dn=nzv(dn-ax*float(dn@ax));t_=P[2]+ax*.142+dn*.176
+        b='tt'+n;R.add(b,t_,t_-V(0,.28,0),'fa'+n);pipe(a,C2,[t_-dn*.012,t_-V(0,.09,0)],2.0,b,n=4,m=4);leaf(a,TG[0],TG[1],1.6,b,t_-V(0,.08,0),TG[2],M=.42*ry(s*30),R=2,tri=60);H.append((b,s*60))
         limb(a,C2,LG,(13,12,10,9,8),n,m=8);shoe(a,C2,LG[n][2][0]*s,LG[n][2][2],'ft'+n,L=.18,w=9)
     BK=[]
     for i,(g,l) in enumerate(((0,.52),(38,.48),(-38,.48),(74,.42),(-74,.42))):   # 등에서 돋은 다섯 소매
