@@ -226,7 +226,7 @@ const castHand=()=>{const A=handLight()?shown:null,q=host()?.projection,p=P();if
 //  화면이 느리면(한 장면이 .03초 넘게) 이번 장면에 새로 시작될 획·기술, 달리기 시작과 멈춤, 빠른 돌기로 창이 멀리 뛴다. 그것은 미리 읽을 수 없으니 그 한 장면만 빛을 끈다(clear 0).
 const leap=(A,p,dt)=>{if(!(dt>.03))return false;if(Math.abs(A.yv||0)*dt>.35)return true;const M={...A.M,attack:A.M.attack&&{...A.M.attack}}/* 엿보기만: 기억은 그대로 둔다 */,I=sense(M,snapshot(p,A.id,clock(),A.look.rig.motion)),n=A.M.n;return !!(I.moving!==A.I.moving||I.skill&&I.skill.id>n||I.attack&&I.attack.id>n);};
 // 이번 장면에 막 맞혀서 곧 멈칫할 시간(몸은 이 뒤에 안다). 멈칫 중이거나 헛쳤으면 0
-const landing=(A,p)=>{const a=A.M.attack;if(!a||a.hit)return 0;const w=snapshot(p,A.id,clock(),A.look.rig.motion).swing;return w&&a.at===w.at&&fin(w.hitAt)&&w.target?HOLD:0;};
+const landing=(A,p)=>{const a=A.M.attack;if(!a||a.hit)return 0;const s=snapshot(p,A.id,clock(),A.look.rig.motion),w=s.swing;return w&&a.at===w.at&&fin(w.hitAt)&&(s.contact??!!w.target)?HOLD:0;};
 const spearTip=()=>{try{const A=shown,p=P(),r=A&&A.look.cfg.reach,R=A&&A.look.rig;if(!r||!p||p.hero!==A.id||!ownHero(A.id))return null;const dt=clamp(clock()-A.t,0,.1)/* 몸이 한 장면에 나아가는 가장 긴 시간과 같게(advance) */,yaw=A.I.yaw,w=landing(A,p),a=offset(A,R.forecast(dt,R.ix.Weapon,[0,r[1]-.05,0],w),yaw),h=a&&offset(A,R.forecast(dt,R.ix.Head,[0,.09,0],w),yaw),H=a&&Math.abs(offset(A,[0,1.5,0],0).y);if(!h)return null;
  const u=clamp((Math.hypot(a.x-h.x,a.y-h.y)/H-.14)/.2,0,1);return{x:a.x,y:a.y,clear:leap(A,p,dt)?0:u*u*(3-2*u)};}catch(e){fail(e);return null;}};
 

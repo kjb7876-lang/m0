@@ -24,6 +24,8 @@
  const SPEC=[
   ['보스','atk',/^r713_(thump|rumble)$/,-38.5,.025,.8,7,'impact'],
   ['보스','hit',/^r713_(chime|clank|splash|whoosh|grit)$/,-42,.025,.8,3,'mid'],
+  ['보스','hit',/^r713_(thump|rumble)_soft$/,-45,.025,.8,3,'mid'],
+  ['보스','hit',/^r713_\w+_soft$/,-48,.025,.8,2,'mid'],
   ['영웅피격','hurt',/^(hurt$|r544Hurt_|swShield$)/,-37,.03,.8,9,'impact'],
   ['일반몹','hit',/^(r955Hit_|r954Hit_|r544Hit_)/,-46,.06,1.5,1,'low'],
   ['일반몹','die',/^(r955Die_|r954Die_|r541Death$|r544Death_)/,-43.5,.05,1.2,1,'low'],

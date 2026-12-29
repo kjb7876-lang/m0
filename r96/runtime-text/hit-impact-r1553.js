@@ -55,11 +55,13 @@ const FEEL=k=>{const v=G(()=>window.__STORYWORLD_STORY_TONE_R1671__.hit()[k],1);
 // R1788: 배치 영웅(R720)의 탄은 몸 밖, 조종 영웅 차례에 맞는다 → 조각·먹 튐은 쏜 영웅에게서 멀어지는 쪽으로 튄다(밀림은 예전 그대로 조종 영웅 기준)
 function allyAim(e){const who=window.__STORYWORLD_ACTING_ALLY_R720__;if(!who||player.r720Ally)return null;const D=window.__STORYWORLD_HERO_DEFENSE_R720__,b=G(()=>D.bodies().find(v=>D.heroOf(v)===who),null);if(!b)return null;const x=e.x-b.x,y=e.y-b.y,d=Math.hypot(x,y);return d>1e-6&&Number.isFinite(d)?[x/d,y/d]:null;}
 // 시작과 해제 시각이 모두 일치하는 획만 멈춘다. 이전 방의 명중은 남기지 않는다.
+// 탄을 쏘는 영웅은 놓는 순간에 아직 아무도 맞지 않았다 → null(모름)을 돌려 예전처럼 겨눈 적이 있으면 멈칫하게 둔다.
 const contacts=new WeakMap();
+const melee=()=>G(()=>{const h=HEROES[player.hero];return !!(h.melee||h.type==='blade'||h.type==='heavy');},true);
 function landed(w){
  if(!installed||!prefs.on||!solo()||!w||typeof room!=='object'||!room)return null;
  const c=contacts.get(room);
- return !!c&&c.at===w.at&&c.hitAt===w.hitAt&&c.hero===w.hero;
+ return !!c&&c.at===w.at&&c.hitAt===w.hitAt&&c.hero===w.hero||(melee()?false:null);
 }
 let usual=0;// 영웅의 평소 한 방(느리게 따라가는 평균)
 function onHit(e,killed,source,dealt){const t=now(),p=player;stats.hits++;

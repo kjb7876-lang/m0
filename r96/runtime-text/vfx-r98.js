@@ -65,7 +65,7 @@
  function paint(id,x,y,{t=0,life=1,loop=false,scale=1,alpha=1,height,key,lift=0,offsetY=0}={}){
   const api=F42(),spec=F42D()[id];if(!api||!spec||!(alpha>0))return false;const d=spec.duration||1;
   const age=loop?((time-(key?.at??0))%d+d)%d:clamp(t,0,.999)*d;
-  const ok=api.render(id,{x,y,offsetY,age,scale,alpha:alpha*(key?.accent??1),height,key:'r99:'+(key?.id||id)+(lift?':'+lift:''),sourceId:'r99:'+(key?.id||id)+(lift?':'+lift:'')});
+  const ok=api.render(id,{x,y,offsetY,age,scale,alpha,height,key:'r99:'+(key?.id||id)+(lift?':'+lift:''),sourceId:'r99:'+(key?.id||id)+(lift?':'+lift:'')});
   ok?paintStats.drawn++:paintStats.fallback++;return ok;}
  function preload(){const api=F42();if(!api?.ensure)return;const f=family(),set=new Set();for(const k of[f,'boss','hero'])for(const id of Object.values(PAINT[k]||{}))set.add(id);for(const id of set)try{api.ensure(id);}catch(_){}const ck=CONTACT_BY[f];if(ck&&typeof addImage==='function')try{addImage(CONTACT[ck].path);}catch(_){}preloadSig();}
  // R100: the signature strips of the colours present in the room (plain
@@ -111,6 +111,7 @@
  const list=[],MAX=56,sparkPool=[],tiers=Array.from({length:6},()=>[]);
  const levels={large:0,medium:0,small:0,slow:false,reused:0,dimmed:0};
  let stamp=-1,recovery=0;
+ const EASE=100; // ms for a painted effect to give way, so a newer one never blinks it off
  function weight(e){
   if(e.kind==='rootStain')return 5;
   if(e.kind==='gather'||e.kind==='charge'||e.kind==='cast')return e.major?5:4;
@@ -155,14 +156,16 @@
   if(add(q))stats.sparks++;
  }
  function frameBudget(ms){
+  let step=1;
   if(ms!==stamp){
    const gap=ms-stamp;
+   step=stamp>=0&&gap>0?Math.min(1,gap/EASE):1;
    if(stamp>=0&&gap>0){
     if(gap>20){levels.slow=true;recovery=0;}
     else if(levels.slow&&++recovery>=12)levels.slow=false;
    }
    stamp=ms;
-  }
+  }else step=0;
   const low=levels.slow||lowFx();
   levels.large=levels.medium=levels.small=0;
   for(const q of tiers)q.length=0;
@@ -181,6 +184,7 @@
    }
    group.length=0;
   }
+  for(const e of list)e.shown=e.shown==null?e.accent:e.shown+Math.min(step,Math.max(-step,e.accent-e.shown));
  }
  const age=e=>time-e.at;
  function scope(owner,fn){if(typeof ctx?.scope==='function')return ctx.scope(owner,fn);return fn();}
@@ -276,9 +280,9 @@
  function progress(e){if(e.until===Infinity)return 0;return e.until!=null?clamp((time-e.at)/Math.max(.05,e.until-e.at),0,1):age(e)/e.life;}
  function drawLayer(table,counter){if(!prefs.effects||!list.length||typeof ctx==='undefined'||!ctx)return;
   if(table===AIR)frameBudget(typeof lastFrame==='number'?lastFrame:time*1000);
-  for(const e of list){const fn=table[e.kind];if(!fn||table===AIR&&!e.accent)continue;const t=progress(e);if(t<0||t>1)continue;const o=table===GROUND?groundOwner(e,e.x,e.y):airOwner(e,e.x,e.y);
+  for(const e of list){const fn=table[e.kind];if(!fn||table===AIR&&!(e.shown>.004))continue;const t=progress(e);if(t<0||t>1)continue;const o=table===GROUND?groundOwner(e,e.x,e.y):airOwner(e,e.x,e.y);
    ctx.save();try{
-    if(table===AIR)ctx.globalAlpha*=e.accent;
+    if(table===AIR)ctx.globalAlpha*=e.shown;
     else if(e.rank<4)ctx.globalAlpha*=e.major?.72:.42;
     scope(o,()=>fn(e,t));stats[counter]++;
    }catch(err){fail(err);}finally{ctx.restore();}}}

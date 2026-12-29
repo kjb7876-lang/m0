@@ -101,11 +101,12 @@ function camera(base,self,args,dt){if(raw!==null&&G(()=>zoom===shown,false))zoom
 // bus owns master volume, voice stealing, cooldowns and scene cancellation.
 const cues713={thump:'lauren-hit',rumble:'ego-hit',clank:'hwando-hit',chime:'michaela-hit',
  grit:'persona-hit',splash:'neon-launch',whoosh:'hunter-launch'};
+// 작게 부른 소리(.6 아래)는 따로 여린 종류로 튼다: 잔소리가 큰 한 방과 같은 크기로 울리거나 다른 소리를 누르지 않게.
 function sceneSound(name,amount){
  if(!(amount>0)||typeof sound!=='function'||typeof soundProfiles==='undefined')return;
  try{
   if(typeof settings!=='undefined'&&(!settings.sound||!(settings.volume>0)))return;
-  const kind='r713_'+name;
+  const kind='r713_'+name+(amount<.6?'_soft':'');
   if(!soundProfiles[kind]?.length)soundProfiles[kind]=[1,2].map(i=>({
    key:kind+'_'+i,path:'assets/sw38/'+cues713[name]+'-'+i+'.mp3',gain:.8,r541:true
   }));
@@ -113,7 +114,7 @@ function sceneSound(name,amount){
  }catch(_){/* a missing audio device must not abort the boss scene */}
 }
 const thump=(v=1)=>sceneSound('thump',v),chime=(n,v=1)=>sceneSound('chime',v),
- clank=(v=1)=>sceneSound('clank',v),noise=(v=1)=>sceneSound('grit',v),
+ clank=(v=1)=>sceneSound('clank',v),/* 옛 잡음의 세기는 .03~.34 로 적혀 있다 */noise=(v=.17)=>sceneSound('grit',v*6),
  rumble=(v=1)=>sceneSound('rumble',v),splash=(v=1)=>sceneSound('splash',v),whoosh=(v=1)=>sceneSound('whoosh',v);
 
 // ── 띠와 조각 ── 단위는 바닥 칸, 높이 1 = 한 칸
