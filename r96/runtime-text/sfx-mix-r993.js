@@ -40,6 +40,8 @@
   ['패시브·회복','heal',/^swHeal$/,-42,.02,.5,5,'high'],
   ['UI·보상','ui',/^(clear$|upgrade$|pickup$|r544Click$|r546(Clear|Upgrade|Open|Portal|Fall)$|r541Door$|r542Crush$|r1049LevelUp$)/,-40,.008,.3,6,'high'],
   ['발걸음','step',/^r1049Step$/,-50,.06,1.5,0,'low'],['경고','heart',/^r1049Heart$/,-44,0,.3,2,'mid'], // R1049 빈칸 3종(발걸음은 붐비면 먼저 빠짐)
+  // R3290: 재해(영웅이 맞는 소리·보스 공격보다 아래), 늪 발소리
+  ['보스','disaster',/^(r3290(Volcano|Tornado|Storm)|r3295Quake)$/,-40,.03,.8,4,'mid'],['발걸음','water',/^r3290StepWater$/,-50,.06,1.5,0,'low'],
   ['환경','env',/^r543Thunder$/,-44,.04,1,1,'low']];
  const HERO_TAIL=.3,HERO_TAIL_PRIO=3,catCache=new Map();
  function category(kind){if(typeof kind!=='string'||!kind)return null;if(catCache.has(kind))return catCache.get(kind);let c=null;

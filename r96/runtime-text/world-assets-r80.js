@@ -64,8 +64,8 @@
  }
  const makeBase=makeRoom;makeRoom=function(...args){return dress(makeBase.apply(this,args));};
  function prune(id){const keep=new Set(paths(id));for(const key of imageCache.keys())if(key.startsWith('assets/world-r80/')&&!keep.has(key)){imageCache.delete(key);metrics.evicted++;}}
- const enterBase=enterRegion;enterRegion=async function(...args){const result=await enterBase.apply(this,args);if(result!==false&&enabled(room)){dress(room);await ensureImages(paths(room.id));}if(result!==false&&mode()==='off')prune(room?.id);return result;};
- const restoreBase=restoreSave;restoreSave=async function(...args){const result=await restoreBase.apply(this,args);if(result!==false){for(const r of new Set([...Object.values(world||{}),room]))dress(r);if(enabled(room)){await ensureImages(paths(room.id));prune(room.id);}}return result;};
+ const enterBase=enterRegion;enterRegion=async function(...args){const result=await enterBase.apply(this,args);if(result!==false&&enabled(room)){dress(room);ensureImages(paths(room.id)).catch(e=>warn('지역 조형물 그림: '+e.message));/* R3321: 뒤에서 받는다 */}if(result!==false&&mode()==='off')prune(room?.id);return result;};
+ const restoreBase=restoreSave;restoreSave=async function(...args){const result=await restoreBase.apply(this,args);if(result!==false){for(const r of new Set([...Object.values(world||{}),room]))dress(r);if(enabled(room)){ensureImages(paths(room.id)).catch(e=>warn('지역 조형물 그림: '+e.message));prune(room.id);}}return result;};
  function artFor(p){if(p?.r80Art)return data.assets[p.r80Art];if(enabled(room)&&room.id==='ep1a08'&&/^ep1a08-prop-[1-8]$/.test(p?.id||'')){const i=Number(p.id.split('-').at(-1))-1;return data.assets[data.hospitalPropSkins[i]];}return null;}
  const drawBase=drawProp;drawProp=function(p,...args){if(p?.r80Dressing&&CONFUSING.has(p.r80Art))return;const a=enabled(room)&&artFor(p);if(!a)return drawBase.apply(this,[p,...args]);
   if(p.visible===false||p.enabled===false||p.disabled||p.destroyed)return;

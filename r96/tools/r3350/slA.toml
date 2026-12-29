@@ -1,0 +1,28 @@
+name = "slA"
+[traits]
+solidity = 0.00
+fluidity = 0.80
+energy = 0.30
+weight = 0.10
+sharpness = 0.95
+glow = 0.50
+turbulence = 0.45
+[colours]
+body = ["#2a0206", "#a00818", "#e01424"]
+dark = "#0a0002"
+edge = "#ff2a1c"
+core = "#ff9a70"
+floor = "#5a0a10"
+[layers]
+star = 0.0
+flash = 0.0
+ring = 0.0
+crest = 0.0
+splash = 0.0
+droplets = 0.0
+swirl = 0.0
+pool = 0.0
+dim = 0.0
+aura = 0.0
+haze = 0.0
+sparks = 0.25

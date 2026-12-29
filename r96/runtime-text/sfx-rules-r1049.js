@@ -48,7 +48,7 @@
    if(last&&p.moving){const d=Math.hypot(x-last.x,y-last.y);
     if(d>JUMP){stats.skippedJump++;acc=0;}
     else{let near=false;try{const es=typeof liveEnemies==='function'?liveEnemies():[];if(Array.isArray(es))for(const e of es){if(e&&Math.hypot(fin(e.x,1e9)-x,fin(e.y,1e9)-y)<NEAR){near=true;break;}}}catch(_){}
-     if(near){stats.skippedNear++;acc=0;}else{acc+=d;if(acc>=STRIDE){acc-=STRIDE;if(acc>STRIDE)acc=0;stats.steps++;play('r1049Step');}}}}
+     if(near){stats.skippedNear++;acc=0;}else{acc+=d;if(acc>=STRIDE){acc-=STRIDE;if(acc>STRIDE)acc=0;stats.steps++;play(window.__STORYWORLD_SFX_R3290__?.step?.()||'r1049Step');}}}}
    else if(!p.moving)acc=Math.min(acc,STRIDE*.5);
    last={x,y};
   }catch(_){stats.errors++;}}

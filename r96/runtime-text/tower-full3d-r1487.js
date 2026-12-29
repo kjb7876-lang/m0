@@ -316,7 +316,11 @@ const PAD_MIN=.06;/* 짧게 톡 누른 공격·공명이 한 장면 사이에 �
 function padDown(I,k,id){if(!PAD.some(q=>q[0]===k))return false;(I.pad=I.pad||new Map()).set(id,k);if(k==='atk'||k==='guard'){I[k]=true;if(I.padOff)delete I.padOff[k];}else I[k]=true;return true;}
 function padUp(I,id,t){const M=I.pad,k=M&&M.get(id);if(!k)return null;M.delete(id);if((k==='atk'||k==='guard')&&![...M.values()].includes(k))(I.padOff=I.padOff||{})[k]=t+PAD_MIN;return k;}
 function padTick(I,t){const o=I.padOff;if(!o)return;for(const k of ['atk','guard'])if(o[k]!=null&&t>=o[k]){delete o[k];I[k]=k==='atk'?!!I.katk:!!I.mguard;}}
-const pure=fz({PAD,PAD_ICON,cdView,PAD_MIN,padDown,padUp,padTick,ngCap,KEYS,settings,viewOf,isTrialBoss,offer,REASON,PITCH,clampPitch,forward,rightOf,orbit,facingYaw,wrapAng,ROOM,segBox,camCollide,moveDir,pushOut,slide,inArc,bossPick,ENRAGE,enraged,HIT_CAP,capHit,BOSS_DMG,HERO_DMG,rankSkill,BOSS_PAT,
+// R3375 키보드·마우스: 전투 계산은 장면마다 '지금 눌려 있나'만 읽는다 → 장면 사이에 눌렀다 떼면 사라졌다(초당 23장에서 0.02초 톡이 20번 중 9번만 나감).
+//  누른 뒤 게임 시간이 아직 흐르지 않았으면(한 번도 안 읽혔으면) 다음 한 장면까지만 누른 것으로 둔다. 이미 읽힌 누름은 떼는 즉시 멈춘다. keep = 다른 쪽(A 키·클릭)이 아직 누르고 있음
+function tapDown(I,k,t){if(!I[k])(I.tap=I.tap||{})[k]=t;I[k]=true;if(I.padOff)delete I.padOff[k];}
+function tapUp(I,k,t,keep){if(!keep&&I[k]&&I.tap&&I.tap[k]===t)(I.padOff=I.padOff||{})[k]=t+1e-6;else I[k]=!!keep;}
+const pure=fz({PAD,PAD_ICON,cdView,PAD_MIN,padDown,padUp,padTick,tapDown,tapUp,ngCap,KEYS,settings,viewOf,isTrialBoss,offer,REASON,PITCH,clampPitch,forward,rightOf,orbit,facingYaw,wrapAng,ROOM,segBox,camCollide,moveDir,pushOut,slide,inArc,bossPick,ENRAGE,enraged,HIT_CAP,capHit,BOSS_DMG,HERO_DMG,rankSkill,BOSS_PAT,
  trialFloor,canJump,trialHint,bossStart,RIM,rimShader,pickTowerBoss,sceneReuse,clipMap,bossGlbOf,BATCHES,inBatch,bossHeight,keyAction,KEYMAP,KEYMAPS,PRESETS,CTRL_KEY,presetOf,mouseAction,lockDefault,DIFF3D,diff3d,EASE3D,heroTake,bossTake,DEF,MELEE_REACH,GUARD,guardMul,SKILLS,walkRate,moveSlow,NG_FX,ngYaw,KEY_HINTS,LOCK_NEAR,cardKey,CAM_ACTS,CAM_RATE,camKeyStep,lockLook,lockStep,PAUSE_KEYS,pauseKey,EXIT_CONFIRM_S,KEY_HINT,LOCK_KEY,groundPick,easeGround,closeLift,closeShot,heroAlpha,dressKeep,HIT_FX,FLARE_URL,FLASH,flashAlpha,toEngine,fromEngine,hpSync,BOSS_DPS,dpsTake,FX_MAX,fxAlpha,nearFade,HEROES3D,heroKind,heroGlb,heroForm,heroBase,heroFxUrls,heroFxTint,FORM_NAME,BOSS_GLB,ROOM_GLB,LAYOUT_URL,SIZE,arenaBoxes});
 // ───────── 실행 ─────────
 const doc=typeof document!=='undefined'?document:null;
@@ -431,7 +435,7 @@ function dropHeld(){const I=R.input;if(I.pad)I.pad.clear();I.padOff=null;I.keys.
 function setPause(v){R.paused=!!v;disarmExit();const p=q('.r87-pause');if(p)p.style.display=R.paused?'block':'none';if(R.paused){dropHeld();if(G(()=>doc.pointerLockElement,null))G(()=>doc.exitPointerLock(),null);}}
 
 // ── 엔진 화면 요소 감추기(되돌릴 값 기억) ──
-function hideEngineUI(r){const st=stage();if(!st)return;R.hidden=[];try{doc.body.classList.add('r87-on');}catch(_){}const keep=new Set([R.hud,r.renderer.domElement,R.card,R.btn]);
+function hideEngineUI(r){const st=stage();if(!st)return;R.hidden=[];try{doc.body.classList.add('r87-on');}catch(_){}const keep=new Set([R.hud,r.renderer.domElement,R.card,R.btn,doc.getElementById('spirit-beast-cutin')/* R3280: 영물 소환 카드. 첫 판에는 아직 없던 것이라 둘째 판부터만 가려졌다 */]);
  for(const c of st.children){if(keep.has(c)||c.contains(r.renderer.domElement))continue;R.hidden.push([c,c.style.visibility]);c.style.visibility='hidden';}
  for(const e of doc.querySelectorAll('body > footer')){R.hidden.push([e,e.style.visibility]);e.style.visibility='hidden';}
  /* R1500: 무한생존 윗줄(#r600Hud)·자막이 완전 3D 보스 체력바 위에 겹쳤다 */for(const id of ['bossbar','narrativeR1141','toast','r600Hud','r600Subs']){const e=doc.getElementById(id);if(e&&!st.contains(e)){R.hidden.push([e,e.style.visibility]);e.style.visibility='hidden';}}}
@@ -522,7 +526,7 @@ function tempRoom(T,scene){const TW=G(()=>TWR().pure,null),mods=G(()=>TW.modules
 async function ensureScene(r){const want={r,room:G(()=>room,null),hero:G(()=>heroForm(player,window),'hwando'),boss:G(()=>TWR().state().bossKey,null)};if(R.scene&&sceneReuse({r:R.r,room:R.cacheRoom,hero:R.heroId,boss:R.bossKey},want))return true;disposeScene();const T=r.T;R.r=r;R.T=T;loadNg(T);R.cacheRoom=want.room;stats.loads++;
  const scene=new T.Scene();scene.background=new T.Color(0x07080c);scene.fog=new T.Fog(0x07080c,20,46);buildLights(T,scene);
  const cam=new T.PerspectiveCamera(70,1,.08,90);R.scene=scene;R.cam=cam;
- const id=want.hero;R.heroId=id;R.bossKey=want.boss;R.spec=bossSpec(want.boss);const TW=G(()=>TWR().pure,null);
+ const id=want.hero;R.heroId=id;R.bossKey=want.boss;R.spec=bossSpec(want.boss);R.bst=mountBeast(T,scene);const TW=G(()=>TWR().pure,null);
  const pLayout=fetch(LAYOUT_URL,{credentials:'same-origin'}).then(q=>q.ok?q.json():null).catch(()=>null);
  const pRoom=glb(ROOM_GLB).catch(e=>{fail(e);return null;}),heroLoad=h=>HM()?HM().heroGltf(loader,h,heroGlb(h)):glb(heroGlb(h)),pHero=heroLoad(id).catch(e=>{fail(e);if(id==='hwando')return null;R.heroFallback=id;G(()=>toast('영웅 모델을 읽지 못해 이번 판만 환도 모델로 대신합니다(다시 들어가면 다시 읽음)'));return heroLoad('hwando').catch(()=>null);}),pBoss=(BD()?BD().load(T,r,R.spec).catch(e=>{fail(e);return null;}):Promise.resolve(null)).then(b=>b||glb(R.spec.glb||BOSS_GLB));
  const fxu=heroFxUrls(id),HF=HFX();R.hfPure=HF?HF.pure:null;R.hfKey=null;R.hfPlan=null;/* R1511: 영웅 동작별 프레임 시트(끄면 옛 한 장 그림·nightglass) */const hfS=HF?HF.pure.sheetsFor(id):[],slS=id==='slayer'&&SLR()?SLR().urls:[];
@@ -542,6 +546,7 @@ async function ensureScene(r){const want={r,room:G(()=>room,null),hero:G(()=>her
  // 보스 그림자 대신 발밑 어둠(코드 원판 — 접촉 그림자 대용, 바닥 위 아주 옅게)
  for(const [k,t] of texs){if(!t)continue;const def=/^x:/.test(k)&&R.hfPure?Object.assign({r1511:true,role:'air',base:.95,size:2,add:true},R.hfPure.SHEETS[k.slice(2)]):TW.SFX_DEF[k]||null;R.tex.set(k,{tex:t,def});}
  R.hero3d=hero;R.boss3d=boss;R.fxGeo=new T.PlaneGeometry(1,1);R.sl=null;if(slS.length)R.sl=mountSlayer(T,scene);
+ if(R.bst){await Promise.race([R.bst.wait,new Promise(z=>setTimeout(z,8000))]);if(R.scene!==scene)return false;}/* R3280: 영물의 몸도 싸움 전에 받아 셰이더까지 짓는다(늦으면 싸움부터 시작하고 받는 대로 나온다) */
  // 첫 몇 프레임 끊김(심사 5): 셰이더를 미리 만들고 이펙트 재질(보통·가산)과 텍스처를 미리 올린다
  loadStep('그림자·셰이더 데우는 중',.9);try{const warm=[];for(const [k,v] of R.tex){if(!v.tex)continue;for(const add of [false,true]){const m=new T.Mesh(R.fxGeo,new T.MeshBasicMaterial({map:v.tex,transparent:true,depthWrite:false,side:T.DoubleSide,fog:false,blending:add?T.AdditiveBlending:T.NormalBlending}));m.position.set(0,-50,0);scene.add(m);warm.push(m);}try{r.renderer.initTexture(v.tex);}catch(_){}}
   cam.position.set(0,3,8);cam.lookAt(0,1,0);cam.updateMatrixWorld();const c=r.renderer.compileAsync?r.renderer.compileAsync(scene,cam):Promise.resolve(r.renderer.compile(scene,cam));await Promise.race([c,new Promise(z=>setTimeout(z,8000))]);
@@ -550,10 +555,16 @@ async function ensureScene(r){const want={r,room:G(()=>room,null),hero:G(()=>her
 // R1813: 슬레이어 R·W 에 탑의 자리·판정·피해를 넘긴다. 피해는 늘 hurtBoss(난이도·쉽게 배율·초당 상한)를 거친다
 function mountSlayer(T,scene){const S0=SKILLS.melee.r,M=SLR();return G(()=>M.mount({T,scene,tex:u=>{const e=R.tex.get('s:'+u);return e&&e.tex||null;},low:()=>!!G(()=>settings.lowFx,false),calm:()=>!!G(()=>settings.reducedMotion,false),
  hero:()=>R.H,boss:()=>R.B?{x:R.B.x,z:R.B.z,dead:R.B.dead,r:SIZE.bossR*R.B.scale}:null,ray:(x,z,a,len)=>camCollide({x,y:1,z},{x:x-Math.sin(a)*len,y:1,z:z-Math.cos(a)*len},R.boxes,{margin:0,min:0,ceil:9,bound:11.9}).t*len,shake:v=>{R.shake=Math.max(R.shake,v);},
- hurt:(kind,i,last,arg)=>{if(kind==='r')hurtBoss(M.pure.share(rankSkill(S0,rank3d('r')).dmg,bossTake(1,diffNow()),BOSS_DPS.now()),last?.09:.05,last);else hurtBoss(arg,.02);}}),null);}
+ hurt:(kind,i,last,arg)=>{if(kind==='r')hurtBoss(M.pure.share(rankSkill(S0,rank3d('r')).dmg,bossTake(1,diffNow()),BOSS_DPS.now()),last?.09:.05,last);else hurtBoss(arg,.02,false,null);/* W 의 검기는 딸려 나가는 피해라 영물을 뽑지 않는다(본편과 같음) */}}),null);}
+/* R3280: 영물(동물 소환수). 탑의 자리·판정·피해를 넘긴다. 피해는 hurtBoss 의 난이도 배율·초당 상한을 거치고, 영물이 준 피해로는 다시 뽑지 않는다(BEAST) */
+const BEAST='r3280',BST=()=>window.__STORYWORLD_TOWER_BEAST_R3280__;
+function mountBeast(T,scene){return G(()=>BST().mount({T,scene,texture:u=>texture(T,G(()=>urlFor(u),u)),init:t=>R.r.renderer.initTexture(t),calm:()=>!!G(()=>settings.reducedMotion,false),heroId:()=>R.heroId,eligible:()=>!!window.SpiritBeastPassive.eligibleId(),rnd:()=>Math.random(),base:()=>HERO_DMG[R.H.kind==='melee'?'melee':'shot'],
+ hero:()=>R.H,boss:()=>R.B?{x:R.B.x,z:R.B.z,dead:R.B.dead||R.phase!=='fight',r:SIZE.bossR*R.B.scale,h:bossHeight(R.spec)*R.B.scale}:null,ground:groundAt,ray:(x,z,a,len)=>camCollide({x,y:.8,z},{x:x-Math.sin(a)*len,y:.8,z:z-Math.cos(a)*len},R.boxes||[],{margin:0,min:0,ceil:9,bound:11.6}).t*len,
+ hurt:(v,big)=>hurtBoss(v,big?.05:.02,false,BEAST),slow:t=>{if(R.B)R.B.slow=Math.max(R.B.slow||0,t);},cue:(h,k)=>window.SpiritBeastPassive.cue(h,k),
+ heal:s=>{const H=R.H,m=G(()=>maxHP(),0),p=G(()=>attackPower()*window.SpiritBeastPassive.catalog.michaela.power,0);if(H&&!H.dead&&H.hp<1&&m>0)H.hp=Math.min(1,H.hp+Math.min(.025*s,p*s*.16/m));}}),null);}
 function loadStep(t,k){try{const a=q('.r87-loadstep'),b=q('.r87-loadbar i');if(a)a.textContent=t;if(b)b.style.width=Math.round(clamp(k,0,1)*100)+'%';}catch(_){}}
 function disposeTree(o){if(!o)return;o.traverse(n=>{if(n.geometry)n.geometry.dispose();/* R1510d: 스킨 메시 뼈 텍스처(드나들 때마다 2개씩 쌓이던 것) — three 가 다음 그릴 때 다시 만든다 */if(n.isSkinnedMesh&&n.skeleton&&n.skeleton.dispose)n.skeleton.dispose();if(n.userData&&n.userData.r87Shared)return;const ms=n.material?(Array.isArray(n.material)?n.material:[n.material]):[];for(const m of ms){for(const k of Object.keys(m)){const v=m[k];if(v&&v.isTexture)v.dispose();}m.dispose();}});}
-function disposeScene(){if(!R.scene)return;try{ngDispose();if(R.sl){R.sl.dispose();R.sl=null;}for(const f of R.fx)releaseFx(f,true);R.fx=[];R.shots=[];R.meteors=[];for(const a of [R.hero3d,R.boss3d])if(a)try{a.mixer.stopAllAction();a.mixer.uncacheRoot(a.inner);}catch(_){}
+function disposeScene(){if(!R.scene)return;try{ngDispose();if(R.sl){R.sl.dispose();R.sl=null;}if(R.bst){R.bst.dispose();R.bst=null;}for(const f of R.fx)releaseFx(f,true);R.fx=[];R.shots=[];R.meteors=[];for(const a of [R.hero3d,R.boss3d])if(a)try{a.mixer.stopAllAction();a.mixer.uncacheRoot(a.inner);}catch(_){}
   for(const q of R.posts||[]){q.o.material=q.m;if(q.c)q.c.dispose();}for(const m of R.dressMats||[])m.dispose();R.posts=null;R.dressMats=null;
   disposeTree(R.scene);for(const v of R.tex.values())if(v.tex)v.tex.dispose();R.tex.clear();if(R.fxGeo)R.fxGeo.dispose();}catch(e){fail(e);}
  R.scene=null;R.doorOf=null;R.doorS=null;R.bossKey=null;R.ground=null;R.cam=null;R.hero3d=null;R.boss3d=null;R.fxGeo=null;R.cacheRoom=null;stats.disposed++;}
@@ -650,7 +661,7 @@ function onLost(){if(!R.active)return;stats.glLost++;leave3d('abort','gpu');try{
 function leave3d(why,reason){if(!R.active&&R.phase!=='loading')return false;const was=R.active;R.leaving=true;
  try{if(R.r)R.r.renderer.domElement.removeEventListener('webglcontextlost',onLost,false);}catch(_){}
  if(G(()=>doc.pointerLockElement,null))G(()=>doc.exitPointerLock(),null);
- R.active=false;R.paused=false;setPanels(null);if(R.hud)R.hud.style.display='none';restoreEngineUI();dropHeld();if(R.H)R.H.dashHit=null;R.sl&&R.sl.clear();R.input.joy=null;R.input.look=null;
+ R.active=false;R.paused=false;setPanels(null);if(R.hud)R.hud.style.display='none';restoreEngineUI();dropHeld();if(R.H)R.H.dashHit=null;R.sl&&R.sl.clear();R.bst&&R.bst.clear();R.input.joy=null;R.input.look=null;
  if(was&&why!=='abort'||why==='abort'&&reason==='gpu'&&was)syncToEngine(why==='won');
  R.phase='off';R.pauseEngine=false;holdEngine();R.leaving=false;stats.leaves++;if(why==='quarter')stats.switches++;
  if(reason==='gpu'||reason==='error'){disposeScene();}
@@ -665,7 +676,7 @@ function render3d(){const r=host();if(!r||r!==R.r||!R.scene){leave3d('abort','gp
  const t0=clock();let dt=Math.min(.05,Math.max(0,t0-R.last));R.last=t0;R.dtLast=dt;
  if(!R.paused&&!R.qaHold&&!panelOpen()&&!G(()=>loading,false))step(dt);
  if(!R.paused&&!panelOpen()&&!G(()=>loading,false))camKeys(dt);
- placeActors();placeCamera(dt);updateFx();R.sl&&R.sl.draw(slayerCam());
+ placeActors();placeCamera(dt);updateFx();R.sl&&R.sl.draw(slayerCam());R.bst&&R.bst.draw({x:R.cam.position.x,y:R.cam.position.y,z:R.cam.position.z,q:R.cam.quaternion});
  const cv=gl.domElement,w=Math.max(1,cv.clientWidth|0),h=Math.max(1,cv.clientHeight|0),pr=gl.getPixelRatio();
  if(Math.abs(cv.width-Math.round(w*pr))>1||Math.abs(cv.height-Math.round(h*pr))>1)gl.setSize(w,h,false);
  if(Math.abs(R.cam.aspect-w/h)>1e-4){R.cam.aspect=w/h;R.cam.updateProjectionMatrix();}
@@ -742,7 +753,7 @@ function placeCamera(dt){const H=R.H,L=R.look,cam=R.cam;if(!H||!cam)return;const
 const rnd=()=>Math.random();
 function step(dt){R.t+=dt;if(R.hitstop>0){R.hitstop-=dt;dt*=.08;}R.shake=Math.max(0,R.shake-dt*1.6);const H=R.H,B=R.B;
  if(R.msgUntil&&R.t>R.msgUntil){R.msgUntil=0;const m=q('.r87-msg');if(m)m.style.opacity='0';}
- heroStep(dt);bossStep(dt);shotsStep(dt);meteorStep(dt);ngUpdate(dt);R.sl&&R.sl.step(dt);
+ heroStep(dt);bossStep(dt);shotsStep(dt);meteorStep(dt);ngUpdate(dt);R.sl&&R.sl.step(dt);R.bst&&R.bst.step(dt);
  R.hero3d.mixer.update(dt);R.boss3d.mixer.update(dt);
  MO().post(R.hero3d,dt,{moving:H.moving&&!H.dash,attacking:H.atkT>=0});MO().post(R.boss3d,dt,{});
  if(B.dead){B.deadT+=dt;if(B.deadT>1.4&&!B.pillar){B.pillar=true;spawnFx('E10',{use:'air',x:0,y:2.1,z:0,size:4.2});}if(B.deadT>(R.boss3d.endAt||3.2)&&R.phase==='won'){stats.wins++;leave3d('won');try{toast('무한의 탑 · '+shortName()+' 처치 — 봉인문이 열렸습니다',3);}catch(_){}}}
@@ -755,7 +766,7 @@ function heroStep(dt){const H=R.H,B=R.B,I=R.input,L=R.look;if(H.dead)return;for(
  let mv={x:0,z:0};if(H.dash){const bk=H.dash.k<1,t1=H.dash.t,t0=Math.max(0,t1-dt),uc=.15*.28/2,dist=(6.5/.28)*(H.dash.k||1)*(bk?.15*(Math.min(t1,uc)-Math.min(t0,uc))+(Math.max(t1,uc)**2-Math.max(t0,uc)**2)/.28:(t1-t0));/* R1519: 백스텝은 처음 빠르고 착지 쪽 감속 — [t0,t1] 조각 정확 적분(프레임률·렉 무관) */mv={x:H.dash.dx*dist,z:H.dash.dz*dist};H.dash.t=t0;if(H.dash.t<=0){H.dash=null;if(bk)R.shake=Math.max(R.shake||0,.05);/* 착지 작은 흔들림 */}}
  else if(mag>.01){const sp=5*(busy?moveSlow(H.kind):1)*(gd?GUARD.slow:1);H.speed=sp;mv={x:dir.x*sp*dt,z:dir.z*sp*dt};if(!busy)H.yaw=turn(H.yaw,facingYaw(dir.x,dir.z),14*dt);}
  const circles=B.dead?[]:[{x:B.x,z:B.z,r:SIZE.bossR*B.scale}];const np=slide(H,mv,SIZE.heroR,R.boxes,circles);H.x=np.x;H.z=np.z;H.moving=mag>.01||!!H.dash;
- if(H.dashHit){H.dashHit.t-=dt;if(H.dashHit.t<=0){const d=H.dashHit;H.dashHit=null;if(!B.dead&&inArc(H.x,H.z,d.yaw!=null?d.yaw:H.yaw,d.range,d.arc,B.x,B.z,SIZE.bossR*B.scale))hurtBoss(d.dmg,d.hs);}}
+ if(H.dashHit){H.dashHit.t-=dt;if(H.dashHit.t<=0){const d=H.dashHit;H.dashHit=null;if(!B.dead&&inArc(H.x,H.z,d.yaw!=null?d.yaw:H.yaw,d.range,d.arc,B.x,B.z,SIZE.bossR*B.scale))hurtBoss(d.dmg,d.hs,false,d.act);}}
  // 공격(조준 = 카메라 방향)
  const interval=clamp(G(()=>heroDef(R.heroId).interval,.48),.35,.7);
  if(I.atk&&H.cd.atk<=0&&!gd){H.cd.atk=interval;H.atkT=0;H.combo=(H.combo%3)+1;H.yaw=L.yaw;H.hitDone=false;MO().ev(R.hero3d,'combo'+H.combo,{t:R.t,kind:H.kind});play(R.hero3d,'attack',{once:true,restart:true,speed:MO().atk(R.hero3d,H.kind==='melee'?.16:.1)||Math.max(1,(R.hero3d.acts.attack?R.hero3d.acts.attack.getClip().duration:.5)/(interval*1.15))});}
@@ -764,9 +775,10 @@ function heroStep(dt){const H=R.H,B=R.B,I=R.input,L=R.look;if(H.dead)return;for(
  if(H.atkT>=0){H.atkT+=dt;if(!H.hitDone&&H.atkT>=(H.kind==='melee'?.16:.1)){H.hitDone=true;heroStrike();}if(H.atkT>interval*1.1){H.atkT=-1;}}
  const want=H.atkT>=0?'attack':H.moving?'walk':'idle';if(want!=='attack'&&(R.hero3d.cur!==R.hero3d.acts[want]))play(R.hero3d,want);
  if(want==='walk'&&R.hero3d.acts.walk){const sp=H.dash?0:(H.speed||5)*(mag>.01?1:0);R.hero3d.acts.walk.timeScale=MO().walk(R.hero3d,sp,SIZE.hero)||walkRate(sp);}}
+const newAct=()=>{R.act=(R.act|0)+1;};/* R3280: 공격 한 번의 번호. 여러 발·늦게 닿는 판정도 누른 그 번호로 영물을 한 번만 뽑는다 */
 const turn=(a,b,k)=>{const d=wrapAng(b-a);return a+clamp(d,-k,k);};
 function aimDir(){const f=forward(R.look.yaw,R.look.pitch),B=R.B,H=R.H;/* 어깨 너머로 비킨 카메라와 같은 조준선 */return R.aimF=R.shoNow>.56&&lockOn()&&B&&H&&!B.dead?turnIn(f,rightOf(R.look.yaw),R.shoNow,Math.max(2,Math.hypot(B.x-H.x,B.z-H.z)),R.camD||4.2):f;}
-function heroStrike(){const H=R.H,B=R.B,fx=Math.sin(H.yaw),fz2=Math.cos(H.yaw);
+function heroStrike(){newAct();const H=R.H,B=R.B,fx=Math.sin(H.yaw),fz2=Math.cos(H.yaw);
  if(H.kind==='melee'){const cut=G(()=>HM().cut(R.hero3d),null);/* R1600: 새 몸이면 실제 칼끝이 지나는 길의 각도, 아니면 예전 세 각도 */if(!hfx('a',{mirror:H.combo===2,tilt:H.combo===1?.38:H.combo===2?-.38:.08,...cut,k:H.combo===3?1.2:1,alphaMul:R.sl&&R.sl.left()>0?.5:null/* R1814: W 의 검기가 나가는 동안은 제 궤적을 옅게(둘이 겹쳐 읽히지 않게) */}))spawnFx('ha',{use:'air',role:'air',x:H.x-fx*1.3,y:1.15,z:H.z-fz2*1.3,size:2.3,dur:.32,grow:.25,fade:true,roll:H.combo===2?Math.PI:0,base:.9});
   const dmg=HERO_DMG.melee*(H.combo===3?1.6:1);if(!B.dead&&inArc(H.x,H.z,H.yaw,2.7,110,B.x,B.z,SIZE.bossR*B.scale))hurtBoss(dmg,.045);
   R.sl&&R.sl.swing({yaw:H.yaw,...(cut||{tilt:H.combo===1?.38:H.combo===2?Math.PI-.38:.08}),arg:dmg*R.sl.mult});}
@@ -775,17 +787,17 @@ function shoot(dmg,spread,o){o=o||{};const H=R.H,cam=R.cam,f=aimDir();const ox=H
  // 조준점: 카메라 앞 방향으로 30 m(벽·보스에서 멈춤) → 영웅 손에서 그 점으로
  const cp=cam.position,far={x:cp.x+f.x*30,y:cp.y+f.y*30,z:cp.z+f.z*30},hit=camCollide({x:cp.x,y:cp.y,z:cp.z},far,aimBoxes(),{margin:0,min:0,ceil:9});const tp=hit.pos;
  let dx=tp.x-ox,dy=tp.y-oy,dz=tp.z-oz;const yaw0=Math.atan2(dx,dz)+(spread||0)*D2R;const hl=Math.hypot(dx,dz);dx=Math.sin(yaw0)*hl;dz=Math.cos(yaw0)*hl;const L=Math.hypot(dx,dy,dz)||1,sp=o.speed||24;
- const s={hero:true,x:ox,y:oy,z:oz,vx:dx/L*sp,vy:dy/L*sp,vz:dz/L*sp,life:1.4,dmg,r:.25};const sp0=G(()=>hfPlanNow().shot[0],null),sk=sp0&&R.tex.get('x:'+sp0.sheet)?'x:'+sp0.sheet:null;/* R1511: 탄 = 영웅 궤적 시트 반복(진행 방향 판) */
+ const s={hero:true,act:R.act,x:ox,y:oy,z:oz,vx:dx/L*sp,vy:dy/L*sp,vz:dz/L*sp,life:1.4,dmg,r:.25};const sp0=G(()=>hfPlanNow().shot[0],null),sk=sp0&&R.tex.get('x:'+sp0.sheet)?'x:'+sp0.sheet:null;/* R1511: 탄 = 영웅 궤적 시트 반복(진행 방향 판) */
  s.fx=sk?spawnFx(sk,{use:'shot',role:'air',x:ox,y:oy,z:oz,size:sp0.size*(o.size?o.size/.9:1),ax:R.tex.get(sk).def.ax||1,until:Infinity,base:sp0.base,loop:true,color:sp0.color,vx:s.vx,vy:s.vy,vz:s.vz}):spawnFx(o.key||'hs',{use:'shot',role:'air',x:ox,y:oy,z:oz,size:o.size||.9,ax:1.6,until:Infinity,base:.95,vx:s.vx,vy:s.vy,vz:s.vz});
  const mz=s.fx&&muzzle();if(mz){const l=s.fx.size*(s.fx.ax||1)*.36/sp;/* R1609: 판정이 쓰는 탄의 자리는 그대로, 그림만 총구에서 시작해 .14초 동안 제자리로 모인다 */s.off=[mz.x+s.vx*l-ox,mz.y+groundAt(H.x,H.z)+s.vy*l-oy,mz.z+s.vz*l-oz];showShot(s);}R.shots.push(s);}
 function showShot(s){const k=s.off?clamp(1-(1.4-s.life)/.14,0,1):0,o=s.off,f=s.fx;f.x=s.x+(k?o[0]*k:0);f.y=s.y+(k?o[1]*k:0);f.z=s.z+(k?o[2]*k:0);}
-function heroSkill(){const H=R.H,B=R.B,Q=rankSkill(Q3D,rank3d('q'));play(R.hero3d,'attack',{once:true,restart:true,speed:1.3});MO().ev(R.hero3d,H.kind==='melee'?'q':'fan',{t:R.t,kind:H.kind});H.atkT=0;H.hitDone=true;
+function heroSkill(){newAct();const H=R.H,B=R.B,Q=rankSkill(Q3D,rank3d('q'));play(R.hero3d,'attack',{once:true,restart:true,speed:1.3});MO().ev(R.hero3d,H.kind==='melee'?'q':'fan',{t:R.t,kind:H.kind});H.atkT=0;H.hitDone=true;
  if(H.kind==='melee'){if(!hfx('q'))spawnFx('hq',{use:'air',role:'air',x:H.x-Math.sin(H.yaw)*1.8,y:1.3,z:H.z-Math.cos(H.yaw)*1.8,size:3.2,dur:.45,grow:.3,fade:true,base:.95});R.shake=.12;
   if(!B.dead&&inArc(H.x,H.z,H.yaw,Q.range,150,B.x,B.z,SIZE.bossR*B.scale))hurtBoss(Q.dmg,.08);}
  else{for(const a of [-6,0,6])shoot(Q.dmg/3,a);hfx('flash');if(!hfx('q'))spawnFx('hq',{use:'air',role:'air',x:H.x-Math.sin(H.yaw)*.8,y:1.3,z:H.z-Math.cos(H.yaw)*.8,size:1.8,dur:.3,fade:true});}}
 // ── R1496 공명 방어·W/E/R/F 기술·난이도 ──
 /* R1505 SWB-001: 끝난(비활성) 무한생존 세션 난이도가 스토리 탑에 새지 않게 — 생존 중일 때만 생존 난이도 */
-function diffName(){return G(()=>{const ss=window.__STORYWORLD_SURVIVAL_R600__.wings.S();return ss&&ss.active?ss.diff:null;},null)||G(()=>room.difficultyR63,null)||'normal';}
+function diffName(){return G(()=>{const ss=window.__STORYWORLD_SURVIVAL_R600__.wings.S();return ss&&ss.active?ss.diff:null;},null)||G(()=>room.difficultyR63==='hell'?'hard':room.difficultyR63,null)||'normal';}/* R3400: 이야기의 헬은 탑에 없는 이름 → 하드로 본다 */
 /* R2100 자아 회복도: 영웅이 주는 피해와 보스 초당 상한을 층 권장치에 맞춰 함께 바꾼다. r2100 이 없으면 1 */
 const selfFloor=()=>G(()=>TWR().state().floor,1),selfHit=()=>G(()=>window.__STORYWORLD_SELF_RECOVERY_R2100__.tower3d(selfFloor()),1),selfCap=()=>G(()=>window.__STORYWORLD_SELF_RECOVERY_R2100__.cap3d(selfFloor()),1);
 function diffNow(){const d=diff3d(diffName()),g=G(()=>SV3().towerGrowth(selfFloor()),null)||{hit:1,vital:1};return{...d,hero:d.hero*selfHit()*g.hit/(G(()=>SV3().towerTough(selfFloor(),'full3d'),1)||1),boss:d.boss/g.vital};}
@@ -799,7 +811,7 @@ function guardStep(dt){const H=R.H,I=R.input;if(!H)return;const want=!!I.guard&&
  if(want&&H.cd.guard<=0&&!H.dash){H.guardT=0;stats.guards=(stats.guards||0)+1;R.guardFx=spawnFx('E11',{use:'ground',x:H.x,z:H.z,follow:H,size:2.2,until:R.t+GUARD.max});play(R.hero3d,'idle',{fade:.08});}}
 function parry(){const B=R.B,H=R.H;MO().ev(R.hero3d,'parry',{t:R.t});stats.parries=(stats.parries||0)+1;H.iframe=Math.max(H.iframe,.25);R.hitstop=Math.max(R.hitstop,.06);R.shake=Math.max(R.shake,.1);
  if(B&&!B.dead){B.flinch=Math.max(B.flinch,.5);play(R.boss3d,'hit',{once:true,restart:true});}spawnFx(HIT_FX.flash,{use:'air',add:true,flash:true,x:H.x-Math.sin(H.yaw)*.6,y:1.3,z:H.z-Math.cos(H.yaw)*.6,size:1.8,dur:FLASH.dur,grow:.35});hudMsg('완벽 공명 방어',1);}
-function castSkill(k,S){const H=R.H,B=R.B,fx=Math.sin(H.yaw),fz2=Math.cos(H.yaw);stats.skills=stats.skills||{};stats.skills[k]=(stats.skills[k]||0)+1;
+function castSkill(k,S){newAct();const H=R.H,B=R.B,fx=Math.sin(H.yaw),fz2=Math.cos(H.yaw);stats.skills=stats.skills||{};stats.skills[k]=(stats.skills[k]||0)+1;
  /* R1813: 슬레이어 R = 제자리 세 바퀴 + 사방 검기 3연속(피해·때는 검기가 닿을 때). 그림을 못 받았거나 끄면 아래 옛 길로 */
  if(k==='r'&&R.sl&&R.sl.cast()){play(R.hero3d,'attack',{once:true,restart:true,speed:1.25});MO().ev(R.hero3d,'whirl',{t:R.t,kind:H.kind});H.atkT=0;H.hitDone=true;H.cd.atk=Math.max(H.cd.atk,R.sl.busy);R.shake=Math.max(R.shake,.08);return;}
  play(R.hero3d,'attack',{once:true,restart:true,speed:1.25});H.atkT=0;H.hitDone=true;const big=k==='r'||k==='ego';
@@ -808,12 +820,12 @@ function castSkill(k,S){const H=R.H,B=R.B,fx=Math.sin(H.yaw),fz2=Math.cos(H.yaw)
  strikeFx(k,S);
  if(k==='ego'){if(!B.dead&&Math.hypot(B.x-H.x,B.z-H.z)<=S.range+SIZE.bossR*B.scale)hurtBoss(S.dmg,.12);H.iframe=Math.max(H.iframe,.6);return;}
  if(H.kind==='melee'){
-  if(S.dash){R.sl&&R.sl.dash();H.dash={t:.22,dx:-fx,dz:-fz2};H.iframe=Math.max(H.iframe,.3);/* R1505 SWB-002: 벽시계 타이머(일시정지·퇴장 뒤에도 피해) → 게임 시간 예약, heroStep 이 이동 뒤 판정 */H.dashHit={t:.18,yaw:H.yaw,range:S.range+1,arc:120,dmg:S.dmg,hs:big?.09:.06};return;}
+  if(S.dash){R.sl&&R.sl.dash();H.dash={t:.22,dx:-fx,dz:-fz2};H.iframe=Math.max(H.iframe,.3);/* R1505 SWB-002: 벽시계 타이머(일시정지·퇴장 뒤에도 피해) → 게임 시간 예약, heroStep 이 이동 뒤 판정 */H.dashHit={t:.18,yaw:H.yaw,range:S.range+1,arc:120,dmg:S.dmg,hs:big?.09:.06,act:R.act};return;}
   if(S.spin){if(!B.dead&&Math.hypot(B.x-H.x,B.z-H.z)<=S.range+SIZE.bossR*B.scale)hurtBoss(S.dmg,.06);return;}
   hitArc(S.range,S.cone*2);return;}
  if(S.pierce){shoot(S.dmg,0,{size:1.6,speed:34,key:S.fx});return;}
  if(S.fan){for(let i=0;i<S.fan;i++)shoot(S.dmg/S.fan,(i-(S.fan-1)/2)*7);return;}
- if(S.rain){const t=aimPoint();for(let i=0;i<5;i++){const a=i*1.2566,rr=i?1.4:0;R.meteors.push({hero:true,x:t.x+Math.cos(a)*rr,z:t.z+Math.sin(a)*rr,r:1.6,t:.45+i*.12,dmg:S.dmg/5});}}}
+ if(S.rain){const t=aimPoint();for(let i=0;i<5;i++){const a=i*1.2566,rr=i?1.4:0;R.meteors.push({hero:true,act:R.act,x:t.x+Math.cos(a)*rr,z:t.z+Math.sin(a)*rr,r:1.6,t:.45+i*.12,dmg:S.dmg/5});}}}
 function strikeFx(k,S){const H=R.H,def=k==='ego'?NG_FX.ego:NG_FX[H.kind][k];if(k==='w'||k==='e')hfx('flash');if(hfx(k))return;/* R1511: 프레임 시트가 있으면 nightglass 절차 이펙트 대신 */if(def&&ngCast(def,k))return;
  const f={x:-Math.sin(H.yaw),z:-Math.cos(H.yaw)};spawnFx(S.fx,{use:k==='r'?'ground':'air',role:'air',x:H.x+f.x*1.6,y:1.2,z:H.z+f.z*1.6,size:k==='ego'?4:3,dur:.5,grow:.3,fade:true,base:.9});}
 function loadNg(T){if(window.__NIGHTGLASS_AFTERSTRIKE__||R.ngLoading||!doc||!T)return;R.ngLoading=true;try{window.__R1496_THREE__=T;const sc=doc.createElement('script');sc.src='nightglass-afterstrike-r1496.js';sc.async=true;
@@ -832,8 +844,8 @@ function ngUpdate(dt){const L=R.ng;if(!L||!L.length)return;for(let i=L.length-1;
 function ngDispose(){for(const o of R.ng||[])try{o.fx.dispose();}catch(_){}R.ng=[];}
 function aimPoint(){const cam=R.cam,f=aimDir(),cp=cam.position,far={x:cp.x+f.x*30,y:cp.y+f.y*30,z:cp.z+f.z*30},hit=camCollide({x:cp.x,y:cp.y,z:cp.z},far,aimBoxes(),{margin:0,min:0,ceil:9});const B=R.B;
  if(B&&!B.dead){const d=Math.hypot(B.x-R.H.x,B.z-R.H.z);if(d<SKILLS.ranged.r.range)return {x:B.x,z:B.z};}return {x:clamp(hit.pos.x,-10,10),z:clamp(hit.pos.z,-10,10)};}
-function hurtBoss(frac,stop,heavy){const B=R.B;if(B.dead)return;frac=bossTake(frac,diffNow());frac=dpsTake(R.dps||(R.dps=[]),R.t,frac);if(!(frac>0))return;B.hp=Math.max(0,B.hp-frac);stats.heroHits++;R.hitstop=Math.max(R.hitstop,stop||.04);
- {const dx=R.H.x-B.x,dz=R.H.z-B.z,dl=Math.hypot(dx,dz)||1,o=SIZE.bossR*B.scale*.8,hx=B.x+dx/dl*o,hz=B.z+dz/dl*o,big=!!heavy||frac>=HERO_DMG.skill*.8;
+function hurtBoss(frac,stop,heavy,act=R.act){const B=R.B;if(B.dead)return;frac=bossTake(frac,diffNow());frac=dpsTake(R.dps||(R.dps=[]),R.t,frac);if(!(frac>0))return;B.hp=Math.max(0,B.hp-frac);stats.heroHits++;R.hitstop=Math.max(R.hitstop,stop||.04);
+ if(act!==BEAST){/* 영물의 적중 그림은 영물 쪽에서 제 시트로 그린다 */const dx=R.H.x-B.x,dz=R.H.z-B.z,dl=Math.hypot(dx,dz)||1,o=SIZE.bossR*B.scale*.8,hx=B.x+dx/dl*o,hz=B.z+dz/dl*o,big=!!heavy||frac>=HERO_DMG.skill*.8;
   // 적중 파열(E05 시트, 가산) — 보스 몸 앞(영웅 쪽) 가슴 높이. R1369 hit 규칙: 첫 0.1초 0.6 → 0.25
   spawnFx(HIT_FX.heroHit,{use:'air',role:'hit',x:hx,y:1.55*B.scale,z:hz,size:big?2.6:1.8});
   spawnFx(HIT_FX.flash,{use:'air',add:true,flash:true,x:hx,y:1.5*B.scale,z:hz,size:big?2.9:2.1,dur:FLASH.dur,grow:.35,roll:rnd()*Math.PI*2});
@@ -841,18 +853,19 @@ function hurtBoss(frac,stop,heavy){const B=R.B;if(B.dead)return;frac=bossTake(fr
  MO().ev(R.boss3d,'hit',{t:R.t,big:frac>=HERO_DMG.skill*.8});
  if((heavy||frac>=HERO_DMG.skill)&&B.st==='chase'&&!B.flinch){B.flinch=.35;play(R.boss3d,'hit',{once:true,restart:true});}
  if(!B.enr&&enraged(B.hp,false)){B.enr=true;B.scale=ENRAGE.size;spawnFx('E11',{use:'ground',x:B.x,z:B.z,follow:B});hudMsg(shortName()+' 광폭화',1.6);R.shake=.18;}
- if(B.hp<=0){B.dead=true;B.st='dead';R.phase='won';play(R.boss3d,'death',{once:true,restart:true,fade:.1});spawnFx('E08',{use:'air',x:B.x,y:1.6,z:B.z,size:3.4*B.scale});for(const s of R.shots)if(!s.hero)s.life=0;for(const m of R.meteors)m.gone=true;hudMsg(shortName()+' 처치',2.4);}}
+ if(B.hp<=0){B.dead=true;B.st='dead';R.phase='won';play(R.boss3d,'death',{once:true,restart:true,fade:.1});spawnFx('E08',{use:'air',x:B.x,y:1.6,z:B.z,size:3.4*B.scale});for(const s of R.shots)if(!s.hero)s.life=0;for(const m of R.meteors)m.gone=true;hudMsg(shortName()+' 처치',2.4);}
+ if(act!==BEAST&&R.bst)R.bst.hit(act);}
 function hurtHero(frac){const H=R.H;if(H.dead||H.iframe>0||R.phase!=='fight')return false;const gm=guardMul(H.guardT);if(gm===0){parry();return false;}const mul=(R.B.enr?ENRAGE.mul:1)*diffNow().boss*(DEF[H.kind]||1)*gm,max=H.max||1;stats.lastHurtMul=+mul.toFixed(3);const d=heroTake(frac,{enr:R.B.enr,diff:diffNow(),kind:H.kind,gm});H.hp=Math.max(0,H.hp-d);MO().ev(R.hero3d,'hurt',{t:R.t});H.iframe=.5;stats.bossHits++;R.shake=Math.max(R.shake,.16);
  const fl=q('.r87-flash');if(fl){fl.style.boxShadow='inset 0 0 120px rgba(170,20,20,.55)';setTimeout(()=>{try{fl.style.boxShadow='inset 0 0 120px rgba(170,20,20,0)';}catch(_){}},180);}
  if(H.hp<=0){H.dead=true;H.deadT=0;H.dash=null;H.dashHit=null;H.guardT=-1;if(R.guardFx){R.guardFx.until=R.t;R.guardFx=null;}R.phase='lost';hudMsg('쓰러졌습니다',2);}return true;}
 function lose(){stats.losses++;R.phase='off';const f=G(()=>TWR().state().floor,0);leave3d('lost');try{player.hp=Math.max(1,G(()=>maxHP(),1));}catch(_){}TWR().exit().then(()=>{try{toast('무한의 탑 · '+f+'층에서 쓰러졌습니다(완전 3D)',3.2);}catch(_){}}).catch(fail);}
-function bossStep(dt){const B=R.B,H=R.H;if(B.dead||R.qaFreeze)return;const mul=B.enr?ENRAGE.mul:1;for(const k of Object.keys(B.cd))B.cd[k]=Math.max(0,B.cd[k]-dt*mul);B.flinch=Math.max(0,B.flinch-dt);
+function bossStep(dt){const B=R.B,H=R.H;if(B.dead||R.qaFreeze)return;const mul=B.enr?ENRAGE.mul:1;for(const k of Object.keys(B.cd))B.cd[k]=Math.max(0,B.cd[k]-dt*mul);B.flinch=Math.max(0,B.flinch-dt);B.slow=Math.max(0,(B.slow||0)-dt);
  if(B.enr)B.hp=Math.min(1,B.hp+ENRAGE.regen*dt);
  const dx=H.x-B.x,dz=H.z-B.z,dist=Math.hypot(dx,dz),toH=facingYaw(dx,dz);
  if(B.st==='intro'){B.t-=dt;B.yaw=turn(B.yaw,toH,3*dt);if(B.t<=0){B.st='chase';play(R.boss3d,'idle');}return;}
  if(B.st==='chase'){B.yaw=turn(B.yaw,toH,3.2*dt);B.think-=dt;
   if(B.think<=0&&!H.dead&&B.flinch<=0){B.think=.25;const ready={};for(const k of Object.keys(B.cd))ready[k]=B.cd[k]<=0;const p=bossPick({dist,ready,rnd:rnd()});if(p!=='chase'){startPattern(p);return;}}
-  const sp=Math.min(4.6,2.5*mul);let moving=false;if(dist>3.1&&B.flinch<=0){const k=Math.min(sp*dt,dist-3.1);const np=slide(B,{x:dx/dist*k,z:dz/dist*k},SIZE.bossR*B.scale,R.boxes,[{x:H.x,z:H.z,r:SIZE.heroR}]);B.x=np.x;B.z=np.z;moving=true;}
+  const sp=Math.min(4.6,2.5*mul)*(B.slow>0?.75:1);/* R3280: 시곗바늘 토끼의 둔화(본편과 같은 25%) */let moving=false;if(dist>3.1&&B.flinch<=0){const k=Math.min(sp*dt,dist-3.1);const np=slide(B,{x:dx/dist*k,z:dz/dist*k},SIZE.bossR*B.scale,R.boxes,[{x:H.x,z:H.z,r:SIZE.heroR}]);B.x=np.x;B.z=np.z;moving=true;}
   if(B.flinch<=0)play(R.boss3d,moving?'walk':'idle');MO().walk(R.boss3d,moving?sp:0,bossHeight(R.spec)*B.scale);return;}
  if(B.st==='wind'){B.t-=dt;if(B.pat!=='slam')B.yaw=turn(B.yaw,toH,(B.pat==='swing'?2.4:1.6)*dt);if(B.t<=0){act(B.pat);B.st='rec';B.t=BOSS_PAT[B.pat].rec/mul;}return;}
  if(B.st==='rec'){B.t-=dt;if(B.t<=0){B.st='chase';B.think=.3;if(B.ring){B.ring.until=R.t;B.ring=null;}}}}
@@ -870,12 +883,12 @@ function act(p){const B=R.B,H=R.H,P=BOSS_PAT[p];if(B.ring){B.ring.until=R.t;B.ri
 function shotsStep(dt){const H=R.H,B=R.B;for(let i=R.shots.length-1;i>=0;i--){const s=R.shots[i];s.life-=dt;const nx=s.x+s.vx*dt,ny=s.y+s.vy*dt,nz=s.z+s.vz*dt;let end=s.life<=0;
   const wall=camCollide({x:s.x,y:s.y,z:s.z},{x:nx,y:ny,z:nz},R.boxes,{margin:0,min:0,bound:11.9,ceil:8});if(wall.t<1||ny<0){end=true;}
   s.x=wall.pos.x;s.y=Math.max(0,wall.pos.y);s.z=wall.pos.z;
-  if(!end&&s.hero&&!B.dead){if(Math.hypot(s.x-B.x,s.z-B.z)<SIZE.bossR*B.scale+s.r&&s.y<SIZE.boss*B.scale){hurtBoss(s.dmg,.03);end=true;}}
+  if(!end&&s.hero&&!B.dead){if(Math.hypot(s.x-B.x,s.z-B.z)<SIZE.bossR*B.scale+s.r&&s.y<SIZE.boss*B.scale){hurtBoss(s.dmg,.03,false,s.act);end=true;}}
   if(!end&&!s.hero&&!H.dead){if(Math.hypot(s.x-H.x,s.z-H.z)<SIZE.heroR+s.r*.5&&s.y<SIZE.hero+.2){if(hurtHero(BOSS_DMG.thorn)||H.iframe>0){end=true;}}}
   if(s.fx)showShot(s);
   if(end){if(s.fx){s.fx.until=R.t;}if(!s.hero&&R.tex.get('E05'))spawnFx('E05',{use:'air',role:'hit',x:s.x,y:Math.max(.4,s.y),z:s.z,size:2.2});R.shots.splice(i,1);}}}
 function meteorStep(dt){const H=R.H;for(let i=R.meteors.length-1;i>=0;i--){const m=R.meteors[i];if(m.gone){if(m.ring)m.ring.until=R.t;R.meteors.splice(i,1);continue;}m.t-=dt;if(m.t>0)continue;
-  if(m.hero){const B=R.B;if(!hfx('rainHit',{x:m.x,z:m.z}))spawnFx('E05',{use:'ground',x:m.x,z:m.z,size:m.r*2});R.shake=Math.max(R.shake,.08);if(!B.dead&&Math.hypot(B.x-m.x,B.z-m.z)<=m.r+SIZE.bossR*B.scale)hurtBoss(m.dmg,.04);R.meteors.splice(i,1);continue;}
+  if(m.hero){const B=R.B;if(!hfx('rainHit',{x:m.x,z:m.z}))spawnFx('E05',{use:'ground',x:m.x,z:m.z,size:m.r*2});R.shake=Math.max(R.shake,.08);if(!B.dead&&Math.hypot(B.x-m.x,B.z-m.z)<=m.r+SIZE.bossR*B.scale)hurtBoss(m.dmg,.04,false,m.act);R.meteors.splice(i,1);continue;}
   spawnFx('E02',{use:'ground',x:m.x,z:m.z,size:m.r*2.2});R.shake=Math.max(R.shake,.14);if(Math.hypot(H.x-m.x,H.z-m.z)<=m.r+SIZE.heroR*.5)hurtHero(BOSS_DMG.meteor);R.meteors.splice(i,1);}}
 function hudTick(){const H=R.H,B=R.B;if(!H||!R.hud)return;const hb=q('.r87-hero .bar i'),bb=q('.r87-boss .bar i');if(hb)hb.style.width=(H.hp*100).toFixed(1)+'%';if(bb)bb.style.width=(B.hp*100).toFixed(1)+'%';
  const en=q('.r87-boss .enr');if(en)en.textContent=B.enr?'광폭화':'';for(const k of ['skill','dodge','guard','w','e','r','ego']){const L=R.hud.querySelectorAll('[data-s="'+k+'"] em');if(L.length){const v=H.cd[k],full=k==='skill'?6:k==='dodge'?1.1:k==='guard'?GUARD.cd:k==='ego'?SKILLS.ego.cd:SKILLS[H.kind][k].cd;const lk=(k==='skill'||SKILLS.melee[k])&&lock3d(k==='skill'?'q':k),c=lk?{h:'100%',n:'Lv'+lockLv(k==='skill'?'q':k)}:cdView(v,full);for(const e of L){e.style.height=c.h;const b=e.nextElementSibling;if(b&&b.tagName==='U'){if(b.textContent!==c.n)b.textContent=c.n;const p=e.parentNode;p.classList.toggle('cd',v>0||!!lk);p.classList.toggle('cdn',!!c.n);p.classList.toggle('lk',!!lk);}}}}slotOn('guard',H.guardT>=0);
@@ -894,9 +907,9 @@ function onKey(ev){stats.keys=(stats.keys||0)+1;if(R.card&&ev.type==='keydown'){
  if(R.paused&&ev.type==='keydown'&&act!=='pause'){const m=ev.repeat?null:pauseKey(code);if(m==='resume')setPause(false);else if(m==='quarter')setTimeout(()=>toQuarter(),0);else if(m==='ctrl'){setPreset(preset()==='mouse'?'kb':'mouse');hudMsg(preset()==='mouse'?'조작: 마우스 조준식':'조작: 키보드만',1.6);}else if(m==='exit'){if(exitArmed(clock())){R.exitArm=0;setTimeout(()=>exitTower(),0);}else armExit();}ev.preventDefault();ev.stopImmediatePropagation();return;}
  if(CAM_ACTS.has(act)){if(ev.type==='keydown'){R.input.cam.add(act);if(lockOn()&&act!=='zoomIn'&&act!=='zoomOut'){setLock(false);hudMsg('보스 고정 시점 끔 · 5 로 다시 켭니다',1.6);}}else R.input.cam.delete(act);ev.preventDefault();ev.stopImmediatePropagation();return;}
  if(act==='lock'){if(ev.type==='keydown'&&!ev.repeat){setLock(!lockOn());hudMsg(lockOn()?'보스 고정 시점 켬 · 5 로 끕니다':'보스 고정 시점 끔 · 5 로 켭니다',1.6);}ev.preventDefault();ev.stopImmediatePropagation();return;}
- if(ev.type==='keydown'){if(MOVE_ACTS.has(act))R.input.keys.add(act);else if(act==='atk'){R.input.katk=true;R.input.atk=true;}else if(act==='skill'&&!ev.repeat)R.input.skill=true;else if(act==='dodge'&&!ev.repeat)R.input.dodge=true;else if(act==='guard')R.input.guard=true;else if((act==='w'||act==='e'||act==='r'||act==='ego')&&!ev.repeat)R.input[act]=true;else if(act==='view'&&!ev.repeat){setTimeout(()=>toQuarter(),0);}
+ if(ev.type==='keydown'){if(MOVE_ACTS.has(act))R.input.keys.add(act);else if(act==='atk'){R.input.katk=true;tapDown(R.input,'atk',R.t);}else if(act==='skill'&&!ev.repeat)R.input.skill=true;else if(act==='dodge'&&!ev.repeat)R.input.dodge=true;else if(act==='guard')tapDown(R.input,'guard',R.t);else if((act==='w'||act==='e'||act==='r'||act==='ego')&&!ev.repeat)R.input[act]=true;else if(act==='view'&&!ev.repeat){setTimeout(()=>toQuarter(),0);}
   else if(act==='pause'&&!ev.repeat)setPause(!R.paused);}
- else{if(MOVE_ACTS.has(act))R.input.keys.delete(act);else if(act==='atk'){R.input.katk=false;R.input.atk=false;}else if(act==='guard')R.input.guard=!!R.input.mguard;}
+ else{if(MOVE_ACTS.has(act))R.input.keys.delete(act);else if(act==='atk'){R.input.katk=false;tapUp(R.input,'atk',R.t);}else if(act==='guard')tapUp(R.input,'guard',R.t,!!R.input.mguard);}
  ev.preventDefault();ev.stopImmediatePropagation();}
 // 쿼터뷰(엔진)에서 V: 「완전 3D로」 단추가 보이면 같은 일(시점 전환 키 하나로 오감)
 function onQuarterKey(ev){if(ev.type!=='keydown'||ev.repeat||ev.ctrlKey||ev.metaKey||ev.altKey)return;if(['INPUT','TEXTAREA','SELECT'].includes(ev.target&&ev.target.tagName))return;if(keyAction(evCode(ev))!=='view')return;
@@ -905,10 +918,10 @@ function onQuarterKey(ev){if(ev.type!=='keydown'||ev.repeat||ev.ctrlKey||ev.meta
 function onPointer(ev){if(!R.active||!inStage(ev.target))return;if(ev.target.closest&&ev.target.closest('[data-r87],#r1487Card'))return;
  const ty=ev.type;
  if(ty==='mousedown'||ty==='pointerdown'&&ev.pointerType!=='mouse'){if(R.paused){ev.preventDefault();ev.stopImmediatePropagation();return;}
-  if(ty==='mousedown'){const ma=mouseAction(ev.button,preset());if(ma==='guard'){R.input.guard=true;R.input.mguard=true;}else if(ev.button===0){if(!R.locked&&!isTouch()){const cv=R.r.renderer.domElement;try{const pr=cv.requestPointerLock&&cv.requestPointerLock();if(pr&&pr.catch)pr.catch(()=>{});}catch(_){}}R.input.atk=true;}
+  if(ty==='mousedown'){const ma=mouseAction(ev.button,preset());if(ma==='guard'){tapDown(R.input,'guard',R.t);R.input.mguard=true;}else if(ev.button===0){if(!R.locked&&!isTouch()){const cv=R.r.renderer.domElement;try{const pr=cv.requestPointerLock&&cv.requestPointerLock();if(pr&&pr.catch)pr.catch(()=>{});}catch(_){}}tapDown(R.input,'atk',R.t);}
    else if(ev.button===2){R.input.skill=true;R.input.drag={x:ev.clientX,y:ev.clientY};}}
   else touchDown(ev);}
- else if(ty==='mouseup'){if(ev.button===0)R.input.atk=!!R.input.katk;if(ev.button===2){R.input.drag=null;if(R.input.mguard){R.input.mguard=false;R.input.guard=false;}}}
+ else if(ty==='mouseup'){if(ev.button===0)tapUp(R.input,'atk',R.t,!!R.input.katk);if(ev.button===2){R.input.drag=null;if(R.input.mguard){R.input.mguard=false;tapUp(R.input,'guard',R.t);}}}
  else if(ty==='pointerup'||ty==='pointercancel'){if(ev.pointerType!=='mouse')touchUp(ev);}
  else if(ty==='pointermove'&&ev.pointerType!=='mouse')touchMove(ev);
  // 마우스 pointerdown 에 preventDefault 하면 브라우저가 뒤따르는 mousedown 을 보내지 않는다(좌클릭 공격이 안 먹던 원인) → 마우스 포인터 사건은 막기만 한다.

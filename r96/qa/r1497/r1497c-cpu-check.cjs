@@ -3,11 +3,12 @@
 //  ② 헌터 E warning → 한 번 재생, 같은 시전 warning·flight 원천 그림은 그리기에서 빠짐(효과 객체는 남음).
 //  ③ 그리기: burst·trail 두 시트, 8칸을 0.5초에 차례로, 궤적 회전 = 가장 가까운 적 반대쪽(화면각), 왼쪽이면 위아래 거울, source-over, ctx.filter 안 씀.
 //  ④ 서하 E·헌터 다른 슬롯(W)·다른 영웅이 헌터 이름을 단 시전은 무시. 그림이 아직 안 읽혔으면 원천 그림을 빼지 않는다.
+//  ⑥ 자리: 그리기 상자 = 시트 실제 그림 범위(crop), 깃털은 바닥 그림으로 회피 반대쪽(.5칸)·궤적은 회피 쪽(1.5칸)으로 옮겨 영웅 몸과 덜 겹침(R350·R1369 가림 규칙).
 //  ⑤ 끄기(오버레이 키 또는 R292 끄기)면 재생·빼기 없음. 같은 castId 두 번 → 재생 한 번. 0.5초 뒤 목록 비고 표지(sentinel) 빠짐.
 const fs=require('fs'),path=require('path'),vm=require('vm'),crypto=require('crypto');
 const ROOT=path.resolve(__dirname,'../../..'),RT=p=>path.join(ROOT,'r96/runtime-text',p);
 let n=0,f=0;const ok=(c,m)=>{n++;if(c)console.log('ok  ',m);else{f++;console.log('FAIL',m);}};
-const SHA={burst:'9d9025de91bc2c61d17aaa1e17a0de633b30db57eee82ba18ead07051a68978d',trail:'fe1b3ae8a3a67ae9d686aaf87cf4579e0fefceffe8b384e3f021c7e8fdc9a17b'};
+const SHA={burst:'c02e2692cafa58e5eca4a1ec068f2b96395152918861d2d29f4ae0190c891c18',trail:'a674082770e34968e69106037840d569fe021c5d8c86811c2142f9b67d3c7c56'};
 const src=fs.readFileSync(path.join(ROOT,'r96/client-source/hunter-e-fx-r1497c.js'),'utf8');
 ok(fs.readFileSync(RT('hunter-e-fx-r1497c.js'),'utf8')===src,'runtime-text 사본 = client-source');
 for(const k of ['burst','trail']){const b=fs.readFileSync(RT('assets/r1497c/hunter-e-'+k+'.webp'));ok(crypto.createHash('sha256').update(b).digest('hex')===SHA[k],'① '+k+' 파일 sha = Dots 원본');
@@ -16,9 +17,9 @@ const idx=JSON.parse(fs.readFileSync(RT('assets/r292/fx/index.json'),'utf8'));ok
 const html=fs.readFileSync(RT('index.html'),'utf8');ok(html.includes('<script src="./hunter-e-fx-r1497c.js"></script>'),'index.html 스크립트 태그');
 function boot(opt={}){
  const ls=new Map(Object.entries(opt.ls||{}));const draws=[];let rot=null,sc=null,comp=null,filterSet=false;
- const ctx={save(){},restore(){rot=null;sc=null;},translate(){},rotate(a){rot=a;},scale(x,y){sc=[x,y];},
+ let tr=null;const ctx={save(){},restore(){rot=null;sc=null;tr=null;},translate(x,y){tr=[x,y];},rotate(a){rot=a;},scale(x,y){sc=[x,y];},
   set globalCompositeOperation(v){comp=v;},get globalCompositeOperation(){return comp;},set filter(v){filterSet=true;},
-  drawImage(im,sx,sy,sw,sh){draws.push({img:im.path,frame:sx/384,rot,sc:sc&&sc.slice(),comp});}};
+  scope(o,run){const own=o;const n0=draws.length;run();for(let i=n0;i<draws.length;i++)draws[i].owner=own;},drawImage(im,sx,sy,sw,sh,dx,dy){draws.push({img:im.path,frame:Math.floor(sx/384),src:[sx%384,sy,sw,sh],dst:[dx,dy],tr:tr&&tr.slice(),rot,sc:sc&&sc.slice(),comp});}};
  const S={console,Math,JSON,Date,Promise,Map,Set,WeakSet,Number,String,Object,Array,
   localStorage:{getItem:k=>ls.has(k)?ls.get(k):null,setItem:(k,v)=>ls.set(k,String(v))},
   time:0,TILE:32,zoom:1,ctx,effects:[],player:{hero:opt.hero||'hunter',x:0,y:0},enemies:[{x:-3,y:0}],
@@ -54,4 +55,13 @@ const drawFrame=(S)=>{S.drawn=[];for(const e of S.effects.slice())S.drawEffect(e
 {const {S,API}=boot({noImg:true});cast(S,'hunter','e','wer:7');drawFrame(S);ok(API.inspect().stats.plays===0&&S.drawn.filter(e=>e.type==='storySourceSkill').length===2,'④ 그림 안 읽혔으면 원천 그림 그대로');}
 {const {S,API}=boot({ls:{'storyworld.r1497c.hunterE':'0'}});cast(S,'hunter','e','wer:8');ok(API.inspect().stats.plays===0&&!S.effects.some(e=>e.r1497cHidden),'⑤ 오버레이 끄기');}
 {const {S,API}=boot({ls:{'storyworld.r292.fx':'{"on":false}'}});cast(S,'hunter','e','wer:9');ok(API.inspect().stats.plays===0&&!S.effects.some(e=>e.r1497cHidden),'⑤ R292 끄기도 따름');}
+{const {S,draws,API}=boot();cast(S,'hunter','e','wer:10');S.time=.2;drawFrame(S);
+ const b=draws.find(d=>/burst/.test(d.img)),t=draws.find(d=>/trail/.test(d.img)),B=API.sheets.burst,T=API.sheets.trail;
+ ok(b&&!!B.crop&&b.src[0]===B.crop[0]&&b.src[1]===B.crop[1]&&b.src[2]===B.crop[2]-B.crop[0]&&b.src[3]===B.crop[3]-B.crop[1],'⑥ 깃털 그리기 상자 = crop '+JSON.stringify(b&&b.src));
+ ok(t&&!!T.crop&&t.src[2]===T.crop[2]-T.crop[0]&&t.src[3]===T.crop[3]-T.crop[1]&&t.dst[0]===T.crop[0]-T.origin[0],'⑥ 궤적 그리기 상자 = crop '+JSON.stringify(t&&t.src));
+ // 적(-3,0) → 회피 = +x. 깃털은 -x(.55칸=-17.6px), 궤적은 +x(.4칸=12.8px)
+ ok(b&&Math.abs(b.tr[0]-(-.5*32))<1e-6,'⑥ 깃털 = 회피 반대쪽 .5칸 x='+(b&&b.tr[0]));
+ ok(t&&Math.abs(t.tr[0]-(1.5*32))<1e-6,'⑥ 궤적 시작 = 회피 쪽 1.5칸 x='+(t&&t.tr[0]));
+ ok(b&&b.owner&&b.owner.groundAligned===true&&t&&t.owner&&t.owner.groundAligned===false,'⑥ 깃털은 바닥 그림(groundAligned), 궤적은 아님');
+ const bw=b.src[2]*b.sc[0],bh=b.src[3]*b.sc[0];ok(bw<5.2*32&&bh<5.2*32*.9,'⑥ 깃털 화면 상자가 칸 전체보다 작음 '+bw.toFixed(1)+'×'+bh.toFixed(1));}
 console.log(JSON.stringify({n,fail:f}));process.exit(f?1:0);

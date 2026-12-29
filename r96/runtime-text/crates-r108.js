@@ -12,7 +12,7 @@
  * Canonical source; copied by scripts/sync-r99.py. */
 (()=>{'use strict';
  if(window.__STORYWORLD_CRATES_R108__||typeof interact!=='function'||typeof drawProp!=='function'||typeof tick!=='function')return;
- const RANGE=1.7,ATTACK_RANGE=2.1,PICKUP=1.35,ORB_ART='assets/vfx/v31315/spirit-orb.webp',KIND=/crate|barrel|cabinet|box|coffer|trunk/i;
+ const RANGE=1.7,ATTACK_RANGE=2.1,PICKUP=2/* R3294: 1.35 */,ORB_ART='assets/vfx/v31315/spirit-orb.webp',KIND=/crate|barrel|cabinet|box|coffer|trunk/i;
  const stats={broken:0,collected:0,points:0,refused:0,interactBreaks:0,attackBreaks:0};let lastError=null;const fail=e=>{lastError=String(e?.stack||e).slice(0,300);};
  const P=()=>window.__STORYWORLD_PROGRESSION_R62__;
  function eligible(p){if(!p||p.visible===false||p.destroyed||p.r108Orb||p.passivePointDropR64||p.terrainWall||p.r74Door||p.r75NPC||p.r75NarrativeNPC||p.r75FortPerson)return false;

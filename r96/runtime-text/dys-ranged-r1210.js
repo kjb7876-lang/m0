@@ -310,11 +310,11 @@ function roleTick(e,p){if(fixedFoe(e))return;const r=roleFor(nameOf(e));if(!r){/
  /* 엔진이 매 틱 근접 공격을 시작하지 않도록 근접 쿨다운을 조금 걸어 둔다(겨누기는 이 오버레이가 따로 셈) */
  e.cd=Math.max(Number(e.cd)||0,.25);
  if(d>=KEEP.min){e.r1214Stuck=false;e.r1214Close=null;}else if(e.r1214Close==null)e.r1214Close=now;
- if(d<KEEP.min&&dt>0){let moved=false;const v={x:(e.x-p.x)/(d||1),y:(e.y-p.y)/(d||1)},sp=(Number(e.speed)||1.5)*KEEP.back*dt,bl=G('blocked');
+ if(d<KEEP.min&&dt>0&&window.__STORYWORLD_NAV_R3300__?.sees?.(e)!==false/* R3300 벽 너머에서는 물러서지 않는다: 영웅 옆 벽을 돌아 오는 길에서 끝없이 되밀렸다 */){let moved=false;const v={x:(e.x-p.x)/(d||1),y:(e.y-p.y)/(d||1)},sp=(Number(e.speed)||1.5)*KEEP.back*dt,bl=G('blocked');
   for(const [ax,ay] of [[v.x,v.y],[v.x-v.y*.7,v.y+v.x*.7],[v.x+v.y*.7,v.y-v.x*.7]]){const nx=e.x+ax*sp,ny=e.y+ay*sp;let ok=true;try{ok=typeof bl!=='function'||!bl(nx,ny,e.radius||.3);}catch(_){}if(ok){e.x=nx;e.y=ny;e.nav=[];roleStats.backs++;moved=true;break;}}/* 벽에 막혔거나 1.5초 넘게 못 떼어 내면(영웅이 더 빠름) 가까이서도 쏜다 */e.r1214Stuck=!moved||now-e.r1214Close>1.5;}
  /* 한 틱 걸음(0.5칸 미만)만 되돌린다 — 순간이동·넉백·블링크는 그대로 둔다.
     되돌아갈 자리에서 영웅이 보일 때만 붙잡는다 — 벽에 가려 못 쏘는 자리에 묶이면 쏘지도 걷지도 못하고 멈춰 버린다(가려져 있으면 엔진 걸음 그대로) */
- else if(d<=KEEP.max&&e.r1214P&&Math.hypot(e.x-e.r1214P.x,e.y-e.r1214P.y)<(RULES()?.noBlink?.(e)?.25:.5)){const pd=Math.hypot(p.x-e.r1214P.x,p.y-e.r1214P.y);if(d<pd-1e-6){const nx=e.x,ny=e.y;e.x=e.r1214P.x;e.y=e.r1214P.y;if(sees(e)){e.nav=[];e.moving=false;roleStats.holds++;}else{e.x=nx;e.y=ny;}}}
+ else if(d>=KEEP.min&&d<=KEEP.max&&e.r1214P&&Math.hypot(e.x-e.r1214P.x,e.y-e.r1214P.y)<(RULES()?.noBlink?.(e)?.25:.5)){const pd=Math.hypot(p.x-e.r1214P.x,p.y-e.r1214P.y);if(d<pd-1e-6&&window.__STORYWORLD_NAV_R3300__?.steady?.(e)!==false/* R3300 모서리 끝과 좁은 목에서는 조금 더 들어와서 선다 */){const nx=e.x,ny=e.y;e.x=e.r1214P.x;e.y=e.r1214P.y;if(sees(e)){e.nav=[];e.moving=false;roleStats.holds++;}else{e.x=nx;e.y=ny;}}}
  e.r1214P={x:e.x,y:e.y};}
 // 엔진 원거리 차례(hybrid·ranged): 기본 탄 대신 같은 종류 미래형 공격(겨눔 각은 엔진 rangedAim).
 const R3=G('ranged3');
@@ -468,12 +468,12 @@ function drawLive(c,now){const pr=G('project'),ah=AH(),U=unit();
     if(!strip(SH.orb,8,96,Math.floor(age*16)%8,q.x,q.y-lift,U*.75*K,1)){ell(c,{x:q.x,y:q.y-lift},U*.2*K,U*.16*K,COL.ink,.7,true);ell(c,{x:q.x,y:q.y-lift-U*.1*K},U*.07*K,U*.07*K,COL.bomb,blink,true);}low(c,wx,wy,()=>ell(c,q,6*K,3*K,COL.ink,.3,true));
     const t=pr(x.tx,x.ty),R=u.radius*U*ISO;low(c,x.tx,x.ty,()=>{if(!strip(SH.bombWarn,8,256,7,t.x,t.y,R*2/.68,.8,R/.68))ell(c,t,R,R*.5,COL.ink,.45,false,3);ell(c,t,R*(1-v*.6),R*.5*(1-v*.6),COL.bomb,.5,false,1.5);});}
    else{const pa=age-u.flight,q=pr(x.tx,x.ty),R=u.radius*U*ISO,f=Math.floor(pa/u.blast*24);
-    if(!grid(SH.blast,Math.min(23,f),q.x,q.y-R*1.05,R*2.6,R*2.6,1))ell(c,q,R,R*.5,COL.bomb,.6*(1-pa/u.blast),true);
+    grid(SH.blast,Math.min(23,f),q.x,q.y-R*1.05,R*2.6,R*2.6,1);/* R3273: 시트를 못 받았을 때의 연보라 원 도형은 다리를 물들여 뺌(아래 먹 튐이 남고, 시트는 img 가 다시 부른다) */
     /* Dots 먹 흩어짐 12칸 — 터짐 위에 땅바닥 먹물 */low(c,x.tx,x.ty,()=>strip(SH.inkBurst,12,256,Math.min(11,Math.floor(pa/u.blast*12)),q.x,q.y,R*2.4,.9,R*1.4));}}
   else{const u=x.u;
    if(age<u.flight){const v=age/u.flight,wx=x.ox+(x.tx-x.ox)*v,wy=x.oy+(x.ty-x.oy)*v,q=pr(wx,wy),lift=ah*(.45+1.1*v*(1-v)*2);grid(SH.mist,Math.floor(age*20),q.x,q.y-lift,U*1.1*K,U*1.1*K,.6);if(!strip(SH.capsule,8,96,Math.floor(age*16)%8,q.x,q.y-lift,U*.8*K,1)){ell(c,{x:q.x,y:q.y-lift},U*.22*K,U*.22*K,COL.ink,.55,true);ell(c,{x:q.x,y:q.y-lift},U*.1*K,U*.1*K,COL.rad,.9,true);}low(c,wx,wy,()=>ell(c,q,5*K,2.5*K,COL.ink,.3,true));}
    else{const pa=age-u.flight,k=Math.min(1,pa/.2)*Math.min(1,(u.pool-pa)/.4),q=pr(x.tx,x.ty),R=u.radius*U*ISO;
-    low(c,x.tx,x.ty,()=>grid(SH.pool,Math.floor(pa*12.5),q.x,q.y,R*2.3,R*1.25,.85*k));grid(SH.mist,Math.floor(pa*12.5)+7,q.x,q.y-R*.35,R*1.4,R*1.2,.55*k);}}
+    /* R3273: 김도 땅 주인으로(허벅지를 가로지르지 않게) */low(c,x.tx,x.ty,()=>{grid(SH.pool,Math.floor(pa*12.5),q.x,q.y,R*2.3,R*1.25,.85*k);grid(SH.mist,Math.floor(pa*12.5)+7,q.x,q.y-R*.35,R*1.4,R*1.2,.55*k);});}}
   }finally{if(tint)c.restore();}}}
 function drawFx(){const c=G('ctx'),room=G('room');if(!c||!room||typeof G('project')!=='function')return;
  /* R1214: 앞 효과가 합성 방식·필터를 남기면(스토리 지역) 우리 그림이 바닥 밑으로 깔린다 → 그리는 동안 기본값으로 */

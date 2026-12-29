@@ -596,8 +596,11 @@
         !(owner.hp > 0) || (typeof loading !== 'undefined' && loading)) return EMPTY;
     return live;
   }
-  window.SpiritBeastPassive = Object.freeze({catalog, finishers, heroId, mode, unlockLevel, eligibleId, description,
-    onHit, tick, visuals, inspect: () => ({...stats, active: live.length, readyAt})});
+  // R3280: the full-3D tower runs its own fight and reads these numbers and voices from here.
+  const rule = Object.freeze({CHANCE, COOLDOWN, WINDUP, AFTERGLOW, FINISH_GLOW, LIFETIME, ARRIVE, VOLLEY: Object.freeze([...VOLLEY]),
+    FINISH, SHOT_SHARE, FINISH_SHARE, LEAD, SHOT_GAP, BLINK_GAP, LOST, FADE, LATEST});
+  window.SpiritBeastPassive = Object.freeze({catalog, finishers, rule, cue, heroId, mode, unlockLevel, eligibleId, description,
+    actionKey, isLocal, /* R3421: 보스 스킬도 같은 뜻의 '손으로 친 한 번'으로 센다 */ onHit, tick, visuals, inspect: () => ({...stats, active: live.length, readyAt})});
   // Guarded like R1153: legacy CPU harnesses load overlays without the post-hook registry.
   const hooks = window.__STORYWORLD_POST_HOOKS__;
   if (hooks && typeof hooks.register === 'function')

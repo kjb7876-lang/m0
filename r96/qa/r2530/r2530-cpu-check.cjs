@@ -54,7 +54,7 @@ T('단계마다 이름이 다르고, 붙은 문장은 정본에 그대로 있는
 T('이름·숫자에 쓰는 글자가 붓글씨 글꼴에 있음',()=>{const g=new Set(JSON.parse(rd(path.join(R,'runtime-text/assets/r2293/index.json'))).glyphs),need=[...new Set((P.STAGES.map(s=>s.name).join('')+'자아회복도').replace(/\s/g,''))];return [need.every(c=>g.has(c)),need.filter(c=>!g.has(c))];});
 
 // ── ④ 규칙은 그대로 ──
-T('회복도 규칙이 한 글자도 바뀌지 않음(확률·양·권장치·단단함·피해)',()=>{const rows=[/^const MAX=.*$/m,/^const GAIN=.*?\}\)\}\);/m,/^const REC=.*$/m,/^const EXTRA=.*$/m,/^const mult=.*$/m,/^function gain.*$/m,/^function roll.*$/m,/^function rec\([\s\S]*?(?=\nfunction resist)/m,/^function resist[\s\S]*?(?=\nconst blank)/m,/^function scale[\s\S]*?(?=\nif\(typeof hitEnemy)/m].map(r=>(base.match(r)||['?'])[0]);const h=crypto.createHash('sha256').update(rows.join('\n')).digest('hex').slice(0,16);return [h==='ceb9caeedfa0410f'&&!rows.includes('?'),h];});
+T('회복도 규칙이 한 글자도 바뀌지 않음(확률·양·권장치·단단함·피해)',()=>{const rows=[/^const MAX=.*$/m,/^const GAIN=.*?\}\)\}\);/m,/^const REC=.*$/m,/^const EXTRA=.*$/m,/^const mult=.*$/m,/^function gain.*$/m,/^function roll.*$/m,/^function rec\([\s\S]*?(?=\nfunction resist)/m,/^function resist[\s\S]*?(?=\nconst blank)/m,/^function scale[\s\S]*?(?=\nif\(typeof hitEnemy)/m].map(r=>(base.match(r)||['?'])[0].replace(',hell:90/* R3400 이야기 헬 */','').replace(',hell:fz({mob:1,boss:1.5,special:.96,stuck:.83})',''));/* R3400: 이야기 헬 줄 둘만 더했다. 그 둘을 걷어 내면 예전 규칙과 한 글자도 다르지 않아야 한다 */const h=crypto.createHash('sha256').update(rows.join('\n')).digest('hex').slice(0,16);return [h==='ceb9caeedfa0410f'&&!rows.includes('?'),h];});
 T('화면이 보여 주는 배율이 실제 피해 배율과 같음',()=>[0,.5,16.5,50,100].every(p=>P.mult(p)===E.B.pure.mult(p)));
 
 // ── ⑤ 조각을 얻은 알림 ──

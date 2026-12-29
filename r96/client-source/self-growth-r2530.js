@@ -170,6 +170,7 @@ function css(){if($('r2530Css'))return;const r=[],imp=d=>d.split(';').filter(Boo
 #r2530Moment b{display:block;font:400 46px/1 ${BR};color:#ffd98c;text-shadow:0 1px 4px #000}#r2530Moment span{display:block;margin-top:5px;font:700 14px/1.35 ${SER};color:#efe4d0;text-shadow:0 1px 3px #000;white-space:nowrap}
 #r2530Moment em{display:block;margin:0 0 3px;font:400 27px/1.05 ${BR};color:#fff0c8;text-shadow:0 1px 4px #000;white-space:nowrap;animation:r2530Write .8s ease-out both}
 @media (max-height:520px){#r2530Moment{left:57%;top:46px;width:212px;height:92px;gap:8px;padding:0 10px 0 6px}#r2530Moment canvas{width:76px;height:87px}#r2530Moment b{font-size:31px}#r2530Moment span{font-size:12.5px;margin-top:2px}#r2530Moment em{font-size:20px}}
+@media (max-width:520px) and (max-aspect-ratio:1/1){#r2530Moment{left:auto;right:28px;width:auto;height:118px;gap:10px;padding:0 6px 0 6px}#r2530Moment canvas{width:92px;height:105px}#r2530Moment b{font-size:38px}#r2530Moment em{font-size:23px}}
 @media (prefers-reduced-motion:reduce){#r2530Moment,#r2530Moment em{transition:none;animation:none}}`);
  const s=D.createElement('style');s.id='r2530Css';s.textContent=r.join('\n');D.head.appendChild(s);}
 const esc=v=>String(v??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));

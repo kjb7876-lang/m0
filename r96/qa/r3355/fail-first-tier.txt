@@ -1,0 +1,22 @@
+PASS 곁일을 마친 사람으로 시작한다
+PASS 먼저 묻는다
+FAIL 돌아간다를 누르면 난이도를 고른다 {"open":false,"mapId":null,"layer":null,"selected":null,"confirmed":null,"cancelled":false,"transitions":0}
+FAIL 난이도마다 다시 깼을 때의 보상을 보여 준다 " REGION / IMAGE LOADING  늪지대의 뿔악마      그림을 준비하는 동안 전투는 멈춥니다. "
+FAIL 취소하면 아무것도 바뀌지 않는다 ["dist02","normal",{"revision":"R3355-memory-replay-1","live":"dist02","from":"dist03","target":"dist01","stats":{"asked":1,"started":1,"cleared":0,"left":0,"restored":0,"refused":0,"errors":0},"la
+FAIL easy: 고른 난이도로 열린다 ["dist01","normal"]
+PASS easy: 레벨 +1, 포인트 +1
+FAIL normal: 고른 난이도로 열린다 ["dist00","normal"]
+FAIL normal: 레벨 +2, 포인트 +3 [true,{"lv":6,"pt":1,"xp":760,"up":{"endlessPower":0,"endlessVital":0,"endlessHaste":0,"endlessCooldown":0,"egoAura":0,"dreamAura":0,"endlessWard":0,"endlessResonance":0,"threadDanceR63":0,"thr
+FAIL hard: 고른 난이도로 열린다 ["hub","normal"]
+FAIL hard: 레벨 +3, 포인트 +7 [true,{"lv":7,"pt":8,"xp":1447,"up":{"endlessPower":0,"endlessVital":0,"endlessHaste":0,"endlessCooldown":0,"egoAura":0,"dreamAura":0,"endlessWard":0,"endlessResonance":0,"threadDanceR63":0,"thre
+FAIL 적 체력이 난이도를 따른다 {"easy":46656.26046000001,"normal":34931.71199999999,"hard":0}
+FAIL 쉽게 시작해 어렵게 바꿔도 쉬운 보상 [{"lv":7,"pt":8,"xp":1447,"up":{"endlessPower":0,"endlessVital":0,"endlessHaste":0,"endlessCooldown":0,"egoAura":0,"dreamAura":0,"endlessWard":0,"endlessResonance":0,"threadDanceR63":0,"threadCr
+FAIL 도중에 낮췄다 올려도 낮은 보상 [{"lv":7,"pt":15,"xp":1447,"up":{"endlessPower":0,"endlessVital":0,"endlessHaste":0,"endlessCooldown":0,"egoAura":0,"dreamAura":0,"endlessWard":0,"endlessResonance":0,"threadDanceR63":0,"threadCros
+FAIL 이어 해도 난이도가 이어진다 ["normal",{"revision":"R3355-memory-replay-1","live":"dist01","from":"dist02","target":"dist00","stats":{"asked":5,"started":5,"cleared":2,"left":1,"restored":1,"refused":0,"errors":0},"lastError":nu
+FAIL 그만두면 그 맵의 난이도도 예전대로 ["dist02","normal"]
+FAIL 이어 해서 깨도 하드 보상 [{"lv":7,"pt":15,"xp":1461,"up":{"endlessPower":0,"endlessVital":0,"endlessHaste":0,"endlessCooldown":0,"egoAura":0,"dreamAura":0,"endlessWard":0,"endlessResonance":0,"threadDanceR63":0,"threadCrossR6
+FAIL 이동에 실패하면 난이도도 그대로 ["dist01","normal","normal"]
+PASS 레벨은 상한을 넘지 않는다
+PASS 안쪽 오류가 없다
+
+R3355 play 5/20 통과

@@ -20,6 +20,7 @@
 if(window.__STORYWORLD_INTRO_VIDEO_R309__)return;
 const REV='R309-intro-video-3-R1311',SHOW_TITLE=false,KEY='storyworld.r309.opening',SRC='assets/r372/opening-book.mp4',POSTER='assets/r309/intro/poster-hapil.jpg',TITLE='합일(合一)',CUT=9.4,TITLE_AT=6.6,HOLD_MS=1000,STALL_MS=6000;
 let prefs={on:true};try{prefs={...prefs,...JSON.parse(localStorage.getItem(KEY)||'{}')};}catch(_){}
+if(window.__STORYWORLD_VIDEO_SWITCH_R3550__?.off('opening'))prefs.on=false;/* R3550 */
 const stats={plays:0,skips:0,ended:0,errors:0,muted:0,stalled:0,fallback:0};let lastError=null,open=null,pending=false;
 const fail=e=>{stats.errors++;lastError=String(e?.message||e).slice(0,200);};
 function save(){try{localStorage.setItem(KEY,JSON.stringify(prefs));}catch(_){}}
@@ -79,12 +80,13 @@ if(typeof enterRegion==='function'){const base=enterRegion;enterRegion=async fun
  const wantStory=!(options&&options.noStory),opt={...(options||{}),noStory:true};const ok=await base.call(this,id,from,opt,...rest);
  const story=()=>{try{const def=typeof regionById!=='undefined'?regionById?.[id]:null;if(wantStory&&def&&typeof enterNarrative==='function'&&room&&(room.id===undefined||room.id===id))enterNarrative(def);}catch(e){fail(e);}};
  if(!ok)return ok;if(!pending||!aliveMobs()){story();return ok;}
- pending=false;let shown=false;try{shown=play({after:story});}catch(e){fail(e);}if(!shown)story();return ok;};}
+ pending=false;let shown=false;try{shown=play({after:story});}catch(e){fail(e);}
+ if(!shown&&!(wantStory&&!navigator.webdriver&&window.__STORYWORLD_FIRST_TALE_R2067__?.tell?.(story)))story();/* R3550: 오프닝이 꺼져 있으면 그 위에 얹던 프롤로그를 서사 창으로 먼저 */return ok;};}
 if(typeof restoreSave==='function'){const base=restoreSave;restoreSave=async function(raw,...a){pending=false;const r=await base.call(this,raw,...a);pending=raw?.introPendingR1311===true;return r;};}
 // The new-game autosave can run while the video is open. Save the user's BGM
 // preference, never the temporary duck value; no save-schema or audio-toggle change.
 if(typeof serializeSave==='function'){const base=serializeSave;serializeSave=function(...a){const d=base.apply(this,a),audio=open?.audio;if(pending&&d&&typeof d==='object')d.introPendingR1311=true;if(audio?.owner&&audio.owner===settings&&settings.bgm===0&&d?.settings)d.settings={...d.settings,bgm:audio.was};return d;};}
-try{if(typeof showSettings==='function'){const base=showSettings;showSettings=function(...a){const r=base.apply(this,a);try{const grid=document.querySelector('#panel .settings');if(grid&&!document.getElementById('r309On')){const l=document.createElement('label'),c=document.createElement('input');c.type='checkbox';c.id='r309On';c.checked=prefs.on!==false;c.onchange=()=>{prefs.on=c.checked;save();};l.appendChild(c);l.appendChild(document.createTextNode(' 오프닝 영상(새 게임)'));grid.appendChild(l);}}catch(e){fail(e);}return r;};}}catch(e){fail(e);}
+try{if(typeof showSettings==='function'){const base=showSettings;showSettings=function(...a){const r=base.apply(this,a);try{const grid=document.querySelector('#panel .settings');if(grid&&!document.getElementById('r309On')){const l=document.createElement('label'),c=document.createElement('input');c.type='checkbox';c.id='r309On';c.checked=prefs.on!==false;c.onchange=()=>{prefs.on=c.checked;save();window.__STORYWORLD_VIDEO_SWITCH_R3550__?.set({opening:c.checked});};l.appendChild(c);l.appendChild(document.createTextNode(' 오프닝 영상(새 게임)'));grid.appendChild(l);}}catch(e){fail(e);}return r;};}}catch(e){fail(e);}
 function set(p){if(typeof p?.on==='boolean'){prefs.on=p.on;save();}return{on:prefs.on};}
 window.__STORYWORLD_INTRO_VIDEO_R309__=Object.freeze({revision:REV,src:SRC,title:TITLE,showTitle:SHOW_TITLE,cut:CUT,play,skip:()=>{const had=pending;pending=false;if(open&&!open.closed){close(open,'skip');return true;}return had;},set,inspect:()=>({revision:REV,prefs:{...prefs},stats:{...stats},open:!!open,pending,time:open?open.video.currentTime:null,muted:open?open.video.muted:null,lastError})});
 })();

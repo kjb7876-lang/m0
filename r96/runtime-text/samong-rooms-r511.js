@@ -11,7 +11,7 @@
 (()=>{'use strict';
 if(window.__STORYWORLD_SAMONG_ROOMS_R511__)return;
 const REV='R511-samong-rooms-1',KEY='storyworld.r511.rooms',CAP=4,AREA_MAX=600,MIN_SIDE=5,WAKE=4,PICK=1.1,SETTLE=1.2;
-const SHARD=Object.freeze({easy:1,normal:2,hard:3});
+const SHARD=Object.freeze({easy:1,normal:2,hard:3,hell:9});
 let prefs={on:true};try{prefs={...prefs,...JSON.parse(localStorage.getItem(KEY)||'{}')};}catch(_){}
 const stats={planned:0,woke:0,freed:0,picked:0,errors:0};let lastError=null;const fail=e=>{stats.errors++;lastError=String(e?.message||e).slice(0,200);};
 const SM=()=>window.__STORYWORLD_SAMONG_R103__,ZN=()=>window.__STORYWORLD_SAMONG_ZONES_R115__;
@@ -40,7 +40,7 @@ function defInfo(z){const marks=[z.entry,z.exit,z.save,z.dais,z.core,...(z.chest
  if(!z.r162Frag)(z.clues||[]).forEach(c=>{const R=z.rooms?.[c.room];if(R&&c.at)marks.push({x:R.x+c.at[0],y:R.y+c.at[1]});});
  return{rooms:z.rooms||[],marks,entry:z.entry,exit:z.exit};}
 function estimate(CH){const byChapter={};let nests=0,zones=0;for(const[k,list]of Object.entries(CH||{}))for(const z of list||[]){if(!zoneOk(z))continue;const p=pick(defInfo(z));if(!p.length)continue;zones++;nests+=p.length;byChapter[k]=(byChapter[k]||0)+p.length;}
- return{zones,nests,byChapter,points:{easy:nests*SHARD.easy,normal:nests*SHARD.normal,hard:nests*SHARD.hard}};}
+ return{zones,nests,byChapter,points:{easy:nests*SHARD.easy,normal:nests*SHARD.normal,hard:nests*SHARD.hard,hell:nests*SHARD.hell}};}
 
 // ---- 보상 ------------------------------------------------------------------------------------
 function tier(){try{const t=window.__STORYWORLD_PROGRESSION_R71__?.inspect?.()?.difficultyTier;return SHARD[t]?t:'normal';}catch(_){return'normal';}}

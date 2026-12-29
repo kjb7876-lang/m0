@@ -1,4 +1,4 @@
-// R1811b 무한의 탑에서 본 영물: ① 3D 방 쿼터뷰(엔진 전투, 영물이 나온다) ② 완전 3D(엔진을 멈추고 따로 만든 전투라 영물이 나오지 않는다 — 지금 상태를 사실대로 적는다).
+// R1811b 무한의 탑에서 본 영물: ① 3D 방 쿼터뷰(엔진 전투, 영물이 나온다) ② 완전 3D(엔진을 멈추고 따로 만든 전투라 본편 영물은 쉬고, R3280 부터 탑 쪽 영물 tower-beast-r3280.js 가 대신 나온다 — 사용자 2026-12-27).
 //  헤드리스 Chromium + SwiftShader(GPU·실기기 그래픽 검증 아님). 실행: SW_URL=… OUT=폴더 HEROES=hunter,gunner node r96/qa/r1811/r1811-tower.mjs
 import fs from 'node:fs';
 import {chromium} from 'playwright';
@@ -49,7 +49,7 @@ try{
  const before=await p.evaluate(()=>{const q=window.__STORYWORLD_TOWER_FULL3D_R1487__.qa;q.heroInvuln(true);q.freezeBoss(true);q.bossAt(0,-.5);q.heroAt(0,1.6);q.look(0,-.25);Math.random=()=>.01;return {spawns:SpiritBeastPassive.inspect().spawns,hits:window.__STORYWORLD_TOWER_FULL3D_R1487__.inspect().stats.heroHits};});
  await p.waitForTimeout(1500);await p.screenshot({path:OUT+'/full3d-1.png'});shots++;
  await p.keyboard.down('a');await p.waitForFunction(h=>window.__STORYWORLD_TOWER_FULL3D_R1487__.inspect().stats.heroHits>=h+2,before.hits,{timeout:90000}).catch(()=>{});await p.keyboard.up('a');await p.screenshot({path:OUT+'/full3d-2.png'});shots++;
- const after=await p.evaluate(()=>({spawns:SpiritBeastPassive.inspect().spawns,hits:window.__STORYWORLD_TOWER_FULL3D_R1487__.inspect().stats.heroHits}));
- ok(after.hits>before.hits&&after.spawns===before.spawns,'완전 3D: 공격은 맞고(누적 '+after.hits+') 영물은 나오지 않음(소환 '+before.spawns+'→'+after.spawns+')');if(after.hits<=before.hits)console.log('탑 상태',JSON.stringify(await p.evaluate(()=>{const t=window.__STORYWORLD_TOWER_FULL3D_R1487__,s=t.state();return {phase:s.phase,paused:s.paused,hero:s.hero,boss:s.boss,t:s.t,keys:t.inspect().stats.keys,frames:t.inspect().stats.frames};})).slice(0,400));
+ const after=await p.evaluate(()=>({tower:window.__STORYWORLD_TOWER_BEAST_R3280__.inspect().now?.spawns,spawns:SpiritBeastPassive.inspect().spawns,hits:window.__STORYWORLD_TOWER_FULL3D_R1487__.inspect().stats.heroHits}));
+ ok(after.hits>before.hits&&after.spawns===before.spawns,'완전 3D: 공격은 맞고(누적 '+after.hits+') 본편 영물은 겹쳐 나오지 않음(소환 '+before.spawns+'→'+after.spawns+')');ok(after.tower===1,'완전 3D: 탑 쪽 영물 한 마리가 나옴 '+after.tower);if(after.hits<=before.hits)console.log('탑 상태',JSON.stringify(await p.evaluate(()=>{const t=window.__STORYWORLD_TOWER_FULL3D_R1487__,s=t.state();return {phase:s.phase,paused:s.paused,hero:s.hero,boss:s.boss,t:s.t,keys:t.inspect().stats.keys,frames:t.inspect().stats.frames};})).slice(0,400));
 }catch(e){ok(false,'STOP '+String(e?.message||e).replace(/\s+/g,' ').slice(0,300));await p.screenshot({path:OUT+'/stop.png'}).catch(()=>{});}
 ok(!errs.length,'페이지 오류 0 '+errs.slice(0,2).join(' | '));await b.close();console.log('그림 '+shots+'장');console.log(fail?'R1811 tower FAIL '+fail:'R1811 tower PASS');process.exit(fail?1:0);

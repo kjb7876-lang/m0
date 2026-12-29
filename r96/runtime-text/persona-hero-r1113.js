@@ -57,10 +57,15 @@ const hasDom=()=>G(()=>typeof document!=='undefined'&&!!document&&typeof documen
 const canvas=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c;};
 const abs=u=>G(()=>new URL(u,document.baseURI||window.location?.href).href,u);
 const IM=new Map(); // path → {state, frames:[{canvas,w,h,path}]}
+// R3315(사용자 2026-12-28 아이폰 13 미니에서 페르소나로 첫 맵 진입 때 튕김): 휴대폰은 걷기·대기 칸을 쓸 때 굽고 최근 12칸만 둔다(미리 다 구우면 56MB). 그림은 똑같다
+const onPhone=()=>G(()=>window.__STORYWORLD_MOBILE_MEMORY_R980__.active(),false)===true,BAKED=new Map(),BAKED_MAX=12;
+function recent(id,bake){let c=BAKED.get(id);if(c)BAKED.delete(id);else c=bake();BAKED.set(id,c);if(BAKED.size>BAKED_MAX)BAKED.delete(BAKED.keys().next().value);return c;}
 function load(path,cells,cell){let r=IM.get(path);if(r)return r;r={state:'wait',frames:null};IM.set(path,r);if(!hasDom()){r.state='failed';return r;}
  try{const img=new Image();img.crossOrigin='anonymous';img.decoding='async';
   img.onload=()=>{try{const W=img.naturalWidth||img.width,H=img.naturalHeight||img.height,n=cells||1,cw=cells?(cell?.[0]||CELL):W,ch=cells?(cell?.[1]||CELL):H,out=[];
-    for(let f=0;f<n;f++){const cv=canvas(cw,ch);cv.getContext('2d').drawImage(img,f*cw,0,cw,ch,0,0,cw,ch);const id='r1113:'+path+(cells?':'+f:'');cv.__storyworldStaticSource={path:id};out.push({canvas:cv,w:cw,h:ch,path:id});}
+    const lazy=onPhone();
+    for(let f=0;f<n;f++){const id='r1113:'+path+(cells?':'+f:''),bake=()=>{const cv=canvas(cw,ch);cv.getContext('2d').drawImage(img,f*cw,0,cw,ch,0,0,cw,ch);cv.__storyworldStaticSource={path:id};return cv;};
+     out.push(lazy?{get canvas(){return recent(id,bake);},w:cw,h:ch,path:id}:{canvas:bake(),w:cw,h:ch,path:id});}
     r.frames=out;r.state='ready';}catch(e){r.state='failed';fail(e);}};
   img.onerror=()=>{r.state='failed';};img.src=abs(path);}catch(e){r.state='failed';fail(e);}return r;}
 function prewarm(){for(const i of [0,2,4,6]){load(ART.base(i));load(ART.awake(i));}for(const k in WALK)load(WALK[k].src,FRAMES);for(const k in IDLE)load(IDLE[k].src,IDLE[k].n,IDLE[k].cell);for(const k of ['vortex','eclipse']){const q=SK_SRC(k);load(q.flight);load(q.contact);}}

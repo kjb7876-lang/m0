@@ -9,7 +9,7 @@
 import {createRequire} from 'node:module';
 const {chromium}=createRequire(import.meta.url)('playwright');
 const URL=process.env.URL||'http://127.0.0.1:4410/m0/';
-const SHA={e:'fe1b3ae8a3a67ae9d686aaf87cf4579e0fefceffe8b384e3f021c7e8fdc9a17b',eBurst:'9d9025de91bc2c61d17aaa1e17a0de633b30db57eee82ba18ead07051a68978d'};
+const SHA={e:'a674082770e34968e69106037840d569fe021c5d8c86811c2142f9b67d3c7c56',eBurst:'c02e2692cafa58e5eca4a1ec068f2b96395152918861d2d29f4ae0190c891c18'};
 let fails=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fails++;};
 const b=await chromium.launch({args:['--disable-dev-shm-usage']});
 async function run(hero,fxOff){
@@ -29,13 +29,14 @@ async function run(hero,fxOff){
  if(en)await p.evaluate(([x,y])=>{player.x=x+2.5;player.y=y+2.5;},en);
  await p.waitForTimeout(1200);
  await p.evaluate(()=>{const Hx=window.__STORYWORLD_HUNTER_E_R1497C__;if(!Hx)return;const iv=setInterval(()=>{const l=Hx.inspect().list;if(l.length&&!window.__h1497cPlay){const en=room.enemies.filter(e=>e.hp>0).sort((a,b)=>Math.hypot(a.x-l[0].x,a.y-l[0].y)-Math.hypot(b.x-l[0].x,b.y-l[0].y))[0];window.__h1497cPlay={x:l[0].x,y:l[0].y,a:l[0].worldAngle,ex:en?.x,ey:en?.y};}},10);});
+ await p.evaluate(()=>{window.__veil=[];window.__vhero=0;setInterval(()=>{const v=window.__STORYWORLD_HERO_VISIBILITY_R350__?.inspect?.();const A=window.__STORYWORLD_HUNTER_E_R1497C__;if(!v||!A||!A.inspect().list.length)return;window.__vhero++;for(const x of v.lastVeiled||[])if(/r1497c/.test(x[0]))window.__veil.push([x[0].split(':')[1],x[2]]);},20);});
  await p.keyboard.down('e');await p.waitForTimeout(400);await p.keyboard.up('e');
  await p.waitForFunction(()=>{const s=window.__STORYWORLD_SKILL_FX_R292__?.inspect?.().stats;return s&&Object.keys(s.plays).some(k=>/:e$/.test(k));},null,{timeout:20000}).catch(()=>{});
  await p.waitForTimeout(2500);
  const r=await p.evaluate(async()=>{const F=window.__STORYWORLD_SKILL_FX_R292__,Hx=window.__STORYWORLD_HUNTER_E_R1497C__;const dig=async u=>{const b=await (await fetch(u)).arrayBuffer();return [...new Uint8Array(await crypto.subtle.digest('SHA-256',b))].map(x=>x.toString(16).padStart(2,'0')).join('');};
   const sheets=Hx?Hx.sheets:null,files=sheets?{burst:await dig(sheets.burst.path),trail:await dig(sheets.trail.path)}:null;
-  const ins=Hx?Hx.inspect():null;const en=room.enemies.filter(e=>e.hp>0).sort((a,b)=>Math.hypot(a.x-player.x,a.y-player.y)-Math.hypot(b.x-player.x,b.y-player.y))[0];
-  return {sheets,files,ins,stats:F.inspect().stats,src:window.__src,clones:window.__clones,enemy:en?[en.x,en.y]:null,lastPlay:window.__h1497cPlay||null};});
+  const ins=Hx?Hx.inspect():null;const veil=window.__veil||[],vhero=window.__vhero|0;const en=room.enemies.filter(e=>e.hp>0).sort((a,b)=>Math.hypot(a.x-player.x,a.y-player.y)-Math.hypot(b.x-player.x,b.y-player.y))[0];
+  return {veil,vhero,sheets,files,ins,stats:F.inspect().stats,src:window.__src,clones:window.__clones,enemy:en?[en.x,en.y]:null,lastPlay:window.__h1497cPlay||null};});
  await ctx.close();return {r,errs};
 }
 const H=await run('hunter',false);
@@ -47,6 +48,9 @@ ok((R.src['hunter-e-burst.webp']|0)>0&&(R.src['hunter-e-trail.webp']|0)>0,'② �
 ok(!!R.ins&&R.ins.stats.hidden>=2,'② 같은 시전의 원천 정지 그림(warning·flight) 뺌 hidden='+(R.ins&&R.ins.stats.hidden));
 {const L=R.lastPlay;const esc=L&&Number.isFinite(L.ex)?Math.atan2(L.y-L.ey,L.x-L.ex):null;const d=esc==null?9:Math.abs(Math.atan2(Math.sin(L.a-esc),Math.cos(L.a-esc)));
  ok(d<.05,'② 궤적 = 가장 가까운 적의 반대쪽(회피 방향) 차 '+d.toFixed(3)+' rad');}
+{const tr=R.veil.filter(v=>v[0]==='trail').map(v=>v[1]),bu=R.veil.filter(v=>v[0]==='burst');
+ ok(R.vhero>0&&tr.every(f=>f<=.25),'⑥ 궤적이 영웅 몸 상자를 25% 넘게 덮지 않음(R350 가림 비율, 재생 중 표본 '+R.vhero+') 최대 '+(tr.length?Math.max(...tr):0));
+ ok(bu.length===0,'⑥ 발밑 깃털은 바닥 그림이라 R350 가림 대상 아님 '+JSON.stringify(bu.slice(-2)));}
 ok(R.clones===0,'③ 헌터 E 분신 0 (R1497b 회귀) clones='+R.clones);
 ok(H.errs.length===0&&!(R.ins&&R.ins.stats.errors),'헌터 페이지·오버레이 오류 0 '+JSON.stringify(H.errs.slice(0,2)));
 const S=await run('seoha',false);

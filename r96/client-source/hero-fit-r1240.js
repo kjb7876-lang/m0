@@ -24,7 +24,7 @@ function css(){if(document.getElementById('r1240Css'))return;const s=document.cr
  '#panel.r1240fit #r263Stage .info{max-height:var(--r1240h,none);overflow-y:auto;scrollbar-width:thin}',
  '#panel.r1240fit #r263Stage .info.r1240more{-webkit-mask-image:linear-gradient(180deg,#000 calc(100% - 18px),transparent);mask-image:linear-gradient(180deg,#000 calc(100% - 18px),transparent)}'].join('\n');document.head.appendChild(s);}
 const visible=el=>{try{return !!el&&el.getClientRects().length>0;}catch(_){return false;}};
-function heroPanel(){const P=document.getElementById('panel');if(!P||!visible(P))return null;const M=document.getElementById('modal');if(M&&M.classList.contains('hidden'))return null;
+function heroPanel(){const M=document.getElementById('modal');if(M&&M.classList.contains('hidden'))return null;/* R3335: 닫힌 창은 크기를 재지 않는다(0.2초마다 자리를 억지로 다시 셈하던 것) */const P=document.getElementById('panel');if(!P||!visible(P))return null;
  const row=P.querySelector('#heroRowR101 .heroRowR101')||P.querySelector('.cards');if(!row||!row.querySelector('[data-hero]'))return null;
  const st=P.querySelector('#r263Stage'),pt=st&&st.querySelector('.pt');return {P,row,st,pt};}
 // 순수: 넘친 양 → 다음 무대 높이(줄이기·키우기). nat=원래 높이, cur=지금 높이, over=넘친 px(음수면 남는 자리)

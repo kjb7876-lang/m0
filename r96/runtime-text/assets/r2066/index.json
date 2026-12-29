@@ -13,15 +13,15 @@
    "file": "ink.woff2",
    "use": "지역 이름·난이도 붓글씨(쓰는 글자만)",
    "source": "East Sea Dokdo",
-   "bytes": 104580,
-   "sha256": "5820f0e82a5571d5339353165294903a6f9b935d3b8a579fb1cb85595b17b402"
+   "bytes": 104732,
+   "sha256": "d12449de9cbac141defcf84db3b6e0c3940da5910c699f4deb733b34c4d3b51a"
   },
   {
    "file": "face.woff2",
    "use": "처음 화면들 본문(쓰는 글자만)",
    "source": "Nanum Myeongjo Bold",
-   "bytes": 112696,
-   "sha256": "02fcb2a980c49c26a00ac5e379180461c5e324a145a77f879e3aad04aed3c774"
+   "bytes": 113368,
+   "sha256": "9bb3ef5cc3262931be20e500fb6bbb3daaf3a3f88a12a9c554348d668d594086"
   },
   {
    "file": "title-poster.jpg",
