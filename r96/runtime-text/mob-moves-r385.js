@@ -72,7 +72,7 @@ function apply(r,id,l){if(building||!prefs.on||!r||!Array.isArray(r.enemies))ret
  if(touched)stats.rooms++;return r;}
 function view(e){if(!prefs.on||!e?.r385Look)return null;const d=donor(e.r385Look[0],e.r385Look[1]);return d&&{nativeId:d.nativeId,path:d.path,profile:d.profile};}
 function installRoom(){if(roomOn)return true;if(typeof makeRoom!=='function')return false;if(makeRoom.__r385)return roomOn=true;roomOn=true;const base=makeRoom;makeBase=base;
- const w=function(id,l,...a){if(!building&&KINDS.some(k=>k[0]===id))preload(id);const r=base.call(this,id,l,...a);try{return apply(r,id,l);}catch(err){fail(err);return r;}};w.__r385=true;try{makeRoom=w;}catch(_){}try{window.makeRoom=w;}catch(_){}return true;}
+ const w=function(id,l,...a){if(!building&&KINDS.some(k=>k[0]===id))preload(id);const r=base.call(this,id,l,...a);try{const out=apply(r,id,l);return building?out:window.__STORYWORLD_THEME_MOBS_R3450__?.apply(out,id)||out;/* R3450: 테마마다 그 테마 몹만 */}catch(err){fail(err);return r;}};w.__r385=true;try{makeRoom=w;}catch(_){}try{window.makeRoom=w;}catch(_){}return true;}
 // 승인 그림 덧씌우기(R208·R374·R375·R380)는 assign 결과를 적 객체에 캐시한다. 프리로드 검사(R260)처럼 그림을 빌리기 전에
 // 원래 정체로 캐시된 값이 남으면 빌려 온 정체로 그려도 옛 결과가 나오므로, 빌린 정체로 만든 캐시가 아니면 지우고 다시 묻게 한다.
 const CACHE=['r208Checked','r208Mob','r374Checked','r374Mob','r375Checked','r375Mob','r380Checked','r380Mob'];
