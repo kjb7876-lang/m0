@@ -35638,6 +35638,16 @@
       "sha256": "c55d2c988a89d851779be28282280119f1c2106ea0e78914c50f4cdc72fe0b3c"
     },
     {
+      "path": "assets/r1497c/hunter-e-plume.webp",
+      "bytes": 281278,
+      "sha256": "c02e2692cafa58e5eca4a1ec068f2b96395152918861d2d29f4ae0190c891c18"
+    },
+    {
+      "path": "assets/r1497c/hunter-e-trail.webp",
+      "bytes": 195062,
+      "sha256": "a674082770e34968e69106037840d569fe021c5d8c86811c2142f9b67d3c7c56"
+    },
+    {
       "path": "assets/r151/death/gunner/death-e.webp",
       "bytes": 28338,
       "sha256": "71ab8118c52c8d03893ec7cead5e64e922ad034062d81ba612e63c2c92c0b554"
@@ -101818,6 +101828,11 @@
       "sha256": "f21a2e81fb98394f0d7e314f78ad3ce8ea28217ee5592937e73003b0b7ffdf7c"
     },
     {
+      "path": "hunter-e-fx-r1497c.js",
+      "bytes": 10237,
+      "sha256": "2747f1572480da4f6506fe7c7c8669115113c45b11d47133ccb89eaed1257c91"
+    },
+    {
       "path": "hunter-squad-r952.js",
       "bytes": 41632,
       "sha256": "9979cb84a11a804b64eda1b99f8de7b7e28651649b54a2ff144885c392c0bc81"
@@ -101924,8 +101939,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 6631328,
-      "sha256": "a89d9e6709aa98478ff788ed1d1b67cea8cbadc414b6d2dac1435b5e5def59e0"
+      "bytes": 6631376,
+      "sha256": "9b543425318790bb4dc0d16b0932d249064b2459880ceda774148f30aebd55a8"
     },
     {
       "path": "ink-chars-r1090.js",
@@ -104398,9 +104413,9 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 20879,
-  "totalBytes": 2961431519,
-  "webHTMLSha256": "a89d9e6709aa98478ff788ed1d1b67cea8cbadc414b6d2dac1435b5e5def59e0",
+  "fileCount": 20882,
+  "totalBytes": 2961918144,
+  "webHTMLSha256": "9b543425318790bb4dc0d16b0932d249064b2459880ceda774148f30aebd55a8",
   "largest": [
     {
       "path": "index.html",
