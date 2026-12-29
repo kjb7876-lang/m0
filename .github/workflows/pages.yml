@@ -1015,6 +1015,8 @@ jobs:
           node r96/qa/r2291/r2291-cpu-check.cjs
           node r96/qa/r3450/theme-mobs-check.cjs
           python3 r96/qa/r3450/tint-check.py
+          node r96/qa/r3451/r3451-cpu-check.cjs
+          node r96/qa/r3451/r3451-theme-check.cjs
           node r96/qa/r2291/r2291-3d-cpu-check.cjs
           node r96/qa/r2291/r2291-idle-art-cpu-check.cjs
           node r96/qa/r2291/r2291-shieldmate-cpu-check.cjs

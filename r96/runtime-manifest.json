@@ -6538,6 +6538,101 @@
       "sha256": "959723b58d0096cbff0c6becd97cd871cb5c02efadb34f702c909cd6ff666c15"
     },
     {
+      "path": "assets/mob3d/r3451-abyss-behemoth.glb",
+      "bytes": 401452,
+      "sha256": "a98bca5d011a989451d1bf8ea881c72452cfce3953def2d55c6683df21a38338"
+    },
+    {
+      "path": "assets/mob3d/r3451-audience-mirror.glb",
+      "bytes": 320948,
+      "sha256": "700227f229c7f3a9a33025af5a723865988f342d283a6ae517042aa2f85e6428"
+    },
+    {
+      "path": "assets/mob3d/r3451-clockhand-warden.glb",
+      "bytes": 427028,
+      "sha256": "d2d1ce66404f308f18b00a8293cd39717ef28d659434f94682ec74ccf476f24c"
+    },
+    {
+      "path": "assets/mob3d/r3451-clockwork-legionary.glb",
+      "bytes": 452492,
+      "sha256": "9f19fd2fe5b85e0c5372c5cd1889f8db6f6df6872ade93c04b2241f95198f3fe"
+    },
+    {
+      "path": "assets/mob3d/r3451-disc-catcher.glb",
+      "bytes": 315440,
+      "sha256": "33d30616f78cc48824fe2458c671225157edd0ba8c2423f0a18b70634a496490"
+    },
+    {
+      "path": "assets/mob3d/r3451-empty-sleeve-trumpet.glb",
+      "bytes": 453656,
+      "sha256": "b08cbb785cc6a0c71cbe25b0d7f30673c05cde4ee43e01e369cb64d000fa8855"
+    },
+    {
+      "path": "assets/mob3d/r3451-extra-informant.glb",
+      "bytes": 544560,
+      "sha256": "a905c14a8936ea98d803d13447f9a89c55da4c1c353e1f9645124891a37fa569"
+    },
+    {
+      "path": "assets/mob3d/r3451-fishhook-manuscript.glb",
+      "bytes": 506228,
+      "sha256": "41b8de22b1ab034f35ece66aca426780a81b25bdd7bf2970f879930334b60fbc"
+    },
+    {
+      "path": "assets/mob3d/r3451-furnace-taxidermist.glb",
+      "bytes": 356796,
+      "sha256": "9c80c0c1a5e8354a2c85bd2b953618427b2b8462293ef17d58908881ad4032e5"
+    },
+    {
+      "path": "assets/mob3d/r3451-parade-mannequin.glb",
+      "bytes": 462024,
+      "sha256": "a9fd0554d60c7c0e6642ce91a0c4e4ce0adfe2097a721b536ac15e3127ed27d8"
+    },
+    {
+      "path": "assets/mob3d/r3451-prism-stalker.glb",
+      "bytes": 327424,
+      "sha256": "628c6072108a727f6d082edc8011d098c0e7d2145f1db6ae4665991eebfdd0bd"
+    },
+    {
+      "path": "assets/mob3d/r3451-pulse-raider.glb",
+      "bytes": 321592,
+      "sha256": "c52de7813bffccfcd7a90f20df1fb4a382c25bf9ecc86e56f23ee5ed8a2bac64"
+    },
+    {
+      "path": "assets/mob3d/r3451-razor-paper-child.glb",
+      "bytes": 265240,
+      "sha256": "dc8d1f996b775fdc30ec94c7f0d97f94e4319358f978261a15023bf8aa0fe1a5"
+    },
+    {
+      "path": "assets/mob3d/r3451-reorder-stamp.glb",
+      "bytes": 318856,
+      "sha256": "887ca5731efed1d9fc2be6d74314b9b61241e63e3fb4c0d2f46c099c97128911"
+    },
+    {
+      "path": "assets/mob3d/r3451-rusted-turnstile.glb",
+      "bytes": 372920,
+      "sha256": "1196f663c2b27219fb239e587ca89269ad8444f1294ad251cf28809a141485ef"
+    },
+    {
+      "path": "assets/mob3d/r3451-sac-mortar.glb",
+      "bytes": 396764,
+      "sha256": "bb0619c9d040126310d873ba30896dbb3bcb254b5e70cc96406e0428eab458e4"
+    },
+    {
+      "path": "assets/mob3d/r3451-siege-gunner.glb",
+      "bytes": 374668,
+      "sha256": "85a5e53b6223805c7149a4e89c30650b7d78fe670080d84bb35f8e9932a43db8"
+    },
+    {
+      "path": "assets/mob3d/r3451-table-mannequin.glb",
+      "bytes": 361900,
+      "sha256": "6b381f70bc5bae654704e90670f3f9dc595f741c04dac76e6250496541b1651f"
+    },
+    {
+      "path": "assets/mob3d/r3451-wire-bound-dead.glb",
+      "bytes": 375668,
+      "sha256": "ce99a8e871155323872b5577de182f960b74bd0c6fe06361c8de24ca8b651001"
+    },
+    {
       "path": "assets/murder/hotel_clerk.png",
       "bytes": 379123,
       "sha256": "e2d0f504bef1ddddbd61e9dcaf1c5b9705fd41eb2dd393e0ed23e61d096532fb"
@@ -102219,8 +102314,8 @@
     },
     {
       "path": "mob-3d-hf-r1410.js",
-      "bytes": 127596,
-      "sha256": "96994e4f0c0ad34ac779b2935fc634799779291e4053dd5727d878184a1dab1c"
+      "bytes": 130521,
+      "sha256": "84079062d833b88e6852505f545ce1a26118e6f5070a05a3513734c183a1b300"
     },
     {
       "path": "mob-3d-hq-r1339.js",
@@ -102504,8 +102599,8 @@
     },
     {
       "path": "mob-roster-r2291.js",
-      "bytes": 13098,
-      "sha256": "a6f7e27115b32789da936791176a7f08190f387a58ca9e05479fccc662d6eb33"
+      "bytes": 13200,
+      "sha256": "a5d273e3b494580b2422cf3b684a8686944180df6c85cdb5da68c58174ea34f4"
     },
     {
       "path": "mob-rules-r2680.js",
@@ -102579,8 +102674,8 @@
     },
     {
       "path": "mob3d-master-r1396.js",
-      "bytes": 38992,
-      "sha256": "4e9c36b5e6324cd61405ae2d60d6243b80385c8f071bb8122ebd0d31721316d5"
+      "bytes": 39582,
+      "sha256": "3e2babbc38f1ed8c92f4fee629ed9fafaecfe8c026698ff100cd5e4e936e9ee9"
     },
     {
       "path": "mobile-bonus-r286.js",
@@ -103264,8 +103359,8 @@
     },
     {
       "path": "samong-r103.js",
-      "bytes": 91610,
-      "sha256": "ac20e8cb1a550203be526ecfc2813568f0e7df6c167cc39a4f2b8ed84714541b"
+      "bytes": 91665,
+      "sha256": "cbffd5d8fe8dc39748a4e706190e8042d6858d9c4feeced178aeba73d87494c1"
     },
     {
       "path": "samong-r161.js",
@@ -103394,8 +103489,8 @@
     },
     {
       "path": "samong-shades-r200.js",
-      "bytes": 15282,
-      "sha256": "6cc613d512e5f8edc2b07c6a537e7fa6c9707f130c1ce0bbbecc0b6ee99d3d8b"
+      "bytes": 15901,
+      "sha256": "406aacf72a795776865fae035dbfde444cf8319d02a8f069f3c2b14e2b33df59"
     },
     {
       "path": "samong-stagger-r1217.js",
@@ -104029,8 +104124,8 @@
     },
     {
       "path": "theme-mobs-r3450.js",
-      "bytes": 6775,
-      "sha256": "9a1869510b5459e2a34432fba3cc86d8e280ec090c984af46cea2800f1499d01"
+      "bytes": 7776,
+      "sha256": "df18dd1cc7f20ce14cceb18b4562683ac89c5c246d20a97d3cd67b15b461c7da"
     },
     {
       "path": "thoughtform-r1462.js",
@@ -104418,8 +104513,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 20883,
-  "totalBytes": 2961922170,
+  "fileCount": 20902,
+  "totalBytes": 2969283118,
   "webHTMLSha256": "279c47bf844bed7b6f5076fac7b21e9ce3081d6ba18ff3844b79b7501fba1054",
   "largest": [
     {
