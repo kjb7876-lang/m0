@@ -116,3 +116,8 @@ FAIL p12 보스 컷신 단추: 글꼴이 한 가지 계열 — [["건너뛰기 �
 FAIL p12 보스 컷신 단추: 모서리가 같음 — [["건너뛰기 ▸","6px"]]
 FAIL p12 나머지 컷신 여덟 곳도 단추가 똑같음 — {"r309":"Malgun Gothic|14px|0px|rgb(36, 32, 27)|rgb(216, 211, 192)|true","r309v":"Malgun Gothic|14px|0px|rgb(36, 32, 27)|rgb(216, 211, 192)|true","introR140":"Malgun Gothic|14px|6px|rgb(36, 32, 27)|rgb(216, 211, 192)|true","r317Cinema":"Malgun Gothic|14px|0px|rgb(33, 24, 30)|rgb(216, 211, 192)|true","r368v":"Malgun Gothic|14px|0px|rgb(36, 32, 27)|rgb(216, 211, 192)|true","r369v":"Malgun Gothic|14px|0px|rgb(36, 32, 27
 R3570 browser p12: 21/31 FAIL
+
+# 심사 뒤 더한 검사 — 고치기 전(머리 befd0620)
+FAIL mp 무한생존 난이도: 뒤로 단추의 양옆 테가 보이고 속이 바탕보다 밝음 — [17.3,34,11.5,26]
+FAIL mp 선 그림 컷신: 장면 이름이 큰 제목과 떨어져 있음 — [70,88,82]
+FAIL p12 무한생존 난이도: 뒤로 단추의 양옆 테가 보이고 속이 바탕보다 밝음 — [11.6,11.4,11.4,19.1]

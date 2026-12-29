@@ -52,7 +52,7 @@ const css=()=>[
  // 세로 휴대폰: 단추 넷이 한 줄에 들어가지 않아 '계속'이 종이 밖으로 밀려났다. 글씨 둘은 위 줄, 단추 둘은 아래 줄을 가득
  NARROW+R(FT,'flex-wrap:wrap;gap:2px 10px')+R(FT+' :is(.r1223btn,#r1037Off)','min-height:44px')+R(FT+' #r1037Off','margin-right:0;margin-left:auto')+R(FT+' #r365Skip','flex:1 1 34%;min-height:46px')+R(FT+' #storyNext','flex:1 1 52%;min-width:0;font-size:22px;padding:6px 34px 9px 14px')+'}',
  '@media (max-height:560px) and (min-width:640px){'+R('#panel.r255-doc>h2','font-size:25px')+R(FT+' #storyNext','font-size:21px;min-height:44px;min-width:124px;padding:4px 26px 6px 18px')+'}',
- NARROW+R('#r880 .chap','top:70px')+'}',/* 단추 둘이 왼쪽 위 장면 이름을 덮었다 */
+ NARROW+R('#r880 .chap','top:60px')+'}',/* 단추 둘이 왼쪽 위 장면 이름을 덮었다 */
  // ── 오르골 ──
  R('#r378Orgel',`color:${T.ink};font:400 14.5px/1.5 ${T.serif};background:${url('hanji.webp')} 0 0/520px,${T.paper};border:1px solid ${T.line};outline:0;border-radius:${T.hand};box-shadow:0 12px 32px #000b`),
  R('#r378Orgel h4',`font:400 27px/1.15 ${T.brush};letter-spacing:.01em;color:${T.ink}`),R('#r378Orgel :is(.line,.msg,li small)',`font-style:normal;font-size:13px;color:${T.mute}`),

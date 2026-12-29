@@ -289,7 +289,9 @@ ${K('diff')} :is(details,article){background:#17120fb8!important;border:1px soli
 ${K('diff')} summary,${K('diff')} :is(h3,h4,b,strong){color:#efe4cc!important;}
 ${K('diff')} summary:hover{background:#2a221ccc!important}${K('diff')} summary::after{border-color:#d9cdb4!important}
 ${K('diff')} button:not(.r600Diff):not(.close){color:#efe4cc!important;background:#17120fb8!important;border-color:#8f7f62!important}
-${K('diff')} #r600Back{min-height:44px!important;padding:0 30px!important;font-size:15px!important;letter-spacing:.04em;border:1px solid #6d604c!important;border-radius:0!important;background:#0d0b0ee0!important;clip-path:polygon(12px 0,100% 0,calc(100% - 12px) 100%,0 100%)}
+${K('diff')} #r600Back{min-height:44px!important;padding:0 30px!important;font-size:15px!important;letter-spacing:.04em;position:relative;border:0!important;border-radius:0!important;background:#9c8b6a!important;clip-path:polygon(12px 0,100% 0,calc(100% - 12px) 100%,0 100%)}
+${K('diff')} #r600Back::before{content:"";position:absolute;inset:1.5px 2px;z-index:-1;background:#2b231c;clip-path:polygon(12px 0,100% 0,calc(100% - 12px) 100%,0 100%)}
+${K('diff')} #r600Back:is(:hover,:focus-visible){background:#d9c79c!important}${K('diff')} #r600Back:is(:hover,:focus-visible)::before{background:#43352a}
 ${K('diff')} button:not(.r600Diff):not(:disabled):hover{color:#fff3dc!important;background:#3a2e24!important;border-color:#d9c79c!important}
 /* ── 무한생존 윗줄 ── */
 ${S} #r600Hud,${S} #r600Hud *{font-family:${SER}!important}

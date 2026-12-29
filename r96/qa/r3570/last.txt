@@ -238,3 +238,66 @@ PASS p12 오르골: 같은 한지·같은 단추 — [true,"3px 5px 3px 6px / 5p
 PASS p12 끄면 예전 모양, 켜면 다시 새 모양 — ["3px 5px 3px 6px / 5px 3px 6px","0px","3px 5px 3px 6px / 5px 3px 6px","off",null]
 PASS p12 오류 없음 — []
 R3570 browser p12: 9/9 PASS
+
+# 심사 뒤 고친 것(뒤로 단추, 세로 컷신 장면 이름) 다시 실행 — ONLY=surv,cine
+PASS p12 무한생존 난이도: 뒤로 단추가 비스듬한 어두운 단추 — ["polygon(12px 0px, 100% 0px, calc(100% - 12px) 100%, 0px 100%)","polygon(16px 0px, 100% 0px, 100% calc(100% - 16px), calc(100% - 16px) 100%, 0px 100%, 0px 16px)",44]
+PASS p12 무한생존 난이도: 카드가 두 귀 깎인 카드 — ["polygon(12px 0px, 100% 0px, calc(100% - 12px) 100%, 0px 100%)","polygon(16px 0px, 100% 0px, 100% calc(100% - 16px), calc(100% - 16px) 100%, 0px 100%, 0px 16px)",44]
+PASS p12 무한생존 난이도: 뒤로 단추의 양옆 테가 보이고 속이 바탕보다 밝음 — [11.9,140.2,36.2,140.2]
+PASS p12 선 그림 컷신 단추: 단추가 있음 — 2
+PASS p12 선 그림 컷신 단추: 글꼴이 한 가지 계열 — []
+PASS p12 선 그림 컷신 단추: 모서리가 같음 — []
+PASS p12 선 그림 컷신 단추: 화면 안에서 눌림 — []
+PASS p12 선 그림 컷신: 두 단추가 겹치지 않음 — [["🔇 음성 앞으로 끄기",977,17,158.4375,36],["건너뛰기 ▸",1143.28125,17.265625,98.328125,36]]
+PASS p12 선 그림 컷신: 글씨가 읽힘(대비 4.5 이상) — [["🔇 음성 앞으로 끄기",10.72],["건너뛰기 ▸",11.05]]
+PASS p12 선 그림 컷신: 장면 이름이 큰 제목과 떨어져 있음 — [22,40,94]
+PASS p12 선 그림 컷신: 장면 이름을 단추가 덮지 않음 — [22,40,94]
+PASS p12 선 그림 컷신: 건너뛰기가 닫음
+PASS p12 보스 컷신 단추: 단추가 있음 — 1
+PASS p12 보스 컷신 단추: 글꼴이 한 가지 계열 — []
+PASS p12 보스 컷신 단추: 모서리가 같음 — []
+PASS p12 보스 컷신 단추: 화면 안에서 눌림 — []
+PASS p12 나머지 컷신 여덟 곳도 단추가 똑같음 — {"r309":"Nanum Myeongjo|14.5px|3px 5px 3px 6px / 5px 3px 6px|rgba(13, 11, 14, 0.82)|rgb(234, 223, 200)|true","r309v":"Nanum Myeongjo|14.5px|3px 5px 3px 6px / 5px 3px 6px|rgba(13, 11, 14, 0.82)|rgb(234, 223, 200)|true","introR140":"Nanum Myeongjo|14.5px|3px 5px 3px 6px / 5px 3px 6px|rgba(13, 11, 14, 0.82)|rgb(234, 223, 200)|true","r317Cinema":"Nanum Myeongjo|14.5px|3px 5px 3px 6px / 5px 3px 6px|rgba(13, 11, 14, 0.82)|
+PASS p12 오류 없음 — []
+R3570 browser p12: 18/18 PASS
+PASS mp 무한생존 난이도: 뒤로 단추가 비스듬한 어두운 단추 — ["polygon(12px 0px, 100% 0px, calc(100% - 12px) 100%, 0px 100%)","polygon(16px 0px, 100% 0px, 100% calc(100% - 16px), calc(100% - 16px) 100%, 0px 100%, 0px 16px)",44]
+PASS mp 무한생존 난이도: 카드가 두 귀 깎인 카드 — ["polygon(12px 0px, 100% 0px, calc(100% - 12px) 100%, 0px 100%)","polygon(16px 0px, 100% 0px, 100% calc(100% - 16px), calc(100% - 16px) 100%, 0px 100%, 0px 16px)",44]
+PASS mp 무한생존 난이도: 뒤로 단추의 양옆 테가 보이고 속이 바탕보다 밝음 — [17.1,140.2,36.2,140.2]
+PASS mp 선 그림 컷신 단추: 단추가 있음 — 2
+PASS mp 선 그림 컷신 단추: 글꼴이 한 가지 계열 — []
+PASS mp 선 그림 컷신 단추: 모서리가 같음 — []
+PASS mp 선 그림 컷신 단추: 화면 안에서 눌림 — []
+PASS mp 선 그림 컷신 단추: 손가락 크기 44 — []
+PASS mp 선 그림 컷신: 두 단추가 겹치지 않음 — [["🔇 음성 앞으로 끄기",94,15,158.4375,44],["건너뛰기 ▸",260.671875,15.09375,98.328125,44]]
+PASS mp 선 그림 컷신: 글씨가 읽힘(대비 4.5 이상) — [["🔇 음성 앞으로 끄기",10.05],["건너뛰기 ▸",10.2]]
+PASS mp 선 그림 컷신: 장면 이름이 큰 제목과 떨어져 있음 — [60,78,82]
+PASS mp 선 그림 컷신: 장면 이름을 단추가 덮지 않음 — [60,78,82]
+PASS mp 선 그림 컷신: 건너뛰기가 닫음
+PASS mp 보스 컷신 단추: 단추가 있음 — 1
+PASS mp 보스 컷신 단추: 글꼴이 한 가지 계열 — []
+PASS mp 보스 컷신 단추: 모서리가 같음 — []
+PASS mp 보스 컷신 단추: 화면 안에서 눌림 — []
+PASS mp 보스 컷신 단추: 손가락 크기 44 — []
+PASS mp 나머지 컷신 여덟 곳도 단추가 똑같음 — {"r309":"Nanum Myeongjo|14.5px|3px 5px 3px 6px / 5px 3px 6px|rgba(13, 11, 14, 0.82)|rgb(234, 223, 200)|true","r309v":"Nanum Myeongjo|14.5px|3px 5px 3px 6px / 5px 3px 6px|rgba(13, 11, 14, 0.82)|rgb(234, 223, 200)|true","introR140":"Nanum Myeongjo|14.5px|3px 5px 3px 6px / 5px 3px 6px|rgba(13, 11, 14, 0.82)|rgb(234, 223, 200)|true","r317Cinema":"Nanum Myeongjo|14.5px|3px 5px 3px 6px / 5px 3px 6px|rgba(13, 11, 14, 0.82)|
+PASS mp 오류 없음 — []
+R3570 browser mp: 20/20 PASS
+PASS ph 무한생존 난이도: 뒤로 단추가 비스듬한 어두운 단추 — ["polygon(12px 0px, 100% 0px, calc(100% - 12px) 100%, 0px 100%)","polygon(16px 0px, 100% 0px, 100% calc(100% - 16px), calc(100% - 16px) 100%, 0px 100%, 0px 16px)",44]
+PASS ph 무한생존 난이도: 카드가 두 귀 깎인 카드 — ["polygon(12px 0px, 100% 0px, calc(100% - 12px) 100%, 0px 100%)","polygon(16px 0px, 100% 0px, 100% calc(100% - 16px), calc(100% - 16px) 100%, 0px 100%, 0px 16px)",44]
+PASS ph 무한생존 난이도: 뒤로 단추의 양옆 테가 보이고 속이 바탕보다 밝음 — [12.9,140.2,36.2,140.2]
+PASS ph 선 그림 컷신 단추: 단추가 있음 — 2
+PASS ph 선 그림 컷신 단추: 글꼴이 한 가지 계열 — []
+PASS ph 선 그림 컷신 단추: 모서리가 같음 — []
+PASS ph 선 그림 컷신 단추: 화면 안에서 눌림 — []
+PASS ph 선 그림 컷신 단추: 손가락 크기 44 — []
+PASS ph 선 그림 컷신: 두 단추가 겹치지 않음 — [["🔇 음성 앞으로 끄기",554,12,158.4375,44],["건너뛰기 ▸",720.359375,12,98.328125,44]]
+PASS ph 선 그림 컷신: 글씨가 읽힘(대비 4.5 이상) — [["🔇 음성 앞으로 끄기",10.46],["건너뛰기 ▸",11.18]]
+PASS ph 선 그림 컷신: 장면 이름이 큰 제목과 떨어져 있음 — [14,32,51]
+PASS ph 선 그림 컷신: 장면 이름을 단추가 덮지 않음 — [14,32,51]
+PASS ph 선 그림 컷신: 건너뛰기가 닫음
+PASS ph 보스 컷신 단추: 단추가 있음 — 1
+PASS ph 보스 컷신 단추: 글꼴이 한 가지 계열 — []
+PASS ph 보스 컷신 단추: 모서리가 같음 — []
+PASS ph 보스 컷신 단추: 화면 안에서 눌림 — []
+PASS ph 보스 컷신 단추: 손가락 크기 44 — []
+PASS ph 나머지 컷신 여덟 곳도 단추가 똑같음 — {"r309":"Nanum Myeongjo|14.5px|3px 5px 3px 6px / 5px 3px 6px|rgba(13, 11, 14, 0.82)|rgb(234, 223, 200)|true","r309v":"Nanum Myeongjo|14.5px|3px 5px 3px 6px / 5px 3px 6px|rgba(13, 11, 14, 0.82)|rgb(234, 223, 200)|true","introR140":"Nanum Myeongjo|14.5px|3px 5px 3px 6px / 5px 3px 6px|rgba(13, 11, 14, 0.82)|rgb(234, 223, 200)|true","r317Cinema":"Nanum Myeongjo|14.5px|3px 5px 3px 6px / 5px 3px 6px|rgba(13, 11, 14, 0.82)|
+PASS ph 오류 없음 — []
+R3570 browser ph: 20/20 PASS
