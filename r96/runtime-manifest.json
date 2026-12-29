@@ -6544,8 +6544,8 @@
     },
     {
       "path": "assets/mob3d/r3451-audience-mirror.glb",
-      "bytes": 320948,
-      "sha256": "700227f229c7f3a9a33025af5a723865988f342d283a6ae517042aa2f85e6428"
+      "bytes": 323420,
+      "sha256": "3325833bf8b62f1f286a9793c986efd4059b70a2d9758694573111df1a1e83cd"
     },
     {
       "path": "assets/mob3d/r3451-clockhand-warden.glb",
@@ -6574,8 +6574,8 @@
     },
     {
       "path": "assets/mob3d/r3451-fishhook-manuscript.glb",
-      "bytes": 506228,
-      "sha256": "41b8de22b1ab034f35ece66aca426780a81b25bdd7bf2970f879930334b60fbc"
+      "bytes": 485832,
+      "sha256": "c131e3e39d546f9d4df218c0f771307d99e2b3fae467c1be5feb20c70dc00c92"
     },
     {
       "path": "assets/mob3d/r3451-furnace-taxidermist.glb",
@@ -6584,8 +6584,8 @@
     },
     {
       "path": "assets/mob3d/r3451-parade-mannequin.glb",
-      "bytes": 462024,
-      "sha256": "a9fd0554d60c7c0e6642ce91a0c4e4ce0adfe2097a721b536ac15e3127ed27d8"
+      "bytes": 440712,
+      "sha256": "e4d3860906dc050823d2c5be444928d8b69a3cf03d3d2d06e89954cdc766e1e2"
     },
     {
       "path": "assets/mob3d/r3451-prism-stalker.glb",
@@ -6599,8 +6599,8 @@
     },
     {
       "path": "assets/mob3d/r3451-razor-paper-child.glb",
-      "bytes": 265240,
-      "sha256": "dc8d1f996b775fdc30ec94c7f0d97f94e4319358f978261a15023bf8aa0fe1a5"
+      "bytes": 299656,
+      "sha256": "99cfcb8dba3ea4e6a50b3dda95680b1bfb535a515b0c910f1e661e8fb900120a"
     },
     {
       "path": "assets/mob3d/r3451-reorder-stamp.glb",
@@ -6629,8 +6629,8 @@
     },
     {
       "path": "assets/mob3d/r3451-wire-bound-dead.glb",
-      "bytes": 375668,
-      "sha256": "ce99a8e871155323872b5577de182f960b74bd0c6fe06361c8de24ca8b651001"
+      "bytes": 390632,
+      "sha256": "82567dd69b5604d58a4e74a08ccdb1876beecb6560cda7a22bea06dbfceb1862"
     },
     {
       "path": "assets/murder/hotel_clerk.png",
@@ -104514,7 +104514,7 @@
     }
   ],
   "fileCount": 20902,
-  "totalBytes": 2969272579,
+  "totalBytes": 2969282723,
   "webHTMLSha256": "279c47bf844bed7b6f5076fac7b21e9ce3081d6ba18ff3844b79b7501fba1054",
   "largest": [
     {
