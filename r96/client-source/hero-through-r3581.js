@@ -1,0 +1,40 @@
+// R3581 난전에서 앞의 몹에 가려진 영웅을 비쳐 보이기.
+//  (사용자 2026-12-28 "응너가 추천한방향대로 수요일오전에 작업해줘": 난전에서 잘 보이게)
+//  까닭: R350 의 '영웅 다시 보이기'는 2D 몸 명령을 한 번 더 그리는 것이고 이펙트가 덮을 때만 센다. 입체 영웅·입체 몹(기본 화면)에서는 떼가 영웅 앞에 서면 영웅이 통째로 사라졌다.
+//  · 영웅보다 앞에 선 적들이 영웅 몸을 3할 넘게 덮으면, 장면을 다 그린 뒤 영웅만 제 색 그대로 옅게(최대 .62) 한 번 더 그린다. 덮이지 않은 곳은 같은 색 위에 같은 색이라 달라지지 않는다.
+//  · 깊이만 먼저 그려 몸 안쪽이 겹쳐 비치지 않게 한다. 덮는 만큼 .15초에 걸쳐 나타나고 사라진다. 몹은 옅게 하지 않으므로 누가 때리는지는 그대로 보인다.
+//  · 가려지지 않을 때는 적 자리만 세고(그리기 추가 없음), 가려졌을 때만 영웅 두 번을 더 그린다.
+//  판정·자리·몹 그림은 그대로. 끄기: localStorage storyworld.r3581.through='off'. 미검증: 실제 그래픽카드·휴대폰·자연 플레이.
+(()=>{'use strict';
+if(typeof window==='undefined'||window.__STORYWORLD_HERO_THROUGH_R3581__)return;
+const REV='R3581-hero-through-1',KEY='storyworld.r3581.through',BIT=1<<28,LAST=8;
+const C=Object.freeze({FROM:.3,FULL:.75,MAX:.62,MIN:.4,TAU:.06,WIDE:.42,FRONT:.12,NX:4,NY:6});
+const fin=v=>typeof v==='number'&&Number.isFinite(v),clamp=(v,a,b)=>v<a?a:v>b?b:v,G=(f,d)=>{try{const v=f();return v===undefined?d:v;}catch(_){return d;}};
+let on=G(()=>localStorage.getItem(KEY),null)!=='off',a=0,at=NaN,cover=0,hero=null,seek=-9;
+const stats={ghosts:0,errors:0};let lastError=null;const fail=e=>{stats.errors++;lastError=String(e?.stack||e).slice(0,300);};
+const three=()=>G(()=>window.__STORYWORLD_PHASE1__.controller.state.three,null);
+/** 상자들이 영웅 상자를 덮는 몫(0~1). 격자 점으로 세어 겹쳐 선 몹을 두 번 세지 않는다 */
+function covered(b,L){let k=0;for(let i=0;i<C.NX;i++)for(let j=0;j<C.NY;j++){const x=b[0]+(b[2]-b[0])*(i+.5)/C.NX,y=b[1]+(b[3]-b[1])*(j+.5)/C.NY;if(L.some(q=>x>=q[0]&&x<=q[2]&&y>=q[1]&&y<=q[3]))k++;}return k/(C.NX*C.NY);}
+const want=c=>c<C.FROM?0:C.MIN+(C.MAX-C.MIN)*clamp((c-C.FROM)/(C.FULL-C.FROM),0,1);
+function measure(){const p=G(()=>player,null),r=G(()=>room,null),at0=window.__STORYWORLD_HIT_CENTER_R259__;if(!p||!(p.hp>0)||!Array.isArray(r?.enemies)||r.towerR1431===true||!at0||!G(()=>started,true))return 0;
+ const h=actorHeight(),q=project(p.x,p.y);if(!(h>0)||!fin(q?.x+q?.y))return 0;const b=[q.x-h*C.WIDE/2,q.y-h,q.x+h*C.WIDE/2,q.y],L=[],d=p.x+p.y+C.FRONT;
+ for(const e of r.enemies){if(!(e.hp>0)||!(e.x+e.y>d)||Math.abs(e.x-p.x)+Math.abs(e.y-p.y)>9)continue;const v=at0.centreOf(e);if(!v||!fin(v.cx+v.w+v.top+v.bottom))continue;/* 몸은 상자를 다 채우지 않는다: 양옆 1할, 위 1할을 뺀다 */const x=v.w*.4,y=v.top+(v.bottom-v.top)*.1;if(v.cx+x>b[0]&&v.cx-x<b[2]&&v.bottom>b[1]&&y<b[3])L.push([v.cx-x,y,v.cx+x,v.bottom]);}
+ return L.length?covered(b,L):0;}
+function step(){const t=G(()=>time,0);if(t===at)return;const dt=t>at?Math.min(.1,t-at):.016;at=t;cover=measure();const w=want(cover);a+=(w-a)*(1-Math.exp(-dt/C.TAU));if(w===0&&a<.03)a=0;}
+const NAME=/^r1305-.+-3d-shared$/;
+function find(s){if(hero&&hero.parent===s&&hero.visible)return hero;const t=G(()=>time,0);if(hero===null&&t>=seek&&t-seek<.3)return null;seek=t;return hero=s.children.find(o=>o.visible&&NAME.test(o.name||''))||null;}
+function ghost(gl,base,scene,camera){const h=find(scene);if(!h)return;const undo=[],mats=new Set(),shells=[],put=(o,k,v)=>{undo.push(o,k,o[k]);o[k]=v;};let k=0;
+ try{h.traverse(o=>{if(!o.isMesh||!o.layers.mask||o.visible===false)return;const L=[].concat(o.material);if(!L.every(m=>m&&m.transparent&&m.opacity>0))return;for(const m of L)mats.add(m);if(/ink-shell/.test(o.name||'')){shells.push(o);return;}/* 먹 테두리는 색을 그릴 때만 */put(o.layers,'mask',o.layers.mask|BIT);k++;});if(!k)return;
+  put(h.layers,'mask',h.layers.mask|BIT);for(const o of scene.children)if(o.isLight&&o.layers.mask&4&&!(o.layers.mask&BIT))put(o.layers,'mask',o.layers.mask|BIT);/* 빛 수가 달라지면 셰이더를 다시 굽는다 */
+  put(camera.layers,'mask',BIT);if(gl.autoClear)put(gl,'autoClear',false);gl.clearDepth();
+  for(const m of mats)put(m,'colorWrite',false);base.call(gl,scene,camera);for(const o of shells)put(o.layers,'mask',o.layers.mask|BIT);for(const m of mats){m.colorWrite=true;put(m,'opacity',m.opacity*a);}base.call(gl,scene,camera);stats.ghosts++;}
+ finally{for(let i=undo.length-3;i>=0;i-=3)undo[i][undo[i+1]]=undo[i+2];}}
+const MARK={};
+function wrapGL(){const r=three(),gl=r?.renderer;if(!gl||gl.r3581===MARK||typeof gl.render!=='function'||typeof gl.clearDepth!=='function')return;const base=gl.render;
+ gl.render=function(scene,camera,...q){const v=base.call(this,scene,camera,...q);if(a>0&&on&&scene===r.scene&&camera===three()?.camera&&camera.layers.mask===LAST)try{ghost(gl,base,scene,camera);}catch(e){fail(e);}return v;};gl.r3581=MARK;}
+let installed=false;
+function install(){if(installed||typeof draw!=='function')return installed;installed=true;const b=draw,w=function(...q){if(on)try{wrapGL();step();}catch(e){fail(e);}else a=0;return b.apply(this,q);};for(const k of Object.keys(b))try{w[k]=b[k];}catch(_){}draw=w;return true;}
+if(typeof document!=='undefined'&&document.readyState==='complete')install();else if(typeof addEventListener==='function')addEventListener('load',()=>{try{install();}catch(e){fail(e);}},{once:true});
+function set(v){on=!!v;try{localStorage.setItem(KEY,on?'on':'off');}catch(_){}if(!on)a=0;return on;}
+window.__STORYWORLD_HERO_THROUGH_R3581__=Object.freeze({revision:REV,C,install,set,pure:Object.freeze({covered,want}),inspect:()=>({on,installed,cover:+cover.toFixed(2),alpha:+a.toFixed(3),stats:{...stats},lastError})});
+})();
