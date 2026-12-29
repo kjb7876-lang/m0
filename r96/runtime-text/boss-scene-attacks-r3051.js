@@ -7,7 +7,7 @@
  * 바닥 예고는 없다. 맞기 .9초 넘게 앞서 그것이 들리고, 휘고, 떠는 모습이 예고다. 끄기는 R3050 과 함께(storyworld.r3050.attacks). */
 (()=>{'use strict';
 const F=window.__STORYWORLD_BOSS_SCENES_R2951__,U=window.__STORYWORLD_BOSS_SCENES_R2956__?.kit,N=window.__STORYWORLD_SCENE_ATTACKS_R3050__;if(!F?.kit||!U||!N?.kit||window.__STORYWORLD_SCENE_ATTACKS_R3051__)return;
-const Q=F.kit,{row}=U,{V,clamp,mix,ease,rnd,TAU,strands,things,pluck,cut,thing,spray,of,chime,clank,thump,noise,rumble,whoosh,shake,low}=Q,{now,hits,touch,own,lay,blend,near,cube,span,side,deep,K,C,P}=N.kit;
+const Q=F.kit,{row}=U,{V,clamp,mix,ease,rnd,TAU,strands,things,pluck,cut,thing,spray,of,chime,clank,thump,noise,rumble,whoosh,low}=Q,{now,hits,touch,impact,own,lay,blend,near,cube,span,side,deep,K,C,P}=N.kit;
 /* veil = 끝을 흐린다(2 면 밑동까지). 장면 틀의 strand 는 이 값을 받지 않아 만든 뒤에 적는다 */const strand=o=>{const s=Q.strand(o);if(s&&o.veil)s.veil=o.veil;return s;};
 const SX=Math.SQRT1_2,HIT=1.1,BLOW=.35,few=(n,m=1)=>low()?Math.max(m,Math.ceil(n/2)):n,tone=(v,t=[1,1,1])=>Array.isArray(v)?v:t;
 const boss=()=>now().e,dirTo=(x,y)=>{const e=boss(),a=x-e.x,b=y-e.y,l=Math.hypot(a,b)||1;return[a/l,b/l];};
@@ -19,7 +19,7 @@ const aimer=(lock,lead=0)=>{const p=P(),m={x:p.x,y:p.y,tick(dt){const A=now();if
 /* 화면에서 (dx,dy,dh) 쪽을 가리키는 각도(라디안, 오른쪽 0, 위 +) */
 const face=(dx,dy,dh)=>Math.atan2(1.1*dh-.5*deep(dx,dy),side(dx,dy));
 /* 부딪힌 자리: 장면의 조각이 튄다 */
-const crash=(x,y,o={})=>{for(const[c,n,v,s,leaf]of o.bits||[]){if(C()[c]!==undefined)spray(x,o.h??.2,y,C()[c],few(n),v,{s,leaf:!!leaf});}if(C().spark!==undefined)spray(x,o.h??.3,y,C().spark,few(o.fire??5),4.6,{s:.2,add:.6,flat:.6});/* ring = 맞은 자리 둘레로 튀어 오르는 띠. 영웅 몸 위는 비워 두는 규칙이 있어, 닿은 순간은 몸 바깥에서 보여야 한다 */if(o.ring)for(let i=0,n=low()?4:7;i<n;i++){const a=(i+rnd(.3))/n*TAU,c=Math.cos(a),q=Math.sin(a),h=rnd(1.7,1.1);own(strand({p:[V(x+c*.5,-.05,y+q*.5),V(x+c*.95,h*.75,y+q*.95),V(x+c*1.5,h,y+q*1.5),V(x+c*2.15,.2,y+q*2.15)],row:K()[o.ring],w:.62,w1:.16,speed:8,life:.5,sway:0,rep:.3,a:.95,add:o.ringAdd??0,kind:'r3051-ring',i}));}thump(o.v??1);shake(o.shake??.38);o.sound?.();};
+const crash=(x,y,o={})=>{for(const[c,n,v,s,leaf]of o.bits||[]){if(C()[c]!==undefined)spray(x,o.h??.2,y,C()[c],few(n),v,{s,leaf:!!leaf});}if(C().spark!==undefined)spray(x,o.h??.3,y,C().spark,few(o.fire??5),4.6,{s:.2,add:.6,flat:.6});/* ring = 맞은 자리 둘레로 튀어 오르는 띠. 영웅 몸 위는 비워 두는 규칙이 있어, 닿은 순간은 몸 바깥에서 보여야 한다 */if(o.ring)for(let i=0,n=low()?4:7;i<n;i++){const a=(i+rnd(.3))/n*TAU,c=Math.cos(a),q=Math.sin(a),h=rnd(1.7,1.1);own(strand({p:[V(x+c*.5,-.05,y+q*.5),V(x+c*.95,h*.75,y+q*.95),V(x+c*1.5,h,y+q*1.5),V(x+c*2.15,.2,y+q*2.15)],row:K()[o.ring],w:.62,w1:.16,speed:8,life:.5,sway:0,rep:.3,a:.95,add:o.ringAdd??0,kind:'r3051-ring',i}));}thump(o.v??1);impact(o.shake??.38);o.sound?.();};
 const HIT_R=(m,r)=>h=>Math.hypot(h.x-m.x,h.y-m.y)<r;
 
 // ── 때리는 방법 ──
@@ -48,16 +48,100 @@ function grab(o){const A=now(),n=o.n??4,m=aimer(.8),L=[],b=rnd(TAU);let shut=fal
   if(t<HIT){foam-=dt;if(foam<=0){foam=low()?.2:.1;const a=rnd(TAU);spray(m.x+Math.cos(a)*1.1,.1,m.y+Math.sin(a)*1.1,C()[o.foam],2,2.6,{s:.15,flat:o.wet?1:.7});}}
   if(!shut&&t>=HIT){shut=true;crash(m.x,m.y,o.hit);}}};}
 /* 밀려오기: 보스 뒤에서 솟은 마루가 곧게 달려와 지나간다. 옆으로 비키면 된다 */
-function wave(o){const A=now(),e=boss(),m=aimer(.86),W=o.w??1.7,GO=.96,v=o.speed??8.4,far=9.4,L=[],R=[],Z=[];let dir=dirTo(m.x,m.y),mist=0;
- for(let i=0;i<(o.rows??3);i++)L.push(own(strand({p:[0,0,0,0].map(()=>V(e.x,0,e.y)),row:K()[i%2&&o.crest?o.crest:o.row],w:(o.thick??1)*(1-i*.16),grow:1,rep:.22,flow:(i%2?-1:1)*(o.flow??1.4),sway:.05,add:o.add??0,a:.95-i*.12,kind:'r3051-wave',i})));
- (o.riders||[]).forEach((c,i,l)=>R.push(own(thing({x:e.x,y:e.y,cell:C()[c],s:o.s??1.3,base:true,rise:0,riseTo:0,speed:0,tint:tone(o.tint),kind:'r3051-rider',i:i-(l.length-1)/2}))));
- /* lip = 얼굴 앞에 가로로 깔리는 물마루와 그 위의 거품 줄(띠 이름 둘). 탄 것들은 크기와 기울기가 저마다 다르다 */if(o.lip)o.lip.forEach((c,i)=>Z.push(own(strand({p:[0,0,0,0].map(()=>V(e.x,0,e.y)),row:K()[c],w:o.lipW?.[i]??(i?.26:1.15),w1:o.lipW?.[i]??(i?.26:1.15),grow:1,rep:.16,flow:i?-1.9:1.2,sway:.05,a:.96,add:i?.3:0,front:o.lipFront??null,kind:'r3051-lip',i}))));const VS=[1.18,.86,1.02],VR=[-.2,.16,.05],VH=[.16,-.1,.04];
- const front=t=>-.9+Math.max(0,t-GO)*v;touch(GO+.05,GO+(far+.9)/v,BLOW,h=>{const x=h.x-e.x,y=h.y-e.y,u=x*dir[0]+y*dir[1],w=x*-dir[1]+y*dir[0];return u>.2&&Math.abs(u-front(A.t))<.62&&Math.abs(w)<W*.82;});
- return{len:GO+(far+.9)/v+.1,sound:[[0,()=>o.pull?.()],[.8,()=>{whoosh(1.4);rumble(.8,1);}]],tick(dt){m.tick(dt);const t=A.t;if(t<.86)dir=dirTo(m.x,m.y);const r=front(t),up=ease(span(t,.05,.85)),end=1-span(r,far-2.6,far),H=(o.h??1.5)*up*(.72+.28*Math.sin(Math.min(1,t/.9)*Math.PI*.5))*(.35+.65*end),at=(u,w,h)=>V(e.x+dir[0]*u-dir[1]*w,h,e.y+dir[1]*u+dir[0]*w),w_=side(-dir[1],dir[0])<0?-W:W/* 띠의 윗단(거품)이 늘 화면 위로 온다 */;
-  L.forEach((s,i)=>{if(!s)return;const b=r-i*.42,h=H*(1-i*.22)+Math.sin(t*11+i*2)*.08;lay(s,[at(b-.5,-w_*1.12,.05),at(b+.3,-w_*.42,h*1.25),at(b+.3,w_*.42,h*1.25),at(b-.5,w_*1.12,.05)]);s.a=(.95-i*.12)*end*ease(span(t,0,.25));});
-  R.forEach((q,i)=>{if(!q)return;const p=at(r+.22,q.i*W*.62,0);q.x=p[0];q.y=p[2];q.h=H*.3+Math.sin(t*9+i*2)*.08;q.rise=q.riseTo=up*end;q.flip=side(dir[0],dir[1])<0?-1:1;q.a=end;if(o.lip){const j=i%3,w=at(r-.12,q.i*W*.66+(j-1)*.1,0);q.x=w[0];q.y=w[2];q.s=(o.s??1.3)*VS[j];q.h=H*.16+VH[j]+Math.sin(t*(7+j)+i*2)*.1;q.rot=VR[j]+Math.sin(t*4+i*2)*.07;}/* heap = 한 줄이 아니라 세 겹으로 구르며 덮치는 더미 */if(o.heap){const j=i%3,w=at(r+(j-1)*.62,q.i*W*.24+Math.sin(i*2.4)*.3,0);q.x=w[0];q.y=w[2];q.s=(o.s??1.3)*(1+.16*Math.sin(i*1.9));q.h=H*[.12,.62,.34][j]+.18*Math.sin(t*(6+j)+i*2.1);q.rot=(i%2?1:-1)*(t*3.4+i);}});
-  Z.forEach((s,i)=>{if(!s)return;const b=r+.5,h=H*(i?.74:.44)+Math.sin(t*10+i)*.05;lay(s,[at(b-.65,-w_*1.3,.04),at(b+.1,-w_*.5,h),at(b+.1,w_*.5,h*1.04),at(b-.65,w_*1.3,.04)]);s.a=(i?.75:.96)*end*ease(span(t,.05,.3));});
-  if(t>GO&&r<far){mist-=dt;if(mist<=0){mist=low()?.1:.05;const p=at(r+.5,rnd(W,-W),.2);spray(p[0],.25,p[2],C()[o.foam],2,3.6,{s:.18});shake(.12);}}}};}
+function wave(o){
+ const A=now(),e=boss(),m=aimer(.86),W=o.w??1.7,edge=.82*W,GO=.96,v=o.speed??8.4,far=9.4;
+ const until=GO+(far+.9)/v,L=[],R=[],Z=[],small=low(),rows=o.rows??3;
+ const paper=o.material==='page',stone=o.material==='stone',boots=o.material==='boot';
+ let dir=dirTo(m.x,m.y),mist=0;
+ // 선두 한 줄은 항상 남긴다. 조각이 가득 찼다면 판정만 진행하지 않고 기존 기술로 돌린다.
+ for(let i=0;i<(small?Math.min(rows,2):rows);i++){
+  const line=own(strand({p:[0,0,0,0].map(()=>V(e.x,0,e.y)),row:K()[i%2&&o.crest?o.crest:o.row],
+   w:(o.thick??1)*(1-i*.16),grow:1,rep:.22,flow:(i%2?-1:1)*(o.flow??1.4),
+   sway:stone?0:.05,add:o.add??0,a:0,kind:'r3051-wave',i}));
+  if(!line){if(!i)return null;break;}
+  L.push(line);
+ }
+ const riders=small&&o.lightRiders?o.lightRiders:o.riders||[];
+ riders.forEach((c,i,l)=>{
+  const q=own(thing({x:e.x,y:e.y,cell:C()[c],s:o.s??1.3,base:true,rise:0,riseTo:0,speed:0,
+   tint:tone(o.tint),kind:'r3051-rider',i:i-(l.length-1)/2}));
+  if(q)R.push(q);
+ });
+ if(o.material&&!R.length)return null;
+ // 물마루 끝의 거품과, 발구름·돌·책장의 가는 가장자리. 추가 화면 패스 없이 같은 그물에 얹는다.
+ const lip=o.lip||(o.material?['beam']:[]);
+ lip.forEach((c,i)=>{
+  const w=o.lipW?.[i]??(o.material?.16:i?.26:1.15);
+  const line=own(strand({p:[0,0,0,0].map(()=>V(e.x,0,e.y)),row:K()[c],w,w1:w,grow:1,rep:.16,
+   flow:i?-1.9:1.2,sway:stone?0:.05,a:0,add:o.material?.24:i?.3:0,front:o.lipFront??null,kind:'r3051-lip',i}));
+  if(line)Z.push(line);
+ });
+ const front=t=>-.9+Math.max(0,t-GO)*v;
+ touch(GO+.05,until,BLOW,h=>{
+  const x=h.x-e.x,y=h.y-e.y,u=x*dir[0]+y*dir[1],w=y*dir[0]-x*dir[1];
+  return u>.2&&Math.abs(u-front(A.t))<.62&&Math.abs(w)<edge;
+ });
+ // 매 프레임 베지어 제어점과 변환 벡터를 새로 만들지 않는다.
+ function at(p,u,w,h){p[0]=e.x+dir[0]*u-dir[1]*w;p[1]=h;p[2]=e.y+dir[1]*u+dir[0]*w;}
+ function ridge(s,r,w,h){
+  const p=s.p;
+  at(p[0],r-.36,-w,.08);at(p[1],r+.25,-w*.42,h);
+  at(p[2],r+.25,w*.42,h);at(p[3],r-.36,w,.08);
+ }
+ const phase=Math.min(A.S.stage,2),speed=boots?15:stone?5:8;
+ return{len:until+.16,sound:[[0,()=>o.pull?.()],[.8,()=>{whoosh(1.4);rumble(.8,1);}]],tick(dt){
+  m.tick(dt);const t=A.t;
+  if(t<.86)dir=dirTo(m.x,m.y);
+  // 닿는 마지막 순간까지 실루엣을 유지하고, 판정이 끝난 뒤에만 걷어낸다.
+  const r=front(Math.min(t,until)),up=ease(span(t,.05,.85)),end=1-ease(span(t,until,until+.16)),
+   H=(o.h??1.5)*up*end,sideW=side(-dir[1],dir[0])<0?-edge:edge,
+   brace=ease(span(t,.56,.86)),snap=brace*(1-ease(span(t,GO,GO+.22)));
+  for(let i=0;i<L.length;i++){
+   const s=L[i],h=H*(1-i*.22)+(stone?0:Math.sin(t*11+i*2)*.08);
+   ridge(s,r-i*.38,sideW,h*1.25);
+   s.a=(i?.42/i:o.material?.58:.91)*end*ease(span(t,0,.25));
+  }
+  for(let i=0;i<R.length;i++){
+   const q=R[i],j=i%3,x=2*q.i/Math.max(1,riders.length-1);
+   let u=r+.16,w=edge*x*.87,h=H*.3+Math.sin(t*9+i*2)*.08;
+   q.rise=q.riseTo=up*end;q.flip=side(dir[0],dir[1])<0?-1:1;q.a=end;
+   if(o.lip){
+    u=r-.12;w=edge*x*.8+(j-1)*.1;q.s=o.s*[1.18,.86,1.02][j];h=H*.16+[.16,-.1,.04][j]+Math.sin(t*(7+j)+i*2)*.1;
+    q.rot=[-.2,.16,.05][j]+Math.sin(t*4+i*2)*.07;
+   }else if(paper){
+    // 낡은 책 등은 중심을 잡고 찢긴 낱장은 두 옆으로 가볍게 뒤집힌다.
+    const tome=q.cell===C().tome,flutter=Math.sin(t*speed+i*2.1);
+    u=r+(j-1)*.55;w=edge*x*.86+flutter*.12;
+    q.s=o.s*(tome?1.08:.84+.12*flutter);
+    h=H*(j===0?.1:j===1?.64:.34)+.13*flutter;
+    q.rot=(i%2?1:-1)*(t*(tome?1.1:3.4)+i);q.a=end*(tome?.98:.75);
+   }else if(stone){
+    // 무너지는 성벽은 양끝부터 좌우로 쪼개지고 중앙의 두 돌이 마지막에 밀려난다.
+    const crush=ease(span(t,.55+.16*(1-Math.abs(x)),GO)),bump=Math.sin(Math.PI*crush);
+    u=r+.15-.28*Math.abs(x);h=.04+.38*bump+.09*(1-Math.abs(x));
+    q.rot=x*(.24*(1-up)+.1*crush);q.s=o.s*(1-.12*Math.abs(x));
+   }else if(boots){
+    // 짝발을 서로 다른 위상에 놓는다. 진흙에 닿는 쪽의 발은 뜨지 않는다.
+    const beat=Math.sin(Math.max(0,t-.3)*speed+i*Math.PI),lift=Math.max(0,beat);
+    h=lift*.19;u=r+.18*beat;q.rot=.045*beat;
+   }
+   q.x=e.x+dir[0]*u-dir[1]*w;q.y=e.y+dir[1]*u+dir[0]*w;q.h=h;
+  }
+  for(let i=0;i<Z.length;i++){
+   const s=Z[i];ridge(s,r+.45,sideW,H*(o.material?.38:i?.74:.44));
+   s.a=(o.material?.44+(.24+.05*phase)*snap:i?.63:.86)*end*ease(span(t,.05,.3));
+  }
+  if(t>GO&&t<until){
+   mist-=dt;
+   if(mist<=0){
+    mist=small?.16:boots?.13:.09;
+    const w=rnd(edge,-edge);
+    spray(e.x+dir[0]*(r+.36)-dir[1]*w,.25,e.y+dir[1]*(r+.36)+dir[0]*w,
+     C()[o.foam],small||paper?1:2,stone?2.7:3.6,{s:paper?.27:.18,leaf:paper});
+   }
+  }
+ }};
+}
 /* 후려치기: 등 뒤로 감아 올린 띠가 방을 반 바퀴 쓸고 간다. 닿지 않는 거리로 물러나면 된다 */
 /* edge = 어두운 바닥에서도 보이도록 날을 따라 박는 빛의 심지(굵기 비). 치켜들 때부터 보인다
    sickle = 뻗은 줄이 아니라 호를 따라 휜 낫날로 쓴다. dust = 뒤따르는 잔상이 빛이 아니라 흩어지는 가루다 */function sweep(o){const A=now(),e=boss(),R=o.r??4.3,m=aimer(.9),SW=.96,ED=1.42,sg=A.n%4<2?1:-1,L=[];let th=null,prev=null,grit=0,thud=false;
@@ -71,7 +155,7 @@ function wave(o){const A=now(),e=boss(),m=aimer(.86),W=o.w??1.7,GO=.96,v=o.speed
   L.forEach((s,i)=>{if(!s)return;const a=b+swing(t-(i===1&&o.edge?0:i*.035)),lag=sg*.62*Math.sin(k*Math.PI),X=(r,h,w)=>V(e.x+Math.cos(a-w)*r,h,e.y+Math.sin(a-w)*r),raise=[X(.2,1.2,0),X(1,2.6,0),X(1.9,3.5+Math.sin(t*8)*.1,sg*.2),X(2.7,2.7+.35*up,sg*.42)],low_=o.sickle?/* 가루 덩이는 위로 서고, 빛나는 날(edge)은 그 아랫단을 긋는다 */[X(R*.42,1.75,sg*1.15),X(R*.78,1.55,sg*.86),X(R*.98,1.2,sg*.42),X(R*.96,.7,0)].map((v,j)=>i===1?[v[0],v[1]-[.42,.5,.46,.3][j],v[2]]:v):[X(.2,1.15,0),X(R*.36,1.05,lag*.25),X(R*.72,.7,lag*.7),X(R,.38,lag)],rest=[X(.2,1.1,0),X(.5,1,0),X(.8,.5,0),X(1.1,.08,0)];
    const dn=ease(span(t,SW-.1,SW+.08));lay(s,blend(blend(blend(rest,raise,up),low_,dn),rest,off));if(o.light){let len=0;for(let j=1;j<4;j++){const u=s.p[j],v=s.p[j-1],x=u[0]-v[0],y=u[1]-v[1],z=u[2]-v[2];len+=Math.hypot((x-z)*.71,y*.82+(x+z)*.41);}const thin=Math.min(1,len/(wide[i][1]*2));s.w=wide[i][0]*thin;s.w1=wide[i][1]*thin;}s.a=(i===1&&o.edge?.85:i?(o.dust?.86-.2*i:i===1&&o.trail?.8:.34-.12*(i-1))*Math.sin(Math.PI*k):1)*(1-ease(span(t,1.72,2.02)))*ease(span(t,0,.2));if(o.back)s.front=t>SW-.05?0:null;});if(aura&&L[0]){lay(aura,L[0].p);aura.a=L[0].a*(.35+.55*Math.sin(Math.PI*k));}
   if(tip&&L[0]){const s=L[0],a=s.p[2],z=s.p[3];tip.x=z[0];tip.h=z[1];tip.y=z[2];tip.rot=face(z[0]-a[0],z[2]-a[2],z[1]-a[1])-Math.PI/2;tip.a=s.a;}
-  if(k>0&&k<1){grit-=dt;if(grit<=0){grit=low()?.06:.03;const a=b+swing(t)-(o.dust||o.sickle?sg*rnd(1.2):0),r=R*rnd(1,.6);spray(e.x+Math.cos(a)*r,.15,e.y+Math.sin(a)*r,C()[o.bit],1,3.4,{s:.22,leaf:!!o.leaf});if(C().spark!==undefined)spray(e.x+Math.cos(a)*r,.3,e.y+Math.sin(a)*r,C().spark,1,3.6,{s:.18,add:.6,flat:.6});}}if(!thud&&k>.45){thud=true;shake(.42);thump(.9);o.crack?.();}}};}
+  if(k>0&&k<1){grit-=dt;if(grit<=0){grit=low()?.06:.03;const a=b+swing(t)-(o.dust||o.sickle?sg*rnd(1.2):0),r=R*rnd(1,.6);spray(e.x+Math.cos(a)*r,.15,e.y+Math.sin(a)*r,C()[o.bit],1,3.4,{s:.22,leaf:!!o.leaf});if(C().spark!==undefined)spray(e.x+Math.cos(a)*r,.3,e.y+Math.sin(a)*r,C().spark,1,3.6,{s:.18,add:.6,flat:.6});}}if(!thud&&k>.45){thud=true;impact(.42);thump(.9);o.crack?.();}}};}
 /* 날아들기: 서 있던 것들이 떠올라 끝을 영웅에게 돌리고, 하나씩 날아와 박힌다. draw = 서 있던 것은 두고 거기서 뽑아 낸 것만 날린다 */
 function volley(o){const A=now(),e=boss(),n=o.n??3,gap=o.gap??.26,list=row(things,o.lend);if(list.length<n)return null;const p=P();list.sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y));const T=[];
  for(let i=0;i<n;i++){const q=o.draw?own(thing({x:list[i].x,y:list[i].y,h:.75,cell:C()[o.draw],s:.95,rot:list[i].flip<0?-.16:.16,tint:tone([.8,.86,1]),in:.2,out:.15,kind:'r3051-draw',i})):list[i],at=HIT+.02+i*gap,go=at-.18,m=aimer(go-.05,i===1?.24:0),S=o.s??1.6;let from=null,done=false,rot0=0;T.push(m);
@@ -100,7 +184,7 @@ function wheel(o){const A=now(),e=boss(),c=[e.x,e.y],n=o.n??7,R0=o.R??5.3,GO=.95
 function march(o){const A=now(),e=boss(),m=aimer(.84),n=o.n??7,GO=1.02,step=o.step??.085,D=1.2;let dir=dirTo(m.x,m.y),born=0,seep=0;const grown=[];/* sprout = 길이로 잘라 키우지 않고 끝이 뾰족한 채로 통째로 자라 오르며, 밑동은 바닥에 번진다 */const sprout=s=>{if(!s||!o.sprout)return;const to=s.p.map(v=>[...v]);s.grow=1;s.veil=3;grown.push({s,to});stretch(s,to,.1);},stretch=(s,to,k)=>s.p.forEach((v,j)=>{const f=mix(k*k,1,k);v[0]=mix(to[0][0],to[j][0],f);v[1]=mix(to[0][1],to[j][1],k);v[2]=mix(to[0][2],to[j][2],f);});
  const at=i=>[e.x+dir[0]*(1.15+i*D)-dir[1]*(i%2?.16:-.16),e.y+dir[1]*(1.15+i*D)+dir[0]*(i%2?.16:-.16)];for(let i=0;i<n;i++)hits(GO+.05+i*step,BLOW,h=>{const[x,y]=at(i);return Math.hypot(h.x-x,h.y-y)<(o.r??.8);});
  return{len:GO+n*step+.75,sound:[[.05,()=>{rumble(.7,1);o.pull?.();}],[GO-.06,()=>whoosh(1.2)]],tick(dt){m.tick(dt);const t=A.t;if(t<.84)dir=dirTo(m.x,m.y);for(const g of grown)stretch(g.s,g.to,mix(.1,1,ease(span(g.s.age,0,.2))));
-  if(t<GO){seep-=dt;if(seep<=0){/* 발밑에서 새어 나오는 조짐이 달릴 쪽으로 기운다 */seep=low()?.2:.11;const k=t/GO,x=e.x+dir[0]*(.8+k*.5)+rnd(.4,-.4),y=e.y+dir[1]*(.8+k*.5)+rnd(.4,-.4),h=.5+k*1.1;own(strand({p:[V(x,-.05,y),V(x,h*.35,y),V(x+dir[0]*.2,h*.7,y+dir[1]*.2),V(x+dir[0]*.55*k,h,y+dir[1]*.55*k)],row:K()[o.row],w:.42,w1:.08,speed:6,flow:2.2,rep:.32,add:o.add??0,life:.42,kind:'r3051-march'}));spray(x,.1,y,C()[o.bit],1,2.4,{s:.18});if(k>.5)shake(.1);}}
+  if(t<GO){seep-=dt;if(seep<=0){/* 발밑에서 새어 나오는 조짐이 달릴 쪽으로 기운다 */seep=low()?.2:.11;const k=t/GO,x=e.x+dir[0]*(.8+k*.5)+rnd(.4,-.4),y=e.y+dir[1]*(.8+k*.5)+rnd(.4,-.4),h=.5+k*1.1;own(strand({p:[V(x,-.05,y),V(x,h*.35,y),V(x+dir[0]*.2,h*.7,y+dir[1]*.2),V(x+dir[0]*.55*k,h,y+dir[1]*.55*k)],row:K()[o.row],w:.42,w1:.08,speed:6,flow:2.2,rep:.32,add:o.add??0,life:.42,kind:'r3051-march'}));spray(x,.1,y,C()[o.bit],1,2.4,{s:.18});}}
   while(born<n&&t>=GO+born*step){const i=born++,[x,y]=at(i),h=(o.tall??2.6)*(1+.14*(i%2)),L=[-1,0,1];if(G_(x,y))continue;/* cell = 띠 대신 땅에서 솟는 것 */if(o.cell){/* group = 한 자리에 셋이 한꺼번에: 가운데 하나와 양옆의 낮은 둘. 영웅 몸 뒤에 또렷이 선다 */for(const j of o.group&&!low()?[-1,0,1]:[0]){const w=j*.52,u=j?.28:0;own(thing({x:x-dir[1]*w-u,y:y+dir[0]*w-u,cell:C()[o.cell],s:h*.62*(j?.7:1),base:true,rise:0,riseTo:1,speed:11,wait:Math.abs(j)*.035,rot:(i%2?-.12:.12)+side(dir[0],dir[1])*-.16+j*.2,front:o.group?0:null,life:o.stand??1,out:.25,tint:tone(o.tint).map(v=>v*(j?.7:1))/* 양옆은 한 단 어둡게: 한 덩이로 뭉치지 않는다 */,kind:'r3051-stake',i}));}
    /* rift = 솟는 순간 바닥이 갈라지고 흙먼지가 인다 */if(o.rift){const a0=rnd(TAU);for(let j=0;j<(low()?2:4);j++){const a=a0+j*TAU/4+rnd(.5,-.5),l=rnd(1.15,.75),z=q=>V(x+Math.cos(a+q*.22*(j%2?-1:1))*l*q,.05,y+Math.sin(a+q*.22*(j%2?-1:1))*l*q);own(strand({p:[z(0),z(.34),z(.67),z(1)],row:K()[o.rift],w:.2,w1:.04,speed:14,rep:.3,sway:0,a:.9,add:.4,front:0,life:.85,kind:'r3051-rift',i}));}for(let j=0;j<(low()?1:3);j++){const a=rnd(TAU),X=x+Math.cos(a)*.45,Y=y+Math.sin(a)*.45;own(strand({p:[V(X,.05,Y),V(X,.45,Y),V(X+Math.cos(a)*.35,.8,Y+Math.sin(a)*.35),V(X+Math.cos(a)*.8,1.15,Y+Math.sin(a)*.8)],row:K()[o.row],w:.75,w1:.2,speed:8,rep:.3,flow:1.4,sway:.05,life:.6,kind:'r3051-march',i}));}}}else for(const j of low()?[0]:L){const w=j*.34;/* 영웅보다 앞(화면 아래)에 솟는 것은 영웅을 가리지 않게 앞 겹으로 보낸다: 앞 겹은 영웅 둘레에서 옅어진다 */const p=P(),back=o.under&&x+y<=p.x+p.y+.3?0:null,R=o.sprout?.1:0;/* sprout 의 테는 한쪽으로 비껴 선 가는 빛 *//* halo = 검은 것이 어두운 바닥에 묻히지 않게 뒤에 서는 빛의 테 */if(o.halo)sprout(own(strand({p:[V(x-dir[1]*w-.12-R,-.05,y+dir[0]*w-.12+R),V(x-dir[1]*w-.12-R,h*.37,y+dir[0]*w-.12+R),V(x-dir[1]*w*1.5+dir[0]*.2-.12-R,h*(j?.54:.77),y+dir[0]*w*1.5+dir[1]*.2-.12+R),V(x-dir[1]*w*2.2+dir[0]*.5-.12-R,h*(j?.72:1.08),y+dir[0]*w*2.2+dir[1]*.5-.12+R)],row:K()[o.halo],w:(j?.6:.95)*(o.fat??1)*(o.rim??1.45),w1:o.sprout?.12:.34,speed:9,flow:0,rep:o.sprout?.045:.0001,add:o.sprout?.4:.5,a:o.sprout?1:.62,front:back,life:o.stand??.62,wait:Math.abs(j)*.03,kind:'r3051-march',i})));sprout(own(strand({p:[V(x-dir[1]*w,-.05,y+dir[0]*w),V(x-dir[1]*w,h*.35,y+dir[0]*w),V(x-dir[1]*w*1.5+dir[0]*.2,h*(j?.5:.72),y+dir[0]*w*1.5+dir[1]*.2),V(x-dir[1]*w*2.2+dir[0]*.5,h*(j?.66:1),y+dir[0]*w*2.2+dir[1]*.5)],row:K()[o.row],w:(j?.6:.95)*(o.fat??1),w1:.1,speed:9,flow:2.4,rep:o.rep??.3,add:o.add??0,front:back,life:o.stand??.62,wait:Math.abs(j)*.03,kind:'r3051-march',i})));}crash(x,y,{v:.45,shake:.2,fire:3,...o.hit});}}};}
 const G_=(x,y)=>N.kit.G(()=>blocked(x,y,.2),false);

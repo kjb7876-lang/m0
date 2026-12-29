@@ -72,7 +72,7 @@ function sense(M,s){const n0=M.n,fresh=!M.seen||s.now<M.now-1e-6||s.hero!==M.her
   const rush=M.rate>1,left=s.attackCD/M.rate;
   if(press){M.swingAt=w.at;M.attack={id:++M.n,lead:w.lead,cd:w.cd||M.cd||s.interval||.6,at:w.at,age:clamp(s.now-w.at,0,.1)/* 게임은 그 사이 벌써 이만큼 셌다(느린 화면은 두세 셈에 한 번 그린다) → 몸도 같은 때부터 */,hit:false};}
   else if(!synced&&s.attackAnim>p.attackAnim+.005){const step=s.now-(M.riseAt??-9);M.riseAt=s.now;const gun=!s.dancing&&s.gun||null;M.attack={id:++M.n,lead:s.dancing?DANCE_LEAD:gun?gun.lead:rush?clamp(left*.43,.05,ATTACK_LEAD):ATTACK_LEAD,k:gun?.k,cd:s.dancing?clamp(step,.14,.40):s.attackCD>.12?left:M.cd||s.interval||.6,at:s.now,hit:true};}
-  if(w&&M.attack&&!M.attack.hit&&M.attack.at===w.at&&fin(w.hitAt)){/* 닿은 순간: 이번 획의 실제 간격을 안다. 진짜 맞혔을 때만 멈칫한다 */M.attack.hit=true;if(s.attackCD>0){M.cd=clamp(s.now-w.at+left,.16,3);M.attack.cd=M.cd;}if(w.target)M.attack.hold=HOLD;}
+  if(w&&M.attack&&!M.attack.hit&&M.attack.at===w.at&&fin(w.hitAt)){/* 닿은 순간: 이번 획의 실제 간격을 안다. 진짜 맞혔을 때만 멈칫한다 */M.attack.hit=true;if(s.attackCD>0){M.cd=clamp(s.now-w.at+left,.16,3);M.attack.cd=M.cd;}if(s.contact??!!w.target)M.attack.hold=HOLD;}
   if(M.attack&&!s.dancing){M.attack.rush=rush;if(rush&&M.attack.hit&&s.attackCD>0){M.attack.cd=clamp(s.now-M.attack.at+left,.14,3);if(w&&M.attack.at===w.at)M.cd=M.attack.cd;}}
   // 맞음: 적 반대쪽으로. 연달아 맞아도 몸이 떨지 않게 .3초에 한 번
   if(up('hurtAnim',.05)&&s.now-M.hurtAt>=.3){const f=typeof s.foe==='function'?s.foe():s.foe,dx=f?s.x-f.x:0,dy=f?s.y-f.y:0,d=Math.hypot(dx,dy);/* 잃은 피가 클수록 크게, 이어 맞으면 두 번째부터는 작게(떼에 둘러싸여도 몸이 떨지 않는다) */const lost=fin(p.hp)?(p.hp-s.hp)/Math.max(1,M.top):0,k=(lost>0?clamp(.62+lost*6.2,.62,1.35):.85)*clamp((s.now-M.hurtAt)/1.2,.5,1);M.hurtAt=s.now;M.hurt={id:++M.n,wx:d>1e-3?dx/d:null,wz:d>1e-3?dy/d:null,k};}}
@@ -123,8 +123,11 @@ const ownsAll=p=>{const o=OWNED[p.hero];return !!o&&['w','e','r'].every(k=>o.inc
 // 왼손 협주를 하는 몸(EGO)만: 협주 기술(R1094)이 센 횟수와 연타 수
 const kitOf=(p,m)=>m&&m.casts&&P()===p?G(()=>{const k=window.__STORYWORLD_EGO_KIT_R1094__.inspect();return k.active?k.stats:null;},null):null;
 function snapshot(p,id,now,m=null){const r=p.storyWER?.ready||{},k=s=>ownReady(p,s,now)??(+r[p.hero+':'+s]||0),v=n=>+p[n]||0;
+ // R1552의 hitAt은 헛친 획에도 기록된다. R1553이 확인한 실제 피해를 우선한다.
+ const swing=(p.hero==='hunter'?bowSwing(G(()=>window.__STORYWORLD_HUNTER_CYCLE_R1364__.inspect(),null),v('attackCD')):G(()=>window.__STORYWORLD_HIT_SYNC_R1552__.swing(),null))||null;
+ const contact=fin(swing?.hitAt)&&p.hero!=='hunter'?window.__STORYWORLD_HIT_IMPACT_R1553__?.landed?.(swing):null;
  return{hero:id,key:p.hero,egoLeft:v('ego'),arts:m&&m.clips.F?['F']:null,kit:kitOf(p,m),combo:v('combo'),now,x:+p.x,y:+p.y,hp:+p.hp,top:G(()=>p===player?maxHP():NaN,NaN)||+p.maxHp,moving:!!p.moving,onRoute:G(()=>p===player&&route.length>0,false),chasing:G(()=>p===player&&!!command,false),guard:!!p.guard,attackAnim:v('attackAnim'),attackCD:v('attackCD'),skillAnim:v('skillAnim'),specialCD:v('specialCD'),blinkCD:v('blinkCD'),dashAnim:v('dashAnim'),hurtAnim:v('hurtAnim'),ready:{w:k('w'),e:k('e'),r:k('r')},
-  swing:(p.hero==='hunter'?bowSwing(G(()=>window.__STORYWORLD_HUNTER_CYCLE_R1364__.inspect(),null),v('attackCD')):G(()=>window.__STORYWORLD_HIT_SYNC_R1552__.swing(),null))||null,dancing:G(()=>window.__STORYWORLD_DANCES_R74__.moving(p),false)===true,interval:G(()=>HEROES[p.hero].interval,.6),foe:()=>nearest(p),threat:()=>!!nearest(p,WARY),casts:()=>lastCast(p,now),sure:ownsAll(p),gun:gunShot(p,id)};}
+  swing,contact,dancing:G(()=>window.__STORYWORLD_DANCES_R74__.moving(p),false)===true,interval:G(()=>HEROES[p.hero].interval,.6),foe:()=>nearest(p),threat:()=>!!nearest(p,WARY),casts:()=>lastCast(p,now),sure:ownsAll(p),gun:gunShot(p,id)};}
 // 기술이 겨눈 쪽(세계 각). 게임이 남긴 시전 기록의 표적, 없으면 화면 조준
 function skillAim(p,at){const a=G(()=>window.__STORYWORLD_CURRENT_HERO__.actions(p),null)||[];for(let i=a.length-1;i>=0;i--){const r=a[i];if(r.state!=='skill'||Math.abs(r.at-at)>.1)continue;if(r.target&&fin(r.target.x+r.target.y)){const x=r.target.x-r.origin.x,y=r.target.y-r.origin.y;if(Math.hypot(x,y)>.05)return Math.atan2(y,x);}break;}
  const v=G(()=>storyAim22(),NaN);return fin(v)?v:null;}
@@ -147,7 +150,16 @@ function gunAim(A,p,now){const s=A.shot;if(s&&now>=s.at&&now-s.at<=AIM_HOLD)retu
 //  부드럽게 떠나 때리기 전에 95% 를 돌고(SETTLE/때리는 순간), 달리다 꺾을 때는 옆으로 미끄러지지 않게 얼른 돈다
 const SETTLE=4.74,TURN=Object.freeze({walk:30,skill:40,Dash:60,rest:14});
 function faceGoal(g){const f=window.__STORYWORLD_FACE3D_R1314__;if(!G(()=>f.on(),false))return NaN;const l=f.inspect()?.last;return l&&l.hero===g.name&&fin(l.target)?l.target:NaN;}
-function turnTo(A,goal,w,dt){if(!fin(A.body)){A.yv=0;return goal;}const e=Math.exp(-w*dt),x=wrap(A.body-goal),q=((A.yv||0)+w*x)*dt;A.yv=((A.yv||0)-w*q)*e;return goal+(x+q)*e;}
+function turnTo(A,goal,w,dt){
+ if(!fin(A.body)){A.yv=0;return goal;}
+ const v=A.yv||0,e=Math.exp(-w*dt);
+ let x=wrap(A.body-goal);
+ // 정반대에 걸친 목표가 좌우로 조금 흔들려도 이미 디딘 쪽으로 돈다.
+ if(Math.abs(x)>Math.PI-.08&&v*x>0)x-=Math.sign(x)*2*Math.PI;
+ const q=(v+w*x)*dt;
+ A.yv=(v-w*q)*e;
+ return A.body+((x+q)*e-x);
+}
 const LIVE_KEY='storyworld.r2582.alive';let lively=G(()=>localStorage.getItem(LIVE_KEY),null)!=='off';/* 끄면 예전처럼 앞만 보고 선다 */
 function eyes(A,p,s,I,now){if(!lively){I.look=NaN;I.soft=false;I.wound=0;return;}const w=s.swing,e=gaze(A.eyes||(A.eyes={}),{x:s.x,y:s.y,calm:I.calm,moving:s.moving},live(),now,w&&now-w.at<.9?w.target:null);I.look=e?e.at??I.yaw+e.off:NaN;I.soft=!!e&&e.soft;I.wound=wounded({hp:s.hp,maxHp:s.top});}
 function restart(A){A.eyes=null;A.look.rig.reset();A.look.trail.clear();A.M=Object.assign(memory(),{n:A.M.n,cd:A.M.cd});A.off=0;A.hold=false;A.shot=null;A.body=NaN;A.yv=0;A.hitAt=-9;A.x=A.g.position.x;A.z=A.g.position.z;}
@@ -155,7 +167,7 @@ function advance(A,p,r){const g=A.g,k=g.scale.y||1,now=clock(),perf=performance.
  // 얼굴 방향(R1314)이 정한 값에 기술 겨눔만 더한다. 여러 번 그려도 겹쳐 더하지 않게 내가 넣은 값은 되돌려 읽는다
  if(g.rotation.y!==A.set)A.face=g.rotation.y;
  let dt=fin(A.t)?now-A.t:0;const gap=fin(A.seenAt)&&perf-A.seenAt>.5;A.seenAt=perf;
- if(dt<0||rm!==A.room||gap&&dt>.5){A.room=rm;restart(A);dt=0;}
+ if(dt<0||rm!==A.room||gap&&dt>.5){A.room=rm;restart(A);A.first=true;A.I.hurt=null;dt=0;}
  const first=!fin(A.t)||A.first!==false;A.first=false;
  if(dt===0&&!first){/* 쓰러진 뒤 게임 시간이 멈추면 쓰러지는 동작만 실제 시간으로 마저 보인다. 시간이 멈춘 다음에 체력이 0 이 되었으면(장면 셈 밖에서 맞음) 여기서 쓰러지기 시작한다 */const S=A.look.rig.state;if(!(p.hp>0)&&(S.kind!=='dead'||S.t<2.5)){const d=clamp(perf-A.real,0,.05),I=A.I;A.real=perf;if(S.kind!=='dead'){I.dead=true;I.moving=I.stride=I.guard=false;}if(d>0)A.look.update(d,I);}A.real=perf;return;}
  A.t=now;A.real=perf;dt=Math.min(dt,.1);const s=snapshot(p,A.id,now,A.look.rig.motion),n0=A.M.n,I0=sense(A.M,s),I=A.I;if(A.M.n!==n0)for(const e of ['attack','skill','hurt','cast'])if(I0[e]&&I0[e].id>n0)count(e==='skill'?'skill:'+I0.skill.name:e==='cast'?'cast:'+I0.cast.name:e);
