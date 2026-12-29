@@ -20090,6 +20090,9 @@
     "boss-skill-window-r3422.js",
     "story-hell-r3400.js",
     "video-switch-r3550.js",
+    "hunter-e-fx-r1497c.js",
+    "assets/r1497c/hunter-e-trail.webp",
+    "assets/r1497c/hunter-e-plume.webp",
     "ui-one-shape-r3570.js"
   ],
   "mediaPaths": [
@@ -21165,5 +21168,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "aabddcd99cb529f7aebfd1bef2271316c5bcbb08aa97683cac290a5453a5697d"
+  "runtimeManifestSHA256": "a5a374b0528aebdbfe9c61b09215c944344cdd486534064093c39c99c876a772"
 }

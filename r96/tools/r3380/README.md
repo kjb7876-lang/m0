@@ -12,7 +12,7 @@
 
 1. `gwex.mjs` 로 모델에서 뼈와 동작을 꺼낸다.
 2. 중심점이 틀렸으면 `rebind.mjs in.glb out.glb '{"neck":[x,y,z]}'` 로 옮긴다. 자세와 생김새는 그대로다.
-3. `boss_gen.py 이름` 이 서기와 걷기를 새로 짓고, 공격과 큰 동작에는 원래 안무 위에 골반, 가슴, 팔의 차례와 비틀림을 얹는다(`relay.py`, `body3.py`). 보스마다 다른 값은 `x_이름.py` 에 있다. 나태는 `boss_sloth.py`, 질투는 `acts_lev.py` 가 짓는다.
+3. `boss_gen.py 이름` 이 서기와 걷기를 새로 짓고, 공격과 큰 동작에는 원래 안무 위에 골반, 가슴, 팔의 차례와 비틀림을 얹는다(`relay.py`, `body3.py`). 보스마다 다른 값은 `x_이름.py` 에 있다. 나태는 `boss_sloth.py`, 다리 없이 떠다니는 교만은 `boss_gate72.py`, 질투는 `acts_lev.py` 가 짓는다.
 4. `gwpk.mjs` 로 모델에 다시 심는다. `bg.sh 이름` 이 3번과 4번과 검사를 한 번에 한다.
 5. 공격이 바뀌었으면 `r96/tools/r2655` 의 박자표를 다시 만든다. 빼먹으면 치기 직전에 몸이 흐느적거린다.
 6. `node r96/qa/r3380/body-sense-cpu-check.cjs` 로 잰다.
