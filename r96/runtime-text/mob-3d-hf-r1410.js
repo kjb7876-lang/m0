@@ -199,7 +199,7 @@ const NEW3D={
  mechSpiderNew:{glb:'assets/r2034/u202-mechanized-oblivion-spider.glb',name:'기계화 망각거미',size:/090-u202-mechanized-oblivion-spider-1/,eye:12,turn:28,px:180},// R2034 u202
  prisonEcho:{glb:'assets/r2036/u202-prison-echo-knight.glb',name:'감옥 공명기사',size:/092-u202-prison-echo-knight/,eye:12,turn:16,px:215,rim:true},// R2036 u202
  adoptedEcho:{glb:'assets/r2046/u206-adopted-memory-remnant.glb',name:'입양기억 청람잔영',size:/095-u206-adopted-memory-blue-remnant/,eye:12,turn:42,px:208,rim:true,mirror:true},// R2046 u206
- envyHusk:{glb:'assets/r2004/ep1b03-envy-wraith.glb',name:'질투로 얼룩진 망령',size:/064-ep1b03-envy-wraith/,eye:12,turn:25,px:200},// R2004 ep1b03
+ envyHusk:{glb:'assets/r2004/ep1b03-envy-wraith-r3480.glb',name:'질투로 얼룩진 망령',size:/064-ep1b03-envy-wraith/,eye:12,turn:12,px:188},// R3480 둥근 몸(전: R2004) ep1b03
  serpentUmbra:{glb:'assets/r2005/ep1b03-long-snake-shadow.glb',name:'긴 뱀의 그림자',size:/063-ep1b03-long-snake-shadow/,eye:12,turn:25,px:200,rim:true},// R2005 ep1b03
  lamentShroud:{glb:'assets/r2006/ep1b03-lament-phantom.glb',name:'추녀의 한탄',size:/065-ep1b03-lament-phantom/,eye:12,turn:25,px:200},// R2006 ep1b03
  bileCrescent:{glb:'assets/r2009/ep1b04-black-digestive-fluid.glb',name:'끓어오르는 검은 소화액',size:/068-ep1b04-black-digestive-fluid/,eye:12,turn:25,px:200},// R2009 ep1b04
@@ -264,8 +264,8 @@ const NEW3D={
  lampAngel:{glb:'assets/mob3d/r2786-ep1a08-disinfection-lamp-angel.glb',name:'소독등 타락천사',size:/13-disinfection-lamp-fallen-angel/,eye:12,turn:28},// R2786 입체 · R1966 ep1a08
  pilgrimDemon:{glb:'assets/mob3d/r2784-dist05-summoning-pilgrim-demon.glb',name:'소환진 순례악마',size:/204-summoning-pilgrim-demon/,eye:12,turn:28},// R2784(R1967 부조 → 입체) dist05
  prideMask:{glb:'assets/mob3d/r2784-ep1a10-white-mask-of-pride.glb',name:'오만의 흰 가면',size:/14-white-mask-of-pride/,eye:12,turn:44},// R2784(R1970 부조 → 입체) ep1a10
- glassWraith2:{glb:'assets/mob3d/r2783-ep1a09-glass-wraith.glb',name:'유리 망령',size:/07-glass-wraith/,eye:12,turn:48},// R2783 입체 · R1971 ep1a09
- circleAngel:{glb:'assets/mob3d/r2783-dist06-summoning-fallen-angel.glb',name:'소환진 타락천사',size:/206-summoning-fallen-angel/,eye:12,turn:28},// R2783 입체 · R1973 dist06
+ glassWraith2:{glb:'assets/mob3d/r3480-ep1a09-glass-wraith.glb',name:'유리 망령',size:/07-glass-wraith/,eye:12,turn:12},// R3480 둥근 몸(전: R2783) ep1a09
+ circleAngel:{glb:'assets/mob3d/r3480-dist06-summoning-fallen-angel.glb',name:'소환진 타락천사',size:/206-summoning-fallen-angel/,eye:12,turn:12,px:190},// R3480 둥근 몸(전: R2783) dist06
  pillarGargoyle:{glb:'assets/mob3d/r1974-dist05-black-pillar-gargoyle.glb',name:'검은기둥 가고일 수호자',size:/203-black-pillar-gargoyle-b/,eye:12,card:true,twins:{'202-black-pillar-gargoyle-a':'pillarGargoyleBeast'}},// R1974 dist05
  pillarGargoyleBeast:{glb:'assets/mob3d/r2812-dist05-black-pillar-gargoyle-beast.glb',name:'검은기둥 가고일 수호자 2',size:/202-black-pillar-gargoyle-a/,eye:12,turn:45,px:205},// R2812 dist05(같은 이름의 네발 원화)
  stabilizer:{glb:'assets/mob3d/r2784-ep1a08-stabilization-enforcer.glb',name:'안정화 집행체',size:/210-stabilization-enforcer/,eye:12,turn:45},// R2784(R1976 부조 → 입체) ep1a08
@@ -667,8 +667,6 @@ function hide(i){i.g.visible=false;i.visible=false;if(i.g.userData?.r3690Off)del
 function hideAll(){for(const i of inst.values())hide(i);}
 /*r3458:begin*/
 // R3458: 3D 몹이 한 화면에 많을 때(한도 60) 먼 몹은 몸을 둘러싼 껍질만 덜 그린다. 가까운 열여섯은 그대로, 그 밖은 PC 는 흰 테만·휴대폰과 저사양은 먹선까지 뺀다. 경계(16~19)에서는 하던 대로 두어 껌벅이지 않는다.
-// 휴대폰은 느린 기기에서 잰 값이 나올 때까지 예전 상한 그대로(무한생존은 liveCap 이 60 으로 올린다)
-const liveMax=()=>window.matchMedia?.('(pointer:coarse)')?.matches?16:MAX_LIVE;
 const LEAN_R3458={near:16,far:20};
 function leanLevel(rank,prev){if(rank<LEAN_R3458.near||(rank<LEAN_R3458.far&&!prev))return 0;return settings?.lowFx||window.matchMedia?.('(pointer:coarse)')?.matches?2:1;}
 function thin(i,lv){if(i.card||(i.leanR3458||0)===lv)return;i.leanR3458=lv;for(const o of i.meshes)if(o.userData.r1410Ink)o.visible=lv===0||(lv===1&&!(o.userData.r1410Slot>0));}
@@ -883,7 +881,7 @@ function consume(r,commands){
   bodies.set(oid,b);const k=kinds[kid];if(!k||k.state==='idle')load(kid);}
  const px=Number(player?.x)||0,py=Number(player?.y)||0;
  const order=[...bodies.entries()].filter(([,b])=>kinds[b.kid]?.state==='ready').sort((a,b)=>(KINDS[b[1].kid].boss?1:0)-(KINDS[a[1].kid].boss?1:0)||Math.hypot(a[1].owner.x-px,a[1].owner.y-py)-Math.hypot(b[1].owner.x-px,b[1].owner.y-py));
- const cap=window.__STORYWORLD_MOB_DIM_R1385__?.liveCap?.(liveMax())??liveMax();if(order.length>cap)stats.capped+=order.length-cap;
+ const cap=window.__STORYWORLD_MOB_DIM_R1385__?.liveCap?.(MAX_LIVE)??MAX_LIVE;if(order.length>cap)stats.capped+=order.length-cap;
  const take=order.slice(0,cap),drop=new Set();
  let rank=-1;for(const [oid,b] of take){rank++;const eid=oid.slice(6);let i=inst.get(eid);if(i&&i.kind!==b.kid){dispose(i);i=null;}
   if(!i&&window.__STORYWORLD_MOB_DIM_R1385__?.mayCreate?.('r1410',b.kid,stats.frames)===false)continue;// R1783 무한생존: 여러 장면에 나눠 만든다(그동안 2D 그림)

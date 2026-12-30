@@ -6833,6 +6833,16 @@
       "sha256": "cf8f7fde74381265dd2438a0b9424b648b481d5c9bc4d52a5afd10fcc268425a"
     },
     {
+      "path": "assets/mob3d/r3480-dist06-summoning-fallen-angel.glb",
+      "bytes": 678060,
+      "sha256": "fc627c4bbce541a6e0253c649ab1d0bcd179175420b75b40e817ada8f6a1f509"
+    },
+    {
+      "path": "assets/mob3d/r3480-ep1a09-glass-wraith.glb",
+      "bytes": 613272,
+      "sha256": "674ee9ca2a36a16ffe2d446115f4fdfdc70f6e7161ab75f72dbab7fed7a2fd5a"
+    },
+    {
       "path": "assets/mob3d/r3760-samong-black-sun-patrol.glb",
       "bytes": 615484,
       "sha256": "0fce05110278d2a6c23adc31a07bc57381d2e28e6f434fa96cd4d4bfee6a3a5e"
@@ -45853,6 +45863,11 @@
       "sha256": "62a81f4573817988fc0578453bbd43cb554eff58a3cd9c9780670f723ddca912"
     },
     {
+      "path": "assets/r2004/ep1b03-envy-wraith-r3480.glb",
+      "bytes": 656356,
+      "sha256": "51d9f078750d73709772b9d292c78aa3e3061ed9749ab91af03bd661632f10ee"
+    },
+    {
       "path": "assets/r2004/ep1b03-envy-wraith.glb",
       "bytes": 422672,
       "sha256": "95a25f16cebbcf48fdd126fb3ac8bf9957aa5adf8a99f1dfac285a908331097c"
@@ -48374,8 +48389,8 @@
     },
     {
       "path": "assets/r2822/mob-shade.bin",
-      "bytes": 1021206,
-      "sha256": "1f497169f603598d6babc26e3292f1361a57d40fe00853f9636c640c3e2dd61a"
+      "bytes": 1008194,
+      "sha256": "50e5827c967f86d42a3afc6bda8b229f3fb1bc304bd08c8cabae54eed1de2119"
     },
     {
       "path": "assets/r283/hwando/index.json",
@@ -102054,8 +102069,8 @@
     },
     {
       "path": "combat-sfx-r955.js",
-      "bytes": 12626,
-      "sha256": "5c0294ef86ef524265ca63a8f45d6aa1f07b89d5ff287e1580e95ea9820e0a97"
+      "bytes": 12662,
+      "sha256": "c596801ecb42e0237af07643948709906708aac853c9fd88667a54eb9ff5052f"
     },
     {
       "path": "combat-sfx-r967.js",
@@ -102304,8 +102319,8 @@
     },
     {
       "path": "dys-ranged-r1210.js",
-      "bytes": 63558,
-      "sha256": "f014bdb53040eb931692c0286922a728c0b5549b08b20e39d74b5c010b441795"
+      "bytes": 63564,
+      "sha256": "2dc5a21035e1aebe89a7b6ab5543cff7a366fcd66efb8d607f15e143c2d119e2"
     },
     {
       "path": "edges-r188.js",
@@ -103574,8 +103589,8 @@
     },
     {
       "path": "mob-3d-hf-r1410.js",
-      "bytes": 147051,
-      "sha256": "8bfa033784a96dcf19e3b8ce1393a883eba95416939fdaf827241ad8bceac473"
+      "bytes": 146882,
+      "sha256": "8774c386b63ef768cdfff948ac7feb3220fcd07aab501e1d86f5fa4a6d34846b"
     },
     {
       "path": "mob-3d-hq-r1339.js",
@@ -103874,13 +103889,13 @@
     },
     {
       "path": "mob-roster-r2291.js",
-      "bytes": 17117,
-      "sha256": "14250a0e3db8f23a6a8d63fbaadb8483a0bcf48d63aa16000a3b61f42d21c57e"
+      "bytes": 17177,
+      "sha256": "c09c4b055473b1423e090db56ca3e34fa5828337187a5406b858f08e082a456c"
     },
     {
       "path": "mob-rules-r2680.js",
-      "bytes": 19951,
-      "sha256": "c72335e215a76933a597af753e00b84ab16436a6cb6ad96c46b92591ae42e1e4"
+      "bytes": 19874,
+      "sha256": "c6b6537da256f3f2bd0950a05b5ab5b73b0aff1c20908a6ce5d232072890f418"
     },
     {
       "path": "mob-scope-r1389.js",
@@ -105474,8 +105489,8 @@
     },
     {
       "path": "theme-mobs-r3450.js",
-      "bytes": 9873,
-      "sha256": "ca9a8face79d5b4e7a00a7916a8099c7c07b0036547f8a2f3bc8e34a4854a041"
+      "bytes": 10072,
+      "sha256": "5c28104c702f2be26c113af27d1f63230b6305d6cc9a037dbd9fa97a788ea117"
     },
     {
       "path": "thoughtform-r1462.js",
@@ -105868,8 +105883,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 21173,
-  "totalBytes": 3010621946,
+  "fileCount": 21176,
+  "totalBytes": 3012556677,
   "webHTMLSha256": "b9d8b5313b40dbb13afa919989075b59d89d77c943c6f27265755f130b07bf04",
   "largest": [
     {

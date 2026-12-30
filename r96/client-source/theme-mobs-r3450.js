@@ -8,7 +8,7 @@
 (()=>{'use strict';if(window.__STORYWORLD_THEME_MOBS_R3450__)return;const REV='R3450-theme-1',KEY='storyworld.r3450.theme';
 let prefs={on:true};try{prefs={...prefs,...JSON.parse(localStorage.getItem(KEY)||'{}')};}catch(_){}
 const stats={patrols:0,variants:0,errors:0};let lastError=null;const fail=e=>{stats.errors++;lastError=String(e?.message||e).slice(0,160);};
-const v=(as,tint,label,own)=>Object.freeze({as,tint,label,...own});/* own = {body:새 3D 몸(R3460), keep:원래 몹의 쏘는 방식을 이어 감} *//* 공격은 보이는 몸대로(R2680): 검을 든 타락천사는 다가와서 친다 */
+const v=(as,tint,label,own)=>Object.freeze({as,tint,label,...own});/* own = {body:새 3D 몸(R3460), keep:원래 몹의 쏘는 방식을 이어 감. 몹 이름도 보이는 이름(label)이 되고 R1210 표에 쏘는 몹으로 적는다} *//* 공격은 보이는 몸대로(R2680): 검을 든 타락천사는 다가와서 친다 */
 const HOME=Object.freeze({ep1a09:'glass',ep1b09:'clock'});
 // 옮겨 온 순찰 가운데 다른 테마에서 온 것(cult05 의 '설원 아래의 기계 다리'는 R2291 이 같은 지역의 생체기계 악몽으로 세운다)
 const MOVED=/^(cult0[123]|kair07|hando0[123])$/;
@@ -40,7 +40,7 @@ function pick(e,n){return hash(e)%n;}
 /** 두 번째 고르기: 맨 아래 비트는 글자들의 짝홀만 따라가 pick 과 늘 같으므로 섞은 뒤 위쪽 비트로 고른다 */
 function turn(e,n){let h=hash(e);h=Math.imul(h^h>>>15,2246822507);return(h>>>16)%n;}
 function wear(e,q){const n=String(e.name||''),pre=(n.match(/^중간보스 · /)||[''])[0],num=(n.slice(pre.length).match(/(?:\s+(?:\d+|증원|후속 증원|추격대|우두머리))+$/)||[''])[0];
- e.r3450=1;e.r3450From=n;delete e.r385Look;e.name=pre+q.as+num;e.r2291={from:q.keep?n:e.name,as:q.as,tint:q.tint,label:q.label,...(q.body?{body:q.body}:null),...(q.keep?{keep:true}:null)};e.r248Key=q.as;if(typeof e.r373Name==='string')e.r373Name=q.as;stats.variants++;}
+ e.r3450=1;e.r3450From=n;delete e.r385Look;e.name=pre+(q.keep?q.label:q.as)/* 쏘는 새 몸은 제 이름을 쓴다: 근접 몹의 이름으로 쏘지 않게(R2680) */+num;e.r2291={from:q.keep?n:e.name,as:q.as,tint:q.tint,label:q.label,...(q.body?{body:q.body}:null),...(q.keep?{keep:true}:null)};e.r248Key=q.as;if(typeof e.r373Name==='string')e.r373Name=q.as;stats.variants++;}
 function home(e,r,id){const d=r.enemies.find(a=>a&&!isPatrol(a)&&!a.boss&&!a.wardChampionR81&&a.nativeId===e.nativeId&&!/^중간보스 · /.test(String(a.name)));if(!d)return;
  let nm=String(d.name||'').replace(TAIL,'');if(!/^kair/.test(id))nm=nm.replace(/\s+\d+$/,'');const lead=/우두머리$/.test(String(e.name))?' 우두머리':'';
  e.r3450=1;e.r3450From=e.name;delete e.r385Look;delete e.r74Monster;if(d.r385Look)e.r385Look=d.r385Look.slice();e.r248Key=String(d.r248Key||nm).replace(TAIL,'');e.name=nm+lead;if(typeof e.r373Name==='string')e.r373Name=nm;stats.patrols++;}
