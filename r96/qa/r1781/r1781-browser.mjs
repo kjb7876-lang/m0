@@ -1,5 +1,5 @@
 // R1781 무한생존 3D 실제 흐름(헤드리스 소프트웨어 렌더링 — 실기기 GPU·손맛은 미검증):
-//  무한생존 시작 → 물결 → 화면 버튼으로 3D·2D 전환 → 이야기의 문(동쪽) 일기토는 늘 2D → 본진으로 돌아오면 다시 3D → 무한의 탑은 버튼이 2D 여도 3D.
+//  무한생존 시작 → 물결 → 화면 버튼으로 3D·2D 전환 → 이야기의 문(동쪽) 일기토도 버튼대로 3D(R3660) → 본진으로 돌아오면 다시 3D → 무한의 탑은 버튼이 2D 여도 3D.
 //  쓰기: SW_URL=… node r1781-browser.mjs <그림 폴더> pc|phone [본진 단계] [동쪽 보스 순번]
 import {createRequire} from 'node:module';import fs from 'node:fs';const {chromium}=createRequire(import.meta.url)('playwright');
 const [,,OUT,KIND='pc',STAGE='1',EAST='1',ONLY='']=process.argv,URL=process.env.SW_URL||'http://127.0.0.1:4410/m0/',phone=KIND!=='pc';fs.mkdirSync(OUT,{recursive:true});
@@ -31,8 +31,8 @@ try{
  await press();v=await until(q=>q.n3===0,8000);ck(v.ms>=0&&await side()==='2D',`다시 누르면 2D (${v.ms}ms)`);await press();
  // 이야기의 문
  await A(i=>{const W=window.__STORYWORLD_SURVIVAL_WINGS_R1430__;W.qa.chain(+i,0,0);W.qa.done(7*(2+ +i));},EAST);await run(.4);await run(4,'E');await p.waitForFunction(()=>room?.survivalR600?.duelR1430===true,null,{timeout:120000,polling:200});await ready();await run(2);await p.waitForTimeout(3000);
- v=await look();ck(v.live>=1&&v.n3===0,`이야기의 문(버튼 3D): 보스 ${v.names.join(', ')} 2D (3D ${v.n3})`);ck(await side()==='2D','이야기의 문: 버튼 표시도 2D');
- await press();ck(/늘 2D/.test(await tip()),'누르면 이유 안내: '+await tip());v=await look();ck(v.n3===0,'눌러도 2D 그대로');await shot('4-story-door-2d');
+ v=await until(q=>q.n3>0,60000);ck(v.live>=1&&v.ms>=0,`이야기의 문(버튼 3D): 보스 ${v.names.join(', ')} 3D ${v.n3}`);ck(await side()==='3D','이야기의 문: 버튼 표시도 3D');
+ await shot('4-story-door-3d');await press();v=await until(q=>q.n3===0,8000);ck(v.ms>=0&&await side()==='2D','누르면 2D');await press();
  await A(()=>window.__STORYWORLD_SURVIVAL_WINGS_R1430__.qa.leave());await run(1);await p.waitForFunction(()=>room?.survivalR600&&room.survivalR600.duelR1430!==true,null,{timeout:120000,polling:200});await ready();await run(8);
  v=await until(q=>q.n3>0&&!Object.keys(q.left).length,30000);ck(v.ms>=0&&await side()==='3D',`본진으로 돌아오면 다시 3D ${v.n3}/${v.live}`);
  await press();}
