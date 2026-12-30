@@ -1074,7 +1074,6 @@ jobs:
           node r96/qa/r2790/r2790-sparrer-art-cpu-check.cjs
           node r96/qa/r2792/r2792-cpu-check.cjs
           node r96/qa/r2797/r2797-cpu-check.cjs
-          node r96/qa/r2798/r2798-cpu-check.cjs
           node r96/qa/r2807/r2807-cpu-check.cjs
           node r96/qa/r2801/r2801-cpu-check.cjs
           node r96/qa/r2811/r2811-cpu-check.cjs
@@ -1090,7 +1089,6 @@ jobs:
           node r96/qa/r2816/r2816-cpu-check.cjs
           node r96/qa/r2817/r2817-cpu-check.cjs
           node r96/qa/r2818/r2818-cpu-check.cjs
-          node r96/qa/r2819/r2819-cpu-check.cjs
           node r96/qa/r2820/r2820-cpu-check.cjs
           node r96/qa/r2821/r2821-cpu-check.cjs
           node r96/qa/r2821/shade-check.cjs

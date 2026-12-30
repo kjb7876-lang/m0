@@ -22,8 +22,8 @@ if getattr(M,'MIRROR',0):   # 왼손잡이: 다 지은 뒤 좌우를 통째로 �
     X_=V(-1,1,1);J.update({n:(a,b*X_) for n,(a,b) in J.items()});B['uv']=B['uv'][:,::-1]
     for p in PARTS:p['P']=p['P']*X_;p['T']=p['T'][:,::-1];p['CN']=(p['CN']*X_)[:,::-1]
     CL=[(n,t,{b:(np.asarray(r)*V(1,-1,-1,1),None if q is None else np.asarray(q)*X_) for b,(r,q) in d.items()}) for n,t,d in CL]
-K=float(getattr(M,'SIZE',1.))
-if K!=1.:   # 다 지은 뒤 통째로 키운다(흔들리는 끈의 물리는 지은 크기 그대로)
+K=np.asarray(getattr(M,'SIZE',1.),float)*V(1,1,1)   # 수 하나(고르게) 또는 (가로,세로,앞뒤)
+if (K!=1.).any():   # 다 지은 뒤 통째로 키운다(흔들리는 끈의 물리는 지은 크기 그대로)
     J.update({n:(a,b*K) for n,(a,b) in J.items()})
     for p in PARTS:p['P']=p['P']*K
     CL=[(n,t,{b:(r,None if q is None else np.asarray(q)*K) for b,(r,q) in d.items()}) for n,t,d in CL]
