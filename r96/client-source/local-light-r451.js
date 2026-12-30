@@ -340,7 +340,7 @@ function wrapGL(r){const gl=r.renderer;if(!gl||gl.r451Wrapped===GL_TOKEN)return;
     if(pass===4)patchIfChanged(r,false);   // R91 은 벽 장식을 첫 세계 층 그리기 안에서 붙이고, R81 은 바깥 판을 프레임 만들 때 다시 만든다 — 그려지기 전에 바로 셰이더를 붙인다
     for(const [key,row] of r.commands?.rows?.entries?.()||[]){const ow=row?.geometryState?.owner,m=row?.mesh?.material;if(!litRow(key,ow)||!m?.color||!row.mesh.visible||!(row.mesh.layers.mask&pass)||!finite(ow.x+ow.y))continue;
      if(ow.kind==='scene'){if(m.blending!==undefined&&m.blending!==1)continue;}else if(pass===2)continue;
-     const L=lightAt(ow.x,ow.y);if(!L)continue;const k=[clamp(L[0],.3,1.5),clamp(L[1],.3,1.5),clamp(L[2],.3,1.5)];const rr=m.color.r,gg=m.color.g,bb=m.color.b;restore.push(()=>m.color.setRGB(rr,gg,bb));
+     const L=lightAt(ow.x,ow.y);if(!L)continue;const q=window.__STORYWORLD_STORY_SET_R1740__?.propHue?.(key)/* R3615 새 3D 소품: 바닥에만 곱하던 지역 빛깔을 소품에도 옅게(바닥은 풀빛인데 소품만 분홍빛으로 뜨던 것) */,k=[0,1,2].map(i=>clamp(L[i],.3,1.5)*(q?q[i]:1));const rr=m.color.r,gg=m.color.g,bb=m.color.b;restore.push(()=>m.color.setRGB(rr,gg,bb));
      m.color.setRGB(rr*k[0],gg*k[1],bb*k[2]);stats.rowsLit++;if(ow.kind==='scene')stats.corpsesLit++;else if(ow.kind!=='prop')stats.coversLit++;}}}catch(e){fail(e);}
   try{return base.call(this,scene,camera);}finally{for(let i=restore.length-1;i>=0;i--)restore[i]();}};
  gl.r451Wrapped=GL_TOKEN;}

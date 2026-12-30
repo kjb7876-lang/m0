@@ -176,6 +176,8 @@ function gates(x,r){const so=sidesNow(x),av=sd=>{const q=so.find(k=>k.side===sd)
 // 지금 차례 쪽 문 자리(동을 다 깨면 남, 남을 다 깨면 서).
 function setPortal(x,A){const c=chainAt(x.idx,x.sIdx,x.wIdx),ps=portalSpot(A,c?c.side:'E');x.portal={x:ps.x,y:ps.y,side:c?c.side:'E'};}
 // 방에 들어온 직후(R600 go 가 부른다): 본진이면 둥지·사냥터·포탈 자리를 잡고, 일기토 방이면 보스를 세운다.
+/* R3660: 무한생존은 몹 이름 끝의 번호를 떼고 내지만(R600), 대수문장 01·02·04·06 은 번호로만 갈린다 → 일기토 보스는 이야기 모드와 같은 온이름으로(이름 카드·3D 모델·타격 재질이 모두 이름을 본다) */
+const duelName=(from,name)=>{const a=String(from||''),b=String(name||'');return b&&a.replace(/\s+\d+$/,'')===b?a:b;};
 function entered(kind,r){const x=ensureRun();if(!x||!r)return;const b=B(),S=x.S,A=r.survivalR600.arena;x.room=r;x.regionAt=NaN;x.spawnAt=0;x.upkeepAt=0;
  if(kind==='duel'){const D=x.duel;uiHide();if(!D){return;}const R=r.survivalR600.roster,c=r.survivalR600.centre,src=R&&R.boss;
   if(D.finale){/* R1508: 서 끝 — 미카엘라 결전(R1010 그대로: 처치 없음, 매듭 4개, 엔딩·결과 창). 그 장 몹 물결은 R1010 이 이 방에서 낸다 */
@@ -187,7 +189,7 @@ function entered(kind,r){const x=ensureRun();if(!x||!r)return;const b=B(),S=x.S,
    if(REV_ON){const ks=r.props.filter(q=>q&&q.r1010Knot!=null);mirrorKnots(ks,Number.isFinite(m.homeX)?m.homeX:m.x);D.rev=true;stats.revKnots=ks.length;veil(true);revRim();}/* 매듭 실 색은 R1010 그대로 붉게 둔다(결전 안내 '붉은 매듭에서'와 정본 표현) — 둘레에만 청회색 테두리 빛 */
    say(REV_ON?'역행의 끝 · 미카엘라 — 이번에는 매듭이 반대 방향으로 감겨 있습니다 · 본진은 배치 영웅과 정화 코어가 지킵니다':'역행의 끝 · 미카엘라 — 본진은 배치 영웅과 정화 코어가 지킵니다',4.2);return;}
   const e=src?b.boss(src,{x:c.x,y:c.y-Math.min(4,A.h/2-1.5)},true,x.keep[keepKey(D)]):null;
-  if(!e){D.state='abort';return;}e.r1430Duel=true;D.boss=e;D.state='in';D.t0=now();S.bossUp=true;stats.duels++;
+  if(!e){D.state='abort';return;}e.name=duelName(src.name,e.name);e.r1430Duel=true;D.boss=e;D.state='in';D.t0=now();S.bossUp=true;stats.duels++;
   try{const sm=String(D.id).startsWith('sm1006:')?G(()=>SMZ().stage(D.id).post,[]):null;b.narrate(sm||b.scenes(D.id,'post'));}catch(err){fail(err);}/* 사몽·역행 보스는 그 장 등장 원문(R1006 post) */
   say('일기토 · '+e.name+' — 본진은 배치 영웅과 정화 코어가 지킵니다',3.6);snd('boss');return;}
  // 본진
