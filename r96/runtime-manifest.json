@@ -6654,8 +6654,8 @@
     },
     {
       "path": "assets/mob3d/r3813-white-coat-restrainer.glb",
-      "bytes": 557080,
-      "sha256": "56201ffa596837617cc6de84d811bda3e30215070e01405b193f2f39ae219a73"
+      "bytes": 539344,
+      "sha256": "e0764d36e9e1a407adc7ae2f4bd5662ff97a839b7adf8b0e2028050e4eded629"
     },
     {
       "path": "assets/mob3d/r3814-stitched-herald.glb",
@@ -6664,13 +6664,13 @@
     },
     {
       "path": "assets/mob3d/r3815-drug-craver.glb",
-      "bytes": 461900,
-      "sha256": "de9b7246bd448ae6b16b4fd53dd8eb061f98fcf1ef26126852759c8962eb8fc5"
+      "bytes": 426116,
+      "sha256": "a87bf57443950a63ad1b895c16153e0e0d3e45ba6c597c8118387b992cbfa2b2"
     },
     {
       "path": "assets/mob3d/r3816-wall-erosion-seal-soldier.glb",
-      "bytes": 546400,
-      "sha256": "b124f0eaca42c84a3130ce043fc6dd74e74a1851ab83af5fa886d4553b7cbdf7"
+      "bytes": 538968,
+      "sha256": "18914b3e0023bee77e2a0385d2c983cd80a15522edbbd7124e5c7e52da830530"
     },
     {
       "path": "assets/mob3d/r3817-insomnia-faceless-patient.glb",
@@ -105269,7 +105269,7 @@
     }
   ],
   "fileCount": 21053,
-  "totalBytes": 2986355861,
+  "totalBytes": 2986294909,
   "webHTMLSha256": "d246c9da7f1333183371c0c27d628e63538ed9b2d681f58c7b1e8869239efe7f",
   "largest": [
     {
