@@ -7,7 +7,7 @@ const D={H:[1.1,2.4],tri:[5000,14000],arm:true,turn:12};
 const L=[
  {...D,kind:'glassWraith2',name:'유리 망령',zone:'ep1a09',glb:'assets/mob3d/r3480-ep1a09-glass-wraith.glb',art:'assets/r1452/07-glass-wraith/',old:['r1316:glass','r1343:glassWraith'],oldGlb:'assets/r1343/glass-wraith.glb',others:['주사실 감시환각','갈망의 약병핵']},
  {...D,kind:'circleAngel',name:'소환진 타락천사',zone:'dist06',glb:'assets/mob3d/r3480-dist06-summoning-fallen-angel.glb',art:'assets/r1395/206-summoning-fallen-angel/',others:['지옥문 파수악마','소독등 아래의 타락천사','보라검 추격천사']},
- {...D,kind:'envyHusk',name:'질투로 얼룩진 망령',zone:'ep1b03',glb:'assets/mob3d/r3480-ep1b03-envy-wraith.glb',art:'assets/r1395/064-ep1b03-envy-wraith/',old:['r1316:envy','r1343:jealousyWraith'],oldGlb:'assets/r1316/mob-jealousy-wraith-3d.glb',others:['긴 뱀의 그림자','추녀의 한탄','이름 없던 공포']},
+ {...D,kind:'envyHusk',name:'질투로 얼룩진 망령',zone:'ep1b03',glb:'assets/r2004/ep1b03-envy-wraith-r3480.glb',art:'assets/r1395/064-ep1b03-envy-wraith/',old:['r1316:envy','r1343:jealousyWraith'],oldGlb:'assets/r1316/mob-jealousy-wraith-3d.glb',others:['긴 뱀의 그림자','추녀의 한탄','이름 없던 공포']},
 ];
 module.exports=L;if(require.main===module){
  let n=0,bad=0;const ok=(c,t)=>{if(c)n++;else{bad++;process.exitCode=1;console.log('FAIL '+t);}};
