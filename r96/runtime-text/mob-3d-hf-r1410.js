@@ -335,9 +335,9 @@ const NEW3D={
  gate21:{glb:'assets/mob3d/r2816-kair07-time-gatekeeper-21.glb',name:'시간수문장 21',size:/147-kair07-time-gatekeeper-21/,eye:12,turn:40},// R2816(다시 지음)
  gate24:{glb:'assets/mob3d/r2816-kair07-time-gatekeeper-24.glb',name:'시간수문장 24',size:/150-kair07-time-gatekeeper-24/,eye:12,turn:40},// R2816(다시 지음)
  gate26:{glb:'assets/mob3d/r3843-kair08-time-gatekeeper-26.glb',name:'시간수문장 26',size:/153-kair08-time-gatekeeper-26/,eye:12,turn:40,rim:{color:0x15131a,width:.026,opacity:.92,pale:false}},// R3843 똬리 튼 뱀으로 새로 지음(앞 판 R2793)
- gate28:{glb:'assets/mob3d/r3844-kair08-time-gatekeeper-28.glb',name:'시간수문장 28',size:/155-kair08-time-gatekeeper-28/,eye:12,turn:40,rim:{color:0x15131a,width:.026,opacity:.92,pale:false}},// R3844 새로 지음(앞 판 R2801)
+ gate28:{glb:'assets/mob3d/r3844-kair08-time-gatekeeper-28.glb',name:'시간수문장 28',size:/155-kair08-time-gatekeeper-28/,eye:12,turn:40,rim:{color:0x15131a,width:.015,opacity:.92,pale:false}},// R3844 새로 지음(앞 판 R2801)
  gate29:{glb:'assets/mob3d/r2816-kair08-time-gatekeeper-29.glb',name:'시간수문장 29',size:/156-kair08-time-gatekeeper-29/,eye:12,turn:45},// R2816(다시 지음)
- gate30:{glb:'assets/mob3d/r3845-kair08-time-gatekeeper-30.glb',name:'시간수문장 30',size:/157-kair08-time-gatekeeper-30/,eye:12,turn:40,rim:{color:0x15131a,width:.026,opacity:.92,pale:false}},// R3845 새로 지음(앞 판 R2801)
+ gate30:{glb:'assets/mob3d/r3845-kair08-time-gatekeeper-30.glb',name:'시간수문장 30',size:/157-kair08-time-gatekeeper-30/,eye:12,turn:40,rim:{color:0x15131a,width:.015,opacity:.92,pale:false}},// R3845 새로 지음(앞 판 R2801)
  gate31:{glb:'assets/mob3d/r2811-kair09-time-gatekeeper-31.glb',name:'시간수문장 31',size:/160-kair09-time-gatekeeper-31/,eye:12,turn:40},// R2811
  gate32:{glb:'assets/mob3d/r2811-kair09-time-gatekeeper-32.glb',name:'시간수문장 32',size:/161-kair09-time-gatekeeper-32/,eye:12,turn:40},// R2811
  gate33:{glb:'assets/mob3d/r2818-kair09-time-gatekeeper-33.glb',name:'시간수문장 33',size:/162-kair09-time-gatekeeper-33/,eye:12,turn:50},// R2818(다시 지음)
