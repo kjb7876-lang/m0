@@ -20858,7 +20858,16 @@
     "assets/r4000/logo.webp",
     "assets/r4000/strokes.json",
     "assets/r4000/strokes.webp",
-    "true-name-r4000.js"
+    "true-name-r4000.js",
+    "assets/mob3d/r3828-repeated-fall-causality-echo.glb",
+    "assets/mob3d/r3829-rain-crosswalk-echo.glb",
+    "assets/mob3d/r3830-root-spilled-afterimage.glb",
+    "assets/mob3d/r3831-clockwork-scavenger.glb",
+    "assets/mob3d/r3832-black-pillar-gargoyle.glb",
+    "assets/mob3d/r3833-shadow-without-white.glb",
+    "assets/mob3d/r3834-stabilization-enforcer.glb",
+    "assets/r3791/matter-shards.webp",
+    "shard-art-r3791.js"
   ],
   "mediaPaths": [
     "assets/final42-r88/effects/081/atlas.png",
@@ -21933,5 +21942,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "98f21482ceed34f1f427d267f2151fc90385f5d00174b033bd8ad52e93bc3906"
+  "runtimeManifestSHA256": "354027b965370bc3e6f1edcaca187158585590bdeb04d41b4b524c895a0fe93e"
 }
