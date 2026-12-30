@@ -1,0 +1,39 @@
+① 배포 연결
+FAIL 배포 사본·목록 해시·태그(꾸밈 틀보다 앞)
+FAIL 묶음 그림이 목록에 있고 해시가 같으며 400KB 이하
+FAIL 공개 검증 목록·CI 검사 줄
+② 자리
+FAIL sz115-RE-3: c5 하나가 놓이고 제 칸을 차례대로 가진다 :: []
+FAIL sz115-RF-3: c6 하나가 놓이고 제 칸을 차례대로 가진다 :: []
+FAIL sz115-RG-1: c7 하나가 놓이고 제 칸을 차례대로 가진다 :: []
+FAIL sz115-RG-10: c8 하나가 놓이고 제 칸을 차례대로 가진다 :: []
+ok   다른 방에는 놓지 않는다
+ok   다른 방의 자료는 글자 하나까지 그대로
+③ 움직임: 한 번만, 되감기 없음
+FAIL 멀리 있으면 첫 칸 그대로
+FAIL 멀리 있으면 첫 칸 그대로
+FAIL 멀리 있으면 첫 칸 그대로
+FAIL 멀리 있으면 첫 칸 그대로
+④ 그림
+Traceback (most recent call last):
+  File "/home/user/m0/r96/qa/r3618/frame-check.py", line 4, in <module>
+    q=json.load(sys.stdin);I=Image.open(q['file']).convert('RGBA');W,H=I.size;AL=I.getchannel('A').load();R={'size':[W,H],'sizeOk':[W,H]==q['size'],'art':{},'diff':{}};C={}
+                                                                                                                                          ~^^^^^^^^
+KeyError: 'size'
+FAIL 그림 재기가 돈다 :: "Error: Command failed: python3 /home/user/m0/r96/qa/r3618/frame-check.py\nTraceback (most recent call last):\n  File \"/home/user/m0/r96/qa/r3618/frame-check.py\", line 4, in <module>\n    q=json.load(sys.stdin);I=Image.open(q['file']).convert('RGBA');W,H=I.size;AL=I.getchannel('A').load();R={'size':[W,H"
+FAIL 스무 칸(움직이는 열아홉 + 종이 없는 밑동)이 모두 있고 자료의 크기가 그림과 같다 :: [0,null]
+FAIL 칸이 비거나 옆 칸을 물지 않는다 :: []
+FAIL 흰 테가 없다 :: []
+FAIL 떠 있는 찌꺼기가 없다(끊긴 고리 조각 여섯·끊긴 줄 둘·따로 선 의자 하나까지) :: []
+FAIL c5: 이웃한 칸이 서로 다르고 첫 칸과 끝 칸이 눈에 띄게 다르다 :: []
+FAIL c6: 이웃한 칸이 서로 다르고 첫 칸과 끝 칸이 눈에 띄게 다르다 :: []
+FAIL c7: 이웃한 칸이 서로 다르고 첫 칸과 끝 칸이 눈에 띄게 다르다 :: []
+FAIL c8: 이웃한 칸이 서로 다르고 첫 칸과 끝 칸이 눈에 띄게 다르다 :: []
+FAIL 한 소품의 칸은 크기와 원점이 모두 같다(튀지 않는다)
+⑤ 끄기·깨진 값
+FAIL 끄면 원래 방 그대로
+FAIL 저장값이 깨져도 켠 채로 연다
+FAIL 꾸러미를 거듭 받아도 한 번만 놓는다
+FAIL 옛 소품이 없는 방은 건드리지 않는다
+FAIL 빈 자료에도 멈추지 않는다
+실패 26/28
