@@ -74,6 +74,8 @@ async function tapAndMeasure(page, direction) {
     const usable = (room.props || []).filter(p => p && p.samongR103);
     for (const [dx, dy] of [[2,-1],[2,1],[2,2],[1,-2],[2,-2],[1,0]]) {
       const tx = player.x + dx * direction, ty = player.y + dy * direction;
+      // Story region exits work the same way since R3355: a tap on the exit walks there and opens the "previous map" window.
+      if (Object.keys(regionById[zone]?.exits || {}).some(d => { const e = exitPoint(d); return Math.hypot(e.x - tx, e.y - ty) < 2.0; })) continue;
       if (usable.some(p => Math.hypot(p.x - tx, p.y - ty) < (p.samongR103 === 'portal' ? 2.7 : 2.0))) continue;
       const screen = project(tx, ty);
       const x = Math.round(bounds.left + screen.x * bounds.width / W);

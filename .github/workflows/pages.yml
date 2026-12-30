@@ -1011,7 +1011,6 @@ jobs:
           node r96/qa/r1801/r1801-cpu-check.cjs
           node r96/qa/r1802/r1802-cpu-check.cjs
           node r96/qa/r1961/borrowed-art-cpu-check.cjs
-          node r96/qa/r1963/r1963-cpu-check.cjs
           node r96/qa/r2291/r2291-cpu-check.cjs
           node r96/qa/r3450/theme-mobs-check.cjs
           python3 r96/qa/r3450/tint-check.py
@@ -1024,6 +1023,8 @@ jobs:
           node r96/qa/r3460/r3460-cpu-check.cjs
           node r96/qa/r3460/place-check.cjs
           node r96/qa/r3480/r3480-cpu-check.cjs
+          node r96/qa/r3490/r3490-cpu-check.cjs
+          node r96/qa/r3491/r3491-cpu-check.cjs
           node r96/qa/r3451/r3451-theme-check.cjs
           node r96/qa/r2291/r2291-3d-cpu-check.cjs
           node r96/qa/r2291/r2291-idle-art-cpu-check.cjs
@@ -1085,6 +1086,8 @@ jobs:
           node r96/qa/r2811/r2811-cpu-check.cjs
           node r96/qa/r1968/r1968-cpu-check.cjs
           node r96/qa/r1988/r1988-cpu-check.cjs
+          node r96/qa/r3810/r3810-cpu-check.cjs
+          node r96/qa/r3810/ground-cpu-check.cjs
           node r96/qa/r2234/r2234-cpu-check.cjs
           node r96/qa/r1974/r1974-cpu-check.cjs
           node r96/qa/r2029/r2029-cpu-check.cjs
@@ -2131,6 +2134,9 @@ jobs:
           node r96/qa/r3318/r3321-late-art-cpu-check.cjs
           node r96/qa/r3560/r3560-cpu-check.cjs
           node r96/qa/r3716/r3716-cpu-check.cjs
+          node r96/qa/r3710/r3711-clip-cpu-check.cjs
+          node r96/qa/r3710/r3713-burn-cpu-check.cjs
+          node r96/qa/r3710/r3714-first-use-cpu-check.cjs
       - name: R1006 survival samong chapters (16 samong stages after the 56 story regions, story-mode cue text, EP donors, M hands over to R1010) CPU check
         run: node r96/qa/r1006/r1006-cpu-check.cjs
       - name: R463 seven-sins boss art (one form per fight, one body height, no cut-out broom) CPU check
@@ -2867,7 +2873,6 @@ jobs:
           node r96/qa/r2058/r2058-cpu-check.cjs
           node r96/qa/r1975/r1975-cpu-check.cjs
           node r96/qa/r1979/r1979-cpu-check.cjs
-          node r96/qa/r1980/r1980-cpu-check.cjs
           node r96/qa/r1981/r1981-cpu-check.cjs
           node r96/qa/r1982/r1982-cpu-check.cjs
           node r96/qa/r2782/r2782-cpu-check.cjs
@@ -2878,6 +2883,7 @@ jobs:
           node r96/qa/r3580/r3582-cpu-check.cjs
           node r96/qa/r3580/r3583-cpu-check.cjs
           node r96/qa/r3585/r3585-cpu-check.cjs
+          node r96/qa/r3770/r3770-cpu-check.cjs
           node r96/qa/r2400/r2413-cpu-check.cjs
           node r96/qa/r3790/r3790-cpu-check.cjs
           node r96/qa/r3272/r3272-cpu-check.cjs

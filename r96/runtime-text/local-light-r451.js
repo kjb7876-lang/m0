@@ -201,18 +201,20 @@ function mapAt(x,y){const g=o451.grid;if(!g)return[0,0,0];const fx=(x-g.gx0)*g.S
  return out;}
 function lightAt(x,y,opt={}){if(!o451.owned||!finite(x+y))return null;const m=mapAt(x,y),a=o451.amb,h=o451.hero,c=HERO.c;
  const hd=h?Math.hypot(x-h.x,y-h.y)/HERO.r:9,hk=opt.noHero?0:HERO.k*o451.heroK*(1-smooth(0,1,hd));
- const L=[a.c[0]*a.k+m[0]+c[0]*hk,a.c[1]*a.k+m[1]+c[1]*hk,a.c[2]*a.k+m[2]+c[2]*hk];return a.hue?shoulderHue(L):L.map(v=>shoulder(v));}
+ const s=o451.stage,k=s?s.k:0,e=k>0?s.at(x,y):null,D=(v,i)=>e?v*(1+(s.dim[i]-1)*k)+e[i]*k:v,Q=e?1-.28*k:1;/* R3770 무대 빛이 없으면 예전 값 그대로 */
+ const L=[D(a.c[0]*a.k,0)+m[0]*Q+c[0]*hk,D(a.c[1]*a.k,1)+m[1]*Q+c[1]*hk,D(a.c[2]*a.k,2)+m[2]*Q+c[2]*hk];return a.hue?shoulderHue(L):L.map(v=>shoulder(v));}
 
 // ---- 셰이더 덧붙이기 ----------------------------------------------------------------------------------------------
 let U=null;
 function uniforms(T){if(U)return U;U={r451On:{value:0},r451Map:{value:null},r451Box:{value:new T.Vector4(0,0,1,1)},r451Amb:{value:new T.Vector3(1,1,1)},
- r451Hero:{value:new T.Vector4(0,0,6,0)},r451HeroC:{value:new T.Vector3(1,.93,.82)},r451Fl:{value:Array.from({length:4},()=>new T.Vector4(0,0,1,0))},r451Top:{value:.28},r451Hue:{value:0}};return U;}
+ r451Hero:{value:new T.Vector4(0,0,6,0)},r451HeroC:{value:new T.Vector3(1,.93,.82)},r451Fl:{value:Array.from({length:4},()=>new T.Vector4(0,0,1,0))},r451Top:{value:.28},r451Hue:{value:0},
+ /* R3770 보스 무대의 빛: 그림(제곱근으로 담은 빛)·놓인 자리·세기·바탕빛 곱 */r451Stage:{value:null},r451StageBox:{value:new T.Vector4(0,0,1,1)},r451StageK:{value:0},r451StageDim:{value:new T.Vector4(1,1,1,1)}};return U;}
 const HEAD=`#define R451_KNEE ${KNEE}
 #define R451_SH ${SHOULDER}
 #ifndef R451_HKT
 #define R451_HKT .4
 #endif
-uniform float r451On;uniform sampler2D r451Map;uniform vec4 r451Box;uniform vec3 r451Amb;uniform vec4 r451Hero;uniform vec3 r451HeroC;uniform vec4 r451Fl[4];uniform float r451Top;uniform float r451Hue;
+uniform float r451On;uniform sampler2D r451Map;uniform vec4 r451Box;uniform vec3 r451Amb;uniform vec4 r451Hero;uniform vec3 r451HeroC;uniform vec4 r451Fl[4];uniform float r451Top;uniform float r451Hue;uniform sampler2D r451Stage;uniform vec4 r451StageBox;uniform float r451StageK;uniform vec4 r451StageDim;
 varying vec3 r451P;varying vec3 r451N;
 vec3 r451Light(){vec3 n=r451N;bool vert=abs(n.y)<.6;vec2 q=r451P.xz;
  if(vert){vec2 h=n.xz;float hl=length(h);if(hl>1e-4)q+=h/hl*.42;}
@@ -221,7 +223,8 @@ vec3 r451Light(){vec3 n=r451N;bool vert=abs(n.y)<.6;vec2 q=r451P.xz;
  float f=1.;for(int i=0;i<4;i++){vec4 F=r451Fl[i];f+=F.w*(1.-smoothstep(0.,F.z,length(r451P.xz-F.xy)));}lm*=max(f,0.);
  float up=1.;if(vert)up=mix(1.,.5,smoothstep(1.1,3.,r451P.y));else if(r451P.y>.3)up=r451Top;lm*=up;
  float hd=length(r451P.xz-r451Hero.xy)/max(r451Hero.z,.1);float hk=r451Hero.w*(1.-smoothstep(0.,1.,hd))*(vert?.82:(r451P.y>.3?R451_HKT:1.));
- vec3 L=r451Amb+lm+r451HeroC*hk;vec3 Ls=mix(L,R451_KNEE+R451_SH*(1.-exp(-(L-R451_KNEE)/R451_SH)),step(vec3(R451_KNEE),L));
+ vec3 am=r451Amb;if(r451StageK>0.){vec2 sv=(q-r451StageBox.xy)*r451StageBox.zw,sc=abs(sv-.5);vec3 st=texture2D(r451Stage,sv).rgb;am*=mix(vec3(1.),r451StageDim.rgb,r451StageK);lm*=mix(1.,.72,r451StageK);am+=st*st*(r451StageDim.w*r451StageK*up*(1.-smoothstep(.44,.5,max(sc.x,sc.y))));}
+ vec3 L=am+lm+r451HeroC*hk;vec3 Ls=mix(L,R451_KNEE+R451_SH*(1.-exp(-(L-R451_KNEE)/R451_SH)),step(vec3(R451_KNEE),L));
  float r451Mx=max(L.r,max(L.g,L.b));vec3 Lh=r451Mx>R451_KNEE?L*((R451_KNEE+R451_SH*(1.-exp(-(r451Mx-R451_KNEE)/R451_SH)))/r451Mx):Ls;L=mix(Ls,Lh,r451Hue);
  return mix(vec3(1.),L,r451On);}
 `;
@@ -320,6 +323,7 @@ function update(r,frame){const want=wantFor(frame);const u=uniforms(r.T);
      if(t<o451.stutterUntil&&o451.stutterIdx===Math.round(l.x*31+l.y*17))w=-.45;}}
    u.r451Fl.value[n++].set(l.x,l.y,l.r*.85,w);}}
  for(;n<4;n++)u.r451Fl.value[n].set(0,0,1,0);
+ {const s=o451.stage;if(s&&s.k>0&&s.map){u.r451Stage.value=s.map;u.r451StageBox.value.set(s.box[0],s.box[1],s.box[2],s.box[3]);u.r451StageDim.value.set(s.dim[0],s.dim[1],s.dim[2],s.max);u.r451StageK.value=s.k;}else{u.r451StageK.value=0;u.r451Stage.value=null;}}
  u.r451On.value=1;o451.owned=true;stats.owned++;}
 
 // 바닥 소품(그림 명령 줄): 발밑 빛으로 색을 곱하고 그리기 뒤 되돌린다(R89 소품 어둡게와 같은 자리·방식).
@@ -382,7 +386,7 @@ function settingsSection(){const panel=typeof document!=='undefined'&&document.g
 if(typeof showSettings==='function'){const base=showSettings;showSettings=function(...a){const r=base.apply(this,a);try{if(!disposed)settingsSection();}catch(e){fail(e);}return r;};}
 
 function dispose(){disposed=true;if(timer)clearInterval(timer);o451.owned=false;if(U)U.r451On.value=0;try{o451.tex?.dispose?.();}catch(_){}o451.tex=null;o451.data=null;o451.B=null;o451.grid=null;o451.layout=null;}
-window.__STORYWORLD_LOCAL_LIGHT_R451__=Object.freeze({revision:REV,storageKey:KEY,types:TYPE,ambient:AMB,ambientIn:AMB_IN,ambientCave:AMB_CAVE,prefs:()=>({...prefs}),set,owns,lightAt,lights,glowHoles,glowEdge,classify,ambientFor,night:id=>nightOf(id),dispose,
+window.__STORYWORLD_LOCAL_LIGHT_R451__=Object.freeze({revision:REV,storageKey:KEY,types:TYPE,ambient:AMB,ambientIn:AMB_IN,ambientCave:AMB_CAVE,prefs:()=>({...prefs}),set,owns,lightAt,/* R3770 */stage:v=>{o451.stage=v||null;},lights,glowHoles,glowEdge,classify,ambientFor,night:id=>nightOf(id),dispose,
  pure:Object.freeze({wallBox,grid,seen,bell,shoulder,shoulderHue,bakeAcc,bakeDelta,lightContrib,markTiles,lightKey,posHash,sceneSig,floorOwned,litRow,eligible,drawnProp,patchMaterial:patch,LMAX,KNEE,SHOULDER,TILE,FIRE_OK:[...FIRE_OK],REACH,GLOW_SCALE,GLOW_FAM}),
  inspect:()=>({revision:REV,prefs:{...prefs},owned:o451.owned,stats:{...stats},lastError,family:lightCache?.fam||null,indoor:lightCache?.indoor??null,place:lightCache?.place||null,ambient:o451.amb,
   lights:o451.lights.map(l=>({x:+l.x.toFixed(2),y:+l.y.toFixed(2),type:l.type,src:l.src,id:l.id})),grid:o451.grid?{W:o451.grid.W,H:o451.grid.H,S:o451.grid.S}:null,
