@@ -1,0 +1,60 @@
+FAIL 브라우저 탭 이름 = 합일 "StoryWorld · 합일몽세"
+FAIL 위쪽 띠의 이름 = 合一 "<header><div class=\"brand\">HAPIL<small>合一夢世 · STORY WORLD 05</small></div><div class=\"regi"
+FAIL 맨 처음 준비 창의 이름 = 합일 "<div id=\"modal\"><section id=\"panel\" class=\"r2066B\"><div class=\"eyebrow\">합일몽세</div><h1>합일몽세</h1><p>이야기와 그림을 준비합니다.</p><div class=\"loader\"><i "
+FAIL 게임 화면을 읽어 주는 이름과 목표 칸 윗글에 옛 이름이 없음 
+FAIL index.html 의 창·메뉴·단추 글에 진명이 남아 있지 않음(정본 글과 결말 창 제외) [[4,"\"#0a0d12\"><title>StoryWorld · 합일몽세</title>"],[122,"div class=\"brand\">HAPIL<small>合一夢世 · STORY WORLD 0"],[123,"<canvas id=\"game\" aria-label=\"합일몽세 연결형 월드\"></canva"],[126,"\"r2066B\"><div class=\"eyebrow\">합일몽세</div><h1>합일몽세</"],[126,"class=\"eyebrow\">합일몽세</div><h1>합일몽세</h1><p>이야기와 그림을"],[372,"PIL / STORY WORLD 02</div><h1>합일몽세</h1><p>기억을 지나, "],[386,"DOWNLOAD / '+layer+'</div><h2>합일몽세<
+FAIL 창에 찍히는 옛 영어 이름(StoryWorld 05 등)이 없음 [[4,"nt=\"#0a0d12\"><title>StoryWorld · 합일몽세</title>"],[122,">HAPIL<small>合一夢世 · STORY WORLD 05</small></div><d"],[123,"ass=\"eyebrow\">QUEST / STORYWORLD</div><strong id=\""],[156,"/* HAPIL StoryWorld 02. Standalone loca"],[372,"s=\"eyebrow\">HAPIL / STORY WORLD 02</div><h1>합일몽세</"],[990,"/* StoryWorld 03: independent ada"],[1287,"extContent='HAPIL / STORY WORLD 05';"],[1288,"textContent='합일몽세 · 
+FAIL save-file-r2660.js 의 화면 글·파일 이름에 진명이 없음 " Error('파일이 너무 큽니다. 합일몽세에서 내려받은 세이브 파일인지 확인하"
+FAIL ui-craft-r2293.js 의 화면 글·파일 이름에 진명이 없음 "nd(el('b','',name||'합일몽세'));const l=[lv?'레벨 "
+ok   first-face-r2066.js 의 화면 글·파일 이름에 진명이 없음
+FAIL 내려받는 세이브 파일 이름 = 합일_세이브_… 
+ok   저장 규격과 저장 열쇠는 그대로
+ok   정본 글(제8부 — 사이비 합일몽세, 최종장)은 그대로
+ok   최종장 제목은 그대로
+FAIL 이름을 정하는 짧은 코드가 준비 창보다 먼저 옴(이름이 바뀌며 깜빡이지 않음) 
+FAIL 처음 온 기기: 합일 [null,"합일"]
+FAIL 진명을 본 기기: 준비 창부터 합일몽세 [null,"합일"]
+FAIL 저장이 막힌 브라우저에서도 오류 없이 합일 null
+FAIL 열쇠에 다른 값이 들어 있으면 합일로 둠 
+FAIL 오버레이가 오류 없이 읽힘 null
+FAIL 판정: 본편을 모두 깬 저장 → 진명 "없음"
+FAIL 판정: 깬 뒤 사몽으로 건너간 저장 → 진명 "없음"
+FAIL 판정: 빈 슬롯 → 합일 "없음"
+FAIL 판정: 막 시작한 저장 → 합일 "없음"
+FAIL 판정: 마지막 기억 바로 앞까지(cult03) → 합일 "없음"
+FAIL 판정: 마지막 기억만 적히고 결말은 아직 → 합일 "없음"
+FAIL 판정: 결말 표시만 있고 기억이 없음(손댄 저장) → 합일 "없음"
+FAIL 판정: 사몽 쪽 결말만 → 합일 "없음"
+FAIL 판정: 영화 모드로 끝까지 본 저장 → 합일 "없음"
+FAIL 판정: 글자로 적힌 값("true") → 합일 "없음"
+FAIL 판정: 모양이 깨진 저장 → 합일 "없음"
+FAIL 판정: 글자 → 합일 "없음"
+FAIL 이미 본편을 깬 사람(2번 슬롯): 첫 화면에서 드러나고 기억됨 [null,{},null]
+FAIL 첫 화면을 다시 열어도 연출은 한 번뿐 
+FAIL 깬 저장을 새 게임으로 덮어써도 진명은 남고 연출은 되풀이하지 않음 
+FAIL 아직 못 깼고 슬롯 하나가 손상된 사람: 합일, 오류 없음 [{},null]
+FAIL 본편 마지막 기억을 깬 순간: 결말 창 위에서 드러나고 탭 이름도 바뀜 [{},null,"합일"]
+FAIL 결말 창을 다시 열어도 한 번뿐 
+FAIL 사몽 결말 창에서는 드러나지 않음 
+FAIL 777 시험 진행: 연출은 보이지만 이름은 기억하지 않음 [{},null]
+FAIL 영화 모드에서는 드러나지 않음(스토리 모드만) 
+FAIL 연출을 꺼도 이름은 바뀜 
+FAIL 저장이 막힌 브라우저: 이번 창에서는 진명 null
+FAIL 저장이 막혀도 같은 창에서 되풀이하지 않음 
+FAIL 길이 4~10초 0
+FAIL 연출 자료와 계산이 있음 
+FAIL logo.webp 있음 · 출처 기록 · 배포 목록 일치 · 200KB 아래 
+FAIL logo-true.webp 있음 · 출처 기록 · 배포 목록 일치 · 200KB 아래 
+FAIL strokes.webp 있음 · 출처 기록 · 배포 목록 일치 · 200KB 아래 
+FAIL 코드 안 조각 자리표 = strokes.json 
+FAIL 글꼴 사용 허가문 
+FAIL runtime-text 사본·배포 목록 = client-source 
+FAIL index.html: 첫 화면 코드 뒤 
+FAIL verify-r96-public.py 기대 목록 
+FAIL pages.yml CPU 검사 줄 
+FAIL 준비 창과 첫 화면이 같은 이름 그림을 씀(진명이면 진명 그림) 
+FAIL 계속 도는 타이머 없음 
+FAIL 움직임 줄이기 설정을 따름 
+ok   저장과 진행을 건드리지 않음
+
+R4000 cpu: 5/58 통과

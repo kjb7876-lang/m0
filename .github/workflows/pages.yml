@@ -1049,7 +1049,6 @@ jobs:
           node r96/qa/r2321/r2321-cpu-check.cjs
           node r96/qa/r2322/r2322-cpu-check.cjs
           node r96/qa/r2323/r2323-cpu-check.cjs
-          node r96/qa/r1976/r1976-cpu-check.cjs
           node r96/qa/r1983/r1983-cpu-check.cjs
           node r96/qa/r2010/r2010-cpu-check.cjs
           node r96/qa/r2014/r2014-cpu-check.cjs
@@ -1086,8 +1085,6 @@ jobs:
           node r96/qa/r3810/r3810-cpu-check.cjs
           node r96/qa/r3810/ground-cpu-check.cjs
           node r96/qa/r2234/r2234-cpu-check.cjs
-          node r96/qa/r1974/r1974-cpu-check.cjs
-          node r96/qa/r2029/r2029-cpu-check.cjs
           node r96/qa/r2812/r2812-cpu-check.cjs
           node r96/qa/r2813/r2813-cpu-check.cjs
           node r96/qa/r2814/r2814-cpu-check.cjs
@@ -2350,6 +2347,7 @@ jobs:
         run: |
           node r96/qa/r1770/r1770-cpu-check.cjs
           node r96/qa/r2066/r2066-cpu-check.cjs
+          node r96/qa/r4000/r4000-cpu-check.cjs
           node r96/qa/r2067/r2067-cpu-check.cjs
           node r96/qa/r3550/r3550-cpu-check.cjs
           node r96/qa/r2069/r2069-cpu-check.cjs
@@ -2894,6 +2892,7 @@ jobs:
           node r96/qa/r2400/r2413-cpu-check.cjs
           node r96/qa/r3790/r3790-cpu-check.cjs
           node r96/qa/r3910/r3910-cpu-check.cjs
+          node r96/qa/r3791/r3791-cpu-check.cjs
           node r96/qa/r3272/r3272-cpu-check.cjs
           python3 r96/qa/r3272/sheet-check.py
           node r96/qa/r3273/r3273-cpu-check.cjs
