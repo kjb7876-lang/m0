@@ -6939,8 +6939,8 @@
     },
     {
       "path": "assets/mob3d/r3829-rain-crosswalk-echo.glb",
-      "bytes": 716236,
-      "sha256": "638b9fb3e54ff03a592c3df100e85ff7b17c920dffa49b44fc0a964c93211c94"
+      "bytes": 717640,
+      "sha256": "88bc3f2f1cd4d41fa2bbcc4b73ce36f5e9cc384556e0d8918f49eba41cde2d58"
     },
     {
       "path": "assets/mob3d/r3830-root-spilled-afterimage.glb",
@@ -106004,7 +106004,7 @@
     }
   ],
   "fileCount": 21200,
-  "totalBytes": 3025228452,
+  "totalBytes": 3025229856,
   "webHTMLSha256": "06acda523709348254efb3783c3f09ba61398a4f5c166963cc57865bb88a0acc",
   "largest": [
     {
