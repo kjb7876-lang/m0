@@ -9,7 +9,9 @@ const REV='R206-ground-2',KEY='storyworld.r206.ground';
 let prefs={on:true,contact:true};try{const s=JSON.parse(localStorage.getItem(KEY)||'null');for(const k of ['on','contact'])if(typeof s?.[k]==='boolean')prefs[k]=s[k];}catch(_){}
 const stats={skipped:0,kept:0,contacts:0,errors:0};let lastError=null;const fail=e=>{stats.errors++;lastError=String(e?.message||e).slice(0,160);};
 const FLY_NAME=/유령|망령|혼령|원혼|잔영|박쥐|나방|날개|비행|부유|떠도는|wisp|ghost|bat|moth|wing|fly|hover|float/i;
-function floating(e,opt){try{if(e?.r208Mob)return false;/* R208 땅 몹 그림 */if(Number(e?.visualLiftPx)>0.5||Number(opt?.lift)>0.02)return true;if(window.__STORYWORLD_POLISH_R100__?.artOf?.(e)?.fly)return true;
+// R3810: 땅을 걷는 새 3D 몹은 바탕 그림이 유령이어도 땅에 선다
+const stands=e=>{try{return window.__STORYWORLD_MOB3D_R1410__?.grounded?.(e)===true;}catch(_){return false;}};
+function floating(e,opt){try{if(e?.r208Mob||stands(e))return false;/* R208 땅 몹 그림 */if(Number(e?.visualLiftPx)>0.5||Number(opt?.lift)>0.02)return true;if(window.__STORYWORLD_POLISH_R100__?.artOf?.(e)?.fly)return true;
  return FLY_NAME.test(String(e?.name||'')+' '+String(e?.nativeId||'')+' '+String(e?.r200Shade||''));}catch(err){fail(err);return false;}}
 let cur=null,painted=false;
 const clamp=(x,lo,hi)=>Math.min(hi,Math.max(x,lo));
