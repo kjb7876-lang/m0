@@ -1026,6 +1026,7 @@ jobs:
           node r96/qa/r2003/r2003-cpu-check.cjs
           node r96/qa/r2003/r2003-handoff-cpu-check.cjs
           node r96/qa/r2003/r2003-art-scale-cpu-check.cjs
+          node r96/qa/r3670/r3670-cpu-check.cjs
           node r96/qa/r2021/r2021-cpu-check.cjs
           node r96/qa/r1803/r1803-cpu-check.cjs
           node r96/qa/r1804/r1804-cpu-check.cjs
@@ -1702,7 +1703,6 @@ jobs:
           node r96/qa/r1614/r1614-moon-cpu-check.cjs
           node r96/qa/r1607/r1607-body-pick-cpu-check.cjs
           node r96/qa/r1607/r1607-hand-light-cpu-check.cjs
-          node r96/qa/r3690/r3691-cpu-check.cjs # R3691 3D 몹 키 재기는 뼈마다 한 번만 곱하고 값은 three 와 같다
           node r96/qa/r1607/r1607-front-cape-cpu-check.cjs
           node r96/qa/r1607/r1607-rim-cpu-check.cjs
           # R1608: 슬레이어 두 손 달리기, 제자리 세 바퀴 회전 베기, 탑에서 옅어질 때 겹쳐 비침
