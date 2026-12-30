@@ -103,3 +103,4 @@ DT=track([(0,ST),(.10,dict(hip=(.012,-.050,-.090),hipR=(-5,-4,3),spine=(-6,5,3),
 def clips():
     OPT.update(sole=((-.098,.158),(-.098,-.060),(-.085,.178)),leg=.105,floor=.02,shin=(.112,.085),follow=.8)
     return [('Idle',idle,3.2,True,30),('Walk',walk,WT,True,60),('Attack',AT,1.,False,60),('Hit',HT,.44,False,60),('Death',DT,1.6,False,60)]
+TONE=(.80,.92)   # 게임 화면에서 원화보다 밝고 얼룩져 보여 낮춘다

@@ -148,3 +148,4 @@ def clips():
     def post(G,T,q):
         for n in 'LR':G['pd'+n]=half(G['chest'],G['ua'+n],.38);T['pd'+n]=T['chest']+G['chest']@(RP['pd'+n]-RP['chest'])
     OPT['post']=post;return [('Idle',idle,3.2,True,30),('Walk',walk,WT,True,60),('Attack',AT,1.,False,60),('Hit',HT,.44,False,60),('Death',DT,1.6,False,60)]
+TONE=(.74,.92)   # 게임 화면에서 원화보다 밝고 얼룩져 보여 낮춘다

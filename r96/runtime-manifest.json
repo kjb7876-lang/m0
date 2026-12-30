@@ -6659,23 +6659,23 @@
     },
     {
       "path": "assets/mob3d/r3813-white-coat-restrainer.glb",
-      "bytes": 588624,
-      "sha256": "446cbf0d93b07ed199c08c837374f31acdbcf94c2770420d2aa6d1cda8b368bb"
+      "bytes": 557080,
+      "sha256": "56201ffa596837617cc6de84d811bda3e30215070e01405b193f2f39ae219a73"
     },
     {
       "path": "assets/mob3d/r3814-stitched-herald.glb",
-      "bytes": 664332,
-      "sha256": "eccc60e7b34071d24dbcc83766c0ac348111bb814c0f2926d5478ae7b794840c"
+      "bytes": 615428,
+      "sha256": "aa291e8a322a05299c9628169eb70227fba692eb5e0c0113eab3c1fbdbd032b0"
     },
     {
       "path": "assets/mob3d/r3815-drug-craver.glb",
-      "bytes": 487988,
-      "sha256": "f417f370c81c0d83dd525841782673336f5549e00165034112c4a2fbd8a305fc"
+      "bytes": 461900,
+      "sha256": "de9b7246bd448ae6b16b4fd53dd8eb061f98fcf1ef26126852759c8962eb8fc5"
     },
     {
       "path": "assets/mob3d/r3816-wall-erosion-seal-soldier.glb",
-      "bytes": 612280,
-      "sha256": "475ca546981f6d9868198888611ec092361321f93affdaa0ed71b612e97d906d"
+      "bytes": 546400,
+      "sha256": "b124f0eaca42c84a3130ce043fc6dd74e74a1851ab83af5fa886d4553b7cbdf7"
     },
     {
       "path": "assets/murder/hotel_clerk.png",
@@ -105254,7 +105254,7 @@
     }
   ],
   "fileCount": 21050,
-  "totalBytes": 2984789984,
+  "totalBytes": 2984617568,
   "webHTMLSha256": "d246c9da7f1333183371c0c27d628e63538ed9b2d681f58c7b1e8869239efe7f",
   "largest": [
     {
