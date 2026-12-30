@@ -9,13 +9,84 @@ const G=(f,d)=>{try{const v=f();return v===undefined?d:v;}catch(_){return d;}},f
 const clamp=(v,a=0,b=1)=>v<a?a:v>b?b:v,mix=(a,b,k)=>a+(b-a)*k,smooth=(a,b,v)=>{const k=clamp((v-a)/(b-a));return k*k*(3-2*k);};
 
 // ── 셈(그림과 떨어져 검사할 수 있는 것) ──
-const RULE=Object.freeze({lights:12,occ:10,max:2.4,flash:.34,size:160,sizeLow:96,span:22,fx:16,cells:32,lead:.8,gap:.12,after:5,hole:.1});
+const RULE=Object.freeze({lights:12,occ:10,max:2.4,flash:.34,size:160,sizeLow:96,span:22,fx:16,cells:32,lead:.8,gap:.12,after:5,hole:.1,/* 돌먼지: 가운데 불길에 가리지도, 영웅을 덮지도 않게 보스 곁(영웅 반대쪽)으로 비켜 인다 */dust:Object.freeze({s:1.6,at:.9})});
 /* 구운 그림(assets/r3770/fx.webp, 한 칸 256): erupt = 혼불이 솟는다 · dust = 땅이 터져 먼지가 퍼진다. foot = 그림 아래에서 바닥까지의 비율, over = 영웅·보스 몸 앞에 겹칠 때의 진하기 */
-const FX=Object.freeze({erupt:Object.freeze({at:0,n:16,dur:.86,s:3,foot:.10,a:.95,over:.4,add:.2}),dust:Object.freeze({at:16,n:16,dur:.95,s:3.4,foot:.34,a:.86,over:.42,add:0})});
+const FX=Object.freeze({erupt:Object.freeze({at:0,n:16,dur:.86,s:3.8,foot:.10,a:.95,over:.4,add:.2}),dust:Object.freeze({at:16,n:16,dur:.95,s:3.4,foot:.10,a:.86,over:.42,add:0})});
 /* 보스마다 한 줄: 다른 보스로 넓힐 때 여기에 더한다. 바탕빛은 [빨강,초록,파랑] 곱 */
 const BOSSES=Object.freeze({dist04:Object.freeze({src:'assets/r3770/dist04.webp',floor:'assets/r3770/floor.webp',tall:.8,
  dim:Object.freeze({before:[.26,.31,.44],fight:[.335,.39,.54],turn:[.28,.33,.48],last:[.21,.25,.38]}),moon:Object.freeze({c:[.33,.40,.54],d:[.80,-.60],len:3.8,pool:[5.5,11]}),
- soul:[.30,.58,1.08],crest:[.20,.48,.96],blow:[.74,.90,1.12],hit:[1.05,.84,.62]})});
+ soul:[.30,.58,1.08],crest:[.20,.48,.96],blow:[.74,.90,1.12],hit:[1.05,.84,.62],drop:['flame'],
+  /* 빛나는 자리: 칼 무덤 일곱. 칼 앞쪽 문양이 켜진 만큼 빛난다 */posts:k=>k.things.filter(q=>q.kind==='sword').map(q=>{const C=k.seat(),d=Math.hypot(C.x-q.x,C.y-q.y)||1;return{x:q.x+(C.x-q.x)/d*.75,y:q.y+(C.y-q.y)/d*.75,i:q.i,on:0};}).concat(k.things.filter(q=>q.kind==='crest'&&q.life===Infinity).map(q=>({i:q.i,on:1})))}),
+ /* R3771 거미동굴의 보라검천사: 천장에서 뻗은 거미줄이 보랏빛을 머금고, 동굴 바위의 물기가 그 빛을 되비춘다. keep = 원래 장면의 문양과 그림을 그대로 두고 빛을 얹는다 */
+ dist01:Object.freeze({keep:true,lift:.7,floor:'assets/r3770/rock.webp',fx:'assets/r3770/fx-violet.webp',groove:0,
+  dim:Object.freeze({before:[.29,.25,.38],fight:[.38,.345,.47],turn:[.31,.27,.41],last:[.25,.21,.33]}),moon:Object.freeze({c:[.40,.37,.48],d:[.70,-.71],len:3.4,pool:[5.5,11]}),
+  soul:[.60,.34,.98],crest:[.46,.36,.70],blow:[.98,.84,1.15],hit:[1.05,.86,.66],bits:['feather','shard'],
+  posts:k=>k.strands.filter(q=>q.kind==='line'&&q.i<9).map(q=>({x:q.p[0][0],y:q.p[0][2],i:Math.min(6,Math.floor(q.i*7/9)),on:q.grow>.5?1:0}))}),
+ /* 늪의 뿔악마 군주: 물 위로 뜬 얼굴과 손이 흐린 물빛을 낸다. 땅이 물이라 붉은 불 대신 창백한 도깨비불이 솟는다 */
+ dist02:Object.freeze({keep:true,floor:'assets/r3770/mire.webp',fx:'assets/r3770/fx-mire.webp',groove:.12,drop:['burst'],
+  dim:Object.freeze({before:[.28,.34,.33],fight:[.40,.48,.46],turn:[.33,.41,.38],last:[.25,.31,.30]}),moon:Object.freeze({c:[.40,.48,.44],d:[.80,-.60],len:3.6,pool:[5.5,11]}),
+  soul:[.34,.84,.62],crest:[.40,.74,.56],blow:[.86,1.10,.94],hit:[1.05,.86,.60],bits:['weed','drop'],
+  posts:k=>k.things.filter(q=>(q.kind==='face'||q.kind==='hand'&&q.i%2===0)).map(q=>({x:q.x,y:q.y,i:q.kind==='face'?q.i:4+q.i/2,on:clamp(q.rise*1.25)}))}),
+ /* 무너진 성의 핏빛 수호로 추격자: 일곱 기둥 밑의 불이 진짜 빛과 그림자를 만들고, 깨진 돌 틈으로 핏빛이 흐른다 */
+ dist03:Object.freeze({keep:true,lift:.5,/* 붉은 보스 뒤의 붉은 불은 이만큼만 밝다 */veil:.42,floor:'assets/r3770/slab.webp',fx:'assets/r3770/fx-blood.webp',groove:0,flick:true,
+  dim:Object.freeze({before:[.33,.25,.25],fight:[.47,.37,.36],turn:[.38,.28,.28],last:[.29,.21,.22]}),moon:Object.freeze({c:[.46,.38,.37],d:[.62,-.78],len:3.8,pool:[5.5,11]}),
+  soul:[1.10,.24,.14],crest:[1.10,.46,.18],blow:[1.18,.72,.46],hit:[1.10,.84,.58],bits:['ash','stone'],
+  posts:k=>{const a=k.strands.filter(q=>q.i>=0&&q.i<7&&(q.kind==='chain'||q.kind==='stub'||q.kind==='ghost'));return a.map(q=>({x:q.p[0][0],y:q.p[0][2],i:q.i,on:q.kind==='ghost'?q.to>0?1:0:q.kind==='stub'?.7:q.grow>.6?.5:0}));}}),
+ /* R3772 일곱 기둥의 숨이 끊긴 전령: 일곱 불자리가 그대로 일곱 등이 된다. 처치하면 하나씩 꺼지고 그때마다 그 자리가 어두워진다 */
+ dist05:Object.freeze({keep:true,thin:'fire',lift:.5,floor:'assets/r3770/ember.webp',fx:'assets/r3770/fx-amber.webp',groove:0,flick:true,
+  dim:Object.freeze({before:[.27,.26,.29],fight:[.37,.35,.375],turn:[.30,.28,.30],last:[.24,.215,.235]}),moon:Object.freeze({c:[.42,.39,.42],d:[.72,-.70],len:3.8,pool:[5.5,11]}),
+  soul:[1.06,.56,.20],crest:[1.06,.52,.18],blow:[1.18,.84,.50],hit:[1.10,.86,.60],bits:['stone','ash'],
+  posts:k=>k.strands.filter(q=>q.kind==='fire').map(q=>({x:q.p[0][0],y:q.p[0][2],i:q.i,on:q.to>0?1:0}))}),
+ /* 추락의 발록: 등장 때 솟는 다섯 불기둥과 허공에 뜬 문양 조각이 검붉은 빛을 낸다. 바닥은 가운데로 꺼지며 조각난 판이다 */
+ dist06:Object.freeze({keep:true,air:true,lift:.5,veil:.55,/* 화면에 놓인 것이 가장 많은 곳이라 빛 그림을 작게 굽는다(그림자는 어차피 부드럽다) */size:96,floor:'assets/r3770/abyss.webp',fx:'assets/r3770/fx-abyss.webp',groove:0,flick:true,
+  dim:Object.freeze({before:[.26,.235,.235],fight:[.355,.33,.325],turn:[.30,.265,.255],last:[.235,.205,.205]}),moon:Object.freeze({c:[.42,.38,.37],d:[.66,-.75],len:4.0,pool:[5.5,11]}),
+  /* 온몸이 타는 보스라 발밑의 빛은 몸의 불빛이다 */body:Object.freeze({c:[1.12,.50,.17],k:1.55}),/* 심사 R3772: 자줏빛은 마법으로 읽힌다. 금도 문양도 번쩍임도 불의 주황으로 */soul:[1.06,.42,.065],crest:[1.04,.44,.15],blow:[1.18,.74,.40],hit:[1.10,.82,.56],ache:[.98,.44,.24],bits:['stone','ash'],
+  posts:k=>k.things.filter(q=>q.kind==='rune').map(q=>({x:q.x,y:q.y,i:q.i,on:.75})).concat(k.strands.filter(q=>q.kind==='pyre').map(q=>({x:q.p[0][0],y:q.p[0][2],i:q.i+1,on:q.to>0?1:0})))}),
+ /* R3860 피로 물든 병원의 백의 안정화 감독: 천장에 매단 형광등 여섯이 진짜 빛이다. 깜빡이고, 깨지면 그 자리가 어두워진다 */
+ ep1a08:Object.freeze({keep:true,hush:true,size:112,lift:.5,floor:'assets/r3770/ward.webp',fx:'assets/r3770/fx-ward.webp',groove:0,flick:true,
+  dim:Object.freeze({before:[.24,.27,.27],fight:[.35,.385,.38],turn:[.29,.30,.30],last:[.22,.245,.245]}),moon:Object.freeze({c:[.38,.42,.41],d:[.70,-.71],len:3.6,pool:[5.5,11]}),
+  soul:[.62,.94,.88],crest:[.60,.88,.82],blow:[.92,1.12,1.06],hit:[1.08,.84,.72],bits:['paper','glass'],
+  posts:k=>k.things.filter(q=>q.kind==='lamp').map(q=>({x:q.x,y:q.y,i:q.i,on:q.cell===k.S?.D.C.tube&&q.life===Infinity?1:0}))}),
+ /* 주사실의 중독을 부르는 주사기 환영체: 천사의 날개처럼 보이는 금빛 줄이 바닥을 물들인다. 줄이 끊기면 빛도 식는다 */
+ ep1a09:Object.freeze({keep:true,eye:.26,hush:true,size:112,lift:.5,floor:'assets/r3770/grace.webp',fx:'assets/r3770/fx-grace.webp',groove:0,
+  dim:Object.freeze({before:[.26,.275,.25],fight:[.365,.375,.335],turn:[.30,.30,.265],last:[.235,.25,.235]}),moon:Object.freeze({c:[.42,.42,.37],d:[.75,-.66],len:3.7,pool:[5.5,11]}),
+  soul:[1.0,.80,.32],crest:[.94,.70,.28],blow:[1.14,1.0,.66],hit:[1.08,.88,.64],bits:['leaf','glass'],
+  posts:k=>k.strands.filter(q=>q.kind==='wing'&&q.n%2===1&&q.n<6).map(q=>({x:q.p[3][0],y:q.p[3][2],i:(q.n-1)+(q.side>0?1:0),on:q.grow>.5&&q.row===k.S?.D.K.warm?.85:0}))}),
+ /* 환자와 중독의 도시의 오만의 폐허핵: 허공에 뜬 유리 조각이 달빛을 받아 바닥에 흩뿌린다 */
+ ep1a10:Object.freeze({keep:true,rel:.5,hush:true,size:112,lift:.5,floor:'assets/r3770/street.webp',fx:'assets/r3770/fx-moon.webp',groove:0,
+  dim:Object.freeze({before:[.25,.275,.33],fight:[.355,.385,.445],turn:[.29,.315,.37],last:[.225,.25,.305]}),moon:Object.freeze({c:[.39,.44,.54],d:[.80,-.60],len:4.0,pool:[5.5,11]}),
+  soul:[.66,.78,1.04],crest:[.56,.68,.96],blow:[.98,1.06,1.18],hit:[1.06,.86,.68],bits:['shard','paper'],
+  posts:k=>k.things.filter(q=>(q.kind==='glass'||q.kind==='self')&&q.life===Infinity).map(q=>q.kind==='self'?{x:q.x,y:q.y,i:4+q.i,on:.7*clamp(q.rise*1.2)}:{x:q.x,y:q.y,i:q.i>>1,on:.8}).filter((q,i,a)=>a.findIndex(v=>v.i===q.i)===i)}),
+ /* 천사의 가면의 루시퍼: 떠 있는 얼굴마다 뼈처럼 흰 빛을 낸다. 가면이 떨어지면 어두워지고 병원 창문에 하나씩 불이 켜진다 */
+ ep1a11:Object.freeze({keep:true,hush:true,size:112,lift:.5,floor:'assets/r3770/visage.webp',fx:'assets/r3770/fx-visage.webp',groove:0,
+  dim:Object.freeze({before:[.22,.205,.23],fight:[.262,.243,.276],turn:[.235,.21,.235],last:[.21,.20,.22]}),moon:Object.freeze({c:[.275,.252,.28],d:[.68,-.73],len:3.9,pool:[5.5,11]}),
+  soul:[.74,.56,.52],crest:[.70,.555,.51],blow:[.92,.80,.74],hit:[.86,.65,.51],bits:['black','shard'],
+  posts:k=>k.things.filter(q=>(q.kind==='face'||q.kind==='window')&&q.i<7).map(q=>({x:q.x,y:q.y,i:q.i,on:q.kind==='window'?1:.7}))}),
+ /* R3861 솔로몬의 봉인식의 검은 바다: 물에서 솟은 형상마다 깊은 물빛을 머금는다. 마주한 것이 가라앉으면 그 자리도 어두워진다 */
+ ep1b01:Object.freeze({keep:true,hush:true,size:112,lift:.5,floor:'assets/r3770/sea.webp',fx:'assets/r3770/fx-sea.webp',groove:0,drop:['spout'],
+  dim:Object.freeze({before:[.23,.275,.30],fight:[.33,.385,.415],turn:[.27,.32,.345],last:[.215,.25,.275]}),moon:Object.freeze({c:[.36,.42,.46],d:[.74,-.67],len:3.7,pool:[5.5,11]}),
+  soul:[.19,.80,.93],crest:[.24,.70,.80],blow:[.78,1.08,1.16],hit:[1.06,.86,.64],bits:['drop','shard'],
+  posts:k=>k.things.filter(q=>q.kind==='demon'&&q.i<7).map(q=>({x:q.x,y:q.y,i:q.i,on:clamp(q.rise*1.1)}))}),
+ /* 나태의 집의 쓰레기 산: 켜 둔 텔레비전이 누런 빛을 내고, 창을 가린 검은 비닐 틈으로 빛이 샌다. 비닐이 뜯길 때마다 아침빛이 든다 */
+ ep1b02:Object.freeze({keep:true,hush:true,size:96,lift:.5,floor:'assets/r3770/heap.webp',fx:'assets/r3770/fx-mold.webp',groove:0,flick:true,
+  dim:Object.freeze({before:[.265,.265,.235],fight:[.375,.375,.325],turn:[.31,.305,.265],last:[.24,.24,.225]}),moon:Object.freeze({c:[.42,.41,.36],d:[.71,-.70],len:3.6,pool:[5.5,11]}),
+  soul:[.74,.86,.36],crest:[.92,.82,.50],blow:[1.10,1.06,.74],hit:[1.08,.86,.62],bits:['note','dust'],
+  posts:k=>{const s=k.S,o=s?.snapped?.5:.2;return k.things.filter(q=>q.kind==='tv').map(q=>({x:q.x+.35,y:q.y+.35,i:0,on:q.life===Infinity?.7:0})).concat([0,-.36,.36,-.72,.72].map((a,n)=>{const[x,y]=k.around(a,4.4);return{x,y,i:n+1,on:o+(1-o)*clamp((s?.lit||0)-n)};}));}}),
+ /* 금이 간 안경의 뱀: 떠 있는 유리 조각이 뱀의 눈빛을 되비춘다. 유리가 깨지는 동안은 어둡다가 새 조각이 떠오르면 돌아온다 */
+ ep1b03:Object.freeze({keep:true,hush:true,size:96,lift:.5,floor:'assets/r3770/lens.webp',fx:'assets/r3770/fx-venom.webp',groove:0,
+  dim:Object.freeze({before:[.205,.23,.22],fight:[.24,.27,.257],turn:[.21,.235,.225],last:[.205,.225,.215]}),moon:Object.freeze({c:[.205,.235,.226],d:[.78,-.63],len:3.8,pool:[5.5,11]}),
+  /* 이 방은 바닥이 희어서 같은 빛도 하얗게 뜬다: 빛을 낮춘다 */soul:[.145,.51,.23],crest:[.26,.48,.35],blow:[.51,.69,.56],hit:[.86,.70,.54],bits:['glass','ash'],
+  posts:k=>k.things.filter(q=>q.kind==='pane'&&q.i<7).map(q=>({x:q.x,y:q.y,i:q.i,on:q.life===Infinity?.75:0}))}),
+ /* 탐식의 주방의 위장: 바닥에서 솟은 창자 여섯이 살빛으로 맥박친다. 끝에는 접시 하나 위에만 불이 켜진다 */
+ ep1b04:Object.freeze({keep:true,hush:true,size:96,lift:.5,floor:'assets/r3770/gut.webp',fx:'assets/r3770/fx-flesh.webp',groove:0,
+  dim:Object.freeze({before:[.28,.245,.25],fight:[.405,.355,.36],turn:[.33,.28,.285],last:[.25,.215,.22]}),moon:Object.freeze({c:[.45,.39,.39],d:[.66,-.75],len:3.7,pool:[5.5,11]}),
+  soul:[1.02,.46,.50],crest:[1.0,.50,.42],blow:[1.16,.86,.74],hit:[1.10,.86,.62],bits:['bit','chip'],
+  posts:k=>k.strands.filter(q=>q.kind==='gut').map(q=>({x:(q.p[0][0]+q.p[3][0])/2,y:(q.p[0][2]+q.p[3][2])/2,i:q.i,on:q.to>0&&q.grow>.5?clamp(.7*Math.pow(q.w/(q.w0||q.w),4)):0})).concat(k.things.filter(q=>q.kind==='served').map(q=>({x:q.x,y:q.y,i:6,on:1})))}),
+ /* 붉은 하이힐의 무대: 막이 오르고 조명이 켜져야 가면들이 장밋빛으로 빛난다. 처치하면 가면이 떨어지며 꺼진다 */
+ ep1b05:Object.freeze({keep:true,hush:true,size:96,lift:.5,veil:.6,floor:'assets/r3770/stage.webp',fx:'assets/r3770/fx-rose.webp',groove:0,
+  dim:Object.freeze({before:[.23,.205,.23],fight:[.285,.245,.285],turn:[.25,.215,.245],last:[.22,.205,.22]}),moon:Object.freeze({c:[.295,.25,.29],d:[.76,-.65],len:3.9,pool:[5.5,11]}),
+  soul:[.84,.17,.55],crest:[1.0,.38,.52],blow:[1.18,.80,.90],hit:[1.10,.84,.64],bits:['petal','china'],
+  posts:k=>k.things.filter(q=>q.kind==='mask'&&q.i<7).map(q=>({x:q.x,y:q.y,i:q.i,on:.8*(k.S?.lit??0)*(q.life===Infinity?1:0)}))})});
 const fall=(d,r)=>{if(!(r>0)||!(d<r))return 0;const k=1-d/r;return k*k*(1+d/r);},enc=v=>Math.sqrt(clamp(v/RULE.max)),dec=v=>clamp(v)*clamp(v)*RULE.max;
 /* 한 자리의 빛. 셰이더(SHADE_FS)와 같은 셈이다. 빛을 품은 몸은 제 빛을 가리지 않는다 */
 function shade(x,y,L,O,M){const o=[0,0,0];for(const l of L){const dx=x-l.x,dy=y-l.y,d=Math.hypot(dx,dy),f=fall(d,l.r)*l.k;if(!f)continue;let s=1;
@@ -27,10 +98,10 @@ function shade(x,y,L,O,M){const o=[0,0,0];for(const l of L){const dx=x-l.x,dy=y-
 /* 지금 장면 → 바탕빛·빛·가리는 것 */
 function describe(s){const D=BOSSES[s.z],lights=[],occ=[],sum=s.lit.reduce((a,b)=>a+b,0)/7,calm=s.calm?.5:1,put=(x,y,r,k,c)=>{if(fin(x,y,r,k)&&k>.004&&lights.length<RULE.lights)lights.push({x,y,r,k:clamp(k,0,RULE.max),c});};
  const from=s.mode==='dead'?D.dim.last:s.mode==='turn'?D.dim.turn:s.mode==='intro'&&!s.snapped||s.mode==='sleep'?D.dim.before:D.dim.fight,dim=from.map((v,i)=>s.mode==='dead'?mix(v,D.dim.turn[i],sum):v),breath=s.calm?0:.07*Math.sin(s.time*2.3)+.035*Math.sin(s.time*7.1);
- const up=s.mode==='intro'&&!s.snapped?.25+.5*sum:s.mode==='dead'?.75*(1-s.die):s.mode==='turn'?1.15:.42+.09*s.stage;put(s.boss.x,s.boss.y,s.mode==='turn'?6.2:5.2+.35*s.stage,up*(1+breath),D.soul);
+ const up=s.mode==='intro'&&!s.snapped?.25+.5*sum:s.mode==='dead'?.75*(1-s.die):s.mode==='turn'?1.15:.42+.09*s.stage;put(s.boss.x,s.boss.y,s.mode==='turn'?6.2:5.2+.35*s.stage,up*(1+breath)*(D.body&&s.mode!=='turn'?D.body.k:1),D.body&&s.mode!=='turn'?D.body.c:D.soul);
  for(const f of s.flash){const k=1-f.age/RULE.flash;if(k>0&&f.age>=0&&lights.length<5)put(f.x,f.y,f.r,f.k*k*k*calm,f.c);}
- for(const q of s.swords){const v=s.lit[q.i]||0;put(q.x,q.y,2.6,v*(s.mode==='fight'?.33+.03*s.stage:.46+.05*s.stage)*(1+breath*.7),D.crest);}
- const block=(x,y,r)=>{if(fin(x,y,r)&&occ.length<RULE.occ)occ.push({x,y,r});};block(s.boss.x,s.boss.y,s.boss.r*.8);block(s.hero.x,s.hero.y,.26);if(!s.low)for(const q of s.swords)block(q.x,q.y,.15);
+ for(const q of s.swords){const v=(s.lit[q.i]||0)*(D.flick&&!s.calm?.86+.14*Math.sin(s.time*(7.3+q.i)+q.i*2.1):1);put(q.x,q.y,D.flick?3.1:2.6,v*(s.mode==='fight'?.33+.03*s.stage:.46+.05*s.stage)*(1+breath*.7),D.crest);}
+ const block=(x,y,r)=>{if(fin(x,y,r)&&occ.length<RULE.occ)occ.push({x,y,r});};block(s.boss.x,s.boss.y,s.boss.r*.8);block(s.hero.x,s.hero.y,.26);if(!s.low&&!D.hush&&!D.air)/* 허공에 뜬 빛은 그림자를 드리우지 않는다 */for(const q of s.swords)block(q.x,q.y,.15);
  return{dim,lights,occ,moon:{...D.moon,at:s.seat||[s.boss.x,s.boss.y]}};}
 /* 홈의 빛: 평소에는 낮게 숨 쉬고, 칠 때와 국면이 바뀔 때만 다 켜진다 */const glow=(mode,flash)=>mode==='fight'?mix(.70,1,clamp(flash)):1;
 const frame=(f,t)=>t<0||t>=f.dur?-1:f.at+Math.min(f.n-1,Math.floor(t/f.dur*f.n));
@@ -41,7 +112,7 @@ function lead(e,p,mode,calm){if(calm||mode!=='fight'||!fin(e.x,e.y,p.x,p.y))retu
 const load=()=>{const v=G(()=>localStorage.getItem(KEY),null);return v==='off'?false:v==='on'?true:!G(()=>navigator.webdriver===true,false);};
 let on=load(),lastError=null,installed=false,S=null,X=null;const stats={errors:0,bursts:0,flashes:0,maps:0},fail=e=>{stats.errors++;lastError=String(e&&e.stack||e).slice(0,400);};
 const calm=()=>G(()=>settings.reducedMotion===true,false)||G(()=>matchMedia('(prefers-reduced-motion: reduce)').matches,false),K=()=>B()?.kit;
-const old={};function dress(){const C=B()?.pure?.SCENES;if(!C)return;for(const z of Object.keys(BOSSES)){const q=C[z];if(!q)continue;old[z]??={src:q.src,tall:q.tall};q.src=on?BOSSES[z].src:old[z].src;if(on)q.tall=BOSSES[z].tall;else if(old[z].tall===undefined)delete q.tall;else q.tall=old[z].tall;}}
+const old={};function dress(){const C=B()?.pure?.SCENES;if(!C)return;for(const z of Object.keys(BOSSES)){const q=C[z];if(!q)continue;old[z]??={src:q.src,tall:q.tall};if(!BOSSES[z].src)continue;q.src=on?BOSSES[z].src:old[z].src;if(on)q.tall=BOSSES[z].tall;else if(old[z].tall===undefined)delete q.tall;else q.tall=old[z].tall;}}
 
 // ── 진행 ──
 const fxs=[];
@@ -54,31 +125,36 @@ function veil(v){G(()=>{if(v&&!document.getElementById('r3770Css')){const s=docu
 function end(){S=null;veil(false);fxs.length=0;G(()=>LIT().stage(null));if(X&&X.z===want()){hide(false);rest(0);for(const m of X.meshes)m.visible=false;}else drop();}
 const ring=(e,n,r,f)=>{for(let i=0;i<n;i++){const a=i/n*Math.PI*2+.4;f(e.x+Math.cos(a)*r,e.y+Math.sin(a)*r,i);}};
 /* 둘러선 불길이 똑같은 조각상처럼 보이지 않게 크기를 달리한다 */const vary=i=>.72+.56*((i*.618+.2)%1);
+/* 빛나는 자리마다 하나씩만: 같은 번호가 여럿이면 먼저 선 것 */const own7=L=>{const m=new Map();for(const q of L)if(fin(q.x,q.y)&&!m.has(q.i))m.set(q.i,q);return[...m.values()];};
+const aside=(e,p)=>{const x=p?e.x-p.x:0,y=p?e.y-p.y:0,d=Math.hypot(x,y);return d>1e-6?[e.x+x/d*RULE.dust.at,e.y+y/d*RULE.dust.at]:[e.x+RULE.dust.at,e.y];};const puff=(e,k)=>burst('dust',...aside(e,G(()=>player,null)),{s:RULE.dust.s*k});
+/* 국면이 바뀔 때 솟는 불길. 가벼운 보스(hush)는 둘러선 불길이 하나 적고 조금 작다 */
+function surge(e,n,D){burst('erupt',e.x-.35,e.y-.35,{s:1.55+.1*n});puff(e,1);ring(e,low()?3:(D.hush?4:5)+n,2.3+.3*n,(x,y,i)=>burst('erupt',x,y,{s:(.72+.06*n)*(D.hush?.88:1)*vary(i),wait:.08+i*.04,front:x+y>e.x+e.y+.6}));}
 /* 장면이 바뀌는 순간의 불길과 번쩍임 */
 function beats(k,s){const e=s.e,D=S.D;
- if(s.snapped&&!S.snapped&&s.mode==='intro'){/* 옛 띠 불길 자리를 새 불길 그림이 맡는다 */for(let i=k.strands.length-1;i>=0;i--)if(k.strands[i].kind==='flame')k.strands.splice(i,1);burst('erupt',e.x-.35,e.y-.35,{s:1.5,flip:1});burst('dust',e.x,e.y,{s:1.5});ring(e,low()?3:6,1.9,(x,y,i)=>burst('erupt',x,y,{s:.72*vary(i),wait:.05+i*.035,front:x+y>e.x+e.y+.6,a:.9}));flash(e.x,e.y,1.5,D.blow,7);}
- if(s.mode==='turn'&&S.mode!=='turn'){burst('erupt',e.x-.35,e.y-.35,{s:1.55+.1*s.stage});burst('dust',e.x,e.y,{s:1.6});ring(e,low()?3:5+s.stage,2.3+.3*s.stage,(x,y,i)=>burst('erupt',x,y,{s:(.72+.06*s.stage)*vary(i),wait:.08+i*.04,front:x+y>e.x+e.y+.6}));flash(e.x,e.y,1.6,D.blow,7.5);}
- if(s.mode==='dead'&&S.mode!=='dead'){burst('dust',e.x,e.y,{s:1.3});flash(e.x,e.y,1.5,D.blow,7);}
+ if(s.snapped&&!S.snapped&&s.mode==='intro'){/* 옛 띠 불길 자리를 새 불길 그림이 맡는다 */if(D.drop)for(let i=k.strands.length-1;i>=0;i--)if(D.drop.includes(k.strands[i].kind))k.strands.splice(i,1);burst('erupt',e.x-.35,e.y-.35,{s:1.5,flip:1});puff(e,1);ring(e,low()?3:6,1.9,(x,y,i)=>burst('erupt',x,y,{s:.72*vary(i),wait:.05+i*.035,front:x+y>e.x+e.y+.6,a:.9}));flash(e.x,e.y,1.5,D.blow,7);}
+ if(s.mode==='turn'&&S.mode!=='turn'){surge(e,s.stage,D);flash(e.x,e.y,1.6,D.blow,7.5);}
+ if(s.mode==='dead'&&S.mode!=='dead'){puff(e,.85);flash(e.x,e.y,1.5,D.blow,7);}
  if(s.mode==='dead'&&s.dieTo>0&&!S.dying){S.dying=true;burst('erupt',e.x-.3,e.y-.3,{s:1.35,a:.85});flash(e.x,e.y,1.1,D.soul,6);}
  S.mode=s.mode;S.snapped=s.snapped;}
 /* 연출 공격(R3050)이 닿는 순간: 어디에 닿는지는 그 공격이 세운 것이 알려 준다. 판정은 그쪽이 이미 했다 */
 function blows(k){const A=G(()=>window.__STORYWORLD_SCENE_ATTACKS_R3050__.inspect().now,null);if(!A){S.cast=null;return;}if(!S.cast||S.cast.id!==A.id||A.t<S.cast.t)S.cast={id:A.id,t:0,n:0};const c=S.cast;
- for(const t of A.hits||[])if(t>c.t&&t<=A.t){const L=k.things.filter(q=>q.kind==='r3051-draw'||q.kind==='r3051-grab'),grab=L.filter(q=>q.kind==='r3051-grab');let x=NaN,y=NaN;if(grab.length){x=grab.reduce((a,q)=>a+q.x,0)/grab.length;y=grab.reduce((a,q)=>a+q.y,0)/grab.length;}else{const q=L.filter(q=>q.i===c.n)[0];if(q){x=q.x;y=q.y;}}c.n++;
+ for(const t of A.hits||[])if(t>c.t&&t<=A.t){const L=k.things.filter(q=>/^r305\d-(draw|grab|tip)$/.test(q.kind)),grab=L.filter(q=>q.kind.endsWith('grab')),one=grab.length?null:L.filter(q=>q.i===c.n)[0]||L[0];let x=NaN,y=NaN;if(grab.length){x=grab.reduce((a,q)=>a+q.x,0)/grab.length;y=grab.reduce((a,q)=>a+q.y,0)/grab.length;}else if(one){x=one.x;y=one.y;}else{/* 닿는 것이 따로 없는 공격은 영웅 앞에서 터진다 */const p=G(()=>player,null),e=k.S.e;if(p){const d=Math.hypot(e.x-p.x,e.y-p.y)||1;x=p.x+(e.x-p.x)/d*.8;y=p.y+(e.y-p.y)/d*.8;}}c.n++;
    if(fin(x,y)){burst('dust',x,y,{s:grab.length?1.05:.72});burst('erupt',x-.2,y-.2,{s:grab.length?.95:.62,a:.85});flash(x,y,grab.length?.95:.7,S.D.blow,4);}}
  c.t=A.t;}
 /* 맞을 때: 닿은 쪽이 한순간 밝아지고 갑옷에서 재와 조각이 튄다 */
 function wounds(k,s,dt){const e=s.e,p=G(()=>player,null);S.wait-=dt;S.bits-=dt;if(e.hp<S.was-1e-6&&s.mode!=='dead'&&p&&S.wait<=0){const big=(S.was-e.hp)/Math.max(1,e.maxHp)>.008,d=Math.hypot(p.x-e.x,p.y-e.y)||1,x=e.x+(p.x-e.x)/d*.55,y=e.y+(p.y-e.y)/d*.55;S.wait=big?RULE.gap:.3;flash(x,y,big?.95:.34,S.D.hit,big?3.6:2.5);
-  if(S.bits<=0){S.bits=.22;k.spray(x,1.25,y,s.D.C.ash,big?6:2,3,{leaf:true,s:.2});k.spray(x,1.1,y,s.D.C.stone,big?6:2,4.4,{s:.14});}}
- S.was=e.hp;if(p){S.ache-=dt;if(p.hp<S.mine-p.maxHp*.015&&s.mode!=='dead'&&S.ache<=0){S.ache=.5;flash(p.x,p.y,.4,[.95,.42,.62],2.6);}S.mine=p.hp;}}
+  if(S.bits<=0){S.bits=.22;const[a,b]=S.D.bits||['ash','stone'];k.spray(x,1.25,y,s.D.C[a],big?6:2,3,{leaf:true,s:.2});k.spray(x,1.1,y,s.D.C[b],big?6:2,4.4,{s:.14});}}
+ S.was=e.hp;if(p){S.ache-=dt;if(p.hp<S.mine-p.maxHp*.015&&s.mode!=='dead'&&S.ache<=0){S.ache=.5;flash(p.x,p.y,.4,S.D.ache||[.95,.42,.62],2.6);}S.mine=p.hp;}}
 function step(dt){const k=K(),s=k?.S,own=on&&!!s&&!!BOSSES[s.z]&&B().owns();if(!own){if(S)end();return;}if(S&&(S.room!==s.room||S.z!==s.z))end();if(!S)begin(k);S.time+=dt;
- const L=Array(7).fill(0);for(const q of k.things)if(q.kind==='crest'&&q.life===Infinity&&q.i>=0&&q.i<7)L[q.i]=1;for(let i=0;i<7;i++)S.lit[i]=L[i]>S.lit[i]?Math.min(L[i],S.lit[i]+dt*3.6):Math.max(L[i],S.lit[i]-dt*2.6);
+ const L=Array(7).fill(0),posts=S.D.posts(k);for(const q of posts)if(q.i>=0&&q.i<7)L[q.i]=Math.max(L[q.i],q.on);for(let i=0;i<7;i++)S.lit[i]=L[i]>S.lit[i]?Math.min(L[i],S.lit[i]+dt*3.6):Math.max(L[i],S.lit[i]-dt*2.6);
  for(let i=S.flash.length-1;i>=0;i--)if((S.flash[i].age+=dt)>=RULE.flash)S.flash.splice(i,1);for(let i=fxs.length-1;i>=0;i--)if((fxs[i].t+=dt)>=fxs[i].f.dur)fxs.splice(i,1);
+ if(S.D.thin)for(const q of k.strands)if(q.kind===S.D.thin&&q.to<=0){/* 키만 눌려 납작해지지 않게 폭과 짙기도 함께 줄인다 */q.r3770W??=[q.w,q.w1,q.a];const v=clamp(q.grow);q.w=q.r3770W[0]*(.25+.75*v);q.w1=q.r3770W[1]*v;q.a=q.r3770W[2]*Math.min(1,v*1.6);}
  beats(k,s);blows(k);wounds(k,s,dt);S.k=Math.min(1,S.k+dt*1.4);
  {/* 어둠 겹과 안개는 보스를 만난 뒤부터 쓰러짐이 끝날 때까지만 맡는다. 그 밖에는 지역의 것 그대로 */const up=s.mode!=='sleep'&&!(s.mode==='dead'&&(S.gone=(S.gone||0)+dt)>RULE.after);if(up!==S.up)veil(S.up=up);S.wake=up?Math.min(1,S.wake+dt*1.4):Math.max(0,S.wake-dt*1.4);}
- const p=G(()=>player,null)||s.e,C=k.seat(),q=S.view=describe({z:S.z,mode:s.mode,t:s.t,stage:s.stage,snapped:s.snapped,snap:s.snap,boss:{x:s.e.x,y:s.e.y,r:.6},hero:{x:p.x,y:p.y},swords:k.things.filter(q=>q.kind==='sword').map(q=>{const d=Math.hypot(C.x-q.x,C.y-q.y)||1;return{x:q.x+(C.x-q.x)/d*.75,y:q.y+(C.y-q.y)/d*.75,i:q.i};}),lit:S.lit,flash:S.flash,die:s.die,time:S.time,calm:calm(),low:low(),seat:[C.x,C.y]});
+ const p=G(()=>player,null)||s.e,C=k.seat(),q=S.view=describe({z:S.z,mode:s.mode,t:s.t,stage:s.stage,snapped:s.snapped,snap:s.snap,boss:{x:s.e.x,y:s.e.y,r:.6},hero:{x:p.x,y:p.y},swords:own7(posts),lit:S.lit,flash:S.flash,die:s.die,time:S.time,calm:calm(),low:low(),seat:[C.x,C.y]});
  const g=1-Math.exp(-dt*5);for(let i=0;i<3;i++)S.dim[i]+=(q.dim[i]-S.dim[i])*g;S.box=[C.x-RULE.span/2,C.y-RULE.span/2,1/RULE.span,1/RULE.span];
  const v=lead(s.e,p,s.mode,calm()),h=1-Math.exp(-dt*3.2);S.lead[0]+=(v[0]-S.lead[0])*h;S.lead[1]+=(v[1]-S.lead[1])*h;
- G(()=>LIT().stage(S.stage={map:X?.rt?.texture||null,box:S.box,dim:S.dim,k:S.k,max:RULE.max,at:(x,y)=>shade(x,y,S?.view.lights||[],[],S?.view.moon)}));}
+ G(()=>LIT().stage(S.stage={map:X?.rt?.texture||null,box:S.box,dim:S.dim,k:S.k,lift:BOSSES[S.z].lift||0,far:BOSSES[S.z].hush?1:0,max:RULE.max,at:(x,y)=>shade(x,y,S?.view.lights||[],[],S?.view.moon)}));}
 
 // ── 그림 ──
 const QUAD='varying vec2 vS;void main(){vS=position.xy*.5+.5;gl_Position=vec4(position.xy,0.,1.);}';
@@ -89,39 +165,73 @@ for(int i=0;i<${RULE.lights};i++){if(float(i)>=uN.x)break;vec4 l=uL[i];vec2 D=p-
 float m=1.;for(int j=0;j<${RULE.occ};j++){if(float(j)>=uN.y)break;vec3 b=uO[j].xyz;vec2 v=p-b.xy;float al=dot(v,uM.xy);if(al<=0.||al>=uM.z)continue;float pe=abs(v.x*uM.y-v.y*uM.x);m*=1.-.8*(1.-smoothstep(b.z*.6,b.z+.04+.05*al,pe))*(1.-smoothstep(uM.z*.55,uM.z,al))*smoothstep(0.,.12,al);}
 o+=uMC*m*(1.-smoothstep(uAt.z,uAt.w,distance(p,uAt.xy)));gl_FragColor=vec4(sqrt(clamp(o/${RULE.max.toFixed(1)},0.,1.)),1.);}`;
 /* 바닥: rg = 파인 결의 기울기, b = 홈까지의 가까움, a = 금까지의 가까움. 결이 잔잔한 곳은 물이 고여 빛을 되비춘다 */
-const FLOOR_FS=`precision highp float;uniform sampler2D uMap,uStage;uniform float uT,uOpen,uDie,uRank,uFlash,uK,uGlow;uniform vec2 uWave;uniform vec4 uWho;uniform float uLit[7],uAll;uniform vec3 uSoul,uDim;varying vec2 vP;
+const FLOOR_FS=`precision highp float;uniform sampler2D uMap,uStage;uniform float uT,uOpen,uDie,uRank,uFlash,uK,uGlow,uGro,uSect,uRel,uEye;uniform vec2 uWave;uniform vec4 uWho;uniform float uLit[7],uAll;uniform vec3 uSoul,uDim;varying vec2 vP;
 vec3 li(vec2 p){vec3 s=texture2D(uStage,clamp(p/${RULE.span}.+.5,0.,1.)).rgb;return s*s*${RULE.max.toFixed(1)};}
-void main(){float d=length(vP);vec4 m=texture2D(uMap,vP/18.+.5);vec2 n=m.xy*2.-1.;float see=smoothstep(uOpen+.6,uOpen-1.2,d+n.x*1.2)*smoothstep(8.8,6.2,d)*uK;if(see<.01)discard;
- vec3 L=min(li(vP),vec3(1.));vec2 c=vec2(vP.x+vP.y,vP.x-vP.y)*.70710678;float a=atan(c.y,-c.x),id=floor(a/.52+3.5),on=0.;for(int i=0;i<7;i++)if(abs(float(i)-id)<.5)on=uLit[i];float all=uAll;on=mix(all,on,smoothstep(1.3,1.7,d));
- float groove=smoothstep(.86,.97,m.b),near=m.b*m.b*m.b,crack=smoothstep(.86,.97,(m.a-.2)/.8),kn=pow(clamp((m.a-.2)/.8,0.,1.),3.);
+void main(){float d=length(vP);
+#ifdef GRO
+ vec4 m=texture2D(uMap,vP/18.+.5);
+#else
+ vec4 m=texture2D(uMap,vP/18.+.5,-.6);
+#endif
+ vec2 n=m.xy*2.-1.;n*=uRel;m.a=.2+(m.a-.2)*uRel;float see=smoothstep(uOpen+.6,uOpen-1.2,d+n.x*1.2)*smoothstep(8.8,6.2,d)*uK;if(see<.01)discard;
+ vec3 L=min(li(vP),vec3(1.));float all=uAll;
+#ifdef GRO
+ vec2 c=vec2(vP.x+vP.y,vP.x-vP.y)*.70710678;float a=atan(c.y,-c.x),id=floor(a/.52+3.5),on=0.;for(int i=0;i<7;i++)if(abs(float(i)-id)<.5)on=uLit[i];on=mix(all,on,smoothstep(1.3,1.7,d)*uSect)*uGro;float groove=smoothstep(.86,.97,m.b),near=m.b*m.b*m.b;
+#endif
+ float crack=smoothstep(.86,.97,(m.a-.2)/.8),kn=pow(clamp((m.a-.2)/.8,0.,1.),3.);
  float slope=dot(n,vec2(-.62,-.78)),flat_=1.-smoothstep(.03,.24,length(n));
- vec3 R=min(li(vP-vec2(.95)+n*1.5),vec3(.8));vec3 spec=R*R*(.08+.34*flat_)+max(slope,0.)*(L*.50+uDim*.10);
- float run=.62+.38*sin(d*3.1+uT*3.4+id*1.7),amt=on*(run+uFlash*.8+.14*uRank)*uGlow;vec3 glow=uSoul*groove*amt*1.05+vec3(.62,.82,.9)*groove*amt*amt*.42+uSoul*near*on*.22*(1.-groove);
+#ifdef LITE
+ vec3 R=min(L,vec3(.8));
+#else
+ vec3 R=min(li(vP-vec2(.95)+n*1.5),vec3(.8));
+#endif
+vec3 spec=R*R*(.08+.34*flat_)+max(slope,0.)*(L*.50+uDim*.10);
+ vec3 glow=vec3(0.);
+#ifdef GRO
+ float run=.62+.38*sin(d*3.1+uT*3.4+id*1.7),amt=on*(run+uFlash*.8+.14*uRank)*uGlow;glow=uSoul*groove*amt*1.05+vec3(.62,.82,.9)*groove*amt*amt*.42+uSoul*near*on*.22*(1.-groove);
+#endif
  glow+=uSoul*(crack*(.16+.34*uRank+uFlash)+kn*.05*uRank)*(1.-uDie)*smoothstep(7.,2.,d)*all;
  float who=max(smoothstep(1.5,.5,length(vP-uWho.xy)),smoothstep(1.2,.4,length(vP-uWho.zw)));glow*=1.-.55*who;
- if(uWave.y>.004){float wv=(d-uWave.x)/.42,w=exp(-wv*wv)*uWave.y*smoothstep(8.5,5.,d);glow+=uSoul*w*(.35+.5*max(slope,0.)+.4*near);}
- float dark=clamp(max(-slope,0.)*.85+groove*(.72-.4*on)+crack*.8+.10*flat_,0.,.86);gl_FragColor=vec4((spec+glow)*see,dark*see);}`;
-const FX_VS='attribute vec4 iP,iQ,iR;uniform vec3 uR,uU,uF;varying vec2 vA,vB,vQ;varying vec4 vC;vec2 cell(float i,vec2 q){return vec2((mod(i,8.)+q.x)/8.,1.-(floor(i/8.)+1.-q.y)/4.);}void main(){vec2 q=position.xy+.5;vQ=q;vC=iR;vec2 u=vec2(iQ.w<0.?1.-q.x:q.x,q.y);vA=cell(iQ.x,u);vB=cell(iQ.y,u);/* 화면을 보는 판의 밑동이 바닥에 잘리지 않게 눈 쪽으로 당긴다(평행 투영이라 화면 자리는 그대로) */vec3 p=iP.xyz+uR*position.x*iP.w+uU*(q.y-iR.w)*iP.w+uF*2.4;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}';
-const FX_FS=`precision highp float;uniform sampler2D uMap;uniform vec4 uHero;varying vec2 vA,vB,vQ;varying vec4 vC;void main(){vec4 a=texture2D(uMap,vA),b=texture2D(uMap,vB);a.rgb*=a.a;b.rgb*=b.a;vec4 t=mix(a,b,vC.x)*vC.y;/* 앞 겹도 뒤 겹도 영웅 둘레는 비운다: 넷이 겹쳐도 몸이 보인다 */t*=mix(${RULE.hole.toFixed(2)},1.,smoothstep(.5,1.2,length((gl_FragCoord.xy-uHero.xy)/uHero.zw)));if(t.a<.012)discard;gl_FragColor=vec4(t.rgb,t.a*(1.-vC.z));}`;
+ if(uWave.y>.004){float wv=(d-uWave.x)/.42,w=exp(-wv*wv)*uWave.y*smoothstep(8.5,5.,d);float wn=.35+.5*max(slope,0.);
+#ifdef GRO
+ wn+=.4*near;
+#endif
+ glow+=uSoul*w*wn;}
+ float dark=max(-slope,0.)*.85+crack*.8+.10*flat_;
+#ifdef GRO
+ dark+=groove*(.72-.4*on);
+#endif
+ dark+=uEye*smoothstep(1.5,.7,d);dark=clamp(dark,0.,.86);gl_FragColor=vec4((spec+glow)*see,dark*see);}`;
+/* 홈을 새기지 않은 바닥은 홈에 드는 셈(방향·일곱 등·흐르는 빛)을 아예 빼서 그만큼 가볍다 */
+/* LITE = 젖은 바닥의 되비침에 빛 그림을 한 번 더 읽지 않고 그 자리 빛을 쓴다 */const defines=z=>(BOSSES[z]?.groove??1)>0?{GRO:1}:BOSSES[z]?.hush?{LITE:1}:{};
+/* 불길이 비켜 가는 자리(화면): 영웅의 가슴에서 아래로는 발밑 체력 줄까지 */const clear=(x,y,un,down)=>down?[x,y-un*.42,un*1.3,un*2.15]:[x,y,un*1.25,un*1.9];
+/* 여러 번 읽는 거름은 무겁다. 원래 문양 위에 얹는 홈 없는 바닥은 한 번만 읽고 조금 또렷한 단을 고른다 */const taps=z=>defines(z).GRO?4:1;
+/* 칸마다 그림이 든 네모(왼쪽·아래·오른쪽·위, 백분율). tools/r3770/bounds.py 가 모든 시트를 재서 낸 값이다. 빈 데는 그리지 않는다 */
+const BOUND=Object.freeze([[21,8,76,64],[19,8,78,70],[18,8,80,83],[19,8,80,87],[15,8,82,92],[16,8,81,94],[17,8,82,96],[17,8,81,98],[17,8,80,94],[17,9,77,97],[24,10,79,93],[23,10,77,88],[30,18,77,89],[33,24,74,87],[35,32,60,76],[41,43,50,54],[35,8,66,25],[29,8,74,31],[16,8,83,43],[14,8,87,51],[9,8,91,60],[10,8,90,58],[10,8,89,53],[12,8,88,50],[12,8,88,48],[13,8,83,43],[13,8,84,40],[13,8,83,38],[16,8,81,31],[23,8,76,25],[27,8,72,20],[37,9,49,15]]);
+const crop=(i,j,flip)=>{const a=BOUND[i]||[0,0,100,100],b=BOUND[j]||a,x=Math.min(a[0],b[0])/100,X=Math.max(a[2],b[2])/100,y=Math.min(a[1],b[1])/100,Y=Math.max(a[3],b[3])/100;return flip<0?[1-X,y,1-x,Y]:[x,y,X,Y];};
+const FX_VS='attribute vec4 iP,iQ,iR,iB;uniform vec3 uR,uU,uF,uHero,uBoss,uHole;varying vec2 vA,vB,vH,vO;varying vec4 vC;/* 영웅과 보스의 자리는 지금 그리는 카메라로 셈한다. 한 장면 앞의 카메라로 셈하면 화면이 흔들릴 때 어긋난다 */vec2 off(vec3 w,vec2 r,float dy){mat4 m=projectionMatrix*viewMatrix;vec4 h=m*vec4(w,1.),t=m*vec4(w.x,w.y+1.,w.z,1.);float un=max(abs(t.y-h.y),1e-5);vec2 d=(gl_Position.xy-h.xy)/un;d.x*=projectionMatrix[1][1]/projectionMatrix[0][0];return vec2(d.x,d.y-dy)/r;}vec2 cell(float i,vec2 q){return vec2((mod(i,8.)+q.x)/8.,1.-(floor(i/8.)+1.-q.y)/4.);}void main(){vec2 q=mix(iB.xy,iB.zw,position.xy+.5);vC=iR;vec2 u=vec2(iQ.w<0.?1.-q.x:q.x,q.y);vA=cell(iQ.x,u);vB=cell(iQ.y,u);/* 화면을 보는 판의 밑동이 바닥에 잘리지 않게 눈 쪽으로 당긴다(평행 투영이라 화면 자리는 그대로) */vec3 p=iP.xyz+uR*(q.x-.5)*iP.w+uU*(q.y-iR.w)*iP.w+uF*2.4;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);vH=off(uHero,uHole.yz,uHole.x);vO=off(uBoss,vec2(1.7,2.5),0.);}';
+const FX_FS=`precision highp float;uniform sampler2D uMap;uniform float uBack;varying vec2 vA,vB,vH,vO;varying vec4 vC;void main(){vec4 a=texture2D(uMap,vA),b=texture2D(uMap,vB);a.rgb*=a.a;b.rgb*=b.a;vec4 t=mix(a,b,vC.x)*vC.y;/* 앞 겹도 뒤 겹도 영웅 둘레는 비운다: 넷이 겹쳐도 몸이 보인다 */t*=mix(${RULE.hole.toFixed(2)},1.,smoothstep(.5,1.2,length(vH)));if(uBack<1.){float bk=mix(uBack,1.,smoothstep(.45,1.2,length(vO)));t.rgb*=bk;t.a*=mix(1.,bk,.35);}if(t.a<.012)discard;gl_FragColor=vec4(t.rgb,t.a*(1.-vC.z));}`;
 const three=()=>G(()=>window.__STORYWORLD_PHASE1__.controller.state.three,null);
-function build(z){const r=three(),D=BOSSES[z];if(X||!D||!r?.scene||!r.T?.InstancedBufferGeometry||typeof document==='undefined')return;const T=r.T,dead=[],keep=o=>(dead.push(o),o),n=low()?RULE.sizeLow:RULE.size,V4=(k)=>Array.from({length:k},()=>new T.Vector4()),V3=k=>Array.from({length:k},()=>new T.Vector3());
+function build(z){const r=three(),D=BOSSES[z];if(X||!D||!r?.scene||!r.T?.InstancedBufferGeometry||typeof document==='undefined')return;const T=r.T,dead=[],keep=o=>(dead.push(o),o),n=low()?RULE.sizeLow:D.size||RULE.size,V4=(k)=>Array.from({length:k},()=>new T.Vector4()),V3=k=>Array.from({length:k},()=>new T.Vector3());
  const load=(u,f)=>{const t=keep(new T.TextureLoader().load(u));f?.(t);X?.maps.push(t);return t;},rt=keep(new T.WebGLRenderTarget(n,n,{depthBuffer:false,stencilBuffer:false,magFilter:T.LinearFilter,minFilter:T.LinearFilter,generateMipmaps:false}));
  X={T,r,z,dead,rt,warm:0,maps:[],meshes:[],v:new T.Vector3(),sz:new T.Vector2(),every:0};
  X.shade=new T.ShaderMaterial({vertexShader:QUAD,fragmentShader:SHADE_FS,uniforms:{uL:{value:V4(RULE.lights)},uC:{value:V3(RULE.lights)},uO:{value:V4(RULE.occ)},uN:{value:new T.Vector2()},uM:{value:new T.Vector4()},uMC:{value:new T.Vector3()},uAt:{value:new T.Vector4()}},depthTest:false,depthWrite:false,toneMapped:false,blending:T.NoBlending});dead.push(X.shade);
  X.quad=new T.Mesh(keep(new T.PlaneGeometry(2,2)),X.shade);X.quad.frustumCulled=false;X.own=new T.Scene();X.own.add(X.quad);X.cam=new T.OrthographicCamera(-1,1,1,-1,0,1);
  const mesh=(g,m,order,name)=>{const q=new T.Mesh(keep(g),keep(m));q.name='r3770-'+name;q.frustumCulled=false;q.layers.set(3);q.renderOrder=order;q.userData.r1055Skip=true;q.userData.r451=true;q.visible=false;r.scene.add(q);X.meshes.push(q);return q;},blend={transparent:true,depthWrite:false,toneMapped:false,blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneMinusSrcAlphaFactor};
- /* 빛나는 자리(반지름 8.8)만 덮는 둥근 판: 네 귀퉁이를 헛되이 셈하지 않는다 */const pg=new T.CircleGeometry(8.85,40);pg.rotateX(-Math.PI/2);X.floor=mesh(pg,new T.ShaderMaterial({vertexShader:'varying vec2 vP;void main(){vP=position.xz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:FLOOR_FS,uniforms:{uMap:{value:load(D.floor,t=>{t.anisotropy=4;t.flipY=false;})},uStage:{value:rt.texture},uT:{value:0},uOpen:{value:0},uDie:{value:0},uRank:{value:0},uFlash:{value:0},uGlow:{value:1},uK:{value:0},uWave:{value:new T.Vector2(9,0)},uWho:{value:new T.Vector4(99,99,99,99)},uLit:{value:Array(7).fill(0)},uAll:{value:0},uSoul:{value:new T.Vector3(...D.soul)},uDim:{value:new T.Vector3()}},depthTest:true,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4,...blend}),-89000,'floor');
- const map=load('assets/r3770/fx.webp',t=>{t.generateMipmaps=false;t.minFilter=T.LinearFilter;}),u={uMap:{value:map},uR:{value:new T.Vector3()},uU:{value:new T.Vector3()},uF:{value:new T.Vector3()},uHero:{value:new T.Vector4(0,0,1,1)}};X.u=u;
- X.fx=[0,1].map(f=>{const g=new T.InstancedBufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute([-.5,-.5,0,.5,-.5,0,-.5,.5,0,.5,.5,0],3));g.setIndex([0,1,2,2,1,3]);for(const k of['iP','iQ','iR']){const a=new T.InstancedBufferAttribute(new Float32Array(RULE.fx*4),4);a.setUsage(T.DynamicDrawUsage);g.setAttribute(k,a);}g.instanceCount=0;return mesh(g,new T.ShaderMaterial({vertexShader:FX_VS,fragmentShader:FX_FS,uniforms:{...u},side:T.DoubleSide,depthTest:true,...blend}),f?88020:-87985,'fx-'+f);});}
+ /* 빛나는 자리(반지름 8.8)만 덮는 둥근 판: 네 귀퉁이를 헛되이 셈하지 않는다 */const pg=new T.CircleGeometry(8.85,40);pg.rotateX(-Math.PI/2);X.floor=mesh(pg,new T.ShaderMaterial({vertexShader:'varying vec2 vP;void main(){vP=position.xz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:FLOOR_FS,defines:defines(z),uniforms:{uMap:{value:load(D.floor,t=>{t.anisotropy=taps(z);t.flipY=false;})},uStage:{value:rt.texture},uT:{value:0},uOpen:{value:0},uDie:{value:0},uRank:{value:0},uFlash:{value:0},uGlow:{value:1},uK:{value:0},uWave:{value:new T.Vector2(9,0)},uWho:{value:new T.Vector4(99,99,99,99)},uLit:{value:Array(7).fill(0)},uAll:{value:0},uGro:{value:D.groove??1},uSect:{value:D.keep?0:1},/* rel = 결의 세기(바닥 글씨가 있는 방은 절반), eye = 가운데 문양을 덜 밝히는 몫 */uRel:{value:D.rel??1},uEye:{value:D.eye||0},uSoul:{value:new T.Vector3(...D.soul)},uDim:{value:new T.Vector3()}},depthTest:true,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4,...blend}),D.keep?-89010:-89000,'floor');
+ const map=load(D.fx||'assets/r3770/fx.webp',t=>{t.generateMipmaps=false;t.minFilter=T.LinearFilter;}),u={uMap:{value:map},uR:{value:new T.Vector3()},uU:{value:new T.Vector3()},uF:{value:new T.Vector3()},uHero:{value:new T.Vector3()},uBoss:{value:new T.Vector3()},uHole:{value:new T.Vector3(0,1,1)}};X.u=u;
+ X.fx=[0,1].map(f=>{const g=new T.InstancedBufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute([-.5,-.5,0,.5,-.5,0,-.5,.5,0,.5,.5,0],3));g.setIndex([0,1,2,2,1,3]);for(const k of['iP','iQ','iR','iB']){const a=new T.InstancedBufferAttribute(new Float32Array(RULE.fx*4),4);a.setUsage(T.DynamicDrawUsage);g.setAttribute(k,a);}g.instanceCount=0;return mesh(g,new T.ShaderMaterial({vertexShader:FX_VS,fragmentShader:FX_FS,uniforms:{...u,uBack:{value:f?1:D.veil||1}},side:T.DoubleSide,depthTest:true,...blend}),f?88020:-87985,'fx-'+f);});}
 function drop(){if(!X)return;hide(false);rest(0);for(const m of X.meshes)m.removeFromParent();for(const d of X.dead)G(()=>d.dispose());X=null;}
-/* 옛 바닥 셈은 우리 바닥이 서 있는 동안만 쉰다 */let hid=null;function hide(v){const r=X?.r;if(v){const m=r.scene.getObjectByName('r2951-ground');if(m&&m!==hid){hide(false);hid=m;m.userData.r3770=m.layers.mask;}if(hid)hid.layers.mask=0;}else if(hid){hid.layers.mask=hid.userData.r3770??8;hid=null;}}
+/* 옛 바닥 셈은 우리 바닥이 서 있는 동안만 쉰다 */let hid=null,lent=null;/* 그대로 두는 문양에는 같은 빛 그림을 빌려 준다 */function lend(v){const m=v?lent?.parent?lent:X.r.scene.getObjectByName('r2951-ground'):lent,u=m?.material?.uniforms;lent=v?m||null:null;if(!u?.uStK)return;u.uStK.value=v?S.k:0;u.uStM.value=v?X.rt.texture:null;u.uStB.value=RULE.span;u.uStX.value=RULE.max;if(v)u.uStD.value.set(...S.dim);}
+function hide(v){const r=X?.r;if(!v&&lent)lend(false);if(v&&BOSSES[X.z].keep){lend(true);return;}if(v){const m=r.scene.getObjectByName('r2951-ground');if(m&&m!==hid){hide(false);hid=m;m.userData.r3770=m.layers.mask;}if(hid)hid.layers.mask=0;}else if(hid){hid.layers.mask=hid.userData.r3770??8;hid=null;}}
 /* 맵 전체에 까는 옛 얼룩 겹(R1740)은 화면을 통째로 여러 번 다시 칠한다. 새 바닥 빛 밑에서는 거의 안 보이므로 어두운 등장 동안 옅어졌다가 싸움이 끝나면 옛 값으로 돌아온다. 문양과 작은 얼룩은 그대로 */
 const wide=(w,d)=>Math.min(w,d)>40,fog=n=>/^r300-fog-\d+$/.test(n||'');let grime=null;
-/* 빛 그림은 두 장면에 한 번이면 충분하다. 번쩍이는 순간과 켜지는 동안만 매번 */const nap=i=>i%12===0;/* 자는 동안(보스를 만나기 전)은 빛이 거의 안 변한다 */const due=(k,n,flash,lite)=>n%2===0||!lite&&(flash||k<1);
+/* 빛 그림은 두 장면에 한 번이면 충분하다. 번쩍이는 순간과 켜지는 동안만 매번 */const nap=i=>i%12===0;/* 자는 동안(보스를 만나기 전)은 빛이 거의 안 변한다. old = 이미 번쩍이던 중: 가벼운 보스는 번쩍이기 시작한 장면만 바로 굽고 사위는 동안은 두 장면에 한 번 */const due=(k,n,flash,lite,old)=>n%2===0||!lite&&(flash&&!old||k<1);
 /* 바닥 겹의 몫: 맵 전체의 바닥결은 바탕으로 또렷이 남기고, 그 바탕에 가려 안 보이는 밑바닥과 그 위의 넓은 얼룩·안개는 쉰다 */
-const role=(n,w,d,o)=>fog(n)?'rest':n==='r204-ground'?'ground':n==='r1740-decal'&&wide(w,d)?o<=-24?'base':'rest':null;
+/* 안개는 뒤늦게 생기고 얼룩은 그림을 불러온 뒤에야 보인다: 서른 장면마다 새로 온 겹만 더 찾는다 */const stale=(n,i)=>!n||i%30===0;
+const role=(n,w,d,o,keep,hush)=>hush&&(n==='r1740-glow'||n==='r1740-flow-glow'||n==='r1740-decal-noglow'&&wide(w,d)&&o<=-22)?'rest'/* 지역의 덧빛은 무대 빛이 대신한다 */:keep&&n==='r1740-decal'&&o>-22?null/* 거미줄·소환진처럼 그 자리의 이야기를 담은 큰 문양은 그대로 둔다 */:fog(n)||keep&&n==='r1740-glow'&&wide(w,d)?'rest':n==='r204-ground'?'ground':n==='r1740-decal'&&wide(w,d)?o<=-24?'base':'rest':null;
 function rest(k,r){if(k<=0){if(grime)for(const [m] of grime){const [a,l]=m.userData.r3770Was;if(a!==null)m.material.opacity=a;m.layers.mask=l;}grime=null;return;}
- if(!grime){grime=[];const b=new r.T.Box3();r.scene.traverse(m=>{const n=m.name;if(!m.material||n!=='r1740-decal'&&n!=='r204-ground'&&!fog(n))return;const decal=n==='r1740-decal';if(decal){if(!m.visible||!m.material.map)return;b.setFromObject(m);}const w=role(n,decal?b.max.x-b.min.x:0,decal?b.max.z-b.min.z:0,m.renderOrder);if(w){m.userData.r3770Was=[decal?m.material.opacity:null,m.layers.mask];grime.push([m,w]);}});if(!grime.some(q=>q[1]==='base'))grime=grime.filter(q=>q[1]!=='ground');}
+ if(stale(grime,X.seek=(X.seek||0)+1)){const had=new Set((grime||[]).map(q=>q[0]));grime||=[];const b=new r.T.Box3();r.scene.traverse(m=>{const n=m.name;if(!m.material||had.has(m)||n!=='r1740-decal'&&n!=='r1740-decal-noglow'&&n!=='r1740-glow'&&n!=='r1740-flow-glow'&&n!=='r204-ground'&&!fog(n))return;const decal=n!=='r204-ground'&&!fog(n);if(decal){if(!m.visible||!m.material.map)return;b.setFromObject(m);}const w=role(n,decal?b.max.x-b.min.x:0,decal?b.max.z-b.min.z:0,m.renderOrder,BOSSES[X.z].keep,BOSSES[X.z].hush);if(w){m.userData.r3770Was=[decal?m.material.opacity:null,m.layers.mask];grime.push([m,w]);}});if(!grime.some(q=>q[1]==='base'))grime=grime.filter(q=>q[1]!=='ground');}
  for(const [m,w] of grime){const [a,l]=m.userData.r3770Was;if(a!==null)m.material.opacity=w==='base'?mix(a,1,k):a*(1-k);if(w!=='base')m.layers.mask=k>=1?0:l;}}
 /* 처음 쓰는 셈(셰이더)과 그림을 보스를 만나기 전에 한 가지씩 미리 올려 둔다. 등장 순간에 한꺼번에 올리면 화면이 멈칫한다. 크기 0 으로 그리므로 보이는 것은 없다 */
 const want=()=>on&&G(()=>B().inspect().on!==false,false)&&G(()=>room.id===zone&&!!BOSSES[zone],false)?zone:null;
@@ -130,13 +240,13 @@ function warm(r){const z=want();if(X&&(X.z!==z||X.r!==r))drop();if(!z)return;if(
  if(i===3){const gl=r.renderer,was=gl.getRenderTarget();try{gl.setRenderTarget(X.rt);gl.render(X.own,X.cam);}finally{gl.setRenderTarget(was);}return;}
  const m=X.meshes[i];if(m.parent!==r.scene)r.scene.add(m);m.visible=true;if(i)m.geometry.instanceCount=1;else m.material.uniforms.uOpen.value=0;}
 function paint(r){if(!S){warm(r);return;}if(X&&(X.z!==S.z||X.r!==r))drop();if(!X)build(S.z);if(!X||!S.view)return;const s=K()?.S,p=G(()=>player,null);if(!s||!p)return;for(const m of X.meshes)if(m.parent!==r.scene)r.scene.add(m);hide(true);rest(S.wake,r);const gl=r.renderer,q=S.view,C=K().seat();
- if(s.mode==='sleep'&&S.k>=1?nap(X.naps=(X.naps||0)+1):due(S.k,X.every=(X.every+1)%2,S.flash.length>0,low())){const u=X.shade.uniforms;q.lights.forEach((l,i)=>{u.uL.value[i].set(l.x,l.y,l.r,l.k);u.uC.value[i].set(...l.c);});q.occ.forEach((o,i)=>u.uO.value[i].set(o.x,o.y,o.r,0));u.uN.value.set(q.lights.length,q.occ.length);u.uM.value.set(q.moon.d[0],q.moon.d[1],q.moon.len,0);u.uMC.value.set(...q.moon.c);u.uAt.value.set(C.x,C.y,q.moon.pool[0],q.moon.pool[1]);
+ if(s.mode==='sleep'&&S.k>=1?nap(X.naps=(X.naps||0)+1):due(S.k,X.every=(X.every+1)%2,S.flash.length>0,low(),BOSSES[X.z].hush&&X.lit===stats.flashes)){X.lit=stats.flashes;const u=X.shade.uniforms;q.lights.forEach((l,i)=>{u.uL.value[i].set(l.x,l.y,l.r,l.k);u.uC.value[i].set(...l.c);});q.occ.forEach((o,i)=>u.uO.value[i].set(o.x,o.y,o.r,0));u.uN.value.set(q.lights.length,q.occ.length);u.uM.value.set(q.moon.d[0],q.moon.d[1],q.moon.len,0);u.uMC.value.set(...q.moon.c);u.uAt.value.set(C.x,C.y,q.moon.pool[0],q.moon.pool[1]);
   const was=gl.getRenderTarget(),clear=gl.autoClear;gl.autoClear=false;try{gl.setRenderTarget(X.rt);gl.render(X.own,X.cam);stats.maps++;}finally{gl.setRenderTarget(was);gl.autoClear=clear;}}
  {const u=X.floor.material.uniforms;X.floor.visible=s.open>.2;X.floor.position.set(C.x,.03+G(()=>window.__STORYWORLD_BOSS_ROOMS_R3080__.lift(),0),C.y);u.uT.value=S.time%1000;u.uOpen.value=Math.max(s.open,5.6)*Math.min(1,s.open/3);u.uLit.value=S.lit;u.uAll.value=S.lit.reduce((a,b)=>a+b,0)/7;u.uDie.value=s.die;u.uRank.value=s.stage;u.uFlash.value=calm()?0:s.flash*.6;u.uK.value=S.k;S.glow+=(glow(s.mode,Math.max(s.flash,...S.flash.map(f=>f.k*(1-f.age/RULE.flash))))-S.glow)*.35;u.uGlow.value=S.glow;u.uWave.value.set(s.wave[0],s.wave[1]);u.uWho.value.set(s.e.x-C.x,s.e.y-C.y,p.x-C.x,p.y-C.y);u.uDim.value.set(...S.dim);}
- const c=r.camera,V=X.v,u=X.u,n=[0,0];u.uR.value.set(1,0,0).applyQuaternion(c.quaternion);u.uU.value.set(0,1,0).applyQuaternion(c.quaternion);u.uF.value.set(0,0,1).applyQuaternion(c.quaternion);if(fxs.length){c.updateMatrixWorld();const sz=gl.getDrawingBufferSize(X.sz),a=V.set(p.x,.9,p.y).project(c),hx=a.x,hy=a.y,un=Math.abs(V.set(p.x,1.9,p.y).project(c).y-hy)*sz.y/2;u.uHero.value.set((hx+1)/2*sz.x,(hy+1)/2*sz.y,un*1.25,un*1.9);}
+ const c=r.camera,V=X.v,u=X.u,n=[0,0];u.uR.value.set(1,0,0).applyQuaternion(c.quaternion);u.uU.value.set(0,1,0).applyQuaternion(c.quaternion);u.uF.value.set(0,0,1).applyQuaternion(c.quaternion);if(fxs.length){u.uHero.value.set(p.x,.9,p.y);u.uBoss.value.set(s.e.x,1.5,s.e.y);const h=clear(0,0,1,!!BOSSES[X.z].hush);u.uHole.value.set(h[1],h[2],h[3]);}
  const put=(a,i,x,y,z,w)=>{const o=i*4,q=a.array;q[o]=x;q[o+1]=y;q[o+2]=z;q[o+3]=w;};
- for(const f of fxs){const k=frame(f.f,f.t);if(k<0)continue;const j=f.front?1:0,i=n[j]++,g=X.fx[j].geometry.attributes,v=f.t/f.f.dur*f.f.n;put(g.iP,i,f.x,f.h,f.y,f.s);put(g.iQ,i,k,Math.min(k+1,f.f.at+f.f.n-1),0,f.flip);put(g.iR,i,v-Math.floor(v),f.a*f.f.a,f.f.add,f.f.foot);}
- for(const j of[0,1]){const m=X.fx[j];m.geometry.instanceCount=n[j];m.visible=n[j]>0;/* 만나기 전에 크기 0 으로 한 번 그려 셈과 그림을 미리 올려 둔다 */if(!n[j]&&s.mode==='sleep'&&X.warm===j&&X.maps.every(t=>t.image?.width>0)){X.warm=j+1;g0(m);}if(n[j])for(const k of['iP','iQ','iR'])m.geometry.attributes[k].needsUpdate=true;}
+ for(const f of fxs){const k=frame(f.f,f.t);if(k<0)continue;const j=f.front?1:0,i=n[j]++,g=X.fx[j].geometry.attributes,v=f.t/f.f.dur*f.f.n;put(g.iP,i,f.x,f.h,f.y,f.s);const k1=Math.min(k+1,f.f.at+f.f.n-1);put(g.iQ,i,k,k1,0,f.flip);put(g.iB,i,...crop(k,k1,f.flip));put(g.iR,i,v-Math.floor(v),f.a*f.f.a,f.f.add,f.f.foot);}
+ for(const j of[0,1]){const m=X.fx[j];m.geometry.instanceCount=n[j];m.visible=n[j]>0;/* 만나기 전에 크기 0 으로 한 번 그려 셈과 그림을 미리 올려 둔다 */if(!n[j]&&s.mode==='sleep'&&X.warm===j&&X.maps.every(t=>t.image?.width>0)){X.warm=j+1;g0(m);}if(n[j])for(const k of['iP','iQ','iR','iB'])m.geometry.attributes[k].needsUpdate=true;}
  if(S.stage)S.stage.map=X.rt.texture;}
 
 // ── 엔진에 잇기 ──
@@ -149,6 +259,7 @@ function install(){if(installed||typeof tick!=='function'||!B())return installed
  return true;}
 function set(v){on=typeof v==='object'?v?.on!==false:!!v;G(()=>localStorage.setItem(KEY,on?'on':'off'));if(!on&&S)end();dress();return on;}
 if(typeof document!=='undefined'&&document.readyState==='complete')install();else if(typeof addEventListener==='function')addEventListener('load',()=>{try{install();}catch(e){fail(e);}},{once:true});
-window.__STORYWORLD_BOSS_LIGHT_R3770__=Object.freeze({revision:REV,storageKey:KEY,pure:Object.freeze({RULE,FX,BOSSES,fall,enc,dec,shade,describe,frame,lead,wide,fog,due,nap,role,glow,vary}),install,set,burst,
+window.__STORYWORLD_BOSS_LIGHT_R3770__=Object.freeze({revision:REV,storageKey:KEY,pure:Object.freeze({RULE,FX,BOSSES,fall,enc,dec,shade,describe,frame,lead,wide,fog,due,nap,role,glow,vary,defines,taps,crop,stale,clear,aside}),install,set,burst,
+ surge:()=>{const e=K()?.S?.e;if(!S||!e)return false;surge(e,1,S.D);flash(e.x,e.y,1.6,S.D.blow,7.5);return true;},
  inspect:()=>({revision:REV,on,warm:want(),warmed:X?.warm??0,installed,active:!!S,awake:S?.wake||0,zone:S?.z||null,mode:S?.mode||null,lit:S?S.lit.reduce((a,b)=>a+b,0):0,k:S?.k||0,dim:S?[...S.dim]:null,lights:S?.view?.lights.length||0,occ:S?.view?.occ.length||0,fx:fxs.length,flash:S?.flash.length||0,meshes:X?X.meshes.length:0,stats:{...stats},lastError})});
 })();

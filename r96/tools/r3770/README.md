@@ -1,8 +1,9 @@
-# R3770 보스전 시험판('시체들이 되살아난 밤' · 첫 동료의 악마잔영) 그림 도구
+# R3770 보스전 빛과 그림자 그림 도구 (거미동굴 · 늪 · 무너진 성 · 시체들이 되살아난 밤)
 
 - 게임 쪽: `r96/client-source/boss-light-r3770.js`(빛과 그림자·바닥·이펙트·카메라), `local-light-r451.js`의 `stage()`(지형과 몸이 같은 빛을 받게 하는 연결).
 - 이 폴더에서 실행한다. 중간 파일은 `/tmp/r3770/` 에 둔다(먼저 만들 것).
 - 순서: `python sim.py dust` → `python view.py dust 256`(먼지) · `python soul.py 14`(불길: 부력·소용돌이·압력을 푸는 2D 유체, 숫자는 씨) → `python fx.py`(이펙트 시트). `blender -b -P sword.py -- <이름> <크기>`(칼 무덤·손·묘비·돌·칼날) → `python flat.py`(무대 시트). `python floor.py`(바닥: rg 기울기, b 홈, a 금).
+- 다른 보스: `python ground.py rock|mire|slab|ember|abyss|ward|grace|street|visage|sea|heap|lens|gut|stage`(지역 바닥) · `python soul.py 5 violet`, `soul.py 11 marsh`, `soul.py 17 blood`, `soul.py 5 amber`, `soul.py 9 abyss`, `soul.py 7 ward`, `soul.py 21 grace`, `soul.py 13 moon`, `soul.py 27 visage`(불길) 다음에 `python fx.py violet fx-violet.webp 1.02,.94,1.10`, `fx.py marsh fx-mire.webp .80,.92,.84`, `fx.py blood fx-blood.webp 1.02,.90,.88`, `fx.py amber fx-amber.webp 1.02,.92,.82`, `fx.py abyss fx-abyss.webp .94,.84,.78`, `fx.py ward fx-ward.webp .90,1.0,.96`, `fx.py grace fx-grace.webp 1.04,.96,.82`, `fx.py moon fx-moon.webp .94,.98,1.06`, `fx.py visage fx-visage.webp 1.0,.95,.95`, `fx.py sea fx-sea.webp .74,.94,1.02`, `fx.py mold fx-mold.webp .98,.98,.78`, `fx.py venom fx-venom.webp .86,1.0,.90`, `fx.py flesh fx-flesh.webp 1.06,.88,.84`, `fx.py rose fx-rose.webp 1.04,.86,.92`(이펙트 시트, 끝 숫자는 먼지 빛깔). **불길(시트의 앞 열여섯 칸)은 이제 Dots 가 그린 혼불 원화다**: `python flame.py <원화 폴더>` 가 원화(SW-2D-R3770, `soul-fire-a.png` sha256 c6dfbdd4…, `soul-fire-b.png` 4583c931…, 각 8×2×512)를 보스의 빛깔과 폭으로 옮긴 뒤 위와 같은 `fx.py` 로 묶는다. `soul.py` 는 그 전에 쓰던 임시 불길이고 빛깔표만 함께 쓴다. 먼지 열여섯 칸도 Dots 의 돌먼지(`dust-burst.png` sha256 c94560bb…)다: `flame.py <원화 폴더> dust` 로 줄이고 `fx.py` 가 보스마다 빛깔만 조금 바꾼다. `sim.py`·`view.py` 는 그 전에 쓰던 먼지다. 게임 쪽은 `BOSSES` 표에 한 줄이면 된다. 시트를 새로 구우면 `python bounds.py` 가 찍는 칸 크기를 `BOUND` 표에 옮긴다(빈 자리를 칠하지 않게). `python bounds.py check` 로 표가 그림을 덮는지 확인한다.
 - 끄기: `localStorage['storyworld.r3770.boss']='off'` 또는 설정 창의 '보스전 빛과 그림자(시험)'.
 
 ## 자산표
@@ -11,6 +12,30 @@
 |---|---|---|---|---|
 | `assets/r3770/dist04.webp` | 1024×1024 | 이 저장소의 Blender 모형과 코드(직접 제작), 사슬 띠만 옛 `r2951/dist04.webp` | 칼 무덤·손·돌·칼날·재 | 적용 |
 | `assets/r3770/floor.webp` | 1024×1024 | 코드로 새긴 문양(직접 제작) | 바닥 홈과 금 | 적용 |
-| `assets/r3770/fx.webp` | 2048×1024 | 연기·불길 시뮬레이션으로 구운 프레임 32장(임시, 직접 구운 그림) | 불길·먼지 | 적용 |
+| `assets/r3770/fx.webp` | 2048×1024 | 불길 16장 = Dots 혼불 A, 먼지 16장 = Dots 돌먼지(보스마다 빛깔만) | 불길·먼지 | 적용 |
+| `assets/r3770/rock.webp` | 1024×1024 | `ground.py rock`(직접 제작) | 거미동굴 바닥 | 적용 |
+| `assets/r3770/mire.webp` | 1024×1024 | `ground.py mire`(직접 제작) | 늪 바닥 | 적용 |
+| `assets/r3770/slab.webp` | 1024×1024 | `ground.py slab`(직접 제작) | 무너진 성 바닥 | 적용 |
+| `assets/r3770/ember.webp` | 1024×1024 | `ground.py ember`(직접 제작) | 일곱 기둥 바닥 | 적용 |
+| `assets/r3770/abyss.webp` | 1024×1024 | `ground.py abyss`(직접 제작) | 추락 바닥 | 적용 |
+| `assets/r3770/fx-violet.webp` · `fx-mire.webp` · `fx-blood.webp` · `fx-amber.webp` · `fx-abyss.webp` | 2048×1024 | 불길 = Dots 혼불(`flame.py`), 먼지 = Dots 돌먼지 | 보스마다의 불길·먼지 | 적용 |
+| `assets/r3770/ward.webp` | 1024×1024 | `ground.py ward`(직접 제작) | 피로 물든 병원 바닥 | 적용 |
+| `assets/r3770/grace.webp` | 1024×1024 | `ground.py grace`(직접 제작) | 주사실 바닥 | 적용 |
+| `assets/r3770/street.webp` | 1024×1024 | `ground.py street`(직접 제작) | 중독의 도시 바닥 | 적용 |
+| `assets/r3770/visage.webp` | 1024×1024 | `ground.py visage`(직접 제작) | 천사의 가면 바닥 | 적용 |
+| `assets/r3770/fx-ward.webp` | 2048×1024 | 불길 = Dots 혼불(`flame.py`), 먼지 = Dots 돌먼지 | 피로 물든 병원 이펙트 | 적용 |
+| `assets/r3770/fx-grace.webp` | 2048×1024 | 불길 = Dots 혼불(`flame.py`), 먼지 = Dots 돌먼지 | 주사실 이펙트 | 적용 |
+| `assets/r3770/fx-moon.webp` | 2048×1024 | 불길 = Dots 혼불(`flame.py`), 먼지 = Dots 돌먼지 | 중독의 도시 이펙트 | 적용 |
+| `assets/r3770/fx-visage.webp` | 2048×1024 | 불길 = Dots 혼불(`flame.py`), 먼지 = Dots 돌먼지 | 천사의 가면 이펙트 | 적용 |
+| `assets/r3770/sea.webp` | 1024×1024 | `ground.py sea`(직접 제작) | 솔로몬의 봉인식 바닥 | 적용 |
+| `assets/r3770/fx-sea.webp` | 2048×1024 | 불길 = Dots 혼불(`flame.py`), 먼지 = Dots 돌먼지 | 솔로몬의 봉인식 이펙트 | 적용 |
+| `assets/r3770/heap.webp` | 1024×1024 | `ground.py heap`(직접 제작) | 나태의 집 바닥 | 적용 |
+| `assets/r3770/fx-mold.webp` | 2048×1024 | 불길 = Dots 혼불(`flame.py`), 먼지 = Dots 돌먼지 | 나태의 집 이펙트 | 적용 |
+| `assets/r3770/lens.webp` | 1024×1024 | `ground.py lens`(직접 제작) | 금이 간 안경 바닥 | 적용 |
+| `assets/r3770/fx-venom.webp` | 2048×1024 | 불길 = Dots 혼불(`flame.py`), 먼지 = Dots 돌먼지 | 금이 간 안경 이펙트 | 적용 |
+| `assets/r3770/gut.webp` | 1024×1024 | `ground.py gut`(직접 제작) | 탐식의 주방 바닥 | 적용 |
+| `assets/r3770/fx-flesh.webp` | 2048×1024 | 불길 = Dots 혼불(`flame.py`), 먼지 = Dots 돌먼지 | 탐식의 주방 이펙트 | 적용 |
+| `assets/r3770/stage.webp` | 1024×1024 | `ground.py stage`(직접 제작) | 붉은 하이힐 바닥 | 적용 |
+| `assets/r3770/fx-rose.webp` | 2048×1024 | 불길 = Dots 혼불(`flame.py`), 먼지 = Dots 돌먼지 | 붉은 하이힐 이펙트 | 적용 |
 
 밖에서 받은 그림이나 다른 게임의 자산은 쓰지 않았다. 해시는 `r96/runtime-manifest.json` 에 있다.
