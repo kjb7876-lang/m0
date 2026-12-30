@@ -203,7 +203,7 @@ const NEW3D={
  serpentUmbra:{glb:'assets/r2005/ep1b03-long-snake-shadow.glb',name:'긴 뱀의 그림자',size:/063-ep1b03-long-snake-shadow/,eye:12,turn:25,px:200,rim:true},// R2005 ep1b03
  lamentShroud:{glb:'assets/r2006/ep1b03-lament-phantom.glb',name:'추녀의 한탄',size:/065-ep1b03-lament-phantom/,eye:12,turn:25,px:200},// R2006 ep1b03
  bileCrescent:{glb:'assets/r2009/ep1b04-black-digestive-fluid.glb',name:'끓어오르는 검은 소화액',size:/068-ep1b04-black-digestive-fluid/,eye:12,turn:25,px:200},// R2009 ep1b04
- heelBlade:{glb:'assets/r2011/ep1b05-crimson-heel-blade.glb',name:'붉은 하이힐 칼날',size:/069-ep1b05-crimson-heel-blades/,eye:12,turn:25,px:200},// R2011 ep1b05
+ heelBlade:{glb:'assets/r2011/ep1b05-crimson-heel-blade.glb',name:'붉은 하이힐 칼날',paint:'assets/r3952/ep1b05-red-heel-paint.webp',/* R3952 검은 가죽 → 진홍 */size:/069-ep1b05-crimson-heel-blades/,eye:12,turn:25,px:200},// R2011 ep1b05
  lipstickSlug:{glb:'assets/r2012/ep1b05-lipstick-bullet.glb',name:'공중을 가르는 립스틱 탄환',size:/071-ep1b05-lipstick-bullet/,eye:12,turn:25,px:200},// R2012 ep1b05
  hexSubject:{glb:'assets/r2025/ep1b08-hexagram-subject-modern-r2782.glb',name:'육망성의 흑마술 실험체',size:/083-ep1b08-hexagram-black-magic-subject/,eye:12,turn:12,px:200},// R2025·R2782 ep1b08 현대 차림
  warHoundNew:{glb:'assets/r2032/u201-war-machine-hound.glb',name:'전쟁기계사냥개',size:/088-u201-war-machine-hound/,eye:12,turn:28,px:216,rim:true},// R2032 u201
@@ -224,23 +224,23 @@ const NEW3D={
  relief158:{glb:'assets/mob3d/r2815-shadow-without-white.glb',name:'백은 없는 그림자',size:/03-shadow-without-white/,eye:12,turn:45},// R2815(다시 지음)
  relief159:{glb:'assets/mob3d/r2819-rain-crosswalk-echo.glb',name:'빗속 횡단보도의 기억 잔향',size:/115-murder01-rain-crosswalk-echo-1/,eye:12,turn:45,also:['끊어진 통화의 인과 잔향']},// R2819(다시 지음)
  relief161:{glb:'assets/mob3d/r2817-murder02-erased-cctv-echo-1.glb',name:'지워진 CCTV 기록의 잔향',size:/116-murder02-erased-cctv-echo-1/,eye:12,turn:40},// R2817(다시 지음)
- relief162:{glb:'assets/mob3d/r2815-saebit-hotel-fire-echo.glb',name:'새빛호텔 화재 기록의 잔향',size:/11-saebit-hotel-fire-echo/,eye:12,turn:40},// R2815(다시 지음)
+ relief162:{glb:'assets/mob3d/r3827-saebit-hotel-fire-echo.glb',name:'새빛호텔 화재 기록의 잔향',size:/11-saebit-hotel-fire-echo/,eye:12,turn:50,rim:{color:0x15131a,width:.034,opacity:.92,pale:false}},// R3827 거리장으로 새로 지음(앞 판 R2815)
  relief163:{glb:'assets/mob3d/r2821-vacancy-mark-remnant.glb',name:'공실 표기 잔재',size:/117-murder04-vacancy-mark-remnant/,eye:12,turn:40},// R2821(다시 지음)
  relief164:{glb:'assets/mob3d/r2818-murder04-unsubmitted-sentence.glb',name:'제출되지 못한 문장',size:/118-murder04-unsubmitted-sentence/,eye:12,turn:50},// R2818(다시 지음)
  relief165:{glb:'assets/mob3d/r2802-concealed-record-link.glb',name:'은폐기록 연결체',size:/119-murder04-concealed-record-link/,eye:12,turn:50},// R2802(다시 지음)
- relief166:{glb:'assets/mob3d/r2815-murder03-rooftop-memory-echo.glb',name:'옥상으로 돌아온 기억 잔향',size:/120-murder03-rooftop-memory-echo-1/,eye:12,turn:40},// R2815(다시 지음)
+ relief166:{glb:'assets/mob3d/r3826-rooftop-memory-echo.glb',name:'옥상으로 돌아온 기억 잔향',size:/120-murder03-rooftop-memory-echo-1/,eye:12,turn:50,rim:{color:0x15131a,width:.034,opacity:.92,pale:false}},// R3826 거리장으로 새로 지음(앞 판 R2815)
  relief167:{glb:'assets/mob3d/r2815-repeated-fall-causality-echo.glb',name:'반복된 추락의 인과 잔향',size:/12-repeated-fall-causality-echo/,eye:12,turn:35},// R2815(다시 지음)
  relief171:{glb:'assets/mob3d/r2817-mechanized-obedience-seal-orb.glb',name:'기계화 복종 봉인구',size:/16-mechanized-obedience-seal-orb/,eye:12,turn:50},// R2817(다시 지음)
- relief175:{glb:'assets/mob3d/r2815-mercy-corrector.glb',name:'기계화 제8단계 자비 교정관',size:/17-mechanized-stage8-mercy-corrector/,eye:12,turn:35},// R2815(다시 지음)
+ relief175:{glb:'assets/mob3d/r3825-mercy-corrector.glb',name:'기계화 제8단계 자비 교정관',size:/17-mechanized-stage8-mercy-corrector/,eye:12,turn:50,ground:true,rim:{color:0x15131a,width:.034,opacity:.92,pale:false}},// R3825 거리장으로 새로 지음(앞 판 R2815)
  relief190:{glb:'assets/mob3d/r2817-root-spilled-afterimage.glb',name:'뿌리에서 쏟아진 잔영',size:/02-root-spilled-afterimage/,eye:12,turn:50,samong:true},// R2817(다시 지음)
  relief193:{glb:'assets/mob3d/r2812-patched-rag-golem.glb',name:'기운 누더기 골렘',size:/17-patched-rag-golem/,eye:12,turn:50,samong:true},// R2812(팔다리와 무기를 공격 원화에서 따로 떠서 지음)
  relief199:{glb:'assets/mob3d/r2235-faceless-student.glb',name:'얼굴 없는 학생',size:/21-faceless-student/,eye:12,card:true,samong:true},// R2235 ep1a09
  relief200:{glb:'assets/mob3d/r2802-chalk-escaped-writing.glb',name:'칠판을 벗어난 글씨',size:/03-chalk-escaped-writing/,eye:12,px:212,turn:35,samong:true},// R2802(다시 지음)
- relief203:{glb:'assets/mob3d/r2808-re-raised-challenger.glb',name:'다시 일으켜 세워진 도전자',size:/18-re-raised-challenger/,eye:12,turn:50,samong:true},// R2808(팔다리 다시 지음)
+ relief203:{glb:'assets/mob3d/r3824-re-raised-challenger.glb',name:'다시 일으켜 세워진 도전자',size:/18-re-raised-challenger/,eye:12,turn:50,samong:true},// R3824 거리장으로 새로 지음(앞 판 R2808)
  relief205:{glb:'assets/mob3d/r3810-rule-keeping-mannequin.glb',name:'규칙을 어기지 않는 마네킹',size:/20-rule-keeping-mannequin/,eye:12,turn:50,ground:true,rim:{color:0x15131a,width:.026,opacity:.92,pale:false},samong:true},// R3810(새로 빚음, 앞 판 R2238) ep1b08
- relief207:{glb:'assets/mob3d/r2815-applause-stand-afterimage.glb',name:'박수치는 객석의 잔영',size:/25-applause-stand-afterimage/,eye:12,turn:35,px:212,samong:true},// R2815(다시 지음)
- relief208:{glb:'assets/mob3d/r2805-insomnia-faceless-patient.glb',name:'불면병동 무안 환자',size:/24-insomnia-faceless-patient/,eye:12,px:230,turn:35,samong:true},// R2805(팔다리와 무기를 공격 원화에서 따로 떠서 지음)
- relief220:{glb:'assets/mob3d/r2808-alien-invader.glb',name:'외계 침공군',size:/05-alien-invader/,eye:12,turn:45,samong:true},// R2808(팔다리 다시 지음)
+ relief207:{glb:'assets/mob3d/r3818-applause-stand-afterimage.glb',name:'박수치는 객석의 잔영',size:/25-applause-stand-afterimage/,eye:12,turn:50,samong:true},// R3818 거리장으로 새로 지음(앞 판 R2815)
+ relief208:{glb:'assets/mob3d/r3817-insomnia-faceless-patient.glb',name:'불면병동 무안 환자',size:/24-insomnia-faceless-patient/,eye:12,turn:50,samong:true,rim:{color:0x15131a,width:.042,opacity:.92,pale:false}},// R3817 거리장으로 새로 지음(앞 판 R2805)
+ relief220:{glb:'assets/mob3d/r3821-alien-invader.glb',name:'외계 침공군',size:/05-alien-invader/,eye:12,turn:50,samong:true},// R3821 거리장으로 새로 지음(앞 판 R2808)
  relief227:{glb:'assets/mob3d/r2820-bomb-memory-cyber-hound.glb',name:'폭격기억 사이보그 사냥개',size:/20-bomb-memory-cyber-hound/,eye:12,turn:25,samong:true},// R2820(다시 지음)
  relief231:{glb:'assets/mob3d/r2815-red-correction-mark.glb',name:'붉은 교정 표시',size:/15-red-correction-mark/,eye:12,px:205,turn:40,samong:true},// R2815(다시 지음)
  relief233:{glb:'assets/mob3d/r2244-late-footsteps.glb',name:'정해진 시각에 도착하지 못한 발자국',size:/06-late-footsteps/,eye:12,card:true,samong:true},// R2244 ep1a10
@@ -259,7 +259,7 @@ const NEW3D={
  namelessComrade:{glb:'assets/mob3d/r2783-dist04-nameless-comrade.glb',name:'이름 잃은 전우',size:/05-nameless-comrade/,eye:12,turn:28},// R2783 입체 · R1805 dist04
  wardenKnight:{glb:'assets/mob3d/r2783-dist04-revived-warden-knight.glb',name:'되살아난 수호기사',size:/201-revived-warden-knight/,eye:12,turn:28},// R2783 입체 · R1961 dist04
  pillarCaster:{glb:'assets/mob3d/r2783-dist05-black-pillar-spellcaster.glb',name:'검은기둥 주문사',size:/06-black-pillar-spellcaster/,eye:12,turn:28},// R2783 입체 · R1962 dist05
- infectedMedic:{glb:'assets/mob3d/r2786-ep1a08-quarantine-infected-medic.glb',name:'격리실 감염 의료인',size:/208-quarantine-infected-medic/,eye:12,turn:28},// R2786(R1964 부조 → 입체) ep1a08
+ infectedMedic:{glb:'assets/mob3d/r3822-quarantine-infected-medic.glb',name:'격리실 감염 의료인',size:/208-quarantine-infected-medic/,eye:12,turn:50,rim:{color:0x15131a,width:.034,opacity:.92,pale:false}},// R3822 거리장으로 새로 지음(앞 판 R2786) ep1a08
  corridorScream:{glb:'assets/mob3d/r2786-ep1a08-corridor-scream.glb',name:'복도 비명잔영',size:/214-corridor-scream/,eye:12,turn:28},// R2786 입체 · R1965 ep1a08
  lampAngel:{glb:'assets/mob3d/r2786-ep1a08-disinfection-lamp-angel.glb',name:'소독등 타락천사',size:/13-disinfection-lamp-fallen-angel/,eye:12,turn:28},// R2786 입체 · R1966 ep1a08
  pilgrimDemon:{glb:'assets/mob3d/r2784-dist05-summoning-pilgrim-demon.glb',name:'소환진 순례악마',size:/204-summoning-pilgrim-demon/,eye:12,turn:28},// R2784(R1967 부조 → 입체) dist05
@@ -349,7 +349,7 @@ const NEW3D={
  webBoundGuard:{glb:'assets/mob3d/r1981-dist01-web-bound-guardian.glb',name:'거미줄에 묶인 수호병',size:/web-bound-guardian|webguard-/,eye:12,turn:28},// R1981 dist01
  swampSpirit:{glb:'assets/mob3d/r1982-dist02-swamp-spirit.glb',name:'늪에서 되살아난 혼령체',size:/swamp-spirit|swampspirit-/,eye:12,turn:28},// R1982 dist02
  egoConnector:{glb:'assets/mob3d/r2803-ego-seizing-connector.glb',name:'EGO 탈취 연결자',size:/02-ego-seizing-connector/,eye:12,turn:30},// R2803(다시 지음)
- deafCultist:{glb:'assets/mob3d/r2803-earcovered-cultist.glb',name:'흑장미 귀막은 신도',size:/02-earcovered-cultist/,eye:12,turn:40},// R2803(다시 지음)
+ deafCultist:{glb:'assets/mob3d/r3820-earcovered-cultist.glb',name:'흑장미 귀막은 신도',size:/02-earcovered-cultist/,eye:12,turn:50},// R3820 거리장으로 새로 지음(앞 판 R2803)
  signalSlime:{glb:'assets/mob3d/r2798-brainwash-signal-slime.glb',name:'세뇌 신호 점액체',size:/03-brainwash-signal-slime/,eye:12},// R2798 cult01
  cableDevourer:{glb:'assets/mob3d/r2798-nerve-cable-devourer.glb',name:'신경 케이블 포식체',size:/05-nerve-cable-devourer/,eye:12},// R2798 cult02
  gate42:{glb:'assets/mob3d/r2803-time-gatekeeper-42.glb',name:'시간수문장 42',size:/172-kair10-time-gatekeeper-42/,eye:12,turn:50},// R2803(다시 지음)
@@ -357,8 +357,8 @@ const NEW3D={
  gate23:{glb:'assets/mob3d/r2816-kair07-time-gatekeeper-23.glb',name:'시간수문장 23',size:/149-kair07-time-gatekeeper-23/,eye:12,turn:30},// R2816(다시 지음)
  gate45:{glb:'assets/mob3d/r2801-kair02-time-gatekeeper-45.glb',name:'시간수문장 45',size:/177-kair02-time-gatekeeper-45/,eye:12,turn:50},// R2801(다시 지음)
  stitchedHerald:{glb:'assets/mob3d/r3814-stitched-herald.glb',name:'피로 꿰맨 전령',size:/053-dist04-stitched-herald/,eye:12,turn:50},// R3814 거리장으로 새로 지음
- drillKnight:{glb:'assets/mob3d/r2819-first-order-drill-knight.glb',name:'최초명령 훈련파동',also:['최초명령 훈련파동 우두머리'],size:/104-kair01-first-order-drill-wave/,eye:12,turn:45},// R2819(다시 지음)
- samRopeSparrer:{glb:'assets/mob3d/r2821-black-loop-sparrer.glb',name:'검은 고리의 대련생',size:/19-black-loop-sparrer/,eye:13,turn:40,samong:true},// R2821(다시 지음)
+ drillKnight:{glb:'assets/mob3d/r3819-first-order-drill-knight.glb',name:'최초명령 훈련파동',also:['최초명령 훈련파동 우두머리'],size:/104-kair01-first-order-drill-wave/,eye:12,turn:50,rim:{color:0x15131a,width:.034,opacity:.92,pale:false}},// R3819 거리장으로 새로 지음(앞 판 R2819)
+ samRopeSparrer:{glb:'assets/mob3d/r3823-black-loop-sparrer.glb',name:'검은 고리의 대련생',size:/19-black-loop-sparrer/,eye:13,turn:50,samong:true,rim:{color:0x15131a,width:.034,opacity:.92,pale:false}},// R3823 거리장으로 새로 지음(앞 판 R2821)
  samSunPatrol:{glb:'assets/mob3d/r3760-samong-black-sun-patrol.glb',name:'검은 태양의 학교 순찰자',size:/sun-patrol/,eye:14,turn:50,ground:true,line:0x1f1816,rim:true,samong:true},// R3760(새로 빚음, 앞 판 R2802). ground: 바탕 그림이 유령 그림이라 떠 있던 것을 땅에 세운다(R3810) 사몽 S-02
  trialConnector:{glb:'assets/mob3d/r2802-cult06-machine-trial-connector.glb',name:'기계재판 연결자',size:/20-machine-trial-connector/,eye:12,turn:50,px:190},// R2802(다시 지음)
  apronDiner:{glb:'assets/mob3d/r3452-apron-guest.glb',name:'화형식당 앞치마 식객',size:/r3452\/apron-guest/,eye:26,px:197,turn:40,samong:true},// R3452 S-04(앞 판 R2799)
@@ -592,10 +592,16 @@ async function shadeModel(scene,glb){let bare=false;scene.traverse(o=>{if(o.isMe
   const c=new Uint8Array(count*3);for(let i=0;i<count;i++)c[i*3]=c[i*3+1]=c[i*3+2]=book.bytes[at+i];o.geometry.setAttribute('color',new T.BufferAttribute(c,3,true));
   const m=o.material.clone();m.vertexColors=true;m.name='paint-ao';m.userData={...m.userData,r2822Gain:gain};o.material=m;});}
 /*r2822:end*/
+/*r3952:start*/
+// R3952(12-30 사용자 "붉은하이힐이면 붉게나와야지"): 모델·뼈대·동작은 두고 겉칠 그림만 바꿔 끼운다(표의 paint). 못 받으면 원래 그림으로 나온다.
+const paintMap=async u=>{if(!u)return null;try{return await new T.TextureLoader().loadAsync(u);}catch(_){return null;}};
+function repaint(scene,t){if(!t)return;const gone=new Set();scene.traverse(o=>{if(!o.isMesh)return;for(const m of Array.isArray(o.material)?o.material:[o.material]){const old=m?.map;if(!old||old===t)continue;
+ for(const k of ['flipY','colorSpace','wrapS','wrapT','magFilter','minFilter','anisotropy'])t[k]=old[k];t.needsUpdate=true;m.map=t;gone.add(old);}});for(const old of gone)old.dispose?.();}
+/*r3952:end*/
 function load(id){
  const k=kinds[id]||(kinds[id]={state:'idle'});if(k.state!=='idle'||!T)return;k.state='loading';stats.loads++;const t0=performance.now();shadeEarly();
- Promise.all([modules(),fetch(KINDS[id].glb,{credentials:'same-origin'}).then(r=>{if(!r.ok)throw Error('GLB HTTP '+r.status);return r.arrayBuffer();})])
- .then(async([M,data])=>{const base=new URL('.',new URL(KINDS[id].glb,document.baseURI)).href;const gltf=await new M.GLTFLoader().setMeshoptDecoder(M.MeshoptDecoder).parseAsync(data,base);
+ Promise.all([modules(),fetch(KINDS[id].glb,{credentials:'same-origin'}).then(r=>{if(!r.ok)throw Error('GLB HTTP '+r.status);return r.arrayBuffer();}),paintMap(NEW3D[id]?.paint)])
+ .then(async([M,data,skin])=>{const base=new URL('.',new URL(KINDS[id].glb,document.baseURI)).href;const gltf=await new M.GLTFLoader().setMeshoptDecoder(M.MeshoptDecoder).parseAsync(data,base);
   const pick=re=>gltf.animations.find(a=>re.test(a.name));
   const clips={idle:pick(/^idle$/i),walk:pick(/^walk$/i)||pick(/^float$/i)||pick(/^move$/i),attack:pick(/^attack/i),hit:pick(/^hit$/i),death:pick(/^death$/i)};
   const castClip=pick(/^cast$/i);
@@ -603,6 +609,7 @@ function load(id){
    for(const v of CARD_VIEWS)card.clips[v]=Object.fromEntries(Object.keys(clips).map(q=>[q,gltf.animations.find(a=>a.name.toLowerCase()===q+v.toLowerCase())]));for(const v of CARD_VIEWS)for(const [p,c] of Object.entries(card.clips[v]))if(!c)throw Error(id+' GLB 에 클립 없음: '+p+v);Object.assign(clips,card.clips.S);}
   for(const [p,c] of Object.entries(clips))if(!c)throw Error(id+' GLB 에 클립 없음: '+p);
   await shadeModel(gltf.scene,KINDS[id].glb);
+  repaint(gltf.scene,skin);
   // R1450g(12-09, R1369 이펙트 투명도): assets/r1450/ ASTRA4 GLB 의 fx-* 재질(공격 이펙트 도형)은 불투명 단색이 아니라 가산·투명 .3, 먹선 없음.
   const fxA=/^assets\/r1450\//.test(KINDS[id].glb),isFx=src=>fxA&&/^fx-/i.test(src?.name||'');
   const cache=new Map();gltf.scene.traverse(o=>{if(!o.isMesh)return;const one=src=>{if(!cache.has(src)){const m=tone(src,id);if(isFx(src)){m.opacity=FX_ALPHA;m.blending=T.AdditiveBlending;m.depthWrite=false;m.alphaTest=0;m.userData.r1450Fx=true;}cache.set(src,m);}return cache.get(src);};o.material=Array.isArray(o.material)?o.material.map(one):one(o.material);if((Array.isArray(o.material)?o.material:[o.material]).some(m=>m.userData?.r1450Fx))o.userData.r1450Fx=true;});

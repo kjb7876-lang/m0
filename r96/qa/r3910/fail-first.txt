@@ -1,0 +1,14 @@
+FAIL 수치 실행  → Error: ENOENT: no such file or directory, open '/home/user/m0/r96/client-source/samong-awake-r3910.js' |     at Object.readFileSync (node:fs:440:20)
+FAIL 빈도 실행  → Error: ENOENT: no such file or directory, open '/home/user/m0/r96/client-source/samong-awake-r3910.js' |     at Object.readFileSync (node:fs:440:20)
+FAIL 위기 부활 실행  → Error: ENOENT: no such file or directory, open '/home/user/m0/r96/client-source/samong-awake-r3910.js' |     at Object.readFileSync (node:fs:440:20)
+FAIL 글 실행  → Error: ENOENT: no such file or directory, open '/home/user/m0/r96/client-source/samong-awake-r3910.js' |     at Object.readFileSync (node:fs:440:20)
+FAIL 저장·불러오기·검사 상한이 38초·154초를 자르지 않음  → 30/100 30/100 77
+FAIL 연출 실행  → Error: ENOENT: no such file or directory, open '/home/user/m0/r96/client-source/samong-awake-r3910.js' |     at Object.readFileSync (node:fs:440:20)
+FAIL 명령 수 실행  → Error: ENOENT: no such file or directory, open '/home/user/m0/r96/client-source/samong-awake-r3910.js' |     at Object.readFileSync (node:fs:440:20)
+FAIL 연결 스크립트 태그
+FAIL 연결 공개판 확인 목록
+FAIL 연결 CI 검사 줄
+FAIL 연결 배포 목록
+FAIL 연결 그림 목록
+FAIL 배포본과 원본이 같음
+R3910 CPU 0/13 FAIL

@@ -71,13 +71,13 @@ function organize(r){if(!prefs.on||!r||!Array.isArray(r.enemies)||r.squadsR373||
 //  저장에서 불러와 이미 다른 자리에 있는 몹(만들 때 자리와 다름)은 옮기지 않는다 → 불러오기·재입장에서 다시 흩거나 순간이동시키지 않음.
 function gather(r){r.r373MovePending=false;const used=[];
  try{const rows=r.enemies.filter(e=>e.squadR373&&e.hp>0).sort((a,b)=>a.squadR373===b.squadR373?a.r373Slot-b.r373Slot:(a.squadR373<b.squadR373?-1:1));
-  for(const e of rows){const f=e.r373From,c=e.r373Anchor;if(!f||!c)continue;if(Math.hypot(e.x-f.x,e.y-f.y)>.05||e.spawnState!=='active'){used.push({x:e.x,y:e.y});stats.kept++;continue;}
+  for(const e of rows){const f=e.r373From,c=e.r373Anchor;if(!f||!c)continue;if(Math.hypot(e.x-f.x,e.y-f.y)>.05||e.spawnState!=='active'){used.push({x:e.x,y:e.y});stats.kept++;window.__STORYWORLD_MOB_DENSITY_R3740__?.keep?.(e);continue;}
    const rad=Math.max(.3,(Number(e.combatProfile?.bodyBlock?.r)||Number(e.radius)||.3)+.06),i=e.r373Slot||0;
    const p=i===0&&free(r,c.x,c.y,rad)&&used.every(q=>Math.hypot(q.x-c.x,q.y-c.y)>.82)?{x:c.x,y:c.y}:spot(r,c,i,used,rad);
    if(p){e.x=e.homeX=p.x;e.y=e.homeY=p.y;e.nav=[];e.stuck=0;stats.moved++;}else stats.kept++;used.push({x:e.x,y:e.y});}
   stats.gathered=(stats.gathered||0)+1;}catch(e){fail(e);}}
 if(typeof tick==='function'){const base=tick;tick=function(...a){try{const r=typeof room!=='undefined'?room:null;if(r&&r.r373MovePending&&prefs.on&&!(typeof loading!=='undefined'&&loading))gather(r);}catch(e){fail(e);}return base.apply(this,a);};}
-if(typeof makeRoom==='function'){const base=makeRoom;makeRoom=function(...a){return organize(base.apply(this,a));};}
+if(typeof makeRoom==='function'){const base=makeRoom;makeRoom=function(...a){const r=organize(base.apply(this,a));return window.__STORYWORLD_MOB_DENSITY_R3740__?.thin?.(r)||r;/* R3740: 시험 지역은 분대를 정한 바로 뒤에 솎는다 */};}
 // 그리기: 분대장은 1.15배, 그림 표가 찾을 수 있게 원래 이름으로 잠깐 바꿔 그린 뒤 머리 위 이름표.
 // R373 이전(또는 분대 끈 채) 저장을 불러오면 복원 래퍼(R61 r61Scale·R63 난이도 기준)가 우두머리 수치를 원래 값으로 되돌린다
 //  → 저장에 표식을 남기고, 표식 없는 저장을 불러온 뒤 한 번만 남은 체력 비율을 지켜 ×1.6 으로 옮긴다(Codex P2).
@@ -106,7 +106,7 @@ function plate(e){if(e.hp<=0||e.deadRecorded||e.visible===false||e.disabled===tr
  const q=project(e.x,e.y),z=typeof zoom==='number'?zoom:1,body=(typeof actorHeight==='function'?actorHeight():66)*(Number(e.combatProfile?.spriteRect?.height)||1)*(Number(e.defScale)||1)*SIZE;
  if(typeof W==='number'&&typeof H==='number'&&(q.x<-80||q.x>W+80||q.y<-40||q.y-body>H+40))return;
  const y=q.y-body-(Number(e.visualLiftPx)||0)-Math.max(10,14*z);
- ctx.save();ctx.font='600 '+Math.round(Math.max(10,Math.min(14,11*z)))+'px "Malgun Gothic",sans-serif';ctx.textAlign='center';ctx.shadowColor='#000';ctx.shadowBlur=4;ctx.fillStyle='#e9c46a';const nm=window.__STORYWORLD_MOB_ROSTER_R2291__?.label(e)??e.name;ctx.fillText(nm,q.x,y);const w=Number(ctx.measureText?.(nm)?.width)||nm.length*11;ctx.restore();if(PLATES.size>60)PLATES.clear();PLATES.set(e.id,{x:q.x,y,w,t:time});}
+ ctx.save();ctx.font='700 '+Math.round(Math.max(10,Math.min(14,11*z)))+'px "Nanum Myeongjo","SWFace","Noto Serif KR",Batang,serif';ctx.textAlign='center';ctx.shadowColor='#000';ctx.shadowBlur=4;ctx.fillStyle='#e9c46a';const full=window.__STORYWORLD_MOB_ROSTER_R2291__?.label(e)??e.name,nm=window.__STORYWORLD_WORDS_R3950__?.mob(full)??full;ctx.fillText(nm,q.x,y);const w=Number(ctx.measureText?.(nm)?.width)||nm.length*11;ctx.restore();if(PLATES.size>60)PLATES.clear();PLATES.set(e.id,{x:q.x,y,w,t:time});}
 window.__STORYWORLD_MOB_SQUADS_R373__=Object.freeze({revision:REV,KEY,SQUAD,MIN,MUL,SIZE,SUFFIX,species,organize,
  plates:()=>[...PLATES].filter(([,q])=>Math.abs(time-q.t)<.02).map(([id,q])=>({id,...q})),
  set(p){prefs={...prefs,...p};try{localStorage.setItem(KEY,JSON.stringify(prefs));}catch(_){}return{...prefs};},

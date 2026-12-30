@@ -115,7 +115,7 @@ function crown(x,fy,h,F,a,n,part,seed,weak){const t=now(),rx=h*.36,ry=rx*.38;
   ctx.globalCompositeOperation='lighter';if(part==='back'&&!weak)tongue(bx,by,bw*1.5,th*1.12,sway*1.2,F.main,.12*al,null);
   ctx.globalCompositeOperation='source-over';tongue(bx,by,bw,th,sway,F.main,.46*al,F.sub);
   ctx.globalCompositeOperation='lighter';tongue(bx,by,bw*.5,th*.66,sway*.8,F.sub,.32*al,null);}}
-function aura(p,layer){const q=project(p.x,p.y),Z=typeof zoom==='number'?zoom:1,h=typeof actorHeight==='function'?actorHeight():66*Z,
+function aura(p,layer){if(window.__STORYWORLD_SAMONG_AWAKE_R3910__?.aura(p,layer)){stats.auraDraws++;return;}/* R3910: 시트 그림이 있으면 도형 대신 */const q=project(p.x,p.y),Z=typeof zoom==='number'?zoom:1,h=typeof actorHeight==='function'?actorHeight():66*Z,
  lift=Math.max(0,Math.min(h*.65,Number(p.visualLiftPx)||0)),fy=q.y-lift,F=palette(String(p.hero||'hwando')),seed=rnd(String(p.hero).length,3)*6,
  a=fade(p),low=lowFx(),t=now(),weak=perfStep()<=4,n=weak?6:low?8:14;
  // R1217 ④(사용자 2026-11-19 "1-4 개선적용"): 성능 7단계 1~4 는 사몽 불꽃 오라를 크게 줄인다 — 혀 6개·불티 4개, 뒤쪽 바깥 큰 혀(lighter) 생략. 5~7 그대로.
