@@ -318,7 +318,7 @@ function stripPointDrops(r=G(()=>room,null)){if(!r||!here())return;try{if(Array.
 function deactivate(){if(S)S.active=false;healPrev=null;healAcc=0;stageRoom=null;narrStop();gems=[];beams=[];tails=[];choiceQ=0;pickRem=0;choosing=false;hud(false);}
 
 // ── 몹 ──
-function baseAtk(){let v=40;try{v=Number(attackPower())||40;if(player.samong>0)v/=7+.4*(typeof rank==='function'?rank('samongPower'):0);else if(player.ego>0)v/=1.55;}catch(_){}return Math.max(8,v);}
+function baseAtk(){let v=40;try{v=Number(attackPower())||40;if(player.samong>0)v/=(7+.4*(typeof rank==='function'?rank('samongPower'):0))*(window.__STORYWORLD_SAMONG_CAP_R3741__?.power?.()??1);else if(player.ego>0)v/=1.55;}catch(_){}return Math.max(8,v);}
 function spawnAt(src,at,{major=false,mid=false}={}){const def=G(()=>regionById[room.id],null);if(!src?.profile||!def)return null;let e;
  try{e=actor3(src.profile,'r600:'+room.id+':'+(++S.serial),at.x,at.y,!!(major&&!mid),'STORY',def,!!mid);}catch(err){fail(err);return null;}if(!e)return null;
  if(!e.nativeId)e.nativeId=src.nativeId;if(src.r1439Dream)e.r1439Dream=src.r1439Dream;/* R1439 */e.name=String(src.name||e.name||'').replace(/\s*(후속 증원|증원|추격대)$/,'').replace(/\s+\d+$/,'');
