@@ -29,7 +29,7 @@ let pass=0,fail=0;async function test(n,f){try{await f();pass++;console.log('PAS
 const played=async(map=new Map())=>{put(map,1);map.set(PREFIX+'active','1');const t=tab(map);assert.equal(await t.loadLocal(),true);return t;};
 (async()=>{
 await test('저장: 방금까지의 진행이 파일에 담기고 슬롯과 같다',async()=>{const map=new Map(),t=await played(map);t.player.hp=77;t.player.level=12;t.exportSave();
- assert.equal(t.downloads.length,1);const f=JSON.parse(t.downloads[0].d);assert.equal(f.player.hp,77);assert.equal(slot(map,1).player.hp,77);assert.match(t.downloads[0].n,/^합일몽세_세이브_첫 지역_Lv12_\d{8}-\d{4}\.json$/);assert.equal(f.scope,SCOPE);});
+ assert.equal(t.downloads.length,1);const f=JSON.parse(t.downloads[0].d);assert.equal(f.player.hp,77);assert.equal(slot(map,1).player.hp,77);assert.match(t.downloads[0].n,/^합일_세이브_첫 지역_Lv12_\d{8}-\d{4}\.json$/);assert.equal(f.scope,SCOPE);});
 await test('저장: 파일 이름에 쓸 수 없는 글자는 뺀다',async()=>{const t=await played();t.zone='dist02';t.room.id='dist02';t.exportSave();assert.ok(!/[\\/:*?"<>|]/.test(t.downloads[0].n),t.downloads[0].n);});
 await test('다른 PC: 빈 저장소에서 파일만으로 이어 하고 공용 성장도 따라온다',async()=>{const a=new Map([[GEAR,gear(40,3,['DREAM:x'])],[EGO,'{"on":true}'],[PERSONA,'{"on":true}'],[REC,'{"normal":{"t":1}}'],[GROWTH,'{"seen":5,"log":[]}']]),t=await played(a);t.player.level=9;t.exportSave();
  const b=new Map(),u=tab(b);assert.equal(await u.F.resume(u.F.read(t.downloads[0].d),1),true);

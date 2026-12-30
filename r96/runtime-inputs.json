@@ -20852,6 +20852,13 @@
     "assets/mob3d/r3825-mercy-corrector.glb",
     "assets/mob3d/r3826-rooftop-memory-echo.glb",
     "assets/mob3d/r3827-saebit-hotel-fire-echo.glb",
+    "assets/r4000/OFL.txt",
+    "assets/r4000/index.json",
+    "assets/r4000/logo-true.webp",
+    "assets/r4000/logo.webp",
+    "assets/r4000/strokes.json",
+    "assets/r4000/strokes.webp",
+    "true-name-r4000.js",
     "assets/mob3d/r3828-repeated-fall-causality-echo.glb",
     "assets/mob3d/r3829-rain-crosswalk-echo.glb",
     "assets/mob3d/r3830-root-spilled-afterimage.glb",
@@ -20859,6 +20866,8 @@
     "assets/mob3d/r3832-black-pillar-gargoyle.glb",
     "assets/mob3d/r3833-shadow-without-white.glb",
     "assets/mob3d/r3834-stabilization-enforcer.glb",
+    "assets/r3791/matter-shards.webp",
+    "shard-art-r3791.js",
     "assets/mob3d/r3838-dist06-hellgate-sentry.glb",
     "assets/mob3d/r3839-patched-rag-golem.glb",
     "assets/mob3d/r3840-kair02-time-gatekeeper-45.glb",
@@ -21937,5 +21946,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "820536b17028b4e39ad8ba32d2ea85073e22d8e15dc5cdd1ad457097f337ce7c"
+  "runtimeManifestSHA256": "24f2cb2655d1be952aeaa269d630f48a53fbe7e33d57904f2a3c530b901b3e6d"
 }
