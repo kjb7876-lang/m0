@@ -13,7 +13,7 @@
  */
 (()=>{'use strict';
 if(typeof window==='undefined'||window.__STORYWORLD_ACTION_R2130__)return;
-const REV='R2130-action-3',KEY='storyworld.r2130.action',DEF=Object.freeze({on:true,fly:true,sweep:true,duel:true,slow:true,chain:true});
+const REV='R2130-action-4',KEY='storyworld.r2130.action',DEF=Object.freeze({on:true,fly:true,sweep:true,duel:true,slow:true,chain:true});
 const RULE=Object.freeze({many:6,few:3,window:.35,near:8,flyMax:16,flyLow:6,hush:6,chainGap:2.5,refill:.04,store:.24,parry:.9,miss:.6,close:1.25,mid:1.15});
 const fin=v=>typeof v==='number'&&Number.isFinite(v),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),G=(f,d)=>{try{const v=f();return v===undefined?d:v;}catch(_){return d;}},ease=u=>{u=clamp(u,0,1);return u*u*(3-2*u);};
 let prefs={...DEF};try{const s=JSON.parse(localStorage.getItem(KEY)||'null');for(const k in DEF)if(typeof s?.[k]==='boolean')prefs[k]=s[k];}catch(_){}
@@ -28,7 +28,7 @@ const flightAt=u=>{u=clamp(+u||0,0,1);return{go:1-(1-u)*(1-u),lift:4*u*(1-u),til
 const punchAt=(age,amp,rise=.05,fall=.34)=>{if(!(age>0)||age>=rise+fall)return 0;return amp*ease(age<rise?age/rise:1-(age-rise)/fall);};
 const milestone=n=>n===7||n===77||n===777;
 // 획의 짙기: 적중 불투명도 설정(R1475, 기본 .666)을 넘지 않는다
-const inkAlpha=(k,level)=>Math.min(.666,fin(level)&&level>0?level:.666)*(k==='arc'?.8:.95);
+/* 초승달도 획과 같은 짙기: 손으로 그린 초승달은 은빛 날이 예전 흰 띠보다 좁다 */const inkAlpha=(k,level)=>Math.min(.666,fin(level)&&level>0?level:.666)*.95;
 const pure=Object.freeze({inkAlpha,tier,crowded,reach,flightAt,punchAt,milestone,RULE});
 
 // ── 게임 읽기 ──
@@ -112,14 +112,14 @@ function camera(base,self,args){const dt=clamp(+args[0]||0,0,.1);clk+=dt;if(raw!
  const k=free?zoomK():1;if(k!==1&&fin(k)&&fin(zoom)&&zoom>0){raw=zoom;zoom=shown=raw*k;}overlay();return r;}
 
 // ── 그림 ──
-const ARC=Object.freeze({path:'assets/r2130/ink-crescent.webp',c:512,cols:4,frames:12,span:205}),CUT=Object.freeze({path:'assets/r2130/ink-slash.webp',w:768,h:192,cols:2,frames:12,len:706});
+const ARC=Object.freeze({path:'assets/r2130/ink-crescent.webp',c:512,cols:4,frames:12,span:187}),CUT=Object.freeze({path:'assets/r2130/ink-slash.webp',w:768,h:192,cols:2,frames:12,len:690});
 const asked=new Map();
 function image(p){const im=G(()=>readyImage(p)?.image,null);if(im)return im;const t=Date.now();if(t-(asked.get(p)||0)>1500){asked.set(p,t);G(()=>{Promise.resolve(ensureImages([p])).catch(()=>{});});}return null;}
 function drawAll(){for(const v of vis){const paint=()=>drawInk(v);if(typeof ctx.scope==='function')ctx.scope({id:'r2130:ink:'+v.k,kind:'ground',x:v.x,y:v.y,groundAligned:true,presentationOnly:true,alive:false,sourcePath:(v.k==='arc'?ARC:CUT).path},paint);else paint();}}
 function drawInk(v){const t=T(),u=TILE*zoom,h=G(()=>actorHeight(),60),k=(t-v.t0)/v.life;if(!(k>=0)||k>=1)return;const g=project(v.x,v.y),al=inkAlpha(v.k,G(()=>+window.__STORYWORLD_HIT_TRANSLUCENT_R1271__.level(),NaN));ctx.save();try{ctx.globalCompositeOperation='source-over';
-  if(v.k==='arc'){const im=image(ARC.path);if(!im)return;const f=Math.min(ARC.frames-1,Math.floor(1+k*(ARC.frames-1))),q=project(v.x+Math.cos(v.a),v.y+Math.sin(v.a)),a=Math.atan2((q.y-g.y)/.62,q.x-g.x),s=u*v.r*1.18/ARC.span*(.92+.12*ease(k*2));
+  if(v.k==='arc'){const im=image(ARC.path);if(!im)return;const f=Math.min(ARC.frames-1,Math.floor(2+k*(ARC.frames-2))),q=project(v.x+Math.cos(v.a),v.y+Math.sin(v.a)),a=Math.atan2((q.y-g.y)/.62,q.x-g.x),s=u*v.r*1.18/ARC.span*(.92+.12*ease(k*2));
    ctx.globalAlpha*=al;ctx.translate(g.x,g.y-h*.2);ctx.scale(s,s*.62);ctx.rotate(a);if(v.flip)ctx.scale(1,-1);ctx.drawImage(im,f%ARC.cols*ARC.c,Math.floor(f/ARC.cols)*ARC.c,ARC.c,ARC.c,-ARC.c/2,-ARC.c/2,ARC.c,ARC.c);}
-  else{const im=image(CUT.path);if(!im)return;const f=Math.min(CUT.frames-1,Math.floor(1+k*(CUT.frames-1))),q=project(v.x+v.ux*v.len,v.y+v.uy*v.len),a=Math.atan2(q.y-g.y,q.x-g.x),s=Math.hypot(q.x-g.x,q.y-g.y)/CUT.len,wide=u*v.len/CUT.len*.8;
+  else{const im=image(CUT.path);if(!im)return;const f=Math.min(CUT.frames-1,Math.floor(2+k*(CUT.frames-2)))/* 첫 순간부터 획이 적에게 닿아 있게 셋째 칸부터 */,q=project(v.x+v.ux*v.len,v.y+v.uy*v.len),a=Math.atan2(q.y-g.y,q.x-g.x),s=Math.hypot(q.x-g.x,q.y-g.y)/CUT.len,wide=u*v.len/CUT.len*1.15;/* 손으로 그린 획은 예전 임시 획보다 가늘게 그려져 있어 두께를 맞춘다 */
    ctx.globalAlpha*=al;ctx.translate((g.x+q.x)/2,(g.y+q.y)/2-h*.52);ctx.rotate(a);ctx.scale(s,wide*(v.flip?-1:1));ctx.drawImage(im,f%CUT.cols*CUT.w,Math.floor(f/CUT.cols)*CUT.h,CUT.w,CUT.h,-CUT.w/2,-CUT.h/2,CUT.w,CUT.h);}
  }catch(e){fail(e);}finally{ctx.restore();}}
 function drawHop(base,self,args){const e=args[0],s=hops.get(e);if(!s)return base.apply(self,args);const u=(T()-s.at)/.24;if(!(u>=0&&u<1)||!(e.hp>0)){hops.delete(e);return base.apply(self,args);}
