@@ -6848,6 +6848,16 @@
       "sha256": "0fce05110278d2a6c23adc31a07bc57381d2e28e6f434fa96cd4d4bfee6a3a5e"
     },
     {
+      "path": "assets/mob3d/r3810-rule-keeping-mannequin.glb",
+      "bytes": 398188,
+      "sha256": "25acd2fd84b439ba791e33f4658103b802efdf599470e78dc6f1f83b1ee690e3"
+    },
+    {
+      "path": "assets/mob3d/r3812-ending-splice.glb",
+      "bytes": 507144,
+      "sha256": "3b7866abc1f1e27ac3b9bd1a533fd14df3beee69d466515f113bad2f87b2484a"
+    },
+    {
       "path": "assets/murder/hotel_clerk.png",
       "bytes": 379123,
       "sha256": "e2d0f504bef1ddddbd61e9dcaf1c5b9705fd41eb2dd393e0ed23e61d096532fb"
@@ -48389,8 +48399,8 @@
     },
     {
       "path": "assets/r2822/mob-shade.bin",
-      "bytes": 1008194,
-      "sha256": "50e5827c967f86d42a3afc6bda8b229f3fb1bc304bd08c8cabae54eed1de2119"
+      "bytes": 1001288,
+      "sha256": "1784e0c9930a4efb05b3abf0852bb12fe0bb2a0bc4cc2fdc96b963c0b07a31a3"
     },
     {
       "path": "assets/r283/hwando/index.json",
@@ -103299,8 +103309,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 6633510,
-      "sha256": "9cc69a899511d5675b027a6a276a4c3a4c8203c87d5d99b799510febd07a24d1"
+      "bytes": 6633556,
+      "sha256": "1404847ec2c14bed6bcbd1822821ca08306085c33fba0133b0eb6b9f5cc3d860"
     },
     {
       "path": "ink-chars-r1090.js",
@@ -103589,8 +103599,8 @@
     },
     {
       "path": "mob-3d-hf-r1410.js",
-      "bytes": 146882,
-      "sha256": "8774c386b63ef768cdfff948ac7feb3220fcd07aab501e1d86f5fa4a6d34846b"
+      "bytes": 147606,
+      "sha256": "a49587fae2598be3bbc0c47561fe510e839e0f807e5087c888732a3412924379"
     },
     {
       "path": "mob-3d-hq-r1339.js",
@@ -103804,8 +103814,8 @@
     },
     {
       "path": "mob-ground-r206.js",
-      "bytes": 5312,
-      "sha256": "81bfabe3a9d564f94073de8d2ed4834ee34e3228b6178bd1fcbd59856505f964"
+      "bytes": 5519,
+      "sha256": "98b5fa6e74547be7b1bd11b367b60928401ad533329ba5f5f49efd1b5a485ee0"
     },
     {
       "path": "mob-hit-r1156.js",
@@ -103961,6 +103971,11 @@
       "path": "mob3d-master-r1396.js",
       "bytes": 41163,
       "sha256": "8c4b102708e503ba3daca352ba171eb97c9c526cb22c4b262e4ca32844a6e291"
+    },
+    {
+      "path": "mob3d-only-r3490.js",
+      "bytes": 1995,
+      "sha256": "003ab8e6133066e7040255374382d0418bd105f5cd5ff4e21ac0ee674f923d8c"
     },
     {
       "path": "mobile-bonus-r286.js",
@@ -105244,8 +105259,8 @@
     },
     {
       "path": "story-mobs-r208.js",
-      "bytes": 8949,
-      "sha256": "347c5ba6afa755b0062296b88faf98cf85dd749fda015f95264490574193a954"
+      "bytes": 9120,
+      "sha256": "40660ff77ada382c6ed043d8eed374ae9ee47ea127b9dd36f2a71b1b550309ba"
     },
     {
       "path": "story-note-r2068.js",
@@ -105878,9 +105893,9 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 21175,
-  "totalBytes": 3012543897,
-  "webHTMLSha256": "9cc69a899511d5675b027a6a276a4c3a4c8203c87d5d99b799510febd07a24d1",
+  "fileCount": 21178,
+  "totalBytes": 3013445466,
+  "webHTMLSha256": "1404847ec2c14bed6bcbd1822821ca08306085c33fba0133b0eb6b9f5cc3d860",
   "largest": [
     {
       "path": "index.html",

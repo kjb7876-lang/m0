@@ -20385,7 +20385,10 @@
     "assets/mob3d/r3480-dist06-summoning-fallen-angel.glb",
     "assets/mob3d/r3480-ep1a09-glass-wraith.glb",
     "assets/r2004/ep1b03-envy-wraith-r3480.glb",
-    "strike-focus-r3790.js"
+    "strike-focus-r3790.js",
+    "assets/mob3d/r3810-rule-keeping-mannequin.glb",
+    "assets/mob3d/r3812-ending-splice.glb",
+    "mob3d-only-r3490.js"
   ],
   "mediaPaths": [
     "assets/final42-r88/effects/081/atlas.png",
@@ -21460,5 +21463,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "af28d40525e32c274286775ab10510b2201626ee0c7000b131766058e62772a6"
+  "runtimeManifestSHA256": "2280057a56594ff1040fe523306401454fc746cacb9bac15a93ba7380a95f35c"
 }
