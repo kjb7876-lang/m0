@@ -105609,8 +105609,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 6637750,
-      "sha256": "d62c5d62f687fdef27cb9ba1d2e246621d7a3d69dcbd70c4212dfa54facb85bf"
+      "bytes": 6637844,
+      "sha256": "184a4df16d8c13f901c98d31efd3f247de505b404a69a0b22bc9ef8fc77aca6f"
     },
     {
       "path": "ink-chars-r1090.js",
@@ -106508,6 +106508,11 @@
       "sha256": "de63802ac87e49b1b3b276e2f35e57aaad58d8e5c9258ac9b46561c8c9dd0c1d"
     },
     {
+      "path": "panel-plain-r3955.js",
+      "bytes": 14603,
+      "sha256": "52af7e0bda55ede7169deb4698610cefb5c70bc60ed22ec8c4a548a58bb0340b"
+    },
+    {
       "path": "panel-words-r3954.js",
       "bytes": 19723,
       "sha256": "7dd03d14cf8929ec02f64194312c7e60e6dfde3a3cb56035a1965f1822d4cd6a"
@@ -106921,6 +106926,11 @@
       "path": "render-lod-r287.js",
       "bytes": 23902,
       "sha256": "e08021e33d9569a82c6f84f99c74db1583d09d4a47f3ff7080e716b080ccc8c9"
+    },
+    {
+      "path": "reward-bell-r3956.js",
+      "bytes": 1986,
+      "sha256": "0cb8b8f3b0ce1c9aaceb1048ee0f588e26a3d85c841d742b0df7c849c05800d4"
     },
     {
       "path": "reward-throw-r1262.js",
@@ -107969,8 +107979,8 @@
     },
     {
       "path": "ui-upgrades-r222.js",
-      "bytes": 8667,
-      "sha256": "e4a29248249cedbeead2fd7760775904e5f5a609acdca33c70d89fb2d9607a2f"
+      "bytes": 8937,
+      "sha256": "7e1390110a14ad2c1ba21001b6d7a5e25d23dc235db11f3ca71027d64c710e6c"
     },
     {
       "path": "upgrades-r169.js",
@@ -108223,9 +108233,9 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 21644,
-  "totalBytes": 3109321234,
-  "webHTMLSha256": "d62c5d62f687fdef27cb9ba1d2e246621d7a3d69dcbd70c4212dfa54facb85bf",
+  "fileCount": 21646,
+  "totalBytes": 3109338187,
+  "webHTMLSha256": "184a4df16d8c13f901c98d31efd3f247de505b404a69a0b22bc9ef8fc77aca6f",
   "largest": [
     {
       "path": "index.html",

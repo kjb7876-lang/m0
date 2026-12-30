@@ -33,8 +33,8 @@ const pts=()=>{const p=typeof player==='object'&&player?Number(player.points):Na
 // 원래 카드(숨겨진 .cards)의 글에서 이유를 읽는다.
 function reasonOf(card,cost){const t=(card?.innerText||card?.textContent||'').replace(/\s+/g,' ');
  const lv=t.match(/(\d+)\s*\/\s*(\d+)/);if(lv&&+lv[1]>=+lv[2]&&+lv[2]>0)return {kind:'max'};
- const lock=t.match(/[^.。]*(열립니다|필요합니다|필요|해금)[^.。]*/);if(lock)return {kind:'lock',why:lock[0].trim()};
- const p=pts();if(p!=null&&Number.isFinite(cost)&&p<cost)return {kind:'short'};return {kind:'other'};}
+ /* R3955: '모티프를 해금합니다'는 사면 생기는 일이지 잠금이 아니다(점수가 모자란 실검무 문양이 '잠김'으로 보였다) */const lock=t.match(/[^.。]*((?<!문양이 )열립니다|필요합니다|필요|해금(?!합니다))[^.。]*/);if(lock)return {kind:'lock',why:lock[0].trim()};
+ const p=pts(),need=Number.isFinite(cost)?cost:Number((t.match(/강화 비용 (\d+)점/)||[])[1]);if(p!=null&&Number.isFinite(need)&&p<need)return {kind:'short'};return {kind:'other'};}
 function titleOf(card){return (card.querySelector('b,strong,h3,h4,.title')?.textContent||card.textContent||'').trim();}
 function pass(panel){stats.passes++;panel.classList.add('r222up');
  const book=panel.querySelector('#r115Book');const cards=[...panel.querySelectorAll('.cards button.card, .cards .card')];
