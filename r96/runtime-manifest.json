@@ -6638,6 +6638,11 @@
       "sha256": "7358c2ea14ad4ea24f2fa14ff5ea8f91f6f7edaa82b28b48360b9dbc7661941a"
     },
     {
+      "path": "assets/mob3d/r3760-samong-black-sun-patrol.glb",
+      "bytes": 615484,
+      "sha256": "0fce05110278d2a6c23adc31a07bc57381d2e28e6f434fa96cd4d4bfee6a3a5e"
+    },
+    {
       "path": "assets/murder/hotel_clerk.png",
       "bytes": 379123,
       "sha256": "e2d0f504bef1ddddbd61e9dcaf1c5b9705fd41eb2dd393e0ed23e61d096532fb"
@@ -48174,8 +48179,8 @@
     },
     {
       "path": "assets/r2822/mob-shade.bin",
-      "bytes": 1031233,
-      "sha256": "d3e056bd301109d3021ffacea2fa40941815dccfa8d54236dfee37ec3d35fa2f"
+      "bytes": 1021206,
+      "sha256": "1f497169f603598d6babc26e3292f1361a57d40fe00853f9636c640c3e2dd61a"
     },
     {
       "path": "assets/r283/hwando/index.json",
@@ -102964,8 +102969,8 @@
     },
     {
       "path": "mob-3d-hf-r1410.js",
-      "bytes": 133435,
-      "sha256": "6a9794dafc2c16e6e3daa465b85d34f5927dce0aeb73b2dd4fb20b8abb3f322f"
+      "bytes": 133433,
+      "sha256": "de1cb7ee720d9b0c21a8f19c5f086a36bcd9af2220ac9177fac9d374cdd99773"
     },
     {
       "path": "mob-3d-hq-r1339.js",
@@ -105213,8 +105218,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 21042,
-  "totalBytes": 2980250946,
+  "fileCount": 21043,
+  "totalBytes": 2980856401,
   "webHTMLSha256": "d246c9da7f1333183371c0c27d628e63538ed9b2d681f58c7b1e8869239efe7f",
   "largest": [
     {
