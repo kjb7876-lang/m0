@@ -138,7 +138,7 @@ def color(p,q,n,lu,I):
     if k=='bone':c=mixc(np.tile(V(196,150,124),(m,1)),(120,64,46),np.clip(.35+f1*.8,0,1)*.6);c=mixc(c,(44,30,28),np.clip(1-abs(y-1.745)/.022,0,1)*.85);c=mixc(c,(226,192,166),np.clip((y-1.78)/.02,0,1)*.6);return finish(c,N,n,ao*.6,cv,cw,.9)
     if k=='pad2':return finish(mixc(np.tile(V(92,88,90),(m,1)),CU,np.clip(cv*2,0,1)*.7),N,n,ao*.6,cv,cw,1.)
     if k=='mask':
-        X,Y,Z_=loc(x,y,z);c=mixc(np.tile(V(150,148,150),(m,1)),(84,82,88),np.clip(.35+f1*.9+.3*f2,0,1)*.7);c=mixc(c,(206,204,204),np.clip(cv*1.1+.3*f2,0,1)*.4);t=np.clip((.092-Y)/.205,0,1)
+        X,Y,Z_=loc(x,y,z);c=mixc(np.tile(V(206,204,206),(m,1)),(136,133,140),np.clip(.35+f1*.9+.3*f2,0,1)*.6);c=mixc(c,(244,242,242),np.clip(cv*1.1+.3*f2,0,1)*.4);t=np.clip((.092-Y)/.205,0,1)
         c=mixc(c,CU,np.clip((.0085-abs(X))/.002,0,1)*(Y<.045)*.9);c=mixc(c,CU*.95,np.exp(-((Y-.031-1.6*X*X)/.0075)**2)*.9);c=mixc(c,CU*.8,np.clip((abs(X)/mw(t)-.86)/.08,0,1)*.6)
         for a,b in ((V(-.040,.062),V(-.012,.050)),(V(-.030,.078),V(-.016,.040)),(V(.030,-.045),V(.044,-.020)),(V(-.044,-.040),V(-.026,-.062))):
             P2=np.stack([X,Y],1);u=b-a;tt=np.clip(((P2-a)@u)/(u@u),0,1);c=mixc(c,(190,66,40),np.clip((.0036-np.linalg.norm(P2-a-tt[:,None]*u,axis=1))/.0015,0,1)*.85)

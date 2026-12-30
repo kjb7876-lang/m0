@@ -6914,23 +6914,23 @@
     },
     {
       "path": "assets/mob3d/r3824-re-raised-challenger.glb",
-      "bytes": 702472,
-      "sha256": "19cf6fba0cfcdf5577328462a0d2da926a73b221f76cbe676f1dfaa2e6550c8c"
+      "bytes": 689424,
+      "sha256": "ffa8118c8e460937b4b500d99a80d89d860a3c4b5a1e627b645d05da740db5b1"
     },
     {
       "path": "assets/mob3d/r3825-mercy-corrector.glb",
-      "bytes": 640432,
-      "sha256": "71c5eab5da2711aece213b3bf9d4988780ecec62c3a3ea8a1abacd0d3ff7bed4"
+      "bytes": 639440,
+      "sha256": "153fad1be459bcb0ca91954aae8650144ecb35a55c2dafa98764f3994cd8e85f"
     },
     {
       "path": "assets/mob3d/r3826-rooftop-memory-echo.glb",
-      "bytes": 704900,
-      "sha256": "d448f056e8e9d93e5bbfebad045506d1383e375b674fee16ca931cf5431488f6"
+      "bytes": 704892,
+      "sha256": "b85e842f581cd8920232103c83359705455b6fc3f4365cf7f9c7e324559ad036"
     },
     {
       "path": "assets/mob3d/r3827-saebit-hotel-fire-echo.glb",
-      "bytes": 695400,
-      "sha256": "9e2e2ca90f76655268a70a5bfbed13defed65bb145766168412a5a114606ab06"
+      "bytes": 694248,
+      "sha256": "63026360d67499a2c53a0857bdbbdac78c3bee8c6e7c7342894192245238da9a"
     },
     {
       "path": "assets/murder/hotel_clerk.png",
@@ -48475,7 +48475,7 @@
     {
       "path": "assets/r2822/mob-shade.bin",
       "bytes": 1035121,
-      "sha256": "22cf23924c3852dfa6da42de35d6cc70abaf2c207a8a4e63054a57928de42102"
+      "sha256": "a4a67c9e49395e39d9f92674d6a127af56a4c245e4ab354a465d87814528c0b4"
     },
     {
       "path": "assets/r283/hwando/index.json",
@@ -105989,7 +105989,7 @@
     }
   ],
   "fileCount": 21197,
-  "totalBytes": 3023139125,
+  "totalBytes": 3023123925,
   "webHTMLSha256": "06acda523709348254efb3783c3f09ba61398a4f5c166963cc57865bb88a0acc",
   "largest": [
     {
