@@ -106724,8 +106724,8 @@
     },
     {
       "path": "panel-plain-r3955.js",
-      "bytes": 14603,
-      "sha256": "52af7e0bda55ede7169deb4698610cefb5c70bc60ed22ec8c4a548a58bb0340b"
+      "bytes": 22157,
+      "sha256": "2a613001f0a46b8fcfe3c7d35e30aa1fa19f21999a64909e02c9097c6a8c74c8"
     },
     {
       "path": "panel-words-r3954.js",
@@ -108464,7 +108464,7 @@
     }
   ],
   "fileCount": 21692,
-  "totalBytes": 3120546176,
+  "totalBytes": 3120553730,
   "webHTMLSha256": "ba820063759a7b7e43de28f55e78f35dd16006abec053032a21d82a17727fde3",
   "largest": [
     {
