@@ -109,7 +109,8 @@ function aura(p,layer){if(!vis()||!p||!(p.samong>0))return false;const f=form(p)
    const M=MARK[f],E=u<.8&&img(M.p);if(E){const n=Math.min(M.n-1,Math.floor(u/.8*M.n)),w=q.h*2.6*(.7+.45*ease(clamp(u/.25,0,1)));scoped('emblem',p,BACK(-13.3),()=>{behind(.85*(1-ease(clamp((u-.4)/.4,0,1))),.9);ctx.drawImage(E,n%M.cols*M.cell,Math.floor(n/M.cols)*M.cell,M.cell,M.cell,q.x-w/2,q.y-q.h*.6-w/2,w,w);});}}
   else if(left<.42){const B=img(path('burst',f)),r=clamp(Math.floor(left/.42*12),0,12);if(B)scoped('ring',p,{groundAligned:true,...BACK(-13.4)},()=>{behind(.8);cell(B,r%4*320,1280+(r>>2)*160,320,160,160,81,q.x,q.g,q.h*3.4/320);});}
   const n=Math.floor(t*12.5)%20;scoped('back',p,{r571:true,...BACK(-13.2)},()=>{behind(al*RULES.back);cell(im,n%8*192,(n>>3)*192,192,192,96,168,q.x,q.y,k*(.8+.2*grow),k*grow);});
- }else{const n=(Math.floor(t*11)+7)%20;scoped('front',p,{r571:true},()=>{ctx.globalAlpha*=al*RULES.front;cell(im,n%8*192,576+(n>>3)*96,192,96,96,80,q.x,q.y,k*(.8+.2*grow),k*grow);});}
+ }else{const n=(Math.floor(t*11)+7)%20;if(left<.42){const B=img(path('burst',f)),r=clamp(Math.floor(left/.42*12),0,12);if(B)scoped('ringfront',p,{groundAligned:false},()=>{ctx.globalAlpha*=Math.min(.8,.8*own());cell(B,r%4*320,1280+(r>>2)*160+84,320,76,160,-3,q.x,q.g,q.h*3.4/320);});}
+  scoped('front',p,{r571:true},()=>{ctx.globalAlpha*=al*RULES.front;cell(im,n%8*192,576+(n>>3)*96,192,96,96,80,q.x,q.y,k*(.8+.2*grow),k*grow);});}
  stats.auras++;return true;}
 // 페르소나만 아직 코드 문양이었다: 뒤에 뜬 검은 해
 function motif(p,layer){if(!vis()||form(p)!=='persona')return false;const im=img(ECL.p);if(!im)return false;if(show&&show.p===p&&since()<RULES.hit)return true;if(layer!=='back')return true;

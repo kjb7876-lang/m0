@@ -111,6 +111,10 @@ attempt('또렷함',()=>{const files=['samong-surge-r571.js','samong-theme-r572.
  const lay=o=>{const s=stage({files:[FILE],pre:"var StoryPhase1={CommandScene:class{applySpatialPolicy(row,c){row.mesh.layers.set(3);row.mesh.renderOrder=c.order;return 7;}}}"});const row={mesh:{layers:{m:0,set(v){this.m=v;}},renderOrder:0,material:{}}};const r=new s.sb.__SP().applySpatialPolicy(row,{owner:o,order:222});return[row.mesh.layers.m,row.mesh.renderOrder,r];};
  for(const id of ['ring','burst','emblem','back']){const w=(I.of(id)||{}).w,l=w?lay(w):[];ok(`${id}: 영웅·몹 몸보다 먼저 그려 몸을 덮지 않음`,l[0]===2&&l[1]<-12&&l[2]===7,l.join());}
  {const l=lay(at({},4).of('front').w),m=lay({id:'r101:aura-back:hero'});ok('몸 앞 불꽃과 남의 이펙트 자리는 그대로',l[0]===3&&l[1]===222&&m[0]===3&&m[1]===222);}
+ // 끝나는 고리는 몸 밑에 깔려 서하의 얼음 바닥 같은 큰 바닥 기술에 통째로 묻혔다 → 앞쪽 반원만 이펙트 층에 그린다(발보다 아래라 몸은 덮지 않음)
+ {const e=at({},4,'player.samong=.3'),d=e.s,sc=e.sc.map(w=>w.id),w=e.of('ringfront')?.w,D=w?d.ops.slice(w.at).find(o=>o[0]==='drawImage')[1]:null,foot=380;
+  ok('끝나는 고리: 앞쪽 반원은 이펙트 층에, 발 자리보다 아래에만',w&&!w.r3910behind&&D&&D[6]>=foot-1&&D[8]>8&&D[5]<640&&D[5]+D[7]>640,D&&D.slice(1).map(v=>+v.toFixed?.(1)).join());
+  ok('끝나기 .42초 전까지는 앞쪽 반원이 없음',!at({},4,'player.samong=.6').of('ringfront')&&sc.includes('r3910:ring'));}
  ok('임팩트 문양은 1초 안에 사라짐',!at({},2.1).of('emblem'));
  const user=l=>at({},4,`window.__STORYWORLD_HIT_TRANSLUCENT_R1271__={level:()=>${l}}`).of('back').al;ok('이펙트 불투명도 슬라이더를 따름(.2 → 약 3분의 1, 1 이어도 .8 까지)',user(.2)<.25&&user(1)<=.8&&user(1)>=user(.666),[user(.2),user(.666),user(1)].join());
  ok('눈 컷이 끝날 때 영웅을 가리던 화면 고정 문양(R1244 sig)은 각성에서만 숨김',/html\.r3910-cut #r1244Cine\[data-mode="awake"\] \.r1244sig\{display:none/.test(rd(path.join(SRC,FILE))));
