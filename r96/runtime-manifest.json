@@ -6968,6 +6968,31 @@
       "sha256": "6b889a309ce4ccd3778889c26a8be8a0384db9f23e285b03ea80a742494429fc"
     },
     {
+      "path": "assets/mob3d/r3838-dist06-hellgate-sentry.glb",
+      "bytes": 670556,
+      "sha256": "5f1a28c959dcdd55480b312633e32f9af28ef09677f69cbb035b09928245a2d0"
+    },
+    {
+      "path": "assets/mob3d/r3839-patched-rag-golem.glb",
+      "bytes": 718348,
+      "sha256": "aec7f9790e3d48fde371c324836aacc87d92984c9b8088c8566cf9401967d1b5"
+    },
+    {
+      "path": "assets/mob3d/r3840-kair02-time-gatekeeper-45.glb",
+      "bytes": 622032,
+      "sha256": "e0e3bebfc0a6e65e46ae7fd582e929fbf45ac650bd51a64cbaf8c6b014f2a458"
+    },
+    {
+      "path": "assets/mob3d/r3841-ep1b02-moving-trash.glb",
+      "bytes": 609156,
+      "sha256": "8f3f67b0b00e55a540b996db784b8801604e791ce6a7fcd7c2d631fc62904b44"
+    },
+    {
+      "path": "assets/mob3d/r3842-paper-figure.glb",
+      "bytes": 438756,
+      "sha256": "3ae96cfa54399e46759ab1a8c0458a4931d4add5fbfc132c0f1530c7e198cb13"
+    },
+    {
       "path": "assets/murder/hotel_clerk.png",
       "bytes": 379123,
       "sha256": "e2d0f504bef1ddddbd61e9dcaf1c5b9705fd41eb2dd393e0ed23e61d096532fb"
@@ -48509,8 +48534,8 @@
     },
     {
       "path": "assets/r2822/mob-shade.bin",
-      "bytes": 1104768,
-      "sha256": "acf59fe66afbc62596aa92b69dcf970f5a14ada571e56bd2b1f27137da280f2b"
+      "bytes": 1152332,
+      "sha256": "2054aacb80f6ca5acb4db64fa53ad7387072ab5f0601e4ae4b6c39693aca45e1"
     },
     {
       "path": "assets/r283/hwando/index.json",
@@ -103729,8 +103754,8 @@
     },
     {
       "path": "mob-3d-hf-r1410.js",
-      "bytes": 148842,
-      "sha256": "d17435a4b3c25b20b3f5daff6b33c9945fc76898cdc96bc670c70aea8efa147f"
+      "bytes": 149348,
+      "sha256": "25875d70a6169b056d5b4deb0fff8eafe6633d843dafac556b0265f0f4ba2fc1"
     },
     {
       "path": "mob-3d-hq-r1339.js",
@@ -106023,8 +106048,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 21204,
-  "totalBytes": 3027750597,
+  "fileCount": 21209,
+  "totalBytes": 3030857515,
   "webHTMLSha256": "06acda523709348254efb3783c3f09ba61398a4f5c166963cc57865bb88a0acc",
   "largest": [
     {
