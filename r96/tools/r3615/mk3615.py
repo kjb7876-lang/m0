@@ -3,6 +3,7 @@ import sys,json,os,cv2,numpy as np
 sys.path.insert(0,'/tmp/w/bl');from pack import bleed;from PIL import Image
 O,name,zones=sys.argv[1],sys.argv[2],sys.argv[3:]
 R='/home/user/m0/r96';AD=f'{R}/runtime-text/assets/r3615';os.makedirs(AD,exist_ok=True)
+LIFT={'x_loop':.80,'d_shade':.74,'d_shadeb':.74}   # 심사에서 어둡다고 짚은 물건
 P=json.load(open('/tmp/packs.json'));SEAT=json.load(open('/tmp/seats.json'));XTRA=json.load(open('/tmp/extra.json'));POST=json.load(open('/tmp/w/post.json')) if os.path.exists('/tmp/w/post.json') else {}
 def fade(im,part):
     h=im.shape[0];n=int(h*part);r=np.clip(np.arange(h)/max(1,n),0,1);r=r*r*(3-2*r);o=im.copy();o[...,3]=(o[...,3]*r[:,None]).astype(np.uint8);return o
@@ -78,6 +79,7 @@ for z0 in zones:
             w=a[3]*(a[9][0] if a[9] else 1);it.append([k,src[a[2]:a[2]+a[4],a[1]:a[1]+w].copy()]);art[k]=[a[3],a[5],a[6]];keep.append(n);continue
         im,ox,oy=load(n,2);it.append([k,im]);art[k]=[im.shape[1],round(ox,1),round(oy,1)]
         if any(f for f,_ in u):im,ox,oy=load(n+'~',2);it.append([k+'~',im]);art[k+'~']=[im.shape[1],round(ox,1),round(oy,1)]
+        if k+'~' in art and not a[7]:art[k+'~'][2]=round(im.shape[0]-a[4]+a[6],1) if abs(im.shape[0]-a[4]+a[6]-art[k+'~'][2])<1 else art[k+'~'][2]   # 벽에 건 것: 앞뒤 가림 기준이 그림 아래쪽 길이에서 나오므로 옛 값에 맞춘다
         for m in('','~'):
             c=f'{O}/{n}{m}.cast'
             if (m and k+'~' not in art) or not os.path.exists(c+'.png') or not a[7]:continue
@@ -96,10 +98,11 @@ for z0 in zones:
     for t in it:
         n=t[0].split('/')[1].rstrip('~')
         if n in keep:continue
+        if n in LIFT:b=t[1];L_=np.maximum(1,b[...,:3].astype(np.float32)@np.float32([.11,.59,.3]));t[1]=np.dstack([np.clip(b[...,:3]*(255*(L_/255)**LIFT[n]/L_)[...,None],0,255).astype(np.uint8),b[...,3]])
         a=pk['art'][an+'/'+n];o=lum(src[a[2]:a[2]+a[4],a[1]:a[1]+a[3]]);l=lum(t[1])
         if len(o)<50 or len(l)<50:continue
         go=min(28,.5*np.percentile(o,10));p=max(1,np.percentile(l,10));g=1.
-        while g>.80 and 255*(p/255)**g<go:g-=.02
+        while g>.80 and 255*(p/255)**g<go and (255*(l/255)**(g-.02)).mean()<1.25*o.mean():g-=.02
         if g<1:
             b=t[1];L_=np.maximum(1,b[...,:3].astype(np.float32)@np.float32([.11,.59,.3]));t[1]=np.dstack([np.clip(b[...,:3]*(255*(L_/255)**g/L_)[...,None],0,255).astype(np.uint8),b[...,3]]);dk.append(f'{t[0].split("/")[1]}:{g:.2f}')
     print(an,'감마',round(gm,2),'더 밝힘',' '.join(dk))

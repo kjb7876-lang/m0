@@ -61,7 +61,7 @@ def mat(name,color=(.5,.5,.5),rough=.6,metal=0,tex=None,scale=1.0,bump=.0,noise=
         if emit:b.inputs['Emission Color'].default_value=(*emit[:3],1);b.inputs['Emission Strength'].default_value=emit[3]
         if alpha is not None:b.inputs['Alpha'].default_value=alpha
         return m
-    amt=max(.35,min(1.25,(noise or .1)/.32));gr=max(.4,min(1.3,(grime or .2)/.6));ed=min(1.3,edge/.4) if edge and not re.match(r'(sol|mud|ash|san|sno)',name.lower()) else 0
+    amt=max(.35,min(1.25,(noise or .1)/.32));gr=max(.4,min(1.3,(grime or .2)/.6));ed=min(1.3,edge/.4) if edge and not re.match(r'(sol|mud|ash|san|sno|np\d)',name.lower()) else 0
     snow=bool(re.match(r'sn(w|o|ow)?\d*$',name.lower()))   # 눈: 금·때 없이 폭신하게
     if snow:amt=.35;gr=.25;ed=0
     sh=(seed*1.3,seed*1.7,seed*.3);v=g.vec(loc=sh)

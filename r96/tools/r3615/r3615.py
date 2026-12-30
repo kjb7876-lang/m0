@@ -20,7 +20,11 @@ SPX_=24            # 그림자 그림: 1칸 = 24화소(부드러워 이만하면
 KEY=Vector((-.55,-.80,1.05))
 def mirror():
     M=Matrix(((0,-1,0,0),(-1,0,0,0),(0,0,1,0),(0,0,0,1)))   # 게임 x↔y
-    for o in iso.objs():o.matrix_world=M@o.matrix_world
+    bpy.context.view_layer.update()   # 방금 놓은 글씨 따위는 아직 자리가 계산되지 않았다
+    for o in iso.objs():
+        w=o.matrix_world.copy()
+        if o.type=='FONT':cx=sum(c[0] for c in o.bound_box)/8;w=w@Matrix.Translation((cx,0,0))@Matrix.Scale(-1,4,(1,0,0))@Matrix.Translation((-cx,0,0))   # 글씨는 뒤집어도 바로 읽히게
+        o.matrix_world=M@w
     bpy.context.view_layer.update()
 def cast(tag):
     s=bpy.context.scene;O=iso.objs();lo,hi,_,_=iso.bounds(O);h=max(0,hi[2]);sx,sy=-KEY.x/KEY.z*h,-KEY.y/KEY.z*h

@@ -11,7 +11,10 @@ const DATA=fs.readdirSync(path.join(R,'client-source')).filter(f=>/^props-3d-r36
 // 이야기 앞쪽부터: 이 묶음에서 반드시 덮는 지역
 const MUST=['dist00','dist01','dist02','dist03','dist04','dist05','dist06','ep1a08','ep1a09','ep1a09b','ep1a10','ep1a11','hub',
   'ep1b09','ep1b08','ep1b07','ep1b06','ep1b06b','ep1b05','ep1b04','ep1b03','ep1b02','ep1b01','restEp1b','dreamRest',
-  'u203','u206','u205','u204','u202','u201'];
+  'u203','u206','u205','u204','u202','u201',
+  'last304','last305','last301','last302','last303','restLast3','restU2',
+  'kair01','kair02','kair03','kair04','kair05','kair06','kair07','kair08','kair09','kair10','restKairo',
+  'hando01','hando02','hando03','restHando'];
 const load=sb=>{const vm=require('vm');for(const f of[...DATA,MAIN])try{vm.runInContext(src(f),sb,{filename:f});}catch(e){sb.__fail=String(e);}};
 const mk=(o={})=>engine({...o,pre:sb=>{if(o.sb)o.sb(sb);load(sb);}});
 const off=engine(),on=mk(),O=off.A.data,N=on.A.data,API=on.sb.__STORYWORLD_PROPS3D_R3615__;
@@ -82,6 +85,8 @@ const pair=covered.map(z=>[z,off.A.rowsOf(roomOf(z)),on.A.rowsOf(roomOf(z))]);
 {const px=E=>covered.map(z=>{const a=E.atlas[E.art[rowArt(E,z)[0]][0]];return a[1]*a[2]+(a[4]?a[4][1]*a[4][2]:0);}),a=px(O),b=px(N),w=b.map((v,i)=>v/a[i]);ok('그림 메모리: 지역마다 옛 것의 2.1배 이하이고 가로·세로 2048 이하',covered.length>0&&w.every(v=>v<=2.1)&&covered.every(z=>N.atlas[N.art[rowArt(N,z)[0]][0]].slice(1,3).every(v=>v<=2048)),covered.map((z,i)=>[z,+w[i].toFixed(2)]).filter(q=>q[1]>2.1));
  const F=read('r96/client-source/first-face-r2066.js'),fn=/function setArt\(packs,id\)\{.*?\n/.exec(F)?.[0],setArt=fn&&new Function(fn+';return setArt;')();ok('첫 화면이 미리 받는 그림도 새 것만(옛 묶음을 함께 받지 않는다)',!!setArt&&covered.length>0&&covered.every(z=>{const L=[...setArt(on.sb.__STORYWORLD_STORY_SET_PACKS_R1740__,z)];return L.some(p=>p.startsWith('assets/r3615/'))&&!L.some(p=>p.startsWith('assets/r1740/atlas/'));}));}
 
+{const bad=Object.entries(N.art).filter(([k,v])=>v[12]&&(Math.abs(v[12][3]-v[4])>Math.max(4,.04*v[4])||Math.abs(v[12][2]-v[3])>Math.max(4,.04*v[3]))).map(([k,v])=>[k,v[3],v[4],v[12][2],v[12][3]]);
+ ok('모형째 뒤집은 그림은 바로 선 그림과 크기가 같다(글씨·조각이 딴 데 떨어지지 않는다)',covered.length>0&&!bad.length,bad.slice(0,6));}
 // ---- ⑦ 회귀 ----
 {const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b),bad=pair.filter(([,a,b])=>!same(a.boxes,b.boxes)||!same(a.lamps,b.lamps)||a.rows.length!==b.rows.length||a.rows.some((p,i)=>p.gx!==b.rows[i].gx||p.gy!==b.rows[i].gy||p.id!==b.rows[i].id||!same(p.front,b.rows[i].front)||!same(p.foot,b.rows[i].foot))).map(q=>q[0]);
  ok('자리·막힘·등불·앞뒤 가림 기준이 모든 지역에서 그대로다',covered.length>0&&!bad.length,bad);
