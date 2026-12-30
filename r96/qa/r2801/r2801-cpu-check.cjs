@@ -2,6 +2,7 @@
 //  옆 원화가 실은 비스듬한 앞모습이라 몸 옆이 찌그러지던 것, 쓰러질 때만 내려가야 할 옆자락이 서 있을 때에도 내려앉아 겉이 안으로 뒤집히던 것을 함께 막는다.
 const L=[
  {kind:'gate35',name:'시간수문장 35',zone:'kair09',glb:'assets/mob3d/r2801-kair09-time-gatekeeper-35.glb',art:'assets/r1395/164-kair09-time-gatekeeper-35/',others:['상위수문장 49','대수문장 01'],turn:50},
+ {kind:'relief246',name:'종이 형상',zone:'u201',glb:'assets/mob3d/r2801-paper-figure.glb',art:'assets/r1452/22-paper-figure/',samong:'sz115-S06-1'},
  {kind:'gate28',name:'시간수문장 28',zone:'kair08',glb:'assets/mob3d/r2801-kair08-time-gatekeeper-28.glb',art:'assets/r1395/155-kair08-time-gatekeeper-28/',sit:true,others:['상위수문장 49','대수문장 01'],turn:50},
  {kind:'gate30',name:'시간수문장 30',zone:'kair08',glb:'assets/mob3d/r2801-kair08-time-gatekeeper-30.glb',art:'assets/r1395/157-kair08-time-gatekeeper-30/',sit:true,others:['상위수문장 49','대수문장 01'],turn:50},
  {kind:'relief156',name:'무명 검흔',zone:'hando02',glb:'assets/mob3d/r2801-hando02-nameless-sword-trace.glb',art:'assets/r1395/113-hando02-nameless-sword-trace/',turn:50},

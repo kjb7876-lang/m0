@@ -120,12 +120,12 @@ def color(p,q,n,lu,I):
         else:
             sd=np.abs(n[:,0])>.75;U=np.where(sd,z,x);L=y;pl=np.floor(U/.0698+(.5 if not np.any(sd) else 0));cap=0
         gr=noise3(np.stack([U*52,L*3.2,pl*7.3],1),1.,3)+.5*noise3(np.stack([U*130,L*6.,pl*3.1],1),1.,5);tone=np.sin(pl*12.9898+3.1)*.5+.5
-        b=V(74,60,54)*(1. if k=='wood' else .92);c=np.tile(b,(m,1))*(.80+.36*tone)[:,None];c=mixc(c,b*V(.50,.46,.46),np.clip(.22+gr*.85,0,1)*.72);c=mixc(c,(118,98,84),np.clip(cv*1.35+.2*f2-.10,0,1)*.55);ck=np.abs(noise3(np.stack([U*20,L*1.6,pl*5.],1),1.,8));c=mixc(c,(20,16,16),np.clip(1-ck/.05,0,1)*.70);c=mixc(c,(70,34,28),np.clip(f0*1.4-.45,0,1)*.4);c=mixc(c,(20,16,17),np.clip(ao*1.35-.24,0,1)*.82)
+        b=V(74,60,54)*(1. if k=='wood' else .92);c=np.tile(b,(m,1))*(.80+.36*tone)[:,None];c=mixc(c,b*V(.50,.46,.46),np.clip(.22+gr*.85,0,1)*.72);c=mixc(c,(98,80,68),np.clip(cv*1.35+.2*f2-.10,0,1)*.45);ck=np.abs(noise3(np.stack([U*20,L*1.6,pl*5.],1),1.,8));c=mixc(c,(20,16,16),np.clip(1-ck/.05,0,1)*.70);c=mixc(c,(70,34,28),np.clip(f0*1.4-.45,0,1)*.4);c=mixc(c,(20,16,17),np.clip(ao*1.35-.24,0,1)*.82)
         if p['id']=='box':
             H=V(0,1.496,.085);ins=np.clip((.101-np.abs(x))/.006,0,1)*np.clip((.047-np.abs(y-H[1]))/.006,0,1)*np.clip((.220-z)/.010,0,1)*(z>-.02);c=mixc(c,(8,7,8),ins*.96)
         return finish(c,N,n,ao,cv,cw,1.1,1.)
     if k=='riv':c=mixc(np.tile(V(118,106,98),(m,1)),(66,57,54),np.clip(.4+f2,0,1)*.6);return finish(c,N,n,ao*.8,cv,cw,1.1,1.)
-    b=V(68,60,59);c=mixc(np.tile(b,(m,1)),b*V(.52,.50,.53),np.clip(.30+f0*.7+f1*.35,0,1)*.68);c=mixc(c,(136,122,112),np.clip(cv*1.5+cw*.10+.18*f2-.14,0,1)*.66);c=mixc(c,(112,62,44),np.clip(f1*1.3+.4*f2-.50,0,1)*.48);c=mixc(c,(20,18,20),np.clip(ao*1.35-.22,0,1)*.82)
+    b=V(68,60,59);c=mixc(np.tile(b,(m,1)),b*V(.52,.50,.53),np.clip(.30+f0*.7+f1*.35,0,1)*.68);c=mixc(c,(96,87,83),np.clip(cv*1.5+cw*.10+.18*f2-.14,0,1)*.55);c=mixc(c,(112,62,44),np.clip(f1*1.3+.4*f2-.50,0,1)*.48);c=mixc(c,(20,18,20),np.clip(ao*1.35-.22,0,1)*.82)
     c=c*np.interp(y,[.10,.40],[.80,1.])[:,None];return finish(c,N,n,ao,cv,cw,1.15,1.)
 # ── 동작
 ST=dict(hip=(0,-.030,0),hipR=(6,-8,0),spine=(3,-1,0),chest=(4,-2,0),neck=(0,0,0),head=(-8,9,0),fL=(.02,0,.100,0,14),fR=(-.03,0,-.100,0,18),aL=(.690,-.255,.180),aR=(-.690,-.255,.140),poL=(1,.10,-.55),poR=(-1,.10,-.55),shL=(0,0,0),shR=(0,0,0),kn=.5)

@@ -212,7 +212,7 @@ const NEW3D={
  mercyJar:{glb:'assets/r2037/u202-false-mercy-collector.glb',name:'가짜 자비 수집가',size:/u2-false-mercy-collector-walk-d1/,eye:14,turn:36,px:206,rim:true},// R2037 u202
  mechWatchSpider:{glb:'assets/r2040/u204-mech-threshold-watch-spider.glb',name:'기계화 문턱 관측거미',size:/218-threshold-observer-spider/,eye:12,turn:28,px:222,rim:true},// R2040 u204
  gate27:{glb:'assets/mob3d/r2797-time-gatekeeper-27.glb',name:'시간수문장 27',size:/154-kair08-time-gatekeeper-27/,eye:12},// R2797(부조 → 입체) kair08
- movingTrash:{glb:'assets/mob3d/r3841-ep1b02-moving-trash.glb',name:'살아 움직이는 쓰레기들',size:/061-ep1b02-moving-trash/,eye:12,turn:40,px:185,rim:{color:0x15131a,width:.034,opacity:.92,pale:false}},// R3841 거리장으로 새로 지음(앞 판 R2003) ep1b02
+ movingTrash:{glb:'assets/mob3d/r3841-ep1b02-moving-trash.glb',name:'살아 움직이는 쓰레기들',size:/061-ep1b02-moving-trash/,eye:12,turn:22,px:185,rim:{color:0x15131a,width:.034,opacity:.92,pale:false}},// R3841 거리장으로 새로 지음(앞 판 R2003) ep1b02
  dogWolf:{glb:'assets/mob3d/r2021-ep1b07-dog-and-wolf-hour.glb',name:'개와 늑대의 시간',size:/079-ep1b07-dog-and-wolf-hour/,eye:12,turn:25,px:200},// R2021 ep1b07
  relief119:{glb:'assets/mob3d/r1988-mechanized-prison-knight.glb',name:'기계화 감옥 공명기사',size:/15-mechanized-prison-knight/,eye:12,card:true},// R1988 kair07
  relief150:{glb:'assets/mob3d/r2817-kair03-timecore-order-wave-5.glb',name:'시간핵의 명령 파동',size:/107-kair03-timecore-order-wave-5/,eye:12,turn:40,twins:{'105-kair03-timecore':'relief150a','106-kair03-timecore':'relief150b'},also:['시간핵의 명령 잔류']},// R2817(다시 지음)
@@ -249,7 +249,7 @@ const NEW3D={
  relief239:{glb:'assets/mob3d/r3812-ending-splice.glb',name:'결말 접합체',size:/11-ending-splice/,eye:12,turn:50,samong:true},// R3812(새로 빚음, 앞 판 R2815)
  relief240:{glb:'assets/mob3d/r2820-city-eating-endings.glb',name:'서로의 결말을 먹는 도시',size:/10-city-eating-endings/,eye:12,turn:30,samong:true},// R2820(다시 지음)
  relief241:{glb:'assets/mob3d/r2821-next-seat-shot.glb',name:'다음 자리를 노리는 사격',size:/16-next-seat-shot/,eye:12,turn:40,samong:true},// R2821(다시 지음)
- relief246:{glb:'assets/mob3d/r3842-paper-figure.glb',name:'종이 형상',size:/22-paper-figure/,eye:12,turn:45,samong:true,rim:{color:0x15131a,width:.001,opacity:.92,pale:false}},// R3842 접은 종이로 새로 지음. 얇은 종이라 넓은 테는 날개 앞을 덮어 검게 만든다 → 가는 먹선만(앞 판 R2801)
+ relief246:{glb:'assets/mob3d/r2801-paper-figure.glb',name:'종이 형상',size:/22-paper-figure/,eye:12,samong:true},// R2801(다시 지음)
  relief249:{glb:'assets/mob3d/r2820-sealed-names.glb',name:'막힌 이름들',size:/12-sealed-names/,eye:12,turn:35,samong:true},// R2820(다시 지음)
  relief252:{glb:'assets/mob3d/r2821-wall-clockhand-wreck.glb',name:'성벽과 시곗바늘의 잔해',size:/13-wall-clockhand-wreck/,eye:12,turn:35,samong:true},// R2821(다시 지음)
  relief150a:{glb:'assets/mob3d/r2815-kair03-timecore-order-wave-1.glb',name:'시간핵의 명령 파동 1',size:/105-kair03-timecore-order-wave-1/,eye:12,turn:45},// R2815(다시 지음)

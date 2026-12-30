@@ -6969,8 +6969,8 @@
     },
     {
       "path": "assets/mob3d/r3838-dist06-hellgate-sentry.glb",
-      "bytes": 670556,
-      "sha256": "5f1a28c959dcdd55480b312633e32f9af28ef09677f69cbb035b09928245a2d0"
+      "bytes": 622716,
+      "sha256": "4f8a4d6da0fd98994fe498cb4e8603a4670cfa7b2d9839f7817cc3dc0730fe66"
     },
     {
       "path": "assets/mob3d/r3839-patched-rag-golem.glb",
@@ -6984,13 +6984,8 @@
     },
     {
       "path": "assets/mob3d/r3841-ep1b02-moving-trash.glb",
-      "bytes": 609156,
-      "sha256": "8f3f67b0b00e55a540b996db784b8801604e791ce6a7fcd7c2d631fc62904b44"
-    },
-    {
-      "path": "assets/mob3d/r3842-paper-figure.glb",
-      "bytes": 438756,
-      "sha256": "3ae96cfa54399e46759ab1a8c0458a4931d4add5fbfc132c0f1530c7e198cb13"
+      "bytes": 608436,
+      "sha256": "cd9c4bcc26e123f7ea9598aff671861f4d568d8b375c0c456d408691478aab23"
     },
     {
       "path": "assets/murder/hotel_clerk.png",
@@ -48534,8 +48529,8 @@
     },
     {
       "path": "assets/r2822/mob-shade.bin",
-      "bytes": 1152332,
-      "sha256": "2054aacb80f6ca5acb4db64fa53ad7387072ab5f0601e4ae4b6c39693aca45e1"
+      "bytes": 1153432,
+      "sha256": "9da5a42493f1b4a4d3d6bc9187561ef2598627e3989bb53bd24498b0c31ef8fc"
     },
     {
       "path": "assets/r283/hwando/index.json",
@@ -103754,8 +103749,8 @@
     },
     {
       "path": "mob-3d-hf-r1410.js",
-      "bytes": 149348,
-      "sha256": "25875d70a6169b056d5b4deb0fff8eafe6633d843dafac556b0265f0f4ba2fc1"
+      "bytes": 149163,
+      "sha256": "6c1b16e015e3a07f7a378eabe6dfda56b92dd0a37cdbf0b94524597ddb2a5bf8"
     },
     {
       "path": "mob-3d-hq-r1339.js",
@@ -106048,8 +106043,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 21209,
-  "totalBytes": 3030857515,
+  "fileCount": 21208,
+  "totalBytes": 3030371114,
   "webHTMLSha256": "06acda523709348254efb3783c3f09ba61398a4f5c166963cc57865bb88a0acc",
   "largest": [
     {
