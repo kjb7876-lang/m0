@@ -2887,8 +2887,13 @@ jobs:
           node r96/qa/r3740/r3740-fight-check.cjs
           node r96/qa/r3950/r3950-cpu-check.cjs
           node r96/qa/r3951/r3951-cpu-check.cjs
+          node r96/qa/r3954/r3954-cpu-check.cjs
+          node r96/qa/r3955/r3955-cpu-check.cjs
+          node r96/qa/r3956/r3956-cpu-check.cjs
           node r96/qa/r3952/r3952-cpu-check.cjs
           python3 r96/qa/r3952/r3952-paint-check.py
+          python3 r96/qa/r3952/r3953-paint-check.py
+          node r96/qa/r3952/r3953-hp-check.cjs
           node r96/qa/r2400/r2413-cpu-check.cjs
           node r96/qa/r3790/r3790-cpu-check.cjs
           node r96/qa/r3910/r3910-cpu-check.cjs
