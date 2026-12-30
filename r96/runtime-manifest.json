@@ -52988,6 +52988,11 @@
       "sha256": "ae9259f065e2b704a3129910f94537561d307c8a7725fb894b4bc5579a9ded4b"
     },
     {
+      "path": "assets/r3791/matter-shards.webp",
+      "bytes": 88184,
+      "sha256": "0fa31e7bf27acb0afdc9482771e63304f6bcdc4df4a94e8518cae91fd0635b2a"
+    },
+    {
       "path": "assets/r380/mobs/ash-moth-v2.webp",
       "bytes": 143472,
       "sha256": "c18ae28458f03c9118a0207523a5d0ef1472db8db1516f4592c1dc4cec31f08a"
@@ -102160,7 +102165,7 @@
     {
       "path": "decode-ahead-r1714.js",
       "bytes": 33394,
-      "sha256": "1f6f028d63921bfb645e4aa87bd11e9b91cbc98046a804538487a0a55ca9c7e4"
+      "sha256": "2348fb3b4ca2067ad02a4f2c0c06b3eb428f49067e9fc8d8b28c0948788544d3"
     },
     {
       "path": "delivery/additional-audio13-20261005/processed/sfx-candidate/Resonance_energy_gai__2-1791000424116-211cce07.ogg",
@@ -103069,8 +103074,8 @@
     },
     {
       "path": "hit-juice-r1560.js",
-      "bytes": 12559,
-      "sha256": "a423eb8106aae63bf79946bc759c395810032443c063c7a3e8d74c528fba2951"
+      "bytes": 12884,
+      "sha256": "6ecc91334786f54a994ff0e4b555b5e207e1d29f7f556bf640a0a5293ecc75a0"
     },
     {
       "path": "hit-number-r1693.js",
@@ -103299,8 +103304,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 6633510,
-      "sha256": "9cc69a899511d5675b027a6a276a4c3a4c8203c87d5d99b799510febd07a24d1"
+      "bytes": 6633555,
+      "sha256": "ac1591ce2343c5d4ff2b46a1577c4a47d0bd4d8705a3e26451e4ac9ab74a47bf"
     },
     {
       "path": "ink-chars-r1090.js",
@@ -105033,6 +105038,11 @@
       "sha256": "a74929e171c26446491bfab42b9270705ca2c8839bf16eeb90990634e3b20c3f"
     },
     {
+      "path": "shard-art-r3791.js",
+      "bytes": 8712,
+      "sha256": "66ee2e4bfc06da933ee62f6d4b0f6842e9fb90300892be3c63c6b4d5398b9d1e"
+    },
+    {
       "path": "sin-boss-art-r463-data.js",
       "bytes": 13000,
       "sha256": "d27dc0a7f0610951b2ec84968ffed0ec9a6c0cd166a2c587acdab313fc06b638"
@@ -105344,8 +105354,8 @@
     },
     {
       "path": "strike-left-r1684.js",
-      "bytes": 14474,
-      "sha256": "2ea8939afa5eab68fff7d39ce3e17c2c36d4adb4b0d7012f58f646dd986b98bb"
+      "bytes": 14516,
+      "sha256": "097f898eb38416863bd52ef143bba2058ea2777133ba68dda1dea962a6ded5ff"
     },
     {
       "path": "summon-follow-r1224.js",
@@ -105878,9 +105888,9 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 21175,
-  "totalBytes": 3012543897,
-  "webHTMLSha256": "9cc69a899511d5675b027a6a276a4c3a4c8203c87d5d99b799510febd07a24d1",
+  "fileCount": 21177,
+  "totalBytes": 3012641205,
+  "webHTMLSha256": "ac1591ce2343c5d4ff2b46a1577c4a47d0bd4d8705a3e26451e4ac9ab74a47bf",
   "largest": [
     {
       "path": "index.html",
