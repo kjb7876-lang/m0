@@ -382,15 +382,15 @@ const NEW3D={
  samTrumpet:{glb:'assets/mob3d/r3451-empty-sleeve-trumpet.glb',name:'일곱 나팔의 빈 소매 잔영',size:/empty-sleeve-trumpet/,eye:12,turn:40,samong:true},// R3451
  samFurnace:{glb:'assets/mob3d/r3451-furnace-taxidermist.glb',name:'검은 공방의 용광로 박제공 잔영',size:/furnace-taxidermist/,eye:12,turn:40,samong:true},// R3451
  samWire:{glb:'assets/mob3d/r3451-wire-bound-dead.glb',name:'검은 제단의 전선 망자 잔영',size:/wire-bound-dead/,eye:12,turn:40,samong:true},// R3451
- emoReceipt:{glb:'assets/mob3d/r3454-wet-receipt.glb',name:'젖은 배달 영수증의 잔영',size:/r1463\/tm\/01/,eye:12,px:246,turn:40,samong:true},// R3454 감정의 탑
+ emoReceipt:{glb:'assets/mob3d/r3454-wet-receipt.glb',name:'젖은 배달 영수증의 잔영',size:/r1463\/tm\/01/,eye:12,px:262,turn:40,samong:true},// R3454 감정의 탑
  emoMailbox:{glb:'assets/mob3d/r3454-mailbox-scanner.glb',name:'번호 없는 우편함 인식기',size:/r1463\/tm\/02/,eye:12,px:246,turn:40,samong:true},// R3454 감정의 탑
  emoDiner:{glb:'assets/mob3d/r3454-fourth-floor-mannequin.glb',name:'4층 식당 · 규칙을 어기지 않는 마네킹',size:/r1463\/tm\/03/,eye:12,px:246,turn:40,samong:true},// R3454 감정의 탑
  emoVoices:{glb:'assets/mob3d/r3454-unsaved-voices.glb',name:'구하지 못한 목소리',size:/r1463\/tm\/04/,eye:12,px:246,turn:40,samong:true},// R3454 감정의 탑
  emoBottle:{glb:'assets/mob3d/r3454-memory-bottle.glb',name:'기억을 담은 유리병',size:/r1463\/tm\/05/,eye:12,px:246,turn:40,samong:true},// R3454 감정의 탑
  emoPortrait:{glb:'assets/mob3d/r3454-coward-portrait.glb',name:'박제된 비겁한 초상',size:/r1463\/tm\/06/,eye:12,px:246,turn:50,samong:true},// R3454 감정의 탑
- emoSprinter:{glb:'assets/mob3d/r3454-corridor-sprinter.glb',name:'무너지는 복도의 질주자',size:/r1463\/tm\/07/,eye:12,px:246,turn:40,samong:true},// R3454 감정의 탑
+ emoSprinter:{glb:'assets/mob3d/r3454-corridor-sprinter.glb',name:'무너지는 복도의 질주자',size:/r1463\/tm\/07/,eye:12,px:256,turn:40,samong:true},// R3454 감정의 탑
  emoHut:{glb:'assets/mob3d/r3454-plank-hut.glb',name:'판자로 지은 빈집',size:/r1463\/tm\/08/,eye:12,px:246,turn:40,samong:true},// R3454 감정의 탑
- emoPages:{glb:'assets/mob3d/r3454-rain-pages.glb',name:'검은 빗물의 기록지',size:/r1463\/tm\/09/,eye:12,px:246,turn:40,samong:true},// R3454 감정의 탑
+ emoPages:{glb:'assets/mob3d/r3454-rain-pages.glb',name:'검은 빗물의 기록지',size:/r1463\/tm\/09/,eye:12,px:200,turn:40,samong:true},// R3454 감정의 탑
  emoAudience:{glb:'assets/mob3d/r3454-smiling-audience.glb',name:'같은 미소의 관객',size:/r1463\/tm\/10/,eye:12,px:246,turn:40,samong:true},// R3454 감정의 탑
  emoHusk:{glb:'assets/mob3d/r3454-stolen-husk.glb',name:'빼앗긴 이능의 껍데기',size:/r1463\/tm\/11/,eye:12,px:246,turn:40,samong:true},// R3454 감정의 탑
  emoWall:{glb:'assets/mob3d/r3454-blind-wall.glb',name:'눈먼 벽의 두드림',size:/r1463\/tm\/12/,eye:12,px:246,turn:50,samong:true},// R3454 감정의 탑

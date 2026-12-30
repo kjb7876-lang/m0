@@ -2,7 +2,7 @@
  치기 = 팔 뼈·가슴·엉덩이에 더할 돌림(원래 덧동작에서 적게 벗어날수록 좋음), 쓰러짐 = 눕는 각·굴림·팔, 바닥까지 남은 틈은 ddrop 으로 정확히 메운다"""
 import sys,json,os,numpy as np
 os.environ['NOTUNE']='1'
-import emo,emo2,emo3,emo4,emo5
+import emo,emo2,emo3,emo4,emo5,emo6
 from emo import *
 n=sys.argv[1];N=int(sys.argv[2]) if len(sys.argv)>2 else 500;mode=sys.argv[3] if len(sys.argv)>3 else 'da'
 D={**emo.D2,**emo2.D2,**emo3.D2};a,R,K0=D[n]();K0={**FK,**K0};P=np.vstack(a.P);g=P[:,1].min();P=P-V(0,g,0)

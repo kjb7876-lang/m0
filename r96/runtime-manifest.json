@@ -6639,13 +6639,13 @@
     },
     {
       "path": "assets/mob3d/r3453-core-carrier.glb",
-      "bytes": 706964,
-      "sha256": "7e7a57ba2ea2b29b43506f6ec529124ffe820494338332ee56ea8ca621ad5506"
+      "bytes": 720616,
+      "sha256": "4b5448c9cf7b0434a25159937df9addc49e00ac07e73243a87330fb56e222d47"
     },
     {
       "path": "assets/mob3d/r3453-signal-devourer.glb",
-      "bytes": 673004,
-      "sha256": "d41b34fa9e40a210b5af37807558bc0cc7287f17e7a2d8d4aed700f5d84a00f7"
+      "bytes": 751420,
+      "sha256": "bfce37235f0565aabb2a3c2474ed464658132a7859fadb2ea5fadb1a8d2098d2"
     },
     {
       "path": "assets/mob3d/r3453-spirit-replica.glb",
@@ -6654,13 +6654,13 @@
     },
     {
       "path": "assets/mob3d/r3454-blind-wall.glb",
-      "bytes": 207068,
-      "sha256": "d86e6871fee462d9b57b103d97416061a68be0e2c1c2070237b4de48c0785ede"
+      "bytes": 232536,
+      "sha256": "d36d3c345b81066ae5c67f8846af4b834fc38a66401cefd3dac09979e91f6269"
     },
     {
       "path": "assets/mob3d/r3454-corridor-sprinter.glb",
-      "bytes": 254296,
-      "sha256": "a7a37bb3e074a4efbf75af4757ea88f0ca322e0f26adfd6367f9af3c9740eca0"
+      "bytes": 369436,
+      "sha256": "e2fb6527f11da62af83cdd60a37f024c18c616c786bcba66ab07316fccdb144b"
     },
     {
       "path": "assets/mob3d/r3454-coward-portrait.glb",
@@ -6674,8 +6674,8 @@
     },
     {
       "path": "assets/mob3d/r3454-fourth-floor-mannequin.glb",
-      "bytes": 292640,
-      "sha256": "cea507d4dcd1083570e8c6a3576a104baf450bdd2d3eb1161b8ffd19bc06a60e"
+      "bytes": 302108,
+      "sha256": "3b57e07666f8c0df9881bf436889b2c05ef5f98e7c26273924a1e3aafbaf8a85"
     },
     {
       "path": "assets/mob3d/r3454-mailbox-scanner.glb",
@@ -6689,8 +6689,8 @@
     },
     {
       "path": "assets/mob3d/r3454-memory-tinder.glb",
-      "bytes": 342520,
-      "sha256": "a08105e12f4b2db189a5d9491f435c224630565f3f59f3cb8a0f938c0897cb70"
+      "bytes": 347112,
+      "sha256": "cc2bfbdb97c6437ccfde831f0532e5badb03e1e4558a9bbb60a4cc6c890928ea"
     },
     {
       "path": "assets/mob3d/r3454-plank-hut.glb",
@@ -6699,8 +6699,8 @@
     },
     {
       "path": "assets/mob3d/r3454-rain-pages.glb",
-      "bytes": 401640,
-      "sha256": "564f5fd36b95bd3c26217e9da097dc258577579858ab992bb2200e75ac7fdbec"
+      "bytes": 754448,
+      "sha256": "0cff4bf99c9aea3650cc24a4b555c9301ef1f0f0554b0f8f28d35c201543132c"
     },
     {
       "path": "assets/mob3d/r3454-smiling-audience.glb",
@@ -6709,18 +6709,18 @@
     },
     {
       "path": "assets/mob3d/r3454-stolen-husk.glb",
-      "bytes": 441824,
-      "sha256": "8b447496399a5e9a24b0bf99f1be987ae09ef6789e385ebc75d91e1e1b5c8f04"
+      "bytes": 498500,
+      "sha256": "3d0a0972156a1ef133a4092523f8a4475b9d117742fdcffde926323b6ccbf3f7"
     },
     {
       "path": "assets/mob3d/r3454-unsaved-voices.glb",
-      "bytes": 300708,
-      "sha256": "6afb7efa8601c872956bd7a2fbd0ffaa748a310be3bb8c4590cef1b61e38f24d"
+      "bytes": 420668,
+      "sha256": "9ea035d64afc8b4f0b2e4297db33b36fbe08c30519871ce1d059b8e131369635"
     },
     {
       "path": "assets/mob3d/r3454-wet-receipt.glb",
-      "bytes": 471448,
-      "sha256": "b376cf15a96960197bbd50075401c822868b0eb4b036e115ae1056f9bfda1228"
+      "bytes": 558952,
+      "sha256": "afc0bc77dc89e96904648a0a76b05e49bef5573a676f16d999bc6b72a346df3a"
     },
     {
       "path": "assets/mob3d/r3455-six-things-shadow.glb",
@@ -102710,7 +102710,7 @@
     {
       "path": "mob-3d-hf-r1410.js",
       "bytes": 138434,
-      "sha256": "a211e8535ebe30cf824690c121f10c4487b55d3956fbc1d3844c99d3ba500d57"
+      "sha256": "863494a419e7243cf50436abb8ba4c90316cd925ba0b60f51d3e55205f7e54c5"
     },
     {
       "path": "mob-3d-hq-r1339.js",
@@ -104934,7 +104934,7 @@
     }
   ],
   "fileCount": 20986,
-  "totalBytes": 2991302307,
+  "totalBytes": 2992165991,
   "webHTMLSha256": "e368b626d23480a1d722556217e1a8d68428f4d23d1fe5d881e379a645c8846f",
   "largest": [
     {
