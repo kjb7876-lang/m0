@@ -54,7 +54,7 @@ function play(){if(live)return false;stats.plays++;const el=(t,c)=>{const e=docu
  const close=()=>{if(S.done)return;S.done=true;cancelAnimationFrame(raf);root.classList.add('out');removeEventListener('resize',size);/* 다 사라질 때까지 손과 자판을 받아 둔다: 저절로 닫히는 때 누른 손이 아래 결말 단추에 닿지 않게 */setTimeout(()=>{for(const k of ['keydown','keyup'])removeEventListener(k,key,true);root.remove();S.gold=S.ink=S.ctx=null;if(live===S)live=null;},720);};
  // 마지막 글을 넘기던 손이 그대로 눌러 지나치지 않게 이름이 보이고 1.2초는 받지 않는다(그림을 못 받아 멈춰 있으면 8초 뒤부터 닫을 수 있음). 한 번 누르면 다 모인 이름, 한 번 더 누르면 닫힘
  const next=()=>{if(S.done||(S.ctx?S.t<1.2:performance.now()-born<(S.plain?1200:8000)))return;stats.skips++;if(S.ctx&&S.t<T.hangul+.7)S.t=T.hangul+.7;else close();};
- const key=e=>{e.preventDefault();e.stopImmediatePropagation();if(e.type==='keydown'&&!e.repeat)next();};
+ const key=e=>{if(live!==S)return;e.preventDefault();e.stopPropagation();e.stopImmediatePropagation?.();if(e.type==='keydown'&&!e.repeat)next();};
  const beat=(k,at,f)=>{if(!S.beat[k]&&S.t>=at){S.beat[k]=1;if(S.t<at+.5)f();}};
  function paint(){const t=S.t;bg.style.opacity=(.34*soft(span(t,.1,1))+.62*soft(span(t,T.ink-.3,1.6))).toFixed(3);bg.style.transform='scale('+(1.1-.06*span(t,0,DUR)).toFixed(4)+')';
   dim.style.opacity=(1-.5*soft(span(t,T.ink-.1,1.8))).toFixed(3);/* 이름이 다 읽히면 뒤의 세계가 드러난다 */
