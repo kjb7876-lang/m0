@@ -83,13 +83,16 @@ const INK='rgba(8,6,12,1)',VIOLET='rgba(70,24,60,1)',RIM='rgba(178,156,214,1)';
 function ring(c,q,rx,ry,alpha,w){c.save();c.globalAlpha=alpha;c.strokeStyle=RIM;c.lineWidth=w;c.beginPath();c.ellipse?.(q.x,q.y,Math.max(1,rx),Math.max(1,ry),0,0,Math.PI*2);c.stroke();c.restore();}
 /* 3D 기록기: 바닥 그림(인장·먹)은 groundAligned 로 바닥에 눕히고, 그림자 몸은 세워 그린다(눕히면 바닥에 납작하게 깔림) */
 function sc(c,id,x,y,ground,fn){if(typeof c.scope==='function')c.scope({id:'r1241:'+id,kind:'effect',x,y,groundAligned:ground,lightShadowApproved:true},fn);else fn();}
+/* R3582: 그림자 몸은 이펙트 층이라 뒤에 서 있어도 보스·영웅 몸 위에 그려져 머리와 가슴이 검게 얼룩졌다 → 뒤에 선 것이 몸과 겹치는 만큼 옅게(.22 까지). 바닥 인장·솟는 자리·앞에 선 그림자는 그대로 */
+function bodies(pr,ah){const L=[],put=(e,h0)=>{if(!e||!(e.hp>0))return;const q=pr(e.x,e.y),v=window.__STORYWORLD_HIT_CENTER_R259__?.centreOf?.(e),h=v?.h>0?v.h:h0,w=v?.w>0?v.w:h*.55;if(Number.isFinite(q.x+q.y+h+w))L.push([e.x+e.y,q.x-w/2,q.y-h,q.x+w/2,q.y]);};put(cast.boss,ah*2.4);put(G('player'),ah);return L;}
+function veil(s,x,y,w,h,L){let k=0;for(const b of L){if(s.x+s.y>=b[0])continue;const u=Math.min(x+w,b[3])-Math.max(x,b[1]),v=Math.min(y+h,b[4])-Math.max(y,b[2]);if(u>0&&v>0)k=Math.max(k,Math.min(1,u*v/(w*h)*5));}return 1-.78*k;}
 function draw(){const c=G('ctx'),pr=G('project');if(!c||typeof pr!=='function'||!cast)return;const now=T(),U=unit(),ah=AH(),age=now-cast.t0;
  // 방 바닥 장판: 큰 먹 인장이 부르는 동안 감겨 닫히고, 시전 내내 옅게 깔린다
  const total=TUNE.chant+(WAVES-1)*TUNE.gap+TUNE.jitter+life,fade=Math.min(1,age/.3)*Math.min(1,Math.max(0,(total-age)/.6)),BR=(TUNE.spread+1)*U;
  sc(c,'floor',cast.cx,cast.cy,true,()=>{const q=pr(cast.cx,cast.cy);ell(c,q,BR,BR*.5,INK,.22*fade);ell(c,q,BR*.7,BR*.35,VIOLET,.08*fade);
   strip(SH.seal,8,Math.floor(Math.min(1,age/TUNE.chant)*7.99),q.x-BR/.68,q.y-BR*.5/.68,BR*2/.68,BR/.68,.45*fade);});
  const R=HIT_R*U*1.1,FH=ah*.85*256/230,FW=FH*192/256,lo=low();
- const list=shadows.slice().sort((a,b)=>(a.x+a.y)-(b.x+b.y));
+ const front=bodies(pr,ah),list=shadows.slice().sort((a,b)=>(a.x+a.y)-(b.x+b.y));
  for(const s of list){const a=now-s.t0;if(a<0)continue;
   sc(c,'g'+s.id,s.x,s.y,true,()=>{const g=pr(s.x,s.y);
    if(a<TUNE.tele){const u=a/TUNE.tele;ell(c,g,R*.9,R*.45,INK,.25+.25*u);ring(c,g,R*(1.15-.25*u),R*(.575-.125*u),.25+.45*u,1.5);strip(SH.seal,8,Math.floor(u*7.99),g.x-R/.68,g.y-R*.5/.68,R*2/.68,R/.68,.75+.25*u);return;}
@@ -98,7 +101,7 @@ function draw(){const c=G('ctx'),pr=G('project');if(!c||typeof pr!=='function'||
     if(!lo)strip(SH.burst,12,Math.floor(v*6.99),g.x-R*1.3,g.y-R*.65,R*2.6,R*1.3,.9);}});
   if(a<TUNE.tele)continue;const b=a-TUNE.tele;
   let f;if(b<TUNE.rise)f=Math.floor(b/TUNE.rise*5.99);else if(b<TUNE.rise+TUNE.hold)f=5;else f=6+Math.floor(Math.min(.999,(b-TUNE.rise-TUNE.hold)/TUNE.sink)*6);
-  sc(c,'f'+s.id,s.x,s.y,false,()=>{const g=pr(s.x,s.y);strip(SH.rise,12,f,g.x-FW/2,g.y-FH*246/256,FW,FH,1);});}}
+  sc(c,'f'+s.id,s.x,s.y,false,()=>{const g=pr(s.x,s.y);const x=g.x-FW/2,y=g.y-FH*246/256;/* 그림은 칸의 가운데 절반쯤만 찬다 */strip(SH.rise,12,f,x,y,FW,FH,veil(s,x+FW*.25,y+FH*.2,FW*.5,FH*.75,front));});}}
 const SENT={type:'r1241-fx',x:0,y:0,age:0,life:Infinity};
 function arm(){try{const fx=G('effects');if(Array.isArray(fx)&&!fx.includes(SENT)){SENT.age=0;fx.push(SENT);}}catch(_){}}
 let warmed=0;function warm(){const now=T();if(now-warmed<3&&now>=warmed)return;warmed=now;for(const q of Object.values(SH))if(!G('readyImage')?.(q))want(q);}

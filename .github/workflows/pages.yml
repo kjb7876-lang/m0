@@ -1804,6 +1804,7 @@ jobs:
           node r96/qa/r3158/frame-wide-cpu-check.cjs
           node r96/qa/r3160/strong-strike-cpu-check.cjs
           node r96/qa/r3380/body-sense-cpu-check.cjs
+          node r96/qa/r3600/feet-cpu-check.cjs
           node r96/qa/r3159/leave-in-light-cpu-check.cjs
           node r96/qa/r2657/first-size-cpu-check.cjs
           # R3220~R3234 기믹을 풀면 보스가 무너진 것이 한눈에 보인다, 스토리텔러와 순찰자의 제 큰 동작
@@ -2808,6 +2809,7 @@ jobs:
           node r96/qa/r3420/r3420-play-check.cjs modes survival
           pids=(); for i in 1 2 3; do node r96/qa/r3420/r3420-play-check.cjs skills $i/3 & pids+=($!); done; for p in "${pids[@]}"; do wait "$p"; done
           node r96/qa/r3440/r3440-cpu-check.cjs
+          node r96/qa/r3570/r3570-cpu-check.cjs
       - name: R1740 큰 방 볼거리와 바닥 선 CPU 검사
         run: node r96/qa/r1740/r1740-sights-cpu-check.cjs
       - name: R1740 넓은 방에서도 올가미 대형이 조여 온다(CPU)
@@ -2856,6 +2858,11 @@ jobs:
           node r96/qa/r2782/r2782-cpu-check.cjs
           node r96/qa/r2780/r2780-cpu-check.cjs
           node r96/qa/r2781/r2781-cpu-check.cjs
+          node r96/qa/r3580/r3580-cpu-check.cjs
+          node r96/qa/r3580/r3581-cpu-check.cjs
+          node r96/qa/r3580/r3582-cpu-check.cjs
+          node r96/qa/r3580/r3583-cpu-check.cjs
+          node r96/qa/r3585/r3585-cpu-check.cjs
           node r96/qa/r2400/r2413-cpu-check.cjs
           node r96/qa/r3272/r3272-cpu-check.cjs
           python3 r96/qa/r3272/sheet-check.py

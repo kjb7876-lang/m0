@@ -104,6 +104,8 @@ function backLum(el,panel,memo){const chain=[];let e=el,out=PAPER_L;
     if(v!==null){out=v;break;}if(e===panel)break;e=e.parentElement;}
   for(const x of chain)memo.set(x,out);return out;}
 const hasText=el=>{const ns=el.childNodes||[];for(let i=0;i<ns.length;i++){const n=ns[i];if(n.nodeType===3&&/\S/.test(n.nodeValue||''))return true;}return false;};
+/* R3570: 눈에 보이는 글자색은 color 가 아니라 채움색이다(둘이 다르면 흰 글씨로 굳었다) */
+const seen=el=>{const c=getComputedStyle(el);return rgb(c.webkitTextFillColor)||rgb(c.color);};
 let lastScan=0,pending=false;
 function scan(){pending=false;try{const root=document.documentElement;if(!root||!root.classList.contains(CLS))return;const panel=document.getElementById('panel');if(!panel||!panel.querySelectorAll)return;
   if(panel.getClientRects&&!panel.getClientRects().length)return;
@@ -111,8 +113,8 @@ function scan(){pending=false;try{const root=document.documentElement;if(!root||
   for(let i=0;i<n;i++){const el=all[i];if(!el||!el.getAttribute)continue;const tag=el.tagName;if(tag==='IMG'||tag==='CANVAS'||tag==='SVG'||tag==='svg'||tag==='INPUT'||tag==='SELECT'||tag==='TEXTAREA'||tag==='OPTION')continue;
     const had=el.getAttribute(ATTR);if(!had&&!hasText(el))continue;
     const back=backLum(el,panel,memo),want=back<.3?'paper':'ink';
-    if(had){if(had!==want){const fg=rgb(getComputedStyle(el).color);if(fg&&ratio(lum(fg),back)<4.5)el.setAttribute(ATTR,want);}continue;}
-    const fg=rgb(getComputedStyle(el).color);if(!fg)continue;
+    if(had){if(had!==want){const fg=seen(el);if(fg&&ratio(lum(fg),back)<4.5)el.setAttribute(ATTR,want);}continue;}
+    const fg=seen(el);if(!fg)continue;
     if(ratio(lum(fg),back)<4.5){el.setAttribute(ATTR,want);stats.fixed++;}}}catch(e){fail(e);}}
 // 창 내용이 바뀌면 그리기 전에 바로 한 번, 잇달아 바뀌면 0.15초에 한 번만
 function request(){try{if(Date.now()-lastScan>150){scan();return;}if(pending)return;pending=true;setTimeout(scan,160);}catch(e){fail(e);}}

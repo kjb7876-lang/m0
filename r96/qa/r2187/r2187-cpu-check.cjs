@@ -22,4 +22,11 @@ if(e){ok(e.cell===512&&e.foot===488&&e.cx===256,'칸 규격 512/488/256');ok(e.v
 ok(!/guard|halo|aura|shield|veil|cloak|hurt|ring|shadow/.test(SLUG),'영문 폴더에 겹침·FX 낱말 없음');
 const html=fs.readFileSync(path.join(root,'runtime-text/index.html'),'utf8');
 ok(html.includes('./'+DATA),'index.html 에 '+DATA+' 태그');
+// R2187c: 3D 크기 기준은 새 그림 경로만 — 옛 그림(칸 150)을 함께 받으면 먼저 본 옛 그림 칸으로 크기가 굳어 몹마다 3D 크기가 25%쯤 갈린다
+const j3=fs.readFileSync(path.join(root,'client-source/mob-3d-hf-r1410.js'),'utf8').split('\n').find(l=>/^\s*mechBlueEcho:/.test(l))||'';
+const sz=(j3.match(/size:(\/[^,]*\/),/)||[])[1];
+ok(!!sz,'mechBlueEcho size 정규식 있음');
+const re=sz?new RegExp(sz.slice(1,-1)):/$^/;
+ok(re.test('assets/r2187/mech-first-blue-remnant/walk_side6.webp'),'size 가 새 그림 경로를 받음');
+ok(!re.test('assets/r1452/u204-mech-01-v1/walk_side6.webp')&&!re.test('assets/r380/mobs/u204-mech-01-v1-walk-d1.webp'),'size 가 옛 그림 경로(u204-mech-01-v1)를 안 받음');
 console.log(fail?('FAILED '+fail):'ALL OK');process.exit(fail?1:0);
