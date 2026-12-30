@@ -96,7 +96,7 @@ const NAMES=Object.freeze({
  '발소리 추적 잔영':'shadow','검은 뿌리 포획체':'tentacle','봉합 정원사 인형':'tentacle','결말 접합체':'radiation','허위 승전 훈장막':'laser','금박 유리관 수확기':'fear',
  '재주문 도장체':'dark','세 번째 잔의 강요체':'fear','녹슨 개찰구 수집체':'tentacle','인과 고리충':'dark','비극 계량체':'fear',
  /* R1227 추락(dist06, 사용자 11-19 10:51Z "추락일반몹 원거리공격및 스킬 도형으로나오는문제 개선") — 지옥·악마 지역이라 불. 주문사·화염술사 = 원거리, 파수악마·타락천사 = 근접(타격 자국만 불 시트) */
- '검은기둥 주문사':'fire','검은기둥 화염술사':'fire','지옥문 파수악마':'fire','소환진 타락천사':'fire'});
+ '검은기둥 주문사':'fire','검은기둥 화염술사':'fire','지옥문 파수악마':'fire','소환진 타락천사':'fire','소환진 화로지기':'fire'});
 /* R1214b 역할: 그림에 총·포·캐논·통·주문·눈이 있으면 원거리, 칼·낫·발톱·이빨·돌진 몸이면 근접. 여기 없는 이름은 원거리 */
 const MELEE=Object.freeze(new Set([
  /* 사용자 11-19 11:42Z: 암시장의 수상한 자는 근접 위주 */'암시장의 수상한 자','지옥문 파수악마','소환진 타락천사',
@@ -152,7 +152,7 @@ function meleeHealth(e){
  if(Number.isFinite(e.r1149BaseHp))e.r1149BaseHp*=k;
  e.meleeHpSW35=k;
 }
-/* R2291: 색 변형으로 대신 선 몹도 원래 몹의 공격 방식을 그대로 쓴다 *//* R2680: 보이는 몸의 역할을 알면 그 몸대로 싸운다(칼 든 몸이 원래 몹의 탄을 쏘지 않게) */const nameOf=e=>!e?.r2291?e?.name:!e.r2291.keep/* R3460 */&&RULES()?.roles?.()&&(NAMES[keyOf(e.name)]||RULES().pure.named(e.name)==='melee')?e.name:window.__STORYWORLD_MOB_ROSTER_R2291__?.combatName(e);
+/* R2291: 색 변형으로 대신 선 몹도 원래 몹의 공격 방식을 그대로 쓴다 *//* R2680: 보이는 몸의 역할을 알면 그 몸대로 싸운다(칼 든 몸이 원래 몹의 탄을 쏘지 않게) */const nameOf=e=>!e?.r2291?e?.name:RULES()?.roles?.()&&(NAMES[keyOf(e.name)]||RULES().pure.named(e.name)==='melee')?e.name:window.__STORYWORLD_MOB_ROSTER_R2291__?.combatName(e);
 function eligible(e){return !!(e&&!fixedFoe(e)&&effRole(e)==='ranged'&&e.hp>0&&e.spawnState==='active'&&!e.disabled&&!major(e)&&kindFor(nameOf(e))&&!RULES()?.resting?.(e)/* R2680 아직 못 봤거나 놓친 몹은 쏘지 않는다 */);}
 const bossLike=e=>!!(e&&(e.boss||e.midboss));
 // 그 맵(방)의 일반 몹 종류 — 죽은 몹도 센다(보스전 땐 몹이 다 죽어 있을 수 있음). 방마다 캐시.
