@@ -53,7 +53,7 @@ function rake(o){
   m.tick(dt);
   const t=A.t;
   if(t<.84)a=Math.atan2(m.y-e.y,m.x-e.x);
-  const k=t>returnAt?1:0,at=HIT+k*two,up=ease(span(t,.02,.62)),again=ease(span(t,returnAt,HIT+.29)),
+  const k=t>returnAt?1:0,aim=k&&o.signal,at=HIT+k*two,up=ease(span(t,.02,.62)),again=ease(span(t,returnAt,HIT+.29)),
    dn=cube(span(t,at-.16,at)),off=ease(span(t,HIT+two+.2,HIT+two+.64)),
    charge=ease(span(t,at-.37,at-.12))*(1-ease(span(t,at,at+.12)));
   for(let i=0;i<n;i++){
@@ -65,10 +65,11 @@ function rake(o){
     const v=s.p[index];v[0]=e.x+c*r;v[1]=h;v[2]=e.y+z*r;
    }
    point(0,-.2,1.9,-.2,1.9,-.2,1.7);
-   point(1,-.3,2.3,-.7,3.3,R*.3,1.9);
-   point(2,-.4,2.7,.3+j,4.8,R*.68,.8);
-   point(3,-.5,3,1.9+j,5.2+.3*tilt,R,.1);
-   s.a=ease(span(t,.025*i,.19+.025*i))*(1-off)*(.65+.31*charge);
+   // 신호의 둘째 타는 머리 위로 되감지 않는다. 가슴 높이에서 뻗은 채 다음 방향을 가리켜야 빈틈이 읽힌다.
+   point(1,-.3,2.3,aim?R*.27:-.7,aim?2:3.3,R*.3,1.9);
+   point(2,-.4,2.7,aim?R*.52:.3+j,aim?1.75+j*.4:4.8,R*.68,.8);
+   point(3,-.5,3,aim?R*.78:1.9+j,aim?1.35+j*.5+.3*tilt:5.2+.3*tilt,R,.1);
+   s.a=ease(span(t,.025*i,.19+.025*i))*(1-off)*Math.max(aim?.84*(1-span(t,at+.1,at+.3)):0,.65+.31*charge);
    s.w=width*(.75+.25*charge);s.w1=.13+.12*charge;
    s.add=o.signal?(.22+.035*A.S.stage)*charge:0;
    if(!done[k]&&t>=at)spray(e.x+c*R*.78,.15,e.y+z*R*.78,C()[o.bit],1,3.4,{s:sparse?.16:.2,add:o.glow??0});

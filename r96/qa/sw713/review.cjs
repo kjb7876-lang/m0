@@ -26,15 +26,19 @@ ok('전조 그림은 정한 세기 그대로 한 번만 옅어진다',()=>{const
  for(const e of w.list)assert(Math.abs(a[e.id]-e.accent)<1e-6,`정한 ${e.accent} → 화면 ${a[e.id].toFixed(3)}`);
  assert(Math.min(...Object.values(a))>=.349,'가장 옅은 전조 '+Math.min(...Object.values(a)).toFixed(3));});
 ok('혼자 있는 큰 전조는 옅어지지 않는다',()=>{const w=rig();gather(w,{major:true});const a=w.draw(16);assert.equal(Object.values(a)[0],1);});
-ok('새 이펙트에 밀려난 것은 0.1초쯤에 걸쳐 사라진다(한 장면에 .25 넘게 뛰지 않음)',()=>{const w=rig();
+ok('새 이펙트에 밀려난 것은 0.1초쯤에 걸쳐 .2 까지 옅어진다(한 장면에 .25 넘게 뛰지 않음)',()=>{const w=rig();
  const old=[];for(let i=0;i<4;i++)old.push(w.add({kind:'impact',life:9}));let prev=w.draw(16),t=16;assert.equal(Object.keys(prev).length,4);
  t+=16;for(let i=0;i<8;i++)gather(w);let worst=0,gone=null;
- for(let k=0;k<14;k++){const a=w.draw(t);for(const e of old){const d=(prev[e.id]||0)-(a[e.id]||0);worst=Math.max(worst,d);}if(gone===null&&old.every(e=>!(a[e.id]>0)))gone=k*16;prev=a;t+=16;}
- assert(worst<=.25,'한 장면에 '+worst.toFixed(2)+' 만큼 뜀');assert(gone!==null&&gone<=160,'다 사라진 때 '+gone);});
+ for(let k=0;k<14;k++){const a=w.draw(t);for(const e of old){const d=(prev[e.id]||0)-(a[e.id]||0);worst=Math.max(worst,d);}if(gone===null&&old.every(e=>Math.abs((a[e.id]||0)-.2)<1e-6))gone=k*16;prev=a;t+=16;}
+ assert(worst<=.25,'한 장면에 '+worst.toFixed(2)+' 만큼 뜀');assert(gone!==null&&gone<=160,'다 옅어진 때 '+gone);});
 ok('새로 뜬 전조는 첫 장면부터 제 세기다(늦게 떠오르지 않음)',()=>{const w=rig();gather(w,{major:true});w.draw(16);const e=gather(w,{major:true});const a=w.draw(32);assert(a[e.id]>=.99,String(a[e.id]));});
-ok('영웅 발밑에 떨어진 타격은 다른 타격에 밀려도 옅게나마 보인다(맞았는데 아무것도 안 보이지 않게)',()=>{for(const ms of [16,33]){const w=rig();w.player={x:5,y:5};const near=w.add({kind:'impact',life:9,x:5.6,y:5.2}),far=w.add({kind:'impact',life:9,x:12,y:5});w.draw(ms);
+// 심사 1차(8.30) 지적: 맞은 순간이 .35 로는 안 보이고, 먼 타격은 아예 사라졌다 → 발밑 .68(둘까지, 접촉 그림도 함께), 나머지 .2
+ok('영웅 발밑에 떨어진 타격은 다른 타격에 밀려도 또렷하고, 먼 타격도 옅게 남는다',()=>{for(const ms of [16,33]){const w=rig();w.player={x:5,y:5};const near=w.add({kind:'impact',life:9,x:5.6,y:5.2}),far=w.add({kind:'impact',life:9,x:12,y:5});w.draw(ms);
  for(let i=0;i<8;i++)w.add({kind:'impact',life:9,x:12+i,y:9});let a;for(let k=2;k<16;k++)a=w.draw(ms*k);
- assert(Math.abs((a[near.id]||0)-.35)<1e-6,`${ms}ms 발밑 `+a[near.id]);assert(!(a[far.id]>0),'먼 것 '+a[far.id]);assert(w.levels.medium<=4,'중간 세기 '+w.levels.medium);}});
+ assert(Math.abs((a[near.id]||0)-.68)<1e-6,`${ms}ms 발밑 `+a[near.id]);assert(Math.abs((a[far.id]||0)-.2)<1e-6,`${ms}ms 먼 것 `+a[far.id]);assert.equal(near.simple,false,'발밑은 접촉 그림까지');assert(w.levels.medium<=4,'중간 세기 '+w.levels.medium);}});
+ok('발밑에 여섯이 겹쳐도 또렷한 것은 둘까지라 영웅을 덮지 않는다',()=>{const w=rig();w.player={x:5,y:5};for(let i=0;i<6;i++)w.add({kind:'impact',life:9,x:5+i*.1,y:5});for(let i=0;i<5;i++)w.add({kind:'impact',life:9,x:12+i,y:9});let a;for(let k=1;k<16;k++)a=w.draw(33*k);
+ const near=w.list.slice(0,6).map(e=>a[e.id]||0);assert(near.filter(v=>v>.6).length<=2,near.join());assert(near.every(v=>v>=.199),near.join());});
+ok('먼 타격이 아무리 많아도 옅게 남기는 것은 느린 기기에서 여섯까지다',()=>{const w=rig();w.player={x:5,y:5};for(let i=0;i<30;i++)w.add({kind:'impact',life:9,x:12+i,y:9});let a;for(let k=1;k<16;k++)a=w.draw(33*k);assert.equal(Object.values(a).filter(v=>v>0).length,3+6);});
 ok('같은 장면을 두 번 그려도 세기가 같다',()=>{const w=rig();for(let i=0;i<6;i++)w.add({kind:'impact',life:9});w.draw(16);for(let i=0;i<4;i++)gather(w);const a=w.draw(32),b=w.draw(32);assert.deepEqual(b,a);});
 ok('느린 장면(50ms)에서도 0.2초 안에 정한 세기에 닿는다',()=>{const w=rig();for(let i=0;i<8;i++)w.add({kind:'impact',life:9});w.draw(50);for(let i=0;i<5;i++)gather(w);let a;for(let k=2;k<6;k++)a=w.draw(50*k);
  for(const e of w.list)assert(Math.abs((a[e.id]||0)-e.accent)<1e-6,`${e.kind} ${a[e.id]} ≠ ${e.accent}`);});

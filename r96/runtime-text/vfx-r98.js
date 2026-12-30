@@ -155,7 +155,8 @@
   q.r720Hero=window.__STORYWORLD_ACTING_ALLY_R720__||undefined;
   if(add(q))stats.sparks++;
  }
- // A blow that lands on the hero stays faintly visible however many others compete.
+ // A blow that lands on the hero stays clear however many others compete (two of them, contact art included);
+ // the rest of the wave keeps a faint trace instead of vanishing.
  const underfoot=e=>typeof player==='object'&&!!player&&Math.hypot(e.x-player.x,e.y-player.y)<1.7;
  function frameBudget(ms){
   let step=1;
@@ -170,6 +171,7 @@
   }else step=0;
   const low=levels.slow||lowFx();
   levels.large=levels.medium=levels.small=0;
+  let sharp=0,faint=0;
   for(const q of tiers)q.length=0;
   for(const e of list){
    e.accent=0;e.simple=low;
@@ -178,11 +180,14 @@
   for(let rank=5;rank>=0;rank--){
    const group=tiers[rank];
    for(let j=group.length-1;j>=0;j--){
-    const e=group[j];
+    const e=group[j],near=rank>0&&rank<4&&underfoot(e);
     if((e.major||e.finisher)&&levels.large<(low?1:2)){levels.large++;e.accent=1;}
     else if(rank>0&&levels.medium<(low?3:4)){levels.medium++;e.accent=.68;}
-    else if(rank>=4||rank>0&&underfoot(e)){e.accent=.35;levels.dimmed++;}
+    else if(near&&sharp<2)e.accent=.68;
+    else if(rank>=4||near){e.accent=.35;levels.dimmed++;}
+    else if(rank>0&&faint<(low?6:10)){faint++;e.accent=.2;}
     else if(rank===0&&levels.small<(low?3:7)){levels.small++;e.accent=.52;}
+    if(near&&e.accent>=.68){sharp++;if(sharp<=2)e.simple=false;}
    }
    group.length=0;
   }
