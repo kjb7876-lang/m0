@@ -36,13 +36,13 @@ def rig(tilt,cut,lit,sway=0,last=0):
             place(lamp,(x,0,-.30),rx=-fw,ry=-a)
     P=Vector((-hx,0,H+.14));T=Matrix.Translation((sway,0,2.62))@Matrix.Translation(P)@Matrix.Rotation(A2(tilt),4,'Y')@Matrix.Translation(-P)
     for o in g.objs:o.matrix_world=T@o.matrix_world
-    pl=T@P;pr=T@Vector((hx,0,H+.14));top=5.05
+    pl=T@P;pr=T@Vector((hx,0,H+.14));top=6.95
     def rope(Q,r_end=None):
         Q=bez(Q,14) if len(Q)>2 else Q;tube([tuple(q) for q in Q],.021,c,8,r_end=r_end)
     rope([tuple(pl),(-hx,0,top)]);cyl(.034,.08,(pl[0],-pl[1],pl[2]+.03),k,12)
     if not cut: rope([tuple(pr),(hx,0,top)]);cyl(.034,.08,(pr[0],-pr[1],pr[2]+.03),k,12)
     else:
-        e={1:[(hx,0,top),(hx-.02,0,4.60),(hx+.10,.02,4.25),(hx-.04,.02,4.02)],2:[(hx,0,top),(hx-.10,0,4.55),(hx-.16,.02,4.20),(hx+.02,.02,3.92)],3:[(hx,0,top),(hx+.01,0,4.55),(hx+.05,.02,4.22),(hx+.16,.02,3.90)]}[cut];rope(e)
+        e={1:[(hx,0,top),(hx-.02,0,4.60),(hx+.10,.02,4.25),(hx-.04,.02,4.02)],2:[(hx,0,top),(hx-.10,0,4.55),(hx-.16,.02,4.20),(hx+.02,.02,3.92)],3:[(hx,0,top),(hx+.01,0,4.55),(hx+.05,.02,4.22),(hx+.16,.02,3.90)]}[cut];e=[e[0],(e[0][0],0,6.2),((e[0][0]*3+e[1][0])/4,0,5.35)]+e[1:];rope(e)
         q=e[-1]
         for a in(-34,-8,20): tube([q,(q[0]+.10*math.sin(A2(a+20)),q[1],q[2]-.11*math.cos(A2(a)))],.007,c,5)
         cyl(.034,.08,(pr[0],-pr[1],pr[2]+.02),k,12);tube([(pr[0],-pr[1],pr[2]+.10),(pr[0]+.03,-pr[1],pr[2]+.20)],.016,c,6)
