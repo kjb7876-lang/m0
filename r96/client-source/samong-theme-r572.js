@@ -119,11 +119,11 @@ function prune(){const t=now();while(marks.length&&(t-marks[0].t0>MARK_LIFE||t<m
 try{if(typeof hitEnemy==='function'){const b=hitEnemy;hitEnemy=function(e,v,source,...r){const res=b.call(this,e,v,source,...r);try{if(res&&e&&Number.isFinite(+e.x)&&active()&&isSkill(source))addMark(e,source);}catch(err){fail(err);}return res;};}}catch(e){fail(e);}
 
 // ---- 그리기: 영웅 그리기 앞뒤 -------------------------------------------------------------------------
-function motif(p,L){const T=THEMES[String(p.hero)];if(!T)return;const q=project(p.x,p.y),z0=typeof zoom==='number'?zoom:1,h0=typeof actorHeight==='function'?actorHeight():66*z0,h=Math.max(h0*1.15,64),
+function motif(p,L){if(window.__STORYWORLD_SAMONG_AWAKE_R3910__?.motif(p,L)){stats.motifs++;return;}const T=THEMES[String(p.hero)];if(!T)return;const q=project(p.x,p.y),z0=typeof zoom==='number'?zoom:1,h0=typeof actorHeight==='function'?actorHeight():66*z0,h=Math.max(h0*1.15,64),
  fy=q.y-Math.max(0,Math.min(h*.65,Number(p.visualLiftPx)||0)),a=Math.min(1,Number(p.samong)/.6);
  const go=()=>{ctx.save();try{T.draw(L,q.x,fy,h,pal(String(p.hero)),now(),a,lowFx());}finally{ctx.restore();}};
  if(typeof ctx.scope==='function')ctx.scope({id:'r572:'+L,kind:'effect',x:p.x,y:p.y,groundAligned:false,r572:true},go);else go();stats.motifs++;}
-function drawMarks(){prune();if(!marks.length)return;stats.markPasses++;const t=now();const go=()=>{ctx.save();try{for(const m of marks)markDraw(m,t);}finally{ctx.restore();}};
+function drawMarks(){prune();if(!marks.length)return;stats.markPasses++;const t=now();if(window.__STORYWORLD_SAMONG_AWAKE_R3910__?.marks(marks,t,MARK_LIFE))return;/* R3910: 시트로, 새것 여섯까지 */const go=()=>{ctx.save();try{for(const m of marks)markDraw(m,t);}finally{ctx.restore();}};
  if(typeof ctx.scope==='function')ctx.scope({id:'r572:marks',kind:'effect',x:P()?.x||0,y:P()?.y||0,groundAligned:false,r572:true},go);else go();}
 // R1199(사용자 2026-11-19 사몽 각성 렉): 분신(R945 칠묵영 7체·R113 잔상 등)은 영웅 그리기(drawHero)를 안에서 다시 부른다(깊이 ≥1).
 //  ① 적중 문양은 맵에 한 벌이라 바깥(깊이 0) 그리기에서만 그린다 — 예전엔 분신 그리기마다 같은 자리에 다시 그려 무한생존 사몽에서 장면당 15번(JS 약 14ms).
