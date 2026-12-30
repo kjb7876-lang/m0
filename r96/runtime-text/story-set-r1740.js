@@ -279,6 +279,37 @@ const device=id=>{const d=prefs.on?D.device[id]:null;return d?{...d}:null;};
 function pilot(){try{window.__STORYWORLD_MAMMON_MINIATURE_PILOT__?.set?.(!(prefs.on&&D.zone.ep1b06));}catch(e){fail(e);}}
 pilot();
 function set(o){if(o&&typeof o.on==='boolean')prefs.on=o.on;if(o&&typeof o.seats==='boolean'&&o.seats!==(prefs.seats!==false)){prefs.seats=o.seats;memo=new WeakMap();}pilot();try{localStorage.setItem(KEY,JSON.stringify(prefs));}catch(_){}return{...prefs};}
-window.__STORYWORLD_STORY_SET_R1740__=Object.freeze({revision:REV,data:D,specOf,rowsOf,hideOf,keyOf,hit,lamps,bare,tone,hue,propHue,frame,walls,roofs:ROOFS,apronOf,dusk,casts,cutOut,decalsOf,ribbon,trim,flat,splitAt,splitOn,pic,flowAt,shadeOf:(R,A,soft)=>shade(null,R,A,soft),day,mood,pools,air,device,door,set,prefs:()=>({...prefs}),register:k=>{merge(k);memo=new WeakMap();looks();pilot();},
+// R3605: 새 에피소드 묶음은 여기로만 붙인다. 이미 있는 지역·그림 이름과 겹치거나 모양이 틀리면 아무것도 바꾸지 않고 거절한다(옛 묶음의 register 는 그대로).
+const episodeIds=new Set(),safeKey=k=>typeof k==='string'&&k.length>0&&!['__proto__','prototype','constructor'].includes(k);
+const isRecord=o=>o!==null&&typeof o==='object'&&!Array.isArray(o);
+function registerEpisode(p){
+ const bad=reason=>({ok:false,reason});
+ if(!isRecord(p)||p.coreVersion!=='1.0'||typeof p.episodeId!=='string'||! /^[a-z0-9][a-z0-9_-]{2,63}$/.test(p.episodeId)||episodeIds.has(p.episodeId))return bad('episode-id-or-version');
+ const src=p.storySetR1740;if(!isRecord(src)||!isRecord(src.zone)||!Object.keys(src.zone).length)return bad('missing-zones');
+ // Work on a fresh JSON snapshot before touching D. Never allow inherited/duplicate keys.
+ let k;try{k=JSON.parse(JSON.stringify(src));}catch(_){return bad('non-json');}
+ for(const [section,rows] of Object.entries(k)){
+  if(!Object.hasOwn(D,section)||!isRecord(rows))return bad('section:'+section);
+  for(const id of Object.keys(rows))if(!safeKey(id)||Object.hasOwn(D[section],id))return bad('collision:'+section+':'+id);
+ }
+ const has=(s,id)=>safeKey(id)&&(Object.hasOwn(D[s],id)||Object.hasOwn(k[s]||{},id));
+ const atlasPath=v=>typeof v==='string'&&v.startsWith('assets/')&&!v.includes('..')&&!v.includes('\\')&&/^[\w./-]+\.webp$/i.test(v);
+ for(const [id,a] of Object.entries(k.atlas||{}))if(!Array.isArray(a)||!atlasPath(a[0])||a.length<4||a.slice(1,4).some(x=>!(Number.isFinite(x)&&x>0)))return bad('atlas:'+id);
+ for(const [id,a] of Object.entries(k.art||{})){
+  if(!Array.isArray(a)||!has('atlas',a[0])||a.length<7||a.slice(1,7).some(x=>!Number.isFinite(x))||a[1]<0||a[2]<0||a[3]<=0||a[4]<=0)return bad('art:'+id);
+  const im=(k.atlas||{})[a[0]]||D.atlas[a[0]];if(a[1]+a[3]>im[1]||a[2]+a[4]>im[2])return bad('art-bounds:'+id);
+ }
+ for(const [id,z] of Object.entries(k.zone)){
+  if(!isRecord(z)||z.props!==undefined&&!Array.isArray(z.props))return bad('zone:'+id);
+  for(const q of z.props||[])if(!Array.isArray(q)||!has('art',q[0])||!Number.isFinite(q[1])||!Number.isFinite(q[2]))return bad('prop:'+id);
+ }
+ for(const section of ['look','device','seat'])for(const id of Object.keys(k[section]||{}))if(!Object.hasOwn(k.zone,id))return bad('orphan:'+section+':'+id);
+ // Other episode domains (narrative triggers, boss attacks, rewards) require their own vetted loader.
+ for(const field of ['narrativeTriggers','bossIdentity','bossSceneR2951','bossSceneAttackR3050','rewards','codexEntries'])
+  if(p[field]&&Object.keys(p[field]).length)return bad('unsupported-domain:'+field);
+ merge(k);memo=new WeakMap();looks();pilot();episodeIds.add(p.episodeId);
+ return {ok:true,episodeId:p.episodeId,zones:Object.keys(k.zone)};
+}
+window.__STORYWORLD_STORY_SET_R1740__=Object.freeze({revision:REV,data:D,specOf,rowsOf,hideOf,keyOf,hit,lamps,bare,tone,hue,propHue,frame,walls,roofs:ROOFS,apronOf,dusk,casts,cutOut,decalsOf,ribbon,trim,flat,splitAt,splitOn,pic,flowAt,shadeOf:(R,A,soft)=>shade(null,R,A,soft),day,mood,pools,air,device,door,set,prefs:()=>({...prefs}),register:k=>{merge(k);memo=new WeakMap();looks();pilot();},registerEpisode,
  inspect:()=>{const r=now(),m=r?rowsOf(r):null;return{revision:REV,prefs:{...prefs},stats:{...stats},lastError,zone:keyOf(r),placed:m?m.rows.length:0,boxes:m?m.boxes.length:0,lamps:m?m.lamps.length:0};}});
 })();
