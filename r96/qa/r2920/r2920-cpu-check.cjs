@@ -26,9 +26,9 @@ eq(load({ls:{'storyworld.r1316.mob3d':'off','storyworld.r1389.scope':'off','stor
 {const a=load({brokenStore:true});eq(a.trash(),true,'저장소가 막혀도 3D');eq(a.M.toggle(),false,'막혀도 2D 로 전환');}
 // 4) 주소가 가장 먼저
 eq(load({search:'?mob3d96=0'}).M.on(),false,'?mob3d96=0');eq(load({search:'?mob3d96=1',ls:{[KEY]:'off'}}).M.on(),true,'?mob3d96=1');
-// 5) 무한생존 본진·남·서 문 = 3D, 이야기의 문 = 늘 2D, 탑 = 늘 3D
+// 5) 무한생존 본진·동·남·서 문 = 3D(동쪽 이야기의 문은 R3660, 사용자 2026-12-30), 탑 = 늘 3D
 {const a=load({room:{id:'dist01',layer:'STORY',survivalR600:surv()}});eq(a.trash(),true,'무한생존 기본 3D');eq(a.D().survival3d(),true,'무한생존 3D 길');eq(a.D().liveCap(16),60,'한 화면 상한도 켠 것과 같음');}
-for(const [side,w] of [['E',false],['S',true],['W',true],[null,false]]){const a=load({duel:side,room:{id:'last301',layer:'STORY',survivalR600:surv({duelR1430:true})}});eq(a.D().use('r1410','fallenKnight',false),w,'문 '+side);eq(a.M.want3d(),w,'문 보스 '+side);eq(a.M.showing(),w,'문 버튼 '+side);}
+for(const [side,w] of [['E',true],['S',true],['W',true],[null,true]]){const a=load({duel:side,room:{id:'last301',layer:'STORY',survivalR600:surv({duelR1430:true})}});eq(a.D().use('r1410','fallenKnight',false),w,'문 '+side);eq(a.M.want3d(),w,'문 보스 '+side);eq(a.M.showing(),w,'문 버튼 '+side);}
 for(const ls of [{}, {[KEY]:'off'}])eq(load({ls,room:{id:'last301',layer:'STORY',towerR1431:true}}).D().use('r1410','fallenKnight',false),true,'탑 늘 3D');
 eq(load({room:{id:'last301',layer:'STORY',towerR1431:true,tower2dR1431:true}}).D().use('r1410','fallenKnight',false),false,'탑에서 그래픽 연결이 끊기면 2D');
 // 6) 2D 로 정해 둔 지역은 심사를 넘은 새 몹만 3D, 사몽 층은 표 그대로

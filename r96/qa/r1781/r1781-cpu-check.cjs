@@ -1,5 +1,6 @@
 // R1781 무한생존도 2D/3D 버튼을 따른다(사용자 2026-12-23 "무한생존모드에서도 3d하면 몹다 3d나오게",
 //  "이야기방 보스는 2d로나오고 무한의탑은 항상 3d로 나오고 차별점임") CPU 검사.
+//  R3660: 그 가운데 '이야기방 보스는 2D' 는 사용자 2026-12-30 "이야기문보스들도 다 3d몹으로 대체해" 로 바뀌었다 → 4)와 7)의 이야기의 문은 다른 문과 같이 버튼을 따른다.
 //  실제 파일(지정표 4개 + 3D 몹 오버레이 12개)을 vm 에서 돌리고, 가짜 장면에 몹 그림 명령을 넣어 어느 3D 모델을 부르는지 본다. GPU 화면은 r1781-browser.mjs.
 const fs=require('fs'),vm=require('vm'),path=require('path'),assert=require('assert');
 const ROOT=path.resolve(__dirname,'../../..'),CS=ROOT+'/r96/client-source/',KEY='storyworld.r1396.mob3d';
@@ -35,11 +36,11 @@ eq(world({mode:null,room:room0('dist01',{survivalR600:surv()})}).use('r1316','tr
 // 3) 2D 지역 잠금은 이야기에서만. 무한생존에서는 "다 3D"
 for(const z of ['u204','u205','last302','last303']){eq(world({room:room0(z,{survivalR600:surv()})}).use('r1316','trash'),true,'무한생존 '+z);const s=world({room:room0(z)});eq(s.use('r1316','trash'),false,'이야기 잠금 유지 '+z);eq(s.D().active('r1316',false),false,'이야기 잠금 유지 active '+z);}
 eq(world({room:room0('dist01',{samongR103:{key:'S-01'}})}).use('r1316','trash'),false,'회귀: 사몽 모드는 그대로 2D');
-// 4) 이야기의 문(동쪽) 일기토 방: 버튼과 상관없이 모두 2D. 기본 3D 로 등록된 보스(타락천사 기사)도 2D
+// 4) 이야기의 문(동쪽) 일기토 방(R3660): 버튼을 따른다(정한 적 없으면 3D). 기본 3D 로 등록된 보스는 새 모델이 맡으므로 그 보스의 옛 3D 만 쉰다
 for(const mode of ['on','off',null]){const w=world({mode,duel:'E',room:room0('last301',{survivalR600:surv({duelR1430:true})})});w.M.prefer3d({zone:'last301',name:'타락천사 기사',replaces:'r1410:fallenKnight'});
- for(const [t,k] of K3){eq(w.D().use(t,k,true),false,'이야기의 문 2D '+mode+' '+t+':'+k);eq(w.D().active(t,true),false,'이야기의 문 오버레이 꺼짐 '+mode+' '+t);}
- eq(w.M.want3d(),false,'이야기의 문: 기본 3D 보스도 2D '+mode);eq(w.M.showing(),false,'버튼 표시 2D '+mode);}
-{const w=world({duel:null,room:room0('last301',{survivalR600:surv({duelR1430:true})})});eq(w.use('r1410','fallenKnight'),false,'어느 문인지 아직 모르면(손님 첫 순간) 2D');}
+ const want=mode!=='off';for(const [t,k] of K3){eq(w.D().use(t,k,!want),want&&k!=='fallenKnight','이야기의 문 '+mode+' '+t+':'+k);eq(w.D().active(t,!want),want,'이야기의 문 오버레이 '+mode+' '+t);}
+ eq(w.M.want3d(),want,'이야기의 문: 기본 3D 보스 '+mode);eq(w.M.showing(),want,'버튼 표시 '+mode);eq(w.M.toggle(),!want,'이야기의 문에서도 버튼이 듣는다 '+mode);eq(w.M.want3d(),!want,'누르는 즉시 바뀐다 '+mode);}
+{const w=world({duel:null,room:room0('last301',{survivalR600:surv({duelR1430:true})})});eq(w.use('r1410','fallenKnight'),true,'어느 문인지 아직 모를 때(손님 첫 순간)도 버튼대로 3D');}
 // 남·서 문은 버튼을 따른다. 돌아오는 순간(duelSide null)에도 사몽 명단이면 그대로
 for(const side of ['S','W']){const w=world({duel:side,room:room0('ep1a08',{survivalR600:surv({duelR1430:true})})});eq(w.use('r1316','trash'),true,side+' 문 켬 3D');w.M.set(false);eq(w.use('r1316','trash'),false,side+' 문 끔 2D');}
 {const w=world({duel:null,room:room0('ep1a08',{survivalR600:surv({duelR1430:true,roster:{samongKey:'S-01'}})})});eq(w.use('r1316','trash'),true,'남·서 문에서 나오는 순간 번쩍이지 않음');}
@@ -54,7 +55,7 @@ const T=world({room:room0('dist05')}).M.table();
 const CASES=[['r1312','guard',{name:'뿌리에 묶인 근위'},'assets/m/root-bound-ghoul-1.webp'],['r1410','rootTracker',{name:'뿌리 추적자'},'assets/m/root-stalker-r74.webp']/* R1791: 새 모델이 옛 r1312:stalker 를 대신한다 */,['r1410','electrodeWarden',{name:'전극기계수호기사'},'assets/m/mm-knight-1.webp'],['r1410','eggKeeper',{name:'보랏빛 알집지기 · 짙은 형상'}]/* R1793: 새 모델이 옛 r1329:eggkeeper 를 대신한다 */,['r1410','movingTrash',{name:'살아 움직이는 쓰레기들'}]/* R2003: 새 모델이 옛 r1316:trash 를 대신한다 */,['r1410','movingTrash',{name:'살아 움직이는 쓰레기들 · 짙은 형상'}]/* R2003: 새 모델이 옛 r1316:trash 를 대신한다 */,
  ['r1317','rose',{name:'흑장미 눈가린 신도 · 짙은 형상'}],['r1410','relief164',{name:'제출되지 못한 문장 · 짙은 형상'}]/* R2227: 새 모델이 옛 r1322:manuscript 를 대신한다 */,['r1410','emberWolf',{name:'불길 속의 늑대 · 짙은 형상'}],['r1410','emberWolf',{name:'중간보스 · 불길 속의 늑대'}],['r1410','envyHusk',{name:'질투로 얼룩진 망령 · 짙은 형상'}]/* R2004: 새 모델이 옛 r1343:jealousyWraith 를 대신한다 */,['r1382','lucifer',{name:'루시퍼 · 가면 벗은 초천사',boss:true}],
  ['r1322c','hotelChairman',{name:'백색 정장의 호텔 그룹 회장',boss:true}],['r1338','balrog',{name:'발록 · 지옥의 문지기',boss:true}],['r1410','violetAngel',{name:'보라검천사',midboss:true}],['r1410','timeGate05',{name:'시간수문장 05 · 짙은 형상'}],['r1410','twB02',{name:'대수문장 01',boss:true}],['r1410','enemyCommandCraft',{name:'적 지휘 기체',boss:true}]];
-for(const [tag,kid,e,src] of CASES)for(const [label,mode,x,duel,want] of [['켬','on',{survivalR600:surv()},null,true],['끔','off',{survivalR600:surv()},null,false],['이야기의 문','on',{survivalR600:surv({duelR1430:true})},'E',false]]){
+for(const [tag,kid,e,src] of CASES)for(const [label,mode,x,duel,want] of [['켬','on',{survivalR600:surv()},null,true],['끔','off',{survivalR600:surv()},null,false],['이야기의 문','on',{survivalR600:surv({duelR1430:true})},'E',true],['이야기의 문 끔','off',{survivalR600:surv({duelR1430:true})},'E',false]]){
  const w=world({mode,duel,overlays:true,room:room0('cult01',x)});eq(w.win['__STORYWORLD_'+API[tag]+'__'].inspect().active,want,tag+' active '+label);
  w.draw({id:'r600:cult01:1',hp:10,...e},src);await settle();const got=w.win['__STORYWORLD_'+API[tag]+'__'].inspect().stats.loads;eq(got>0,want,tag+':'+kid+' '+e.name+' '+label);}
 // 무한생존은 몹 이름 끝 번호를 떼고 내므로(R600 spawnAt) 명단(고유 번호)에서 원래 이름을 찾아 그 번호의 모델을 쓴다

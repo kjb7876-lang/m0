@@ -77,18 +77,24 @@ function cloneLook(e,kind){const L=e.look||(e.look={});if(L[kind])return L[kind]
 // 눈빛 자리(그림마다 얼굴이 다르다): [둘러쌀 때 앞뒤, 높이, 덮칠 때 앞뒤, 높이, 두 눈 사이의 반, 크기 배율]. 기준 키의 배수, 앞뒤는 그림 원본의 오른쪽이 +. 표에 없으면 그림 높이로 어림한다
 const FACES=[['r2185/patroller/',.03,.91,.085,.89,.016],['r2185/black-root/',-.05,.36,-.05,.44,.035],['samong-hostess-boss',.02,.84,.02,.84,.045,.88],['b4-black-loop',.08,.5,.1,.57,.04],['samong-s04-kang',.03,.93,.03,.93,.013],
  ['04-cult-seal',.03,.9,-.14,.9,.03],['s06-commander',.01,.78,.01,.78,.03],['b1-rival-superhuman',.1,.88,.065,.84,.012],['s06-command-wire',0,.4,0,.4,.035],['persona-hwando-w',-.04,.47,-.04,.47,.011],['reverse-m086',.02,.74,.02,.74,.018],
- ['reverse-m089',.02,.64,.02,.64,.018],['r1522/a1-judge/',.11,.77,.12,.8,.014]/* R1522 A1 Dots 재판관 몸 */,['09-paper-king',.14,.87,.155,.87,.014],['reverse-m093',.03,.75,.03,.75,.012],['r1522/a2-white-shooter/',.11,.92,.06,.84,.012],['r1522/a3-white-guest/',.02,.92,-.05,.86,.014]/* R1522 A2·A3 Dots 몸 */,['samong-rf-storyteller',.09,.86,.09,.86,.03],['persona-michaela-w',-.04,.49,-.04,.49,.011]];
+ ['reverse-m089',.02,.64,.02,.64,.018],['r1522/a1-judge/',.11,.77,.12,.8,.014]/* R1522 A1 Dots 재판관 몸 */,['09-paper-king',.14,.87,.155,.87,.014],['reverse-m093',.03,.75,.03,.75,.012],['r1522/a2-white-shooter/',.11,.92,.06,.84,.012],['r1522/a3-white-guest/',.02,.92,-.05,.86,.014]/* R1522 A2·A3 Dots 몸 */,['r1522/a4-storyteller/',.1,.84,.1,.84,.03]/* R1522 A4 Dots 스토리텔러 몸 */,['samong-rf-storyteller',.09,.86,.09,.86,.03],['persona-michaela-w',-.04,.49,-.04,.49,.011]];
 function cloneFace(look,rush){if(!look)return{x:0,y:.82,gap:.06,w:.12,h:.07,k:1};const f=FACES.find(f=>String(look.path).includes(f[0]));if(!f){const y=(look.tall<.7?.85:.9)*Math.min(1.1,look.tall||1);return{x:0,y,gap:.02,w:.05,h:.035,k:1};}
  return{x:f[rush?3:1],y:f[rush?4:2],gap:f[5],w:.062+f[5]*.3,h:.044+f[5]*.2,k:f[6]||1};}
+// R3607: 가로지르는 순간 여섯 몸이 한자리에 겹쳐 영웅과 보스를 새까맣게 덮었다 → 영웅·보스 몸을 가린 만큼 옅게, 여럿이 겹치면 합쳐도 VEIL 까지만. 둘러선 모습·피해 자리·시간은 그대로. 붉은 궤적은 영웅 스킬용 옅게 빼기를 타지 않게 덮어 그린다
+const VEIL=.36,CLAW={a:[176,20,36],b:[255,96,84]};
+// 붉은 궤적·눈빛이 잿빛으로 죽던 까닭: 주인 표시가 없어 환도·EGO 의 먹빛 색(R1095)이 보스 기술까지 물들였다 → drawAll 의 scope 에 enemy:true
+function cloneCover(q,size,bodies){let m=0;for(const o of bodies){const w=o.h*.3,ox=Math.min(q.x+size*.42,o.x+w)-Math.max(q.x-size*.42,o.x-w),oy=Math.min(q.y,o.y)-Math.max(q.y-size,o.y-o.h);if(ox>0&&oy>0)m=Math.max(m,smooth(ox*oy/(2*w*o.h)*1.6-.04));}return m;}
 function drawClones(e,t,h){const S=SPR(),b=e.boss,w=e.warn,look=cloneLook(e,t<w?'idle':'atk'),path=look?look.path:b?bossPath(b):null,row=path&&typeof readyImage==='function'?readyImage(path):null,face=cloneFace(look,t>=w&&look!==e.look.idle),size=h*(b?.boss?2.05:1.2)*(b?.defScale||1)*face.k;
  // 보스 몸 그림을 검은 그림자로 여섯 번 그린다(게임의 적 그리기를 거치지 않아 패턴이 끝나면 남지 않는다). 그림이 없으면 연기 덩어리.
- e.pts.forEach((p,k)=>{const v=t<w?0:smooth((t-w)/.32),x=p.sx+(p.ex-p.sx)*v,y=p.sy+(p.ey-p.sy)*v,a=t<w?smooth(t/.25):1-smooth((t-w-.3)/.3);if(a<=0)return;const q=P(x,y);
-  if(S)S.draw('smoke',{a:[20,6,12],b:[60,10,20]},q.x,q.y-size*.35,size*.9,size*.7,{blend:'source-over',alpha:.5*a,angle:e.seed+k});
+ const bodies=[[player,h],[b,h*(b?.boss?2.05:1.2)*(b?.defScale||1)]].filter(([o])=>Number.isFinite(o?.x)&&Number.isFinite(o?.y)).map(([o,tall])=>({...P(o.x,o.y),h:tall})),v=t<w?0:smooth((t-w)/.32);
+ const at=e.pts.map(p=>{const x=p.sx+(p.ex-p.sx)*v,y=p.sy+(p.ey-p.sy)*v,q=P(x,y);return{x,y,q,m:Math.max(cloneCover(q,size,bodies),.68*Math.sqrt(Math.sin(Math.PI*v)))};}),thin=1-Math.pow(1-VEIL,1/Math.max(1,at.reduce((n,c)=>n+c.m,0)));
+ e.pts.forEach((p,k)=>{const {x,y,q,m}=at[k],a=t<w?smooth(t/.25):1-smooth((t-w-.3)/.3);if(a<=0)return;const veil=n=>a*(n+(Math.min(n,thin)-n)*m);
+  if(S)S.draw('smoke',{a:[20,6,12],b:[60,10,20]},q.x,q.y-size*.35,size*.9,size*.7,{blend:'source-over',alpha:.5*a*(1-m),angle:e.seed+k});
   const flip=(look?P(p.ex,p.ey).x<P(p.sx,p.sy).x:p.ex<p.sx)!==!!look?.left,fx=q.x+size*face.x*(flip?-1:1);
-  if(row&&typeof sprite==='function'){const o={alpha:.78*a,flip,filter:look?'brightness(.26) saturate(0) contrast(1.25)':'brightness(.12) saturate(0) contrast(1.8)'};if(look?.frame)drawAssetFrame3(path,look.frame,q.x,q.y,size,o);else sprite(path,q.x,q.y,size,o);}
-  else if(S)S.draw('smoke',{a:[10,4,8],b:[40,8,14]},q.x,q.y-size*.5,size*.6,size,{blend:'source-over',alpha:.8*a});
-  if(S)for(const s of [-1,1])S.draw('glow',BLOOD,fx+s*size*face.gap,q.y-size*face.y,size*face.w,size*face.h,{alpha:.95*a});
-  if(t>=w&&S){const q0=P(p.sx,p.sy,h*.45),q1=P(x,y,h*.45);S.along('slashline',BLOOD,q0.x,q0.y,q1.x,q1.y,h*.5,{alpha:.8*a});}});}
+  if(row&&typeof sprite==='function'){const o={alpha:veil(.78),flip,filter:look?'brightness(.26) saturate(0) contrast(1.25)':'brightness(.12) saturate(0) contrast(1.8)'};if(look?.frame)drawAssetFrame3(path,look.frame,q.x,q.y,size,o);else sprite(path,q.x,q.y,size,o);}
+  else if(S)S.draw('smoke',{a:[10,4,8],b:[40,8,14]},q.x,q.y-size*.5,size*.6,size,{blend:'source-over',alpha:veil(.8)});
+  if(S)for(const s of [-1,1])S.draw('glow',BLOOD,fx+s*size*face.gap,q.y-size*face.y,size*face.w,size*face.h,{alpha:.95*a*(1-.5*m)});
+  if(t>=w&&S){const q0=P(p.sx,p.sy,h*.45),q1=P(x,y,h*.45);S.along('slashline',CLAW,q0.x,q0.y,q1.x,q1.y,h*.75,{blend:'source-over',alpha:.8*a,noTame:true,overHero:true});}});}
 function drawMeteors(e,t,h){const S=SPR();if(!S)return;e.pts.forEach((p,k)=>{const q=P(p.x,p.y),w=p.warn,fr=Math.floor(T()*12)+k;
  if(e.pfx){if(t<w)S.draw('rune',BLOOD,q.x,q.y,h*2.4,h*2.4,{squash:.5,angle:t,alpha:.55*smooth(t/.3)})/* R341: 적은 십자 대신 육망성 */;return;}
  if(t<w){const v=smooth(t/w)**2,sx=q.x+h*4.5,sy=q.y-h*9,mx=sx+(q.x-sx)*v,my=sy+(q.y-sy)*v;S.draw('rune',BLOOD,q.x,q.y,h*2.4,h*2.4,{squash:.5,angle:t,alpha:.55*smooth(t/.3)})/* R341: 적은 십자 대신 육망성 */;
@@ -114,7 +120,7 @@ function drawCore(){const z=zoneNow();if(!z||z.mode!=='D')return;const L=room.ex
   else{ctx.fillStyle=hit?'rgba(255,90,90,.8)':'rgba(140,240,230,.8)';ctx.beginPath();ctx.arc(q.x,q.y-h*.7,h*.4,0,TAU);ctx.fill();}
   if(c){const W=h*1.6,y=q.y+Math.max(8,h*.14),r=clamp(c.hp/c.max,0,1);ctx.fillStyle='rgba(4,6,8,.85)';ctx.fillRect(q.x-W/2-1,y-1,W+2,7);ctx.fillStyle=r<.3?'#d0605a':'#7fd8cc';ctx.fillRect(q.x-W/2,y,W*r,5);}}finally{ctx.restore();}}
 function drawAll(){if(typeof ctx==='undefined'||!ctx)return;const h=H(),t0=T();
- for(const e of fxList){const t=t0-e.t0;if(t<0||t>e.life)continue;ctx.save();try{scope({id:'r162:'+e.kind+':'+e.t0,kind:'effect',x:player.x,y:player.y,r162:true},()=>{if(e.kind==='clones')drawClones(e,t,h);else if(e.kind==='meteor')drawMeteors(e,t,h);else drawTentacles(e,t,h);});stats.drawn++;}catch(err){fail(err);}finally{ctx.restore();}}
+ for(const e of fxList){const t=t0-e.t0;if(t<0||t>e.life)continue;ctx.save();try{scope({id:'r162:'+e.kind+':'+e.t0,kind:'effect',enemy:true,x:player.x,y:player.y,r162:true},()=>{if(e.kind==='clones')drawClones(e,t,h);else if(e.kind==='meteor')drawMeteors(e,t,h);else drawTentacles(e,t,h);});stats.drawn++;}catch(err){fail(err);}finally{ctx.restore();}}
  try{if(here())scope({id:'r162:core',kind:'effect',x:player.x,y:player.y},drawCore);}catch(err){fail(err);}}
 
 // ---- 설치 ------------------------------------------------------------------------------------
