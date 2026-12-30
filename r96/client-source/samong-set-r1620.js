@@ -60,7 +60,7 @@ function rowsOf(r){const z=specOf(r);if(!z)return null;const L=r.exploration;let
  //  여러 칸으로 움직이는 조형물(R1630 불길): seq = 칸 그림 이름들. 칸마다 크기·밑자리가 같아 그림만 바뀐다. 이웃끼리 함께 뛰지 않게 놓인 순서로 박자를 어긋낸다
  for(const[i,q]of(z.props||[]).entries()){const L=rows[i]&&q[3]?.seq;if(!L)continue;const F=L.map(k=>D.art[k]).filter(Boolean).map(a=>({path:D.atlas[a[0]][0],frame:{path:D.atlas[a[0]][0],assetFrame:{sourceRect:[a[1],a[2],a[3],a[4]],pivot:[a[5],a[4]],visibleHeight:a[4]}}}));if(F.length>1){rows[i].seq=F;rows[i].beat=i*2.3;}}
  //  다가가면 한 번만 움직이는 장면 소품(R3617): once = 칸 그림 이름들(크기·원점이 같다), near = 움직이기 시작하는 거리
- for(const[i,q]of(z.props||[]).entries()){const F=rows[i]&&q[3]?.once?.map(k=>D.art[k]).filter(Boolean).map(a=>({path:D.atlas[a[0]][0],frame:{path:D.atlas[a[0]][0],assetFrame:{sourceRect:[a[1],a[2],a[3],a[4]],pivot:[a[5],a[4]],visibleHeight:a[4]}}}));if(F?.length>1){rows[i].once=F;rows[i].near=q[3].near||5;}}
+ for(const[i,q]of(z.props||[]).entries()){const F=rows[i]&&q[3]?.once?.map(k=>D.art[k]).filter(Boolean).map(a=>({path:D.atlas[a[0]][0],frame:{path:D.atlas[a[0]][0],assetFrame:{sourceRect:[a[1],a[2],a[3],a[4]],pivot:[a[5],a[4]],visibleHeight:a[4]}}}));if(F?.length>1){rows[i].once=F;rows[i].near=q[3].near||5;const T=q[3].beat;let t=0;rows[i].ends=F.slice(1).map((_,k)=>t+=T?.[k]>0?T[k]:STEP);rows[i].jolt=q[3].jolt||0;}}
  rows=rows.filter(Boolean);
  //  공중에 매인 줄(손끝 → 문): 한 묶음이 한 번의 선 그리기. 깊이는 매인 자리(q[0],q[1])를 따른다
  for(const[i,q]of(z.wire||[]).entries())rows.push({id:'r1620:'+keyOf(r)+':w'+i,r1620:'wire',wire:q,x:q[0],y:q[1],gx:q[0],gy:q[1],solid:false,visible:true,autoTargetEligible6:false,r80PresentationOnly:true});
@@ -119,10 +119,11 @@ function wire(p){const[ax,ay,color,w,a,L]=p.wire,t=typeof time==='number'?time:0
  return ctx.scope?ctx.scope({id:p.id,kind:'prop',x:ax,y:ay,groundAligned:false,alive:false,presentationOnly:true},go):go();}
 const FPS=9,cell=p=>{const t=typeof time==='number'&&Number.isFinite(time)?time:0,n=p.seq.length;return still()?p.seq[0]:p.seq[((Math.floor(t*FPS+p.beat)%n)+n)%n];};
 //  한 번만 움직이는 것: 다가온 때(게임 시간)를 적어 두고 칸을 차례로 넘긴다. 끝 칸에 닿으면 이번 실행 동안 그대로다(되감기·되풀이 없음). '움직임 줄이기'면 끝 칸으로 바로
-const STEP=.43,played=new Map();
+const STEP=.43,JOLT=.4,played=new Map();
 function onceAt(p){const n=p.once.length-1,t=typeof time==='number'&&Number.isFinite(time)?time:0;let s=played.get(p.id);if(s===undefined){if(typeof player==='undefined'||!player||!(Math.hypot(player.x-p.gx,player.y-p.gy)<=p.near)||!readyImage(p.path))return 0;played.set(p.id,s=t);}
- if(s===Infinity)return n;const i=Math.floor((t-s)/STEP+1e-6);if(still()||i>=n||i<0){played.set(p.id,Infinity);return n;}return i;}
-function paint(p){if(p.wire)return wire(p);if(p.once){const f=p.once[onceAt(p)];p={...p,path:f.path,frame:f.frame};}if(p.seq){const f=cell(p);p={...p,path:f.path,frame:f.frame};}if(p.calm&&!tremble(typeof time==='number'?time:0)&&readyImage(p.calm.path))p=p.calm;const z=typeof zoom==='number'&&zoom>0?zoom:1,q=project(p.gx,p.gy),x=q.x,y=q.y+(p.base-p.up)*z;
+ p.shift=0;if(s===Infinity)return n;const u=t-s+1e-6,E=p.ends[n-1];if(still()||u<0||u>=E+JOLT){played.set(p.id,Infinity);return n;}
+ /* 무거운 것은 끝 칸에 닿는 순간 좌우로 짧게 떨다 멎는다 */if(u>=E){const k=(u-E)/JOLT;p.shift=p.jolt*Math.cos(k*Math.PI*5)*(1-k)**2;return n;}return p.ends.findIndex(e=>u<e);}
+function paint(p){if(p.wire)return wire(p);if(p.once){const f=p.once[onceAt(p)];p={...p,path:f.path,frame:f.frame};}if(p.seq){const f=cell(p);p={...p,path:f.path,frame:f.frame};}if(p.calm&&!tremble(typeof time==='number'?time:0)&&readyImage(p.calm.path))p=p.calm;const z=typeof zoom==='number'&&zoom>0?zoom:1,q=project(p.gx,p.gy),x=q.x+(p.shift||0)*z,y=q.y+(p.base-p.up)*z;
  if(x+p.right*z<-8||x-p.left*z>W+8||y<-8||y-p.height*z>H+8)return;
  const s=window.__STORYWORLD_SIGHT24__;if(s?.enabled&&typeof s.pointVisible==='function'&&!s.pointVisible(p.gx,p.gy))return;
  const h=project(player.x,player.y),front=p.gx+p.gy>player.x+player.y+.2&&(!p.front||player.x<p.front[0]-.05&&player.y<p.front[1]-.05),tall=p.height-p.base>40,over=front&&tall&&h.x>x-p.left*z-6&&h.x<x+p.right*z+6&&h.y-20*z>y-p.height*z&&h.y-52*z<y;
