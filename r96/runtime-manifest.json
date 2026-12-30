@@ -6834,8 +6834,8 @@
     },
     {
       "path": "assets/mob3d/r3480-dist06-summoning-fallen-angel.glb",
-      "bytes": 678288,
-      "sha256": "11bd69535c848ec8a940609629d7ee8048c9e4740aa15b245baae9645613995f"
+      "bytes": 678060,
+      "sha256": "fc627c4bbce541a6e0253c649ab1d0bcd179175420b75b40e817ada8f6a1f509"
     },
     {
       "path": "assets/mob3d/r3480-ep1a09-glass-wraith.glb",
@@ -105424,7 +105424,7 @@
     }
   ],
   "fileCount": 21084,
-  "totalBytes": 3004490182,
+  "totalBytes": 3004489954,
   "webHTMLSha256": "d246c9da7f1333183371c0c27d628e63538ed9b2d681f58c7b1e8869239efe7f",
   "largest": [
     {
