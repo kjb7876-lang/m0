@@ -70,7 +70,7 @@ def scales(k):
     lathe([(.140,0),(.100,1.10),(.125,1.14),(.125,1.18),(.085,1.21)],(0,0,.80),b,26);[tube([(.132*math.cos(a),.132*math.sin(a),.84),(.098*math.cos(a),.098*math.sin(a),1.86)],.017,b2,6) for a in np.linspace(0,2*math.pi,14,endpoint=False)];ring(.122,1.945,.020,g)
     cz=2.18;box(.26,.22,.36,(0,0,2.00),b2,.03);[prism([(0,-.10),(.055,0),(0,.10),(-.055,0)],.03,(0,s*.125-.015,cz),g,.004,axis='y') for s in(-1,1)]
     lathe([(.10,0),(.12,.03),(.06,.07),(.05,.12),(.085,.16),(.05,.20),(.035,.24),(.075,.31),(.0,.48)],(0,0,2.36),g,8,smooth=False)
-    ang=[13,21,21,17][k];L=.98;t=math.radians(ang)
+    mid=k==1.5;k=2 if mid else k;ang=[13,21,21,17][k];L=.98;t=math.radians(ang)
     def arm(s,broken=False):
         """기둥 옆면에서 뻗는 팔(원점 = 기둥 가운데, s 쪽으로)"""
         x0=.12 if not broken else .34
@@ -94,7 +94,9 @@ def scales(k):
     if k<2: place(lambda:arm(1),(0,0,cz),ry=ang);x,z=R(1);chains(x,z,z-1.02);pan(x,z-1.02)
     else:
         rs=np.random.RandomState(9);[box(.06,.12,.07,(.15+rs.uniform(-.01,.02),0,cz-.13+.055*i),br,.006,tilt=(rs.uniform(-25,25),rs.uniform(-25,25))) for i in range(5)]
-        if k==2:
+        if mid:   # 막 부러진 순간: 팔이 기둥 곁에서 꺾여 내려오기 시작한다
+            a=math.radians(33);place(lambda:arm(1,True),(.10,.03,cz-.17),ry=33);x,z=.10+L*math.cos(a),cz-.17-L*math.sin(a);chains(x,z,z-.98,px=x+.05);pan(x+.05,z-1.0,0)
+        elif k==2:
             place(lambda:arm(1,True),(.30,.10,cz-.62),ry=52);x,z=.30+L*math.cos(math.radians(52)),cz-.62-L*math.sin(math.radians(52));chains(x,z,.18,px=x+.16);pan(x+.16,.16,0)
         else:
             place(lambda:arm(1,True),(.52,.42,.50),ry=20,rz=18);place(lambda:pan(0,0),(1.40,.86,.075),rx=6,ry=7)
@@ -104,7 +106,7 @@ def scales(k):
                     a_,b_=Q[i],Q[i+1];d=b_-a_;u=np.cross(d/np.linalg.norm(d),(0,0,1) if i%2 else (.6,.6,.4));u/=np.linalg.norm(u);p=(a_+b_)/2;tube([tuple(p+d*.62*math.cos(a)+u*.017*math.sin(a)) for a in np.linspace(0,6.283,9)],.0062,b2,5)
             Q=[(1.72,.74,.03),(1.90,.60,.02),(2.02,.66,.02),(2.12,.56,.02)];Q=bez(Q,5)
             for i in range(len(Q)-1): d=Q[i+1]-Q[i];p=(Q[i]+Q[i+1])/2;u=np.cross(d/np.linalg.norm(d),(0,0,1));tube([tuple(p+d*.62*math.cos(a)+u*.017*math.sin(a)) for a in np.linspace(0,6.283,9)],.0062,b2,5)
-for k in range(4): J['c2_%d'%k]=lambda k=k:move(grp(lambda:scales(k)),(0,0,0),-24)
+for k in(0,1,1.5,2,3): J['c2_%s'%('1b' if k==1.5 else k)]=lambda k=k:move(grp(lambda:scales(k)),(0,0,0),-24)
 # ---- C3 열린 황금 금고 -----------------------------------------------------------------------------
 def silh(m):
     """종잇장처럼 납작해진 사람의 금박 실루엣"""
@@ -149,7 +151,7 @@ def vault(k):
     tubeg(-.52,.22,.26,.62,S[0]);tubeg(.44,.26,.66,.40,S[1]);tubeg(.66,-.02,.20,.62,S[2])
 for k in range(4): J['c3_%d'%k]=lambda k=k:grp(lambda:vault(k))
 # ---- C4 객차 지붕 무인 기관포탑 ---------------------------------------------------------------------
-def turret(k,look=-30):
+def turret(k,look=-30,turn=-62):
     """버려진 무인 기관포탑: 닳은 회색 쇠 몸통, 두 줄 포신, 붉은 조준 눈. 0 딴 데를 본다 → 1 영웅 쪽으로 돈다 → 2 돌던 축이 부러져 주저앉는다 → 3 금 간 채 멎는다"""
     s=mat('ts',color=(.175,.178,.180),rough=.55,metal=.42,noise=.4,nscale=7,grime=.6,edge=.75);s2=mat('ts2',color=(.115,.115,.120),rough=.5,metal=.45,noise=.4,nscale=9,grime=.6,edge=.7);on=k<2;e=mat('te',color=(.35,.012,.012),rough=.16,noise=0,grime=0,emit=(.80,.02,.015,.75)) if on else mat('te0',color=(.13,.030,.030),rough=.3,noise=.1,grime=.2);cr=mat('tcr',color=(.008,.008,.010),rough=1,noise=0,grime=0)
     def base():
@@ -174,14 +176,14 @@ def turret(k,look=-30):
             crack([(.02,.424,.62),(-.03,.424,.55),(.015,.424,.49),(-.035,.424,.42),(-.005,.424,.36),(-.05,.424,.29),(-.03,.424,.22)],.012,1);crack([(-.035,.424,.42),(-.10,.424,.45),(-.15,.424,.41),(-.21,.424,.44)],.009,1)
             if k==3: crack([(-.10,.24,.792),(-.04,.15,.792),(-.09,.07,.792),(-.02,-.02,.792),(-.07,-.12,.792),(-.01,-.22,.792)],.016,2);crack([(-.02,-.02,.792),(.05,.02,.792),(.11,-.02,.792)],.012,2)
     leg3()
-    if k<2: base();place(head,(0,0,.50),rz=[-62,look][0 if k==0 else 1]+(0 if k==0 else 60))
+    if k<2: base();place(head,(0,0,.50),rz=[turn,look][0 if k==0 else 1]+(0 if k==0 else 60))
     else:
         t=8 if k==2 else 13;place(base,(0,0,-.02 if k==2 else -.05),ry=t,rz=0);place(head,(.06,0,.49 if k==2 else .44),ry=t+(7 if k==2 else 13),rz=30)
         rs=np.random.RandomState(7);st=mat('rb',color=(.15,.152,.155),rough=.8,metal=.1,noise=.4,edge=.7)
         for i in range(4 if k==2 else 8):
             a=rs.uniform(-.5,1.9);d=rs.uniform(.66,.80);r=rs.uniform(.040,.085);V=rs.normal(size=(9,3));V/=np.linalg.norm(V,axis=1)[:,None];K=np.hstack([V,r*rs.uniform(.6,1,(9,1))]);A=np.array((d*math.cos(a),d*math.sin(a),r*.45))
             solid(F(lambda p,A=A,K=K:np.maximum(np.max((p-A)@K[:,:3].T-K[:,3],1),-p[:,2])),A-r*1.2,A+r*1.2,.014,st,'rk',0)
-def mounted(k):
+def mounted(k,turn=-62):
     """쇠 깔판 위의 포탑: 객차 지붕에도 바닥에도 그대로 놓는다"""
     s=mat('pl',color=(.095,.097,.102),rough=.6,metal=.42,noise=.45,nscale=6,grime=.6,edge=.7);r=mat('pr',color=(.16,.095,.060),rough=.8,metal=.35,noise=.5,edge=.4)
     box(1.86,1.72,.07,(0,.14,.09),s,.010)
@@ -189,5 +191,6 @@ def mounted(k):
     for x in(-.62,-.31,0,.31,.62): box(.035,1.60,.014,(x,.14,.158),s,.004)
     for x in(-.84,.84):
         for y in(-.62,.90): vcyl(.045,.03,(x,y,.158),r,None,6)
-    place(lambda:turret(k),(0,0,.165))
+    place(lambda:turret(k,turn=turn),(0,0,.165))
 for k in range(4): J['c4_%d'%k]=lambda k=k:grp(lambda:mounted(k))
+for n_,a_ in(('0b',-32),('0c',0)): J['c4_'+n_]=lambda a_=a_:grp(lambda:mounted(0,a_))   # 돌아가는 사이 칸

@@ -5,7 +5,7 @@ from PIL import Image
 from scipy.ndimage import map_coordinates as mc
 here=os.path.dirname(os.path.abspath(__file__)); src=open(here+'/soul.py').read(); PAL=eval(re.search(r"INK,DEEP,MID,HOT=(\{.*?\})\[name\]",src,re.S).group(1)); N=512; O=256
 #        벌 폭   키   휨  씨
-SHAPE={'soul':('a',1.0,1.0,0,0),'violet':('b',.86,1.10,.020,1),'marsh':('b',1.10,.92,.045,2),'blood':('a',1.16,.90,.018,3),'amber':('a',1.04,1.04,.012,4),'abyss':('b',1.18,1.06,.026,5),'ward':('b',.78,1.12,.006,6),'grace':('a',1.12,1.0,.030,7),'moon':('b',.96,1.08,.012,8),'visage':('a',1.08,.98,.040,9),'sea':('b',1.14,1.0,.034,10),'mold':('a',1.14,.90,.036,11),'venom':('b',.84,1.12,.050,12),'flesh':('b',1.20,.94,.030,13),'rose':('a',.96,1.08,.024,14)}
+SHAPE={'soul':('a',1.0,1.0,0,0),'violet':('b',.86,1.10,.020,1),'marsh':('b',1.10,.92,.045,2),'blood':('a',1.16,.90,.018,3),'amber':('a',1.04,1.04,.012,4),'abyss':('b',1.18,1.06,.026,5),'ward':('b',.78,1.12,.006,6),'grace':('a',1.12,1.0,.030,7),'moon':('b',.96,1.08,.012,8),'visage':('a',1.08,.98,.040,9),'sea':('b',1.14,1.0,.034,10),'mold':('a',1.14,.90,.036,11),'venom':('b',.84,1.12,.050,12),'flesh':('b',1.20,.94,.030,13),'bone':('b',.92,1.06,.030,15),'rose':('a',.96,1.08,.024,14)}
 KEEP={'soul'}                                                # 첫 보스는 원화의 푸른 빛 그대로
 def build(name,sheets):
     v,sx,sy,wig,k=SHAPE[name]; S=sheets[v]; ink,deep,mid,hot=[np.array(c,np.float32) for c in PAL[name]]; out=[]

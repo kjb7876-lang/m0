@@ -29,4 +29,6 @@ def dif(a,b):v=ImageChops.difference(flat(a),flat(b)).tobytes();return sum(v[i]+
 for c in('c1','c2','c3','c4'):
     F=[C.get(f'sc_{c}_{k}') for k in range(4)]
     if all(F):R['diff'][c]=[dif(F[0],F[1]),dif(F[1],F[2]),dif(F[2],F[3]),dif(F[0],F[3])]
+if C.get('sc_c3_3g') and C.get('sc_c3_3'):   # 유리 반짝임: 끝 칸과 견줘 밝아진/어두워진 화소
+    a,b=(flat(C['sc_c3_'+k]).convert('L').tobytes() for k in('3g','3'));R['glint']={'more':sum(x>y+30 for x,y in zip(a,b)),'less':sum(x<y-30 for x,y in zip(a,b))}
 print(json.dumps(R))

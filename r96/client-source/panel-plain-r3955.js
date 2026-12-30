@@ -2,10 +2,11 @@
 //  강화 창에 '이 갈래 발동 확률 약 18% → 19.3% · 재발동 대기 ×1.00 → ×0.93.' 처럼 계산식이 그대로 나오고, 설정에 '필름 그레인·바닥 데칼·도리도리 방지' 가 있었다.
 //  · 하는 일: R3954 다음에 #panel 에 붙은 글을 한 번 더 바꾼다. 수치는 뜻이 같게 계산해 옮긴다(간격 97.2% 는 '2.8% 짧아집니다').
 //  · 하지 않는 일: 효과·값·저장·단추. 이야기 글(.storyText)과 게임 이름은 그대로. 끄기: localStorage storyworld.r3955.plain='off'. 미검증: 실제 기기.
+//  · R3957: "자세히"에 남은 수식(공격 간격 × [0.28 + …], 비용 = 다음 단계²)과 재능·사몽 안내 창, 그리고 글이 낱말 가운데서 줄이 갈리던 것('7|초')을 고친다.
 // Canonical source; copied to runtime-text by scripts/sync-r99.py.
 (()=>{'use strict';
 if(typeof window==='undefined'||window.__STORYWORLD_PANEL_PLAIN_R3955__)return;
-const REV='R3955-panel-plain-1';let on=true;try{on=localStorage.getItem('storyworld.r3955.plain')!=='off';}catch(_){}
+const REV='R3957-panel-plain-2';let on=true;try{on=localStorage.getItem('storyworld.r3955.plain')!=='off';}catch(_){}
 const SAY=new Map(Object.entries({
 // 강화
 '명중·패링·그레이즈 공명 획득량 +18%.':'맞히거나 받아치거나 스쳐 피할 때 공명을 18% 더 얻습니다.',
@@ -36,11 +37,54 @@ const SAY=new Map(Object.entries({
 '조형물 실물 크기 (나무 영웅의 약 3배, 비석·기둥 2배, 의자·수레 등은 영웅보다 작게)':'조형물을 실제 크기에 가깝게','조형물 접지·벽 간격':'조형물이 바닥에 닿고 벽에서 떨어지게','장식 소품 벽 간격·밑동 맞춤':'작은 장식도 벽에서 떨어지게','잡몹 움직임(이동·공격·돌기·비행·피격 동작)':'몹이 걷고 싸우고 맞는 동작','잡몹 걷기·비행·피격 움직임 (접힘 제거)':'몹이 걷고 나는 동작',
 '전투 중 서로 바라보기(영웅·몹 마주봄, 공격 뒤 겨눈 적 바라보기)':'싸울 때 서로 마주 보기','지역 맞춤 바닥·벽 타일 (정원·거미동굴·무너진 성·주방·금고·산장·설원·공방)':'지역마다 다른 바닥과 벽','보스 여러 기술 순환 (독병·장판·환영·던지기)':'보스가 여러 기술을 번갈아 쓰기'
 }));
+// R3957: 자세히·재능 창·사몽 안내 창
+const SAY2=new Map(Object.entries({
+'오라 · 무한강화':'끝없는 강화',
+'다음 단계 비용 = 단계²':'오를수록 점수가 더 듭니다',
+'k단계 k²점 · 최대 7단계':'일곱 단계까지 오릅니다',
+'기존 영웅·공통 재능 · 1점':'한 번에 1점',
+'기존 영웅·공통 재능':'영웅과 공통 재능',
+'단계마다 기본 공격·기술 위력 +2%. 제한 없이 누적.':'기본 공격과 기술의 위력이 끝없이 쌓입니다. 단계가 높을수록 한 번에 더 크게 오릅니다.',
+'공격 간격 × [0.28 + 0.72 / (1 + 0.04 × 단계)]. 실제 공격 간격은 0.14초 이상.':'기본 공격을 더 자주 합니다. 아무리 올려도 0.14초보다 빨라지지는 않습니다.',
+'단계마다 위력 +1%. 은백색 오라와 고요한 주변 색감. 합일 스토리의 해금 조건은 유지.':'위력이 오르고 은백색 기운이 영웅을 감돕니다. 합일 이야기가 열리는 조건은 그대로입니다.',
+'사몽각성 지속시간을 점차 연장하고, 푸른 안개와 주변 색감을 부여. 증가량 16 × 단계 / (단계 + 20)초.':'사몽각성이 더 오래 이어지고 푸른 안개가 감돕니다. 많아야 16초 더 길어집니다.',
+'추가 피해감소 30 × 단계 / (단계 + 40)%. 다른 보호와 순차 적용.':'받는 피해가 줄어듭니다. 이 강화로는 많아야 30%까지 줄고, 다른 보호와 함께 작동합니다.',
+'단계마다 공명 획득 +1%. 고요한 꽃잎 오라.':'공명을 더 많이 얻고 고요한 꽃잎이 영웅을 감돕니다.',
+'모든 공격의 기본 위력 +12%.':'모든 공격의 위력이 12% 오릅니다.',
+'받는 피해 6% 감소. 다른 보호와 함께 상한 적용.':'받는 피해가 6% 줄어듭니다. 다른 보호와 합쳐 줄어드는 양에는 끝이 있습니다.',
+'블링크 대기시간 8% 감소. 이동속도는 고정.':'블링크를 다시 쓰는 시간이 8% 짧아집니다.',
+'기본 공격 간격 5% 감소.':'기본 공격 사이의 틈이 5% 짧아집니다.',
+'고유 기술 위력 +18%, 대기시간 5% 감소.':'고유 기술의 위력이 18% 오르고 다시 쓰는 시간이 5% 짧아집니다.',
+'이 영웅의 특수 패시브 위력 +20%.':'이 영웅의 특수 패시브 위력이 20% 오릅니다.',
+'사몽 전용 강화는 DREAM에서만 선택·발동합니다. 모든 수치는 이 독립형 버전의 조정값입니다.':'사몽에서만 쓰는 강화는 사몽에 들어가야 고를 수 있습니다.',
+'사몽 세계 · STORY 마지막 기억 완료 후 개방':'본편의 마지막 기억을 마치면 사몽이 열립니다.',
+'사몽 세계 개방됨':'사몽이 열렸습니다.',
+'쉼터의 경계 제단에서 STORY와 DREAM을 전환합니다. 각 세계의 몹·보스·기억·처치·보상은 별도 보존됩니다.':'쉼터의 경계 제단에서 본편과 사몽을 오갑니다. 두 세계의 기억과 보상은 따로 남습니다.',
+'DREAM에서는 F EGO를 7회 사용하면 사몽각성이 발동합니다. 재사용 대기 중에는 7/7을 보존합니다.':'사몽에서 EGO를 일곱 번 쓰면 사몽각성이 깨어납니다. 기다리는 동안에도 채운 횟수는 그대로 남습니다.',
+'최종 DREAM은 여섯 시련과 페르소나 결전을 거칩니다. 그 이후 합일 EGO 순환이 열리며 각 방문마다 다시 성장할 수 있습니다.':'사몽의 끝에는 여섯 시련과 페르소나와의 결전이 있습니다. 그 뒤로는 EGO 순환이 열려 찾아갈 때마다 더 자랍니다.',
+'EGO 순환 최종 사몽 완료 후 개방':'EGO 순환은 마지막 사몽을 마치면 열립니다.',
+'DREAM으로 진입':'사몽으로 들어가기',
+'STORY로 돌아가기':'본편으로 돌아가기',
+'반복 패시브':'끝없는 강화',
+'DREAM / 사몽':'사몽'
+}));
 const f1=v=>String(Math.round(v*10)/10),less=v=>f1(100-Number(v));
 // 받침에 맞는 토씨
 const jong=w=>{const c=(String(w).match(/[가-힣](?=[^가-힣]*$)/)||[''])[0].charCodeAt(0)-0xAC00;return c>=0&&c%28>0;},j=(w,a,b)=>jong(w)?a:b;
 const list=a=>a.filter(Boolean).join(', ');
+// R3957: 'Q·W·E·R' 카드의 배율을 '몇 % 크고 깁니다'로
+const pct=v=>Math.round(v*100-100),TAIL=(pow,cool)=>{const p=pow?pct(pow):0,c=cool?pct(cool):0;return(p?` 피해는 ${p}% 크${c?'고,':'습니다.'}`:'')+(c?` 다시 쓰는 시간은 ${Math.abs(c)}% ${c>0?'깁니다.':'짧습니다.'}`:'');};
 const RULES=[
+ [/^아직 배우지 못해 쓸 수 없습니다\. (\d+)점으로 배웁니다\(.+?\)\.(?: · 피해 ×([\d.]+) · 재사용 ×([\d.]+))? · 단계마다 사거리·범위 \+(\d+)% · .*²\.$/,(_,n,p,c,s)=>`${n}점으로 배웁니다. 자동 스킬레벨업을 켜 두면 저절로 배웁니다. 단계마다 사거리와 범위가 ${s}% 넓어집니다.${TAIL(p,c)}`],
+ [/^범위 ×([\d.]+)(?: → ×([\d.]+)| \(최대\))\.(?: · 피해 ×([\d.]+) · 재사용 ×([\d.]+))? · 단계마다 .*²\.$/,(_,a,b,p,c)=>(pct(a)?`사거리와 범위가 기본보다 ${pct(a)}% 넓습니다. ${b?`다음 단계에서는 ${pct(b)}%가 됩니다.`:'끝까지 올렸습니다.'}`:`다음 단계에서 사거리와 범위가 ${pct(b)}% 넓어집니다.`)+TAIL(p,c)],
+ [/^(이 갈래 발동 확률 .+?) 지금 영웅의 \d번째 확률 발동 패시브만 강화합니다.*$/,(_,h)=>rule(h)+' 그만큼 한 번의 피해는 줄지만, 적의 체력에 비례하는 피해는 그대로입니다.'],
+ [/^최대 체력 777 유지\. 다음 (?:단계|강화): 받는 피해 약 ([\d.]+)% 감소, 체력 ([\d.]+) 회복\.$/,(_,a,b)=>`다음 단계에서 받는 피해가 약 ${a}% 줄고 체력을 ${Math.round(b)} 회복합니다. 최대 체력은 777 그대로입니다.`],
+ [/^스킬 연출 (\d+) \/ (\d+)$/,(_,a,b)=>`기술 연출 ${a} / ${b}`],
+ [/^현재 누적 (\d+) \/ 7 · 사몽 ([\d.]+)초 · 대기 (\d+)초$/,(_,n,d,c)=>`지금까지 EGO를 ${n}번 썼습니다.${d>0?` 사몽각성이 ${d}초 남았습니다.`:''}${c>0?` ${c}초 뒤에 다시 깨어날 수 있습니다.`:''}`],
+ [/^(강화 비용 \d+점) \(k단계 k²점\)$/,(_,a)=>a],
+ [/^기술·블링크·EGO·사몽 대기시간 × \[.+\]\. 전용 (.+?) 기술에도 적용\.$/,(_,k)=>`기술과 블링크, EGO, 사몽을 더 빨리 다시 씁니다. 영웅마다 다른 ${k.replace(/\//g,'·')} 기술도 함께 빨라집니다.`],
+ [/^(?:기본 실검무 습득 후|실검무를 배우면) 은색실.+은실 오라가 보입니다\.$/,()=>'은색실로 직접 그린 칼길을 새겨 실검무로 씁니다. 한 번에 12번, 8명까지 베고 위력은 공격력의 60%까지 오릅니다. 다시 쓰는 시간은 20초, EGO에서는 4초입니다.'],
+ [/^강화 가능 (\d+) · 공통 패시브와 영웅 전용 효과를 선택합니다\..*$/,(_,n)=>`쓸 수 있는 점수는 ${n}점입니다. 모두에게 통하는 힘과 이 영웅만의 힘을 고릅니다.`],
  [/^공격 간격 ([\d.]+)% → 다음 ([\d.]+)%$/,(_,a,b)=>`공격 간격이 ${less(b)}% 짧아집니다. (지금 ${less(a)}%)`],
  [/^기술·블링크·EGO·사몽 대기시간 ([\d.]+)% → 다음 ([\d.]+)%$/,(_,a,b)=>`기술과 블링크, EGO, 사몽을 다시 쓰는 시간이 ${less(b)}% 짧아집니다. (지금 ${less(a)}%)`],
  [/^추가 피해감소 ([\d.]+)% → 다음 ([\d.]+)%$/,(_,a,b)=>`받는 피해가 ${b}% 더 줄어듭니다. (지금 ${a}%)`],
@@ -52,12 +96,19 @@ const RULES=[
  [/^스킬 연출 (\d)\/(\d)단계 · .* 반복 패시브 [\d.~]+씩$/,(_,a,b)=>`기술을 배울수록 이펙트가 화려해집니다. 지금 ${b}단계 가운데 ${a}단계입니다.`],
  [/^비용 (\d+)점 · (.+?)\.?$/,(_,n,s)=>`${s}. (${n}점)`],
  [/^(.+?) · .+? · 영웅 곁에 나타나 적 곁으로 블링크, 잔상 3회\(각 피해 20%\) 뒤 고유 스킬 '(.+?)'\(피해 40%\)을 쓰고 사라짐 · 7초 동행 · Lv\.(\d+) 해금 · 직접 적중 시 ([\d.]+)% · 재사용 ([\d.]+)초$/,(_,a,s,l,p,c)=>`동물 동료 ‘${a}’${j(a,'은','는')} 레벨 ${l}부터 함께합니다. 직접 맞힐 때 ${p}% 확률로 나타나 7초 동안 싸웁니다. 피해 20%로 세 번, 이어서 40%의 ‘${s}’${j(s,'을','를')} 쓰고 사라집니다. ${c}초 뒤에 다시 나타날 수 있습니다.`]];
-function say(raw){if(!on||typeof raw!=='string')return raw;const t=raw.trim();if(t.length<3)return raw;let s=SAY.get(t);if(s===undefined){s=t;for(const[a,b]of RULES)if(a.test(s)){s=s.replace(a,b);break;}}
+function rule(t){for(const[a,b]of RULES)if(a.test(t))return t.replace(a,b);return t;}
+function say(raw){if(!on||typeof raw!=='string')return raw;const t=raw.trim();if(t.length<3)return raw;let s=SAY.get(t)??SAY2.get(t);if(s===undefined)s=rule(t);
  if(s===t)return raw;if(!s)return'';return raw.slice(0,raw.indexOf(t[0]))+s+raw.slice(raw.trimEnd().length);}
+// 합계 줄이 둘이면(R169 가 곱한 새 값, R62 옛 값) 옛 줄을 고른다
+const dup=ps=>ps.some(p=>/r169rule/.test(p.className)&&/지금 효과: /.test(p.textContent))?ps.filter(p=>!/r169rule/.test(p.className)&&/^(공격 간격 -[\d.]+%|다시 쓰는 시간 -[\d.]+%|최대 체력 \+\d+)(, |$)/.test(p.textContent.trim())):[];
+// 끝없는 강화 카드: 한 번 올리면 얼마나 오르는지(값은 게임이 쓰는 R169 셈 그대로)
+const SIGN={endlessPower:'+',egoAura:'+',endlessResonance:'+',dreamAura:'+',endlessHaste:'-',endlessCooldown:'-',endlessWard:'-'};
+function gain(id,v){if(!v||!SIGN[id])return'';const w=x=>SIGN[id]+f1(x)+(id==='dreamAura'?'초':'%'),a=w(v[0]),b=w(v[1]);return({endlessHaste:' 공격 간격',endlessCooldown:' 다시 쓰는 시간'}[id]||'')+(v[0]>0?` 지금 ${a}, `:' ')+(a===b?'더 오르지 않습니다.':`다음 단계 ${b}.`);}
+function gains(q){const P=window.__STORYWORLD_UPGRADES_R169__?.preview;if(!P)return;for(const c of q.querySelectorAll('[data-r62-passive]')){const id=c.dataset.r62Passive,s=SIGN[id]&&!c.dataset.r3957&&c.querySelector('small'),n=s&&[...s.childNodes].find(x=>x.nodeType===3&&x.nodeValue.trim());if(!n)continue;c.dataset.r3957='1';const t=gain(id,P(id)).trim();if(t){const b=document.createElement('span');b.className='r3957gain';b.textContent=t.replace(/(지금|다음|단계) (?=[-+단])/g,'$1\u00a0');n.after(document.createElement('br'),b);}}}
 const stats={changed:0,lastError:null};
 function sweep(nodes){for(const n of nodes){const e=n.parentElement;if(!e||n.nodeType!==3||e.closest('.storyText,TEXTAREA,SCRIPT,STYLE'))continue;const v=n.nodeValue,s=say(v);if(s===v)continue;stats.changed++;n.nodeValue=s;if(s===''&&!e.textContent.trim()&&!e.querySelector('INPUT,SELECT,BUTTON,IMG')){e.hidden=true;e.style.display='none';}}}
 function texts(root){if(root.nodeType===3)return[root];const out=[];if(root.nodeType!==1)return out;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);while(w.nextNode())out.push(w.currentNode);return out;}
 // R3954 가 먼저 붙은 감시자라 같은 글을 먼저 바꾸고, 여기서는 그 결과를 이어 바꾼다
-try{const q=on&&document.getElementById('panel');if(q){sweep(texts(q));new MutationObserver(ms=>{try{for(const m of ms)for(const n of m.addedNodes)sweep(texts(n));}catch(e){stats.lastError=String(e?.message||e);}}).observe(q,{childList:true,subtree:true});}}catch(e){stats.lastError=String(e?.message||e);}
-window.__STORYWORLD_PANEL_PLAIN_R3955__=Object.freeze({revision:REV,say,keys:()=>SAY.keys(),inspect:()=>({revision:REV,on,...stats}),set:v=>{try{localStorage.setItem('storyworld.r3955.plain',v?'on':'off');}catch(_){}}});
+try{const q=on&&document.getElementById('panel');if(q){const st=document.createElement('style');st.textContent='#panel{word-break:keep-all;overflow-wrap:break-word}#panel .card.upgrade.r102Skill strong::after{content:"기술 연출";display:block;margin-top:2px;color:#7d231b;-webkit-text-fill-color:#7d231b;white-space:nowrap}#panel .r3957gain{color:#2a211a;-webkit-text-fill-color:#2a211a}';document.head.appendChild(st);sweep(texts(q));new MutationObserver(ms=>{try{for(const m of ms)for(const n of m.addedNodes)sweep(texts(n));for(const p of dup([...q.querySelectorAll('p.small')])){p.hidden=true;p.style.display='none';}gains(q);}catch(e){stats.lastError=String(e?.message||e);}}).observe(q,{childList:true,subtree:true});}}catch(e){stats.lastError=String(e?.message||e);}
+window.__STORYWORLD_PANEL_PLAIN_R3955__=Object.freeze({revision:REV,say,keys:()=>SAY.keys(),keys2:()=>SAY2.keys(),dup,gain,inspect:()=>({revision:REV,on,...stats}),set:v=>{try{localStorage.setItem('storyworld.r3955.plain',v?'on':'off');}catch(_){}}});
 })();
