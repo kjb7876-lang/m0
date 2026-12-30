@@ -7008,6 +7008,31 @@
       "sha256": "27850ada2248bebaf9c294c9eed33bf22250310bf0c34b7ef8d01641a0faefe8"
     },
     {
+      "path": "assets/mob3d/r3847-cult02-nerve-cable-devourer.glb",
+      "bytes": 678192,
+      "sha256": "887512f893b2fee6109250e9b294743100cf81f83b720c00832b4113189dd85d"
+    },
+    {
+      "path": "assets/mob3d/r3848-cult01-brainwash-signal-slime.glb",
+      "bytes": 670740,
+      "sha256": "8564d8caf555b83ded523f3b30875418574b51a0427482a755b380f3baaa499b"
+    },
+    {
+      "path": "assets/mob3d/r3849-cult06-machine-trial-connector.glb",
+      "bytes": 714740,
+      "sha256": "70f469065f2846662c69947b1c33767eab112d7b755f34739cb9044d538e5b52"
+    },
+    {
+      "path": "assets/mob3d/r3850-murder04-concealed-record-link.glb",
+      "bytes": 515472,
+      "sha256": "ea6dbe0d007899234af9e263223418be4473c9c1689a5f056ce453454c23c7a1"
+    },
+    {
+      "path": "assets/mob3d/r3851-hando02-memory-excision-linker.glb",
+      "bytes": 700132,
+      "sha256": "531eec1797c054d5a4d8da21bc91a356aef66c272e52be1445ac216537414f5d"
+    },
+    {
       "path": "assets/murder/hotel_clerk.png",
       "bytes": 379123,
       "sha256": "e2d0f504bef1ddddbd61e9dcaf1c5b9705fd41eb2dd393e0ed23e61d096532fb"
@@ -48734,8 +48759,8 @@
     },
     {
       "path": "assets/r2822/mob-shade.bin",
-      "bytes": 1163601,
-      "sha256": "1216b769510e1df53042cb9dcf53b96b10c7b2cdb17b884a1543eb91684a9d86"
+      "bytes": 1199002,
+      "sha256": "de8832e9d4475ddfbc945f7f0b455a00cc0baa92fc8d0d6f89aaff79719169ea"
     },
     {
       "path": "assets/r283/hwando/index.json",
@@ -105969,8 +105994,8 @@
     },
     {
       "path": "mob-3d-hf-r1410.js",
-      "bytes": 150366,
-      "sha256": "7545f124a48461021a5b37c88eb44c2f4e312640d6c4ca91d69ab84f003e0585"
+      "bytes": 150802,
+      "sha256": "f9e935e9176838e1ccde555be598dd5f56acddebae3aae6df85cd58fc311cf75"
     },
     {
       "path": "mob-3d-hq-r1339.js",
@@ -108283,8 +108308,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 21656,
-  "totalBytes": 3118637325,
+  "fileCount": 21661,
+  "totalBytes": 3121952438,
   "webHTMLSha256": "de67ed5d20c8480bc9779b36411ddde748903425d0eeb0c23ebea0cec63e65aa",
   "largest": [
     {

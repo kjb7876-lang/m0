@@ -3,12 +3,13 @@ from snake import *
 from bake import fbm,mixc,field,finish,noise3
 NK=[(.20,.68,.10),(.10,.80,-.08),(-.04,.95,-.16),(-.06,1.06,-.06),(0,1.085,.09)]
 TL=[(-.62,.82,.36),(-.56,.66,.40),(-.62,.48,.34),(-.66,.32,.20)]
+UP=.15
 def path(k=1.,nk=NK,tl=TL,sp=0.,z=0.,flat=0.):
-    a=loop(.47*k,.215,-80+sp,-420+sp,9,(0,z),y1=.300-.03*flat,r1=.43*k);b=loop(.37*k,.37-.03*flat,-452+sp,-700+sp,7,(0,z),r1=.24*k,y1=.585-.08*flat)
-    return [V(*p) for p in tl]+a+b+[V(*p) for p in nk]
+    a=loop(.47*k,.215,-80+sp,-420+sp,9,(0,z),y1=.330-.05*flat,r1=.43*k);b=loop(.37*k,.405-.045*flat,-452+sp,-700+sp,7,(0,z),r1=.22*k,y1=.585+UP-(.08+UP/2.6)*flat)
+    return [V(*p) for p in tl]+a+b+[V(*p)+V(0,UP*(1-flat/2.6),0) for p in nk]
 def rest():
     """묶는 자세: 뒤로 곧게 뻗었다가 넉넉하게 휘어 올라오는 길. 목 끝(머리가 붙는 곳)은 쉬는 자세와 같다"""
-    return [V(.08,.23,z) for z in(-4.6,-3.4,-2.4,-1.7,-1.25)]+[V(.08,.27,-.90),V(.07,.41,-.60),V(.03,.63,-.41),V(-.02,.85,-.27)]+[V(*p) for p in NK[-2:]]
+    return [V(.08,.23,z) for z in(-4.6,-3.4,-2.4,-1.7,-1.25)]+[V(.08,.27,-.90),V(.07,.41,-.60),V(.03,.68,-.43),V(-.02,.97,-.30)]+[V(*p)+V(0,UP,0) for p in NK[-2:]]
 def fit(**k):return fitk(S,lambda s:path(s,**k),LN)
 RD=lambda f:float(np.interp(f,[0,.04,.10,.18,.30,.42,.56,.68,.78,.88,.95,1.],[.125,.140,.165,.178,.186,.186,.200,.205,.170,.110,.055,.010]))
 S=None;LN=0
@@ -16,9 +17,9 @@ def skeleton():
     global S,LN
     human(hip=.76,spine=.86,chest=.98,neck=1.22,head=1.30,sx=.10,sy=1.05,sz=0.,el=(.20,.90,0),wr=(.24,.78,.05),tx=.05,ty=.72,kn=(.05,.45,.02),an=(.05,.12,0),toe=.06)
     S=Snake(path(),26,RD,rest=rest());LN=S.len(S.dense(path(),6));J['jw']=('hd',J['hd'][1]+V(0,-.07,.04))
-    b=min(range(8,23),key=lambda i:np.linalg.norm(S.XI[i]-V(.40,.45,-.10)));CN0[:]=[b,*CNP];CNP[:]=[S.rel(p,b) for p in CNP];chain('cn',f's{b}',CNP,K=170.,C=10.,g=.10,vmax=3.)
+    b=min(range(8,23),key=lambda i:np.linalg.norm(S.XI[i]-V(.38,.52,-.06)));CN0[:]=[b,*CNP];CNP[:]=[S.rel(p,b) for p in CNP];chain('cn',f's{b}',CNP,K=170.,C=10.,g=.10,vmax=6.,lay=1,tip=(35.,0.,-118.))
 CN0=[]
-CNP=[(.44,.56,-.06),(.56,.74,-.04),(.60,.94,-.03),(.565,1.13,-.02),(.46,1.23,.0)]
+CNP=[(.42,.64,-.02),(.56,.80,.02),(.61,1.00,.03),(.575,1.20,.04),(.46,1.31,.05)]
 sect=lambda f,a:(1.04,.94)
 G=None
 def shape():
@@ -36,16 +37,16 @@ def shape():
     # 갈고리 사슬
     t=np.linspace(0,3.55,9);P=np.array([cr([V(*p) for p in CNP],x) for x in t])
     for i in range(8):
-        c=(P[i]+P[i+1])/2;y=nz(P[i+1]-P[i]);x=nz(np.cross(y,V(0,0,1) if i%2 else V(1,.2,0)));k=min(3,int((t[i]+t[i+1])/2));link(c,np.stack([x,y,np.cross(x,y)],1),.034,.066,.0135,f'cn{k}','iron',170+i)
+        c=(P[i]+P[i+1])/2;y=nz(P[i+1]-P[i]);x=nz(np.cross(y,V(0,0,1) if i%2 else V(1,.2,0)));k=min(3,int((t[i]+t[i+1])/2));link(c,np.stack([x,y,np.cross(x,y)],1),.045,.080,.0195,f'cn{k}','iron',170+i)
     # 머리
     G=g=Grid(H+V(-.24,-.21,-.20),H+V(.62,.30,.42),.0062);p=lambda x,y,z:H+V(x,y,z)
     g.cone('skull',p(0,.02,-.10),p(0,.035,.08),.125,.128,.01,(1.12,.92,1));g.cone('skull',p(0,.035,.08),p(0,-.040,.315),.115,.045,.04,(1.12,.78,1));g.cone('skull',p(0,-.010,.315),p(0,-.060,.352),.030,.012,.02)   # 부리
     for s in (1,-1):
-        g.cone('skull',p(s*.095,-.03,.0),p(s*.085,-.045,.13),.055,.040,.03);g.cone('skull',p(s*.05,.085,.06),p(s*.108,.040,.215),.026,.015,.014);g.cone('skull',p(s*.092,.012,.190),p(s*.094,.006,.165),.018,.018,.006,cut=True);g.cone('eye',p(s*.086,.014,.166),p(s*.084,.011,.196),.0165,.0165,.004);g.cone('fang',p(s*.040,-.062,.272),p(s*.038,-.130,.285),.013,.002,.003)
+        g.cone('skull',p(s*.095,-.03,.0),p(s*.085,-.045,.13),.055,.040,.03);g.cone('skull',p(s*.05,.085,.06),p(s*.108,.040,.215),.026,.015,.014);g.cone('skull',p(s*.092,.012,.190),p(s*.094,.006,.165),.018,.018,.006,cut=True);g.cone('eye',p(s*.086,.014,.166),p(s*.084,.011,.196),.021,.021,.004);g.cone('fang',p(s*.040,-.062,.272),p(s*.038,-.130,.285),.013,.002,.003)
     g.slab('skull',p(0,-.112,.18),np.eye(3),(.10,.040,.20),.01,cut=True,sm=.012)
     g.cone('jaw',p(0,-.092,.03),p(0,-.105,.13),.080,.070,.01,(1.12,.50,1));g.cone('jaw',p(0,-.105,.13),p(0,-.098,.288),.070,.034,.02,(1.12,.44,1));g.cone('gut',p(0,-.072,.04),p(0,-.078,.25),.070,.040,.01,(1.1,.30,1))
     # 사슬 끝 갈고리
-    e=V(*CN0[-1]);Q_=np.array([S.rel(e+V(*d),CN0[0]) for d in ((.055,-.03,-.01),(-.01,.045,0),(-.10,.050,.01),(-.165,-.02,.015),(-.165,-.10,.02))]);g5=Grid(Q_.min(0)-.06,Q_.max(0)+.06,.0062);globals()['G5']=g5;g5.tube('hook',list(Q_),[.024,.032,.028,.020,.004],.006,tw=.10);g5.F['all']=g5.F['hook'];part(g5,['hook'],420,'cn3','hook',1.)
+    e=V(*CN0[-1]);Q_=np.array([S.rel(e+V(*d),CN0[0]) for d in ((.055,-.03,-.01),(-.01,.045,0),(-.10,.050,.01),(-.165,-.02,.015),(-.165,-.10,.02))]);g5=Grid(Q_.min(0)-.06,Q_.max(0)+.06,.0062);globals()['G5']=g5;g5.tube('hook',list(Q_),[.028,.037,.033,.024,.005],.006,tw=.10);g5.F['all']=g5.F['hook'];part(g5,['hook'],420,'cn3','hook',1.)
     g.F['all']=np.min([g.F[k] for k in ('skull','jaw')],0)
     part(g,['skull'],1300,'hd','skull',2.);part(g,['jaw'],500,'jw','skull',1.2);part(g,['gut'],120,'hd','gut',.6);part(g,['eye'],100,'hd','eye',.8);part(g,['fang'],100,'hd','fang',.6)
     # 비늘 투구: 이마에서 뒤로 갈수록 커지는 겹
@@ -53,13 +54,13 @@ def shape():
     n_=0
     for z0,r0,an,l,w_ in rows:
         for a in an:d=V(np.sin(a)*1.12,np.cos(a)*.95,0);r_=np.linspace(.02,.20,120)[:,None];o_=p(0,.0,z0);h_=np.where(g.at('skull',o_+d*r_)<0)[0];b=o_+d*(r_[h_[-1],0] if len(h_) else r0);t=np.linspace(0,1,6)[:,None];leaf(b+d*((-.012+.052*t+.040*t*t)*(l/.2)+t*l*float(np.interp(z0,[.02,.10,.16,.30],[0,.28,.52,.40])))+V(0,0,-1)*t*l,np.interp(t[:,0],[0,.25,.5,.75,1],[.70,1.,.86,.48,.01])*w_,nz(d+V(0,0,.4)),lambda x:{'hd':1.},'ice',200+n_,fold=.62,th=.012,nu=1,jag=.03,den=1.9);n_+=1
-TC=dict(moss=V(50,70,78),deep=V(20,38,54),ice=V(66,108,128),pale=V(134,160,170),brz=V(104,84,56),brzh=V(172,146,100),mem=V(82,74,56),memd=V(40,38,32),iron=V(92,70,52))
+TC=dict(moss=V(50,70,78),deep=V(20,38,54),ice=V(66,108,128),pale=V(134,160,170),brz=V(104,84,56),brzh=V(172,146,100),mem=V(82,74,56),memd=V(40,38,32),iron=V(132,98,68))
 def color(p,q,n,lu,I):
     k=p['kind'];m=len(q);f0,f1=fbm(q,4,1),fbm(q,16,2);l=np.clip(n@V(-.42,.80,.43),-.6,1)
     if k=='eye':return np.tile(V(255,206,96),(m,1))
     if k=='gut':return np.tile(V(52,22,24),(m,1))
     if k=='fang':return np.tile(V(216,206,182),(m,1))
-    if k=='iron':return mixc(np.tile(TC['iron'],(m,1)),(168,128,88),np.clip(.2+f1+n[:,1]*.4,0,1)*.7)*(.62+.6*l)[:,None]
+    if k=='iron':return mixc(np.tile(TC['iron'],(m,1)),(214,164,108),np.clip(.25+f1+n[:,1]*.4,0,1)*.7)*(.80+.45*l)[:,None]
     if k=='body':
         a,s=lu[:,0],lu[:,1];h,t,e=scales(a,s,None,n=8,ln=.165);fr=1-s/S.L;g_=np.linspace(.3,.85,60);fc=g_[np.argmax(S.at(S.CI,g_)[0]@V(-.35,0,1))];fz=np.clip(1.5-np.abs(fr-fc)/.085,0,1);b=mixc(np.tile(TC['ice'],(m,1)),TC['deep'],np.clip(.30-f0*1.3+(h-.5)*.5,0,1)*.85);b=mixc(b,TC['moss'],np.clip(.82-fz*1.1+f0*.5,0,.85));b=mixc(b,TC['pale'],np.clip((t-.30)*1.2,0,1)*np.clip(e*1.5,0,1)*np.clip(.10+fz*.55+n[:,1]*.30+f0*.6,0,1)*.85);b=mixc(b,TC['pale']*1.12,fz*np.clip(.55+f0*.8,0,1)*.75)
         ck=np.clip(1-np.abs(fbm(q,22,5))/.05,0,1);b=mixc(b,TC['deep'],ck*.35);b=b*np.interp(t,[0,.16,.45,1],[.40,.78,1.04,1.12])[:,None]*(.70+.56*h)[:,None];b=mixc(b,TC['brz'],np.clip(1-e/.26,0,1)*.75);b=mixc(b,(18,18,20),np.clip(1-e/.17,0,1)*.88);return b*(.62+.54*l)[:,None]*(1-.42*S.occ(a,s))[:,None]
@@ -69,7 +70,7 @@ def color(p,q,n,lu,I):
         u,x=lu[:,0],lu[:,1];b=mixc(np.tile(TC['memd'],(m,1)),TC['mem'],np.clip(.25+u*.9+f0*.6,0,1));b=mixc(b,TC['brzh'],np.clip((u-.84)/.16,0,1)*.45);r=np.sin(x*150+f1*4);b=b*(1-.28*np.clip(r,0,1))[:,None];return b*(.70+.45*np.abs(l))[:,None]
     q2,N,ao,cv,cw=field(G5 if k=='hook' else G,q,n)
     if k=='hook':b=mixc(np.tile(TC['iron'],(m,1)),TC['brzh'],np.clip(.3+f1+cv,0,1)*.6);return finish(b,N,n,ao,cv,cw,1.,.6)
-    x=q2-J['hd'][1];b=mixc(np.tile(TC['ice'],(m,1)),TC['deep'],np.clip(.42-f0-f1*.5,0,1));h,t,e=scales(np.arctan2(x[:,0],x[:,1]+.02)/np.pi,x[:,2],None,n=9,ln=.058);b=b*np.interp(t,[0,.2,1],[.66,.95,1.16])[:,None];b=mixc(b,(20,22,24),np.clip(1-e/.2,0,1)*.55);b=mixc(b,TC['pale'],np.clip(cv*1.3+cw*.2+.2,0,1)*.7);b=mixc(b,TC['brzh'],np.clip(1-np.abs(x[:,1]+.066)/.008,0,1)*(x[:,2]>.06)*.5);return finish(b,N,n,ao,cv,cw,1.1,1.)
+    x=q2-J['hd'][1];b=mixc(np.tile(TC['ice'],(m,1)),TC['deep'],np.clip(.42-f0-f1*.5,0,1));h,t,e=scales(np.arctan2(x[:,0],x[:,1]+.02)/np.pi,x[:,2],None,n=9,ln=.058);b=b*np.interp(t,[0,.2,1],[.66,.95,1.16])[:,None];b=mixc(b,(20,22,24),np.clip(1-e/.2,0,1)*.55);b=mixc(b,TC['pale'],np.clip(cv*1.3+cw*.2+.2,0,1)*.7);b=mixc(b,TC['brzh'],np.clip(1-np.abs(x[:,1]+.066)/.008,0,1)*(x[:,2]>.06)*.5);ey=np.clip(1.25-np.linalg.norm((x-V(0,.012,.18))*V(0,1,1)+0,axis=1)/.10,0,1);mz=np.clip((x[:,2]-.08)/.12,0,1);w=np.maximum(ey,mz*.8);b=mixc(b,TC['pale']*1.05,w*(.55+f0*.5).clip(0,1));return finish(b,N,n,ao*(1-.65*w),cv,cw,1.1,1-.6*w)
 def sway(t,A,base=NK):
     return [V(*p_)+V(.038*S_(t,-.07*i),.022*S_(2*t,-.05*i-.1),.032*S_(t,.25-.07*i))*A*[0,.2,.6,.9,1.][i] for i,p_ in enumerate(base)]
 def tail(t,A,tl=TL):return [V(*p_)+V(.04*S_(2*t,-.10*(3-i)),.025*S_(t,.1*i),.04*S_(t,-.12*(3-i)+.2))*A*[1.,.55,.2,0][i] for i,p_ in enumerate(tl)]
@@ -93,6 +94,6 @@ def clips():
     HT=track([(0,R),(.06,dict(A0(nk=h1,z=-.05,sp=5),hd=(-18,-12,-14),jw=30.)),(.16,dict(A0(nk=h2,z=-.035),hd=(24,8,8),jw=12.)),(.29,dict(A0(),hd=(12,2,2),jw=6.)),(.44,R)],.44)
     d1=[(.18,.62,.04),(.12,.79,-.16),(.0,.98,-.28),(0,1.12,-.22),(.02,1.20,-.09)];d2=[(.18,.59,.14),(.04,.72,.04),(-.16,.84,.04),(-.28,.88,.18),(-.30,.84,.33)];d3=[(.18,.55,.22),(.02,.62,.26),(-.18,.62,.32),(-.34,.54,.44),(-.40,.44,.58)];d4=[(.18,.52,.26),(.02,.54,.36),(-.17,.44,.46),(-.32,.29,.58),(-.38,.21,.72)]
     t1=[(-.80,.56,.42),(-.74,.46,.40),(-.70,.34,.30),(-.66,.27,.18)];t2=[(-1.0,.07,.40),(-.92,.09,.34),(-.80,.15,.25),(-.68,.215,.15)]
-    DT=track([(0,R),(.12,dict(A0(nk=d1),hd=(-24,10,6),jw=40.,limp=0.)),(.38,dict(A0(nk=d2,flat=.3),hd=(20,-6,-10),jw=26.,limp=.1)),(.62,dict(A0(nk=d3,tl=t1,flat=1.2),hd=(16,-4,-22),jw=18.,limp=.6)),(.84,dict(A0(nk=d4,tl=t2,flat=2.6),hd=(8,0,-34),jw=22.,limp=1.)),(.94,dict(A0(nk=[V(*x)+V(0,.018*i/4,0) for i,x in enumerate(d4)],tl=t2,flat=2.5),hd=(-2,0,-32),jw=17.)),(1.08,dict(A0(nk=d4,tl=t2,flat=2.6),hd=(8,3,-36),jw=15.)),(1.6,dict(hd=(8,4,-37),jw=13.,limp=1.))],1.6)
+    DT=track([(0,R),(.12,dict(A0(nk=d1),hd=(-24,10,6),jw=40.,limp=0.)),(.38,dict(A0(nk=d2,flat=.3),hd=(20,-6,-10),jw=26.,limp=.55)),(.62,dict(A0(nk=d3,tl=t1,flat=1.2),hd=(16,-4,-22),jw=18.,limp=1.)),(.84,dict(A0(nk=d4,tl=t2,flat=2.6),hd=(8,0,-34),jw=22.,limp=1.)),(.94,dict(A0(nk=[V(*x)+V(0,.018*i/4,0) for i,x in enumerate(d4)],tl=t2,flat=2.5),hd=(-2,0,-32),jw=17.)),(1.08,dict(A0(nk=d4,tl=t2,flat=2.6),hd=(8,3,-36),jw=15.)),(1.6,dict(hd=(8,4,-37),jw=13.,limp=1.))],1.6)
     return [('Idle',idle,3.2,True,30),('Walk',walk,WT,True,60),('Attack',AT,1.,False,60),('Hit',HT,.44,False,60),('Death',DT,1.6,False,60)]
 TONE=(.90,1.12,1.10)
