@@ -25,7 +25,10 @@ def tone(n,o):
     while g<1.5 and f(g)>1.12:g+=.02
     p=max(1,np.percentile(b,10));go=min(28,.5*np.percentile(a,10))
     while g>.72 and 255*(p/255)**g<go and f(g-.02)<1.14:g-=.02
-    L=np.maximum(1,lum(n));return np.dstack([np.clip(n[...,:3]*(255*(L/255)**g/L)[...,None],0,255).astype(np.uint8),n[...,3]]),g
+    L=np.maximum(1,lum(n));c=np.clip(n[...,:3]*(255*(L/255)**g/L)[...,None],0,255).astype(np.float32)
+    # 빛깔 진하기도 옛 그림의 1.15배까지만(수묵 톤: 어두운 나무가 붉게 뜨지 않게)
+    ch=lambda i,m:(i[...,:3].astype(np.float32).max(2)-i[...,:3].astype(np.float32).min(2))[m].mean();q=float(np.clip(1.15*ch(o,o[...,3]>200)/max(1,ch(c,n[...,3]>200)),.5,1))
+    Y=lum(c)[...,None];return np.dstack([np.clip(Y+(c-Y)*q,0,255).astype(np.uint8),n[...,3]]),g
 def one(an):
     f,p=next((f,p) for f,p in P if an in p['atlas']);at=p['atlas'][an];S=cv2.imread(f'{R}/runtime-text/{at[0]}',-1);N=S.copy();new=[];stay=[];odd=[]
     for k,a in p['art'].items():
