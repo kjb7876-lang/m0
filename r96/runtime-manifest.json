@@ -102049,8 +102049,8 @@
     },
     {
       "path": "combat-read-r409.js",
-      "bytes": 39223,
-      "sha256": "404c91d128ae3ad6eff6f6231025cfb40c168a0b1a922ce183bd8b208194d553"
+      "bytes": 39532,
+      "sha256": "67134d71948abc6597a76c08b302ca17a905a4d4503c9c9efa5bedb64fc918f4"
     },
     {
       "path": "combat-sfx-r785.js",
@@ -102104,8 +102104,8 @@
     },
     {
       "path": "crop-lazy-r1533.js",
-      "bytes": 2435,
-      "sha256": "84308a72ad424415f7d4cea02cb166458ae42e6ef10c6882ff25ceb3ef749a23"
+      "bytes": 3794,
+      "sha256": "ca078b5e7c3e74cb669116c5ee2324925d185c549c090dfbfd610093fb6b1dab"
     },
     {
       "path": "css-has-r2178.js",
@@ -102229,8 +102229,8 @@
     },
     {
       "path": "dist/phase1.js",
-      "bytes": 696155,
-      "sha256": "0c440a78aea7a8e0a9629a21852296c6a5b3a732299448ddcc07e5d27718b88b"
+      "bytes": 697288,
+      "sha256": "0f2380e651353ea8a10ab95185fa8dd04b7c168e3512071930ba5f21db1ddc22"
     },
     {
       "path": "door-orb-r3293.js",
@@ -103309,8 +103309,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 6633556,
-      "sha256": "1404847ec2c14bed6bcbd1822821ca08306085c33fba0133b0eb6b9f5cc3d860"
+      "bytes": 6634990,
+      "sha256": "aff24ac1872eff02d4b4012279ba1ef4511ca58ef4ccd8bccc8f8b20ce592065"
     },
     {
       "path": "ink-chars-r1090.js",
@@ -105894,8 +105894,8 @@
     }
   ],
   "fileCount": 21178,
-  "totalBytes": 3013445466,
-  "webHTMLSha256": "1404847ec2c14bed6bcbd1822821ca08306085c33fba0133b0eb6b9f5cc3d860",
+  "totalBytes": 3013449701,
+  "webHTMLSha256": "aff24ac1872eff02d4b4012279ba1ef4511ca58ef4ccd8bccc8f8b20ce592065",
   "largest": [
     {
       "path": "index.html",
