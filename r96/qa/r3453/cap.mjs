@@ -1,0 +1,14 @@
+// R3453: 한 화면 3D 몹 한도(16·60)를 같은 순간에 번갈아 그려 견준다. node cap.mjs <장면…>  CAPS=16,60 VIEW=1280x720 SLOW=1 NEAR=1(몹을 영웅 둘레로 모음)
+import {open} from '../r1700/lib.mjs';
+const E=process.env,CAPS=(E.CAPS||'16,60').split(',').map(Number),S=await open({MOB3D:'on',VIEW:E.VIEW||'1280x720',TOUCH:E.TOUCH||''}),{A}=S;
+try{await S.boot();if(E.PHONE)await A(()=>{const m=window.matchMedia;window.matchMedia=q=>/coarse/.test(q)?{matches:true,addEventListener(){},removeEventListener(){}}:m.call(window,q);});for(const z of process.argv.slice(2)){await S.go(z);await S.pilot();
+ const r=await A(async([K,M,CAPS,near,N])=>{const V=__vt,B=window.__STORYWORLD_MOB_DIM_R1385__;let cap=999;window.__STORYWORLD_MOB_DIM_R1385__=Object.assign({},B,{liveCap:n=>n>16?Math.min(cap,B.liveCap(n)):B.liveCap(n)});
+  const X=window.__STORYWORLD_MOB3D_R1410__,med=a=>a.slice().sort((x,y)=>x-y)[a.length>>1],gather=()=>{if(!near)return;let L=room.enemies.filter(e=>e.hp>0&&!e.boss&&!e.midboss);const src=L.slice();for(let q=0;src.length&&L.length<N;q++){const e=Object.assign({},src[q%src.length],{id:'cap'+(window.__cq=(window.__cq||0)+1)+':'+src[q%src.length].id});room.enemies.push(e);L.push(e);}for(const e of L){e.hp=e.maxHp=1e7;}let i=0;for(let R=1.6;R<14&&i<L.length;R+=1)for(let a=0;a<R*5&&i<L.length;a++){const x=player.x+Math.cos(a/R*1.2566)*R,y=player.y+Math.sin(a/R*1.2566)*R;if(!blocked(x,y,.4)){Object.assign(L[i++],{x,y,homeX:x,homeY:y,spawnState:'active',visible:true});}}};
+  for(let i=0;i<120;i++)await V.run(1);gather();await V.settle(8000,50);for(let i=0;i<60;i++)await V.run(1);await V.settle(8000,50);
+  const h=__STORYWORLD_PHASE1__.controller.state.three,R=h.renderer,out=[];
+  for(let k=0;k<K;k++){gather();for(let i=0;i<20;i++)await V.run(1);await V.settle(3000,1);const ms=CAPS.map(()=>[]),calls=[],tris=[],shown=[];const p=R.render,own=Object.prototype.hasOwnProperty.call(R,'render');let c=0,t=0;R.render=function(...q){const v=p.apply(this,q);c+=R.info.render.calls;t+=R.info.render.triangles;return v;};
+   for(let i=0;i<M;i++)for(const j of i%2?[...CAPS.keys()].reverse():CAPS.keys()){cap=CAPS[j];for(let q=0;q<2;q++){time+=.0005;draw();}time+=.0005;c=t=0;const s=V.R.pn();draw();ms[j].push(V.R.pn()-s);calls[j]=c;tris[j]=t;shown[j]=X.inspect().shown;}
+   if(own)R.render=p;else delete R.render;out.push([ms.map(med),calls,tris,shown,room.enemies.filter(e=>e.hp>0).length]);}
+  return {out,err:X.inspect().lastError};},[+(E.K||4),+(E.M||15),CAPS,E.NEAR!=='0',+(E.N||44)]);
+ const av=(f)=>CAPS.map((_,j)=>+(r.out.reduce((s,q)=>s+f(q)[j],0)/r.out.length).toFixed(1));console.log(z,E.VIEW||'1280x720',JSON.stringify({한도:CAPS,ms:av(q=>q[0]),그리기:av(q=>q[1]),삼각형:av(q=>q[2]),'3D몹':av(q=>q[3]),몹:r.out[0][4],오류:r.err}));}
+}catch(e){console.log('실패',e.stack?.slice(0,500));process.exitCode=1;}finally{await S.b.close();}

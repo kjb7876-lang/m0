@@ -42,7 +42,9 @@ const SIG=Object.freeze({
  '끊어진 통화의 인과 잔향':{p:'phone',n:3},'지워진 CCTV 기록의 잔향':{p:'camera',n:3},'옥상으로 돌아온 기억 잔향':{p:'paper',f:'brightness(.85)',t:'ember',hit:'ember'},'잠식된 약방 아낙':{p:'herb'},'공실 표기 잔재':{e:'hand',ef:'saturate(.3) brightness(1.9)',p:'news'},'제출되지 못한 문장':{p:'paper',n:2},'불면귀의 안개 잔영':{e:'hand',ef:'saturate(.5) brightness(2.7)',p:'scream'},'숲 고블린':{p:'cleaver',f:h(20,.9)},'피리 고블린':{p:'dart',n:2,s:1.25},
  // 사몽
  '뿌리에서 쏟아진 잔영':{e:'root',p:'rootspear'},'얼굴 없는 학생':{p:'pencil',n:5,s:.95},'찢긴 호외의 잔향':{p:'news'},'여섯 물건의 그림자':{e:'hand',p:'camera'},'붉은 교정 표시':{e:'thread',p:'pencil'},'관람석의 시선':{p:'eye',n:5},'종이 형상':{p:'paper',s:1.1},'발소리 추적 잔영':{e:'hand',ef:h(110,2,1.3),p:'hands'},'봉합 정원사 인형':{e:'thread',p:'needle',f:h(110,.7)},'재주문 도장체':{p:'stamp'},'세 번째 잔의 강요체':{p:'cup',n:3},'비극 계량체':{p:'mask',n:5,s:.95,f:h(170,.8,.85)},'허위 승전 훈장막':{b:'plume',p:'coin'},
- '꿰맨 아기 인형':{p:'needle'},'다시 일으켜 세워진 도전자':{p:'fist'},'검은 고리의 대련생':{p:'ring'},'세뇌당한 기억의 조각':{p:'mask',f:'saturate(.4)'},'프리즘 저격병':{b:'mech',bf:h(100,1.1),p:'crystal',f:h(-90,1.1,1.1)},'중장 광선포병':{b:'molten',p:'rocket'},'두족류 생체기계 침공병':{p:'spore'},'포낭 곡사체':{p:'spore',s:1.2,f:h(-75,.9)},'배양 공병':{p:'vial',f:h(150,1.1)},'서로의 결말을 먹는 도시':{p:'spore',f:h(-140,.9,.85),s:1.15},'다음 자리를 노리는 사격':{b:'blade',p:'dart'}
+ '꿰맨 아기 인형':{p:'needle'},'다시 일으켜 세워진 도전자':{p:'fist'},'검은 고리의 대련생':{p:'ring'},'세뇌당한 기억의 조각':{p:'mask',f:'saturate(.4)'},'프리즘 저격병':{b:'mech',bf:h(100,1.1),p:'crystal',f:h(-90,1.1,1.1)},'중장 광선포병':{b:'molten',p:'rocket'},'두족류 생체기계 침공병':{p:'spore'},'포낭 곡사체':{p:'spore',s:1.2,f:h(-75,.9)},'배양 공병':{p:'vial',f:h(150,1.1)},'서로의 결말을 먹는 도시':{p:'spore',f:h(-140,.9,.85),s:1.15},'다음 자리를 노리는 사격':{b:'blade',p:'dart'},
+ // R3460 본편의 새 몹 가운데 던지는 넷
+ '소환진 화로지기':{p:'hellskull',f:h(12,1.2,1.05)},'인과의 고리지기':{p:'ring',s:1.1,f:'saturate(.5) brightness(.8)',t:'dust'},'버려진 시간의 모래 더미':{p:'clockhand',n:2,f:h(-20,.8),t:'dust'},'닫히지 않는 7층 방화문':{p:'lava',n:2,t:'ember',hit:'ember'}
 });
 // 수문장은 번호마다 몸이 다르다(그림 60장을 보고 맞춤): 푸른 갑옷 = 시곗바늘·결정, 덩굴 = 씨방, 뱀 = 기계 뱀, 화로 = 용암, 창 = 거울
 const GATE={};const gate=(list,v)=>{for(const n of list)GATE[n]=v;};
@@ -56,7 +58,7 @@ const norm=n=>{let s=String(n??'').replace(/^중간보스 · /,'').replace(/ · 
 function sigFor(name){const key=String(name??'');let v=kin.get(key);if(v!==undefined)return v;const n=norm(key),g=/^(?:상위|시간)수문장(?:\s+0*(\d+))?$/.exec(n),bare=n.replace(/\s+\d+$/,'');
  v=(g?GATE[+(g[1]||1)]:null)||SIG[n]||SIG[bare]||null;if(!v&&n)for(const [re,p] of KIN)if(re.test(n)){v={p};break;}
  if(v){const q=PROP[v.p];v=Object.freeze({hit:q[0],t:q[1],m:q[2],s:1,n:1,...v});}if(kin.size>1024)kin.clear();kin.set(key,v);return v;}
-const mobName=e=>e?.r2291?G(()=>window.__STORYWORLD_MOB_ROSTER_R2291__.combatName(e),e?.name):e?.name;
+const mobName=e=>e?.r2291?.body&&Object.hasOwn(SIG,e.r2291.label)?e.r2291.label/* R3460 새로 지은 몸은 제 물건을 던진다 */:e?.r2291?G(()=>window.__STORYWORLD_MOB_ROSTER_R2291__.combatName(e),e?.name):e?.name;
 /* 보스가 그 맵 일반 몹의 공격을 빌려 쏠 때(R1210)는 빌려 준 몹의 물건으로 */
 function pick(e,kind,boss){try{if(!on||!e)return null;if(!boss)return sigFor(mobName(e));const api=window.__STORYWORLD_DYS_RANGED_R1210__;for(const o of room?.enemies||[])if(o&&o!==e&&!o.boss&&!o.midboss&&api?.kindFor(mobName(o))===kind){const s=sigFor(mobName(o));if(s)return s;}return null;}catch(err){fail(err);return null;}}
 // ---- 그림 ----
