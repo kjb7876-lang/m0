@@ -2,6 +2,7 @@
 //  · 순찰 여섯 마리에 덧씌운 다른 지역의 몹(R191 유리 망령·태엽 수집자, R385 가 옮겨 온 기계화·이동문 몹)은 원래 복제해 온 그 지역 몹으로 되돌린다.
 //  · 추락(dist06)의 검은기둥 주문사(일곱 기둥의 몹)와 7부에서 다른 지역 그림을 빌려 그리던 잔향(R112)은 그 지역 몹의 색 변형이 선다(R2291 의 색 변형 방식: 2D·3D 가 같은 색표를 씀).
 //  · 사몽은 R200·R380 이 이름을 다 고른 뒤 R2291 see 가 rowFor 로 장마다 묻는다.
+//  · 사몽·사몽역행에서 대타를 세우던 열아홉 몹은 제 몸을 새로 지어(R3451) 제 이름으로 선다.
 //  수·자리·id·nativeId·체력·피해·속도·물결은 건드리지 않는다. 주사실의 유리 망령(ep1a09)·생체 부트로더의 태엽 수집자(ep1b09)처럼 제 고향에 선 몹은 그대로.
 //  끄기: localStorage storyworld.r3450.theme {"on":false}
 (()=>{'use strict';if(window.__STORYWORLD_THEME_MOBS_R3450__)return;const REV='R3450-theme-1',KEY='storyworld.r3450.theme';
@@ -16,7 +17,7 @@ const VARIANT=Object.freeze([
  ['dist06',e=>/^dist06-m1(\b|-)/.test(String(e.nativeId||'')),[v('소환진 타락천사','ember','검은 불에 그을린 타락천사')]],
  ['murder01',e=>/^빗속 횡단보도의 기억 잔향/.test(e.name)&&pick(e,3)===2,[v('빗속 횡단보도의 기억 잔향','alarm','끊어지기 직전의 비상벨 잔향')]],
  ['murder02',e=>/^지워진 CCTV 기록의 잔향/.test(e.name)&&pick(e,2)===1,[v('지워진 CCTV 기록의 잔향','rusted','지워진 7층의 CCTV 잔향'),v('지워진 CCTV 기록의 잔향','sooted','검게 덧칠된 CCTV 잔향')]],
- ['murder03',e=>/^옥상으로 돌아온 기억 잔향/.test(e.name)&&pick(e,2)===1,[v('옥상으로 돌아온 기억 잔향','dusk','옥상에 남은 저녁의 잔향'),v('옥상으로 돌아온 기억 잔향','moon','달빛에 식은 옥상의 잔향')]]]);
+ ['murder03',e=>/^옥상으로 돌아온 기억 잔향/.test(e.name)&&pick(e,2)===1,[v('옥상으로 돌아온 기억 잔향','dusk','옥상에 남은 저녁의 잔향'),v('옥상으로 돌아온 기억 잔향','moon','비에 식은 옥상의 잔향')]]]);
 // 사몽: 장 → 그 장 몹이 아닌 이름 → 그 장 몹의 색 변형
 const DREAM=Object.freeze({
  P:Object.freeze({'부정의 잔영':v('뿌리에서 쏟아진 잔영','lull','자장가를 잃은 잔영'),'포구 검은 안개':v('뿌리에서 쏟아진 잔영','tide','검은 안개에 젖은 잔영')}),
@@ -40,9 +41,12 @@ function apply(r,id){if(!prefs.on||!r||!Array.isArray(r.enemies)||r.samongR103)r
 /** 사몽에서 이 장의 몹이 아니면 대신 설 색 변형 */
 function rowFor(e,name){if(!prefs.on||!e?.samongR103)return null;let z=null;try{const x=typeof room==='object'?room?.samongR103:null;if(!x)return null;const m=/^sz115-(S0\d|R[A-G]|M|P)-/.exec(String(x.zone||''));z=m?m[1].replace(/^S0/,'S-0'):x.key;}catch(_){return null;}
  const T=Object.hasOwn(DREAM,z)?DREAM[z]:null;return T&&Object.hasOwn(T,name)?T[name]:null;}
+/** R3451: 제 몸(3D)을 새로 지은 사몽·사몽역행의 몹. 정리표(R2291)가 다른 테마의 몹을 대신 세우지 않는다. 사몽 밖(무한생존·탑)은 예전 그대로 */
+const OWN=new Set(['식탁의 마네킹 잔영','면도날 종이 아이','관람석 거울의 잔영','호외 신문의 밀고자 잔영','폐선로 태엽 군단병','펄스 척후병','원반 포획체','포낭 곡사체','심해 연산거수','중장 광선포병','프리즘 저격병','녹슨 개찰구 수집체','카이로 회랑의 시계침 수문장 잔영','재주문 도장체','승전식 제복 마네킹 잔영','낚싯바늘 원고지 망령','일곱 나팔의 빈 소매 잔영','검은 공방의 용광로 박제공 잔영','검은 제단의 전선 망자 잔영']);
+const owns=(e,name)=>!!(prefs.on&&OWN.has(name)&&typeof room==='object'&&room?.samongR103);
 /** 7부에서 다른 지역 그림을 빌려 그리지 않는다(R112 가 묻는다) */
 const own=()=>!!prefs.on;
 // 방을 다 지은 뒤 R385 의 makeRoom 감싸기가 마지막에 apply 를 부른다(R191 순찰 이름·R385 옮긴 몹이 정해진 다음이어야 한다)
 function set(p){prefs={...prefs,...p};try{localStorage.setItem(KEY,JSON.stringify(prefs));}catch(_){}return{...prefs};}
-window.__STORYWORLD_THEME_MOBS_R3450__=Object.freeze({revision:REV,KEY,variants:VARIANT,dream:DREAM,tints:TINT,apply,rowFor,own,set,inspect:()=>({revision:REV,prefs:{...prefs},stats:{...stats},lastError})});
+window.__STORYWORLD_THEME_MOBS_R3450__=Object.freeze({revision:REV,KEY,variants:VARIANT,dream:DREAM,tints:TINT,apply,rowFor,own,owns,set,inspect:()=>({revision:REV,prefs:{...prefs},stats:{...stats},lastError})});
 })();

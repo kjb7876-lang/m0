@@ -177,7 +177,7 @@
 
  // ---- spawning ------------------------------------------------------------------------------
  function spawn(row,at,{boss=false,name,hpScale=1,tag='m',aggro=0}={}){const d=donor(row);if(!d)return null;const id='sm103:'+room.samongR103.key+':'+tag+':'+(++S.serial);let e;try{e=actor3(d,id,at.x,at.y,boss,'DREAM',regionById[room.id]);}catch(err){fail(err);return null;}if(!e)return null;if(!e.nativeId)e.nativeId=row[1];
-  if(name)e.name=name;e.samongR103=room.samongR103.key;e.spawnState='active';e.homeX=at.x;e.homeY=at.y;e.explorationLeash=null;e.graceUntil=time+.6;e.cd=Math.max(.6,e.cd||1);
+  if(name){e.name=name;window.__STORYWORLD_SAMONG_SHADES_R200__?.again?.(e);}e.samongR103=room.samongR103.key;e.spawnState='active';e.homeX=at.x;e.homeY=at.y;e.explorationLeash=null;e.graceUntil=time+.6;e.cd=Math.max(.6,e.cd||1);
   if(aggro&&e.combatProfile)e.combatProfile={...e.combatProfile,aggro};
   if(hpScale!==1&&Number.isFinite(e.maxHp)){e.maxHp=Math.max(1,Math.round(e.maxHp*hpScale));e.hp=e.maxHp;}
   room.enemies.push(e);return e;}
