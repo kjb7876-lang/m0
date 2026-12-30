@@ -6963,6 +6963,21 @@
       "sha256": "7ebe07a37e8eb11ea097dd65d168cf307892ea7fcfc82c8e83e881e4c2b49f27"
     },
     {
+      "path": "assets/mob3d/r3834-stabilization-enforcer.glb",
+      "bytes": 543868,
+      "sha256": "6b889a309ce4ccd3778889c26a8be8a0384db9f23e285b03ea80a742494429fc"
+    },
+    {
+      "path": "assets/mob3d/r3835-final-gate-knight.glb",
+      "bytes": 621920,
+      "sha256": "7c6997878022cdaa650649c6a4a11f4c137fd4fc54bf92e1e81bd8db4363bcbc"
+    },
+    {
+      "path": "assets/mob3d/r3836-nameless-sword-trace.glb",
+      "bytes": 750864,
+      "sha256": "df0b4b1956c14ad6debe432a131305ec813f68b4146aacac0a3ec3602a04e822"
+    },
+    {
       "path": "assets/murder/hotel_clerk.png",
       "bytes": 379123,
       "sha256": "e2d0f504bef1ddddbd61e9dcaf1c5b9705fd41eb2dd393e0ed23e61d096532fb"
@@ -48504,8 +48519,8 @@
     },
     {
       "path": "assets/r2822/mob-shade.bin",
-      "bytes": 1094463,
-      "sha256": "00125ebb85d6755dbe5db1c4bbe948b83c1b8b861ee777398ad2df6c4ceae8be"
+      "bytes": 1135092,
+      "sha256": "f42cf80cfb909ef7bb07091fe6ffad09634a108cfda22cf86152b1099a538870"
     },
     {
       "path": "assets/r283/hwando/index.json",
@@ -103724,8 +103739,8 @@
     },
     {
       "path": "mob-3d-hf-r1410.js",
-      "bytes": 148774,
-      "sha256": "411e6c07c654eb5f7c1eaf9fcab1974ea578f9563dfc9ca39196f001278fad43"
+      "bytes": 149014,
+      "sha256": "a9029d6f49c9fc2bfaa028539e04ff1892fa026e0123f7013c062a5590a97484"
     },
     {
       "path": "mob-3d-hq-r1339.js",
@@ -106018,8 +106033,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 21203,
-  "totalBytes": 3027196356,
+  "fileCount": 21206,
+  "totalBytes": 3029153877,
   "webHTMLSha256": "06acda523709348254efb3783c3f09ba61398a4f5c166963cc57865bb88a0acc",
   "largest": [
     {
