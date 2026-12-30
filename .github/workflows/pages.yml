@@ -2779,6 +2779,7 @@ jobs:
           node r96/qa/r3615/r3615-cpu-check.cjs
           node r96/qa/r3930/r3930-cpu-check.cjs
           node r96/qa/r3616/r3616-cpu-check.cjs
+          node r96/qa/r3617/r3617-cpu-check.cjs
       - name: R1740 서로 거의 같던 이야기 지역마다 다른 지도(CPU)
         run: |
           node r96/qa/r1740/r1740-plans-cpu-check.cjs
