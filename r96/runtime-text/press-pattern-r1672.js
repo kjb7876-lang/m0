@@ -123,13 +123,15 @@ function settle(r,c,x,y,rad,used,want){const okAt=(px,py,gap)=>!isBlocked(px,py,
   for(let ring=1;ring<=10;ring++)for(let s=0;s<12;s++){const f=s*Math.PI/6+ring*.4,px=x+Math.cos(f)*ring*.34,py=y+Math.sin(f)*ring*.34;if(okAt(px,py,gap))return{x:px,y:py};}}
  return null;}
 const put=(e,p)=>{e.x=e.homeX=p.x;e.y=e.homeY=p.y;e.nav=[];e.stuck=0;};
+/* R3740: 셋으로 줄인 도는 대형은 여섯 자리를 하나 걸러 쓴다. 첫 몹이 예전 자리에 그대로 서서, 집결실 문턱에 선 분대와 싸우다 안으로 끌려 들어가지 않는다 */
+const trio=(r,q,rows)=>q.form==='swirl'&&rows.length===3&&G(()=>!!window.__STORYWORLD_MOB_DENSITY_R3740__.planOf(r),false);
 function place(st,q){const r=st.r,h=hero();q.placed=true;let rows=q.members.filter(e=>alive(e)&&!later(e));if(!rows.length)return;
  if(q.fresh)backOff(st,q);const t=heading(r,q),nx=-t.y,ny=t.x;q.tx=t.x;q.ty=t.y;
  if(!q.fresh){/* 불러온 저장: 자리를 옮기지 않는다. 이미 싸우던 분대는 깨어 있는 채로 둔다 */q.form='near';if(rows.some(e=>e.hp<e.maxHp-1e-6||hyp(e,{x:e.homeX,y:e.homeY})>1))q.awake=true;for(const e of rows){const m=st.by.get(e);m.x=e.x;m.y=e.y;}stats.kept++;return;}
  /* 차례를 기다리는 사이(한 틱에 한 분대) 자리를 옮겼거나 다친 적은 대형 자리로 순간이동시키지 않는다. 느린 기기에서는 이 사이가 몇 초다 */
  const stay=rows.filter(e=>{const m=st.by.get(e);return hyp(e,m)>1||e.hp<e.maxHp-1e-6;});if(stay.length){for(const e of stay){const m=st.by.get(e);m.x=e.x;m.y=e.y;}stats.stayed+=stay.length;rows=rows.filter(e=>!stay.includes(e));if(!rows.length){stats.kept++;q.form='near';return;}}
  let wl=ray(r,q.x,q.y,-nx,-ny,8),wr=ray(r,q.x,q.y,nx,ny,8);const sh=clamp((wr-wl)/2,-2.5,2.5);if(Math.abs(sh)>.1&&!isBlocked(q.x+nx*sh,q.y+ny*sh,.3,r)){q.x+=nx*sh;q.y+=ny*sh;wl+=sh;wr-=sh;}q.half=Math.min(wl,wr);
- const a=rows[0].r373Anchor,moved=a&&fin(a.x+a.y)?hyp(q,a):0,s=slots(q.form,rows.length,{half:q.half})||(moved>1?cluster(rows.length):null);for(const e of rows){const m=st.by.get(e);m.x=e.x;m.y=e.y;}if(!s){stats.placed++;return;}
+ const a=rows[0].r373Anchor,moved=a&&fin(a.x+a.y)?hyp(q,a):0,s=(trio(r,q,rows)?slots(q.form,6,{half:q.half})?.filter((_,i)=>i%2===0):slots(q.form,rows.length,{half:q.half}))||(moved>1?cluster(rows.length):null);for(const e of rows){const m=st.by.get(e);m.x=e.x;m.y=e.y;}if(!s){stats.placed++;return;}
  if(q.form==='wind'){const w=windOf(st,0);if(nx*w.x+ny*w.y<0)for(const p of s)p.b=-p.b;}
  const mine=new Set(rows),others=r.enemies.filter(e=>!mine.has(e)&&alive(e)&&fin(e.x+e.y)&&hyp(e,q)<12).map(e=>({x:e.x,y:e.y}));
  const fit=list=>{const used=others.slice(),out=[];for(let i=0;i<rows.length;i++){const p=list[i],w=settle(r,q,q.x+t.x*p.a+nx*p.b,q.y+t.y*p.a+ny*p.b,roomy(rows[i]),used);if(!w)return null;out.push(w);used.push(w);}return out;};
