@@ -411,6 +411,16 @@ const NEW3D={
  personaHunter:{glb:'assets/mob3d/r3457-persona-clone-hunter.glb',name:'페르소나 분신(헌터)',size:/r380\/mobs\/persona-hunter-w/,eye:12,px:208,samong:true},// R3457 사몽 S-07(얼굴마다 제 몸, 2D 그림 경로로 고름)
  personaGunner:{glb:'assets/mob3d/r3457-persona-clone-gunner.glb',name:'페르소나 분신(기억사수)',size:/r380\/mobs\/persona-gunner-w/,eye:12,px:208,samong:true},// R3457 사몽 S-07(얼굴마다 제 몸, 2D 그림 경로로 고름)
  personaSlayer:{glb:'assets/mob3d/r3457-persona-clone-slayer.glb',name:'페르소나 분신(슬레이어)',size:/r380\/mobs\/persona-slayer-w/,eye:12,px:208,samong:true},// R3457 사몽 S-07(얼굴마다 제 몸, 2D 그림 경로로 고름)
+ homeBrazier:{glb:'assets/mob3d/r3460-dist06-brazier-priest.glb',name:'소환진 화로지기',size:/206-summoning-fallen-angel/,eye:12,px:205,turn:40},// R3460 본편의 새 몹(몸은 r2291.body 가 고른다, 원화는 그 자리 원래 몹의 것으로 크기만 잰다)
+ homeSexton:{glb:'assets/mob3d/r3460-dist03-bell-sexton.glb',name:'종을 뒤집어쓴 성지기',size:/052-dist03-scent-tracker/,eye:12,px:172,turn:40},// R3460 본편의 새 몹(몸은 r2291.body 가 고른다, 원화는 그 자리 원래 몹의 것으로 크기만 잰다)
+ homeFridge:{glb:'assets/mob3d/r3460-ep1b02-rusted-fridge.glb',name:'녹슨 냉장고',size:/062-ep1b02-mold-waste-sack/,eye:12,px:205,turn:40},// R3460 본편의 새 몹(몸은 r2291.body 가 고른다, 원화는 그 자리 원래 몹의 것으로 크기만 잰다)
+ homeWolf:{glb:'assets/mob3d/r3460-last305-flute-wolf.glb',name:'피리에 홀린 늑대',size:/102-last305-forest-goblin/,eye:12,px:200,turn:40},// R3460 본편의 새 몹(몸은 r2291.body 가 고른다, 원화는 그 자리 원래 몹의 것으로 크기만 잰다)
+ homeTrooper:{glb:'assets/mob3d/r3460-kair01-black-sand-trooper.glb',name:'검은 모래 침공병',size:/104-kair01-first-order-drill-wave/,eye:12,px:195,turn:40},// R3460 본편의 새 몹(몸은 r2291.body 가 고른다, 원화는 그 자리 원래 몹의 것으로 크기만 잰다)
+ homeHeap:{glb:'assets/mob3d/r3460-kair03-sand-heap.glb',name:'버려진 시간의 모래 더미',size:/105-kair03-timecore-order-wave-1/,eye:12,px:190,turn:40},// R3460 본편의 새 몹(몸은 r2291.body 가 고른다, 원화는 그 자리 원래 몹의 것으로 크기만 잰다)
+ homeImplant:{glb:'assets/mob3d/r3460-cult04-implant-devotee.glb',name:'이식 칩 신도',size:/12-summoning-seat-chip-keeper/,eye:12,px:195,turn:40},// R3460 본편의 새 몹(몸은 r2291.body 가 고른다, 원화는 그 자리 원래 몹의 것으로 크기만 잰다)
+ homeProofs:{glb:'assets/mob3d/r3460-murder01-wet-proofs.glb',name:'젖은 교정지를 뒤집어쓴 형상',size:/115-murder01-rain-crosswalk-echo-1/,eye:12,px:195,turn:40},// R3460 본편의 새 몹(몸은 r2291.body 가 고른다, 원화는 그 자리 원래 몹의 것으로 크기만 잰다)
+ homeDoor:{glb:'assets/mob3d/r3460-murder02-fire-door.glb',name:'닫히지 않는 7층 방화문',size:/116-murder02-erased-cctv-echo-1/,eye:12,px:185,turn:40},// R3460 본편의 새 몹(몸은 r2291.body 가 고른다, 원화는 그 자리 원래 몹의 것으로 크기만 잰다)
+ homeRinger:{glb:'assets/mob3d/r3460-murder03-ring-keeper.glb',name:'인과의 고리지기',size:/120-murder03-rooftop-memory-echo-1/,eye:12,px:180,turn:40},// R3460 본편의 새 몹(몸은 r2291.body 가 고른다, 원화는 그 자리 원래 몹의 것으로 크기만 잰다)
 };// NEW3D 끝
 for(const [id,v] of Object.entries(NEW3D))TABLE[id]=[v.glb,/(?!)/,v.name,false];
 // R1450l(12-17): 보스 3D 품질 1·2단계 — 몸 구조별 동작 라이브러리(걸음 성격·고유 공격·예비동작·정점 멈춤·무기 1.3~1.5배) 5종.
@@ -508,8 +518,10 @@ const exactName=n=>String(n||'').replace(/\s*·\s*(?:짙은 형상|분신)$/,'')
 // R3453: 표의 nat = 이 종류가 맡는 nativeId. 이름·원화가 같은 중간보스(mb-…)는 제 보스 모델이 그린다
 const notNat=(k,e)=>{if(NEW3D[k]?.sv&&!sv3())return true;const r=NEW3D[k]?.nat,i=String(e?.nativeId||'');return !!r&&!sv3()&&i!==''&&!r.test(i);};
 const gateName=e=>{const m=/^kair-guardian-(\d\d)$/.exec(String(e?.nativeId||''));return m&&/^(?:(?:중간보스|출현 둥지) · )?시간수문장/.test(String(e.name||''))?'시간수문장 '+m[1]:null;};
+// R3460: 2D 원화 없이 3D 로만 지은 몹은 이름이 아니라 몹에 적힌 몸으로 고른다(theme-mobs-r3450 의 body). 3D 를 못 쓰면 이름대로 원래 몹의 색 변형이 보인다
+const bodyKind=e=>{const b=e&&!e.boss?e.r2291?.body:null;return b&&Object.hasOwn(NEW3D,b)&&window.__STORYWORLD_MOB_ROSTER_R2291__?.active(e)?b:null;};
 function enemyKind(id,rows){if(memo.has(id)&&!stale(id))return memo.get(id);const e0=enemyById(id),g0=gateName(e0),e=g0?Object.create(e0,{name:{value:g0}}):e0;if(!e)return memo.get(id)??null;memoName.set(id,e0.name);
- {let q=e.boss?null:NEW_NAME.get(fullName(e.name).replace(/^(중간보스 · .+?)\s+우두머리$/,'$1'))||newKind(baseName(e.name));/* R1983: 중간보스 그림이 따로 있는 이름은 '중간보스 · …' 줄이 먼저 */if(notNat(q,e))q=null;if(q)q=twinOf(q,e,rows);if(q&&(NEW3D[q]?.samong&&!sv3()?samongOn():window.__STORYWORLD_MOB_DIM_R1385__?.use?.('r1410',q,false)===true)){memo.set(id,q);return q;}}/* R2234: 표의 samong:true 는 사몽 방에서만(무한생존은 다른 몹과 같게) */
+ {let q=e.boss?null:bodyKind(e0)||NEW_NAME.get(fullName(e.name).replace(/^(중간보스 · .+?)\s+우두머리$/,'$1'))||newKind(baseName(e.name));/* R1983: 중간보스 그림이 따로 있는 이름은 '중간보스 · …' 줄이 먼저 */if(notNat(q,e))q=null;if(q)q=twinOf(q,e,rows);if(q&&(NEW3D[q]?.samong&&!sv3()?samongOn():window.__STORYWORLD_MOB_DIM_R1385__?.use?.('r1410',q,false)===true)){memo.set(id,q);return q;}}/* R2234: 표의 samong:true 는 사몽 방에서만(무한생존은 다른 몹과 같게) */
  let k=null;for(const c of rows){k=kindOfPath(c.sourcePath);if(k)break;}
  if(!k)k=EXACT.get(exactName(window.__STORYWORLD_MOB_DIM_R1385__?.fullName?.(e)??e.name))||null;
  if(!k){const n=baseName(e.name);k=BY_NAME.get(n)||null;if(k&&TOWER_ONLY.has(k)&&!inTower())k=BY_NAME_OUT.get(n)||k;
@@ -842,7 +854,7 @@ function consume(r,commands){
  const take=order.slice(0,cap),drop=new Set();
  let rank=-1;for(const [oid,b] of take){rank++;const eid=oid.slice(6);let i=inst.get(eid);if(i&&i.kind!==b.kid){dispose(i);i=null;}
   if(!i&&window.__STORYWORLD_MOB_DIM_R1385__?.mayCreate?.('r1410',b.kid,stats.frames)===false)continue;// R1783 무한생존: 여러 장면에 나눠 만든다(그동안 2D 그림)
-  if(!i){try{i=create(eid,b.kid);{const e=enemyById(eid);if(e?.r2291&&window.__STORYWORLD_MOB_ROSTER_R2291__?.active(e))tintBody(i,e.r2291.tint);}i.born=stats.frames;i.salt=(Math.random()*12)|0;inst.set(eid,i);}catch(e){fail(e);continue;}}
+  if(!i){try{i=create(eid,b.kid);{const e=enemyById(eid);if(e?.r2291&&!e.r2291.body&&window.__STORYWORLD_MOB_ROSTER_R2291__?.active(e))tintBody(i,e.r2291.tint);}i.born=stats.frames;i.salt=(Math.random()*12)|0;inst.set(eid,i);}catch(e){fail(e);continue;}}
   try{const e=enemyById(eid),dead=!!(e&&(e.hp<=0))||b.owner.alive===false;if(dead&&i.deadAt==null)i.deadAt=Number.isFinite(Number(e?.deadAt))?Number(e.deadAt):t;if(!dead)i.deadAt=null;
    if(dead&&t-i.deadAt>=(window.__STORYWORLD_BOSS_LIFE_R1484__?.deathHold?.(i,DEATH_HOLD)??DEATH_HOLD)){hide(i);i.seen=t;for(const c of b.rows)drop.add(c);continue;}
    if(!dead){measure2D(i,b.rows);settleSize(i,b.rows,pxPerUnit(r),KINDS[i.kind],t);}window.__STORYWORLD_MOB3D_STYLE_R1325__?.sample?.(i,b.rows);

@@ -1021,6 +1021,8 @@ jobs:
           node r96/qa/r3454/r3454-cpu-check.cjs
           node r96/qa/r3457/r3457-cpu-check.cjs
           node r96/qa/r3458/r3458-cpu-check.cjs
+          node r96/qa/r3460/r3460-cpu-check.cjs
+          node r96/qa/r3460/place-check.cjs
           node r96/qa/r3451/r3451-theme-check.cjs
           node r96/qa/r2291/r2291-3d-cpu-check.cjs
           node r96/qa/r2291/r2291-idle-art-cpu-check.cjs

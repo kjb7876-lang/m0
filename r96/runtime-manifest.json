@@ -6783,6 +6783,56 @@
       "sha256": "18c1a4bab4a52bffa30da171f15a415f453570d483cd4d88bab74e22975c8f1c"
     },
     {
+      "path": "assets/mob3d/r3460-cult04-implant-devotee.glb",
+      "bytes": 458876,
+      "sha256": "6c3c4441058bb7555f9d01f7511cd6c41a5ed21887019741c055be7a035359d1"
+    },
+    {
+      "path": "assets/mob3d/r3460-dist03-bell-sexton.glb",
+      "bytes": 502020,
+      "sha256": "2116cee5fa9b349a0b30e17113c2dab161b563dc5a7c7ecbcd817a6a65e2b098"
+    },
+    {
+      "path": "assets/mob3d/r3460-dist06-brazier-priest.glb",
+      "bytes": 513200,
+      "sha256": "301000550fc543de0854e0997bf66bb01079cd73dfa6ac42ab2b2936875aebba"
+    },
+    {
+      "path": "assets/mob3d/r3460-ep1b02-rusted-fridge.glb",
+      "bytes": 491148,
+      "sha256": "33d1f1c8c2d513446abd566674f117b3e7caac3479871f0346847c2d245368f5"
+    },
+    {
+      "path": "assets/mob3d/r3460-kair01-black-sand-trooper.glb",
+      "bytes": 553308,
+      "sha256": "cb5e3ca6f2ef4d3f376f8fe6e0b2bee77c525738cd7bea390f8baecb206d86c0"
+    },
+    {
+      "path": "assets/mob3d/r3460-kair03-sand-heap.glb",
+      "bytes": 584196,
+      "sha256": "3eb9e711a90355562b145e2f09f2ac650975a00df95beb8ced9e2b95ca21da33"
+    },
+    {
+      "path": "assets/mob3d/r3460-last305-flute-wolf.glb",
+      "bytes": 479112,
+      "sha256": "465b9bdaaf2dbfc81c2a74ae50e2a850c5aa6c24cb3dd44e0cbea11c6c74b706"
+    },
+    {
+      "path": "assets/mob3d/r3460-murder01-wet-proofs.glb",
+      "bytes": 621872,
+      "sha256": "f55df3bf646596e3b26641566581fe514ce94283553023092ecfeb87552ceef3"
+    },
+    {
+      "path": "assets/mob3d/r3460-murder02-fire-door.glb",
+      "bytes": 366540,
+      "sha256": "bddfed3b082f2efa5c621d20914d71a527cbd33c16711bd8924714fb32ab4af5"
+    },
+    {
+      "path": "assets/mob3d/r3460-murder03-ring-keeper.glb",
+      "bytes": 437684,
+      "sha256": "cf8f7fde74381265dd2438a0b9424b648b481d5c9bc4d52a5afd10fcc268425a"
+    },
+    {
       "path": "assets/murder/hotel_clerk.png",
       "bytes": 379123,
       "sha256": "e2d0f504bef1ddddbd61e9dcaf1c5b9705fd41eb2dd393e0ed23e61d096532fb"
@@ -101439,8 +101489,8 @@
     },
     {
       "path": "dys-ranged-r1210.js",
-      "bytes": 63532,
-      "sha256": "c0bd732fed998ac12b0db98c4d2c7091ea6bdd7be0413c1db9ed47b27759438d"
+      "bytes": 63558,
+      "sha256": "f014bdb53040eb931692c0286922a728c0b5549b08b20e39d74b5c010b441795"
     },
     {
       "path": "edges-r188.js",
@@ -102709,8 +102759,8 @@
     },
     {
       "path": "mob-3d-hf-r1410.js",
-      "bytes": 138434,
-      "sha256": "863494a419e7243cf50436abb8ba4c90316cd925ba0b60f51d3e55205f7e54c5"
+      "bytes": 141609,
+      "sha256": "cb2913a7e208c88508e4b321e98bc4767449d76a4e4df14bfeaef1e305b4ce89"
     },
     {
       "path": "mob-3d-hq-r1339.js",
@@ -103009,8 +103059,8 @@
     },
     {
       "path": "mob-rules-r2680.js",
-      "bytes": 19696,
-      "sha256": "219329e49e4c28648a8a2b81919dca906d1be93b06779a5ea678a4252794e0d2"
+      "bytes": 19773,
+      "sha256": "c8c2fbd40257d642ef131edb3bc97f79cfccc83b87cf8b2ba7fc1fe82c2f6dfc"
     },
     {
       "path": "mob-scope-r1389.js",
@@ -103019,8 +103069,8 @@
     },
     {
       "path": "mob-shots-r2700.js",
-      "bytes": 29493,
-      "sha256": "7dc6241415bc16e6e81f45e919c62367f4351af4a7a15907504b57726585cb5c"
+      "bytes": 29955,
+      "sha256": "e6c00a7ac288143a8736cff7bded75d137a0c0d49bea1fe3253aec0bd1fd089d"
     },
     {
       "path": "mob-squads-r373.js",
@@ -103079,8 +103129,8 @@
     },
     {
       "path": "mob3d-master-r1396.js",
-      "bytes": 40695,
-      "sha256": "133cefa56683af7b829c9f947f3708cd7cceee5fdd37adea88e039f3df2bb37c"
+      "bytes": 41029,
+      "sha256": "5f127134dc6142eaa659678255825e816eb1dbed33c84a3583c69ab475b18dfb"
     },
     {
       "path": "mobile-bonus-r286.js",
@@ -104539,8 +104589,8 @@
     },
     {
       "path": "theme-mobs-r3450.js",
-      "bytes": 7776,
-      "sha256": "df18dd1cc7f20ce14cceb18b4562683ac89c5c246d20a97d3cd67b15b461c7da"
+      "bytes": 9873,
+      "sha256": "ca9a8face79d5b4e7a00a7916a8099c7c07b0036547f8a2f3bc8e34a4854a041"
     },
     {
       "path": "thoughtform-r1462.js",
@@ -104933,8 +104983,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 20986,
-  "totalBytes": 2991825215,
+  "fileCount": 20996,
+  "totalBytes": 2996839342,
   "webHTMLSha256": "e368b626d23480a1d722556217e1a8d68428f4d23d1fe5d881e379a645c8846f",
   "largest": [
     {
