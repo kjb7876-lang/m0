@@ -33,10 +33,11 @@ function thin(r){const z=planOf(r);if(!z||!Array.isArray(r.enemies)||r.r3740Thin
   for(const e of r.enemies)if(mine(e)&&e.hp>0){if(!by.has(e.squadR373))by.set(e.squadR373,[]);by.get(e.squadR373).push(e);}
   for(const L of by.values()){const boss=L.find(e=>e.squadLeaderR373);if(!boss)continue;const two=z.twice.includes(String(e0(L)).split(':').slice(2).join(':')),keep=z.keep+(two?z.late:0);
    const rank=e=>(e.r373Clone?0:/증원|추격대/.test(String(e.r373Name||e.name))?1:2),go=L.filter(e=>e!==boss&&!first.has(e)).sort((a,b)=>rank(a)-rank(b)||(b.r373Slot-a.r373Slot)||(String(a.id)<String(b.id)?-1:1)).slice(0,Math.max(0,L.length-keep));
-   if(go.length)boss.r3740Heirs=go.map(e=>e.id);for(const e of go)out.add(e);
-   if(two){const left=L.filter(e=>!out.has(e)&&e!==boss).sort((a,b)=>rank(a)-rank(b)||(b.r373Slot-a.r373Slot)||(String(a.id)<String(b.id)?-1:1));for(const e of [...left.slice(0,Math.min(z.late-1,left.length-1)),boss])e.r3740Late=true;}}
+   if(go.length)boss.r3740Heirs=go.map(e=>e.id);for(const e of go)if(e.r373Clone)out.add(e);else e.r3740Spare=true;
+   if(two){const left=L.filter(e=>!out.has(e)&&!e.r3740Spare&&e!==boss).sort((a,b)=>rank(a)-rank(b)||(b.r373Slot-a.r373Slot)||(String(a.id)<String(b.id)?-1:1));for(const e of [...left.slice(0,Math.min(z.late-1,left.length-1)),boss])e.r3740Late=true;}}
   if(out.size){r.enemies=r.enemies.filter(e=>!out.has(e));stats.rooms++;stats.removed+=out.size;}}catch(e){fail(e);}
  return r;}
+/* 원본 명단에 있는 몹은 방을 만들 때 지우지 않고 표시만 한다(방 자료는 원본 그대로, 세계 자료 검사 R81). 실제로 들어선 첫 장면 전에 arm 이 뺀다 */
 /* 부르는 곳은 mob-squads-r373 의 makeRoom: 분대가 정해진 바로 뒤여야 한다 */
 
 // ⑥ 두 번에 나눠 오기
@@ -45,6 +46,7 @@ const phaseOf=r=>G(()=>{const W=window.__STORYWORLD_WORLD_COMBAT_R78__;return W?
 const up=e=>e.hp>0&&!e.deadRecorded;
 /* 방을 새로 만들거나 저장을 불러온 뒤 첫 장면 전에 한 번: 아직 다치지 않은 둘째 무리를 숨긴다 */
 function arm(r){const by=new Map(),st={squads:[],at:-1};rooms.set(r,st);if(!planOf(r)||(phaseOf(r)||'route')!=='route')return st;
+ const n=r.enemies.length;r.enemies=r.enemies.filter(e=>!(e.r3740Spare&&mine(e)&&!(e.hp<e.maxHp)));stats.removed+=n-r.enemies.length;
  for(const e of r.enemies)if(e.r3740Late&&mine(e)&&up(e)&&(e.spawnState==='active'||e.spawnState==='hidden')&&!(e.hp<e.maxHp)){if(!by.has(e.squadR373))by.set(e.squadR373,[]);by.get(e.squadR373).push(e);}
  for(const [id,late] of by){const first=r.enemies.filter(e=>e.squadR373===id&&!e.r3740Late);late.sort((a,b)=>!!a.squadLeaderR373-!!b.squadLeaderR373);const a=late[0].r373Anchor,c=fin(a?.x+a?.y)?{x:a.x,y:a.y}:{x:late[0].x,y:late[0].y};
   for(const e of late){e.spawnState='hidden';e.attack=null;waiting.add(e);}st.squads.push({id,first,late,size:first.length,c,spot:null,k:0,next:0});}
@@ -78,7 +80,7 @@ if(typeof moveAI3==='function'){const base=moveAI3;moveAI3=function(e,goal,dt,..
 let due=null;const times=(v,k)=>{if(!due||!due[k]||!fin(v)||!(v>0))return v;due[k]=false;return v*due.n;};
 if(typeof gainXP==='function'){const base=gainXP;gainXP=function(v,...a){return base.call(this,times(v,'xp'),...a);};}
 if(typeof gainResonance==='function'){const base=gainResonance;gainResonance=function(v,...a){return base.call(this,times(v,'res'),...a);};}
-if(typeof killEnemy==='function'){const base=killEnemy;killEnemy=function(e,...a){const r=G(()=>room,null),heirs=e&&!e.deadRecorded&&Array.isArray(e.r3740Heirs)?e.r3740Heirs.filter(id=>!r?.defeatedActorIds?.has?.(id)):[];if(!heirs.length)return base.apply(this,[e,...a]);
+if(typeof killEnemy==='function'){const base=killEnemy;killEnemy=function(e,...a){const r=G(()=>room,null),heirs=e&&!e.deadRecorded&&Array.isArray(e.r3740Heirs)?e.r3740Heirs.filter(id=>!r?.defeatedActorIds?.has?.(id)&&!r?.enemies?.some(o=>o.id===id)):[];if(!heirs.length)return base.apply(this,[e,...a]);
  const keep=due;let out;due={n:1+heirs.length,xp:true,res:true};try{out=base.apply(this,[e,...a]);}finally{due=keep;}
  if(e.deadRecorded&&r)try{const P=window.__STORYWORLD_PROGRESSION_R71__;for(const id of heirs){P?.recordPointDrop?.({id,nativeId:e.nativeId,x:e.x,y:e.y,difficultyMapR63:e.difficultyMapR63},r);r.defeatedActorIds?.add?.(id);stats.inherited++;}if(r===G(()=>room,null))P?.syncPointDrops?.(r);}catch(err){fail(err);}
  return out;};}
