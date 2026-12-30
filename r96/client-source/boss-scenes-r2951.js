@@ -51,7 +51,7 @@ const ROOMS=()=>window.__STORYWORLD_BOSS_ROOMS_R3080__,roomKind=()=>G(()=>ROOMS(
 function here(){const r=R();return !!(on&&r&&G(()=>started,false)&&SCENES[at()]&&(r.layer==='STORY'||!!dream())&&!r.egoVisitId151&&solo()&&!cinema()
  &&(roomKind()||!r.survivalR600&&!G(()=>window.__STORYWORLD_SURVIVAL_R600__.active(),false)&&!G(()=>window.__STORYWORLD_TOWER_R1431__.here(),false)));}
 const alive=e=>!!e&&e.hp>0&&!e.deadRecorded&&(!e.spawnState||e.spawnState==='active');
-const bossIn=(r,id)=>(r?.enemies||[]).find(e=>e&&(e.nativeId===id||e.id===id)&&!e.r945Clone&&!e.r61Summoned)||null;
+const bossIn=(r,id)=>{const L=(r?.enemies||[]).filter(e=>e&&!e.r945Clone&&!e.r61Summoned);return L.find(e=>e.nativeId===id||e.id===id)||roomKind()==='door'&&L.find(e=>e.r1430Duel&&!e.r61Clone)||null;};/* R3660: 이야기에서 둘이 함께 나오는 보스(한리안·백이온)는 문에 한 명만 선다 → 그 일기토 보스가 장면의 임자 */
 const B3=()=>window.__STORYWORLD_BOSS3D_R1590__,act3=(k,o)=>G(()=>B3().act(S.e,k,o),null)||null,form3=n=>G(()=>B3().form(S.e,n),null);
 
 // ── 진행 ──

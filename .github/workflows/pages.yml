@@ -1769,7 +1769,7 @@ jobs:
         run: |
           node r96/qa/r1591/r1591-cpu-check.cjs
           # R1950-R1955 reverse-dream bosses show only in their own rooms and the survival west door
-          node r96/qa/r1950/r1950-cpu-check.cjs
+          node r96/qa/r1950/r1950-cpu-check.cjs && node r96/qa/r3660/r3660-cpu-check.cjs
           # R1821 per-part boss tables merge into the same overlay without touching each other
           node r96/qa/r1821/r1821-cpu-check.cjs
           # R1835 boss clones get their own 3D body and never take the boss's, dream tables name the real host rooms
