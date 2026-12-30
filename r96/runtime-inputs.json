@@ -20385,6 +20385,7 @@
     "assets/mob3d/r3480-dist06-summoning-fallen-angel.glb",
     "assets/mob3d/r3480-ep1a09-glass-wraith.glb",
     "assets/r2004/ep1b03-envy-wraith-r3480.glb",
+    "strike-focus-r3790.js",
     "mob-density-r3740.js",
     "samong-cap-r3741.js"
   ],
@@ -21461,5 +21462,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "7155eb3cc2dff675c520665977158e6f3666b225ede639805a7fb47965b3e085"
+  "runtimeManifestSHA256": "7162e3d4bcf25d28f8ee1066bad51ebe428d9f560f87483bbd45f217ad9e985e"
 }
