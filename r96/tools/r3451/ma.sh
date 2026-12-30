@@ -1,0 +1,2 @@
+cd /tmp/h; F=${F:-man.py}; export F M0=/tmp/w/wts OMP_NUM_THREADS=1; for n in "$@"; do echo $n; done | xargs -P 4 -I{} sh -c '/tmp/w/venv/bin/python $F {} f/{} 2>&1 | grep -v Warn | tail -5 | cut -c1-400'
+for n in "$@"; do awk -v n=$n '$1==n{print n,$2;f=1}END{if(!f)print n,1}' aok.txt; done | OMP_NUM_THREADS=1 xargs -P4 -L1 sh -c '/tmp/w/venv/bin/python ao.py f/$0.glb f/$0.glb $1' >/dev/null   # 굴곡 그늘(ao.py), 세기는 aok.txt

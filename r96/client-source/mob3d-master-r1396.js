@@ -184,7 +184,7 @@ EXTRA['r1410:deafCultist']='3d';// R2798 흑장미 귀막은 신도 새 3D
 EXTRA['r1410:signalSlime']='3d';// R2798 세뇌 신호 점액체 새 3D
 EXTRA['r1410:cableDevourer']='3d';// R2798 신경 케이블 포식체 새 3D
 EXTRA['r1410:gate42']='3d';// R2798 시간수문장 42 새 3D
-EXTRA['r1410:apronDiner']='3d';// R2799 화형식당 앞치마 식객 새 3D
+EXTRA['r1410:apronDiner']='3d';// R3452 화형식당 앞치마 식객 새 3D(앞 판 R2799)
 EXTRA['r1410:extraMan']='3d';// R2799 찢긴 호외 속 사람 새 3D
 EXTRA['r1410:stabilizer']='3d';// R1976 안정화 집행체 새 3D
 EXTRA['r1410:fallenGuard']='3d';// R1983 쓰러진 수호병 새 3D
@@ -221,7 +221,7 @@ EXTRA['r1410:drugCraver']='3d';// R1980 약을 갈망하는 자 새 3D
 EXTRA['r1410:webBoundGuard']='3d';// R1981 거미줄에 묶인 수호병 새 3D
 EXTRA['r1410:swampSpirit']='3d';// R1982 늪에서 되살아난 혼령체 새 3D
 EXTRA['r1410:trialConnector']='3d';// R2802 기계재판 연결자 새 3D(12-26 사용자 모든몹 3d화)
-EXTRA['r1410:samRopeSparrer']='3d';// R2802 검은 고리의 대련생 새 3D(12-26 사용자 모든몹 3d화)
+EXTRA['r1410:samRopeSparrer']='3d';EXTRA['r1410:samMannequin']='3d';EXTRA['r1410:samPaperChild']='3d';EXTRA['r1410:samMirrorShade']='3d';EXTRA['r1410:samInformant']='3d';EXTRA['r1410:samClockwork']='3d';EXTRA['r1410:samPulse']='3d';EXTRA['r1410:samDisc']='3d';EXTRA['r1410:samSac']='3d';EXTRA['r1410:samBehemoth']='3d';EXTRA['r1410:samGunner']='3d';EXTRA['r1410:samPrism']='3d';EXTRA['r1410:samTurnstile']='3d';EXTRA['r1410:samClockhand']='3d';EXTRA['r1410:samStamp']='3d';EXTRA['r1410:samParade']='3d';EXTRA['r1410:samFishhook']='3d';EXTRA['r1410:samTrumpet']='3d';EXTRA['r1410:samFurnace']='3d';EXTRA['r1410:samWire']='3d';// R2802 검은 고리의 대련생 새 3D(12-26 사용자 모든몹 3d화)
 EXTRA['r1410:samSunPatrol']='3d';// R2802 검은 태양의 학교 순찰자 새 3D(12-26 사용자 모든몹 3d화)
 EXTRA['r1410:meadowSlime']='3d';// R2050 중립초원 슬라임 새 3D(R2788)
 EXTRA['r1410:roseDewNew']='3d';// R2052 장미이슬 슬라임 새 3D(R2788)

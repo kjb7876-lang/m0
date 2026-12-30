@@ -92,6 +92,9 @@ function assign(e){if(!prefs.on||!idx||!e||e.r200Checked||!e.samongR103||major(e
  if(z==='S-06'&&/상대 초인|지휘 (개체|기체)/.test(String(e.name||'')))return null;
  const u=hash(e.id);if(u<prefs.puppetShare&&!(/^(R[A-G]|M)$/.test(z)&&/^sm103:[^:]+:g:/.test(String(e.id||'')))){stats.puppetKept++;return null;}
  const m=list[Math.floor(hash(e.id+':shade')*list.length)%list.length];e.r200Shade=m.id;e.r200OrigName=e.name;e.name=m.name;if(e.profile)e.profile.name=m.name;stats.assigned++;return m;}
+// R3451: 몹을 만드는 도중에 먼저 그려져(actor3) 잔영·채택 그림·대타가 정해진 뒤 spawn 이 장의 기본 이름을 주면, 그림은 태엽 군단병인데 이름은 '외계 침공군'이 되어 새 3D 도 못 찾았다 → 이름을 새로 준 몹은 처음부터 다시 고른다
+const PICKED=['r200Checked','r200Shade','r200OrigName','r380Checked','r380Mob','r389Renamed','r389From','r2291','r3450','r3450From','r248Key'];
+function again(e){if(!e||!e.r200Checked&&!e.r380Checked&&!e.r2291)return;for(const k of PICKED)delete e[k];if(e.profile)e.profile={...e.profile,name:e.name};}
 const byId=id=>towerRows.get(id)||idx?.mobs?.find(m=>m.id===id)||null;
 const T=()=>typeof time==='number'?time:performance.now()/1000;
 const STEP1563=(e,n,fps)=>window.__STORYWORLD_STEP_CLOCK_R1563__?.frame(e,n,fps)??T()*fps;/* R1563: 걸음 그림을 걸은 거리에 맞춤 */
@@ -113,5 +116,5 @@ function install(){const S=window.__STORYWORLD_STORY_COMBAT_R54__;if(!S||typeof 
    stats.frames++;return frameOf(e,m);}}catch(err){fail(err);}return S.frameFor(e,f);}});return true;}
 let tries=0;(function arm(){let ok=false;try{ok=install();}catch(e){fail(e);}if(!ok&&++tries<80)setTimeout(arm,250);})();
 function set(p){prefs={...prefs,...p};try{localStorage.setItem(KEY,JSON.stringify(prefs));}catch(_){}}
-window.__STORYWORLD_SAMONG_SHADES_R200__=Object.freeze({revision:REV,set,assign,zoneKey,uncut:Object.keys(UNCUT),inspect:()=>({revision:REV,prefs:{...prefs},loaded:!!idx,zones:Object.fromEntries(Object.entries(byZone).map(([k,v])=>[k,v.map(m=>m.name)])),stats:{...stats},lastError})});
+window.__STORYWORLD_SAMONG_SHADES_R200__=Object.freeze({revision:REV,set,assign,again,zoneKey,uncut:Object.keys(UNCUT),inspect:()=>({revision:REV,prefs:{...prefs},loaded:!!idx,zones:Object.fromEntries(Object.entries(byZone).map(([k,v])=>[k,v.map(m=>m.name)])),stats:{...stats},lastError})});
 })();

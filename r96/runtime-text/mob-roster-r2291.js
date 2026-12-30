@@ -75,10 +75,10 @@ const DREAM=/^사몽:/;
 const rowOf=n=>{const s=String(n||'').replace(DREAM,''),k=s.replace(SUF,'').trim();return Object.hasOwn(DROP,s)?DROP[s]:Object.hasOwn(DROP,k)?DROP[k]:null;};
 const coreOf=n=>{const s=String(n||'').replace(DREAM,'');return rowOf(s)&&Object.hasOwn(DROP,s)?s:s.replace(SUF,'').trim();};
 /** R3450: 사몽의 그 장 몹이 아니면 그 장 몹의 색 변형 */
-const THEME=()=>window.__STORYWORLD_THEME_MOBS_R3450__,themeOf=e=>THEME()?.rowFor?.(e,String(e.name||'').replace(DREAM,'').replace(SUF,'').trim())||null;
+const THEME=()=>window.__STORYWORLD_THEME_MOBS_R3450__,plain=e=>String(e.name||'').replace(DREAM,'').replace(SUF,'').trim(),themeOf=e=>THEME()?.rowFor?.(e,plain(e))||null,ownBody=e=>THEME()?.owns?.(e,plain(e))===true;/* R3451 */
 const tintOf=t=>TINT[t]||THEME()?.tints?.[t]||null;
 /** 빠지는 몹이면 그 자리에 설 몹으로 바꾼다. 바꿨으면 true. */
-function see(e){if(!prefs.on||!e||e.r2291||typeof e.name!=='string'||major(e))return false;const q=themeOf(e)||rowOf(e.name);if(!q||(q.zone&&!q.zone.test(String(typeof room==='object'&&room?room.id:''))))return false;
+function see(e){if(!prefs.on||!e||e.r2291||typeof e.name!=='string'||major(e))return false;if(ownBody(e))return false;const q=themeOf(e)||rowOf(e.name);if(!q||(q.zone&&!q.zone.test(String(typeof room==='object'&&room?room.id:''))))return false;
  const from=e.name;e.name=from.replace(coreOf(from),q.as);e.r2291={from,as:q.as,tint:q.tint,label:q.label};if(typeof e.r373Name==='string')e.r373Name=e.r373Name.replace(coreOf(from),q.as);if(e.profile)e.profile={...e.profile,name:e.name};
  e.r200Shade=null;e.r380Mob=null;stats.taken++;return true;}
 /** 지금도 대신 선 몹인가 — 나중에 목표물('세뇌당한 기억의 조각' 석상)처럼 다른 것이 되면 제 그림·제 규칙으로 돌아간다 */

@@ -361,8 +361,27 @@ const NEW3D={
  samRopeSparrer:{glb:'assets/mob3d/r2821-black-loop-sparrer.glb',name:'검은 고리의 대련생',size:/19-black-loop-sparrer/,eye:13,turn:40,samong:true},// R2821(다시 지음)
  samSunPatrol:{glb:'assets/mob3d/r2802-samong-black-sun-patrol.glb',name:'검은 태양의 학교 순찰자',size:/sun-patrol/,eye:14,turn:50,line:0x1f1816,rim:true,samong:true},// R2802(R2790 을 더 돌리고 밝힘) 사몽 S-02
  trialConnector:{glb:'assets/mob3d/r2802-cult06-machine-trial-connector.glb',name:'기계재판 연결자',size:/20-machine-trial-connector/,eye:12,turn:50,px:190},// R2802(다시 지음)
- apronDiner:{glb:'assets/mob3d/r2799-apron-diner.glb',name:'화형식당 앞치마 식객',size:/r200\/shades\/diner-ghoul/,eye:12,px:279,samong:true},// R2799 S-04
+ apronDiner:{glb:'assets/mob3d/r3452-apron-guest.glb',name:'화형식당 앞치마 식객',size:/r3452\/apron-guest/,eye:26,px:197,turn:40,samong:true},// R3452 S-04(앞 판 R2799)
  extraMan:{glb:'assets/mob3d/r2799-torn-extra-man.glb',name:'찢긴 호외의 잔향',size:/samong-s05-wraith-officer/,eye:12,px:268,samong:true},// R2799 S-05, 화면 이름은 찢긴 호외 속 사람의 잔향
+ samMannequin:{glb:'assets/mob3d/r3451-table-mannequin.glb',name:'식탁의 마네킹 잔영',size:/mannequin/,eye:12,turn:40,samong:true},// R3451
+ samPaperChild:{glb:'assets/mob3d/r3451-razor-paper-child.glb',name:'면도날 종이 아이',size:/paper-child/,eye:12,turn:40,samong:true},// R3451
+ samMirrorShade:{glb:'assets/mob3d/r3451-audience-mirror.glb',name:'관람석 거울의 잔영',size:/mirror-shade/,eye:12,turn:40,samong:true},// R3451
+ samInformant:{glb:'assets/mob3d/r3451-extra-informant.glb',name:'호외 신문의 밀고자 잔영',size:/extra-informant/,eye:12,turn:40,samong:true},// R3451
+ samClockwork:{glb:'assets/mob3d/r3451-clockwork-legionary.glb',name:'폐선로 태엽 군단병',size:/clockwork-legionary/,eye:12,turn:40,samong:true},// R3451
+ samPulse:{glb:'assets/mob3d/r3451-pulse-raider.glb',name:'펄스 척후병',size:/dys-pulse-raider-v2/,eye:12,turn:40,samong:true},// R3451
+ samDisc:{glb:'assets/mob3d/r3451-disc-catcher.glb',name:'원반 포획체',size:/dys-disc-v2/,eye:12,turn:40,samong:true},// R3451
+ samSac:{glb:'assets/mob3d/r3451-sac-mortar.glb',name:'포낭 곡사체',size:/dys-sacshell-v1/,eye:12,turn:40,samong:true},// R3451
+ samBehemoth:{glb:'assets/mob3d/r3451-abyss-behemoth.glb',name:'심해 연산거수',size:/dys-behemoth-v1/,eye:12,turn:40,samong:true},// R3451
+ samGunner:{glb:'assets/mob3d/r3451-siege-gunner.glb',name:'중장 광선포병',size:/dys-siege-gunner-v2/,eye:12,turn:40,samong:true},// R3451
+ samPrism:{glb:'assets/mob3d/r3451-prism-stalker.glb',name:'프리즘 저격병',size:/dys-prism-stalker-v2/,eye:12,turn:40,samong:true},// R3451
+ samTurnstile:{glb:'assets/mob3d/r3451-rusted-turnstile.glb',name:'녹슨 개찰구 수집체',size:/reverse-ra-new-v1/,eye:12,turn:40,samong:true},// R3451
+ samClockhand:{glb:'assets/mob3d/r3451-clockhand-warden.glb',name:'카이로 회랑의 시계침 수문장 잔영',size:/clockhand-warden/,eye:12,turn:40,samong:true},// R3451
+ samStamp:{glb:'assets/mob3d/r3451-reorder-stamp.glb',name:'재주문 도장체',size:/reverse-rc-stamp-v1/,eye:12,turn:40,samong:true},// R3451
+ samParade:{glb:'assets/mob3d/r3451-parade-mannequin.glb',name:'승전식 제복 마네킹 잔영',size:/parade-mannequin/,eye:12,turn:40,samong:true},// R3451
+ samFishhook:{glb:'assets/mob3d/r3451-fishhook-manuscript.glb',name:'낚싯바늘 원고지 망령',size:/fishhook-manuscript/,eye:12,turn:40,samong:true},// R3451
+ samTrumpet:{glb:'assets/mob3d/r3451-empty-sleeve-trumpet.glb',name:'일곱 나팔의 빈 소매 잔영',size:/empty-sleeve-trumpet/,eye:12,turn:40,samong:true},// R3451
+ samFurnace:{glb:'assets/mob3d/r3451-furnace-taxidermist.glb',name:'검은 공방의 용광로 박제공 잔영',size:/furnace-taxidermist/,eye:12,turn:40,samong:true},// R3451
+ samWire:{glb:'assets/mob3d/r3451-wire-bound-dead.glb',name:'검은 제단의 전선 망자 잔영',size:/wire-bound-dead/,eye:12,turn:40,samong:true},// R3451
 };// NEW3D 끝
 for(const [id,v] of Object.entries(NEW3D))TABLE[id]=[v.glb,/(?!)/,v.name,false];
 // R1450l(12-17): 보스 3D 품질 1·2단계 — 몸 구조별 동작 라이브러리(걸음 성격·고유 공격·예비동작·정점 멈춤·무기 1.3~1.5배) 5종.
