@@ -3,7 +3,7 @@ from snake import *
 from bake import fbm,mixc,field,finish,noise3
 NK=[(.20,.68,.10),(.10,.80,-.08),(-.04,.95,-.16),(-.06,1.06,-.06),(0,1.085,.09)]
 TL=[(-.62,.82,.36),(-.56,.66,.40),(-.62,.48,.34),(-.66,.32,.20)]
-UP=.15
+UP=.13
 def path(k=1.,nk=NK,tl=TL,sp=0.,z=0.,flat=0.):
     a=loop(.47*k,.215,-80+sp,-420+sp,9,(0,z),y1=.330-.05*flat,r1=.43*k);b=loop(.37*k,.405-.045*flat,-452+sp,-700+sp,7,(0,z),r1=.22*k,y1=.585+UP-(.08+UP/2.6)*flat)
     return [V(*p) for p in tl]+a+b+[V(*p)+V(0,UP*(1-flat/2.6),0) for p in nk]
