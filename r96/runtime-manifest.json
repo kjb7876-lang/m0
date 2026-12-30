@@ -51699,13 +51699,13 @@
     },
     {
       "path": "assets/r3615/ep1a08-cast.webp",
-      "bytes": 14164,
-      "sha256": "3a88b8be0bd2b1c7da59373e31970634b0c849a4d76b21b454361c5e73802456"
+      "bytes": 14418,
+      "sha256": "03f15cf73e06c0770066bc44870da3a35182c3b5f8378b0ea96faaaa91d71361"
     },
     {
       "path": "assets/r3615/ep1a08.webp",
-      "bytes": 133686,
-      "sha256": "2240c4eb8ee59d07be1338dd9d7253c44e4333962e8d241cae0772b22363e62f"
+      "bytes": 135838,
+      "sha256": "d8edb996eafd59df3d38a7f01f59141cd27fdd3a640dc083436ed1b2e5cbc11b"
     },
     {
       "path": "assets/r3615/ep1a09-cast.webp",
@@ -103434,8 +103434,8 @@
     },
     {
       "path": "props-3d-r3615-p1.js",
-      "bytes": 18903,
-      "sha256": "281f18c25923dbccd6517ad7d3fa656fb4bf7907e357b6de28ce65184d4b160b"
+      "bytes": 18902,
+      "sha256": "f6df5d5886e9bafa7fdf54ea99d86591969d920f61f8663ed420e9bf2e3143f9"
     },
     {
       "path": "props-3d-r3615.js",
@@ -104834,7 +104834,7 @@
     }
   ],
   "fileCount": 20966,
-  "totalBytes": 2974015619,
+  "totalBytes": 2974018024,
   "webHTMLSha256": "3dcee9fa7f5d5c386c5e5840b39371fd6d0de9f15f426c33b772aa010212b6c0",
   "largest": [
     {
