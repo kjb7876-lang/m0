@@ -7019,13 +7019,13 @@
     },
     {
       "path": "assets/mob3d/r3849-cult06-machine-trial-connector.glb",
-      "bytes": 712584,
-      "sha256": "5ab76dacbee3f1c2cfc8cb9fa92230a1ab2664be4f005fb6d2b7347bf6af0c4d"
+      "bytes": 711036,
+      "sha256": "4f16ec23124509a1647565b243be5fba66bb1402456afaef9cee7c9c364101ca"
     },
     {
       "path": "assets/mob3d/r3850-murder04-concealed-record-link.glb",
-      "bytes": 515472,
-      "sha256": "ea6dbe0d007899234af9e263223418be4473c9c1689a5f056ce453454c23c7a1"
+      "bytes": 543372,
+      "sha256": "7d4aeb731c0e2d459d3981dfedb0b7c911b271261aaf188c05e9a68d81cd2431"
     },
     {
       "path": "assets/mob3d/r3851-hando02-memory-excision-linker.glb",
@@ -48759,8 +48759,8 @@
     },
     {
       "path": "assets/r2822/mob-shade.bin",
-      "bytes": 1198714,
-      "sha256": "855457573e9620634bf311064a18db8ef62c01df75bc627c56ce7775e1558a21"
+      "bytes": 1198892,
+      "sha256": "838e3a231c92cdd7216845e39c3cba627789615919c56a71cbf63b74e79c8a6e"
     },
     {
       "path": "assets/r283/hwando/index.json",
@@ -108529,7 +108529,7 @@
     }
   ],
   "fileCount": 21705,
-  "totalBytes": 3128731477,
+  "totalBytes": 3128758007,
   "webHTMLSha256": "ba820063759a7b7e43de28f55e78f35dd16006abec053032a21d82a17727fde3",
   "largest": [
     {
