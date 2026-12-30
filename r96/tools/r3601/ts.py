@@ -58,6 +58,10 @@ def acts(q,has):
     z=[0,0,0,0];fb={}
     for i in range(6):
         u=i/2.5-1;k=14*u;fb[f'c{i}']=[[0,*z],[.34,8*u,5*u,0,0],[.62,-4*u,-3*u,0,0],[.88,k,k*.5,k*.25,0],[1.40,k*1.1,k*.55,k*.25,0],[1.90,k*1.15-3,k*.6,k*.25,0],[3.,k*1.15-3,k*.6,k*.25,0]]
+    fb.update({f'c{6+i}':b for i,b in enumerate(q.get('tb',()))})
+    for i,d in enumerate(q.get('hb',())):      # 누운 뒤 자락이 바닥을 따라 눕게 자락마다 더 돌린다
+        for z in fb[f'c{i}']:
+            if z[0]>1.5:z[1]+=d;z[2]+=d*.5
     s=q.get('sink',-.50);end=q.get('fall','bow')
     FALL=dict(SW=.62,shake=[(.92,1.40,1.)],bend=fb,a=dict(S=fa('S',1.),F=fa('F',.5),B=fa('B',.5)),b=[(.62,{'S':1},K_(x=-.03,y=-.16,spine=-3,chest=-7,neck=-3,head=-13)),(.84,{'S':1},K_(x=0,y=s*.72,hips=-6,spine=-6,chest=-11,neck=-5,head=-18)),(.98,{'S':1},K_(x=0,y=s*.67,hips=-3,spine=-4,chest=-7,neck=-2,head=-10)),(1.38,{'S':1},K_(x=.02,y=s*.76,hips=-9,spine=-8,chest=-13,neck=-5,head=-20)),
      (1.62,{'S':1},K_(x=.08,y=s*.94,hips=-26,spine=-12,chest=-19,neck=-6,head=-18)),(1.84,{'S':1},K_(x=.15,y=s*1.08,hips=-42,spine=-14,chest=-21,neck=-5,head=-9)),(1.96,{'S':1},K_(x=.15,y=s*1.04,hips=-39,spine=-12,chest=-18,neck=-3,head=-4)),(2.12,{'S':1},K_(x=.155,y=s*1.09,hips=-43,spine=-14,chest=-21,neck=-6,head=-11))])
@@ -66,8 +70,10 @@ def acts(q,has):
     if end=='lie':      # 가는 몸: 휘지 않고 등부터 길게 눕는다
         L=q.get('lie',-.80);h=q.get('lieA',0);FALL['b']=[(.62,{'S':1},K_(x=-.06,y=-.12,spine=3,chest=6,neck=2,head=8)),(.84,{'S':1},K_(x=-.05,y=s*.62,hips=-4,spine=-3,chest=-6,neck=-4,head=-16)),(.98,{'S':1},K_(x=-.05,y=s*.58,hips=-2,spine=-2,chest=-3,neck=-2,head=-8)),(1.38,{'S':1},K_(x=-.06,y=s*.70,hips=12,spine=4,chest=6,neck=3,head=6)),
          (1.62,{'S':1},K_(x=-.06,y=L*.80,hips=46,spine=5,chest=6,neck=2,head=6)),(1.84,{'S':1},K_(x=-.02,y=L*1.01,hips=78+h,spine=2,chest=3,neck=1,head=4)),(1.96,{'S':1},K_(x=-.02,y=L*.96,hips=73+h,spine=5,chest=5,neck=3,head=9)),(2.12,{'S':1},K_(x=-.02,y=L,hips=77+h,spine=2,chest=3,neck=1,head=5))]
+    if q.get('lieK'):FALL['b']=[(t,w,m if t<1.8 else {**m,**{n:m.get(n,0)+x for n,x in q['lieK'].items()}}) for t,w,m in FALL['b']]      # 누운 뒤 머리와 손이 몸 밖으로 보이게
     if end=='kneel':FALL['b']=[(.62,{'S':1},K_(x=-.02,y=-.18,hips=2,spine=-2,chest=-4,head=-8)),(.84,{'S':1},K_(x=0,y=s*.86,hips=3,spine=-6,chest=-14,neck=-6,head=-20)),(.98,{'S':1},K_(x=0,y=s*.80,hips=3,spine=-4,chest=-9,neck=-3,head=-11)),(1.38,{'S':1},K_(x=.01,y=s*.88,hips=2,spine=-6,chest=-12,neck=-4,head=-14)),
      (1.62,{'S':1},K_(x=.02,y=s*1.02,hips=-3,spine=-11,chest=-20,neck=-9,head=-24)),(1.84,{'S':1},K_(x=.03,y=s*1.15,hips=-8,spine=-15,chest=-27,neck=-11,head=-29)),(1.96,{'S':1},K_(x=.03,y=s*1.12,hips=-7,spine=-14,chest=-24,neck=-9,head=-25)),(2.12,{'S':1},K_(x=.032,y=s*1.16,hips=-8,spine=-15,chest=-27,neck=-11,head=-30))]
+    if 'hunch' in q:ACT[('atk2','S')]['K']=[(t,w,{n:x*q['hunch'] if n in('hips','spine','chest','head') and .8<t<1.6 else x for n,x in m.items()}) for t,w,m in ACT[('atk2','S')]['K']]      # 둘째 공격에서 몸이 활처럼 접히지 않게
     for c,d in (('atk1',q.get('d1',0)),('atk2',q.get('d2',0))):      # 영웅 머리 위로 지나가지 않게 치는 순간 몸을 던져 내려온다
         if not d:continue
         o=[]
@@ -109,6 +115,7 @@ def make(k):
     for l in D['J'].strip().splitlines():n,s=l.strip().split(' ',1);R[ALIAS.get(n,n)]=s
     ART={v:c for v,c in cards(k).items() if v in R};im={v:prep.cell(k,*ART[v]) for v in ART};J={v:parse(k,v,R[v],im[v]) for v in ART}
     for v,w in D.get('wipe',{}).items():J[v]['wipe']=w
+    for v,c in D.get('tail',{}).items():J[v]['hem'].append([(x*10.,y*10.) for x,y in c])   # 따로 길게 끌리는 자락 한 줄
     ln=lambda j:sum(math.dist(a,b) for a,b in ((j['hip'],j['chest']),(j['chest'],j['neck']),(j['neck'],j['top'])));L0=ln(J['S'])
     for v,j in J.items():   # 시트마다 몸이 조금씩 작거나 크게 그려진 것을 몸 길이로 맞춘다
         r=ln(j)/L0;r=r**.5 if v[0] in 'FB' else r;j['k']=D.get('k',{}).get(v,1. if abs(r-1)<.06 else round(max(.8,min(1.25,r)),3))
