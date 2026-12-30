@@ -221,6 +221,7 @@ EXTRA['r1410:drugCraver']='3d';// R1980 약을 갈망하는 자 새 3D
 EXTRA['r1410:webBoundGuard']='3d';// R1981 거미줄에 묶인 수호병 새 3D
 EXTRA['r1410:swampSpirit']='3d';// R1982 늪에서 되살아난 혼령체 새 3D
 EXTRA['r1410:trialConnector']='3d';// R2802 기계재판 연결자 새 3D(12-26 사용자 모든몹 3d화)
+EXTRA['r1410:emoSix']='3d';EXTRA['r1410:personaHwando']='3d';EXTRA['r1410:personaMichaela']='3d';EXTRA['r1410:personaSeoha']='3d';EXTRA['r1410:personaLauren']='3d';EXTRA['r1410:personaNeon']='3d';EXTRA['r1410:personaHunter']='3d';EXTRA['r1410:personaGunner']='3d';EXTRA['r1410:personaSlayer']='3d';EXTRA['r1410:crowdGate57']='3d';EXTRA['r1410:crowdGate58']='3d';EXTRA['r1410:crowdGate59']='3d';EXTRA['r1410:emoReceipt']='3d';EXTRA['r1410:emoMailbox']='3d';EXTRA['r1410:emoDiner']='3d';EXTRA['r1410:emoVoices']='3d';EXTRA['r1410:emoBottle']='3d';EXTRA['r1410:emoPortrait']='3d';EXTRA['r1410:emoSprinter']='3d';EXTRA['r1410:emoHut']='3d';EXTRA['r1410:emoPages']='3d';EXTRA['r1410:emoAudience']='3d';EXTRA['r1410:emoHusk']='3d';EXTRA['r1410:emoWall']='3d';EXTRA['r1410:emoTinder']='3d';EXTRA['r1410:emoThrone']='3d';EXTRA['r1410:handoDevourer']='3d';EXTRA['r1410:handoCarrier']='3d';EXTRA['r1410:handoReplica']='3d';// R3453·R3454
 EXTRA['r1410:samRopeSparrer']='3d';EXTRA['r1410:samMannequin']='3d';EXTRA['r1410:samPaperChild']='3d';EXTRA['r1410:samMirrorShade']='3d';EXTRA['r1410:samInformant']='3d';EXTRA['r1410:samClockwork']='3d';EXTRA['r1410:samPulse']='3d';EXTRA['r1410:samDisc']='3d';EXTRA['r1410:samSac']='3d';EXTRA['r1410:samBehemoth']='3d';EXTRA['r1410:samGunner']='3d';EXTRA['r1410:samPrism']='3d';EXTRA['r1410:samTurnstile']='3d';EXTRA['r1410:samClockhand']='3d';EXTRA['r1410:samStamp']='3d';EXTRA['r1410:samParade']='3d';EXTRA['r1410:samFishhook']='3d';EXTRA['r1410:samTrumpet']='3d';EXTRA['r1410:samFurnace']='3d';EXTRA['r1410:samWire']='3d';// R2802 검은 고리의 대련생 새 3D(12-26 사용자 모든몹 3d화)
 EXTRA['r1410:samSunPatrol']='3d';// R2802 검은 태양의 학교 순찰자 새 3D(12-26 사용자 모든몹 3d화)
 EXTRA['r1410:meadowSlime']='3d';// R2050 중립초원 슬라임 새 3D(R2788)
@@ -250,7 +251,7 @@ function bodySize(tag,i,e){const u=i?.targetU;if(!survival3d())return u;const k=
 const SHELLS=new WeakMap();
 const inTowerQuarter=()=>{try{return room?.towerR1431===true&&window.__STORYWORLD_TOWER_FULL3D_R1487__?.state?.().active!==true;}catch(_){return false;}};
 function trimInk(i){let L=SHELLS.get(i);if(!L){L=[];i.g?.traverse?.(o=>{if(/-ink-shell$/.test(o.name||''))L.push(o);});SHELLS.set(i,L);}
- const show=!(survival3d()||inTowerQuarter())||Number(i.target)>=130;for(const o of L)if(o.visible!==show)o.visible=show;}
+ const show=!(survival3d()||inTowerQuarter())||Number(i.target)>=130;const lv=i.leanR3458||0;/* R3458 몹이 많을 때 먼 몹은 흰 테(1)·먹선까지(2) 뺀다 */for(const o of L){const v=show&&!(lv&&o.userData?.r1410Ink&&(lv>1||o.userData.r1410Slot>0));if(o.visible!==v)o.visible=v;}}
 // 몸통이 가늘고 다리가 넓은 모델은 폭이 같아도 2D 보다 작아 보인다
 const GROW={'r1329:eggkeeper':1.3};
 const grow=(tag,i)=>survival3d()&&Number.isFinite(i?.targetU)?GROW[tag+':'+i.kind]||1:1;
