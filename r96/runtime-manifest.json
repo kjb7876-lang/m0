@@ -6640,7 +6640,7 @@
     {
       "path": "assets/mob3d/r3453-core-carrier.glb",
       "bytes": 720616,
-      "sha256": "4b5448c9cf7b0434a25159937df9addc49e00ac07e73243a87330fb56e222d47"
+      "sha256": "a8c6ce9da82c2fe82ace14273bb0d199f9e94ae2788fc89997f066aba6975ca3"
     },
     {
       "path": "assets/mob3d/r3453-signal-devourer.glb",
@@ -6654,13 +6654,13 @@
     },
     {
       "path": "assets/mob3d/r3454-blind-wall.glb",
-      "bytes": 232536,
-      "sha256": "d36d3c345b81066ae5c67f8846af4b834fc38a66401cefd3dac09979e91f6269"
+      "bytes": 242356,
+      "sha256": "233fa3bba232b48b2308ee5fe4bb0e7b9928da55fcade2de2a1a9544bb51c445"
     },
     {
       "path": "assets/mob3d/r3454-corridor-sprinter.glb",
-      "bytes": 369436,
-      "sha256": "e2fb6527f11da62af83cdd60a37f024c18c616c786bcba66ab07316fccdb144b"
+      "bytes": 361816,
+      "sha256": "43aeda955b8f5fb34441a2c0876671d4c1e76e8df6865be8c933e12de5fc4f2a"
     },
     {
       "path": "assets/mob3d/r3454-coward-portrait.glb",
@@ -6699,8 +6699,8 @@
     },
     {
       "path": "assets/mob3d/r3454-rain-pages.glb",
-      "bytes": 754448,
-      "sha256": "0cff4bf99c9aea3650cc24a4b555c9301ef1f0f0554b0f8f28d35c201543132c"
+      "bytes": 754456,
+      "sha256": "2c598523b4e2cc05257dbd2ebbb34b11e9fc9f8a2e64f36d898e1eb747101716"
     },
     {
       "path": "assets/mob3d/r3454-smiling-audience.glb",
@@ -6709,13 +6709,13 @@
     },
     {
       "path": "assets/mob3d/r3454-stolen-husk.glb",
-      "bytes": 498500,
-      "sha256": "3d0a0972156a1ef133a4092523f8a4475b9d117742fdcffde926323b6ccbf3f7"
+      "bytes": 498932,
+      "sha256": "b062b37bd186ece82f81a26975ad1332a90523c5609d63f7ce7dc6c84deacd3e"
     },
     {
       "path": "assets/mob3d/r3454-unsaved-voices.glb",
-      "bytes": 420668,
-      "sha256": "9ea035d64afc8b4f0b2e4297db33b36fbe08c30519871ce1d059b8e131369635"
+      "bytes": 426720,
+      "sha256": "606bea0b7cde10ee1d10855194ffdd2e2d63e0102644d65a62017897e8f2843b"
     },
     {
       "path": "assets/mob3d/r3454-wet-receipt.glb",
@@ -104934,7 +104934,7 @@
     }
   ],
   "fileCount": 20986,
-  "totalBytes": 2992165991,
+  "totalBytes": 2992174683,
   "webHTMLSha256": "e368b626d23480a1d722556217e1a8d68428f4d23d1fe5d881e379a645c8846f",
   "largest": [
     {

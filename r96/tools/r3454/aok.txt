@@ -12,3 +12,4 @@ pages .6
 husk .7
 sprinter .55
 diner4 .5
+wall .55
