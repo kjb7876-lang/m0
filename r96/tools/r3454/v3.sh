@@ -1,0 +1,1 @@
+export NODE_PATH=$(npm root -g); cd /tmp/w; for n in "$@"; do timeout 100 node look.mjs /tmp/h/${D:-f}/$n.glb /tmp/v_$n.png "${S:-Idle,0,0,8,340,185;Idle,0,45,8,340,185;Idle,0,90,8,340,185;Idle,0,180,8,340,185;Attack,.42,45,8,340,150;Attack,.54,45,8,340,150;Walk,.3,60,8,340,170;Death,.97,45,14,340,150}" ${C:-4} 2>&1 | tail -1 | cut -c1-200; done

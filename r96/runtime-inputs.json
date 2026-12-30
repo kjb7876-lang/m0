@@ -20148,7 +20148,36 @@
     "first-calm-r3583.js",
     "hero-through-r3581.js",
     "mob-ink-half-r3585.js",
-    "mob-light-r3580.js"
+    "mob-light-r3580.js",
+    "assets/mob3d/r3453-core-carrier.glb",
+    "assets/mob3d/r3453-signal-devourer.glb",
+    "assets/mob3d/r3453-spirit-replica.glb",
+    "assets/mob3d/r3454-blind-wall.glb",
+    "assets/mob3d/r3454-corridor-sprinter.glb",
+    "assets/mob3d/r3454-coward-portrait.glb",
+    "assets/mob3d/r3454-empty-throne.glb",
+    "assets/mob3d/r3454-fourth-floor-mannequin.glb",
+    "assets/mob3d/r3454-mailbox-scanner.glb",
+    "assets/mob3d/r3454-memory-bottle.glb",
+    "assets/mob3d/r3454-memory-tinder.glb",
+    "assets/mob3d/r3454-plank-hut.glb",
+    "assets/mob3d/r3454-rain-pages.glb",
+    "assets/mob3d/r3454-smiling-audience.glb",
+    "assets/mob3d/r3454-stolen-husk.glb",
+    "assets/mob3d/r3454-unsaved-voices.glb",
+    "assets/mob3d/r3454-wet-receipt.glb",
+    "assets/mob3d/r3455-six-things-shadow.glb",
+    "assets/mob3d/r3456-upper-gatekeeper-57.glb",
+    "assets/mob3d/r3456-upper-gatekeeper-58.glb",
+    "assets/mob3d/r3456-upper-gatekeeper-59.glb",
+    "assets/mob3d/r3457-persona-clone-gunner.glb",
+    "assets/mob3d/r3457-persona-clone-hunter.glb",
+    "assets/mob3d/r3457-persona-clone-hwando.glb",
+    "assets/mob3d/r3457-persona-clone-lauren.glb",
+    "assets/mob3d/r3457-persona-clone-michaela.glb",
+    "assets/mob3d/r3457-persona-clone-neon.glb",
+    "assets/mob3d/r3457-persona-clone-seoha.glb",
+    "assets/mob3d/r3457-persona-clone-slayer.glb"
   ],
   "mediaPaths": [
     "assets/final42-r88/effects/081/atlas.png",
@@ -21223,5 +21252,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "c5f3885212b5f9f68d9641b23bc3fa75332320f809c7391135f2fb50f1b470b4"
+  "runtimeManifestSHA256": "6f8fe5526c151a00bb8126751c0aba156ae499f90fee649f38d2387f6046252a"
 }

@@ -1,0 +1,9 @@
+wreck .9
+vacancy .6
+shot .55
+sparr .5
+diner .7
+six .5
+u57 .6
+u58 .6
+u59 .6

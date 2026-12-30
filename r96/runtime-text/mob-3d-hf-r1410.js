@@ -15,7 +15,7 @@
 //  · 미검증: GPU 실기기·모바일 프레임, 게임 카메라 거리 손맛, 보스 고유 스킬 연출과의 겹침(헤드리스 소프트웨어 렌더만).
 (()=>{'use strict';
 if(typeof window==='undefined'||window.__STORYWORLD_MOB3D_R1410__)return;
-const REV='R1410-boss3d-1',KEY='storyworld.r1410.boss3d',HOST_LAYER=2,MAX_LIVE=16,FADE=.12,YAW_RATE=8,DEATH_HOLD=1.7;
+const REV='R1410-boss3d-1',KEY='storyworld.r1410.boss3d',HOST_LAYER=2,MAX_LIVE=60/* R3453 이야기·사몽도 한 화면의 몹이 모두 3D */,FADE=.12,YAW_RATE=8,DEATH_HOLD=1.7;
 // id: [GLB, 2D 경로 줄기(정규식), 게임 이름(접두·접미 뗀 것)]
 const TABLE={
  computeCore:['assets/r1410/mb-ep1b09-compute-core.glb',/(?!)/,'생체부트로더 연산핵',true],
@@ -382,6 +382,35 @@ const NEW3D={
  samTrumpet:{glb:'assets/mob3d/r3451-empty-sleeve-trumpet.glb',name:'일곱 나팔의 빈 소매 잔영',size:/empty-sleeve-trumpet/,eye:12,turn:40,samong:true},// R3451
  samFurnace:{glb:'assets/mob3d/r3451-furnace-taxidermist.glb',name:'검은 공방의 용광로 박제공 잔영',size:/furnace-taxidermist/,eye:12,turn:40,samong:true},// R3451
  samWire:{glb:'assets/mob3d/r3451-wire-bound-dead.glb',name:'검은 제단의 전선 망자 잔영',size:/wire-bound-dead/,eye:12,turn:40,samong:true},// R3451
+ emoReceipt:{glb:'assets/mob3d/r3454-wet-receipt.glb',name:'젖은 배달 영수증의 잔영',size:/r1463\/tm\/01/,eye:12,px:246,turn:40,samong:true},// R3454 감정의 탑
+ emoMailbox:{glb:'assets/mob3d/r3454-mailbox-scanner.glb',name:'번호 없는 우편함 인식기',size:/r1463\/tm\/02/,eye:12,px:246,turn:40,samong:true},// R3454 감정의 탑
+ emoDiner:{glb:'assets/mob3d/r3454-fourth-floor-mannequin.glb',name:'4층 식당 · 규칙을 어기지 않는 마네킹',size:/r1463\/tm\/03/,eye:12,px:246,turn:40,samong:true},// R3454 감정의 탑
+ emoVoices:{glb:'assets/mob3d/r3454-unsaved-voices.glb',name:'구하지 못한 목소리',size:/r1463\/tm\/04/,eye:12,px:246,turn:40,samong:true},// R3454 감정의 탑
+ emoBottle:{glb:'assets/mob3d/r3454-memory-bottle.glb',name:'기억을 담은 유리병',size:/r1463\/tm\/05/,eye:12,px:246,turn:40,samong:true},// R3454 감정의 탑
+ emoPortrait:{glb:'assets/mob3d/r3454-coward-portrait.glb',name:'박제된 비겁한 초상',size:/r1463\/tm\/06/,eye:12,px:246,turn:40,samong:true},// R3454 감정의 탑
+ emoSprinter:{glb:'assets/mob3d/r3454-corridor-sprinter.glb',name:'무너지는 복도의 질주자',size:/r1463\/tm\/07/,eye:12,px:246,turn:40,samong:true},// R3454 감정의 탑
+ emoHut:{glb:'assets/mob3d/r3454-plank-hut.glb',name:'판자로 지은 빈집',size:/r1463\/tm\/08/,eye:12,px:246,turn:40,samong:true},// R3454 감정의 탑
+ emoPages:{glb:'assets/mob3d/r3454-rain-pages.glb',name:'검은 빗물의 기록지',size:/r1463\/tm\/09/,eye:12,px:246,turn:40,samong:true},// R3454 감정의 탑
+ emoAudience:{glb:'assets/mob3d/r3454-smiling-audience.glb',name:'같은 미소의 관객',size:/r1463\/tm\/10/,eye:12,px:246,turn:40,samong:true},// R3454 감정의 탑
+ emoHusk:{glb:'assets/mob3d/r3454-stolen-husk.glb',name:'빼앗긴 이능의 껍데기',size:/r1463\/tm\/11/,eye:12,px:246,turn:40,samong:true},// R3454 감정의 탑
+ emoWall:{glb:'assets/mob3d/r3454-blind-wall.glb',name:'눈먼 벽의 두드림',size:/r1463\/tm\/12/,eye:12,px:246,turn:40,samong:true},// R3454 감정의 탑
+ emoTinder:{glb:'assets/mob3d/r3454-memory-tinder.glb',name:'기억을 태우는 땔감',size:/r1463\/tm\/13/,eye:12,px:246,turn:40,samong:true},// R3454 감정의 탑
+ emoThrone:{glb:'assets/mob3d/r3454-empty-throne.glb',name:'빈 의자의 제물',size:/r1463\/tm\/14/,eye:12,px:246,turn:40,samong:true},// R3454 감정의 탑
+ handoDevourer:{glb:'assets/mob3d/r3453-signal-devourer.glb',name:'의존 신호 포식자',size:/109-hando01-dependence-signal-devourer/,eye:12,px:200,turn:40,nat:/^h101-/},// R3453 같은 이름의 중간보스는 제 보스 모델
+ handoCarrier:{glb:'assets/mob3d/r3453-core-carrier.glb',name:'코어 운반 집행자',size:/01-core-carrier-executor/,eye:12,px:200,turn:40,nat:/^h102-/},// R3453 같은 이름의 중간보스는 제 보스 모델
+ crowdGate57:{glb:'assets/mob3d/r3456-upper-gatekeeper-57.glb',name:'상위수문장 57',size:/159-kair09-upper-gatekeeper-57/,eye:12,px:200,turn:40,sv:true},// R3456 무한생존에 떼로 나올 때만(이야기는 제 보스 모델)
+ crowdGate58:{glb:'assets/mob3d/r3456-upper-gatekeeper-58.glb',name:'상위수문장 58',size:/166-kair10-upper-gatekeeper-58/,eye:12,px:200,turn:40,sv:true},// R3456 무한생존에 떼로 나올 때만(이야기는 제 보스 모델)
+ crowdGate59:{glb:'assets/mob3d/r3456-upper-gatekeeper-59.glb',name:'상위수문장 59',size:/173-kair02-upper-gatekeeper-59/,eye:12,px:200,turn:40,sv:true},// R3456 무한생존에 떼로 나올 때만(이야기는 제 보스 모델)
+ emoSix:{glb:'assets/mob3d/r3455-six-things-shadow.glb',name:'여섯 물건의 그림자',size:/r1179\/mobs\/m081/,eye:12,px:202,turn:40,samong:true},// R3455 무한생존 S-07
+ handoReplica:{glb:'assets/mob3d/r3453-spirit-replica.glb',name:'환수검 모조체',size:/114-hando03-spirit-sword-replica/,eye:12,px:200,turn:40,nat:/^h103-s/},// R3453 같은 이름의 중간보스는 제 보스 모델
+ personaHwando:{glb:'assets/mob3d/r3457-persona-clone-hwando.glb',name:'페르소나 분신',size:/r380\/mobs\/persona-hwando-w/,eye:12,px:208,twins:{'persona-michaela-w':'personaMichaela','persona-seoha-w':'personaSeoha','persona-lauren-w':'personaLauren','persona-neon-w':'personaNeon','persona-hunter-w':'personaHunter','persona-gunner-w':'personaGunner','persona-slayer-w':'personaSlayer'},samong:true},// R3457 사몽 S-07(얼굴마다 제 몸, 2D 그림 경로로 고름)
+ personaMichaela:{glb:'assets/mob3d/r3457-persona-clone-michaela.glb',name:'페르소나 분신(미카엘라)',size:/r380\/mobs\/persona-michaela-w/,eye:12,px:208,samong:true},// R3457 사몽 S-07(얼굴마다 제 몸, 2D 그림 경로로 고름)
+ personaSeoha:{glb:'assets/mob3d/r3457-persona-clone-seoha.glb',name:'페르소나 분신(윤서하)',size:/r380\/mobs\/persona-seoha-w/,eye:12,px:208,samong:true},// R3457 사몽 S-07(얼굴마다 제 몸, 2D 그림 경로로 고름)
+ personaLauren:{glb:'assets/mob3d/r3457-persona-clone-lauren.glb',name:'페르소나 분신(라우렌)',size:/r380\/mobs\/persona-lauren-w/,eye:12,px:208,samong:true},// R3457 사몽 S-07(얼굴마다 제 몸, 2D 그림 경로로 고름)
+ personaNeon:{glb:'assets/mob3d/r3457-persona-clone-neon.glb',name:'페르소나 분신(네온)',size:/r380\/mobs\/persona-neon-w/,eye:12,px:208,samong:true},// R3457 사몽 S-07(얼굴마다 제 몸, 2D 그림 경로로 고름)
+ personaHunter:{glb:'assets/mob3d/r3457-persona-clone-hunter.glb',name:'페르소나 분신(헌터)',size:/r380\/mobs\/persona-hunter-w/,eye:12,px:208,samong:true},// R3457 사몽 S-07(얼굴마다 제 몸, 2D 그림 경로로 고름)
+ personaGunner:{glb:'assets/mob3d/r3457-persona-clone-gunner.glb',name:'페르소나 분신(기억사수)',size:/r380\/mobs\/persona-gunner-w/,eye:12,px:208,samong:true},// R3457 사몽 S-07(얼굴마다 제 몸, 2D 그림 경로로 고름)
+ personaSlayer:{glb:'assets/mob3d/r3457-persona-clone-slayer.glb',name:'페르소나 분신(슬레이어)',size:/r380\/mobs\/persona-slayer-w/,eye:12,px:208,samong:true},// R3457 사몽 S-07(얼굴마다 제 몸, 2D 그림 경로로 고름)
 };// NEW3D 끝
 for(const [id,v] of Object.entries(NEW3D))TABLE[id]=[v.glb,/(?!)/,v.name,false];
 // R1450l(12-17): 보스 3D 품질 1·2단계 — 몸 구조별 동작 라이브러리(걸음 성격·고유 공격·예비동작·정점 멈춤·무기 1.3~1.5배) 5종.
@@ -468,20 +497,25 @@ const samongOn=()=>inSamong()&&window.__STORYWORLD_MOB3D_MASTER_R1396__?.mode?.(
 // R1326: 7대죄 지역은 늘 3D, 불면귀 마을은 늘 2D(사용자 11-26).
 const active=()=>(window.__STORYWORLD_MOB3D_ZONE_R1326__?.pick?.(on)??on)&&inStory()||(window.__STORYWORLD_MOB_DIM_R1385__?.active?.('r1410',false)??false)&&inStory()||samongOn();
 const enemyById=id=>{try{return (room?.enemies||[]).find(e=>String(e.id)===id)||null;}catch(_){return null;}};
-const fullName=n=>String(n||'').replace(/\s*·\s*(?:짙은 형상|분신)$/,'').replace(/^출현 둥지\s*·\s*/,'').replace(/^중간보스\s*·\s*/,'중간보스 · ').replace(/\s+(후속 증원|증원|추격대)$/,'').replace(/\s+\d+$/,'').trim(),baseName=n=>fullName(n).replace(/^중간보스 · /,'').trim();// murder02·03 은 '… 잔향 3' 처럼 번호가 붙는다
+const fullName=n=>String(n||'').replace(/\s*·\s*(?:짙은 형상|분신)$/,'').replace(/^출현 둥지\s*·\s*/,'').replace(/^보물을 진\s+(?=\S)/,'').replace(/^중간보스\s*·\s*/,'중간보스 · ').replace(/\s+(후속 증원|증원|추격대)$/,'').replace(/\s+\d+$/,'').trim(),baseName=n=>fullName(n).replace(/^중간보스 · /,'').trim();// murder02·03 은 '… 잔향 3' 처럼 번호가 붙는다
 const kindOfPath=p=>{const s=String(p||'');if(!s||/^r409/.test(s)&&!/:u:/.test(s))return null;for(const id in KINDS)if(KINDS[id].test.test(s))return id;return null;};
 const memo=new Map();// enemyId → kind | ''
 // 종류를 고른 때의 이름. 정리표(R2291)·R200·R380 은 첫 그리기 뒤에 이름을 바꾸기도 해서, 이름이 달라졌으면 그 몹만 다시 고른다. 이름표는 한 장면에 한 번만 만든다.
 const memoName=new Map();let nameNow=null;
 function stale(id){if(!nameNow){nameNow=new Map();try{for(const e of room?.enemies||[])nameNow.set(String(e.id),e.name);}catch(_){}}if(!nameNow.has(id))return false;/* 쓰러져 방에서 빠진 몹은 그대로 */return memoName.has(id)&&nameNow.get(id)!==memoName.get(id);}
-const exactName=n=>String(n||'').replace(/\s*·\s*(?:짙은 형상|분신)$/,'').replace(/^(?:중간보스|출현 둥지)\s*·\s*/,'').replace(/\s+(후속 증원|증원|추격대)$/,'').trim();
-function enemyKind(id,rows){if(memo.has(id)&&!stale(id))return memo.get(id);const e=enemyById(id);if(!e)return memo.get(id)??null;memoName.set(id,e.name);
- {let q=e.boss?null:NEW_NAME.get(fullName(e.name).replace(/^(중간보스 · .+?)\s+우두머리$/,'$1'))||newKind(baseName(e.name));/* R1983: 중간보스 그림이 따로 있는 이름은 '중간보스 · …' 줄이 먼저 */if(q)q=twinOf(q,e,rows);if(q&&(NEW3D[q]?.samong&&!sv3()?samongOn():window.__STORYWORLD_MOB_DIM_R1385__?.use?.('r1410',q,false)===true)){memo.set(id,q);return q;}}/* R2234: 표의 samong:true 는 사몽 방에서만(무한생존은 다른 몹과 같게) */
+const exactName=n=>String(n||'').replace(/\s*·\s*(?:짙은 형상|분신)$/,'').replace(/^(?:중간보스|출현 둥지)\s*·\s*/,'').replace(/^보물을 진\s+(?=\S)/,'').replace(/\s+(후속 증원|증원|추격대)$/,'').trim();
+// R3453: 순찰 우두머리는 이름에서 번호가 빠지거나('시간수문장 우두머리') 번호 뒤에 우두머리가 붙어 제 모델을 못 찾았다 → 수문장은 제 번호(nativeId)로 찾는다
+// R3453: 표의 nat = 이 종류가 맡는 nativeId. 이름·원화가 같은 중간보스(mb-…)는 제 보스 모델이 그린다
+const notNat=(k,e)=>{if(NEW3D[k]?.sv&&!sv3())return true;const r=NEW3D[k]?.nat,i=String(e?.nativeId||'');return !!r&&!sv3()&&i!==''&&!r.test(i);};
+const gateName=e=>{const m=/^kair-guardian-(\d\d)$/.exec(String(e?.nativeId||''));return m&&/^(?:(?:중간보스|출현 둥지) · )?시간수문장/.test(String(e.name||''))?'시간수문장 '+m[1]:null;};
+function enemyKind(id,rows){if(memo.has(id)&&!stale(id))return memo.get(id);const e0=enemyById(id),g0=gateName(e0),e=g0?Object.create(e0,{name:{value:g0}}):e0;if(!e)return memo.get(id)??null;memoName.set(id,e0.name);
+ {let q=e.boss?null:NEW_NAME.get(fullName(e.name).replace(/^(중간보스 · .+?)\s+우두머리$/,'$1'))||newKind(baseName(e.name));/* R1983: 중간보스 그림이 따로 있는 이름은 '중간보스 · …' 줄이 먼저 */if(notNat(q,e))q=null;if(q)q=twinOf(q,e,rows);if(q&&(NEW3D[q]?.samong&&!sv3()?samongOn():window.__STORYWORLD_MOB_DIM_R1385__?.use?.('r1410',q,false)===true)){memo.set(id,q);return q;}}/* R2234: 표의 samong:true 는 사몽 방에서만(무한생존은 다른 몹과 같게) */
  let k=null;for(const c of rows){k=kindOfPath(c.sourcePath);if(k)break;}
  if(!k)k=EXACT.get(exactName(window.__STORYWORLD_MOB_DIM_R1385__?.fullName?.(e)??e.name))||null;
  if(!k){const n=baseName(e.name);k=BY_NAME.get(n)||null;if(k&&TOWER_ONLY.has(k)&&!inTower())k=BY_NAME_OUT.get(n)||k;
   // '우두머리' 는 자기 모델이 있으면 그것(태엽 수집자 우두머리), HOLD 이면 2D(ID 배양 점액체 우두머리), 아니면 기본 몹 모델.
   if(!k&&/\s우두머리$/.test(n)&&!HOLD_2D.has(n))k=BY_NAME.get(n.replace(/\s+우두머리$/,''))||null;}
+ if(notNat(k,e))k=null;
  // 진짜 보스(e.boss)는 보스 표시한 항목만(다른 보스는 2D 그대로 — 뿌리의 문지기 R1312·탐식 R1315 는 각자 길).
  if(e.boss&&!BOSS_KINDS.has(k))k=null;
  if(k&&!sv3()&&inSamong()!==(SAMONG_KINDS.has(k)||!!NEW3D[k]?.samong))k=null;// R1443: 사몽 방은 사몽 전용 종류만, 사몽 전용 종류는 사몽 방에서만
@@ -489,7 +523,7 @@ function enemyKind(id,rows){if(memo.has(id)&&!stale(id))return memo.get(id);cons
  memo.set(id,k||'');return k;}
 // R2005: 몹 원화 폴더 이름(063-ep1b03-long-snake-shadow, 071-…-lipstick-bullet)에 든 shadow·bullet 은 그림자·탄 그림이 아니다 → 폴더 이름은 빼고 본다
 const MOB_DIR=/\/\d{2,3}-[^\/]+\//;
-const isBody=c=>c?.kind==='image'&&!NOT_BODY.test(String(c.sourcePath||'').replace(MOB_DIR,'/'));
+const isBody=c=>c?.kind==='image'&&!NOT_BODY.test(String(c.sourcePath||'').replace(MOB_DIR,'/').replace(/\/silverless_shadow(?=\.)/,'/body'));
 const bodyOwner=rows=>rows.reduce((o,c)=>c.owner?.r1336Dying||!o?c.owner:o,null);// R2321: 죽어 날아가는 몸(R1336 이 자리를 셈함)이 있으면 그 자리, 없으면 첫 줄
 const now=()=>typeof time==='number'&&Number.isFinite(time)?time:performance.now()/1000;
 
