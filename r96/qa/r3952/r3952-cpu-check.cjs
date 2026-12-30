@@ -22,5 +22,5 @@ const src=(s.match(/\/\*r3952:start\*\/([\s\S]*?)\/\*r3952:end\*\//)||[])[1];ok(
 }
 ok(/repaint\(gltf\.scene,/.test(s)&&s.indexOf('repaint(gltf.scene,')<s.indexOf('const m=tone(src,id)'),'먹선·명암을 입히기 전에 바꾼다');
 ok(/paintMap\(NEW3D\[id\]\?\.paint\)/.test(s),'겉칠은 줄이 적힌 표(NEW3D)에서 읽는다(KINDS 에는 파일과 이름만 옮겨진다)');
-ok((s.match(/paint:'/g)||[]).length===1,'다른 몹의 색은 그대로');
+{const L=s.split('\n').filter(l=>/paint:'assets/.test(l)).map(l=>l.trim().split(':')[0]).sort();ok(L.join()==='adoptedEcho,emberDragon,heelBlade','겉칠은 색을 되살린 셋에만 있다(R3953 에서 둘 더함), 다른 몹의 색은 그대로',L.join());}
 console.log(bad?`FAIL ${bad} / ${pass+bad}`:`PASS ${pass}`);process.exit(bad?1:0);})();
