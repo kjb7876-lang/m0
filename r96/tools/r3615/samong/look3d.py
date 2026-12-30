@@ -71,9 +71,13 @@ CONF={# 큰 얼룩, 잔 얼룩, 흘러내린 때, 흙때, 윗면 먼지, 닳은 
  'wood':dict(big=.35,fine=.55,streak=.12,ground=.40,dust=.10,edge=.65),
  'metal':dict(big=.45,fine=.35,streak=.40,ground=.45,dust=.08,edge=.75),
  'cloth':dict(big=.24,fine=.20,streak=.0,ground=.35,dust=.06,edge=.0),
+ 'gilt':dict(big=.16,fine=.10,streak=.0,ground=.30,dust=.03,edge=.60),   # 금·황동: 흘러내린 때와 긴 긁힘이 나뭇결로 읽혀 빼고, 비스듬히 비친 빛으로 쇠를 보인다
  'paint':dict(big=.26,fine=.22,streak=.34,ground=.45,dust=.07,edge=.55)}
+def gold(color,metal):
+    """금·황동 빛깔인가: 노랗고 짙은 쇠붙이"""
+    r,gg,b=color[:3];return metal>=.3 and r>.09 and r>gg*1.12 and gg>b*1.8 and gg>r*.45
 def mat(name,color=(.5,.5,.5),rough=.6,metal=0,tex=None,scale=1.0,bump=.0,noise=0,nscale=6,emit=None,alpha=None,edge=0.0,grime=.0,seed=0,cls=None):
-    m=bpy.data.materials.new(name);m.use_nodes=True;g=G(m);b=g.N['Principled BSDF'];c=cls or kind(name,rough,metal,edge);C=CONF[c];plain=emit is not None or alpha is not None and alpha<.6
+    m=bpy.data.materials.new(name);m.use_nodes=True;g=G(m);b=g.N['Principled BSDF'];c=cls or kind(name,rough,metal,edge);c='gilt' if c=='metal' and not tex and gold(color,metal) else c;C=CONF[c];plain=emit is not None or alpha is not None and alpha<.6
     b.inputs['Metallic'].default_value=min(metal,.75);src=None;nor=None
     if tex:
         im=g.N.new('ShaderNodeTexImage');im.image=bpy.data.images.load(tex['diff'],check_existing=True);im.projection='BOX';im.projection_blend=.25;mp=g.N.new('ShaderNodeMapping');mp.inputs['Scale'].default_value=(1/scale,)*3;mp.inputs['Rotation'].default_value=tex.get('rot',(0,0,0));g.lk(g.tc.outputs['Object'],mp.inputs[0]);g.lk(mp.outputs[0],im.inputs[0]);src=im.outputs[0]
@@ -106,7 +110,11 @@ def mat(name,color=(.5,.5,.5),rough=.6,metal=0,tex=None,scale=1.0,bump=.0,noise=
     elif c=='cloth':
         fold=g.noise(g.vec((1,1,.45),sh),5.5,3,.5,.8);wv=g.noise(v,60,2,.5);h=g.math('ADD',fold,g.math('MULTIPLY',wv,.10));f=fold;hs,hd=.7,.07;src=g.mix('MULTIPLY',g.math('MULTIPLY',g.ramp(fold,.56,.36),C['fine']),src,(.42,.38,.38,1))
     elif c=='metal':
-        f=g.noise(v,20,6,.7);sc=g.noise(g.grainvec(70,3),1.0,3,.6);h=g.math('ADD',g.math('MULTIPLY',f,.5),g.math('MULTIPLY',g.noise(v,3.2,2),1.0));hs,hd=.35,.03;src=g.mix('MULTIPLY',g.math('MULTIPLY',g.ramp(f,.46,.68),C['fine']*amt),src,(.42,.30,.22,1));src=g.mix('SCREEN',g.math('MULTIPLY',g.ramp(sc,.60,.72),.25 if rough>=.3 else .08),src,(.55,.55,.55,1))
+        f=g.noise(v,20,6,.7);sc=g.noise(g.grainvec(70,3),1.0,3,.6);h=g.math('ADD',g.math('MULTIPLY',f,.5),g.math('MULTIPLY',g.noise(v,3.2,2),1.0));hs,hd=.35,.03;src=g.mix('MULTIPLY',g.math('MULTIPLY',g.ramp(f,.46,.68),C['fine']*amt),src,(.42,.30,.22,1));src=g.mix('SCREEN',g.math('MULTIPLY',g.ramp(sc,.60,.72),(.25 if rough>=.3 else .08)*sf),src,(.55,.55,.55,1))
+    elif c=='gilt':
+        f=g.noise(v,9,4,.55);h=g.math('ADD',g.noise(v,3.0,2,.4),g.math('MULTIPLY',f,.12));hs,hd=.16,.03
+        q=g.N.new('ShaderNodeSeparateXYZ');g.lk(g.geo.outputs['Position'],q.inputs[0]);d=g.math('ADD',g.math('ADD',g.math('MULTIPLY',q.outputs[0],1.9),g.math('MULTIPLY',q.outputs[1],-1.9)),g.math('MULTIPLY',q.outputs[2],2.6))
+        w=g.math('SINE',g.math('ADD',g.math('ADD',d,g.math('MULTIPLY',big,1.6)),g.math('MULTIPLY',rnd,3)));src=g.mix('MULTIPLY',g.math('MULTIPLY',g.ramp(w,.25,-1.0),.50),src,(.50,.36,.20,1));src=g.mix('SCREEN',g.math('MULTIPLY',g.ramp(w,.55,1.0),.55*max(.35,sf)),src,(.62,.50,.26,1));src=g.mix('MULTIPLY',g.math('MULTIPLY',g.ramp(f,.55,.75),.22*amt),src,(.46,.36,.24,1))
     else:
         f=g.noise(v,11,6,.66);h=g.math('ADD',g.math('MULTIPLY',f,.35),g.noise(v,3.5,2));hs,hd=.28,.022;src=g.mix('MULTIPLY',g.math('MULTIPLY',g.ramp(f,.50,.70),C['fine']*amt),src,(.50,.45,.38,1))
     if rough<.3:hs*=.22   # 유리·광낸 칠: 요철이 거칠면 햇살이 소금처럼 부서진다
@@ -125,9 +133,9 @@ def mat(name,color=(.5,.5,.5),rough=.6,metal=0,tex=None,scale=1.0,bump=.0,noise=
     top=g.math('MULTIPLY',g.ramp(nz,.62,.95),g.math('ADD',.4,g.math('MULTIPLY',f,.8)));src=g.mix('SCREEN',g.math('MULTIPLY',top,C['dust']*sf),src,(.62,.60,.55,1))
     if ed:
         bv=g.N.new('ShaderNodeBevel');bv.inputs['Radius'].default_value=.028;bv.samples=4;dt=g.N.new('ShaderNodeVectorMath');dt.operation='DOT_PRODUCT';g.lk(bv.outputs[0],dt.inputs[0]);g.lk(g.geo.outputs['Normal'],dt.inputs[1]);w=g.math('MULTIPLY',g.math('SUBTRACT',1,dt.outputs['Value']),7,True)
-        cv=g.math('SUBTRACT',1,g.math('MULTIPLY',ao(.06,4),3,True));w=g.math('MULTIPLY',g.math('MULTIPLY',w,cv),g.ramp(f,.66,.40));src=g.mix('SCREEN',g.math('MULTIPLY',w,C['edge']*ed*sf,True),src,{'metal':(.70,.68,.64,1),'wood':(.52,.38,.26,1),'bark':(.34,.27,.24,1)}.get(c,(.56,.53,.48,1)))
-    g.lk(src,b.inputs['Base Color']);rg=g.math('ADD',max(.24,rough-.10),g.math('MULTIPLY',f,.26),True);g.lk(rg,b.inputs['Roughness'])
-    try:b.inputs['Specular IOR Level'].default_value=.12 if re.match(r'gl\d*$',name.lower()) else {'metal':.6,'paint':.5,'cloth':.15}.get(c,.32)
+        cv=g.math('SUBTRACT',1,g.math('MULTIPLY',ao(.06,4),3,True));w=g.math('MULTIPLY',g.math('MULTIPLY',w,cv),g.ramp(f,.66,.40));src=g.mix('SCREEN',g.math('MULTIPLY',w,C['edge']*ed*sf,True),src,{'metal':(.70,.68,.64,1),'gilt':(.86,.70,.36,1),'wood':(.52,.38,.26,1),'bark':(.34,.27,.24,1)}.get(c,(.56,.53,.48,1)))
+    g.lk(src,b.inputs['Base Color']);rg=g.math('ADD',max(.20 if c=='gilt' else .24,rough-(.14 if c=='gilt' else .10)),g.math('MULTIPLY',f,.26),True);g.lk(rg,b.inputs['Roughness'])
+    try:b.inputs['Specular IOR Level'].default_value=.12 if re.match(r'gl\d*$',name.lower()) else {'metal':.6,'gilt':.7,'paint':.5,'cloth':.15}.get(c,.32)
     except KeyError:pass
     return m
 def axes(objs):
