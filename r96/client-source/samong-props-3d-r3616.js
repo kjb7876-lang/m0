@@ -6,7 +6,7 @@
 (()=>{'use strict';
 if(window.__STORYWORLD_SAMONG_PROPS3D_R3616__)return;
 // 묶음 이름: [가로, 세로] (r96/tools/r3615/mksam.py 가 적는다)
-const LIST={/*LIST*//*END*/};
+const LIST={/*LIST*/"gset":[256,260],"reset85":[704,736],"reset86":[640,732],"reset87":[640,704],"reset88":[512,588],"reset89":[576,500],"reset90":[704,864],"reset91":[704,752],"reset92":[1088,1056],"reset93":[896,992],"reset94":[832,832],"s01":[896,1036]/*END*/};
 let on=true;try{on=JSON.parse(localStorage.getItem('storyworld.r3615.props3d')||'{}').on!==false;}catch(_){}
 let swapped=0;
 if(on)for(const k of[window.__STORYWORLD_SAMONG_SET_DATA_R1620__,...(window.__STORYWORLD_SET_PACKS_R1620__||[])])for(const[id,a]of Object.entries(k?.atlas||{})){const s=LIST[id];if(!s||a?.[0]!=='assets/r1620/atlas/'+id+'.webp'||a[1]!==s[0]||a[2]!==s[1])continue;k.atlas[id]=['assets/r3616/'+id+'.webp',...a.slice(1)];swapped++;}

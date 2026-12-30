@@ -16,10 +16,12 @@ def lay(im,x0,y0,h,w):
     M=np.float32([[1,0,-x0],[0,1,-y0]]);p=im.astype(np.float32);a=p[...,3:]/255;p=np.dstack([p[...,:3]*a,p[...,3:]]);q=np.round([x0,y0]);M[:,2]=-q;r=cv2.warpAffine(p,M,(w,h),flags=cv2.INTER_NEAREST,borderValue=0);ra=r[...,3:]/255;return np.dstack([np.where(ra>1/255,r[...,:3]/np.maximum(ra,1/255),0),r[...,3:]]).clip(0,255).astype(np.uint8)
 def tone(n,o):
     """밝기를 옛 그림에 맞춘다: 가운데 밝기 .94~1.14배, 어두운 10% 는 옛 것의 절반 위로"""
-    a,b=lum(o)[o[...,3]>200],lum(n)[n[...,3]>200]
+    a,b=[lum(i)[cv2.erode((i[...,3]>=250).astype(np.uint8),np.ones((5,5),np.uint8))>0] for i in(o,n)]   # 테를 뺀 속만
+    if len(a)<60 or len(b)<60:a,b=lum(o)[o[...,3]>200],lum(n)[n[...,3]>200]
     if len(a)<30 or len(b)<30:return n,1.
     g=1.;f=lambda g:(255*(b/255)**g).mean()/max(1,a.mean())
     while g>.72 and f(g)<.92:g-=.02
+    while g>.45 and f(g)<.84:g-=.02          # 그래도 옛 그림보다 많이 어두우면 더 올린다
     while g<1.5 and f(g)>1.12:g+=.02
     p=max(1,np.percentile(b,10));go=min(28,.5*np.percentile(a,10))
     while g>.72 and 255*(p/255)**g<go and f(g-.02)<1.14:g-=.02
@@ -29,7 +31,7 @@ def one(an):
     for k,a in p['art'].items():
         if a[0]!=an:continue
         x,y,w,h,ox,oy=a[1:7]
-        if os.path.exists(f'{O}/{k}.png'):im,nx,ny,_=pack.load(k,2);x0,y0=nx-ox,ny-oy
+        if os.path.exists(f'{O}/{k}.png'):im,nx,ny,_=pack.load(k,2);x0,y0=(0,0) if abs(im.shape[1]-w)<3 and abs(im.shape[0]-h)<3 else (nx-ox,ny-oy)   # 크기가 같으면 그대로 겹친다(묶은 뒤 원점만 손본 물건이 있다)
         else:
             c=full(k)
             if not c:stay.append(k);continue
