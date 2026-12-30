@@ -57,6 +57,18 @@ attempt('빈도',()=>{
  for(const [n,o,ch] of [['강화 없음',{},20],['둘 다 끝까지',{ranks:{samongTime:4,samongCooldown:5}},10],['오라까지 끝까지',{ranks:{samongTime:4,samongCooldown:5},dream:7.9,cool:.25},6]]){
   const a=count({...o,store:{'storyworld.r3910.awake':'{"on":false}'}},ch),b=count(o,ch);ok(`${n}: 한 시간 ${a}번 → ${b}번(절반 ±8%)`,Math.abs(b/a-.5)<=.08,(b/a).toFixed(3));}
 });
+// ---- 자동 리뷰(PR #2069)가 찾은 두 가지 ----
+attempt('저장·다시 열기 뒤 위기 부활',()=>{
+ const EX=line(/^ function exportPlayer\(.*$/m),IM=line(/^ function importPlayer\(.*$/m);
+ const game=cd=>{const s=stage();s.run("var MAX=99999,HERO_LEVEL_CAP=100,integer=(v,d=0)=>Number.isFinite(+v)?Math.floor(+v):d,clamp62=(v,a,b)=>Math.max(a,Math.min(b,Number(v)||0)),normalized=x=>x||{},state=()=>({}),copy=x=>JSON.parse(JSON.stringify(x));"+EX+"\n"+IM);s.run("player.pending=false;awaken('seven');player.samong=0;player.samongCD="+cd);return s;};
+ const reload=(s,cut)=>{const d=JSON.parse(JSON.stringify(s.run('exportPlayer()')));if(cut)cut(d);s.run('player={hero:player.hero,x:5,y:5,hp:100,samong:0,samongCD:0,invincible:0,egoCount:0,pending:false,revived:{}}');s.sb.__d=d;return s.run('importPlayer(player,__d)')===true&&s;},hit=s=>s.run('player.hp=10;hurt(50)');
+ ok('저장 전: 남은 대기 76초면 부활',hit(game(76))==='revived');ok('저장 뒤 다시 열어도 남은 대기 76초면 부활',hit(reload(game(76)))==='revived');
+ ok('저장 뒤에도 예전 대기가 안 지났으면(78초) 부활하지 않음',hit(reload(game(78)))==='dead');
+ ok('이 값이 없는 예전 저장은 예전 규칙 그대로',hit(reload(game(76),d=>{for(const k in d.awakening)if(/R3910/.test(k))delete d.awakening[k];}))==='dead');
+ ok('망가진 값은 안전한 숫자로',[NaN,-5,'x',1e9].every(v=>{const s=reload(game(76),d=>{d.awakening.extraR3910=v;}),n=s.run('player.awakeExtraR3910');return Number.isFinite(n)&&n>=0&&n<=200;}));
+ const n=stage();n.run("var MAX=99999,integer=(v,d=0)=>Number.isFinite(+v)?Math.floor(+v):d,clamp62=(v,a,b)=>Math.max(a,Math.min(b,Number(v)||0)),state=()=>({}),copy=x=>x;"+EX);ok('각성한 적 없으면 저장 모양은 예전과 같음',n.run('Object.keys(exportPlayer().awakening).join()')==='samong,samongCD,ego,egoCD,egoCount,pending');});
+attempt('적의 문양',()=>{const s=stage({pre0:"var VFX={crown:'c',clock:'k'},seen=[];function fx(type,x,y,o){seen.push([type,x,o&&o.asset].join());return 5;}"});s.run("player.pending=false;awaken('seven')");
+ for(const w of [.2,1.1,1.5]){s.sb.__wall=w;ok('각성 '+w+'초: 보스 경고·소환 문양(시계·왕관)은 그대로 보임',s.run("seen=[];[fx('sigil',9,9,{asset:VFX.clock}),fx('sigil',9,9,{asset:VFX.crown}),fx('sigil',5,5,{asset:VFX.clock}),seen.length].join()")==='5,5,5,3');}});
 attempt('위기 부활',()=>{
  const s=stage();s.run("awaken('seven');player.pending=false;player.samong=0;player.samongCD=78");ok('예전이라면 아직 대기(77초 안): 부활 없음',s.run('hurt(999)')==='dead');
  const t=stage();t.run("awaken('seven');player.pending=false;player.samong=0;player.samongCD=76");const r=t.run('hurt(999)');ok('예전 대기가 지났으면 예전처럼 부활하고 각성(더 자주 죽지 않게)',r==='revived'&&t.run('died')===0&&near(t.run('player.samong'),14),r);

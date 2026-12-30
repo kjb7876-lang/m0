@@ -64,8 +64,6 @@ function after(){const p=P();if(!show){if(vis()&&p&&p.samong>0&&p.hp>0&&solo()){
 let held=null;
 if(typeof cameraTick==='function'){const b=cameraTick,w=function(...a){if(held&&zoom===held.out)zoom=held.base;held=null;const r=b.apply(this,a);
   try{if(filming()){const f=push(since());if(f!==1&&fin(zoom)){held={base:zoom,out:zoom*f};zoom=held.out;}}}catch(e){fail(e);}return r;};for(const k of Object.keys(b))w[k]=b[k];cameraTick=w;}
-// 엔진의 옛 문양 둘(왕관·시계)은 물결·고리가 대신한다
-if(typeof fx==='function'){const b=fx,w=function(type,x,y,opt,...a){if(show&&type==='sigil'&&opt&&since()<1.6&&opt.asset&&(opt.asset===G(()=>VFX.crown)||opt.asset===G(()=>VFX.clock))&&img(path('burst')))return;return b.call(this,type,x,y,opt,...a);};for(const k of Object.keys(b))w[k]=b[k];fx=w;}
 // ---- 화면 겹: 가장자리 한 장과 남은 시간 막대 ----
 const CSS='#r3910Veil{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .45s;background:radial-gradient(ellipse 64% 70% at 50% 50%,transparent 58%,color-mix(in srgb,var(--k) 20%,transparent) 84%,color-mix(in srgb,var(--i) 78%,transparent) 118%)}'
  +'html.r3910-on #r3910Veil{opacity:.9}html.r3910-low #r3910Veil{animation:r3910Low .667s ease-in-out infinite alternate}@keyframes r3910Low{from{opacity:.9}to{opacity:.4}}'
