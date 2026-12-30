@@ -376,7 +376,7 @@ const NEW3D={
  samPrism:{glb:'assets/mob3d/r3451-prism-stalker.glb',name:'프리즘 저격병',size:/dys-prism-stalker-v2/,eye:12,turn:40,samong:true},// R3451
  samTurnstile:{glb:'assets/mob3d/r3451-rusted-turnstile.glb',name:'녹슨 개찰구 수집체',size:/reverse-ra-new-v1|r1522\/b1-turnstile\//,eye:12,turn:40,samong:true},// R3451
  samClockhand:{glb:'assets/mob3d/r3451-clockhand-warden.glb',name:'카이로 회랑의 시계침 수문장 잔영',size:/clockhand-warden/,eye:12,turn:40,samong:true},// R3451
- samStamp:{glb:'assets/mob3d/r3451-reorder-stamp.glb',name:'재주문 도장체',size:/reverse-rc-stamp-v1/,eye:12,turn:40,samong:true},// R3451
+ samStamp:{glb:'assets/mob3d/r3451-reorder-stamp.glb',name:'재주문 도장체',size:/reverse-rc-stamp-v1|r1522\/b4-stamp\//,eye:12,turn:40,samong:true},// R3451
  samParade:{glb:'assets/mob3d/r3451-parade-mannequin.glb',name:'승전식 제복 마네킹 잔영',size:/parade-mannequin/,eye:12,turn:40,samong:true},// R3451
  samFishhook:{glb:'assets/mob3d/r3451-fishhook-manuscript.glb',name:'낚싯바늘 원고지 망령',size:/fishhook-manuscript/,eye:12,turn:40,samong:true},// R3451
  samTrumpet:{glb:'assets/mob3d/r3451-empty-sleeve-trumpet.glb',name:'일곱 나팔의 빈 소매 잔영',size:/empty-sleeve-trumpet/,eye:12,turn:40,samong:true},// R3451
