@@ -6833,6 +6833,21 @@
       "sha256": "cf8f7fde74381265dd2438a0b9424b648b481d5c9bc4d52a5afd10fcc268425a"
     },
     {
+      "path": "assets/mob3d/r3480-dist06-summoning-fallen-angel.glb",
+      "bytes": 586672,
+      "sha256": "ec541668f07742343ed57b53ae3b3f4b16e6510cd56f1f128db2707439ec15a3"
+    },
+    {
+      "path": "assets/mob3d/r3480-ep1a09-glass-wraith.glb",
+      "bytes": 572392,
+      "sha256": "da465055b2f42ad04354fec3fac166383c0ed08d63ac298c53b1c68bfd1552d4"
+    },
+    {
+      "path": "assets/mob3d/r3480-ep1b03-envy-wraith.glb",
+      "bytes": 656204,
+      "sha256": "8b2d92a4696c1147e858af60479fa5d6af30852bd56f786cd629c563243c27f6"
+    },
+    {
       "path": "assets/murder/hotel_clerk.png",
       "bytes": 379123,
       "sha256": "e2d0f504bef1ddddbd61e9dcaf1c5b9705fd41eb2dd393e0ed23e61d096532fb"
@@ -48369,8 +48384,8 @@
     },
     {
       "path": "assets/r2822/mob-shade.bin",
-      "bytes": 1031233,
-      "sha256": "d3e056bd301109d3021ffacea2fa40941815dccfa8d54236dfee37ec3d35fa2f"
+      "bytes": 1018222,
+      "sha256": "2bd85cd2aac1d31a143ca76337b22afb9d5ba46fb1506ca5218f9cefbe4ad5a2"
     },
     {
       "path": "assets/r283/hwando/index.json",
@@ -103159,8 +103174,8 @@
     },
     {
       "path": "mob-3d-hf-r1410.js",
-      "bytes": 145296,
-      "sha256": "c3eb9758667c19febacdb7fc612ba4f3da2673d3de1bf140ec7549e0729deac1"
+      "bytes": 145346,
+      "sha256": "a4cf57998608a496a8fe4917ddc4e90d5c8c3d14a25d353e9c5818805095453e"
     },
     {
       "path": "mob-3d-hq-r1339.js",
@@ -105408,8 +105423,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 21081,
-  "totalBytes": 3002609178,
+  "fileCount": 21084,
+  "totalBytes": 3004411485,
   "webHTMLSha256": "d246c9da7f1333183371c0c27d628e63538ed9b2d681f58c7b1e8869239efe7f",
   "largest": [
     {

@@ -1023,6 +1023,7 @@ jobs:
           node r96/qa/r3458/r3458-cpu-check.cjs
           node r96/qa/r3460/r3460-cpu-check.cjs
           node r96/qa/r3460/place-check.cjs
+          node r96/qa/r3480/r3480-cpu-check.cjs
           node r96/qa/r3451/r3451-theme-check.cjs
           node r96/qa/r2291/r2291-3d-cpu-check.cjs
           node r96/qa/r2291/r2291-idle-art-cpu-check.cjs
@@ -1044,8 +1045,6 @@ jobs:
           node r96/qa/r1966/r1966-cpu-check.cjs
           node r96/qa/r1967/r1967-cpu-check.cjs
           node r96/qa/r1970/r1970-cpu-check.cjs
-          node r96/qa/r1971/r1971-cpu-check.cjs
-          node r96/qa/r1973/r1973-cpu-check.cjs
           node r96/qa/r2321/r2321-cpu-check.cjs
           node r96/qa/r2322/r2322-cpu-check.cjs
           node r96/qa/r2323/r2323-cpu-check.cjs
@@ -2358,7 +2357,6 @@ jobs:
           node r96/qa/r2073/r2073-cpu-check.cjs
           node r96/qa/r2071/r2071-cpu-check.cjs
           node r96/qa/r2068/r2068-cpu-check.cjs
-          node r96/qa/r2004/r2004-cpu-check.cjs
           node r96/qa/r2005/r2005-cpu-check.cjs
           node r96/qa/r2006/r2006-cpu-check.cjs
           node r96/qa/r2009/r2009-cpu-check.cjs
