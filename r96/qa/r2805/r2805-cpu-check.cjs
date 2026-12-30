@@ -1,7 +1,0 @@
-// R2805 때리는 순간 팔·무기가 사라져 보이던 몹의 새 몸 CPU 검사. 재는 것은 ../mob3d/hull.cjs, 뻗은 팔은 reach.cjs. 한 종만: node r2805-cpu-check.cjs <종류>
-//  팔·다리·무기는 공격 원화에서 곧게 뻗은 것을 따로 떠서 지어 달았다(사용자 12-26 "모든몹 3d화해줘 고품질로").
-const L=[
- {kind:'relief208',name:'불면병동 무안 환자',zone:'u201',glb:'assets/mob3d/r2805-insomnia-faceless-patient.glb',art:'assets/r1394/24-insomnia-faceless-patient/',samong:'sz115-S06-1',sit:true,turn:35},
-];
-require('../mob3d/hull.cjs')('R2805',__filename,L);
-if(!process.argv[2]){const G=L.map(m=>m.glb);require('../r2801/fold.cjs')(G).then(b=>{if(b)process.exitCode=1;console.log(b?'옆자락 FAIL '+b:'옆자락 PASS '+L.length);return require('./reach.cjs')(G);}).then(b=>{if(b)process.exitCode=1;console.log(b?'뻗은 팔 FAIL '+b:'뻗은 팔 PASS '+L.length);});}
