@@ -53814,8 +53814,13 @@
     },
     {
       "path": "assets/r3617/scene17.webp",
-      "bytes": 202350,
-      "sha256": "62152b48d2840152cd9a557d69046279cf1ee5602249990482f0557e6bfa1b26"
+      "bytes": 253088,
+      "sha256": "8d3a7615696d9a96707dce98def6a06cf26a6f349b0c2d5ad0012f132a295baa"
+    },
+    {
+      "path": "assets/r3618/scene18.webp",
+      "bytes": 245950,
+      "sha256": "3a0f52e547b73d206f6677f27ddd211dc6e9977568d7f77e781cf239a6899283"
     },
     {
       "path": "assets/r363/mobs/L102.webp",
@@ -105929,8 +105934,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 6638621,
-      "sha256": "ba820063759a7b7e43de28f55e78f35dd16006abec053032a21d82a17727fde3"
+      "bytes": 6638674,
+      "sha256": "d980aee3f67c7df86bf1e0bbd25c45f4f6c1f1affd9e5cdd5a125ea3bcf00cd0"
     },
     {
       "path": "ink-chars-r1090.js",
@@ -107404,8 +107409,13 @@
     },
     {
       "path": "samong-scene-props-r3617.js",
-      "bytes": 4020,
-      "sha256": "d05ffc43899d09804bc052fa069b2d49525379312775220c866a9dde8ede458f"
+      "bytes": 4790,
+      "sha256": "98b181ef4cef4bbb24c8b344a652cc9a25ed48464fc2920eddef3c46b6433e43"
+    },
+    {
+      "path": "samong-scene-swap-r3618.js",
+      "bytes": 4719,
+      "sha256": "6b72f860e56a0d8d3bf511c3fc61f0b71a06d25cbc40512a76cd97c0368287d1"
     },
     {
       "path": "samong-seats-r2760.js",
@@ -107419,8 +107429,8 @@
     },
     {
       "path": "samong-set-r1620.js",
-      "bytes": 41935,
-      "sha256": "dd375b4cd095cf9417817a2c93848aaf33d2c1f1d84ab18114e340e656917110"
+      "bytes": 42441,
+      "sha256": "83bfba2967a1a0436548f77abd7c87a1e32bbf56e03215cd31ac28eb42471a01"
     },
     {
       "path": "samong-set-r1621-rg.js",
@@ -108568,9 +108578,9 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 21713,
-  "totalBytes": 3123855742,
-  "webHTMLSha256": "ba820063759a7b7e43de28f55e78f35dd16006abec053032a21d82a17727fde3",
+  "fileCount": 21715,
+  "totalBytes": 3124158478,
+  "webHTMLSha256": "d980aee3f67c7df86bf1e0bbd25c45f4f6c1f1affd9e5cdd5a125ea3bcf00cd0",
   "largest": [
     {
       "path": "index.html",

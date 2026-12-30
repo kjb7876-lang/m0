@@ -20923,7 +20923,9 @@
     "assets/r3770/strip.webp",
     "assets/r3770/tape.webp",
     "assets/r3770/vault.webp",
-    "assets/r3770/wall.webp"
+    "assets/r3770/wall.webp",
+    "assets/r3618/scene18.webp",
+    "samong-scene-swap-r3618.js"
   ],
   "mediaPaths": [
     "assets/final42-r88/effects/081/atlas.png",
@@ -21998,5 +22000,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "bd241ec6dc6f74c75d1075e58016318a130b67ae85cc700c1a25754e650382f0"
+  "runtimeManifestSHA256": "a01ff700d593d0d185adf49b6353fb2afaac0cda751276780fe1392cc625c7c2"
 }
