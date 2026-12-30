@@ -72,11 +72,13 @@ if(typeof makeShot==='function'){const base=makeShot;makeShot=function(x,y,angle
  return base.apply(this,arguments);};}
 
 // ---- hitEnemy: 가시살 직격 → 폭발 · Z 타격 → 쪼개짐+불 · 가시 → 불 ------------------------------------
+/* R3740 이 버팀만큼 나눈 값이면 나누기 전으로: 불과 쪼개진 화살은 닿을 때 저마다 한 번 나뉜다 */
+const uncut=()=>{const k=window.__STORYWORLD_MOB_DENSITY_R3740__?.cut?.();return k>0?k:1;};
 if(typeof hitEnemy==='function'){const base=hitEnemy;hitEnemy=function(e,value,source){const r=base.apply(this,arguments);
  try{if(source&&source.r535==='lance'){const g=groups.get(source.r535G);if(g&&!g.done)detonate(g,e?e.x:source.x,e?e.y:source.y);}
   else if(r&&on&&source&&source.storyWER&&source.sourceHero===HERO&&source.sourceSlot==='w'&&Number.isFinite(value)&&e){
-   splitQ.push({x:e.x,y:e.y,from:e.id,value,cast:source.attackId9??'w'});if(e.hp>0)ignite(e,value);}
-  else if(r&&source&&source.r535==='storm'&&source.r535Final&&e){const v=value*TUNE.chain.qFinal;splitQ.push({x:e.x,y:e.y,from:e.id,value:v,cast:source.r535Final});if(e.hp>0)ignite(e,v);}
+   const v=value*uncut();splitQ.push({x:e.x,y:e.y,from:e.id,value:v,cast:source.attackId9??'w'});if(e.hp>0)ignite(e,v);}
+  else if(r&&source&&source.r535==='storm'&&source.r535Final&&e){const v=value*uncut()*TUNE.chain.qFinal;splitQ.push({x:e.x,y:e.y,from:e.id,value:v,cast:source.r535Final});if(e.hp>0)ignite(e,v);}
   else if(r&&source&&(source.r535==='shard'||source.r535==='petal')&&e&&e.hp>0)ignite(e,source.r535V);}catch(err){fail(err);}
  return r;};}
 

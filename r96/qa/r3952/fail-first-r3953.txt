@@ -1,0 +1,20 @@
+FAIL emberDragon 겉칠이 있다 
+FAIL emberDragon 겉칠이 가볍다(20만 바이트 이하) 
+FAIL 용의 비늘 틈에 불씨가 보인다(5% 이상) (0.0, 0.0)
+FAIL 불씨는 깊은 곳이 붉고 가운데가 밝다 
+FAIL adoptedEcho 겉칠이 있다 
+FAIL adoptedEcho 겉칠이 가볍다(20만 바이트 이하) 
+FAIL 두루마기가 남빛이다(85% 이상) (0.0, 0.0)
+FAIL 검게 가라앉지도 형광으로 뜨지도 않는다 [45, 46, 52]
+FAIL 8 / 15
+FAIL 먹 테두리를 먼저, 글씨를 위에 [ 'fill' ]
+FAIL 상태 줄과 같은 굵기, 모서리는 둥글게 {
+  font: '800 11px "Nanum Myeongjo","Noto Serif KR",Batang,serif',
+  textAlign: 'center',
+  fillStyle: '#c5c9bc',
+  shadowColor: '#080c09',
+  shadowBlur: 2
+}
+FAIL 상태 줄과 같은 먹빛 
+FAIL 글씨가 밝다 #c5c9bc
+FAIL 4 / 10
