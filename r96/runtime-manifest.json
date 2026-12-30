@@ -14,8 +14,8 @@
     },
     {
       "path": "action-r2130.js",
-      "bytes": 23698,
-      "sha256": "f709e07c4faee903f5b0ac5dd373a19e6a87b68fdef725b2bcbe2b74247962da"
+      "bytes": 23967,
+      "sha256": "36583b7f60ff634b3673d84616c4270aac61fb88049b885f02e7b9d50ccb389d"
     },
     {
       "path": "actor-tone-r453.js",
@@ -46559,13 +46559,13 @@
     },
     {
       "path": "assets/r2130/ink-crescent.webp",
-      "bytes": 291106,
-      "sha256": "e7d78c791c06424158f785638e8e6c58e14b71caf2721a97be90f5804a8b8e64"
+      "bytes": 256628,
+      "sha256": "8992dbcc832686079bbfcf095bc127f417935ceb662260beee1c1d48084de1bc"
     },
     {
       "path": "assets/r2130/ink-slash.webp",
-      "bytes": 184538,
-      "sha256": "34789215e4529064a11177a78f769288202ff176529eb19636513a7997c83fbd"
+      "bytes": 103436,
+      "sha256": "81ae3afde11a1efe2517581c1f89cc59cfa21fe06597358d009dec8441dab3f0"
     },
     {
       "path": "assets/r2180/foot-ring.webp",
@@ -84483,6 +84483,16 @@
       "sha256": "126dd9c68c5089a6f3cb326523058d5da65a19154c6360cbf04007c68deb643b"
     },
     {
+      "path": "assets/r3952/ep1b07-flame-dragon-paint.webp",
+      "bytes": 171790,
+      "sha256": "f1d1cea74032f62e08b90a1b3b566630d5a8355525c53c6944da4a6b5dc2811e"
+    },
+    {
+      "path": "assets/r3952/u206-blue-remnant-paint.webp",
+      "bytes": 53544,
+      "sha256": "21c7f018ec40ce399a9137be4345a45b30f44770e8b94efe5c49bc5725ecf71f"
+    },
+    {
       "path": "assets/r4000/OFL.txt",
       "bytes": 8779,
       "sha256": "fb8d085c8397fb0744e04066204bbc1f9be86cb700b02a70ea047349cc1df767"
@@ -105809,8 +105819,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 6638426,
-      "sha256": "7af49ef2b7500f23748ef39159e680b9fb02e3ce3bf4c991333d536cc44b7084"
+      "bytes": 6638567,
+      "sha256": "84cb7741cf7a3365d2b8de64692ae32d3b0784a03d6a769a534cef79ebf7ade3"
     },
     {
       "path": "ink-chars-r1090.js",
@@ -106104,8 +106114,8 @@
     },
     {
       "path": "mob-3d-hf-r1410.js",
-      "bytes": 149732,
-      "sha256": "9e022afccb6902b20e29897eec01c6b65722de2f0b5656f2c54b99077b92fbe9"
+      "bytes": 149887,
+      "sha256": "1ff50ef4f1666d76eb45416f846633d2a5443ede862368417e985a906fbcee27"
     },
     {
       "path": "mob-3d-hq-r1339.js",
@@ -106708,6 +106718,16 @@
       "sha256": "de63802ac87e49b1b3b276e2f35e57aaad58d8e5c9258ac9b46561c8c9dd0c1d"
     },
     {
+      "path": "panel-plain-r3955.js",
+      "bytes": 14603,
+      "sha256": "52af7e0bda55ede7169deb4698610cefb5c70bc60ed22ec8c4a548a58bb0340b"
+    },
+    {
+      "path": "panel-words-r3954.js",
+      "bytes": 19723,
+      "sha256": "7dd03d14cf8929ec02f64194312c7e60e6dfde3a3cb56035a1965f1822d4cd6a"
+    },
+    {
       "path": "passages-r838.js",
       "bytes": 22611,
       "sha256": "ad9b210b64a77582824506ec234d5ac7b784f9e1631b3f723265dfff0f7d1472"
@@ -107116,6 +107136,11 @@
       "path": "render-lod-r287.js",
       "bytes": 23902,
       "sha256": "e08021e33d9569a82c6f84f99c74db1583d09d4a47f3ff7080e716b080ccc8c9"
+    },
+    {
+      "path": "reward-bell-r3956.js",
+      "bytes": 1986,
+      "sha256": "0cb8b8f3b0ce1c9aaceb1048ee0f588e26a3d85c841d742b0df7c849c05800d4"
     },
     {
       "path": "reward-throw-r1262.js",
@@ -108174,8 +108199,8 @@
     },
     {
       "path": "ui-upgrades-r222.js",
-      "bytes": 8667,
-      "sha256": "e4a29248249cedbeead2fd7760775904e5f5a609acdca33c70d89fb2d9607a2f"
+      "bytes": 8937,
+      "sha256": "7e1390110a14ad2c1ba21001b6d7a5e25d23dc235db11f3ca71027d64c710e6c"
     },
     {
       "path": "upgrades-r169.js",
@@ -108269,8 +108294,8 @@
     },
     {
       "path": "visual-r90.js",
-      "bytes": 22885,
-      "sha256": "687fb3d78590497dae8383a7a283a58b4ac175f9786e192bcffbe951fe7f9302"
+      "bytes": 22950,
+      "sha256": "e5402f1b918e2c76f1bd6500251676dd97f80e2f116aa45bbf743571ec7ab505"
     },
     {
       "path": "visual-r91.js",
@@ -108428,9 +108453,9 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 21685,
-  "totalBytes": 3120221685,
-  "webHTMLSha256": "7af49ef2b7500f23748ef39159e680b9fb02e3ce3bf4c991333d536cc44b7084",
+  "fileCount": 21690,
+  "totalBytes": 3120368651,
+  "webHTMLSha256": "84cb7741cf7a3365d2b8de64692ae32d3b0784a03d6a769a534cef79ebf7ade3",
   "largest": [
     {
       "path": "index.html",
