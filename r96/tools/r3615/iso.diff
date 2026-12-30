@@ -1,0 +1,18 @@
+--- /tmp/w/old/iso.py	2026-12-30 01:51:56.440187486 +0000
++++ /tmp/w/bl/iso.py	2026-12-30 01:51:56.466382036 +0000
+@@ -57,6 +57,7 @@
+     if emit: b.inputs['Emission Color'].default_value=(*emit[:3],1);b.inputs['Emission Strength'].default_value=emit[3]
+     if alpha is not None: b.inputs['Alpha'].default_value=alpha
+     return m
++from look3d import mat,light,axes   # R3615 새 겉면·빛
+ def bounds(objs):
+     dg=bpy.context.evaluated_depsgraph_get();lo=[1e9]*3;hi=[-1e9]*3;u=[1e9,-1e9];v=[1e9,-1e9];pts=[]
+     for o in objs:
+@@ -117,6 +118,7 @@
+     s.render.resolution_x=W;s.render.resolution_y=H;s.render.resolution_percentage=100
+     if samples:s.cycles.samples=samples
+     for i,o in enumerate(O):o.pass_index=i+1
++    axes(O)
+     st=s.render.image_settings
+     try:st.media_type='MULTI_LAYER_IMAGE'
+     except Exception:pass

@@ -1343,7 +1343,7 @@ jobs:
           node r96/qa/spirit-beasts/combat.cjs
           node r96/qa/spirit-beasts/package.cjs
           node --unhandled-rejections=strict r96/qa/sw38/events.cjs
-          for t in budget motion scene review signal episode; do node r96/qa/sw713/$t.cjs || exit 1; done
+          for t in budget motion scene review signal episode episode-shape clones; do node r96/qa/sw713/$t.cjs || exit 1; done
           node r96/qa/sw34/follow.cjs
       - name: R1281 영웅 전환 그림 기억 정리·칸 누를 때 미리 받기 CPU 검사
         run: node r96/qa/r1281/r1281-cpu-check.cjs
@@ -1414,7 +1414,7 @@ jobs:
       - name: R1442 samong episode/reverse mobs keep their own 2D art (fill clones use the samong art, elites use the single-name approved sheet, no host-mob flash while a sheet loads, storyteller RG-3) CPU check
         run: node r96/qa/r1442/r1442-cpu-check.cjs
       - name: R1522 reverse-to-ending final text — R-04 diner zones use apron diner and applause shades, reverse ascent guards never keep borrowed host names CPU check
-        run: node r96/qa/r1522/r1522-cpu-check.cjs && node r96/qa/r1522/r1522-judge-cpu-check.cjs && node r96/qa/r1522/r1522-a2a3-cpu-check.cjs
+        run: node r96/qa/r1522/r1522-cpu-check.cjs && node r96/qa/r1522/r1522-judge-cpu-check.cjs && node r96/qa/r1522/r1522-a2a3-cpu-check.cjs && node r96/qa/r1522/r1522-a4b1-cpu-check.cjs
       - name: Check R1523 prop base burial keeps wide bases whole
         run: node r96/qa/r1523/r1523-cpu-check.cjs
       - name: Check R1524 hwando ink clones replay recorded commands
@@ -1769,7 +1769,7 @@ jobs:
         run: |
           node r96/qa/r1591/r1591-cpu-check.cjs
           # R1950-R1955 reverse-dream bosses show only in their own rooms and the survival west door
-          node r96/qa/r1950/r1950-cpu-check.cjs
+          node r96/qa/r1950/r1950-cpu-check.cjs && node r96/qa/r3660/r3660-cpu-check.cjs
           # R1821 per-part boss tables merge into the same overlay without touching each other
           node r96/qa/r1821/r1821-cpu-check.cjs
           # R1835 boss clones get their own 3D body and never take the boss's, dream tables name the real host rooms
@@ -2762,7 +2762,9 @@ jobs:
       - name: R1572 누른 기본 공격이 군무·출혈에 헛스윙으로 사라지지 않기(CPU)
         run: node r96/qa/r1572/r1572-cpu-check.cjs
       - name: R1740 이야기 맵 꾸밈(엔딩부터 거꾸로) — 자료·그림·길·끄기(CPU)
-        run: node r96/qa/r1740/r1740-cpu-check.cjs
+        run: |
+          node r96/qa/r1740/r1740-cpu-check.cjs
+          node r96/qa/r3615/r3615-cpu-check.cjs
       - name: R1740 서로 거의 같던 이야기 지역마다 다른 지도(CPU)
         run: |
           node r96/qa/r1740/r1740-plans-cpu-check.cjs
