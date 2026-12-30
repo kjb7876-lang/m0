@@ -77,7 +77,7 @@ function viewRow(){const sec=$('cameraSettingsR63');if(!sec)return;let row=$('vi
  if(!row){row=document.createElement('label');row.id='viewRowR1280';row.innerHTML='시야 범위 <output></output><input type="range" id="viewRangeR1280" min="0.7" max="2" step="0.05"><small>0.7배 = 영웅이 크게 · 1.5배 = PC 기본 · 2배 = 가장 넓게</small>';
   const h=sec.querySelector(':scope>h3');if(h)h.after(row);else sec.prepend(row);const s=row.querySelector('input');
   s.oninput=()=>{try{const sp=splitView(s.value);CAM()?.setFactor?.(sp.cam);VIEW()?.set?.(sp.view);const c=$('cameraFactorR63');if(c)c.value=String(sp.cam);const v=$('viewFactorR217');if(v)v.value=String(sp.view);out();}catch(e){fail(e);}};
-  s.onchange=s.oninput;const rs=$('cameraResetR63');if(rs&&!rs.dataset.r1280){rs.dataset.r1280='1';rs.addEventListener('click',()=>{try{VIEW()?.set?.(1);const v=$('viewFactorR217');if(v)v.value='1';setTimeout(refresh,0);}catch(e){fail(e);}});}
+  s.onchange=s.oninput;const rs=$('cameraResetR63');if(rs&&!rs.dataset.r1280){rs.dataset.r1280='1';rs.addEventListener('click',()=>{try{const V=VIEW(),b=V?.reset?V.reset():V?.set?.(1);/* R3716: 휴대폰 무한생존의 기본은 0.85 */const v=$('viewFactorR217');if(v)v.value=String(b??1);setTimeout(refresh,0);}catch(e){fail(e);}});}
   stats.merged++;}
  const s=$('viewRangeR1280');if(document.activeElement!==s){const f=VIEW()?.factor?.()??(+$('viewFactorR217')?.value||1);const nv=String(joinView(camNow(),f));if(s.value!==nv)s.value=nv;}out();}
 // ---- 모으기 ----

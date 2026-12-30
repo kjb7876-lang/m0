@@ -28,17 +28,17 @@ const BORROWED={dist06:'검은기둥 주문사',ep1a10:'유리 망령',ep1a11:'�
  for(const z of ['murder01','murder02','murder03']){ok(!on[z].some(e=>e.look),z+' 다른 지역 그림을 빌려 그리지 않음');ok(on[z].some(e=>e.tint),z+' 색 변형이 있음');}ok(on.dist06.filter(e=>e.tint).length>=16,'추락의 색 변형 '+on.dist06.filter(e=>e.tint).length);
  ok(on.dist06.filter(e=>e.tint).every(e=>/타락천사|파수악마/.test(e.as)),'추락 색 변형은 추락 몹');
  const role=JSON.parse(h.run(`(()=>{const T=window.__STORYWORLD_THEME_MOBS_R3450__,X=window.__STORYWORLD_DYS_RANGED_R1210__;const f=on=>{T.set({on});const L=makeRoom('dist06','STORY').enemies.filter(e=>/^dist06-m1/.test(e.nativeId||''));return L.map(e=>{e.spawnState='active';return [e.id,X.effRole(e),X.eligible(e)].join();});};const a=f(true),b=f(false);T.set({on:true});return JSON.stringify([a,b]);})()`));
- // 사용자 규칙(R2680): 공격은 보이는 몸대로 → 검을 든 타락천사로 선 자리는 다가와 치고, 끄면 원래 주문사처럼 쏜다. 마릿수는 같다.
- ok(role[0].length===role[1].length&&role[0].length>10&&!role[0].some(x=>/ranged/.test(x)),'추락의 색 변형은 보이는 몸대로 근접 '+role[0].filter(x=>/ranged/.test(x)));ok(role[1].filter(x=>/ranged,true/.test(x)).length>10,'끄면 원래 주문사 그대로');
+ // 사용자 규칙(R2680): 공격은 보이는 몸대로. R3450 에서는 검을 든 타락천사가 이 자리에 서서 다가와 쳤고, R3460 부터는 화로를 든 새 몸이 서서 주문사처럼 쏜다. 마릿수는 같다.
+ ok(role[0].length===role[1].length&&role[0].length>10&&role[0].filter(x=>!/ward-champion/.test(x)).every(x=>/,ranged,/.test(x)),'추락의 화로지기(R3460 새로 지은 쏘는 몸)는 원래 주문사 자리에서 그대로 쏨 '+role[0].filter(x=>!/ranged/.test(x)));ok(role[1].filter(x=>/ranged,true/.test(x)).length>10,'끄면 원래 주문사 그대로');
  // ── 3-1. 표에 적은 색 변형은 저마다 한 마리 이상 서고, 색 변형 때문에 멀리서 쏘던 몹이 다가와 치는 몹으로 바뀌지 않는다(제 지역에 쏘는 몸이 없는 추락만 예외)
  const VR=JSON.parse(h.run(`(()=>{const T=window.__STORYWORLD_THEME_MOBS_R3450__;return JSON.stringify(T.variants.map(([z,,l])=>[z,l.map(q=>q.label)]));})()`));
  for(const [z,ls] of VR){for(const l of ls)ok(on[z].filter(e=>e.shown.includes(l)).length>=2,`${z} 색 변형 '${l}' ${on[z].filter(e=>e.shown.includes(l)).length}마리`);
   if(ls.length>1){const c=ls.map(l=>on[z].filter(e=>e.shown.includes(l)).length);ok(Math.max(...c)<=Math.min(...c)*4,`${z} 색 변형이 한쪽으로 쏠리지 않음 ${c}`);}}
  const rg=JSON.parse(h.run(`(()=>{const T=window.__STORYWORLD_THEME_MOBS_R3450__,X=window.__STORYWORLD_DYS_RANGED_R1210__,S=window.__STORYWORLD_MOB_ROSTER_R2291__,o={};for(const z of ${JSON.stringify(VR.map(v=>v[0]))})o[z]=[false,true].map(on=>{T.set({on});return makeRoom(z,'STORY').enemies.filter(e=>!e.boss&&!/:r74-patrol:/.test(e.id)).map(e=>{S.see(e);return X.effRole(e)==='ranged'?1:0;}).join('');});T.set({on:true});return JSON.stringify(o);})()`));
- for(const [z,[a,b]] of Object.entries(rg))if(z!=='dist06')ok(a===b,`${z} 쏘는 몹의 자리 그대로 ${[a,b].map(x=>x.replace(/0/g,'').length)}`);
+ for(const [z,[a,b]] of Object.entries(rg))ok(a===b,`${z} 쏘는 몹의 자리 그대로 ${[a,b].map(x=>x.replace(/0/g,'').length)}`);
  // ── 4. 회귀: 수·자리·체력·피해·속도·물결은 끈 때와 같다. 끄면 옛 이름
  const off=read(false,'STORY');for(const z of Object.keys(off)){const a=off[z].map(e=>e.s).join('\n'),b=(on[z]||[]).map(e=>e.s).join('\n');ok(a===b,z+' 수치 그대로');}
- ok(off.ep1b01.some(e=>/^유리 망령/.test(e.nm)),'끄면 옛 순찰');for(const z of ['dist00','dist03','dist05','ep1a09','ep1b09','kair03','ep1a09b'])if(off[z])ok(off[z].map(e=>e.shown).join()===on[z].map(e=>e.shown).join(),z+' 는 켜도 끈 때와 같음');
+ ok(off.ep1b01.some(e=>/^유리 망령/.test(e.nm)),'끄면 옛 순찰');for(const z of ['dist00','dist01','dist05','ep1a09','ep1b09','last304','ep1a09b']/* dist03·kair03 은 R3460 에서 새 몹이 하나씩 생김 */)if(off[z])ok(off[z].map(e=>e.shown).join()===on[z].map(e=>e.shown).join(),z+' 는 켜도 끈 때와 같음');
  // ── 5. 이야기의 꿈 층도 같은 규칙
  const dream=read(true,'DREAM',['dist06','ep1b01','cult01','murder01','hando02']);for(const [z,L] of Object.entries(dream))for(const nm of (BORROWED[z]||'').split('|'))ok(!L.some(e=>!e.boss&&kin(z,e)===nm),`꿈 층 ${z}: ${nm}`);
  // ── 6. 사몽: 장마다 고르는 규칙(그림을 다 고른 뒤 roster.see 가 묻는다)과 보스 길 호위

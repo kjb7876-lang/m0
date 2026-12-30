@@ -1,0 +1,109 @@
+ok   검사가 원래 문제를 잡는다: 고치기 전에는 여덟을 0.1초마다 치면 넉 초의 절반 넘게 떤다
+FAIL 같은 싸움에서 센 반동은 넉 초에 아홉 번까지, 떠는 시간은 셋에 하나 아래다  Error: strike-focus-r3790.js 없음
+    at W (/home/user/m0/r96/qa/r3790/r3790-cpu-check.cjs:5:173)
+    at storm (/home/user/m0/r96/qa/r3790/r3790-cpu-check.cjs:12:28)
+    at /home/user/m0/r96/qa/r3790/r3790-cpu-check.cjs:14:63
+    at ok (/home/user/m0/r96/qa/r379
+FAIL 센 한 방 하나의 세기는 예전 그대로다  Error: strike-focus-r3790.js 없음
+    at W (/home/user/m0/r96/qa/r3790/r3790-cpu-check.cjs:5:173)
+    at single (/home/user/m0/r96/qa/r3790/r3790-cpu-check.cjs:15:36)
+    at /home/user/m0/r96/qa/r3790/r3790-cpu-check.cjs:16:57
+    at ok (/home/user/m0/r96/qa/r37
+FAIL 보통 몹을 쓰러뜨린 한 방은 보통 타격의 두 배 넘게 또렷하고 .3초 안에 멎는다(고치기 전에는 같았다)  Error: strike-focus-r3790.js 없음
+    at W (/home/user/m0/r96/qa/r3790/r3790-cpu-check.cjs:5:173)
+    at kill (/home/user/m0/r96/qa/r3790/r3790-cpu-check.cjs:17:34)
+    at /home/user/m0/r96/qa/r3790/r3790-cpu-check.cjs:18:101
+    at ok (/home/user/m0/r96/qa/r379
+FAIL 안 죽은 보통 타격은 예전 그대로다  Error: strike-focus-r3790.js 없음
+    at W (/home/user/m0/r96/qa/r3790/r3790-cpu-check.cjs:5:173)
+    at plain (/home/user/m0/r96/qa/r3790/r3790-cpu-check.cjs:17:168)
+    at /home/user/m0/r96/qa/r3790/r3790-cpu-check.cjs:19:54
+    at ok (/home/user/m0/r96/qa/r37
+FAIL 처치는 센 반동 뒤 .25초부터 다시 또렷하고, 그 전에는 보통 타격으로 센다  Error: strike-focus-r3790.js 없음
+    at W (/home/user/m0/r96/qa/r3790/r3790-cpu-check.cjs:5:173)
+    at g (/home/user/m0/r96/qa/r3790/r3790-cpu-check.cjs:20:75)
+    at /home/user/m0/r96/qa/r3790/r3790-cpu-check.cjs:20:299
+    at ok (/home/user/m0/r96/qa/r3790/r
+FAIL 한꺼번에 열을 쓰러뜨려도 센 반동은 한 번이다  Error: strike-focus-r3790.js 없음
+    at W (/home/user/m0/r96/qa/r3790/r3790-cpu-check.cjs:5:173)
+    at /home/user/m0/r96/qa/r3790/r3790-cpu-check.cjs:21:45
+    at ok (/home/user/m0/r96/qa/r3790/r3790-cpu-check.cjs:4:47)
+    at Object.<anonymous> (/home/user/m0
+FAIL 우두머리·중간 우두머리가 맞는 반동과 우두머리 처치는 건드리지 않는다  Error: strike-focus-r3790.js 없음
+    at W (/home/user/m0/r96/qa/r3790/r3790-cpu-check.cjs:5:173)
+    at g (/home/user/m0/r96/qa/r3790/r3790-cpu-check.cjs:22:77)
+    at /home/user/m0/r96/qa/r3790/r3790-cpu-check.cjs:23:24
+    at ok (/home/user/m0/r96/qa/r3790/r3
+FAIL 움직임 줄이기·화면 반동 0·협동에서는 처치에도 흔들리지 않는다  Error: strike-focus-r3790.js 없음
+    at W (/home/user/m0/r96/qa/r3790/r3790-cpu-check.cjs:5:173)
+    at kill (/home/user/m0/r96/qa/r3790/r3790-cpu-check.cjs:17:34)
+    at /home/user/m0/r96/qa/r3790/r3790-cpu-check.cjs:24:103
+    at Array.every (<anonymous>)
+   
+FAIL 소환수·동행이 쓰러뜨린 것은 화면을 치지 않는다  Error: strike-focus-r3790.js 없음
+    at W (/home/user/m0/r96/qa/r3790/r3790-cpu-check.cjs:5:173)
+    at /home/user/m0/r96/qa/r3790/r3790-cpu-check.cjs:25:46
+    at ok (/home/user/m0/r96/qa/r3790/r3790-cpu-check.cjs:4:47)
+    at Object.<anonymous> (/home/user/m0
+FAIL 여덟을 한꺼번에 때리면 셋은 크게(.9배 이상), 나머지 다섯은 .5배 안팎, 모두 그림은 있다  Error: strike-focus-r3790.js 없음
+    at W (/home/user/m0/r96/qa/r3790/r3790-cpu-check.cjs:5:173)
+    at crowd (/home/user/m0/r96/qa/r3790/r3790-cpu-check.cjs:27:37)
+    at /home/user/m0/r96/qa/r3790/r3790-cpu-check.cjs:29:75
+    at ok (/home/user/m0/r96/qa/r379
+FAIL 그림이 덮는 넓이가 예전보다 줄어든다(여덟 .75배, 열여섯 .6배 아래)  Error: strike-focus-r3790.js 없음
+    at W (/home/user/m0/r96/qa/r3790/r3790-cpu-check.cjs:5:173)
+    at crowd (/home/user/m0/r96/qa/r3790/r3790-cpu-check.cjs:27:37)
+    at r (/home/user/m0/r96/qa/r3790/r3790-cpu-check.cjs:30:69)
+    at /home/user/m0/r96/qa/r379
+FAIL 넷까지는 예전 그대로다  Error: strike-focus-r3790.js 없음
+    at W (/home/user/m0/r96/qa/r3790/r3790-cpu-check.cjs:5:173)
+    at crowd (/home/user/m0/r96/qa/r3790/r3790-cpu-check.cjs:27:37)
+    at /home/user/m0/r96/qa/r3790/r3790-cpu-check.cjs:31:51
+    at Array.every (<anonymous>)
+   
+FAIL 작은 그림은 먼저 끝나고(.26초 안) 큰 그림은 예전 길이(.4초)를 다 쓴다  Error: strike-focus-r3790.js 없음
+    at W (/home/user/m0/r96/qa/r3790/r3790-cpu-check.cjs:5:173)
+    at crowd (/home/user/m0/r96/qa/r3790/r3790-cpu-check.cjs:27:37)
+    at /home/user/m0/r96/qa/r3790/r3790-cpu-check.cjs:32:66
+    at ok (/home/user/m0/r96/qa/r379
+FAIL 겨눈 적은 멀리 있어도 크게 남고, 나머지는 영웅에게 가까운 순서다  Error: strike-focus-r3790.js 없음
+    at W (/home/user/m0/r96/qa/r3790/r3790-cpu-check.cjs:5:173)
+    at crowd (/home/user/m0/r96/qa/r3790/r3790-cpu-check.cjs:27:37)
+    at /home/user/m0/r96/qa/r3790/r3790-cpu-check.cjs:33:61
+    at ok (/home/user/m0/r96/qa/r379
+FAIL 쓰러진 적은 멀어도 크게 남는다  Error: strike-focus-r3790.js 없음
+    at W (/home/user/m0/r96/qa/r3790/r3790-cpu-check.cjs:5:173)
+    at /home/user/m0/r96/qa/r3790/r3790-cpu-check.cjs:34:37
+    at ok (/home/user/m0/r96/qa/r3790/r3790-cpu-check.cjs:4:47)
+    at Object.<anonymous> (/home/user/m0
+FAIL 헌터 불꽃은 큰 셋도 예전 떼 크기(.7배)를 넘지 않는다  Error: strike-focus-r3790.js 없음
+    at W (/home/user/m0/r96/qa/r3790/r3790-cpu-check.cjs:5:173)
+    at crowd (/home/user/m0/r96/qa/r3790/r3790-cpu-check.cjs:27:37)
+    at /home/user/m0/r96/qa/r3790/r3790-cpu-check.cjs:35:54
+    at ok (/home/user/m0/r96/qa/r379
+FAIL 튀는 조각도 한 묶음에 넷까지만 나온다  Error: strike-focus-r3790.js 없음
+    at W (/home/user/m0/r96/qa/r3790/r3790-cpu-check.cjs:5:173)
+    at g (/home/user/m0/r96/qa/r3790/r3790-cpu-check.cjs:36:53)
+    at /home/user/m0/r96/qa/r3790/r3790-cpu-check.cjs:36:221
+    at ok (/home/user/m0/r96/qa/r3790/r
+FAIL 피해·체력·자리는 켜나 끄나 똑같다  Error: strike-focus-r3790.js 없음
+    at W (/home/user/m0/r96/qa/r3790/r3790-cpu-check.cjs:5:173)
+    at g (/home/user/m0/r96/qa/r3790/r3790-cpu-check.cjs:38:51)
+    at /home/user/m0/r96/qa/r3790/r3790-cpu-check.cjs:38:262
+    at ok (/home/user/m0/r96/qa/r3790/r
+FAIL 끄면 예전 그대로이고, 방이 바뀌어도 첫 한 방은 또렷하다  Error: strike-focus-r3790.js 없음
+    at W (/home/user/m0/r96/qa/r3790/r3790-cpu-check.cjs:5:173)
+    at kill (/home/user/m0/r96/qa/r3790/r3790-cpu-check.cjs:17:34)
+    at /home/user/m0/r96/qa/r3790/r3790-cpu-check.cjs:39:114
+    at ok (/home/user/m0/r96/qa/r379
+FAIL 이상한 값에도 오류가 없다  Error: strike-focus-r3790.js 없음
+    at W (/home/user/m0/r96/qa/r3790/r3790-cpu-check.cjs:5:173)
+    at /home/user/m0/r96/qa/r3790/r3790-cpu-check.cjs:40:34
+    at ok (/home/user/m0/r96/qa/r3790/r3790-cpu-check.cjs:4:47)
+    at Object.<anonymous> (/home/user/m0
+FAIL 원본=배포 사본=목록, 게임 페이지(R2400 뒤)·공개 확인·CI 에 연결  Error: ENOENT: no such file or directory, open '/home/user/m0/r96/client-source/strike-focus-r3790.js'
+    at Object.openSync (node:fs:560:18)
+    at Object.readFileSync (node:fs:444:35)
+    at sha (/home/user/m0/r96/qa/r3790/r3790-cpu-check.cjs:41:52)
+    at 
+R3790 CPU 1/22

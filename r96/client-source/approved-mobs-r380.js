@@ -46,7 +46,7 @@ function relocate(r,id,l){if(!prefs.on||!r||!Array.isArray(r.enemies)||l==='DREA
   src.slice(0,4).forEach((e,i)=>{e.r380From=e.name;if(!e.r248Key)e.r248Key='가짜 자비 수집가';e.name=MECH+' '+(i+1);e.r380Mech=true;stats.added++;});}
  // 개명해도 R248 공격 효과·상태이상 조회 키(r248Key)는 옛 이름으로 둔다(Codex P1, 전투 밸런스 보존).
  // R381: 검수 목록 v18 05·06·17 개명(같은 몹 그대로, 이름만) — "갈망의 도시짐승삭제하고 약을 갈망하는 자로", "그자리에 … 암시장의 수상한 자로", "명명 늪에서 되살아난 혼령체".
- for(const [z,from,to] of RENAME)if(id===z)for(const e of r.enemies){if(!e||e.boss||e.r381Renamed)continue;const n=String(e.name||'');if(n.includes(from)){e.r381From=n;if(!e.r248Key)e.r248Key=from;e.name=n.replace(from,to);if(typeof e.r373Name==='string')e.r373Name=e.r373Name.replace(from,to);e.r381Renamed=true;stats.renamed++;}}
+ for(const [z,from,to] of RENAME)if(id===z)for(const e of r.enemies){if(!e||e.boss||e.r381Renamed)continue;const n=String(e.name||'');if(n.includes(from)&&!n.includes(to)){/* R3453 이미 바뀐 이름(순찰이 물려받은 것)은 다시 바꾸지 않는다 */e.r381From=n;if(!e.r248Key)e.r248Key=from;e.name=n.replace(from,to);if(typeof e.r373Name==='string')e.r373Name=e.r373Name.replace(from,to);e.r381Renamed=true;stats.renamed++;}}
  balance(r,id,l);
  return r;}
 // ── R383 밸런스(사용자 2026-11-07 "30마리밸런스바꿔도됨") ──
