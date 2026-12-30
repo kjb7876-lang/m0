@@ -1342,7 +1342,7 @@ jobs:
           node r96/qa/spirit-beasts/combat.cjs
           node r96/qa/spirit-beasts/package.cjs
           node --unhandled-rejections=strict r96/qa/sw38/events.cjs
-          for t in budget motion scene review signal episode episode-shape; do node r96/qa/sw713/$t.cjs || exit 1; done
+          for t in budget motion scene review signal episode episode-shape clones; do node r96/qa/sw713/$t.cjs || exit 1; done
           node r96/qa/sw34/follow.cjs
       - name: R1281 영웅 전환 그림 기억 정리·칸 누를 때 미리 받기 CPU 검사
         run: node r96/qa/r1281/r1281-cpu-check.cjs
