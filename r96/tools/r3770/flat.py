@@ -35,6 +35,8 @@ def rend(n):
     im=np.asarray(Image.open('/tmp/r3770/r_%s.png'%n).convert('RGBA')).astype(float)/255; m=im.shape[0]; k=m//C; assert m%C==0; al=im[...,3]; p=im[...,:3]*al[...,None]; p=p.reshape(C,k,C,k,3).mean((1,3)); al=al.reshape(C,k,C,k).mean((1,3)); al=np.where(al<.02,0,al)
     rgb=np.where(al[...,None]>0,p/np.maximum(al[...,None],1e-4),0); g=np.arange(C); e=np.minimum(g,C-1-g); al=al*np.clip(e/3,0,1)[None,:]*np.clip(e/3,0,1)[:,None]
     L=(rgb*[.21,.72,.07]).sum(-1,keepdims=True); rgb=np.clip((rgb-.02)*1.16,0,1)*.95+L*.05                      # 어두운 데는 더 깊게
+    if n=='sword':                      # 싸움 중에 검은 덩어리로 묻히지 않게 왼쪽 위 가장자리에 옅은 달빛 테
+        sh=np.zeros_like(al); sh[4:,3:]=al[:-4,:-3]; e2=np.clip(al-sh,0,1)*(al>.5); rgb=np.clip(rgb+e2[...,None]*np.array([.20,.33,.52]),0,1)
     return Image.fromarray((np.clip(np.dstack([rgb,al]),0,1)*255+.5).astype(np.uint8))
 for i,n in((0,'sword'),(1,'hand'),(2,'grave'),(5,'stone'),(7,'blade')): cell(i,rend(n))
 cell(3,crest); cell(4,ash); cell(6,spark)

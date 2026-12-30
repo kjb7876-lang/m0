@@ -52289,8 +52289,8 @@
     },
     {
       "path": "assets/r3770/dist04.webp",
-      "bytes": 142256,
-      "sha256": "b95f457bb786da81879d1d72eadeed887674ee84c231aae678857e5eb84ef213"
+      "bytes": 143470,
+      "sha256": "3d88db6a0905cdbc83346d13c05c82448344bac8fde2e84fe7c487075557a67a"
     },
     {
       "path": "assets/r3770/floor.webp",
@@ -52299,8 +52299,8 @@
     },
     {
       "path": "assets/r3770/fx.webp",
-      "bytes": 263134,
-      "sha256": "8f98f45358b12148e269513e6de3be2682c8cb3ad15ab1435c50808ddfb58c7a"
+      "bytes": 314626,
+      "sha256": "0b545cff5f5b1e2496ee188ecaf5d93aad487a570428d219c6db78abc135a852"
     },
     {
       "path": "assets/r378/orgel-0.webp",
@@ -100504,8 +100504,8 @@
     },
     {
       "path": "boss-light-r3770.js",
-      "bytes": 27690,
-      "sha256": "96739d6cc2199af670290ba56bf3bb0e14e43fbcdd63ac68bc57ec9d011389d0"
+      "bytes": 28280,
+      "sha256": "ee3e8b31dc53ccebf0668f8fe247a1fdfe1aa59cd8d5d12d794402ff5c6bda2c"
     },
     {
       "path": "boss-meteor-r241.js",
@@ -105239,7 +105239,7 @@
     }
   ],
   "fileCount": 21047,
-  "totalBytes": 2981497089,
+  "totalBytes": 2981550385,
   "webHTMLSha256": "7bcd2ec28e277ea66c558bba9df84e624203183d1a78e9d2c9dc1f4fdcf75ec8",
   "largest": [
     {
