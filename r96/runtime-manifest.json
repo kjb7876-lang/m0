@@ -6699,8 +6699,8 @@
     },
     {
       "path": "assets/mob3d/r3454-rain-pages.glb",
-      "bytes": 754456,
-      "sha256": "2c598523b4e2cc05257dbd2ebbb34b11e9fc9f8a2e64f36d898e1eb747101716"
+      "bytes": 581648,
+      "sha256": "8864aaab9a353ef036e306fecd906cb2279759a766f59823495f0d864778941e"
     },
     {
       "path": "assets/mob3d/r3454-smiling-audience.glb",
@@ -6714,13 +6714,13 @@
     },
     {
       "path": "assets/mob3d/r3454-unsaved-voices.glb",
-      "bytes": 426720,
-      "sha256": "606bea0b7cde10ee1d10855194ffdd2e2d63e0102644d65a62017897e8f2843b"
+      "bytes": 295892,
+      "sha256": "b24b71b5d1cb788c7f1742ce3641c08948701af89374f89ad24e0676fc0d81aa"
     },
     {
       "path": "assets/mob3d/r3454-wet-receipt.glb",
-      "bytes": 558952,
-      "sha256": "afc0bc77dc89e96904648a0a76b05e49bef5573a676f16d999bc6b72a346df3a"
+      "bytes": 513120,
+      "sha256": "68420193a706a94e14520b159f22ff96c3c78e7a5dc88b06875beb613f7514fe"
     },
     {
       "path": "assets/mob3d/r3455-six-things-shadow.glb",
@@ -104934,7 +104934,7 @@
     }
   ],
   "fileCount": 20986,
-  "totalBytes": 2992174683,
+  "totalBytes": 2991825215,
   "webHTMLSha256": "e368b626d23480a1d722556217e1a8d68428f4d23d1fe5d881e379a645c8846f",
   "largest": [
     {

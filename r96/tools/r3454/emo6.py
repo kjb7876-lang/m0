@@ -76,7 +76,7 @@ def receipt():
     TL=ribbon(a,R,RC[2],[V(0,Y(372),-.08),V(.03,Y(408),-.20),V(-.05,Y(440),-.38),V(.04,Y(466),-.58),V(.12,Y(474),-.76),V(.04,Y(456),-.92)],[.095,.10,.09,.075,.055,.008],'t','hips',N=6,n=34,side=(1,.15,0),tw=40);T2=ribbon(a,R,RC[1],[V(-.03,Y(380),-.06),V(-.10,Y(420),-.12),V(-.02,Y(454),-.26),V(-.14,Y(474),-.44),V(-.22,Y(470),-.62)],[.07,.075,.065,.05,.008],'v','hips',N=5,n=28,side=(.8,.1,.5),tw=-50)
     whip(X,TL,10,6,1);sway(X,TL,4.5,9,d=(-10,0,6));sway(X,T2,4.5,9,d=(-8,0,-6));X=swing(X,[(b,g) for b,g in H],i_=3,w_=8,d=18,WT=1.1)
     for n,s in (('L',1),('R',-1)):reach(X,n,((26,0,s*10),(-40,0,0),(0,0,0)),((-54,0,0),(26,0,0),(-10,0,0)));X['Idle']['ua'+n]=wv(4,.1,2.8);X['Walk']['ua'+n]=wv(7,.2,1.1)
-    return a,R,dict(X=X,GAIN=1.12,SAT=1.05,CON=1.06,CR=-.02,lean=12,ddrop=.2,dfall=66,lunge=.34,fy=.14)
+    return a,R,dict(X=X,GAIN=1.40,SAT=1.05,CON=1.06,CR=-.02,lean=12,ddrop=.2,dfall=66,lunge=.34,fy=.14)
 # ── 7. 무너지는 복도의 질주자: 앞으로 크게 기울인 살덩이 상체, 떨어진 턱, 뜯겨 나온 복도 바닥
 def sprinter():
     F,S=dart('tm07f'),dart('tm07s');a=Asm();a.op=1;R=Rig();X={};w=rig(R,384,316,250,206,(-.20,-.06,.24,.40));MU=mix(folds((98,94,90),4,13,.22),(92,88,84),.15);M2=fab((96,94,92),4,a=.16,s=(3,12),grain=.08);SK=fab((116,113,110),4,a=.12);DK=fab((12,11,12),2);TI=mean((None,F[1][380:420,190:246]),112,.26);CN=fab((116,114,110),6,a=.14);GR=fab((44,82,50),7,a=.2);TN=fab((74,72,70),8,a=.2,s=(3,14));TE=fab((170,164,150),3)
@@ -146,7 +146,7 @@ def pages():
         for j in range(4):o=(j-1.5)/1.5;e=nzv(ax+V(o*.30,-.05-.12*abs(o),0));q=P[2]+V(o*.045,.0,0);pipe(a,(CL,EG)[j%2],[q-ax*.04,q+e*.08,q+e*.17+V(0,-.02,0),q+e*.27+V(0,-.06,0)],[5,8.5,6,.4],'ha'+n,n=10,m=6,fl=.35,side=(1,0,0))
         reach(X,n,((34,0,s*20),(-46,0,0),(-10,0,0)),((-70,-s*10,s*2),(26,0,0),(10,0,0)));X.setdefault('Idle',{})['ua'+n]=wv(4,.2,2.8);X.setdefault('Walk',{})['ua'+n]=wv(8,.1,1.1);X.setdefault('Death',{})['ua'+n]=[(0,0),(.4,(-24,0,s*10)),(.86,(-60,0,s*16)),(1.6,(-60,0,s*16))]
     for i,(x,y,z) in enumerate(((.1,478,.02),(-.14,470,-.10),(.24,462,-.05),(-.26,474,-.02))):bn='k%d'%i;R.add(bn,V(x,Y(y),z),V(x,Y(y)+.05,z),'hips');pipe(a,INK,[V(x,Y(y)+.035,z),V(x,Y(y)+.012,z),V(x,Y(y)-.004,z),V(x,Y(y)-.013,z)],[.4,2.0,2.9,1.2],bn,n=6,m=7);X['Idle'][bn+'.t']=[(0,(0,.05,0)),(2.8*.98,(0,-.07,0)),(2.8,(0,.05,0))]
-    X=swing(X,[(b,g) for b,g in H],i_=3,w_=7,d=18,WT=1.1);return a,R,dict(X=X,GAIN=1.12,SAT=1.05,CON=1.04,lean=11,ddrop=.30,dfall=80,lunge=.36,fy=.125)
+    X=swing(X,[(b,g) for b,g in H],i_=3,w_=7,d=18,WT=1.1);return a,R,dict(X=X,GAIN=1.55,SAT=1.05,CON=1.04,lean=11,ddrop=.30,dfall=80,lunge=.36,fy=.125)
 # ── 4. 구하지 못한 목소리: 둘레를 도는 입 아홉, 벽에서 나오는 손
 def voices():
     F,B=dart('tm04f'),dart('tm04b');a=Asm();a.op=1;R=Rig();X={};w=rig(R,440,340,230,160);PL=fab((206,178,146),4,a=.09);DK=fab((24,15,14),2);BR=fab((150,128,104),6);LP=fab((198,168,136),5,a=.20,s=(5,4));TT=fab((214,200,170),3,a=.06)
@@ -158,7 +158,7 @@ def voices():
         for g in range(7):t=g/7*2*np.pi;box(a,BR if g%2 else PL,P[0]*.75+P[1]*.25+V(np.cos(t)*.092,np.sin(t)*.092,-.02),(.034,.026,.018),'chest',M=rz(np.degrees(t)+90)@rx(24),j=.3,seed=g)
         k=.5 if n=='L2' else 1.;X.setdefault('Attack',{})['ua'+n+'.t']=[(0,0),(.12,(0,0,-.03)),(.40,(0,0,-.12)),(.50,(-s*.05*k,0,.18*k)),(.62,(-s*.05*k,0,.18*k)),(.80,(0,0,.05)),(1.,0)];X['Attack']['fa'+n]=[(0,0),(.40,(-22,0,0)),(.50,(16,0,0)),(.62,(16,0,0)),(1.,0)];X.setdefault('Idle',{})['fa'+n]=wv(6,.2*s,2.8);X.setdefault('Walk',{})['fa'+n]=wv(9,.2*s,1.1);X.setdefault('Death',{})['ua'+n]=[(0,0),(.5,(14,0,0)),(.9,(-26,0,0)),(1.6,(-26,0,0))]
     for i,(x,y,z,s) in enumerate(((.13,470,.05,.028),(-.12,462,.10,.034),(.03,482,-.10,.022),(-.20,440,-.06,.026),(.21,448,-.04,.024))):bn='r%d'%i;R.add(bn,V(x,Y(y),z),V(x,Y(y)+.05,z),'hips');box(a,BR,V(x,Y(y),z),(s,s*.8,s*.7),bn,M=rz(30*i)@ry(40*i),j=.4,seed=i);X['Idle'][bn+'.t']=[(0,0),(1.4,(0,.03*(-1)**i,0)),(2.8,0)]
-    return a,R,dict(X=X,GAIN=1.1,SAT=1.05,lean=6,tw=12,dfall=80,ddrop=-.10,pit=(-14,16))
+    return a,R,dict(X=X,GAIN=1.40,SAT=1.05,lean=6,tw=12,dfall=80,ddrop=-.10,pit=(-14,16))
 D2.update(receipt=receipt,sprinter=sprinter,husk=husk,pages=pages,voices=voices)
 if __name__=='__main__':
     n=sys.argv[1]
