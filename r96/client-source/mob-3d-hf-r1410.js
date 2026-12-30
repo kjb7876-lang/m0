@@ -667,8 +667,6 @@ function hide(i){i.g.visible=false;i.visible=false;}
 function hideAll(){for(const i of inst.values())hide(i);}
 /*r3458:begin*/
 // R3458: 3D 몹이 한 화면에 많을 때(한도 60) 먼 몹은 몸을 둘러싼 껍질만 덜 그린다. 가까운 열여섯은 그대로, 그 밖은 PC 는 흰 테만·휴대폰과 저사양은 먹선까지 뺀다. 경계(16~19)에서는 하던 대로 두어 껌벅이지 않는다.
-// 휴대폰은 느린 기기에서 잰 값이 나올 때까지 예전 상한 그대로(무한생존은 liveCap 이 60 으로 올린다)
-const liveMax=()=>window.matchMedia?.('(pointer:coarse)')?.matches?16:MAX_LIVE;
 const LEAN_R3458={near:16,far:20};
 function leanLevel(rank,prev){if(rank<LEAN_R3458.near||(rank<LEAN_R3458.far&&!prev))return 0;return settings?.lowFx||window.matchMedia?.('(pointer:coarse)')?.matches?2:1;}
 function thin(i,lv){if(i.card||(i.leanR3458||0)===lv)return;i.leanR3458=lv;for(const o of i.meshes)if(o.userData.r1410Ink)o.visible=lv===0||(lv===1&&!(o.userData.r1410Slot>0));}
@@ -872,7 +870,7 @@ function consume(r,commands){
   bodies.set(oid,b);const k=kinds[kid];if(!k||k.state==='idle')load(kid);}
  const px=Number(player?.x)||0,py=Number(player?.y)||0;
  const order=[...bodies.entries()].filter(([,b])=>kinds[b.kid]?.state==='ready').sort((a,b)=>(KINDS[b[1].kid].boss?1:0)-(KINDS[a[1].kid].boss?1:0)||Math.hypot(a[1].owner.x-px,a[1].owner.y-py)-Math.hypot(b[1].owner.x-px,b[1].owner.y-py));
- const cap=window.__STORYWORLD_MOB_DIM_R1385__?.liveCap?.(liveMax())??liveMax();if(order.length>cap)stats.capped+=order.length-cap;
+ const cap=window.__STORYWORLD_MOB_DIM_R1385__?.liveCap?.(MAX_LIVE)??MAX_LIVE;if(order.length>cap)stats.capped+=order.length-cap;
  const take=order.slice(0,cap),drop=new Set();
  let rank=-1;for(const [oid,b] of take){rank++;const eid=oid.slice(6);let i=inst.get(eid);if(i&&i.kind!==b.kid){dispose(i);i=null;}
   if(!i&&window.__STORYWORLD_MOB_DIM_R1385__?.mayCreate?.('r1410',b.kid,stats.frames)===false)continue;// R1783 무한생존: 여러 장면에 나눠 만든다(그동안 2D 그림)

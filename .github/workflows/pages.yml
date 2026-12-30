@@ -1034,6 +1034,7 @@ jobs:
           node r96/qa/r2003/r2003-handoff-cpu-check.cjs
           node r96/qa/r2003/r2003-art-scale-cpu-check.cjs
           node r96/qa/r3670/r3670-cpu-check.cjs
+          node r96/qa/r3671/r3671-cpu-check.cjs
           node r96/qa/r2021/r2021-cpu-check.cjs
           node r96/qa/r1803/r1803-cpu-check.cjs
           node r96/qa/r1804/r1804-cpu-check.cjs
