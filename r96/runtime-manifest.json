@@ -84303,6 +84303,16 @@
       "sha256": "126dd9c68c5089a6f3cb326523058d5da65a19154c6360cbf04007c68deb643b"
     },
     {
+      "path": "assets/r3952/ep1b07-flame-dragon-paint.webp",
+      "bytes": 171790,
+      "sha256": "f1d1cea74032f62e08b90a1b3b566630d5a8355525c53c6944da4a6b5dc2811e"
+    },
+    {
+      "path": "assets/r3952/u206-blue-remnant-paint.webp",
+      "bytes": 53544,
+      "sha256": "21c7f018ec40ce399a9137be4345a45b30f44770e8b94efe5c49bc5725ecf71f"
+    },
+    {
       "path": "assets/r406/lights/lantern-bulb-hang.png",
       "bytes": 31354,
       "sha256": "457d6616f86584c760352922909e74dbe4611da8396e7de7b68cabffa9ef19dc"
@@ -105599,8 +105609,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 6637703,
-      "sha256": "de67ed5d20c8480bc9779b36411ddde748903425d0eeb0c23ebea0cec63e65aa"
+      "bytes": 6637750,
+      "sha256": "d62c5d62f687fdef27cb9ba1d2e246621d7a3d69dcbd70c4212dfa54facb85bf"
     },
     {
       "path": "ink-chars-r1090.js",
@@ -105894,8 +105904,8 @@
     },
     {
       "path": "mob-3d-hf-r1410.js",
-      "bytes": 149123,
-      "sha256": "032606f8cc750562d43492833ae263155341586264d9d830a0aa74feff4fbd4e"
+      "bytes": 149278,
+      "sha256": "88966fea7e5fba3c967425d07f3a90d2b477c7b454dab7c52a96764cb7831cf8"
     },
     {
       "path": "mob-3d-hq-r1339.js",
@@ -106496,6 +106506,11 @@
       "path": "palette-r114-data.js",
       "bytes": 91822,
       "sha256": "de63802ac87e49b1b3b276e2f35e57aaad58d8e5c9258ac9b46561c8c9dd0c1d"
+    },
+    {
+      "path": "panel-words-r3954.js",
+      "bytes": 19723,
+      "sha256": "7dd03d14cf8929ec02f64194312c7e60e6dfde3a3cb56035a1965f1822d4cd6a"
     },
     {
       "path": "passages-r838.js",
@@ -108049,8 +108064,8 @@
     },
     {
       "path": "visual-r90.js",
-      "bytes": 22885,
-      "sha256": "687fb3d78590497dae8383a7a283a58b4ac175f9786e192bcffbe951fe7f9302"
+      "bytes": 22950,
+      "sha256": "e5402f1b918e2c76f1bd6500251676dd97f80e2f116aa45bbf743571ec7ab505"
     },
     {
       "path": "visual-r91.js",
@@ -108208,9 +108223,9 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 21641,
-  "totalBytes": 3109075910,
-  "webHTMLSha256": "de67ed5d20c8480bc9779b36411ddde748903425d0eeb0c23ebea0cec63e65aa",
+  "fileCount": 21644,
+  "totalBytes": 3109321234,
+  "webHTMLSha256": "d62c5d62f687fdef27cb9ba1d2e246621d7a3d69dcbd70c4212dfa54facb85bf",
   "largest": [
     {
       "path": "index.html",
