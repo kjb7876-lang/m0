@@ -28,8 +28,8 @@ for(const[id,[c,old,at]]of Object.entries(WANT)){const{m,p}=mine(E,id),L=W.layou
  ok(id+': 옛 소품과 같은 차례·같은 자리',now[at][1]===was[1]&&now[at][2]===was[2]&&/^sc_/.test(now[at][0])&&!now.some(a=>a[0]===old),now[at]);
  ok(id+': 나머지 소품은 그대로',J(now.slice(0,D0.zone[id].props.length).filter((_,i)=>i!==at))===J(D0.zone[id].props.filter((_,i)=>i!==at))&&now.length===D0.zone[id].props.length+(c==='c8'?1:0));
  const a0=D0.art[old],a1=D.art[now[at][0]],k0=D0.atlas[a0[0]][3],k1=D.atlas[a1[0]][3],top=(a,k,o)=>(a[6])/k+(o?.up||0);   // 원점에서 그림 꼭대기까지의 화면 높이
- ok(id+': 크기가 옛 소품과 크게 다르지 않다(화면에서 1.5배 안)',c==='c6'?a1[4]/k1<=a0[4]/k0*1.5:a1[4]/k1<=a0[4]/k0*1.5&&a1[4]/k1>=a0[4]/k0/1.5&&a1[3]/k1<=a0[3]/k0*1.5,[a0.slice(3,5),a1.slice(3,5)]);
- if(c==='c5')ok(id+': 매달린 높이가 옛 조명 틀과 같다(꼭대기 12px 안)',now[at][3]?.up>0&&Math.abs(top(a1,k1,now[at][3])-top(a0,k0,was[3]))<=12,[top(a1,k1,now[at][3]),top(a0,k0,was[3])]);
+ ok(id+': 크기가 옛 소품과 크게 다르지 않다(화면에서 1.5배 안)',c==='c5'?a1[3]/k1<=a0[3]/k0*1.5:c==='c6'?a1[4]/k1<=a0[4]/k0*1.5:a1[4]/k1<=a0[4]/k0*1.5&&a1[4]/k1>=a0[4]/k0/1.5&&a1[3]/k1<=a0[3]/k0*1.5,[a0.slice(3,5),a1.slice(3,5)]);
+ if(c==='c5')ok(id+': 줄은 옛 조명 틀보다 화면에서 60px 넘게 더 위까지 간다(윗끝이 인형 다리 앞에서 끊겨 보이지 않게)',now[at][3]?.up>0&&top(a1,k1,now[at][3])-top(a0,k0,was[3])>=60,[top(a1,k1,now[at][3]),top(a0,k0,was[3])]);
  if(c==='c8'){const e=E.A.rowsOf(m?room(id):null)?.rows||m.rows,s=m.rows[at];ok(id+': 밑동은 크기·원점이 옛것과 같다(그림만 종이 없는 것)',a1.slice(3,7).every((v,i)=>Math.abs(v-a0[i+3])<=1),[a0.slice(3,7),a1.slice(3,7)]);ok(id+': 종이는 밑동보다 앞에 그려지고 앞 모서리는 밑동과 같다(영웅이 앞에 서면 영웅이 위)',q.bx+q.by>s.bx+s.by&&J(q.front)===J(s.front),[q.bx+q.by,s.bx+s.by,q.front,s.front]);
   const X=(p,x)=>(p.gx-p.gy)*34+x,Y=p=>(p.gx+p.gy)*17-p.up,l=X(q,-q.left),r=X(q,q.right);ok(id+': 종이는 밑동 뿌리 위에 놓인다(그림 안)',l>X(s,-s.left)&&r<X(s,s.right)&&Y(q)+q.base<Y(s)+s.base,[l,r,X(s,-s.left),X(s,s.right)]);}
  const feet=(D.art[q.r1620][7]||[]).map(f=>[q.gx+f[0],q.gy+f[1],q.gx+f[2],q.gy+f[3]]),floor=new Set(L.floorCells.map(c=>c[0]+','+c[1])),on=(x,y)=>floor.has(Math.floor(x)+','+Math.floor(y))&&!W.wall(L,x,y,.02),stand=c==='c6'||c==='c7';
@@ -60,9 +60,14 @@ for(const[id,[c]]of Object.entries(WANT)){const K=CELLS[c],Z=K.length-1,play=(o=
 
 console.log('④ 그림');
 {const q=JSON.stringify({art:Object.fromEntries(Object.entries(D.art).filter(([k])=>/^sc_/.test(k))),file:path.join(RT,SHEET),size:D.atlas.scene18?.slice(1,3),cells:CELLS});let R={};try{R=JSON.parse(cp.execFileSync('python3',[path.join(__dirname,'frame-check.py')],{input:q}).toString());}catch(e){ok('그림 재기가 돈다',false,String(e).slice(0,300));}
- const L=Object.entries(R.art||{});ok('스무 칸(움직이는 열아홉 + 종이 없는 밑동)이 모두 있고 자료의 크기가 그림과 같다',L.length===20&&R.sizeOk===true,[L.length,R.size]);ok('칸이 비거나 옆 칸을 물지 않는다',L.length>0&&L.every(([,v])=>v.fill>.12&&v.edge===0),L.filter(([,v])=>!(v.fill>.12&&v.edge===0)));
+ const L=Object.entries(R.art||{});ok('스무 칸(움직이는 열아홉 + 종이 없는 밑동)이 모두 있고 자료의 크기가 그림과 같다',L.length===20&&R.sizeOk===true,[L.length,R.size]);/* 조명 틀은 권고대로 줄과 바닥 빛 자리가 늘어 칸이 커졌다 → 몫 대신 채운 넓이로, 첫 판 칸(220×382)의 12% 를 그대로 요구한다 */const full=([k,v])=>/^sc_c5_/.test(k)?v.fill*D.art[k][3]*D.art[k][4]>.12*220*382:v.fill>.12;ok('칸이 비거나 옆 칸을 물지 않는다',L.length>0&&L.every(e=>full(e)&&e[1].edge===0),L.filter(e=>!(full(e)&&e[1].edge===0)));
  ok('흰 테가 없다',L.length>0&&L.every(([,v])=>v.halo<=.12),L.filter(([,v])=>v.halo>.12).map(([k,v])=>[k,v.halo]));ok('떠 있는 찌꺼기가 없다(끊긴 고리 조각 여섯·끊긴 줄 둘·따로 선 의자 하나까지)',L.length>0&&L.every(([k,v])=>v.bits<=(/c7_3$/.test(k)?6:/c5_|c7_2/.test(k)?2:/c6_/.test(k)?1:0)),L.map(([k,v])=>[k,v.bits]));
  for(const c of Object.keys(CELLS)){const d=(R.diff||{})[c]||[];ok(c+': 이웃한 칸이 서로 다르고 첫 칸과 끝 칸이 눈에 띄게 다르다',d.length===CELLS[c].length&&d.slice(0,-1).every(v=>v>40)&&d.at(-1)>(c==='c6'?400:900),d);}
+ // 심사 권고 셋(2026-12-31, QA): 줄 윗끝·켜진 등 밑의 빛·일어선 종이 밑의 그늘
+ const g=R.rig||{},K5=CELLS.c5,A5=D.art.sc_c5_0||[],o5=(D.zone['sz115-RE-3'].props[27]||[])[3]||{};ok('조명 틀: 줄은 위로 갈수록 옅어져 사라진다',K5.every(k=>g[k]&&g[k].top[0]<=30&&g[k].top[0]<=g[k].top[1]&&g[k].top[1]<g[k].top[2]&&g[k].top[3]>180),K5.map(k=>g[k]?.top));
+ ok('조명 틀: 매달린 높이는 그대로(첫 칸의 맨 아래가 바닥에서 88px, 3px 안)',!!g[0]&&Math.abs(o5.up+(A5[6]-g[0].low)/2-88)<=3,g[0]&&o5.up+(A5[6]-g[0].low)/2);
+ ok('조명 틀: 끝 등이 켜진 칸에서만 바닥에 옅은 빛이 있다(흔들리는 칸은 있고, 꺼진 칸은 없다)',!!g[3]&&g[3].pool>5000&&g['2b'].pool>3000&&['0','1','2'].every(k=>g[k].pool===0)&&K5.every(k=>g[k].other===0),K5.map(k=>[k,g[k]?.pool,g[k]?.other]));
+ const u=R.under||{};ok('식탁 그림: 종이 밑에 짧은 그늘이 있고, 일어선 칸이 더 짙다',CELLS.c8.every(k=>u[k]>0)&&['1','2','3'].every(k=>u[k]>250),u);
  const a=D.art;ok('한 소품의 칸은 크기와 원점이 모두 같다(튀지 않는다)',Object.keys(CELLS).every(c=>{const S=CELLS[c].map(k=>a['sc_'+c+'_'+k]);return S.every(Boolean)&&new Set(S.map(v=>v.slice(3,7).join())).size===1;}));}
 
 console.log('⑤ 끄기·깨진 값');
