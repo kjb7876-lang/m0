@@ -2337,6 +2337,7 @@ jobs:
         run: |
           node r96/qa/r1770/r1770-cpu-check.cjs
           node r96/qa/r2066/r2066-cpu-check.cjs
+          node r96/qa/r4000/r4000-cpu-check.cjs
           node r96/qa/r2067/r2067-cpu-check.cjs
           node r96/qa/r3550/r3550-cpu-check.cjs
           node r96/qa/r2069/r2069-cpu-check.cjs

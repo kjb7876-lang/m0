@@ -40,7 +40,7 @@ function sheet(){const r=[],a=(s,d)=>r.push(s+'{'+d.split(';').map(x=>x.endsWith
  a(T+'>.hospitalStart50','position:absolute;left:max(5.4vw,calc(env(safe-area-inset-left) + 18px));top:var(--ty);width:var(--tw);max-width:none;margin:0;padding:0;text-align:left;background:none');
  a('#panel.r2066T,#panel.r2066B','--tw:clamp(300px,33vw,600px);--ty:15vh');
  a(T+' .eyebrow','display:none');
- a(T+' h1','display:block;width:100%;height:auto;aspect-ratio:1400/455;margin:0 0 10px;padding:0;border:0;font-size:0;color:transparent;-webkit-text-fill-color:transparent;text-shadow:none;background:url("'+U(ROOT+'logo.webp')+'") 0 50%/contain no-repeat;filter:drop-shadow(0 6px 22px #000c)');a(T+' h1::before,'+T+' h1::after','display:none');
+ a(T+' h1','display:block;width:100%;height:auto;aspect-ratio:1400/455;margin:0 0 10px;padding:0;border:0;font-size:0;color:transparent;-webkit-text-fill-color:transparent;text-shadow:none;background:var(--sw-logo) 0 50%/contain no-repeat;filter:drop-shadow(0 6px 22px #000c)');a(T+' h1::before,'+T+' h1::after','display:none');
  a(T+' .hospitalLead50','margin:0 0 clamp(14px,3.4vh,34px);padding:0;color:#dccdae;font:700 clamp(13px,1.15vw,18px)/1.5 '+SERIF+';letter-spacing:.09em;text-shadow:0 1px 8px #000');
  a(T+' #specProbeLineR1434,'+T+' .hospitalStart50>p.small','position:absolute;width:1px;height:1px;margin:0;padding:0;overflow:hidden;clip-path:inset(50%);border:0');
  const box=T+' .hospitalStartButtons50';
@@ -80,7 +80,7 @@ function sheet(){const r=[],a=(s,d)=>r.push(s+'{'+d.split(';').map(x=>x.endsWith
  a(V+'>#loadStatus','position:absolute;width:1px;height:1px;margin:0;padding:0;overflow:hidden;clip-path:inset(50%)');
  // 맨 처음 준비 화면: 첫 화면과 같은 자리·같은 제목
  const B='#panel.r2066V.x-boot'+N;a(B+'>.x-bg>.x-art','background-position:72% 50%;filter:none;transform:none~;animation:none');a(B+'>.x-bg>.x-shade','background:linear-gradient(90deg,#040306eb 0,#040306b8 24%,#04030652 46%,#04030600 64%),linear-gradient(0deg,#040306d9 0,#04030600 34%),radial-gradient(90% 90% at 52% 46%,#04030600 30%,#040306a6 100%)');
- a(B,'--tw:clamp(300px,33vw,600px);--ty:15vh');a(B+'>h1','position:absolute;left:max(5.4vw,calc(env(safe-area-inset-left) + 18px));top:var(--ty);width:var(--tw);height:auto;aspect-ratio:1400/455;margin:0;padding:0;border:0;font-size:0;color:transparent;-webkit-text-fill-color:transparent;text-shadow:none;background:url("'+U(ROOT+'logo.webp')+'") 0 50%/contain no-repeat;filter:drop-shadow(0 6px 22px #000c)');a(B+'>h1::before,'+B+'>h1::after','display:none');
+ a(B,'--tw:clamp(300px,33vw,600px);--ty:15vh');a(B+'>h1','position:absolute;left:max(5.4vw,calc(env(safe-area-inset-left) + 18px));top:var(--ty);width:var(--tw);height:auto;aspect-ratio:1400/455;margin:0;padding:0;border:0;font-size:0;color:transparent;-webkit-text-fill-color:transparent;text-shadow:none;background:var(--sw-logo) 0 50%/contain no-repeat;filter:drop-shadow(0 6px 22px #000c)');a(B+'>h1::before,'+B+'>h1::after','display:none');
  // 난이도 창
  a(D+'>.x-head','position:absolute;left:max(5.4vw,calc(env(safe-area-inset-left) + 18px));top:max(5vh,14px)');a(D+'>h2','position:absolute;left:max(5.2vw,calc(env(safe-area-inset-left) + 16px));right:4vw;top:calc(max(5vh,14px) + clamp(20px,1.9vw,32px));font-size:clamp(38px,5.4vw,92px);white-space:nowrap');a(D+' .x-tail','position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)');
  a(D+'>#r71DifficultyOptions','position:absolute;left:max(5.4vw,calc(env(safe-area-inset-left) + 18px));right:max(5.4vw,calc(env(safe-area-inset-right) + 18px));top:39vh;bottom:calc(24vh + 8px);margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(8px,1.1vw,20px)');
@@ -138,7 +138,7 @@ function title(p){const m=$('modal');if(!m.classList.contains('r2066m'))m.classL
  const more=p.querySelector('details.r1015TitleMore'),row=p.querySelector('.hospitalStartButtons50');
  if(more&&row&&!$('x2066more')){const sm=more.querySelector('summary');if(sm)sm.tabIndex=-1;const b=document.createElement('button');b.type='button';b.id='x2066more';b.className='r1015Link';b.textContent='함께 하기 · 안내';b.setAttribute('aria-expanded',String(more.open));
   b.addEventListener('click',()=>{more.open=!more.open;});more.addEventListener('toggle',()=>b.setAttribute('aria-expanded',String(more.open)));row.appendChild(b);}
- if(first){first=false;p.classList.add('x-first');const go=()=>p.classList.add('x-ink');G(()=>{const im=new Image();im.onload=im.onerror=go;im.src=U(ROOT+'logo.webp');});setTimeout(()=>G(warm),1500);}}
+ if(first){first=false;p.classList.add('x-first');const go=()=>p.classList.add('x-ink');G(()=>{const im=new Image();im.onload=im.onerror=go;im.src=U('assets/r4000/logo'+(G(()=>window.__STORYWORLD_NAME_R4000__.known(),false)?'-true':'')+'.webp')/* R4000: 이름 그림은 index.html 의 --sw-logo 와 같은 것 */;});setTimeout(()=>G(warm),1500);}}
 function veil(p,boot){if(boot){art(p,ROOT+'title-poster.jpg');if(!p.classList.contains('x-boot'))p.classList.add('x-boot');return;}
  const h=p.querySelector(':scope>h2'),def=region(h?.textContent);art(p,def?.map);if(!p.querySelector(':scope>.x-part')){const x=el('div','x-part',partHTML(def));p.appendChild(x);const t=el('p','x-tip');t.textContent=tipFor(def?.id);p.appendChild(t);}}
 // 헬에서 받는 피해: 보스는 일반 몹보다 더 세게 치고(R3400), 한 대에 잃는 몫에는 끝이 있다(R1440). 값은 그 둘에서 읽는다

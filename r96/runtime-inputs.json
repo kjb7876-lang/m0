@@ -20253,7 +20253,14 @@
     "assets/r1522/b1-turnstile/walk_side6.webp",
     "assets/r1522/b1-turnstile/walk_up4.webp",
     "samong-r1522-a4b1-data.js",
-    "assets/mob3d/r3760-samong-black-sun-patrol.glb"
+    "assets/mob3d/r3760-samong-black-sun-patrol.glb",
+    "true-name-r4000.js",
+    "assets/r4000/logo.webp",
+    "assets/r4000/logo-true.webp",
+    "assets/r4000/strokes.webp",
+    "assets/r4000/strokes.json",
+    "assets/r4000/index.json",
+    "assets/r4000/OFL.txt"
   ],
   "mediaPaths": [
     "assets/final42-r88/effects/081/atlas.png",
@@ -21328,5 +21335,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "077d67b763378ba270b9342054b3a162ce2556e802d1f4e72f047c8a3f34e8be"
+  "runtimeManifestSHA256": "b4ae7ff9ad7eacaf02b31820d29e1ccb953ca03e27f594c0a94266a6b602e793"
 }
