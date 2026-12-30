@@ -462,7 +462,7 @@ const NO3D=new Set(['last302','last303']);
 // R1443: 사몽 전용 3D(Dots SW-SAMONG-BOSS3D)만 사몽 방(room.samongR103)에서도 켠다(R1396 은 사몽을 이야기 층으로 안 봐서 따로 판정) — 다른 종류는 사몽에서 2D 그대로(enemyKind 에서 거름).
 const SAMONG_KINDS=new Set(['enemyCommandEntity','enemyCommandCraft']);
 const inSamong=()=>{try{return typeof room==='object'&&!!room&&!!room.samongR103&&!room.survivalR600;}catch(_){return false;}};// R2277: 사몽 S-05(경성의 밤)는 바닥만 last302 를 빌린 방이라 불면귀 마을의 2D 묶음(NO3D)을 따르지 않는다
-const sv3=()=>window.__STORYWORLD_MOB_DIM_R1385__?.survival3d?.()===true;// R1781 무한생존(이야기의 문 일기토 방 빼고)에서 3D 를 켠 때
+const sv3=()=>window.__STORYWORLD_MOB_DIM_R1385__?.survival3d?.()===true;// R1781 무한생존에서(R3660: 이야기의 문도) 3D 를 켠 때
 const inStory=()=>{if(sv3())return true;try{return typeof room==='object'&&!!room&&(room.layer==='STORY'||room.layer==null)&&!room.samongR103&&!room.survivalR600&&(!NO3D.has(String(room.id))||window.__STORYWORLD_MOB_DIM_R1385__?.opened?.('r1410')===true);/* R2038 심사를 넘은 새 몹만 열림 */}catch(_){return false;}};
 const samongOn=()=>inSamong()&&window.__STORYWORLD_MOB3D_MASTER_R1396__?.mode?.()==='on';// R1443: R1396 키 하나를 켰을 때만(legacy·끔은 2D)
 // R1326: 7대죄 지역은 늘 3D, 불면귀 마을은 늘 2D(사용자 11-26).
@@ -566,6 +566,13 @@ function load(id){
   stats.loadMs[id]=Math.round(performance.now()-t0);
  }).catch(e=>{k.state='failed';fail(e);});
 }
+// R3670: 쉬는 동작 네 순간과 걷는 동작 네 순간의 꼭짓점 표본(몸 바닥 기준, 눈높이 변형·방향을 걸기 전 좌표). 종류마다 한 번만 뽑는다.
+//  한 순간만 재면 숨 쉬며 늘었다 줄었다 하는 몸(혼령·나방)의 평균 키가 10% 넘게 어긋난다.
+function restPoses(k,model,mixer,actions){if(k.poses||k.card)return k.poses;const out=[],v=new T.Vector3();try{model.updateMatrixWorld(true);
+  for(const name of ['idle','walk']){const {a,clip}=actions[name];a.enabled=true;a.setEffectiveWeight(1);
+   for(let q=0;q<4;q++){a.time=clip.duration*q/4;mixer.update(0);model.updateMatrixWorld(true);const pts=[];
+    model.traverse(o=>{const pos=o.isMesh&&!o.userData.r1410Ink&&!o.userData.r1450Fx&&o.geometry?.attributes?.position;if(!pos)return;const step=Math.max(1,Math.floor(pos.count/240));/* 예전 보정(projH)과 같은 촘촘함 */for(let j=0;j<pos.count;j+=step){o.getVertexPosition(j,v);v.applyMatrix4(o.matrixWorld);pts.push([v.x,v.y,v.z]);}});out.push(pts);}
+   a.time=0;a.enabled=false;a.setEffectiveWeight(0);}}catch(e){fail(e);out.length=0;}return k.poses=out;}
 function create(eid,kindId){
  const k=kinds[kindId];const model=k.SU.clone(k.scene);model.name='r1410-'+kindId+'-model';model.position.y=-k.minY;
  model.traverse(o=>{o.layers?.set(HOST_LAYER);if(o.isMesh){o.userData.r1055Skip=true;o.userData.r451=true;o.frustumCulled=false;o.castShadow=o.receiveShadow=false;}});addInk(model,k,kindId);
@@ -575,7 +582,7 @@ function create(eid,kindId){
   if(!LOOP.has(pose)){a.setLoop(T.LoopOnce,1);a.clampWhenFinished=true;}actions[pose]={a,clip};}return actions;},sets=k.card?Object.fromEntries(CARD_VIEWS.map(v=>[v,bind(k.card.clips[v])])):null,actions=sets?sets.S:bind(k.clips);
  const i={id:eid,kind:kindId,g,model,meshes,mixer,actions,pose:'idle',poseT:0,w:{idle:1},yaw:NaN,lastT:NaN,seen:-1,x:0,y:0,h:0,deadAt:null,flash:0,visible:false,order:NaN,hs:[],target:NaN};
  if(sets){const by={};model.traverse(o=>{if(o.isMesh)by[o.name]=o;});let node=null;model.traverse(o=>{if(o.userData?.card)node=o;});model.updateMatrixWorld(true);const foot=k.card.foot||(k.card.foot={S0:footRow(by.S0),S1:footRow(by.S1)});foot.x=foot.S0.x;i.card={sets,by,node,list:k.card.art||{},view:{v:'S',m:1,off:0},art:'0',foot};showCard(i);}
- stats.created++;return i;}
+ i.poses=restPoses(k,model,mixer,actions);stats.created++;return i;}
 // R2291: 빠진 몹 대신 선 색 변형은 3D 에서도 2D 와 같은 색표(mob-roster-r2291 TINT)로 물든다. 같은 모델·같은 색끼리 재질을 함께 쓰고, 먹선과 보통 몹은 그대로.
 const TINTED=new WeakMap();
 function tinted(m,name,q){let per=TINTED.get(m);if(!per)TINTED.set(m,per=new Map());let c=per.get(name);if(c)return c;
@@ -667,8 +674,20 @@ function spanAt(i,r,yaw){const k=kinds[i.kind],R=k.rest,c=Math.cos(yaw),s=Math.s
 const UNIT_R=Math.sqrt(1.5/2),artScale=(kind,u)=>{const a=NEW3D[kind]?.px;return a>0&&u>0&&Number.isFinite(u)?u*a/512*UNIT_R:NaN;};
 // R1988: 세운 판 1m 가 화면에서 차지하는 세로 비율(applyEye 가 늘린 만큼 포함)
 const camEl=r=>{const e=r?.camera?.matrixWorld?.elements;return e?Math.asin(Math.max(-1,Math.min(1,e[9]/Math.hypot(e[8],e[9],e[10])))):NaN;},cardTall=(kind,r)=>{const el=camEl(r),q=eyeMatrix(CAM_YAW,el,EYE[kind]);return q?q[5]:1;};
-function scaleFor(i,r){const A=artScale(i.kind,i.cellU);if(A>0)return A*(i.grow||1);const k=kinds[i.kind];let px=i.target;if(!(px>8)){const h=Math.max(16,typeof actorHeight==='function'?actorHeight():60);px=h;}
- if(k.card)return px/(pxPerUnit(r)*k.card.px*cardTall(i.kind,r));// R1988: 판은 원화와 같은 비율이라 2D 로 잰 키에 바로 맞춘다
+// R3670: px 를 안 적은 몹은 '지금 방향의 화면 키'를 2D 키에 맞춰서, 돌 때마다 몸 배율이 12~49% 바뀌었다(길거나 날개 큰 몹일수록 심함).
+//  → 쉬고 걷는 자세를 24방향으로 돌려 본 화면 키(배율 1, 화소)의 조화평균 하나로 셈한다. 평균 크기는 예전과 같고, 방향·걸음에 따라 바뀌지 않는다. 못 재면 NaN(예전 길).
+const steadyMemo=new WeakMap(),STEADY_N=24;
+function steadyPx(i,r){const P=i?.poses,C=r?.camera,e=C?.matrixWorld?.elements,p=C?.projectionMatrix?.elements,H=r?.projection?.height;if(i?.card||!P?.length||!e||!p||p[11]!==0||!(H>0))return NaN;
+ const L=Math.hypot(e[4],e[5],e[6]),u=[e[4]/L,e[5]/L,e[6]/L],el=Math.asin(Math.max(-1,Math.min(1,e[9]/Math.hypot(e[8],e[9],e[10])))),unit=Math.abs(p[5])*H/2/L,key=i.kind+'|'+el.toFixed(4);
+ let per=steadyMemo.get(P);if(!per)steadyMemo.set(P,per=new Map());let v=per.get(key);
+ if(v===undefined){let sum=0;for(let j=0;j<STEADY_N;j++){const yaw=j/STEADY_N*Math.PI*2,flip=flipped(i.kind,yaw,false),ry=yaw+turn(i.kind,yaw)+wide(i.kind,yaw,flip),m=eyeMatrix(ry,el,EYE[i.kind]),c=Math.cos(ry),s=Math.sin(ry);let q=[u[0]*c-u[2]*s,u[1],u[0]*s+u[2]*c];// 몸 좌표에서 본 화면 위쪽
+   if(m)q=[m[0]*q[0]+m[1]*q[1]+m[2]*q[2],m[4]*q[0]+m[5]*q[1]+m[6]*q[2],m[8]*q[0]+m[9]*q[1]+m[10]*q[2]];if(flip)q[0]=-q[0];
+   for(const pts of P){let lo=Infinity,hi=-Infinity;for(const a of pts){const y=a[0]*q[0]+a[1]*q[1]+a[2]*q[2];if(y<lo)lo=y;if(y>hi)hi=y;}sum+=1/(hi-lo);}}
+  v=STEADY_N*P.length/sum;if(!(v>1e-3&&Number.isFinite(v)))v=NaN;per.set(key,v);}
+ return v*unit;}
+function scaleFor(i,r){const A=artScale(i.kind,i.cellU);if(A>0)return A*(i.grow||1);let px=i.target;if(!(px>8)){const h=Math.max(16,typeof actorHeight==='function'?actorHeight():60);px=h;}
+ const k=kinds[i.kind];if(k?.card)return px/(pxPerUnit(r)*k.card.px*cardTall(i.kind,r));// R1988: 판은 원화와 같은 비율이라 2D 로 잰 키에 바로 맞춘다
+ const even=steadyPx(i,r);if(even>0)return px/even;
  const span=spanAt(i,r,Number.isFinite(i.yaw)?i.yaw:0);if(span>1)return S0*px/span;
  return px/(pxPerUnit(r)*k.height);}
 
@@ -777,7 +796,7 @@ function projH(i,r,n){const cam=r.camera,H=r.projection.height,v=new T.Vector3()
   for(let k=0;k<pos.count;k+=step){if(typeof o.getVertexPosition==='function')o.getVertexPosition(k,v);else v.fromBufferAttribute(pos,k);v.applyMatrix4(o.matrixWorld).project(cam);const y=(1-v.y)*H/2;if(Number.isFinite(y)){top=Math.min(top,y);bottom=Math.max(bottom,y);}}});
  return bottom-top;}
 const upPx=(r,x,y,h)=>{const P=r.projection;if(typeof P?.worldToScreen!=='function')return NaN;return Number(P.worldToScreen(x,y,h)?.y)-Number(P.worldToScreen(x,y,h+1)?.y);};// 높이 1 이 화면에서 몇 화소인지
-function place(i,r,x,y,h){i.x=x;i.y=y;i.h=h;let up=0;if(i.card&&i.lift){const u=upPx(r,x,y,h);if(u>1)up=i.lift*pxPerUnit(r)/u;}i.g.position.set(x,h+up,y);if(i.card){i.card.unit=cardUnit(i,r);showCard(i);}const exact=artScale(i.kind,i.cellU)>0,c=!exact&&Number.isFinite(i.corr)?i.corr:1;i.g.scale.setScalar(scaleFor(i,r)*c);applyEye(i,r);if(exact)return;
+function place(i,r,x,y,h){i.x=x;i.y=y;i.h=h;let up=0;if(i.card&&i.lift){const u=upPx(r,x,y,h);if(u>1)up=i.lift*pxPerUnit(r)/u;}i.g.position.set(x,h+up,y);if(i.card){i.card.unit=cardUnit(i,r);showCard(i);}const exact=artScale(i.kind,i.cellU)>0||steadyPx(i,r)>0,c=!exact&&Number.isFinite(i.corr)?i.corr:1;i.g.scale.setScalar(scaleFor(i,r)*c);applyEye(i,r);if(exact)return;
  if(!i.card&&i.target>8&&(i.pose==='walk'||i.pose==='idle')&&(!(i.corrN>=2)||(stats.frames+(i.salt||0))%12===0)&&r.camera&&r.projection?.height){const m=projH(i,r,240);
   if(m>4){i.corrN=(i.corrN||0)+1;i.corr=Math.max(.6,Math.min(1.8,c*Math.pow(i.target/m,i.corrN<=2?1:.5)));}}}
 
@@ -846,7 +865,7 @@ function inspect(){const list=[...inst.values()];return {revision:REV,on,active:
  shown:list.filter(i=>i.visible).length,instances:list.map(i=>({id:i.id,kind:i.kind,pose:i.pose,visible:i.visible,target:Number.isFinite(i.target)?Math.round(i.target):null,yaw:Number.isFinite(i.yaw)?+i.yaw.toFixed(3):null,cell:Number.isFinite(i.cellU)?+i.cellU.toFixed(4):null,targetU:Number.isFinite(i.targetU)?+i.targetU.toFixed(4):null,scale:+(Number(i.g?.scale?.x)||0).toFixed(4)})),stats:{...stats},lastError,paths:JSON.parse(JSON.stringify(seenPaths))};}
 // 검사용: 표의 종류를 모두 미리 읽는다(실제 플레이에서는 그 몹이 처음 보일 때 읽음).
 function preload(){if(!T){const r=currentHost();if(r)T=r.T;}for(const id of Object.keys(KINDS))load(id);return Object.keys(KINDS).length;}
-window.__STORYWORLD_MOB3D_R1410__=Object.freeze({revision:REV,step:id=>movedOf(inst.get(String(id))),kinds:Object.freeze(Object.fromEntries(Object.entries(KINDS).map(([k,v])=>[k,v.glb]))),names:Object.freeze(Object.fromEntries(Object.entries(KINDS).map(([k,v])=>[k,v.name]))),on:()=>on,set,inspect,measure,preload,eyeMatrix,turn,flipped,wide,artScale,sizeOf:scaleFor,sizeRe:id=>KINDS[id]?.size||null,choosePose,atkYaw,shells,fadeLevel,fadeBody,tintBody,isCard,cardView,cardArt,cardMap,cardSize,settleSize,sizeFrom,cardLift,seeLevel,warm:id=>{try{if(!T){const r=currentHost();if(r)T=r.T;}if(!KINDS[id]||!KINDS[id].glb)return false;load(id);return true;}catch(_){return false;}},kindOf:id=>memo.get(String(id))||null,strikeTime,
+window.__STORYWORLD_MOB3D_R1410__=Object.freeze({revision:REV,step:id=>movedOf(inst.get(String(id))),kinds:Object.freeze(Object.fromEntries(Object.entries(KINDS).map(([k,v])=>[k,v.glb]))),names:Object.freeze(Object.fromEntries(Object.entries(KINDS).map(([k,v])=>[k,v.name]))),on:()=>on,set,inspect,measure,preload,eyeMatrix,turn,flipped,wide,artScale,sizeOf:scaleFor,steadyPx,place,sizeRe:id=>KINDS[id]?.size||null,choosePose,atkYaw,shells,fadeLevel,fadeBody,tintBody,isCard,cardView,cardArt,cardMap,cardSize,settleSize,sizeFrom,cardLift,seeLevel,warm:id=>{try{if(!T){const r=currentHost();if(r)T=r.T;}if(!KINDS[id]||!KINDS[id].glb)return false;load(id);return true;}catch(_){return false;}},kindOf:id=>memo.get(String(id))||null,strikeTime,
  /* R1316 등 다른 오버레이가 같은 몹을 겹쳐 그리지 않게: 이 오버레이가 켜져 있고 이름이 표에 있으면 true(이 세 종류는 모두 보스 표시라 false) */
  takes:e=>{try{if(!e||!active())return false;const n=baseName(e.name);return !e.boss&&(BY_NAME.has(n)||BY_NAME.has(n.replace(/\s+우두머리$/,'')));}catch(_){return false;}}});
 })();

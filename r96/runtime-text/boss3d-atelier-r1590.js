@@ -585,9 +585,11 @@ const guestOf=e=>{const q=e&&guests.size?guests.get(String(e.id)):null;return q&
 const BY={};for(const [id,k] of Object.entries(KINDS))(BY[k.name]||(BY[k.name]=[])).push(id);
 const story=()=>{try{return typeof room==='object'&&!!room&&(room.layer==='STORY'||room.layer==null)&&!room.samongR103&&!room.survivalR600&&(room.towerR1431!==true||climb());}catch(_){return false;}};
 const enemyById=id=>{try{return (room?.enemies||[]).find(e=>String(e.id)===id)||null;}catch(_){return null;}};
-const fits=id=>{const q=KINDS[id].room;if(typeof q!=='function')return story();try{return typeof room==='object'&&!!room&&!!q(room);}catch(_){return false;}};
+/** 무한생존 동쪽 「이야기의 문」 일기토 방(R3660): 이야기 방과 같은 표를 쓰되, 그 문의 보스 하나만(같은 지역의 중간보스 모델은 받지 않는다) */
+const door=()=>{try{return !!room.survivalR600&&key()?.door?.()===true;}catch(_){return false;}},duelist=id=>door()&&cands(room.survivalR600.roster?.boss?.name).includes(id);
+const fits=id=>{const q=KINDS[id].room;if(typeof q!=='function')return story()||duelist(id);try{return typeof room==='object'&&!!room&&!!q(room);}catch(_){return false;}};
 const zones=k=>[].concat(k.zone),at=id=>zones(KINDS[id]).includes(String(room.id)),here=id=>fits(id)&&at(id);
-const ELSE=Object.keys(KINDS).filter(id=>typeof KINDS[id].room==='function'),open=()=>guests.size>0||story()||ELSE.some(fits);
+const ELSE=Object.keys(KINDS).filter(id=>typeof KINDS[id].room==='function'),open=()=>guests.size>0||story()||door()||ELSE.some(fits);
 /** 이 보스를 지금 3D 로 보여 주기로 했나 */
 const wanted=id=>on()&&(!KINDS[id].opt||said()>=0);/* R2920: 기본이 3D 라 고른 적 없는 사람에게도 */
 /** 지금 하고 있는 공격(없으면 null) */
@@ -942,7 +944,9 @@ const TALL9=()=>window.__STORYWORLD_BOSS3D_TALL_R2657__||null;
 /** 무한의 탑에서는 같은 보스도 크기가 달라 따로 적는다 */const tallKey=id=>{try{return room.towerR1431===true?id+'~t':id;}catch(_){return id;}};
 /** 2D 쪽이 이 보스의 크기를 다 쟀나(R1377). 물을 곳이 없으면 null */const sized9=e=>{try{const f=window.__STORYWORLD_MOB_DIR_ART_R1377__?.sized35;return f&&e?!!f(e):null;}catch(_){return null;}};
 /** 지금 서야 할 키: 잰 값이 아직 모이는 동안은 아는 키, 그 뒤에는 잰 값. 넉넉히 잰 뒤에는 다음 싸움을 위해 적어 둔다 */
-function tallNow(L,e,t){const m=L.target;if(!(m>0))return L.tall||0;const el=t-L.hT;if(L.tall>0){const q=m/L.tall,z=L.sz;/* 다 쟀다고 한 뒤에도 배율이 붙고 가운데 값이 따라오기까지 1.1초쯤 더 걸린다 */if((z==null?el<1.6:!z||t-L.szT<1.1)&&q>.5&&q<1.3&&Math.abs(q-1)>.04)return L.tall;if(z===false)return L.tall;
+/** 이야기의 문(R3660): 일반 몹이 없는 방이라 2D 쪽 보스 배율이 서지 않아 잰 키가 이야기보다 최대 19% 작다 → 이야기에서 다 자란 키(표·기록)로 서고, 몸이 정말 커지는 단계(1.3배 넘게)만 따라간다. 분신은 본체와의 비율 그대로 */
+function doorTall(L,t){const m=L.target,B=L.echo?live[String(L.id).replace(/~\d$/,'')]:null;if(L.echo)return m>0&&B?.fix>0&&B.fm>0?m*B.fix/B.fm:m||0;if(!(m>0))return L.fix;if(L.fm==null){if(t-L.hT>1.6)L.fm=m;return L.fix;}return m/L.fm>1.3?L.fix*m/L.fm:L.fix;}
+function tallNow(L,e,t){const m=L.target;if(L.fix>0)return doorTall(L,t);if(!(m>0))return L.tall||0;const el=t-L.hT;if(L.tall>0){const q=m/L.tall,z=L.sz;/* 다 쟀다고 한 뒤에도 배율이 붙고 가운데 값이 따라오기까지 1.1초쯤 더 걸린다 */if((z==null?el<1.6:!z||t-L.szT<1.1)&&q>.5&&q<1.3&&Math.abs(q-1)>.04)return L.tall;if(z===false)return L.tall;
   /* 아는 키와 잰 키가 다르면(먼저 만난 일반 몹이 달라 10% 안팎) 3초쯤에 걸쳐(1초에 4% 안팎) 눈에 안 띄게 옮긴다. 그 사이 몸이 정말 커지는 단계가 오면 바로 따라간다 */if(L.tm==null){L.tm=m;L.tt=t;L.tr=Math.abs(q-1)/3;}const st=Math.max(0,Math.min(.2,t-L.tt))*Math.max(.04,L.tr);L.tt=t;
   if(q>.5&&q<1.3&&Math.abs(q-1)>st+.004&&Math.abs(m/L.tm-1)<.08)return L.tall*=1+Math.sign(q-1)*st;L.tall=0;}
  if(!L.kept&&e&&(e.boss||e.midboss)&&e.hp>e.maxHp*.7&&el>2.4){L.kept=true;TALL9()?.keep(tallKey(L.id),m);}return m;}
@@ -953,7 +957,7 @@ function consume(r,cmds){stats.frames++;if(!on()||!Array.isArray(cmds)||!open())
  for(const [eid,rows0] of by){const e=who9.get(eid),kid=kindOf(e);if(!kid)continue;
   const g9=guestOf(e),two=!!g9||echo(e);if(g9);else if(two){if(flat[kid]!==undefined||said()<=0&&weak())continue;}/* 본체가 2D 인 싸움에서는 분신도 2D */else{if(flat[kid]!==undefined&&flat[kid]!==eid)delete flat[kid];if(said()<=0&&(weak()||flat[kid]===eid)){flat[kid]=eid;continue;}/* 느린 기기: 이번 싸움은 2D 로 */}
   const sid=seat(kid,e);if(!sid)continue;const L=two?twin(sid,kid,eid):load(kid),d=doing(e);if(L.state!=='ready'){L.was=d;if(two&&L.state==='loading'&&clock()-L.asked<400&&!g9?.flat)for(const c of rows0)drop.add(c);else if(g9)g9.flat=true;/* 갓 나온 분신은 몸을 짓는 동안(보통 한두 장면) 2D 로 번쩍이지 않게 비워 둔다 */continue;}if(!seen.has(sid)&&L.eid!==eid&&d&&d===L.was)L.held=clock();if(seen.has(sid)||L.eid!==eid&&(d&&d===L.was||e.hp<=0||!two&&L.eid!=null&&by.has(L.eid)&&enemyById(L.eid)?.hp>0&&kindOf(enemyById(L.eid))===kid))continue;/* 2D 로 휘두르기 시작한 공격은 2D 로 끝까지: 도중에 갈아타지 않는다. 이름이 같은 적이 또 있으면 먼저 잡은 쪽이 지킨다 */const rows=rows0.filter(c=>!NOT_BODY.test(String(c.sourcePath||'')));if(!rows.length)continue;seen.add(sid);
-  try{if(L.eid!==eid||t-L.lastT>.6||t<L.lastT-1){const same=L.eid===eid;Object.assign(L,{eid,yaw:NaN,act:null,big:null,rage:null,rg:0,calledT:null,knelt:null,jx:0,jy:0,sx:0,sy:0,ju:0,js:1,opened:null,doneSrc:null,pose:null,lastT:NaN,px:NaN,deadAt:null,cf:NaN,hp:undefined,flash:Number(e.flash)||0,stag:0,shv:null,psh:null});if(!same)Object.assign(L,{hs:[],vs:[],hT:t,target:0,scale:0,kept:two||!!g9,sz:null,szT:null,tm:null,tt:0,tr:0,tall:two||g9?0:TALL9()?.of(tallKey(kid))||0});L.A.reset();L.A.cur=null;if(L.fe)L.fe.list.length=0;L.fi?.reset?.();L.li?.reset?.();if(!same){L.dk=0;L.sig='';}}
+  try{if(L.eid!==eid||t-L.lastT>.6||t<L.lastT-1){const same=L.eid===eid;Object.assign(L,{eid,yaw:NaN,act:null,big:null,rage:null,rg:0,calledT:null,knelt:null,jx:0,jy:0,sx:0,sy:0,ju:0,js:1,opened:null,doneSrc:null,pose:null,lastT:NaN,px:NaN,deadAt:null,cf:NaN,hp:undefined,flash:Number(e.flash)||0,stag:0,shv:null,psh:null});if(!same)Object.assign(L,{hs:[],vs:[],hT:t,target:0,scale:0,kept:two||!!g9||door(),fm:null,fix:!g9&&door()&&TALL9()?.of(kid)||0,sz:null,szT:null,tm:null,tt:0,tr:0,tall:two||g9?0:TALL9()?.of(tallKey(kid))||0});L.A.reset();L.A.cur=null;if(L.fe)L.fe.list.length=0;L.fi?.reset?.();L.li?.reset?.();if(!same){L.dk=0;L.sig='';}}
    // 크기: 2D 엔진이 몸 그림에 남기는 기준 키(R1377 r1377Vis)를 따른다. 자세가 달라도 같고, 일반 몹을 본 뒤에 늦게 붙는 보스 배율(R1435)과 뒤 단계의 확대(R1229)까지 든다. 숨쉬기·눌림(8% 안쪽)은 뺀다
    for(const c of rows){const k=c.r1435H>0?quadH(c)/c.r1435H:0,v=c.r1377Vis>0&&k>0?VIS9*c.r1377Vis*(Math.abs(k-1)<.08?1:k):0;if(v>8&&v<4000){L.vs.push(v/ppu(r));if(L.vs.length>30)L.vs.shift();}}
    L.sz=two?null:sized9(e);if(L.sz&&L.szT==null)L.szT=t;
@@ -1007,7 +1011,9 @@ const resting=k=>{try{if(!climb()||room.towerInfoR1431?.entry?.key!==k)return fa
 /** 손님을 새 모델이 맡으면 같은 보스의 옛 3D 도 쉰다(받는 동안에도) */
 const lodged=id=>{if(!guests.size||live[id]?.state==='failed'||!wanted(id)||weak())return false;for(const g of guests.values())if(g.kid===id&&stats.frames-g.at<3)return true;return false;};
 function dims(){const D=window.__STORYWORLD_MOB_DIM_R1385__;if(!D||D.r1590)return;window.__STORYWORLD_MOB_DIM_R1385__=Object.freeze(Object.assign({},D,{r1590:true,use:(tag,kid,b)=>{const id=OLD[tag+':'+kid];return id&&(mine(id)||lodged(id))||resting(tag+':'+kid)?false:D.use(tag,kid,b);}}));}
-function inst(){try{dims();wrapBurn();const r=cur();if(!r)return;if(Object.prototype.hasOwnProperty.call(r,'render')&&!seenR.has(r)){seenR.add(r);r.render=wrapFn(r.render);}wrapCmds(r);if(host&&host!==r)for(const id in live)drop(id);host=r;T=r.T;
+/** 「이야기의 문」이 열려 있으면 본진에 있는 동안 그 문의 보스를 미리 받아 둔다: 들어가자마자 등장 장면이 시작되므로 그때 받으면 앞부분이 2D 로 나온다. 1초에 한 번만 묻는다 */
+let nextDoor9=0;function nextDoor(){const t=clock();if(t>=nextDoor9-5000&&t<nextDoor9)return;nextDoor9=t+1000;try{const q=room.survivalR600;if(!q||q.duelR1430===true||!on()||weak())return;const w=window.__STORYWORLD_SURVIVAL_WINGS_R1430__,s=(w.state().sides||[]).find(v=>v?.side==='E'&&v.open),b=s&&w.pure.EAST[s.i],id=b&&find(b.name,b.id);if(id&&wanted(id))asked[id]=t+12000;}catch(_){}}
+function inst(){try{nextDoor();dims();wrapBurn();const r=cur();if(!r)return;if(Object.prototype.hasOwnProperty.call(r,'render')&&!seenR.has(r)){seenR.add(r);r.render=wrapFn(r.render);}wrapCmds(r);if(host&&host!==r)for(const id in live)drop(id);host=r;T=r.T;
  for(const id in KINDS){if(!here(id)&&asked[id]>clock()){for(const s of SEATS(id))if(live[s])drop(s);if(live[id])live[id].seen=clock();if(wanted(id)&&!weak())load(id);}else if(here(id)){if(live[id])live[id].seen=clock();if(wanted(id)&&!weak())load(id);}else{const L=live[id];if(!L)continue;for(const s of SEATS(id))if(live[s])drop(s);gone(L);if(clock()-L.seen>KEEP)drop(id);}}}catch(e){fail(e);}}
 // 2D·3D 단추(R1780)에 '이 방 보스는 3D 가 기본'이라고 한 번 알린다: 단추가 처음부터 3D 로 보이고 같은 보스의 예전 3D 가 쉰다
 try{for(const k of Object.values(KINDS))if(!k.opt)for(const z of zones(k))key()?.prefer3d?.({zone:z,name:k.name,replaces:k.old});}catch(e){fail(e);}

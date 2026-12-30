@@ -1,0 +1,51 @@
+PASS 본편 묶음 11개(68지역·그림 780)의 모양은 하나도 거절되지 않는다 
+FAIL solid accepted MUTATED TypeError (z.solid || []).map is not a function 
+FAIL lights accepted MUTATED TypeError (z.lights || []).map is not a function 
+FAIL keep accepted MUTATED TypeError (z.keep || []).some is not a function 
+FAIL foot accepted MUTATED TypeError foot.map is not a function 
+FAIL hide accepted MUTATED  
+FAIL box accepted MUTATED TypeError Cannot read properties of null (reading 'slice') 
+FAIL light accepted MUTATED  
+FAIL footRow accepted MUTATED  
+FAIL glow accepted MUTATED TypeError object is not iterable (cannot read property Symbol(Symbol.iterator)) 
+FAIL rgb accepted MUTATED TypeError c.map is not a function 
+FAIL anim accepted MUTATED  
+FAIL sheet accepted MUTATED  
+FAIL pivot accepted MUTATED  
+FAIL options accepted MUTATED  
+FAIL seat accepted MUTATED  
+FAIL look accepted MUTATED  
+FAIL device accepted MUTATED  
+FAIL split accepted MUTATED  
+FAIL decal accepted MUTATED  
+FAIL line accepted MUTATED  
+FAIL beam accepted MUTATED  
+FAIL flow accepted MUTATED  
+FAIL shade accepted MUTATED  
+FAIL walls accepted MUTATED  
+FAIL swap accepted MUTATED  
+FAIL open accepted MUTATED  
+FAIL apron accepted MUTATED  
+FAIL footExtreme accepted MUTATED  
+FAIL solidExtreme accepted MUTATED  
+FAIL unsafeSeat accepted MUTATED  
+FAIL empty accepted MUTATED  
+FAIL missing threw unchanged TypeError Cannot convert undefined or null to object retry OK
+FAIL invalid threw unchanged TypeError Cannot convert undefined or null to object retry OK
+PASS late prop:last unchanged  retry OK
+PASS loop non-json unchanged  retry OK
+FAIL malformedDomain accepted MUTATED  
+FAIL locked threw MUTATED TypeError Cannot add property trial, object is not extensible 
+PASS valid snapshot, boxes, lamps, collision, hide, survival exclusion, duplicate and legacy data
+atomic reject 2 / 37
+PASS 경계 좌표 4095 받음
+FAIL 경계 좌표 4096 받음
+PASS 경계 상자 65536칸 받음
+FAIL 경계 상자 65536칸 넘음 받음
+FAIL 경계 뒤집힌 상자 받음
+PASS 경계 점 하나짜리 상자 받음
+PASS 경계 그림판에 꼭 맞는 움직임 받음
+FAIL 경계 그림판을 넘는 움직임 받음
+PASS 경계 빛 없음(null) 받음
+PASS 경계 가리개 글자 목록 받음
+경계값 6 / 10

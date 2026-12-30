@@ -1,7 +1,7 @@
 // R1950~R1955 사몽역행 보스 여섯 종(재판관·종이 왕·첫 번째 나팔·백색 사수·스토리텔러·일곱 번째 나팔)의 새 3D 가 나오는 방과 몸(Node, GPU 없음). 무대는 r1590 것을 그대로 쓴다.
 //  · 한 장(RC)에 보스가 둘이고 그 장의 여섯 방이 모두 같은 지역 id 를 빌려 쓴다 → 보스가 나오는 방과 바로 앞 방에서만 그 보스 모델을 받는다.
 //  · 두 나팔은 이야기의 꿈에 몸으로 나오지 않는다(R103 spare). 무한생존의 역행 장(서쪽 「역행의 문」과 본진 물결)에서만, 3D 를 켠 사람에게 나온다(R1781 규칙).
-//  · 무한생존 동쪽 「이야기의 문」은 늘 2D(R1781 사용자 결정).
+//  · 무한생존 동쪽 「이야기의 문」은 이야기 명단이라 사몽역행 보스가 나오지 않는다(R3660 부터 이야기 보스는 3D → r3660 검사).
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),{stage,ROOT}=require('../r1590/stage.cjs');
 let n=0,fail=0;const ok=(c,m,x)=>{n++;if(!c)fail++;console.log((c?'ok  ':'FAIL')+' '+m+(x===undefined?'':' '+JSON.stringify(x)));};
@@ -41,7 +41,7 @@ async function look(kid,room,{storage=ON,foe=true,prep}={}){const k=B[kid],S=awa
    {const q=await look(kid,surv(k),{prep:door('W')});ok(q.shown&&only(q)&&!q.err,t('서쪽 「역행의 문」: 3D 를 켜면 새 3D'),q.got);}
    {const q=await look(kid,surv(k,{duelR1430:undefined}));ok(q.shown&&only(q),t('본진 물결의 그 장 보스도 3D 를 켜면 새 3D'),q.got);}
    {const a=await look(kid,surv(k),{prep:door('W'),storage:{}}),b=await look(kid,surv(k),{prep:door('W'),storage:OFF});ok(!a.flat&&a.got.length>0,t('서쪽 문: 고른 적이 없으면 3D(R2920)'),a.got);ok(b.flat&&!b.got.length,t('서쪽 문: 2D 를 골랐으면 2D, 모델도 받지 않음'),b.got);}
-   {const q=await look(kid,surv(k),{prep:door('E')});ok(q.flat&&!q.got.length,t('동쪽 「이야기의 문」은 3D 를 켜도 늘 2D'),q.got);}
+   {const q=await look(kid,surv(k,{roster:{normal:[]}}),{prep:door('E')});ok(q.flat&&!q.got.includes(glb)&&!q.err,t('동쪽 「이야기의 문」(이야기 명단)에서는 이 모델을 받지 않음'),q.got);}
   }else{const q=await look(kid,surv(k),{prep:door('W')});ok(!q.got.includes(glb)&&q.flat,t('무한생존의 그 장 보스가 아니므로 그 문에서 이 모델은 받지 않음'),q.got);}
   {const o=await look(kid,surv(k,{roster:{samongKey:'RA'}}),{prep:door('W')}),b=await look(kid,surv(k,{duelR1430:undefined,roster:{normal:[]}}));ok(o.flat&&!o.got.length&&b.flat&&!b.got.length,t('무한생존에서 다른 장이거나 같은 지역의 이야기 차례이면 받지 않음'),[o.got,b.got]);}
   // ③ 2D·3D 단추: 이야기에 안 나오는 보스를 '이 지역은 3D 가 기본'이라고 알리지 않는다
