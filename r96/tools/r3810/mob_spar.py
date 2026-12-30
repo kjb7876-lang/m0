@@ -39,14 +39,14 @@ def shape():
     for s in (1,-1):
         for i in range(5):
             u=i/4;P=[V(s*(.035+.055*u+.10*np.sin(A)*(.5+.5*u)),1.315-.02*u+(.155+.03*u)*np.cos(A)*(.55+.2*u)-.05*np.sin(A)*0,-.020+np.sin(A+.0)*0+(.150+.035*(1-u))*np.cos(A*1.0+np.pi/2)) for A in np.linspace(0,2*np.pi,19)];g.tube('body',P,[.021]*19,.005,m=6)
-    coil(g,'body',V(0,1.33,-.022),V(0,1.06,.0),.232,.186,6,.021,1,.3,1.,.84,.30)
+    coil(g,'body',V(0,1.33,-.022),V(0,1.06,.0),.232,.186,4,.031,1,.3,1.,.84,.30)
     for n,s in (('L',1),('R',-1)):
         a,e,w,t,k,c=(J[q+n][1] for q in ('ua','fa','ha','th','si','ft'));T=TOE[n];d=nz(w-e);C=HAND[n]
-        g.ball('body',a,.126,.05);g.cone('body',a,e,.115,.096,.03,(1,1,1.05));g.ball('body',e,.097,.02);g.cone('body',e,w,.100,.086,.03,(1,1,1.05));coil(g,'body',a+(e-a)*-.10,e,.122,.095,5,.0225,s,.1,sd=n=='L');coil(g,'body',e,w,.099,.087,5,.0215,-s,.4,sd=n=='L')
+        g.ball('body',a,.126,.05);g.cone('body',a,e,.115,.096,.03,(1,1,1.05));g.ball('body',e,.097,.02);g.cone('body',e,w,.100,.086,.03,(1,1,1.05));coil(g,'body',a+(e-a)*-.10,e,.122,.095,3,.034,s,.1,sd=n=='L');coil(g,'body',e,w,.099,.087,3,.032,-s,.4,sd=n=='L')
         f='fi'+n;g.ball(f,C,.136,.02);r_=np.random.default_rng(3+s);u0=nz(np.cross(d,(0,0,1.)))
-        for i in range(13):
-            ax=nz(r_.normal(0,1,3)*.8+d*(.9 if i%3==0 else .0));x=nz(np.cross(ax,(.3,1,.2)));y=np.cross(ax,x);off=r_.uniform(-.065,.065);rr=np.sqrt(.139**2-off**2);P=[C+ax*off+(x*np.cos(a_)+y*np.sin(a_))*rr for a_ in np.linspace(0,2*np.pi,15)];g.tube(f,P,[.0200]*15,.004,m=6)
-        g.cone('body',t+V(0,.02,0),k,.150,.120,.04,(1,1,1.06));g.cone('body',k,c+V(0,.01,0),.120,.084,.03,(1,1,1.08));coil(g,'body',t+V(0,-.03,0),k,.146,.120,5,.0235,s,.3,sd=n=='L');coil(g,'body',k,c+V(0,.015,0),.120,.084,5,.0225,-s,.6,sd=n=='L')
+        for i in range(8):
+            ax=nz(r_.normal(0,1,3)*.8+d*(.9 if i%3==0 else .0));x=nz(np.cross(ax,(.3,1,.2)));y=np.cross(ax,x);off=r_.uniform(-.065,.065);rr=np.sqrt(.139**2-off**2);P=[C+ax*off+(x*np.cos(a_)+y*np.sin(a_))*rr for a_ in np.linspace(0,2*np.pi,15)];g.tube(f,P,[.0310]*15,.004,m=6)
+        g.cone('body',t+V(0,.02,0),k,.150,.120,.04,(1,1,1.06));g.cone('body',k,c+V(0,.01,0),.120,.084,.03,(1,1,1.08));coil(g,'body',t+V(0,-.03,0),k,.146,.120,3,.036,s,.3,sd=n=='L');coil(g,'body',k,c+V(0,.015,0),.120,.084,3,.034,-s,.6,sd=n=='L')
         f='ft'+n;g.cone(f,c+V(0,-.02,-.030),T+V(0,.036,-.060),.070,.058,.04,(1.05,1,1),saw(3,.010,s,.2));g.cone(f,T+V(0,.036,-.075),T+V(0,.024,-.018),.060,.048,.03,(1.10,.95,1),saw(2,.008,s,.5));g.plane(f,p=V(0,.004,0),n=(0,-1,0),sm=.010)
     # 링 밧줄과 네 기둥
     for i,(y,rx,rz,sg_,ph) in enumerate(LP):P=loop(y,rx,rz,sg_,ph);g.tube('rope',P,[.0300]*len(P),.002,m=7)
@@ -95,11 +95,11 @@ def color(p,q,n,lu,I):
         u,t=lu[:,0],lu[:,1];f0,f1,f2=fbm(q,5,2),fbm(q,14,1),fbm(q,50,4);b=V(120,113,106) if k=='cloth' else V(196,170,112);c=mixc(np.tile(b,(m,1)),b*.55,np.clip(.35+f0*.8+.5*f1,0,1)*.7);v=np.sin(q@V(38,14,30)+2.2*f0+3*t);c=c*(1+.20*v)[:,None];c=mixc(c,b*1.45,np.clip((t-.86)/.12,0,1)*.45+np.clip((abs(u)-.90)/.08,0,1)*.35*(p.get('seed',0)<80 and p.get('seed',0)!=41));c=mixc(c,b*.35,np.clip(-v-.6,0,1)*.6)
         return c*np.where(I>=p['half'],.45,1.)[:,None]*(.90+.32*np.clip(n@V(-.45,.45,.75),-.5,1))[:,None]
     g=p['g'];Q,N,ao,cv,cw=field(g,q,n,p['ao']);f0,f1,f2=fbm(Q,5,2),fbm(Q,14,1),fbm(Q,55,4);x,y,z=q.T
-    if k=='iron':c=mixc(np.tile(V(76,71,66),(m,1)),(44,41,40),np.clip(.4+f1*.9,0,1)*.65);c=mixc(c,(118,110,100),np.clip(cv*1.4+.2*f2,0,1)*.6);c=mixc(c,(104,72,50),np.clip(fbm(Q,16,9)*2-.8,0,1)*.45);return finish(c,N,n,ao,cv,cw,1.2)
+    if k=='iron':c=mixc(np.tile(V(166,144,112),(m,1)),(92,78,64),np.clip(.4+f1*.9,0,1)*.65);c=mixc(c,(172,156,130),np.clip(cv*1.4+.2*f2,0,1)*.6);c=mixc(c,(104,72,50),np.clip(fbm(Q,16,9)*2-.8,0,1)*.45);return finish(c,N,n,ao,cv,cw,1.2)
     if k=='rope':
-        a=np.arctan2(x,z);s=a*1.55*np.hypot(x,z);j=np.argmin(np.abs(y[:,None]-np.array([l[0]-l[3]*.4 for l in LP])),1);yc=np.array([l[0]-l[3]*.4 for l in LP])[j];an=np.arctan2(y-yc,np.hypot(x,z)-.36);st=np.sin(s*62+an*1.0);c=mixc(np.tile(V(80,76,74),(m,1)),(36,34,34),np.clip(.5-st*.9,0,1)*.8);c=mixc(c,(120,114,106),np.clip(st-.45,0,1)*.6+np.clip(cv,0,1)*.2);return finish(c*(1+.10*f2)[:,None],N,n,ao*.5,cv,cw,.9)
+        a=np.arctan2(x,z);s=a*1.55*np.hypot(x,z);j=np.argmin(np.abs(y[:,None]-np.array([l[0]-l[3]*.4 for l in LP])),1);yc=np.array([l[0]-l[3]*.4 for l in LP])[j];an=np.arctan2(y-yc,np.hypot(x,z)-.36);st=np.sin(s*34+an*1.0);c=mixc(np.tile(V(158,144,124),(m,1)),(66,58,52),np.clip(.5-st*.9,0,1)*.8);c=mixc(c,(168,156,138),np.clip(st-.45,0,1)*.6+np.clip(cv,0,1)*.2);return finish(c*(1+.10*f2)[:,None],N,n,ao*.5,cv,cw,.9)
     # 붕대와 밧줄: 결과 겹친 가장자리
-    st=noise3(Q*V(.6,2.6,.6),46,3)+.6*np.sin(Q@V(20,150,34)+3*f0);c=mixc(np.tile(BK,(m,1)),(58,53,51),np.clip(.30+f0*.6+.3*f1,0,1)*.45);tw=np.sin((x*.9+y*1.6+z*.7)*210+3*f0);c=c*(1+.12*st+.16*tw)[:,None];c=mixc(c,(122,115,107),np.clip(cv*1.1+cw*.12+.15*f2-.16,0,1)*.5);c=mixc(c,(20,19,21),np.clip(ao*1.2-.45-cv*.8,0,1)*.4);return finish(c,N,n,ao*.45,cv*.6,cw,1.0)
+    st=noise3(Q*V(.6,2.6,.6),24,3)+.6*np.sin(Q@V(12,78,18)+3*f0);fi=p['id'][:2]=='fi';b=BK*(1.62 if fi else 1.45 if p['id']=='head' else .60);c=mixc(np.tile(b,(m,1)),b*.70,np.clip(.30+f0*.6+.3*f1,0,1)*.45);tw=np.sin((x*.9+y*1.6+z*.7)*105+3*f0);c=c*(1+.12*st+.16*tw)[:,None];c=mixc(c,b*1.42,np.clip(cv*1.1+cw*.12+.15*f2-.16,0,1)*.5);c=mixc(c,(20,19,21),np.clip(ao*1.5-.35-cv*.8,0,1)*.75);return finish(c,N,n,ao*.45,cv*.6,cw,1.0)
 # ── 동작
 ST=dict(hip=(0,-.125,-.010),hipR=(5,-24,0),spine=(6,-3,0),chest=(9,-6,0),neck=(4,0,0),head=(-8,26,0),fL=(.080,0,.290,0,12),fR=(-.095,0,-.270,0,34),aL=(.190,.045,.400),aR=(-.150,.070,.285),poL=(.8,-.9,-.4),poR=(-.8,-.9,-.4),hL=(-10,0,0),hR=(-10,0,0),shL=(0,.010,.015),shR=(0,.010,.010),kn=.42)
 def idle(t):
@@ -130,4 +130,4 @@ DT=track([(0,ST),(.10,dict(hip=(.010,-.120,-.100),hipR=(-4,-16,3),spine=(-3,3,3)
 def clips():
     OPT.update(sole=((-.110,.195),(-.110,-.095),(-.095,.210)),leg=.150,floor=.08,shin=(.13,.10),follow=.75,vmax=5.,web=1.5)
     return [('Idle',idle,3.2,True,30),('Walk',walk,WT,True,60),('Attack',AT,1.,False,60),('Hit',HT,.44,False,60),('Death',DT,1.6,False,60)]
-TONE=(.58,1.03)
+TONE=(.70,1.03)

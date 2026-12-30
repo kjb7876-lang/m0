@@ -49,8 +49,8 @@ def shape():
             nn=nz(V(B_[1]-A_[1],-(B_[0]-A_[0])));plate(g,['gown','sleeve'],[[(s*(A_[0]*(1-t)+B_[0]*t+nn[0]*.024*u),A_[1]*(1-t)+B_[1]*t+nn[1]*.024*u) for u in((1,0,-1) if s>0 else (-1,0,1))] for t in np.linspace(0,1,8 if zs<0 else 4)],lambda A:wbody(A,.04,ARM),'strap',7+s+zs,off=.010+.004*(s>0),th=.010,zs=zs)
     a,e=J['uaR'][1],J['faR'][1];o=nz(V(-1,.2,.15));leaf([a*.86+e*.14+o*.070,a*.62+e*.38+o*.082,a*.42+e*.58+o*.080],[.036,.040,.036],o,lambda t:{'uaR':1.},'bib',31,fold=.30,th=.006,nu=2,jag=.18)   # 팔에 덧댄 조각
     # 자락: 뒤와 옆의 방호복, 앞을 덮는 앞치마
-    drape(g,['gown','pant'],0,2*np.pi,34,7,1.050,lambda u:.520+.020*np.sin(u*2*np.pi*3+1),.010,lambda u:.17,'tail',21,ns=10,seg0=.47,L0=.50,wav=.016,th=.007,jag=.035,over=.60,den=1.05)
-    drape(g,['gown','pant'],-1.18,1.18,14,7,1.060,lambda u:.600+.012*np.sin(u*9),.034,lambda u:.20,'apron',22,ns=10,seg0=.47,L0=.50,wav=.014,th=.008,jag=.02,over=.60,den=1.15)
+    drape(g,['gown','pant'],0,2*np.pi,34,7,1.050,lambda u:.600+.016*np.sin(u*2*np.pi*3+1),.010,lambda u:.17,'tail',21,ns=10,seg0=.47,L0=.50,wav=.014,th=.014,jag=.02,over=.60,den=1.05)
+    drape(g,['gown','pant'],-1.18,1.18,14,7,1.060,lambda u:.545+.010*np.sin(u*6),.034,lambda u:.20,'apron',22,ns=10,seg0=.47,L0=.50,wav=.012,th=.017,jag=.0,over=.60,den=1.15)
 ARM=[k+n for k in('ua','fa','ha') for n in 'LR']
 def gownw(P):
     a=[k+n for k in('fa','ha') for n in 'LR'];f=np.clip((np.minimum(G.at('gown',P),G.at('pant',P))-G.at('sleeve',P))/.030+.35,0,1)[:,None];return top4(wbody(P)*f+wbody(P,skip=a+['uaL','uaR'])*(1-f))
@@ -63,7 +63,11 @@ def cl(q,base,f0,f1,f2,cv,cw,ao,red=1.):
     """때 묻은 흰 천: 갈라져 번지는 검은 핏줄과 주홍 얼룩"""
     m=len(q);w=noise3(q*V(1,.4,1),70,3);c=mixc(np.tile(base,(m,1)),base*V(.70,.69,.66),np.clip(.30+f0*.8+.3*f1,0,1)*.6);c=mixc(c,(238,232,214),np.clip(cv*1.2+cw*.10+.2*f2-.05,0,1)*.5)
     v=np.minimum(np.abs(noise3(q+.02*f1[:,None],11,5)+.45*noise3(q,27,2)),1.6*np.abs(noise3(q,23,9)+.4*noise3(q,50,4)));z=np.clip(fbm(q,4,12)*1.7+.25,0,1);r=np.clip(1-v/.17,0,1)*z
-    c=mixc(c,(172,74,48),np.clip(1-v/.42+.5*f1,0,1)*np.clip(fbm(q,7,15)*2.2-.35,0,1)*.85*red);c=mixc(c,(52,44,42),r*.72*red);c=mixc(c,(120,112,98),np.clip(ao*1.1-.25+.25*f1,0,1)*.5);return c*(1+.05*w)[:,None]
+    c=mixc(c,(172,74,48),np.clip(1-v/.42+.5*f1,0,1)*np.clip(fbm(q,7,15)*2.2-.35,0,1)*.85*red);c=mixc(c,(52,44,42),r*.72*red);c=mixc(c,(120,112,98),np.clip(ao*1.1-.25+.25*f1,0,1)*.5);
+    if red>.9:   # 게임 크기에서도 읽히는 큰 얼룩 셋: 가슴, 앞자락, 왼 소매
+        for a,R in (((-.035,1.165,.17),.085),((.085,.760,.24),.120),((.330,.980,.0),.070),((-.150,.800,-.16),.100)):
+            r=np.linalg.norm((q-V(*a))*V(1,.72,.6),axis=1)/R+.55*f1+.40*noise3(q,30,8);c=mixc(c,(150,50,34),np.clip((1.05-r)/.22,0,1)*.80);c=mixc(c,(74,26,24),np.clip((.62-r)/.30,0,1)*.80)
+    return c*(1+.05*w)[:,None]
 def color(p,q,n,lu,I):
     k=p['kind'];m=len(q)
     if k in('tail','apron','bib','strap'):
@@ -71,7 +75,7 @@ def color(p,q,n,lu,I):
         if k in('tail','apron'):
             a=np.arctan2(q[:,0],q[:,2]);fd=np.sin(a*(8 if k=='tail' else 5)+1.6*np.sin(t*2.4+a*2)+1.1*f0);s=(1+.20*fd*np.clip(t*1.8,.2,1))*np.clip(.62+t*1.1,0,1);e=np.maximum(e*(k=='apron'),np.clip((t-.93)/.05,0,1));c=mixc(c,(96,80,68),np.clip((t-.78)/.22+.6*f1-.25,0,1)*.45)
         else:e=np.maximum(e,np.maximum(np.clip((t-.95)/.04,0,1),np.clip((.05-t)/.04,0,1))*(k=='bib'))
-        c=mixc(c,(62,56,52),e*.62);return c*np.where(inn,.46,1.)[:,None]*(s*sh)[:,None]
+        c=mixc(c,(118,108,98),e*.45);return c*np.where(inn,.72,1.)[:,None]*(s*sh)[:,None]
     g=p['g'];Q,N,ao,cv,cw=field(g,q,n,p['ao']);f0,f1,f2=fbm(Q,5,2),fbm(Q,14,1),fbm(Q,55,4);x,y,z=q.T;X,Y,Z=((q-HC)/HS).T
     if k=='hood':
         c=mixc(np.tile(V(112,120,112),(m,1)),(66,72,70),np.clip(.4+f0*.8+.4*f1,0,1)*.65);c=mixc(c,(168,172,158),np.clip(cv*1.5+cw*.2+.25*f2-.05,0,1)*.6);c=mixc(c,(42,42,42),np.clip(ao*1.2-.25,0,1)*.6);return finish(c,N,n,ao,cv,cw,1.25)

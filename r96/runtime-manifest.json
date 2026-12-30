@@ -6699,13 +6699,13 @@
     },
     {
       "path": "assets/mob3d/r3822-quarantine-infected-medic.glb",
-      "bytes": 548656,
-      "sha256": "0c78044cc55d037d93f00177ce5eb36afe01fd59668c7874c77c3c731163d17a"
+      "bytes": 568172,
+      "sha256": "909f0706eceac45e4e4ce2f5e922d989503e3a23a84fcbcab39b4acc17d8287a"
     },
     {
       "path": "assets/mob3d/r3823-black-loop-sparrer.glb",
-      "bytes": 638160,
-      "sha256": "f436c4faaddfb4d7a4f64299024a1b977fe2b598b4907292498e23494f72d3a7"
+      "bytes": 616324,
+      "sha256": "4f26ddd411a8d57f112e009adca6c10e879e50a30a14e7a2e5f292513f2af733"
     },
     {
       "path": "assets/murder/hotel_clerk.png",
@@ -103034,8 +103034,8 @@
     },
     {
       "path": "mob-3d-hf-r1410.js",
-      "bytes": 134250,
-      "sha256": "3385f613e71a1938936f3fc0f2559c31714e32f2abbdc3784d4da187d6d5bb2e"
+      "bytes": 134296,
+      "sha256": "ae9e9e4c63cbff35ca37006f37c9dae06f0d290022a0ea6adaeb84351da7eb36"
     },
     {
       "path": "mob-3d-hq-r1339.js",
@@ -105284,7 +105284,7 @@
     }
   ],
   "fileCount": 21056,
-  "totalBytes": 2987909957,
+  "totalBytes": 2987907683,
   "webHTMLSha256": "d246c9da7f1333183371c0c27d628e63538ed9b2d681f58c7b1e8869239efe7f",
   "largest": [
     {
