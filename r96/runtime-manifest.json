@@ -6674,8 +6674,8 @@
     },
     {
       "path": "assets/mob3d/r3817-insomnia-faceless-patient.glb",
-      "bytes": 589824,
-      "sha256": "d3a17fec086834cf39cfe7afe04e34af5b113cc891af2c43b6a58d0f1b997f46"
+      "bytes": 551264,
+      "sha256": "31420e34d30a321c764c5e58e9beecbc4666b965e83f759958f5251935de9ae9"
     },
     {
       "path": "assets/mob3d/r3818-applause-stand-afterimage.glb",
@@ -6684,8 +6684,8 @@
     },
     {
       "path": "assets/mob3d/r3819-first-order-drill-knight.glb",
-      "bytes": 712676,
-      "sha256": "b735e613ee0a45f63ffbab5280ed4c9ff01d3e787d82c592e84f641349a053f4"
+      "bytes": 676204,
+      "sha256": "afc5d7fadd4703790c52f9d5ee5e37e05829785c5133b35bff67395728b9a8ce"
     },
     {
       "path": "assets/mob3d/r3820-earcovered-cultist.glb",
@@ -103019,8 +103019,8 @@
     },
     {
       "path": "mob-3d-hf-r1410.js",
-      "bytes": 134068,
-      "sha256": "f7134d3766b12a078da5ea64cb77bf3e13a834766592399943218ed5b0049b73"
+      "bytes": 134123,
+      "sha256": "2cc218b6745c29f1eca447d5ec7f2ca2423ac50f7396a5884711115ec622af09"
     },
     {
       "path": "mob-3d-hq-r1339.js",
@@ -105269,7 +105269,7 @@
     }
   ],
   "fileCount": 21053,
-  "totalBytes": 2986294909,
+  "totalBytes": 2986219932,
   "webHTMLSha256": "d246c9da7f1333183371c0c27d628e63538ed9b2d681f58c7b1e8869239efe7f",
   "largest": [
     {

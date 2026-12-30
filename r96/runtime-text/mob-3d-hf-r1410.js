@@ -357,7 +357,7 @@ const NEW3D={
  gate23:{glb:'assets/mob3d/r2816-kair07-time-gatekeeper-23.glb',name:'시간수문장 23',size:/149-kair07-time-gatekeeper-23/,eye:12,turn:30},// R2816(다시 지음)
  gate45:{glb:'assets/mob3d/r2801-kair02-time-gatekeeper-45.glb',name:'시간수문장 45',size:/177-kair02-time-gatekeeper-45/,eye:12,turn:50},// R2801(다시 지음)
  stitchedHerald:{glb:'assets/mob3d/r3814-stitched-herald.glb',name:'피로 꿰맨 전령',size:/053-dist04-stitched-herald/,eye:12,turn:50},// R3814 거리장으로 새로 지음
- drillKnight:{glb:'assets/mob3d/r3819-first-order-drill-knight.glb',name:'최초명령 훈련파동',also:['최초명령 훈련파동 우두머리'],size:/104-kair01-first-order-drill-wave/,eye:12,turn:50},// R3819 거리장으로 새로 지음(앞 판 R2819)
+ drillKnight:{glb:'assets/mob3d/r3819-first-order-drill-knight.glb',name:'최초명령 훈련파동',also:['최초명령 훈련파동 우두머리'],size:/104-kair01-first-order-drill-wave/,eye:12,turn:50,rim:{color:0x15131a,width:.034,opacity:.92,pale:false}},// R3819 거리장으로 새로 지음(앞 판 R2819)
  samRopeSparrer:{glb:'assets/mob3d/r2821-black-loop-sparrer.glb',name:'검은 고리의 대련생',size:/19-black-loop-sparrer/,eye:13,turn:40,samong:true},// R2821(다시 지음)
  samSunPatrol:{glb:'assets/mob3d/r3760-samong-black-sun-patrol.glb',name:'검은 태양의 학교 순찰자',size:/sun-patrol/,eye:14,turn:50,ground:true,line:0x1f1816,rim:true,samong:true},// R3760(새로 빚음, 앞 판 R2802). ground: 바탕 그림이 유령 그림이라 떠 있던 것을 땅에 세운다(R3810) 사몽 S-02
  trialConnector:{glb:'assets/mob3d/r2802-cult06-machine-trial-connector.glb',name:'기계재판 연결자',size:/20-machine-trial-connector/,eye:12,turn:50,px:190},// R2802(다시 지음)

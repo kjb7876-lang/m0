@@ -35,7 +35,7 @@ def shape():
         a,e,w,t,k,c=(J[q+n][1] for q in ('ua','fa','ha','th','si','ft'));T=TOE[n];d=nz(w-e)
         g.cone('sleeve',a+V(-s*.010,-.012,0),a*.42+e*.58,.062,.066,.05,fold=wr(.009,20,1.3+s,1.));g.cyl('sleeve',a*.46+e*.54,a*.30+e*.70,.0655,.0675,rd=.003,sm=.016,hollow=.008)
         g.cone('ua'+n,a*.60+e*.40,e,.043,.037,.01,(1,1,1.1));g.cone('fa'+n,e,e*.62+w*.38,.0375,.0405,.012);g.cone('fa'+n,e*.62+w*.38,w+d*.012,.0400,.0262,.012);g.ball('ua'+n,e+V(0,0,-.012),.030,.012);hand(g,n,s,w,d)
-        g.cone('leg',t+V(0,.02,0),k,.082,.064,.04,(1,1,1.06),saw(5,.0085,.3*s,s));g.cone('leg',k+V(0,.01,0),k*.42+c*.58,.0635,.0560,.02,(1,1,1.10),saw(4,.0085,.1,-s));g.cone('leg',k*.42+c*.58,c,.0565,.0470,.02,(1,1,1.04),saw(3,.0080,.6,s))
+        g.cone('leg',t+V(0,.02,0),k,.082,.064,.04,(1,1,1.06),saw(3,.0050,.3*s,s));g.cone('leg',k+V(0,.01,0),k*.42+c*.58,.0635,.0560,.02,(1,1,1.10),saw(2.5,.0050,.1,-s));g.cone('leg',k*.42+c*.58,c,.0565,.0470,.02,(1,1,1.04),saw(2,.0045,.6,s))
         g.ball('ft'+n,c+V(0,-.010,-.012),.052,.02,(1,1.05,1.08),);g.cone('ft'+n,c+V(0,-.045,-.026),T+V(0,.026,-.050),.052,.046,.03,(1.04,1,1),saw(4,.006,.2,s));g.cone('ft'+n,T+V(0,.030,-.070),T+V(0,.022,-.020),.050,.044,.03,(1.14,.95,1),saw(3,.006,.5,s))
         g.plane('ft'+n,p=V(0,.004,0),n=(0,-1,0),sm=.010)
     g.cone('leg',(-.03,.93,-.004),(.03,.93,-.004),.104,.104,.05,(1.1,1,.95))
@@ -77,9 +77,9 @@ def hw(P):
     t=np.clip((P[:,1]-1.405)/.075,0,1);t=t*t*(3-2*t);W=np.zeros((len(P),len(NAMES)));W[:,IX['head']]=t;W[:,IX['neck']]=1-t;return W
 def boot(P,n):
     W=np.zeros((len(P),len(NAMES)));t=np.clip((P[:,1]-.100)/.05,0,1);t=t*t*(3-2*t);W[:,IX['si'+n]]=t;W[:,IX['ft'+n]]=1-t;return W
-GN,WP,SK=V(166,156,138),V(170,155,136),V(176,156,140)
+GN,WP,SK=V(92,84,72),V(100,90,78),V(122,104,92)
 def cl(q,base,f0,f1,f2,cv,cw,ao):
-    m=len(q);w=noise3(q*V(1,.35,1),85,3);c=mixc(np.tile(base,(m,1)),base*V(.62,.58,.54),np.clip(.35+f0*.7+.4*f1,0,1)*.60);c=mixc(c,(112,84,66),np.clip(fbm(q,8,8)*1.7-.55,0,1)*.42);c=mixc(c,(214,206,186),np.clip(cv*1.2+cw*.10+.2*f2-.05,0,1)*.45)
+    m=len(q);w=noise3(q*V(1,.35,1),85,3);c=mixc(np.tile(base,(m,1)),base*V(.62,.58,.54),np.clip(.35+f0*.7+.4*f1,0,1)*.60);c=mixc(c,(112,84,66),np.clip(fbm(q,8,8)*1.7-.55,0,1)*.42);c=mixc(c,(176,164,142),np.clip(cv*1.0+cw*.10+.1*f2-.10,0,1)*.32)
     c=mixc(c,(84,34,30),np.clip(fbm(q,16,15)*2.2-1.35,0,1)*.6);sp=noise3(q,120,9);c=mixc(c,(74,56,46),np.clip(sp*1.6-2.4,0,1)*.7);c=mixc(c,(52,42,36),np.clip(ao*1.15-.25+.25*f1,0,1)*.60);return c*(1+.07*w)[:,None]
 def color(p,q,n,lu,I):
     k=p['kind'];m=len(q)
@@ -88,7 +88,7 @@ def color(p,q,n,lu,I):
         return mixc(c,(66,46,38),np.clip((t-.86)/.14+.6*f1,0,1)*.62)
     g=p['g'];Q,N,ao,cv,cw=field(g,q,n,p['ao']);f0,f1,f2=fbm(Q,5,2),fbm(Q,14,1),fbm(Q,55,4);x,y,z=q.T
     if k=='eye':
-        i=p['id'][-1];P,r=EP['e'+i];d=nz(RB@V({'a':.35,'b':.45,'c':-.15}[i],.10,1.));u=(q-P[3])@d/r;c=mixc(np.tile(V(222,212,196),(m,1)),(176,158,140),np.clip(.35+f1,0,1)*.45);v=np.abs(noise3(Q,30,5)+.4*noise3(Q,70,2));c=mixc(c,(150,62,54),np.clip(1-v/.10,0,1)*np.clip((.75-u)/.5,0,1)*.55);c=mixc(c,(120,60,52),np.clip((-u-.45)/.4,0,1)*.8)
+        i=p['id'][-1];P,r=EP['e'+i];d=nz(RB@V({'a':.35,'b':.45,'c':-.15}[i],.10,1.));u=(q-P[3])@d/r;c=mixc(np.tile(V(250,240,222),(m,1)),(206,188,168),np.clip(.35+f1,0,1)*.45);v=np.abs(noise3(Q,30,5)+.4*noise3(Q,70,2));c=mixc(c,(150,62,54),np.clip(1-v/.10,0,1)*np.clip((.75-u)/.5,0,1)*.55);c=mixc(c,(120,60,52),np.clip((-u-.45)/.4,0,1)*.8)
         c=mixc(c,(104,82,58),np.clip((u-.900)/.02,0,1)*.85);c=mixc(c,(14,10,10),np.clip((u-.952)/.012,0,1));return finish(c,N,n,ao*.35,cv*.4,cw*.3,.8)
     if k=='stalk':
         c=mixc(np.tile(V(94,58,50),(m,1)),(54,32,29),np.clip(.4+f1*.9,0,1)*.6);c=mixc(c,(142,100,86),np.clip(cv*1.3+cw*.15+.2*f2-.1,0,1)*.5);return finish(c,N,n,ao*.6,cv,cw,1.1)
@@ -134,5 +134,5 @@ DT=track([(0,ST),(.10,dict(hip=(.010,-.060,-.120),hipR=(-4,-4,3),spine=(-4,5,3),
 def clips():
     OPT.update(sole=((-.096,.150),(-.096,-.070),(-.080,.176)),leg=.110,floor=.02,shin=(.112,.080),follow=.85,web=1.18,vmax=4.)
     return [('Idle',idle,3.2,True,30),('Walk',walk,WT,True,60),('Attack',AT,1.,False,60),('Hit',HT,.44,False,60),('Death',DT,1.6,False,60)]
-TONE=(.56,1.18)
+TONE=(.70,1.12)
 SCALE=(1.12,1,1.12)
