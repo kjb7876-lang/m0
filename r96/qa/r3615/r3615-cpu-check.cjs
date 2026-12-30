@@ -10,7 +10,8 @@ const read=f=>{try{return fs.readFileSync(path.join(ROOT,f),'utf8');}catch(_){re
 const DATA=fs.readdirSync(path.join(R,'client-source')).filter(f=>/^props-3d-r3615-.+\.js$/.test(f)).sort(),MAIN='props-3d-r3615.js';
 // 이야기 앞쪽부터: 이 묶음에서 반드시 덮는 지역
 const MUST=['dist00','dist01','dist02','dist03','dist04','dist05','dist06','ep1a08','ep1a09','ep1a09b','ep1a10','ep1a11','hub',
-  'ep1b09','ep1b08','ep1b07','ep1b06','ep1b06b','ep1b05','ep1b04','ep1b03','ep1b02','ep1b01','restEp1b','dreamRest'];
+  'ep1b09','ep1b08','ep1b07','ep1b06','ep1b06b','ep1b05','ep1b04','ep1b03','ep1b02','ep1b01','restEp1b','dreamRest',
+  'u203','u206','u205','u204','u202','u201'];
 const load=sb=>{const vm=require('vm');for(const f of[...DATA,MAIN])try{vm.runInContext(src(f),sb,{filename:f});}catch(e){sb.__fail=String(e);}};
 const mk=(o={})=>engine({...o,pre:sb=>{if(o.sb)o.sb(sb);load(sb);}});
 const off=engine(),on=mk(),O=off.A.data,N=on.A.data,API=on.sb.__STORYWORLD_PROPS3D_R3615__;
