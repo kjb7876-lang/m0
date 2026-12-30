@@ -686,8 +686,8 @@ function steadyPx(i,r){const P=i?.poses,C=r?.camera,e=C?.matrixWorld?.elements,p
   v=STEADY_N*P.length/sum;if(!(v>1e-3&&Number.isFinite(v)))v=NaN;per.set(key,v);}
  return v*unit;}
 function scaleFor(i,r){const A=artScale(i.kind,i.cellU);if(A>0)return A*(i.grow||1);let px=i.target;if(!(px>8)){const h=Math.max(16,typeof actorHeight==='function'?actorHeight():60);px=h;}
- const even=steadyPx(i,r);if(even>0)return px/even;const k=kinds[i.kind];
- if(k.card)return px/(pxPerUnit(r)*k.card.px*cardTall(i.kind,r));// R1988: 판은 원화와 같은 비율이라 2D 로 잰 키에 바로 맞춘다
+ const k=kinds[i.kind];if(k?.card)return px/(pxPerUnit(r)*k.card.px*cardTall(i.kind,r));// R1988: 판은 원화와 같은 비율이라 2D 로 잰 키에 바로 맞춘다
+ const even=steadyPx(i,r);if(even>0)return px/even;
  const span=spanAt(i,r,Number.isFinite(i.yaw)?i.yaw:0);if(span>1)return S0*px/span;
  return px/(pxPerUnit(r)*k.height);}
 
