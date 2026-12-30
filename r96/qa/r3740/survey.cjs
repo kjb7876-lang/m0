@@ -1,0 +1,7 @@
+// R3740 살피기(검사 아님): 스토리 지역마다 분대 자리의 넓이(반지름 7칸 안에서 곧장 닿는 칸의 비율)와 몹 수. node survey.cjs <몫>/<전체>
+'use strict';const {openGame}=require('../r1672/real-engine.cjs');const [P,N]=(process.argv[2]||'0/1').split('/').map(Number);
+(async()=>{const G=await openGame({}),{run,step}=G;await G.settle();run('__STORYWORLD_MOB_DENSITY_R3740__.set({on:false})');const Z=run('__STORYWORLD_STORY_PROFILE_R54__.campaignOrder.map(x=>x.id||x)');
+ G.h.context.__open=run("(c=>{let n=0,t=0;for(let x=-7;x<=7;x++)for(let y=-7;y<=7;y++)if(Math.hypot(x,y)<=7){t++;const p={x:c.x+x,y:c.y+y};if(!blocked(p.x,p.y,.3)&&clearLine(c,p))n++;}return +(n/t).toFixed(2);})");
+ for(let i=P;i<Z.length;i+=N){const z=Z[i];try{run('room.engaged=false');await G.go(z);await step(.3);}catch(e){console.log(JSON.stringify({i,z,err:String(e).slice(0,80)}));continue;}
+  console.log(JSON.stringify({i,z,r:run('room.id'),...JSON.parse(run(`(()=>{const m={},o=e=>e.hp>0&&!e.boss&&!e.midboss&&!e.wardChampionR81&&!e.persona&&!e.trial&&!e.cosmic&&!e.r61Summoned;for(const e of room.enemies)if(e.squadR373)(m[e.squadR373]??=[]).push(e);return JSON.stringify({ph:__STORYWORLD_WORLD_COMBAT_R78__.state(room)?.phase||null,act:room.enemies.filter(e=>o(e)&&e.spawnState==='active').length,hid:room.enemies.filter(e=>o(e)&&e.spawnState==='hidden').length,sq:Object.entries(m).map(([k,L])=>[k.split(':').slice(2).join(':'),L.length,__open(L[0].r373Anchor),Math.round(Math.hypot(L[0].x-L[0].r373Anchor.x,L[0].y-L[0].r373Anchor.y)*10)/10])});})()`))}));}
+ process.exit(0);})().catch(e=>{console.error(e);process.exit(1);});

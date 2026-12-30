@@ -6,6 +6,7 @@ from iso import *
 O,L=sys.argv[1],json.load(open(sys.argv[2]));JM=json.load(open('/tmp/ws/jobs.json'));i,n=int(os.environ.get('I',0)),int(os.environ.get('OF',1));os.makedirs(O,exist_ok=True)
 for j,k in enumerate(L):
     if j%n!=i or os.path.exists(f'{O}/{k}.png') and not os.environ.get('F'):continue
+    if time.time()>float(os.environ.get('END','9e18')):break   # 정한 시각이 지나면 새 물건을 시작하지 않는다
     try:
         M=importlib.import_module(JM[k][-1]);J=getattr(M,'JOBS',None) or M.J;fn,kw=J[k] if isinstance(J[k],tuple) else (J[k],{});kw=dict(kw)
         kw.pop('slice',None)   # 긴 물건은 통째로 굽고, 자르기는 묶을 때 옛 조각 자리대로

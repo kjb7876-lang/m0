@@ -65,7 +65,7 @@
  const drawBase=drawProp;
  drawProp=function(p,...rest){const result=drawBase.call(this,p,...rest);
   try{if(!p)return result;const q=project(p.x,p.y),t=typeof time==='number'?time:0,z=typeof zoom==='number'?zoom:1;
-   if(p.r108Orb){const u=Math.min(1,(t-p.r108Orb.at)/.35);ctx.save();try{ctx.globalAlpha=u;ctx.font='bold '+Math.max(11,12*z)+'px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.shadowColor='rgba(8,14,22,.95)';ctx.shadowBlur=Math.max(2,3*z);ctx.fillStyle='#ffe3a0';ctx.fillText('+'+p.r108Orb.amount,q.x,q.y-(24+4*Math.sin(t*3))*z);}finally{ctx.restore();}}
+   if(p.r108Orb){const u=Math.min(1,(t-p.r108Orb.at)/.35);ctx.save();try{ctx.globalAlpha=u;ctx.font='bold '+Math.max(11,12*z)+'px "Nanum Myeongjo","SWFace","Noto Serif KR",Batang,serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.shadowColor='rgba(8,14,22,.95)';ctx.shadowBlur=Math.max(2,3*z);ctx.fillStyle='#ffe3a0';ctx.fillText('+'+p.r108Orb.amount,q.x,q.y-(24+4*Math.sin(t*3))*z);}finally{ctx.restore();}}
    else if(eligible(p)){const ph=((t*.45+(hashOf(String(p.id))%100)/100)%1);if(ph<.22){const a=Math.sin(Math.PI*ph/.22);ctx.save();try{ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.5*a;const g=ctx.createRadialGradient(q.x,q.y-26*z,0,q.x,q.y-26*z,9*z);g.addColorStop(0,'rgba(255,232,170,1)');g.addColorStop(1,'rgba(255,190,90,0)');ctx.fillStyle=g;ctx.fillRect(q.x-10*z,q.y-36*z,20*z,20*z);}finally{ctx.restore();}}}}catch(err){fail(err);}
   return result;};
  window.__STORYWORLD_CRATES_R108__=Object.freeze({revision:'R108-crates-2',range:RANGE,attackRange:ATTACK_RANGE,pickup:PICKUP,eligible,amountOf,idOf,orbIds,scatterSpots,breakBox,fly,collect,SCATTER,

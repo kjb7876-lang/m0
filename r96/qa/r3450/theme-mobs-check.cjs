@@ -25,7 +25,7 @@ const BORROWED={dist06:'검은기둥 주문사',ep1a10:'유리 망령',ep1a11:'�
  for(const [k,s] of Object.entries(at)){const extra=[...s].filter(z=>!(SHARED[k]||[]).includes(z));ok(extra.length<2,k+' 이 여러 지역에: '+extra.join(', '));}
  // ── 3. 경계: 제 고향의 몹은 그대로, 7부의 빌린 그림은 그 지역 몹의 색 변형
  ok(on.ep1a09.some(e=>kin('',e)==='유리 망령'),'주사실의 유리 망령은 제 고향');ok(on.ep1b09.some(e=>kin('',e)==='태엽 수집자'||e.mon==='clock'),'생체 부트로더의 태엽 수집자는 제 고향');ok(on.dist05.some(e=>kin('',e)==='검은기둥 주문사'),'일곱 기둥의 주문사는 제 고향');
- for(const z of ['murder01','murder02','murder03']){ok(!on[z].some(e=>e.look),z+' 다른 지역 그림을 빌려 그리지 않음');ok(on[z].some(e=>e.tint),z+' 색 변형이 있음');}ok(on.dist06.filter(e=>e.tint).length>=16,'추락의 색 변형 '+on.dist06.filter(e=>e.tint).length);
+ for(const z of ['murder01','murder02','murder03']){ok(!on[z].some(e=>e.look),z+' 다른 지역 그림을 빌려 그리지 않음');ok(on[z].some(e=>e.tint),z+' 색 변형이 있음');}{/* 열여섯은 분대가 여섯씩일 때의 수다: R3740(사용자 2026-12-30 몹 절반)이 솎기 전으로 센다 */const D=v=>h.run(`window.__STORYWORLD_MOB_DENSITY_R3740__?.set({on:${v}})`);D(false);const L=read(true,'STORY',['dist06']).dist06;D(true);ok(L.filter(e=>e.tint).length>=16,'추락의 색 변형 '+L.filter(e=>e.tint).length);}
  ok(on.dist06.filter(e=>e.tint).every(e=>/타락천사|파수악마/.test(e.as)),'추락 색 변형은 추락 몹');
  const role=JSON.parse(h.run(`(()=>{const T=window.__STORYWORLD_THEME_MOBS_R3450__,X=window.__STORYWORLD_DYS_RANGED_R1210__;const f=on=>{T.set({on});const L=makeRoom('dist06','STORY').enemies.filter(e=>/^dist06-m1/.test(e.nativeId||''));return L.map(e=>{e.spawnState='active';return [e.id,X.effRole(e),X.eligible(e)].join();});};const a=f(true),b=f(false);T.set({on:true});return JSON.stringify([a,b]);})()`));
  // 사용자 규칙(R2680): 공격은 보이는 몸대로. R3450 에서는 검을 든 타락천사가 이 자리에 서서 다가와 쳤고, R3460 부터는 화로를 든 새 몸이 서서 주문사처럼 쏜다. 마릿수는 같다.

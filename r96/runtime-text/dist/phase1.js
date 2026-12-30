@@ -1358,18 +1358,26 @@ function strokeMeshR1703(paths,lineWidth){
   return{points,index};
 }
 const IMAGE_INDEX_R1703=[0,1,2,0,2,3];
-function pathTriangles(T,paths,rule='nonzero'){
+// whole=true keeps a strictly convex ring without holes in one piece (for clipping) instead of cutting it into triangles.
+function pathTriangles(T,paths,rule='nonzero',whole=false){
+  if(whole&&paths.length===1){const ring=cleanPolygon(paths[0].points);if(ring.length>=3&&Math.abs(polygonArea(ring))>1e-7&&convexFanR1703(T,ring))return[ring];}
   if(paths.length===1){const {points:p,index:k}=pathMeshR1703(T,paths,rule),out=[];for(let i=0;i<k.length;i+=3)out.push([p[k[i]],p[k[i+1]],p[k[i+2]]]);return out;}
   const rings=paths.map(p=>cleanPolygon(p.points)).filter(p=>p.length>=3&&Math.abs(polygonArea(p))>1e-7),parents=rings.map((p,i)=>{let parent=-1,size=Infinity;for(let j=0;j<rings.length;j++)if(j!==i&&Math.abs(polygonArea(rings[j]))>Math.abs(polygonArea(p))&&polygonContains(rings[j],p[0])&&Math.abs(polygonArea(rings[j]))<size){parent=j;size=Math.abs(polygonArea(rings[j]));}return parent;});
   const depth=i=>parents[i]<0?0:1+depth(parents[i]),triangles=[];
   for(let i=0;i<rings.length;i++){
     const hole=rule==='evenodd'?depth(i)%2===1:parents[i]>=0&&Math.sign(polygonArea(rings[i]))!==Math.sign(polygonArea(rings[parents[i]]));if(hole)continue;
     const holes=rings.filter((p,j)=>parents[j]===i&&(rule==='evenodd'||Math.sign(polygonArea(p))!==Math.sign(polygonArea(rings[i]))));
+    if(whole&&!holes.length&&convexFanR1703(T,rings[i])){triangles.push(rings[i]);continue;}
     const contour=rings[i].map(p=>new T.Vector2(...p)),inner=holes.map(h=>h.map(p=>new T.Vector2(...p))),all=[rings[i],...holes].flat();for(const indices of T.ShapeUtils.triangulateShape(contour,inner))triangles.push(indices.map(k=>all[k]));
   }return triangles;
 }
 function intersectConvex(subject,clip){let out=subject;const sign=Math.sign(polygonArea(clip));for(let i=0;i<clip.length;i++){const a=clip[i],b=clip[(i+1)%clip.length],side=p=>sign*((b[0]-a[0])*(p[1]-a[1])-(b[1]-a[1])*(p[0]-a[0])),input=out;out=[];for(let j=0;j<input.length;j++){const p=input[j],q=input[(j+1)%input.length],sp=side(p),sq=side(q),ip=sp>=-1e-7,iq=sq>=-1e-7;if(ip)out.push(p);if(ip!==iq){const t=sp/(sp-sq);out.push([p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t]);}}if(out.length<3)return[];}return cleanPolygon(out);}
-function clipTriangles(T,triangles,clips){for(const clip of clips){const regions=pathTriangles(T,clip.paths,clip.rule),next=[];for(const tri of triangles)for(const region of regions){const p=intersectConvex(tri,region);for(let i=1;i<p.length-1;i++)next.push([p[0],p[i],p[i+1]]);}triangles=next;}return triangles;}
+// R3711: one recorded clip is shared by every image drawn under it, so its convex pieces are cut once; pieces whose box misses the
+// triangle by more than the clipping tolerance cannot meet it and are skipped.
+const clipPiecesR3711=new WeakMap();
+function boxR3711(p){let x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity;for(const [x,y] of p){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;}return{x0,y0,x1,y1};}
+function clipPieces(T,clip){let row=clipPiecesR3711.get(clip);if(!row){row=pathTriangles(T,clip.paths,clip.rule,true).map(points=>({points,box:boxR3711(points)}));clipPiecesR3711.set(clip,row);}return row;}
+function clipTriangles(T,triangles,clips){for(const clip of clips){if(!triangles.length)break;const pieces=clipPieces(T,clip),next=[];for(const tri of triangles){const b=boxR3711(tri);for(const {points,box} of pieces){if(box.x0>b.x1+.01||box.x1<b.x0-.01||box.y0>b.y1+.01||box.y1<b.y0-.01)continue;const p=intersectConvex(tri,points);for(let i=1;i<p.length-1;i++)next.push([p[0],p[i],p[i+1]]);}}triangles=next;}return triangles;}
 function imageUV(command,p){const [a,b,,d]=command.points,u=[b[0]-a[0],b[1]-a[1]],v=[d[0]-a[0],d[1]-a[1]],det=u[0]*v[1]-u[1]*v[0];if(Math.abs(det)<1e-9)return[0,0];const x=p[0]-a[0],y=p[1]-a[1],s=(x*v[1]-y*v[0])/det,t=(u[0]*y-u[1]*x)/det,[sx,sy,sw,sh]=command.sourceRect,[iw,ih]=command.imageSize;return[(sx+s*sw)/iw,1-(sy+t*sh)/ih];}
 function cssColor(T,value){if(typeof value!=='string')throw Error('Unsupported original color');if(value==='transparent')return{color:new T.Color(0),alpha:0};if(/^#[0-9a-f]{8}$/i.test(value))return{color:new T.Color(value.slice(0,7)),alpha:parseInt(value.slice(7),16)/255};const m=value.match(/^rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)(?:\s*,\s*([\d.]+))?\s*\)$/i);if(m)return{color:new T.Color().setRGB(+m[1]/255,+m[2]/255,+m[3]/255,T.SRGBColorSpace),alpha:m[4]==null?1:+m[4]};return{color:new T.Color(value),alpha:1};}
 function filterMatrix(T,filter='none'){

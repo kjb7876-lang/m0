@@ -38,7 +38,7 @@ function draw(){const g=current();if(!g||typeof project!=='function')return;cons
   S.draw('cross',INK,q.x,q.y,h*2.25,h*2.25,{...o,squash:.5,alpha:.7,blend:'source-over'});S.draw('cross',PAL,q.x,q.y,h*2.1,h*2.1,{...o,squash:.5,alpha:.95});
   S.draw('pillar',SILVER,q.x,q.y,h*.8,h*2.8,{...o,alpha:.5*pulse});S.draw('cross',SILVER,q.x,q.y-h*1.25,h*.9,h*1.2,{...o,alpha:.9*pulse});S.draw('glow',SILVER,q.x,q.y-h*1.25,h*1.2,h*1.2,{...o,alpha:.45*pulse});}
  const near=Math.hypot(player.x-g.x,player.y-g.y)<REACH,key=typeof KR291!=='undefined'&&KR291?KR291.i:'C';
- ctx.save();try{ctx.font=Math.round(12*Math.max(.8,Math.min(1.3,z)))+'px sans-serif';ctx.textAlign='center';ctx.fillStyle=near?'rgba(255,236,190,.98)':'rgba(220,206,240,.85)';
+ ctx.save();try{ctx.font=Math.round(12*Math.max(.8,Math.min(1.3,z)))+'px "Nanum Myeongjo","SWFace","Noto Serif KR",Batang,serif';ctx.textAlign='center';ctx.fillStyle=near?'rgba(255,236,190,.98)':'rgba(220,206,240,.85)';
   const label=(near?key+' · ':'')+'사몽 에피소드 입구',col=ctx.fillStyle;/* 기록기는 strokeText 가 없어 어두운 글자를 비켜 겹쳐 외곽처럼 */ctx.fillStyle='rgba(8,6,12,.85)';for(const[dx,dy]of[[-1,0],[1,0],[0,-1],[0,1]])ctx.fillText(label,q.x+dx,q.y-h*1.7+dy);ctx.fillStyle=col;ctx.fillText(label,q.x,q.y-h*1.7);}finally{ctx.restore();}}
 async function enter(){const S=SM();if(!S?.start){toast?.('사몽 에피소드를 불러오는 중입니다.',2);return true;}stats.enters++;try{const ok=await S.start();if(ok===false)stats.locked++;}catch(e){fail(e);}return true;}
 if(typeof interact==='function'){const base=interact;interact=function(...a){try{const g=current();if(g&&Math.hypot(player.x-g.x,player.y-g.y)<REACH&&!(typeof modal!=='undefined'&&modal)){enter();return;}}catch(e){fail(e);}return base.apply(this,a);};}

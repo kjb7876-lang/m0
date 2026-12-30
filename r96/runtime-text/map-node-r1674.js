@@ -127,7 +127,7 @@ const DARK=[[-1.4,0],[1.4,0],[0,-1.4],[0,1.4],[-1,-1],[1,1],[-1,1],[1,-1]];
 /* 키 큰 장치가 화면 위쪽에 서면 이름표가 잘린다 → 글자가 늘 화면 안에 들어오게 민다. wide 는 글자의 폭(px) */
 const inside=(wide,x,y)=>{const w=typeof W==='number'&&W>0?W:0,h=typeof H==='number'&&H>0?H:0,k=wide/2+6;return[w>wide+12?Math.max(k,Math.min(w-k,x)):x,h>60?Math.max(26,Math.min(h-10,y)):y];};
 /* 기록기에는 strokeText 가 없다. 어두운 글자를 둘레에 겹쳐 테를 두르면 밝은 바닥·붉은 바닥 위에서도 읽힌다 */
-function label(text,x,y){try{if(typeof ctx?.fillText!=='function')return;ctx.save?.();ctx.font='600 12px "Malgun Gothic",sans-serif';ctx.textAlign='center';ctx.fillStyle='rgba(10,7,9,.82)';for(const[dx,dy]of DARK)ctx.fillText(text,x+dx,y+dy);ctx.fillStyle='#fff0c8';ctx.fillText(text,x,y);ctx.restore?.();}catch(e){fail(e);}}
+function label(text,x,y){try{if(typeof ctx?.fillText!=='function')return;ctx.save?.();ctx.font='700 12px "Nanum Myeongjo","SWFace","Noto Serif KR",Batang,serif';ctx.textAlign='center';ctx.fillStyle='rgba(10,7,9,.82)';for(const[dx,dy]of DARK)ctx.fillText(text,x+dx,y+dy);ctx.fillStyle='#fff0c8';ctx.fillText(text,x,y);ctx.restore?.();}catch(e){fail(e);}}
 /* 엔진은 그림의 빈 여백을 잘라 낸 뒤 남은 몸을 키에 맞춰 늘린다. 쓴 뒤 그림(쓰러지고 잘려 낮아진 것)을 같은 키로 그리면 최대 세 배로 커지고 옆으로 밀린다.
    같은 도화지에서 만든 두 그림이므로 선 그림의 배율로 키를 줄이고, 잘린 여백만큼 옆으로 되돌린다. 견줄 수 없으면 null(예전 그대로) */
 function fitOf(before,after){const box=f=>{const w=readyImage(f),m=w?.image,W=m?.naturalWidth,H=m?.naturalHeight,c=w?.crop;return W>0&&H>0&&c&&fin(c.x+c.y+c.w+c.h)&&c.w>0&&c.h>0?{W,H,x:c.x+c.w/2-W/2,h:c.h}:null;},b=box(before),a=b&&box(after);return b&&a&&a.H===b.H?{size:a.h/b.h,side:(a.x-b.x)/b.h}:null;}

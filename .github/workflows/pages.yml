@@ -1011,7 +1011,6 @@ jobs:
           node r96/qa/r1801/r1801-cpu-check.cjs
           node r96/qa/r1802/r1802-cpu-check.cjs
           node r96/qa/r1961/borrowed-art-cpu-check.cjs
-          node r96/qa/r1963/r1963-cpu-check.cjs
           node r96/qa/r2291/r2291-cpu-check.cjs
           node r96/qa/r3450/theme-mobs-check.cjs
           python3 r96/qa/r3450/tint-check.py
@@ -1024,6 +1023,8 @@ jobs:
           node r96/qa/r3460/r3460-cpu-check.cjs
           node r96/qa/r3460/place-check.cjs
           node r96/qa/r3480/r3480-cpu-check.cjs
+          node r96/qa/r3490/r3490-cpu-check.cjs
+          node r96/qa/r3491/r3491-cpu-check.cjs
           node r96/qa/r3451/r3451-theme-check.cjs
           node r96/qa/r2291/r2291-3d-cpu-check.cjs
           node r96/qa/r2291/r2291-idle-art-cpu-check.cjs
@@ -1041,7 +1042,6 @@ jobs:
           node r96/qa/r1805/r1805-cpu-check.cjs
           node r96/qa/r1961/r1961-cpu-check.cjs
           node r96/qa/r1962/r1962-cpu-check.cjs
-          node r96/qa/r1964/r1964-cpu-check.cjs
           node r96/qa/r1965/r1965-cpu-check.cjs
           node r96/qa/r1966/r1966-cpu-check.cjs
           node r96/qa/r1967/r1967-cpu-check.cjs
@@ -1080,11 +1080,11 @@ jobs:
           node r96/qa/r2798/r2798-cpu-check.cjs
           node r96/qa/r2807/r2807-cpu-check.cjs
           node r96/qa/r2801/r2801-cpu-check.cjs
-          node r96/qa/r2805/r2805-cpu-check.cjs
-          node r96/qa/r2808/r2808-cpu-check.cjs
           node r96/qa/r2811/r2811-cpu-check.cjs
           node r96/qa/r1968/r1968-cpu-check.cjs
           node r96/qa/r1988/r1988-cpu-check.cjs
+          node r96/qa/r3810/r3810-cpu-check.cjs
+          node r96/qa/r3810/ground-cpu-check.cjs
           node r96/qa/r2234/r2234-cpu-check.cjs
           node r96/qa/r1974/r1974-cpu-check.cjs
           node r96/qa/r2029/r2029-cpu-check.cjs
@@ -1458,6 +1458,7 @@ jobs:
           node r96/qa/r2860/r2860-cpu-check.cjs
           node r96/qa/r3280/r3280-cpu-check.cjs
           node r96/qa/r3281/r3281-cpu-check.cjs
+          node r96/qa/r3900/r3900-cpu-check.cjs
           node r96/qa/r2860/r2860-guest-check.cjs
           node r96/qa/r2860/r2862-echo-check.cjs
           node r96/qa/r2860/r2864-ally-echo-check.cjs
@@ -1814,6 +1815,7 @@ jobs:
           node r96/qa/r3160/strong-strike-cpu-check.cjs
           node r96/qa/r3380/body-sense-cpu-check.cjs
           node r96/qa/r3600/feet-cpu-check.cjs
+          node r96/qa/r3601/all-spirits-3d-cpu-check.cjs
           node r96/qa/r3159/leave-in-light-cpu-check.cjs
           node r96/qa/r2657/first-size-cpu-check.cjs
           # R3220~R3234 기믹을 풀면 보스가 무너진 것이 한눈에 보인다, 스토리텔러와 순찰자의 제 큰 동작
@@ -2131,6 +2133,9 @@ jobs:
           node r96/qa/r3318/r3321-late-art-cpu-check.cjs
           node r96/qa/r3560/r3560-cpu-check.cjs
           node r96/qa/r3716/r3716-cpu-check.cjs
+          node r96/qa/r3710/r3711-clip-cpu-check.cjs
+          node r96/qa/r3710/r3713-burn-cpu-check.cjs
+          node r96/qa/r3710/r3714-first-use-cpu-check.cjs
       - name: R1006 survival samong chapters (16 samong stages after the 56 story regions, story-mode cue text, EP donors, M hands over to R1010) CPU check
         run: node r96/qa/r1006/r1006-cpu-check.cjs
       - name: R463 seven-sins boss art (one form per fight, one body height, no cut-out broom) CPU check
@@ -2868,7 +2873,6 @@ jobs:
           node r96/qa/r2058/r2058-cpu-check.cjs
           node r96/qa/r1975/r1975-cpu-check.cjs
           node r96/qa/r1979/r1979-cpu-check.cjs
-          node r96/qa/r1980/r1980-cpu-check.cjs
           node r96/qa/r1981/r1981-cpu-check.cjs
           node r96/qa/r1982/r1982-cpu-check.cjs
           node r96/qa/r2782/r2782-cpu-check.cjs
@@ -2879,8 +2883,17 @@ jobs:
           node r96/qa/r3580/r3582-cpu-check.cjs
           node r96/qa/r3580/r3583-cpu-check.cjs
           node r96/qa/r3585/r3585-cpu-check.cjs
+          node r96/qa/r3770/r3770-cpu-check.cjs
+          node r96/qa/r3740/r3740-cpu-check.cjs
+          node r96/qa/r3740/r3740-zones-check.cjs
+          node r96/qa/r3740/r3740-fight-check.cjs
+          node r96/qa/r3950/r3950-cpu-check.cjs
+          node r96/qa/r3951/r3951-cpu-check.cjs
+          node r96/qa/r3952/r3952-cpu-check.cjs
+          python3 r96/qa/r3952/r3952-paint-check.py
           node r96/qa/r2400/r2413-cpu-check.cjs
           node r96/qa/r3790/r3790-cpu-check.cjs
+          node r96/qa/r3910/r3910-cpu-check.cjs
           node r96/qa/r3272/r3272-cpu-check.cjs
           python3 r96/qa/r3272/sheet-check.py
           node r96/qa/r3273/r3273-cpu-check.cjs

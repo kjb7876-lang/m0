@@ -7,7 +7,7 @@ const checks=[],ok=(n,p,d)=>{checks.push({n,p:!!p});console.log((p?'PASS ':'FAIL
  const G=await openGame(),{h,run,go,step,hero,warp,free,reach}=G;
  const T=()=>run('window.__STORYWORLD_PRESS_R1672__');ok('빌드된 게임에 모듈이 실려 있다',!!T());if(!T()){console.log('R1672 play 0/'+checks.length);process.exit(1);}
  const squads=()=>{const I=T().inspect(),all=run('room.enemies');return I.squads.filter(q=>!String(q.id).startsWith('rally')).map(q=>{const l=all.filter(e=>e.squadR373===q.id&&e.hp>0&&!e.r170Tower&&e.r446Pillar===undefined);return{...q,l,ab:l.map(e=>({a:(e.x-q.x)*q.tx+(e.y-q.y)*q.ty,b:-(e.x-q.x)*q.ty+(e.y-q.y)*q.tx,s:e.spawnState}))};});};
- await G.settle();
+ /* R3740(사용자 2026-12-30 '몹수를 반으로 줄이고 두번리젠'·'다른 스토리 지역으로 넓혀')이 분대를 셋씩 나눠 보낸다. 여섯이 함께 서는 모양은 그것을 끈 채로 재고, 켠 판의 모양은 qa/r3740 이 본다 */run('window.__STORYWORLD_MOB_DENSITY_R3740__?.set({on:false})');await G.settle();
 
  const span=(l,k)=>Math.max(...l.map(p=>p[k]))-Math.min(...l.map(p=>p[k]));
  const SIGN={ring:q=>q.ab.filter(p=>Math.hypot(p.a,p.b)>1.9).length>=5&&!q.ab.some(p=>p.a<-1.2&&Math.abs(p.b)<.9),noose:q=>q.ab.filter(p=>Math.hypot(p.a,p.b)>3).length>=5,pincer:q=>q.ab.filter(p=>p.b<-1).length>=2&&q.ab.filter(p=>p.b>1).length>=2&&!q.ab.some(p=>Math.abs(p.b)<.4),front:q=>span(q.ab,'b')>=2.4&&span(q.ab,'b')>span(q.ab,'a')*1.6,/* R2680(사용자 2026-12-26 "일반몹 블링크등 순간이동 없애버려"): 셋이 숨었다 등 뒤에 솟지 않고 여섯 모두 보이게 서 있다 */rear:q=>q.l.length>=5&&q.l.every(e=>e.spawnState==='active'),
@@ -32,6 +32,7 @@ const checks=[],ok=(n,p,d)=>{checks.push({n,p:!!p});console.log((p?'PASS ':'FAIL
  // ③ 뒤에서 솟지 않음 — R2680(사용자 2026-12-26 "일반몹 블링크등 순간이동 없애버려")에서 바뀐 규칙: 숨었다가 등 뒤에 나타나던 셋이 처음부터 보이고, 다가가면 제자리에서 걸어온다
  {await go('murder02');await step(.6);const q=squads().filter(q=>q.form==='rear')[0];if(!q)ok('③ 뒤쪽 분대가 있다',false);else{const p={x:q.x-q.tx*3.6,y:q.y-q.ty*3.6},w=free(p.x,p.y)?p:q;ok('③ 숨은 적이 없다',q.l.every(e=>e.spawnState==='active'),q.l.map(e=>e.spawnState));
    const from=q.l.map(e=>({x:e.x,y:e.y}));await warp(w.x,w.y);let leap=0;await step(5,()=>q.l.forEach((e,i)=>{leap=Math.max(leap,hyp(e,from[i]));from[i]={x:e.x,y:e.y};}));ok('③ 다가가도 한 장면에 옮겨 앉지 않고 걸어서 나선다',leap<.42&&T().inspect().squads.find(s=>s.id===q.id)?.awake===true,+leap.toFixed(2));}}
+ run('window.__STORYWORLD_MOB_DENSITY_R3740__?.set({on:true})');
  // ④ 집결
  for(const [z,test] of [['dist01',(l,H)=>new Set(l.map(e=>Math.floor((Math.atan2(e.y-H.y,e.x-H.x)+Math.PI)/(Math.PI/2))%4)).size>=3],['dist03',(l,H,u)=>{const s=l.map(e=>-(e.x-H.x)*u.y+(e.y-H.y)*u.x);return s.filter(v=>v>1).length>=2&&s.filter(v=>v<-1).length>=2;}],['dist05',(l,H,u)=>l.filter(e=>(e.x-H.x)*u.x+(e.y-H.y)*u.y>.5).length>=l.length*.75]]){
   await go(z);await step(.5);const before=run('room.enemies').filter(e=>e.hp>0&&!e.boss&&!e.midboss).length,g=run('room.exploration.worldWardR81.gatherAnchor');h.context.__toasts=[];run('if(!window.__t0){window.__t0=toast;toast=function(t){__toasts.push(String(t));return window.__t0.apply(this,arguments);};}');await warp(g.x,g.y);const n=await step(3,()=>run("__STORYWORLD_WORLD_COMBAT_R78__.state(room)?.phase")!=='rally');await step(.1);
