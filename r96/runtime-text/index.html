@@ -6247,9 +6247,10 @@ const STORY_PXF_DATA=Object.freeze([{"key":"claw-magic","path":"assets/pxf-baked
  const stopBase=stopEffects;stopEffects=function(){generation++;const voices=sfxLive.splice(0);stopBase();sfxLive.push(...voices);for(const v of voices)release(v,.015);sfxCooldown.clear();};
  sound=async function(kind,allowModal=false){const coopGainR62=window.__STORYWORLD_COOP_SIM_R62__?.soundGain?.()??1;const token=generation,key=layerKey();if(!audioUnlocked&&audioResumePending)await audioResumePending;if(token!==generation||key!==layerKey()){stats.mutedWhileLoading++;return;}if(audioContext?.state&&audioContext.state!=='running')return;if(!settings.sound||settings.volume<=0||!audioUnlocked||!audioContext||document.hidden||modal&&!allowModal)return;
   if(kind==='attack'&&player?.hero==='hwando'&&soundProfiles.rc141TreeWeapon5?.length)kind='rc141TreeWeapon5';else if(kind==='awake'&&player?.hero==='seoha'&&soundProfiles.rc141TimeAwakening5?.length)kind='rc141TimeAwakening5';
-  const baseKind=aliases[kind]||kind,profiles=soundProfiles[kind]||[];if(!profiles.length)return;const index=soundSerial[baseKind]=(soundSerial[baseKind]||0)+1;const now=performance.now()/1000,minGap=baseKind==='enemyHit'?Math.max(.08,Math.min(.28,finite(HEROES[player?.hero]?.interval,.4)*.45)):baseKind==='attack'?.20:baseKind==='hurt'?.30:baseKind==='awake'?1.8:kind==='swHeal'?.85:kind.startsWith('swEnemy')?.8:.38;if(now<(sfxCooldown.get(baseKind)||0)){audioStats.throttled++;stats.throttled++;return;}sfxCooldown.set(baseKind,now+minGap);
+  const baseKind=aliases[kind]||kind,profiles=soundProfiles[kind]||[];if(!profiles.length)return;const index=soundSerial[baseKind]=(soundSerial[baseKind]||0)+1;const now=performance.now()/1000,minGap=baseKind==='enemyHit'?Math.max(.08,Math.min(.28,finite(HEROES[player?.hero]?.interval,.4)*.45)):baseKind==='attack'?.20:baseKind==='hurt'?.30:baseKind==='awake'?1.8:kind==='swHeal'?.85:kind.startsWith('swEnemy')?.8:kind.startsWith('r713_')?.12:.38;if(now<(sfxCooldown.get(baseKind)||0)){audioStats.throttled++;stats.throttled++;return;}sfxCooldown.set(baseKind,now+minGap);
   const row=profiles[(index-1)%profiles.length],at=time,transport=audioContext,raw=await audioBuffer(row.path);if(!raw||transport!==audioContext||!audioUnlocked||transport.state!=='running'||token!==generation||document.hidden||!settings.sound||settings.volume<=0||modal&&!allowModal||key!==layerKey()||time-at>.6){stats.mutedWhileLoading++;return;}
-  const priority={awake:10,hurt:9,parry:8,dodge:7,blink:7,special:6,boss:8,attack:4,enemyHit:2}[baseKind]||4,live=sfxLive.filter(v=>!v.stopping);
+  const mix713=window.__STORYWORLD_SFX_MIX_R993__;
+  const priority=(mix713?.enabled?.()&&mix713.category(kind)?.inPrio)||{awake:10,hurt:9,parry:8,dodge:7,blink:7,special:6,boss:8,attack:4,enemyHit:2}[baseKind]||4,live=sfxLive.filter(v=>!v.stopping);
   if(sfxLive.length>=MAX+1){audioStats.throttled++;stats.throttled++;return;}
   if(live.length>=MAX){const low=live.reduce((a,b)=>a.priority<=b.priority?a:b);if(low.priority>priority||sfxLive.filter(v=>v.stopping).length>=1){audioStats.throttled++;stats.throttled++;return;}release(low);stats.stolen++;}
   const def=roleDef(kind),buffer=condition(raw,kind),source=audioContext.createBufferSource(),gain=audioContext.createGain(),level=clamp(settings.volume,0,1)*coopGainR62*clamp(finite(row.gain,1),0,1)*def.gain,current=audioContext.currentTime;
@@ -11038,10 +11039,27 @@ window.__STORYWORLD_GENERATED_ASSETS_R62__={"assets/auras-r62/ego-halo.webp":"1f
  // release. Keep that original recovery skill, but defer a pair while fewer
  // than two slots remain in the shared six-retainer budget.
  function holdLegacyPair(r=room){if(r?.id!=='ep1a08'||!r.hospitalBossSummonsR53)return;const regional=r.enemies.filter(e=>living(e)&&(e.r61Summoned||e.hospitalSummonR53)),count=regional.length,reserveClone=!regional.some(e=>e.r61Clone)&&r.enemies.some(e=>major(e)&&living(e)&&state(e,r).used<limits.lifetimePerOwner);if(count>limits.activeRegional-2||reserveClone&&count>=limits.activeRegional-2)r.hospitalBossSummonsR53.nextAt=Math.max(r.hospitalBossSummonsR53.nextAt||0,time+.08);}
- function capacity(r=room){const live=r.enemies.filter(living),regional=live.filter(e=>e.r61Summoned||e.hospitalSummonR53);return{free:Math.max(0,Math.min(limits.activeRegional-regional.length,limits.activeCombat-live.length)),cloneFree:Math.max(0,limits.activeClones-regional.filter(e=>e.r61Clone).length)};}
+ // Clones share a room cooldown. Planning is read-only: cancelled casts
+ // cannot spend a charge. Check again at release, before creating a unit.
+ const cloneGates=new WeakMap(),cloneGap=12,perPhase=2;
+ function clonePhase(owner){return clamp(Math.floor(owner?.phase||0),0,31);}
+ function cloneGate(r){
+  let gate=cloneGates.get(r);
+  if(!gate||gate.last>time){gate={last:time,next:-Infinity,counts:new Uint8Array(32)};cloneGates.set(r,gate);}
+  gate.last=time;return gate;
+ }
+ function capacity(r=room,owner=null){
+  let all=0,regional=0,clones=0;
+  for(const e of r.enemies)if(living(e)){
+   all++;if(e.r61Summoned||e.hospitalSummonR53)regional++;if(e.r61Clone)clones++;
+  }
+  const gate=cloneGate(r),remaining=owner?Math.max(0,perPhase-gate.counts[clonePhase(owner)]):Infinity;
+  return {free:Math.max(0,Math.min(limits.activeRegional-regional,limits.activeCombat-all)),
+   cloneFree:owner&&time<gate.next?0:Math.max(0,Math.min(remaining,limits.activeClones-clones))};
+ }
  /* R2175: 소환 예고·등장 잔상도 지금 그 적의 그림으로 */
  function look2175(e){try{const p=window.__STORYWORLD_MOB_DIR_ART_R1377__?.portrait?.(e);return p?.frame&&readyImage(p.path)?.image?p.frame:null;}catch(_){return null;}}
- function plan(e){const cap=capacity(),s=state(e),remaining=Math.min(cap.free,limits.lifetimePerOwner-s.used),out=[];
+ function plan(e){const cap=capacity(room,e),s=state(e),remaining=Math.min(cap.free,limits.lifetimePerOwner-s.used),out=[];
   if(remaining<=0)return out;
   const kinds=[];if(cap.cloneFree>0)kinds.push('clone');for(let i=kinds.length;i<Math.min(3,remaining);i++)kinds.push('minion');
   for(const kind of kinds){const id=room.id+':r61-summon:'+(++serial),unit=makeUnit(e,kind,id);if(!unit)continue;const p=position(unit,e,out.length,out.map(o=>o.point));if(p)out.push({kind,unit,point:p,frame:look2175(unit)||frameFor(unit)});}
@@ -11049,11 +11067,12 @@ window.__STORYWORLD_GENERATED_ASSETS_R62__={"assets/auras-r62/ego-halo.webp":"1f
  }
  function spawnWave(e,rows,r){
   if(r!==room||!enabled(e))return false;
-  const s=state(e),cap=capacity();let free=Math.min(cap.free,limits.lifetimePerOwner-s.used),cloneFree=cap.cloneFree,made=0;
+  const s=state(e),cap=capacity(r,e);let free=Math.min(cap.free,limits.lifetimePerOwner-s.used),cloneFree=cap.cloneFree,made=0;
   for(const row of rows){if(free<=0)break;if(row.kind==='clone'&&cloneFree<=0)continue;if(!frameFor(row.unit)){metrics.refused++;continue;}
    const unit=row.unit,p=safePoint(unit,row.point,r)?row.point:position(unit,e,made,[],r);if(!p){metrics.refused++;continue;}
    Object.assign(unit,{x:p.x,y:p.y,homeX:p.x,homeY:p.y,graceUntil:time+.72,cd:1.05,nav:[],navAt:-Infinity,stuck:0});
-   if(row.kind==='clone'){unit.maxHp=unit.hp=e.maxHp*limits.cloneRatio;unit.damage=e.damage;cloneFree--;}
+   if(row.kind==='clone'){unit.maxHp=unit.hp=e.maxHp*limits.cloneRatio;unit.damage=e.damage;cloneFree=0;
+    const gate=cloneGate(r);gate.next=time+cloneGap;gate.counts[clonePhase(e)]++;}
    r.enemies.push(unit);free--;made++;s.used++;metrics[row.kind==='clone'?'clones':'minions']++;
    fx('summonEmergeR61',p.x,p.y,{life:.72,r61Room:r,r61Unit:unit,r61Frame:row.frame,r61SummonVisual:true});
    note({kind:'spawn',owner:e.id,id:unit.id,nativeId:unit.nativeId,role:row.kind,x:p.x,y:p.y,maxHp:unit.maxHp,ownerMaxHp:e.maxHp,damage:unit.damage,ownerDamage:e.damage});
@@ -11074,7 +11093,7 @@ window.__STORYWORLD_GENERATED_ASSETS_R62__={"assets/auras-r62/ego-halo.webp":"1f
   for(const e of rows){e.hp=0;e.deadRecorded=true;e.spawnState='dead';e.attack=null;e.rangedWindup=0;e.r61Action=null;cleanupOwner3(e.id);if(target===e.id)target=null;if(command===e.id)command=null;metrics.despawned++;}
   r.enemies=r.enemies.filter(e=>!rows.includes(e));note({kind:'despawn',reason,room:r.id,ids:rows.map(e=>e.id)});return rows.length;
  }
- function clear(reason='clear',r=room){return removeUnits(r,()=>true,reason);}
+ function clear(reason='clear',r=room){cloneGates.delete(r);return removeUnits(r,()=>true,reason);}
  const tickBase=tickEnemies;tickEnemies=function(dt){
   if(room&&player?.hp>0&&!modal&&!loading&&started){for(const e of [...room.enemies])if(enabled(e)&&!nativeBusy(e)&&time>=state(e).nextAt)request(e);}
   holdLegacyPair(room);const result=tickBase.apply(this,arguments);
@@ -11104,10 +11123,13 @@ window.__STORYWORLD_GENERATED_ASSETS_R62__={"assets/auras-r62/ego-halo.webp":"1f
  const restoreBase=restoreSave;restoreSave=async function(raw,...args){restoring++;let result;try{result=await restoreBase.apply(this,[raw,...args]);}finally{restoring--;}
   if(result===false)return result;serial=Math.max(serial,clamp(Math.floor(raw?.summonsR61?.serial)||0,0,1000000));
   for(const r of new Set([...Object.values(world||{}),room].filter(Boolean))){const old=raw?.summonsR61?.rooms?.[saveKeyFor(r)];if(old?.version!==1||!r.engaged||r.cleared||r.finalizing)continue;
-   const s=roomState(r);for(const [id,v]of Object.entries(old.owners||{}).slice(0,12))if(r.enemies.some(e=>e.id===id&&major(e)))s.owners[id]={used:clamp(Math.floor(v?.used)||0,0,limits.lifetimePerOwner),waves:clamp(Math.floor(v?.waves)||0,0,limits.lifetimePerOwner),nextAt:time+clamp(Number(v?.nextIn)||0,1,limits.cooldown)};
+   cloneGates.delete(r);const s=roomState(r);for(const [id,v]of Object.entries(old.owners||{}).slice(0,12))if(r.enemies.some(e=>e.id===id&&major(e)))s.owners[id]={used:clamp(Math.floor(v?.used)||0,0,limits.lifetimePerOwner),waves:clamp(Math.floor(v?.waves)||0,0,limits.lifetimePerOwner),nextAt:time+clamp(Number(v?.nextIn)||0,1,limits.cooldown)};
    for(const row of (Array.isArray(old.units)?old.units:[]).slice(0,limits.activeRegional)){if(!row||typeof row.id!=='string'||!row.id.startsWith(r.id+':r61-summon:')||!['clone','minion'].includes(row.kind)||!(row.hp>0)||!finite(row.maxHp)||row.maxHp<=0||r.enemies.some(e=>e.id===row.id))continue;
     const owner=r.enemies.find(e=>e.id===row.owner&&major(e)&&living(e));if(!owner)continue;const cap=capacity(r);if(!cap.free||row.kind==='clone'&&!cap.cloneFree)continue;
-    const e=makeUnit(owner,row.kind,row.id,r);if(!e)continue;const p=safePoint(e,row,r)?row:position(e,owner,0,[],r);if(!p)continue;Object.assign(e,{x:p.x,y:p.y,homeX:p.x,homeY:p.y,hp:clamp(row.hp/row.maxHp,0,1)*e.maxHp,cd:clamp(Number(row.cd)||0,.65,20),graceUntil:time+.75});if(row.kind==='clone')e.damage=owner.damage;r.enemies.push(e);metrics.restored++;
+    const e=makeUnit(owner,row.kind,row.id,r);if(!e)continue;const p=safePoint(e,row,r)?row:position(e,owner,0,[],r);if(!p)continue;Object.assign(e,{x:p.x,y:p.y,homeX:p.x,homeY:p.y,hp:clamp(row.hp/row.maxHp,0,1)*e.maxHp,cd:clamp(Number(row.cd)||0,.65,20),graceUntil:time+.75});if(row.kind==='clone'){
+     e.damage=owner.damage;
+     const gate=cloneGate(r);gate.counts[clonePhase(owner)]++;gate.next=time+cloneGap;
+    }r.enemies.push(e);metrics.restored++;
    }
   }saveGame(false);return result;
  };
