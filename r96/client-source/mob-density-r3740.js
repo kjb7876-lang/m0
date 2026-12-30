@@ -110,9 +110,11 @@ const windOf=a=>fin(a?.castWindup150)?a.castWindup150:+a?.shape154?.windup||0;
 function shake(e,lost){const t=T(),m=mem(e);if(t-m.from>STAGGER.within||t<m.from){m.from=t;m.sum=0;}m.sum+=lost;
  const a=e.attack;if(m.sum<e.maxHp*STAGGER.share||!a||a.storyWorldPose5||a.committed||!(a.elapsed<windOf(a))||t-m.last<STAGGER.again&&t>=m.last)return;
  m.last=t;m.sum=0;m.open=t+STAGGER.open;m.n=0;m.atk=null;e.attack=null;e.state='idle';e.cd=Math.max(+e.cd||0,STAGGER.open+STAGGER.cd);stats.staggers++;}
-if(typeof hitEnemy==='function'){const base=hitEnemy;const w=function(e,value,source,...a){const z=mine(e)?planOf(G(()=>room,null)):null;if(!z)return base.call(this,e,value,source,...a);
-  if(fin(value)&&value>0&&!(value>=e.hp&&KILLS.has(String(source?.kind||''))))value/=e.squadLeaderR373?z.lead:z.tough;
-  const hp=e.hp,out=base.call(this,e,value,source,...a);stats.hits++;if(e.hp>0&&e.hp<hp)try{shake(e,hp-e.hp);}catch(err){fail(err);}return out;};
+/* 지금 들어가는 한 대를 얼마로 나눴는지. 맞은 값으로 화상·쪼개진 화살을 만드는 안쪽 코드(R535)가 나누기 전 값으로 되돌려 쓴다: 안 그러면 그 피해가 닿을 때 또 나뉜다 */
+let cut=1;
+if(typeof hitEnemy==='function'){const base=hitEnemy;const w=function(e,value,source,...a){const z=mine(e)?planOf(G(()=>room,null)):null,keep=cut;cut=1;try{if(!z)return base.call(this,e,value,source,...a);
+  if(fin(value)&&value>0&&!(value>=e.hp&&KILLS.has(String(source?.kind||'')))){cut=e.squadLeaderR373?z.lead:z.tough;value/=cut;}
+  const hp=e.hp,out=base.call(this,e,value,source,...a);stats.hits++;if(e.hp>0&&e.hp<hp)try{shake(e,hp-e.hp);}catch(err){fail(err);}return out;}finally{cut=keep;}};
  for(const k of Object.keys(base))try{w[k]=base[k];}catch(_){}hitEnemy=w;}
 /* 무너진 동안은 영웅 쪽 연출이 여는 빈틈과 같은 창구로 알린다: 차례(R1685)가 공격을 막고 무너진 몸짓을 그린다 */
 {const A=window.__STORYWORLD_ACTION_R2130__;if(typeof A?.opening==='function')window.__STORYWORLD_ACTION_R2130__=Object.freeze({...A,opening(e){const v=A.opening(e),m=e&&typeof e==='object'?M.get(e):null,l=m&&prefs.on&&e.hp>0?m.open-T():0;return l>0&&l<=STAGGER.open?Math.max(+v||0,l):v;}});}
@@ -125,5 +127,5 @@ function rhythm(){const r=G(()=>room,null),z=planOf(r);if(!z)return;const t=T();
 if(typeof tickEnemies==='function'){const base=tickEnemies;const w=function(...a){const out=base.apply(this,a);try{rhythm();}catch(e){fail(e);}return out;};for(const k of Object.keys(base))try{w[k]=base[k];}catch(_){}tickEnemies=w;}
 
 function set(p={}){if(typeof p.on==='boolean')prefs.on=p.on;if(!prefs.on)G(()=>free(rooms.get(room)));try{localStorage.setItem(KEY,JSON.stringify(prefs));}catch(_){}return{...prefs};}
-window.__STORYWORLD_MOB_DENSITY_R3740__=Object.freeze({revision:REV,KEY,PLAN,FIRST,WAVE,planOf,set,thin,held:e=>waiting.has(e),keep:e=>{kept.add(e);},heirs:e=>heirsOf.get(e)?.slice()||[],stats:()=>({...stats}),pure:Object.freeze({beat,STAGGER,BEAT}),inspect:()=>({revision:REV,prefs:{...prefs},stats:{...stats},lastError})});
+window.__STORYWORLD_MOB_DENSITY_R3740__=Object.freeze({revision:REV,KEY,PLAN,FIRST,WAVE,planOf,set,thin,cut:()=>cut,held:e=>waiting.has(e),keep:e=>{kept.add(e);},heirs:e=>heirsOf.get(e)?.slice()||[],stats:()=>({...stats}),pure:Object.freeze({beat,STAGGER,BEAT}),inspect:()=>({revision:REV,prefs:{...prefs},stats:{...stats},lastError})});
 })();

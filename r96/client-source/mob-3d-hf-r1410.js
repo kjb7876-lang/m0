@@ -198,7 +198,7 @@ const NEW3D={
  scoutDrone:{glb:'assets/r2031/u201-war-memory-scout-drone.glb',name:'전쟁기억 정찰드론',size:/087-u201-war-memory-scout-drone/,eye:12,turn:40,px:216},// R2031 u201
  mechSpiderNew:{glb:'assets/r2034/u202-mechanized-oblivion-spider.glb',name:'기계화 망각거미',size:/090-u202-mechanized-oblivion-spider-1/,eye:12,turn:28,px:180},// R2034 u202
  prisonEcho:{glb:'assets/r2036/u202-prison-echo-knight.glb',name:'감옥 공명기사',size:/092-u202-prison-echo-knight/,eye:12,turn:16,px:215,rim:true},// R2036 u202
- adoptedEcho:{glb:'assets/r2046/u206-adopted-memory-remnant.glb',name:'입양기억 청람잔영',size:/095-u206-adopted-memory-blue-remnant/,eye:12,turn:42,px:208,rim:true,mirror:true},// R2046 u206
+ adoptedEcho:{glb:'assets/r2046/u206-adopted-memory-remnant.glb',name:'입양기억 청람잔영',size:/095-u206-adopted-memory-blue-remnant/,eye:12,turn:42,px:208,rim:true,mirror:true,paint:'assets/r3952/u206-blue-remnant-paint.webp'},// R2046 u206 · R3953 원화의 남빛
  envyHusk:{glb:'assets/r2004/ep1b03-envy-wraith-r3480.glb',name:'질투로 얼룩진 망령',size:/064-ep1b03-envy-wraith/,eye:12,turn:12,px:188},// R3480 둥근 몸(전: R2004) ep1b03
  serpentUmbra:{glb:'assets/r2005/ep1b03-long-snake-shadow.glb',name:'긴 뱀의 그림자',size:/063-ep1b03-long-snake-shadow/,eye:12,turn:25,px:200,rim:true},// R2005 ep1b03
  lamentShroud:{glb:'assets/r2006/ep1b03-lament-phantom.glb',name:'추녀의 한탄',size:/065-ep1b03-lament-phantom/,eye:12,turn:25,px:200},// R2006 ep1b03
@@ -219,7 +219,7 @@ const NEW3D={
  relief152:{glb:'assets/mob3d/r3816-wall-erosion-seal-soldier.glb',name:'성벽 침식 봉인병',size:/108-hando01-wall-erosion-seal-soldier/,eye:12,turn:50},// R3816 거리장으로 새로 지음
  relief153:{glb:'assets/mob3d/r2818-hando01-nightmare-scout.glb',name:'악몽 정찰체',size:/110-hando01-nightmare-scout/,eye:12,turn:40},// R2818(다시 지음)
  relief154:{glb:'assets/mob3d/r2811-hando02-collapse-line-sentry.glb',name:'붕괴선 파수병',size:/112-hando02-collapse-line-sentry/,eye:12,turn:35},// R2811(부조 → 입체) hando02
- relief155:{glb:'assets/mob3d/r3851-hando02-memory-excision-linker.glb',name:'기억절제 연결자',size:/111-hando02-memory-excision-linker/,eye:12,turn:40,rim:{color:0x15131a,width:.028,opacity:.92,pale:false}},// R3851 새로 지음(앞 판 R2819)
+ relief155:{glb:'assets/mob3d/r3851-hando02-memory-excision-linker.glb',name:'기억절제 연결자',size:/111-hando02-memory-excision-linker/,eye:12,turn:48,rim:{color:0x15131a,width:.018,opacity:.92,pale:false}},// R3851 새로 지음(앞 판 R2819)
  relief156:{glb:'assets/mob3d/r2801-hando02-nameless-sword-trace.glb',name:'무명 검흔',size:/113-hando02-nameless-sword-trace/,eye:12,turn:50},// R2801(다시 지음)
  relief158:{glb:'assets/mob3d/r3833-shadow-without-white.glb',name:'백은 없는 그림자',size:/03-shadow-without-white/,eye:12,turn:45,rim:{color:0x15131a,width:.034,opacity:.92,pale:false}},// R3833 거리장으로 새로 지음(앞 판 R2815)
  relief159:{glb:'assets/mob3d/r3829-rain-crosswalk-echo.glb',name:'빗속 횡단보도의 기억 잔향',size:/115-murder01-rain-crosswalk-echo-1/,eye:12,turn:45,rim:{color:0x15131a,width:.034,opacity:.92,pale:false},also:['끊어진 통화의 인과 잔향']},// R3829 거리장으로 새로 지음(앞 판 R2819)
@@ -227,7 +227,7 @@ const NEW3D={
  relief162:{glb:'assets/mob3d/r3827-saebit-hotel-fire-echo.glb',name:'새빛호텔 화재 기록의 잔향',size:/11-saebit-hotel-fire-echo/,eye:12,turn:50,rim:{color:0x15131a,width:.034,opacity:.92,pale:false}},// R3827 거리장으로 새로 지음(앞 판 R2815)
  relief163:{glb:'assets/mob3d/r2821-vacancy-mark-remnant.glb',name:'공실 표기 잔재',size:/117-murder04-vacancy-mark-remnant/,eye:12,turn:40},// R2821(다시 지음)
  relief164:{glb:'assets/mob3d/r2818-murder04-unsubmitted-sentence.glb',name:'제출되지 못한 문장',size:/118-murder04-unsubmitted-sentence/,eye:12,turn:50},// R2818(다시 지음)
- relief165:{glb:'assets/mob3d/r3850-murder04-concealed-record-link.glb',name:'은폐기록 연결체',size:/119-murder04-concealed-record-link/,eye:12,turn:50,px:190,rim:{color:0x15131a,width:.028,opacity:.92,pale:false}},// R3850 새로 지음(앞 판 R2802)
+ relief165:{glb:'assets/mob3d/r3850-murder04-concealed-record-link.glb',name:'은폐기록 연결체',size:/119-murder04-concealed-record-link/,eye:12,turn:50,px:190,rim:{color:0x15131a,width:.014,opacity:.92,pale:false}},// R3850 새로 지음(앞 판 R2802)
  relief166:{glb:'assets/mob3d/r3826-rooftop-memory-echo.glb',name:'옥상으로 돌아온 기억 잔향',size:/120-murder03-rooftop-memory-echo-1/,eye:12,turn:50,rim:{color:0x15131a,width:.034,opacity:.92,pale:false}},// R3826 거리장으로 새로 지음(앞 판 R2815)
  relief167:{glb:'assets/mob3d/r3828-repeated-fall-causality-echo.glb',name:'반복된 추락의 인과 잔향',size:/12-repeated-fall-causality-echo/,eye:12,turn:35,rim:{color:0x15131a,width:.034,opacity:.92,pale:false}},// R3828 거리장으로 새로 지음(앞 판 R2815)
  relief171:{glb:'assets/mob3d/r2817-mechanized-obedience-seal-orb.glb',name:'기계화 복종 봉인구',size:/16-mechanized-obedience-seal-orb/,eye:12,turn:50},// R2817(다시 지음)
@@ -279,7 +279,7 @@ const NEW3D={
  blizzardFox:{glb:'assets/mob3d/r2785-ep1b06b-blizzard-fox-demon.glb',name:'눈보라 속 여우 악마',size:/075-ep1b06b-blizzard-fox-demon/,eye:12,turn:25,px:216},// R2785(R2017) ep1b06b
  oldYoyo:{glb:'assets/mob3d/r2785-ep1b06b-old-toy-yoyo.glb',name:'낡은 장난감 요요',size:/077-ep1b06b-old-toy-yoyo/,eye:12,turn:45,px:224},// R2785(R2018) ep1b06b
  emberWolf:{glb:'assets/mob3d/r2791-ep1b07-wolf-in-flames.glb',name:'불길 속의 늑대',size:/078-ep1b07-wolf-in-flames/,eye:12,turn:25,px:200},// R2791 R2785(R2019) ep1b07
- emberDragon:{glb:'assets/mob3d/r2785-ep1b07-dragon-in-flames.glb',name:'불길 속의 용',size:/080-ep1b07-dragon-in-flames/,eye:12,turn:25,px:200},// R2785(R2020) ep1b07
+ emberDragon:{glb:'assets/mob3d/r2785-ep1b07-dragon-in-flames.glb',name:'불길 속의 용',size:/080-ep1b07-dragon-in-flames/,eye:12,turn:25,px:200,paint:'assets/r3952/ep1b07-flame-dragon-paint.webp'},// R2785(R2020) ep1b07 · R3953 비늘 틈 불씨
  electrodeWarden:{glb:'assets/mob3d/r2787-ep1b08-electrode-warden-knight.glb',name:'전극기계수호기사',size:/081-ep1b08-electrode-warden-knight/,eye:12,turn:25},// R2787 입체 · R2023 ep1b08
  springWalker:{glb:'assets/mob3d/r2787-ep1b09-walking-small-robot.glb',name:'걸어다니는 소형 로봇',size:/086-ep1b09-walking-small-robot/,eye:12,turn:25,px:220},// R2787 입체 · R2027 ep1b09
  snowLurker:{glb:'assets/mob3d/r2787-ep1b09-snowfield-lurking-walker.glb',name:'설원 잠복 보행기',size:/084-ep1b09-snowfield-lurking-walker/,eye:12,turn:25},// R2787 입체 · R2028 ep1b09
@@ -351,7 +351,7 @@ const NEW3D={
  egoConnector:{glb:'assets/mob3d/r2803-ego-seizing-connector.glb',name:'EGO 탈취 연결자',size:/02-ego-seizing-connector/,eye:12,turn:30},// R2803(다시 지음)
  deafCultist:{glb:'assets/mob3d/r3820-earcovered-cultist.glb',name:'흑장미 귀막은 신도',size:/02-earcovered-cultist/,eye:12,turn:50},// R3820 거리장으로 새로 지음(앞 판 R2803)
  signalSlime:{glb:'assets/mob3d/r3848-cult01-brainwash-signal-slime.glb',name:'세뇌 신호 점액체',size:/03-brainwash-signal-slime/,eye:12,turn:25,rim:{color:0x15131a,width:.028,opacity:.92,pale:false}},// R3848 새로 지음(앞 판 R2798) cult01
- cableDevourer:{glb:'assets/mob3d/r3847-cult02-nerve-cable-devourer.glb',name:'신경 케이블 포식체',size:/05-nerve-cable-devourer/,eye:12,turn:40,px:190,rim:{color:0x15131a,width:.028,opacity:.92,pale:false}},// R3847 새로 지음(앞 판 R2798) cult02
+ cableDevourer:{glb:'assets/mob3d/r3847-cult02-nerve-cable-devourer.glb',name:'신경 케이블 포식체',size:/05-nerve-cable-devourer/,eye:12,turn:40,px:190,rim:{color:0x15131a,width:.018,opacity:.92,pale:false}},// R3847 새로 지음(앞 판 R2798) cult02
  gate42:{glb:'assets/mob3d/r2803-time-gatekeeper-42.glb',name:'시간수문장 42',size:/172-kair10-time-gatekeeper-42/,eye:12,turn:50},// R2803(다시 지음)
  gate19:{glb:'assets/mob3d/r2816-kair07-time-gatekeeper-19.glb',name:'시간수문장 19',size:/145-kair07-time-gatekeeper-19/,eye:12,turn:35},// R2816(다시 지음)
  gate23:{glb:'assets/mob3d/r2816-kair07-time-gatekeeper-23.glb',name:'시간수문장 23',size:/149-kair07-time-gatekeeper-23/,eye:12,turn:30},// R2816(다시 지음)
@@ -360,7 +360,7 @@ const NEW3D={
  drillKnight:{glb:'assets/mob3d/r3819-first-order-drill-knight.glb',name:'최초명령 훈련파동',also:['최초명령 훈련파동 우두머리'],size:/104-kair01-first-order-drill-wave/,eye:12,turn:50,rim:{color:0x15131a,width:.034,opacity:.92,pale:false}},// R3819 거리장으로 새로 지음(앞 판 R2819)
  samRopeSparrer:{glb:'assets/mob3d/r3823-black-loop-sparrer.glb',name:'검은 고리의 대련생',size:/19-black-loop-sparrer/,eye:13,turn:50,samong:true,rim:{color:0x15131a,width:.034,opacity:.92,pale:false}},// R3823 거리장으로 새로 지음(앞 판 R2821)
  samSunPatrol:{glb:'assets/mob3d/r3760-samong-black-sun-patrol.glb',name:'검은 태양의 학교 순찰자',size:/sun-patrol/,eye:14,turn:50,ground:true,line:0x1f1816,rim:true,samong:true},// R3760(새로 빚음, 앞 판 R2802). ground: 바탕 그림이 유령 그림이라 떠 있던 것을 땅에 세운다(R3810) 사몽 S-02
- trialConnector:{glb:'assets/mob3d/r3849-cult06-machine-trial-connector.glb',name:'기계재판 연결자',size:/20-machine-trial-connector/,eye:12,turn:50,px:165,rim:{color:0x15131a,width:.028,opacity:.92,pale:false}},// R3849 새로 지음(앞 판 R2802)
+ trialConnector:{glb:'assets/mob3d/r3849-cult06-machine-trial-connector.glb',name:'기계재판 연결자',size:/20-machine-trial-connector/,eye:12,turn:50,px:165,rim:{color:0x15131a,width:.020,opacity:.92,pale:false}},// R3849 새로 지음(앞 판 R2802)
  apronDiner:{glb:'assets/mob3d/r3452-apron-guest.glb',name:'화형식당 앞치마 식객',size:/r3452\/apron-guest/,eye:26,px:197,turn:40,samong:true},// R3452 S-04(앞 판 R2799)
  extraMan:{glb:'assets/mob3d/r2799-torn-extra-man.glb',name:'찢긴 호외의 잔향',size:/samong-s05-wraith-officer/,eye:12,px:268,samong:true},// R2799 S-05, 화면 이름은 찢긴 호외 속 사람의 잔향
  samMannequin:{glb:'assets/mob3d/r3451-table-mannequin.glb',name:'식탁의 마네킹 잔영',size:/mannequin/,eye:12,turn:40,samong:true},// R3451

@@ -101,7 +101,7 @@ def color(p,q,n,lu,I):
         if k=='cord':w,h,e=braid(q2,N,1.9);b=mixc(np.tile(V(74,56,42),(m,1)),(150,120,90),np.clip(w*1.5-.5+f1*.3,0,1)*.7);return finish(b,N,n,ao,cv,cw,1.2,1.)
         if k=='ring':b=mixc(np.tile(V(128,74,42),(m,1)),(196,128,76),np.clip(.3+f0+f1*.5,0,1)*.6);return finish(b,N,n,ao,cv,cw,1.1,1.)
         c0=q2-(V(0,.715,.10)+V((.80 if s=='L' else -.80),0,0) if k=='hd' else V((.76 if s=='L' else -.76),.5,.05))
-        x=(c0[:,1]*V(1)+c0[:,0]*(.45 if k=='hd' else -.5)+.012*np.sin(np.arctan2(c0[:,0],c0[:,2])*3))/(.021 if k=='hd' else .034);e=np.abs(((x)%1)-.5)*2;b=mixc(np.tile(V(172,150,120),(m,1)),(222,204,174),np.clip(.3+f0+f1*.4,0,1)*.55);b=mixc(b,(120,92,66),np.clip((e-.80)/.2,0,1)*.55);b=mixc(b,(150,112,78),np.clip(f0*1.7-.15,0,1)*.4);b=mixc(b,(112,52,42),np.clip(fbm(q2,9,7)*2-.7,0,1)*.4);return finish(b,N,n,ao,cv,cw,1.25,1.)
+        x=(c0[:,1]*V(1)+c0[:,0]*(.45 if k=='hd' else -.5)+.012*np.sin(np.arctan2(c0[:,0],c0[:,2])*3))/(.021 if k=='hd' else .034);e=np.abs(((x)%1)-.5)*2;b=mixc(np.tile(V(134,112,88),(m,1)),(176,154,126),np.clip(.3+f0+f1*.4,0,1)*.55);b=mixc(b,(120,92,66),np.clip((e-.80)/.2,0,1)*.55);b=mixc(b,(150,112,78),np.clip(f0*1.7-.15,0,1)*.4);b=mixc(b,(112,52,42),np.clip(fbm(q2,9,7)*2-.7,0,1)*.4);return finish(b,N,n,ao,cv,cw,1.25,1.)
     if k=='dark':
         st=np.clip(np.sin(q2[:,0]*70+f0*3),0,1)*(q2[:,2]<-.2);b=mixc(np.tile(V(34,22,20),(m,1)),(96,36,34),np.clip(f0+.2,0,1)*.5+st*.4);return finish(b,N,n,ao,cv,cw,1.,1.)
     if k=='post':b=mixc(np.tile(V(82,64,40),(m,1)),(138,110,68),np.clip(.2+f1*1.4+f0*.5,0,1)*.7);b=mixc(b,(54,44,30),np.clip(-f1*2-.1,0,1)*.6)

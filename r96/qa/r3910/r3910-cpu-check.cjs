@@ -69,6 +69,25 @@ attempt('저장·다시 열기 뒤 위기 부활',()=>{
  const n=stage();n.run("var MAX=99999,integer=(v,d=0)=>Number.isFinite(+v)?Math.floor(+v):d,clamp62=(v,a,b)=>Math.max(a,Math.min(b,Number(v)||0)),state=()=>({}),copy=x=>x;"+EX);ok('각성한 적 없으면 저장 모양은 예전과 같음',n.run('Object.keys(exportPlayer().awakening).join()')==='samong,samongCD,ego,egoCD,egoCount,pending');});
 attempt('적의 문양',()=>{const s=stage({pre0:"var VFX={crown:'c',clock:'k'},seen=[];function fx(type,x,y,o){seen.push([type,x,o&&o.asset].join());return 5;}"});s.run("player.pending=false;awaken('seven')");
  for(const w of [.2,1.1,1.5]){s.sb.__wall=w;ok('각성 '+w+'초: 보스 경고·소환 문양(시계·왕관)은 그대로 보임',s.run("seen=[];[fx('sigil',9,9,{asset:VFX.clock}),fx('sigil',9,9,{asset:VFX.crown}),fx('sigil',5,5,{asset:VFX.clock}),seen.length].join()")==='5,5,5,3');}});
+// 함께하기: player 는 지금 다루는 사람을 가리키는 대리(Proxy)이고 localPlayer 는 진짜 사람이다. 범위 공격은 엔진의 hurtOne 이 사람마다 base.hurt 를 바로 부른다
+attempt('함께하기 위기 부활·연출',()=>{const ONE=line(/^ function hurtOne\(.*$/m);
+ const co=(mode='host')=>{const s=stage({pre0:`var mode='${mode}',mk=id=>({coopIdR62:id,hero:id==='a'?'hwando':'seoha',x:id==='a'?5:8,y:5,hp:100,samong:0,samongCD:0,invincible:0,egoCount:7,pending:false,revived:{}}),A=mk('a'),B=mk('b'),activeActor=null,real=()=>activeActor||A;
+  player=new Proxy({},{get:(_,k)=>k==='__coopFacadeR62'?true:real()[k],set:(_,k,v)=>{real()[k]=v;return true;}});
+  function withPlayer(p,f){const o=activeActor;activeActor=p;try{return f();}finally{activeActor=o;}}
+  window.__STORYWORLD_COOP_SIM_R62__={mode:()=>mode,localPlayer:()=>A,currentPlayer:real,withPlayer};
+  var damageScope=0,base={hurt},lane=p=>p.lane||(p.lane={}),n0=0,sourceToken=()=>++n0,markDead=()=>{},nativeStatusHits=new Map();
+  ${ONE}
+  hurt=function(v,src){if(damageScope)return base.hurt(v,src);let r;for(const q of src&&src.area?[A,B]:[real()])if(q.hp>0)r=hurtOne(v,src,q);return r;};`});return s;};
+ const cd=(s,a,b)=>s.run(`for(const q of [A,B])withPlayer(q,()=>awaken('seven'));A.samong=B.samong=0;A.samongCD=${a};B.samongCD=${b};A.hp=B.hp=10;hurt(50,{area:true});[A.hp>0,B.hp>0,A.samongCD,B.samong>0].join()`);
+ let r=cd(co(),120,76);ok('범위 공격: 예전 대기가 지난 사람만 부활(남은 76초), 안 지난 사람(120초)은 그대로',r==='false,true,120,true',r);
+ r=cd(co(),76,120);ok('범위 공격: 거꾸로도 사람마다 제 값으로',/^true,false/.test(r),r);r=cd(co(),76,76);ok('범위 공격: 둘 다 지났으면 둘 다 부활',/^true,true/.test(r),r);
+ {const s=co();s.run("withPlayer(B,()=>awaken('seven'));B.samong=0;B.samongCD=76;hurt(5,{area:true})");ok('죽지 않은 범위 피격은 남은 대기를 건드리지 않음',s.run('B.samongCD')===76&&s.run('B.hp')===95);}
+ const S=s=>s.run('__STORYWORLD_SAMONG_AWAKE_R3910__.inspect()').stats,on=s=>s.sb.document.documentElement.classList.contains('r3910-on');
+ {const s=co();s.run("awaken('seven')");ok('방장: 내 영웅이 각성하면 새 연출이 시작',S(s).shows===1&&on(s));s.sb.__wall=1;s.run('tick(.016)');ok('방장: 다음 장면에도 이어지고 물결이 한 번 터짐',on(s)&&S(s).bursts===1);s.run('A.samong=0;tick(.016)');ok('방장: 끝나면 걷힘',!on(s));}
+ {const s=co();s.run("withPlayer(B,()=>awaken('seven'));tick(.016)");ok('다른 사람이 각성해도 내 화면 겹은 안 켜짐',S(s).shows===0&&!on(s));}
+ {const s=co('guest');s.run('tick(.016);A.samong=14;tick(.016)');ok('손님: 방장이 보내 준 값으로 각성이 시작되면 물결까지 나옴',on(s)&&S(s).bursts===1&&S(s).shows===1,JSON.stringify(S(s)));s.run('for(let i=0;i<20;i++)tick(.016)');ok('손님: 물결은 한 번만',S(s).bursts===1);}
+ {const s=co('guest');s.run('B.samong=14;tick(.016)');ok('손님: 남의 각성에는 내 화면 겹이 안 켜짐',!on(s));}
+});
 attempt('위기 부활',()=>{
  const s=stage();s.run("awaken('seven');player.pending=false;player.samong=0;player.samongCD=78");ok('예전이라면 아직 대기(77초 안): 부활 없음',s.run('hurt(999)')==='dead');
  const t=stage();t.run("awaken('seven');player.pending=false;player.samong=0;player.samongCD=76");const r=t.run('hurt(999)');ok('예전 대기가 지났으면 예전처럼 부활하고 각성(더 자주 죽지 않게)',r==='revived'&&t.run('died')===0&&near(t.run('player.samong'),14),r);

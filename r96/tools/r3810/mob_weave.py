@@ -15,7 +15,7 @@ def skeleton():
     C=Snake.dense(CP);X=resample(C,NC)
     for i in range(NC+1):J[f'c{i}']=('root',X[i].copy())
     for s,k in (('L',1),('R',-1)):
-        P=[V(k*.055,.690,.0),V(k*.120,.575,.005),V(k*.128,.440,.008),V(k*.122,.330,.005),V(k*.125,.215,.0),V(k*.128,.085,.0)];chain('lp'+s,'hips',P,K=62.,C=6.,g=.75,vmax=3.2)
+        P=[V(k*.055,.690,.0),V(k*.120,.575,.005),V(k*.128,.440,.008),V(k*.122,.330,.005),V(k*.125,.215,.0),V(k*.128,.085,.0)];chain('lp'+s,'hips',P,K=70.,C=10.,g=.75,vmax=3.2,floor=.105)
     chain('fr','head',[(0,1.475,.235),(0,1.400,.250),(0,1.300,.250)],K=30.,C=4.5,g=1.,vmax=3.)
 def resample(C,N):d=np.r_[0,np.cumsum(np.linalg.norm(np.diff(C,axis=0),axis=1))];x=np.linspace(0,d[-1],N+1);return np.stack([np.interp(x,d,C[:,k]) for k in range(3)],1)
 def bones():
@@ -63,9 +63,10 @@ def shape():
     for a,y in ((-.9,1.14),(.95,1.14),(2.6,1.145)):
         dr=V(np.sin(a),0,np.cos(a));c=V(BC[0],y,BC[2]);p=c+dr*(cast(g,['strap'],c,dr,.6)+.003);X_=frame((0,1,0),dr);g.slab('metal',p,X_,(.034,.030,.008),.004);g.slab('metal',p+dr*.004,X_,(.020,.017,.02),.003,cut=True);g.slab('metal',p+dr*.002,X_,(.030,.0045,.007),.002)
     # 등불
-    for y0,pr in ((-.092,[(0,.050),(.012,.054),(.024,.046),(.030,.040)]),(.052,[(0,.040),(.008,.052),(.018,.052),(.030,.034),(.040,.036),(.050,.022),(.058,.024),(.072,.008)])):g.lathe('metal',tuple(LN+V(0,y0,0)),pr,.002)
-    for a in np.linspace(0,2*np.pi,7)[:-1]:p=LN+V(np.sin(a)*.043,0,np.cos(a)*.043);g.cyl('metal',p+V(0,-.066,0),p+V(0,.056,0),.0055,None,.002,.001)
-    g.lathe('glass',tuple(LN+V(0,-.066,0)),[(0,.036),(.05,.039),(.12,.035)],.002)
+    KL=1.35
+    for y0,pr in ((-.092,[(0,.050),(.012,.054),(.024,.046),(.030,.040)]),(.052,[(0,.040),(.008,.052),(.018,.052),(.030,.034),(.040,.036),(.050,.022),(.058,.024),(.072,.008)])):g.lathe('metal',tuple(LN+V(0,y0*KL,0)),[(a_*KL,b_*KL) for a_,b_ in pr],.002)
+    for a in np.linspace(0,2*np.pi,7)[:-1]:p=LN+V(np.sin(a)*.043*KL,0,np.cos(a)*.043*KL);g.cyl('metal',p+V(0,-.066*KL,0),p+V(0,.056*KL,0),.0068,None,.002,.001)
+    g.lathe('glass',tuple(LN+V(0,-.066*KL,0)),[(0,.036*KL),(.05*KL,.040*KL),(.12*KL,.036*KL)],.002)
     g.F['bk']=np.minimum(g.F['strap'],g.F['base']);g.F['all']=np.min([g.F[k] for k in('bk','wr','hand','metal','glass')],0);g.F['bd']=np.minimum(g.F['bk'],g.F['wr'])
     def w(P):
         W=wbody(P,.03,skip=('haL','haR'));e=ell(P[:,0],P[:,1],P[:,2],BC,BR_)[0];t=np.clip((.075-e)/.055,0,1)*np.clip((1.47-P[:,1])/.10,0,1)*np.clip((.10-P[:,2])/.10,0,1);W=W*(1-t)[:,None];W[:,IX['chest']]+=t;return top4(W)
@@ -86,13 +87,13 @@ def shape():
         ns_=[f'lp{s}{q}' for q in range(5)]
         def wf(A,C_,s=s,k=k):
             y=C_[:,1];Y=np.array([J[f'lp{s}{q}'][1][1] for q in range(5)]);O=np.zeros((len(A),len(NAMES)));yy=np.repeat(y,len(A)//len(y));x=np.interp(-yy,-Y,np.arange(5));i0=np.minimum(x.astype(int),3);h=x-i0;O[np.arange(len(A)),[IX[ns_[v]] for v in i0]]=1-h;O[np.arange(len(A)),[IX[ns_[v+1]] for v in i0]]+=h;return O
-        loop=[V(k*.045,.720,.0),V(k*.030,.640,.016),V(k*.052,.545,.022),V(k*.070,.450,.010),V(k*.105,.365,.004),V(k*.125,.325,.0)];lo2=[V(k*.075,.720,-.01),V(k*.135,.640,-.014),V(k*.205,.545,-.014),V(k*.208,.445,-.010),V(k*.160,.365,-.004),V(k*.130,.325,.0)]
+        loop=[V(k*.045,.720,.0),V(k*.030,.640,.016),V(k*.052,.545,.022),V(k*.070,.450,.010),V(k*.105,.365,.004),V(k*.125,.325,.0)];lo2=[V(k*.080,.720,-.01),V(k*.165,.640,-.014),V(k*.250,.545,-.014),V(k*.252,.445,-.010),V(k*.180,.365,-.004),V(k*.130,.325,.0)];zs=lambda Q:[x_+V(0,0,k*.085*min(1,(.72-x_[1])/.38)) for x_ in Q]
         for q,Lp in enumerate((loop,lo2)):
-            C=path(Lp,5);T_,U_,S_=frames(C,(0,0,1));n=len(C)
+            C=path(zs(Lp),5);T_,U_,S_=frames(C,(0,0,1));n=len(C)
             for e in range(3):   # 세 가닥 땋기
-                t=np.linspace(0,1,n);w1=t*4.2*2*np.pi+e*2*np.pi/3;rope.rope(C+U_*(np.sin(w1)*.0195)[:,None]+S_*(np.sin(2*w1)*.0105)[:,None],[.0185]*n,wf,'braid',640+e+4*q+(20 if k<0 else 0),ns=5,m=1)
-        rope.rope([V(k*.127,.345,0),V(k*.127,.330,0),V(k*.126,.300,0),V(k*.126,.285,0)],[.030,.045,.045,.032],wf,'rope',680+(k>0),ns=9,m=2);rope.rope([V(k*.126,.252,0),V(k*.126,.242,0),V(k*.126,.222,0),V(k*.126,.212,0)],[.028,.038,.038,.028],wf,'rope',682+(k>0),ns=9,m=2)
-        for q in range(9):a=2*np.pi*q/9;o=V(np.sin(a),0,np.cos(a));rope.rope([V(k*.126,.290,0)+o*.016,V(k*.126,.225,0)+o*.022,V(k*.126,.150,0)+o*.040,V(k*.127,.075+.02*(q%3==0),0)+o*(.050+.006*(q%2))],[.013,.014,.0155,.012],wf,'strip',690+q,ns=4,m=2)
+                t=np.linspace(0,1,n);w1=t*4.2*2*np.pi+e*2*np.pi/3;rope.rope(C+U_*(np.sin(w1)*.0195)[:,None]+S_*(np.sin(2*w1)*.0105)[:,None],[.0215]*n,wf,'braid',640+e+4*q+(20 if k<0 else 0),ns=5,m=1)
+        rope.rope([V(k*.127,.345,k*.085),V(k*.127,.330,k*.085),V(k*.126,.300,k*.085),V(k*.126,.285,k*.085)],[.030,.045,.045,.032],wf,'rope',680+(k>0),ns=9,m=2);rope.rope([V(k*.126,.252,k*.085),V(k*.126,.242,k*.085),V(k*.126,.222,k*.085),V(k*.126,.212,k*.085)],[.028,.038,.038,.028],wf,'rope',682+(k>0),ns=9,m=2)
+        for q in range(9):a=2*np.pi*q/9;o=V(np.sin(a),0,np.cos(a));rope.rope([V(k*.126,.290,k*.085)+o*.016,V(k*.126,.225,k*.085)+o*.022,V(k*.126,.150,k*.085)+o*.040,V(k*.127,.075+.02*(q%3==0),k*.085)+o*(.050+.006*(q%2))],[.013,.014,.0155,.012],wf,'strip',690+q,ns=4,m=2)
 C0=dict(dk=V(18,18,20),md=V(60,58,58),hi=V(146,141,134),bl=V(66,82,92))
 def leather(b,l,f0,f1,m):b=mixc(np.tile(C0['md'],(m,1)),C0['hi'],np.clip(.05+f0*.7+f1*.9,0,1)*.45);b=mixc(b,C0['bl'],np.clip(fbm_(f0)+.05,0,1)*.35);return b
 fbm_=lambda f:f*1.4
@@ -105,7 +106,7 @@ def color(p,q,n,lu,I):
         else:w=.6+0*a
         b=mixc(np.tile(C0['md'],(m,1)),C0['hi'],np.clip(w*1.1-.45+f*.7,0,1)*.6);b=mixc(b,C0['dk'],np.clip(1-w/.40,0,1)*.6);return b*((.55 if k=='fringe' else .72)+.62*l)[:,None]
     g=GP if k=='pod' else G;q2,N,ao,cv,cw=field(g,q,n);f0,f1=fbm(q2,6,1),fbm(q2,30,2)
-    if k=='glass':t=np.clip(1-np.abs(q2[:,1]-LN[1])/.075,0,1);return mixc(np.tile(V(176,206,226),(m,1)),(250,253,255),t)
+    if k=='glass':t=np.clip(1-np.abs(q2[:,1]-LN[1])/.10,0,1);return mixc(np.tile(V(196,226,244),(m,1)),(255,255,255),t)
     if k=='metal':b=mixc(np.tile(V(56,53,49),(m,1)),(142,130,112),np.clip(.1+f1+cv*1.4,0,1)*.7);b=mixc(b,(190,214,230),np.exp(-(np.linalg.norm(q2-LN,axis=1)/.075)**4)*.25);return finish(b,N,n,ao,cv,cw,1.15,1.)
     if k=='hand':b=mixc(np.tile(V(92,86,80),(m,1)),(150,140,128),np.clip(.2+f1,0,1)*.5);b=b+np.exp(-(np.linalg.norm(q2-LN,axis=1)/.09)**2)[:,None]*V(20,32,42);return finish(b,N,n,ao,cv,cw,1.25,1.)
     b=leather(None,l,f0,f1,m)
@@ -146,4 +147,4 @@ def clips():
     DT=track([(0,R),(.14,k(hip=(.01,.05,-.07),hipR=(-13,-6,5),spine=(-8,-4,3),chest=(-9,-4,3),neck=(10,0,0),head=(14,4,6),pd=(.02,.05,.04,18,-8,-6),cw=.7)),(.38,k(hip=(.0,-.20,-.02),hipR=(6,2,-4),spine=(12,2,-2),chest=(14,2,-2),neck=(14,0,0),head=(20,-4,-6),pd=(.03,-.02,.03,14,-4,-10),cw=.7)),(.62,k(hip=(-.02,-.50,.02),hipR=(18,4,-10),spine=(20,3,-6),chest=(20,3,-6),neck=(20,0,-4),head=(26,-6,-10),pd=(.09,-.12,.08,26,8,-30),cw=.5)),(.74,k(hip=(-.02,-.475,.02),hipR=(14,4,-9),spine=(18,3,-5),chest=(18,3,-5),neck=(18,0,-4),head=(18,-6,-10),pd=(.10,-.13,.09,20,8,-34),cw=.5)),(.88,k(hip=(-.02,-.51,.02),hipR=(20,4,-11),spine=(21,3,-6),chest=(21,3,-6),neck=(22,0,-5),head=(27,-6,-12),pd=(.10,-.12,.09,24,8,-34),cw=.5)),(1.6,k(hip=(-.02,-.51,.02),hipR=(20,4,-11),spine=(21,3,-6),chest=(21,3,-6),neck=(22,0,-5),head=(28,-6,-12),pd=(.10,-.12,.09,24,8,-34),cw=.5))],1.6)
     return [('Idle',idle,3.2,True,30),('Walk',walk,WT,True,60),('Attack',AT,1.,False,60),('Hit',HT,.44,False,60),('Death',DT,1.6,False,60)]
 SIZE=1.07
-TONE=(1.,1.06)
+TONE=(.84,1.10)

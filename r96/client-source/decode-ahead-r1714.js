@@ -19,7 +19,7 @@ const CFG=Object.freeze({tickMs:200,parallel:8,parallelLow:3,copyBytes:160*10485
 // 비용이 큰 것부터. 값은 qa/r1700/r1714-uses.md 의 실측에서 옮겼다.
 // R2096: 새 기술 그림을 넣으면 여기에도 넣을 것. 빠지면 그 기술을 처음 쓰는 장면이 0.1~0.2초 멈칫한다(재는 도구 qa/r2096/late.mjs).
 const FX=Object.freeze(Object.fromEntries(Object.entries({
- all:['r1561/impact-shards.webp','r1286/ego-cloud-loop.webp','r1561/hit-splash.webp','r1027/barrier.webp','r108/eden/dome.webp','r163/pixelfx/pvfx-resonant-break.webp',
+ all:['r3791/matter-shards.webp','r1286/ego-cloud-loop.webp','r1561/hit-splash.webp','r1027/barrier.webp','r108/eden/dome.webp','r163/pixelfx/pvfx-resonant-break.webp',
   'r1286/ego-cloud-on.webp','r108/eden/smoke.webp','r74/monsters.png','r100/sig-hit-pale.webp','auras-r62/ego-halo.webp','r1177/void-implosion-blood.webp',
   'r1359/death-ash-medium-16.webp','r190/blood/blood-splash.webp','vfx/generated/v300/target-mark.webp','r106/fx/circuit.webp','r1177/mob-stone-dots-12.webp',
   'r106/fx/clock.webp','r106/fx/rune.webp','r1041/fx-m1-michaela-halo.webp','r106/fx/bolt.webp','r106/fx/slashwide.webp','r976/ash-flakes.webp',
