@@ -6993,6 +6993,26 @@
       "sha256": "3ae96cfa54399e46759ab1a8c0458a4931d4add5fbfc132c0f1530c7e198cb13"
     },
     {
+      "path": "assets/mob3d/r3843-kair08-time-gatekeeper-26.glb",
+      "bytes": 540564,
+      "sha256": "dff23195082074f77f9e86eebad3c0d7fdb5f438f56b96c677a666a277ce527c"
+    },
+    {
+      "path": "assets/mob3d/r3844-kair08-time-gatekeeper-28.glb",
+      "bytes": 530112,
+      "sha256": "e1b2858ceaba4dd6a38016a5b55dfe77d92ff727de6d6d9bbf213cb837ff053f"
+    },
+    {
+      "path": "assets/mob3d/r3845-kair08-time-gatekeeper-30.glb",
+      "bytes": 746124,
+      "sha256": "6b6e03ea7e5fd601f4afabf1b5ffa3ade878485033947a83102861d539b8ed7b"
+    },
+    {
+      "path": "assets/mob3d/r3846-kair09-time-gatekeeper-35.glb",
+      "bytes": 540996,
+      "sha256": "d27c8b4d4cf4e08f4705bb1db60be2b7cd8ff887aaededf200d32a2dc5dd7b9d"
+    },
+    {
       "path": "assets/murder/hotel_clerk.png",
       "bytes": 379123,
       "sha256": "e2d0f504bef1ddddbd61e9dcaf1c5b9705fd41eb2dd393e0ed23e61d096532fb"
@@ -48534,8 +48554,8 @@
     },
     {
       "path": "assets/r2822/mob-shade.bin",
-      "bytes": 1152332,
-      "sha256": "2054aacb80f6ca5acb4db64fa53ad7387072ab5f0601e4ae4b6c39693aca45e1"
+      "bytes": 1161706,
+      "sha256": "49469f2840499fbd800e004a0183a479104cf6ad36212430aa1b18817aa192ed"
     },
     {
       "path": "assets/r283/hwando/index.json",
@@ -103754,8 +103774,8 @@
     },
     {
       "path": "mob-3d-hf-r1410.js",
-      "bytes": 149348,
-      "sha256": "25875d70a6169b056d5b4deb0fff8eafe6633d843dafac556b0265f0f4ba2fc1"
+      "bytes": 149661,
+      "sha256": "b67181db99b0de1f614d9b5b83e5ba1ca7b7f58134d0ed4a059ac32ef9739e7a"
     },
     {
       "path": "mob-3d-hq-r1339.js",
@@ -106048,8 +106068,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 21209,
-  "totalBytes": 3030857515,
+  "fileCount": 21213,
+  "totalBytes": 3033224998,
   "webHTMLSha256": "06acda523709348254efb3783c3f09ba61398a4f5c166963cc57865bb88a0acc",
   "largest": [
     {
