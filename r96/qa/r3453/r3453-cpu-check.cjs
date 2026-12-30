@@ -11,7 +11,7 @@ let n=0,bad=0;const ok=(c,m)=>{n++;if(!c){bad++;console.log('FAIL',m);}};
  ok(JSON.stringify(B)===JSON.stringify(['기계화 첫 기억 청람잔영 우두머리','기계화 기억 공백 망령 3','중간보스 · 기계화 문턱 관측거미','기계화 문턱 관측거미 증원']),'첫 개명 '+B);
  // ── 2. 한 화면의 3D 상한: 이야기·사몽도 무한생존만큼(60). 넘치는 몹이 2D 로 섞이지 않는다
  const src=fs.readFileSync(path.join(R,'client-source/mob-3d-hf-r1410.js'),'utf8'),m=/MAX_LIVE=(\d+)/.exec(src);ok(m&&+m[1]>=60,'이야기 3D 상한 '+(m&&m[1]));
- /* 휴대폰은 느린 기기 값을 재기 전까지 예전 상한(16) 그대로. 무한생존은 예전부터 liveCap 이 60 으로 올린다 */{const g=src.match(/const liveMax=.*;/);ok(g,'기기별 상한');if(g){const f=coarse=>new Function('window','MAX_LIVE',g[0]+'return liveMax();')({matchMedia:q=>({matches:coarse&&/coarse/.test(q)})},60);ok(f(false)===60,'PC 60');ok(f(true)===16,'휴대폰 16');ok(new Function('window','MAX_LIVE',g[0]+'return liveMax();')({},60)===60,'matchMedia 가 없으면 PC 로 봄');ok(/liveCap\?\.\(liveMax\(\)\)\?\?liveMax\(\)/.test(src),'상한을 쓰는 자리');}}
+ /* R3480: 느린 기기(CPU 4배 늦춤) 값이 나와 휴대폰도 PC 와 같은 상한(60). 한 화면에 3D 와 2D 가 섞이지 않는다 */ok(!/pointer:coarse[^\n]*\?\s*16/.test(src),'휴대폰만 낮은 상한이 남아 있지 않음');ok(/liveCap\?\.\(MAX_LIVE\)\?\?MAX_LIVE/.test(src),'기기와 상관없이 같은 상한을 쓰는 자리');
  // ── 3. 무한생존의 '보물을 진 …' 우두머리(survival-wings-r1430)도 제 몹의 3D: 이름으로 모델을 고르는 파일마다 앞말을 뗀다
  const D=path.join(R,'client-source');let F=0;
  for(const f of fs.readdirSync(D).filter(f=>/^mob-3d-.*\.js$/.test(f))){const t=fs.readFileSync(path.join(D,f),'utf8');
