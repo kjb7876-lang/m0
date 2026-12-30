@@ -9,15 +9,19 @@ const rd=f=>{try{return fs.readFileSync(f,'utf8');}catch(_){return '';}},html=rd
 const PACKS=[...html.matchAll(/<script src="\.\/(samong-set-r16[^"]+\.js)"><\/script>/g)].map(m=>m[1]).filter(f=>f!=='samong-set-r1620.js');
 // 이야기 앞쪽부터: 이 묶음에서 반드시 덮는 방
 const MUST=[/^sz115-(P|S01)-/];
-function open(o={}){const store=new Map(o.store||[]),sb={console,localStorage:{getItem:k=>store.has(k)?store.get(k):null,setItem:(k,v)=>store.set(k,String(v))}};sb.window=sb;vm.createContext(sb);for(const f of PACKS)vm.runInContext(rd(path.join(CS,f)),sb,{filename:f});if(o.pre)o.pre(sb);if(!o.bare)try{vm.runInContext(rd(path.join(CS,MAIN)),sb,{filename:MAIN});}catch(e){sb.__fail=String(e);}
- const D={atlas:{},art:{},zone:{}};for(const k of[sb.__STORYWORLD_SAMONG_SET_DATA_R1620__,...(sb.__STORYWORLD_SET_PACKS_R1620__||[])])for(const n of['atlas','art','zone'])for(const[a,b]of Object.entries(k?.[n]||{}))if(!(a in D[n]))D[n][a]=b;return{sb,D};}
+// 게임과 같은 차례: 바꿔 끼우기 파일(목록·함수만) → 자료 꾸러미 → 꾸밈 틀이 모두 모은 뒤 apply(D)
+function open(o={}){const store=new Map(o.store||[]),sb={console,localStorage:{getItem:k=>store.has(k)?store.get(k):null,setItem:(k,v)=>store.set(k,String(v))}};sb.window=sb;vm.createContext(sb);if(!o.bare)try{vm.runInContext(rd(path.join(CS,MAIN)),sb,{filename:MAIN});}catch(e){sb.__fail=String(e);}for(const f of PACKS)vm.runInContext(rd(path.join(CS,f)),sb,{filename:f});if(o.pre)o.pre(sb);
+ const D={atlas:{},art:{},zone:{}};for(const k of[sb.__STORYWORLD_SAMONG_SET_DATA_R1620__,...(sb.__STORYWORLD_SET_PACKS_R1620__||[])])for(const n of['atlas','art','zone'])for(const[a,b]of Object.entries(k?.[n]||{}))if(!(a in D[n]))D[n][a]=b;
+ if(!o.bare)try{sb.__STORYWORLD_SAMONG_PROPS3D_R3616__.apply(D);}catch(e){sb.__fail=String(e);}return{sb,D};}
 const O=open({bare:1}).D,W=open(),N=W.D,API=W.sb.__STORYWORLD_SAMONG_PROPS3D_R3616__,NEW='assets/r3616/';
 const artsOf=(D,z)=>[...new Set((D.zone[z]?.props||[]).flatMap(q=>[q[0],q[3]?.alt,...(q[3]?.seq||[])]).filter(k=>k&&D.art[k]))],fresh=(D,k)=>D.atlas[D.art[k][0]][0].startsWith(NEW);
 // ---- ① ----
 {const s=rd(path.join(CS,MAIN)),man=JSON.parse(rd(path.join(ROOT,'r96/runtime-manifest.json'))),h=new Map(man.files.map(f=>[f.path,f.sha256])),dir=path.join(RT,NEW),L=fs.existsSync(dir)?fs.readdirSync(dir):[];
  ok('자료 꾸러미를 모두 찾았다',PACKS.length===21,PACKS.length);
  ok('배포 사본·목록 해시·index 태그',!!s&&rd(path.join(RT,MAIN))===s&&h.get(MAIN)===sha(Buffer.from(s))&&at(MAIN)>0);
- ok('차례: 자료 꾸러미 → 바꿔 끼우기 → 꾸밈 틀',at(MAIN)>0&&PACKS.every(f=>at(f)<at(MAIN))&&at(MAIN)<at('samong-set-r1620.js'));
+ // r1620 검사가 '자료 꾸러미와 꾸밈 틀은 이어진 줄'을 지키므로 바꿔 끼우기는 그 앞에 서고, 꾸밈 틀이 자료를 모은 바로 뒤와 나중에 받은 꾸러미 뒤에 부른다
+ const eng=rd(path.join(CS,'samong-set-r1620.js')),i0=eng.indexOf('__STORYWORLD_SET_PACKS_R1620__||[])merge(k);'),i1=eng.indexOf('props3d();'),i2=eng.indexOf('const stats=');
+ ok('차례: 바꿔 끼우기 → 자료 꾸러미 → 꾸밈 틀이 모은 뒤 부른다',at(MAIN)>0&&PACKS.every(f=>at(f)>at(MAIN))&&at('samong-set-r1620.js')>at(MAIN)&&i0>0&&i1>i0&&i1<i2&&/__STORYWORLD_SAMONG_PROPS3D_R3616__\?\.apply\(D\)/.test(eng)&&/register:k=>\{merge\(k\);props3d\(\);/.test(eng),[i0,i1,i2]);
  const used=new Set(Object.values(N.atlas).map(a=>a[0]));ok('새 그림('+L.length+'장)은 배포 목록에 있고 해시가 같으며 모두 쓰인다',L.length>0&&L.every(f=>h.get(NEW+f)===sha(fs.readFileSync(path.join(dir,f)))&&used.has(NEW+f)),L.filter(f=>!used.has(NEW+f)));
  ok('새 그림을 가리키는 묶음은 파일이 있다',L.length>0&&[...used].filter(f=>f.startsWith(NEW)).every(f=>L.includes(f.slice(NEW.length))));
  ok('한 장 900KB 이하',L.length>0&&L.every(f=>fs.statSync(path.join(dir,f)).size<=900*1024));

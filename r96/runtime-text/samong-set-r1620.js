@@ -15,6 +15,7 @@ const REV='R1620-samong-set-6',KEY='storyworld.r1620.set',D=window.__STORYWORLD_
 //  다른 자료 묶음(같은 모양)도 받는다: window.__STORYWORLD_SET_PACKS_R1620__=[…] 에 넣어 두거나 register(pack). 열쇠는 사몽 구역 id 또는 본편 지역 id.
 function merge(k){for(const n of['atlas','art','look','zone','clue','seat'])for(const[a,b]of Object.entries(k?.[n]||{}))if(!(a in(D[n]||(D[n]={}))))D[n][a]=b;}
 for(const k of window.__STORYWORLD_SET_PACKS_R1620__||[])merge(k);
+const props3d=()=>{try{window.__STORYWORLD_SAMONG_PROPS3D_R3616__?.apply(D);}catch(_){}};props3d();// R3616 새 3D 소품 묶음 그림
 let prefs={on:true};try{prefs={...prefs,...JSON.parse(localStorage.getItem(KEY)||'{}')};}catch(_){}
 const stats={rooms:0,hidden:0,drawn:0,ejected:0,meshes:0,errors:0};let lastError=null;const fail=e=>{stats.errors++;lastError=String(e?.stack||e).slice(0,400);};
 const zoneOf=r=>r?.exploration?.samongR115?.zone||r?.samongR115?.zone||r?.exploration?.samongR103?.zone||r?.samongR103?.zone||null;
@@ -224,6 +225,6 @@ function wrapSpatial(){const C=window.StoryPhase1?.ThreeRenderer?.prototype;if(!
 let installed=false;function install(){if(installed)return;installed=true;for(const f of[looks,wrapProp,wrapDraw,wrapBlocked,wrapTick,wrapSpatial])try{f();}catch(e){fail(e);}}
 if(typeof document!=='undefined'&&document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(install,0),{once:true});else install();
 function set(o){for(const k of['on','seats'])if(o&&typeof o[k]==='boolean')prefs[k]=o[k];try{localStorage.setItem(KEY,JSON.stringify(prefs));}catch(_){}return{...prefs};}
-window.__STORYWORLD_SAMONG_SET_R1620__=Object.freeze({revision:REV,data:D,specOf,rowsOf,hideOf,keyOf,lamps,set,motion:Object.freeze({ribbon:ribbonAt,sash:sashAt,wire:wireAt,hand:handAt,dim:dimAt}),register:k=>{merge(k);looks();},edge:edgeOf,
+window.__STORYWORLD_SAMONG_SET_R1620__=Object.freeze({revision:REV,data:D,specOf,rowsOf,hideOf,keyOf,lamps,set,motion:Object.freeze({ribbon:ribbonAt,sash:sashAt,wire:wireAt,hand:handAt,dim:dimAt}),register:k=>{merge(k);props3d();looks();},edge:edgeOf,
  inspect:()=>{const r=typeof room!=='undefined'?room:null,m=r?rowsOf(r):null;return{revision:REV,prefs:{...prefs},stats:{...stats},lastError,zone:keyOf(r),placed:m?m.rows.length:0,boxes:m?m.boxes.length:0};}});
 })();
