@@ -22,4 +22,13 @@ const foe=(x,y,q={})=>({x,y,hp:10,...q});
 {const w=world();w.room.enemies=Array.from({length:400},(_,i)=>foe(50+15*Math.cos(i),50+15*Math.sin(i)));w.go(30);ok('방향은 여덟까지, 표시 요소는 다시 쓴다',w.marks().length<=8&&w.stage.children.length<=1&&w.stage.children[0].children.length<=8,[w.marks().length]);
  w.room.enemies=[foe(NaN,3),null,foe(66,50)];w.go(3);ok('자리가 깨진 몹이 있어도 멈추지 않는다',w.marks().length===1&&w.V.inspect().stats.errors===0,w.V.inspect());}
 {const w=world({W:390,H:844});w.room.enemies=[foe(50+10,50),foe(50,50+14)];w.go(3);const m=w.marks();ok('세로 화면에서도 화면 안에 둔다',m.length===2&&m.every(q=>q.x>=12&&q.x<=390-12&&q.y>=60&&q.y<=844-26),m);}
+// 심사(8.30) 지적: 왼쪽 표시가 빙글 도는 것, 체력 구슬·단추·안내 글과 겹치는 것, 어두운 바닥에서 옅은 것
+{const w=world(),seen=[];for(let i=0;i<12;i++){w.room.enemies=[foe(50-16,50+(i%2?.6:-.6))];w.go();const e=(w.stage?.children[0]?.children||[]).find(e=>+e.style.opacity>0);seen.push(+/rotate\((-?[\d.]+)rad/.exec(e?.style.transform||'')?.[1]);}
+ const jump=Math.max(...seen.slice(1).map((v,i)=>Math.abs(v-seen[i])));ok('왼쪽 표시가 위아래로 흔들려도 반 바퀴 돌지 않는다',jump<.5,[jump,seen.slice(0,4)]);
+ ok('돌린 각이 실제 방향을 가리킨다',seen.every(v=>Math.cos(v)<-.95),seen.slice(0,4));}
+const HALF=16*1.35,boxes={'844x390':{구슬:[0,248,168,390],단추:[776,166,836,292],안내:[260,369,584,390],물결글:[272,0,572,92]},'390x844':{구슬:[0,713,152,844],단추:[322,600,382,726],설정:[312,0,390,104]}};
+for(const [v,B] of Object.entries(boxes)){const [W,H]=v.split('x').map(Number),w=world({W,H}),hit=[];let n=0,out=0;for(let i=0;i<180;i++){const a=i*Math.PI/90,d=Math.min((W/2+40)/34*F/Math.max(1e-6,Math.abs(Math.cos(a))),(H/2+40)/34*F/Math.max(1e-6,Math.abs(Math.sin(a))));w.room.enemies=[foe(50+d*Math.cos(a),50+d*Math.sin(a))];w.go();
+  for(const m of w.marks()){n++;if(m.x<12||m.x>W-12||m.y<12||m.y>H-12)out++;for(const [k,[l,t,r,b]] of Object.entries(B))if(m.x+HALF>l&&m.x-HALF<r&&m.y+HALF>t&&m.y-HALF<b)hit.push([k,i*2,Math.round(m.x),Math.round(m.y)]);}}
+ ok(v+' 어느 방향에서 와도 구슬·단추·글과 겹치지 않는다',n>170&&!hit.length&&!out,[n,out,hit.length,hit.slice(0,5)]);}
+{const w=world();w.room.enemies=[foe(50+19,50)];w.go(3);const e=(w.stage?.children[0]?.children||[]).find(e=>+e.style.opacity>0);ok('가장 멀 때도 또렷하다(0.65 이상)',e&&+e.style.opacity>=.65,e?.style.opacity);}
 console.log(bad?`FAILED ${bad}/${n}`:`ALL PASS ${n}`);process.exit(bad?1:0);

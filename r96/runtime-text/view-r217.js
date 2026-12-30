@@ -7,7 +7,7 @@
 //  환경 설정 창에 '시야 배율' 밀대를 둔다. storyworld.r217.view {f:0.7~1} 에 저장.
 (()=>{'use strict';
 if(window.__STORYWORLD_VIEW_R217__)return;
-const REV='R3716-view-2',KEY='storyworld.r217.view',MIN=.7,MAX=1,NARROW=.85;
+const REV='R3716-view-3',KEY='storyworld.r217.view',MIN=.7,MAX=1,NARROW=.85;
 let f=1,own=false;try{const s=JSON.parse(localStorage.getItem(KEY)||'{}');if(Number.isFinite(s.f)){f=Math.min(MAX,Math.max(MIN,s.f));own=true;}}catch(_){}
 const stats={ticks:0,errors:0};let lastError=null;const fail=e=>{stats.errors++;lastError=String(e?.message||e).slice(0,160);};
 let raw=null;
@@ -27,18 +27,21 @@ try{if(typeof showSettings==='function'){const base=showSettings;showSettings=fu
   const out=document.createElement('output');out.textContent=now().toFixed(2)+'배';inp.oninput=()=>{set(inp.value);out.textContent=f.toFixed(2)+'배';};inp.onchange=inp.oninput;
   const hint=document.createElement('span');hint.className='small muted';hint.textContent=' (0.7배 = 영웅이 크게 보임)';label.append(inp,out,hint);grid.appendChild(label);}}catch(e){fail(e);}return r;};}}catch(e){fail(e);}
 // ---- R3716 화면 밖에서 오는 적 ---- 여덟 방향으로 묶어 가장자리에 하나씩. 0.12초마다 자리를 고치고 사이는 CSS 가 잇는다(장면마다 하는 일 없음)
-const REACH=9,STEP=.12;let box=null,els=[],live=[],at=-1e9;
+const REACH=9,STEP=.12;let box=null,els=[],turn=[],live=[],at=-1e9;
 const BRUSH="data:image/svg+xml,"+encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'><path d='M9 5C20 8 34 15 44 24 34 33 21 40 8 43 14 37 19 31 20 25 20 18 15 11 9 5Z' fill='#0d0a0c' fill-opacity='.82'/><path d='M14 10C23 13 32 18 40 24 32 30 24 35 15 38 21 33 25 28 25 24 25 19 20 14 14 10Z' fill='#a3202a'/><path d='M23 15C29 18 34 21 38 24 34 27 30 29 26 31 29 28 30 26 30 24 30 21 27 18 23 15Z' fill='#e9d9c0' fill-opacity='.8'/></svg>");
 function marksOf(){const out=[],h=project(player.x,player.y),u=TILE*zoom,rx=REACH*u,ry=REACH*u*.6,rows=new Map();
  for(const e of room.enemies||[]){if(!e||!(e.hp>0))continue;const q=project(e.x,e.y),ox=q.x<0?-q.x:q.x>W?q.x-W:0,oy=q.y<0?-q.y:q.y>H?q.y-H:0;if(!(ox+oy>0)||ox>rx||oy>ry)continue;
   const a=Math.atan2(q.y-h.y,q.x-h.x),k=(Math.round(a/(Math.PI/4))+8)%8;let r=rows.get(k);if(!r)rows.set(k,r={k,n:0,cx:0,cy:0,d:Infinity});r.n++;r.cx+=Math.cos(a);r.cy+=Math.sin(a);r.d=Math.min(r.d,Math.max(ox/rx,oy/ry));}
- const wide=W>H,L=18,R=W-(wide?78:16),T=wide?Math.max(92,H*.24):Math.max(110,H*.16),B=H-(wide?30:Math.max(120,H*.2));
+ const wide=W>H,L=18,R=W-(wide?92:18),T=wide?Math.max(116,H*.24):Math.max(128,H*.16),B=H-(wide?44:Math.max(156,H*.2));
+ // 구석에 놓인 것(가로 = 왼쪽 아래 체력 구슬, 세로 = 오른쪽 회피·배치 단추)은 비켜 간다: 그 칸 안이면 가까운 바깥 테두리로 민다
+ const clear=m=>{if(wide){const x=192,y=H-166;if(m.x<x&&m.y>y){if(x-m.x<m.y-y)m.x=x;else m.y=y;}}else{const x=W-92,y=H-268;if(m.x>x&&m.y>y){if(m.x-x<m.y-y)m.x=x;else m.y=y;}}return m;};
  for(const r of rows.values()){const a=Math.atan2(r.cy,r.cx),c=Math.cos(a),s=Math.sin(a);let k=Infinity;if(c>1e-6)k=Math.min(k,(R-h.x)/c);if(c<-1e-6)k=Math.min(k,(L-h.x)/c);if(s>1e-6)k=Math.min(k,(B-h.y)/s);if(s<-1e-6)k=Math.min(k,(T-h.y)/s);
-  k=Math.max(0,k);out.push({k:r.k,n:r.n,angle:a,x:Math.max(L,Math.min(R,h.x+c*k)),y:Math.max(T,Math.min(B,h.y+s*k)),near:1-r.d});}return out;}
+  k=Math.max(0,k);out.push(clear({k:r.k,n:r.n,angle:a,x:Math.max(L,Math.min(R,h.x+c*k)),y:Math.max(T,Math.min(B,h.y+s*k)),near:1-r.d}));}return out;}
 function paint(list){if(!box){if(!list.length)return;const host=typeof $==='function'?$('stage'):null;if(!host)return;box=document.createElement('div');box.id='r3716Edge';box.setAttribute('aria-hidden','true');box.style.cssText='position:absolute;inset:0;pointer-events:none;z-index:11;overflow:hidden';
   for(let i=0;i<8;i++){const e=document.createElement('div');e.style.cssText='position:absolute;left:-16px;top:-16px;width:32px;height:32px;opacity:0;background:url("'+BRUSH+'") center/contain no-repeat;transition:transform .14s linear,opacity .25s';box.appendChild(e);els.push(e);}host.appendChild(box);}
  const on=new Map(list.map(m=>[m.k,m]));els.forEach((e,i)=>{const m=on.get(i);if(!m){if(e.style.opacity!=='0')e.style.opacity='0';return;}
-  const s=m.n>=8?1.35:m.n>=3?1.12:.9;e.style.transform='translate('+m.x.toFixed(1)+'px,'+m.y.toFixed(1)+'px) rotate('+m.angle.toFixed(2)+'rad) scale('+s+')';e.style.opacity=(.5+.45*Math.max(0,Math.min(1,m.near))).toFixed(2);});}
+  const p=turn[i]??m.angle,t=turn[i]=p+Math.atan2(Math.sin(m.angle-p),Math.cos(m.angle-p));/* 앞의 각에서 가까운 쪽으로 이어 돌린다(왼쪽은 π 와 -π 가 이웃) */
+  const s=m.n>=8?1.35:m.n>=3?1.12:.9;e.style.transform='translate('+m.x.toFixed(1)+'px,'+m.y.toFixed(1)+'px) rotate('+t.toFixed(2)+'rad) scale('+s+')';e.style.opacity=(.65+.3*Math.max(0,Math.min(1,m.near))).toFixed(2);});}
 if(typeof draw==='function'){const base=draw;draw=function(...a){const r=base.apply(this,a);try{const show=field()&&started&&!modal&&!loading&&player?.hp>0;if(!show){if(live.length){live=[];paint(live);}}else if(Math.abs(time-at)>=STEP){at=time;live=marksOf();paint(live);}}catch(e){fail(e);}return r;};}
 window.__STORYWORLD_VIEW_R217__=Object.freeze({revision:REV,set,reset,factor:now,marks:()=>live.map(m=>({...m})),MIN,MAX,inspect:()=>({revision:REV,f:now(),own,raw,stats:{...stats},lastError})});
 })();
