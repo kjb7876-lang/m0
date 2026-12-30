@@ -6878,6 +6878,61 @@
       "sha256": "18914b3e0023bee77e2a0385d2c983cd80a15522edbbd7124e5c7e52da830530"
     },
     {
+      "path": "assets/mob3d/r3817-insomnia-faceless-patient.glb",
+      "bytes": 551264,
+      "sha256": "31420e34d30a321c764c5e58e9beecbc4666b965e83f759958f5251935de9ae9"
+    },
+    {
+      "path": "assets/mob3d/r3818-applause-stand-afterimage.glb",
+      "bytes": 563756,
+      "sha256": "0efd054ea70e655e5a5ee734c0ddc2db002b386fe78d1bfb75b47f7d4fd3ca53"
+    },
+    {
+      "path": "assets/mob3d/r3819-first-order-drill-knight.glb",
+      "bytes": 676204,
+      "sha256": "afc5d7fadd4703790c52f9d5ee5e37e05829785c5133b35bff67395728b9a8ce"
+    },
+    {
+      "path": "assets/mob3d/r3820-earcovered-cultist.glb",
+      "bytes": 607292,
+      "sha256": "5a04c342dfb9c7f2cc7fabc2639223bdd84e85a7e2338dda194f6264e6c42ed1"
+    },
+    {
+      "path": "assets/mob3d/r3821-alien-invader.glb",
+      "bytes": 517084,
+      "sha256": "c8a22ddbce1750785f161e71c2169331188f65c904d446a4724707120cbba736"
+    },
+    {
+      "path": "assets/mob3d/r3822-quarantine-infected-medic.glb",
+      "bytes": 568172,
+      "sha256": "909f0706eceac45e4e4ce2f5e922d989503e3a23a84fcbcab39b4acc17d8287a"
+    },
+    {
+      "path": "assets/mob3d/r3823-black-loop-sparrer.glb",
+      "bytes": 616324,
+      "sha256": "4f26ddd411a8d57f112e009adca6c10e879e50a30a14e7a2e5f292513f2af733"
+    },
+    {
+      "path": "assets/mob3d/r3824-re-raised-challenger.glb",
+      "bytes": 689424,
+      "sha256": "ffa8118c8e460937b4b500d99a80d89d860a3c4b5a1e627b645d05da740db5b1"
+    },
+    {
+      "path": "assets/mob3d/r3825-mercy-corrector.glb",
+      "bytes": 639440,
+      "sha256": "153fad1be459bcb0ca91954aae8650144ecb35a55c2dafa98764f3994cd8e85f"
+    },
+    {
+      "path": "assets/mob3d/r3826-rooftop-memory-echo.glb",
+      "bytes": 704892,
+      "sha256": "b85e842f581cd8920232103c83359705455b6fc3f4365cf7f9c7e324559ad036"
+    },
+    {
+      "path": "assets/mob3d/r3827-saebit-hotel-fire-echo.glb",
+      "bytes": 694248,
+      "sha256": "63026360d67499a2c53a0857bdbbdac78c3bee8c6e7c7342894192245238da9a"
+    },
+    {
       "path": "assets/murder/hotel_clerk.png",
       "bytes": 379123,
       "sha256": "e2d0f504bef1ddddbd61e9dcaf1c5b9705fd41eb2dd393e0ed23e61d096532fb"
@@ -48604,8 +48659,8 @@
     },
     {
       "path": "assets/r2822/mob-shade.bin",
-      "bytes": 976789,
-      "sha256": "1713ebe2fcb015c5cfa88776e8c45dc59972e5f75444bf860e88ae02f8e0cff6"
+      "bytes": 1035121,
+      "sha256": "a4a67c9e49395e39d9f92674d6a127af56a4c245e4ab354a465d87814528c0b4"
     },
     {
       "path": "assets/r283/hwando/index.json",
@@ -105839,8 +105894,8 @@
     },
     {
       "path": "mob-3d-hf-r1410.js",
-      "bytes": 148506,
-      "sha256": "cc63c28959d20896e845d9813005dd7a54c5127a98434c04401b1fc102a17536"
+      "bytes": 149123,
+      "sha256": "032606f8cc750562d43492833ae263155341586264d9d830a0aa74feff4fbd4e"
     },
     {
       "path": "mob-3d-hq-r1339.js",
@@ -108153,8 +108208,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 21630,
-  "totalBytes": 3102188861,
+  "fileCount": 21641,
+  "totalBytes": 3109075910,
   "webHTMLSha256": "de67ed5d20c8480bc9779b36411ddde748903425d0eeb0c23ebea0cec63e65aa",
   "largest": [
     {
