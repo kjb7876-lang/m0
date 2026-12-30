@@ -15,7 +15,7 @@ from mathutils import Matrix,Vector
 os.makedirs(OUTD,exist_ok=True)
 GROW=json.load(open('/tmp/w/grow.json')) if os.path.exists('/tmp/w/grow.json') else {}
 FLIP=set(json.load(open('/tmp/w/flip.json')))
-PK=json.load(open('/tmp/packs.json'));FEET={k.split('/')[1] for p in PK for k,a in p['art'].items() if a[7]}
+PK=json.load(open('/tmp/packs.json'));FEET={k.split('/')[1] for p in PK for k,a in p['art'].items() if a[7]}|{'h_counter'}   # h_counter 는 나중에 잘라 놓는다
 SPX_=24            # 그림자 그림: 1칸 = 24화소(부드러워 이만하면 된다)
 KEY=Vector((-.55,-.80,1.05))
 def mirror():
@@ -51,7 +51,7 @@ def one(name,mir):
     fin=dict(r['fin']);[fin.pop(q,None) for q in('ink','line','sat','con','edge','brush')]
     img,me,_=paint.finish(tag,src=OUTD,dst=OUTD,**fin);os.remove(f'{OUTD}/{tag}.exr');print('NEW %-20s %dx%d %.1fs'%(tag,me['w'],me['h'],time.time()-t),flush=True)
 if __name__=='__main__':
-    L=[(n,m) for n in(NAMES or REG) for m in([0,1] if n in FLIP else [0]) if n in REG and not REG[n]['anim'] and not REG[n]['slc']];i,n=int(os.environ.get('I',0)),int(os.environ.get('OF',1))
+    L=[(n,m) for n in(NAMES or REG) for m in([0,1] if n in FLIP else [0]) if n in REG and not REG[n]['anim'] and (not REG[n]['slc'] or n in(NAMES or []))];i,n=int(os.environ.get('I',0)),int(os.environ.get('OF',1))
     for j,(nm,m) in enumerate(L):
         if j%n!=i or os.path.exists(f"{OUTD}/{nm}{'~' if m else ''}.png") and not os.environ.get('F'):continue
         try:one(nm,m)

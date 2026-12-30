@@ -1,0 +1,53 @@
+# R3616 사몽·사몽역행 소품: 옛 묶음 그림과 같은 자리에 새로 구운 소품을 얹은 새 묶음을 만든다(놓는 자료는 그대로).
+#  python mksam.py 묶음…   (새 그림이 다 있어야 하는 것은 아니다: 없는 것은 옛 그림이 그대로 남는다)
+import sys,json,os,re,cv2,numpy as np
+T=os.environ.get('SAMTOOLS','/home/user/m0/r96/tools/r1620');sys.path[:0]=['/tmp/ws/bl',T+'/sets'];from PIL import Image
+import pack,importlib.util
+O='/tmp/ws/out1';R='/home/user/m0/r96';AD=f'{R}/runtime-text/assets/r3616';os.makedirs(AD,exist_ok=True);OLD='/tmp/sm/bl/fin';pack.FIN=O
+src=open(T+'/sets/build.py').read().split("if __name__=='__main__'")[0];src=src.replace('from setkit import *;','');B={};exec(compile(src,'build','exec'),B);B['FIN']=O
+P=json.load(open('/tmp/ws/packs.json'));lum=lambda b:b[...,:3].astype(np.float32)@np.float32([.11,.59,.3])
+def full(k):
+    """긴 물건의 조각: 통째로 구운 그림에서 옛 조각 자리를 오려 낸다"""
+    b=re.sub(r'_\d+$','',k);j=f'{OLD}/{k}.json'
+    if b==k or not os.path.exists(f'{O}/{b}.png') or not os.path.exists(j):return None
+    m=json.load(open(j));im,ox,oy,_=pack.load(b,2);s=2/m['k'];gx,gy=m['at'];return im,ox+(gx-gy)*68-m['ox']*s,oy+(gx+gy)*34-m['oy']*s
+def lay(im,x0,y0,h,w):
+    """새 그림의 (x0,y0) 가 옛 칸의 왼쪽 위에 오게 옮겨 칸 크기로"""
+    M=np.float32([[1,0,-x0],[0,1,-y0]]);p=im.astype(np.float32);a=p[...,3:]/255;p=np.dstack([p[...,:3]*a,p[...,3:]]);q=np.round([x0,y0]);M[:,2]=-q;r=cv2.warpAffine(p,M,(w,h),flags=cv2.INTER_NEAREST,borderValue=0);ra=r[...,3:]/255;return np.dstack([np.where(ra>1/255,r[...,:3]/np.maximum(ra,1/255),0),r[...,3:]]).clip(0,255).astype(np.uint8)
+def tone(n,o):
+    """밝기를 옛 그림에 맞춘다: 가운데 밝기 .94~1.14배, 어두운 10% 는 옛 것의 절반 위로"""
+    a,b=lum(o)[o[...,3]>200],lum(n)[n[...,3]>200]
+    if len(a)<30 or len(b)<30:return n,1.
+    g=1.;f=lambda g:(255*(b/255)**g).mean()/max(1,a.mean())
+    while g>.72 and f(g)<.92:g-=.02
+    while g<1.5 and f(g)>1.12:g+=.02
+    p=max(1,np.percentile(b,10));go=min(28,.5*np.percentile(a,10))
+    while g>.72 and 255*(p/255)**g<go and f(g-.02)<1.14:g-=.02
+    L=np.maximum(1,lum(n));return np.dstack([np.clip(n[...,:3]*(255*(L/255)**g/L)[...,None],0,255).astype(np.uint8),n[...,3]]),g
+def one(an):
+    f,p=next((f,p) for f,p in P if an in p['atlas']);at=p['atlas'][an];S=cv2.imread(f'{R}/runtime-text/{at[0]}',-1);N=S.copy();new=[];stay=[];odd=[]
+    for k,a in p['art'].items():
+        if a[0]!=an:continue
+        x,y,w,h,ox,oy=a[1:7]
+        if os.path.exists(f'{O}/{k}.png'):im,nx,ny,_=pack.load(k,2);x0,y0=nx-ox,ny-oy
+        else:
+            c=full(k)
+            if not c:stay.append(k);continue
+            im,x0,y0=c
+        old=S[y:y+h,x:x+w];cell=lay(im,x0,y0,h,w);mask=cv2.dilate((old[...,3]>8).astype(np.uint8),np.ones((5,5),np.uint8))
+        sl=not os.path.exists(f'{O}/{k}.png')
+        if sl:cell[...,3]=np.minimum(cell[...,3],old[...,3])
+        lost=(im[...,3]>60).sum()-(cell[...,3]>60).sum() if not sl else 0;iou=((cell[...,3]>60)&(old[...,3]>60)).sum()/max(1,((cell[...,3]>60)|(old[...,3]>60)).sum())
+        nn,lb,st,_=cv2.connectedComponentsWithStats((cell[...,3]>40).astype(np.uint8),connectivity=8)   # 옛 그림에 없던 자리의 떨어진 조각은 걷는다
+        for i in range(1,nn):
+            q=lb==i
+            if st[i,4]<.02*(lb>0).sum() and not mask[q].any():cell[cv2.dilate(q.astype(np.uint8),np.ones((3,3),np.uint8))>0]=0
+        ps=B['posts']([k]).get(k)
+        if ps:cell=ps(cell)
+        cell,g=tone(cell,old);N[y:y+h,x:x+w]=pack.bleed(cell);new.append(k)
+        if iou<.86 or lost>.02*(im[...,3]>60).sum():odd.append([k,round(float(iou),2),int(lost)])
+    Image.fromarray(cv2.cvtColor(N,cv2.COLOR_BGRA2RGBA)).save(f'{AD}/{an}.webp',quality=88,method=6,alpha_quality=100,exact=False);print(an,'새',len(new),'옛',stay,'어긋남',odd,os.path.getsize(f'{AD}/{an}.webp')//1024,'KB');return {'new':new,'stay':stay}
+if __name__=='__main__':
+    I=os.environ.get('DONE','/tmp/ws/done.json');D={}
+    for an in sys.argv[1:]:D[an]=one(an)
+    json.dump(D,open(I,'w'))

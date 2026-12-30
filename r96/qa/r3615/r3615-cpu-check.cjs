@@ -14,7 +14,9 @@ const MUST=['dist00','dist01','dist02','dist03','dist04','dist05','dist06','ep1a
   'u203','u206','u205','u204','u202','u201',
   'last304','last305','last301','last302','last303','restLast3','restU2',
   'kair01','kair02','kair03','kair04','kair05','kair06','kair07','kair08','kair09','kair10','restKairo',
-  'hando01','hando02','hando03','restHando'];
+  'hando01','hando02','hando03','restHando',
+  'murder01','murder02','murder03','murder04','cult01','cult02','cult03','cult04','cult05','cult06','village',
+  'sz115-M-1','sz115-M-2','sz115-M-3','sz115-M-4'];
 const load=sb=>{const vm=require('vm');for(const f of[...DATA,MAIN])try{vm.runInContext(src(f),sb,{filename:f});}catch(e){sb.__fail=String(e);}};
 const mk=(o={})=>engine({...o,pre:sb=>{if(o.sb)o.sb(sb);load(sb);}});
 const off=engine(),on=mk(),O=off.A.data,N=on.A.data,API=on.sb.__STORYWORLD_PROPS3D_R3615__;
