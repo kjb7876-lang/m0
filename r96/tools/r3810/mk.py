@@ -16,4 +16,9 @@ for p in PARTS:   # 모양을 지은 뒤 몸을 넓힌다(무기는 그대로)
 I_=B['img'].astype(float)
 if hasattr(M,'TONE'):   # 게임 화면의 2D 원화 밝기에 맞춘다: (밝기, 대비[, 색 진하기])
     g_,k_,s_=(*M.TONE,1.)[:3];I_=I_.mean(2,keepdims=True)*(1-s_)+I_*s_;m_=np.median(I_.reshape(-1,3),0);I_=np.clip((m_+(I_-m_)*k_)*g_,0,255)
-bk.write(f'{O}/{m}.glb',B['uv'],I_.astype(np.uint8),anim.bake_clips(M.clips()))
+CL=anim.bake_clips(M.clips())
+if getattr(M,'MIRROR',0):   # 왼손잡이: 다 지은 뒤 좌우를 통째로 뒤집는다
+    X_=V(-1,1,1);J.update({n:(a,b*X_) for n,(a,b) in J.items()});B['uv']=B['uv'][:,::-1]
+    for p in PARTS:p['P']=p['P']*X_;p['T']=p['T'][:,::-1];p['CN']=(p['CN']*X_)[:,::-1]
+    CL=[(n,t,{b:(np.asarray(r)*V(1,-1,-1,1),None if q is None else np.asarray(q)*X_) for b,(r,q) in d.items()}) for n,t,d in CL]
+bk.write(f'{O}/{m}.glb',B['uv'],I_.astype(np.uint8),CL)
