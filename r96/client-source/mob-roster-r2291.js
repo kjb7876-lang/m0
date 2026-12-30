@@ -80,7 +80,7 @@ const tintOf=t=>TINT[t]||THEME()?.tints?.[t]||null;
 /** 빠지는 몹이면 그 자리에 설 몹으로 바꾼다. 바꿨으면 true. */
 function see(e){if(!prefs.on||!e||e.r2291||typeof e.name!=='string'||major(e))return false;if(ownBody(e))return false;const q=themeOf(e)||rowOf(e.name);if(!q||(q.zone&&!q.zone.test(String(typeof room==='object'&&room?room.id:''))))return false;
  const from=e.name;e.name=from.replace(coreOf(from),q.as);e.r2291={from,as:q.as,tint:q.tint,label:q.label};if(typeof e.r373Name==='string')e.r373Name=e.r373Name.replace(coreOf(from),q.as);if(e.profile)e.profile={...e.profile,name:e.name};
- e.r200Shade=null;e.r380Mob=null;stats.taken++;return true;}
+ e.r200Shade=null;e.r380Mob=null;stats.taken++;try{ahead(e.r2291);}catch(err){fail(err);}return true;}
 /** 지금도 대신 선 몹인가 — 나중에 목표물('세뇌당한 기억의 조각' 석상)처럼 다른 것이 되면 제 그림·제 규칙으로 돌아간다 */
 const active=e=>!!(prefs.on&&e?.r2291&&String(e.name||'').includes(e.r2291.as));
 const combatName=e=>active(e)?e.r2291.from:e?.name;
@@ -93,12 +93,36 @@ function artOf(as){if(ART.has(as))return ART.get(as);const D=window.__STORYWORLD
  let v=[D['@samong:'+as],D['@name:'+as]].find(whole)||null;if(!v)for(const k in D)if((D[k].game===as||D[k].name===as)&&whole(D[k])){v=D[k];break;}if(v)ART.set(as,v);return v;}
 // 색 입힌 시트: 게임 화면 필터가 아니라 따로 구운 그림이라 그리기 비용은 보통 그림과 같다. 오래 안 쓴 것부터 버린다.
 const MAX=32,PAINT=new Map();
+// R3560 렉: 시트 한 장을 한 번에 구우면 그 장면이 30~50ms 늦었다(사몽 P-2 에서 400장면에 열세 번). 몹이 자리에 서면 그 몹의 시트를 줄 세워 TILE 칸 조각씩 여러 장면에 나눠 굽는다.
+// 먼저 필요해지면 굽던 것은 남은 조각만 마저, 시작 안 한 것은 예전처럼 한 번에 굽는다. 조각마다 같은 셈을 하므로 나온 그림은 한 번에 구운 것과 같다. 휴대폰은 메모리를 아끼려고 미리 굽지 않는다.
+const TILE=256,AHEAD_MAX=24,JOBS=new Map();let aheadOn=false,madeAhead=0,madeHere=0,madeWhere=null;
+const decoder=()=>window.__STORYWORLD_DECODE_AHEAD_R1714__;
+const sheetOf=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c;};
+function startBake(im,q){const w=im.naturalWidth||im.width,h=im.naturalHeight||im.height;if(!(w>0&&h>0))return null;const cv=sheetOf(w,h),bit=sheetOf(Math.min(TILE,w),Math.min(TILE,h)),O={willReadFrequently:true};return{cv,g:cv.getContext('2d',O),bit,p:bit.getContext('2d',O),im,q,w,h,at:0,n:Math.ceil(w/TILE)*Math.ceil(h/TILE)};}
+/** 조각판(bit)에 한 조각을 칠해 제자리로 옮긴다(윤곽 지우기는 그린 자리 밖까지 지우므로 따로 칠함). 다 구웠으면 true */
+function bakeTile(b){const {p,q}=b,cols=Math.ceil(b.w/TILE),x=b.at%cols*TILE,y=Math.floor(b.at/cols)*TILE,w=Math.min(TILE,b.w-x),h=Math.min(TILE,b.h-y),A=decoder(),put=()=>A?.read?A.read(p,b.im,x,y,w,h,0,0,w,h):p.drawImage(b.im,x,y,w,h,0,0,w,h);
+ p.globalAlpha=1;p.globalCompositeOperation='copy';p.filter='brightness('+q.b+') contrast('+q.t+')';put();p.filter='none';p.globalCompositeOperation='color';p.globalAlpha=q.k;p.fillStyle=q.c;p.fillRect(0,0,w,h);
+ p.globalCompositeOperation='destination-in';p.globalAlpha=1;put();b.g.drawImage(b.bit,0,0,w,h,x,y,w,h);b.at++;return b.at>=b.n;}
+function keep(path,tint,row,image){const key=path+'@r2291-'+tint;stats.baked++;/* R2179 렉: 표식이 없는 캔버스는 엔진이 '계속 바뀌는 그림'으로 보고 몹마다 장면마다 시트 전체를 베껴 다시 올린다(사몽 P-2 에서 한 장면 4.5번, 약 22ms). 테두리도 빠진다 */image.__storyworldStaticSource={path:key};const v={path:key,image};PAINT.set(key,v);imageCache.set(key,{...row,path:key,image,ready:true});
+  while(PAINT.size>MAX){const k=PAINT.keys().next().value;PAINT.delete(k);imageCache.delete(k);}return v;}
+const phone=()=>{try{return !!window.matchMedia?.('(pointer:coarse)')?.matches;}catch(_){return false;}};
+/** 몹이 자리에 설 때: 그 몹의 색 입힌 시트를 줄 세운다 */
+function ahead(q){if(!q||phone()||JOBS.has(q.as+'@'+q.tint))return;const D=artOf(q.as);if(!D)return;JOBS.set(q.as+'@'+q.tint,1);
+ for(const k of ['idle_side','walk_side','walk_down','walk_up','hit_side',...Object.keys(D.sheets)]){const path=D.sheets[k]?.path;if(!path)continue;const key=path+'@r2291-'+q.tint;if(!JOBS.has(key)&&!PAINT.has(key))JOBS.set(key,{path,tint:q.tint,where:typeof room==='object'?room:null,waits:0});}
+ if(!aheadOn){aheadOn=true;setTimeout(work,16);}}
+function work(){let again=false;try{const now=()=>performance.now(),t0=now(),A=decoder(),here=typeof room==='object'?room:null;if(madeWhere!==here){madeWhere=here;madeHere=0;}/* 지역마다 AHEAD_MAX 장까지: 옛 지역 것은 keep 이 오래된 것부터 버린다 */
+  for(const [key,j] of [...JOBS]){if(j===1)continue;if(PAINT.has(key)||j.where!==here||madeHere>=AHEAD_MAX){JOBS.delete(key);continue;}
+   const row=typeof readyImage==='function'?readyImage(j.path):null;if(!row?.image||A?.ready&&!A.ready(row.image)){if(row?.image&&!j.waits)A.want?.([j.path]);if(++j.waits>600)JOBS.delete(key);continue;}
+   j.b??=startBake(row.image,tintOf(j.tint));if(!j.b){JOBS.delete(key);continue;}
+   let done=false;do{done=bakeTile(j.b);j.b.g.getImageData(0,0,1,1);/* 밀린 칠을 이 조각에서 끝낸다 */}while(!done&&now()-t0<2);
+   if(done){JOBS.delete(key);madeAhead++;madeHere++;keep(j.path,j.tint,row,j.b.cv);}break;}
+  again=[...JOBS.values()].some(j=>j!==1);if(!again)JOBS.clear();}catch(e){fail(e);JOBS.clear();}aheadOn=again;if(again)setTimeout(work,16);}
 function bake(im,q){const w=im.naturalWidth||im.width,h=im.naturalHeight||im.height;if(!(w>0&&h>0))return null;const cv=document.createElement('canvas');cv.width=w;cv.height=h;const g=cv.getContext('2d');
  g.filter='brightness('+q.b+') contrast('+q.t+')';g.drawImage(im,0,0);g.filter='none';g.globalCompositeOperation='color';g.globalAlpha=q.k;g.fillStyle=q.c;g.fillRect(0,0,w,h);
- g.globalCompositeOperation='destination-in';g.globalAlpha=1;g.drawImage(im,0,0);g.globalCompositeOperation='source-over';stats.baked++;return cv;}
+ g.globalCompositeOperation='destination-in';g.globalAlpha=1;g.drawImage(im,0,0);g.globalCompositeOperation='source-over';return cv;}
+function finish(b){while(!bakeTile(b));return b.cv;}
 function tinted(path,tint){const q=tintOf(tint);if(!q||!path)return null;const key=path+'@r2291-'+tint,old=PAINT.get(key);if(old){PAINT.delete(key);PAINT.set(key,old);return old;}
- const row=typeof readyImage==='function'?readyImage(path):null;if(!row?.image)return null;try{const image=bake(row.image,q);if(!image)return null;/* R2179 렉: 표식이 없는 캔버스는 엔진이 '계속 바뀌는 그림'으로 보고 몹마다 장면마다 시트 전체를 베껴 다시 올린다(사몽 P-2 에서 한 장면 4.5번, 약 22ms). 테두리도 빠진다 */image.__storyworldStaticSource={path:key};const v={path:key,image};PAINT.set(key,v);imageCache.set(key,{...row,path:key,image,ready:true});
-  while(PAINT.size>MAX){const k=PAINT.keys().next().value;PAINT.delete(k);imageCache.delete(k);}return v;}catch(e){fail(e);return null;}}
+ const row=typeof readyImage==='function'?readyImage(path):null;if(!row?.image)return null;try{const j=JOBS.get(key),image=j&&j!==1&&j.b?.im===row.image?finish(j.b):bake(row.image,q);if(!image)return null;JOBS.delete(key);return keep(path,tint,row,image);}catch(e){fail(e);return null;}}
 // R200·R380 이 이름을 다시 고른 뒤에도 빠진 몹의 옛 그림이 나오지 않게 가장 바깥에서 한 번 더 본다
 function install(){const S=window.__STORYWORLD_STORY_COMBAT_R54__;if(!S||typeof S.frameFor!=='function')return false;if(S.__r2291)return true;
  window.__STORYWORLD_STORY_COMBAT_R54__=Object.freeze({...S,__r2291:true,frameFor(e,f){try{see(e);if(active(e)){e.r200Shade=null;e.r380Mob=null;return f;}const v=S.frameFor(e,f);if(active(e)||see(e))return f;return v;}catch(err){fail(err);return S.frameFor(e,f);}}});return true;}
@@ -108,5 +132,5 @@ function share(){if(!prefs.on)return true;const D=window.__STORYWORLD_MOB_DIR_AR
 let tries=0;(function arm(){let ok=false;try{ok=install();ok=share()&&ok;}catch(e){fail(e);}if(!ok&&++tries<80)setTimeout(arm,250);})();
 // 끄고 켜기는 새로 불러올 때부터 듣는다: 이미 대신 선 몹의 이름·공격 방식·그림이 싸우는 도중에 어긋나지 않게
 let saved={...prefs};function set(p){saved={...saved,...p};try{localStorage.setItem(KEY,JSON.stringify(saved));}catch(_){}return {...saved};}
-window.__STORYWORLD_MOB_ROSTER_R2291__=Object.freeze({revision:REV,KEY,drop:DROP,renames:RENAME,get tints(){return{...TINT,...THEME()?.tints};},see,active,label,combatName,artOf,tinted,install,set,inspect:()=>({revision:REV,prefs:{...prefs},saved:{...saved},stats:{...stats},painted:PAINT.size,lastError})});
+window.__STORYWORLD_MOB_ROSTER_R2291__=Object.freeze({revision:REV,KEY,drop:DROP,renames:RENAME,get tints(){return{...TINT,...THEME()?.tints};},see,active,label,combatName,artOf,tinted,install,set,inspect:()=>({revision:REV,prefs:{...prefs},saved:{...saved},stats:{...stats},painted:PAINT.size,ahead:madeAhead,waiting:[...JOBS.values()].filter(j=>j!==1).length,lastError})});
 })();

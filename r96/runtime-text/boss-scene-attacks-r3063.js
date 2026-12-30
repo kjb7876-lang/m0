@@ -12,9 +12,9 @@ const TABLE={
  'sz115-RF-1':[{name:'낚아채는 바늘',k:.56,brand:2,run:()=>swing({lend:'hook',n:2,s:2.6,r:.8,lit:[1.35,1.35,1.42],pull:()=>clank(.7),hit:{fire:8,bits:[['ink',7,4.4,.24]],sound:()=>{clank(1.5);noise(.12,.2,5200,1700,'highpass');}}})},
   {name:'되감기는 핏빛 서명',k:.56,brand:2,run:()=>snare({row:'line',n:4,w:.36,w1:.42,rep:.34,fan:.7,high:4.8,flow:-.8,pull:()=>chime(2,.6),hit:{fire:6,bits:[['torn',5,3.6,.32,1]],sound:()=>{noise(.14,.3,3000,700);thump(.8);}}})}],
  'sz115-RG-3':[{name:'허공을 가르는 붉은 획',k:.8,brand:2,run:()=>sweep({row:'stroke',w:.72,w1:.34,rep:.09,flow:0,edge:.12,add:.1,bit:'torn',leaf:true,pull:()=>noise(.12,.7,700,2400,'bandpass'),crack:()=>noise(.2,.26,4200,900)})},
-  {name:'낙엽처럼 덮치는 책장',k:.8,brand:2,run:()=>wave({row:'smoke',riders:['torn','tome','torn','torn','torn','tome','torn','torn','torn'],heap:true,s:1.15,h:2.4,thick:1.1,rows:3,w:1.8,foam:'torn',tint:[1.08,1.04,.98],pull:()=>noise(.16,.9,2600,900,'bandpass')})}],
+  {name:'낙엽처럼 덮치는 책장',k:.8,brand:2,run:()=>wave({row:'word',material:'page',riders:['torn','tome','torn','torn','torn','tome','torn'],lightRiders:['torn','tome','torn','torn','tome'],s:1.1,h:2.4,thick:.52,rows:1,w:1.8,foam:'torn',tint:[1.06,.98,.88],pull:()=>noise(.16,.9,2600,900,'bandpass')})}],
  'sz115-M-1':[{name:'훑고 가는 시계 분침',k:.8,brand:2,run:()=>swing({lend:'hand',n:1,s:3.5,r:.85,lit:[1.35,1.32,1.4],pull:()=>{clank(.6);chime(1,.6);},hit:{fire:9,bits:[['stone',7,4.4,.26]],sound:()=>{clank(1.9);thump(1);}}})},
-  {name:'해일처럼 밀려오는 성벽',k:.9,run:()=>wave({row:'smoke',riders:['wallA','wallB','wallB','wallA'],s:2,h:.35,thick:.8,rows:3,w:1.9,foam:'stone',tint:[1.08,1.06,1.12],pull:()=>rumble(1,1)})}]};
+  {name:'해일처럼 밀려오는 성벽',k:.9,run:()=>wave({row:'smoke',crest:'link',material:'stone',riders:['wallA','wallB','wallB','wallA'],s:1.98,h:.48,thick:.68,rows:2,w:1.9,foam:'stone',tint:[.91,.93,1.05],pull:()=>rumble(1,1)})}]};
 for(const z of Object.keys(TABLE))N.add(z,TABLE[z]);
 window.__STORYWORLD_SCENE_ATTACKS_R3063__=Object.freeze({revision:'R3063',pure:Object.freeze({TABLE})});
 })();

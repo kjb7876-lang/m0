@@ -1342,6 +1342,7 @@ jobs:
           node r96/qa/spirit-beasts/combat.cjs
           node r96/qa/spirit-beasts/package.cjs
           node --unhandled-rejections=strict r96/qa/sw38/events.cjs
+          for t in budget motion scene review signal episode; do node r96/qa/sw713/$t.cjs || exit 1; done
           node r96/qa/sw34/follow.cjs
       - name: R1281 영웅 전환 그림 기억 정리·칸 누를 때 미리 받기 CPU 검사
         run: node r96/qa/r1281/r1281-cpu-check.cjs
@@ -1412,7 +1413,7 @@ jobs:
       - name: R1442 samong episode/reverse mobs keep their own 2D art (fill clones use the samong art, elites use the single-name approved sheet, no host-mob flash while a sheet loads, storyteller RG-3) CPU check
         run: node r96/qa/r1442/r1442-cpu-check.cjs
       - name: R1522 reverse-to-ending final text — R-04 diner zones use apron diner and applause shades, reverse ascent guards never keep borrowed host names CPU check
-        run: node r96/qa/r1522/r1522-cpu-check.cjs && node r96/qa/r1522/r1522-judge-cpu-check.cjs
+        run: node r96/qa/r1522/r1522-cpu-check.cjs && node r96/qa/r1522/r1522-judge-cpu-check.cjs && node r96/qa/r1522/r1522-a2a3-cpu-check.cjs
       - name: Check R1523 prop base burial keeps wide bases whole
         run: node r96/qa/r1523/r1523-cpu-check.cjs
       - name: Check R1524 hwando ink clones replay recorded commands
@@ -2120,6 +2121,7 @@ jobs:
           node r96/qa/r3318/r3318-cpu-check.cjs
           node r96/qa/r3318/r3320-boot-cpu-check.cjs
           node r96/qa/r3318/r3321-late-art-cpu-check.cjs
+          node r96/qa/r3560/r3560-cpu-check.cjs
       - name: R1006 survival samong chapters (16 samong stages after the 56 story regions, story-mode cue text, EP donors, M hands over to R1010) CPU check
         run: node r96/qa/r1006/r1006-cpu-check.cjs
       - name: R463 seven-sins boss art (one form per fight, one body height, no cut-out broom) CPU check
