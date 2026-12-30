@@ -10,13 +10,13 @@
 (()=>{'use strict';
 if(typeof window==='undefined'||window.__STORYWORLD_HIT_NUMBER_R1693__)return;
 const REV='R1693-hit-number-1',KEY='storyworld.r1693.numbers',DEALT='#eddfbf';
-const RULE=Object.freeze({hit:19,big:28,crit:33,hurt:14,heavy:1.7,pop:.09,hold:.45,drift:16,hop:9,crowd:10,small:.8,phone:.86,keep:24,near:1.1,leave:.14,rise:26,lift:64,roof:58,badge:.3,heal:13,state:12,own:.3,together:.12});
+const RULE=Object.freeze({hit:19,big:28,crit:33,hurt:14,heavy:1.7,pop:.09,hold:.45,drift:16,hop:9,crowd:10,small:.8,phone:.86,keep:24,near:1.1,leave:.14,rise:26,lift:64,roof:58,badge:.3,heal:13,state:12,own:.3,together:.12,parry:22,cue:14});
 let on=true,walls=null,badges=null,wallsAt=null;try{on=localStorage.getItem(KEY)!=='off';}catch(_){}
 const stats={styled:0,lifted:0,badges:0,big:0,crit:0,errors:0};let lastError=null;const fail=e=>{stats.errors++;lastError=String(e?.message||e).slice(0,200);};
 const G=(f,d)=>{try{const v=f();return v===undefined?d:v;}catch(_){return d;}},clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const calm=()=>G(()=>settings.reducedMotion===true,false)||G(()=>matchMedia('(prefers-reduced-motion: reduce)').matches,false);
 /* 글의 갈래. 앞의 숫자만 있는 글이 피해이고, 영웅을 되살린 양(+)이나 '24 낙인' 같은 상태 글은 갈래가 없다 */
-function kindOf(text,color){const s=String(text??'').trim();if(/^치명 [\d,]+$/.test(s))return 'crit';if(/^-\d[\d,]*$/.test(s))return 'hurt';return /^\d[\d,]*$/.test(s)&&(color===undefined||String(color).toLowerCase()===DEALT)?'hit':null;}
+function kindOf(text,color){const s=String(text??'').trim();if(/^치명 [\d,]+$/.test(s))return 'crit';if(/^-\d[\d,]*$/.test(s))return 'hurt';if(s==='받아치기')return 'parry';if(s==='막기'||s==='비켜서기')return 'cue';/* R3950 */return /^\d[\d,]*$/.test(s)&&(color===undefined||String(color).toLowerCase()===DEALT)?'hit':null;}
 const valueOf=t=>Number(String(t).replace(/[^\d]/g,''))||0;
 /* 영웅에게 뜬 글만: 회복(+12)과 상태 피해(-24 낙인) */
 const SELF={hurt:[-19,0],heal:[30,11],state:[-24,-17]};function selfOf(text){const s=String(text??'').trim();return /^\+\d[\d,.]*$/.test(s)?'heal':/^-\d[\d,.]*\s\S/.test(s)?'state':null;}
@@ -38,15 +38,15 @@ function hushBadges(L,box){for(const q of L)if(!q.done&&hits(q.box,box)){q.done=
 function clear(L,p,w,h){let y=p[1];for(let k=0;k<4;k++){const q=L.filter(b=>p[0]+w>b[0]&&p[0]-w<b[2]&&y+h*.2>b[1]&&y-h*.8-RULE.rise<b[3]);if(!q.length)return p[1]-y;y=Math.min(...q.map(b=>b[1]))-h*.2-2;if(p[1]-y>RULE.lift||y-h*.8<RULE.roof)return 0;}return 0;}
 /* 나이 a(초)·수명 l 에서의 모습. x·y 는 엔진 자리에서 더 옮길 px, s 는 배율, o 는 짙기 */
 function look(b,a,l,{still=false,many=0,phone=false}={}){const f=b.kind,size=RULE[f==='hit'&&b.heavy?'big':f]*(phone?RULE.phone:1)*(many>RULE.crowd&&f==='hit'&&!b.heavy?RULE.small:1),t=clamp(a/Math.max(.05,l),0,1);
- const hold=many>RULE.crowd&&f==='hit'&&!b.heavy?RULE.hold*.6:RULE.hold,o=(t<hold?1:clamp(1-(t-hold)/(1-hold),0,1))*(b.late===undefined?1:clamp(1-(a-b.late)/RULE.leave,0,1));if(f==='hurt'||f==='heal'||f==='state'){const d=b.self?SELF[f]:[0,0],k=phone?RULE.phone:1;return {size,x:d[0]*k,y:d[1]*k,s:1,o:b.hide||b.self&&b.late!==undefined?0:o};}if(still)return {size,x:0,y:0,s:1,o};
+ const hold=many>RULE.crowd&&f==='hit'&&!b.heavy?RULE.hold*.6:RULE.hold,o=(t<hold?1:clamp(1-(t-hold)/(1-hold),0,1))*(b.late===undefined?1:clamp(1-(a-b.late)/RULE.leave,0,1));if(f==='hurt'||f==='heal'||f==='state'){const d=b.self?SELF[f]:[0,0],k=phone?RULE.phone:1;return {size,x:d[0]*k,y:d[1]*k,s:1,o:b.hide||b.self&&b.late!==undefined?0:o};}/* R3950: 막기·받아치기는 몸이 아니라 머리 위에. 받아치기만 한 번 튄다 */if(f==='parry'||f==='cue'){const p=still||f==='cue'?1:clamp(a/RULE.pop,0,1);return {size,x:0,y:(f==='parry'?-52:-44)*(phone?RULE.phone:1),s:1+.5*(1-p)**3,o};}if(still)return {size,x:0,y:0,s:1,o};
  const side=b.n%2?1:-1,spread=.35+.65*((b.n*7)%5)/4,peak=b.heavy||f==='crit'?1.7:1.45,p=clamp(a/RULE.pop,0,1);
  return {size,x:side*spread*RULE.drift*(1-(1-t)**2),y:-RULE.hop*4*t*(1-t),s:peak-(peak-1)*(1-(1-p)**3),o};}
 // ── 엔진 연결 ──
-const CLS={hit:'n93',big:'n93 n93b',crit:'n93 n93c',hurt:'n93 n93h',heal:'n93 n93p',state:'n93 n93s'},H='html:not(#_n):not(#_u):not(#_m):not(#_b) #phase1-labels>';
+const CLS={hit:'n93',big:'n93 n93b',crit:'n93 n93c',hurt:'n93 n93h',heal:'n93 n93p',state:'n93 n93s',parry:'n93 n93g',cue:'n93'},H='html:not(#_n):not(#_u):not(#_m):not(#_b) #phase1-labels>';
 const CSS=`${H}.n93{font:700 var(--n)/1 "Nanum Myeongjo","SWFace","Noto Serif KR",AppleMyungjo,Batang,serif!important;font-variant-numeric:lining-nums tabular-nums;color:#fff3d6!important;opacity:var(--o)!important;translate:var(--x) var(--y);scale:var(--s);letter-spacing:-.02em;text-shadow:0 0 2px #0b0807,0 1px 2px #0b0807,0 0 7px rgba(8,5,4,.85)!important}`
  +`${H}.n93b{color:#ffd884!important;font-weight:800!important;text-shadow:0 0 2px #1a0a04,0 2px 2px #1a0a04,0 0 9px rgba(120,48,8,.9)!important}`
  +`${H}.n93c{color:#ffc36a!important;font-weight:800!important;text-shadow:0 0 2px #250504,0 2px 2px #250504,0 0 12px rgba(178,28,16,.95)!important}`
- +`${H}.n93h{color:#ff9a90!important}${H}.n93p{color:#b6f2cf!important}${H}.n93s{color:#cdb4e8!important}`;
+ +`${H}.n93h{color:#ff9a90!important}${H}.n93p{color:#b6f2cf!important}${H}.n93s{color:#cdb4e8!important}${H}.n93g{color:#ffe2a0!important;font-weight:800!important;letter-spacing:.06em;text-shadow:0 0 2px #1a0a04,0 1px 3px #1a0a04,0 0 10px rgba(150,92,20,.9)!important}`;
 function css(){if(document.getElementById('r1693Css'))return;const s=document.createElement('style');s.id='r1693Css';s.textContent=CSS;(document.head||document.documentElement).appendChild(s);}
 const put=(n,k,v)=>{const c=n.__r1693??={};if(c[k]!==v){c[k]=v;n.style.setProperty(k,v);}};
 const cls=(n,v)=>{if((n.__r1693c||'')!==v){n.__r1693c=v;n.className=v;}};

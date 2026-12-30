@@ -203,7 +203,7 @@ const NEW3D={
  serpentUmbra:{glb:'assets/r2005/ep1b03-long-snake-shadow.glb',name:'긴 뱀의 그림자',size:/063-ep1b03-long-snake-shadow/,eye:12,turn:25,px:200,rim:true},// R2005 ep1b03
  lamentShroud:{glb:'assets/r2006/ep1b03-lament-phantom.glb',name:'추녀의 한탄',size:/065-ep1b03-lament-phantom/,eye:12,turn:25,px:200},// R2006 ep1b03
  bileCrescent:{glb:'assets/r2009/ep1b04-black-digestive-fluid.glb',name:'끓어오르는 검은 소화액',size:/068-ep1b04-black-digestive-fluid/,eye:12,turn:25,px:200},// R2009 ep1b04
- heelBlade:{glb:'assets/r2011/ep1b05-crimson-heel-blade.glb',name:'붉은 하이힐 칼날',size:/069-ep1b05-crimson-heel-blades/,eye:12,turn:25,px:200},// R2011 ep1b05
+ heelBlade:{glb:'assets/r2011/ep1b05-crimson-heel-blade.glb',name:'붉은 하이힐 칼날',paint:'assets/r3952/ep1b05-red-heel-paint.webp',/* R3952 검은 가죽 → 진홍 */size:/069-ep1b05-crimson-heel-blades/,eye:12,turn:25,px:200},// R2011 ep1b05
  lipstickSlug:{glb:'assets/r2012/ep1b05-lipstick-bullet.glb',name:'공중을 가르는 립스틱 탄환',size:/071-ep1b05-lipstick-bullet/,eye:12,turn:25,px:200},// R2012 ep1b05
  hexSubject:{glb:'assets/r2025/ep1b08-hexagram-subject-modern-r2782.glb',name:'육망성의 흑마술 실험체',size:/083-ep1b08-hexagram-black-magic-subject/,eye:12,turn:12,px:200},// R2025·R2782 ep1b08 현대 차림
  warHoundNew:{glb:'assets/r2032/u201-war-machine-hound.glb',name:'전쟁기계사냥개',size:/088-u201-war-machine-hound/,eye:12,turn:28,px:216,rim:true},// R2032 u201
@@ -592,10 +592,16 @@ async function shadeModel(scene,glb){let bare=false;scene.traverse(o=>{if(o.isMe
   const c=new Uint8Array(count*3);for(let i=0;i<count;i++)c[i*3]=c[i*3+1]=c[i*3+2]=book.bytes[at+i];o.geometry.setAttribute('color',new T.BufferAttribute(c,3,true));
   const m=o.material.clone();m.vertexColors=true;m.name='paint-ao';m.userData={...m.userData,r2822Gain:gain};o.material=m;});}
 /*r2822:end*/
+/*r3952:start*/
+// R3952(12-30 사용자 "붉은하이힐이면 붉게나와야지"): 모델·뼈대·동작은 두고 겉칠 그림만 바꿔 끼운다(표의 paint). 못 받으면 원래 그림으로 나온다.
+const paintMap=async u=>{if(!u)return null;try{return await new T.TextureLoader().loadAsync(u);}catch(_){return null;}};
+function repaint(scene,t){if(!t)return;const gone=new Set();scene.traverse(o=>{if(!o.isMesh)return;for(const m of Array.isArray(o.material)?o.material:[o.material]){const old=m?.map;if(!old||old===t)continue;
+ for(const k of ['flipY','colorSpace','wrapS','wrapT','magFilter','minFilter','anisotropy'])t[k]=old[k];t.needsUpdate=true;m.map=t;gone.add(old);}});for(const old of gone)old.dispose?.();}
+/*r3952:end*/
 function load(id){
  const k=kinds[id]||(kinds[id]={state:'idle'});if(k.state!=='idle'||!T)return;k.state='loading';stats.loads++;const t0=performance.now();shadeEarly();
- Promise.all([modules(),fetch(KINDS[id].glb,{credentials:'same-origin'}).then(r=>{if(!r.ok)throw Error('GLB HTTP '+r.status);return r.arrayBuffer();})])
- .then(async([M,data])=>{const base=new URL('.',new URL(KINDS[id].glb,document.baseURI)).href;const gltf=await new M.GLTFLoader().setMeshoptDecoder(M.MeshoptDecoder).parseAsync(data,base);
+ Promise.all([modules(),fetch(KINDS[id].glb,{credentials:'same-origin'}).then(r=>{if(!r.ok)throw Error('GLB HTTP '+r.status);return r.arrayBuffer();}),paintMap(NEW3D[id]?.paint)])
+ .then(async([M,data,skin])=>{const base=new URL('.',new URL(KINDS[id].glb,document.baseURI)).href;const gltf=await new M.GLTFLoader().setMeshoptDecoder(M.MeshoptDecoder).parseAsync(data,base);
   const pick=re=>gltf.animations.find(a=>re.test(a.name));
   const clips={idle:pick(/^idle$/i),walk:pick(/^walk$/i)||pick(/^float$/i)||pick(/^move$/i),attack:pick(/^attack/i),hit:pick(/^hit$/i),death:pick(/^death$/i)};
   const castClip=pick(/^cast$/i);
@@ -603,6 +609,7 @@ function load(id){
    for(const v of CARD_VIEWS)card.clips[v]=Object.fromEntries(Object.keys(clips).map(q=>[q,gltf.animations.find(a=>a.name.toLowerCase()===q+v.toLowerCase())]));for(const v of CARD_VIEWS)for(const [p,c] of Object.entries(card.clips[v]))if(!c)throw Error(id+' GLB 에 클립 없음: '+p+v);Object.assign(clips,card.clips.S);}
   for(const [p,c] of Object.entries(clips))if(!c)throw Error(id+' GLB 에 클립 없음: '+p);
   await shadeModel(gltf.scene,KINDS[id].glb);
+  repaint(gltf.scene,skin);
   // R1450g(12-09, R1369 이펙트 투명도): assets/r1450/ ASTRA4 GLB 의 fx-* 재질(공격 이펙트 도형)은 불투명 단색이 아니라 가산·투명 .3, 먹선 없음.
   const fxA=/^assets\/r1450\//.test(KINDS[id].glb),isFx=src=>fxA&&/^fx-/i.test(src?.name||'');
   const cache=new Map();gltf.scene.traverse(o=>{if(!o.isMesh)return;const one=src=>{if(!cache.has(src)){const m=tone(src,id);if(isFx(src)){m.opacity=FX_ALPHA;m.blending=T.AdditiveBlending;m.depthWrite=false;m.alphaTest=0;m.userData.r1450Fx=true;}cache.set(src,m);}return cache.get(src);};o.material=Array.isArray(o.material)?o.material.map(one):one(o.material);if((Array.isArray(o.material)?o.material:[o.material]).some(m=>m.userData?.r1450Fx))o.userData.r1450Fx=true;});

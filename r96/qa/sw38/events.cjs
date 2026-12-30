@@ -67,7 +67,8 @@ function fight(hero, fault = '') {
 function volley(hero, setting, fault) {
   const f = fight(hero, fault);
   const {g, api, step, hit, foe, target, damage, events} = f;
-  const splash = foe(4, .6);
+  // R3900: the beast now lands at the target's flank on the hero's side, so the bystander stands behind the target, off the echo's path.
+  const splash = foe(4.6, 0);
   if (setting) setting(g);
   step(1);
   hit();

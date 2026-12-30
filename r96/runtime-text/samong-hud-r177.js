@@ -13,7 +13,7 @@ const REV='R177-samong-hud-1',KEY='storyworld.r177.samongHud';
 let prefs={on:true};try{prefs={...prefs,...JSON.parse(localStorage.getItem(KEY)||'{}')};}catch(_){}
 const stats={shows:0,updates:0,errors:0};let lastError=null;const fail=e=>{stats.errors++;lastError=String(e?.message||e).slice(0,160);};
 const R=id=>{try{return typeof rank==='function'?Number(rank(id))||0:0;}catch(_){return 0;}};
-const duration=()=>7+R('samongTime'),cooldown=()=>77*Math.max(.6,1-.08*R('samongCooldown'));
+const A3910=()=>window.__STORYWORLD_SAMONG_AWAKE_R3910__,duration=()=>A3910()?.seconds()??7+R('samongTime'),cooldown=()=>A3910()?.wait()??77*Math.max(.6,1-.08*R('samongCooldown'));
 function spec(){const U=window.__STORYWORLD_SAMONG_ULT_R139__,ult=!U||U.inspect?.()?.prefs?.ult!==false,left=Math.max(0,Number(player?.samong)||0);
  return '<span class="t">사몽(死夢覺醒) · '+(left>0?'남은 '+left.toFixed(1)+'초 / ':'지속 ')+duration()+'초</span>'
   +(ult?'<span>궁극기 파동 1.4초마다 · 9칸</span><span>일반 몹 즉사 · 보스급 공격력 ×2.4</span>':'<span>사몽 폭풍(선) 공격</span>')

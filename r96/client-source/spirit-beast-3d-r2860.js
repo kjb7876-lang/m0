@@ -16,9 +16,9 @@ const use=()=>on&&G(()=>window.__STORYWORLD_HWANDO3D_R1302__.on(),true)!==false;
 const host=()=>{const r=G(()=>window.__STORYWORLD_PHASE1__.controller.state.three,null);return r&&r.scene&&r.T&&r.projection&&r.renderer?r:null;};
 
 // ── 순수한 셈 ──
-// 볼 쪽: 가는 쪽을 보되 화면 정면·정뒤로는 돌지 않는다(옆모습에서 앞으로 24도, 뒤로 4도까지만: 더 돌면 머리와 네 발이 겹쳐 2D 보다 짧은 덩어리로 보였고, 뒤로 돌면 얼굴이 털에 가렸다). cam = 카메라를 마주 보는 각, was = 보던 쪽(+1 오른쪽)
-const FRONT=24*D,BACK=4*D;
-function face(dx,dy,cam,was){const a=fin(dx)&&fin(dy)&&(dx||dy)?wrapA(Math.atan2(dx,dy)-cam):NaN;if(!fin(a))return cam+(was<0?-1:1)*Math.PI/2;const s=Math.abs(Math.sin(a))<.12?(was<0?-1:1):Math.sign(a),off=clamp(Math.abs(a)-Math.PI/2,-FRONT,BACK);return cam+s*(Math.PI/2+off);}
+// 볼 쪽: 가는 쪽을 보되 화면 정면·정뒤로는 돌지 않는다(머리와 네 발이 겹쳐 덩어리로 보이지 않게 옆모습을 조금 남긴다). cam = 카메라를 마주 보는 각, was = 보던 쪽(+1 오른쪽)
+/* R3900: 적·가는 방향을 실제로 보게 앞 62도·뒤 55도까지 돈다(전에는 24·4도라 위·아래 적을 보지 못했다). free = 탑 완전 3D: 카메라가 등 뒤라 온전히 돈다 */const FRONT=62*D,BACK=55*D;
+function face(dx,dy,cam,was,free){const a=fin(dx)&&fin(dy)&&(dx||dy)?wrapA(Math.atan2(dx,dy)-cam):NaN;if(!fin(a))return cam+(was<0?-1:1)*Math.PI/2;if(free)return cam+a;const s=Math.abs(Math.sin(a))<.07?(was<0?-1:1):Math.sign(a),off=clamp(Math.abs(a)-Math.PI/2,-FRONT,BACK);return cam+s*(Math.PI/2+off);}
 // 고유 스킬의 차례(웅크림 → 덮침 → 내려찍음 → 사라짐)를 leap 동작의 0~1 로
 const leap=f=>f.stage==='wind'?.4*clamp(f.u,0,1):f.stage==='dash'?.4+.2*clamp(f.u,0,1):f.stage==='strike'?.6+.2*clamp(f.u>0?f.u:(f.t||0)/.18,0,1):f.stage==='leave'?.8+.2*clamp(f.u,0,1):0;
 // 2D 한 칸(size 화소)과 같은 크기로, 발은 바닥에서 lift 만큼 위

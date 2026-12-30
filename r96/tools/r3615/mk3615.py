@@ -126,7 +126,7 @@ for z0 in zones:
         if len(o)<50 or len(l)<50:continue
         O9,N9=np.percentile(o,85),np.percentile(l,85)
         if O9<165 or N9>=.86*O9:continue
-        s=min(.5,.92*O9/N9-1);b=t[1];L_=np.maximum(1,b[...,:3].astype(np.float32)@np.float32([.11,.59,.3]));lo=np.percentile(l,60);r=np.clip((L_-lo)/max(1,.85*N9-lo),0,1);r=r*r*(3-2*r)
+        s=min(.5,.92*O9/N9-1);b=t[1];L_=np.maximum(1,b[...,:3].astype(np.float32)@np.float32([.11,.59,.3]));lo=np.percentile(l,60);r=np.clip((L_-lo)/max(1,.85*N9-lo),0,1);r=r*r*(3-2*r);w_=(b[...,3]>0).astype(np.float32);r=cv2.GaussianBlur(r*w_,(0,0),2.2)/np.maximum(cv2.GaussianBlur(w_,(0,0),2.2),.01)   # 경계가 얼룩처럼 끊기지 않게 흐린다
         t[1]=np.dstack([np.clip(b[...,:3]*(1+s*r)[...,None],0,255).astype(np.uint8),b[...,3]]);hi.append(f'{t[0].split("/")[1]}:{s:.2f}')
     if hi:print(an,'흰 판',' '.join(hi))
     print(an,'감마',round(gm,2),'더 밝힘',' '.join(dk))

@@ -72,9 +72,9 @@ for(const [id,asset] of Object.entries(names)){
   s.run(.3);assert.equal(s.api.visuals().length,0);assert.equal(s.api.inspect().rolls,1);
 }
 {
-  // The beast lands at the target's right (x - y grows), so a body on that side is met first.
-  const s=fixture('hwando'),target=s.foe(5,0),front=s.foe(5.6,-.6,{hp:1}),near=s.foe(5.9,-.1),far=s.foe(0,5);
-  const guard=s.foe(5.6,-.5,{guarded:true}),ally=s.foe(5.6,-.5,{friendly:true});
+  // R3900: the beast lands at the target's flank (never beyond it from the hero), so a body between that flank and the target is met first.
+  const s=fixture('hwando'),target=s.foe(5,0),front=s.foe(5,-.7,{hp:1}),near=s.foe(5.6,-.7),far=s.foe(0,5);
+  const guard=s.foe(5,-.6,{guarded:true}),ally=s.foe(5,-.6,{friendly:true});
   s.tick();s.hit(target);s.run(.95);
   assert.equal(s.api.inspect().impacts,0);assert.equal(near.hp,100);
   while(s.api.visuals()[0].phase!=='impact'){s.tick();assert(s.g.time<12);}
