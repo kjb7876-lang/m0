@@ -1,8 +1,9 @@
 # R3615 새로 지은 모형(옛 모형이 새 겉면만으로는 모자란 것). 이름·발밑·등불은 옛 것 그대로 둔다.
 from lib17 import *
 from p1lib import *
-import a_p1d as A
+import a_p1d as A,p1lib as P1
 from s01 import rosehead
+from iso import objs as iso_objs
 def re3(name):
     r=REG.get(name,{})   # 다른 부를 구울 때는 그 이름이 없다
     def d(fn):r['fn']=fn;return fn
@@ -36,20 +37,34 @@ def vl_topi():
     finally:A.M=M0
 @re3('ve_fluo')
 def ve_fluo():
-    """떨어진 형광등: 천장 격자째 뜯겨 내려와 뒤에 기대서고, 형광등은 그 앞에 떨어져 있다(허공에 떠 있던 가는 전선 대신)"""
-    s=steel((.50,.53,.55),.32);s2=steel((.40,.42,.44),.42);t=tiler((.58,.60,.58),'cp');t2=tiler((.44,.45,.42),'cq');e=glow('fl',(.90,.98,1),1.6);e2=glow('fd',(.55,.62,.68),.5);k=ink();rs=random.Random(3)
-    with group() as f:
-        for x in(-.46,0,.46):box(.045,.045,1.36 if x<.4 else 1.02,(x,0,0),s2,.006)
-        for z in(.02,.62,1.22):box(.96 if z<1 else .50,.045,.045,(0 if z<1 else -.23,0,z),s2,.006)
-        box(.40,.03,.54,(-.23,.0,.055),t,.004);box(.40,.03,.54,(-.23,0,.655),t2,.004);box(.40,.03,.54,(.23,0,.055),t2,.004)
-        box(.34,.03,.40,(.25,.09,.64),t,.004,0,(-24,0))
-    xf(f.objs,T_(-.02,-.26,0)@R_(7,'X')@R_(4,'Y'))
+    """떨어진 형광등: 한쪽 끝이 바닥을 찍고 벽 쪽으로 비스듬히 기대선 등갓. 관 하나는 켜져 있고 하나는 빠져 늘어졌고, 끊긴 전선이 위 끝에서 바닥까지 늘어진다"""
+    s=steel((.60,.63,.64),.32);t=tiler((.62,.64,.62),'cp');w=M('whp',(.66,.68,.67),.5,0,.12,3,.3,0);e=glow('fl',(.90,.98,1),2.0);e2=glow('fd',(.62,.68,.72),.55);k=ink();cu=M('cu',(.50,.22,.10),.4,.6,.1,1,.2,0);rs=random.Random(3);X=T_(.02,.06,.70)@R_(-70,'X')@R_(-69,'Z')
     with group() as g:
-        box(1.16,.36,.09,(0,0,0),s,.012);box(1.08,.29,.02,(0,0,.085),t,.004)
-        for q,y in enumerate((-.07,.08)):cyl(.030,.98,(-.49,y,.125),(e,e2)[q],12,axis='x')
-        for x in(-.52,.52):box(.05,.26,.09,(x,0,.09),s,.008)
-    xf(g.objs,T_(.05,.12,.19)@R_(13,'Y')@R_(-14,'X')@R_(6,'Z'))
-    [box(rs.uniform(.16,.26),rs.uniform(.14,.22),.03,(x,y,.012),t,.004,rs.uniform(0,90),(rs.uniform(-10,10),rs.uniform(-8,8))) for x,y in((-.46,.38),(.40,.36),(.66,-.14))]
+        L=1.42;prism([(-.20,0),(.20,0),(.115,.075),(-.115,.075)],L,(0,0,0),w,rot=(90,0,90)) if False else None
+        box(L,.40,.05,(0,0,0),w,.010)
+        for q in(-1,1):box(L,.045,.10,(0,q*.19,.045),w,.008,0,(q*24,0))
+        for x in(-L/2+.02,L/2-.02):box(.045,.40,.13,(x,0,.045),s,.008)
+        cyl(.034,L-.12,(-L/2+.06,-.075,.085),e,14,axis='x')
+        for x in(-L/2+.07,L/2-.07):
+            for y in(-.075,.085):box(.05,.055,.07,(x,y,.075),s,.006)
+    xf(g.objs,X)
+    # 빠진 관: 아래 끝만 물려 앞으로 기울어 떨어졌다
+    with group() as h:cyl(.034,1.12,(0,0,0),e2,14,axis='x');cyl(.036,.05,(0,0,0),s,14,axis='x');cyl(.036,.05,(1.07,0,0),s,14,axis='x')
+    xf(h.objs,T_(-.46,.50,.05)@R_(-3,'Z'))
+    top=X@Vector((L/2-.05,.10,.02));x,y,z=top
+    for q,(dx,dy,m) in enumerate(((.20,.10,.020),(.30,.22,.015))):
+        tube([(x,y,z-.02),(x+dx*.7,y+dy*.4,z+.06),(x+dx*1.25,y+dy,z*.62),(x+dx*1.05,y+dy*1.8,z*.24),(x+dx*1.5,y+dy*2.6,.02),(x+dx*2.0,y+dy*2.2,.018)],m,k,9,7);tube([(x+dx*2.0,y+dy*2.2,.018),(x+dx*2.0+.06,y+dy*2.2+.02,.03)],m*.6,cu,6)
+    [box(rs.uniform(.20,.30),rs.uniform(.16,.24),.035,(x,y,.016),t,.004,rs.uniform(0,90),(rs.uniform(-9,9),rs.uniform(-8,8))) for x,y in((-.60,.16),(.52,.50),(.02,.66))]
+    xf(iso_objs(),T_(-.09,-.09,0))   # 발밑 자리를 옛 것에 맞춰 조금 뒤로
+def _lift(name,col):
+    """까맣게 뭉치던 나무: 줄기 바탕색만 밝고 붉은 갈색으로, 때는 옅게(결·비틀림·이끼는 그대로)"""
+    f0=REG.get(name,{}).get('fn')
+    if not f0:return
+    def fn():
+        w0=A.mossw;k0=P1.brk;A.mossw=lambda c=col,n='msw':M(n,c,.90,0,.40,10,.30,.7);P1.brk=lambda c=None,n='brk':M(n,tuple(v*.62 for v in col),.88,0,.45,9,.30,.8)
+        try:f0()
+        finally:A.mossw=w0;P1.brk=k0
+    REG[name]['fn']=fn
 @re3('d_fold')
 def d_fold():
     """부풀어 오른 바닥: 둥근 더미 하나로 뭉치지 않게 주름 몇 가닥이 바닥으로 뻗어 나온다"""
@@ -57,3 +72,5 @@ def d_fold():
     B2.d_fold();f=B2.flesh();rs=random.Random(5)
     for a,l in((2.55,.20),(3.6,.34),(-.45,.18),(.95,.36),(1.7,.30)):
         x,y=.80*math.cos(a),.40*math.sin(a);dx,dy=math.cos(a),math.sin(a)*.8;P=[(x*.8,y*.8,.10),(x+dx*l*.35,y+dy*l*.35,.085),(x+dx*l*.7-dy*.10,y+dy*l*.7+dx*.10,.06),(x+dx*l,y+dy*l,.03)];tube(P,.075,f,12,8,r_end=.022)
+
+_lift('vj_tree',(.35,.245,.185));_lift('vj_totem',(.35,.245,.185))

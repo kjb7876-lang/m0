@@ -91,7 +91,18 @@ for z0 in zones:
         for t in it:
             if t[0].split('/')[1] in keep:continue
             b=t[1];l=np.maximum(1,b[...,:3].astype(np.float32)@np.float32([.11,.59,.3]));g_=255*(l/255)**gm/l;t[1]=np.dstack([np.clip(b[...,:3]*g_[...,None],0,255).astype(np.uint8),b[...,3]])
-    print(an,'감마',round(gm,2))
+    # 한 물건만 유난히 까맣게 뭉치면(어두운 10% 가 옛 그림의 반도 안 되면) 그 물건만 조금 더 들어 올린다
+    dk=[]
+    for t in it:
+        n=t[0].split('/')[1].rstrip('~')
+        if n in keep:continue
+        a=pk['art'][an+'/'+n];o=lum(src[a[2]:a[2]+a[4],a[1]:a[1]+a[3]]);l=lum(t[1])
+        if len(o)<50 or len(l)<50:continue
+        go=min(28,.5*np.percentile(o,10));p=max(1,np.percentile(l,10));g=1.
+        while g>.80 and 255*(p/255)**g<go:g-=.02
+        if g<1:
+            b=t[1];L_=np.maximum(1,b[...,:3].astype(np.float32)@np.float32([.11,.59,.3]));t[1]=np.dstack([np.clip(b[...,:3]*(255*(L_/255)**g/L_)[...,None],0,255).astype(np.uint8),b[...,3]]);dk.append(f'{t[0].split("/")[1]}:{g:.2f}')
+    print(an,'감마',round(gm,2),'더 밝힘',' '.join(dk))
     pos,W,H=shelf(it,3);S=np.zeros((H,W,4),np.uint8);rows={}
     for k,im in it:x,y=pos[k];S[y:y+im.shape[0],x:x+im.shape[1]]=im;w,ox,oy=art[k];rows[k]=[x,y,w,im.shape[0],ox,oy]
     f=f'{AD}/{an}.webp';Image.fromarray(cv2.cvtColor(S,cv2.COLOR_BGRA2RGBA)).save(f,quality=88,method=6,alpha_quality=100,exact=False);b0=os.path.getsize(f)
