@@ -5,12 +5,12 @@
 //  ② 영웅이 보통 몹을 쓰러뜨리면 그 순간이 센 한 방이 된다(때린 쪽으로 튀는 반동·큰 그림). 묵직한 울림(RUMBLE)도 조금 얹는다. 센 타격 뒤에는 AGAIN(.25초)이면 나오고, 잇단 처치끼리는 GAP 을 지킨다.
 //  ③ 한 묶음(.12초)에 다섯 넘게 맞으면 큰 타격 그림(R2400)은 셋에게만: 쓰러진 적 → 겨눈 적 → 영웅에게 가까운 적. 나머지는 절반 크기(아홉부터 .4배)로 짧게. 넷까지는 예전 그대로.
 //     튀는 조각(R1561)도 한 묶음에 넷까지 → 그리는 양이 준다.
-//  ④ 순간이동(E) 도착에 겹치던 옛 흰 번짐(R106·R108)은 .55배로 작고 옅게(몹의 몸이 하얗게 지워졌다). 전용 돌진 그림(R2401)은 그대로.
+//  ④ 순간이동(E) 도착에 겹치던 옛 흰 번짐(R106·R108)은 .48배로 작고 옅게(몹의 몸이 하얗게 지워졌다). 전용 돌진 그림(R2401)은 그대로.
 //  우두머리·중간 우두머리(R2950·R2460 몫), 소환수·동행의 타격, 협동은 건드리지 않는다. 설정 '화면 반동 세기'·움직임 줄이기는 R1560 이 그대로 지킨다.
 //  끄기: localStorage['storyworld.r3790.focus']='{"on":false}'. 점검: window.__STORYWORLD_STRIKE_FOCUS_R3790__.inspect(). 미검증: 실제 PC·휴대폰·자연 플레이.
 (()=>{'use strict';
 if(typeof window==='undefined'||window.__STORYWORLD_STRIKE_FOCUS_R3790__)return;
-const REV='R3790-strike-focus-1',KEY='storyworld.r3790.focus',GAP=.5,AGAIN=.25,BATCH=.12,FREE=4,MAIN=3,BIG=.92,SMALL=.5,TINY=.4,RUMBLE=.32,QUICK=1.7,DASH=.55,SAME=.034;
+const REV='R3790-strike-focus-1',KEY='storyworld.r3790.focus',GAP=.5,AGAIN=.25,BATCH=.12,FREE=4,MAIN=3,BIG=.92,SMALL=.5,TINY=.4,RUMBLE=.32,QUICK=1.7,DASH=.48,SAME=.034;
 const fin=v=>typeof v==='number'&&Number.isFinite(v),G=(f,d)=>{try{const v=f();return v===undefined?d:v;}catch(_){return d;}};
 let on=true;try{if(JSON.parse(localStorage.getItem(KEY)||'null')?.on===false)on=false;}catch(_){}
 const stats={hits:0,strikes:0,kills:0,softened:0,small:0,errors:0};let lastError=null;const fail=e=>{stats.errors++;lastError=String(e?.stack||e).slice(0,240);};
