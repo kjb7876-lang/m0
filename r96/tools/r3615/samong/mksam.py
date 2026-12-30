@@ -4,7 +4,7 @@ import sys,json,os,re,cv2,numpy as np
 T=os.environ.get('SAMTOOLS','/home/user/m0/r96/tools/r1620');sys.path[:0]=['/tmp/ws/bl',T+'/sets'];from PIL import Image
 import pack,importlib.util
 O='/tmp/ws/out1';R='/home/user/m0/r96';AD=f'{R}/runtime-text/assets/r3616';os.makedirs(AD,exist_ok=True);OLD='/tmp/sm/bl/fin';pack.FIN=O
-src=open(T+'/sets/build.py').read().split("if __name__=='__main__'")[0];src=src.replace('from setkit import *;','');B={};exec(compile(src,'build','exec'),B);B['FIN']=O
+src=open(T+'/sets/build.py').read().split("if __name__=='__main__'")[0];src=src.replace('from setkit import *;','');B={};exec(compile(src,'build','exec'),B);B['FIN']='/tmp/ws/finmeta'
 P=json.load(open('/tmp/ws/packs.json'));lum=lambda b:b[...,:3].astype(np.float32)@np.float32([.11,.59,.3])
 def full(k):
     """긴 물건의 조각: 통째로 구운 그림에서 옛 조각 자리를 오려 낸다"""
@@ -29,10 +29,14 @@ def tone(n,o):
     # 빛깔 진하기도 옛 그림의 1.15배까지만(수묵 톤: 어두운 나무가 붉게 뜨지 않게)
     ch=lambda i,m:(i[...,:3].astype(np.float32).max(2)-i[...,:3].astype(np.float32).min(2))[m].mean();q=float(np.clip(1.15*ch(o,o[...,3]>200)/max(1,ch(c,n[...,3]>200)),.5,1))
     Y=lum(c)[...,None];return np.dstack([np.clip(Y+(c-Y)*q,0,255).astype(np.uint8),n[...,3]]),g
+def small(a):
+    H,W=a.shape;q=max(1,max(W,H)//110);c=np.array(Image.fromarray(a).resize((max(1,W//q),max(1,H//q)),Image.BOX));n,_,st,_=cv2.connectedComponentsWithStats((c>90).astype(np.uint8),connectivity=8);t=st[1:,4].sum() if n>1 else 1;return sum(st[i,4]<.012*t for i in range(1,n))
+KEEP=r's2_(chalkwall|guardshade)|re_smudge_n|ra_blacksun_n|rg_michaela'   # 벽에 번진 분필 얼룩·비친 그림자·유리에 문지른 자국·하늘의 검은 해는 벽·하늘 그림이고 미카엘라는 사람이다: 2D 그대로 둔다
 def one(an):
     f,p=next((f,p) for f,p in P if an in p['atlas']);at=p['atlas'][an];S=cv2.imread(f'{R}/runtime-text/{at[0]}',-1);N=S.copy();new=[];stay=[];odd=[]
     for k,a in p['art'].items():
         if a[0]!=an:continue
+        if re.match(KEEP,k):stay.append(k);continue
         x,y,w,h,ox,oy=a[1:7]
         if os.path.exists(f'{O}/{k}.png'):im,nx,ny,_=pack.load(k,2);x0,y0=(0,0) if abs(im.shape[1]-w)<3 and abs(im.shape[0]-h)<3 else (nx-ox,ny-oy)   # 크기가 같으면 그대로 겹친다(묶은 뒤 원점만 손본 물건이 있다)
         else:
@@ -46,10 +50,19 @@ def one(an):
         nn,lb,st,_=cv2.connectedComponentsWithStats((cell[...,3]>40).astype(np.uint8),connectivity=8)   # 옛 그림에 없던 자리의 떨어진 조각은 걷는다
         for i in range(1,nn):
             q=lb==i
-            if st[i,4]<.02*(lb>0).sum() and not mask[q].any():cell[cv2.dilate(q.astype(np.uint8),np.ones((3,3),np.uint8))>0]=0
+            if st[i,4]<.06*(lb>0).sum() and (mask[q]>0).mean()<.05:cell[cv2.dilate(q.astype(np.uint8),np.ones((3,3),np.uint8))>0]=0
+        nn,lb,st,_=cv2.connectedComponentsWithStats((cell[...,3]>40).astype(np.uint8),connectivity=8);n0=cv2.connectedComponents((old[...,3]>40).astype(np.uint8),connectivity=8)[0]   # 옛 그림보다 조각이 많으면 작은 것부터 걷는다
+        for i in sorted(range(1,nn),key=lambda i:st[i,4])[:max(0,nn-n0)]:
+            if st[i,4]<.012*(lb>0).sum():cell[cv2.dilate((lb==i).astype(np.uint8),np.ones((3,3),np.uint8))>0]=0
+        oa=old[...,3]
+        if small(cell[...,3])>max(1,small(oa)):   # 가는 선이 화면 크기에서 끊겨 점으로 남으면 옛 윤곽의 진하기로 잇는다
+            c2=pack.bleed(cell.copy());m=(oa!=cell[...,3])&(cv2.dilate((cell[...,3]>0).astype(np.uint8),np.ones((13,13),np.uint8))>0);cell[m,:3]=c2[m,:3];cell[m,3]=oa[m]
+        if ((oa>12)&(oa<215)).sum()>.16*(oa>12).sum() and small(np.minimum(cell[...,3],oa))<=max(1,small(oa)):cell[...,3]=np.minimum(cell[...,3],oa)   # 가장자리가 벽으로 스며드는 얼룩은 옛 번짐 그대로
         ps=B['posts']([k]).get(k)
         if ps:cell=ps(cell)
-        cell,g=tone(cell,old);N[y:y+h,x:x+w]=pack.bleed(cell);new.append(k)
+        cell,g=tone(cell,old);
+        if 'airrift' in k:m=(old[...,3]>200)&(cell[...,3]>200);cell[m,:3]=np.maximum(cell[m,:3],(old[m,:3]*.85).astype(np.uint8))   # 갈라진 틈 속은 새까맣지 않은 밤빛
+        N[y:y+h,x:x+w]=pack.bleed(cell);new.append(k)
         if iou<.86 or lost>.02*(im[...,3]>60).sum():odd.append([k,round(float(iou),2),int(lost)])
     Image.fromarray(cv2.cvtColor(N,cv2.COLOR_BGRA2RGBA)).save(f'{AD}/{an}.webp',quality=88,method=6,alpha_quality=100,exact=False);print(an,'새',len(new),'옛',stay,'어긋남',odd,os.path.getsize(f'{AD}/{an}.webp')//1024,'KB');return {'new':new,'stay':stay}
 if __name__=='__main__':

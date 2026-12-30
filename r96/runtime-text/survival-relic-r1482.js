@@ -182,7 +182,7 @@ function drawFinalGround(t){if(!F)return;const tile=G(()=>TILE,64),z=G(()=>zoom,
  if(F.zone){const left=Math.max(0,F.zone.at-t),pulse=.5+.5*Math.sin(t*9);for(const s of F.zone.spots){const q=project(s.x,s.y),rx=FINAL.zoneR*tile*z;
    texture(VFX.heal,q.x,q.y,rx*2,rx,{alpha:.45+.2*pulse,angle:t*.4});
    ctx.save();try{ctx.globalAlpha=.75;ctx.strokeStyle='#9fe8c8';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse?.(q.x,q.y,rx,rx*.5,0,0,Math.PI*2);ctx.stroke();/* 임시 코드 테두리 */
-    ctx.globalAlpha=.9;ctx.fillStyle='#eafff5';ctx.font='bold '+Math.round(14*Math.max(.8,z))+'px sans-serif';ctx.textAlign='center';ctx.fillText(left.toFixed(1),q.x,q.y-rx*.55);}finally{ctx.restore();}}}
+    ctx.globalAlpha=.9;ctx.fillStyle='#eafff5';ctx.font='bold '+Math.round(14*Math.max(.8,z))+'px "Nanum Myeongjo","SWFace","Noto Serif KR",Batang,serif';ctx.textAlign='center';ctx.fillText(left.toFixed(1),q.x,q.y-rx*.55);}finally{ctx.restore();}}}
  /* R1486: 저사양에서도 연결선·방패는 남긴다(전에는 통째로 빠져 왜 안 깎이는지 안 보였다) — 저사양은 실선·고정 밝기 */
  if(F.obAlive>0&&living(F.boss)){const qb=project(F.boss.x,F.boss.y);ctx.save();try{ctx.globalAlpha=low?.36:.32+.12*Math.sin(t*5);ctx.strokeStyle='#8fd4ff';ctx.lineWidth=2;if(!low)ctx.setLineDash?.([6,6]);
    for(const o of F.obs){if(!living(o))continue;const q=project(o.x,o.y);ctx.beginPath();ctx.moveTo(q.x,q.y-actorHeight()*.9);ctx.lineTo(qb.x,qb.y-actorHeight());ctx.stroke();}ctx.setLineDash?.([]);}finally{ctx.restore();}/* 임시 코드 연결선 */

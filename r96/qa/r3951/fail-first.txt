@@ -1,0 +1,37 @@
+FAIL 파일이 있다 
+FAIL runtime-text 사본 = client-source 
+FAIL index.html 태그 
+FAIL verify-r96-public.py 기대 목록 
+FAIL CI 검사 줄 
+FAIL 튀어 오른다(엔진이 자르는 21 안) 0
+ok   땅에 닿으면 멈춘다
+ok   땅 밑으로 꺼지지 않는다
+FAIL 작게 한 번 더 튄다 [4,0]
+FAIL 닿을 때 소리는 한 번 []
+FAIL 소리는 닿는 순간 []
+ok   자리는 그대로
+ok   예전에 떨어진 것(불러온 저장)은 튀지 않고 소리도 없다
+ok   시각이 앞선 저장도 조용하다
+ok   시각이 없는 구슬도 그대로
+FAIL 한꺼번에 여럿이 떨어져도 소리는 한 번 []
+FAIL 방이 바뀌거나 없어도 탈이 없다 
+ok   끄면 예전 그대로
+FAIL 소리 함수가 없어도 탈이 없다 
+FAIL 떨어지는 동안은 줍지 않는다(그대로 남음) 
+FAIL 닿고 한 박자 쉰다 
+ok   그다음 줍는다
+ok   오래된 구슬은 바로
+ok   시각이 없는 구슬은 바로
+ok   시각이 앞선 저장도 바로
+ok   모듈이 없으면 예전처럼 바로
+FAIL 떠 있는 동안 숫자는 안 뜬다 
+ok   닿으면 숫자가 뜬다
+FAIL 숫자도 같은 글꼴 [["+4","bold 11px sans-serif"]]
+FAIL 캔버스 글씨에 맑은 고딕·기본 고딕이 남지 않는다 ["runtime-text/index.html:349 '11px \"Malgun Gothic\",sans-serif'","runtime-text/index.html:355 '11px \"Malgun Gothic\",sans-serif'","runtime-text/index.html:356 '10px \"Malgun Gothic\",sans-serif'","runtime-text/index.html:1170 '11px sans-serif'","runtime-text/index.html:4777 `bold ${compact?14:16}px \"Malgun Gothic\",sans-serif`","runtime-text/index.html:4779 `bold ${compact?9:11}px \"Malgun Gothic\",sans-serif`","runtime-text/index.html:5425 'bold 11px \"Malgun Gothic\",sans-serif'","runtime-text/index.html:5672 '10px \"Malgun Gothic\",sans-serif'","runtime-text/index.html:6694 '11px \"Malgun Gothic\",sans-serif'","runtime-text/index.html:6695 '16px \"Malgun Gothic\",sans-serif'","runtime-text/index.html:7440 'bold '+font+'px \"Malgun Gothic\",sans-serif'","runtime-text/index.html:8286 '10px \"Malgun Gothic\",sans-serif'","runtime-text/index.html:9207 '11px \"Malgun Gothic\",sans-seri
+ok   명조는 12px 아래로 쓰지 않는다
+FAIL 막기를 가르칠 때 단추 이름도 말한다 
+FAIL 비키기를 가르칠 때 단추 이름도 말한다(휴대폰은 회피) 
+ok   단추 이름은 그대로
+FAIL 19/34
+FAIL 닿으면 표지가 뜬다 []
+FAIL 1/37

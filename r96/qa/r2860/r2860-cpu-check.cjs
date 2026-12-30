@@ -19,8 +19,8 @@ const F='spirit-beast-3d-r2860.js',src=text(path.join(SRC,F)),w={performance:{no
 ok(!!B3,'새 파일이 열림');const pu=B3?.pure;
 if(pu){const D=Math.PI/180,C=45*D,rel=y=>{let a=(y-C)%(2*Math.PI);if(a>Math.PI)a-=2*Math.PI;if(a<=-Math.PI)a+=2*Math.PI;return a/D;};
  ok(near(rel(pu.face(1,-1,C,1)),90,.01)&&near(rel(pu.face(-1,1,C,1)),-90,.01),'오른쪽·왼쪽으로 가면 그쪽 옆모습');
- ok(Math.abs(rel(pu.face(1,1,C,1)))>=40&&Math.abs(rel(pu.face(-1,-1,C,-1)))<=130,'정면·정뒤로는 돌지 않아 늘 생김새가 읽힘',[rel(pu.face(1,1,C,1)),rel(pu.face(-1,-1,C,-1))]);
- {const R=[];for(let k=0;k<24;k++){const t=k*Math.PI/12;R.push(Math.abs(rel(pu.face(Math.sin(t),Math.cos(t),C,1))));}ok(R.every(v=>v<=96),'얼굴이 카메라 뒤로 돌아가지 않음(R2865: 뒤로 22도 돌면 양·매머드의 눈이 안 보였다)',R.map(v=>+v.toFixed(0)));ok(R.every(v=>v>=64&&v<=114),'어느 쪽으로 가도 몸 길이가 읽히는 옆모습(2D 보다 짧은 덩어리로 안 보이게)',R.map(v=>+v.toFixed(0)));}
+ ok(Math.abs(rel(pu.face(1,1,C,1)))>=25&&Math.abs(rel(pu.face(-1,-1,C,-1)))<=150,'정면·정뒤로는 돌지 않아 늘 생김새가 읽힘',[rel(pu.face(1,1,C,1)),rel(pu.face(-1,-1,C,-1))]);
+ {const R=[];for(let k=0;k<24;k++){const t=k*Math.PI/12;R.push(Math.abs(rel(pu.face(Math.sin(t),Math.cos(t),C,1))));}ok(R.every(v=>v<=150),'온전한 뒷모습으로는 돌지 않음(R3900 사용자 "적이나 진행방향을 바라보면서": 위쪽 적을 볼 때는 뒤로도 돈다, 전에는 96도까지)',R.map(v=>+v.toFixed(0)));ok(R.every(v=>v>=25&&v<=150),'어느 쪽으로 가도 몸 길이가 읽히는 옆모습(2D 보다 짧은 덩어리로 안 보이게)',R.map(v=>+v.toFixed(0)));}
  {/* R2865: 날개 큰 영물이 영웅 몸에 붙어 한 덩어리로 보이지 않게 화면 옆으로 비켜 선다. 화면 가로 = x-y */const O={x:10,y:10},A=(id,x,y)=>{const p=pu.aside?.(id,{x,y,owner:O});return p?[p.x,p.y]:[NaN,NaN];},w=p=>(p[0]-p[1])/Math.SQRT2;
   const L=A('phoenix',9.02,10.1),Rr=A('phoenix',10.98,9.9),l0=(9.02-10.1)/Math.SQRT2;ok(near(w(L)-l0,-.4,.02)&&near(w(Rr)+l0,.4,.02),'영웅 곁의 불사조는 바깥쪽으로 0.4칸 더 비켜 선다',[w(L)-l0,w(Rr)+l0]);
   ok(near(L[0]+L[1],19.12,1e-6),'앞뒤 자리는 그대로');ok(JSON.stringify(A('phoenix',13,10))==='[13,10]','영웅에게서 떨어져 싸울 때는 제자리');ok(['tiger','clock-rabbit','dart-frog'].every(i=>JSON.stringify(A(i,9.02,10.1))==='[9.02,10.1]'),'몸이 작거나 긴 영물은 제자리');
