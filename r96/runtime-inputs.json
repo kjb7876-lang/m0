@@ -20342,7 +20342,17 @@
     "props-3d-r3615-p7.js",
     "props-3d-r3615-p8.js",
     "props-3d-r3615-p9.js",
-    "samong-props-3d-r3616.js"
+    "samong-props-3d-r3616.js",
+    "assets/r1522/b4-stamp/atk_down6.webp",
+    "assets/r1522/b4-stamp/atk_side6.webp",
+    "assets/r1522/b4-stamp/atk_up6.webp",
+    "assets/r1522/b4-stamp/death_side6.webp",
+    "assets/r1522/b4-stamp/hit_side3.webp",
+    "assets/r1522/b4-stamp/idle_side4.webp",
+    "assets/r1522/b4-stamp/walk_down4.webp",
+    "assets/r1522/b4-stamp/walk_side6.webp",
+    "assets/r1522/b4-stamp/walk_up4.webp",
+    "samong-r1522-b4-data.js"
   ],
   "mediaPaths": [
     "assets/final42-r88/effects/081/atlas.png",
@@ -21417,5 +21427,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "56d324cae9f66aa236e6bfcc61afcdfc19ed7f5ea7d21dc3025f1d7f0bdccd0c"
+  "runtimeManifestSHA256": "22fdfa13317c0b345b62ea001691cef65b3133f11eeba87e526970789bbdebb3"
 }
