@@ -152,7 +152,7 @@ function meleeHealth(e){
  if(Number.isFinite(e.r1149BaseHp))e.r1149BaseHp*=k;
  e.meleeHpSW35=k;
 }
-/* R2291: 색 변형으로 대신 선 몹도 원래 몹의 공격 방식을 그대로 쓴다 *//* R2680: 보이는 몸의 역할을 알면 그 몸대로 싸운다(칼 든 몸이 원래 몹의 탄을 쏘지 않게) */const nameOf=e=>!e?.r2291?e?.name:RULES()?.roles?.()&&(NAMES[keyOf(e.name)]||RULES().pure.named(e.name)==='melee')?e.name:window.__STORYWORLD_MOB_ROSTER_R2291__?.combatName(e);
+/* R2291: 색 변형으로 대신 선 몹도 원래 몹의 공격 방식을 그대로 쓴다 *//* R2680: 보이는 몸의 역할을 알면 그 몸대로 싸운다(칼 든 몸이 원래 몹의 탄을 쏘지 않게) */const nameOf=e=>!e?.r2291?e?.name:!e.r2291.keep/* R3460 */&&RULES()?.roles?.()&&(NAMES[keyOf(e.name)]||RULES().pure.named(e.name)==='melee')?e.name:window.__STORYWORLD_MOB_ROSTER_R2291__?.combatName(e);
 function eligible(e){return !!(e&&!fixedFoe(e)&&effRole(e)==='ranged'&&e.hp>0&&e.spawnState==='active'&&!e.disabled&&!major(e)&&kindFor(nameOf(e))&&!RULES()?.resting?.(e)/* R2680 아직 못 봤거나 놓친 몹은 쏘지 않는다 */);}
 const bossLike=e=>!!(e&&(e.boss||e.midboss));
 // 그 맵(방)의 일반 몹 종류 — 죽은 몹도 센다(보스전 땐 몹이 다 죽어 있을 수 있음). 방마다 캐시.
