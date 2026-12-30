@@ -1,11 +1,10 @@
-// R2815 뭉개져 보이던 몹(반복된 추락)을 새로 짓고, 다른 몹들의 자세를 다듬은 것(자비 교정관·새빛호텔 화재 기록·옥상 기억 잔향은 R3825~R3827 로 옮김) CPU 검사. 재는 것은 ../mob3d/hull.cjs, 뻗은 팔은 ../r2805/reach.cjs. 한 종만: node r2815-cpu-check.cjs <종류>
+// R2815 다른 몹들의 자세를 다듬은 것(자비 교정관·새빛호텔 화재 기록·옥상 기억 잔향·반복된 추락은 R3825~R3828 로 옮김) CPU 검사. 재는 것은 ../mob3d/hull.cjs, 뻗은 팔은 ../r2805/reach.cjs. 한 종만: node r2815-cpu-check.cjs <종류>
 const L=[
  {kind:'relief238',name:'찢어진 사진의 망령',zone:'u201',glb:'assets/mob3d/r2815-torn-photo-wraith.glb',art:'assets/r1394/08-torn-photo-wraith/',samong:'sz115-S06-1',turn:35},
  {kind:'relief158',name:'백은 없는 그림자',zone:'hando03',glb:'assets/mob3d/r2815-shadow-without-white.glb',art:'assets/r1390/03-shadow-without-white/',turn:45},
  {kind:'relief150a',name:'시간핵의 명령 파동 1',zone:'kair03',glb:'assets/mob3d/r2815-kair03-timecore-order-wave-1.glb',art:'assets/r1395/105-kair03-timecore-order-wave-1/',twin:'relief150',turn:45},
  {kind:'relief231',name:'붉은 교정 표시',zone:'u201',glb:'assets/mob3d/r2815-red-correction-mark.glb',art:'assets/r1394/15-red-correction-mark/',samong:'sz115-S06-1',turn:40},
  {kind:'gate48',name:'시간수문장 48',zone:'kair02',glb:'assets/mob3d/r2815-kair02-time-gatekeeper-48.glb',art:'assets/r1395/180-kair02-time-gatekeeper-48/',others:['상위수문장 49','대수문장 01'],turn:40},
- {kind:'relief167',name:'반복된 추락의 인과 잔향',zone:'murder03',glb:'assets/mob3d/r2815-repeated-fall-causality-echo.glb',art:'assets/r1452/12-repeated-fall-causality-echo/',turn:35},
 ];
 require('../mob3d/hull.cjs')('R2815',__filename,L);
 // 옆자락(서 있을 때와 공격 첫 자세가 같은지)은 모두, 뻗기는 팔이나 창으로 때리는 몹만 본다.

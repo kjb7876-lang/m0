@@ -6933,6 +6933,21 @@
       "sha256": "63026360d67499a2c53a0857bdbbdac78c3bee8c6e7c7342894192245238da9a"
     },
     {
+      "path": "assets/mob3d/r3828-repeated-fall-causality-echo.glb",
+      "bytes": 690244,
+      "sha256": "ec3c07a148abcbb1ea6c131c14dad5eb13a4266dbe69696c03b21f5d98b282c9"
+    },
+    {
+      "path": "assets/mob3d/r3829-rain-crosswalk-echo.glb",
+      "bytes": 716236,
+      "sha256": "638b9fb3e54ff03a592c3df100e85ff7b17c920dffa49b44fc0a964c93211c94"
+    },
+    {
+      "path": "assets/mob3d/r3830-root-spilled-afterimage.glb",
+      "bytes": 678028,
+      "sha256": "c2f436228470166373b571f188f68c4eb98476ca4c92385e36a553c7afc41788"
+    },
+    {
       "path": "assets/murder/hotel_clerk.png",
       "bytes": 379123,
       "sha256": "e2d0f504bef1ddddbd61e9dcaf1c5b9705fd41eb2dd393e0ed23e61d096532fb"
@@ -48474,8 +48489,8 @@
     },
     {
       "path": "assets/r2822/mob-shade.bin",
-      "bytes": 1035121,
-      "sha256": "a4a67c9e49395e39d9f92674d6a127af56a4c245e4ab354a465d87814528c0b4"
+      "bytes": 1054873,
+      "sha256": "496316931d9f23a3024c51d0e2780d4974d7df158b2fa759362a883b7c7f6e37"
     },
     {
       "path": "assets/r283/hwando/index.json",
@@ -103694,8 +103709,8 @@
     },
     {
       "path": "mob-3d-hf-r1410.js",
-      "bytes": 148233,
-      "sha256": "4917a904ceebe8dedf738468d5143f9983868f2ea1562f847ad984cf4631a283"
+      "bytes": 148500,
+      "sha256": "80ec98856d09e0d086e360a69dfc699c2e8f33932e5d04783bc5a654dcdd56f7"
     },
     {
       "path": "mob-3d-hq-r1339.js",
@@ -105988,8 +106003,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 21197,
-  "totalBytes": 3023123925,
+  "fileCount": 21200,
+  "totalBytes": 3025228452,
   "webHTMLSha256": "06acda523709348254efb3783c3f09ba61398a4f5c166963cc57865bb88a0acc",
   "largest": [
     {

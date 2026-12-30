@@ -1,6 +1,6 @@
-// R3810·R3812~R3827 품질이 낮던 사람 꼴 몹 열일곱(규칙을 어기지 않는 마네킹·결말 접합체·백의 구속자·피로 꿰맨 전령·약을 갈망하는 자·성벽 침식 봉인병·불면병동 무안 환자·박수치는 객석의 잔영·최초명령 훈련파동·흑장미 귀막은 신도·외계 침공군·격리실 감염 의료인·검은 고리의 대련생·다시 일으켜 세워진 도전자·기계화 제8단계 자비 교정관·옥상으로 돌아온 기억 잔향·새빛호텔 화재 기록의 잔향)을 거리장으로 새로 빚은 모델과 새 동작.
+// R3810·R3812~R3830 품질이 낮던 사람 꼴 몹 스물(규칙을 어기지 않는 마네킹·결말 접합체·백의 구속자·피로 꿰맨 전령·약을 갈망하는 자·성벽 침식 봉인병·불면병동 무안 환자·박수치는 객석의 잔영·최초명령 훈련파동·흑장미 귀막은 신도·외계 침공군·격리실 감염 의료인·검은 고리의 대련생·다시 일으켜 세워진 도전자·기계화 제8단계 자비 교정관·옥상으로 돌아온 기억 잔향·새빛호텔 화재 기록의 잔향·반복된 추락의 인과 잔향·빗속 횡단보도의 기억 잔향·뿌리에서 쏟아진 잔영)을 거리장으로 새로 빚은 모델과 새 동작.
 //  ① ../mob3d/hull.cjs(판정·표·파일·다섯 동작의 모습) ② 무게: 파일 760KB·면 1만 5천 아래 ③ 디딘 발이 미끄러지지 않고, 어느 동작에서도 바닥을 뚫지 않으며, 쉬기·걷기는 끝과 처음이 이어진다
-//     다리 없이 떠다니는 몹(sit 없음)은 발 대신, 떠 가는 내내 땅에서 떨어져 있는지를 본다
+//     다리 없이 떠다니는 몹(sit 없음)은 발 대신, 떠 가는 내내 땅에서 떨어져 있는지를 본다. 두 손으로 기는 몹(crawl)은 발 대신, 들었다 짚는 손을 본다
 //  ④ 공격에서 가장 앞에 닿는 덩이는 .44~.54초에 가장 빠르다 ⑤ 앞 판 모델은 지우지 않는다 ⑥ 옆자락·뻗기 공용 검사(뻗기는 팔이나 무기로 때리는 몹만, 머리로 들이받는 butt 는 뺌) ⑦ 그 몹만의 모습(R1963·R1964·R1980 검사에서 옮김, R2808 검사는 두 종 모두 여기로 옮겨 없앰). 한 종만: node r3810-cpu-check.cjs <종류>
 'use strict';const fs=require('fs'),path=require('path'),RT=path.join(__dirname,'../../runtime-text/');
 const L=[
@@ -33,6 +33,12 @@ const L=[
  {kind:'relief166',edge:{color:0x15131a,width:.034,opacity:.92,pale:false},name:'옥상으로 돌아온 기억 잔향',zone:'murder03',glb:'assets/mob3d/r3826-rooftop-memory-echo.glb',oldGlb:'assets/mob3d/r2815-murder03-rooftop-memory-echo.glb',art:'assets/r1395/120-murder03-rooftop-memory-echo-1/',turn:50,walk:1.20,H:[1.45,1.95]},
  {kind:'relief162',edge:{color:0x15131a,width:.034,opacity:.92,pale:false},name:'새빛호텔 화재 기록의 잔향',zone:'murder02',glb:'assets/mob3d/r3827-saebit-hotel-fire-echo.glb',oldGlb:'assets/mob3d/r2815-saebit-hotel-fire-echo.glb',art:'assets/r1452/11-saebit-hotel-fire-echo/',turn:50,walk:1.16,H:[1.45,1.95],
   own({S,ok}){const P=S.pose('Attack',.5),R=S.pose('Attack',.38),z=Math.max(...P.map(p=>p[2])),y=Math.max(...R.map(p=>p[1])),h=Math.max(...S.pose('Idle',0).map(p=>p[1]));ok(y>h+.15,'손을 머리 위로 치켜든 뒤 내리덮음 '+(y-h).toFixed(2)+', 앞 '+z.toFixed(2));}},
+ {kind:'relief167',edge:{color:0x15131a,width:.034,opacity:.92,pale:false},name:'반복된 추락의 인과 잔향',zone:'murder03',glb:'assets/mob3d/r3828-repeated-fall-causality-echo.glb',oldGlb:'assets/mob3d/r2815-repeated-fall-causality-echo.glb',art:'assets/r1452/12-repeated-fall-causality-echo/',turn:35,walk:1.20,H:[1.45,1.95],
+  own({S,ok}){const top=t=>Math.max(...S.pose('Attack',t).map(p=>p[1])),h=Math.max(...S.pose('Idle',0).map(p=>p[1]));ok(top(.38)>h+.12,'지붕째 떠올랐다가 '+(top(.38)-h).toFixed(2));ok(top(.57)<h-.12,'곤두박질침 '+(top(.57)-h).toFixed(2));}},
+ {kind:'relief159',edge:{color:0x15131a,width:.034,opacity:.92,pale:false},name:'빗속 횡단보도의 기억 잔향',zone:'murder01',glb:'assets/mob3d/r3829-rain-crosswalk-echo.glb',oldGlb:'assets/mob3d/r2819-rain-crosswalk-echo.glb',art:'assets/r1395/115-murder01-rain-crosswalk-echo-1/',turn:45,walk:1.20,H:[1.45,1.95],
+  own({S,ok}){const w=t=>{const x=S.pose('Attack',t).filter(p=>p[1]>.9).map(p=>p[0]);return Math.max(...x)-Math.min(...x);};ok(w(.38)>1.1,'두 갈고리를 벌렸다가 '+w(.38).toFixed(2));const h=S.pose('Attack',.56),z=Math.max(...h.map(p=>p[2])),f=h.filter(p=>p[2]>z-.12),m=Math.max(...f.map(p=>Math.abs(p[0])));ok(f.some(p=>p[0]>.01)&&f.some(p=>p[0]<-.01)&&m<.25,'양쪽에서 감아 검 '+m.toFixed(2));}},
+ {kind:'relief190',edge:{color:0x15131a,width:.034,opacity:.92,pale:false},name:'뿌리에서 쏟아진 잔영',zone:'dist05',samong:'sz115-S01-2',glb:'assets/mob3d/r3830-root-spilled-afterimage.glb',oldGlb:'assets/mob3d/r2817-root-spilled-afterimage.glb',art:'assets/r1394/02-root-spilled-afterimage/',sit:true,crawl:true,turn:50,walk:1.24,H:[.95,1.45],
+  own({S,rest,ok}){const low=rest.filter(p=>p[1]<.35),d=k=>Math.max(...low.map(p=>p[k]))-Math.min(...low.map(p=>p[k]));ok(d(0)>1.2&&d(2)>1.2,'바닥에 퍼진 뿌리 '+d(0).toFixed(2)+'×'+d(2).toFixed(2));}},
  ].map(m=>({eye:[8,18],tri:[8000,15000],low:.04,deathLow:.09,...m}));
 module.exports=L;const only=process.argv[2];if(require.main===module&&only)require('../mob3d/hull.cjs')('R3810',__filename,L);else if(require.main===module)(async()=>{let n=0,bad=0;const ok=(c,m)=>{if(c)n++;else{bad++;process.exitCode=1;console.log('FAIL '+m);}};
  for(const m of L){const F=RT+m.glb,T=s=>m.name+' '+s;ok(fs.existsSync(RT+m.oldGlb),T('⑤ 앞 판 보존'));ok(fs.existsSync(F),T('새 모델 파일'));if(!fs.existsSync(F))continue;
@@ -43,7 +49,7 @@ module.exports=L;const only=process.argv[2];if(require.main===module&&only)requi
   for(const [c,d] of [['Idle',3.2],['Walk',W]]){const a=S.pose(c,0),z=S.pose(c,d-1e-4);let q=0;for(let i=0;i<a.length;i+=7)q=Math.max(q,Math.hypot(a[i][0]-z[i][0],a[i][1]-z[i][1],a[i][2]-z[i][2]));ok(q<.02,T('③ '+c+' 이음매 '+q.toFixed(3)));}
   // 디딘 발: 바닥에 붙은 동안 두 발 모두 고르게 뒤로 간다
   if(!m.sit){let y=9;for(let i=0;i<=24;i++)y=Math.min(y,lo(S.pose('Walk',W*i/24)));ok(y>.02,T('③ 떠 가는 내내 땅에서 떨어짐 '+y.toFixed(3)));}
-  else for(const [s,t0] of [[1,.12],[-1,.62]]){const w=S.pose('Walk',t0*W),ft=w.map((q,i)=>i).filter(i=>w[i][0]*s>.05&&w[i][1]<.04),z=[];for(let t=(t0-.05)*W;t<=(t0+.26)*W;t+=1/60){const P=S.pose('Walk',t);z.push(ft.reduce((a,i)=>a+P[i][2],0)/ft.length);}
+  else for(const [s,t0] of [[1,.12],[-1,.62]]){const w=S.pose('Walk',t0*W),up=m.crawl&&S.pose('Walk',((t0+.66)%1)*W),ft=w.map((q,i)=>i).filter(i=>w[i][0]*s>.05&&w[i][1]<.04&&(!up||up[i][1]>.12)),z=[];for(let t=(t0-.05)*W;t<=(t0+.26)*W;t+=1/60){const P=S.pose('Walk',t);z.push(ft.reduce((a,i)=>a+P[i][2],0)/ft.length);}
    ok(ft.length>15,T('③ 발바닥 점 '+ft.length));const v=z.slice(1).map((x,i)=>x-z[i]),mean=v.reduce((a,x)=>a+x,0)/v.length;let e=0,q=0;for(const x of v){e+=x-mean;q=Math.max(q,Math.abs(e));}ok(mean<-.004,T('③ 디딘 발이 뒤로 감 '+mean.toFixed(4)));ok(q<.03,T('③ 디딘 발 미끄러짐 '+q.toFixed(3)+'m'));}
   if(m.own)m.own({S,rest:S.pose('Idle',0),ok:(c,q)=>ok(c,T('⑦ '+q))});
   // 때리는 끝
