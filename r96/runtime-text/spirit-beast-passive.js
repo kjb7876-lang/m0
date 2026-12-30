@@ -264,6 +264,8 @@
     return null;
   }
   const standing = (e, r) => positioned(e) && e.hp > 0 && !e.deadRecorded && !e.dead && !e.ally && !e.friendly && r.enemies.includes(e);
+  // R3901: a long body needs more room, or its head ends up inside the enemy's.
+  const ROOM = {mammoth: .35, phoenix: .2, thunderbird: .2};
   // A free spot at the enemy's left or right flank on the hero's side of it (R3900: never beyond the enemy, where
   // the beast would look back at the hero), from which the body can reach it without crossing a wall or a closed door.
   function spot(c, e, side) {
@@ -274,7 +276,7 @@
     const front = near ? [1, .6, .8] : [1, .5, .75, 1.3, 1.6];
     for (const [flank, turns, open] of [[side, front, 1], [side, [1, 1.25, .75, 1.5]], [-side, front, 1],
       [-side, [1, 1.25, .75, 1.5]], [side, [.5, 1.9, 2.4, 2.9]], [-side, [.5, 1.9, 2.4, 2.9]]]) for (const k of [1, .75, .5]) {
-      const d = Math.max(1.6, edge + 1.35) * k;
+      const d = (Math.max(1.6, edge + 1.35) + (near ? 0 : ROOM[c.id] || 0)) * k;
       if (d < edge + .3) break;
       for (const turn of turns) {
         const a = home + flank * turn;
