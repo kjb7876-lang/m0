@@ -20255,7 +20255,6 @@
     "samong-r1522-a4b1-data.js",
     "assets/mob3d/r3760-samong-black-sun-patrol.glb",
     "assets/mob3d/r3810-rule-keeping-mannequin.glb",
-    "assets/mob3d/r3811-mechanized-prison-knight.glb",
     "assets/mob3d/r3812-ending-splice.glb",
     "assets/mob3d/r3813-white-coat-restrainer.glb",
     "assets/mob3d/r3814-stitched-herald.glb",
@@ -21335,5 +21334,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "fc3d5323c245b1848806c59a5d306501b38eb6c70dd8542ce79d42dca814b81f"
+  "runtimeManifestSHA256": "99476e66eb04d917fa0b8b535854be368f608ee654a844cd6230b57a462a9335"
 }

@@ -63,8 +63,9 @@ function installFlip(){const M=window.__STORYWORLD_ENEMY_MOTION_R51__;if(!M||typ
  window.__STORYWORLD_ENEMY_MOTION_R51__=Object.freeze({...M,__r208:true,flip(e,f,fallback){if(prefs.on&&f&&(f.r208Mob||f.r200Shade)&&typeof f.flip==='boolean'){stats.flips=(stats.flips||0)+1;return f.flip;}return base.call(this,e,f,fallback);}});return true;}
 let tries=0;(function arm(){try{install();installFlip();}catch(e){fail(e);}if(++tries<80&&typeof setTimeout==='function')setTimeout(arm,250);})();
 // 땅에 붙이기: R109 호버는 visualLiftPx 가 이미 양수면 손대지 않는다 → 아주 작은 값(0.001px)을 잠깐 넣어 막는다. R206 은 0.5px 이하를 접지로 본다.
+const stands=e=>{try{return window.__STORYWORLD_MOB3D_R1410__?.grounded?.(e)===true;}catch(_){return false;}};// R3810 새 3D 몹 가운데 땅을 걷는 몹
 if(typeof drawEnemy==='function'){const base=drawEnemy;drawEnemy=function(e,...a){let lift=null;
- try{if(prefs.on&&e&&e.r208Mob&&e.hp>0){const own=Object.prototype.hasOwnProperty.call(e,'visualLiftPx');lift={own,old:e.visualLiftPx};e.visualLiftPx=.001;stats.grounded++;}}catch(err){fail(err);}
+ try{if(prefs.on&&e&&(e.r208Mob||stands(e))&&e.hp>0){const own=Object.prototype.hasOwnProperty.call(e,'visualLiftPx');lift={own,old:e.visualLiftPx};e.visualLiftPx=.001;stats.grounded++;}}catch(err){fail(err);}
  try{return base.call(this,e,...a);}finally{if(lift){if(lift.own)e.visualLiftPx=lift.old;else delete e.visualLiftPx;}}};}
 function set(p){prefs={...prefs,...p};try{localStorage.setItem(KEY,JSON.stringify(prefs));}catch(_){}return{...prefs};}
 window.__STORYWORLD_STORY_MOBS_R208__=Object.freeze({revision:REV,set,assign,ruleFor,rules:RULES.map(r=>({zone:r.zone,re:String(r.re),id:r.id})),
