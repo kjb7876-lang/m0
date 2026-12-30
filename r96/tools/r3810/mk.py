@@ -3,9 +3,10 @@ import sys,os,pickle,importlib;H=os.path.dirname(os.path.abspath(__file__));sys.
 import core,anim,bake as bk;from core import *
 M=importlib.import_module('mob_'+m);M.skeleton();done();SC=np.array(getattr(M,'SCALE',(1,1,1)),float);c=f'{O}/{m}.pkl'
 if '-b' in sys.argv or not os.path.exists(c):
-    M.shape();
+    M.shape()
+    if hasattr(getattr(M,'S',None),'lit'):M.S.lit()
     for p in PARTS:p['P']=p['P']*1.;p['sc']=SC if p['kind']!='fork' else None
-    print({p['kind']:0 for p in PARTS}.keys(),'면',sum(len(p['T']) for p in PARTS));bk.COLOR['f']=M.color;uv,src=bk.unwrap();img=bk.bake(uv,src);pickle.dump(dict(uv=uv,img=img,PARTS=[{k:x for k,x in p.items() if k not in('g',)} for p in PARTS]),open(c,'wb'));bk.cv2.imwrite(f'{O}/{m}.tex.png',img[...,::-1].astype(np.uint8))
+    print({p['kind']:0 for p in PARTS}.keys(),'면',sum(len(p['T']) for p in PARTS));bk.COLOR['f']=M.color;uv,src=bk.unwrap();img=bk.bake(uv,src);pickle.dump(dict(uv=uv,img=img,PARTS=[{k:x for k,x in p.items() if k not in('g','turn')} for p in PARTS]),open(c,'wb'));bk.cv2.imwrite(f'{O}/{m}.tex.png',img[...,::-1].astype(np.uint8))
 for n in NAMES:J[n]=(J[n][0],J[n][1]*SC)
 for n in 'LR':HAND[n]=HAND[n]*SC;TOE[n]=TOE[n]*SC
 for i,(a,b,e,d) in enumerate(CH):CH[i]=(a,b,e*SC,d)
@@ -21,4 +22,9 @@ if getattr(M,'MIRROR',0):   # 왼손잡이: 다 지은 뒤 좌우를 통째로 �
     X_=V(-1,1,1);J.update({n:(a,b*X_) for n,(a,b) in J.items()});B['uv']=B['uv'][:,::-1]
     for p in PARTS:p['P']=p['P']*X_;p['T']=p['T'][:,::-1];p['CN']=(p['CN']*X_)[:,::-1]
     CL=[(n,t,{b:(np.asarray(r)*V(1,-1,-1,1),None if q is None else np.asarray(q)*X_) for b,(r,q) in d.items()}) for n,t,d in CL]
+K=float(getattr(M,'SIZE',1.))
+if K!=1.:   # 다 지은 뒤 통째로 키운다(흔들리는 끈의 물리는 지은 크기 그대로)
+    J.update({n:(a,b*K) for n,(a,b) in J.items()})
+    for p in PARTS:p['P']=p['P']*K
+    CL=[(n,t,{b:(r,None if q is None else np.asarray(q)*K) for b,(r,q) in d.items()}) for n,t,d in CL]
 bk.write(f'{O}/{m}.glb',B['uv'],I_.astype(np.uint8),CL)

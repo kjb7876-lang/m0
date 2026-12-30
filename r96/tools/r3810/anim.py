@@ -53,7 +53,8 @@ def simulate(fn,D,loop,fps=60,warm=2):
         if loop and f==n:t=0.
         q_=fn(t);G_,T_=pose(q_);limp=float(q_.get('limp',0));st_=float(q_.get('set',0));sq_=1-.16*min(1,limp*4) if 'web' in OPT else 1   # 쓰러질 때는 다리 둘레를 줄여 자락이 바닥에 눌리지 않게 한다
         for nm,k,e,c in CH:
-            st_c=0 if 'vmax' in c else st_;K_,C_,gv,sk=c['K']*(1+16*st_c),c["C"]*(1+7*st_c),c['g'],c['mode']=='skirt';K_,gv=(K_,gv) if sk else (K_*(1-.97*limp),gv+(1-gv)*limp);b=PA[f'{nm}0'];pts=[RP[f'{nm}{i}'] for i in range(k)]+[e];rest=np.array([T_[b]+G_[b]@(p-RP[b]) for p in pts])
+            st_c=0 if 'vmax' in c else st_;K_,C_,gv,sk=c['K']*(1+16*st_c),c["C"]*(1+7*st_c),c['g'],c['mode']=='skirt';K_,gv=(K_,gv) if sk else (K_*(1-(.6 if 'tip' in c else .97)*limp),gv+(1-gv)*limp);b=PA[f'{nm}0'];pts=[RP[f'{nm}{i}'] for i in range(k)]+[e];rest=np.array([T_[b]+G_[b]@(p-RP[b]) for p in pts])
+            if 'tip' in c:rest=rest[0]+(rest-rest[0])@Ro.from_rotvec(np.radians(c['tip'])*limp).as_matrix().T   # 곧게 선 사슬은 쓰러질 때 정한 쪽으로 눕는다
             if sk:o=rest[0];rest=o+(rest-o)*.55+(np.array(pts)-pts[0])*.45
             if sk and 'follow' in OPT:   # 앞자락은 앞으로 나간 넓적다리를, 뒷자락은 뒤로 간 넓적다리를 따라 들린다
                 o=pts[1]-pts[0];o=o*V(1,0,1);cz=o[2]/max(np.linalg.norm(o),1e-6);cx=o[0]/max(np.linalg.norm(o),1e-6);an={}
