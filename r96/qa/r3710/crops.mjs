@@ -1,0 +1,7 @@
+// 각성 첫 장면들에서 처음으로 재거나(imageCrop) 굽거나(readTo) 하는 그림이 무엇인지: getImageData 부른 곳을 크기·부른 곳별로 적는다
+import {open} from '../r1700/lib.mjs';const E=process.env,S=await open({MOB3D:'on'}),{A}=S;await S.go(E.SCN);await S.pilot();
+await A(async()=>{player.samongCD=999;player.pending=false;await __vt.run(200,null,[],1);player.samongCD=2.8;for(let i=0;i<30&&player.samongCD>0;i++)await __vt.run(10,null,[],1);await __vt.run(20,null,[],1);});
+console.log(JSON.stringify(await A(async()=>{const P=CanvasRenderingContext2D.prototype,g=P.getImageData,d=P.drawImage,pn=__vt.R.pn,L=[];let on=true;
+ P.getImageData=function(...a){const t=pn(),r=g.apply(this,a),ms=pn()-t;if(on&&ms>.3)L.push(['읽기',+ms.toFixed(1),a[2]+'x'+a[3],new Error().stack.split('\n').slice(2,7).map(s=>s.trim().replace(/^at /,'').replace(/https?:\S*\//,'').slice(0,50)).join(' < ')]);return r;};
+ P.drawImage=function(im,...a){const t=pn(),r=d.call(this,im,...a),ms=pn()-t;if(on&&ms>1.5)L.push(['그림',+ms.toFixed(1),(im.src||'canvas '+im.width+'x'+im.height).slice(-60),new Error().stack.split('\n').slice(2,6).map(s=>s.trim().replace(/^at /,'').replace(/https?:\S*\//,'').slice(0,50)).join(' < ')]);return r;};
+ player.samong=0;player.samongCD=0;player.pending=false;layer==='DREAM'?awaken('seven'):awaken('story');const T=[];await __vt.run(6,null,T,1);on=false;P.getImageData=g;P.drawImage=d;return{장면:T.map(e=>+(e[0]+e[1]+e[2]).toFixed(0)),L};})).replace(/\],\[/g,'],\n['));await S.b.close();

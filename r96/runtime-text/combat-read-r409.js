@@ -204,14 +204,14 @@ function rimField(mask,sw,sh,width,height,pad,radius){
 const rgbaMemo=new Map();
 function rgbaOf(css){let v=rgbaMemo.get(css);if(v)return v;const m=/^rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)\s*(?:,\s*([\d.]+)\s*)?\)$/.exec(String(css));
  v=m?[+m[1],+m[2],+m[3],m[4]===undefined?1:+m[4]]:[0,0,0,1];if(rgbaMemo.size>64)rgbaMemo.clear();rgbaMemo.set(css,v);return v;}
-// mask() 와 같은 규칙(알파>115 = 몸, R440 칼날 빼기)을 캔버스 없이 배열로
+// mask() 와 같은 규칙(알파>115 = 몸, R440 칼날 빼기)을 캔버스 없이 배열로. cell = 굽는 크기로 떼어 낸 칸(R3714: 몸도 이 칸으로 그린다. 쓰고 나면 비울 것)
 function maskBits(src,sx,sy,cw,ch,side,sw=cw,sh=ch){const m=makeCanvas(sw,sh),g=m.getContext('2d',{willReadFrequently:true});g.drawImage(src,sx,sy,cw,ch,0,0,sw,sh);
- const a=g.getImageData(0,0,sw,sh).data;m.width=m.height=0;const S=new Uint8Array(sw*sh);let B=null,solid=0,x0=sw,x1=-1,y0=sh,y1=-1;
+ const a=g.getImageData(0,0,sw,sh).data,S=new Uint8Array(sw*sh);let B=null,solid=0,x0=sw,x1=-1,y0=sh,y1=-1;
  for(let y=0,j=0,i=3;y<sh;y++){let first=-1,last=-1;for(let x=0;x<sw;x++,j++,i+=4)if(a[i]>115){S[j]=1;solid++;last=x;if(first<0)first=x;}
   if(last<0)continue;if(first<x0)x0=first;if(last>x1)x1=last;if(y<y0)y0=y;y1=y;}
  let box=x1<0?null:{x0,y0,x1,y1};
  if(box&&side==='hero'&&bladeCut()){try{B=cutBlade(S,a,sw,sh,box);}catch(e){fail(e);}solid=0;for(let j=0;j<S.length;j++)solid+=S[j];box=boundsOf(S,sw,sh);}
- return solid<=12?null:{S,B,box};}
+ if(solid<=12){m.width=m.height=0;return null;}return{S,B,box,cell:m};}
 // 몸 상자 밖에는 가를 칼날이 없으므로(둘레 1px 까지) 그 상자만 셈한다. S 에서 칼날을 지우고, 칼날 선을 그을 자리를 돌려준다.
 function cutBlade(S,a,sw,sh,b){
  const x0=Math.max(0,b.x0-1),y0=Math.max(0,b.y0-1),w=Math.min(sw,b.x1+2)-x0,h=Math.min(sh,b.y1+2)-y0,body=new Uint8Array(w*h);
@@ -241,7 +241,7 @@ function bakeFast(src,sx,sy,cw,ch,r,side,key,pad,W,H,sw=cw,sh=ch){
  const box=DB?{x:0,y:0,w:W,h:H}:{x:q.x+pad,y:q.y+pad,w:q.w,h:q.h},img=g.createImageData(box.w,box.h),px=img.data,px32=new Uint32Array(px.buffer),left=q.x+pad-box.x,top=q.y+pad-box.y;
  for(let y=0,i=0;y<q.h;y++)for(let x=0,o=(top+y)*box.w+left;x<q.w;x++,i++,o++){const n=q.near[i];if(n!==FAR)px32[o]=table[n];}
  if(DB)for(let j=0;j<DB.length;j++)if(DB[j]<=rb+.5){const x=j%W-left,y=(j-j%W)/W-top,n=x>=0&&y>=0&&x<q.w&&y<q.h?q.near[y*q.w+x]:FAR;rimColour(n===FAR?r+1:Math.fround(Math.sqrt(n)),DB[j],look,px,j*4);}
- g.putImageData(img,box.x,box.y);if(bakeGray)g.filter=bakeGray;g.drawImage(src,sx,sy,cw,ch,pad,pad,sw,sh);g.filter='none';
+ g.putImageData(img,box.x,box.y);if(bakeGray)g.filter=bakeGray;/* R3714: 원본 시트를 다시 그리면 필터(사몽 흑백)가 걸린 채라 풀어 둔 사본(R1714)을 못 쓰고 큰 시트를 통째로 다시 푼다 */g.drawImage(M.cell,0,0,sw,sh,pad,pad,sw,sh);g.filter='none';M.cell.width=M.cell.height=0;
  const row={canvas:out,pad,sw,sh};out.__storyworldStaticSource={path:'r409:outline:'+side+':'+key};
  cache.set(key,row);stats.baked++;stats.fastBaked=(stats.fastBaked||0)+1;cachePx+=out.width*out.height;
  while(cache.size>CACHE_MAX||cachePx>CACHE_PX*capScale()||cachePx>capPx()){const k=cache.keys().next().value,old=cache.get(k);cache.delete(k);cachePx-=old.canvas.width*old.canvas.height;bury(old.canvas);/* R1449 */stats.cacheEvicted++;}
