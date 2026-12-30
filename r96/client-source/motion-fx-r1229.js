@@ -156,6 +156,8 @@ function meteorTint(c){if(!Array.isArray(c)||c.length<3)return 'none';const {h,s
  const rot=Math.round(((h-V2_HUE)%360+540)%360-180),dark=v<.85/* R114 glow: '검은' 이름색은 어두운 보라 빛 */;
  const f=[];if(Math.abs(rot)>=12)f.push('hue-rotate('+rot+'deg)','saturate('+(1+.25*s).toFixed(2)+')');if(dark)f.push('brightness(.78)','contrast(1.18)');
  return f.length?f.join(' '):'none';}
+/* R3864: 무대 빛이 켜진 보스전에서, 영웅 곁에 떨어진 운석의 연기는 닿은 지 .08초 뒤부터 스르르 옅어진다(영웅이 비치게). 떨어지는 동안·예고·먼 운석은 그대로 */
+function meteorThin(h){try{if(window.__STORYWORLD_BOSS_LIGHT_R3770__?.busy?.()!==true||typeof player!=='object'||!player)return 0;if(!(Math.hypot(h.x-player.x,h.y-player.y)<1.6*(Number(h.radius)||1.25)))return 0;return Math.max(0,Math.min(1,(h.age-h.warning-.08)/.08));}catch(_){return 0;}}
 function meteorCmds(h,tpl,opt){const im=img(METEOR),im3=prefs.meteorD03?img(METEOR3):null,im2=prefs.meteorV2&&!im3?img(METEOR2):null;if(!im2&&!im3){if(!im)return [];const c=meteorCmd(h,im,tpl);return c?[c]:[];}
  if(typeof project!=='function')return [];const m=h.r241Meteor,q=project(h.x,h.y),R=(Number(h.radius)||1.25);
  const b=project(h.x+1,h.y-1),unit=Math.hypot(b.x-q.x,b.y-q.y)/Math.SQRT2,dia=Math.max(AH()*.9,2*R*unit),filter=meteorTint(m?.pal?.main?.b),out=[];
@@ -166,9 +168,9 @@ function meteorCmds(h,tpl,opt){const im=img(METEOR),im3=prefs.meteorD03?img(METE
   out.push(base('r1287:ring:'+h.id,im,METEOR,[fr*256,Y0,256,BH],[im.naturalWidth||im.width,im.naturalHeight||im.height],[[x0,y0],[x0+w,y0],[x0+w,y0+BH*s0],[x0,y0+BH*s0]],{r1287Ring:fr}));}
  if(im3){const {im:fi,af}=meteorD03Frame(h),af3=af>=0?img(AFTER3):null,sz=x=>[x.naturalWidth||x.width,x.naturalHeight||x.height];
   if(af3){const s=dia/A3_K,[cx,cy,cw,ch]=A3_CROP[af],x0=q.x-(128-cx)*s,y0=q.y-(128-cy)*s,o=base('r1355:after:'+h.id,af3,AFTER3,[af*256+cx,cy,cw,ch],sz(af3),[[x0,y0],[x0+cw*s,y0],[x0+cw*s,y0+ch*s],[x0,y0+ch*s]],{r1355After:af});
-   o.style={...o.style,filter:A3_FILTER};out.push(o);stats.meteorD03After=(stats.meteorD03After||0)+1;}
+   o.style={...o.style,filter:A3_FILTER,globalAlpha:1-.4*meteorThin(h)};out.push(o);stats.meteorD03After=(stats.meteorD03After||0)+1;}
   if(fi>=0){const s=dia/D3_K,[cx,cy,cw,ch]=D3_CROP[fi],x0=q.x-(128-cx)*s,y0=q.y-(128-cy)*s;
-   out.push(base('r1229:meteor:'+h.id,im3,METEOR3,[fi*256+cx,cy,cw,ch],sz(im3),[[x0,y0],[x0+cw*s,y0],[x0+cw*s,y0+ch*s],[x0,y0+ch*s]],{r1229Meteor:fi,r1355:true}));if(opt&&opt.back)out[out.length-1].style.globalAlpha=D3_BACK;stats.meteorD03=(stats.meteorD03||0)+1;}
+   out.push(base('r1229:meteor:'+h.id,im3,METEOR3,[fi*256+cx,cy,cw,ch],sz(im3),[[x0,y0],[x0+cw*s,y0],[x0+cw*s,y0+ch*s],[x0,y0+ch*s]],{r1229Meteor:fi,r1355:true}));{const k=opt&&opt.back?D3_BACK:1;out[out.length-1].style.globalAlpha=k-Math.max(0,k-.36)*meteorThin(h);}stats.meteorD03=(stats.meteorD03||0)+1;}
   return out;}
  const fr=meteorV2Frame(h);if(fr>=0){const s=dia/V2_K,[cx,cy,cw,ch]=V2_CROP[fr],sx=(fr%6)*384+cx,sy=Math.floor(fr/6)*384+cy,x0=q.x-(163-cx)*s,y0=q.y-(276-cy)*s;
   out.push(base('r1229:meteor:'+h.id,im2,METEOR2,[sx,sy,cw,ch],[im2.naturalWidth||im2.width,im2.naturalHeight||im2.height],[[x0,y0],[x0+cw*s,y0],[x0+cw*s,y0+ch*s],[x0,y0+ch*s]],{r1229Meteor:fr,r1287:true}));stats.meteorV2=(stats.meteorV2||0)+1;}

@@ -86,7 +86,107 @@ const BOSSES=Object.freeze({dist04:Object.freeze({src:'assets/r3770/dist04.webp'
  ep1b05:Object.freeze({keep:true,hush:true,size:96,lift:.5,veil:.6,floor:'assets/r3770/stage.webp',fx:'assets/r3770/fx-rose.webp',groove:0,
   dim:Object.freeze({before:[.23,.205,.23],fight:[.285,.245,.285],turn:[.25,.215,.245],last:[.22,.205,.22]}),moon:Object.freeze({c:[.295,.25,.29],d:[.76,-.65],len:3.9,pool:[5.5,11]}),
   soul:[.84,.17,.55],crest:[1.0,.38,.52],blow:[1.18,.80,.90],hit:[1.10,.84,.64],bits:['petal','china'],
-  posts:k=>k.things.filter(q=>q.kind==='mask'&&q.i<7).map(q=>({x:q.x,y:q.y,i:q.i,on:.8*(k.S?.lit??0)*(q.life===Infinity?1:0)}))})});
+  posts:k=>k.things.filter(q=>q.kind==='mask'&&q.i<7).map(q=>({x:q.x,y:q.y,i:q.i,on:.8*(k.S?.lit??0)*(q.life===Infinity?1:0)}))}),
+ /* 맘몬의 금고: 떠도는 동전과 이름표가 놋빛을 되비춘다. 바닥의 금빛 선은 장면의 것을 그대로 둔다 */
+ ep1b06:Object.freeze({keep:true,hush:true,size:96,lift:.5,floor:'assets/r3770/vault.webp',fx:'assets/r3770/fx-grace.webp',groove:0,
+  dim:Object.freeze({before:[.265,.25,.22],fight:[.338,.32,.284],turn:[.31,.29,.255],last:[.24,.225,.20]}),moon:Object.freeze({c:[.37,.348,.301],d:[.73,-.68],len:3.7,pool:[3,11]}),
+  soul:[.862,.616,.176],crest:[1.0,.80,.42],blow:[.991,.874,.588],hit:[.924,.739,.487],bits:['coin','flake'],
+  posts:k=>k.things.filter(q=>q.kind==='coin'&&q.i<7).map(q=>({x:q.x,y:q.y,i:q.i,on:q.life===Infinity?.75:0}))}),
+ /* 소년의 그림자: 눈보라 밖 창문 하나와 난로가 따뜻하고, 나머지는 눈에 비친 달빛뿐이다 */
+ ep1b06b:Object.freeze({keep:true,hush:true,size:96,lift:.5,floor:'assets/r3770/snow.webp',fx:'assets/r3770/fx-moon.webp',groove:0,flick:true,
+  dim:Object.freeze({before:[.235,.265,.32],fight:[.267,.301,.361],turn:[.234,.266,.32],last:[.21,.235,.285]}),moon:Object.freeze({c:[.281,.32,.398],d:[.70,-.71],len:4.1,pool:[2.5,11]}),
+  soul:[.41,.541,.82],crest:[.70,.82,1.02],blow:[.749,.827,.92],hit:[.827,.686,.53],/* 창문·등불·난로 자리만 따뜻하다 */tone:[[1.06,.62,.28],[1.06,.62,.28],[1.10,.60,.24]],bits:['flake','ice'],
+  posts:k=>k.things.flatMap(q=>q.kind==='window'?[{x:q.x+.3,y:q.y+.3,i:0,on:.9}]:q.kind==='ware'&&q.i===4?[{x:q.x,y:q.y,i:1,on:.8}]:q.kind==='stove'?[{x:q.x,y:q.y,i:2,on:1}]:q.kind==='ware'&&q.i<4?[{x:q.x,y:q.y,i:q.i+3,on:.45}]:[])}),
+ /* 불을 지른 남자: 둘러선 불길 여덟이 곧 빛이다. 곰, 늑대, 용이 그 불을 등진다 */
+ ep1b07:Object.freeze({keep:true,hush:true,size:96,lift:.5,veil:.6,floor:'assets/r3770/char.webp',fx:'assets/r3770/fx-amber.webp',groove:0,flick:true,
+  dim:Object.freeze({before:[.265,.235,.225],fight:[.365,.32,.31],turn:[.30,.26,.25],last:[.23,.205,.20]}),moon:Object.freeze({c:[.40,.35,.34],d:[.70,-.71],len:3.4,pool:[5.5,11]}),
+  soul:[1.08,.50,.12],crest:[1.06,.58,.22],blow:[1.20,.90,.52],hit:[1.10,.84,.56],bits:['char','ash'],
+  posts:k=>k.strands.filter(q=>q.kind==='fire'&&q.i<7).map(q=>({x:q.p[0][0],y:q.p[0][2],i:q.i,on:q.life===Infinity||q.age<q.life?.85*clamp(q.grow??1):0}))}),
+ /* 일곱 갈래 검은 신호: 피로 그린 별과 전선 일곱이 붉게 뛰고, 화면이 켜질 때만 푸른 빛이 든다 */
+ ep1b08:Object.freeze({keep:true,hush:true,size:96,lift:.5,veil:.7,floor:'assets/r3770/signal.webp',fx:'assets/r3770/fx-blood.webp',groove:0,
+  dim:Object.freeze({before:[.255,.215,.235],fight:[.36,.305,.335],turn:[.295,.25,.275],last:[.235,.205,.22]}),/* 심사 권고: 발밑의 흰 빛을 낮추고 붉은 기를 섞어 밝은 옷과 흰 정장이 바닥에서 떨어져 보인다 */moon:Object.freeze({c:[.385,.30,.325],d:[.75,-.66],len:3.8,pool:[5.5,11]}),
+  soul:[1.06,.16,.20],crest:[1.0,.32,.32],blow:[1.06,.64,.61],hit:[1.10,.84,.62],bits:['glass','feather'],
+  posts:k=>[0,1,2,3,4,5,6].map(i=>{const[x,y]=k.around((i-3)*.4,4.6);return{x,y,i,on:.75*(k.S?.lit??0)*(k.strands.some(q=>q.kind==='cable'&&q.i===i)?1:0)};})}),
+ /* 검은 태양 아래: 해가 검어서 빛은 얼음 틈에서 올라온다. 기억의 칼 셋이 서면 그 자리가 희게 밝다 */
+ ep1b09:Object.freeze({keep:true,hush:true,size:96,lift:.5,floor:'assets/r3770/ice.webp',fx:'assets/r3770/fx-sea.webp',groove:0,
+  dim:Object.freeze({before:[.235,.27,.30],fight:[.274,.313,.348],turn:[.238,.27,.301],last:[.21,.24,.27]}),moon:Object.freeze({c:[.295,.335,.375],d:[.68,-.73],len:4.0,pool:[3,11]}),
+  soul:[.24,.78,.87],crest:[.57,.83,.92],blow:[.68,.85,.913],hit:[.901,.748,.561],bits:['ice','metal'],
+  posts:k=>k.things.filter(q=>q.kind==='ghost'&&q.i<3).map(q=>({x:q.x,y:q.y,i:q.i,on:.8})).concat([-1.2,-.4,.4,1.2].map((a,n)=>{const[x,y]=k.around(a,4.6);return{x,y,i:n+3,on:.8*clamp((k.S?.open||0)/5-.1)};}))}),
+ /* 방어의 군단: 드론 셋의 탐조등과 참호의 등불이 진창을 국방빛으로 훑는다. 고인 물만 식은 하늘빛을 받는다 */
+ u201:Object.freeze({keep:true,hush:true,size:96,lift:.5,floor:'assets/r3770/mud.webp',fx:'assets/r3770/fx-mold.webp',groove:0,flick:true,
+  dim:Object.freeze({before:[.235,.24,.215],fight:[.335,.345,.305],turn:[.275,.28,.245],last:[.22,.22,.2]}),moon:Object.freeze({c:[.385,.40,.36],d:[.71,-.70],len:3.8,pool:[4.5,11]}),
+  soul:[.72,.84,.38],crest:[.86,.90,.54],blow:[.96,.905,.63],hit:[1.08,.84,.54],bits:['mud','smoke'],
+  posts:k=>k.things.flatMap(q=>q.kind==='drone'&&q.i<3?[{x:q.x,y:q.y,i:q.i,on:.62}]:q.kind==='ware'&&q.i<4?[{x:q.x,y:q.y,i:q.i+3,on:q.i===1?.95:.4}]:[])}),
+ /* 잔인한 구원: 감싸 쥔 강철 손이 식은 푸른빛을 머금고, 끝의 등불 둘만 따뜻하다. 숨은 자리에 불씨가 남으면 그쪽이 밝다 */
+ u202:Object.freeze({keep:true,hush:true,size:96,lift:.5,floor:'assets/r3770/iron.webp',fx:'assets/r3770/fx-moon.webp',groove:0,
+  dim:Object.freeze({before:[.225,.25,.31],fight:[.315,.35,.43],turn:[.255,.285,.35],last:[.205,.23,.285]}),moon:Object.freeze({c:[.36,.41,.52],d:[.72,-.69],len:4.0,pool:[4,11]}),
+  soul:[.42,.60,1.04],crest:[.62,.76,1.04],blow:[.84,.94,1.14],hit:[1.02,.82,.58],tone:[null,null,[1.04,.66,.32],[1.04,.66,.32],[1.08,.64,.30]],bits:['metal','dust'],
+  posts:k=>k.things.flatMap(q=>q.kind==='hand'?[{x:q.x,y:q.y,i:q.i,on:.75}]:q.kind==='ware'&&q.i>1?[{x:q.x,y:q.y,i:q.i,on:.8}]:q.kind==='ember'?[{x:q.x,y:q.y,i:4,on:.9}]:[])}),
+ /* 시스템의 거부권: 문틈의 붉은 등과 총구의 불빛이 덧칠한 바닥을 비스듬히 긁는다 */
+ u204:Object.freeze({keep:true,hush:true,size:96,lift:.5,veil:.7,floor:'assets/r3770/strip.webp',fx:'assets/r3770/fx-amber.webp',groove:0,flick:true,
+  dim:Object.freeze({before:[.26,.235,.23],fight:[.365,.325,.315],turn:[.30,.265,.255],last:[.235,.21,.205]}),moon:Object.freeze({c:[.41,.365,.355],d:[.70,-.71],len:3.7,pool:[4.5,11]}),
+  soul:[1.08,.44,.17],crest:[1.06,.60,.30],blow:[1.18,.84,.56],hit:[1.08,.82,.56],bits:['shard','ash'],
+  posts:k=>k.things.flatMap(q=>q.kind==='door'?[{x:q.x+.5,y:q.y+.5,i:0,on:1}]:q.kind==='turret'&&q.i<5?[{x:q.x,y:q.y,i:q.i+1,on:.45}]:q.kind==='ware'&&q.i===2?[{x:q.x,y:q.y,i:6,on:.8}]:[])}),
+ /* 관리자 권한: 줄기가 거꾸로 흘러드는 만큼 가운데가 노랗게 바래고, 끊을 때마다 빛이 끊은 자리로 돌아간다 */
+ u205:Object.freeze({keep:true,mute:[[/^stream$/,{a:.58,add:.12}]],hush:true,size:96,lift:.5,veil:.7,floor:'assets/r3770/fan.webp',fx:'assets/r3770/fx-bone.webp',groove:0,
+  dim:Object.freeze({before:[.25,.24,.21],fight:[.285,.272,.24],turn:[.238,.227,.206],last:[.225,.215,.2]}),moon:Object.freeze({c:[.27,.258,.225],d:[.74,-.67],len:4.0,pool:[3.4,11]}),
+  soul:[.81,.765,.617],crest:[.80,.71,.49],blow:[.58,.525,.41],hit:[1.04,.84,.58],bits:['metal','dust'],
+  posts:k=>k.strands.filter(q=>q.kind==='stream'&&q.i<4).map(q=>({x:mix(q.p[0][0],q.p[3][0],.28),y:mix(q.p[0][2],q.p[3][2],.28),i:q.i,on:q.life===Infinity||q.age<q.life?.62*clamp(q.grow??1):0}))/* 회로가 바닥에서 솟는 자리. 네 줄이 모이는 가운데에 두면 빛이 넷 겹쳐 영웅 발밑이 하얗게 뜬다 */.concat(k.things.flatMap(q=>q.kind==='doorway'?[{x:q.x+.3,y:q.y+.3,i:q.i+5,on:.7}]:[]))}),
+ /* 중앙 코어 이주실: 도는 릴 둘과 수조가 푸르게 뛴다. 되감을 때는 테이프를 따라 빛이 거꾸로 돈다 */
+ u206:Object.freeze({keep:true,hush:true,size:96,lift:.5,floor:'assets/r3770/tape.webp',fx:'assets/r3770/fx-sea.webp',groove:0,
+  dim:Object.freeze({before:[.215,.255,.275],fight:[.30,.355,.385],turn:[.245,.29,.315],last:[.20,.235,.255]}),moon:Object.freeze({c:[.35,.415,.45],d:[.69,-.72],len:4.0,pool:[4,11]}),
+  soul:[.26,.84,1.0],crest:[.56,.88,1.0],blow:[.76,.98,1.06],hit:[1.02,.82,.60],bits:['glass','ash'],
+  posts:k=>k.things.flatMap(q=>q.kind==='reel'&&q.i<2?[{x:q.x,y:q.y,i:q.i,on:.8}]:q.kind==='ware'&&q.i<4?[{x:q.x,y:q.y,i:q.i+2,on:q.i<2?.85:.35}]:q.kind==='gate'?[{x:q.x,y:q.y,i:6,on:.9}]:[])}),
+ /* 기억의 문: 문턱에서 새는 보랏빛. 문마다 다른 기억의 빛깔이 켜지고, 상처를 이은 고리가 붉게 단다 */
+ u203:Object.freeze({keep:true,hush:true,size:96,lift:.5,veil:.7,floor:'assets/r3770/ringstone.webp',fx:'assets/r3770/fx-violet.webp',groove:0,
+  dim:Object.freeze({before:[.24,.22,.285],fight:[.335,.305,.40],turn:[.275,.25,.325],last:[.22,.20,.26]}),moon:Object.freeze({c:[.38,.345,.47],d:[.73,-.68],len:4.0,pool:[4,11]}),
+  soul:[.70,.36,1.04],crest:[.84,.62,1.04],blow:[1.0,.82,1.14],hit:[1.08,.76,.60],/* 문 셋의 기억 */tone:[null,[1.04,.62,.26],[1.04,.80,.44],null,[.34,.62,1.04]],bits:['chip','chip'],
+  posts:k=>k.things.flatMap(q=>q.kind==='gate'?[{x:q.x+.4,y:q.y+.4,i:0,on:1}]:q.kind==='ware'&&q.i<4?[{x:q.x,y:q.y,i:q.i+1,on:q.i===2?.4:.7}]:q.kind==='plate'&&q.i<2?[{x:q.x,y:q.y,i:q.i+5,on:.3}]:[])}),
+ /* 고블린 두목: 피리 소리가 번지는 만큼 이끼빛이 숲바닥을 훑고, 옥좌와 천막의 등불만 따뜻하다. 늑대의 눈도 이끼빛이다 */
+ last305:Object.freeze({keep:true,hush:true,size:96,lift:.5,veil:.7,floor:'assets/r3770/root.webp',fx:'assets/r3770/fx-venom.webp',groove:0,flick:true,
+  dim:Object.freeze({before:[.23,.255,.215],fight:[.32,.355,.295],turn:[.265,.29,.245],last:[.21,.23,.2]}),moon:Object.freeze({c:[.36,.40,.33],d:[.70,-.71],len:3.9,pool:[4,11]}),
+  soul:[.40,.92,.34],crest:[.60,.92,.46],blow:[.80,.98,.64],hit:[1.06,.84,.54],/* 천막 둘과 옥좌의 등불 */tone:[null,null,null,null,[1.04,.64,.28],[1.04,.64,.28],[1.04,.64,.28]],bits:['leaf','rose'],
+  posts:k=>k.things.flatMap(q=>q.kind==='wolf'&&q.i<4?[{x:q.x,y:q.y,i:q.i,on:q.gone?0:.42}]:q.kind==='ware'&&(q.i<2||q.i===4)?[{x:q.x,y:q.y,i:q.i<2?q.i+4:6,on:.6}]:[])}),
+ /* 타락천사 기사: 여섯 형상이 저마다 식은 은빛을 두르고, 성벽 너머 바다가 그 빛을 되비춘다 */
+ last301:Object.freeze({keep:true,mute:[[/^form$/,{tint:[.72,.71,.86]}],[/^r3053-run$/,{tint:[.98,.96,1.18]}]],hush:true,size:96,lift:.5,veil:.7,floor:'assets/r3770/wall.webp',fx:'assets/r3770/fx-moon.webp',groove:0,
+  dim:Object.freeze({before:[.225,.24,.285],fight:[.305,.325,.385],turn:[.25,.265,.315],last:[.20,.215,.255]}),moon:Object.freeze({c:[.345,.37,.45],d:[.74,-.67],len:4.1,pool:[4,11]}),
+  soul:[.64,.72,.98],crest:[.76,.80,1.0],blow:[.86,.90,1.06],hit:[1.02,.80,.58],bits:['feather','stone'],
+  posts:k=>{const F=k.things.filter(q=>q.kind==='form'&&q.i<6);return F.length?F.map(q=>({x:q.x,y:q.y,i:q.i,on:.56})):k.things.filter(q=>q.kind==='ware'&&q.i<5).map(q=>({x:q.x,y:q.y,i:q.i,on:q.i<2?.85:.55}));}}),
+ /* 꼭두각시 실안개: 창호문 안쪽의 등잔불이 문살을 지나 마루에 떨어진다. 실이 끊길수록 문이 밝아진다 */
+ last302:Object.freeze({keep:true,hush:true,size:96,lift:.5,floor:'assets/r3770/maru.webp',fx:'assets/r3770/fx-amber.webp',groove:0,flick:true,
+  dim:Object.freeze({before:[.245,.235,.25],fight:[.33,.31,.325],turn:[.27,.255,.27],last:[.22,.21,.22]}),moon:Object.freeze({c:[.365,.345,.365],d:[.69,-.72],len:4.0,pool:[4,11]}),
+  soul:[1.02,.56,.27],crest:[1.0,.70,.42],blow:[1.08,.84,.60],hit:[1.06,.82,.58],/* 우물과 장승 곁은 찬 안개 */tone:[null,null,[.52,.62,.92],[.52,.62,.92]],bits:['scrap','ash'],
+  posts:k=>k.things.flatMap(q=>q.kind==='door'?[{x:q.x+.5,y:q.y+.5,i:0,on:.75+.25*(k.S?.lit||0)}]:q.kind==='ware'&&q.i<4?[{x:q.x,y:q.y,i:[2,1,3,4][q.i],on:q.i===1?.95:.5}]:[])}),
+ /* 불면귀: 잠들지 못한 눈마다 멍든 빛이 고이고, 모래의 물결이 그 빛을 겹겹이 두른다. 핵이 드러나면 가운데가 가장 밝다 */
+ last303:Object.freeze({keep:true,hush:true,size:96,lift:.5,veil:.6,floor:'assets/r3770/sand.webp',fx:'assets/r3770/fx-rose.webp',groove:0,
+  dim:Object.freeze({before:[.24,.215,.265],fight:[.33,.295,.37],turn:[.275,.245,.305],last:[.22,.20,.245]}),moon:Object.freeze({c:[.375,.335,.42],d:[.73,-.68],len:4.0,pool:[4,11]}),
+  soul:[.96,.32,.72],crest:[.94,.56,.86],blow:[1.06,.76,.98],hit:[1.06,.78,.60],bits:['sand','ash'],
+  posts:k=>k.things.flatMap(q=>q.kind==='eye'&&q.i<4?[{x:q.x,y:q.y,i:q.i,on:.7*clamp((q.lid??1)*1.3-.3)}]:q.kind==='clock'?[{x:q.x,y:q.y,i:q.i+4,on:.4}]:[])}),
+ /* 과로의 수문장: 거둔 시간이 모래빛으로 흐른다. 사람마다 그만큼의 빛이 새고, 관문 안쪽이 가장 밝다 */
+ kair04:Object.freeze({keep:true,hush:true,size:96,lift:.5,veil:.7,floor:'assets/r3770/hour.webp',fx:'assets/r3770/fx-grace.webp',groove:0,
+  dim:Object.freeze({before:[.262,.23,.203],fight:[.345,.298,.24],turn:[.288,.25,.208],last:[.236,.208,.20]}),moon:Object.freeze({c:[.355,.288,.195],d:[.71,-.70],len:4.0,pool:[3.4,11]}),
+  soul:[.98,.78,.42],crest:[.96,.80,.50],blow:[1.04,.90,.64],hit:[1.06,.84,.56],bits:['grain','ash'],
+  posts:k=>k.things.flatMap(q=>q.kind==='gate'?[{x:q.x+.5,y:q.y+.5,i:0,on:.95}]:q.kind==='person'&&q.i<3?[{x:q.x,y:q.y,i:q.i+1,on:.6}]:q.kind==='ware'&&q.i===3?[{x:q.x,y:q.y,i:5,on:.6}]:[])}),
+ /* 대수문장 01: 석상마다 동력이 닿으면 녹청빛이 든다. 한 줄이 끊기면 그 석상부터 꺼진다 */
+ kair05:Object.freeze({keep:true,hush:true,size:96,lift:.5,veil:.7,floor:'assets/r3770/relay.webp',fx:'assets/r3770/fx-ward.webp',groove:0,
+  dim:Object.freeze({before:[.235,.25,.24],fight:[.315,.34,.325],turn:[.26,.28,.268],last:[.21,.225,.215]}),moon:Object.freeze({c:[.35,.38,.365],d:[.72,-.69],len:4.0,pool:[4,11]}),
+  soul:[.30,.90,.70],crest:[.94,.72,.42],blow:[.98,.92,.72],hit:[1.06,.84,.56],bits:['grain','ash'],
+  posts:k=>k.things.flatMap(q=>q.kind==='knight'?[{x:q.x+.2,y:q.y+.2,i:q.i,on:.35+.45*clamp((q.tint[0]-.5)/.62)}]:q.kind==='ware'&&q.i<2?[{x:q.x,y:q.y,i:q.i+4,on:.55}]:[])}),
+ /* 대수문장 02: 명령의 등이 켜질 때마다 등불빛이 겹치고, 셋 다 꺼진 틈에는 숲이 어둡다. 어둠이 곧 틈이다 */
+ kair06:Object.freeze({keep:true,hush:true,size:96,lift:.5,floor:'assets/r3770/ringwood.webp',fx:'assets/r3770/fx-violet.webp',groove:0,
+  dim:Object.freeze({before:[.24,.235,.27],fight:[.32,.31,.36],turn:[.268,.26,.30],last:[.218,.212,.24]}),moon:Object.freeze({c:[.365,.35,.41],d:[.70,-.71],len:4.1,pool:[4,11]}),
+  soul:[.70,.54,1.0],crest:[.82,.72,1.0],blow:[.96,.86,1.08],hit:[1.06,.82,.58],bits:['leaf','ash'],
+  posts:k=>k.things.flatMap(q=>q.kind==='lamp'?[{x:q.x,y:q.y,i:q.i,on:.42+.5*clamp((q.tint[0]-.5)/.75)}]:[])}),
+ /* 대수문장 04: 온기 없는 불. 화로의 찬 빛이 쇠판과 편지를 비추고, 이음매를 끊을수록 사그라든다 */
+ kair07:Object.freeze({keep:true,mute:[[/^r3051-march$/,{a:.5,add:0}]],hush:true,size:96,lift:.5,veil:.6,floor:'assets/r3770/forge.webp',fx:'assets/r3770/fx.webp',groove:0,flick:true,
+  dim:Object.freeze({before:[.22,.245,.285],fight:[.30,.335,.39],turn:[.25,.278,.325],last:[.20,.222,.258]}),moon:Object.freeze({c:[.34,.38,.45],d:[.73,-.68],len:4.0,pool:[4,11]}),
+  soul:[.28,.62,1.0],crest:[.52,.76,1.0],blow:[.76,.90,1.10],hit:[1.04,.82,.58],/* 작업대 위의 식어 가는 등 */tone:[null,[.96,.70,.42],[.96,.70,.42]],bits:['ash','grain'],
+  posts:k=>k.things.flatMap(q=>q.kind==='furnace'?[{x:q.x+.6,y:q.y+.6,i:0,on:.45+.55*clamp(k.S?.lit||0)}]:q.kind==='ware'&&q.i<4?[{x:q.x,y:q.y,i:q.i+1,on:.55}]:[])}),
+ /* 대수문장 05: 신호가 달리는 동안만 살빛 신경이 달아오르고, 다음 신호가 오기 전의 공백에는 가라앉는다 */
+ kair08:Object.freeze({keep:true,hush:true,size:96,lift:.5,veil:.7,floor:'assets/r3770/nerve.webp',fx:'assets/r3770/fx-flesh.webp',groove:0,
+  dim:Object.freeze({before:[.25,.22,.25],fight:[.335,.295,.335],turn:[.28,.247,.28],last:[.225,.20,.225]}),moon:Object.freeze({c:[.38,.335,.38],d:[.69,-.72],len:4.0,pool:[4,11]}),
+  soul:[1.0,.42,.42],crest:[.98,.60,.58],blow:[1.08,.80,.78],hit:[1.08,.80,.62],bits:['chip','ash'],
+  posts:k=>k.things.flatMap(q=>q.kind==='soma'?[{x:q.x+.5,y:q.y+.5,i:0,on:.7+.3*clamp(k.S?.lit||0)}]:q.kind==='ware'&&q.i<6?[{x:q.x,y:q.y,i:q.i+1,on:(.34+.24*clamp(k.S?.lit||0))*clamp((k.S?.open||0)/6.6)}]:[])})});
 const fall=(d,r)=>{if(!(r>0)||!(d<r))return 0;const k=1-d/r;return k*k*(1+d/r);},enc=v=>Math.sqrt(clamp(v/RULE.max)),dec=v=>clamp(v)*clamp(v)*RULE.max;
 /* 한 자리의 빛. 셰이더(SHADE_FS)와 같은 셈이다. 빛을 품은 몸은 제 빛을 가리지 않는다 */
 function shade(x,y,L,O,M){const o=[0,0,0];for(const l of L){const dx=x-l.x,dy=y-l.y,d=Math.hypot(dx,dy),f=fall(d,l.r)*l.k;if(!f)continue;let s=1;
@@ -100,7 +200,7 @@ function describe(s){const D=BOSSES[s.z],lights=[],occ=[],sum=s.lit.reduce((a,b)
  const from=s.mode==='dead'?D.dim.last:s.mode==='turn'?D.dim.turn:s.mode==='intro'&&!s.snapped||s.mode==='sleep'?D.dim.before:D.dim.fight,dim=from.map((v,i)=>s.mode==='dead'?mix(v,D.dim.turn[i],sum):v),breath=s.calm?0:.07*Math.sin(s.time*2.3)+.035*Math.sin(s.time*7.1);
  const up=s.mode==='intro'&&!s.snapped?.25+.5*sum:s.mode==='dead'?.75*(1-s.die):s.mode==='turn'?1.15:.42+.09*s.stage;put(s.boss.x,s.boss.y,s.mode==='turn'?6.2:5.2+.35*s.stage,up*(1+breath)*(D.body&&s.mode!=='turn'?D.body.k:1),D.body&&s.mode!=='turn'?D.body.c:D.soul);
  for(const f of s.flash){const k=1-f.age/RULE.flash;if(k>0&&f.age>=0&&lights.length<5)put(f.x,f.y,f.r,f.k*k*k*calm,f.c);}
- for(const q of s.swords){const v=(s.lit[q.i]||0)*(D.flick&&!s.calm?.86+.14*Math.sin(s.time*(7.3+q.i)+q.i*2.1):1);put(q.x,q.y,D.flick?3.1:2.6,v*(s.mode==='fight'?.33+.03*s.stage:.46+.05*s.stage)*(1+breath*.7),D.crest);}
+ for(const q of s.swords){const v=(s.lit[q.i]||0)*(D.flick&&!s.calm?.86+.14*Math.sin(s.time*(7.3+q.i)+q.i*2.1):1);put(q.x,q.y,D.flick?3.1:2.6,v*(s.mode==='fight'?.33+.03*s.stage:.46+.05*s.stage)*(1+breath*.7),D.tone?.[q.i]||D.crest);}
  const block=(x,y,r)=>{if(fin(x,y,r)&&occ.length<RULE.occ)occ.push({x,y,r});};block(s.boss.x,s.boss.y,s.boss.r*.8);block(s.hero.x,s.hero.y,.26);if(!s.low&&!D.hush&&!D.air)/* 허공에 뜬 빛은 그림자를 드리우지 않는다 */for(const q of s.swords)block(q.x,q.y,.15);
  return{dim,lights,occ,moon:{...D.moon,at:s.seat||[s.boss.x,s.boss.y]}};}
 /* 홈의 빛: 평소에는 낮게 숨 쉬고, 칠 때와 국면이 바뀔 때만 다 켜진다 */const glow=(mode,flash)=>mode==='fight'?mix(.70,1,clamp(flash)):1;
@@ -149,6 +249,7 @@ function step(dt){const k=K(),s=k?.S,own=on&&!!s&&!!BOSSES[s.z]&&B().owns();if(!
  const L=Array(7).fill(0),posts=S.D.posts(k);for(const q of posts)if(q.i>=0&&q.i<7)L[q.i]=Math.max(L[q.i],q.on);for(let i=0;i<7;i++)S.lit[i]=L[i]>S.lit[i]?Math.min(L[i],S.lit[i]+dt*3.6):Math.max(L[i],S.lit[i]-dt*2.6);
  for(let i=S.flash.length-1;i>=0;i--)if((S.flash[i].age+=dt)>=RULE.flash)S.flash.splice(i,1);for(let i=fxs.length-1;i>=0;i--)if((fxs[i].t+=dt)>=fxs[i].f.dur)fxs.splice(i,1);
  if(S.D.thin)for(const q of k.strands)if(q.kind===S.D.thin&&q.to<=0){/* 키만 눌려 납작해지지 않게 폭과 짙기도 함께 줄인다 */q.r3770W??=[q.w,q.w1,q.a];const v=clamp(q.grow);q.w=q.r3770W[0]*(.25+.75*v);q.w1=q.r3770W[1]*v;q.a=q.r3770W[2]*Math.min(1,v*1.6);}
+ if(S.D.mute)for(const[re,c]of S.D.mute){/* 옛 장면의 흰 형상·흰 불길이 영웅 둘레를 하얗게 덮는 보스만 위를 자른다. 형상은 빛깔로, 띠는 짙기로 */if(c.tint)for(const q of k.things)if(re.test(q.kind)&&q.tint.some((v,i)=>v>c.tint[i]))q.tint=q.tint.map((v,i)=>Math.min(v,c.tint[i]));if(c.a)for(const q of k.strands)if(re.test(q.kind)){q.a=Math.min(q.a,c.a);q.add=Math.min(q.add,c.add??1);}}
  beats(k,s);blows(k);wounds(k,s,dt);S.k=Math.min(1,S.k+dt*1.4);
  {/* 어둠 겹과 안개는 보스를 만난 뒤부터 쓰러짐이 끝날 때까지만 맡는다. 그 밖에는 지역의 것 그대로 */const up=s.mode!=='sleep'&&!(s.mode==='dead'&&(S.gone=(S.gone||0)+dt)>RULE.after);if(up!==S.up)veil(S.up=up);S.wake=up?Math.min(1,S.wake+dt*1.4):Math.max(0,S.wake-dt*1.4);}
  const p=G(()=>player,null)||s.e,C=k.seat(),q=S.view=describe({z:S.z,mode:s.mode,t:s.t,stage:s.stage,snapped:s.snapped,snap:s.snap,boss:{x:s.e.x,y:s.e.y,r:.6},hero:{x:p.x,y:p.y},swords:own7(posts),lit:S.lit,flash:S.flash,die:s.die,time:S.time,calm:calm(),low:low(),seat:[C.x,C.y]});
@@ -262,5 +363,6 @@ function set(v){on=typeof v==='object'?v?.on!==false:!!v;G(()=>localStorage.setI
 if(typeof document!=='undefined'&&document.readyState==='complete')install();else if(typeof addEventListener==='function')addEventListener('load',()=>{try{install();}catch(e){fail(e);}},{once:true});
 window.__STORYWORLD_BOSS_LIGHT_R3770__=Object.freeze({revision:REV,storageKey:KEY,pure:Object.freeze({RULE,FX,BOSSES,fall,enc,dec,shade,describe,frame,lead,wide,fog,due,nap,role,glow,vary,defines,taps,crop,stale,clear,aside}),install,set,burst,
  surge:()=>{const e=K()?.S?.e;if(!S||!e)return false;surge(e,1,S.D);flash(e.x,e.y,1.6,S.D.blow,7.5);return true;},
+ busy:()=>!!S,/* R3864: 재해 그림이 연기를 옅게 할 때 묻는다 */
  inspect:()=>({revision:REV,on,warm:want(),warmed:X?.warm??0,installed,active:!!S,awake:S?.wake||0,zone:S?.z||null,mode:S?.mode||null,lit:S?S.lit.reduce((a,b)=>a+b,0):0,k:S?.k||0,dim:S?[...S.dim]:null,lights:S?.view?.lights.length||0,occ:S?.view?.occ.length||0,fx:fxs.length,flash:S?.flash.length||0,meshes:X?X.meshes.length:0,stats:{...stats},lastError})});
 })();
