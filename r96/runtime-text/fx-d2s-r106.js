@@ -136,7 +136,7 @@ const DRAW={
  wingdash(e,u,h){const F=e.F,v=smooth(clamp(e.t/.3,0,1)),x=lerp(e.x,e.tx,v),y=lerp(e.y,e.ty,v),c0=P(e.x,e.y,h*.55),c=P(x,y,h*.55),a=1-smooth((u-.55)/.45);
   A('slashline',F,c0.x,c0.y,c.x,c.y,h*.55,{alpha:.75*a});A('spark',pb(F),c0.x,c0.y,c.x,c.y,h*.22,{alpha:a});
   for(let i=0;i<3;i++){const w=clamp(v-i*.18,0,1),q=P(lerp(e.x,e.tx,w),lerp(e.y,e.ty,w),h*.6),al=(1-i*.3)*a*(e.t<.45?1:.6);S('wingside',F,q.x,q.y,h*1.7,h*1.7,{alpha:.75*al,blend:'lighter'});}
-  const b=e.t-.28;if(b>0){const q=P(e.tx,e.ty),k=clamp(b/.5,0,1);S('flare',pb(F),q.x,q.y-h*.45,h*2.4*(.5+k),h*2.4*(.5+k),{angle:b*3,alpha:1-k});S('ring',F,q.x,q.y,h*(.8+2.6*k),h*(.4+1.3*k),{alpha:1-k});
+  const b=e.t-.28;if(b>0){const q=P(e.tx,e.ty),k=clamp(b/.5,0,1);const m=window.__STORYWORLD_STRIKE_FOCUS_R3790__?.inspect().on?.42:1;/* R3790: 도착 자리의 흰 번짐이 몹의 몸을 하얗게 지우던 것 → 작은 불꽃으로. 고리·깃털은 그대로 */S('flare',pb(F),q.x,q.y-h*.45,h*2.4*(.5+k)*m,h*2.4*(.5+k)*m,{angle:b*3,alpha:1-k});S('ring',F,q.x,q.y,h*(.8+2.6*k),h*(.4+1.3*k),{alpha:1-k});
    for(let i=0;i<e.n;i++){const ang=rnd(e.seed,i)*TAU,d=.2+1.8*smooth(k)*(.5+rnd(e.seed,i+3)),fq=P(e.tx+Math.cos(ang)*d,e.ty+Math.sin(ang)*d,h*(.2+1.1*k));S('feather',i%2?pb(F):F,fq.x,fq.y,h*.32,h*.32,{angle:ang+k*4,alpha:(1-k)*.95});}}},
  // R160 세라핌 강림(C): 시전자 뒤로 커다란 날개가 펼쳐지고, 머리 위 후광에서 가까운 적마다 빛줄기가 내리꽂혀 십자가 새겨진다.
  seraph(e,u,h){const F=e.F,c=P(e.x,e.y,h*.75),g=P(e.x,e.y),open=smooth(clamp(e.t/.35,0,1)),a=1-smooth((u-.65)/.35),w=h*(1.6+2.2*open),top={x:g.x,y:g.y-h*2.2};
