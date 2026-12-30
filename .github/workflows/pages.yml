@@ -1027,6 +1027,7 @@ jobs:
           node r96/qa/r2003/r2003-handoff-cpu-check.cjs
           node r96/qa/r2003/r2003-art-scale-cpu-check.cjs
           node r96/qa/r3670/r3670-cpu-check.cjs
+          node r96/qa/r3671/r3671-cpu-check.cjs
           node r96/qa/r2021/r2021-cpu-check.cjs
           node r96/qa/r1803/r1803-cpu-check.cjs
           node r96/qa/r1804/r1804-cpu-check.cjs
@@ -1414,7 +1415,7 @@ jobs:
       - name: R1442 samong episode/reverse mobs keep their own 2D art (fill clones use the samong art, elites use the single-name approved sheet, no host-mob flash while a sheet loads, storyteller RG-3) CPU check
         run: node r96/qa/r1442/r1442-cpu-check.cjs
       - name: R1522 reverse-to-ending final text — R-04 diner zones use apron diner and applause shades, reverse ascent guards never keep borrowed host names CPU check
-        run: node r96/qa/r1522/r1522-cpu-check.cjs && node r96/qa/r1522/r1522-judge-cpu-check.cjs && node r96/qa/r1522/r1522-a2a3-cpu-check.cjs
+        run: node r96/qa/r1522/r1522-cpu-check.cjs && node r96/qa/r1522/r1522-judge-cpu-check.cjs && node r96/qa/r1522/r1522-a2a3-cpu-check.cjs && node r96/qa/r1522/r1522-a4b1-cpu-check.cjs
       - name: Check R1523 prop base burial keeps wide bases whole
         run: node r96/qa/r1523/r1523-cpu-check.cjs
       - name: Check R1524 hwando ink clones replay recorded commands
