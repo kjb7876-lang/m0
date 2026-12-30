@@ -1,0 +1,2 @@
+  throw new AssertionError(obj);
+AssertionError [ERR_ASSERTION]: registerEpisode 없음

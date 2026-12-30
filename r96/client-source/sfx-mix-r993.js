@@ -22,6 +22,10 @@
  const fin=(v,d=0)=>Number.isFinite(v)?v:d,clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
  // [범주, 쓰임, 종류 이름 규칙, 목표(dB, 실효 음량 = 조절된 버퍼 K 가중 순간 최대 + 20log10(줄 배율×역할 배율×버스)), 속도 흔들기, 음량 흔들기 dB, 재생 중 우선순위, 등급]
  const SPEC=[
+  ['보스','atk',/^r713_(thump|rumble)$/,-38.5,.025,.8,7,'impact'],
+  ['보스','hit',/^r713_(chime|clank|splash|whoosh|grit)$/,-42,.025,.8,3,'mid'],
+  ['보스','hit',/^r713_(thump|rumble)_soft$/,-45,.025,.8,3,'mid'],
+  ['보스','hit',/^r713_\w+_soft$/,-48,.025,.8,2,'mid'],
   ['영웅피격','hurt',/^(hurt$|r544Hurt_|swShield$)/,-37,.03,.8,9,'impact'],
   ['일반몹','hit',/^(r955Hit_|r954Hit_|r544Hit_)/,-46,.06,1.5,1,'low'],
   ['일반몹','die',/^(r955Die_|r954Die_|r541Death$|r544Death_)/,-43.5,.05,1.2,1,'low'],
@@ -45,7 +49,7 @@
   ['환경','env',/^r543Thunder$/,-44,.04,1,1,'low']];
  const HERO_TAIL=.3,HERO_TAIL_PRIO=3,catCache=new Map();
  function category(kind){if(typeof kind!=='string'||!kind)return null;if(catCache.has(kind))return catCache.get(kind);let c=null;
-  for(const [cat,sub,re,target,rateVar,gainVar,prio,cls] of SPEC)if(re.test(kind)){c=Object.freeze({cat,sub,target,rateVar,gainVar,prio,cls,inPrio:null});break;}
+  for(const [cat,sub,re,target,rateVar,gainVar,prio,cls] of SPEC)if(re.test(kind)){c=Object.freeze({cat,sub,target,rateVar,gainVar,prio,cls,inPrio:kind.startsWith('r713_')?prio:null});break;}
   if(catCache.size<4000)catCache.set(kind,c);return c;}
  const targets=Object.freeze(Object.fromEntries(SPEC.map(s=>[s[0]+'/'+s[1],s[3]])));
  // ---- K 가중 순간 음량(BS.1770, 표본률마다 계수 계산). channels: Float32Array 배열.
@@ -95,8 +99,23 @@
  function rowGainOf(kind){try{const rows=typeof soundProfiles!=='undefined'&&soundProfiles[kind];if(!rows||!rows.length)return 1;const C=window.__STORYWORLD_SFX_COMFORT__,base=(C&&C.aliases&&C.aliases[kind])||kind;
   const idx=typeof soundSerial!=='undefined'?fin(soundSerial[base],1):1,row=rows[((idx-1)%rows.length+rows.length)%rows.length];return clamp(fin(row&&row.gain,1),0,1);}catch(_){return 1;}}
  const live=()=>{try{return typeof sfxLive!=='undefined'&&Array.isArray(sfxLive)?sfxLive.filter(v=>v&&!v.stopping):[];}catch(_){return [];}};
- function duck(now,except){for(const v of live()){if(v===except||!v.r993||!v.r993.trim)continue;const c=category(v.kind);if(!c||(c.cls!=='low'&&c.cls!=='mid'))continue;
-   try{const g=v.r993.trim.gain,base=v.r993.lin,low=base*Math.pow(10,DUCK_DB/20);g.cancelScheduledValues(now);g.setValueAtTime(g.value,now);g.linearRampToValueAtTime(low,now+.02);g.setValueAtTime(low,now+DUCK_HOLD);g.linearRampToValueAtTime(base,now+DUCK_HOLD+.25);stats.ducked++;}catch(_){stats.errors++;}}}
+ // A sound starting just after an impact shares the rest of its duck
+ // window. Store the deadline on the context, never across audio restarts.
+ const quietUntil=new WeakMap();
+ function soften(v,now,end,fresh){
+  const c=category(v.kind);
+  if(!v.r993?.trim||!c||(c.cls!=='low'&&c.cls!=='mid'))return;
+  try{
+   const g=v.r993.trim.gain,base=v.r993.lin,low=base*Math.pow(10,DUCK_DB/20);
+   g.cancelScheduledValues(now);g.setValueAtTime(fresh?low:g.value,now);
+   if(!fresh)g.linearRampToValueAtTime(low,now+.02);
+   g.setValueAtTime(low,end);g.linearRampToValueAtTime(base,end+.25);stats.ducked++;
+  }catch(_){stats.errors++;}
+ }
+ function duck(now,except){
+  const end=now+DUCK_HOLD;quietUntil.set(except.source.context,end);
+  for(const v of live())if(v!==except)soften(v,now,end,false);
+ }
  function onStart(src){try{if(!on)return;const list=typeof sfxLive!=='undefined'&&Array.isArray(sfxLive)?sfxLive:null;if(!list)return;let v=null;for(let i=list.length-1;i>=0&&i>=list.length-6;i--)if(list[i]&&list[i].source===src){v=list[i];break;}
   if(!v||v.r993)return;const c=category(v.kind);v.r993={cat:c?c.cat:null};if(!c||!src.buffer)return;stats.started++;
   const ac=src.context,now=ac.currentTime,m=measure(src.buffer),t=trimDb(v.kind,m.lufs,rowGainOf(v.kind),roleGainOf(v.kind),m.peakDb),vr=vary(v.kind),lin=Math.pow(10,clamp(t+vr.gainDb,TRIM_MIN-2,TRIM_MAX+2)/20);
@@ -107,6 +126,7 @@
   if(Number.isFinite(c.prio)&&v.priority!==c.prio){v.priority=c.prio;stats.demoted++;if(c.cat==='타격'){const id=v;try{setTimeout(()=>{if(id&&!id.stopping)id.priority=Math.min(id.priority,HERO_TAIL_PRIO);},HERO_TAIL*1000);}catch(_){}}}
   try{const PX=window.__STORYWORLD_SFX_PUNCH_R1026__;if(PX&&PX.enabled())PX.onVoice(v,src,c,now,{row:rowGainOf(v.kind),role:roleGainOf(v.kind),peakDb:m.peakDb,master:typeof masterGain!=='undefined'?masterGain:null});}catch(_){stats.errors++;}// R1026 덧보정·EQ·사망 꼬리
   if(c.cls==='impact')duck(now,v);
+  else if(now<quietUntil.get(ac))soften(v,now,quietUntil.get(ac),true);
   log({kind:'start',kindName:v.kind,cat:c.cat,sub:c.sub,lufs:m.lufs==null?null:Math.round(m.lufs*10)/10,trimDb:t,gainDb:Math.round(vr.gainDb*100)/100,rate:Math.round(src.playbackRate?.value*10000)/10000,priority:v.priority,at:now});}catch(_){stats.errors++;}}
  const state=admitState();
  function install(){try{const P=window.AudioBufferSourceNode&&AudioBufferSourceNode.prototype;if(P&&!P.start.__r993){const base=P.start;const w=function(){onStart(this);return base.apply(this,arguments);};w.__r993=true;P.start=w;}}catch(_){stats.errors++;}
