@@ -109,7 +109,8 @@
     {"prefix": "assets/r1452/", "round": "R1864", "reason": "R1308 · R1446 방식 · 묶음177(2026-12-26, #1876 시대 맞춘 보스 그림 38MB 로 r1446 Pages 여유가 26.6MB 로 줄어듦, r2935 새 그림은 Pages 에 남겨야 함): 옛 일반 몹 2D 시트 폴더 R1452(webp, 기본 3D 뒤로는 2D 를 고를 때만 부름, asset-route 가 crossOrigin 으로 CDN 에서 받음)를 Cloudflare 자산 프로젝트에서 받음"},
     {"prefix": "assets/r3930/", "round": "R3930", "reason": "R1308 · R1446 방식 · 맵 전환 그림 227장(본편 64·사몽 163)을 처음부터 Cloudflare 자산 서버로. 못 받으면 게임이 예전 지도 그림으로 돌아간다"},
     {"prefix": "assets/r1394/", "round": "R1864", "reason": "R1308 · R1446 방식 · 묶음180(2026-12-26, 보스 장면·공격 그림이 늘어 r1446 Pages 여유가 50MB 아래로 내려가는 것을 막으려 옛 몹 2D 시트 폴더를 Cloudflare 자산 서버로)"},
-    {"prefix": "assets/r1620/", "round": "R3616", "reason": "R1308 · R1446 방식 · R3616(2026-12-30, 소품 3D 그림 34MB 로 r1446 Pages 여유가 34.6MB 로 줄어듦): 사몽 방 꾸밈 폴더(webp, 이미지로만 부름, 옛 소품 묶음은 이제 끄기용 예비, asset-route 가 crossOrigin 으로 CDN 에서 받음)를 Cloudflare 자산 프로젝트에서 받음"}
+    {"prefix": "assets/r1620/", "round": "R3616", "reason": "R1308 · R1446 방식 · R3616(2026-12-30, 소품 3D 그림 34MB 로 r1446 Pages 여유가 34.6MB 로 줄어듦): 사몽 방 꾸밈 폴더(webp, 이미지로만 부름, 옛 소품 묶음은 이제 끄기용 예비, asset-route 가 crossOrigin 으로 CDN 에서 받음)를 Cloudflare 자산 프로젝트에서 받음"},
+    {"prefix": "assets/r3910/", "round": "R3910", "reason": "R1308 · R1446 방식 · R3910(2026-12-30, 사몽 각성 시트 20장 8.5MB 로 r1446 Pages 여유가 43MB 로 줄어듦): 각성 불꽃·물결 시트 폴더(webp, 이미지로만 부름, 못 받으면 예전 코드 오라로 그림)를 Cloudflare 자산 프로젝트에서 받음"}
   ],
   "losslessPng": {"tool": "pyoxipng==9.1.1", "level": 2, "strip": "safe", "pixelCheck": "Pillow RGBA 디코딩 바이트 비교, 다르면 원본 유지"}
 }
