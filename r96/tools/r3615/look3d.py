@@ -62,6 +62,8 @@ def mat(name,color=(.5,.5,.5),rough=.6,metal=0,tex=None,scale=1.0,bump=.0,noise=
         if alpha is not None:b.inputs['Alpha'].default_value=alpha
         return m
     amt=max(.35,min(1.25,(noise or .1)/.32));gr=max(.4,min(1.3,(grime or .2)/.6));ed=min(1.3,edge/.4) if edge and not re.match(r'(sol|mud|ash|san|sno)',name.lower()) else 0
+    snow=bool(re.match(r'sn(w|o|ow)?\d*$',name.lower()))   # 눈: 금·때 없이 폭신하게
+    if snow:amt=.35;gr=.25;ed=0
     sh=(seed*1.3,seed*1.7,seed*.3);v=g.vec(loc=sh)
     # 물건마다 조금 다른 밝기·온기
     rnd=g.oi.outputs['Random'];src=g.mix('MULTIPLY',g.math('MULTIPLY',rnd,.55),src,(.74,.76,.80,1))
@@ -71,7 +73,7 @@ def mat(name,color=(.5,.5,.5),rough=.6,metal=0,tex=None,scale=1.0,bump=.0,noise=
         gv=g.grainvec(26 if c=='wood' else 13,1.8 if c=='wood' else 2.2);f=g.noise(gv,1.0,6,.62,.9 if c=='wood' else 1.4);h=f;hs,hd=(.55,.018) if c=='wood' else (1.0,.055)
         src=g.mix('MULTIPLY',g.math('MULTIPLY',g.ramp(f,.44,.64),C['fine']*1.35),src,(.34,.28,.24,1));src=g.mix('SCREEN',g.math('MULTIPLY',g.ramp(f,.50,.30),.16),src,(.60,.48,.36,1))
     elif c=='stone':
-        cr=g.vor(g.vec(loc=sh),2.1);crack=g.math('SUBTRACT',1,g.ramp(cr,.0,.030));gate=g.ramp(g.noise(v,1.7,2),.56,.66);crack=g.math("MULTIPLY",crack,gate)
+        cr=g.vor(g.vec(loc=sh),2.1);crack=g.math('SUBTRACT',1,g.ramp(cr,.0,.030));gate=g.ramp(g.noise(v,1.7,2),.56,.66);crack=g.math("MULTIPLY",crack,0 if snow else gate)
         f=g.noise(v,15,7,.72);pit=g.noise(v,42,3,.6);h=g.math('SUBTRACT',g.math('ADD',g.math('MULTIPLY',f,.75),g.math('MULTIPLY',pit,.25)),g.math('MULTIPLY',crack,.55));hs,hd=.85,.035
         src=g.mix('MULTIPLY',g.math('MULTIPLY',g.ramp(f,.46,.66),C['fine']*amt),src,(.44,.41,.38,1));src=g.mix('MULTIPLY',g.math('MULTIPLY',crack,.80),src,(.20,.18,.17,1));src=g.mix('SCREEN',g.math('MULTIPLY',g.ramp(pit,.58,.72),.22),src,(.52,.50,.46,1))
     elif c=='cloth':

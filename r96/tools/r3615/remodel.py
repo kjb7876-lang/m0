@@ -4,7 +4,7 @@ from p1lib import *
 import a_p1d as A
 from s01 import rosehead
 def re3(name):
-    r=REG[name]
+    r=REG.get(name,{})   # 다른 부를 구울 때는 그 이름이 없다
     def d(fn):r['fn']=fn;return fn
     return d
 def leaf3(P,d,L,m,w=.46,up=(0,0,1)):
@@ -50,3 +50,10 @@ def ve_fluo():
         for x in(-.52,.52):box(.05,.26,.09,(x,0,.09),s,.008)
     xf(g.objs,T_(.05,.12,.19)@R_(13,'Y')@R_(-14,'X')@R_(6,'Z'))
     [box(rs.uniform(.16,.26),rs.uniform(.14,.22),.03,(x,y,.012),t,.004,rs.uniform(0,90),(rs.uniform(-10,10),rs.uniform(-8,8))) for x,y in((-.46,.38),(.40,.36),(.66,-.14))]
+@re3('d_fold')
+def d_fold():
+    """부풀어 오른 바닥: 둥근 더미 하나로 뭉치지 않게 주름 몇 가닥이 바닥으로 뻗어 나온다"""
+    import a_p2b as B2
+    B2.d_fold();f=B2.flesh();rs=random.Random(5)
+    for a,l in((2.55,.20),(3.6,.34),(-.45,.18),(.95,.36),(1.7,.30)):
+        x,y=.80*math.cos(a),.40*math.sin(a);dx,dy=math.cos(a),math.sin(a)*.8;P=[(x*.8,y*.8,.10),(x+dx*l*.35,y+dy*l*.35,.085),(x+dx*l*.7-dy*.10,y+dy*l*.7+dx*.10,.06),(x+dx*l,y+dy*l,.03)];tube(P,.075,f,12,8,r_end=.022)

@@ -21,8 +21,16 @@ def load(tag,k):
     return bleed(o),m['ox']*W/w,m['oy']*H/h
 GROW=json.load(open('/tmp/w/grow.json'))
 def shelf(it,pad,maxw=2048):
-    """윤곽선 채우기: it=[[key,im]…] → 자리, 판 크기"""
-    it=sorted(it,key=lambda t:(-t[1].shape[0],t[0]));area=sum((t[1].shape[0]+pad)*(t[1].shape[1]+pad) for t in it);W=min(maxw,max(64,int(np.ceil(np.sqrt(area*1.08)/64)*64),max(t[1].shape[1] for t in it)+2*pad));sky=[(0,0,W)];pos={}
+    """윤곽선 채우기: 폭과 줄 세우는 차례를 여럿 해 보고 가장 작은 판을 고른다"""
+    area=sum((t[1].shape[0]+pad)*(t[1].shape[1]+pad) for t in it);w0=max(t[1].shape[1] for t in it)+pad;s0=np.sqrt(area);W={int(np.ceil(max(w0,s0*f)/4)*4) for f in np.arange(.62,1.55,.03)};best=None
+    for w in sorted(W):
+        if w>maxw:continue
+        for o in(lambda t:(-t[1].shape[0],-t[1].shape[1],t[0]),lambda t:(-t[1].shape[1],-t[1].shape[0],t[0]),lambda t:(-max(t[1].shape[:2]),t[0]),lambda t:(-t[1].shape[0]*t[1].shape[1],t[0])):
+            r=fill(sorted(it,key=o),pad,w)
+            if r and r[2]<=maxw and(best is None or r[1]*r[2]<best[1]*best[2]):best=r
+    return best
+def fill(it,pad,W):
+    sky=[(0,0,W)];pos={}
     for key,im in it:
         h,w=im.shape[0]+pad,im.shape[1]+pad;best=None
         for i,(x,y,_) in enumerate(sky):
@@ -31,6 +39,7 @@ def shelf(it,pad,maxw=2048):
             while rem>0 and j<len(sky):yy=max(yy,sky[j][1]);rem-=sky[j][2];j+=1
             if rem>0:continue
             if best is None or yy+h<best[0]:best=(yy+h,x,yy)
+        if best is None:return None
         b,x,y=best;pos[key]=(x,y);ns=[]
         for sx,sy,sw in sky:
             if sx+sw<=x or sx>=x+w:ns.append((sx,sy,sw));continue
