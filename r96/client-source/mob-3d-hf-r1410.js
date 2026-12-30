@@ -283,7 +283,7 @@ const NEW3D={
  electrodeWarden:{glb:'assets/mob3d/r2787-ep1b08-electrode-warden-knight.glb',name:'전극기계수호기사',size:/081-ep1b08-electrode-warden-knight/,eye:12,turn:25},// R2787 입체 · R2023 ep1b08
  springWalker:{glb:'assets/mob3d/r2787-ep1b09-walking-small-robot.glb',name:'걸어다니는 소형 로봇',size:/086-ep1b09-walking-small-robot/,eye:12,turn:25,px:220},// R2787 입체 · R2027 ep1b09
  snowLurker:{glb:'assets/mob3d/r2787-ep1b09-snowfield-lurking-walker.glb',name:'설원 잠복 보행기',size:/084-ep1b09-snowfield-lurking-walker/,eye:12,turn:25},// R2787 입체 · R2028 ep1b09
- clockworkScavenger:{glb:'assets/mob3d/r3831-clockwork-scavenger.glb',name:'태엽 수집자',size:/08-clockwork-scavenger/,eye:12,turn:45,rim:{color:0x15131a,width:.034,opacity:.92,pale:false}},// R3831 거리장으로 새로 지음(앞 판 R2029 부조) ep1b09
+ clockworkScavenger:{glb:'assets/mob3d/r3831-clockwork-scavenger.glb',name:'태엽 수집자',size:/08-clockwork-scavenger/,eye:12,turn:20,rim:{color:0x15131a,width:.034,opacity:.92,pale:false}},// R3831 거리장으로 새로 지음(앞 판 R2029 부조) ep1b09
  memoryLinker:{glb:'assets/mob3d/r2787-u206-memory-migration-linker.glb',name:'기계화 기억이주 연결자',size:/093-u206-memory-migration-linker/,eye:12,turn:25,rim:true},// R2787 입체 · R2044 u206
  meadowSlime:{glb:'assets/mob3d/r2791-last304-meadow-slime.glb',name:'중립초원 슬라임',size:/099-last304-meadow-slime/,eye:12,turn:44,px:166,rim:true},// R2791 R2788 입체 · R2050 last304
  meadowWolf:{glb:'assets/mob3d/r2788-last304-meadow-wolf.glb',name:'중립초원 늑대',size:/100-last304-meadow-wolf/,eye:12,turn:36,px:200,rim:true,line:0x5a5040},// R2788 입체 · R2051 last304

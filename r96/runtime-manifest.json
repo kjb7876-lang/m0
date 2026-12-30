@@ -6949,8 +6949,8 @@
     },
     {
       "path": "assets/mob3d/r3831-clockwork-scavenger.glb",
-      "bytes": 661860,
-      "sha256": "be53aa6d530973bbfd3cc6551374c03666743ba36cfc43efd6b5b89a589681e7"
+      "bytes": 681892,
+      "sha256": "add96651d621d7db25e79e82eae828453623f92a167f8ed8cdae1591036ad562"
     },
     {
       "path": "assets/mob3d/r3832-black-pillar-gargoyle.glb",
@@ -103725,7 +103725,7 @@
     {
       "path": "mob-3d-hf-r1410.js",
       "bytes": 148774,
-      "sha256": "b6a687e5a9ab3e6c7ed5c444474f26a0167b0832ac6f07c16a5dfc09c3d5ad37"
+      "sha256": "411e6c07c654eb5f7c1eaf9fcab1974ea578f9563dfc9ca39196f001278fad43"
     },
     {
       "path": "mob-3d-hq-r1339.js",
@@ -106019,7 +106019,7 @@
     }
   ],
   "fileCount": 21203,
-  "totalBytes": 3027176324,
+  "totalBytes": 3027196356,
   "webHTMLSha256": "06acda523709348254efb3783c3f09ba61398a4f5c166963cc57865bb88a0acc",
   "largest": [
     {
