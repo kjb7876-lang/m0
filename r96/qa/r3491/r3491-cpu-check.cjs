@@ -6,7 +6,7 @@ const ROOT=path.resolve(__dirname,'../../..'),src=fs.readFileSync(ROOT+'/r96/cli
 const med=a=>[...a].sort((x,y)=>x-y)[a.length>>1],quad=h=>[[0,0],[h,0],[h,h],[0,h]],row=(p,u)=>({sourcePath:p,points:quad(u*P)}),near=(a,b,e,m)=>ok(Math.abs(a/b-1)<=e,`${m}: ${a} ≠ ${b}`);
 // 게임에 실린 판 몹 모두: GLB 에 적힌 몸 키로
 const cards=[...src.matchAll(/^ (\w+):\{glb:'([^']+)',name:'([^']+)',.*card:true/gm)].map(m=>{const b=fs.readFileSync(ROOT+'/r96/runtime-text/'+m[2]),j=JSON.parse(b.subarray(20,20+b.readUInt32LE(12)));return {kind:m[1],name:m[3],card:(j.nodes||[]).map(o=>o.extras?.card).find(Boolean)};});
-ok(cards.length>=5,'판 몹 '+cards.length);
+ok(cards.length>=1,'판 몹 '+cards.length);// 판을 거리장 모델로 하나씩 바꾸는 중이라 몇 종인지는 재지 않는다(R3831·R3832, 사용자 12-30 13:41Z)
 const run=(i,k,card,sec,h,{t0=1,pose='idle'}={})=>{for(let q=0;q<sec*60;q++){const t=t0+q/60;i.pose=pose;g(i,[row('a/idle.webp',h(t-t0))],P,k,t,card);}};
 for(const {kind,name,card} of cards){ok(card?.px>0,name+' 판 값');const K={size:/idle/},born=u=>{const i={hs:[],born:0,pose:'idle'};for(let q=0;q<8;q++)f(i,[row('a/idle.webp',u)],P,K,card,q,()=>.55);i.cellU=med(i.cs);return i;};
  const body=u=>u*card.px*200/512*(card.fit||1);

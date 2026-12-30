@@ -116,13 +116,14 @@ DT=track([(0,dict(ST,gR=0,gL=0)),(.10,dict(hip=(.008,-.040,-.095),hipR=(-8,-4,3)
  (.34,dict(hip=(-.010,-.330,-.040),hipR=(16,-2,2),spine=(12,2,2),chest=(16,2,3),neck=(8,0,0),head=(12,0,8),aR=(-.38,-.40,.28),aL=(.38,-.44,.26),wo=8,wb=-6,fL=(.025,0,-.02,20,12),fR=(-.030,0,-.20,34,16),gR=.2,gL=.2)),
  (.54,dict(hip=(-.012,-.560,.0),hipR=(24,0,0),spine=(12,0,0),chest=(16,0,1),head=(4,0,-4),gR=1,gL=1,wR=(-.44,.20,.62),wL=(.44,.18,.62),wo=6,wb=-10,fL=(.030,0,-.24,56,12),fR=(-.035,0,-.36,58,14),kR=(10,16,8),kL=(10,16,8))),
  (.74,dict(hip=(-.012,-.590,.03),hipR=(30,0,0),spine=(14,0,0),chest=(18,0,0),neck=(8,0,0),head=(12,4,2),wR=(-.45,.17,.70),wL=(.45,.16,.70),wo=10,wb=-4)),
- (1.00,dict(hip=(-.01,-.800,.12),hipR=(78,-3,3),spine=(3,0,1),chest=(2,0,1),neck=(-8,0,0),head=(-18,14,8),wR=(-.52,.155,1.12),wL=(.50,.150,1.16),wo=34,wb=-6,fL=(.03,0,-.60,74,12),fR=(-.03,0,-.66,74,12))),
+ (1.00,dict(hip=(-.01,-.800,.12),hipR=(78,-3,3),spine=(3,0,1),chest=(2,0,1),neck=(-8,0,0),head=(-18,14,8),wR=(-.52,.167,1.12),wL=(.50,.162,1.16),wo=34,wb=-6,fL=(.03,.022,-.60,74,12),fR=(-.03,.022,-.66,74,12))),
  (1.10,dict(hip=(-.01,-.792,.125),chest=(0,0,1),head=(-22,18,10),wo=28,wb=4)),(1.24,dict(hip=(-.01,-.802,.13),hipR=(80,-3,3),chest=(2,0,1),head=(-18,22,12),wo=38,wb=-7)),(1.6,dict(wo=40,wb=-8))],1.6)
 def clips():
-    OPT.update(sole=((-.300,.300),(-.300,.0),(-.330,.345)),leg=.02,floor=.03,vmax=5.)
+    OPT.update(sole=((-.300,.330),(-.300,.0),(-.335,.380)),leg=.02,floor=.03,vmax=5.)
     def post(G,T,q):
         rt=lambda ax,d:Ro.from_rotvec(nz(V(*ax))*np.radians(d)).as_matrix()
         for n,s in (('L',1),('R',-1)):
             G['wg'+n]=G['chest']@rt((1,0,0),-float(q.get('wb',0)))@rt((0,0,1),-s*float(q.get('wo',0)));T['wg'+n]=T['chest']+G['chest']@(RP['wg'+n]-RP['chest']);G['pd'+n]=half(G['chest'],G['ua'+n],.30);T['pd'+n]=T['chest']+G['chest']@(RP['pd'+n]+np.asarray(q.get('sh'+n,(0,0,0)))-RP['chest'])
     OPT['post']=post;return [('Idle',idle,3.2,True,30),('Walk',walk,WT,True,60),('Attack',AT,1.,False,60),('Hit',HT,.44,False,60),('Death',DT,1.6,False,60)]
-TONE=(.60,1.06)
+SCALE=(1.10,1,1.10)
+TONE=(.70,1.12,.95)

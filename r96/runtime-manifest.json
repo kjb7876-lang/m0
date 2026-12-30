@@ -6949,13 +6949,13 @@
     },
     {
       "path": "assets/mob3d/r3831-clockwork-scavenger.glb",
-      "bytes": 673444,
-      "sha256": "d7af9c9085d918ef91986f19b81ed0288f906226e260be597e32353102e64a56"
+      "bytes": 661860,
+      "sha256": "be53aa6d530973bbfd3cc6551374c03666743ba36cfc43efd6b5b89a589681e7"
     },
     {
       "path": "assets/mob3d/r3832-black-pillar-gargoyle.glb",
-      "bytes": 593556,
-      "sha256": "afff8f7c95dc31a7dc11d487f0add5b510df3fb9b13a9e020f2aa9833c4cbe29"
+      "bytes": 617068,
+      "sha256": "730d81dac7f2627ae5ff4fbe52430c89f8134c2ba2b9da2f991e64895a031940"
     },
     {
       "path": "assets/mob3d/r3833-shadow-without-white.glb",
@@ -48504,8 +48504,8 @@
     },
     {
       "path": "assets/r2822/mob-shade.bin",
-      "bytes": 1094460,
-      "sha256": "bc18745c11674a723e14743e105583efd4f048f2fa830d414d3ddb8028ea7697"
+      "bytes": 1094463,
+      "sha256": "00125ebb85d6755dbe5db1c4bbe948b83c1b8b861ee777398ad2df6c4ceae8be"
     },
     {
       "path": "assets/r283/hwando/index.json",
@@ -106019,7 +106019,7 @@
     }
   ],
   "fileCount": 21203,
-  "totalBytes": 3027164393,
+  "totalBytes": 3027176324,
   "webHTMLSha256": "06acda523709348254efb3783c3f09ba61398a4f5c166963cc57865bb88a0acc",
   "largest": [
     {

@@ -196,4 +196,4 @@ def clips():
         for i,(p,e) in enumerate(KF):
             b=f'ky{i}';u=float(np.clip(q.get(f'kd{i}',0),0,1));T0=T['chest']+G['chest']@(RP[b]-RP['chest']);G[b]=half(G['chest'],E_(*e)@frame(KY[i][1],V(np.sin(KY[i][2]),0,np.cos(KY[i][2]))).T,u) if u else G['chest'];T[b]=T0*(1-u)+p*u;T[b][1]=T0[1]*(1-u*u)+p[1]*u*u+.36*u*(1-u)
     OPT['post']=post;return [('Idle',idle,3.2,True,30),('Walk',walk,WT,True,60),('Attack',AT,1.,False,60),('Hit',HT,.44,False,60),('Death',DT,1.6,False,60)]
-TONE=(.66,1.14,1.05)
+TONE=(.62,1.14,.84)
