@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""R2130 쓸어버림 먹 초승달(ink-crescent, 12칸 4×3, 한 칸 512)과 되받아 베기 한 획(ink-slash, 12칸 2×6, 한 칸 768×192). 붓털 결·마른 붓·먹 튐을 셈으로 칠해 굽는다.
+"""[옛 임시 그림] R2130 쓸어버림 먹 초승달(ink-crescent, 12칸 4×3, 한 칸 512)과 되받아 베기 한 획(ink-slash, 12칸 2×6, 한 칸 768×192). 붓털 결·마른 붓·먹 튐을 셈으로 칠해 굽는다.
 바깥 절반은 칼날 은백, 안쪽 절반은 먹(어두운 바닥에서도 밝은 바닥에서도 읽히게).
 색: 먹 + 한지 흰 테 + 환도 은빛(#D6DEEA). 다시 굽기: python3 scripts/r2130-ink-art.py  (--sheet 파일 = 확인용 그림)"""
 import sys, numpy as np
 from pathlib import Path
 from PIL import Image, ImageFilter
-ROOT = Path(__file__).resolve().parents[1]; OUT = ROOT / 'r96/runtime-text/assets/r2130'
+ROOT = Path(__file__).resolve().parents[1]; OUT = ROOT / 'work/r2130-temp-art'  # 게임의 그림은 2026-12-30 부터 손으로 그린 시트(SW-2D-R2130)다. 이 스크립트가 그것을 덮어쓰지 않게 다른 곳에 굽는다
 S, N = 2, 12          # 두 배로 칠해 줄인다
 rng = np.random.default_rng(2130)
 
