@@ -1017,6 +1017,12 @@ jobs:
           python3 r96/qa/r3450/tint-check.py
           node r96/qa/r3451/r3451-cpu-check.cjs
           node r96/qa/r3452/r3452-cpu-check.cjs
+          node r96/qa/r3453/r3453-cpu-check.cjs
+          node r96/qa/r3454/r3454-cpu-check.cjs
+          node r96/qa/r3457/r3457-cpu-check.cjs
+          node r96/qa/r3458/r3458-cpu-check.cjs
+          node r96/qa/r3460/r3460-cpu-check.cjs
+          node r96/qa/r3460/place-check.cjs
           node r96/qa/r3451/r3451-theme-check.cjs
           node r96/qa/r2291/r2291-3d-cpu-check.cjs
           node r96/qa/r2291/r2291-idle-art-cpu-check.cjs
@@ -1100,6 +1106,7 @@ jobs:
           node r96/qa/r2802/r2802-cpu-check.cjs
           node r96/qa/r2803/r2803-cpu-check.cjs
           node r96/qa/r2269/r2269-cpu-check.cjs
+          node r96/qa/r3760/r3760-cpu-check.cjs
           node r96/qa/r2799/r2799-cpu-check.cjs
           node r96/qa/r2050/r2050-cpu-check.cjs
           node r96/qa/r2052/r2052-cpu-check.cjs
@@ -1903,7 +1910,9 @@ jobs:
       - name: R1429 held 2D command textures are bounded inside one region (byte budget + unseen lifetime; samong zone changes no longer pile up GPU textures) CPU check
         run: node r96/qa/r1429/r1429-cpu-check.cjs
       - name: R1432 3D mob models release their GPU textures and geometry after the mob is gone (left the region 20s / unseen 2min; visible ones, materials and non-mob objects untouched) CPU check
-        run: node r96/qa/r1432/r1432-cpu-check.cjs
+        run: |
+          node r96/qa/r1432/r1432-cpu-check.cjs
+          node r96/qa/r3690/r3690-cpu-check.cjs # R3690 화면 밖 3D 일반 몹은 뼈 계산과 그리기를 쉰다
       - name: R1449 GPU 끊김 블랙박스·새로고침 단추·밀려난 테두리 그림 놓기 CPU 검사
         run: node r96/qa/r1449/r1449-cpu-check.cjs
       - name: R1434 pre-game spec probe picks the R1043 performance step before play (never overrides a user-chosen step, can be turned off, finishes within 3s, idle under automation) CPU check
@@ -2764,6 +2773,7 @@ jobs:
         run: |
           node r96/qa/r1740/r1740-cpu-check.cjs
           node r96/qa/r3615/r3615-cpu-check.cjs
+          node r96/qa/r3616/r3616-cpu-check.cjs
       - name: R1740 서로 거의 같던 이야기 지역마다 다른 지도(CPU)
         run: |
           node r96/qa/r1740/r1740-plans-cpu-check.cjs
