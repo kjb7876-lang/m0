@@ -1453,6 +1453,7 @@ jobs:
           node r96/qa/r2860/r2860-cpu-check.cjs
           node r96/qa/r3280/r3280-cpu-check.cjs
           node r96/qa/r3281/r3281-cpu-check.cjs
+          node r96/qa/r3900/r3900-cpu-check.cjs
           node r96/qa/r2860/r2860-guest-check.cjs
           node r96/qa/r2860/r2862-echo-check.cjs
           node r96/qa/r2860/r2864-ally-echo-check.cjs
