@@ -221,7 +221,7 @@ const NEW3D={
  relief154:{glb:'assets/mob3d/r2811-hando02-collapse-line-sentry.glb',name:'붕괴선 파수병',size:/112-hando02-collapse-line-sentry/,eye:12,turn:35},// R2811(부조 → 입체) hando02
  relief155:{glb:'assets/mob3d/r2819-memory-excision-linker.glb',name:'기억절제 연결자',size:/111-hando02-memory-excision-linker/,eye:12,turn:40},// R2819(다시 지음)
  relief156:{glb:'assets/mob3d/r2801-hando02-nameless-sword-trace.glb',name:'무명 검흔',size:/113-hando02-nameless-sword-trace/,eye:12,turn:50},// R2801(다시 지음)
- relief158:{glb:'assets/mob3d/r2815-shadow-without-white.glb',name:'백은 없는 그림자',size:/03-shadow-without-white/,eye:12,turn:45},// R2815(다시 지음)
+ relief158:{glb:'assets/mob3d/r3833-shadow-without-white.glb',name:'백은 없는 그림자',size:/03-shadow-without-white/,eye:12,turn:45,rim:{color:0x15131a,width:.034,opacity:.92,pale:false}},// R3833 거리장으로 새로 지음(앞 판 R2815)
  relief159:{glb:'assets/mob3d/r3829-rain-crosswalk-echo.glb',name:'빗속 횡단보도의 기억 잔향',size:/115-murder01-rain-crosswalk-echo-1/,eye:12,turn:45,rim:{color:0x15131a,width:.034,opacity:.92,pale:false},also:['끊어진 통화의 인과 잔향']},// R3829 거리장으로 새로 지음(앞 판 R2819)
  relief161:{glb:'assets/mob3d/r2817-murder02-erased-cctv-echo-1.glb',name:'지워진 CCTV 기록의 잔향',size:/116-murder02-erased-cctv-echo-1/,eye:12,turn:40},// R2817(다시 지음)
  relief162:{glb:'assets/mob3d/r3827-saebit-hotel-fire-echo.glb',name:'새빛호텔 화재 기록의 잔향',size:/11-saebit-hotel-fire-echo/,eye:12,turn:50,rim:{color:0x15131a,width:.034,opacity:.92,pale:false}},// R3827 거리장으로 새로 지음(앞 판 R2815)
@@ -266,7 +266,7 @@ const NEW3D={
  prideMask:{glb:'assets/mob3d/r2784-ep1a10-white-mask-of-pride.glb',name:'오만의 흰 가면',size:/14-white-mask-of-pride/,eye:12,turn:44},// R2784(R1970 부조 → 입체) ep1a10
  glassWraith2:{glb:'assets/mob3d/r3480-ep1a09-glass-wraith.glb',name:'유리 망령',size:/07-glass-wraith/,eye:12,turn:12},// R3480 둥근 몸(전: R2783) ep1a09
  circleAngel:{glb:'assets/mob3d/r3480-dist06-summoning-fallen-angel.glb',name:'소환진 타락천사',size:/206-summoning-fallen-angel/,eye:12,turn:12,px:190},// R3480 둥근 몸(전: R2783) dist06
- pillarGargoyle:{glb:'assets/mob3d/r1974-dist05-black-pillar-gargoyle.glb',name:'검은기둥 가고일 수호자',size:/203-black-pillar-gargoyle-b/,eye:12,card:true,twins:{'202-black-pillar-gargoyle-a':'pillarGargoyleBeast'}},// R1974 dist05
+ pillarGargoyle:{glb:'assets/mob3d/r3832-black-pillar-gargoyle.glb',name:'검은기둥 가고일 수호자',size:/203-black-pillar-gargoyle-b/,eye:12,turn:45,rim:{color:0x15131a,width:.034,opacity:.92,pale:false},twins:{'202-black-pillar-gargoyle-a':'pillarGargoyleBeast'}},// R3832 거리장으로 새로 지음(앞 판 R1974 부조) dist05
  pillarGargoyleBeast:{glb:'assets/mob3d/r2812-dist05-black-pillar-gargoyle-beast.glb',name:'검은기둥 가고일 수호자 2',size:/202-black-pillar-gargoyle-a/,eye:12,turn:45,px:205},// R2812 dist05(같은 이름의 네발 원화)
  stabilizer:{glb:'assets/mob3d/r2784-ep1a08-stabilization-enforcer.glb',name:'안정화 집행체',size:/210-stabilization-enforcer/,eye:12,turn:45},// R2784(R1976 부조 → 입체) ep1a08
  fallenGuard:{glb:'assets/mob3d/r2786-ep1a09b-fallen-guard.glb',name:'쓰러진 수호병',size:/211-fallen-sentinel\//,eye:12,turn:28},// R2786(R1983 부조 → 입체) ep1a09b
@@ -283,7 +283,7 @@ const NEW3D={
  electrodeWarden:{glb:'assets/mob3d/r2787-ep1b08-electrode-warden-knight.glb',name:'전극기계수호기사',size:/081-ep1b08-electrode-warden-knight/,eye:12,turn:25},// R2787 입체 · R2023 ep1b08
  springWalker:{glb:'assets/mob3d/r2787-ep1b09-walking-small-robot.glb',name:'걸어다니는 소형 로봇',size:/086-ep1b09-walking-small-robot/,eye:12,turn:25,px:220},// R2787 입체 · R2027 ep1b09
  snowLurker:{glb:'assets/mob3d/r2787-ep1b09-snowfield-lurking-walker.glb',name:'설원 잠복 보행기',size:/084-ep1b09-snowfield-lurking-walker/,eye:12,turn:25},// R2787 입체 · R2028 ep1b09
- clockworkScavenger:{glb:'assets/mob3d/r2029-ep1b09-clockwork-scavenger.glb',name:'태엽 수집자',size:/08-clockwork-scavenger/,eye:12,card:true,px:200},// R2029 ep1b09
+ clockworkScavenger:{glb:'assets/mob3d/r3831-clockwork-scavenger.glb',name:'태엽 수집자',size:/08-clockwork-scavenger/,eye:12,turn:45,rim:{color:0x15131a,width:.034,opacity:.92,pale:false}},// R3831 거리장으로 새로 지음(앞 판 R2029 부조) ep1b09
  memoryLinker:{glb:'assets/mob3d/r2787-u206-memory-migration-linker.glb',name:'기계화 기억이주 연결자',size:/093-u206-memory-migration-linker/,eye:12,turn:25,rim:true},// R2787 입체 · R2044 u206
  meadowSlime:{glb:'assets/mob3d/r2791-last304-meadow-slime.glb',name:'중립초원 슬라임',size:/099-last304-meadow-slime/,eye:12,turn:44,px:166,rim:true},// R2791 R2788 입체 · R2050 last304
  meadowWolf:{glb:'assets/mob3d/r2788-last304-meadow-wolf.glb',name:'중립초원 늑대',size:/100-last304-meadow-wolf/,eye:12,turn:36,px:200,rim:true,line:0x5a5040},// R2788 입체 · R2051 last304
