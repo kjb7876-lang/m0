@@ -387,13 +387,13 @@ const NEW3D={
  emoDiner:{glb:'assets/mob3d/r3454-fourth-floor-mannequin.glb',name:'4층 식당 · 규칙을 어기지 않는 마네킹',size:/r1463\/tm\/03/,eye:12,px:246,turn:40,samong:true},// R3454 감정의 탑
  emoVoices:{glb:'assets/mob3d/r3454-unsaved-voices.glb',name:'구하지 못한 목소리',size:/r1463\/tm\/04/,eye:12,px:246,turn:40,samong:true},// R3454 감정의 탑
  emoBottle:{glb:'assets/mob3d/r3454-memory-bottle.glb',name:'기억을 담은 유리병',size:/r1463\/tm\/05/,eye:12,px:246,turn:40,samong:true},// R3454 감정의 탑
- emoPortrait:{glb:'assets/mob3d/r3454-coward-portrait.glb',name:'박제된 비겁한 초상',size:/r1463\/tm\/06/,eye:12,px:246,turn:40,samong:true},// R3454 감정의 탑
+ emoPortrait:{glb:'assets/mob3d/r3454-coward-portrait.glb',name:'박제된 비겁한 초상',size:/r1463\/tm\/06/,eye:12,px:246,turn:50,samong:true},// R3454 감정의 탑
  emoSprinter:{glb:'assets/mob3d/r3454-corridor-sprinter.glb',name:'무너지는 복도의 질주자',size:/r1463\/tm\/07/,eye:12,px:246,turn:40,samong:true},// R3454 감정의 탑
  emoHut:{glb:'assets/mob3d/r3454-plank-hut.glb',name:'판자로 지은 빈집',size:/r1463\/tm\/08/,eye:12,px:246,turn:40,samong:true},// R3454 감정의 탑
  emoPages:{glb:'assets/mob3d/r3454-rain-pages.glb',name:'검은 빗물의 기록지',size:/r1463\/tm\/09/,eye:12,px:246,turn:40,samong:true},// R3454 감정의 탑
  emoAudience:{glb:'assets/mob3d/r3454-smiling-audience.glb',name:'같은 미소의 관객',size:/r1463\/tm\/10/,eye:12,px:246,turn:40,samong:true},// R3454 감정의 탑
  emoHusk:{glb:'assets/mob3d/r3454-stolen-husk.glb',name:'빼앗긴 이능의 껍데기',size:/r1463\/tm\/11/,eye:12,px:246,turn:40,samong:true},// R3454 감정의 탑
- emoWall:{glb:'assets/mob3d/r3454-blind-wall.glb',name:'눈먼 벽의 두드림',size:/r1463\/tm\/12/,eye:12,px:246,turn:40,samong:true},// R3454 감정의 탑
+ emoWall:{glb:'assets/mob3d/r3454-blind-wall.glb',name:'눈먼 벽의 두드림',size:/r1463\/tm\/12/,eye:12,px:246,turn:50,samong:true},// R3454 감정의 탑
  emoTinder:{glb:'assets/mob3d/r3454-memory-tinder.glb',name:'기억을 태우는 땔감',size:/r1463\/tm\/13/,eye:12,px:246,turn:40,samong:true},// R3454 감정의 탑
  emoThrone:{glb:'assets/mob3d/r3454-empty-throne.glb',name:'빈 의자의 제물',size:/r1463\/tm\/14/,eye:12,px:246,turn:40,samong:true},// R3454 감정의 탑
  handoDevourer:{glb:'assets/mob3d/r3453-signal-devourer.glb',name:'의존 신호 포식자',size:/109-hando01-dependence-signal-devourer/,eye:12,px:200,turn:40,nat:/^h101-/},// R3453 같은 이름의 중간보스는 제 보스 모델
