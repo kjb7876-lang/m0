@@ -1,0 +1,48 @@
+{
+ "round": "R4000",
+ "note": "한자 획은 scripts/build-true-name-r4000.py 가 직접 그린 그림(글꼴 아님). 글꼴은 곁글씨와 낙관에만 썼고 모두 SIL OFL 1.1.",
+ "files": [
+  {
+   "file": "logo.webp",
+   "use": "첫 화면 게임 이름 合一(합일)",
+   "source": "scripts/build-true-name-r4000.py",
+   "bytes": 104322,
+   "sha256": "5cb4952e3fa650609ca4ad58ba0e839c99e2c97eb3f52bc813c81015497cbca9"
+  },
+  {
+   "file": "logo-true.webp",
+   "use": "본편을 모두 깬 뒤의 첫 화면 이름 合一夢世(합일몽세)",
+   "source": "scripts/build-true-name-r4000.py",
+   "bytes": 117878,
+   "sha256": "d73510582dcf839df528f617238adfed7da5620050e30d0d1d85fb9aa2779c11"
+  },
+  {
+   "file": "strokes.webp",
+   "use": "진명을 한 획씩 쓰는 연출 조각",
+   "source": "scripts/build-true-name-r4000.py",
+   "bytes": 150822,
+   "sha256": "6670aed474a43c28125ed8dd3f27a638cd9eece8c9e4a17ef031cc47dd40c815"
+  },
+  {
+   "file": "strokes.json",
+   "use": "조각 자리표(코드 안에도 같은 값)",
+   "source": "scripts/build-true-name-r4000.py",
+   "bytes": 2080,
+   "sha256": "b1a3c8952677c28f34ade0e5826486a7146d216eda0ba57fb2cc2d4820066093"
+  }
+ ],
+ "fonts": [
+  {
+   "file": "EastSeaDokdo-Regular.ttf",
+   "use": "한글 곁글씨",
+   "sha256": "8cebb39d375134fdbcedef9bf4ec4f6c3f02c39ed0aacd6e83f7a0f435e593b2",
+   "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/eastseadokdo/EastSeaDokdo-Regular.ttf"
+  },
+  {
+   "file": "YujiBoku-Regular.ttf",
+   "use": "낙관 글자",
+   "sha256": "94fda16384f3bdac24376a000c57e99abfa314961bd89ef27badfb7410322003",
+   "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/yujiboku/YujiBoku-Regular.ttf"
+  }
+ ]
+}

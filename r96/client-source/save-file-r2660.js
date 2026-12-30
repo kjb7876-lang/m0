@@ -38,7 +38,7 @@ function adopt(x,raw){if(!obj(x))return;
 const place=raw=>raw.zone==='ep1a07'?'ep1a08':raw.zone,title=raw=>G(()=>regionById[place(raw)].title,raw.zone);
 const two=n=>String(n).padStart(2,'0');
 function fileName(raw){const d=new Date(),where=String(title(raw)).replace(/[\\/:*?"<>|\u0000-\u001f]/g,' ').replace(/\s+/g,' ').trim().slice(0,30);
- return `합일몽세_세이브_${where}_Lv${Math.floor(+raw.player.level)||1}_${d.getFullYear()}${two(d.getMonth()+1)}${two(d.getDate())}-${two(d.getHours())}${two(d.getMinutes())}.json`;}
+ return `합일_세이브_${where}_Lv${Math.floor(+raw.player.level)||1}_${d.getFullYear()}${two(d.getMonth()+1)}${two(d.getDate())}-${two(d.getHours())}${two(d.getMinutes())}.json`;}
 function write(raw){const name=fileName(raw);download(JSON.stringify({...raw,[EXTRA]:collect()}),name,'application/json');stats.saved++;say(`세이브 파일을 내려받았습니다. ${name}`);return true;}
 const GUARD=()=>window.__STORYWORLD_SAVE_GUARD_R1248__,lost=()=>G(()=>GUARD().inspect().failedSaves,0);
 const shelved=()=>G(()=>GUARD().conflicts().includes(S.inspect().active),false);// 다른 창과 겹쳐 충돌 사본으로 남은 상태
@@ -49,11 +49,11 @@ function save(n){if(!SLOTS.includes(n))return false;try{const raw=started&&!chea
 const exportBase=exportSave;exportSave=function(...a){if(cheat()||coop())return exportBase.apply(this,a);return save(S.inspect().active);};
 
 // ── 파일 읽기 ──
-function parse(text){text=String(text).replace(/^\ufeff/,'');if(text.length>LIMIT)throw Error('파일이 너무 큽니다. 합일몽세에서 내려받은 세이브 파일인지 확인하세요.');
+function parse(text){text=String(text).replace(/^\ufeff/,'');if(text.length>LIMIT)throw Error('파일이 너무 큽니다. 합일에서 내려받은 세이브 파일인지 확인하세요.');
  let raw;try{raw=JSON.parse(text);}catch(_){throw Error('파일이 비었거나 중간에 잘렸습니다. 세이브 파일을 다시 내려받아 주세요.');}
- if(!obj(raw)||!obj(raw.player)||!raw.version||!raw.scope)throw Error('합일몽세 세이브 파일이 아닙니다.');return raw;}
+ if(!obj(raw)||!obj(raw.player)||!raw.version||!raw.scope)throw Error('합일 세이브 파일이 아닙니다.');return raw;}
 const modern=raw=>raw.version===6&&raw.scope===SCOPE;
-function check(raw){if(!modern(raw)||!['STORY','DREAM'].includes(raw.layer)||typeof raw.zone!=='string'||!raw.progress||!raw.rooms)throw Error('합일몽세 세이브 파일이 아닙니다.');
+function check(raw){if(!modern(raw)||!['STORY','DREAM'].includes(raw.layer)||typeof raw.zone!=='string'||!raw.progress||!raw.rooms)throw Error('합일 세이브 파일이 아닙니다.');
  const {[EXTRA]:_,...plain}=raw;try{normalizeSave3({...plain,zone:place(plain)});}catch(e){throw Error(/[가-힣]/.test(e?.message||'')?e.message:'파일 내용이 손상되어 읽을 수 없습니다.');}return raw;}
 const read=text=>check(parse(text));
 
@@ -94,7 +94,7 @@ function choosePanel(raw){const active=S.inspect().active;
  for(const x of all)x.onclick=()=>{for(const y of all)y.disabled=true;const s=$('fileStatusR2660');if(s)s.textContent='이어 하는 중입니다.';resume(raw,Number(x.dataset.fileSlot));};}
 async function pick(file){
  try{if(!file)return false;if(coop())throw Error('함께 하기를 마친 뒤 이어 할 수 있습니다.');
-  if(file.size>LIMIT)throw Error('파일이 너무 큽니다. 합일몽세에서 내려받은 세이브 파일인지 확인하세요.');
+  if(file.size>LIMIT)throw Error('파일이 너무 큽니다. 합일에서 내려받은 세이브 파일인지 확인하세요.');
   const raw=parse(await file.text());
   if(raw.cheat777?.active===true){await restoreSave(raw);return true;}
   // 아주 예전 버전 파일은 엔진이 옮겨 주는 길로만 열린다. 덮일 활성 슬롯을 먼저 보관한다.

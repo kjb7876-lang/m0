@@ -65,5 +65,5 @@ function warm(){const t=T();if(!prefs.on||Math.abs(t-lookAt)<1)return;lookAt=t;c
 try{if(typeof tick==='function'){const base=tick;tick=function(...a){const r=base.apply(this,a);try{warm();}catch(e){fail(e);}return r;};}}catch(e){fail(e);}
 function set(v){prefs.on=(v&&typeof v==='object'?v.on:v)!==false;try{localStorage.setItem(KEY,JSON.stringify(prefs));}catch(_){}return{...prefs};}
 try{window.__STORYWORLD_STORY_TONE_R1671__?.addToggle?.('leftR1684','맞은 자리에 남는 적의 조각(유리·깃털·톱니…)',()=>prefs.on,v=>set({on:v}));}catch(e){fail(e);}
-window.__STORYWORLD_STRIKE_LEFT_R1684__=Object.freeze({revision:REV,KEY,TABLE,SHEETS,set,matterOf,hit,holds,inspect:()=>({revision:REV,on:prefs.on,stats:{...stats},lastError})});
+window.__STORYWORLD_STRIKE_LEFT_R1684__=Object.freeze({revision:REV,KEY,TABLE,SHEETS,set,matterOf,byName/* R3791 이 재질을 묻는다 */,hit,holds,inspect:()=>({revision:REV,on:prefs.on,stats:{...stats},lastError})});
 })();
