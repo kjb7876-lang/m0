@@ -1,0 +1,27 @@
+NOT OK 새 파일이 있다
+NOT OK 되살아난 밤의 보스전에서 켜진다
+NOT OK 켜고 끄기 (멈춤) "Cannot read properties of undefined (reading 'active')"
+NOT OK 빛을 건다
+NOT OK 나가면 치움 (멈춤) "Cannot read properties of undefined (reading 'active')"
+NOT OK 체력·피해·속도·판정을 쓰는 줄이 없다
+NOT OK 새 키·새 글씨가 없다
+ok 세 국면을 지나도 체력·피해·자리가 그대로
+NOT OK 싸움의 숫자 (멈춤) "Cannot read properties of undefined (reading 'lastError')"
+NOT OK 빛의 셈 (멈춤) "Cannot read properties of undefined (reading 'pure')"
+NOT OK 장면의 빛 (멈춤) "Cannot read properties of undefined (reading 'pure')"
+NOT OK 차례 (멈춤) "Cannot read properties of undefined (reading 'inspect')"
+NOT OK 이펙트 (멈춤) "Cannot read properties of undefined (reading 'pure')"
+NOT OK 카메라 (멈춤) "Cannot read properties of undefined (reading 'pure')"
+NOT OK 무대 빛이 없을 때는 그림을 읽지 않는다
+NOT OK R451 이 무대 빛을 받는다
+ok R451 은 새 그리기를 만들지 않는다
+NOT OK dist04.webp 가 있다
+NOT OK floor.webp 가 있다
+NOT OK fx.webp 가 있다
+NOT OK 화면에 한 번 싣는다
+NOT OK 보스 장면과 연출 공격 뒤
+NOT OK 공개 확인 목록
+NOT OK CI 가 이 검사를 돌린다
+NOT OK runtime-inputs.json 에 적혔다 "/home/user/m0/r96/runtime-inputs.json"
+NOT OK runtime-manifest.json 에 적혔다 "/home/user/m0/r96/runtime-manifest.json"
+FAIL 2/26

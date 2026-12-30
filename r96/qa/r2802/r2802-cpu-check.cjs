@@ -1,7 +1,6 @@
 // R2802 옆모습이 납작하거나 팔을 들 때 옷이 찢어지던 몹 여섯을 다시 깎은 입체 몸의 CPU 검사. 재는 것은 ../mob3d/hull.cjs. 한 종만: node r2802-cpu-check.cjs <종류>
 //  공격은 팔을 치켜드는 대신 몸을 뒤로 당겼다가 뻗는다(옷자락이 찢어지지 않음). 서 있는 첫 자세와 공격 첫 자세의 키가 같은지도 ../r2801/fold.cjs 로 본다.
 const L=[
- {kind:'relief152',name:'성벽 침식 봉인병',zone:'hando01',glb:'assets/mob3d/r2802-hando01-wall-erosion-seal-soldier.glb',art:'assets/r1395/108-hando01-wall-erosion-seal-soldier/',sit:true,turn:35},
  {kind:'relief200',name:'칠판을 벗어난 글씨',zone:'u201',glb:'assets/mob3d/r2802-chalk-escaped-writing.glb',art:'assets/r1394/03-chalk-escaped-writing/',samong:'sz115-S06-1',sit:true,turn:35},
  {kind:'relief165',name:'은폐기록 연결체',zone:'murder04',glb:'assets/mob3d/r2802-concealed-record-link.glb',art:'assets/r1395/119-murder04-concealed-record-link/',turn:50},
  {kind:'trialConnector',name:'기계재판 연결자',zone:'cult06',glb:'assets/mob3d/r2802-cult06-machine-trial-connector.glb',art:'assets/r1392/20-machine-trial-connector/',others:['죄책감 압축결정','EGO 구속 연결자','기계화 기억이주 연결자'],turn:50},

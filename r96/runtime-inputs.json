@@ -20386,6 +20386,17 @@
     "assets/mob3d/r3480-ep1a09-glass-wraith.glb",
     "assets/r2004/ep1b03-envy-wraith-r3480.glb",
     "strike-focus-r3790.js",
+    "assets/mob3d/r3810-rule-keeping-mannequin.glb",
+    "assets/mob3d/r3812-ending-splice.glb",
+    "mob3d-only-r3490.js",
+    "assets/mob3d/r3813-white-coat-restrainer.glb",
+    "assets/mob3d/r3814-stitched-herald.glb",
+    "assets/mob3d/r3815-drug-craver.glb",
+    "assets/mob3d/r3816-wall-erosion-seal-soldier.glb",
+    "assets/r3770/dist04.webp",
+    "assets/r3770/floor.webp",
+    "assets/r3770/fx.webp",
+    "boss-light-r3770.js",
     "shard-art-r3791.js",
     "assets/r3791/matter-shards.webp"
   ],
@@ -21462,5 +21473,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "5879d7b07764b1e6ef292b023f85df646910259e3f8a5c8f6f05fd31be98db6a"
+  "runtimeManifestSHA256": "3cd440f77f91b505588d3ebf516468290f6a9664a406c719c370f0dd13138f27"
 }

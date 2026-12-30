@@ -4230,7 +4230,7 @@ window.__STORYWORLD_CAST5__=Object.freeze({prepare:prepareAuthoredCast150,inspec
  function target(a){if(!a||typeof(a.sourceActorIdRC145??a.id)!=='string')return false;
   if(a.sourceActorIdRC145!==undefined)return a.burnRC144===true;
   return Number.isFinite(a.maxHp)&&a.maxHp>0&&!a.visualOnly&&!a.friendly&&!a.objectiveStructureV31238&&!a.narrativeStructureV31238&&!a.protectedNarrativeTargetV31307;}
- function reset(){cache.clear();overlays.clear();layouts.clear();overlayBytes=0;scene=null;zone=null;lastTime=-Infinity;metrics.resets++;}
+ function reset(){cache.clear();for(const c of fitted.values())c.width=c.height=0;fitted.clear();fitBytes=0;overlays.clear();layouts.clear();overlayBytes=0;scene=null;zone=null;lastTime=-Infinity;metrics.resets++;}
  function sync(state){if(!state)return;if(scene&&state!==scene||zone!==null&&state.zone!==zone||Number.isFinite(state.time)&&state.time<lastTime-.1)reset();scene=state;zone=state.zone;lastTime=Number.isFinite(state.time)?state.time:lastTime;}
  const hash=(x,y,seed)=>{let h=Math.imul(x+17,374761393)^Math.imul(y+29,668265263)^Math.imul(seed+11,2246822519);h=Math.imul(h^(h>>>13),1274126177);return((h^(h>>>16))>>>0)/4294967295;};
  function body(size,draw,center,key=''){
@@ -4329,6 +4329,16 @@ window.__STORYWORLD_CAST5__=Object.freeze({prepare:prepareAuthoredCast150,inspec
   const b=body(size,drawBody,center,[sprite,size,actor.facing,actor.attackAt>time||actor.recoverUntil>time].join('|'));if(b.overflow){drawBody(ctx);return true;}lines(b.ctx,size,ratio,time,persona(actor),b.anchorY,false,'source-atop',b.anchorX);
   ctx.save();ctx.globalCompositeOperation='source-over';ctx.drawImage(b.canvas,b.left,b.top);ctx.restore();return true;
  }
+ // R3713: 가림막(192칸)을 몸 크기로 늘리는 일은 단계마다 한 번만 한다(늘린 판은 바이트 한도 안에서 다시 쓴다).
+ const fitted=new Map(),MAX_FIT_BYTES=8*1024*1024;let fitBytes=0;
+ function fit(source,span){
+  if(source.width===span)return source;
+  let row=fitted.get(source);if(row&&row.width===span){fitted.delete(source);fitted.set(source,row);return row;}
+  if(row){fitBytes-=row.width*row.height*4;fitted.delete(source);}
+  row=canvas(span,span);row.getContext('2d').drawImage(source,0,0,span,span);fitted.set(source,row);fitBytes+=span*span*4;metrics.maskFits=(metrics.maskFits||0)+1;
+  while(fitBytes>MAX_FIT_BYTES&&fitted.size>1){const [first,old]=fitted.entries().next().value;fitted.delete(first);fitBytes-=old.width*old.height*4;old.width=old.height=0;}
+  return row;
+ }
  function death({ctx,actor,sprite,size,center,progress,time,drawBody,lowFx,ready}){
   if(!target(actor)||!ready||typeof drawBody!=='function')return false;
   const b=body(size,drawBody,center,[sprite,size,actor.facing,'death'].join('|'));if(b.drawn===false)return false;if(b.overflow){ctx.save();try{ctx.globalAlpha*=1-clamp(progress,0,1);drawBody(ctx);}finally{ctx.restore();}return true;}
@@ -4339,16 +4349,19 @@ window.__STORYWORLD_CAST5__=Object.freeze({prepare:prepareAuthoredCast150,inspec
    lines(b.ctx,size,0,time,isPersona,b.anchorY,true,'source-atop',b.anchorX);
    b.ctx.save();b.ctx.globalCompositeOperation='source-atop';b.ctx.fillStyle=isPersona?'rgba(21,1,11,.25)':'rgba(22,7,4,.36)';b.ctx.fillRect(0,0,b.span,b.span);b.ctx.restore();
    const level=Math.min(LEVELS-1,Math.floor(clamp((p-.125)/.875,0,1)*(LEVELS-1)+.5));
-   b.ctx.save();b.ctx.globalCompositeOperation='destination-in';b.ctx.drawImage(item.masks[level],0,0,b.span,b.span);b.ctx.restore();
-   b.ctx.save();b.ctx.globalCompositeOperation='source-over';b.ctx.drawImage(item.rims[level],0,0,b.span,b.span);b.ctx.restore();
+   b.ctx.save();b.ctx.globalCompositeOperation='destination-in';b.ctx.drawImage(fit(item.masks[level],b.span),0,0,b.span,b.span);b.ctx.restore();
+   b.ctx.save();b.ctx.globalCompositeOperation='source-over';b.ctx.drawImage(fit(item.rims[level],b.span),0,0,b.span,b.span);b.ctx.restore();
   }
-  ctx.save();ctx.globalCompositeOperation='source-over';ctx.drawImage(b.canvas,b.left,b.top);
-  const pieces=lowFx?6:12,count=item.edge.length;
+  // R3713: 불티는 몸 그림판에 함께 그려 한 장으로 내보낸다(그림판 밖으로 나가는 것만 예전처럼 따로).
+  const pieces=lowFx?6:12,count=item.edge.length,late=[],whole=ctx.globalAlpha===1;b.ctx.save();b.ctx.globalCompositeOperation='source-over';
   for(let j=0;j<pieces&&count;j++){
    const k=(j*17+Math.floor(p*7))%count,xy=item.edge[k],rise=(6+j%5*4)*p*size/70,spread=(j%2?1:-1)*p*(5+j%3*4);
-   ctx.globalAlpha=(1-p)*(.55+.28*hash(j,0,9));ctx.fillStyle=isPersona?j%4?'#fff8fa':'#b95668':j%3?'#d8c6bb':'#ff9858';
-   ctx.fillRect(b.left+xy[0]+spread,b.top+xy[1]-rise,lowFx?2:2+j%3,lowFx?2:2+j%3);
+   const px=xy[0]+spread,py=xy[1]-rise,side=lowFx?2:2+j%3,alpha=(1-p)*(.55+.28*hash(j,0,9)),fill=isPersona?j%4?'#fff8fa':'#b95668':j%3?'#d8c6bb':'#ff9858';
+   if(whole&&px>=0&&py>=0&&px+side<=b.span&&py+side<=b.span){b.ctx.globalAlpha=alpha;b.ctx.fillStyle=fill;b.ctx.fillRect(px,py,side,side);}else late.push([px,py,side,alpha,fill]);
   }
+  b.ctx.restore();
+  ctx.save();ctx.globalCompositeOperation='source-over';ctx.drawImage(b.canvas,b.left,b.top);
+  for(const [px,py,side,alpha,fill] of late){ctx.globalAlpha=alpha;ctx.fillStyle=fill;ctx.fillRect(b.left+px,b.top+py,side,side);}
   ctx.restore();return true;
  }
  root.__HAPIL_BODY_ASH_RC145__=Object.freeze({target,living,death,sync,reset,metrics:()=>({...metrics,cacheEntries:cache.size,maxCache:MAX_CACHE,maskSide:MASK_SIDE,maskLevels:LEVELS,maskBytesUpperBound:cache.size*MASK_SIDE*MASK_SIDE*LEVELS*2*4,scratchCanvases:scratch.size,overlayEntries:overlays.size,overlayBytes,maxOverlayBytes:MAX_OVERLAY_BYTES}),policy:Object.freeze({scope:'hostile-enemies',thresholds:[.7,.4,.15],duration:.82,maskLevels:LEVELS})});
@@ -13867,6 +13880,7 @@ function worldArtR74(profile){
 <script src="./boss-scene-attacks-r3062.js"></script>
 <script src="./boss-scene-attacks-r3063.js"></script>
 <script src="./boss-passage-r2954.js"></script>
+<script src="./boss-light-r3770.js"></script>
 <script src="./combat-feel-r2461.js"></script>
 <script src="./terrain-over-r1739.js"></script>
 <script src="./door-see-r1562.js"></script>
@@ -14110,6 +14124,7 @@ function worldArtR74(profile){
 <script src="./draw-cache-r1397.js"></script>
 <script src="./tower-3d-r1431.js"></script>
 <script src="./texture-density-r1474.js"></script>
+<script src="./mob3d-only-r3490.js"></script>
 <script src="./tower-summon-r1489.js"></script>
 <script src="./boss3d-kinds-a.js"></script>
 <script src="./boss3d-kinds-b.js"></script>
