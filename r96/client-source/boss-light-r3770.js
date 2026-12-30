@@ -250,10 +250,11 @@ function paint(r){if(!S){warm(r);return;}if(X&&(X.z!==S.z||X.r!==r))drop();if(!X
  if(S.stage)S.stage.map=X.rt.texture;}
 
 // ── 엔진에 잇기 ──
+/* 빛은 제 주사위만 굴린다: 티끌·불길·새 그림판(이름표)이 게임의 Math.random 을 함께 뽑으면 보스와 분신의 다음 행동까지 달라진다 */let die=0x3770;const dice=()=>(die=(Math.imul(die,1664525)+1013904223)>>>0)/4294967296,apart=f=>{const m=Math.random;Math.random=dice;try{return f();}finally{Math.random=m;}};
 const like=(w,b)=>{for(const k of Object.keys(b))try{w[k]=b[k];}catch(_){}return w;},drawn=new WeakSet();
-function wrapRender(){const r=three();if(!r||drawn.has(r)||typeof r.render!=='function')return;drawn.add(r);const b=r.render;r.render=like(function(...a){if(S||X||want())try{paint(this);}catch(e){fail(e);}return b.apply(this,a);},b);}
+function wrapRender(){const r=three();if(!r||drawn.has(r)||typeof r.render!=='function')return;drawn.add(r);const b=r.render;r.render=like(function(...a){if(S||X||want())try{apart(()=>paint(this));}catch(e){fail(e);}return b.apply(this,a);},b);}
 function install(){if(installed||typeof tick!=='function'||!B())return installed;installed=true;dress();
- {const b=tick;tick=like(function(dt,...a){const r=b.call(this,dt,...a);try{step(Math.min(.1,Math.max(0,+dt||0)));wrapRender();}catch(e){fail(e);}return r;},b);}
+ {const b=tick;tick=like(function(dt,...a){const r=b.call(this,dt,...a);try{apart(()=>step(Math.min(.1,Math.max(0,+dt||0))));wrapRender();}catch(e){fail(e);}return r;},b);}
  if(typeof cameraTick==='function'){const b=cameraTick;cameraTick=like(function(...a){const p=G(()=>player,null),v=S?.lead;if(!p||!v||Math.hypot(v[0],v[1])<.004||G(()=>!!(modal||loading),false))return b.apply(this,a);const x=p.x,y=p.y;p.x=x+v[0];p.y=y+v[1];try{return b.apply(this,a);}finally{p.x=x;p.y=y;}},b);}
  if(typeof showSettings==='function'){const b=showSettings;showSettings=like(function(...a){const r=b.apply(this,a);G(()=>{const g=document.querySelector('#panel .settings')||document.querySelector('.settings');if(g&&!document.getElementById('r3770Set')){const l=document.createElement('label'),c=document.createElement('input');c.type='checkbox';c.id='r3770Set';c.checked=on;c.onchange=()=>set(c.checked);l.appendChild(c);l.appendChild(document.createTextNode(' 보스전 빛과 그림자(시험)'));g.appendChild(l);}});return r;},b);}
  return true;}

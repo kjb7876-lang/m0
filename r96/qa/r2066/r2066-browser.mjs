@@ -32,7 +32,7 @@ for(const [k,[W,H,touch]] of Object.entries(SZ))if(want(k))jobs.push(async()=>{c
  ok(cover.w>=.99&&cover.h>=.99&&cover.art>=.99,L+'첫 화면이 화면을 가득 채우고 뒤 그림이 보임',cover);ok(cover.sx<=0&&cover.ps<=1,L+'첫 화면에 스크롤이 없음',cover);
  const pp=await paper(p);ok(pp.lum<40&&!pp.img,L+'첫 화면에 종이 판이 없음(그림을 가리지 않음)',pp);
  const logo=await p.evaluate(async()=>{const h=document.querySelector('#panel h1'),r=h.getBoundingClientRect(),m=getComputedStyle(h).backgroundImage.match(/url\("(.+?)"\)/);if(!m)return {no:1};const im=new Image();im.src=m[1];await im.decode().catch(()=>0);return {w:im.naturalWidth,l:r.left,t:r.top,r:r.right,b:r.bottom,vw:r.width/innerWidth,txt:h.textContent};});
- ok(logo.w>=1000&&logo.txt==='합일몽세'&&logo.l>=0&&logo.t>=0&&logo.r<=W&&logo.vw>=.26,L+'붓글씨 제목 그림이 크게 뜸(글은 그대로 남아 읽어 주기 됨)',logo);
+ ok(logo.w>=1000&&logo.txt==='합일'&&logo.l>=0&&logo.t>=0&&logo.r<=W&&logo.vw>=.26,L+'붓글씨 제목 그림이 크게 뜸(글은 그대로 남아 읽어 주기 됨)',logo);
  const bs=await box(p,TITLE_IDS);ok(bs.every(x=>!x.no&&x.l>=0&&x.t>=0&&x.r<=W+1&&x.b<=H+1&&x.hit),L+'단추 여덟 개가 화면 안에서 모두 눌림',bs.filter(x=>x.no||!x.hit||x.b>H+1||x.r>W+1));
  ok(!bs.some((a,i)=>bs.some((c,j)=>j>i&&!a.no&&!c.no&&over(a,c)))&&!bs.some(a=>!a.no&&over(a,logo)),L+'단추끼리·제목과 안 겹침',bs);ok(bs.slice(0,4).every(x=>x.h>=(touch?40:38))&&bs.slice(4).every(x=>x.h>=(touch?32:28)),L+'단추가 누르기 좋은 크기',bs.map(x=>x.h));
  if(W>H)ok(bs.every(x=>x.no||x.r<=W*.62)&&logo.r<=W*.62,L+'글과 단추가 왼쪽에 모여 가운데 인물을 가리지 않음',bs.map(x=>x.r/W));

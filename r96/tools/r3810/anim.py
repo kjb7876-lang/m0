@@ -25,7 +25,7 @@ def pose(q):
     wd=None
     if 'wp' in IX:t=np.radians(g('wd',(-90,0)));wd=V(np.cos(t[0])*np.sin(t[1]),np.sin(t[0]),np.cos(t[0])*np.cos(t[1]))
     for n,s in (('R',-1),('L',1)):
-        a=T['chest']+G['chest']@(RP['ua'+n]+g('sh'+n)-RP['chest']);l1,l2=(np.linalg.norm(RP[b+n]-RP[a_+n]) for a_,b in (('ua','fa'),('fa','ha')));lh=np.linalg.norm(HAND[n]-RP['ha'+n]);w=float(q.get('g'+n,0));tg=(T['chest']+G['chest']@g('a'+n,(s*.27,-.52,.1)))*(1-w)
+        a=T['chest']+G['chest']@(RP['ua'+n]+g('sh'+n)-RP['chest']);l1,l2=(np.linalg.norm(RP[b+n]-RP[a_+n]) for a_,b in (('ua','fa'),('fa','ha')));fl=float(q.get('fl'+n,0));lh=np.linalg.norm(HAND[n]-RP['ha'+n])*(1-fl);w=float(q.get('g'+n,0));tg=(T['chest']+G['chest']@g('a'+n,(s*.27,-.52,.1)))*(1-w)
         if w:tg=tg+w*(g('w'+n) if not(n=='L' and q.get('lo')) else T['wp']+wd*q['lo'])
         po=G['chest']@g('po'+n,(s*.8,-.35,-.55));wr_=tg-nz(tg-a)*lh*.9;e,_=ik(a,wr_,l1,l2,po)
         for _ in range(3):e,wr_=ik(a,tg-nz(tg-e)*lh*q.get('st'+n,1.)-nz(tg-a)*lh*.9*(1-q.get('st'+n,1.)),l1,l2,po)
@@ -33,7 +33,10 @@ def pose(q):
         hd=nz(tg-wr_) if np.linalg.norm(tg-wr_)>.03 else nz(wr_-e);Gh=al(G['fa'+n]@(HAND[n]-RP['ha'+n]),hd)@G['fa'+n]
         if n=='R' and wd is not None:   # 주먹의 구멍을 자루에 맞춘다
             u=nz(HAND[n]-RP['ha'+n]);ax=nz(V(0,0,1.)-u*u[2]);r=Ro.from_matrix(al(Gh@ax,wd)).as_rotvec();Gh=Ro.from_rotvec(r*OPT['armw']).as_matrix()@Gh
-        else:Gh=Gh@E_(*g('h'+n))
+        else:
+            Gh=Gh@E_(*g('h'+n))
+            if fl:   # 땅을 짚은 손: 손끝은 앞, 손바닥은 아래, 엄지는 안쪽. 이때 갈 자리는 손바닥이 아니라 손목이다
+                u=nz(HAND[n]-RP['ha'+n]);zt=nz(V(0,0,1.)-u*u[2]);f_=nz(V(s*.22,-.06,1));th=nz(V(-s,0,0)-f_*(-s*f_[0]));Gh=half(Gh,np.stack([f_,th,np.cross(f_,th)],1)@np.stack([u,zt,np.cross(u,zt)],1).T,fl)
         G['ha'+n]=Gh;T['ha'+n]=wr_
         if 'k1'+n in IX:
             u=nz(HAND[n]-RP['ha'+n]);cx=nz(np.cross(V(0,0,1.),u))*s;fx=V(0,0,1.)-u*u[2];c=g('k'+n)   # 손바닥은 몸 쪽(cx 안쪽), 굽힘축은 앞뒤
@@ -44,13 +47,13 @@ def pose(q):
     if 'post' in OPT:OPT['post'](G,T,q)
     return G,T
 def simulate(fn,D,loop,fps=60,warm=2):
-    n=int(round(D*fps));dt=1/fps;sub=4;S={};out=[];lens={nm:[np.linalg.norm((RP.get(f'{nm}{i+1}') if i+1<k else e)-RP[f'{nm}{i}']) for i in range(k)] for nm,k,e,_ in CH};N0=n*warm if loop else 24
+    n=int(round(D*fps));dt=1/fps;sub=4;S={};out=[];lens={nm:[np.linalg.norm((RP.get(f'{nm}{i+1}') if i+1<k else e)-RP[f'{nm}{i}']) for i in range(k)] for nm,k,e,_ in CH};N0=n*warm if loop else 90
     for f in range(-N0,n+1):
         t=(f*dt)%D if loop else max(0,f*dt)
         if loop and f==n:t=0.
         q_=fn(t);G_,T_=pose(q_);limp=float(q_.get('limp',0));st_=float(q_.get('set',0));sq_=1-.16*min(1,limp*4) if 'web' in OPT else 1   # 쓰러질 때는 다리 둘레를 줄여 자락이 바닥에 눌리지 않게 한다
         for nm,k,e,c in CH:
-            K_,C_,gv,sk=c['K']*(1+16*st_),c["C"]*(1+7*st_),c['g'],c['mode']=='skirt';K_,gv=(K_,gv) if sk else (K_*(1-.97*limp),gv+(1-gv)*limp);b=PA[f'{nm}0'];pts=[RP[f'{nm}{i}'] for i in range(k)]+[e];rest=np.array([T_[b]+G_[b]@(p-RP[b]) for p in pts])
+            st_c=0 if 'vmax' in c else st_;K_,C_,gv,sk=c['K']*(1+16*st_c),c["C"]*(1+7*st_c),c['g'],c['mode']=='skirt';K_,gv=(K_,gv) if sk else (K_*(1-.97*limp),gv+(1-gv)*limp);b=PA[f'{nm}0'];pts=[RP[f'{nm}{i}'] for i in range(k)]+[e];rest=np.array([T_[b]+G_[b]@(p-RP[b]) for p in pts])
             if sk:o=rest[0];rest=o+(rest-o)*.55+(np.array(pts)-pts[0])*.45
             if sk and 'follow' in OPT:   # 앞자락은 앞으로 나간 넓적다리를, 뒷자락은 뒤로 간 넓적다리를 따라 들린다
                 o=pts[1]-pts[0];o=o*V(1,0,1);cz=o[2]/max(np.linalg.norm(o),1e-6);cx=o[0]/max(np.linalg.norm(o),1e-6);an={}
@@ -59,6 +62,8 @@ def simulate(fn,D,loop,fps=60,warm=2):
                 e_=(ff(an['L'])*w+ff(an['R'])*(1-w))*OPT['follow'];q=[rest[0]];ax=G_['hips'][:,0]
                 for i in range(1,k+1):q.append(q[-1]+Ro.from_rotvec(-ax*e_*(1 if i==1 else .45)).as_matrix()@(rest[i]-rest[i-1]))
                 rest=np.array(q)
+            if 'hang' in c:   # 머리카락과 소매는 몸이 숙여도 아래로 늘어진다
+                f_=G_['hips'][:,2];yw=np.arctan2(f_[0],f_[2]);Y_=np.array([[np.cos(yw),0,np.sin(yw)],[0,1,0],[-np.sin(yw),0,np.cos(yw)]]);rest=rest[0]+(rest-rest[0])*(1-c['hang'])+(np.array(pts)-pts[0])@Y_.T*c['hang']
             if nm not in S:S[nm]=[rest.copy(),np.zeros_like(rest),rest.copy()]
             P,Vv,R0_=S[nm]
             for s_ in range(sub):
@@ -80,7 +85,12 @@ def simulate(fn,D,loop,fps=60,warm=2):
                                     x=P[i-1]*(1-w)+P[i]*w;tt=np.clip(((x-a)@u_)/(u_@u_),0,1);d=x-a-u_*tt;d=d+nz((rest[i]-rest[0])*V(1,0,1))*.035+pa;l=np.linalg.norm(d)
                                     if l<r:x=d/max(l,1e-6)*min(.05,r-l);P[i]+=x*w;P[i-1]+=x*(1-w)*(i>1)
                 for i in range(1,k+1):d=P[i]-P[i-1];P[i]=P[i-1]+d*lens[nm][i-1]/np.linalg.norm(d)
-                P[1:,1]=np.maximum(P[1:,1],c.get('floor',OPT['floor'])+(.07*min(1.5 if 'web' in OPT else 1,limp*1.4) if sk else 0));Vv[1:]=(P[1:]-Q[1:])/h
+                P[1:,1]=np.maximum(P[1:,1],c.get('floor',OPT['floor'])+(.07*min(1.5 if 'web' in OPT else 1,limp*1.4) if sk else 0))
+                if 'lay' in c:   # 바닥에 닿은 끈은 짧아지지 않고 옆으로 눕는다
+                    for i in range(1,k+1):
+                        d=P[i]-P[i-1];L_=lens[nm][i-1];dy=np.clip(d[1],-L_,L_);hz=d*V(1,0,1);l=np.linalg.norm(hz);hz=hz/l if l>1e-4 else nz((rest[i]-rest[0])*V(1,0,1)+V(1e-4,0,-1e-3));P[i]=P[i-1]+hz*np.sqrt(max(0,L_*L_-dy*dy))+V(0,dy,0)
+                Vv[1:]=(P[1:]-Q[1:])/h
+                if 'vmax' in c:vr=(rest-R0_)/dt*(1 if 'hang' in c else 0);v_=np.linalg.norm(Vv-vr,axis=1,keepdims=True);Vv[:]=vr+(Vv-vr)*np.minimum(1,c['vmax']/np.maximum(v_,1e-6))   # 머리카락처럼 가벼운 끈이 채찍처럼 솟지 않게
                 if sk and 'vmax' in OPT:v_=np.linalg.norm(Vv,axis=1,keepdims=True);Vv*=np.minimum(1,OPT['vmax']/np.maximum(v_,1e-6))
             S[nm][2]=rest.copy()
             for i in range(k):a=np.asarray(pts[i+1])-pts[i];G_[f'{nm}{i}']=al(G_[b]@a,P[i+1]-P[i])@G_[b];T_[f'{nm}{i}']=P[i].copy()
