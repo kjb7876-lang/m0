@@ -238,8 +238,8 @@ const NEW3D={
  relief200:{glb:'assets/mob3d/r2802-chalk-escaped-writing.glb',name:'칠판을 벗어난 글씨',size:/03-chalk-escaped-writing/,eye:12,px:212,turn:35,samong:true},// R2802(다시 지음)
  relief203:{glb:'assets/mob3d/r2808-re-raised-challenger.glb',name:'다시 일으켜 세워진 도전자',size:/18-re-raised-challenger/,eye:12,turn:50,samong:true},// R2808(팔다리 다시 지음)
  relief205:{glb:'assets/mob3d/r3810-rule-keeping-mannequin.glb',name:'규칙을 어기지 않는 마네킹',size:/20-rule-keeping-mannequin/,eye:12,turn:50,ground:true,rim:{color:0x15131a,width:.026,opacity:.92,pale:false},samong:true},// R3810(새로 빚음, 앞 판 R2238) ep1b08
- relief207:{glb:'assets/mob3d/r2815-applause-stand-afterimage.glb',name:'박수치는 객석의 잔영',size:/25-applause-stand-afterimage/,eye:12,turn:35,px:212,samong:true},// R2815(다시 지음)
- relief208:{glb:'assets/mob3d/r2805-insomnia-faceless-patient.glb',name:'불면병동 무안 환자',size:/24-insomnia-faceless-patient/,eye:12,px:230,turn:35,samong:true},// R2805(팔다리와 무기를 공격 원화에서 따로 떠서 지음)
+ relief207:{glb:'assets/mob3d/r3818-applause-stand-afterimage.glb',name:'박수치는 객석의 잔영',size:/25-applause-stand-afterimage/,eye:12,turn:50,samong:true},// R3818 거리장으로 새로 지음(앞 판 R2815)
+ relief208:{glb:'assets/mob3d/r3817-insomnia-faceless-patient.glb',name:'불면병동 무안 환자',size:/24-insomnia-faceless-patient/,eye:12,turn:50,samong:true,rim:{color:0x15131a,width:.042,opacity:.92,pale:false}},// R3817 거리장으로 새로 지음(앞 판 R2805)
  relief220:{glb:'assets/mob3d/r2808-alien-invader.glb',name:'외계 침공군',size:/05-alien-invader/,eye:12,turn:45,samong:true},// R2808(팔다리 다시 지음)
  relief227:{glb:'assets/mob3d/r2820-bomb-memory-cyber-hound.glb',name:'폭격기억 사이보그 사냥개',size:/20-bomb-memory-cyber-hound/,eye:12,turn:25,samong:true},// R2820(다시 지음)
  relief231:{glb:'assets/mob3d/r2815-red-correction-mark.glb',name:'붉은 교정 표시',size:/15-red-correction-mark/,eye:12,px:205,turn:40,samong:true},// R2815(다시 지음)
@@ -349,7 +349,7 @@ const NEW3D={
  webBoundGuard:{glb:'assets/mob3d/r1981-dist01-web-bound-guardian.glb',name:'거미줄에 묶인 수호병',size:/web-bound-guardian|webguard-/,eye:12,turn:28},// R1981 dist01
  swampSpirit:{glb:'assets/mob3d/r1982-dist02-swamp-spirit.glb',name:'늪에서 되살아난 혼령체',size:/swamp-spirit|swampspirit-/,eye:12,turn:28},// R1982 dist02
  egoConnector:{glb:'assets/mob3d/r2803-ego-seizing-connector.glb',name:'EGO 탈취 연결자',size:/02-ego-seizing-connector/,eye:12,turn:30},// R2803(다시 지음)
- deafCultist:{glb:'assets/mob3d/r2803-earcovered-cultist.glb',name:'흑장미 귀막은 신도',size:/02-earcovered-cultist/,eye:12,turn:40},// R2803(다시 지음)
+ deafCultist:{glb:'assets/mob3d/r3820-earcovered-cultist.glb',name:'흑장미 귀막은 신도',size:/02-earcovered-cultist/,eye:12,turn:50},// R3820 거리장으로 새로 지음(앞 판 R2803)
  signalSlime:{glb:'assets/mob3d/r2798-brainwash-signal-slime.glb',name:'세뇌 신호 점액체',size:/03-brainwash-signal-slime/,eye:12},// R2798 cult01
  cableDevourer:{glb:'assets/mob3d/r2798-nerve-cable-devourer.glb',name:'신경 케이블 포식체',size:/05-nerve-cable-devourer/,eye:12},// R2798 cult02
  gate42:{glb:'assets/mob3d/r2803-time-gatekeeper-42.glb',name:'시간수문장 42',size:/172-kair10-time-gatekeeper-42/,eye:12,turn:50},// R2803(다시 지음)
@@ -357,7 +357,7 @@ const NEW3D={
  gate23:{glb:'assets/mob3d/r2816-kair07-time-gatekeeper-23.glb',name:'시간수문장 23',size:/149-kair07-time-gatekeeper-23/,eye:12,turn:30},// R2816(다시 지음)
  gate45:{glb:'assets/mob3d/r2801-kair02-time-gatekeeper-45.glb',name:'시간수문장 45',size:/177-kair02-time-gatekeeper-45/,eye:12,turn:50},// R2801(다시 지음)
  stitchedHerald:{glb:'assets/mob3d/r3814-stitched-herald.glb',name:'피로 꿰맨 전령',size:/053-dist04-stitched-herald/,eye:12,turn:50},// R3814 거리장으로 새로 지음
- drillKnight:{glb:'assets/mob3d/r2819-first-order-drill-knight.glb',name:'최초명령 훈련파동',also:['최초명령 훈련파동 우두머리'],size:/104-kair01-first-order-drill-wave/,eye:12,turn:45},// R2819(다시 지음)
+ drillKnight:{glb:'assets/mob3d/r3819-first-order-drill-knight.glb',name:'최초명령 훈련파동',also:['최초명령 훈련파동 우두머리'],size:/104-kair01-first-order-drill-wave/,eye:12,turn:50},// R3819 거리장으로 새로 지음(앞 판 R2819)
  samRopeSparrer:{glb:'assets/mob3d/r2821-black-loop-sparrer.glb',name:'검은 고리의 대련생',size:/19-black-loop-sparrer/,eye:13,turn:40,samong:true},// R2821(다시 지음)
  samSunPatrol:{glb:'assets/mob3d/r3760-samong-black-sun-patrol.glb',name:'검은 태양의 학교 순찰자',size:/sun-patrol/,eye:14,turn:50,ground:true,line:0x1f1816,rim:true,samong:true},// R3760(새로 빚음, 앞 판 R2802). ground: 바탕 그림이 유령 그림이라 떠 있던 것을 땅에 세운다(R3810) 사몽 S-02
  trialConnector:{glb:'assets/mob3d/r2802-cult06-machine-trial-connector.glb',name:'기계재판 연결자',size:/20-machine-trial-connector/,eye:12,turn:50,px:190},// R2802(다시 지음)

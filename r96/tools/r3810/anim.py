@@ -80,7 +80,7 @@ def simulate(fn,D,loop,fps=60,warm=2):
                                     x=P[i-1]*(1-w)+P[i]*w;tt=np.clip(((x-a)@u_)/(u_@u_),0,1);d=x-a-u_*tt;d=d+nz((rest[i]-rest[0])*V(1,0,1))*.035+pa;l=np.linalg.norm(d)
                                     if l<r:x=d/max(l,1e-6)*min(.05,r-l);P[i]+=x*w;P[i-1]+=x*(1-w)*(i>1)
                 for i in range(1,k+1):d=P[i]-P[i-1];P[i]=P[i-1]+d*lens[nm][i-1]/np.linalg.norm(d)
-                P[1:,1]=np.maximum(P[1:,1],OPT['floor']+(.07*min(1.5 if 'web' in OPT else 1,limp*1.4) if sk else 0));Vv[1:]=(P[1:]-Q[1:])/h
+                P[1:,1]=np.maximum(P[1:,1],c.get('floor',OPT['floor'])+(.07*min(1.5 if 'web' in OPT else 1,limp*1.4) if sk else 0));Vv[1:]=(P[1:]-Q[1:])/h
                 if sk and 'vmax' in OPT:v_=np.linalg.norm(Vv,axis=1,keepdims=True);Vv*=np.minimum(1,OPT['vmax']/np.maximum(v_,1e-6))
             S[nm][2]=rest.copy()
             for i in range(k):a=np.asarray(pts[i+1])-pts[i];G_[f'{nm}{i}']=al(G_[b]@a,P[i+1]-P[i])@G_[b];T_[f'{nm}{i}']=P[i].copy()

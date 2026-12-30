@@ -6673,6 +6673,26 @@
       "sha256": "b124f0eaca42c84a3130ce043fc6dd74e74a1851ab83af5fa886d4553b7cbdf7"
     },
     {
+      "path": "assets/mob3d/r3817-insomnia-faceless-patient.glb",
+      "bytes": 589824,
+      "sha256": "d3a17fec086834cf39cfe7afe04e34af5b113cc891af2c43b6a58d0f1b997f46"
+    },
+    {
+      "path": "assets/mob3d/r3818-applause-stand-afterimage.glb",
+      "bytes": 563756,
+      "sha256": "0efd054ea70e655e5a5ee734c0ddc2db002b386fe78d1bfb75b47f7d4fd3ca53"
+    },
+    {
+      "path": "assets/mob3d/r3819-first-order-drill-knight.glb",
+      "bytes": 712676,
+      "sha256": "b735e613ee0a45f63ffbab5280ed4c9ff01d3e787d82c592e84f641349a053f4"
+    },
+    {
+      "path": "assets/mob3d/r3820-earcovered-cultist.glb",
+      "bytes": 607292,
+      "sha256": "5a04c342dfb9c7f2cc7fabc2639223bdd84e85a7e2338dda194f6264e6c42ed1"
+    },
+    {
       "path": "assets/murder/hotel_clerk.png",
       "bytes": 379123,
       "sha256": "e2d0f504bef1ddddbd61e9dcaf1c5b9705fd41eb2dd393e0ed23e61d096532fb"
@@ -48209,8 +48229,8 @@
     },
     {
       "path": "assets/r2822/mob-shade.bin",
-      "bytes": 989800,
-      "sha256": "b1f36cb4734074f03825c156ad609c84621c0c898bc183e059b3273a5150b339"
+      "bytes": 957789,
+      "sha256": "759e71a00d1cf4cc8b11f61a768ec621c81a0d2ae5cc356eacb5b30c3428bb41"
     },
     {
       "path": "assets/r283/hwando/index.json",
@@ -102999,8 +103019,8 @@
     },
     {
       "path": "mob-3d-hf-r1410.js",
-      "bytes": 133957,
-      "sha256": "36bd7e9d2a359a5df1fb2732bb86022a928c3e603e9af804bea99883ea55effd"
+      "bytes": 134068,
+      "sha256": "f7134d3766b12a078da5ea64cb77bf3e13a834766592399943218ed5b0049b73"
     },
     {
       "path": "mob-3d-hq-r1339.js",
@@ -105248,8 +105268,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 21049,
-  "totalBytes": 2983914213,
+  "fileCount": 21053,
+  "totalBytes": 2986355861,
   "webHTMLSha256": "d246c9da7f1333183371c0c27d628e63538ed9b2d681f58c7b1e8869239efe7f",
   "largest": [
     {
