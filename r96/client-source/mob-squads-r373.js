@@ -71,7 +71,7 @@ function organize(r){if(!prefs.on||!r||!Array.isArray(r.enemies)||r.squadsR373||
 //  저장에서 불러와 이미 다른 자리에 있는 몹(만들 때 자리와 다름)은 옮기지 않는다 → 불러오기·재입장에서 다시 흩거나 순간이동시키지 않음.
 function gather(r){r.r373MovePending=false;const used=[];
  try{const rows=r.enemies.filter(e=>e.squadR373&&e.hp>0).sort((a,b)=>a.squadR373===b.squadR373?a.r373Slot-b.r373Slot:(a.squadR373<b.squadR373?-1:1));
-  for(const e of rows){const f=e.r373From,c=e.r373Anchor;if(!f||!c)continue;if(Math.hypot(e.x-f.x,e.y-f.y)>.05||e.spawnState!=='active'){used.push({x:e.x,y:e.y});stats.kept++;continue;}
+  for(const e of rows){const f=e.r373From,c=e.r373Anchor;if(!f||!c)continue;if(Math.hypot(e.x-f.x,e.y-f.y)>.05||e.spawnState!=='active'){used.push({x:e.x,y:e.y});stats.kept++;window.__STORYWORLD_MOB_DENSITY_R3740__?.keep?.(e);continue;}
    const rad=Math.max(.3,(Number(e.combatProfile?.bodyBlock?.r)||Number(e.radius)||.3)+.06),i=e.r373Slot||0;
    const p=i===0&&free(r,c.x,c.y,rad)&&used.every(q=>Math.hypot(q.x-c.x,q.y-c.y)>.82)?{x:c.x,y:c.y}:spot(r,c,i,used,rad);
    if(p){e.x=e.homeX=p.x;e.y=e.homeY=p.y;e.nav=[];e.stuck=0;stats.moved++;}else stats.kept++;used.push({x:e.x,y:e.y});}

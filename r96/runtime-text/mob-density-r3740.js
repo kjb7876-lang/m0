@@ -53,10 +53,13 @@ function thin(r){const z=planOf(r);if(!z||!Array.isArray(r.enemies)||r.r3740Thin
 const rooms=new WeakMap(),waiting=new WeakSet(),hyp=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),hero=()=>G(()=>player,null);
 const phaseOf=r=>G(()=>{const W=window.__STORYWORLD_WORLD_COMBAT_R78__;return W?.controlled?.(r)?W.state(r)?.phase||null:null;},null);
 const up=e=>e.hp>0&&!e.deadRecorded;
+/* 분대를 모으기 전에 다른 것이 이미 옮겨 놓은 몹(R373 이 알려 준다): 눈앞에서 사라지게 하지 않는다(R2324) */
+const kept=new WeakSet(),back={on:false,rooms:new WeakSet()}/* 이어하기로 만든 방: 자리가 다른 것은 저장된 자리라서다 */,put=(e,r)=>{const h=hero();return kept.has(e)&&!!h&&hyp(e,h)<9/* 눈앞에 온 것만: 지역이 제 손으로 고쳐 세운 자리는 여기 들지 않는다 */&&!back.on&&!back.rooms.has(r);};
 /* 방을 새로 만들거나 저장을 불러온 뒤 첫 장면 전에 한 번: 아직 다치지 않은 둘째 무리를 숨긴다 */
+function trim(r){const n=r.enemies.length;r.enemies=r.enemies.filter(e=>!(e.r3740Spare&&mine(e)&&!(e.hp<e.maxHp)&&!put(e,r)));stats.removed+=n-r.enemies.length;}
 function arm(r){const by=new Map(),st={squads:[],at:-1};rooms.set(r,st);if(!planOf(r)||(phaseOf(r)||'route')!=='route')return st;
- const n=r.enemies.length;r.enemies=r.enemies.filter(e=>!(e.r3740Spare&&mine(e)&&!(e.hp<e.maxHp)));stats.removed+=n-r.enemies.length;
- for(const e of r.enemies)if(e.r3740Late&&mine(e)&&up(e)&&(e.spawnState==='active'||e.spawnState==='hidden')&&!(e.hp<e.maxHp)){if(!by.has(e.squadR373))by.set(e.squadR373,[]);by.get(e.squadR373).push(e);}
+ trim(r);
+ for(const e of r.enemies)if(e.r3740Late&&mine(e)&&up(e)&&!put(e,r)&&(e.spawnState==='active'||e.spawnState==='hidden')&&!(e.hp<e.maxHp)){if(!by.has(e.squadR373))by.set(e.squadR373,[]);by.get(e.squadR373).push(e);}
  for(const [id,late] of by){const first=r.enemies.filter(e=>e.squadR373===id&&!e.r3740Late);late.sort((a,b)=>!!a.squadLeaderR373-!!b.squadLeaderR373);const a=late[0].r373Anchor,c=fin(a?.x+a?.y)?{x:a.x,y:a.y}:{x:late[0].x,y:late[0].y};
   for(const e of late){e.spawnState='hidden';e.attack=null;waiting.add(e);}st.squads.push({id,first,late,size:first.length,c,spot:null,k:0,next:0});}
  return st;}
@@ -70,9 +73,11 @@ function seek(q,r,h){const n=16,i=q.k++,ring=WAVE.ring[Math.floor(i/n)];if(!ring
  let d=0,at=p;for(const v of road){d+=hyp(at,v);at=v;}if(d<=WAVE.road&&hyp(at,h)<1.5){q.spot=p;stats.spots++;}}
 function come(e,q,r){const p=q.spot;waiting.delete(e);if(!up(e))return;const t=T();e.x=p.x;e.y=p.y;e.homeX=q.c.x;e.homeY=q.c.y;e.nav=[];e.spawnState='active';e.graceUntil=t+.3;e.cd=Math.max(.8,+e.cd||0);e.state='idle';e.attack=null;mem(e).run=q;
  window.__STORYWORLD_MOB_RULES_R2680__?.rouse?.(e,14);stats.came++;}
+let spellAt=-9,spell=false;const held3=t=>{if(t-spellAt>=.1||t<spellAt){spellAt=t;spell=G(()=>window.__STORYWORLD_PRESS_R1672__.inspect().spell?.kind==='hold',false);}return spell;};
 function waves(){const r=G(()=>room,null);if(!r||!Array.isArray(r.enemies)||G(()=>loading,false))return;const st=rooms.get(r);if(!st||!st.squads.length)return;
  if(!prefs.on||(phaseOf(r)||'route')!=='route'){free(st);return;}
- const h=hero(),t=T();if(!h||!(h.hp>0))return;let sought=false;
+ const h=hero(),t=T();if(!h||!(h.hp>0))return;let sought=false;if(held3(t))return;/* 길 위의 장치(R1681)가 적을 멎게 한 동안에는 새 적이 들어오지 않는다: '지금 치세요' */
+ for(const q of st.squads)q.late=q.late.filter(e=>{if(e.spawnState==='hidden'&&up(e))return true;waiting.delete(e);return false;});/* 다른 것이 이미 깨웠거나 쓰러진 몹은 자리를 옮기지 않는다 */
  for(const q of st.squads){if(hyp(h,q.c)>WAVE.near+8)continue;let hp=0,max=0,cx=0,cy=0,k=0;for(const e of q.first){max+=e.maxHp;if(up(e)){hp+=e.hp;cx+=e.x;cy+=e.y;k++;}}q.gone=!k;if(k===q.size&&hp>=max-1e-6)q.c={x:cx/k,y:cy/k};/* 싸우던 자리 */
   if(q.next-t>WAVE.again+1)q.next=t;/* 지역에 들어가면 시간이 0 으로 돌아간다 */
   const gone=1-hp/max;if(!(gone>1e-6))q.from0=t;/* 지금 빠르기로 첫 무리가 걸어올 시간(walk) 안에 끝날 것 같으면 바로 부른다 */const soon=gone>1e-6&&(1-gone)/(gone/Math.max(.25,t-(q.from0??t)))<WAVE.walk;
@@ -83,6 +88,8 @@ function waves(){const r=G(()=>room,null);if(!r||!Array.isArray(r.enemies)||G(()
   const e=q.late.shift();if(e){if(q.late.length===0)stats.waves++;come(e,q,r);q.next=t+WAVE.gap;}}
  for(let i=st.squads.length-1;i>=0;i--)if(!st.squads[i].late.length)st.squads.splice(i,1);}
 if(typeof tick==='function'){const base=tick;tick=function(...a){try{const r=G(()=>room,null);if(r&&Array.isArray(r.enemies)&&!rooms.has(r)&&!G(()=>loading,false))arm(r);}catch(e){fail(e);}const out=base.apply(this,a);try{waves();}catch(e){fail(e);}return out;};}
+/* 이어하기가 끝나는 그 순간에 뺄 몹을 뺀다: 첫 장면까지 미루면 저장할 때와 수가 달라 보인다. 숨기는 일은 첫 장면(arm)이 한다: 바깥 감싸기가 숨은 몹을 다시 깨운다 */
+if(typeof restoreSave==='function'){const base=restoreSave;restoreSave=async function(...a){let out;back.on=true;try{out=await base.apply(this,a);}finally{back.on=false;const r=G(()=>room,null);if(r&&typeof r==='object')back.rooms.add(r);}try{const r=G(()=>room,null);if(r&&Array.isArray(r.enemies)&&!rooms.has(r)&&planOf(r)&&(phaseOf(r)||'route')==='route')trim(r);}catch(e){fail(e);}return out;};}
 /* 멀리서 오는 동안은 서둘러 걷는다 */
 if(typeof moveAI3==='function'){const base=moveAI3;moveAI3=function(e,goal,dt,...a){const m=M.get(e);if(m?.run){const h=hero();if(!prefs.on||!h||hyp(e,h)<WAVE.run)m.run=false;else dt*=m.run.gone?WAVE.rush:WAVE.haste;}return base.call(this,e,goal,dt,...a);};}
 
@@ -117,5 +124,5 @@ function rhythm(){const r=G(()=>room,null),z=planOf(r);if(!z)return;const t=T();
 if(typeof tickEnemies==='function'){const base=tickEnemies;const w=function(...a){const out=base.apply(this,a);try{rhythm();}catch(e){fail(e);}return out;};for(const k of Object.keys(base))try{w[k]=base[k];}catch(_){}tickEnemies=w;}
 
 function set(p={}){if(typeof p.on==='boolean')prefs.on=p.on;if(!prefs.on)G(()=>free(rooms.get(room)));try{localStorage.setItem(KEY,JSON.stringify(prefs));}catch(_){}return{...prefs};}
-window.__STORYWORLD_MOB_DENSITY_R3740__=Object.freeze({revision:REV,KEY,PLAN,FIRST,WAVE,planOf,set,thin,held:e=>waiting.has(e),heirs:e=>heirsOf.get(e)?.slice()||[],stats:()=>({...stats}),pure:Object.freeze({beat,STAGGER,BEAT}),inspect:()=>({revision:REV,prefs:{...prefs},stats:{...stats},lastError})});
+window.__STORYWORLD_MOB_DENSITY_R3740__=Object.freeze({revision:REV,KEY,PLAN,FIRST,WAVE,planOf,set,thin,held:e=>waiting.has(e),keep:e=>{kept.add(e);},heirs:e=>heirsOf.get(e)?.slice()||[],stats:()=>({...stats}),pure:Object.freeze({beat,STAGGER,BEAT}),inspect:()=>({revision:REV,prefs:{...prefs},stats:{...stats},lastError})});
 })();

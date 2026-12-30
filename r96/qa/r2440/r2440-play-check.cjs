@@ -1,7 +1,9 @@
 // R2440 완료 조건 — 빌드된 진짜 게임으로 몹·보스가 갈팡질팡하지 않고 머리를 쓰는지 잰다. 사용자 2026-12-25 "몹들 갈팡질팡하는거 개선해줘 몹과 보스들 ai강화".
 //  쓰기: node r2440-play-check.cjs [mob|calm|boss|aim …]  이름을 안 주면 넷을 나란히(프로세스 넷) 돌린다. 그림·GPU·손맛 검증은 아니다.
 //  기준 옆 '고치기 전' 값은 main a070f9af 에서 같은 자로 잰 값이다.
-const {spawn}=require('node:child_process'),{open,play,join,line}=require('./census.cjs');
+const {spawn}=require('node:child_process'),{open:open0,play,join,line}=require('./census.cjs');
+/* R3740(사용자 2026-12-30 '몹수를 반으로 줄이고 두번리젠'·'다른 스토리 지역으로 넓혀')이 분대를 셋씩 나눠 보낸다. 아래 기준은 여섯이 싸우는 판에서 잰 값이라 그것을 끈 채로 재고, 켠 판의 모양은 qa/r3740 이 본다 */
+const open=seed=>open0(seed,['MOB_DENSITY_R3740']);
 let bad=0,n=0;const ok=(c,m)=>{n++;if(!c)bad++;console.log(`${c?'PASS':'FAIL'} ${m}`);};
 const PARTS={
  /* 영웅이 달리는 싸움: 가장 심하게 헤매던 네 지역, 씨앗 둘 */
