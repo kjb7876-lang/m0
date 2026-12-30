@@ -29,13 +29,14 @@ const DRESS=p=>!!(p.r115Prop||p.r123Deco||p.r299||p.r161Sculpture||p.r80Dressing
 function hideOf(p,z){if(!p||p.r1740)return false;const id=String(p.id||'');if((z.keep||[]).some(k=>id.includes(k)))return false;if((z.hide||[]).some(k=>id.includes(k)))return true;return !KEEP(p)&&DRESS(p);}
 
 // ---- 놓기 -------------------------------------------------------------------------------------
+/* R3615: art[12] = 뒤집어 놓을 때 쓰는 그림 [sx,sy,sw,sh,ox,oy](모형째 뒤집어 구움 → 화면에서 다시 뒤집지 않는다), art[13] = 모형에서 구운 바닥 그림자 [바로, 뒤집음] */
 //  art[열쇠]=[묶음,sx,sy,sw,sh,ox,oy,[[발밑 x0,y0,x1,y1,그늘 진하기]…],막힘 1/0,[장수,초당 장수]|0,[빛 dx,dy,종류,[r,g,b]]|0,[앞 모서리 x,y]]
 let memo=new WeakMap();
 /* R1747 앞 모서리: 발밑 네모의 맨 앞(+x·+y) 끝. 벽에 건 것은 벽 면 하나만 본다. 영웅이 한쪽이라도 지나 있으면 물건 앞에 선 것이다 */
 const cornerOf=(foot,drop)=>foot.length?[Math.max(...foot.map(f=>f[2])),Math.max(...foot.map(f=>f[3]))]:[drop,drop];
-function row(id,art,gx,gy,o={},phase=0){const a=D.art[art];if(!a)return null;const at=D.atlas[a[0]],k=at[3],drop=(a[4]-a[6])/k/34,fl=!!o.flip,[cx,cy]=cornerOf(a[7]||[],drop);
- return{front:o.up?(fl?[gx+.06,1e6]:[1e6,gy+.06]):[gx+(fl?cy:cx),gy+(fl?cx:cy)],id,r1740:art,path:at[0],x:gx,y:gy,gx,gy,bx:gx+drop,by:gy+drop,up:o.up||0,flip:fl,tint:o.f||null,alpha:o.a??1,height:a[4]/k,foot:(a[7]||[]).map(f=>fl?[f[1],f[0],f[3],f[2],f[4],f[5]]:f),src:a,anim:a[9]||null,phase,
-  frame:{path:at[0],assetFrame:{sourceRect:[a[1],a[2],a[3],a[4]],pivot:[a[5],a[4]],visibleHeight:a[4]}},left:(fl?a[3]-a[5]:a[5])/k,right:(fl?a[5]:a[3]-a[5])/k,base:(a[4]-a[6])/k,solid:false,visible:true,autoTargetEligible6:false,r80PresentationOnly:true};}
+function row(id,art,gx,gy,o={},phase=0){const a0=D.art[art];if(!a0)return null;const fl=!!o.flip,mi=fl&&a0[12]||null,a=mi?[a0[0],...mi,...a0.slice(7,11),a0[11]&&[a0[11][1],a0[11][0]]]:a0,turn=fl&&!mi,at=D.atlas[a[0]],k=at[3],drop=(a[4]-a[6])/k/34,[cx,cy]=cornerOf(a[7]||[],drop);
+ return{front:o.up?(fl?[gx+.06,1e6]:[1e6,gy+.06]):[gx+(fl?cy:cx),gy+(fl?cx:cy)],id,r1740:art,path:at[0],x:gx,y:gy,gx,gy,bx:gx+drop,by:gy+drop,up:o.up||0,flip:fl,turn,cast:!o.up&&at[4]&&a0[13]?.[mi?1:0]?[at[4],a0[13][mi?1:0]]:null,tint:o.f||null,alpha:o.a??1,height:a[4]/k,foot:(a[7]||[]).map(f=>fl?[f[1],f[0],f[3],f[2],f[4],f[5]]:f),src:a,anim:a[9]||null,phase,
+  frame:{path:at[0],assetFrame:{sourceRect:[a[1],a[2],a[3],a[4]],pivot:[a[5],a[4]],visibleHeight:a[4]}},left:(turn?a[3]-a[5]:a[5])/k,right:(turn?a[5]:a[3]-a[5])/k,base:(a[4]-a[6])/k,solid:false,visible:true,autoTargetEligible6:false,r80PresentationOnly:true};}
 //  R2760 무한생존 무대(네 벽뿐인 네모): 이야기 지도의 벽에 걸거나 기대던 물건이 허공·벽 밖에 섰다 → 바닥에 온전히 서고, 앞벽에 묻히지 않고, 정화 코어 둘레를 비우는 것만 남긴다.
 const CORE=5.5,clear=(A,x0,y0,x1,y1)=>x0>=A.x0+.3&&y0>=A.y0+.3&&x1<=A.x1-.3&&y1<=A.y1-.3&&Math.hypot(Math.max(x0-A.cx,A.cx-x1,0),Math.max(y0-A.cy,A.cy-y1,0))>=CORE;
 function stands(A,p){if(p.up&&!p.wallR2760)return false;const f=p.foot.length?p.foot:[[0,0,0,0]],b=[Math.min(...f.map(v=>v[0])),Math.min(...f.map(v=>v[1])),Math.max(...f.map(v=>v[2])),Math.max(...f.map(v=>v[3]))];
@@ -79,8 +80,8 @@ const FILTER='saturate(.9) brightness(.96)';
 //  그림을 싣는 판: 화면을 보는 판은 위로 갈수록 뒤로 누워 뒷벽에 잘린다 → 7대죄 방 가구(sin-room-art propPlane)와 같은 세로 판(r83DoorPlane)에 싣는다.
 //   벽에 건 것(up) = 벽 면 한 장. 바닥에 선 것 = 그림 맨 앞 모서리(a[11]=[x,y], 자료를 만들 때 그림에서 잰 값)를 지나는 두 면: 왼쪽 조각은 +y 면, 오른쪽 조각은 +x 면.
 const GAP=.03,OFF=.06;
-function parts(p){if(p.parts)return p.parts;const a=p.src,k=D.atlas[a[0]][3],f=p.flip,P=(ax,ay,bx,by)=>({ax,ay,bx,by});
- if(p.up)return p.parts=[{c0:0,c1:a[3],plane:f?P(p.gx+OFF,p.gy-1,p.gx+OFF,p.gy+1):P(p.gx-1,p.gy+OFF,p.gx+1,p.gy+OFF)}];
+function parts(p){if(p.parts)return p.parts;const a=p.src,k=D.atlas[a[0]][3],f=p.turn,P=(ax,ay,bx,by)=>({ax,ay,bx,by});
+ if(p.up)return p.parts=[{c0:0,c1:a[3],plane:p.flip?P(p.gx+OFF,p.gy-1,p.gx+OFF,p.gy+1):P(p.gx-1,p.gy+OFF,p.gx+1,p.gy+OFF)}];
  const e=a[11]||[p.base/34,p.base/34],X=(f?e[1]:e[0])+GAP,Y=(f?e[0]:e[1])+GAP,left=P(p.gx-1,p.gy+Y,p.gx+1,p.gy+Y),right=P(p.gx+X,p.gy-1,p.gx+X,p.gy+1);
  const cut=Math.round(a[5]+(e[0]-e[1])*34*k);/* 앞 모서리의 그림 안 세로줄 */if(cut<3)return p.parts=[{c0:0,c1:a[3],plane:f?left:right}];if(cut>a[3]-3)return p.parts=[{c0:0,c1:a[3],plane:f?right:left}];
  return p.parts=[{c0:0,c1:cut,plane:f?right:left},{c0:cut,c1:a[3],plane:f?left:right}];}
@@ -88,8 +89,8 @@ function paint(p,z0){const z=typeof zoom==='number'&&zoom>0?zoom:1,q=project(p.g
  if(x+p.right*z<-8||x-p.left*z>W+8||y<-8||y-p.height*z>H+8)return;
  const s=window.__STORYWORLD_SIGHT24__;if(s?.enabled&&typeof s.pointVisible==='function'&&!s.pointVisible(p.gx,p.gy))return;
  const h=project(player.x,player.y),front=p.gx+p.gy>player.x+player.y+.2&&player.x<p.front[0]-.05&&player.y<p.front[1]-.05,tall=p.height-p.base>40,over=!p.up&&front&&tall&&h.x>x-p.left*z-6&&h.x<x+p.right*z+6&&h.y-20*z>y-p.height*z&&h.y-52*z<y;
- const a=p.src,i=p.anim&&!settings?.reducedMotion?Math.floor(((typeof time==='number'?time:0)*p.anim[1]+p.phase*p.anim[0])%p.anim[0]):0,o={alpha:(over?.42:1)*p.alpha,filter:p.tint||z0?.filter||FILTER,flip:p.flip};stats.drawn++;
- parts(p).forEach((c,n)=>{const w=c.c1-c.c0,px=Math.max(0,Math.min(w,a[5]-c.c0)),dx=(c.c0+px-a[5])*p.height*z/a[4]*(p.flip?-1:1);/* 원점이 조각 밖이면 조각 끝을 원점으로 삼고 그만큼 옆으로 */
+ const a=p.src,i=p.anim&&!settings?.reducedMotion?Math.floor(((typeof time==='number'?time:0)*p.anim[1]+p.phase*p.anim[0])%p.anim[0]):0,o={alpha:(over?.42:1)*p.alpha,filter:p.tint||z0?.filter||FILTER,flip:p.turn};stats.drawn++;
+ parts(p).forEach((c,n)=>{const w=c.c1-c.c0,px=Math.max(0,Math.min(w,a[5]-c.c0)),dx=(c.c0+px-a[5])*p.height*z/a[4]*(p.turn?-1:1);/* 원점이 조각 밖이면 조각 끝을 원점으로 삼고 그만큼 옆으로 */
   const f={path:p.path,assetFrame:{sourceRect:[a[1]+i*a[3]+c.c0,a[2],w,a[4]],pivot:[px,a[4]],visibleHeight:a[4]}},go=()=>drawAssetFrame3(p.path,f,x+dx,y,p.height*z,o);
   if(ctx.scope)ctx.scope({id:p.id+(n?':b':''),kind:'prop',x:p.bx,y:p.by,bodyPath:p.path,groundAligned:false,alive:false,presentationOnly:true,frontR1747:p.front,r83DoorPlane:c.plane},go);else go();});}
 const now=()=>typeof room!=='undefined'?room:null;
@@ -154,6 +155,17 @@ const splitOn=(name,x0,x1,q,batch)=>name==='hospital-r5-static-wall-batch'||!bat
 function splitWalls(r3,q){const T=r3.T,kids=r3.spatialRoot?.children||[],batch=kids.some(o=>o.name==='hospital-r5-static-wall-batch');for(const o of kids){let hit=o===r3.hospitalRoofMeshR2;if(!hit){const w=/^ward-r\d+-wall:/.test(o.name||'')&&!batch;if(w&&o.userData.r1740SplitOff===q)continue;let x0=0,x1=0;if(w){if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();o.updateMatrixWorld();const b=o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld);x0=b.min.x;x1=b.max.x;}hit=splitOn(o.name,x0,x1,q,batch);if(w&&!hit)o.userData.r1740SplitOff=q;}if(!hit)continue;const src=o.geometry,old=o.userData.r1740Split;if(old&&old.userData.src===src&&old.geometry.index===src.index&&old.geometry.attributes.position===src.attributes.position){old.geometry.setDrawRange(src.drawRange.start,src.drawRange.count);old.layers.mask=o.layers.mask;continue;}
   if(old){o.remove(old);old.geometry.dispose();}const p=src.attributes.position,g=new T.BufferGeometry(),v=new T.Vector3(),xs=[];o.updateMatrixWorld();for(let i=0;i<p.count;i++)xs.push(v.fromBufferAttribute(p,i).applyMatrix4(o.matrixWorld).x);g.setAttribute('position',p);g.setIndex(src.index);g.setAttribute('color',splitCol(T,q,xs));g.boundingSphere=src.boundingSphere;g.setDrawRange(src.drawRange.start,src.drawRange.count);
   /* 벽이 그려진 바로 그 깊이에만 곱한다 → 영웅 둘레로 뚫린 구멍 속 바닥이 두 번 어두워지지 않는다 */const mat=r3.__r1740SplitMat||=splitMat(T,0);mat.depthFunc=T.EqualDepth;mat.polygonOffset=false;const me=new T.Mesh(g,mat);me.name='r1740-split-wall-noglow';me.layers.mask=o.layers.mask;me.renderOrder=-12;me.userData.src=src;me.userData.presentationOnly=true;me.userData.r1740=true;r3.spatialResources?.add(mat);r3.spatialResources?.add(g);o.userData.r1740Split=me;o.add(me);stats.split=(stats.split||0)+1;}}
+//  R3615 바닥 그림자: 모형에서 구운 그림자(왼쪽 앞의 빛 → 오른쪽 뒤로 눕는다)를 소품마다 한 네모로, 지역마다 한 판(그리기 1번)으로 모은다.
+//   물건이 선 칸에서 곧게 이어진 바닥 칸에만 남긴다 → 벽 너머 옆방으로 새지 않는다. cells 바닥 칸 [[x,y]…]
+function casts(rows,cells){const S=cells?.length?new Set(cells.map(c=>c[0]*4096+c[1])):null,on=(x,y)=>S.has(Math.floor(x)*4096+Math.floor(y)),sets=new Map();
+ for(const p of rows||[]){if(!p?.cast||p.up)continue;const[at,c]=p.cast,[sx,sy,sw,sh,bx0,by0,bx1,by1]=c,x0=p.gx+bx0,y0=p.gy+by0,x1=p.gx+bx1,y1=p.gy+by1;let q=sets.get(at[0]);if(!q)sets.set(at[0],q={path:at[0],pos:[],uv:[],idx:[]});
+  const put=(a,b,e,f)=>{const n=q.pos.length/3,U=x=>(sx+(x-x0)/(x1-x0)*sw)/at[1],V=y=>1-(sy+(y-y0)/(y1-y0)*sh)/at[2];q.pos.push(a,0,b,e,0,b,e,0,f,a,0,f);q.uv.push(U(a),V(b),U(e),V(b),U(e),V(f),U(a),V(f));q.idx.push(n,n+2,n+1,n,n+3,n+2);};
+  if(!S){put(x0,y0,x1,y1);continue;}
+  let o=on(p.gx,p.gy)?[p.gx,p.gy]:null;for(const f of o?[]:p.foot||[]){for(const[x,y]of[[(f[0]+f[2])/2,(f[1]+f[3])/2],[f[2],f[3]],[f[0],f[3]],[f[2],f[1]],[f[0],f[1]]])if(on(p.gx+x,p.gy+y)){o=[p.gx+x,p.gy+y];break;}if(o)break;}if(!o)continue;
+  const see=(x,y)=>{const n=Math.ceil(Math.hypot(x-o[0],y-o[1])*5);for(let i=1;i<=n;i++)if(!on(o[0]+(x-o[0])*i/n,o[1]+(y-o[1])*i/n))return false;return true;};
+  for(let j=Math.floor(y0);j<y1;j++){let from=null;const end=i=>{if(from!==null)put(Math.max(x0,from),Math.max(y0,j),Math.min(x1,i),Math.min(y1,j+1));from=null;};let i=Math.floor(x0);for(;i<x1;i++){if(on(i,j)&&see(i+.5,j+.5)){if(from===null)from=i;}else end(i);}end(i);}}
+ return[...sets.values()].filter(q=>q.idx.length);}
+const CAST=.52;/* 그림자 짙기 */
 const flowAt=(t,speed,still)=>still?0:((-t*speed)%1+1)%1;
 //  깔개 [그림, x0,y0,x1,y1, {color,a,z(겹침 차례),turn(90도),rep:[가로,세로 되풀이],grid:칸(지도 좌표로 무늬를 맞춰 이웃한 판끼리 이어지게 한다, 그림 한 장 = 그만큼의 칸),win:[x0,y0,x1,y1](그림 한 장을 이 네모에 맞춰 펴고 판은 제 몫만 보인다),raw(난간 너머로 멀리 보이는 장면: 수묵·등불을 건너뛰고 제 색 그대로)}] — 같은 그림·같은 설정은 한 판으로 모아 그린다.
 /* 톱니 벽을 펴며 새로 난 칸(R204 teethR1740)에는 난간 너머 그림(raw)이 얹혀 바닥이 구덩이로 보인다 → 그 칸만 도려낸다. 한 장짜리 그림은 본디 네모를 win 으로 적어 무늬 자리를 지킨다 */
@@ -180,7 +192,8 @@ function flat(r,m,decals=m.z.decal){if(m.glow)decals=m.glow(decals||[]);const fi
   const mat=new T.MeshBasicMaterial({...base,color:new T.Color(color),opacity:0,vertexColors:!!q.col,polygonOffsetFactor:-7,...(solid?{}:{blending:T.AdditiveBlending})}),me=add(g,mat,solid?.031:.032,(solid?-18:-17)+turn,solid?'r1740-flow':'r1740-flow-glow'),im=pic(path),put=i=>{if(r.disposed)return;const t=new T.Texture(i);t.colorSpace=T.SRGBColorSpace;t.wrapS=T.RepeatWrapping;t.wrapT=T.ClampToEdgeWrapping;t.generateMipmaps=true;t.minFilter=T.LinearMipmapLinearFilter;t.anisotropy=Math.min(8,r.renderer?.capabilities?.getMaxAnisotropy?.()||1);t.needsUpdate=true;own(t);mat.map=t;mat.opacity=a;mat.needsUpdate=true;me.visible=true;me.userData.r1740Flow=speed;};me.visible=false;im.ready?put(im.im):im.wait.push(put);}
  const feet=[...(m.z.shade||[])];for(const p of m.rows)if(!p.up)for(const f of p.foot)feet.push([p.gx+f[0],p.gy+f[1],p.gx+f[2],p.gy+f[3],f[4]??1,f[5]]);
  if(feet.length)add(shade(T,feet,m.z.shadeA??.5,.26),new T.MeshBasicMaterial({...base,vertexColors:true,polygonOffsetFactor:-6}),.03,-16,'r1740-shade');
- const nr=now(),ap=apronOf(nr?keyOf(nr):null,m.z,cellsOf(nr));if(ap)add(apron(T,ap),new T.MeshBasicMaterial({...base,vertexColors:true,polygonOffsetFactor:-2}),ap[6]??2.845,-13,'r1740-apron-noglow');
+ const nr=now();for(const s of casts(m.rows,cellsOf(nr))){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(s.pos,3));g.setAttribute('uv',new T.Float32BufferAttribute(s.uv,2));g.setIndex(s.idx);g.computeBoundingSphere();const mat=new T.MeshBasicMaterial({...base,color:0x000000,opacity:0,polygonOffsetFactor:-6}),me=add(g,mat,.0302,-15.8,'r1740-cast-noglow'),q=pic(s.path),put=im=>{if(r.disposed)return;const t=new T.Texture(im);t.generateMipmaps=true;t.minFilter=T.LinearMipmapLinearFilter;t.needsUpdate=true;own(t);mat.map=t;mat.opacity=m.z.castA??CAST;mat.needsUpdate=true;me.visible=true;};me.visible=false;q.ready?put(q.im):q.wait.push(put);}
+ const ap=apronOf(nr?keyOf(nr):null,m.z,cellsOf(nr));if(ap)add(apron(T,ap),new T.MeshBasicMaterial({...base,vertexColors:true,polygonOffsetFactor:-2}),ap[6]??2.845,-13,'r1740-apron-noglow');
  const rk=nr?keyOf(nr):null;if(rk&&(Object.hasOwn(ROOFS,rk)||RIMS.has(rk))){const q=dusk(cellsOf(nr),[...(m.z.open||[]),...(ROOFS[rk]||[])]);if(q){const c=new T.Color(APRON);add(geo(T,q.pos,q.a.flatMap(a=>[c.r,c.g,c.b,a]),q.idx),new T.MeshBasicMaterial({...base,vertexColors:true,polygonOffsetFactor:-2}),ap?.[6]??2.84,-13.5,'r1740-dusk-noglow');}}
  {const q=m.z.split||(m.z.wash&&{x:50,a:m.z.wash,b:m.z.wash});/* wash [r,g,b]: 바닥에만 곱하는 옅은 물감(수묵·지역 빛깔 뒤) */if(q){const s=(q.soft||1)/2,X=[-8,q.x-s,q.x,q.x+s,140],g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(X.flatMap(x=>[x,0,-8,x,0,140]),3));g.setAttribute('color',splitCol(T,q,X.flatMap(x=>[x,x])));g.setIndex(X.slice(1).flatMap((_,i)=>[2*i,2*i+1,2*i+2,2*i+1,2*i+3,2*i+2]));g.computeBoundingSphere();const me=new T.Mesh(own(g),own(splitMat(T,-10)));me.name='r1740-split-noglow';me.position.y=.0315;me.layers.set(2);me.renderOrder=-19.5;/* 깔개 위, 길·빛줄 아래 */me.userData.presentationOnly=true;me.userData.r1740=true;G.add(me);stats.meshes++;}}
  return G.children.length?G:null;}
@@ -238,6 +251,9 @@ function tone(r3){try{const r=now(),m=r?rowsOf(r):null;yard(r3,m?.z);if(!m)retur
   for(const o of r3.spatialRoot?.children||[])if(/^r18[68]-/.test(o.name||'')&&o.material?.map){o.material.color.setRGB(.05,.05,.06);}}
  return z.tone||null;}catch(e){fail(e);return null;}}
 //  ink-wash-r1055 가 묻는다: 이 지역의 옅은 물감 [r,g,b](밝기 가중 합 약 1). 위의 tone 은 수묵보다 앞이라 색이 지워지고, 이 값은 수묵 뒤에 곱해진다.
+//  R3615: 새 3D 소품에 곱할 지역 빛깔 — 바닥 빛깔의 절반(HALF 제곱). 소품이 아니거나 옛 그림이면 null.
+const HALF=.55,tints=new WeakMap();
+const propHue=key=>{if(typeof key!=='string'||!key.includes('r1740:'))return null;/* key = 그리기 줄 열쇠(기록기가 주인의 id 를 버린다) */try{const r=now(),z=r&&rowsOf(r)?specOf(r):null;if(!z?.hue)return null;const m=rowsOf(r);if(m.fresh===undefined)m.fresh=m.rows.some(p=>p.cast);if(!m.fresh)return null;let q=tints.get(z);if(!q)tints.set(z,q=z.hue.map(v=>Math.max(.2,v)**HALF));return q;}catch(e){fail(e);return null;}};
 const hue=()=>{try{const r=now(),z=r&&rowsOf(r)?specOf(r):null;return z?.hue||null;}catch(e){fail(e);return null;}};
 //  world-tiles-r118 의 문틀 훅이 맨 먼저 묻는다: 문설주·상인방 그림. 문은 2D 로 그려져 수묵·지역 빛깔을 안 거치므로, 벽 그림 한 자리를 벽과 같은 차례(지역 밝기 → 수묵 → 지역 빛깔)로 미리 칠해 굽는다.
 // 바깥 지역(흙 언덕·숲·마을)은 벽 그림이 땅 무늬라, 그것으로 구우면 문이 단색 판에 오려 붙은 것처럼 보였다 → 어두운 나무 기둥 결에 지역 빛깔만 옅게(OUTHUE) 얹는다.
@@ -269,31 +285,61 @@ const isRecord=o=>o!==null&&typeof o==='object'&&!Array.isArray(o);
 function registerEpisode(p){
  const bad=reason=>({ok:false,reason});
  if(!isRecord(p)||p.coreVersion!=='1.0'||typeof p.episodeId!=='string'||! /^[a-z0-9][a-z0-9_-]{2,63}$/.test(p.episodeId)||episodeIds.has(p.episodeId))return bad('episode-id-or-version');
- const src=p.storySetR1740;if(!isRecord(src)||!isRecord(src.zone)||!Object.keys(src.zone).length)return bad('missing-zones');
+ const src=p.storySetR1740;
  // Work on a fresh JSON snapshot before touching D. Never allow inherited/duplicate keys.
  let k;try{k=JSON.parse(JSON.stringify(src));}catch(_){return bad('non-json');}
+ // Validate the snapshot actually consumed by merge (including omitted JSON properties).
+ if(!isRecord(k)||!isRecord(k.zone)||!Object.keys(k.zone).length)return bad('missing-zones');
  for(const [section,rows] of Object.entries(k)){
   if(!Object.hasOwn(D,section)||!isRecord(rows))return bad('section:'+section);
-  for(const id of Object.keys(rows))if(!safeKey(id)||Object.hasOwn(D[section],id))return bad('collision:'+section+':'+id);
+  if(!isRecord(D[section])||(!Object.isExtensible(D[section])&&Object.keys(rows).length))return bad('locked:'+section);
+  for(const id of Object.keys(rows))if(!safeKey(id)||id in D[section])return bad('collision:'+section+':'+id);
  }
  const has=(s,id)=>safeKey(id)&&(Object.hasOwn(D[s],id)||Object.hasOwn(k[s]||{},id));
  const atlasPath=v=>typeof v==='string'&&v.startsWith('assets/')&&!v.includes('..')&&!v.includes('\\')&&/^[\w./-]+\.webp$/i.test(v);
+ // row, nearOf, hideOf and flat consume nested tuples, not just arrays.
+ const num=Number.isFinite,arr=Array.isArray,vec=(v,n)=>arr(v)&&v.length===n&&v.every(num);
+ const each=(v,test)=>v===undefined||arr(v)&&v.every(test);
+ const light=v=>arr(v)&&num(v[0])&&num(v[1])&&typeof v[2]==='string'&&vec(v[3],3);
+ // nearOf iterates integer cells with a stride of 4096. Reject non-advancing
+ // coordinates and unbounded boxes before the first spatial query.
+ const coord=x=>num(x)&&Math.abs(x)<4096;
+ const rect=v=>arr(v)&&v.length>=4&&v.slice(0,4).every(coord)&&v[0]<=v[2]&&v[1]<=v[3];
+ const indexBox=v=>rect(v)&&(v[2]-v[0]+4)*(v[3]-v[1]+4)<=65536;
+ const points=v=>arr(v)&&v.length>=4&&v.length%2===0&&v.every(num);
+ const strip=v=>arr(v)&&vec(v.slice(0,3),3)&&points(v[3]);
+ const texture=v=>arr(v)&&atlasPath(v[0])&&vec(v.slice(1,5),4);
+ const opt=o=>o==null||isRecord(o)&&['l','up','a'].every(f=>o[f]==null||num(o[f]));
  for(const [id,a] of Object.entries(k.atlas||{}))if(!Array.isArray(a)||!atlasPath(a[0])||a.length<4||a.slice(1,4).some(x=>!(Number.isFinite(x)&&x>0)))return bad('atlas:'+id);
  for(const [id,a] of Object.entries(k.art||{})){
   if(!Array.isArray(a)||!has('atlas',a[0])||a.length<7||a.slice(1,7).some(x=>!Number.isFinite(x))||a[1]<0||a[2]<0||a[3]<=0||a[4]<=0)return bad('art:'+id);
-  const im=(k.atlas||{})[a[0]]||D.atlas[a[0]];if(a[1]+a[3]>im[1]||a[2]+a[4]>im[2])return bad('art-bounds:'+id);
+  if(a[7]!=null&&!each(a[7],indexBox))return bad('art-foot:'+id);
+  if(a[9]!=null&&a[9]!==0&&(!vec(a[9],2)||!Number.isInteger(a[9][0])||a[9][0]<1||a[9][1]<=0))return bad('art-animation:'+id);
+  if(a[10]!=null&&a[10]!==0&&!light(a[10]))return bad('art-light:'+id);
+  if(a[11]!=null&&!vec(a[11],2))return bad('art-corner:'+id);
+  const im=(k.atlas||{})[a[0]]||D.atlas[a[0]];if(a[1]+a[3]*(a[9]?.[0]??1)>im[1]||a[2]+a[4]>im[2])return bad('art-bounds:'+id);
  }
  for(const [id,z] of Object.entries(k.zone)){
   if(!isRecord(z)||z.props!==undefined&&!Array.isArray(z.props))return bad('zone:'+id);
-  for(const q of z.props||[])if(!Array.isArray(q)||!has('art',q[0])||!Number.isFinite(q[1])||!Number.isFinite(q[2]))return bad('prop:'+id);
+  for(const q of z.props||[])if(!Array.isArray(q)||!has('art',q[0])||!coord(q[1])||!coord(q[2])||!opt(q[3]))return bad('prop:'+id);
+  if(!each(z.keep,v=>typeof v==='string')||!each(z.hide,v=>typeof v==='string'))return bad('hide:'+id);
+  if(!each(z.lights,light)||!each(z.solid,indexBox)||!each(z.shade,rect))return bad('geometry:'+id);
+  if(!each(z.open,rect)||z.apron!=null&&!rect(z.apron))return bad('roof:'+id);
+  if(!each(z.line,strip)||!each(z.beam,strip)||!each(z.walls,texture))return bad('surface:'+id);
+  if(!each(z.flow,v=>arr(v)&&atlasPath(v[0])&&strip(v.slice(1))))return bad('flow:'+id);
+  if(!each(z.decal,v=>texture(v)&&(!v[5]||isRecord(v[5])&&(!v[5].win||vec(v[5].win,4))&&(!v[5].rep||vec(v[5].rep,2)))))return bad('decal:'+id);
+  if(z.split&&(!num(z.split.x)||!vec(z.split.a,3)||!vec(z.split.b,3))||z.wash&&!vec(z.wash,3))return bad('split:'+id);
+  if(z.swap&&(!isRecord(z.swap)||Object.values(z.swap).some(v=>arr(v)?!has('art',v[0])||!opt(v[1]):!has('art',v))))return bad('swap:'+id);
+  const seat=k.seat?.[id];
+  if(seat!==undefined&&(!isRecord(seat)||Object.entries(seat).some(([i,t])=>!Object.hasOwn(z.props||[],i)||!/^\d+$/.test(i)||t!==0&&!(arr(t)&&coord(t[0])&&coord(t[1])))))return bad('seat:'+id);
  }
- for(const section of ['look','device','seat'])for(const id of Object.keys(k[section]||{}))if(!Object.hasOwn(k.zone,id))return bad('orphan:'+section+':'+id);
+ for(const section of ['look','device','seat'])for(const id of Object.keys(k[section]||{}))if(!Object.hasOwn(k.zone,id)||!isRecord(k[section][id]))return bad('orphan:'+section+':'+id);
  // Other episode domains (narrative triggers, boss attacks, rewards) require their own vetted loader.
  for(const field of ['narrativeTriggers','bossIdentity','bossSceneR2951','bossSceneAttackR3050','rewards','codexEntries'])
-  if(p[field]&&Object.keys(p[field]).length)return bad('unsupported-domain:'+field);
+  if(p[field]!=null&&(typeof p[field]!=='object'||Object.keys(p[field]).length))return bad('unsupported-domain:'+field);
  merge(k);memo=new WeakMap();looks();pilot();episodeIds.add(p.episodeId);
  return {ok:true,episodeId:p.episodeId,zones:Object.keys(k.zone)};
 }
-window.__STORYWORLD_STORY_SET_R1740__=Object.freeze({revision:REV,data:D,specOf,rowsOf,hideOf,keyOf,hit,lamps,bare,tone,hue,frame,walls,roofs:ROOFS,apronOf,dusk,cutOut,decalsOf,ribbon,trim,flat,splitAt,splitOn,pic,flowAt,shadeOf:(R,A,soft)=>shade(null,R,A,soft),day,mood,pools,air,device,door,set,prefs:()=>({...prefs}),register:k=>{merge(k);memo=new WeakMap();looks();pilot();},registerEpisode,
+window.__STORYWORLD_STORY_SET_R1740__=Object.freeze({revision:REV,data:D,specOf,rowsOf,hideOf,keyOf,hit,lamps,bare,tone,hue,propHue,frame,walls,roofs:ROOFS,apronOf,dusk,casts,cutOut,decalsOf,ribbon,trim,flat,splitAt,splitOn,pic,flowAt,shadeOf:(R,A,soft)=>shade(null,R,A,soft),day,mood,pools,air,device,door,set,prefs:()=>({...prefs}),register:k=>{merge(k);memo=new WeakMap();looks();pilot();},registerEpisode,
  inspect:()=>{const r=now(),m=r?rowsOf(r):null;return{revision:REV,prefs:{...prefs},stats:{...stats},lastError,zone:keyOf(r),placed:m?m.rows.length:0,boxes:m?m.boxes.length:0,lamps:m?m.lamps.length:0};}});
 })();

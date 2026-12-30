@@ -239,10 +239,11 @@ const story=()=>{try{return typeof room==='object'&&!!room&&(room.layer==='STORY
 const tower=()=>{try{return typeof room==='object'&&!!room&&room.towerR1431===true&&story()&&!LOCK2D.has(zone());}catch(_){return false;}};
 const tower2d=()=>{try{return room.tower2dR1431===true;}catch(_){return false;}};
 // R1781 무한생존(사용자 2026-12-23 "무한생존모드에서도 3d하면 몹다 3d나오게" · "이야기방 보스는 2d로나오고 무한의탑은 항상 3d로 나오고 차별점임"):
-//  본진과 남·서 문은 이 설정을 따르고 지역 잠금 없이 3D 모델이 있는 몹·보스가 모두 3D, 동쪽 「이야기의 문」 일기토 방은 늘 2D, 무한의 탑은 늘 3D.
+//  본진과 남·서 문은 이 설정을 따르고 지역 잠금 없이 3D 모델이 있는 몹·보스가 모두 3D, 무한의 탑은 늘 3D.
+//  R3660(사용자 2026-12-30 "이야기문보스들도 다 3d몹으로 대체해 스토리모드보스연출그대로 나오게"): 동쪽 「이야기의 문」도 이야기 모드와 같은 규칙(이 설정을 따름, 그 지역의 새 3D 보스). 예전의 '이야기의 문은 늘 2D' 는 끝.
 const survival=()=>{try{return typeof room==='object'&&!!room&&!!room.survivalR600;}catch(_){return false;}};
 const storyDuel=()=>{try{const q=room.survivalR600;if(!q||q.duelR1430!==true)return false;const side=window.__STORYWORLD_SURVIVAL_WINGS_R1430__?.duelSide?.();return side?side==='E':!q.roster?.samongKey;}catch(_){return false;}};
-const survival3d=()=>mode==='on'&&survival()&&!storyDuel();
+const survival3d=()=>mode==='on'&&survival();
 const liveCap=n=>survival3d()?Math.max(n,60):n;// 무한생존 물결 상한(R1507 PC 60·저사양 28)만큼 — 한 화면에 2D 와 3D 가 섞이지 않게
 // R1783: 오버레이는 새 몹마다 30장면쯤 지나야 2D 그림에서 몸 크기를 재어, 계속 새로 나오는 무한생존에서는 그때마다 잠깐 작게 보였다 → 같은 종류(정예·중간보스는 따로)가 이미 잰 크기를 바로 쓴다.
 const SIZE=new Map();
@@ -277,7 +278,7 @@ const SURVIVAL_EXTRA={'r1410:enemyCommandEntity':'3d','r1410:enemyCommandCraft':
 const allowed=()=>tower()?!tower2d():survival3d()||mode==='on'&&story()&&!LOCK2D.has(zone());
 // R1780 기본 3D 보스 등록부: {zone, name?, replaces?} — replaces 는 그 지역에서 대신하는 옛 3D(표 이름 'r1410:…', 두 3D 가 겹치지 않게)
 const PREFER=[];
-const preferHere=()=>story()&&!tower()?PREFER.filter(p=>p.zone===zone()):[];
+const preferHere=()=>(story()||storyDuel())&&!tower()?PREFER.filter(p=>p.zone===zone()):[];
 function prefer3d(p){if(!p||!p.zone)return false;PREFER.push(Object.freeze({zone:String(p.zone),name:String(p.name||''),replaces:String(p.replaces||'')}));return true;}
 const want3d=()=>survival()?survival3d():mode==='on';
 const opened=(tag,kid)=>mode==='on'&&story()&&!tower()&&LOCK2D.has(zone())&&OPENZONE[zone()]===true&&(kid==null?Object.keys(OPEN2D).some(k=>k.startsWith(tag+':')&&openAt(k,zone())):openAt(tag+':'+kid,zone()));// R2038 잠긴 지역에서 열린 새 몹
@@ -288,7 +289,7 @@ window.__STORYWORLD_MOB_DIM_R1385__=Object.freeze(Object.assign({},base,{revisio
 if(zoneApi){const pick0=zoneApi.pick;window.__STORYWORLD_MOB3D_ZONE_R1326__=Object.freeze(Object.assign({},zoneApi,{pick:on=>mode==='legacy'?pick0(on):false}));}
 function set(v){mode=v?'on':'off';explicit=true;try{localStorage.setItem(KEY,mode);}catch(_){}sync();return mode==='on';}
 // R1780 지금 화면이 어느 쪽인가(R2920: 고른 적 없으면 3D)
-const showing=()=>!storyDuel()&&mode==='on';
+const showing=()=>mode==='on';
 const only2d=()=>LOCK2D.has(zone())&&!survival()&&!(OPENZONE[zone()]===true&&Object.keys(OPEN2D).some(k=>openAt(k,zone())));
 const partly2d=()=>LOCK2D.has(zone())&&!survival()&&!only2d();// R2038 새 몹만 3D 로 열린 지역
 // 누른 뒤 반응: 모델을 받는 동안 3D 칸이 깜빡이고, 다 뜨거나 받을 것이 없으면 멈춘다. 알림은 버튼 곁 말풍선(#mob3dTipR1780).
@@ -297,7 +298,7 @@ const now=()=>{try{return performance.now();}catch(_){return Date.now();}};
 function models(){const o={pending:0,failed:0,shown:0};for(const k of MODS)try{const m=window['__STORYWORLD_'+k+'__']?.inspect?.();if(!m)continue;const bad=(m.failed||[]).length;o.failed+=bad;o.shown+=Number(m.shown)||0;o.pending+=Math.max(0,(Number(m.stats?.loads)||0)-(m.loaded||[]).length-bad);}catch(_){}return o;}
 let busySince=null,tipText='',tipUntil=0;
 const say=(text,sec)=>{tipText=text;tipUntil=now()+sec*1000;};
-function toggle(){if(storyDuel()){busySince=null;say('이야기의 문 보스는 늘 2D로 나와요',4);sync();return false;}const v=set(!showing());busySince=null;
+function toggle(){const v=set(!showing());busySince=null;
  if(!v)say('몹·보스를 2D로 바꿨어요',3);else if(only2d())say('이 지역은 2D로만 나와요. 다른 지역에서 3D로 바뀌어요',5);else if(partly2d())say('이 지역은 새로 만든 몹만 3D예요. 나머지는 2D로만 나와요',5);else{busySince=now();say('3D를 불러오는 중이에요',60);}
  sync();return v;}
 function waitModels(){if(busySince==null)return;const t=now()-busySince,m=models();
@@ -310,7 +311,7 @@ const HIDE='#mob3dHqR1339Row,#mob3dR1312Row,#mob3dR1315Row,#mob3dR1316Row,#mob3d
 function css(){try{if(document.getElementById('r1396Css'))return;const s=document.createElement('style');s.id='r1396Css';s.textContent=HIDE+'{display:none!important}';(document.head||document.documentElement).appendChild(s);}catch(_){}}
 function row(){const doc=document;if(doc.getElementById('mob3dMasterR1396Row'))return;const host=doc.getElementById('combatScreenR1021')||doc.getElementById('quickSettingsR114');if(!host)return;
  const d=doc.createElement('div');d.id='mob3dMasterR1396Row';d.className='r1021-row';
- d.innerHTML='<label style="white-space:nowrap"><input type="checkbox" id="mob3dMasterR1396Toggle"> 3D 몹·보스</label><p class="small muted">화면의 2D·3D 버튼과 같은 설정이고 처음에는 켜져 있습니다. 끄면 모든 몹·보스를 2D 원화로 그립니다. 켜면 지정한 3D 몹·보스(2~7부·7대죄·주사실 등)만 입체 모델로 그리고, 시스템의 거부권·관리자의 권한·잠들지 못하는 마을·한약과 불면귀에서는 새 3D 가 있는 몹만 입체이고 나머지는 2D 그대로입니다. 무한 생존도 이 설정을 따르고, 이야기의 문 보스는 늘 2D, 무한의 탑은 늘 3D입니다. 영웅 3D 는 따로입니다.</p>';
+ d.innerHTML='<label style="white-space:nowrap"><input type="checkbox" id="mob3dMasterR1396Toggle"> 3D 몹·보스</label><p class="small muted">화면의 2D·3D 버튼과 같은 설정이고 처음에는 켜져 있습니다. 끄면 모든 몹·보스를 2D 원화로 그립니다. 켜면 지정한 3D 몹·보스(2~7부·7대죄·주사실 등)만 입체 모델로 그리고, 시스템의 거부권·관리자의 권한·잠들지 못하는 마을·한약과 불면귀에서는 새 3D 가 있는 몹만 입체이고 나머지는 2D 그대로입니다. 무한 생존도 이야기의 문 보스까지 이 설정을 따르고, 무한의 탑은 늘 3D입니다. 영웅 3D 는 따로입니다.</p>';
  host.appendChild(d);const el=d.querySelector('#mob3dMasterR1396Toggle');if(el){el.checked=showing();el.onchange=()=>set(!!el.checked);}}
 // R1780 화면 버튼 하나. 자리만 옮긴다: PC = 위쪽 메뉴 왼쪽, 휴대폰(머리줄이 숨음) = 톱니 아래.
 const BTN='mob3dSwitchR1780',TIP='mob3dTipR1780',SEEN='storyworld.r1780.seen',BCSS='#'+BTN+'{display:inline-flex;align-items:center;gap:6px;touch-action:manipulation}#'+BTN+'[hidden],body.r376cine #'+BTN+'{display:none!important}#'+BTN+' b{padding:1px 6px;border-radius:2px;font-weight:600;opacity:.62}#'+BTN+' b.on{opacity:1;background:#d8c08a;color:#17120c;text-shadow:none}'
@@ -337,6 +338,6 @@ function sync(){try{if(mode==='legacy')return;waitModels();const d=document,phon
 sync();try{setInterval(sync,300)?.unref?.();}catch(_){}
 try{css();}catch(_){}
 try{if(typeof showSettings==='function'){const b=showSettings;showSettings=function(...a){const r=b.apply(this,a);try{css();row();}catch(_){}return r;};}}catch(_){}
-window.__STORYWORLD_MOB3D_MASTER_R1396__=Object.freeze({revision:REV,on:()=>mode==='on',mode:()=>mode,explicit:()=>explicit,set,toggle,showing,prefer3d,want3d,decide,table:()=>({...TABLE}),towerTable:()=>({...TOWER3D}),
+window.__STORYWORLD_MOB3D_MASTER_R1396__=Object.freeze({revision:REV,on:()=>mode==='on',mode:()=>mode,explicit:()=>explicit,set,toggle,showing,prefer3d,want3d,door:storyDuel,decide,table:()=>({...TABLE}),towerTable:()=>({...TOWER3D}),
  inspect:()=>({revision:REV,mode,zone:zone(),story:story(),tower:tower(),tower2d:tower()&&tower2d(),showing:showing(),prefer:PREFER.length,three:Object.values(TABLE).filter(v=>v==='3d').length})});
 })();
