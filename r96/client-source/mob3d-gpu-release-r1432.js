@@ -19,13 +19,13 @@ const live=new Map();// 자원 → {seen:마지막으로 보인 때, zone:그때
 const zoneNow=()=>{try{return typeof room==='object'&&room?String(room.id||''):'';}catch(_){return '';}};
 const sceneNow=()=>{try{return window.__STORYWORLD_PHASE1__?.controller?.state?.three?.scene||null;}catch(_){return null;}};
 function mark(res,geo,now,zone){if(!res||typeof res.dispose!=='function')return;const m=live.get(res);if(m){m.seen=now;m.zone=zone;}else live.set(res,{seen:now,zone,geo});}
-function walk(o,now,zone,depth){if(!o||o.visible===false||depth>24)return;
+function walk(o,now,zone,depth){if(!o||(o.visible===false&&!(depth===0&&o.userData?.r3690Off))||depth>24)return;
  if(o.isMesh){mark(o.geometry,true,now,zone);const ms=Array.isArray(o.material)?o.material:[o.material];for(const m of ms){if(!m)continue;for(const k of MAPS){const t=m[k];if(t&&t.isTexture)mark(t,false,now,zone);}}}
  const c=o.children;if(c)for(let i=0;i<c.length;i++)walk(c[i],now,zone,depth+1);}
 function scan(){
  try{stats.scans++;const now=performance.now(),zone=zoneNow(),scene=sceneNow(),c=scene?.children;
   // 먼저 지금 보이는 것을 적고(오래 멈췄다 돌아온 뒤에도 보이는 것은 지키게), 그다음 안 보인 지 오래된 것을 놓는다.
-  if(c)for(let i=0;i<c.length;i++){const g=c[i];if(g&&g.visible!==false&&NAME.test(String(g.name||'')))walk(g,now,zone,0);}
+  if(c)for(let i=0;i<c.length;i++){const g=c[i];if(g&&(g.visible!==false||g.userData?.r3690Off/* 화면 밖에서 잠깐 쉬는 몹(R3690) */)&&NAME.test(String(g.name||'')))walk(g,now,zone,0);}
   for(const [res,m] of live){const age=now-m.seen;if(!(age>CFG.idleMs||(age>CFG.awayMs&&m.zone!==zone)))continue;
    live.delete(res);// 먼저 지운다: dispose 가 던져도 같은 자원을 되풀이해 건드리지 않게
    try{res.dispose();stats.released++;if(m.geo)stats.geoReleased++;else stats.texReleased++;}catch(e){fail(e);}}
