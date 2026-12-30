@@ -3,6 +3,7 @@ import sys,json,os,cv2,numpy as np
 sys.path.insert(0,'/tmp/w/bl');from pack import bleed;from PIL import Image
 O,name,zones=sys.argv[1],sys.argv[2],sys.argv[3:]
 R='/home/user/m0/r96';AD=f'{R}/runtime-text/assets/r3615';os.makedirs(AD,exist_ok=True)
+LIFT={'y_clock':.72,'k_tree':.78,'x_loop':.80,'d_shade':.74,'d_shadeb':.74}   # 심사에서 어둡다고 짚은 물건
 P=json.load(open('/tmp/packs.json'));SEAT=json.load(open('/tmp/seats.json'));XTRA=json.load(open('/tmp/extra.json'));POST=json.load(open('/tmp/w/post.json')) if os.path.exists('/tmp/w/post.json') else {}
 def fade(im,part):
     h=im.shape[0];n=int(h*part);r=np.clip(np.arange(h)/max(1,n),0,1);r=r*r*(3-2*r);o=im.copy();o[...,3]=(o[...,3]*r[:,None]).astype(np.uint8);return o
@@ -78,6 +79,8 @@ for z0 in zones:
             w=a[3]*(a[9][0] if a[9] else 1);it.append([k,src[a[2]:a[2]+a[4],a[1]:a[1]+w].copy()]);art[k]=[a[3],a[5],a[6]];keep.append(n);continue
         im,ox,oy=load(n,2);it.append([k,im]);art[k]=[im.shape[1],round(ox,1),round(oy,1)]
         if any(f for f,_ in u):im,ox,oy=load(n+'~',2);it.append([k+'~',im]);art[k+'~']=[im.shape[1],round(ox,1),round(oy,1)]
+        for q,g_ in it:
+            if q.rstrip('~')==k and not a[7] and abs(g_.shape[0]-a[4]+a[6]-art[q][2])<1:art[q][2]=round(g_.shape[0]-a[4]+a[6],1)   # 벽에 건 것: 앞뒤 가림 기준이 그림 아래쪽 길이에서 나오므로 옛 값에 맞춘다
         for m in('','~'):
             c=f'{O}/{n}{m}.cast'
             if (m and k+'~' not in art) or not os.path.exists(c+'.png') or not a[7]:continue
@@ -96,12 +99,36 @@ for z0 in zones:
     for t in it:
         n=t[0].split('/')[1].rstrip('~')
         if n in keep:continue
+        if n in LIFT:b=t[1];L_=np.maximum(1,b[...,:3].astype(np.float32)@np.float32([.11,.59,.3]));t[1]=np.dstack([np.clip(b[...,:3]*(255*(L_/255)**LIFT[n]/L_)[...,None],0,255).astype(np.uint8),b[...,3]])
         a=pk['art'][an+'/'+n];o=lum(src[a[2]:a[2]+a[4],a[1]:a[1]+a[3]]);l=lum(t[1])
         if len(o)<50 or len(l)<50:continue
         go=min(28,.5*np.percentile(o,10));p=max(1,np.percentile(l,10));g=1.
-        while g>.80 and 255*(p/255)**g<go:g-=.02
+        while g>.80 and 255*(p/255)**g<go and (255*(l/255)**(g-.02)).mean()<1.25*o.mean():g-=.02
         if g<1:
             b=t[1];L_=np.maximum(1,b[...,:3].astype(np.float32)@np.float32([.11,.59,.3]));t[1]=np.dstack([np.clip(b[...,:3]*(255*(L_/255)**g/L_)[...,None],0,255).astype(np.uint8),b[...,3]]);dk.append(f'{t[0].split("/")[1]}:{g:.2f}')
+    # 희거나 밝은 물건(종이·천·시계판)이 빛을 등져 어두워지면 옛 밝기의 84% 까지 되돌린다(심사 권고: 글씨·바늘이 읽히게)
+    up=[]
+    for t in it:
+        n=t[0].split('/')[1].rstrip('~')
+        if n in keep:continue
+        a=pk['art'][an+'/'+n];o=lum(src[a[2]:a[2]+a[4],a[1]:a[1]+a[3]]);l=lum(t[1])
+        if len(o)<50 or len(l)<50 or o.mean()<100 or l.mean()>=.82*o.mean():continue
+        g=1.
+        while g>.45 and (255*(l/255)**g).mean()<.84*o.mean():g-=.01
+        b=t[1];L_=np.maximum(1,b[...,:3].astype(np.float32)@np.float32([.11,.59,.3]));t[1]=np.dstack([np.clip(b[...,:3]*(255*(L_/255)**g/L_)[...,None],0,255).astype(np.uint8),b[...,3]]);up.append(f'{t[0].split("/")[1]}:{g:.2f}')
+    if up:print(an,'밝은 물건',' '.join(up))
+    # 시계판·종이처럼 작은 흰 판: 가장 밝은 데가 옛 그림보다 많이 죽었으면 밝은 데만 올린다(바늘·글씨는 그대로 두어 더 잘 읽힌다)
+    hi=[]
+    for t in it:
+        n=t[0].split('/')[1].rstrip('~')
+        if n in keep:continue
+        a=pk['art'][an+'/'+n];o=lum(src[a[2]:a[2]+a[4],a[1]:a[1]+a[3]]);l=lum(t[1])
+        if len(o)<50 or len(l)<50:continue
+        O9,N9=np.percentile(o,85),np.percentile(l,85)
+        if O9<165 or N9>=.86*O9:continue
+        s=min(.5,.92*O9/N9-1);b=t[1];L_=np.maximum(1,b[...,:3].astype(np.float32)@np.float32([.11,.59,.3]));lo=np.percentile(l,60);r=np.clip((L_-lo)/max(1,.85*N9-lo),0,1);r=r*r*(3-2*r)
+        t[1]=np.dstack([np.clip(b[...,:3]*(1+s*r)[...,None],0,255).astype(np.uint8),b[...,3]]);hi.append(f'{t[0].split("/")[1]}:{s:.2f}')
+    if hi:print(an,'흰 판',' '.join(hi))
     print(an,'감마',round(gm,2),'더 밝힘',' '.join(dk))
     pos,W,H=shelf(it,3);S=np.zeros((H,W,4),np.uint8);rows={}
     for k,im in it:x,y=pos[k];S[y:y+im.shape[0],x:x+im.shape[1]]=im;w,ox,oy=art[k];rows[k]=[x,y,w,im.shape[0],ox,oy]

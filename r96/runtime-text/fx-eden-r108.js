@@ -92,7 +92,9 @@ function frame(sheet,fr,x,y,size,o){o=o||{};const alpha=(o.alpha??1)*tLight();si
  }catch(e){fail(e);return false;}finally{ctx.restore();}stats.draws++;return true;}
 // Plays clip `name` at time t (s): loops or holds its last frame; returns false when the atlas is not ready yet.
 function clipFrame(c,t){const n=c.b-c.a+1,i=Math.floor(Math.max(0,t)*c.fps);return c.a+(c.loop?i%n:Math.min(n-1,i));}
-function clip(name,t,x,y,size,o){const c=D.clips[name];if(!c)return false;return frame(c.s,clipFrame(c,t),x,y,size,{pivot:c.p,...o});}
+/* R3790: 순간이동(E) 도착에 겹치던 옛 그림을 작고 옅게(dashK<1) — 하얀 번짐이 몹의 몸을 지웠다. 기술·피해·단계 수는 그대로 */
+let dashK=1;const dashOf=e=>{try{return window.__STORYWORLD_STRIKE_FOCUS_R3790__?.dash(e)??1;}catch(_){return 1;}};
+function clip(name,t,x,y,size,o){const c=D.clips[name];if(!c)return false;if(dashK<1){size*=dashK;o={...o,alpha:(o?.alpha??1)*dashK};}return frame(c.s,clipFrame(c,t),x,y,size,{pivot:c.p,...o});}
 // progress version: u in 0..1 spans the whole clip (the effect's own timing decides the pace)
 function clipU(name,u,x,y,size,o){const c=D.clips[name];if(!c)return false;const n=c.b-c.a+1;return frame(c.s,c.a+Math.min(n-1,Math.floor(clamp(u,0,.9999)*n)),x,y,size,{pivot:c.p,...o});}
 const clipLen=name=>{const c=D.clips[name];return(c.b-c.a+1)/c.fps;};
@@ -104,7 +106,7 @@ function bolt(name,fr,ax,ay,bx,by,thick,o){o=o||{};const c=D.clips[name],dx=bx-a
   ctx.drawImage(src,(fr&3)*CELL,(fr>>2)*CELL,CELL,CELL,-c.p[0]*CELL,-c.p[1]*CELL,CELL,CELL);}catch(e){fail(e);return false;}finally{ctx.restore();}stats.draws++;return true;}
 
 // ---- small helpers on the existing sprite library ------------------------------------------------------------------
-function S(name,F,x,y,w,h,o){const s=SP();if(!s)return false;if(curTier>=0){if(name==='flare'&&curTier<3)return true;const k=tSize();w*=k;h*=k;o={...(o||{}),alpha:(o?.alpha??1)*tLight()};}return s.draw(name,F,x,y,w,h,o);}
+function S(name,F,x,y,w,h,o){const s=SP();if(!s)return false;if(curTier>=0){if(name==='flare'&&curTier<3)return true;if(name==='flare'&&dashK<1)return true;const k=tSize();w*=k;h*=k;o={...(o||{}),alpha:(o?.alpha??1)*tLight()};}return s.draw(name,F,x,y,w,h,o);}
 function Aln(name,F,x0,y0,x1,y1,th,o){const s=SP();return!!s&&s.along(name,F,x0,y0,x1,y1,th,o);}
 const pb=F=>SP()?.pal?.(F.b)||F;
 const heroOf=e=>e.F||R102()?.PALETTE?.[e.hero]||{a:[255,255,255],b:[255,255,255]};
@@ -179,7 +181,7 @@ POST.iai=(e,u,h)=>{if(!ready(NEED.iai))return;const T=e.t,lo=lowFx(),cs=e.cuts||
  const c=P(o.x,o.y,h*.5),ang=screenAngle(e.a);
  clip('slash.silver',T-.05,c.x,c.y,h*3.1*tierK(e),{angle:ang+.5,alpha:.8});
  const last=cs.length?cs[cs.length-1].t0+.06:.4;clip('slash.gold',T-last,c.x,c.y,h*3.4*tierK(e),{angle:ang-.35,alpha:.9,flip:true});
- const n=lo?Math.min(4,cs.length):cs.length;for(let i=0;i<n;i++){const cut=cs[i],v=T-(cut.t0+.045);if(v<0||v>clipLen('hit.gold')+.02)continue;const m=P(cut.cx,cut.cy,h*.42);
+ const n=dashK<1?Math.min(3,cs.length):lo?Math.min(4,cs.length):cs.length;for(let i=0;i<n;i++){const cut=cs[i],v=T-(cut.t0+.045);if(v<0||v>clipLen('hit.gold')+.02)continue;const m=P(cut.cx,cut.cy,h*.42);
   clip('hit.gold',v,m.x,m.y,h*1.55*tierK(e),{angle:cut.ang+i,alpha:.95});}};
 
 // seoha: charge glow at the hands, ice crowns rising along the path, big eruption + frost at the end of the flight
@@ -236,7 +238,7 @@ POST.multishot=(e,u,h)=>{if(!ready(NEED.multishot))return;const T=e.t,sp=12;
  if(!e.arr){e.arr=[];const dx=Math.cos(e.a),dy=Math.sin(e.a),en=enemies();for(let i=0;i<e.n;i++){const ang=e.a+(i-(e.n-1)/2)*.12,ax=Math.cos(ang),ay=Math.sin(ang);let best=e.range,hit=null;
    for(const m of en){const rx=m.x-e.x,ry=m.y-e.y,al=rx*ax+ry*ay,pp=Math.abs(rx*ay-ry*ax);if(al>.8&&al<best+.2&&pp<.5+(m.radius||.35)&&al<best){best=al;hit=m;}}
    e.arr.push({x:e.x+ax*best,y:e.y+ay*best,t:best/sp,hit:!!hit});}void dx;void dy;}
- const cn=clipLen('hit.gold'),lim=lowFx()?4:99;let shown=0;
+ const cn=clipLen('hit.gold'),lim=dashK<1?3:lowFx()?4:99;let shown=0;
  for(const a of e.arr){if(!a.hit||shown>=lim)continue;const v=T-a.t;if(v<0||v>cn+.02)continue;shown++;const q=P(a.x,a.y,h*.5);clip('hit.gold',v,q.x,q.y,h*1.45,{angle:a.x*7,alpha:.95});}
  if(e.tier>=3&&has('fire')){const ti=Math.min(e.range,Math.hypot(e.tx-e.x,e.ty-e.y))/sp,v=T-ti;if(v>0&&v<clipLen('fire.boom')+.05){const q=P(e.tx,e.ty);clip('fire.boom',v,q.x,q.y-h*.5,h*2.7,{alpha:.95});}}else if(e.tier>=3)ensure('fire');};
 
@@ -258,8 +260,10 @@ PRE.nova=(e,u,h)=>{if(!ready(NEED.nova))return false;const F=heroOf(e),T=e.t,c=P
  for(let i=0;i<e.bolts;i++){const ang=i*TAU/e.bolts+rnd(e.seed,i)*.4,d=T*(5+rnd(e.seed,i+5)*2),j=Math.sin(time*36+i*2)*.3,q=P(e.x+Math.cos(ang)*d-Math.sin(ang)*j,e.y+Math.sin(ang)*d+Math.cos(ang)*j,h*.3),b=1-T/e.life;/* R1294: 네온은 흰 네모 도트 대신 민트 스파크 프레임 시트(R106 neonSpark, 준비 전엔 그리지 않음) */if(e.hero==='neon')window.__STORYWORLD_D2S_R106__?.neonSpark?.(q.x,q.y,h*.7,i,b);else S('pixel',pb(F),q.x,q.y,h*.26,h*.26,{alpha:b});}
  return true;};
 
-function pre(e,u,h,dt){if(!on()||!enabled)return false;curTier=e.tier|0;try{const f=PRE[e.kind];if(!f)return false;const ok=f(e,u,h,dt)===true;ok?stats.pre++:stats.fallbacks++;return ok;}catch(err){fail(err);return false;}finally{curTier=-1;}}
-function post(e,u,h,dt){if(!on()||!enabled)return;curTier=e.tier|0;try{const f=POST[e.kind];if(f){f(e,u,h,dt);stats.post++;}}catch(err){fail(err);}finally{curTier=-1;}}
+function pre0(e,u,h,dt){if(!on()||!enabled)return false;curTier=e.tier|0;try{const f=PRE[e.kind];if(!f)return false;const ok=f(e,u,h,dt)===true;ok?stats.pre++:stats.fallbacks++;return ok;}catch(err){fail(err);return false;}finally{curTier=-1;}}
+function post0(e,u,h,dt){if(!on()||!enabled)return;curTier=e.tier|0;try{const f=POST[e.kind];if(f){f(e,u,h,dt);stats.post++;}}catch(err){fail(err);}finally{curTier=-1;}}
+function pre(e,u,h,dt){dashK=dashOf(e);try{return pre0(e,u,h,dt);}finally{dashK=1;}}
+function post(e,u,h,dt){dashK=dashOf(e);try{post0(e,u,h,dt);}finally{dashK=1;}}
 
 // ---- loop ---------------------------------------------------------------------------------------------------------
 const effectBase=drawEffect;drawEffect=function(e){if(e&&e.type==='r108-eden'){try{drawAllOwn();}catch(err){fail(err);}return;}return effectBase.apply(this,arguments);};
