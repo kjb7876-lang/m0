@@ -31,7 +31,7 @@ const ultEnd=plan=>plan[plan.length-1].at+.95;
 /* 변신할 때 날개에서 빠지는 깃: 화면에서 몸 뒤 양옆에 나서 바깥으로 (앞 = x+y 가 커지는 쪽, 옆 = x-y) */
 const moult=()=>Array.from({length:8},(_,i)=>{const d=(i%2?1:-1)*Math.SQRT1_2,o=.75+Math.random()*.5,b=(.4+Math.random()*.4)*Math.SQRT1_2,v=1.5+Math.random()*1.6,w=Math.random()*.6;return{x:d*o-b,y:-d*o-b,vx:d*v-w,vy:-d*v-w,vh:2.4+Math.random()*1.6,s:.17+Math.random()*.13};});
 /* 렉: 이 무대의 어둠이 대신하는 옛 안개 겹(R300·R98)은 늘, 어둠에 묻혀 보이지 않는 맵의 옅은 빛·흐름·그늘(R1740)은 싸우는 동안만 그리지 않는다 */
-const FOG=/^(?:r300-fog-\d|r98-sky-haze)$/,GLOW=/^r1740-(?:glow|flow|shade)(?:-\d+)?$/,veiled=(name,mode,dark)=>FOG.test(name)||(mode==='turn'||mode==='fight'||mode==='ult'||mode==='intro'&&dark<.4)&&GLOW.test(name);
+const FOG=/^(?:r300-fog-\d|r98-sky-haze)$/,GLOW=/^r1740-(?:glow|flow|shade|cast-noglow)(?:-\d+)?$/,veiled=(name,mode,dark)=>FOG.test(name)||(mode==='turn'||mode==='fight'||mode==='ult'||mode==='intro'&&dark<.4)&&GLOW.test(name);
 function hush(r,m,k,H){for(const[o,q]of H)if(!veiled(o.name,m,k)){o.layers.mask=q;H.delete(o);}
  const see=o=>{if(o.name&&o.layers.mask&&veiled(o.name,m,k)){H.set(o,o.layers.mask);o.layers.mask=0;}};for(const o of r.scene.children)see(o);for(const o of r.spatialRoot?.children||[])if(o.name==='r1740-floor')for(const c of o.children)see(c);}
 const pure=Object.freeze({turnOf:(x,y)=>gashTurn(x,y),moult,veiled,hush,RULE,stageOf,pulse,ultPlan,inGap,ringHit,ultEnd});
