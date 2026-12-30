@@ -1,0 +1,37 @@
+--- r96/tools/r1740/p1lib.py	2026-12-29 22:36:24.485667453 +0000
++++ /tmp/w/r17/p1lib.py	2026-12-30 02:17:27.801123708 +0000
+@@ -118,7 +118,7 @@
+     """잔가지: 줄기에서 갈라져 위·바깥으로"""
+     m=m or brk((.135,.098,.105),'brk2');rs=random.Random(seed)
+     for _ in range(n):
+-        i=int(len(B)*rs.uniform(.35,.97));b=B[i];a=rs.uniform(0,6.283);L=rs.uniform(*l);d=np.array((math.cos(a),math.sin(a)*.7,rs.uniform(-.1,1)*up));e=b+d*L;f=e+np.array((d[1],-d[0],up*.4))*L*.45;tube([tuple(b),tuple(b+d*L*.5+(0,0,.03)),tuple(e)],min(.030,R[i]*.5),m,6,4,r_end=.007);tube([tuple(b+d*L*.55),tuple(f)],.012,m,5,3,r_end=.004)
++        i=int(len(B)*rs.uniform(.35,.97));b=B[i];a=rs.uniform(0,6.283);L=rs.uniform(*l);d=np.array((math.cos(a),math.sin(a)*.7,rs.uniform(-.1,1)*up));e=b+d*L;f=e+np.array((d[1],-d[0],up*.4))*L*.45;tube([tuple(b),tuple(b+d*L*.5+(0,0,.03)),tuple(e)],min(.034,R[i]*.6),m,6,4,r_end=.012);tube([tuple(b+d*L*.55),tuple(f)],.018,m,5,3,r_end=.010)
+ def mound(x,y,rx,ry,h,m,seed=1,p=1.6,z=0,k=.03): return solid(F(lambda q:(lambda a,d:(q[:,2]-z)-h*np.clip(1-d**p,-1,1)-k*np.sin(9*q[:,0]+seed)*np.cos(8*q[:,1]+seed*2)*np.clip(1-d,0,1)*1.5-.012*np.sin(23*q[:,0]+17*q[:,1]))(np.arctan2(q[:,1]-y,q[:,0]-x),np.hypot((q[:,0]-x)/(rx*(1+.08*np.sin(3*np.arctan2(q[:,1]-y,q[:,0]-x)+seed))),(q[:,1]-y)/(ry*(1+.07*np.cos(4*np.arctan2(q[:,1]-y,q[:,0]-x)+seed))))) *.55).cut(F(lambda q:z-q[:,2])),(x-rx*1.12,y-ry*1.12,z-.02),(x+rx*1.12,y+ry*1.12,z+h+.10),.028,m)
+ def bed(at=(0,0,0),rot=0,sh=None,bl=None,L=1.76,rail=True):
+     """병원 침대"""
+@@ -149,13 +149,20 @@
+     return move(g.objs,at,rot,s)
+ 
+ def leafon(o,n,l=(.09,.13),mats=None,seed=1,hang=.35,w=.42,stand=.55):
+-    """물체 겉면에 잎을 한 장씩 심는다: 잎맥에서 접힌 마름모꼴, 위를 보는 잎일수록 밝은 재질. 음영은 덩어리 바깥을 향한 법선으로 부드럽게"""
++    """물체 겉면에 잎을 한 장씩 심는다(R3615: 마름모 대신 잎맥에서 접히고 끝이 뾰족한 달걀꼴 잎, 더 작고 촘촘하게)"""
+     rs=np.random.RandomState(seed);me=o.data;k=len(me.polygons);A=np.empty(k);me.polygons.foreach_get('area',A);C=np.empty(k*3);me.polygons.foreach_get('center',C);C=C.reshape(-1,3);N=np.empty(k*3);me.polygons.foreach_get('normal',N);N=N.reshape(-1,3)
+-    I=rs.choice(k,n,p=A/A.sum());V=[];Fc=[];Q=[];mi=[]
++    n=int(n*1.5);I=rs.choice(k,n,p=A/A.sum());V=[];Fc=[];Q=[];mi=[]
++    R=((.0,.0),(.16,.62),(.40,1.0),(.68,.72),(1.0,.0))
+     for q,i in enumerate(I):
+-        nn=N[i];t=rs.normal(size=3);t-=nn*(t@nn);t/=np.linalg.norm(t)+1e-9;d=t+nn*rs.uniform(.1,stand)*1.4+np.array((0,0,-hang*rs.uniform(.3,1.2)));d/=np.linalg.norm(d);b=np.cross(d,nn);b/=np.linalg.norm(b)+1e-9;u=np.cross(b,d);L=rs.uniform(*l);W=L*w*rs.uniform(.8,1.15);p=C[i]+nn*rs.uniform(-.01,.05)*L/.1
+-        V+=[p,p+d*L*.42+b*W+u*W*.35,p+d*L+u*(-.12*L),p+d*L*.42-b*W+u*W*.35];j=q*4;Fc+=[(j,j+1,j+2),(j,j+2,j+3)];m_=nn*.75+u*.35+np.array((0,0,.12));m_/=np.linalg.norm(m_);Q+=[m_]*4
+-        h=nn[2]*.6+rs.normal()*.45;c=0 if h<-.15 else 1 if h<.45 or len(mats)<3 else 2;mi+=[min(c,len(mats)-1)]*2
++        nn=N[i];t=rs.normal(size=3);t-=nn*(t@nn);t/=np.linalg.norm(t)+1e-9;d=t+nn*rs.uniform(.1,stand)*1.4+np.array((0,0,-hang*rs.uniform(.3,1.2)));d/=np.linalg.norm(d);b=np.cross(d,nn);b/=np.linalg.norm(b)+1e-9;u=np.cross(b,d);L=rs.uniform(*l)*.96;W=L*w*rs.uniform(.8,1.1);p=C[i]+nn*rs.uniform(-.03,.05)*L/.1;j=len(V)
++        mid=[p+d*L*a-u*L*.16*a*a for a,_ in R];V+=mid
++        for sg in(1,-1):V+=[mid[c]+b*W*R[c][1]*sg*.62+u*W*R[c][1]*.30 for c in(1,2,3)]
++        for sg,e in((1,j+5),(-1,j+8)):
++            f=[(j,e,j+1),(j+1,e,e+1,j+2),(j+2,e+1,e+2,j+3),(j+3,e+2,j+4)];Fc+=f if sg>0 else [tuple(reversed(x)) for x in f]
++        m_=nn*.62+u*.45+np.array((0,0,.12))
++        for c in range(11):
++            s_=0 if c<5 else 1 if c<8 else -1;v=m_+b*s_*.42;v/=np.linalg.norm(v);Q.append(v)
++        h=nn[2]*.6+rs.normal()*.45;c=0 if h<-.15 else 1 if h<.45 or len(mats)<3 else 2;mi+=[min(c,len(mats)-1)]*8
+     g=bpy.data.meshes.new('leaf');g.from_pydata([tuple(v) for v in V],[],Fc);[g.materials.append(m) for m in mats];g.polygons.foreach_set('material_index',mi);g.polygons.foreach_set('use_smooth',[True]*len(Fc));g.update()
+     try:g.normals_split_custom_set_from_vertices([tuple(v) for v in Q])
+     except Exception as e:print('normals',e)

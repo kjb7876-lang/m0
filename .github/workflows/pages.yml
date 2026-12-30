@@ -2757,7 +2757,9 @@ jobs:
       - name: R1572 누른 기본 공격이 군무·출혈에 헛스윙으로 사라지지 않기(CPU)
         run: node r96/qa/r1572/r1572-cpu-check.cjs
       - name: R1740 이야기 맵 꾸밈(엔딩부터 거꾸로) — 자료·그림·길·끄기(CPU)
-        run: node r96/qa/r1740/r1740-cpu-check.cjs
+        run: |
+          node r96/qa/r1740/r1740-cpu-check.cjs
+          node r96/qa/r3615/r3615-cpu-check.cjs
       - name: R1740 서로 거의 같던 이야기 지역마다 다른 지도(CPU)
         run: |
           node r96/qa/r1740/r1740-plans-cpu-check.cjs
