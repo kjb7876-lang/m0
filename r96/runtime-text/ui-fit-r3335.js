@@ -149,7 +149,7 @@ function lineFit(){try{const s=D.querySelector('#r600Hud .s');if(!s)return;if(s!
 // ── 좁은 창 제목: 한 줄에 들게 도장을 빼고, 그래도 넘치면 글자를 줄인다(20px 까지) ──
 function titleFit(){try{const p=$('panel');if(!on||!p||innerWidth>760)return;const h=p.querySelector('h2');if(!h||!h.offsetParent&&!h.getClientRects().length)return;
  const t=[...h.childNodes].find(n=>n.nodeType===3&&n.data.trim());if(!t)return;const row=!!h.querySelector(':scope>button');h.classList.toggle('fitRow',row);const g=D.createRange();g.selectNodeContents(t);h.classList.remove('fitTight');
- const c=getComputedStyle(h),room=h.clientWidth-parseFloat(c.paddingLeft)-parseFloat(c.paddingRight)-(parseFloat(c.textIndent)||0),w=g.getBoundingClientRect().width,seal=row?0:38;
+ const c=getComputedStyle(h),room=h.clientWidth-parseFloat(c.paddingLeft)-parseFloat(c.paddingRight)-(parseFloat(c.textIndent)||0)-Math.max(0,(p.querySelector('.close')?.offsetWidth||0)-62)/* R3570: '돌아가기'처럼 긴 닫기 */,w=g.getBoundingClientRect().width,seal=row?0:38;
  if(w+seal<=room)return;stats.fits++;h.style.setProperty('--fitH',Math.max(20,Math.min(28,Math.floor(28*room/w)))+'px');h.classList.add('fitTight');}catch(e){fail(e);}}
 // ── 닫기 단추가 맨 아래에만 있는 창(영웅 배치): 위쪽에도 하나 ──
 function closeTop(){try{const p=$('panel'),b=$('r720Close');if(!b||!p||p.querySelector('.close'))return;const c=D.createElement('button');c.type='button';c.className='close';c.textContent='닫기';c.onclick=()=>b.click();p.prepend(c);}catch(e){fail(e);}}

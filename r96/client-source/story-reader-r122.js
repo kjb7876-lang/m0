@@ -17,7 +17,7 @@
   push();return out.length?out:[String(text||'')];}
  function render(){if(!cur.pages||!cur.el)return;const n=cur.pages.length,i=cur.at;cur.el.textContent=cur.pages[i];cur.el.scrollTop=0;
   if(cur.bar){cur.bar.querySelector('.r122Count').textContent=(i+1)+' / '+n;cur.bar.querySelector('.r122Prev').disabled=i===0;}
-  if(cur.next)cur.next.textContent=i<n-1?'다음 ▶ · Enter':'계속 · Enter';}
+  if(cur.next)cur.next.textContent=i<n-1?'다음 · Enter':'계속 · Enter';}
  function turn(d){if(!cur.pages)return false;const j=cur.at+d;if(j<0||j>=cur.pages.length)return false;cur.at=j;stats.turns++;render();return true;}
  function attach(){cur.pages=null;cur.el=null;cur.next=null;cur.bar=null;if(!prefs.on)return;
   const el=document.querySelector('.storyText'),next=document.getElementById('storyNext');if(!el||!next)return;
