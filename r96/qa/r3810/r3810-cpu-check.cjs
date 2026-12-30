@@ -1,6 +1,7 @@
-// R3810·R3812~R3816 품질이 낮던 두 발 몹 여섯(규칙을 어기지 않는 마네킹·결말 접합체·백의 구속자·피로 꿰맨 전령·약을 갈망하는 자·성벽 침식 봉인병)을 거리장으로 새로 빚은 모델과 새 동작.
+// R3810·R3812~R3827 품질이 낮던 사람 꼴 몹 열일곱(규칙을 어기지 않는 마네킹·결말 접합체·백의 구속자·피로 꿰맨 전령·약을 갈망하는 자·성벽 침식 봉인병·불면병동 무안 환자·박수치는 객석의 잔영·최초명령 훈련파동·흑장미 귀막은 신도·외계 침공군·격리실 감염 의료인·검은 고리의 대련생·다시 일으켜 세워진 도전자·기계화 제8단계 자비 교정관·옥상으로 돌아온 기억 잔향·새빛호텔 화재 기록의 잔향)을 거리장으로 새로 빚은 모델과 새 동작.
 //  ① ../mob3d/hull.cjs(판정·표·파일·다섯 동작의 모습) ② 무게: 파일 760KB·면 1만 5천 아래 ③ 디딘 발이 미끄러지지 않고, 어느 동작에서도 바닥을 뚫지 않으며, 쉬기·걷기는 끝과 처음이 이어진다
-//  ④ 공격에서 가장 앞에 닿는 덩이는 .44~.54초에 가장 빠르다 ⑤ 앞 판 모델은 지우지 않는다 ⑥ 옆자락·뻗기 공용 검사 ⑦ 그 몹만의 모습(R1963·R1980 검사에서 옮김). 한 종만: node r3810-cpu-check.cjs <종류>
+//     다리 없이 떠다니는 몹(sit 없음)은 발 대신, 떠 가는 내내 땅에서 떨어져 있는지를 본다
+//  ④ 공격에서 가장 앞에 닿는 덩이는 .44~.54초에 가장 빠르다 ⑤ 앞 판 모델은 지우지 않는다 ⑥ 옆자락·뻗기 공용 검사(뻗기는 팔이나 무기로 때리는 몹만, 머리로 들이받는 butt 는 뺌) ⑦ 그 몹만의 모습(R1963·R1964·R1980 검사에서 옮김, R2808 검사는 두 종 모두 여기로 옮겨 없앰). 한 종만: node r3810-cpu-check.cjs <종류>
 'use strict';const fs=require('fs'),path=require('path'),RT=path.join(__dirname,'../../runtime-text/');
 const L=[
  {kind:'relief205',name:'규칙을 어기지 않는 마네킹',zone:'ep1b08',samong:'sz115-R-04',edge:{color:0x15131a,width:.026,opacity:.92,pale:false},glb:'assets/mob3d/r3810-rule-keeping-mannequin.glb',oldGlb:'assets/mob3d/r2238-rule-keeping-mannequin.glb',art:'assets/r1394/20-rule-keeping-mannequin/',sit:true,turn:50,walk:1,H:[1.6,1.95]},
@@ -15,7 +16,24 @@ const L=[
    const P=S.pose('Attack',.5),z=Math.max(...P.map(p=>p[2])),f=P.filter(p=>p[2]>z-.08),y=f.reduce((s,p)=>s+p[1],0)/f.length;ok(y>1.0&&y<1.45,'주먹은 어깨 높이로 '+y.toFixed(2));
    const E=S.pose('Death',1.6*.99),z9=Math.max(...E.map(p=>p[2])),y9=Math.max(...E.map(p=>p[1]));ok(z9>.9,'앞으로 무너져 누움 '+z9.toFixed(2));ok(y9<.62,'엎드린 높이 '+y9.toFixed(2));}},
  {kind:'relief152',name:'성벽 침식 봉인병',zone:'hando01',glb:'assets/mob3d/r3816-wall-erosion-seal-soldier.glb',oldGlb:'assets/mob3d/r2802-hando01-wall-erosion-seal-soldier.glb',art:'assets/r1395/108-hando01-wall-erosion-seal-soldier/',sit:true,arm:true,turn:50,walk:1.2,H:[1.5,1.9]},
-].map(m=>({eye:[8,18],tri:[8000,15000],low:.04,deathLow:.09,...m}));
+ {kind:'relief208',name:'불면병동 무안 환자',zone:'u201',samong:'sz115-S06-1',edge:{color:0x15131a,width:.042,opacity:.92,pale:false},glb:'assets/mob3d/r3817-insomnia-faceless-patient.glb',oldGlb:'assets/mob3d/r2805-insomnia-faceless-patient.glb',art:'assets/r1394/24-insomnia-faceless-patient/',sit:true,turn:50,walk:1.16,H:[1.4,1.9]},
+ {kind:'relief207',name:'박수치는 객석의 잔영',zone:'u201',samong:'sz115-S06-1',glb:'assets/mob3d/r3818-applause-stand-afterimage.glb',oldGlb:'assets/mob3d/r2815-applause-stand-afterimage.glb',art:'assets/r1394/25-applause-stand-afterimage/',turn:50,walk:1.1,H:[1.2,1.8],
+  own({S,ok}){const wide=t=>{const P=S.pose('Attack',t),x=P.map(p=>p[0]);return Math.max(...x)-Math.min(...x);},h=S.pose('Attack',.5),z=Math.max(...h.map(p=>p[2])),f=h.filter(p=>p[2]>z-.10),w=Math.max(...f.map(p=>Math.abs(p[0])));ok(wide(.40)>1.5,'손뼉 치기 전 두 팔을 크게 벌림 '+wide(.40).toFixed(2));ok(f.some(p=>p[0]>.01)&&f.some(p=>p[0]<-.01)&&w<.13,'닿는 순간 두 손이 한가운데서 만남 '+w.toFixed(2));}},
+ {kind:'drillKnight',name:'최초명령 훈련파동',zone:'kair01',edge:{color:0x15131a,width:.034,opacity:.92,pale:false},others:['기계태엽 기사'],glb:'assets/mob3d/r3819-first-order-drill-knight.glb',oldGlb:'assets/mob3d/r2819-first-order-drill-knight.glb',art:'assets/r1395/104-kair01-first-order-drill-wave/',turn:50,walk:1.1,H:[1.6,2.1],
+  own({S,rest,ok}){const ix=rest.map((p,i)=>i).filter(i=>rest[i][1]<.40&&Math.abs(rest[i][0])<.16),x=[];for(let i=0;i<=32;i++){const P=S.pose('Idle',3.2*i/32);x.push(ix.reduce((s,j)=>s+P[j][0],0)/ix.length);}let turn=0;for(let i=2;i<x.length;i++)if((x[i]-x[i-1])*(x[i-1]-x[i-2])<0)turn++;ok(ix.length>60&&Math.max(...x)-Math.min(...x)>.08&&turn>=3,'추가 좌우로 박자를 잼 '+(Math.max(...x)-Math.min(...x)).toFixed(2)+'m, 돌아선 때 '+turn);}},
+ {kind:'deafCultist',name:'흑장미 귀막은 신도',zone:'cult01',glb:'assets/mob3d/r3820-earcovered-cultist.glb',oldGlb:'assets/mob3d/r2803-earcovered-cultist.glb',art:'assets/r1392/02-earcovered-cultist/',sit:true,butt:true,turn:50,walk:1.06,H:[1.45,1.85],
+  own({S,ok}){for(const [c,d] of [['Idle',3.2],['Walk',1.06]]){let m=9;for(let i=0;i<8;i++){const P=S.pose(c,d*i/8),y=f=>Math.max(...P.filter(f).map(p=>p[1]));m=Math.min(m,y(p=>p[0]>.22)-y(p=>Math.abs(p[0])<.07),y(p=>p[0]<-.22)-y(p=>Math.abs(p[0])<.07));}ok(m>-.03,c+' 내내 두 팔꿈치를 머리 위로 든 채 귀를 막음 '+m.toFixed(2));}}},
+ {kind:'relief220',name:'외계 침공군',zone:'u201',samong:'sz115-S06-1',glb:'assets/mob3d/r3821-alien-invader.glb',oldGlb:'assets/mob3d/r2808-alien-invader.glb',art:'assets/r1394/05-alien-invader/',sit:true,turn:50,walk:1.1,H:[1.3,1.7]},
+ {kind:'infectedMedic',name:'격리실 감염 의료인',zone:'ep1a08',edge:{color:0x15131a,width:.034,opacity:.92,pale:false},others:['감염 의료인','백의 구속자','피로 물든 의사'],glb:'assets/mob3d/r3822-quarantine-infected-medic.glb',oldGlb:'assets/mob3d/r2786-ep1a08-quarantine-infected-medic.glb',art:'assets/r1395/208-quarantine-infected-medic/',sit:true,turn:50,walk:1.12,H:[1.5,1.75],
+  own({rest,ok}){const z=Math.max(...rest.filter(p=>p[1]>1.35).map(p=>p[2]));ok(z>.22,'앞으로 굽은 머리 '+z.toFixed(2));}},
+ {kind:'samRopeSparrer',name:'검은 고리의 대련생',zone:'ep1a09',samong:'sz115-S03-3',edge:{color:0x15131a,width:.034,opacity:.92,pale:false},others:['흑백 잔상의 투사'],glb:'assets/mob3d/r3823-black-loop-sparrer.glb',oldGlb:'assets/mob3d/r2821-black-loop-sparrer.glb',art:'assets/r1394/19-black-loop-sparrer/',sit:true,turn:50,walk:1.06,H:[1.45,1.85],
+  own({S,ok}){const P=S.pose('Attack',.5),z=Math.max(...P.map(p=>p[2])),f=P.filter(p=>p[2]>z-.24),d=k=>Math.max(...f.map(p=>p[k]))-Math.min(...f.map(p=>p[k])),y=f.reduce((s,p)=>s+p[1],0)/f.length;ok(d(0)>.2&&d(1)>.2,'실타래처럼 뭉친 주먹 '+d(0).toFixed(2)+'×'+d(1).toFixed(2));ok(y>1&&y<1.45,'주먹은 어깨 높이로 '+y.toFixed(2));}},
+ {kind:'relief203',name:'다시 일으켜 세워진 도전자',zone:'u201',samong:'sz115-S06-1',glb:'assets/mob3d/r3824-re-raised-challenger.glb',oldGlb:'assets/mob3d/r2808-re-raised-challenger.glb',art:'assets/r1394/18-re-raised-challenger/',sit:true,turn:50,walk:1.06,H:[1.45,1.95]},
+ {kind:'relief175',edge:{color:0x15131a,width:.034,opacity:.92,pale:false},name:'기계화 제8단계 자비 교정관',zone:'cult02',glb:'assets/mob3d/r3825-mercy-corrector.glb',oldGlb:'assets/mob3d/r2815-mercy-corrector.glb',art:'assets/r1452/17-mechanized-stage8-mercy-corrector/',sit:true,arm:true,turn:50,walk:1.24,H:[1.45,1.95]},
+ {kind:'relief166',edge:{color:0x15131a,width:.034,opacity:.92,pale:false},name:'옥상으로 돌아온 기억 잔향',zone:'murder03',glb:'assets/mob3d/r3826-rooftop-memory-echo.glb',oldGlb:'assets/mob3d/r2815-murder03-rooftop-memory-echo.glb',art:'assets/r1395/120-murder03-rooftop-memory-echo-1/',turn:50,walk:1.20,H:[1.45,1.95]},
+ {kind:'relief162',edge:{color:0x15131a,width:.034,opacity:.92,pale:false},name:'새빛호텔 화재 기록의 잔향',zone:'murder02',glb:'assets/mob3d/r3827-saebit-hotel-fire-echo.glb',oldGlb:'assets/mob3d/r2815-saebit-hotel-fire-echo.glb',art:'assets/r1452/11-saebit-hotel-fire-echo/',turn:50,walk:1.16,H:[1.45,1.95],
+  own({S,ok}){const P=S.pose('Attack',.5),R=S.pose('Attack',.38),z=Math.max(...P.map(p=>p[2])),y=Math.max(...R.map(p=>p[1])),h=Math.max(...S.pose('Idle',0).map(p=>p[1]));ok(y>h+.15,'손을 머리 위로 치켜든 뒤 내리덮음 '+(y-h).toFixed(2)+', 앞 '+z.toFixed(2));}},
+ ].map(m=>({eye:[8,18],tri:[8000,15000],low:.04,deathLow:.09,...m}));
 module.exports=L;const only=process.argv[2];if(require.main===module&&only)require('../mob3d/hull.cjs')('R3810',__filename,L);else if(require.main===module)(async()=>{let n=0,bad=0;const ok=(c,m)=>{if(c)n++;else{bad++;process.exitCode=1;console.log('FAIL '+m);}};
  for(const m of L){const F=RT+m.glb,T=s=>m.name+' '+s;ok(fs.existsSync(RT+m.oldGlb),T('⑤ 앞 판 보존'));ok(fs.existsSync(F),T('새 모델 파일'));if(!fs.existsSync(F))continue;
   const {MeshoptDecoder:M}=await import(require('url').pathToFileURL(RT+'vendor/three/examples/jsm/libs/meshopt_decoder.module.js').href);await M.ready;const b=fs.readFileSync(F),S=await require('../r1792/skin.cjs').open(b,M);ok(b.length<760e3,T('② 파일 '+b.length));
@@ -24,7 +42,8 @@ module.exports=L;const only=process.argv[2];if(require.main===module&&only)requi
   for(const [c,d] of [['Idle',3.2],['Walk',W],['Attack',1],['Hit',.44],['Death',1.6]])for(let i=0;i<=24;i++){const y=lo(S.pose(c,d*i/24));ok(y>-(c==='Death'?.09:.05),T('③ '+c+' '+(d*i/24).toFixed(2)+'초 바닥 아래 '+y.toFixed(3)));}
   for(const [c,d] of [['Idle',3.2],['Walk',W]]){const a=S.pose(c,0),z=S.pose(c,d-1e-4);let q=0;for(let i=0;i<a.length;i+=7)q=Math.max(q,Math.hypot(a[i][0]-z[i][0],a[i][1]-z[i][1],a[i][2]-z[i][2]));ok(q<.02,T('③ '+c+' 이음매 '+q.toFixed(3)));}
   // 디딘 발: 바닥에 붙은 동안 두 발 모두 고르게 뒤로 간다
-  for(const [s,t0] of [[1,.12],[-1,.62]]){const w=S.pose('Walk',t0*W),ft=w.map((q,i)=>i).filter(i=>w[i][0]*s>.05&&w[i][1]<.04),z=[];for(let t=(t0-.05)*W;t<=(t0+.26)*W;t+=1/60){const P=S.pose('Walk',t);z.push(ft.reduce((a,i)=>a+P[i][2],0)/ft.length);}
+  if(!m.sit){let y=9;for(let i=0;i<=24;i++)y=Math.min(y,lo(S.pose('Walk',W*i/24)));ok(y>.02,T('③ 떠 가는 내내 땅에서 떨어짐 '+y.toFixed(3)));}
+  else for(const [s,t0] of [[1,.12],[-1,.62]]){const w=S.pose('Walk',t0*W),ft=w.map((q,i)=>i).filter(i=>w[i][0]*s>.05&&w[i][1]<.04),z=[];for(let t=(t0-.05)*W;t<=(t0+.26)*W;t+=1/60){const P=S.pose('Walk',t);z.push(ft.reduce((a,i)=>a+P[i][2],0)/ft.length);}
    ok(ft.length>15,T('③ 발바닥 점 '+ft.length));const v=z.slice(1).map((x,i)=>x-z[i]),mean=v.reduce((a,x)=>a+x,0)/v.length;let e=0,q=0;for(const x of v){e+=x-mean;q=Math.max(q,Math.abs(e));}ok(mean<-.004,T('③ 디딘 발이 뒤로 감 '+mean.toFixed(4)));ok(q<.03,T('③ 디딘 발 미끄러짐 '+q.toFixed(3)+'m'));}
   if(m.own)m.own({S,rest:S.pose('Idle',0),ok:(c,q)=>ok(c,T('⑦ '+q))});
   // 때리는 끝
@@ -33,5 +52,5 @@ module.exports=L;const only=process.argv[2];if(require.main===module&&only)requi
  console.log(bad?'R3810 모양·동작 FAIL '+bad:'R3810 모양·동작 PASS '+n);
  if(L.some(m=>!fs.existsSync(RT+m.glb))){process.exitCode=1;return;}
  require('../mob3d/hull.cjs')('R3810',__filename,L);
- require('../r2801/fold.cjs')(L.map(m=>m.glb)).then(b=>{if(b)process.exitCode=1;console.log(b?'옆자락 FAIL':'옆자락 PASS');return require('../r2805/reach.cjs')(L.map(m=>m.glb));}).then(b=>{if(b)process.exitCode=1;console.log(b?'뻗기 FAIL':'뻗기 PASS');});
+ require('../r2801/fold.cjs')(L.map(m=>m.glb)).then(b=>{if(b)process.exitCode=1;console.log(b?'옆자락 FAIL':'옆자락 PASS');return require('../r2805/reach.cjs')(L.filter(m=>!m.butt).map(m=>m.glb));}).then(b=>{if(b)process.exitCode=1;console.log(b?'뻗기 FAIL':'뻗기 PASS');});
 })();

@@ -167,7 +167,9 @@ function poolHits(cx,cy,r,px,py){return Math.hypot(px-cx,py-cy)<=r;}
 // ---- 상태 ----
 let live=[];const log=[];// 날아가는·남아 있는 공격: {kind,owner,dmg,...}
 /* R200·R380 은 나온 뒤 이름을 바꾼다 → 이름이 바뀌면 종류를 다시 정한다(겨누는 중이면 그 공격은 그대로) */
-const S=e=>{const s=e.r1210;if(s){if(!s.boss&&s.name!==nameOf(e)&&!s.mode){s.name=nameOf(e);s.kind=kindFor(nameOf(e));}return s;}return (e.r1210={name:nameOf(e),kind:kindFor(nameOf(e)),mode:null,t0:0,count:0,next:T()+FIRST[0]+hash(e.id||e.name)*(FIRST[1]-FIRST[0]),windup:0});};
+const S=e=>{const s=e.r1210;if(s){if(!s.boss&&s.name!==nameOf(e)&&!s.mode){s.name=nameOf(e);s.kind=kindFor(nameOf(e));}return s;}return (e.r1210={name:nameOf(e),kind:kindFor(nameOf(e)),mode:null,t0:0,count:0,next:T()+FIRST[0]+hash(e.id||e.name)*(sparse()?SPARSE:FIRST[1]-FIRST[0]),windup:0});};
+/* R3740: 여섯일 때는 일찍 쏘는 몹이 늘 섞여 있었지만 셋이면 모두 늦게 쏘는 조가 나와 2초 넘게 서 있었다 → 몹을 줄인 지역은 첫 발을 .8~1.4초 안에 */
+const SPARSE=.6,sparse=()=>{try{return !!window.__STORYWORLD_MOB_DENSITY_R3740__?.planOf?.(G('room'));}catch(_){return false;}};
 const P=()=>G('player');
 function solo(){let m=null;try{m=window.__STORYWORLD_COOP_SIM_R62__?.mode?.();}catch(_){}return !m||m==='off';}
 function paused(){return !G('started')||G('loading')||G('modal')||G('storyScene')||!P()||!(P().hp>0)||!G('room');}

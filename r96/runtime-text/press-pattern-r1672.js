@@ -95,7 +95,9 @@ const states=new WeakMap(),newborn=new WeakMap();let cur=null;
 /* 지금 방의 상태. by: 적 → {q 무리, i 차례, role, x·y 선 자리}. 적 객체에는 아무것도 달지 않는다(JSON 으로 본뜨는 코드가 있다). */
 /* 갓 만든 분대인가(불러온 저장이 아닌가): R373 이 모으기 전에는 만든 자리(r373From)에 그대로 있다. R373 과 같은 잣대 */
 const untouched=rows=>rows.every(e=>e.hp>=e.maxHp-1e-6&&(!e.r373From||hyp(e,e.r373From)<=.05));
-function groups(r){const m=new Map();for(const e of r.enemies)if(ordinary(e)&&alive(e)&&e.squadR373&&e.spawnState==='active'&&fin(e.x+e.y)){if(!m.has(e.squadR373))m.set(e.squadR373,[]);m.get(e.squadR373).push(e);}return m;}
+/* R3740: 아직 안 나온 둘째 무리도 제 분대의 하나다. 자리는 받지 않고, 걸어 들어온 뒤에는 장치·쉼·놓침을 분대와 함께 따른다 */
+const later=e=>e.spawnState==='hidden'&&G(()=>window.__STORYWORLD_MOB_DENSITY_R3740__.held(e),false)===true;
+function groups(r){const m=new Map();for(const e of r.enemies)if(ordinary(e)&&alive(e)&&e.squadR373&&(e.spawnState==='active'||later(e))&&fin(e.x+e.y)){if(!m.has(e.squadR373))m.set(e.squadR373,[]);m.get(e.squadR373).push(e);}return m;}
 function begin(r,z){const st={r,z,id:r.id,squads:[],by:new Map(),queue:[],hidden:new Set(),loose:null,rally:null,seen:new WeakSet(),crowd:0,calm:false,spell:null,primed:false,wind:(hash(r.id)%4)*90+45,spin:hash(r.id)&1?1:-1,trail:[],vx:0,vy:0,still:0,face:null,start:null},m=groups(r),born=newborn.get(r),h0=hero();if(h0)st.start={x:h0.x,y:h0.y};
  const en=r.exploration?.entry||r.r72Entry||hero()||{x:0,y:0};let k=0;
  for(const [id,rows] of m){rows.sort((a,b)=>(a.r373Slot||0)-(b.r373Slot||0));const f=born?born.has(id):untouched(rows),a=rows[0].r373Anchor;
@@ -121,13 +123,15 @@ function settle(r,c,x,y,rad,used,want){const okAt=(px,py,gap)=>!isBlocked(px,py,
   for(let ring=1;ring<=10;ring++)for(let s=0;s<12;s++){const f=s*Math.PI/6+ring*.4,px=x+Math.cos(f)*ring*.34,py=y+Math.sin(f)*ring*.34;if(okAt(px,py,gap))return{x:px,y:py};}}
  return null;}
 const put=(e,p)=>{e.x=e.homeX=p.x;e.y=e.homeY=p.y;e.nav=[];e.stuck=0;};
-function place(st,q){const r=st.r,h=hero();q.placed=true;let rows=q.members.filter(alive);if(!rows.length)return;
+/* R3740: 셋으로 줄인 도는 대형은 여섯 자리를 하나 걸러 쓴다. 첫 몹이 예전 자리에 그대로 서서, 집결실 문턱에 선 분대와 싸우다 안으로 끌려 들어가지 않는다 */
+const trio=(r,q,rows)=>q.form==='swirl'&&rows.length===3&&G(()=>!!window.__STORYWORLD_MOB_DENSITY_R3740__.planOf(r),false);
+function place(st,q){const r=st.r,h=hero();q.placed=true;let rows=q.members.filter(e=>alive(e)&&!later(e));if(!rows.length)return;
  if(q.fresh)backOff(st,q);const t=heading(r,q),nx=-t.y,ny=t.x;q.tx=t.x;q.ty=t.y;
  if(!q.fresh){/* 불러온 저장: 자리를 옮기지 않는다. 이미 싸우던 분대는 깨어 있는 채로 둔다 */q.form='near';if(rows.some(e=>e.hp<e.maxHp-1e-6||hyp(e,{x:e.homeX,y:e.homeY})>1))q.awake=true;for(const e of rows){const m=st.by.get(e);m.x=e.x;m.y=e.y;}stats.kept++;return;}
  /* 차례를 기다리는 사이(한 틱에 한 분대) 자리를 옮겼거나 다친 적은 대형 자리로 순간이동시키지 않는다. 느린 기기에서는 이 사이가 몇 초다 */
  const stay=rows.filter(e=>{const m=st.by.get(e);return hyp(e,m)>1||e.hp<e.maxHp-1e-6;});if(stay.length){for(const e of stay){const m=st.by.get(e);m.x=e.x;m.y=e.y;}stats.stayed+=stay.length;rows=rows.filter(e=>!stay.includes(e));if(!rows.length){stats.kept++;q.form='near';return;}}
  let wl=ray(r,q.x,q.y,-nx,-ny,8),wr=ray(r,q.x,q.y,nx,ny,8);const sh=clamp((wr-wl)/2,-2.5,2.5);if(Math.abs(sh)>.1&&!isBlocked(q.x+nx*sh,q.y+ny*sh,.3,r)){q.x+=nx*sh;q.y+=ny*sh;wl+=sh;wr-=sh;}q.half=Math.min(wl,wr);
- const a=rows[0].r373Anchor,moved=a&&fin(a.x+a.y)?hyp(q,a):0,s=slots(q.form,rows.length,{half:q.half})||(moved>1?cluster(rows.length):null);for(const e of rows){const m=st.by.get(e);m.x=e.x;m.y=e.y;}if(!s){stats.placed++;return;}
+ const a=rows[0].r373Anchor,moved=a&&fin(a.x+a.y)?hyp(q,a):0,s=(trio(r,q,rows)?slots(q.form,6,{half:q.half})?.filter((_,i)=>i%2===0):slots(q.form,rows.length,{half:q.half}))||(moved>1?cluster(rows.length):null);for(const e of rows){const m=st.by.get(e);m.x=e.x;m.y=e.y;}if(!s){stats.placed++;return;}
  if(q.form==='wind'){const w=windOf(st,0);if(nx*w.x+ny*w.y<0)for(const p of s)p.b=-p.b;}
  const mine=new Set(rows),others=r.enemies.filter(e=>!mine.has(e)&&alive(e)&&fin(e.x+e.y)&&hyp(e,q)<12).map(e=>({x:e.x,y:e.y}));
  const fit=list=>{const used=others.slice(),out=[];for(let i=0;i<rows.length;i++){const p=list[i],w=settle(r,q,q.x+t.x*p.a+nx*p.b,q.y+t.y*p.a+ny*p.b,roomy(rows[i]),used);if(!w)return null;out.push(w);used.push(w);}return out;};

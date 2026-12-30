@@ -202,10 +202,41 @@
     return next;
   }
 
-  // Beside the hero: on arrival, and whenever no enemy is in reach. Keep one flank for this
-  // summon and pull in against a wall.
+  // R3900 (사용자 2026-12-30 "영웅을 바라보는게 아니라 적이나 진행방향을 바라보면서 영웅을 호위하는 느낌"): the beast used to
+  // stand on the far side of the hero and look across them. Now it guards the front quarter and looks outward:
+  // at the enemy, else where the hero is heading. While the hero stands still it scans the way ahead.
+  const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
+  function escort(c, p, dt) {
+    const mx = p.x - c.px, my = p.y - c.py, speed = dt > 0 ? Math.hypot(mx, my) / dt : 0;
+    c.px = p.x; c.py = p.y;
+    const foe = c.target && standing(c.target, c.scene) ? c.target : null;
+    let gx = 0, gy = 0;
+    if (foe) { gx = hitX(foe) - p.x; gy = hitY(foe) - p.y; c.still = 0; }
+    else if (speed > .6 && speed < 30) { gx = mx; gy = my; c.still = 0; }
+    else c.still += dt || 0;
+    if (Math.hypot(gx, gy) > .001) {
+      const to = Math.atan2(gy, gx);
+      c.ahead = dt > 0 ? c.ahead + wrap(to - c.ahead) * (1 - Math.exp(-dt * 12)) : to;
+    }
+    // Screen axes: right runs along x - y, down along x + y. The post stays off the hero's body on screen,
+    // so for a heading straight up or down it stands at the front corner instead of right ahead.
+    const a = c.ahead + Math.PI / 4, sx = Math.cos(a);
+    if (Math.abs(sx) > .3) c.wing = Math.sign(sx);
+    const tilt = cap(Math.atan2(Math.sin(a), Math.abs(sx)) + .3, -.77, .77);
+    const post = c.wing > 0 ? tilt : Math.PI - tilt;
+    c.post = dt > 0 ? c.post + wrap(post - c.post) * (1 - Math.exp(-dt * 9)) : post;
+    if (foe) face(c, foe);
+    else {
+      const turn = Math.sign(wrap((c.wing > 0 ? 0 : Math.PI) - a)) || 1;
+      const look = c.ahead + turn * .25 * (1 - Math.cos(Math.max(0, c.still - .4) * 1.9));
+      c.dx = Math.cos(look); c.dy = Math.sin(look);
+    }
+    return c.post - Math.PI / 4;
+  }
+  // At the hero's front quarter: on arrival, and whenever no enemy is in reach. Pull in against a wall.
   function follow(c, p, dt) {
-    let x = p.x - .98 * c.side, y = p.y + .10 * c.side;
+    const post = escort(c, p, dt);
+    let x = p.x + 1.08 * Math.cos(post), y = p.y + 1.08 * Math.sin(post);
     // Follow with a short, bounded lag. Never trail across a warp or through a wall.
     if (dt > 0) {
       const dx = c.x - x, dy = c.y - y, d = Math.hypot(dx, dy);
@@ -233,17 +264,26 @@
     return null;
   }
   const standing = (e, r) => positioned(e) && e.hp > 0 && !e.deadRecorded && !e.dead && !e.ally && !e.friendly && r.enemies.includes(e);
-  // A free spot on the enemy's left or right as seen on screen (screen x runs along x - y),
-  // from which the body can reach it without crossing a wall or a closed door.
+  // R3901: a long body needs more room, or its head ends up inside the enemy's.
+  const ROOM = {mammoth: .35, phoenix: .2, thunderbird: .2};
+  // A free spot at the enemy's left or right flank on the hero's side of it (R3900: never beyond the enemy, where
+  // the beast would look back at the hero), from which the body can reach it without crossing a wall or a closed door.
   function spot(c, e, side) {
-    const hx = hitX(e), hy = hitY(e), edge = radius(e);
-    for (const k of [1, .75, .5]) {
-      const d = Math.max(1.6, edge + 1.35) * k;
+    const hx = hitX(e), hy = hitY(e), edge = radius(e), home = Math.atan2(c.owner.y - hy, c.owner.x - hx);
+    // Straight behind the enemy on screen its body would hide the beast: first look for a turn that shows it.
+    const near = Math.hypot(c.owner.x - hx, c.owner.y - hy) < 2.4;
+    const shown = a => Math.sin(a + Math.PI / 4) > -.3 || Math.abs(Math.cos(a + Math.PI / 4)) > .62;
+    const front = near ? [1, .6, .8] : [1, .5, .75, 1.3, 1.6];
+    for (const [flank, turns, open] of [[side, front, 1], [side, [1, 1.25, .75, 1.5]], [-side, front, 1],
+      [-side, [1, 1.25, .75, 1.5]], [side, [.5, 1.9, 2.4, 2.9]], [-side, [.5, 1.9, 2.4, 2.9]]]) for (const k of [1, .75, .5]) {
+      const d = (Math.max(1.6, edge + 1.35) + (near ? 0 : ROOM[c.id] || 0)) * k;
       if (d < edge + .3) break;
-      for (const s of [side, -side]) for (const turn of [0, .35, -.35, .7, -.7, 1.1, -1.1]) {
-        const a = Math.atan2(-s, s) + turn, x = hx + Math.cos(a) * d, y = hy + Math.sin(a) * d;
+      for (const turn of turns) {
+        const a = home + flank * turn;
+        if (open && !shown(a)) continue;
+        const x = hx + Math.cos(a) * d, y = hy + Math.sin(a) * d;
         const wall = terrainContact153(x, y, hx, hy, .22, c.scene);
-        if (wall == null || wall * d >= d - edge - .3) return {x, y, side: s};
+        if (wall == null || wall * d >= d - edge - .3) return {x, y, side: flank};
       }
     }
     return null;
@@ -259,6 +299,9 @@
   }
   // Go to the enemy, or cross to its other flank. With no free spot the beast attacks from where it is.
   function approach(c, side) {
+    // The first landing is the flank nearest to where the beast already stands.
+    if (c.flank < 0) side = wrap(Math.atan2(c.y - hitY(c.target), c.x - hitX(c.target)) -
+      Math.atan2(c.owner.y - hitY(c.target), c.owner.x - hitX(c.target))) < 0 ? -1 : 1;
     const at = spot(c, c.target, side);
     c.flank = c.sent;
     if (!at) {
@@ -302,10 +345,10 @@
   function summon(p, target, h) {
     const attack = typeof attackPower === 'function' ? attackPower() : 0;
     if (!(Number.isFinite(attack) && attack > 0)) return false;
-    const spec = catalog[h], side = hitX(target) - hitY(target) >= p.x - p.y ? 1 : -1;
+    const spec = catalog[h];
     companion = {serial: ++serial, hero: h, id: spec.id, name: spec.name, spec, target,
-      phase: 'companion', owner: p, scene: arena, age: 0, sent: 0, dx: side, dy: 0,
-      hover: ['dive','dash','track','swoop'].includes(spec.movement) ? .9 : 0, lift: 0, side, damage: attack * spec.power,
+      phase: 'companion', owner: p, scene: arena, age: 0, sent: 0, dx: 1, dy: 0, px: p.x, py: p.y, ahead: 0, post: 0, wing: 1, still: 0,
+      hover: ['dive','dash','track','swoop'].includes(spec.movement) ? .9 : 0, lift: 0, side: 1, damage: attack * spec.power,
       field: false, flank: -1, movedAt: -1, lastShot: -SHOT_GAP, blink: null, finish: null, progress: 0};
     companion.lift = companion.hover;
     follow(companion, p);
@@ -539,7 +582,6 @@
         follow(c, p);
         const bx = c.x, by = c.y; c.x = x; c.y = y;
         blink(c, bx, by);
-        c.dx = c.side; c.dy = 0;
       }
       return t < LIFETIME;
     }

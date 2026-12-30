@@ -36,4 +36,13 @@ for name, cols, rows in (('ink-crescent', 4, 3), ('ink-slash', 2, 6)):  # 열두
     im = Image.open(D / (name + '.webp')).convert('RGBA'); w, h = im.width // cols, im.height // rows; C = [cell(name, k, w, h, cols) for k in range(12)]
     m = [sum(v * i for i, v in enumerate(c.getchannel('A').histogram())) / 255 / w / h for c in C]; top = m.index(max(m))
     ok(f'{name}: 열두 칸이 모두 다르다', len({c.tobytes() for c in C}) == 12); ok(f'{name}: 커졌다가 끊김 없이 줄어든다', 3 <= top <= 6 and m[:top + 1] == sorted(m[:top + 1]) and m[top:] == sorted(m[top:], reverse=True) and m[11] < m[top] * .05, [round(v, 3) for v in m])
+def rim(c, a, R):  # 날 한 자리(각도 a)의 바깥 가장자리 반지름과 그 안쪽 26px 의 밝은 정도
+    px = c.load(); t = math.radians(a); at = lambda r: px[min(511, round(253 + math.cos(t) * r)), min(511, round(245.5 + math.sin(t) * r))]
+    r0 = next((r / 2 for r in range(2 * R + 24, 2 * R - 60, -1) if at(r / 2)[3] > 120), None)
+    return r0, sum(at(R + 4 - i)[3] / 255 * max(0, sum(at(R + 4 - i)[:3]) / 3 - 90) / 165 for i in range(34))
+for k in range(2, 11):  # 심사 지적(12-30): 오른쪽 끝(각도 0 근처)에 흰 별이 박혀 테가 뾰족하게 꺾이고, 먹이 다 사라져도 별만 남았다
+    c = cell('ink-crescent', k, 512, 512, 4); mid = [rim(c, a / 2, 186) for a in range(-8, 9)]; side = [rim(c, s * a, 186) for a in range(14, 25) for s in (-1, 1)]
+    lm, ls = max(v[1] for v in mid), max(v[1] for v in side); ok(f'ink-crescent {k}칸: 가운데에 흰 별이 박혀 있지 않다', lm <= ls * 1.25 + .6, [round(lm, 2), round(ls, 2)])
+    e = [v[0] for v in mid]; o = [v[0] for v in side if v[0]]
+    if None not in e and len(o) > 12: ok(f'ink-crescent {k}칸: 바깥 테가 가운데에서 꺾이지 않는다', max(e) - sum(o) / len(o) <= 2.2, round(max(e) - sum(o) / len(o), 2))
 print(f'{n - bad}/{n}'); sys.exit(bad > 0)

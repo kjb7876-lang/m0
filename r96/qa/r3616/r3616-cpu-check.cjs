@@ -1,14 +1,14 @@
 // R3616 사몽·사몽역행 새 3D 소품 — CPU 검사(화면 검증 아님, GPU·실기기·자연 플레이 미검증).
 //  사용자 2026-12-30 "소품들도 품질업 3d화하고 맵정도만투디로". 놓는 자리·발밑·막힘 자료는 그대로 두고 묶음 그림만 새로 구운 것으로 바꾼다.
-//  ① 배포 연결  ② 덮은 방의 소품이 빠짐없이 새 그림인가(움직이는 불꽃만 옛 그림)  ③ 그림: 자리(윤곽)가 같고 결·명암이 나아졌나, 깔끔한가  ④ 끄기·깨진 자료  ⑤ 자료 회귀
+//  ① 배포 연결  ② 덮은 방의 소품이 빠짐없이 새 그림인가(불꽃·벽과 하늘의 그림·사람만 옛 그림)  ③ 그림: 자리(윤곽)가 같고 결·명암이 나아졌나, 깔끔한가  ④ 끄기·깨진 자료  ⑤ 자료 회귀
 'use strict';
 const fs=require('fs'),path=require('path'),vm=require('vm'),cp=require('child_process'),crypto=require('crypto');
 const ROOT=path.resolve(__dirname,'../../..'),CS=path.join(ROOT,'r96/client-source'),RT=path.join(ROOT,'r96/runtime-text'),MAIN='samong-props-3d-r3616.js';
 const rows=[],ok=(n,p,d)=>{rows.push(!!p);console.log((p?'ok   ':'FAIL ')+n+(p||d===undefined?'':' :: '+JSON.stringify(d).slice(0,900)));};
 const rd=f=>{try{return fs.readFileSync(f,'utf8');}catch(_){return '';}},html=rd(path.join(RT,'index.html')),at=f=>html.indexOf('<script src="./'+f+'"></script>'),sha=b=>crypto.createHash('sha256').update(b).digest('hex');
 const PACKS=[...html.matchAll(/<script src="\.\/(samong-set-r16[^"]+\.js)"><\/script>/g)].map(m=>m[1]).filter(f=>f!=='samong-set-r1620.js');
-// 이야기 앞쪽부터: 이 묶음에서 반드시 덮는 방
-const MUST=[/^sz115-(P|S01)-/];
+// 사몽·사몽역행의 모든 방(159곳)을 반드시 덮는다
+const MUST=[/^sz1(15|62|73)-/];
 // 게임과 같은 차례: 바꿔 끼우기 파일(목록·함수만) → 자료 꾸러미 → 꾸밈 틀이 모두 모은 뒤 apply(D)
 function open(o={}){const store=new Map(o.store||[]),sb={console,localStorage:{getItem:k=>store.has(k)?store.get(k):null,setItem:(k,v)=>store.set(k,String(v))}};sb.window=sb;vm.createContext(sb);if(!o.bare)try{vm.runInContext(rd(path.join(CS,MAIN)),sb,{filename:MAIN});}catch(e){sb.__fail=String(e);}for(const f of PACKS)vm.runInContext(rd(path.join(CS,f)),sb,{filename:f});if(o.pre)o.pre(sb);
  const D={atlas:{},art:{},zone:{}};for(const k of[sb.__STORYWORLD_SAMONG_SET_DATA_R1620__,...(sb.__STORYWORLD_SET_PACKS_R1620__||[])])for(const n of['atlas','art','zone'])for(const[a,b]of Object.entries(k?.[n]||{}))if(!(a in D[n]))D[n][a]=b;
@@ -27,8 +27,8 @@ const artsOf=(D,z)=>[...new Set((D.zone[z]?.props||[]).flatMap(q=>[q[0],q[3]?.al
  ok('한 장 900KB 이하',L.length>0&&L.every(f=>fs.statSync(path.join(dir,f)).size<=900*1024));
  ok('공개 검증 기대 목록·CI 검사 줄',rd(path.join(ROOT,'scripts/verify-r96-public.py')).includes(MAIN)&&rd(path.join(ROOT,'.github/workflows/pages.yml')).includes('r96/qa/r3616/r3616-cpu-check.cjs'));}
 // ---- ② ----
-const zones=Object.keys(O.zone).filter(z=>MUST.some(r=>r.test(z))),fire=k=>/^s5_fire\d(_[nw])?[a-f]$/.test(k);
-ok('반드시 덮는 방이 있다('+zones.length+'곳)',zones.length>0);
+const zones=Object.keys(O.zone).filter(z=>MUST.some(r=>r.test(z))),fire=k=>/^(s[45]_fire\d(_[nw])?[a-f]|s2_(chalkwall\d|guardshade)_[nw]|re_smudge_n|ra_blacksun_n|rg_michaela)$/.test(k);   // 타는 불꽃 여섯 장, 벽·하늘에 그린 그림(번진 분필 얼룩·비친 그림자·유리에 문지른 자국·검은 해), 소품이 아닌 사람(미카엘라)은 옛 그림 그대로
+ok('반드시 덮는 방이 있다('+zones.length+'곳)',zones.length===159&&zones.length===Object.keys(O.zone).length);
 {const bad=zones.flatMap(z=>artsOf(O,z).filter(k=>!fresh(N,k)).map(k=>z+':'+k));ok('그 방들의 소품 묶음은 모두 새 것이다',zones.length>0&&!bad.length,bad);}
 // ---- ③ ----
 const arts=Object.keys(O.art).filter(k=>fresh(N,k)&&!fire(k));
