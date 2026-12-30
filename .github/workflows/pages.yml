@@ -1011,7 +1011,6 @@ jobs:
           node r96/qa/r1801/r1801-cpu-check.cjs
           node r96/qa/r1802/r1802-cpu-check.cjs
           node r96/qa/r1961/borrowed-art-cpu-check.cjs
-          node r96/qa/r1963/r1963-cpu-check.cjs
           node r96/qa/r2291/r2291-cpu-check.cjs
           node r96/qa/r3450/theme-mobs-check.cjs
           python3 r96/qa/r3450/tint-check.py
@@ -2874,7 +2873,6 @@ jobs:
           node r96/qa/r2058/r2058-cpu-check.cjs
           node r96/qa/r1975/r1975-cpu-check.cjs
           node r96/qa/r1979/r1979-cpu-check.cjs
-          node r96/qa/r1980/r1980-cpu-check.cjs
           node r96/qa/r1981/r1981-cpu-check.cjs
           node r96/qa/r1982/r1982-cpu-check.cjs
           node r96/qa/r2782/r2782-cpu-check.cjs

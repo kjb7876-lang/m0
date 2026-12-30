@@ -6,33 +6,33 @@ from bake import fbm,mixc,field,finish,noise3
 from manhead import manhead,face_paint
 from scipy.spatial import cKDTree
 def skeleton():
-    human(hip=.84,spine=.97,chest=1.11,neck=1.435,head=1.495,sx=.272,sy=1.345,sz=-.020,el=(.415,1.075,-.050),wr=(.470,.835,.020),tx=.125,ty=.80,kn=(.160,.470,.040),an=(.182,.125,-.015),toe=.185,palm=.090,fingers=False)
+    human(hip=.84,spine=.97,chest=1.11,neck=1.415,head=1.462,sx=.300,sy=1.345,sz=-.020,el=(.450,1.075,-.050),wr=(.508,.835,.020),tx=.125,ty=.80,kn=(.160,.470,.040),an=(.182,.125,-.015),toe=.185,palm=.090,fingers=False)
     ring(10,.945,.200,.170,.40,(.030,.060),K=95.,C=8.5,g=.5)
-G=Grid((-.66,-.01,-.36),(.66,1.60,.40),.0068);H=Grid((-.17,1.40,-.17),(.17,1.82,.21),.0044)
-HC=V(0,1.618,.050);HS=1.10
+G=Grid((-.66,-.01,-.36),(.66,1.60,.40),.0068);H=Grid((-.17,1.36,-.17),(.17,1.79,.21),.0044)
+HC=V(0,1.584,.056);HS=1.10
 HM={}
 def shape():
     g=G;Z=(0,0,1);h=H
     # 머리: 얼굴과 곱슬머리
-    manhead(h,HC,HS,k='face',gaunt=.4,stern=1.7,wide=1.04);h.cone('face',(0,1.42,-.010),(0,1.56,.010),.088,.080,.02)
-    for s in (1,-1):h.cone('face',(s*.070,1.565,.005),(s*.020,1.44,.075),.022,.022,.02)
-    r_=np.random.default_rng(3);N=115
+    manhead(h,HC,HS,k='face',gaunt=.4,stern=1.7,wide=1.04);h.cone('face',(0,1.40,-.010),(0,1.53,.012),.108,.092,.02)
+    for s in (1,-1):h.cone('face',(s*.078,1.530,.005),(s*.022,1.41,.080),.024,.024,.02)
+    # 납작한 돌 조각이 비늘처럼 겹친 머리카락
+    r_=np.random.default_rng(3);N=150
     for i in range(N):
         y=1-1.45*(i+.5)/N;a=i*2.39996;rr=np.sqrt(max(0,1-y*y));o=V(rr*np.sin(a),y,rr*np.cos(a))
         if o[2]>.50 and o[1]<.62 or (o[2]>-.05 and o[1]<.10) or o[1]<-.42:continue
-        c=HC+(V(0,.036,-.016)+o*V(.080*.98,.084,.094))*HS;t=r_.uniform(.8,1.25);x=nz(np.cross(o,V(.3,1,.2)));z=np.cross(o,x);q=r_.uniform(0,6.28);P=[c+o*(.006+.018*np.sin(u*1.3+.4))+(x*np.cos(u*3.1+q)+z*np.sin(u*3.1+q))*(.0200-.0045*u)*t for u in np.linspace(0,2.1,7)]
-        for a_,b_ in zip(P,P[1:]):h.cone('hair',a_,b_,.0110*t,.0092*t,.002)
+        c=HC+(V(0,.036,-.016)+o*V(.082*.98,.087,.096))*HS;t=r_.uniform(.85,1.2);dn=nz(V(0,-1,-.25)-o*(V(0,-1,-.25)@o)+r_.normal(0,.35,3)*.6);dn=nz(dn-o*(dn@o));oo=nz(o+dn*.42);dn=nz(dn-oo*(dn@oo));h.slab('hair',c+o*.004,np.stack([np.cross(dn,oo),dn,oo],1),V(.0155,.0215,.0085)*t,.0045,(0,-.45),sm=.001)
     h.ball('hair',HC+V(0,.040,-.022)*HS,.080*HS,.004,(.98,1.0,1.14));h.F['hair']=np.maximum(h.F['hair'],-(h.F['face']-.12*0+.002)*0-9);h.F['all']=np.minimum(h.F['face'],h.F['hair'])
     # 몸통: 두꺼운 가슴, 등, 허리
-    g.cone('body',(0,1.300,-.020),(0,1.10,.0),.168,.140,.06,(1.22,1,.96));g.cone('body',(-.185,1.335,-.022),(.185,1.335,-.022),.098,.098,.06);g.cone('body',(0,1.10,.0),(0,.93,.0),.140,.158,.04,(1.16,1,.94));g.cone('body',(0,1.36,-.040),(0,1.46,-.020),.110,.092,.06)
+    g.cone('body',(0,1.300,-.020),(0,1.10,.0),.192,.168,.06,(1.22,1,.96));g.cone('body',(-.205,1.335,-.022),(.205,1.335,-.022),.116,.116,.06);g.cone('body',(0,1.10,.0),(0,.93,.0),.168,.178,.04,(1.16,1,.94));g.cone('body',(0,1.36,-.040),(0,1.45,-.018),.150,.118,.07)
     for s in (1,-1):
-        g.cone('body',(s*.050,1.285,.090),(s*.160,1.305,.062),.066,.068,.040);g.cone('body',(s*.10,1.24,-.125),(s*.15,1.34,-.110),.060,.066,.04)   # 가슴 근육, 등
-        g.cone('body',(s*.040,1.18,.098),(s*.036,1.03,.100),.040,.040,.030)
+        g.cone('body',(s*.055,1.280,.112),(s*.175,1.300,.080),.072,.076,.040);g.cone('body',(s*.11,1.24,-.145),(s*.17,1.34,-.125),.066,.072,.04)   # 가슴 근육, 등
+        g.cone('body',(s*.044,1.18,.126),(s*.040,1.03,.124),.042,.042,.030)
     g.cone('body',(-.04,.90,-.01),(.04,.90,-.01),.142,.142,.05)
     for n,s in (('L',1),('R',-1)):
         a,e,w,t,k,c=(J[q+n][1] for q in ('ua','fa','ha','th','si','ft'));T=TOE[n];m=lambda x,y,z:V(s*x,y,z);d=nz(w-e);u=nz(e-a);f_=nz(V(0,0,1)-u*u[2]);z=nz(V(0,0,1.)-d*d[2]);xo=np.cross(d,z);xo=xo*np.sign(xo[0])*s
-        g.ball('body',a+m(.018,.004,0),.106,.04,(1,1,1.05));g.cone('body',a,e,.082,.066,.03);g.cone('body',a*.62+e*.38+f_*.034,a*.28+e*.72+f_*.030,.058,.050,.03);g.cone('body',a*.6+e*.4-f_*.032,a*.25+e*.75-f_*.026,.052,.044,.03);g.ball('body',e-f_*.012,.066,.02)
-        g.cone('body',e,e*.62+w*.38,.066,.076,.03);g.cone('body',e*.62+w*.38,w+d*.005,.076,.049,.03);g.cone('body',e*.9+w*.1+xo*.022,e*.45+w*.55+xo*.016,.044,.034,.03)
+        g.ball('body',a+m(.018,.004,0),.122,.04,(1,1,1.05));g.cone('body',a,e,.100,.082,.03);g.cone('body',a*.62+e*.38+f_*.040,a*.28+e*.72+f_*.034,.070,.060,.03);g.cone('body',a*.6+e*.4-f_*.038,a*.25+e*.75-f_*.030,.064,.054,.03);g.ball('body',e-f_*.012,.080,.02)
+        g.cone('body',e,e*.62+w*.38,.080,.090,.03);g.cone('body',e*.62+w*.38,w+d*.005,.090,.056,.03);g.cone('body',e*.9+w*.1+xo*.022,e*.45+w*.55+xo*.016,.044,.034,.03)
         # 주먹: 망치 자루를 감아쥠
         R=np.stack([np.cross(d,z),d,z],1);C=HAND[n];g.slab('ha'+n,w+d*.050+xo*.014,R,(.030,.050,.056),.018,(0,-.05),sm=.02);g.cone('ha'+n,w-d*.02,w+d*.03,.048,.046,.02)
         for i in range(4):
@@ -72,8 +72,8 @@ def shape():
         cloth(f,22,3,lambda A:wbody(A,.04),80+i,'sash',th=.010)
     # 허리 자락 세 겹, 앞은 길게 늘어짐
     fr=lambda u:np.exp(-(np.minimum(abs(u-.03),abs(u-1.03))/.10)**2)
-    drape(g,['body'],0,2*np.pi,30,6,.925,lambda u:.330+.13*fr(u)+.035*np.sin(u*2*np.pi*4+1),.014,lambda u:.24,'tail',41,ns=10,seg0=.47,L0=.40,wav=.018,th=.010,jag=.09,over=.80,den=1.)
-    drape(g,['body'],0,2*np.pi,28,4,.935,lambda u:.205+.04*np.sin(u*2*np.pi*3+2.),.030,lambda u:.34,'tail',42,ns=10,seg0=.47,L0=.40,wav=.018,th=.010,jag=.15,over=.80,den=1.)
+    drape(g,['body'],0,2*np.pi,30,6,.925,lambda u:.330+.085*fr(u)+.035*np.sin(u*2*np.pi*4+1),.014,lambda u:.24,'tail',41,ns=10,seg0=.47,L0=.40,wav=.018,th=.010,jag=.05,over=.80,den=1.)
+    drape(g,['body'],0,2*np.pi,28,4,.935,lambda u:.205+.04*np.sin(u*2*np.pi*3+2.),.030,lambda u:.34,'tail',42,ns=10,seg0=.47,L0=.40,wav=.018,th=.010,jag=.07,over=.80,den=1.)
 def teeth(n,sd,am):
     r=np.random.default_rng(sd);return np.where(np.arange(n)%2,1-am*r.uniform(.3,1.2,n),1+am*r.uniform(.1,1.,n))
 def cloth(f,nu,nv,W,sd,kind='tail',den=1.,th=.008):
@@ -84,7 +84,7 @@ def cloth(f,nu,nv,W,sd,kind='tail',den=1.,th=.008):
                 a=2*np.pi*(i%nu)/nu;t=it/nv;p_,o=f(a,t,i%nu);A.append(p_+(o*th*(1 if 0<it<nv else 0) if side>0 else 0));O.append(o);uv.append((2*i/nu-1,t));uw.append((2*np.pi*i/nu*.15,t*.18))
     A=np.array(A,float);_two(A,nv+1,nu+1,W(A),np.array(uv),np.array(uw),kind,sd,den,np.array(O))
 def hw(P):
-    t=np.clip((P[:,1]-1.470)/.075,0,1);t=t*t*(3-2*t);W=np.zeros((len(P),len(NAMES)));W[:,IX['head']]=t;W[:,IX['neck']]=(1-t);return W
+    t=np.clip((P[:,1]-1.440)/.070,0,1);t=t*t*(3-2*t);W=np.zeros((len(P),len(NAMES)));W[:,IX['head']]=t;W[:,IX['neck']]=(1-t);return W
 def boot(P,n):
     k,c=J['si'+n][1],J['ft'+n][1];W=np.zeros((len(P),len(NAMES)));t=np.clip((P[:,1]-.125)/.05,0,1);t=t*t*(3-2*t);W[:,IX['si'+n]]=t;W[:,IX['ft'+n]]=1-t;return W
 r0=np.random.default_rng(8);SEED=r0.uniform((-.75,-.05,-.5),(.75,1.9,.5),(5200,3));TREE=cKDTree(SEED);VAL=r0.uniform(0,1,len(SEED))
@@ -92,7 +92,7 @@ def cells(q,s=1.):
     """갈라진 돌 조각: 금(0~1), 조각마다 다른 밝기"""
     w=q*s+.012*np.stack([noise3(q,28,i) for i in (3,4,5)],1);d,i=TREE.query(w,k=2);return np.clip(1.15-(d[:,1]-d[:,0])/.0085,0,1),VAL[i[:,0]]
 def rock(q,base,f0,f1,f2,cv,cw,ao,s=1.,ck=1.):
-    m=len(q);e,v=cells(q,s);c=np.tile(base,(m,1))*(.80+.36*v)[:,None];c=mixc(c,base*V(.62,.62,.66),np.clip(.35+f0*.8+.4*f1,0,1)*.45);c=mixc(c,(166,132,96),np.clip(fbm(q,6,8)*1.7-.40+.25*(v-.5),0,1)*.42);c=mixc(c,(112,118,128),np.clip(fbm(q,7,12)*1.5-.45,0,1)*.35);c=c*(1+.13*f2)[:,None]
+    m=len(q);e,v=cells(q,s);c=np.tile(base,(m,1))*(.91+.16*v)[:,None];c=mixc(c,base*V(.62,.62,.66),np.clip(.35+f0*.8+.4*f1,0,1)*.24);c=mixc(c,(166,132,96),np.clip(fbm(q,6,8)*1.7-.40+.25*(v-.5),0,1)*.26);c=mixc(c,(112,118,128),np.clip(fbm(q,7,12)*1.5-.45,0,1)*.16);c=c*(1+.07*f2)[:,None]
     c=mixc(c,(172,164,152),np.clip(cv*1.0+cw*.08+.10*f2-.05,0,1)*.45);c=mixc(c,(42,39,40),np.clip(ao*1.2-.25+.25*f1,0,1)*.55);return mixc(c,(38,35,37),e*ck*np.clip(.45+f1*.9,.12,1)*.62)
 ST0=V(118,113,107)
 def color(p,q,n,lu,I):
@@ -114,7 +114,7 @@ def color(p,q,n,lu,I):
         C,R=HM['L' if x.mean()>0 else 'R'];X,Y,Z_=((q-C)@R).T;fa=np.abs(n@R);s_=np.where(fa[:,0]>fa[:,1],Y,X);ok=(abs(Z_)<.074)&(abs(s_)<.036)&(fa[:,2]<.5);r=np.hypot(s_,(Z_+.074)%.049-.0245);sp=np.sin(r*420-np.arctan2(s_*np.where(((Z_+.074)//.049)%2,1,-1),(Z_+.074)%.049-.0245));c=mixc(c,(52,48,48),ok*(r<.024)*np.clip(sp*1.8,0,1)*.75);c=mixc(c,(196,184,166),ok*(r<.024)*np.clip(-sp*1.8-.9,0,1)*.4);c=mixc(c,(54,50,50),np.exp(-((abs(s_)-.040)/.0022)**2)*(abs(Z_)<.078)*(fa[:,2]<.5)*.6)
     return finish(c,N,n,ao*.92,cv,cw,.85,.8)
 # ── 동작
-ST=dict(hip=(0,-.050,-.010),hipR=(6,-9,0),spine=(7,2,0),chest=(11,6,0),neck=(3,0,0),head=(-12,2,0),fL=(.040,0,.115,0,14),fR=(-.040,0,-.095,0,20),aL=(.415,-.470,.120),aR=(-.415,-.470,.120),poL=(.9,-.1,-.8),poR=(-.9,-.1,-.8),hL=(-14,0,0),hR=(-14,0,0),shL=(0,0,0),shR=(0,0,0),kn=.40)
+ST=dict(hip=(0,-.050,-.010),hipR=(6,-9,0),spine=(7,2,0),chest=(11,6,0),neck=(3,0,0),head=(-12,2,0),fL=(.040,0,.115,0,14),fR=(-.040,0,-.095,0,20),aL=(.450,-.470,.125),aR=(-.450,-.470,.125),poL=(.9,-.1,-.8),poR=(-.9,-.1,-.8),hL=(-14,0,0),hR=(-14,0,0),shL=(0,0,0),shR=(0,0,0),kn=.40)
 B=lambda p,a,w:np.exp(-((p-a)/w)**2)
 def idle(t):
     """돌이 숨 쉬듯 느리게 오르내리다가, 두 망치를 가슴 앞에서 한 번 맞부딪는다"""
@@ -144,6 +144,6 @@ DT=track([(0,ST),(.10,dict(hip=(.0,-.060,-.060),hipR=(-2,0,2),spine=(-2,4,2),che
  (1.02,dict(hip=(-.01,-.615,.18),hipR=(66,-2,2),spine=(12,0,2),chest=(8,0,3),neck=(-4,0,0),head=(-16,16,8),aR=(-.50,.04,.10),aL=(.50,.02,.10),hL=(0,0,0),hR=(0,0,0),fL=(.040,0,-.55,72,10),fR=(-.040,0,-.59,74,10))),
  (1.12,dict(hip=(-.01,-.596,.185),hipR=(68,-2,2),chest=(4,0,3),head=(-21,20,10))),(1.26,dict(hip=(-.01,-.624,.19),hipR=(70,-2,2),chest=(6,0,3),head=(-14,25,12))),(1.6,dict())],1.6)
 def clips():
-    OPT.update(sole=((-.124,.200),(-.124,-.110),(-.105,.220)),leg=.150,floor=.10,shin=(.150,.110),follow=.7)
+    OPT.update(sole=((-.124,.200),(-.124,-.110),(-.105,.220)),leg=.150,floor=.10,shin=(.150,.110),follow=.7,vmax=4.5,web=1.35)
     return [('Idle',idle,3.2,True,30),('Walk',walk,WT,True,60),('Attack',AT,1.,False,60),('Hit',HT,.44,False,60),('Death',DT,1.6,False,60)]
-TONE=(.80,.70,.4)   # 게임 화면에서 원화보다 밝고 얼룩져 보여 낮춘다
+TONE=(.80,.92,.55)   # 게임 화면에서 원화보다 밝고 얼룩져 보여 낮춘다

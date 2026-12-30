@@ -14,10 +14,10 @@ def human(hip=.90,spine=1.02,chest=1.16,neck=1.375,head=1.45,sx=.175,sy=1.325,el
         d=nz(J['ha'+n][1]-J['fa'+n][1]);HAND[n]=J['ha'+n][1]+d*palm;TOE[n]=J['ft'+n][1]+V(0,-an[1]+.025,toe)
         if fingers:J['k1'+n]=('ha'+n,J['ha'+n][1]+d*.085);J['k2'+n]=('k1'+n,J['ha'+n][1]+d*.130);J['tb'+n]=('ha'+n,J['ha'+n][1]+d*.03+V(0,0,.03))
 def weapon():J['wp']=('haR',HAND['R'].copy())
-def chain(name,par,pts,mode='free',K=95.,C=6.,g=.32):
+def chain(name,par,pts,mode='free',K=95.,C=6.,g=.32,**kw):
     p=par
     for i in range(len(pts)-1):J[f'{name}{i}']=(p,V(*pts[i]));p=f'{name}{i}'
-    CH.append((name,len(pts)-1,V(*pts[-1]),dict(mode=mode,K=K,C=C,g=g)))
+    CH.append((name,len(pts)-1,V(*pts[-1]),dict(mode=mode,K=K,C=C,g=g,**kw)))
 def ring(n,y0,rx,rz,L,out=(.045,.085),name='sk',K=70.,C=7.5,g=.45):
     for i in range(n):
         a=2*np.pi*(i+.5)/n;o=V(np.sin(a),0,np.cos(a));b=V(o[0]*rx,y0,o[2]*rz);chain(f'{name}{i}_','hips',[b,b+o*out[0]+V(0,-L*.47,0),b+o*out[1]+V(0,-L,0)],'skirt',K,C,g)

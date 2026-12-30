@@ -5,7 +5,7 @@ from bake import fbm,mixc,field,finish,noise3
 def skeleton():
     human(hip=.96,spine=1.09,chest=1.24,neck=1.475,head=1.545,sx=.190,sy=1.430,sz=-.015,el=(.275,1.185,-.035),wr=(.335,.955,.020),tx=.092,ty=.93,kn=(.112,.520,.025),an=(.122,.100,-.02),toe=.175,palm=.080,fingers=True)
     for n in 'LR':J['pd'+n]=('chest',J['ua'+n][1]+V(0,.02,0))
-    ring(12,1.095,.160,.135,.80,(.120,.215),K=70.,C=7.5,g=.5);chain('key','hips',[(-.105,1.07,.140),(-.118,1.02,.160),(-.128,.905,.175)],K=60.,C=4.,g=.9)
+    ring(12,1.095,.172,.150,.80,(.070,.130),K=70.,C=7.5,g=.5)
 G=Grid((-.46,-.01,-.28),(.46,1.84,.30),.0056)
 HC=V(0,1.640,.015)
 SW=[]
@@ -28,21 +28,21 @@ def shape():
     # 깃: 앞이 벌어진 높은 깃
     g.add('collar',V(-.13,1.42,-.13),V(.13,1.57,.14),lambda x,y,z:np.maximum(np.maximum(np.abs(np.hypot(x,(z-.002)/.96)-(.078+.10*np.clip(y-1.46,-.05,.12)))-.0065,np.abs(y-1.495+.10*z)-.050),z-.050-(np.abs(x)-.030)*1.6)*.9,.002)
     # 몸통: 허리로 좁아지는 각진 외투
-    g.cone('coat',(0,1.375,-.012),(0,1.12,.0),.128,.108,.05,(1.14,1,.86),wr(.005,15,.7,.1));g.cone('coat',(-.140,1.385,-.018),(.140,1.385,-.018),.050,.050,.05);g.cone('coat',(0,1.12,.0),(0,1.05,0),.108,.112,.03,(1.15,1,.95))
+    g.cone('coat',(0,1.375,-.012),(0,1.12,.0),.132,.128,.05,(1.14,1,.90),wr(.005,15,.7,.1));g.cone('coat',(-.140,1.385,-.018),(.140,1.385,-.018),.050,.050,.05);g.cone('coat',(0,1.12,.0),(0,1.05,0),.128,.132,.03,(1.13,1,.96))
     g.cone('vest',(0,1.40,.030),(0,1.05,.040),.075,.080,.03,(1,1,.95));g.cone('vest',(0,1.05,.0),(0,.94,0),.108,.108,.04,(1.10,1,.92))
     lap=lambda y:.030+.012*np.clip((1.42-y)/.3,0,1)     # 앞이 트인 폭
     g.add('coat',V(-.06,1.08,.04),V(.06,1.50,.2),lambda x,y,z:np.maximum(np.abs(x)-lap(y),.055-z)+0*y,.002,cut=True)
     for s in (1,-1):   # 접은 깃: 어깨에서 허리로 좁아지는 세모판
         Y=np.linspace(1.425,1.155,8);plate(g,['coat'],[[(s*(lap(y)*(1-u)+max(lap(y)+.003,.030+.40*(y-1.155)-(.045*max(0,(y-1.375)/.05)))*u),y+.012*u*(y>1.40)) for u in (0,.5,1)] for y in Y],'chest','lapel',3+s,off=.006,th=.008)
     r=g.surf(['coat'],1.36,-.55);g.slab('tab',(-.080,1.372,r*.86+.010),frame((.0,1,-.12),(-.25,.1,1)),(.062,.019,.0075),.003);SW.append((V(-.118,1.374,r*.80+.018),V(-.35,.1,1)))
-    g.lathe('belt',V(0,1.112,.0),[(-.026,.1235),(.026,.1225)],sq=(1.16,.98),sm=.003);g.slab('buck',(0,1.112,.123),np.eye(3),(.036,.031,.010),.004);g.slab('buck',(0,1.112,.134),np.eye(3),(.020,.016,.008),.002,cut=True)
+    g.lathe('belt',V(0,1.112,.0),[(-.026,.1435),(.026,.1425)],sq=(1.14,.99),sm=.003);g.slab('buck',(0,1.112,.1425),np.eye(3),(.036,.031,.010),.004);g.slab('buck',(0,1.112,.1535),np.eye(3),(.020,.016,.008),.002,cut=True)
     for n,s in (('L',1),('R',-1)):
         a,e,w,t,k,c=(J[q+n][1] for q in ('ua','fa','ha','th','si','ft'));T=TOE[n];h=HAND[n];m=lambda x,y,z:V(s*x,y,z);d=nz(w-e)
         # 어깨 덮개: 끝이 위로 솟은 두 겹 판
         def pad(x,y,z,o,lo,wz):
-            u=(x-a[0])*s;v=y-a[1];zz=z-a[2];top=v-(.022+.36*np.clip(u+.02,0,.2))+.55*np.abs(zz)*.45;out=(u-(.088+.40*np.clip(v+.10,0,.2)))*.92-o;f=np.abs(zz)-(wz-.34*np.clip(u-.01,0,.14));return np.maximum(np.maximum(np.maximum(top,out),f),np.maximum(lo-v+.25*np.abs(zz),-u-.095+.0*v))
+            u=(x-a[0])*s;v=y-a[1];zz=z-a[2];top=(v-(.066-.42*np.clip(u+.03,0,.2)-.8*np.clip(u-.04,0,.2)**1.0*.35))*.88+.30*np.abs(zz);out=(u-(.098-.10*np.clip(v+.10,-.1,.2)))*.98-o;f=np.abs(zz)-(wz-.34*np.clip(u-.01,0,.14));return np.maximum(np.maximum(np.maximum(top,out),f),np.maximum(lo-v+.25*np.abs(zz),-u-.095+.0*v))
         box=(a-V(.16,.20,.15),a+V(.16,.12,.15))
-        for i,(o,lo,wz) in enumerate(((.0,-.092,.094),(-.013,-.150,.086))):
+        for i,(o,lo,wz) in enumerate(((.0,-.120,.098),(-.012,-.185,.088))):
             g.add('pd'+n,*box,lambda x,y,z:np.maximum(pad(x,y,z,o,lo,wz),-pad(x,y+.012,z,o-.011,lo-.05,wz-.010)),.0015)
         # 소매와 두꺼운 소맷부리
         g.cone('sleeve',a+V(0,-.028,0),e,.056,.054,.03,fold=wr(.0075,24,1.3+s,1.));g.cone('sleeve',e,e*.35+w*.65,.054,.050,.03,fold=wr(.0075,24,2.4+s,.1));g.cone('sleeve',(s*.13,1.375,-.015),a+V(0,-.030,0),.052,.056,.04)
@@ -63,15 +63,15 @@ def shape():
         g.slab('ft'+n,V(o[0],.012,o[2]-.006),np.eye(3),(.0510,.012,.132),.005,ch=.03,sm=.002);g.slab('ft'+n,(c[0],.018,c[2]-.034),np.eye(3),(.046,.018,.040),.004,sm=.002);g.slab('ft'+n,(c[0],.0,c[2]+.050),np.eye(3),(.08,.012,.022),.002,cut=True)
     g.cone('pant',(-.03,.99,0),(.03,.99,0),.108,.108,.05,(1.1,1,.95))
     for q,o in SW:R=frame((0,1,0),o);g.slab('rv',q,R,(.0125,.0125,.0090),.002)
-    kq=[V(-.105,1.07,.140),V(-.118,1.02,.160),V(-.128,.905,.175)];R=frame(kq[2]-kq[1],Z)
-    A=np.linspace(0,2*np.pi,13);P=[V(-.112,1.044,.152)+V(np.cos(a)*.017,np.sin(a)*.021,0) for a in A]
+    kq=[V(-.092,1.078,.158),V(-.100,1.030,.166),V(-.106,.930,.176)];R=frame(kq[2]-kq[1],Z)
+    A=np.linspace(0,2*np.pi,13);P=[V(-.096,1.052,.163)+V(np.cos(a)*.017,np.sin(a)*.021,0) for a in A]
     for p,q in zip(P,P[1:]):g.cone('ring',p,q,.0042,.0042,.001)
     g.slab('tag',.42*kq[1]+.58*kq[2],R,(.0175,.046,.0085),.004);g.slab('tag',.92*kq[1]+.08*kq[2],R,(.0085,.012,.006),.002)
     arm=lambda k:k[:2] in('ha','k1','k2','tb') or k[:4]=='cuff'
     g.F['arm']=np.min([g.F[k] for k in list(g.F) if arm(k)]+[g.F['sleeve']],0);g.F['hd']=np.min([g.F[k] for k in('hood','visor','face','neck','collar')],0);g.F['all']=np.min([g.F[k] for k in list(g.F) if not arm(k) and k not in('arm','hd')],0)
     p=lambda k,t,b,kind='white',**z:part(g,k if isinstance(k,list) else [k],t,b,kind,id=k if isinstance(k,str) else k[0],**z)
     p(['coat','vest','neck','sleeve','pant'],3900,lambda P:wbody(P),'body',ao='all');p('hood',640,'head',hard=30,ao='hd',den=1.25);p('visor',150,'head',hard=30,ao='hd',den=1.3);p('face',240,'head','dark',ao='hd',den=1.);p('collar',260,'neck',hard=40,ao='hd',den=1.1);p('belt',150,'spine',hard=40,ao='all');p('buck',90,'spine','dark',hard=34,ao='all');p('tab',50,'chest',hard=34,ao='all',den=1.2)
-    p('ring',90,'key0','dark',ao='all');p('tag',80,'key1','tag',hard=34,ao='all',den=1.6)
+    p('ring',90,'hips','dark',ao='all');p('tag',80,'hips','tag',hard=34,ao='all',den=1.6)
     for n in 'LR':
         p('pd'+n,460,'pd'+n,hard=32,ao='all',den=1.05);p('cuff'+n,330,'fa'+n,hard=36,ao='arm',den=1.05);p('ft'+n,560,'ft'+n if False else (lambda P,n=n:boot(P,n)),'boot',hard=50,ao='all')
         for k,t in (('ha',240),('k1',240),('k2',200),('tb',120)):p(k+n,t,k+n,'dark',ao='arm',den=.9)
@@ -80,7 +80,7 @@ def shape():
     # 긴 외투 자락: 앞이 트이고 뒤가 갈라짐
     for i,(a0,a1) in enumerate(((.30,np.pi-.015),(np.pi+.015,2*np.pi-.30))):
         s=1-2*i;L=lambda u,i=i:.835+.035*np.sin((u if i==0 else 1-u)*np.pi*1.0)-.05*np.exp(-(((u if i==0 else 1-u)-1)/.12)**2)
-        drape(g,['coat','belt','pant'],a0,a1,17,11,1.100,L,.016,lambda u,i=i:.245+.03*np.cos(((u if i==0 else 1-u))*np.pi),'tail',11+i,ns=12,seg0=.47,L0=.80,wav=.012,th=.007,den=.95,jag=.012,over=.86)
+        drape(g,['coat','belt','pant'],a0,a1,17,11,1.100,L,.016,lambda u,i=i:.125+.02*np.cos(((u if i==0 else 1-u))*np.pi),'tail',11+i,ns=12,seg0=.47,L0=.80,wav=.012,th=.007,den=.95,jag=.012,over=.86)
 def boot(P,n):
     k,c=J['si'+n][1],J['ft'+n][1];W=np.zeros((len(P),len(NAMES)));t=np.clip((P[:,1]-.115)/.05,0,1);t=t*t*(3-2*t);W[:,IX['si'+n]]=t;W[:,IX['ft'+n]]=1-t;return W
 def paper(Q,n,m,f0,f1,f2,cv,cw,ao):
