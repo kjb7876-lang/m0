@@ -1078,7 +1078,7 @@ jobs:
           node r96/qa/r2808/r2808-cpu-check.cjs
           node r96/qa/r2811/r2811-cpu-check.cjs
           node r96/qa/r1968/r1968-cpu-check.cjs
-          node r96/qa/r1988/r1988-cpu-check.cjs
+          node r96/qa/r3810/r3810-cpu-check.cjs
           node r96/qa/r2234/r2234-cpu-check.cjs
           node r96/qa/r1974/r1974-cpu-check.cjs
           node r96/qa/r2029/r2029-cpu-check.cjs

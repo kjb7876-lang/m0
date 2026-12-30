@@ -6643,6 +6643,21 @@
       "sha256": "0fce05110278d2a6c23adc31a07bc57381d2e28e6f434fa96cd4d4bfee6a3a5e"
     },
     {
+      "path": "assets/mob3d/r3810-rule-keeping-mannequin.glb",
+      "bytes": 400408,
+      "sha256": "042613b78dd6eebb6342158a8ec15c02ad55c98766ee7a1f8c31c9f4c17122ca"
+    },
+    {
+      "path": "assets/mob3d/r3811-mechanized-prison-knight.glb",
+      "bytes": 704132,
+      "sha256": "9f646cdae1a5fb4caf4c00778f4842cbe11e6e661cec77ed6059dea8162086bd"
+    },
+    {
+      "path": "assets/mob3d/r3812-ending-splice.glb",
+      "bytes": 507144,
+      "sha256": "3b7866abc1f1e27ac3b9bd1a533fd14df3beee69d466515f113bad2f87b2484a"
+    },
+    {
       "path": "assets/murder/hotel_clerk.png",
       "bytes": 379123,
       "sha256": "e2d0f504bef1ddddbd61e9dcaf1c5b9705fd41eb2dd393e0ed23e61d096532fb"
@@ -48179,8 +48194,8 @@
     },
     {
       "path": "assets/r2822/mob-shade.bin",
-      "bytes": 1021206,
-      "sha256": "1f497169f603598d6babc26e3292f1361a57d40fe00853f9636c640c3e2dd61a"
+      "bytes": 1014299,
+      "sha256": "62b4137d0c7ce54410ed95179f963cb0cc7efddbd81deb78e40bcd55a3c7cc60"
     },
     {
       "path": "assets/r283/hwando/index.json",
@@ -102969,8 +102984,8 @@
     },
     {
       "path": "mob-3d-hf-r1410.js",
-      "bytes": 133433,
-      "sha256": "de1cb7ee720d9b0c21a8f19c5f086a36bcd9af2220ac9177fac9d374cdd99773"
+      "bytes": 133504,
+      "sha256": "ec662e2eea829aa41446849d79610f379e8d6befd42fa5b826139725f8a180a4"
     },
     {
       "path": "mob-3d-hq-r1339.js",
@@ -105218,8 +105233,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 21043,
-  "totalBytes": 2980856401,
+  "fileCount": 21046,
+  "totalBytes": 2982461249,
   "webHTMLSha256": "d246c9da7f1333183371c0c27d628e63538ed9b2d681f58c7b1e8869239efe7f",
   "largest": [
     {
