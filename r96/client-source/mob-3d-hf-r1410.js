@@ -374,7 +374,7 @@ const NEW3D={
  samBehemoth:{glb:'assets/mob3d/r3451-abyss-behemoth.glb',name:'심해 연산거수',size:/dys-behemoth-v1/,eye:12,turn:40,samong:true},// R3451
  samGunner:{glb:'assets/mob3d/r3451-siege-gunner.glb',name:'중장 광선포병',size:/dys-siege-gunner-v2/,eye:12,turn:40,samong:true},// R3451
  samPrism:{glb:'assets/mob3d/r3451-prism-stalker.glb',name:'프리즘 저격병',size:/dys-prism-stalker-v2/,eye:12,turn:40,samong:true},// R3451
- samTurnstile:{glb:'assets/mob3d/r3451-rusted-turnstile.glb',name:'녹슨 개찰구 수집체',size:/reverse-ra-new-v1/,eye:12,turn:40,samong:true},// R3451
+ samTurnstile:{glb:'assets/mob3d/r3451-rusted-turnstile.glb',name:'녹슨 개찰구 수집체',size:/reverse-ra-new-v1|r1522\/b1-turnstile\//,eye:12,turn:40,samong:true},// R3451
  samClockhand:{glb:'assets/mob3d/r3451-clockhand-warden.glb',name:'카이로 회랑의 시계침 수문장 잔영',size:/clockhand-warden/,eye:12,turn:40,samong:true},// R3451
  samStamp:{glb:'assets/mob3d/r3451-reorder-stamp.glb',name:'재주문 도장체',size:/reverse-rc-stamp-v1/,eye:12,turn:40,samong:true},// R3451
  samParade:{glb:'assets/mob3d/r3451-parade-mannequin.glb',name:'승전식 제복 마네킹 잔영',size:/parade-mannequin/,eye:12,turn:40,samong:true},// R3451
