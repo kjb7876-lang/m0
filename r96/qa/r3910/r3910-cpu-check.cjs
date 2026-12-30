@@ -30,6 +30,7 @@ function stage(o={}){const store={...(o.store||{})},ops=[],els={},timers=[];
   function project(x,y){return{x:640+(x-player.x)*40,y:380+(y-player.y)*20};}function actorHeight(){return 80;}
   function readyImage(p){return ${o.noart?'null':"{image:{path:p,naturalWidth:2000,naturalHeight:2000,width:2000,height:2000}}"};}function ensureImages(){return Promise.resolve();}function urlFor(p){return p;}`,sb);
  if(o.pre)vm.runInContext(o.pre+';window.StoryPhase1=StoryPhase1;window.__SP=StoryPhase1.CommandScene',sb);
+ if(o.pre0)vm.runInContext(o.pre0,sb);
  if(o.coop)sb.__STORYWORLD_COOP_SIM_R62__={mode:()=>'host'};
  if(o.persona)sb.__STORYWORLD_PERSONA_HERO_R1113__={active:()=>true};if(o.ego)sb.__STORYWORLD_EGO_SOVEREIGN_R1046__={formActive:()=>true};
  for(const f of o.files||[FILE])vm.runInContext(fs.readFileSync(path.join(SRC,f),'utf8'),sb,{filename:f});
@@ -114,6 +115,34 @@ attempt('또렷함',()=>{const files=['samong-surge-r571.js','samong-theme-r572.
  const user=l=>at({},4,`window.__STORYWORLD_HIT_TRANSLUCENT_R1271__={level:()=>${l}}`).of('back').al;ok('이펙트 불투명도 슬라이더를 따름(.2 → 약 3분의 1, 1 이어도 .8 까지)',user(.2)<.25&&user(1)<=.8&&user(1)>=user(.666),[user(.2),user(.666),user(1)].join());
  ok('눈 컷이 끝날 때 영웅을 가리던 화면 고정 문양(R1244 sig)은 각성에서만 숨김',/html\.r3910-cut #r1244Cine\[data-mode="awake"\] \.r1244sig\{display:none/.test(rd(path.join(SRC,FILE))));
  ok('페르소나 각성의 옛 월식 막(R1174)도 같은 순간 겹쳐 영웅을 검게 덮었다 → 각성 컷 동안 숨김',/html\.r3910-cut #r1174Awake\{display:none/.test(rd(path.join(SRC,FILE))));
+});
+// ---- 터지는 순간 영웅 둘레 비우기(1차 심사 8.34: 쓰러지는 몹의 검은 그림자와 남은 피해 숫자가 환도를 덮었다) ----
+attempt('비우기',()=>{const c=stage().A.pure.clear,H=stage().A.RULES.hit;
+ ok('쓰러지는 몹은 터지는 .6초 동안 영웅 둘레 1.6칸 안에서만 .3 아래로',[0,1,1.6].every(d=>c(H+.05,d)<=.3&&c(H+.55,d)<=.3)&&c(H+.2,2.8)===1,[c(H+.05,0),c(H+.55,1.6),c(H+.2,2.8)].join());
+ ok('컷 처음과 터진 뒤 1초에는 그대로, 이상한 값도 그대로',c(0,0)===1&&c(H+1,0)===1&&c(-1,0)===1&&c(NaN,0)===1&&c(H+.2,NaN)===1);
+ let j=0,p=c(0,0);for(let t=0;t<3;t+=1/60){const v=c(t,0);j=Math.max(j,Math.abs(v-p));p=v;}ok('갑자기 꺼지거나 켜지지 않음(한 장면 .25 아래)',j<.25,j.toFixed(2));
+ const boot="ctx.commands=[];var alphaOf=e=>{ctx.commands=[{kind:'image',owner:{kind:'hero'},style:{globalAlpha:1}}];drawEnemy(e);return ctx.commands.map(c=>c.style.globalAlpha).join();};";
+ const mk=(o={},wall=1.1)=>{const s=stage({pre0:"function drawEnemy(e){ctx.commands.push({kind:'image',owner:{kind:'enemy'},style:{globalAlpha:.8}});return 5;}",...o});s.run(boot);s.run("player.pending=false;awaken('seven')");s.sb.__wall=wall;return s;};
+ const s=mk(),near0=s.run('alphaOf({x:5.5,y:5,hp:0})').split(',').map(Number);ok('쓰러지는 가까운 몹만 옅게, 앞서 그린 영웅은 그대로',near0[0]===1&&near0[1]<.25,near0.join());
+ ok('살아 있는 몹·먼 몹·보스는 그대로',s.run('alphaOf({x:5.5,y:5,hp:3})')==='1,0.8'&&s.run('alphaOf({x:9,y:5,hp:0})')==='1,0.8'&&s.run('alphaOf({x:5.5,y:5,hp:0,boss:true})')==='1,0.8');
+ // 엔진은 죽음 효과만 drawEffect 를 거치지 않고 깊이 줄에서 drawBurnDeath3 로 바로 그린다
+ {const put="{ctx.commands.push({kind:'image',owner:{kind:'scene'},style:{globalAlpha:.8}});}",d=mk({pre0:`function drawEnemy(e){return 5;}function drawBurnDeath3(e)${put}function draw(){drawBurnDeath3(window.__row);return 9;}function drawEffect(e)${put}`}),q=(f,e)=>d.run(`ctx.commands=[],${f}(${JSON.stringify(e)}),ctx.commands[0].style.globalAlpha`),D='enemyBurnDeath';
+  // 게임에서는 다른 파일(R1590·R981 등)이 켜진 뒤에도 죽음 그리기를 바꿔 끼운다 → 그 뒤에도 옅어지고, 그리기가 끝나면 남의 것을 그대로 돌려놓아야 한다
+  const late=e=>d.run(`ctx.commands=[];drawBurnDeath3=window.__late=function(e)${put};window.__row=${JSON.stringify(e)};draw();[ctx.commands[0].style.globalAlpha,drawBurnDeath3===window.__late].join()`);
+  ok('목록에서 빠진 뒤 죽음 효과로 그려지는 몹도 옅게(나중에 바꿔 끼운 그리기 포함)',late({type:D,x:5.5,y:5}).split(',')[0]<.25&&late({type:D,x:5.5,y:5}).endsWith('true'),late({type:D,x:5.5,y:5}));
+  ok('먼 몹·보스·중간보스의 죽음은 그대로',late({type:D,x:9,y:5})==='0.8,true'&&late({type:D,x:5.5,y:5,boss:true})==='0.8,true'&&late({type:D,x:5.5,y:5,midboss:true})==='0.8,true');
+  ok('그리기가 도중에 죽어도 남의 것은 돌려놓음',d.run("drawBurnDeath3=window.__late=()=>{throw Error('x')};try{draw()}catch(_){};drawBurnDeath3===window.__late"));
+  ok('터지는 동안 새로 뜬 가까운 피해 숫자도 옅게, 먼 숫자·다른 효과는 그대로',q('drawEffect',{type:'text',x:5.5,y:5})<.25&&q('drawEffect',{type:'text',x:9,y:5})===.8&&q('drawEffect',{type:'burst',x:5.5,y:5})===.8);
+  d.sb.__wall=2.5;ok('비우기가 끝나면 모두 원래대로',late({type:D,x:5.5,y:5})==='0.8,true'&&q('drawEffect',{type:'text',x:5.5,y:5})===.8);}
+ {const g=(wall,o={id:'r2703-ground',kind:'projectile'})=>{const d=mk({pre:"var StoryPhase1={CommandScene:class{applySpatialPolicy(row,c){row.mesh.layers.set(3);row.mesh.renderOrder=c.order;return 7;}}}"},wall),row={mesh:{layers:{m:0,set(v){this.m=v;}},renderOrder:0,material:{opacity:.6}}};new d.sb.__SP().applySpatialPolicy(row,{owner:o,order:222});return[row.mesh.layers.m,row.mesh.renderOrder,row.mesh.material.opacity];},i=g(1.1),l=g(2.5),x=g(1.1,{id:'r3200-other',kind:'projectile'});
+  ok('터지는 동안 땅에 깔린 몹 공격 예고는 지우지 않고(절반쯤 남김) 영웅 발밑으로(물결 고리보다는 위)',i[0]===2&&i[1]<-12&&i[1]>-13.4&&i[2]>=.24&&i[2]<=.33,i.join());
+  ok('그 뒤의 예고·다른 투사체 자리는 그대로',l[0]===3&&l[1]===222&&l[2]===.6&&x[0]===3&&x[1]===222&&x[2]===.6,[...l,...x].join());}
+ ok('그리기 되돌림값은 그대로',s.run('ctx.commands=[],drawEnemy({x:5,y:5,hp:0})')===5);
+ ok('유지 동안에는 그대로',mk({},4).run('alphaOf({x:5.5,y:5,hp:0})')==='1,0.8');ok('끄면 그대로',mk({store:{'storyworld.r3910.awake':'{"on":false}'}}).run('alphaOf({x:5.5,y:5,hp:0})')==='1,0.8');
+ const t=stage();t.run("player.pending=false;effects=[{type:'text',x:5.4,y:5,age:.2,life:.75},{type:'text',x:12,y:5,age:.2,life:.75},{type:'burst',x:5,y:5,age:.2,life:.75}];awaken('seven')");t.sb.__wall=.05;t.run('tick(1/60)');
+ const L=t.run("effects.map(e=>e.life-e.age).join()").split(',').map(Number);ok('컷이 시작되면 영웅 둘레의 남은 피해 숫자만 곧 사라짐',L[0]>0&&L[0]<=.12&&near(L[1],.55)&&near(L[2],.55),L.join());
+ t.run("effects=[{type:'text',x:5.4,y:5,age:0,life:.75}]");t.sb.__wall=3;t.run('tick(1/60)');ok('유지 동안의 피해 숫자는 그대로',near(t.run('effects[0].life'),.75));
+ ok('각성 컷 동안 지역 제목을 숨김',/html\.r3910-cut #banner\{[^}]*(?:opacity:0|visibility:hidden)/.test(rd(path.join(SRC,FILE))));
 });
 // ---- 보호막을 두른 채 각성해도 몸이 남는다(R1264 가 '가장 큰 영웅 그림'을 몸으로 기억해, 보호막 돔이 헌터 몸 자리를 차지했다) ----
 attempt('몸 붙들기',()=>{const vm=require('vm'),run=(over,{size=[60,80],domes=true}={})=>{const sb={window:{addEventListener(){}},localStorage:{getItem:()=>null,setItem(){}},document:{readyState:'complete'},ctx:{commands:[]},time:1,player:{hero:'hunter',x:0,y:0,attackAnim:.2,skillAnim:0,ultimateAnim:0},project:(x,y)=>({x:x*64,y:y*64}),heroPaths:()=>[],ensureImages:()=>Promise.resolve(),body:'',Promise,Number,Object,Array,JSON,Math,String,Set,Date};

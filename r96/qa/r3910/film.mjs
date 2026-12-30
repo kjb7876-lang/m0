@@ -1,5 +1,5 @@
 // R3910 사몽 각성 찍기: 같은 씨앗의 같은 싸움에서 켜는 순간부터 끝까지. CSS 연출도 게임 시간에 맞춰 멈춰 찍는다.
-//  OUT=폴더 HERO=hwando SCN=samong:sz115-P-2 STEP=6(장면 간격) PRE=6 FIRST=120(처음 촘촘한 장면 수) LEAVE=1(끝나는 순간까지). 헤드리스 소프트웨어 렌더링.
+//  OUT=폴더 HERO=hwando SCN=samong:sz115-P-2 STEP=6(장면 간격) PRE=6 FIRST=120(처음 촘촘한 장면 수) LEAVE=1(끝나는 순간까지, LEFT=남길 초 TAIL=찍을 장면 수). 헤드리스 소프트웨어 렌더링.
 import fs from 'node:fs';import {open} from '../r1700/lib.mjs';
 const E=process.env,OUT=E.OUT||'/tmp/film',STEP=+(E.STEP||6),FIRST=+(E.FIRST||132);fs.mkdirSync(OUT,{recursive:true});
 const S=await open({MOB3D:'on',NULLGL:'1',LIVE:E.LIVE||'0'}),{A}=S;
@@ -14,5 +14,5 @@ for(let i=0;i<2;i++){await shot();await adv(STEP);}
 const on=await A(()=>{const r=layer==='DREAM'?awaken('seven'):awaken('story');return [r,player.samong,player.samongCD,room.enemies.filter(e=>e.hp>0).length,player.hero];});await anim(0);
 const T=[];for(let i=0;i<FIRST;i+=STEP){await shot();T.push(i);await adv(STEP);}
 if(E.MID)for(let i=0;i<+E.MID;i++){await adv(30);await shot();}
-if(E.LEAVE){await A(async()=>{player.samong=.7;});for(let i=0;i<96;i+=STEP){await adv(STEP);await shot();}}
+if(E.LEAVE){await A(L=>{player.samong=L;},+(E.LEFT||.7));for(let i=0;i<+(E.TAIL||96);i+=STEP){await adv(STEP);await shot();}}
 console.log(JSON.stringify(on),n,(await S.errs()).slice(0,3));await S.b.close();

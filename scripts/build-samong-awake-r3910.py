@@ -39,6 +39,15 @@ def big(c, w, h):
     p = Image.fromarray((np.clip(pre(c), 0, 1) * 255).astype(np.uint8), 'RGBA').resize((w, h), Image.LANCZOS).filter(ImageFilter.UnsharpMask(1.6, 90, 0))
     q = np.asarray(p).astype(np.float32) / 255; al = np.maximum(q[..., 3:], 1e-4); rgb = np.clip(q[..., :3] / al, 0, 1)
     a = np.clip((q[..., 3:] - .04) / .9, 0, 1); return np.concatenate([rgb, a], -1)
+def soft(a, r): return np.asarray(Image.fromarray((np.clip(a, 0, 1) * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(r))).astype(np.float32) / 255
+def ink(c):
+    """환도: 회색 물결이 회색 몹 떼에 묻혔다(심사 지적) → 속은 진한 먹으로 누르고, 빛을 받는 위쪽 가장자리만 밝은 흰 획으로. 스티커 같은 흰 테가 되지 않게 아래쪽은 옅다."""
+    c = c.copy(); v = c[..., :3].mean(-1, keepdims=True); c[..., :3] = np.where(v < .8, c[..., :3] * (.18 + .55 * (v / .8) ** 2.2), c[..., :3])
+    al = c[..., 3]; core = np.clip((al - .3) / .4, 0, 1); near = np.clip(soft(core, 2.1) * 3.2 - .34, 0, 1)
+    wide = soft(core, 3.0); up = np.roll(wide, -3, 0) - np.roll(wide, 3, 0); light = .42 + .58 * np.clip(.5 + up * 1.6, 0, 1)
+    rim = near * light * (1 - al); out = al + rim; w = np.array([.97, .955, .91], np.float32)
+    rgb = (c[..., :3] * al[..., None] + w * rim[..., None]) / np.maximum(out, 1e-4)[..., None]
+    return np.concatenate([rgb, out[..., None]], -1)
 def edge(c, m=5):
     """칸 가장자리에 걸친 그림이 잘려 보이지 않게 마지막 몇 픽셀을 녹인다."""
     h, w = c.shape[:2]; x = np.minimum(np.arange(w), np.arange(w)[::-1]) / m; y = np.minimum(np.arange(h), np.arange(h)[::-1]) / m
@@ -62,9 +71,10 @@ def main():
         for i, c in enumerate(front):
             q = edge(paint(c, form, *tf)[88:184]); q[..., 3] *= hole[None]; put(S, q, (i % 8) * 192, 576 + (i // 8) * 96)
         save(S, f'aura-{form}.webp')
+        rim = ink if form == 'hwando' else (lambda c: c)
         S = np.zeros((1920, 1280, 4), np.float32)
-        for i, k in enumerate(burst): put(S, edge(big(paint(U[k], form, *tu), 320, 320)), (i % 4) * 320, (i // 4) * 320)
-        for i, k in enumerate(ring): put(S, edge(big(paint(R[k], form, *tr), 320, 320)[72:232]), (i % 4) * 320, 1280 + (i // 4) * 160)
+        for i, k in enumerate(burst): put(S, edge(rim(big(paint(U[k], form, *tu), 320, 320))), (i % 4) * 320, (i // 4) * 320)
+        for i, k in enumerate(ring): put(S, edge(rim(big(paint(R[k], form, *tr), 320, 320))[72:232]), (i % 4) * 320, 1280 + (i // 4) * 160)
         save(S, f'burst-{form}.webp')
         print(form, os.path.getsize(f'{OUT}/aura-{form}.webp') // 1024, os.path.getsize(f'{OUT}/burst-{form}.webp') // 1024, 'KB')
 main()
