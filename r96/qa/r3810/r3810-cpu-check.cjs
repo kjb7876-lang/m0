@@ -47,7 +47,11 @@ const L=[
   own({S,rest,ok}){const b=rest.filter(p=>p[2]<-.18&&p[1]>.98&&p[1]<1.35);const x=b.map(p=>p[0]).sort((a,b)=>a-b),gap=Math.max(...x.slice(1).map((v,i)=>v-x[i]));ok(b.length>60&&gap>.12,'등 뒤로 갈라진 망토 사이가 빔 '+gap.toFixed(2));const h=S.pose('Attack',.52),z=Math.max(...h.map(p=>p[2]));ok(z>1.7,'창이 곧게 뻗음 '+z.toFixed(2));}},
  ].map(m=>({eye:[8,18],tri:[8000,15000],low:.04,deathLow:.09,...m}));
 module.exports=L;const only=process.argv[2];if(require.main===module&&only)require('../mob3d/hull.cjs')('R3810',__filename,L);else if(require.main===module)(async()=>{let n=0,bad=0;const ok=(c,m)=>{if(c)n++;else{bad++;process.exitCode=1;console.log('FAIL '+m);}};
- for(const m of L){const F=RT+m.glb,T=s=>m.name+' '+s;ok(fs.existsSync(RT+m.oldGlb),T('⑤ 앞 판 보존'));ok(fs.existsSync(F),T('새 모델 파일'));if(!fs.existsSync(F))continue;
+ const SRC=fs.readFileSync(path.join(__dirname,'../../client-source/mob-3d-hf-r1410.js'),'utf8');
+ for(const m of L){const F=RT+m.glb,T=s=>m.name+' '+s;
+  {// 표에 한 줄, 판(card)이 아닌 입체(turn), 원화 배율(px, 안 적으면 200)이 알맞음 — R2323 에서 태엽 수집자와 함께 옮겨 와 모두에게 본다
+   const w=[...SRC.matchAll(new RegExp('^ '+m.kind+':\\{glb:.*$','gm'))];ok(w.length===1,T('표에 한 줄 '+w.length));const r=w[0]?.[0]||'',px=+(r.match(/\bpx:(\d+)/)||[])[1]||200;ok(!/\bcard:true/.test(r)&&/\bturn:\d+/.test(r),T('입체 모델'));ok(px>=120&&px<=260,T('원화 배율 '+px));}
+ ok(fs.existsSync(RT+m.oldGlb),T('⑤ 앞 판 보존'));ok(fs.existsSync(F),T('새 모델 파일'));if(!fs.existsSync(F))continue;
   const {MeshoptDecoder:M}=await import(require('url').pathToFileURL(RT+'vendor/three/examples/jsm/libs/meshopt_decoder.module.js').href);await M.ready;const b=fs.readFileSync(F),S=await require('../r1792/skin.cjs').open(b,M);ok(b.length<760e3,T('② 파일 '+b.length));
   const g=JSON.parse(b.subarray(20,20+b.readUInt32LE(12)));ok(g.meshes.length===1&&g.meshes[0].primitives.length===1,T('한 덩이로 한 번에 그림'));ok(g.images.length===1,T('그림 한 장'));
   const lo=P=>P.reduce((a,p)=>Math.min(a,p[1]),9),W=m.walk;
