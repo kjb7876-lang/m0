@@ -6858,6 +6858,26 @@
       "sha256": "3b7866abc1f1e27ac3b9bd1a533fd14df3beee69d466515f113bad2f87b2484a"
     },
     {
+      "path": "assets/mob3d/r3813-white-coat-restrainer.glb",
+      "bytes": 539344,
+      "sha256": "e0764d36e9e1a407adc7ae2f4bd5662ff97a839b7adf8b0e2028050e4eded629"
+    },
+    {
+      "path": "assets/mob3d/r3814-stitched-herald.glb",
+      "bytes": 615428,
+      "sha256": "aa291e8a322a05299c9628169eb70227fba692eb5e0c0113eab3c1fbdbd032b0"
+    },
+    {
+      "path": "assets/mob3d/r3815-drug-craver.glb",
+      "bytes": 426116,
+      "sha256": "a87bf57443950a63ad1b895c16153e0e0d3e45ba6c597c8118387b992cbfa2b2"
+    },
+    {
+      "path": "assets/mob3d/r3816-wall-erosion-seal-soldier.glb",
+      "bytes": 538968,
+      "sha256": "18914b3e0023bee77e2a0385d2c983cd80a15522edbbd7124e5c7e52da830530"
+    },
+    {
       "path": "assets/murder/hotel_clerk.png",
       "bytes": 379123,
       "sha256": "e2d0f504bef1ddddbd61e9dcaf1c5b9705fd41eb2dd393e0ed23e61d096532fb"
@@ -48399,8 +48419,8 @@
     },
     {
       "path": "assets/r2822/mob-shade.bin",
-      "bytes": 1001288,
-      "sha256": "1784e0c9930a4efb05b3abf0852bb12fe0bb2a0bc4cc2fdc96b963c0b07a31a3"
+      "bytes": 976789,
+      "sha256": "1713ebe2fcb015c5cfa88776e8c45dc59972e5f75444bf860e88ae02f8e0cff6"
     },
     {
       "path": "assets/r283/hwando/index.json",
@@ -52916,6 +52936,21 @@
       "path": "assets/r377/slayer-south/slayer-walk-s-persona.webp",
       "bytes": 71498,
       "sha256": "7669aa19012a316387d64a798627dcf4ab90b55cd7be1c862b0b6e4e67f0339f"
+    },
+    {
+      "path": "assets/r3770/dist04.webp",
+      "bytes": 143470,
+      "sha256": "3d88db6a0905cdbc83346d13c05c82448344bac8fde2e84fe7c487075557a67a"
+    },
+    {
+      "path": "assets/r3770/floor.webp",
+      "bytes": 204274,
+      "sha256": "9042fd1c530a04bbc8a5bd7685a365080e43e8f6e60ed3bc31bab2980a6c1201"
+    },
+    {
+      "path": "assets/r3770/fx.webp",
+      "bytes": 314626,
+      "sha256": "0b545cff5f5b1e2496ee188ecaf5d93aad487a570428d219c6db78abc135a852"
     },
     {
       "path": "assets/r378/orgel-0.webp",
@@ -101118,6 +101153,11 @@
       "sha256": "d366932eaa50dc914a96d974333570d5c034d3fd5c5ad1836576772cdf57022b"
     },
     {
+      "path": "boss-light-r3770.js",
+      "bytes": 28280,
+      "sha256": "ee3e8b31dc53ccebf0668f8fe247a1fdfe1aa59cd8d5d12d794402ff5c6bda2c"
+    },
+    {
       "path": "boss-meteor-r241.js",
       "bytes": 11834,
       "sha256": "118a595fe5024325e3b73d637038e8207f55fa815f8a6f29959da4f85d5ea92e"
@@ -103309,8 +103349,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 6634990,
-      "sha256": "aff24ac1872eff02d4b4012279ba1ef4511ca58ef4ccd8bccc8f8b20ce592065"
+      "bytes": 6635036,
+      "sha256": "06acda523709348254efb3783c3f09ba61398a4f5c166963cc57865bb88a0acc"
     },
     {
       "path": "ink-chars-r1090.js",
@@ -103454,8 +103494,8 @@
     },
     {
       "path": "local-light-r451.js",
-      "bytes": 53187,
-      "sha256": "5d2655bb0f69e95c9e7552bd580a976b880c7b3a98e73d417050a4d064821fb4"
+      "bytes": 54299,
+      "sha256": "109418733e0be4aa2fd7e007e9f6116608b5f41dbf1405646e8347d97ca92fe2"
     },
     {
       "path": "low-step-r1261.js",
@@ -103599,8 +103639,8 @@
     },
     {
       "path": "mob-3d-hf-r1410.js",
-      "bytes": 147606,
-      "sha256": "a49587fae2598be3bbc0c47561fe510e839e0f807e5087c888732a3412924379"
+      "bytes": 147616,
+      "sha256": "2f3157f0b96f05759772a4eef6e081c6499e92171f64aa48efa0649875f7c61f"
     },
     {
       "path": "mob-3d-hq-r1339.js",
@@ -105893,9 +105933,9 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 21178,
-  "totalBytes": 3013449701,
-  "webHTMLSha256": "aff24ac1872eff02d4b4012279ba1ef4511ca58ef4ccd8bccc8f8b20ce592065",
+  "fileCount": 21186,
+  "totalBytes": 3016236876,
+  "webHTMLSha256": "06acda523709348254efb3783c3f09ba61398a4f5c166963cc57865bb88a0acc",
   "largest": [
     {
       "path": "index.html",

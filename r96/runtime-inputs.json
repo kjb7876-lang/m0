@@ -20388,7 +20388,15 @@
     "strike-focus-r3790.js",
     "assets/mob3d/r3810-rule-keeping-mannequin.glb",
     "assets/mob3d/r3812-ending-splice.glb",
-    "mob3d-only-r3490.js"
+    "mob3d-only-r3490.js",
+    "assets/mob3d/r3813-white-coat-restrainer.glb",
+    "assets/mob3d/r3814-stitched-herald.glb",
+    "assets/mob3d/r3815-drug-craver.glb",
+    "assets/mob3d/r3816-wall-erosion-seal-soldier.glb",
+    "assets/r3770/dist04.webp",
+    "assets/r3770/floor.webp",
+    "assets/r3770/fx.webp",
+    "boss-light-r3770.js"
   ],
   "mediaPaths": [
     "assets/final42-r88/effects/081/atlas.png",
@@ -21463,5 +21471,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "facfe675270f44c0268a5ef5ee443c0b0684f6c1b03c4a530d906d9c376ffb93"
+  "runtimeManifestSHA256": "45905e6765eb688b71c0f78b6a05b0bb7b02787c52ed7d289cbf91a350af625b"
 }
