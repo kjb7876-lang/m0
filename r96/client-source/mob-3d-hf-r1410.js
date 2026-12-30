@@ -411,16 +411,17 @@ const NEW3D={
  personaHunter:{glb:'assets/mob3d/r3457-persona-clone-hunter.glb',name:'페르소나 분신(헌터)',size:/r380\/mobs\/persona-hunter-w/,eye:12,px:208,samong:true},// R3457 사몽 S-07(얼굴마다 제 몸, 2D 그림 경로로 고름)
  personaGunner:{glb:'assets/mob3d/r3457-persona-clone-gunner.glb',name:'페르소나 분신(기억사수)',size:/r380\/mobs\/persona-gunner-w/,eye:12,px:208,samong:true},// R3457 사몽 S-07(얼굴마다 제 몸, 2D 그림 경로로 고름)
  personaSlayer:{glb:'assets/mob3d/r3457-persona-clone-slayer.glb',name:'페르소나 분신(슬레이어)',size:/r380\/mobs\/persona-slayer-w/,eye:12,px:208,samong:true},// R3457 사몽 S-07(얼굴마다 제 몸, 2D 그림 경로로 고름)
- homeBrazier:{glb:'assets/mob3d/r3460-dist06-brazier-priest.glb',name:'소환진 화로지기',size:/206-summoning-fallen-angel/,eye:12,px:205,turn:40},// R3460 본편의 새 몹(몸은 r2291.body 가 고른다, 원화는 그 자리 원래 몹의 것으로 크기만 잰다)
- homeSexton:{glb:'assets/mob3d/r3460-dist03-bell-sexton.glb',name:'종을 뒤집어쓴 성지기',size:/052-dist03-scent-tracker/,eye:12,px:172,turn:40},// R3460 본편의 새 몹(몸은 r2291.body 가 고른다, 원화는 그 자리 원래 몹의 것으로 크기만 잰다)
- homeFridge:{glb:'assets/mob3d/r3460-ep1b02-rusted-fridge.glb',name:'녹슨 냉장고',size:/062-ep1b02-mold-waste-sack/,eye:12,px:205,turn:40},// R3460 본편의 새 몹(몸은 r2291.body 가 고른다, 원화는 그 자리 원래 몹의 것으로 크기만 잰다)
- homeWolf:{glb:'assets/mob3d/r3460-last305-flute-wolf.glb',name:'피리에 홀린 늑대',size:/102-last305-forest-goblin/,eye:12,px:200,turn:40},// R3460 본편의 새 몹(몸은 r2291.body 가 고른다, 원화는 그 자리 원래 몹의 것으로 크기만 잰다)
- homeTrooper:{glb:'assets/mob3d/r3460-kair01-black-sand-trooper.glb',name:'검은 모래 침공병',size:/104-kair01-first-order-drill-wave/,eye:12,px:195,turn:40},// R3460 본편의 새 몹(몸은 r2291.body 가 고른다, 원화는 그 자리 원래 몹의 것으로 크기만 잰다)
- homeHeap:{glb:'assets/mob3d/r3460-kair03-sand-heap.glb',name:'버려진 시간의 모래 더미',size:/105-kair03-timecore-order-wave-1/,eye:12,px:190,turn:40},// R3460 본편의 새 몹(몸은 r2291.body 가 고른다, 원화는 그 자리 원래 몹의 것으로 크기만 잰다)
- homeImplant:{glb:'assets/mob3d/r3460-cult04-implant-devotee.glb',name:'이식 칩 신도',size:/12-summoning-seat-chip-keeper/,eye:12,px:195,turn:40},// R3460 본편의 새 몹(몸은 r2291.body 가 고른다, 원화는 그 자리 원래 몹의 것으로 크기만 잰다)
- homeProofs:{glb:'assets/mob3d/r3460-murder01-wet-proofs.glb',name:'젖은 교정지를 뒤집어쓴 형상',size:/115-murder01-rain-crosswalk-echo-1/,eye:12,px:195,turn:40},// R3460 본편의 새 몹(몸은 r2291.body 가 고른다, 원화는 그 자리 원래 몹의 것으로 크기만 잰다)
- homeDoor:{glb:'assets/mob3d/r3460-murder02-fire-door.glb',name:'닫히지 않는 7층 방화문',size:/116-murder02-erased-cctv-echo-1/,eye:12,px:185,turn:40},// R3460 본편의 새 몹(몸은 r2291.body 가 고른다, 원화는 그 자리 원래 몹의 것으로 크기만 잰다)
- homeRinger:{glb:'assets/mob3d/r3460-murder03-ring-keeper.glb',name:'인과의 고리지기',size:/120-murder03-rooftop-memory-echo-1/,eye:12,px:180,turn:40},// R3460 본편의 새 몹(몸은 r2291.body 가 고른다, 원화는 그 자리 원래 몹의 것으로 크기만 잰다)
+ // R3460: 색을 입힌 2D 시트는 주소 없는 캔버스라 외곽선 열쇠가 번호뿐이다(r409:outline:enemy:3:0,0,512,512:…) → 512 칸이면 그 시트로 보고 크기를 잰다
+ homeBrazier:{glb:'assets/mob3d/r3460-dist06-brazier-priest.glb',name:'소환진 화로지기',size:/206-summoning-fallen-angel|^r409:outline:enemy:\d+:\d+,0,512,512:/,eye:12,px:205,turn:40},// R3460 본편의 새 몹(몸은 r2291.body 가 고른다, 원화는 그 자리 원래 몹의 것으로 크기만 잰다)
+ homeSexton:{glb:'assets/mob3d/r3460-dist03-bell-sexton.glb',name:'종을 뒤집어쓴 성지기',size:/052-dist03-scent-tracker|^r409:outline:enemy:\d+:\d+,0,512,512:/,eye:12,px:172,turn:40},// R3460 본편의 새 몹(몸은 r2291.body 가 고른다, 원화는 그 자리 원래 몹의 것으로 크기만 잰다)
+ homeFridge:{glb:'assets/mob3d/r3460-ep1b02-rusted-fridge.glb',name:'녹슨 냉장고',size:/062-ep1b02-mold-waste-sack|^r409:outline:enemy:\d+:\d+,0,512,512:/,eye:12,px:205,turn:40},// R3460 본편의 새 몹(몸은 r2291.body 가 고른다, 원화는 그 자리 원래 몹의 것으로 크기만 잰다)
+ homeWolf:{glb:'assets/mob3d/r3460-last305-flute-wolf.glb',name:'피리에 홀린 늑대',size:/102-last305-forest-goblin|^r409:outline:enemy:\d+:\d+,0,512,512:/,eye:12,px:200,turn:40},// R3460 본편의 새 몹(몸은 r2291.body 가 고른다, 원화는 그 자리 원래 몹의 것으로 크기만 잰다)
+ homeTrooper:{glb:'assets/mob3d/r3460-kair01-black-sand-trooper.glb',name:'검은 모래 침공병',size:/104-kair01-first-order-drill-wave|^r409:outline:enemy:\d+:\d+,0,512,512:/,eye:12,px:195,turn:40},// R3460 본편의 새 몹(몸은 r2291.body 가 고른다, 원화는 그 자리 원래 몹의 것으로 크기만 잰다)
+ homeHeap:{glb:'assets/mob3d/r3460-kair03-sand-heap.glb',name:'버려진 시간의 모래 더미',size:/105-kair03-timecore-order-wave-1|^r409:outline:enemy:\d+:\d+,0,512,512:/,eye:12,px:190,turn:40},// R3460 본편의 새 몹(몸은 r2291.body 가 고른다, 원화는 그 자리 원래 몹의 것으로 크기만 잰다)
+ homeImplant:{glb:'assets/mob3d/r3460-cult04-implant-devotee.glb',name:'이식 칩 신도',size:/12-summoning-seat-chip-keeper|^r409:outline:enemy:\d+:\d+,0,512,512:/,eye:12,px:195,turn:40},// R3460 본편의 새 몹(몸은 r2291.body 가 고른다, 원화는 그 자리 원래 몹의 것으로 크기만 잰다)
+ homeProofs:{glb:'assets/mob3d/r3460-murder01-wet-proofs.glb',name:'젖은 교정지를 뒤집어쓴 형상',size:/115-murder01-rain-crosswalk-echo-1|^r409:outline:enemy:\d+:\d+,0,512,512:/,eye:12,px:195,turn:40},// R3460 본편의 새 몹(몸은 r2291.body 가 고른다, 원화는 그 자리 원래 몹의 것으로 크기만 잰다)
+ homeDoor:{glb:'assets/mob3d/r3460-murder02-fire-door.glb',name:'닫히지 않는 7층 방화문',size:/116-murder02-erased-cctv-echo-1|^r409:outline:enemy:\d+:\d+,0,512,512:/,eye:12,px:185,turn:40},// R3460 본편의 새 몹(몸은 r2291.body 가 고른다, 원화는 그 자리 원래 몹의 것으로 크기만 잰다)
+ homeRinger:{glb:'assets/mob3d/r3460-murder03-ring-keeper.glb',name:'인과의 고리지기',size:/120-murder03-rooftop-memory-echo-1|^r409:outline:enemy:\d+:\d+,0,512,512:/,eye:12,px:180,turn:40},// R3460 본편의 새 몹(몸은 r2291.body 가 고른다, 원화는 그 자리 원래 몹의 것으로 크기만 잰다)
 };// NEW3D 끝
 for(const [id,v] of Object.entries(NEW3D))TABLE[id]=[v.glb,/(?!)/,v.name,false];
 // R1450l(12-17): 보스 3D 품질 1·2단계 — 몸 구조별 동작 라이브러리(걸음 성격·고유 공격·예비동작·정점 멈춤·무기 1.3~1.5배) 5종.

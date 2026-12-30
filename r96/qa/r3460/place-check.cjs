@@ -20,4 +20,6 @@ let n=0,bad=0;const ok=(c,m)=>{n++;if(!c){bad++;console.log('FAIL',m);}};
  // 3D 를 고르는 자리: 새 몸이 있으면 그 종류, 대신 선 몹이 아니게 되면(석상 등) 고르지 않는다. 새 몸에는 색을 덧입히지 않는다
  const fs=require('fs'),path=require('path'),s=fs.readFileSync(path.join(__dirname,'../../client-source/mob-3d-hf-r1410.js'),'utf8'),g=s.match(/const bodyKind=e=>.*;/);ok(g,'새 몸 고르기');
  if(g){const f=new Function('NEW3D','window',g[0]+'return bodyKind;')({homeWolf:{}},{__STORYWORLD_MOB_ROSTER_R2291__:{active:e=>e.live!==false}});ok(f({r2291:{body:'homeWolf'}})==='homeWolf'&&f({r2291:{body:'homeWolf'},live:false})===null&&f({r2291:{body:'homeWolf'},boss:true})===null&&f({r2291:{body:'없는것'}})===null&&f({r2291:{as:'x'}})===null&&f({})===null&&f(null)===null,'고르는 경계');ok(/tintBody\(i,e\.r2291\.tint\)/.test(s)&&/!e\.r2291\.body&&/.test(s),'새 몸은 물들이지 않음');}
+ // 크기: 2D 가 색 입힌 캔버스로 그려질 때도(외곽선 열쇠가 번호) 제 시트로 재야 표의 px 가 산다. 옛 그림(칸이 512 가 아님)은 아니다
+ {const A=h.run('window.__STORYWORLD_MOB3D_R1410__')||{};for(const q of L){const re=A.sizeRe?.(q.kind);ok(re&&re.test('r409:outline:enemy:3:1024,0,512,512:4:enemy:r1393b:half')&&re.test(q.art+q.artFile)&&!re.test('r409:outline:enemy:3:104,0,104,194:4:enemy')&&!re.test('r409:outline:hero:3:0,0,512,512:4:hero'),q.name+' 크기 재는 그림 '+re);}}
  console.log(`R3460 자리 ${n-bad}/${n}`);process.exit(bad?1:0);})().catch(e=>{console.error(e);process.exit(1);});

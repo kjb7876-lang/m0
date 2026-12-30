@@ -75,7 +75,19 @@ def firedoor():
     panel(a,FR,(0,b0+H_+.045,0),(W_+.093,.050,.085),'hips');panel(a,ST,(0,b0-.02,.0),(W_+.03,.022,.075),'hips')
     # 문틀에 달려 나온 벽 조각: 벽돌과 콘크리트
     for k,(x,y,sx,sy) in enumerate(((.535,1.56,.075,.15),(.54,1.27,.085,.12),(.525,1.02,.055,.12),(.52,.56,.055,.14),(.53,.26,.075,.13),(-.535,1.62,.08,.10),(-.52,1.40,.055,.12),(-.54,1.06,.085,.16),(-.52,.74,.05,.13),(-.53,.44,.075,.14),(-.52,.20,.055,.09),(-.30,b0+H_+.13,.13,.045),(.06,b0+H_+.14,.12,.055),(.38,b0+H_+.125,.10,.045))):box(a,CC if k%3 else BR,(x,y,-.01),(sx,sy,.085),'hips',M=rz((-3,3,4,-4)[k%4]),j=.13,seed=k+2)
-    panel(a,SO,(0,b0+H_/2,-.075),(W_+.01,H_/2+.01,.012),'hips')
+    # 뒤쪽은 뜯겨 나온 계단실 벽: 층수 7, 그을음, 떨어진 회벽 아래 벽돌. 안쪽 벽에는 꺼지지 않은 불빛이 아래에서 비친다
+    def wallT():
+        import cv2;h,w=400,200;n_=noise(h,w,40,77,.9);y=np.linspace(0,1,h)[:,None];q=np.ones((h,w,3),np.float32)*np.array((150,146,136),np.float32);q*=(1+.10*(noise(h,w,6,5,.9)-.5))[...,None]
+        bk=np.ones((h,w,3),np.float32)*np.array((126,74,58),np.float32)
+        for r_ in range(0,h,20):
+            bk[r_:r_+3]=(92,86,80)
+            for c_ in range((r_//20%2)*20,w,40):bk[r_:r_+20,c_:c_+3]=(92,86,80)
+        q=np.clip(q,0,255).astype(np.uint8);cv2.putText(q,'7',(52,196),cv2.FONT_HERSHEY_DUPLEX,5.2,(58,92,84),17,cv2.LINE_AA);q=q.astype(np.float32)
+        m=(np.abs(np.linspace(-1,1,w)[None])*.5+np.abs(y-.62)*.35+n_*.55>.80)|(n_+y*.35>1.02);e=cv2.dilate(m.astype(np.uint8),np.ones((5,5)))>0;q[e]=(108,102,94);q[m]=bk[m]
+        k=np.clip(.85-y*1.5+(noise(h,w,24,9,.9)-.5)*.7,0,.80)[...,None];q=q*(1-k)+np.array((30,27,28))*k;return None,np.clip(q,0,255).astype(np.float32)
+    def glowT():
+        h,w=320,160;y=np.linspace(0,1,h)[:,None];k=np.clip((y-.35)*1.5+(noise(h,w,30,3,.9)-.5)*.8,0,1)[...,None];q=np.array((28,24,25))*(1-k)+np.array((176,66,30))*k;return None,q.astype(np.float32)
+    panel(a,wallT(),(0,b0+H_/2,-.128),(W_+.05,H_/2+.03,.028),'hips',M=ry(180));panel(a,glowT(),(0,b0+H_/2,-.070),(W_-.002,H_/2-.002,.004),'hips')
     # 꺼지지 않는 비상구 표시등
     c=V(0,b0+H_+.045+.17,.05);box(a,ST,c,(.20,.075,.045),'hips',M=rz(-5));panel(a,label('7F',(236,255,244),(34,120,84)),c+V(0,0,.047),(.18,.060,.004),'hips',M=rz(-5));pipe(a,ST,[c+V(.12,-.07,-.02),c+V(.13,-.14,-.03)],3,'hips',n=3,m=5)
     # 문짝: +x 쪽 경첩, 34도 벌어짐

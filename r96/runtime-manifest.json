@@ -6824,8 +6824,8 @@
     },
     {
       "path": "assets/mob3d/r3460-murder02-fire-door.glb",
-      "bytes": 366540,
-      "sha256": "bddfed3b082f2efa5c621d20914d71a527cbd33c16711bd8924714fb32ab4af5"
+      "bytes": 366620,
+      "sha256": "e2262048aec8edab07d6dd3cf18bde86c4211c274c1ca007cbca5b2e57505c24"
     },
     {
       "path": "assets/mob3d/r3460-murder03-ring-keeper.glb",
@@ -103159,8 +103159,8 @@
     },
     {
       "path": "mob-3d-hf-r1410.js",
-      "bytes": 144711,
-      "sha256": "de55bb646c44e45032eb3966eecfb358b1b32fe4d66ad369cf90e3a8409cf2ae"
+      "bytes": 145296,
+      "sha256": "c3eb9758667c19febacdb7fc612ba4f3da2673d3de1bf140ec7549e0729deac1"
     },
     {
       "path": "mob-3d-hq-r1339.js",
@@ -105409,7 +105409,7 @@
     }
   ],
   "fileCount": 21081,
-  "totalBytes": 3002608513,
+  "totalBytes": 3002609178,
   "webHTMLSha256": "d246c9da7f1333183371c0c27d628e63538ed9b2d681f58c7b1e8869239efe7f",
   "largest": [
     {
