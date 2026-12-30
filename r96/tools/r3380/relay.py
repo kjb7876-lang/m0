@@ -120,13 +120,14 @@ def autoyaw(K,c,amp=20.,lead=.05,sg=.055):
 def curve(Kk):
     f=Pch([a for a,_ in Kk],[b for _,b in Kk]);a,b=Kk[0][0],Kk[-1][0];return lambda t:float(f(min(max(t,a),b)))
 LD=dict(hips=.075,spine=.058,chest=.042,neck=.02,head=.0,arm=.0,fore=-.012,hand=-.024)
+RIGID=False   # 뼈의 길이를 어느 동작도 정하지 않는 모델(교주의 인장)은 다리 길이를 줄이지 않는다
 class Layer:
     """있던 동작에 몸 겹을 얹는다"""
     def __init__(s,K,F,lag=None,load=()):s.K=K;s.F=F;s.lead={**LD,**(lag or {})};s.load=dict(load)
     def fk(s,c,t,t0):
         """그림이 바뀌는 자리를 넘지 않게 t0 의 그림 칸 안에서만 읽는다"""
         a,b=seg(s.K,c,t0);T=s.K.S.C[c][0][-1];t=min(max(t,a+(1e-4 if a else 0),0.),b-1e-3 if b<=T else T);return s.K.fk(c,t)
-    def make(s,c,yaw=None,pel=None,k=1.,shift=None,crouch=None,head=.55,wide=1.,fade=(.14,.14),arm=.026,armt=None,tilt=None,feet=None,rise=0.,loop=False):
+    def make(s,c,yaw=None,pel=None,k=1.,shift=None,crouch=None,head=.55,wide=1.,fade=(.14,.14),arm=.026,armt=None,tilt=None,feet=None,rise=0.,loop=False,froll=None):
         """yaw(t) = 가슴을 비트는 도(사람의 오른어깨가 앞으로 +), pel(t) = 골반(없으면 가슴의 .55 배를 먼저). k = 차례의 세기, shift(t) = 골반을 더 옮길 (x, y)"""
         K,F=s.K,s.F;T=float(K.S.C[c][0][-1]);yaw=yaw or (lambda t:0.);ld=s.lead
         S_fk=(lambda c,t,t0:K.fk(c,t%T)) if loop else s.fk   # 되풀이 동작은 끝과 처음을 이어 읽는다
@@ -176,8 +177,8 @@ class Layer:
                 th,sh,ft='th'+x,'sh'+x,'ft'+x
                 if th not in K.P or ft not in K.P:continue
                 tg=P0[ft]+(np.r_[feet(t,x),0.][:3] if feet else 0.);H=P[th];a0=P0[sh]-P0[th];b0=P0[ft]-P0[sh];l1=float(np.hypot(*a0[:2]));l2=float(np.hypot(*b0[:2]));sg=math.tanh((a0[0]*b0[1]-a0[1]*b0[0])/(.05*l1*l2))   # 거의 곧게 편 다리에서 무릎이 반대로 홱 꺾이지 않게
-                r=tg[:2]-H[:2];D=float(np.hypot(*r));rr=float(np.hypot(*(P0[ft]-P0[th])[:2]))/(l1+l2)-(.30 if v[0] in 'SP' else .07);f9=min(1.,D/max((l1+l2)*rr,1e-6));l1*=f9;l2*=f9;D9=min(max(D,abs(l1-l2)+1e-4),(l1+l2)*.9995);r=r/max(D,1e-6);co=np.clip((l1*l1+D9*D9-l2*l2)/(2*l1*D9),-1,1);a1=math.atan2(r[1],r[0])-sg*math.acos(co);kn=H[:2]+l1*np.array([math.cos(a1),math.sin(a1)]);an=H[:2]+r*D9
-                da=a1-math.atan2(a0[1],a0[0]);db=math.atan2(an[1]-kn[1],an[0]-kn[0])-math.atan2(b0[1],b0[0]);W[th]=Rz(math.degrees(da))@W0[th];P[sh]=P[th]+np.r_[kn-H[:2],a0[2]];W[sh]=Rz(math.degrees(db))@W0[sh];P[ft]=P[sh]+np.r_[an-kn,b0[2]];W[ft]=W0[ft]
+                r=tg[:2]-H[:2];D=float(np.hypot(*r));rr=float(np.hypot(*(P0[ft]-P0[th])[:2]))/(l1+l2)-(.30 if v[0] in 'SP' else .07);f9=min(1.,D/max((l1+l2)*rr,1e-6));f9=1. if RIGID else f9;l1*=f9;l2*=f9;D9=min(max(D,abs(l1-l2)+1e-4),(l1+l2)*.9995);r=r/max(D,1e-6);co=np.clip((l1*l1+D9*D9-l2*l2)/(2*l1*D9),-1,1);a1=math.atan2(r[1],r[0])-sg*math.acos(co);kn=H[:2]+l1*np.array([math.cos(a1),math.sin(a1)]);an=H[:2]+r*D9
+                da=a1-math.atan2(a0[1],a0[0]);db=math.atan2(an[1]-kn[1],an[0]-kn[0])-math.atan2(b0[1],b0[0]);W[th]=Rz(math.degrees(da))@W0[th];P[sh]=P[th]+np.r_[kn-H[:2],a0[2]];W[sh]=Rz(math.degrees(db))@W0[sh];P[ft]=P[sh]+np.r_[an-kn,b0[2]];W[ft]=Rz(froll(t,x))@W0[ft] if froll else W0[ft]
                 for n in K.S.bn:
                     if n not in CORE and K.P[n] in(th,sh,ft):pa=K.P[n];q=g(n);W[n]=W[pa]@(q[0][pa].T@q[0][n]);P[n]=P[pa]+W[pa]@at(q,n,pa)
             behind(K,vw,W,P);return W,P
