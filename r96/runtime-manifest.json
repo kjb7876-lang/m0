@@ -6644,13 +6644,8 @@
     },
     {
       "path": "assets/mob3d/r3810-rule-keeping-mannequin.glb",
-      "bytes": 400408,
-      "sha256": "042613b78dd6eebb6342158a8ec15c02ad55c98766ee7a1f8c31c9f4c17122ca"
-    },
-    {
-      "path": "assets/mob3d/r3811-mechanized-prison-knight.glb",
-      "bytes": 704132,
-      "sha256": "9f646cdae1a5fb4caf4c00778f4842cbe11e6e661cec77ed6059dea8162086bd"
+      "bytes": 398188,
+      "sha256": "25acd2fd84b439ba791e33f4658103b802efdf599470e78dc6f1f83b1ee690e3"
     },
     {
       "path": "assets/mob3d/r3812-ending-splice.glb",
@@ -102984,8 +102979,8 @@
     },
     {
       "path": "mob-3d-hf-r1410.js",
-      "bytes": 133504,
-      "sha256": "ec662e2eea829aa41446849d79610f379e8d6befd42fa5b826139725f8a180a4"
+      "bytes": 133947,
+      "sha256": "340e4bd27c1df0df986b6021ccf81fe7a3888a72b0dec5e4062d0454bfeacc4d"
     },
     {
       "path": "mob-3d-hq-r1339.js",
@@ -103009,8 +103004,8 @@
     },
     {
       "path": "mob-3d-r1317.js",
-      "bytes": 34285,
-      "sha256": "c310ae28f132bb251fbe18f7c680949b1b35844ed4254ebf75d9796546c1392b"
+      "bytes": 36461,
+      "sha256": "5283edf494a24248f632f0f3cd8641b866e2aa8c71a0917b7cf1452dfce64fe4"
     },
     {
       "path": "mob-3d-r1322.js",
@@ -103199,8 +103194,8 @@
     },
     {
       "path": "mob-ground-r206.js",
-      "bytes": 5312,
-      "sha256": "81bfabe3a9d564f94073de8d2ed4834ee34e3228b6178bd1fcbd59856505f964"
+      "bytes": 5519,
+      "sha256": "98b5fa6e74547be7b1bd11b367b60928401ad533329ba5f5f49efd1b5a485ee0"
     },
     {
       "path": "mob-hit-r1156.js",
@@ -104604,8 +104599,8 @@
     },
     {
       "path": "story-mobs-r208.js",
-      "bytes": 8949,
-      "sha256": "347c5ba6afa755b0062296b88faf98cf85dd749fda015f95264490574193a954"
+      "bytes": 9120,
+      "sha256": "40660ff77ada382c6ed043d8eed374ae9ee47ea127b9dd36f2a71b1b550309ba"
     },
     {
       "path": "story-note-r2068.js",
@@ -105233,8 +105228,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 21046,
-  "totalBytes": 2982461249,
+  "fileCount": 21045,
+  "totalBytes": 2981757894,
   "webHTMLSha256": "d246c9da7f1333183371c0c27d628e63538ed9b2d681f58c7b1e8869239efe7f",
   "largest": [
     {

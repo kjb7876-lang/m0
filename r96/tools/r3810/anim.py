@@ -48,9 +48,9 @@ def simulate(fn,D,loop,fps=60,warm=2):
     for f in range(-N0,n+1):
         t=(f*dt)%D if loop else max(0,f*dt)
         if loop and f==n:t=0.
-        q_=fn(t);G_,T_=pose(q_);limp=float(q_.get('limp',0))
+        q_=fn(t);G_,T_=pose(q_);limp=float(q_.get('limp',0));st_=float(q_.get('set',0));sq_=1-.16*min(1,limp*4) if 'web' in OPT else 1   # 쓰러질 때는 다리 둘레를 줄여 자락이 바닥에 눌리지 않게 한다
         for nm,k,e,c in CH:
-            K_,C_,gv,sk=c['K'],c['C'],c['g'],c['mode']=='skirt';K_,gv=(K_,gv) if sk else (K_*(1-.97*limp),gv+(1-gv)*limp);b=PA[f'{nm}0'];pts=[RP[f'{nm}{i}'] for i in range(k)]+[e];rest=np.array([T_[b]+G_[b]@(p-RP[b]) for p in pts])
+            K_,C_,gv,sk=c['K']*(1+16*st_),c["C"]*(1+7*st_),c['g'],c['mode']=='skirt';K_,gv=(K_,gv) if sk else (K_*(1-.97*limp),gv+(1-gv)*limp);b=PA[f'{nm}0'];pts=[RP[f'{nm}{i}'] for i in range(k)]+[e];rest=np.array([T_[b]+G_[b]@(p-RP[b]) for p in pts])
             if sk:o=rest[0];rest=o+(rest-o)*.55+(np.array(pts)-pts[0])*.45
             if sk and 'follow' in OPT:   # 앞자락은 앞으로 나간 넓적다리를, 뒷자락은 뒤로 간 넓적다리를 따라 들린다
                 o=pts[1]-pts[0];o=o*V(1,0,1);cz=o[2]/max(np.linalg.norm(o),1e-6);cx=o[0]/max(np.linalg.norm(o),1e-6);an={}
@@ -69,18 +69,45 @@ def simulate(fn,D,loop,fps=60,warm=2):
                         for i in range(1,k+1):
                             u_=b2-a;tt=np.clip(((P[i]-a)@u_)/(u_@u_),0,1);d=P[i]-a-u_*tt;l=np.linalg.norm(d);r=OPT.get('leg',.098)-.012*tt
                             if l<r:P[i]+=d/max(l,1e-6)*(r-l)
+                if sk and 'part' in OPT:o_=pts[1]-pts[0];pa=G_['hips'][:,0]*np.sign(o_[0])*OPT['part']*max(0,min(1,(o_[2]/max(np.hypot(o_[0],o_[2]),1e-6)-.45)*3))   # 앞이 트인 자락은 다리를 비켜 옆으로 갈라진다
+                else:pa=0
                 if sk and 'shin' in OPT:   # 긴 자락: 넓적다리와 정강이 모두에, 마디 가운데까지 부딪힌다
                     for m in 'LR':
-                        for a,b_,r in ((T_['th'+m],T_['si'+m],OPT['shin'][0]),(T_['si'+m],T_['ft'+m],OPT['shin'][1])):
+                        for a,b_,r in ((T_['th'+m],T_['si'+m],OPT['shin'][0]*sq_),(T_['si'+m],T_['ft'+m],OPT['shin'][1]*sq_)):
                             u_=b_-a
                             for i in range(1,k+1):
                                 for w in (.4,.7,1.):
-                                    x=P[i-1]*(1-w)+P[i]*w;tt=np.clip(((x-a)@u_)/(u_@u_),0,1);d=x-a-u_*tt;d=d+nz((rest[i]-rest[0])*V(1,0,1))*.035;l=np.linalg.norm(d)
+                                    x=P[i-1]*(1-w)+P[i]*w;tt=np.clip(((x-a)@u_)/(u_@u_),0,1);d=x-a-u_*tt;d=d+nz((rest[i]-rest[0])*V(1,0,1))*.035+pa;l=np.linalg.norm(d)
                                     if l<r:x=d/max(l,1e-6)*min(.05,r-l);P[i]+=x*w;P[i-1]+=x*(1-w)*(i>1)
                 for i in range(1,k+1):d=P[i]-P[i-1];P[i]=P[i-1]+d*lens[nm][i-1]/np.linalg.norm(d)
-                P[1:,1]=np.maximum(P[1:,1],OPT['floor']+(.07*min(1,limp*1.4) if sk else 0));Vv[1:]=(P[1:]-Q[1:])/h
+                P[1:,1]=np.maximum(P[1:,1],OPT['floor']+(.07*min(1.5 if 'web' in OPT else 1,limp*1.4) if sk else 0));Vv[1:]=(P[1:]-Q[1:])/h
+                if sk and 'vmax' in OPT:v_=np.linalg.norm(Vv,axis=1,keepdims=True);Vv*=np.minimum(1,OPT['vmax']/np.maximum(v_,1e-6))
             S[nm][2]=rest.copy()
             for i in range(k):a=np.asarray(pts[i+1])-pts[i];G_[f'{nm}{i}']=al(G_[b]@a,P[i+1]-P[i])@G_[b];T_[f'{nm}{i}']=P[i].copy()
+        if 'web' in OPT:   # 이웃한 자락끼리 너무 벌어져 천이 늘어나지 않게 당겨 붙인다(앞트임 사이는 뺀다)
+            sk_=[c_ for c_ in CH if c_[3]['mode']=='skirt'];an_=[np.arctan2(*(RP[c_[0]+'1']-RP[c_[0]+'0'])[[0,2]]) for c_ in sk_];od=np.argsort(an_);R1={c_[0]:np.array([RP[f'{c_[0]}{i}'] for i in range(c_[1])]+[c_[2]]) for c_ in sk_}
+            for _ in range(6):
+                for x_,y_ in zip(od[:-1],od[1:]):
+                    a,b=sk_[x_][0],sk_[y_][0];A_,B_=S[a][0],S[b][0]
+                    for i in range(1,min(len(A_),len(B_))):
+                        d=B_[i]-A_[i];l=np.linalg.norm(d);m_=np.linalg.norm(R1[b][i]-R1[a][i])*OPT['web']
+                        if l>m_:d=d*(l-m_)/l*.5;A_[i]+=d;B_[i]-=d
+                for c_ in sk_:
+                    P=S[c_[0]][0]
+                    if 'shin' in OPT and _>1 and limp<.3:   # 당겨 붙이다 다리가 뚫고 나오지 않게 다시 밀어낸다
+                        o_=nz((R1[c_[0]][1]-R1[c_[0]][0])*V(1,0,1));o_=G_['hips']@o_
+                        for m in 'LR':
+                            for a,b_,r in ((T_['th'+m],T_['si'+m],OPT['shin'][0]*sq_),(T_['si'+m],T_['ft'+m],OPT['shin'][1]*sq_)):
+                                u_=b_-a
+                                for i in range(1,c_[1]+1):
+                                    for w in (.3,.65,1.):
+                                        x=P[i-1]*(1-w)+P[i]*w;tt=np.clip(((x-a)@u_)/(u_@u_),0,1);d=x-a-u_*tt+o_*.05;l=np.linalg.norm(d)
+                                        if l<r:x=d/max(l,1e-6)*min(.06,r-l);P[i]+=x*w;P[i-1]+=x*(1-w)*(i>1)
+                    for i in range(1,c_[1]+1):d=P[i]-P[i-1];P[i]=P[i-1]+d*lens[c_[0]][i-1]/np.linalg.norm(d)
+                    P[1:,1]=np.maximum(P[1:,1],OPT['floor']+.07*min(1.5,limp*1.4))
+            for nm,k,e,c in sk_:
+                P=S[nm][0];b=PA[f'{nm}0']
+                for i in range(k):G_[f'{nm}{i}']=al(G_[b]@(R1[nm][i+1]-R1[nm][i]),P[i+1]-P[i])@G_[b];T_[f'{nm}{i}']=P[i].copy()
         if f>=0:out.append((G_,T_))
     return out
 def track(keys,D):

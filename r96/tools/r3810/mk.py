@@ -13,4 +13,7 @@ anim.ready();B=pickle.load(open(c,'rb'));PARTS[:]=B['PARTS']
 for p in PARTS:   # 모양을 지은 뒤 몸을 넓힌다(무기는 그대로)
     if p.get('sc') is not None:p['P']=p['P']*SC;p['CN']=nz(p['CN']/SC)
     elif 'off' in p:p['P']=p['P']-p['off']+p['off']*SC
-bk.write(f'{O}/{m}.glb',B['uv'],B['img'],anim.bake_clips(M.clips()))
+I_=B['img'].astype(float)
+if hasattr(M,'TONE'):   # 게임 화면의 2D 원화 밝기에 맞춘다: (밝기, 대비[, 색 진하기])
+    g_,k_,s_=(*M.TONE,1.)[:3];I_=I_.mean(2,keepdims=True)*(1-s_)+I_*s_;m_=np.median(I_.reshape(-1,3),0);I_=np.clip((m_+(I_-m_)*k_)*g_,0,255)
+bk.write(f'{O}/{m}.glb',B['uv'],I_.astype(np.uint8),anim.bake_clips(M.clips()))

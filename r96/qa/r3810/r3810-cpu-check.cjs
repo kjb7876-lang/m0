@@ -1,10 +1,9 @@
-// R3810~R3812 품질이 낮던 두 발 몹 셋(규칙을 어기지 않는 마네킹·기계화 감옥 공명기사·결말 접합체)을 거리장으로 새로 빚은 모델과 새 동작.
+// R3810·R3812 품질이 낮던 두 발 몹 둘(규칙을 어기지 않는 마네킹·결말 접합체)을 거리장으로 새로 빚은 모델과 새 동작.
 //  ① ../mob3d/hull.cjs(판정·표·파일·다섯 동작의 모습) ② 무게: 파일 760KB·면 1만 5천 아래 ③ 디딘 발이 미끄러지지 않고, 어느 동작에서도 바닥을 뚫지 않으며, 쉬기·걷기는 끝과 처음이 이어진다
 //  ④ 공격에서 가장 앞에 닿는 덩이는 .44~.54초에 가장 빠르다 ⑤ 앞 판 모델은 지우지 않는다 ⑥ 옆자락·뻗기 공용 검사
 'use strict';const fs=require('fs'),path=require('path'),RT=path.join(__dirname,'../../runtime-text/');
 const L=[
- {kind:'relief205',name:'규칙을 어기지 않는 마네킹',zone:'ep1b08',samong:'sz115-R-04',glb:'assets/mob3d/r3810-rule-keeping-mannequin.glb',oldGlb:'assets/mob3d/r2238-rule-keeping-mannequin.glb',art:'assets/r1394/20-rule-keeping-mannequin/',sit:true,turn:50,walk:1,H:[1.6,1.95]},
- {kind:'relief119',name:'기계화 감옥 공명기사',zone:'kair07',glb:'assets/mob3d/r3811-mechanized-prison-knight.glb',oldGlb:'assets/mob3d/r1988-mechanized-prison-knight.glb',art:'assets/r1452/15-mechanized-prison-knight/',sit:true,arm:true,turn:50,walk:1.2,H:[1.5,2.2]},
+ {kind:'relief205',name:'규칙을 어기지 않는 마네킹',zone:'ep1b08',samong:'sz115-R-04',edge:{color:0x15131a,width:.026,opacity:.92,pale:false},glb:'assets/mob3d/r3810-rule-keeping-mannequin.glb',oldGlb:'assets/mob3d/r2238-rule-keeping-mannequin.glb',art:'assets/r1394/20-rule-keeping-mannequin/',sit:true,turn:50,walk:1,H:[1.6,1.95]},
  {kind:'relief239',name:'결말 접합체',zone:'u201',samong:'sz115-S06-1',glb:'assets/mob3d/r3812-ending-splice.glb',oldGlb:'assets/mob3d/r2815-ending-splice.glb',art:'assets/r1394/11-ending-splice/',sit:true,turn:50,walk:1.06,H:[1.45,1.85]},
 ].map(m=>({eye:[8,18],tri:[8000,15000],low:.04,deathLow:.09,...m}));
 module.exports=L;const only=process.argv[2];if(require.main===module&&only)require('../mob3d/hull.cjs')('R3810',__filename,L);else if(require.main===module)(async()=>{let n=0,bad=0;const ok=(c,m)=>{if(c)n++;else{bad++;process.exitCode=1;console.log('FAIL '+m);}};
