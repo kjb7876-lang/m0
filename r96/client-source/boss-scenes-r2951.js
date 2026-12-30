@@ -97,14 +97,25 @@ function camera(base,self,args,dt){if(raw!==null&&G(()=>zoom===shown,false))zoom
  let sx=0,sy=0;if(shakeA>.01){const t=clock.real*47;sx=Math.sin(t)*shakeA*.16;sy=Math.sin(t*1.31+2)*shakeA*.16;shakeA*=Math.exp(-dt*6.5);}else shakeA=0;
  const X=cam.x+sx,Y=cam.y+sy;let r;if(p&&(X||Y)){const a=p.x,b=p.y;p.x=a+X;p.y=b+Y;try{r=base.apply(self,args);}finally{p.x=a;p.y=b;}}else r=base.apply(self,args);
  if(cam.z!==1&&G(()=>zoom>0,false)){raw=zoom;zoom=shown=raw*cam.z;}return r;}
-/* 소리: 게임이 이미 연 소리 장치가 있을 때만, 짧은 음 몇 가지를 그 자리에서 만든다 */
-function voice(f){try{const s=settings;if(!s.sound||!(+s.volume>0))return;const A=typeof audioContext!=='undefined'?audioContext:null;if(!A||A.state!=='running')return;f(A,A.currentTime,clamp(+s.volume));}catch(_){}}
-const tone=(A,t,type,f0,f1,len,v)=>{const o=A.createOscillator(),g=A.createGain();o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+len*.7);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+len);o.connect(g).connect(A.destination);o.start(t);o.stop(t+len+.05);};
-const thump=v=>voice((A,t,m)=>{tone(A,t,'sine',68,34,.34,m*.5*v);tone(A,t+.17,'sine',60,32,.34,m*.3*v);});
-/* 뼈 종·거미줄: 높고 메마른 소리. n 이 클수록 높다 */const chime=(n,v=1)=>voice((A,t,m)=>{const f=520*Math.pow(2,[0,3,5,7,10,12,15,17,19][((n%9)+9)%9]/12);tone(A,t,'triangle',f,f*.995,.9,m*.09*v);tone(A,t,'sine',f*2.76,f*2.7,.35,m*.05*v);});
-const clank=v=>voice((A,t,m)=>{for(const[f,d]of[[1180,0],[1730,.012],[640,.03]])tone(A,t+d,'square',f,f*.8,.16,m*.035*v);});
-let grit=null;const noise=(v,d,f0,f1,type='lowpass')=>voice((A,t,m)=>{if(!grit||grit.sampleRate!==A.sampleRate){grit=A.createBuffer(1,A.sampleRate,A.sampleRate);const q=grit.getChannelData(0);for(let i=0;i<q.length;i++)q[i]=Math.random()*2-1;}const n=A.createBufferSource(),f=A.createBiquadFilter(),g=A.createGain();n.buffer=grit;f.type=type;f.frequency.setValueAtTime(f0,t);f.frequency.exponentialRampToValueAtTime(f1,t+d);g.gain.setValueAtTime(m*v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);n.connect(f).connect(g).connect(A.destination);n.start(t,Math.random()*.2,d);});
-const rumble=(v,d=.8)=>noise(.2*v,d,700,110),splash=v=>noise(.12*v,.5,2600,500),whoosh=v=>noise(.1*v,.7,300,1900,'bandpass');
+// Use the existing short, conditioned game recordings. The normal SFX
+// bus owns master volume, voice stealing, cooldowns and scene cancellation.
+const cues713={thump:'lauren-hit',rumble:'ego-hit',clank:'hwando-hit',chime:'michaela-hit',
+ grit:'persona-hit',splash:'neon-launch',whoosh:'hunter-launch'};
+// 작게 부른 소리(.6 아래)는 따로 여린 종류로 튼다: 잔소리가 큰 한 방과 같은 크기로 울리거나 다른 소리를 누르지 않게.
+function sceneSound(name,amount){
+ if(!(amount>0)||typeof sound!=='function'||typeof soundProfiles==='undefined')return;
+ try{
+  if(typeof settings!=='undefined'&&(!settings.sound||!(settings.volume>0)))return;
+  const kind='r713_'+name+(amount<.6?'_soft':'');
+  if(!soundProfiles[kind]?.length)soundProfiles[kind]=[1,2].map(i=>({
+   key:kind+'_'+i,path:'assets/sw38/'+cues713[name]+'-'+i+'.mp3',gain:.8,r541:true
+  }));
+  sound(kind)?.catch?.(()=>{});
+ }catch(_){/* a missing audio device must not abort the boss scene */}
+}
+const thump=(v=1)=>sceneSound('thump',v),chime=(n,v=1)=>sceneSound('chime',v),
+ clank=(v=1)=>sceneSound('clank',v),/* 옛 잡음의 세기는 .03~.34 로 적혀 있다 */noise=(v=.17)=>sceneSound('grit',v*6),
+ rumble=(v=1)=>sceneSound('rumble',v),splash=(v=1)=>sceneSound('splash',v),whoosh=(v=1)=>sceneSound('whoosh',v);
 
 // ── 띠와 조각 ── 단위는 바닥 칸, 높이 1 = 한 칸
 const strands=[],things=[];let seq=0;
@@ -280,7 +291,10 @@ const GROUND={
  fall:`vec4 scene(vec2 p,float d,float a){float open=smoothstep(uOpen,uOpen-1.7,d+fb(p*1.2)*1.5);vec2 g=p*.95,i0=floor(g),f0=fract(g);float m1=9.,m2=9.;for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec2 b=vec2(float(x),float(y)),o1=vec2(h1(i0+b),h1(i0+b+17.));float r=length(b+o1-f0);if(r<m1){m2=m1;m1=r;}else if(r<m2)m2=r;}float e=m2-m1+.05*(ns(p*6.)-.5);
  float core=smoothstep(.075,.02,e)*open,rim=smoothstep(.2,.05,e)*open,heat=.5+.24*sin(uT*2.4-d*1.1)+uFlash+.14*uStage;vec4 o=vec4(.03,.008,.01,0.);o=over(o,vec3(.025,.008,.012),rim*.75*(1.-uDie));o=over(o,mix(vec3(.72,.1,.04),vec3(1.,.72,.3),clamp(heat-.25,0.,1.)),core*clamp(heat+.2,0.,1.)*(1.-uDie*.8));
  if(uGo>0.){float R=6.4*uGo,t=uT*2.4,arm=sin(a*5.+log(d+.2)*6.5+t),in1=smoothstep(R,R-1.6,d+fb(vec2(a*1.5,t*.3))*1.2);vec3 c=mix(vec3(.012,.004,.02),vec3(.17,.055,.17),smoothstep(-.2,.9,arm)*smoothstep(.4,4.,d));c=mix(c,vec3(1.,.42,.16),smoothstep(.86,.99,arm)*smoothstep(.9,3.4,d)*(1.-uDie*.6));o=over(o,c,in1*.92);o=over(o,vec3(0.),smoothstep(1.5,.4,d)*uGo);}return o;}`};
-const GROUND_TAIL=`void main(){vec2 c=vec2(vP.x+vP.y,vP.x-vP.y)*.70710678;float d=length(vP),a=atan(c.y,-c.x);vec4 o=scene(vP,d,a);float w=exp(-pow((d-uWave.x)/.5,2.))*uWave.y*smoothstep(8.5,5.,d);o=over(o,uCol,clamp(w*.5,0.,.6));
+const GROUND_TAIL=`void main(){vec2 c=vec2(vP.x+vP.y,vP.x-vP.y)*.70710678;float d=length(vP),a=atan(c.y,-c.x);vec4 o=scene(vP,d,a);float w=exp(-pow((d-uWave.x)/.5,2.))*uWave.y*smoothstep(8.5,5.,d);/* 검댕 바닥의 채도와 밝기만 눌러 파동·출구와 인물은 원래 색으로 둔다. */
+ float ash=dot(o.rgb,vec3(.2126,.7152,.0722));
+ o.rgb=mix(o.rgb,mix(o.rgb,vec3(ash),.24)*.87,1.-clamp(max(uGo,uDie),0.,1.));
+ o=over(o,uCol,clamp(w*.5,0.,.6));
  /* 보스와 영웅이 선 자리는 옅게: 몸이 바닥 무늬에 묻히지 않게 */float who=max(smoothstep(1.9,.8,length(vP-uWho.xy)),smoothstep(1.4,.5,length(vP-uWho.zw)));o.a*=1.-.6*who*(1.-uGo);if(o.a<.01)discard;gl_FragColor=o;}`;
 const WAVE={web:[.72,.46,1],swamp:[.5,.8,.7],shade:[1,.3,.14],grave:[.5,.8,1],pillar:[1,.52,.2],fall:[1,.36,.12]};
 const DARK_FS=`precision highp float;uniform vec4 uM0,uM1;uniform vec4 uL[2];uniform vec3 uTint;uniform float uDark;varying vec2 vS;void main(){vec2 g=uM0.xy+uM0.zw*vS.x+uM1.xy*vS.y;float l=0.;for(int i=0;i<2;i++){float d=distance(g,uL[i].xy);l=max(l,uL[i].w*(1.-smoothstep(uL[i].z*.35,uL[i].z,d)));}float v=smoothstep(.55,1.5,length(vS));float k=mix(uDark,1.,l);k*=1.-.35*v*(1.-uDark);gl_FragColor=vec4(uTint*(1.-k)*.5,k);}`;

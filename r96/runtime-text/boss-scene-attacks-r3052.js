@@ -5,7 +5,7 @@
  * 바닥 예고는 없다. 끄기는 R3050 과 함께(storyworld.r3050.attacks). */
 (()=>{'use strict';
 const F=window.__STORYWORLD_BOSS_SCENES_R2951__,U=window.__STORYWORLD_BOSS_SCENES_R2956__?.kit,N=window.__STORYWORLD_SCENE_ATTACKS_R3050__,W=window.__STORYWORLD_SCENE_ATTACKS_R3051__?.kit;if(!F?.kit||!U||!N?.kit||!W||window.__STORYWORLD_SCENE_ATTACKS_R3052__)return;
-const Q=F.kit,{row}=U,{V,clamp,mix,ease,rnd,TAU,strands,things,strand,pluck,thing,spray,of,chime,clank,thump,noise,rumble,whoosh,shake,low}=Q,{now,hits,own,lay,blend,near,cube,span,side,K,C,P,T,G}=N.kit,{snare,plunge,wave,volley,wheel,arc,march,shut,aimer,borrow,crash,roots,face}=W;
+const Q=F.kit,{row}=U,{V,clamp,mix,ease,rnd,TAU,strands,things,strand,pluck,thing,spray,of,chime,clank,thump,noise,rumble,whoosh,low}=Q,{now,hits,impact,own,lay,blend,near,cube,span,side,K,C,P,T,G}=N.kit,{snare,plunge,wave,volley,wheel,arc,march,shut,aimer,borrow,crash,roots,face}=W;
 const SX=Math.SQRT1_2,HIT=1.1,BLOW=.35,boss=()=>now().e,dirTo=(x,y)=>{const e=boss(),a=x-e.x,b=y-e.y,l=Math.hypot(a,b)||1;return[a/l,b/l];},inside=(m,r)=>h=>Math.hypot(h.x-m.x,h.y-m.y)<r,flat=n=>[0,0,0,0].map(()=>V(...n));
 
 // ── 때리는 방법 ──
@@ -27,13 +27,59 @@ function pinch(o){const A=now(),q=of(things,o.lend)[0];if(!q)return null;const m
   q.x=mix(home[0],m.x,g)+Math.sin(t*41)*.05*grip;q.y=mix(home[2],m.y,g);q.h=mix(home[1],h,g);q.s=mix(old.s,o.s??3.5,g)*(1-.08*grip);q.rot=Math.sin(t*34)*.03*span(t,.6,.88)*(1-dn);q.front=g>.4?1:old.front;const dx=[q.x-home[0],q.h-home[1],q.y-home[2]];for(const s of lines)if(strands.includes(s))for(const[k,w]of[[0,1],[1,.8],[2,.3]])for(let j=0;j<3;j++)s.p[k][j]+=dx[j]*w;
   if(!shut_&&t>=HIT){shut_=true;for(const s of lines)pluck(s,.2);crash(m.x,m.y,{h:.9,...o.hit});}}};}
 /* 갈퀴: 일곱 갈래가 부챗살로 일어섰다가 한꺼번에 내려친다. 곧바로 그 사이를 한 번 더 친다 */
-function rake(o){const A=now(),e=boss(),n=o.n??7,m=aimer(.84),R=o.r??6.4,GAP=o.gap??.52,two=.66,L=[],done=[];let a=0;
- for(let i=0;i<n;i++)L.push(own(strand({p:flat([e.x,2,e.y]),row:K()[o.row],w:o.w??.44,w1:.16,grow:1,rep:.3,flow:-1.4,sway:.02,kind:'r3052-rake',i})));
- const ray=(i,k)=>a+(i-(n-1)/2)*GAP+(k?GAP/2:0),on=k=>h=>{const x=h.x-e.x,y=h.y-e.y,l=Math.hypot(x,y);if(l>R)return false;for(let i=0;i<n;i++){const b=ray(i,k),u=x*Math.cos(b)+y*Math.sin(b),v=Math.abs(x*Math.sin(b)-y*Math.cos(b));if(u>0&&v<.4)return true;}return false;};hits(HIT,BLOW,on(0));hits(HIT+two,BLOW,on(1));
- return{len:HIT+two+.75,sound:[[0,()=>o.pull?.()],[.9,()=>whoosh(1.4)],[HIT+two-.18,()=>whoosh(1.4)]],tick(dt){m.tick(dt);const t=A.t;if(t<.84)a=Math.atan2(m.y-e.y,m.x-e.x);const k=t>HIT+.24?1:0,at=HIT+k*two,up=ease(span(t,.02,.62)),again=k?ease(span(t,HIT+.24,HIT+.46)):1,dn=cube(span(t,at-.16,at)),off=ease(span(t,HIT+two+.3,HIT+two+.72));
-  L.forEach((s,i)=>{if(!s)return;const b=k?mix(ray(i,0),ray(i,1),again):ray(i,0),c=Math.cos(b),z=Math.sin(b),X=(r,h)=>V(e.x+c*r,h,e.y+z*r),j=Math.sin(t*9+i*1.7)*.14,rest=[X(-.2,1.9),X(-.3,2.3),X(-.4,2.7),X(-.5,3)],raise=[X(-.2,1.9),X(-.7,3.3),X(.3+j,4.8),X(1.9+j,5.2+.3*span(t,at-.3,at-.16))],down=[X(-.2,1.7),X(R*.3,1.9),X(R*.68,.8),X(R,.1)];
-   const from=k?blend(down,raise,again):blend(rest,raise,up);lay(s,blend(blend(from,down,dn),rest,off));s.a=ease(span(t,0,.2))*(1-off);if(!done[k]&&t>=at)for(const u of[.4,.75])spray(e.x+c*R*u,.15,e.y+z*R*u,C()[o.bit],1,3.4,{s:.2,add:o.glow??0});});
-  if(!done[k]&&t>=at){done[k]=true;for(const s of L)pluck(s,.14);thump(1.1);shake(.42);clank(.9);o.crack?.();}}};}
+function rake(o){
+ const A=now(),e=boss(),n=o.n??7,m=aimer(.84),R=o.r??6.4,GAP=o.gap??.52,two=.66,L=[],done=[];
+ const sparse=low(),width=o.w??.44;
+ let a=0;
+ for(let i=0;i<n;i++){
+  const s=own(strand({p:flat([e.x,2,e.y]),row:K()[o.row],w:width,w1:.16,grow:1,rep:.3,flow:-1.4,sway:.02,kind:'r3052-rake',i}));
+  if(!s)return null; // 보이는 갈래 수와 판정 수는 항상 같다.
+  L.push(s);
+ }
+ const ray=(i,k)=>a+(i-(n-1)/2)*GAP+(k?GAP/2:0);
+ const on=k=>h=>{
+  const x=h.x-e.x,y=h.y-e.y;
+  if(Math.hypot(x,y)>R)return false;
+  for(let i=0;i<n;i++){
+   const b=ray(i,k),c=Math.cos(b),z=Math.sin(b);
+   if(x*c+y*z>0&&Math.abs(x*z-y*c)<.4)return true;
+  }
+  return false;
+ };
+ hits(HIT,BLOW,on(0));hits(HIT+two,BLOW,on(1));
+ // 첫 타 직후 손을 거두며 다음 틈으로 비튼다. 여분의 선을 그리지 않는다.
+ const returnAt=HIT+.06;
+ return{len:HIT+two+.75,sound:[[0,()=>o.pull?.()],[.9,()=>whoosh(1.4)],[HIT+two-.18,()=>whoosh(1.4)]],tick(dt){
+  m.tick(dt);
+  const t=A.t;
+  if(t<.84)a=Math.atan2(m.y-e.y,m.x-e.x);
+  const k=t>returnAt?1:0,aim=k&&o.signal,at=HIT+k*two,up=ease(span(t,.02,.62)),again=ease(span(t,returnAt,HIT+.29)),
+   dn=cube(span(t,at-.16,at)),off=ease(span(t,HIT+two+.2,HIT+two+.64)),
+   charge=ease(span(t,at-.37,at-.12))*(1-ease(span(t,at,at+.12)));
+  for(let i=0;i<n;i++){
+   const s=L[i],b=mix(ray(i,0),ray(i,1),again),c=Math.cos(b),z=Math.sin(b);
+   const j=Math.sin(t*9+i*1.7)*.11,raised=k?again:up,tilt=span(t,at-.32,at-.16);
+   function point(index,restR,restH,upR,upH,downR,downH){
+    const r=mix(mix(mix(k?downR:restR,upR,raised),downR,dn),restR,off);
+    const h=mix(mix(mix(k?downH:restH,upH,raised),downH,dn),restH,off);
+    const v=s.p[index];v[0]=e.x+c*r;v[1]=h;v[2]=e.y+z*r;
+   }
+   point(0,-.2,1.9,-.2,1.9,-.2,1.7);
+   // 신호의 둘째 타는 머리 위로 되감지 않는다. 가슴 높이에서 뻗은 채 다음 방향을 가리켜야 빈틈이 읽힌다.
+   point(1,-.3,2.3,aim?R*.27:-.7,aim?2:3.3,R*.3,1.9);
+   point(2,-.4,2.7,aim?R*.52:.3+j,aim?1.75+j*.4:4.8,R*.68,.8);
+   point(3,-.5,3,aim?R*.78:1.9+j,aim?1.35+j*.5+.3*tilt:5.2+.3*tilt,R,.1);
+   s.a=ease(span(t,.025*i,.19+.025*i))*(1-off)*Math.max(aim?.84*(1-span(t,at+.1,at+.3)):0,.65+.31*charge);
+   s.w=width*(.75+.25*charge);s.w1=.13+.12*charge;
+   s.add=o.signal?(.22+.035*A.S.stage)*charge:0;
+   if(!done[k]&&t>=at)spray(e.x+c*R*.78,.15,e.y+z*R*.78,C()[o.bit],1,3.4,{s:sparse?.16:.2,add:o.glow??0});
+  }
+  if(!done[k]&&t>=at){
+   done[k]=true;for(const s of L)pluck(s,.08);
+   thump(.92);impact(.42);if(!o.signal)clank(.8);o.crack?.();
+  }
+ }};
+}
 /* 찌르기: 장면의 가닥(다리·흐름·사슬)이 제 뿌리를 둔 채 끝을 들어 하나씩 내리꽂고, 도로 제자리를 짚는다. tip = 끝이 되는 쪽 */
 /* edge = R3051 arc 와 같은 빛의 심지(띠 이름을 번갈아). 빌린 줄이 보스 몸과 어두운 바닥에 묻히지 않게 한다 */function stab(o){const A=now(),n=o.n??3,gap=o.gap??.3,p=P(),/* 함수면 가닥마다 어느 끝이 서는지 묻는다(글줄은 읽는 방향이 정해져 있다) */tipOf=s=>typeof o.tip==='function'?o.tip(s):o.tip??3,at_=s=>s.p[tipOf(s)],list=row(strands,o.lend).filter(s=>s.life===Infinity).sort((a,b)=>Math.hypot(at_(a)[0]-p.x,at_(a)[2]-p.y)-Math.hypot(at_(b)[0]-p.x,at_(b)[2]-p.y)).slice(0,n);if(list.length<n)return null;const turn=(w,tip)=>tip?w:[...w].reverse(),J=[];
  list.forEach((s,i)=>{const at=HIT+i*gap,m=aimer(at-.24,i===1?.26:0),j={s,tip:tipOf(s),at,m,snap:s.p.map(v=>[...v]),mark:null,w:s.w,w1:s.w1,a:s.a,front:s.front,home:s.home,done:false,lit:o.edge?own(strand({p:s.p.map(v=>[...v]),row:K()[o.edge[i%o.edge.length]],w:.001,w1:.001,a:0,add:.45,grow:1,rep:.4,sway:0,flow:1.4,kind:'r3052-edge',i})):null};J.push(j);hits(at,BLOW,inside(m,o.r??.78));A.back.push(()=>{if(!strands.includes(s))return;lay(s,j.snap);s.w=j.w;s.w1=j.w1;s.a=j.a;s.front=j.front;s.home=j.home;});});
@@ -67,11 +113,11 @@ const TABLE={
   {name:'둘러선 웃는 가면',run:()=>wheel({lend:'mask',n:7,s:1.45,h:1.3,bit:'petal',leaf:true,pull:()=>chime(1,.7),hit:{bits:[['china',7,4.4,.22],['petal',6,3.2,.26,1]],sound:()=>chime(8)}})}],
  ep1b06:[{name:'지폐의 올가미',run:()=>noose({row:'bills',w:.62,rep:.2,pull:paper,hit:{bits:[['fan',5,3.4,.4,1]],sound:()=>noise(.14,.35,3400,800)}})},
   {name:'떨어지는 금화',run:()=>plunge({lend:'coin',n:4,gap:.26,s:1.5,high:4.8,sink:.42,r:.82,pull:()=>chime(9,.7),hit:{v:.9,shake:.3,fire:8,sound:()=>{chime(6);clank(.8);}}})}],
- ep1b08:[{name:'일곱 갈래 신호',k:.5,brand:false,run:()=>rake({row:'signal',n:7,bit:'spark',glow:.6,pull:()=>noise(.1,.7,1800,420),crack:()=>noise(.18,.3,2600,300)})},
+ ep1b08:[{name:'일곱 갈래 신호',k:.5,brand:false,run:()=>rake({row:'signal',signal:true,n:7,bit:'spark',glow:.36,pull:()=>noise(.1,.7,1800,420),crack:()=>noise(.18,.3,2600,300)})},
   {name:'웃는 화면',k:.5,run:()=>plunge({lend:'pane',n:3,gap:.34,s:1.9,high:4.6,sink:.4,pull:()=>noise(.06,.4,4800,2200,'highpass'),hit:{fire:6,bits:[['glass',8,4.8,.24]],sound:glass}})}],
  ep1b09:[{name:'내리꽂는 다리',run:()=>stab({lend:'leg',n:4,gap:.27,w:.5,w1:.16,tall:4.4,pull:()=>clank(.7),hit:{fire:5,bits:[['ice',5,4.4,.26],['metal',2,4,.24]],sound:()=>clank(1.1)}})},
   {name:'솟구치는 전선',brand:false,run:()=>march({row:'wire',n:7,tall:2.9,bit:'ice',pull:()=>noise(.1,.8,2400,500),hit:{fire:4,bits:[['ice',3,4.4,.26]],sound:()=>noise(.1,.25,3600,700)}})}],
- u201:[{name:'멈추지 않는 행진',k:.75,run:()=>wave({row:'smoke',riders:['left','right','left','right'],s:1.95,h:.45,thick:.6,rows:3,w:2,foam:'mud',tint:[.96,.87,.7],pull:()=>{thump(.6);clank(.4);}})},
+ u201:[{name:'멈추지 않는 행진',k:.75,run:()=>wave({row:'smoke',material:'boot',riders:['left','right','left','right'],s:1.84,h:.33,thick:.46,rows:1,w:2,foam:'mud',tint:[.86,.77,.62],pull:()=>{thump(.6);clank(.4);}})},
   {name:'쏟아지는 포탄',k:.75,brand:false,run:()=>plunge({cell:'shell',n:4,gap:.3,s:1.35,high:5.6,tail:['beam','smoke'],tint:[1.5,1.32,1.1],sink:.3,rot:Math.PI,r:.9,pull:()=>noise(.08,.8,2600,900),hit:{v:1.3,shake:.46,ring:'smoke',fire:18,bits:[['mud',15,6.2,.4],['smoke',6,2.6,.85,1]]}})}],
  u204:[{name:'지워지는 필름',run:()=>noose({row:'film',w:.6,rep:.17,pull:()=>noise(.07,.5,3200,1400),hit:{bits:[['chip',7,4,.22]],sound:()=>noise(.14,.3,2600,500)}})},
   {name:'지워진 얼굴들',run:()=>volley({lend:'mask',n:5,gap:.21,s:1.35,stick:.42,lit:[1.2,1.2,1.24],axis:-Math.PI/2,pull:()=>noise(.1,.8,700,240),hit:{bits:[['chip',7,4.4,.24]],sound:()=>clank(.6)}})}],

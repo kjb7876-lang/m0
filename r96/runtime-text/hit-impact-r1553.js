@@ -54,9 +54,22 @@ const large=e=>major(e)||(+e.combatProfile?.spriteRect?.height||1)*(+e.defScale|
 const FEEL=k=>{const v=G(()=>window.__STORYWORLD_STORY_TONE_R1671__.hit()[k],1);return fin(v)?clamp(v,.85,1.15):1;};
 // R1788: 배치 영웅(R720)의 탄은 몸 밖, 조종 영웅 차례에 맞는다 → 조각·먹 튐은 쏜 영웅에게서 멀어지는 쪽으로 튄다(밀림은 예전 그대로 조종 영웅 기준)
 function allyAim(e){const who=window.__STORYWORLD_ACTING_ALLY_R720__;if(!who||player.r720Ally)return null;const D=window.__STORYWORLD_HERO_DEFENSE_R720__,b=G(()=>D.bodies().find(v=>D.heroOf(v)===who),null);if(!b)return null;const x=e.x-b.x,y=e.y-b.y,d=Math.hypot(x,y);return d>1e-6&&Number.isFinite(d)?[x/d,y/d]:null;}
+// 시작과 해제 시각이 모두 일치하는 획만 멈춘다. 이전 방의 명중은 남기지 않는다.
+// 탄을 쏘는 영웅은 놓는 순간에 아직 아무도 맞지 않았다 → null(모름)을 돌려 예전처럼 겨눈 적이 있으면 멈칫하게 둔다.
+const contacts=new WeakMap();
+const melee=()=>G(()=>{const h=HEROES[player.hero];return !!(h.melee||h.type==='blade'||h.type==='heavy');},true);
+function landed(w){
+ if(!installed||!prefs.on||!solo()||!w||typeof room!=='object'||!room)return null;
+ const c=contacts.get(room);
+ return !!c&&c.at===w.at&&c.hitAt===w.hitAt&&c.hero===w.hero||(melee()?false:null);
+}
 let usual=0;// 영웅의 평소 한 방(느리게 따라가는 평균)
 function onHit(e,killed,source,dealt){const t=now(),p=player;stats.hits++;
  const own=!source||!source.r1157Summon&&source.friendly!==false,crit=own&&usual>0&&dealt>=usual*RULE.crit,basic=G(()=>window.__STORYWORLD_HIT_SYNC_R1552__.releasing(),false),heavy=own&&(!basic&&(p.skillAnim>0||p.ultimateAnim>0)||crit)||killed&&!!e.boss;
+ if(basic&&own&&dealt>0&&room){
+  const w=window.__STORYWORLD_HIT_SYNC_R1552__.swing?.();
+  if(w)contacts.set(room,{hero:w.hero,at:w.at,hitAt:t});
+ }
  if(own&&dealt>0)usual=usual>0?usual+(Math.min(dealt,usual*3)-usual)*.12:dealt;
  let dx=e.x-p.x,dy=e.y-p.y;const d=Math.hypot(dx,dy),aim=d>1e-6&&Number.isFinite(d);if(aim){dx/=d;dy/=d;}
  if(own)CLUTCH()?.hit?.(heavy,killed&&!!e.boss);const J=JUICE();if(J){const v=allyAim(e)||(aim?[dx,dy]:null);if(v)J.onHit(e,{heavy,killed,own,dx:v[0],dy:v[1]});}
@@ -66,7 +79,7 @@ function onHit(e,killed,source,dealt){const t=now(),p=player;stats.hits++;
  if(!aim)return;
  // 연타로 영웅 사거리 밖까지 밀려 때리던 적을 놓치지 않게: 사거리 끝 1칸 앞부터 밀림이 줄어 .4칸 앞에서 0
  const reach=G(()=>+HEROES[p.hero].range,3.15)||3.15,power=clamp((reach-Math.min(.4,reach*.127)-d)/Math.min(.6,reach*.19),0,1);/* R1815: 사거리가 짧은 칼 영웅은 같은 비율로 */
- S.set(e,{at:t,dx,dy,power,x:e.x,y:e.y,gone:0,room,heavy,stop:(heavy||major(e)?RULE.stopHeavy:RULE.stop)*FEEL('stop'),push:(heavy?RULE.pushHeavy:RULE.push)*FEEL('push'),move:movable(e)&&!attacking(e),white:e.flash>0});live.add(e);}
+ S.set(e,{at:t,dx,dy,power,x:e.x,y:e.y,gone:0,room,heavy,stop:clamp((heavy||major(e)?RULE.stopHeavy:RULE.stop)*FEEL('stop'),.04,.08),push:(heavy?RULE.pushHeavy:RULE.push)*FEEL('push'),move:movable(e)&&!attacking(e),white:e.flash>0});live.add(e);}
 // 틱 뒤: 멈칫(자리 묶기) → 밀림
 function step(){const t=now();for(const e of [...live]){const s=S.get(e),age=s?t-s.at:9;if(!s||s.room!==room||!(e.hp>0)||age<0||age>s.stop+RULE.pushTime+.03){live.delete(e);continue;}
   if(!s.move||attacking(e))continue;
@@ -177,11 +190,19 @@ let installed=false;
 function install(){if(installed||typeof hitEnemy!=='function'||typeof tick!=='function')return installed;installed=true;
  const hb=hitEnemy,hw=function(e,value,source,...a){const before=e?.hp,r=hb.call(this,e,value,source,...a);try{if(prefs.on&&r&&e&&player&&fin(before)&&fin(e.hp)&&e.hp<before&&!(source&&source.friendly===false)&&solo())onHit(e,e.hp<=0,source,before-Math.max(0,e.hp));}catch(err){fail(err);}return r;};
  for(const k of Object.keys(hb))try{hw[k]=hb[k];}catch(_){}hitEnemy=hw;
- const tb=tick,tw=function(...a){const s0=G(()=>shake,0),r=tb.apply(this,a);try{if(prefs.on){if(live.size)step();if(G(()=>shake,0)>s0+.5&&!JUICE()?.camera())shakeCamera(3);}}catch(e){fail(e);}return r;};
+ const tb=tick,tw=function(...a){
+  const p=typeof player==='object'?player:null,hp=p?.hp,s0=G(()=>shake,0),r=tb.apply(this,a);
+  try{if(prefs.on){
+   if(live.size)step();
+   // 휘두르기만 해도 엔진 흔들림이 올라갈 수 있다. 대체 반동은 영웅이 피해를 받은 때만.
+   if(p&&p===player&&p.hp<hp&&G(()=>shake,0)>s0+.5&&!JUICE()?.camera())shakeCamera(3);
+  }}catch(e){fail(e);}
+  return r;
+ };
  for(const k of Object.keys(tb))try{tw[k]=tb[k];}catch(_){}tick=tw;
  hookContact();if(typeof drawEnemy==='function')drawEnemy=wrapEnemy(drawEnemy);if(typeof drawHero==='function')drawHero=wrapHero(drawHero);if(typeof draw==='function')draw=wrapDraw(draw);return true;}
 if(typeof document!=='undefined'&&document.readyState==='complete')install();else if(typeof addEventListener==='function')addEventListener('load',()=>{try{install();}catch(e){fail(e);}},{once:true});
-window.__STORYWORLD_HIT_IMPACT_R1553__=Object.freeze({revision:REV,RULE,install,edge,edgeWants:e=>!!edgeOf(e),
+window.__STORYWORLD_HIT_IMPACT_R1553__=Object.freeze({revision:REV,RULE,install,landed,edge,edgeWants:e=>!!edgeOf(e),
  set:(v={})=>{if(typeof v==='boolean')v={on:v};for(const k in DEF)if(typeof v[k]==='boolean')prefs[k]=v[k];try{localStorage.setItem(KEY,JSON.stringify(prefs));}catch(_){}return {...prefs};},
  lunged:()=>lunged&&lunged.slice(),
  pure:Object.freeze({shakeAt,recoilAt,pushAt,whiteAt,flashMix,lungeAt,camAt,enemyId}),state:e=>{const s=S.get(e);return s?{...s,room:undefined}:null;},
