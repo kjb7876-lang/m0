@@ -42,6 +42,11 @@ tryIt('쉬는 곳',()=>{for(const[kind,o]of[['base',{}],['dream',{}],['full',{}]
  {const w=world('dist01','story',{id:'mb-dist01'});w.run(5);w.e.hp=0;w.call('finishEncounter');ok(w.c.finished===0,'이야기 모드는 전처럼 처치 장면 뒤에 정산한다');}
  {const w=world('dist01','tower',{id:'mb-dist01'});w.run(5);const r2={...w.c.room,enemies:[{...w.e,id:'b2',hp:1000,deadRecorded:false}]};w.e.hp=0;w.run(1);w.c.room=r2;w.run(.3);ok(w.S().mode==='intro'&&w.R.wait(0)===false,'같은 지역의 다음 층(다른 방)에서는 처음부터 다시',w.S().mode);}});
 
+/* R3660 두 의목사(cult03): 이야기에서는 한리안·백이온이 함께 나오고 장면의 임자는 백이온(c103-boss)인데, 문에는 한리안(c103-mid)만 선다 → 일기토 보스가 그 장면의 임자가 된다 */
+tryIt('문의 보스가 장면의 임자와 다를 때',()=>{const F2=[...SCENE,'boss-scenes-r2960.js','boss-scenes-r2961.js','boss-scenes-r2962.js','boss-scenes-r2963.js','boss-scenes-r2964.js'],go=(k,duel=true)=>{const w=world('cult03',k,{id:'c103-mid',name:'이단의목사 한리안',files:F2});if(duel)w.e.r1430Duel=true;w.run(2);return w;},w=go('door');
+ ok(w.S().mode==='intro'&&w.S().zone==='cult03','한리안의 일기토에도 삼중자아 수확실의 등장 장면',w.S().mode);w.run(3);w.e.hp=640;w.run(2.4);w.e.hp=290;w.run(2.4);ok(w.S().stats.turns===2,'한리안의 65%·30% 국면 전환',w.S().stats);w.e.hp=0;w.e.deadRecorded=true;w.run(1);ok(w.R.wait(w.c.time-1)===true,'한리안의 처치 장면');
+ ok(go('door',false).S().mode===null,'일기토 보스로 세운 적이 아니면 붙지 않는다');ok(go('story').S().mode===null&&go('tower').S().mode===null,'이야기와 탑은 전처럼 적힌 임자에게만');});
+
 // ── 장면 공격 ──
 const HAS=(()=>{const w=world('u202','story',{files:[...OLD,...SCENE,...HIT]});return Object.keys(w.A.pure.MOVES).filter(z=>w.F.pure.SCENES[z]);})();ok(HAS.length>=25,'장면 공격이 있는 보스',HAS.length);
 for(const kind of['door','tower'])for(const z of HAS)tryIt(kind+' 공격 '+z,()=>{const id=Z.F.pure.SCENES[z].id,w=world(z,kind,{id,files:[...OLD,...SCENE,...HIT]});let far=0;w.run(5);w.hits.length=0;const M=w.A.pure.MOVES[z],seen=[];for(const m of M){for(let i=0;i<1200&&w.A.inspect().now;i++)w.run(DT);const c0=w.A.cast(m.name);if(c0)seen.push(m.name);w.run(3.4,()=>{w.p.x=w.e.x+1.8;w.p.y=w.e.y+1.4;for(const q of w.look().things)far=Math.max(far,Math.hypot(q.x-w.C.x,q.y-w.C.y));});}

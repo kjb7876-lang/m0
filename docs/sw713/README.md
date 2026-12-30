@@ -86,10 +86,22 @@ for n in 620 1552 1559 1600 1671 1815 2951 3050; do node r96/qa/r$n/r$n-cpu-chec
 
 `__STORYWORLD_STORY_SET_R1740__.registerEpisode({episodeId, coreVersion:'1.0', storySetR1740:{zone,…}})` 은 덧붙이기만 한다. 이미 있는 지역·그림 이름과 겹치거나 모양이 틀리면 아무것도 바꾸지 않고 까닭을 돌려준다. 본편 묶음 11개가 쓰는 `register` 와 자료는 그대로다. 대본·보스 공격·보상은 아직 받지 않는다(각각 따로 검증하는 길이 있어야 한다).
 
+R3606: 독립 검수에서 모양이 틀린 자료(글자로 된 충돌 상자, 숫자가 아닌 빛 색 등)가 등록을 통과한 뒤 그 지역을 그릴 때 멈추는 것이 나와, 묶음의 모든 칸을 등록 전에 거른다. 좌표는 절댓값 4096 미만, 상자는 여유를 넣어 65536칸까지다. 본편 묶음 11개는 하나도 걸리지 않는다. 게임은 아직 이 길로 새 묶음을 부르지 않는다(자동으로 읽는 길은 없음). 검사는 `episode-shape.cjs`, 고치기 전 실패는 `fail-first-shape.txt`.
+
+### R3607: 사몽 보스 기술 '분신 여섯'
+
+| 흠 | 원인 | 고침 |
+|---|---|---|
+| 여섯 분신이 영웅을 가로지르는 약 0.2초 동안 화면 가운데가 새까맣게 덮여 영웅도 보스도 안 보임 | 짙기 .78 인 몸 여섯이 한자리에 겹침 | 영웅·보스 몸을 가린 만큼 옅게, 겹쳐도 합쳐서 .36 까지. 둘러섰을 때의 짙기와 피해 자리·시간은 그대로 |
+| 분신의 붉은 눈과 붉은 궤적이 잿빛으로 흐림(환도·EGO 를 조종할 때) | 적의 것이라는 표시가 없어 환도용 먹빛 색(R1095)이 보스 기술까지 물들임 | 분신·운석·촉수에 적 표시(`enemy:true`). 영웅 이펙트의 먹빛은 그대로 |
+| 궤적이 거의 안 보임 | 영웅 스킬용 '겹치면 옅게' 규칙을 탐 | 덮어 그리는 붉은 줄로, 그 규칙에서 뺌 |
+
+검사는 `clones.cjs`, 고치기 전 실패는 `fail-first-clones.txt`.
+
 ### 검사
 
 ```sh
-for t in budget motion scene review signal episode; do node r96/qa/sw713/$t.cjs || exit 1; done
+for t in budget motion scene review signal episode episode-shape clones; do node r96/qa/sw713/$t.cjs || exit 1; done
 ```
 
 `fail-first-review.txt`, `fail-first-round2.txt`(1차 심사 8.30 뒤), `fail-first-episode.txt` 가 고치기 전 실패 기록이다. CI 에서는 verify-cpu 의 SW38 검사 단계에서 함께 돈다.

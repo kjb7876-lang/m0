@@ -9,6 +9,8 @@ for v in rows:
   expected[v["path"]]=v["sha256"]
  if v["path"] == "survival-relic-r1482.js":
   expected[v["path"]]=v["sha256"]
+ if v['path'].startswith('props-3d-r3615') or v['path'].startswith('assets/r3615/'):
+  expected[v['path']]=v['sha256']
  if v['path'].startswith('story-set-r1740') or v['path'].startswith('story-plans-r1740') or v['path'].startswith('boss-rooms-r1741') or v['path'] in('wall-seams-r2760.js','samong-seats-r2760.js') or v['path'].startswith('assets/r1740/'):
   expected[v['path']]=v['sha256']
  if v["path"] == "hero-ascend-r1510.js":
@@ -59,7 +61,7 @@ for v in rows:
   expected[v["path"]]=v["sha256"]
  if v['path'] in ('sfx-r3290.js','door-orb-r3293.js','sfx-organic-r3295.js','clone-space-r3296.js') or v['path'].startswith(('assets/r3290/','assets/r3295/')):
   expected[v['path']]=v['sha256']
- if v['path'] in ('samong-judge-r1522-data.js','samong-bosses-r1522-data.js') or v['path'].startswith('assets/r1522/'):
+ if v['path'] in ('samong-judge-r1522-data.js','samong-bosses-r1522-data.js','samong-r1522-a4b1-data.js') or v['path'].startswith('assets/r1522/'):
   expected[v['path']]=v['sha256']
  if v['path']=='hero-sfx-r1476.js' or v['path'].startswith('assets/r1476/'):
   expected[v['path']]=v['sha256']
