@@ -269,28 +269,58 @@ const isRecord=o=>o!==null&&typeof o==='object'&&!Array.isArray(o);
 function registerEpisode(p){
  const bad=reason=>({ok:false,reason});
  if(!isRecord(p)||p.coreVersion!=='1.0'||typeof p.episodeId!=='string'||! /^[a-z0-9][a-z0-9_-]{2,63}$/.test(p.episodeId)||episodeIds.has(p.episodeId))return bad('episode-id-or-version');
- const src=p.storySetR1740;if(!isRecord(src)||!isRecord(src.zone)||!Object.keys(src.zone).length)return bad('missing-zones');
+ const src=p.storySetR1740;
  // Work on a fresh JSON snapshot before touching D. Never allow inherited/duplicate keys.
  let k;try{k=JSON.parse(JSON.stringify(src));}catch(_){return bad('non-json');}
+ // Validate the snapshot actually consumed by merge (including omitted JSON properties).
+ if(!isRecord(k)||!isRecord(k.zone)||!Object.keys(k.zone).length)return bad('missing-zones');
  for(const [section,rows] of Object.entries(k)){
   if(!Object.hasOwn(D,section)||!isRecord(rows))return bad('section:'+section);
-  for(const id of Object.keys(rows))if(!safeKey(id)||Object.hasOwn(D[section],id))return bad('collision:'+section+':'+id);
+  if(!isRecord(D[section])||(!Object.isExtensible(D[section])&&Object.keys(rows).length))return bad('locked:'+section);
+  for(const id of Object.keys(rows))if(!safeKey(id)||id in D[section])return bad('collision:'+section+':'+id);
  }
  const has=(s,id)=>safeKey(id)&&(Object.hasOwn(D[s],id)||Object.hasOwn(k[s]||{},id));
  const atlasPath=v=>typeof v==='string'&&v.startsWith('assets/')&&!v.includes('..')&&!v.includes('\\')&&/^[\w./-]+\.webp$/i.test(v);
+ // row, nearOf, hideOf and flat consume nested tuples, not just arrays.
+ const num=Number.isFinite,arr=Array.isArray,vec=(v,n)=>arr(v)&&v.length===n&&v.every(num);
+ const each=(v,test)=>v===undefined||arr(v)&&v.every(test);
+ const light=v=>arr(v)&&num(v[0])&&num(v[1])&&typeof v[2]==='string'&&vec(v[3],3);
+ // nearOf iterates integer cells with a stride of 4096. Reject non-advancing
+ // coordinates and unbounded boxes before the first spatial query.
+ const coord=x=>num(x)&&Math.abs(x)<4096;
+ const rect=v=>arr(v)&&v.length>=4&&v.slice(0,4).every(coord)&&v[0]<=v[2]&&v[1]<=v[3];
+ const indexBox=v=>rect(v)&&(v[2]-v[0]+4)*(v[3]-v[1]+4)<=65536;
+ const points=v=>arr(v)&&v.length>=4&&v.length%2===0&&v.every(num);
+ const strip=v=>arr(v)&&vec(v.slice(0,3),3)&&points(v[3]);
+ const texture=v=>arr(v)&&atlasPath(v[0])&&vec(v.slice(1,5),4);
+ const opt=o=>o==null||isRecord(o)&&['l','up','a'].every(f=>o[f]==null||num(o[f]));
  for(const [id,a] of Object.entries(k.atlas||{}))if(!Array.isArray(a)||!atlasPath(a[0])||a.length<4||a.slice(1,4).some(x=>!(Number.isFinite(x)&&x>0)))return bad('atlas:'+id);
  for(const [id,a] of Object.entries(k.art||{})){
   if(!Array.isArray(a)||!has('atlas',a[0])||a.length<7||a.slice(1,7).some(x=>!Number.isFinite(x))||a[1]<0||a[2]<0||a[3]<=0||a[4]<=0)return bad('art:'+id);
-  const im=(k.atlas||{})[a[0]]||D.atlas[a[0]];if(a[1]+a[3]>im[1]||a[2]+a[4]>im[2])return bad('art-bounds:'+id);
+  if(a[7]!=null&&!each(a[7],indexBox))return bad('art-foot:'+id);
+  if(a[9]!=null&&a[9]!==0&&(!vec(a[9],2)||!Number.isInteger(a[9][0])||a[9][0]<1||a[9][1]<=0))return bad('art-animation:'+id);
+  if(a[10]!=null&&a[10]!==0&&!light(a[10]))return bad('art-light:'+id);
+  if(a[11]!=null&&!vec(a[11],2))return bad('art-corner:'+id);
+  const im=(k.atlas||{})[a[0]]||D.atlas[a[0]];if(a[1]+a[3]*(a[9]?.[0]??1)>im[1]||a[2]+a[4]>im[2])return bad('art-bounds:'+id);
  }
  for(const [id,z] of Object.entries(k.zone)){
   if(!isRecord(z)||z.props!==undefined&&!Array.isArray(z.props))return bad('zone:'+id);
-  for(const q of z.props||[])if(!Array.isArray(q)||!has('art',q[0])||!Number.isFinite(q[1])||!Number.isFinite(q[2]))return bad('prop:'+id);
+  for(const q of z.props||[])if(!Array.isArray(q)||!has('art',q[0])||!coord(q[1])||!coord(q[2])||!opt(q[3]))return bad('prop:'+id);
+  if(!each(z.keep,v=>typeof v==='string')||!each(z.hide,v=>typeof v==='string'))return bad('hide:'+id);
+  if(!each(z.lights,light)||!each(z.solid,indexBox)||!each(z.shade,rect))return bad('geometry:'+id);
+  if(!each(z.open,rect)||z.apron!=null&&!rect(z.apron))return bad('roof:'+id);
+  if(!each(z.line,strip)||!each(z.beam,strip)||!each(z.walls,texture))return bad('surface:'+id);
+  if(!each(z.flow,v=>arr(v)&&atlasPath(v[0])&&strip(v.slice(1))))return bad('flow:'+id);
+  if(!each(z.decal,v=>texture(v)&&(!v[5]||isRecord(v[5])&&(!v[5].win||vec(v[5].win,4))&&(!v[5].rep||vec(v[5].rep,2)))))return bad('decal:'+id);
+  if(z.split&&(!num(z.split.x)||!vec(z.split.a,3)||!vec(z.split.b,3))||z.wash&&!vec(z.wash,3))return bad('split:'+id);
+  if(z.swap&&(!isRecord(z.swap)||Object.values(z.swap).some(v=>arr(v)?!has('art',v[0])||!opt(v[1]):!has('art',v))))return bad('swap:'+id);
+  const seat=k.seat?.[id];
+  if(seat!==undefined&&(!isRecord(seat)||Object.entries(seat).some(([i,t])=>!Object.hasOwn(z.props||[],i)||!/^\d+$/.test(i)||t!==0&&!(arr(t)&&coord(t[0])&&coord(t[1])))))return bad('seat:'+id);
  }
- for(const section of ['look','device','seat'])for(const id of Object.keys(k[section]||{}))if(!Object.hasOwn(k.zone,id))return bad('orphan:'+section+':'+id);
+ for(const section of ['look','device','seat'])for(const id of Object.keys(k[section]||{}))if(!Object.hasOwn(k.zone,id)||!isRecord(k[section][id]))return bad('orphan:'+section+':'+id);
  // Other episode domains (narrative triggers, boss attacks, rewards) require their own vetted loader.
  for(const field of ['narrativeTriggers','bossIdentity','bossSceneR2951','bossSceneAttackR3050','rewards','codexEntries'])
-  if(p[field]&&Object.keys(p[field]).length)return bad('unsupported-domain:'+field);
+  if(p[field]!=null&&(typeof p[field]!=='object'||Object.keys(p[field]).length))return bad('unsupported-domain:'+field);
  merge(k);memo=new WeakMap();looks();pilot();episodeIds.add(p.episodeId);
  return {ok:true,episodeId:p.episodeId,zones:Object.keys(k.zone)};
 }
