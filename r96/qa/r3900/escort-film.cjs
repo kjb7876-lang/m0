@@ -1,7 +1,7 @@
 // 영물 호위 장면 찍기(본편 쿼터뷰, 헤드리스). OLD=<옛 js 폴더>를 주면 그 파일로 바꿔 끼워 앞 화면을 찍는다.
-//  HERO=hwando MODE=stills|film OUT=<폴더> [OLD=<폴더>] node r96/qa/r3900/escort-film.cjs
+//  HERO=hwando MODE=stills|film [MORE=<한 번에 이어 찍을 영웅들>] OUT=<폴더> [OLD=<폴더>] node r96/qa/r3900/escort-film.cjs
 'use strict';const fs=require('fs'),path=require('path'),{chromium}=require('playwright');
-const E=process.env,out=E.OUT,heroes=[E.HERO||'hwando'],film=E.MODE==='film',url=E.SW_URL||'http://127.0.0.1:4410/m0/';fs.mkdirSync(out,{recursive:true});
+const E=process.env,out=E.OUT,heroes=[E.HERO||'hwando',...(E.MORE||'').split(',').filter(Boolean)],film=E.MODE==='film',url=E.SW_URL||'http://127.0.0.1:4410/m0/';fs.mkdirSync(out,{recursive:true});
 (async()=>{const b=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage']}),p=await b.newPage({viewport:{width:960,height:540},deviceScaleFactor:1.6});p.on('pageerror',e=>console.log('PAGEERR',e.message));p.setDefaultTimeout(100000);
  if(E.OLD)for(const f of fs.readdirSync(E.OLD))await p.route(u=>u.pathname.endsWith('/'+f),r=>r.fulfill({contentType:'text/javascript',body:fs.readFileSync(path.join(E.OLD,f))}));
  await p.addInitScript(()=>{for(const k of ['storyworld.r619.videopause','storyworld.r1036.entryvideo','storyworld.r309.opening','storyworld.r372.rootgate'])localStorage.setItem(k,'{"on":false}');});
@@ -17,7 +17,7 @@ const E=process.env,out=E.OUT,heroes=[E.HERO||'hwando'],film=E.MODE==='film',url
   q.info=()=>{const c=SpiritBeastPassive.visuals().find(v=>v.phase==='companion'||v.phase==='finish');if(!c)return null;const A=(ax,ay,bx,by)=>Math.round(Math.abs(Math.atan2(ax*by-ay*bx,ax*bx+ay*by))*57.3);return{phase:c.phase,field:c.field,hero:A(c.dx,c.dy,player.x-c.x,player.y-c.y),foe:A(c.dx,c.dy,q.foe.x-c.x,q.foe.y-c.y)};};});
  const frame=()=>p.evaluate(()=>new Promise(d=>{let n=0;const f=()=>++n>2?d():requestAnimationFrame(f);f();}));
  const shot=async n=>{await frame();await p.screenshot({path:path.join(out,n+'.jpg'),type:'jpeg',quality:92,clip:{x:300,y:80,width:360,height:300}});};
- for(const h of heroes){await p.evaluate(async h=>{player.x=88;player.y=60.5;cam.x=player.x;cam.y=player.y;const id=SpiritBeastPassive.catalog[h].id;await SpiritBeastRender.preload(id);__STORYWORLD_BEAST3D_R2860__.preload(id);},h);
+ for(const h of heroes){await p.evaluate(async h=>{player.hero=h;player.x=88;player.y=60.5;cam.x=player.x;cam.y=player.y;const id=SpiritBeastPassive.catalog[h].id;await SpiritBeastRender.preload(id);__STORYWORLD_BEAST3D_R2860__.preload(id);},h);
   await p.waitForFunction(h=>__STORYWORLD_BEAST3D_R2860__.ready(SpiritBeastPassive.catalog[h].id),h);
   const call=async()=>{await p.evaluate(()=>{const q=__q;q.step(1);for(let i=0;i<9&&!SpiritBeastPassive.visuals().length;i++){q.step(30);q.call();}});};
   if(!film){for(const [n,x,y] of [['오른쪽',3,-1.6],['위쪽',-2.4,-2.4],['아래쪽',2,2.2]]){await p.evaluate(([x,y])=>{__q.put(x,y);__q.step(240);__q.put(x,y);},[x,y]);await call();for(const [m,k] of [['나타남',13],['싸움',22]]){await p.evaluate(k=>__q.step(k),k);await shot(h+'-'+n+'-'+m);console.log(h,n,m,JSON.stringify(await p.evaluate(()=>__q.info())));}}continue;}
