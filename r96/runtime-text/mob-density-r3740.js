@@ -58,7 +58,7 @@ const kept=new WeakSet(),back={on:false,rooms:new WeakSet()}/* 이어하기로 �
 /* 방을 새로 만들거나 저장을 불러온 뒤 첫 장면 전에 한 번: 아직 다치지 않은 둘째 무리를 숨긴다 */
 function trim(r){const n=r.enemies.length;r.enemies=r.enemies.filter(e=>!(e.r3740Spare&&mine(e)&&!(e.hp<e.maxHp)&&!put(e,r)));stats.removed+=n-r.enemies.length;}
 function arm(r){const by=new Map(),st={squads:[],at:-1};rooms.set(r,st);if(!planOf(r)||(phaseOf(r)||'route')!=='route')return st;
- trim(r);
+ if(!back.rooms.has(r))trim(r);
  for(const e of r.enemies)if(e.r3740Late&&mine(e)&&up(e)&&!put(e,r)&&(e.spawnState==='active'||e.spawnState==='hidden')&&!(e.hp<e.maxHp)){if(!by.has(e.squadR373))by.set(e.squadR373,[]);by.get(e.squadR373).push(e);}
  for(const [id,late] of by){const first=r.enemies.filter(e=>e.squadR373===id&&!e.r3740Late);late.sort((a,b)=>!!a.squadLeaderR373-!!b.squadLeaderR373);const a=late[0].r373Anchor,c=fin(a?.x+a?.y)?{x:a.x,y:a.y}:{x:late[0].x,y:late[0].y};
   for(const e of late){e.spawnState='hidden';e.attack=null;waiting.add(e);}st.squads.push({id,first,late,size:first.length,c,spot:null,k:0,next:0});}
@@ -88,7 +88,7 @@ function waves(){const r=G(()=>room,null);if(!r||!Array.isArray(r.enemies)||G(()
   const e=q.late.shift();if(e){if(q.late.length===0)stats.waves++;come(e,q,r);q.next=t+WAVE.gap;}}
  for(let i=st.squads.length-1;i>=0;i--)if(!st.squads[i].late.length)st.squads.splice(i,1);}
 if(typeof tick==='function'){const base=tick;tick=function(...a){try{const r=G(()=>room,null);if(r&&Array.isArray(r.enemies)&&!rooms.has(r)&&!G(()=>loading,false))arm(r);}catch(e){fail(e);}const out=base.apply(this,a);try{waves();}catch(e){fail(e);}return out;};}
-/* 이어하기가 끝나는 그 순간의 수는 저장과 같아야 한다: 저장에 없던 원본 몹은 바로 뺀다. 저장에 있던 몹(이 규칙 전의 저장)은 그대로 되살아났다가 첫 장면(arm)이 솎는다. 숨기는 일도 첫 장면이 한다: 바깥 감싸기가 숨은 몹을 다시 깨운다 */
+/* 이어하기가 끝나는 그 순간의 수는 저장과 같아야 한다: 저장에 없던 원본 몹은 바로 뺀다. 저장에 살아 있던 몹(이 규칙 전의 저장)은 빼지 않는다: 이어한 사람 눈앞에서 몹이 사라지지 않게 그 지역만 예전 수로 끝까지 가고, 다음에 새로 들어설 때부터 솎는다. 숨기는 일도 첫 장면이 한다: 바깥 감싸기가 숨은 몹을 다시 깨운다 */
 if(typeof restoreSave==='function'){const base=restoreSave;restoreSave=async function(raw,...a){let out;back.on=true;try{out=await base.call(this,raw,...a);}finally{back.on=false;const r=G(()=>room,null);if(r&&typeof r==='object')back.rooms.add(r);}
  try{const r=G(()=>room,null);if(r&&Array.isArray(r.enemies)&&!rooms.has(r)&&planOf(r)&&(phaseOf(r)||'route')==='route'&&r.enemies.some(e=>e.r3740Spare)){const text=typeof raw==='string'?raw:JSON.stringify(raw??null),n=r.enemies.length;r.enemies=r.enemies.filter(e=>!(e.r3740Spare&&mine(e)&&!(e.hp<e.maxHp)&&!text.includes(JSON.stringify(e.id))));stats.removed+=n-r.enemies.length;}}catch(e){fail(e);}return out;};}
 /* 멀리서 오는 동안은 서둘러 걷는다 */
