@@ -78,8 +78,8 @@ function text(k){const m=touch();
  if(k==='walk')return m?{k:[],b:'걷기',s:'가고 싶은 곳을 누르면 걸어갑니다'}:{k:['↑','←','↓','→'],b:'걷기',s:'방향키 또는 가고 싶은 바닥 누르기'};
  if(k==='gate')return m?{k:[],b:'건너가기',s:'문을 누르면 다음 기억으로 건너갑니다'}:{k:[cap('interact')],b:'건너가기',s:'다음 기억으로 이어지는 문입니다'};
  if(k==='hit')return{k:[cap('attack')],b:blade()?'베기':'쏘기',s:blade()?'누르고 있으면 이어서 벱니다':'누르고 있으면 이어서 쏩니다'};
- if(k==='guard')return{k:[cap('guard')],b:'막기',s:'닿기 직전에 누르면 받아칩니다'};
- return{k:m?[]:[cap('blink')],b:'비키기',s:m?'휘두르는 순간 오른쪽 회피 단추를 누르세요':'휘두르는 순간 누르면 스치지 않습니다'};}
+ if(k==='guard')return{k:[cap('guard')],b:'막기',s:'닿기 직전에 공명 방어를 쓰면 받아칩니다'};
+ return{k:m?[]:[cap('blink')],b:'비키기',s:m?'휘두르는 순간 오른쪽 회피 단추를 누르세요':'휘두르는 순간 블링크로 비켜섭니다'};}
 const SERIF='"Nanum Myeongjo","SWFace","Noto Serif KR",AppleMyungjo,Batang,serif',INK='"SWInk","Nanum Brush Script","Nanum Myeongjo",serif',B='html #x2071';
 const css=[
  [B,`position:absolute;left:50%;bottom:calc(var(--x2071b,0px) + 10px);transform:translate(-50%,10px);z-index:19;display:grid;grid-template-columns:auto auto;align-items:center;justify-content:center;column-gap:16px;padding:16px 64px 15px;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .28s ease,transform .28s ease,visibility 0s .28s;background:radial-gradient(50% 50% at 50% 50%,rgba(6,7,9,.86),rgba(6,7,9,.6) 55%,rgba(6,7,9,0))`],
