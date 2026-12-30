@@ -705,9 +705,10 @@ function sizeFrom(i,rows,ppu,k,card,frames,frac=visibleFrac){const done=i.hs.len
 /** R2813: 2D 는 나타난 뒤 0.6초 동안 제 기준 키를 찾아가며 크기가 바뀐다(mob-dir-art-r1377 lock35). 처음 여섯 장면만 재고 굳히면 같은 몹이 만날 때마다 최대 25% 다르게 보였다.
  *  → 다 잰 뒤에도 같은 시트가 0.5초 넘게 고른 크기로 그려지고 그 값이 4% 넘게 다르면 천천히 따라간다. 숨쉬기·짧은 튐·칸 크기가 다른 시트·공격과 피격 자세에는 움직이지 않는다. */
 const sheetOf=c=>String(c?.sourcePath||'').replace(/:[^]*$/,'');
-function settleSize(i,rows,ppu,k,t){if(!(i.cellU>0)||!i.csP||i.guess||!(ppu>0)||!Number.isFinite(t))return false;
+/* R3491: 판(card)은 sizeFrom 이 몸 키로 재므로 여기서도 몸 키로 잰다. 칸 전체를 재면 0.5초 뒤부터 1.5~1.8배로 커졌다 */
+function settleSize(i,rows,ppu,k,t,card){if(!(i.cellU>0)||!i.csP||i.guess||!(ppu>0)||!Number.isFinite(t))return false;
  const L=i.rs??=[],last=L.length?L[L.length-1][0]:-Infinity;if(t<last){L.length=0;i.goalT=undefined;}
- if((i.pose==='idle'||i.pose==='walk')&&(t<last||t-last>=.045)){const c=rows.find(c=>(k.size||k.test).test(String(c.sourcePath||''))&&sheetOf(c)===i.csP),q=c?quadH(c)/ppu:0;
+ if((i.pose==='idle'||i.pose==='walk')&&(t<last||t-last>=.045)){const c=rows.find(c=>(k.size||k.test).test(String(c.sourcePath||''))&&sheetOf(c)===i.csP),q=c?(card?cardSize(c.points,card):quadH(c))/ppu:0;
   if(q>0){L.push([t,q]);while(L.length>8&&t-L[0][0]>.7)L.shift();
    if(L.length>=8&&t-L[0][0]>=.5){const s=L.map(x=>x[1]).sort((a,b)=>a-b),m=s[s.length>>1];if(s[s.length-2]/s[1]<1.04&&(t-i.goalT<1||Math.abs(m/(i.goalU||i.cellU)-1)>.04)){if(!(t-i.goalT<1))i.goalT=t;i.goalU=m;}}}}
  const dt=Math.max(0,Math.min(.1,t-i.settleT))||0;i.settleT=t;if(!i.goalU||i.goalU===i.cellU)return false;
@@ -877,7 +878,7 @@ function consume(r,commands){
   if(!i){try{i=create(eid,b.kid);{const e=enemyById(eid);if(e?.r2291&&!e.r2291.body&&window.__STORYWORLD_MOB_ROSTER_R2291__?.active(e))tintBody(i,e.r2291.tint);}i.born=stats.frames;i.salt=(Math.random()*12)|0;inst.set(eid,i);}catch(e){fail(e);continue;}}
   try{const e=enemyById(eid),dead=!!(e&&(e.hp<=0))||b.owner.alive===false;if(dead&&i.deadAt==null)i.deadAt=Number.isFinite(Number(e?.deadAt))?Number(e.deadAt):t;if(!dead)i.deadAt=null;
    if(dead&&t-i.deadAt>=(window.__STORYWORLD_BOSS_LIFE_R1484__?.deathHold?.(i,DEATH_HOLD)??DEATH_HOLD)){hide(i);i.seen=t;for(const c of b.rows)drop.add(c);continue;}
-   if(!dead){measure2D(i,b.rows);settleSize(i,b.rows,pxPerUnit(r),KINDS[i.kind],t);}window.__STORYWORLD_MOB3D_STYLE_R1325__?.sample?.(i,b.rows);
+   if(!dead){measure2D(i,b.rows);settleSize(i,b.rows,pxPerUnit(r),KINDS[i.kind],t,kinds[i.kind]?.card);}window.__STORYWORLD_MOB3D_STYLE_R1325__?.sample?.(i,b.rows);
    thin(i,dead||KINDS[i.kind]?.boss?0:leanLevel(rank,i.leanR3458||0));
    if(window.__STORYWORLD_MOB_DIM_R1385__?.prep?.('r1410',i,e,dead,stats.frames)===false){hide(i);i.seen=t;continue;}// R1783 무한생존: 크기를 다 잴 때까지는 2D 그림
    if(Number.isFinite(i.targetU))i.target=i.targetU*pxPerUnit(r);else if(Number.isFinite(i.tmpU))i.target=i.tmpU*pxPerUnit(r);

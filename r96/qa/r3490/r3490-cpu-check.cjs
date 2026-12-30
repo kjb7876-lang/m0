@@ -7,7 +7,7 @@ let n=0;const eq=(a,b,m)=>{assert.strictEqual(a,b,m);n++;},ok=(c,m)=>{assert.ok(
 function load({ls={},search='',webdriver=false,room={id:'ep1b03',layer:'STORY'},broken=false,twice=false,master=true}={}){
  const store={...ls},win={},styles=[],ctx={window:win,navigator:{webdriver},location:{search},room,console,performance:{now:()=>1},setInterval:()=>({unref(){}}),
   document:{head:{appendChild:e=>styles.push(e)},createElement:()=>({}),getElementById:id=>styles.find(e=>e.id===id)||null,querySelector:()=>null,body:{classList:{contains:()=>false}}},
-  localStorage:{getItem:k=>{if(broken)throw Error('막힘');return k in store?store[k]:null;},setItem:(k,v)=>{if(broken)throw Error('막힘');store[k]=String(v);}}};
+  localStorage:{getItem:k=>{if(broken)throw Error('막힘');return k in store?store[k]:null;},setItem:(k,v)=>{if(broken)throw Error('막힘');store[k]=String(v);},removeItem:k=>{delete store[k];}}};
  for(const f of ['mob-3d-zone-r1326.js','mob-dim-rule-r1385.js','mob-scope-r1389.js',...(master?['mob3d-master-r1396.js']:[]),F,...(twice?[F]:[])])vm.runInNewContext(fs.readFileSync(CS+f,'utf8'),ctx);
  const css=styles.filter(e=>e.id==='r3490Css').map(e=>e.textContent).join('');
  return {M:win.__STORYWORLD_MOB3D_MASTER_R1396__,A:win.__STORYWORLD_MOB3D_ONLY_R3490__,D:()=>win.__STORYWORLD_MOB_DIM_R1385__,store,css,styles,trash:()=>win.__STORYWORLD_MOB_DIM_R1385__.use('r1316','trash',false)};}
@@ -27,6 +27,7 @@ for(const v of ['','null','OFF'])eq(load({ls:{[KEY]:v}}).M.on(),true,'뜻 없는
 load({master:false});n++;
 // 5) 되돌리기: 열쇠 하나로 버튼과 2D 선택이 돌아온다
 {const a=load({ls:{[KEY]:'off',[BACK]:'on'}});eq(a.M.on(),false,'되돌리면 2D 선택이 살아남');eq(a.css,'','버튼 다시 보임');eq(a.A.active(),false,'꺼짐');}
+{const a=load({ls:{[KEY]:'off'}});a.store[BACK]='on';const b=load({ls:a.store});eq(b.M.on(),false,'이 판을 연 뒤에 되돌려도 2D 선택이 돌아옴');eq(WAS in b.store,false,'적어 둔 값은 한 번만 씀');b.M.set(true);eq(load({ls:b.store}).M.on(),true,'되돌린 뒤 3D 를 고르면 그대로 3D');}
 // 6) 회귀: 자동 검사 브라우저와 주소 지정은 예전 그대로(기존 장면 검사가 2D·3D 를 골라 찍는다)
 {const a=load({webdriver:true});eq(a.M.mode(),'legacy','자동 검사 기본 그대로');eq(a.css,'','자동 검사 화면 그대로');}
 {const a=load({webdriver:true,ls:{[KEY]:'off'}});eq(a.M.on(),false,'자동 검사가 고른 2D 그대로');}
