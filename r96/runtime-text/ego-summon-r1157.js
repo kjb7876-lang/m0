@@ -184,7 +184,7 @@ function drawSummon(p){const s=p.r1157Ref;if(!s||!s.body||typeof project!=='func
  if(shown){ctx.save();try{ctx.globalAlpha*=clamp(.25+.75*fade,0,1);as(s,()=>drawHero());}finally{ctx.restore();}}
  // 아군 표시(UX): 머리 위 영웅 이름 + 남은 시간 막대(흰→언주 붉은빛). 적 체력 막대와 헷갈리지 않게 가늘고 이름과 붙여 둔다.
  if(shown)sc({id:'r1157:tag:'+s.body.id,kind:'effect',pxfSide:'hero',x:at.x,y:at.y+.02},()=>{ctx.save();try{const y=q.y-AH*1.18,w=AH*.62,k=clamp(left/Math.max(.01,s.until-s.t0),0,1);ctx.globalAlpha=fade;ctx.globalCompositeOperation='source-over';
-  ctx.font='600 '+Math.round(clamp(11*z,9,14))+'px sans-serif';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='rgba(18,12,14,.85)';const name='환수 · '+G(()=>HEROES[s.hero].name,s.hero);
+  ctx.font='600 '+Math.round(clamp(11*z,9,14))+'px "Nanum Myeongjo","SWFace","Noto Serif KR",Batang,serif';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='rgba(18,12,14,.85)';const name='환수 · '+G(()=>HEROES[s.hero].name,s.hero);
   if(typeof ctx.strokeText==='function')ctx.strokeText(name,q.x,y);ctx.fillStyle='rgba(255,236,232,.95)';ctx.fillText(name,q.x,y);
   ctx.fillStyle='rgba(18,12,14,.75)';ctx.fillRect(q.x-w/2-1,y+4,w+2,4);ctx.fillStyle=k>.3?'rgba(255,226,220,.95)':'rgba(214,64,72,.95)';ctx.fillRect(q.x-w/2,y+5,w*k,2);}finally{ctx.restore();}});
  const gk=age<SH.gate.dur?age/SH.gate.dur:left<SH.gate.dur?1-left/SH.gate.dur:-1;

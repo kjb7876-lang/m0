@@ -14,12 +14,12 @@ S=None;LN=0
 def skeleton():
     global S,LN
     human(hip=.76,spine=.86,chest=.98,neck=1.22,head=1.30,sx=.10,sy=1.05,sz=0.,el=(.20,.90,0),wr=(.24,.78,.05),tx=.05,ty=.72,kn=(.05,.45,.02),an=(.05,.12,0),toe=.06)
-    S=Snake(path(),30,RD,up0=.55);LN=S.len(S.dense(path(),6));S.L=S.len(S.C0);H=J['hd'][1];J['jw']=('hd',H+V(0,-.035,.02))
+    S=Snake(path(),30,RD,up0=.55,rest=straight(NK,.20,3.4));LN=S.len(S.dense(path(),6));H=J['hd'][1];J['jw']=('hd',H+V(0,-.035,.02))
     P=[V(*p) for p in AR]
     for i in range(6):J[f'ar{i}']=('root' if i==0 else f'ar{i-1}',P[i].copy())
     for s,n in ((1,'L'),(-1,'R')):
         for j,(a,l,u) in enumerate(((.45,.36,.10),(1.15,.40,.0),(1.9,.34,-.08))):
-            b=H+V(s*.060*np.sin(a),.050*np.cos(a),-.035);chain(f'mn{n}{j}','hd',[b,b+V(s*.10*np.sin(a),.09*np.cos(a)+.02,-l*.33),b+V(s*.17*np.sin(a),.12*np.cos(a)+u*.5,-l*.72),b+V(s*.20*np.sin(a),.10*np.cos(a)+u+.04,-l*1.05)],K=120.,C=8.,g=.12,vmax=3.)
+            b=H+V(s*.060*np.sin(a),.050*np.cos(a),-.041);chain(f'mn{n}{j}','hd',[b,b+V(s*.10*np.sin(a),.09*np.cos(a)+.02,-l*.33),b+V(s*.17*np.sin(a),.12*np.cos(a)+u*.5,-l*.72),b+V(s*.20*np.sin(a),.10*np.cos(a)+u+.04,-l*1.05)],K=120.,C=8.,g=.12,vmax=3.)
 sect=lambda f,a:(1.03,.96)
 G=G2=None;SK=[]
 def shape():
@@ -72,22 +72,22 @@ def shape():
         o=np.zeros((len(Q),len(NAMES)));d=((Q[:,None]-C[None])**2).sum(-1).argmin(1);y=np.clip(t[d]-.5,0,5);i=np.minimum(y.astype(int),4);f=y-i;f=f*f*(3-2*f);k=np.arange(len(Q))
         o[k,[IX[f'ar{a}'] for a in i]]=1-f;o[k,[IX[f'ar{a+1}'] for a in i]]+=f;return o
     part(h_,['arc'],2100,aw,'arc',1.3)
-TC=dict(deep=V(34,46,42),jade=V(90,114,104),pale=V(158,178,158),brz=V(112,86,50),gold=V(138,108,62),goldh=V(202,170,112),cloth=V(74,60,48),clothd=V(36,30,28),edge=V(140,112,76))
+TC=dict(deep=V(24,46,46),jade=V(70,112,108),pale=V(140,176,162),brz=V(112,86,50),gold=V(120,92,50),goldh=V(172,142,90),cloth=V(74,60,48),clothd=V(36,30,28),edge=V(140,112,76))
 def color(p,q,n,lu,I):
     k=p['kind'];m=len(q);f0,f1=fbm(q,4,1),fbm(q,16,2);l=np.clip(n@V(-.42,.80,.43),-.6,1)
     if k=='eye':return np.tile(V(255,206,110),(m,1))
     if k=='gut':return np.tile(V(60,24,24),(m,1))
     if k=='fang':return np.tile(V(222,212,186),(m,1))
     if k=='body':
-        a,s=lu[:,0],lu[:,1];fr=1-s/S.L;h,t,e=scales(a,s,None,n=12,ln=.098);b=mixc(np.tile(TC['jade'],(m,1)),TC['deep'],np.clip(.34-f0*1.2+(h-.5)*.5,0,1)*.85);b=mixc(b,TC['pale'],np.clip((t-.30)*1.2,0,1)*np.clip(e*1.5,0,1)*np.clip(.36+n[:,1]*.40+f0*.5,0,1)*.7);g=np.clip(1-fr/.30,0,1);b=mixc(b,TC['gold'],g*.55*np.clip((t-.2)*1.6,0,1))
-        b=b*np.interp(t,[0,.16,.45,1],[.44,.80,1.04,1.12])[:,None]*(.88+.24*h)[:,None];b=mixc(b,TC['brz'],np.clip(1-e/.24,0,1)*(.35+.4*g));b=mixc(b,(18,20,18),np.clip(1-e/.11,0,1)*.75);sc=np.abs(((s/.070)%1)-.5)*2;be=mixc(np.tile(V(126,118,92),(m,1)),(44,40,34),np.clip((sc-.70)/.25,0,1)*.85);b=mixc(b,be,np.clip((np.abs(a)-.76)/.03,0,1)*np.clip((.42-fr)/.05,0,1));return b*(.64+.54*l)[:,None]
+        a,s=lu[:,0],lu[:,1];fr=1-s/S.L;h,t,e=scales(a,s,None,n=9,ln=.140);b=mixc(np.tile(TC['jade'],(m,1)),TC['deep'],np.clip(.34-f0*1.2+(h-.5)*.5,0,1)*.85);b=mixc(b,TC['pale'],np.clip((t-.30)*1.2,0,1)*np.clip(e*1.5,0,1)*np.clip(.36+n[:,1]*.40+f0*.5,0,1)*.7);g=np.clip(1-fr/.30,0,1);b=mixc(b,TC['gold'],g*.55*np.clip((t-.2)*1.6,0,1))
+        b=b*np.interp(t,[0,.16,.45,1],[.44,.80,1.04,1.12])[:,None]*(.72+.52*h)[:,None];b=mixc(b,TC['brz'],np.clip(1-e/.24,0,1)*(.35+.4*g));b=mixc(b,(18,20,18),np.clip(1-e/.17,0,1)*.88);sc=np.abs(((s/.070)%1)-.5)*2;be=mixc(np.tile(V(126,118,92),(m,1)),(44,40,34),np.clip((sc-.70)/.25,0,1)*.85);b=mixc(b,be,np.clip((np.abs(a)-.76)/.03,0,1)*np.clip((.42-fr)/.05,0,1));return b*(.64+.54*l)[:,None]*(1-.72*S.occ(a,s))[:,None]
     if k=='mane':
         u,t=lu[:,0],lu[:,1];b=mixc(np.tile(V(72,72,58),(m,1)),TC['gold'],np.clip(.25+t*.6+f0*.6,0,1));b=mixc(b,TC['goldh'],np.clip(1-np.abs(u)/.12,0,1)*.45+np.clip((np.abs(u)-.75)/.2,0,1)*.45);b=b*(1-.2*np.clip(np.sin(u*14+t*4),0,1))[:,None]*np.interp(t,[0,.2,.6,1],[.5,.82,1.,1.1])[:,None]*(.72+.44*l)[:,None];return b*np.where(I>=p['half'],.5,1.)[:,None]
     if k in('cloth','strap'):
         u,x=lu[:,0],lu[:,1];b=mixc(np.tile(TC['cloth'],(m,1)),TC['clothd'],np.clip(.35-f0*1.2-f1*.4,0,1));ed=np.abs(u) if k=='strap' or p['seed']>=300 else u;b=mixc(b,TC['edge'],np.clip((ed-.78)/.18,0,1)*.65);r=np.sin((x*70 if k=='cloth' else u*7+f1*2)+f1*4);b=b*(1-.24*np.clip(r,0,1))[:,None]*(.74+.46*np.maximum(l,-l*.4))[:,None];return b*np.where(I>=p['half'],.55,1.)[:,None]
     if k=='arc':
         q2,N,ao,cv,cw=field(G2,q,n);b=mixc(np.tile(TC['brz'],(m,1)),TC['gold'],np.clip(.55+f0+f1*.5,0,1));b=mixc(b,TC['goldh'],np.clip(cv*1.3+.15,0,1)*.75);b=mixc(b,(58,70,58),np.clip(f1*1.6-.2+ao*.6,0,1)*.45);return finish(b,N,n,ao,cv,cw,1.1,1.)
-    q2,N,ao,cv,cw=field(G,q,n);x=q2-J['hd'][1];b=mixc(np.tile(TC['jade'],(m,1)),TC['gold'],np.clip(.62+f0+x[:,1]*3,0,1));b=mixc(b,TC['goldh'],np.clip(cv*1.3+cw*.25+.25,0,1)*.75);b=mixc(b,(96,50,34),np.clip(1-np.abs(x[:,1]+.040)/.007,0,1)*(x[:,2]>.05)*.7);return finish(b,N,n,ao,cv,cw,1.15,1.)
+    q2,N,ao,cv,cw=field(G,q,n);x=q2-J['hd'][1];b=mixc(np.tile(TC['jade'],(m,1)),TC['gold'],np.clip(.45+f0+x[:,1]*3,0,1));b=mixc(b,TC['goldh'],np.clip(cv*1.3+cw*.25+.25,0,1)*.75);b=mixc(b,(96,50,34),np.clip(1-np.abs(x[:,1]+.040)/.007,0,1)*(x[:,2]>.05)*.7);return finish(b,N,n,ao,cv,cw,1.15,1.)
 def sway(t,A,base=NK):return [V(*p_)+V(.046*S_(t,-.07*i),.024*S_(2*t,-.05*i-.1),.034*S_(t,.25-.07*i))*A*[0,.12,.42,.78,.96,1.][i] for i,p_ in enumerate(base)]
 def tail(t,A,tl=TL):return [V(*p_)+V(.03*S_(2*t,-.08*(7-i)),.022*S_(t,.1*i),.03*S_(t,-.10*(7-i)+.2))*A*[1.,1,.9,.75,.55,.35,.15,0][i] for i,p_ in enumerate(tl)]
 def idle(t):
@@ -115,4 +115,4 @@ def clips():
     t1=[(-.66,.62,.44),(-.60,.67,.38),(-.56,.74,.32),(-.62,.78,.27),(-.72,.70,.24),(-.74,.56,.21),(-.68,.42,.17),(-.62,.28,.14)];t2=[(-.98,.06,.62),(-.90,.06,.60),(-.84,.06,.54),(-.84,.07,.46),(-.86,.08,.38),(-.82,.10,.30),(-.74,.14,.22),(-.64,.17,.15)]
     DT=track([(0,R),(.12,dict(A0(nk=d1),hd=(-26,10,6),jw=44.,sg=1.,ar=(-10,0,-4,-3),limp=0.)),(.38,dict(A0(nk=d2,flat=.3),hd=(22,-6,-12),jw=28.,ar=(-14,0,-6,-3),sg=.6,limp=.15)),(.62,dict(A0(nk=d3,tl=t1,flat=.9),hd=(16,-4,-30),jw=20.,ar=(-50,0,-8,-2),sg=.1,ay=-.08,limp=.7)),(.84,dict(A0(nk=d4,tl=t2,flat=1.6),hd=(6,0,-46),jw=24.,ar=(-86,0,-8,-1),sg=0.,ay=-.225,ax=.02,az=-.06,limp=1.)),(.94,dict(A0(nk=[V(*x)+V(0,.02*i/5,0) for i,x in enumerate(d4)],tl=t2,flat=1.6),hd=(-4,0,-44),jw=18.,ar=(-81,0,-8,-1),ay=-.22)),(1.08,dict(A0(nk=d4,tl=t2,flat=1.6),hd=(6,3,-49),jw=16.,ar=(-86.5,0,-8,-1),ay=-.225)),(1.6,dict(hd=(6,4,-50),jw=14.,limp=1.))],1.6)
     return [('Idle',idle,3.2,True,30),('Walk',walk,WT,True,60),('Attack',AT,1.,False,60),('Hit',HT,.44,False,60),('Death',DT,1.6,False,60)]
-TONE=(1.,1.05)
+TONE=(.86,1.10,1.10)

@@ -82,7 +82,7 @@ def bake(uv,src):
             if abs(d)<1e-6:continue
             w1=((q[:,0]-a[0])*(c[1]-a[1])-(q[:,1]-a[1])*(c[0]-a[0]))/d;w2=((b[0]-a[0])*(q[:,1]-a[1])-(b[1]-a[1])*(q[:,0]-a[0]))/d;w=np.stack([1-w1-w2,w1,w2],1);m=w.min(1)>-.30
             w=np.clip(w[m],0,1);w/=w.sum(1,keepdims=True);X.append(xx.ravel()[m]);Y.append(yy.ravel()[m]);B.append(w);I.append(np.full(m.sum(),f))
-        X,Y,B,I=map(np.concatenate,(X,Y,B,I));t=T[I];p3=np.einsum('ij,ijk->ik',B,P[t]);nn=nz(np.einsum('ij,ijk->ik',B,CN[I]));lu=np.einsum('ij,ijk->ik',B,p['luf'][I] if 'luf' in p else p['lu'][t]) if 'lu' in p or 'luf' in p else None
+        X,Y,B,I=map(np.concatenate,(X,Y,B,I));t=T[I];p3=np.einsum('ij,ijk->ik',B,P[t]);CI=np.einsum('fkab,fkb->fka',p['turn'][T],CN) if 'turn' in p else CN;nn=nz(np.einsum('ij,ijk->ik',B,CI[I]));lu=np.einsum('ij,ijk->ik',B,p['luf'][I] if 'luf' in p else p['lu'][t]) if 'lu' in p or 'luf' in p else None
         p['CN']=CN;c=color(p,p3,nn,lu,I);img[Y,X]=c;mask[Y,X]=True
         if 'off' in p:p['P']=p['P']+p['off']
     ix=edt(~mask,return_distances=False,return_indices=True);return np.clip(img[ix[0],ix[1]],0,255)

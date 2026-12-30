@@ -19,7 +19,7 @@ S=None;LN=0
 def skeleton():
     global S,LN
     human(hip=.76,spine=.86,chest=.98,neck=1.22,head=1.30,sx=.10,sy=1.05,sz=0.,el=(.20,.90,0),wr=(.24,.78,.05),tx=.05,ty=.72,kn=(.05,.45,.02),an=(.05,.12,0),toe=.06)
-    S=Snake(path(),30,RD);LN=S.len(S.dense(path(),6));S.L=S.len(S.C0);J['jw']=('hd',J['hd'][1]+V(0,-.045,.02))
+    S=Snake(path(),30,RD,rest=straight(NK,.17,3.4));LN=S.len(S.dense(path(),6));J['jw']=('hd',J['hd'][1]+V(0,-.045,.02))
 def sect(f,a):
     h=np.exp(-((f-.13)/.09)**2);return 1.+.22*h,.94-.10*h   # 목덜미가 옆으로 넓다
 G=None
@@ -30,19 +30,20 @@ def shape():
     # 목 뒤 판비늘: 가운데 줄은 크고, 양옆 줄은 엇갈려 덮는다
     fs=np.linspace(.035,.345,13)
     for i,f in enumerate(fs):
-        g=1.-.35*max(0,(i-7)/6);S.blade(f,0,.235*g,.105*g,.052*g,'plate',100+i,lift=.45,fold=.42,sect=sect,n=7,nu=1,den=1.5,prof=(.70,1.,1.04,.86,.60,.03))
+        g=1.-.35*max(0,(i-7)/6);S.blade(f,0,.265*g,.150*g,.062*g,'plate',100+i,lift=.45,fold=.42,sect=sect,n=7,nu=1,den=1.5,prof=(.70,1.,1.04,.86,.60,.03))
     for i,f in enumerate(np.linspace(.045,.335,12)):
         g=1.-.35*max(0,(i-7)/5)
-        for s in (1,-1):S.blade(f,s*.98,.215*g,.098*g,.060*g,'plate',130+i*2+(s>0),lift=.5,fold=.40,sect=sect,n=7,nu=1,den=1.4,lean=s*.10,prof=(.70,1.,1.02,.84,.58,.03))
+        for s in (1,-1):S.blade(f,s*1.05,.250*g,.140*g,.066*g,'plate',130+i*2+(s>0),lift=.5,fold=.40,sect=sect,n=7,nu=1,den=1.4,lean=s*.10,prof=(.70,1.,1.02,.84,.58,.03))
     for i,f in enumerate(np.linspace(.06,.30,7)):
-        for s in (1,-1):S.blade(f,s*1.72,.17,.062,.045,'plate',160+i*2+(s>0),lift=.5,fold=.38,sect=sect,n=6,nu=1,den=1.2,lean=s*.12)
+        for s in (1,-1):S.blade(f,s*1.85,.20,.085,.050,'plate',160+i*2+(s>0),lift=.5,fold=.38,sect=sect,n=6,nu=1,den=1.2,lean=s*.12)
     # 머리
+    n0=len(PARTS)
     G=g=Grid(H+V(-.20,-.17,-.16),H+V(.20,.17,.36),.0052);p=lambda x,y,z:H+V(x,y,z)
     g.cone('skull',p(0,.0,-.07),p(0,.012,.09),.088,.098,.01,(1.10,.80,1));g.cone('skull',p(0,.010,.09),p(0,-.022,.285),.086,.044,.03,(1.18,.66,1))
     for s in (1,-1):
         g.cone('skull',p(s*.075,-.018,.0),p(s*.070,-.022,.10),.046,.036,.03);g.cone('skull',p(s*.040,.062,.02),p(s*.082,.030,.165),.022,.013,.014)   # 볼·눈썹뼈
         g.cone('skull',p(s*.074,.016,.150),p(s*.076,.012,.128),.017,.017,.006,cut=True);g.cone('skull',p(s*.026,-.006,.312),p(s*.020,-.004,.296),.009,.007,.004,cut=True)
-        g.cone('eye',p(s*.069,.017,.132),p(s*.066,.015,.150),.0125,.0125,.004);g.cone('fang',p(s*.036,-.040,.245),p(s*.034,-.112,.262),.0125,.002,.003);g.cone('fang',p(s*.050,-.040,.195),p(s*.050,-.078,.203),.009,.002,.003)
+        g.cone('eye',p(s*.070,.020,.128),p(s*.068,.016,.154),.0155,.0150,.004);g.cone('fang',p(s*.036,-.040,.245),p(s*.034,-.112,.262),.0125,.002,.003);g.cone('fang',p(s*.050,-.040,.195),p(s*.050,-.078,.203),.009,.002,.003)
     g.cone('skull',p(0,.070,-.02),p(0,.022,.23),.016,.009,.016);g.slab('skull',p(0,-.078,.16),np.eye(3),(.09,.036,.17),.01,cut=True,sm=.012)
     g.cone('jaw',p(0,-.062,.0),p(0,-.074,.10),.062,.060,.01,(1.12,.52,1));g.cone('jaw',p(0,-.074,.10),p(0,-.070,.262),.060,.033,.02,(1.14,.46,1))
     for s in (1,-1):g.cone('fangj',p(s*.030,-.062,.246),p(s*.031,-.030,.254),.009,.002,.003)
@@ -52,23 +53,26 @@ def shape():
     # 머리 둘레 판비늘 갓
     for i,(a,l,w_,z0) in enumerate([(0,.235,.085,.01),(.62,.245,.080,.0),(-.62,.245,.080,.0),(1.22,.230,.074,-.01),(-1.22,.230,.074,-.01),(1.85,.185,.060,-.01),(-1.85,.185,.060,-.01),(.32,.17,.055,.07),(-.32,.17,.055,.07)]):
         d=V(np.sin(a),np.cos(a),0);b=p(0,0,z0)+d*V(.088,.066,0);t=np.linspace(0,1,7)[:,None];C=b+d*(-.012+.115*t+.030*t*t)*(l/.235)+V(0,0,-1)*(t*l*.86);leaf(C,np.interp(t[:,0],[0,.2,.45,.7,.86,1],[.60,.95,1,.78,.45,.02])*w_,nz(d+V(0,0,.35)),lambda x:{'hd':1.},'plate',200+i,fold=.42,th=.007,nu=1,jag=.05,den=1.7)
-TC=dict(deep=V(17,26,34),teal=V(36,76,84),sky=V(96,140,142),gold=V(136,112,66),goldh=V(206,182,126),olive=V(76,70,44),bel=V(84,88,78))
+    for p_ in PARTS[n0:]:p_['P']=H+(p_['P']-H)*HS;p_['hs']=1
+HS=1.24
+TC=dict(deep=V(14,24,38),teal=V(28,74,92),sky=V(92,150,160),gold=V(136,112,66),goldh=V(206,182,126),olive=V(76,70,44),bel=V(84,88,78))
 def color(p,q,n,lu,I):
     k=p['kind'];m=len(q)
+    if p.get('hs'):q=J['hd'][1]+(q-J['hd'][1])/HS
     if k=='eye':return np.tile(V(150,240,250),(m,1))
     if k=='gut':return np.tile(V(58,20,26),(m,1))
     if k=='fang':return mixc(np.tile(V(222,212,188),(m,1)),(120,96,70),np.clip(fbm(q,30)+.2,0,1)*.5)
     f0,f1=fbm(q,4,1),fbm(q,16,2)
     if k=='body':
-        a,s=lu[:,0],lu[:,1];h,t,e=scales(a,s,None,n=13,ln=.082);b=mixc(np.tile(TC['deep'],(m,1)),TC['teal'],np.clip(.42+f0*1.1+(h-.5)*.5,0,1));b=mixc(b,TC['sky'],np.clip((t-.35)*1.3,0,1)*np.clip(e*1.6,0,1)*np.clip(.25+n[:,1]*.45+f0*.5,0,1)*.75)
-        b=b*np.interp(t,[0,.16,.45,1],[.42,.78,1.05,1.16])[:,None]*(.86+.28*h)[:,None];b=mixc(b,(10,14,20),np.clip(1-e/.16,0,1)*.78)
+        a,s=lu[:,0],lu[:,1];h,t,e=scales(a,s,None,n=9,ln=.125);b=mixc(np.tile(TC['deep'],(m,1)),TC['teal'],np.clip(.42+f0*1.1+(h-.5)*.5,0,1));b=mixc(b,TC['sky'],np.clip((t-.35)*1.3,0,1)*np.clip(e*1.6,0,1)*np.clip(.50+n[:,1]*.45+f0*.5,0,1)*.85)
+        b=b*np.interp(t,[0,.16,.45,1],[.42,.78,1.05,1.16])[:,None]*(.68+.60*h)[:,None];b=mixc(b,(6,9,14),np.clip(1-e/.20,0,1)*.85)
         ab=np.abs(a);sc=np.abs(((s/.062)%1)-.5)*2;be=mixc(np.tile(TC['bel'],(m,1)),(38,44,46),np.clip((sc-.72)/.25,0,1)*.9)*(.80+.3*f1)[:,None];b=mixc(b,be,np.clip((ab-.74)/.03,0,1))
         gl=np.clip(1-ab/.42,0,1)*np.clip((s/S.L-.52)/.14,0,1);b=mixc(b,TC['olive'],gl*.55)
-        l=np.clip(n@V(-.42,.80,.43),-.6,1);return b*(.66+.52*l)[:,None]
+        l=np.clip(n@V(-.42,.80,.43),-.6,1);return b*(.66+.52*l)[:,None]*(1-.72*S.occ(a,s))[:,None]
     if k=='plate':
         u,t=lu[:,0],lu[:,1];b=mixc(np.tile(TC['olive'],(m,1)),TC['gold'],np.clip(.25+t*.75+f0*.7,0,1));b=mixc(b,TC['teal'],np.clip(.5-t*1.1+f0,0,1)*.40);b=mixc(b,TC['goldh'],np.clip((np.abs(u)-.72)/.2,0,1)*np.clip(t*1.6,0,1)*.70);b=mixc(b,TC['goldh'],np.clip(1-np.abs(u)/.09,0,1)*np.clip(t*1.4,0,1)*.55)
         r=np.sin(t*46+np.abs(u)*9+f1*3);b=b*(1-.16*np.clip(r,0,1))[:,None];b=mixc(b,(30,26,20),np.clip(f1*1.5-.35,0,1)*.45);b=b*np.interp(t,[0,.18,.5,1],[.40,.72,1.,1.12])[:,None];l=np.clip(n@V(-.42,.80,.43),-.6,1);b=b*(.72+.46*l)[:,None];return b*np.where(I>=p['half'],.42,1.)[:,None]
-    q2,N,ao,cv,cw=field(G,q,n);x=q2-J['hd'][1];b=mixc(np.tile(TC['deep'],(m,1)),TC['teal'],np.clip(.55+f0+f1*.5,0,1));h,t,e=scales(np.arctan2(x[:,0],x[:,1]+.02)/np.pi,-x[:,2]*-1+0,None,n=9,ln=.046);b=b*np.interp(t,[0,.2,1],[.62,.95,1.18])[:,None];b=mixc(b,(12,18,24),np.clip(1-e/.2,0,1)*.6);b=mixc(b,TC['sky'],np.clip(cv*1.2+cw*.2+.1,0,1)*.65);b=mixc(b,TC['goldh'],np.clip(1-np.abs(x[:,1]+.040)/.007,0,1)*(x[:,2]>.06)*.45);return finish(b,N,n,ao,cv,cw,1.1,1.)
+    q2,N,ao,cv,cw=field(G,q,n);x=q2-J['hd'][1];b=mixc(np.tile(TC['deep'],(m,1)),TC['teal'],np.clip(.55+f0+f1*.5,0,1));h,t,e=scales(np.arctan2(x[:,0],x[:,1]+.02)/np.pi,-x[:,2],None,n=8,ln=.066);b=mixc(b,TC['sky'],np.clip((t-.4)*1.4,0,1)*.55);b=b*np.interp(t,[0,.2,1],[.50,.90,1.25])[:,None]*(.72+.5*h)[:,None];b=mixc(b,(12,18,24),np.clip(1-e/.24,0,1)*.85);b=mixc(b,TC['sky'],np.clip(cv*1.2+cw*.2+.1,0,1)*.65);b=mixc(b,TC['goldh'],np.clip(1-np.abs(x[:,1]+.040)/.007,0,1)*(x[:,2]>.06)*.45);ey=np.linalg.norm(np.abs(x)*V(1,1,1)*np.sign(V(1,1,1))-np.abs(V(.069,.018,.142)),axis=1);b=finish(b,N,n,ao,cv,cw,1.1,1.);return mixc(b,(120,236,250),np.clip(1-(ey-.014)/.018,0,1)**1.5*.85*(x[:,2]>.08))
 # ── 동작
 def sway(t,A,ph=0.,base=NK):
     o=[]
@@ -104,4 +108,4 @@ def clips():
     t1=[(.62,.70,.40),(.66,.54,.30),(.60,.36,.24),(.55,.22,.20)];t2=[(.92,.055,.52),(.82,.07,.42),(.68,.11,.32),(.56,.150,.24)]
     DT=track([(0,R),(.12,dict(A0(nk=d1),hd=(-26,10,6),jw=46.)),(.38,dict(A0(nk=d2),hd=(24,-6,-14),jw=30.)),(.62,dict(A0(nk=d3,tl=t1,flat=.5),hd=(16,-4,-34),jw=22.)),(.84,dict(A0(nk=d4,tl=t2,flat=1.),hd=(4,0,-52),jw=26.)),(.94,dict(A0(nk=[V(*x)+V(0,.022*i/5,0) for i,x in enumerate(d4)],tl=t2,flat=1.),hd=(-5,0,-50),jw=20.)),(1.08,dict(A0(nk=d4,tl=t2,flat=1.),hd=(4,3,-55),jw=17.)),(1.6,dict(hd=(4,4,-56),jw=15.))],1.6)
     return [('Idle',idle,3.2,True,30),('Walk',lambda t:even(walk(t)),WT,True,60),('Attack',AT,1.,False,60),('Hit',HT,.44,False,60),('Death',DT,1.6,False,60)]
-TONE=(1.,1.05)
+TONE=(.94,1.10,1.08)

@@ -2,7 +2,7 @@
 const vm=require('node:vm'),fs=require('node:fs'),assert=require('node:assert/strict');
 const src=fs.readFileSync('r96/client-source/spirit-beast-passive.js','utf8');
 for(const fps of [30,60,120])for(const hero of ['hwando','gunner','neon']){
- const player={x:0,y:0,hp:100,hero,level:77},e={hp:3,x:7,y:1};
+ const player={x:0,y:0,hp:100,hero,level:77},e={hp:3,x:7,y:0};
  const w={time:0,player,room:{enemies:[e]},Math:Object.assign(Object.create(Math),{random:()=>0}),
   attackPower:()=>10,clearLine:()=>true,terrainContact153:()=>null,segmentContact152:()=>null};
  w.window=w;vm.runInNewContext(src,w);
@@ -18,7 +18,8 @@ for(const fps of [30,60,120])for(const hero of ['hwando','gunner','neon']){
  }
  player.x+=20;tick();assert.ok(Math.abs(player.x+x-c.x)<1e-8);
  w.terrainContact153=()=>.5;tick();
- assert.ok(player.x-c.x<.5&&player.x>c.x);
+ // R3900: it guards the way ahead of the hero instead of trailing behind.
+ assert.ok(c.x-player.x<.5&&player.x<c.x);
  w.terrainContact153=()=>null;
  for(let j=0;j<fps*6-2;j++)tick();
  assert.equal(p.inspect().launches,0);assert.equal(p.inspect().blinks,0);

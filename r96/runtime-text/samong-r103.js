@@ -220,7 +220,7 @@
   try{window.__STORYWORLD_PIXELFX_R163__?.play?.('hands-blood',q.x,q.y,{k:1.0});}catch(_){}
   try{toast('중간보스 '+x.r162Mid+' / 6 · '+e.name,3);sound('boss');}catch(_){}}
  // R170: 체력 기준 공격력은 사몽(×7~)·EGO(×1.55, 중첩) 같은 잠깐 버프를 뺀 값 — 나올 때 버프 중이었는지에 따라 체력이 8배까지 달라졌다.
- function baseAtkR170(){let v=40;try{v=Number(attackPower())||40;if(player.samong>0)v/=7+.4*(typeof rank==='function'?rank('samongPower'):0);else if(player.ego>0){const n=Math.max(1,player.egoStackR169||1);v/=1.55*(1+.07*(n-1));}}catch{}return Math.max(1,v);}
+ function baseAtkR170(){let v=40;try{v=Number(attackPower())||40;if(player.samong>0)v/=(7+.4*(typeof rank==='function'?rank('samongPower'):0))*(window.__STORYWORLD_SAMONG_CAP_R3741__?.power?.()??1);else if(player.ego>0){const n=Math.max(1,player.egoStackR169||1);v/=1.55*(1+.07*(n-1));}}catch{}return Math.max(1,v);}
  // R170(사용자 "6마리 정도 준보스격 적도, 1마리는 보스격이 나오도록 서사에 맞게"): B·D 구역마다
  //  · 준보스 6마리 — 처치 90·180·…·540 에서 그 구역 몹을 키운다(체력 영웅 공격력 × 20, 몸 1.25배, 짙은 형상 취급).
  //  · 보스격 1마리 — 처치 600 에서 그 에피소드의 보스(EP.boss·구역 boss 원본 그림·이름)가 '보스 · 이름' 으로 나와 보스 패턴을 쓴다(체력 × 150).

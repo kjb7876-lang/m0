@@ -1,0 +1,23 @@
+FAIL 붉은 하이힐 칼날 줄에 겉칠이 있다  heelBlade:{glb:'assets/r2011/ep1b05-crimson-heel-blade.glb',name:'붉은 하이힐 칼날',size:/069-ep1b05-crimson-heel-blades/,eye:12,turn:25,px:200},// R2011 ep1b05
+FAIL 겉칠 파일이 있다 
+FAIL 겉칠이 가볍다(12만 바이트 이하) 
+FAIL runtime-inputs.json 에 겉칠이 있다 
+FAIL runtime-manifest.json 에 겉칠이 있다 
+FAIL 바꿔 끼우는 함수 
+FAIL 먹선·명암을 입히기 전에 바꾼다 
+FAIL 다른 몹의 색은 그대로 
+FAIL 8 / 10
+FAIL 구두 가죽이 붉다(85% 이상) 0.0
+FAIL 구두 안쪽도 붉은 기가 돈다 0.0
+FAIL 진홍이다(검붉어 보이지 않을 만큼 밝다) [41, 41, 43]
+FAIL 테는 낡은 금빛 [101, 101, 106]
+FAIL 칼날 뿌리에 핏빛이 스민다 0.0
+FAIL 5 / 9
+--- 2D 옆모습 ---
+FAIL 어두운 가죽이 붉다 walk_side6.webp 0.0
+FAIL 어두운 가죽이 붉다 atk_side6.webp 0.0
+FAIL 어두운 가죽이 붉다 walk_up4.webp 0.0
+FAIL 어두운 가죽이 붉다 atk_up6.webp 0.0
+FAIL 어두운 가죽이 붉다 walk_down4.webp 0.0
+FAIL 어두운 가죽이 붉다 atk_down6.webp 0.0
+FAIL 6 / 28

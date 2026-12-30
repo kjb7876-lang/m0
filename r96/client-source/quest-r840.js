@@ -303,7 +303,7 @@ if(typeof updateHUD==='function'){const base=updateHUD;updateHUD=function(...a){
 }
 if(typeof tick==='function'){const base=tick;tick=function(...a){const r0=base.apply(this,a);try{install();upkeep(here());}catch(e){fail(e);}return r0;};}
 // ── 그리기 ──
-function label(text,x,y,color){try{if(typeof ctx?.fillText!=='function')return;ctx.save?.();ctx.font='11px "Malgun Gothic",sans-serif';ctx.textAlign='center';ctx.fillStyle=color||'#f1cf9a';ctx.shadowColor='#000';ctx.shadowBlur=4;ctx.fillText(text,x,y);ctx.shadowBlur=0;ctx.restore?.();}catch(e){fail(e);}}
+function label(text,x,y,color){try{if(typeof ctx?.fillText!=='function')return;ctx.save?.();ctx.font='700 12px "Nanum Myeongjo","SWFace","Noto Serif KR",Batang,serif';ctx.textAlign='center';ctx.fillStyle=color||'#f1cf9a';ctx.shadowColor='#000';ctx.shadowBlur=4;ctx.fillText(text,x,y);ctx.shadowBlur=0;ctx.restore?.();}catch(e){fail(e);}}
 function drawNPC(p){const r=here(),d=defOf(r);if(!d)return false;const nd=p.r840Amb?ambOf(r,p):d.npc;if(!nd)return false;const s=nd.sprite;if(!img(s.path))return false;const t=T(),q=project(p.x,p.y);
  const f=s.frames>1?((Math.floor(t*s.fps)%s.frames)+s.frames)%s.frames:0,rect=[(s.x||0)+f*(s.frames>1?s.w:0),s.y||0,s.w,s.h],fr={path:s.path,assetFrame:{sourceRect:rect,pivot:[s.px,s.py],visibleHeight:s.vis},sourceAlphaCore:rect,metricThreshold:16,sourcePixelsEdited:false};
  let flip=false;try{if(s.faces==='right'&&player)flip=project(player.x,player.y).x<q.x-4;}catch(_){}

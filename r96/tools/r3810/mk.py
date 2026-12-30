@@ -3,9 +3,10 @@ import sys,os,pickle,importlib;H=os.path.dirname(os.path.abspath(__file__));sys.
 import core,anim,bake as bk;from core import *
 M=importlib.import_module('mob_'+m);M.skeleton();done();SC=np.array(getattr(M,'SCALE',(1,1,1)),float);c=f'{O}/{m}.pkl'
 if '-b' in sys.argv or not os.path.exists(c):
-    M.shape();
+    M.shape()
+    if hasattr(getattr(M,'S',None),'lit'):M.S.lit()
     for p in PARTS:p['P']=p['P']*1.;p['sc']=SC if p['kind']!='fork' else None
-    print({p['kind']:0 for p in PARTS}.keys(),'면',sum(len(p['T']) for p in PARTS));bk.COLOR['f']=M.color;uv,src=bk.unwrap();img=bk.bake(uv,src);pickle.dump(dict(uv=uv,img=img,PARTS=[{k:x for k,x in p.items() if k not in('g',)} for p in PARTS]),open(c,'wb'));bk.cv2.imwrite(f'{O}/{m}.tex.png',img[...,::-1].astype(np.uint8))
+    print({p['kind']:0 for p in PARTS}.keys(),'면',sum(len(p['T']) for p in PARTS));bk.COLOR['f']=M.color;uv,src=bk.unwrap();img=bk.bake(uv,src);pickle.dump(dict(uv=uv,img=img,PARTS=[{k:x for k,x in p.items() if k not in('g','turn')} for p in PARTS]),open(c,'wb'));bk.cv2.imwrite(f'{O}/{m}.tex.png',img[...,::-1].astype(np.uint8))
 for n in NAMES:J[n]=(J[n][0],J[n][1]*SC)
 for n in 'LR':HAND[n]=HAND[n]*SC;TOE[n]=TOE[n]*SC
 for i,(a,b,e,d) in enumerate(CH):CH[i]=(a,b,e*SC,d)

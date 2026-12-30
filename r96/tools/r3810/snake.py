@@ -3,9 +3,11 @@ from core import *
 from anim import *
 from scipy.spatial.transform import Rotation as Ro
 class Snake:
-    def __init__(s,ctrl,N,rad,L=None,up0=.45):
+    def __init__(s,ctrl,N,rad,L=None,up0=.45,rest=None):
         """ctrl 묶을 때의 길(꼬리→머리 밑동), rad(머리에서 잰 거리 0~1)->반지름, up0 등을 위로 두고 시작할 자리(0 꼬리~1 머리)"""
-        s.N=N;s.rad=rad;s.up0=up0;C=s.dense(ctrl);s.L=L or s.len(C);s.C0=C;s.X0,s.F0=s.frames(C)
+        s.N=N;s.rad=rad;s.up0=up0;CI=C=s.dense(ctrl);s.L=L or s.len(C);s.CI=CI;s.XI,s.FI=s.frames(CI);s.tw_ref=s.tw
+        if rest is not None:C=s.dense(rest)   # 뼈대에 묶는 자세: 똬리 대신 편 몸에 붙여야 풀고 감을 때 비늘이 덜 늘어난다
+        s.C0=C;s.X0,s.F0=s.frames(C)
         for i in range(N+1):J[f's{i}']=('root',s.X0[i].copy())
         J['hd']=('root',s.X0[N].copy())
     @staticmethod
@@ -33,7 +35,20 @@ class Snake:
         C=np.asarray(q['P'],float).reshape(-1,3);X,F=s.frames(C,s.tw_ref)
         for i in range(s.N+1):G[f's{i}']=F[i]@s.F0[i].T;T[f's{i}']=X[i]
         G['hd']=F[-1]@E_(*np.asarray(q.get('hd',(0,0,0)),float))@s.F0[-1].T;T['hd']=X[-1]
-    def tie(s):s.frames(s.C0);s.tw_ref=s.tw
+    def tie(s):pass
+    def lit(s):
+        """그림에 굽는 빛은 묶는 자세가 아니라 쉬는 자세(똬리)의 방향으로"""
+        for p in PARTS:
+            W=np.asarray(p['W']);k=[IX[f's{i}'] for i in range(s.N+1)];R=np.einsum('iab,icb->iac',s.FI,s.F0);w=W[:,k];p['turn']=np.einsum('vi,iab->vab',w,R)+(1-w.sum(1))[:,None,None]*np.eye(3)
+    def rel(s,p,i=None):
+        """똬리 자세에서 잡은 자리 p 를 마디 i(없으면 가장 가까운 마디)에 붙여 묶는 자세로 옮긴다"""
+        p=V(*p);i=int(np.argmin(np.linalg.norm(s.XI-p,axis=1))) if i is None else i;return s.X0[i]+s.F0[i]@s.FI[i].T@(p-s.XI[i])
+    def occ(s,a,sv,reach=.085):
+        """쉬는 자세에서 몸이 서로 맞닿거나 바닥에 닿는 자리의 그늘(0~1). a 둘레(-1~1), sv 꼬리에서 잰 몸길이"""
+        g=np.linspace(0,1,90);X,_=s.at(s.CI,g);R=np.array([s.rad(x) for x in g]);f=np.clip(1-np.asarray(sv)/s.L,0,1);x=np.clip((1-f)*s.N,0,s.N-1e-6);i=x.astype(int);h=(x-i)[:,None];F=s.FI[i]*(1-h[...,None])+s.FI[i+1]*h[...,None];c=np.stack([np.interp(f,g,X[:,k]) for k in range(3)],1);r=np.interp(f,g,R)[:,None];w=np.asarray(a)*np.pi;P=c+(F[:,:,0]*np.sin(w)[:,None]+F[:,:,1]*np.cos(w)[:,None])*r;o=np.zeros(len(P))
+        for k in range(0,len(P),20000):
+            D=np.linalg.norm(P[k:k+20000,None]-X[None],axis=2)-R[None];D[np.abs(f[k:k+20000,None]-g[None])*s.L<.55]=9;o[k:k+20000]=np.clip(1-np.maximum(D.min(1),0)/reach,0,1)
+        return np.maximum(o,np.clip(1-P[:,1]/.07,0,1)*.8)
     def bw(s,f):
         """머리에서 f 인 자리의 마디 무게"""
         x=np.clip((1-f)*s.N,0,s.N-1e-6);i=int(x);h=x-i;h=h*h*(3-2*h);w=np.zeros(len(NAMES));w[IX[f's{i}']]=1-h;w[IX[f's{i+1}']]=h;return w
@@ -107,3 +122,7 @@ def link(c,R,rx,ry,t,w,kind,seed,n=10,m=5):
     A=np.array(A);F=np.array(F);uvf=np.array([[((k//m)+(m*0)+(n if (k//m)==0 and max(t_)//m==n-1 else 0),(k%m)+(m if k%m==0 and any(q%m==m-1 for q in t_) else 0)) for k in t_] for t_ in F],float)*V(2*np.pi*max(rx,ry)/n,2*np.pi*t/m)
     if (np.cross(A[F[:,1]]-A[F[:,0]],A[F[:,2]]-A[F[:,0]])*(A[F].mean(1)-np.array([A[(t_[0]//m)*m:(t_[0]//m)*m+m].mean(0) for t_ in F]))).sum()<0:F=F[:,::-1];uvf=uvf[:,::-1]
     PARTS.append(dict(P=A,T=F,W=w(A) if callable(w) else one(A,w),kind=kind,uvw=np.zeros((len(A),2)),uvf=uvf,lu=np.zeros((len(A),2)),seed=seed,den=.8))
+
+def straight(nk,y,L,bx=None):
+    """묶는 자세의 길: 목(nk)은 그대로, 몸은 뒤로 곧게"""
+    x,h,z=nk[0];bx=x if bx is None else bx;return [V(bx,y,-L-.6),V(bx,y,-L*.6),V(bx,y,-L*.3),V(bx,y,z-.55),V(bx,y+.02,z-.28),V(x,y+(h-y)*.38,z-.05)]+[V(*q) for q in nk]
