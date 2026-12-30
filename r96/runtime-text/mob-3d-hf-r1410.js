@@ -240,7 +240,7 @@ const NEW3D={
  relief205:{glb:'assets/mob3d/r3810-rule-keeping-mannequin.glb',name:'규칙을 어기지 않는 마네킹',size:/20-rule-keeping-mannequin/,eye:12,turn:50,ground:true,rim:{color:0x15131a,width:.026,opacity:.92,pale:false},samong:true},// R3810(새로 빚음, 앞 판 R2238) ep1b08
  relief207:{glb:'assets/mob3d/r3818-applause-stand-afterimage.glb',name:'박수치는 객석의 잔영',size:/25-applause-stand-afterimage/,eye:12,turn:50,samong:true},// R3818 거리장으로 새로 지음(앞 판 R2815)
  relief208:{glb:'assets/mob3d/r3817-insomnia-faceless-patient.glb',name:'불면병동 무안 환자',size:/24-insomnia-faceless-patient/,eye:12,turn:50,samong:true,rim:{color:0x15131a,width:.042,opacity:.92,pale:false}},// R3817 거리장으로 새로 지음(앞 판 R2805)
- relief220:{glb:'assets/mob3d/r2808-alien-invader.glb',name:'외계 침공군',size:/05-alien-invader/,eye:12,turn:45,samong:true},// R2808(팔다리 다시 지음)
+ relief220:{glb:'assets/mob3d/r3821-alien-invader.glb',name:'외계 침공군',size:/05-alien-invader/,eye:12,turn:50,samong:true},// R3821 거리장으로 새로 지음(앞 판 R2808)
  relief227:{glb:'assets/mob3d/r2820-bomb-memory-cyber-hound.glb',name:'폭격기억 사이보그 사냥개',size:/20-bomb-memory-cyber-hound/,eye:12,turn:25,samong:true},// R2820(다시 지음)
  relief231:{glb:'assets/mob3d/r2815-red-correction-mark.glb',name:'붉은 교정 표시',size:/15-red-correction-mark/,eye:12,px:205,turn:40,samong:true},// R2815(다시 지음)
  relief233:{glb:'assets/mob3d/r2244-late-footsteps.glb',name:'정해진 시각에 도착하지 못한 발자국',size:/06-late-footsteps/,eye:12,card:true,samong:true},// R2244 ep1a10
@@ -259,7 +259,7 @@ const NEW3D={
  namelessComrade:{glb:'assets/mob3d/r2783-dist04-nameless-comrade.glb',name:'이름 잃은 전우',size:/05-nameless-comrade/,eye:12,turn:28},// R2783 입체 · R1805 dist04
  wardenKnight:{glb:'assets/mob3d/r2783-dist04-revived-warden-knight.glb',name:'되살아난 수호기사',size:/201-revived-warden-knight/,eye:12,turn:28},// R2783 입체 · R1961 dist04
  pillarCaster:{glb:'assets/mob3d/r2783-dist05-black-pillar-spellcaster.glb',name:'검은기둥 주문사',size:/06-black-pillar-spellcaster/,eye:12,turn:28},// R2783 입체 · R1962 dist05
- infectedMedic:{glb:'assets/mob3d/r2786-ep1a08-quarantine-infected-medic.glb',name:'격리실 감염 의료인',size:/208-quarantine-infected-medic/,eye:12,turn:28},// R2786(R1964 부조 → 입체) ep1a08
+ infectedMedic:{glb:'assets/mob3d/r3822-quarantine-infected-medic.glb',name:'격리실 감염 의료인',size:/208-quarantine-infected-medic/,eye:12,turn:50,rim:{color:0x15131a,width:.034,opacity:.92,pale:false}},// R3822 거리장으로 새로 지음(앞 판 R2786) ep1a08
  corridorScream:{glb:'assets/mob3d/r2786-ep1a08-corridor-scream.glb',name:'복도 비명잔영',size:/214-corridor-scream/,eye:12,turn:28},// R2786 입체 · R1965 ep1a08
  lampAngel:{glb:'assets/mob3d/r2786-ep1a08-disinfection-lamp-angel.glb',name:'소독등 타락천사',size:/13-disinfection-lamp-fallen-angel/,eye:12,turn:28},// R2786 입체 · R1966 ep1a08
  pilgrimDemon:{glb:'assets/mob3d/r2784-dist05-summoning-pilgrim-demon.glb',name:'소환진 순례악마',size:/204-summoning-pilgrim-demon/,eye:12,turn:28},// R2784(R1967 부조 → 입체) dist05
@@ -358,7 +358,7 @@ const NEW3D={
  gate45:{glb:'assets/mob3d/r2801-kair02-time-gatekeeper-45.glb',name:'시간수문장 45',size:/177-kair02-time-gatekeeper-45/,eye:12,turn:50},// R2801(다시 지음)
  stitchedHerald:{glb:'assets/mob3d/r3814-stitched-herald.glb',name:'피로 꿰맨 전령',size:/053-dist04-stitched-herald/,eye:12,turn:50},// R3814 거리장으로 새로 지음
  drillKnight:{glb:'assets/mob3d/r3819-first-order-drill-knight.glb',name:'최초명령 훈련파동',also:['최초명령 훈련파동 우두머리'],size:/104-kair01-first-order-drill-wave/,eye:12,turn:50,rim:{color:0x15131a,width:.034,opacity:.92,pale:false}},// R3819 거리장으로 새로 지음(앞 판 R2819)
- samRopeSparrer:{glb:'assets/mob3d/r2821-black-loop-sparrer.glb',name:'검은 고리의 대련생',size:/19-black-loop-sparrer/,eye:13,turn:40,samong:true},// R2821(다시 지음)
+ samRopeSparrer:{glb:'assets/mob3d/r3823-black-loop-sparrer.glb',name:'검은 고리의 대련생',size:/19-black-loop-sparrer/,eye:13,turn:50,samong:true,rim:true},// R3823 거리장으로 새로 지음(앞 판 R2821)
  samSunPatrol:{glb:'assets/mob3d/r3760-samong-black-sun-patrol.glb',name:'검은 태양의 학교 순찰자',size:/sun-patrol/,eye:14,turn:50,ground:true,line:0x1f1816,rim:true,samong:true},// R3760(새로 빚음, 앞 판 R2802). ground: 바탕 그림이 유령 그림이라 떠 있던 것을 땅에 세운다(R3810) 사몽 S-02
  trialConnector:{glb:'assets/mob3d/r2802-cult06-machine-trial-connector.glb',name:'기계재판 연결자',size:/20-machine-trial-connector/,eye:12,turn:50,px:190},// R2802(다시 지음)
  apronDiner:{glb:'assets/mob3d/r3452-apron-guest.glb',name:'화형식당 앞치마 식객',size:/r3452\/apron-guest/,eye:26,px:197,turn:40,samong:true},// R3452 S-04(앞 판 R2799)

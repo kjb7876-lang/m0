@@ -1,7 +1,7 @@
-// R3810·R3812~R3820 품질이 낮던 사람 꼴 몹 열(규칙을 어기지 않는 마네킹·결말 접합체·백의 구속자·피로 꿰맨 전령·약을 갈망하는 자·성벽 침식 봉인병·불면병동 무안 환자·박수치는 객석의 잔영·최초명령 훈련파동·흑장미 귀막은 신도)을 거리장으로 새로 빚은 모델과 새 동작.
+// R3810·R3812~R3823 품질이 낮던 사람 꼴 몹 열셋(규칙을 어기지 않는 마네킹·결말 접합체·백의 구속자·피로 꿰맨 전령·약을 갈망하는 자·성벽 침식 봉인병·불면병동 무안 환자·박수치는 객석의 잔영·최초명령 훈련파동·흑장미 귀막은 신도·외계 침공군·격리실 감염 의료인·검은 고리의 대련생)을 거리장으로 새로 빚은 모델과 새 동작.
 //  ① ../mob3d/hull.cjs(판정·표·파일·다섯 동작의 모습) ② 무게: 파일 760KB·면 1만 5천 아래 ③ 디딘 발이 미끄러지지 않고, 어느 동작에서도 바닥을 뚫지 않으며, 쉬기·걷기는 끝과 처음이 이어진다
 //     다리 없이 떠다니는 몹(sit 없음)은 발 대신, 떠 가는 내내 땅에서 떨어져 있는지를 본다
-//  ④ 공격에서 가장 앞에 닿는 덩이는 .44~.54초에 가장 빠르다 ⑤ 앞 판 모델은 지우지 않는다 ⑥ 옆자락·뻗기 공용 검사(뻗기는 팔이나 무기로 때리는 몹만, 머리로 들이받는 butt 는 뺌) ⑦ 그 몹만의 모습(R1963·R1980 검사에서 옮김). 한 종만: node r3810-cpu-check.cjs <종류>
+//  ④ 공격에서 가장 앞에 닿는 덩이는 .44~.54초에 가장 빠르다 ⑤ 앞 판 모델은 지우지 않는다 ⑥ 옆자락·뻗기 공용 검사(뻗기는 팔이나 무기로 때리는 몹만, 머리로 들이받는 butt 는 뺌) ⑦ 그 몹만의 모습(R1963·R1964·R1980 검사에서 옮김). 한 종만: node r3810-cpu-check.cjs <종류>
 'use strict';const fs=require('fs'),path=require('path'),RT=path.join(__dirname,'../../runtime-text/');
 const L=[
  {kind:'relief205',name:'규칙을 어기지 않는 마네킹',zone:'ep1b08',samong:'sz115-R-04',edge:{color:0x15131a,width:.026,opacity:.92,pale:false},glb:'assets/mob3d/r3810-rule-keeping-mannequin.glb',oldGlb:'assets/mob3d/r2238-rule-keeping-mannequin.glb',art:'assets/r1394/20-rule-keeping-mannequin/',sit:true,turn:50,walk:1,H:[1.6,1.95]},
@@ -23,6 +23,11 @@ const L=[
   own({S,rest,ok}){const ix=rest.map((p,i)=>i).filter(i=>rest[i][1]<.40&&Math.abs(rest[i][0])<.16),x=[];for(let i=0;i<=32;i++){const P=S.pose('Idle',3.2*i/32);x.push(ix.reduce((s,j)=>s+P[j][0],0)/ix.length);}let turn=0;for(let i=2;i<x.length;i++)if((x[i]-x[i-1])*(x[i-1]-x[i-2])<0)turn++;ok(ix.length>60&&Math.max(...x)-Math.min(...x)>.08&&turn>=3,'추가 좌우로 박자를 잼 '+(Math.max(...x)-Math.min(...x)).toFixed(2)+'m, 돌아선 때 '+turn);}},
  {kind:'deafCultist',name:'흑장미 귀막은 신도',zone:'cult01',glb:'assets/mob3d/r3820-earcovered-cultist.glb',oldGlb:'assets/mob3d/r2803-earcovered-cultist.glb',art:'assets/r1392/02-earcovered-cultist/',sit:true,butt:true,turn:50,walk:1.06,H:[1.45,1.85],
   own({S,ok}){for(const [c,d] of [['Idle',3.2],['Walk',1.06]]){let m=9;for(let i=0;i<8;i++){const P=S.pose(c,d*i/8),y=f=>Math.max(...P.filter(f).map(p=>p[1]));m=Math.min(m,y(p=>p[0]>.22)-y(p=>Math.abs(p[0])<.07),y(p=>p[0]<-.22)-y(p=>Math.abs(p[0])<.07));}ok(m>-.03,c+' 내내 두 팔꿈치를 머리 위로 든 채 귀를 막음 '+m.toFixed(2));}}},
+ {kind:'relief220',name:'외계 침공군',zone:'u201',samong:'sz115-S06-1',glb:'assets/mob3d/r3821-alien-invader.glb',oldGlb:'assets/mob3d/r2808-alien-invader.glb',art:'assets/r1394/05-alien-invader/',sit:true,turn:50,walk:1.1,H:[1.3,1.7]},
+ {kind:'infectedMedic',name:'격리실 감염 의료인',zone:'ep1a08',edge:{color:0x15131a,width:.034,opacity:.92,pale:false},others:['감염 의료인','백의 구속자','피로 물든 의사'],glb:'assets/mob3d/r3822-quarantine-infected-medic.glb',oldGlb:'assets/mob3d/r2786-ep1a08-quarantine-infected-medic.glb',art:'assets/r1395/208-quarantine-infected-medic/',sit:true,turn:50,walk:1.12,H:[1.5,1.75],
+  own({rest,ok}){const z=Math.max(...rest.filter(p=>p[1]>1.35).map(p=>p[2]));ok(z>.22,'앞으로 굽은 머리 '+z.toFixed(2));}},
+ {kind:'samRopeSparrer',name:'검은 고리의 대련생',zone:'ep1a09',samong:'sz115-S03-3',rim:true,others:['흑백 잔상의 투사'],glb:'assets/mob3d/r3823-black-loop-sparrer.glb',oldGlb:'assets/mob3d/r2821-black-loop-sparrer.glb',art:'assets/r1394/19-black-loop-sparrer/',sit:true,turn:50,walk:1.06,H:[1.45,1.85],
+  own({S,ok}){const P=S.pose('Attack',.5),z=Math.max(...P.map(p=>p[2])),f=P.filter(p=>p[2]>z-.24),d=k=>Math.max(...f.map(p=>p[k]))-Math.min(...f.map(p=>p[k])),y=f.reduce((s,p)=>s+p[1],0)/f.length;ok(d(0)>.2&&d(1)>.2,'실타래처럼 뭉친 주먹 '+d(0).toFixed(2)+'×'+d(1).toFixed(2));ok(y>1&&y<1.45,'주먹은 어깨 높이로 '+y.toFixed(2));}},
 ].map(m=>({eye:[8,18],tri:[8000,15000],low:.04,deathLow:.09,...m}));
 module.exports=L;const only=process.argv[2];if(require.main===module&&only)require('../mob3d/hull.cjs')('R3810',__filename,L);else if(require.main===module)(async()=>{let n=0,bad=0;const ok=(c,m)=>{if(c)n++;else{bad++;process.exitCode=1;console.log('FAIL '+m);}};
  for(const m of L){const F=RT+m.glb,T=s=>m.name+' '+s;ok(fs.existsSync(RT+m.oldGlb),T('⑤ 앞 판 보존'));ok(fs.existsSync(F),T('새 모델 파일'));if(!fs.existsSync(F))continue;

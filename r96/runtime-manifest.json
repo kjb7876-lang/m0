@@ -6693,6 +6693,21 @@
       "sha256": "5a04c342dfb9c7f2cc7fabc2639223bdd84e85a7e2338dda194f6264e6c42ed1"
     },
     {
+      "path": "assets/mob3d/r3821-alien-invader.glb",
+      "bytes": 517084,
+      "sha256": "c8a22ddbce1750785f161e71c2169331188f65c904d446a4724707120cbba736"
+    },
+    {
+      "path": "assets/mob3d/r3822-quarantine-infected-medic.glb",
+      "bytes": 548656,
+      "sha256": "0c78044cc55d037d93f00177ce5eb36afe01fd59668c7874c77c3c731163d17a"
+    },
+    {
+      "path": "assets/mob3d/r3823-black-loop-sparrer.glb",
+      "bytes": 638160,
+      "sha256": "f436c4faaddfb4d7a4f64299024a1b977fe2b598b4907292498e23494f72d3a7"
+    },
+    {
       "path": "assets/murder/hotel_clerk.png",
       "bytes": 379123,
       "sha256": "e2d0f504bef1ddddbd61e9dcaf1c5b9705fd41eb2dd393e0ed23e61d096532fb"
@@ -48229,8 +48244,8 @@
     },
     {
       "path": "assets/r2822/mob-shade.bin",
-      "bytes": 957789,
-      "sha256": "759e71a00d1cf4cc8b11f61a768ec621c81a0d2ae5cc356eacb5b30c3428bb41"
+      "bytes": 943787,
+      "sha256": "19e1588c340d6fa25fd7e1c2bef87e65da798f213825b57ff5cc0a61fc7c52d2"
     },
     {
       "path": "assets/r283/hwando/index.json",
@@ -103019,8 +103034,8 @@
     },
     {
       "path": "mob-3d-hf-r1410.js",
-      "bytes": 134123,
-      "sha256": "2cc218b6745c29f1eca447d5ec7f2ca2423ac50f7396a5884711115ec622af09"
+      "bytes": 134250,
+      "sha256": "3385f613e71a1938936f3fc0f2559c31714e32f2abbdc3784d4da187d6d5bb2e"
     },
     {
       "path": "mob-3d-hq-r1339.js",
@@ -105268,8 +105283,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 21053,
-  "totalBytes": 2986219932,
+  "fileCount": 21056,
+  "totalBytes": 2987909957,
   "webHTMLSha256": "d246c9da7f1333183371c0c27d628e63538ed9b2d681f58c7b1e8869239efe7f",
   "largest": [
     {

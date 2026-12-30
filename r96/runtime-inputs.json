@@ -20263,7 +20263,10 @@
     "assets/mob3d/r3817-insomnia-faceless-patient.glb",
     "assets/mob3d/r3818-applause-stand-afterimage.glb",
     "assets/mob3d/r3819-first-order-drill-knight.glb",
-    "assets/mob3d/r3820-earcovered-cultist.glb"
+    "assets/mob3d/r3820-earcovered-cultist.glb",
+    "assets/mob3d/r3821-alien-invader.glb",
+    "assets/mob3d/r3822-quarantine-infected-medic.glb",
+    "assets/mob3d/r3823-black-loop-sparrer.glb"
   ],
   "mediaPaths": [
     "assets/final42-r88/effects/081/atlas.png",
@@ -21338,5 +21341,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "9686dc059a83546ddae077ca4d561ccd15dae8cba788a3210caf9589f6b77c2c"
+  "runtimeManifestSHA256": "ee243288d88c7aa8c063c5b206d35f70b91c800137448908c39e06e9f462f585"
 }
