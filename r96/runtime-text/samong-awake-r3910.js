@@ -14,7 +14,9 @@ const DEF={on:true,numbers:true,show:true};let prefs={...DEF};try{const s=JSON.p
 const stats={awakened:0,saves:0,shows:0,auras:0,bursts:0,marks:0,fallback:0,errors:0};let lastError=null;const fail=e=>{stats.errors++;lastError=String(e?.stack||e).slice(0,240);};
 const G=(f,d)=>{try{const v=f();return v===undefined?d:v;}catch(_){return d;}},fin=Number.isFinite,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),ease=u=>u*u*(3-2*u);
 const num=()=>prefs.on&&prefs.numbers,vis=()=>prefs.on&&prefs.show,P=()=>G(()=>player,null),T=()=>G(()=>fin(time)?time:0,0),wall=()=>performance.now()/1000;
-const solo=()=>{const m=G(()=>window.__STORYWORLD_COOP_SIM_R62__?.mode?.(),null);return !m||m==='off';};
+const sim=()=>window.__STORYWORLD_COOP_SIM_R62__,solo=()=>{const m=G(()=>sim()?.mode?.(),null);return !m||m==='off';};
+// 함께하기의 player 는 지금 다루는 사람을 가리키는 대리라 진짜 사람으로 풀어 견준다
+const real=p=>p&&!solo()&&p.__coopFacadeR62?G(()=>sim().currentPlayer(),null)||p:p,mine=()=>solo()?P():G(()=>sim().localPlayer(),null)||P(),same=(a,b)=>!!a&&(a===b||a.coopIdR62!=null&&a.coopIdR62===b?.coopIdR62);
 const calm=()=>G(()=>!!settings.reducedMotion,false)||G(()=>matchMedia('(prefers-reduced-motion: reduce)').matches,false);
 // ---- ① 수치 ----
 const R=id=>Number(G(()=>rank(id),0))||0,base7=()=>7+R('samongTime'),base77=()=>77*Math.max(.6,1-.08*R('samongCooldown'));
@@ -24,8 +26,10 @@ if(typeof awaken==='function'){const b=awaken,w=function(...a){const p=P(),befor
     const el=G(()=>document.getElementById('awakeHero'),null);if(el&&/\d+초/.test(el.textContent))el.textContent=el.textContent.replace(/[\d.]+초/,Math.round(p.samong)+'초');}
     begin(p);}}catch(e){fail(e);}return r;};for(const k of Object.keys(b))w[k]=b[k];awaken=w;}
 // 위기 부활은 예전 대기가 지났으면 된다: 그 한 번의 피격 동안만 대기를 0 으로 보이고, 부활하지 않았으면 되돌린다
-if(typeof hurt==='function'){const b=hurt,w=function(...a){const p=P(),cd=Number(p?.samongCD)||0;if(!num()||!(cd>0)||!(p.awakeExtraR3910>=cd)||p.samong>0||G(()=>layer,'')!=='DREAM')return b.apply(this,a);
-  p.samongCD=0;try{return b.apply(this,a);}finally{if(p.samongCD===0)p.samongCD=cd;else stats.saves++;}};for(const k of Object.keys(b))w[k]=b[k];hurt=w;}
+//  함께하기의 범위 공격은 엔진 hurtOne 이 사람마다 따로 때리므로, 그쪽이 사람 하나씩 revive 를 부른다
+const revive=(p,run)=>{const cd=Number(p?.samongCD)||0;if(!num()||!(cd>0)||!(p.awakeExtraR3910>=cd)||p.samong>0||G(()=>layer,'')!=='DREAM')return run();
+  p.samongCD=0;try{return run();}finally{if(p.samongCD===0)p.samongCD=cd;else stats.saves++;}};
+if(typeof hurt==='function'){const b=hurt,w=function(...a){return solo()?revive(P(),()=>b.apply(this,a)):b.apply(this,a);};for(const k of Object.keys(b))w[k]=b[k];hurt=w;}
 const texts={samongTime:'사몽각성 +2초. 기본 14초, 최대 22초.',samongCooldown:'기본 154초에서 8%씩 감소. 최소 92.4초.'},old={};
 function label(){for(const id in texts){const u=G(()=>UPGRADES.find(x=>x.id===id),null);if(!u)continue;old[id]??=u.text;u.text=num()?texts[id]:old[id];}}
 // ---- ② 때: 켜진 뒤 흐른 실제 시간 t(초) ----
@@ -42,12 +46,12 @@ const COLOR={hwando:['#0b0c10','#c9ced8'],ego:['#120707','#cc3428'],persona:['#0
 function form(p=P()){if(!p)return null;const f=G(()=>window.__STORYWORLD_CINEMA_CUTIN_R1244__.formOf(p),null);if(f)return f;if(p.hero==='lauren'&&p.personaHeroR1113===true)return'persona';if(p.hero==='hwando'&&G(()=>window.__STORYWORLD_EGO_SOVEREIGN_R1046__.formActive(),false))return'ego';return FORMS.includes(p.hero)?p.hero:null;}
 let show=null;/* {p,at 실제 시각,film 컷이 도는지,hit 터졌는지} */
 const since=()=>show?wall()-show.at:-1;
-function begin(p){const me=solo()||p===G(()=>window.__STORYWORLD_COOP_SIM_R62__.localPlayer(),null);if(!vis()||!me||p.r720Ally||p.r949Summon||p.r952Body)return;
+function begin(p){p=real(p);const me=solo()||same(p,mine());if(!vis()||!me||p.r720Ally||p.r949Summon||p.r952Body)return;
  const cut=G(()=>{const i=window.__STORYWORLD_CINEMA_CUTIN_R1244__?.inspect();return !i?true:i.visible&&i.last?.mode==='awake'&&!i.last.lite;},true);
  show={p,at:wall()-(cut&&!calm()?0:RULES.hit),film:cut&&!calm(),hit:false};stats.shows++;warm(true);dress(p);}
 function drop(){show=null;undress();}
 const filming=()=>!!(show&&show.film&&solo()&&vis());
-if(typeof tick==='function'){const b=tick,w=function(dt,...a){let k=1;try{if(show){const p=show.p;if(p!==P()||!(p.samong>0)||!(p.hp>0))drop();else if(filming()&&since()<1.2)k=slow(since());}}catch(e){fail(e);}
+if(typeof tick==='function'){const b=tick,w=function(dt,...a){let k=1;try{if(show){const p=mine();if(same(p,show.p))show.p=p;if(!same(p,show.p)||!(p.samong>0)||!(p.hp>0))drop();else if(filming()&&since()<1.2)k=slow(since());}}catch(e){fail(e);}
   const r=b.call(this,k===1?dt:dt*k,...a);try{after();}catch(e){fail(e);}return r;};for(const k of Object.keys(b))w[k]=b[k];tick=w;}
 // 몹은 쓰러지면 곧 목록에서 빠지고 죽음 효과(drawBurnDeath3)가 몸을 그린다 → 둘 다 같은 규칙
 const faded=(b,dying)=>{const w=function(e,...a){let k=1;try{if(show&&show.film&&vis()&&e&&dying(e))k=clear(since(),Math.hypot(e.x-show.p.x,e.y-show.p.y));}catch(_){}if(!(k<1))return b.call(this,e,...a);
@@ -58,7 +62,8 @@ if(typeof draw==='function'&&typeof drawBurnDeath3==='function'){const b=draw,w=
 if(typeof drawEffect==='function')drawEffect=faded(drawEffect,e=>e.type==='text');
 // 컷이 도는 동안 영웅 둘레에 남아 있던 피해 숫자는 먼저 물러난다(그림만, 피해는 그대로)
 function hush(p){if(!show.film||since()>=RULES.hit||typeof effects==='undefined')return;for(const e of effects)if(e?.type==='text'&&!e.r3910hush&&Math.hypot(e.x-p.x,e.y-p.y)<4){e.r3910hush=true;e.life=Math.min(e.life,e.age+.1);}}
-function after(){const p=P();if(!show){if(vis()&&p&&p.samong>0&&p.hp>0&&solo()){show={p,at:-1e9,film:false,hit:true};warm(true);dress(p);}return;}/* 각성 중에 저장을 불러왔거나 지역을 옮긴 때: 유지 모습만 */
+let was=null;/* 손님은 방장이 보내 준 값만 받아 awaken 을 부르지 않는다 → 0 에서 켜진 것을 보고 물결부터 */
+function after(){const p=mine(),last=was;was=p?{p,on:p.samong>0}:null;if(!show){if(vis()&&p&&p.samong>0&&p.hp>0){const fresh=!solo()&&last&&!last.on&&same(last.p,p);show={p,at:fresh?wall()-RULES.hit:-1e9,film:false,hit:!fresh};if(fresh)stats.shows++;warm(true);dress(p);if(!fresh)return;}else return;}/* 각성 중에 저장을 불러왔거나 지역을 옮긴 때: 유지 모습만 */
  if(!show.hit&&since()>=RULES.hit){show.hit=true;stats.bursts++;if(!calm())G(()=>window.__STORYWORLD_HIT_JUICE_R1560__.boss(.75));}
  hush(p);gauge(p);}
 let held=null;
@@ -98,7 +103,7 @@ const under=(m,o)=>{m.layers.set(2);m.renderOrder=o;m.material.depthTest=m.mater
 // 칸 하나를 (발 자리, 칸 안의 발 px,py)에 맞춰 그린다
 const cell=(im,sx,sy,w,h,px,py,x,y,k,kh=k)=>ctx.drawImage(im,sx,sy,w,h,x-px*k,y-py*kh,w*k,h*kh);
 function aura(p,layer){if(!vis()||!p||!(p.samong>0))return false;const f=form(p),im=f&&img(path('aura',f));if(!im){stats.fallback++;return false;}
- const mine=show&&show.p===p,u=mine?since()-RULES.hit:9;if(u<0)return true;/* 컷이 도는 동안은 비워 두었다가 임팩트에 켠다 */
+ const own1=show&&same(show.p,real(p)),u=own1?since()-RULES.hit:9;if(u<0)return true;/* 컷이 도는 동안은 비워 두었다가 임팩트에 켠다 */
  const q=foot(p),t=T(),left=p.samong,L=level(left),on=clamp(u/.3,0,1),grow=(.55+.45*ease(on)+.22*Math.sin(Math.PI*clamp(u/.42,0,1)))*(.5+.5*L),al=ease(on)*L*(1-.3*pulse(left)),k=q.h*1.75/160;
  if(layer==='back'){
   if(u<1){const B=img(path('burst',f));if(B){const r=Math.floor(u*19),s=Math.floor(u*20);
@@ -111,7 +116,7 @@ function aura(p,layer){if(!vis()||!p||!(p.samong>0))return false;const f=form(p)
   scoped('front',p,{r571:true},()=>{ctx.globalAlpha*=al*RULES.front;cell(im,n%8*192,576+(n>>3)*96,192,96,96,80,q.x,q.y,k*(.8+.2*grow),k*grow);});}
  stats.auras++;return true;}
 // 페르소나만 아직 코드 문양이었다: 뒤에 뜬 검은 해
-function motif(p,layer){if(!vis()||form(p)!=='persona')return false;const im=img(ECL.p);if(!im)return false;if(show&&show.p===p&&since()<RULES.hit)return true;if(layer!=='back')return true;
+function motif(p,layer){if(!vis()||form(p)!=='persona')return false;const im=img(ECL.p);if(!im)return false;if(show&&same(show.p,real(p))&&since()<RULES.hit)return true;if(layer!=='back')return true;
  const q=foot(p),n=5+Math.floor(T()*5)%2,w=q.h*1.35;scoped('sun',p,{r572:true,...BACK(-13.3)},()=>{behind(.7*level(p.samong));ctx.drawImage(im,n%6*384,Math.floor(n/6)*384,384,384,q.x-w/2,q.y-q.h*.98-w/2,w,w);});return true;}
 // 적중 문양: 새것부터 여섯 개까지만. 그림이 없으면 false → R572 가 예전대로
 function marks(list,t,life){if(!vis()||!list.length)return false;const f=form(),pick=list.slice(-RULES.marks),of=m=>MARK[m.hero===P()?.hero&&f||m.hero];if(pick.some(m=>!of(m)||!img(of(m).p)))return false;
@@ -122,6 +127,6 @@ let warmed='';function warm(now){try{if(!vis()||!P()||!now&&G(()=>layer,'')!=='D
 G(()=>setInterval(()=>warm(false),1500));
 function set(v={}){if(typeof v==='boolean')v={on:v};for(const k in DEF)if(typeof v[k]==='boolean')prefs[k]=v[k];label();if(!vis())drop();try{localStorage.setItem(KEY,JSON.stringify(prefs));}catch(_){}return{...prefs};}
 label();
-window.__STORYWORLD_SAMONG_AWAKE_R3910__=Object.freeze({revision:REV,RULES,forms:FORMS,form,seconds,wait,aura,motif,marks,set,pure:Object.freeze({slow,zoom:push,level,pulse,clear}),
+window.__STORYWORLD_SAMONG_AWAKE_R3910__=Object.freeze({revision:REV,RULES,forms:FORMS,form,seconds,wait,revive,aura,motif,marks,set,pure:Object.freeze({slow,zoom:push,level,pulse,clear}),
  inspect:()=>({revision:REV,prefs:{...prefs},stats:{...stats},since:since(),film:filming(),lastError})});
 })();
