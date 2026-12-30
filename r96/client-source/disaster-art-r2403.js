@@ -23,7 +23,7 @@ function image(k){const p=path(k),r=typeof readyImage==='function'?readyImage(p)
 const needs=k=>USES[k]||[],warm=k=>{if(on)for(const s of WARM[k]||[])image(s);};
 const BACK=Object.freeze({id:'r2403:disaster',kind:'projectile'/* 투명도는 아래 표가 정한다 */,groundAligned:true}),FRONT=Object.freeze({id:'r2403:disaster-small',kind:'projectile'});
 /* 뿌리의 문지기 대표 전투(R2460)는 3D 뿌리가 방을 채운다: 그동안은 예고와 닿는 순간만 온전히 보이고 뒷그림은 옅게 */
-const STAY=new Set(['tornado','fog','blaze']);let calm=1;const calmOf=(f,el)=>{let v=false;try{v=window.__STORYWORLD_FIRST_BOSS_R2460__?.owns?.()===true;}catch(_){}return !v?1:STAY.has(f.k)?.75:f.warn!=null&&el<f.warn+.15?1:.55;};
+const STAY=new Set(['tornado','fog','blaze']);let calm=1;const calmOf=(f,el)=>{let v=false;try{v=window.__STORYWORLD_FIRST_BOSS_R2460__?.owns?.()===true||window.__STORYWORLD_BOSS_LIGHT_R3770__?.busy?.()===true/* R3864: 무대 빛이 켜진 보스전에서도 */;}catch(_){}return !v?1:STAY.has(f.k)?.75:f.warn!=null&&el<f.warn+.15?1:.55;};
 /* 시트 한 칸: 땅 기준점 (x,y), 반지름 r 화면 점 */
 function cell(k,i,x,y,r,alpha,o={}){const T=table[k],im=image(k);if(!im)return false;i=clamp(Math.floor(i),0,T.n-1);if(!(alpha>.01)||!(r>0)||!fin(x+y+r))return true;const w=r/UNIT*T.size,h=Math.max(w*T.h/T.w,o.tall||0),run=()=>{ctx.save();try{ctx.translate(x,y);if(o.ang)ctx.rotate(o.ang);if(o.flip)ctx.scale(-1,1);ctx.globalAlpha=alpha*calm;ctx.globalCompositeOperation='source-over';const z=im.naturalWidth/(T.cols*T.w)||1;/* 촘촘한 시트(R3272)는 칸도 그만큼 크다 */ctx.drawImage(im,i%T.cols*T.w*z,Math.floor(i/T.cols)*T.h*z,T.w*z,T.h*z,-w*T.ax,-h*T.ay,w,h);stats.drawn++;}finally{ctx.restore();}};
  if(typeof ctx.scope==='function')ctx.scope(o.front?FRONT:BACK,run);else run();return true;}

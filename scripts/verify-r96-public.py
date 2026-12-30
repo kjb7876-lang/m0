@@ -9,7 +9,7 @@ for v in rows:
   expected[v["path"]]=v["sha256"]
  if v["path"] == "survival-relic-r1482.js":
   expected[v["path"]]=v["sha256"]
- if v['path'].startswith('props-3d-r3615') or v['path'].startswith('assets/r3615/') or v['path'] == 'samong-props-3d-r3616.js' or v['path'] == 'samong-scene-props-r3617.js' or v['path'].startswith('assets/r3617/') or v['path'].startswith('assets/r3616/'):
+ if v['path'].startswith('props-3d-r3615') or v['path'].startswith('assets/r3615/') or v['path'] == 'samong-props-3d-r3616.js' or v['path'] == 'samong-scene-props-r3617.js' or v['path'].startswith('assets/r3617/') or v['path'] == 'samong-scene-swap-r3618.js' or v['path'].startswith('assets/r3618/') or v['path'].startswith('assets/r3616/'):
   expected[v['path']]=v['sha256']
  if v['path'].startswith('story-set-r1740') or v['path'].startswith('story-plans-r1740') or v['path'].startswith('boss-rooms-r1741') or v['path'] in('wall-seams-r2760.js','samong-seats-r2760.js') or v['path'].startswith('assets/r1740/'):
   expected[v['path']]=v['sha256']
