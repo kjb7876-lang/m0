@@ -142,23 +142,27 @@ def flat(L):
     for *_,g in L:im.alpha_composite(g)
     return im.resize((W,H),Image.LANCZOS)
 BASE=dict(lay=[('合',24,8,.415,7),('一',478,-62,.52,107)],hang=(('합일',150,566,262),dict(sp=6)),sl=('合一',66,118,772,298))
-TRUE=dict(lay=[('合',14,40,.330,7),('一',356,-12,.340,107),('夢',692,36,.350,207),('世',1052,44,.326,307)],hang=(('합일몽세',88,372,274),dict(sp=2)),sl=('合一夢世',92,92,592,286))
+TRUE=dict(lay=[('合',14,40,.330,7),('一',356,-12,.340,107),('夢',692,36,.350,207),('世',1052,44,.326,307)],hang=(('합일몽세',88,372,274),dict(sp=2)),sl=('合一夢世',92,92,604,286))
 # ── 흩어진 금빛 획(정본 최종장: "단순한 테두리 장식이라 여겨 미처 읽지 않았던 … 흩어져 있던 금빛 획들이 하나로 모이더니 '몽세(夢世)'가 되었다") ──
 # 夢世의 열여덟 획을 그대로 쓰되, 一 의 붓끝에서 튀어 날리는 금빛 조각으로 흩어 둔다. 본편을 깨기 전에는 읽을 수 없다. 값 = 획 → (흐름 위의 자리 0~1, 흐름에서 옆으로 비킴 -1~1, 크기, 흐름 각에서 더 돌림)
-GOLD=(222,166,74);FLOW=((900,372),(1110,372),(1210,190),(1340,48))  # 베지에
-SCAT={('夢',5):(.03,.1,.50,6),('夢',9):(.13,-.35,.34,-5),('夢',12):(.17,.55,.42,8),('世',0):(.30,.10,.42,-4),('夢',1):(.31,.95,.36,10),('夢',4):(.42,-.62,.38,5),('世',3):(.44,.72,.48,-8),
+GOLD=((204,142,56),(230,176,78),(255,241,204));FLOW=((900,372),(1110,372),(1210,190),(1340,48))  # 베지에
+SCAT={('夢',5):(.05,.1,.60,6),('夢',9):(.13,-.35,.34,-5),('夢',12):(.17,.45,.50,8),('世',0):(.30,.10,.42,-4),('夢',1):(.31,.95,.36,10),('夢',4):(.42,-.62,.38,5),('世',3):(.44,.72,.48,-8),
  ('夢',11):(.53,.02,.36,6),('夢',2):(.56,-1.0,.36,-6),('世',2):(.60,.92,.40,4),('夢',7):(.66,-.45,.44,-4),('夢',10):(.71,.40,.40,8),('夢',8):(.77,1.0,.40,-6),('夢',0):(.79,-.10,.42,2),('夢',3):(.84,-.85,.36,6),
- ('世',1):(.88,.55,.38,-5),('世',4):(.93,-.30,.26,4),('夢',6):(.99,.25,.42,0)}
+ ('世',1):(.88,.55,.38,-5),('世',4):(.91,-.30,.30,4),('夢',6):(.95,.25,.58,0)}
+def leaf(g,ang):
+    """조각 한 점의 금빛: 붓을 댄 쪽은 짙은 금, 뗀 끝은 이름 글씨의 뼈빛. 이름과 같은 붓으로 그린 것으로 읽히게(코드의 gild 와 같은 값)"""
+    w,h=g.size;c,s_=np.cos(np.radians(ang)),np.sin(np.radians(ang));R=(abs(w*c)+abs(h*s_))/2;yy,xx=np.mgrid[0:h,0:w];t=np.clip(((xx-w/2)*c+(yy-h/2)*s_)/R/2+.5,0,1)
+    col=np.dstack([np.interp(t,(0,.5,1),[z[i] for z in GOLD]) for i in range(3)]);im=Image.fromarray(np.dstack([col,np.asarray(g.getchannel('A'))]).astype('uint8'),'RGBA');return im
 def scatter(ch,k):
     """획 하나의 흩어진 자리: 가운데 x·y, 크기, 돌린 각(도), 짙기. 획의 긴 방향이 흐름을 따라 눕고, 멀리 날릴수록 옅다."""
     t,side,sc,add=SCAT[ch,k];P=np.array(FLOW,float);u=1-t;c=u**3*P[0]+3*u*u*t*P[1]+3*u*t*t*P[2]+t**3*P[3];d=3*u*u*(P[1]-P[0])+6*u*t*(P[2]-P[1])+3*t*t*(P[3]-P[2]);d/=np.hypot(*d);n=np.array([-d[1],d[0]]);c=c+n*side*(26+t*64)
     p=CHARS[ch][k][0];ang=np.degrees(np.arctan2(p[-1][1]-p[0][1],p[-1][0]-p[0][0]));rot=(np.degrees(np.arctan2(d[1],d[0]))+add-ang+180)%360-180
-    return [round(float(c[0]),1),round(float(c[1]),1),sc,round(float(rot),1),round(.92-.34*t,2)]
+    return [round(float(c[0]),1),round(float(c[1]),1),sc,round(float(rot),1),round(.98-.20*t,2),round(float(ang),1)]
 def gild(items):
     im=Image.new('RGBA',(W*Q,H*Q),(0,0,0,0))
     for it in items:
         if 'far' not in it:continue
-        x,y,sc,rot,ga=it['far'];g=it['g'];a=g.getchannel('A').point(lambda v:int(v*ga));g=Image.new('RGBA',g.size,GOLD+(0,));g.putalpha(a)
+        x,y,sc,rot,ga,ang=it['far'];g=leaf(it['g'],ang);g.putalpha(g.getchannel('A').point(lambda v:int(v*ga)))
         g=g.resize((max(1,int(g.width*sc)),max(1,int(g.height*sc))),Image.LANCZOS).rotate(-rot,Image.BICUBIC,expand=True);im.alpha_composite(g,(max(0,int(x*Q-g.width/2)),max(0,int(y*Q-g.height/2))))
     return im
 # ── 획 조각을 한 장에 모으기 ──

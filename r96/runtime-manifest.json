@@ -81400,22 +81400,22 @@
     {
       "path": "assets/r4000/index.json",
       "bytes": 1720,
-      "sha256": "333ba599f83d5e254310099a3ee76b523d8612ad7b9c1d8e29076259737fa20d"
+      "sha256": "c9165d4a9e8b97f7b5cff932132e65200b05ff9886904455d87246cb50a65fae"
     },
     {
       "path": "assets/r4000/logo-true.webp",
-      "bytes": 117822,
-      "sha256": "6e5233ffe323697260fe8e4477a14cae4bc73d03797d965fa038b6023fc2dcd2"
+      "bytes": 117878,
+      "sha256": "d73510582dcf839df528f617238adfed7da5620050e30d0d1d85fb9aa2779c11"
     },
     {
       "path": "assets/r4000/logo.webp",
-      "bytes": 105656,
-      "sha256": "333ec8b14c97be82a6ed9759702bead77d67256bb93abc7fcbf4dbb92e0720e4"
+      "bytes": 104322,
+      "sha256": "5cb4952e3fa650609ca4ad58ba0e839c99e2c97eb3f52bc813c81015497cbca9"
     },
     {
       "path": "assets/r4000/strokes.json",
-      "bytes": 1990,
-      "sha256": "d7291264c7b87cf5e3a55e490406bee90668b5f346943e1238736d6140bb7a5d"
+      "bytes": 2080,
+      "sha256": "b1a3c8952677c28f34ade0e5826486a7146d216eda0ba57fb2cc2d4820066093"
     },
     {
       "path": "assets/r4000/strokes.webp",
@@ -104954,8 +104954,8 @@
     },
     {
       "path": "true-name-r4000.js",
-      "bytes": 14459,
-      "sha256": "ced0e6be8381c8aeefa8e470ca5ef603e86f806c5b52e47e64e32bb855adbb1a"
+      "bytes": 15033,
+      "sha256": "6fb6d89ba7a7de857ea8f3ef9637e0085b7839c633f69642f95bbcac05cd5170"
     },
     {
       "path": "ui-clean-r1015.js",
@@ -105254,7 +105254,7 @@
     }
   ],
   "fileCount": 21050,
-  "totalBytes": 2981260499,
+  "totalBytes": 2981259885,
   "webHTMLSha256": "16733fa200299911c587f7228c3fcea31a05ebdab7a7c5757be0e5a7a1e9d21e",
   "largest": [
     {

@@ -6,15 +6,15 @@
    "file": "logo.webp",
    "use": "첫 화면 게임 이름 合一(합일)",
    "source": "scripts/build-true-name-r4000.py",
-   "bytes": 105656,
-   "sha256": "333ec8b14c97be82a6ed9759702bead77d67256bb93abc7fcbf4dbb92e0720e4"
+   "bytes": 104322,
+   "sha256": "5cb4952e3fa650609ca4ad58ba0e839c99e2c97eb3f52bc813c81015497cbca9"
   },
   {
    "file": "logo-true.webp",
    "use": "본편을 모두 깬 뒤의 첫 화면 이름 合一夢世(합일몽세)",
    "source": "scripts/build-true-name-r4000.py",
-   "bytes": 117822,
-   "sha256": "6e5233ffe323697260fe8e4477a14cae4bc73d03797d965fa038b6023fc2dcd2"
+   "bytes": 117878,
+   "sha256": "d73510582dcf839df528f617238adfed7da5620050e30d0d1d85fb9aa2779c11"
   },
   {
    "file": "strokes.webp",
@@ -27,8 +27,8 @@
    "file": "strokes.json",
    "use": "조각 자리표(코드 안에도 같은 값)",
    "source": "scripts/build-true-name-r4000.py",
-   "bytes": 1990,
-   "sha256": "d7291264c7b87cf5e3a55e490406bee90668b5f346943e1238736d6140bb7a5d"
+   "bytes": 2080,
+   "sha256": "b1a3c8952677c28f34ade0e5826486a7146d216eda0ba57fb2cc2d4820066093"
   }
  ],
  "fonts": [
