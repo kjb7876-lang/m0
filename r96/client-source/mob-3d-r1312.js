@@ -41,7 +41,7 @@ let T=null,hostRenderer=null,mods=null;
 const kinds={};// id → {state:'idle'|'loading'|'ready'|'failed',scene,animations,mats,inkMat}
 const inst=new Map();// enemyId → instance
 const currentHost=()=>{const r=window.__STORYWORLD_PHASE1__?.controller?.state?.three;return r?.scene&&r?.T&&r?.projection?r:null;};
-const sv3=()=>window.__STORYWORLD_MOB_DIM_R1385__?.survival3d?.()===true;// R1781 무한생존(이야기의 문 일기토 방 빼고)에서 3D 를 켠 때
+const sv3=()=>window.__STORYWORLD_MOB_DIM_R1385__?.survival3d?.()===true;// R1781 무한생존에서(R3660: 이야기의 문도) 3D 를 켠 때
 const inZone=()=>sv3()||inHome();
 const inHome=()=>{try{return typeof room==='object'&&room&&room.id===ZONE;}catch(_){return false;}};
 const active=()=>on&&inZone()||(window.__STORYWORLD_MOB_DIM_R1385__?.active?.('r1312',false)??false)&&inZone();
