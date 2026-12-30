@@ -27,11 +27,13 @@ const nextCost=id=>{const d=P62()?.defs?.find(x=>x.id===id);return d?Number(d.co
 const TRI=n=>n*(n+1)/2;
 const rk=(id,p)=>{try{return Math.max(0,Number(P62()?.ranks(id,p))||0);}catch(_){return 0;}};
 const F={power:(a,b)=>1+.02*a+.01*b,tempo:n=>.28+.72/(1+.04*n),cool:n=>.25+.75/(1+.035*n),ward:n=>1-.30*n/(n+40),res:n=>1+.01*n,dream:n=>8*n/(n+20)};
+// R3957: R3910 이 각성 시간을 끝에서 두 배로 하므로, 창에 적는 몫에만 그 배율을 곱한다(실제로 더하는 ratios().dream 은 그대로)
+const awake=()=>{try{return Number(window.__STORYWORLD_SAMONG_AWAKE_R3910__?.scale?.())||1;}catch(_){return 1;}};
 const boostOn=()=>prefs.square&&prefs.boost!==false&&solo();
 function legacyBase(p){try{const u=typeof UPGRADES!=='undefined'?UPGRADES.find(x=>x.id==='vital'):null,k=u?.hero?String(p?.hero)+':vital':'vital';return 260+35*(Number(p?.upgrades?.[k])||0)+5*(Math.max(1,Number(p?.level)||1)-1);}catch(_){return 260;}}
 function ratios(p){const n=id=>rk(id,p),pw=n('endlessPower'),eg=n('egoAura'),hs=n('endlessHaste'),cd=n('endlessCooldown'),wd=n('endlessWard'),rs=n('endlessResonance'),vt=n('endlessVital'),dr=n('dreamAura'),B=legacyBase(p);
  return{power:F.power(TRI(pw),TRI(eg))/F.power(pw,eg),tempo:F.tempo(TRI(hs))/F.tempo(hs),cool:F.cool(TRI(cd))/F.cool(cd),hurt:F.ward(TRI(wd))/F.ward(wd)*(B+18*vt)/(B+18*TRI(vt)),res:F.res(TRI(rs))/F.res(rs),dream:F.dream(TRI(dr))-F.dream(dr),
-  show:{power:F.power(TRI(pw),TRI(eg)),tempo:Math.max(.14/.6,F.tempo(TRI(hs))),cool:F.cool(TRI(cd)),ward:F.ward(TRI(wd)),vital:18*TRI(vt),res:F.res(TRI(rs)),dream:F.dream(TRI(dr))}};}
+  show:{power:F.power(TRI(pw),TRI(eg)),tempo:Math.max(.14/.6,F.tempo(TRI(hs))),cool:F.cool(TRI(cd)),ward:F.ward(TRI(wd)),vital:18*TRI(vt),res:F.res(TRI(rs)),dream:F.dream(TRI(dr))*awake()}};}
 const ONE=Object.freeze({power:1,tempo:1,cool:1,hurt:1,res:1,dream:0});
 const R=()=>{const p=typeof player==='object'?player:null;return boostOn()&&p?ratios(p):ONE;};
 function installBoost(){
@@ -79,6 +81,9 @@ try{
  squareCosts();noteText();installBoost();
  if(typeof showUpgrades==='function'){const base=showUpgrades;showUpgrades=function(...a){squareCosts();noteText();const r=base.apply(this,a);try{merge();}catch(e){fail(e);}return r;};}
 }catch(e){fail(e);}
+// R3957: 카드에 적을 [지금, 다음 단계] 값. 단위는 % 또는 초, 줄어드는 것도 양수
+const GAIN={endlessPower:n=>2*n,egoAura:n=>n,endlessResonance:n=>n,endlessHaste:n=>100*(1-Math.max(.14/.6,F.tempo(n))),endlessCooldown:n=>100*(1-F.cool(n)),endlessWard:n=>100*(1-F.ward(n)),dreamAura:n=>F.dream(n)*awake()};
+function preview(id){const f=GAIN[id],p=typeof player==='object'?player:null;if(!f||!p)return null;const n=rk(id,p),k=boostOn()?TRI:x=>x;return[f(k(n)),f(k(n+1))];}
 function set(p){prefs={...prefs,...p};try{localStorage.setItem(KEY,JSON.stringify(prefs));}catch(_){}}
-window.__STORYWORLD_UPGRADES_R169__=Object.freeze({revision:REV,set,nextCost,buyTalent,/* R237 자동 스킬레벨업이 같은 구매 규칙을 쓰도록 */bossNeed,squared:()=>[...SQUARE],ratios:()=>{const p=typeof player==='object'?player:null;return p?ratios(p):null;},TRI,inspect:()=>({revision:REV,prefs:{...prefs},stats:{...stats},squared:[...SQUARE],lastError})});
+window.__STORYWORLD_UPGRADES_R169__=Object.freeze({revision:REV,set,nextCost,buyTalent,/* R237 자동 스킬레벨업이 같은 구매 규칙을 쓰도록 */bossNeed,squared:()=>[...SQUARE],ratios:()=>{const p=typeof player==='object'?player:null;return p?ratios(p):null;},preview,TRI,inspect:()=>({revision:REV,prefs:{...prefs},stats:{...stats},squared:[...SQUARE],lastError})});
 })();

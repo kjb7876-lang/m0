@@ -127,6 +127,6 @@ let warmed='';function warm(now){try{if(!vis()||!P()||!now&&G(()=>layer,'')!=='D
 G(()=>setInterval(()=>warm(false),1500));
 function set(v={}){if(typeof v==='boolean')v={on:v};for(const k in DEF)if(typeof v[k]==='boolean')prefs[k]=v[k];label();if(!vis())drop();try{localStorage.setItem(KEY,JSON.stringify(prefs));}catch(_){}return{...prefs};}
 label();
-window.__STORYWORLD_SAMONG_AWAKE_R3910__=Object.freeze({revision:REV,RULES,forms:FORMS,form,seconds,wait,revive,aura,motif,marks,set,pure:Object.freeze({slow,zoom:push,level,pulse,clear}),
+window.__STORYWORLD_SAMONG_AWAKE_R3910__=Object.freeze({revision:REV,RULES,forms:FORMS,form,seconds,wait,/* R3957: 창에 적는 사몽 시간도 실제와 같게 */scale:()=>num()?RULES.duration:1,revive,aura,motif,marks,set,pure:Object.freeze({slow,zoom:push,level,pulse,clear}),
  inspect:()=>({revision:REV,prefs:{...prefs},stats:{...stats},since:since(),film:filming(),lastError})});
 })();
