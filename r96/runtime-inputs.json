@@ -20322,7 +20322,26 @@
     "assets/r3616/reset92.webp",
     "assets/r3616/reset93.webp",
     "assets/r3616/reset94.webp",
-    "assets/r3616/s01.webp"
+    "assets/r3616/s01.webp",
+    "assets/r1522/a4-storyteller/atk_down6.webp",
+    "assets/r1522/a4-storyteller/atk_side6.webp",
+    "assets/r1522/a4-storyteller/atk_up6.webp",
+    "assets/r1522/a4-storyteller/death_side6.webp",
+    "assets/r1522/a4-storyteller/hit_side3.webp",
+    "assets/r1522/a4-storyteller/idle_side4.webp",
+    "assets/r1522/a4-storyteller/walk_down4.webp",
+    "assets/r1522/a4-storyteller/walk_side6.webp",
+    "assets/r1522/a4-storyteller/walk_up4.webp",
+    "assets/r1522/b1-turnstile/atk_down6.webp",
+    "assets/r1522/b1-turnstile/atk_side6.webp",
+    "assets/r1522/b1-turnstile/atk_up6.webp",
+    "assets/r1522/b1-turnstile/death_side6.webp",
+    "assets/r1522/b1-turnstile/hit_side3.webp",
+    "assets/r1522/b1-turnstile/idle_side4.webp",
+    "assets/r1522/b1-turnstile/walk_down4.webp",
+    "assets/r1522/b1-turnstile/walk_side6.webp",
+    "assets/r1522/b1-turnstile/walk_up4.webp",
+    "samong-r1522-a4b1-data.js"
   ],
   "mediaPaths": [
     "assets/final42-r88/effects/081/atlas.png",
@@ -21397,5 +21416,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "1ece04b67d11fc05fef3dd719dd1ab99ca6e0536a203b342c34deb2c54b7b6b3"
+  "runtimeManifestSHA256": "db778594f70b9b859c69f9bbf84f8eddc4bac722c1b893427fdef35277d3bc65"
 }
