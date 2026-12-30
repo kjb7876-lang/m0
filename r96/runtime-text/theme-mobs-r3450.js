@@ -8,13 +8,23 @@
 (()=>{'use strict';if(window.__STORYWORLD_THEME_MOBS_R3450__)return;const REV='R3450-theme-1',KEY='storyworld.r3450.theme';
 let prefs={on:true};try{prefs={...prefs,...JSON.parse(localStorage.getItem(KEY)||'{}')};}catch(_){}
 const stats={patrols:0,variants:0,errors:0};let lastError=null;const fail=e=>{stats.errors++;lastError=String(e?.message||e).slice(0,160);};
-const v=(as,tint,label)=>Object.freeze({as,tint,label});/* 공격은 보이는 몸대로(R2680): 검을 든 타락천사는 다가와서 친다 */
+const v=(as,tint,label,own)=>Object.freeze({as,tint,label,...own});/* own = {body:새 3D 몸(R3460), keep:원래 몹의 쏘는 방식을 이어 감. 몹 이름도 보이는 이름(label)이 되고 R1210 표에 쏘는 몹으로 적는다} *//* 공격은 보이는 몸대로(R2680): 검을 든 타락천사는 다가와서 친다 */
 const HOME=Object.freeze({ep1a09:'glass',ep1b09:'clock'});
 // 옮겨 온 순찰 가운데 다른 테마에서 온 것(cult05 의 '설원 아래의 기계 다리'는 R2291 이 같은 지역의 생체기계 악몽으로 세운다)
 const MOVED=/^(cult0[123]|kair07|hando0[123])$/;
 // [지역, 고르기, 색 변형(여럿이면 몹 id 로 고르게)]. 쏘는 몹의 변형은 쏘는 몸으로만 둔다(근접 몸으로 바꾸면 싸움의 거리가 달라진다)
 const VARIANT=Object.freeze([
- ['dist06',e=>/^dist06-m1(\b|-)/.test(String(e.nativeId||'')),[v('소환진 타락천사','ember','검은 불에 그을린 타락천사')]],
+ // R3460 본편에서 몹이 두 종뿐이던 지역마다 새로 지은 몹 하나(사용자 2026-12-30 "본편은왜안했어? 이미충분?"·"조사하고 필요하면고품질로생성적용"). 그 지역 몹의 자리에 서고, 3D 를 못 쓰면 그 몹의 색 변형으로 보인다. 다가와 치는 몸은 치는 자리에, 던지는 몸은 쏘는 자리에만
+ ['dist06',e=>/^dist06-m1(\b|-)/.test(String(e.nativeId||'')),[v('소환진 타락천사','ember','소환진 화로지기',{body:'homeBrazier',keep:true})]],
+ ['dist03',e=>/^dist03-g/.test(String(e.nativeId||'')),[v('피냄새 추적자','ash','종을 뒤집어쓴 성지기',{body:'homeSexton'})]],
+ ['ep1b02',e=>/^곰팡이와 오물 봉투/.test(e.name)&&pick(e,5)<2,[v('곰팡이와 오물 봉투','fridge','녹슨 냉장고',{body:'homeFridge'})]],
+ ['last305',e=>/^숲 고블린/.test(e.name)&&pick(e,5)<2,[v('숲 고블린','ash','피리에 홀린 늑대',{body:'homeWolf'})]],
+ ['kair01',e=>/^최초명령 훈련파동/.test(e.name)&&pick(e,5)<2,[v('최초명령 훈련파동','steel','검은 모래 침공병',{body:'homeTrooper'})]],
+ ['kair03',e=>/^시간핵의 명령 파동/.test(e.name)&&pick(e,5)<2,[v('시간핵의 명령 파동','sand','버려진 시간의 모래 더미',{body:'homeHeap'})]],
+ ['cult04',e=>/^소환좌 칩 수호체/.test(e.name)&&pick(e,5)<2,[v('소환좌 칩 수호체','linen','이식 칩 신도',{body:'homeImplant'})]],
+ ['murder01',e=>/^빗속 횡단보도의 기억 잔향/.test(e.name)&&pick(e,3)===1,[v('빗속 횡단보도의 기억 잔향','paper','젖은 교정지를 뒤집어쓴 형상',{body:'homeProofs'})]],
+ ['murder02',e=>/^지워진 CCTV 기록의 잔향/.test(e.name)&&pick(e,4)===2,[v('지워진 CCTV 기록의 잔향','violet','닫히지 않는 7층 방화문',{body:'homeDoor'})]],
+ ['murder03',e=>/^옥상으로 돌아온 기억 잔향/.test(e.name)&&pick(e,4)===2,[v('옥상으로 돌아온 기억 잔향','bronze','인과의 고리지기',{body:'homeRinger'})]],
  ['murder01',e=>/^빗속 횡단보도의 기억 잔향/.test(e.name)&&pick(e,3)===2,[v('빗속 횡단보도의 기억 잔향','alarm','끊어지기 직전의 비상벨 잔향')]],
  ['murder02',e=>/^지워진 CCTV 기록의 잔향/.test(e.name)&&pick(e,2)===1,[v('지워진 CCTV 기록의 잔향','rusted','지워진 7층의 CCTV 잔향'),v('지워진 CCTV 기록의 잔향','sooted','검게 덧칠된 CCTV 잔향')]],
  ['murder03',e=>/^옥상으로 돌아온 기억 잔향/.test(e.name)&&pick(e,2)===1,[v('옥상으로 돌아온 기억 잔향','dusk','옥상에 남은 저녁의 잔향'),v('옥상으로 돌아온 기억 잔향','moon','비에 식은 옥상의 잔향')]]]);
@@ -22,7 +32,7 @@ const VARIANT=Object.freeze([
 const DREAM=Object.freeze({
  P:Object.freeze({'부정의 잔영':v('뿌리에서 쏟아진 잔영','lull','자장가를 잃은 잔영'),'포구 검은 안개':v('뿌리에서 쏟아진 잔영','tide','검은 안개에 젖은 잔영')}),
  'S-01':Object.freeze({'뿌리에서 쏟아진 잔영':v('기운 누더기 골렘','rose','장미에 물든 누더기 골렘')})});
-const TINT=Object.freeze({ember:{c:'#9c3018',k:.72,b:1.04,t:1.08},alarm:{c:'#a03a34',k:.62,b:1.1,t:1.06},rusted:{c:'#8a5a34',k:.62,b:1.1,t:1.06},sooted:{c:'#3f6488',k:.82,b:1.0,t:1.08},dusk:{c:'#9a4c50',k:.68,b:1.1,t:1.06},moon:{c:'#5f7ea0',k:.62,b:1.14,t:1.05},
+const TINT=Object.freeze({ember:{c:'#9c3018',k:.72,b:1.04,t:1.08},alarm:{c:'#a03a34',k:.62,b:1.1,t:1.06},rusted:{c:'#8a5a34',k:.62,b:1.1,t:1.06},sooted:{c:'#3f6488',k:.82,b:1.0,t:1.08},dusk:{c:'#9a4c50',k:.68,b:1.1,t:1.06},moon:{c:'#5f7ea0',k:.62,b:1.14,t:1.05},sand:{c:'#b48c48',k:.72,b:1.5,t:1.04},fridge:{c:'#7f9a94',k:.7,b:1.2,t:1.04},
  lull:{c:'#7a4cb0',k:.76,b:1.1,t:1.07},tide:{c:'#2f8f94',k:.76,b:1.2,t:1.06},rose:{c:'#b02c4a',k:.76,b:1.16,t:1.05}});
 const isPatrol=e=>/:r74-patrol:/.test(String(e?.id||'')),TAIL=/(?:\s+(?:증원|후속 증원|추격대|우두머리))+$/;
 function hash(e){let h=2166136261;for(const c of String(e.id)){h^=c.charCodeAt(0);h=Math.imul(h,16777619);}return h>>>0;}
@@ -30,7 +40,7 @@ function pick(e,n){return hash(e)%n;}
 /** 두 번째 고르기: 맨 아래 비트는 글자들의 짝홀만 따라가 pick 과 늘 같으므로 섞은 뒤 위쪽 비트로 고른다 */
 function turn(e,n){let h=hash(e);h=Math.imul(h^h>>>15,2246822507);return(h>>>16)%n;}
 function wear(e,q){const n=String(e.name||''),pre=(n.match(/^중간보스 · /)||[''])[0],num=(n.slice(pre.length).match(/(?:\s+(?:\d+|증원|후속 증원|추격대|우두머리))+$/)||[''])[0];
- e.r3450=1;e.r3450From=n;delete e.r385Look;e.name=pre+q.as+num;e.r2291={from:e.name,as:q.as,tint:q.tint,label:q.label};e.r248Key=q.as;if(typeof e.r373Name==='string')e.r373Name=q.as;stats.variants++;}
+ e.r3450=1;e.r3450From=n;delete e.r385Look;e.name=pre+(q.keep?q.label:q.as)/* 쏘는 새 몸은 제 이름을 쓴다: 근접 몹의 이름으로 쏘지 않게(R2680) */+num;e.r2291={from:q.keep?n:e.name,as:q.as,tint:q.tint,label:q.label,...(q.body?{body:q.body}:null),...(q.keep?{keep:true}:null)};e.r248Key=q.as;if(typeof e.r373Name==='string')e.r373Name=q.as;stats.variants++;}
 function home(e,r,id){const d=r.enemies.find(a=>a&&!isPatrol(a)&&!a.boss&&!a.wardChampionR81&&a.nativeId===e.nativeId&&!/^중간보스 · /.test(String(a.name)));if(!d)return;
  let nm=String(d.name||'').replace(TAIL,'');if(!/^kair/.test(id))nm=nm.replace(/\s+\d+$/,'');const lead=/우두머리$/.test(String(e.name))?' 우두머리':'';
  e.r3450=1;e.r3450From=e.name;delete e.r385Look;delete e.r74Monster;if(d.r385Look)e.r385Look=d.r385Look.slice();e.r248Key=String(d.r248Key||nm).replace(TAIL,'');e.name=nm+lead;if(typeof e.r373Name==='string')e.r373Name=nm;stats.patrols++;}
