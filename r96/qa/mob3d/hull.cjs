@@ -5,7 +5,7 @@ const wide=(P,a)=>{const q=P.map(p=>p[0]*Math.cos(a)+p[2]*Math.sin(a)).sort((x,y
 const shape=m=>({M,dur,rest,range,mm,span,ok,api})=>{
  ok(!api.isCard(m.kind),'부조 인형이 아님');
  // 어느 쪽에서 봐도 두께가 있다(돌려세우지 않고 잰 값)
- const w=[0,.25,.5,.75].map(f=>wide(rest,f*Math.PI)),W=Math.max(...w);for(const [i,x] of w.entries())ok(x/W>=.34,'방향 '+i*45+'도에서 얇지 않음 '+(x/W).toFixed(2));
+ const w=[0,.25,.5,.75].map(f=>wide(rest,f*Math.PI)),W=Math.max(...w);for(const [i,x] of w.entries())ok(x/W>=(m.long?.18:.34)/* long: 앞뒤로 긴 네발짐승(정면 폭이 몸길이의 4분의 1쯤) */,'방향 '+i*45+'도에서 얇지 않음 '+(x/W).toFixed(2));
  // 살아 있는 움직임: 숨 쉬듯, 걷듯. 윗몸이 밑동보다 크게 움직인다
  const H=mm(rest,1),hi=rest.map((p,i)=>i).filter(i=>rest[i][1]>H[0]+(H[1]-H[0])*.75),go=(clip,ix)=>{let d=0;for(let k=0;k<=12;k++){const P=M.pose(clip,dur[clip]*k/12);let s=0;for(const i of ix)s+=Math.hypot(P[i][0]-rest[i][0],P[i][1]-rest[i][1],P[i][2]-rest[i][2]);d=Math.max(d,s/ix.length);}return d;};
  ok(go('Idle',hi)>.015,'쉴 때 움직임 '+go('Idle',hi).toFixed(3));ok(go('Walk',hi)>.05,'걸을 때 움직임 '+go('Walk',hi).toFixed(3));

@@ -15,7 +15,7 @@
 //  · 미검증: GPU 실기기·모바일 프레임, 게임 카메라 거리 손맛, 보스 고유 스킬 연출과의 겹침(헤드리스 소프트웨어 렌더만).
 (()=>{'use strict';
 if(typeof window==='undefined'||window.__STORYWORLD_MOB3D_R1410__)return;
-const REV='R1410-boss3d-1',KEY='storyworld.r1410.boss3d',HOST_LAYER=2,MAX_LIVE=16,FADE=.12,YAW_RATE=8,DEATH_HOLD=1.7;
+const REV='R1410-boss3d-1',KEY='storyworld.r1410.boss3d',HOST_LAYER=2,MAX_LIVE=60/* R3453 이야기·사몽도 한 화면의 몹이 모두 3D */,FADE=.12,YAW_RATE=8,DEATH_HOLD=1.7;
 // id: [GLB, 2D 경로 줄기(정규식), 게임 이름(접두·접미 뗀 것)]
 const TABLE={
  computeCore:['assets/r1410/mb-ep1b09-compute-core.glb',/(?!)/,'생체부트로더 연산핵',true],
@@ -199,7 +199,7 @@ const NEW3D={
  mechSpiderNew:{glb:'assets/r2034/u202-mechanized-oblivion-spider.glb',name:'기계화 망각거미',size:/090-u202-mechanized-oblivion-spider-1/,eye:12,turn:28,px:180},// R2034 u202
  prisonEcho:{glb:'assets/r2036/u202-prison-echo-knight.glb',name:'감옥 공명기사',size:/092-u202-prison-echo-knight/,eye:12,turn:16,px:215,rim:true},// R2036 u202
  adoptedEcho:{glb:'assets/r2046/u206-adopted-memory-remnant.glb',name:'입양기억 청람잔영',size:/095-u206-adopted-memory-blue-remnant/,eye:12,turn:42,px:208,rim:true,mirror:true},// R2046 u206
- envyHusk:{glb:'assets/r2004/ep1b03-envy-wraith.glb',name:'질투로 얼룩진 망령',size:/064-ep1b03-envy-wraith/,eye:12,turn:25,px:200},// R2004 ep1b03
+ envyHusk:{glb:'assets/r2004/ep1b03-envy-wraith-r3480.glb',name:'질투로 얼룩진 망령',size:/064-ep1b03-envy-wraith/,eye:12,turn:12,px:188},// R3480 둥근 몸(전: R2004) ep1b03
  serpentUmbra:{glb:'assets/r2005/ep1b03-long-snake-shadow.glb',name:'긴 뱀의 그림자',size:/063-ep1b03-long-snake-shadow/,eye:12,turn:25,px:200,rim:true},// R2005 ep1b03
  lamentShroud:{glb:'assets/r2006/ep1b03-lament-phantom.glb',name:'추녀의 한탄',size:/065-ep1b03-lament-phantom/,eye:12,turn:25,px:200},// R2006 ep1b03
  bileCrescent:{glb:'assets/r2009/ep1b04-black-digestive-fluid.glb',name:'끓어오르는 검은 소화액',size:/068-ep1b04-black-digestive-fluid/,eye:12,turn:25,px:200},// R2009 ep1b04
@@ -264,8 +264,8 @@ const NEW3D={
  lampAngel:{glb:'assets/mob3d/r2786-ep1a08-disinfection-lamp-angel.glb',name:'소독등 타락천사',size:/13-disinfection-lamp-fallen-angel/,eye:12,turn:28},// R2786 입체 · R1966 ep1a08
  pilgrimDemon:{glb:'assets/mob3d/r2784-dist05-summoning-pilgrim-demon.glb',name:'소환진 순례악마',size:/204-summoning-pilgrim-demon/,eye:12,turn:28},// R2784(R1967 부조 → 입체) dist05
  prideMask:{glb:'assets/mob3d/r2784-ep1a10-white-mask-of-pride.glb',name:'오만의 흰 가면',size:/14-white-mask-of-pride/,eye:12,turn:44},// R2784(R1970 부조 → 입체) ep1a10
- glassWraith2:{glb:'assets/mob3d/r2783-ep1a09-glass-wraith.glb',name:'유리 망령',size:/07-glass-wraith/,eye:12,turn:48},// R2783 입체 · R1971 ep1a09
- circleAngel:{glb:'assets/mob3d/r2783-dist06-summoning-fallen-angel.glb',name:'소환진 타락천사',size:/206-summoning-fallen-angel/,eye:12,turn:28},// R2783 입체 · R1973 dist06
+ glassWraith2:{glb:'assets/mob3d/r3480-ep1a09-glass-wraith.glb',name:'유리 망령',size:/07-glass-wraith/,eye:12,turn:12},// R3480 둥근 몸(전: R2783) ep1a09
+ circleAngel:{glb:'assets/mob3d/r3480-dist06-summoning-fallen-angel.glb',name:'소환진 타락천사',size:/206-summoning-fallen-angel/,eye:12,turn:12,px:190},// R3480 둥근 몸(전: R2783) dist06
  pillarGargoyle:{glb:'assets/mob3d/r1974-dist05-black-pillar-gargoyle.glb',name:'검은기둥 가고일 수호자',size:/203-black-pillar-gargoyle-b/,eye:12,card:true,twins:{'202-black-pillar-gargoyle-a':'pillarGargoyleBeast'}},// R1974 dist05
  pillarGargoyleBeast:{glb:'assets/mob3d/r2812-dist05-black-pillar-gargoyle-beast.glb',name:'검은기둥 가고일 수호자 2',size:/202-black-pillar-gargoyle-a/,eye:12,turn:45,px:205},// R2812 dist05(같은 이름의 네발 원화)
  stabilizer:{glb:'assets/mob3d/r2784-ep1a08-stabilization-enforcer.glb',name:'안정화 집행체',size:/210-stabilization-enforcer/,eye:12,turn:45},// R2784(R1976 부조 → 입체) ep1a08
@@ -382,6 +382,46 @@ const NEW3D={
  samTrumpet:{glb:'assets/mob3d/r3451-empty-sleeve-trumpet.glb',name:'일곱 나팔의 빈 소매 잔영',size:/empty-sleeve-trumpet/,eye:12,turn:40,samong:true},// R3451
  samFurnace:{glb:'assets/mob3d/r3451-furnace-taxidermist.glb',name:'검은 공방의 용광로 박제공 잔영',size:/furnace-taxidermist/,eye:12,turn:40,samong:true},// R3451
  samWire:{glb:'assets/mob3d/r3451-wire-bound-dead.glb',name:'검은 제단의 전선 망자 잔영',size:/wire-bound-dead/,eye:12,turn:40,samong:true},// R3451
+ emoReceipt:{glb:'assets/mob3d/r3454-wet-receipt.glb',name:'젖은 배달 영수증의 잔영',size:/r1463\/tm\/01/,eye:12,px:262,turn:40,samong:true},// R3454 감정의 탑
+ emoMailbox:{glb:'assets/mob3d/r3454-mailbox-scanner.glb',name:'번호 없는 우편함 인식기',size:/r1463\/tm\/02/,eye:12,px:246,turn:40,samong:true},// R3454 감정의 탑
+ emoDiner:{glb:'assets/mob3d/r3454-fourth-floor-mannequin.glb',name:'4층 식당 · 규칙을 어기지 않는 마네킹',size:/r1463\/tm\/03/,eye:12,px:246,turn:40,samong:true},// R3454 감정의 탑
+ emoVoices:{glb:'assets/mob3d/r3454-unsaved-voices.glb',name:'구하지 못한 목소리',size:/r1463\/tm\/04/,eye:12,px:246,turn:40,samong:true},// R3454 감정의 탑
+ emoBottle:{glb:'assets/mob3d/r3454-memory-bottle.glb',name:'기억을 담은 유리병',size:/r1463\/tm\/05/,eye:12,px:246,turn:40,samong:true},// R3454 감정의 탑
+ emoPortrait:{glb:'assets/mob3d/r3454-coward-portrait.glb',name:'박제된 비겁한 초상',size:/r1463\/tm\/06/,eye:12,px:246,turn:50,samong:true},// R3454 감정의 탑
+ emoSprinter:{glb:'assets/mob3d/r3454-corridor-sprinter.glb',name:'무너지는 복도의 질주자',size:/r1463\/tm\/07/,eye:12,px:256,turn:40,samong:true},// R3454 감정의 탑
+ emoHut:{glb:'assets/mob3d/r3454-plank-hut.glb',name:'판자로 지은 빈집',size:/r1463\/tm\/08/,eye:12,px:246,turn:40,samong:true},// R3454 감정의 탑
+ emoPages:{glb:'assets/mob3d/r3454-rain-pages.glb',name:'검은 빗물의 기록지',size:/r1463\/tm\/09/,eye:12,px:200,turn:40,samong:true},// R3454 감정의 탑
+ emoAudience:{glb:'assets/mob3d/r3454-smiling-audience.glb',name:'같은 미소의 관객',size:/r1463\/tm\/10/,eye:12,px:246,turn:40,samong:true},// R3454 감정의 탑
+ emoHusk:{glb:'assets/mob3d/r3454-stolen-husk.glb',name:'빼앗긴 이능의 껍데기',size:/r1463\/tm\/11/,eye:12,px:246,turn:40,samong:true},// R3454 감정의 탑
+ emoWall:{glb:'assets/mob3d/r3454-blind-wall.glb',name:'눈먼 벽의 두드림',size:/r1463\/tm\/12/,eye:12,px:246,turn:50,samong:true},// R3454 감정의 탑
+ emoTinder:{glb:'assets/mob3d/r3454-memory-tinder.glb',name:'기억을 태우는 땔감',size:/r1463\/tm\/13/,eye:12,px:246,turn:40,samong:true},// R3454 감정의 탑
+ emoThrone:{glb:'assets/mob3d/r3454-empty-throne.glb',name:'빈 의자의 제물',size:/r1463\/tm\/14/,eye:12,px:246,turn:40,samong:true},// R3454 감정의 탑
+ handoDevourer:{glb:'assets/mob3d/r3453-signal-devourer.glb',name:'의존 신호 포식자',size:/109-hando01-dependence-signal-devourer/,eye:12,px:200,turn:40,nat:/^h101-/},// R3453 같은 이름의 중간보스는 제 보스 모델
+ handoCarrier:{glb:'assets/mob3d/r3453-core-carrier.glb',name:'코어 운반 집행자',size:/01-core-carrier-executor/,eye:12,px:200,turn:40,nat:/^h102-/},// R3453 같은 이름의 중간보스는 제 보스 모델
+ crowdGate57:{glb:'assets/mob3d/r3456-upper-gatekeeper-57.glb',name:'상위수문장 57',size:/159-kair09-upper-gatekeeper-57/,eye:12,px:200,turn:40,sv:true},// R3456 무한생존에 떼로 나올 때만(이야기는 제 보스 모델)
+ crowdGate58:{glb:'assets/mob3d/r3456-upper-gatekeeper-58.glb',name:'상위수문장 58',size:/166-kair10-upper-gatekeeper-58/,eye:12,px:200,turn:40,sv:true},// R3456 무한생존에 떼로 나올 때만(이야기는 제 보스 모델)
+ crowdGate59:{glb:'assets/mob3d/r3456-upper-gatekeeper-59.glb',name:'상위수문장 59',size:/173-kair02-upper-gatekeeper-59/,eye:12,px:200,turn:40,sv:true},// R3456 무한생존에 떼로 나올 때만(이야기는 제 보스 모델)
+ emoSix:{glb:'assets/mob3d/r3455-six-things-shadow.glb',name:'여섯 물건의 그림자',size:/r1179\/mobs\/m081/,eye:12,px:202,turn:40,samong:true},// R3455 무한생존 S-07
+ handoReplica:{glb:'assets/mob3d/r3453-spirit-replica.glb',name:'환수검 모조체',size:/114-hando03-spirit-sword-replica/,eye:12,px:200,turn:40,nat:/^h103-s/},// R3453 같은 이름의 중간보스는 제 보스 모델
+ personaHwando:{glb:'assets/mob3d/r3457-persona-clone-hwando.glb',name:'페르소나 분신',size:/r380\/mobs\/persona-hwando-w/,eye:12,px:208,twins:{'persona-michaela-w':'personaMichaela','persona-seoha-w':'personaSeoha','persona-lauren-w':'personaLauren','persona-neon-w':'personaNeon','persona-hunter-w':'personaHunter','persona-gunner-w':'personaGunner','persona-slayer-w':'personaSlayer'},samong:true},// R3457 사몽 S-07(얼굴마다 제 몸, 2D 그림 경로로 고름)
+ personaMichaela:{glb:'assets/mob3d/r3457-persona-clone-michaela.glb',name:'페르소나 분신(미카엘라)',size:/r380\/mobs\/persona-michaela-w/,eye:12,px:208,samong:true},// R3457 사몽 S-07(얼굴마다 제 몸, 2D 그림 경로로 고름)
+ personaSeoha:{glb:'assets/mob3d/r3457-persona-clone-seoha.glb',name:'페르소나 분신(윤서하)',size:/r380\/mobs\/persona-seoha-w/,eye:12,px:208,samong:true},// R3457 사몽 S-07(얼굴마다 제 몸, 2D 그림 경로로 고름)
+ personaLauren:{glb:'assets/mob3d/r3457-persona-clone-lauren.glb',name:'페르소나 분신(라우렌)',size:/r380\/mobs\/persona-lauren-w/,eye:12,px:208,samong:true},// R3457 사몽 S-07(얼굴마다 제 몸, 2D 그림 경로로 고름)
+ personaNeon:{glb:'assets/mob3d/r3457-persona-clone-neon.glb',name:'페르소나 분신(네온)',size:/r380\/mobs\/persona-neon-w/,eye:12,px:208,samong:true},// R3457 사몽 S-07(얼굴마다 제 몸, 2D 그림 경로로 고름)
+ personaHunter:{glb:'assets/mob3d/r3457-persona-clone-hunter.glb',name:'페르소나 분신(헌터)',size:/r380\/mobs\/persona-hunter-w/,eye:12,px:208,samong:true},// R3457 사몽 S-07(얼굴마다 제 몸, 2D 그림 경로로 고름)
+ personaGunner:{glb:'assets/mob3d/r3457-persona-clone-gunner.glb',name:'페르소나 분신(기억사수)',size:/r380\/mobs\/persona-gunner-w/,eye:12,px:208,samong:true},// R3457 사몽 S-07(얼굴마다 제 몸, 2D 그림 경로로 고름)
+ personaSlayer:{glb:'assets/mob3d/r3457-persona-clone-slayer.glb',name:'페르소나 분신(슬레이어)',size:/r380\/mobs\/persona-slayer-w/,eye:12,px:208,samong:true},// R3457 사몽 S-07(얼굴마다 제 몸, 2D 그림 경로로 고름)
+ // R3460: 색을 입힌 2D 시트는 주소 없는 캔버스라 외곽선 열쇠가 번호뿐이다(r409:outline:enemy:3:0,0,512,512:…) → 512 칸이면 그 시트로 보고 크기를 잰다
+ homeBrazier:{glb:'assets/mob3d/r3460-dist06-brazier-priest.glb',name:'소환진 화로지기',size:/206-summoning-fallen-angel|^r409:outline:enemy:\d+:\d+,0,512,512:/,eye:12,px:205,turn:40},// R3460 본편의 새 몹(몸은 r2291.body 가 고른다, 원화는 그 자리 원래 몹의 것으로 크기만 잰다)
+ homeSexton:{glb:'assets/mob3d/r3460-dist03-bell-sexton.glb',name:'종을 뒤집어쓴 성지기',size:/052-dist03-scent-tracker|^r409:outline:enemy:\d+:\d+,0,512,512:/,eye:12,px:172,turn:40},// R3460 본편의 새 몹(몸은 r2291.body 가 고른다, 원화는 그 자리 원래 몹의 것으로 크기만 잰다)
+ homeFridge:{glb:'assets/mob3d/r3460-ep1b02-rusted-fridge.glb',name:'녹슨 냉장고',size:/062-ep1b02-mold-waste-sack|^r409:outline:enemy:\d+:\d+,0,512,512:/,eye:12,px:205,turn:40},// R3460 본편의 새 몹(몸은 r2291.body 가 고른다, 원화는 그 자리 원래 몹의 것으로 크기만 잰다)
+ homeWolf:{glb:'assets/mob3d/r3460-last305-flute-wolf.glb',name:'피리에 홀린 늑대',size:/102-last305-forest-goblin|^r409:outline:enemy:\d+:\d+,0,512,512:/,eye:12,px:200,turn:40},// R3460 본편의 새 몹(몸은 r2291.body 가 고른다, 원화는 그 자리 원래 몹의 것으로 크기만 잰다)
+ homeTrooper:{glb:'assets/mob3d/r3460-kair01-black-sand-trooper.glb',name:'검은 모래 침공병',size:/104-kair01-first-order-drill-wave|^r409:outline:enemy:\d+:\d+,0,512,512:/,eye:12,px:195,turn:40},// R3460 본편의 새 몹(몸은 r2291.body 가 고른다, 원화는 그 자리 원래 몹의 것으로 크기만 잰다)
+ homeHeap:{glb:'assets/mob3d/r3460-kair03-sand-heap.glb',name:'버려진 시간의 모래 더미',size:/105-kair03-timecore-order-wave-1|^r409:outline:enemy:\d+:\d+,0,512,512:/,eye:12,px:190,turn:40},// R3460 본편의 새 몹(몸은 r2291.body 가 고른다, 원화는 그 자리 원래 몹의 것으로 크기만 잰다)
+ homeImplant:{glb:'assets/mob3d/r3460-cult04-implant-devotee.glb',name:'이식 칩 신도',size:/12-summoning-seat-chip-keeper|^r409:outline:enemy:\d+:\d+,0,512,512:/,eye:12,px:195,turn:40},// R3460 본편의 새 몹(몸은 r2291.body 가 고른다, 원화는 그 자리 원래 몹의 것으로 크기만 잰다)
+ homeProofs:{glb:'assets/mob3d/r3460-murder01-wet-proofs.glb',name:'젖은 교정지를 뒤집어쓴 형상',size:/115-murder01-rain-crosswalk-echo-1|^r409:outline:enemy:\d+:\d+,0,512,512:/,eye:12,px:195,turn:40},// R3460 본편의 새 몹(몸은 r2291.body 가 고른다, 원화는 그 자리 원래 몹의 것으로 크기만 잰다)
+ homeDoor:{glb:'assets/mob3d/r3460-murder02-fire-door.glb',name:'닫히지 않는 7층 방화문',size:/116-murder02-erased-cctv-echo-1|^r409:outline:enemy:\d+:\d+,0,512,512:/,eye:12,px:185,turn:40},// R3460 본편의 새 몹(몸은 r2291.body 가 고른다, 원화는 그 자리 원래 몹의 것으로 크기만 잰다)
+ homeRinger:{glb:'assets/mob3d/r3460-murder03-ring-keeper.glb',name:'인과의 고리지기',size:/120-murder03-rooftop-memory-echo-1|^r409:outline:enemy:\d+:\d+,0,512,512:/,eye:12,px:180,turn:40},// R3460 본편의 새 몹(몸은 r2291.body 가 고른다, 원화는 그 자리 원래 몹의 것으로 크기만 잰다)
 };// NEW3D 끝
 for(const [id,v] of Object.entries(NEW3D))TABLE[id]=[v.glb,/(?!)/,v.name,false];
 // R1450l(12-17): 보스 3D 품질 1·2단계 — 몸 구조별 동작 라이브러리(걸음 성격·고유 공격·예비동작·정점 멈춤·무기 1.3~1.5배) 5종.
@@ -445,7 +485,7 @@ const inkOf=id=>NEW3D[id]?.line?[{...INK[0],color:NEW3D[id].line}]:INK,shells=id
 const GHOST_PREFIX=['r350:ghost:','r448:ghost:','r448:over:'];
 // 몹이 가진 그림 중 몸이 아닌 것(이펙트·표식) — 빼지 않는다.
 const NOT_BODY=/(^|[\/_.-])(fx|vfx|pixelfx|effects?|sigil|telegraph|smoke|spark|blood|proj|projectile|bullet|beam|aura|halo|shadow|icon|bar)([\/_.-]|$)/i;
-const stats={frames:0,consumed:0,hidden:0,ghosts:0,loads:0,loadMs:{},errors:0,capped:0,created:0,disposed:0,measured:0};
+const stats={frames:0,consumed:0,hidden:0,ghosts:0,loads:0,loadMs:{},errors:0,capped:0,created:0,disposed:0,measured:0,resting:0};
 let lastError=null;const seenPaths={};const fail=e=>{stats.errors++;lastError=String(e?.stack||e?.message||e).slice(0,300);};
 
 let on=false;// 7대죄 지역(분노의 귀 ep1b07·나태 남자 ep1b02)은 R1326 규칙으로 늘 켜짐. 루시퍼(ep1a11 천사의 가면, 2D 지역)는 이 설정을 켤 때만.
@@ -468,20 +508,27 @@ const samongOn=()=>inSamong()&&window.__STORYWORLD_MOB3D_MASTER_R1396__?.mode?.(
 // R1326: 7대죄 지역은 늘 3D, 불면귀 마을은 늘 2D(사용자 11-26).
 const active=()=>(window.__STORYWORLD_MOB3D_ZONE_R1326__?.pick?.(on)??on)&&inStory()||(window.__STORYWORLD_MOB_DIM_R1385__?.active?.('r1410',false)??false)&&inStory()||samongOn();
 const enemyById=id=>{try{return (room?.enemies||[]).find(e=>String(e.id)===id)||null;}catch(_){return null;}};
-const fullName=n=>String(n||'').replace(/\s*·\s*(?:짙은 형상|분신)$/,'').replace(/^출현 둥지\s*·\s*/,'').replace(/^중간보스\s*·\s*/,'중간보스 · ').replace(/\s+(후속 증원|증원|추격대)$/,'').replace(/\s+\d+$/,'').trim(),baseName=n=>fullName(n).replace(/^중간보스 · /,'').trim();// murder02·03 은 '… 잔향 3' 처럼 번호가 붙는다
+const fullName=n=>String(n||'').replace(/\s*·\s*(?:짙은 형상|분신)$/,'').replace(/^출현 둥지\s*·\s*/,'').replace(/^보물을 진\s+(?=\S)/,'').replace(/^중간보스\s*·\s*/,'중간보스 · ').replace(/\s+(후속 증원|증원|추격대)$/,'').replace(/\s+\d+$/,'').trim(),baseName=n=>fullName(n).replace(/^중간보스 · /,'').trim();// murder02·03 은 '… 잔향 3' 처럼 번호가 붙는다
 const kindOfPath=p=>{const s=String(p||'');if(!s||/^r409/.test(s)&&!/:u:/.test(s))return null;for(const id in KINDS)if(KINDS[id].test.test(s))return id;return null;};
 const memo=new Map();// enemyId → kind | ''
 // 종류를 고른 때의 이름. 정리표(R2291)·R200·R380 은 첫 그리기 뒤에 이름을 바꾸기도 해서, 이름이 달라졌으면 그 몹만 다시 고른다. 이름표는 한 장면에 한 번만 만든다.
 const memoName=new Map();let nameNow=null;
 function stale(id){if(!nameNow){nameNow=new Map();try{for(const e of room?.enemies||[])nameNow.set(String(e.id),e.name);}catch(_){}}if(!nameNow.has(id))return false;/* 쓰러져 방에서 빠진 몹은 그대로 */return memoName.has(id)&&nameNow.get(id)!==memoName.get(id);}
-const exactName=n=>String(n||'').replace(/\s*·\s*(?:짙은 형상|분신)$/,'').replace(/^(?:중간보스|출현 둥지)\s*·\s*/,'').replace(/\s+(후속 증원|증원|추격대)$/,'').trim();
-function enemyKind(id,rows){if(memo.has(id)&&!stale(id))return memo.get(id);const e=enemyById(id);if(!e)return memo.get(id)??null;memoName.set(id,e.name);
- {let q=e.boss?null:NEW_NAME.get(fullName(e.name).replace(/^(중간보스 · .+?)\s+우두머리$/,'$1'))||newKind(baseName(e.name));/* R1983: 중간보스 그림이 따로 있는 이름은 '중간보스 · …' 줄이 먼저 */if(q)q=twinOf(q,e,rows);if(q&&(NEW3D[q]?.samong&&!sv3()?samongOn():window.__STORYWORLD_MOB_DIM_R1385__?.use?.('r1410',q,false)===true)){memo.set(id,q);return q;}}/* R2234: 표의 samong:true 는 사몽 방에서만(무한생존은 다른 몹과 같게) */
+const exactName=n=>String(n||'').replace(/\s*·\s*(?:짙은 형상|분신)$/,'').replace(/^(?:중간보스|출현 둥지)\s*·\s*/,'').replace(/^보물을 진\s+(?=\S)/,'').replace(/\s+(후속 증원|증원|추격대)$/,'').trim();
+// R3453: 순찰 우두머리는 이름에서 번호가 빠지거나('시간수문장 우두머리') 번호 뒤에 우두머리가 붙어 제 모델을 못 찾았다 → 수문장은 제 번호(nativeId)로 찾는다
+// R3453: 표의 nat = 이 종류가 맡는 nativeId. 이름·원화가 같은 중간보스(mb-…)는 제 보스 모델이 그린다
+const notNat=(k,e)=>{if(NEW3D[k]?.sv&&!sv3())return true;const r=NEW3D[k]?.nat,i=String(e?.nativeId||'');return !!r&&!sv3()&&i!==''&&!r.test(i);};
+const gateName=e=>{const m=/^kair-guardian-(\d\d)$/.exec(String(e?.nativeId||''));return m&&/^(?:(?:중간보스|출현 둥지) · )?시간수문장/.test(String(e.name||''))?'시간수문장 '+m[1]:null;};
+// R3460: 2D 원화 없이 3D 로만 지은 몹은 이름이 아니라 몹에 적힌 몸으로 고른다(theme-mobs-r3450 의 body). 3D 를 못 쓰면 이름대로 원래 몹의 색 변형이 보인다
+const bodyKind=e=>{const b=e&&!e.boss?e.r2291?.body:null;return b&&Object.hasOwn(NEW3D,b)&&window.__STORYWORLD_MOB_ROSTER_R2291__?.active(e)?b:null;};
+function enemyKind(id,rows){if(memo.has(id)&&!stale(id))return memo.get(id);const e0=enemyById(id),g0=gateName(e0),e=g0?Object.create(e0,{name:{value:g0}}):e0;if(!e)return memo.get(id)??null;memoName.set(id,e0.name);
+ {let q=e.boss?null:bodyKind(e0)||NEW_NAME.get(fullName(e.name).replace(/^(중간보스 · .+?)\s+우두머리$/,'$1'))||newKind(baseName(e.name));/* R1983: 중간보스 그림이 따로 있는 이름은 '중간보스 · …' 줄이 먼저 */if(notNat(q,e))q=null;if(q)q=twinOf(q,e,rows);if(q&&(NEW3D[q]?.samong&&!sv3()?samongOn():window.__STORYWORLD_MOB_DIM_R1385__?.use?.('r1410',q,false)===true)){memo.set(id,q);return q;}}/* R2234: 표의 samong:true 는 사몽 방에서만(무한생존은 다른 몹과 같게) */
  let k=null;for(const c of rows){k=kindOfPath(c.sourcePath);if(k)break;}
  if(!k)k=EXACT.get(exactName(window.__STORYWORLD_MOB_DIM_R1385__?.fullName?.(e)??e.name))||null;
  if(!k){const n=baseName(e.name);k=BY_NAME.get(n)||null;if(k&&TOWER_ONLY.has(k)&&!inTower())k=BY_NAME_OUT.get(n)||k;
   // '우두머리' 는 자기 모델이 있으면 그것(태엽 수집자 우두머리), HOLD 이면 2D(ID 배양 점액체 우두머리), 아니면 기본 몹 모델.
   if(!k&&/\s우두머리$/.test(n)&&!HOLD_2D.has(n))k=BY_NAME.get(n.replace(/\s+우두머리$/,''))||null;}
+ if(notNat(k,e))k=null;
  // 진짜 보스(e.boss)는 보스 표시한 항목만(다른 보스는 2D 그대로 — 뿌리의 문지기 R1312·탐식 R1315 는 각자 길).
  if(e.boss&&!BOSS_KINDS.has(k))k=null;
  if(k&&!sv3()&&inSamong()!==(SAMONG_KINDS.has(k)||!!NEW3D[k]?.samong))k=null;// R1443: 사몽 방은 사몽 전용 종류만, 사몽 전용 종류는 사몽 방에서만
@@ -489,7 +536,7 @@ function enemyKind(id,rows){if(memo.has(id)&&!stale(id))return memo.get(id);cons
  memo.set(id,k||'');return k;}
 // R2005: 몹 원화 폴더 이름(063-ep1b03-long-snake-shadow, 071-…-lipstick-bullet)에 든 shadow·bullet 은 그림자·탄 그림이 아니다 → 폴더 이름은 빼고 본다
 const MOB_DIR=/\/\d{2,3}-[^\/]+\//;
-const isBody=c=>c?.kind==='image'&&!NOT_BODY.test(String(c.sourcePath||'').replace(MOB_DIR,'/'));
+const isBody=c=>c?.kind==='image'&&!NOT_BODY.test(String(c.sourcePath||'').replace(MOB_DIR,'/').replace(/\/silverless_shadow(?=\.)/,'/body'));
 const bodyOwner=rows=>rows.reduce((o,c)=>c.owner?.r1336Dying||!o?c.owner:o,null);// R2321: 죽어 날아가는 몸(R1336 이 자리를 셈함)이 있으면 그 자리, 없으면 첫 줄
 const now=()=>typeof time==='number'&&Number.isFinite(time)?time:performance.now()/1000;
 
@@ -623,8 +670,14 @@ function dispose(i){try{fadeBody(i,1);i.g.removeFromParent();i.mixer.stopAllActi
  try{const sk=new Set();i.model.traverse(o=>{if(o.isSkinnedMesh&&o.skeleton)sk.add(o.skeleton);});for(const s of sk)s.dispose();}catch(e){fail(e);}
  inst.delete(i.id);stats.disposed++;}
 function attach(r,i){if(i.g.parent!==r.scene){i.g.removeFromParent();r.scene.add(i.g);}}
-function hide(i){i.g.visible=false;i.visible=false;}
+function hide(i){i.g.visible=false;i.visible=false;if(i.g.userData?.r3690Off)delete i.g.userData.r3690Off;}
 function hideAll(){for(const i of inst.values())hide(i);}
+/*r3458:begin*/
+// R3458: 3D 몹이 한 화면에 많을 때(한도 60) 먼 몹은 몸을 둘러싼 껍질만 덜 그린다. 가까운 열여섯은 그대로, 그 밖은 PC 는 흰 테만·휴대폰과 저사양은 먹선까지 뺀다. 경계(16~19)에서는 하던 대로 두어 껌벅이지 않는다.
+const LEAN_R3458={near:16,far:20};
+function leanLevel(rank,prev){if(rank<LEAN_R3458.near||(rank<LEAN_R3458.far&&!prev))return 0;return settings?.lowFx||window.matchMedia?.('(pointer:coarse)')?.matches?2:1;}
+function thin(i,lv){if(i.card||(i.leanR3458||0)===lv)return;i.leanR3458=lv;for(const o of i.meshes)if(o.userData.r1410Ink)o.visible=lv===0||(lv===1&&!(o.userData.r1410Slot>0));}
+/*r3458:end*/
 function setOrder(i,order){if(!Number.isFinite(order)||order===i.order)return;i.order=order;for(const o of i.meshes)o.renderOrder=o.userData.r1410Ink?order-1-(o.userData.r1410Slot||0)*.5:order;}
 
 // 2D 몸 그림 칸의 알파 상자(보이는 키 비율) — 그림·칸마다 한 번만 잰다.
@@ -775,7 +828,18 @@ function stepOf(i){const c=i?.card;if(!c?.foot||!i.visible||i.pose!=='attack'||c
 // R2322 끝
 // R2552: 뼈대 몹은 때리며 물러난 만큼(R2551) 그림자가 따라간다
 function movedOf(i){return i&&!i.card?(i.visible?window.__STORYWORLD_MOB_MOTION_R2550__?.shift?.(i)??null:null):stepOf(i);}
+// R3690 화면 밖 일반 몹은 뼈 계산과 그리기를 쉰다. 전에는 화면 밖 몹도 몸·먹선 껍질을 모두 계산하고 그렸다(dist06 에서 보이는 3D 몸의 절반 안팎).
+//  자세 이름·시각·방향은 계속 흐르므로 돌아온 첫 장면의 자세는 쉬지 않은 몹과 같다. 판정·쓰러짐은 엔진 몫이라 상관없다. 보스·죽는 몸·탑은 예전 그대로.
+//  종류마다 처음 warm 장면은 밖이라도 그려 그림·셰이더를 미리 올린다(전과 같이, 걸어 들어올 때 멈칫하지 않게).
+const OFF_R3690={on:true,side:200,up:90,down:220,warm:3};
+function offView(i,r,dead){const k=kinds[i.kind],P=r?.projection,W=P?.width,H=P?.height;if(!OFF_R3690.on||!k||dead||KINDS[i.kind]?.boss||room?.towerR1431===true||!(W>0&&H>0)||typeof P.worldToScreen!=='function')return false;
+ if((k.r3690=(k.r3690||0)+1)<=OFF_R3690.warm)return false;
+ const q=P.worldToScreen(i.x,i.y,i.h),x=Number(q?.x),y=Number(q?.y),z=i.target>0?i.target:0,m=Math.max(OFF_R3690.side,z*2);if(!q||!Number.isFinite(x+y))return false;
+ return x<-m||x>W+m||y<-Math.max(OFF_R3690.up,z*.6)||y>H+Math.max(OFF_R3690.down,z*2.2);}
+// 그리기만 끈다(i.visible 은 그대로). PC 는 쉬는 동안 그림을 놓지 않게 표식을 단다(R1432). 휴대폰은 기억 자리가 모자라 예전 규칙대로 놓는다.
+function tuck(i){i.g.visible=false;if(!settings?.lowFx&&!window.matchMedia?.('(pointer:coarse)')?.matches)i.g.userData.r3690Off=true;}
 function animate(i,e,dead,t,alpha){
+ if(i.g.userData?.r3690Off)delete i.g.userData.r3690Off;
  const dt=Number.isFinite(i.lastT)?Math.max(0,Math.min(.1,t-i.lastT)):0;i.lastT=t;
  const pose=choosePose(i,e,dead,t);if(pose!==i.pose){if(pose==='death'||i.pose==='death')fadeBody(i,1);/* R2806: 겹쳐서 옅어진 복사본인 채로 죽으면 R2781 이 재질을 못 알아봐 흩어지지 않는다 → 원래 재질로 돌려놓고 넘긴다. 되살아날 때도 먼저 돌린다 */i.pose=pose;i.poseT=0;i.strikeT=0;i.strikeRw=0;if(!LOOP.has(pose))i.actions[pose].a.reset();}else i.poseT+=dt;
  let tx=NaN;if(e&&!dead){const dx=Number(e.moveDX)||0,dy=Number(e.moveDY)||0;if(pose==='walk'&&Math.hypot(dx,dy)>1e-5)tx=Math.atan2(dx,dy);
@@ -793,7 +857,7 @@ function animate(i,e,dead,t,alpha){
    const tt=k==='death'&&e?.deadAt!=null?Math.max(0,t-Number(e.deadAt)):k==='attack'?(STRIKE[i.kind]?paced(i,strikeTime(i,e,d,STRIKE[i.kind],dt),d):i.poseT%(d+.25)):i.poseT;A.a.time=Math.min(d*.999,tt);}}
  if(i.card)artCard(i,pose);
  window.__STORYWORLD_WALK_PACE_R2380__?.flinch?.(i,pose,t);
- if(!window.__STORYWORLD_MOB3D_STYLE_R1325__?.hold?.(i,t))i.mixer.update(0);
+ if(!i.off&&!window.__STORYWORLD_MOB3D_STYLE_R1325__?.hold?.(i,t))i.mixer.update(0);
  fadeBody(i,dead?fadeLevel((window.__STORYWORLD_BOSS_LIFE_R1484__?.deathHold?.(i,DEATH_HOLD)??DEATH_HOLD)-(t-i.deadAt)):seeLevel(alpha,!!i.card));
  i.g.visible=Math.max(0,Math.min(1,alpha))>.02;i.visible=i.g.visible;
 }
@@ -803,7 +867,7 @@ function projH(i,r,n){const cam=r.camera,H=r.projection.height,v=new T.Vector3()
   for(let k=0;k<pos.count;k+=step){if(typeof o.getVertexPosition==='function')o.getVertexPosition(k,v);else v.fromBufferAttribute(pos,k);v.applyMatrix4(o.matrixWorld).project(cam);const y=(1-v.y)*H/2;if(Number.isFinite(y)){top=Math.min(top,y);bottom=Math.max(bottom,y);}}});
  return bottom-top;}
 const upPx=(r,x,y,h)=>{const P=r.projection;if(typeof P?.worldToScreen!=='function')return NaN;return Number(P.worldToScreen(x,y,h)?.y)-Number(P.worldToScreen(x,y,h+1)?.y);};// 높이 1 이 화면에서 몇 화소인지
-function place(i,r,x,y,h){i.x=x;i.y=y;i.h=h;let up=0;if(i.card&&i.lift){const u=upPx(r,x,y,h);if(u>1)up=i.lift*pxPerUnit(r)/u;}i.g.position.set(x,h+up,y);if(i.card){i.card.unit=cardUnit(i,r);showCard(i);}const exact=artScale(i.kind,i.cellU)>0||steadyPx(i,r)>0,c=!exact&&Number.isFinite(i.corr)?i.corr:1;i.g.scale.setScalar(scaleFor(i,r)*c);applyEye(i,r);if(exact)return;
+function place(i,r,x,y,h){i.x=x;i.y=y;i.h=h;let up=0;if(i.card&&i.lift){const u=upPx(r,x,y,h);if(u>1)up=i.lift*pxPerUnit(r)/u;}i.g.position.set(x,h+up,y);if(i.card){i.card.unit=cardUnit(i,r);showCard(i);}const exact=artScale(i.kind,i.cellU)>0||steadyPx(i,r)>0,c=!exact&&Number.isFinite(i.corr)?i.corr:1;i.g.scale.setScalar(scaleFor(i,r)*c);applyEye(i,r);if(exact||i.off)return;
  if(!i.card&&i.target>8&&(i.pose==='walk'||i.pose==='idle')&&(!(i.corrN>=2)||(stats.frames+(i.salt||0))%12===0)&&r.camera&&r.projection?.height){const m=projH(i,r,240);
   if(m>4){i.corrN=(i.corrN||0)+1;i.corr=Math.max(.6,Math.min(1.8,c*Math.pow(i.target/m,i.corrN<=2?1:.5)));}}}
 
@@ -826,19 +890,20 @@ function consume(r,commands){
  const order=[...bodies.entries()].filter(([,b])=>kinds[b.kid]?.state==='ready').sort((a,b)=>(KINDS[b[1].kid].boss?1:0)-(KINDS[a[1].kid].boss?1:0)||Math.hypot(a[1].owner.x-px,a[1].owner.y-py)-Math.hypot(b[1].owner.x-px,b[1].owner.y-py));
  const cap=window.__STORYWORLD_MOB_DIM_R1385__?.liveCap?.(MAX_LIVE)??MAX_LIVE;if(order.length>cap)stats.capped+=order.length-cap;
  const take=order.slice(0,cap),drop=new Set();
- for(const [oid,b] of take){const eid=oid.slice(6);let i=inst.get(eid);if(i&&i.kind!==b.kid){dispose(i);i=null;}
+ let rank=-1;for(const [oid,b] of take){rank++;const eid=oid.slice(6);let i=inst.get(eid);if(i&&i.kind!==b.kid){dispose(i);i=null;}
   if(!i&&window.__STORYWORLD_MOB_DIM_R1385__?.mayCreate?.('r1410',b.kid,stats.frames)===false)continue;// R1783 무한생존: 여러 장면에 나눠 만든다(그동안 2D 그림)
-  if(!i){try{i=create(eid,b.kid);{const e=enemyById(eid);if(e?.r2291&&window.__STORYWORLD_MOB_ROSTER_R2291__?.active(e))tintBody(i,e.r2291.tint);}i.born=stats.frames;i.salt=(Math.random()*12)|0;inst.set(eid,i);}catch(e){fail(e);continue;}}
+  if(!i){try{i=create(eid,b.kid);{const e=enemyById(eid);if(e?.r2291&&!e.r2291.body&&window.__STORYWORLD_MOB_ROSTER_R2291__?.active(e))tintBody(i,e.r2291.tint);}i.born=stats.frames;i.salt=(Math.random()*12)|0;inst.set(eid,i);}catch(e){fail(e);continue;}}
   try{const e=enemyById(eid),dead=!!(e&&(e.hp<=0))||b.owner.alive===false;if(dead&&i.deadAt==null)i.deadAt=Number.isFinite(Number(e?.deadAt))?Number(e.deadAt):t;if(!dead)i.deadAt=null;
    if(dead&&t-i.deadAt>=(window.__STORYWORLD_BOSS_LIFE_R1484__?.deathHold?.(i,DEATH_HOLD)??DEATH_HOLD)){hide(i);i.seen=t;for(const c of b.rows)drop.add(c);continue;}
    if(!dead){measure2D(i,b.rows);settleSize(i,b.rows,pxPerUnit(r),KINDS[i.kind],t);}window.__STORYWORLD_MOB3D_STYLE_R1325__?.sample?.(i,b.rows);
+   thin(i,dead||KINDS[i.kind]?.boss?0:leanLevel(rank,i.leanR3458||0));
    if(window.__STORYWORLD_MOB_DIM_R1385__?.prep?.('r1410',i,e,dead,stats.frames)===false){hide(i);i.seen=t;continue;}// R1783 무한생존: 크기를 다 잴 때까지는 2D 그림
    if(Number.isFinite(i.targetU))i.target=i.targetU*pxPerUnit(r);else if(Number.isFinite(i.tmpU))i.target=i.tmpU*pxPerUnit(r);
    i.target*=i.grow=window.__STORYWORLD_MOB_DIM_R1385__?.grow?.('r1410',i)??1;
-   attach(r,i);setOrder(i,Number.isFinite(b.order)?b.order:12);i.x=Number(b.owner.x);i.y=Number(b.owner.y);i.h=Number(b.owner.renderHeight)||0;animate(i,e,dead,t,dead?1:b.alpha);if(i.card)liftCard(i,r,b.rows,dead,t);place(i,r,i.x,i.y,i.h);window.__STORYWORLD_BOSS_LIFE_R1484__?.apply?.(i,e,dead,t);i.seen=t;
+   attach(r,i);setOrder(i,Number.isFinite(b.order)?b.order:12);i.x=Number(b.owner.x);i.y=Number(b.owner.y);i.h=Number(b.owner.renderHeight)||0;i.off=offView(i,r,dead);animate(i,e,dead,t,dead?1:b.alpha);if(i.card)liftCard(i,r,b.rows,dead,t);place(i,r,i.x,i.y,i.h);window.__STORYWORLD_BOSS_LIFE_R1484__?.apply?.(i,e,dead,t);if(i.off){tuck(i);stats.resting++;}i.seen=t;
    for(const c of b.rows)drop.add(c);}catch(e){fail(e);hide(i);}}
  for(const i of [...inst.values()]){if(i.seen===t)continue;const e=enemyById(i.id);
-  if(i.deadAt!=null&&t-i.deadAt<(window.__STORYWORLD_BOSS_LIFE_R1484__?.deathHold?.(i,DEATH_HOLD)??DEATH_HOLD)&&i.visible){try{animate(i,e,true,t,1);if(i.card&&hostRenderer){liftCard(i,hostRenderer,[],true,t);place(i,hostRenderer,i.x,i.y,i.h);}}catch(e2){fail(e2);hide(i);}continue;}
+  if(i.deadAt!=null&&t-i.deadAt<(window.__STORYWORLD_BOSS_LIFE_R1484__?.deathHold?.(i,DEATH_HOLD)??DEATH_HOLD)&&i.visible){try{i.off=false;animate(i,e,true,t,1);if(i.card&&hostRenderer){liftCard(i,hostRenderer,[],true,t);place(i,hostRenderer,i.x,i.y,i.h);}}catch(e2){fail(e2);hide(i);}continue;}
   hide(i);if(!e||t-i.seen>8)dispose(i);}
  if(!drop.size)return;
  const keys=new Set();for(const c of drop)if(c.key!=null)for(const p of GHOST_PREFIX)keys.add(p+c.key);
@@ -872,7 +937,7 @@ function inspect(){const list=[...inst.values()];return {revision:REV,on,active:
  shown:list.filter(i=>i.visible).length,instances:list.map(i=>({id:i.id,kind:i.kind,pose:i.pose,visible:i.visible,target:Number.isFinite(i.target)?Math.round(i.target):null,yaw:Number.isFinite(i.yaw)?+i.yaw.toFixed(3):null,cell:Number.isFinite(i.cellU)?+i.cellU.toFixed(4):null,targetU:Number.isFinite(i.targetU)?+i.targetU.toFixed(4):null,scale:+(Number(i.g?.scale?.x)||0).toFixed(4)})),stats:{...stats},lastError,paths:JSON.parse(JSON.stringify(seenPaths))};}
 // 검사용: 표의 종류를 모두 미리 읽는다(실제 플레이에서는 그 몹이 처음 보일 때 읽음).
 function preload(){if(!T){const r=currentHost();if(r)T=r.T;}for(const id of Object.keys(KINDS))load(id);return Object.keys(KINDS).length;}
-window.__STORYWORLD_MOB3D_R1410__=Object.freeze({revision:REV,step:id=>movedOf(inst.get(String(id))),kinds:Object.freeze(Object.fromEntries(Object.entries(KINDS).map(([k,v])=>[k,v.glb]))),names:Object.freeze(Object.fromEntries(Object.entries(KINDS).map(([k,v])=>[k,v.name]))),on:()=>on,set,inspect,measure,preload,eyeMatrix,turn,flipped,wide,artScale,sizeOf:scaleFor,steadyPx,place,sizeRe:id=>KINDS[id]?.size||null,choosePose,atkYaw,shells,fadeLevel,fadeBody,tintBody,isCard,cardView,cardArt,cardMap,cardSize,settleSize,sizeFrom,cardLift,seeLevel,warm:id=>{try{if(!T){const r=currentHost();if(r)T=r.T;}if(!KINDS[id]||!KINDS[id].glb)return false;load(id);return true;}catch(_){return false;}},kindOf:id=>memo.get(String(id))||null,strikeTime,
+window.__STORYWORLD_MOB3D_R1410__=Object.freeze({revision:REV,rest:v=>OFF_R3690.on=v!==false,/* R3690 견주기용 */step:id=>movedOf(inst.get(String(id))),kinds:Object.freeze(Object.fromEntries(Object.entries(KINDS).map(([k,v])=>[k,v.glb]))),names:Object.freeze(Object.fromEntries(Object.entries(KINDS).map(([k,v])=>[k,v.name]))),on:()=>on,set,inspect,measure,preload,eyeMatrix,turn,flipped,wide,artScale,sizeOf:scaleFor,steadyPx,place,sizeRe:id=>KINDS[id]?.size||null,choosePose,atkYaw,shells,fadeLevel,fadeBody,tintBody,isCard,cardView,cardArt,cardMap,cardSize,settleSize,sizeFrom,cardLift,seeLevel,warm:id=>{try{if(!T){const r=currentHost();if(r)T=r.T;}if(!KINDS[id]||!KINDS[id].glb)return false;load(id);return true;}catch(_){return false;}},kindOf:id=>memo.get(String(id))||null,strikeTime,
  /* R1316 등 다른 오버레이가 같은 몹을 겹쳐 그리지 않게: 이 오버레이가 켜져 있고 이름이 표에 있으면 true(이 세 종류는 모두 보스 표시라 false) */
  takes:e=>{try{if(!e||!active())return false;const n=baseName(e.name);return !e.boss&&(BY_NAME.has(n)||BY_NAME.has(n.replace(/\s+우두머리$/,'')));}catch(_){return false;}}});
 })();

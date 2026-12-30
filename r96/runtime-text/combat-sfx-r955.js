@@ -18,7 +18,7 @@
   '살아 움직이는 쓰레기들':'trashheap','질투로 얼룩진 망령':'glass','추녀의 한탄':'screamecho','분노의 사냥개':'firebeast','전극기계수호기사':'zombieknight','흑마법사의 저주창':'zombieknight',
   '걸어다니는 소형 로봇':'drone','설원 잠복 보행기':'polarleg','시간핵의 명령 파동':'trainwave','시간핵의 명령 잔류':'trainwave','전쟁기계사냥개':'cyborghound','태엽 수집자':'timegate1',
   '빗속 횡단보도의 기억 잔향':'screamecho','끊어진 통화의 인과 잔향':'screamecho','옥상으로 돌아온 기억 잔향':'screamecho','반복된 추락의 인과 잔향':'screamecho',
-  '지워진 CCTV 기록의 잔향':'paperecho','새빛호텔 화재 기록의 잔향':'paperecho','망각거미':'spider','공명술사':'resknight','제8단계 자비 교정관':'collector'};
+  '지워진 CCTV 기록의 잔향':'paperecho','새빛호텔 화재 기록의 잔향':'paperecho','망각거미':'spider','공명술사':'resknight','제8단계 자비 교정관':'collector','소환진 화로지기':'cultmage'};
  const BY_NAME=new Map();for(const [f,ns] of Object.entries(FAMILIES))for(const n of ns)BY_NAME.set(n,f);for(const [n,f] of Object.entries(REAL))BY_NAME.set(n,f);
  const DIR='assets/r955/sfx/',SETS=[['Hit','hit',3],['Die','die',3],['Atk','atk',3]],GAIN={hit:.42,die:.45,atk:.45};
  const FEW={Hit_bluewraith:2};// 기준(저음·피크·올라오는 시간)을 지키는 변주가 2개뿐인 곳

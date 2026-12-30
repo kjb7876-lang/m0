@@ -1,0 +1,15 @@
+wreck .9
+vacancy .6
+shot .55
+sparr .5
+diner .7
+six .5
+u57 .6
+u58 .6
+u59 .6
+voices .45
+pages .6
+husk .7
+sprinter .55
+diner4 .5
+wall .55

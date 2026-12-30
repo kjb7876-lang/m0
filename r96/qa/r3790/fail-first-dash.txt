@@ -1,0 +1,4 @@
+FAIL hunter E: 몹 몸 최대 0.499
+FAIL hwando E: 몹 몸 최대 0.427
+FAIL seoha E: 몹 몸 최대 0.352
+R3790 dash 0/3

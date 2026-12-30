@@ -82,7 +82,7 @@ function see(e){if(!prefs.on||!e||e.r2291||typeof e.name!=='string'||major(e))re
  const from=e.name;e.name=from.replace(coreOf(from),q.as);e.r2291={from,as:q.as,tint:q.tint,label:q.label};if(typeof e.r373Name==='string')e.r373Name=e.r373Name.replace(coreOf(from),q.as);if(e.profile)e.profile={...e.profile,name:e.name};
  e.r200Shade=null;e.r380Mob=null;stats.taken++;try{ahead(e.r2291);}catch(err){fail(err);}return true;}
 /** 지금도 대신 선 몹인가 — 나중에 목표물('세뇌당한 기억의 조각' 석상)처럼 다른 것이 되면 제 그림·제 규칙으로 돌아간다 */
-const active=e=>!!(prefs.on&&e?.r2291&&String(e.name||'').includes(e.r2291.as));
+const active=e=>!!(prefs.on&&e?.r2291&&(String(e.name||'').includes(e.r2291.as)||e.r2291.keep&&String(e.name||'').includes(e.r2291.label)));
 const combatName=e=>active(e)?e.r2291.from:e?.name;
 /** 화면에 쓰는 이름 */
 function label(e){const n=String((typeof e==='string'?e:e?.name)||'');if(!prefs.on)return n;if(typeof e==='object'&&active(e))return n.replace(e.r2291.as,e.r2291.label);if(e?.boss)return n;

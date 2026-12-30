@@ -1,0 +1,44 @@
+// R3790 한 번에 한 방 — CPU 검사(화면 검증 아님). 떨림은 한 묶음에 한 번, 처치는 또렷하게, 여럿을 한꺼번에 때리면 앞의 셋만 큰 그림.
+const {world,FILES,C,R}=require('../r1559/world.cjs'),fs=require('fs'),path=require('path'),crypto=require('crypto');
+const N='strike-focus-r3790.js',BASE=[...FILES,'hit-splash-r1561b.js','hero-hit-r2400.js'],DIR='assets/r2400/',out=[];
+const ok=(n,f)=>{let p=false,d='';try{const r=f();p=r===true;d=p?'':JSON.stringify(r);}catch(e){d=String(e.stack||e).slice(0,260);}out.push(p);console.log((p?'ok   ':'FAIL ')+n+(p?'':'  '+(d||'').slice(0,320)));};
+const W=(o={},mine=true)=>{const calls=[],x=world({calls,...o,files:mine?[...BASE,N]:BASE});x.calls=calls;x.api=x.w.__STORYWORLD_STRIKE_FOCUS_R3790__;if(mine&&!x.api)throw Error(N+' 없음');x.marks=()=>x.w.__STORYWORLD_HERO_HIT_R2400__.inspect();return x;};
+const hit=(x,e,v=10,o={friendly:true})=>x.E.hit(e,v,o);
+const off=x=>{x.E.draw();const q=(x.els.game?.style.translate||'').split(/\s+/).map(parseFloat);return Math.hypot(q[0]||0,q[1]||0);};
+const trace=(x,s,each)=>{const L=[];x.run(s,()=>{each?.();L.push(off(x));});return L;},max=L=>Math.max(...L),share=(L,v=1.5)=>L.filter(q=>q>v).length/L.length;
+const ring=(x,n,r=2)=>Array.from({length:n},(_,i)=>x.E.mk('m'+i,Math.cos(i*2.4)*r*(1+.04*i),Math.sin(i*2.4)*r*(1+.04*i)));
+const tough=L=>L.forEach(e=>{e.hp=e.maxHp=1e8;});
+// ── 화면 반동 ──
+const storm=mine=>{const x=W({},mine),L=ring(x,8);tough(L);x.run(.1);x.E.player.skillAnim=9;let n=0;const h0=x.juice.inspect().stats.heavies,t=trace(x,4,()=>{if(n++%6===0)for(const e of L)hit(x,e);x.E.player.skillAnim=9;});return {busy:share(t),heavies:x.juice.inspect().stats.heavies-h0,top:max(t)};};
+ok('검사가 원래 문제를 잡는다: 고치기 전에는 여덟을 0.1초마다 치면 넉 초의 절반 넘게 떤다',()=>{const a=storm(false);return a.busy>.5&&a.heavies>200||a;});
+ok('같은 싸움에서 센 반동은 넉 초에 아홉 번까지, 떠는 시간은 셋에 하나 아래다',()=>{const b=storm(true);return b.heavies>=6&&b.heavies<=9&&b.busy<=.34&&b.top>=3||b;});
+const single=(mine,o={})=>{const x=W(o,mine),e=x.E.mk('a',2,0,o.e||{});e.hp=e.maxHp=1e8;x.run(.1);x.E.player.skillAnim=.5;hit(x,e);return max(trace(x,.4));};
+ok('센 한 방 하나의 세기는 예전 그대로다',()=>{const a=single(false),b=single(true);return Math.abs(a-b)<1e-6&&a>2.5||[a,b];});
+const kill=(mine,o={})=>{const x=W(o,mine),e=x.E.mk('a',2,0);x.E.mk('b',-2,1);e.hp=e.maxHp=o.hp||5;x.run(.1);hit(x,e);return trace(x,.6);},plain=(mine,o={})=>{const x=W(o,mine),e=x.E.mk('a',2,0);x.run(.1);hit(x,e);return trace(x,.6);};
+ok('보통 몹을 쓰러뜨린 한 방은 보통 타격의 두 배 넘게 또렷하고 .3초 안에 멎는다(고치기 전에는 같았다)',()=>{const a=max(kill(false)),b=max(kill(true)),c=max(plain(true)),t=kill(true);return Math.abs(a-max(plain(false)))<.2&&b>=c*2&&b>=3&&b<=6&&max(t.slice(18))<.5||[a,b,c,max(t.slice(18))];});
+ok('안 죽은 보통 타격은 예전 그대로다',()=>{const a=plain(false),b=plain(true);return a.every((v,i)=>Math.abs(v-b[i])<1e-6)||[max(a),max(b)];});
+ok('처치는 센 반동 뒤 .25초부터 다시 또렷하고, 그 전에는 보통 타격으로 센다',()=>{const g=w=>{const x=W(),a=x.E.mk('a',2,0),b=x.E.mk('b',2,1);a.hp=a.maxHp=1e8;b.hp=b.maxHp=5;x.run(.1);x.E.player.skillAnim=.05;hit(x,a);x.run(w);const n=x.juice.inspect().stats.heavies;hit(x,b);return x.juice.inspect().stats.heavies-n;};return g(.15)===0&&g(.3)===1||[g(.15),g(.3)];});
+ok('한꺼번에 열을 쓰러뜨려도 센 반동은 한 번이다',()=>{const x=W(),L=ring(x,10);for(const e of L)e.hp=e.maxHp=5;x.run(.1);const n=x.juice.inspect().stats.heavies;for(const e of L)hit(x,e);return x.juice.inspect().stats.heavies-n===1||x.juice.inspect().stats.heavies-n;});
+ok('우두머리·중간 우두머리가 맞는 반동과 우두머리 처치는 건드리지 않는다',()=>{const g=(mine,k)=>{const x=W({},mine),e=x.E.mk('a',2,0,{[k]:true});e.hp=e.maxHp=1e8;x.run(.1);const t=trace(x,1,()=>{x.E.player.skillAnim=9;hit(x,e);});return [x.juice.inspect().stats.heavies,max(t)];};const d=mine=>{const x=W({},mine),e=x.E.mk('a',2,0),b=x.E.mk('b',2,1,{boss:true});e.hp=e.maxHp=1e8;b.hp=b.maxHp=5;x.run(.1);x.E.player.skillAnim=9;hit(x,e);const n=x.juice.inspect().stats.heavies;hit(x,b);return x.juice.inspect().stats.heavies-n;};
+ return JSON.stringify(g(true,'boss'))===JSON.stringify(g(false,'boss'))&&JSON.stringify(g(true,'midboss'))===JSON.stringify(g(false,'midboss'))&&d(true)===1||[g(true,'boss'),g(false,'boss'),d(true)];});
+ok('움직임 줄이기·화면 반동 0·협동에서는 처치에도 흔들리지 않는다',()=>[{reduced:true},{shakeLevel:0},{coop:true}].every(o=>max(kill(true,o))<=max(kill(false,o))+1e-9));
+ok('소환수·동행이 쓰러뜨린 것은 화면을 치지 않는다',()=>{const x=W(),e=x.E.mk('a',2,0);e.hp=e.maxHp=5;x.run(.1);const n=x.juice.inspect().stats.heavies;hit(x,e,10,{friendly:true,r1157Summon:true});return x.juice.inspect().stats.heavies===n;});
+// ── 큰 그림은 앞의 셋에게만 ──
+const crowd=(n,mine,o={})=>{const x=W(o,mine),L=ring(x,n);tough(L);if(o.pre)o.pre(x,L);x.run(.1);for(const e of L)hit(x,e);const one=(()=>{const y=W(o,mine),e=y.E.mk('z',2,0);e.hp=e.maxHp=1e8;y.run(.1);hit(y,e);return y.marks().sizes[0];})();return {x,L,one,k:x.marks().sizes.map(v=>v/one)};};
+const area=k=>k.reduce((a,b)=>a+b*b,0);
+ok('여덟을 한꺼번에 때리면 셋은 크게(.9배 이상), 나머지 다섯은 .5배 안팎, 모두 그림은 있다',()=>{const {k}=crowd(8,true),big=k.filter(v=>v>=.88),small=k.filter(v=>v<=.56);return k.length===8&&big.length===3&&small.length===5||k.map(v=>+v.toFixed(2));});
+ok('그림이 덮는 넓이가 예전보다 줄어든다(여덟 .75배, 열여섯 .6배 아래)',()=>{const r=n=>area(crowd(n,true).k)/area(crowd(n,false).k);return r(8)<=.8&&r(16)<=.6||[r(8),r(16)];});
+ok('넷까지는 예전 그대로다',()=>[1,2,3,4].every(n=>{const a=crowd(n,true).k,b=crowd(n,false).k;return a.length===n&&a.every((v,i)=>Math.abs(v-b[i])<1e-9);}));
+ok('작은 그림은 먼저 끝나고(.26초 안) 큰 그림은 예전 길이(.4초)를 다 쓴다',()=>{const {x}=crowd(8,true);x.run(.27);const a=x.marks().live;x.run(.09);const b=x.marks().live;x.run(.08);return a===3&&b===3&&x.marks().live===0||[a,b,x.marks().live];});
+ok('겨눈 적은 멀리 있어도 크게 남고, 나머지는 영웅에게 가까운 순서다',()=>{const {x,L}=crowd(9,true,{pre:(x,L)=>x.E.setTarget?x.E.setTarget(L[8].id):(x.api.aim=null)}),m=x.api.inspect().main;return m.includes('m0')&&m.includes('m1')&&m.length===3||m;});
+ok('쓰러진 적은 멀어도 크게 남는다',()=>{const x=W(),L=ring(x,9);tough(L);L[8].hp=L[8].maxHp=5;x.run(.1);for(const e of L)hit(x,e);return x.api.inspect().main.includes('m8')||x.api.inspect().main;});
+ok('헌터 불꽃은 큰 셋도 예전 떼 크기(.7배)를 넘지 않는다',()=>{const {k}=crowd(8,true,{hero:'hunter'});return Math.max(...k)<=.71&&k.filter(v=>v<=.5).length===5||k.map(v=>+v.toFixed(2));});
+ok('튀는 조각도 한 묶음에 넷까지만 나온다',()=>{const g=m=>{const x=W({},m),L=ring(x,12);tough(L);x.run(.1);const n=x.juice.inspect().stats.spawned;for(const e of L)hit(x,e);return x.juice.inspect().stats.spawned-n;};const a=g(false),b=g(true);return b<=a*.4&&b>0||[a,b];});
+// ── 그대로여야 하는 것 ──
+ok('피해·체력·자리는 켜나 끄나 똑같다',()=>{const g=m=>{const x=W({},m),L=ring(x,9);L[3].hp=35;x.run(.1);let i=0;x.run(2,()=>{x.E.player.skillAnim=i%50<20?.3:0;if(i++%7===0)for(const e of L)if(e.hp>0)hit(x,e,10+i%3);});return L.map(e=>[e.hp,e.x,e.y]);};return JSON.stringify(g(true))===JSON.stringify(g(false));});
+ok('끄면 예전 그대로이고, 방이 바뀌어도 첫 한 방은 또렷하다',()=>{const o={store:{'storyworld.r3790.focus':'{"on":false}'}};const a=max(kill(true,o)),b=max(kill(false)),k=crowd(8,true,o).k,q=crowd(8,false).k;const x=W(),e=x.E.mk('a',2,0);e.hp=e.maxHp=1e8;x.run(.1);x.E.player.skillAnim=9;hit(x,e);x.E.room={id:'zz',enemies:[]};const f=x.E.mk('b',2,0);f.hp=f.maxHp=1e8;const n=x.juice.inspect().stats.heavies;hit(x,f);return Math.abs(a-b)<1e-6&&k.every((v,i)=>Math.abs(v-q[i])<1e-9)&&x.juice.inspect().stats.heavies-n===1||[a,b,x.juice.inspect().stats.heavies-n];});
+ok('순간이동(E) 도착 그림만 줄인다: 전용 돌진 그림이 있는 영웅의 e 칸만, 다른 칸·전용 그림이 없는 영웅·날개 돌진·끔은 그대로',()=>{const x=W();x.w.__STORYWORLD_SKILL_SIG_R2401__={TABLE:{'dash-hunter':{},'dash-michaela':{}},inspect:()=>({on:true})};const d=x.api.dash,r=[d({slot:'e',hero:'hunter',kind:'multishot'}),d({slot:'q',hero:'hunter',kind:'multishot'}),d({slot:'e',hero:'slayer',kind:'fissure'}),d({slot:'e',hero:'michaela',kind:'wingdash'}),d(null)];x.api.set(false);r.push(d({slot:'e',hero:'hunter',kind:'multishot'}));return r[0]>0&&r[0]<.8&&r.slice(1).every(v=>v===1)||r;});
+ok('이상한 값에도 오류가 없다',()=>{const x=W(),J=x.w.__STORYWORLD_HIT_JUICE_R1560__;J.onHit(null,null);J.onHit({},{heavy:true,own:true,dx:NaN,dy:0});J.onHit({x:1,y:1,hp:0},{heavy:false,killed:true,own:true,dx:0,dy:0});return x.api.inspect().stats.errors===0&&x.juice.inspect().stats.errors===0||[x.api.inspect(),x.juice.inspect()];});
+const sha=f=>crypto.createHash('sha256').update(fs.readFileSync(f)).digest('hex');
+ok('원본=배포 사본=목록, 게임 페이지(R2400 뒤)·공개 확인·CI 에 연결',()=>{const r=f=>fs.readFileSync(path.join(R,f),'utf8'),h=r('runtime-text/index.html'),m=new Map(JSON.parse(r('runtime-manifest.json')).files.map(f=>[f.path,f.sha256]));return [N,'hero-hit-r2400.js','fx-d2s-r106.js','fx-eden-r108.js'].every(f=>m.get(f)===sha(path.join(R,'client-source',f)))&&h.indexOf('./'+N)>h.indexOf('./hero-hit-r2400.js')&&r('../scripts/verify-r96-public.py').includes(N)&&r('../.github/workflows/pages.yml').includes('r3790-cpu-check.cjs');});
+const k=out.filter(Boolean).length;console.log(`R3790 CPU ${k}/${out.length}`);process.exit(k===out.length?0:1);
