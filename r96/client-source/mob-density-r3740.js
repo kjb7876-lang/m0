@@ -88,8 +88,9 @@ function waves(){const r=G(()=>room,null);if(!r||!Array.isArray(r.enemies)||G(()
   const e=q.late.shift();if(e){if(q.late.length===0)stats.waves++;come(e,q,r);q.next=t+WAVE.gap;}}
  for(let i=st.squads.length-1;i>=0;i--)if(!st.squads[i].late.length)st.squads.splice(i,1);}
 if(typeof tick==='function'){const base=tick;tick=function(...a){try{const r=G(()=>room,null);if(r&&Array.isArray(r.enemies)&&!rooms.has(r)&&!G(()=>loading,false))arm(r);}catch(e){fail(e);}const out=base.apply(this,a);try{waves();}catch(e){fail(e);}return out;};}
-/* 이어하기가 끝나는 그 순간에 뺄 몹을 뺀다: 첫 장면까지 미루면 저장할 때와 수가 달라 보인다. 숨기는 일은 첫 장면(arm)이 한다: 바깥 감싸기가 숨은 몹을 다시 깨운다 */
-if(typeof restoreSave==='function'){const base=restoreSave;restoreSave=async function(...a){let out;back.on=true;try{out=await base.apply(this,a);}finally{back.on=false;const r=G(()=>room,null);if(r&&typeof r==='object')back.rooms.add(r);}try{const r=G(()=>room,null);if(r&&Array.isArray(r.enemies)&&!rooms.has(r)&&planOf(r)&&(phaseOf(r)||'route')==='route')trim(r);}catch(e){fail(e);}return out;};}
+/* 이어하기가 끝나는 그 순간의 수는 저장과 같아야 한다: 저장에 없던 원본 몹은 바로 뺀다. 저장에 있던 몹(이 규칙 전의 저장)은 그대로 되살아났다가 첫 장면(arm)이 솎는다. 숨기는 일도 첫 장면이 한다: 바깥 감싸기가 숨은 몹을 다시 깨운다 */
+if(typeof restoreSave==='function'){const base=restoreSave;restoreSave=async function(raw,...a){let out;back.on=true;try{out=await base.call(this,raw,...a);}finally{back.on=false;const r=G(()=>room,null);if(r&&typeof r==='object')back.rooms.add(r);}
+ try{const r=G(()=>room,null);if(r&&Array.isArray(r.enemies)&&!rooms.has(r)&&planOf(r)&&(phaseOf(r)||'route')==='route'&&r.enemies.some(e=>e.r3740Spare)){const text=typeof raw==='string'?raw:JSON.stringify(raw??null),n=r.enemies.length;r.enemies=r.enemies.filter(e=>!(e.r3740Spare&&mine(e)&&!(e.hp<e.maxHp)&&!text.includes(JSON.stringify(e.id))));stats.removed+=n-r.enemies.length;}}catch(e){fail(e);}return out;};}
 /* 멀리서 오는 동안은 서둘러 걷는다 */
 if(typeof moveAI3==='function'){const base=moveAI3;moveAI3=function(e,goal,dt,...a){const m=M.get(e);if(m?.run){const h=hero();if(!prefs.on||!h||hyp(e,h)<WAVE.run)m.run=false;else dt*=m.run.gone?WAVE.rush:WAVE.haste;}return base.call(this,e,goal,dt,...a);};}
 
