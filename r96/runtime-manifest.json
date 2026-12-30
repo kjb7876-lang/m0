@@ -25028,6 +25028,36 @@
       "sha256": "8f48ee2008834cd160ad5667efd5ab77b9852de9ed7b42ba11385f6f7b6a099a"
     },
     {
+      "path": "assets/r1395/069-ep1b05-crimson-heel-blades-r3952/atk_down6.webp",
+      "bytes": 72256,
+      "sha256": "051d81acbab142cd7f4846202f09d76f8c4a09d611c7535c3000f1ee9a38fbc2"
+    },
+    {
+      "path": "assets/r1395/069-ep1b05-crimson-heel-blades-r3952/atk_side6.webp",
+      "bytes": 105076,
+      "sha256": "6aa5bb00a3efbacad14a909dccb8a9c77dfea02722eb5ef729ba45ea0bad38ef"
+    },
+    {
+      "path": "assets/r1395/069-ep1b05-crimson-heel-blades-r3952/atk_up6.webp",
+      "bytes": 78834,
+      "sha256": "dfc0a416758608c7a4eea737396d0f37525884a2290d233bb33b2264ac0605e6"
+    },
+    {
+      "path": "assets/r1395/069-ep1b05-crimson-heel-blades-r3952/walk_down4.webp",
+      "bytes": 44016,
+      "sha256": "1780da97eb47416867710bc0f9eaecd0e2657fa1f9421cb594f27aac97549831"
+    },
+    {
+      "path": "assets/r1395/069-ep1b05-crimson-heel-blades-r3952/walk_side6.webp",
+      "bytes": 94784,
+      "sha256": "b67af20ee888a78ef0ef65584ebdcb908424877caddd81ad38c0fa13521a6f63"
+    },
+    {
+      "path": "assets/r1395/069-ep1b05-crimson-heel-blades-r3952/walk_up4.webp",
+      "bytes": 48600,
+      "sha256": "5fdc89d19cd0f495c2a927868924b1f7a1d83e98df1225d42b2d5d27745017e3"
+    },
+    {
       "path": "assets/r1395/069-ep1b05-crimson-heel-blades/atk_down6.webp",
       "bytes": 60394,
       "sha256": "907b7f446b2fae03ee0596c6b8271a9b7fd8bf77243039ba6e51938a8f764bcf"
@@ -84213,6 +84243,11 @@
       "sha256": "972adfec9799905455ad3c790cfef046075c067b90990f94fba7c3bb642bb9ef"
     },
     {
+      "path": "assets/r3952/ep1b05-red-heel-paint.webp",
+      "bytes": 77924,
+      "sha256": "126dd9c68c5089a6f3cb326523058d5da65a19154c6360cbf04007c68deb643b"
+    },
+    {
       "path": "assets/r406/lights/lantern-bulb-hang.png",
       "bytes": 31354,
       "sha256": "457d6616f86584c760352922909e74dbe4611da8396e7de7b68cabffa9ef19dc"
@@ -104294,8 +104329,8 @@
     },
     {
       "path": "crates-r108.js",
-      "bytes": 9624,
-      "sha256": "e0de9a76ab502b06da7bd2e99eab7cac2c5ac230d1dfb06c5d538fc02c61dc34"
+      "bytes": 9668,
+      "sha256": "9e77f5a3e71c4e363ba1fd77ae34fb96b8f60410e2f410e5a100439f133e0061"
     },
     {
       "path": "crop-lazy-r1533.js",
@@ -104513,6 +104548,11 @@
       "sha256": "20030abe72c39aa0420573f8d568058bc947e3f8d8ff35ad7b4858a9b40886dc"
     },
     {
+      "path": "drop-beat-r3951.js",
+      "bytes": 1967,
+      "sha256": "86ab790b164f430bb8693d588d234701ded4a35a1e27e4bcd9ce620419235e89"
+    },
+    {
       "path": "duel-r1685.js",
       "bytes": 35026,
       "sha256": "11fe6e9ee1042c617f8df154d1e57517d7c8fba1ae263dd61731a912eeb91b6b"
@@ -104639,8 +104679,8 @@
     },
     {
       "path": "ego-summon-r1157.js",
-      "bytes": 25201,
-      "sha256": "5d27c04f796badfdefa267789ecaeb60ca569da7d436bdace9c74115116ee30c"
+      "bytes": 25245,
+      "sha256": "2fc986e52f3591b56e9d104186de67dd2c07aa40edfd6d1548c768d6fd2743c5"
     },
     {
       "path": "enemy-attack-tempo-r601.js",
@@ -104789,8 +104829,8 @@
     },
     {
       "path": "first-duel-r2071.js",
-      "bytes": 17153,
-      "sha256": "062884a2b689a313d6988acd430b467e7141a5d9cf595192939f8fb99da76f55"
+      "bytes": 17163,
+      "sha256": "b9d6f72d56765794b935193248aca0727cb6fdf67198da3fcbb8e87024c91c32"
     },
     {
       "path": "first-face-r2066.js",
@@ -104974,8 +105014,8 @@
     },
     {
       "path": "gunner-veil-r953.js",
-      "bytes": 43447,
-      "sha256": "2d202e9800d5a14a00b0cf459f11c369e208efa89009235409e484346544a352"
+      "bytes": 43479,
+      "sha256": "97d791dbd6280d3d063f6e7676fe7555ba2796b28805c8e96cdc5639cd30225d"
     },
     {
       "path": "gut-writhe-r1345.js",
@@ -105279,8 +105319,8 @@
     },
     {
       "path": "hit-number-r1693.js",
-      "bytes": 13110,
-      "sha256": "551be80f294a535aba32c0a71647a998351ea879598f97e7e2206562615f03de"
+      "bytes": 13672,
+      "sha256": "5c0556e50ef916dde79893c9103dacf07f3e9e8497e8026ac8ebbb24a84b6caf"
     },
     {
       "path": "hit-splash-r1561b.js",
@@ -105504,8 +105544,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 6635344,
-      "sha256": "e7f0bb5334e7b3228a19632b5c12fc00227d6fa2d592f95e7209d79c2553f99a"
+      "bytes": 6637703,
+      "sha256": "de67ed5d20c8480bc9779b36411ddde748903425d0eeb0c23ebea0cec63e65aa"
     },
     {
       "path": "ink-chars-r1090.js",
@@ -105679,8 +105719,8 @@
     },
     {
       "path": "map-node-r1674.js",
-      "bytes": 29270,
-      "sha256": "47774ab72f6fa720c73db693efcbd4b21edbdb6e7af9b4aed4d10eba0478cc58"
+      "bytes": 29298,
+      "sha256": "33df687899ddaab2ce79e63a74cabedfcfdff5c9ac917ed3cf36b763b20b0d40"
     },
     {
       "path": "maps-palace-slum-r317.js",
@@ -105764,8 +105804,8 @@
     },
     {
       "path": "mob-2d-r1395-data.js",
-      "bytes": 197446,
-      "sha256": "8839c8db19e1589e2b0253a6adb108204c21f5489316915636489072d87283be"
+      "bytes": 197482,
+      "sha256": "c5607b4d1b030bdb22796ed3dc2eba9ae6ed0770e4e12d51105eaa96e1fb0eb3"
     },
     {
       "path": "mob-2d-r1452-data.js",
@@ -105799,8 +105839,8 @@
     },
     {
       "path": "mob-3d-hf-r1410.js",
-      "bytes": 147616,
-      "sha256": "2f3157f0b96f05759772a4eef6e081c6499e92171f64aa48efa0649875f7c61f"
+      "bytes": 148506,
+      "sha256": "cc63c28959d20896e845d9813005dd7a54c5127a98434c04401b1fc102a17536"
     },
     {
       "path": "mob-3d-hq-r1339.js",
@@ -106119,8 +106159,8 @@
     },
     {
       "path": "mob-squads-r373.js",
-      "bytes": 15966,
-      "sha256": "bdf7824e5e1fb03bc68607261a238f85e28f12e25f4dda3a61307e180bfd880c"
+      "bytes": 16050,
+      "sha256": "bc246e9f7bf2602f01b44ba4166cc953c74d61fcf45dba58a94989ff39ed68ee"
     },
     {
       "path": "mob-student-walk-r615.js",
@@ -106374,8 +106414,8 @@
     },
     {
       "path": "npc-r790.js",
-      "bytes": 35211,
-      "sha256": "fbac5eb3d58ab56e1346751bbbb98c259aa273bf4e5d53d5cca0e8545b15d240"
+      "bytes": 35270,
+      "sha256": "4cfe11cf68c211797d7ae82e1f62acdfba219f308d70db907fe72aa2a094fdc2"
     },
     {
       "path": "outcrops-r839.js",
@@ -106556,6 +106596,11 @@
       "path": "pixelfx-r163.js",
       "bytes": 10369,
       "sha256": "931701901bc849799ef87bded995ff1a4ef9a340b81b58de9e15d3e4a15bec94"
+    },
+    {
+      "path": "plain-words-r3950.js",
+      "bytes": 24098,
+      "sha256": "b66ab9b0e1acadb500ff53b639101b7d2dcf5740e86902e4b3a7fa04b0509000"
     },
     {
       "path": "play-log-r1250.js",
@@ -106749,8 +106794,8 @@
     },
     {
       "path": "quest-r840.js",
-      "bytes": 64948,
-      "sha256": "83fb936858785517f5270052518c36186ba7ed0fd641a7dfe0f6431bcc80f9c4"
+      "bytes": 64980,
+      "sha256": "b1888940d2bd4bbe80ab6e0c400c11da05f077e419d0d200937dd291141968f3"
     },
     {
       "path": "rain-hit-r1276.js",
@@ -106884,8 +106929,8 @@
     },
     {
       "path": "samong-gate-r338.js",
-      "bytes": 6645,
-      "sha256": "30a5c9353c40cc0d52ac7ec50ac99d3c8057d2253517292b20c83f80c0ac5a8e"
+      "bytes": 6689,
+      "sha256": "cea43f37544f3b6b871e6337f90d8385556978da0ba2593a3068dfba10f5737c"
     },
     {
       "path": "samong-gpu-warm-r1253.js",
@@ -107589,8 +107634,8 @@
     },
     {
       "path": "summoning-r251.js",
-      "bytes": 12714,
-      "sha256": "eca2d20b434f328996a92fba5baae8a78135c56f74980faa6b57f903e2f2a872"
+      "bytes": 12762,
+      "sha256": "273603ac57637bbbac17fbc85dbc360e21ac569de31cca522bb40c805cbe6499"
     },
     {
       "path": "surface-r435.js",
@@ -107614,8 +107659,8 @@
     },
     {
       "path": "survival-michaela-ending-r1010.js",
-      "bytes": 19698,
-      "sha256": "b65ce2e75596cd11509511389949dabb778f2dfc4b3726ad11c64a2d593df1ce"
+      "bytes": 19746,
+      "sha256": "e481c39777a5a271b7a406f9369d27b6905f8e027cb34486f51ddcd1f6f86fab"
     },
     {
       "path": "survival-passives-r962.js",
@@ -107624,13 +107669,13 @@
     },
     {
       "path": "survival-r600.js",
-      "bytes": 120414,
-      "sha256": "88253d9c0e565b70222bdc5eea1084ca8fdfc95047dc30995702cb4c077e1a81"
+      "bytes": 120441,
+      "sha256": "83105d2ebcf1fcca720cd37fe94674e146362b4ae352b2c50bc35b40686eb24d"
     },
     {
       "path": "survival-relic-r1482.js",
-      "bytes": 53050,
-      "sha256": "699745b03c16a8ba93bba07e011cb5e60f446474bb169f19580d5bbaf4d9b3f1"
+      "bytes": 53094,
+      "sha256": "90fdc6d65548bdbf6fbee55ca1f1ee3a6dada9151d951b97966c7e68a0192b81"
     },
     {
       "path": "survival-samong-r1006.js",
@@ -107649,8 +107694,8 @@
     },
     {
       "path": "survival-wings-r1430.js",
-      "bytes": 73403,
-      "sha256": "382a1d599c88f972c169962bab263d4fc4616c0550dd86c404f5564a87280620"
+      "bytes": 73430,
+      "sha256": "76aca103852d91f4452589f05cd539b998b0c9b7cbb55c30cdb1b1633a458b7b"
     },
     {
       "path": "swamp-hands-r474.js",
@@ -107949,8 +107994,8 @@
     },
     {
       "path": "visual-r90.js",
-      "bytes": 22797,
-      "sha256": "a627663df7c16ba5257c71b39f44686e7ee663d01d26d6087bb975b83b404590"
+      "bytes": 22885,
+      "sha256": "687fb3d78590497dae8383a7a283a58b4ac175f9786e192bcffbe951fe7f9302"
     },
     {
       "path": "visual-r91.js",
@@ -108108,9 +108153,9 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 21621,
-  "totalBytes": 3101636800,
-  "webHTMLSha256": "e7f0bb5334e7b3228a19632b5c12fc00227d6fa2d592f95e7209d79c2553f99a",
+  "fileCount": 21630,
+  "totalBytes": 3102188861,
+  "webHTMLSha256": "de67ed5d20c8480bc9779b36411ddde748903425d0eeb0c23ebea0cec63e65aa",
   "largest": [
     {
       "path": "index.html",
