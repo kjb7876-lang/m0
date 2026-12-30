@@ -12,6 +12,7 @@ if(require.main===module){const h=process.argv[2];
    if(!FAR.includes(h)){ok(hit>=.44,'닿는 순간 무기가 앞으로 '+hit.toFixed(2));ok(hit>=wind+.03,'당겼다가 뻗음 '+wind.toFixed(2)+'→'+hit.toFixed(2));}
    const d=(a,b)=>{const P=M.pose('Attack',a),Q=M.pose('Attack',b);let s=0;for(const i of up)s+=Math.hypot(P[i][0]-Q[i][0],P[i][1]-Q[i][1],P[i][2]-Q[i][2]);return s/up.length;};
    ok(d(0,.38)>.10,'당김이 보임 '+d(0,.38).toFixed(2));if(h!=='hunter')/* 활은 몸이 아니라 화살이 나간다(위 뻗기에서 봄) */ok(d(.40,.52)>.12,'치는 순간 빠르게 '+d(.40,.52).toFixed(2));
+   {/* 보스 몸의 점 빛깔 넷째 값(보스 화면이 따로 쓰는 표시)이 남으면 몹 화면에서는 몸이 비쳐 먹선만 검게 보인다 */const b=fs.readFileSync(R+'runtime-text/'+S.glb),j=JSON.parse(b.slice(20,20+b.readUInt32LE(12)).toString('utf8'));for(const m of j.meshes)for(const p of m.primitives)ok(p.attributes.COLOR_0!=null&&j.accessors[p.attributes.COLOR_0].type==='VEC3','몸이 비치지 않음(점 빛깔에 투명도 없음) '+j.accessors[p.attributes.COLOR_0]?.type);}
    const foot=rest.map((p,i)=>i).filter(i=>rest[i][1]<.035);for(const c of ['Idle','Walk','Attack','Hit','Death']){const lo=Math.min(...range(c,P=>Math.min(...foot.map(i=>P[i][1]))));ok(lo>-.045,'발은 바닥을 뚫지 않음 '+c+' '+lo.toFixed(3));}
    const W=[0,.25,.5,.75].map(f=>{const q=rest.map(p=>p[0]*Math.cos(f*Math.PI)+p[2]*Math.sin(f*Math.PI)).sort((x,y)=>x-y);return q[Math.floor(q.length*.98)]-q[Math.floor(q.length*.02)];}),mx=Math.max(...W);W.forEach((w,i)=>ok(w/mx>=.34,'방향 '+i*45+'도에서 얇지 않음 '+(w/mx).toFixed(2)));
    const t=range('Death',P=>Math.max(...P.map(p=>p[1])));t.slice(1).forEach((v,i)=>ok(t[i]-v<t[0]*.42,'뚝 끊기지 않는 쓰러짐'));});}

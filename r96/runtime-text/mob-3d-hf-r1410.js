@@ -645,6 +645,12 @@ function dispose(i){try{fadeBody(i,1);i.g.removeFromParent();i.mixer.stopAllActi
 function attach(r,i){if(i.g.parent!==r.scene){i.g.removeFromParent();r.scene.add(i.g);}}
 function hide(i){i.g.visible=false;i.visible=false;}
 function hideAll(){for(const i of inst.values())hide(i);}
+/*r3458:begin*/
+// R3458: 3D 몹이 한 화면에 많을 때(한도 60) 먼 몹은 몸을 둘러싼 껍질만 덜 그린다. 가까운 열여섯은 그대로, 그 밖은 PC 는 흰 테만·휴대폰과 저사양은 먹선까지 뺀다. 경계(16~19)에서는 하던 대로 두어 껌벅이지 않는다.
+const LEAN_R3458={near:16,far:20};
+function leanLevel(rank,prev){if(rank<LEAN_R3458.near||(rank<LEAN_R3458.far&&!prev))return 0;return settings?.lowFx||window.matchMedia?.('(pointer:coarse)')?.matches?2:1;}
+function thin(i,lv){if(i.card||(i.leanR3458||0)===lv)return;i.leanR3458=lv;for(const o of i.meshes)if(o.userData.r1410Ink)o.visible=lv===0||(lv===1&&!(o.userData.r1410Slot>0));}
+/*r3458:end*/
 function setOrder(i,order){if(!Number.isFinite(order)||order===i.order)return;i.order=order;for(const o of i.meshes)o.renderOrder=o.userData.r1410Ink?order-1-(o.userData.r1410Slot||0)*.5:order;}
 
 // 2D 몸 그림 칸의 알파 상자(보이는 키 비율) — 그림·칸마다 한 번만 잰다.
@@ -834,12 +840,13 @@ function consume(r,commands){
  const order=[...bodies.entries()].filter(([,b])=>kinds[b.kid]?.state==='ready').sort((a,b)=>(KINDS[b[1].kid].boss?1:0)-(KINDS[a[1].kid].boss?1:0)||Math.hypot(a[1].owner.x-px,a[1].owner.y-py)-Math.hypot(b[1].owner.x-px,b[1].owner.y-py));
  const cap=window.__STORYWORLD_MOB_DIM_R1385__?.liveCap?.(MAX_LIVE)??MAX_LIVE;if(order.length>cap)stats.capped+=order.length-cap;
  const take=order.slice(0,cap),drop=new Set();
- for(const [oid,b] of take){const eid=oid.slice(6);let i=inst.get(eid);if(i&&i.kind!==b.kid){dispose(i);i=null;}
+ let rank=-1;for(const [oid,b] of take){rank++;const eid=oid.slice(6);let i=inst.get(eid);if(i&&i.kind!==b.kid){dispose(i);i=null;}
   if(!i&&window.__STORYWORLD_MOB_DIM_R1385__?.mayCreate?.('r1410',b.kid,stats.frames)===false)continue;// R1783 무한생존: 여러 장면에 나눠 만든다(그동안 2D 그림)
   if(!i){try{i=create(eid,b.kid);{const e=enemyById(eid);if(e?.r2291&&window.__STORYWORLD_MOB_ROSTER_R2291__?.active(e))tintBody(i,e.r2291.tint);}i.born=stats.frames;i.salt=(Math.random()*12)|0;inst.set(eid,i);}catch(e){fail(e);continue;}}
   try{const e=enemyById(eid),dead=!!(e&&(e.hp<=0))||b.owner.alive===false;if(dead&&i.deadAt==null)i.deadAt=Number.isFinite(Number(e?.deadAt))?Number(e.deadAt):t;if(!dead)i.deadAt=null;
    if(dead&&t-i.deadAt>=(window.__STORYWORLD_BOSS_LIFE_R1484__?.deathHold?.(i,DEATH_HOLD)??DEATH_HOLD)){hide(i);i.seen=t;for(const c of b.rows)drop.add(c);continue;}
    if(!dead){measure2D(i,b.rows);settleSize(i,b.rows,pxPerUnit(r),KINDS[i.kind],t);}window.__STORYWORLD_MOB3D_STYLE_R1325__?.sample?.(i,b.rows);
+   thin(i,dead||KINDS[i.kind]?.boss?0:leanLevel(rank,i.leanR3458||0));
    if(window.__STORYWORLD_MOB_DIM_R1385__?.prep?.('r1410',i,e,dead,stats.frames)===false){hide(i);i.seen=t;continue;}// R1783 무한생존: 크기를 다 잴 때까지는 2D 그림
    if(Number.isFinite(i.targetU))i.target=i.targetU*pxPerUnit(r);else if(Number.isFinite(i.tmpU))i.target=i.tmpU*pxPerUnit(r);
    i.target*=i.grow=window.__STORYWORLD_MOB_DIM_R1385__?.grow?.('r1410',i)??1;

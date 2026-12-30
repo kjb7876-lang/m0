@@ -250,7 +250,7 @@ function bodySize(tag,i,e){const u=i?.targetU;if(!survival3d())return u;const k=
 const SHELLS=new WeakMap();
 const inTowerQuarter=()=>{try{return room?.towerR1431===true&&window.__STORYWORLD_TOWER_FULL3D_R1487__?.state?.().active!==true;}catch(_){return false;}};
 function trimInk(i){let L=SHELLS.get(i);if(!L){L=[];i.g?.traverse?.(o=>{if(/-ink-shell$/.test(o.name||''))L.push(o);});SHELLS.set(i,L);}
- const show=!(survival3d()||inTowerQuarter())||Number(i.target)>=130;for(const o of L)if(o.visible!==show)o.visible=show;}
+ const show=!(survival3d()||inTowerQuarter())||Number(i.target)>=130;const lv=i.leanR3458||0;/* R3458 몹이 많을 때 먼 몹은 흰 테(1)·먹선까지(2) 뺀다 */for(const o of L){const v=show&&!(lv&&o.userData?.r1410Ink&&(lv>1||o.userData.r1410Slot>0));if(o.visible!==v)o.visible=v;}}
 // 몸통이 가늘고 다리가 넓은 모델은 폭이 같아도 2D 보다 작아 보인다
 const GROW={'r1329:eggkeeper':1.3};
 const grow=(tag,i)=>survival3d()&&Number.isFinite(i?.targetU)?GROW[tag+':'+i.kind]||1:1;
