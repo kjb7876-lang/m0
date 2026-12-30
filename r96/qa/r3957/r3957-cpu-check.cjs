@@ -38,6 +38,20 @@ ok(all.every(t=>say(say(t))===say(t)),'두 번 거쳐도 같다',all.filter(t=>s
 for(const t of all.filter(t=>/강화 비용 \d+점|레벨 \d+ 해금|열립니다/.test(t))){const a=say(t),k=(t.match(/강화 비용 \d+점|레벨 \d+ 해금/)||[''])[0];if(k&&!a.includes(k)){ok(false,'비용·잠금 말이 남는다',[t,a]);break;}}
 {const s=all.filter(t=>/^\d+ ?점|^[QWER] · |\d단계 \/ /.test(t)),b=s.filter(t=>say(t)!==t);ok(s.length>20&&!b.length,'카드 이름·단계는 그대로',b);}
 {const K=[...(X.__STORYWORLD_PANEL_PLAIN_R3955__.keys2?.()||[])],S=new Set(all.map(t=>t.trim())),un=K.filter(k=>!S.has(k));ok(K.length>=20&&!un.length,'표의 글은 모두 창에 실제로 있는 글이다',un);const hit=[];for(const f of fs.readdirSync(path.join(R,'client-source')).filter(f=>f.endsWith('.js')&&!/panel-(plain|words)/.test(f))){const s=cs(f);for(const k of K)for(const q of["'",'"','`'])if(new RegExp('(includes|startsWith|===|indexOf)\\(?\\s*'+q+k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).test(s))hit.push([f,k]);}ok(!hit.length,'이 글로 요소를 찾는 코드가 없다',hit);}
+// ── 4-2. 심사(12-30)에서 받은 것: 사몽 시간은 기본에 더해지는 몫, 한 번 올리면 얼마나 오르는지, 말 하나로 ──
+{const D='사몽각성 지속시간을 점차 연장하고, 푸른 안개와 주변 색감을 부여. 증가량 16 × 단계 / (단계 + 20)초.';ok(all.includes(D)&&/많아야 16초 더 길어집니다\.$/.test(say(D))&&!/16초까지/.test(say(D)),'16초는 전체가 아니라 더해지는 몫',say(D));
+ eq(say('스킬 연출 5 / 7 '),'기술 연출 5 / 7 ','위쪽 막대와 카드 꼬리표가 같은 말');
+ // 다음 단계 값: 실제 upgrades-r169.js 를 돌려 게임이 쓰는 배율(ratios.show)과 맞는지 본다
+ const run=(ranks,o={})=>{const Y={console,localStorage:{getItem:k=>k==='storyworld.r169.upgrades'||/r169/.test(k)?(o.r169||null):null,setItem(){}},player:{hero:'hwando',upgrades:{},level:1},UPGRADES:[],document:{getElementById:()=>null,querySelector:()=>null,createElement:()=>({style:{}}),head:{appendChild(){}},documentElement:{appendChild(){}}}};Y.window=Y;Y.globalThis=Y;
+  Y.__STORYWORLD_PROGRESSION_R62__={ranks:id=>ranks[id]||0,defs:[]};if(o.scale)Y.__STORYWORLD_SAMONG_AWAKE_R3910__={scale:()=>o.scale};vm.createContext(Y);vm.runInContext(cs('upgrades-r169.js'),Y);return Y.__STORYWORLD_UPGRADES_R169__;};
+ const near=(a,b,m)=>ok(Array.isArray(a)&&a.length===2&&a.every((v,i)=>Math.abs(v-b[i])<.06),m,[a,b]);
+ {const U=run({}),f=id=>U.preview?.(id);near(f('endlessPower'),[0,2],'위력 0→1단계');near(f('endlessHaste'),[0,2.8],'공격 간격 0→1');near(f('endlessCooldown'),[0,2.5],'다시 쓰는 시간 0→1');near(f('endlessWard'),[0,.7],'받는 피해 0→1');near(f('endlessResonance'),[0,1],'공명 0→1');near(f('egoAura'),[0,1],'수호자의 오라 0→1');ok(f('threadDanceR63')==null&&f('없는것')==null,'수치가 없는 카드는 비운다');}
+ {const U=run({endlessPower:3,endlessHaste:3,endlessWard:3,dreamAura:4,egoAura:2},{scale:2}),s=U.ratios().show;near(U.preview?.('endlessPower'),[12,20],'위력 3→4단계(1+2+3=6, +4=10 몫)');near(U.preview?.('endlessHaste'),[100-s.tempo*100,72*(1-1/1.4)],'공격 간격은 합계 줄과 같다');near(U.preview?.('endlessWard'),[100-s.ward*100,6],'받는 피해는 합계 줄과 같다');
+  near(U.preview?.('dreamAura'),[16*10/30,16*15/35],'사몽 시간은 R3910 이 두 배로 한 실제 값');ok(Math.abs(s.dream-16*10/30)<.01,'지금 효과의 사몽 시간도 실제 값',s.dream);}
+ {const U=run({dreamAura:4});ok(Math.abs(U.ratios().show.dream-8*10/30)<.01,'R3910 을 끄면 예전 값');ok(Math.abs(U.ratios().dream-(8*10/30-8*4/24))<.001,'게임에 실제로 더하는 몫은 그대로(두 번 곱하지 않는다)');}
+ {const U=run({endlessHaste:500});near(U.preview?.('endlessHaste'),[(1-.14/.6)*100,(1-.14/.6)*100].map(v=>Math.min(72,v)),'끝까지 올려도 0.14초 아래로 적지 않는다');}
+ ok(/scale:\(\)=>/.test(cs('samong-awake-r3910.js')),'R3910 이 지금 배율을 알려 준다');
+ const G=X.__STORYWORLD_PANEL_PLAIN_R3955__.gain;ok(typeof G==='function','한 줄 만들기');if(G){eq(G('endlessPower',[0,2]),' 다음 단계 +2%.','처음');eq(G('endlessPower',[12,20]),' 지금 +12%, 다음 단계 +20%.','위력');eq(G('endlessHaste',[14.4,20.57]),' 공격 간격 지금 -14.4%, 다음 단계 -20.6%.','간격');eq(G('endlessCooldown',[0,2.5]),' 다시 쓰는 시간 다음 단계 -2.5%.','줄어드는 것은 무엇이 줄어드는지 적는다');eq(G('dreamAura',[5.333,6.857]),' 지금 +5.3초, 다음 단계 +6.9초.','사몽');eq(G('endlessHaste',[72,72]),' 공격 간격 지금 -72%, 더 오르지 않습니다.','더 오르지 않을 때');eq(G('endlessPower',null),'','모르면 적지 않는다');}}
 // ── 5. 줄은 낱말 사이에서만 ──
 ok(/#panel\{word-break:keep-all;overflow-wrap:(break-word|anywhere)\}/.test(src),'창 전체 줄바꿈 규칙');
 // ── 5-2. 종이 위 카드 이름 옆 '스킬 연출' 꼬리표: 노란 글씨라 종이에서 안 읽혔다(대비 1.2). 4.5 이상 ──
