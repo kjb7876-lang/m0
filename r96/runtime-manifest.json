@@ -6658,6 +6658,26 @@
       "sha256": "3b7866abc1f1e27ac3b9bd1a533fd14df3beee69d466515f113bad2f87b2484a"
     },
     {
+      "path": "assets/mob3d/r3813-white-coat-restrainer.glb",
+      "bytes": 588624,
+      "sha256": "446cbf0d93b07ed199c08c837374f31acdbcf94c2770420d2aa6d1cda8b368bb"
+    },
+    {
+      "path": "assets/mob3d/r3814-stitched-herald.glb",
+      "bytes": 664332,
+      "sha256": "eccc60e7b34071d24dbcc83766c0ac348111bb814c0f2926d5478ae7b794840c"
+    },
+    {
+      "path": "assets/mob3d/r3815-drug-craver.glb",
+      "bytes": 487988,
+      "sha256": "f417f370c81c0d83dd525841782673336f5549e00165034112c4a2fbd8a305fc"
+    },
+    {
+      "path": "assets/mob3d/r3816-wall-erosion-seal-soldier.glb",
+      "bytes": 612280,
+      "sha256": "475ca546981f6d9868198888611ec092361321f93affdaa0ed71b612e97d906d"
+    },
+    {
       "path": "assets/murder/hotel_clerk.png",
       "bytes": 379123,
       "sha256": "e2d0f504bef1ddddbd61e9dcaf1c5b9705fd41eb2dd393e0ed23e61d096532fb"
@@ -48194,8 +48214,8 @@
     },
     {
       "path": "assets/r2822/mob-shade.bin",
-      "bytes": 1014299,
-      "sha256": "62b4137d0c7ce54410ed95179f963cb0cc7efddbd81deb78e40bcd55a3c7cc60"
+      "bytes": 989800,
+      "sha256": "b1f36cb4734074f03825c156ad609c84621c0c898bc183e059b3273a5150b339"
     },
     {
       "path": "assets/r283/hwando/index.json",
@@ -102984,8 +103004,8 @@
     },
     {
       "path": "mob-3d-hf-r1410.js",
-      "bytes": 133504,
-      "sha256": "ec662e2eea829aa41446849d79610f379e8d6befd42fa5b826139725f8a180a4"
+      "bytes": 133514,
+      "sha256": "874f622260366684b1507f8356554b341ca0744270a0bf8e4af2e4ab0175fd5a"
     },
     {
       "path": "mob-3d-hq-r1339.js",
@@ -105233,8 +105253,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 21046,
-  "totalBytes": 2982461249,
+  "fileCount": 21050,
+  "totalBytes": 2984789984,
   "webHTMLSha256": "d246c9da7f1333183371c0c27d628e63538ed9b2d681f58c7b1e8869239efe7f",
   "largest": [
     {

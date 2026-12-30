@@ -148,13 +148,13 @@ def _two(A,n,m,W,uv,uvw,kind,sd,den,N):
 def drape(g,keys,a0,a1,nu,nv,y0,L,gap,flare,kind,sd,name='sk',ns=8,seg0=.47,L0=.36,wav=.012,th=.005,den=1.,hang='hips',jag=0.,c=(0,0),over=0.):
     """허리에서 늘어진 천 한 장(두 겹): 각 a0~a1, 길이 L(u), 벌어짐 flare(u). 자락 뼈(name)를 따라 흔들린다"""
     A=[];W=[];uv=[];uw=[];O=[];r_=np.random.default_rng(sd);U=np.linspace(0,1,nu+1);T=np.linspace(0,1,nv+1);J_=r_.uniform(-jag,jag,nu+1)
-    R0=np.array([g.surf(keys,y0,a0+(a1-a0)*u,c)-.012 for u in U])
+    R0=np.array([g.surf(keys,y0,a0+(a1-a0)*u,c)-.012 for u in U]);AL=np.r_[0,np.cumsum((R0[1:]+R0[:-1])*.5*(a1-a0)/nu)]
     RO=np.array([[g.surf(keys,y0-t*L(u),a0+(a1-a0)*u,c)+(gap if t else -.012) if y0-t*L(u)>over else 0 for u in U] for t in T]) if over else np.zeros((nv+1,nu+1))
     for it in range(1,nv+1):RO[it]=np.where(RO[it]>0,np.maximum(RO[it],RO[it-1]*.985),RO[it-1]*.99)
     for side in (1,-1):
         for it,t in enumerate(T):
             for i,u in enumerate(U):
-                a=a0+(a1-a0)*u;l=L(u)*(1+J_[i]);o=V(np.sin(a),0,np.cos(a));r=max(R0[i]+min(1,t*4)*(gap+.012)+flare(u)*(t*.45+t*t*.55)*l,RO[it,i])+wav*np.sin(a*9+sd+2*t)*t;e=min(1,min(u,1-u)*nu)*min(1,(1-t)*nv);A.append(V(c[0],y0,c[1])+o*(r+(th*e if side>0 else 0))+V(0,-l*t,0));O.append(o);uv.append((u*2-1,t));uw.append((a*R0[i]*1.2,l*t));w=np.zeros(len(NAMES));f=(a/(2*np.pi)*ns-.5)%ns;j=int(f)%ns;q=f-int(f);h=max(0.,1-t*l/.10);k=np.clip((t*l/L0-seg0+.12)/.26,0,1)
+                a=a0+(a1-a0)*u;l=L(u)*(1+J_[i]);o=V(np.sin(a),0,np.cos(a));r=max(R0[i]+min(1,t*4)*(gap+.012)+flare(u)*(t*.45+t*t*.55)*l,RO[it,i])+wav*np.sin(a*9+sd+2*t)*t;e=min(1,min(u,1-u)*nu)*min(1,(1-t)*nv);A.append(V(c[0],y0,c[1])+o*(r+(th*e if side>0 else 0))+V(0,-l*t,0));O.append(o);uv.append((u*2-1,t));uw.append((AL[i]*1.2,l*t));w=np.zeros(len(NAMES));f=(a/(2*np.pi)*ns-.5)%ns;j=int(f)%ns;q=f-int(f);h=max(0.,1-t*l/.10);k=np.clip((t*l/L0-seg0+.12)/.26,0,1)
                 for jj,x in ((j,1-q),((j+1)%ns,q)):w[IX[f'{name}{jj}_0']]+=x*(1-h)*(1-k);w[IX[f'{name}{jj}_1']]+=x*(1-h)*k
                 w[IX[hang]]+=h;W.append(w)
     _two(np.array(A),nv+1,nu+1,top4(np.array(W)),np.array(uv),np.array(uw),kind,sd,den,np.array(O))
