@@ -32,6 +32,15 @@ def tone(n,o):
 def small(a):
     H,W=a.shape;q=max(1,max(W,H)//110);c=np.array(Image.fromarray(a).resize((max(1,W//q),max(1,H//q)),Image.BOX));n,_,st,_=cv2.connectedComponentsWithStats((c>90).astype(np.uint8),connectivity=8);t=st[1:,4].sum() if n>1 else 1;return sum(st[i,4]<.012*t for i in range(1,n))
 KEEP=r's2_(chalkwall|guardshade)|re_smudge_n|ra_blacksun_n|rg_michaela'   # 벽에 번진 분필 얼룩·비친 그림자·유리에 문지른 자국·하늘의 검은 해는 벽·하늘 그림이고 미카엘라는 사람이다: 2D 그대로 둔다
+def touch(k,n,o):
+    """심사 권고로 손본 셋: 병에 붙은 기억 빛은 옛 빛깔로, 왕좌 단의 그늘진 면은 층이 갈리게, 세계지도 틀은 매끈하게"""
+    on=(o[...,3]>200)&(n[...,3]>200);f=n.astype(np.float32);O_=o.astype(np.float32);ch=O_[...,:3].max(2)-O_[...,:3].min(2)
+    if re.match(r's4_(memshelf|bottles|splitcase)',k):m=cv2.GaussianBlur((on&(ch>85)&(O_[...,:3].max(2)>150)).astype(np.float32),(0,0),.6)[...,None];f[...,:3]=f[...,:3]*(1-m)+(O_[...,:3]*.9+f[...,:3]*.1)*m
+    elif k=='rg_emptyaltar':
+        w=on.astype(np.float32);b=lambda L:cv2.GaussianBlur(L*w,(0,0),5)/np.maximum(cv2.GaussianBlur(w,(0,0),5),1e-3);r=b(lum(o))/np.maximum(b(lum(n)),1);f[...,:3]*=(np.clip(r/1.12,1,3)**.85)[...,None]
+    elif k.startswith('s6_worldscreen'):m=cv2.GaussianBlur((on&(lum(o)>112)&(ch<45)).astype(np.float32),(0,0),.7)[...,None]*.62;f[...,:3]=f[...,:3]*(1-m)+O_[...,:3]*m
+    else:return n
+    return np.clip(f,0,255).astype(np.uint8)
 def one(an):
     f,p=next((f,p) for f,p in P if an in p['atlas']);at=p['atlas'][an];S=cv2.imread(f'{R}/runtime-text/{at[0]}',-1);N=S.copy();new=[];stay=[];odd=[]
     for k,a in p['art'].items():
@@ -62,6 +71,7 @@ def one(an):
         if ps:cell=ps(cell)
         cell,g=tone(cell,old);
         if 'airrift' in k:m=(old[...,3]>200)&(cell[...,3]>200);cell[m,:3]=np.maximum(cell[m,:3],(old[m,:3]*.85).astype(np.uint8))   # 갈라진 틈 속은 새까맣지 않은 밤빛
+        cell=touch(k,cell,old)
         N[y:y+h,x:x+w]=pack.bleed(cell);new.append(k)
         if iou<.86 or lost>.02*(im[...,3]>60).sum():odd.append([k,round(float(iou),2),int(lost)])
     Image.fromarray(cv2.cvtColor(N,cv2.COLOR_BGRA2RGBA)).save(f'{AD}/{an}.webp',quality=88,method=6,alpha_quality=100,exact=False);print(an,'새',len(new),'옛',stay,'어긋남',odd,os.path.getsize(f'{AD}/{an}.webp')//1024,'KB');return {'new':new,'stay':stay}

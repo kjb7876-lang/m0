@@ -2777,6 +2777,7 @@ jobs:
           node r96/qa/r3615/r3615-cpu-check.cjs
           node r96/qa/r3930/r3930-cpu-check.cjs
           node r96/qa/r3616/r3616-cpu-check.cjs
+          node r96/qa/r3617/r3617-cpu-check.cjs
       - name: R1740 서로 거의 같던 이야기 지역마다 다른 지도(CPU)
         run: |
           node r96/qa/r1740/r1740-plans-cpu-check.cjs
@@ -2885,10 +2886,16 @@ jobs:
           node r96/qa/r3740/r3740-cpu-check.cjs
           node r96/qa/r3740/r3740-zones-check.cjs
           node r96/qa/r3740/r3740-fight-check.cjs
+          node r96/qa/r3740/r3740-burn-check.cjs
           node r96/qa/r3950/r3950-cpu-check.cjs
           node r96/qa/r3951/r3951-cpu-check.cjs
+          node r96/qa/r3954/r3954-cpu-check.cjs
+          node r96/qa/r3955/r3955-cpu-check.cjs
+          node r96/qa/r3956/r3956-cpu-check.cjs
           node r96/qa/r3952/r3952-cpu-check.cjs
           python3 r96/qa/r3952/r3952-paint-check.py
+          python3 r96/qa/r3952/r3953-paint-check.py
+          node r96/qa/r3952/r3953-hp-check.cjs
           node r96/qa/r2400/r2413-cpu-check.cjs
           node r96/qa/r3790/r3790-cpu-check.cjs
           node r96/qa/r3910/r3910-cpu-check.cjs

@@ -1,9 +1,10 @@
-import numpy as np, os
+# 이펙트 시트 묶기: python fx.py <불길 이름> <나갈 파일> [먼지 빛깔 r,g,b]
+import numpy as np, os, sys
+name,dst=(sys.argv[1:3] if len(sys.argv)>2 else ('soul','fx.webp')); tint=[float(v) for v in sys.argv[3].split(',')] if len(sys.argv)>3 else [1,1,1]
 from PIL import Image
 S=Image.new('RGBA',(2048,1024),(0,0,0,0))
-for b,n in enumerate(('erupt','dust')):
+for b,n in enumerate((name,'dust')):
     F=np.load('/tmp/r3770/%s_f.npy'%n)
-    if n=='dust':                       # 층층이 쌓아 구운 줄무늬를 세로로만 고른다
-        from scipy.ndimage import gaussian_filter1d as g1; Q=F.astype(np.float32)/255; Q[...,:3]*=Q[...,3:]; Q=g1(Q,2.2,axis=1); Q[...,:3]/=np.maximum(Q[...,3:],1e-3); F=(np.clip(Q,0,1)*255+.5).astype(np.uint8)
+    if n=='dust': F=F.copy(); F[...,:3]=np.clip(F[...,:3]*np.array(tint),0,255)
     for i,o in enumerate(F): S.paste(Image.fromarray(o).resize((256,256),Image.LANCZOS) if o.shape[0]!=256 else Image.fromarray(o),((i%8)*256,(b*2+i//8)*256))
-f='../../runtime-text/assets/r3770/fx.webp'; S.save(f,quality=88,method=6,alpha_quality=90); print(os.path.getsize(f))
+f='../../runtime-text/assets/r3770/'+dst; S.save(f,quality=88,method=6,alpha_quality=90); print(os.path.getsize(f))
