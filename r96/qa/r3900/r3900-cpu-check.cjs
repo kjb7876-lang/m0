@@ -22,6 +22,8 @@ T('① 두 번째·세 번째 잔상은 여전히 적의 다른 쪽 옆에서 �
 T('① 경계: 영웅과 적이 같은 자리여도 값이 유한하고 끝까지 싸운다',()=>{const s=fixture('lauren'),e=s.foe(0,0);let good=true;s.hit(e);s.run(8,()=>{for(const v of s.api.visuals())if(![v.x,v.y,v.dx,v.dy,v.lift].every(Number.isFinite))good=false;});return[good&&s.api.inspect().finishers===1];});
 T('① 회귀: 피해 합은 그대로(잔상 20%×3 + 고유 스킬 40%), 거리·방향과 상관없음',()=>{const out=[];for(const id of HEROES)for(const [dx,dy] of dirs){const s=fixture(id),e=s.foe(dx*4,dy*4);s.hit(e);s.run(8);const c=s.api.catalog[id];out.push(s.damage.reduce((a,b)=>a+b,0)/(10*c.power*c.core));}return[out.every(v=>Math.abs(v-1)<1e-6),[Math.min(...out),Math.max(...out)]];});
 
+T('① R3901: 몸이 긴 매머드는 적에게서 다른 영물보다 .3칸 넘게 더 떨어져 선다(머리가 적 몸에 묻히지 않게), 영웅이 붙어 싸울 때는 그대로',()=>{const at=(id,x)=>{const s=fixture(id),e=s.foe(x,0,{radius:.6});s.hit(e);let d=0;s.run(1.2,c=>{if(c&&c.field)d=Math.hypot(c.x-e.x,c.y-e.y);});return d;};const a=[at('lauren',4)-at('slayer',4),at('lauren',1.4)-at('slayer',1.4)];return[a[0]>.3&&a[0]<.5&&Math.abs(a[1])<.01,a];});
+
 // ── ② 적이 없을 때 ──
 const lone=(id,walls)=>{const s=fixture(id,walls),e=s.foe(3,0);s.hit(e);e.hp=0;s.run(.7);return s;};
 T('② 영웅이 걸으면 가는 방향을 보고 앞옆에서 함께 간다(여덟 방향, 열 종)',()=>{let face=0,dot=9,far=0;for(const id of HEROES)for(const [dx,dy] of dirs){const s=lone(id);let t=0;s.run(2.5,(c,dt)=>{s.p.x+=dx*4*dt;s.p.y+=dy*4*dt;t+=dt;if(!c||t<.8)return;const x=c.x-s.p.x,y=c.y-s.p.y;face=Math.max(face,ang(c.dx,c.dy,dx,dy));dot=Math.min(dot,x*dx+y*dy);far=Math.max(far,Math.hypot(x,y));});}return[face<12&&dot>.2&&far<1.5,[+face.toFixed(1),+dot.toFixed(2),+far.toFixed(2)]];});
