@@ -20925,7 +20925,15 @@
     "assets/r3770/vault.webp",
     "assets/r3770/wall.webp",
     "assets/r3618/scene18.webp",
-    "samong-scene-swap-r3618.js"
+    "samong-scene-swap-r3618.js",
+    "assets/mob3d/r3838-dist06-hellgate-sentry.glb",
+    "assets/mob3d/r3839-patched-rag-golem.glb",
+    "assets/mob3d/r3840-kair02-time-gatekeeper-45.glb",
+    "assets/mob3d/r3841-ep1b02-moving-trash.glb",
+    "assets/mob3d/r3843-kair08-time-gatekeeper-26.glb",
+    "assets/mob3d/r3844-kair08-time-gatekeeper-28.glb",
+    "assets/mob3d/r3845-kair08-time-gatekeeper-30.glb",
+    "assets/mob3d/r3846-kair09-time-gatekeeper-35.glb"
   ],
   "mediaPaths": [
     "assets/final42-r88/effects/081/atlas.png",
@@ -22000,5 +22008,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "5e698f345cbaa19477e4325650d47d36b7fc7c98766e1acf56382fae3a0c1399"
+  "runtimeManifestSHA256": "f6874d09766e274130a56ed33b7324e85a898708a0156a72499e7fdf71519885"
 }

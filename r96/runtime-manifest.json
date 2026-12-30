@@ -6968,6 +6968,46 @@
       "sha256": "6b889a309ce4ccd3778889c26a8be8a0384db9f23e285b03ea80a742494429fc"
     },
     {
+      "path": "assets/mob3d/r3838-dist06-hellgate-sentry.glb",
+      "bytes": 622716,
+      "sha256": "4f8a4d6da0fd98994fe498cb4e8603a4670cfa7b2d9839f7817cc3dc0730fe66"
+    },
+    {
+      "path": "assets/mob3d/r3839-patched-rag-golem.glb",
+      "bytes": 718348,
+      "sha256": "aec7f9790e3d48fde371c324836aacc87d92984c9b8088c8566cf9401967d1b5"
+    },
+    {
+      "path": "assets/mob3d/r3840-kair02-time-gatekeeper-45.glb",
+      "bytes": 622032,
+      "sha256": "e0e3bebfc0a6e65e46ae7fd582e929fbf45ac650bd51a64cbaf8c6b014f2a458"
+    },
+    {
+      "path": "assets/mob3d/r3841-ep1b02-moving-trash.glb",
+      "bytes": 608436,
+      "sha256": "cd9c4bcc26e123f7ea9598aff671861f4d568d8b375c0c456d408691478aab23"
+    },
+    {
+      "path": "assets/mob3d/r3843-kair08-time-gatekeeper-26.glb",
+      "bytes": 526892,
+      "sha256": "624de0163466d193bc936058b658f79668d8d273e16e897ef156da199b321f51"
+    },
+    {
+      "path": "assets/mob3d/r3844-kair08-time-gatekeeper-28.glb",
+      "bytes": 515748,
+      "sha256": "b075559c709ee05665bb33e2a690c8d72159b6f0b9a943cac9b3cd0eb2e5ac50"
+    },
+    {
+      "path": "assets/mob3d/r3845-kair08-time-gatekeeper-30.glb",
+      "bytes": 722968,
+      "sha256": "66e319591bbc3317a316d58ced637cf680080c4d32bece0fe630e0f5140aef42"
+    },
+    {
+      "path": "assets/mob3d/r3846-kair09-time-gatekeeper-35.glb",
+      "bytes": 539344,
+      "sha256": "27850ada2248bebaf9c294c9eed33bf22250310bf0c34b7ef8d01641a0faefe8"
+    },
+    {
       "path": "assets/murder/hotel_clerk.png",
       "bytes": 379123,
       "sha256": "e2d0f504bef1ddddbd61e9dcaf1c5b9705fd41eb2dd393e0ed23e61d096532fb"
@@ -48694,8 +48734,8 @@
     },
     {
       "path": "assets/r2822/mob-shade.bin",
-      "bytes": 1104767,
-      "sha256": "4de9d017010e4037ecd08d3ee353da4f3861352c4d5db0057a6dde008b7b7886"
+      "bytes": 1163431,
+      "sha256": "cd2f8e293acd3f73ed4f7f40a54a63bb47944bb0cc31469f648af26fe1064ee5"
     },
     {
       "path": "assets/r283/hwando/index.json",
@@ -106229,8 +106269,8 @@
     },
     {
       "path": "mob-3d-hf-r1410.js",
-      "bytes": 149887,
-      "sha256": "1ff50ef4f1666d76eb45416f846633d2a5443ede862368417e985a906fbcee27"
+      "bytes": 150521,
+      "sha256": "f27e51a3bb25f7b501b33ff390ff870bbed300276aa0835bd88b3d89620c91e0"
     },
     {
       "path": "mob-3d-hq-r1339.js",
@@ -108578,8 +108618,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 21715,
-  "totalBytes": 3124168157,
+  "fileCount": 21723,
+  "totalBytes": 3129103939,
   "webHTMLSha256": "d980aee3f67c7df86bf1e0bbd25c45f4f6c1f1affd9e5cdd5a125ea3bcf00cd0",
   "largest": [
     {
