@@ -1,0 +1,36 @@
+① 배포 연결
+FAIL 배포 사본·목록 해시·태그(꾸밈 틀보다 앞)
+FAIL 묶음 그림이 목록에 있고 해시가 같으며 400KB 이하
+FAIL 공개 검증 목록·CI 검사 줄
+② 자리
+FAIL sz115-RB-4: c1 하나가 놓이고 네 칸을 가진다 :: []
+FAIL sz115-RB-6: c1 하나가 놓이고 네 칸을 가진다 :: []
+FAIL sz115-RC-3: c2 하나가 놓이고 네 칸을 가진다 :: []
+FAIL sz115-RC-5: c3 하나가 놓이고 네 칸을 가진다 :: []
+FAIL sz115-RC-6: c3 하나가 놓이고 네 칸을 가진다 :: []
+FAIL sz115-RE-1: c4 하나가 놓이고 네 칸을 가진다 :: []
+FAIL sz115-RE-3: c4 하나가 놓이고 네 칸을 가진다 :: []
+ok   다른 방에는 놓지 않는다
+ok   원래 소품의 차례(자리 표가 번호로 가리킨다)는 그대로
+③ 움직임: 한 번만, 되감기 없음
+FAIL 멀리 있으면 첫 칸 그대로
+④ 그림
+Traceback (most recent call last):
+  File "/home/user/m0/r96/qa/r3617/frame-check.py", line 4, in <module>
+    from scipy import ndimage as nd
+ModuleNotFoundError: No module named 'scipy'
+FAIL 그림 재기가 돈다 :: "Error: Command failed: python3 /home/user/m0/r96/qa/r3617/frame-check.py\nTraceback (most recent call last):\n  File \"/home/user/m0/r96/qa/r3617/frame-check.py\", line 4, in <module>\n    from scipy import ndimage as nd\nModuleNotFoundError: No module named 'scipy'\n"
+FAIL 열여섯 칸이 모두 있고 자료의 크기가 그림과 같다 :: [0,null]
+FAIL 칸이 비거나 옆 칸을 물지 않는다 :: []
+FAIL 흰 테가 없다 :: []
+FAIL 떠 있는 찌꺼기가 없다(마지막 두 칸의 파편은 여섯까지) :: []
+FAIL c1: 이웃한 칸이 서로 다르고 첫 칸과 끝 칸이 눈에 띄게 다르다 :: []
+FAIL c2: 이웃한 칸이 서로 다르고 첫 칸과 끝 칸이 눈에 띄게 다르다 :: []
+FAIL c3: 이웃한 칸이 서로 다르고 첫 칸과 끝 칸이 눈에 띄게 다르다 :: []
+FAIL c4: 이웃한 칸이 서로 다르고 첫 칸과 끝 칸이 눈에 띄게 다르다 :: []
+⑤ 끄기·깨진 값
+FAIL 끄면 원래 방 그대로
+FAIL 저장값이 깨져도 켠 채로 연다
+FAIL 꾸러미를 거듭 받아도 한 번만 놓는다
+FAIL 빈 자료에도 멈추지 않는다
+실패 24/26
