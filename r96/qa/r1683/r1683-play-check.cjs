@@ -3,7 +3,7 @@
 //  정본: "발견 후 잠시 몸을 돌리는 그 순간 지폐 다발이 나에게 날아오고 있었다." → 올가미로 둘러서고, 영웅이 보는 쪽은 머뭇거리고 등 뒤에서 다가온다.
 const {openGame,hyp}=require('../r1672/real-engine.cjs');
 const checks=[],ok=(n,p,d)=>{checks.push({n,p:!!p});console.log((p?'PASS ':'FAIL ')+n+(p||d===undefined?'':' '+JSON.stringify(d).slice(0,900)));},r1=v=>+(+v).toFixed(1),r2=v=>+(+v).toFixed(2);
-(async()=>{const G=await openGame(),{h,run,go,step,hero,warp,free,reach}=G,J=s=>JSON.parse(run(`JSON.stringify(${s}??null)`));await G.settle();
+(async()=>{const G=await openGame(),{h,run,go,step,hero,warp,free,reach}=G,J=s=>JSON.parse(run(`JSON.stringify(${s}??null)`));/* R3740(사용자 2026-12-30 '몹수를 반으로 줄이고 두번리젠'·'다른 스토리 지역으로 넓혀')이 분대를 셋씩 나눠 보낸다. 여섯이 함께 서는 모양은 그것을 끈 채로 재고, 켠 판의 모양은 qa/r3740 이 본다 */run('window.__STORYWORLD_MOB_DENSITY_R3740__?.set({on:false})');await G.settle();
  const P=()=>run('window.__STORYWORLD_PRESS_R1672__'),N=()=>run('window.__STORYWORLD_MAP_NODE_R1674__'),W=()=>run('window.__STORYWORLD_DEVICE_WAY_R1681__');
  h.context.__mute=false;h.context.__toasts=[];run('(()=>{const b=hitEnemy;hitEnemy=function(...a){if(__mute)return;return b.apply(this,a);};const t=toast;toast=function(s){__toasts.push(String(s));return t.apply(this,arguments);};})()');
  ok('들어간다',(await go('ep1b06'))==='ep1b06');await step(.9);const I=P().inspect(),squads=I.squads.filter(q=>!String(q.id).startsWith('rally')),of=id=>run('room.enemies').filter(e=>e.squadR373===id&&e.hp>0);

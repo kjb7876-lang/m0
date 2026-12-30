@@ -260,7 +260,7 @@ function drawFriend(A){const a=A.a,t=T(),h=H(),u=unit(),g=project(a.x,a.y),k=A.l
 // 아군 보스 몸: 엔진 적 그리기 그대로(보스 그림·자세 사슬). 나타날 때·돌아갈 때만 옅게.
 function drawAlly(A){const k=drawFriend(A);if(typeof drawEnemy!=='function')return;ctx.save();try{ctx.globalAlpha*=clamp(.15+.85*k,0,1);try{B3D()?.invite?.(A.a,{zone:A.zone,name:N3D(A.zone,A.bid),foe:nearestTo(A.a,CFG.summon.seek)});}catch(e){fail(e);}drawEnemy(A.a);}catch(e){fail(e);}finally{ctx.restore();}
  // 벗 표지: 보스 이름(원래 이름 그대로)을 코발트로 — 적 이름표(상아색)와 구분
- if(k>.5&&!low()&&typeof ctx.fillText==='function')scoped('label',()=>{ctx.save();try{const g=project(A.a.x,A.a.y);ctx.globalAlpha*=k;ctx.font='11px "Malgun Gothic",sans-serif';ctx.textAlign='center';ctx.fillStyle='#9cc4ff';ctx.shadowColor='#000';ctx.shadowBlur=4;ctx.fillText(String(A.a.name||''),g.x,g.y-H()*1.72);ctx.shadowBlur=0;}catch(e){fail(e);}finally{ctx.restore();}});}
+ if(k>.5&&!low()&&typeof ctx.fillText==='function')scoped('label',()=>{ctx.save();try{const g=project(A.a.x,A.a.y);ctx.globalAlpha*=k;ctx.font='700 12px "Nanum Myeongjo","SWFace","Noto Serif KR",Batang,serif';ctx.textAlign='center';ctx.fillStyle='#9cc4ff';ctx.shadowColor='#000';ctx.shadowBlur=4;ctx.fillText(String(A.a.name||''),g.x,g.y-H()*1.72);ctx.shadowBlur=0;}catch(e){fail(e);}finally{ctx.restore();}});}
 function drawAll(){const t=T(),lo=low(),h=H(),u=unit();refill();
  // 보스 스킬: 엔진 위험지대 그리기(원래 스킬 그림·경고·비행·착탄 단계) 그대로
  if(typeof drawHazard==='function')for(const z of hz){try{z.h.age=t-z.row.warningAt;drawHazard(z.h);}catch(e){fail(e);}}

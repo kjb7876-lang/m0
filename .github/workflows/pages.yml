@@ -1455,6 +1455,7 @@ jobs:
           node r96/qa/r2860/r2860-cpu-check.cjs
           node r96/qa/r3280/r3280-cpu-check.cjs
           node r96/qa/r3281/r3281-cpu-check.cjs
+          node r96/qa/r3900/r3900-cpu-check.cjs
           node r96/qa/r2860/r2860-guest-check.cjs
           node r96/qa/r2860/r2862-echo-check.cjs
           node r96/qa/r2860/r2864-ally-echo-check.cjs
@@ -1811,6 +1812,7 @@ jobs:
           node r96/qa/r3160/strong-strike-cpu-check.cjs
           node r96/qa/r3380/body-sense-cpu-check.cjs
           node r96/qa/r3600/feet-cpu-check.cjs
+          node r96/qa/r3601/all-spirits-3d-cpu-check.cjs
           node r96/qa/r3159/leave-in-light-cpu-check.cjs
           node r96/qa/r2657/first-size-cpu-check.cjs
           # R3220~R3234 기믹을 풀면 보스가 무너진 것이 한눈에 보인다, 스토리텔러와 순찰자의 제 큰 동작
@@ -2772,6 +2774,7 @@ jobs:
         run: |
           node r96/qa/r1740/r1740-cpu-check.cjs
           node r96/qa/r3615/r3615-cpu-check.cjs
+          node r96/qa/r3930/r3930-cpu-check.cjs
           node r96/qa/r3616/r3616-cpu-check.cjs
       - name: R1740 서로 거의 같던 이야기 지역마다 다른 지도(CPU)
         run: |
@@ -2878,8 +2881,16 @@ jobs:
           node r96/qa/r3580/r3583-cpu-check.cjs
           node r96/qa/r3585/r3585-cpu-check.cjs
           node r96/qa/r3770/r3770-cpu-check.cjs
+          node r96/qa/r3740/r3740-cpu-check.cjs
+          node r96/qa/r3740/r3740-zones-check.cjs
+          node r96/qa/r3740/r3740-fight-check.cjs
+          node r96/qa/r3950/r3950-cpu-check.cjs
+          node r96/qa/r3951/r3951-cpu-check.cjs
+          node r96/qa/r3952/r3952-cpu-check.cjs
+          python3 r96/qa/r3952/r3952-paint-check.py
           node r96/qa/r2400/r2413-cpu-check.cjs
           node r96/qa/r3790/r3790-cpu-check.cjs
+          node r96/qa/r3910/r3910-cpu-check.cjs
           node r96/qa/r3272/r3272-cpu-check.cjs
           python3 r96/qa/r3272/sheet-check.py
           node r96/qa/r3273/r3273-cpu-check.cjs

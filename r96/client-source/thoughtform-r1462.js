@@ -189,7 +189,7 @@ let restoreHooked=false;function installRestore(){const MR=G('makeRoom'),RS=G('r
  try{Function('f','makeRoom=f')(mk);Function('f','restoreSave=f')(rs);}catch(err){fail(err);}}
 // ── 사몽 구역(R1462i) ── 원래 중간보스가 없어 정한 때에 사몽 생성 길(spawnMob)로 깨어 있는 중간보스를 낸다.
 //  전투 구역: samongBossR170 표지로 ZN.done() 이 막고 HUD 가 '…를 쓰러뜨려야 문'. 미로: 끝의 문이 처음부터 열려 있어 살아 있는 동안 문 그림을 걷어 둔다(쓰러뜨리면 하나 돌려놓음).
-function smAtk(){let v=40;try{const ap=G('attackPower');v=Number(typeof ap==='function'?ap():0)||40;const p=hero()||{};const rk=G('rank');if(p.samong>0)v/=7+.4*(typeof rk==='function'?Number(rk('samongPower'))||0:0);else if(p.ego>0){const n=Math.max(1,p.egoStackR169||1);v/=1.55*(1+.07*(n-1));}}catch(_){}return Math.max(1,v);}
+function smAtk(){let v=40;try{const ap=G('attackPower');v=Number(typeof ap==='function'?ap():0)||40;const p=hero()||{};const rk=G('rank');if(p.samong>0)v/=(7+.4*(typeof rk==='function'?Number(rk('samongPower'))||0:0))*(window.__STORYWORLD_SAMONG_CAP_R3741__?.power?.()??1);else if(p.ego>0){const n=Math.max(1,p.egoStackR169||1);v/=1.55*(1+.07*(n-1));}}catch(_){}return Math.max(1,v);}
 function smFloor(q){const bl=G('blocked');try{return typeof bl!=='function'||!bl(q.x,q.y,.45,G('room'));}catch(_){return true;}}
 // R1462k(QA UX): 몰려 있는 몹(우두머리 무리 등)에 가려지지 않게 산 몹에서 2.5칸 넘게 떨어진 빈 바닥을 고른다(없으면 원래 자리).
 function crowded(r,q,self){return (r.enemies||[]).some(o=>o&&o!==self&&o.hp>0&&!o.deadRecorded&&o.spawnState!=='dead'&&Math.hypot((Number(o.x)||0)-q.x,(Number(o.y)||0)-q.y)<2.5);}

@@ -39,12 +39,14 @@ function wrapEnsure(){if(typeof ensureImages!=='function'||ensureImages.r1264)re
 //  옛 그림 = 엔진 첫 영웅 그림(hero_direction·hero-authored·assets/heroes), R128·R130 정지 자세 g-*(대시 g-dash 제외)·R130 directions-* 시트,
 //   새 시트로 바뀐 옛 공격 시트(기억사수·헌터 R143 attack, 슬레이어 R351 attack) — 전수에서 따뜻한 상태엔 한 번도 안 나오고 비운 직후에만 나옴.
 const OLD=/hero_direction|hero-authored|^assets\/heroes\/|^assets\/r143\/attack\/(?:gunner|hunter)\/|^assets\/r128\/gunner\/g-(?!dash)|^assets\/r130\/[a-z]+\/(?:g-(?!dash)|directions-)|^assets\/r351\/slayer\/attack-/;
+// R3910: 보호막 돔·문장은 몸보다 크게 그려져 '가장 큰 영웅 그림'으로 뽑혔다 → 보호막을 두른 채 각성하면 몸 자리에 돔이 들어가 3D 헌터가 .17 로 투명해졌다. 몸이 아닌 그림은 고르지 않는다
+const NOT_BODY=/barrier|sigil|shield|cross-seal|\/fx\/|\/sig-/i;
 const good={};const HOLD_S=1.5;const T=()=>typeof time==='number'?time:0;
 const srcOf=c=>String(c?.sourcePath||c?.image?.src||'').replace(/^.*?(assets\/)/,'$1').split('?')[0];
 function busyAct(p){return p.ultimateAnim>0||p.skillAnim>0||p.attackAnim>0;}
 function wrapDraw(){if(typeof drawHero!=='function'||drawHero.r1264)return false;const base=drawHero;
  const w=function(...a){const rec=typeof ctx==='object'?ctx:null,st=Array.isArray(rec?.commands)?rec.commands.length:-1;const r=base.apply(this,a);
-  try{if(prefs.on&&st>=0&&player&&player.r720Ally!==true){let best=null,bh=0;for(let i=st;i<rec.commands.length;i++){const c=rec.commands[i];if(c?.kind!=='image'||!c.points||(c.owner&&c.owner.kind!=='hero'))continue;const hh=Math.abs(c.points[3][1]-c.points[0][1]);if(hh>bh){bh=hh;best=c;}}
+  try{if(prefs.on&&st>=0&&player&&player.r720Ally!==true){let best=null,bh=0;for(let i=st;i<rec.commands.length;i++){const c=rec.commands[i];if(c?.kind!=='image'||!c.points||(c.owner&&c.owner.kind!=='hero')||NOT_BODY.test(srcOf(c)))continue;const hh=Math.abs(c.points[3][1]-c.points[0][1]);if(hh>bh){bh=hh;best=c;}}
    const k=keyOf(player);if(best&&k){const p=srcOf(best),q=typeof project==='function'?project(player.x,player.y):null;
     if(OLD.test(p)){if(prefs.guard!==false&&busyAct(player)&&!player.egoSovereignR1046&&q){const g=good[k];if(g&&T()-g.t<=HOLD_S&&g.t<=T()){const dx=q.x-g.qx,dy=q.y-g.qy,pts=g.points.map(([x,y])=>[x+dx,y+dy]);
        if(pts.flat().every(Number.isFinite)){Object.assign(best,{image:g.image,sourcePath:g.sourcePath,sourceRect:g.sourceRect.slice(),imageSize:g.imageSize?.slice?.()||best.imageSize,points:pts,immutableTint:null,r1264Hold:p});stats.held=(stats.held||0)+1;stats.lastHeld=p;}}else stats.missHold=(stats.missHold||0)+1;}}

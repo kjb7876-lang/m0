@@ -76,6 +76,7 @@ const sees=(e,h,r)=>G(()=>typeof clearLine!=='function'||clearLine(e,h,r),false)
 /* 지금 덤비면 안 되는 몹인가 */
 function resting(e){if(!e||!active()||!roams(e)||!live(e))return false;const q=press(e);if(q)return !q.awake;const s=S.get(e);return !!s&&s.mode!=='chase';/* 아직 한 번도 세지 않은 몹(이번 장면에 생김)은 막지 않는다 */}
 const chasing=e=>{if(!e||!active()||!roams(e)||!live(e))return null;const q=press(e);if(q)return null;const s=S.get(e);return s?s.mode==='chase':null;};
+/* R3740: 둘째 무리는 영웅을 이미 알고 들어온다 */function rouse(e,grace=RULE.grace){const s=get(e);Object.assign(s,fresh(),{mode:'chase',grace,hp:e.hp});}
 function call(r,from){for(const e of r.enemies)if(e!==from&&live(e)&&roams(e)&&!press(e)){const s=get(e);if(s.mode!=='chase'&&s.call<0&&hyp(e,from)<=RULE.ally&&sees(e,from,r)){s.call=.2+.12*(stats.allies++%4);}}}
 function think(dt){const r=active();if(!r)return;const h=hero(),t=T();if(!h)return;if(cur!==r){cur=r;loosen(r);}
  for(const e of r.enemies){if(!e||!live(e)||!roams(e)||press(e))continue;const s=get(e),hit=e.hp<s.hp-1e-9;s.hp=e.hp;if(t<s.at)s.at=-1e9;
@@ -124,7 +125,7 @@ if(typeof restoreSave==='function'){const base=restoreSave;restoreSave=async fun
 /* 자리와 걸음을 감싸는 다른 파일(R425·R1672)의 바깥에 서야 하므로 모두 실린 뒤에 감싼다 */
 if(typeof document==='undefined'||document.readyState==='complete')install();else addEventListener('load',()=>{try{install();}catch(e){fail(e);}},{once:true});
 function set(v){if(v&&typeof v==='object'){for(const k of Object.keys(prefs))if(typeof v[k]==='boolean')prefs[k]=v[k];}else prefs.on=v!==false;zoneT=-1;try{localStorage.setItem(KEY,JSON.stringify(prefs));}catch(_){}return{...prefs};}
-window.__STORYWORLD_MOB_RULES_R2680__=Object.freeze({revision:REV,KEY,RULE,set,ordinary,noBlink,roleByName,roleOf,meleeOnly,resting,
+window.__STORYWORLD_MOB_RULES_R2680__=Object.freeze({revision:REV,KEY,RULE,set,ordinary,rouse,noBlink,roleByName,roleOf,meleeOnly,resting,
  roles:()=>prefs.on&&prefs.role,sight:()=>prefs.on&&prefs.sight,noThings:()=>prefs.on&&prefs.things,kept:keptOf,frame:()=>frame,mode:e=>S.get(e)?.mode||null,loosen,
  pure:Object.freeze({next,fresh,senses,quits,stalled,named,roleBy}),
  inspect:()=>{const m={};for(const e of here()?.enemies||[]){const s=live(e)&&S.get(e);if(s)m[s.mode]=(m[s.mode]||0)+1;}return{revision:REV,prefs:{...prefs},installed,gated:!!window.__STORYWORLD_HOSPITAL_MOTION_R53__?.__r2680,modes:m,stats:{...stats},lastError};}});

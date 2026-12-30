@@ -1,0 +1,31 @@
+FAIL 본편 맵 64곳 모두 찍을 자리가 있음 0
+FAIL 사몽·사몽역행 163구역 모두 찍을 자리가 있음 {"n":0,"miss":["sz115-P-1","sz115-P-2","sz115-P-3","sz115-P-4","sz115-S01-1","sz115-S01-2","sz115-S01-3","sz115-S01-4"]}
+FAIL 맵마다 그림 파일이 있음 []
+FAIL 모두 1600×900 []
+FAIL 한 장 12KB~300KB(빈 검은 그림·너무 무거운 그림 없음) []
+FAIL 배포 목록의 지문과 같음 []
+FAIL 다른 맵끼리 같은 그림을 쓰지 않음 []
+FAIL 합 45MB 아래 0
+FAIL 쓰지 않는 그림이 남아 있지 않음 ["없음"]
+FAIL 창이 없어도 오류 없이 읽힘 null
+FAIL 게임이 아는 맵 목록 = 찍은 맵 목록 
+FAIL 본편: 그 맵을 찍은 그림, 예전 그림은 예비 "ERR P[f] is not a function"
+FAIL 사몽 구역: 빌려 온 본편 이름·그림이 아니라 그 구역의 이름·장·그림 "ERR P[f] is not a function"
+FAIL 사몽을 나온 뒤에는 본편 그림(지난 구역이 남지 않음) "ERR P[f] is not a function"
+FAIL 구역을 빌려 주는 지역이 아니면 본편 그림 "ERR P[f] is not a function"
+FAIL 모르는 맵: 예전 그림 그대로 "ERR P[f] is not a function"
+FAIL 지역이 없으면 아무것도 하지 않음 "ERR P[f] is not a function"
+FAIL 미리 받기: 앞으로 갈 맵 하나만(지나온 맵은 아님) "ERR P[f] is not a function"
+FAIL 미리 받기: 사몽은 다음 구역, 장 끝이면 다음 장 첫 구역, 맨 끝이면 없음 
+FAIL 미리 받기: 길이 없는 맵에서도 오류 없음 
+FAIL 불러오기 목록에서 예전 원화만 빠짐 "ERR P[f] is not a function"
+FAIL 새 그림이 없는 맵은 예전대로 받음 
+FAIL 지역을 모르면 목록 그대로 
+FAIL 불러오는 창·난이도 창(R2066)이 새 그림을 물어봄 
+FAIL runtime-text 사본 = client-source 
+FAIL index.html: 첫 화면 모듈보다 먼저 
+FAIL verify-r96-public.py 기대 목록(코드·그림) 
+FAIL pages.yml CPU 검사 줄 
+FAIL 계속 도는 타이머 없음 · 끄기 열쇠 있음 
+
+R3930 cpu: 0/29 통과
