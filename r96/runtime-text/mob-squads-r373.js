@@ -77,7 +77,7 @@ function gather(r){r.r373MovePending=false;const used=[];
    if(p){e.x=e.homeX=p.x;e.y=e.homeY=p.y;e.nav=[];e.stuck=0;stats.moved++;}else stats.kept++;used.push({x:e.x,y:e.y});}
   stats.gathered=(stats.gathered||0)+1;}catch(e){fail(e);}}
 if(typeof tick==='function'){const base=tick;tick=function(...a){try{const r=typeof room!=='undefined'?room:null;if(r&&r.r373MovePending&&prefs.on&&!(typeof loading!=='undefined'&&loading))gather(r);}catch(e){fail(e);}return base.apply(this,a);};}
-if(typeof makeRoom==='function'){const base=makeRoom;makeRoom=function(...a){return organize(base.apply(this,a));};}
+if(typeof makeRoom==='function'){const base=makeRoom;makeRoom=function(...a){const r=organize(base.apply(this,a));return window.__STORYWORLD_MOB_DENSITY_R3740__?.thin?.(r)||r;/* R3740: 시험 지역은 분대를 정한 바로 뒤에 솎는다 */};}
 // 그리기: 분대장은 1.15배, 그림 표가 찾을 수 있게 원래 이름으로 잠깐 바꿔 그린 뒤 머리 위 이름표.
 // R373 이전(또는 분대 끈 채) 저장을 불러오면 복원 래퍼(R61 r61Scale·R63 난이도 기준)가 우두머리 수치를 원래 값으로 되돌린다
 //  → 저장에 표식을 남기고, 표식 없는 저장을 불러온 뒤 한 번만 남은 체력 비율을 지켜 ×1.6 으로 옮긴다(Codex P2).

@@ -1,0 +1,16 @@
+// R3740 앞뒤 재기(검사 아님): 그 지역에 맞게 자란 영웅이 자동 전투로 분대 하나씩을 잡는 시간, 그동안 받은 피해와 맞은 횟수, 곁의 몹 수, 휘청 횟수.
+//  node meter.cjs <영웅> <on|off> <씨앗>   한 줄에 분대 하나
+'use strict';const {openGame}=require('../r1672/real-engine.cjs');const [,,HERO='hwando',ON='on',SEED='11']=process.argv,D='__STORYWORLD_MOB_DENSITY_R3740__';
+(async()=>{const G=await openGame({seed:+SEED,journey:false,cheat:false}),{run,step,free}=G;await run(`newGame('${HERO}')`);G.skip();for(const [id,t] of [...G.h.timerTasks])if(t.f?.name==='gate')G.h.timerTasks.delete(id);for(let i=0;i<120;i++)G.pump(.25);run(`${D}.set({on:${ON==='on'}})`);
+ // 777 없이, 앞 지역을 모두 깨고 온 사람: 지역 레벨까지 올리고 포인트는 자동 분배에 맡긴다
+ run(`(()=>{world={};const o=__STORYWORLD_STORY_PROFILE_R54__.campaignOrder.map(x=>x.id||x),n=o.indexOf('dist04');o.forEach((id,i)=>{progress.STORY[id]=i<n;if(i<=n){visited.add('STORY:'+id);if(i<n){player.progressionR62.clears['STORY:'+id]=true;for(const p of ['pre','post','body','firstPost','awakenPre'])for(let k=0;k<6;k++)readScenes.add('STORY:'+id+':'+p+':'+k);}}else delete progress.STORY[id];});serializeSave();room=null;})()`);
+ await run("enterRegion('dist04',null,{fastTravelR63:true,layer:'STORY',difficultyR63:'normal'})");for(let i=0;i<40&&run('loading');i++)await step(.1);G.skip();
+ run(`(()=>{const L=${+(process.env.LV||8)};let pts=0;for(let i=1;i<L;i++)pts+=1+16*(1+Math.floor(i/7));player.level=L;player.points=pts;for(let k=0;k<400&&player.points>0;k++){const q=player.points;__STORYWORLD_AUTOLEVEL_R237__.step(true);if(player.points===q)break;}player.ego=0;player.samong=0;auto=true;})()`);if(run('zone')!=='dist04')throw Error('지역 '+run('zone'));
+ await step(1.5);run('window.__d=0;window.__n=0;{const u=hurt;hurt=function(...a){const p=player.hp,r=u.apply(this,a);if(player.hp<p){__d+=(p-player.hp)/maxHP();__n++;}return r;};}');
+ const ids=run("[...new Set(room.enemies.filter(e=>e.squadR373&&e.hp>0).map(e=>e.squadR373))].sort()");let rnd=+SEED;
+ for(const id of ids.slice(0,+(process.env.N||4))){G.h.context.__q=id;const c=run("(()=>{const L=room.enemies.filter(e=>e.squadR373===__q&&e.hp>0);return L.length?{x:L.reduce((s,e)=>s+e.x,0)/L.length,y:L.reduce((s,e)=>s+e.y,0)/L.length,n:L.length}:null;})()");if(!c)continue;
+  let p=null;for(let k=0;k<32&&!p;k++){const a=(k+rnd*5)*Math.PI/16,q={x:c.x+Math.cos(a)*4.5,y:c.y+Math.sin(a)*4.5};if(free(q.x,q.y,.35)&&run(`clearLine({x:${q.x},y:${q.y}},{x:${c.x},y:${c.y}},room)`))p=q;}if(!p)continue;
+  await G.warp(p.x,p.y);run(`__d=0;__n=0;window.__t0=time;window.__st=${D}.stats().staggers;window.__k0=room.enemies.length`);let near=0,m=0,done=null;const T=+(process.env.LIM||60);
+  await step(T,()=>{const r=run("(()=>{let q=0,n=0;for(const e of room.enemies)if(e.hp>0){if(e.squadR373===__q)q++;if(Math.hypot(e.x-player.x,e.y-player.y)<8)n++;}return[q,n,time-__t0];})()");near=Math.max(near,r[1]);m++;if(!r[0]){done=r[2];return false;}});
+  console.log(JSON.stringify({hero:HERO,on:ON,seed:+SEED,squad:id.split(':').slice(2).join(':'),n:c.n,t:done===null?null:+done.toFixed(1),dmg:+run('__d').toFixed(3),hits:run('__n'),near,killed:run('__k0-room.enemies.length'),stag:run(`${D}.stats().staggers-__st`),lv:run('player.level'),atk:Math.round(run('attackPower()'))}));}
+ process.exit(0);})().catch(e=>{console.error(e);process.exit(1);});

@@ -20167,7 +20167,9 @@
     "assets/r1522/a3-white-guest/walk_down4.webp",
     "assets/r1522/a3-white-guest/walk_side6.webp",
     "assets/r1522/a3-white-guest/walk_up4.webp",
-    "samong-bosses-r1522-data.js"
+    "samong-bosses-r1522-data.js",
+    "mob-density-r3740.js",
+    "samong-cap-r3741.js"
   ],
   "mediaPaths": [
     "assets/final42-r88/effects/081/atlas.png",
@@ -21242,5 +21244,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "aa722657a6a2682d8984072b001603f55331b80204e46d80eafb0604edb56ad8"
+  "runtimeManifestSHA256": "aa3e0ffe5226e7ae5c5bea6e42c5374dfe6466922875e7f941e4c1730465f19f"
 }
