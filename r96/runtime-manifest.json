@@ -104134,8 +104134,8 @@
     },
     {
       "path": "combat-r170.js",
-      "bytes": 63904,
-      "sha256": "699970ddffdf7ecd6054b290117626014246831756937727e9647a6d3adef54b"
+      "bytes": 63959,
+      "sha256": "5fbb7d0df77baab1ab79fb64462d37155a1136806314bd92fe4f6244ed23cbed"
     },
     {
       "path": "combat-r98.js",
@@ -104424,8 +104424,8 @@
     },
     {
       "path": "dys-ranged-r1210.js",
-      "bytes": 63564,
-      "sha256": "2dc5a21035e1aebe89a7b6ab5543cff7a366fcd66efb8d607f15e143c2d119e2"
+      "bytes": 63911,
+      "sha256": "efa984bf77ebb2bc19a954b45775d92c5dbfc58b610ec3f00fe8cfe43456e9f1"
     },
     {
       "path": "edges-r188.js",
@@ -105404,8 +105404,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 6635080,
-      "sha256": "9d053dfa9a7d8c6cda3611b31eb3a4407cd2026e15f61cf1a25388c3357ce395"
+      "bytes": 6635173,
+      "sha256": "eadfa68da4789279482006f56ac5d05f137d2e102bbe4acd4852f1e59604aa65"
     },
     {
       "path": "ink-chars-r1090.js",
@@ -105838,6 +105838,11 @@
       "sha256": "b8ca50302a00a7b96dd0b95f68516ef1dc8dd635fedbd89dd8d13174a85679a5"
     },
     {
+      "path": "mob-density-r3740.js",
+      "bytes": 19265,
+      "sha256": "ff0ff4de067d5aa2d71d4483d6ef24f1b449122d6ab10198be0fb6d7f731fd23"
+    },
+    {
       "path": "mob-depth-r1689.js",
       "bytes": 7474,
       "sha256": "1bcc928b08d077d3f30f642b50c13c55ae40572f01aa0dc163562ffa1b9dcb43"
@@ -105999,8 +106004,8 @@
     },
     {
       "path": "mob-rules-r2680.js",
-      "bytes": 19696,
-      "sha256": "219329e49e4c28648a8a2b81919dca906d1be93b06779a5ea678a4252794e0d2"
+      "bytes": 19874,
+      "sha256": "c6b6537da256f3f2bd0950a05b5ab5b73b0aff1c20908a6ce5d232072890f418"
     },
     {
       "path": "mob-scope-r1389.js",
@@ -106014,8 +106019,8 @@
     },
     {
       "path": "mob-squads-r373.js",
-      "bytes": 15783,
-      "sha256": "cb13779318006c5ffffc54d55d074fac1503dd282ee1ea76561ffd5696607187"
+      "bytes": 15966,
+      "sha256": "bdf7824e5e1fb03bc68607261a238f85e28f12e25f4dda3a61307e180bfd880c"
     },
     {
       "path": "mob-student-walk-r615.js",
@@ -106514,8 +106519,8 @@
     },
     {
       "path": "press-pattern-r1672.js",
-      "bytes": 46975,
-      "sha256": "874b28e55bb608d6eddcd44f0b639f8e1e88b7cca5000f444828761a1fc36bc3"
+      "bytes": 47699,
+      "sha256": "eda55b591141ffa57f59dd92019d40550b5cd5324143252b46ef3e6de02d1f2d"
     },
     {
       "path": "projectile-sheets-r912.js",
@@ -106758,6 +106763,11 @@
       "sha256": "5b8bd79d4f85fdcc670d39b1a96d6f35be1f813d199a877d08f5093235e4b998"
     },
     {
+      "path": "samong-cap-r3741.js",
+      "bytes": 4069,
+      "sha256": "584c1839a93533983cb869e82e1e3ab2471bf97e4a0d8ebcd74de12de756a48f"
+    },
+    {
       "path": "samong-doll-r193.js",
       "bytes": 4886,
       "sha256": "4ae63976ada4e84e6957df852a2201c03331e7109d16b5d1c31581a68981b8d3"
@@ -106824,8 +106834,8 @@
     },
     {
       "path": "samong-r103.js",
-      "bytes": 91665,
-      "sha256": "cbffd5d8fe8dc39748a4e706190e8042d6858d9c4feeced178aeba73d87494c1"
+      "bytes": 91722,
+      "sha256": "90109a38a630c42dd839952af31289d6673f804b0038d9d127fa786cac33bb59"
     },
     {
       "path": "samong-r1522-a4b1-data.js",
@@ -107509,8 +107519,8 @@
     },
     {
       "path": "survival-r600.js",
-      "bytes": 120357,
-      "sha256": "374aac2a2147661c67a646c3c194459c58fe6616979e292d28850969d22e6120"
+      "bytes": 120414,
+      "sha256": "88253d9c0e565b70222bdc5eea1084ca8fdfc95047dc30995702cb4c077e1a81"
     },
     {
       "path": "survival-relic-r1482.js",
@@ -107604,8 +107614,8 @@
     },
     {
       "path": "thoughtform-r1462.js",
-      "bytes": 50229,
-      "sha256": "69105759ff05db02f25af8b9597050332c9e2b76d2ad5d2833a7f392a908e4e5"
+      "bytes": 50286,
+      "sha256": "49df2787900c53ab9996250b13ac708bf16a91775a92e3313409feb69e650cec"
     },
     {
       "path": "thoughtform-tower-r1463.js",
@@ -107904,8 +107914,8 @@
     },
     {
       "path": "wave-orphans-r352.js",
-      "bytes": 3785,
-      "sha256": "d4cd5fc5f12244d278f41116a2973d64a151699ad3825d763906640d10933f11"
+      "bytes": 3859,
+      "sha256": "98e60a37baed70c88740942d8b3b3c936ff76fcc79d28185d2891b7f817c1775"
     },
     {
       "path": "weapons-r114-data.js",
@@ -107993,9 +108003,9 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 21598,
-  "totalBytes": 3093152803,
-  "webHTMLSha256": "9d053dfa9a7d8c6cda3611b31eb3a4407cd2026e15f61cf1a25388c3357ce395",
+  "fileCount": 21600,
+  "totalBytes": 3093177962,
+  "webHTMLSha256": "eadfa68da4789279482006f56ac5d05f137d2e102bbe4acd4852f1e59604aa65",
   "largest": [
     {
       "path": "index.html",
