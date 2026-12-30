@@ -20,7 +20,7 @@ const A=await pc();ok('첫 화면에 세이브 파일로 이어하기',(await A.
 await A.locator('#campaignNew54').click();await A.locator('#slotConfirmR73').click();await settle(A);
 await A.evaluate(()=>{const E=window.__STORYWORLD_EGO_SOVEREIGN_R1046__;E.unlock('rc151');player.level=9;E.setForm(true);const g=window.__STORYWORLD_GEAR_R1032__;g.qaGive(321);showMenu();});await shot(A,'2-menu');
 let w=A.waitForEvent('download');await A.evaluate(()=>document.getElementById('menuExport').click());let d=await w;const file=path.join(OUT,d.suggestedFilename());await d.saveAs(file);
-ok('메뉴에서 파일이 내려온다',/^합일몽세_세이브_.+_Lv9_\d{8}-\d{4}\.json$/.test(d.suggestedFilename()),d.suggestedFilename()+' '+fs.statSync(file).size+'바이트');const from=await snap(A);
+ok('메뉴에서 파일이 내려온다',/^합일_세이브_.+_Lv9_\d{8}-\d{4}\.json$/.test(d.suggestedFilename()),d.suggestedFilename()+' '+fs.statSync(file).size+'바이트');const from=await snap(A);
 await A.evaluate(()=>window.__STORYWORLD_SAVE_SLOTS_R73__.panel());await shot(A,'3-slots');ok('슬롯 창 단추가 칸 안에 있다',await fits(A));
 w=A.waitForEvent('download');await A.locator('[data-slot-file="1"]').click();ok('슬롯 창에서도 내려온다',!!(await w));
 
