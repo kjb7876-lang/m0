@@ -6708,6 +6708,26 @@
       "sha256": "4f26ddd411a8d57f112e009adca6c10e879e50a30a14e7a2e5f292513f2af733"
     },
     {
+      "path": "assets/mob3d/r3824-re-raised-challenger.glb",
+      "bytes": 702472,
+      "sha256": "19cf6fba0cfcdf5577328462a0d2da926a73b221f76cbe676f1dfaa2e6550c8c"
+    },
+    {
+      "path": "assets/mob3d/r3825-mercy-corrector.glb",
+      "bytes": 640432,
+      "sha256": "71c5eab5da2711aece213b3bf9d4988780ecec62c3a3ea8a1abacd0d3ff7bed4"
+    },
+    {
+      "path": "assets/mob3d/r3826-rooftop-memory-echo.glb",
+      "bytes": 704900,
+      "sha256": "d448f056e8e9d93e5bbfebad045506d1383e375b674fee16ca931cf5431488f6"
+    },
+    {
+      "path": "assets/mob3d/r3827-saebit-hotel-fire-echo.glb",
+      "bytes": 695400,
+      "sha256": "9e2e2ca90f76655268a70a5bfbed13defed65bb145766168412a5a114606ab06"
+    },
+    {
       "path": "assets/murder/hotel_clerk.png",
       "bytes": 379123,
       "sha256": "e2d0f504bef1ddddbd61e9dcaf1c5b9705fd41eb2dd393e0ed23e61d096532fb"
@@ -48244,8 +48264,8 @@
     },
     {
       "path": "assets/r2822/mob-shade.bin",
-      "bytes": 943787,
-      "sha256": "19e1588c340d6fa25fd7e1c2bef87e65da798f213825b57ff5cc0a61fc7c52d2"
+      "bytes": 960621,
+      "sha256": "e104eb1b7714df1602fbc2984142430d04033cc93facd9be04c274b3cfde8dc7"
     },
     {
       "path": "assets/r283/hwando/index.json",
@@ -103034,8 +103054,8 @@
     },
     {
       "path": "mob-3d-hf-r1410.js",
-      "bytes": 134296,
-      "sha256": "ae9e9e4c63cbff35ca37006f37c9dae06f0d290022a0ea6adaeb84351da7eb36"
+      "bytes": 134574,
+      "sha256": "cb5a2be686a7dae8c0f211326894f6483c5f94fcd545a3ce2330c8490a335efd"
     },
     {
       "path": "mob-3d-hq-r1339.js",
@@ -105283,8 +105303,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 21056,
-  "totalBytes": 2987907683,
+  "fileCount": 21060,
+  "totalBytes": 2990667999,
   "webHTMLSha256": "d246c9da7f1333183371c0c27d628e63538ed9b2d681f58c7b1e8869239efe7f",
   "largest": [
     {

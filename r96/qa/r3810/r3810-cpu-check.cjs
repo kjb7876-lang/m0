@@ -1,7 +1,7 @@
-// R3810·R3812~R3823 품질이 낮던 사람 꼴 몹 열셋(규칙을 어기지 않는 마네킹·결말 접합체·백의 구속자·피로 꿰맨 전령·약을 갈망하는 자·성벽 침식 봉인병·불면병동 무안 환자·박수치는 객석의 잔영·최초명령 훈련파동·흑장미 귀막은 신도·외계 침공군·격리실 감염 의료인·검은 고리의 대련생)을 거리장으로 새로 빚은 모델과 새 동작.
+// R3810·R3812~R3827 품질이 낮던 사람 꼴 몹 열일곱(규칙을 어기지 않는 마네킹·결말 접합체·백의 구속자·피로 꿰맨 전령·약을 갈망하는 자·성벽 침식 봉인병·불면병동 무안 환자·박수치는 객석의 잔영·최초명령 훈련파동·흑장미 귀막은 신도·외계 침공군·격리실 감염 의료인·검은 고리의 대련생·다시 일으켜 세워진 도전자·기계화 제8단계 자비 교정관·옥상으로 돌아온 기억 잔향·새빛호텔 화재 기록의 잔향)을 거리장으로 새로 빚은 모델과 새 동작.
 //  ① ../mob3d/hull.cjs(판정·표·파일·다섯 동작의 모습) ② 무게: 파일 760KB·면 1만 5천 아래 ③ 디딘 발이 미끄러지지 않고, 어느 동작에서도 바닥을 뚫지 않으며, 쉬기·걷기는 끝과 처음이 이어진다
 //     다리 없이 떠다니는 몹(sit 없음)은 발 대신, 떠 가는 내내 땅에서 떨어져 있는지를 본다
-//  ④ 공격에서 가장 앞에 닿는 덩이는 .44~.54초에 가장 빠르다 ⑤ 앞 판 모델은 지우지 않는다 ⑥ 옆자락·뻗기 공용 검사(뻗기는 팔이나 무기로 때리는 몹만, 머리로 들이받는 butt 는 뺌) ⑦ 그 몹만의 모습(R1963·R1964·R1980 검사에서 옮김). 한 종만: node r3810-cpu-check.cjs <종류>
+//  ④ 공격에서 가장 앞에 닿는 덩이는 .44~.54초에 가장 빠르다 ⑤ 앞 판 모델은 지우지 않는다 ⑥ 옆자락·뻗기 공용 검사(뻗기는 팔이나 무기로 때리는 몹만, 머리로 들이받는 butt 는 뺌) ⑦ 그 몹만의 모습(R1963·R1964·R1980 검사에서 옮김, R2808 검사는 두 종 모두 여기로 옮겨 없앰). 한 종만: node r3810-cpu-check.cjs <종류>
 'use strict';const fs=require('fs'),path=require('path'),RT=path.join(__dirname,'../../runtime-text/');
 const L=[
  {kind:'relief205',name:'규칙을 어기지 않는 마네킹',zone:'ep1b08',samong:'sz115-R-04',edge:{color:0x15131a,width:.026,opacity:.92,pale:false},glb:'assets/mob3d/r3810-rule-keeping-mannequin.glb',oldGlb:'assets/mob3d/r2238-rule-keeping-mannequin.glb',art:'assets/r1394/20-rule-keeping-mannequin/',sit:true,turn:50,walk:1,H:[1.6,1.95]},
@@ -28,7 +28,12 @@ const L=[
   own({rest,ok}){const z=Math.max(...rest.filter(p=>p[1]>1.35).map(p=>p[2]));ok(z>.22,'앞으로 굽은 머리 '+z.toFixed(2));}},
  {kind:'samRopeSparrer',name:'검은 고리의 대련생',zone:'ep1a09',samong:'sz115-S03-3',edge:{color:0x15131a,width:.034,opacity:.92,pale:false},others:['흑백 잔상의 투사'],glb:'assets/mob3d/r3823-black-loop-sparrer.glb',oldGlb:'assets/mob3d/r2821-black-loop-sparrer.glb',art:'assets/r1394/19-black-loop-sparrer/',sit:true,turn:50,walk:1.06,H:[1.45,1.85],
   own({S,ok}){const P=S.pose('Attack',.5),z=Math.max(...P.map(p=>p[2])),f=P.filter(p=>p[2]>z-.24),d=k=>Math.max(...f.map(p=>p[k]))-Math.min(...f.map(p=>p[k])),y=f.reduce((s,p)=>s+p[1],0)/f.length;ok(d(0)>.2&&d(1)>.2,'실타래처럼 뭉친 주먹 '+d(0).toFixed(2)+'×'+d(1).toFixed(2));ok(y>1&&y<1.45,'주먹은 어깨 높이로 '+y.toFixed(2));}},
-].map(m=>({eye:[8,18],tri:[8000,15000],low:.04,deathLow:.09,...m}));
+ {kind:'relief203',name:'다시 일으켜 세워진 도전자',zone:'u201',samong:'sz115-S06-1',glb:'assets/mob3d/r3824-re-raised-challenger.glb',oldGlb:'assets/mob3d/r2808-re-raised-challenger.glb',art:'assets/r1394/18-re-raised-challenger/',sit:true,turn:50,walk:1.06,H:[1.45,1.95]},
+ {kind:'relief175',edge:{color:0x15131a,width:.034,opacity:.92,pale:false},name:'기계화 제8단계 자비 교정관',zone:'cult02',glb:'assets/mob3d/r3825-mercy-corrector.glb',oldGlb:'assets/mob3d/r2815-mercy-corrector.glb',art:'assets/r1452/17-mechanized-stage8-mercy-corrector/',sit:true,arm:true,turn:50,walk:1.24,H:[1.45,1.95]},
+ {kind:'relief166',edge:{color:0x15131a,width:.034,opacity:.92,pale:false},name:'옥상으로 돌아온 기억 잔향',zone:'murder03',glb:'assets/mob3d/r3826-rooftop-memory-echo.glb',oldGlb:'assets/mob3d/r2815-murder03-rooftop-memory-echo.glb',art:'assets/r1395/120-murder03-rooftop-memory-echo-1/',turn:50,walk:1.20,H:[1.45,1.95]},
+ {kind:'relief162',edge:{color:0x15131a,width:.034,opacity:.92,pale:false},name:'새빛호텔 화재 기록의 잔향',zone:'murder02',glb:'assets/mob3d/r3827-saebit-hotel-fire-echo.glb',oldGlb:'assets/mob3d/r2815-saebit-hotel-fire-echo.glb',art:'assets/r1452/11-saebit-hotel-fire-echo/',turn:50,walk:1.16,H:[1.45,1.95],
+  own({S,ok}){const P=S.pose('Attack',.5),R=S.pose('Attack',.38),z=Math.max(...P.map(p=>p[2])),y=Math.max(...R.map(p=>p[1])),h=Math.max(...S.pose('Idle',0).map(p=>p[1]));ok(y>h+.15,'손을 머리 위로 치켜든 뒤 내리덮음 '+(y-h).toFixed(2)+', 앞 '+z.toFixed(2));}},
+ ].map(m=>({eye:[8,18],tri:[8000,15000],low:.04,deathLow:.09,...m}));
 module.exports=L;const only=process.argv[2];if(require.main===module&&only)require('../mob3d/hull.cjs')('R3810',__filename,L);else if(require.main===module)(async()=>{let n=0,bad=0;const ok=(c,m)=>{if(c)n++;else{bad++;process.exitCode=1;console.log('FAIL '+m);}};
  for(const m of L){const F=RT+m.glb,T=s=>m.name+' '+s;ok(fs.existsSync(RT+m.oldGlb),T('⑤ 앞 판 보존'));ok(fs.existsSync(F),T('새 모델 파일'));if(!fs.existsSync(F))continue;
   const {MeshoptDecoder:M}=await import(require('url').pathToFileURL(RT+'vendor/three/examples/jsm/libs/meshopt_decoder.module.js').href);await M.ready;const b=fs.readFileSync(F),S=await require('../r1792/skin.cjs').open(b,M);ok(b.length<760e3,T('② 파일 '+b.length));
