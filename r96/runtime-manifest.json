@@ -36909,8 +36909,8 @@
     },
     {
       "path": "assets/r1590/ep1a10-boss-ruin-core.glb",
-      "bytes": 1876096,
-      "sha256": "f21cb8de96c8354319f1266cadcc31fd7aa69062f5083b849c33bd3258498221"
+      "bytes": 1897712,
+      "sha256": "4298c93d61e797574f9788c6b732eae53720d2e2b8b3731a3a26c4f33109b4da"
     },
     {
       "path": "assets/r1590/ep1a10-spirit-last-guardian.glb",
@@ -105259,8 +105259,8 @@
     },
     {
       "path": "boss3d-atelier-r1590.js",
-      "bytes": 268202,
-      "sha256": "d609d8d0c95fc6a91c288e48bbb7eb425fb07938b20baa3a427192c0766ac421"
+      "bytes": 271949,
+      "sha256": "d1d83893f0004ec01d130021b776c266345d2799a73419bfd60138cd6c166e77"
     },
     {
       "path": "boss3d-beat-r2655.js",
@@ -109949,7 +109949,7 @@
     }
   ],
   "fileCount": 21989,
-  "totalBytes": 3143375232,
+  "totalBytes": 3143400595,
   "webHTMLSha256": "93de1fc31a2c93f3a13e2da5a13276c121586bf328041ee904ca4b6086533c43",
   "largest": [
     {
