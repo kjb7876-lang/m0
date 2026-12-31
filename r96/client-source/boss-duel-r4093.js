@@ -55,6 +55,12 @@ const BALROG=Object.freeze({
  sweep:Object.freeze({windup:1.05,active:.18,recovery:1.25,k:2,from:0,to:2.4,lock:.27,step:.35,w:2.4,shape:Object.freeze({shape:'arc',range:1.95,radius:.25,angle:1.35})}),
  twin:Object.freeze({windup:.85,active:.14,recovery:1.35,again:.55,k:1.2,from:0,to:2.5,lock:.2,step:.4,w:2.3,shape:Object.freeze({shape:'arc',range:1.95,radius:.25,angle:1}),shape2:Object.freeze({shape:'arc',range:1.9,radius:.25,angle:.5})}),
  crush:Object.freeze({windup:1.6,active:.16,recovery:2.2,k:3.3,from:0,to:3.6,lock:.42,step:.6,w:1.7,shape:Object.freeze({shape:'capsule',range:2.15,radius:.9,angle:.5})})});
+/* 백의 안정화 감독(R4116): 큰 주사기. 머리 뒤로 넘겼다 내려꽂기(chop)·등 뒤로 끌었다 넓게 휘두르기(sweep)·선 채 찌르고 내려꽂기(twin)·무릎 꿇고 겨눴다 온몸으로 꿰뚫기(crush). 바늘이라 휘두르기 말고는 모두 좁은 줄이다: 옆걸음으로 비킨다. 찌르기는 몸 가까이에서 두 손으로 밀어 짧은 대신 깊이 내딛는다 */
+const WARD=Object.freeze({
+ chop:Object.freeze({windup:.65,active:.14,recovery:.85,k:1.25,from:0,to:2.7,lock:.2,step:.45,w:3.4,shape:Object.freeze({shape:'capsule',range:2.3,radius:.42,angle:.3})}),
+ sweep:Object.freeze({windup:1,active:.18,recovery:1.15,k:1.7,from:0,to:2.5,lock:.25,step:.35,w:2.4,shape:Object.freeze({shape:'arc',range:2.1,radius:.22,angle:1.3})}),
+ twin:Object.freeze({windup:.8,active:.14,recovery:1.2,again:.55,k:1.05,from:0,to:2.4,lock:.2,step:.6,w:2.4,shape:Object.freeze({shape:'capsule',range:1.5,radius:.38,angle:.3}),shape2:Object.freeze({shape:'capsule',range:2.3,radius:.42,angle:.3})}),
+ crush:Object.freeze({windup:1.5,active:.14,recovery:2,k:2.8,from:0,to:3.6,lock:.42,step:1.1,w:1.7,shape:Object.freeze({shape:'capsule',range:1.5,radius:.5,angle:.5})})});
 /* 보스마다 한 줄. stage 'first' = R2460 무대, 'scenes' = R2951 장면 · sound 닿는 소리(없으면 칼 소리) · slam 빗나가면 땅을 치는 동작 · rage 광폭화(R205)한 뒤 받는 피해에 더 곱함 · look 이 보스만 다르게 올려다보기(보통, 안내가 떠 있을 때) · tough 난이도마다 받는 피해에 곱함(없으면 RULE.tough) */
 const BOSSES=Object.freeze({
  'dist00-boss':Object.freeze({stage:'first',moves:MOVES,sound:'r4131Blow_wood',slam:'crush,sweep',/* 광폭화 재생을 천천히 베는 사람도 이기게(R4109) */rage:1.5}),
@@ -63,7 +69,8 @@ const BOSSES=Object.freeze({
  'mb-dist03':Object.freeze({stage:'scenes',moves:BLOOD,sound:'',slam:'crush',/* 같은 봇으로 예전 33초쯤, 1배면 55초쯤 → 1.4배쯤으로 */tough:Object.freeze({easy:1.35,normal:1.2,hard:1,hell:1})}),
  'mb-dist04':Object.freeze({stage:'scenes',moves:FALLEN,sound:'',slam:'',/* 같은 봇으로 예전 33초, 1배면 60초쯤 → 1.4배쯤으로 */tough:Object.freeze({easy:1.35,normal:1.25,hard:1,hell:1})}),
  'mb-dist05':Object.freeze({stage:'scenes',moves:MESSENGER,sound:'',slam:'',/* 같은 봇으로 예전 51초, 1배면 98초 → 1.35배쯤으로 */tough:Object.freeze({easy:1.6,normal:1.45,hard:1.2,hell:1.2})}),
- 'dist06-boss':Object.freeze({stage:'scenes',moves:BALROG,sound:'',slam:'chop,crush',/* 이야기 끝 보스라 체력 30%부터 받는 피해가 1.66배 줄고 초당 .6% 아문다(광폭화 R205). 빈틈 밖 .32배까지 겹치면 재생이 피해를 다 메워 330초에도 안 끝났다(예전 72초) → 광폭화한 뒤에는 그만큼 더 깊이 베인다 */rage:1.5,/* 키가 훨씬 커서 위쪽에 서면 뿔과 머리가 체력 줄 뒤로 들어갔다 → 더 올려다본다(R4110): 보통, 기믹 안내가 떠 있을 때. grow = 보스가 .8칸보다 위면 멀어지는 만큼 여유를 더(.5칸까지), swift = 더 올려다볼 때만 따라가는 때(초): 물러서자마자 칼을 치켜들면 .8초쯤 머리가 안 보였다 */look:Object.freeze([Object.freeze({room:-.75,grow:.9,lift:3,top:3.9,swift:.11}),Object.freeze({room:-1.3,lift:3.2,top:4.5,swift:.11})]),tough:Object.freeze({easy:1.6,normal:1.4,hard:1.2,hell:1.2})})});
+ 'dist06-boss':Object.freeze({stage:'scenes',moves:BALROG,sound:'',slam:'chop,crush',/* 이야기 끝 보스라 체력 30%부터 받는 피해가 1.66배 줄고 초당 .6% 아문다(광폭화 R205). 빈틈 밖 .32배까지 겹치면 재생이 피해를 다 메워 330초에도 안 끝났다(예전 72초) → 광폭화한 뒤에는 그만큼 더 깊이 베인다 */rage:1.5,/* 키가 훨씬 커서 위쪽에 서면 뿔과 머리가 체력 줄 뒤로 들어갔다 → 더 올려다본다(R4110): 보통, 기믹 안내가 떠 있을 때. grow = 보스가 .8칸보다 위면 멀어지는 만큼 여유를 더(.5칸까지), swift = 더 올려다볼 때만 따라가는 때(초): 물러서자마자 칼을 치켜들면 .8초쯤 머리가 안 보였다 */look:Object.freeze([Object.freeze({room:-.75,grow:.9,lift:3,top:3.9,swift:.11}),Object.freeze({room:-1.3,lift:3.2,top:4.5,swift:.11})]),tough:Object.freeze({easy:1.6,normal:1.4,hard:1.2,hell:1.2})}),
+ 'mb-ep1a08':Object.freeze({stage:'scenes',moves:WARD,sound:'',slam:'chop,crush',tough:Object.freeze({easy:1.35,normal:1.2,hard:1,hell:1})})});
 /* 다음 동작: 거리에 맞는 것 가운데 방금 쓴 것은 덜, 두 번 이어 쓴 것은 고르지 않는다. 멀면 내려찍기가 잦다 */
 function choose(d,last,r,M=MOVES){const rows=Object.entries(M).filter(([k,m])=>d>=m.from&&d<=m.to&&!(last[0]===k&&last[1]===k)).map(([k,m])=>[k,m.w*(last[0]===k?RULE.again:1)*(last[0]!==k&&last[1]!==k?1.5:1)*(k==='crush'&&d>2.6?3:1)]);
  let sum=rows.reduce((s,q)=>s+q[1],0),u=r*sum;for(const[k,w]of rows)if((u-=w)<=0)return k;return rows.at(-1)?.[0]||null;}
@@ -80,7 +87,7 @@ const fail=e=>{stats.errors++;lastError=String(e?.stack||e).slice(0,300);},T=()=
 const seed=()=>{let s=0x4093;return()=>{s=Math.imul(s^s>>>15,1|s)+0x6D2B79F5|0;return((s^s>>>14)>>>0)/4294967296;};};/* 게임의 난수를 건드리지 않는다 */
 const fresh=(e,D)=>({e,D,room,rnd:seed(),rest:T()+.6,last:[],count:0,rootAt:4,atk:null,stagger:0,stage:0});
 /* 지금 문지기와 싸우는 중인가. 등장·변신·번지는 뿌리·무릎 꿇은 동안에는 그 무대가 문지기를 쥔다 */
-function scene(){if(!on||!G(()=>started&&!modal&&!loading&&player.hp>0,false))return null;let e=null,D=null;for(const q of room.enemies||[]){if(!q||!(q.boss||q.midboss)||q.r61Clone||q.r61Summoned)continue;const d=BOSSES[q.nativeId]||BOSSES[q.id];if(d){e=q;D=d;break;}}if(!e||!(e.hp>0)||e.deadRecorded||e.spawnState!=='active')return null;const f=D.stage==='first'?FB():G(()=>SC().owns(e),false)?SC():null,i=G(()=>f.inspect(),null);if(!i?.mode||i.mode==='sleep')return null;
+function scene(){if(!on||!G(()=>started&&!modal&&!loading&&player.hp>0,false))return null;let e=null,D=null;for(const q of room.enemies||[]){if(!q||!(q.boss||q.midboss)||q.r61Clone||q.r61Summoned)continue;const d=BOSSES[q.nativeId]||BOSSES[q.id];/* 이름표가 같은 두 보스가 한 지역에 있다(병원의 감독과 집도의, R4116) → 지금 그 무대가 쥔 쪽만 */if(d&&(d.stage==='first'||G(()=>SC().owns(q),false))){e=q;D=d;break;}}if(!e||!(e.hp>0)||e.deadRecorded||e.spawnState!=='active')return null;const f=D.stage==='first'?FB():G(()=>SC().owns(e),false)?SC():null,i=G(()=>f.inspect(),null);if(!i?.mode||i.mode==='sleep')return null;
  if(!S||S.e!==e||S.room!==room)S=fresh(e,D);S.stage=i.stage|0;return{e,free:i.mode==='fight'&&!(i.hold>T()),mode:i.mode};}
 const mine=(h,e)=>!!h&&(h.owner===e.id||h.owner===e);
 /* 덤으로 쏟아지던 것을 재운다. 이미 나온 것(장판·운석)은 거둔다 */
