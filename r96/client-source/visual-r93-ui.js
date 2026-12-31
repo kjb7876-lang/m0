@@ -109,7 +109,7 @@ body.r93-dock #minipanel{top:0!important;right:0!important;transform:scale(.72);
   const src=audioContext.createBufferSource(),g=audioContext.createGain();src.buffer=buffer;src.playbackRate.value=.97+Math.random()*.06;
   // R98: footsteps sat above most combat sounds (.16); they are now a quiet bed under them.
   g.gain.value=settings.volume*FOOTSTEP_GAIN*Math.pow(10,(Math.random()*2-1)/20);src.connect(g);g.connect(masterGain);src.onended=()=>{src.disconnect();g.disconnect();};src.start();stats.steps++;}
- function footsteps(){if(!prefs.footsteps||typeof player==='undefined'||!player||player.hp<=0){lastStep.x=NaN;return;}
+ function footsteps(){if(!prefs.footsteps||window.__STORYWORLD_SOUND_SPACE_R4120__?.ownsSteps?.()/* R4123 이 같은 소리를 믹스에 맞춰 낸다 */||typeof player==='undefined'||!player||player.hp<=0){lastStep.x=NaN;return;}
   const d=Number.isFinite(lastStep.x)?Math.hypot(player.x-lastStep.x,player.y-lastStep.y):0;lastStep.x=player.x;lastStep.y=player.y;
   // Teleports and region changes are not walking.
   if(d>1.2){lastStep.travel=0;return;}lastStep.travel+=d;if(lastStep.travel>=.78&&audible()){lastStep.travel=0;step().catch(fail);}}
