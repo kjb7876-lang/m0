@@ -21,7 +21,6 @@ const P=()=>typeof player==='object'&&player?player:null;
 // R274 쪽 배수(그 상한까지 적용된 값) — 합친 상한을 맞추려고 읽는다.
 const R=()=>window.__STORYWORLD_MANUAL_R274__;
 const r274Stat=()=>{try{const m=R();return m&&m.enabled()?Math.max(1,Number(m.statMult())||1):1;}catch(_){return 1;}};
-const r274Haste=()=>{try{const m=R();return m&&m.enabled()?Math.max(1,Number(m.hasteMult?.()??m.statMult())||1):1;}catch(_){return 1;}};/* R4230: 공격 속도 몫은 따로 */
 // 순수 계산(QA 에서도 쓴다)
 const cdMult=(r=1)=>{r=Math.max(1,Math.min(CD_CAP,r));return 1+Math.max(0,Math.min(r*K,CD_CAP)-r);}; // R274 는 회복을 dt×(r-1) 더하는 식 → 합친 회복이 min(r×1.77, 2.5) 가 되도록 이번 겹이 더할 몫
 const moveMult=(r=1)=>Math.max(1,Math.min(K,MOVE_CAP/Math.min(MOVE_CAP,r)));    // 이번 겹이 더하는 이동 배수
@@ -36,7 +35,7 @@ if(typeof tick==='function'){const base=tick;tick=function(dt,...a){const p0=P()
  try{const p=P();if(p&&on()){
   // 받는 회복 +77%(최대 체력까지). 부활·지역 이동 같은 0 → 회복은 늘리지 않는다.
   const hp=Number(p.hp),mx=maxHp();if(p===p0&&Number.isFinite(hp0)&&hp0>0&&Number.isFinite(hp)&&hp>hp0&&Number.isFinite(mx)&&hp<mx){const add=Math.min(mx-hp,(hp-hp0)*HEAL);if(add>0){p.hp=hp+add;stats.heals++;stats.healAdded+=add;}}
-  const k=cdMult(Math.min(CD_CAP,r274Haste()));if(k>1&&Number.isFinite(dt)&&dt>0)for(const key of ['attackCD','blinkCD','specialCD'])if(p[key]>0)p[key]=Math.max(0,p[key]-dt*(k-1));}
+  const k=cdMult(Math.min(CD_CAP,r274Stat()));if(k>1&&Number.isFinite(dt)&&dt>0)for(const key of ['attackCD','blinkCD','specialCD'])if(p[key]>0)p[key]=Math.max(0,p[key]-dt*(k-1));}
   hud();}catch(err){fail(err);}return r;};}
 let el=null,lastText=null,placedAt=-1e9;
 const shown=n=>{try{return !!(n&&n.getClientRects().length&&n.getBoundingClientRect().height>0);}catch(_){return false;}};
@@ -52,6 +51,6 @@ function hud(){if(typeof document==='undefined'||!document.body)return;let live=
  if(text===lastText)return;lastText=text;el.textContent=text;el.style.display=text?'block':'none';}
 function set(v){pref=v==='force'?'force':v?'1':'0';try{localStorage.setItem(KEY,pref);}catch(_){}lastText=null;try{hud();}catch(_){}return on();}
 window.__STORYWORLD_MOBILE_BONUS_R286__=Object.freeze({revision:REV,set,enabled:on,mobile,cdMult,moveMult,hurtMult,
- state:()=>({on:on(),mobile:mobile(),pref,r274Stat:r274Stat(),damage:on()?K:1,cooldown:on()?cdMult(Math.min(CD_CAP,r274Haste())):1,move:on()?moveMult(Math.min(MOVE_CAP,r274Stat())):1,hurt:on()?hurtMult(r274Stat()):1}),
+ state:()=>({on:on(),mobile:mobile(),pref,r274Stat:r274Stat(),damage:on()?K:1,cooldown:on()?cdMult(Math.min(CD_CAP,r274Stat())):1,move:on()?moveMult(Math.min(MOVE_CAP,r274Stat())):1,hurt:on()?hurtMult(r274Stat()):1}),
  stats:()=>({...stats,lastError}),constants:{K,CD_CAP,MOVE_CAP,DR_FLOOR,HEAL}});
 })();

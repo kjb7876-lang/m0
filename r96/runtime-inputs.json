@@ -21128,8 +21128,6 @@
     "assets/r4180/map/u206.webp",
     "assets/r4180/map/village.webp",
     "combat-view-r4180.js",
-    "poise-r4231.js",
-    "power-flow-r4230.js",
     "map-tier-r4355.js"
   ],
   "mediaPaths": [
@@ -22205,5 +22203,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "d84aeacc8d75904ce216f96796768a1ea19da08ca4721b8af587d4be9577e747"
+  "runtimeManifestSHA256": "135dbba191cae91363c1ebc01da6b44fc489d81e17b3e88963de7f87a762dbfe"
 }

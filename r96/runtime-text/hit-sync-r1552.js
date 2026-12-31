@@ -41,7 +41,7 @@ const KILL_MARGIN=3;/* 안쪽 덧씌우기가 피해를 키울 수 있어 넉넉
 const busy=p=>!!p.guard||p.skillAnim>0||p.ultimateAnim>0||p.dashAnim>0;
 // 엔진 basicAttack 과 같은 규칙으로 고른 표적 방향(상태는 쓰지 않음)
 function aim(force){const p=player,h=HEROES[p.hero],melee=h.melee||h.type==='blade'||h.type==='heavy';
- let e=null;if(melee){const c=liveEnemies().filter(v=>distance(v,p)<=h.range&&clearLine(p,v));e=c.find(v=>v.id===target)||c.find(v=>v===G(()=>window.__STORYWORLD_TARGET_HOLD_R1295__.foe(),null))/* R4270 이어 베는 적 */||c.sort((a,b)=>distance(a,p)-distance(b,p))[0]||null;}else e=nearestEnemy(h.range)||null;
+ let e=null;if(melee){const c=liveEnemies().filter(v=>distance(v,p)<=h.range&&clearLine(p,v));e=c.find(v=>v.id===target)||c.sort((a,b)=>distance(a,p)-distance(b,p))[0]||null;}else e=nearestEnemy(h.range)||null;
  if(!e&&!force)return null;const angle=e?Math.atan2(e.y-p.y,e.x-p.x):storyAim22();return fin(angle)?{e,angle}:null;}
 function begin(self,args){const p=player,key=heroKey(p);
  if(!prefs.on||!LEAD[key]||!mine()||!started||modal||loading||!(p.hp>0)||p.attackCD>0||p.moving||busy(p)||dancing(p)||!shown(key)||G(()=>window.__STORYWORLD_EGO151__.inspect().state.active,false))return false;

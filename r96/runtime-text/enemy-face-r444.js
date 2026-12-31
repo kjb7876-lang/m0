@@ -148,28 +148,6 @@ function state(e){if(!managed(e))return null;try{const s=update(e);stats.owner[s
 function left(e){const s=state(e);return s?s.side==='left':null;}
 function side(e){const s=state(e);return s?s.side:null;}
 function d4(e){const s=state(e);return s?s.d4:null;}
-// R4270(사용자 2026-12-31 "몹들이 어디 낀것처럼 이미지가좌우번갈아가면서 나타나면서"): 3D 몸이 볼 각(모델 각 = atan2(dx,dy)).
-//  3D 몹은 위 좌우 규칙을 거치지 않고 '이번 장면에 움직인 쪽'을 그대로 봐서, 맞아 밀릴 때마다 밀린 쪽으로 돌았다가 다시 영웅을 봤다(헬 dist04 1분에 30번).
-//  영웅 곁에서 물러나거나 옆걸음이거나 맞은 직후면 영웅 쪽, 제 발로 걸어가면 고른 진행 방향, 그 밖에는 보던 쪽.
-//  공격 판정 각(atk)은 바로 따르고, 그 밖의 크게 도는 일(HEAD_BIG 넘게)은 HEAD_REST 초에 한 번만.
-const HEAD_TAU=.3,HEAD_FLIP=.1,HEAD_BIG=1.05,HEAD_REST=.4,HEAD_HIT=.6,HEAD_NEAR=6,HEAD_LEAVE=.45,HEAD_BACK=.25,HEAD_LEAN=.5,turnTo=a=>Math.atan2(Math.sin(a),Math.cos(a));
-function heading(e,atk){const s=state(e);if(!s||!(e.hp>0))return null;const t=T(),h=s.head||(s.head={a:NaN,at:-9,t:-9,x:e.x,y:e.y,vx:0,vy:0,hit:-9,go:false,for:0,tele:s.tele});
- const A=Number.isFinite(atk)?atk:s.aim!==null?Math.atan2(Math.cos(s.aim),Math.sin(s.aim)):NaN;
- if(h.t===t&&!Number.isFinite(A))return Number.isFinite(h.a)?h.a:null;
- const dt=t-h.t,dx=e.x-h.x,dy=e.y-h.y,jump=!(dt>0&&dt<.3)||s.tele!==h.tele;h.t=t;h.x=e.x;h.y=e.y;h.tele=s.tele;
- if(jump){h.vx=h.vy=0;h.at=-9;}else{const c=h.vx*dx+h.vy*dy,k=1-Math.exp(-dt/(c<-.3*Math.hypot(h.vx,h.vy)*Math.hypot(dx,dy)?HEAD_FLIP:HEAD_TAU));/* 격자 길 계단은 뭉뚱그리고, 진짜 돌아서기는 빨리 */h.vx+=(dx/dt-h.vx)*k;h.vy+=(dy/dt-h.vy)*k;}
- if(e.hitTimer>0)h.hit=t;
- if(Number.isFinite(A)){h.at=t;return h.a=A;}
- const p=P(),tx=p?p.x-e.x:0,ty=p?p.y-e.y:0,td=Math.hypot(tx,ty),v=Math.hypot(h.vx,h.vy),near=!!(p&&p.hp>0&&td>.05),dot=near&&v>1e-3?(h.vx*tx+h.vy*ty)/(v*td):1,walk=v>Math.max(.22,num(e.speed,2)*.12);
- // 영웅에게서 멀어지는 걸음은 HEAD_LEAVE 초 이어져야 '떠남'이고, 떠나던 몸은 HEAD_BACK 초 멈추거나 다가와야 다시 영웅을 본다(물러나다 멈추기를 되풀이할 때 안 뒤집히게)
- const step=!jump&&Math.hypot(dx,dy)>1e-4,out=near&&td<HEAD_NEAR&&walk&&step&&dot<.35&&t-h.hit>=HEAD_HIT;h.for=out===h.go?0:h.for+Math.min(dt,.3);if(h.for>=(h.go?HEAD_BACK:HEAD_LEAVE)){h.go=!h.go;h.for=0;}
- let want=h.a;
- // 영웅 곁에서는 영웅 쪽을 바탕으로 가는 쪽에 조금만 기운다(옆걸음에서 가장 크게 HEAD_LEAN, 정반대면 0 → 끊기는 곳이 없음)
- if(near&&(s.owner==='face'||td<HEAD_NEAR&&!h.go)){want=Math.atan2(tx,ty);if(s.owner!=='face'&&walk&&!(e.hitTimer>0)&&t-h.hit>=HEAD_HIT)want=turnTo(want+HEAD_LEAN*Math.sin(Math.atan2(h.vx,h.vy)-want));}
- else if(walk&&!(e.hitTimer>0))want=Math.atan2(h.vx,h.vy);
- if(!Number.isFinite(want)){if(!near)return null;want=Math.atan2(tx,ty);}
- if(Number.isFinite(h.a)&&Math.abs(turnTo(want-h.a))>HEAD_BIG){if(t-h.at<HEAD_REST){stats.headRests=(stats.headRests||0)+1;return h.a;}h.at=t;}
- return h.a=want;}
 // ---- 그릴 때: e.direction 을 최종 좌우로 맞춘다(엔진 bakedFacing 뒤집기·R51 사슬이 이 값을 본다). R113·R137 은 이 파일이 맡은 몹을 건드리지 않는다. ----
 let cur=null;
 if(typeof drawEnemy==='function'){const base=drawEnemy;drawEnemy=function(e,...a){if(!managed(e))return base.call(this,e,...a);
@@ -199,6 +177,6 @@ function debugDraw(e,s){if(!(e.hp>0)||typeof project!=='function'||typeof ctx!==
   ctx.font='10px monospace';ctx.textAlign='center';ctx.fillStyle='#fff';const st=e.attack?(e.meleeStageQuality||'atk'):e.rangedWindup>0?'aim':e.hitTimer>0?'hit':e.moving?'move':'idle';
   ctx.fillText(st+' · '+s.owner+' · '+(s.side==='left'?'◀':'▶')+(s.d4?' '+s.d4[0]:''),q.x,q.y+14);}finally{ctx.restore();}}
 function set(p={}){for(const k of['on','debug','shadows'])if(typeof p[k]==='boolean')prefs[k]=p[k];try{localStorage.setItem(KEY,JSON.stringify(prefs));}catch(_){}return{...prefs};}
-window.__STORYWORLD_ENEMY_FACE_R444__=Object.freeze({revision:REV,left,side,d4,heading,state:e=>{const s=state(e);return s?{side:s.side,d4:s.d4,owner:s.owner,aim:s.aim,vx:s.vx,vy:s.vy}:null;},
+window.__STORYWORLD_ENEMY_FACE_R444__=Object.freeze({revision:REV,left,side,d4,state:e=>{const s=state(e);return s?{side:s.side,d4:s.d4,owner:s.owner,aim:s.aim,vx:s.vx,vy:s.vy}:null;},
  settled,owns:managed,noShadows,set,poseFlip,inspect:()=>({revision:REV,prefs:{...prefs},stats:{...stats,owner:{...stats.owner}},lastError})});
 })();

@@ -150,7 +150,7 @@ function separate(dt){const list=[];for(const e of room.enemies){if(liveFoe(e)&&
    const ux=d>1e-4?dx/d:Math.cos(i+j),uy=d>1e-4?dy/d:Math.sin(i+j),over=Math.min(.05,(m-d)*.5),ma=massOf(a),mb=massOf(b),wa=mb/(ma+mb),wb=ma/(ma+mb);
    if(!a.attack)moveActor(a,-ux*over*wa*2,-uy*over*wa*2,ra);if(!b.attack)moveActor(b,ux*over*wb*2,uy*over*wb*2,radiusOf(b));stats.separations++;}}}
 function knock(e,src){if(!liveFoe(e)||e.persona)return;const fromX=finite(src?.x,player.x),fromY=finite(src?.y,player.y);let dx=e.x-fromX,dy=e.y-fromY;const d=Math.hypot(dx,dy);if(d<1e-3){dx=e.x-player.x;dy=e.y-player.y;}
- const L=Math.hypot(dx,dy)||1,imp=1.15/massOf(e)*(window.__STORYWORLD_POISE_R4231__?.push(e)??1),v=vel.get(e)||{x:0,y:0};v.x=clamp(v.x+dx/L*imp,-2.2,2.2);v.y=clamp(v.y+dy/L*imp,-2.2,2.2);vel.set(e,v);knocked.add(e);stats.knocks++;}
+ const L=Math.hypot(dx,dy)||1,imp=1.15/massOf(e),v=vel.get(e)||{x:0,y:0};v.x=clamp(v.x+dx/L*imp,-2.2,2.2);v.y=clamp(v.y+dy/L*imp,-2.2,2.2);vel.set(e,v);knocked.add(e);stats.knocks++;}
 const knocked=new Set();
 function stepKnock(dt){for(const e of [...knocked]){const v=vel.get(e);if(!v||!liveFoe(e)||e.room===null){knocked.delete(e);continue;}
  if(!e.attack){const ox=e.x,oy=e.y;moveActor(e,v.x*dt,v.y*dt,radiusOf(e));if(Math.hypot(e.x-ox,e.y-oy)<Math.hypot(v.x,v.y)*dt*.3){if(Math.hypot(v.x,v.y)>1.1)dustAt(e.x,e.y,1.2);v.x*=.3;v.y*=.3;}}
