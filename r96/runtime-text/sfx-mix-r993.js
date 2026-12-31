@@ -29,6 +29,7 @@
   ['보스','die',/^r4124BossFall$/,-37.5,.02,.5,8,'impact'],['보스','atk',/^r4124BossTurn$/,-37.5,.02,.5,8,'impact'],['보스','atk',/^r4124Boss(Slam|Heart)$/,-39,.03,.8,7,'mid'],['보스','step',/^r4124BossStep$/,-44,.05,1.2,2,'mid'],// R4124
   ['영웅피격','hurt',/^(hurt$|r544Hurt_|swShield$)/,-37,.03,.8,9,'impact'],
   ['일반몹','hit',/^(r955Hit_|r954Hit_|r544Hit_)/,-46,.06,1.5,1,'low'],
+  ['일반몹','cry',/^r4127(Howl$|Call_)/,-38,.03,.8,4,'mid'],['일반몹','atk',/^r4127Atk_/,-41,.05,1.2,3,'mid'],// R4127 울음·공격 준비: 붐벼도 들인다
   ['일반몹','die',/^(r955Die_|r954Die_|r541Death$|r544Death_)/,-43.5,.05,1.2,1,'low'],
   ['일반몹','atk',/^(r955Atk_|r954Atk_|r543(Growl|GrowlLow|GrowlHigh|Goblin)$|r761Villager)/,-45,.05,1.2,1,'low'],
   ['보스','hit',/^(r788BHit_|r789MHit_|r967Hit_)/,-42,.04,1,3,'mid'],

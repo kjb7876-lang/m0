@@ -13,7 +13,7 @@ if(typeof window==='undefined'||window.__STORYWORLD_SOUND_SPACE_R4120__)return;
 const REV='R4120-sound-space-1',KEY='storyworld.r4120.space';let on=true;try{on=localStorage.getItem(KEY)!=='off';}catch(_){}
 const fin=Number.isFinite,clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),G=(f,d)=>{try{const v=f();return v===undefined?d:v;}catch(_){return d;}},db=v=>Math.pow(10,v/20);
 const stats={spots:0,joined:0,panned:0,wet:0,rooms:0,steps:0,falls:0,turns:0,errors:0};let lastError=null;const fail=e=>{stats.errors++;lastError=String(e&&e.message||e).slice(0,200);};
-const FX_DB=6.5,BUS=.78,VOICE_DB=-4,FIGHT=.75,DIP=.3,PAN=.65,WIDE=9;
+const FX_DB=6.5,BUS=.78,WET=.8/* R4126: 뒷부분이 거슬린다는 말에 울림을 한 걸음 줄였다 */,VOICE_DB=-4,FIGHT=.75,DIP=.3,PAN=.65,WIDE=9;
 
 // ── 자리(순수) ── 화면 가로로 몇 칸 떨어졌나 → 좌우, 바닥 거리 → 크기(dB)
 const pan=x=>x===Infinity?PAN:x===-Infinity?-PAN:fin(x)?PAN*Math.tanh(1.2*x/WIDE):0;
@@ -46,7 +46,7 @@ function here(){const r=G(()=>room,null);if(!r)return'stone';const part=r.samong
 const rigs=new WeakMap();let rig=null,fx=FX_DB,fight=0,dip=0,dipAt=-9,hitAt=-99,sent=FX_DB;
 function rigOf(ac,master){let r=rigs.get(ac);if(r&&r.master===master)return rig=r;r={ac,master,dry:ac.createGain(),send:null,conv:null,wet:null,id:null,dead:false};r.dry.gain.value=BUS*db(fx);r.dry.connect(master);rigs.set(ac,r);return rig=r;}
 function dress(r){if(r.dead||low())return null;try{if(!r.conv){const send=r.ac.createGain(),conv=r.ac.createConvolver(),wet=r.ac.createGain();conv.normalize=false;send.connect(conv);conv.connect(wet);wet.connect(r.dry);r.send=send;r.conv=conv;r.wet=wet;}
-  const id=here();if(id!==r.id){const s=SPACES[id],[L,R]=ir(r.ac.sampleRate,s),b=r.ac.createBuffer(2,L.length,r.ac.sampleRate);b.getChannelData(0).set(L);b.getChannelData(1).set(R);r.conv.buffer=b;r.wet.gain.value=s.wet;r.id=id;stats.rooms++;}
+  const id=here();if(id!==r.id){const s=SPACES[id],[L,R]=ir(r.ac.sampleRate,s),b=r.ac.createBuffer(2,L.length,r.ac.sampleRate);b.getChannelData(0).set(L);b.getChannelData(1).set(R);r.conv.buffer=b;r.wet.gain.value=s.wet*WET;r.id=id;stats.rooms++;}
   return r.send;}catch(e){r.dead=true;fail(e);return null;}}
 function join(gain,bus,kind,spot,master){if(!on||!master)return bus;try{const ac=gain.context,c=cat(kind),r=rigOf(ac,master);stats.joined++;if(c&&['타격','적피격','영웅피격','스킬','보스','일반몹'].includes(c.cat)&&c.sub!=='step')noteHit();
   if(!c||DRY.has(c.cat))return r.dry;let to=r.dry;const send=dress(r),head=ac.createGain();head.gain.value=spot?db(spot.db):1;
@@ -95,6 +95,6 @@ function install(){if(installed||!on)return;installed=true;apply();const hold=(b
  let last=now();setInterval(()=>{const t=now();step(t-last);last=t;},100);}
 if(on){apply();if(typeof setupAudio==='function'){const b=setupAudio;setupAudio=function(){const r=b.apply(this,arguments);try{apply();}catch(e){fail(e);}return r;};}
  if(document.readyState==='complete')install();else addEventListener('load',()=>{try{apply();install();}catch(e){fail(e);}},{once:true});}
-window.__STORYWORLD_SOUND_SPACE_R4120__=Object.freeze({revision:REV,enabled:()=>on,at,take,join,step,noteHit,bossFell,phase,stage,musicGain,fxDb:()=>on?fx:0,stepKind,ownsSteps,apply,pure:Object.freeze({FX_DB,pan,far,SPACES,spaceOf,ir}),
+window.__STORYWORLD_SOUND_SPACE_R4120__=Object.freeze({revision:REV,enabled:()=>on,wetOn:()=>on&&!!rig?.conv&&!rig.dead&&!low(),at,take,join,step,noteHit,bossFell,phase,stage,musicGain,fxDb:()=>on?fx:0,stepKind,ownsSteps,apply,pure:Object.freeze({FX_DB,pan,far,SPACES,spaceOf,ir}),
  inspect:()=>({revision:REV,on,installed,space:rig?.id||null,wet:!!rig?.conv,fxDb:+fx.toFixed(2),music:+musicGain().toFixed(3),stats:{...stats},lastError,directListeningVerified:false})});
 })();

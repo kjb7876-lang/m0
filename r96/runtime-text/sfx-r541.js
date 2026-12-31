@@ -106,7 +106,7 @@
   }catch(_){stats.errors++;}}
  // 적 목소리: 새 공격(e.attack.id 가 바뀜)을 시작한 가까운 짐승형 적·피리 고블린. 조용해야 할 때(창·불러오기) 시작한 공격은 본 것으로만 적는다.
  function voiceTick(){try{const r=typeof room!=='undefined'?room:null,list=r?.enemies,p=typeof player!=='undefined'?player:null;if(!Array.isArray(list))return;const q=quiet(),t=now(),fired={};
-   for(const e of list){const id=e?.attack?.id;if(id==null||seenAttack.get(e)===id)continue;seenAttack.set(e,id);if(q||!(e.hp>0)||!p)continue;const v=voiceOf(e.name);if(!v||fired[v[0]])continue;
+   for(const e of list){const id=e?.attack?.id;if(id==null||seenAttack.get(e)===id)continue;seenAttack.set(e,id);if(q||!(e.hp>0)||!p)continue;const v=voiceOf(e.name);if(!v||fired[v[0]]||window.__STORYWORLD_MOB_CRY_R4127__?.owns(e))continue;/* R4127: 공격 소리에 이미 목소리가 들어 있으면 한 겹만 */
     if(Math.hypot(e.x-p.x,e.y-p.y)>VOICE_RANGE)continue;if(t-lastVoice[v[0]]<VOICE_GAP){stats.skipped++;continue;}lastVoice[v[0]]=t;fired[v[0]]=true;stats.voice++;play(v[1]);}
   }catch(_){stats.errors++;}}
  // 먼 천둥: R450 날씨가 비인 구역에서만.

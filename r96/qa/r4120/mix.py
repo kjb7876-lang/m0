@@ -1,13 +1,12 @@
 import json,sys,numpy as np,subprocess,os
-R96=os.path.abspath(os.path.join(os.path.dirname(__file__),'../..'))+'/'
 # mix.py base [out.wav] : 받아 적은 효과음 + 그때의 배경 음악 크기로 섞고 크기를 잰다
-base=sys.argv[1];d=json.load(open(base+'.json'));sr=int(d['sr']);L=np.fromfile(base+'.L.s16','<i2')/32767;R=np.fromfile(base+'.R.s16','<i2')/32767
+base=sys.argv[1];d=json.load(open(base+'.json'));sr=int(d['sr']);L=np.fromfile(base+'.L.f32','<f4');R=np.fromfile(base+'.R.f32','<f4')
 fx=np.stack([L,R]);n=fx.shape[1];off=d['cap0'] or 0
-idx=json.load(open(R96+'hospital-three-pc/site/assets/r308/bgm/index.json'))['tracks'];mus=np.zeros_like(fx);t=np.arange(n)/sr+off
-site=R96+'hospital-three-pc/site/'
+idx=json.load(open('/tmp/site-old/assets/r308/bgm/index.json'))['tracks'];mus=np.zeros_like(fx);t=np.arange(n)/sr+off
+site='/tmp/site-old/'
 ids={x[0] for m in d['music'] for x in m[1] if x[0]}
 for i in ids:
-  p=idx[i]['path'];p=next(q for q in(site+p,R96+p,R96+'runtime-text/'+p) if os.path.exists(q))
+  p=idx[i]['path'];p=next(q for q in(site+p,'/home/user/m0/r96/'+p,'/home/user/m0/r96/runtime-text/'+p) if os.path.exists(q))
   act=[m for m in d['music'] if any(x[0]==i and x[1]>.001 for x in m[1])]
   if not act:continue
   st=d['music'][0][2] if len(d['music'][0])>2 else 0
@@ -27,5 +26,4 @@ ts,mf=mom(fx);_,mm=mom(mus);_,mx=mom(fx+mus);on=mf>-60
 out=dict(fx_p95=np.percentile(mf[on],95),fx_p50=np.percentile(mf[on],50),fx_max=mf.max(),music_p50=np.percentile(mm,50),fx_over_music=(np.percentile(mf[on],95)-np.percentile(mm,50)),mix_p50=np.percentile(mx,50),share_heard=float((mf>mm-3).mean()),peak=float(np.abs(fx+mus).max()),
  side=float(10*np.log10(((fx[0]-fx[1])**2).mean()/(((fx[0]+fx[1])**2).mean()+1e-15)+1e-9)),lag=d['late'])
 print(os.path.basename(base),{k:round(float(v),2) for k,v in out.items()})
-if len(sys.argv)>2:
-  m=fx+mus;subprocess.run(['ffmpeg','-v','error','-y','-f','f32le','-ar',str(sr),'-ac','2','-i','-','-c:a','libmp3lame','-b:a','192k',sys.argv[2]],input=m.T.astype('<f4').tobytes())
+if len(sys.argv)>2:(fx+mus).T.astype('<f4').tofile(sys.argv[2])
