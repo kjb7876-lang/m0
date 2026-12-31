@@ -13,19 +13,21 @@ ER=(.75,-.55,-.35);EL=(.45,-.85,-.10)
 # the blow: along the barrel at once, the muzzle a moment later, the body last. t in seconds after the shot, each curve peaks at 1
 _n=lambda f:1/max(f(np.linspace(0,.5,2001)))
 _rc=lambda t:np.where(t>0,np.exp(-np.maximum(t,0)/.060)-np.exp(-np.maximum(t,0)/.008),0.)
-_cl=lambda t:np.where(t>0,np.exp(-np.maximum(t,0)/.062)*np.sin(2*np.pi*np.maximum(t,0)/.34),0.)
-_bd=lambda t:np.where(t>0,np.exp(-np.maximum(t,0)/.120)-np.exp(-np.maximum(t,0)/.028),0.)
-N_=[_n(f) for f in(_rc,_cl,_bd)]
+_cl=lambda t:np.where(t>0,np.exp(-np.maximum(t,0)/.074)*np.sin(2*np.pi*np.maximum(t,0)/.38),0.)
+_bd=lambda t:np.where(t>0,np.exp(-np.maximum(t,0)/.095)-np.exp(-np.maximum(t,0)/.028),0.)
+_hp=lambda t:np.where(t>0,(np.maximum(t,0)/.055)**1.4*np.exp(-np.maximum(t,0)/.050),0.)          # the hips give way after the shoulders
+N_=[_n(f) for f in(_rc,_cl,_bd,_hp)]
 class Gun(Rifle):
     """kicks: list of (t, strength, side). strength 1 = one round from the shoulder"""
-    kicks=();shake=();BACK=.052;CLIMB=8.5;ROCK=5.5;GIVE=.022;TURN=1.;ROLL=-.6;WAIT=.005        # WAIT: the frame that shows the shot is still the aimed pose
+    kicks=();shake=();BACK=.052;CLIMB=8.5;ROCK=5.5;GIVE=.022;TURN=1.;ROLL=-.6;TIP=1.6;SINK=.010;WAIT=.005        # WAIT: the frame that shows the shot is still the aimed pose
     def kick(s,t):
-        a=np.zeros(4)
+        a=np.zeros(6)
         for k in s.kicks:
             t0,p=k[:2];sd=k[2] if len(k)>2 else 1.
             for d in((0,-s.T,s.T) if s.cyc else (0,)):
-                u=t-t0-d-s.WAIT
-                if u>0:a+=p*np.array([_rc(u)*N_[0],_cl(u)*N_[1],_bd(u)*N_[2],_cl(u)*N_[1]*sd])
+                u=t-t0-d-s.WAIT;bo=k[3] if len(k)>3 else 1.;bh=k[4] if len(k)>4 else bo
+                nx=min([o[0]+e-t0-d for o in s.kicks for e in((0,-s.T,s.T) if s.cyc else (0,)) if o[0]+e-t0-d>1e-4] or [9.]);fc=1-float(ease((u-.085)/.055)) if nx<.2 else 1.;fd=1-float(ease((u-.22)/.12))      # the muzzle is back on the mark for a second round .15 s later, and nothing is left over for the next aimed pose
+                if u>0:a+=np.array([1,fc*fd,fd,fc*fd,fd,fd])*p*np.array([_rc(u)*N_[0],_cl(u)*N_[1],_bd(u)*N_[2]*bo,_cl(u)*N_[1]*sd,_hp(u)*N_[3]*bh,_hp(u)*N_[3]*(k[5] if len(k)>5 else bh)])
         return a
     def _c(s,k,t,d):
         v=np.array(super()._c(k,t,d),float)
@@ -44,7 +46,7 @@ class Gun(Rifle):
             s._kx=1
             def rock(t,q):
                 a=s.kick(s.tt(t));z=lambda k,d:np.array(q.get(k,d),float)
-                q['sp']=z('sp',(0,0,0))+np.array([-4.2*s.TURN,-s.ROCK,s.ROLL])*a[2];q['pr']=z('pr',(0,0,0))+np.array([-2.2*s.TURN,-1.6,0])*a[2];q['pel']=z('pel',(0,0,0))+np.array([-.004,-.010,-s.GIVE])*a[2]
+                q['sp']=z('sp',(0,0,0))+np.array([-4.2*s.TURN,-s.ROCK,s.ROLL])*a[2];q['pr']=z('pr',(0,0,0))+np.array([-2.2*s.TURN,-s.TIP,0])*a[4];q['pel']=z('pel',(0,0,0))+np.array([-.004*a[4],-s.SINK*a[5],-s.GIVE*a[4]])
                 q['hd']=z('hd',(0,0,0))+np.array([-1.2,-2.4,-1.0])*a[2];q['shR']=z('shR',(0,0,0))+np.array([.004,.010,-.030])*min(1.6,a[0])
             s.extra.append(rock)
         return s
@@ -82,17 +84,17 @@ def chain():
     """six rounds and two echoes, in step with the game: every third press fires once more .15 s later.
     a seventh, outside the round, is a double from the plain stance: it opens the fight when the count says double, so that he never drops into a crouch out of nowhere.
     standing shot, a gliding step into the second, a low double | the heavy one that drives him back with the muzzle to the sky, a side step with the rifle canted, a double that walks him back"""
-    m=newg(T*7,cyc=True);m.smooth=False;m.BACK=.053;m.CLIMB=8.8;m.ROCK=6.2;m.GIVE=.025;m.lead.update(pel=.016,pr=.018,sp=.008,hd=0.);K=K_(m,dict(AIM,pel=(0,-.056,.014)));h=HIT
-    m.kicks=[(h,1.),(T+h,1.1),(2*T+h,.95),(2*T+h+.15,1.05),(3*T+h,1.80,-1.),(4*T+h,1.05,.4),(5*T+h,.95),(5*T+h+.15,1.2,-.6),(6*T+h,1.),(6*T+h+.15,1.2,.5)]
+    m=newg(T*7,cyc=True);m.smooth=False;m.BACK=.060;m.CLIMB=13.5;m.ROCK=24.;m.GIVE=.160;m.TIP=6.5;m.SINK=.035;m.lead.update(pel=.016,pr=.018,sp=.008,hd=0.);K=K_(m,dict(AIM,pel=(0,-.056,.014)));h=HIT
+    m.kicks=[(h,1.,1.,1.5,.76,1.7),(T+h,1.05,1.,1.12,.75),(2*T+h,1.,1.,1.16,.92),(2*T+h+.15,1.05),(3*T+h,.95,-1.,.62,.15),(4*T+h,1.05,.4,1.,.85),(5*T+h,1.,1.,1.12,.88),(5*T+h+.15,1.2,-.6),(6*T+h,1.),(6*T+h+.15,1.2,.5)]
     H4,U4=(.335,78,40),(.350,94,26)
     K(0);K(h);K(.20,pel=(0,-.068,.004),sp=(-9,5,-1))
-    K(.34,pel=(.012,-.105,.095),pr=(-30,7,2),sp=(-6,9,0),hd=(-3,9,-13),bw=(2,3.5,3))
+    K(.34,pel=(.012,-.130,.145),pr=(-30,7,2),sp=(-6,9,0),hd=(-3,9,-13),bw=(2,3.5,3))
     K(T,pel=(.010,-.178,.215),pr=(-37,9,1),sp=(-9,11,-1),bw=(0,0,0));K(T+h,pel=(.010,-.180,.217),pr=(-37,9,1),sp=(-9,11,-1))
     K(T+.20,pel=(.008,-.185,.180),pr=(-38,6,1),sp=(-10,8,-1),bw=(0,-.5,0))
     K(T+.34,pel=(-.006,-.270,.085),pr=(-41,6,-1),sp=(-9,9,-2),hd=(-3,10,-14),bw=(-1,4,4))
-    K(2*T,pel=(-.004,-.345,.070),pr=(-44,7,-2),sp=(-10,10,-2),hd=(-3,13,-19),bw=(0,0,0),kL=14,kR=4);K(2*T+h,pel=(-.004,-.347,.070),pr=(-44,7,-2),sp=(-10,10,-2),hd=(-3,13,-19),kL=14,kR=4)
-    K(2*T+.15+h,pel=(-.004,-.352,.056),pr=(-45,6,-2),sp=(-10,9,-2),hd=(-3,13,-19),bw=(0,0,0),kL=14,kR=4)
-    K(2*T+.32,pel=(.000,-.300,.070),pr=(-42,8,-1),sp=(-9,11,-1),hd=(-3,11,-16),bw=(1,3,2),kL=12,kR=6,lh=(.300,62,52))      # the left palm slides out under the fore-end before the heavy round, so that the wrist does not break when the muzzle flies up
+    K(2*T,pel=(-.004,-.345,.070),pr=(-44,7,-2),sp=(-10,10,-2),hd=(-3,13,-19),bw=(0,0,0),kL=14,kR=4,lh=(.300,68,48));K(2*T+h,pel=(-.004,-.347,.070),pr=(-44,7,-2),sp=(-10,10,-2),hd=(-3,13,-19),kL=14,kR=4,lh=(.300,68,48))
+    K(2*T+.15+h,pel=(-.004,-.352,.056),pr=(-45,6,-2),sp=(-10,9,-2),hd=(-3,13,-19),bw=(0,0,0),kL=14,kR=4,lh=(.300,68,48))
+    K(2*T+.32,pel=(.000,-.240,.090),pr=(-42,8,-1),sp=(-9,11,-1),hd=(-3,11,-16),bw=(1,3,2),kL=12,kR=6,lh=(.300,62,52))      # the left palm slides out under the fore-end before the heavy round, so that the wrist does not break when the muzzle flies up
     K(3*T,pel=(.006,-.105,.115),pr=(-36,7,1),sp=(-10,9,-1),bw=(0,0,0),lh=H4);K(3*T+h,pel=(.006,-.100,.118),pr=(-36,7,1),sp=(-10,9,-1),bw=(0,0,0),lh=H4)
     K(3*T+h+.006,pel=(.006,-.100,.117),pr=(-36,7,1),sp=(-10,9,-1),bw=(0,0,0),lh=H4);K(3*T+.104,pel=(.000,-.138,.020),pr=(-40,-1,2),sp=(-14,-6,0),hd=(-4,2,-8),bw=(5,-35,-10),up=.012,lh=U4,eL=(.55,-.80,.0))
     K(3*T+.190,pel=(-.004,-.172,-.078),pr=(-44,-6,2),sp=(-16,-13,1),hd=(-3,-3,-4),bw=(8,-33,-12),up=.016,lh=U4,eL=(.55,-.80,.0))
@@ -102,9 +104,9 @@ def chain():
     S4=dict(sp=(-17,7,9),hd=(-4,12,-24),kL=6,kR=16,lh=(.325,76,48))
     K(4*T,pel=(-.225,-.215,.044),pr=(-18,4,6),bw=(0,0,-30),**S4);K(4*T+h,pel=(-.225,-.222,.044),pr=(-18,4,6),bw=(0,0,-30),**S4)
     K(4*T+.17,pel=(-.215,-.222,.018),pr=(-19,3,5),sp=(-17,5,8),hd=(-4,11,-22),bw=(0,-.5,-27),kL=6,kR=16,lh=(.322,74,49))
-    K(4*T+.34,pel=(-.060,-.165,-.080),pr=(-36,0,2),sp=(-9,2,2),hd=(-3,10,-14),bw=(3,3.5,-6),kL=8,kR=8,lh=(.310,68,52))
-    LG=dict(pr=(-44,-8,1),sp=(-8,-12,-1),hd=(-3,26,-16),bw=(0,0,0),kL=4,kR=14,lh=(.310,68,52));K(5*T,pel=(-.020,-.128,-.245),**LG);K(5*T+h,pel=(-.020,-.130,-.247),**LG)
-    K(5*T+.15+h,pel=(-.016,-.166,-.274),pr=(-45,-9,1),sp=(-8,-13,-1),hd=(-3,27,-16),bw=(0,0,0),kL=4,kR=14,lh=(.310,68,52))
+    K(4*T+.34,pel=(-.060,-.165,-.110),pr=(-36,5,2),sp=(-9,8,2),hd=(-3,10,-14),bw=(3,3.5,-6),kL=8,kR=8,lh=(.310,68,52))
+    LG=dict(pr=(-44,-8,1),sp=(-8,-12,-1),hd=(-3,26,-16),bw=(0,0,0),kL=4,kR=14,lh=(.325,82,44));K(5*T,pel=(-.020,-.128,-.245),**LG);K(5*T+h,pel=(-.020,-.130,-.247),**LG)
+    K(5*T+.15+h,pel=(-.016,-.166,-.274),pr=(-45,-9,1),sp=(-8,-13,-1),hd=(-3,27,-16),bw=(0,0,0),kL=4,kR=14,lh=(.330,86,42))
     K(5*T+.31,pel=(.002,-.150,-.130),pr=(-39,0,1),sp=(-10,-1,-1),hd=(-3,12,-13),bw=(1,-1.5,0),lh=(.298,63,54))
     K(5*T+.41,pel=(.000,-.090,-.030),pr=(-35,2,1),sp=(-9,3,-1),hd=(-3,11,-16),bw=(.5,1,0))
     K(6*T);K(6*T+h);K(6*T+.15+h,pel=(.002,-.074,.000),sp=(-9,4,-1));K(6*T+.29,pel=(.000,-.088,-.034),pr=(-35,1,1),sp=(-10,1,-1),hd=(-3,9,-13),bw=(1.5,-2,0));K(6*T+.40,pel=(.000,-.064,.002),sp=(-9,5,-1),bw=(.5,1.2,0))
