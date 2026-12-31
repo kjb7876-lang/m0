@@ -51,7 +51,7 @@ const ROOMS=()=>window.__STORYWORLD_BOSS_ROOMS_R3080__,roomKind=()=>G(()=>ROOMS(
 function here(){const r=R();return !!(on&&r&&G(()=>started,false)&&SCENES[at()]&&(r.layer==='STORY'||!!dream())&&!r.egoVisitId151&&solo()&&!cinema()
  &&(roomKind()||!r.survivalR600&&!G(()=>window.__STORYWORLD_SURVIVAL_R600__.active(),false)&&!G(()=>window.__STORYWORLD_TOWER_R1431__.here(),false)));}
 const alive=e=>!!e&&e.hp>0&&!e.deadRecorded&&(!e.spawnState||e.spawnState==='active');
-const bossIn=(r,id)=>{const L=(r?.enemies||[]).filter(e=>e&&!e.r945Clone&&!e.r61Summoned);return L.find(e=>e.nativeId===id||e.id===id)||roomKind()==='door'&&L.find(e=>e.r1430Duel&&!e.r61Clone)||null;};/* R3660: 이야기에서 둘이 함께 나오는 보스(한리안·백이온)는 문에 한 명만 선다 → 그 일기토 보스가 장면의 임자 */
+const bossIn=(r,id)=>{const L=(r?.enemies||[]).filter(e=>e&&!e.r945Clone&&!e.r61Summoned);const M=L.filter(e=>e.nativeId===id||e.id===id);/* R4117: 이름표가 같은 둘(병원의 감독과 집도의)은 지금 나와 있는 쪽 */return M.find(e=>e.hp>0&&!e.deadRecorded&&e.spawnState!=='hidden')||M[0]||roomKind()==='door'&&L.find(e=>e.r1430Duel&&!e.r61Clone)||null;};/* R3660: 이야기에서 둘이 함께 나오는 보스(한리안·백이온)는 문에 한 명만 선다 → 그 일기토 보스가 장면의 임자 */
 const B3=()=>window.__STORYWORLD_BOSS3D_R1590__,act3=(k,o)=>G(()=>B3().act(S.e,k,o),null)||null,form3=n=>G(()=>B3().form(S.e,n),null);
 
 // ── 진행 ──
@@ -79,6 +79,7 @@ function tickStage(dt){const e=S.e;S.t+=dt*S.pace;
  if(S.mode==='fight'){const n=level(f);if(n>S.stage)turn(S.dream?S.stage+1:n);}
  if(S.mode==='dead'&&!S.done&&S.t>=lasts())S.done=true;}
 function step(dt){const r=R();if(!here()){if(S)leave();return;}if(S&&(S.room!==r||S.z!==at()))leave();
+ /* R4117: 앞 보스의 마지막 장면이 끝난 뒤 같은 방에 다음 보스가 나오면 무대를 넘긴다 */if(S&&!S.dream&&S.mode==='dead'&&S.done&&!S.later){const e=bossIn(r,SCENES[S.z].id);if(e&&e!==S.e&&alive(e)&&e.spawnState!=='hidden')leave();}
  if(!S){const z=at(),e=dream()?DREAM().boss(r):bossIn(r,SCENES[z].id);if(!e||!(e.hp>0)||e.deadRecorded)return;S=fresh(r,e,z);if(S.dream){css();lamp(true);}ACTS[z].set();}
  tickStage(dt);if(S?.mode==='dead'&&S.t>=handAt()&&S.later){const f=S.later;S.later=null;f();}}
 /* R3355: 붙들어 둔 끝맺음은 그 보스의 방에서만 돌린다. 문을 먼저 나서면 다음 맵이 깬 것으로 적혔다 */
@@ -359,7 +360,7 @@ if(typeof document!=='undefined'&&document.readyState==='complete')install();els
 window.__STORYWORLD_BOSS_SCENES_R2951__=Object.freeze({revision:REV,pure:Object.freeze({RULE,SCENES,stageOf,bez,split,around,back,GROUND}),install,set,
  /* 이 보스전을 이 장면이 맡고 있나(R1641 의 등장 카드와 전환 그림은 이때 쉰다) */owns:e=>!!S&&here()&&(!e||e===S.e),
  /* 처치 장면이 도는 동안(R251 소환진이 이때는 기다린다) */ending:()=>!!S&&here()&&!calm()&&(S.mode==='dead'?S.t<lasts():!(S.e.hp>0)||lost()),/* 뒤 글을 붙들고 있나 */waiting:()=>!!S?.later,
- inspect:()=>({revision:REV,on,installed,zone:S?.z||null,mode:S?.mode||null,t:S?.t||0,stage:S?.stage||0,snapped:!!S?.snapped,hold:S?.holdTo||0,open:S?.open||0,lit:S?.lit||0,go:S?.go||0,die:S?.die||0,dark:S?.dark??1,strands:strands.length,things:things.length,meshes:X?X.meshes.length:0,waiting:!!S?.later,cam:{...cam},stats:{...stats},lastError}),
+ inspect:()=>({revision:REV,on,installed,zone:S?.z||null,mode:S?.mode||null,t:S?.t||0,stage:S?.stage||0,snapped:!!S?.snapped,done:!!S?.done,hold:S?.holdTo||0,open:S?.open||0,lit:S?.lit||0,go:S?.go||0,die:S?.die||0,dark:S?.dark??1,strands:strands.length,things:things.length,meshes:X?X.meshes.length:0,waiting:!!S?.later,cam:{...cam},stats:{...stats},lastError}),
  /* 다음 묶음의 보스 장면(R2953~)이 같은 틀에 방을 더한다. 이미 있는 방은 바꾸지 않는다 */add:(z,D,act,ground,wave)=>{if(SCENES[z])return false;GROUND[D.ground]=ground;WAVE[D.ground]=wave;ACTS[z]=act;SCENES[z]=D;return true;},
  kit:Object.freeze({get S(){return S;},V,clamp,mix,ease,rnd,TAU,strands,things,strand,kick,pluck,endOf,bez,cut,thing,spray,fall,free,around,back,seat,of,on1,foot,beam,chime,clank,thump,noise,rumble,whoosh,shake,low,hero:P}),
  look:()=>({strands:strands.map(s=>({kind:s.kind,i:s.i,grow:s.grow,p:s.p,o:s.o,to:s.to,row:s.row,flow:s.flow,life:s.life})),things:things.map(q=>({kind:q.kind,i:q.i,cell:q.cell,x:q.x,h:q.h,y:q.y,s:q.s,rise:q.rise,age:q.age,riseTo:q.riseTo,life:q.life}))}),
