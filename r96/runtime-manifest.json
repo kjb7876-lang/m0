@@ -37600,7 +37600,7 @@
     {
       "path": "assets/r1600/lauren-motion.bin",
       "bytes": 238608,
-      "sha256": "a4cb47c9facb502c24cbd10a0bdacb5d940a258b947cd33010903c66e37442ea"
+      "sha256": "bb3d2a34ff2ed2abea941541b1c147d3469efdeeb561cbcef6433adfa0d7ce9a"
     },
     {
       "path": "assets/r1600/michaela-3d.glb",
@@ -37620,7 +37620,7 @@
     {
       "path": "assets/r1600/neon-motion.bin",
       "bytes": 209540,
-      "sha256": "e5d13cd3e88532aca6b9854d392befa7a40731840e143b22e4707434898a9393"
+      "sha256": "29951c8ceb0aa51211c5101129faf2ed19133ebeb9aa0f94d9fde015f083f9d1"
     },
     {
       "path": "assets/r1600/persona-3d.glb",
@@ -37630,7 +37630,7 @@
     {
       "path": "assets/r1600/persona-motion.bin",
       "bytes": 183668,
-      "sha256": "01292ebefee4cdfec5f8284e8ef4ea900486bcd8f31339ab355fecbc4cc27aef"
+      "sha256": "ce7f11a5df5c72f520187d80c25a7ef427c6109486c7b6bc12d0a63217599f60"
     },
     {
       "path": "assets/r1600/seoha-3d.glb",
@@ -37640,7 +37640,7 @@
     {
       "path": "assets/r1600/seoha-motion.bin",
       "bytes": 181776,
-      "sha256": "33641379da48f40141527582d869b8798a4f23a8d44a66d9b12a06a3482be955"
+      "sha256": "cd6b0076ce84cfe2f91dcb53fb34ea59ddded40bfb2561bec1c353839c01bcf0"
     },
     {
       "path": "assets/r1600/slayer-3d.glb",
