@@ -414,7 +414,7 @@ function groundTell(c,e,kind,g,aim,k){const pr=G('project'),ah=AH(),u=k>1?scaled
  if(kind!=='shadow'&&kind!=='bomb'&&kind!=='radiation')return;
  const d=Math.min(Math.hypot(aim.x-e.x,aim.y-e.y),k>1?BOSS.max:u.max),tx=e.x+Math.cos(aim.a)*d,ty=e.y+Math.sin(aim.a)*d,t=pr(tx,ty),R=TUNE[kind].radius*k*unit()*ISO;
  low(c,tx,ty,()=>kind==='shadow'?cell(SH.handWarn,8,f,t.x,t.y,R*2.6,R*1.3,.45+.25*g):strip(kind==='bomb'?SH.bombWarn:SH.greenWarn,8,256,f,t.x,t.y,R*2/.68,.45+.25*g,R/.68));}
-function drawTele(c,e,kind,u01,aim,k=1){stats.tele++;const pr=G('project'),ah=AH(),q=pr(e.x,e.y),chest={x:q.x,y:q.y-ah*.45},g=Math.max(0,Math.min(1,u01)),now=T();
+function drawTele(c,e,kind,u01,aim,k=1){stats.tele++;const pr=G('project'),ah=AH(),q=pr(e.x,e.y),hd=window.__STORYWORLD_STRIKE_HAND_R4200__?.of?.(e),/* R4200: 치는 손끝 */chest=hd?{x:q.x+hd.x,y:q.y+hd.y}:{x:q.x,y:q.y-ah*.45},g=Math.max(0,Math.min(1,u01)),now=T();
  const variant=villageCast(e,kind);if(variant)return residentTell(c,variant,e,aim,g,ah);
  /* R2700: 고유 물건이 있는 몹은 손에서 그 물건이 자란다. 땅에서 솟는 공격과 보스의 예고는 시트만 깔고 코드로 그린 선·원은 쓰지 않는다 */
  const art=shotArt(),sig=art?.pick(e,kind,k>1);if(sig&&art.tele(c,e,kind,g,aim,k,sig)){if(kind==='shadow'||kind==='tentacle'||k>1)groundTell(c,e,kind,g,aim,k);return;}
