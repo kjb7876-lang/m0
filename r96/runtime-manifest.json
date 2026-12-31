@@ -108544,8 +108544,8 @@
     },
     {
       "path": "stairs-walk-r4370.js",
-      "bytes": 12690,
-      "sha256": "c5673a10014d4670e68f89c33458bc360865738d27f9f3e16a64eaf05770122b"
+      "bytes": 12952,
+      "sha256": "29d99ff1bc458b85877140aeb95c947f138ed53ec9233e6fa5efc5e96bee663d"
     },
     {
       "path": "static-render-pause-r1249.js",
@@ -109264,7 +109264,7 @@
     }
   ],
   "fileCount": 21852,
-  "totalBytes": 3141633396,
+  "totalBytes": 3141633658,
   "webHTMLSha256": "47c2d427f5488a7af7a6e1b00c4c8a1945ad4a63460fdbfe507fe66ca7938368",
   "largest": [
     {

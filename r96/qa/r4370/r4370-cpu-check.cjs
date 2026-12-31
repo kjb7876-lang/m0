@@ -15,7 +15,7 @@ function make({pref=null,still=false}={}){const w=lib.world(),sb=w.sb,log={uses:
   ctx:{commands:[],save(){},restore(){},translate(){},scale(){},beginPath(){},fill(){},fillRect(){},fillText(){},measureText:t=>({width:t.length*9}),createRadialGradient:()=>({addColorStop(){}}),scope:(o,f)=>f()},
   toast:t=>log.toast.push(t),updateHUD(){},
   interact(){log.uses.push([sb.player.x,sb.player.y]);},drawObjective(){log.objective++;},drawProp(p){log.drawn.push(p.id);},
-  drawHero(){log.hero.push([sb.player.x,sb.player.y,sb.player.moving]);sb.ctx.commands.push({type:'image',points:[[0,0],[10,0],[10,20],[0,20]]});},
+  drawHero(){log.hero.push([sb.player.x,sb.player.y,sb.player.moving]);sb.ctx.commands.push({type:'image',kind:'image',owner:{kind:'hero',x:sb.player.x,y:sb.player.y,renderHeight:0},points:[[0,0],[10,0],[10,20],[0,20]]});},
   tick(dt=.05){sb.time+=dt;log.ticks++;},draw(){for(const p of sb.room.props)sb.drawProp(p);sb.drawObjective();sb.drawHero();}});
  if(code)vm.runInContext(code,sb,{filename:FILE});
  const A=sb.__STORYWORLD_STAIRS_R4370__;
@@ -71,4 +71,14 @@ const press=(g,id=S1,at=null)=>{const L=g.enter(id),q=at||L.samongR103.exit;g.sb
 {const h=rd(path.join(RT,'index.html'));ok('index.html 에 한 번 실린다',h.split('<script src="./'+FILE+'"></script>').length===2);ok('층계 자료·사몽 코드 뒤에 실린다',h.indexOf(FILE)>h.indexOf('samong-set-r1620.js')&&h.indexOf(FILE)>h.indexOf('samong-r103.js'));
  ok('공개판 확인 목록에 있다',rd(path.join(ROOT,'scripts/verify-r96-public.py')).includes(FILE));ok('배포 검사 줄에 있다',rd(path.join(ROOT,'.github/workflows/pages.yml')).includes('r4370-cpu-check.cjs'));
  ok('문 위 청록 소용돌이(R165)가 층계 방에서 빠진다',/STAIRS_R4370/.test(rd(path.join(SRC,'effects-r165.js'))));}
+// 8. 문 안으로 들어가기·내려서기(R4371 심사 권고): 문턱을 넘는 끝에는 깊이가 층계 그림 뒤로 넘어가 문틀·벽이 영웅과 무기를 가린다, 내려설 때는 층계 가운데로 온다
+{const g=make(),q=press(g),p=D.zone[S1].props.find(r=>r[0]==='s2_stairup_n'),line=p[1]+p[2],shot=()=>{g.sb.ctx.commands.length=0;g.sb.drawHero();return g.sb.ctx.commands.find(c=>c.kind==='image');},
+  same=c=>{const o=c.owner,a=g.sb.project(o.x,o.y),b=g.sb.project(q.x,q.y);return Math.hypot(a.x-b.x-c.points[0][0],a.y-o.renderHeight*41.64-b.y-c.points[0][1]);};
+ g.run(.6);const m=shot();ok('층계 가운데를 오르는 동안은 층계 그림보다 앞에 선다',m.owner.x+m.owner.y>line+.5,m.owner.x+m.owner.y-line);ok('앞에 선 동안 3D 자리와 그림 자리가 같다',same(m)<.5,same(m));
+ while(g.A.climbing()&&g.A.climbing().t<.18+.92*.83)g.sb.tick(.01);const e=shot();ok('문턱을 넘으면 층계 그림 뒤로 들어간다',e.owner.x+e.owner.y<line-.9,e.owner.x+e.owner.y-line);ok('뒤로 들어가도 화면 자리가 튀지 않는다',same(e)<.5,same(e));
+ g.sb.modal=true;g.run(.3);g.sb.modal=false;g.run(.2);const w=shot();ok('넘어가기 전 글이 뜨는 동안에도 영웅은 문 안에 있어 보이지 않는다',!w);}
+{const g=make();press(g);g.run(1.3);g.enter(S2);g.sb.tick(.01);const s=g.A.stairsOf(S2).back,far=[];ok('건너편에서 내려서는 모습으로 나타난다',g.A.arriving()!==null);let n=0,last=null;
+ for(let i=0;i<60&&g.A.arriving()!==null;i++){g.sb.ctx.commands.length=0;g.sb.drawHero();const c=g.sb.ctx.commands.find(c=>c.kind==='image'),b=g.sb.project(g.sb.player.x,g.sb.player.y),f=g.sb.project(s.x,s.y),X=b.x+c.points[0][0]-f.x,Y=b.y+c.points[0][1]-f.y,d=Math.hypot(X/34,Y/17);last=[c.points[0][0],c.points[0][1]];
+  /* 첫 단보다 높이 떠 있으면(Y<0) 층계 위다. 서쪽 층계의 가운데 줄: x 로 k 칸 들어가면 화면은 (-34k, -17k-높이), 높이는 문턱까지 고르게 오른다 */const k=-X/34,line=-17*k-41.64*k*1.26/2.55;if(Y<-2){n++;far.push(Math.abs(Y-line)<2?k:NaN);}g.sb.tick(.03);}
+ ok('층계 위에 있는 동안은 가운데 줄을 밟고 내려온다',n>=6&&!far.some(Number.isNaN)&&far.every((v,i)=>!i||v<=far[i-1]+1e-6),flat(far));ok('다 내려서면 진짜 자리에 이어진다',last&&Math.hypot(...last)<6,flat(last));}
 console.log(`R4370: ${n-bad}/${n}`);process.exit(bad?1:0);
