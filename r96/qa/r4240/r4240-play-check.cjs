@@ -47,6 +47,23 @@ let n=0,bad=0;const ok=(name,p,d)=>{n++;if(!p)bad++;console.log((p?'ok   ':'FAIL
  const cap=run("(()=>{const C=__STORYWORLD_SUMMONS_R61__;return C.capacity(room).free;})()");ok('시험 지역에서는 보스 곁 졸개가 둘까지',cap===2,cap);
  const cap2=run("(()=>{const o=room.enemies;try{room.enemies=[...o,...[1,2].map(i=>({id:'t'+i,hp:1,maxHp:1,spawnState:'active',r61Summoned:{kind:'minion'}}))];return __STORYWORLD_SUMMONS_R61__.capacity(room).free;}finally{room.enemies=o;}})()");ok('둘이 서 있으면 더 부르지 않는다',cap2===0,cap2);
 
+ // ⑥ 겹침·가림(12-31 심사 8.31): 한 판의 둘은 이름과 종류가 다르고, 다른 쪽에서 들어오고, 하나가 겨루는 동안 다른 하나는 비켜 선다
+ for(const [diff,lead] of [['normal',1],['hard',2]]){await rally('dist02');run(`room.difficultyR63='${diff}'`);
+  const seen=new Set(run('__up().map(e=>e.id)')),from=[];let same=0,two=0,lap=0,lapN=0,veil=0,veilN=0,over=0;
+  for(let i=0;i<4500&&run('__q.phase()')==='rally';i++){still();const u=run(`(()=>{const D=__STORYWORLD_DUEL_R1685__,L=__up(),B=(a,b,w,h)=>Math.max(0,1-Math.abs((a.x-a.y)-(b.x-b.y))/w)*Math.max(0,1-Math.abs((a.x+a.y)-(b.x+b.y))/2/h),N=L.filter(e=>Math.hypot(e.x-player.x,e.y-player.y)<6);let m=0;for(let i=0;i<N.length;i++)for(let j=i+1;j<N.length;j++)m=Math.max(m,B(N[i],N[j],1.5,2.2));
+    const f=N.some(e=>{const v=((e.x+e.y)-(player.x+player.y))/2,w=(e.x-e.y)-(player.x-player.y);return v>0&&Math.max(0,1-Math.abs(w)/1.25)*Math.max(0,1-v/1.9)>.3;});
+    const P=L.filter(e=>!e.wardChampionR81),same=P.some((e,i)=>P.some((o,j)=>j>i&&o.name===e.name));
+    return{same,near:N.length,m,f,lead:D.inspect().leads,L:L.map(e=>({id:e.id,a:Math.atan2(e.y-player.y,e.x-player.x),d:Math.hypot(e.x-player.x,e.y-player.y)}))};})()`);
+   for(const e of u.L)if(!seen.has(e.id)){seen.add(e.id);if(e.d>8)from.push(e.a);}
+   if(u.L.length>1)two++,same+=u.same;if(u.near>1)lapN++,lap+=u.m>.3;if(u.near)veilN++,veil+=u.f;over=Math.max(over,u.lead);
+   /* 한 놈씩 6초쯤 겨룬다 */if(i%180===179)run('{const e=__up().sort((a,b)=>Math.hypot(a.x-player.x,a.y-player.y)-Math.hypot(b.x-player.x,b.y-player.y))[0];if(e)__kill(e);}');await step(1/30);}
+  const turn=from.slice(1).map((a,i)=>Math.abs(Math.atan2(Math.sin(a-from[i]),Math.cos(a-from[i])))),tag=diff==='hard'?'하드':'보통';
+  ok(tag+': 이름표가 같은 둘이 함께 서지 않는다',two>60&&same===0,{둘이상:two,겹친이름:same});
+  ok(tag+': 잇달아 들어오는 적은 다른 쪽에서 온다(열에 일곱은 60도 넘게 벌어짐)',turn.length>=5&&turn.filter(v=>v>1.05).length>=turn.length*.7,turn.map(v=>+v.toFixed(1)));
+  ok(tag+': 한꺼번에 나서는 보통 몹은 '+lead+'까지',over<=lead&&over>=1,over);
+  ok(tag+': 가까이 선 둘의 몸이 3할 넘게 겹치는 시간은 셋에 하나를 넘지 않는다',lapN>60&&lap/lapN<=.34,+(lap/lapN).toFixed(2));
+  ok(tag+': 영웅 앞을 가리는 시간은 여덟에 하나를 넘지 않는다',veilN>60&&veil/veilN<=.125,+(veil/veilN).toFixed(2));}
+
  // ⑤ 다른 지역은 그대로
  await rally('dist04');const o=run('({up:__up().length,all:__all().length,cap:__STORYWORLD_SUMMONS_R61__.capacity(room).free,plan:__STORYWORLD_RALLY_WAVES_R905__.inspect().plan?.sizes})');ok('시험 지역이 아니면(dist04) 예전 묶음 그대로',o.up===o.plan?.[0]&&o.cap===6&&o.plan?.length===5&&S()?.planOf(run('room'))===null,o);
  ok('도는 동안 오류 0',S()&&S().inspect().stats.errors===0&&run('__STORYWORLD_RALLY_WAVES_R905__.inspect().stats.errors')===0,S()&&S().inspect());
