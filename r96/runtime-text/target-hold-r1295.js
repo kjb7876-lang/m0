@@ -11,10 +11,12 @@
 //   1.6초 동안 기본 공격이 없으면 놓고 엔진 규칙(가장 가까운 적)으로 돌아간다. 걷는 중·돌진·스킬 모션 중엔 바라보기에 손대지 않는다.
 //  피해·쿨타임·사거리는 그대로(표적만 같은 적으로). 서하 패시브 '동일 표적 세 번째 명중'과도 맞다.
 //  대상: 서하(조종 영웅, 혼자 플레이). 헌터(R1102)·기억사수(R991)는 자기 조준 오버레이가 따로 몸 방향을 정해 이 규칙을 겹치면 오히려 더 뒤집혀(헌터 23번) 빼 둠.
+//  R4270(사용자 2026-12-31 "환도영웅이 … 뒷쪽보다가도 하고"): 근접 영웅(환도·EGO·슬레이어·네온·라우렌)도 같은 까닭으로 벨 때마다 양옆 적을 번갈아 봤다 → 같은 규칙.
+//   근접은 사거리를 넘기면 바로 놓고, 직접 움직이거나 훨씬 가까운(CLOSER 칸) 적이 붙으면 놓는다.
 //  끄기: localStorage storyworld.r1295.hold = {"on":false}
 (()=>{'use strict';
 if(typeof window==='undefined'||window.__STORYWORLD_TARGET_HOLD_R1295__)return;
-const REV='R1295-target-hold-1',ONLY=new Set(['seoha']),KEY='storyworld.r1295.hold',SLACK=.4,FORGET=1.6;
+const REV='R1295-target-hold-1',MELEE=new Set(['hwando','slayer','neon','lauren']),CLOSER=1.2,ONLY=new Set(['seoha',...MELEE]),KEY='storyworld.r1295.hold',SLACK=.4,FORGET=1.6;
 let prefs={on:true};const mine=p=>!!p&&ONLY.has(p.hero)&&!p.r720Ally;try{prefs={...prefs,...JSON.parse(localStorage.getItem(KEY)||'{}')};}catch(_){}
 const stats={kept:0,faced:0,released:0,errors:0};let lastError=null,hold=null;/* {id,hero,room,at} */
 const fail=e=>{stats.errors++;lastError=String(e&&e.message||e).slice(0,160);};
@@ -28,12 +30,14 @@ function heroRange(p){try{return +HEROES[p.hero]?.range||0;}catch(_){return 0;}}
 function find(id){try{return (room?.enemies||[]).find(e=>e.id===id)||null;}catch(_){return null;}}
 function los(p,e){try{return typeof clearLine!=='function'||clearLine(p,e);}catch(_){return true;}}
 function userTarget(){try{const t=typeof target!=='undefined'?target:null;if(t==null)return null;const e=find(t);return live(e)?e:null;}catch(_){return null;}}
+function crowded(p,h){const d=Math.hypot(h.x-p.x,h.y-p.y)-CLOSER;return d>0&&(room?.enemies||[]).some(e=>e!==h&&live(e)&&Math.hypot(e.x-p.x,e.y-p.y)<d&&los(p,e));}
 // 지금 유지 중인 표적(유효할 때만). 무효면 놓는다.
-function held(p){if(!hold)return null;const e=find(hold.id),R=heroRange(p);
- const ok=prefs.on&&mine(p)&&hold.hero===p.hero&&hold.room===(room&&room.id)&&live(e)&&R>0&&Math.hypot(e.x-p.x,e.y-p.y)<=R+SLACK&&T()-hold.at<=FORGET&&T()>=hold.at-.001&&los(p,e);
+function held(p){if(!hold)return null;const e=find(hold.id),R=heroRange(p),near=MELEE.has(p.hero);
+ if(near&&e&&(p.moving||crowded(p,e))){hold=null;stats.released++;return null;}
+ const ok=prefs.on&&mine(p)&&hold.hero===p.hero&&hold.room===(room&&room.id)&&live(e)&&R>0&&Math.hypot(e.x-p.x,e.y-p.y)<=R+(near?0:SLACK)&&T()-hold.at<=FORGET&&T()>=hold.at-.001&&los(p,e);
  if(!ok){hold=null;stats.released++;return null;}return e;}
 // 엔진이 이번 발에 고를 적(기록용): 직접 고른 표적 → 사거리 안 가장 가까운 적(근접은 시야까지)
-function engineChoice(p){const R=heroRange(p);const u=userTarget();if(u&&Math.hypot(u.x-p.x,u.y-p.y)<=R)return u;let best=null,d=R;for(const e of (room?.enemies||[])){if(!live(e))continue;const q=Math.hypot(e.x-p.x,e.y-p.y);if(q<=d){d=q;best=e;}}return best;}
+function engineChoice(p){const R=heroRange(p);const u=userTarget();if(u&&Math.hypot(u.x-p.x,u.y-p.y)<=R)return u;let best=null,d=R;for(const e of (room?.enemies||[])){if(!live(e))continue;const q=Math.hypot(e.x-p.x,e.y-p.y);if(q<=d&&(!MELEE.has(p.hero)||los(p,e))){d=q;best=e;}}return best;}
 let wrappedA=false,wrappedT=false,wrappedD=false;
 function wrapAttack(){if(wrappedA||typeof basicAttack!=='function')return;const base=basicAttack;
  basicAttack=function(...args){const p=P();if(!prefs.on||!mine(p)||!solo())return base.apply(this,args);
@@ -46,7 +50,7 @@ function wrapAttack(){if(wrappedA||typeof basicAttack!=='function')return;const 
  wrappedA=true;}
 function wrapTick(){if(wrappedT||typeof tick!=='function')return;const base=tick;
  tick=function(...args){const r=base.apply(this,args);try{after();}catch(e){fail(e);}return r;};wrappedT=true;}
-function after(){const p=P();if(!prefs.on||!mine(p)||!hold||!solo()||p.hp<=0)return;try{if((typeof modal!=='undefined'&&modal)||(typeof loading!=='undefined'&&loading))return;}catch(_){}
+function after(){const p=P();if(hold&&p&&p.moving&&MELEE.has(p.hero)){hold=null;stats.released++;}if(!prefs.on||!mine(p)||!hold||!solo()||p.hp<=0)return;try{if((typeof modal!=='undefined'&&modal)||(typeof loading!=='undefined'&&loading))return;}catch(_){}
  if(p.moving||p.dashAnim>0||p.skillAnim>0)return;
  const u=userTarget();const e=u||held(p);if(!e)return;if(u&&hold&&u.id!==hold.id)return;/* 고른 표적이 따로 있으면 엔진·R111 에 맡김 */
  const dx=e.x-p.x,dy=e.y-p.y;if(Math.hypot(dx,dy)<.05||typeof facing!=='function')return;
