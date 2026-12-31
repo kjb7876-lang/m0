@@ -26,6 +26,9 @@ function rowsOf(list,hand){const seen=new Set(),out=[];for(const r of list||[]){
  if(hand){const d=/\+(\d+)%/.exec(hand);out.push({key:'hand',name:hand,short:'손전투',num:d?d[1]+'%':'',bad:false,art:{svg:FIST}});}return out;}
 // 화면 가운데 큰 글자가 이미 말한 재해 이름인가('재해 · 산성비 — 뿌리의 문지기' ↔ '재해 · 산성비')
 const saidBig=(text,big)=>!!big&&/재해 · /.test(text)&&String(text).split(' — ')[0].trim()===String(big).trim();
+// R4186 음악 쪽지 '작곡가 · 곡 이름(· 악장) · 설명.' 을 셋으로. 곡 이름에도 가운데 점이 있어 앞의 하나와 마침표로 끝나는 뒤의 하나만 떼어 낸다
+const songOf=text=>{const p=String(text||'').split(' · ').map(x=>x.trim()).filter(Boolean);if(!p.length)return null;if(p.length===1)return {by:'',title:p[0],desc:''};const by=p.shift(),desc=p.length>1&&/[.!?…]$/.test(p.at(-1))?p.pop():'';return {by,title:p.join(' · '),desc};};
+const nearOf=t=>{const m=/^(\d+(?:\.\d+)?)m$/.exec(String(t||'').trim());return !!m&&+m[1]<=4;};
 /*end*/
 const SER='"Nanum Myeongjo","SWFace","Noto Serif KR",AppleMyungjo,Batang,serif',INK='"SWInk","Nanum Brush Script","Nanum Myeongjo",serif',A='./assets/r2300/';
 // :not(#…) 는 우선순위만 올린다(R2069·R2300·R3335 의 !important 를 이기려고)
@@ -34,7 +37,7 @@ const N=':not(#_1):not(#_2):not(#_3):not(#_4):not(#_5):not(#_6):not(#_7)',H='htm
 const css=`
 /* ── 위 띠: 막대를 걷고 장면 위에 그늘만 ── */
 ${B} header{background:none!important;overflow:visible!important;align-items:flex-start!important}
-${B}:not(.r376cine) #stage::before{height:calc(84px*var(--cv))!important;background:linear-gradient(rgba(6,7,9,.97),rgba(6,7,9,.6) 40%,rgba(6,7,9,0))!important}
+${B}:not(.r376cine) #stage::before{height:calc(96px*var(--cv))!important;background:linear-gradient(rgba(6,7,9,1) 0%,rgba(6,7,9,.95) 12%,rgba(6,7,9,.78) 28%,rgba(6,7,9,.5) 47%,rgba(6,7,9,.22) 68%,rgba(6,7,9,.06) 86%,rgba(6,7,9,0) 100%)!important}
 ${B}::before{content:"";position:fixed;left:0;right:0;top:0;height:var(--top);background:#060709;z-index:0;pointer-events:none}
 ${B} header .region{zoom:var(--cv);margin-top:3px!important;max-width:calc(66vw/var(--cv))!important}
 ${H}.cv80boss body header .region{max-width:calc(50vw/var(--cv) - max(206px,16.3vw/var(--cv)) - 30px)!important}
@@ -95,6 +98,17 @@ html.cv80calm #cv80States :is(i,.c){animation:none!important}
 ${B} #navCompassR100{zoom:var(--cf);top:42px;width:108px!important;right:10px!important}
 ${B} #navCompassR100 .label{font-size:13px!important;max-width:108px!important}
 ${B} #navCompassR100 .dist{font-size:12.5px!important}${B} #navCompassR100 .guideR101::after{font-size:12.5px!important}
+/* R4186: 밝은 바닥에서 글이 묻혔다 → 뒤에 옅은 먹 바탕, 바늘은 붓끝 모양. 싸우는 동안 길잡이 글은 물러나고, 거의 다 오면 테가 밝아진다 */
+${B} #navCompassR100{isolation:isolate}
+${B} #navCompassR100::before{content:"";position:absolute;z-index:-1;left:-34px;right:-34px;top:-26px;bottom:-24px;pointer-events:none;background:radial-gradient(closest-side,rgba(7,6,8,.66),rgba(7,6,8,.5) 45%,rgba(7,6,8,.2) 74%,rgba(7,6,8,0))}
+${B} #navCompassR100 .pin{display:none!important}
+${B} #navCompassR100 .needle::before{left:-15px!important;top:-9px!important;width:37px;height:18px;border:0!important;background:linear-gradient(90deg,#8a5a24,#e2b457 45%,#fff0c4);clip-path:polygon(100% 50%,62% 24%,30% 4%,38% 34%,0 43%,22% 52%,2% 62%,39% 66%,33% 97%,64% 74%);filter:none!important}
+${B} #navCompassR100 .needle::after{display:none!important}
+${B} #navCompassR100 .label{font-size:14px!important;color:#f7e9c8!important;text-shadow:0 0 3px #000,0 1px 5px #000!important}
+${B} #navCompassR100 .dist{color:#e0c88f!important;text-shadow:0 0 3px #000!important}
+${B} #navCompassR100 .guideR101{transition:opacity .3s ease;text-shadow:0 0 3px #000!important}
+${B}.r420-combat #navCompassR100:not(:hover):not(.guideOn) .guideR101{opacity:0;transition:none}
+${B} #navCompassR100.cv86near .ring{filter:drop-shadow(0 0 7px #f3c66ecc) brightness(1.25)}
 ${B} #r177Doc{right:calc(122px*var(--cf))!important}
 ${B}.r420-focus #noticeShelfR63R2{zoom:var(--cf);bottom:172px!important;height:28px!important;transform:none!important}
 ${B} #noticeShelfR63R2 :is(#hint,#toast,#fatal){font-size:13.5px!important;line-height:20px!important;padding:2px 34px!important}
@@ -103,6 +117,22 @@ ${B} #r450Beat{font:700 calc(12.6px*var(--cv))/1.55 ${SER}!important;bottom:max(
 ${B}:not(.r376cine):not(.r600On) #r1141Narr.pc{left:auto!important;right:calc(12px*var(--cv))!important;width:calc(250px*var(--cv))!important;bottom:calc(118px*var(--cf))!important}
 ${B} #r1141Narr.pc .n{font-size:calc(11px*var(--cv))!important}${B} #r1141Narr.pc .t{font-size:calc(12.5px*var(--cv))!important}${B} #r1141Narr.pc.music .t{font-size:calc(11.5px*var(--cv))!important}
 ${B} #r1141Narr.pc .w{border-radius:1px!important;box-shadow:none!important;background:linear-gradient(90deg,rgba(9,8,9,0),rgba(9,8,9,.74) 14%,rgba(9,8,9,.82))!important;padding-left:calc(26px*var(--cv))!important}
+/* R4186: 음악 쪽지는 검은 네모 대신 붓자국 위에 붓글씨 곡 이름, 그 아래 작곡가와 설명 */
+${B} #r1141Narr.pc.music .w{position:relative;background:none!important;padding:0!important;overflow:visible!important}
+${B} #r1141Narr.pc.music :is(.n,.sc){display:none!important}
+#cv86Song{display:none}
+${B} #r1141Narr.pc.music{contain:none!important;overflow:visible!important}
+${B} #r1141Narr.pc.music #cv86Song{display:block;position:relative;isolation:isolate;text-align:right;padding:calc(10px*var(--cv)) calc(6px*var(--cv)) calc(4px*var(--cv)) 0}
+${B} #cv86Song::before{content:"";position:absolute;z-index:-1;left:-22%;right:-12%;top:-14%;bottom:-22%;background:radial-gradient(closest-side,rgba(7,6,8,.74),rgba(7,6,8,.56) 48%,rgba(7,6,8,.2) 78%,rgba(7,6,8,0))}
+${B} #cv86Song b{display:block;position:relative;font:400 calc(23px*var(--cv))/1.15 "SWCraft","Nanum Myeongjo",serif;font-synthesis:none;color:#f8e8c4;text-shadow:0 0 4px #000,0 2px 6px #000;text-wrap:balance;word-break:keep-all}
+${B} #cv86Song b::after{content:"";display:block;margin:calc(2px*var(--cv)) 0 calc(3px*var(--cv)) auto;width:calc(150px*var(--cv));height:calc(7px*var(--cv));background:linear-gradient(90deg,#a8742c00,#d8a653 55%,#8e1f17);-webkit-mask:url("./assets/r2293/stroke.webp") center/100% 100% no-repeat;mask:url("./assets/r2293/stroke.webp") center/100% 100% no-repeat;transform:scaleX(-1);transform-origin:center}
+${B} #cv86Song i{display:block;font:700 calc(12.5px*var(--cv))/1.4 ${SER};font-style:normal;color:#e3bf78;text-shadow:0 0 3px #000}
+${B} #cv86Song p{margin:calc(2px*var(--cv)) 0 0;font:700 calc(11.5px*var(--cv))/1.5 ${SER};color:#e6dcc6;text-shadow:0 0 3px #000,0 1px 4px #000;text-wrap:balance;word-break:keep-all}
+${B} #cv86Song p:empty,${B} #cv86Song i:empty{display:none}
+${B} #r1141Narr.pc.music.on #cv86Song b{animation:cv86Ink .7s cubic-bezier(.3,.7,.3,1)}
+@keyframes cv86Ink{0%{clip-path:inset(-20% 0 -20% 100%)}100%{clip-path:inset(-20% -10% -20% -10%)}}
+@media (prefers-reduced-motion:reduce){${B} #cv86Song b{animation:none!important}}
+html.cv80calm #cv86Song b{animation:none!important}
 /* ── 적 이름 ── */
 ${B} #phase1-labels{clip-path:inset(calc(20px*var(--cv)) 0 calc(96px*var(--cf)) 0)!important}
 ${B} #phase1-labels>*:not(.n93){font-size:calc(11px*(.4 + .6*var(--cv)))!important;text-shadow:0 0 2px #050303,0 1px 2px #050303,0 0 6px #050303!important;filter:brightness(1.18)}
@@ -123,7 +153,7 @@ ${H} #panel.r1770 :is(.info>p,.info>p b){font-size:calc(11.6px*var(--cv))!import
 ${H}.r2293.r1085Ink.r1086Hanji :is(#r1487Card,#r1487Hud .r87-panel){zoom:var(--cw)!important}
 `;
 // 기기를 가리지 않는 것: 창 위로, 다음 지역 그림이 걷히는 동안 그 위로 비치던 싸움 자막
-const ALL='html.cv80 body.r3335Win #r450Beat,html.cv80.cv80veil #r450Beat{opacity:0!important;visibility:hidden!important;transition:none!important}html.cv80 body #r450Beat.cv80up'+N+'{bottom:min(var(--cvTip,25vh),72vh)!important;transform:translateX(-50%)!important}@media (min-width:800px){html.cv80 body #r450Beat.cv80up'+N+'{width:max-content!important;max-width:94vw!important;padding-top:2px!important;padding-bottom:2px!important}}';
+const ALL='html.cv80:not(.r4180)'+N+' body:not(.mobile-live-r63) footer #manualBonusR274{padding:3px 26px!important;opacity:1!important;color:#f2dca8!important;background:radial-gradient(closest-side,rgba(6,5,7,.94),rgba(6,5,7,.82) 58%,rgba(6,5,7,0))!important;text-shadow:0 0 3px #000,0 1px 3px #000!important}'+'html.cv80 body.r3335Win #r450Beat,html.cv80.cv80veil #r450Beat{opacity:0!important;visibility:hidden!important;transition:none!important}html.cv80 body #r450Beat.cv80up'+N+'{bottom:min(var(--cvTip,25vh),72vh)!important;transform:translateX(-50%)!important}@media (min-width:800px){html.cv80 body #r450Beat.cv80up'+N+'{width:max-content!important;max-width:94vw!important;padding-top:2px!important;padding-bottom:2px!important}}';
 const pc=()=>innerWidth>=1000&&!D.body?.classList.contains('mobile-live-r63')&&!G(()=>matchMedia('(pointer:coarse)').matches,false);
 const flag=(e,c,v)=>{if(e&&e.classList.contains(c)!==!!v)e.classList.toggle(c,!!v);};
 let shape='';
@@ -147,6 +177,10 @@ function line(){const bar=D.querySelector('footer .hotbar');if(!bar)return;let b
  for(const key of left){const c=cells.get(key);c.e.remove();cells.delete(key);if(said===c)said=null;}
  if(said&&now-said.at>1800){flag(said.e,'say',false);said=null;}
  const a=$('awakeText');flag(a,'cv80off',/^(EGO|사몽)\s*\d+초$/.test(a?.textContent||''));flag(D.documentElement,'cv80calm',G(()=>!!settings.reducedMotion,false));}
+// ── 음악 쪽지·나침반(R4186) ──
+let sung='';function song(){const n=$('r1141Narr'),w=n?.querySelector('.w');if(!w||!n.classList.contains('music'))return;const t=n.querySelector('.t')?.textContent||'';let e=$('cv86Song');if(e&&sung===t)return;const q=songOf(t);if(!q)return;sung=t;
+ if(!e){e=D.createElement('div');e.id='cv86Song';e.append(D.createElement('b'),D.createElement('i'),D.createElement('p'));w.appendChild(e);}const [b,i,p]=e.children;b.textContent=q.title;i.textContent=q.by;p.textContent=q.desc;}
+function near(){const n=$('navCompassR100');if(n)flag(n,'cv86near',nearOf(n.querySelector('.dist')?.textContent));}
 // ── 보스 띠 ──
 // 중간 보스가 가까이 있으면 엔진이 띠를 보이지만 체력은 '교전' 중에만 채웠다 → 보이는 동안은 늘 같은 규칙으로 채운다
 function bossFill(){const w=$('bossbar'),f=$('bossHP');if(!w||!f||w.classList.contains('hidden')||G(()=>room.engaged,true))return;const e=G(()=>liveEnemies().find(e=>e.boss||e.midboss),null);if(!e||!(e.maxHp>0))return;const v=clamp(e.hp/e.maxHp*100,0,100)+'%';if(f.style.width!==v){f.style.width=v;stats.bars++;}if(active)G(()=>W.__STORYWORLD_R66__.updateBossHP(e));/* 숫자 줄은 띠를 18픽셀로 키워 휴대폰에서 물결 표시와 닿는다 → PC 만 */}
@@ -155,15 +189,17 @@ if(typeof updateHUD==='function'){const base=updateHUD;updateHUD=function(...a){
 // R4181: 재해 이름이 가운데 큰 글자와 아래 안내로 두 번 나오던 것 → 큰 글자가 떠 있으면 안내는 쉰다
 if(typeof toast==='function'){const base=toast;toast=function(t,...a){if(want&&G(()=>{const b=$('r1468Banner');return b&&b.style.opacity!=='0'&&saidBig(String(t),b.textContent);},false)){stats.hushed=(stats.hushed||0)+1;return;}return base.call(this,t,...a);};}
 // R4181: 보스가 분신을 내면 같은 이름 두셋이 '· 분신'까지 달고 포개졌다 → 이름은 본체에만. 몸과 체력 줄은 그대로
-if(typeof drawEnemy==='function'){const base=drawEnemy;drawEnemy=function(e,...a){if(!want||!e||!e.r61Clone||typeof ctx!=='object'||!ctx)return base.call(this,e,...a);
+/* R4187: 위 띠에 이름이 크게 있는 보스는 머리 위 작은 이름을 쉰다(투구와 겹쳤다). 휴대폰은 그대로 */
+const named=e=>(e.boss||e.midboss)&&!D.body?.classList.contains('mobile-live-r63')&&(()=>{const w=$('bossbar'),t=$('bossTitle');return !!w&&!!t&&!w.classList.contains('hidden')&&t.textContent.includes(String(e.name));})();
+if(typeof drawEnemy==='function'){const base=drawEnemy;drawEnemy=function(e,...a){if(!want||!e||!(e.r61Clone||G(()=>named(e),false))||typeof ctx!=='object'||!ctx)return base.call(this,e,...a);
  const c=ctx,own=Object.prototype.hasOwnProperty.call(c,'fillText'),f=c.fillText,mute=String(e.name);c.fillText=function(t,...q){if(String(t)===mute)return;return f.call(this,t,...q);};try{return base.call(this,e,...a);}finally{if(own)c.fillText=f;else delete c.fillText;}};}
 /* 처음 배우는 안내(#x2071 '베기')와 싸움 자막이 같은 자리에 떠서 두 글이 포개졌다 → 안내가 떠 있으면 자막이 그 위로 올라선다. 안내가 먼저 걷혀도 그 문장이 끝날 때까지는 내려오지 않는다 */
 let tipUp=0;function clearTip(){const b=$('r450Beat'),t=$('x2071');if(!b)return;const seen=+b.style.opacity>0;
  if(t&&t.classList.contains('on')){const r=t.getBoundingClientRect();if(r.height)tipUp=Math.max(seen?tipUp:0,Math.round(W.innerHeight-r.top+8));}else if(!seen)tipUp=0;
  const v=tipUp?tipUp+'px':'';if(b.style.getPropertyValue('--cvTip')!==v)v?b.style.setProperty('--cvTip',v):b.style.removeProperty('--cvTip');flag(b,'cv80up',!!v);}
-function step(){try{fit();if(want)flag(D.documentElement,'cv80veil',!!D.querySelector('.r2066fade,#r1138Curtain'));if(want)clearTip();if(active){line();bossName();}}catch(e){fail(e);}}
+function step(){try{fit();if(want)flag(D.documentElement,'cv80veil',!!D.querySelector('.r2066fade,#r1138Curtain'));if(want)clearTip();if(active){line();bossName();song();near();}}catch(e){fail(e);}}
 W.addEventListener?.('resize',()=>{try{fit();}catch(e){fail(e);}});
 step();setInterval(step,200);
 function set(v){want=v!==false;G(()=>want?localStorage.removeItem(KEY):localStorage.setItem(KEY,'off'));fit();if(active)step();else if(!want)$('bossTitle')?.classList.remove('cv80ink');return want;}
-W.__STORYWORLD_COMBAT_VIEW_R4180__=Object.freeze({revision:REV,KEY,set,on:()=>active,k:()=>k,scaleOf,rowsOf,artOf,inspect:()=>({revision:REV,want,active,scale:shape,cells:[...cells.keys()],stats:{...stats},lastError})});
+W.__STORYWORLD_COMBAT_VIEW_R4180__=Object.freeze({revision:REV,KEY,set,on:()=>active,k:()=>k,scaleOf,rowsOf,artOf,songOf,nearOf,inspect:()=>({revision:REV,want,active,scale:shape,cells:[...cells.keys()],stats:{...stats},lastError})});
 })();
