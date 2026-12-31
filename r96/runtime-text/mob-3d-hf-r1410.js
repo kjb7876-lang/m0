@@ -616,6 +616,7 @@ function load(id){
   const cache=new Map();gltf.scene.traverse(o=>{if(!o.isMesh)return;const one=src=>{if(!cache.has(src)){const m=tone(src,id);if(isFx(src)){m.opacity=FX_ALPHA;m.blending=T.AdditiveBlending;m.depthWrite=false;m.alphaTest=0;m.userData.r1450Fx=true;}cache.set(src,m);}return cache.get(src);};o.material=Array.isArray(o.material)?o.material.map(one):one(o.material);if((Array.isArray(o.material)?o.material:[o.material]).some(m=>m.userData?.r1450Fx))o.userData.r1450Fx=true;});
   gltf.scene.updateMatrixWorld(true);const box=new T.Box3().setFromObject(gltf.scene,true);const minY=Number.isFinite(box.min.y)?Math.min(0,box.min.y):0;
   const fin=v=>Number.isFinite(v)?v:0;if(castClip)clips.cast=castClip;
+  /* R4201: 기둥처럼 서 있던 몹은 팔을 벌린 싸움 자세로 */if(!card)window.__STORYWORLD_MOB_BOLD_R4201__?.stance?.(id,{scene:gltf.scene,clips,T,height:box.max.y-box.min.y,at:clips.attack.duration*(STRIKE[id]||.5)});
   /* R4200: 준비할 때 빈손을 내밀지 않게 하고 치는 손끝을 기억한다 */const hand=card?null:window.__STORYWORLD_STRIKE_HAND_R4200__?.tune?.({scene:gltf.scene,attack:clips.attack,idle:clips.idle,T,at:clips.attack.duration*(STRIKE[id]||.5)})||null;
   /* R4201: 예고는 크게 당기고 맞으면 크게 젖혀지게 한 번 굽는다 */if(!card)window.__STORYWORLD_MOB_BOLD_R4201__?.tune?.(id,{scene:gltf.scene,attack:clips.attack,hit:clips.hit,T,at:clips.attack.duration*(STRIKE[id]||.5),hand,height:box.max.y-box.min.y});
   Object.assign(k,{hand,state:'ready',scene:gltf.scene,clips,card,SU:M.SU,mats:[...cache.values()],ink:new Map(),minY,height:Math.max(.2,Number.isFinite(box.max.y)?box.max.y-minY:1.7),

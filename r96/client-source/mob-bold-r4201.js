@@ -9,8 +9,8 @@ let on=true,lastError=null;try{on=localStorage.getItem('storyworld.r4201.bold')!
 const stats={tuned:0,errors:0,ms:0};
 /* 자세 하나: back·down 골반을 뒤로·아래로(키의 비율), lean 윗몸 젖힘(도, 뒤 +), twist 치는 쪽 어깨를 뒤로(도), head 머리 젖힘, tip 온몸 기울기(뒤 +), arm 치는 팔 방향, off 다른 팔 방향 [바깥, 위, 앞, 얼마나]
    still 팔을 들어도 손에 쥔 것은 세운 그대로(지팡이·창), blade 날끝이 향할 곳 [바깥, 위, 앞, 얼마나] */
-const UP=[.30,.92,-.35],COCK=[.80,.30,-.62];
-const AIM={back:.09,down:.07,lean:13,twist:20,head:-6,tip:0,arm:[...UP,.85],off:null};
+const UP=[.38,.95,.02],COCK=[.80,.30,-.62];
+const AIM={back:.09,down:.07,lean:13,twist:20,head:-6,tip:0,arm:[...UP,1],off:null};
 const HITP={back:.12,down:.05,lean:24,twist:16,head:22,tip:4,arm:[.85,.25,.30,.55],off:[.85,.35,.10,.55]};
 const LAND={back:-.05,down:.02,lean:-8,twist:-8,head:4,tip:0,arm:null,off:null};
 const END={back:-.04,down:.03,lean:-10,twist:-18,head:0,tip:0,arm:[-.35,-.55,.55,.55],off:null};
@@ -28,7 +28,10 @@ each('rootTracker,swampTracker,ramDemon',{aim:false,end:{arm:null,twist:-26,lean
 each('ashMoth,swampSpirit,circleAngel,clothWatcher,prideMask,glassWraith2,denialRemnant,ruinCore,refusalMask,superegoEroded',{fly:true});
 /* 얼굴이 곧 몸인 가면은 하늘을 보지 않게 조금만 젖힌다 */TABLE.refusalMask={fly:true,aim:{tip:4,lean:0,head:0,twist:14,back:.22,down:-.10},hit:{tip:6,lean:4,head:4,twist:24,back:.24,down:-.12},land:{tip:-3,lean:0},end:{tip:-2,lean:0}};
 TABLE.eggKeeper={aim:false,hit:{back:.15,down:.07,lean:14,tip:8},end:{back:-.10,down:.05,twist:-14}};TABLE.mudSpider={aim:false,hit:{back:.14,tip:8},end:{back:-.10,down:-.06,lean:0,tip:12,twist:-44}};TABLE.scentTracker={aim:{back:.03,down:.05,lean:14,twist:0,tip:10,arm:null},end:{back:-.12,down:.01,lean:0,twist:-24}};
-for(const k of ['hellgateSentry','stabilizer'])TABLE[k]={aim:false,end:{back:-.08,twist:-34,lean:-16}};low('pilgrimDemon',{hit:{back:.14,lean:30,twist:0,arm:[.9,.45,.1,.75],off:[.9,.45,.1,.75]}});low('bucklerComrade',{aim:{arm:[...COCK,.5]}});TABLE.wardenKnight={aim:false,end:{twist:-30,arm:[-.6,-.35,.6,.7]}};
+for(const k of ['hellgateSentry','stabilizer'])TABLE[k]={aim:false,end:{back:-.08,twist:-34,lean:-16}};low('pilgrimDemon',{hit:{back:.14,lean:30,twist:0,arm:[.9,.45,.1,.75],off:[.9,.45,.1,.75]}});low('bucklerComrade',{aim:{arm:[...COCK,.5]},hit:{arm:[.85,.05,.30,.35]}});TABLE.wardenKnight={aim:false,end:{twist:-30,arm:[-.6,-.35,.6,.7]}};
+/* 서 있을 때 팔이 몸통에 붙어 기둥처럼 보이던 몹의 싸움 자세: 팔을 벌리고 윗몸을 조금 숙인다. 서기·걷기에 굽고, 공격·피격의 처음과 끝도 같은 자세로 잇는다 */
+const OPEN=[.80,-.58,.18],STANCE={},stand=(names,q)=>names.split(',').forEach(n=>STANCE[n]={back:0,down:.012,lean:-5,twist:0,head:4,tip:0,arm:[...OPEN,.62],off:[...OPEN,.62],...q});
+stand('coatRestrainer,homeSexton,wardenKnight,infectedMedic,namelessComrade,hellgateSentry,stabilizer,bucklerComrade',{});const WIDE=[.95,-.22,.22,.85];stand('infectedMedic,hellgateSentry,stabilizer',{arm:WIDE,off:WIDE});/* 붙잡으려는 두 팔 */stand('coatRestrainer',{arm:[.62,-.50,.60,.85],off:[.70,-.42,.45,.85]});
 const smooth=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x);};
 const mix=(base,q)=>q===false?null:{...base,...(q||{})};
 function rig(scene,T){const by={};scene.traverse(o=>{by[o.name]??=o;});const hips=by.hips||by.body,spine=[by.spine,by.hips&&by.body,by.chest].filter((b,i,a)=>b&&b!==hips&&a.indexOf(b)===i),legs=[];
@@ -62,6 +65,10 @@ function bake(clip,scene,T,R,times,fn){const mixer=new T.AnimationMixer(scene),a
 const grid=(d,n,...more)=>[...new Set([...Array.from({length:n+1},(_,i)=>d*i/n),...more].map(t=>+Math.max(0,Math.min(d,t)).toFixed(5)))].sort((a,b)=>a-b);
 /* 공격의 세 겹: 당김(닿기 전 74% 까지 버팀)·실음(닿는 순간)·끝까지 휘두름(닿고 .1초) */
 const pull=u=>u<.5?smooth(u/.5):u<.74?1:u<1?1-smooth((u-.74)/.26):0,land=(t,hit)=>t<hit?smooth((t/hit-.74)/.26):1-smooth((t-hit-.05)/.22),over=(t,hit)=>t<=hit?0:t<hit+.1?smooth((t-hit)/.1):1-smooth((t-hit-.13)/.24),jolt=(t,d)=>t<.05?smooth(t/.05):t<.12?1:1-smooth((t-.12)/Math.max(.05,d-.12));
+/* 모델을 읽자마자(손 맞추기 앞) 부른다 */
+function stance(id,{scene,clips,T,height,at}){const P=on&&Object.hasOwn(STANCE,id)?STANCE[id]:null;if(!P||!scene||!T)return false;try{const R=rig(scene,T);if(!R.hips||!R.arm.L[0]||!R.arm.R[0])return false;scene.updateMatrixWorld(true);
+ for(const c of [clips.idle,clips.walk])bake(c,scene,T,R,grid(c.duration,24),()=>add(R,T,P,1,height,'R',false));
+ const d=clips.attack.duration,h=clips.hit.duration;bake(clips.attack,scene,T,R,grid(d,40,at),t=>add(R,T,P,t<at?1-smooth(t/at/.4):smooth((t-at-.22)/Math.max(.05,d-at-.24)),height,'R',false));bake(clips.hit,scene,T,R,grid(h,24,.03,.05,.08,.12),t=>add(R,T,P,1-jolt(t,h),height,'R',false));return true;}catch(e){stats.errors++;lastError=String(e?.stack||e).slice(0,300);return false;}}
 /* 한 종류에 한 번. hand = R4200 tune 의 결과(치는 팔) */
 function tune(id,{scene,attack,hit,T,at,hand,height}){const Q=on&&Object.hasOwn(TABLE,id)?TABLE[id]:null;if(!Q||!scene||!T)return false;const t0=performance.now();try{
  const R=rig(scene,T);if(!R.hips)return false;R.tip=hand?.grip?.[0];scene.updateMatrixWorld(true);const tall=()=>{const b=new T.Box3().setFromObject(scene,true);return b.max.y-b.min.y;},H=Math.max(.2,height>0?height:tall()),both=hand?.side==='both'||Q.both===true,side=Q.side||(hand?.side==='L'||hand?.side==='R'?hand.side:R.arm.R[0]?'R':''),b=Q.fly?fly:{aim:AIM,land:LAND,end:END,hit:HITP},keep=hand?.held&&Q.free!==true?{arm:null,off:null}:{};
@@ -69,5 +76,5 @@ function tune(id,{scene,attack,hit,T,at,hand,height}){const Q=on&&Object.hasOwn(
   bake(attack,scene,T,R,grid(d,40,at,at*.74,at*.87,at+.05,at+.1),t=>{add(R,T,A,pull(t/at),H,side,both);add(R,T,L,land(t,at),H,side,both);add(R,T,E,over(t,at),H,side,both);});}
  if(hit&&Q.hit!==false){const P={...mix(b.hit,Q.hit),...keep},d=hit.duration;bake(hit,scene,T,R,grid(d,24,.03,.05,.08,.12),t=>add(R,T,P,jolt(t,d),H,side||'R',false,jolt(Math.max(0,t-.03),d)));}
  stats.tuned++;stats.ms+=performance.now()-t0;return true;}catch(e){stats.errors++;lastError=String(e?.stack||e).slice(0,300);return false;}}
-window.__STORYWORLD_MOB_BOLD_R4201__=Object.freeze({revision:REV,tune,table:TABLE,set:v=>on=!!v,on:()=>on,inspect:()=>({on,stats:{...stats},lastError})});
+window.__STORYWORLD_MOB_BOLD_R4201__=Object.freeze({revision:REV,tune,stance,table:TABLE,set:v=>on=!!v,on:()=>on,inspect:()=>({on,stats:{...stats},lastError})});
 })();
