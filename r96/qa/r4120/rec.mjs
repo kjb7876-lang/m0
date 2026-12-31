@@ -1,6 +1,6 @@
 // node rec.mjs <zone> <hero> <sec> <outbase> [boss] [seed]   실제 시간에 맞춰 싸움을 돌리며 마지막 소리(압축기 뒤, 양쪽 귀)를 받아 적는다
 import {createRequire} from 'node:module';import fs from 'node:fs';import path from 'node:path';
-const {chromium}=createRequire('/home/user/m0/x.js')('playwright');const ROOT=process.env.ROOT||'/home/user/m0/r96';
+const {chromium}=createRequire(import.meta.url)('playwright');const ROOT=process.env.ROOT||new URL('../../',import.meta.url).pathname.replace(/\/$/,'');
 const [,,ZONE,HERO,SEC,OUT,BOSS,SEED]=process.argv;const t0=Date.now(),lg=(...m)=>console.log(ZONE,HERO,((Date.now()-t0)/1000).toFixed(0),...m);
 const b=await chromium.launch({args:['--autoplay-policy=no-user-gesture-required']});const cx=await b.newContext({viewport:{width:480,height:270}});
 await cx.addInitScript(o=>{for(const [k,v] of Object.entries({'storyworld.r183.scene3d':'{"on":false}','storyworld.r663.skillgrowth':'{"on":false}','storyworld.r1275.unlock':'0',...o}))localStorage.setItem(k,v);},JSON.parse(process.env.INIT||'{}'));

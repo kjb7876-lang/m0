@@ -1,6 +1,6 @@
-import {createRequire} from 'node:module';import fs from 'node:fs';const {chromium}=createRequire('/home/user/m0/x.js')('playwright');
+import {createRequire} from 'node:module';import fs from 'node:fs';const {chromium}=createRequire(import.meta.url)('playwright');
 const b=await chromium.launch();const p=await b.newPage();await p.goto('http://127.0.0.1:4410/m0/assets/r308/bgm/index.json');
-await p.evaluate(()=>{window.document.readyState;});await p.addScriptTag({content:fs.readFileSync('/home/user/m0/r96/client-source/sound-space-r4120.js','utf8')});
+await p.evaluate(()=>{window.document.readyState;});await p.addScriptTag({content:fs.readFileSync(new URL('../../client-source/',import.meta.url).pathname+'sound-space-r4120.js','utf8')});
 console.log(await p.evaluate(async()=>{const X=window.__STORYWORLD_SOUND_SPACE_R4120__,P=X.pure,out={};
  let t=performance.now();for(const s of Object.values(P.SPACES))P.ir(48000,s);out.irMsEach=((performance.now()-t)/14).toFixed(1);
  const run=async mode=>{const sec=30,ac=new OfflineAudioContext(2,48000*sec,48000),m=ac.createGain(),c=ac.createDynamicsCompressor();m.connect(c);c.connect(ac.destination);const nb=ac.createBuffer(1,24000,48000),d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.exp(-i/6000)*.3;

@@ -80,7 +80,8 @@ const walks=new WeakMap(),STRIDE=1.7;
 function walkers(){if(!G(()=>started&&!modal&&!loading,false))return;for(const e of G(()=>room.enemies,[])||[]){if(!e?.boss||!(e.hp>0)||clone(e)||e.spawnState==='hidden'||e.spawnState==='dead')continue;const w=walks.get(e)||{x:e.x,y:e.y,d:0};const d=Math.hypot(e.x-w.x,e.y-w.y);w.x=e.x;w.y=e.y;walks.set(e,w);if(!(d>.01)||d>1.2)continue;
   w.d+=d;if(w.d<STRIDE)continue;w.d%=STRIDE;if(Math.hypot(e.x-player.x,e.y-player.y)>12||!heavy(e))continue;at(e);if(play('r4124BossStep'))stats.steps++;}}
 function bossFell(){dipAt=now();}
-function fell(e){bossFell();stats.falls++;const spot={x:e.x,y:e.y};setTimeout(()=>{at(spot);play('r4124BossFall',true);},220);}
+let fellAt=-1e9;
+function fell(e){const t=now();if(!e.boss&&t-fellAt<2)return;/* 중간보스가 잇달아 쓰러질 때는 하나만 */fellAt=t;bossFell();stats.falls++;const spot={x:e.x,y:e.y};setTimeout(()=>{at(spot);play('r4124BossFall',true);},220);}
 /* 보스 국면(R1641 이 부른다). 못 내면 false 라 예전 소리가 난다 */
 function phase(e){if(!on)return false;at(e);const ok=play('r4124BossTurn');if(ok)stats.turns++;return ok;}
 /* 첫 보스 무대(R2460)의 심장·땅울림. 코드로 만든 34~68Hz 저음 대신 녹음으로 */
@@ -89,7 +90,7 @@ function stage(name,v,d){if(!on||!(v>0))return false;return play(name==='heart'?
 let installed=false;
 function install(){if(installed||!on)return;installed=true;apply();const hold=(base,e,self,args)=>{const p=cur;cur=e||p;try{return base.apply(self,args);}finally{cur=p;}};
  if(typeof hitEnemy==='function'){const b=hitEnemy;hitEnemy=function(e){return hold(b,e,this,arguments);};}
- if(typeof killEnemy==='function'){const b=killEnemy;killEnemy=function(e){const fresh=!!e&&!e.deadRecorded&&e.boss&&!clone(e),r=hold(b,e,this,arguments);try{if(fresh&&e.deadRecorded)fell(e);}catch(x){fail(x);}return r;};}
+ if(typeof killEnemy==='function'){const b=killEnemy;killEnemy=function(e){const fresh=!!e&&!e.deadRecorded&&(e.boss||e.midboss)&&!clone(e),r=hold(b,e,this,arguments);try{if(fresh&&e.deadRecorded)fell(e);}catch(x){fail(x);}return r;};}
  if(typeof makeShot==='function'){const b=makeShot;makeShot=function(x,y){return hold(b,{x,y},this,arguments);};}
  let last=now();setInterval(()=>{const t=now();step(t-last);last=t;},100);}
 if(on){apply();if(typeof setupAudio==='function'){const b=setupAudio;setupAudio=function(){const r=b.apply(this,arguments);try{apply();}catch(e){fail(e);}return r;};}

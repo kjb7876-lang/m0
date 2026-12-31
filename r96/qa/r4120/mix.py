@@ -1,12 +1,13 @@
 import json,sys,numpy as np,subprocess,os
+R96=os.path.abspath(os.path.join(os.path.dirname(__file__),'../..'))+'/'
 # mix.py base [out.wav] : 받아 적은 효과음 + 그때의 배경 음악 크기로 섞고 크기를 잰다
 base=sys.argv[1];d=json.load(open(base+'.json'));sr=int(d['sr']);L=np.fromfile(base+'.L.s16','<i2')/32767;R=np.fromfile(base+'.R.s16','<i2')/32767
 fx=np.stack([L,R]);n=fx.shape[1];off=d['cap0'] or 0
-idx=json.load(open('/home/user/m0/r96/hospital-three-pc/site/assets/r308/bgm/index.json'))['tracks'];mus=np.zeros_like(fx);t=np.arange(n)/sr+off
-site='/home/user/m0/r96/hospital-three-pc/site/'
+idx=json.load(open(R96+'hospital-three-pc/site/assets/r308/bgm/index.json'))['tracks'];mus=np.zeros_like(fx);t=np.arange(n)/sr+off
+site=R96+'hospital-three-pc/site/'
 ids={x[0] for m in d['music'] for x in m[1] if x[0]}
 for i in ids:
-  p=idx[i]['path'];p=next(q for q in(site+p,'/home/user/m0/r96/'+p,'/home/user/m0/r96/runtime-text/'+p) if os.path.exists(q))
+  p=idx[i]['path'];p=next(q for q in(site+p,R96+p,R96+'runtime-text/'+p) if os.path.exists(q))
   act=[m for m in d['music'] if any(x[0]==i and x[1]>.001 for x in m[1])]
   if not act:continue
   st=d['music'][0][2] if len(d['music'][0])>2 else 0
