@@ -16,7 +16,7 @@ function put(D,base,q,feet){const names=art(q,feet).map((row,i)=>{const n='r4015
 function apply(D){if(!D?.zone||!D.atlas||!D.art||!DATA.atlas)return 0;let n=0;const made=new Map();
  // 불꽃: 이름의 끝 글자(a~f)가 시작 칸을 정하던 것을 지켜, 이웃끼리 다른 칸에서 타기 시작한다
  const fire=name=>{const m=/^(s[45]_fire\d(?:_[nw])?)([a-f])$/.exec(name),q=m&&DATA.fire[m[1]];if(!q||!D.art[name])return null;let L=made.get(m[1]);if(!L)made.set(m[1],L=put(D,m[1],q,D.art[name][7]||[]));const k=Math.round(LETTER.indexOf(m[2])*L.length/6);return[...L.slice(k),...L.slice(0,k)];};
- for(let[id,z]of Object.entries(D.zone)){let props=null;for(const[i,q]of(z?.props||[]).entries()){const F=prefs.flame&&q?.[3]?.seq&&fire(q[0]);if(!F)continue;(props||(props=z.props.slice()))[i]=[q[0],q[1],q[2],{...q[3],seq:F,fps:12}];n++;}
+ for(let[id,z]of Object.entries(D.zone)){let props=null;for(const[i,q]of(z?.props||[]).entries()){const F=prefs.flame&&q?.[3]?.seq&&fire(q[0]);if(!F)continue;const o=D.art[q[0]];(props||(props=z.props.slice()))[i]=[q[0],q[1],q[2],{...q[3],seq:F,fps:12,drop:(o[4]-o[6])/D.atlas[o[0]][3]/34}];n++;}
   if(id===RG&&prefs.michaela&&DATA.mk){const i=(props||z.props).findIndex(q=>q?.[0]==='rg_michaela'&&!q[3]?.seq),w=z.wire?.[0];if(i>=0&&w?.[5]?.length===12){props||(props=z.props.slice());const F=put(D,'mk',DATA.mk,D.art.rg_michaela[7]);D.art.rg_michaela=D.art[F[0]];props[i]=['rg_michaela',props[i][1],props[i][2],{seq:F,fps:8,phase:0}];D.zone[id]=z={...z,wire:[[...w.slice(0,6),{fps:8,tips:DATA.tips}],...z.wire.slice(1)]};n++;}}
   if(props)D.zone[id]={...D.zone[id],props};}
  // 칸 여섯의 이름을 그대로 쓰는 곳(첫 칸 크기·앞뒤 셈)도 새 그림을 본다

@@ -124,3 +124,79 @@ exit 0
 == node r96/qa/r3930/r3930-cpu-check.cjs
 R3930 cpu: 29/29 통과
 exit 0
+
+== 앞뒤 차례 고친 뒤: r4015-cpu·fire·r3930·r3615~r3618·r162x~r174x CPU 검사
+r1681-cpu-check.cjs exit 0 141/141
+r1643-cpu-check.cjs exit 0 211/211 통과
+r1647-cpu-check.cjs exit 0 42 통과, 0 실패
+r1677-cpu-check.cjs exit 0 89/89
+r1636-cpu-check.cjs exit 0 PASS r1636 56/56
+r1620-cpu-check.cjs exit 0 R1620 CPU 2017/2017 통과
+r1621-cpu-check.cjs exit 0 R1621 CPU 55/55 통과
+r1622-cpu-check.cjs exit 0 R1622 32/32 통과
+r1623-cpu-check.cjs exit 0 R1623 43/43 통과
+r1624-cpu-check.cjs exit 0 R1624 64/64 통과
+r1625-cpu-check.cjs exit 0 R1625 63/63 통과
+r1626-cpu-check.cjs exit 0 R1626 55/55 통과
+r1627-cpu-check.cjs exit 0 R1627 41/41 통과
+r1628-cpu-check.cjs exit 0 R1628 74/74 통과
+r1629-cpu-check.cjs exit 0 R1629 75/75 통과
+r1630-cpu-check.cjs exit 0 R1630 59/59 통과
+r1631-cpu-check.cjs exit 0 R1631 79/79 통과
+r1632-cpu-check.cjs exit 0 R1632 59/59 통과
+r1633-cpu-check.cjs exit 0 R1633 65/65 통과
+r1634-cpu-check.cjs exit 0 R1634 62/62 통과
+r1635-cpu-check.cjs exit 0 R1635 61/61 통과
+r1637-cpu-check.cjs exit 0 R1637 53/53 통과
+r1640-cpu-check.cjs exit 0 R1640 CPU 368/368 통과
+r1649-cpu-check.cjs exit 0 R1649 80 통과, 0 실패
+r1650-cpu-check.cjs exit 0 R1650 pass 27 fail 0
+r1651-cpu-check.cjs exit 0 R1651 pass 57 fail 0
+r1652-cpu-check.cjs exit 0 R1652 CPU 52/52 ok
+r1653-cpu-check.cjs exit 0 R1653 CPU 80/80 ok
+r1654-cpu-check.cjs exit 0 R1654 CPU 98/98 ok
+r1656-cpu-check.cjs exit 0 R1656 cpu 25/25
+r1670-cpu-check.cjs exit 0 R1670 78/78
+r1671-cpu-check.cjs exit 0 R1671 103/103
+r1672-cpu-check.cjs exit 0 R1672 108/108 통과
+r1674-cpu-check.cjs exit 0 R1674 134/134 통과
+r1676-cpu-check.cjs exit 0 R1676 56/56 통과
+r1682-cpu-check.cjs exit 0 R1682 cpu 115/115 통과
+r1684-cpu-check.cjs exit 0 R1684 cpu 114/114 통과
+r1685-cpu-check.cjs exit 0 R1685 CPU 84/84
+r1689-cpu-check.cjs exit 0 R1689 cpu: 33/33
+r1690-cpu-check.cjs exit 0 R1690 59/59
+r1691-cpu-check.cjs exit 0 R1691 9/9
+r1692-cpu-check.cjs exit 0 R1692 18/18
+r1693-cpu-check.cjs exit 0 R1693 cpu 45/45
+r1694-cpu-check.cjs exit 0 R1694 cpu 38/38
+r1695-cpu-check.cjs exit 0 R1695 cpu 28/28
+r1698-cpu-check.cjs exit 0 R1698 14/14
+r1740-cpu-check.cjs exit 0 R1740 cpu: 156/156 passed
+r1740-doors-cpu-check.cjs exit 0 R1740 doors cpu: 33/33 passed
+r1740-kairo-walls-cpu-check.cjs exit 0 R1740 kairo walls cpu: 52/52 passed
+r1740-noose-cpu-check.cjs exit 0 R1740 noose cpu: 9/9 passed
+r1740-plans-cpu-check.cjs exit 0 R1740 plans cpu: 258/258 passed
+r1740-regions-cpu-check.cjs exit 0 R1740 regions cpu: 1137/1137 passed
+r1740-rests-cpu-check.cjs exit 0 R1740 rests cpu: 73/73 passed
+r1740-sights-cpu-check.cjs exit 0 R1740 sights cpu: 133/133 passed
+r1740-teeth-cpu-check.cjs exit 0 R1740 teeth cpu: 169/169 passed
+r1740-wall-aspect-cpu-check.cjs exit 0 R1740 wall aspect cpu: 21/21 passed
+r1740-walls-cpu-check.cjs exit 0 R1740 walls cpu: 104/104 passed
+r1740-wards-cpu-check.cjs exit 0 R1740 wards cpu: 101/101 passed
+r1741-cpu-check.cjs exit 0 R1741 boss rooms cpu: 976/976 passed
+r1741-veil-cpu-check.cjs exit 0 R1741 veil cpu: 64/64 passed (물건 371개)
+r1742-ward-gate-cpu-check.cjs exit 0 R1742 ward gate cpu: 55/55 passed
+r1743-ward-boss-rooms-cpu-check.cjs exit 0 R1743 ward boss rooms cpu: 88/88 passed
+r1746-hidden-cpu-check.cjs exit 0 R1746 hidden cpu: 313/313 passed (물건 4841개, 60% 넘게 가림 1, 30% 넘게 가림 24)
+r1747-front-cpu-check.cjs exit 0 R1747 front cpu: 20/20 passed
+r1748-small-flaws-cpu-check.cjs exit 0 R1748 small flaws cpu: 9/9 passed
+r3930-cpu-check.cjs exit 0 R3930 cpu: 29/29 통과
+r1655-cpu-check.cjs exit 0 {"pass":true,"checks":70,"failed":0}
+r1646-cpu-check.cjs exit 0 {"passed":131,"failed":0}
+r3618-cpu-check.cjs exit 0 통과 129/129
+r3617-cpu-check.cjs exit 0 통과 164/164
+r3616-cpu-check.cjs exit 0 통과 20/20
+r3615-cpu-check.cjs exit 0 통과 44/44
+r4015-cpu-check.cjs exit 0 통과 65/65
+r4015-fire-check.py exit 0 통과 7/7

@@ -52,7 +52,7 @@ const memo=new WeakMap();
 /* R1747 앞 모서리: 발밑 네모의 맨 앞(+x·+y) 끝. 벽에 건 것은 벽 면 하나만 본다. 천장에 매단 것(up)은 적지 않는다(옛 셈) */
 function frontOf(q,a,o,drop){if(o.w)return o.w==='n'?[1e6,q[2]+.02]:[q[1]+.02,1e6];if(o.front)return o.front;/* 다른 소품 위에 얹은 것(R3618)은 밑의 것과 같은 모서리 */if(o.up)return null;const f=a[7]||[],x=f.length?Math.max(...f.map(b=>b[2])):drop,y=f.length?Math.max(...f.map(b=>b[3])):drop;return[q[1]+(o.flip?y:x),q[2]+(o.flip?x:y)];}
 function rowsOf(r){const z=specOf(r);if(!z)return null;const L=r.exploration;let m=memo.get(L);if(m?.z===z)return m;
- let rows=(z.props||[]).map((q,i)=>{const a=q&&D.art[q[0]];if(!a)return null;const o=q[3]||{},k=D.atlas[a[0]][3],drop=(a[4]-a[6])/k/34;
+ let rows=(z.props||[]).map((q,i)=>{const a=q&&D.art[q[0]];if(!a)return null;const o=q[3]||{},k=D.atlas[a[0]][3],drop=o.drop??(a[4]-a[6])/k/34;/* R4015: 그림만 바꾼 불꽃은 앞뒤 차례를 옛 그림의 값으로 */
   return{front:frontOf(q,a,o,drop),id:'r1620:'+keyOf(r)+':'+i,r1620:q[0],path:D.atlas[a[0]][0],x:q[1]+(o.s||0),y:q[2],gx:q[1],gy:q[2],bx:q[1]+drop,by:q[2]+drop,up:o.up||0,flip:!!o.flip,tint:o.f||null,wall:o.w||null,height:a[4]/k,k,
    frame:{path:D.atlas[a[0]][0],assetFrame:{sourceRect:[a[1],a[2],a[3],a[4]],pivot:[a[5],a[4]],visibleHeight:a[4]}},left:a[5]/k,right:(a[3]-a[5])/k,top:a[6]/k,base:(a[4]-a[6])/k,
    solid:false,visible:true,autoTargetEligible6:false,r80PresentationOnly:true,r1620Group:o.g||null,lit:!!z.hand?.length&&/pendant|lamp/.test(q[0])};});

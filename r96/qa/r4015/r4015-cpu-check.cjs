@@ -66,6 +66,8 @@ ok('한 불꽃의 칸은 크기·원점·발밑이 모두 같다(타면서 자�
 ok('막는 네모·빛 자료는 그대로',Object.keys(D0.zone).every(id=>['solid','lamp','vig','glow','ribbon','clue'].every(k=>J(D.zone[id][k])===J(D0.zone[id][k]))));
 ok('불꽃의 발밑 네모(막힘)도 그대로',F1.every(([,,q],i)=>J(D.art[q[0]][7])===J(D0.art[F0[i][2][0]][7])&&J(D.art[q[3].seq[0]][7])===J(D0.art[F0[i][2][0]][7])));
 ok('보랏빛 방(S04)은 보랏빛 그림, 다른 방은 붉은 그림',F1.every(([,,q])=>/^s4/.test(q[0])===/violet/.test(D.atlas[D.art[q[3].seq[0]]?.[0]]?.[0]||'')));
+{const deep=(E,id)=>E.A.rowsOf(room(id)).rows,bad=[];let n=0;for(const id of new Set(F1.map(a=>a[0]))){const a=deep(E0,id),b=deep(E,id);for(const p of b)if(/^r4015_s[45]_fire|^s[45]_fire/.test(p.r1620)&&p.seq){const q=a.find(v=>v.id===p.id);n++;if(!q||Math.abs(q.bx-p.bx)>1e-6||Math.abs(q.by-p.by)>1e-6||J(q.front)!==J(p.front))bad.push([p.id,q?.bx,p.bx,q?.front,p.front]);}}
+ ok('불꽃의 앞뒤 차례(가림)는 옛것과 같다(앞의 액자·장작을 불이 덮지 않는다)',n>=15&&!bad.length,[n,bad.length,...bad.slice(0,2)]);}
 {const id='sz115-S04-13',r=room(id),play=(o={})=>{const e=engine({ready:()=>true,...o,base:{[G]:M,...(o.base||{})}}),row=e.A.rowsOf(r).rows.filter(p=>p.seq);return{e,row,draw(p,t){e.sb.time=t;e.sb.room=r;e.sb.cam={x:p.gx,y:p.gy};e.sb.player.x=p.gx+3;e.sb.player.y=p.gy+3;e.log.frames.length=0;e.sb.drawProp(p);return e.log.frames;}};};
  const a=play(),p=a.row[0],ids=[];let one=true;for(let t=20;t<22.7;t+=1/60){const f=a.draw(p,t);one&&=f.length===1;ids.push(f[0]?.rect.join());}const ch=ids.filter((v,i)=>i&&v!==ids[i-1]).length;
  ok('불꽃 하나는 한 장면에 그림 한 번(옛것과 같은 값)',one);ok('두 바퀴(2.7초) 동안 1초에 12칸씩 열여섯 칸을 모두 지난다',new Set(ids).size===16&&Math.abs(ch/2.7-12)<=1,[new Set(ids).size,ch/2.7]);
