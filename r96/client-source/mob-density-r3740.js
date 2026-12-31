@@ -108,7 +108,7 @@ if(typeof killEnemy==='function'){const base=killEnemy;killEnemy=function(e,...a
 const KILLS=new Set(G(()=>window.__STORYWORLD_STORY_HALF_DMG_R1225__.INSTAKILL,[])),M=new WeakMap(),mem=e=>{let m=M.get(e);if(!m)M.set(e,m={from:-9,sum:0,last:-99,open:0,n:0,at:-99,atk:null});return m;};
 const windOf=a=>fin(a?.castWindup150)?a.castWindup150:+a?.shape154?.windup||0;
 function shake(e,lost){const t=T(),m=mem(e);if(t-m.from>STAGGER.within||t<m.from){m.from=t;m.sum=0;}m.sum+=lost;
- const a=e.attack;if(m.sum<e.maxHp*STAGGER.share||!a||a.storyWorldPose5||a.committed||!(a.elapsed<windOf(a))||t-m.last<STAGGER.again&&t>=m.last)return;
+ const a=e.attack;if(m.sum<e.maxHp*STAGGER.share||!a||a.storyWorldPose5||a.committed||!(a.elapsed<windOf(a))||t-m.last<STAGGER.again&&t>=m.last||window.__STORYWORLD_POISE_R4231__?.holds(e,m,a.elapsed/windOf(a))/* R4231 버티는 힘 */)return;
  m.last=t;m.sum=0;m.open=t+STAGGER.open;m.n=0;m.atk=null;e.attack=null;e.state='idle';e.cd=Math.max(+e.cd||0,STAGGER.open+STAGGER.cd);stats.staggers++;}
 /* 지금 들어가는 한 대를 얼마로 나눴는지. 맞은 값으로 화상·쪼개진 화살을 만드는 안쪽 코드(R535)가 나누기 전 값으로 되돌려 쓴다: 안 그러면 그 피해가 닿을 때 또 나뉜다 */
 let cut=1;

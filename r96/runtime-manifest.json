@@ -105949,8 +105949,8 @@
     },
     {
       "path": "hit-impact-r1553.js",
-      "bytes": 26930,
-      "sha256": "a37ace028856c219d6a823febb4a580307a9c98c052b42e14afe0d6ffd8e97a9"
+      "bytes": 26978,
+      "sha256": "91b7bf2b81073a72d26c05acf7b6b1dfa81e5cbb22303ca36468892ea1c5fc2e"
     },
     {
       "path": "hit-juice-r1560.js",
@@ -106184,8 +106184,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 6638721,
-      "sha256": "4e12b49e2bd9a2339481840976704055f3f2f43018a255d2b7d8f645c06065a3"
+      "bytes": 6638807,
+      "sha256": "a9ccf6f00d7affba6aa15f9cb5d377dec1c541438fd89df354577cf2be002544"
     },
     {
       "path": "ink-chars-r1090.js",
@@ -106349,8 +106349,8 @@
     },
     {
       "path": "manual-bonus-r274.js",
-      "bytes": 8514,
-      "sha256": "ac41e13283b8b6137d5850becdf777f17f21d0f542655cb3fc80f167617af062"
+      "bytes": 9098,
+      "sha256": "c6c12b63f6a3a516fb7dff4f8455f5cfc53372fa54f073efef5e1f862a573991"
     },
     {
       "path": "map-card-r3930.js",
@@ -106619,8 +106619,8 @@
     },
     {
       "path": "mob-density-r3740.js",
-      "bytes": 19570,
-      "sha256": "9a02621257127bc6f81feb3f9f11536f20e3d355ca686c7cb5df30230d85ac7e"
+      "bytes": 19662,
+      "sha256": "29e3139f8ff90aae87f8591d85420f7c8483646700688d3e07c4cb5a64d3a77d"
     },
     {
       "path": "mob-depth-r1689.js",
@@ -106864,8 +106864,8 @@
     },
     {
       "path": "mobile-bonus-r286.js",
-      "bytes": 6976,
-      "sha256": "3c9b0d9900c8fe6f9dbfa29ad0fe0946ccd9835bb8ed5d1e993170ecae9c8724"
+      "bytes": 7155,
+      "sha256": "ab70885679fe4010aedb836e430b51aa15f57bdcec6a7c48f25aa62310513863"
     },
     {
       "path": "mobile-memory-r980.js",
@@ -107269,8 +107269,8 @@
     },
     {
       "path": "play-r113.js",
-      "bytes": 40051,
-      "sha256": "b90b9199f433349fa0ebc0d31d190d0bc9c3000df168008e049884b239e3c297"
+      "bytes": 40099,
+      "sha256": "c99f328134be1a46915361c87c5d13a018fcb37d5fd0e72c4b037c071334c2ef"
     },
     {
       "path": "play-r115.js",
@@ -107281,6 +107281,11 @@
       "path": "play-r169.js",
       "bytes": 34760,
       "sha256": "eb9c0d0306667463271a8e6363574619650c962ee287ba58423f639f1ecd2cd7"
+    },
+    {
+      "path": "poise-r4231.js",
+      "bytes": 3604,
+      "sha256": "3356ea116e45db5241fbe39789240e28afb68b57373488c08fd6de3138a369f1"
     },
     {
       "path": "poison-city-video-r369.js",
@@ -107311,6 +107316,11 @@
       "path": "pos-steady-r1234.js",
       "bytes": 7159,
       "sha256": "ac8c65949ee47caf67b0d738f61d1f80d8320d3bb54e547012b69c26651df66d"
+    },
+    {
+      "path": "power-flow-r4230.js",
+      "bytes": 7945,
+      "sha256": "91cbfb9767272a77c1fd5a35575a01f73ee9e79771e8090fee17302cfbec7327"
     },
     {
       "path": "press-pattern-r1672.js",
@@ -108828,9 +108838,9 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 21765,
-  "totalBytes": 3139473710,
-  "webHTMLSha256": "4e12b49e2bd9a2339481840976704055f3f2f43018a255d2b7d8f645c06065a3",
+  "fileCount": 21767,
+  "totalBytes": 3139486296,
+  "webHTMLSha256": "a9ccf6f00d7affba6aa15f9cb5d377dec1c541438fd89df354577cf2be002544",
   "largest": [
     {
       "path": "index.html",
