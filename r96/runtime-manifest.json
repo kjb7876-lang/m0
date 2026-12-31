@@ -37575,7 +37575,7 @@
     {
       "path": "assets/r1600/gunner-motion.bin",
       "bytes": 260420,
-      "sha256": "9f260d3e56d453752d60faf73334a4ceca25c7a0f02d45ab6511b42782825dfb"
+      "sha256": "9c4878867829126ef8a7dc43ab390386b6a1ddff9ddac22176ca58479877ad30"
     },
     {
       "path": "assets/r1600/hunter-3d.glb",
@@ -37585,7 +37585,7 @@
     {
       "path": "assets/r1600/hunter-motion.bin",
       "bytes": 190852,
-      "sha256": "8f6e0d8be07fd99c5ee4d12e8368eb112bc4f4a3556e582bf286c6734b8b75fc"
+      "sha256": "5504ecd2790828d562410870859c3bc8e75c2a793c2075c754d7e0bebe391ce6"
     },
     {
       "path": "assets/r1600/lauren-3d.glb",
@@ -105094,8 +105094,8 @@
     },
     {
       "path": "disaster-r330.js",
-      "bytes": 141169,
-      "sha256": "d7d1cabe0e807298d77ee1949dea3b85da65ed1bb910875af7636adae5eac289"
+      "bytes": 142448,
+      "sha256": "e431348cd50b5ea597137a2097200bcea0969dd2aaab14c015f26d610e02a8fa"
     },
     {
       "path": "dist/phase1.js",
@@ -105834,8 +105834,8 @@
     },
     {
       "path": "hero-rig-r1600.js",
-      "bytes": 158771,
-      "sha256": "1b787b8c542b16cf0173f321e0e15453f9ad41ad5a9d16e83082e8f4d83362f5"
+      "bytes": 159099,
+      "sha256": "65c77d8896852075035402d822ad818be1d4330dfcdddc1e5edf0a6c929b1cdd"
     },
     {
       "path": "hero-row-r1106.js",
@@ -106184,8 +106184,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 6638721,
-      "sha256": "4e12b49e2bd9a2339481840976704055f3f2f43018a255d2b7d8f645c06065a3"
+      "bytes": 6638765,
+      "sha256": "13a5daa6db6d3fbb87e674969eccee7675ca6e470aed05897c35527455749c6c"
     },
     {
       "path": "ink-chars-r1090.js",
@@ -108024,8 +108024,8 @@
     },
     {
       "path": "skill-sig-r2401.js",
-      "bytes": 13757,
-      "sha256": "9656e024d84ae115419e7a79ad594a493c07a8a5126ca5498c1f364a5baafc31"
+      "bytes": 14305,
+      "sha256": "b8af9f891df084dd244a2ef5d99395d2411d9d607bd509379d81149b663237d9"
     },
     {
       "path": "skill-style-r972.js",
@@ -108059,8 +108059,8 @@
     },
     {
       "path": "slayer-blood-passive-r947.js",
-      "bytes": 30969,
-      "sha256": "cf31875692c351ed9ebee2a96dd7da23484ffb43bd3d518e0d01cb32018cb369"
+      "bytes": 32033,
+      "sha256": "eba0eda9c1835c8b2f61cc1042ad37de8900a50ee0096a8dc49f3c6065c5f8d7"
     },
     {
       "path": "slayer-blood-r425.js",
@@ -108096,6 +108096,11 @@
       "path": "sloth-throw-r1258.js",
       "bytes": 9575,
       "sha256": "f5e2ab8245feb8aeb3b0d919b3b093a0d2ccb8817cc7daa19f86835ab2913a15"
+    },
+    {
+      "path": "solid-fx-r4035.js",
+      "bytes": 25345,
+      "sha256": "7a80a349755e44207682d227de49464eb9dec4084970c40d2ce9c8249b9279ae"
     },
     {
       "path": "spec-probe-r1434.js",
@@ -108828,9 +108833,9 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 21765,
-  "totalBytes": 3139485663,
-  "webHTMLSha256": "4e12b49e2bd9a2339481840976704055f3f2f43018a255d2b7d8f645c06065a3",
+  "fileCount": 21766,
+  "totalBytes": 3139514271,
+  "webHTMLSha256": "13a5daa6db6d3fbb87e674969eccee7675ca6e470aed05897c35527455749c6c",
   "largest": [
     {
       "path": "index.html",
