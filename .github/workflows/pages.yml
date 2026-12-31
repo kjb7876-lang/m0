@@ -1678,6 +1678,7 @@ jobs:
           # R4143·R4144 환도의 이어 베기: 벤 뒤 온몸에 실리는 무게, 전투 화면에서 보이는 칼 자국
           node r96/qa/r4143/r4143-hwando-body-cpu-check.cjs
           HWANDO_BODY=r1583 node r96/qa/r4144/r4144-hwando-stroke-cpu-check.cjs
+          printf '%s\n' A B C D E F G | xargs -P4 -I{} node r96/qa/r4145/r4145-hwando-defence-cpu-check.cjs {}
           node r96/qa/r2575/r2575-stop-now-cpu-check.cjs
           node r96/qa/r2571/r2571-ink-band-cpu-check.cjs
           node r96/qa/r2571/r2571-hwando-hurt-cpu-check.cjs
