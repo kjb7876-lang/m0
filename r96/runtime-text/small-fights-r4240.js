@@ -78,6 +78,6 @@ if(typeof killEnemy==='function'){const base=killEnemy;killEnemy=function(e,...a
 function set(p={}){if(typeof p.on==='boolean')on=p.on;try{localStorage.setItem(KEY,JSON.stringify({on}));}catch(_){}if(!on)G(()=>free(room));return{on};}
 /* 가운데 방에서 한꺼번에 나서는 보통 몹의 수(R1685 가 읽는다). 중간보스는 따로 친다 */
 const leads=r=>planOf(r)&&plans.has(r)?(r.difficultyR63==='hard'||r.difficultyR63==='hell'?2:1):0;
-window.__STORYWORLD_SMALL_FIGHTS_R4240__=Object.freeze({revision:REV,KEY,ZONES,planOf,leads,set,pick,onRally,resume,held:e=>waiting.has(e),spares:r=>G(()=>plans.has(r)?r.enemies.reduce((n,e)=>n+(spare.has(e)&&up(e)?1:0),0):0,0),
+window.__STORYWORLD_SMALL_FIGHTS_R4240__=Object.freeze({revision:REV,KEY,ZONES,planOf,leads,settle:r=>{const p=plans.get(r);if(p&&planOf(r))late(r,p);},set,pick,onRally,resume,held:e=>waiting.has(e),spares:r=>G(()=>plans.has(r)?r.enemies.reduce((n,e)=>n+(spare.has(e)&&up(e)?1:0),0):0,0),
  inspect:()=>({revision:REV,on,stats:{...stats},lastError,plan:G(()=>{const p=plans.get(room);return p?{left:p.q.length,bouts:p.bouts}:null;},null)})});
 })();
