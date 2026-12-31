@@ -4,13 +4,14 @@
 //  ② 새로 베면 앞 띠는 바로 사라진다. 이어 벨수록 심지(R4036)만 커진다. 문지기가 예고하는 동안에는 심지도 그 몸 위에서 옅다.
 //  ③ 문지기의 큰 공격 둘(쓸기 sweep·내려찍기 crush): 뿌리 팔이 지나간 자리에 먹 띠 하나. 닿는 순간에만 보이고 .2초 안에 사라진다. 내려찍기는 땅에서 입체 돌(R4035)이 튄다.
 //  ④ 받아치기에 성공하면 짧은 쇠불꽃 하나(.18초).
+//  R4039: 둘만의 싸움(R4093)을 넓힌 보스들에서도(크기는 CFG.more, 없으면 CFG.other) ①②④를 켠다. ③과 그것을 위해 지우는 공격 그림은 문지기만.
 //  R4093 이 없거나 꺼졌으면 아무것도 하지 않는다. 판정·피해·시간·적의 값은 읽기만 한다. 끄기: localStorage['storyworld.r4038.fx']='off'
 (()=>{'use strict';
 if(typeof window==='undefined'||window.__STORYWORLD_GATEKEEPER_FX_R4038__)return;const Q=window.__STORYWORLD_HERO_SHADE_R1617__?.kit;if(!Q)return;
-const REV='R4038-gatekeeper-fx-2',KEY='storyworld.r4038.fx',{G,clamp}=Q,{hypot,min,max,sin,cos,floor}=Math,fin=Number.isFinite;
+const REV='R4038-gatekeeper-fx-4',KEY='storyworld.r4038.fx',{G,clamp}=Q,{hypot,min,max,sin,cos,floor}=Math,fin=Number.isFinite;
 const CFG=Object.freeze({veil:Object.freeze({link:.82,hit:.15,full:.92,from:.03,to:.12}),core:Object.freeze({tell:.22,open:.9}),grow:Object.freeze({step:.088,top:5,open:.12,link:1.5,one:.16}),band:.18,
  arm:Object.freeze({sweep:.12,crush:.13,from:.045,late:.16,gone:.2,life:.13,finger:.3,wide:.72,fast:.25,still:.15,least:.5,quick:25}),stone:Object.freeze({life:1.5,twin:Object.freeze([[1.75,.1,.52],[2.05,-.34,.36]]),at:Object.freeze([[1.6,0,.95],[2.2,.36,.72],[2.1,-.42,.62]])}),spark:.18,
- /* 문지기 몸: 화면에 보이는 키와 반폭(칸) */body:Object.freeze({tall:2.75,wide:1.08})});
+ /* 문지기 몸: 화면에 보이는 키와 반폭(칸) */body:Object.freeze({tall:2.75,wide:1.08}),/* 문지기 방식으로 넓힌 보스(R4093 표): 몸 위에서 먹과 타격 그림을 걷는 것만. 뿌리 팔의 띠와 돌은 문지기만 */more:Object.freeze({'mb-dist01':Object.freeze({tall:2.9,wide:1.25}),'mb-dist02':Object.freeze({tall:3,wide:1.35}),'mb-dist03':Object.freeze({tall:2.9,wide:1.15}),'mb-dist04':Object.freeze({tall:3,wide:1.2})}),/* 표에 없는 보스 */other:Object.freeze({tall:2.9,wide:1.2})});
 const step=(a,b,v)=>{v=clamp((v-a)/(b-a),0,1);return v*v*(3-2*v);};
 // 몸 위에서 덜어 내는 몫(0 그대로 ~ 1 모두). age = 마지막으로 벤 뒤 초, n = 이어 벤 차례(첫 칼과 다섯째 깊은 칼만 크게 보인다)
 const veil=(age,tell,n=1)=>{const V=CFG.veil,h=n>1&&n%5?V.link:V.hit;return tell||!(age>=0)?V.full:h+(V.full-h)*step(V.from,V.to,age);};
@@ -21,10 +22,10 @@ const chain=(c,now)=>c.n>0&&now>=c.at&&now-c.at<CFG.grow.one?c:({n:c.n>0&&now-c.
 // 환도의 먹 휩쓸기(R945)와 벤 자리의 먹 자국(R1034, 1초 남던 것). 월섬 회천(W)의 십자 먹은 cross 로 지킨다
 const sweepArt=(c,cross)=>c?.kind==='image'&&(c.owner?.kind==='scene'||!cross&&c.owner?.r1034Ink===true)&&/hwando-ink-sweep/.test(c.sourcePath||'');
 // 문지기가 칠 때마다 팔의 띠와 같은 자리에 겹치던 것(R98 주황 불꽃·R163 땅 솟음 시트·R438 충격파)과, 입체 돌을 덮던 네모난 흙 그림(R1682 slam). 위험 예고(hazard)와 땅의 금(R240)은 그대로 둔다
-const NOISE=/^r98:|^r163:pvfx-earth-rupture|^r438:enemy:/,SOIL=/^r1682:slam:/,noise=c=>c?.kind==='image'&&typeof c.owner?.id==='string'&&(c.owner.kind==='effect'?NOISE:c.owner.kind==='prop'?SOIL:null)?.test(c.owner.id)===true;
+const NOISE=/^r98:|^r163:pvfx-earth-rupture|^r438:enemy:/,SOIL=/^r1682:slam:/,rooted=c=>c?.kind==='image'&&typeof c.owner?.id==='string'&&(c.owner.kind==='effect'?NOISE:c.owner.kind==='prop'?SOIL:null)?.test(c.owner.id)===true;
 // 실 베기(R111)의 흰 별: 일곱 겹이 겹쳐 문지기 가슴에 .4초 넘게 남았다 → 벤 순간에만
 const THREAD=/^r111:thread-slash/,late=(c,age)=>age>=CFG.band&&c?.kind==='image'&&c.owner?.kind==='effect'&&typeof c.owner.id==='string'&&THREAD.test(c.owner.id);
-function sift(L,age,cross=false){let last=-1,n=0,x=0;for(let i=0;i<L.length;i++)if(sweepArt(L[i],cross)){n++;last=i;}else if(noise(L[i])||late(L[i],age))x++;if(!x&&(!n||n===1&&age<CFG.band))return L;const keep=age<CFG.band?last:-1;return L.filter((c,i)=>i===keep||!sweepArt(c,cross)&&!noise(c)&&!late(c,age));}
+function sift(L,age,cross=false,root=true){const noise=root?rooted:()=>false;let last=-1,n=0,x=0;for(let i=0;i<L.length;i++)if(sweepArt(L[i],cross)){n++;last=i;}else if(noise(L[i])||late(L[i],age))x++;if(!x&&(!n||n===1&&age<CFG.band))return L;const keep=age<CFG.band?last:-1;return L.filter((c,i)=>i===keep||!sweepArt(c,cross)&&!noise(c)&&!late(c,age));}
 // 앞 획의 점을 늙힌다(R2576 이 다음 그리기에서 지운다). 한 획이 꺾여 나뉜 것은 j 의 소수로 온다
 function stale(P){if(P.length<2)return;const j=floor(P[P.length-1].j);for(const q of P)if(floor(q.j)!==j)q.t=-1e9;}
 // 지금 공격의 뿌리 팔: note = 자리를 적을 때, show = 보일 때
@@ -55,19 +56,21 @@ const spark=t=>t>=0&&t<CFG.spark?Math.pow(1-t/CFG.spark,1.6):0;
 
 let on=G(()=>localStorage.getItem(KEY),null)!=='off',S=null,X=null,lastError=null;const stats={frames:0,cuts:0,arms:0,slams:0,sparks:0,errors:0},fail=e=>{stats.errors++;lastError=String(e?.stack||e).slice(0,300);};
 const now=()=>G(()=>time,NaN),W=window,solid=()=>W.__STORYWORLD_SOLID_FX_R4035__,clear=v=>G(()=>W.__STORYWORLD_HERO_CLEAR_R4037__.foe(v));
-const boss=()=>{const D=W.__STORYWORLD_BOSS_DUEL_R4093__,i=D&&G(()=>D.inspect(),null);if(!i?.on)return null;const F=G(()=>W.__STORYWORLD_FIRST_BOSS_R2460__.inspect(),null),m=F?.mode||'';if(!m||m==='sleep')return null;const e=G(()=>(room.enemies||[]).find(q=>q&&q.boss&&(q.nativeId==='dist00-boss'||q.id==='dist00-boss')),null);return e&&e.hp>0?{e,open:!!i.open,st:fin(F.stats?.cutsIn)?F.stats:null}:null;};
+const boss=()=>{const D=W.__STORYWORLD_BOSS_DUEL_R4093__,i=D&&G(()=>D.inspect(),null);if(!i?.on)return null;const L=G(()=>room.enemies,null)||[],open=!!i.open,awake=m=>!!m&&m!=='sleep',F=G(()=>W.__STORYWORLD_FIRST_BOSS_R2460__.inspect(),null);
+ if(awake(F?.mode)){const e=L.find(q=>q&&q.boss&&(q.nativeId==='dist00-boss'||q.id==='dist00-boss'));if(e)return e.hp>0?{e,open,root:true,body:CFG.body,st:fin(F.stats?.cutsIn)?F.stats:null}:null;}
+ const e=L.find(q=>q&&q.hp>0&&q.nativeId!=='dist00-boss'&&q.id!=='dist00-boss'&&G(()=>D.owns(q),false)===true);return e&&awake(G(()=>W.__STORYWORLD_BOSS_SCENES_R2951__.inspect().mode,''))?{e,open,root:false,body:Object.hasOwn(CFG.more,e.nativeId)?CFG.more[e.nativeId]:CFG.other,st:null}:null;};
 function rest(){if(!S)return;S=null;clear(null);if(X){X.trail.clear();X.fire.visible=false;}}
-function watch(){const b=on?boss():null;if(!b){rest();return null;}const t=now(),e=b.e;if(!S||S.e!==e)S={e,hp:e.hp,cut:-9,j:null,chain:{n:0,at:-9},hit:{n:0,at:-9},fresh:false,blow:-9,big:false,atk:null,arms:[[],[]],slam:null,parry:-9,seen:e.r4093?.at};S.t=t;S.open=b.open;
+function watch(){const b=on?boss():null;if(!b){rest();return null;}const t=now(),e=b.e;if(!S||S.e!==e)S={e,hp:e.hp,cut:-9,j:null,chain:{n:0,at:-9},hit:{n:0,at:-9},fresh:false,blow:-9,big:false,atk:null,arms:[[],[]],slam:null,parry:-9,seen:e.r4093?.at};S.t=t;S.open=b.open;S.body=b.body;S.root=b.root;
  // 벤 때: 새 획이 나왔거나 문지기의 체력이 줄었을 때
  const P=G(()=>W.__STORYWORLD_HWANDO_INK_BAND_R2576__.pts(),null);if(P?.length){const j=floor(P[P.length-1].j);if(j!==S.j){S.j=j;S.cut=t;const c=chain(S.chain,t);if(c!==S.chain){S.chain=c;S.fresh=true;stats.cuts++;}}stale(P);}
  /* 무대(R2460)가 센 칼과 깊은 칼. 그 값이 없는 판에서는 획 하나에 처음 줄어든 체력(출혈·화상은 칼이 아니다) */
  const land=(d)=>{S.blow=t;S.hit=chain(S.hit,t);S.big=d===undefined?S.hit.n===1||S.hit.n%5===0:d||S.hit.n===1;},q=b.st;
  if(q){if(S.in!==undefined&&q.cutsIn>S.in)land(q.deep>S.deep);S.in=q.cutsIn;S.deep=q.deep||0;}else if(e.hp<S.hp&&S.fresh&&t-S.chain.at<.45){S.fresh=false;land();}S.hp=e.hp;if(t-S.chain.at>CFG.grow.link||t<S.chain.at)S.chain={n:0,at:-9};
  const a=e.attack?.r4093?e.attack:null;S.tell=!!a&&a.elapsed<a.r4093.windup;if(a&&S.atk!==a.id){S.atk=a.id;S.arms=[[],[]];S.pick=-1;S.slam=S.slam&&t-S.slam.at<CFG.stone.life?S.slam:null;}
- if(a&&a.committed&&(a.r4093.move==='crush'&&a.elapsed>=a.r4093.windup||a.r4093.move==='twin'&&a.landed4093>=2)&&S.slam?.id!==a.id){S.slam={id:a.id,at:t,list:stones(e,a)};stats.slams++;}
+ if(S.root&&a&&a.committed&&(a.r4093.move==='crush'&&a.elapsed>=a.r4093.windup||a.r4093.move==='twin'&&a.landed4093>=2)&&S.slam?.id!==a.id){S.slam={id:a.id,at:t,list:stones(e,a)};stats.slams++;}
  if(S.slam){const s=t-S.slam.at;if(s>=0&&s<CFG.stone.life)for(const q of S.slam.list)solid()?.rubble?.(q.x,q.y,s,CFG.stone.life,q.r,q.seed);else S.slam=null;}
  const p=e.r4093;if(p&&fin(p.at)&&p.at!==S.seen){S.seen=p.at;S.parry=p.at;stats.sparks++;}
- S.over=veil(t-S.blow,S.tell,S.big?1:2);clear({x:e.x,y:e.y,tall:CFG.body.tall,wide:CFG.body.wide,k:S.over});S.cross=G(()=>W.__STORYWORLD_HWANDO_INK_TRACE_R1034__.inspect().marks.some(m=>m.k==='w'),false);stats.frames++;return S;}
+ S.over=veil(t-S.blow,S.tell,S.big?1:2);clear({x:e.x,y:e.y,tall:S.body.tall,wide:S.body.wide,k:S.over});S.cross=G(()=>W.__STORYWORLD_HWANDO_INK_TRACE_R1034__.inspect().marks.some(m=>m.k==='w'),false);stats.frames++;return S;}
 // ── 화면에 놓는 것: 뿌리 팔의 띠와 쇠불꽃 ──
 const TRAIL=Object.freeze({dark:[.05,.03,.03],main:[.46,.22,.15],hot:[.96,.66,.44],a:.85,life:.13,bend:1,ink:Object.freeze({r0:0,r1:1,ink:[.10,.028,.022],edge:[.74,.40,.26],life:.13,wash:.5,thrust:.2,round:.010,fold:-.6})});
 // 쇠불꽃: 부딪친 자리의 일그러진 흰 불덩이(.07초)와, 맞은 쪽의 반대로 부채처럼 튀는 거친 붓 조각. 투명도 규칙(R1369)의 적중 .6 안
@@ -92,13 +95,13 @@ const spot=(e,n)=>{const p=G(()=>W.__STORYWORLD_BOSS3D_R1590__.at(e,n),null);ret
 function blade(){const g=G(()=>Q.actor()?.g,null);if(!g)return[null,null];if(X.g!==g||!X.tip){X.g=g;X.tip=X.grip=null;X.grip=g.getObjectByName('r1313-hwando-weapon')||null;X.grip?.traverse(o=>{if(!X.tip&&/^BladeTip/.test(o.name))X.tip=o;});}const at=o=>o?(o.getWorldPosition(X.v),[X.v.x,X.v.y,X.v.z]):null;return[at(X.tip),at(X.grip)];}
 // 싸움이 시작되면 셰이더를 미리 올려 둔다(첫 공격에서 멈칫하지 않게)
 function warm(r){if(X.warm||!X.trail.inked())return;X.warm=1;const s=new r.T.Scene(),p=X.trail.mesh.parent;for(const m of[X.trail.mesh,X.fire]){s.add(m);m.visible=true;}G(()=>r.renderer.compileAsync?r.renderer.compileAsync(s,r.camera).catch(()=>{}):r.renderer.compile(s,r.camera));for(const m of[X.trail.mesh,X.fire]){m.visible=false;p.add(m);}}
-function show(scene){const r=Q.host();if(!r?.T||!r.camera)return;if(!X||X.r!==r){X=build(r);if(!X)return;}if(X.box.parent!==scene)scene.add(X.box);warm(r);const e=S.e,t=S.t,a=e.attack?.r4093?e.attack:null,q=arm(a);
+function show(scene){const r=Q.host();if(!r?.T||!r.camera)return;if(!X||X.r!==r){X=build(r);if(!X)return;}if(X.box.parent!==scene)scene.add(X.box);warm(r);const e=S.e,t=S.t,a=e.attack?.r4093?e.attack:null,q=S.root?arm(a):null;
  if(q?.note&&S.noted!==t){S.noted=t;['R','L'].forEach((k,i)=>{const f=spot(e,'fore'+k),h=spot(e,'hand'+k);if(f&&h)S.arms[i].push({f,h:i?h:grab(f,h,spot(e,'wh1')),t});});}
  let R=null;if(q?.show&&X.trail.inked()){const b=busier(S.arms[0],S.arms[1]);const E=r.camera.matrixWorld.elements,l=hypot(E[8],E[9],E[10])||1;R=ribbon(S.arms[b],[E[8]/l,E[9]/l,E[10]/l]);}
  if(R?.length){if(S.pick!==1){S.pick=1;X.trail.seed();stats.arms++;}X.trail.pts.length=0;for(const p of R)X.trail.push(p.a,p.b,p.t,1,0,.05,stats.arms);X.trail.draw(t,CFG.arm.life);}else if(X.trail.mesh.visible)X.trail.clear();
  const k=spark(t-S.parry),m=X.fire;if(m.visible=k>0){const u=m.material.uniforms;if(S.sparkAt!==S.parry){/* 부딪친 자리에 못박는다: 손이 물러나도 따라가지 않는다 */S.sparkAt=S.parry;const[tip,grip]=blade(),p=G(()=>player,null),near=k=>{const h=spot(e,k);return h&&tip?{h,d:hypot(...h.map((v,c)=>v-tip[c]))}:null;},R=near('handR'),L=near('handL'),h=(R&&L?R.d<=L.d?R:L:R||L)?.h,o=meet(tip,grip,h)||(p?[p.x+(e.x-p.x)*.35,1,p.y+(e.y-p.y)*.35]:null);if(o){u.uO.value.set(...o);u.uN.value.set(...fling(tip,grip));}G(()=>r.renderer.getDrawingBufferSize(u.uR.value));}u.uT.value=(t-S.parry)/CFG.spark;u.uA.value=min(1,k*1.25)*.6;u.uS.value=1.35;}}
 Q.each(scene=>{if(stats.errors>=5)return;try{if(watch())show(scene);}catch(e){fail(e);G(rest);}});
-const core=()=>S?{grow:grow(S.chain.n||1,S.open),foe:{x:S.e.x,y:S.e.y,tall:CFG.body.tall,wide:CFG.body.wide*.5,k:coreOver(S.tell)}}:null;
-W.__STORYWORLD_GATEKEEPER_FX_R4038__=Object.freeze({revision:REV,CFG,pure:Object.freeze({veil,coreOver,grow,chain,sift,stale,arm,busier,fall,swing,edge,grab,ribbon,meet,fling,stones,spark}),core,sift:L=>S?sift(L,S.t-S.cut,S.cross):L,
+const core=()=>S?{grow:grow(S.chain.n||1,S.open),foe:{x:S.e.x,y:S.e.y,tall:S.body.tall,wide:S.body.wide*.5,k:coreOver(S.tell)}}:null;
+W.__STORYWORLD_GATEKEEPER_FX_R4038__=Object.freeze({revision:REV,CFG,pure:Object.freeze({veil,coreOver,grow,chain,sift,stale,arm,busier,fall,swing,edge,grab,ribbon,meet,fling,stones,spark}),core,sift:L=>S?sift(L,S.t-S.cut,S.cross,S.root):L,
  set:v=>{on=v!==false;G(()=>localStorage.setItem(KEY,on?'on':'off'));if(!on)rest();return on;},inspect:()=>({revision:REV,on,live:!!S,tell:!!S?.tell,chain:S?.chain.n||0,hit:S?.hit.n||0,over:S?.over??0,stats:{...stats},lastError})});
 })();
