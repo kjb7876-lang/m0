@@ -5,10 +5,12 @@
 //  ② 연출: 세 겹이던 초상(RC149 가운데 유령·R1244 눈 컷·R177 왼쪽 위)을 켜지는 동안 눈 컷 한 겹으로. 그 1초 동안 게임이 느려지고 카메라가 다가가며,
 //     컷의 임팩트 장면과 같은 순간 발밑에서 영웅 색 물결이 솟고 고리가 퍼진다. 유지 동안은 불꽃 두 장 + 화면 가장자리 한 겹 + 남은 시간 막대, 마지막 3초는 맥박, 끝은 고리가 몸으로 되돌아온다.
 //  ③ 렉: 유지 동안 장면마다 새로 삼각형으로 쪼개던 코드 도형(R571 불꽃 혀·R572 적중 문양)을 시트 그림 몇 장으로 바꾼다. R571·R572 가 aura()·motif()·marks() 를 먼저 묻고, 그림이 아직 없으면 예전 그대로 그린다.
+//  ④ R3912(사용자 2026-12-31 "헌터 사몽각성때 멋없는 파이어볼그림나오는거 이런류 모든영웅사몽각성에서 삭제해줘 … 간지나는것만 연출되도록해줘"): 눈 컷이 열리기 직전 화면을 가로지르던 베기 시트(헌터 불덩이·환도 먹 붓 …)를
+//     열 형상 모두 안 그리고, 그 자리는 눈 그림이 칼금처럼 그어졌다 벌어지는 여는 동작으로. 각성 중의 R1033 초상 띠와 노바 자리의 흐린 코드 십자(R343)도 빼고 노바는 형상 물결 고리로. 그림 파일과 R1244 표는 그대로 둔다.
 //  시트: scripts/build-samong-awake-r3910.py (게임에 있던 Dots 시트를 형상 열 가지 색으로). 끄기: localStorage 'storyworld.r3910.awake' {"on":false} (부분: numbers·show). 검사 qa/r3910.
 (()=>{'use strict';
 if(typeof window==='undefined'||window.__STORYWORLD_SAMONG_AWAKE_R3910__)return;
-const REV='R3910-samong-awake-1',KEY='storyworld.r3910.awake',DIR='assets/r3910/',TAU=Math.PI*2;
+const REV='R3912-samong-awake-2',KEY='storyworld.r3910.awake',DIR='assets/r3910/',TAU=Math.PI*2;
 const RULES=Object.freeze({duration:2,wait:2,rest:12,hit:.93,slow:.16,near:.07,kick:.1,back:.66,front:1,marks:6});
 const DEF={on:true,numbers:true,show:true};let prefs={...DEF};try{const s=JSON.parse(localStorage.getItem(KEY)||'null');for(const k in DEF)if(typeof s?.[k]==='boolean')prefs[k]=s[k];}catch(_){}
 const stats={awakened:0,saves:0,shows:0,auras:0,bursts:0,marks:0,fallback:0,errors:0};let lastError=null;const fail=e=>{stats.errors++;lastError=String(e?.stack||e).slice(0,240);};
@@ -86,6 +88,25 @@ function dress(p){try{dom();const[i,k]=COLOR[form(p)]||COLOR.hwando,s=root().sty
   total=Math.max(1,p.samong);gaugeAt=-1;const c=root().classList;c.remove('r3910-low');c.add('r3910-on');if(show.film){c.add('r3910-cut');clearTimeout(cutOff);cutOff=setTimeout(()=>c.remove('r3910-cut'),1600);}}catch(e){fail(e);}}
 function undress(){try{const c=root().classList;c.remove('r3910-on');c.remove('r3910-low');c.remove('r3910-cut');clearTimeout(cutOff);}catch(e){fail(e);}}
 function gauge(p){const n=Math.ceil(p.samong*5);if(n===gaugeAt)return;gaugeAt=n;if(bar)bar.style.transform='scaleX('+clamp(p.samong/total,0,1).toFixed(3)+')';if(p.samong<=3&&!calm())root().classList.add('r3910-low');}
+// ---- ④ 눈 컷 손질(R1244 위에 덧씌움, 모션 줄이기·저사양 lite 컷은 예전 그대로) ----
+const CUT='html.r3910-skin #r1244Cine',FULL='.on[data-mode="',RIGHT=['seoha','slayer','gunner','neon','hwando','ego'];/* 왼쪽이 내려온 컷 */
+const slitKf=(name,o)=>`@keyframes ${name}{0%{transform:rotate(var(--t)) scaleY(.03);clip-path:inset(0 100% 0 0);animation-timing-function:linear}${o[0]}%{transform:rotate(var(--t)) scaleY(.045);clip-path:inset(0 0 0 0)}${o[1]}%{transform:rotate(var(--t)) scaleY(.045);clip-path:inset(0 0 0 0)}${o[2]}%{transform:rotate(var(--t)) scaleY(1.1)}${o[3]}%{transform:rotate(var(--t)) scaleY(1)}${o[4]}%{transform:rotate(var(--t)) scaleY(1);clip-path:inset(0 0 0 0)}${o[5]}%{transform:rotate(var(--t)) scaleY(.02);visibility:visible}${o[5]+1}%,100%{transform:rotate(var(--t)) scaleY(0);clip-path:inset(0 0 0 0);visibility:hidden}}`
+ +`@keyframes ${name}Hot{0%,${o[1]}%{opacity:1}${o[2]}%{opacity:.4}${o[3]}%,100%{opacity:0}}`;
+const SKIN=[CUT+' .r1244slash{display:none!important}','html.r3910-on #r1033Cutin{display:none!important}','html.r3910-cut #r177Doc,html.r3910-cut #r2130Chain,html.r3910-cut #r1141Narr.music{opacity:0!important;transition:opacity .15s}',
+ slitKf('r3912SlitA',[8,10,15,19,53,60]),slitKf('r3912SlitP',[11,13,20,25,62,76]),
+ /* 그어지는 순간의 칼금은 영웅 색으로 달아올랐다가 벌어지면서 눈 그림만 남는다 */
+ CUT+' .r1244slit::after{content:"";position:absolute;inset:0;opacity:0;background:linear-gradient(180deg,transparent 4%,var(--k) 40%,#fff 48%,#fff 52%,var(--k) 60%,transparent 96%);-webkit-mask-image:linear-gradient(90deg,transparent,#000 16%,#000 84%,transparent);mask-image:linear-gradient(90deg,transparent,#000 16%,#000 84%,transparent);mix-blend-mode:screen}',
+ ...[['awake','r3912SlitA','1.6s'],['passive','r3912SlitP','1.1s']].flatMap(([m,k,d])=>[`${CUT}${FULL}${m}"][data-lite="0"] .r1244slit{animation:${k} ${d} cubic-bezier(.2,.9,.2,1) forwards}`,`${CUT}${FULL}${m}"][data-lite="0"] .r1244slit::after{animation:${k}Hot ${d} linear forwards}`]),
+ /* 환도는 눈 그림이 거의 검어 회색 빛이 관처럼 두꺼워 보임 → 가운데 날만 */
+ CUT+'[data-form="hwando"] .r1244slit::after{background:linear-gradient(180deg,transparent 36%,color-mix(in srgb,var(--k) 38%,transparent) 46%,#fff 49.2%,#fff 50.8%,color-mix(in srgb,var(--k) 38%,transparent) 54%,transparent 64%)}',
+ /* 그어지는 동안은 칼금 전체가 밝고, 벌어지면서 가운데 날로 가늘어진다 */
+ '@keyframes r3912SlitABlade{0%,9%{transform:scaleY(8)}11%,100%{transform:scaleY(1)}}','@keyframes r3912SlitPBlade{0%,12%{transform:scaleY(8)}14%,100%{transform:scaleY(1)}}',...[['awake','r3912SlitA','1.6s'],['passive','r3912SlitP','1.1s']].map(([m,k,d])=>`${CUT}${FULL}${m}"][data-form="hwando"][data-lite="0"] .r1244slit::after{animation:${k}Hot ${d} linear forwards,${k}Blade ${d} linear forwards}`),
+ /* 위아래 띠: 뒤의 글자가 비치던 색 띠 → 거의 검은 띠. 임팩트 그림은 띠 안쪽에만 */
+ CUT+'[data-mode="awake"] .r1244bar{z-index:2;background:color-mix(in srgb,var(--i) 40%,#030204)}','@keyframes r3912Bar{0%{opacity:0;transform:scaleY(0)}8%,88%{opacity:1;transform:scaleY(1)}100%{opacity:0;transform:scaleY(0)}}',
+ `${CUT}${FULL}awake"] .r1244bar{animation:r3912Bar 1.6s cubic-bezier(.2,.9,.2,1) forwards}`,
+ '@keyframes r3912PlateR{0%,9%{opacity:0;transform:translateX(5vw)}22%{opacity:1;transform:translateX(0)}84%{opacity:1;transform:translateX(-1.2vw)}100%{opacity:0;transform:translateX(-2.4vw)}}',
+ RIGHT.map(f=>`${CUT}[data-mode="awake"][data-form="${f}"] .r1244plate`).join(',')+'{left:auto;right:6vw;animation-name:r3912PlateR}',CUT+'[data-mode="awake"][data-form="gunner"] .r1244plate{right:2.4vw}'].join('\n');
+let skin=null;function wear(){try{if(!skin){skin=document.createElement('style');skin.id='r3912Skin';skin.textContent=SKIN;document.head.appendChild(skin);}const c=root().classList;if(vis())c.add('r3910-skin');else c.remove('r3910-skin');}catch(e){fail(e);}}
 // ---- ③ 그림: 도형 대신 시트 ----
 const path=(k,f=form())=>DIR+k+'-'+f+'.webp',asked=new Map();
 function img(p){const r=G(()=>readyImage(p),null)?.image;if(r&&(r.naturalWidth||r.width)>0)return r;const t=wall();if(!(t-(asked.get(p)??-9)<1.5)){asked.set(p,t);G(()=>Promise.resolve(ensureImages([p])).catch(()=>{}));}return null;}
@@ -115,6 +136,10 @@ function aura(p,layer){if(!vis()||!p||!(p.samong>0))return false;const f=form(p)
  }else{const n=(Math.floor(t*11)+7)%20;if(left<.42){const B=img(path('burst',f)),r=clamp(Math.floor(left/.42*12),0,12);if(B)scoped('ringfront',p,{groundAligned:false},()=>{ctx.globalAlpha*=Math.min(.8,.8*own());cell(B,r%4*320,1280+(r>>2)*160+84,320,76,160,-3,q.x,q.g,q.h*3.4/320);});}
   scoped('front',p,{r571:true},()=>{ctx.globalAlpha*=al*RULES.front;cell(im,n%8*192,576+(n>>3)*96,192,96,96,80,q.x,q.y,k*(.8+.2*grow),k*grow);});}
  stats.auras++;return true;}
+// 각성 중의 노바: 흐린 코드 십자 두 장 대신 형상 물결 고리 한 장(발밑, 영웅·몹 뒤). 맡았으면 true(고리가 끝난 뒤에도 십자로 되돌리지 않는다)
+const live=()=>{const p=mine();return !!(vis()&&p&&p.samong>0&&p.hp>0);};
+function nova(e,t,h){if(!live()||!e||e.r720Hero||e.hero&&e.hero!==mine().hero)return false;const f=form(mine()),B=f&&img(path('burst',f));if(!B)return false;const r=Math.floor(t*22);if(!(r>=0&&r<16))return true;
+ const q=project(e.x,e.y);scoped('nova',e,{groundAligned:true,...BACK(-13.4)},()=>{behind(.8);cell(B,r%4*320,1280+(r>>2)*160,320,160,160,81,q.x,q.y,h*5.4/320);});return true;}
 // 페르소나만 아직 코드 문양이었다: 뒤에 뜬 검은 해
 function motif(p,layer){if(!vis()||form(p)!=='persona')return false;const im=img(ECL.p);if(!im)return false;if(show&&same(show.p,real(p))&&since()<RULES.hit)return true;if(layer!=='back')return true;
  const q=foot(p),n=5+Math.floor(T()*5)%2,w=q.h*1.35;scoped('sun',p,{r572:true,...BACK(-13.3)},()=>{behind(.7*level(p.samong));ctx.drawImage(im,n%6*384,Math.floor(n/6)*384,384,384,q.x-w/2,q.y-q.h*.98-w/2,w,w);});return true;}
@@ -125,8 +150,8 @@ function marks(list,t,life){if(!vis()||!list.length)return false;const f=form(),
 // 꿈 층에 들어오면 지금 형상 그림만 미리 받는다
 let warmed='';function warm(now){try{if(!vis()||!P()||!now&&G(()=>layer,'')!=='DREAM')return;const f=form();if(!f)return;const k=f+'|'+G(()=>room.id,'');if(k===warmed)return;warmed=k;const L=[path('aura',f),path('burst',f),MARK[f].p];if(f==='persona')L.push(ECL.p);G(()=>Promise.resolve(ensureImages(L)).catch(()=>{}));}catch(e){fail(e);}}
 G(()=>setInterval(()=>warm(false),1500));
-function set(v={}){if(typeof v==='boolean')v={on:v};for(const k in DEF)if(typeof v[k]==='boolean')prefs[k]=v[k];label();if(!vis())drop();try{localStorage.setItem(KEY,JSON.stringify(prefs));}catch(_){}return{...prefs};}
-label();
-window.__STORYWORLD_SAMONG_AWAKE_R3910__=Object.freeze({revision:REV,RULES,forms:FORMS,form,seconds,wait,/* R3957: 창에 적는 사몽 시간도 실제와 같게 */scale:()=>num()?RULES.duration:1,revive,aura,motif,marks,set,pure:Object.freeze({slow,zoom:push,level,pulse,clear}),
+function set(v={}){if(typeof v==='boolean')v={on:v};for(const k in DEF)if(typeof v[k]==='boolean')prefs[k]=v[k];label();wear();if(!vis())drop();try{localStorage.setItem(KEY,JSON.stringify(prefs));}catch(_){}return{...prefs};}
+label();wear();
+window.__STORYWORLD_SAMONG_AWAKE_R3910__=Object.freeze({revision:REV,RULES,forms:FORMS,form,seconds,wait,/* R3957: 창에 적는 사몽 시간도 실제와 같게 */scale:()=>num()?RULES.duration:1,revive,aura,motif,marks,nova,live,set,pure:Object.freeze({slow,zoom:push,level,pulse,clear}),
  inspect:()=>({revision:REV,prefs:{...prefs},stats:{...stats},since:since(),film:filming(),lastError})});
 })();

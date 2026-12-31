@@ -161,7 +161,7 @@ function drawOwn(e,h){
  if(e.kind==='vortex'){const q=P(e.x,e.y),F=e.F,tint=F?{a:F.a,b:F.b}:null,al=e.mode==='all'?.9:.7,y=q.y+h*.04,fade=1-smooth((e.t-e.life*.75)/(e.life*.25));
   const nm=e.mode==='all'?'smoke.all':'smoke.mid',sz=h*(e.mode==='all'?2.6:2.3);
   if(!clip(nm,e.t,q.x,y,sz,{alpha:al*fade,tint})&&tint)clip(nm,e.t,q.x,y,sz,{alpha:al*fade*.8});return;}
- if(e.kind==='egoRing'){const q=P(e.x,e.y),F=e.F,u=e.t/e.life,tint=F?{a:F.a,b:F.b}:null,sz=h*(4.2+1.6*smooth(u)),al=.75*(1-smooth((u-.55)/.45));// R119: 각성 고리·성광이 영웅과 주변을 하얗게 덮었다 → 작고 옅게
+ if(e.kind==='egoRing'){if(window.__STORYWORLD_SAMONG_AWAKE_R3910__?.live?.())return;/* R3912: 각성이 켜지면 각성 연출만 */const q=P(e.x,e.y),F=e.F,u=e.t/e.life,tint=F?{a:F.a,b:F.b}:null,sz=h*(4.2+1.6*smooth(u)),al=.75*(1-smooth((u-.55)/.45));// R119: 각성 고리·성광이 영웅과 주변을 하얗게 덮었다 → 작고 옅게
   {/* R343: 각성도 원형 고리 대신 바닥 십자가 */const f0=SP(),FF=F||{a:[255,240,210],b:[255,255,255]};if(f0){f0.draw('cross',FF,q.x,q.y+h*.02,sz*.6,sz*.6,{squash:.5,angle:0,alpha:al,blend:'screen',overHero:false});f0.draw('cross',pb(FF),q.x,q.y+h*.02,sz*.38,sz*.38,{squash:.5,angle:0,alpha:.8*al,blend:'screen',overHero:false});}void tint;}
   const v=clamp(e.t/.5,0,1);/* R269: 무색 성광 폭발은 성직자 미카엘라만 */if(player?.hero==='michaela'||!window.__STORYWORLD_HERO_SKILLS_R269__?.on?.())clip('holy.burst',e.t*.9,q.x,q.y,h*(1.7+.7*v),{alpha:.42*(1-smooth((u-.4)/.5))});
   if(!reduced()&&u<.35){const f=SP();if(f){f.draw('flare',pb(F||{a:[255,255,255],b:[255,255,255]}),q.x,q.y-h*.55,h*(2.2+2.4*u),h*(2.2+2.4*u),{alpha:(1-u/.35)*.8,angle:u*3,overHero:false});}}return;}
@@ -243,17 +243,17 @@ POST.multishot=(e,u,h)=>{if(!ready(NEED.multishot))return;const T=e.t,sp=12;
  if(e.tier>=3&&has('fire')){const ti=Math.min(e.range,Math.hypot(e.tx-e.x,e.ty-e.y))/sp,v=T-ti;if(v>0&&v<clipLen('fire.boom')+.05){const q=P(e.tx,e.ty);clip('fire.boom',v,q.x,q.y-h*.5,h*2.7,{alpha:.95});}}else if(e.tier>=3)ensure('fire');};
 
 // slayer: earth cracks opening one after another along the line, each with rocks and dust
-PRE.fissure=(e,u,h)=>{if(!ready(NEED.fissure))return false;const F=heroOf(e),T=e.t,k=tierK(e),sa=screenAngle(e.a),rot=((sa+Math.PI/2)%Math.PI+Math.PI)%Math.PI-Math.PI/2;
+PRE.fissure=(e,u,h)=>{if(!ready(NEED.fissure))return false;const aw=!!window.__STORYWORLD_SAMONG_AWAKE_R3910__?.live?.();/* R3912: 각성 중에는 겹겹이 더해져 하얀 덩어리가 되지 않게 옅게 한 겹 */const F=heroOf(e),T=e.t,k=tierK(e),sa=screenAngle(e.a),rot=((sa+Math.PI/2)%Math.PI+Math.PI)%Math.PI-Math.PI/2;
  for(let i=0;i<e.n;i++){const t0=i*e.step,v=(T-t0)/1.05;if(v<0||v>1)continue;const d=1+i*.95,j=(rnd(e.seed,i)-.5)*.9,x=e.x+Math.cos(e.a)*d-Math.sin(e.a)*j,y=e.y+Math.sin(e.a)*d+Math.cos(e.a)*j,q=P(x,y),a=1-smooth((v-.72)/.28);
   S('crack',{a:[30,4,8],b:[70,16,22]},q.x,q.y,h*2.4,h*2.4,{squash:.5,angle:e.seed+i,alpha:.6*a*Math.min(1,v*6),blend:'source-over'});
-  clipU('earth.crack',v,q.x,q.y+h*.12,h*3.0*k,{alpha:a,flip:i%2===1,angle:rot*.35});if(!lowFx()&&v>.12&&v<.6)clipU('earth.crack',v,q.x,q.y+h*.12,h*3.0*k,{alpha:.4*a,flip:i%2===1,angle:rot*.35,noVeil:true});
+  clipU('earth.crack',v,q.x,q.y+h*.12,h*3.0*k,{alpha:aw?.4*a:a,flip:i%2===1,angle:rot*.35});if(!aw&&!lowFx()&&v>.12&&v<.6)clipU('earth.crack',v,q.x,q.y+h*.12,h*3.0*k,{alpha:.4*a,flip:i%2===1,angle:rot*.35,noVeil:true});
   if(v<.22&&!reduced())S('ring',F,q.x,q.y,h*2.0*(.4+v*3),h*1.0*(.4+v*3),{alpha:(1-v/.22)*.8});}
  return true;};
 
 // gunner: nova ring from the caster (tinted cobalt/silver) + gold sparks on enemies as the ring reaches them
 PRE.nova=(e,u,h)=>{if(!ready(NEED.nova))return false;const F=heroOf(e),T=e.t,c=P(e.x,e.y),k=tierK(e),R=6.2;
  const sz=h*7.2*k*(1+.12*smooth(T/.7)),al=1-smooth((T-.55)/.35),tint={a:F.a,b:F.b};
- /* R343: 영웅 노바는 원형 고리 시트 대신 바닥 십자가(아군=십자가) */const gx=sz*(.55+.25*smooth(T/.7));/* R1379: 슬레이어 W 는 Dots D11 발밑 노바 시트(그렸으면 십자가 두 장만 건너뜀) */const d11=e.hero==='slayer'&&window.__STORYWORLD_SLAYER_DOTS_R1379__?.nova?.(c.x,c.y+h*.02,T,e.life,h*k,e.x,e.y);if(!d11){S('cross',F,c.x,c.y+h*.02,gx,gx,{squash:.5,angle:0,alpha:al,blend:'screen'});S('cross',pb(F),c.x,c.y+h*.02,gx*.62,gx*.62,{squash:.5,angle:0,alpha:.8*al,blend:'screen'});}void tint;
+ /* R343: 영웅 노바는 원형 고리 시트 대신 바닥 십자가(아군=십자가) */const gx=sz*(.55+.25*smooth(T/.7));/* R1379: 슬레이어 W 는 Dots D11 발밑 노바 시트(그렸으면 십자가 두 장만 건너뜀) */const d11=e.hero==='slayer'&&window.__STORYWORLD_SLAYER_DOTS_R1379__?.nova?.(c.x,c.y+h*.02,T,e.life,h*k,e.x,e.y)||/* R3912: 각성 중에는 형상 물결 고리 */window.__STORYWORLD_SAMONG_AWAKE_R3910__?.nova?.(e,T,h*k);if(!d11){S('cross',F,c.x,c.y+h*.02,gx,gx,{squash:.5,angle:0,alpha:al,blend:'screen'});S('cross',pb(F),c.x,c.y+h*.02,gx*.62,gx*.62,{squash:.5,angle:0,alpha:.8*al,blend:'screen'});}void tint;
  if(!e.hits){e.hits=[];for(const m of enemies()){const d=Math.hypot(m.x-e.x,m.y-e.y);if(d<R)e.hits.push({x:m.x,y:m.y,t:.04+.4*(d/R)});}e.hits.sort((a,b)=>a.t-b.t);e.hits.length=Math.min(e.hits.length,lowFx()?4:9);}
  if(has('hit')){const cn=clipLen('hit.gold');for(const s of e.hits){const v=T-s.t;if(v<0||v>cn+.02)continue;const q=P(s.x,s.y,h*.45);clip('hit.gold',v,q.x,q.y,h*1.15,{alpha:.9,angle:s.x*5});}}else ensure('hit');
  if(!reduced()&&T<.3){const f=1-T/.3;S('flare',pb(F),c.x,c.y-h*.5,h*2.4*(1-.5*T/.3),h*2.4*(1-.5*T/.3),{alpha:f});}
