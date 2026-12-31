@@ -76,8 +76,8 @@ const BOSSES=Object.freeze({
  'mb-dist04':Object.freeze({stage:'scenes',moves:FALLEN,sound:'',slam:'',/* 같은 봇으로 예전 33초, 1배면 60초쯤 → 1.4배쯤으로 */tough:Object.freeze({easy:1.35,normal:1.25,hard:1,hell:1})}),
  'mb-dist05':Object.freeze({stage:'scenes',moves:MESSENGER,sound:'',slam:'',/* 같은 봇으로 예전 51초, 1배면 98초 → 1.35배쯤으로 */tough:Object.freeze({easy:1.6,normal:1.45,hard:1.2,hell:1.2})}),
  'dist06-boss':Object.freeze({stage:'scenes',moves:BALROG,sound:'',slam:'chop,crush',/* 이야기 끝 보스라 체력 30%부터 받는 피해가 1.66배 줄고 초당 .6% 아문다(광폭화 R205). 빈틈 밖 .32배까지 겹치면 재생이 피해를 다 메워 330초에도 안 끝났다(예전 72초) → 광폭화한 뒤에는 그만큼 더 깊이 베인다 */rage:1.5,/* 키가 훨씬 커서 위쪽에 서면 뿔과 머리가 체력 줄 뒤로 들어갔다 → 더 올려다본다(R4110): 보통, 기믹 안내가 떠 있을 때. grow = 보스가 .8칸보다 위면 멀어지는 만큼 여유를 더(.5칸까지), swift = 더 올려다볼 때만 따라가는 때(초): 물러서자마자 칼을 치켜들면 .8초쯤 머리가 안 보였다 */look:Object.freeze([Object.freeze({room:-.75,grow:.9,lift:3,top:3.9,swift:.11}),Object.freeze({room:-1.3,lift:3.2,top:4.5,swift:.11})]),tough:Object.freeze({easy:1.6,normal:1.4,hard:1.2,hell:1.2})}),
- 'mb-ep1a08':Object.freeze({stage:'scenes',moves:WARD,sound:'',slam:'chop,crush',tough:Object.freeze({easy:1.6,normal:1.45,hard:1.2,hell:1.2})}),
- 'ep1a08:maze-chief-r1':Object.freeze({stage:'scenes',moves:SURGEON,sound:'',slam:'crush',tough:Object.freeze({easy:1.6,normal:1.45,hard:1.2,hell:1.2})})/* 감독과 이름표(nativeId)가 같아 제 id 로 */});
+ /* 둘을 이어 싸우므로(R4117) 하나하나는 짧게 */'mb-ep1a08':Object.freeze({stage:'scenes',moves:WARD,sound:'',slam:'chop,crush',tough:Object.freeze({easy:2,normal:1.85,hard:1.5,hell:1.5})}),
+ 'ep1a08:maze-chief-r1':Object.freeze({stage:'scenes',moves:SURGEON,sound:'',slam:'crush',/* 이야기 끝 보스라 광폭화(R205)한다. 발록과 같은 까닭 */rage:2,tough:Object.freeze({easy:2.2,normal:2.1,hard:1.7,hell:1.7})})/* 감독과 이름표(nativeId)가 같아 제 id 로 */});
 /* 다음 동작: 거리에 맞는 것 가운데 방금 쓴 것은 덜, 두 번 이어 쓴 것은 고르지 않는다. 멀면 내려찍기가 잦다 */
 function choose(d,last,r,M=MOVES){const rows=Object.entries(M).filter(([k,m])=>d>=m.from&&d<=m.to&&!(last[0]===k&&last[1]===k)).map(([k,m])=>[k,m.w*(last[0]===k?RULE.again:1)*(last[0]!==k&&last[1]!==k?1.5:1)*(k==='crush'&&d>2.6?3:1)]);
  let sum=rows.reduce((s,q)=>s+q[1],0),u=r*sum;for(const[k,w]of rows)if((u-=w)<=0)return k;return rows.at(-1)?.[0]||null;}

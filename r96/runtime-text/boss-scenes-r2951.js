@@ -78,7 +78,7 @@ function tickStage(dt){const e=S.e;S.t+=dt*S.pace;
  cue();if(S.mode==='turn'&&S.t>=RULE.turnT)go('fight');
  if(S.mode==='fight'){const n=level(f);if(n>S.stage)turn(S.dream?S.stage+1:n);}
  if(S.mode==='dead'&&!S.done&&S.t>=lasts())S.done=true;}
-function step(dt){const r=R();if(!here()){if(S)leave();return;}if(S&&(S.room!==r||S.z!==at()))leave();
+function step(dt){const r=R();if(!here()){if(S)leave();return;}if(S&&(S.room!==r||S.z!==at()))leave();if(S&&!S.dream&&S.mode==='sleep'&&!r.enemies?.includes(S.e))leave();/* R4117: 아직 안 깨운 보스가 방에서 사라졌으면 남은 쪽을 기다린다 */
  /* R4117: 앞 보스의 마지막 장면이 끝난 뒤 같은 방에 다음 보스가 나오면 무대를 넘긴다 */if(S&&!S.dream&&S.mode==='dead'&&S.done&&!S.later){const e=bossIn(r,SCENES[S.z].id);if(e&&e!==S.e&&alive(e)&&e.spawnState!=='hidden')leave();}
  if(!S){const z=at(),e=dream()?DREAM().boss(r):bossIn(r,SCENES[z].id);if(!e||!(e.hp>0)||e.deadRecorded)return;S=fresh(r,e,z);if(S.dream){css();lamp(true);}ACTS[z].set();}
  tickStage(dt);if(S?.mode==='dead'&&S.t>=handAt()&&S.later){const f=S.later;S.later=null;f();}}

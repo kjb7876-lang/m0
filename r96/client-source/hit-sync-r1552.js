@@ -46,15 +46,16 @@ function aim(force){const p=player,h=HEROES[p.hero],melee=h.melee||h.type==='bla
 function begin(self,args){const p=player,key=heroKey(p);
  if(!prefs.on||!LEAD[key]||!mine()||!started||modal||loading||!(p.hp>0)||p.attackCD>0||p.moving||busy(p)||dancing(p)||!shown(key)||G(()=>window.__STORYWORLD_EGO151__.inspect().state.active,false))return false;
  const a=aim(args[0]===true);if(!a)return false;
- const L=leadFor(key,cds[key]??HEROES[p.hero].interval);if(!L)return false;
- pend={p,room,thread:p.threadDanceAtR63,hero:p.hero,key,at:now(),due:now()+L,lead:L,hp:p.hp,self,args,angle:a.angle,e:a.e,d:a.e?distance(a.e,p):0};
- last={hero:key,at:pend.at,lead:L,angle:a.angle,target:a.e};
+ const cd0=cds[key]??HEROES[p.hero].interval,base=leadFor(key,cd0);if(!base)return false;
+  /* R4096 마무리 베기: 이 한 번만 준비와 버팀을 늘리고 그만큼 세게. 없으면 null */const heavy=G(()=>window.__STORYWORLD_FINISHER_R4096__.plan(key,a.e,cd0),null),L=base+(heavy?.lead||0);
+ pend={p,room,thread:p.threadDanceAtR63,hero:p.hero,key,at:now(),due:now()+L,lead:L,heavy,hp:p.hp,self,args,angle:a.angle,e:a.e,d:a.e?distance(a.e,p):0};
+ last={hero:key,at:pend.at,lead:L,heavy,angle:a.angle,target:a.e};
  if(typeof facing==='function')p.direction=facing(Math.cos(a.angle),Math.sin(a.angle));
  p.attackAnim=ANIM;p.attackCD=L+.05;stats.started++;return true;}
 function release(early){const c=pend;pend=null;if(!c)return;const p=player,combo=p.combo,moving=p.moving,anim=p.attackAnim;
  p.attackCD=0;p.moving=false;depth++;
- try{current.apply(c.self,[true]);}catch(e){fail(e);}finally{depth--;p.moving=moving;}
- if(p.combo!==combo||p.attackCD>0){const cd=p.attackCD;if(cd>0){cds[c.key]=cd;p.attackCD=restOf(cd,now()-c.at);}p.attackAnim=Math.max(+anim||0,early?(p.moving||busy(p)||dancing(p)?0:Math.min(ANIM,Math.max(.12,(+anim||0)+RISE))):.12);stats.released++;if(early)stats.early++;if(last)last.hitAt=now();}
+ const go=()=>current.apply(c.self,[true]);try{if(c.heavy)window.__STORYWORLD_FINISHER_R4096__.strike(c.heavy,go);else go();}catch(e){fail(e);}finally{depth--;p.moving=moving;}
+ if(p.combo!==combo||p.attackCD>0){const cd=p.attackCD;if(cd>0){cds[c.key]=cd;p.attackCD=restOf(cd+(c.heavy?c.heavy.lead+c.heavy.rest:0),now()-c.at);}p.attackAnim=Math.max(+anim||0,early?(p.moving||busy(p)||dancing(p)?0:Math.min(ANIM,Math.max(.12,(+anim||0)+RISE))):.12);stats.released++;if(early)stats.early++;if(last)last.hitAt=now();}
  else stats.rejected++;}
 // 겨눈 적이 다음 틱에 사거리를 벗어날 참인가(물러나거나 밀리는 적)
 function leaving(c,p){const e=c.e;if(!e||!(e.hp>0))return false;const d=distance(e,p),v=d-(c.d??d);c.d=d;return v>1e-6&&d+v>=HEROES[p.hero].range;}
