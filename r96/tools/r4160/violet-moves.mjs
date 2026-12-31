@@ -34,8 +34,8 @@ crushS:{like:'atk1S',meta:{...M,hit:1.7,snap:1.56},seg:[
 
 /* 앞모습: 오른손이 화면 왼쪽. 찌르기는 칼을 어깨 옆에 거꾸로 끌어당김, 베기는 옆으로 곧게, 내려베기는 머리 위, 내려꽂기는 떠오름 */
 atk1F:{like:'atk1F',meta:M,seg:[
- {set:F1,v:'F',keys:[k(0,['idleF',0]),k(.2667,['idleF',0],{el:-1,hand:[-.46,.12],blade:-92,mv:[0,-.05],rot:{chest:-4}})]},
- {set:F2,v:'FR',keys:[k(.3,['atk1F',.4],{el:-1,hand:[-.50,.20],blade:-74,mv:[0,-.05]}),k(.6,['atk1F',.5],{el:-1,hand:[-.46,.30],blade:-60,mv:[.03,-.13],rot:{chest:-8}}),k(.7333,['atk1F',.5],{el:-1,hand:[-.47,.32],blade:-59,mv:[.04,-.15],rot:{chest:-9}}),k(.7667,['atk1F',.75],{el:-1,hand:[-.42,.20],blade:-66,mv:[.02,-.12],e:'in'})]},
+ {set:F1,v:'F',keys:[k(0,['idleF',0]),k(.2667,['idleF',0],{el:-1,hand:[-.58,.10],blade:-96,mv:[0,-.05],rot:{chest:-4}})]},
+ {set:F2,v:'FR',keys:[k(.3,['atk1F',.4],{el:-1,hand:[-.56,.22],blade:-78,mv:[0,-.05]}),k(.6,['atk1F',.5],{el:-1,hand:[-.53,.28],blade:-71,mv:[.03,-.13],rot:{chest:-8}}),k(.7333,['atk1F',.5],{el:-1,hand:[-.54,.29],blade:-70,mv:[.04,-.15],rot:{chest:-9}}),k(.7667,['atk1F',.75],{el:-1,hand:[-.56,.16],blade:-82,mv:[.02,-.12],e:'in'})]},
  {set:F3,v:'FA',keys:[k(.8,['atk1F',.8],{hand:[-.20,.0],blade:-82}),k(.8667,['atk1F',.8667],{hand:[-.05,-.28],blade:-88,mv:[0,-.08],e:'lin'}),k(1,['atk1F',.8667],{hand:[-.04,-.30],blade:-88,mv:[0,-.10]}),k(1.3,['atk1F',1.3])]},
  {set:F1,v:'F',keys:[k(1.3333,['atk1F',1.35]),k(1.8333,['idleF',0])]}]},
 sweepF:{like:'atk1F',meta:M,seg:[

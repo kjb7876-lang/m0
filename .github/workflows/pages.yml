@@ -1570,6 +1570,8 @@ jobs:
           node r96/qa/r2680/r2680-cpu-check.cjs
           printf '%s\n' 'blink 1/2' 'blink 2/2' 'sight 1/2' 'sight 2/2' 'thing 1/2' 'thing 2/2' 'hit 1/1' 'save 1/1' 'surv 1/1' | xargs -P3 -L1 sh -c 'ONLY=$0 PART=$1 node r96/qa/r2680/r2680-play-check.cjs'
           node r96/qa/r2700/r2700-cpu-check.cjs
+          node r96/qa/r3275/r3275-cpu-check.cjs
+          python3 r96/qa/r3275/sheet-check.py
           node r96/qa/r4200/r4200-cpu-check.mjs
           node r96/qa/r4201/r4201-cpu-check.mjs
           node r96/qa/r2703/r2703-cpu-check.cjs
@@ -1841,6 +1843,8 @@ jobs:
           BOSS=messenger node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
           BOSS=balrog node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
           node r96/qa/r4160/chain-cpu-check.cjs
+          node r96/qa/r4160/cast-hand-cpu-check.cjs
+          node r96/qa/r4160/hand-launch-cpu-check.cjs
           node r96/qa/r4160/root-arm-cpu-check.cjs
           node r96/qa/r4160/back-strike-cpu-check.cjs
           node r96/qa/r4160/ghost-slow-cpu-check.cjs
@@ -2846,6 +2850,7 @@ jobs:
           node r96/qa/r3355/r3355-play-check.cjs odd
           node r96/qa/r3355/r3355-play-check.cjs tier
           node r96/qa/r3355/r3355-play-check.cjs save
+          node r96/qa/r4355/r4355-play-check.cjs
           node r96/qa/r3400/r3400-cpu-check.cjs
           node r96/qa/r3400/r3400-play-check.cjs
           node r96/qa/r1741/r1741-veil-cpu-check.cjs
@@ -2955,6 +2960,9 @@ jobs:
           node r96/qa/r3790/r3790-cpu-check.cjs
           node r96/qa/r4310/r4310-cpu-check.cjs
           node r96/qa/r3910/r3910-cpu-check.cjs
+          node r96/qa/r4230/r4230-cpu-check.cjs
+          node r96/qa/r4230/r4231-cpu-check.cjs
+          node r96/qa/r4230/r4232-cpu-check.cjs
           node r96/qa/r3791/r3791-cpu-check.cjs
           node r96/qa/r4035/r4035-cpu-check.cjs
           node r96/qa/r3272/r3272-cpu-check.cjs
