@@ -1,7 +1,0 @@
-// R2802 옆모습이 납작하거나 팔을 들 때 옷이 찢어지던 몹 여섯을 다시 깎은 입체 몸의 CPU 검사. 재는 것은 ../mob3d/hull.cjs. 한 종만: node r2802-cpu-check.cjs <종류>
-//  공격은 팔을 치켜드는 대신 몸을 뒤로 당겼다가 뻗는다(옷자락이 찢어지지 않음). 서 있는 첫 자세와 공격 첫 자세의 키가 같은지도 ../r2801/fold.cjs 로 본다.
-const L=[
- {kind:'relief200',name:'칠판을 벗어난 글씨',zone:'u201',glb:'assets/mob3d/r2802-chalk-escaped-writing.glb',art:'assets/r1394/03-chalk-escaped-writing/',samong:'sz115-S06-1',sit:true,turn:35},
-];
-require('../mob3d/hull.cjs')('R2802',__filename,L);
-if(!process.argv[2])require('../r2801/fold.cjs')(L.map(m=>m.glb)).then(b=>{if(b)process.exitCode=1;console.log(b?'옆자락 FAIL '+b:'옆자락 PASS '+L.length);});

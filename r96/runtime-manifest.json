@@ -7033,6 +7033,16 @@
       "sha256": "e3a106ed8b8799afaa90aa0ba12d0a1825d12e08ad07859b66fb606621c7cf77"
     },
     {
+      "path": "assets/mob3d/r3852-chalk-escaped-writing.glb",
+      "bytes": 629920,
+      "sha256": "a35bd06b7c9ee9a54575a059ce9a58d0e053bc62102af8cb8d85be8df3b5637a"
+    },
+    {
+      "path": "assets/mob3d/r3853-late-footsteps.glb",
+      "bytes": 640484,
+      "sha256": "08c5a8a2c0fdbaa1d50e7feeb8edd8e25bcf9d3a4fcf1a352e8a75523f56cb97"
+    },
+    {
       "path": "assets/murder/hotel_clerk.png",
       "bytes": 379123,
       "sha256": "e2d0f504bef1ddddbd61e9dcaf1c5b9705fd41eb2dd393e0ed23e61d096532fb"
@@ -48759,8 +48769,8 @@
     },
     {
       "path": "assets/r2822/mob-shade.bin",
-      "bytes": 1198892,
-      "sha256": "838e3a231c92cdd7216845e39c3cba627789615919c56a71cbf63b74e79c8a6e"
+      "bytes": 1219527,
+      "sha256": "f18268935d6ad168ffbfe5a6fa6655412dced78d067258f6c510476ccc7b9889"
     },
     {
       "path": "assets/r283/hwando/index.json",
@@ -106294,8 +106304,8 @@
     },
     {
       "path": "mob-3d-hf-r1410.js",
-      "bytes": 150957,
-      "sha256": "5aff79ece616a94bef8be7137fdc96be4b5ca3995c9b2abdfa6e915968b83ea7"
+      "bytes": 151094,
+      "sha256": "cf2fd1545db6e492bcc462ad503d0226d318d27eb1869325c9ef827030487db9"
     },
     {
       "path": "mob-3d-hq-r1339.js",
@@ -108643,8 +108653,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 21728,
-  "totalBytes": 3132430946,
+  "fileCount": 21730,
+  "totalBytes": 3133722122,
   "webHTMLSha256": "d980aee3f67c7df86bf1e0bbd25c45f4f6c1f1affd9e5cdd5a125ea3bcf00cd0",
   "largest": [
     {
