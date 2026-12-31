@@ -4,14 +4,14 @@ const fs=require('fs'),path=require('path'),cp=require('child_process');const R=
 const n=glb.readUInt32LE(12),j=JSON.parse(glb.subarray(20,20+n)),M=j.materials[j.meshes[j.nodes.find(x=>x.name==='gunner-body-r1600').mesh].primitives[0].material];
 const pic=t=>{const v=j.bufferViews[j.images[j.textures[t.index].extensions.EXT_texture_webp.source].bufferView],o=28+n+(v.byteOffset||0);return glb.subarray(o,o+v.byteLength).toString('base64');};
 const py=`import sys,io,json,base64
-import numpy as np
 from PIL import Image
 d=json.load(sys.stdin);c,e=[Image.open(io.BytesIO(base64.b64decode(x))).convert('RGB') for x in d]
-k=c.width/2048;H=round(c.height/k)-2048;a=lambda im,x0,x1,y0,y1:np.asarray(im.crop([round(q*k) for q in (x0,2048+y0*H,x1,2048+y1*H)]),float).reshape(-1,3)
-p=lambda m:float(((m[:,0]+m[:,2])/2-m[:,1]).mean())
-s=a(c,0,1152,.0,1);l=s.mean(1);sh=s[(l>45)&(l<110)];nk=a(c,1545,1655,.1,.6)
-q=e.width/2048;E=np.asarray(e.crop([round(v*q) for v in (1664,2048,1920,2048+.5*H)]),float).reshape(-1,3)
-print(json.dumps(dict(shade=p(sh),shadeN=len(sh),neck=p(nk),neckL=float(nk.mean()),glow=E.mean(0).tolist())))`;
+k=c.width/2048;H=round(c.height/k)-2048
+def a(im,x0,x1,y0,y1):b=im.crop([round(q*k) for q in (x0,2048+y0*H,x1,2048+y1*H)]).tobytes();return list(zip(b[0::3],b[1::3],b[2::3]))
+p=lambda m:sum((r+b)/2-g for r,g,b in m)/len(m)
+sh=[v for v in a(c,0,1152,.0,1) if 135<sum(v)<330];nk=a(c,1545,1655,.1,.6)
+q=e.width/2048;E=e.crop([round(v*q) for v in (1664,2048,1920,2048+.5*H)]).tobytes()
+print(json.dumps(dict(shade=p(sh),shadeN=len(sh),neck=p(nk),neckL=sum(map(sum,nk))/3/len(nk),glow=[sum(E[i::3])/(len(E)//3) for i in range(3)])))`;
 const o=JSON.parse(cp.execFileSync('python3',['-c',py],{input:JSON.stringify([pic(M.pbrMetallicRoughness.baseColorTexture),pic(M.emissiveTexture)]),maxBuffer:1e8}));
 let N=0,F=0;const ok=(t,p,d)=>{N++;if(!p)F++;console.log((p?'PASS ':'FAIL ')+t+' '+JSON.stringify(d));};
 console.log(JSON.stringify(o));
