@@ -26,7 +26,7 @@
   for(const s of ['surgeon','syringe'])for(const [K,f,n,g] of SETS)soundProfiles['r967'+K+'_'+s]=Array.from({length:n},(_,i)=>({key:'r967-'+f+'-'+s+'-'+(i+1),path:DIR+f+'-'+s+'-'+(i+1)+'.ogg',gain:g,r541:true}));}
  function play(kind,allow){try{if(typeof sound==='function'&&soundProfiles?.[kind]?.length){allow?sound(kind,true):sound(kind);return true;}}catch(_){stats.errors++;}return false;}
  function attack(e){try{const t=targetFor(e);if(!t||!(e.hp>0)||quiet()||idle(e))return;const n=now();
-  if(n-(lastAtk.get(e)??-1e9)<ATK_GAP){stats.atkSkipped++;return;}lastAtk.set(e,n);if(play(kindOf(t,'Atk')))stats.atk++;}catch(_){stats.errors++;}}
+  if(n-(lastAtk.get(e)??-1e9)<ATK_GAP){stats.atkSkipped++;return;}lastAtk.set(e,n);window.__STORYWORLD_SOUND_SPACE_R4120__?.at(e);if(play(kindOf(t,'Atk')))stats.atk++;}catch(_){stats.errors++;}}
  function warm(list){try{if(typeof audioBuffer!=='function'||typeof audioUnlocked!=='undefined'&&!audioUnlocked)return;const ts=[...new Set(list.map(targetFor).filter(Boolean))],key=ts.map(t=>t[1]).sort().join();if(!key||key===warmKey)return;warmKey=key;
   for(const t of ts)for(const [K] of SETS)for(const r of soundProfiles?.[kindOf(t,K)]||[])try{Promise.resolve(audioBuffer(r.path)).catch(()=>{});}catch(_){}stats.warmed++;}catch(_){stats.errors++;}}
  function tick(){try{const list=typeof room!=='undefined'&&room&&Array.isArray(room.enemies)?room.enemies:null;if(!list)return;warm(list);
