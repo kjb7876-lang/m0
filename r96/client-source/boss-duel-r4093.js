@@ -12,7 +12,7 @@
 if(typeof window==='undefined'||window.__STORYWORLD_BOSS_DUEL_R4093__)return;
 const REV='R4097-boss-duel-2',KEY='storyworld.r4093.duel';
 const G=(f,d)=>{try{const v=f();return v===undefined?d:v;}catch(_){return d;}},hyp=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),turn=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a));
-/* windup 예고 · active 닿는 동안 · recovery 빈틈 · again 둘째 타 · k 피해 배수 · from/to 고를 수 있는 거리 · lock 닿기 몇 초 전에 겨냥을 멈추나 · step 내딛는 거리 */
+/* windup 예고 · active 닿는 동안 · recovery 빈틈 · again 둘째 타 · k 피해 배수 · from/to 고를 수 있는 거리 · lock 닿기 몇 초 전에 겨냥을 멈추나 · step 내딛는 거리 · near 여기까지만 다가섬(없으면 1.5칸, 맨주먹처럼 짧은 보스는 더 가까이) */
 const MOVES=Object.freeze({
  chop:Object.freeze({windup:.58,active:.14,recovery:.75,k:1.33,from:0,to:2.5,lock:.2,step:.45,w:3.6,shape:Object.freeze({shape:'arc',range:2.15,radius:.22,angle:.62})}),
  sweep:Object.freeze({windup:.91,active:.18,recovery:1.1,k:1.95,from:0,to:2.9,lock:.25,step:.35,w:2.4,shape:Object.freeze({shape:'arc',range:2.6,radius:.22,angle:1.3})}),
@@ -73,6 +73,12 @@ const NEEDLE=Object.freeze({
  sweep:Object.freeze({windup:1,active:.18,recovery:1.15,k:1.7,from:0,to:2.3,lock:.25,step:.7,w:2.6,shape:Object.freeze({shape:'arc',range:1.55,radius:.22,angle:1.35})}),
  twin:Object.freeze({windup:.8,active:.14,recovery:1.2,again:.55,k:1.05,from:0,to:2.4,lock:.2,step:.8,w:2.6,shape:Object.freeze({shape:'capsule',range:1.7,radius:.38,angle:.3}),shape2:Object.freeze({shape:'capsule',range:.95,radius:.5,angle:.3})}),
  crush:Object.freeze({windup:1.5,active:.14,recovery:2,k:2.8,from:0,to:3,lock:.42,step:1.2,w:1.8,shape:Object.freeze({shape:'capsule',range:1.2,radius:.6,angle:.5})})});
+/* 오만의 폐허핵(R4430): 두 주먹 내려찍기(chop)·바닥을 스쳐 후리기(sweep)·지르고 내려찍기(twin)·핵을 끌어안고 솟구쳐 떨어지기(crush). 맨주먹이라 짧은 대신 품까지 파고든다 */
+const CORE=Object.freeze({
+ chop:Object.freeze({windup:.7,active:.14,recovery:.95,k:1.35,from:0,to:2.2,lock:.2,step:1.1,near:1.05,w:3.2,shape:Object.freeze({shape:'capsule',range:.55,radius:.65,angle:.3})}),
+ sweep:Object.freeze({windup:1,active:.18,recovery:1.2,k:1.75,from:0,to:2.3,lock:.25,step:.9,near:1.2,w:2.6,shape:Object.freeze({shape:'arc',range:1.35,radius:.22,angle:1.35})}),
+ twin:Object.freeze({windup:.85,active:.14,recovery:1.3,again:.55,k:1.1,from:0,to:2.3,lock:.2,step:.8,near:1.05,w:2.6,shape:Object.freeze({shape:'capsule',range:1.05,radius:.4,angle:.3}),shape2:Object.freeze({shape:'capsule',range:.55,radius:.65,angle:.3})}),
+ crush:Object.freeze({windup:1.5,active:.14,recovery:2,k:2.9,from:0,to:3.6,lock:.42,step:2.3,near:1,w:1.8,shape:Object.freeze({shape:'capsule',range:.55,radius:.95,angle:.5})})});
 /* 보스마다 한 줄. stage 'first' = R2460 무대, 'scenes' = R2951 장면 · sound 닿는 소리(없으면 칼 소리) · slam 빗나가면 땅을 치는 동작 · rage 광폭화(R205)한 뒤 받는 피해에 더 곱함 · look 이 보스만 다르게 올려다보기(보통, 안내가 떠 있을 때) · tough 난이도마다 받는 피해에 곱함(없으면 RULE.tough) */
 const BOSSES=Object.freeze({
  'dist00-boss':Object.freeze({stage:'first',moves:MOVES,sound:'r4131Blow_wood',slam:'crush,sweep',/* 광폭화 재생을 천천히 베는 사람도 이기게(R4109) */rage:1.5}),
@@ -84,7 +90,8 @@ const BOSSES=Object.freeze({
  'dist06-boss':Object.freeze({stage:'scenes',moves:BALROG,sound:'',slam:'chop,crush',/* 이야기 끝 보스라 체력 30%부터 받는 피해가 1.66배 줄고 초당 .6% 아문다(광폭화 R205). 빈틈 밖 .32배까지 겹치면 재생이 피해를 다 메워 330초에도 안 끝났다(예전 72초) → 광폭화한 뒤에는 그만큼 더 깊이 베인다 */rage:1.5,/* 키가 훨씬 커서 위쪽에 서면 뿔과 머리가 체력 줄 뒤로 들어갔다 → 더 올려다본다(R4110): 보통, 기믹 안내가 떠 있을 때. grow = 보스가 .8칸보다 위면 멀어지는 만큼 여유를 더(.5칸까지), swift = 더 올려다볼 때만 따라가는 때(초): 물러서자마자 칼을 치켜들면 .8초쯤 머리가 안 보였다 */look:Object.freeze([Object.freeze({room:-.75,grow:.9,lift:3,top:3.9,swift:.11}),Object.freeze({room:-1.3,lift:3.2,top:4.5,swift:.11})]),tough:Object.freeze({easy:1.6,normal:1.4,hard:1.2,hell:1.2})}),
  /* 둘을 이어 싸우므로(R4117) 하나하나는 짧게 */'mb-ep1a08':Object.freeze({stage:'scenes',moves:WARD,sound:'',slam:'chop,crush',tough:Object.freeze({easy:2,normal:1.85,hard:1.5,hell:1.5})}),
  'ep1a08:maze-chief-r1':Object.freeze({stage:'scenes',moves:SURGEON,sound:'',slam:'crush',/* 이야기 끝 보스라 광폭화(R205)한다. 발록과 같은 까닭 */rage:2,tough:Object.freeze({easy:2.2,normal:2.1,hard:1.7,hell:1.7})})/* 감독과 이름표(nativeId)가 같아 제 id 로 */,
- 'ep1a09|mb-ep1a10':Object.freeze({stage:'scenes',moves:NEEDLE,sound:'',slam:'chop,crush',tough:Object.freeze({easy:1.6,normal:1.45,hard:1.2,hell:1.2})})/* 다음 지역의 폐허핵과 이름표가 같아 지역까지 */});
+ 'ep1a09|mb-ep1a10':Object.freeze({stage:'scenes',moves:NEEDLE,sound:'',slam:'chop,crush',tough:Object.freeze({easy:1.6,normal:1.45,hard:1.2,hell:1.2})})/* 다음 지역의 폐허핵과 이름표가 같아 지역까지 */,
+ 'ep1a10|mb-ep1a10':Object.freeze({stage:'scenes',moves:CORE,sound:'',slam:'chop,crush',tough:Object.freeze({easy:1.6,normal:1.45,hard:1.2,hell:1.2})})});
 /* 다음 동작: 거리에 맞는 것 가운데 방금 쓴 것은 덜, 두 번 이어 쓴 것은 고르지 않는다. 멀면 내려찍기가 잦다 */
 function choose(d,last,r,M=MOVES){const rows=Object.entries(M).filter(([k,m])=>d>=m.from&&d<=m.to&&!(last[0]===k&&last[1]===k)).map(([k,m])=>[k,m.w*(last[0]===k?RULE.again:1)*(last[0]!==k&&last[1]!==k?1.5:1)*(k==='crush'&&d>2.6?3:1)]);
  let sum=rows.reduce((s,q)=>s+q[1],0),u=r*sum;for(const[k,w]of rows)if((u-=w)<=0)return k;return rows.at(-1)?.[0]||null;}
@@ -125,7 +132,7 @@ function advance(e,dt){const q=S.atk,a=e.attack,m=q.m;a.elapsed+=dt;e.state='att
  if(left>m.lock&&left<9&&(q.n===0||left<9))face(e,Math.atan2(player.y-.15-e.y,player.x-e.x),dt);else e.direction=facing(Math.cos(a.angle),Math.sin(a.angle));
  /* 붙어 있으면 물러서며 힘을 모은다 */if(q.n===0&&a.elapsed<m.windup*.55&&hyp(e,player)<RULE.close&&T()-(S.fwd??-9)>=RULE.hold)backstep(e,hyp(e,player),dt);
  /* 닿기 직전 .16초에 한 발 내딛는다. 영웅에게 파고들지 않는다 */
- if(left<=.16&&left>-dt&&q.stepped<m.step*(q.n+1)){const room4=Math.max(0,hyp(e,player)-1.5),s=Math.min(m.step*dt/.16,m.step*(q.n+1)-q.stepped,room4);if(s>0){moveActor(e,Math.cos(a.angle)*s,Math.sin(a.angle)*s,e.combatProfile?.bodyBlock?.r||.52);q.stepped+=s;}}
+ if(left<=.16&&left>-dt&&q.stepped<m.step*(q.n+1)){const room4=Math.max(0,hyp(e,player)-(m.near||1.5)),s=Math.min(m.step*dt/.16,m.step*(q.n+1)-q.stepped,room4);if(s>0){const x=e.x,y=e.y;moveActor(e,Math.cos(a.angle)*s,Math.sin(a.angle)*s,e.combatProfile?.bodyBlock?.r||.52);q.stepped+=s;/* R4431: '공격 중 제자리'(R1268)가 이 걸음만은 되돌리지 않게 */a.step4093={t:T(),x:e.x-x,y:e.y-y};}}
  if(left<=1e-6){q.n++;a.committed=true;a.landed4093=q.n;/* R2460 이 땅 울림·흙을 타격마다 낸다 */q.stepped=Math.max(q.stepped,m.step*q.n);strike(e,q);if(!e.attack)return;/* 두 번 치기의 둘째가 제 모양을 갖는 보스(R4100): 첫째가 닿은 뒤 바닥 표시도 그 모양으로 */if(q.n===1&&m.shape2){a.shape154=Object.freeze({...a.shape154,...m.shape2});G(()=>{a.footprint154=meleeFootprint154(a);});}}
  e.meleeStageQuality=a.elapsed<q.b.hits[0]?'windup':a.elapsed<q.b.end-m.recovery?'strike':'recovery';
  if(a.elapsed>=q.b.end){e.attack=null;S.atk=null;e.state='idle';e.meleeStageQuality='cooldown';const R=RULE.rest,k=RULE.after[S.stage]??1;S.rest=T()+(R[0]+(R[1]-R[0])*S.rnd())*k;S.rootAt--;}}

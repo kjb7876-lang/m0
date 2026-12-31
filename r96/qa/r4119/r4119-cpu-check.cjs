@@ -4,5 +4,5 @@ require('../r4097/duel-check.cjs')({zone:'ep1a09',id:'mb-ep1a10',key:'ep1a09|mb-
  const D='window.__STORYWORLD_BOSS_DUEL_R4093__',s=run(`(()=>{const P=${D}.pure.BOSSES['ep1a09|mb-ep1a10']?.moves;return P?JSON.stringify([P.crush.windup>=1.45,P.crush.recovery>=1.9,P.sweep.shape.shape==='arc'&&P.sweep.shape.angle>=1.2,P.twin.shape.shape==='capsule',P.crush.shape.radius>=.5&&P.chop.shape.radius>=.45,P.crush.step>=.8]):''})()`);
  T(s==='[true,true,true,true,true,true]','휘두르기는 넓은 부채꼴, 첫 찌르기는 곧은 줄, 꽂기는 둥근 자리 '+s);
  T(run("window.__e.name")==='중독을 부르는 주사기 환영체','주사기 환영체로 잰 것 '+run('window.__e.name'));
- T(run(`!${D}.pure.BOSSES['mb-ep1a10']`),'다음 지역의 폐허핵은 아직 예전 싸움');
+ T(run(`!${D}.pure.BOSSES['mb-ep1a10']`),'다음 지역의 폐허핵과 섞이지 않게 지역까지 적음');
 }});

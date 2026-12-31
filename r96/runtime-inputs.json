@@ -21195,8 +21195,14 @@
     "blade-core-r4036.js",
     "feel-tuner-r4310.js",
     "hero-clear-r4037.js",
+    "assets/r2700/fireball.webp",
+    "assets/r2700/h_fire.webp",
+    "map-tier-r4355.js",
+    "poise-r4231.js",
+    "power-flow-r4230.js",
     "assets/r1740/decal/p1-crest-dim.webp",
     "assets/r1740/decal/p1-web-bare.webp",
+    "gatekeeper-fx-r4038.js",
     "hwando-finisher-r4096.js"
   ],
   "mediaPaths": [
@@ -22272,5 +22278,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "c24c0ccf9f26d0e46dc45c4d9210c1300e3e20eac8aa903339d2c37caf64aa7a"
+  "runtimeManifestSHA256": "4c4b752010e32ea5928b70edf2419416be7eb48b1ff597ff9a45e8708e69ecd3"
 }
