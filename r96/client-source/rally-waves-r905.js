@@ -81,8 +81,11 @@ function begin(r,built,lead){const waves=lead?[lead,...built.waves]:built.waves,
  const p={zone:r.id,style:st,waves,all:waves.flat(),next:1,lastAt:T(),lastSize:Math.max(1,waves[0].length),cap:Math.max(8,Math.ceil(total/2)),done:waves.length<2,checkAt:T()};
  for(let k=1;k<waves.length;k++)for(const e of waves[k])hold(e,k);waves[0].forEach(e=>{e.r905Wave=0;});plans.set(r,p);stats.plans++;return p;}
 // R78 rally() 가 살아 있는 필드 적을 모두 집결 자리에 놓은 바로 뒤에 부른다
-function onRally(r,rows,s){try{if(!applies(r)||plans.has(r)&&!plans.get(r).done)return false;const g=r.exploration?.worldWardR81;
-  const built=plan(r.id,(rows||[]).filter(alive),{player:hero(),anchor:g?.gatherAnchor,route:s?.route});begin(r,built,null);return built.waves.length>1;}catch(e){fail(e);return false;}}
+function onRally(r,rows,s){const kept=rows?.kept||[];try{if(!applies(r)||plans.has(r)&&!plans.get(r).done)return false;const g=r.exploration?.worldWardR81;
+  const built=plan(r.id,(rows||[]).filter(alive),{player:hero(),anchor:g?.gatherAnchor,route:s?.route});
+  // R4224: 눈앞에서 싸우던 적은 첫 묶음으로(첫 묶음의 다른 적과 자리를 바꿔 묶음 크기는 되도록 그대로)
+  const first=built.waves[0];for(let k=1;k<built.waves.length;k++)built.waves[k].forEach((e,i,w)=>{if(!kept.includes(e))return;const j=first.findIndex(o=>!kept.includes(o)&&!!o.wardChampionR81===!!e.wardChampionR81);if(j<0){first.push(e);w[i]=null;}else{w[i]=first[j];first[j]=e;}});
+  built.waves=built.waves.map(w=>w.filter(Boolean)).filter((w,k)=>!k||w.length);begin(r,built,null);return built.waves.length>1;}catch(e){fail(e);return false;}}
 // 불러오기 뒤: R78 이 필드 적을 전부 active 로 되돌린다 → 다친 적·영웅 곁(9칸) 적은 그대로(절반까지), 나머지만 다시 나눈다
 function resume(r){const rows=(r.enemies||[]).filter(e=>fieldLike(e)&&(e.spawnState==='active'||e.spawnState==='hidden')),p=hero(),d=e=>Math.hypot(e.x-p.x,e.y-p.y),cap=Math.max(8,Math.ceil(rows.length/2)),keep=rows.filter(e=>e.spawnState==='active'&&(d(e)<=9||e.hp<e.maxHp)).sort((x,y)=>((y.hp<y.maxHp)-(x.hp<x.maxHp))||d(x)-d(y)).slice(0,cap),rest=rows.filter(e=>!keep.includes(e));
  const g=r.exploration?.worldWardR81,st=styleFor(r.id);if(rest.length<4){plans.set(r,{done:true,waves:[rows],all:rows,next:1});return;}
