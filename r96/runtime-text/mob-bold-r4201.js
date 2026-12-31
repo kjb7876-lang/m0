@@ -11,7 +11,7 @@ const stats={tuned:0,errors:0,ms:0};
    still 팔을 들어도 손에 쥔 것은 세운 그대로(지팡이·창), blade 날끝이 향할 곳 [바깥, 위, 앞, 얼마나] */
 const UP=[.38,.95,.02],COCK=[.80,.30,-.62];
 const AIM={back:.09,down:.07,lean:13,twist:20,head:-6,tip:0,arm:[...UP,1],off:null};
-const HITP={back:.12,down:.05,lean:24,twist:16,head:22,tip:4,arm:[.85,.25,.30,.55],off:[.85,.35,.10,.55]};
+const HITP={back:.12,down:.05,lean:24,twist:16,head:22,tip:4,arm:[.88,.22,-.28,.72],off:[.88,.30,-.28,.65]};
 const LAND={back:-.05,down:.02,lean:-8,twist:-8,head:4,tip:0,arm:null,off:null};
 const END={back:-.04,down:.03,lean:-10,twist:-18,head:0,tip:0,arm:[-.35,-.55,.55,.55],off:null};
 const fly={aim:{back:.18,down:-.09,lean:12,twist:10,head:-4,tip:20,arm:[...COCK,.7],plant:false},hit:{back:.20,down:-.10,lean:20,twist:18,head:20,tip:18,plant:false},land:{back:-.10,down:-.01,lean:-6,twist:-6,tip:-8,plant:false},end:{back:-.10,down:-.02,lean:-6,twist:-16,tip:-6,plant:false}};
