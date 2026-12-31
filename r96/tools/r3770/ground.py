@@ -1,9 +1,9 @@
-# 보스 무대의 바닥 결: python ground.py rock|mire|slab|ember|abyss|ward|grace|street|visage|sea|heap|lens|gut|stage|vault|snow|char|signal|ice|mud|iron|strip|fan|tape|ringstone|root|wall|maru|sand|hour|relay|ringwood|forge|nerve|epitaph|vortex|marble|cog|twin|cobble|taiji. 값의 뜻은 floor.py 와 같다(rg 기울기, b 홈까지의 가까움, a 금까지의 가까움). 밝기나 빛깔은 담지 않고 게임의 빛이 정한다
+# 보스 무대의 바닥 결: python ground.py rock|mire|slab|ember|abyss|ward|grace|street|visage|sea|heap|lens|gut|stage|vault|snow|char|signal|ice|mud|iron|strip|fan|tape|ringstone|root|wall|maru|sand|hour|relay|ringwood|forge|nerve|epitaph|vortex|marble|cog|twin|cobble|taiji|asphalt|carpet|jangpan|roof|webskin|tank|skies|warmap|order|sixfold|quilt|nightile|mat|onyx|wetcrete|setts|halves|archive|banquet|feast|folded|gilt|railway|blueprint|lastpage|breach. 값의 뜻은 floor.py 와 같다(rg 기울기, b 홈까지의 가까움, a 금까지의 가까움). 밝기나 빛깔은 담지 않고 게임의 빛이 정한다
 import numpy as np, os, sys
 from scipy.ndimage import gaussian_filter as gf, distance_transform_edt as edt, map_coordinates as mc
 from scipy.spatial import cKDTree
 from PIL import Image, ImageDraw
-kind=sys.argv[1]; N=2048; U=18.; px=N/U; rng=np.random.default_rng({'rock':21,'mire':33,'slab':47,'ember':59,'abyss':71,'ward':83,'grace':97,'street':109,'visage':127,'sea':139,'heap':151,'lens':163,'gut':179,'stage':191,'vault':211,'snow':223,'char':239,'signal':251,'ice':269,'mud':281,'iron':293,'strip':307,'fan':317,'tape':331,'ringstone':347,'root':359,'wall':373,'maru':389,'sand':401,'hour':409,'relay':419,'ringwood':431,'forge':443,'nerve':457,'epitaph':587,'vortex':601,'marble':617,'cog':631,'twin':647,'cobble':661,'taiji':677}[kind])
+kind=sys.argv[1]; N=2048; U=18.; px=N/U; rng=np.random.default_rng({'rock':21,'mire':33,'slab':47,'ember':59,'abyss':71,'ward':83,'grace':97,'street':109,'visage':127,'sea':139,'heap':151,'lens':163,'gut':179,'stage':191,'vault':211,'snow':223,'char':239,'signal':251,'ice':269,'mud':281,'iron':293,'strip':307,'fan':317,'tape':331,'ringstone':347,'root':359,'wall':373,'maru':389,'sand':401,'hour':409,'relay':419,'ringwood':431,'forge':443,'nerve':457,'epitaph':587,'vortex':601,'marble':617,'cog':631,'twin':647,'cobble':661,'taiji':677,'asphalt':691,'carpet':709,'jangpan':727,'roof':739,'webskin':751,'tank':769,'skies':787,'warmap':809,'order':827,'sixfold':839,'quilt':853,'nightile':863,'mat':877,'onyx':887,'wetcrete':907,'setts':919,'halves':929,'archive':941,'banquet':953,'feast':967,'folded':977,'gilt':991,'railway':1009,'blueprint':1019,'lastpage':1031,'breach':1049}[kind])
 def I(q): return ((q[0]/U+.5)*N,(q[1]/U+.5)*N)
 def tl(s,seed): r=np.random.default_rng(seed).normal(size=(N,N)); r=gf(r,s,mode='wrap'); return (r/r.std()).astype(np.float32)
 y,x=np.mgrid[0:N,0:N].astype(np.float32); wx=(x+.5)/px-U/2; wy=(y+.5)/px-U/2; R=np.hypot(wx,wy); G=np.zeros((N,N),bool); C=Image.new('L',(N,N),0); c=ImageDraw.Draw(C)
@@ -390,6 +390,234 @@ elif kind=='taiji':                                          # 악몽왕: 둘로
     lk=(a_*(D+.72)/.30)%1; rl=np.hypot((lk-.5)*.30/1.35,(R-D-.72)/1.0); h=h-np.exp(-((rl-.072)/.020)**2)*.026*(rng.random(40)[(np.floor((a_+3.1416)/6.2832*40).astype(int))%40]>.22)
     for k in range(9): b=k/9*6.283+rng.uniform(-.3,.3); crack((np.cos(b)*rng.uniform(1,3),np.sin(b)*rng.uniform(1,3)),b,rng.uniform(2,4.6),.052,1,.24)
     K=(np.asarray(C)>127)&(lip*disc<.5)
+elif kind=='asphalt':                                        # 역주행 목격자: 비 그친 횡단보도. 굵은 골재가 드러난 아스팔트에 두껍게 덧칠한 흰 줄, 타이어가 밀린 두 줄, 움푹 팬 웅덩이
+    q1,q2=(wx-wy)*.7071,-(wx+wy)*.7071; P=rng.uniform(-9.7,9.7,(9000,2)); e,i,d=cells(P,.02,14); lift=rng.uniform(0,1,9000); agg=np.clip(1-(d/.10)**2,0,1)*(lift[i]>.35)*(.010+.012*lift[i]); h=agg+tl(2.2,3)*.0024+tl(9,4)*.0030+tl(60,7)*.010
+    st=np.abs((q1*.62)%1-.5)+tl(14,81)*.006; band=1/(1+np.exp(np.clip((np.abs(q2+.2)-2.46+tl(12,82)*.03)*60,-60,60))); paint=band/(1+np.exp(np.clip((st-.258)*90,-60,60))); worn=np.clip(tl(11,83)*.7+tl(34,84)*.7-1.25,0,1); paint=paint*(1-np.clip(worn*4,0,1)); h=h*(1-.75*paint)+paint*(.048+tl(5,85)*.0018)
+    ln=np.exp(-((np.abs(q2+.2)-3.05)/.055)**4)*(1-np.clip(worn*2,0,1)); h=h*(1-.5*ln)+ln*.024
+    for s_ in(-1,1):                                          # 타이어가 밀린 자국: 결이 가로로 뭉갰다
+        rt=np.abs(q2-q1*.24+.2-s_*.46-.05*np.sin(q1*1.3+s_)); m=np.exp(-(rt/.15)**4)*(q1>-3.6); h=h*(1-.55*m)-m*(.012+.004*np.sin(q1*34+tl(20,86)*1.4)); h=h+np.exp(-((rt-.185)/.022)**2)*(q1>-3.6)*.010
+    pd=np.clip((tl(75,87)+.35*tl(26,88)-1.35)/.35,0,1); pd=pd*pd*(3-2*pd); h=h*(1-.94*pd)-pd*.020
+    for k in range(9): b=k/9*6.283+rng.uniform(-.3,.3); crack((np.cos(b)*rng.uniform(.6,2.4),np.sin(b)*rng.uniform(.6,2.4)),b,rng.uniform(2.6,5.4),.050,1,.42)
+    K=(np.asarray(C)>127)&(pd<.4)
+elif kind=='carpet':                                         # 야간 감사관: 불탄 호텔 로비의 융단. 마름모 무늬가 도드라지고, 그을려 말린 자리마다 밑의 돌바닥이 드러난다
+    q1,q2=(wx-wy)*.7071,-(wx+wy)*.7071; gx,gy=(q1+q2)*.72,(q1-q2)*.72; X,Y=gx%1-.5,gy%1-.5; em=np.maximum(np.abs(X),np.abs(Y)); lo=np.abs(X)+np.abs(Y); an=np.arctan2(Y,X); rc=np.hypot(X,Y)
+    pile=np.sin((wx+wy)*92+tl(9,81)*.9)*np.sin((wx-wy)*92+tl(9,82)*.9)*.0030+tl(2.2,3)*.0026+tl(7,4)*.0030; h=.030+pile+np.exp(-((em-.38)/.020)**2)*.020-np.exp(-((em-.465)/.022)**2)*.016+np.exp(-((lo-.27-.035*np.cos(an*4))/.024)**2)*.017+np.clip(1-(rc/.075)**2,0,1)*.018
+    fold=tl(95,83)*.6+tl(50,84)*.4; h=h+np.exp(-((fold-.75)/.10)**2)*.044+np.exp(-((fold+.9)/.09)**2)*.034
+    bn=tl(60,85)*.8+tl(20,86)*.42+(R-3.6)*.11; hole=1/(1+np.exp(np.clip((1.02-bn)*20,-60,60))); lip=np.exp(-((bn-.93)/.075)**2)
+    tx_,ty_=wx*.9,wy*.9; e=np.minimum(.5-np.abs(tx_%1-.5),.5-np.abs(ty_%1-.5))/.9; i=((np.floor(tx_).astype(int)+11)*29+np.floor(ty_).astype(int)+12)%800; lift=rng.uniform(0,1,800); stone=-.030+lift[i]*.020-np.exp(-(e/.024)**2)*.050+tl(3,8)*.0034+tl(14,9)*.006
+    h=h*(1-hole)+stone*hole+lip*(.034+.010*tl(6,87)); 
+    for k in range(6): b=k/6*6.283+rng.uniform(-.3,.3); crack((np.cos(b)*.8,np.sin(b)*.8),b,rng.uniform(2.4,4.8),.052,1,.30)
+    K=np.asarray(C)>127
+elif kind=='jangpan':                                        # 진술 봉쇄 인과핵: 오래된 장판. 장마다 들뜨고 겹친 이음매, 눌러쓴 글줄 자국, 군데군데 그 위를 덮은 넓은 줄
+    q1,q2=(wx-wy)*.7071,-(wx+wy)*.7071; gx,gy=q1*.42+tl(90,81)*.006,q2*.42+tl(90,82)*.006; ix,iy=np.floor(gx).astype(int),np.floor(gy).astype(int); X,Y=gx%1,gy%1; e=np.minimum(.5-np.abs(X-.5),.5-np.abs(Y-.5))/.42; i=((ix+7)*17+iy+8)%300; lift=rng.uniform(0,1,300); tx,ty=rng.normal(0,.030,(2,300)); cor=np.clip((np.abs(X-.5)+np.abs(Y-.5)-.70)/.30,0,1)**2*(lift[i]>.45)
+    h=lift[i]*.026+tx[i]*(X-.5)+ty[i]*(Y-.5)-np.exp(-(e/.020)**2)*.060+np.exp(-((e-.07)/.030)**2)*.012+cor*.060+tl(55,7)*.0080+tl(24,6)*.0040+tl(2.2,3)*.0008; bub=np.clip(tl(17,83)-1.15,0,None); h=h+np.sqrt(bub)*.020
+    v=q2*1.55; ro=np.floor(v).astype(int); fv=v%1-.5; L=3.9+1.1*rng.random(64)[(ro+32)%64]; x=q1*6.2+rng.uniform(0,5,64)[(ro+32)%64]; ci=np.floor(x).astype(int); cu=x%1; gl=rng.integers(0,64,4096)[(ci*7+ro*131)%4096]; on=(np.abs(q1)<L)&(rng.random(4096)[(ci*3+ro*57)%4096]>.22); st=np.zeros((N,N),np.float32); yl=np.clip(fv/.44+.5,-1,2)
+    for b,(p,c0,w,a0,a1) in enumerate([('h',.16,.050,.16,.82),('h',.50,.050,.16,.82),('h',.84,.050,.16,.82),('v',.24,.060,.12,.88),('v',.50,.060,.05,.95),('v',.76,.060,.12,.88)]):
+        m=(gl>>b)&1; k_=(yl if p=='h' else cu); o_=(cu if p=='h' else yl); st=np.maximum(st,m*np.exp(-((k_-c0)/w)**2)*(o_>a0)*(o_<a1))
+    bar=(rng.random(64)[(ro+32)%64]<.34); ex=bar/(1+np.exp(np.clip((np.abs(fv+tl(26,84)*.02)-.36)*60,-60,60)))/(1+np.exp(np.clip((np.abs(q1)-L-.1)*40,-60,60))); h=h-st*on*.022*(1-ex); h=h*(1-.4*ex)+ex*(.032+np.sin(fv*70+tl(40,85)*2)*.0030+tl(3,86)*.0010)
+    for k in range(5): b=k/5*6.283+rng.uniform(-.3,.3); crack((np.cos(b)*.7,np.sin(b)*.7),b,rng.uniform(2.2,4.4),.044,1,.30)
+    K=np.asarray(C)>127
+elif kind=='roof':                                           # 파란불 집행체: 초록 방수칠이 부풀고 벗겨진 옥상. 칠 밑의 시멘트가 드러나고 배수 홈이 둥글게 돈다
+    q1,q2=(wx-wy)*.7071,-(wx+wy)*.7071; gx,gy=(q1+q2)*.3,(q1-q2)*.3; X,Y=gx%1,gy%1; e=np.minimum(.5-np.abs(X-.5),.5-np.abs(Y-.5))/.3; coat=.030+tl(30,7)*.0050+tl(90,6)*.008+tl(6,5)*.0016+tl(2.4,3)*.0010; bub=np.clip(tl(22,81)-.75,0,None); coat=coat+np.sqrt(bub)*.030; roll=np.sin(q1*21+tl(60,82)*1.6)*.0014; coat=coat+roll
+    pe=tl(44,83)*.75+tl(15,84)*.45+tl(5,85)*.12; bare=1/(1+np.exp(np.clip((.92-pe)*34,-60,60))); lip=np.exp(-((pe-.85)/.055)**2); P=rng.uniform(-9.7,9.7,(5200,2)); e2,i2,d2=cells(P,.02,14); lf=rng.uniform(0,1,5200); cem=-.006+np.clip(1-(d2/.09)**2,0,1)*(lf[i2]>.5)*.012+tl(3,8)*.0040+tl(12,9)*.0050; h=coat*(1-bare)+cem*bare+lip*(.020+.008*tl(5,86))
+    h=h-np.exp(-(e/.034)**2)*.055+np.exp(-((e-.085)/.028)**2)*.012; ar=np.arctan2(q1,q2)
+    for r0,w0,d0 in((2.45,.070,.060),(2.62,.020,-.012),(2.28,.020,-.012)): h=h-np.exp(-((R-r0)/w0)**2)*d0
+    for k in range(3):                                       # 배수구 뚜껑
+        c0=k*2.094+.52; m1,m2=np.sin(c0)*2.45,np.cos(c0)*2.45; r=np.hypot(q1-m1,q2-m2); w=1/(1+np.exp(np.clip((r-.36)*60,-60,60))); h=h*(1-w)+w*(.020-(np.abs(((q1-m1)*7)%1-.5)<.22)*.046*(r<.29)); h=h+np.exp(-((r-.37)/.030)**2)*.022
+    for k in range(9): b=k/9*6.283+rng.uniform(-.3,.3); crack((np.cos(b)*rng.uniform(.6,1.8),np.sin(b)*rng.uniform(.6,1.8)),b,rng.uniform(2.8,5.6),.052,1,.30)
+    K=np.asarray(C)>127
+elif kind=='webskin':                                        # 묶인 몽세: 무두질한 살가죽처럼 주름진 바닥에 굵은 거미줄이 눌어붙었다. 줄이 만나는 자리마다 옹이가 맺혔다
+    q1,q2=(wx-wy)*.7071,-(wx+wy)*.7071; a_=np.arctan2(q1,q2); f1=tl(38,81)*.8+tl(16,82)*.4; f2=tl(30,83); h=tl(80,7)*.012-np.exp(-(np.abs(np.sin(f1*3.2))/.16)**2)*.016-np.exp(-(np.abs(np.sin(f2*2.4+1))/.13)**2)*.012+tl(2.4,3)*.0022+tl(5,4)*.0030; P=rng.uniform(-9.7,9.7,(7000,2)); e,i,d=cells(P,.02,12); h=h-np.exp(-(e/.014)**2)*.007
+    nw=11; s_=(a_/6.2832*nw)%1; k_=np.minimum(s_,1-s_)*6.2832/nw*R; sag=R+.3*(.5-np.abs(s_-.5))*(1+.3*R)+tl(30,84)*.02; rr=np.abs((sag*.82)%1-.5)/.82; r_=np.abs(.61-rr); ri=np.floor(sag*.82).astype(int); si=np.floor((a_/6.2832*nw)%nw).astype(int); torn=(rng.random(400)<.16)[(ri*11+si)%400]
+    tw=np.sin(R*26+tl(20,85)); web=np.sqrt(np.clip(1-(k_/.052)**2,0,1))*(.040+.006*tw); wr=np.sqrt(np.clip(1-(r_/.044)**2,0,1))*(.032+.005*np.sin(a_*nw*22))*(~torn); knot=np.clip(1-(np.hypot(k_,r_)/.115)**2,0,1)**.6*.048; w=np.maximum(np.maximum(web,wr),knot)*(R>.35); h=h*(1-np.clip(w/.03,0,1)*.5)+w-np.exp(-((np.minimum(k_,r_+9*torn)-.075)/.030)**2)*.008
+    for k in range(7): b=k/7*6.283+rng.uniform(-.3,.3); crack((np.cos(b)*.7,np.sin(b)*.7),b,rng.uniform(2.2,4.4),.050,1,.44)
+    K=(np.asarray(C)>127)&(w<.012)
+elif kind=='tank':                                           # 배양액: 물때 낀 실험실 타일. 배수 구멍이 줄지어 있고, 밑에서 자란 핏줄이 타일을 들어 올리며 기어 나왔다
+    q1,q2=(wx-wy)*.7071,-(wx+wy)*.7071; gx,gy=q1*.55+tl(90,81)*.004,q2*.55+tl(90,82)*.004; ix,iy=np.floor(gx).astype(int),np.floor(gy).astype(int); X,Y=gx%1,gy%1; e=np.minimum(.5-np.abs(X-.5),.5-np.abs(Y-.5))/.55; i=((ix+9)*21+iy+10)%440; lift=rng.uniform(0,1,440); tx,ty=rng.normal(0,.018,(2,440)); gone=rng.random(440)<.07; dr=(rng.random(440)<.22)[i]
+    h=lift[i]*.022+tx[i]*(X-.5)+ty[i]*(Y-.5)-np.exp(-(e/.026)**2)*.064+np.exp(-((e-.06)/.022)**2)*.008+tl(3,3)*.0012+tl(26,6)*.0028; hx,hy=(X*8)%1-.5,(Y*8)%1-.5; pr=np.hypot(hx,hy)/(8*.55); h=h-dr*(np.abs(X-.5)<.31)*(np.abs(Y-.5)<.31)/(1+np.exp(np.clip((pr-.066)*150,-60,60)))*.040; h=h-gone[i]*(.044-.016*tl(5,12)-.010*tl(15,13))
+    V=Image.new('L',(N,N),0); dv=ImageDraw.Draw(V); wv=Image.new('F',(N,N),0); dw=ImageDraw.Draw(wv)
+    def vein(p,a,L,w,dep=0):
+        n=int(L/.10); 
+        for t in range(n):
+            a+=rng.normal(0,.20); q=(p[0]+np.cos(a)*.10,p[1]+np.sin(a)*.10); w1=w*(1-.75*t/n); dv.line([I(p),I(q)],fill=255,width=max(1,int(w1*px*.4))); dw.line([I(p),I(q)],fill=float(w1),width=max(3,int(w1*px*3))); p=q
+            if dep<3 and rng.random()<.085: vein(p,a+rng.choice([-1,1])*rng.uniform(.5,1.1),L*(1-t/n)*.7,w1*.62,dep+1)
+    for k in range(7): b=k/7*6.283+rng.uniform(-.3,.3); r0=rng.uniform(4.5,7.5); vein((np.cos(b)*r0,np.sin(b)*r0),b+3.1416+rng.uniform(-.5,.5),rng.uniform(4,6.6),.125)
+    dd=edt(np.asarray(V)<128)/px; ww=np.maximum(np.asarray(wv),.02); ww=gf(ww,3); m=np.sqrt(np.clip(1-(dd/np.maximum(ww*.8,.012))**2,0,1)); h=h*(1-.7*(m>0))+m*(ww*.62)+np.exp(-(dd/.16)**2)*.012
+    for k in range(5): b=k/5*6.283+rng.uniform(-.3,.3); crack((np.cos(b)*.7,np.sin(b)*.7),b,rng.uniform(2,4.2),.044,1,.26)
+    K=(np.asarray(C)>127)&(m<=0)
+elif kind=='skies':                                          # 두 하늘: 왼쪽은 볕에 바랜 다듬은 돌, 오른쪽은 눈이 쌓여 뭉개진 돌. 맞지 않는 이음새가 들쭉날쭉 벌어지고 쇠 꺾쇠로 억지로 물려 두었다
+    q1,q2=(wx-wy)*.7071,-(wx+wy)*.7071; y1=q2[:,0] if False else q2; j=.42*np.sin(y1*1.9)+.20*np.sin(y1*4.7+1.3)+.08*np.sin(y1*11); sd=q1-j; left=sd<0; gx=q1*.62+tl(90,82)*.010; gy=q2*.62+.31*left+tl(90,83)*.010; iy=np.floor(gy).astype(int); gx=gx+.5*(iy%2); ix=np.floor(gx).astype(int); X,Y=gx%1,gy%1; e=np.minimum(.5-np.abs(X-.5),.5-np.abs(Y-.5))/.62+np.clip(tl(6,84),0,None)*.006; i=((ix+12)*27+iy+13+left*701)%1400; lift=rng.uniform(0,1,1400); tx,ty=rng.normal(0,.026,(2,1400))
+    h=lift[i]*.040+tx[i]*(X-.5)+ty[i]*(Y-.5)-np.exp(-(e/.032)**2)*.076+tl(3,3)*.0026+tl(12,4)*.0050+tl(40,7)*.007; ch=left&(rng.random(1400)<.7)[i]; h=h+ch*np.sin((X*np.cos(lift[i]*6)+Y*np.sin(lift[i]*6))*120+tl(9,85))*.0022-ch*np.exp(-((e-.10)/.014)**2)*.010
+    sn=np.clip((tl(62,86)*.9+tl(24,87)*.35+.15)/.7,0,1); sn=sn*sn*(3-2*sn)*(~left); h=h*(1-.90*sn)+sn*(.058+tl(50,88)*.010+np.sin(q1*9+q2*5+tl(50,89)*1.6)*.0022)
+    gap=np.abs(sd); h=h-1/(1+np.exp(np.clip((gap-.075-.03*tl(10,90))*60,-60,60)))*.150-np.exp(-((gap-.13)/.05)**2)*np.clip(tl(8,91),0,None)*.026
+    for c0 in np.arange(-7.2,7.3,1.6):                        # 꺾쇠
+        c1=.42*np.sin(c0*1.9)+.20*np.sin(c0*4.7+1.3); u,v=q1-c1,q2-c0; b=rng.uniform(-.25,.25); u,v=u*np.cos(b)+v*np.sin(b),-u*np.sin(b)+v*np.cos(b); w=1/(1+np.exp(np.clip((np.maximum(np.abs(u)-.42,np.abs(v)-.055)*90),-60,60))); h=h*(1-w)+w*.062; r=np.hypot(np.abs(u)-.33,v); h=h+np.sqrt(np.clip(1-(r/.062)**2,0,1))*.024
+    for k in range(6): b=k/6*6.283+rng.uniform(-.3,.3); crack((np.cos(b)*rng.uniform(.6,2),np.sin(b)*rng.uniform(.6,2)),b,rng.uniform(2,4.4),.050,1,.26)
+    K=(np.asarray(C)>127)&(sn<.4)&(gap>.12)
+elif kind=='warmap':                                         # 두 가지 목표: 작전도를 새긴 강철판. 모눈과 굵은 구획선, 꺾여 달리는 회로 홈과 납땜 자리, 구획 모서리의 볼트
+    q1,q2=(wx-wy)*.7071,-(wx+wy)*.7071; f=lambda v,s_: (.5-np.abs((v*s_)%1-.5))/s_; g_=np.minimum(f(q1,.8),f(q2,.8)); G_=np.minimum(f(q1,.2),f(q2,.2)); i=((np.floor(q1*.2).astype(int)+5)*11+np.floor(q2*.2).astype(int)+5)%130; lift=rng.uniform(0,1,130); br=np.sin(q1*260+tl(40,81)*2)*.0007; h=.020+lift[i]*.016+br+tl(60,7)*.0030+tl(2.2,3)*.0008-np.exp(-(g_/.012)**2)*.014-np.exp(-(G_/.030)**2)*.070+np.exp(-((G_-.075)/.030)**2)*.010
+    T=Image.new('L',(N,N),0); dt_=ImageDraw.Draw(T); S2=Image.new('L',(N,N),0); ds=ImageDraw.Draw(S2); un=lambda a,b:((a-b)*.7071,(-a-b)*.7071)
+    for _ in range(120):                                     # 회로 홈: 45도로만 꺾인다
+        p=np.round(rng.uniform(-9,9,2)/.3125)*.3125; b=rng.integers(0,8); pts=[p]
+        for t in range(int(rng.integers(3,7))): L=rng.integers(2,8)*.3125; p=p+np.array([np.cos(b*.7854),np.sin(b*.7854)])*L; pts.append(p); b=b+rng.choice([-1,1])
+        dt_.line([I(un(*v)) for v in pts],fill=255,width=max(2,int(.034*px)),joint='curve')
+        for v in(pts[0],pts[-1]): c0=I(un(*v)); r=.085*px; ds.ellipse([c0[0]-r,c0[1]-r,c0[0]+r,c0[1]+r],fill=255)
+    td=edt(np.asarray(T)<128)/px; sd=edt(np.asarray(S2)>127)/px; so=edt(np.asarray(S2)<128)/px; h=h-np.exp(-(td/.022)**2)*.034+np.exp(-((td-.050)/.018)**2)*.008; sol=np.asarray(S2)>127; h=np.where(sol,.040+np.sqrt(np.clip(1-(1-sd/.085)**2,0,1))*.028,h)-np.exp(-(so/.02)**2)*(~sol)*.020
+    bx,by=np.abs((q1*.2)%1-.5)-.45,np.abs((q2*.2)%1-.5)-.45; r=np.hypot(bx,by)/.2; h=np.where(r<.13,.044+np.sqrt(np.clip(1-(r/.15)**2,0,1))*.034-np.exp(-(((bx+by)/.2)/.018)**2)*(r<.10)*.030,h)-np.exp(-((r-.145)/.014)**2)*.024
+    sc=np.clip(tl(5,88)*np.clip(tl(60,89)-.4,0,None),0,None); h=h-sc*.007; rust=np.clip(tl(46,86)*.8+tl(12,87)*.4-1.05,0,1); h=h*(1-.7*rust)+rust*(.012+tl(3,8)*.010)
+    for k in range(5): b=k/5*6.283+rng.uniform(-.3,.3); crack((np.cos(b)*.7,np.sin(b)*.7),b,rng.uniform(2,4),.044,1,.22)
+    K=np.asarray(C)>127
+elif kind=='order':                                          # 수확실: 검은 대리석에 박은 세 겹의 고리. 고리마다 조각 수가 다르고, 사이 판돌은 고리를 따라 휘었다
+    q1,q2=(wx-wy)*.7071,-(wx+wy)*.7071; a_=np.arctan2(q1,q2); f0=tl(70,83)+tl(28,84)*.5+tl(11,85)*.18; f1=tl(56,86)+tl(20,87)*.45; W=.675; rg=np.floor((R-.35)/W).astype(int); fr=((R-.35)/W)%1; nb=np.clip(np.round(6.2832*(np.clip(rg,0,30)+.5)*W/1.5),4,60); bk=(a_/6.2832*nb+rng.uniform(0,1,40)[np.clip(rg,0,30)])%nb; bi=np.floor(bk).astype(int); bf=bk%1; e=np.minimum((.5-np.abs(fr-.5))*W,(.5-np.abs(bf-.5))*6.2832*R/nb); i=((rg+2)*67+bi)%1500; lift=rng.uniform(0,1,1500); tx=rng.normal(0,.016,1500)
+    h=lift[i]*.020+tx[i]*(bf-.5)-np.exp(-(e/.017)**2)*.054-np.exp(-(np.abs(f0+(i%5)*.5-1)/.022)**2)*.010-np.exp(-(np.abs(f1-(i%3)*.6+.6)/.018)**2)*.007+tl(44,7)*.0034+tl(2.2,3)*.0006
+    for k in range(3):
+        r0=1.7+1.35*k; m=1/(1+np.exp(np.clip((np.abs(R-r0)-.235)*70,-60,60))); n_=(5+2*k)*2; cc=np.abs((a_/6.2832*n_)%1-.5); seg=1/(1+np.exp(np.clip((cc-.43)*60*1.6,-60,60))); h=h*(1-m)+m*(.012+.036*seg+tl(9,88+k)*.0016)
+        h=h-np.exp(-((np.abs(R-r0)-.27)/.022)**2)*.040+m*seg*np.exp(-((np.abs(R-r0)-.12)/.014)**2)*-.016; b=np.abs(((a_/6.2832*n_)+.5)%1-.5)*6.2832*R/n_; pr=np.hypot(b,R-r0); h=h+np.sqrt(np.clip(1-(pr/.085)**2,0,1))*.034
+    chip=np.clip(tl(9,9)-1.25,0,None)*np.exp(-e/.08); h=h-chip*.05
+    for k in range(7): b=k/7*6.283+rng.uniform(-.3,.3); crack((np.cos(b)*.6,np.sin(b)*.6),b,rng.uniform(2.4,5),.044,1,.26)
+    K=np.asarray(C)>127
+elif kind=='sixfold':                                        # 하나의 뜻: 여섯 갈래로 갈라져 한가운데로 빨려 든 돌바닥. 갈래마다 골이 깊고, 조각난 돌이 바깥에서 안쪽으로 비스듬히 들렸다
+    q1,q2=(wx-wy)*.7071,-(wx+wy)*.7071; a_=np.arctan2(q1,q2); P=rng.uniform(-9.6,9.6,(560,2)); e,i,d=cells(P,.10,40); lift=rng.uniform(0,1,560); pr=np.hypot(P[:,0],P[:,1])+1e-3; tilt=rng.uniform(.020,.075,560)*np.clip(1.3-pr/7,.25,1); gone=rng.random(560)<.06
+    h=lift[i]*.050+tilt[i]*((wx-P[i,0])*P[i,0]+(wy-P[i,1])*P[i,1])/pr[i]-np.exp(-(e/.036)**2)*.085+tl(3,3)*.0032+tl(12,4)*.0070+tl(40,7)*.008-gone[i]*(.050-.016*tl(5,12)-.012*tl(15,13)); s_=np.abs((a_*6/6.2832)%1-.5)*6.2832/6*R; m=1/(1+np.exp(np.clip((R-4.75)*9,-60,60)))/(1+np.exp(np.clip((1.35-R)*9,-60,60))); wd=.085+.035*tl(26,81)*.5+.020*np.sin(R*5)
+    h=h-m*np.exp(-(s_/np.maximum(wd,.03))**2)*.115+m*np.exp(-((s_-.17)/.045)**2)*.022*(1+.4*tl(9,82)); 
+    for r0,w0,d0 in((1.60,.060,.085),(4.40,.055,.072),(1.76,.030,-.018),(4.56,.030,-.016)): h=h-np.exp(-((R-r0)/w0)**2)*d0
+    core=1/(1+np.exp(np.clip((R-1.5)*14,-60,60))); h=h*(1-.7*core)+core*(np.sin(R*30+a_*3+tl(30,84)*.8)*.0050-.010)
+    for k in range(12): b=(k+.5)/12*6.283+rng.uniform(-.12,.12); r0=rng.uniform(1.7,2.6); crack((np.cos(b)*r0,np.sin(b)*r0),b,rng.uniform(2.6,5.4),.062,1,.22)
+    K=np.asarray(C)>127
+elif kind=='quilt':                                          # 봉합부인: 오래 쓴 식탁보. 씨실과 날실이 도드라지고, 실이 당기는 쪽으로 주름이 가운데에 모인다. 둘레는 물결로 박음질했다
+    q1,q2=(wx-wy)*.7071,-(wx+wy)*.7071; a_=np.arctan2(q1,q2); w1,w2=q1+tl(44,81)*.018,q2+tl(44,82)*.018; over=np.sign(np.sin(w1*23)*np.sin(w2*23)); h=(np.abs(np.sin(w1*23))*(over>0)+np.abs(np.sin(w2*23))*(over<0))*.0075+tl(3,3)*.0010+tl(26,6)*.0035+tl(70,7)*.010
+    for k in range(15):                                      # 가운데로 모이는 주름
+        b=k/15*6.283+rng.uniform(-.16,.16); bend=rng.uniform(-.35,.35); dd=((a_-b-bend*np.log(np.maximum(R,.4)/3)+3.1416)%6.2832-3.1416)*R; r0,r1=rng.uniform(.5,1.4),rng.uniform(4.4,8.6); w0=rng.uniform(.10,.20)*(.45+R*.16); amp=1/(1+np.exp(np.clip((r0-R)*7,-60,60)))/(1+np.exp(np.clip((R-r1)*2.2,-60,60))); h=h+amp*(np.exp(-(dd/w0)**2)*.075-np.exp(-((dd-w0*1.7)/(w0*.7))**2)*.030)
+    hem=R-2.5-.13*np.abs(np.sin(a_*12)); h=h+np.exp(-(hem/.075)**2)*.022
+    for o in(-.085,.085): st=np.abs((a_*R/.17)%1-.5); h=h+np.exp(-((hem-o)/.020)**2)*(st<.32)*.022-np.exp(-((hem-o)/.020)**2)*np.exp(-((st-.41)/.05)**2)*.024
+    for k in range(7):                                       # 덧댄 자리: 네 변을 따라 땀이 돈다
+        b=(k+.5)/7*6.283+rng.uniform(-.2,.2); r0=rng.uniform(3.7,6.4); t=rng.uniform(0,3.14); u,v=wx-np.cos(b)*r0,wy-np.sin(b)*r0; u,v=u*np.cos(t)+v*np.sin(t),-u*np.sin(t)+v*np.cos(t); A,B=rng.uniform(.42,.72,2); u,v=u+tl(30,90+k)*.02,v+tl(30,100+k)*.02; e=np.maximum(np.abs(u)-A,np.abs(v)-B); m=1/(1+np.exp(np.clip(e*70,-60,60))); h=h+m*.026-np.exp(-((e-.02)/.022)**2)*.020; al=np.where(np.abs(u)-A>np.abs(v)-B,v,u); s_=np.abs((al/.16)%1-.5); h=h+(s_<.13)*np.exp(-((e+.01)/.055)**2)*.024
+    for k in range(4): b=k/4*6.283+rng.uniform(-.5,.5); r0=rng.uniform(2.9,4.6); crack((np.cos(b)*r0,np.sin(b)*r0),b+rng.uniform(-1.4,1.4),rng.uniform(.9,1.8),.050,2,.16)
+    K=np.asarray(C)>127
+elif kind=='nightile':                                       # 순찰자: 밤의 학교 복도. 모서리가 닳은 인조석 타일. 몇 장은 깨져 나갔고 수레가 지난 자리만 패었다
+    q1,q2=(wx-wy)*.7071,-(wx+wy)*.7071; gx,gy=q1*.72,q2*.72; ix,iy=np.floor(gx).astype(int),np.floor(gy).astype(int); X,Y=gx%1,gy%1; e=np.minimum(.5-np.abs(X-.5),.5-np.abs(Y-.5))/.72+np.clip(tl(6,83),0,None)*.004; i=((ix+12)*27+iy+13)%700; lift=rng.uniform(0,1,700); tx,ty=rng.normal(0,.020,(2,700)); gone=rng.random(700)<.08; h=lift[i]*.030+tx[i]*(X-.5)+ty[i]*(Y-.5)-np.exp(-(e/.022)**2)*.062-np.exp(-(e/.07)**2)*.010+tl(26,6)*.0030+tl(60,7)*.006
+    P=rng.uniform(-9.4,9.4,(15000,2)); d,_=cKDTree(P).query(np.stack([wx.ravel(),wy.ravel()],1),workers=-1); d=d.reshape(N,N); h=h-np.exp(-(d/.026)**2)*.0060; bw=np.clip(tl(80,84)-.3,0,1); h=h*(1-.35*bw)
+    h=h-gone[i]*(.050-.016*tl(5,12)-.012*tl(15,13)-np.abs(np.sin(X*38))*.010)
+    for s in(-1,1): rt=np.abs(q1-s*.62-.05*np.sin(q2*1.1+s)); h=h-np.exp(-(rt/.055)**2)*(.014+.008*np.clip(tl(14,86+s),0,None))
+    for k in range(9): b=k/9*6.283+rng.uniform(-.3,.3); r0=rng.uniform(.5,3); crack((np.cos(b)*r0,np.sin(b)*r0),b,rng.uniform(1.6,4),.046,1,.24)
+    K=(np.asarray(C)>127)&~gone[i]
+elif kind=='mat':                                            # 검은 고리: 둥글게 짠 도장 자리. 고리마다 짚 올이 엇갈리고, 톱니 길 하나가 깊게 돈다. 넘어진 자리마다 올이 터졌다
+    q1,q2=(wx-wy)*.7071,-(wx+wy)*.7071; a_=np.arctan2(q1,q2); W=.44; rg=np.floor((R-.08)/W).astype(int); f=((R-.08)/W)%1; rr=np.maximum((rg+.5)*W,.2); nb=np.maximum(8,np.round(6.2832*rr/.115)); tw=(a_/6.2832*nb+np.where(rg%2>0,1,-1)*(f-.5)*2.4)%1; rope=np.sqrt(np.clip(1-((f-.5)/.50)**2,0,1)); h=rope*.040+rope*np.sqrt(np.clip(1-((tw-.5)/.5)**2,0,1))*.020-np.exp(-(np.minimum(f,1-f)/.06)**2)*.030+tl(3,3)*.0016+tl(30,6)*.0050+tl(60,7)*.007
+    wear=np.clip(tl(40,84)*.8+tl(16,85)*.4-.75,0,1); h=h*(1-.65*wear)-wear*(.016-.006*np.sin(tw*31+R*60)); tr=1/(1+np.exp(np.clip((np.abs(R-3.5)-.31)*70,-60,60))); h=h*(1-tr)+tr*(-.050+np.sin(R*90+tl(30,86))*.0020+tl(9,87)*.003); h=h+np.exp(-((np.abs(R-3.5)-.36)/.035)**2)*.030; h=h-np.exp(-((R-1.7)/.035)**2)*.045
+    for k in range(6):                                       # 메친 자국
+        b=k/6*6.283+rng.uniform(-.4,.4); r0=rng.uniform(1.9,2.9) if k%2 else rng.uniform(4.3,5.8); u,v=wx-np.cos(b)*r0,wy-np.sin(b)*r0; r=np.hypot(u,v)+tl(14,90+k)*.06; m=1/(1+np.exp(np.clip((r-.42)*16,-60,60))); h=h-m*.045+np.exp(-((r-.50)/.07)**2)*.018+m*tl(3,96+k)*.0075
+        for t in range(3): crack((np.cos(b)*r0,np.sin(b)*r0),rng.uniform(0,6.283),rng.uniform(.7,1.5),.040,2,.30)
+    for k in range(5): b=k/5*6.283+rng.uniform(-.3,.3); crack((np.cos(b)*.5,np.sin(b)*.5),b,rng.uniform(1.4,2.6),.046,1,.30)
+    K=np.asarray(C)>127
+elif kind=='onyx':                                           # 열세 번째 층: 검은 대리석에 박은 마름모 금줄. 가운데는 이미 눌려 거미줄처럼 금이 갔다
+    q1,q2=(wx-wy)*.7071,-(wx+wy)*.7071; g=np.abs(q1)+np.abs(q2); v0=g*.42; ln=np.abs(v0%1-.5)/.42/1.4142; rg=np.floor(v0+.5).astype(int); s4=(q1>0)*2+(q2>0); al=np.where((q1>0)==(q2>0),q1-q2,q1+q2); nb=1.35; bk=al/nb+.5*(rg%2); bi=np.floor(bk).astype(int); e2=(.5-np.abs(bk%1-.5))*nb/1.4142; e=np.minimum(ln,e2); i=((rg+1)*331+(bi+20)*7+s4)%1600; lift=rng.uniform(0,1,1600); tx,ty=rng.normal(0,.010,(2,1600)); prs=np.clip(1-R/3.4,0,1)
+    f0=tl(70,83)+tl(28,84)*.5+tl(11,85)*.18; f1=tl(56,86)+tl(20,87)*.45; h=lift[i]*(.012+.05*prs)+(tx[i]*(bk%1-.5))*(1+4*prs)-np.exp(-(e2/.014)**2)*.040-np.exp(-(np.abs(f0+(i%5)*.5-1)/.022)**2)*.008-np.exp(-(np.abs(f1-(i%3)*.6+.6)/.018)**2)*.006+tl(44,7)*.0030+tl(2.2,3)*.0005
+    m=1/(1+np.exp(np.clip((ln-.045)*160,-60,60))); h=h*(1-m)+m*.030-np.exp(-((ln-.062)/.012)**2)*.036; r3=np.abs(R-4.3); m=1/(1+np.exp(np.clip((r3-.075)*140,-60,60))); h=h*(1-m)+m*(.034+np.sqrt(np.clip(1-(r3/.075)**2,0,1))*.012)-np.exp(-((r3-.10)/.016)**2)*.044; h=h-prs**1.5*.10
+    for r0 in(.75,1.45,2.3): w=np.abs(R-r0-tl(26,int(r0*100))*.09); h=h-np.exp(-(w/.018)**2)*.040*(tl(30,int(r0*90))>-.3)
+    for k in range(13): b=(k+rng.uniform(-.2,.2))/13*6.283; crack((np.cos(b)*.25,np.sin(b)*.25),b,rng.uniform(1.8,4.6),.054,1,.16)
+    K=np.asarray(C)>127
+elif kind=='wetcrete':                                       # 열여섯 번째 층: 마감하지 않은 콘크리트. 자갈이 드러나고 거푸집 이음새가 지난다. 둥근 자리는 의자 다리가 끌어 닳았다
+    q1,q2=(wx-wy)*.7071,-(wx+wy)*.7071; a_=np.arctan2(q1,q2); P=rng.uniform(-9.5,9.5,(9000,2)); d,i=cKDTree(P).query(np.stack([wx.ravel(),wy.ravel()],1),workers=-1); d=d.reshape(N,N); i=i.reshape(N,N); sz=rng.uniform(.03,.085,9000); bare=np.clip(tl(52,81)*.9+tl(18,82)*.4-.25,0,1); st=np.sqrt(np.clip(1-(d/sz[i])**2,0,1)); h=tl(60,7)*.012+tl(22,6)*.0050+tl(3,3)*.0024*(1-bare)+bare*(st*sz[i]*.42-.014); P=rng.uniform(-9.5,9.5,(1500,2)); d,i=cKDTree(P).query(np.stack([wx.ravel(),wy.ravel()],1),workers=-1); d=d.reshape(N,N); s2=rng.uniform(.012,.040,1500)[i.reshape(N,N)]; h=h-np.clip(1-(d/s2)**2,0,1)*.030*(1-bare)
+    e=(.5-np.abs((q1*.36+.5)%1-.5))/.36; e2=(.5-np.abs((q2*.18+.25)%1-.5))/.18; h=h-np.exp(-(e/.016)**2)*.034+np.exp(-((e-.035)/.016)**2)*.012-np.exp(-(e2/.016)**2)*.034; bx,by=np.abs((q1*.36+.5)%1-.5)/.36-1.10,np.abs((q2*.18+.25)%1-.5)/.18-1.5; r=np.hypot(bx,by); h=h-1/(1+np.exp(np.clip((r-.07)*120,-60,60)))*.040
+    h=h-np.exp(-((R-2.75)/.16)**2)*.030-np.exp(-((np.abs(R-2.75)-.19)/.020)**2)*.020
+    for k in range(26):                                      # 의자 다리가 끌린 자국
+        b=rng.uniform(0,6.283); r0=2.75+rng.normal(0,.28); w=np.abs(R-r0-rng.uniform(-.10,.10)*np.sin(a_*3+k)); m=np.exp(-(w/.016)**2)*np.clip(1-np.abs((a_-b+3.1416)%6.2832-3.1416)/rng.uniform(.12,.40),0,1); h=h-m*.022
+    pool=np.clip((tl(74,88)*.9+tl(30,89)*.3-.35)/.35,0,1); lo=np.quantile(h,.3); h=h*(1-.9*pool)+pool*.9*(lo-.010)
+    for k in range(7): b=k/7*6.283+rng.uniform(-.3,.3); r0=rng.uniform(.3,1); crack((np.cos(b)*r0,np.sin(b)*r0),b,rng.uniform(2.2,5),.052,1,.26)
+    K=np.asarray(C)>127
+elif kind=='setts':                                          # 불을 놓은 거리: 둥글게 닳은 돌길. 열에 튄 돌이 들렸고, 가운데에 인장의 고리가 깊이 찍혔다. 군데군데 재가 쌓였다
+    q1,q2=(wx-wy)*.7071,-(wx+wy)*.7071; a_=np.arctan2(q1,q2); gy=q2*1.35; iy=np.floor(gy).astype(int); gx=q1*.95+.5*(iy%2); ix=np.floor(gx).astype(int); X,Y=gx%1,gy%1; ex,ey=(.5-np.abs(X-.5))/.95,(.5-np.abs(Y-.5))/1.35; rc=.12; e=np.where((ex<rc)&(ey<rc),rc-np.hypot(rc-ex,rc-ey),np.minimum(ex,ey))+np.clip(tl(7,83),0,None)*.006; i=((ix+14)*31+iy+15)%990; lift=rng.uniform(0,1,990); tx,ty=rng.normal(0,.034,(2,990)); gone=rng.random(990)<.05
+    h=np.clip(e/.13,0,1)**.55*.060+lift[i]*.030+tx[i]*(X-.5)+ty[i]*(Y-.5)-np.exp(-(np.clip(e,0,9)/.026)**2)*.060+tl(3,3)*.0026+tl(10,4)*.0050+tl(44,7)*.008-gone[i]*(.055-.014*tl(5,12)); sp=np.clip(tl(9,84)-1.1,0,None); h=h-sp*.018
+    m=1/(1+np.exp(np.clip((np.abs(R-2.375)-.20)*60,-60,60))); h=h*(1-.75*m)+m*.012
+    for r0,w0,d0 in((2.55,.040,.062),(2.20,.032,.050),(.72,.030,.040)): h=h-np.exp(-((R-r0)/w0)**2)*d0
+    tk=np.abs((a_*12/6.2832)%1-.5)*R*.5236; h=h-np.exp(-(tk/.030)**2)*.044*((R>1.75)&(R<2.2)); ash=np.clip((tl(64,86)*.9+tl(24,87)*.3-.55)/.4,0,1); h=h*(1-.8*ash)+ash*(.062+tl(3,88)*.0030+tl(18,89)*.0050)
+    for k in range(9): b=k/9*6.283+rng.uniform(-.3,.3); r0=rng.uniform(.6,3); crack((np.cos(b)*r0,np.sin(b)*r0),b,rng.uniform(2,4.6),.056,1,.26)
+    K=(np.asarray(C)>127)&(ash<.4)
+elif kind=='halves':                                         # 두 편의 통제실: 볼트로 조인 강철판. 왼쪽 판은 곧고 오른쪽 판은 밀려 휘었다. 몇 장은 물 빠지는 창살이다
+    q1,q2=(wx-wy)*.7071,-(wx+wy)*.7071; gx,gy=q1*.58,q2*.58; ix,iy=np.floor(gx).astype(int),np.floor(gy).astype(int); X,Y=gx%1,gy%1; e=np.minimum(.5-np.abs(X-.5),.5-np.abs(Y-.5))/.58; i=((ix+9)*23+iy+11)%500; push=np.clip(.5+q1/2.2,0,1); lift=rng.uniform(0,1,500); tx,ty=rng.normal(0,.024,(2,500)); h=lift[i]*(.010+.030*push)+(tx[i]*(X-.5)+ty[i]*(Y-.5))*(.25+1.8*push)-np.exp(-(e/.018)**2)*.075+np.exp(-((e-.085)/.020)**2)*.016+np.sin((q1*np.cos(lift[i]*6)+q2*np.sin(lift[i]*6))*240+tl(40,81)*2)*.0008+tl(60,7)*.0030
+    grt=(rng.random(500)<.20)[i]&(e>.16); b=np.abs((np.where(lift[i]>.5,q1,q2)*6.2)%1-.5); h=np.where(grt,-.030+1/(1+np.exp(np.clip((b-.24)*26,-60,60)))*.050,h); dm=(~grt)&(rng.random(500)<.40)[i]&(e>.14); u,v=(q1+q2)*3.4,(q1-q2)*3.4; iu=np.floor(u)+np.floor(v); du,dv=u%1-.5,v%1-.5; du,dv=np.where(iu%2>0,du,dv),np.where(iu%2>0,dv,du); h=h+dm*np.sqrt(np.clip(1-(du/.34)**2-(dv/.11)**2,0,1))*.016
+    r=np.hypot(np.abs(X-.5)-.405,np.abs(Y-.5)-.405)/.58; h=np.where(r<.062,.030+np.sqrt(np.clip(1-(r/.07)**2,0,1))*.030,h)-np.exp(-((r-.075)/.012)**2)*.022
+    for r0 in(1.5,4.5): h=h-np.exp(-((R-r0)/.030)**2)*.046
+    sc=np.clip(tl(5,88)*np.clip(tl(60,89)-.4,0,None),0,None); h=h-sc*.008; rust=np.clip(tl(46,86)*.8+tl(12,87)*.4-1.2,0,1)*(.4+.6*push); h=h*(1-.7*rust)+rust*(.012+tl(3,8)*.010)
+    for k in range(7): b=rng.uniform(-1.2,1.2); r0=rng.uniform(.6,4.2); p0=((np.cos(b)-np.sin(b))*.7071*r0,(-np.cos(b)-np.sin(b))*.7071*r0); crack(p0,rng.uniform(0,6.283),rng.uniform(1.4,3),.052,1,.18)
+    K=(np.asarray(C)>127)&~grt
+elif kind=='archive':                                        # 멈춘 기록: 큰 판을 맞댄 기록 보관실. 뿌리 같은 검은 선이 밖에서 가운데로 기어들며 판을 들어 올렸다. 둘레에는 레일이 돈다
+    q1,q2=(wx-wy)*.7071,-(wx+wy)*.7071; gx,gy=q1*.5,q2*.5; ix,iy=np.floor(gx).astype(int),np.floor(gy).astype(int); X,Y=gx%1,gy%1; e=np.minimum(.5-np.abs(X-.5),.5-np.abs(Y-.5))/.5; i=((ix+9)*21+iy+10)%440; lift=rng.uniform(0,1,440); tx,ty=rng.normal(0,.020,(2,440)); h=lift[i]*.024+tx[i]*(X-.5)+ty[i]*(Y-.5)-np.exp(-(e/.020)**2)*.064+tl(2.4,3)*.0009+tl(30,6)*.0034+tl(70,7)*.006
+    hol=(rng.random(440)<.35)[i]; hx,hy=(X*10)%1-.5,(Y*10)%1-.5; pr=np.maximum(np.abs(hx)*2.0,np.abs(hy)); h=h-hol*(np.abs(X-.5)<.4)*(np.abs(Y-.5)<.4)/(1+np.exp(np.clip((pr-.30)*30,-60,60)))*.020
+    V=Image.new('L',(N,N),0); dv=ImageDraw.Draw(V); wv=Image.new('F',(N,N),0); dw=ImageDraw.Draw(wv)
+    def limb(p,a,L,w,dep=0):
+        n=int(L/.10)
+        for t in range(n):
+            tgt=np.arctan2(-p[1],-p[0]); a+=rng.normal(0,.20)+.10*np.sin(tgt-a)*(dep==0); q=(p[0]+np.cos(a)*.10,p[1]+np.sin(a)*.10); w1=w*(1-.7*t/n); dv.line([I(p),I(q)],fill=255,width=max(1,int(w1*px*.4))); dw.line([I(p),I(q)],fill=float(w1),width=max(3,int(w1*px*3))); p=q
+            if dep<3 and rng.random()<.075: limb(p,a+rng.choice([-1,1])*rng.uniform(.5,1.1),L*(1-t/n)*.6,w1*.6,dep+1)
+    for k in range(9): b=k/9*6.283+rng.uniform(-.25,.25); r0=rng.uniform(6.6,8.6); limb((np.cos(b)*r0,np.sin(b)*r0),b+3.1416+rng.uniform(-.4,.4),r0-rng.uniform(.8,2.2),.150)
+    dd=edt(np.asarray(V)<128)/px; ww=gf(np.maximum(np.asarray(wv),.02),3); m=np.sqrt(np.clip(1-(dd/np.maximum(ww*.8,.012))**2,0,1)); h=h*(1-.7*(m>0))+m*(ww*.60+.004*np.sin(R*60+tl(12,90)*3))+np.exp(-(dd/.18)**2)*.014
+    h=h-(np.exp(-((R-4.6)/.045)**2)*.060-np.exp(-((np.abs(R-4.6)-.09)/.028)**2)*.020)*(m<=0)
+    for k in range(6): b=k/6*6.283+rng.uniform(-.3,.3); crack((np.cos(b)*.5,np.sin(b)*.5),b,rng.uniform(1.6,3.6),.044,1,.24)
+    K=(np.asarray(C)>127)&(m<=0)
+elif kind=='banquet':                                        # 손님을 기다리는 방: 짙은 쪽마루 위에 둥근 깔개. 깔개는 결이 촘촘하고 금실 테가 도드라졌으며, 끌린 자리마다 접혔다
+    q1,q2=(wx-wy)*.7071,-(wx+wy)*.7071; a_=np.arctan2(q1,q2); rx,ry=(q1+q2)*.72,(q1-q2)*.72; ix,iy=np.floor(rx).astype(int),np.floor(ry).astype(int); z=(ix+iy)%2>0; fx,fy=rx%1,ry%1; g1,g2=np.where(z,fx,fy),np.where(z,fy,fx); pk=np.floor(g1*3).astype(int); p3=(g1*3)%1; e=np.minimum((.5-np.abs(p3-.5))/3/.72,(.5-np.abs(g2-.5))/.72); i=((ix+16)*37+(iy+16)*3+pk*1009)%3000; lift=rng.uniform(0,1,3000); tx=rng.normal(0,.030,3000); gr=np.sin((g1*46+tl(26,81)*1.5+lift[i]*20)+np.sin(g2*5+lift[i]*9)*1.2)
+    h=lift[i]*.026+tx[i]*(p3-.5)-np.exp(-(e/.014)**2)*.050+gr*.0024+tl(3,3)*.0010+tl(50,7)*.006; rug=1/(1+np.exp(np.clip((R-4.30-.03*np.sin(a_*36))*60,-60,60))); wv_=np.abs(np.sin(R*52))*np.abs(np.sin(a_*np.maximum(np.round(R*4),1)*13)); pat=np.clip((np.sin(a_*12)*np.sin(R*5.2)-.42)/.18,0,1); f=.052+wv_*.0060+pat*.010+tl(3,84)*.0010+tl(36,85)*.0050
+    for r0,w0,d0 in((4.12,.050,.018),(3.86,.030,.014),(1.55,.040,.018)): f=f+np.exp(-((R-r0)/w0)**2)*d0*(.75+.25*np.sin(a_*R*30))
+    for k in range(9):                                       # 접힌 자리
+        b=k/9*6.283+rng.uniform(-.3,.3); bend=rng.uniform(-.5,.5); dd=((a_-b-bend*(R-3)*.3+3.1416)%6.2832-3.1416)*R; w0=rng.uniform(.10,.17); r0=rng.uniform(1.8,3.0); amp=1/(1+np.exp(np.clip((r0-R)*5,-60,60))); f=f+amp*(np.exp(-(dd/w0)**2)*.050-np.exp(-((dd-w0*1.7)/(w0*.7))**2)*.018)
+    h=h*(1-rug)+f*rug; fr=np.exp(-((R-4.42)/.07)**2)*(np.abs(np.sin(a_*150+tl(20,86)))>.45); h=h+fr*.016
+    for k in range(6): b=k/6*6.283+rng.uniform(-.4,.4); r0=rng.uniform(4.6,5.6); crack((np.cos(b)*r0,np.sin(b)*r0),b,rng.uniform(1.2,3),.044,1,.16)
+    for k in range(3): b=k/3*6.283+rng.uniform(-.5,.5); r0=rng.uniform(1.8,3); crack((np.cos(b)*r0,np.sin(b)*r0),b+1.4,rng.uniform(.9,1.6),.050,2,.16)
+    K=np.asarray(C)>127
+elif kind=='feast':                                          # 만찬장: 윤이 나는 흑백 마름모 타일. 의자가 끌린 자리와 이 빠진 모서리, 둘레의 가는 놋쇠 테 두 줄
+    q1,q2=(wx-wy)*.7071,-(wx+wy)*.7071; a_=np.arctan2(q1,q2); gx,gy=(q1+q2)*.78,(q1-q2)*.78; ix,iy=np.floor(gx).astype(int),np.floor(gy).astype(int); X,Y=gx%1,gy%1; e=np.minimum(.5-np.abs(X-.5),.5-np.abs(Y-.5))/.78+np.clip(tl(6,83),0,None)*.004; i=((ix+16)*37+iy+17)%1300; lift=rng.uniform(0,1,1300); tx,ty=rng.normal(0,.018,(2,1300)); z=(ix+iy)%2>0; f0=tl(56,84)+tl(22,85)*.5+tl(9,86)*.18
+    h=lift[i]*.024+tx[i]*(X-.5)+ty[i]*(Y-.5)-np.exp(-(e/.020)**2)*.060+np.exp(-((e-.05)/.020)**2)*.006-z*np.exp(-(np.abs(f0+(i%5)*.5-1)/.024)**2)*.011+tl(2.2,3)*.0007+tl(60,7)*.005; ch=(rng.random(1300)<.24)[i]; cx,cy=X-.5*(lift[i]>.5),Y-.5*(tx[i]>0); r=np.hypot((X-(lift[i]>.5))/.78,(Y-(tx[i]>0))/.78)+tl(7,87)*.03; h=h-ch/(1+np.exp(np.clip((r-.17)*70,-60,60)))*(.046-.012*tl(4,88))
+    for r0,w0 in((4.70,.040),(4.50,.022)): w=np.abs(R-r0); m=1/(1+np.exp(np.clip((w-w0)*170,-60,60))); h=h*(1-m)+m*.034-np.exp(-((w-w0-.016)/.012)**2)*.040
+    for k in range(18): b=rng.uniform(0,6.283); r0=rng.uniform(2.6,4.1); w=np.abs(R-r0-.12*np.sin(a_*3+k)); m=np.exp(-(w/.014)**2)*np.clip(1-np.abs((a_-b+3.1416)%6.2832-3.1416)/rng.uniform(.10,.30),0,1); h=h-m*.018
+    for k in range(6): b=k/6*6.283+rng.uniform(-.3,.3); r0=rng.uniform(.6,2.6); crack((np.cos(b)*r0,np.sin(b)*r0),b,rng.uniform(2,4),.044,1,.22)
+    K=np.asarray(C)>127
+elif kind=='folded':                                         # 접힌 법정: 마루와 재판정 바닥이 책장처럼 갈라져 접혔다. 갈라진 가장자리가 들리고, 두 쪽의 널이 서로 다른 쪽으로 달린다
+    q1,q2=(wx-wy)*.7071,-(wx+wy)*.7071; s_=q1*.92+q2*.38+.12*np.sin(q2*1.7); rt=(q1*.92+q2*.38)>0; r1,r2=np.where(rt,q1*.92+q2*.38,q1*.55-q2*.83),np.where(rt,-q1*.38+q2*.92,q1*.83+q2*.55); bx=r1*1.5; ib=np.floor(bx).astype(int); X=bx%1; off=rng.uniform(0,1,200)[(ib+60+rt*70)%200]; by=r2*.34+off*3; jb=np.floor(by).astype(int); Y=by%1; e=np.minimum((.5-np.abs(X-.5))/1.5,(.5-np.abs(Y-.5))/.34); i=((ib+40)*61+(jb+30)*3+rt*1201)%2400; lift=rng.uniform(0,1,2400); tx,ty=rng.normal(0,.030,(2,2400))
+    gr=np.sin((X*30+tl(26,81)*1.4+lift[i]*20)+np.sin(r2*2.4+lift[i]*9)*1.4); h=lift[i]*.028+tx[i]*(X-.5)+ty[i]*(Y-.5)*.6-np.exp(-(e/.018)**2)*.060+gr*np.where(rt,.0030,.0012)+tl(3,3)*.0012+tl(50,7)*.006; fd=np.abs(s_); h=h+np.exp(-fd/.55)*.110-1/(1+np.exp(np.clip((fd-.13-.03*tl(12,86))*50,-60,60)))*.200
+    for f2 in(1.35,2.9):                                     # 덜 접힌 금
+        w=np.abs(fd-f2-tl(50,int(f2*100))*.04); h=h+np.exp(-(w/.16)**2)*.030-np.exp(-(w/.018)**2)*.040
+    t=np.abs(np.maximum(np.abs(q1)-3.3,np.abs(q2)-2.4)); h=h-np.exp(-(t/.030)**2)*.040
+    for k in range(9): b=rng.uniform(0,6.283); y0=rng.uniform(-5,5); x0=-(y0*.38+.12*np.sin(y0*1.7))/.92; p0=((x0-y0)*.7071,(-x0-y0)*.7071); crack(p0,b,rng.uniform(1.4,3.2),.050,1,.20)
+    K=(np.asarray(C)>127)&(fd>.15)
+elif kind=='gilt':                                           # 금고: 구겨진 금박과 동전이 눌어붙은 바닥. 둥근 테 두 줄 사이로 닫힌 뚜껑 열여섯이 돌아가며 박혀 있다
+    q1,q2=(wx-wy)*.7071,-(wx+wy)*.7071; a_=np.arctan2(q1,q2); cr=np.abs(tl(30,81)+tl(12,82)*.45); h=-np.exp(-(cr/.10)**2)*.020+tl(9,83)*.0060+tl(3,84)*.0022+tl(60,7)*.012; P=rng.uniform(-9.5,9.5,(620,2)); cl=np.sin(P[:,0]*1.1+2)+np.cos(P[:,1]*.9)+rng.normal(0,.6,620); P=P[cl>-.2]; d,i=cKDTree(P).query(np.stack([wx.ravel(),wy.ravel()],1),workers=-1); d=d.reshape(N,N); i=i.reshape(N,N); n=len(P); rc=rng.uniform(.12,.19,n)[i]; tx,ty=rng.normal(0,.12,(2,n)); m=1/(1+np.exp(np.clip((d-rc)*150,-60,60))); an=np.arctan2(wy-P[i,1],wx-P[i,0])
+    co=.040+tx[i]*(wx-P[i,0])+ty[i]*(wy-P[i,1])+np.exp(-((d-rc*.86)/.012)**2)*.012-np.exp(-((d-rc*.45*(1+.18*np.cos(an*5)))/.014)**2)*.010; h=h*(1-m)+m*co-np.exp(-((d-rc-.012)/.012)**2)*.018
+    for r0,w0 in((4.70,.060),(1.60,.045)): w=np.abs(R-r0); m=1/(1+np.exp(np.clip((w-w0)*140,-60,60))); h=h*(1-m)+m*(.048+np.sqrt(np.clip(1-(w/w0)**2,0,1))*.012)-np.exp(-((w-w0-.02)/.016)**2)*.046
+    k_=a_*16/6.2832; s_=((k_%1)-.5)*6.2832/16*3.55; w=np.maximum(np.abs(s_)-.24,np.abs(R-3.55)-.36); m=1/(1+np.exp(np.clip(w*90,-60,60))); h=h*(1-.85*m)+m*.022-np.exp(-(w/.020)**2)*.060+np.exp(-((w+.05)/.014)**2)*.012; hd=np.hypot(s_,(R-3.55)*1.0); h=h+np.exp(-((hd-.075)/.018)**2)*.022*(np.abs(w)>.02)
+    for k in range(6): b=k/6*6.283+rng.uniform(-.3,.3); crack((np.cos(b)*.5,np.sin(b)*.5),b,rng.uniform(2,4.4),.050,1,.24)
+    K=np.asarray(C)>127
+elif kind=='railway':                                        # 승전식의 선로: 자갈 위로 침목이 줄지어 깔리고 레일 네 줄이 지난다. 침목은 갈라졌고 못이 박혀 있다
+    q1,q2=(wx-wy)*.7071,-(wx+wy)*.7071; r1,r2=q1*.82+q2*.57,q2*.82-q1*.57; P=rng.uniform(-9.6,9.6,(9000,2)); e,i,d=cells(P,.02,12); n=len(P); lift=rng.uniform(0,1,n); tx,ty=rng.normal(0,.28,(2,n)); h=np.clip(e/.07,0,1)**.6*(.034+.036*lift[i])+(tx[i]*(wx-P[i,0])+ty[i]*(wy-P[i,1]))*np.clip(e/.05,0,1)+tl(2.4,3)*.0018+tl(50,7)*.012
+    tr=np.abs(np.abs(r2)-1.85); sx=(r1*1.25)%1; js=((np.floor(r1*1.25).astype(int)+20)*2+(r2>0))%90; jt=rng.uniform(-.06,.06,90)[js]; sl_=np.maximum((np.abs(sx-.5)-.17)/1.25,tr-.92-jt); m=1/(1+np.exp(np.clip(sl_*80,-60,60))); lt=rng.uniform(0,1,90)[js]; gr=np.sin((sx*44+tl(20,81)*1.2+lt*20)+np.sin(r2*3+lt*9)*1.2); sp=np.exp(-(np.abs(tl(9,85)+(sx-.5)*9*(lt-.5))/.10)**2)*np.exp(-((sx-.5)/.10)**2); h=h*(1-m)+m*(.062+lt*.020+gr*.0032-sp*.026+np.sqrt(np.clip(1-((sx-.5)/.18)**2,0,1))*.010)-np.exp(-((sl_-.02)/.03)**2)*.024
+    ra=np.abs(tr-.5); pl=np.maximum(np.abs(sx-.5)/1.25-.11,ra-.15); pm=m/(1+np.exp(np.clip(pl*110,-60,60))); h=h*(1-pm)+pm*.092; bl=np.hypot(np.abs(sx-.5)/1.25-.06,ra-.105); h=h+m*np.sqrt(np.clip(1-(bl/.030)**2,0,1))*.026
+    rm=1/(1+np.exp(np.clip((ra-.045)*150,-60,60))); h=h*(1-rm)+rm*(.145+np.sqrt(np.clip(1-(ra/.05)**2,0,1))*.010)-np.exp(-((ra-.075)/.020)**2)*.030*(1-rm); gp=np.abs((r1/3.6+.2)%1-.5)*3.6; h=h-rm*np.exp(-(gp/.018)**2)*.080; h=h-np.exp(-((R-4.8)/.05)**2)*.030*(1-m)
+    K=np.zeros((N,N),bool)
+elif kind=='blueprint':                                      # 도면의 교실: 닳은 마루 위에 커다란 도면을 펼쳐 놓았다. 접었던 금이 남았고 눈금과 원이 눌려 있다. 귀퉁이는 말렸다
+    q1,q2=(wx-wy)*.7071,-(wx+wy)*.7071; a_=np.arctan2(q1,q2); r1,r2=q1*.94+q2*.34,q2*.94-q1*.34; bx=r1*1.7; ib=np.floor(bx).astype(int); X=bx%1; off=rng.uniform(0,1,90)[(ib+45)%90]; by=r2*.42+off*4; jb=np.floor(by).astype(int); Y=by%1; e=np.minimum((.5-np.abs(X-.5))/1.7,(.5-np.abs(Y-.5))/.42); i=((ib+40)*37+jb+20)%2400; lift=rng.uniform(0,1,2400); tx,ty=rng.normal(0,.028,(2,2400)); gr=np.sin((X*28+tl(26,81)*1.4+lift[i]*20)+np.sin(r2*2.6+lift[i]*9)*1.3)
+    h=lift[i]*.026+tx[i]*(X-.5)+ty[i]*(Y-.5)*.5-np.exp(-(e/.016)**2)*.058+gr*.0032+tl(3,3)*.0012+tl(50,7)*.006; nl=np.hypot(np.abs(X-.5)-.30,(.5-np.abs(Y-.5))/.42*1.7-.12); h=h-np.exp(-(nl/.045)**2)*.024
+    ed=R-3.70-.05*tl(40,82)-.03*tl(12,83); pm=1/(1+np.exp(np.clip(ed*70,-60,60))); f=.046+tl(3,84)*.0009+tl(34,85)*.0045+np.exp(-((ed+.12)/.12)**2)*np.clip(tl(60,86),0,None)*.050
+    for ang in(.35,1.92): u=q1*np.cos(ang)+q2*np.sin(ang); f=f+np.where(np.abs(u%2.4-1.2)<9,np.exp(-(np.abs((u+1.2)%2.4-1.2)/.05)**2)*.020*np.sign(np.sin((u+1.2)//2.4*3+1)),0)
+    g_=np.minimum(.5-np.abs((q1*1.6)%1-.5),.5-np.abs((q2*1.6)%1-.5))/1.6; f=f-np.exp(-(g_/.010)**2)*.0070
+    for v,w0,d0 in((np.abs(R-3.6),.022,.018),(np.abs(R-1.9),.020,.018),(np.abs(np.maximum(np.abs(q1),np.abs(q2))-1.34),.018,.016)): f=f-np.exp(-(v/w0)**2)*d0
+    h=h*(1-pm)+f*pm-np.exp(-((ed-.03)/.03)**2)*.024
+    for k in range(5): b=k/5*6.283+rng.uniform(-.3,.3); r0=rng.uniform(3.1,3.7); crack((np.cos(b)*r0,np.sin(b)*r0),b+3.1416+rng.uniform(-.4,.4),rng.uniform(.8,1.8),.048,2,.20)
+    for k in range(5): b=k/5*6.283+rng.uniform(-.3,.3); r0=rng.uniform(4,5); crack((np.cos(b)*r0,np.sin(b)*r0),b,rng.uniform(1.4,3),.044,1,.16)
+    K=np.asarray(C)>127
+elif kind=='lastpage':                                       # 펼쳐진 마지막 장: 바닥이 된 원고지. 칸마다 눌린 글씨 자국이 있고, 굵은 획 하나가 종이를 찢을 듯 깊게 지나갔다
+    q1,q2=(wx-wy)*.7071,-(wx+wy)*.7071; r1,r2=q1*.97+q2*.24,q2*.97-q1*.24; gx,gy=r1*1.55,r2*1.25; X,Y=gx%1,gy%1; e1,e2=(.5-np.abs(X-.5))/1.55,(.5-np.abs(Y-.5))/1.25; i=((np.floor(gx).astype(int)+20)*41+np.floor(gy).astype(int)+18)%1500; fib=tl(2.2,81)*.0010+gf(rng.normal(size=(N,N)),(.8,9))*.020+gf(rng.normal(size=(N,N)),(9,.8))*.020; h=fib+tl(26,6)*.0040+tl(70,7)*.012; cr=np.abs(tl(44,82)+tl(18,83)*.35); h=h-np.exp(-(cr/.06)**2)*.018+np.exp(-((cr-.16)/.07)**2)*.008
+    h=h-np.exp(-(np.minimum(e1,e2)/.014)**2)*.020; on=(rng.random(1500)<.55)[i]; v1,v2,v3,v4=rng.uniform(-.2,.2,(4,1500)); u,v=X-.5,Y-.5; ink=np.minimum(np.minimum(np.abs(u-v1[i]),np.abs(v-v2[i])),np.minimum(np.abs(v-v3[i]-.05),np.abs(u+v*v4[i]*5))); ib=(np.abs(u)<.30)&(np.abs(v)<.30); h=h-on*ib*np.exp(-(ink/.030)**2)*.016
+    s_=r2*.8+r1*.42+.16*np.sin(r1*1.9); w0=.20*(1-.35*np.clip(r1/3.6,0,1))*(1+.10*tl(20,84)); sm=1/(1+np.exp(np.clip((np.abs(s_)-w0)*60,-60,60)))/(1+np.exp(np.clip((R-6.4)*3,-60,60))); h=h-sm*(.060+gf(rng.normal(size=(N,N)),5)*.12*0+np.sin(s_*90+tl(30,85)*2)*.0050)+np.exp(-((np.abs(s_)-w0-.06)/.045)**2)*.026*(R<6.6)
+    for k in range(8):                                       # 획을 따라 터진 종이
+        x0=rng.uniform(-4.6,4.6); y0=-(x0*.42+.16*np.sin(x0*1.9))/.8+rng.choice([-1,1])*.25; a1,a2=x0*.97-y0*.24,x0*.24+y0*.97; crack(((a1-a2)*.7071,(-a1-a2)*.7071),rng.uniform(0,6.283),rng.uniform(1,2.6),.050,1,.26)
+    K=(np.asarray(C)>127)&(sm<.5)
+elif kind=='breach':                                         # 상담실: 옅은 장판 타일을 성채의 돌바닥이 밖에서 밀고 들어온다. 맞닿은 자리는 타일이 들리고 부서졌다
+    q1,q2=(wx-wy)*.7071,-(wx+wy)*.7071; a_=np.arctan2(q1,q2); gx,gy=q1*1.15,q2*1.15; ix,iy=np.floor(gx).astype(int),np.floor(gy).astype(int); X,Y=gx%1,gy%1; e=np.minimum(.5-np.abs(X-.5),.5-np.abs(Y-.5))/1.15; i=((ix+14)*31+iy+15)%990; lift=rng.uniform(0,1,990); tx,ty=rng.normal(0,.020,(2,990)); ky=wy*1.6; jy=np.floor(ky).astype(int); kx=wx*1.25+(jy%2)*.5; jx=np.floor(kx).astype(int); X2,Y2=kx%1,ky%1; j=((jx+16)*37+jy+18)%1300; l2=rng.uniform(0,1,1300); t1,t2=rng.normal(0,.045,(2,1300))
+    B=3.65+.55*np.sin(a_*3+1)+.9*(rng.uniform(0,1,1300)[j]-.5); st=R>B; dB=np.abs(R-B); lf=np.exp(-np.clip(B-R,0,9)/.55); h1=lift[i]*(.010+.060*lf)+(tx[i]*(X-.5)+ty[i]*(Y-.5))*(1+5*lf)-np.exp(-(e/.014)**2)*.040+tl(2.4,3)*.0007+tl(30,6)*.0030; e2=np.minimum((.5-np.abs(X2-.5))/1.25,(.5-np.abs(Y2-.5))/1.6)+np.clip(tl(6,84),0,None)*.006
+    h2=.050+l2[j]*.050+t1[j]*(X2-.5)+t2[j]*(Y2-.5)-np.exp(-(e2/.030)**2)*.080-np.clip(1-e2/.10,0,1)**2*.018+tl(3,85)*.0032+tl(12,86)*.0060; h=np.where(st,h2,h1)+tl(60,7)*.006; h=h-np.exp(-(np.where(st,e2,dB)/.05)**2)*(dB<.30)*.050; bits=np.clip(tl(5,87)-1.1,0,None)*np.exp(-dB/.35); h=h+bits*.050; h=h-np.exp(-((R-1.45)/.026)**2)*.036
+    for k in range(9): b=k/9*6.283+rng.uniform(-.25,.25); r0=rng.uniform(2.6,3.4); crack((np.cos(b)*r0,np.sin(b)*r0),b+3.1416+rng.uniform(-.4,.4),rng.uniform(1,2.6),.050,1,.22)
+    for k in range(5): b=k/5*6.283+rng.uniform(-.3,.3); r0=rng.uniform(4.4,5.4); crack((np.cos(b)*r0,np.sin(b)*r0),b,rng.uniform(1.4,3),.056,1,.22)
+    K=np.asarray(C)>127
 else:                                                        # 무너진 성: 지역의 타일과 같은 방향으로 놓인 어긋난 돌판, 깨진 모서리, 틈으로 흐르는 핏물길
     a=0.; u,v=wx*np.cos(a)+wy*np.sin(a),-wx*np.sin(a)+wy*np.cos(a); u=u+tl(26,81)*.020+tl(90,83)*.05; v=v+tl(26,82)*.020+tl(90,84)*.05; rows=np.cumsum(rng.uniform(.82,1.22,30))-14.5; row=np.clip(np.searchsorted(rows,v)-1,0,28); e=np.minimum(v-rows[row],rows[row+1]-v); i=np.zeros((N,N),np.int32); P=[]
     for k in range(29):                                      # 줄마다 길이가 다른 돌판
