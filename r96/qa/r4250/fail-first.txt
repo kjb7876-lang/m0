@@ -1,0 +1,77 @@
+FAIL 시험판은 처음에 꺼져 있고, 고른 값이 남는다
+     ENOENT: no such file or directory, open '/home/user/m0/r96/client-source/survival-few-r4250.js'
+FAIL 깨진 저장값이면 꺼진 채로 안전하다
+     ENOENT: no such file or directory, open '/home/user/m0/r96/client-source/survival-few-r4250.js'
+FAIL 무한생존 방이 아니면 켜져 있어도 아무것도 바꾸지 않는다
+     ENOENT: no such file or directory, open '/home/user/m0/r96/client-source/survival-few-r4250.js'
+FAIL 물결의 몫 합은 예전 마릿수와 똑같고, 몸 수는 4분의 1에서 3분의 1 남짓
+     ENOENT: no such file or directory, open '/home/user/m0/r96/client-source/survival-few-r4250.js'
+FAIL 약한 몹은 섞되 넷에 하나를 넘지 않고, 정예의 수는 예전(열셋에 하나)과 같다
+     ENOENT: no such file or directory, open '/home/user/m0/r96/client-source/survival-few-r4250.js'
+FAIL 한꺼번에 나와 있는 몸은 PC 12·저사양 8 이하
+     ENOENT: no such file or directory, open '/home/user/m0/r96/client-source/survival-few-r4250.js'
+FAIL 한꺼번에 나서서 치는 수는 난이도에 따라 하나에서 셋
+     ENOENT: no such file or directory, open '/home/user/m0/r96/client-source/survival-few-r4250.js'
+FAIL 강한 몹은 크게 버티고, 약한 몹은 한 방, 정예는 강한 몹보다 더 버틴다
+     ENOENT: no such file or directory, open '/home/user/m0/r96/client-source/survival-few-r4250.js'
+FAIL 예고는 예전보다 길고 짧고 긴 박자가 섞인다(약한 몹은 그대로)
+     ENOENT: no such file or directory, open '/home/user/m0/r96/client-source/survival-few-r4250.js'
+FAIL 돌진 베기: 예고 .7초 이상, 옆으로 1.2칸 비키면 안 맞고, 제자리면 맞는다
+     ENOENT: no such file or directory, open '/home/user/m0/r96/client-source/survival-few-r4250.js'
+FAIL 돌진은 순간이동이 아니다: 60분의 1초에 .2칸을 넘지 않고, 영웅을 뚫고 멀리 가지 않는다
+     ENOENT: no such file or directory, open '/home/user/m0/r96/client-source/survival-few-r4250.js'
+FAIL 스킬은 한꺼번에 터지지 않는다: 돌진은 하나씩, 시작 사이 간격이 있다
+     ENOENT: no such file or directory, open '/home/user/m0/r96/client-source/survival-few-r4250.js'
+FAIL 크게 맞으면 준비가 끊기되, 막 끊긴 뒤에는 거푸 끊기지 않는다
+     ENOENT: no such file or directory, open '/home/user/m0/r96/client-source/survival-few-r4250.js'
+FAIL 배선: 스크립트 태그·공개 확인 목록·CI·실행 목록에 들어 있고 무한생존 파일이 창구를 부른다
+     index.html 태그
+     
+     1 !== 2
+     
+FAIL 바닥에 코드로 그린 도형 예고가 없다(그림 시트만)
+     ENOENT: no such file or directory, open '/home/user/m0/r96/client-source/survival-few-r4250.js'
+
+R4250 규칙 0 통과, 15 실패
+FAIL 첫 물결에 나와 있는 몸이 적고, 한꺼번에 준비하는 적이 셋을 넘지 않으며, 스킬을 쓰고, 순간이동이 없다
+     fixture:1
+     room.enemies.filter((e=>e.hp>0&&!e.deadRecorded&&e.r1430Wave)).map(e=>({id:e.id,x:e.x,y:e.y,mid:!!e.midboss,rank:window.__STORYWORLD_SURVIVAL_FEW_R4250__.rankOf(e),w:!!(e.attack&&!e.attack.committed),s:e.r1210?.mode||'',own:!!e.r1210?.r4250,st:e.stunned>0||e.hitTimer>0}))
+                                                                                                                                                               ^
+     
+     TypeError: Cannot read properties of undefined (reading 'rankOf')
+FAIL 쓰러뜨린 보상: 몫이 넷인 몹은 경험치·정화 결정·코어 회복을 네 마리치 준다
+     fixture:1
+     (()=>{const Z=window.__STORYWORLD_SURVIVAL_R600__,HD=window.__STORYWORLD_HERO_DEFENSE_R720__,S=Z.wings.S(),e=room.enemies.find((e=>e.hp>0&&!e.deadRecorded&&e.r1430Wave));if(!e)return null;const keep=e.r4250;e.r600Elite=false;e.midboss=false;e.r4250=0?{rank:'strong',n:0}:undefined;Z.wings.creditGems();S.core.hp=10;const x0=S.lv*1e6+S.xp,c0=HD.state().crystals;let raw=0;const g=Z.wings;const n0=Z.state().gems;e.hp=0;killEnemy(e);const v=g.gemSum();return {xp:v,cr:HD.state().crystals-c0,core:S.core.hp-10};})()
+                                                                                                                                                                                                                                                                                                                                                                                                                                                              ^
+     
+     TypeError: g.gemSum is not a function
+FAIL 돌진 베기: 서 있으면 맞고, 예고를 보고 옆으로 비키면 안 맞고, 끝나면 틈이 열린다
+     fixture:1
+     window.__STORYWORLD_SURVIVAL_FEW_R4250__.qa.pit(3)
+                                              ^
+     
+     TypeError: Cannot read properties of undefined (reading 'qa')
+FAIL 오류 없음
+     fixture:1
+     window.__STORYWORLD_SURVIVAL_FEW_R4250__.inspect()
+                                              ^
+     
+     TypeError: Cannot read properties of undefined (reading 'inspect')
+FAIL 끄면 다음 물결부터 예전 규칙이다
+     fixture:1
+     window.__STORYWORLD_SURVIVAL_FEW_R4250__.set(false)
+                                              ^
+     
+     TypeError: Cannot read properties of undefined (reading 'set')
+
+R4250 실제 엔진 0 통과, 5 실패
+FAIL 바닥 예고가 없다: 땅 갈라짐 그림도, 땅에 붙는 그림도 쓰지 않는다(일반 몹 바닥 예고 금지)
+FAIL 몸 예고: 준비 동안 뒤로 물러나며 젖히고, 달릴 때 앞으로 쏠리고, 틈에는 휘청이다 바로 선다
+FAIL 돌진 자취: 달리는 길에 먹 흩어짐 두세 장, 처음부터 끝까지 고르게
+FAIL 치기 직전 몸빛(R3580)과 휨(R2550)이 돌진 베기를 안다
+R4250 규칙 16 통과, 4 실패
+FAIL 정화 구슬 막대: 성할 때 그 위에서 싸우면 옅어지고, 구슬이 다치면 늘 또렷하다
+R4250 규칙 20 통과, 1 실패
+FAIL 빗나간 돌진은 영웅이 있던 자리를 지나쳐 멈추고, 맞힌 돌진은 영웅 앞에서 멈춘다
+FAIL 틈의 휘청임은 절반이 지나도 몸이 숙어 있다
+R4250 규칙 22 통과, 2 실패

@@ -271,7 +271,7 @@ function step(){
  /* Dots 협동 검수(11-19 11:10Z): 협동으로 바뀌면 남은 겨누기·날아가는 공격을 지우고 원래 ai 로 돌린다(협동은 엔진 기본 탄만) */
  if(!solo()){if(live.length)live=[];for(const e of G('room')?.enemies||[]){if(e?.r1210?.mode)e.r1210.mode=null;if(e&&e.r1214Ai!==undefined&&e.ai!==e.r1214Ai){e.ai=e.r1214Ai;}}return;}
  advanceLive(now);const p=P(),room=G('room');let n=busy();
- for(const e of room.enemies||[]){if(!e)continue;const s=e.r1210;
+ for(const e of room.enemies||[]){if(!e)continue;const s=e.r1210;if(s?.r4250)continue;/* R4250 돌진 베기는 제 파일이 움직인다 */
   if(solo()&&!bossLike(e)&&!major(e)&&e.hp>0)roleTick(e,p);
   if(s?.mode){if(!(s.boss?bossEligible(e,room):eligible(e))||e.attack||(s.boss&&(e.rest>0||e.rangedWindup>0))){s.mode=null;stats.cancels++;continue;}
    const age=now-s.t0;
@@ -284,7 +284,7 @@ function step(){
   if(solo()&&bossEligible(e,room)&&!e.attack&&!(e.rangedWindup>0)&&!(e.rest>0)){const st=e.r1210||(e.r1210={boss:true,kinds:mapKinds(room),mode:null,t0:0,count:0,next:now+FIRST[1]+hash(e.id||e.name)*1.5,windup:0});st.boss=true;st.kinds=mapKinds(room);st.kind=st.kinds[0];warm();
    const d=Math.hypot(p.x-e.x,p.y-e.y);if(now>=st.next&&!(e.r1640Quiet>now)/* R1640: 기믹이 막 나왔거나 빈틈인 동안에는 발밑 예고로 물건을 덮지 않는다 */&&d>=BOSS.min&&d<=BOSS.max&&sees(e))startWindup(e,st,now);continue;}
   if(!solo()||!eligible(e)||e.ai==='hybrid'||e.ai==='ranged'||e.attack||e.rangedWindup>0||e.r286?.mode||e.rest>0)continue;
-  const st=S(e);if(!st.kind)continue;warm();if(now<st.next||n>=MAXLIVE)continue;const u=TUNE[st.kind],d=Math.hypot(p.x-e.x,p.y-e.y);
+  const st=S(e);if(!st.kind)continue;warm();if(now<st.next||n>=(window.__STORYWORLD_SURVIVAL_FEW_R4250__?.shots()??MAXLIVE))continue;const u=TUNE[st.kind],d=Math.hypot(p.x-e.x,p.y-e.y);
   /* 벽에 몰려 더 못 물러나는 원거리 몹은 1칸 거리까지 쏜다 */
   if(d<(e.r1214Stuck?1:u.min)||d>u.max||!sees(e))continue;startWindup(e,st,now);n++;}}
 /* R1214b 역할 지키기: 원거리 몹은 ai 'ranged'·거리 유지·근접 안 함, 근접 몹은 ai 'melee'(원거리 없음). 원래 ai 는 e.r1214Ai 에 둔다 */
@@ -483,7 +483,7 @@ function drawFx(){const c=G('ctx'),room=G('room');if(!c||!room||typeof G('projec
  const run=()=>{c.save();try{c.globalCompositeOperation='source-over';c.globalAlpha=1;try{c.filter='none';}catch(_){}drawFxInner(c,room);}finally{c.restore();}};
  if(typeof c.scope==='function'&&Array.isArray(c.commands))c.scope({id:'r1210-enemy-ranged',kind:'effect',enemy:true,pxfSide:'enemy',x:SENT.x,y:SENT.y},run);else run();}
 function drawFxInner(c,room){const now=T();
- for(const e of room.enemies||[]){if(!e||!(e.hp>0))continue;const s=e.r1210;
+ for(const e of room.enemies||[]){if(!e||!(e.hp>0))continue;const s=e.r1210;if(s?.r4250)continue;
   if(s?.mode==='windup'&&s.aim){for(const k of (s.boss?s.kinds:[s.kind]))drawTele(c,e,k,(now-s.t0)/s.windup,s.aim,s.boss?BOSS.scale:1);}
   else if(e.rangedWindup>0&&prefs.on&&solo()&&eligible(e)){const k=kindFor(nameOf(e)),p=P(),a=Number.isFinite(e.rangedAim)?e.rangedAim:Math.atan2(p.y-e.y,p.x-e.x),d=Math.hypot(p.x-e.x,p.y-e.y);drawTele(c,e,k,1-e.rangedWindup/.55,{a,x:e.x+Math.cos(a)*d,y:e.y+Math.sin(a)*d});}
   else if(shotArt()?.plain(e)){const p=P(),a=Number.isFinite(e.rangedAim)?e.rangedAim:Math.atan2(p.y-e.y,p.x-e.x);shotArt().tele(c,e,'dark',1-e.rangedWindup/.55,{a,x:p.x,y:p.y},1,shotArt().pick(e,'dark',false));}}

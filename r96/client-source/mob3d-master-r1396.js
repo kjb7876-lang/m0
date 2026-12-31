@@ -255,7 +255,8 @@ function trimInk(i){let L=SHELLS.get(i);if(!L){L=[];i.g?.traverse?.(o=>{if(/-ink
  const show=!(survival3d()||inTowerQuarter())||Number(i.target)>=130;const lv=i.leanR3458||0;/* R3458 몹이 많을 때 먼 몹은 흰 테(1)·먹선까지(2) 뺀다 */for(const o of L){const v=show&&!(lv&&o.userData?.r1410Ink&&(lv>1||o.userData.r1410Slot>0));if(o.visible!==v)o.visible=v;}}
 // 몸통이 가늘고 다리가 넓은 모델은 폭이 같아도 2D 보다 작아 보인다
 const GROW={'r1329:eggkeeper':1.3};
-const grow=(tag,i)=>survival3d()&&Number.isFinite(i?.targetU)?GROW[tag+':'+i.kind]||1:1;
+const few=(tag,i)=>{const F=tag!=='r1410'/* 제가 직접 곱한다 */&&window.__STORYWORLD_SURVIVAL_FEW_R4250__;return F&&F.on()?F.scale(room.enemies.find(e=>String(e.id)===String(i.id))):1;};
+const grow=(tag,i)=>survival3d()&&Number.isFinite(i?.targetU)?(GROW[tag+':'+i.kind]||1)*few(tag,i):1;
 // 오버레이가 몸을 세우기 직전에 묻는다. false = 아직 크기를 못 쟀으니 이번 장면은 2D 그대로(못 재는 그림이면 60장면 뒤 3D)
 const BLIND=new Set();// 60장면 동안 못 잰 종류 — 새로 나올 때마다 다시 기다리지 않는다
 // R1651: 오버레이는 옛 그림 이름으로만 2D 키를 재서, 새 그림(R1377 표)을 가진 보스·몹은 처음 30장면쯤 기본 키(60px)로 작게 섰다가 갑자기 커졌다.

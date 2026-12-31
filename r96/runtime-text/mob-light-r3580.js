@@ -34,7 +34,7 @@ function pair(m,L){let P=pairs.get(m);if(!P){P=new Map();pairs.set(m,P);m.addEve
 
 // ---- 얼마나 밝힐까 ----
 /** 닿기까지 남은 초. 준비 중이 아니면 null */
-function left(e){const a=e.attack;if(a){if(!fin(a.elapsed))return null;const w=a.castWindup150??(a.shape154||e.combatProfile?.attackShape)?.windup;return w>0&&a.elapsed<w?w-a.elapsed:null;}
+function left(e){if(e.r1210?.r4250)return G(()=>window.__STORYWORLD_SURVIVAL_FEW_R4250__.leftOf(e),null);/* 무한생존 돌진 베기 */const a=e.attack;if(a){if(!fin(a.elapsed))return null;const w=a.castWindup150??(a.shape154||e.combatProfile?.attackShape)?.windup;return w>0&&a.elapsed<w?w-a.elapsed:null;}
  return e.rangedWindup>0?e.rangedWindup:null;}
 /** 예고 세기 0~1. 닿기 LEAD 초 앞부터 부드럽게 */
 function warnAt(l){if(!fin(l)||l<=0||l>=C.LEAD)return 0;const u=1-l/C.LEAD;return u*u*(3-2*u);}

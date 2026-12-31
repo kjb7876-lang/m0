@@ -36,6 +36,7 @@ function orderOf(r){if(r<=0)return FIRST;const L=[...FIRST];let s=(r*2654435761)
 function formOf(n){const k=waveNo(n),region=Math.floor((k-1)/7),slot=(k-1)%7,shape=slot===6?'all':orderOf(region)[slot];return {n:k,region,slot,shape,...FORM[shape]};}
 // 마릿수: 지역이 갈수록 조금씩(지역마다 +4%, 1.5배에서 멈춤)
 const size=n=>{const f=formOf(n);return Math.round(f.size*Math.min(1.5,1+.04*f.region));};
+const few=()=>{const F=G(()=>window.__STORYWORLD_SURVIVAL_FEW_R4250__,null);return F&&F.on()?F:null;};/* R4250 시험판 '적고 강한 싸움' */
 const groupSize=(n,cap)=>{const c=Math.max(6,fin(cap,30));return Math.max(4,Math.min(formOf(n).g,Math.floor(c*.72)));};
 // 다음 무리가 나올 때인가. since = 앞 무리가 다 나온 뒤 흐른 초, alive = 살아 있는 물결 몹, room = 상한까지 남은 자리, want = 무리 크기
 function ready(o){const s=+o.since,a=+o.alive,r=+o.room,w=+o.want;if(![s,a,r,w].every(Number.isFinite)||r<1||s<C.LULL_MIN)return false;if(s>=C.STUCK)return true;return r>=w*.7&&(a<=w*.3||s>=C.LULL_MAX);}
@@ -95,17 +96,17 @@ function settle(){if(!st||!st.held.length)return;const L=st.held;st.held=[];for(
 function spawn(x,t,env){try{sync(x);const w=x.w,f=formOf(w.n);
  if(!st||st.n!==w.n||st.x!==x){settle();st={x,n:w.n,f,k:0,list:[],i:0,made:[],held:[],focus:null,hold:false,until:0,last:t-C.LULL_MIN,led:false};stats.waves++;announce(f);}
  if(!env.sides.length){w.left=0;settle();return true;}
- const room0=Math.max(0,env.cap-env.alive),want=Math.min(groupSize(w.n,env.cap),w.left);
- if(st.i>=st.list.length){if(!ready({since:t-st.last,alive:env.alive,room:room0,want}))return true;
+ const room0=Math.max(0,env.cap-env.alive),fewer=few(),want=Math.min(fewer?fewer.group.size:groupSize(w.n,env.cap),w.left);
+ if(st.i>=st.list.length){if(fewer?!(room0>=want&&t-st.last>=fewer.group.rest&&(env.alive<=fewer.group.alive||t-st.last>=fewer.group.wait)):!ready({since:t-st.last,alive:env.alive,room:room0,want}))return true;
   const fo=focusOf(f.shape,env.A,env.c),s=spots({shape:f.shape,n:Math.min(want,Math.max(1,room0)),focus:fo,A:env.A,sides:env.sides,rnd:Math.random,index:st.k+x.side});
-  Object.assign(st,{list:s.list,i:0,made:[],focus:fo,hold:s.hold,until:t+C.HOLD,k:st.k+1});stats.groups++;if(s.gap)say('포위 · '+s.gap+'이 비어 있습니다',2.4);else if(st.k>1&&f.shape==='herd'&&s.side)say('떼몰이 · '+NAME[s.side],1.4);}
+  if(fewer)s.list=s.list.map(q=>fewer.farther(q,fo,env.A));/* 커진 몸이 화면 가장자리에서 솟지 않게 조금 더 멀리서 */Object.assign(st,{list:s.list,i:0,made:[],focus:fo,hold:s.hold,until:t+C.HOLD,k:st.k+1});stats.groups++;if(s.gap)say('포위 · '+s.gap+'이 비어 있습니다',2.4);else if(st.k>1&&f.shape==='herd'&&s.side)say('떼몰이 · '+NAME[s.side],1.4);}
  {const gone=(st.sides||env.sides).filter(k=>!env.sides.includes(k));if(gone.length&&st.i<st.list.length)st.list=redirect(st.list,st.i,env.c,gone,env.nest);st.sides=env.sides.slice();}
  const p=G(()=>player,null),n=Math.min(env.low?4:6,st.list.length-st.i,w.left,room0);
  for(let q=0;q<n;q++){let at=st.list[st.i++];
   // 보이는 자리에서 솟아나지 않게: 영웅에게 너무 가깝거나 막힌 자리면 가장 가까운 살아 있는 둥지에서 나온다
   if(p&&Math.hypot(at.x-p.x,at.y-p.y)<C.MIN_R-1.5||G(()=>blocked(at.x,at.y,.45,room),false))at=env.nest(at);
-  const lead=f.chest&&f.shape!=='all'&&!st.led,e=lead?env.leader(at):env.mob(at,(x.S.serial%13)===12);if(!e){st.i--;break;}
-  if(lead){st.led=true;stats.leaders++;e.r2990Chest=true;}if(st.focus.hero)e.r600Core=false;st.made.push(e);w.left--;stats.mobs++;}
+  const lead=f.chest&&f.shape!=='all'&&!st.led,e=lead?env.leader(at):env.mob(at,fewer?fewer.wantsElite():(x.S.serial%13)===12);if(!e){st.i--;break;}
+  if(lead){st.led=true;stats.leaders++;e.r2990Chest=true;}if(st.focus.hero)e.r600Core=false;st.made.push(e);w.left-=fewer?fewer.take(e,w.left,lead):1;stats.mobs++;}
  // 걸음 맞추기: 모이는 동안 서 있다가 다 모이면(또는 물결이 끝나면) 같은 걸음으로
  if(st.made.length){let v=0;for(const e of st.made)v+=e.r2990Raw??(e.r2990Raw=fin(e.speed,1)||1);v=v/st.made.length*f.pace;for(const e of st.made){e.r2990Pace=v;if(st.hold){if(!st.held.includes(e))st.held.push(e);e.speed=0;}else e.speed=v;}}
  if(st.i>=st.list.length||w.left<=0){st.list=[];st.i=0;st.last=t;settle();st.made=[];if(st.hold&&st.k>0)snd('boss');}
@@ -131,7 +132,7 @@ function feverOpen(t){stats.fevers++;const p=G(()=>player,null);if(p)marks.push(
 function burst(q,t){stats.bursts++;if(marks.length<18)marks.push({k:'purge',x:q.x,y:q.y,at:t,life:.56});for(const e of burstTargets(q,room.enemies)){stats.burstHits++;try{hitEnemy(e,q.dmg,purgeSrc());}catch(err){fail(err);}}}
 function onKill(e){if(!on()||!base()||!run)return;if(e.r2990Chest){if(solo())drop(e);}if(!solo())return;const t=now();
  if(t<fever.until){stats.feverKills++;if(!e.boss&&queue.length<C.BURST_QUEUE)queue.push({x:e.x,y:e.y,at:lastAt=burstAt(t,lastAt),dmg:Math.max(1,fin(e.maxHp,1)*(big(e)||e.r600Elite?.2:C.BURST_DMG))});return;}
- if(feverKill(fever,t,e.r2990Chest?8:e.r600Elite?3:1)){feverOpen(t);}}
+ if(feverKill(fever,t,(e.r2990Chest?8:e.r600Elite?3:1)+(e.r4250?e.r4250.n-1:0))){feverOpen(t);}}
 
 // ── 보물함 ──
 function drop(e){const A=G(()=>room.survivalR600.arena,null);if(!A||chests.length>=6)return;const c={x:clamp(e.x,A.x0+1,A.x1-1),y:clamp(e.y,A.y0+1,A.y1-1),at:now(),open:false,openAt:0,give:[],next:0,endAt:null,k:e.r2990Kind||0};chests.push(c);stats.chests++;

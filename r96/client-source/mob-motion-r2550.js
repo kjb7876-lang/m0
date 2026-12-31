@@ -18,7 +18,7 @@
 if(typeof window==='undefined'||window.__STORYWORLD_MOB_MOTION_R2550__)return;
 const PACE='__STORYWORLD_WALK_PACE_R2380__',LIFE='__STORYWORLD_BOSS_LIFE_R1484__',STYLE='__STORYWORLD_MOB3D_STYLE_R1325__',KEY='storyworld.r2550.motion';
 const C=Object.freeze({AIM:.56,CREEP:.74,AIM_BY:.4,SNAP:.1,SNAP_MAX:.4,REST:.06,CATCH:.3, // 공격: 동작의 닿는 순간을 1 로 본 겨눔·버팀 자리, 겨눔까지(준비의 비율), 휘두름(초), 닿은 뒤 버팀·따라잡기(초)
- HZ:3.1,DAMP:.52,HIT:.18,HIT_TOP:1.35,JUMP:.4,KICK:1.45,DEAD:1.5,IN_ATTACK:.5,HEAVY:.5,MAX:.23, // 휨: 용수철 빠르기·감쇠, 맞을 때 크기(키의 비율)와 한계
+ HZ:3.1,DAMP:.52,HIT:.18,HIT_TOP:1.35,JUMP:.4,KICK:1.45,DEAD:1.5,IN_ATTACK:.5,HEAVY:.5,MAX:.23,MAX_SKILL:.36, // 휨: 용수철 빠르기·감쇠, 맞을 때 크기(키의 비율)와 한계
  LEAN:.034,LEAN_MAX:.055,LAG:1.3,VEL_TAU:.05,LEAN_TAU:.16, // 걷기: 빠르기 1칸/초마다 숙임, 출발·멈춤에 처지는 정도
  HOLD:.045,HOLD_GAP:.25,PEAK:.07, // 멈칫(초), 다시 멈추기까지, 부조 인형 피격 동작의 가장 센 순간
  FALL:.62,FAST:1.55, // 쓰러짐: 동작의 이 비율까지 이 배로 빨리(나머지는 그만큼 천천히, 전체 길이는 넘지 않음)
@@ -87,9 +87,9 @@ function before(i,pose,t){const s=state(i,t);restore(i,s);const e=s.e,dt=clamp(t
  // 걷기: 스스로 걸은 빠르기(R2380)로 숙이고, 빠르기가 바뀐 만큼 윗몸이 처진다
  let gx=0,gz=0;if(pose==='walk'){const v=clamp(window[PACE]?.speed?.(e)||0,0,3),mx2=Number(e.moveDX)||0,my=Number(e.moveDY)||0,m=Math.hypot(mx2,my);if(m>1e-6&&fin(m)){gx=mx2/m*v;gz=my/m*v;}}
  const f=1-Math.exp(-dt/C.VEL_TAU),ax=(gx-s.ux)*f,az=(gz-s.uz)*f;s.ux+=ax;s.uz+=az;const f2=1-Math.exp(-dt/C.LEAN_TAU);s.mx+=(s.ux-s.mx)*f2;s.mz+=(s.uz-s.mz)*f2;
- if(t<s.hold)return;const heavy=(e.midboss||e.miniBoss?C.HEAVY:1)*(calm()?.4:1),lx=clamp(s.mx*C.LEAN,-C.LEAN_MAX,C.LEAN_MAX)*heavy,lz=clamp(s.mz*C.LEAN,-C.LEAN_MAX,C.LEAN_MAX)*heavy;
+ if(t<s.hold)return;const heavy=(e.midboss||e.miniBoss?C.HEAVY:1)*(calm()?.4:1),L=e.r4250&&!dead?G(()=>window.__STORYWORLD_SURVIVAL_FEW_R4250__.leanOf(e),null):null/* 무한생존 돌진 베기의 젖힘·쏠림·휘청(R4250) */,lx=clamp(s.mx*C.LEAN,-C.LEAN_MAX,C.LEAN_MAX)*heavy+(L?L.x*heavy:0),lz=clamp(s.mz*C.LEAN,-C.LEAN_MAX,C.LEAN_MAX)*heavy+(L?L.y*heavy:0),top=L?C.MAX_SKILL:C.MAX;
  s.vx-=ax*C.LAG*heavy;s.vz-=az*C.LAG*heavy;const w=C.HZ*2*Math.PI,n=Math.max(1,Math.ceil(dt*240)),h=dt/n;for(let q=0;q<n;q++){s.vx+=(-w*w*(s.x-lx)-2*C.DAMP*w*s.vx)*h;s.vz+=(-w*w*(s.z-lz)-2*C.DAMP*w*s.vz)*h;s.x+=s.vx*h;s.z+=s.vz*h;}
- const m=Math.hypot(s.x,s.z);if(!Number.isFinite(m)||!Number.isFinite(s.vx+s.vz)){s.x=s.z=s.vx=s.vz=s.ux=s.uz=s.mx=s.mz=0;}else if(m>C.MAX){s.x*=C.MAX/m;s.z*=C.MAX/m;}}
+ const m=Math.hypot(s.x,s.z);if(!Number.isFinite(m)||!Number.isFinite(s.vx+s.vz)){s.x=s.z=s.vx=s.vz=s.ux=s.uz=s.mx=s.mz=0;}else if(m>top){s.x*=top/m;s.z*=top/m;}}
 /** 뒤집혀 죽기: 몸 가운데를 축으로 보는 방향 둘레를 굴러 등이 바닥에 닿는다. 자리(place)는 장면마다 새로 정해지고 기울기는 restore 가 되돌린다 */
 function roll(i,s,t){const R=Object.hasOwn(ROLL,i.kind)?ROLL[i.kind]:null;if(!R||s.died<0||!i.g?.position)return;const u=clamp((t-s.died-C.ROLL)/C.ROLL_BY,0,1);if(!(u>0))return;
  const p=u<.8?Math.pow(u/.8,1.6):1+.06*Math.sin((u-.8)/.2*Math.PI),a=R.deg*Math.PI/180*p,y=i.g.rotation.y,n=Math.sin(y)>=Math.cos(y)?1:-1,ax=n*Math.sin(y),az=n*Math.cos(y),k=i.g.scale.y,c=R.top/2*k,q=i.g.quaternion.clone().setFromAxisAngle({x:ax,y:0,z:az},a);

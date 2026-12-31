@@ -234,7 +234,7 @@ function install(){
     lsBudget=Math.max(0,lsBudget-adv*maxHP()*LS_RATE);if(F)finalStep(adv,G(()=>time,0));}finalHud(G(()=>time,0));}catch(e){fail(e);}return r;};}
  if(typeof killEnemy==='function'){const base=killEnemy;killEnemy=function(e,...a){const first=!!e&&!e.deadRecorded;const r=base.call(this,e,...a);try{if(first&&e&&e.deadRecorded){const run0=live();
     if(run0&&e.r1482Hidden&&run0.hidden===e){run0.hidden=null;run0.hiddenBeaten=true;stats.hiddenWon++;G(()=>HD().give(REWARD.hidden),0);G(()=>{toast('히든 보스 처치 · 정화 결정 +'+REWARD.hidden+' · 남쪽 「최종 결전의 문」이 열렸습니다',4.2);sound('clear');},0);}
-    const s=statsNow();if(s&&s.luck&&!e.boss&&!e.r600Boss&&!e.r1482Obelisk&&Math.random()<s.luck)G(()=>HD().give(1),0);}}catch(err){fail(err);}return r;};}
+    const s=statsNow();if(s&&s.luck&&!e.boss&&!e.r600Boss&&!e.r1482Obelisk)for(let k=e.r4250?.n||1;k>0;k--)if(Math.random()<s.luck)G(()=>HD().give(1),0);}}catch(err){fail(err);}return r;};}
  wrapDeath();
  if(typeof drawHero==='function'){const base=drawHero;drawHero=function(...a){try{if(G(()=>SV().here(),false)){const t=G(()=>time,0),low=G(()=>!!settings.lowFx,false);
     if(!ally()){drawFinalGround(t);const r=live();if(r&&(r.ids.length||r.awake)&&G(()=>player.visible!==false,true)){const q=project(player.x,player.y);drawAura(q,actorHeight(),auraFor(r,low),t,low);}}

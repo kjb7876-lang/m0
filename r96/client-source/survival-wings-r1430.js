@@ -197,7 +197,7 @@ function entered(kind,r){const x=ensureRun();if(!x||!r)return;const b=B(),S=x.S,
  if(!G(()=>b.multi(),false))for(const k of ['S','W','N','N2'])if(wings[k]){const q=portalSpot(A,k);r.props.push(prop('wing',k,q,wings[k].title));}/* 다른 방향 문(무한의 탑 등)은 아직 혼자 하기에서만 */
  const lowFx=b.low();x.hunts=huntSpots(A).map(q=>({x:q.x,y:q.y,mobs:[],respawnAt:0,want:lowFx?2:3,cleared:false}));
  if(x.back){const bk=x.back;x.back=null;stats.returns++;
-  if(bk.sim){S.core.hp=clamp(fin(bk.sim.core,S.core.hp),1,b.coreStats().max);x.w=waveClean(bk.sim.w);const n=returnMobs(bk.sim.mobs,waveCap(b.cap(),b.low())),/* R1508e: 간이 계산은 R1507 물결 상한(waveCap)까지 몹을 쌓는데, 돌아올 때 옛 상한(b.cap)으로 잘라 남은 적이 사라졌다(23→13) */c=r.survivalR600.centre;for(const q of backSpots(bk.sim.pos,n,A,c))waveMob(q,false);}
+  if(bk.sim){S.core.hp=clamp(fin(bk.sim.core,S.core.hp),1,b.coreStats().max);x.w=waveClean(bk.sim.w);const n=returnMobs(bk.sim.mobs,waveCap(b.cap(),b.low())),/* R1508e: 간이 계산은 R1507 물결 상한(waveCap)까지 몹을 쌓는데, 돌아올 때 옛 상한(b.cap)으로 잘라 남은 적이 사라졌다(23→13) */c=r.survivalR600.centre;{let left=n;for(const q of backSpots(bk.sim.pos,n,A,c)){if(!(left>0))break;const F=FEW(),e=waveMob(q,F?F.wantsElite():false);left-=F?F.take(e,left):1;}}}
   if(bk.won&&(bk.side==='S'||bk.side==='W')){give(C.BOSS_REWARD);const L=LISTS[bk.side],k=bk.side==='S'?x.sIdx:x.wIdx;say('보스 처치 · 정화 결정 +'+C.BOSS_REWARD+' · '+PORTAL_LOOK[bk.side].side.slice(0,1)+' 구역 '+k+' / '+L.length,3.4);}/* R1508 남·서 */
   else if(bk.won){give(C.BOSS_REWARD);window.__STORYWORLD_SURVIVAL_TOWER_PROGRESSION_R1477__?.eastClear(S,x.idx-1);say('보스 처치 · 정화 결정 +'+C.BOSS_REWARD+' · 동 구역 '+x.idx+' / '+EAST.length,3.4);}
   else if(bk.lost)say('일기토에서 쓰러져 본진으로 돌아왔습니다 · 문이 열려 있는 동안 다시 도전할 수 있습니다',3.6);
@@ -205,6 +205,8 @@ function entered(kind,r){const x=ensureRun();if(!x||!r)return;const b=B(),S=x.S,
   if(bk.won){const was=bk.side||'E',nx=chainAt(x.idx,x.sIdx,x.wIdx);if(nx&&nx.side!==was){stats.sideOpen=(stats.sideOpen||0)+1;setTimeout(()=>say(PORTAL_LOOK[was].title+'을 모두 지났습니다 · 다음은 '+PORTAL_LOOK[nx.side].side+' 「'+PORTAL_LOOK[nx.side].title+'」 · 7물결마다 열립니다',4.2),3600);}}/* R1508: 동 → 남 → 서 */}
  x.wasOpen=portalNow().open;x.wasSides=openMap(sidesNow(x));}
 // 물결 몹 하나(그 지역 일반 몹, 13번째마다 정예). 모두 코어로 행진한다.
+const FEW=()=>{const F=G(()=>window.__STORYWORLD_SURVIVAL_FEW_R4250__,null);return F&&F.on()?F:null;};/* R4250 시험판: 몸 하나가 예전 여러 마리 몫을 한다 */
+const bodiesCap=(c,low)=>FEW()?.cap(c,low)??c,waveShare=()=>{let n=0;for(const e of room.enemies)if(e.r1430Wave&&e.hp>0&&!e.deadRecorded&&e.spawnState!=='dead')n+=e.r4250?.n||1;return n;};
 function waveMob(at,elite){const x=X,b=B(),R=rosterNow();if(!R||!R.normal.length)return null;const src=R.normal[(x.S.serial||0)%R.normal.length],e=b.spawn(src,at);if(!e)return null;
  b.swarm(e,!!elite);e.r600Core=true;e.r1430Wave=true;if(e.damage>0)x.mobDmg=e.damage;return e;}
 function nestGuard(n){const x=X,b=B(),R=rosterNow(),A=arena();if(!R||!R.normal.length||!A)return null;const i=SIDES.indexOf(n.side),src=R.normal[i%R.normal.length],e=b.spawn(src,near(n,1.2,A),{major:true,mid:true});if(!e)return null;/* R1507(사용자 12-20 "중간보스급으로 키워"): 중간보스로 낳는다(e.midboss → R1435 1.3배 그림) */
@@ -257,7 +259,7 @@ function step(dt){const x=ensureRun();if(!x)return false;const b=B(),S=x.S,t=now
  const alive=waveAlive(),A=arena(),surge=SG();
  if(x.w.phase==='spawn'&&x.w.left>0&&(t>=x.spawnAt||t<x.spawnAt-1)){x.spawnAt=t+.35;const sides=activeSides(x.nests,x.w.done);
   if(!sides.length)x.w.left=0;/* 둥지를 넷 다 부쉈으면 이 물결은 오지 않는다 */
-  else if(surge){const cap=waveCap(b.cap(),b.low());if(x.midFor===x.w.n&&cap>alive){const e=midIn(x,b,S,sides,A);if(e)e.r2990Chest=true;}
+  else if(surge){const cap=bodiesCap(waveCap(b.cap(),b.low()),b.low());if(x.midFor===x.w.n&&cap>alive){const e=midIn(x,b,S,sides,A);if(e)e.r2990Chest=true;}
    SG()?.spawn(x,t,{alive:waveAlive(),cap,low:b.low(),sides,A,c:centre(),mob:waveMob,leader:leaderMob,nest:q=>{let best=null,bd=1e9;for(const k of x.nests)if(sides.includes(k.side)){const d=Math.hypot(k.x-q.x,k.y-q.y);if(d<bd){bd=d;best=k;}}return near(best||q,1.5,A);}});x.side++;}
   else{const cap=waveCap(b.cap(),b.low()),n=Math.min(b.low()?4:6,x.w.left,cap-alive);
    if(x.midFor===x.w.n&&n>0)midIn(x,b,S,sides,A);
@@ -282,7 +284,7 @@ function step(dt){const x=ensureRun();if(!x)return false;const b=B(),S=x.S,t=now
   if(!mp&&!(wallR1513()<(x.wingRest||0)))for(const k of ['S','W','N','N2']){const h=wings[k];if(!h||!G(()=>h.ready()===true,false))continue;const q=portalSpot(A,k);if(on(q)){enterWing(k,h);return true;}}}
  ui(t);return true;}
 function enterDuel(key,side){const x=X,b=B(),S=x.S,ent=side?sideAt(side,x.idx,x.sIdx,x.wIdx):chainAt(x.idx,x.sIdx,x.wIdx);if(!ent||x.busy||side&&!ent.avail)return false;const host=hostOf(ent.id);if(!host){say('문이 열리지 않았습니다 · 사몽 장을 찾지 못했습니다',3);return false;}x.busy=true;G(()=>window.__STORYWORLD_MOB_DIR_ART_R1377__.warmDuel(ent.id,ent.name,host),0);/* R1504d */
- x.simP=simParams();x.sim={core:S.core.hp,mobs:waveAlive(),w:waveClean(x.w),over:false};x.simAcc=0;b.creditGems();x.duel={idx:ent.i,side:ent.side,finale:ent.finale,id:ent.id,name:ent.name,key,boss:null,state:'enter',leave:false,t0:now()};
+ x.simP=simParams();x.sim={core:S.core.hp,mobs:waveShare(),w:waveClean(x.w),over:false};x.simAcc=0;b.creditGems();x.duel={idx:ent.i,side:ent.side,finale:ent.finale,id:ent.id,name:ent.name,key,boss:null,state:'enter',leave:false,t0:now()};
  const box=duelBox(G(()=>window.__STORYWORLD_EXPLORATION__.layout(host).bounds,null));/* R1508: 사몽·역행 장은 그 장의 바탕 지역(host) 지도 */
  Promise.resolve(b.go(S.i,{duel:{id:ent.id,box}})).then(ok=>{x.busy=false;if(!ok||!G(()=>room.survivalR600.duelR1430===true,false)){x.duel=null;stats.backFail++;say('문이 열리지 않았습니다 · 잠시 뒤 다시 들어가 보세요',3);if(!SV().here())goBack({});else S.ready=true;/* R600 go 는 실패하면 ready 를 되돌리지 않는다 */}}).catch(e=>{x.busy=false;x.duel=null;fail(e);});return true;}
 function goBack(bk){const x=X,b=B();if(x.busy)return;const t=performance.now();if(t<x.retryAt)return;veil(false);x.busy=true;x.back=bk;x.duel=null;uiHide();
@@ -321,7 +323,7 @@ function duelLost(){const x=X,D=x&&x.duel;if(!D||!G(()=>room.survivalR600.duelR1
  if(G(()=>B().multi(),false)){/* 멀티: 모두 쓰러졌을 때만 불린다. 일으켜 세우는 것은 협동 부활(8초)이 한다 */if(D.state==='in'||D.state==='enter'){D.state='lost';delete x.keep[keepKey(D)];stats.losses++;}return true;}
  try{player.hp=Math.max(1,maxHP()*C.LOSE_HP);player.invincible=Math.max(+player.invincible||0,2.5);player.invReason='귀환';}catch(e){fail(e);return false;}
  if(D.state==='in'||D.state==='enter'){D.state='lost';delete x.keep[keepKey(D)];stats.losses++;}return true;}
-function enterWing(k,h){const x=X,b=B();if(x.busy)return;x.busy=true;/* R1485: 들어갈 때 본진 물결(살아 있는 몹·코어·물결 단계)을 적어 두고 돌아오면 그대로 되살린다 — 전에는 탑에 들어갔다 나오면 남은 물결이 통째로 사라졌다 */const snap=G(()=>room&&room.survivalR600?{core:x.S.core.hp,mobs:waveAlive(),pos:G(()=>waveSpots(),[]),w:waveClean(x.w)}:null,null);
+function enterWing(k,h){const x=X,b=B();if(x.busy)return;x.busy=true;/* R1485: 들어갈 때 본진 물결(살아 있는 몹·코어·물결 단계)을 적어 두고 돌아오면 그대로 되살린다 — 전에는 탑에 들어갔다 나오면 남은 물결이 통째로 사라졌다 */const snap=G(()=>room&&room.survivalR600?{core:x.S.core.hp,mobs:G(()=>waveShare(),0)||waveAlive()/* 이 함수만 떼어 도는 곳에서는 마릿수 그대로 */,pos:G(()=>waveSpots(),[]),w:waveClean(x.w)}:null,null);
  const home=G(()=>room,null);/* R1513(12-21, 죠죠 "무한의탑에 안 들어가지고 본부로 강제귀환"): 탑 층을 못 불러와 본진 방이 그대로면 본진을 다시 짓지 않는다
    — 전에는 resume 이 늘 b.go(back) 로 본진을 새로 지어 영웅을 시작 자리로 순간이동시켰다(물결 그림도 한 번 지워졌다 되살아남). */
  const api={/* R3080: 고른 입구의 시점. 완전 3D 입구가 없으면 예전처럼 들어가서 묻는다 */view:k==='N2'?'full3d':k==='N'&&G(()=>wings.N2.ready()===true,false)?'quarter':null,suspend:()=>{x.suspended=true;},resume:()=>{x.suspended=false;
