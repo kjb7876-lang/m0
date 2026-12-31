@@ -20958,7 +20958,35 @@
     "assets/r3770/webskin.webp",
     "assets/mob3d/r3852-chalk-escaped-writing.glb",
     "assets/mob3d/r3853-late-footsteps.glb",
-    "death-retry-r3958.js"
+    "death-retry-r3958.js",
+    "left2d-r4015.js",
+    "assets/r4015/fire-red.webp",
+    "assets/r4015/fire-violet.webp",
+    "assets/r4015/michaela-strings.webp",
+    "assets/r4015/orgel-0.webp",
+    "assets/r4015/orgel-1.webp",
+    "assets/r4015/orgel-10.webp",
+    "assets/r4015/orgel-11.webp",
+    "assets/r4015/orgel-12.webp",
+    "assets/r4015/orgel-13.webp",
+    "assets/r4015/orgel-14.webp",
+    "assets/r4015/orgel-15.webp",
+    "assets/r4015/orgel-2.webp",
+    "assets/r4015/orgel-3.webp",
+    "assets/r4015/orgel-4.webp",
+    "assets/r4015/orgel-5.webp",
+    "assets/r4015/orgel-6.webp",
+    "assets/r4015/orgel-7.webp",
+    "assets/r4015/orgel-8.webp",
+    "assets/r4015/orgel-9.webp",
+    "assets/r4015/table-0.webp",
+    "assets/r4015/table-1.webp",
+    "assets/r4015/table-2.webp",
+    "assets/r4015/table-3.webp",
+    "assets/r4015/table-4.webp",
+    "assets/r4015/table-5.webp",
+    "assets/r4015/table-6.webp",
+    "assets/r4015/table-7.webp"
   ],
   "mediaPaths": [
     "assets/final42-r88/effects/081/atlas.png",
@@ -22033,5 +22061,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "97cd03d7c68da2e9f7cf39838aa004da84a5225b8c95a1bb163b685b708f988b"
+  "runtimeManifestSHA256": "503a51184e12253b0ebf81b68846f3e77221c75ee95b0d918ecfc20abff6f774"
 }
