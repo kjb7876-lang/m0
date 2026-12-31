@@ -37309,8 +37309,8 @@
     },
     {
       "path": "assets/r1590/samong-rf-boss-storyteller.glb",
-      "bytes": 1399844,
-      "sha256": "7a719b0cbaf079cd97e51bb6979288addca829972c5f0de2015524c277b255c5"
+      "bytes": 1483068,
+      "sha256": "ca8f2137bf6ddc09df1319a5c63adf42416f0061d8406f14e22de8f9f9bb1940"
     },
     {
       "path": "assets/r1590/samong-rg-boss-seventh-trumpet.glb",
@@ -37429,8 +37429,8 @@
     },
     {
       "path": "assets/r1590/samong-s04-spirit-taegyeong.glb",
-      "bytes": 543636,
-      "sha256": "1a59c1aa80991ca183676ca609753a20788c20ce25401eb3e8a210bb704ba601"
+      "bytes": 568768,
+      "sha256": "8e9b5311c18897bee5411ed25374cc614f80db21701592fe9e6d7e1365fea125"
     },
     {
       "path": "assets/r1590/samong-s05-spirit-jihyeon.glb",
@@ -104624,8 +104624,8 @@
     },
     {
       "path": "boss3d-atelier-r1590.js",
-      "bytes": 221645,
-      "sha256": "a6c2de069a842a0fdccbdad889d4c17e91dba7debe5bcf796cfabd0e55508c37"
+      "bytes": 221932,
+      "sha256": "ff6128c4db700962b72ccf70b9dfef6979f1342c0eb2a22b60867e5a4b1965ef"
     },
     {
       "path": "boss3d-beat-r2655.js",
@@ -109259,7 +109259,7 @@
     }
   ],
   "fileCount": 21851,
-  "totalBytes": 3142059812,
+  "totalBytes": 3142168455,
   "webHTMLSha256": "10270ea793e14954d22839752113015e2ee50b72328163e8aeeac1bcea2b0049",
   "largest": [
     {

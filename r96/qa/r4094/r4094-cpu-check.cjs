@@ -17,4 +17,6 @@ if(i>0){let d=0,j=src.indexOf('{',i),k=j;for(;k<src.length;k++){if(src[k]==='{')
 // 셰이더: 조각에서 버리면(discard) 계산은 그대로 도는 기기가 있어(재 보니 하나도 안 줄었다) 판의 모서리를 당긴다. 화면이 같은지는 same.mjs
 const m=src.indexOf('const CVS='),vs=m>0?src.slice(m,src.indexOf('const CFS=',m)):'';T(/mix\(uBx\.xy,uBx\.zw,uv\)/.test(vs)&&/vU=u;gl_Position=M\*vec4\(u-\.5,0\.,1\.\)/.test(vs),'판의 모서리를 그릴 자리로 당김');
 T(/#ifndef DEEP9\s*if\(uOv\.z>=0\.\)\{[^}]*clamp\([^}]*uHb\.xy,uHb\.zw\)[^}]*\}\s*#endif/.test(vs),'덧그리는 판은 영웅 상자로 더 당김(제 깊이를 쓰는 보스는 그대로)');
+// 덧그리는 세기는 uOv.x(허리나 가슴) 아래에서 0 이다. 그 아래는 그릴 것이 없으니 아래 모서리를 거기까지 올린다(빠지는 점은 모두 세기 0 인 점이라 화면은 같다)
+T(/smoothstep\(uOv\.x,uOv\.y,vN\.y\)/.test(src)&&/if\(D\.y>1e-6\)u\.y=max\(u\.y,min\(1\.,\(uOv\.x-A\.y\)\/D\.y\)\);/.test(vs),'덧그리는 판은 세기가 0 인 아래쪽을 그리지 않음');
 console.log(`${ok}/${ok+bad}`);process.exit(bad?1:0);
