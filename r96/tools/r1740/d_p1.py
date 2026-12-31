@@ -255,16 +255,17 @@ def sky(name,seed,face=0):
         g=cv2.resize(fbm(8,seed+8,4,(1,3)),(p.K,p.K));w=np.sin((v+(n-.5)*.1)*50+np.sin(u*5));p.c=(p.c+(rgb(0x2c5c60)-p.c)*(.20+.22*g)[...,None]+(rgb(0xa9d4d2)-p.c)*(np.clip((w-.86)/.14,0,1)*.28)[...,None]).astype(np.float32);p.a*=np.clip(m*1.2,0,1)
     p.save(name,.95,84)
 # ── dist01 거미동굴
-def web():
+def web(sword=True):
     """거미줄 진: 여덟 가닥 굵은 줄, 겹겹의 가로줄, 가운데 흰 날개와 보라검"""
     p=Pad(seed=401);rs=np.random.RandomState(5);circ(p,0,0,.95,0x17121e,.55);n=16;A=[i*2*math.pi/n+math.pi/4+rs.uniform(-.03,.03) for i in range(n)];W,Wk=0xd6cfe2,0x0f0c14
-    RR=[.20,.29,.38,.48,.58,.69,.80,.91]
+    RR=[.20,.29,.38,.48,.58,.69,.80,.91] if sword else [.055,.11,.17,.24,.32,.40,.49,.58,.69,.80,.91]
     for w,c in((.024,Wk),(.010,W)):
         for i,a in enumerate(A):p.line([(0,0),pol(.96,a)],w*(1.7 if i%2==0 else 1),c,.96)
         for j,r_ in enumerate(RR):
             for i in range(n):
                 a,b=A[i],A[(i+1)%n]+(2*math.pi if i==n-1 else 0);p.line([pol(r_*(1-.16*math.sin(math.pi*q)),a+(b-a)*q) for q in np.linspace(0,1,8)],w,c,.94)
-    for _ in range(46):i=rs.randint(n);circ(p,*pol(RR[rs.randint(8)],A[i]),rs.uniform(.010,.018),0xf2ecfa)
+    for _ in range(46):i=rs.randint(n);circ(p,*pol(RR[rs.randint(len(RR))],A[i]),rs.uniform(.010,.018),0xf2ecfa)
+    if not sword:p.wear(.08,.20,9,.02);return p.save('p1-web-bare',.95)  # R4099: 보스가 서는 한가운데의 납작한 칼과 날개가 푸른 기둥처럼 보여 싸움을 가렸다 → 거미줄만
     for s_ in(-1,1):
         for k in range(7):
             b=-1.35+k*.27;P0=(s_*.05,-.02+k*.018);l=.40-.030*k;dr=(s_*math.cos(b),math.sin(b));nx=(-dr[1],dr[0]);w=.036;G=lambda q,o:F(P0[0]+dr[0]*l*q+nx[0]*o,P0[1]+dr[1]*l*q+nx[1]*o);Q=[G(q,w*math.sin(math.pi*q**.7)) for q in np.linspace(0,1,10)]+[G(q,-w*math.sin(math.pi*q**.7)) for q in np.linspace(1,0,10)];p.fill(big(Q,1.12,G(.5,0)),Wk);p.fill(Q,(0xe8e4f0,0xc9c3d8)[k%2])
@@ -339,6 +340,6 @@ def petals():
 def sap(name,seed):
     """배어 나와 굳은 호박빛 나무진: 가장자리는 짙은 갈색, 속은 맑은 금빛, 위쪽에 하늘 한 줄"""
     p=Pad(N=512,seed=seed);x,y,r,t,R=rad(p,seed);n,n2=R(2.6,0),R(9,2,4);d=r+(n-.5)*.66+(n2-.5)*.08;m=np.clip((.62-d)/.035,0,1);h_=np.clip((.62-d)/.18,0,1);u,v=(x-y)*.7071,(x+y)*.7071;gl=np.clip(1-np.abs(d-.50)/.045,0,1)*np.clip(-v*1.4-u*.5+.35,0,1);c=rgb(0x5a3418)+(rgb(0xb07a34)-rgb(0x5a3418))*np.clip(h_*(.55+.7*n),0,1)[...,None];c=c+(rgb(0xffeabc)-c)*(gl*.80)[...,None];p.c=c.astype(np.float32);p.a=(m*.80).astype(np.float32);p.save(name,.95,84)
-ALL=dict(world=world,mask=mask,jmark=jmark,winla=lambda:winl('p1-winl-a',(0x7fa8ff,0x9f8cff,0x6fd0f0,0xc8d6ff)),winlb=lambda:winl('p1-winl-b',(0xffc060,0xff9a58,0xffe090,0xe8806a)),feather=feather,words=words,vial=vial,moon=moon,seal=seal,sila=lambda:sil('p1-sil-a',322,0),silb=lambda:sil('p1-sil-b',323,1),rootc=rootc,embrace=embrace,rx=rx,after=after,dual=dual,vortex=vortex,rifta=lambda:rift('p1-rift-a',352),riftb=lambda:rift('p1-rift-b',356),seven=seven,risea=lambda:rise('p1-rise-a',371),riseb=lambda:rise('p1-rise-b',375),crestg=crestg,summon=summon,shade=shade,ashda=lambda:ashd('p1-ashd-a',383),ashdb=lambda:ashd('p1-ashd-b',386),north=north,skya=lambda:sky('p1-sky-a',392),skyb=lambda:sky('p1-sky-b',396),facea=lambda:sky('p1-face',393,1),web=web,silka=lambda:silk('p1-silk-a',402),silkb=lambda:silk('p1-silk-b',403),bones=bones,tree=tree,petals=petals,sapa=lambda:sap('p1-sap-a',413),sapb=lambda:sap('p1-sap-b',415))
+ALL=dict(webbare=lambda:web(False),world=world,mask=mask,jmark=jmark,winla=lambda:winl('p1-winl-a',(0x7fa8ff,0x9f8cff,0x6fd0f0,0xc8d6ff)),winlb=lambda:winl('p1-winl-b',(0xffc060,0xff9a58,0xffe090,0xe8806a)),feather=feather,words=words,vial=vial,moon=moon,seal=seal,sila=lambda:sil('p1-sil-a',322,0),silb=lambda:sil('p1-sil-b',323,1),rootc=rootc,embrace=embrace,rx=rx,after=after,dual=dual,vortex=vortex,rifta=lambda:rift('p1-rift-a',352),riftb=lambda:rift('p1-rift-b',356),seven=seven,risea=lambda:rise('p1-rise-a',371),riseb=lambda:rise('p1-rise-b',375),crestg=crestg,summon=summon,shade=shade,ashda=lambda:ashd('p1-ashd-a',383),ashdb=lambda:ashd('p1-ashd-b',386),north=north,skya=lambda:sky('p1-sky-a',392),skyb=lambda:sky('p1-sky-b',396),facea=lambda:sky('p1-face',393,1),web=web,silka=lambda:silk('p1-silk-a',402),silkb=lambda:silk('p1-silk-b',403),bones=bones,tree=tree,petals=petals,sapa=lambda:sap('p1-sap-a',413),sapb=lambda:sap('p1-sap-b',415))
 if __name__=='__main__':
     for n in(sys.argv[1:] or ALL):ALL[n]()
