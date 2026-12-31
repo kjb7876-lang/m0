@@ -36859,8 +36859,8 @@
     },
     {
       "path": "assets/r1590/dist01-boss-violet-angel.glb",
-      "bytes": 1230540,
-      "sha256": "f410228840d34a2c87d7b64bcb3953734b03ab128ac6bb00d8f05c57ec63ad71"
+      "bytes": 1224760,
+      "sha256": "fc31b44c1892a6dbc9e663f3796603173e810fbe3efa6a115f633ba04642d3a1"
     },
     {
       "path": "assets/r1590/dist02-boss-swamplord.glb",
@@ -36869,8 +36869,8 @@
     },
     {
       "path": "assets/r1590/dist03-boss-bloodhunter.glb",
-      "bytes": 1399956,
-      "sha256": "72502adf31f447f60a482f4573a6cd81d144313df81bc6fc4a6e901bf728d319"
+      "bytes": 1400112,
+      "sha256": "81cc7083dc04291b428623049d57206748413eba0a5b0ec613b71ae61452794e"
     },
     {
       "path": "assets/r1590/dist04-boss-fallen-comrade.glb",
@@ -109909,7 +109909,7 @@
     }
   ],
   "fileCount": 21981,
-  "totalBytes": 3143285572,
+  "totalBytes": 3143279948,
   "webHTMLSha256": "65a64ecc68d6328af1b0d372f35ab46cda33d58ac16ccefd7ac0f35283a629d7",
   "largest": [
     {
