@@ -142,7 +142,7 @@ function stepState(e){const now=T();let s=W.get(e);if(!s){W.set(e,s={lx:e.x,ly:e
  const dt=Math.max(0,Math.min(.25,now-s.at));if(dt<=0&&s.at===now&&s.lx===e.x&&s.ly===e.y)return s;
  const dx=e.x-s.lx,dy=e.y-s.ly,d=Math.hypot(dx,dy);if(d>1e-5&&d<.6){s.dist+=d;s.movedAt=now;const sx=dx-dy;if(Math.abs(sx)>1e-5)s.dir=sx>0?1:-1;}
  s.lx=e.x;s.ly=e.y;const walking=e.moving!==false&&now-s.movedAt<=.08&&s.movedAt>=0;const k=1-Math.exp(-dt/(walking?TAU:TAU/4));s.amp+=((walking?1:0)-s.amp)*k;if(s.amp<.05&&!walking)s.amp=0;s.at=now;s.walking=walking;s.displaced=dt>0&&d>1e-5&&d<.6;return s;}
-let scoped=null;
+/* R4070: 이 순간에 R101 이 걸음 박자(발먼지)를 셈한 몹. 2D 명령을 옮겨 싣는 장면에도 그 박자를 이어야 하는지 index.html 이 묻는다 */const paced=new WeakMap();let scoped=null;
 function pose(c,e){const s=W.get(e);if(!s||!(s.amp>.02)||busy(e)||verdict(e)!=='gait'||V.get(e)?.baked)return false;
  const z=typeof Z==='function'?Z():(typeof zoom==='number'&&zoom>0?zoom:1),a=s.amp,ph=s.dist/STRIDE*Math.PI;
  if(floats(e)){const lift=(.5-.5*Math.cos(ph*.5))*FLOAT*z*a;c.translate(0,-lift);c.rotate((Math.sin(ph*.5)*TILT*.5+s.dir*LEAN*.6)*a);}
@@ -151,7 +151,7 @@ function pose(c,e){const s=W.get(e);if(!s||!(s.amp>.02)||busy(e)||verdict(e)!=='
 // ---- 사슬 연결 ----
 function installPose(){const chain=window.__STORYWORLD_HOSPITAL_CHARGE_R52__;if(!chain||typeof chain.applyBodyPose!=='function'||chain.__r613)return !!chain?.__r613;
  window.__STORYWORLD_HOSPITAL_CHARGE_R52__=Object.freeze({...chain,__r613:true,
-  applyBodyPose(c,hero=false){const r=chain.applyBodyPose(c,hero);if(hero||!c||!scoped)return r;try{if(pose(c,scoped))return {...(r||{shear:0,scaleY:1}),phase:'r613-gait'};}catch(err){fail(err);}return r;},
+  applyBodyPose(c,hero=false){const r=chain.applyBodyPose(c,hero);if(hero||!c||!scoped)return r;if(r?.phase==='r101')paced.set(scoped,typeof time==='number'?time:NaN);try{if(pose(c,scoped))return {...(r||{shear:0,scaleY:1}),phase:'r613-gait'};}catch(err){fail(err);}return r;},
   hasMotion(e){try{const s=e&&W.get(e);if(s&&s.amp>.02&&verdict(e)==='gait')return true;}catch(_){}return chain.hasMotion?chain.hasMotion(e):false;}});return true;}
 // 바깥에 늦게 감싼 그림 공급자(sin-boss-art-r463 등)가 그리는 몸까지 보려면 이 감싸기가 맨 바깥이어야 한다 → 1초마다 맨 위가 아니면 다시 감싼다.
 //  안쪽에 남은 옛 감싸기는 depth 로 그냥 통과시킨다(두 번 판정·두 번 자세 없음).
@@ -187,7 +187,7 @@ function draw(base,e,a){let s=null,r=null,hook=null,best=null,rows=null;
 installPose();installDraw();
 const reinstall=()=>{const a=installPose(),b=installDraw();return a&&b;};
 if(typeof setInterval==='function')setInterval(()=>{try{reinstall();}catch(err){fail(err);}},1000);
-window.__STORYWORLD_MOB_GAIT_R613__=Object.freeze({revision:REV,verdict,baseName,reinstall,floats:e=>floats(e),
+window.__STORYWORLD_MOB_GAIT_R613__=Object.freeze({revision:REV,paced:e=>typeof time==='number'&&paced.get(e)===time,verdict,baseName,reinstall,floats:e=>floats(e),
  set(on){prefs.on=!!on;try{localStorage.setItem(KEY,JSON.stringify(prefs));}catch(_){}},
  inspect:()=>({revision:REV,prefs:{...prefs},zone:vZone,gaitNames:[...names].filter(([,c])=>c.gait).map(([k])=>k),frameNames:[...names].filter(([,c])=>c.frames).map(([k])=>k),
   names:Object.fromEntries(names),stats:{...stats},lastError})});
