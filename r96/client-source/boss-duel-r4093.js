@@ -1,0 +1,99 @@
+/* R4093 첫 보스 '뿌리의 문지기'와 둘만의 싸움 — 사용자 2026-12-31 "다크소울이나 하데스쪽느낌으로 가자", "1대 1 등 소규모 전투".
+ * 재 보니(qa/r4093, 진짜 엔진) 받는 피해의 2%만 문지기의 칼이고 나머지는 분신·독·가시·운석·무늬가 저절로 쏟아졌다. 무엇에 맞았는지, 언제 칠 수 있는지 읽을 수 없었다.
+ *  ① 문지기가 직접 친다: 짧은 내려치기(chop)·크게 쓸기(sweep)·두 번 치기(twin)·온몸 내려찍기(crush). 동작마다 예고와 빈틈이 늘 같다. 닿기 직전에 겨냥을 멈추고 한 발 내딛는다.
+ *  ② 친 뒤에는 그 자리에서 숨을 고른다(빈틈). 받아치기를 당하면 1.2초 자세가 무너진다.
+ *  ③ 덤으로 쏟아지던 것(분신 R61·장판 R62·재해 R330·공용 운석 R241·이야기 무늬)은 이 싸움에서 쉰다. 검은 뿌리(R1346)는 네댓 번 친 뒤 한 번, 번지는 뿌리·굵은 뿌리(R2460·R1640)는 그대로.
+ *  ④ 빈틈에 베어야 깊다: 빈틈(친 뒤·무너짐·무릎)이 아닐 때 받는 피해는 .32배. 보통 난이도부터는 더 버틴다(tough). 사람처럼 싸워도 19초 만에 끝나 문지기의 공격을 두 번밖에 못 보던 것을 1분쯤의 싸움으로(체력 값은 그대로).
+ *  피해: 가만히 서서 다 맞아도 초당 합이 전보다 크지 않다. 체력·속도·보상은 그대로.
+ *  다른 파일이 읽는 것: e.attack.r4093={move,windup,active,recovery,again} · e.r4093={stagger(끝나는 때)}. 새 키 없음.
+ * R2460 무대가 서는 곳(이야기의 첫 보스 방·이야기의 문)에서만. 끄기: localStorage 'storyworld.r4093.duel'='off' */
+(()=>{'use strict';
+if(typeof window==='undefined'||window.__STORYWORLD_BOSS_DUEL_R4093__)return;
+const REV='R4093-boss-duel-1',KEY='storyworld.r4093.duel';
+const G=(f,d)=>{try{const v=f();return v===undefined?d:v;}catch(_){return d;}},hyp=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),turn=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a));
+/* windup 예고 · active 닿는 동안 · recovery 빈틈 · again 둘째 타 · k 피해 배수 · from/to 고를 수 있는 거리 · lock 닿기 몇 초 전에 겨냥을 멈추나 · step 내딛는 거리 */
+const MOVES=Object.freeze({
+ chop:Object.freeze({windup:.58,active:.14,recovery:.75,k:1.33,from:0,to:2.5,lock:.2,step:.45,w:3.6,shape:Object.freeze({shape:'arc',range:2.15,radius:.22,angle:.62})}),
+ sweep:Object.freeze({windup:.91,active:.18,recovery:1.1,k:1.95,from:0,to:2.9,lock:.25,step:.35,w:2.4,shape:Object.freeze({shape:'arc',range:2.6,radius:.22,angle:1.3})}),
+ twin:Object.freeze({windup:.73,active:.14,recovery:1.2,again:.55,k:1.14,from:0,to:2.7,lock:.18,step:.5,w:2.2,shape:Object.freeze({shape:'arc',range:2.25,radius:.22,angle:.75})}),
+ crush:Object.freeze({windup:1.42,active:.16,recovery:1.9,k:3.1,from:0,to:4.4,lock:.42,step:1.1,w:1.6,shape:Object.freeze({shape:'capsule',range:2.7,radius:.72,angle:.5})})});
+const RULE=Object.freeze({form:4.2,/* 변신을 기다려 주는 가장 긴 때(초). 표에 든 보스들의 변신은 2.7~3.7초 */rest:Object.freeze([.28,.58]),after:Object.freeze([.9,1.2,.75]),stagger:1.2,near:2.1,close:1.85,back:.95,/* 카메라: 둘 사이로 기우는 몫, 위로 올리는 몫(칸), 가장 큰 기울기, 따라가는 때(초) */look:Object.freeze({pair:.4,up:.38,max:1.9,tau:.4}),turn:5.5,roots:Object.freeze([4,5]),rootRoom:1.9,quiet:1.2,again:.45,shut:.32,/* 난이도마다 버티는 힘(받는 피해에 곱함). 쉬움은 그대로 */tough:Object.freeze({easy:1,normal:.48,hard:.4,hell:.4})});
+/* 다음 동작: 거리에 맞는 것 가운데 방금 쓴 것은 덜, 두 번 이어 쓴 것은 고르지 않는다. 멀면 내려찍기가 잦다 */
+function choose(d,last,r){const rows=Object.entries(MOVES).filter(([k,m])=>d>=m.from&&d<=m.to&&!(last[0]===k&&last[1]===k)).map(([k,m])=>[k,m.w*(last[0]===k?RULE.again:1)*(last[0]!==k&&last[1]!==k?1.5:1)*(k==='crush'&&d>2.6?3:1)]);
+ let sum=rows.reduce((s,q)=>s+q[1],0),u=r*sum;for(const[k,w]of rows)if((u-=w)<=0)return k;return rows.at(-1)?.[0]||null;}
+/* 공격 하나의 때: 닿는 순간들과 끝 */
+const beats=k=>{const m=MOVES[k];return{hits:m.again?[m.windup+m.active/2,m.windup+m.active/2+m.again]:[m.windup+m.active/2]/* 몸이 닿는 순간(R4165)과 같은 때 */,end:m.windup+(m.again||0)+m.active+m.recovery};};
+/* 위에 큰 체력 줄이 있으니 몸 위에 겹치는 똑같은 것들(표적 고리, 보스 발밑 고리, 발밑 체력 줄 두 겹, 머리 위 이름)은 이 싸움에서 뺀다. 문지기가 위쪽에 서면 이것들이 환도의 몸을 가로질렀다 */
+const own=c=>/^enemy:/.test(String(c?.key||'')),mark=c=>/target-mark/.test(String(c?.sourcePath||''));
+function tidy(C,n){let b=-1,cut=0,f=0,t=0;for(let i=C.length-1;i>=n;i--)if(/^r434:rank:/.test(String(C[i].key||''))){C.splice(i,1);cut++;}for(let i=C.length-1;i>=n;i--)if(C[i].kind==='image'&&own(C[i])&&!mark(C[i])){b=i;break;}if(b<0)return 0;
+ for(let i=b+1;i<C.length;){const c=C[i];if(own(c)&&(mark(c)||(c.kind==='fill'&&f++<2)||(c.kind==='text'&&t++<1))){C.splice(i,1);cut++;}else i++;}return cut;}
+const pure=Object.freeze({MOVES,RULE,choose,beats,tidy,callOff});
+
+let on=G(()=>localStorage.getItem(KEY),null)!=='off',installed=false,lastError=null,S=null,due=null;const stats={moves:{chop:0,sweep:0,twin:0,crush:0},hits:0,misses:0,parried:0,staggers:0,roots:0,deep:0,shallow:0,errors:0};
+const fail=e=>{stats.errors++;lastError=String(e?.stack||e).slice(0,300);},T=()=>G(()=>time,0),FB=()=>window.__STORYWORLD_FIRST_BOSS_R2460__;
+const seed=()=>{let s=0x4093;return()=>{s=Math.imul(s^s>>>15,1|s)+0x6D2B79F5|0;return((s^s>>>14)>>>0)/4294967296;};};/* 게임의 난수를 건드리지 않는다 */
+const fresh=e=>({e,room,rnd:seed(),rest:T()+.6,last:[],count:0,rootAt:4,atk:null,stagger:0,stage:0});
+/* 지금 문지기와 싸우는 중인가. 등장·변신·번지는 뿌리·무릎 꿇은 동안에는 그 무대가 문지기를 쥔다 */
+function scene(){if(!on||!G(()=>started&&!modal&&!loading&&player.hp>0,false))return null;const f=FB(),e=f&&(room.enemies||[]).find(q=>q&&q.boss&&(q.nativeId==='dist00-boss'||q.id==='dist00-boss'));if(!e||!(e.hp>0)||e.deadRecorded||e.spawnState!=='active')return null;const i=G(()=>f.inspect(),null);if(!i?.mode||i.mode==='sleep')return null;
+ if(!S||S.e!==e||S.room!==room)S=fresh(e);S.stage=i.stage|0;return{e,free:i.mode==='fight'&&!(i.hold>T()),mode:i.mode};}
+const mine=(h,e)=>!!h&&(h.owner===e.id||h.owner===e);
+/* 덤으로 쏟아지던 것을 재운다. 이미 나온 것(장판·운석)은 거둔다 */
+/* 엔진이 틈틈이 시작하는 던지기·분신 동작(r61Action): 쏘기 전에 거둔다. 직접 치는 싸움에 덤 피해와 머리 위 육망성이 끼어들었다 */
+function callOff(e){const a=e?.r61Action;if(!a||a.released||!a.r61FieldsOwned)return false;a.cancelled=true;if(a.hazard)a.hazard.life=0;delete e.r61Action;return true;}
+function hush(e){const t=T();callOff(e);e.r61BusyUntil=Math.max(+e.r61BusyUntil||0,t+.5);e.r330Next=Math.max(+e.r330Next||0,t+6);e.rangedWindup=0;e.r1210&&(e.r1210.mode=null);
+ if(!(S.rootTo>t))e.r1640Quiet=Math.max(+e.r1640Quiet||0,t+RULE.quiet);
+ const st=G(()=>room.r61Summons.owners[e.id],null);if(st)st.nextAt=Math.max(+st.nextAt||0,t+6);
+ if(Array.isArray(G(()=>hazards,null)))for(const h of hazards)if(h&&(h.r241Meteor||mine(h,e)&&(h.type==='story-pattern'||h.r62Field))&&h.age<h.warning&&!h.r4093){h.r4093=1;h.damage=0;h.life=0;}}
+function begin(e,k){const m=MOVES[k],b=beats(k),shape=Object.freeze({...m.shape,windup:b.hits[0],active:(m.again||0)+m.active/2,recovery:m.recovery});
+ const a={id:'r4093:'+(++S.count),elapsed:0,angle:Math.atan2(player.y-.15-e.y,player.x-e.x),committed:false,struckQuality:true,origin154:Object.freeze({x:e.x,y:e.y}),shape154:shape,castWindup150:b.hits[0]/* 막기 안내의 '지금'도 몸이 닿는 순간에 맞는다 */,r4093:Object.freeze({move:k,windup:m.windup,active:m.active,recovery:m.recovery,again:m.again||0})};
+ e.attack=a;e.state='attack';e.stateAge=0;e.lastAttackKind='windup';e.meleeStageQuality='windup';S.atk={a,k,m,b,n:0,stepped:0};S.last=[k,...S.last].slice(0,2);stats.moves[k]++;}
+/* 한 번 닿기 */
+function strike(e,q){const a=e.attack,o={x:e.x,y:e.y},p={x:player.x,y:player.y-.15};a.origin154=Object.freeze(o);G(()=>{a.footprint154=meleeFootprint154(a);});e.lastAttackKind='melee';G(()=>window.__STORYWORLD_SOUND_SPACE_R4120__?.at?.(e));G(()=>sound(soundProfiles.r4131Blow_wood?.length?'r4131Blow_wood':'swMetal'));/* 뿌리 팔은 둔한 나무 소리(R4131). 없는 판에서는 예전 소리 */
+ if(!(clearLine(o,player)&&attackContains3(a.shape154,o,a.angle,p,.25))){stats.misses++;/* 빗나간 큰 것은 땅을 친다: 그 자리에 닿는 빛(R4052) */if(q.k==='crush'||q.k==='sweep')G(()=>window.__STORYWORLD_STRIKE_LIGHT_R4052__.slam(e.x+Math.cos(a.angle)*1.7,e.y+Math.sin(a.angle)*1.7,q.k));return;}
+ /* 엔진은 공격 번호 하나에 한 번만 맞힌다. 두 번 치기의 둘째도 제 번호로 묻는다 */const id=a.id;let r;a.id=id+':'+(q.n||0);try{r=hurt(e.damage*q.m.k,e);}finally{a.id=id;}if(r==='parried'){stats.parried++;stagger(e);}else if(r!=='ignored'&&r!=='invulnerable'&&r!==false)stats.hits++;else stats.misses++;}
+function stagger(e){const t=T();stats.staggers++;S.stagger=t+RULE.stagger;e.r4093={stagger:S.stagger,at:t};e.attack=null;S.atk=null;e.state='idle';e.meleeStageQuality='cooldown';S.rest=S.stagger+.25;const d=hyp(e,player)||1;
+ G(()=>window.__STORYWORLD_BOSS3D_R1590__.shove(e,(e.x-player.x)/d,(e.y-player.y)/d,2,.12));G(()=>window.__STORYWORLD_BOSS3D_R1590__.act(e,'stagger',{hold:RULE.stagger}));}
+function face(e,want,dt){const a=e.attack,d=turn(a.angle,want),s=RULE.turn*dt;a.angle+=Math.max(-s,Math.min(s,d));e.direction=facing(Math.cos(a.angle),Math.sin(a.angle));}
+function advance(e,dt){const q=S.atk,a=e.attack,m=q.m;a.elapsed+=dt;e.state='attack';e.stateAge+=dt;const next=q.b.hits[q.n],left=next===undefined?9:next-a.elapsed;
+ if(left>m.lock&&left<9&&(q.n===0||left<9))face(e,Math.atan2(player.y-.15-e.y,player.x-e.x),dt);else e.direction=facing(Math.cos(a.angle),Math.sin(a.angle));
+ /* 붙어 있으면 물러서며 힘을 모은다 */if(q.n===0&&a.elapsed<m.windup*.55&&hyp(e,player)<RULE.close)backstep(e,hyp(e,player),dt);
+ /* 닿기 직전 .16초에 한 발 내딛는다. 영웅에게 파고들지 않는다 */
+ if(left<=.16&&left>-dt&&q.stepped<m.step*(q.n+1)){const room4=Math.max(0,hyp(e,player)-1.5),s=Math.min(m.step*dt/.16,m.step*(q.n+1)-q.stepped,room4);if(s>0){moveActor(e,Math.cos(a.angle)*s,Math.sin(a.angle)*s,e.combatProfile?.bodyBlock?.r||.52);q.stepped+=s;}}
+ if(left<=1e-6){q.n++;a.committed=true;a.landed4093=q.n;/* R2460 이 땅 울림·흙을 타격마다 낸다 */q.stepped=Math.max(q.stepped,m.step*q.n);strike(e,q);if(!e.attack)return;}
+ e.meleeStageQuality=a.elapsed<q.b.hits[0]?'windup':a.elapsed<q.b.end-m.recovery?'strike':'recovery';
+ if(a.elapsed>=q.b.end){e.attack=null;S.atk=null;e.state='idle';e.meleeStageQuality='cooldown';const R=RULE.rest,k=RULE.after[S.stage]??1;S.rest=T()+(R[0]+(R[1]-R[0])*S.rnd())*k;S.rootAt--;}}
+function backstep(e,d,dt){const v=d>.05?{x:(e.x-player.x)/d,y:(e.y-player.y)/d}:{x:-.7,y:-.7},s=e.speed*RULE.back*dt,x=e.x,y=e.y;moveActor(e,v.x*s,v.y*s,e.combatProfile?.bodyBlock?.r||.52);e.moveDX=e.x-x;e.moveDY=e.y-y;e.moving=Math.hypot(e.moveDX,e.moveDY)>.001;}
+/* 3D 몸은 큰 동작(변신·포효·꿇기)을 공격보다 먼저 끝까지 보여 준다. 그동안 시작한 공격은 예고도 치는 동작도 안 보인 채 맞았다(R4103) → 변신은 끝까지 기다리고, 나머지는 공격이 시작되면 자리를 비킨다. 그리지 않는 몸은 보지 않는다 */
+const form=/^(form\d|intro)$/,bodyOf=e=>G(()=>{const B=window.__STORYWORLD_BOSS3D_R1590__,t=T();for(const k of Object.keys(B.kinds)){const L=B.live(k);if(L?.big&&L.state==='ready'&&L.eid===String(e.id)&&Math.abs(t-L.lastT)<.25)return L;}return null;},null);
+function yieldTo(e,t){const L=bodyOf(e),g=L?.big;if(!g){S.big=null;return false;}if(S.big!==g){S.big=g;S.bigTo=t+RULE.form;}if(form.test(g.clip)&&!g.soft&&t<S.bigTo&&!S.atk)return true;if(S.atk){g.soft=true;if(g.src===e.attack)g.src=null;}return false;}
+function think(e,dt){const t=T(),d=hyp(e,player);e.moving=false;
+ if(t<S.stagger){e.state='idle';return;}if(yieldTo(e,t)){e.state='idle';return;}if(e.r1640Open>t){e.attack=null;S.atk=null;S.rest=Math.max(S.rest,t+.3);return;}
+ if(S.atk&&e.attack===S.atk.a){advance(e,dt);return;}S.atk=null;if(e.attack)e.attack=null;
+ /* 검은 뿌리의 차례: 물러서서 부르고, 끝나면 다시 붙는다 */
+ if(S.rootAt<=0){S.rootAt=RULE.roots[S.rnd()<.5?0:1];S.rootTo=t+RULE.rootRoom;e.r1640Quiet=Math.min(+e.r1640Quiet||0,t);S.rest=t+RULE.rootRoom;stats.roots++;}
+ const see=clearLine(e,player);if(t>=S.rest&&see){const k=choose(d,S.last,S.rnd());if(k){begin(e,k);return;}}
+ if(d>RULE.near||!see)moveAI3(e,{x:player.x,y:player.y},dt);else if(d<RULE.close){/* 바짝 붙으면 한 발 물러서 거리를 되찾는다: 겹쳐 서면 누가 치는지 안 보인다 */backstep(e,d,dt);e.state=e.moving?'move':'idle';e.direction=facing(player.x-e.x,player.y-e.y);}
+ else{e.state='idle';e.direction=facing(player.x-e.x,player.y-e.y);}}
+/* 둘이 함께 보이게: 문지기 쪽으로 조금, 머리가 체력 줄에 닿지 않게 위로 조금. 확대는 건드리지 않는다. R2460 의 카메라가 싸우는 동안 묻는다 */
+const cam=[0,0];function look(dt){const L=RULE.look;let x=0,y=0;if(S&&on&&S.e.hp>0&&G(()=>player.hp>0,false)){x=(S.e.x-player.x)*L.pair-L.up;y=(S.e.y-player.y)*L.pair-L.up;const n=Math.hypot(x,y);if(n>L.max){x*=L.max/n;y*=L.max/n;}}const g=1-Math.exp(-Math.max(0,dt)/L.tau);cam[0]+=(x-cam[0])*g;cam[1]+=(y-cam[1])*g;return cam;}
+/* 지금이 빈틈인가 */
+function opened(e){const t=T(),q=S?.atk;return !!(S&&(t<S.stagger||e.r1640Open>t||e.rest>0&&e.r2360Open>t||q&&e.attack===q.a&&q.n>=q.b.hits.length));}
+/* 문지기를 누를 때마다 발밑에 뜨던 붉은 과녁(엔진 누르기 표시). 적이 하나뿐이라 필요 없고 환도의 몸을 덮는다. 땅을 누른 표시(크기 .62)는 남긴다 */
+const owns=e=>!!(on&&S&&e&&e===S.e&&e.hp>0),clicked=f=>owns(S?.e)&&f.asset===G(()=>VFX.mark,0)&&+f.size===1&&hyp(f,S.e)<2.5;
+const like=(w,b)=>{for(const k of Object.keys(b))try{w[k]=b[k];}catch(_){}return w;};
+function install(){if(installed||typeof tickEnemies!=='function')return installed;installed=true;
+ {const b=tickEnemies;tickEnemies=like(function(dt,...a){let s=null;try{s=scene();if(s)hush(s.e);else if(S&&(S.room!==G(()=>room,null)||!(S.e.hp>0)))S=null;}catch(e){fail(e);}
+  if(!s||!s.free){if(S&&S.atk&&s){S.atk=null;if(s.e.attack?.r4093)s.e.attack=null;}return b.call(this,dt,...a);}
+  /* 문지기 한 명만 원래 머리를 재우고 이 파일이 움직인다 */const e=s.e,g=e.graceUntil,at=e.attack,x=e.x,y=e.y;e.graceUntil=T()+1;let r;try{r=b.call(this,dt,...a);}finally{e.graceUntil=g;if(e.attack!==at)e.attack=at;}
+  try{e.phaseAge=0;think(e,dt);}catch(q){fail(q);}return r;},b);}
+ if(typeof hitEnemy==='function'){const b=hitEnemy;hitEnemy=like(function(e,v,...a){let k=1;try{if(S&&e===S.e&&v>0&&e.hp>0&&scene()){const o=opened(e);k=(o?1:RULE.shut)*(RULE.tough[G(()=>room.difficultyR63,'normal')]??RULE.tough.normal);o?stats.deep++:stats.shallow++;}}catch(x){fail(x);}return b.call(this,e,v*k,...a);},b);}
+ /* 가시 박힘은 .5초마다 체력 .1%쯤인데 큰 한 대와 똑같이 맞는 소리·흔들림·움찔이 나서, 정작 맞은 순간이 묻혔다. 체력은 그대로 깎는다 */
+ if(typeof hurt==='function'){const b=hurt;hurt=like(function(v,src,...a){if(!(on&&S&&src?.r87ThornDot))return b.call(this,v,src,...a);const sh=G(()=>shake,0),snd=sound,p=G(()=>player,null),an=p?.hurtAnim,gd=p?.guard,pr=p?.parry;/* 가시는 받아치기로 세지 않는다: 누른 순간 겹치면 받아치기를 먹고 문지기가 공짜로 휘청였다. 막기는 그대로 둔다(끄면 막은 사람이 네 배 더 아프다) */if(p)p.parry=0;sound=function(k,...q){return k==='hurt'?undefined:snd.call(this,k,...q);};
+  try{return b.call(this,v,src,...a);}finally{sound=snd;if(p&&p.hp>0){p.guard=gd;p.parry=pr;}G(()=>{shake=sh;});if(p&&p.hp>0)p.hurtAnim=an;}},b);}
+ if(typeof drawEnemy==='function'){const b=drawEnemy;drawEnemy=like(function(e,...a){const C=S&&e===S.e&&on&&e.hp>0?G(()=>ctx.commands,null):null,n=C?.length||0,r=b.call(this,e,...a);if(C)try{tidy(C,n);}catch(x){fail(x);}return r;},b);}
+ if(typeof drawEffect==='function'){const b=drawEffect;drawEffect=like(function(f,...a){if(S&&f?.type==='sigil'&&clicked(f))return;return b.call(this,f,...a);},b);}
+ return true;}
+const set=v=>{on=typeof v==='object'?v?.on!==false:!!v;G(()=>localStorage.setItem(KEY,on?'on':'off'));if(!on&&S){if(S.e.attack?.r4093)S.e.attack=null;S=null;}return on;};
+if(typeof document!=='undefined'&&document.readyState==='complete')install();else if(typeof addEventListener==='function')addEventListener('load',()=>{try{install();}catch(e){fail(e);}},{once:true});
+window.__STORYWORLD_BOSS_DUEL_R4093__=Object.freeze({revision:REV,pure,install,set,look,owns,clicked,inspect:()=>({revision:REV,on,installed,move:S?.atk?.k||null,open:S?opened(S.e):false,stagger:S?Math.max(0,S.stagger-T()):0,count:S?.count||0,last:S?[...S.last]:[],stats:{...stats,moves:{...stats.moves}},lastError})});
+})();
