@@ -106364,8 +106364,8 @@
     },
     {
       "path": "hit-number-r1693.js",
-      "bytes": 13672,
-      "sha256": "5c0556e50ef916dde79893c9103dacf07f3e9e8497e8026ac8ebbb24a84b6caf"
+      "bytes": 13785,
+      "sha256": "98fdcbbe78939acf6f6c5a76be324185ba46bf8b4f3eebf880dc8c405e14039b"
     },
     {
       "path": "hit-splash-r1561b.js",
@@ -108754,8 +108754,8 @@
     },
     {
       "path": "survival-few-r4250.js",
-      "bytes": 19633,
-      "sha256": "b2ceed5e2f75ed65a24520af1b2c69c6a39a25c2a3f3eee0f1fb344fdce287b4"
+      "bytes": 21227,
+      "sha256": "32cfe44d165f6bc295d7c8a2072e7561a833fd87174afe95be57cfb6f38bfe21"
     },
     {
       "path": "survival-guide-r1498.js",
@@ -109264,7 +109264,7 @@
     }
   ],
   "fileCount": 21852,
-  "totalBytes": 3141643401,
+  "totalBytes": 3141645108,
   "webHTMLSha256": "e91d0ea60debee9c53f66e77d308ad2283ce3d3e268cb25a1094fd6139d11411",
   "largest": [
     {
