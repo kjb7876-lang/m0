@@ -20959,6 +20959,7 @@
     "assets/mob3d/r3852-chalk-escaped-writing.glb",
     "assets/mob3d/r3853-late-footsteps.glb",
     "death-retry-r3958.js",
+    "assets/r1600/CREDITS.md",
     "solid-fx-r4035.js"
   ],
   "mediaPaths": [
@@ -22034,5 +22035,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "31ff6c013204e1b8cb5566cf63860787f053a2860fe1e72bed0a2786a3945841"
+  "runtimeManifestSHA256": "3ac89d030b92cc6f96d34e5a93cf68c2b4fd9d1c3dea6afeed7c8f9de70cdf1b"
 }
