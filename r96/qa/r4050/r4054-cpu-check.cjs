@@ -39,6 +39,17 @@ const take=(out,e,t=10)=>{const w=make({out}),r=vm.runInContext('hurt',w.sb)(9,e
 // ④ 빗나간 내려찍기도 땅에 닿는 순간 바닥을 비춘다(R4093 이 닿는 순간 부른다)
 {const w=make();eq(w.api.slam(3,1,'crush'),true,'땅을 침');w.draw(10);const a=last(w);near(a[0],3,'그 자리');near(a[1],1,'그 자리 y');ok(flo(w)>0,'바닥 빛');for(const q of [[NaN,1,'crush'],[1,1,'nope'],[1,1],[1,undefined,'sweep'],[1,1,'constructor']])eq(make().api.slam(...q),false,'이상한 값 '+q);
  const z=make({out:'parried'});vm.runInContext('hurt',z.sb)(9,boss('crush'));z.api.slam(3,1,'crush');z.draw(10);ok(last(z)[0]<2,'받아치기 빛을 덮지 않음');}
-// ⑤ 규칙
+// ⑤ 보스 몸(그림판, R1590)도 닿은 쪽 가장자리가 빛난다. 그 판의 등불 값은 장면마다 새로 적히므로 그리기 바로 앞에 얹기만 한다
+{const card=(x,y,o={})=>{const q=new Obj(null,{uniforms:{uLamp:{value:{x:-.6,y:.8,z:.5,w:.1,set(...a){[this.x,this.y,this.z,this.w]=a;}}},uLampC:{value:{x:1,y:.95,z:.86,w:1,set(...a){[this.x,this.y,this.z,this.w]=a;}}}}});q.name='r1590-boss3d-card';q.position={x,y:1,z:y};Object.assign(q,o);return q;};
+ const go=(q,f,t=10)=>{const w=make({out:'parried'});w.sb.project=(x,y)=>({x:(x-y)*32,y:(x+y)*16});w.scene.children.push(q);f(w);w.draw(t);return w;},U=q=>q.material.uniforms;
+ {const q=card(2,0),w=go(q,w=>w.hit(mob(),own({heavy:true})));const l=U(q).uLamp.value,c=U(q).uLampC.value;ok(l.z>1&&l.z<=1.5,'가장자리가 켜짐 '+l.z);ok(l.x<-.3,'영웅이 선 화면 왼쪽에서 옴 '+l.x);near(Math.hypot(l.x,l.y),1,'방향 길이');eq(l.w,.1,'닿는 폭은 그대로');eq(c.w,1,'깊이 값은 그대로');ok(c.x>1.2&&c.x<=2.4&&c.x>c.z,'달궈진 쇠 빛 '+c.x);
+  l.set(-.6,.8,.5,.1);c.set(1,.95,.86,1);w.draw(10.5);eq(l.z,.5,'꺼지면 안 건드림');eq(c.x,1,'꺼지면 빛깔도');}
+ const z=(f,t)=>{const q=card(2,0);go(q,f,t);return U(q).uLamp.value.z*U(q).uLampC.value.x;};ok(z(w=>vm.runInContext('hurt',w.sb)(9,boss('chop')))>z(w=>w.hit(mob(),own())),'받아치기가 더 셈');ok(z(w=>w.hit(mob(),own({heavy:true})),10.12)<z(w=>w.hit(mob(),own({heavy:true}))),'옅어짐');
+ for(const [m,q] of [['멀리 선 보스',card(12,0)],['안 보이는 판',card(2,0,{visible:false})],['다른 그림',card(2,0,{name:'r1590-boss3d-shade'})]]){go(q,w=>w.hit(mob(),own()));eq(U(q).uLamp.value.z,.5,m+' 은 그대로');}
+ {const q=card(2,0);q.material.uniforms={};const w=go(q,w=>w.hit(mob(),own()));eq(w.api.inspect().stats.errors,0,'값이 없는 판');ok(kOf(last(w))>0,'다른 빛은 그대로');}
+ {const q=card(2,0),w=make();w.scene.children.push(q);w.hit(mob(),own());w.draw(10);ok(Number.isFinite(U(q).uLamp.value.x+U(q).uLamp.value.y),'화면 자리를 몰라도 셈이 섬');eq(w.api.inspect().stats.errors,0,'오류 없음');}}
+// ⑥ 뿌리의 문지기 무대(R2460)는 제 바닥 그림을 나중에 덮는다 → 그 위, 뿌리 아래에 깐다. 다른 방은 예전 자리
+{const g=(v)=>{const w=make(),q=new Obj(null,{});q.name='r2460-ground';q.visible=v;w.scene.children.push(q);w.hit(mob(),own());w.draw(10);return w.pool();},a=g(true),b=g(false);ok(a.layers.mask===8&&a.renderOrder>-89000&&a.renderOrder<-88000&&a.position.v[1]>.03,'무대 바닥 위 '+[a.layers.mask,a.renderOrder,a.position.v[1]]);ok(b.layers.mask===4&&b.renderOrder===-12&&b.position.v[1]===.012,'무대가 없으면 예전 자리');}
+// ⑦ 규칙
 ok(!/Math\.random/.test(src)&&!/\.hp\s*[-+*]?=[^=]|player\.\w+\s*=[^=]/.test(src),'난수·체력·영웅에 안 적음');ok(rd('runtime-text/strike-light-r4052.js')===src,'원본 = 배포본');ok(fs.readFileSync(path.join(R,'..','.github/workflows/pages.yml'),'utf8').includes('r4054-cpu-check.cjs'),'CI');
 console.log('R4054 cpu-check '+(fail?'FAIL':'OK')+' '+(n-fail)+'/'+n);process.exit(fail?1:0);

@@ -36,6 +36,12 @@ function onHurt(r,s){const parry=r==='parried';if(!on||!parry&&r!=='hit'&&r!=='b
  const dx=e?e.x-p.x:0,dy=e?e.y-p.y:0,d=Math.hypot(dx,dy),q=d>0?Math.min(.6,d*.5)/d:0;light(p.x+dx*q,p.y+dy*q,m,RULE.up);}
 const slam=(x,y,move)=>{const m=RULE.move[move];return !!m&&light(x,y,m,.5);};
 let guarded=false;function watch(){if(guarded||typeof hurt!=='function')return;guarded=true;const base=hurt,w=function(d,s,...a){const r=base.call(this,d,s,...a);try{onHurt(r,s);}catch(e){fail(e);}return r;};for(const k of Object.keys(base))try{w[k]=base[k];}catch(_){}hurt=w;}
+// ---- 보스 몸(R1590 그림판): 그 판이 이미 가진 '등불 쪽 가장자리' 값을 닿은 쪽으로 잠깐 돌린다. 판이 장면마다 새로 적는 값이라 되돌릴 것이 없다 ----
+const CARD=Object.freeze({name:'r1590-boss3d-card',z:1.35,gain:1.75,near:1.4});
+function cards(r,v){for(const q of r.scene.children){if(q.name!==CARD.name||!q.visible)continue;const l=q.material?.uniforms?.uLamp?.value,c=q.material?.uniforms?.uLampC?.value;if(!l||!c)continue;
+ const d=Math.hypot(q.position.x-lit.x,q.position.z-lit.y);if(!(d<lit.r*CARD.near))continue;
+ const A=G(()=>project(lit.x,lit.y),null),B=G(()=>project(q.position.x,q.position.z),null);let x=A&&B?A.x-B.x:0,y=A&&B?(B.y-A.y)*.5+8:1;/* 살짝 위로: 턱 밑만 타면 얼굴이 뒤집혀 보인다 */const n=Math.hypot(x,y)||1,w=Math.min(1,v),C=lit.color||RULE.color;
+ l.set(x/n,y/n,l.z+(CARD.z-l.z)*w,l.w);c.set(...C.map((k,i)=>{const o=[c.x,c.y,c.z][i];return o+(k*CARD.gain*Math.max(1,v)-o)*w;}),c.w);}}
 // ---- 바닥: 아래 그림 × (1 + 빛) ----
 function build(T){const m=new T.ShaderMaterial({transparent:true,depthWrite:false,depthTest:true,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2,blending:T.CustomBlending,blendEquation:T.AddEquation,blendSrc:T.DstColorFactor,blendDst:T.OneFactor,blendSrcAlpha:T.ZeroFactor,blendDstAlpha:T.OneFactor,
   uniforms:{uC:{value:new T.Vector3(0,0,0)},uH:{value:.4}},vertexShader:'varying vec2 vP;void main(){vP=position.xz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
@@ -47,9 +53,9 @@ const lamp=(...a)=>window.__STORYWORLD_ACTOR_LIGHT_R4050__?.strike?.(...a);
 function hide(){if(!shown)return;shown=false;lamp(0,0,0,1,[0,0,0]);if(panel)panel.visible=false;}
 function dark(){lit=null;hide();}
 function step(r){if(!lit||!on){hide();return;}const v=lit.where===G(()=>room,null)?at(G(()=>time,NaN)-lit.t,lit.k,lit.len):0;if(!(v>0)){dark();return;}
- const C=(lit.color||RULE.color).map(c=>c*v);lamp(lit.x,lit.y,lit.up,lit.r,C);shown=true;
+ const C=(lit.color||RULE.color).map(c=>c*v);lamp(lit.x,lit.y,lit.up,lit.r,C);shown=true;cards(r,v);
  const q=G(()=>window.__STORYWORLD_BOSS_LIGHT_R3770__.inspect(),null),stage=q?.active===true&&q.mode!=='sleep';if(stage){if(panel)panel.visible=false;return;}
- panel||=build(r.T);if(panel.parent!==r.scene)r.scene.add(panel);const U=panel.material.uniforms;U.uC.value.set(...C.map(c=>c*(lit.floor||RULE.floor)));U.uH.value=lit.up/lit.r;panel.position.set(lit.x,RULE.y,lit.y);panel.scale.setScalar(lit.r);panel.visible=true;panel.updateMatrixWorld(true);}
+ panel||=build(r.T);if(panel.parent!==r.scene)r.scene.add(panel);const U=panel.material.uniforms;U.uC.value.set(...C.map(c=>c*(lit.floor||RULE.floor)));U.uH.value=lit.up/lit.r;const own=r.scene.children.some(o=>o.name==='r2460-ground'&&o.visible);/* 문지기 무대는 제 바닥을 나중에 덮는다: 그 위, 뿌리 아래 */panel.layers.mask=own?1<<3:1<<2;panel.renderOrder=own?-88990:-12;panel.position.set(lit.x,own?.045:RULE.y,lit.y);panel.scale.setScalar(lit.r);panel.visible=true;panel.updateMatrixWorld(true);}
 const MARK={};
 function wrap(){try{const r=three(),gl=r?.renderer;if(!gl||gl.r4052===MARK||typeof gl.render!=='function')return;const base=gl.render;
  gl.render=function(scene,...a){if((lit||shown)&&scene===three()?.scene)try{step(three());}catch(e){fail(e);dark();}return base.call(this,scene,...a);};gl.r4052=MARK;}catch(e){fail(e);}}
