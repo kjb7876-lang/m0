@@ -34,14 +34,14 @@ async function retry(){if(busy||loading||player.hp>0||!here())return false;busy=
   toast(boss?'다시 일어났습니다. 우두머리도 처음 모습으로 돌아갔습니다.':position?'쓰러지기 전 자리에서 다시 일어났습니다.':'이 지역의 들머리에서 다시 일어났습니다.',3);return true;}
  catch(e){fail(e);return false;}finally{if(enterRegion===hop)enterRegion=base;if(name)banner=name;busy=false;if(!went)open();}}
 function offer(){const home=document.getElementById('reviveHome');if(!home||document.getElementById(ID)||!(player?.hp<=0)||!here())return;
- const b=document.createElement('button');b.id=ID;b.className='primary';b.textContent='여기서 다시 일어나기';b.onclick=()=>{retry();};home.classList.remove('primary');home.before(b);stats.offered++;
+ const b=document.createElement('button');b.id=ID;b.className=spot()?'primary':'primary r3959gate';/* R3959: 안전했던 자리가 없으면 들머리라고 바르게 적는다 */b.textContent='여기서 다시 일어나기';b.onclick=()=>{retry();};home.classList.remove('primary');home.before(b);stats.offered++;
  const beat=document.getElementById('r450Beat');if(beat)beat.style.opacity='0';/* 시간이 멈춰 거두어지지 않던 싸움 자막이 창 위에 겹쳤다 */
  /* 싸우며 누르던 키가 그대로 눌리지 않게 잠깐 뒤에 고른 채로 둔다(엔터로 바로) */setTimeout(()=>{if(b.isConnected&&(!document.activeElement||document.activeElement===document.body))b.focus({preventScroll:true});},700);}
 if(on){
  setInterval(mark,EVERY);
  if(typeof openPanel==='function'){const base=openPanel;openPanel=function(...a){const r=base.apply(this,a);try{if(typeof a[0]==='string'&&a[0].includes('id="reviveHome"'))offer();}catch(e){fail(e);}return r;};}
  const P=':root:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e) #panel:has(#'+ID+')',s=document.createElement('style');s.id='deathRetryStyleR3958';
- s.textContent='body.'+RISE+' :is(#modal:has(#loadFill),#r1138Curtain),body.'+RISE+' .r2066fade,body.r3958hush .r2066fade{display:none!important}'+P+' #'+ID+'{grid-column:1/-1!important;min-height:62px!important;font-size:19px!important}'+P+' #'+ID+'::after{content:"쓰러지기 전 안전했던 자리에서 이어 싸웁니다";display:block;margin-top:3px;font-size:12.5px;font-weight:400;opacity:.82}'
+ s.textContent='body.'+RISE+' :is(#modal:has(#loadFill),#r1138Curtain),body.'+RISE+' .r2066fade,body.r3958hush .r2066fade{display:none!important}'+P+' #'+ID+'{grid-column:1/-1!important;min-height:62px!important;font-size:19px!important}'+P+' #'+ID+'::after{content:"쓰러지기 전 안전했던 자리에서 이어 싸웁니다";display:block;margin-top:3px;font-size:12.5px;font-weight:400;opacity:.82}'+P+' #'+ID+'.r3959gate::after{content:"이 지역의 들머리에서 다시 시작합니다"}'
   +P+' #'+ID+':focus-visible{outline:2px solid #8e1f28!important;outline-offset:3px!important}@media (max-height:480px){'+P+' #'+ID+'{min-height:48px!important;font-size:16px!important}'+P+' #'+ID+'::after{font-size:11.5px}}';
  (document.head||document.documentElement).appendChild(s);}
 window.__STORYWORLD_DEATH_RETRY_R3958__=Object.freeze({revision:REV,on,retry,rising,spot:()=>G(spot,null),inspect:()=>({revision:REV,on,busy,trail:trail.at.map(p=>({...p})),stats:{...stats},lastError})});
