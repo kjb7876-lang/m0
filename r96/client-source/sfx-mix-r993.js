@@ -18,7 +18,7 @@
 (()=>{'use strict';
  if(window.__STORYWORLD_SFX_MIX_R993__)return;
  let on=true;try{on=localStorage.getItem('storyworld.r993.sfx')!=='0';}catch(_){}
- const REV='R993-sfx-mix-1',BUS=.78,PEAK_MAX=.6,TRIM_MIN=-12,TRIM_MAX=18,DUCK_DB=-6,DUCK_HOLD=.25;
+ const REV='R993-sfx-mix-1',BUS=.78,PEAK_MAX=.6,TRIM_MIN=-12,TRIM_MAX=18,DUCK_DB=-6,DUCK_HOLD=.25,TELL_DB=-5,TELL_HOLD=.8;/* R4129: 적의 예고음이 나는 동안은 영웅의 휘두름·기술도 조금 물러난다 */
  const fin=(v,d=0)=>Number.isFinite(v)?v:d,clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
  // [범주, 쓰임, 종류 이름 규칙, 목표(dB, 실효 음량 = 조절된 버퍼 K 가중 순간 최대 + 20log10(줄 배율×역할 배율×버스)), 속도 흔들기, 음량 흔들기 dB, 재생 중 우선순위, 등급]
  const SPEC=[
@@ -26,13 +26,18 @@
   ['보스','hit',/^r713_(chime|clank|splash|whoosh|grit)$/,-42,.025,.8,3,'mid'],
   ['보스','hit',/^r713_(thump|rumble)_soft$/,-45,.025,.8,3,'mid'],
   ['보스','hit',/^r713_\w+_soft$/,-48,.025,.8,2,'mid'],
+  ['보스','die',/^r4124BossFall$/,-37.5,.02,.5,8,'impact'],['보스','atk',/^r4124BossTurn$/,-37.5,.02,.5,8,'impact'],['보스','atk',/^r4124Boss(Slam|Heart)$/,-39,.03,.8,7,'mid'],['보스','step',/^r4124BossStep$/,-44,.05,1.2,2,'mid'],// R4124
   ['영웅피격','hurt',/^(hurt$|r544Hurt_|swShield$)/,-37,.03,.8,9,'impact'],
   ['일반몹','hit',/^(r955Hit_|r954Hit_|r544Hit_)/,-46,.06,1.5,1,'low'],
+  ['일반몹','cry',/^r4127(Howl$|Call_)/,-38,.03,.8,4,'mid'],['일반몹','atk',/^r4127Atk_/,-41,.05,1.2,3,'mid'],// R4127 울음·공격 준비: 붐벼도 들인다
   ['일반몹','die',/^(r955Die_|r954Die_|r541Death$|r544Death_)/,-43.5,.05,1.2,1,'low'],
   ['일반몹','atk',/^(r955Atk_|r954Atk_|r543(Growl|GrowlLow|GrowlHigh|Goblin)$|r761Villager)/,-45,.05,1.2,1,'low'],
   ['보스','hit',/^(r788BHit_|r789MHit_|r967Hit_)/,-42,.04,1,3,'mid'],
   ['보스','die',/^(r788BDie_|r789MDie_|r967Die_)/,-36.5,.02,.5,8,'impact'],
   ['보스','atk',/^(r788BAtk_|r789MAtk_|r967Atk_|r761Boss|boss$)/,-38.5,.025,.8,7,'impact'],
+  ['적예고','tell',/^r4128Tell_/,-35,.008,.3,7,'impact'],['적예고','swing',/^r4128Swing_/,-40,.05,1,4,'mid'],// R4129 때리는 순간에 맞춘 소리라 길이를 흔들지 않는다
+  ['보스','blow',/^r4131Blow_/,-37.5,.03,.8,7,'impact'],['적피격','tap',/^r4131Tap$/,-44,.05,1,1,'mid'],// R4131 보스 팔이 닿는 둔한 소리, 잇달아 벤 둘째 칼
+  ['적피격','big',/^r785(HitBig_|Kill$)/,-38,.04,1,4,'mid'],// R4128 센 한 방·쓰러뜨리는 한 방
   ['적피격','hit',/^(enemyHit$|r785)/,-41,.05,1.2,2,'mid'],
   ['투사체','shot',/^(swEnemy|r546EnemyShot$)/,-43,.05,1.2,2,'mid'],
   ['타격','atk',/^(attack$|rc141TreeWeapon5$|sw(Metal|Heavy|Ranged|Lightning|Holy|Space)$|r546Atk_|r787Atk_|r542Bow$)/,-38,.035,1,5,'high'],
@@ -43,13 +48,13 @@
   ['스킬','cast',/^(special$|r546Sp_|r787Sk_|sw(Dark|Energy|LightningSkill|HolySkill)$|blink$|dodge$|parry$|ego$|r546(Blink|Dodge|Parry|Ego)$|rc141(KairoTick5|ResonanceEnergy5)$)/,-37.5,.02,.8,6,'high'],
   ['패시브·회복','heal',/^swHeal$/,-42,.02,.5,5,'high'],
   ['UI·보상','ui',/^(clear$|upgrade$|pickup$|r544Click$|r546(Clear|Upgrade|Open|Portal|Fall)$|r541Door$|r542Crush$|r1049LevelUp$)/,-40,.008,.3,6,'high'],
-  ['발걸음','step',/^r1049Step$/,-50,.06,1.5,0,'low'],['경고','heart',/^r1049Heart$/,-44,0,.3,2,'mid'], // R1049 빈칸 3종(발걸음은 붐비면 먼저 빠짐)
+  ['발걸음','step',/^r1049Step$/,-50,.06,1.5,0,'low'],['발걸음','step',/^r4123Step_/,-46,.06,1.5,0,'low'],['경고','heart',/^r1049Heart$/,-44,0,.3,2,'mid'], // R1049 빈칸 3종(발걸음은 붐비면 먼저 빠짐)
   // R3290: 재해(영웅이 맞는 소리·보스 공격보다 아래), 늪 발소리
   ['보스','disaster',/^(r3290(Volcano|Tornado|Storm)|r3295Quake)$/,-40,.03,.8,4,'mid'],['발걸음','water',/^r3290StepWater$/,-50,.06,1.5,0,'low'],
   ['환경','env',/^r543Thunder$/,-44,.04,1,1,'low']];
  const HERO_TAIL=.3,HERO_TAIL_PRIO=3,catCache=new Map();
  function category(kind){if(typeof kind!=='string'||!kind)return null;if(catCache.has(kind))return catCache.get(kind);let c=null;
-  for(const [cat,sub,re,target,rateVar,gainVar,prio,cls] of SPEC)if(re.test(kind)){c=Object.freeze({cat,sub,target,rateVar,gainVar,prio,cls,inPrio:kind.startsWith('r713_')?prio:null});break;}
+  for(const [cat,sub,re,target,rateVar,gainVar,prio,cls] of SPEC)if(re.test(kind)){c=Object.freeze({cat,sub,target,rateVar,gainVar,prio,cls,inPrio:kind.startsWith('r713_')||cls==='impact'||sub==='step'?prio:null/* R4120: 보스가 쓰러지는 소리·영웅이 맞는 소리는 들어올 때부터 제 순위로(예전에는 4 로 들어와 꽉 차면 빠졌다) */});break;}
   if(catCache.size<4000)catCache.set(kind,c);return c;}
  const targets=Object.freeze(Object.fromEntries(SPEC.map(s=>[s[0]+'/'+s[1],s[3]])));
  // ---- K 가중 순간 음량(BS.1770, 표본률마다 계수 계산). channels: Float32Array 배열.
@@ -101,20 +106,20 @@
  const live=()=>{try{return typeof sfxLive!=='undefined'&&Array.isArray(sfxLive)?sfxLive.filter(v=>v&&!v.stopping):[];}catch(_){return [];}};
  // A sound starting just after an impact shares the rest of its duck
  // window. Store the deadline on the context, never across audio restarts.
- const quietUntil=new WeakMap();
- function soften(v,now,end,fresh){
+ const quietUntil=new WeakMap(),tellUntil=new WeakMap();
+ function soften(v,now,end,fresh,tell){
   const c=category(v.kind);
-  if(!v.r993?.trim||!c||(c.cls!=='low'&&c.cls!=='mid'))return;
+  if(!v.r993?.trim||!c||(c.cls!=='low'&&c.cls!=='mid'&&!(tell&&c.cls==='high'))||c.cat==='적예고')return;
   try{
-   const g=v.r993.trim.gain,base=v.r993.lin,low=base*Math.pow(10,DUCK_DB/20);
+   const g=v.r993.trim.gain,base=v.r993.lin,low=base*Math.pow(10,(c.cls==='high'?TELL_DB:DUCK_DB)/20);
    g.cancelScheduledValues(now);g.setValueAtTime(fresh?low:g.value,now);
    if(!fresh)g.linearRampToValueAtTime(low,now+.02);
    g.setValueAtTime(low,end);g.linearRampToValueAtTime(base,end+.25);stats.ducked++;
   }catch(_){stats.errors++;}
  }
  function duck(now,except){
-  const end=now+DUCK_HOLD;quietUntil.set(except.source.context,end);
-  for(const v of live())if(v!==except)soften(v,now,end,false);
+  const ac=except.source.context,tell=category(except.kind)?.sub==='tell',end=Math.max(tell?0:quietUntil.get(ac)||0,now+(tell?Math.min(TELL_HOLD,except.source.buffer.duration):DUCK_HOLD));quietUntil.set(ac,Math.max(end,quietUntil.get(ac)||0));if(tell)tellUntil.set(ac,end);
+  for(const v of live())if(v!==except)soften(v,now,end,false,tell);
  }
  function onStart(src){try{if(!on)return;const list=typeof sfxLive!=='undefined'&&Array.isArray(sfxLive)?sfxLive:null;if(!list)return;let v=null;for(let i=list.length-1;i>=0&&i>=list.length-6;i--)if(list[i]&&list[i].source===src){v=list[i];break;}
   if(!v||v.r993)return;const c=category(v.kind);v.r993={cat:c?c.cat:null};if(!c||!src.buffer)return;stats.started++;
@@ -126,11 +131,12 @@
   if(Number.isFinite(c.prio)&&v.priority!==c.prio){v.priority=c.prio;stats.demoted++;if(c.cat==='타격'){const id=v;try{setTimeout(()=>{if(id&&!id.stopping)id.priority=Math.min(id.priority,HERO_TAIL_PRIO);},HERO_TAIL*1000);}catch(_){}}}
   try{const PX=window.__STORYWORLD_SFX_PUNCH_R1026__;if(PX&&PX.enabled())PX.onVoice(v,src,c,now,{row:rowGainOf(v.kind),role:roleGainOf(v.kind),peakDb:m.peakDb,master:typeof masterGain!=='undefined'?masterGain:null});}catch(_){stats.errors++;}// R1026 덧보정·EQ·사망 꼬리
   if(c.cls==='impact')duck(now,v);
+  else if(now<tellUntil.get(ac))soften(v,now,tellUntil.get(ac),true,true);
   else if(now<quietUntil.get(ac))soften(v,now,quietUntil.get(ac),true);
   log({kind:'start',kindName:v.kind,cat:c.cat,sub:c.sub,lufs:m.lufs==null?null:Math.round(m.lufs*10)/10,trimDb:t,gainDb:Math.round(vr.gainDb*100)/100,rate:Math.round(src.playbackRate?.value*10000)/10000,priority:v.priority,at:now});}catch(_){stats.errors++;}}
- const state=admitState();
+ const state=admitState();let entering=false;
  function install(){try{const P=window.AudioBufferSourceNode&&AudioBufferSourceNode.prototype;if(P&&!P.start.__r993){const base=P.start;const w=function(){onStart(this);return base.apply(this,arguments);};w.__r993=true;P.start=w;}}catch(_){stats.errors++;}
-  try{if(typeof sound==='function'&&!sound.__r993){const base=sound;const s=function(kind,...a){try{if(on){const t=(typeof performance!=='undefined'?performance.now():Date.now())/1000;if(!admit(state,kind,t,live())){const c=category(kind);if(c&&c.cls==='low')stats.admitLowDrop++;else stats.admitMidDrop++;return undefined;}}}catch(_){stats.errors++;}try{const PX=window.__STORYWORLD_SFX_PUNCH_R1026__;if(on&&PX&&PX.enabled())PX.beforePlay(category(kind));}catch(_){stats.errors++;}return base.call(this,kind,...a);};s.__r993=true;sound=s;}}catch(_){stats.errors++;}
+  try{if(typeof sound==='function'&&!sound.__r993){const base=sound;const s=function(kind,...a){if(entering)return base.call(this,kind,...a);/* R4120: 다른 오버레이가 바깥을 감싸면 install 이 한 번 더 걸린다. 안쪽 것까지 세면 몹 피격·사망음이 제 간격에 스스로 걸려 하나도 나지 않았다 */entering=true;try{try{if(on){const t=(typeof performance!=='undefined'?performance.now():Date.now())/1000;if(!admit(state,kind,t,live())){const c=category(kind);if(c&&c.cls==='low')stats.admitLowDrop++;else stats.admitMidDrop++;return undefined;}}}catch(_){stats.errors++;}try{const PX=window.__STORYWORLD_SFX_PUNCH_R1026__;if(on&&PX&&PX.enabled())PX.beforePlay(category(kind));}catch(_){stats.errors++;}return base.call(this,kind,...a);}finally{entering=false;}};s.__r993=true;sound=s;}}catch(_){stats.errors++;}
   applyRemap();}
  if(on){
   if(typeof setupAudio==='function'){const base=setupAudio;setupAudio=function(){const r=base.apply(this,arguments);try{applyRemap();}catch(_){stats.errors++;}return r;};}

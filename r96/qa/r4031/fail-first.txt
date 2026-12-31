@@ -1,0 +1,29 @@
+FAIL ① 대기 시트가 있는 몹: 서 있는 시트만 받는다 ["atk_down","atk_side","atk_up","hit_side","idle_side","walk_down","walk_side","walk_up"]
+FAIL ① 대기 시트가 있는 몹: 늘 그 시트로 자리를 잡는다 ["atk_side","hit_side","idle_side","walk_side","walk_up"]
+FAIL ① 대기 시트가 없는 몹(중립 칸): 서 있는 시트만 받는다 ["atk_down","atk_side","atk_up","walk_down","walk_side","walk_up"]
+FAIL ① 대기 시트가 없는 몹(중립 칸): 늘 그 시트로 자리를 잡는다 ["atk_side","walk_side","walk_up"]
+FAIL ② 모델이 오는 동안 서 있는 그림으로 보인다 [["atk_side","hit_side","idle_side","walk_side","walk_up"],["atk_down","atk_side","atk_up","hit_side","idle_side","walk_down","walk_side","walk_up"]]
+PASS ② 모델이 10초 넘게 안 오면 모두 받는다
+PASS ③ 3D 를 끔: 첫 장면에 모두 받는다
+PASS ③ 3D 를 끔: 예전 동작 그대로
+PASS ③ 3D 화면이 아예 없음: 첫 장면에 모두 받는다
+PASS ③ 3D 화면이 아예 없음: 예전 동작 그대로
+PASS ③ 이 몹의 3D 가 없음(또는 읽기 실패): 첫 장면에 모두 받는다
+PASS ③ 이 몹의 3D 가 없음(또는 읽기 실패): 예전 동작 그대로
+FAIL ④ 그래픽이 끊기면 바로 모두 받는다 [["atk_down","atk_side","atk_up","hit_side","idle_side","walk_down","walk_side","walk_up"],["atk_down","atk_side","atk_up","hit_side","idle_side","walk_down","walk_side","walk_up"]]
+FAIL ④ 잠깐(2초) 안 보이는 것으로는 받지 않는다 ["atk_down","atk_side","atk_up","hit_side","idle_side","walk_down","walk_side","walk_up"]
+PASS ④ 몸이 4초 넘게 안 보이면(마릿수 한도) 모두 받는다
+PASS ④ 그 뒤로 예전 동작
+FAIL ④ 끊긴 뒤 받는 동안에도 서 있는 새 그림이 보인다 ["donor-m","idle_side"]
+FAIL ① 새 3D 보스도 서 있는 시트만 [["atk_down","atk_side","atk_up","hit_side","idle_side","walk_down","walk_side","walk_up"],["atk_side","hit_side","idle_side","walk_side","walk_up"]]
+PASS ③ 보스의 3D 가 안 되면 모두 받는다
+FAIL ⑤ 방 입장: 서 있는 시트만 ["atk_down","atk_side","atk_up","hit_side","idle_side","walk_down","walk_side","walk_up"]
+PASS ⑤ 방 입장, 3D 없음: 모두
+FAIL ⑤ 일기토 미리 받기: 3D 면 한 장 ["atk_down","atk_side","atk_up","hit_side","idle_side","walk_down","walk_side","walk_up"]
+PASS ⑤ 일기토 미리 받기: 2D 면 모두
+PASS ⑥ 설 그림이 없는 표는 그대로 모두
+PASS ⑦ 끄면 예전처럼 모두
+PASS ⑧ 3D 손잡이가 없으면 예전처럼 모두
+FAIL ⑨ R1410 에 host3d·lane·body3d
+FAIL ⑨ R1590 에 body3d
+FAIL 15/28

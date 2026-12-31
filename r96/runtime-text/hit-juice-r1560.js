@@ -24,7 +24,7 @@ const solo=()=>{const m=G(()=>window.__STORYWORLD_COOP_SIM_R62__?.mode?.(),null)
 const now=()=>G(()=>fin(time)?time:0,0),on=k=>prefs.on&&prefs[k];
 const FEEL=k=>{const v=G(()=>window.__STORYWORLD_STORY_TONE_R1671__.hit()[k],1);return fin(v)?clamp(v,.85,1.15):1;};// R1671: 부마다 흔들림(shake)·조각이 남는 시간(fade)의 결. 없으면 1
 const reduced=()=>G(()=>!!settings.reducedMotion,false);
-const level=()=>{const v=G(()=>window.__STORYWORLD_FEEL_R1421__.shake(),1);return fin(v)?clamp(v,0,1):1;};
+const level=()=>{const v=G(()=>window.__STORYWORLD_FEEL_R1421__.shake(),1);return fin(v)?clamp(v,0,3)/* 1을 넘는 것은 R4310 조절판에서만 */:1;};
 // ── 순수 계산 ──
 const add=(t,v,cap=1)=>{t=fin(t)?t:0;v=fin(v)?v:0;return v<=0||t>=cap?clamp(t,0,1):clamp(Math.min(cap,t+v),0,1);};
 const power=t=>{t=clamp(fin(t)?t:0,0,1);return t*t;};

@@ -130,7 +130,7 @@ function scopeDraw(e,f){if(typeof ctx.scope==='function')ctx.scope({id:'r161:pup
 
 // ---- 세뇌당한 기억의 조각 --------------------------------------------------------------------
 function hash(s){let h=2166136261;for(const c of String(s))h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0;}
-function dress(){if(!prefs.sculpture||!solo()||!samongRoom())return;const r=room,L=r.exploration,key=r.samongR103.key||r.samongR103.zone||'';if(!L||r.r161Dressed===key)return;
+function dress(){if(!prefs.sculpture||window.__STORYWORLD_LEFT2D_R4015__?.noStatue?.()/* R4015(사용자 2026-12-31 "기억석상은 이제 안나오게해 서사상필요없잖아") */||!solo()||!samongRoom())return;const r=room,L=r.exploration,key=r.samongR103.key||r.samongR103.zone||'';if(!L||r.r161Dressed===key)return;
  r.r161Dressed=key;stats.rooms++;const cells=(L.floorCells||[]).slice();if(!cells.length)return;
  const avoid=[L.entry,r.objective,L.samongR103?.exit,L.samongR103?.dais,L.samongR103?.centre].filter(p=>p&&Number.isFinite(p.x)),props=r.props||(r.props=[]);
  // R169(사용자 "서사와 관련된 조형물만, 너무 남발하지 않아 길을 막지 않도록 미적 감각 동원"): 방마다 하나만, 입구→목표·출구 길에서 2.5칸 넘게 떨어진
