@@ -2946,7 +2946,20 @@ jobs:
           node r96/qa/r3958/r3958-cpu-check.cjs
           node r96/qa/r4090/r4090-cpu-check.cjs
           node r96/qa/r4093/r4093-cpu-check.cjs
+          node r96/qa/r4097/r4097-cpu-check.cjs
+          node r96/qa/r4098/r4098-cpu-check.cjs
+          node r96/qa/r4100/r4100-cpu-check.cjs
+          node r96/qa/r4102/r4102-cpu-check.cjs
           node r96/qa/r4103/r4103-cpu-check.cjs
+          node r96/qa/r4104/r4104-cpu-check.cjs
+          node r96/qa/r4105/r4105-cpu-check.cjs
+          node r96/qa/r4107/r4107-cpu-check.cjs
+          node r96/qa/r4108/r4108-cpu-check.cjs
+          node r96/qa/r4109/r4109-cpu-check.cjs
+          node r96/qa/r4110/r4110-cpu-check.cjs
+          node r96/qa/r4111/r4111-cpu-check.cjs
+          node r96/qa/r4112/r4112-cpu-check.cjs
+          node r96/qa/r4113/r4113-cpu-check.cjs
           node r96/qa/r4091/r4091-cpu-check.cjs
           node r96/qa/r4092/r4092-cpu-check.cjs
           node r96/qa/r3959/r3959-cpu-check.cjs
