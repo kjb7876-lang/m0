@@ -715,11 +715,13 @@ function sizeFrom(i,rows,ppu,k,card,frames,frac=visibleFrac){const done=i.hs.len
  *  → 다 잰 뒤에도 같은 시트가 0.5초 넘게 고른 크기로 그려지고 그 값이 4% 넘게 다르면 천천히 따라간다. 숨쉬기·짧은 튐·칸 크기가 다른 시트·공격과 피격 자세에는 움직이지 않는다. */
 const sheetOf=c=>String(c?.sourcePath||'').replace(/:[^]*$/,'');
 /* R3491: 판(card)은 sizeFrom 이 몸 키로 재므로 여기서도 몸 키로 잰다. 칸 전체를 재면 0.5초 뒤부터 1.5~1.8배로 커졌다 */
+// R4070: 크기를 다 찾아 더 움직이지 않는가(i.calmR4070). 찾는 동안 2D 명령을 옮겨 실으면 잰 값이 1~2% 달라져 굳으므로, 고르게 자리 잡은 뒤에만 참. 옮겨 실은 명령(movedR4070)은 새로 잰 것이 아니라 표본에 안 넣는다.
 function settleSize(i,rows,ppu,k,t,card){if(!(i.cellU>0)||!i.csP||i.guess||!(ppu>0)||!Number.isFinite(t))return false;
  const L=i.rs??=[],last=L.length?L[L.length-1][0]:-Infinity;if(t<last){L.length=0;i.goalT=undefined;}
- if((i.pose==='idle'||i.pose==='walk')&&(t<last||t-last>=.045)){const c=rows.find(c=>(k.size||k.test).test(String(c.sourcePath||''))&&sheetOf(c)===i.csP),q=c?(card?cardSize(c.points,card):quadH(c))/ppu:0;
+ if((i.pose==='idle'||i.pose==='walk')&&(t<last||t-last>=.045)){const c=rows.find(c=>(k.size||k.test).test(String(c.sourcePath||''))&&sheetOf(c)===i.csP),q=c&&!c.movedR4070?(card?cardSize(c.points,card):quadH(c))/ppu:0;
   if(q>0){L.push([t,q]);while(L.length>8&&t-L[0][0]>.7)L.shift();
-   if(L.length>=8&&t-L[0][0]>=.5){const s=L.map(x=>x[1]).sort((a,b)=>a-b),m=s[s.length>>1];if(s[s.length-2]/s[1]<1.04&&(t-i.goalT<1||Math.abs(m/(i.goalU||i.cellU)-1)>.04)){if(!(t-i.goalT<1))i.goalT=t;i.goalU=m;}}}}
+   if(L.length>=8&&t-L[0][0]>=.5){const s=L.map(x=>x[1]).sort((a,b)=>a-b),m=s[s.length>>1],even=s[s.length-2]/s[1]<1.04;if(even&&(t-i.goalT<1||Math.abs(m/(i.goalU||i.cellU)-1)>.04)){if(!(t-i.goalT<1))i.goalT=t;i.goalU=m;}
+    i.calmR4070=even&&!(t-i.goalT<1)&&Math.abs(q/(i.goalU||i.cellU)-1)<=.04;}else i.calmR4070=false;}}
  const dt=Math.max(0,Math.min(.1,t-i.settleT))||0;i.settleT=t;if(!i.goalU||i.goalU===i.cellU)return false;
  const gap=i.goalU/i.cellU,r=Math.abs(gap-1)<.002?gap:1+(gap-1)*Math.min(1,dt*5);i.cellU=r===gap?i.goalU:i.cellU*r;i.targetU*=r;return true;}
 function measure2D(i,rows){const ppu=hostRenderer?pxPerUnit(hostRenderer):0;if(!(ppu>0)||!sizeFrom(i,rows,ppu,KINDS[i.kind],kinds[i.kind]?.card,stats.frames))return;
@@ -904,7 +906,7 @@ function consume(r,commands){
    if(Number.isFinite(i.targetU))i.target=i.targetU*pxPerUnit(r);else if(Number.isFinite(i.tmpU))i.target=i.tmpU*pxPerUnit(r);
    i.target*=i.grow=window.__STORYWORLD_MOB_DIM_R1385__?.grow?.('r1410',i)??1;
    attach(r,i);setOrder(i,Number.isFinite(b.order)?b.order:12);i.x=Number(b.owner.x);i.y=Number(b.owner.y);i.h=Number(b.owner.renderHeight)||0;i.off=offView(i,r,dead);animate(i,e,dead,t,dead?1:b.alpha);if(i.card)liftCard(i,r,b.rows,dead,t);place(i,r,i.x,i.y,i.h);window.__STORYWORLD_BOSS_LIFE_R1484__?.apply?.(i,e,dead,t);if(i.off){tuck(i);stats.resting++;}i.seen=t;
-   for(const c of b.rows)drop.add(c);}catch(e){fail(e);hide(i);}}
+   i.solidR4070=!dead&&b.alpha>=.999?stats.frames:-1;for(const c of b.rows)drop.add(c);}catch(e){fail(e);hide(i);}}
  for(const i of [...inst.values()]){if(i.seen===t)continue;const e=enemyById(i.id);
   if(i.deadAt!=null&&t-i.deadAt<(window.__STORYWORLD_BOSS_LIFE_R1484__?.deathHold?.(i,DEATH_HOLD)??DEATH_HOLD)&&i.visible){try{i.off=false;animate(i,e,true,t,1);if(i.card&&hostRenderer){liftCard(i,hostRenderer,[],true,t);place(i,hostRenderer,i.x,i.y,i.h);}}catch(e2){fail(e2);hide(i);}continue;}
   hide(i);if(!e||t-i.seen>8)dispose(i);}
@@ -940,7 +942,12 @@ function inspect(){const list=[...inst.values()];return {revision:REV,on,active:
  shown:list.filter(i=>i.visible).length,instances:list.map(i=>({id:i.id,kind:i.kind,pose:i.pose,visible:i.visible,target:Number.isFinite(i.target)?Math.round(i.target):null,yaw:Number.isFinite(i.yaw)?+i.yaw.toFixed(3):null,cell:Number.isFinite(i.cellU)?+i.cellU.toFixed(4):null,targetU:Number.isFinite(i.targetU)?+i.targetU.toFixed(4):null,scale:+(Number(i.g?.scale?.x)||0).toFixed(4)})),stats:{...stats},lastError,paths:JSON.parse(JSON.stringify(seenPaths))};}
 // 검사용: 표의 종류를 모두 미리 읽는다(실제 플레이에서는 그 몹이 처음 보일 때 읽음).
 function preload(){if(!T){const r=currentHost();if(r)T=r.T;}for(const id of Object.keys(KINDS))load(id);return Object.keys(KINDS).length;}
-window.__STORYWORLD_MOB3D_R1410__=Object.freeze({revision:REV,rest:v=>OFF_R3690.on=v!==false,/* R3690 견주기용 */step:id=>movedOf(inst.get(String(id))),kinds:Object.freeze(Object.fromEntries(Object.entries(KINDS).map(([k,v])=>[k,v.glb]))),names:Object.freeze(Object.fromEntries(Object.entries(KINDS).map(([k,v])=>[k,v.name]))),on:()=>on,set,inspect,measure,preload,eyeMatrix,turn,flipped,wide,artScale,sizeOf:scaleFor,steadyPx,place,sizeRe:id=>KINDS[id]?.size||null,choosePose,atkYaw,shells,fadeLevel,fadeBody,tintBody,isCard,cardView,cardArt,cardMap,cardSize,settleSize,sizeFrom,cardLift,seeLevel,warm:id=>{try{if(!T){const r=currentHost();if(r)T=r.T;}if(!KINDS[id]||!KINDS[id].glb)return false;load(id);return true;}catch(_){return false;}},kindOf:id=>memo.get(String(id))||null,grounded:e=>!!(e&&active()&&NEW3D[memo.get(String(e.id))]?.ground),strikeTime,
+// R4070: 바로 앞 장면에 3D 몸으로 섰고, 2D 그림에서 더 읽을 것(크기 재기·그림 색·투명도)이 없는 몹인가. 참이면 index.html 이 2D 명령을 장면마다 새로 모으지 않는다.
+function solid(e){const i=e&&inst.get(String(e.id));return !!i&&active()&&i.solidR4070===stats.frames&&i.deadAt==null&&!i.card&&!KINDS[i.kind]?.boss&&Number.isFinite(i.targetU)&&i.hs.length>=6&&!i.guess&&(!(i.cellU>0)||!i.csP||i.calmR4070===true&&(!i.goalU||i.goalU===i.cellU));}
+window.__STORYWORLD_MOB3D_R1410__=Object.freeze({revision:REV,solid,rest:v=>OFF_R3690.on=v!==false,/* R3690 견주기용 */step:id=>movedOf(inst.get(String(id))),kinds:Object.freeze(Object.fromEntries(Object.entries(KINDS).map(([k,v])=>[k,v.glb]))),names:Object.freeze(Object.fromEntries(Object.entries(KINDS).map(([k,v])=>[k,v.name]))),on:()=>on,set,inspect,measure,preload,eyeMatrix,turn,flipped,wide,artScale,sizeOf:scaleFor,steadyPx,place,sizeRe:id=>KINDS[id]?.size||null,choosePose,atkYaw,shells,fadeLevel,fadeBody,tintBody,isCard,cardView,cardArt,cardMap,cardSize,settleSize,sizeFrom,cardLift,seeLevel,warm:id=>{try{if(!T){const r=currentHost();if(r)T=r.T;}if(!KINDS[id]||!KINDS[id].glb)return false;load(id);return true;}catch(_){return false;}},kindOf:id=>memo.get(String(id))||null,grounded:e=>!!(e&&active()&&NEW3D[memo.get(String(e.id))]?.ground),strikeTime,
  /* R1316 등 다른 오버레이가 같은 몹을 겹쳐 그리지 않게: 이 오버레이가 켜져 있고 이름이 표에 있으면 true(이 세 종류는 모두 보스 표시라 false) */
- takes:e=>{try{if(!e||!active())return false;const n=baseName(e.name);return !e.boss&&(BY_NAME.has(n)||BY_NAME.has(n.replace(/\s+우두머리$/,'')));}catch(_){return false;}}});
+ takes:e=>{try{if(!e||!active())return false;const n=baseName(e.name);return !e.boss&&(BY_NAME.has(n)||BY_NAME.has(n.replace(/\s+우두머리$/,'')));}catch(_){return false;}},
+ /* R4031 2D 시트를 받아야 하는지 묻는 자리: 3D 화면이 있나, 이 방에 3D 길이 열렸나, 이 몹의 몸이 보이나('on')·모델이 오는 중('load')·있는데 안 보임('wait')·아직 안 고름('new')·없음('no') */
+ host3d:()=>!!currentHost(),lane:()=>active()&&!!currentHost(),
+ body3d:e=>{if(!e||!active()||!currentHost())return 'no';const id=String(e.id);if(!memo.has(id)||stale(id))return 'new';const kid=memo.get(id),s=kinds[kid]?.state;if(!kid||s==='failed')return 'no';if(s!=='ready')return 'load';const i=inst.get(id);return i?.visible&&Math.abs(now()-i.seen)<=.5?'on':'wait';}});
 })();

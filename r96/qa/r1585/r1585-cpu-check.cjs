@@ -75,7 +75,7 @@ async function main(){
   const quiet=async(nm,fn)=>{const A=(await film(1.4,fn)).after,B=(await film(1.4,fn,{files:BASE})).after;ok(HAS&&same(A,B)<1e-9,nm);};
   await quiet('배우지 않은 기술을 게임이 장면마다 100만 초 뒤로 미뤄도 쓴 것으로 보지 않는다',(t,i,S)=>{for(const k of 'wer')S.player.storyWER.ready['hwando:'+k]=S.W.time+1e6;return {foe:FACE[0]};});
   await quiet('저장을 불러오며 대기 시간이 채워져도 쓴 것으로 보지 않는다',(t,i,S)=>{if(i===-30){S.player.specialCD=7;S.player.storyWER.ready['hwando:e']=S.W.time+4;}return {foe:FACE[0]};});
-  await quiet('기본 공격과 맞음은 기술이 아니다',(t,i)=>({foe:FACE[0],attack:i===5||i===40,hurt:i===30?{x:1,y:0,damage:12}:undefined}));}
+  /* R4145(사용자 2026-12-31 '모델모션은 극한으로 개선'): 체력 3.5% 넘게 잃으면 이제 온몸 동작(ACTS i·j·k)으로 답하므로, 여기서는 스친 피해(3%)로 본다. 큰 맞음은 qa/r4145 가 본다 */await quiet('기본 공격과 스친 맞음은 기술이 아니다',(t,i)=>({foe:FACE[0],attack:i===5||i===40,hurt:i===30?{x:1,y:0,damage:3}:undefined}));}
  console.log(JSON.stringify({n,fail}));process.exitCode=fail?1:0;
 }
 if(!NEWBODY){// 예전 몸에는 손목·칼집 자리가 없다 → 기술 동작을 내지 않고 지금 그대로여야 한다
