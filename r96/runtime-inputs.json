@@ -20976,6 +20976,7 @@
     "assets/r3770/railway.webp",
     "assets/r3770/setts.webp",
     "assets/r3770/wetcrete.webp",
+    "solid-fx-r4035.js",
     "mob-strike-hand-r4200.js"
   ],
   "mediaPaths": [
@@ -22051,5 +22052,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "d54628bacf24f2f559e348797d839fa490565af4137808387a38fb1ad73fb402"
+  "runtimeManifestSHA256": "1c9990609cc002026be4cb2a26ef6317429ea8f1134e631526f05973adc84a37"
 }
