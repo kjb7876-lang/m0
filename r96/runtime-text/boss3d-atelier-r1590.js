@@ -450,7 +450,7 @@ function smear(T,A,X,map,o){const B=X.blade;if(!B||!A.bones[B.b])return null;con
  const idx=[];ST.forEach((_,s)=>{for(let i=0;i<N;i++){const a=s*(N+1)*2+i*2;idx.push(a,a+2,a+1,a+1,a+2,a+3);}});
  const g=geo(T,ST.length*(N+1)*2,idx),m=new T.Mesh(g,mat(T,map,o.enc,1,B.cap||.52));m.frustumCulled=false;m.renderOrder=5;m.visible=false;A.scene.add(m);
  const uv=g.attributes.uv.array;ST.forEach((s,k)=>{const [u0,v0,u1,v1]=s.uv;for(let i=0;i<=N;i++){const a=(k*(N+1)*2+i*2)*2,v=v0+(v1-v0)*(i/N);uv[a]=u0;uv[a+1]=v;uv[a+2]=u1;uv[a+3]=v;}});
- const tr={};for(const n in A.clips){const c=A.clips[n],t=tr[n]={};for(const k of c.tr)if(chain.includes(k.n))(t[k.n]||(t[k.n]={}))[k.q?'q':'p']=k.v;}
+ const tr={};for(const n in A.clips){const c=A.clips[n],t=tr[n]={};for(const k of c.tr)if(!k.c&&chain.includes(k.n)/* R4169: 채워 넣은 쉬는 자리는 두 칸뿐이라 장면 번호로 읽으면 NaN 이 된다. 빼 두면 아래에서 A.rest 를 쓴다 */)(t[k.n]||(t[k.n]={}))[k.q?'q':'p']=k.v;}
  const Q=new T.Quaternion(),Qa=new T.Quaternion(),Qb=new T.Quaternion(),P=new T.Vector3(),p=new T.Vector3(),p2=new T.Vector3(),pts=Array.from({length:N+1},()=>[new T.Vector3(),new T.Vector3()]);
  const hist=[];let clip=null,base=null,stay=0;const nz9=(k,i)=>.5+.5*Math.sin(i*1.9+k*2.3)*Math.cos(i*.73+k*1.7);
  function at(c,t,out){const f=Math.max(0,Math.min(1,t/c.dur))*(c.fps*c.dur),i=Math.min(Math.floor(f),Math.round(c.fps*c.dur)-1),u=f-i,R=tr[c.name];P.set(0,0,0);Q.identity();for(const n of chain){const k=R[n]||{},r=A.rest[n];if(k.p){const a=i*3;p.set(k.p[a]+(k.p[a+3]-k.p[a])*u,k.p[a+1]+(k.p[a+4]-k.p[a+1])*u,k.p[a+2]+(k.p[a+5]-k.p[a+2])*u);}else p.copy(r.p);P.add(p.applyQuaternion(Q));if(k.q){const a=i*4;Qa.fromArray(k.q,a);Qb.fromArray(k.q,a+4);Qa.slerp(Qb,u);}else Qa.copy(r.q);Q.multiply(Qa);}

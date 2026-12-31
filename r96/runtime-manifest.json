@@ -37029,13 +37029,13 @@
     },
     {
       "path": "assets/r1590/ep1b08-boss-hotel-chairman.glb",
-      "bytes": 801836,
-      "sha256": "583e6249d732ee05f1020cd7f4313453e8b625bb4e91eb7723bbba8c43e9fd93"
+      "bytes": 801808,
+      "sha256": "24155583a95c1aeab3a76936c91e794c5a410e06a579ebccb64a3002def5f80b"
     },
     {
       "path": "assets/r1590/ep1b08-boss-kang-jaeheon.glb",
-      "bytes": 672144,
-      "sha256": "d6bd626d4c453d6a5e931d095a2a394351ea9d22deff2a2006ba36c0ed8df160"
+      "bytes": 671360,
+      "sha256": "b677c0f819ce39e0d521d608d2347e28c9d4a68d57de44a0836099a42c25b98a"
     },
     {
       "path": "assets/r1590/ep1b09-boss-compute-core.glb",
@@ -37194,8 +37194,8 @@
     },
     {
       "path": "assets/r1590/last302-boss-cult-seal.glb",
-      "bytes": 877620,
-      "sha256": "14905b66976e22b7e27dc2630bdd3023528fa4265a89aea7b8d705ed0e5866df"
+      "bytes": 877700,
+      "sha256": "31bd36dfeae20dd51a3a178edd9468dee3460fcee5f993f52fd2a926b02c159f"
     },
     {
       "path": "assets/r1590/last302-puppet-mist.glb",
@@ -37214,8 +37214,8 @@
     },
     {
       "path": "assets/r1590/murder01-boss-wrong-way-witness.glb",
-      "bytes": 890392,
-      "sha256": "8ee1f98332f17f08f7a404ce7fe1722377c0d90bedde6ed733c95a03206af573"
+      "bytes": 886020,
+      "sha256": "33b12833042f82079064e691d5939b8de986ec53559083eaee62d685d5966342"
     },
     {
       "path": "assets/r1590/murder01-spirit-yun-haram.glb",
@@ -37544,8 +37544,8 @@
     },
     {
       "path": "assets/r1590/u205-boss-reversal-admin.glb",
-      "bytes": 701576,
-      "sha256": "ed0b003d41efe4fcbba7822e4d0cd5261fd536a031b1b3008371a9175f5150f4"
+      "bytes": 701560,
+      "sha256": "6dc0cff92093871ec936f538317797ceeb75bbf92048d23d3732411c9023b8b4"
     },
     {
       "path": "assets/r1590/u206-boss-migration-core.glb",
@@ -104624,8 +104624,8 @@
     },
     {
       "path": "boss3d-atelier-r1590.js",
-      "bytes": 221932,
-      "sha256": "ff6128c4db700962b72ccf70b9dfef6979f1342c0eb2a22b60867e5a4b1965ef"
+      "bytes": 222083,
+      "sha256": "50f9bf0ac1e64237b02818441b814261bf694331225a94153f9868559da5f7fa"
     },
     {
       "path": "boss3d-beat-r2655.js",
@@ -109259,7 +109259,7 @@
     }
   ],
   "fileCount": 21851,
-  "totalBytes": 3142128635,
+  "totalBytes": 3142123666,
   "webHTMLSha256": "10270ea793e14954d22839752113015e2ee50b72328163e8aeeac1bcea2b0049",
   "largest": [
     {
