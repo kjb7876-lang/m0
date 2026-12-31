@@ -79,7 +79,7 @@ html.r90-ui .muted{color:#b8ad9c}html.r90-ui .bar{border-color:#75634e;border-ra
   }finally{c.restore();}
  }
  function paintHUD(){const api=window.__STORYWORLD_COMBAT_HUD_R51__,s=document.querySelector('canvas#combat-hud-r51');if(!api||!s||(!prefs.health&&!prefs.target)||!solo())return;
-  const m=api.model(),c=s.getContext('2d');if(!m?.visible||!c)return;const observation=observeHealth();
+  const m=api.model(),c=s.getContext('2d');if(!m?.visible||!c)return;let observation=observeHealth();
   c.setTransform(typeof dpr==='number'?dpr:1,0,0,typeof dpr==='number'?dpr:1,0,0);c.clearRect(0,0,W,H);
   if(!prefs.health)api.paint(c,m);else{
    // Native R51 paint draws exactly four HP rectangles (+ one shield), then
@@ -88,7 +88,8 @@ html.r90-ui .muted{color:#b8ad9c}html.r90-ui .bar{border-color:#75634e;border-ra
    const proxy=new Proxy(c,{get(t,k){if(k==='fillRect')return(...a)=>{if(healthRects>0){healthRects--;return;}return t.fillRect(...a);};if(k==='fillText')return(text,...a)=>{if(text===number)return;return t.fillText(text,...a);};const v=t[k];return typeof v==='function'?v.bind(t):v;},set(t,k,v){t[k]=v;return true;}});
    api.paint(proxy,m);const b=m.health,x=b.x-b.width/2,y=b.y;c.save();try{c.shadowBlur=0;c.globalAlpha=1;c.fillStyle='rgba(9,12,10,.9)';c.fillRect(x-1,y-1,b.width+2,4);c.fillStyle='#26322c';c.fillRect(x,y,b.width,2);c.fillStyle=b.ratio<=.28?'#95624f':'#697e69';c.fillRect(x,y,b.width*b.ratio,2);
     if(b.shieldRatio>0){c.fillStyle='#607982';c.fillRect(x,y+4,b.width*b.shieldRatio,1);}
-    if(observation.numbers&&!window.__STORYWORLD_COMBAT_VIEW_R4180__?.on()/* R4180: PC 는 왼쪽 아래 구슬이 숫자를 보인다 */){c.font='800 11px "Nanum Myeongjo","Noto Serif KR",Batang,serif';c.textAlign='center';c.lineJoin='round';c.lineWidth=3;c.strokeStyle='rgba(10,7,6,.85)';c.strokeText(number,b.x,b.textY??y-5);c.fillStyle='#e2e2d3';c.fillText(number,b.x,b.textY??y-5);}
+    if(window.__STORYWORLD_COMBAT_VIEW_R4180__?.on())observation={...observation,numbers:false};/* R4180: PC 는 왼쪽 아래 구슬이 숫자를 보인다 */
+    if(observation.numbers){c.font='800 11px "Nanum Myeongjo","Noto Serif KR",Batang,serif';c.textAlign='center';c.lineJoin='round';c.lineWidth=3;c.strokeStyle='rgba(10,7,6,.85)';c.strokeText(number,b.x,b.textY??y-5);c.fillStyle='#e2e2d3';c.fillText(number,b.x,b.textY??y-5);}
    }finally{c.restore();}
   }
   if(prefs.target)paintTarget(c,targetActor());stats.hudPaints++;

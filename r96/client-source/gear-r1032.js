@@ -141,7 +141,7 @@ function bookHtml(){const b=G(()=>window.__STORYWORLD_PLAY_R169__.book(),[])||[]
  h+='<div class="r1032book">';for(const [k,L] of groups)h+='<div><b>'+esc(k)+'</b> <span class="small">'+L.map(n=>esc(n.title)).join(' · ')+'</span></div>';
  return h+'</div><button type="button" id="r1032Book">쪽지 모음 펼치기(글 읽기)</button>';}
 function gearHtml(){return '<button id="r1032Close" class="close">닫기</button><div class="eyebrow">고유 장비 · I</div><h2>고유 장비와 기억 조각</h2>'
- +'<p class="small">꿈의 조각 <b>'+Math.floor(st.frags)+'</b> · 사몽·사몽역행 층과 무한생존에서 적을 쓰러뜨리거나 지역을 마치면 얻습니다. 어려운 난이도와 뒤쪽 지역일수록 많이 나오고, 단계가 오를수록 강화에 더 많이 듭니다.</p>'
+ +'<p class="small">꿈의 조각 <b>'+Math.floor(st.frags)+'</b> · 사몽·사몽역행 층과 무한생존에서 얻습니다. 난이도가 높고 뒤쪽 지역일수록 많이 나옵니다.</p>'
  +(survival()?'<button type="button" id="r1032Place">영웅 배치 열기 (B)</button>':'')
  +'<div class="r1032cards">'+card('seal')+card('rose')+card('weapon')+'</div>'+bookHtml();}
 function passiveHtml(){const h=heroId(),H=G(()=>HEROES[h],{})||{},U=window.__STORYWORLD_PASSIVE_UNLOCK_R1025__,names=G(()=>U.names(),{})||{},rows=G(()=>U.table()[h],[])||[],rank=G(()=>window.__STORYWORLD_PASSIVE_GROWTH_R971__.rank(),0);

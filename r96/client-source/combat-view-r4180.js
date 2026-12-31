@@ -17,16 +17,19 @@ function scaleOf(w,h){const s=clamp(Math.min(w/1280,h/720),1,3);return {hud:+s.t
 const NAME={'이동↓':'느린 걸음','공속↓':'느린 손','공명↓':'공명 빠짐','재사용 지연':'늦은 기술','흡혈↓':'흡혈 줄어듦'};
 // 상태 이름 → 그림. n 은 status-icons 의 칸, src 는 이미 화면에 있는 기술 칸의 그림
 const ART=[[/^EGO|^사몽/,{src:'egoBtn'}],[/찰나|방어/,{src:'guardBtn'}],[/출혈/,{n:1,hue:'hue-rotate(-95deg) saturate(1.5)'}],[/흑염/,{n:8}],[/화상/,{n:0}],[/중독|독/,{n:1}],[/질병|감염/,{n:2}],[/빙결|냉상|얼/,{n:3}],[/속박|느린 걸음|이동/,{n:4}],[/감전/,{n:5}],[/늦은|느린 손|시간|지연/,{n:6}],[/저주|타락|공명|잔향/,{n:7}],[/흡혈/,{n:8}]];
+// 손전투: 기본 공격과 같은 초승달을 쓰니 기술 칸이 하나 더 있는 것처럼 보였다 → 칼자루를 쥔 손
+const FIST='data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%22.4%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23fff0c4%22%2F%3E%3Cstop%20offset%3D%22.55%22%20stop-color%3D%22%23e2a94a%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%238a4a1c%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath%20d%3D%22M53%204L59%207%2041%2027%2035%2023Z%22%20fill%3D%22%23dfe8ee%22%2F%3E%3Cpath%20d%3D%22M22%2041L29%2046%2015%2060%208%2055Z%22%20fill%3D%22%23b98a4a%22%2F%3E%3Cg%20fill%3D%22url%28%23g%29%22%20stroke%3D%22%232a130a%22%20stroke-width%3D%222.4%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M14%2027c4-6%2011-10%2018-10%209%200%2018%206%2020%2015%202%208-2%2016-9%2020-7%204-16%203-22-2-7-6-11-15-7-23Z%22%2F%3E%3Cpath%20d%3D%22M15%2026c3-4%209-4%2011%200l3%209c0%204-7%206-10%202-3-3-5-8-4-11Z%22%2F%3E%3Cpath%20d%3D%22M25%2021c3-4%209-4%2011%200l3%2010c0%204-7%206-10%202-3-3-5-9-4-12Z%22%2F%3E%3Cpath%20d%3D%22M36%2020c3-3%208-2%2010%202l2%209c0%204-7%205-9%202-3-4-4-9-3-13Z%22%2F%3E%3Cpath%20d%3D%22M17%2040c6-1%2013-3%2020-3%205%200%206%207%201%208-5%201-10%202-15%202Z%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E';
 const artOf=name=>(ART.find(([r])=>r.test(name))||[0,{n:7}])[1];
 // 게임이 세는 상태 줄 + 따로 떠 있던 손전투 글 → 한 줄. 나쁜 것이 앞
 function rowsOf(list,hand){const seen=new Set(),out=[];for(const r of list||[]){if(!r||!(r.remaining>0)||!Number.isFinite(r.remaining)||seen.has(r.key))continue;seen.add(r.key);const name=NAME[r.label]||r.label;out.push({key:String(r.key),name,num:String(Math.ceil(r.remaining)),bad:r.kind==='debuff',art:artOf(name)});}
  out.sort((a,b)=>b.bad-a.bad);
- if(hand){const d=/\+(\d+)%/.exec(hand);out.push({key:'hand',name:hand,short:'손전투',num:d?d[1]+'%':'',bad:false,art:{src:'attackBtn'}});}return out;}
+ if(hand){const d=/\+(\d+)%/.exec(hand);out.push({key:'hand',name:hand,short:'손전투',num:d?d[1]+'%':'',bad:false,art:{svg:FIST}});}return out;}
 // 화면 가운데 큰 글자가 이미 말한 재해 이름인가('재해 · 산성비 — 뿌리의 문지기' ↔ '재해 · 산성비')
 const saidBig=(text,big)=>!!big&&/재해 · /.test(text)&&String(text).split(' — ')[0].trim()===String(big).trim();
 /*end*/
 const SER='"Nanum Myeongjo","SWFace","Noto Serif KR",AppleMyungjo,Batang,serif',INK='"SWInk","Nanum Brush Script","Nanum Myeongjo",serif',A='./assets/r2300/';
 // :not(#…) 는 우선순위만 올린다(R2069·R2300·R3335 의 !important 를 이기려고)
+const MORE='url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2060%2026%22%3E%3Cpath%20d%3D%22M3%204C12%209%2021%2015%2030%2022%2039%2015%2048%209%2057%203%2049%207%2039%2011%2030%2016%2021%2011%2012%207%203%204Z%22%20fill%3D%22%233a2a24%22%2F%3E%3C%2Fsvg%3E")';
 const N=':not(#_1):not(#_2):not(#_3):not(#_4):not(#_5):not(#_6):not(#_7)',H='html.r4180'+N,B=H+' body',P=H+'.r2293.r1085Ink.r1086Hanji #panel.r2293P',NUM='font-variant-numeric:lining-nums tabular-nums';
 const css=`
 /* ── 위 띠: 막대를 걷고 장면 위에 그늘만 ── */
@@ -62,7 +65,7 @@ ${B} footer :is(#heroStats>#xpText,#buildText,#awakeText,#r2100Chip,#r2100Chip *
 ${B} footer #r2100Chip :is(small,i,em,span,b):not(:has(*)){font-size:max(12.5px,1em)!important}
 ${B} footer :is(#buildText,#awakeText,#heroStats>#xpText){font-size:12.5px!important}
 ${B} footer .r93-hp>b::after{font-size:13px!important}
-${B} footer #hpBandR1440{font-size:12.6px!important;line-height:14px!important}
+${B} footer #hpBandR1440{font-size:12.6px!important;line-height:14px!important;transform:translateY(-5px)!important}/* 이름 줄에 붙어 보이지 않게 */
 ${B} footer :is(#manualBonusR274,.cv80off){visibility:hidden!important;opacity:0!important;pointer-events:none!important}
 /* ── 상태 한 줄 ── */
 #cv80States{display:none}
@@ -101,6 +104,11 @@ ${B} #phase1-labels{clip-path:inset(calc(20px*var(--cv)) 0 calc(96px*var(--cf)) 
 ${B} #phase1-labels>*:not(.n93){font-size:calc(11px*(.4 + .6*var(--cv)))!important;text-shadow:0 0 2px #050303,0 1px 2px #050303,0 0 6px #050303!important;filter:brightness(1.18)}
 /* ── 창 ── */
 ${P}{zoom:var(--cw)!important;max-height:calc((100vh - 64px)/var(--cw))!important}
+/* 아래로 더 있으면 가장자리에 붓꼬리 하나: 글이 마침 끊기는 자리에서 창이 끝나면 더 있는 줄 몰랐다 */
+${P}.x-more::after{background-image:${MORE},linear-gradient(#77603f00 45%,#77603f66),url("./assets/r2293/hanji.webp")!important;background-position:50% 76%,0 0,0 0!important;background-size:30px 13px,auto,640px 640px!important;background-repeat:no-repeat,repeat,repeat!important}
+${P} p{text-wrap:pretty}
+/* 보스와 싸우는 동안 음악 쪽지는 쉰다(곡 이름은 왼쪽 위 줄에 그대로 있다) */
+html.cv80boss.r4180${N} body #r1141Narr.pc.music{opacity:0!important;visibility:hidden!important;transition:opacity .4s ease,visibility 0s .4s!important}
 /* 메뉴는 제목 위 빈자리가 창과 함께 커져 제목만 아래로 처졌다 → 커진 만큼 덜어 '계속'과 높이를 맞춘다 */
 ${P}.k-menu h2{padding-top:max(12px,calc(26px - 24px*(var(--cw) - 1)))!important;padding-bottom:max(6px,calc(12px - 10px*(var(--cw) - 1)))!important}
 ${P}.k-menu.x-solo #r176Nav button[data-r176="back"]{margin-top:max(20px,calc(34px - 24px*(var(--cw) - 1)))!important}
@@ -111,7 +119,7 @@ ${H} #panel.r1770 :is(.info>p,.info>p b){font-size:calc(11.6px*var(--cv))!import
 ${H}.r2293.r1085Ink.r1086Hanji :is(#r1487Card,#r1487Hud .r87-panel){zoom:var(--cw)!important}
 `;
 // 기기를 가리지 않는 것: 창 위로, 다음 지역 그림이 걷히는 동안 그 위로 비치던 싸움 자막
-const ALL='html.cv80 body.r3335Win #r450Beat,html.cv80.cv80veil #r450Beat{opacity:0!important;visibility:hidden!important;transition:none!important}html.cv80 body #r450Beat.cv80up'+N+'{bottom:min(var(--cvTip,25vh),72vh)!important;transform:translateX(-50%)!important}';
+const ALL='html.cv80 body.r3335Win #r450Beat,html.cv80.cv80veil #r450Beat{opacity:0!important;visibility:hidden!important;transition:none!important}html.cv80 body #r450Beat.cv80up'+N+'{bottom:min(var(--cvTip,25vh),72vh)!important;transform:translateX(-50%)!important}@media (min-width:800px){html.cv80 body #r450Beat.cv80up'+N+'{width:max-content!important;max-width:94vw!important;padding-top:2px!important;padding-bottom:2px!important}}';
 const pc=()=>innerWidth>=1000&&!D.body?.classList.contains('mobile-live-r63')&&!G(()=>matchMedia('(pointer:coarse)').matches,false);
 const flag=(e,c,v)=>{if(e&&e.classList.contains(c)!==!!v)e.classList.toggle(c,!!v);};
 let shape='';
@@ -120,7 +128,7 @@ function fit(){const h=D.documentElement,on=want&&pc();if(want&&!$('cv80Css')){c
  if(on!==active){active=on;flag(h,'r4180',on);if(!on){k=1;for(const e of D.querySelectorAll('.cv80off'))e.classList.remove('cv80off');}G(()=>W.dispatchEvent(new Event('resize')));}}
 // ── 상태 한 줄 ──
 const cells=new Map();let said=null;
-function paintArt(i,a){const s=i.style;if(a.src){const g=$(a.src)?.querySelector('img');s.setProperty('--a',g?`url("${g.currentSrc||g.src}")`:'none');i.dataset.src=g?g.src:'';return;}
+function paintArt(i,a){const s=i.style;if(a.svg){s.setProperty('--a','url("'+a.svg+'")');return;}if(a.src){const g=$(a.src)?.querySelector('img');s.setProperty('--a',g?`url("${g.currentSrc||g.src}")`:'none');i.dataset.src=g?g.src:'';return;}
  s.setProperty('--a','url("./assets/r1153/status-icons.webp")');s.setProperty('--as','900% 100%');s.setProperty('--ap',(a.n*12.5)+'% 50%');s.setProperty('--af',a.hue||'none');}
 function line(){const bar=D.querySelector('footer .hotbar');if(!bar)return;let box=$('cv80States');if(!box){box=D.createElement('div');box.id='cv80States';box.setAttribute('role','list');box.setAttribute('aria-label','지금 걸린 상태');}if(box.parentNode!==bar)bar.appendChild(box);{const e=$('r4230Ego');flag(box,'lift',!!e&&e.style.display!=='none');}
  const live=G(()=>started&&player&&player.hp>0,false),hand=$('manualBonusR274'),now=performance.now();
