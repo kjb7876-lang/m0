@@ -617,6 +617,7 @@ function load(id){
   gltf.scene.updateMatrixWorld(true);const box=new T.Box3().setFromObject(gltf.scene,true);const minY=Number.isFinite(box.min.y)?Math.min(0,box.min.y):0;
   const fin=v=>Number.isFinite(v)?v:0;if(castClip)clips.cast=castClip;
   /* R4200: 준비할 때 빈손을 내밀지 않게 하고 치는 손끝을 기억한다 */const hand=card?null:window.__STORYWORLD_STRIKE_HAND_R4200__?.tune?.({scene:gltf.scene,attack:clips.attack,idle:clips.idle,T,at:clips.attack.duration*(STRIKE[id]||.5)})||null;
+  /* R4201: 예고는 크게 당기고 맞으면 크게 젖혀지게 한 번 굽는다 */if(!card)window.__STORYWORLD_MOB_BOLD_R4201__?.tune?.(id,{scene:gltf.scene,attack:clips.attack,hit:clips.hit,T,at:clips.attack.duration*(STRIKE[id]||.5),hand,height:box.max.y-box.min.y});
   Object.assign(k,{hand,state:'ready',scene:gltf.scene,clips,card,SU:M.SU,mats:[...cache.values()],ink:new Map(),minY,height:Math.max(.2,Number.isFinite(box.max.y)?box.max.y-minY:1.7),
    rest:{x0:fin(box.min.x),x1:fin(box.max.x),z0:fin(box.min.z),z1:fin(box.max.z),h:Math.max(.2,Number.isFinite(box.max.y)?box.max.y-minY:1.7)}});
   stats.loadMs[id]=Math.round(performance.now()-t0);

@@ -12,6 +12,7 @@ const main=read('mob-3d-hf-r1410.js'),hand=read('mob-strike-hand-r4200.js');
 const load=(extra={})=>{const c={console,Math,Object,Map,Set,WeakMap,Number,Array,Float32Array,Infinity,...extra};c.window=c;vm.createContext(c);if(hand)vm.runInContext(hand,c);return c;};
 const rows=[...main.matchAll(/^\s*(\w+):\{glb:'([^']+)',name:'([^']+)'(.*)$/gm)].map(m=>({k:m[1],glb:m[2],name:m[3],card:/card:true/.test(m[4]),strike:+(/strike:([\d.]+)/.exec(m[4])?.[1]||.5)}));
 for(const m of main.matchAll(/^\s*(\w+):\['(assets\/[^']+\.glb)',[^\n]*?,'([^']+)',\w+\]/gm))rows.push({k:m[1],glb:m[2],name:m[3],card:false,strike:.5});/* 먼저 만든 몹 */
+for(const m of main.matchAll(/TABLE\.(\w+)=\['(assets\/[^']+\.glb)',[^\n]*?,'([^']+)',\w+\]/g))rows.push({k:m[1],glb:m[2],name:m[3],card:false,strike:.5});
 if(!isMainThread){
  const T=await import(pathToFileURL(path.join(R,'../docs/vendor/three/build/three.module.js')).href);globalThis.self??=globalThis;
  const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'r4200-'));fs.mkdirSync(tmp+'/build');fs.writeFileSync(tmp+'/package.json','{"type":"module"}');fs.writeFileSync(tmp+'/build/three.module.js',`export * from ${JSON.stringify(pathToFileURL(path.join(R,'../docs/vendor/three/build/three.module.js')).href)};`);fs.cpSync(path.join(RT,'vendor/three/examples'),tmp+'/examples',{recursive:true});
