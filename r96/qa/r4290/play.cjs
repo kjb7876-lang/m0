@@ -1,9 +1,12 @@
 // R4290 한 판(Node 진짜 엔진, 화면 없음): node play.cjs <영웅> <지역> <easy|normal|hard|hell> <manual|semi|guide|monkey> <씨앗> [초]
 //  같은 줄이면 똑같이 되풀이된다. OUT=파일 이면 입력 기록까지 적고, REPLAY=그 파일 이면 봇 없이 적힌 키만 다시 누른다. SW_SITE=다른 빌드 폴더. LV=레벨
 'use strict';const fs=require('fs'),path=require('path'),{openGame}=require('../r1672/real-engine.cjs');const HERE=n=>fs.readFileSync(path.join(__dirname,n),'utf8');
-async function game(spec,{replay=null,plant='',lv=+process.env.LV||0,hz=30,keep=null}={}){const {hero,zone,tier,mode,seed,limit=400}=spec,w0=Date.now(),G=await openGame({seed,journey:false,cheat:false}),{run,h,pump,rest}=G;
+async function game(spec,{replay=null,plant='',lv=+process.env.LV||0,hz=30,keep=null}={}){const {hero,zone,tier,mode,seed,limit=400}=spec,w0=Date.now(),G=await openGame({seed,journey:false,cheat:false,steady:true}),{run,h,pump,rest}=G;
  // 시계까지 게임 시간으로: 실제 시각을 읽는 코드가 있어도 같은 판이 되풀이된다
- let clock=0;h.context.performance.now=()=>clock;h.context.__now=()=>1798700000000+Math.floor(clock);run('Date.now=__now');const go=dt=>{clock+=dt*1000;pump(dt);};
+ let clock=0;h.context.performance.now=()=>clock;h.context.__now=()=>1798700000000+Math.floor(clock);run('Date=class extends Date{constructor(...a){super(...(a.length?a:[__now()]));}static now(){return __now();}}');
+ // 다른 줄기에서 도는 계산(암호 해시)과 진짜 난수도 막는다: 끝나는 때가 판마다 달라 한 장면씩 어긋난다
+ {const C=require('crypto');let q=(seed^0x4290)>>>0;const fill=a=>{for(let i=0;i<a.length;i++){q=(Math.imul(q,1664525)+1013904223)>>>0;a[i]=q>>>8;}return a;};h.context.crypto={getRandomValues:fill,randomUUID:()=>C.createHash('md5').update(String(q=(Math.imul(q,1664525)+1013904223)>>>0)).digest('hex').replace(/^(.{8})(.{4})(.{4})(.{4})(.{12})$/,'$1-$2-$3-$4-$5'),subtle:{digest:(k,d)=>{const b=C.createHash(String(k.name||k).replace('-','').toLowerCase()).update(Buffer.from(d.buffer||d,d.byteOffset||0,d.byteLength)).digest();return Promise.resolve(b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength));}}};}
+const go=dt=>{clock+=dt*1000;pump(dt);};
  await run(`newGame('${hero}')`);G.skip();for(const [id,t] of [...h.timerTasks])if(t.f?.name==='gate')h.timerTasks.delete(id);for(let i=0;i<120;i++)go(.25);
  run(HERE('watch.js'),'watch.js');run(HERE('pilot.js'),'pilot.js');h.context.__spec={...spec,replay,lv};
  run('BOT.past(__spec)');await run('BOT.enter(__spec)');for(let i=0;i<60&&run('loading');i++){run('tick(1/30)');go(1/30);await rest();}G.skip();run('BOT.grow(__spec)');if(plant)run(plant);run('BOT.start(__spec)');

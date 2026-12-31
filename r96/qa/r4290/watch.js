@@ -1,7 +1,7 @@
 // R4290 눈: 한 장면씩 보며 고장을 알아본다. 게임을 모르는 순수 계산이라 Node 검사·Node 놀이·브라우저 놀이가 함께 쓴다.
 //  장면 f = {t, p:{x,y,hp,max,want:[화면 방향]|null,busy:기술·점멸,bound:속박,wall}, guide, kills, phase, dealt:보스를 때린 횟수, errors:[새 오류 글], foes:[{id,name,x,y,hp,max,big,plain,atk:준비·공격 중,com:끊기지 않고 나간 공격,knock,hit,awake,los,wall}]}
 (function(root){'use strict';
-const WHY={'through-wall':'보이지 않는(문·벽 너머) 보스가 체력 1할 넘게 깎임',frozen:'창도 컷신도 없는데 게임 시간이 15초 넘게 멈춤',nan:'숫자가 깨짐','error':'게임 오류','hero-stuck':'영웅이 끼어 못 움직임','guide-stall':'길잡이가 멈춰 섬','no-progress':'90초 동안 아무 진행이 없음','hero-in-wall':'영웅이 벽 안에 있음','mob-in-wall':'몹이 벽 안에 있음','mob-idle':'깨어난 몹이 코앞에서 가만히 있음','mob-jump':'보통 몹이 순간이동','hero-jump':'기술 없이 영웅이 튐','big-hit':'한 대에 체력 45% 넘게 잃음','sudden-death':'1.5초 안에 7할에서 쓰러짐','boss-immune':'때려도 보스 체력이 30초 동안 안 줄어듦','boss-idle':'보스가 곁에서 20초 동안 공격하지 않음','mob-pinned':'적의 공격이 절반 넘게 끊김','too-easy':'하드·헬 보스가 너무 쉬움','too-hard':'쉬움인데 세 번 쓰러짐','tier-flip':'하드가 보통보다 덜 아픔','hero-spin':'영웅이 한 바퀴 헛돎','mob-flicker':'몹이 좌우로 깜빡임'};
+const WHY={'gate-skip':'보스 구역이 열리기 전에 그 안에 들어가 있음','through-wall':'보이지 않는(문·벽 너머) 보스가 체력 4분의 1 넘게 깎임',frozen:'창도 컷신도 없는데 게임 시간이 15초 넘게 멈춤',nan:'숫자가 깨짐','error':'게임 오류','hero-stuck':'영웅이 끼어 못 움직임','guide-stall':'길잡이가 멈춰 섬','no-progress':'90초 동안 아무 진행이 없음','hero-in-wall':'영웅이 벽 안에 있음','mob-in-wall':'몹이 벽 안에 있음','mob-idle':'깨어난 몹이 코앞에서 가만히 있음','mob-jump':'보통 몹이 순간이동','hero-jump':'기술 없이 영웅이 튐','big-hit':'한 대에 체력 45% 넘게 잃음','sudden-death':'1.5초 안에 7할에서 쓰러짐','boss-immune':'때려도 보스 체력이 30초 동안 안 줄어듦','boss-idle':'보스가 곁에서 20초 동안 공격하지 않음','mob-pinned':'적의 공격이 절반 넘게 끊김','too-easy':'하드·헬 보스가 너무 쉬움','too-hard':'쉬움인데 세 번 쓰러짐','tier-flip':'하드가 보통보다 덜 아픔','hero-spin':'영웅이 한 바퀴 헛돎','mob-flicker':'몹이 좌우로 깜빡임'};
 const D=180/Math.PI,W=a=>Math.atan2(Math.sin(a),Math.cos(a)),CAM=Math.PI/4,fin=Number.isFinite,hyp=Math.hypot;
 class Watch{
  constructor(o={}){this.o={again:30,...o};this.found=[];this.n=0;this.at={};this.M=new Map();this.st={};this.hist=[];this.atkS=0;this.cut=0;this.commit=0;}
@@ -23,6 +23,7 @@ class Watch{
   {let S=this.stuck;const far=S&&hyp(p.x-S.x,p.y-S.y)>.35;if(p.want)this.wantAt=t;if(!p.want&&t-(this.wantAt??-9)>.3||p.bound||far||p.hp<=0)S=this.stuck=null;if(p.want&&!p.bound){S=this.stuck??={t,x:p.x,y:p.y,d:new Set()};S.d.add(p.want.join());if(t-S.t>=6&&S.d.size>=3){this.hit('hero-stuck',t,'영웅',undefined,at);this.stuck=null;}}}
   const near=f.foes.filter(e=>e.hp>0&&hyp(e.x-p.x,e.y-p.y)<9);
   {const S=this.gs;if(!f.guide||near.length||p.hp<=0||S&&hyp(p.x-S.x,p.y-S.y)>1.5)this.gs=null;if(f.guide&&!near.length&&p.hp>0){const g=this.gs??={t,x:p.x,y:p.y};if(t-g.t>=25){this.hit('guide-stall',t,'길잡이',undefined,at);this.gs=null;}}}
+  if(this.hold('gs',f.early,t,3))this.hit('gate-skip',t,'영웅',undefined,at);
   if(this.hold('hw',p.wall,t,2))this.hit('hero-in-wall',t,'영웅',undefined,at);
   // 진행: 처치·단계·가장 크게 깎인 적 체력·멀리 감
   {let hp=0;for(const e of near)hp+=e.hp;const S=this.pg;if(!S||f.kills!==S.k||f.phase!==S.ph||hp<S.hp-S.hp*.02-1e-9||hyp(p.x-S.x,p.y-S.y)>6||p.hp<=0)this.pg={t,k:f.kills,ph:f.phase,hp,x:p.x,y:p.y};else if(hp>S.hp)S.hp=hp;if(t-this.pg.t>=90){this.hit('no-progress',t,near[0]?.name||'','90초 동안 진행 없음 (곁의 적 '+near.length+')',at);this.pg=null;}}
@@ -34,7 +35,8 @@ class Watch{
    if(this.hold('w'+e.id,e.wall&&d<12,t,2))this.hit('mob-in-wall',t,e.name,undefined,{...at,...pos});
    const S=this.st['a'+e.id],still=S&&hyp(e.x-S.x,e.y-S.y)<.4,quiet=e.awake&&e.los&&!e.atk&&!e.hit&&!e.knock&&d<6&&p.hp>0;
    if(!quiet||S&&!still)delete this.st['a'+e.id];if(quiet){const s=this.st['a'+e.id]??={t,x:e.x,y:e.y};if(e.plain&&t-s.t>=12){this.hit('mob-idle',t,e.name,undefined,{...at,...pos});delete this.st['a'+e.id];}}
-   if(e.big){if(o&&o.hp!==undefined&&!e.los&&e.hp<o.hp){const k='tw'+e.id;this.tw??={};this.tw[k]=(this.tw[k]||0)+o.hp-e.hp;if(this.tw[k]>=.1*e.max){this.hit('through-wall',t,e.name,undefined,{...at,...pos});this.tw[k]=0;}}const b=this.st['b'+e.id]??={t,hp:e.hp,n:f.dealt};if(e.hp<b.hp-1e-9||e.hp>b.hp||d>9)this.st['b'+e.id]={t,hp:e.hp,n:f.dealt};else if(t-b.t>=30&&f.dealt-b.n>=8){this.hit('boss-immune',t,e.name,undefined,{...at,...pos});delete this.st['b'+e.id];}
+   if(o&&!e.big&&!e.los&&e.hp<o.hp){this.tp=(this.tp||0)+(o.hp-e.hp)/e.max;if(this.tp>=3){this.hit('through-wall',t,'보통 몹','벽·문 너머로 보통 몹 세 마리 몫을 때림',{...at,...pos});this.tp=0;}}
+   if(e.big){if(o&&o.hp!==undefined&&!e.los&&e.hp<o.hp){const k='tw'+e.id;this.tw??={};this.tw[k]=(this.tw[k]||0)+o.hp-e.hp;if(this.tw[k]>=.25*e.max){this.hit('through-wall',t,e.name,undefined,{...at,...pos});this.tw[k]=0;}}const b=this.st['b'+e.id]??={t,hp:e.hp,n:f.dealt};if(e.hp<b.hp-1e-9||e.hp>b.hp||d>9)this.st['b'+e.id]={t,hp:e.hp,n:f.dealt};else if(t-b.t>=30&&f.dealt-b.n>=8){this.hit('boss-immune',t,e.name,undefined,{...at,...pos});delete this.st['b'+e.id];}
     if(this.hold('i'+e.id,!e.atk&&d<6&&e.awake&&p.hp>0,t,20))this.hit('boss-idle',t,e.name,undefined,{...at,...pos});}}
   if(this.atkS>=10&&this.cut+this.commit>=10&&this.cut>this.commit)this.hit('mob-pinned',t,'몹','적 공격 '+(this.cut+this.commit)+'번 가운데 '+this.cut+'번이 끊김');
   this.last=f;}

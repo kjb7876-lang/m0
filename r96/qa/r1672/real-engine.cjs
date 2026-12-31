@@ -1,8 +1,8 @@
 // 빌드된 진짜 게임(site)을 Node 안에서 켜서 직접 돌리는 도우미. R1672·R1674 의 실제 엔진 검사가 함께 쓴다. 그림·GPU·손맛 검증은 아니다.
 const fs=require('fs'),path=require('path'),{createHarness}=require('../harness.cjs');
 const hyp=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
-async function openGame({seed=11,timeoutMs=900000,cheat=true,journey=true}={}){
- const h=createHarness({timeoutMs}),run=s=>h.run(s);
+async function openGame({seed=11,timeoutMs=900000,cheat=true,journey=true,steady=false}={}){
+ const h=createHarness({timeoutMs,...(steady?{seed}:{})}),run=s=>h.run(s);
  // 하네스의 가짜 그림은 모두 1024×1024 라, 그보다 큰 원화 시트를 쓰는 적은 자세 칸이 그림 밖으로 나가 '공격 그림 없음'으로 막힌다 → 진짜 파일 머리에서 크기를 읽어 준다
  const sizeOf=file=>{let fd;try{fd=fs.openSync(file,'r');const b=Buffer.alloc(64);fs.readSync(fd,b,0,64,0);const k=b.toString('latin1',12,16);if(b.toString('latin1',1,4)==='PNG')return[b.readUInt32BE(16),b.readUInt32BE(20)];if(k==='VP8X')return[1+b.readUIntLE(24,3),1+b.readUIntLE(27,3)];if(k==='VP8 ')return[b.readUInt16LE(26)&16383,b.readUInt16LE(28)&16383];if(k==='VP8L'){const v=b.readUInt32LE(21);return[1+(v&16383),1+((v>>>14)&16383)];}}catch(_){}finally{if(fd!==undefined)fs.closeSync(fd);}return null;};
  {const I=h.context.Image,seen=new Map();h.context.Image=class extends I{get src(){return super.src;}set src(s){const f=decodeURIComponent(String(s).replace(/^https?:\/\/[^/]+\//,'').replace(/^\.\//,'').split(/[?#]/)[0]);if(!seen.has(f))seen.set(f,/^(data|blob):/.test(f)?null:sizeOf(path.join(h.site,f)));const d=seen.get(f);if(d){this.naturalWidth=this.width=d[0];this.naturalHeight=this.height=d[1];}super.src=s;}};}
