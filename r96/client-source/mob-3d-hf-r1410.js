@@ -235,7 +235,7 @@ const NEW3D={
  relief190:{glb:'assets/mob3d/r3830-root-spilled-afterimage.glb',name:'뿌리에서 쏟아진 잔영',size:/02-root-spilled-afterimage/,eye:12,turn:50,rim:{color:0x15131a,width:.034,opacity:.92,pale:false},ground:true,samong:true},// R3830 거리장으로 새로 지음(앞 판 R2817)
  relief193:{glb:'assets/mob3d/r3839-patched-rag-golem.glb',name:'기운 누더기 골렘',size:/17-patched-rag-golem/,eye:12,turn:45,samong:true,rim:{color:0x15131a,width:.034,opacity:.92,pale:false}},// R3839 거리장으로 새로 지음(앞 판 R2812)
  relief199:{glb:'assets/mob3d/r2235-faceless-student.glb',name:'얼굴 없는 학생',size:/21-faceless-student/,eye:12,card:true,samong:true},// R2235 ep1a09
- relief200:{glb:'assets/mob3d/r2802-chalk-escaped-writing.glb',name:'칠판을 벗어난 글씨',size:/03-chalk-escaped-writing/,eye:12,px:212,turn:35,samong:true},// R2802(다시 지음)
+ relief200:{glb:'assets/mob3d/r3852-chalk-escaped-writing.glb',name:'칠판을 벗어난 글씨',size:/03-chalk-escaped-writing/,eye:12,turn:40,samong:true,rim:{color:0x15131a,width:.020,opacity:.92,pale:false}},// R3852 새로 지음(앞 판 R2802)
  relief203:{glb:'assets/mob3d/r3824-re-raised-challenger.glb',name:'다시 일으켜 세워진 도전자',size:/18-re-raised-challenger/,eye:12,turn:50,samong:true},// R3824 거리장으로 새로 지음(앞 판 R2808)
  relief205:{glb:'assets/mob3d/r3810-rule-keeping-mannequin.glb',name:'규칙을 어기지 않는 마네킹',size:/20-rule-keeping-mannequin/,eye:12,turn:50,ground:true,rim:{color:0x15131a,width:.026,opacity:.92,pale:false},samong:true},// R3810(새로 빚음, 앞 판 R2238) ep1b08
  relief207:{glb:'assets/mob3d/r3818-applause-stand-afterimage.glb',name:'박수치는 객석의 잔영',size:/25-applause-stand-afterimage/,eye:12,turn:50,samong:true},// R3818 거리장으로 새로 지음(앞 판 R2815)
@@ -243,7 +243,7 @@ const NEW3D={
  relief220:{glb:'assets/mob3d/r3821-alien-invader.glb',name:'외계 침공군',size:/05-alien-invader/,eye:12,turn:50,samong:true},// R3821 거리장으로 새로 지음(앞 판 R2808)
  relief227:{glb:'assets/mob3d/r2820-bomb-memory-cyber-hound.glb',name:'폭격기억 사이보그 사냥개',size:/20-bomb-memory-cyber-hound/,eye:12,turn:25,samong:true},// R2820(다시 지음)
  relief231:{glb:'assets/mob3d/r2815-red-correction-mark.glb',name:'붉은 교정 표시',size:/15-red-correction-mark/,eye:12,px:205,turn:40,samong:true},// R2815(다시 지음)
- relief233:{glb:'assets/mob3d/r2244-late-footsteps.glb',name:'정해진 시각에 도착하지 못한 발자국',size:/06-late-footsteps/,eye:12,card:true,samong:true},// R2244 ep1a10
+ relief233:{glb:'assets/mob3d/r3853-late-footsteps.glb',name:'정해진 시각에 도착하지 못한 발자국',size:/06-late-footsteps/,eye:12,turn:30,samong:true,rim:{color:0x15131a,width:.016,opacity:.92,pale:false}},// R3853 새로 지음(앞 판 R2244)
  relief235:{glb:'assets/mob3d/r2820-stand-gaze.glb',name:'관람석의 시선',size:/07-stand-gaze/,eye:12,turn:30,samong:true},// R2820(다시 지음)
  relief238:{glb:'assets/mob3d/r2815-torn-photo-wraith.glb',name:'찢어진 사진의 망령',size:/08-torn-photo-wraith/,eye:12,turn:35,samong:true},// R2815(다시 지음)
  relief239:{glb:'assets/mob3d/r3812-ending-splice.glb',name:'결말 접합체',size:/11-ending-splice/,eye:12,turn:50,samong:true},// R3812(새로 빚음, 앞 판 R2815)
