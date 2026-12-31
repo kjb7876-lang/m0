@@ -1,18 +1,18 @@
 // R4036 환도 칼 심지 — 기본 베기의 칼끝이 지나간 길 한가운데에, 화면에서 가장 밝은 좁은 줄 하나를 긋는다.
 //  · 까닭(12-31 첫 1~2시간 점수표, 기술 이펙트 48/100): 칼 궤적이 옅은 회색 반달뿐이라 바닥과 섞였다. 같은 자로 잰 화면의 가장 밝은 곳이 우리 148, 하데스 248.
-//  · 자리와 때는 R2576 먹 띠가 이미 적어 둔 점(칼 안쪽 a, 칼끝 b, 때 t, 획 j, 찌르기 k)을 그대로 읽는다 → 칼과 어긋날 수 없고, 기본 베기 밖(걷기·막기·기술·EGO)에서는 점이 없어 저절로 쉰다.
+//  · 자리와 때는 R2576 먹 띠가 이미 적어 둔 점(칼 안쪽 a, 칼끝 b, 때 t, 획 j, 찌르기 k)을 그대로 읽는다 → 칼과 어긋날 수 없고, 걷기·막기·EGO 에서는 점이 없어 저절로 쉰다. R4147 부터 먹 띠는 기술이 베는 동안에도 점을 적는다 → 그동안 적힌 점은 읽지 않는다(기술에는 기술의 빛이 따로 있다).
 //  · 가운데는 흰빛, 둘레는 환도의 달빛 푸른색. 더하기로만 섞어 뒤의 몸과 바닥을 지우지 않고, 투명도 규칙(R1369)대로 가장 셀 때 .6, 영웅 몸 앞에서는 그 3할이다.
 //  · 칼이 닿은 뒤 .1초 안에 꼬리부터 사라진다. 닿은 뒤 몸과 바닥을 비추는 빛은 R4052 몫이라 여기서는 아무것도 비추지 않는다.
 //  판정·피해·시간·입력은 읽기만 한다. 그리기 한 번, 난수 없음. 끄기: localStorage['storyworld.r4036.core']='off'
 (()=>{'use strict';
 if(typeof window==='undefined'||window.__STORYWORLD_BLADE_CORE_R4036__)return;const Q=window.__STORYWORLD_HERO_SHADE_R1617__?.kit;if(!Q)return;
 const REV='R4036-blade-core-1',KEY='storyworld.r4036.core',{hypot,min,max,sin,PI}=Math,{clamp,G,host,clock,actor}=Q;
-// at: 칼 안쪽(0)에서 칼끝(1) 사이 어디에 긋나. half: 빛무리까지의 반폭(모델 m). core: 그 가운데 흰 심지의 몫. life: 한 자리가 남는 시간(초). body: 영웅 몸 앞에서의 세기
-const CFG=Object.freeze({at:.93,half:.104,core:.36,life:.11,hot:Object.freeze([1,1,1]),rim:Object.freeze([.06,.46,1]),a:.60,halo:2.1,body:.30,point:.16,soft:9,reach:.10,bend:.62/* cos 52도 */,sub:4,most:48});
-let on=G(()=>localStorage.getItem(KEY),null)!=='off',L=null;const stats={frames:0,built:0,errors:0};let lastError=null;const fail=e=>{stats.errors++;lastError=String(e&&e.stack||e).slice(0,300);};
+// at: 손에서 칼끝까지를 1로 볼 때 어디에 긋나(먹 띠의 폭이 바뀌어도 늘 칼날 위). half: 빛무리까지의 반폭(모델 m). core: 그 가운데 흰 심지의 몫. life: 한 자리가 남는 시간(초). body: 영웅 몸 앞에서의 세기
+const CFG=Object.freeze({at:.995,half:.104,core:.36,life:.11,hot:Object.freeze([1,1,1]),rim:Object.freeze([.06,.46,1]),a:.60,halo:2.1,body:.30,point:.16,soft:9,reach:.10,bend:.62/* cos 52도 */,sub:4,most:48});
+let on=G(()=>localStorage.getItem(KEY),null)!=='off',L=null,skill=-1/* 기술이 마지막으로 베던 때 */;const stats={frames:0,built:0,errors:0};let lastError=null;const fail=e=>{stats.errors++;lastError=String(e&&e.stack||e).slice(0,300);};
 // 점 → 줄. 돌려줌: 획마다 [{p:자리, v:세기(0~1), w:폭 비율(0~1)}…] (옛 자리 → 지금 칼끝)
-function strokes(pts,now,C=CFG){const out=[];let i=0;while(i<pts.length){let j=i;while(j+1<pts.length&&pts[j+1].j===pts[i].j&&!pts[j+1].k===!pts[i].k)j++;
-  const S=pts.slice(i,j+1).filter(q=>now-q.t<C.life*1.02);i=j+1;if(S.length<2)continue;const stab=!!S[0].k,u=stab?.5:C.at,P=S.map(q=>[0,1,2].map(c=>q.a[c]+(q.b[c]-q.a[c])*u)),R=[];
+function strokes(pts,now,C=CFG,ink=window.__STORYWORLD_HWANDO_INK_BAND_R2576__?.CFG?.ink){const out=[],on=ink?(C.at-ink.r0)/(ink.r1-ink.r0):.93;let i=0;while(i<pts.length){let j=i;while(j+1<pts.length&&pts[j+1].j===pts[i].j&&!pts[j+1].k===!pts[i].k)j++;
+  const S=pts.slice(i,j+1).filter(q=>now-q.t<C.life*1.02);i=j+1;if(S.length<2)continue;const stab=!!S[0].k,u=stab?.5:on,P=S.map(q=>[0,1,2].map(c=>q.a[c]+(q.b[c]-q.a[c])*u)),R=[];
   for(let n=0;n<S.length-1;n++){const A=P[n],B=P[n+1],Y=P[max(0,n-1)],Z=P[min(P.length-1,n+2)];for(let m=0;m<C.sub;m++){const f=m/C.sub;R.push({p:[0,1,2].map(c=>{const b=(B[c]-Y[c])*.5,d=(Z[c]-A[c])*.5,e=B[c]-A[c];return A[c]+f*(b+f*((3*e-2*b-d)+f*(b+d-2*e)));}),t:S[n].t+(S[n+1].t-S[n].t)*f,g:S[n].w+(S[n+1].w-S[n].w)*f});}}
   const z=S[S.length-1];R.push({p:P[P.length-1],t:z.t,g:z.w});cut(R,C);if(R.length<2)continue;if(!stab)round(R,C.soft);let len=0;R[0].l=0;for(let n=1;n<R.length;n++)R[n].l=len+=hypot(...R[n].p.map((v,c)=>v-R[n-1].p[c]));if(len<.05)continue;
   // 세기는 때로만 옅어진다: 새 자리는 환하고 꼬리는 어둡다. 폭은 초승달: 두 끝이 뾰족하다
@@ -42,7 +42,7 @@ vec2 e=vB.zw-vB.xy,q=vP.xy/vP.z-vB.xy;float g=length(q-e*clamp(dot(q,e)/max(dot(
  const mesh=new T.Mesh(geo,mat),box=new T.Object3D();mesh.name='r4036-blade-core';mesh.frustumCulled=false;mesh.renderOrder=89420;mesh.visible=false;mesh.layers.set(3);/* 몹의 몸은 영웅보다 나중에 그려진다 → 이펙트 층에 둬야 몹 앞에서 벤 자국이 끊기지 않는다 */mesh.userData.r1055Skip=mesh.userData.r451=box.userData.r1055Skip=box.userData.r451=true;box.name='r4036-blade-core-box';box.add(mesh);stats.built++;
  return{g,head,hips,skin,mesh,box,geo,pos,dir,val,v:new T.Vector3()};}
 const drop=()=>{if(!L)return;L.box.removeFromParent();L.geo.dispose();L.mesh.material.dispose();L=null;},hide=()=>{if(L)L.mesh.visible=false;};
-function tick(scene){if(!on||stats.errors>=3)return hide();const pts=window.__STORYWORLD_HWANDO_INK_BAND_R2576__?.pts?.();if(!pts||pts.length<2)return hide();const r=host(),now=clock(),A=actor();if(!r||!Number.isFinite(now)||!A||A.id!=='hwando')return hide();
+function tick(scene){if(!on||stats.errors>=3)return hide();const now=clock();if(now<skill)skill=-1;if(G(()=>window.__STORYWORLD_HWANDO_MOTION_R1581__.skillCut(),null))skill=now;const pts=window.__STORYWORLD_HWANDO_INK_BAND_R2576__?.pts?.()?.filter(q=>q.t>skill);if(!pts||pts.length<2)return hide();const r=host(),A=actor();if(!r||!Number.isFinite(now)||!A||A.id!=='hwando')return hide();
  const lines=strokes(pts,now);if(!lines.length)return hide();if(!L||L.g!==A.g){drop();L=build(r,A.g);if(!L)return;}if(L.box.parent!==scene)scene.add(L.box);
  const k=Math.abs(A.g.scale.y)||1,P=L.pos.array,D=L.dir.array,V=L.val.array,I=L.geo.index.array,cap=P.length/6;let n=0,q=0;
  for(const S of lines){const s0=n;for(let i=0;i<S.length&&n<cap;i++,n++){const a=S[max(0,i-1)].p,b=S[min(S.length-1,i+1)].p,l=hypot(b[0]-a[0],b[1]-a[1],b[2]-a[2])||1;for(let e=0;e<2;e++){const o=(n*2+e)*3;for(let c=0;c<3;c++){P[o+c]=S[i].p[c];D[o+c]=(b[c]-a[c])/l;}V[o]=e?1:-1;V[o+1]=S[i].v;V[o+2]=S[i].w;}}
