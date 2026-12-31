@@ -53,12 +53,11 @@
  let escaping=false;
 
  // ---- ⑤ 공명 방어로 모든 상태이상 해제 -----------------------------------------------------------
- // R61 원소 상태는 상태만 지우는 함수가 없어(clear 는 적 행동·장판까지 지움) 상태 Map 을 처음 쓸 때 알아 둔다.
- let r61Map=null;const mapSet=Map.prototype.set;
- Map.prototype.set=function(k,v){if(!r61Map&&v&&typeof v==='object'&&typeof k==='string'&&v.key===k&&Object.keys(v).join()==='key,owner,start,until'){try{if(F()?.defs?.[k]&&solo())r61Map=this;}catch(_){}if(r61Map)Map.prototype.set=mapSet;}return mapSet.call(this,k,v);};
+ // R61 원소 상태는 상태만 지우는 함수가 없어(clear 는 적 행동·장판까지 지움) R61 이 상태 Map 을 내준다(R4075: 예전에는 그 Map 을 찾으려고 온 게임의 Map.set 을 감싸 두어, 길찾기·그리기까지 모두 느렸다).
+ /* R4075:burn */ const burnMap=()=>{const f=F();return typeof f?.statusesR4075==='function'&&solo()?f.statusesR4075():null;},burnClear=()=>{const m=burnMap();if(!m?.size)return 0;m.clear();return 1;}; /* R4075-end */
  let releaseR87=false;
  function cleanse(){try{let n=0;try{R53()?.clear?.('r137-guard');n++;}catch(e){fail(e);}try{R58()?.clear?.('r137-guard');n++;}catch(e){fail(e);}
-   if(r61Map&&r61Map.size){r61Map.clear();n++;}
+   n+=burnClear();
    if(player.storyStatus150||player.heroSlowUntil150>T()){player.storyStatus150=null;player.heroSlowUntil150=0;n++;}
    if(window.__STORYWORLD_PAINTED_VFX_R87__?.inspect?.()?.binding)releaseR87=true;stats.cleanses++;return n;}catch(e){fail(e);return 0;}}
 
@@ -149,5 +148,5 @@
  if(typeof showSettings==='function'){const base=showSettings;showSettings=function(...a){const r=base.apply(this,a);try{settingsBox();}catch(e){fail(e);}return r;};}
 
  window.__STORYWORLD_COMBAT_R137__=Object.freeze({revision:REV,prefs:()=>({...prefs}),set,major,midClass,echoAllowed,rootBoss,bound,cleanse,overWall,
-  inspect:()=>({revision:REV,prefs:{...prefs},stats:{...stats},r61Map:!!r61Map,autoGuard:{...auto7},lastError})});
+  inspect:()=>({revision:REV,prefs:{...prefs},stats:{...stats},r61Map:!!burnMap(),autoGuard:{...auto7},lastError})});
 })();

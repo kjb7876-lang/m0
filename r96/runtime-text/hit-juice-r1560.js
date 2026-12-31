@@ -50,7 +50,7 @@ const pool=Array.from({length:POOL},()=>({on:false,x:0,y:0,ox:0,oy:0,vx:0,vy:0,a
 const fx={type:'r1561Shards',r720Shared:true,x:0,y:0,age:0,life:1,alpha:1},OWNER=Object.freeze({id:'r1561:impact-shards',kind:'effect',sourcePath:SHEET,groundAligned:false});
 let sheetFor=null,next=0,live=0,seed=1,home=null,asked=false;const lastBurst=new WeakMap();
 const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647;};// 게임 난수(전리품·치명타)를 건드리지 않는 제 난수
-const lean=()=>reduced()||G(()=>!!lowFx,false)||G(()=>!!settings.lowFx,false);
+const lean=()=>reduced()||G(()=>!!settings.lowFx,false);
 function burst(e,h,v){if(!on('shards'))return;const t=now(),l=lastBurst.get(e);if(!h.heavy&&fin(l)&&t>=l&&t-l<.1)return;lastBurst.set(e,t);
  const art=window.__STORYWORLD_SHARD_ART_R3791__;/* R3791: 몹의 재질에 맞는 Dots 조각. 시트가 와 있으면 그쪽이 맡고, 아니면 예전 조각 */
  if(!asked&&!art?.ready()){asked=true;if(typeof addImage==='function')addImage(SHEET,'fx');}

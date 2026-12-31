@@ -1,0 +1,18 @@
+// R4080 새 몹이 한꺼번에 나올 때 면 줄이는 일 때문에 멈칫하는지: 지역에 막 들어선 뒤 장면마다 본 흐름(화면을 만드는 쪽)이 쓴 진짜 시간을 끔/켬으로 견준다.
+//  본 흐름이 몸 하나를 맡기는 데 쓴 시간, 일꾼이 몸 하나에 쓴 시간, 같은 지역에 다시 왔을 때 또 맡기는지도 적는다. 일꾼은 그 사이 다른 코어에서 돈다.
+//  같은 씨앗이라 장면마다 하는 일이 같다 → '일꾼이 바쁜 장면'과 '쉬는 장면'에서 켬÷끔을 따로 낸다. 둘의 차이가 일꾼과 겹쳐 느려진 몫이다(기계가 흔들린 몫은 둘 다에 들어간다).
+//  쓰기: SW_URL=… [HERO=hwando] [N=300 들어선 뒤 장면] [REPS=1] [SRC=body-lod 파일 경로] node arrive.mjs <장면…: 차례로 들른다>    (클라우드 계산 시간, 그래픽 카드 몫은 뺐다. 실제 PC 아님)
+import fs from 'node:fs';import os from 'node:os';import path from 'node:path';const E=process.env,N=+(E.N||300),REPS=+(E.REPS||1),{open,quant,mean}=await import('../r1700/lib.mjs?arrive');
+// 흉내 시계 대신 진짜 시계로 재도록 시각만 바꿔 끼운다(하는 일은 그대로)
+const src=fs.readFileSync(E.SRC||new URL('../../client-source/body-lod-r4080.js',import.meta.url),'utf8'),tmp=path.join(os.tmpdir(),'r4080-arrive-'+process.pid+'.js');let js=src.replaceAll('performance.now()','__vt.R.pn()');
+const put=(a,b)=>{if(js.split(a).length!==2)throw Error('못 찾음 '+a);js=js.replace(a,b);};put('stats.ms+=__vt.R.pn()-t;','{window.__lodBusy=true;const d=__vt.R.pn()-t;stats.ms+=d;(window.__lod??=[]).push(["맡기기",d]);}');put('stats.scanMs+=__vt.R.pn()-t;','{const d=__vt.R.pn()-t;stats.scanMs+=d;(window.__lod??=[]).push(["훑기",d]);}');put('const p=thumb(E)','const t0=__vt.R.pn(),p=thumb(E);(window.__lod??=[]).push(["그림 줄이기",__vt.R.pn()-t0]);const zz=0');
+put('const E=busy;busy=null;since=__vt.R.pn();','const E=busy;window.__lodBusy=false;(window.__lod??=[]).push(["일꾼",__vt.R.pn()-since]);busy=null;since=__vt.R.pn();');fs.writeFileSync(tmp,js);
+const got={},sum=a=>a.reduce((x,y)=>x+y,0);for(let rep=0;rep<REPS;rep++)for(const side of rep%2?['on','off']:['off','on']){const S=await open({HERO:E.HERO||'hwando',MOB3D:'on',SWAP:'body-lod-r4080.js='+tmp,LS:JSON.stringify({'storyworld.r4080.lod':side,'storyworld.r1043.perf7':JSON.stringify({step:+(E.STEP||1),held:null})})}),{A}=S;try{await S.boot();
+ for(const scn of process.argv.slice(2)){const j0=await A(()=>{window.__lod=[];return __STORYWORLD_BODY_LOD_R4080__.inspect().jobs;});await S.go(scn);await S.pilot();
+  const r=await A(async N=>{const R=[],B=[];for(let k=0;k<N;k++){const b=!!window.__lodBusy;await __vt.run(1,null,R,1);B.push(b||!!window.__lodBusy);}return{B,F:R.map(x=>x[0]+x[1]+x[2]),L:window.__lod||[],I:__STORYWORLD_BODY_LOD_R4080__.inspect(),foes:new Set(room.enemies.filter(e=>e.hp>0).map(e=>e.name)).size};},N);
+  ((got[scn+'#'+process.argv.indexOf(scn)]??=[])[rep]??={})[side]??=r;const pick=k=>r.L.filter(x=>x[0]===k).map(x=>x[1]),say=k=>{const v=pick(k);return v.length?`${k} ${v.length}번 가운데 ${quant(v,.5)} 최대 ${quant(v,1)}ms`:'';};
+  console.log(scn,side==='on'?'켬':'끔','몹 종류',r.foes,'한 장면 평균',mean(r.F),'가운데',quant(r.F,.5),'긴 5%',quant(r.F,.95),'긴 1%',quant(r.F,.99),'가장 긴',quant(r.F,1),'ms');if(side==='on')console.log('   맡긴 몸',r.I.jobs-j0,'남음',r.I.waiting,'|',['맡기기','그림 줄이기','훑기','일꾼'].map(say).filter(Boolean).join(' | '),r.I.lastError||'');}
+ const e=await S.errs();if(e.length)console.log('오류',e[0]);}catch(e){console.log('실패',side,String(e.stack).slice(0,400));}finally{await S.b.close();}}
+for(const k in got){const V=got[k].filter(x=>x.on&&x.off);if(!V.length)continue;const part=(want)=>{let a=0,b=0,n=0;for(const x of V)x.on.F.forEach((v,i)=>{if(x.on.B[i]===want){a+=v;b+=x.off.F[i];n++;}});return n?`${n}장 ${(a/n).toFixed(1)}ms ÷ ${(b/n).toFixed(1)}ms = ${(a/b).toFixed(3)}`:'없음';},q=(s,p)=>mean(V.map(x=>quant(x[s].F,p)));
+ console.log(k,'처음 들렀을 때 '+V.length+'번 | 일꾼 바쁨',part(true),'| 쉼',part(false),'| 긴 5% 끔',q('off',.95),'켬',q('on',.95),'긴 1% 끔',q('off',.99),'켬',q('on',.99),'가장 긴 끔',q('off',1),'켬',q('on',1));}
+fs.unlinkSync(tmp);

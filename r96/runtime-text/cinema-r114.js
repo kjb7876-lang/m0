@@ -91,13 +91,23 @@ function applyGrade(force=false){const G=GRADE[prefs.horror];const key=prefs.hor
  if(!layer)layer=makeLayer();if(!layer)return;layer.style.display=G?'block':'none';if(!G)return;
  part('vig').style.background='radial-gradient(ellipse 75% 70% at 50% 48%,rgba(0,0,0,0) 46%,rgba(4,2,8,'+G.vig+') 100%)';
  const gr=part('grain');if(prefs.grain&&!lowFx()){const u=grainURL();if(u){gr.style.backgroundImage='url('+u+')';gr.style.opacity=String(G.grain*(reduced()?.5:1));}}else gr.style.opacity='0';}
-let poolCss='';
+let poolCss='',veiled=false;
+// R4081: 불빛 원의 자리(4px 단위)와 크기. CSS 로 칠할 때와 아래 한 장 어둠에 이어 그릴 때 같은 값을 쓴다.
+function poolAt(s){const q=project(player.x,player.y),[r,c,cr]=rectsR152(s),
+  sx=(cr.width/(c?.width||cr.width))*(typeof dpr==='number'?dpr:1)||1,px=cr.left-r.left+q.x*(sx||1),py=cr.top-r.top+(q.y-40)*(sx||1),rad=Math.max(160,Math.min(r.width,r.height)*.42);
+ return{x:Math.round(px/4)*4,y:Math.round(py/4)*4,R:Math.round(rad*1.6),r0:Math.round(rad*.55)};}
+function paintPool(G){const pool=part('pool'),s=stageEl();if(prefs.lightPool&&typeof project==='function'&&s){const p=poolAt(s);
+  const css='radial-gradient(circle '+p.R+'px at '+p.x+'px '+p.y+'px,rgba(0,0,0,0) 0,rgba(0,0,0,0) '+p.r0+'px,rgba(3,2,8,'+G.pool+') 100%)';if(css!==poolCss){poolCss=css;pool.style.background=css;stats.poolPaints=(stats.poolPaints||0)+1;}}else if(poolCss!=='none'){poolCss='none';pool.style.background='none';}}// R147: 같은 자리면 다시 칠하지 않는다(4px 단위)
+// R4081: 시야(light-r182)의 원형 어둠 캔버스에 불빛 원과 가장자리 어둠을 이어 그리고, 화면 크기 CSS 겹 둘은 숨긴다(겹친 결과는 같다). veil(null) 이면 바로 CSS 겹으로 돌아온다.
+function veil(g,w,h){const G=GRADE[prefs.horror],on=!!g&&!!G&&!!layer&&live()&&w>0&&h>0;if(on!==veiled){veiled=on;for(const k of['pool','vig'])part(k).style.display=on?'none':'block';if(!on&&G&&live()){poolCss='';paintPool(G);}}if(!on)return false;
+ const s=stageEl();g.globalCompositeOperation='source-over';g.globalAlpha=1;
+ if(prefs.lightPool&&typeof project==='function'&&s){const p=poolAt(s),a=g.createRadialGradient(p.x,p.y,0,p.x,p.y,p.R);a.addColorStop(0,'rgba(3,2,8,0)');a.addColorStop(Math.min(1,p.r0/p.R),'rgba(3,2,8,0)');a.addColorStop(1,'rgba(3,2,8,'+G.pool+')');g.fillStyle=a;g.fillRect(0,0,w,h);}
+ const v=g.createRadialGradient(0,0,0,0,0,1);v.addColorStop(0,'rgba(4,2,8,0)');v.addColorStop(.46,'rgba(4,2,8,0)');v.addColorStop(1,'rgba(4,2,8,'+G.vig+')');
+ g.save();g.translate(w*.5,h*.48);g.scale(w*.75,h*.7);g.fillStyle=v;g.fillRect(-.5/.75,-.48/.7,1/.75,1/.7);g.restore();stats.veils=(stats.veils||0)+1;return true;}
 function frame(){try{stats.frames++;syncFilterR1531(false);const G=GRADE[prefs.horror];if(!G||!layer||!live()){if(layer&&!live())part('pulse').style.opacity='0';return;}
  if(lastGradeKey.split('|')[3]!==String(lowFx())||stats.frames%90===0)applyGrade(true);
  // 영웅 불빛 원: 영웅 주변은 밝게, 바깥은 어둡게
- const pool=part('pool'),s=stageEl();if(prefs.lightPool&&typeof project==='function'&&s){const q=project(player.x,player.y),[r,c,cr]=rectsR152(s),
-  sx=(cr.width/(c?.width||cr.width))*(typeof dpr==='number'?dpr:1)||1,px=cr.left-r.left+q.x*(sx||1),py=cr.top-r.top+(q.y-40)*(sx||1),rad=Math.max(160,Math.min(r.width,r.height)*.42);
-  const css='radial-gradient(circle '+Math.round(rad*1.6)+'px at '+(Math.round(px/4)*4)+'px '+(Math.round(py/4)*4)+'px,rgba(0,0,0,0) 0,rgba(0,0,0,0) '+Math.round(rad*.55)+'px,rgba(3,2,8,'+G.pool+') 100%)';if(css!==poolCss){poolCss=css;pool.style.background=css;stats.poolPaints=(stats.poolPaints||0)+1;}}else if(poolCss!=='none'){poolCss='none';pool.style.background='none';}// R147: 같은 자리면 다시 칠하지 않는다(4px 단위)
+ const s=stageEl();if(!veiled)paintPool(G);
  // 필름 그레인: 매 프레임 위치만 흔든다
  const gr=part('grain');if(gr.style.opacity!=='0'&&!reduced()&&stats.frames%3===0){// R147: 3장면에 한 번만 흔든다
 gr.style.transform='translate('+((Math.random()*20-10)|0)+'%,'+((Math.random()*20-10)|0)+'%)';}
@@ -161,5 +171,5 @@ function reopen(){try{showSettings();}catch(e){fail(e);}}
 if(typeof showSettings==='function'){const base=showSettings;showSettings=function(...a){const r=base.apply(this,a);try{restructure();}catch(e){fail(e);}return r;};}
 
 try{applyGrade(true);requestAnimationFrame(loop);}catch(e){fail(e);}
-window.__STORYWORLD_CINEMA_R114__=Object.freeze({revision:REV,set,prefs:()=>({...prefs}),castDir,stats:()=>({...stats,failures,lastError}),applyGrade});
+window.__STORYWORLD_CINEMA_R114__=Object.freeze({revision:REV,set,prefs:()=>({...prefs}),castDir,stats:()=>({...stats,failures,lastError}),applyGrade,/* R4081 */veil});
 })();

@@ -156,7 +156,7 @@ function say(ph,o){const first=o.gate?'문을 열려면 먼저'+(o.next?' · '+o
 }
 let goalAt=-1e9,goalKey=null,goalText=null;
 function goal(){if(!on)return null;try{const r=room;if(!r||r.layer==='DREAM')return null;
- const ph=(r.id==='ep1a08'&&G(()=>W.__STORYWORLD_HOSPITAL_MAZE_PROGRESSION__.inspect().state.phase,null))||G(()=>W.__STORYWORLD_WORLD_COMBAT_R78__.state(r).phase,null);if(!ph)return null;
+ const ph=(r.id==='ep1a08'&&G(()=>W.__STORYWORLD_HOSPITAL_MAZE_PROGRESSION__.inspect().state?.phase,null))||G(()=>W.__STORYWORLD_WORLD_COMBAT_R78__.state(r)?.phase,null);if(!ph)return null;
  const t=performance.now(),k=r.id+ph;if(k===goalKey&&t-goalAt<200)return goalText;goalKey=k;goalAt=t;/* 목표 글은 장면마다 고쳐 쓰이므로 0.2초에 한 번만 센다 */
  const o={left:0,quest:'',next:'',gate:false,key:G(()=>KR291.i,'C')};
  if(ph==='route')o.tool=G(()=>{const g=W.__STORYWORLD_NAV_GOAL_R103__();return g&&g.kind==='objective'&&g.owner?String(g.label||''):'';},'')||'';
