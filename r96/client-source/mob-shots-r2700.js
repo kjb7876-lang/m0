@@ -92,8 +92,8 @@ function paintHits(){const c=ctx;if(home!==G(()=>room,null)){hits.length=0;retur
 // ---- R1210 이 부르는 곳 ----
 /* 겨누는 동안: 던질 물건이 손에서 자란다. 솟는 공격은 땅 갈라짐 시트(R1210)만, 빛줄기는 조준 시트를 덧댄다 */
 /* R4200: 물건은 치는 손끝에서 자라 그 손끝에서 나간다(3D 가 아니면 예전 자리) */
-const HAND=()=>window.__STORYWORLD_STRIKE_HAND_R4200__,lead=(x,o,age,base,stay)=>HAND()?.lead?.(x,o,age,base,stay)||{x:0,y:0};
-function tele(c,e,kind,g,aim,k,sig){try{if(!on||!sig)return false;const H=AH(),q=project(e.x,e.y),a=scr(aim.a,e.x,e.y),grow=.30+.70*(1-(1-clamp(g))**2),shake=g>.8?Math.sin(time*70)*H*.012:0,size=H*.92*k*grow*(sig.n>3?.8:1),hd=HAND()?.of?.(e),x=(hd?q.x+hd.x:q.x+Math.cos(a)*H*.30*k)+shake,y=hd?q.y+hd.y:q.y-H*.50*k+Math.sin(a)*H*.12*k;
+const HAND=()=>window.__STORYWORLD_STRIKE_HAND_R4200__,lead=(x,o,age,base,stay)=>HAND()?.lead?.(x,o,age,base,stay)||{x:0,y:0,s:1};
+function tele(c,e,kind,g,aim,k,sig){try{if(!on||!sig)return false;const H=AH(),q=project(e.x,e.y),a=scr(aim.a,e.x,e.y),grow=.30+.70*(1-(1-clamp(g))**2),shake=g>.8?Math.sin(time*70)*H*.012:0,full=H*.92*k*grow*(sig.n>3?.8:1),hd=HAND()?.of?.(e),size=full*(hd&&HAND().fit?.(e,hd,full*sig.s*.36)||1),x=(hd?q.x+hd.x:q.x+Math.cos(a)*H*.30*k)+shake,y=hd?q.y+hd.y:q.y-H*.50*k+Math.sin(a)*H*.12*k;
  if(!image(P(sig.p))){stats.fallback++;return false;}
  if(kind==='laser'){const im=image(AIM);if(im){const L=7.5*k,t=project(e.x+Math.cos(aim.a)*L,e.y+Math.sin(aim.a)*L),dx=t.x-x,dy=t.y-H*.35-y,w=Math.hypot(dx,dy);c.save();try{c.globalAlpha=.25+.35*g;if(sig.b==='molten'||sig.b==='plume')c.filter='hue-rotate(-150deg) saturate(.8)';else if(sig.b==='thorn')c.filter='hue-rotate(80deg)';c.translate(x,y);c.rotate(Math.atan2(dy,dx));cell(c,im,6,1,Math.floor(time*14)%6,w,H*.22*k,0,-H*.11*k);}finally{c.restore();}}}
  scoped(c,OWN,{x:e.x+.4,y:e.y+.4},()=>prop(c,sig,x,y,size,a,sig.m==='s'?g*.5:time,.3+.65*clamp(g*1.6),false));stats.tele++;return true;}catch(err){fail(err);return false;}}
@@ -109,13 +109,13 @@ function live(c,x,age,now){try{const sig=x.sig;if(!on||!sig)return false;const u
  if(!image(P(sig.p))){stats.fallback++;return false;}
  if(kind==='dark'||kind==='fire'){
   if(x.end){if(!x.shown){x.shown=true;spawnHit(sig,x.end.x,x.end.y,sa,K);}return true;}
-  const fl=age*u.speed,wx=x.ox+Math.cos(x.a)*fl,wy=x.oy+Math.sin(x.a)*fl,q=at(wx,wy);scoped(c,LOW,{x:wx,y:wy},()=>shade(c,q.x,q.y,H*.55*K,.34));scoped(c,OWN,{x:wx+.2,y:wy+.2},()=>{const d=lead(x,x.owner,age,-H*.45);flock(c,sig,q.x+d.x,q.y-H*.45+d.y,base,sa,age,solid(wx,wy),true);});}
+  const fl=age*u.speed,wx=x.ox+Math.cos(x.a)*fl,wy=x.oy+Math.sin(x.a)*fl,q=at(wx,wy);scoped(c,LOW,{x:wx,y:wy},()=>shade(c,q.x,q.y,H*.55*K,.34));scoped(c,OWN,{x:wx+.2,y:wy+.2},()=>{const d=lead(x,x.owner,age,-H*.45);flock(c,sig,q.x+d.x,q.y-H*.45+d.y,base*d.s,sa,age,solid(wx,wy),true);});}
  else if(kind==='bomb'||kind==='radiation'){
   if(age>=u.flight){if(!x.shown){x.shown=true;spawnHit(sig,x.tx,x.ty,-Math.PI/2,1.25*K*(u.radius/1.2/(kind==='bomb'&&K>1?K:1)),true);}if(kind==='radiation'&&POOL[sig.p])return pool(c,sig,x,age-u.flight,u);return kind==='bomb'&&!sig.blast;/* 독 웅덩이와 소형 로켓의 터짐은 R1210 시트 */}
   const v=age/u.flight,wx=x.ox+(x.tx-x.ox)*v,wy=x.oy+(x.ty-x.oy)*v,q=at(wx,wy),lift=H*(.45*(1-v)+3.0*v*(1-v)),A=at(x.ox,x.oy),B=at(x.tx,x.ty),vy=(B.y-A.y)-H*(-.45+3.0*(1-2*v)),ang=Math.atan2(vy,B.x-A.x);
-  scoped(c,LOW,{x:wx,y:wy},()=>shade(c,q.x,q.y,H*(.5+.35*v)*K,.24+.26*v));scoped(c,OWN,{x:wx+.3,y:wy+.3},()=>{const d=lead(x,x.owner,age,-H*.45);prop(c,sig,q.x+d.x,q.y-lift+d.y,base,ang,age,solid(wx,wy),true);});}
+  scoped(c,LOW,{x:wx,y:wy},()=>shade(c,q.x,q.y,H*(.5+.35*v)*K,.24+.26*v));scoped(c,OWN,{x:wx+.3,y:wy+.3},()=>{const d=lead(x,x.owner,age,-H*.45);prop(c,sig,q.x+d.x,q.y-lift+d.y,base*d.s,ang,age,solid(wx,wy),true);});}
  else if(kind==='sonic'||kind==='fear'){const son=kind==='sonic',v=clamp(age/x.life),r=son?Math.max(.35,age*u.speed):u.reach*(.10+.90*(1-(1-v)**1.7)),n=Math.max(3,Math.min(5,sig.n<3?5:sig.n)),al=clamp((1-v)*4)*clamp(v*9),sz=base*(son?.80:.70+.35*v)*(n>3?.86:1),hd=lead(x,x.owner,age,-H*.45);
-  for(let i=0;i<n;i++){const b=x.a+u.half*(son?.86:.95)*(i/(n-1)*2-1),rr=r*(1-.07*Math.abs(i-(n-1)/2))+(i%2?-.18:0),wx=x.ox+Math.cos(b)*rr,wy=x.oy+Math.sin(b)*rr,q=at(wx,wy);if(r<.3)continue;scoped(c,OWN,{x:wx+.2,y:wy+.2},()=>prop(c,sig,q.x+hd.x,q.y+hd.y-H*.45+Math.sin(age*11+i*1.9)*H*.04,sz,scr(b,x.ox,x.oy),age+i*.13,al*solid(wx,wy),true));}
+  for(let i=0;i<n;i++){const b=x.a+u.half*(son?.86:.95)*(i/(n-1)*2-1),rr=r*(1-.07*Math.abs(i-(n-1)/2))+(i%2?-.18:0),wx=x.ox+Math.cos(b)*rr,wy=x.oy+Math.sin(b)*rr,q=at(wx,wy);if(r<.3)continue;scoped(c,OWN,{x:wx+.2,y:wy+.2},()=>prop(c,sig,q.x+hd.x,q.y+hd.y-H*.45+Math.sin(age*11+i*1.9)*H*.04,sz*hd.s,scr(b,x.ox,x.oy),age+i*.13,al*solid(wx,wy),true));}
   if(x.hit&&!x.shown){const p=player;if(son||v>=.28){x.shown=true;spawnHit(sig,p.x,p.y,sa);}}}
  else if(kind==='laser'){const spec=BEAM[sig.b]||BEAM.mech,im=image(spec[0]);if(!im){stats.fallback++;return false;}const v=clamp(age/x.life),o=at(x.ox,x.oy),t=at(x.ox+Math.cos(x.a)*x.len,x.oy+Math.sin(x.a)*x.len),hd=lead(x,x.owner,age,-H*.48,true),fx0=o.x+hd.x,fy0=o.y-H*.48+hd.y,dx=t.x-fx0,dy=t.y-H*.35-fy0,L=Math.hypot(dx,dy),an=Math.atan2(dy,dx),go=clamp(age/.12),ht=H*.62*K*(1-.55*v);
   scoped(c,OWN,{x:x.ox+Math.cos(x.a)*x.len*.5+.4,y:x.oy+Math.sin(x.a)*x.len*.5+.4},()=>{c.save();try{c.globalAlpha=FLY*(1-v*v);if(sig.bf)c.filter=sig.bf;c.translate(fx0,fy0);c.rotate(an);cell(c,im,spec[1],1,Math.min(spec[1]-1,Math.floor(v*spec[1])),L*(.12+.88*go),ht,0,-ht/2);}finally{c.restore();}count('b_'+(sig.b||'mech'));prop(c,sig,fx0+dx*go,fy0+dy*go,base*.9,an,age,SOLID*(1-clamp((v-.6)/.4)),false);});
@@ -126,7 +126,7 @@ function live(c,x,age,now){try{const sig=x.sig;if(!on||!sig)return false;const u
 function herb(c,x,age){try{if(!on)return false;const sig=SIG_HERB(),u=x.u,H=AH();if(!sig||!image(P(sig.p))||!image(P(POOL[sig.p])))return false;const t=x.target;
  if(age>=u.flight){if(!x.shown){x.shown=true;spawnHit(sig,t.x,t.y,-Math.PI/2,1.25,true);}return pool(c,sig,{tx:t.x,ty:t.y},age-u.flight,u);}
  const v=clamp(age/u.flight),wx=x.ox+(t.x-x.ox)*v,wy=x.oy+(t.y-x.oy)*v,q=project(wx,wy),A=project(x.ox,x.oy),B=project(t.x,t.y),vy=(B.y-A.y)-H*(-.45+3*(1-2*v));
- const hd=lead(x,x.owner,age,-H*.45);scoped(c,LOW,{x:wx,y:wy},()=>shade(c,q.x,q.y,H*(.5+.35*v),.24+.26*v));scoped(c,OWN,{x:wx+.3,y:wy+.3},()=>prop(c,sig,q.x+hd.x,q.y+hd.y-H*(.45*(1-v)+3*v*(1-v)),H*1.2,Math.atan2(vy,B.x-A.x),age,solid(wx,wy),true));stats.live++;return true;}catch(err){fail(err);return false;}}
+ const hd=lead(x,x.owner,age,-H*.45);scoped(c,LOW,{x:wx,y:wy},()=>shade(c,q.x,q.y,H*(.5+.35*v),.24+.26*v));scoped(c,OWN,{x:wx+.3,y:wy+.3},()=>prop(c,sig,q.x+hd.x,q.y+hd.y-H*(.45*(1-v)+3*v*(1-v)),H*1.2*hd.s,Math.atan2(vy,B.x-A.x),age,solid(wx,wy),true));stats.live++;return true;}catch(err){fail(err);return false;}}
 const SIG_HERB=()=>sigFor('잠식된 약방 아낙');
 // ---- 엔진 기본 탄 ----
 const mine=new WeakMap();
@@ -134,7 +134,7 @@ const lone=new WeakMap();/* 엔진이 두세 발을 한꺼번에 쏘면 한 발�
 function shotSig(b){let s=mine.get(b);if(s!==undefined)return s;s=null;try{if(b&&typeof b==='object'&&!b.friendly&&b.owner!==''&&b.owner!=null&&/(?:^|\/)projectile-core\.webp(?:$|[?#@])/.test(String(b.asset||''))){const e=(room?.enemies||[]).find(o=>o&&o.id===b.owner);if(e&&!e.boss&&!e.persona&&!e.cosmic){s=sigFor(mobName(e));if(s&&s.n>1&&projectiles.some(o=>o!==b&&!o.dead&&o.owner===b.owner&&Math.abs((o.age||0)-(b.age||0))<.06)){let one=lone.get(s);if(!one)lone.set(s,one=Object.freeze({...s,n:1}));s=one;}}}}catch(err){fail(err);}try{mine.set(b,s);}catch(_){}return s;}
 const owns=b=>!!(on&&b&&shotSig(b)&&image(P(shotSig(b).p)));
 function drawShot(b,sig){const q=project(b.x,b.y),r=project(b.x-b.vx*.06,b.y-b.vy*.06),H=AH(),z=G(()=>zoom,1);if(q.x<-90||q.x>W+90||q.y<-90||q.y>H*2+G(()=>innerHeight,900)*2)return true;const a=Math.atan2(q.y-r.y,q.x-r.x),k=clamp((b.scale||1)/1.05,.85,1.35);
- scoped(ctx,LOW,b,()=>shade(ctx,q.x,q.y,H*.5*k,.32));let ok=true;scoped(ctx,OWN,{x:b.x+.2,y:b.y+.2},()=>{const d=lead(b,b.owner,b.age||0,-18*z);ok=flock(ctx,sig,q.x+d.x,q.y-18*z+d.y,H*1.15*k,fin(a)?a:0,(b.age||0)+((b.id|0)%7)*.11,solid(b.x,b.y),true);});if(ok)stats.shots++;return ok;}
+ scoped(ctx,LOW,b,()=>shade(ctx,q.x,q.y,H*.5*k,.32));let ok=true;scoped(ctx,OWN,{x:b.x+.2,y:b.y+.2},()=>{const d=lead(b,b.owner,b.age||0,-18*z);ok=flock(ctx,sig,q.x+d.x,q.y-18*z+d.y,H*1.15*k*d.s,fin(a)?a:0,(b.age||0)+((b.id|0)%7)*.11,solid(b.x,b.y),true);});if(ok)stats.shots++;return ok;}
 /* 엔진 기본 탄을 쏘는 몹(R1210 종류가 없는 몹)도 겨누는 동안 손에서 물건이 자란다. R1210 이 그리기 전에 묻는다 */
 const plain=e=>!!(on&&e&&e.rangedWindup>0&&e.hp>0&&!e.boss&&!e.persona&&!e.cosmic&&sigFor(mobName(e)));
 let installed=false;
