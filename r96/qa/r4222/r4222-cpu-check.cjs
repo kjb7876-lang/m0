@@ -26,7 +26,7 @@ const SKIP='for(let i=0;i<300&&storyScene;i++)advanceScene();if(modal&&!storySce
   globalThis.__e=room.enemies.find(e=>e.hp>0&&!e.boss&&!e.midboss);__e.spawnState='active';for(const e of room.enemies)e.graceUntil=0;
   globalThis.__hit=(c,b,r=4)=>{for(const o of room.enemies)if(o!==__e){o.x=2;o.y=2;}__e.x=b.x;__e.y=b.y;__e.maxHp=1e7;__e.hp=1e7;blast(c.x,c.y,r,100,VFX.burst);return 1e7-__e.hp;};`);
  const pair=f=>J(`__pick(${f})`),hit=(c,b)=>+h.run(`__hit(${JSON.stringify(c)},${JSON.stringify(b)})`);
- const W=pair('(a,b)=>!__line(a,b,.02)'),O=pair('(a,b)=>__line(a,b,.4)'),S=pair('(a,b)=>!clearLine(a,b)&&__line(a,b,.1)');
+ const W=pair('(a,b)=>{const n=40;for(let i=0;i<=n;i++)if(StoryPhase1.explorationBlocked(room.exploration,a.x+(b.x-a.x)*i/n,a.y+(b.y-a.y)*i/n,.02))return true;return false;}'),O=pair('(a,b)=>__line(a,b,.4)'),S=pair('(a,b)=>!clearLine(a,b)&&__line(a,b,.1)');
  ok(W&&hit(W.a,W.b)===0,'벽 너머 적은 안 맞음 '+JSON.stringify(W));ok(O&&hit(O.a,O.b)>0,'트인 곳의 적은 맞음');if(S)ok(hit(S.a,S.b)>0,'좁은 틈으로 보이는 적은 맞음 '+JSON.stringify(S));else console.log('참고: 좁은 틈 짝 없음');
  ok(O&&hit(O.b,O.b)>0,'한가운데 선 적은 맞음');
  // 겨눈 자리가 벽 속이면(앞으로 내지르는 폭발) 영웅 쪽에서 본다
@@ -35,5 +35,9 @@ const SKIP='for(let i=0;i<300&&storyScene;i++)advanceScene();if(modal&&!storySce
  // 닫힌 문
  const D=J(`(()=>{const d=room.exploration.worldR74?.doors?.find(d=>d.closed);if(!d)return null;const s=d.axis==='y'?[0,1.2]:[1.2,0];return{a:{x:d.x-s[0],y:d.y-s[1]},b:{x:d.x+s[0],y:d.y+s[1]}};})()`);
  ok(D&&hit(D.a,D.b)===0&&hit(D.b,D.a)===0,'닫힌 문 너머 적은 양쪽 다 안 맞음 '+JSON.stringify(D));
+ /* 새 창에서 */const helpers=h.run('[__line,__pick,__hit].map(f=>f.toString())');const g=createHarness({timeoutMs:60000});await g.boot();await g.run("newGame('seoha')");g.run(SKIP);g.run("for(const k of Object.keys(regionById))progress.STORY[k]=true;");for(const z of ['dist00','u202']){await g.run(`enterRegion('${z}',null,{layer:'STORY',difficultyR63:'normal',fastTravelR63:true})`);g.run(SKIP);g.run('for(let i=0;i<3;i++)tick(1/30)');}['__line','__pick','__hit'].forEach((k,i)=>g.run(`globalThis.${k}=${helpers[i]}`));g.run(`globalThis.__fine=[];for(const c of room.exploration.floorCells)for(const u of [0,.5]){const x=c[0]+u,y=c[1]+u;if(!blocked(x,y,.45))__fine.push({x,y});}globalThis.__e=room.enemies.find(e=>e.hp>0&&!e.boss&&!e.midboss);__e.spawnState='active';for(const e of room.enemies)e.graceUntil=0;`);ok(g.run('zone')==='u202','조형물이 많은 지역에 들어감');
+ const pairG=f=>JSON.parse(g.run(`JSON.stringify(__pick(${f}))`)),hitG=(c,b)=>+g.run(`__hit(${JSON.stringify(c)},${JSON.stringify(b)})`);
+ // 의자·침대 같은 조형물 너머는 맞는다(투사체와 같게): 벽·문은 없는데 조형물이 가로막은 짝
+ const P=pairG('(a,b)=>{const W=(p,q)=>{const n=Math.ceil(distance(p,q)/.05);for(let i=0;i<=n;i++)if(StoryPhase1.explorationBlocked(room.exploration,p.x+(q.x-p.x)*i/n,p.y+(q.y-p.y)*i/n,.1))return true;return false;};return !__line(a,b,.02)&&!W(a,b)&&room.exploration.worldR74.doors.every(d=>distance(d,a)>8&&distance(d,b)>8);}');ok(P&&hitG(P.a,P.b)>0,'조형물 너머 적은 맞음 '+JSON.stringify(P));
  ok(fs.readFileSync(path.join(__dirname,'../../../.github/workflows/pages.yml'),'utf8').includes('r4222-cpu-check.cjs'),'CI 에 넣음');
  console.log(bad?`R4222 실패 ${bad} / ${n}`:`R4222 통과 ${n}`);process.exit(bad?1:0);})().catch(e=>{console.log('실패:',e);process.exit(1);});
