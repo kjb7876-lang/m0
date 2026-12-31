@@ -1772,6 +1772,8 @@ jobs:
       - name: Check R1591 Balrog new 3D (both story zones, only when the player picked 3D), staggers during boss openings, and hits in sync
         run: |
           node r96/qa/r1591/r1591-cpu-check.cjs
+          # R4330 bosses must not freeze with a hand or weapon overhead at contact when the hero stands behind them
+          node r96/qa/r4330/raised-cpu-check.cjs
           # R1950-R1955 reverse-dream bosses show only in their own rooms and the survival west door
           node r96/qa/r1950/r1950-cpu-check.cjs && node r96/qa/r3660/r3660-cpu-check.cjs
           # R1821 per-part boss tables merge into the same overlay without touching each other

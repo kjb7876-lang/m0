@@ -1,0 +1,5 @@
+{
+ "_": "R4330 등 모습 치켜듦 검사의 눈 확인 목록. ok = 전투 시야 그림으로 보고 괜찮다고 본 것(위로 뻗어 잡거나 찌르는 동작), pending = 어색해서 보스 담당(R4167~)이 고치는 중. 고치면 pending 에서 뺀다.",
+ "ok": {"ruincore": ["atk2B"], "gate02": ["atk1B"], "spiritLastGuardian": ["atk2B"], "slothShell": ["atk1B"], "seoyun": ["atk1B"], "ledgerWatcher": ["atk1B"], "corpseBodyguard": ["atk1B"], "puppetmist": ["atk1B"], "arbelia": ["atk1B", "atk2B"], "spiritDoctorPastorB": ["atk1B"], "spiritJangMinjae": ["atk2B"], "spiritLeeUsol": ["atk2B"]},
+ "pending": {"stabilizer": ["atk1B"], "goblinchief": ["atk1B"], "kitchenOverseer": ["atk1B"], "messenger": ["atk1B"], "hotelChairman": ["atk1B"], "mammonAdult": ["atk1B", "atk2B"], "thornWarden": ["atk1B", "atk2B"], "mammonBoy": ["atk1B", "atk2B"], "warmanager": ["atk1B", "atk2B"], "memcensor": ["atk1B", "atk2B"], "reversal": ["atk2B"], "gateframe": ["atk1B", "atk2B"], "controller": ["atk2B"], "nightAuditor": ["atk1B", "atk2B"], "sealedCore": ["atk1B"], "execcore": ["atk1B"], "nightmareking": ["atk1B"], "wrongwaywitness": ["atk1B", "atk2B"], "rooftopcustodian": ["atk1B"], "blueexecutor": ["atk1B"], "spiritRyuChan": ["atk2B"], "whiteguest": ["atk1B", "atk2B"]}
+}
