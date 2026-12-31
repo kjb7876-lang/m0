@@ -21079,7 +21079,8 @@
     "assets/r4128/sfx/tell-shot-1.ogg",
     "assets/r4128/sfx/tell-shot-2.ogg",
     "assets/r4128/sfx/tell-shot-3.ogg",
-    "assets/r4128/sfx/tell-shot-4.ogg"
+    "assets/r4128/sfx/tell-shot-4.ogg",
+    "solid-fx-r4035.js"
   ],
   "mediaPaths": [
     "assets/final42-r88/effects/081/atlas.png",
@@ -22154,5 +22155,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "ae53b20b786c7b3f3c8012177a4869c8e5e61e98f8ae37fb12e679e52b801d70"
+  "runtimeManifestSHA256": "6284b9b8b4da139e5ff00637c0b1e5a59fe8853f48019a7c71b55abdb4dd9a52"
 }
