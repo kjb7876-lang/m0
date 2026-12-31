@@ -57,7 +57,7 @@ function relocate(r,id,l){if(!prefs.on||!r||!Array.isArray(r.enemies)||l==='DREA
 const ROOT_NAME='뿌리 추적자',SWAMP_ROOT='늪 뿌리 추적자',ROOT_HOME='dist02',ROOT_ADD='dist00',WRATH_ZONE='ep1b07',WRATH='분노의 사냥개';let rootTpl=null;
 // R387: 주사실(ep1a09)에는 지역 우두머리(mb-<지역> 중간보스)가 없다 → 사용자 지시(2026-11-07 "병원맵 주사실쪽에 보스가 나오지 않을걸 거기에 넣어줘")로
 //  '중독을 부르는 주사기 환영체'를 한 마리 더한다. 수치·전투 성격은 바로 다음 지역 우두머리(ep1a10 mb-ep1a10, 중간보스)를 복제해 쓰고,
-//  제단 가까이 빈 바닥 칸에 처음부터 보이게(spawnState active — 원래 우두머리는 hidden 으로 단계 뒤에 나옴) 둔다. 그림은 R380 index 의 syringe-phantom-boss-v1(이름으로 고름). 이 개체는 r383Added 로 표시해 R81 계약(3×10)에서 뺀다.
+//  제단 가까이 빈 바닥 칸에 둔다(보스 문이 열리기 전에는 숨음, R4221). 그림은 R380 index 의 syringe-phantom-boss-v1(이름으로 고름). 이 개체는 r383Added 로 표시해 R81 계약(3×10)에서 뺀다.
 const SYR_ZONE='ep1a09',SYR_FROM='ep1a10',SYR_NAME='중독을 부르는 주사기 환영체';let syrTpl=null;
 function syringeTemplate(l){if(syrTpl)return syrTpl;try{const base=makeRoom.__r380base||makeRoom,src=base(SYR_FROM,l||'STORY');const d=src?.enemies?.find(e=>e&&e.midboss&&!e.boss&&e.nativeId==='mb-'+SYR_FROM);
   if(d){const c=JSON.parse(JSON.stringify(d));for(const k of ['squadLeaderR373','r373Name','r373Base','squadR373','r373Slot','r373Anchor','r373From','r373MovePending','r373Clone','capScaleR373','r248Key','r380From','r381From','r385Look','r385From'])delete c[k];syrTpl=c;}}catch(err){fail(err);}return syrTpl;}
@@ -70,6 +70,8 @@ function addSyringe(r,l){if(r.enemies.some(e=>e?.r387Syringe)||r.enemies.some(e=
  const c=cells.find(c=>free(c.x,c.y));if(!c)return;const e=JSON.parse(JSON.stringify(tpl));
  Object.assign(e,{id:SYR_ZONE+':r387-syringe-boss',name:SYR_NAME,x:c.x,y:c.y,homeX:c.x,homeY:c.y,hp:tpl.maxHp,deadRecorded:false,deadAt:undefined,nav:[],navAt:0,stuck:0,attack:null,rangedWindup:0,aim:null,cd:1.5,rest:0,state:'idle',moving:false,
   spawnState:'active',explorationGroup:SYR_ZONE+':r387-boss',explorationLeash:14,r383Added:true,r387Syringe:true,r387From:tpl.name});delete e.r75Pack;delete e.r74Monster;
+ // R4221: 보스 문이 아직 닫힌 단계(길·집결·문 앞)에서는 다른 우두머리처럼 숨어 있다가 보스 방에 들어서면 나온다. 처음부터 깨어 있으면 닫힌 문 안쪽에 붙어 서서 반격도 못 하고 문 너머로 맞기만 했다.
+ try{const W=window.__STORYWORLD_WORLD_COMBAT_R78__,s=W?.controlled?.(r)&&W.state(r);if(s&&['route','rally','door','doorStory'].includes(s.phase))e.spawnState='hidden';}catch(err){fail(err);}
  try{window.__STORYWORLD_SCALE_MELEE_R61__?.normalize?.(e,r,{preserveHealth:true,preserveDamage:true});}catch(err){fail(err);}r.enemies.push(e);stats.added++;}
 // dist00 몹은 R74 지도 그림(좌우 안 뒤집음, R86) 대신 엔진 frameFor 사슬로 이 오버레이 시트(root-stalker-r74-plain)를 쓴다 → r74Monster 를 지운다.
 const isPatrol=e=>/:r74-patrol:/.test(String(e?.id||''));
