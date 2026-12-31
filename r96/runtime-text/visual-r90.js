@@ -67,7 +67,7 @@ html.r90-ui .muted{color:#b8ad9c}html.r90-ui .bar{border-color:#75634e;border-ra
    (typeof renderable3==='function'&&!renderable3(e))||window.__STORYWORLD_SIGHT24__?.visibleEnemy(e)===false){lastTarget=null;return null;}
   lastTarget={id:e.id,source};return e;
  }
- function paintTarget(c,e){if(!e||typeof project!=='function')return;const q=project(e.x,e.y),z=typeof zoom==='number'?zoom:1,body=(typeof actorHeight==='function'?actorHeight():66)*(e.combatProfile?.spriteRect?.height||1)*(e.defScale||1),width=clamp(54*z,42,82),ratio=clamp(e.hp/Math.max(1,e.maxHp),0,1),top=q.y-body-(e.visualLiftPx||0)-12;
+ function paintTarget(c,e){if(!e||typeof project!=='function'||window.__STORYWORLD_BOSS_DUEL_R4093__?.owns?.(e)/* R4093: 둘만의 싸움에서는 하나뿐인 적에게 고리를 또 두르지 않는다 */)return;const q=project(e.x,e.y),z=typeof zoom==='number'?zoom:1,body=(typeof actorHeight==='function'?actorHeight():66)*(e.combatProfile?.spriteRect?.height||1)*(e.defScale||1),width=clamp(54*z,42,82),ratio=clamp(e.hp/Math.max(1,e.maxHp),0,1),top=q.y-body-(e.visualLiftPx||0)-12;
   if(q.x<0||q.x>W||q.y<0||q.y-body>H)return;
   c.save();try{c.globalAlpha=.8;c.strokeStyle='#9f5146';c.lineWidth=1.25;c.beginPath();c.ellipse(q.x,q.y+1,clamp(19*z,12,32),clamp(7*z,4,12),0,0,Math.PI*2);c.stroke();
    // R301: drawEnemy already labels bosses; retain the target ring/bar without a second name.
@@ -112,7 +112,7 @@ html.r90-ui .muted{color:#b8ad9c}html.r90-ui .bar{border-color:#75634e;border-ra
   };
   try{return base.apply(this,[e,...args]);}finally{if(own)ctx.fillRect=old;else delete ctx.fillRect;}
  };}
- window.__STORYWORLD_VISUAL_R90__=Object.freeze({prefs:()=>({...prefs}),set,storageKey:KEY,target:targetActor,observeHealth,paintHUD,
+ window.__STORYWORLD_VISUAL_R90__=Object.freeze({prefs:()=>({...prefs}),set,storageKey:KEY,target:targetActor,observeHealth,paintHUD,paintTarget,
   inspect:()=>({revision:'R90-presentation',prefs:{...prefs},stats:{...stats},lastError,lastTarget,manualMelee:'unique admitted basic-attack contact only; inline private selector is not duplicated; simultaneous multi-hit contacts are not highlighted',egoAutomatic:'no preview when native admission is outside EGO 8.3 reach',saveSlotsChanged:false,gameplayChanged:false})});
 })();
 

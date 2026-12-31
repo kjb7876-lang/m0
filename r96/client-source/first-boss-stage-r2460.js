@@ -58,7 +58,7 @@ const GIM=()=>window.__STORYWORLD_BOSS_GIMMICK_R1640__;
 
 // ── 진행 ── 이 방, 이 보스 하나의 상태
 let S=null;const clock={game:0,real:0,pend:0},slow={k:1,left:0};
-function fresh(r,e){return{stood:false,braced:false,lastHp:e.hp,flinch:0,punch:0,pulsed:false,blow:{n:0,at:-9,deepAt:-9},owed:0,rest:0,hurtAt:-9,slamAt:-9,due:new Map(),swung:false,room:r,e,mode:'sleep',t:0,stage:0,holdTo:0,hx:e.x,hy:e.y,ultAt:0,weak:false,ult:null,dealt:0,wave:[9,0],open:0,snapped:false,named:false,cut:null,later:null,pace:1,snap:RULE.snap,end:RULE.intro,acted:false,seen:G(()=>localStorage.getItem(SEEN)==='1',false)};}
+function fresh(r,e){return{stood:false,braced:false,lastHp:e.hp,flinch:0,punch:0,pulsed:false,blow:{n:0,at:-9,deepAt:-9},owed:0,rest:0,hurtAt:-9,slamAt:-9,due:new Map(),swung:0,room:r,e,mode:'sleep',t:0,stage:0,holdTo:0,hx:e.x,hy:e.y,ultAt:0,weak:false,ult:null,dealt:0,wave:[9,0],open:0,snapped:false,named:false,cut:null,later:null,pace:1,snap:RULE.snap,end:RULE.intro,acted:false,seen:G(()=>localStorage.getItem(SEEN)==='1',false)};}
 function slowmo(k,sec){if(calm())return;slow.k=k;slow.left=sec;}
 function hold(sec){S.holdTo=Math.max(S.holdTo,T()+sec);S.hx=S.e.x;S.hy=S.e.y;S.e.r1640Quiet=Math.max(+S.e.r1640Quiet||0,S.holdTo+.4);}
 function go(mode){S.mode=mode;S.t=0;}
@@ -75,8 +75,8 @@ function tickStage(dt,real){const e=S.e,t=T();S.t+=dt*S.pace;
  if(S.mode==='turn'){haul();if(S.t>=RULE.turnT)go('fight');}
  else if(S.mode==='ult'){ultStep();}
  if(S.mode==='fight'){if(n>S.stage&&(S.stage===0||S.stood)){turn(n);return;}
-  if(S.stage>0&&!S.stood&&S.braced&&!busy()&&t>=S.rest){rewrap();S.flinch=1;startUlt();return;}
-  if(S.ultAt&&t>=S.ultAt&&(S.pulsed||!GIM()?.active?.())&&!busy()&&!(e.r1640Open>t))startUlt();}}
+  if(S.stage>0&&!S.stood&&S.braced&&!busy()&&t>=S.rest&&!e.attack?.r4093){rewrap();S.flinch=1;startUlt();return;}
+  if(S.ultAt&&t>=S.ultAt&&(S.pulsed||!GIM()?.active?.())&&!busy()&&!(e.r1640Open>t)&&!e.attack?.r4093/* R4093: 직접 치던 것을 마친 뒤에 */)startUlt();}}
 /* 지금 국면에서 지켜야 하는 체력(없으면 0) */
 const floorOf=()=>!S||!here()||S.stood&&S.stage>0||!(S.mode==='fight'||S.mode==='turn'||S.mode==='ult')?0:RULE.stand.at[S.stage]*S.e.maxHp;
 /* 체력 from 에서 to 로 깎였을 때 남길 체력 */
@@ -94,22 +94,23 @@ function ultStep(){const p=P(),e=S.e;for(const q of S.ult){if(!q.done&&S.t>=q.at
 /* 솟는 고리를 블링크로 스치면 한순간이 느려지고 깃이 흩날린다 */
 function graze(p){stats.grazes++;slowmo(.28,.2);S.flinch=1;S.punch=.05;spray(p.x,.7,p.y,'feather',8,3.2);spray(p.x,.3,p.y,'chip',8,4);rumble(.4,.25);}
 /* 문지기를 벨 때: 칼이 간 쪽으로 뿌리 조각과 진이 튀고, 이어진 심장이 함께 움찔한다. 피해·판정은 건드리지 않는다 */
-function struck(e){const t=T(),p=P(),C=RULE.cut,F=S.blow;if(!p||t-F.at<C.gap&&t>=F.at)return;F.n=t-F.at<=C.link&&t>=F.at?F.n+1:1;F.at=t;stats.cutsIn++;
- const skill=p.skillAnim>0||p.ultimateAnim>0,deep=F.n%C.chain===0||skill&&t-F.deepAt>.6,d=Math.hypot(e.x-p.x,e.y-p.y)||1,dx=(e.x-p.x)/d,dy=(e.y-p.y)/d,side=F.n%2?1:-1,h=1+Math.random()*.6;
- const W=RULE.blow,k=deep?C.chain-1:(F.n-1)%C.chain;nudge(dx,dy,W.cam[k]);G(()=>window.__STORYWORLD_BOSS3D_R1590__.shove(e,dx,dy,W.push[k],W.freeze[k]));
+const duel=()=>!!(S&&G(()=>window.__STORYWORLD_BOSS_DUEL_R4093__.owns(S.e),false));
+function struck(e,light=false/* 국면이 바뀌는 동안: 몸이 굳고 밀리는 것까지만 */){const t=T(),p=P(),C=RULE.cut,F=S.blow;if(!p||t-F.at<C.gap&&t>=F.at)return;F.n=t-F.at<=C.link&&t>=F.at?F.n+1:1;F.at=t;stats.cutsIn++;
+ const skill=p.skillAnim>0||p.ultimateAnim>0,deep=!light&&(F.n%C.chain===0||skill&&t-F.deepAt>.6),d=Math.hypot(e.x-p.x,e.y-p.y)||1,dx=(e.x-p.x)/d,dy=(e.y-p.y)/d,side=F.n%2?1:-1,h=1+Math.random()*.6;
+ const W=RULE.blow,k=deep?C.chain-1:light?0:(F.n-1)%C.chain;nudge(dx,dy,W.cam[k]);G(()=>window.__STORYWORLD_BOSS3D_R1590__.shove(e,dx,dy,W.push[k],W.freeze[k]));
  gash(e,dx,dy,side,k,GASH.h+(h-1.3)*.5);chips(e.x-dx*.4,h,e.y-dy*.4,dx,dy,side,deep?1:.45);S.flinch=Math.max(S.flinch,deep?1:.55);rumble(deep?.55:.26,deep?.2:.1);
  if(!deep)return;F.deepAt=t;stats.deep++;if(slow.left<C.stop)slowmo(.08,C.stop);shake(.3);S.punch=.045;stroke(e,side);thump(.4);S.wave=[Math.hypot(e.x-LAYOUT.cx,e.y-LAYOUT.cy),.9];for(const r of ring)if(Math.hypot(r.x-e.x,r.y-e.y)<9)kick(r,dx*3,1.6,dy*3);for(const r of tree)if(r.sway>.05)kick(r,dx*2,1.2,dy*2);}
 /* 문지기에게 맞은 순간: 화면이 맞은 쪽으로 밀리고, 영웅 몸이 밀리기 시작하면 짧게 멈칫한다. 독 웅덩이 같은 재해(r330)와 작은 피해에는 쉰다 */
 const byBoss=q=>{const e=S?.e;return !!q&&!!e&&!q.r330&&(q===e||q.source===e||q.enemy===e||q.owner===e||e.id!=null&&(q.owner===e.id||q.ownerId===e.id));};
 function wounded(lost){const p=P(),e=S.e,H=RULE.blow.hurt,t=T();if(!(lost>=H.least*(+p.maxHp||777))||t-S.hurtAt<H.gap&&t>=S.hurtAt)return;S.hurtAt=t;stats.wounds++;const d=Math.hypot(p.x-e.x,p.y-e.y)||1,dx=(p.x-e.x)/d,dy=(p.y-e.y)/d;
- nudge(dx,dy,H.cam);S.owed=H.after;chips(p.x,.9,p.y,dx,dy,Math.random()<.5?-1:1,.7);rumble(.6,.28);thump(.45);}
+ nudge(dx,dy,H.cam);S.owed=duel()?.001/* R4093: 직접 친 것은 소리·화면·멈칫이 한 장면에 */:H.after;chips(p.x,.9,p.y,dx,dy,Math.random()<.5?-1:1,.7);rumble(.6,.28);thump(.45);}
 /* 문지기의 공격이 땅에 닿는 순간(맞았든 피했든): 가까운 뿌리가 튀고 화면이 한 번 눌린다 */
 function slam(x,y){const e=S.e,W=RULE.blow.slam,t=T();if(t-S.slamAt<W.gap&&t>=S.slamAt)return;S.slamAt=t;stats.slams++;const d=Math.hypot(x-e.x,y-e.y),dx=d>.05?(x-e.x)/d:.7,dy=d>.05?(y-e.y)/d:.7;
  nudge(dx,dy,W.cam);shake(W.shake);S.wave=[Math.hypot(x-LAYOUT.cx,y-LAYOUT.cy),1];spray(x,.15,y,'chip',7,3.4);rumble(.45,.32);
  for(const r of roots)if(r.kind!=='tree'&&r.kind!=='tether'){const q=Math.hypot(r.x-x,r.y-y);if(q<W.reach)kick(r,(r.x-x)*.5,3.4*(1-q/W.reach)+.6,(r.y-y)*.5);}}
 /* 예고(warning)가 끝나 떨어지는 때와 평타가 나가는 때를 지켜본다 */
 function landing(){const e=S.e,D=S.due,L=G(()=>hazards,null);if(Array.isArray(L)){for(const h of L){if(!h||!(h.warning>0)||h.r330||!(h.owner===e.id||h.owner===e))continue;const was=D.get(h);D.set(h,h.age);if(was<h.warning&&h.age>=h.warning)slam(h.x,h.y);}if(D.size>L.length)for(const h of D.keys())if(!L.includes(h))D.delete(h);}
- const a=!!e.attack?.committed;if(a&&!S.swung){const p=P(),d=Math.hypot(p.x-e.x,p.y-e.y)||1,r=Math.min(1.2,d);slam(e.x+(p.x-e.x)/d*r,e.y+(p.y-e.y)/d*r);}S.swung=a;}
+ /* 두 번 치는 공격(R4093)은 닿은 횟수가 늘 때마다 */const a=e.attack?.committed?e.attack.landed4093||1:0;if(a>S.swung){const p=P(),d=Math.hypot(p.x-e.x,p.y-e.y)||1,r=Math.min(1.2,d);slam(e.x+(p.x-e.x)/d*r,e.y+(p.y-e.y)/d*r);}S.swung=a;}
 /* 문지기가 부른 분신(R61): 본체에 겹쳐 서면 누구와 싸우는지 흐려진다 → 문지기와 영웅에게서 떨어진 빈자리에서 뿌리를 뚫고 선다(한 번). 수·체력·피해는 그대로 */
 const met=new WeakSet(),mineOf=v=>!!v&&v!==S.e&&v.hp>0&&v.r61Summoned?.owner===S.e.id;
 function echoes(){const e=S.e,p=P(),L=LAYOUT;for(const v of S.room.enemies){if(!mineOf(v)||met.has(v))continue;met.add(v);if(!p||Math.hypot(v.x-e.x,v.y-e.y)>=3&&Math.hypot(v.x-p.x,v.y-p.y)>=1.5)continue;
@@ -152,7 +153,7 @@ function shot(){const e=S.e,p=P(),L=LAYOUT.tree;if(calm()||!p)return[1,0,0];
  if(S.mode==='turn'){const k=ease(S.t/.25)*(1-ease((S.t-1.7)/.9));return[mix(1.3,S.t<.8?1.7:1.14,k),(e.x-p.x)*.7*k,(e.y-p.y)*.7*k];}
  if(S.mode==='ult'){const k=ease(S.t/.5)*(1-ease((S.t-ultEnd(S.ult||[{at:1}])+.4)/.5));return[mix(1.3,1.16,k),(e.x-p.x)*.45*k,(e.y-p.y)*.45*k];}
  if(S.mode==='dead'){const k=ease(S.t/.2)*(1-ease((S.t-4.5)/1));return[mix(1,S.t<1.1?1.75:1.12,k),(e.x-p.x)*.75*k,(e.y-p.y)*.75*k];}
- return S.mode==='fight'?[1.3*(1+S.punch),0,0]:[1,0,0];}
+ /* R4093: 둘 사이를 본다(확대는 그대로) */const q=S.mode==='fight'&&G(()=>window.__STORYWORLD_BOSS_DUEL_R4093__.look(clock.dt||0),null)||[0,0];return S.mode==='fight'?[1.3*(1+S.punch),q[0],q[1]]:[1,0,0];}
 function camera(base,self,args,dt){if(raw!==null&&G(()=>zoom===shown,false))zoom=raw;raw=null;const p=P();let z=1,x=0,y=0;if(S&&p&&!busy())[z,x,y]=shot();
  const g=1-Math.exp(-dt/.09);cam.z+=(z-cam.z)*g;cam.x+=(x-cam.x)*g;cam.y+=(y-cam.y)*g;if(Math.abs(cam.z-1)<.002&&z===1)cam.z=1;if(Math.hypot(cam.x,cam.y)<.01&&!x&&!y)cam.x=cam.y=0;
  let sx=0,sy=0;if(shakeA>.01){const t=clock.real*47;sx=Math.sin(t)*shakeA*.16;sy=Math.sin(t*1.31+2)*shakeA*.16;shakeA*=Math.exp(-dt*6.5);}else shakeA=0;
@@ -386,7 +387,7 @@ function install(){if(installed||typeof tick!=='function'||typeof tickEnemies!==
  {const b=tick;tick=like(function(dt,...a){let d=dt;if(S&&slow.left>0&&dt>0){const use=Math.min(dt,slow.left);slow.left-=use;if(slow.left<1e-6)slow.left=0;d=dt-use*(1-slow.k);}if(paper>0)paper-=dt;const r=b.call(this,d,...a);try{clock.real+=dt;clock.dt=dt;step(d,dt);animate(d);wrapRender();}catch(e){fail(e);}return r;},b);}
  {const b=tickEnemies;tickEnemies=like(function(...a){const e=S&&S.holdTo>T()&&alive(S.e)?S.e:null;if(!e)return b.apply(this,a);const kept=[[e,e.graceUntil,S.hx,S.hy]];for(const v of S.room.enemies)if(mineOf(v))kept.push([v,v.graceUntil,v.x,v.y]);for(const[v]of kept){halt(v);v.graceUntil=T()+1;}try{return b.apply(this,a);}finally{for(const[v,g,x,y]of kept){v.graceUntil=g;v.x=x;v.y=y;}}},b);}
  if(typeof cameraTick==='function'){const b=cameraTick;cameraTick=like(function(...a){try{return camera(b,this,a,clamp(clock.dt||0,0,.1));}catch(e){fail(e);raw=null;return undefined;}},b);}
- if(typeof hitEnemy==='function'){const b=hitEnemy;hitEnemy=like(function(e,v,src,...a){const h=S&&e===S.e?e.hp:0;if(h>0)S.lastHp=h;const r=b.call(this,e,v,src,...a);if(h>0&&S&&e===S.e&&e.hp>0&&e.hp<h)e.hp=stand(h,e.hp);if(h>0&&e.hp<h&&e.hp>0&&src?.friendly!==false&&S&&(S.mode==='fight'||S.mode==='ult'))try{struck(e);}catch(x){fail(x);}return r;},b);}
+ if(typeof hitEnemy==='function'){const b=hitEnemy;hitEnemy=like(function(e,v,src,...a){const h=S&&e===S.e?e.hp:0;if(h>0)S.lastHp=h;const r=b.call(this,e,v,src,...a);if(h>0&&S&&e===S.e&&e.hp>0&&e.hp<h)e.hp=stand(h,e.hp);if(h>0&&e.hp<h&&e.hp>0&&src?.friendly!==false&&S&&(S.mode==='fight'||S.mode==='ult'||S.mode==='turn'&&duel()))try{struck(e,S.mode==='turn');}catch(x){fail(x);}return r;},b);}
  if(typeof hurt==='function'){const b=hurt;hurt=like(function(v,q,...a){const mine=S&&(S.mode==='fight'||S.mode==='ult')&&here()&&byBoss(q),p=mine?P():null,h=p?.hp,r=b.call(this,v,q,...a);if(p&&P()===p&&p.hp<h&&p.hp>0)try{wounded(h-p.hp);}catch(x){fail(x);}return r;},b);}
  if(typeof killEnemy==='function'){const b=killEnemy;killEnemy=like(function(e,...a){if(S&&e===S.e&&!e.deadRecorded){const from=Math.min(S.lastHp,e.maxHp),h=stand(from,Math.min(0,e.hp));if(h>0){e.hp=h;return;}}return b.call(this,e,...a);},b);}
  /* 처치 장면이 끝난 뒤에 다음 이야기로 */

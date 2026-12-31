@@ -104343,6 +104343,11 @@
       "sha256": "6a5be0dda458525b754efff696ede5b511b10229de0ccd670540cb4660a24d10"
     },
     {
+      "path": "boss-duel-r4093.js",
+      "bytes": 16119,
+      "sha256": "930e6a343ffbd44043200ed71301b737bf4823745ae7377f095773153c2f7d4f"
+    },
+    {
       "path": "boss-echo-look-r1218.js",
       "bytes": 4037,
       "sha256": "046a03762a28e6a78ef2a5fd707795e3529b571822e9e5029ada26feec0fd03a"
@@ -105384,8 +105389,8 @@
     },
     {
       "path": "cursor-r780.js",
-      "bytes": 22851,
-      "sha256": "891073b8a4e3dddeb2a9d8fff8bb607935f0218c6f3dc09213ca5b35dc813b7a"
+      "bytes": 23118,
+      "sha256": "316be29dfe28d2fc821ca7bd9feb7cb9a31377f59482df61df990dcf4ff764c6"
     },
     {
       "path": "cut-sheets-r1556.js",
@@ -105859,8 +105864,8 @@
     },
     {
       "path": "first-boss-stage-r2460.js",
-      "bytes": 74591,
-      "sha256": "278f4191a4c5548d4518b74c7ada1d63490ce1f6c99f3e70c8af7cd3daa873d1"
+      "bytes": 75227,
+      "sha256": "28fd61a7f10d364cb4a2c1d568118d8b50bfd57bf5e6d1bf0ac869f1121ca3bc"
     },
     {
       "path": "first-calm-r3583.js",
@@ -106299,8 +106304,8 @@
     },
     {
       "path": "hero-through-r3581.js",
-      "bytes": 5976,
-      "sha256": "233f9217f7ee5ae0fa1a2e05277213c998077f5a5ddbb38009d062e058f1c708"
+      "bytes": 7431,
+      "sha256": "47ca0f545a69c87593ecf2c51971f8fab86a0539e3c801c5d7d20a50e169c11c"
     },
     {
       "path": "hero-tower-r1600.js",
@@ -106599,8 +106604,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 6641586,
-      "sha256": "7a21f80210b56bf2d3b68a07872afb900c6f1956d45020442b8f36a995c23a61"
+      "bytes": 6641631,
+      "sha256": "981679f76c1460e2901652d0059a7298d59449b4775b4928e21e5a24e9d86803"
     },
     {
       "path": "ink-chars-r1090.js",
@@ -107704,8 +107709,8 @@
     },
     {
       "path": "play-r169.js",
-      "bytes": 34760,
-      "sha256": "eb9c0d0306667463271a8e6363574619650c962ee287ba58423f639f1ecd2cd7"
+      "bytes": 34846,
+      "sha256": "2ce7345276542947ff4b56f369ca4b4f95fb6ffe65232b3f7c98e9a6aaa4c463"
     },
     {
       "path": "poison-city-video-r369.js",
@@ -109109,8 +109114,8 @@
     },
     {
       "path": "visual-r90.js",
-      "bytes": 22950,
-      "sha256": "e5402f1b918e2c76f1bd6500251676dd97f80e2f116aa45bbf743571ec7ab505"
+      "bytes": 23107,
+      "sha256": "80d360ee47a565d2757d2f608ccc5e56bce2798fe67bed998ab8c4b038a2a477"
     },
     {
       "path": "visual-r91.js",
@@ -109268,9 +109273,9 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 21853,
-  "totalBytes": 3141632443,
-  "webHTMLSha256": "7a21f80210b56bf2d3b68a07872afb900c6f1956d45020442b8f36a995c23a61",
+  "fileCount": 21854,
+  "totalBytes": 3141651208,
+  "webHTMLSha256": "981679f76c1460e2901652d0059a7298d59449b4775b4928e21e5a24e9d86803",
   "largest": [
     {
       "path": "index.html",
