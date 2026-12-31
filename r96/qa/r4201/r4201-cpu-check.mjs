@@ -5,6 +5,7 @@
 //  3 발은 땅에 붙어 있다(원래 동작에서 키의 3% 안), 땅 밑으로 더 꺼지지 않는다(키의 3% 안), 닿는 순간 치는 끝이 원래보다 덜 나가지 않는다(키의 6% 안).
 //  4 공격·피격의 처음과 끝이 서 있는 자세와 원래만큼 이어져 튀지 않고, 이웃한 장면 사이에 갑자기 튀지 않는다.
 //  6 기둥처럼 서 있던 인간형(팔을 몸에 붙인 여덟)은 서 있을 때도 팔과 몸 사이가 벌어져 윤곽이 읽힌다(몸 넓이 ÷ 감싼 넓이). 걷기·서기의 발과 키는 그대로다.
+//  7 예고와 때리는 방식이 맞는다(12-31 사용자 "이름잃은은 찌르는 동작이라 오히려 전이 나은거 같은데"): 당긴 곳에서 닿는 곳까지 치는 끝이 가는 방향이 원래 동작과 20도 안이다. 찌르는 몹이 머리 위로 들었다가 찌르면 걸린다.
 //  5 표에 없는 몹과 꺼 둔 때는 한 값도 안 바뀐다. 셈은 읽을 때 한 번뿐이고 몹 하나에 짧다.
 import fs from 'node:fs';import path from 'node:path';import vm from 'node:vm';import os from 'node:os';import {fileURLToPath,pathToFileURL} from 'node:url';import {Worker,isMainThread,parentPort,workerData} from 'node:worker_threads';
 const HERE=path.dirname(fileURLToPath(import.meta.url)),R=path.join(HERE,'..','..'),RT=path.join(R,'runtime-text'),SRC=process.env.R4201_SRC||path.join(R,'client-source'),read=f=>{try{return fs.readFileSync(path.join(SRC,f),'utf8');}catch(_){return '';}};
@@ -14,6 +15,7 @@ const KEYS='rootTracker,erosionSentry,rootRetainer,ashMoth,eggKeeper,webBoundGua
 // 떠 있는 몸은 발을 땅에 대지 않는다
 const FLOAT='ashMoth,swampSpirit,circleAngel,clothWatcher,prideMask,glassWraith2,denialRemnant,ruinCore,refusalMask,superegoEroded'.split(',');
 const POST={coatRestrainer:.80,bucklerComrade:.80,homeSexton:.80,wardenKnight:.78,infectedMedic:.76,namelessComrade:.76,hellgateSentry:.84,stabilizer:.84};
+const STAB=['namelessComrade','pursuerAngel','marketSuspect','sentryAngel'];
 const NEED={aim:.40,hit:.34,over:.16};
 const boot=()=>{const c={console,Math,Object,Map,Set,WeakMap,Number,Array,Float32Array,Infinity,Promise,performance,setTimeout,localStorage:{getItem:()=>null,setItem(){}}};c.window=c;vm.createContext(c);for(const f of ['mob-strike-hand-r4200.js','mob-bold-r4201.js'])vm.runInContext(read(f),c);return c;};
 if(!isMainThread){
@@ -37,9 +39,10 @@ if(!isMainThread){
   const gap=(a,b)=>{let m=0;a.P.forEach((p,j)=>{for(let i=0;i<p.length;i+=3)m=Math.max(m,Math.hypot(p[i]-b.P[j][i],p[i+1]-b.P[j][i+1],p[i+2]-b.P[j][i+2]));});return m/H;},edge=(I)=>[[attack,0],[attack,attack.duration],[hit,0],[hit,hit.duration]].map(([c,t])=>gap(I,shot(c,t))),WS=Array.from({length:8},(_,i)=>walk.duration*i/7),loops=()=>[...WS.map(t=>shot(walk,t)),...[0,.35,.7,1].map(u=>shot(idle,idle.duration*u))],G0=edge(I0),L0=loops(),raw0=JSON.stringify([idle,walk].map(q=>[...q.tracks.map(t=>[t.name,...t.values])]));
   const ts=performance.now();o.stood=bold?.stance?.(k,{scene:S,clips:{idle,walk,attack,hit},T,height:H,at})||false;const tms=performance.now()-ts;o.sameLoop=raw0===JSON.stringify([idle,walk].map(q=>[...q.tracks.map(t=>[t.name,...t.values])]));const I=shot(idle,0),L1=loops();h=h0();
   o.sol0=sol(I0);o.sol=sol(I);o.loop=Math.max(...L0.map((a,i)=>Math.max(...a.F.map((p,j)=>Math.hypot(p[0]-L1[i].F[j][0],p[1]-L1[i].F[j][1],p[2]-L1[i].F[j][2])),0)))/H;o.seam=Math.max(gap(L1[0],L1[7])-gap(L0[0],L0[7]),gap(L1[8],L1[11])-gap(L0[8],L0[11]));const top=q=>Math.max(...q.P.map(p=>{let y=-9e9;for(let i=1;i<p.length;i+=3)y=Math.max(y,p[i]);return y;}));o.tall=Math.abs(top(I)-top(I0))/H;
-  const TS=Array.from({length:21},(_,i)=>attack.duration*i/20),HS=Array.from({length:12},(_,i)=>hit.duration*i/11),A0=TS.map(t=>shot(attack,t)),H0=HS.map(t=>shot(hit,t)),C0=shot(attack,at),raw=JSON.stringify([attack,hit].map(q=>q.tracks.map(t=>[t.name,t.values.length])));
+  const TS=Array.from({length:21},(_,i)=>attack.duration*i/20),HS=Array.from({length:12},(_,i)=>hit.duration*i/11),A0=TS.map(t=>shot(attack,t)),H0=HS.map(t=>shot(hit,t)),C0=shot(attack,at),W0=shot(attack,at*.65),raw=JSON.stringify([attack,hit].map(q=>q.tracks.map(t=>[t.name,t.values.length])));
   const t0=performance.now();o.done=bold?.tune(k,{scene:S,attack,hit,T,at,hand:h,height:H})||false;o.ms=performance.now()-t0+tms;o.same=raw===JSON.stringify([attack,hit].map(q=>q.tracks.map(t=>[t.name,t.values.length])));
-  const A1=TS.map(t=>shot(attack,t)),H1=HS.map(t=>shot(hit,t)),C1=shot(attack,at);
+  const A1=TS.map(t=>shot(attack,t)),H1=HS.map(t=>shot(hit,t)),C1=shot(attack,at),W1=shot(attack,at*.65);const mid=q=>[0,1,2].map(i=>q.tip.reduce((z,p)=>z+p[i],0)/q.tip.length),way=(a,b)=>{const A=mid(a),B=mid(b);return A.map((x,i)=>B[i]-x);},lenOf=q=>Math.hypot(...q);
+  o.way=0;if(C0.tip.length){const a=way(W0,C0),b=way(W1,C1);o.way=Math.acos(Math.max(-1,Math.min(1,a.reduce((z,x,i)=>z+x*b[i],0)/(lenOf(a)*lenOf(b)))))*180/Math.PI;o.up=a[1]/lenOf(a);o.drop=(mid(C1)[1]-mid(shot(attack,at+.1))[1])/H;}
   o.aim=far(I,shot(attack,at*.65));o.hit=far(I,shot(hit,.1));o.over=far(C1,shot(attack,at+.1));o.legs=feet.length;
   o.slip=Math.max(0,...[...A0.map((q,i)=>[q,A1[i]]),...H0.map((q,i)=>[q,H1[i]])].flatMap(([a,b])=>a.F.map((p,i)=>Math.hypot(p[0]-b.F[i][0],p[1]-b.F[i][1],p[2]-b.F[i][2]))))/H;
   /* 땅 = 원래 세 동작에서 가장 낮은 곳 */const floor=Math.min(0,I0.lo,...A0.map(q=>q.lo),...H0.map(q=>q.lo));o.sink=(floor-Math.min(...A1.map(q=>q.lo),...H1.map(q=>q.lo)))/H;o.reach=C0.tip.length?Math.max(...C0.tip.map(p=>p[2]))/H-Math.max(...C1.tip.map(p=>p[2]))/H:0;
@@ -54,6 +57,8 @@ if(!isMainThread){
  const L=got.filter(q=>KEYS.includes(q.k)&&!q.err),bad=(key,f)=>none(L.filter(q=>!f(q)).sort((a,b)=>a[key]-b[key]).map(q=>q.k+' '+F(q[key])));
  ok('모델 '+got.length+'종을 모두 읽고 쟀다',got.length===todo.length&&none(got.filter(q=>q.err)));
  ok('예고 자세가 서 있는 모습과 뚜렷이 다르다(실루엣 '+NEED.aim*100+'% 넘게)',bad('aim',q=>q.aim>=NEED.aim));
+ ok('예고와 때리는 방식이 맞는다(치는 끝이 가는 방향이 원래와 20도 안)',bad('way',q=>q.way<=20));
+ ok('찌르는 날붙이 몹은 찌른 뒤 날끝이 땅으로 떨어지지 않고 앞으로 밀고 간다(키의 15% 안)',none(L.filter(q=>STAB.includes(q.k)&&!(q.drop<=.15)).map(q=>q.k+' '+F(q.drop))));
  ok('맞은 자세가 서 있는 모습과 뚜렷이 다르다(실루엣 '+NEED.hit*100+'% 넘게)',bad('hit',q=>q.hit>=NEED.hit));
  ok('친 뒤에도 끝까지 휘두른다(실루엣 '+NEED.over*100+'% 넘게)',bad('over',q=>q.over>=NEED.over));
  ok('발이 땅에 붙어 있다(키의 3% 안)',bad('slip',q=>!q.legs||FLOAT.includes(q.k)||q.slip<=.03));ok('땅 밑으로 더 꺼지지 않는다(키의 3% 안)',bad('sink',q=>q.sink<=.03));ok('닿는 순간 치는 끝이 원래만큼 나간다(키의 6% 안)',bad('reach',q=>q.reach<=.06));

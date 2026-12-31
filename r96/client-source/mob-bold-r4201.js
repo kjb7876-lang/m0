@@ -9,26 +9,27 @@ let on=true,lastError=null;try{on=localStorage.getItem('storyworld.r4201.bold')!
 const stats={tuned:0,errors:0,ms:0};
 /* 자세 하나: back·down 골반을 뒤로·아래로(키의 비율), lean 윗몸 젖힘(도, 뒤 +), twist 치는 쪽 어깨를 뒤로(도), head 머리 젖힘, tip 온몸 기울기(뒤 +), arm 치는 팔 방향, off 다른 팔 방향 [바깥, 위, 앞, 얼마나]
    still 팔을 들어도 손에 쥔 것은 세운 그대로(지팡이·창), blade 날끝이 향할 곳 [바깥, 위, 앞, 얼마나] */
-const UP=[.38,.95,.02],COCK=[.80,.30,-.62];
-const AIM={back:.09,down:.07,lean:13,twist:20,head:-6,tip:0,arm:[...UP,1],off:null};
+/* 1부 몹은 대부분 앞으로 찌르거나 뻗는다. 예고에서 팔을 머리 위로 들면 내려 벨 것처럼 보이다 찔러 어긋난다(12-31 사용자) → 팔과 날은 원래 당긴 자세를 지키고 몸으로 더 크게 당긴다 */
+const COCK=[.80,.30,-.62];
+const AIM={back:.09,down:.07,lean:13,twist:20,head:-6,tip:0,arm:null,off:null};
 const HITP={back:.12,down:.05,lean:24,twist:16,head:22,tip:4,arm:[.88,.22,-.28,.72],off:[.88,.30,-.28,.65]};
 const LAND={back:-.05,down:.02,lean:-8,twist:-8,head:4,tip:0,arm:null,off:null};
 const END={back:-.04,down:.03,lean:-10,twist:-18,head:0,tip:0,arm:[-.35,-.55,.55,.55],off:null};
-const fly={aim:{back:.18,down:-.09,lean:12,twist:10,head:-4,tip:20,arm:[...COCK,.7],plant:false},hit:{back:.20,down:-.10,lean:20,twist:18,head:20,tip:18,plant:false},land:{back:-.10,down:-.01,lean:-6,twist:-6,tip:-8,plant:false},end:{back:-.10,down:-.02,lean:-6,twist:-16,tip:-6,plant:false}};
+const fly={aim:{back:.18,down:-.09,lean:12,twist:10,head:-4,tip:20,plant:false},hit:{back:.20,down:-.10,lean:20,twist:18,head:20,tip:18,plant:false},land:{back:-.10,down:-.01,lean:-6,twist:-6,tip:-8,plant:false},end:{back:-.10,down:-.02,lean:-6,twist:-16,tip:-6,plant:false}};
 /* 몹마다: aim·land·end·hit 를 덮어쓴다. false 면 그 자리는 원래 동작 그대로 */
 const TABLE={};
 const each=(names,q)=>names.split(',').forEach(n=>TABLE[n]=q);
-const SWORD={aim:{arm:[.35,.80,-.10,.85],blade:[.25,.85,-.55,.9]},end:{arm:[-.35,-.45,.7,.4]},hit:{arm:[.8,.1,.5,.4],blade:[.6,.55,.6,.5]}},STAFF={aim:{arm:[.35,.80,.25,.8],still:true},hit:{arm:[.6,.1,.75,.35],still:true},end:{arm:[-.1,-.3,.9,.3],still:true}};
+const SWORD={aim:{back:.12,twist:30,lean:9},end:{back:-.11,down:.05,lean:-13,twist:-26,arm:[-.12,.06,1,.6],blade:[-.10,.02,1,.7]},hit:{arm:[.8,.1,.5,.4],blade:[.6,.55,.6,.5]}},STAFF={aim:{arm:[.35,.80,.25,.8],still:true},hit:{arm:[.6,.1,.75,.35],still:true},end:{arm:[-.1,-.3,.9,.3],still:true}};
 each('erosionSentry,webBoundGuard,homeSexton,bucklerComrade,stitchedHerald,pilgrimDemon,pillarCaster,coatRestrainer,corridorScream,lampAngel,vialCarrier,fallenGuard',{});
 each('pursuerAngel,namelessComrade,marketSuspect',SWORD);each('homeBrazier,bogMage',STAFF);
 const low=(k,q)=>{const t={...TABLE[k]};for(const n in q)t[n]=t[n]===false?false:{...(t[n]||{}),...q[n]};TABLE[k]=t;};
 /* 옷자락·날이 땅에 닿아 있는 몹은 덜 낮춘다 */low('homeBrazier',{aim:{down:-.01},hit:{down:-.01,arm:null},end:{down:0},land:{down:0}});low('homeSexton',{aim:{down:-.02},hit:{down:0}});low('pillarCaster',{aim:{back:.13,down:.05,lean:20,tip:6,twist:6,arm:[.85,.62,-.30,.9]}});low('bogMage',{aim:{down:-.04},hit:{down:-.10},end:{down:-.02}});
-each('sentryAngel',{aim:{arm:[...COCK,.6],blade:[.1,.12,1,.95],back:.13},end:{arm:null,back:-.09},hit:STAFF.hit});
+each('sentryAngel',{aim:{arm:[...COCK,.6],blade:[.1,.12,1,.95],back:.13},end:{arm:[-.10,-.05,1,.45],blade:[-.10,-.05,1,.6],back:-.10,lean:-8},hit:STAFF.hit});
 each('rootTracker,swampTracker,ramDemon',{aim:false,end:{arm:null,twist:-26,lean:0,down:0,back:-.07}});low('swampTracker',{end:{twist:-14,back:-.04},land:{lean:-5,down:0}});each('rootRetainer,pillarGargoyle,infectedMedic,drugCraver,memoryCarrier',{aim:false});
 each('ashMoth,swampSpirit,circleAngel,clothWatcher,prideMask,glassWraith2,denialRemnant,ruinCore,refusalMask,superegoEroded',{fly:true});
 /* 얼굴이 곧 몸인 가면은 하늘을 보지 않게 조금만 젖힌다 */TABLE.refusalMask={fly:true,aim:{tip:4,lean:0,head:0,twist:14,back:.22,down:-.10},hit:{tip:6,lean:4,head:4,twist:24,back:.24,down:-.12},land:{tip:-3,lean:0},end:{tip:-2,lean:0}};
 TABLE.eggKeeper={aim:false,hit:{back:.15,down:.07,lean:14,tip:8},end:{back:-.10,down:.05,twist:-14}};TABLE.mudSpider={aim:false,hit:{back:.14,tip:8},end:{back:-.10,down:-.06,lean:0,tip:12,twist:-44}};TABLE.scentTracker={aim:{back:.03,down:.05,lean:14,twist:0,tip:10,arm:null},end:{back:-.12,down:.01,lean:0,twist:-24}};
-for(const k of ['hellgateSentry','stabilizer'])TABLE[k]={aim:false,end:{back:-.08,twist:-34,lean:-16}};low('pilgrimDemon',{hit:{back:.14,lean:30,twist:0,arm:[.9,.45,.1,.75],off:[.9,.45,.1,.75]}});low('bucklerComrade',{aim:{arm:[...COCK,.5]},hit:{arm:[.85,.05,.30,.35]}});TABLE.wardenKnight={aim:false,end:{twist:-30,arm:[-.6,-.35,.6,.7]}};
+for(const k of ['hellgateSentry','stabilizer'])TABLE[k]={aim:false,end:{back:-.08,twist:-34,lean:-16}};TABLE.glassWraith2={fly:true,aim:{tip:12,lean:8}};low('pilgrimDemon',{hit:{back:.14,lean:30,twist:0,arm:[.9,.45,.1,.75],off:[.9,.45,.1,.75]}});low('bucklerComrade',{aim:{arm:null},hit:{arm:[.85,.05,.30,.35]}});TABLE.wardenKnight={aim:false,end:{twist:-30,arm:[-.6,-.35,.6,.7]}};
 /* 서 있을 때 팔이 몸통에 붙어 기둥처럼 보이던 몹의 싸움 자세: 팔을 벌리고 윗몸을 조금 숙인다. 서기·걷기에 굽고, 공격·피격의 처음과 끝도 같은 자세로 잇는다 */
 const OPEN=[.80,-.58,.18],STANCE={},stand=(names,q)=>names.split(',').forEach(n=>STANCE[n]={back:0,down:.012,lean:-5,twist:0,head:4,tip:0,arm:[...OPEN,.62],off:[...OPEN,.62],...q});
 stand('coatRestrainer,homeSexton,wardenKnight,infectedMedic,namelessComrade,hellgateSentry,stabilizer,bucklerComrade',{});const WIDE=[.95,-.22,.22,.85];stand('infectedMedic,hellgateSentry,stabilizer',{arm:WIDE,off:WIDE});/* 붙잡으려는 두 팔 */stand('coatRestrainer',{arm:[.62,-.50,.60,.85],off:[.70,-.42,.45,.85]});
