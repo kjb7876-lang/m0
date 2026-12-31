@@ -19,7 +19,7 @@ const hit=k=>[[0,{calm:false}],...Array.from({length:k+1},(_,i)=>[.5+i*.6,{attac
   const d=await deep(skill('Dash'),span(.53,.96,14));ok(d<=2.5,'④ 점멸: 칼이 오른팔과 어깨를 지나지 않는다(cm)',d);
   const s=await deep([[0,{calm:false}]],span(1,4,8));ok(s<=3,'④ 싸울 자세(그대로): 어깨에 닿기만 한다(cm)',s);}
  {const r=await spin('slayer',[[0,{calm:true}]],.8,5.6,1.505),lo=min(...r.map(x=>x.tip[1])),hi=max(...r.map(x=>x.tip[1]));ok(lo>.01&&hi<.12,'④ 늘어뜨린 칼끝은 땅 바로 위(m)',[lo,hi].map(v=>Math.round(v*1000)/1000));}
- const F=path.join(__dirname,'was.json'),C=[...[0,1,2,3,4,5].map(k=>[(k+1)+'타가 닿는 순간',hit(k),.5+k*.6+.25]),['Q .32',skill('Q'),.82],['W .25',skill('W'),.75],['E .26',skill('E'),.5+.183/* 12-31 R4154: 대검을 붉은 반월에 맞추며 .26초의 자세가 .18초로 옮겨졌다. 자세는 그대로다 */],['R .55',skill('R'),1.05],['쓰러짐',[[0,{calm:false}],[.5,{dead:true}]],2.6]],O={};
+ const F=path.join(__dirname,'was.json'),C=[...[0,1,2,3,4,5].map(k=>[(k+1)+'타가 닿는 순간',hit(k),.5+k*.6+.25]),['Q .32',skill('Q'),.82],['W .25',skill('W'),.75],['E .26',skill('E'),.76],['R .55',skill('R'),1.05],['쓰러짐',[[0,{calm:false}],[.5,{dead:true}]],2.6]],O={};
  for(const [m,e,t] of C){const x=(await spin('slayer',e,t-1/60,t)).at(-1);O[m]=['tip','end','R','L','head'].map(k=>x[k].map(v=>+v.toFixed(4)));}
  if(process.env.WAS){fs.writeFileSync(F,'{\n'+Object.entries(O).map(([k,v])=>JSON.stringify(k)+':'+JSON.stringify(v)).join(',\n')+'\n}\n');console.log('적음',F);return;}
  const old=JSON.parse(fs.readFileSync(F));ok(Object.keys(old).length===C.length,'⑤ 견줄 표가 열한 순간을 담고 있다');for(const [m] of C){const d=O[m].map((p,i)=>hypot(...p.map((v,k)=>v-old[m][i][k])));ok(max(...d)<.015,`⑤ ${m}: 칼끝·칼자루·두 손·머리가 예전 자리(mm)`,d.map(v=>r1(v*1000)));}
