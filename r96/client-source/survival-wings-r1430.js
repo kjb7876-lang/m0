@@ -323,7 +323,7 @@ function duelLost(){const x=X,D=x&&x.duel;if(!D||!G(()=>room.survivalR600.duelR1
  if(G(()=>B().multi(),false)){/* 멀티: 모두 쓰러졌을 때만 불린다. 일으켜 세우는 것은 협동 부활(8초)이 한다 */if(D.state==='in'||D.state==='enter'){D.state='lost';delete x.keep[keepKey(D)];stats.losses++;}return true;}
  try{player.hp=Math.max(1,maxHP()*C.LOSE_HP);player.invincible=Math.max(+player.invincible||0,2.5);player.invReason='귀환';}catch(e){fail(e);return false;}
  if(D.state==='in'||D.state==='enter'){D.state='lost';delete x.keep[keepKey(D)];stats.losses++;}return true;}
-function enterWing(k,h){const x=X,b=B();if(x.busy)return;x.busy=true;/* R1485: 들어갈 때 본진 물결(살아 있는 몹·코어·물결 단계)을 적어 두고 돌아오면 그대로 되살린다 — 전에는 탑에 들어갔다 나오면 남은 물결이 통째로 사라졌다 */const snap=G(()=>room&&room.survivalR600?{core:x.S.core.hp,mobs:waveShare(),pos:G(()=>waveSpots(),[]),w:waveClean(x.w)}:null,null);
+function enterWing(k,h){const x=X,b=B();if(x.busy)return;x.busy=true;/* R1485: 들어갈 때 본진 물결(살아 있는 몹·코어·물결 단계)을 적어 두고 돌아오면 그대로 되살린다 — 전에는 탑에 들어갔다 나오면 남은 물결이 통째로 사라졌다 */const snap=G(()=>room&&room.survivalR600?{core:x.S.core.hp,mobs:G(()=>waveShare(),0)||waveAlive()/* 이 함수만 떼어 도는 곳에서는 마릿수 그대로 */,pos:G(()=>waveSpots(),[]),w:waveClean(x.w)}:null,null);
  const home=G(()=>room,null);/* R1513(12-21, 죠죠 "무한의탑에 안 들어가지고 본부로 강제귀환"): 탑 층을 못 불러와 본진 방이 그대로면 본진을 다시 짓지 않는다
    — 전에는 resume 이 늘 b.go(back) 로 본진을 새로 지어 영웅을 시작 자리로 순간이동시켰다(물결 그림도 한 번 지워졌다 되살아남). */
  const api={/* R3080: 고른 입구의 시점. 완전 3D 입구가 없으면 예전처럼 들어가서 묻는다 */view:k==='N2'?'full3d':k==='N'&&G(()=>wings.N2.ready()===true,false)?'quarter':null,suspend:()=>{x.suspended=true;},resume:()=>{x.suspended=false;

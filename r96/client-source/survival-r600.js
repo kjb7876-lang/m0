@@ -545,11 +545,11 @@ function drawCore(){if(!here())return;const c=room.survivalR600.centre,q=project
    if(si)ctx.drawImage(si,sheetFrame('bstart',ag,ff)*64,0,64,64,q.x-fs/2,oy-fs/2,fs,fs);
    if(hi)ctx.drawImage(hi,sheetFrame('bhit',ag,ff)*64,0,64,64,tx-fs/2,ty-fs/2,fs,fs);}
   // 체력 막대
-  ctx.globalAlpha=1;const big=G(()=>!!window.__STORYWORLD_UI_COMBAT_R1021__?.on?.(),false),w=Math.max(big?96:64,D*(big?1.6:1.3)),cbh=big?8:5,hp=clamp(S.core.hp/st.max,0,1);ctx.fillStyle='rgba(0,0,0,.65)';ctx.fillRect(q.x-w/2-1,top-cbh-2,w+2,cbh+2);ctx.fillStyle=hp>.35?'#7fe0d0':'#ff7a5a';ctx.fillRect(q.x-w/2,top-cbh-1,w*hp,cbh);
+  ctx.globalAlpha=1;const big=G(()=>!!window.__STORYWORLD_UI_COMBAT_R1021__?.on?.(),false),w=Math.max(big?96:64,D*(big?1.6:1.3)),cbh=big?8:5,hp=clamp(S.core.hp/st.max,0,1);ctx.globalAlpha=G(()=>window.__STORYWORLD_SURVIVAL_FEW_R4250__.barDim(c,hp),1);/* R4250: 막대가 그 위에서 싸우는 몸을 가리지 않게 */ctx.fillStyle='rgba(0,0,0,.65)';ctx.fillRect(q.x-w/2-1,top-cbh-2,w+2,cbh+2);ctx.fillStyle=hp>.35?'#7fe0d0':'#ff7a5a';ctx.fillRect(q.x-w/2,top-cbh-1,w*hp,cbh);
   // R1021: 가운데 막대가 정화 구슬 체력임을 글로(사용자 2026-11-14 "가운데 체력바로 정화구슬 체력알게") — 위쪽 HUD 의 같은 막대는 R1021 이 숨긴다
   if(big&&typeof ctx.fillText==='function'){const cur=Math.max(0,Math.ceil(Number.isFinite(+S.core.hp)?+S.core.hp:0)),mx=Math.max(1,Math.round(Number.isFinite(+st.max)?+st.max:1));coreLabelText='정화 구슬 '+cur+'/'+mx;
    ctx.font='700 12px "Nanum Myeongjo","SWFace","Noto Serif KR",Batang,serif';ctx.textAlign='center';ctx.textBaseline='bottom';ctx.fillStyle='rgba(0,0,0,.85)';ctx.fillText(coreLabelText,q.x+1,top-cbh-3);ctx.fillStyle=hp>.35?'#dffaf4':'#ffd2c4';ctx.fillText(coreLabelText,q.x,top-cbh-4);stats.coreLabel=(stats.coreLabel||0)+1;}
-  // 경험치 조각
+  ctx.globalAlpha=1;// 경험치 조각
   const gs=sheetImg('gem'),g0=gs?null:G(()=>readyImage(GEM),null)?.image,gk=Math.max(.32,ah*.0055);// 조각 높이 ≈ 영웅 키의 1/4
   const gv=[],gp=[];for(const g of gems){const p=project(g.x,g.y);if(p.x<-20||p.y<-20||p.x>W+20||p.y>H+20)continue;gv.push(g);gp.push(p);}
   const gi=low()&&gemThinOn()?gemThin(gp,16*gk):null;stats.gemDrawn=gi?gi.length:gp.length;stats.gemOnScreen=gp.length;

@@ -99,7 +99,7 @@ function spawn(x,t,env){try{sync(x);const w=x.w,f=formOf(w.n);
  const room0=Math.max(0,env.cap-env.alive),fewer=few(),want=Math.min(fewer?fewer.group.size:groupSize(w.n,env.cap),w.left);
  if(st.i>=st.list.length){if(fewer?!(room0>=want&&t-st.last>=fewer.group.rest&&(env.alive<=fewer.group.alive||t-st.last>=fewer.group.wait)):!ready({since:t-st.last,alive:env.alive,room:room0,want}))return true;
   const fo=focusOf(f.shape,env.A,env.c),s=spots({shape:f.shape,n:Math.min(want,Math.max(1,room0)),focus:fo,A:env.A,sides:env.sides,rnd:Math.random,index:st.k+x.side});
-  Object.assign(st,{list:s.list,i:0,made:[],focus:fo,hold:s.hold,until:t+C.HOLD,k:st.k+1});stats.groups++;if(s.gap)say('포위 · '+s.gap+'이 비어 있습니다',2.4);else if(st.k>1&&f.shape==='herd'&&s.side)say('떼몰이 · '+NAME[s.side],1.4);}
+  if(fewer)s.list=s.list.map(q=>fewer.farther(q,fo,env.A));/* 커진 몸이 화면 가장자리에서 솟지 않게 조금 더 멀리서 */Object.assign(st,{list:s.list,i:0,made:[],focus:fo,hold:s.hold,until:t+C.HOLD,k:st.k+1});stats.groups++;if(s.gap)say('포위 · '+s.gap+'이 비어 있습니다',2.4);else if(st.k>1&&f.shape==='herd'&&s.side)say('떼몰이 · '+NAME[s.side],1.4);}
  {const gone=(st.sides||env.sides).filter(k=>!env.sides.includes(k));if(gone.length&&st.i<st.list.length)st.list=redirect(st.list,st.i,env.c,gone,env.nest);st.sides=env.sides.slice();}
  const p=G(()=>player,null),n=Math.min(env.low?4:6,st.list.length-st.i,w.left,room0);
  for(let q=0;q<n;q++){let at=st.list[st.i++];
