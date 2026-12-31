@@ -36904,8 +36904,8 @@
     },
     {
       "path": "assets/r1590/ep1a09-boss-syringe-wraith.glb",
-      "bytes": 1266212,
-      "sha256": "b348e0be2ddc2be842fb3c5eb79eeaf1aa96eea128b3c3fcd652c60f26c44fde"
+      "bytes": 1239348,
+      "sha256": "b068b04eace0eecdaa7f88586975e9a79c234b493b9cd9ef1314f57f9a1ef3c9"
     },
     {
       "path": "assets/r1590/ep1a10-boss-ruin-core.glb",
@@ -105244,8 +105244,8 @@
     },
     {
       "path": "boss3d-atelier-r1590.js",
-      "bytes": 263836,
-      "sha256": "053d8c2df61674d073cec773b371893ebb0aba9fbad9713c708ce9c827049b64"
+      "bytes": 268202,
+      "sha256": "d609d8d0c95fc6a91c288e48bbb7eb425fb07938b20baa3a427192c0766ac421"
     },
     {
       "path": "boss3d-beat-r2655.js",
@@ -109909,7 +109909,7 @@
     }
   ],
   "fileCount": 21981,
-  "totalBytes": 3143286150,
+  "totalBytes": 3143263652,
   "webHTMLSha256": "65a64ecc68d6328af1b0d372f35ab46cda33d58ac16ccefd7ac0f35283a629d7",
   "largest": [
     {

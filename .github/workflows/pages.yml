@@ -1840,6 +1840,7 @@ jobs:
           BOSS=balrog node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
           BOSS=stabilizer node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
           BOSS=deepsurgeon node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
+          BOSS=syringewraith node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
           node r96/qa/r4160/chain-cpu-check.cjs
           node r96/qa/r4160/cast-hand-cpu-check.cjs
           node r96/qa/r4160/hand-launch-cpu-check.cjs
