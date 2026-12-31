@@ -106919,8 +106919,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 6648010,
-      "sha256": "4f1ce6e6716dc2d82fcb876073c4cd1bd20a7b68dea4e977672ed3b62125c43a"
+      "bytes": 6648054,
+      "sha256": "010aff10531a464fe07783e2e76c75a77f55ec8b5e3843b08c73df66030cd7a8"
     },
     {
       "path": "ink-chars-r1090.js",
@@ -107103,6 +107103,11 @@
       "sha256": "1f6096b185a6675ab86e16d928376dca4035659f02310f5df97bc3c37898a68a"
     },
     {
+      "path": "map-tier-r4355.js",
+      "bytes": 5027,
+      "sha256": "17b27f71c985cb88afad7b7ad02d45328716f14dbb894b98ad4ad6bee6f48e1b"
+    },
+    {
       "path": "maps-palace-slum-r317.js",
       "bytes": 23517,
       "sha256": "22a7c14949383613aa163a3652654b6c851c6950ea5008f073c81e31076a46ce"
@@ -107124,8 +107129,8 @@
     },
     {
       "path": "memory-replay-r3355.js",
-      "bytes": 16605,
-      "sha256": "8d1ba53c82154263b6a932cae7f9b7e8f4733928d33cdda9b1955cacc003d4a6"
+      "bytes": 17348,
+      "sha256": "0a5a30483bdb537978fd4bd233cb3a03b67214f4d261c7a657b61f11ba91f6f0"
     },
     {
       "path": "memory-voice-r1223.js",
@@ -109598,9 +109603,9 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 21919,
-  "totalBytes": 3142705699,
-  "webHTMLSha256": "4f1ce6e6716dc2d82fcb876073c4cd1bd20a7b68dea4e977672ed3b62125c43a",
+  "fileCount": 21920,
+  "totalBytes": 3142711513,
+  "webHTMLSha256": "010aff10531a464fe07783e2e76c75a77f55ec8b5e3843b08c73df66030cd7a8",
   "largest": [
     {
       "path": "index.html",

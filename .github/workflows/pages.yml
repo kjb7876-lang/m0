@@ -2812,6 +2812,7 @@ jobs:
           node r96/qa/r3355/r3355-play-check.cjs odd
           node r96/qa/r3355/r3355-play-check.cjs tier
           node r96/qa/r3355/r3355-play-check.cjs save
+          node r96/qa/r4355/r4355-play-check.cjs
           node r96/qa/r3400/r3400-cpu-check.cjs
           node r96/qa/r3400/r3400-play-check.cjs
           node r96/qa/r1741/r1741-veil-cpu-check.cjs
