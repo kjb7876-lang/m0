@@ -2,20 +2,22 @@
 //  사용자 2026-12-31 "다크소울이나 하데스쪽느낌으로 가자 … 모델모션은 극한으로 개선해야해". 박자는 싸움 쪽이 e.attack.r4093={move,windup,active,recovery} 로 준다.
 //  ① 예고의 앞 1/3 안에 넷의 윤곽이 서로 다르다 ② 예고 끝 .12초는 멈춰 힘을 모은다 ③ 그 뒤 한 번에 터져 닿기 구간 안에 닿는다 ④ 빈틈 동안 몸이 낮고, 걷기가 끊지 않고, 끝나면 선 자세로
 //  ⑤ twin 은 두 번 닿는다 ⑥ 예고 중에 맞으면 흔들리되 닿는 자세는 그대로 ⑦ 길이를 늘이고 줄여도, 30장으로 그려도 같다 ⑧ 값이 없거나 모르는 이름이면 예전 동작 ⑨ 무너짐은 부른 길이만큼
+//  R4170: BOSS=violetangel 로 같은 규칙을 보라검천사에게도 잰다(사용자 2026-12-31 "이 방향으로 넓히기"). 칼 든 손이 치는지와 칼끝이 영웅 쪽에 닿는지도 본다
 //  node gatekeeper-moves-cpu-check.cjs     PART=0..3 (나눠 돌리기)  TRACE=chop (장면마다 적기)
 'use strict';
 const {stage}=require('../r1590/stage.cjs');let n=0,fail=0;const ok=(c,m,x)=>{n++;if(!c)fail++;console.log((c?'ok  ':'FAIL')+' '+m+(x===undefined?'':' '+JSON.stringify(x)));};
 const ON={'storyworld.r1396.mob3d':'on'},r3=v=>+v.toFixed(3),PART=process.env.PART==null?null:+process.env.PART,part=i=>PART==null||PART===i;
-const SPEC={chop:{windup:.65,active:.14,recovery:.75},sweep:{windup:1,active:.18,recovery:1.1},twin:{windup:.8,active:.14,recovery:1.2},crush:{windup:1.5,active:.16,recovery:1.9}},GAP=.55,M=Object.keys(SPEC);
+const WHO={rootkeeper:{name:'뿌리의 문지기',room:'dist00',spec:{chop:{windup:.65,active:.14,recovery:.75},sweep:{windup:1,active:.18,recovery:1.1},twin:{windup:.8,active:.14,recovery:1.2},crush:{windup:1.5,active:.16,recovery:1.9}}},
+ violetangel:{name:'보라검천사',room:'dist01',sword:'R',spec:{chop:{windup:.60,active:.12,recovery:.75},sweep:{windup:.95,active:.18,recovery:1.1},twin:{windup:.75,active:.14,recovery:1.2},crush:{windup:1.45,active:.16,recovery:1.9}}}},KID=process.env.BOSS||'rootkeeper',B9=WHO[KID],SPEC=B9.spec,GAP=.55,M=Object.keys(SPEC);
 const DIR={옆:[1,-1],왼쪽:[-1,1],앞:[1,1],등:[-1,-1]};// 화면에서 영웅이 선 쪽
-async function open(dir){const S=await stage({kid:'rootkeeper',room:{id:'dist00',layer:'STORY',enemies:[]},storage:ON}),e=S.boss({name:'뿌리의 문지기'});S.W.settings={...(S.W.settings||{}),reducedMotion:false};const [a,b]=DIR[dir];S.W.player.x=e.x+a;S.W.player.y=e.y+b;await S.ready(e);S.dir=Math.atan2(b,a);S.run=(m,dt)=>{for(let i=0;i<m;i++)S.draw(dt,e);};S.run(90,1/60);return [S,e];}
-const probe=S=>{const L=S.live(),v=new S.T.Vector3();return ()=>{L.scene.updateMatrixWorld(true);const o={};for(const b of ['head','hips','handR','handL','ftR','ftL','chest']){const B=L.A.bones[b];if(B){v.setFromMatrixPosition(B.matrixWorld);o[b]=[v.x,v.y,v.z];}}return {...o,clip:L.A.cur.name,t:L.A.t,set:L.A.set,walk:/walk/.test(L.A.cur.name)};};};
+async function open(dir){const S=await stage({kid:KID,room:{id:B9.room,layer:'STORY',enemies:[]},storage:ON}),e=S.boss({name:B9.name});S.W.settings={...(S.W.settings||{}),reducedMotion:false};const [a,b]=DIR[dir];S.W.player.x=e.x+a;S.W.player.y=e.y+b;await S.ready(e);S.dir=Math.atan2(b,a);S.run=(m,dt)=>{for(let i=0;i<m;i++)S.draw(dt,e);};S.run(90,1/60);return [S,e];}
+const probe=S=>{const L=S.live(),v=new S.T.Vector3();return ()=>{L.scene.updateMatrixWorld(true);const o={};for(const b of ['head','hips','handR','handL','ftR','ftL','chest','wpn']){const B=L.A.bones[b];if(B){v.setFromMatrixPosition(B.matrixWorld);o[b]=[v.x,v.y,v.z];}}return {...o,clip:L.A.cur.name,t:L.A.t,set:L.A.set,walk:/walk/.test(L.A.cur.name)};};};
 /** 한 번의 공격을 처음부터 끝까지. keep=false 면 엔진이 닿은 뒤 공격 기록을 지운 경우 */
 async function play(move,o={}){const sp={...SPEC[move]||SPEC.chop,...o.spec},dt=o.dt||1/60,[S,e]=await open(o.dir||'옆'),get=probe(S),idle=get(),tall=idle.head[1]-Math.min(idle.ftR[1],idle.ftL[1]);
  e.maxHp=e.hp=100000;for(let i=0;i<5;i++){e.hp-=400;e.flash=.2;S.run(2,1/60);e.flash=0;S.run(28,1/60);}S.run(150,1/60);const rest=get(),gap=move==='twin'?GAP:0,end=sp.windup+sp.active+gap+sp.recovery,F=[];
  e.attack={angle:S.dir,elapsed:0,windup:sp.windup,castWindup150:sp.windup,duration:end,...(o.plain?{}:{r4093:{move,...sp}})};let hit=o.hit;
  for(let i=0;i*dt<end+.5;i++){const t=i*dt;if(e.attack){e.attack.elapsed=t;if(t>=end||o.keep===false&&t>sp.windup+sp.active+gap)e.attack=null;}if(o.walk&&t>sp.windup+sp.active)e.moving=true;if(o.tired&&t>sp.windup+sp.active+gap)e.r2360Open=1e9;e.flash=Math.max(0,(e.flash||0)-dt*2);if(hit&&t>=hit){hit=0;e.hp-=900;e.flash=.2;}S.draw(dt,e);F.push({s:t,...get()});}
- return {S,F,rest,tall,sp,end,at:t=>F.reduce((a,b)=>Math.abs(b.s-t)<Math.abs(a.s-t)?b:a),info:S.api.moveR4165?.(move,sp),off:f=>Math.abs(f.t-(S.live().A.clips[f.clip]?.m.hit??-9))};}
+ return {S,F,rest,tall,sp,end,at:t=>F.reduce((a,b)=>Math.abs(b.s-t)<Math.abs(a.s-t)?b:a),info:S.api.moveR4165?.(move,sp,KID),off:f=>Math.abs(f.t-(S.live().A.clips[f.clip]?.m.hit??-9))};}
 const d3=(a,b)=>Math.hypot(...a.map((x,i)=>x-b[i])),hands=(a,b)=>Math.max(d3(a.handR,b.handR),d3(a.handL,b.handL));
 /** 윤곽의 차이: 엉덩이에서 본 머리와 두 손 */
 const shape=(a,b,H)=>Math.max(...['head','handR','handL'].map(k=>d3(a[k].map((x,i)=>x-a.hips[i]),b[k].map((x,i)=>x-b.hips[i]))))/H;
@@ -29,6 +31,7 @@ const shape=(a,b,H)=>Math.max(...['head','handR','handL'].map(k=>d3(a[k].map((x,
   const w=r.F.filter(f=>f.s>=sp.windup-.105&&f.s<=sp.windup-.01),hold=Math.max(...w.map(f=>hands(f,w[0])))/tall;ok(hold<.045,`${nm}: 예고 끝에 멈춰 힘을 모음`,r3(hold));
   const a=r.at(sp.windup),b=r.at(c1),go=hands(a,b)/tall/(b.s-a.s),slow=hands(r.at(sp.windup*.5),a)/tall/(sp.windup*.5);ok(go>3.2&&go>slow*4,`${nm}: 한 번에 터짐(초당 키의 몇 배, 모을 때)`,[r3(go),r3(slow)]);
   ok(r.off(b)<.035,`${nm}: 닿는 순간의 자세로 닿음`,[b.clip,r3(b.t)]);
+  if(B9.sword){const R9=d3(a.handR,b.handR)/tall,L9=d3(a.handL,b.handL)/tall;ok(R9>.18&&R9>L9*1.15,`${nm}: 칼 든 손이 친다(칼 든 손, 빈손이 움직인 거리)`,[r3(R9),r3(L9)]);const u=[Math.cos(r.S.dir),Math.sin(r.S.dir)],go9=((b.head[0]-r.rest.head[0])*u[0]+(b.head[2]-r.rest.head[2])*u[1])/tall*(dir==='왼쪽'?-1:1)/* 왼쪽은 다 그린 그림을 뒤집는다 */;ok(go9>.02&&go9<.45,`${nm}: 닿는 순간 몸은 나아가되 상대를 뚫고 지나가지 않음(머리가 나아간 거리, 키의 몫)`,r3(go9));}
   const s0=r.end-sp.recovery,low=r.F.filter(f=>f.s>s0+sp.recovery*.08&&f.s<s0+sp.recovery*.5),drop=(r.rest.head[1]-low.reduce((q,f)=>q+f.head[1],0)/low.length)/tall;ok(drop>.05,`${nm}: 빈틈의 앞 절반 동안 머리가 낮음(키의 몫)`,r3(drop));
   const z=r.F.at(-1);ok(hands(z,r.rest)/tall<.2&&Math.abs(z.head[1]-r.rest.head[1])/tall<.05,`${nm}: 끝나면 선 자세로`,[r3(hands(z,r.rest)/tall),r3((z.head[1]-r.rest.head[1])/tall)]);
   let jump=0,jt=0;for(let i=1;i<r.F.length;i++){const f=r.F[i],g=r.F[i-1];if(f.s>sp.windup-.02&&f.s<c1+.05||m==='twin'&&Math.abs(f.s-c1-GAP)<.12||f.set!==g.set/* 그림이 바뀌며 겹쳐 넘어가는 장면 */)continue;const q=d3(f.head,g.head)/tall;if(q>jump){jump=q;jt=f.s;}}ok(jump<.06,`${nm}: 머리가 한 장면에 튀지 않음(키의 몫, 때)`,[r3(jump),r3(jt)]);}
@@ -45,4 +48,4 @@ const shape=(a,b,H)=>Math.max(...['head','handR','handL'].map(k=>d3(a[k].map((x,
  if(part(2)){const a=await play('chop',{plain:true}),b=await play('없는이름');ok(/atk[12]/.test(a.at(.6).clip)&&a.F.every((f,i)=>f.clip===b.F[i].clip&&Math.abs(f.t-b.F[i].t)<1e-6),'값이 없거나 모르는 이름이면 예전 동작 그대로',a.at(.6).clip);}
  if(part(3)){const [S,e]=await open('옆'),get=probe(S),r0=get(),H=r0.head[1]-Math.min(r0.ftR[1],r0.ftL[1]),i=S.api.act(e,'stagger',{hold:1.2}),F=[];for(let k=0;k<96;k++){S.draw(1/60,e);F.push(get());}const lo=Math.min(...F.slice(12,54).map(f=>f.head[1])),back=Math.max(...F.slice(2,14).map(f=>d3(f.head,r0.head)));
   ok(i&&Math.abs(i.dur-1.2)<1e-6,'stagger: 1.2초',i&&i.dur);ok(back/H>.08,'stagger: 맞는 순간 크게 젖혀짐',r3(back/H));ok((r0.head[1]-lo)/H>.16,'stagger: 무릎이 꺾이며 낮아짐',r3((r0.head[1]-lo)/H));ok(Math.abs(F[80].head[1]-r0.head[1])/H<.06,'stagger: 끝나면 다시 섬',r3((F[80].head[1]-r0.head[1])/H));}
- console.log(`\nR4165 문지기 동작: ${n-fail}/${n}${fail?' 실패 '+fail:' 모두 통과'}`);process.exit(fail?1:0);})().catch(e=>{console.log(String(e?.stack||e));process.exit(1);});
+ console.log(`\nR4165 ${B9.name} 동작: ${n-fail}/${n}${fail?' 실패 '+fail:' 모두 통과'}`);process.exit(fail?1:0);})().catch(e=>{console.log(String(e?.stack||e));process.exit(1);});

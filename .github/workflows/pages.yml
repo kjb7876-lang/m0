@@ -1816,6 +1816,7 @@ jobs:
           node r96/qa/r4160/reel-cpu-check.cjs
           node r96/qa/r4160/clip-time-cpu-check.cjs
           node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
+          BOSS=violetangel node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
           node r96/qa/r4160/chain-cpu-check.cjs
           node r96/qa/r4160/root-arm-cpu-check.cjs
           node r96/qa/r4160/back-strike-cpu-check.cjs
