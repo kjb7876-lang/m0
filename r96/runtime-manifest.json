@@ -37399,8 +37399,8 @@
     },
     {
       "path": "assets/r1590/samong-s04-spirit-jiyeon.glb",
-      "bytes": 814264,
-      "sha256": "446d7526e7781843ba3c706c15a0d072cb781e4e18ba5209fd757f3597ef7156"
+      "bytes": 728048,
+      "sha256": "1909e8d370ad119b76498f56692625c21c4d629c225f4f31480f632ffa22f989"
     },
     {
       "path": "assets/r1590/samong-s04-spirit-minjae.glb",
@@ -109259,7 +109259,7 @@
     }
   ],
   "fileCount": 21851,
-  "totalBytes": 3141837703,
+  "totalBytes": 3141751487,
   "webHTMLSha256": "10270ea793e14954d22839752113015e2ee50b72328163e8aeeac1bcea2b0049",
   "largest": [
     {
