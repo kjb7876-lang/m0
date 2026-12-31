@@ -3,3 +3,6 @@ node:internal/modules/cjs/loader:1433
   ^
 
 Error: Cannot find module './watch.js'
+
+== 늦게 서는 덧씌우기(DOMContentLoaded)를 켜기 전
+FAIL 브라우저처럼 늦게 서는 덧씌우기까지 켜져 있음(자리 없이 다시 들어가면 닫힌 보스 구역이 아니라 들머리에 섬) 닫힌 보스 구역에 섬 15.5,13.5

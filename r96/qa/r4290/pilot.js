@@ -37,8 +37,8 @@ function skip(){for(let i=0;i<200&&storyScene;i++)advanceScene();if(modal&&!stor
 // 덧씌우기들이 스스로 센 오류도 본다. 처음 켰을 때의 값에서 늘어난 것만
 const ERR=()=>{const m={};for(const k of S.keys){const o=window[k];let s=null;try{s=typeof o.stats==='function'?o.stats():null;if(!s||!('errors' in s)){const i=o.inspect();s={...i,...(i.stats||{}),lastError:i.lastError??i.stats?.lastError};}}catch(_){}const n=Array.isArray(s?.errors)?s.errors.length:s?.errors;if(n>0)m[k]=[n,s.lastError||(Array.isArray(s.errors)?s.errors.at(-1):'')];}return m;};
 function errors(){const out=errors.q.splice(0);while(S.eN<window.__botErrors().length)out.push(window.__botErrors()[S.eN++]);if(S.n%30===0)for(const [k,[n,m]] of Object.entries(ERR()))if(n>(S.e0[k]||0)){S.e0[k]=n;out.push(k.replace(/^__STORYWORLD_|__$/g,'')+': '+(typeof m==='string'?m:JSON.stringify(m)||'오류 셈 늘어남'));}return typeof KeyboardEvent==='function'?out:out.filter(m=>!FAKE.test(m));}errors.q=[];
-// Node 하네스에 없는 브라우저 기능 탓에 나는 오류는 게임 고장이 아니다(MANUAL_R274 의 style 은 innerHTML 로 만든 자식이 없어서. 브라우저에서는 안 남을 확인)
-const FAKE=/NodeFilter|insertBefore|cloneNode|\.before is not|createElementNS|is not a constructor|\.(getClientRects|matches|go) is not a function|MANUAL_R274: .*reading 'style'|WebGL|getContext/;
+// Node 하네스에 없는 브라우저 기능 탓에 나는 오류는 게임 고장이 아니다(MANUAL_R274 의 style·FIRST_DUEL_R2071 의 className 은 innerHTML 로 만든 자식이 없어서. 브라우저에서는 안 남을 확인)
+const FAKE=/NodeFilter|insertBefore|cloneNode|\.before is not|createElementNS|is not a constructor|\.(getClientRects|matches|go) is not a function|MANUAL_R274: .*reading 'style'|FIRST_DUEL_R2071: .*setting 'className'|WebGL|getContext/;
 window.__botErrors=()=>errorsList();const errorsList=(0,eval)('(()=>errors)');
 function frame(){const p=player,R=ST('MOB_RULES_R2680'),slow=S.n%6===0,dirs=[...S.held].filter(k=>k[0]==='A'),rows=[];
  for(const e of room.enemies){const o=S.mob.get(e)||{};S.mob.set(e,o);if(e.spawnState!==undefined&&e.spawnState!=='active'&&e.hp>0)continue;if(!(e.hp>0)&&o.gone)continue;o.gone=!(e.hp>0);const d=hyp(e.x-p.x,e.y-p.y),big=!!(e.boss||e.midboss||e.persona||e.wardChampionR81);
