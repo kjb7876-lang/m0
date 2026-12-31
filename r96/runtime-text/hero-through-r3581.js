@@ -4,11 +4,12 @@
 //  · 영웅보다 앞에 선 적들이 영웅 몸을 3할 넘게 덮으면, 장면을 다 그린 뒤 영웅만 제 색 그대로 옅게(최대 .62) 한 번 더 그린다. 덮이지 않은 곳은 같은 색 위에 같은 색이라 달라지지 않는다.
 //  · 깊이만 먼저 그려 몸 안쪽이 겹쳐 비치지 않게 한다. 덮는 만큼 .15초에 걸쳐 나타나고 사라진다. 몹은 옅게 하지 않으므로 누가 때리는지는 그대로 보인다.
 //  · 가려지지 않을 때는 적 자리만 세고(그리기 추가 없음), 가려졌을 때만 영웅 두 번을 더 그린다.
+//  · R4095: 3D 보스는 서 있는 상자가 아니라 지금 자세의 뼈로 센다(기준 싸움, 사용자 2026-12-31 "응그러면 다크소울이나 하데스쪽느낌으로"). 까닭: 뿌리의 문지기가 앞으로 숙이면 환도가 통째로 사라져도 상자는 옆에 있어 덮인 몫이 0 이었다.
 //  판정·자리·몹 그림은 그대로. 끄기: localStorage storyworld.r3581.through='off'. 미검증: 실제 그래픽카드·휴대폰·자연 플레이.
 (()=>{'use strict';
 if(typeof window==='undefined'||window.__STORYWORLD_HERO_THROUGH_R3581__)return;
 const REV='R3581-hero-through-1',KEY='storyworld.r3581.through',BIT=1<<28,LAST=8;
-const C=Object.freeze({FROM:.3,FULL:.75,MAX:.62,MIN:.4,TAU:.06,WIDE:.42,FRONT:.12,NX:4,NY:6});
+const C=Object.freeze({FROM:.3,FULL:.75,MAX:.62,MIN:.4,TAU:.06,WIDE:.42,FRONT:.12,NX:4,NY:6,NEAR:4});
 const fin=v=>typeof v==='number'&&Number.isFinite(v),clamp=(v,a,b)=>v<a?a:v>b?b:v,G=(f,d)=>{try{const v=f();return v===undefined?d:v;}catch(_){return d;}};
 let on=G(()=>localStorage.getItem(KEY),null)!=='off',a=0,at=NaN,cover=0,hero=null,seek=-9;
 const stats={ghosts:0,errors:0};let lastError=null;const fail=e=>{stats.errors++;lastError=String(e?.stack||e).slice(0,300);};
@@ -16,9 +17,14 @@ const three=()=>G(()=>window.__STORYWORLD_PHASE1__.controller.state.three,null);
 /** 상자들이 영웅 상자를 덮는 몫(0~1). 격자 점으로 세어 겹쳐 선 몹을 두 번 세지 않는다 */
 function covered(b,L){let k=0;for(let i=0;i<C.NX;i++)for(let j=0;j<C.NY;j++){const x=b[0]+(b[2]-b[0])*(i+.5)/C.NX,y=b[1]+(b[3]-b[1])*(j+.5)/C.NY;if(L.some(q=>x>=q[0]&&x<=q[2]&&y>=q[1]&&y<=q[3]))k++;}return k/(C.NX*C.NY);}
 const want=c=>c<C.FROM?0:C.MIN+(C.MAX-C.MIN)*clamp((c-C.FROM)/(C.FULL-C.FROM),0,1);
+/** 3D 보스의 살: 뼈와 뼈 사이를 이어 만든 상자들. [뼈, 뼈, 앞쪽 굵기, 뒤쪽 굵기](높이 1 = 게임 한 칸) */
+const LIMBS=[['head','chest',.3,.42],['chest','hips',.42,.38],['armR','foreR',.24,.22],['foreR','handR',.22,.34],['armL','foreL',.24,.22],['foreL','handL',.22,.34],['hips','shR',.32,.2],['hips','shL',.32,.2],['shR','ftR',.2,.18],['shL','ftL',.2,.18]];
+function limbs(e,L){const B=window.__STORYWORLD_BOSS3D_R1590__;if(typeof B?.at!=='function'||!B.takes?.(e))return;const c=three()?.camera,u=c?.projectionMatrix?.elements?.[5]*c?.matrixWorldInverse?.elements?.[5]*H/2;if(!(u>0))return;
+ const got={},pt=n=>{if(n in got)return got[n];const p=B.at(e,n),q=p&&project(p.x,p.y),v=q&&[q.x,q.y-(p.h+(p.floor||0))*u];return got[n]=v&&fin(v[0]+v[1])?v:null;};
+ for(const [m,n,r0,r1] of LIMBS){const a=pt(m),b=pt(n);if(!a||!b)continue;const k=Math.max(1,Math.min(6,Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/(u*.3))));for(let i=0;i<=k;i++){const t=i/k,x=a[0]+(b[0]-a[0])*t,y=a[1]+(b[1]-a[1])*t,r=(r0+(r1-r0)*t)*u;L.push([x-r,y-r,x+r,y+r]);}}}
 function measure(){const p=G(()=>player,null),r=G(()=>room,null),at0=window.__STORYWORLD_HIT_CENTER_R259__;if(!p||!(p.hp>0)||!Array.isArray(r?.enemies)||r.towerR1431===true||!at0||!G(()=>started,true))return 0;
  const h=actorHeight(),q=project(p.x,p.y);if(!(h>0)||!fin(q?.x+q?.y))return 0;const b=[q.x-h*C.WIDE/2,q.y-h,q.x+h*C.WIDE/2,q.y],L=[],d=p.x+p.y+C.FRONT;
- for(const e of r.enemies){if(!(e.hp>0)||!(e.x+e.y>d)||Math.abs(e.x-p.x)+Math.abs(e.y-p.y)>9)continue;const v=at0.centreOf(e);if(!v||!fin(v.cx+v.w+v.top+v.bottom))continue;/* 몸은 상자를 다 채우지 않는다: 양옆 1할, 위 1할을 뺀다 */const x=v.w*.4,y=v.top+(v.bottom-v.top)*.1;if(v.cx+x>b[0]&&v.cx-x<b[2]&&v.bottom>b[1]&&y<b[3])L.push([v.cx-x,y,v.cx+x,v.bottom]);}
+ for(const e of r.enemies){if(!(e.hp>0)||!(e.x+e.y>d)||Math.abs(e.x-p.x)+Math.abs(e.y-p.y)>9)continue;const v=at0.centreOf(e);if(!v||!fin(v.cx+v.w+v.top+v.bottom))continue;/* 몸은 상자를 다 채우지 않는다: 양옆 1할, 위 1할을 뺀다 */const x=v.w*.4,y=v.top+(v.bottom-v.top)*.1;if(v.cx+x>b[0]&&v.cx-x<b[2]&&v.bottom>b[1]&&y<b[3])L.push([v.cx-x,y,v.cx+x,v.bottom]);if(Math.hypot(e.x-p.x,e.y-p.y)<C.NEAR)G(()=>limbs(e,L));}
  return L.length?covered(b,L):0;}
 function step(){const t=G(()=>time,0);if(t===at)return;const dt=t>at?Math.min(.1,t-at):.016;at=t;cover=measure();const w=want(cover);a+=(w-a)*(1-Math.exp(-dt/C.TAU));if(w===0&&a<.03)a=0;}
 const NAME=/^r1305-.+-3d-shared$/;
