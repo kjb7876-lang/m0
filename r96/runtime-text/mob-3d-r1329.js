@@ -196,6 +196,7 @@ function animate(i,e,dead,t,alpha){
  const pose=choosePose(i,e,dead,t);if(pose!==i.pose){i.pose=pose;i.poseT=0;if(!LOOP.has(pose))i.actions[pose].a.reset();}else i.poseT+=dt;
  let tx=NaN;if(e&&!dead){const dx=Number(e.moveDX)||0,dy=Number(e.moveDY)||0;if(pose==='walk'&&Math.hypot(dx,dy)>1e-5)tx=Math.atan2(dx,dy);
   else{tx=atkYaw(e);if(!Number.isFinite(tx)&&typeof player==='object'&&player)tx=Math.atan2(Number(player.x)-e.x,Number(player.y)-e.y);}}
+ if(e&&!dead)tx=window.__STORYWORLD_ENEMY_FACE_R444__?.heading?.(e,atkYaw(e))??tx;/* R4270 밀린 쪽·끼인 걸음을 따라 도리도리하지 않게 */
  if(Number.isFinite(tx)){if(!Number.isFinite(i.yaw))i.yaw=tx;let df=tx-i.yaw;while(df>Math.PI)df-=Math.PI*2;while(df<-Math.PI)df+=Math.PI*2;i.yaw+=df*Math.min(1,dt*YAW_RATE);}
  let ry=Number.isFinite(i.yaw)?i.yaw:0;const fc=Number(KINDS[i.kind]?.faceCam);
  // R1329c: 핵(+Z)이 몸 앞인 사물형 모델은 카메라 쪽에서 ±faceCam 라디안까지만 돌린다(2D 원화처럼 핵이 보이게).
