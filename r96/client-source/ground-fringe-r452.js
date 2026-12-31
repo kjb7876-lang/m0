@@ -11,11 +11,13 @@
 //    없는 지역은 벽 밑 바닥 쪽에. R169 길 칸·문·제단·목표·입구·소품 둘레는 비운다(길은 그대로 보인다).
 //  · 그리기: 한 지역의 모든 포기를 판 한 묶음(메시 1개, 그리기 1번)으로 — 카메라를 향한 판(R204 풀과 같은 모양), 밑동은 조금 어둡게.
 //    R451 국지 조명이 같은 빛을 입힌다(세운 판 → 앞 바닥 빛). 충돌·판정·길찾기·저장은 바꾸지 않는다(그림만).
+//  · R4092: 영웅 앞(카메라 쪽)에서 몸을 덮는 포기는 옆으로 누우며 낮아진다. 둑 바위는 영웅 둘레가 비치는데(R204) 풀은 그대로여서,
+//    늪지대에서 바닥 40곳 가운데 5곳은 풀이 영웅 몸을 30~75% 덮었다. 꼭짓점 셰이더 몇 줄뿐이라 그리기 횟수는 같다. 끄기는 풀과 같은 스위치.
 //  끄기: localStorage['storyworld.r452.fringe']='{"on":false}' (다음 지역부터).
 (()=>{'use strict';
 if(window.__STORYWORLD_GROUND_FRINGE_R452__)return;
 const A=window.StoryPhase1,C=A?.ThreeRenderer?.prototype;if(!A||!C)return;
-const REV='R452-fringe-4',KEY='storyworld.r452.fringe';
+const REV='R452-fringe-5',KEY='storyworld.r452.fringe';
 let prefs={on:true};try{const s=JSON.parse(localStorage.getItem(KEY)||'{}');if(typeof s.on==='boolean')prefs.on=s.on;}catch(_){}
 const stats={builds:0,rebuilds:0,quads:0,spots:0,skippedPath:0,skippedAvoid:0,buildMs:0,sight:0,resight:0,errors:0};let lastError=null,disposed=false;
 const fail=e=>{stats.errors++;lastError=String(e?.message||e).slice(0,200);};
@@ -86,6 +88,23 @@ function plan(cells,spec,opt={}){const S=new Set(cells.map(c=>c[0]+','+c[1])),ha
 //  한 재질에 한 번만 붙인다 — 이미 붙은 재질에 새 상태로 또 붙이면 셰이더 선언이 겹친다(시야 상태는 clearScene 에서만 새로 생기고, 그때 이 판 묶음도 새로 지어진다).
 function sight(mat,r){if(!mat||!r?.sightState24||typeof A.attachSight24!=='function'||mat.userData?.sight24)return false;
  A.attachSight24(mat,r.sightState24);stats.sight++;return true;}
+// ---- R4092 영웅 앞의 풀 눕히기 ------------------------------------------------------------------------------------
+// 포기마다 밑동(x,높이,y)과 키 hh 를 꼭짓점에 적고, 셰이더가 영웅 몸 상자(무릎~머리)와 겹치는 만큼 k(0~1)로 눕힌다. bend 와 glsl 은 같은 셈(qa/r4092 가 맞춰 본다).
+const BEND=Object.freeze({CHEST:.9,WIDE:.34,LOW:.38,HIGH:.8,HALF:.42,SOFT:.7,NEAR:.02,FULL:.42,DOWN:.8,LEAN:.4});
+const smooth=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t);},dot3=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+function bend(b,hero,ax){if(!hero||!finite(hero[0]+hero[1])||!(hero[2]>0))return 0;const c=BEND,d=[b[0]-hero[0],b[1]-c.CHEST,b[2]-hero[1]],sx=dot3(d,ax.RX),sy=dot3(d,ax.UP),fr=dot3(d,ax.BK),
+  gx=Math.max(0,Math.abs(sx)-c.WIDE-c.HALF*b[3]),gy=Math.max(0,Math.max(sy-c.HIGH,-c.LOW-sy-b[3]));
+ return(1-smooth(0,c.SOFT,Math.sqrt(gx*gx+gy*gy)))*smooth(c.NEAR,c.FULL,fr)*smooth(0,.25,b[3]+sy+c.LOW);}
+const f4=v=>{const t=(+v).toFixed(5);return v<0?'('+t+')':t;},v3=a=>'vec3('+a.map(v=>(+v).toFixed(5)).join(',')+')';
+function glsl(vs,ax){const c=BEND;return'attribute vec4 r4092Base;\nuniform vec3 r4092Hero;\n'+vs.replace('#include <begin_vertex>','#include <begin_vertex>\n{/*r4092*/'+
+ `vec3 H=vec3(r4092Hero.x,${f4(c.CHEST)},r4092Hero.y);vec3 d=r4092Base.xyz-H;float sx=dot(d,${v3(ax.RX)});float sy=dot(d,${v3(ax.UP)});float fr=dot(d,${v3(ax.BK)});`+
+ `float gx=max(0.,abs(sx)-${f4(c.WIDE)}-${f4(c.HALF)}*r4092Base.w);float gy=max(0.,max(sy-${f4(c.HIGH)},-${f4(c.LOW)}-sy-r4092Base.w));`+
+ `float k=r4092Hero.z*(1.-smoothstep(0.,${f4(c.SOFT)},sqrt(gx*gx+gy*gy)))*smoothstep(${f4(c.NEAR)},${f4(c.FULL)},fr)*smoothstep(0.,.25,r4092Base.w+sy+${f4(c.LOW)});/*r4092k*/`+
+ `float up=dot(transformed-r4092Base.xyz,${v3(ax.UP)});transformed-=${v3(ax.UP)}*(up*k*${f4(c.DOWN)});transformed+=${v3(ax.RX)}*(clamp(sx*3.,-1.,1.)*up*k*${f4(c.LEAN)});}`);}
+function bendMat(mat,ax){const u={value:[0,0,0]},before=mat.onBeforeCompile,key=mat.customProgramCacheKey;
+ mat.onBeforeCompile=function(sh,...q){if(typeof before==='function')before.call(this,sh,...q);sh.uniforms.r4092Hero=u;sh.vertexShader=glsl(sh.vertexShader,ax);};
+ mat.customProgramCacheKey=function(){return(typeof key==='function'?key.call(this):'')+'|r4092';};mat.userData.r4092=u;}
+function follow(mesh,frame){const u=mesh?.material?.userData?.r4092;if(!u)return;const h=frame.entities?.find?.(e=>e.hero),v=u.value;if(h&&finite(h.x+h.y)){v[0]=h.x;v[1]=h.y;v[2]=1;}else v[2]=0;}
 // ---- 판 묶음 만들기 ------------------------------------------------------------------------------------------------
 function build(r,frame,spec,F){const t0=performance.now(),T=r.T,L=frame.exploration,z=frame.zone,rm=typeof room!=='undefined'&&room?.exploration===L?room:null;
  const R204=window.__STORYWORLD_CAVE_R204__,useF=!!(F&&R204?.at&&R204?.topHeight);
@@ -101,13 +120,13 @@ function build(r,frame,spec,F){const t0=performance.now(),T=r.T,L=frame.explorat
  stats.skippedPath=counts.path;stats.skippedAvoid=counts.avoid;stats.spots=spots.length;
  // 카메라 방향(직교·고정 회전): 판은 화면과 평행(Sprite 와 같음) — 오른쪽·위 벡터. 법선은 카메라 쪽 수평(R451 이 세운 면으로 비춘다).
  r.camera.updateMatrixWorld();const e=r.camera.matrixWorld.elements,RX=[e[0],e[1],e[2]],UP=[e[4],e[5],e[6]],BK=[e[8],0,e[10]],bl=Math.hypot(BK[0],BK[2])||1;BK[0]/=bl;BK[2]/=bl;
- const pos=[],uv=[],col=[],nor=[],idx=[];let quads=0;
+ const pos=[],uv=[],col=[],nor=[],root=[],idx=[];let quads=0;
  const quad=(x,y,h,part,k,tint)=>{if(quads>=MAX_QUADS)return;const b=part.box,w=part.w*k/PPU,hh=part.h*k/PPU*1.1,cx=b.cx/part.w,cy=(b.y1-4)/part.h;// 밑동 기준점(그림 아래 끝)
   const base=pos.length/3;
   for(const[sx,sy]of[[0,0],[1,0],[1,1],[0,1]]){const ox=(sx-cx)*w,oy=(cy-sy)*hh;// sy=0 → 그림 위(캔버스 y 작음)
    pos.push(x+RX[0]*ox+UP[0]*oy,h+RX[1]*ox+UP[1]*oy,y+RX[2]*ox+UP[2]*oy);
    uv.push(sx*part.w/atlas.W,1-(part.y+sy*part.h)/atlas.H);
-   const ao=sy===1?.62:1;col.push(tint[0]*ao,tint[1]*ao,tint[2]*ao);nor.push(BK[0],0,BK[2]);}
+   const ao=sy===1?.62:1;col.push(tint[0]*ao,tint[1]*ao,tint[2]*ao);nor.push(BK[0],0,BK[2]);root.push(x,h,y,cy*hh);}
   idx.push(base,base+3,base+1,base+1,base+3,base+2);quads++;};
  const roof=r.__r204?.zone===z?r.__r204.roof:null;
  for(const s of spots){
@@ -118,9 +137,10 @@ function build(r,frame,spec,F){const t0=performance.now(),T=r.T,L=frame.explorat
    quad(x,y,s.h+(i?.01:0),part,k,[clamp(spec.tint[0]*v+warm,0,1.2),clamp(spec.tint[1]*v,0,1.2),clamp(spec.tint[2]*v-warm,0,1.2)]);}}
  if(!quads)return null;
  const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
- geo.setAttribute('color',new T.Float32BufferAttribute(col,3));geo.setAttribute('normal',new T.Float32BufferAttribute(nor,3));geo.setIndex(idx);geo.computeBoundingSphere();
+ geo.setAttribute('color',new T.Float32BufferAttribute(col,3));geo.setAttribute('normal',new T.Float32BufferAttribute(nor,3));geo.setAttribute('r4092Base',new T.Float32BufferAttribute(root,4));geo.setIndex(idx);geo.computeBoundingSphere();
  const tex=new T.CanvasTexture(atlas.canvas);tex.colorSpace=T.SRGBColorSpace;tex.generateMipmaps=true;tex.minFilter=T.LinearMipmapLinearFilter;tex.magFilter=T.LinearFilter;
  const mat=new T.MeshBasicMaterial({map:tex,vertexColors:true,alphaTest:.4,transparent:false,depthWrite:true,side:T.DoubleSide,toneMapped:false});
+ bendMat(mat,{RX,UP,BK:[e[8],e[9],e[10]]});
  sight(mat,r);                                                                   // 장면에 붙기 전(첫 컴파일부터 시야 마스크)
  const mesh=new T.Mesh(geo,mat);mesh.name='r452-fringe';mesh.layers.set(2);mesh.renderOrder=-24;mesh.userData.presentationOnly=true;mesh.userData.r452=true;
  for(const x of[geo,mat,tex])r.spatialResources?.add?.(x);r.spatialRoot.add(mesh);
@@ -133,7 +153,7 @@ function propSig(rm){let n=0,h=0;for(const p of rm?.props||[])if(p&&p.visible!==
 const REBUILD_MAX=4,CHECK_MS=500;
 function drop(r,st){const m=st?.mesh;if(!m)return;st.mesh=null;try{r.spatialRoot?.remove?.(m);for(const x of[m.geometry,m.material?.map,m.material]){if(!x)continue;r.spatialResources?.delete?.(x);x.dispose?.();}}catch(e){fail(e);}}
 function update(r,frame){if(disposed||!prefs.on||frame?.layer!=='STORY'||!r.spatialBuilt||!r.spatialRoot||!frame.exploration?.floorCells?.length)return;
- const st=r.__r452,z=frame.zone;if(st&&st.gen===r.sceneGeneration&&st.zone===z){if(st.mesh&&!st.mesh.parent)r.spatialRoot.add(st.mesh);
+ const st=r.__r452,z=frame.zone;if(st&&st.gen===r.sceneGeneration&&st.zone===z){if(st.mesh&&!st.mesh.parent)r.spatialRoot.add(st.mesh);follow(st.mesh,frame);
   if(st.mesh&&sight(st.mesh.material,r)){st.mesh.material.needsUpdate=true;stats.resight++;}  // 지을 때 시야 상태가 아직 없었음 → 붙이고 한 번 다시 컴파일
   if(st.spec&&st.rebuilds<REBUILD_MAX){const t=performance.now();if(t>=st.nextCheck){st.nextCheck=t+CHECK_MS;const rm=typeof room!=='undefined'&&room?.exploration===frame.exploration?room:null;
    const sig=rm?propSig(rm):st.psig;if(sig!==st.psig){drop(r,st);st.psig=sig;st.rebuilds++;stats.rebuilds++;try{st.mesh=build(r,frame,st.spec,st.F);}catch(e){fail(e);}}}}
@@ -144,7 +164,7 @@ function update(r,frame){if(disposed||!prefs.on||frame?.layer!=='STORY'||!r.spat
  // R204 둔덕 지역은 그 지형이 다 지어진 뒤(거리장) — 꺼져 있으면 거리장 없이 벽 밑에만
  const R204=window.__STORYWORLD_CAVE_R204__;let F=null;
  if(R204?.zones?.includes?.(z)&&R204?.inspect?.()?.prefs?.on!==false){const s4=r.__r204;if(!s4||s4.zone!==z||s4.gen!==r.sceneGeneration||s4.pending)return;if(!s4.failed)F=s4.F||null;}
- let mesh=null;const psig=propSig(rm);try{mesh=build(r,frame,spec,F);}catch(e){fail(e);}
+ let mesh=null;const psig=propSig(rm);try{mesh=build(r,frame,spec,F);follow(mesh,frame);}catch(e){fail(e);}
  r.__r452={gen:r.sceneGeneration,zone:z,mesh,withField:!!F,spec,F,psig,rebuilds:0,nextCheck:performance.now()+CHECK_MS};}
 const wrappedTargets=new WeakSet();
 function wrapFn(fn){const w=function(frame){try{if(!disposed&&this?.T&&this.scene&&this.__r452Frame!==frame){this.__r452Frame=frame;update(this,frame);}}catch(e){fail(e);}
@@ -156,6 +176,6 @@ const timer=typeof setInterval==='function'?setInterval(wrapAll,500):0;wrapAll()
 function set(p={}){if(typeof p.on==='boolean')prefs.on=p.on;try{localStorage.setItem(KEY,JSON.stringify(prefs));}catch(_){}
  try{const r=window.__STORYWORLD_PHASE1__?.controller?.state?.three;if(r?.__r452?.mesh)r.__r452.mesh.visible=prefs.on;}catch(_){}return{...prefs};}
 function dispose(){disposed=true;if(timer)clearInterval(timer);try{const r=window.__STORYWORLD_PHASE1__?.controller?.state?.three;if(r?.__r452)drop(r,r.__r452);if(r)r.__r452=null;}catch(_){}}
-window.__STORYWORLD_GROUND_FRINGE_R452__=Object.freeze({revision:REV,storageKey:KEY,families:FAM,art:ART,plan,specFor,noFringe:[...NO_FRINGE],set,dispose,
+window.__STORYWORLD_GROUND_FRINGE_R452__=Object.freeze({revision:REV,storageKey:KEY,families:FAM,art:ART,plan,part:Object.freeze({BEND,bend,glsl}),specFor,noFringe:[...NO_FRINGE],set,dispose,
  inspect:()=>{const r=window.__STORYWORLD_PHASE1__?.controller?.state?.three,st=r?.__r452;return{revision:REV,prefs:{...prefs},art:artState,zone:st?.zone||null,skip:st?.skip||null,withField:!!st?.withField,quads:st?.mesh?stats.quads:0,rebuilds:st?.rebuilds||0,sightMasked:!!st?.mesh?.material?.userData?.sight24,stats:{...stats},lastError,collisionChanged:false,gameplayChanged:false,finalArt:false};}});
 })();

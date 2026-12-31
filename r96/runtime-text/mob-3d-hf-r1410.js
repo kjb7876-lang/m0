@@ -608,6 +608,7 @@ function load(id){
   let card=null;if(isCard(id)){gltf.scene.traverse(o=>{if(o.userData?.card)card=o.userData.card;});if(!card)throw Error(id+' GLB 에 card 값 없음');card={...card,clips:{}};
    for(const v of CARD_VIEWS)card.clips[v]=Object.fromEntries(Object.keys(clips).map(q=>[q,gltf.animations.find(a=>a.name.toLowerCase()===q+v.toLowerCase())]));for(const v of CARD_VIEWS)for(const [p,c] of Object.entries(card.clips[v]))if(!c)throw Error(id+' GLB 에 클립 없음: '+p+v);Object.assign(clips,card.clips.S);}
   for(const [p,c] of Object.entries(clips))if(!c)throw Error(id+' GLB 에 클립 없음: '+p);
+  await window.__STORYWORLD_STRIKE_HAND_R4200__?.turn?.();/* R4200: 한꺼번에 읽어도 한 장면에 하나씩 */
   await shadeModel(gltf.scene,KINDS[id].glb);
   repaint(gltf.scene,skin);
   // R1450g(12-09, R1369 이펙트 투명도): assets/r1450/ ASTRA4 GLB 의 fx-* 재질(공격 이펙트 도형)은 불투명 단색이 아니라 가산·투명 .3, 먹선 없음.
@@ -615,7 +616,10 @@ function load(id){
   const cache=new Map();gltf.scene.traverse(o=>{if(!o.isMesh)return;const one=src=>{if(!cache.has(src)){const m=tone(src,id);if(isFx(src)){m.opacity=FX_ALPHA;m.blending=T.AdditiveBlending;m.depthWrite=false;m.alphaTest=0;m.userData.r1450Fx=true;}cache.set(src,m);}return cache.get(src);};o.material=Array.isArray(o.material)?o.material.map(one):one(o.material);if((Array.isArray(o.material)?o.material:[o.material]).some(m=>m.userData?.r1450Fx))o.userData.r1450Fx=true;});
   gltf.scene.updateMatrixWorld(true);const box=new T.Box3().setFromObject(gltf.scene,true);const minY=Number.isFinite(box.min.y)?Math.min(0,box.min.y):0;
   const fin=v=>Number.isFinite(v)?v:0;if(castClip)clips.cast=castClip;
-  Object.assign(k,{state:'ready',scene:gltf.scene,clips,card,SU:M.SU,mats:[...cache.values()],ink:new Map(),minY,height:Math.max(.2,Number.isFinite(box.max.y)?box.max.y-minY:1.7),
+  /* R4201: 기둥처럼 서 있던 몹은 팔을 벌린 싸움 자세로 */if(!card)window.__STORYWORLD_MOB_BOLD_R4201__?.stance?.(id,{scene:gltf.scene,clips,T,height:box.max.y-box.min.y,at:clips.attack.duration*(STRIKE[id]||.5)});
+  /* R4200: 준비할 때 빈손을 내밀지 않게 하고 치는 손끝을 기억한다 */const hand=card?null:window.__STORYWORLD_STRIKE_HAND_R4200__?.tune?.({scene:gltf.scene,attack:clips.attack,idle:clips.idle,T,at:clips.attack.duration*(STRIKE[id]||.5)})||null;
+  /* R4201: 예고는 크게 당기고 맞으면 크게 젖혀지게 한 번 굽는다 */if(!card)window.__STORYWORLD_MOB_BOLD_R4201__?.tune?.(id,{scene:gltf.scene,attack:clips.attack,hit:clips.hit,T,at:clips.attack.duration*(STRIKE[id]||.5),hand,height:box.max.y-box.min.y});
+  Object.assign(k,{hand,state:'ready',scene:gltf.scene,clips,card,SU:M.SU,mats:[...cache.values()],ink:new Map(),minY,height:Math.max(.2,Number.isFinite(box.max.y)?box.max.y-minY:1.7),
    rest:{x0:fin(box.min.x),x1:fin(box.max.x),z0:fin(box.min.z),z1:fin(box.max.z),h:Math.max(.2,Number.isFinite(box.max.y)?box.max.y-minY:1.7)}});
   stats.loadMs[id]=Math.round(performance.now()-t0);
  }).catch(e=>{k.state='failed';fail(e);});
@@ -849,6 +853,7 @@ function animate(i,e,dead,t,alpha){
  const pose=choosePose(i,e,dead,t);if(pose!==i.pose){if(pose==='death'||i.pose==='death')fadeBody(i,1);/* R2806: 겹쳐서 옅어진 복사본인 채로 죽으면 R2781 이 재질을 못 알아봐 흩어지지 않는다 → 원래 재질로 돌려놓고 넘긴다. 되살아날 때도 먼저 돌린다 */i.pose=pose;i.poseT=0;i.strikeT=0;i.strikeRw=0;if(!LOOP.has(pose))i.actions[pose].a.reset();}else i.poseT+=dt;
  let tx=NaN;if(e&&!dead){const dx=Number(e.moveDX)||0,dy=Number(e.moveDY)||0;if(pose==='walk'&&Math.hypot(dx,dy)>1e-5)tx=Math.atan2(dx,dy);
   else{tx=atkYaw(e);if(!Number.isFinite(tx)&&typeof player==='object'&&player)tx=Math.atan2(Number(player.x)-e.x,Number(player.y)-e.y);}}
+ if(e&&!dead)tx=window.__STORYWORLD_ENEMY_FACE_R444__?.heading?.(e,atkYaw(e))??tx;/* R4270 밀린 쪽·끼인 걸음을 따라 도리도리하지 않게 */
  // R1414: 앞면이 넓고 옆이 얇은 보스(오르간 합창체)는 2D 처럼 늘 정면에 가깝게 — 걷지 않을 때 화면 아래(카메라 쪽, yaw π/4)로 FRONT 비율만큼 끌어당긴다.
  const fw=FRONT[i.kind]||0;if(fw>0&&pose!=='walk'&&Number.isFinite(tx)){let d=CAM_YAW-tx;while(d>Math.PI)d-=Math.PI*2;while(d<-Math.PI)d+=Math.PI*2;tx+=d*fw;}
  if(Number.isFinite(tx)){if(!Number.isFinite(i.yaw))i.yaw=tx;let df=tx-i.yaw;while(df>Math.PI)df-=Math.PI*2;while(df<-Math.PI)df+=Math.PI*2;i.yaw+=df*Math.min(1,dt*YAW_RATE);}
@@ -944,7 +949,7 @@ function inspect(){const list=[...inst.values()];return {revision:REV,on,active:
 function preload(){if(!T){const r=currentHost();if(r)T=r.T;}for(const id of Object.keys(KINDS))load(id);return Object.keys(KINDS).length;}
 // R4070: 바로 앞 장면에 3D 몸으로 섰고, 2D 그림에서 더 읽을 것(크기 재기·그림 색·투명도)이 없는 몹인가. 참이면 index.html 이 2D 명령을 장면마다 새로 모으지 않는다.
 function solid(e){const i=e&&inst.get(String(e.id));return !!i&&active()&&i.solidR4070===stats.frames&&i.deadAt==null&&!i.card&&!KINDS[i.kind]?.boss&&Number.isFinite(i.targetU)&&i.hs.length>=6&&!i.guess&&(!(i.cellU>0)||!i.csP||i.calmR4070===true&&(!i.goalU||i.goalU===i.cellU));}
-window.__STORYWORLD_MOB3D_R1410__=Object.freeze({revision:REV,solid,rest:v=>OFF_R3690.on=v!==false,/* R3690 견주기용 */step:id=>movedOf(inst.get(String(id))),kinds:Object.freeze(Object.fromEntries(Object.entries(KINDS).map(([k,v])=>[k,v.glb]))),names:Object.freeze(Object.fromEntries(Object.entries(KINDS).map(([k,v])=>[k,v.name]))),on:()=>on,set,inspect,measure,preload,eyeMatrix,turn,flipped,wide,artScale,sizeOf:scaleFor,steadyPx,place,sizeRe:id=>KINDS[id]?.size||null,choosePose,atkYaw,shells,fadeLevel,fadeBody,tintBody,isCard,cardView,cardArt,cardMap,cardSize,settleSize,sizeFrom,cardLift,seeLevel,warm:id=>{try{if(!T){const r=currentHost();if(r)T=r.T;}if(!KINDS[id]||!KINDS[id].glb)return false;load(id);return true;}catch(_){return false;}},kindOf:id=>memo.get(String(id))||null,grounded:e=>!!(e&&active()&&NEW3D[memo.get(String(e.id))]?.ground),strikeTime,
+window.__STORYWORLD_MOB3D_R1410__=Object.freeze({revision:REV,solid,rest:v=>OFF_R3690.on=v!==false,/* R3690 견주기용 */step:id=>movedOf(inst.get(String(id))),kinds:Object.freeze(Object.fromEntries(Object.entries(KINDS).map(([k,v])=>[k,v.glb]))),names:Object.freeze(Object.fromEntries(Object.entries(KINDS).map(([k,v])=>[k,v.name]))),on:()=>on,set,inspect,measure,preload,eyeMatrix,turn,flipped,wide,artScale,sizeOf:scaleFor,steadyPx,place,sizeRe:id=>KINDS[id]?.size||null,choosePose,atkYaw,shells,fadeLevel,fadeBody,tintBody,isCard,cardView,cardArt,cardMap,cardSize,settleSize,sizeFrom,cardLift,seeLevel,warm:id=>{try{if(!T){const r=currentHost();if(r)T=r.T;}if(!KINDS[id]||!KINDS[id].glb)return false;load(id);return true;}catch(_){return false;}},kindOf:id=>memo.get(String(id))||null,grip:id=>{const i=inst.get(String(id));return i?window.__STORYWORLD_STRIKE_HAND_R4200__?.screen?.(i,kinds[i.kind]?.hand,hostRenderer)||null:null;},grounded:e=>!!(e&&active()&&NEW3D[memo.get(String(e.id))]?.ground),strikeTime,
  /* R1316 등 다른 오버레이가 같은 몹을 겹쳐 그리지 않게: 이 오버레이가 켜져 있고 이름이 표에 있으면 true(이 세 종류는 모두 보스 표시라 false) */
  takes:e=>{try{if(!e||!active())return false;const n=baseName(e.name);return !e.boss&&(BY_NAME.has(n)||BY_NAME.has(n.replace(/\s+우두머리$/,'')));}catch(_){return false;}},
  /* R4031 2D 시트를 받아야 하는지 묻는 자리: 3D 화면이 있나, 이 방에 3D 길이 열렸나, 이 몹의 몸이 보이나('on')·모델이 오는 중('load')·있는데 안 보임('wait')·아직 안 고름('new')·없음('no') */

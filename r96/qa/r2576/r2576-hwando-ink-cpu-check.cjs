@@ -1,6 +1,6 @@
 // R2576 환도 먹 칼바람 완료 조건 — 환도의 여덟 기본 공격마다 칼날이 쓸고 간 자리에 굵은 먹 띠가 깔린다. 계산 회귀(Node, 그래픽 없음)
 //  ① 여덟 동작마다 닿는 순간에 굵은 자국이 보인다 ② 자국은 칼이 실제로 지난 자리다(칼끝 길에서 벗어나지 않음) ③ 칼이 멎으면 .32초 안에 사라진다 ④ 찌르기는 칼이 가리키는 쪽으로 뻗는 한 획
-//  ⑤ 서 있기·달리기·막기·기술(Q·W·E·R)·끈 동안·쓰러진 뒤·EGO 에는 없다 ⑥ 60·30·20·12장면에서 모두 나온다 ⑦ 달리며 베어도, 연타가 빨라도 ⑧ 그림이 아직 없으면 조용히 예전 흰 반달만
+//  ⑤ 서 있기·달리기·막기·점멸·끈 동안·쓰러진 뒤·EGO 에는 없다 ⑥ 60·30·20·12장면에서 모두 나온다 ⑦ 달리며 베어도, 연타가 빨라도 ⑧ 그림이 아직 없으면 조용히 예전 흰 반달만
 //  ⑨ 풀밭 위에서 녹색으로 뜨지 않는 먹과 흰 날 ⑩ 순간이동은 잇지 않음 ⑪ 한 화면을 여러 번 나눠 그려도 한 번만 셈 ⑫ 게임 값은 읽기만 ⑬ 그리기 한 번, 가벼움
 //  진짜 뼈대·칼·동작(R1580 무대)과 진짜 먹 띠(hero-look-r1600)를 쓴다. 화면은 그리지 않는다 → 실제 그림은 촬영으로 본다.  node r2576-hwando-ink-cpu-check.cjs   (옛 코드로 견주려면 SRC2576=<옛 client-source>)
 'use strict';
@@ -36,7 +36,7 @@ const tipOf=f=>f.J.tip,road=(a,b,N=64)=>{const la=len(sub(a.J.tip,a.J.grip)),lb=
   const i=L.api()?.inspect();ok(!!i&&i.errors===0&&i.cuts===8,w+'오류 없이 한 번 칠 때 한 획씩 여덟 획',i&&[i.errors,i.cuts,i.lastError]);}
  // ⑤ 없어야 하는 때
  const quiet=async(nm,sec,fn,o)=>{const {rows,L}=await take(sec,fn,60,o),a=max(...rows.map(r=>r.area));ok(!!L.api()&&a<.005&&L.api().inspect().errors===0,nm+' 자국이 없다',[r3(a),L.api()?.inspect().lastError]);};
- await quiet('가만히 서 있는 동안',1,()=>({foe}));await quiet('달리는 동안',1.2,()=>({move:[4.57,-4.57]}));await quiet('방향을 휙휙 바꾸며 달리는 동안',1.5,t=>({move:Math.floor(t/.25)%2?[-4.57,4.57]:[4.57,4.57]}));for(const k of ['q','w','e','r'])await quiet(k.toUpperCase()+' 기술을 쓰는 동안',2.2,cast(k,[1.6,0]));await quiet('막는 동안',1,cast(null,[1.6,0],t=>({cast:undefined,guard:t>=0&&t<.6})));
+ await quiet('가만히 서 있는 동안',1,()=>({foe}));await quiet('달리는 동안',1.2,()=>({move:[4.57,-4.57]}));await quiet('방향을 휙휙 바꾸며 달리는 동안',1.5,t=>({move:Math.floor(t/.25)%2?[-4.57,4.57]:[4.57,4.57]}));/* R4147(사용자 2026-12-31 '모델모션은 극한으로 개선', '특히 공격모션'): 기술이 베는 순간에도 먹 자국을 남긴다 → 그쪽은 qa/r4147 이 본다. 점멸에는 여전히 없다 */await quiet('점멸하는 동안',1.2,cast('f',[1.6,0]));await quiet('막는 동안',1,cast(null,[1.6,0],t=>({cast:undefined,guard:t>=0&&t<.6})));
  const hitOnce=(t,i)=>({foe,attack:i===0});await quiet('끈 뒤에는 베어도',.8,hitOnce,{each:(S,L)=>L.api()?.set(false)});await quiet('그림이 아직 안 왔으면 베어도(예전 흰 반달만)',.8,hitOnce,{pic:false});await quiet('EGO 가 베어도',.8,hitOnce,{each:S=>{S.ego=true;}});await quiet('쓰러진 뒤에는',.8,hitOnce,{each:S=>{S.player.hp=0;}});
  // 그림이 치는 도중에 오면 그 뒤 칼부터
  {const {rows,L}=await take(1.5,(t,i)=>({foe,attack:i===0||i===42}),60,{pic:false,each:S=>{if(S.W.time>100.9)S.W.PIC=true;}}),b=max(...rows.slice(42).map(r=>r.area));ok(b>.3&&L.api().inspect().errors===0,'그림이 늦게 와도 다음 칼부터 먹 자국이 나온다',r2(b||0));}
