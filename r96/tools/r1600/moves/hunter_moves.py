@@ -109,12 +109,13 @@ def go(K,t,fw=(.15,.08,-.50),**o):
 def Q():
     """five arrows run off the string while the bow fans across the field"""
     T_=.86;m=newb(T_);K=key_(m);g_(m,0);R0=.10;P=.092
-    full(K,.084,y=-9,cant=30,pel=(-.006,-.255,.085),lean=1,dr=.49);full(K,R0,y=-10,cant=30,pel=(-.006,-.262,.090),lean=1,dr=.51)
+    PEL=lambda k:(-.010+.007*k,-.335+.062*k,.015+.034*k);LN=lambda k:(17.4,4,-6,-13,-20)[k];CN=lambda k:66-14*k      # R4393 the volley climbs: she starts folded low behind a flat bow and every arrow lifts her, ends tall and driven at the target behind an upright bow
+    full(K,.084,y=-8,cant=CN(0),pel=shift(PEL(0),(0,.010,-.004)),lean=LN(0),dr=.49);full(K,R0,y=-9,cant=CN(0),pel=PEL(0),lean=LN(0),dr=.51)
     for k in range(5):
-        t=R0+k*P;y=-10+5*k;pel=(-.006+.006*k,-.262+.030*k,.090-.024*k);go(K,t,fw=(.20,.07,-.34),pel=pel)
+        t=R0+k*P;y=-9+4.5*k;go(K,t,fw=(.20,.07,-.34),pel=PEL(k))
         if k<4:
-            K(t+.040,on=0);K(t+.052,on=1,dr=.27,Y=74,pr=(y+51,1,-4),sp=(24,3,-2),hd=(y+12,2,0),gw=(.030,.040,.560),bw=(y+2,1,30-4*k),fistL=HOOK,eL=(1,.1,.1),shL=(.01,.01,0));K(t+P-.006,on=1,dr=.49,Y=86,pr=(y+59,1,-4),sp=(30,2,-2),gw=(.048,.052,.618),bw=(y+5,0,28-4*k),fistL=HOOK)
-    te=R0+4*P;K(te+.10,pel=(.030,-.060,-.060),pr=(78,-5,-1),sp=(42,-9,-2),hd=(16,-3,0),gw=(.020,.000,.585),bw=(6,14,30),dr=0,on=0,fw=(.16,.03,-.48),fistL=OPEN,ftL=(0,0,-30,0),eL=(1,-.1,-.3))
+            K(t+.040,on=0,pel=shift(PEL(k),(0,.010,-.030)));K(t+.052,on=1,dr=.27,Y=74,pr=(y+51,1,-1+LN(k)+(6,11,14,11)[k]),sp=(24,3,1),hd=(y+12,2,0),gw=(.030,.040,.560),bw=(y+2,1,CN(k+.5)),fistL=HOOK,eL=(1,.1,.1),shL=(.01,.01,0));K(t+P-.006,on=1,dr=.49,Y=86,pel=PEL(k+1),pr=(y+59,1,-1+LN(k+1)),sp=(30,2,-2),gw=(.048,.052,.618),bw=(y+5,0,CN(k+1)),fistL=HOOK)
+    te=R0+4*P;K(te+.10,pel=(.030,-.065,-.035),pr=(78,-5,-1),sp=(42,-9,-2),hd=(16,-3,0),gw=(.020,.000,.585),bw=(6,14,14),dr=0,on=0,fw=(.16,.03,-.48),fistL=OPEN,ftL=(0,0,-30,0),eL=(1,-.1,-.3))
     K(te+.21,pel=(.008,-.095,.0),pr=(48,2,0),sp=(20,4,0),hd=(8,3,0),gw=(-.050,-.120,.420),bw=(8,28,28),on=0,fw=(.205,-.150,-.050),ftL=(0,0,0,0),fistL=SOFT,eL=(.9,-.35,-.4),shL=(0,0,0),shR=(0,0,0));K(T_-.075,on=0,fw=(.090,-.120,.160),fistL=(24,40,18,22),eL=(.8,-.35,-.5));K(T_-.045,on=1,dr=.0,Y=54,gw=(-.105,-.215,.330),fistL=HOOK);g_(m,T_)
     L,R=feet(m);R.step(.0,.085,-.100,.430,16,h=.055,heel=8);L.step(.0,.080,.130,-.290,76,h=.03);L.heel((0,0),(.08,0),(.14,22),(te,26),(te+.15,6),(te+.2,0),(T_,0));L.step(te+.14,te+.27,*FL,h=.035);R.step(te+.22,te+.35,*FR,h=.04);return m
 def W_():
