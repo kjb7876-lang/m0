@@ -50,6 +50,9 @@ const take=(out,e,t=10)=>{const w=make({out}),r=vm.runInContext('hurt',w.sb)(9,e
  {const q=card(2,0),w=make();w.scene.children.push(q);w.hit(mob(),own());w.draw(10);ok(Number.isFinite(U(q).uLamp.value.x+U(q).uLamp.value.y),'화면 자리를 몰라도 셈이 섬');eq(w.api.inspect().stats.errors,0,'오류 없음');}}
 // ⑥ 뿌리의 문지기 무대(R2460)는 제 바닥 그림을 나중에 덮는다 → 그 위, 뿌리 아래에 깐다. 다른 방은 예전 자리
 {const g=(v)=>{const w=make(),q=new Obj(null,{});q.name='r2460-ground';q.visible=v;w.scene.children.push(q);w.hit(mob(),own());w.draw(10);return w.pool();},a=g(true),b=g(false);ok(a.layers.mask===8&&a.renderOrder>-89000&&a.renderOrder<-88000&&a.position.v[1]>.03,'무대 바닥 위 '+[a.layers.mask,a.renderOrder,a.position.v[1]]);ok(b.layers.mask===4&&b.renderOrder===-12&&b.position.v[1]===.012,'무대가 없으면 예전 자리');}
+// 어두운 바닥에서는 바닥 몫을 올린다: 문지기 무대 1.4배, 동굴 1.15배(심사 권고: 거미굴에서 먼지와 섞여 안 보임). 몸이 받는 빛은 그대로
+{const g=(o={})=>{const w=make();if(o.ground){const q=new Obj(null,{});q.name='r2460-ground';w.scene.children.push(q);}if(o.place)w.win.__STORYWORLD_LOCAL_LIGHT_R451__={inspect:()=>({place:o.place})};if(o.bad)w.win.__STORYWORLD_LOCAL_LIGHT_R451__={inspect(){throw Error('x');}};w.hit(mob(),own());w.draw(10);eq(w.api.inspect().stats.errors,0,'오류 없음');return[flo(w),kOf(last(w))];},n0=g();
+ near(g({ground:true})[0]/n0[0],1.4,'문지기 무대',1e-6);near(g({place:'cave'})[0]/n0[0],1.15,'동굴',1e-6);for(const o of [{place:'out'},{place:'in'},{bad:true}])near(g(o)[0],n0[0],'다른 방은 그대로');near(g({ground:true})[1],n0[1],'몸은 그대로');near(g({place:'cave'})[1],n0[1],'몸은 그대로');}
 // ⑦ 규칙
 ok(!/Math\.random/.test(src)&&!/\.hp\s*[-+*]?=[^=]|player\.\w+\s*=[^=]/.test(src),'난수·체력·영웅에 안 적음');ok(rd('runtime-text/strike-light-r4052.js')===src,'원본 = 배포본');ok(fs.readFileSync(path.join(R,'..','.github/workflows/pages.yml'),'utf8').includes('r4054-cpu-check.cjs'),'CI');
 console.log('R4054 cpu-check '+(fail?'FAIL':'OK')+' '+(n-fail)+'/'+n);process.exit(fail?1:0);

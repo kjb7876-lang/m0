@@ -11,7 +11,7 @@
 if(typeof window==='undefined'||window.__STORYWORLD_STRIKE_LIGHT_R4052__)return;
 const REV='R4052-strike-light-3',KEY='storyworld.r4052.strike';
 // len·long: 보통 한 방과 센 한 방의 길이(초). plain·heavy·killed: 세기. rest·soft: 이 안에 다시 치면 이만큼만. out: 몹 가운데에서 영웅 쪽으로. up: 닿은 높이. r: 닿는 거리(칸). floor: 바닥 몫. color: 달궈진 쇠의 옅은 빛
-const RULE=Object.freeze({len:.15,long:.25,plain:.70,heavy:.92,killed:1,rest:.45,soft:.6,out:.45,up:.85,r:3.3,floor:.95,y:.012,color:Object.freeze([1,.86,.64]),
+const RULE=Object.freeze({len:.15,long:.25,plain:.70,heavy:.92,killed:1,rest:.45,soft:.6,out:.45,up:.85,r:3.3,floor:.95,dark:Object.freeze({stage:1.4,cave:1.15}),y:.012,color:Object.freeze([1,.86,.64]),
  parry:Object.freeze({k:1.2,len:.24,floor:.95,r:3.8,color:Object.freeze([1,.95,.84])}),
  move:Object.freeze({__proto__:null,chop:Object.freeze({k:.70,len:.16,floor:.95}),twin:Object.freeze({k:.70,len:.16,floor:.95}),sweep:Object.freeze({k:.90,len:.22,floor:1.15}),crush:Object.freeze({k:1,len:.25,floor:1.2,r:4})})});
 const fin=v=>typeof v==='number'&&Number.isFinite(v),clamp=(v,a,b)=>v<a?a:v>b?b:v,G=(f,d)=>{try{const v=f();return v===undefined?d:v;}catch(_){return d;}};
@@ -55,7 +55,9 @@ function dark(){lit=null;hide();}
 function step(r){if(!lit||!on){hide();return;}const v=lit.where===G(()=>room,null)?at(G(()=>time,NaN)-lit.t,lit.k,lit.len):0;if(!(v>0)){dark();return;}
  const C=(lit.color||RULE.color).map(c=>c*v);lamp(lit.x,lit.y,lit.up,lit.r,C);shown=true;cards(r,v);
  const q=G(()=>window.__STORYWORLD_BOSS_LIGHT_R3770__.inspect(),null),stage=q?.active===true&&q.mode!=='sleep';if(stage){if(panel)panel.visible=false;return;}
- panel||=build(r.T);if(panel.parent!==r.scene)r.scene.add(panel);const U=panel.material.uniforms;U.uC.value.set(...C.map(c=>c*(lit.floor||RULE.floor)));U.uH.value=lit.up/lit.r;const own=r.scene.children.some(o=>o.name==='r2460-ground'&&o.visible);/* 문지기 무대는 제 바닥을 나중에 덮는다: 그 위, 뿌리 아래 */panel.layers.mask=own?1<<3:1<<2;panel.renderOrder=own?-88990:-12;panel.position.set(lit.x,own?.045:RULE.y,lit.y);panel.scale.setScalar(lit.r);panel.visible=true;panel.updateMatrixWorld(true);}
+ const own=r.scene.children.some(o=>o.name==='r2460-ground'&&o.visible);/* 문지기 무대는 제 바닥을 나중에 덮는다: 그 위, 뿌리 아래 */panel||=build(r.T);if(panel.parent!==r.scene)r.scene.add(panel);const U=panel.material.uniforms;U.uC.value.set(...C.map(c=>c*(lit.floor||RULE.floor)*(own?RULE.dark.stage:cave()?RULE.dark.cave:1)));U.uH.value=lit.up/lit.r;panel.layers.mask=own?1<<3:1<<2;panel.renderOrder=own?-88990:-12;panel.position.set(lit.x,own?.045:RULE.y,lit.y);panel.scale.setScalar(lit.r);panel.visible=true;panel.updateMatrixWorld(true);}
+/** 어두운 동굴인가. 빛 하나에 한 번만 묻는다 */
+function cave(){return lit.cave??=G(()=>window.__STORYWORLD_LOCAL_LIGHT_R451__.inspect().place,null)==='cave';}
 const MARK={};
 function wrap(){try{const r=three(),gl=r?.renderer;if(!gl||gl.r4052===MARK||typeof gl.render!=='function')return;const base=gl.render;
  gl.render=function(scene,...a){if((lit||shown)&&scene===three()?.scene)try{step(three());}catch(e){fail(e);dark();}return base.call(this,scene,...a);};gl.r4052=MARK;}catch(e){fail(e);}}
