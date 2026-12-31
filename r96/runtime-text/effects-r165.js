@@ -36,7 +36,7 @@ try{
  if(typeof tick==='function'){const base=tick;tick=function(...a){const r=base.apply(this,a);try{const tt=T();for(let i=puffs.length-1;i>=0;i--)if(tt-puffs[i].t0>.8)puffs.splice(i,1);if(puffs.length)arm();else if(typeof effects!=='undefined'){const i=effects.indexOf(SENT);if(i>=0)effects.splice(i,1);}
    if(typeof player==='object'&&player){const P=X();
    if(lastLevel!=null&&player.level>lastLevel&&P&&solo()){P.play('level-up',player.x,player.y,{k:1.1});stats.levelUps++;}lastLevel=player.level;
-   const x=typeof room==='object'?room?.samongR103:null;if(P&&x?.portal&&Number.isFinite(x.portal.x+x.portal.y)){const pp=P.play('portal-teal',x.portal.x,x.portal.y,{loop:true,key:'r165-portal',k:.95,until:T()+.6});if(pp&&!pp.r165Counted){pp.r165Counted=true;stats.portals++;}}}}catch(e){fail(e);}return r;};}
+   const x=typeof room==='object'?room?.samongR103:null;if(P&&x?.portal&&Number.isFinite(x.portal.x+x.portal.y)&&!window.__STORYWORLD_STAIRS_R4370__?.owns?.(room)/* R4370: 층계로 넘어가는 방 */){const pp=P.play('portal-teal',x.portal.x,x.portal.y,{loop:true,key:'r165-portal',k:.95,until:T()+.6});if(pp&&!pp.r165Counted){pp.r165Counted=true;stats.portals++;}}}}catch(e){fail(e);}return r;};}
  if(typeof enterRegion==='function'){const base=enterRegion;enterRegion=async function(...a){const r=await base.apply(this,a);deaths=[];try{lastLevel=typeof player==='object'?player?.level??null:null;}catch(_){}return r;};}
  setTimeout(()=>{try{window.__STORYWORLD_PIXELFX_R163__?.warm?.(['heal-aoe','level-up','portal-teal']);}catch(_){}},4000);
 }catch(e){fail(e);}

@@ -105619,8 +105619,8 @@
     },
     {
       "path": "effects-r165.js",
-      "bytes": 5944,
-      "sha256": "6d43b287ade33be5870b7acf929ef35d1cd9e26340243518eb8d92c641c0df53"
+      "bytes": 6034,
+      "sha256": "b9abdf360f727e698eec2ddae26cd3b68570deb1dce5b38189546e92e4256d71"
     },
     {
       "path": "effects-r178.js",
@@ -106589,8 +106589,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 6641495,
-      "sha256": "10270ea793e14954d22839752113015e2ee50b72328163e8aeeac1bcea2b0049"
+      "bytes": 6641542,
+      "sha256": "47c2d427f5488a7af7a6e1b00c4c8a1945ad4a63460fdbfe507fe66ca7938368"
     },
     {
       "path": "ink-chars-r1090.js",
@@ -108543,6 +108543,11 @@
       "sha256": "91a3e61accf37e8c78fe7ec653bf37fb33c5fa869f41494eb019610dd4f44277"
     },
     {
+      "path": "stairs-walk-r4370.js",
+      "bytes": 12690,
+      "sha256": "c5673a10014d4670e68f89c33458bc360865738d27f9f3e16a64eaf05770122b"
+    },
+    {
       "path": "static-render-pause-r1249.js",
       "bytes": 5697,
       "sha256": "5cf31280471f5116f2c40642e0f811780574596e05f2ea0af1e7b2f435fb765a"
@@ -109258,9 +109263,9 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 21851,
-  "totalBytes": 3141620569,
-  "webHTMLSha256": "10270ea793e14954d22839752113015e2ee50b72328163e8aeeac1bcea2b0049",
+  "fileCount": 21852,
+  "totalBytes": 3141633396,
+  "webHTMLSha256": "47c2d427f5488a7af7a6e1b00c4c8a1945ad4a63460fdbfe507fe66ca7938368",
   "largest": [
     {
       "path": "index.html",
