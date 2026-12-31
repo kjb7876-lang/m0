@@ -20959,6 +20959,7 @@
     "assets/mob3d/r3852-chalk-escaped-writing.glb",
     "assets/mob3d/r3853-late-footsteps.glb",
     "death-retry-r3958.js",
+    "assets/r1600/CREDITS.md",
     "actor-light-r4050.js",
     "hero-shadow-r4051.js"
   ],
@@ -22035,5 +22036,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "fa289391172299ef1c3e98baf79464a3c971ac67f3542a0bd4b15a92ff3b6b9b"
+  "runtimeManifestSHA256": "b6bcbae15b56a77448a91659bc3e397f9d8a278a969fd9cbb5515d1179362b05"
 }
