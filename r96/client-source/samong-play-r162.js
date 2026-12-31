@@ -58,7 +58,7 @@ function showNext(){if(showing||!queue.length)return;css();if(!noteEl){noteEl=do
  for(const para of showing.text.split(/\n{2,}/)){const p=document.createElement('p');p.textContent=para;noteEl.appendChild(p);}const i=document.createElement('i');i.textContent='누르면 닫힘';noteEl.appendChild(i);
  noteEl.hidden=false;noteEl.scrollTop=0;hideAt=performance.now()+(window.__STORYWORLD_STORY_COLLECT_R177__?.pageMs?.(Math.max(9000,Math.min(30000,showing.text.length*90)))??Math.max(9000,Math.min(30000,showing.text.length*90)));/* R253: 설정한 초(1~60) */}
 setInterval(()=>{try{if(showing&&performance.now()>hideAt){showing=null;if(noteEl)noteEl.hidden=true;showNext();}if(showing&&noteEl&&!here()){showing=null;queue.length=0;noteEl.hidden=true;}}catch(e){fail(e);}},300);
-function drawFrag(p){const q=P(p.x,p.y),h=H(),bob=Math.sin(T()*3+p.x)*h*.05,S=SPR();
+function drawFrag(p){if(window.__STORYWORLD_NOTE_ART_R4365__?.draw('clue',p))return;/* R4365 */const q=P(p.x,p.y),h=H(),bob=Math.sin(T()*3+p.x)*h*.05,S=SPR();
  ctx.save();try{if(S){S.draw('glow',{a:[255,210,140],b:[255,245,220]},q.x,q.y-h*.28+bob,h*.9,h*.9,{alpha:.65});S.draw('ring',{a:[255,200,120],b:[255,240,210]},q.x,q.y,h*(.5+.12*Math.sin(T()*4)),h*.25,{alpha:.6});}
   ctx.translate(q.x,q.y-h*.3+bob);ctx.rotate(Math.sin(T()*1.7+p.y)*.18);ctx.fillStyle='#e9dcc2';ctx.fillRect(-h*.14,-h*.18,h*.28,h*.36);ctx.fillStyle='#7a2a24';for(let k=0;k<4;k++)ctx.fillRect(-h*.1,-h*.12+k*h*.07,h*(.2-.04*(k%2)),Math.max(1,h*.012));}finally{ctx.restore();}}
 
