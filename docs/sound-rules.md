@@ -164,3 +164,6 @@ plinkfx(github.com/maximilianfeix/plinkfx, 소리 **CC0 1.0**, 코드 MIT) 릴�
 - 새 적의 재질은 `strike-weight-r4128.js` 의 `RE` 에, 보스는 타격 그림과 같은 `boss-impact-r2950.js` 의 `BODY` 에 적는다. 모르는 이름은 살이다.
 - 예고음은 차오르다가 때리는 순간에 꼭대기가 온다. 공격 준비 시간(`castWindup150`)에 맞춰 네 길이에서 고른다. 재생 속도를 흔들면 때가 어긋나므로 SPEC 의 흔들기는 .01 아래로 둔다.
 - 예고음이 나는 동안 다른 효과음은 5~6dB 물러난다(`sfx-mix-r993.js` 의 TELL_DB). 드러나는 정도는 `r96/qa/r4128/stand.py` 로 잰다. 끄기 `storyworld.r4128.weight=off`.
+- (R4131) 무게는 **칼 영웅이 실제로 내는 파일**(`assets/r1476/sfx/hit-N`, `hitbig-N`)에도 붙어야 한다. 적중음 파일을 새로 바꾸면 `strike-weight-r4128.js` 의 `HIT`(몸통을 섞을 것)과 `RANG`(소리가 난 칼로 칠 것)에 걸리는지 `qa/r4128` 의 V 검사로 본다. 사용자가 고른 빗방울·화살 적중음에는 섞지 않는다. 한 칼에 몸통은 한 번.
+- (R4131) 싸우는 동안(제 칼이 닿은 지 3초 안)에는 한 번에 최대 체력의 8% 이상 찰 때만 회복음이 난다.
+- (R4131) 보스의 팔이나 무기가 영웅에게 닿는 소리는 영웅의 칼 소리(`swMetal`)를 쓰지 말고 `r4131Blow_wood|flesh|metal|stone` 을 부른다. 간격에 걸려 소리가 없던 둘째 칼에는 `r4131Tap` 이 저절로 난다.

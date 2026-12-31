@@ -34,6 +34,7 @@ H='elevenlabs-r780';E='elevenlabs-r544/raw'
 def find(n):
     c=sorted(p for p in MNT.glob(H+'/**/'+n+'.mp3'));return str(c[0].relative_to(MNT))
 S3,K2,SLIME,MACH,SL2=find('slayer_3'),find('kill_2'),f'{E}/slime_hit_1.mp3',f'{E}/mach_hit_2.mp3',find('slayer_2')
+KEEP={}
 BODY={'flesh':([(215,.062,1),(292,.045,.55),(398,.028,.25)],.9,[(S3,170,700,.55,.07),(SLIME,600,1900,.22,.05)]),
  'metal':([(232,.06,1),(337,.085,.6),(561,.1,.2),(913,.09,.1)],.35,[(MACH,170,900,.5,.09),(K2,300,1500,.18,.05)]),
  'stone':([(198,.05,1),(263,.04,.7),(371,.03,.35)],.5,[(K2,170,800,.6,.07),(SL2,500,1500,.22,.035)]),
@@ -47,6 +48,7 @@ for m,(modes,drop,tex) in BODY.items():
             if w=='h':x+=.35*np.roll(x,int(.021*SR))*(t>.021)# 센 한 방은 두 겹으로 눌린다
             x=unit(x)
             for s,lo,hi,a,d in tex:x+=a*unit(fit(band(onset(raw(s)),lo,hi),len(t))*np.exp(-t/(d*k)))
+            if w=='h':KEEP[m,v]=x
             put(f'body-{m}-{w}{v}',band(x,165,2600),-6,.003,.06 if w=='l' else .12,{'use':'타격음 아래에 섞는 몸통','material':m,'weight':w,'source':'코드로 만든 울림 + '+', '.join(s.split('/')[-1] for s,*_ in tex)})
 
 # ── 예고 ── 거꾸로 돌린 울림: 천천히 차오르다가 때리는 순간 끝난다
@@ -71,6 +73,11 @@ for k,f in TELL.items():
 for w,L,lo,hi,r in(('l',.24,420,1900,1.0),('h',.36,230,1500,.8)):
     for v in(1,2):
         t=T(L);c=.09 if w=='l' else .13;sw=np.exp(-((t-c)/(.045 if w=='l' else .075))**2);x=unit(band(fit(raw(AT,.28),len(t)),lo,hi))+.9*unit(band(rng.standard_normal(len(t)),lo,hi*(.8+.1*v)));put(f'swing-{w}{v}',band(x*sw,lo,hi),-10,.012,.08,{'use':'적이 휘두르는 바람 소리','source':'atk_slayer_1.mp3 + 코드 바람'})
+# ── 보스가 치는 둔한 소리(R4131) ── 센 몸통을 낮추고, 큰 팔이 지나가는 바람을 앞에 깐다. 영웅의 칼 소리(1kHz 위)와 헷갈리지 않게 낮은 데만
+for m in('wood','flesh','metal','stone'):
+    for v in(1,2):
+        b=KEEP[m,v];n=int(.46*SR);k=(.86,.8)[v-1];b=unit(np.interp(np.arange(n)*k,np.arange(len(b)),b,right=0));t=T(.46)[:n];x=b+.22*unit(band(rng.standard_normal(n),200,620))*np.exp(-((t-.05)/.09)**2)
+        put(f'blow-{m}-{v}',band(x,175,950),-7,.006,.16,{'use':'보스의 팔이나 무기가 영웅에게 닿는 둔한 소리','material':m,'source':f'body-{m}-h{v} 를 낮춘 것 + 코드 바람'})
 (OUT/'index.json').write_text(json.dumps({'revision':'R4128','generator':'scripts/build-sfx-r4128.py','sources':used,'files':rows},ensure_ascii=False,indent=1)+'\n')
 for k,v in rows.items():print(f"{k:16s}",v['bytes'],v['duration'],v['peakDb'],'꼭대기',v['peakAt'],'앞',v['firstThirdDb'],'낮',v['lowShare150'],'몸',v['body150to400'],'날',v['harshShare2to5k'],'잘림',v['clipped'])
 print(len(rows),sum(v['bytes'] for v in rows.values()))

@@ -17,7 +17,7 @@ function world(ls={},o={}){const load=[];const W={console,Math,Number,JSON,Objec
  W.HIT=buf(.3,t=>.4*Math.sin(6.283*1500*t)*Math.exp(-t*20));
  W.audioBuffer=async p=>{W.asked.push(p);if(o.lost&&/r4128/.test(p))return null;if(/r4128\/sfx\/body-(\w+)-([lh])/.test(p))return buf(o.tiny?.004:.25,t=>.5*Math.sin(6.283*(RegExp.$1==='metal'?320:240)*t)*Math.exp(-t*12),o.sr||8000,o.ch||1);return W.HIT;};
  W.sound=(k)=>{W.heard.push([+(W.time-100).toFixed(3),k]);return Promise.resolve();};
- W.hitEnemy=(e,v)=>{if(!(e.hp>0))return false;e.hp-=v;const p='assets/r785/sfx/'+(e.hp<=0?'kill-1':W.big?'hitbig-hwando-1':'hit-hwando-1')+'.ogg';W.got=W.audioBuffer(p);return true;};
+ W.hitEnemy=(e,v)=>{if(!(e?.hp>0))return false;e.hp-=v;const p='assets/r785/sfx/'+(e.hp<=0?'kill-1':W.big?'hitbig-hwando-1':'hit-hwando-1')+'.ogg';if(!W.held)W.got=W.audioBuffer(p);if(W.inHit)W.out=W.inHit();return true;};
  W.tick=dt=>{W.time+=dt;for(const e of W.room.enemies){if(!e)continue;if(e.attack){e.attack.elapsed+=dt;if(e.attack.elapsed>=e.attack.castWindup150+.5)e.attack=null;}if(e.rangedWindup>0)e.rangedWindup=Math.max(0,e.rangedWindup-dt);}W.inTick?.();};
  W.window=W;vm.createContext(W);const s=src(NAME);if(s)vm.runInContext(s,W,{filename:NAME});W.document.readyState='complete';load.forEach(f=>f());W.setupAudio();
  W.go=(s,dt=1/60)=>{for(let i=0;i<Math.round(s/dt);i++)W.tick(dt);};W.tells=()=>W.heard.filter(h=>/^r4128Tell/.test(h[1]));W.swings=()=>W.heard.filter(h=>/^r4128Swing/.test(h[1]));W.A=W.__STORYWORLD_STRIKE_WEIGHT_R4128__;return W;}
@@ -70,6 +70,30 @@ T('H',()=>{const w=world();w.inTick=()=>{w.player.hp=Math.min(100,w.player.hp+.1
  const v=world();v.player.hp=30;v.go(.1);v.inTick=()=>{};v.player.hp+=20;v.sound('swHeal');ok(v.heard.some(h=>h[1]==='swHeal'),'H3 한 번에 크게 회복하면 바로 울린다');v.go(.1);v.player.hp+=20;v.sound('swHeal');ok(v.heard.filter(h=>h[1]==='swHeal').length===2,'H4 큰 회복은 잇달아도 울린다');
  v.sound('hurt');ok(v.heard.some(h=>h[1]==='hurt'),'H5 다른 소리는 그대로 지나간다');});
 
+// R4131 싸움 중 회복음 · 문지기의 둔한 팔 · 잇달아 벤 둘째 칼
+T('R',()=>{const w=world(),e=mob('뿌리의 문지기',2,0,{hp:9e9});w.room.enemies=[e];w.player.hp=20;for(let i=0;i<30;i++){w.hitEnemy(e,5);w.player.hp+=.9;w.sound('swHeal');w.go(.35);}const h=()=>w.heard.filter(x=>x[1]==='swHeal').length;ok(h()===0,'R1 벨 때마다 조금씩 차는 체력에는 울리지 않는다',h());
+ w.hitEnemy(e,5);w.player.hp+=15;w.sound('swHeal');ok(h()===1,'R2 싸우는 중이라도 한 번에 크게 차면 울린다',h());w.go(4);w.player.hp-=30;w.go(.1);for(let i=0;i<60;i++){w.player.hp+=.3;w.sound('swHeal');w.go(.05);}ok(h()>=2,'R3 싸움이 끝난 뒤 차오르면 다시 울린다',h());
+ const tap=(gap,o={})=>{const v=world({},{});const m=mob('피냄새 추적자',2,0,{hp:9e9});v.room.enemies=o.many?Array.from({length:12},()=>mob('피냄새 추적자',2,1)):[m];return{v,m};};/* held = 쾌적 계층의 간격(.18초)에 걸려 적중음이 나지 않은 칼 */
+ {const {v,m}=tap(.1);v.hitEnemy(m,1);v.go(.1);v.held=true;v.hitEnemy(m,1);const t=v.heard.filter(x=>x[1]==='r4131Tap');ok(t.length===1,'R4 .1초 뒤 둘째 칼도 짧은 소리가 난다(적중음은 간격에 걸림)',t);v.go(.1);v.held=false;v.hitEnemy(m,1);ok(v.heard.filter(x=>x[1]==='r4131Tap').length===1,'R5 적중음이 난 칼에는 겹치지 않는다');}
+ {const {v,m}=tap(.1);v.hitEnemy(m,1);v.held=true;v.hitEnemy(m,1);v.go(.02);v.hitEnemy(m,1);ok(v.heard.filter(x=>x[1]==='r4131Tap').length===0,'R6 한 번에 여러 번 셈하는 피해에는 나지 않는다');}
+ {const {v,m}=tap(.1);v.hitEnemy(m,1);v.go(.4);/* 한 칼이 덤 피해를 안에서 다시 부르는 경우 */const inner=v.audioBuffer;let once=true;v.audioBuffer=function(p){const r=inner.call(this,p);if(once){once=false;v.held=true;v.hitEnemy(m,1);v.held=false;}return r;};v.hitEnemy(m,1);ok(v.heard.filter(x=>x[1]==='r4131Tap').length===0,'R13 적중음이 난 칼에 딸린 덤 피해에는 나지 않는다');}
+ {const {v}=tap(.1,{many:true});const m=v.room.enemies[0];v.hitEnemy(m,1);v.held=true;v.go(.1);v.hitEnemy(m,1);ok(v.heard.filter(x=>x[1]==='r4131Tap').length===0,'R7 떼로 몰린 싸움에는 더하지 않는다');}
+ {const v=world(),m=mob('피냄새 추적자',2,0,{hp:0});v.held=true;v.go(1);v.hitEnemy(m,1);v.hitEnemy(null,1);ok(v.heard.length===0,'R8 쓰러진 적이나 빈 값에는 나지 않는다');}
+ const M=world();vm.runInContext(src('sfx-mix-r993.js'),M);const c=k=>M.__STORYWORLD_SFX_MIX_R993__.category(k);for(const m of['wood','flesh','metal','stone']){const k='r4131Blow_'+m;ok(M.soundProfiles[k]?.length===2&&c(k)?.prio>=7&&c(k)?.cat==='보스','R9 보스가 치는 둔한 소리: '+k,c(k)?.target);for(const i of[1,2]){const f=F[`blow-${m}-${i}`];ok(!!f&&f.lowShare150<=.08&&f.body150to400>=.5&&f.harshShare2to5k<=.05,'R10 칼 소리와 헷갈리지 않게 낮고 둔하다: '+m+i,f&&[f.lowShare150,f.body150to400,f.harshShare2to5k]);}}
+ ok(c('r4131Tap')?.target<c('r785Hit_hwando').target&&M.soundProfiles.r4131Tap?.length>=2,'R11 둘째 칼 소리는 첫 칼보다 작다',c('r4131Tap')?.target);ok(/\^r4131/.test(html),'R12 둘째 칼 소리는 첫 칼의 간격에 막히지 않는다');});
+
+// ── 실제 파일 이름으로(R4131): 앞의 검사는 옛 이름(r785/sfx/hit-hwando-1)만 써서, 지금 칼 영웅이 내는 r1476 소리에 몸통이 안 붙는 것을 못 잡았다 ──
+T('V',async()=>{const L=d=>fs.readdirSync(path.join(ROOT,'r96/runtime-text/assets',d,'sfx')).filter(f=>/^(rain-)?(bow)?hit(big)?-/.test(f)).map(f=>`assets/${d}/sfx/${f}`);
+ const table=world();for(const n of['combat-sfx-r785.js','rain-hit-r1276.js','hero-sfx-r1476.js'])try{vm.runInContext(src(n),table);}catch(_){}try{table.setupAudio();}catch(_){}
+ const now=[];for(const h of['hwando','slayer'])for(const k of['r785Hit_','r785HitBig_'])for(const r of table.soundProfiles[k+h]||[])now.push(r.path);ok(now.length>=8&&now.every(p=>/r1476\/sfx\/hit/.test(p)),'V1 환도와 슬레이어의 지금 적중음 표를 그대로 읽었다',now.length);
+ const play=async(...ps)=>{const w=world(),m=mob('피냄새 추적자',2,0,{hp:9e9});w.room.enemies=[m];w.go(1);w.hitEnemy(m,1);w.go(.2);w.asked.length=0;w.heard.length=0;w.held=true;w.inHit=()=>ps.map(p=>w.audioBuffer(p));w.hitEnemy(m,1);w.got=await Promise.all(w.out||[]);w.go(.1);return w;};
+ const body=w=>w.asked.filter(p=>/r4128\/sfx\/body-/.test(p)).length,taps=w=>w.heard.filter(x=>x[1]==='r4131Tap').length;
+ let bad=[];for(const p of new Set(now))if(body(await play(p))!==1)bad.push(p);ok(bad.length===0,'V2 칼 영웅이 실제로 내는 적중음마다 몸통이 섞인다',bad);
+ const keep=[...L('r1276'),...L('r1476').filter(p=>/bowhit/.test(p))];bad=[];for(const p of keep){const w=await play(p);if(body(w)!==0||taps(w)!==0)bad.push(p);}ok(keep.length>50&&bad.length===0,'V3 사용자가 고른 빗방울·화살 적중음은 그대로 두고, 난 것으로 쳐서 짧은 소리를 겹치지 않는다',bad.slice(0,3));
+ let w=await play('assets/r1476/sfx/hit-1.ogg','assets/r955/sfx/hit-spider-1.ogg');ok(body(w)===1,'V4 한 칼에 무기 소리와 몹 소리가 함께 나도 몸통은 한 번',body(w));
+ w=await play('assets/r1276/sfx/rain-hit-neon-1.ogg','assets/r955/sfx/hit-spider-1.ogg');ok(body(w)===1,'V5 빗방울 영웅은 몹 소리에 몸통이 붙는다(지난 판 그대로)',body(w));
+ w=await play('assets/r1476/sfx/hit-1.ogg');{const n0=w.A.inspect().stats.layered;w.hitEnemy(w.room.enemies[0],1);const d=w.A.inspect().stats.layered-n0;ok(d===1,'V6 다음 칼에는 다시 붙는다(섞어 둔 것을 다시 쓴다)',d);}
+ w=await play('assets/r1476/sfx/heavy-1.ogg');ok(body(w)===0,'V7 휘두르는 소리에는 붙지 않는다');});
 T('X',()=>{const w=world();vm.runInContext(src('sfx-mix-r993.js'),w);const M=w.__STORYWORLD_SFX_MIX_R993__,c=k=>M.category(k);
  ok(TYPES.every(t=>[1,2,3,4].every(i=>{const x=c(`r4128Tell_${t}_${i}`);return x&&x.prio>=7&&x.inPrio>=7&&x.rateVar<=.012;})),'X1 예고음은 붐벼도 들어오고, 길이가 흔들리지 않는다',c('r4128Tell_doom_1'));
  ok(c('r4128Tell_blade_1')?.target>=-38&&c('r4128Tell_blade_1')?.target<=-34&&c('r4128Tell_blade_1').target>=c('r546Atk_hwando').target,'X2 예고음이 영웅의 휘두름에 묻히지 않는다');
