@@ -36,9 +36,10 @@ let S=new WeakMap(),cur=null;
 const PRESS=()=>window.__STORYWORLD_PRESS_R1672__,rec=e=>{let s=S.get(e);if(!s){const h=hash(String(e.id)+e.name);s={role:null,since:0,left:0,style:styleOf(e),spin:h&1?1:-1,seed:(h>>>3)%97/97,last:-9,hp:e.hp,hurtAt:-9,near:0,open:0,why:'',atk:null,judged:true,landed:false,spot:null,feintAt:0,feint:-9,shot:false};S.set(e,s);}return s;};
 const calm=()=>G(()=>settings.reducedMotion,false)===true;
 const plain=e=>!!e&&!(e.boss||e.midboss||e.wardChampionR81||e.persona||e.trial||e.cosmic||e.r61Summoned||e.r61Clone||e.r170Tower||e.r446Pillar||e.r251Circle||e.towerR193||e.r193Tower||e.prop||e.object);
-const melee=e=>plain(e)&&e.hp>0&&(e.spawnState===undefined||e.spawnState==='active')&&e.visible!==false&&!!e.combatProfile&&(!e.r1231||e.r1231.phase==='melee')&&e.ai!=='ranged';
+const melee=e=>plain(e)&&e.hp>0&&(e.spawnState===undefined||e.spawnState==='active')&&e.visible!==false&&!!e.combatProfile&&(!e.r1231||e.r1231.phase==='melee')&&e.ai!=='ranged'&&!(e.r600Core&&!e.r600Chase)/* 코어로 걷는 몹은 차례 밖 */;
 /* 이 방을 맡는가: R1672 가 맡는 본편 방(사몽·역행·무한생존·탑·협동은 거기서 이미 빠진다). 보스와 싸우는 중에는 쉰다 */
-const mine=r=>prefs.on&&!!r&&Array.isArray(r.enemies)&&G(()=>PRESS().owns(r),false)===true&&!r.samongR103&&!(r.engaged&&r.enemies.some(e=>e&&e.boss&&e.hp>0));
+const few=r=>G(()=>window.__STORYWORLD_SURVIVAL_FEW_R4250__.mine(r),false)===true;/* R4250 무한생존 시험판: 같은 차례를 쓴다 */
+const mine=r=>prefs.on&&!!r&&Array.isArray(r.enemies)&&(few(r)||G(()=>PRESS().owns(r),false)===true)&&!r.samongR103&&!(r.engaged&&r.enemies.some(e=>e&&e.boss&&e.hp>0));
 function scene(){const r=here();if(!mine(r)){cur=null;return null;}if(!cur||cur.r!==r)cur={r,nextAt:0,at:-9,press:null,n:0};return cur;}
 /* 잠든 무리와 장치에 걸린 동안은 R1672 의 것 */
 function pressOf(st,t){if(t-st.at>=.2||t<st.at){st.at=t;const i=G(()=>PRESS().inspect(),null);st.press={asleep:new Set((i?.squads||[]).filter(q=>!q.awake).map(q=>q.id)),spell:!!i?.spell,rally:!!i?.rally};}return st.press;}
@@ -61,7 +62,7 @@ const starved=(x,t)=>x[1].role==='wait'&&t-Math.max(x[1].last,x[1].from??t)>STAR
 function assign(st,t){const h=hero(),P=pressOf(st,t);if(!h||P.spell){for(const e of st.r.enemies){const s=S.get(e);if(s)s.role=null;}return;}
  const L=[];for(const e of st.r.enemies){if(!melee(e)||P.asleep.has(e.squadR373)||hyp(e,h)>NEAR||t<(+e.graceUntil||0)){const s=S.get(e);if(s&&!((e.attack||e.rangedWindup>0)&&s.role==='lead'))s.role=null;continue;}
   const s=rec(e);if(e.hp<s.hp-1e-6)s.hurtAt=t;s.hp=e.hp;s.blade=G(()=>window.__STORYWORLD_MOB_RULES_R2680__.meleeOnly(e),false);const d=hyp(e,h);s.near=d<=CLOSE&&t-s.last>1.4?(s.near||t):0;/* 방금 물러난 적은 아직 가까워도 다가선 것이 아니다 */L.push([e,s,d]);}
- st.n=L.length;const max=leadsOf(st.r.difficultyR63,P.rally);if(L.length<=max){for(const[,s]of L)if(s.role!=='lead'){lead(s,t);s.eyed=true;}else if(s.left<=0)s.left=s.full=turnsOf(s);return;}
+ st.n=L.length;const max=few(st.r)?window.__STORYWORLD_SURVIVAL_FEW_R4250__.leads():leadsOf(st.r.difficultyR63,P.rally);if(L.length<=max){for(const[,s]of L)if(s.role!=='lead'){lead(s,t);s.eyed=true;}else if(s.left<=0)s.left=s.full=turnsOf(s);return;}
  let on=L.filter(x=>x[1].role==='lead');for(const x of L)if(!x[1].role){drop(x[1],x[1].last);x[1].from=t;}
  for(const x of on){const[e,s]=x;if(e.attack||e.rangedWindup>0||s.open>t)continue;if(s.left<=0||t-s.since>STALE+(!running()&&x[2]<1.7&&s.left>=s.full?.9:0)/* R2680: 멎은 영웅의 코앞(1.7칸)까지 왔는데 아직 한 번도 치지 못한 적은 .9초 더 기다려 준다. 전에는 영웅에게 밀려나 늦게 닿은 적이 막 치려는 순간 차례를 잃었다 */){const r=STYLES[s.style].rest;drop(s,t);st.nextAt=Math.max(st.nextAt,t+r*.4);stats.swaps++;}}
  on=on.filter(x=>x[1].role==='lead');

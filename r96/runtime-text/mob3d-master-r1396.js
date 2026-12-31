@@ -247,7 +247,7 @@ const survival3d=()=>mode==='on'&&survival();
 const liveCap=n=>survival3d()?Math.max(n,60):n;// 무한생존 물결 상한(R1507 PC 60·저사양 28)만큼 — 한 화면에 2D 와 3D 가 섞이지 않게
 // R1783: 오버레이는 새 몹마다 30장면쯤 지나야 2D 그림에서 몸 크기를 재어, 계속 새로 나오는 무한생존에서는 그때마다 잠깐 작게 보였다 → 같은 종류(정예·중간보스는 따로)가 이미 잰 크기를 바로 쓴다.
 const SIZE=new Map();
-function bodySize(tag,i,e){const u=i?.targetU;if(!survival3d())return u;const k=tag+':'+i.kind+(/· 짙은 형상/.test(String(e?.name||''))?':e':'')+(/출현 둥지/.test(String(e?.name||''))?':n':'')+(e?.midboss?':m':'');if(Number.isFinite(u)){SIZE.set(k,u);return u;}return SIZE.has(k)?SIZE.get(k):NaN;}
+function bodySize(tag,i,e){const u=i?.targetU;if(!survival3d())return u;const k=tag+':'+i.kind+(/· 짙은 형상/.test(String(e?.name||''))?':e':'')+(/출현 둥지/.test(String(e?.name||''))?':n':'')+(e?.midboss?':m':'')+(window.__STORYWORLD_SURVIVAL_FEW_R4250__?.scale(e)>1?':'+e.r4250.rank:'');if(Number.isFinite(u)){SIZE.set(k,u);return u;}return SIZE.has(k)?SIZE.get(k):NaN;}
 // 먹선 껍질(몸을 살짝 부풀린 뒷면)은 화면에서 작을 때 살을 뚫고 나와 검은 점무늬가 된다(재 나방 날개·보라검천사) → 무한생존과 탑 쿼터뷰에서 130px 보다 작으면 끈다. 그리기 호출도 준다.
 const SHELLS=new WeakMap();
 const inTowerQuarter=()=>{try{return room?.towerR1431===true&&window.__STORYWORLD_TOWER_FULL3D_R1487__?.state?.().active!==true;}catch(_){return false;}};
