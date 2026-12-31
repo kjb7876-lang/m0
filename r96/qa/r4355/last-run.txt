@@ -1,0 +1,98 @@
+PASS easy: '이지' 이라고 적는다
+PASS normal: '노말' 이라고 적는다
+PASS hard: '하드' 이라고 적는다
+PASS hell: '헬' 이라고 적는다
+PASS 바꾸면 표시도 바로 바뀐다
+PASS 표시를 누르면 이 맵의 난이도를 고른다
+PASS 방에 적힌 값이 비면 저장된 선택을 읽는다
+PASS 쉼터에서는 숨는다
+PASS 무한생존 방에는 적지 않는다(따로 보여 준다)
+PASS 다시 이야기면 적는다
+PASS 안쪽 오류 없음
+R4355 play label 11/11 통과
+PASS hell: 도중에 그만두고 돌아갈 때도 난이도를 고른다
+PASS hell: 취소하면 하던 다시 하기가 이어진다
+PASS hell: 고른 난이도로 돌아온다
+PASS hell: 저장에 다시 하기 흔적이 없다
+PASS hard: 도중에 그만두고 돌아갈 때도 난이도를 고른다
+PASS hard: 취소하면 하던 다시 하기가 이어진다
+PASS hard: 고른 난이도로 돌아온다
+PASS hard: 저장에 다시 하기 흔적이 없다
+R4355 play leave 8/8 통과
+PASS hell: 새로 켜도 이어진다
+PASS hell: 껐다 켜도 돌아갈 때 난이도를 고른다
+PASS hell: 껐다 켠 뒤 고른 난이도로 들어간다
+PASS hell: 바꾼 난이도로 저장된다
+PASS hell: 맵 안에서 껐다 켜면 하던 난이도
+PASS hell: 맵 안에서 바꾸면 적도 함께 바뀐다
+PASS hard: 새로 켜도 이어진다
+PASS hard: 껐다 켜도 돌아갈 때 난이도를 고른다
+PASS hard: 껐다 켠 뒤 고른 난이도로 들어간다
+PASS hard: 바꾼 난이도로 저장된다
+PASS hard: 맵 안에서 껐다 켜면 하던 난이도
+PASS hard: 맵 안에서 바꾸면 적도 함께 바뀐다
+R4355 play save 12/12 통과
+PASS hell: 이전 맵을 깨고 돌아가면 난이도를 다시 고른다
+PASS hell: 고르기 전에는 하던 난이도가 골라져 있다
+PASS hell: 취소하면 제자리이고 난이도도 그대로
+PASS hell → easy: 고른 난이도로 들어간다
+PASS hell → easy: 적 42 모두 처음부터 easy 인 것과 체력이 같다
+PASS hard: 이전 맵을 깨고 돌아가면 난이도를 다시 고른다
+PASS hard: 고르기 전에는 하던 난이도가 골라져 있다
+PASS hard: 취소하면 제자리이고 난이도도 그대로
+PASS hard → normal: 고른 난이도로 들어간다
+PASS hard → normal: 적 42 모두 처음부터 normal 인 것과 체력이 같다
+PASS 헬을 다시 고르면 헬 그대로
+PASS 두 맵 앞까지 돌아간다
+PASS 이미 깬 맵으로 나갈 때는 묻지 않는다
+PASS 길잡이(follow): 묻지 않고 normal 로 들어간다
+PASS 길잡이(easy): 묻지 않고 easy 로 들어간다
+PASS 다시 하기 안쪽 오류 없음
+R4355 play stuck 16/16 통과
+PASS pc1080 easy: 이름 곁에 '이지' 
+PASS pc1080 normal: 이름 곁에 '노말' 
+PASS pc1080 hard: 이름 곁에 '하드' 
+PASS pc1080 hell: 이름 곁에 '헬' 
+{"text":"헬","name":"무너진 성","box":[128,5,169,41],"gap":11,"cut":false,"color":"rgb(238, 125, 114)","size":"13px","vis":true,"boss":null}
+PASS pc1080 난이도마다 색이 다르다 
+PASS pc1080 누르면 이 맵의 난이도 창 
+PASS pc1080 바꾸면 표시도 바뀐다 
+PASS pc1080 다시 하는 중에는 겹쳐 적지 않는다 
+PASS pc1080 이전 맵을 깼다 
+PASS pc1080 돌아갈 때 난이도 창이 뜬다(헬이 골라져 있음) 
+PASS pc1080 고른 노말로 들어간다 
+PASS pc1080 가장 긴 이름에서도 안 잘린다 
+PASS pc1080 쉼터에서는 숨는다 
+PASS 화면 오류 없음 
+R4355 browser pc1080 14/14 통과 · 
+PASS pc easy: 이름 곁에 '이지' 
+PASS pc normal: 이름 곁에 '노말' 
+PASS pc hard: 이름 곁에 '하드' 
+PASS pc hell: 이름 곁에 '헬' 
+{"text":"헬","name":"무너진 성","box":[92,4,119,28],"gap":7,"cut":false,"color":"rgb(255, 111, 150)","size":"13px","vis":true,"boss":null}
+PASS pc 난이도마다 색이 다르다 
+PASS pc 누르면 이 맵의 난이도 창 
+PASS pc 바꾸면 표시도 바뀐다 
+PASS pc 다시 하는 중에는 겹쳐 적지 않는다 
+PASS pc 이전 맵을 깼다 
+PASS pc 돌아갈 때 난이도 창이 뜬다(헬이 골라져 있음) 
+PASS pc 고른 노말로 들어간다 
+PASS pc 가장 긴 이름에서도 안 잘린다 
+PASS pc 쉼터에서는 숨는다 
+PASS 화면 오류 없음 
+R4355 browser pc 14/14 통과 · 
+PASS phone easy: 이름 곁에 '이지' 
+PASS phone normal: 이름 곁에 '노말' 
+PASS phone hard: 이름 곁에 '하드' 
+PASS phone hell: 이름 곁에 '헬' 
+{"text":"\" · 헬\"","name":"무너진 성","box":[8,8,102,35],"gap":-94,"cut":false,"color":"rgb(255, 111, 150)","size":"13px","vis":true,"boss":null}
+PASS phone 이름 띠가 실제로 보인다 
+PASS phone 난이도마다 색이 다르다 
+PASS phone 다시 하는 맵에도 난이도 
+PASS phone 이전 맵을 깼다 
+PASS phone 돌아갈 때 난이도 창이 뜬다(헬이 골라져 있음) 
+PASS phone 고른 노말로 들어간다 
+PASS phone 가장 긴 이름에서도 안 잘린다 
+PASS phone 쉼터에서는 숨는다 
+PASS 화면 오류 없음 
+R4355 browser phone 13/13 통과 · 

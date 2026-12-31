@@ -23,12 +23,12 @@ atk1S:{like:'atk2S',meta:M,seg:[
 /* 크게 베기: 대검을 등 뒤로 길게 뻗었다가 앞을 넓게 훑는다. 가장 넓은 예고 */
 sweepS:{like:'atk2S',meta:M,seg:[
  {set:S1,v:'S',keys:[k(0,[I,0]),k(.2667,['atk1S',.2],{hand:[-.78,.00],blade:-88}),k(.6,['atk1S',.2],{hand:[-.90,.14],blade:-156,mv:[-.05,-.05],rot:{chest:4}}),k(.7333,['atk1S',.2],{hand:[-.91,.16],blade:-162,mv:[-.07,-.07],rot:{chest:5}}),k(.7667,['atk1S',.2],{hand:[-.78,-.04],blade:-126,mv:[-.02,-.05],e:'in'})]},
- {set:S3,v:'SA',keys:[k(.8,['atk1S',.8],{hand:[.10,-.32],blade:-58,mv:[-.12,-.02],e:'lin'}),k(.8667,['atk1S',.8667],{hand:[.88,-.06],blade:0,mv:[-.12,0],e:'lin'}),k(.9333,['atk1S',.8667],{hand:[.86,.36],blade:50,mv:[-.14,.03],e:'out'}),k(1.1,['atk1S',.8],{hand:[.72,.54],blade:82,mv:[-.14,0]}),k(1.3333,['atk1S',1],{hand:[.80,.0],blade:20,mv:[-.16,.02]})]},
+ {set:S3,v:'SA',keys:[k(.8,['atk1S',.8],{hand:[.10,-.32],blade:-58,mv:[-.12,-.02],e:'lin'}),k(.8667,['atk1S',.8667],{hand:[.88,-.06],blade:0,mv:[-.12,0],e:'lin'}),k(.9333,['atk1S',.8667],{hand:[.86,.34],blade:44,mv:[-.14,.03],e:'lin'}),k(1.1,['atk1S',.8],{hand:[.72,.54],blade:82,mv:[-.14,0],e:'out'}),k(1.3333,['atk1S',1],{hand:[.80,.0],blade:20,mv:[-.16,.02]})]},
  {set:S1,v:'S',keys:[k(1.3667,['atk2S',1.47]),k(1.8667,[I,0])]}]},
 /* 꿰뚫기: 한쪽 무릎을 꿇고 칼을 겨눠 힘을 모았다가 온몸을 뻗어 찌른다. 칼끝이 땅에 박혀 두 번 애써 뽑는다 */
 crushS:{like:'atk2S',meta:{...M,hit:1.7,snap:1.52},seg:[
  {set:S1,v:'S',keys:[k(0,[I,0]),k(.2,['atk1S',.2],{mv:[0,-.12]})]},
- {set:K,v:'K',keys:[k(.2333,['kneelS',2],{mv:[0,.10],hand:[-.50,.02],blade:-34}),k(.5,['kneelS',2],{hand:[-.56,-.02],blade:-18}),k(1.2,['kneelS',2],{hand:[-.64,.02],blade:-13,mv:[-.05,-.03],rot:{chest:-4}}),k(1.5333,['kneelS',2],{hand:[-.68,.04],blade:-12,mv:[-.09,-.04],rot:{chest:-6}})]},
+ {set:K,v:'K',keys:[k(.2333,['kneelS',2],{mv:[0,.10],hand:[-.50,.02],blade:-34}),k(.5,['kneelS',2],{hand:[-.56,-.02],blade:-18}),k(.6667,['kneelS',2],{hand:[-.58,-.01],blade:-17,mv:[-.01,-.01],rot:{chest:-1}}),k(1.2,['kneelS',2],{hand:[-.64,.02],blade:-13,mv:[-.05,-.03],rot:{chest:7,head:16}}),k(1.5333,['kneelS',2],{hand:[-.68,.04],blade:-12,mv:[-.09,-.04],rot:{chest:5,head:18}})]},
  {set:S2,v:'SP',keys:[k(1.5667,['atk1S',.7],{hand:[-.66,.08],blade:-9,mv:[-.24,-.24],e:'lin'}),k(1.6,['atk1S',.7],{hand:[-.40,.04],blade:-7,mv:[-.10,-.14],e:'lin'})]},
  {set:S3,v:'SA',keys:[k(1.6333,['atk1S',.8],{hand:[.86,.02],blade:-4,mv:[-.05,-.09],e:'lin'}),k(1.7,['atk1S',.8667],{hand:[.97,-.05],blade:-6,mv:[-.05,-.07],e:'lin'}),k(1.8333,['atk1S',1],{hand:[.86,-.28],blade:-34,mv:[-.04,-.14],rot:{chest:-6}}),k(2.15,['atk1S',1],{hand:[.80,-.22],blade:-32,mv:[-.12,-.03],rot:{chest:4}}),k(2.3,['atk1S',1],{hand:[.86,-.28],blade:-34,mv:[-.04,-.13],rot:{chest:-5}}),k(2.6,['atk1S',1],{hand:[.79,-.20],blade:-31,mv:[-.14,-.02],rot:{chest:6}}),k(3.0,['atk1S',1],{hand:[.70,-.20],blade:-28,mv:[-.20,.03]})]},
  {set:S1,v:'S',keys:[k(3.0333,['atk2S',1.47]),k(3.4,[I,0])]}]},
