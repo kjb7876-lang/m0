@@ -159,7 +159,7 @@ function sheetImg(k){const S=SHEET[k];try{const got=typeof readyImage==='functio
 // ---- 그리기 --------------------------------------------------------------------------------------------------
 let budget=0,drawCalls=0;
 // 바닥 격자·고리는 groundAligned(R350 영웅 가림 옅게가 영웅 몸 상자를 덮는 긴 줄을 85% 옅게 하지 않도록 — 바닥 무늬라 영웅을 가리지 않음)
-const GROUND=new Set(['lattice','needle']);
+const GROUND=new Set(['lattice','needle','sword-splash']);
 /* R2410: 떨어지는 십자검은 단단한 물건 → 투사체(겹침 옅게(R1369)에 눌려 .27 로 비치지 않게). 꽂힌 뒤는 이펙트 */
 let solid=false;
 function scoped(id,fn){const own={id:'r947:'+id,kind:solid?'projectile':'effect',r947:true,groundAligned:GROUND.has(id)};try{if(typeof ctx.scope==='function')return ctx.scope(own,fn);return fn();}catch(e){fail(e);}}
@@ -170,6 +170,10 @@ function img(id,im,x,y,w,h,o={}){if(!im||budget<=0||!(w>0)||!(h>0))return false;
 function cell(id,k,fr,x,y,size,alpha,flip){const S=SHEET[k],im=sheetImg(k);if(!im||budget<=0||!(alpha>0))return false;budget--;drawCalls++;fr=clamp(Math.floor(fr),0,S.frames-1);
  scoped(id,()=>{ctx.save();try{ctx.globalCompositeOperation='source-over';ctx.globalAlpha*=clamp(alpha,0,1);ctx.translate(x,y);if(flip)ctx.scale(-1,1);
   ctx.drawImage(im,(fr%S.cols)*S.cell,Math.floor(fr/S.cols)*S.cell,S.cell,S.cell,-size*S.px,-size*S.py,size,size);}catch(e){fail(e);}finally{ctx.restore();}});return true;}
+/* R4035: 입체 십자검이 꽂힌 자리의 피 튐 — 꽂힘 시트에서 칼 없는 아래쪽(.76~1)만 몸 뒤 땅에 깐다 */
+function splash(fr,x,y,size,alpha){const S=SHEET.stab,im=sheetImg('stab'),c=.76;if(!im||budget<=0||!(alpha>0))return false;budget--;drawCalls++;fr=clamp(Math.floor(fr),0,S.frames-1);
+ scoped('sword-splash',()=>{ctx.save();try{ctx.globalCompositeOperation='source-over';ctx.globalAlpha*=clamp(alpha,0,1);ctx.translate(x,y);ctx.drawImage(im,(fr%S.cols)*S.cell,(Math.floor(fr/S.cols)+c)*S.cell,S.cell,S.cell*(1-c),-size*S.px,size*(c-S.py),size,size*(1-c));}catch(e){fail(e);}finally{ctx.restore();}});return true;}
+const blade=(w,t,h)=>{try{return window.__STORYWORLD_SOLID_FX_R4035__?.sword(w.x,w.y,clamp((t-w.t0)/(w.at-w.t0),0,1),w.landed?t-w.at:-1,h*1.32*[1,1.1,.97][w.i%3],w.i)===true;}catch(e){fail(e);return false;}};
 const scr=(x,y,lift=.4)=>{const q=project(x,y);return {x:q.x,y:q.y-H()*lift};};
 // 혈격자 레이저 한 줄(R985): A→B 로 눕힌 Dots SB-03 줄기 + 양 끝 SB-03b 끝조각(왼쪽은 좌우 뒤집음 — 레이저라 뒤집어도 됨, 십자가 아님).
 // 덮어 그리기(더하기면 분홍·흰빛으로 바래 피가 아니라 빛으로 읽힘). 끝조각 끝이 정확히 A·B 에 오도록 줄기를 안쪽으로 줄인다(벽에서 끊긴 줄이 벽을 넘지 않게). 시트 2장만 재사용, 새 캔버스 없음.
@@ -201,6 +205,7 @@ function drawAll(){const t=T(),lo=low(),h=H(),u=unit();budget=lo?28:CFG.maxDraws
   for(const x of s.crosses){const a=t-x.t0;if(a<0)continue;const g=project(x.x,x.y);cell('cross','cross',a*SHEET.cross.fps,g.x,g.y+h*.04,h*1.3,a>x.boom-x.t0+.3?1-smooth((a-(x.boom-x.t0+.3))/.15):1,false);}
   // ③ 성혈검우: 떨어지는 동안 하늘에서 가속, 꽂힌 뒤 칼끝이 땅에 박혀 흔들림 없이 서 있다가 사라짐. 회전 없음(정십자).
   for(const w of s.swords){const g=project(w.x,w.y),F=SHEET.fall,size=h*1.55/F.body;
+   if(blade(w,t,h)){/* R4035: 칼은 입체, 피 튐만 그림 */if(w.landed){const left=w.end-t;splash((t-w.at)*SHEET.stab.fps,g.x,g.y+h*.08,size*1.06,left<.12?smooth(left/.12):1);}continue;}
    if(!w.landed){const k=clamp((t-w.t0)/(w.at-w.t0),0,1),fall=(1-k*k)*h*4.2,fr=((t-w.t0)*F.fps)%F.frames,sz=size*[1,1.1,.97][w.i%3],al=.66*smooth(k/.15);solid=true;try{cell('sword','rim',fr,g.x,g.y-fall,sz,al,false);cell('sword','fall',fr,g.x,g.y-fall,sz,al,false);}finally{solid=false;}}
    else{const a=t-w.at,S=SHEET.stab,fr=a*S.fps,left=w.end-t;cell('sword','stab',Math.min(fr,S.frames-1),g.x,g.y+h*.08,size*1.06,left<.12?smooth(left/.12):1,false);}}}
  for(const v of vis){const age=t-v.t0,k=age/v.life;if(k<0||k>=1)continue;
