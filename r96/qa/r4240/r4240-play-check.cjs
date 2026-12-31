@@ -1,0 +1,53 @@
+// R4240 소규모 전투 시험판(dist02) — 보스 앞 가운데 방에서 동시에 셋까지만 싸우고 나머지는 이어서 걸어 들어오는지, 보상 합계·저장·다른 지역이 그대로인지.
+//  빌드된 진짜 게임을 Node 안에서 돌린다. 그림·GPU·손맛 검증은 아니다.
+'use strict';const {openGame,hyp}=require('../r1672/real-engine.cjs');
+let n=0,bad=0;const ok=(name,p,d)=>{n++;if(!p)bad++;console.log((p?'ok   ':'FAIL ')+name+(d===undefined?'':' '+JSON.stringify(d).slice(0,500)));};
+(async()=>{
+ /* 777 은 레벨이 끝까지 올라 경험치를 잴 수 없다 → 새 여정에서 시험 지역까지 깬 것으로 두고 시작 */
+ const G=await openGame({cheat:false}),{run,step,warp}=G;for(const [id,t] of [...G.h.timerTasks])if(t.f?.name==='gate')G.h.timerTasks.delete(id);for(let i=0;i<120;i++)G.pump(.25);
+ const open=z=>run(`(()=>{const o=__STORYWORLD_STORY_PROFILE_R54__.campaignOrder.map(x=>x.id||x),n=o.indexOf('${z}');world={};o.forEach((id,i)=>{progress.STORY[id]=i<n;if(i<=n)visited.add('STORY:'+id);if(!(i<n)){delete progress.STORY[id];return;}player.progressionR62.clears['STORY:'+id]=true;for(const p of ['pre','post','body','firstPost','awakenPre'])for(let k=0;k<6;k++)readScenes.add('STORY:'+id+':'+p+':'+k);});serializeSave();room=null;})()`);
+ const S=()=>run('window.__STORYWORLD_SMALL_FIGHTS_R4240__');ok('소규모 전투 겹이 있다',!!S());
+ run(`window.__q={field:e=>e.hp>0&&!e.deadRecorded&&!e.boss&&!(e.midboss&&!e.wardChampionR81)&&!e.r61Summoned&&!e.r61Clone,phase:()=>__STORYWORLD_WORLD_COMBAT_R78__.state(room)?.phase};
+  window.__up=()=>room.enemies.filter(e=>__q.field(e)&&e.spawnState==='active');window.__all=()=>room.enemies.filter(__q.field);
+  window.__kill=e=>{for(let i=0;i<9&&e.hp>0;i++)hitEnemy(e,1e9,{kind:'test'});if(e.hp>0){e.hp=0;killEnemy(e);}};`);
+ /* 손으로만 싸우게: 자동 전투·소환수를 멈춘다 */
+ const still=()=>run("auto=false;guide=false;player.attackCD=99;player.specialCD=99");
+ const fresh=async z=>{open(z);await run(`enterRegion('${z}',null,{fastTravelR63:true,layer:'STORY',difficultyR63:'normal'})`);for(let i=0;i<40&&run('loading');i++)await step(.1);G.skip();};
+ const rally=async z=>{await fresh(z);still();const g=run('room.exploration.worldWardR81.gatherAnchor');await warp(g.x,g.y);for(let i=0;i<60&&run('__q.phase()')!=='rally';i++)await step(.1);const got=run('__q.phase()')==='rally';/* 들어서자마자 순간이동한 시험이라 지역 첫머리의 홑몹(R1206)이 이제야 한 장면 섰다가 숨는다: 그 뒤부터 센다 */await step(.4);still();return got;};
+ const on=v=>{const s=S();if(s)s.set({on:v});};
+
+ // ① 보상·끝까지: 나온 적을 바로바로 쓰러뜨려도 셋을 넘지 않고, 켬/끔의 경험치·처치 목록이 같다
+ const sweep=async()=>{const entered=await rally('dist02'),ids=run('__all().map(e=>e.id)'),champ=run('__all().filter(e=>e.wardChampionR81).map(e=>e.id)');const h=run("__all().flatMap(e=>__STORYWORLD_MOB_DENSITY_R3740__.heirs(e))");
+  run('player.level=1;player.xp=0');const shown=run('__all().length-(window.__STORYWORLD_SMALL_FIGHTS_R4240__?.spares(room)||0)');const seen=new Set(),first=new Map();let peak=0,sec=0;
+  for(let i=0;i<4000&&run('__q.phase()')==='rally';i++){still();const up=run('__up().map(e=>({id:e.id,x:e.x,y:e.y,d:Math.hypot(e.x-player.x,e.y-player.y)}))');peak=Math.max(peak,up.length);for(const e of up)if(!seen.has(e.id)){seen.add(e.id);first.set(e.id,{i,d:e.d});}
+   if(i%30===29)run('{const e=__up().sort((a,b)=>Math.hypot(a.x-player.x,a.y-player.y)-Math.hypot(b.x-player.x,b.y-player.y))[0];if(e)__kill(e);}');await step(1/30);sec+=1/30;}
+  const done=run('[...(room.defeatedActorIds||[])]');return{entered,ids,shown,champ,h,peak,seen,first,sec:+sec.toFixed(0),phase:run('__q.phase()'),xp:run('({lv:player.level,xp:player.xp})'),dead:[...ids,...h].filter(id=>done.includes(id)).length,total:ids.length+h.length,drops:run('(room.passivePointDropsR64||[]).length')};};
+ on(true);const A=await sweep();on(false);const B=await sweep();on(true);
+ ok('가운데 방에 스물 넘게 모인다(시험 조건)',A.entered&&A.ids.length>20&&A.champ.length===4,{모인:A.ids.length,중간보스:A.champ.length});
+ ok('동시에 선 적이 셋을 넘지 않는다',A.peak<=3&&A.peak>=2,A.peak);
+ ok('끄면 예전처럼 여럿이 함께 선다(회귀 대조)',B.peak>=6,B.peak);
+ ok('중간보스 넷은 모두 나온다',A.champ.every(id=>A.seen.has(id)));
+ ok('끝까지 멈추지 않고 문이 열린다',A.phase==='door'&&B.phase==='door',{켬:[A.phase,A.sec],끔:[B.phase,B.sec]});
+ ok('화면의 남은 적 수는 실제로 나설 적만 센다',A.shown>0&&A.shown<=16&&A.shown<A.ids.length&&B.shown===B.ids.length,{켬:A.shown,끔:B.shown});ok('경험치 합계가 끈 판과 같다',A.xp.lv===B.xp.lv&&Math.abs(A.xp.xp-B.xp.xp)<1&&B.xp.lv<90&&B.xp.lv+B.xp.xp>2,{켬:A.xp,끔:B.xp});
+ ok('모인 적이 모두 쓰러진 것으로 적힌다(물려받은 것까지)',A.dead===A.total&&B.dead===B.total,{켬:[A.dead,A.total],끔:[B.dead,B.total]});
+ ok('뒤에 오는 적은 눈앞에서 솟지 않는다: 열에 아홉은 여덟 칸 밖에서',(l=>l.length>=6&&l.filter(v=>v.d>8).length>=l.length*.9)([...A.first.values()].filter(v=>v.i>3)),[...A.first.values()].map(v=>[v.i,+v.d.toFixed(1)]));
+
+ // ② 아무도 안 잡을 때도 셋 이하, 걸어온 적이 실제로 영웅 곁에 닿는다
+ await rally('dist02');let peak=0,who=null;await step(40,()=>{still();const k=run('__up().length');if(k>peak){peak=k;who=run("__up().map(e=>[e.id,e.name,!!e.wardChampionR81,+Math.hypot(e.x-player.x,e.y-player.y).toFixed(1),+(e.hp/e.maxHp).toFixed(2)].join())");}});ok('40초 동안 손을 놓아도 셋 이하',peak<=3,[peak,who]);
+ run('for(const e of __up())if(!e.wardChampionR81)__kill(e)');let came=null,near=null,sec=0;const got=()=>run('__up().filter(e=>e.wardChampionR81).map(e=>Math.hypot(e.x-player.x,e.y-player.y))[0]');await step(16,()=>{still();sec+=1/30;const d=got();if(d>0&&came===null)came=sec;if(d<5&&near===null)near=sec;});ok('중간보스가 부른 지 4초 안에 영웅 곁까지 걸어온다(멀찍이 멈춰 서지 않는다)',came!==null&&near!==null&&near-came<=4,[came,near]);
+
+ // ③ 싸우다 저장하고 이어하기
+ run('{const e=__up()[0];if(e)__kill(e);}');await step(.2);
+ const left=run('__all().map(e=>e.id).sort()'),raw=run('serializeSave()'),gone=run('[...room.defeatedActorIds]');G.h.context.__raw=typeof raw==='string'?raw:JSON.stringify(raw);run('window.__old=room');const said=await run('restoreSave(JSON.parse(__raw))');for(let i=0;i<60&&run('loading');i++)await step(.1);G.skip();still();await step(.3);
+ const back=run('__all().map(e=>e.id).sort()');ok('이어하기가 되었다(방이 새로 섰다, 시험 조건)',said!==false&&run('room!==__old'),said);ok('이어하면 남은 적이 저장과 같다(사라지지도 되살아나지도 않는다)',run('__q.phase()')==='rally'&&JSON.stringify(left)===JSON.stringify(back)&&!back.some(id=>gone.includes(id)),{저장:left.length,이음:back.length,되살아남:back.filter(id=>!left.includes(id)).map(id=>[id,gone.includes(id)]),단계:run('__q.phase()')});
+ peak=0;await step(6,()=>{still();peak=Math.max(peak,run('__up().length'));});ok('이어한 뒤에도 셋 이하',peak<=3&&peak>=1,peak);
+ for(let i=0;i<3000&&run('__q.phase()')==='rally';i++){still();if(i%30===29)run('{const e=__up()[0];if(e)__kill(e);}');await step(1/30);}ok('이어한 싸움도 끝까지 간다',run('__q.phase()')==='door',run('__q.phase()'));
+
+ // ④ 보스가 부르는 졸개
+ const cap=run("(()=>{const C=__STORYWORLD_SUMMONS_R61__;return C.capacity(room).free;})()");ok('시험 지역에서는 보스 곁 졸개가 둘까지',cap===2,cap);
+ const cap2=run("(()=>{const o=room.enemies;try{room.enemies=[...o,...[1,2].map(i=>({id:'t'+i,hp:1,maxHp:1,spawnState:'active',r61Summoned:{kind:'minion'}}))];return __STORYWORLD_SUMMONS_R61__.capacity(room).free;}finally{room.enemies=o;}})()");ok('둘이 서 있으면 더 부르지 않는다',cap2===0,cap2);
+
+ // ⑤ 다른 지역은 그대로
+ await rally('dist04');const o=run('({up:__up().length,all:__all().length,cap:__STORYWORLD_SUMMONS_R61__.capacity(room).free,plan:__STORYWORLD_RALLY_WAVES_R905__.inspect().plan?.sizes})');ok('시험 지역이 아니면(dist04) 예전 묶음 그대로',o.up===o.plan?.[0]&&o.cap===6&&o.plan?.length===5&&S()?.planOf(run('room'))===null,o);
+ ok('도는 동안 오류 0',S()&&S().inspect().stats.errors===0&&run('__STORYWORLD_RALLY_WAVES_R905__.inspect().stats.errors')===0,S()&&S().inspect());
+ console.log(`R4240 play: ${n-bad}/${n}`);process.exit(bad?1:0);})().catch(e=>{console.error(e);process.exit(1);});

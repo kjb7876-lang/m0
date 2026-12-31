@@ -1,0 +1,71 @@
+/* R4240 이야기는 작은 싸움으로 — 시험판은 늪지대(dist02) 한 곳
+ * 사용자 2026-12-31 "몹이 일정수이상 늘어나면 심해지는거같아 렉이 확실히 1대1일기토가 스무스하게 연출되네", "1대 1 등 소규모 전투로 플레이하려면 …".
+ *  재 보니 길 위의 싸움은 이미 두세 마리인데(R3740), 보스 앞 가운데 방(R78 집결)만 서른셋을 한꺼번에 모아 열두 마리 넘게 함께 섰다(R905 는 네 묶음).
+ *   ① 가운데 방: 동시에 셋까지. 둘이 먼저 나서고, 하나 남거나 둘 다 지치면 그 판의 중간보스가 화면 밖에서 걸어 들어온다. 중간보스가 쓰러지거나 지치면 다음 판의 둘이 들어온다.
+ *   ② 나서지 않는 몹은 지우지 않고 숨겨 두었다가, 이어받은 몹이 쓰러지는 순간 함께 빠진다. 경험치·공명·포인트 굴림은 그 몹이 물려받아(R3740) 합계가 같고, 중간에 저장해도 줄지 않는다.
+ *   ③ 길 위의 둘째 무리도 모두 합쳐 셋을 넘지 않게 들어온다(R3740 이 most 를 읽는다). ④ 보스가 부르는 졸개는 둘까지(R61 이 summons 를 읽는다).
+ *  이야기 모드 혼자 하기만. 무한생존·사몽·탑·함께하기와 표에 없는 지역은 그대로. 적이 줄어 덜 맞는 몫은 brisk·bite 로만 채우고, 몹의 체력과 난이도 배율은 건드리지 않는다.
+ *  끄기: localStorage storyworld.r4240.fights {"on":false}. 검사 qa/r4240. */
+(()=>{'use strict';
+if(typeof window==='undefined'||window.__STORYWORLD_SMALL_FIGHTS_R4240__)return;
+const REV='R4240-small-fights-1',KEY='storyworld.r4240.fights';
+/* most 동시에 서는 수, keep 보통 몹 가운데 나서는 몫, tired 앞선 적의 체력이 이만큼 남으면 다음 적을 부른다(걸어오는 동안 빈 시간이 생기지 않게), summons 보스 곁 졸개의 수, brisk 여럿이 번갈아 치던 몫을 적은 수가 채우게 공격 사이의 쉼이 줄어드는 빠르기, bite 같은 까닭으로 가운데 방의 적과 보스 곁 졸개의 한 대가 매서운 정도(끝 보스는 그대로), hard 같은 값의 하드·헬 몫(R4232 의 하드 배수와 함께 재서 맞춤: 가장 큰 한 대가 체력의 열에 하나쯤) */
+const ZONES=Object.freeze({dist02:Object.freeze({most:3,keep:.2,tired:.8,summons:2,brisk:1.6,bite:1.6,hard:2})}),GAP=.6,WAIT=3.5,
+/* 들어오는 걸음: 영웅 곁 near 칸까지 초마다 speed 칸. 대열(R1685·R1672)이 멀찍이 세워 두는 동안에도 멈추지 않고 온다 */STRIDE=Object.freeze({speed:3.4,near:4.5,look:.4});
+let on=true;try{if(JSON.parse(localStorage.getItem(KEY)||'null')?.on===false)on=false;}catch(_){}
+const stats={plans:0,resumed:0,came:0,placed:0,heirs:0,bites:0,errors:0};let lastError=null;const fail=e=>{stats.errors++;lastError=String(e?.stack||e).slice(0,300);};
+const G=(f,d)=>{try{const v=f();return v===undefined?d:v;}catch(_){return d;}},T=()=>G(()=>Number.isFinite(time)?time:0,0);
+const D=()=>window.__STORYWORLD_MOB_DENSITY_R3740__,planOf=r=>on&&r&&ZONES[r.id]&&D()?.planOf(r)?ZONES[r.id]:null;
+const up=e=>!!e&&e.hp>0&&!e.deadRecorded&&e.spawnState!=='dead',hurtOf=e=>e.hp<e.maxHp,sid=(a,b)=>String(a.id)<String(b.id)?-1:1;
+const plans=new WeakMap(),waiting=new WeakSet(),spare=new WeakMap();/* 나서지 않는 몹 → 물려받을 몹 */
+
+/* 누가 나서나: 다친 몹과 분대 우두머리를 앞세우고 종류를 번갈아 고른다. 늘 같은 답이 나온다 */
+function pick(rows,z){const champs=rows.filter(e=>e.wardChampionR81).sort(sid),plain=rows.filter(e=>!e.wardChampionR81),kinds=new Map();
+ plain.sort((a,b)=>hurtOf(b)-hurtOf(a)||!!b.squadLeaderR373-!!a.squadLeaderR373||sid(a,b)).forEach(e=>{const k=String(e.nativeId);if(!kinds.has(k))kinds.set(k,[]);kinds.get(k).push(e);});
+ const turn=[],L=[...kinds.values()];for(let i=0;turn.length<plain.length;i++)for(const l of L)if(l[i])turn.push(l[i]);
+ const n=Math.min(plain.length,Math.max(2,Math.round(plain.length*z.keep)),champs.length?champs.length*2:Infinity),kept=turn.slice(0,n),rest=turn.slice(n),bouts=[],m=champs.length||Math.ceil(kept.length/2);
+ for(let i=0,at=0;i<m;i++){const c=Math.min(2,Math.ceil((kept.length-at)/(m-i))),b=kept.slice(at,at+c);at+=c;if(champs[i])b.push(champs[i]);if(b.length)bouts.push(b);}
+ return{bouts,kept,rest,champs};}
+function begin(r,rows,z,lead){const {bouts,kept,rest,champs}=pick(rows.filter(e=>!lead.includes(e)),z),heirs=kept.length?kept:[...champs,...lead],q=[];
+ if(!lead.length&&bouts.length){lead=bouts[0].filter(e=>!e.wardChampionR81);bouts[0]=bouts[0].filter(e=>!lead.includes(e));if(!lead.length)lead=[bouts[0].shift()];}
+ bouts.forEach((b,i)=>b.forEach((e,j)=>q.push({e,bout:i,opens:j===0&&i>0})));
+ for(const v of q){v.e.spawnState='hidden';v.e.attack=null;waiting.add(v.e);}
+ rest.forEach((e,i)=>{const h=heirs[i%heirs.length];if(!h)return;e.spawnState='hidden';e.attack=null;waiting.add(e);spare.set(e,h);});
+ const g=r.exploration?.worldWardR81?.gatherAnchor||r.enemies[0];plans.set(r,{z,q,bouts:bouts.length,c:{x:g.x,y:g.y},spot:null,k:0,next:0,asked:null,pair:0,walk:new Map(),known:new WeakSet(r.enemies)});stats.plans++;}
+const ranks=r=>r.enemies.filter(e=>up(e)&&!waiting.has(e)&&e.spawnState==='active'&&!e.boss&&!(e.midboss&&!e.wardChampionR81)&&!e.r61Summoned&&!e.r61Clone);
+function onRally(r,rows){const z=planOf(r);if(!z)return false;try{begin(r,rows,z,rows.length<=z.most?rows:[]);return true;}catch(e){fail(e);free(r);return false;}}
+/* 이어하기: 다친 적과 곁의 적 셋까지는 그대로 서 있고 나머지로 다시 판을 짠다 */
+function resume(r,rows){const z=planOf(r);if(!z)return false;try{const h=player,d=e=>Math.hypot(e.x-h.x,e.y-h.y),near=rows.filter(e=>e.spawnState==='active'&&(hurtOf(e)||d(e)<=9)).sort((a,b)=>hurtOf(b)-hurtOf(a)||d(a)-d(b)).slice(0,z.most);
+ begin(r,rows,z,rows.length<=z.most?rows:near);stats.resumed++;return true;}catch(e){fail(e);free(r);return false;}}
+function free(r){plans.delete(r);for(const e of r?.enemies||[])if(waiting.has(e)){waiting.delete(e);spare.delete(e);if(up(e)&&e.spawnState==='hidden')e.spawnState='active';}}
+/* 이어받을 몹이 다른 까닭으로 사라졌으면 남은 몹에게 넘긴다 */
+function relink(r){for(const e of r.enemies)if(spare.has(e)&&!up(spare.get(e))){const h=r.enemies.find(o=>up(o)&&!spare.has(o)&&!o.boss&&o!==e);if(h)spare.set(e,h);else{spare.delete(e);waiting.delete(e);if(e.spawnState==='hidden')e.spawnState='active';}}}
+function lively(r,dt){const z=planOf(r);if(!z||!(dt>0)||dt>1||G(()=>loading||modal,false))return;const ph=G(()=>window.__STORYWORLD_WORLD_COMBAT_R78__.state(r).phase,null);if(ph!=='rally'&&ph!=='boss')return;
+ for(const e of r.enemies)if(up(e)&&e.spawnState==='active'&&!e.boss&&!(e.attack)&&e.cd>.25)e.cd=Math.max(.25,e.cd-dt*(z.brisk-1));}
+const biteOf=(r,z)=>(r.difficultyR63==='hard'||r.difficultyR63==='hell')?z.hard:z.bite;
+function biter(r,src){if(!src||typeof src!=='object')return null;if(r.enemies.includes(src))return src;const o=src.owner??src.attacker??src.enemy;if(o&&typeof o==='object')return o;const id=typeof o==='string'?o:src.ownerId??src.enemyId??src.id;return r.enemies.find(e=>e.id===id)||null;}
+if(typeof hurt==='function'){const base=hurt;hurt=function(v,src,...a){try{const r=G(()=>room,null),z=planOf(r);if(z&&Number.isFinite(v)&&v>0){const ph=G(()=>window.__STORYWORLD_WORLD_COMBAT_R78__.state(r).phase,null),e=ph==='rally'||ph==='boss'?biter(r,src):null;if(e&&!e.boss){v*=biteOf(r,z);stats.bites++;}}}catch(err){fail(err);}return base.call(this,v,src,...a);};}
+function stride(r,dt){const p=plans.get(r);if(!p||!p.walk.size||!(dt>0)||dt>1||G(()=>loading||modal,false))return;const t=T(),h=player;
+ for(const [e,w] of p.walk){const d=Math.hypot(e.x-h.x,e.y-h.y);if(!up(e)||e.attack||d<=STRIDE.near||!(h.hp>0)){p.walk.delete(e);continue;}
+  if(!w.road||t-w.at>STRIDE.look||t<w.at){w.at=t;w.road=clearLine(e,h,r)?[{x:h.x,y:h.y}]:findPath({x:e.x,y:e.y},{x:h.x,y:h.y},r,.31);if(!Array.isArray(w.road)||!w.road.length){p.walk.delete(e);continue;}w.road=w.road.slice();}
+  let left=STRIDE.speed*dt-Math.hypot(e.x-w.x,e.y-w.y);while(left>1e-4&&w.road.length){const q=w.road[0],a=Math.hypot(q.x-e.x,q.y-e.y);if(a<.12){w.road.shift();continue;}const m=Math.min(left,a),x=e.x+(q.x-e.x)/a*m,y=e.y+(q.y-e.y)/a*m;if(blocked(x,y,.28,r)){w.at=-9;break;}e.x=x;e.y=y;left-=m;}
+  w.x=e.x;w.y=e.y;}}
+/* 모인 뒤에 새로 선 몹(R1206 의 홑몹)도 셋을 넘으면 그 장면 안에 숨겨 물려준다 */
+function late(r,p){let L=null;for(const e of r.enemies){if(p.known.has(e))continue;p.known.add(e);L??=ranks(r);if(L.length<=p.z.most||!L.includes(e)||e.hp<e.maxHp)continue;const h=L.find(o=>o!==e&&!o.wardChampionR81)||L[0];e.spawnState='hidden';e.attack=null;waiting.add(e);spare.set(e,h);L=L.filter(o=>o!==e);}}
+function step(){const r=G(()=>room,null),p=r&&plans.get(r);if(!p||G(()=>loading||modal,false))return;const t=T();
+ if(!planOf(r)||G(()=>window.__STORYWORLD_WORLD_COMBAT_R78__.state(r).phase,null)!=='rally'){free(r);return;}
+ if(p.next-t>5)p.next=t;late(r,p);relink(r);while(p.q.length&&!up(p.q[0].e))p.q.shift();const v=p.q[0];if(!v)return;
+ const L=ranks(r),champ=L.find(e=>e.wardChampionR81),e=v.e;p.gone=!L.length;
+ if(p.pair>0&&!e.wardChampionR81&&!v.opens);else{p.pair=0;let hp=0,max=0;for(const o of L){hp+=o.hp;max+=o.maxHp;}/* 중간보스 둘이 함께 서지는 않는다 */if(champ&&(e.wardChampionR81||L.length>1)||L.length>=p.z.most||hp>max*p.z.tired&&(L.length>1||champ)){p.asked=null;p.spot=null;p.k=0;return;}}
+ if(L.length>=p.z.most||t<p.next)return;p.asked??=t;if(t<p.asked)p.asked=t;
+ const W=D().walk,h=player;if(!(h.hp>0))return;if(p.spot&&!W.outside(p.spot)){p.spot=null;p.k=0;}
+ if(!p.spot){if(t-p.asked<WAIT){W.seek(p,r,h);return;}/* 걸어올 길이 없으면 모일 자리에 그대로 선다 */const s=G(()=>window.__STORYWORLD_RALLY_WAVES_R905__.spot(e,r),null);waiting.delete(e);if(s){e.x=e.homeX=s.x;e.y=e.homeY=s.y;}e.nav=[];e.spawnState='active';e.graceUntil=t+.9;e.cd=Math.max(.8,+e.cd||0);e.state='idle';e.attack=null;stats.placed++;}
+ else{waiting.delete(e);W.come(e,p,r);p.walk.set(e,{x:e.x,y:e.y,road:null,at:-9});stats.came++;}
+ p.q.shift();p.spot=null;p.k=0;p.asked=null;p.next=t+GAP;p.pair=1;
+ if(v.opens)G(()=>toast('다음 상대가 들어옵니다 · '+(v.bout+1)+'/'+p.bouts,2.2));}
+if(typeof tick==='function'){const base=tick;tick=function(...a){const out=base.apply(this,a);try{step();stride(G(()=>room,null),+a[0]||0);lively(G(()=>room,null),+a[0]||0);}catch(e){fail(e);}return out;};}
+if(typeof killEnemy==='function'){const base=killEnemy;killEnemy=function(e,...a){try{const r=G(()=>room,null);if(e&&!e.deadRecorded&&r&&plans.has(r)){const mine=r.enemies.filter(o=>spare.get(o)===e&&up(o));if(mine.length){D().bequeath(e,mine.flatMap(o=>[o.id,...D().heirs(o)]));r.enemies=r.enemies.filter(o=>!mine.includes(o));stats.heirs+=mine.length;}}}catch(err){fail(err);}return base.apply(this,[e,...a]);};}
+function set(p={}){if(typeof p.on==='boolean')on=p.on;try{localStorage.setItem(KEY,JSON.stringify({on}));}catch(_){}if(!on)G(()=>free(room));return{on};}
+window.__STORYWORLD_SMALL_FIGHTS_R4240__=Object.freeze({revision:REV,KEY,ZONES,planOf,set,pick,onRally,resume,held:e=>waiting.has(e),spares:r=>G(()=>plans.has(r)?r.enemies.reduce((n,e)=>n+(spare.has(e)&&up(e)?1:0),0):0,0),
+ inspect:()=>({revision:REV,on,stats:{...stats},lastError,plan:G(()=>{const p=plans.get(room);return p?{left:p.q.length,bouts:p.bouts}:null;},null)})});
+})();

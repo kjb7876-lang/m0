@@ -11073,7 +11073,7 @@ window.__STORYWORLD_GENERATED_ASSETS_R62__={"assets/auras-r62/ego-halo.webp":"1f
    all++;if(e.r61Summoned||e.hospitalSummonR53)regional++;if(e.r61Clone)clones++;
   }
   const gate=cloneGate(r),remaining=owner?Math.max(0,perPhase-gate.counts[clonePhase(owner)]):Infinity;
-  return {free:Math.max(0,Math.min(limits.activeRegional-regional,limits.activeCombat-all)),
+  return {free:Math.max(0,Math.min(Math.min(limits.activeRegional,window.__STORYWORLD_SMALL_FIGHTS_R4240__?.planOf(r)?.summons??limits.activeRegional)-regional,limits.activeCombat-all)),
    cloneFree:owner&&time<gate.next?0:Math.max(0,Math.min(remaining,limits.activeClones-clones))};
  }
  /* R2175: 소환 예고·등장 잔상도 지금 그 적의 그림으로 */
@@ -14194,6 +14194,7 @@ function worldArtR74(profile){
 <script src="./mob-rules-r2680.js"></script>
 <script src="./terrain-nav-r3300.js"></script>
 <script src="./mob-density-r3740.js"></script>
+<script src="./small-fights-r4240.js"></script>
 <script src="./mob-shots-r2700.js"></script>
 <script src="./persona-basic-r3270.js"></script>
 <script src="./props-declutter-r1366.js"></script>

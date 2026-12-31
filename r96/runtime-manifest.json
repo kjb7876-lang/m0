@@ -105479,8 +105479,8 @@
     },
     {
       "path": "first-hud-r2069.js",
-      "bytes": 29108,
-      "sha256": "cccc68ae19b55f4c442e9ec24d6722e21b1017ddabf00778f927bf095d3aa3d6"
+      "bytes": 29233,
+      "sha256": "1bba6193c7e93a04bc0da97214f6f4751b1b4722fc1ca8ba4656f7dcb292be59"
     },
     {
       "path": "first-sound-r2073.js",
@@ -106184,8 +106184,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 6638721,
-      "sha256": "4e12b49e2bd9a2339481840976704055f3f2f43018a255d2b7d8f645c06065a3"
+      "bytes": 6638863,
+      "sha256": "c4045e62f01454b257245d1a7017b2b1bcd6b2f0d8a644954b272533508cef38"
     },
     {
       "path": "ink-chars-r1090.js",
@@ -106619,8 +106619,8 @@
     },
     {
       "path": "mob-density-r3740.js",
-      "bytes": 19570,
-      "sha256": "9a02621257127bc6f81feb3f9f11536f20e3d355ca686c7cb5df30230d85ac7e"
+      "bytes": 20091,
+      "sha256": "17c8b7a5d98363a3e5c88ddf4c4e4e1dfd1cebf3522558ed837acfcec964c493"
     },
     {
       "path": "mob-depth-r1689.js",
@@ -107454,8 +107454,8 @@
     },
     {
       "path": "rally-waves-r905.js",
-      "bytes": 13785,
-      "sha256": "82fd8321f647d7110ed4d3086b545e165f5ed8c31fdb6f029a33ae23153938c6"
+      "bytes": 14187,
+      "sha256": "1f1e56d06785922d2461049e0d96d70e0e7e6338551fb107deac5958a752aa34"
     },
     {
       "path": "reach-r225.js",
@@ -108096,6 +108096,11 @@
       "path": "sloth-throw-r1258.js",
       "bytes": 9575,
       "sha256": "f5e2ab8245feb8aeb3b0d919b3b093a0d2ccb8817cc7daa19f86835ab2913a15"
+    },
+    {
+      "path": "small-fights-r4240.js",
+      "bytes": 11517,
+      "sha256": "fadcca2709a68d08a05b4fc8fbe28c6b6f74f9d97e751600b501187026eb8cb1"
     },
     {
       "path": "spec-probe-r1434.js",
@@ -108769,8 +108774,8 @@
     },
     {
       "path": "world-combat-r78.js",
-      "bytes": 25105,
-      "sha256": "448d9b3689cdb9648487695687ba3e2197f14fa2f496c712a3a068ddefa8dbb4"
+      "bytes": 25167,
+      "sha256": "c2c47c71fe2456e895b391da81f02bcd3d14187ac70be66ad40f1173e8ac340f"
     },
     {
       "path": "world-combat-v4-compat.js",
@@ -108828,9 +108833,9 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 21765,
-  "totalBytes": 3139473710,
-  "webHTMLSha256": "4e12b49e2bd9a2339481840976704055f3f2f43018a255d2b7d8f645c06065a3",
+  "fileCount": 21766,
+  "totalBytes": 3139486479,
+  "webHTMLSha256": "c4045e62f01454b257245d1a7017b2b1bcd6b2f0d8a644954b272533508cef38",
   "largest": [
     {
       "path": "index.html",

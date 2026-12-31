@@ -63,7 +63,7 @@ function arm(r){const by=new Map(),st={squads:[],at:-1};rooms.set(r,st);if(!plan
  for(const [id,late] of by){const first=r.enemies.filter(e=>e.squadR373===id&&!e.r3740Late);late.sort((a,b)=>!!a.squadLeaderR373-!!b.squadLeaderR373);const a=late[0].r373Anchor,c=fin(a?.x+a?.y)?{x:a.x,y:a.y}:{x:late[0].x,y:late[0].y};
   for(const e of late){e.spawnState='hidden';e.attack=null;waiting.add(e);}st.squads.push({id,first,late,size:first.length,c,spot:null,k:0,next:0});}
  return st;}
-function free(st){for(const q of st.squads)for(const e of q.late)if(waiting.has(e)){waiting.delete(e);if(up(e)&&e.spawnState==='hidden')e.spawnState='active';}st.squads.length=0;}
+function free(st){for(const q of st.squads)for(const e of q.late)if(waiting.has(e)){waiting.delete(e);if(up(e)&&e.spawnState==='hidden'&&!window.__STORYWORLD_RALLY_WAVES_R905__?.held?.(e)/* 가운데 방의 차례를 기다리는 몹은 그대로 둔다(R4240) */)e.spawnState='active';}st.squads.length=0;}
 /* 화면 밖인가: 몸 높이를 넉넉히 뺀다 */
 const outside=p=>{const q=project(p.x,p.y);return q.x<-70||q.x>W+70||q.y<-30||q.y>H+170;};
 /* 한 장면에 한 곳만 잰다. 싸우던 자리의 뒤쪽(영웅의 반대편)부터 */
@@ -84,13 +84,13 @@ function waves(){const r=G(()=>room,null);if(!r||!Array.isArray(r.enemies)||G(()
   if(k===q.size&&gone<WAVE.lost&&!soon||hyp(h,q.c)>WAVE.near){q.spot=null;q.k=0;continue;}if(t<q.next)continue;
   if(q.spot&&!outside(q.spot)){q.spot=null;q.k=0;}
   if(!q.spot){if(!sought){sought=true;seek(q,r,h);}continue;}
-  let n=0;const rest=window.__STORYWORLD_MOB_RULES_R2680__?.resting;for(const e of r.enemies)if(up(e)&&e.spawnState==='active'&&hyp(e,h)<10&&!G(()=>rest(e),false))n++;if(n>=WAVE.crowd+Math.floor(Math.max(0,t-(q.from??=t))/WAVE.patience))continue;/* 오래 기다릴수록 조금씩 봐준다 */q.from=null;
+  let n=0;const rest=window.__STORYWORLD_MOB_RULES_R2680__?.resting;for(const e of r.enemies)if(up(e)&&e.spawnState==='active'&&hyp(e,h)<10&&!G(()=>rest(e),false))n++;const few=window.__STORYWORLD_SMALL_FIGHTS_R4240__?.planOf(r)?.most;/* R4240 소규모 지역: 들어온 뒤에도 셋까지, 오래 기다려도 봐주지 않는다 */if(n>=(few||WAVE.crowd+Math.floor(Math.max(0,t-(q.from??=t))/WAVE.patience)))continue;/* 오래 기다릴수록 조금씩 봐준다 */q.from=null;
   const e=q.late.shift();if(e){if(q.late.length===0)stats.waves++;come(e,q,r);q.next=t+WAVE.gap;}}
  for(let i=st.squads.length-1;i>=0;i--)if(!st.squads[i].late.length)st.squads.splice(i,1);}
 if(typeof tick==='function'){const base=tick;tick=function(...a){try{const r=G(()=>room,null);if(r&&Array.isArray(r.enemies)&&!rooms.has(r)&&!G(()=>loading,false))arm(r);}catch(e){fail(e);}const out=base.apply(this,a);try{waves();}catch(e){fail(e);}return out;};}
 /* 이어하기가 끝나는 그 순간의 수는 저장과 같아야 한다: 저장에 없던 원본 몹은 바로 뺀다. 저장에 살아 있던 몹(이 규칙 전의 저장)은 빼지 않는다: 이어한 사람 눈앞에서 몹이 사라지지 않게 그 지역만 예전 수로 끝까지 가고, 다음에 새로 들어설 때부터 솎는다. 숨기는 일도 첫 장면이 한다: 바깥 감싸기가 숨은 몹을 다시 깨운다 */
 if(typeof restoreSave==='function'){const base=restoreSave;restoreSave=async function(raw,...a){let out;back.on=true;try{out=await base.call(this,raw,...a);}finally{back.on=false;const r=G(()=>room,null);if(r&&typeof r==='object')back.rooms.add(r);}
- try{const r=G(()=>room,null);if(r&&Array.isArray(r.enemies)&&!rooms.has(r)&&planOf(r)&&(phaseOf(r)||'route')==='route'&&r.enemies.some(e=>e.r3740Spare)){const text=typeof raw==='string'?raw:JSON.stringify(raw??null),n=r.enemies.length;r.enemies=r.enemies.filter(e=>!(e.r3740Spare&&mine(e)&&!(e.hp<e.maxHp)&&!text.includes(JSON.stringify(e.id))));stats.removed+=n-r.enemies.length;}}catch(e){fail(e);}return out;};}
+ try{const r=G(()=>room,null);if(r&&Array.isArray(r.enemies)&&!rooms.has(r)&&planOf(r)&&['route','rally'].includes(phaseOf(r)||'route')/* 집결 중에 저장했어도 솎은 몹이 되살아나지 않게(R4240) */&&r.enemies.some(e=>e.r3740Spare)){const text=typeof raw==='string'?raw:JSON.stringify(raw??null),n=r.enemies.length;r.enemies=r.enemies.filter(e=>!(e.r3740Spare&&mine(e)&&!(e.hp<e.maxHp)&&!text.includes(JSON.stringify(e.id))));stats.removed+=n-r.enemies.length;}}catch(e){fail(e);}return out;};}
 /* 멀리서 오는 동안은 서둘러 걷는다 */
 if(typeof moveAI3==='function'){const base=moveAI3;moveAI3=function(e,goal,dt,...a){const m=M.get(e);if(m?.run){const h=hero();if(!prefs.on||!h||hyp(e,h)<WAVE.run)m.run=false;else dt*=m.run.gone?WAVE.rush:WAVE.haste;}return base.call(this,e,goal,dt,...a);};}
 
@@ -127,5 +127,5 @@ function rhythm(){const r=G(()=>room,null),z=planOf(r);if(!z)return;const t=T();
 if(typeof tickEnemies==='function'){const base=tickEnemies;const w=function(...a){const out=base.apply(this,a);try{rhythm();}catch(e){fail(e);}return out;};for(const k of Object.keys(base))try{w[k]=base[k];}catch(_){}tickEnemies=w;}
 
 function set(p={}){if(typeof p.on==='boolean')prefs.on=p.on;if(!prefs.on)G(()=>free(rooms.get(room)));try{localStorage.setItem(KEY,JSON.stringify(prefs));}catch(_){}return{...prefs};}
-window.__STORYWORLD_MOB_DENSITY_R3740__=Object.freeze({revision:REV,KEY,PLAN,FIRST,WAVE,planOf,set,thin,cut:()=>cut,held:e=>waiting.has(e),keep:e=>{kept.add(e);},heirs:e=>heirsOf.get(e)?.slice()||[],stats:()=>({...stats}),pure:Object.freeze({beat,STAGGER,BEAT}),inspect:()=>({revision:REV,prefs:{...prefs},stats:{...stats},lastError})});
+window.__STORYWORLD_MOB_DENSITY_R3740__=Object.freeze({revision:REV,KEY,PLAN,FIRST,WAVE,planOf,set,thin,cut:()=>cut,held:e=>waiting.has(e),keep:e=>{kept.add(e);},heirs:e=>heirsOf.get(e)?.slice()||[],bequeath:(e,ids)=>{heirsOf.set(e,[...new Set([...(heirsOf.get(e)||[]),...ids])]);},walk:Object.freeze({seek,come,outside}),stats:()=>({...stats}),pure:Object.freeze({beat,STAGGER,BEAT}),inspect:()=>({revision:REV,prefs:{...prefs},stats:{...stats},lastError})});
 })();
