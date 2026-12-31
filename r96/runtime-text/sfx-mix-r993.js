@@ -50,7 +50,7 @@
   ['환경','env',/^r543Thunder$/,-44,.04,1,1,'low']];
  const HERO_TAIL=.3,HERO_TAIL_PRIO=3,catCache=new Map();
  function category(kind){if(typeof kind!=='string'||!kind)return null;if(catCache.has(kind))return catCache.get(kind);let c=null;
-  for(const [cat,sub,re,target,rateVar,gainVar,prio,cls] of SPEC)if(re.test(kind)){c=Object.freeze({cat,sub,target,rateVar,gainVar,prio,cls,inPrio:kind.startsWith('r713_')||cls==='impact'?prio:null/* R4120: 보스가 쓰러지는 소리·영웅이 맞는 소리는 들어올 때부터 제 순위로(예전에는 4 로 들어와 꽉 차면 빠졌다) */});break;}
+  for(const [cat,sub,re,target,rateVar,gainVar,prio,cls] of SPEC)if(re.test(kind)){c=Object.freeze({cat,sub,target,rateVar,gainVar,prio,cls,inPrio:kind.startsWith('r713_')||cls==='impact'||sub==='step'?prio:null/* R4120: 보스가 쓰러지는 소리·영웅이 맞는 소리는 들어올 때부터 제 순위로(예전에는 4 로 들어와 꽉 차면 빠졌다) */});break;}
   if(catCache.size<4000)catCache.set(kind,c);return c;}
  const targets=Object.freeze(Object.fromEntries(SPEC.map(s=>[s[0]+'/'+s[1],s[3]])));
  // ---- K 가중 순간 음량(BS.1770, 표본률마다 계수 계산). channels: Float32Array 배열.

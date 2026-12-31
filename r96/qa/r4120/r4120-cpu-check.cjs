@@ -44,7 +44,11 @@ T('A2',()=>{const i=html.indexOf('/* SFX-only conditioning/mix.'),a=html.indexOf
  A2=(async()=>{const go=async(k,fill)=>{w.__t+=5;w.time+=5;w.sfxLive.length=0;w.sfxCooldown.clear();fill();await w.sound(k,true);return w.sfxLive.some(v=>v.kind===k);};
   const busy=()=>{live('r546Sp_hwando',6);live('r546Atk_hwando',5);live('r546Atk_hwando',5);live('swHeal',5);};
   ok(await go('r788BDie_root',busy),'A7 영웅 소리로 꽉 찬 순간에도 보스가 쓰러지는 소리는 난다');ok(await go('r788BDie_root',()=>{busy();live('swHeal',5,true);}),'A8 걷히는 소리가 남아 있어도 난다');ok(await go('r544Hurt_hwando',()=>{busy();live('swHeal',5,true);}),'A9 영웅이 맞는 소리도 난다');
-  ok(!(await go('r955Hit_ghoul',busy)),'A10 몹 소리는 영웅 소리를 밀어내지 못한다');await go('r788BDie_root',()=>{busy();live('swHeal',5,true);});ok(w.sfxLive.filter(v=>!v.stopping).length<=4,'A11 동시에 울리는 소리는 넷 그대로',w.sfxLive.filter(v=>!v.stopping).length);})();});
+  ok(!(await go('r955Hit_ghoul',busy)),'A10 몹 소리는 영웅 소리를 밀어내지 못한다');await go('r788BDie_root',()=>{busy();live('swHeal',5,true);});ok(w.sfxLive.filter(v=>!v.stopping).length<=4,'A11 동시에 울리는 소리는 넷 그대로',w.sfxLive.filter(v=>!v.stopping).length);
+  vm.runInContext(src(NAME),w);const none=()=>{};const pair=async(a,b)=>{await go(a,none);await w.sound(b,true);return w.sfxLive.some(v=>v.kind===a)&&w.sfxLive.some(v=>v.kind===b);};
+  ok(await pair('r4124BossHeart','r4124BossSlam'),'A12 심장 소리와 땅울림이 같은 순간에 둘 다 난다');ok(await pair('r4124BossHeart','r4124BossFall'),'A13 심장 소리가 무너지는 소리를 막지 않는다');ok(await pair('r4123Step_stone','r4124BossStep'),'A14 영웅 발소리와 보스 발소리가 서로 막지 않는다');
+  await go('r4124BossStep',busy);ok(!w.sfxLive.some(v=>v.kind==='r4124BossStep')&&!w.sfxLive.some(v=>v.stopping),'A15 자리가 꽉 차면 보스 발소리가 양보한다(기술·공격을 끊지 않음)');await go('r4123Step_stone',busy);ok(!w.sfxLive.some(v=>v.stopping),'A16 영웅 발소리도 양보한다');
+  await go('r4124BossSlam',none);await w.sound('r4124BossSlam',true);ok(w.sfxLive.filter(v=>v.kind==='r4124BossSlam').length===1,'A17 같은 소리의 간격은 그대로 지킨다');})();});
 
 // ── B. 처치 한 번에 뭉뚱그린 죽는 소리와 고유 소리가 자리를 다투지 않는다
 T('B',()=>{const go=(e,ls)=>{const w=world(SFX,{ls});w.__load();w.__timers();w.__t=400;w.heard.length=0;w.killEnemy(e);return w.heard;};
@@ -90,6 +94,7 @@ T('F',()=>{const [w,A]=S();const run=(s)=>{for(let i=0;i<s*10;i++){w.__t+=.1;w.t
  run(8);ok(A.musicGain()>.98,'F3 싸움이 끝나면 돌아온다',A.musicGain());
  A.bossFell();run(.6);const dip=A.musicGain();ok(dip<=.45&&dip>=.2,'F4 보스가 쓰러지는 순간 음악이 가라앉는다',dip);run(9);ok(A.musicGain()>.98,'F5 다시 돌아온다',A.musicGain());
  ok(A.fxDb()>=4&&A.fxDb()<=9,'F6 효과음을 올린 폭 4~9dB',A.fxDb());w.voiceElement={paused:false,ended:false};run(1);ok(A.fxDb()<=A.pure.FX_DB-3,'F7 녹음 음성이 나오면 효과음이 비켜선다',A.fxDb());w.voiceElement=null;run(2);ok(Math.abs(A.fxDb()-A.pure.FX_DB)<.2,'F8 음성이 끝나면 돌아온다');
+ run(9);let rec='x1';w.__STORYWORLD_VOICE_R381__={inspect:()=>({playing:rec})};run(1);ok(A.fxDb()<=A.pure.FX_DB-3,'F11 낭독 녹음(R381)이 나올 때도 효과음이 비켜선다',A.fxDb());const mg=A.musicGain();ok(mg<=.6&&mg>=.35,'F12 낭독 녹음이 나올 때 음악도 비켜선다(예전에는 그대로였다)',mg);rec=null;run(4);ok(Math.abs(A.fxDb()-A.pure.FX_DB)<.2&&A.musicGain()>.98,'F13 낭독이 끝나면 둘 다 돌아온다',[A.fxDb(),A.musicGain()]);
  const Q=w.__STORYWORLD_SFX_PUNCH_R1026__,V=(pk)=>{const ac=audio(),src=Object.assign(node(ac,'src'),{addEventListener(){},playbackRate:param(1)}),trim=ac.createGain(),v={kind:'r955Die_ghoul',priority:1,r993:{trim,lin:8}};Q.onVoice(v,src,M9.category('r955Die_ghoul'),0,{row:.45,role:.3,peakDb:pk,master:null});return Math.pow(10,pk/20)*.45*.3*trim.gain.value;},M9=w.__STORYWORLD_SFX_MIX_R993__;ok(V(-6)<=.28&&V(-6)>.15,'F10 처치 소리의 꼭대기가 균형을 올린 만큼 낮게 막힌다(튀는 소리 방지)',+V(-6).toFixed(2));
  ok(/__STORYWORLD_SOUND_SPACE_R4120__\?\.musicGain/.test(src('bgm-map-r308.js')),'F9 배경음악이 이 값을 읽는다');});
 T('G',()=>{const [w,A]=S(),P=A.pure;w.__STORYWORLD_ENVIRONMENT_R81__={specs:{dist00:{family:'garden'},dist02:{family:'swamp'},ep1a08:{family:'clinical'},x1:{family:'domestic'},x2:{family:'cave'}}};
@@ -98,6 +103,7 @@ T('G',()=>{const [w,A]=S(),P=A.pure;w.__STORYWORLD_ENVIRONMENT_R81__={specs:{dis
  const M=w.__STORYWORLD_SFX_MIX_R993__;ok(['stone','mud','wood','gravel'].every(s=>M.category('r4123Step_'+s)?.sub==='step'),'G4 믹스 표에 발소리로 들어 있다');
  const walk=(near,on=true)=>{const [w,A]=S(on?{}:{ls:{'storyworld.r4120.space':'off'}});const R9=w.__STORYWORLD_SFX_RULES_R1049__;w.room.enemies=near?[mob('뿌리 추적자',{x:1,y:0})]:[];w.heard.length=0;let x=0;for(let i=0;i<60;i++){w.__t+=.1;x+=.4;w.player.x=x;if(near)w.room.enemies[0].x=x+1;R9.observe(w.__t);}return w.heard.filter(k=>/Step/.test(k));};
  const calm=walk(false),fight=walk(true);ok(calm.length>=10&&calm.length<=15,'G5 여섯 초 24칸에 발소리 열에서 열다섯',calm.length);ok(fight.length>=5&&fight.length<=calm.length,'G6 적이 가까워도 발소리가 끊기지 않는다',fight.length);ok(calm.every(k=>/^r4123Step_/.test(k)),'G9 실제로 나는 발소리가 바닥별 소리다(예전 한 가지 소리가 아님)',calm[0]);ok(walk(true,false).length===0,'G7 끄면 예전처럼 적 가까이에서는 없다');
+ {const [,B]=S({ls:{'storyworld.r1049.sfx':'0'}}),[,C]=S();ok(!B.ownsSteps()&&C.ownsSteps(),'G10 발소리를 내 줄 겹(R1049)이 꺼져 있으면 옛 발소리에 맡긴다');}
  ok(/__STORYWORLD_SOUND_SPACE_R4120__\?\.ownsSteps/.test(src('visual-r93-ui.js')),'G8 옛 발소리와 겹쳐 두 번 나지 않는다');});
 T('H',()=>{const [w,A]=S(),M=w.__STORYWORLD_SFX_MIX_R993__;ok(['r4124BossFall','r4124BossTurn','r4124BossStep'].every(k=>M.category(k)?.cat==='보스'&&w.soundProfiles[k]?.length>=2),'H1 새 보스 소리 셋이 믹스 표와 목록에 있다');
  const b=mob('뿌리의 문지기',{boss:true,x:5,y:0});w.room.enemies=[b];w.__t=600;w.heard.length=0;w.killEnemy(b);w.__timers();ok(w.heard.filter(k=>k==='r4124BossFall').length===1&&w.heard.some(k=>/^r788BDie_/.test(k)),'H2 보스 처치 = 고유 소리 + 무너지는 소리 한 번',w.heard);

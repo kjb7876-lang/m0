@@ -56,17 +56,17 @@ function join(gain,bus,kind,spot,master){if(!on||!master)return bus;try{const ac
 // ── 음악·음성과의 균형 ── 0.1초마다
 const now=()=>G(()=>performance.now()/1000,0),toward=(a,b,dt,tau)=>{const v=a+(b-a)*(1-Math.exp(-dt/tau));return Math.abs(b-v)<.002?b:v;};
 function noteHit(){hitAt=now();}
-const talking=()=>G(()=>!!voiceElement&&!voiceElement.paused&&!voiceElement.ended,false);
-function step(dt){if(!on)return;dt=clamp(fin(dt)?dt:0,0,.5);const t=now();fight=toward(fight,t-hitAt<1.8?1:0,dt,t-hitAt<1.8?.4:1.3);const d=t-dipAt;dip=toward(dip,d>=0&&d<1.7?1:0,dt,d<1.7?.13:1.7);
+const reading=()=>!!G(()=>window.__STORYWORLD_VOICE_R381__.inspect().playing,null)/* 낭독 녹음은 voiceElement 를 쓰지 않는다 */,talking=()=>reading()||G(()=>!!voiceElement&&!voiceElement.paused&&!voiceElement.ended,false);let read=0;
+function step(dt){if(!on)return;dt=clamp(fin(dt)?dt:0,0,.5);const t=now();fight=toward(fight,t-hitAt<1.8?1:0,dt,t-hitAt<1.8?.4:1.3);const d=t-dipAt;dip=toward(dip,d>=0&&d<1.7?1:0,dt,d<1.7?.13:1.7);const r=reading();read=toward(read,r?1:0,dt,r?.2:.8);
  fx=toward(fx,FX_DB+(talking()?VOICE_DB:0),dt,.2);if(rig&&Math.abs(fx-sent)>.05){sent=fx;try{rig.dry.gain.setTargetAtTime(BUS*db(fx),rig.ac.currentTime,.05);}catch(e){fail(e);}}
  if(rig&&G(()=>!loading,true)&&here()!==rig.id)dress(rig);/* 방이 바뀌면 싸움 전에 미리 갈아 끼운다 */
  try{walkers();}catch(e){fail(e);}}
-const musicGain=()=>on?clamp((1-(1-FIGHT)*fight)*(1-(1-DIP)*dip),.2,1):1;
+const musicGain=()=>on?clamp((1-(1-FIGHT)*fight)*(1-(1-DIP)*dip)*(1-.5*read),.2,1):1;
 
 // ── 발소리 ── 그림은 이미 있던 바닥별 발소리(R93)를 R1049 의 보폭에 맞춰 믹스를 거쳐 낸다
 const FLOOR={clinical:'stone',stone:'stone',forge:'stone',ash:'stone',swamp:'mud',garden:'mud',cave:'gravel',regional:'gravel',snow:'gravel',coast:'gravel',domestic:'wood',memory:'wood',neural:'wood'},FILE={stone:'stone_tile',mud:'wet_mud',wood:'wood',gravel:'gravel'};
 function family(z){const L=z===undefined?G(()=>room.exploration,null):null;return G(()=>L.surface.art.r81Environment,null)||G(()=>L.worldWardR81.environment.family,null)||G(()=>window.__STORYWORLD_ENVIRONMENT_R81__.specs[z===undefined?zone:z].family,null)||'regional';}
-const stepKind=z=>on?'r4123Step_'+(FLOOR[family(z)]||'stone'):null,ownsSteps=()=>on&&!!G(()=>soundProfiles.r4123Step_stone.length,0);
+const stepKind=z=>on?'r4123Step_'+(FLOOR[family(z)]||'stone'):null,ownsSteps=()=>on&&G(()=>window.__STORYWORLD_SFX_RULES_R1049__.enabled(),false)/* 발걸음을 재는 쪽 */&&!!G(()=>soundProfiles.r4123Step_stone.length,0);
 const SFX='assets/r4120/sfx/',row=(k,paths,gain)=>paths.map((path,i)=>({key:k+'-'+(i+1),path,gain,r541:true}));
 const ROWS={...Object.fromEntries(Object.entries(FILE).map(([k,f])=>['r4123Step_'+k,row('r4123-'+k,[1,2,3,4].map(i=>'assets/r93/audio/footstep_'+f+'_0'+i+'.ogg'),.5)])),
  r4124BossFall:row('r4124-fall',[1,2].map(i=>SFX+'boss-fall-'+i+'.ogg'),.8),r4124BossTurn:row('r4124-turn',[1,2].map(i=>SFX+'boss-turn-'+i+'.ogg'),.8),r4124BossStep:row('r4124-step',[1,2,3,4].map(i=>SFX+'boss-step-'+i+'.ogg'),.6),
