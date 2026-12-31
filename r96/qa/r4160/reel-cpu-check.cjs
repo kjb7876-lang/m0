@@ -25,6 +25,7 @@ const most=(a,b,k,i0=0,i1=a.o.length)=>{let m=0;for(let i=i0;i<i1;i++)m=Math.max
   const at=(i0,d)=>i=>i===i0?d:0;
   for(const st of ['stand','walk']){const c=await play(k,st,null),a=await play(k,st,at(4,400)),b=await play(k,st,at(4,900)),q=most(a,c,'head'),p=most(b,c,'head');
    const qc=most(a,c,'chest'),pc=most(b,c,'chest');ok(qc>.008&&pc>.02&&pc>qc*1.3,`${name} ${st==='stand'?'서 있을 때':'걸을 때'} 머리만이 아니라 몸통도 밀림(보통, 센)`,[r3(qc),r3(pc)]);ok(q>.022,`${name} ${st==='stand'?'서 있을 때':'걸을 때'} 보통 한 대에 머리가 젖혀짐(키의 몫)`,r3(q));ok(p>.05&&p>q*1.4,`${name} ${st==='stand'?'서 있을 때':'걸을 때'} 센 한 대에는 더 크게`,r3(p));ok(p<.26,`${name} 넘치지 않음`,r3(p));
+   if(st==='stand'){let m=0;for(let i=0;i<b.o.length;i++)if(gap(b,c,'chest',i)>=pc*.85)m++;ok(m*dt>=.13&&m*dt<.3,`${name} 센 한 대의 가장 젖혀진 자세를 붙듦(초)`,r3(m*dt));ok(pc>.034,`${name} 서 있을 때 센 한 대에 몸통이 크게 젖혀짐`,r3(pc));}
    ok(gap(b,c,'head',b.o.length-1)<.012,`${name} 1초 뒤에는 제자세`,r3(gap(b,c,'head',b.o.length-1)));if(st==='stand')ok(Math.max(most(b,c,'ftR'),most(b,c,'ftL'))<.03,`${name} 발은 제자리`,r3(Math.max(most(b,c,'ftR'),most(b,c,'ftL'))));}
   {const c=await play(k,'windup',null),a=await play(k,'windup',at(14,900)),i=a.o.findIndex((x,j)=>j>=47),lag=Math.max(...a.o.map((x,j)=>Math.abs(x.t-c.o[j].t)));ok(most(a,c,'head',0,40)>.02,`${name} 공격을 준비하는 중에도 흔들림`,r3(most(a,c,'head',0,40)));ok(lag<1e-6,`${name} 치는 때는 그대로(초)`,lag);
    ok(Math.max(gap(a,c,'handR',i),gap(a,c,'handL',i))<.03,`${name} 닿는 순간 손의 자리도 그대로`,r3(Math.max(gap(a,c,'handR',i),gap(a,c,'handL',i))));}
