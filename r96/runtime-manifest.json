@@ -37590,7 +37590,7 @@
     {
       "path": "assets/r1600/hunter-motion.bin",
       "bytes": 190852,
-      "sha256": "5504ecd2790828d562410870859c3bc8e75c2a793c2075c754d7e0bebe391ce6"
+      "sha256": "88d82d4d0de8b46cbc223b4be30989124729e41ac45ad3358f2a09c79fb72816"
     },
     {
       "path": "assets/r1600/lauren-3d.glb",
@@ -37600,7 +37600,7 @@
     {
       "path": "assets/r1600/lauren-motion.bin",
       "bytes": 238608,
-      "sha256": "33ca206b2081f02deb404f834804b67678b6ebb3fc3503da8e0319158a6ed820"
+      "sha256": "bb3d2a34ff2ed2abea941541b1c147d3469efdeeb561cbcef6433adfa0d7ce9a"
     },
     {
       "path": "assets/r1600/michaela-3d.glb",
@@ -37620,7 +37620,7 @@
     {
       "path": "assets/r1600/neon-motion.bin",
       "bytes": 209540,
-      "sha256": "e5d13cd3e88532aca6b9854d392befa7a40731840e143b22e4707434898a9393"
+      "sha256": "29951c8ceb0aa51211c5101129faf2ed19133ebeb9aa0f94d9fde015f083f9d1"
     },
     {
       "path": "assets/r1600/persona-3d.glb",
@@ -37630,7 +37630,7 @@
     {
       "path": "assets/r1600/persona-motion.bin",
       "bytes": 183668,
-      "sha256": "01292ebefee4cdfec5f8284e8ef4ea900486bcd8f31339ab355fecbc4cc27aef"
+      "sha256": "ce7f11a5df5c72f520187d80c25a7ef427c6109486c7b6bc12d0a63217599f60"
     },
     {
       "path": "assets/r1600/seoha-3d.glb",
@@ -37640,7 +37640,7 @@
     {
       "path": "assets/r1600/seoha-motion.bin",
       "bytes": 181776,
-      "sha256": "33641379da48f40141527582d869b8798a4f23a8d44a66d9b12a06a3482be955"
+      "sha256": "cd6b0076ce84cfe2f91dcb53fb34ea59ddded40bfb2561bec1c353839c01bcf0"
     },
     {
       "path": "assets/r1600/slayer-3d.glb",
@@ -37650,7 +37650,7 @@
     {
       "path": "assets/r1600/slayer-motion.bin",
       "bytes": 252100,
-      "sha256": "3cd06e08ce5b5ba09053500e44eba2030acfbf2cc19d374e1c2bc2f9f118c362"
+      "sha256": "2adc0c2f3ff38a137218116bb35559c2ab99013274175d27915622e4bbf4a597"
     },
     {
       "path": "assets/r1600/soul-flame.webp",
@@ -105949,8 +105949,8 @@
     },
     {
       "path": "combat-r170.js",
-      "bytes": 64398,
-      "sha256": "d0ae5dd29b9dd7de5a82c8db04ad6c0128cea61438e5957d4b37fb56acca3d50"
+      "bytes": 64580,
+      "sha256": "001ecdeebda568ac235378070ae663f6ca494635276e5ef90748b059007cc945"
     },
     {
       "path": "combat-r98.js",
@@ -106244,8 +106244,8 @@
     },
     {
       "path": "duel-r1685.js",
-      "bytes": 35026,
-      "sha256": "11fe6e9ee1042c617f8df154d1e57517d7c8fba1ae263dd61731a912eeb91b6b"
+      "bytes": 35217,
+      "sha256": "9c1247c2473ef689594b4a458dfe389825d9c2aea2b875a283be06575ffdb9de"
     },
     {
       "path": "dynamic-vfx-r84.js",
@@ -106534,8 +106534,8 @@
     },
     {
       "path": "first-hud-r2069.js",
-      "bytes": 29108,
-      "sha256": "cccc68ae19b55f4c442e9ec24d6722e21b1017ddabf00778f927bf095d3aa3d6"
+      "bytes": 29233,
+      "sha256": "1bba6193c7e93a04bc0da97214f6f4751b1b4722fc1ca8ba4656f7dcb292be59"
     },
     {
       "path": "first-sound-r2073.js",
@@ -106864,13 +106864,13 @@
     },
     {
       "path": "hero-look-r1600.js",
-      "bytes": 89442,
-      "sha256": "e51f20115b6c7ad6519653906809c8ca95c8a1a3319a9a88b26327700b4d75c4"
+      "bytes": 89814,
+      "sha256": "4352c5fdfa7cf7e202b161528bd0156132d52e4fa938d3feda0f02ec91eed6b6"
     },
     {
       "path": "hero-motion-r1600.js",
-      "bytes": 42790,
-      "sha256": "6c75dc0fa0604a67dba6b9b2beb57b4ed83d8f33cc29303515ed987efeb52d09"
+      "bytes": 45725,
+      "sha256": "1af52b4b989fb25b56855498a556e4961f024a1c8ee3f78974d8146a7c487970"
     },
     {
       "path": "hero-motion-r895.js",
@@ -106904,8 +106904,8 @@
     },
     {
       "path": "hero-rig-r1600.js",
-      "bytes": 159099,
-      "sha256": "65c77d8896852075035402d822ad818be1d4330dfcdddc1e5edf0a6c929b1cdd"
+      "bytes": 163417,
+      "sha256": "90d851c44e6619e6bf59454bd6f94a9590e4496f04eec82e4b1271b665df242d"
     },
     {
       "path": "hero-row-r1106.js",
@@ -107044,8 +107044,8 @@
     },
     {
       "path": "hit-sync-r1552.js",
-      "bytes": 11190,
-      "sha256": "254a93ffb15c7964d60808e99182d51bff5c6e2bfa4eb40cc3cee2698957fed8"
+      "bytes": 12054,
+      "sha256": "7152cbda054098dc5d433c6d53f554ac6726ee152c1ad1f915c559c217390cd3"
     },
     {
       "path": "hit-translucent-r1271.js",
@@ -107264,8 +107264,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 6648591,
-      "sha256": "74cf386aec44061836eb3fd185853614c58bcb3876b797c0626969fb282c0d75"
+      "bytes": 6648733,
+      "sha256": "9e8aac9d14dd332c81e0a028f7821f978b340c7221a4557e7d8cbfbc25c5e18a"
     },
     {
       "path": "ink-chars-r1090.js",
@@ -107719,8 +107719,8 @@
     },
     {
       "path": "mob-density-r3740.js",
-      "bytes": 19662,
-      "sha256": "29e3139f8ff90aae87f8591d85420f7c8483646700688d3e07c4cb5a64d3a77d"
+      "bytes": 20183,
+      "sha256": "4ab9d7f01c52398d0391c20893f2854690472ef11fb9c31510f3e0c17d8b1365"
     },
     {
       "path": "mob-depth-r1689.js",
@@ -107899,8 +107899,8 @@
     },
     {
       "path": "mob-squads-r373.js",
-      "bytes": 16643,
-      "sha256": "b3a29b47953a6cfd11de09b132c7e63d6c5febf7f5c0c792e16ad784b017119d"
+      "bytes": 16821,
+      "sha256": "2b290ebfbba75fe45eb6c71081963051d761a28b7ed2c29fcda85121a8986af3"
     },
     {
       "path": "mob-strike-hand-r4200.js",
@@ -108569,8 +108569,8 @@
     },
     {
       "path": "rally-waves-r905.js",
-      "bytes": 13785,
-      "sha256": "82fd8321f647d7110ed4d3086b545e165f5ed8c31fdb6f029a33ae23153938c6"
+      "bytes": 14187,
+      "sha256": "1f1e56d06785922d2461049e0d96d70e0e7e6338551fb107deac5958a752aa34"
     },
     {
       "path": "reach-r225.js",
@@ -109211,6 +109211,11 @@
       "path": "sloth-throw-r1258.js",
       "bytes": 9575,
       "sha256": "f5e2ab8245feb8aeb3b0d919b3b093a0d2ccb8817cc7daa19f86835ab2913a15"
+    },
+    {
+      "path": "small-fights-r4240.js",
+      "bytes": 15447,
+      "sha256": "14ac66bd4c0a923ca890f2b131ccd4fe8cd560c6abcf0726d1439b9e8cc74f87"
     },
     {
       "path": "solid-fx-r4035.js",
@@ -109904,8 +109909,8 @@
     },
     {
       "path": "world-combat-r78.js",
-      "bytes": 25105,
-      "sha256": "448d9b3689cdb9648487695687ba3e2197f14fa2f496c712a3a068ddefa8dbb4"
+      "bytes": 25167,
+      "sha256": "c2c47c71fe2456e895b391da81f02bcd3d14187ac70be66ad40f1173e8ac340f"
     },
     {
       "path": "world-combat-v4-compat.js",
@@ -109963,9 +109968,9 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 21992,
-  "totalBytes": 3144011756,
-  "webHTMLSha256": "74cf386aec44061836eb3fd185853614c58bcb3876b797c0626969fb282c0d75",
+  "fileCount": 21993,
+  "totalBytes": 3144037495,
+  "webHTMLSha256": "9e8aac9d14dd332c81e0a028f7821f978b340c7221a4557e7d8cbfbc25c5e18a",
   "largest": [
     {
       "path": "index.html",
