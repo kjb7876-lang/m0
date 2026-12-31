@@ -163,8 +163,10 @@ function body(hero,m,t){const z={hipYaw:0,chestYaw:0,fwd:0,drop:0,footF:0,lift:0
  else{const x=(pt-e)/Math.max(1e-6,1-e);s=1-sm(x);d=1-sm(x);f=1-sm((x-.15)/.85);l=x>.15&&x<1?Math.sin(Math.PI*(x-.15)/.85)*.6:0;}// 회수: 몸을 거두고 앞발을 끌어옴
  return {hipYaw:hip,chestYaw:sh-hip,fwd:st[0]*hv[0]*s,drop:st[1]*hv[1]*d,footF:st[2]*hv[2]*f,lift:.035*l};}
 // 이번 공격의 동작 번호: 이어 치면(GAP 초 안) 다음, 아니면 처음부터.
-function nextMove(prev,now,hero){const go=!!prev&&prev.hero===hero&&Number.isFinite(now)&&Number.isFinite(prev.at)&&now-prev.at>=0&&now-prev.at<=GAP;
+// open(R4146): 비켜서거나 막거나 받아친 바로 뒤라면 그때 칼이 있는 자리에서 곧장 나가는 동작의 이름. 그러면 이어 치던 차례보다 그 동작이 먼저다
+function nextMove(prev,now,hero,open=null){const o=open?MOVES.findIndex(m=>m.id===open):-1;if(o>=0)return {hero,at:Number.isFinite(now)?now:(prev?.at??0),idx:o};const go=!!prev&&prev.hero===hero&&Number.isFinite(now)&&Number.isFinite(prev.at)&&now-prev.at>=0&&now-prev.at<=GAP;
  return {hero,at:Number.isFinite(now)?now:(prev?.at??0),idx:go?(prev.idx+1)%MOVES.length:0};}
+const opener=(id,now)=>{try{return id==='hwando'?window.__STORYWORLD_HWANDO_ACTS_R1585__?.opener?.(now,combo[id]?.at)||null:null;}catch(_){return null;}};
 // 공격 진행도 읽기: hwando-3d-r1302.js action() 과 같은 규칙(그 파일은 해시 고정이라 값을 내놓지 않음).
 // R2579: 누름 표(타격 맞춤 R1552 의 swing: 누른 때 at, 닿을 때까지 lead)를 함께 주면 그 박자를 그대로 따른다 — 누를 때마다 바로 다음 동작을 시작하고, 닿는 때에 벤 자리(strikeOf)에 온다.
 //  앞 베기가 .35초를 넘겨야 다음을 시작하던 옛 규칙은 공격 간격이 .35초 가까이로 줄면 누름을 놓쳐, 피해가 들어간 뒤에야 칼이 돌았다. 표가 없으면(군무·협동·맞춤 끔) 옛 규칙 그대로.
@@ -301,8 +303,8 @@ function setMount(s,wq,grip){const m=s.mount,par=m.parent;par.getWorldQuaternion
  const off=m.localToWorld(V(34).copy(s.gripLocal)).sub(m.getWorldPosition(V(35)));m.position.copy(par.worldToLocal(V(36).copy(grip).sub(off)));m.updateMatrixWorld(true);}
 const pressed=()=>{try{return window.__STORYWORLD_HIT_SYNC_R1552__?.swing()||null;}catch(_){return null;}};/* 지금 누른 기본 공격(없거나 맞춤을 껐으면 null) */
 function pose(s,api,info,now){
- const tr=track[s.id]||(track[s.id]=tracker());const pl=hero();const sw=pressed(),r=tr.feed(now,+pl?.attackAnim||0,!!pl?.moving,sw&&sw.hero===s.id?sw:null,go=>MOVES[(go?nextMove(combo[s.id],now,s.id):combo[s.id])?.idx??0].strike);
- if(r.start){combo[s.id]=nextMove(combo[s.id],now,s.id);stats.starts++;}
+ const tr=track[s.id]||(track[s.id]=tracker());const pl=hero();const sw=pressed(),r=tr.feed(now,+pl?.attackAnim||0,!!pl?.moving,sw&&sw.hero===s.id?sw:null,go=>MOVES[(go?nextMove(combo[s.id],now,s.id,opener(s.id,now)):combo[s.id])?.idx??0].strike);
+ if(r.start){combo[s.id]=nextMove(combo[s.id],now,s.id,opener(s.id,now));stats.starts++;}
  const w8=info.weights||{},tot=num(w8.idle,0)+num(w8.walk,0)+num(w8.attack,0),wa=r.sync?1/* 밑에 깔린 클립(R1302)은 옛 규칙으로 한두 장면 늦게 시작하거나 쉬기도 한다 → 누름 표를 따르는 동안은 기다리지 않는다 */:tot>1e-6?num(w8.attack,0)/tot:0;
  if(forced){r.active=true;r.t=forced.t;r.sync=false;}
  if(!r.active||!(wa>1e-3)){s.frz=null;curT[s.id]=null;stats.last[s.id]={w:0,move:null};return;}

@@ -28,12 +28,12 @@ def newb(T_,cyc=False):
 FULL=dict(pel=(.0,-.085,.045),pr=(56,1,-1),sp=(32,2,-2),hd=(12,2,0),bw=(0,0,12),dr=.56,on=1,eR=(.70,-.60,.05),eL=(1,.2,.1),fistL=HOOK,fistR=GRIPF,shrug=0,shL=(.02,.01,-.02),shR=(.02,0,0),kL=6,kR=6,ftL=(0,0,0,0))
 FG=(.050,.055,.630)
 def shift(a,b):return tuple(np.array(a,float)+np.array(b,float))
-def shot(m,K,t0,yaw=0,pel=(0,0,0),lean=0,tor=0,cant=12,aim=0,gy=0.,pelF=None,cantF=None,hdp=2,fly=(.15,.08,-.50),grab=True,late=0.,bodyF=None,pitch=0.,first=True):
+def shot(m,K,t0,yaw=0,pel=(0,0,0),lean=0,tor=0,cant=12,aim=0,gy=0.,pelF=None,cantF=None,hdp=2,fly=(.15,.08,-.50),grab=True,late=0.,bodyF=None,pitch=0.,first=True,sit=(0,0,0)):
     """one arrow: anchor at .10, let go at .12, the hand flies behind, comes home and closes on the string at .335.
-    lean: pelvis roll (- = towards the target), tor: extra chest roll, cant/aim of the bow, gy lifts the bow hand. yaw: whole turns already made"""
+    lean: pelvis roll (- = towards the target), tor: extra chest roll, cant/aim of the bow, gy lifts the bow hand. yaw: whole turns already made. sit: how far she sinks back into the draw (R4141)"""
     B=shift((0,-.085,.045),pel);Y=lambda y:(yaw+y);w=lambda y:y+yaw;R=lambda y,p,r:(Y(y),p+pitch,r+lean);S=lambda y,p,r:(y,p,r+tor)
     cf=cant+16 if cantF is None else cantF;E=t0
-    K(E+.052,pel=shift(B,(0,-.004,-.018)),pr=R(50,1,-1),sp=S(26,2,-2),hd=(w(12),hdp,0),gw=(.030,.030+gy,.570),bw=(w(0),aim+2,cant),dr=.330,on=1,eR=(.70,-.60,.05),eL=(1,.05,.15),fistL=HOOK,shL=(.01,.01,.0),shR=(.01,0,0))
+    K(E+.052,pel=shift(shift(B,(0,-.004,-.018)),sit),pr=R(50,1,-1),sp=S(26,2,-2),hd=(w(12),hdp,0),gw=(.030,.030+gy,.570),bw=(w(0),aim+2,cant),dr=.330,on=1,eR=(.70,-.60,.05),eL=(1,.05,.15),fistL=HOOK,shL=(.01,.01,.0),shR=(.01,0,0))
     K(E+.100,pel=B,pr=R(56,1,-1),sp=S(32,2,-2),hd=(w(12),hdp,0),gw=(.050,.055+gy,.628),bw=(w(0),aim,cant),dr=.550,on=1,eL=(1,.2,.1),fistL=HOOK,shL=(.02,.01,-.02),shR=(.02,0,0),shrug=0)
     K(E+.118,pel=B,pr=R(56,1,-1),sp=S(32,2,-2),gw=(.050,.055+gy,.630),bw=(w(0),aim,cant),dr=.560,on=1,fistL=HOOK)
     K(E+.130,on=0,dr=.560,fistL=(20,30,16,20))
@@ -49,9 +49,9 @@ def chain():
     def link(t,yaw=0,pel=(0,-.085,.0),cant=16,pr=(44,2,1),sp=(17,4,1),gw=(-.015,-.030,.450),aim=8,dr=.110):
         K(t,pel=pel,pr=(yaw+pr[0],pr[1],pr[2]),sp=sp,hd=(yaw+10,3,0),gw=gw,bw=(yaw,aim,cant),dr=dr,on=1,eR=(.72,-.50,-.20),eL=(.85,-.20,-.35),fistL=HOOK)
     link(0,cant=18,pel=(.002,-.080,.0))
-    shot(m,K,0,cant=12,cantF=34)
+    shot(m,K,0,sit=(0,-.030,-.030),cant=12,cantF=38,pelF=(.004,-.130,.152))
     link(T,cant=42,pel=(-.006,-.130,.030),pr=(46,4,-1),sp=(18,6,-1))
-    shot(m,K,T,pel=(-.012,-.180,.080),lean=-11,tor=-9,cant=70,gy=-.02,cantF=84,pitch=4,pelF=(-.012,-.240,.090))
+    shot(m,K,T,sit=(0,-.045,-.055),pel=(-.012,-.180,.080),lean=-11,tor=-9,cant=70,gy=-.02,cantF=84,pitch=4,pelF=(-.012,-.270,.225))
     link(2*T,cant=34,pel=(.004,-.105,.0),pr=(46,1,3),sp=(18,1,3),gw=(-.015,.020,.440),aim=2)
     shot(m,K,2*T,pel=(.012,.045,-.135),lean=9,tor=6,cant=-6,aim=5,gy=.060,cantF=-2,pitch=-4,pelF=(.010,-.050,-.080),grab=False,hdp=5)
     # 4  the coat opens in a full turn while the next arrow is set, and it is let go from a long, low stance
