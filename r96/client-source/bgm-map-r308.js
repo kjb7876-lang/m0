@@ -82,11 +82,11 @@ function tick(){const now=performance.now(),dt=Math.min(.25,Math.max(0,(now-cloc
   if(!sel||!idx.tracks[sel.track]||failed.has(sel.track))return false;visit={zone:z,sel,pkey};enterMap(sel);}
  if(fade){/* Keep the outgoing deck audible while the incoming media buffers. */
   if(fade.t0===null&&fade.to.el.readyState>=3&&!fade.to.el.paused)fade.t0=now;
-  const u=fade.t0===null?0:Math.min(1,(now-fade.t0)/fade.dur);fade.to.w=u;fade.from.w=1-u;if(u>=1){remember(fade.from);fade.from.el.pause();fade.from.w=0;fade=null;}}
+  const u=fade.t0===null?0:Math.min(1,(now-fade.t0)/fade.dur);fade.to.w=Math.sin(u*Math.PI/2);fade.from.w=Math.cos(u*Math.PI/2);/* R4120: 힘이 같은 겹치기. 곧은 줄이면 한가운데서 3dB 꺼진다 */if(u>=1){remember(fade.from);fade.from.el.pause();fade.from.w=0;fade=null;}}
  const a=cur?.deck;if(a&&!fade&&Number.isFinite(a.el.duration)&&a.el.duration>XF*2&&a.el.currentTime>=a.el.duration-XF)loopNow();
  const voice=G('voice',null),talking=voice&&!voice.paused||globalThis.speechSynthesis?.speaking,target=talking?.25:G('modal',false)?.5:1;
  duck+=(target-duck)*(1-Math.exp(-dt/(target<duck?.15:.6)));const boss=bossMul();
- for(const d of decks){const tr=d.id&&idx.tracks[d.id];const v=Math.max(0,Math.min(1,settings.bgm*(tr?.gain??.6)*duck*boss*d.w*(window.__STORYWORLD_MAPS_PALACE_SLUM_R317__?.bgmGain?.()??1)*(window.__STORYWORLD_BETRAYAL_VIDEO_R368__?.bgmGain?.()??1)*(window.__STORYWORLD_POISON_CITY_VIDEO_R369__?.bgmGain?.()??1)*(window.__STORYWORLD_ROOT_GATE_VIDEO_R372__?.bgmGain?.()??1)*(window.__STORYWORLD_HWANDO_FALL_VIDEO_R617__?.bgmGain?.()??1)*(window.__STORYWORLD_STORY_TONE_R1671__?.bgmGain?.()??1/* 구간별 음량(곡은 바꾸지 않음) */)));d.el.volume=v;if((d.w>0||fade&&d===fade.to)&&d.el.paused)play(d);else if(d.w<=0&&!d.el.paused&&!(fade&&d===fade.to))d.el.pause();}
+ for(const d of decks){const tr=d.id&&idx.tracks[d.id];const v=Math.max(0,Math.min(1,settings.bgm*(tr?.gain??.6)*duck*boss*d.w*(window.__STORYWORLD_MAPS_PALACE_SLUM_R317__?.bgmGain?.()??1)*(window.__STORYWORLD_BETRAYAL_VIDEO_R368__?.bgmGain?.()??1)*(window.__STORYWORLD_POISON_CITY_VIDEO_R369__?.bgmGain?.()??1)*(window.__STORYWORLD_ROOT_GATE_VIDEO_R372__?.bgmGain?.()??1)*(window.__STORYWORLD_HWANDO_FALL_VIDEO_R617__?.bgmGain?.()??1)*(window.__STORYWORLD_STORY_TONE_R1671__?.bgmGain?.()??1/* 구간별 음량(곡은 바꾸지 않음) */)*(window.__STORYWORLD_SOUND_SPACE_R4120__?.musicGain?.()??1/* R4120 싸움·보스가 쓰러지는 순간 */)));d.el.volume=v;if((d.w>0||fade&&d===fade.to)&&d.el.paused)play(d);else if(d.w<=0&&!d.el.paused&&!(fade&&d===fade.to))d.el.pause();}
  return true;}
 function quiet(base,self,args){const m=settings.music;try{settings.music=false;base.apply(self,args);}finally{settings.music=m;}}
 try{if(typeof musicTick==='function'){const base=musicTick;musicTick=function(...a){

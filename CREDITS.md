@@ -49,3 +49,15 @@
 - 바탕: Anime Character AI Guide by toyxyz (https://github.com/toyxyz/Anime-Character-AI-Guide) 의 Face_Lab 얼굴 모양. 모델·안내서는 CC BY 4.0(https://creativecommons.org/licenses/by/4.0/), 도구 코드는 MIT.
 - 변경: 원화의 눈·코·입·턱 자리에 맞추고, 아래 얼굴·코·입술·눈두덩을 새로 깎고 세모를 줄였습니다. 피부·눈 그림과 머리카락, 목은 새로 만들었습니다.
 - 게임 파일: `r96/runtime-text/assets/r1600/gunner-3d.glb`(게임과 함께 나가는 표기는 같은 폴더의 `CREDITS.md`).
+
+## R4120 보스 소리 (OpenGameArt CC0 녹음)
+
+- 확인: 2026-12-31, 묶음마다 OpenGameArt 페이지의 License 칸이 CC0 임을 직접 읽었습니다. CC0 은 판매하는 게임에 표기 없이 쓸 수 있지만 출처를 남깁니다. AI 생성 아님.
+- 게임에는 원본을 싣지 않고, 여러 소리를 섞고 느리게 늘이고 저음을 덜어 낸 새 파일만 `r96/runtime-text/assets/r4120/sfx/` 에 둡니다(파일마다 쓴 재료와 sha256 은 같은 폴더 `index.json`, 만드는 법 `scripts/build-sfx-r4120.py`).
+
+| 묶음 | 만든 이 | 라이선스 | 페이지 | 쓴 곳 |
+|---|---|---|---|---|
+| 100 CC0 metal and wood SFX | rubberduck | CC0-1.0 | https://opengameart.org/content/100-cc0-metal-and-wood-sfx | 무너짐·국면·발걸음 |
+| 80 CC0 RPG SFX | rubberduck | CC0-1.0 | https://opengameart.org/content/80-cc0-rpg-sfx | 돌 부스러기 |
+| 100 CC0 SFX #2 | rubberduck | CC0-1.0 | https://opengameart.org/content/100-cc0-sfx-2 | 천둥의 몸통 |
+| Thwack Sounds | Jordan Irwin (AntumDeluge) | CC0-1.0 | https://opengameart.org/content/thwack-sounds | 무거운 발걸음 |

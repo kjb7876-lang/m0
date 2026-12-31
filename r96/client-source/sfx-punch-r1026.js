@@ -45,14 +45,14 @@
    else if(ln==='death'&&same.length<R.live&&t-last>=R.gap-1e-6&&q.length<R.perSec){const act=live.filter(v=>v&&!v.stopping);if(act.length>=4){const low=act.filter(v=>fin(v.priority,9)<DEATH.prio).sort((x,y)=>fin(x.priority,0)-fin(y.priority,0))[0];if(low&&fade(low))stats.roomMade++;}}
    if(t-last<R.gap-1e-6||q.length>=R.perSec||same.length>=R.live){if(ln==='death'){stats.deathDrop++;S.boost=Math.min(DEATH.boostMax,S.boost+DEATH.boostStep);}else stats.hitDrop++;return false;}
    q.push(t);if(ln==='death')stats.deathIn++;else stats.hitIn++;return true;}catch(_){stats.errors++;return undefined;}}
- function fade(v){try{if(!v||v.stopping)return false;v.stopping=true;const src=v.source,g=v.gain&&v.gain.gain,ac=src&&src.context;
+ function fade(v){try{if(!v||v.stopping)return false;if(window.__STORYWORLD_SFX_COMFORT__?.ringOut?.(v))return true;/* R4126: 끊지 않고 잦아들게 */v.stopping=true;const src=v.source,g=v.gain&&v.gain.gain,ac=src&&src.context;
    if(ac&&g&&typeof g.setValueAtTime==='function'){const now=ac.currentTime;g.cancelScheduledValues(now);g.setValueAtTime(g.value,now);g.linearRampToValueAtTime(0,now+.018);try{src.stop(now+.02);}catch(_){}}
    return true;}catch(_){stats.errors++;return false;}}
  // 영웅·보스·UI 소리(R993 등급 high·impact)와 사망음이 오기 직전, 이미 걷히는 중인 소리를 3ms 에 끝내 목록에서 뺀다.
  // 엔진은 걷히는 소리가 하나라도 있으면(전체 4음일 때)·목록이 5개면 새 소리를 버리는데, R1026 이 사망음 자리를 만들며 걷는 소리가 늘어 영웅 소리가 막힐 수 있다.
  function beforePlay(c){try{if(!on||!c||(c.cls!=='high'&&c.cls!=='impact'&&lane(c)!=='death'))return 0;const list=typeof sfxLive!=='undefined'&&Array.isArray(sfxLive)?sfxLive:null;if(!list)return 0;
    const fading=list.filter(v=>v&&v.stopping);if(!fading.length)return 0;let n=0;
-   for(const v of fading){try{const src=v.source,g=v.gain&&v.gain.gain,ac=src&&src.context;if(ac&&g&&typeof g.setValueAtTime==='function'){const now=ac.currentTime;g.cancelScheduledValues(now);g.setValueAtTime(g.value,now);g.linearRampToValueAtTime(0,now+.003);try{src.stop(now+.004);}catch(_){}}}catch(_){}
+   for(const v of fading){if(!v.ringing)try{const src=v.source,g=v.gain&&v.gain.gain,ac=src&&src.context;if(ac&&g&&typeof g.setValueAtTime==='function'){const now=ac.currentTime;g.cancelScheduledValues(now);g.setValueAtTime(g.value,now);g.linearRampToValueAtTime(0,now+.003);try{src.stop(now+.004);}catch(_){}}}catch(_){}
     const i=list.indexOf(v);if(i>=0){list.splice(i,1);n++;}}
    stats.flushed+=n;return n;}catch(_){stats.errors++;return 0;}}
  function level(info){if(Number.isFinite(info&&info.level))return clamp(info.level,0,1);
@@ -81,11 +81,11 @@ let prev=src;const made=[];try{src.disconnect();}catch(_){}
    const R=v.r993,trim=R&&R.trim;if(!src||!src.context||!trim||!trim.gain)return;const ac=src.context;
    let add=extraDb(c)-eqCompDb(ln);if(ln==='death'&&S.boost>0){add+=S.boost;S.boost=0;stats.boosted++;}
    let lin=fin(R.lin,trim.gain.value)*Math.pow(10,add/20);
-   if(Number.isFinite(info&&info.peakDb)){const pk=Math.pow(10,info.peakDb/20)*fin(info.row,1)*fin(info.role,.3)*lin;if(pk>PEAK_MAX){lin*=PEAK_MAX/pk;stats.peakGuarded++;}}
+   if(Number.isFinite(info&&info.peakDb)){const pk=Math.pow(10,info.peakDb/20)*fin(info.row,1)*fin(info.role,.3)*lin;const cap=window.__STORYWORLD_SOUND_SPACE_R4120__?.enabled?.()?.27:PEAK_MAX;/* R4120 이 효과음 전체를 올린 만큼 꼭대기는 낮게 막는다 */if(pk>cap){lin*=cap/pk;stats.peakGuarded++;}}
    if(!(lin>0)||!Number.isFinite(lin))return;trim.gain.value=lin;R.lin=lin;R.r1026Db=add;
    const nodes=eqChain(ac,ln==='death'?EQ.death:EQ.hit,src,trim);
    if(ln==='death'){if(src.playbackRate)src.playbackRate.value=clamp(Math.min(1,fin(src.playbackRate.value,1)*TAIL.rate),.9,1);
-    const master=info&&info.master;if(master&&typeof master.connect==='function'){const lv=level(info)*BUS;if(lv>0){
+    const master=info&&info.master;if(!window.__STORYWORLD_SOUND_SPACE_R4120__?.wetOn?.()/* R4126: 방 울림이 있으면 세 번 튀는 옛 메아리는 쉰다 */&&master&&typeof master.connect==='function'){const lv=level(info)*BUS;if(lv>0){
      const bus=tailBus(ac,master);if(bus){const tin=ac.createGain();tin.gain.value=lv;trim.connect(tin);tin.connect(bus);nodes.push(tin);stats.tails++;}}}}
    if(nodes.length&&typeof src.addEventListener==='function')src.addEventListener('ended',()=>{try{setTimeout(()=>{for(const x of nodes)try{x.disconnect();}catch(_){}},TAIL.release*1000);}catch(_){}});
   }catch(_){stats.errors++;}}
