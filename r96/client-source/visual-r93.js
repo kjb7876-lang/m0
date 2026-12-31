@@ -137,6 +137,9 @@ const perHeroR720=o=>{if(typeof Proxy!=='function'||typeof WeakMap!=='function')
   try{if(at&&p===player&&r===room&&p.hp>0&&!D0.moving(p)&&Math.hypot(p.x-at.x,p.y-at.y)>.6&&standable(at.x,at.y)){p.x=at.x;p.y=at.y;p.moving=false;dance=null;stats.danceStays=(stats.danceStays||0)+1;}}catch(e){fail(e);}return result;}});
  if(typeof tickEnemies==='function'){const tickBase=tickEnemies;tickEnemies=function(...args){const result=tickBase.apply(this,args);try{watchDance();}catch(e){fail(e);}return result;};}
 
+ // R4222: 군무 중에 쓰러지면 tick 이 멈춰 기억이 남고, 같은 지역에서 다시 일어나면 room 도 같아 쓰러진 자리로 도로 끌려갔다 → 지역에 들어갈 때 버린다.
+ if(typeof enterRegion==='function'){const base=enterRegion;enterRegion=function(...a){dance=null;return base.apply(this,a);};}
+
  window.__STORYWORLD_VISUAL_R93__=Object.freeze({body:()=>({...body}),facing:e=>({art:artOf(e),side:faces.get(e)?.side||0}),dance:()=>dance&&{...dance},
   inspect:()=>({revision:'R93',stats:{...stats},lastError,cachedCentres:centres.size})});
 })();

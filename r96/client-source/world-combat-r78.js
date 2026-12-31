@@ -70,8 +70,10 @@
  const nativeDoors=window.__STORYWORLD_WORLD_R74__;
  function nativeOpen(id){const d=door(id);if(!d)return false;if(nativeDoors.isOpen(room,d))return true;doorIntent=true;try{return nativeDoors.use({id:d.id,kind:'door',point:{x:d.x,y:d.y},reach:d.reach});}finally{doorIntent=false;}}
  function rally(){const s=state();if(!controlled(room)||s?.phase!=='route')return false;const rows=room.enemies.filter(field),spots=room.exploration.worldWardR81?.rallySpots||window.__STORYWORLD_HOSPITAL_MAZE_LAYOUT__?.rally||[],used=[{x:player.x,y:player.y,radius:.5}];
-  const moves=rows.map((e,i)=>{const preferred=spots[i%spots.length]||{x:12+(i%7)*3,y:31.5+Math.floor(i/7)*3},p=choose(room,e,preferred,i,used);if(!p)throw Error('R81 rally placement blocked: '+e.id);used.push({...p,radius:coreRadius(e)});return{e,p};});
-  for(const{e,p}of moves){setPosition(e,p);e.spawnState='active';e.explorationLeash=28;e.explorationGroup=room.id+':ward-rally';e.graceUntil=time+1.1;}
+  // R4224: 영웅 눈앞(7칸·벽 없음)에서 이미 싸우던 적은 자리를 옮기지도 숨기지도 않는다(많아도 절반까지, 가까운 순)
+  const gap=e=>Math.hypot(e.x-player.x,e.y-player.y),kept=rows.filter(e=>e.spawnState==='active'&&gap(e)<=7&&clearLine(player,e)).sort((a,b)=>gap(a)-gap(b)).slice(0,Math.floor(rows.length/2));for(const e of kept)used.push({x:e.x,y:e.y,radius:coreRadius(e)});rows.kept=kept;/* R905 가 첫 묶음으로 둔다 */
+  const moves=rows.map((e,i)=>{if(kept.includes(e))return{e,p:null};const preferred=spots[i%spots.length]||{x:12+(i%7)*3,y:31.5+Math.floor(i/7)*3},p=choose(room,e,preferred,i,used);if(!p)throw Error('R81 rally placement blocked: '+e.id);used.push({...p,radius:coreRadius(e)});return{e,p};});
+  for(const{e,p}of moves){if(p)setPosition(e,p);e.spawnState='active';e.explorationLeash=28;e.explorationGroup=room.id+':ward-rally';if(p)e.graceUntil=time+1.1;}
   s.phase='rally';s.rallied=rows.map(e=>e.id);/* R905: 집결한 적을 지역별 2~6묶음으로 나눠 깨운다(첫 묶음만 바로) */window.__STORYWORLD_RALLY_WAVES_R905__?.onRally?.(room,rows,s);room.engaged=true;room.encounterStage='active';room.activeEncounter='midboss';room.fieldWaveCleared6=false;metrics.rallies++;
   note('rally',{zone:room.id,survivors:rows.length,oppositeSurvivors:rows.filter(e=>e.wardRouteR81!==s.route).length});toast('다른 길의 생존 적들이 중앙 전투실에 집결했습니다.',4);saveGame(false);settle();return true;
  }
