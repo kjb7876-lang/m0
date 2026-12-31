@@ -1697,6 +1697,7 @@ jobs:
           printf '%s\n' q w e r | xargs -P4 -I{} env HWANDO_BODY=r1583 node r96/qa/r4149/r4149-hwando-skill-body-cpu-check.cjs {}
           printf '%s\n' A B C | xargs -P4 -I{} node r96/qa/r4150/r4150-hwando-force-order-cpu-check.cjs {}
           node r96/qa/r4151/r4151-hwando-hit-freeze-cpu-check.cjs
+          node r96/qa/r4157/r4157-hwando-finisher-body-cpu-check.cjs
           node r96/qa/r2575/r2575-stop-now-cpu-check.cjs
           node r96/qa/r2571/r2571-ink-band-cpu-check.cjs
           node r96/qa/r2571/r2571-hwando-hurt-cpu-check.cjs
