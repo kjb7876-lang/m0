@@ -36864,8 +36864,8 @@
     },
     {
       "path": "assets/r1590/dist02-boss-swamplord.glb",
-      "bytes": 1598768,
-      "sha256": "7f92194a3bc86608897faf2330ce9ea58bc070793fb14472a0efd8a61e6d0716"
+      "bytes": 1598840,
+      "sha256": "cc0efe0e79e55cd786de9a0c43c977149d73f2a4471372153be07cb854e2426a"
     },
     {
       "path": "assets/r1590/dist03-boss-bloodhunter.glb",
@@ -109259,7 +109259,7 @@
     }
   ],
   "fileCount": 21851,
-  "totalBytes": 3142158259,
+  "totalBytes": 3142158331,
   "webHTMLSha256": "10270ea793e14954d22839752113015e2ee50b72328163e8aeeac1bcea2b0049",
   "largest": [
     {
