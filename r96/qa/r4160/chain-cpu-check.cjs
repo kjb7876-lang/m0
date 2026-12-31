@@ -1,0 +1,14 @@
+// 문지기 네 공격에서 힘이 이어지는 때를 잰다. 게임 흐름 그대로 1/120초로 그려 골반·가슴은 도는 빠르기, 어깨(위팔)·아래팔은 도는 빠르기, 손은 골반에 견준 빠르기가 가장 큰 때를 닿는 때(0)에서 ms 로 적는다
+//  검사: 엉덩이가 .05초 넘게 먼저, 가슴은 엉덩이보다 늦지만 위팔보다 .015초 넘게 먼저, 손은 닿을 때(±.03초) 가장 빠르다. 실제 사람(CMU 동작 자료: 투구·타격·주먹·장작 패기)은 엉덩이 -.10, 가슴 -.08, 손 0초였다
+//  node chain-cpu-check.cjs [옆|앞|등]   CURVE=1 이면 곡선도 적는다
+'use strict';
+const {stage}=require('../r1590/stage.cjs'),SPEC={chop:[.65,.14,.75],sweep:[1,.18,1.1],twin:[.8,.14,1.2],crush:[1.5,.16,1.9]},DIR={옆:[1,-1],앞:[1,1],등:[-1,-1]},dt=1/120,ALL=process.argv[2]?[process.argv[2]]:['옆','앞','등'];let n=0,bad=0;const ok=(c,m,v)=>{n++;if(!c)bad++;console.log(c?'ok  ':'FAIL',m,JSON.stringify(v));};
+(async()=>{for(const dir of ALL)for(const [mv,[w,a,r]] of Object.entries(SPEC)){const S=await stage({kid:'rootkeeper',room:{id:'dist00',layer:'STORY',enemies:[]},storage:{'storyworld.r1396.mob3d':'on'}}),e=S.boss({name:'뿌리의 문지기'}),[x,y]=DIR[dir];S.W.player.x=e.x+x;S.W.player.y=e.y+y;await S.ready(e);for(let i=0;i<90;i++)S.draw(1/60,e);
+ const L=S.live(),B=L.A.bones,T=S.T,sp={windup:w,active:a,recovery:r},end=w+a+r+(mv==='twin'?.55:0),info=S.api.moveR4165(mv,sp);e.attack={angle:Math.atan2(y,x),elapsed:0,windup:w,castWindup150:w,duration:end,r4093:{move:mv,...sp}};
+ const F=[],Q=n=>B[n]?.getWorldQuaternion(new T.Quaternion()),P=n=>B[n]?.getWorldPosition(new T.Vector3());
+ for(let i=0;i*dt<end;i++){e.attack.elapsed=i*dt;S.draw(dt,e);L.scene.updateMatrixWorld(true);F.push({t:i*dt,clip:L.A.cur.name,set:L.A.set,pic:JSON.stringify(L.A.cur.m.vis?L.A.cur.m.vis.filter(v=>v[0]<=L.A.t+1e-6).pop():0),hipsP:P('hips'),q:['hips','chest','armR','armL','foreR','foreL'].map(Q),h:['handR','handL'].map(P)});}
+ info.contacts.forEach((c,ci)=>{const from=ci?info.contacts[0]+.12:w-.14,seg=F.map((f,i)=>i).filter(i=>i>0&&F[i].t>=from&&F[i].t<=c+.07&&F[i].clip===F[i-1].clip&&F[i].pic===F[i-1].pic);const spd=k=>seg.map(i=>[F[i].t-c,F[i].q[k]&&F[i].q[k].angleTo(F[i-1].q[k])*57.3/dt]),hv=k=>seg.map(i=>[F[i].t-c,F[i].h[k].clone().sub(F[i].hipsP).distanceTo(F[i-1].h[k].clone().sub(F[i-1].hipsP))/dt]);
+  const top=a=>a.reduce((m,v)=>v[1]>m[1]?v:m,[0,0]),hr=top(hv(0)),hl=top(hv(1)),s=hr[1]>=hl[1]?0:1,row={골반:top(spd(0)),가슴:top(spd(1)),위팔:top(spd(2+s)),아래팔:top(spd(4+s)),손:s?hl:hr};
+  const nm=`${dir} ${mv}${ci?' 둘째':''}`,ms=Object.fromEntries(Object.entries(row).map(([k,v])=>[k,Math.round(v[0]*1000)]));ok(ms.골반<=-50,nm+': 엉덩이가 먼저 돈다',ms);ok(ms.가슴>=ms.골반-9&&ms.가슴<=ms.위팔-15,nm+': 가슴이 엉덩이와 어깨 사이에 돈다',ms);ok(Math.abs(ms.손)<=30,nm+': 손은 닿는 순간 가장 빠르다',ms);
+  if(process.env.CURVE)for(const [k,a] of [['골반',spd(0)],['가슴',spd(1)],['위팔',spd(2+s)],['아래팔',spd(4+s)],['손x10',hv(s).map(v=>[v[0],v[1]*10])]])console.log('   ',k.padEnd(4),a.filter((_,i)=>i%2===0).map(v=>v[1].toFixed(0)).join(' '));});}
+console.log(`R4166 힘의 차례: ${n-bad}/${n} ${bad?'실패 '+bad:'모두 통과'}`);process.exit(bad?1:0);})();
