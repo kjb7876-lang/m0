@@ -28,6 +28,9 @@ const ASK='이전 맵의 기억으로 돌아가시겠습니까?',YES='memoryYesR
  const D='__STORYWORLD_PROGRESSION_R71__',REWARD={easy:[1,1],normal:[2,3],hard:[3,7],hell:[9,21]/* R3400 */},picking=()=>run(D+'.difficultyState().open');
  /* press 는 끝에 열린 창을 닫으므로 창을 여는 누르기는 따로 */const yes=()=>{const b=G.h.elements.get(YES);b?.onclick?.();};
  const go=async(tier='normal')=>{yes();if(!picking())return false;run(`${D}.selectDifficulty('${tier}')`);run(`${D}.confirmDifficulty()`);for(let i=0;i<200&&run('loading');i++)await new Promise(r=>setImmediate(r));await settle();return true;};
+ /* R4355(사용자 2026-12-31): 아직 못 깬 하던 맵으로 돌아갈 때는 난이도를 다시 고른다. 골라져 있는 것(하던 난이도) 그대로 확인 */
+ const again=async()=>{for(let k=0;k<200&&run('loading');k++)await new Promise(r=>setImmediate(r));if(!picking())return false;run(`${D}.confirmDifficulty()`);for(let k=0;k<200&&run('loading');k++)await new Promise(r=>setImmediate(r));return true;};
+ const leaveNow=async()=>{const b=G.h.elements.get('memoryLeaveR3355');if(!b?.onclick)return false;b.onclick();await again();await settle();return true;};
  const foes=()=>run('room.enemies.filter(e=>e.hp>0&&!e.deadRecorded).length'),me=()=>J('({lv:player.level,pt:player.points,xp:player.xp,up:player.progressionR62.ranks,clears:Object.keys(player.progressionR62.clears).length})');
  const kill=how=>run(`room.enemies.forEach(e=>{if(e.hp>0&&!e.deadRecorded&&(${how})){e.hp=0;killEnemy(e);}})`);
  // 사람 순서대로: 일반 적 → 보스 문 → 보스 → 나가는 문
@@ -51,7 +54,7 @@ const ASK='이전 맵의 기억으로 돌아가시겠습니까?',YES='memoryYesR
  const pair=async(a,z,tiers=['normal','hard'])=>{await stand(z);let first=null;for(let t=1;t<=2;t++){const tier=tiers[t-1],[up,pts]=LOST.includes(a)?[0,0]:REWARD[tier];if(!await(a==='cult04'?byMenu():back())){ok(`${z} → ${a} ${t}번째: 돌아갈지 묻는다`,false,[at(),run('__html').slice(0,80)]);return;}
    ok(`${a} ${t}번째: 보상 안내가 맞다`,run("__html.includes('꼭 지는 싸움')")===!up);await go(tier);const here=at(),v=look(),b=me();ok(`${a} ${t}번째: 고른 난이도다(${tier})`,run('room.difficultyR63')===tier,run('room.difficultyR63'));first??=v;ok(`${z} → ${a} ${t}번째: 처음 모습으로 열린다(적 ${v.n})`,here===a&&v.n>0&&JSON.stringify(v)===JSON.stringify(first),[here,v,first]);
    const done=await clear(),c=me();ok(`${a} ${t}번째: 끝까지 깬다(레벨 +${up}, 포인트 +${pts})`,done&&c.lv===b.lv+up&&c.pt>=b.pt+pts,[done,look(),b,c,api()]);if(!done)return;
-   run('__pick=0');/* 뒤 이야기가 남은 맵은 다 듣고 다시 누른다 */for(let q=0;q<3&&at()===a;q++){await portal('next');run('interact()');for(let k=0;k<200&&run('loading');k++)await new Promise(r=>setImmediate(r));await settle();}
+   run('__pick=0');/* 뒤 이야기가 남은 맵은 다 듣고 다시 누른다 */for(let q=0;q<3&&at()===a;q++){await portal('next');run('interact()');await again();await settle();}
    ok(`${a} → ${z} ${t}번째: 하던 맵으로 이어진다`,at()===z&&run('__pick')===0&&(safe(z)||run(`progress.STORY['${z}']!==true`)),[at(),run('__pick'),run(`progress.STORY['${z}']`),run('__html').slice(0,120)]);}};
  // 그 맵을 진짜로 깬 사람은 곁일·인물 이야기도 이미 마쳤다 → 저장의 두 기록을 채워 이어 한다
  const veteran=async()=>{const sv=J('serializeSave()'),flags=Object.fromEntries(NPC_FLAGS.map(f=>[f,true])),L=order.filter(z=>!safe(z));sv.questR840={version:1,rooms:Object.fromEntries(L.map(z=>['STORY:'+z,{s:'done',k:0}]))};sv.npcR790={version:1,rooms:Object.fromEntries(L.map(z=>['STORY:'+z,flags]))};G.h.context.__sv=JSON.stringify(sv);ok('곁일을 마친 사람으로 시작한다',await run('restoreSave(JSON.parse(__sv))')!==false);await settle();};
@@ -63,7 +66,7 @@ const ASK='이전 맵의 기억으로 돌아가시겠습니까?',YES='memoryYesR
   for(const [i,[a,z]] of pairs.entries())if(ONLY.length?ONLY.includes(a):i%m===n-1){await pair(a,z,mode==='hell'?['hell','hell']:undefined);if(mode==='hell'){const h=J('__hell.splice(0)');ok(a+' 헬로 깬 알림이 깰 때마다 한 번',LOST.includes(a)?!h.length:h.length===2&&h.every(d=>d.id===a&&d.replay===true),h);}}
  }else if(mode==='odd'){/* 진행 방식이 저마다 다른 곳: 병원 미로, 져야 끝나는 결투와 그 앞, 두 주인의 성 */await veteran();for(const a of (process.argv[3]||'ep1a08,last305,last301,hando01,hando02').split(','))await pair(a,order[order.indexOf(a)+1]);
  }else if(mode==='tier'){/* 난이도 고르기와 보상 */
-  const A='dist02',B='dist03',mode0=()=>run(`__STORYWORLD_CAMPAIGN_R63R1__.mode('${A}','STORY')`),hp=()=>run("room.enemies.filter(e=>!e.boss&&!e.midboss).reduce((n,e)=>n+e.maxHp,0)"),html=()=>run('__html'),next=async()=>{for(let q=0;q<3&&at()===A;q++){await portal('next');run('interact()');for(let k=0;k<200&&run('loading');k++)await new Promise(r=>setImmediate(r));await settle();}};
+  const A='dist02',B='dist03',mode0=()=>run(`__STORYWORLD_CAMPAIGN_R63R1__.mode('${A}','STORY')`),hp=()=>run("room.enemies.filter(e=>!e.boss&&!e.midboss).reduce((n,e)=>n+e.maxHp,0)"),html=()=>run('__html'),next=async()=>{for(let q=0;q<3&&at()===A;q++){await portal('next');run('interact()');await again();await settle();}};
   await veteran();await stand(B);run("player.level=5;player.points=0");ok('먼저 묻는다',await back());yes();ok('돌아간다를 누르면 난이도를 고른다',picking()&&at()===B&&J(D+'.difficultyState()').mapId===A,J(D+'.difficultyState()'));
   ok('난이도마다 다시 깼을 때의 보상을 보여 준다',['레벨 +1 · 포인트 +1','레벨 +2 · 포인트 +3','레벨 +3 · 포인트 +7','레벨 +9 · 포인트 +21'].every(t=>html().includes(t))&&!html().includes('첫 클리어'),html().replace(/<[^>]+>/g,' ').slice(0,400));
   run(D+".selectDifficulty('hard')");run(D+'.cancelDifficulty()');await step(.2);ok('취소하면 아무것도 바뀌지 않는다',at()===B&&mode0()==='normal'&&!api().live&&run(`progress.STORY['${A}']`)===true,[at(),mode0(),api()]);
@@ -73,7 +76,7 @@ const ASK='이전 맵의 기억으로 돌아가시겠습니까?',YES='memoryYesR
   await back();await go('easy');run(`${D}.openDifficulty('${A}',null,{layer:'STORY'});${D}.selectDifficulty('hard');${D}.confirmDifficulty()`);await step(.2);{const b=me();await clear();ok('쉽게 시작해 어렵게 바꿔도 쉬운 보상',me().lv===b.lv+1,[b,me()]);}await next();
   await back();await go('hard');run(`${D}.openDifficulty('${A}',null,{layer:'STORY'});${D}.selectDifficulty('easy');${D}.confirmDifficulty()`);await step(.2);run(`${D}.openDifficulty('${A}',null,{layer:'STORY'});${D}.selectDifficulty('hard');${D}.confirmDifficulty()`);{const b=me();await clear();ok('도중에 낮췄다 올려도 낮은 보상',me().lv===b.lv+1,[b,me()]);}await next();
   // 저장·이어하기, 그만두기
-  run(`__STORYWORLD_CAMPAIGN_R63R1__.choose('${A}','STORY','normal')`);await back();await go('hard');{const sv=J('serializeSave()');G.h.context.__sv=JSON.stringify(sv);ok('이어 해도 난이도가 이어진다',await run('restoreSave(JSON.parse(__sv))')!==false&&(await settle(),run('room.difficultyR63'))==='hard'&&api().live===A,[run('room.difficultyR63'),api()]);const b=me();run('showMenu()');await press('memoryLeaveR3355');ok('그만두면 그 맵의 난이도도 예전대로',at()===B&&mode0()==='normal'&&me().lv===b.lv,[at(),mode0()]);}
+  run(`__STORYWORLD_CAMPAIGN_R63R1__.choose('${A}','STORY','normal')`);await back();await go('hard');{const sv=J('serializeSave()');G.h.context.__sv=JSON.stringify(sv);ok('이어 해도 난이도가 이어진다',await run('restoreSave(JSON.parse(__sv))')!==false&&(await settle(),run('room.difficultyR63'))==='hard'&&api().live===A,[run('room.difficultyR63'),api()]);const b=me();run('showMenu()');await leaveNow();ok('그만두면 그 맵의 난이도도 예전대로',at()===B&&mode0()==='normal'&&me().lv===b.lv,[at(),mode0()]);}
   await back();await go('hard');{const sv=J('serializeSave()');G.h.context.__sv=JSON.stringify(sv);await run('restoreSave(JSON.parse(__sv))');await settle();const b=me();await clear();ok('이어 해서 깨도 하드 보상',me().lv===b.lv+3,[b,me()]);}await next();
   await back();run('window.__t=ensureImages;ensureImages=async()=>{throw Error("시험");}');const m0=mode0();await go('easy');run('ensureImages=window.__t');ok('이동에 실패하면 난이도도 그대로',at()===B&&mode0()===m0&&!api().live,[at(),m0,mode0()]);run('closePanel(true)');
   run("player.level=HERO_LEVEL_CAP-1");await back();await go('hard');await clear();ok('레벨은 상한을 넘지 않는다',run('player.level===HERO_LEVEL_CAP'),run('player.level'));
@@ -123,18 +126,18 @@ const ASK='이전 맵의 기억으로 돌아가시겠습니까?',YES='memoryYesR
   ok('이어 해도 레벨·포인트는 그대로다',me().lv===m0.lv&&me().pt>=m0.pt,[m0,me()]);
   const b1=me();ok('보스까지 다시 깬다',await clear(),[phase(),foes(),api()]);const c1=me();ok('노말로 다시 깨면 레벨 +2, 스킬포인트 +3(떨어진 포인트는 따로)',c1.lv===b1.lv+2&&c1.pt>=b1.pt+3&&c1.pt<=b1.pt+3+7*12&&c1.xp>b1.xp,[b1,c1]);
   ok('첫 클리어 기록이 늘지 않는다',c1.clears===b1.clears,[b1.clears,c1.clears]);
-  await portal('next');run('__pick=0;interact()');for(let k=0;k<200&&run('loading');k++)await new Promise(r=>setImmediate(r));await settle();ok('다음 문으로 하던 맵에 돌아온다(난이도를 다시 묻지 않음)',at()===B&&run('__pick')===0,[at(),run('__pick'),run('__html').slice(0,100)]);ok('하던 맵은 두고 온 그대로다',foes()===left,[foes(),left]);
+  await portal('next');run('__pick=0;interact()');const re=await again();await settle();ok('다음 문으로 하던 맵에 돌아온다(난이도를 다시 고른다)',at()===B&&re,[at(),run('__pick'),run('__html').slice(0,100)]);ok('하던 맵은 두고 온 그대로다',foes()===left,[foes(),left]);
   // 반복
   ok('몇 번이고 다시 묻는다',await back());await go();ok('두 번째에도 처음 상태다',at()===A&&foes()===n0&&phase()==='route',[at(),foes(),n0,phase()]);const b2=me();await clear();const c2=me();ok('두 번째에도 레벨 +2',c2.lv===b2.lv+2,[b2,c2]);
   // 도중에 그만두기
-  await portal('next');run('interact()');for(let k=0;k<200&&run('loading');k++)await new Promise(r=>setImmediate(r));await settle();await back();await go();kill("!e.boss&&!e.midboss&&room.enemies.indexOf(e)%3===0");const b3=me();run('showMenu()');ok('메뉴에 하던 이야기로 돌아가는 단추가 있다',!!G.h.elements.get('memoryLeaveR3355')?.onclick);await press('memoryLeaveR3355');
+  await portal('next');run('interact()');await again();await settle();await back();await go();kill("!e.boss&&!e.midboss&&room.enemies.indexOf(e)%3===0");const b3=me();run('showMenu()');ok('메뉴에 하던 이야기로 돌아가는 단추가 있다',!!G.h.elements.get('memoryLeaveR3355')?.onclick);await leaveNow();
   ok('도중에 나가면 하던 맵으로 온다',at()===B&&run(`progress.STORY['${A}']`)===true&&foes()===left,[at(),foes(),left]);ok('도중에 나가면 클리어 보상이 없다',me().lv===b3.lv,[b3,me()]);{const s=J('serializeSave()');ok('나간 뒤 저장에 다시 하기 흔적이 없다',!s.memoryReplayR3355&&s.progress.STORY[A]===true);G.h.context.__sv=JSON.stringify(s);run('window.__room=room');const r4=await run('restoreSave(JSON.parse(__sv))');await settle();ok('나간 뒤 이어하기도 진짜로 돈다',r4!==false&&run('room!==__room'),r4);ok('그 저장으로 이어 하면 하던 맵이다',at()===B&&foes()===left&&run(`progress.STORY['${A}']`)===true,[at(),foes(),left]);}
   // 메뉴로도 갈 수 있다
   run('showMenu()');ok('맵 깊은 곳에서도 메뉴로 돌아갈 수 있다',!!G.h.elements.get('memoryBackR3355')?.onclick);await press('memoryBackR3355');ok('메뉴에서도 먼저 묻는다',run('__html').includes(ASK)&&at()===B,run('__html').slice(0,100));await go();ok('메뉴에서 확인해도 처음부터다',at()===A&&phase()==='route'&&foes()===n0,[at(),phase(),foes()]);
   // 거점 귀환·전전 맵
   await run('returnHome()');await settle();ok('다시 하다가 쉼터로 가도 기록이 온전하다',at()!==A&&run(`progress.STORY['${A}']`)===true&&!api().live,[at(),api()]);
   await stand('dist04');await back();await go();ok('전 맵(dist03)에서',at()==='dist03');ok('한 맵 더 앞도 묻는다',await back());await go();ok('한 맵 더 앞(dist02)으로 간다',at()==='dist02'&&phase()==='route'&&run("progress.STORY.dist03")===true,[at(),phase(),run('progress.STORY.dist03')]);
-  await clear();await portal('next');run('interact()');for(let k=0;k<200&&run('loading');k++)await new Promise(r=>setImmediate(r));await settle();ok('이미 깬 맵으로도 앞으로 걸어 나간다',at()==='dist03',[at(),run('__html').slice(0,100)]);
+  await clear();await portal('next');run('interact()');await again();await settle();ok('이미 깬 맵으로도 앞으로 걸어 나간다',at()==='dist03',[at(),run('__html').slice(0,100)]);
   // 이동 실패
   await stand(B);await back();run('window.__t=ensureImages;ensureImages=async()=>{throw Error("시험");}');const k0=run("Object.keys(world).length");await go();run('ensureImages=window.__t');ok('이동에 실패해도 기록과 자리가 그대로다',at()===B&&run(`progress.STORY['${A}']`)===true&&!api().live&&J('serializeSave()').progress.STORY[A]===true,[at(),api(),k0]);run('closePanel(true)');
   // 묻지 않는 때
