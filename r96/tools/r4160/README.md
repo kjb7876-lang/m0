@@ -73,6 +73,7 @@
 ## R4171 늪의 뿔악마 군주의 네 공격
 - `poseclip.mjs 옛.glb 새.glb swamplord-moves.mjs swamplord-poses.json`, 이어서 `TM=.002 REORD=1 VIS=1 QB=11 PB=11 slim.mjs 새.glb 끝.glb .15`. 자세는 다른 판에서 `DUMP=… FROM=…` 으로 뽑았다.
 - `atk2`(내려찍기)도 `duelS/F/B` 에 이어 담았다. 동작 하나마다 뼈의 이름표가 약 7KB 들어, 하나를 더 이으면 세 방향에서 20KB 가 준다(한도 1.6MB). 이어 담은 동작은 박자표(`boss3d-beat-r2655.js`)에 적을 수 없으므로 줄을 뺐다. 당겨 멈추는 박자는 동작 자체에 들어 있다.
+- 고침: 기본 스물한 동작은 이어 담지 말 것(`r96/qa/r1901` 이 저마다 있는지 본다). `rejoin.mjs 옛.glb 새.glb split=atk2S,atk2F,atk2B join=form1S,form2S,greetS:duelF` 로 `atk2` 를 다시 나누고 대신 변신·등장을 이었다. 이어서 `REORD=1 QB=11 PB=11 slim.mjs 새.glb 끝.glb`(허용 각도 없이). 추격자는 `split` 만.
 - `gnd:'atk2F'`: 땅에서 튀는 진흙(gnd 뼈)은 자세가 아니라 닿은 때에 맞춰 옛 동작의 것을 옮긴다. 빼먹으면 앞·뒤에서 진흙이 안 튄다(`r1591` 의 '그 순간에만 뿌리가 솟음').
 - 등 모습에서 팔이 올라간 채 칠 때는 아래팔이 떨어져 보이는 그림(BA) 대신 치켜든 그림(BR)을 쓴다.
 - 무릎 꿇는 자세에서 머리가 가슴 옆으로 꺾여 보이면 `armkeys.mjs 옛.glb 새.glb swamplord-head.json` 처럼 가슴과 머리를 함께 든다(심사에서 걸린 곳). 표의 `lean`·`head` 도 같은 쪽으로 더해지므로 함께 본다. 뿔이 어깨 위로 보이고 얼굴이 영웅을 봐야 한다.
