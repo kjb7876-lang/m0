@@ -24,7 +24,7 @@ const specOf=r=>{if(!prefs.on||!r?.exploration)return null;const k=keyOf(r),z=k?
 
 // ---- 숨길 것 ----------------------------------------------------------------------------------
 const FUNCTIONAL=/^(r1282chest|r103|r169|r162|r511|r1740)|chest|:door-|waypoint|marker|portal|shard|record|clue/;
-const KEEP=p=>!!(p.r115Clue||p.r115Stmt!=null||p.r105Record||p.r115Book||p.r511Shard||p.chestR103||p.growthR103||p.cornerChestR1282||p.r162Frag||p.r169Note||p.interactive||p.npc||p.r75NPC||p.r75NarrativeNPC||p.r74Door||p.r81WardDoor||p.solid===true||p.objective||p.altar||p.name||FUNCTIONAL.test(String(p.id||'')));
+const KEEP=p=>!!(p.r378Orgel/* R4015: 쉼터의 오르골은 누르는 물건 */||p.r115Clue||p.r115Stmt!=null||p.r105Record||p.r115Book||p.r511Shard||p.chestR103||p.growthR103||p.cornerChestR1282||p.r162Frag||p.r169Note||p.interactive||p.npc||p.r75NPC||p.r75NarrativeNPC||p.r74Door||p.r81WardDoor||p.solid===true||p.objective||p.altar||p.name||FUNCTIONAL.test(String(p.id||'')));
 const DRESS=p=>!!(p.r115Prop||p.r123Deco||p.r299||p.r161Sculpture||p.r80Dressing||p.r80PresentationOnly||p.r81PresentationOnly||p.r138||p.r406Boss||p.r355||p.r74Prop||p.r224Furniture||p.r449Furniture||p.r317||p.r81NativeSkin||p.visualOnly6||p.decorative);
 function hideOf(p,z){if(!p||p.r1740)return false;const id=String(p.id||'');if((z.keep||[]).some(k=>id.includes(k)))return false;if((z.hide||[]).some(k=>id.includes(k)))return true;return !KEEP(p)&&DRESS(p);}
 
