@@ -22,6 +22,8 @@ const artOf=name=>(ART.find(([r])=>r.test(name))||[0,{n:7}])[1];
 function rowsOf(list,hand){const seen=new Set(),out=[];for(const r of list||[]){if(!r||!(r.remaining>0)||!Number.isFinite(r.remaining)||seen.has(r.key))continue;seen.add(r.key);const name=NAME[r.label]||r.label;out.push({key:String(r.key),name,num:String(Math.ceil(r.remaining)),bad:r.kind==='debuff',art:artOf(name)});}
  out.sort((a,b)=>b.bad-a.bad);
  if(hand){const d=/\+(\d+)%/.exec(hand);out.push({key:'hand',name:hand,short:'손전투',num:d?d[1]+'%':'',bad:false,art:{src:'attackBtn'}});}return out;}
+// 화면 가운데 큰 글자가 이미 말한 재해 이름인가('재해 · 산성비 — 뿌리의 문지기' ↔ '재해 · 산성비')
+const saidBig=(text,big)=>!!big&&/재해 · /.test(text)&&String(text).split(' — ')[0].trim()===String(big).trim();
 /*end*/
 const SER='"Nanum Myeongjo","SWFace","Noto Serif KR",AppleMyungjo,Batang,serif',INK='"SWInk","Nanum Brush Script","Nanum Myeongjo",serif',A='./assets/r2300/';
 // :not(#…) 는 우선순위만 올린다(R2069·R2300·R3335 의 !important 를 이기려고)
@@ -89,7 +91,7 @@ ${B} #r177Doc{right:calc(122px*var(--cf))!important}
 ${B}.r420-focus #noticeShelfR63R2{zoom:var(--cf);bottom:172px!important;height:28px!important;transform:none!important}
 ${B} #noticeShelfR63R2 :is(#hint,#toast,#fatal){font-size:13.5px!important;line-height:20px!important;padding:2px 34px!important}
 ${B} #x2071{zoom:var(--cf);bottom:calc(var(--x2071b,0px)/var(--cf) + 44px)!important}
-${B} #r450Beat{font:700 calc(12.6px*var(--cv))/1.55 ${SER}!important;bottom:max(25vh,calc(214px*var(--cf)))!important;max-width:min(62vw,calc(600px*var(--cv)))!important;color:#f3ead8!important}
+${B} #r450Beat{font:700 calc(12.6px*var(--cv))/1.55 ${SER}!important;bottom:max(25vh,calc(214px*var(--cf)),var(--cvTip,0px))!important;max-width:min(62vw,calc(600px*var(--cv)))!important;color:#f3ead8!important}
 ${B}:not(.r376cine):not(.r600On) #r1141Narr.pc{left:auto!important;right:calc(12px*var(--cv))!important;width:calc(250px*var(--cv))!important;bottom:calc(118px*var(--cf))!important}
 ${B} #r1141Narr.pc .n{font-size:calc(11px*var(--cv))!important}${B} #r1141Narr.pc .t{font-size:calc(12.5px*var(--cv))!important}${B} #r1141Narr.pc.music .t{font-size:calc(11.5px*var(--cv))!important}
 ${B} #r1141Narr.pc .w{border-radius:1px!important;box-shadow:none!important;background:linear-gradient(90deg,rgba(9,8,9,0),rgba(9,8,9,.74) 14%,rgba(9,8,9,.82))!important;padding-left:calc(26px*var(--cv))!important}
@@ -98,6 +100,9 @@ ${B} #phase1-labels{clip-path:inset(calc(20px*var(--cv)) 0 calc(96px*var(--cf)) 
 ${B} #phase1-labels>*:not(.n93){font-size:calc(11px*(.4 + .6*var(--cv)))!important;text-shadow:0 0 2px #050303,0 1px 2px #050303,0 0 6px #050303!important;filter:brightness(1.18)}
 /* ── 창 ── */
 ${P}{zoom:var(--cw)!important;max-height:calc((100vh - 64px)/var(--cw))!important}
+/* 메뉴는 제목 위 빈자리가 창과 함께 커져 제목만 아래로 처졌다 → 커진 만큼 덜어 '계속'과 높이를 맞춘다 */
+${P}.k-menu h2{padding-top:max(12px,calc(26px - 24px*(var(--cw) - 1)))!important;padding-bottom:max(6px,calc(12px - 10px*(var(--cw) - 1)))!important}
+${P}.k-menu.x-solo #r176Nav button[data-r176="back"]{margin-top:max(20px,calc(34px - 24px*(var(--cw) - 1)))!important}
 /* 영웅 고르기: 어두운 그림 위 작은 고딕 글 → 같은 명조로, 창 크기에 맞게 */
 ${H} #panel.r1770 :is(.small,.tags span,.x-bars>div,.info>p,.info>p b){font-family:${SER}!important}
 ${H} #panel.r1770 :is(.small,.tags span,.x-bars>div){font-size:calc(10.8px*var(--cv))!important}
@@ -131,10 +136,19 @@ function line(){const bar=D.querySelector('footer .hotbar');if(!bar)return;let b
  const a=$('awakeText');flag(a,'cv80off',/^(EGO|사몽)\s*\d+초$/.test(a?.textContent||''));flag(D.documentElement,'cv80calm',G(()=>!!settings.reducedMotion,false));}
 // ── 보스 띠 ──
 // 중간 보스가 가까이 있으면 엔진이 띠를 보이지만 체력은 '교전' 중에만 채웠다 → 보이는 동안은 늘 같은 규칙으로 채운다
-function bossFill(){const w=$('bossbar'),f=$('bossHP');if(!w||!f||w.classList.contains('hidden')||G(()=>room.engaged,true))return;const e=G(()=>liveEnemies().find(e=>e.boss||e.midboss),null);if(!e||!(e.maxHp>0))return;const v=clamp(e.hp/e.maxHp*100,0,100)+'%';if(f.style.width!==v){f.style.width=v;stats.bars++;}G(()=>W.__STORYWORLD_R66__.updateBossHP(e));}
+function bossFill(){const w=$('bossbar'),f=$('bossHP');if(!w||!f||w.classList.contains('hidden')||G(()=>room.engaged,true))return;const e=G(()=>liveEnemies().find(e=>e.boss||e.midboss),null);if(!e||!(e.maxHp>0))return;const v=clamp(e.hp/e.maxHp*100,0,100)+'%';if(f.style.width!==v){f.style.width=v;stats.bars++;}if(active)G(()=>W.__STORYWORLD_R66__.updateBossHP(e));/* 숫자 줄은 띠를 18픽셀로 키워 휴대폰에서 물결 표시와 닿는다 → PC 만 */}
 function bossName(){const t=$('bossTitle'),w=$('bossbar');flag(D.documentElement,'cv80boss',!!w&&!w.classList.contains('hidden'));if(t)flag(t,'cv80ink',!!t.textContent&&G(()=>W.__STORYWORLD_FIRST_HUD_R2069__.inky(t.textContent),false));}
 if(typeof updateHUD==='function'){const base=updateHUD;updateHUD=function(...a){const r=base.apply(this,a);if(want)try{bossFill();}catch(e){fail(e);}return r;};}
-function step(){try{fit();if(want)flag(D.documentElement,'cv80veil',!!D.querySelector('.r2066fade,#r1138Curtain'));if(active){line();bossName();}}catch(e){fail(e);}}
+// R4181: 재해 이름이 가운데 큰 글자와 아래 안내로 두 번 나오던 것 → 큰 글자가 떠 있으면 안내는 쉰다
+if(typeof toast==='function'){const base=toast;toast=function(t,...a){if(want&&G(()=>{const b=$('r1468Banner');return b&&b.style.opacity!=='0'&&saidBig(String(t),b.textContent);},false)){stats.hushed=(stats.hushed||0)+1;return;}return base.call(this,t,...a);};}
+// R4181: 보스가 분신을 내면 같은 이름 두셋이 '· 분신'까지 달고 포개졌다 → 이름은 본체에만. 몸과 체력 줄은 그대로
+if(typeof drawEnemy==='function'){const base=drawEnemy;drawEnemy=function(e,...a){if(!want||!e||!e.r61Clone||typeof ctx!=='object'||!ctx)return base.call(this,e,...a);
+ const c=ctx,own=Object.prototype.hasOwnProperty.call(c,'fillText'),f=c.fillText,mute=String(e.name);c.fillText=function(t,...q){if(String(t)===mute)return;return f.call(this,t,...q);};try{return base.call(this,e,...a);}finally{if(own)c.fillText=f;else delete c.fillText;}};}
+/* 처음 배우는 안내(#x2071 '베기')와 싸움 자막이 같은 자리에 떠서 두 글이 포개졌다 → 안내가 떠 있으면 자막이 그 위로 올라선다. 안내가 먼저 걷혀도 그 문장이 끝날 때까지는 내려오지 않는다 */
+let tipUp=0;function clearTip(){const b=$('r450Beat'),t=$('x2071');if(!b)return;const seen=+b.style.opacity>0;
+ if(t&&t.classList.contains('on')){const r=t.getBoundingClientRect();if(r.height)tipUp=Math.max(seen?tipUp:0,Math.round(W.innerHeight-r.top+8));}else if(!seen)tipUp=0;
+ const v=tipUp?tipUp+'px':'';if(b.style.getPropertyValue('--cvTip')!==v)v?b.style.setProperty('--cvTip',v):b.style.removeProperty('--cvTip');}
+function step(){try{fit();if(want)flag(D.documentElement,'cv80veil',!!D.querySelector('.r2066fade,#r1138Curtain'));if(active){line();bossName();clearTip();}}catch(e){fail(e);}}
 W.addEventListener?.('resize',()=>{try{fit();}catch(e){fail(e);}});
 step();setInterval(step,200);
 function set(v){want=v!==false;G(()=>want?localStorage.removeItem(KEY):localStorage.setItem(KEY,'off'));fit();if(active)step();else if(!want)$('bossTitle')?.classList.remove('cv80ink');return want;}

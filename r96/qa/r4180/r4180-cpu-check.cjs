@@ -2,7 +2,7 @@
 const fs=require('fs'),path=require('path'),vm=require('vm'),crypto=require('crypto');const R=path.resolve(__dirname,'../..'),rd=f=>fs.readFileSync(path.join(R,f),'utf8');
 let good=0,bad=0;const ok=(n,v,x)=>{v?good++:bad++;console.log((v?'ok   ':'FAIL ')+n+(v||x===undefined?'':' :: '+JSON.stringify(x).slice(0,500)));};
 const S=rd('client-source/combat-view-r4180.js'),pure=S.slice(S.indexOf('/*pure*/'),S.indexOf('/*end*/'));
-const P=vm.runInNewContext(pure+';({scaleOf,rowsOf,artOf})',{});
+const P=vm.runInNewContext(pure+';({scaleOf,rowsOf,artOf,saidBig})',{});
 // ① 배율
 const s=(w,h)=>P.scaleOf(w,h);
 ok('1280×720 은 그대로 1배',s(1280,720).hud===1&&s(1280,720).foot===1&&s(1280,720).win===1,s(1280,720));
@@ -19,6 +19,17 @@ ok('끝났거나 셀 수 없는 상태, 겹친 상태는 넣지 않는다',!A.so
 ok('아무것도 없으면 빈 줄',P.rowsOf([],'').length===0&&P.rowsOf(null,null).length===0);
 ok('손전투가 회피만 있을 때도 칸은 남는다',P.rowsOf([],'회피×2')[0].name==='회피×2');
 ok('상태마다 그림이 정해지고 모르는 상태도 그림이 있다',P.artOf('화상').n===0&&P.artOf('중독').n===1&&P.artOf('빙결').n===3&&P.artOf('EGO').src==='egoBtn'&&Number.isInteger(P.artOf('처음 보는 상태').n));
+// R4181 재해 이름은 한 번만
+ok('큰 글자가 말한 재해만 아래 안내에서 뺀다',P.saidBig('재해 · 생화학 독안개 — 뿌리의 문지기','재해 · 생화학 독안개')&&P.saidBig('병동 재해 · 오물 역류 — 원장','병동 재해 · 오물 역류'));
+ok('다른 재해·보통 안내·큰 글자가 없을 때는 그대로',!P.saidBig('재해 · 유성우 — 발록','재해 · 화산 폭발')&&!P.saidBig('기억의 조각이 가까이에 있습니다.','재해 · 유성우')&&!P.saidBig('재해 · 유성우 — 발록','')&&!P.saidBig('재해 · 유성우 — 발록',null));
+// 우두머리 이름표
+{const plate=rd('client-source/mob-squads-r373.js').match(/const PLATES[^\n]*\n(function plate\(e\)\{[\s\S]*?ctx\.restore\(\);[^\n]*\})/);const run=(frames,L,pl={x:0,y:0})=>{const out=[],g={project:(x,y)=>({x,y}),W:900,H:600,zoom:1,time:0,actorHeight:()=>66,SIZE:1.15,player:pl,ctx:new Proxy({},{get:(o,k)=>k==='fillText'?t=>g.now.push(t):k==='measureText'?t=>({width:t.length*11}):()=>{},set:()=>true}),window:{}};vm.createContext(g);vm.runInContext(plate[0],g);for(let i=0;i<frames;i++){g.time=i*.03;g.now=[];for(const l of L(i)){g.L=l;vm.runInContext('plate(L)',g);}out.push(g.now);}return out;};
+ const m=(id,x,y)=>({id,x,y,name:id,hp:5,maxHp:9});
+ ok('포개진 우두머리 셋은 가장 가까운 하나만',run(5,()=>[m('가 우두머리',430,300),m('나 우두머리',400,300),m('다 우두머리',415,300)]).slice(2).every(o=>o.join()==='나 우두머리'));
+ ok('거리가 똑같아도 하나는 꼭 남는다',run(6,()=>[m('가 우두머리',400,300),m('나 우두머리',400,300)]).slice(2).every(o=>o.length===1));
+ ok('떨어져 서면 모두 보인다',run(3,()=>[m('가 우두머리',200,300),m('나 우두머리',500,300)]).every(o=>o.length===2));
+ ok('가까워졌다 멀어졌다 해도 이름이 깜빡이며 바뀌지 않는다',new Set(run(40,i=>[m('가 우두머리',400+(i%2)*.3,300),m('나 우두머리',400.15,300)]).slice(2).map(o=>o.join())).size===1);
+ ok('가까운 우두머리가 쓰러지면 다음 이름이 나온다',run(12,i=>[{...m('가 우두머리',400,300),hp:i<4?5:0},m('나 우두머리',420,300)]).at(-1).join()==='나 우두머리');}
 // ③ 피해 숫자
 {const w={window:{},document:{},localStorage:{getItem:()=>null,setItem(){}},settings:{},matchMedia:()=>({matches:false})};w.window=w;vm.runInNewContext(rd('client-source/hit-number-r1693.js'),w);const H=w.__STORYWORLD_HIT_NUMBER_R1693__,at=(n,aside,text='치명 984')=>H.look({kind:'crit',n,heavy:false,text,aside},.2,1);
  for(const [hero,x,sign] of [[400,500,1],[600,500,-1],[500,500,1]])ok('보스 숫자는 영웅 반대편으로('+hero+')',Math.sign(H.asideFor(120,hero,x))===sign);

@@ -1,8 +1,8 @@
 // R4180 전투 화면 정보·창·글씨. 실제 게임을 띄워 잰다(헤드리스).
-//   BASE=http://127.0.0.1:4501/m0/ PHASE=pc|size|win|phone node r4180-browser.mjs
+//   BASE=http://127.0.0.1:4501/m0/ PHASE=pc|size|win|phone|names node r4180-browser.mjs
 import {createRequire} from 'node:module';const {chromium}=createRequire('/tmp/x.js')('playwright');
 const BASE=process.env.BASE||'http://127.0.0.1:4501/m0/',PHASE=process.env.PHASE||'pc',SHOT=process.env.SHOT||'';
-const PHONE=PHASE==='phone',view=PHONE?{width:844,height:390}:PHASE==='size'?{width:1280,height:720}:{width:1920,height:1080};
+const PHONE=PHASE==='phone',view=PHONE?{width:844,height:390}:PHASE==='size'?{width:1280,height:720}:PHASE==='names'?{width:960,height:540}:{width:1920,height:1080};
 const b=await chromium.launch({args:['--disable-dev-shm-usage','--autoplay-policy=no-user-gesture-required']});
 const c=await b.newContext({viewport:view,hasTouch:PHONE,isMobile:PHONE,deviceScaleFactor:1,locale:'ko-KR'});const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(String(e).slice(0,200)));
 let good=0,bad=0;const ok=(n,v,x)=>{if(v)good++;else bad++;console.log((v?'ok   ':'FAIL ')+n+(v||x===undefined?'':' :: '+JSON.stringify(x).slice(0,900)));};
@@ -12,9 +12,9 @@ const clear=()=>ev(()=>{for(let i=0;i<200&&storyScene;i++)advanceScene();if(moda
 await p.goto(BASE,{waitUntil:'commit'});await until(()=>typeof started!=='undefined'&&document.querySelector('#campaignNew54'));await wait(800);
 await ev(()=>{const s=document.createElement('style');s.textContent='#eyelidR1091{display:none!important}';document.head.appendChild(s);document.getElementById('campaignNew54').click();document.getElementById('slotConfirmR73').click();});await until(()=>started&&!loading);await clear();
 // 이야기 앞쪽 보스방(시체들이 되살아난 밤)
-await ev(()=>{for(const k of Object.keys(regionById))progress.STORY[k]=true;serializeSave();delete progress.STORY.dist04;delete world['STORY:dist04'];enterRegion('dist04',null,{layer:'STORY',restore:true,difficultyR63:'normal'});});
-ok('보스방에 들어간다',await until(()=>room?.id==='dist04'&&!loading&&room.enemies.some(e=>e?.midboss||e?.boss)));await wait(1200);await clear();
-await ev(()=>{const e=room.enemies.find(e=>e.boss)||room.enemies.find(e=>e.midboss&&e.spawnState==='hidden')||room.enemies.find(e=>e.midboss);window.__e=e;room.enemies=[e];e.spawnState='active';e.speed=0;e.hp=e.maxHp*.62;e.x=player.x+2.4;e.y=player.y-.6;});
+const Z=PHASE==='names'?'dist00':'dist04';await ev(Z=>{for(const k of Object.keys(regionById))progress.STORY[k]=true;serializeSave();delete progress.STORY[Z];delete world['STORY:'+Z];enterRegion(Z,null,{layer:'STORY',restore:true,difficultyR63:'normal'});},Z);
+ok('보스방에 들어간다',await until(Z=>room?.id===Z&&!loading&&room.enemies.some(e=>e?.midboss||e?.boss),Z));await wait(1200);await clear();
+await ev(()=>{const e=room.enemies.find(e=>e.boss)||room.enemies.find(e=>e.midboss&&e.spawnState==='hidden')||room.enemies.find(e=>e.midboss);window.__e=e;window.__mobs=room.enemies.filter(m=>m&&m.hp>0&&!m.boss&&!m.midboss);room.enemies=[e];e.spawnState='active';e.speed=0;e.hp=e.maxHp*.62;e.x=player.x+2.4;e.y=player.y-.6;});
 // 컷신·이름 카드가 지나갈 때까지. 컷신은 건너뛰기 단추로
 for(let i=0;i<14;i++){await ev(()=>{const k=[...document.querySelectorAll('button')].find(x=>/건너뛰기/.test(x.textContent)&&x.checkVisibility());k?.click();for(let i=0;i<200&&storyScene;i++)advanceScene();});await wait(1000);if(await ev(()=>!document.getElementById('bossbar').classList.contains('hidden')&&!document.querySelector('#r880.on,#r1641Cut.on')&&!document.querySelector('.r2066fade,#r1138Curtain')&&!document.body.classList.contains('x2069card')&&!document.body.classList.contains('x2069name')&&!document.body.classList.contains('r2951Cine')&&!document.body.classList.contains('r2460Cine')&&getComputedStyle(document.querySelector('header')).opacity==='1'))break;}
 const hold=()=>ev(()=>{const e=window.__e;e.speed=0;e.hp=Math.max(e.hp,e.maxHp*.6);e.attackCD=99;player.hp=560;player.ego=6.2;player.resonance=400;player.storyStatus150={key:'slow',until:time+7.4};toast('기억의 조각이 가까이에 있습니다.');});
@@ -50,7 +50,7 @@ if(PHASE==='pc'){
  const hb=await ev(()=>{const e=document.getElementById('hpBandR1440');return {t:e?.textContent||'',b:e&&__box(e),fs:e?parseFloat(getComputedStyle(e).fontSize)*(e.currentCSSZoom||1):0};});ok('받는 피해 글은 구슬 옆에 읽히는 크기로 남는다',/×/.test(hb.t)&&!!hb.b&&hb.fs>=16,hb);
  ok('영웅 발밑에는 글자를 그리지 않는다(체력 줄만)',await ev(()=>{const P=CanvasRenderingContext2D.prototype,b=P.fillText,z=P.clearRect,o=[];P.clearRect=function(...a){if(this.canvas.id==='combat-hud-r51')o.length=0;/* 지우고 다시 그린 것은 화면에 남지 않는다 */return z.apply(this,a);};P.fillText=function(t,...a){if(this.canvas.id==='combat-hud-r51')o.push(String(t));return b.call(this,t,...a);};draw();P.fillText=b;P.clearRect=z;window.__feet=o;return o.filter(t=>/초$|\d+ \/ \d+/.test(t)).length===0;}),await ev(()=>window.__feet));
  // 상태가 끝나면 칸도 사라진다
- await ev(()=>{player.ego=0;player.storyStatus150=null;});await wait(900);const S2=await states()||[];ok('끝난 상태는 줄에서 사라진다',!S2.some(s=>/느린 걸음|EGO(?!×)/.test(s.name)),S2);
+ await ev(()=>{player.ego=0;player.storyStatus150=null;});await wait(900);let S2=await states()||[];for(let i=0;i<8&&S2.some(s=>/느린 걸음|EGO(?!×)/.test(s.name));i++){await wait(500);S2=await states()||[];}ok('끝난 상태는 줄에서 사라진다',!S2.some(s=>/느린 걸음|EGO(?!×)/.test(s.name)),S2);
  // 피해 숫자: 보스 얼굴·가슴(몸 가운데)을 덮지 않는다
  const N=await ev(async()=>{const e=__e,out=[];const body=()=>{const q=project(e.x,e.y),a=G4(e);return {x:q.x,h:a};};const G4=e=>{try{const c=__STORYWORLD_HIT_CENTER_R259__.centreOf(e);return project(e.x,e.y).y-c.top;}catch(_){return 0;}};
   for(let k=0;k<4;k++){fx('text',e.x,e.y,{text:k%2?'치명 984':'2320',color:k%2?'#ffd38a':'#eddfbf',life:1});const t=time;for(let i=0;i<400&&time-t<.3;i++)await new Promise(r=>requestAnimationFrame(r));const st=document.getElementById('phase1-labels').getBoundingClientRect(),q=project(e.x,e.y);for(const n of document.querySelectorAll('#phase1-labels>.n93:is(.n93b,.n93c),#phase1-labels>.n93'))if(/984|2320/.test(n.textContent)&&n.checkVisibility()&&+getComputedStyle(n).opacity>.3){const r=n.getBoundingClientRect();out.push({t:n.textContent,dx:Math.round((r.left+r.right)/2-st.left-q.x),near:Math.round(Math.min(Math.abs(r.left-st.left-q.x),Math.abs(r.right-st.left-q.x))),inside:r.left-st.left<q.x&&r.right-st.left>q.x,low:Math.round(q.y-(r.bottom-st.top)),tall:Math.round(body().h)});}
@@ -72,5 +72,25 @@ if(PHASE==='phone'){for(const [W,H,n] of [[844,390,'가로'],[375,629,'세로']]
   const r=await ev(()=>({on:document.documentElement.classList.contains('r4180'),row:__box('#cv80States'),boss:__box('#bossbar'),hero:__box('#heroCard')}));ok(`휴대폰 ${n}: PC 배치가 섞이지 않는다`,!r.row&&r.boss&&r.hero&&r.boss[0]>=-1&&r.boss[2]<=W+1&&r.hero[3]<=H+1,r);await shot(n);
   await ev(()=>{const e=document.getElementById('r450Beat')||(()=>{const d=document.createElement('div');d.id='r450Beat';document.body.appendChild(d);return d;})();e.textContent='그렇게 다시 죽었던 몸들이 하나씩 다시 일어나고 있었다.';e.style.opacity='1';document.getElementById('mobileSettingsR63')?.click();});await wait(1500);
   ok(`휴대폰 ${n}: 창이 열려 있는 동안 싸움 자막이 비치지 않는다`,await ev(()=>modal&&+getComputedStyle(document.getElementById('r450Beat')).opacity<.02));await clear();await wait(300);}}
+// ── 이름이 한자리에 포개지지 않는다(첫 보스까지 해 본 사람이 알려 준 셋) ──
+if(PHASE==='names'){
+ const names=re=>ev(s=>{const re=new RegExp(s);return [...document.querySelectorAll('#phase1-labels>*')].filter(n=>re.test(n.textContent)&&n.checkVisibility({opacityProperty:true})&&+getComputedStyle(n).opacity>.1).map(n=>{const r=n.getBoundingClientRect();return [n.textContent,Math.round(r.left),Math.round(r.top),Math.round(r.right),Math.round(r.bottom)];});},re);
+ const piled=L=>{const o=[];for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const a=L[i],b=L[j];if(Math.min(a[3],b[3])-Math.max(a[1],b[1])>2&&Math.min(a[4],b[4])-Math.max(a[2],b[2])>3)o.push([a,b]);}return o;};
+ const put=gap=>ev(g=>{const L=__mobs.slice(0,3);room.enemies=L;L.forEach((m,i)=>{if(!m.squadLeaderR373){m.r373Name=String(m.name).replace(/ (우두머리|증원|\d+)$/,'');m.name=m.r373Name+' 우두머리';m.squadLeaderR373=true;}m.spawnState='active';m.speed=0;m.attackCD=99;m.cd=99;m.x=player.x+1.6+i*.28*g;m.y=player.y-.4-i*.28*g;/* 화면에서 같은 높이로 나란히 */});player.invincible=9;return L.length;},gap);
+ ok('우두머리 셋을 세운다',await put(1)===3);await wait(2500);await put(1);await wait(600);let L=await names('우두머리');await shot('leaders');
+ ok('붙어 선 우두머리 셋의 금빛 이름이 포개지지 않고 하나는 읽힌다',L.length>=1&&!piled(L).length,L);
+ await put(9);await wait(900);L=await names('우두머리');ok('떨어져 서면 셋 다 이름이 보인다',L.length===3&&!piled(L).length,L);
+ // 보스 분신: 이름은 본체 하나만
+ await ev(()=>{const e=__e;room.enemies=[e];room.engaged=true;e.speed=0;e.hp=e.maxHp*.8;e.x=e.homeX;e.y=e.homeY;player.x=e.x+1.5;player.y=e.y+1.8;player.invincible=99;e.cd=e.attackCD=99;});
+ const got=await until(()=>{player.invincible=9;player.hp=maxHP();__e.hp=__e.maxHp*.8;room.engaged=true;__e.cd=99;const S=window.__STORYWORLD_SUMMONS_R61__;S.state(__e).nextAt=0;if(!room.enemies.some(e=>e.r61Clone))window.__STORYWORLD_SUMMONS_R61__.request(__e);return room.enemies.filter(e=>e.r61Clone&&e.hp>0).length>=1;},null,100000);
+ ok('보스가 분신을 낸다',got);await wait(1200);const C=await names('분신');await shot('clone');ok('분신 머리 위에는 이름을 적지 않는다',got&&C.length===0,{C,e:await ev(()=>room.enemies.map(e=>[e.name,!!e.boss,!!e.r61Clone]))});
+ // 처음 배우는 안내(베기·막기·비키기)와 싸움 자막이 함께 떠도 글이 포개지지 않는다
+ {const tip=await until(()=>{player.invincible=9;__e.cd=__e.attackCD=99;return !!document.querySelector('#x2071.on');},null,20000);
+  const V=await ev(()=>new Promise(r=>{let b=document.getElementById('r450Beat');if(!b){__STORYWORLD_BATTLE_BEATS_R450__;}b=document.getElementById('r450Beat');if(!b)return r(null);b.textContent='바람이 불어도 나뭇잎은 흔들리지 않았고, 뿌리에 묶인 천사들의 날개만이 천천히 움직였다.';b.style.opacity='1';setTimeout(()=>{const q=e=>{const a=e.getBoundingClientRect();return [a.left,a.top,a.right,a.bottom].map(Math.round);};r({t:q(document.getElementById('x2071')),b:q(b),h:innerHeight,on:!!document.querySelector('#x2071.on'),op:+getComputedStyle(b).opacity});},1200);}));await shot('tip');
+  ok('배우는 안내가 떠 있다',tip&&!!V?.on,V);ok('싸움 자막이 배우는 안내 위로 비켜 선다',!!V&&V.op>.9&&V.b[3]<=V.t[1]+2&&V.b[1]>V.h*.3,V);}
+ // 재해 이름은 한 번만
+ const D=await ev(()=>{const b=[],t=[];const A=__STORYWORLD_DISASTER_R330__;A.cast(__e);return new Promise(r=>setTimeout(()=>r({big:document.getElementById('r1468Banner')?.textContent||'',op:+(document.getElementById('r1468Banner')?.style.opacity||0),small:[...document.querySelectorAll('#toast,#hint')].map(e=>e.textContent)}),500));});
+ ok('재해 이름은 가운데 큰 글자로 한 번만 나온다',/재해 · /.test(D.big)&&!D.small.some(s=>/재해 · /.test(s)),D);
+ ok('재해가 아닌 안내는 그대로 나온다',await ev(()=>{toast('기억의 조각이 가까이에 있습니다.');return document.getElementById('toast').textContent.includes('기억의 조각');}));}
 ok('쪽 오류 없음',!errs.length,errs);
 console.log(`R4180 ${PHASE}: ${good}/${good+bad} 통과`);await b.close();process.exit(bad?1:0);
