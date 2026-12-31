@@ -106194,8 +106194,8 @@
     },
     {
       "path": "hero-look-r1600.js",
-      "bytes": 89442,
-      "sha256": "e51f20115b6c7ad6519653906809c8ca95c8a1a3319a9a88b26327700b4d75c4"
+      "bytes": 89867,
+      "sha256": "a80ac3bcb75a04f89e774f662f8186a805bdcfbfb032109696a63a5dafae636d"
     },
     {
       "path": "hero-motion-r1600.js",
@@ -106514,8 +106514,8 @@
     },
     {
       "path": "hwando-body-r1583.js",
-      "bytes": 34300,
-      "sha256": "1587258392f47d4be4fcb2e94f350e34f4eb23953121c67a5316cf93d54c9e73"
+      "bytes": 34660,
+      "sha256": "725eaa24d1303f35c385aa447eba34d3150936b7f6a6f05d9d6e54852a8cfdb5"
     },
     {
       "path": "hwando-chain-r590.js",
@@ -109259,7 +109259,7 @@
     }
   ],
   "fileCount": 21851,
-  "totalBytes": 3141620569,
+  "totalBytes": 3141621354,
   "webHTMLSha256": "10270ea793e14954d22839752113015e2ee50b72328163e8aeeac1bcea2b0049",
   "largest": [
     {
