@@ -276,13 +276,15 @@ const hitBase=hitEnemy;hitEnemy=function(e,value,source,...rest){const before=e?
 // ---- hit feel: enemy → hero -----------------------------------------------------------
 let hurtFlash=0,flashEl=null;
 function ownerOf(source){if(!source||!room?.enemies)return null;return room.enemies.find(e=>e===source||e.id===source.owner||e.id===source.ownerId||e===source.owner)||null;}
-function onHeroHurt(source){const owner=ownerOf(source);let colour=POL()?.colourOf?.(owner)||'red',rgb=SIGDATA()?.sigColours?.[colour]||[235,52,52];const h=actorHeight();
+// R4091: 화면 가장자리 번쩍임은 잃은 체력만큼(1% 는 옅게, 12% 부터 끝까지). 출혈 한 방울이 큰 일격처럼 화면을 붉히지 않게 한다.
+const flashFor=share=>Number.isFinite(share)?Math.min(1,.4+.6*Math.max(0,share)/.12):1;
+function onHeroHurt(source,share){const owner=ownerOf(source);let colour=POL()?.colourOf?.(owner)||'red',rgb=SIGDATA()?.sigColours?.[colour]||[235,52,52];const h=actorHeight();
  // R120: 옅은·흰 고유색(pale 등, 채도 낮음)은 더하기 합성에서 흰 빛으로 타 버려 맞은 느낌이 안 났다 -> 붉은 피 색으로 바꾼다.
  if(Math.max(...rgb)-Math.min(...rgb)<70||Math.min(...rgb)>150){colour='red';rgb=SIGDATA()?.sigColours?.red||[235,52,52];}
  const from=owner||(Number.isFinite(source?.x)?source:null),ang=from?Math.atan2(player.y-from.y,player.x-from.x):Math.random()*TAU,sa=screenAngle(ang);
  add({kind:'heroHurt',x:player.x,y:player.y,lift:h*.5,colour,rgb,sa,life:.42,seed:Math.random()*6});
- const s=stateOf(player);s.hurtAt=time;s.hurtDx=Math.cos(sa);s.hurtDy=Math.sin(sa);hurtFlash=1;stats.hurts++;}
-const hurtBase=hurt;hurt=function(damage,source,...rest){const before=player?.hp;const r=hurtBase.call(this,damage,source,...rest);try{if(prefs.hitfx&&live()&&Number.isFinite(before)&&player.hp<before)onHeroHurt(source);}catch(err){fail(err);}return r;};
+ const s=stateOf(player);s.hurtAt=time;s.hurtDx=Math.cos(sa);s.hurtDy=Math.sin(sa);hurtFlash=Math.max(hurtFlash,flashFor(share));stats.hurts++;}
+const hurtBase=hurt;hurt=function(damage,source,...rest){const before=player?.hp;const r=hurtBase.call(this,damage,source,...rest);try{if(prefs.hitfx&&live()&&Number.isFinite(before)&&player.hp<before)onHeroHurt(source,(before-player.hp)/(typeof maxHP==='function'?maxHP():NaN));}catch(err){fail(err);}return r;};
 // Hero flinch: the native R48 pose hook runs inside the body draw, after translate(feet).
 const R48=window.__STORYWORLD_COMBAT_SYNC_R48__;
 if(R48&&typeof R48.applyBodyPose==='function'){const poseBase=R48.applyBodyPose;window.__STORYWORLD_COMBAT_SYNC_R48__=Object.freeze({...R48,applyBodyPose(c,hero=false){const r=poseBase(c,hero);
