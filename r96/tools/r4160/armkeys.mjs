@@ -1,6 +1,6 @@
 // armkeys.mjs 모델.glb 새모델.glb 고칠것.json : 카드 인형의 동작 몇 개에서 팔·몸의 길을 다시 적는다(그림은 그대로)
 //  "warp":{동작:[[때,본디 때],…,["끝","끝"]]}          모든 뼈의 때를 다시 잇는다(닿는 자세가 늦거나 이를 때)
-//  "from":{동작:{src:다른 동작,bones:[…]}}   그 뼈의 길을 다른 동작에서 가져온다
+//  "from":{동작:{src:다른 동작,bones:[…],only:"rotation"}}   그 뼈의 길을 다른 동작에서 가져온다
 //  "keys":{동작:{뼈:[[때,도,(in|out|lin)],…]}}  그 때부터 그 때까지 각도를 적는다("=" 은 본디 각도, "+20" 은 본디에서 더한 각도). in 은 점점 빠르게
 //  "vis":{동작:[[때,[그림],보기],…]}        보이는 그림을 바꾼다
 import fs from 'node:fs';import {createRequire} from 'node:module';const req=createRequire(process.env.GT||'/tmp/gt/x.js');const {NodeIO}=await import(req.resolve('@gltf-transform/core'));const {ALL_EXTENSIONS,EXTMeshoptCompression}=await import(req.resolve('@gltf-transform/extensions'));const {MeshoptDecoder,MeshoptEncoder}=await import(req.resolve('meshoptimizer'));await MeshoptDecoder.ready;await MeshoptEncoder.ready;
@@ -10,7 +10,7 @@ const ch=(c,b,k)=>AN[c].listChannels().find(h=>h.getTargetNode().getName()===b&&
 const pl=(m,t)=>{if(t<=m[0][0])return m[0][1];for(let i=1;i<m.length;i++)if(t<=m[i][0])return m[i-1][1]+(m[i][1]-m[i-1][1])*(t-m[i-1][0])/(m[i][0]-m[i-1][0]);return m[m.length-1][1];},E={in:u=>u*u,out:u=>1-(1-u)*(1-u),lin:u=>u,ss:u=>u*u*(3-2*u)},ang=q=>2*Math.atan2(q[2],q[3])*180/Math.PI;
 const names=new Set(['warp','from','keys'].flatMap(k=>Object.keys(S[k]||{}))),set=[];
 for(const c of names){const D=Math.max(...AN[c].listChannels().map(h=>{const t=h.getSampler().getInput().getArray();return t[t.length-1];})),T0=AN[c].listChannels().map(h=>[...h.getSampler().getInput().getArray()]).sort((x,y)=>y.length-x.length)[0],T=T0.length===Math.round(D*30)+1?T0/* 본디 때를 그대로(소수 끝자리까지) */:Array.from({length:Math.round(D*30)+1},(_,i)=>Math.min(D,i/30)),w=S.warp?.[c]?.map(q=>q.map(x=>x==='끝'?D:x));
- for(const h of AN[c].listChannels()){const b=h.getTargetNode().getName(),k=h.getTargetPath(),f=S.from?.[c],K=k==='rotation'&&S.keys?.[c]?.[b],g=f&&f.bones.includes(b)&&ch(f.src,b,k);if(!w&&!K&&!g)continue;const r=read(g||h);let V=T.map(t=>val(r,w&&!g?pl(w,t):t));
+ for(const h of AN[c].listChannels()){const b=h.getTargetNode().getName(),k=h.getTargetPath(),f=S.from?.[c],K=k==='rotation'&&S.keys?.[c]?.[b],g=f&&f.bones.includes(b)&&(!f.only||f.only===k)&&ch(f.src,b,k);if(!w&&!K&&!g)continue;const r=read(g||h);let V=T.map(t=>val(r,w&&!g?pl(w,t):t));
   if(K){const base=t=>ang(V[Math.min(V.length-1,Math.round(t*30))]);let p=null;const Q=K.map(([t,d,e])=>{let v=typeof d==='number'?d:base(t)+(d==='='?0:+d);if(typeof d!=='number'&&p!=null)v-=360*Math.round((v-p)/360);p=v;return [t,v,e||'ss'];});
    V=V.map((q,i)=>{const t=T[i];if(t<Q[0][0]-1e-4||t>Q[Q.length-1][0]+1e-4)return q;let j=1;while(j<Q.length-1&&t>Q[j][0])j++;const u=Math.max(0,Math.min(1,(t-Q[j-1][0])/(Q[j][0]-Q[j-1][0]))),d=(Q[j-1][1]+(Q[j][1]-Q[j-1][1])*E[Q[j][2]](u)-ang(q))*Math.PI/360,z=Math.sin(d),w=Math.cos(d);/* 깊이 쪽으로 기운 뼈도 그대로 두고 화면 각도만 돌린다 */return [w*q[0]-z*q[1],w*q[1]+z*q[0],w*q[2]+z*q[3],w*q[3]-z*q[2]];});}
   if(k==='rotation')V=V.map((q,i,W)=>i&&q.reduce((x,y,j)=>x+y*W[i-1][j],0)<0?(W[i]=q.map(x=>-x)):q);/* 네 값의 부호를 앞 키와 맞춘다 */

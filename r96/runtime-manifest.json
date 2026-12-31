@@ -36874,8 +36874,8 @@
     },
     {
       "path": "assets/r1590/dist04-boss-fallen-comrade.glb",
-      "bytes": 1128556,
-      "sha256": "f9c74a4633afc933158aacdbd5b6813a38c8dab469faccfd6c49e464e0307821"
+      "bytes": 1128256,
+      "sha256": "571e70bfa3c868b977014f3a87b2c6ab8178a15f154c0578c79657e7e719976a"
     },
     {
       "path": "assets/r1590/dist05-boss-messenger.glb",
@@ -104624,8 +104624,8 @@
     },
     {
       "path": "boss3d-atelier-r1590.js",
-      "bytes": 219536,
-      "sha256": "da0e12aaa2bc2696e8820b82b5e14bf7c390b77ce5c34701c105b5c688b002dc"
+      "bytes": 221645,
+      "sha256": "a6c2de069a842a0fdccbdad889d4c17e91dba7debe5bcf796cfabd0e55508c37"
     },
     {
       "path": "boss3d-beat-r2655.js",
@@ -109259,7 +109259,7 @@
     }
   ],
   "fileCount": 21851,
-  "totalBytes": 3141266967,
+  "totalBytes": 3141268776,
   "webHTMLSha256": "10270ea793e14954d22839752113015e2ee50b72328163e8aeeac1bcea2b0049",
   "largest": [
     {
