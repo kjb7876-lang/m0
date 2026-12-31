@@ -1,0 +1,30 @@
+FAIL 덧씌우기 파일이 있고 네 파일이 오류 없이 선다 []
+FAIL note: 코드로 그은 네모·줄 없이 구운 그림으로 그린다 ["fx","fill","stroke","stroke","stroke","stroke"]
+PASS note: 그리기 상태를 되돌려 놓는다
+FAIL chart: 코드로 그은 네모·줄 없이 구운 그림으로 그린다 ["fx","fill","stroke","stroke","stroke","stroke","fillRect"]
+PASS chart: 그리기 상태를 되돌려 놓는다
+FAIL shard: 코드로 그은 네모·줄 없이 구운 그림으로 그린다 ["fx","fill","stroke"]
+PASS shard: 그리기 상태를 되돌려 놓는다
+FAIL report: 코드로 그은 네모·줄 없이 구운 그림으로 그린다 ["fx","fill","stroke","stroke","stroke","stroke"]
+PASS report: 그리기 상태를 되돌려 놓는다
+FAIL clue: 코드로 그은 네모·줄 없이 구운 그림으로 그린다 ["fx","fx","fillRect","fillRect","fillRect","fillRect","fillRect"]
+PASS clue: 그리기 상태를 되돌려 놓는다
+FAIL memo: 코드로 그은 네모·줄 없이 구운 그림으로 그린다 ["fx","fx","fillRect","fillRect","fillRect","fillRect","fillRect","fillRect"]
+PASS memo: 그리기 상태를 되돌려 놓는다
+FAIL 여섯 종류가 서로 다른 그림이다 []
+FAIL 여섯 종류 모두 바닥 그림자가 있다 0
+PASS 쪽지가 아닌 물건은 원래 그리기로 간다
+FAIL 시간에 따라 칸이 넘어간다(열두 칸, 이웃 칸으로만) []
+FAIL note: 그림을 아직 못 받았을 때도 네모를 그리지 않고 빛만 둔다 ["fx","fill","stroke","stroke","stroke","stroke"]
+FAIL chart: 그림을 아직 못 받았을 때도 네모를 그리지 않고 빛만 둔다 ["fx","fill","stroke","stroke","stroke","stroke","fillRect"]
+FAIL shard: 그림을 아직 못 받았을 때도 네모를 그리지 않고 빛만 둔다 ["fx","fill","stroke"]
+FAIL report: 그림을 아직 못 받았을 때도 네모를 그리지 않고 빛만 둔다 ["fx","fill","stroke","stroke","stroke","stroke"]
+FAIL clue: 그림을 아직 못 받았을 때도 네모를 그리지 않고 빛만 둔다 ["fx","fx","fillRect","fillRect","fillRect","fillRect","fillRect"]
+FAIL memo: 그림을 아직 못 받았을 때도 네모를 그리지 않고 빛만 둔다 ["fx","fx","fillRect","fillRect","fillRect","fillRect","fillRect","fillRect"]
+FAIL 못 받은 그림은 스스로 부르되 매 그림마다 부르지 않는다 []
+PASS 끄면 예전 모양으로 돌아간다
+FAIL 모르는 종류·이상한 값은 쪽지로 그리거나 조용히 넘긴다
+FAIL 게임에 들어가는 사본이 같고, 태그가 한 번, 쓰는 파일들보다 앞이다
+FAIL 파일 목록에 덧씌우기와 그림이 있다
+20 failed of 28
+FAIL 그림이 있다 

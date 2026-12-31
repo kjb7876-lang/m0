@@ -74,7 +74,7 @@ function noteTick(){if(!prefs.notes||!solo()||!live()||!SB()?.pending)return;con
  for(const p of (room.props||[]).slice()){if(!p.r169Note||Math.hypot(p.x-player.x,p.y-player.y)>=1.1)continue;room.props=room.props.filter(q=>q!==p);const s=SB().take(p.noteKey);if(!s)continue;picked.add(p.noteKey);stats.notePicks++;
   const n={key:'story:'+s.key,title:'기억 쪽지 · '+(s.title||placeOf(s)),narr:s.narrator||'',text:s.text,place:placeOf(s)};collect(n);showNote(n);
   try{window.__STORYWORLD_PIXELFX_R163__?.play('collect-burst',p.x,p.y,{k:.55,z:H()*.25});}catch(_){}try{sound('pickup');}catch(_){}}}
-function drawNote(p){const q=project(p.x,p.y),h=H(),bob=Math.sin(T()*3+p.x)*h*.05,S=SPR();
+function drawNote(p){if(window.__STORYWORLD_NOTE_ART_R4365__?.draw('memo',p))return;/* R4365 */const q=project(p.x,p.y),h=H(),bob=Math.sin(T()*3+p.x)*h*.05,S=SPR();
  ctx.save();try{if(S){S.draw('glow',{a:[200,150,90],b:[255,240,210]},q.x,q.y-h*.28+bob,h*.85,h*.85,{alpha:.55});S.draw('ring',{a:[190,140,90],b:[255,235,200]},q.x,q.y,h*(.48+.1*Math.sin(T()*4)),h*.24,{alpha:.55});}
   ctx.translate(q.x,q.y-h*.3+bob);ctx.rotate(Math.sin(T()*1.7+p.y)*.18-.1);ctx.fillStyle='#e9dcc2';ctx.fillRect(-h*.15,-h*.17,h*.3,h*.34);ctx.fillStyle='#8a6a4a';ctx.fillRect(-h*.15,-h*.17,h*.3,h*.03);ctx.fillStyle='#4a2a20';for(let k=0;k<4;k++)ctx.fillRect(-h*.1,-h*.09+k*h*.065,h*(.2-.05*(k%2)),Math.max(1,h*.012));}finally{ctx.restore();}}
 

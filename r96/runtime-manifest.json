@@ -86183,6 +86183,11 @@
       "sha256": "8d8837750e4201c1da00690c749f90ce7b672b53401225dd87c6035114a1382a"
     },
     {
+      "path": "assets/r4365/notes.webp",
+      "bytes": 208572,
+      "sha256": "26bd338d51a7d048afc08714a8676f9706b26e1177ec2d5fe39d4ffc6ba37aee"
+    },
+    {
       "path": "assets/r437/attack/lauren/attack-e.webp",
       "bytes": 144728,
       "sha256": "4d0db601ee982827e113eea6fbe1723854043923ffe206a9e6ecbcd94c39fc01"
@@ -106589,8 +106594,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 6641495,
-      "sha256": "10270ea793e14954d22839752113015e2ee50b72328163e8aeeac1bcea2b0049"
+      "bytes": 6641538,
+      "sha256": "b1cf5905ded5652fc79605c1154845500f5dab7c5f41070026bd2758d944a680"
     },
     {
       "path": "ink-chars-r1090.js",
@@ -107463,6 +107468,11 @@
       "sha256": "9ef22465a9463eec732bc4c4fab2e3e8839537758ec2e9434e566a7694e20f71"
     },
     {
+      "path": "note-art-r4365.js",
+      "bytes": 3027,
+      "sha256": "8c773755072796109a82ac22bb9f6e01408bf856a4cb97739d332588c309f135"
+    },
+    {
       "path": "note-fold-r1251.js",
       "bytes": 3900,
       "sha256": "e2b06317d2d6e6f0bbe4dea182c47417f4c1f53aaa57e3dd5aae5e76880674f1"
@@ -107694,8 +107704,8 @@
     },
     {
       "path": "play-r169.js",
-      "bytes": 34760,
-      "sha256": "eb9c0d0306667463271a8e6363574619650c962ee287ba58423f639f1ecd2cd7"
+      "bytes": 34834,
+      "sha256": "937861f4794e7585cbd507f9c6a8f9d27cc599113c4bfcc0c5bafd2b0934cb0f"
     },
     {
       "path": "poison-city-video-r369.js",
@@ -108039,8 +108049,8 @@
     },
     {
       "path": "samong-play-r162.js",
-      "bytes": 23227,
-      "sha256": "8b161bf0cb0c003a16a8480bf337c9451e528cb630854303db2fb5ed61ade65d"
+      "bytes": 23301,
+      "sha256": "52c9a83693fc85ff319d9db6c3fd5db86fc80934ad5878ea4a7b8f9ddf5b9cef"
     },
     {
       "path": "samong-props-3d-r3616.js",
@@ -108589,8 +108599,8 @@
     },
     {
       "path": "story-collect-r177.js",
-      "bytes": 21669,
-      "sha256": "d22480e3507d3d26a88ac998b489bfa3703e944ab6676f6bdc7b4f9a1a468c5e"
+      "bytes": 21812,
+      "sha256": "900310d9b0903c8bc83be7c5f0bf19f8492fd7c2721560c9f6f1ba49da311845"
     },
     {
       "path": "story-fragments-r255.js",
@@ -109258,9 +109268,9 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 21851,
-  "totalBytes": 3141620569,
-  "webHTMLSha256": "10270ea793e14954d22839752113015e2ee50b72328163e8aeeac1bcea2b0049",
+  "fileCount": 21853,
+  "totalBytes": 3141832502,
+  "webHTMLSha256": "b1cf5905ded5652fc79605c1154845500f5dab7c5f41070026bd2758d944a680",
   "largest": [
     {
       "path": "index.html",

@@ -95,7 +95,7 @@ function next(){if(showing||!Q.length)return;css();if(!el){el=document.createEle
 setInterval(()=>{try{const m=typeof modal!=='undefined'&&!!modal;if(el)el.style.visibility=m?'hidden':'';if(m&&showing)hideAt+=300;if(showing&&!hover&&!m&&performance.now()>hideAt){if(prefs.pages&&page<pages.length-1)turn(1);else close();}}catch(e){fail(e);}},300);
 // ---- 바닥의 수집물 ----
 const TINT={chart:{a:[150,170,190],b:[235,245,255]},shard:{a:[150,20,36],b:[255,130,130]},report:{a:[150,130,90],b:[245,230,190]},note:{a:[170,130,80],b:[255,235,190]}};
-function drawDoc(p){const d=p.r177Doc,q=project(p.x,p.y),h=typeof actorHeight==='function'?actorHeight():60,bob=Math.sin(T()*3+p.x)*h*.05,S=window.__STORYWORLD_FX_SPRITES_R106__;
+function drawDoc(p){if(window.__STORYWORLD_NOTE_ART_R4365__?.draw(p.r177Doc.form,p))return;/* R4365: 구운 입체 쪽지, 아래는 껐을 때의 예전 모양 */const d=p.r177Doc,q=project(p.x,p.y),h=typeof actorHeight==='function'?actorHeight():60,bob=Math.sin(T()*3+p.x)*h*.05,S=window.__STORYWORLD_FX_SPRITES_R106__;
  ctx.save();try{if(S?.on?.())S.draw('glow',TINT[d.form],q.x,q.y-h*.26+bob,h*.8,h*.8,{alpha:.5});
   ctx.translate(q.x,q.y-h*.28+bob);const w=h*.26,hh=h*.32;ctx.rotate(d.form==='shard'?.3:-.12);
   ctx.fillStyle=d.form==='chart'?'#eef1f3':d.form==='shard'?'rgba(120,20,34,.9)':d.form==='report'?'#e6e0d2':'#e8dcc4';ctx.strokeStyle=d.form==='shard'?'#ff8a8a':'#5a4630';ctx.lineWidth=1.2;
