@@ -20956,6 +20956,9 @@
     "assets/r3770/vortex.webp",
     "assets/r3770/warmap.webp",
     "assets/r3770/webskin.webp",
+    "assets/mob3d/r3852-chalk-escaped-writing.glb",
+    "assets/mob3d/r3853-late-footsteps.glb",
+    "death-retry-r3958.js",
     "solid-fx-r4035.js"
   ],
   "mediaPaths": [
@@ -22031,5 +22034,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "84ac0ed3ba5bed4a8e614a80eade6465acefde12d13baef15d633057dde33947"
+  "runtimeManifestSHA256": "1f9978e83a7bdb88eccec4919c9a54af4df70ade3ce858c1bd8a69f6e456e7e9"
 }

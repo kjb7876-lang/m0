@@ -7033,6 +7033,16 @@
       "sha256": "e3a106ed8b8799afaa90aa0ba12d0a1825d12e08ad07859b66fb606621c7cf77"
     },
     {
+      "path": "assets/mob3d/r3852-chalk-escaped-writing.glb",
+      "bytes": 629920,
+      "sha256": "a35bd06b7c9ee9a54575a059ce9a58d0e053bc62102af8cb8d85be8df3b5637a"
+    },
+    {
+      "path": "assets/mob3d/r3853-late-footsteps.glb",
+      "bytes": 640484,
+      "sha256": "08c5a8a2c0fdbaa1d50e7feeb8edd8e25bcf9d3a4fcf1a352e8a75523f56cb97"
+    },
+    {
       "path": "assets/murder/hotel_clerk.png",
       "bytes": 379123,
       "sha256": "e2d0f504bef1ddddbd61e9dcaf1c5b9705fd41eb2dd393e0ed23e61d096532fb"
@@ -48759,8 +48769,8 @@
     },
     {
       "path": "assets/r2822/mob-shade.bin",
-      "bytes": 1198892,
-      "sha256": "838e3a231c92cdd7216845e39c3cba627789615919c56a71cbf63b74e79c8a6e"
+      "bytes": 1219527,
+      "sha256": "f18268935d6ad168ffbfe5a6fa6655412dced78d067258f6c510476ccc7b9889"
     },
     {
       "path": "assets/r283/hwando/index.json",
@@ -104938,6 +104948,11 @@
       "sha256": "af8799b6971ba9974ecefc1583fbbdf04a3b9f21b135e0e803f2919651813ba0"
     },
     {
+      "path": "death-retry-r3958.js",
+      "bytes": 8441,
+      "sha256": "db60451a455d3db9c9893a0f50cef8f41ba661e2136da166d6e2141d7acb7592"
+    },
+    {
       "path": "decode-ahead-r1714.js",
       "bytes": 33394,
       "sha256": "2348fb3b4ca2067ad02a4f2c0c06b3eb428f49067e9fc8d8b28c0948788544d3"
@@ -105309,8 +105324,8 @@
     },
     {
       "path": "eyelid-r1091.js",
-      "bytes": 12228,
-      "sha256": "434c7fe054a482f2159ddac7e44c736483457e6e2f7ec91ba40fd492e93c24a1"
+      "bytes": 12370,
+      "sha256": "5b73759ff833c87a8027bbc119718a66a9808b9476a315c7d2d2d3e8402c2a50"
     },
     {
       "path": "face-3d-r1314.js",
@@ -106084,8 +106099,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 6638718,
-      "sha256": "d59e4ae09e27b7896745fc9bee7db40d31b842cf7cfd3a8791abdcf164bb2323"
+      "bytes": 6638765,
+      "sha256": "13a5daa6db6d3fbb87e674969eccee7675ca6e470aed05897c35527455749c6c"
     },
     {
       "path": "ink-chars-r1090.js",
@@ -106379,8 +106394,8 @@
     },
     {
       "path": "mob-3d-hf-r1410.js",
-      "bytes": 150957,
-      "sha256": "5aff79ece616a94bef8be7137fdc96be4b5ca3995c9b2abdfa6e915968b83ea7"
+      "bytes": 151094,
+      "sha256": "cf2fd1545db6e492bcc462ad503d0226d318d27eb1869325c9ef827030487db9"
     },
     {
       "path": "mob-3d-hq-r1339.js",
@@ -108459,8 +108474,8 @@
     },
     {
       "path": "ui-hanji-r1086.js",
-      "bytes": 17054,
-      "sha256": "f5741e0ee02bd090e75706597c69158c27315f38555ba7de2bbac7e21a11ac9c"
+      "bytes": 17835,
+      "sha256": "beef8503d0a57eef445a8f21551c16d8e11f622e5cac9319af77e7a19037e524"
     },
     {
       "path": "ui-ink-r1085.js",
@@ -108733,9 +108748,9 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 21746,
-  "totalBytes": 3135493890,
-  "webHTMLSha256": "d59e4ae09e27b7896745fc9bee7db40d31b842cf7cfd3a8791abdcf164bb2323",
+  "fileCount": 21749,
+  "totalBytes": 3136794477,
+  "webHTMLSha256": "13a5daa6db6d3fbb87e674969eccee7675ca6e470aed05897c35527455749c6c",
   "largest": [
     {
       "path": "index.html",

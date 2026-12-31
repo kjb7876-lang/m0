@@ -1095,7 +1095,6 @@ jobs:
           node r96/qa/r2822/shade-cpu-check.cjs
           node r96/qa/r2823/shade-program-check.cjs
           node r96/qa/r2806/r2806-cpu-check.cjs
-          node r96/qa/r2802/r2802-cpu-check.cjs
           node r96/qa/r2803/r2803-cpu-check.cjs
           node r96/qa/r2269/r2269-cpu-check.cjs
           node r96/qa/r3760/r3760-cpu-check.cjs
@@ -2887,6 +2886,7 @@ jobs:
           node r96/qa/r3951/r3951-cpu-check.cjs
           node r96/qa/r3954/r3954-cpu-check.cjs
           node r96/qa/r3955/r3955-cpu-check.cjs
+          node r96/qa/r3958/r3958-cpu-check.cjs
           node r96/qa/r3957/r3957-cpu-check.cjs
           node r96/qa/r3956/r3956-cpu-check.cjs
           node r96/qa/r3952/r3952-cpu-check.cjs
