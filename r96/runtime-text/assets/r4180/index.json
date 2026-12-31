@@ -1,0 +1,582 @@
+{
+ "revision": "R4180",
+ "note": "지금 맵을 게임 안에서 찍은 그림(R3930)을 400x225 로 줄인 것. 새로 그린 그림 없음.",
+ "files": [
+  {
+   "path": "assets/r4180/map/cult01.webp",
+   "bytes": 13848,
+   "sha256": "1ebd23f6fff8955e6ad93133f90bf7ce81c183a2786c1f3e848e3db1179d47a6",
+   "size": "400x225",
+   "source": "assets/r3930/cult01.webp",
+   "sourceSha256": "b35133b39cef28a173e50f6b6dbd9761f5aae49b256cdebc79cd87967490a5d3",
+   "use": "이야기 지도 창의 지역 그림"
+  },
+  {
+   "path": "assets/r4180/map/cult02.webp",
+   "bytes": 16708,
+   "sha256": "12a0b84ddc5d2858b06accca0b33570105f2ec0e32d896ff43162167945c469e",
+   "size": "400x225",
+   "source": "assets/r3930/cult02.webp",
+   "sourceSha256": "46d6e642d5cd4f1b731cb4380ccfe9a6350a8ec0856a0a8b0f5d086ab9d1ac32",
+   "use": "이야기 지도 창의 지역 그림"
+  },
+  {
+   "path": "assets/r4180/map/cult03.webp",
+   "bytes": 13672,
+   "sha256": "30716100b12a64155c5e0017610c52d075803d5c4a36ca9575e2b4929306eef3",
+   "size": "400x225",
+   "source": "assets/r3930/cult03.webp",
+   "sourceSha256": "4a922748f5339175c9dd6053e29986135aa9ae10a023af67f19eb71ce33493b2",
+   "use": "이야기 지도 창의 지역 그림"
+  },
+  {
+   "path": "assets/r4180/map/cult04.webp",
+   "bytes": 14472,
+   "sha256": "5a263b2707b66a08ef88b7bde9ecfc62d05872d82b155310fa6e2d1103f80cea",
+   "size": "400x225",
+   "source": "assets/r3930/cult04.webp",
+   "sourceSha256": "98ef67c75650b682bf75b5e9ceef04f6a485f50e2696cf1773ebb5bc2dcfe7c6",
+   "use": "이야기 지도 창의 지역 그림"
+  },
+  {
+   "path": "assets/r4180/map/cult05.webp",
+   "bytes": 12090,
+   "sha256": "d11b660ef19d66e01219b4450dae38adb860825109ea6f6e5ef2ae57fa4cecd6",
+   "size": "400x225",
+   "source": "assets/r3930/cult05.webp",
+   "sourceSha256": "e4a65cc3bb52b18d7e449e36139f9da4a14223fecab0553b48d9f44e3f0a81bc",
+   "use": "이야기 지도 창의 지역 그림"
+  },
+  {
+   "path": "assets/r4180/map/cult06.webp",
+   "bytes": 15634,
+   "sha256": "4c92249a8e542905306b0aa589d2f87738238b8ebe63df8d05ddab2199668a48",
+   "size": "400x225",
+   "source": "assets/r3930/cult06.webp",
+   "sourceSha256": "74ab5b2ca4bc227ed31ea2daae1642d72ad67917292da53593934b77978f73b2",
+   "use": "이야기 지도 창의 지역 그림"
+  },
+  {
+   "path": "assets/r4180/map/dist00.webp",
+   "bytes": 19702,
+   "sha256": "aa98bf5c79ef877d9ce7eccc2a1a01d1c238ae23006e13ed8c12bbc118455e4f",
+   "size": "400x225",
+   "source": "assets/r3930/dist00.webp",
+   "sourceSha256": "7d1a4ab39c6603a873405a2f4dff2cc89e5e37596b2d11e03b7ed3eb1fcc656a",
+   "use": "이야기 지도 창의 지역 그림"
+  },
+  {
+   "path": "assets/r4180/map/dist01.webp",
+   "bytes": 16858,
+   "sha256": "ff7af0a5a26dba3f0e460d341234d68eb7d2be73db643a347d79447634133ef2",
+   "size": "400x225",
+   "source": "assets/r3930/dist01.webp",
+   "sourceSha256": "0fa20f7fbd1c2f09e0083d144435071ec75b0c4f913d9c100c1e98458423970c",
+   "use": "이야기 지도 창의 지역 그림"
+  },
+  {
+   "path": "assets/r4180/map/dist02.webp",
+   "bytes": 16338,
+   "sha256": "a42eca76fa332f54444a37aad8a627fb291c19a7d567734d065a27e574b1c4f0",
+   "size": "400x225",
+   "source": "assets/r3930/dist02.webp",
+   "sourceSha256": "1996fbfde5dedcf395fcbc98ddda0188cacced7e3c94694bc735ce23794831d0",
+   "use": "이야기 지도 창의 지역 그림"
+  },
+  {
+   "path": "assets/r4180/map/dist03.webp",
+   "bytes": 17234,
+   "sha256": "d478fa99ba4b4dee4d695f9fedb291a3e1886e0d8d991346e96dcbcb7d414622",
+   "size": "400x225",
+   "source": "assets/r3930/dist03.webp",
+   "sourceSha256": "4724a1a15f5b1e4e2a998accb84deeec2cedf4446266e6ae47674f44534ed8fb",
+   "use": "이야기 지도 창의 지역 그림"
+  },
+  {
+   "path": "assets/r4180/map/dist04.webp",
+   "bytes": 19980,
+   "sha256": "68b0e77a80f2e912f5c213ad7b33907b08bd744ab66d41925ba03f157ee3222b",
+   "size": "400x225",
+   "source": "assets/r3930/dist04.webp",
+   "sourceSha256": "504e703a3dac17d6064d8579ec3a615395dc6f6bbab53a53d2a3dcfc07290452",
+   "use": "이야기 지도 창의 지역 그림"
+  },
+  {
+   "path": "assets/r4180/map/dist05.webp",
+   "bytes": 17428,
+   "sha256": "7e7d811c7874b7b14a07f3ad5b6d4475ef96e78ff6d97491d52691e3b408d3a0",
+   "size": "400x225",
+   "source": "assets/r3930/dist05.webp",
+   "sourceSha256": "6362cb2ea20ad6834de702b26b2ee07f4adf2eeeea7661c8f6568c0add145880",
+   "use": "이야기 지도 창의 지역 그림"
+  },
+  {
+   "path": "assets/r4180/map/dist06.webp",
+   "bytes": 20206,
+   "sha256": "e9d6c4cdebd00963d9530fc999fed14f0b7fdf13630e1b6745479b6e2958e920",
+   "size": "400x225",
+   "source": "assets/r3930/dist06.webp",
+   "sourceSha256": "0771b15b7d0357f8b780d1295cba8714fb1ea2f5477b6465d05dbed31aad1f68",
+   "use": "이야기 지도 창의 지역 그림"
+  },
+  {
+   "path": "assets/r4180/map/dreamRest.webp",
+   "bytes": 11622,
+   "sha256": "4aaa21669738cdb24096338e2624202f5dd3f6a1fc067e4f9b15a5e5807ef2a0",
+   "size": "400x225",
+   "source": "assets/r3930/dreamRest.webp",
+   "sourceSha256": "91875657b3c1aa59ed8479484ad3eac2de4c320a9d88c4d8fc5dd675349aaf86",
+   "use": "이야기 지도 창의 지역 그림"
+  },
+  {
+   "path": "assets/r4180/map/ep1a08.webp",
+   "bytes": 11012,
+   "sha256": "133c61e82b40ec7e788d0ccabe78ab89facb9dc59af7c1b3db4a84578d913032",
+   "size": "400x225",
+   "source": "assets/r3930/ep1a08.webp",
+   "sourceSha256": "64e74ab24bbcbef7cb82e3888dc652affe52461a0f61f61c1ba50d985514e461",
+   "use": "이야기 지도 창의 지역 그림"
+  },
+  {
+   "path": "assets/r4180/map/ep1a09.webp",
+   "bytes": 11606,
+   "sha256": "12bfcbf9efdbc5e65bb26d7135fedbd02675fecee43caeb6b67772297dfc0530",
+   "size": "400x225",
+   "source": "assets/r3930/ep1a09.webp",
+   "sourceSha256": "e15dec565f61b6a4be4d08456e62fd84adede5ba45b4e1fcb37291c610626225",
+   "use": "이야기 지도 창의 지역 그림"
+  },
+  {
+   "path": "assets/r4180/map/ep1a09b.webp",
+   "bytes": 12742,
+   "sha256": "f56022b63c28d782f47f74898c240c19f50f596422bc8461227ef817cf72b956",
+   "size": "400x225",
+   "source": "assets/r3930/ep1a09b.webp",
+   "sourceSha256": "c3ad8499a6d932a99db72e88f0df7da6a73c6d4c1809d46589959ff0fe749680",
+   "use": "이야기 지도 창의 지역 그림"
+  },
+  {
+   "path": "assets/r4180/map/ep1a10.webp",
+   "bytes": 16922,
+   "sha256": "784861f5c77d90403a20c1693cc11b82711383700d9b508a86d7960237557da2",
+   "size": "400x225",
+   "source": "assets/r3930/ep1a10.webp",
+   "sourceSha256": "2d7f291182d7cad764c6d22d9f4066ac1332ed4128ad38b73467a77b32a529a5",
+   "use": "이야기 지도 창의 지역 그림"
+  },
+  {
+   "path": "assets/r4180/map/ep1a11.webp",
+   "bytes": 16430,
+   "sha256": "d939b38318ddeec4aa8eff86368fe6dddbd0abb2465f2c10c23e7bf1897882fc",
+   "size": "400x225",
+   "source": "assets/r3930/ep1a11.webp",
+   "sourceSha256": "f41bf7801fd857037e65e07c57efc4d1173e68002e778580580ee37dc28aaf2e",
+   "use": "이야기 지도 창의 지역 그림"
+  },
+  {
+   "path": "assets/r4180/map/ep1b01.webp",
+   "bytes": 21138,
+   "sha256": "5cb64bd8985272f2a67fea68d51127d8c63a3543e0ab4bf6b792bac4d48e4dfd",
+   "size": "400x225",
+   "source": "assets/r3930/ep1b01.webp",
+   "sourceSha256": "472d78a4813fab8c6930baf5f0f77b07a50640c9ebacd7cdd56606ad1d76d7cd",
+   "use": "이야기 지도 창의 지역 그림"
+  },
+  {
+   "path": "assets/r4180/map/ep1b02.webp",
+   "bytes": 15478,
+   "sha256": "e1a2e3abcc154278e149d260d8e953331bf7a35167f43a6cc4932553347f6661",
+   "size": "400x225",
+   "source": "assets/r3930/ep1b02.webp",
+   "sourceSha256": "a739ad9ffd2d9ec2075da75e3eee5ccd0645bc27f74f97453e5deb202358273d",
+   "use": "이야기 지도 창의 지역 그림"
+  },
+  {
+   "path": "assets/r4180/map/ep1b03.webp",
+   "bytes": 12582,
+   "sha256": "22a9fc6e1c99eef6fe2d76028aab54e953f6915085daf11e1db3b4e54fec77c1",
+   "size": "400x225",
+   "source": "assets/r3930/ep1b03.webp",
+   "sourceSha256": "c7c36fd37048fea3bea85f105c2c8109e417f502379a2b03708b3c56960360ba",
+   "use": "이야기 지도 창의 지역 그림"
+  },
+  {
+   "path": "assets/r4180/map/ep1b04.webp",
+   "bytes": 14604,
+   "sha256": "161c547f04930e7fc6820c58794d979777614857ef55dbc5facda6c9f8b88bf4",
+   "size": "400x225",
+   "source": "assets/r3930/ep1b04.webp",
+   "sourceSha256": "413ad7498bc0241b866fc2cd81e26f787cad5d1ad27ee3d240fe6300829a265f",
+   "use": "이야기 지도 창의 지역 그림"
+  },
+  {
+   "path": "assets/r4180/map/ep1b05.webp",
+   "bytes": 14246,
+   "sha256": "b2fbd691197dbd0aaec36339eec45179028b22f3af62ac4db6ed60d5c605ecbf",
+   "size": "400x225",
+   "source": "assets/r3930/ep1b05.webp",
+   "sourceSha256": "141b7a54e93d051c8adc749312e2d12a37fb789ea47b376ba9eea8f3d1d1c9b7",
+   "use": "이야기 지도 창의 지역 그림"
+  },
+  {
+   "path": "assets/r4180/map/ep1b06.webp",
+   "bytes": 18168,
+   "sha256": "ac6288bf15eadc698795094288d699aa3a9c5d52ecf6734344d9f783f0ff8681",
+   "size": "400x225",
+   "source": "assets/r3930/ep1b06.webp",
+   "sourceSha256": "84a430e1b0b1d18578c2ec5b615f89185e385d638766404d01976779b52f274d",
+   "use": "이야기 지도 창의 지역 그림"
+  },
+  {
+   "path": "assets/r4180/map/ep1b06b.webp",
+   "bytes": 10704,
+   "sha256": "b7fc91561598a12f374a4976099d78fd75e9ed32d032994d6c6a969870755ef1",
+   "size": "400x225",
+   "source": "assets/r3930/ep1b06b.webp",
+   "sourceSha256": "395453ca00367d69e16a56bcb408342b60b167d8ed216d7604aa2915dad36648",
+   "use": "이야기 지도 창의 지역 그림"
+  },
+  {
+   "path": "assets/r4180/map/ep1b07.webp",
+   "bytes": 16870,
+   "sha256": "5f8e1a93ce006d31fcea8100ca56a708b416c3211295316fb1f3c6ba2073fc36",
+   "size": "400x225",
+   "source": "assets/r3930/ep1b07.webp",
+   "sourceSha256": "1e50b68d0f677829d7438b135cdf42414aa683ec7b4f07977588e7be8b6f0760",
+   "use": "이야기 지도 창의 지역 그림"
+  },
+  {
+   "path": "assets/r4180/map/ep1b08.webp",
+   "bytes": 17188,
+   "sha256": "8e749e932da02108a3b055acf73061fc52366a9bfa760e37f7c780475c9a7bf8",
+   "size": "400x225",
+   "source": "assets/r3930/ep1b08.webp",
+   "sourceSha256": "2dac6b38c3a7cf735765f3c528dda6f8b02a13b034187b95e829213259e127ea",
+   "use": "이야기 지도 창의 지역 그림"
+  },
+  {
+   "path": "assets/r4180/map/ep1b09.webp",
+   "bytes": 11324,
+   "sha256": "76e3da8bbfcee5a4f3dd3f4c485faa85302a7006024ecb665a93dff43ae7aefa",
+   "size": "400x225",
+   "source": "assets/r3930/ep1b09.webp",
+   "sourceSha256": "1f89a4b0b756767c9fe87497479be3eae0c8930cf7e7c8dfd785bafdce401d12",
+   "use": "이야기 지도 창의 지역 그림"
+  },
+  {
+   "path": "assets/r4180/map/hando01.webp",
+   "bytes": 16798,
+   "sha256": "e3fd019138c3b2bf89188905619ab77134fd5acce6684b8f2b9931f893b2bf0c",
+   "size": "400x225",
+   "source": "assets/r3930/hando01.webp",
+   "sourceSha256": "b01cb6d5385ce1b89836d818bc8821bd0cd394f15ca519f14d519d7f6f94135e",
+   "use": "이야기 지도 창의 지역 그림"
+  },
+  {
+   "path": "assets/r4180/map/hando02.webp",
+   "bytes": 15262,
+   "sha256": "82483becc2bbe6e563ecf6cfb98af469a0f1ba0327947eccc280f0e0dd7e829c",
+   "size": "400x225",
+   "source": "assets/r3930/hando02.webp",
+   "sourceSha256": "6e460ed6f5e2abfff917d489c12c48ad5d6418cdd73ea34edca0678a5544c8c6",
+   "use": "이야기 지도 창의 지역 그림"
+  },
+  {
+   "path": "assets/r4180/map/hando03.webp",
+   "bytes": 15750,
+   "sha256": "6fab74f2db22f345ee8574132c9aab100016242252fa9103139b166db12116b4",
+   "size": "400x225",
+   "source": "assets/r3930/hando03.webp",
+   "sourceSha256": "bc4f023a330c4e22588255c26e39e5d4fb7d20666273586dfb253b524a5b627d",
+   "use": "이야기 지도 창의 지역 그림"
+  },
+  {
+   "path": "assets/r4180/map/hub.webp",
+   "bytes": 21216,
+   "sha256": "f296c8588ea241f3d27c6afa467c18d208acb1709d599baf7082a6d86dbe4df0",
+   "size": "400x225",
+   "source": "assets/r3930/hub.webp",
+   "sourceSha256": "2837a4183def631638a29b1e63eb5b19d837213bf4b189590b12e54cea7b5500",
+   "use": "이야기 지도 창의 지역 그림"
+  },
+  {
+   "path": "assets/r4180/map/kair01.webp",
+   "bytes": 15314,
+   "sha256": "fdf1ccf45dfc28cf7eb7239580a533483be5e4a1309f3d8c8e308c75de1b8af6",
+   "size": "400x225",
+   "source": "assets/r3930/kair01.webp",
+   "sourceSha256": "3eeb945a9cf9b3e25a3bdf9aecbf73b0dfa9a0c5f5623b5b61577a797fb6c99b",
+   "use": "이야기 지도 창의 지역 그림"
+  },
+  {
+   "path": "assets/r4180/map/kair02.webp",
+   "bytes": 15732,
+   "sha256": "b97a7bb58d5ebdb3f5ba93f72af460777bdd0028f1d4c44992a5811edf51e870",
+   "size": "400x225",
+   "source": "assets/r3930/kair02.webp",
+   "sourceSha256": "596970f10278f8dc3ec9bd74b67cdec382f939c588fb14dc3527c34a8b500ff2",
+   "use": "이야기 지도 창의 지역 그림"
+  },
+  {
+   "path": "assets/r4180/map/kair03.webp",
+   "bytes": 15088,
+   "sha256": "9a34b0fab3bc0e1cb4a092a8e7ffe5e614bb9d033a594407c4c5df21077178c6",
+   "size": "400x225",
+   "source": "assets/r3930/kair03.webp",
+   "sourceSha256": "1c59817fe6fcb0fdd8ced9f96d95b49ff1833945f268ddc33ddce6ac054c4eac",
+   "use": "이야기 지도 창의 지역 그림"
+  },
+  {
+   "path": "assets/r4180/map/kair04.webp",
+   "bytes": 24152,
+   "sha256": "1b42997e70b180f07fc6510dbf7d99b5c77ea06e3fe2468fef3520952d245c9c",
+   "size": "400x225",
+   "source": "assets/r3930/kair04.webp",
+   "sourceSha256": "7c974f8675ce82c2bad01f43be5490eaa3737fc3c8dc20a995fa787201e8fd44",
+   "use": "이야기 지도 창의 지역 그림"
+  },
+  {
+   "path": "assets/r4180/map/kair05.webp",
+   "bytes": 17870,
+   "sha256": "108ef9fad423963b26e3ec23cfa1554029b55953f4df09b5b85602b2d4da4bf4",
+   "size": "400x225",
+   "source": "assets/r3930/kair05.webp",
+   "sourceSha256": "421df30466d9a8868e10faa3f796baacdd14514f96819366995c87b3b28e9735",
+   "use": "이야기 지도 창의 지역 그림"
+  },
+  {
+   "path": "assets/r4180/map/kair06.webp",
+   "bytes": 18212,
+   "sha256": "c3d12a99c86c87b3d83d42bc1d8d551afc3e643ddeca9fdc5a8d960c3b2f3407",
+   "size": "400x225",
+   "source": "assets/r3930/kair06.webp",
+   "sourceSha256": "828f4b414fe0ca416c3555e4b09aee0742939806da4c49afcf355daae5051845",
+   "use": "이야기 지도 창의 지역 그림"
+  },
+  {
+   "path": "assets/r4180/map/kair07.webp",
+   "bytes": 18080,
+   "sha256": "7522db8f80a4508b16c31d84f56231d94751a10e83214d084eb703c0662036cc",
+   "size": "400x225",
+   "source": "assets/r3930/kair07.webp",
+   "sourceSha256": "af5c38895ac4a91e3304753c08066abf2e05ac329eaa1cd1ba1ea5594e687d6f",
+   "use": "이야기 지도 창의 지역 그림"
+  },
+  {
+   "path": "assets/r4180/map/kair08.webp",
+   "bytes": 16160,
+   "sha256": "07dee99ccfabce92acae026e40c167d3652c826ebc255ae5e53ade933733d4b3",
+   "size": "400x225",
+   "source": "assets/r3930/kair08.webp",
+   "sourceSha256": "7de132df31c51e598234fdde7d5728cecedccd1dbdb07947c4ecccf7fadb090a",
+   "use": "이야기 지도 창의 지역 그림"
+  },
+  {
+   "path": "assets/r4180/map/kair09.webp",
+   "bytes": 15276,
+   "sha256": "b13543ba90f5b891d8d335039169996d4c414a9038347e888233847d4ea59ada",
+   "size": "400x225",
+   "source": "assets/r3930/kair09.webp",
+   "sourceSha256": "0e0d16f3d2b6fd4cfd64de177c8605b6db33a93798fe7f7c17401717dcb4c89e",
+   "use": "이야기 지도 창의 지역 그림"
+  },
+  {
+   "path": "assets/r4180/map/kair10.webp",
+   "bytes": 17986,
+   "sha256": "b0a23df85406d273090ef751f1a60297bb581debe60001f3fa80263d038be3f3",
+   "size": "400x225",
+   "source": "assets/r3930/kair10.webp",
+   "sourceSha256": "5435930f16a7edd069cce6e6a5d23d38c45d2e79830ef04b6e75e37d58769cfa",
+   "use": "이야기 지도 창의 지역 그림"
+  },
+  {
+   "path": "assets/r4180/map/last301.webp",
+   "bytes": 23210,
+   "sha256": "2f2167fea3331fb48a895861f3a75f2f6f902f43e45095161aee567ec1293ed0",
+   "size": "400x225",
+   "source": "assets/r3930/last301.webp",
+   "sourceSha256": "d4ed6389ef9c862ec93951b5e8f444ec088f43535e891038e6ccd85179c53044",
+   "use": "이야기 지도 창의 지역 그림"
+  },
+  {
+   "path": "assets/r4180/map/last302.webp",
+   "bytes": 13132,
+   "sha256": "0edf4d78897ee4227bf3e8d691093158ee18edb318b0a5a492ef814efe93cc7c",
+   "size": "400x225",
+   "source": "assets/r3930/last302.webp",
+   "sourceSha256": "7ab27903181bd87b8dad2c18bb21c727e9fd20dfd60fd3163a7bbc77a6e6be5f",
+   "use": "이야기 지도 창의 지역 그림"
+  },
+  {
+   "path": "assets/r4180/map/last303.webp",
+   "bytes": 12030,
+   "sha256": "199f53ceed7f2639699d2cde425d3659528747555871dd9b1f27de294cbe3c6f",
+   "size": "400x225",
+   "source": "assets/r3930/last303.webp",
+   "sourceSha256": "b52fdcd8543114286e0db9048aaab1247da88c7c83300bd4e90b34090d57304e",
+   "use": "이야기 지도 창의 지역 그림"
+  },
+  {
+   "path": "assets/r4180/map/last304.webp",
+   "bytes": 17006,
+   "sha256": "fca028e347c5eb6593602d32089547a1cdede7ed39493b31ba1759e0ad123c5a",
+   "size": "400x225",
+   "source": "assets/r3930/last304.webp",
+   "sourceSha256": "91709c17acf109f02196a0a85996b7711d38c78a29819b838b6c837914c679ae",
+   "use": "이야기 지도 창의 지역 그림"
+  },
+  {
+   "path": "assets/r4180/map/last305.webp",
+   "bytes": 19716,
+   "sha256": "70eb7b48bae13cce3825f51458dbe7cc9590a98332f2790be086015233c068ef",
+   "size": "400x225",
+   "source": "assets/r3930/last305.webp",
+   "sourceSha256": "f1f0a516593cc9be8000fa5cd6284c8b8ff9befb27529870e6c0654d4a6dde28",
+   "use": "이야기 지도 창의 지역 그림"
+  },
+  {
+   "path": "assets/r4180/map/murder01.webp",
+   "bytes": 15914,
+   "sha256": "c5bad853fea15331eaefb3c25c410caff6f5feb7e4ad834e0da2d9cc0549b228",
+   "size": "400x225",
+   "source": "assets/r3930/murder01.webp",
+   "sourceSha256": "7bc6f46b89dba8235942554779cdea507934fb76e3bc9841b85bcea9619710cc",
+   "use": "이야기 지도 창의 지역 그림"
+  },
+  {
+   "path": "assets/r4180/map/murder02.webp",
+   "bytes": 14338,
+   "sha256": "b26bd672e90587908cb2593375b095969e8ee95ea71383a9914da004cd73b5dc",
+   "size": "400x225",
+   "source": "assets/r3930/murder02.webp",
+   "sourceSha256": "fc5d521389742dde3b1bdfe2301c6c9c829e5d8fa47968ba628cf6fe02f7e4a6",
+   "use": "이야기 지도 창의 지역 그림"
+  },
+  {
+   "path": "assets/r4180/map/murder03.webp",
+   "bytes": 11422,
+   "sha256": "376e50c417b874fee45bcfbede64b4f1eade987292496e3b1afba1e7303d9b3d",
+   "size": "400x225",
+   "source": "assets/r3930/murder03.webp",
+   "sourceSha256": "acde324d8946e464f1e4c54f04d922d6c3f3807f61dd4f8b63d806610eaf22eb",
+   "use": "이야기 지도 창의 지역 그림"
+  },
+  {
+   "path": "assets/r4180/map/murder04.webp",
+   "bytes": 11416,
+   "sha256": "9efedc85e58c10590076d657209fdba0df5a690d97b8b050ea532d742db3e7c3",
+   "size": "400x225",
+   "source": "assets/r3930/murder04.webp",
+   "sourceSha256": "cc160c4e22422248385706e9bcfbe3588f0b0af24ec8ca5a3c59cfb2d667d13f",
+   "use": "이야기 지도 창의 지역 그림"
+  },
+  {
+   "path": "assets/r4180/map/restEp1b.webp",
+   "bytes": 12100,
+   "sha256": "0092f05c4e8f39a4c8769d36d0b700445ff45080adf1bf853b1589993092f68e",
+   "size": "400x225",
+   "source": "assets/r3930/restEp1b.webp",
+   "sourceSha256": "59e4830905ba7acd4737e906d85305370475bdf6d8a281374a86ea25df80360a",
+   "use": "이야기 지도 창의 지역 그림"
+  },
+  {
+   "path": "assets/r4180/map/restHando.webp",
+   "bytes": 13360,
+   "sha256": "7f80e45e65ebac5b15fda4c072a47c6fee6d6567148ca511b3db6b50ec1b48f8",
+   "size": "400x225",
+   "source": "assets/r3930/restHando.webp",
+   "sourceSha256": "c2e55f6a08ef7c2391f0722e0dae79948addc5d712d5b94b6f54dce2eef42fd6",
+   "use": "이야기 지도 창의 지역 그림"
+  },
+  {
+   "path": "assets/r4180/map/restKairo.webp",
+   "bytes": 17146,
+   "sha256": "896ac30d32b9c9e7224474432c2b22b7f1fda14452fff980c21b11f6a4e135f8",
+   "size": "400x225",
+   "source": "assets/r3930/restKairo.webp",
+   "sourceSha256": "716175471df9062617632216422b2c4271d758cc08e313c3a4acf503b4e6f8b5",
+   "use": "이야기 지도 창의 지역 그림"
+  },
+  {
+   "path": "assets/r4180/map/restLast3.webp",
+   "bytes": 15238,
+   "sha256": "beb89189891acc68202580e4d73d14f6ace699c11aedacb5d5ef0150c201f4fe",
+   "size": "400x225",
+   "source": "assets/r3930/restLast3.webp",
+   "sourceSha256": "2fc58bd1dcf456977bc85ec79b27fcf21d5dc42348f72b0c51d4110e0de42e5b",
+   "use": "이야기 지도 창의 지역 그림"
+  },
+  {
+   "path": "assets/r4180/map/restU2.webp",
+   "bytes": 11216,
+   "sha256": "3f4fff3a4526b44c2068277e9f72a7258ef951345ec5de3b6463a79d7ad54769",
+   "size": "400x225",
+   "source": "assets/r3930/restU2.webp",
+   "sourceSha256": "7be0e6fda82180cf136464a1685e227baaaf11ba331d773350c0d836eadb65f5",
+   "use": "이야기 지도 창의 지역 그림"
+  },
+  {
+   "path": "assets/r4180/map/u201.webp",
+   "bytes": 20154,
+   "sha256": "7bb023e730d7bc353f8b6e64b43a09b0591aed192bad06e6b7fdf349e0516b2b",
+   "size": "400x225",
+   "source": "assets/r3930/u201.webp",
+   "sourceSha256": "617cd8bb0bb92c6e8890f98dde73df437944d536c94cb74f024bcfb1b0bcd355",
+   "use": "이야기 지도 창의 지역 그림"
+  },
+  {
+   "path": "assets/r4180/map/u202.webp",
+   "bytes": 14258,
+   "sha256": "9fbe3517e002a0ba0d5a78a0733dc3a8188cb3730e030375060cd2812621762e",
+   "size": "400x225",
+   "source": "assets/r3930/u202.webp",
+   "sourceSha256": "86a56c790f6c5304583d9039bf1ef800c685b748b1a7b8d37c6a903c3d5330cb",
+   "use": "이야기 지도 창의 지역 그림"
+  },
+  {
+   "path": "assets/r4180/map/u203.webp",
+   "bytes": 18912,
+   "sha256": "113acfb4b522fee6ae4af3e27ace09b7009b4c7164292e867a06caf8a38481b5",
+   "size": "400x225",
+   "source": "assets/r3930/u203.webp",
+   "sourceSha256": "3cdc033185f729790896362d7f3e252ff10d7b937d08dfba509dd9dbfcb657b4",
+   "use": "이야기 지도 창의 지역 그림"
+  },
+  {
+   "path": "assets/r4180/map/u204.webp",
+   "bytes": 12802,
+   "sha256": "069b58d4017a3dba83595b4e27afa969da6dba73cba56e4db9ae877549e44261",
+   "size": "400x225",
+   "source": "assets/r3930/u204.webp",
+   "sourceSha256": "9aac525893354d459790b9d5f851007b5d6668f054d11138469ddef0ae6de6a1",
+   "use": "이야기 지도 창의 지역 그림"
+  },
+  {
+   "path": "assets/r4180/map/u205.webp",
+   "bytes": 9890,
+   "sha256": "08f329857955302ab23dcdf1c7392f59be13629d3267544bdb4d950c84ce2aaa",
+   "size": "400x225",
+   "source": "assets/r3930/u205.webp",
+   "sourceSha256": "576e054ebe5063e4d68e088f6810581ee0ec8e8838267a3084c5bf0b1f1edb44",
+   "use": "이야기 지도 창의 지역 그림"
+  },
+  {
+   "path": "assets/r4180/map/u206.webp",
+   "bytes": 13728,
+   "sha256": "e54636991b4712d4349c7487ec239ce5a12672a704c603ae0ea87c3d7b239163",
+   "size": "400x225",
+   "source": "assets/r3930/u206.webp",
+   "sourceSha256": "6b068bcd4886379b6c0cbb6ef923ae0640de857808e5fb7540db5407e759c509",
+   "use": "이야기 지도 창의 지역 그림"
+  },
+  {
+   "path": "assets/r4180/map/village.webp",
+   "bytes": 17080,
+   "sha256": "5a5ac915ae993cc6df2835b030dada28f4f86752f55ee7ec31224216aaace9b5",
+   "size": "400x225",
+   "source": "assets/r3930/village.webp",
+   "sourceSha256": "972adfec9799905455ad3c790cfef046075c067b90990f94fba7c3bb642bb9ef",
+   "use": "이야기 지도 창의 지역 그림"
+  }
+ ]
+}
