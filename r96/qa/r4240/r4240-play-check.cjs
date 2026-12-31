@@ -78,7 +78,14 @@ let n=0,bad=0;const ok=(name,p,d)=>{n++;if(!p)bad++;console.log((p?'ok   ':'FAIL
  /* 느린 컴퓨터(1초 30장)에서도 금빛 이름표가 달린 우두머리에 흰 이름을 또 쓰지 않는다 */
  await rally('dist02');const pl=run(`(()=>{const e=room.enemies.find(o=>o.hp>0&&o.squadLeaderR373),s=e.spawnState;e.spawnState='active';cam.x=player.x;cam.y=player.y;e.x=player.x+1;e.y=player.y;const has=()=>__STORYWORLD_MOB_SQUADS_R373__.plates().some(q=>q.id===e.id);drawEnemy(e);const a=has();time+=1/30;const b=has();time+=1;const c=has();time-=1+1/30;e.spawnState=s;return[a,b,c];})()`);ok('이름표는 다음 장면까지 기억하고 1초 뒤엔 잊는다',pl[0]&&pl[1]&&!pl[2],pl);
 
- // ⑤ 다른 지역은 그대로
- await rally('dist04');const o=run('({up:__up().length,all:__all().length,cap:__STORYWORLD_SUMMONS_R61__.capacity(room).free,plan:__STORYWORLD_RALLY_WAVES_R905__.inspect().plan?.sizes})');ok('시험 지역이 아니면(dist04) 예전 묶음 그대로',o.up===o.plan?.[0]&&o.cap===6&&o.plan?.length===5&&S()?.planOf(run('room'))===null,o);
+ // ⑤ 끄면 다른 지역도 예전 묶음 그대로(R4241 부터 모든 지역이 소규모라, 끈 판을 대조로 삼는다)
+ on(false);await rally('dist04');const o=run('({up:__up().length,all:__all().length,cap:__STORYWORLD_SUMMONS_R61__.capacity(room).free,plan:__STORYWORLD_RALLY_WAVES_R905__.inspect().plan?.sizes})');ok('끄면 dist04 는 예전 묶음 그대로',o.up===o.plan?.[0]&&o.cap===6&&o.plan?.length===5&&S()?.planOf(run('room'))===null,o);on(true);
+ // ⑥-2 넓힌 지역(R4241): 중간보스가 하나·둘·셋·넷인 곳. 셋까지만 서고, 중간보스가 모두 나오고, 문이 열리고, 경험치 합계가 끈 판과 같다
+ for(const z of (process.env.ZONES||'dist00 ep1a09 ep1b02 dist06 u204 kair05 murder03 cult02').split(' ')){await rally(z);on(true);
+  const pass=async v=>{on(v);const got=await rally(z),ids=run('__all().map(e=>e.id)'),h=run("__all().flatMap(e=>__STORYWORLD_MOB_DENSITY_R3740__.heirs(e))"),champ=run('__all().filter(e=>e.wardChampionR81).map(e=>e.id)');run('player.level=1;player.xp=0');let peak=0;const seen=new Set();
+   for(let i=0;i<4000&&run('__q.phase()')==='rally';i++){still();for(const id of run('__up().map(e=>e.id)'))seen.add(id);peak=Math.max(peak,run('__up().length'));if(i%20===19)run('{const e=__up().sort((a,b)=>Math.hypot(a.x-player.x,a.y-player.y)-Math.hypot(b.x-player.x,b.y-player.y))[0];if(e)__kill(e);}');await step(1/30);}
+   const done=run('[...(room.defeatedActorIds||[])]');return{got,n:ids.length,champ:champ.length,peak,all:champ.every(id=>seen.has(id)),phase:run('__q.phase()'),xp:run('[player.level,Math.round(player.xp)].join()'),dead:[...ids,...h].filter(id=>!done.includes(id)).length};};
+  const a=await pass(true),b=await pass(false);on(true);
+  ok(z+': 셋까지만 서고, 중간보스가 다 나오고, 문이 열리고, 보상이 끈 판과 같다',a.got&&a.n>8&&a.champ>0&&a.peak<=3&&a.all&&a.phase==='door'&&b.phase==='door'&&a.xp===b.xp&&a.dead===0&&b.peak>3,{켬:a,끔:b});}
  ok('도는 동안 오류 0',S()&&S().inspect().stats.errors===0&&run('__STORYWORLD_RALLY_WAVES_R905__.inspect().stats.errors')===0,S()&&S().inspect());
  console.log(`R4240 play: ${n-bad}/${n}`);process.exit(bad?1:0);})().catch(e=>{console.error(e);process.exit(1);});

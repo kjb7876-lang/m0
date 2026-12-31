@@ -15,7 +15,7 @@ const C=Object.freeze({LEAD:.45,MANY:4,FAR:9,BIG:1.9,STEP:.06,WARN:5,MUL:.3,ADD:
 const WHITE=[1,1,.96],WARM=[1,.76,.32],TINT=[1,.74,.5],EMBER=[.95,.24,.1];
 const fin=v=>typeof v==='number'&&Number.isFinite(v),clamp=(v,a,b)=>v<a?a:v>b?b:v,G=(f,d)=>{try{const v=f();return v===undefined?d:v;}catch(_){return d;}};
 let on=G(()=>localStorage.getItem(KEY),null)!=='off';
-const stats={planted:0,whites:0,warns:0,embers:0,errors:0};let lastError=null,variants=0;const fail=e=>{stats.errors++;lastError=String(e?.stack||e).slice(0,300);};
+const stats={planted:0,whites:0,warns:0,embers:0,arrivals:0,errors:0};let lastError=null,variants=0;const fail=e=>{stats.errors++;lastError=String(e?.stack||e).slice(0,300);};
 const three=()=>G(()=>window.__STORYWORLD_PHASE1__.controller.state.three,null),now=()=>G(()=>fin(time)?time:0,0);
 const IMPACT=()=>window.__STORYWORLD_HIT_IMPACT_R1553__,level=()=>{const v=G(()=>window.__STORYWORLD_FEEL_R1421__.flash(),1);return fin(v)?clamp(v,0,1):1;};
 const size=e=>(+e.combatProfile?.spriteRect?.height||1)*(+e.defScale||1),chief=e=>!!(e.boss||e.midboss||e.miniBoss),large=e=>chief(e)||size(e)>C.BIG;
@@ -43,13 +43,16 @@ function flash(v,big){const k=Math.max(1,Math.round(v/C.STEP)),[mul,ad]=IMPACT()
 function white(e,g){const I=IMPACT(),s=I?.state?.(e);if(!s?.white||!(e.flash>0))return null;const big=large(e),v=I.pure.whiteAt(now()-s.at,big)*g;if(!(v>.01))return null;return flash(v,big);}
 function ember(e,g){const v=(G(()=>window.__STORYWORLD_CLUTCH_R1564B__.glow(e),0)||0)*g;if(!(v>.01))return null;const k=Math.max(1,Math.round(v/.05));return {key:'e'+k,mul:1-k*.05,add:EMBER.map(c=>c*k*.05),n:'embers'};}
 function warm(v,g){const k=Math.round(v*C.WARN);if(!k)return null;const q=k/C.WARN*g,j=Math.round(q*20);return j?{key:'a'+j,mul:1+C.MUL*j/20,add:WARM.map(c=>c*C.ADD*j/20),tint:TINT.map(c=>1-(1-c)*j/20),n:'warns'}:null;}
+/* R4241: 소규모 전투에서 새로 걸어 들어오는 적은 어두운 바닥에 묻히지 않게 곁에 닿을 때까지 차게 밝다. 다섯 단뿐 */
+const COOL=[.055,.062,.07],RISE=.38;
+function arrival(e,g){const v=G(()=>window.__STORYWORLD_SMALL_FIGHTS_R4240__.entering(e),0)*g,k=Math.round(v*5);return k>0?{key:'n'+k,mul:1+RISE*k/5,add:COOL.map(c=>c*k/5),n:'arrivals'}:null;}
 const gone=new Map();/* 쓰러진 몸 → 쓰러진 때와 큰 몸인지 */const live=new Map();// 이번 장면에 선 입체 몹 → 적
 let plan=[],planAt=NaN;
 function lights(){const t=now();if(t===planAt)return plan;planAt=t;plan=[];const g=level();if(!(g>0)||IMPACT()?.inspect?.().prefs?.white===false||G(()=>room.towerR1431===true,false)){live.clear();gone.clear();return plan;}
  for(const [i,q] of gone){const v=t>=q.t&&i.g?.parent?IMPACT()?.pure?.whiteAt?.(t-q.t,q.big):0;if(v>0)plan.push([i,flash(LAST*g,q.big)]);else gone.delete(i);}
  const p=G(()=>player,null),near=[];for(const [i,q] of live){if(t-q.t>.3||q.t>t||!i.g?.parent||!(q.e.hp>0)){live.delete(i);continue;}const e=q.e,w=white(e,g);if(w){plan.push([i,w]);continue;}
-  if(chief(e)){const b=ember(e,g);if(b)plan.push([i,b]);continue;}
-  const v=warnAt(left(e));if(v>0){const d=p?Math.hypot(e.x-p.x,e.y-p.y):0;if(d<C.FAR)near.push([d,i,v,g*clamp(C.WIDE/size(e),C.THIN,1)]);}}
+  if(chief(e)){const b=ember(e,g)||arrival(e,g);if(b)plan.push([i,b]);continue;}
+  const v=warnAt(left(e));if(!(v>0)){const n=arrival(e,g);if(n)plan.push([i,n]);}else{const d=p?Math.hypot(e.x-p.x,e.y-p.y):0;if(d<C.FAR)near.push([d,i,v,g*clamp(C.WIDE/size(e),C.THIN,1)]);}}
  near.sort((a,b)=>a[0]-b[0]);for(const [,i,v,k] of near.slice(0,C.MANY)){const w=warm(v,k);if(w)plan.push([i,w]);}
  return plan;}
 const MARK={};
