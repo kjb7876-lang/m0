@@ -94,8 +94,10 @@
     const keep=soundProfiles[kind];soundProfiles[kind]=rows;try{return base.call(this,k,...a);}finally{soundProfiles[kind]=keep;}};}
   if(on4&&typeof hitEnemy==='function'){const base=hitEnemy;hitEnemy=function(e){const prev=hitNow;hitNow=e||null;try{return base.apply(this,arguments);}finally{hitNow=prev;}};}
   if(typeof killEnemy==='function'){const base=killEnemy;killEnemy=function(e){const fresh=!!e&&!e.deadRecorded,result=base.apply(this,arguments);
-   try{if(fresh&&e.deadRecorded&&!e.boss){const t=now();if(t-lastDeath>=DEATH_GAP){lastDeath=t;stats.death++;const prev=deathNow;deathNow=e;try{play('r541Death');}finally{deathNow=prev;}}else stats.skipped++;}}catch(_){stats.errors++;}return result;};}
+   try{if(fresh&&e.deadRecorded&&!e.boss){const t=now();if(t-lastDeath>=DEATH_GAP){lastDeath=t;stats.death++;const prev=deathNow;deathNow=e;try{if(!ownDeath(e))play('r541Death');}finally{deathNow=prev;}}else stats.skipped++;}}catch(_){stats.errors++;}return result;};}
  }
+ /* R4120: 몹 고유의 죽는 소리(R955)가 있으면 뭉뚱그린 소리는 내지 않는다(같은 순간 자리를 다투면 고유 소리가 밀려났다) */
+ function ownDeath(e){try{const S=window.__STORYWORLD_SFX_R955__,s=S?.enabled?.()&&S.slugFor(e);return !!(s&&soundProfiles['r955Die_'+s]?.length);}catch(_){return false;}}
  // 문: R74 문이 닫힘→열림으로 바뀐 순간 한 번. 방에 처음 들어온 때의 상태는 기억만 한다.
  function doorTick(){try{const r=typeof room!=='undefined'?room:null,W=window.__STORYWORLD_WORLD_R74__,doors=r?.exploration?.worldR74?.doors;
    if(!r||!W?.isOpen||!Array.isArray(doors)){seenRoom=null;return;}
