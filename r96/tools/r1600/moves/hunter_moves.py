@@ -28,20 +28,20 @@ def newb(T_,cyc=False):
 FULL=dict(pel=(.0,-.085,.045),pr=(56,1,-1),sp=(32,2,-2),hd=(12,2,0),bw=(0,0,12),dr=.56,on=1,eR=(.70,-.60,.05),eL=(1,.2,.1),fistL=HOOK,fistR=GRIPF,shrug=0,shL=(.02,.01,-.02),shR=(.02,0,0),kL=6,kR=6,ftL=(0,0,0,0))
 FG=(.050,.055,.630)
 def shift(a,b):return tuple(np.array(a,float)+np.array(b,float))
-def shot(m,K,t0,yaw=0,pel=(0,0,0),lean=0,tor=0,cant=12,aim=0,gy=0.,pelF=None,cantF=None,hdp=2,fly=(.15,.08,-.50),grab=True,late=0.,bodyF=None,pitch=0.,first=True,sit=(0,0,0)):
+def shot(m,K,t0,yaw=0,pel=(0,0,0),lean=0,tor=0,cant=12,aim=0,gy=0.,pelF=None,cantF=None,hdp=2,fly=(.15,.08,-.50),grab=True,late=0.,bodyF=None,pitch=0.,first=True,sit=(0,0,0),wind=0.,drive=0.,wt=.052):
     """one arrow: anchor at .10, let go at .12, the hand flies behind, comes home and closes on the string at .335.
-    lean: pelvis roll (- = towards the target), tor: extra chest roll, cant/aim of the bow, gy lifts the bow hand. yaw: whole turns already made. sit: how far she sinks back into the draw (R4141)"""
+    lean: pelvis roll (- = towards the target), tor: extra chest roll, cant/aim of the bow, gy lifts the bow hand. yaw: whole turns already made. sit: how far she sinks back into the draw (R4141). wind: she leans away while she draws, drive: she leans into the arrow after it has gone, wt: when the wind-up is deepest (R4394)"""
     B=shift((0,-.085,.045),pel);Y=lambda y:(yaw+y);w=lambda y:y+yaw;R=lambda y,p,r:(Y(y),p+pitch,r+lean);S=lambda y,p,r:(y,p,r+tor)
     cf=cant+16 if cantF is None else cantF;E=t0
-    K(E+.052,pel=shift(shift(B,(0,-.004,-.018)),sit),pr=R(50,1,-1),sp=S(26,2,-2),hd=(w(12),hdp,0),gw=(.030,.030+gy,.570),bw=(w(0),aim+2,cant),dr=.330,on=1,eR=(.70,-.60,.05),eL=(1,.05,.15),fistL=HOOK,shL=(.01,.01,.0),shR=(.01,0,0))
+    K(E+wt,pel=shift(shift(B,(0,-.004,-.018)),sit),pr=R(50,1,-1+wind),sp=S(26,2,-2+wind*.3),hd=(w(12),hdp,0),gw=(.030,.030+gy,.570),bw=(w(0),aim+2,cant),dr=.330,on=1,eR=(.70,-.60,.05),eL=(1,.05,.15),fistL=HOOK,shL=(.01,.01,.0),shR=(.01,0,0))
     K(E+.100,pel=B,pr=R(56,1,-1),sp=S(32,2,-2),hd=(w(12),hdp,0),gw=(.050,.055+gy,.628),bw=(w(0),aim,cant),dr=.550,on=1,eL=(1,.2,.1),fistL=HOOK,shL=(.02,.01,-.02),shR=(.02,0,0),shrug=0)
     K(E+.118,pel=B,pr=R(56,1,-1),sp=S(32,2,-2),gw=(.050,.055+gy,.630),bw=(w(0),aim,cant),dr=.560,on=1,fistL=HOOK)
     K(E+.130,on=0,dr=.560,fistL=(20,30,16,20))
     K(E+.150,pel=shift(B,(0,.004,.008)),pr=R(58,1,-1),sp=S(35,0,-2),gw=(.050,.060+gy,.640),bw=(w(0),aim-3,cant),fw=(fly[0]*.6,.10,-.36),fistL=OPEN,ftL=(0,0,-25,0),eL=(1,.1,-.1),shL=(.03,.01,-.04))
     p=shift(B,(0,.010,-.020)) if pelF is None else pelF
-    K(E+.200,pel=p,pr=R(60,1,-1),sp=S(36,-1,-2),hd=(w(11),hdp,0),gw=(.035,.010+gy*.6,.600),bw=(w(-4),aim+12,cf),dr=.0,fw=fly,fistL=OPEN,ftL=(0,0,-30,0),eL=(1,-.1,-.3),shL=(.03,.01,-.04))
+    K(E+.200,pel=p,pr=R(60,1,-1-drive),sp=S(36,-1,-2-drive*.3),hd=(w(11),hdp,0),gw=(.035,.010+gy*.6,.600),bw=(w(-4),aim+12,cf),dr=.0,fw=fly,fistL=OPEN,ftL=(0,0,-30,0),eL=(1,-.1,-.3),shL=(.03,.01,-.04))
     if grab:
-        K(E+.262,pr=R(50,2,0),sp=S(22,3,0),gw=(-.010,-.050+gy*.3,.470),bw=(w(-3),aim+17,cf),fw=(.235,-.130,-.120),ftL=(0,0,0,0),fistL=SOFT,eL=(.95,-.35,-.40),shL=(.01,0,0))
+        K(E+.262,pr=R(50,2,-drive*.7),sp=S(22,3,0),gw=(-.010,-.050+gy*.3,.470),bw=(w(-3),aim+17,cf),fw=(.235,-.130,-.120),ftL=(0,0,0,0),fistL=SOFT,eL=(.95,-.35,-.40),shL=(.01,0,0))
         K(E+.310,pr=R(43,3,1),sp=S(13,4,1),hd=(w(9),hdp+2,0),gw=(-.045,-.080+gy*.2,.385),bw=(w(0),aim+15,cf*.6+cant*.4),on=0,fw=(.120,-.050,.120),fistL=(24,40,18,22),eL=(.85,-.35,-.50))
         K(E+.336,on=1,dr=.0,pr=R(41,3,1),sp=S(11,4,1),gw=(-.045,-.075+gy*.2,.375),fistL=HOOK,shL=(0,0,.01))
 def chain():
@@ -49,9 +49,10 @@ def chain():
     def link(t,yaw=0,pel=(0,-.085,.0),cant=16,pr=(44,2,1),sp=(17,4,1),gw=(-.015,-.030,.450),aim=8,dr=.110):
         K(t,pel=pel,pr=(yaw+pr[0],pr[1],pr[2]),sp=sp,hd=(yaw+10,3,0),gw=gw,bw=(yaw,aim,cant),dr=dr,on=1,eR=(.72,-.50,-.20),eL=(.85,-.20,-.35),fistL=HOOK)
     link(0,cant=18,pel=(.002,-.080,.0))
-    shot(m,K,0,sit=(0,-.030,-.030),cant=12,cantF=38,pelF=(.004,-.130,.152))
+    K(.028,pel=(.002,-.080,.0),pr=(44,2,1),sp=(17,4,1))
+    shot(m,K,0,wt=.064,sit=(0,-.080,-.085),wind=13,drive=17,cant=12,cantF=38,pelF=(.004,-.150,.178))
     link(T,cant=42,pel=(-.006,-.130,.030),pr=(46,4,-1),sp=(18,6,-1))
-    shot(m,K,T,sit=(0,-.045,-.055),pel=(-.012,-.180,.080),lean=-11,tor=-9,cant=70,gy=-.02,cantF=84,pitch=4,pelF=(-.012,-.270,.225))
+    shot(m,K,T,sit=(0,-.060,-.130),drive=6,pel=(-.012,-.180,.080),lean=-11,tor=-9,cant=70,gy=-.02,cantF=84,pitch=4,pelF=(-.012,-.270,.225))
     link(2*T,cant=34,pel=(.004,-.105,.0),pr=(46,1,3),sp=(18,1,3),gw=(-.015,.020,.440),aim=2)
     shot(m,K,2*T,pel=(.012,.045,-.135),lean=9,tor=6,cant=-6,aim=5,gy=.060,cantF=-2,pitch=-4,pelF=(.010,-.050,-.080),grab=False,hdp=5)
     # 4  the coat opens in a full turn while the next arrow is set, and it is let go from a long, low stance
@@ -60,7 +61,7 @@ def chain():
     K(t-.075,pr=(222,2,2),sp=(10,4,1),hd=(256,3,0),g=loc(6,-.060,-.090,.350),bw=(219,24,52),on=0,fpL=loc(6,.060,-.060,.180),fistL=(24,40,18,22),eL=(.85,-.35,-.50))
     K(t-.050,on=1,dr=.0,fistL=HOOK)
     link(t,yaw=F-62,pel=(.010,-.130,.040),cant=46,pr=(54,4,0),sp=(20,6,0),gw=(-.020,-.045,.430),aim=10,dr=.100);m.K['hd'][-1]=(t,(F-14,4,0));m.K['bw'][-1]=(t,(F-18,12,46))
-    shot(m,K,t,yaw=F,pel=(.0,-.205,.120),lean=-4,tor=-2,cant=28,gy=.0,cantF=46,pitch=2,pelF=(.0,-.262,.120))
+    shot(m,K,t,yaw=F,pel=(.0,-.205,.120),lean=-4,tor=-2,cant=28,gy=.0,cantF=46,pitch=2,sit=(0,-.030,-.130),wind=19,drive=18,pelF=(.0,-.300,.220))
     yaw=lambda x:float(m.ch['pr'](x+m.lead['pr'])[0]);R=m.foot('R',-.085,.225,24);L=m.foot('L',.115,-.150,70)
     R.step(.015,.105,-.085,.290,26,h=.045,heel=10);L.pivot(.03,.12,82);L.heel((0,0),(.05,0),(.12,16),(.24,10),(.33,0),(T+.03,0),(T+.12,34),(T+.28,24),(2*T-.02,4),(2*T+.0,0),(4*T-.02,0),(4*T,0))
     R.step(T-.035,T+.085,-.095,.400,20,h=.05,heel=12);L.step(T+.02,T+.10,.125,-.200,76,h=.03)
