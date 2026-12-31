@@ -54,6 +54,8 @@ ${SK}.x-on{--c:#ffe3a1}${SK}.x-on>img{filter:brightness(1.5)}
 ${SK}.x-on{background:radial-gradient(circle at 50% calc(var(--d)/2),#e9b95c66 0,#e9b95c33 calc(var(--d)*.42),#e9b95c00 calc(var(--d)*.66)),${url('disc.webp')} 50% 0/var(--d) var(--d) no-repeat!important}
 ${SK}:is(:hover,:focus-visible){--c:#f7d797;outline:0!important}
 ${SK}.x-go::after{animation:r2300Go .42s cubic-bezier(.2,.8,.3,1)}
+${SK}.x-use{animation:r4184Use .24s cubic-bezier(.2,.7,.3,1)}
+@keyframes r4184Use{0%{transform:scale(1)}28%{transform:scale(.88)}100%{transform:scale(1)}}
 @keyframes r2300Go{0%{transform:scale(1.34);opacity:.2;background-color:#fff6dc}45%{opacity:1;background-color:#fff6dc}100%{transform:scale(1);opacity:1}}
 ${SK}>kbd{position:absolute!important;left:0!important;right:0!important;top:calc(var(--d) - 13px)!important;bottom:auto!important;width:auto!important;padding:0!important;height:16px!important;text-align:center!important;font-size:11px!important;white-space:nowrap;line-height:16px!important;background:none!important;${GHOST};opacity:1!important;visibility:inherit!important;z-index:4!important;pointer-events:none}
 ${SK}>kbd::before{content:attr(data-k);position:absolute;left:50%;top:0;transform:translateX(-50%);${INK_('#1d1613')};min-width:18px;height:16px;padding:0 4px;box-sizing:border-box;${TAG}}
@@ -167,6 +169,7 @@ function slots(p){let busy=false;for(const id of IDS){const b=$(id);if(!b)contin
   if(id==='attackBtn'||id==='autoBtn'||id==='guardBtn'){flag(b,'x-on',id==='guardBtn'?!!p.guard:id==='autoBtn'?G(()=>!!auto,false):false);continue;}
   const f=meter(m.s,left(id,cd?.textContent,p)),was=m.on,now=f>0;m.on=now;busy=busy||now;
   prop(b,'--p',now?(Math.ceil(f*120)/120).toFixed(3):'0');flag(b,'x-cd',now);
+  if(was===false&&now&&!calm()){/* R4184 쓰는 순간 칸이 눌린다 */flag(b,'x-use',true);clearTimeout(m.use);m.use=setTimeout(()=>flag(b,'x-use',false),260);}
   if(was&&!now&&!calm()){stats.ready++;flag(b,'x-go',true);setTimeout(()=>flag(b,'x-go',false),460);}
   if(id==='egoBtn'){const no=!now&&!(p.ego>0)&&p.resonance<EGO_NEED;flag(b,'x-no',no);data(b,'need',no?'공명 '+EGO_NEED:'');flag(b,'x-on',p.ego>0);}
   const i=m.img||(m.img=b.querySelector('img'));if(i&&i.src!==m.src){m.src=i.src;fit(i);}}
