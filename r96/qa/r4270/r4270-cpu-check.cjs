@@ -44,6 +44,9 @@ function hitRun(a0,off,pat,walk,stand){const w=heroWorld(),P=w.P,S=[];let k=0,wa
   w.sb.room.enemies=[{id:'a',hp:5,x:P.x+Math.sin(q)*2,y:P.y+Math.cos(q)*2}];P.attackAnim=go?0:was?.24:Math.max(.05,P.attackAnim-dt);was=go;S.push([...w.frame(dt),go?a0:q,go,u]);}return S;}
 for(const [pn,pat] of Object.entries(PATS)){let worst=0,where=null,late=0;for(let a=0;a<12;a++)for(const o of [.05,.2,.4])for(const [x,y] of [[.35,.5],[.25,.3],[.5,.9]]){const S=hitRun(a*Math.PI/6,o,pat,x,y),q=spin(S).n;if(q>worst){worst=q;where=[a*30,o,x,y];}for(const f of S)if(f[0]>1&&(f[3]?f[4]>.3:f[4]-x>.3))late=Math.max(late,Math.abs(W(f[1]-f[2]))*D);}
  ok(worst===0,`영웅 ${pn}: 등 뒤 적을 베고 다시 걸어도 한 바퀴 돌지 않음(12방향×9)`,{최악:worst,where});ok(late<45,`영웅 ${pn}: 돌아선 지 .3초 뒤에는 볼 곳을 봄`,{벗어남:Math.round(late)});}
+// 칼을 안 쓰고 달리는 방향만 잇달아 바꾸면 늘 가까운 쪽으로 돈다(멀리 돌면 달리는 다리가 비틀린다: r1583 달리기)
+for(const [pn,pat] of Object.entries(PATS)){let far=0;for(const turn of [2.4,2.7,2.95,-2.7])for(const hold of [.25,.35,.5]){const w=heroWorld(),P=w.P;let k=0,prev=null;P.moving=true;while(w.sb.time<4){const a=Math.floor(w.sb.time/hold)*turn;P.moveVX150=Math.sin(a)*6;P.moveVY150=Math.cos(a)*6;const [,y]=w.frame(pat[k++%pat.length]);if(prev!==null){const d=W(a-prev),m=W(y-prev);if(Math.abs(d)>.1&&Math.abs(d)<3&&d*m<0)far++;}prev=y;}}
+ ok(far===0,`영웅 ${pn}: 달리며 방향만 바꾸면 늘 가까운 쪽으로 돎`,{멀리돈장면:far});}
 {const w=heroWorld(),P=w.P,S=[];P.moving=true;for(let i=0;i<180;i++){const a=i/30*3;P.moveVX150=Math.sin(a)*6;P.moveVY150=Math.cos(a)*6;S.push([...w.frame(1/30),a]);}ok(Math.max(...S.slice(20).map(q=>Math.abs(W(q[1]-q[2]))*D))<40,'영웅: 진짜로 둥글게 달리면 끝까지 따라 돈다(감긴 각 때문에 거꾸로 돌지 않음)',Math.round(Math.max(...S.slice(20).map(q=>Math.abs(W(q[1]-q[2]))*D))));}
 // ── 표적 유지: 근접 영웅 ──
 function holdWorld(hero){const sb={localStorage:{getItem:()=>null,setItem(){}},document:{readyState:'complete'},Math,JSON,Number,String,Set,Map,WeakMap,Object,Array,Error};sb.window=sb;vm.createContext(sb);
