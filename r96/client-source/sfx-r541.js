@@ -94,8 +94,10 @@
     const keep=soundProfiles[kind];soundProfiles[kind]=rows;try{return base.call(this,k,...a);}finally{soundProfiles[kind]=keep;}};}
   if(on4&&typeof hitEnemy==='function'){const base=hitEnemy;hitEnemy=function(e){const prev=hitNow;hitNow=e||null;try{return base.apply(this,arguments);}finally{hitNow=prev;}};}
   if(typeof killEnemy==='function'){const base=killEnemy;killEnemy=function(e){const fresh=!!e&&!e.deadRecorded,result=base.apply(this,arguments);
-   try{if(fresh&&e.deadRecorded&&!e.boss){const t=now();if(t-lastDeath>=DEATH_GAP){lastDeath=t;stats.death++;const prev=deathNow;deathNow=e;try{play('r541Death');}finally{deathNow=prev;}}else stats.skipped++;}}catch(_){stats.errors++;}return result;};}
+   try{if(fresh&&e.deadRecorded&&!e.boss){const t=now();if(t-lastDeath>=DEATH_GAP){lastDeath=t;stats.death++;const prev=deathNow;deathNow=e;try{if(!ownDeath(e))play('r541Death');}finally{deathNow=prev;}}else stats.skipped++;}}catch(_){stats.errors++;}return result;};}
  }
+ /* R4120: 몹 고유의 죽는 소리(R955)가 있으면 뭉뚱그린 소리는 내지 않는다(같은 순간 자리를 다투면 고유 소리가 밀려났다) */
+ function ownDeath(e){try{if(e.midboss){const M=window.__STORYWORLD_SFX_R789__,m=M?.enabled?.()&&M.slugOf(e.name);return !!(m&&soundProfiles['r789MDie_'+m]?.length);}const S=window.__STORYWORLD_SFX_R955__,s=S?.enabled?.()&&S.slugFor(e);return !!(s&&soundProfiles['r955Die_'+s]?.length);}catch(_){return false;}}
  // 문: R74 문이 닫힘→열림으로 바뀐 순간 한 번. 방에 처음 들어온 때의 상태는 기억만 한다.
  function doorTick(){try{const r=typeof room!=='undefined'?room:null,W=window.__STORYWORLD_WORLD_R74__,doors=r?.exploration?.worldR74?.doors;
    if(!r||!W?.isOpen||!Array.isArray(doors)){seenRoom=null;return;}
@@ -104,7 +106,7 @@
   }catch(_){stats.errors++;}}
  // 적 목소리: 새 공격(e.attack.id 가 바뀜)을 시작한 가까운 짐승형 적·피리 고블린. 조용해야 할 때(창·불러오기) 시작한 공격은 본 것으로만 적는다.
  function voiceTick(){try{const r=typeof room!=='undefined'?room:null,list=r?.enemies,p=typeof player!=='undefined'?player:null;if(!Array.isArray(list))return;const q=quiet(),t=now(),fired={};
-   for(const e of list){const id=e?.attack?.id;if(id==null||seenAttack.get(e)===id)continue;seenAttack.set(e,id);if(q||!(e.hp>0)||!p)continue;const v=voiceOf(e.name);if(!v||fired[v[0]])continue;
+   for(const e of list){const id=e?.attack?.id;if(id==null||seenAttack.get(e)===id)continue;seenAttack.set(e,id);if(q||!(e.hp>0)||!p)continue;const v=voiceOf(e.name);if(!v||fired[v[0]]||window.__STORYWORLD_MOB_CRY_R4127__?.owns(e))continue;/* R4127: 공격 소리에 이미 목소리가 들어 있으면 한 겹만 */
     if(Math.hypot(e.x-p.x,e.y-p.y)>VOICE_RANGE)continue;if(t-lastVoice[v[0]]<VOICE_GAP){stats.skipped++;continue;}lastVoice[v[0]]=t;fired[v[0]]=true;stats.voice++;play(v[1]);}
   }catch(_){stats.errors++;}}
  // 먼 천둥: R450 날씨가 비인 구역에서만.

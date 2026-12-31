@@ -1,0 +1,327 @@
+{
+ "schema": "storyworld.r4120.sfx/v1",
+ "note": "OpenGameArt CC0 녹음을 섞어 다듬음(scripts/build-sfx-r4120.py). 귀로 듣는 검증은 하지 못함.",
+ "checked": "2026-12-31",
+ "files": {
+  "boss-fall-1": {
+   "path": "assets/r4120/sfx/boss-fall-1.ogg",
+   "bytes": 13197,
+   "sha256": "5237f14b7f956d2c218288c6d82497c1d38d38c2feab7f575d1803732797df09",
+   "peakDb": -7.08,
+   "low150": 0.052,
+   "mid2k5k": 0.029,
+   "onsetMs": 88.7,
+   "duration": 1.68,
+   "sources": [
+    {
+     "file": "sfx100v2_thunder_01.ogg",
+     "sha256": "8a4f1dee999546b363f989eff92174375eeae7c241dc9beaa0892fb131ef12a9",
+     "pack": "100 CC0 SFX #2",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/100-cc0-sfx-2",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "metal_slam_01.ogg",
+     "sha256": "a335ccf202578bd740f930f0648a4dcbbbce3ebb2519335be023532578f56176",
+     "pack": "100 CC0 metal and wood SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/100-cc0-metal-and-wood-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "wood_slam_02.ogg",
+     "sha256": "73606869502682f640ebc0ab330c66801650a58a363f90c93c7882cd1abb587f",
+     "pack": "100 CC0 metal and wood SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/100-cc0-metal-and-wood-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "stones_01.ogg",
+     "sha256": "d11ce95031c2c36ae2a00979620fa95a7a3f5c6d6f2ac86962ed292aa556be8d",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "stones_03.ogg",
+     "sha256": "b86d143d7ef4974c2b97fda9e5d1861482646eec754e15935eeb3680ea0d71da",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    }
+   ]
+  },
+  "boss-fall-2": {
+   "path": "assets/r4120/sfx/boss-fall-2.ogg",
+   "bytes": 11353,
+   "sha256": "0e37aecf40ac09b8e47e36a9a2fce62771f9359b9a7e1563097615ff95f9a234",
+   "peakDb": -7.99,
+   "low150": 0.031,
+   "mid2k5k": 0.042,
+   "onsetMs": 162.8,
+   "duration": 1.68,
+   "sources": [
+    {
+     "file": "sfx100v2_thunder_01.ogg",
+     "sha256": "8a4f1dee999546b363f989eff92174375eeae7c241dc9beaa0892fb131ef12a9",
+     "pack": "100 CC0 SFX #2",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/100-cc0-sfx-2",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "wood_slam_03.ogg",
+     "sha256": "fe61f296255b041c3bad6bbde0c7cf1325965b252d03833fe35deebaa7a1bd76",
+     "pack": "100 CC0 metal and wood SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/100-cc0-metal-and-wood-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "metal_sheet_06.ogg",
+     "sha256": "d420000a04be527a1cbd6ddf9f9d4a77e7929c8941364b2dc575c1254204a8c2",
+     "pack": "100 CC0 metal and wood SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/100-cc0-metal-and-wood-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "stones_04.ogg",
+     "sha256": "66f1cef820f66d86414d481b37a48a7b7ea11f4a5d7358372ebcfb506af0e652",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "stones_02.ogg",
+     "sha256": "57dc6b85ee986e68ddc4b7fb2b41cc1c885151677d32439fdb299492a3103a65",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    }
+   ]
+  },
+  "boss-turn-1": {
+   "path": "assets/r4120/sfx/boss-turn-1.ogg",
+   "bytes": 10111,
+   "sha256": "4b011648e3070523c65bcfe412043ec1e4c74dcd9fe6b46fefbeefca10caf6e5",
+   "peakDb": -8.83,
+   "low150": 0.049,
+   "mid2k5k": 0.015,
+   "onsetMs": 294.6,
+   "duration": 1.5,
+   "sources": [
+    {
+     "file": "sfx100v2_thunder_01.ogg",
+     "sha256": "8a4f1dee999546b363f989eff92174375eeae7c241dc9beaa0892fb131ef12a9",
+     "pack": "100 CC0 SFX #2",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/100-cc0-sfx-2",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "metal_slam_01.ogg",
+     "sha256": "a335ccf202578bd740f930f0648a4dcbbbce3ebb2519335be023532578f56176",
+     "pack": "100 CC0 metal and wood SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/100-cc0-metal-and-wood-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "stones_04.ogg",
+     "sha256": "66f1cef820f66d86414d481b37a48a7b7ea11f4a5d7358372ebcfb506af0e652",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    }
+   ]
+  },
+  "boss-turn-2": {
+   "path": "assets/r4120/sfx/boss-turn-2.ogg",
+   "bytes": 9732,
+   "sha256": "7e863ec525c0ed32d3834f4acda1902fa8c6cf001a781e311073df35cd2d3e7b",
+   "peakDb": -8.33,
+   "low150": 0.021,
+   "mid2k5k": 0.029,
+   "onsetMs": 351.0,
+   "duration": 1.5,
+   "sources": [
+    {
+     "file": "sfx100v2_thunder_01.ogg",
+     "sha256": "8a4f1dee999546b363f989eff92174375eeae7c241dc9beaa0892fb131ef12a9",
+     "pack": "100 CC0 SFX #2",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/100-cc0-sfx-2",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "wood_slam_03.ogg",
+     "sha256": "fe61f296255b041c3bad6bbde0c7cf1325965b252d03833fe35deebaa7a1bd76",
+     "pack": "100 CC0 metal and wood SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/100-cc0-metal-and-wood-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "stones_01.ogg",
+     "sha256": "d11ce95031c2c36ae2a00979620fa95a7a3f5c6d6f2ac86962ed292aa556be8d",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    }
+   ]
+  },
+  "boss-step-1": {
+   "path": "assets/r4120/sfx/boss-step-1.ogg",
+   "bytes": 5976,
+   "sha256": "1e0c06a1be9b3dafafb60091e5f7d3895a5b93406a79cb90b0a90f36fa9e3758",
+   "peakDb": -9.79,
+   "low150": 0.034,
+   "mid2k5k": 0.057,
+   "onsetMs": 31.5,
+   "duration": 0.517,
+   "sources": [
+    {
+     "file": "wood_slam_01.ogg",
+     "sha256": "a6c0789f549c57bf2022d2bc131b5d78b66c2ea9483d7bf2f6d2d5f74302137c",
+     "pack": "100 CC0 metal and wood SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/100-cc0-metal-and-wood-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "thwack-06.wav",
+     "sha256": "1d3683c158a93fe2d0451634b684a6383a6e0e8d5b521a6096ca34a7a6c72daa",
+     "pack": "Thwack Sounds",
+     "author": "Jordan Irwin (AntumDeluge)",
+     "page": "https://opengameart.org/content/thwack-sounds",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "stones_04.ogg",
+     "sha256": "66f1cef820f66d86414d481b37a48a7b7ea11f4a5d7358372ebcfb506af0e652",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    }
+   ]
+  },
+  "boss-step-2": {
+   "path": "assets/r4120/sfx/boss-step-2.ogg",
+   "bytes": 6086,
+   "sha256": "23e8e883557f1afb6b28375301dc02a31bfabbfbe6e52810216811cc107eb7b7",
+   "peakDb": -9.89,
+   "low150": 0.023,
+   "mid2k5k": 0.026,
+   "onsetMs": 27.4,
+   "duration": 0.517,
+   "sources": [
+    {
+     "file": "wood_slam_04.ogg",
+     "sha256": "a1b97f2f3821eb52ab42852fb4538b7bd0a6f080e1608fba0a813105ba85cace",
+     "pack": "100 CC0 metal and wood SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/100-cc0-metal-and-wood-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "thwack-06.wav",
+     "sha256": "1d3683c158a93fe2d0451634b684a6383a6e0e8d5b521a6096ca34a7a6c72daa",
+     "pack": "Thwack Sounds",
+     "author": "Jordan Irwin (AntumDeluge)",
+     "page": "https://opengameart.org/content/thwack-sounds",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "stones_01.ogg",
+     "sha256": "d11ce95031c2c36ae2a00979620fa95a7a3f5c6d6f2ac86962ed292aa556be8d",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    }
+   ]
+  },
+  "boss-step-3": {
+   "path": "assets/r4120/sfx/boss-step-3.ogg",
+   "bytes": 6200,
+   "sha256": "954cfe2209b24a274135e978c9652b30249feebd5bbcc5d9c144e95d2168c25a",
+   "peakDb": -10.02,
+   "low150": 0.004,
+   "mid2k5k": 0.052,
+   "onsetMs": 10.3,
+   "duration": 0.517,
+   "sources": [
+    {
+     "file": "wood_slam_02.ogg",
+     "sha256": "73606869502682f640ebc0ab330c66801650a58a363f90c93c7882cd1abb587f",
+     "pack": "100 CC0 metal and wood SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/100-cc0-metal-and-wood-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "thwack-06.wav",
+     "sha256": "1d3683c158a93fe2d0451634b684a6383a6e0e8d5b521a6096ca34a7a6c72daa",
+     "pack": "Thwack Sounds",
+     "author": "Jordan Irwin (AntumDeluge)",
+     "page": "https://opengameart.org/content/thwack-sounds",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "stones_04.ogg",
+     "sha256": "66f1cef820f66d86414d481b37a48a7b7ea11f4a5d7358372ebcfb506af0e652",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    }
+   ]
+  },
+  "boss-step-4": {
+   "path": "assets/r4120/sfx/boss-step-4.ogg",
+   "bytes": 5980,
+   "sha256": "23ad04c04e15ab4391e61f5e4b4c2639fa55c08be93e5a9979dee68549cd3dda",
+   "peakDb": -9.74,
+   "low150": 0.063,
+   "mid2k5k": 0.035,
+   "onsetMs": 27.2,
+   "duration": 0.517,
+   "sources": [
+    {
+     "file": "wood_slam_01.ogg",
+     "sha256": "a6c0789f549c57bf2022d2bc131b5d78b66c2ea9483d7bf2f6d2d5f74302137c",
+     "pack": "100 CC0 metal and wood SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/100-cc0-metal-and-wood-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "thwack-06.wav",
+     "sha256": "1d3683c158a93fe2d0451634b684a6383a6e0e8d5b521a6096ca34a7a6c72daa",
+     "pack": "Thwack Sounds",
+     "author": "Jordan Irwin (AntumDeluge)",
+     "page": "https://opengameart.org/content/thwack-sounds",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "stones_01.ogg",
+     "sha256": "d11ce95031c2c36ae2a00979620fa95a7a3f5c6d6f2ac86962ed292aa556be8d",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    }
+   ]
+  }
+ }
+}

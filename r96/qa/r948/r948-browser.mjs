@@ -32,7 +32,7 @@ await setup(7,2.6,2.2);t0=await fire('tower');
 if(shot){await snap('tower-float',t0,1.0);await snap('tower-stick',t0,1.75);await snap('tower-burst',t0,2.5);}
 await waitT(t0,4.0);{const i=await I();ok('tower projectiles stuck to several mobs ('+i.stats.stuck+') and burst ('+i.stats.bursts+')',i.stats.stuck>=3&&i.stats.bursts>=3);}
 await waitT(t0,10.5);{const i=await I(),hp=await pos();ok('tower gone after 7 s, floaters cleared',!i.acts.length&&!i.floaters.length);ok('tower damaged ≥4 mobs',hp.filter(v=>v.hp<99999-1).length>=4);
- ok('orgel picture loaded (R378 frames ready)',await p.evaluate(()=>!!readyImage('assets/r378/orgel-0.webp')));ok('no errors',i.stats.errors===0);console.log(JSON.stringify(i.stats));}
+ ok('orgel picture loaded (R378 frames ready)',await p.evaluate(()=>!!readyImage((window.__STORYWORLD_LEFT2D_R4015__?.tower?.()?.frames||['assets/r378/orgel-0.webp'])[0])));ok('no errors',i.stats.errors===0);console.log(JSON.stringify(i.stats));}
 if(s3d){const r=await p.evaluate(async()=>{const t0=time;for(let k=0;k<40;k++)await new Promise(r=>requestAnimationFrame(r));return {dt:time-t0,modal:!!modal};});ok('3D recorder: game time keeps running after effects (dt '+r.dt.toFixed(3)+')',r.dt>0&&!r.modal);}
 if(free){await setup(8,1.6,1.4);const r=await p.evaluate(async([A,free])=>{const api=eval(A);api.qaRandom(null);const s0=api.inspect().stats.procTotal,t0=time;let last=-9;
   while(time-t0<free){await new Promise(r=>requestAnimationFrame(r));if(time-last>.5){last=time;const e=room.enemies.find(v=>v.id===window.__ids[0]);hitEnemy(e,1,{kind:'basic',sourceHero:'michaela'});}}

@@ -15,7 +15,7 @@ const REV='R1620-samong-set-6',KEY='storyworld.r1620.set',D=window.__STORYWORLD_
 //  다른 자료 묶음(같은 모양)도 받는다: window.__STORYWORLD_SET_PACKS_R1620__=[…] 에 넣어 두거나 register(pack). 열쇠는 사몽 구역 id 또는 본편 지역 id.
 function merge(k){for(const n of['atlas','art','look','zone','clue','seat'])for(const[a,b]of Object.entries(k?.[n]||{}))if(!(a in(D[n]||(D[n]={}))))D[n][a]=b;}
 for(const k of window.__STORYWORLD_SET_PACKS_R1620__||[])merge(k);
-const props3d=()=>{try{window.__STORYWORLD_SAMONG_PROPS3D_R3616__?.apply(D);}catch(_){}try{window.__STORYWORLD_SAMONG_SCENE_R3617__?.apply(D);}catch(_){}try{window.__STORYWORLD_SAMONG_SCENE_R3618__?.apply(D);}catch(_){}/* R3617·R3618 장면 소품 */};props3d();// R3616 새 3D 소품 묶음 그림
+const props3d=()=>{try{window.__STORYWORLD_SAMONG_PROPS3D_R3616__?.apply(D);}catch(_){}try{window.__STORYWORLD_SAMONG_SCENE_R3617__?.apply(D);}catch(_){}try{window.__STORYWORLD_SAMONG_SCENE_R3618__?.apply(D);}catch(_){}try{window.__STORYWORLD_LEFT2D_R4015__?.apply(D);}catch(_){}/* R3617·R3618 장면 소품 */};props3d();// R3616 새 3D 소품 묶음 그림
 let prefs={on:true};try{prefs={...prefs,...JSON.parse(localStorage.getItem(KEY)||'{}')};}catch(_){}
 const stats={rooms:0,hidden:0,drawn:0,ejected:0,meshes:0,errors:0};let lastError=null;const fail=e=>{stats.errors++;lastError=String(e?.stack||e).slice(0,400);};
 const zoneOf=r=>r?.exploration?.samongR115?.zone||r?.samongR115?.zone||r?.exploration?.samongR103?.zone||r?.samongR103?.zone||null;
@@ -58,7 +58,7 @@ function rowsOf(r){const z=specOf(r);if(!z)return null;const L=r.exploration;let
    solid:false,visible:true,autoTargetEligible6:false,r80PresentationOnly:true,r1620Group:o.g||null,lit:!!z.hand?.length&&/pendant|lamp/.test(q[0])};});
  for(const[i,q]of(z.props||[]).entries()){const a=rows[i]&&q[3]?.alt&&D.art[q[3].alt];if(!a)continue;const p=rows[i],g=D.atlas[a[0]],k=g[3];p.calm={...p,path:g[0],height:a[4]/k,k,left:a[5]/k,right:(a[3]-a[5])/k,top:a[6]/k,base:(a[4]-a[6])/k,frame:{path:g[0],assetFrame:{sourceRect:[a[1],a[2],a[3],a[4]],pivot:[a[5],a[4]],visibleHeight:a[4]}}};}
  //  여러 칸으로 움직이는 조형물(R1630 불길): seq = 칸 그림 이름들. 칸마다 크기·밑자리가 같아 그림만 바뀐다. 이웃끼리 함께 뛰지 않게 놓인 순서로 박자를 어긋낸다
- for(const[i,q]of(z.props||[]).entries()){const L=rows[i]&&q[3]?.seq;if(!L)continue;const F=L.map(k=>D.art[k]).filter(Boolean).map(a=>({path:D.atlas[a[0]][0],frame:{path:D.atlas[a[0]][0],assetFrame:{sourceRect:[a[1],a[2],a[3],a[4]],pivot:[a[5],a[4]],visibleHeight:a[4]}}}));if(F.length>1){rows[i].seq=F;rows[i].beat=i*2.3;}}
+ for(const[i,q]of(z.props||[]).entries()){const L=rows[i]&&q[3]?.seq;if(!L)continue;const F=L.map(k=>D.art[k]).filter(Boolean).map(a=>({path:D.atlas[a[0]][0],frame:{path:D.atlas[a[0]][0],assetFrame:{sourceRect:[a[1],a[2],a[3],a[4]],pivot:[a[5],a[4]],visibleHeight:a[4]}}}));if(F.length>1){rows[i].seq=F;rows[i].beat=q[3].phase??i*2.3;rows[i].fps=q[3].fps||0;/* R4015: 칸 빠르기·박자를 자료가 정할 수 있다 */}}
  //  다가가면 한 번만 움직이는 장면 소품(R3617): once = 칸 그림 이름들(크기·원점이 같다), near = 움직이기 시작하는 거리
  for(const[i,q]of(z.props||[]).entries()){const F=rows[i]&&q[3]?.once?.map(k=>D.art[k]).filter(Boolean).map(a=>({path:D.atlas[a[0]][0],frame:{path:D.atlas[a[0]][0],assetFrame:{sourceRect:[a[1],a[2],a[3],a[4]],pivot:[a[5],a[4]],visibleHeight:a[4]}}}));if(F?.length>1){rows[i].once=F;rows[i].near=q[3].near||5;const T=q[3].beat;let t=0;rows[i].ends=F.slice(1).map((_,k)=>t+=T?.[k]>0?T[k]:STEP);rows[i].jolt=q[3].jolt||0;}}
  rows=rows.filter(Boolean);
@@ -85,7 +85,8 @@ function sashAt(q,hero,t){const P=ribbonAt(q,t??null),n=q[7]||0,seed=q[9]||0,dim
   if(hero&&p[0]+p[1]>hero.x+hero.y-.4){const d=Math.hypot(p[0]-p[1]-hx,(p[0]+p[1])/2-p[2]*1.2247-hy);a*=.22+.78*ease((d-.7)/1.1);}
   return{w:q[6]*(.2+.8*Math.abs(c)),a,face:c};});}
 //  실: 양 끝과 휘는 점(늘어짐만큼 아래)
-function wireAt(q,i,t){const[x0,y0,z0,x1,y1,z1,sag=0]=q[5][i],v=sway(t,i*1.31+q[0],.12);return[[x0,y0,z0],[(x0+x1)/2,(y0+y1)/2,(z0+z1)/2-sag+v],[x1,y1,z1]];}
+//  R4015: q[6]={fps,tips} 가 있으면 손쪽 끝은 그 순간 그려지는 칸(움직이는 그림)의 손끝을 따라간다
+function wireAt(q,i,t){const m=q[6],[x0,y0,z0]=m?m.tips[still()?0:Math.floor((t||0)*m.fps)%m.tips.length][i]:q[5][i],[,,,x1,y1,z1,sag=0]=q[5][i],v=sway(t,i*1.31+q[0],.12);return[[x0,y0,z0],[(x0+x1)/2,(y0+y1)/2,(z0+z1)/2-sag+v],[x1,y1,z1]];}
 //  초침: 한 초에 한 칸(6도), 여자가 떨 때 다 같이 멎는다
 const beats=t=>Math.floor(t/BEAT)*HOLD+Math.min(HOLD,Math.floor(t%BEAT)),handAt=(q,t)=>(beats(t)%60)*Math.PI/30;
 
@@ -117,7 +118,7 @@ const FILTER=D.filter||'none';
 function wire(p){const[ax,ay,color,w,a,L]=p.wire,t=typeof time==='number'?time:0,z=typeof zoom==='number'&&zoom>0?zoom:1,s=window.__STORYWORLD_SIGHT24__;if(s?.enabled&&typeof s.pointVisible==='function'&&!s.pointVisible(ax,ay))return;
  const at=(x,y,h)=>{const q=project(x,y);return[q.x,q.y-h*41.64*z];},go=()=>{ctx.save();ctx.globalAlpha=a;ctx.strokeStyle=color;ctx.lineWidth=Math.max(.6,w*z);ctx.lineCap='round';ctx.beginPath();for(let i=0;i<L.length;i++){const[A,C,B]=wireAt(p.wire,i,t).map(v=>at(...v));ctx.moveTo(A[0],A[1]);ctx.quadraticCurveTo(C[0],C[1],B[0],B[1]);}ctx.stroke();ctx.restore();};stats.drawn++;
  return ctx.scope?ctx.scope({id:p.id,kind:'prop',x:ax,y:ay,groundAligned:false,alive:false,presentationOnly:true},go):go();}
-const FPS=9,cell=p=>{const t=typeof time==='number'&&Number.isFinite(time)?time:0,n=p.seq.length;return still()?p.seq[0]:p.seq[((Math.floor(t*FPS+p.beat)%n)+n)%n];};
+const FPS=9,cell=p=>{const t=typeof time==='number'&&Number.isFinite(time)?time:0,n=p.seq.length;return still()?p.seq[0]:p.seq[((Math.floor(t*(p.fps||FPS)+p.beat)%n)+n)%n];};
 //  한 번만 움직이는 것: 다가온 때(게임 시간)를 적어 두고 칸을 차례로 넘긴다. 끝 칸에 닿으면 이번 실행 동안 그대로다(되감기·되풀이 없음). '움직임 줄이기'면 끝 칸으로 바로
 const STEP=.43,JOLT=.4,played=new Map();
 function onceAt(p){const n=p.once.length-1,t=typeof time==='number'&&Number.isFinite(time)?time:0;let s=played.get(p.id);if(s===undefined){if(typeof player==='undefined'||!player||!(Math.hypot(player.x-p.gx,player.y-p.gy)<=p.near)||!readyImage(p.path))return 0;played.set(p.id,s=t);}
