@@ -20957,7 +20957,8 @@
     "assets/r3770/warmap.webp",
     "assets/r3770/webskin.webp",
     "assets/mob3d/r3852-chalk-escaped-writing.glb",
-    "assets/mob3d/r3853-late-footsteps.glb"
+    "assets/mob3d/r3853-late-footsteps.glb",
+    "death-retry-r3958.js"
   ],
   "mediaPaths": [
     "assets/final42-r88/effects/081/atlas.png",
@@ -22032,5 +22033,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "33c07dd68bfa72b23a06e1a39f21c2100d67ab4686b12ee14725963ea3d1a744"
+  "runtimeManifestSHA256": "97cd03d7c68da2e9f7cf39838aa004da84a5225b8c95a1bb163b685b708f988b"
 }
