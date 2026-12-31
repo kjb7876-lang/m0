@@ -19,8 +19,8 @@
     },
     {
       "path": "actor-light-r4050.js",
-      "bytes": 10651,
-      "sha256": "4880e92a2f2192f02449321d0ef5247b050caf906697a68250014782d00004e1"
+      "bytes": 11619,
+      "sha256": "1061bc4b941c3ab02aa41b71be02e94b1c46eebabca9f5d5ea6a025b512f9191"
     },
     {
       "path": "actor-tone-r453.js",
@@ -106114,8 +106114,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 6638815,
-      "sha256": "4977783421b87c2660b07a18e37725ca3d9aaf94548b1c812eabf8b13d5108fc"
+      "bytes": 6638863,
+      "sha256": "493d99e5ef2b05369b9b1e1abc00622c2c97b427b2aba8bfc0312237943fef3a"
     },
     {
       "path": "ink-chars-r1090.js",
@@ -108223,6 +108223,11 @@
       "sha256": "097f898eb38416863bd52ef143bba2058ea2777133ba68dda1dea962a6ded5ff"
     },
     {
+      "path": "strike-light-r4052.js",
+      "bytes": 6846,
+      "sha256": "c33f68c2a48b91e930be0e0853529032f9d92157ad477c4eb2718b16751edf02"
+    },
+    {
       "path": "summon-follow-r1224.js",
       "bytes": 7975,
       "sha256": "113b7ba681c9264d0a58e929b9f9cb5fed4187736c841e6b289607bf1961d8e6"
@@ -108758,9 +108763,9 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 21751,
-  "totalBytes": 3136877722,
-  "webHTMLSha256": "4977783421b87c2660b07a18e37725ca3d9aaf94548b1c812eabf8b13d5108fc",
+  "fileCount": 21752,
+  "totalBytes": 3136885584,
+  "webHTMLSha256": "493d99e5ef2b05369b9b1e1abc00622c2c97b427b2aba8bfc0312237943fef3a",
   "largest": [
     {
       "path": "index.html",

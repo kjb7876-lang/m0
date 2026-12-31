@@ -1,0 +1,49 @@
+// R4052 — 타격 빛. 칼이 닿은 그 자리에서 짧은 빛이 퍼져 몹의 맞은 쪽·영웅의 앞섶·발밑 바닥을 함께 비춘다
+//  (사용자 2026-12-31 "모델링이나 연출부분이 고퀄 aaa급게임이랑 조금 차이가 나는거 같아서 그거 품질이 올랐으면").
+//  까닭: 지금은 맞은 몹이 통째로 하얘질 뿐(R3580) 빛에 방향이 없어, 때린 자리와 몸의 부피가 안 읽혔다. 게임 엔진의 '타격 순간 점광원'과 같은 생각을 우리 방식으로 짠다.
+//   · 몸: 광원을 새로 두지 않는다. R4050 의 몸 셰이더가 자리·빛깔 값 하나를 함께 읽어 닿은 쪽 면만 밝힌다.
+//   · 바닥: 아래 그림에 '곱해지는' 빛 한 장. 결이 그대로 살아나고 테두리나 도형이 보이지 않는다. 보스 무대에서는 무대 빛(R3770)이 바닥을 맡으므로 깔지 않는다.
+//   · 한 번에 하나: 여럿을 베면 가장 센 한 방의 자리에만. 잇단 약한 타격은 옅게 해 깜빡이지 않는다. '번쩍임' 설정(R1421)을 그대로 따른다.
+//  꺼져 있을 때는 장면마다 비교 한 번뿐이다. 판정·피해·박자·저장·원본 자산은 그대로. 끄기: localStorage['storyworld.r4052.strike']='off'. 미검증: 실제 그래픽카드·휴대폰·자연 플레이.
+(()=>{'use strict';
+if(typeof window==='undefined'||window.__STORYWORLD_STRIKE_LIGHT_R4052__)return;
+const REV='R4052-strike-light-1',KEY='storyworld.r4052.strike';
+// len·long: 보통 한 방과 센 한 방의 길이(초). plain·heavy·killed: 세기. rest·soft: 이 안에 다시 치면 이만큼만. out: 몹 가운데에서 영웅 쪽으로. up: 닿은 높이. r: 닿는 거리(칸). floor: 바닥 몫. color: 달궈진 쇠의 옅은 빛
+const RULE=Object.freeze({len:.15,long:.25,plain:.70,heavy:.92,killed:1,rest:.45,soft:.6,out:.45,up:.85,r:3.3,floor:1.9,y:.012,color:Object.freeze([1,.86,.64])});
+const fin=v=>typeof v==='number'&&Number.isFinite(v),clamp=(v,a,b)=>v<a?a:v>b?b:v,G=(f,d)=>{try{const v=f();return v===undefined?d:v;}catch(_){return d;}};
+let on=G(()=>localStorage.getItem(KEY),null)!=='off',lit=null,lastAt=NaN,lastIn=null,shown=false,panel=null;
+const stats={hits:0,lights:0,errors:0};let lastError=null;const fail=e=>{stats.errors++;lastError=String(e?.stack||e).slice(0,240);};
+const three=()=>{const r=G(()=>window.__STORYWORLD_PHASE1__.controller.state.three,null);return r?.renderer&&r.scene&&r.T?r:null;};
+/** 닿은 뒤 t 초의 밝기 */
+function at(t,k,len){if(!fin(t)||t<0||t>=len)return 0;const u=1-t/len;return k*u*u*(3-2*u);}
+const level=()=>{const v=G(()=>window.__STORYWORLD_FEEL_R1421__.flash(),1);return fin(v)?clamp(v,0,1):1;};
+function onHit(e,h){if(!on||h?.own!==true||!e||!fin(e.x)||!fin(e.y))return;stats.hits++;const t=G(()=>time,NaN),g=level();if(!fin(t)||!(g>0))return;
+ const where=G(()=>room,null),big=h.killed===true||h.heavy===true,again=lastIn===where&&t-lastAt>0&&t-lastAt<RULE.rest;
+ const k=(h.killed===true?RULE.killed:h.heavy===true?RULE.heavy:RULE.plain*(again?RULE.soft:1))*g;
+ if(lit&&lit.where===where&&t>=lit.t&&at(t-lit.t,lit.k,lit.len)>=k)return;/* 더 센 빛이 켜져 있다 */
+ const s=clamp(+e.combatProfile?.spriteRect?.height||1,.6,2.2),n=Math.hypot(h.dx,h.dy),dx=n>0?h.dx/n:0,dy=n>0?h.dy/n:0;
+ lit={t,k,len:big?RULE.long:RULE.len,where,x:e.x-dx*RULE.out,y:e.y-dy*RULE.out,up:clamp(RULE.up*Math.sqrt(s),.5,1.8),r:clamp(RULE.r*Math.sqrt(s),2,4)};lastAt=t;lastIn=where;stats.lights++;}
+// ---- 바닥: 아래 그림 × (1 + 빛) ----
+function build(T){const m=new T.ShaderMaterial({transparent:true,depthWrite:false,depthTest:true,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2,blending:T.CustomBlending,blendEquation:T.AddEquation,blendSrc:T.DstColorFactor,blendDst:T.OneFactor,blendSrcAlpha:T.ZeroFactor,blendDstAlpha:T.OneFactor,
+  uniforms:{uC:{value:new T.Vector3(0,0,0)},uH:{value:.4}},vertexShader:'varying vec2 vP;void main(){vP=position.xz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+  /* 닿은 높이에서 내려오는 빛: 바로 밑이 가장 밝고 비스듬할수록 옅다. 끝은 스르르 0 */
+  fragmentShader:'uniform vec3 uC;uniform float uH;varying vec2 vP;void main(){float d=length(vP),e=max(1.-d,0.),h=uH/sqrt(d*d+uH*uH);gl_FragColor=vec4(uC*(h*h*e*e*(3.-2.*e)),1.);}'});
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(new Float32Array([-1,0,-1,1,0,-1,1,0,1,-1,0,1]),3));g.setIndex([0,2,1,0,3,2]);
+ const s=new T.Mesh(g,m);s.name='r4052-floor-light';s.frustumCulled=false;s.renderOrder=-12;s.userData.r1055Skip=s.userData.r451=true;s.layers.mask=1<<2;s.visible=false;return s;}
+const lamp=(...a)=>window.__STORYWORLD_ACTOR_LIGHT_R4050__?.strike?.(...a);
+function hide(){if(!shown)return;shown=false;lamp(0,0,0,1,[0,0,0]);if(panel)panel.visible=false;}
+function dark(){lit=null;hide();}
+function step(r){if(!lit||!on){hide();return;}const v=lit.where===G(()=>room,null)?at(G(()=>time,NaN)-lit.t,lit.k,lit.len):0;if(!(v>0)){dark();return;}
+ const C=RULE.color.map(c=>c*v);lamp(lit.x,lit.y,lit.up,lit.r,C);shown=true;
+ const q=G(()=>window.__STORYWORLD_BOSS_LIGHT_R3770__.inspect(),null),stage=q?.active===true&&q.mode!=='sleep';if(stage){if(panel)panel.visible=false;return;}
+ panel||=build(r.T);if(panel.parent!==r.scene)r.scene.add(panel);const U=panel.material.uniforms;U.uC.value.set(...C.map(c=>c*RULE.floor));U.uH.value=lit.up/lit.r;panel.position.set(lit.x,RULE.y,lit.y);panel.scale.setScalar(lit.r);panel.visible=true;panel.updateMatrixWorld(true);}
+const MARK={};
+function wrap(){try{const r=three(),gl=r?.renderer;if(!gl||gl.r4052===MARK||typeof gl.render!=='function')return;const base=gl.render;
+ gl.render=function(scene,...a){if((lit||shown)&&scene===three()?.scene)try{step(three());}catch(e){fail(e);dark();}return base.call(this,scene,...a);};gl.r4052=MARK;}catch(e){fail(e);}}
+let joined=false;function join(){if(joined)return;const J=window.__STORYWORLD_HIT_JUICE_R1560__;if(typeof J?.onHit!=='function')return;joined=true;const base=J.onHit;
+ window.__STORYWORLD_HIT_JUICE_R1560__=Object.freeze({...J,onHit:(e,h)=>{try{onHit(e,h);}catch(err){fail(err);}return base(e,h);}});}
+/* R3790 이 load 때 같은 길을 감싼다 → 그 뒤에 이어 감싼다 */
+if(typeof document!=='undefined'&&document.readyState==='complete')join();else if(typeof addEventListener==='function')addEventListener('load',()=>{try{join();}catch(e){fail(e);}},{once:true});
+wrap();setInterval(wrap,500);
+window.__STORYWORLD_STRIKE_LIGHT_R4052__=Object.freeze({revision:REV,on:()=>on,set:v=>{on=!!v;G(()=>localStorage.setItem(KEY,on?'on':'off'));return on;},pure:Object.freeze({RULE,at}),inspect:()=>({revision:REV,on,joined,lit:lit?{x:lit.x,y:lit.y,k:lit.k,t:lit.t}:null,stats:{...stats},lastError,GPUVerified:false})});
+})();
