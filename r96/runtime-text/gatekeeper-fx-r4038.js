@@ -9,7 +9,7 @@
 if(typeof window==='undefined'||window.__STORYWORLD_GATEKEEPER_FX_R4038__)return;const Q=window.__STORYWORLD_HERO_SHADE_R1617__?.kit;if(!Q)return;
 const REV='R4038-gatekeeper-fx-1',KEY='storyworld.r4038.fx',{G,clamp}=Q,{hypot,min,max,sin,cos,floor}=Math,fin=Number.isFinite;
 const CFG=Object.freeze({veil:Object.freeze({hit:.55,full:.92,from:.03,to:.12}),core:Object.freeze({tell:.22,open:.9}),grow:Object.freeze({step:.11,top:5,open:.12,link:1.5}),band:.18,
- arm:Object.freeze({sweep:.12,crush:.13,early:.025,gone:.2,life:.17}),stone:Object.freeze({life:1.5,at:Object.freeze([[1.6,0,.95],[2.2,.36,.72],[2.1,-.42,.62]])}),spark:.18,
+ arm:Object.freeze({sweep:.12,crush:.13,early:.025,gone:.2,life:.17}),stone:Object.freeze({life:1.5,twin:Object.freeze([[1.75,.1,.52],[2.05,-.34,.36]]),at:Object.freeze([[1.6,0,.95],[2.2,.36,.72],[2.1,-.42,.62]])}),spark:.18,
  /* 문지기 몸: 화면에 보이는 키와 반폭(칸) */body:Object.freeze({tall:2.75,wide:1.08})});
 const step=(a,b,v)=>{v=clamp((v-a)/(b-a),0,1);return v*v*(3-2*v);};
 // 몸 위에서 덜어 내는 몫(0 그대로 ~ 1 모두). age = 마지막으로 벤 뒤 초
@@ -27,7 +27,7 @@ function stale(P){if(P.length<2)return;const j=floor(P[P.length-1].j);for(const 
 function arm(a){const r=a?.r4093,w=CFG.arm[r?.move];if(!r||!fin(r.windup)||typeof w!=='number'||r.move!=='sweep'&&r.move!=='crush')return null;const t=a.elapsed-r.windup;return t>=-w-1e-9&&t<CFG.arm.gone-1e-9?{t,note:t<=.05,show:t>=-CFG.arm.early}:null;}
 const trek=S=>{let l=0;for(let i=1;i<S.length;i++)l+=hypot(...S[i].h.map((v,c)=>v-S[i-1].h[c]));return l;},busier=(A,B)=>trek(B)>trek(A)?1:0;
 const edge=(f,h)=>({a:f.map((v,c)=>v+(h[c]-v)*.45),b:f.map((v,c)=>v+(h[c]-v)*1.55)});
-function stones(e,a){if(a?.r4093?.move!=='crush')return[];const c=cos(a.angle),s=sin(a.angle),k=+String(a.id||'').split(':')[1]||0;return CFG.stone.at.map(([d,x,r],i)=>({x:e.x+c*d-s*x,y:e.y+s*d+c*x,r,seed:k*3+i+1}));}
+function stones(e,a){const m=a?.r4093?.move,two=m==='twin'&&a.landed4093>=2;if(m!=='crush'&&!two)return[];const c=cos(a.angle),s=sin(a.angle),k=+String(a.id||'').split(':')[1]||0;return CFG.stone[two?'twin':'at'].map(([d,x,r],i)=>({x:e.x+c*d-s*x,y:e.y+s*d+c*x,r,seed:k*3+i+1}));}
 const spark=t=>t>=0&&t<CFG.spark?Math.pow(1-t/CFG.spark,1.6):0;
 
 let on=G(()=>localStorage.getItem(KEY),null)!=='off',S=null,X=null,lastError=null;const stats={frames:0,cuts:0,arms:0,slams:0,sparks:0,errors:0},fail=e=>{stats.errors++;lastError=String(e?.stack||e).slice(0,300);};
@@ -39,7 +39,7 @@ function watch(){const b=on?boss():null;if(!b){rest();return null;}const t=now()
  const P=G(()=>W.__STORYWORLD_HWANDO_INK_BAND_R2576__.pts(),null);if(P?.length){const j=floor(P[P.length-1].j);if(j!==S.j){S.j=j;S.cut=t;S.chain=chain(S.chain,t);stats.cuts++;}stale(P);}
  if(e.hp<S.hp)S.cut=max(S.cut,t);S.hp=e.hp;if(t-S.chain.at>CFG.grow.link||t<S.chain.at)S.chain={n:0,at:-9};
  const a=e.attack?.r4093?e.attack:null;S.tell=!!a&&a.elapsed<a.r4093.windup;if(a&&S.atk!==a.id){S.atk=a.id;S.arms=[[],[]];S.pick=-1;S.fed=0;S.slam=S.slam&&t-S.slam.at<CFG.stone.life?S.slam:null;}
- if(a&&a.committed&&a.r4093.move==='crush'&&a.elapsed>=a.r4093.windup&&S.slam?.id!==a.id){S.slam={id:a.id,at:t,list:stones(e,a)};stats.slams++;}
+ if(a&&a.committed&&(a.r4093.move==='crush'&&a.elapsed>=a.r4093.windup||a.r4093.move==='twin'&&a.landed4093>=2)&&S.slam?.id!==a.id){S.slam={id:a.id,at:t,list:stones(e,a)};stats.slams++;}
  if(S.slam){const s=t-S.slam.at;if(s>=0&&s<CFG.stone.life)for(const q of S.slam.list)solid()?.rubble?.(q.x,q.y,s,CFG.stone.life,q.r,q.seed);else S.slam=null;}
  const p=e.r4093;if(p&&fin(p.at)&&p.at!==S.seen){S.seen=p.at;S.parry=p.at;stats.sparks++;}
  clear({x:e.x,y:e.y,tall:CFG.body.tall,wide:CFG.body.wide,k:veil(t-S.cut,S.tell)});stats.frames++;return S;}

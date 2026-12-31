@@ -52,6 +52,7 @@ t('두 팔 가운데 더 많이 움직인 팔을 고른다',()=>{const s=(d)=>[0
 t('팔의 띠는 팔뚝에서 시작해 손 너머까지',()=>{const q=P.edge([0,0,0],[1,0,0]);return q.a[0]>=0&&q.a[0]<=.7&&q.b[0]>1.1&&q.b[0]<=1.9;});
 // ⑤ 내려찍기의 돌 파편
 t('돌은 내려찍기에만, 공격이 간 쪽에 놓인다',()=>{const e={x:10,y:10},L=P.stones(e,mv('crush',1.5));return L.length>=2&&L.length<=3&&L.every(s=>{const dx=s.x-10,dy=s.y-10,a=dx*Math.cos(.6)+dy*Math.sin(.6);return a>.8&&a<3.2&&Math.hypot(dx,dy)-a<.6;})&&P.stones(e,mv('sweep',1)).length===0&&P.stones(e,mv('chop',1)).length===0;});
+t('두 번 치기는 둘째가 닿을 때만 작은 돌이 튄다(첫째와 닿은 횟수를 모를 때는 없음)',()=>{const e={x:10,y:10},T=n=>Object.assign(mv('twin',1.4),n==null?{}:{landed4093:n}),L=P.stones(e,T(2)),big=Math.max(...P.stones(e,mv('crush',1.5)).map(q=>q.r));return L.length>=1&&L.length<=2&&L.every(q=>q.r<big*.75)&&!P.stones(e,T(1)).length&&!P.stones(e,T(0)).length&&!P.stones(e,T()).length;});
 t('같은 공격이면 늘 같은 돌',()=>JSON.stringify(P.stones({x:1,y:2},mv('crush',1.5)))===JSON.stringify(P.stones({x:1,y:2},mv('crush',1.6))));
 t('파편은 합쳐 열여덟 조각까지, 1.6초 안에 땅으로 꺼진다',()=>P.stones({x:1,y:2},mv('crush',1.5)).length*6<=18&&C.stone.life<=1.6);
 // ⑥ 받아치기의 불꽃
@@ -77,5 +78,6 @@ t('영웅 둘레(R4037)에 두 번째 자리가 있고 평소에는 0',()=>{cons
 t('실행본과 원본이 같다',()=>src.length>0&&['gatekeeper-fx-r4038.js','blade-core-r4036.js','hero-clear-r4037.js'].every(f=>read('client-source/'+f)===read('runtime-text/'+f)));
 t('index 에 R4037 바로 뒤로 실린다',()=>/hero-clear-r4037\.js"><\/script>\s*<script src="\.\/gatekeeper-fx-r4038\.js"><\/script>/.test(read('runtime-text/index.html')));
 t('공개판 대조 목록에 있다',()=>/gatekeeper-fx-r4038\.js/.test(read('../scripts/verify-r96-public.py')));
+t('두 번 치기 둘째의 돌은 한 번만 놓이고 끝나면 멎는다',()=>{const W=world();run(W);const a=n=>mv('twin',1.36,{committed:true,landed4093:n});W.__e.attack=a(1);run(W);if(W.__log.rubble.length)return 'early';W.__e.attack=a(2);run(W);const n=W.__log.rubble.length;W.time+=9;W.__log.rubble.length=0;run(W);return n>=1&&n<=2&&W.__log.rubble.length===0;});
 t('CI 가 이 검사를 돌린다',()=>/r4038-cpu-check\.cjs/.test(read('../.github/workflows/pages.yml')));
 console.log(`R4038 CPU ${ok}/${ok+bad}`);process.exit(bad?1:0);
