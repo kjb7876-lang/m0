@@ -36829,8 +36829,8 @@
     },
     {
       "path": "assets/r1590/cult03-boss-heretic-pastor-rian.glb",
-      "bytes": 957548,
-      "sha256": "e7e2ece1a42f93596f8ebe56d21bac2566750dff3ca603a29deca6e6627dbbd9"
+      "bytes": 957908,
+      "sha256": "74bd36be6bf8a0e9c299c2f0d66b64c9a6e19cd180e9a13bdb5276aa2fb947e1"
     },
     {
       "path": "assets/r1590/cult04-boss-antichrist-incubation-seat.glb",
@@ -36839,8 +36839,8 @@
     },
     {
       "path": "assets/r1590/cult04-boss-pride-cyborg-hierarch.glb",
-      "bytes": 1285656,
-      "sha256": "f8b885ed3db155fc767261d410b2a2afeb2a51281a1362a4d2bdb2ba8f088f67"
+      "bytes": 1286352,
+      "sha256": "b445d6676d5eb952ed6e8eafc6e7b4f53ad2e694f47c0352aaedb1bce5bc991e"
     },
     {
       "path": "assets/r1590/cult05-boss-id-bioculture-manager.glb",
@@ -36934,8 +36934,8 @@
     },
     {
       "path": "assets/r1590/ep1b01-spirit-doctor-pastor.glb",
-      "bytes": 557472,
-      "sha256": "7783253550c4f32abab29347dbaa8176774fa786578744ed2371d03b72ca85f9"
+      "bytes": 557672,
+      "sha256": "c56ecb41f09e62b7c57213050bd9f403f8ba3e366f145698667f79e2e692fc05"
     },
     {
       "path": "assets/r1590/ep1b02-boss-sloth-man.glb",
@@ -37004,8 +37004,8 @@
     },
     {
       "path": "assets/r1590/ep1b06b-boss-mammon-boy.glb",
-      "bytes": 714248,
-      "sha256": "e6ab96d81c58612dc196e314663380316a4e2016d00d27e63d2e10cc75852ca4"
+      "bytes": 714460,
+      "sha256": "49d1e7f2e5022c745fa3296c456680cc2c306ab3e3ee47ebe69a780c29608d93"
     },
     {
       "path": "assets/r1590/ep1b06b-boss-thorn-warden.glb",
@@ -37114,8 +37114,8 @@
     },
     {
       "path": "assets/r1590/kair04-rest-harvester.glb",
-      "bytes": 1181456,
-      "sha256": "f18143d7b970153a2b6694a73b58298484670bb37ff3099d53d10de9811e3796"
+      "bytes": 1181460,
+      "sha256": "0ed8f088be7b092fb752c85c6b47aa05749c338829a74b2da17be6dc283122c9"
     },
     {
       "path": "assets/r1590/kair05-boss-gate01.glb",
@@ -37169,8 +37169,8 @@
     },
     {
       "path": "assets/r1590/kair09-boss-upper-gatekeeper-56.glb",
-      "bytes": 736344,
-      "sha256": "6fd0caa23dd075d76166b4c4e4aede6ed2a271e204d451eb94974c18d2bbd3c8"
+      "bytes": 736700,
+      "sha256": "d60a7c9da2ef8d288a01c1f3bff4f4445f58dcf93d20f94597898c654c630b5b"
     },
     {
       "path": "assets/r1590/kair09-boss-upper-gatekeeper-57.glb",
@@ -37229,8 +37229,8 @@
     },
     {
       "path": "assets/r1590/murder02-spirit-jang-minjae.glb",
-      "bytes": 727984,
-      "sha256": "a6cbdcacf197fd9144a3f0336907ca3d087155ed66a765fb694f02f601d0ee8e"
+      "bytes": 728252,
+      "sha256": "45cdcb2a6c4f4ed76601bf81bb46907077626f6301a60ce91a394b6ca52de409"
     },
     {
       "path": "assets/r1590/murder02-spirit-lee-usol.glb",
@@ -37254,13 +37254,13 @@
     },
     {
       "path": "assets/r1590/murder04-boss-sealed-core.glb",
-      "bytes": 1208256,
-      "sha256": "1122ce2fa3019c1e6507baa16f3fe94de1c76e763a7250c105463685daacdb7e"
+      "bytes": 1208260,
+      "sha256": "122d4203370c2e41b9326d8313e34099f902de2417ac4bfa496f2a469b76bc11"
     },
     {
       "path": "assets/r1590/murder04-spirit-go-seojin.glb",
-      "bytes": 759956,
-      "sha256": "96cd7619700f64c11735f6cee8b8057add6bc8e2812e1639814ff9a83d23a30d"
+      "bytes": 760168,
+      "sha256": "fdc7045bcd984ab5805b175244e308be923fc5bf057338415ecfd48aac9053c1"
     },
     {
       "path": "assets/r1590/samong-m-boss-michaela.glb",
@@ -37399,8 +37399,8 @@
     },
     {
       "path": "assets/r1590/samong-s04-spirit-jiyeon.glb",
-      "bytes": 697604,
-      "sha256": "72e273173c752c52804a385142349ee9f1f421dcb877252e19bdd6665da6cce6"
+      "bytes": 698420,
+      "sha256": "dcab63f0fe354241a56a1ae5e7a09a8c7a0a8be06e77bad73fa3e31ba7583266"
     },
     {
       "path": "assets/r1590/samong-s04-spirit-minjae.glb",
@@ -37419,8 +37419,8 @@
     },
     {
       "path": "assets/r1590/samong-s04-spirit-sera.glb",
-      "bytes": 845880,
-      "sha256": "fdac735ecd6581349c2452ed082c8461c1376b48dd51a0b6ed5091a5674afa3e"
+      "bytes": 846192,
+      "sha256": "181c2fc37c34e965af2d58423f783998c546df137e47ceb71720e5e4363d26b4"
     },
     {
       "path": "assets/r1590/samong-s04-spirit-sua.glb",
@@ -37439,8 +37439,8 @@
     },
     {
       "path": "assets/r1590/samong-s05-spirit-officer.glb",
-      "bytes": 694732,
-      "sha256": "efa88c77c0359c005522fb95db9055b15facdd39015bd09614dceb296bd72e50"
+      "bytes": 694972,
+      "sha256": "28f62b12cd20377a0eb3f4ba46dcf3b5455659e91ae880a48b17a4b8c35f554e"
     },
     {
       "path": "assets/r1590/samong-s06-boss-command-craft.glb",
@@ -37514,8 +37514,8 @@
     },
     {
       "path": "assets/r1590/u201-boss-war-manager.glb",
-      "bytes": 969476,
-      "sha256": "8cd4dc08b10083651a4fc3926213270982ccca5cdf1600492238c3a870658003"
+      "bytes": 969504,
+      "sha256": "1799e73a78816f059248f8cd8167d6e5d04d6a1e31e9409a2eea19d06263e97d"
     },
     {
       "path": "assets/r1590/u202-boss-mercy-corrector.glb",
@@ -104624,13 +104624,13 @@
     },
     {
       "path": "boss3d-atelier-r1590.js",
-      "bytes": 198721,
-      "sha256": "ddb6a175aaf2566b6a8a110c09336231240558391d6d2757b973013922c1a538"
+      "bytes": 201428,
+      "sha256": "d60cc40100a4d739a5c5299d66d8b11c46a9c7aca54274d8c0f7c8fa66ee5d8f"
     },
     {
       "path": "boss3d-beat-r2655.js",
-      "bytes": 29676,
-      "sha256": "2e5e9beac0cbd36456a0d3d0ee54b970265f3113553670db649ca6a3d66cd913"
+      "bytes": 29746,
+      "sha256": "f783e4ececde6091427b551831ea78384a5a793f104556940b32b81641666c06"
     },
     {
       "path": "boss3d-kinds-a.js",
@@ -109269,7 +109269,7 @@
     }
   ],
   "fileCount": 21853,
-  "totalBytes": 3141640320,
+  "totalBytes": 3141646805,
   "webHTMLSha256": "35d41e6446af2c178369a98657565c9f15899e16c301c21bfc9eb2eac1584b98",
   "largest": [
     {
