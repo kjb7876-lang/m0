@@ -29,8 +29,11 @@ function prune(){const t=now(),far=t+DUR+REWIND_EPS;st.ego=st.ego.filter(u=>u>t&
 function inCombat(){const p=g('player'),r=g('room');if(!p||!r)return false;if(r.engaged)return true;
  for(const e of r.enemies||[])if(e&&e.hp>0&&(!e.boss||r.engaged)&&Math.hypot(e.x-p.x,e.y-p.y)<=RANGE)return true;return false;}
 const autoOff=()=>g('auto')===false,guideOff=()=>g('guide')===false,manual=()=>on&&autoOff()&&guideOff();
-function statMult(){if(!on)return 1;prune();return(1+EGO*st.ego.length)*(1+DODGE*st.dodge.length);}
-function damageMult(){if(!on)return 1;const c=inCombat();return(1+(c&&autoOff()?DMG:0)+(c&&guideOff()?DMG:0))*statMult();}
+/* R4230: 겹이 한 번에 뛰지 않게 흐름이 소수 겹으로 돌려주고, 속도·피해 몫도 그쪽이 나눈다. 없거나 꺼져 있으면 예전 그대로 */
+const flow=()=>window.__STORYWORLD_POWER_FLOW_R4230__,egoNow=()=>flow()?.stacks(st.ego.length)??st.ego.length;
+function statMult(){if(!on)return 1;prune();return(1+EGO*egoNow())*(1+DODGE*st.dodge.length);}
+const hasteMult=()=>{const s=statMult();return flow()?.haste(s)??s;},powerMult=()=>{const s=statMult();return flow()?.power(s)??s;};
+function damageMult(){if(!on)return 1;const c=inCombat();const k=(1+(c&&autoOff()?DMG:0)+(c&&guideOff()?DMG:0))*powerMult();return flow()?.temper(k)??k;}
 const parryActive=()=>{if(!on)return false;const t=now();if(st.parryUntil>t+DUR+REWIND_EPS)st.parryUntil=-1;/* R1400 시간 되감기 */return st.parryUntil>t;};
 function push(list){list.push(now()+DUR);list.sort((a,b)=>b-a);if(list.length>MAXST)list.length=MAXST;}
 // 피해: 모든 영웅·스킬이 지나가는 hitEnemy 바깥에서 곱한다.
@@ -51,19 +54,19 @@ let inTick=false;
 if(typeof tick==='function'){const base=tick;tick=function(dt,...a){inTick=true;let r;try{r=base.call(this,dt,...a);}finally{inTick=false;}
  try{const p=g('player');if(p&&on){const e=Number(p.ego)||0,es=Number(p.egoStackR169)||0;
   if(manual()&&e>0&&(st.prevEgo<=0||e>st.prevEgo+.5||es>st.prevEgoStack)){push(st.ego);stats.egoStacks++;}
-  st.prevEgo=e;st.prevEgoStack=es;
-  const k=Math.min(CD_CAP,statMult());if(k>1&&Number.isFinite(dt)&&dt>0)for(const key of ['attackCD','blinkCD','specialCD'])if(p[key]>0)p[key]=Math.max(0,p[key]-dt*(k-1));}
-  hud();}catch(err){fail(err);}return r;};}
+  st.prevEgo=e;st.prevEgoStack=es;prune();flow()?.step(now(),st.ego.length);
+  const k=Math.min(CD_CAP,hasteMult());if(k>1&&Number.isFinite(dt)&&dt>0)for(const key of ['attackCD','blinkCD','specialCD'])if(p[key]>0)p[key]=Math.max(0,p[key]-dt*(k-1));}
+  hud();flow()?.hud(flow().temper(powerMult()),hasteMult());}catch(err){fail(err);}return r;};}
 // HUD 칩.
 let el=null,lastText='';
-function hud(){if(typeof document==='undefined')return;const lines=[];if(on){prune();const c=inCombat(),d=Math.round(((1+(c&&autoOff()?DMG:0)+(c&&guideOff()?DMG:0))-1)*100);
+function hud(){if(typeof document==='undefined')return;const lines=[];if(on){prune();const c=inCombat(),k=1+(c&&autoOff()?DMG:0)+(c&&guideOff()?DMG:0),d=flow()?.shown(k)??Math.round((k-1)*100);
  if(d>0)lines.push('손전투 +'+d+'%');if(st.ego.length)lines.push('EGO×'+st.ego.length);if(st.dodge.length)lines.push('회피×'+st.dodge.length);if(parryActive())lines.push('공명 '+Math.ceil(st.parryUntil-now())+'초');}
  const text=lines.join(' · ');/* R288: 사용자 2026-11-04 "길잡이끈버프 반자동끈버프등은 빈칸에 아주작게 표시해줘 전투방해 안되게" — 전투 화면 위(top:84 금테 상자) 대신 아래 HUD 막대 맨 윗줄 빈칸(영웅 이름과 EGO 준비 사이)에 테두리 없는 10px 반투명 글씨로. 짧은 문구. */if(text===lastText)return;lastText=text;
  if(!el){el=document.createElement('div');el.id='manualBonusR274';el.setAttribute('aria-live','polite');el.style.cssText='position:absolute;left:50%;top:2px;transform:translateX(-50%);z-index:3;pointer-events:none;padding:0 4px;background:none;border:0;color:#e9d3a6;opacity:.62;font:500 10px/1.25 serif;letter-spacing:.02em;text-shadow:0 1px 2px #000;white-space:nowrap;max-width:44%;overflow:hidden;text-overflow:ellipsis';
   const host=document.querySelector('footer')||document.body;try{if(host!==document.body&&getComputedStyle(host).position==='static')host.style.position='relative';}catch(_){}if(host===document.body){el.style.position='fixed';el.style.top='auto';el.style.bottom='2px';}host&&host.appendChild(el);}
  el.textContent=text;el.style.display=text?'block':'none';}
-function set(v){on=!!v;try{localStorage.setItem(KEY,on?'1':'0');}catch(_){}if(!on){st.ego=[];st.dodge=[];st.parryUntil=-1;}hud();return on;}
-window.__STORYWORLD_MANUAL_R274__=Object.freeze({revision:REV,set,enabled:()=>on,inCombat,damageMult,statMult,parryActive,
+function set(v){on=!!v;try{localStorage.setItem(KEY,on?'1':'0');}catch(_){}if(!on){st.ego=[];st.dodge=[];st.parryUntil=-1;flow()?.reset();}hud();return on;}
+window.__STORYWORLD_MANUAL_R274__=Object.freeze({revision:REV,set,enabled:()=>on,inCombat,damageMult,statMult,hasteMult,parryActive,
  state:()=>({on,manual:manual(),autoOff:autoOff(),guideOff:guideOff(),inCombat:inCombat(),ego:st.ego.length,dodge:st.dodge.length,parry:parryActive(),damageMult:damageMult(),statMult:statMult()}),
  stats:()=>({...stats,lastError}),constants:{DMG,EGO,DODGE,PARRY,DUR,MAXST,RANGE,CD_CAP,MOVE_CAP,DR_FLOOR}});
 })();
