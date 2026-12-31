@@ -17,7 +17,7 @@ const MOVES=Object.freeze({
  sweep:Object.freeze({windup:.91,active:.18,recovery:1.1,k:1.95,from:0,to:2.9,lock:.25,step:.35,w:2.4,shape:Object.freeze({shape:'arc',range:2.6,radius:.22,angle:1.3})}),
  twin:Object.freeze({windup:.73,active:.14,recovery:1.2,again:.55,k:1.14,from:0,to:2.7,lock:.18,step:.5,w:2.2,shape:Object.freeze({shape:'arc',range:2.25,radius:.22,angle:.75})}),
  crush:Object.freeze({windup:1.42,active:.16,recovery:1.9,k:3.1,from:0,to:4.4,lock:.42,step:1.1,w:1.6,shape:Object.freeze({shape:'capsule',range:2.7,radius:.72,angle:.5})})});
-const RULE=Object.freeze({rest:Object.freeze([.28,.58]),after:Object.freeze([.9,1.2,.75]),stagger:1.2,near:2.1,close:1.85,back:.95,/* 카메라: 둘 사이로 기우는 몫, 위로 올리는 몫(칸), 가장 큰 기울기, 따라가는 때(초) */look:Object.freeze({pair:.4,up:.38,max:1.9,tau:.4}),turn:5.5,roots:Object.freeze([4,5]),rootRoom:1.9,quiet:1.2,again:.45,shut:.32,/* 난이도마다 버티는 힘(받는 피해에 곱함). 쉬움은 그대로 */tough:Object.freeze({easy:1,normal:.48,hard:.4,hell:.4})});
+const RULE=Object.freeze({form:4.2,/* 변신을 기다려 주는 가장 긴 때(초). 표에 든 보스들의 변신은 2.7~3.7초 */rest:Object.freeze([.28,.58]),after:Object.freeze([.9,1.2,.75]),stagger:1.2,near:2.1,close:1.85,back:.95,/* 카메라: 둘 사이로 기우는 몫, 위로 올리는 몫(칸), 가장 큰 기울기, 따라가는 때(초) */look:Object.freeze({pair:.4,up:.38,max:1.9,tau:.4}),turn:5.5,roots:Object.freeze([4,5]),rootRoom:1.9,quiet:1.2,again:.45,shut:.32,/* 난이도마다 버티는 힘(받는 피해에 곱함). 쉬움은 그대로 */tough:Object.freeze({easy:1,normal:.48,hard:.4,hell:.4})});
 /* 다음 동작: 거리에 맞는 것 가운데 방금 쓴 것은 덜, 두 번 이어 쓴 것은 고르지 않는다. 멀면 내려찍기가 잦다 */
 function choose(d,last,r){const rows=Object.entries(MOVES).filter(([k,m])=>d>=m.from&&d<=m.to&&!(last[0]===k&&last[1]===k)).map(([k,m])=>[k,m.w*(last[0]===k?RULE.again:1)*(last[0]!==k&&last[1]!==k?1.5:1)*(k==='crush'&&d>2.6?3:1)]);
  let sum=rows.reduce((s,q)=>s+q[1],0),u=r*sum;for(const[k,w]of rows)if((u-=w)<=0)return k;return rows.at(-1)?.[0]||null;}
@@ -63,8 +63,11 @@ function advance(e,dt){const q=S.atk,a=e.attack,m=q.m;a.elapsed+=dt;e.state='att
  e.meleeStageQuality=a.elapsed<q.b.hits[0]?'windup':a.elapsed<q.b.end-m.recovery?'strike':'recovery';
  if(a.elapsed>=q.b.end){e.attack=null;S.atk=null;e.state='idle';e.meleeStageQuality='cooldown';const R=RULE.rest,k=RULE.after[S.stage]??1;S.rest=T()+(R[0]+(R[1]-R[0])*S.rnd())*k;S.rootAt--;}}
 function backstep(e,d,dt){const v=d>.05?{x:(e.x-player.x)/d,y:(e.y-player.y)/d}:{x:-.7,y:-.7},s=e.speed*RULE.back*dt,x=e.x,y=e.y;moveActor(e,v.x*s,v.y*s,e.combatProfile?.bodyBlock?.r||.52);e.moveDX=e.x-x;e.moveDY=e.y-y;e.moving=Math.hypot(e.moveDX,e.moveDY)>.001;}
+/* 3D 몸은 큰 동작(변신·포효·꿇기)을 공격보다 먼저 끝까지 보여 준다. 그동안 시작한 공격은 예고도 치는 동작도 안 보인 채 맞았다(R4103) → 변신은 끝까지 기다리고, 나머지는 공격이 시작되면 자리를 비킨다. 그리지 않는 몸은 보지 않는다 */
+const form=/^(form\d|intro)$/,bodyOf=e=>G(()=>{const B=window.__STORYWORLD_BOSS3D_R1590__,t=T();for(const k of Object.keys(B.kinds)){const L=B.live(k);if(L?.big&&L.state==='ready'&&L.eid===String(e.id)&&Math.abs(t-L.lastT)<.25)return L;}return null;},null);
+function yieldTo(e,t){const L=bodyOf(e),g=L?.big;if(!g){S.big=null;return false;}if(S.big!==g){S.big=g;S.bigTo=t+RULE.form;}if(form.test(g.clip)&&!g.soft&&t<S.bigTo&&!S.atk)return true;if(S.atk){g.soft=true;if(g.src===e.attack)g.src=null;}return false;}
 function think(e,dt){const t=T(),d=hyp(e,player);e.moving=false;
- if(t<S.stagger){e.state='idle';return;}if(e.r1640Open>t){e.attack=null;S.atk=null;S.rest=Math.max(S.rest,t+.3);return;}
+ if(t<S.stagger){e.state='idle';return;}if(yieldTo(e,t)){e.state='idle';return;}if(e.r1640Open>t){e.attack=null;S.atk=null;S.rest=Math.max(S.rest,t+.3);return;}
  if(S.atk&&e.attack===S.atk.a){advance(e,dt);return;}S.atk=null;if(e.attack)e.attack=null;
  /* 검은 뿌리의 차례: 물러서서 부르고, 끝나면 다시 붙는다 */
  if(S.rootAt<=0){S.rootAt=RULE.roots[S.rnd()<.5?0:1];S.rootTo=t+RULE.rootRoom;e.r1640Quiet=Math.min(+e.r1640Quiet||0,t);S.rest=t+RULE.rootRoom;stats.roots++;}
