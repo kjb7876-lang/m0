@@ -77,15 +77,21 @@ def ramp(P):
 ORANGE=ramp([(0,.09,.008,.003),(.15,.28,.022,.004),(.32,.72,.085,.007),(.50,1.20,.27,.018),(.66,1.50,.58,.060),(.80,1.70,.95,.19),(.92,1.8,1.28,.46),(1,1.8,1.40,.66)])
 VIOLET=ramp([(0,.040,.010,.075),(.15,.085,.015,.170),(.32,.26,.032,.34),(.50,.76,.095,.30),(.66,1.22,.34,.16),(.80,1.52,.72,.22),(.92,1.75,1.15,.52),(1,1.8,1.35,.80)])
 # 이름: 밑불 자리 [(x,y,반지름x,반지름y)], 너비·깊이·높이(칸), 타는 시간, 부력
+def wide(L,a,b=None):
+    """밑불을 화면 가로(x+y)로 a배, 앞뒤(x−y)로 b배 벌린다"""
+    b=b or a;o=[]
+    for x,y,rx,ry in L:
+        p,q=(x+y)/2*a,(x-y)/2*b;o.append((p+q,p-q,rx*(a+b)*.57,ry*(a+b)*.57))
+    return o
 KIND={
- 'f0':dict(src=[(0,0,.20,.17),(-.24,.10,.13,.11),(.22,-.08,.14,.12),(.05,.24,.11,.10),(-.06,-.24,.12,.10),(.26,.16,.09,.08)],box=(1.7,1.7,2.7),eat=0.190,cool=0.34,buoy=4.43),
- 'f1':dict(src=[(0,0,.16,.14),(-.17,.05,.09,.08),(.15,-.05,.10,.09),(.03,.17,.08,.08)],box=(1.3,1.3,2.1),eat=0.158,cool=0.38,buoy=4.19),
- 'f2':dict(src=[(0,.02,.15,.13),(-.17,.0,.10,.09),(.16,-.05,.10,.09),(.04,.18,.08,.08)],box=(1.2,1.2,1.4),eat=0.190,cool=0.68,buoy=3.70),
- 'f3':dict(src=[(x,0,r,.075) for x,r in((-.60,.10),(-.38,.13),(-.14,.12),(.10,.14),(.36,.12),(.58,.10))],box=(1.9,.8,1.6),eat=0.150,cool=0.95,buoy=3.70),
- 'f4':dict(src=[(-.13,0,.12,.08),(.09,0,.13,.08),(.24,.02,.06,.06)],box=(1.0,.8,2.2),eat=0.103,cool=0.34,buoy=4.43),
- 'f5':dict(src=[(-.05,0,.12,.08),(.13,0,.07,.07)],box=(.8,.7,1.5),eat=0.119,cool=0.55,buoy=3.70),
- 'f6':dict(src=[(x,0,r,.065) for x,r in((-.40,.08),(-.22,.11),(.0,.12),(.22,.10),(.40,.08))],box=(1.5,.7,1.2),eat=0.158,cool=1.45,buoy=3.45),
- 'v3':dict(src=[(0,0,.38,.33),(-.46,.20,.24,.21),(.44,-.16,.26,.22),(.10,.46,.21,.19),(-.12,-.46,.22,.19),(.50,.30,.17,.15),(-.55,-.22,.15,.14)],box=(3.0,3.0,4.6),eat=0.316,cool=0.24,buoy=5.92)}
+ 'f0':dict(src=wide([(0,0,.20,.17),(-.24,.10,.13,.11),(.22,-.08,.14,.12),(.05,.24,.11,.10),(-.06,-.24,.12,.10),(.26,.16,.09,.08)],1.45,1.2),box=(2.0,2.0,2.8),eat=0.215,cool=0.40,buoy=4.43),
+ 'f1':dict(src=wide([(0,0,.16,.14),(-.17,.05,.09,.08),(.15,-.05,.10,.09),(.03,.17,.08,.08)],1.5,1.25),box=(1.6,1.6,2.1),eat=0.195,cool=0.44,buoy=4.19),
+ 'f2':dict(src=wide([(0,.02,.15,.13),(-.17,.0,.10,.09),(.16,-.05,.10,.09),(.04,.18,.08,.08)],1.55,1.25),box=(1.5,1.5,1.5),eat=0.24,cool=0.80,buoy=3.70),
+ 'f3':dict(src=[(x,0,r,.085) for x,r in((-.62,.12),(-.38,.15),(-.13,.14),(.12,.16),(.37,.14),(.61,.12))],box=(2.0,.8,1.6),eat=0.150,cool=0.95,buoy=3.70),
+ 'f4':dict(src=[(-.14,0,.14,.09),(.10,0,.15,.09),(.27,.02,.08,.07)],box=(1.1,.8,2.2),eat=0.112,cool=0.38,buoy=4.43),
+ 'f5':dict(src=[(-.06,0,.14,.09),(.15,0,.09,.08)],box=(.9,.7,1.5),eat=0.130,cool=0.62,buoy=3.70),
+ 'f6':dict(src=[(x,0,r,.08) for x,r in((-.50,.11),(-.27,.14),(.0,.15),(.27,.13),(.50,.11))],box=(1.8,.7,1.2),eat=0.165,cool=1.50,buoy=3.45),
+ 'v3':dict(src=wide([(0,0,.38,.33),(-.46,.20,.24,.21),(.44,-.16,.26,.22),(.10,.46,.21,.19),(-.12,-.46,.22,.19),(.50,.30,.17,.15),(-.55,-.22,.15,.14)],1.12,1.0),box=(3.2,3.2,5.0),eat=0.30,cool=0.26,buoy=6.4)}
 def sim(name,N=16,fade=6,fps=12,h=None,warm=1.6,seed=3):
     K=KIND[name];bx,by,bz=K['box'];h=h or max(.014,bz/170);X,Y,Z=[int(round(q/h/8))*8 for q in(bx,by,bz)];rs=np.random.RandomState(seed);ox,oy=-X*h/2,-Y*h/2
     u,v,w,f=[np.zeros((X,Y,Z),np.float32) for _ in range(4)];a,b,t2=[np.zeros((X,Y,Z),np.float32) for _ in range(3)]
@@ -113,14 +119,23 @@ def frame(vol,h,ox,oy,ppu,em,sig,ext,flip=False):
     l,r,t,b=ext;ss=2;f=vol.transpose(1,0,2)[::-1,::-1] if flip else vol;f=np.ascontiguousarray(f)
     if flip: ox,oy=oy,ox
     I=shoot(f,h,ox,oy,(l+r)*ss,(t+b)*ss,-l/ppu,t/ppu,ppu*ss,RI,UP,CAM,4.5,sig,em);H,W=I.shape[:2];return I.reshape(H//2,2,W//2,2,4).mean((1,3))
-def loop(fr,N):
-    M=len(fr)-N;o=[]
+def rooted(f,kz,t=.10):
+    """밑불과 이어진 불만 남긴다: 떨어져 나온 조각은 그 순간 사라진다. 끊어진 자리는 부드럽게 옅어진다"""
+    from scipy.ndimage import label,gaussian_filter
+    L,n=label(f>t);
+    if n<2:return f
+    keep=np.unique(L[:,:,:kz+2]);m=np.isin(L,keep[keep>0]).astype(np.float32);return f*np.clip(gaussian_filter(m,1.2)*2,0,1)*(m if False else np.clip(gaussian_filter(m,.8)*1.6,0,1))
+def loop(V,N=16,M=6,p=3.,s=None):
+    """긴 계산(V)에서 처음과 끝이 가장 닮은 N칸을 고르고, 앞 M칸을 이어지는 다음 칸과 섞어 되감는 순간을 없앤다"""
+    T=len(V);q=V[:,::3,::3,::3].astype(np.float32);cost=[sum(np.abs(q[s+i]-q[s+N+i]).mean() for i in range(M)) for s in range(T-N-M+1)];s=int(np.argmin(cost)) if s is None else s;o=[]
     for i in range(N):
-        if i<M: k=(i+.5)/M;k=k*k*(3-2*k);o.append(fr[N+i]*(1-k)+fr[i]*k)
-        else:o.append(fr[i])
-    return o
+        a=V[s+i].astype(np.float32)/255
+        if i<M:
+            b=V[s+N+i].astype(np.float32)/255;k=(i+.5)/M;k=k*k*(3-2*k);a=(b**p*(1-k)+a**p*k)**(1/p)
+        o.append(a)
+    return o,s
 def tone(p):
     a=p[...,3:4];c=p[...,:3]/np.maximum(a,1e-4);c=1-np.exp(-c*1.25);c=np.where(c<=.0031308,c*12.92,1.055*np.power(np.maximum(c,1e-6),1/2.4)-.055);A=np.clip((a-.05)/.80,0,1);return (np.dstack([np.clip(c,0,1),A])*255+.5).astype(np.uint8)
 if __name__=='__main__':
     from PIL import Image
-    nm=sys.argv[1];t=time.time();v,h,ox,oy=sim(nm,N=16,h=float(os.environ['HH']) if 'HH' in os.environ else None);print(nm,v[0].shape,'%.0fs'%(time.time()-t),flush=True);np.savez_compressed(f'/tmp/fl/{nm}.npz',v=np.stack([(np.clip(q,0,1)*255).astype(np.uint8) for q in v]),h=h,ox=ox,oy=oy)
+    nm=sys.argv[1];O=os.environ.get('OUT','/tmp/fl2');t=time.time();v,h,ox,oy=sim(nm,N=int(os.environ.get('NF',44)),fade=0,h=float(os.environ['HH']) if 'HH' in os.environ else None);kz=max(3,int(.09/h));v=[rooted(np.clip(q,0,1),kz) for q in v];print(nm,v[0].shape,len(v),'%.0fs'%(time.time()-t),flush=True);np.savez_compressed(f'{O}/{nm}.npz',v=np.stack([(q*255).astype(np.uint8) for q in v]),h=h,ox=ox,oy=oy)

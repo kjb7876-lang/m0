@@ -1,1 +1,2 @@
-cd /tmp/fl; for k in f1 f0 f2 f3 f4 f5 f6 v3; do /tmp/w/venv/bin/python sim.py $k; done; echo ALLDONE
+# 불꽃 여덟 갈래 계산(약 10분) → /tmp/fl2/*.npz
+mkdir -p /tmp/fl2; cp sim.py /tmp/fl2/; cd /tmp/fl2; for k in v3:.031 f0:.018 f1:.015 f2:.013 f3:.013 f4:.014 f5:.012 f6:.012; do HH=${k#*:} NF=32 python sim.py ${k%:*}; done; echo ALLDONE
