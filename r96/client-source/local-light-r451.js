@@ -199,7 +199,7 @@ function mapAt(x,y){const g=o451.grid;if(!g)return[0,0,0];const fx=(x-g.gx0)*g.S
  if(wsum===0){let best=null;for(let dj=-2;dj<=2;dj++)for(let di=-2;di<=2;di++){const a=i+di,b=j+dj;if(a<0||b<0||a>=g.W||b>=g.H)continue;const k=b*g.W+a;if(!g.open[k])continue;const s=g.acc[k*3]+g.acc[k*3+1]+g.acc[k*3+2];if(!best||s>best[0])best=[s,k];}
   if(best)for(let c=0;c<3;c++)out[c]=g.acc[best[1]*3+c];}
  return out;}
-function lightAt(x,y,opt={}){if(!o451.owned||!finite(x+y))return null;const m=mapAt(x,y),a=o451.amb,h=o451.hero,c=HERO.c;
+function lightAt(x,y,opt={}){if(o451.guest&&finite(x+y)){const s=o451.stage;if(!s)return null;const e=s.at(x,y);return e.map((v,i)=>shoulder(1+(s.dim[i]-1)*s.k+v*s.k));}if(!o451.owned||!finite(x+y))return null;const m=mapAt(x,y),a=o451.amb,h=o451.hero,c=HERO.c;
  const hd=h?Math.hypot(x-h.x,y-h.y)/HERO.r:9,hk=opt.noHero?0:HERO.k*o451.heroK*(1-smooth(0,1,hd));
  const s=o451.stage,k=s?s.k:0,e=k>0?s.at(x,y):null,D=(v,i)=>e?v*(1+(s.dim[i]-1)*k)+e[i]*k:v,Q=e?1-.28*k:1;/* R3770 무대 빛이 없으면 예전 값 그대로 */
  const L=[D(a.c[0]*a.k,0)+m[0]*Q+c[0]*hk,D(a.c[1]*a.k,1)+m[1]*Q+c[1]*hk,D(a.c[2]*a.k,2)+m[2]*Q+c[2]*hk];return a.hue?shoulderHue(L):L.map(v=>shoulder(v));}
@@ -293,7 +293,7 @@ function patchIfChanged(r,timed){const t=performance.now(),ss=sceneSig(r);if(ss=
  if(ss!==o451.scanSig)stats.sigScans++;o451.scanSig=ss;o451.nextScan=t+500;stats.scans++;try{patchScene(r);}catch(e){fail(e);}}
 
 // ---- 한 프레임 ------------------------------------------------------------------------------------------------
-const o451={owned:false,tex:null,data:null,B:null,grid:null,layout:null,cells:-1,lsig:null,amb:AMB.regional,hero:null,heroK:1,lights:[],nextScan:0,scanSig:0,stutterAt:0,stutterIdx:-1,stutterUntil:0};
+const o451={owned:false,guest:false,ready:false,stage:null,tex:null,data:null,B:null,grid:null,layout:null,cells:-1,lsig:null,amb:AMB.regional,hero:null,heroK:1,lights:[],nextScan:0,scanSig:0,stutterAt:0,stutterIdx:-1,stutterUntil:0};
 const solo=()=>{try{const m=window.__STORYWORLD_COOP_SIM_R62__?.mode;return !m||m()==='off';}catch(_){return true;}};
 const sightOn=()=>window.__STORYWORLD_SIGHT24__?.enabled===true;
 const reduced=f=>!!(f?.settings?.reducedMotion||typeof settings!=='undefined'&&settings?.reducedMotion);
@@ -303,7 +303,14 @@ const reduced=f=>!!(f?.settings?.reducedMotion||typeof settings!=='undefined'&&s
 function floorOwned(L){if(!L?.floorCells?.length)return false;try{const f=window.__STORYWORLD_WORLD_PRESENTATION_R81__?.eligible;if(typeof f==='function')return !!f(L);}catch(_){}
  return !!(L.hospitalCoreB2||L.worldWardR81||L.refugeR82);}
 function wantFor(frame){return !disposed&&prefs.on&&!!frame&&frame.layer==='STORY'&&solo()&&!sightOn()&&typeof room!=='undefined'&&floorOwned(room?.exploration);}
+/* R3877 사몽의 보스전: 사몽 방은 R451 이 맡지 않아(바닥 조명맵·바탕빛 없음) R3770 무대 빛이 바닥·벽·소품·몸에 닿지 않았다. 싸우는 동안만 '손님'으로
+   셰이더를 켜되 바탕빛은 ×1, 조명맵·영웅 빛·깜빡임은 0 으로 두고 무대 빛만 얹는다. 방에 들어설 때(ready) 셰이더만 미리 붙여 둔다(꺼 두면 ×1 이라 그림은 그대로). */
+const dreamy=f=>!disposed&&prefs.on&&f?.layer==='DREAM'&&solo()&&!sightOn();
+function guest(r,frame,u){const s=o451.stage,d=dreamy(frame),go=d&&!!s&&s.k>0&&!!s.map;if(d&&(go||o451.ready))patchIfChanged(r,true);if(!go)return false;
+ o451.guest=true;o451.layout=null;/* 본편으로 돌아가면 조명맵을 새로 건다 */u.r451Map.value=null;u.r451Box.value.set(1e6,1e6,1,1);u.r451Amb.value.set(1,1,1);u.r451Hue.value=0;u.r451Hero.value.w=0;for(const f of u.r451Fl.value)f.set(0,0,1,0);stageIn(u);u.r451On.value=1;return true;}
+function stageIn(u){const s=o451.stage;if(s&&s.k>0&&s.map){u.r451Stage.value=s.map;u.r451StageBox.value.set(s.box[0],s.box[1],s.box[2],s.box[3]);u.r451StageDim.value.set(s.dim[0],s.dim[1],s.dim[2],s.max);u.r451StageK.value=s.k;u.r451StageLift.value=s.lift||0;u.r451StageFar.value=s.far||0;}else{u.r451StageK.value=0;u.r451Stage.value=null;}}
 function update(r,frame){const want=wantFor(frame);const u=uniforms(r.T);
+ if(!want&&guest(r,frame,u)){o451.owned=false;nightGrade(r,null,false);return;}o451.guest=false;
  if(!want){o451.owned=false;u.r451On.value=0;nightGrade(r,null,false);return;}
  const L=room.exploration,lights=collect(room),lsig=lightCache?.lsig;
  if(o451.layout!==L||o451.cells!==L.floorCells.length||!o451.tex||!o451.B){o451.layout=L;o451.cells=L.floorCells.length;o451.lsig=lsig;o451.scanSig=0;   // 새 지역·새 바닥: 전부 굽고 바로 훑는다
@@ -323,7 +330,7 @@ function update(r,frame){const want=wantFor(frame);const u=uniforms(r.T);
      if(t<o451.stutterUntil&&o451.stutterIdx===Math.round(l.x*31+l.y*17))w=-.45;}}
    u.r451Fl.value[n++].set(l.x,l.y,l.r*.85,w);}}
  for(;n<4;n++)u.r451Fl.value[n].set(0,0,1,0);
- {const s=o451.stage;if(s&&s.k>0&&s.map){u.r451Stage.value=s.map;u.r451StageBox.value.set(s.box[0],s.box[1],s.box[2],s.box[3]);u.r451StageDim.value.set(s.dim[0],s.dim[1],s.dim[2],s.max);u.r451StageK.value=s.k;u.r451StageLift.value=s.lift||0;u.r451StageFar.value=s.far||0;}else{u.r451StageK.value=0;u.r451Stage.value=null;}}
+ stageIn(u);
  u.r451On.value=1;o451.owned=true;stats.owned++;}
 
 // 바닥 소품(그림 명령 줄): 발밑 빛으로 색을 곱하고 그리기 뒤 되돌린다(R89 소품 어둡게와 같은 자리·방식).
@@ -340,7 +347,7 @@ function litRow(key,ow){if(!ow)return false;if(ow.kind==='prop')return true;if(t
 const GL_TOKEN={};
 function wrapGL(r){const gl=r.renderer;if(!gl||gl.r451Wrapped===GL_TOKEN)return;const base=gl.render;
  gl.render=function(scene,camera){const restore=[];
-  try{const pass=camera?.layers?.mask;if(o451.owned&&scene===r.scene&&camera===r.camera&&(pass===2||pass===4||pass===8)){// 세계 층(2)·덧그림 층(3) — 그 층에 있는 소품 줄, 바탕 층(1)은 사체 줄만
+  try{const pass=camera?.layers?.mask;if((o451.owned||o451.guest)&&scene===r.scene&&camera===r.camera&&(pass===2||pass===4||pass===8)){// 세계 층(2)·덧그림 층(3) — 그 층에 있는 소품 줄, 바탕 층(1)은 사체 줄만
     if(pass===4)patchIfChanged(r,false);   // R91 은 벽 장식을 첫 세계 층 그리기 안에서 붙이고, R81 은 바깥 판을 프레임 만들 때 다시 만든다 — 그려지기 전에 바로 셰이더를 붙인다
     for(const [key,row] of r.commands?.rows?.entries?.()||[]){const ow=row?.geometryState?.owner,m=row?.mesh?.material;if(!litRow(key,ow)||!m?.color||!row.mesh.visible||!(row.mesh.layers.mask&pass)||!finite(ow.x+ow.y))continue;
      if(ow.kind==='scene'){if(m.blending!==undefined&&m.blending!==1)continue;}else if(pass===2)continue;
@@ -361,6 +368,7 @@ try{const d=C.dispose;if(d&&!d.__r451){C.dispose=function(...a){try{o451.tex?.di
 
 // ---- 다른 층이 묻는 것 -------------------------------------------------------------------------------------------
 // owns(): R89 화면 빛·R300 어둡게·웅덩이·R123 가짜 불빛이 쉴지. 그리기 루프(R123·R182) 쪽에서도 부르므로 전역으로 판단한다.
+const hosting=()=>!!o451.guest&&!!o451.stage&&!disposed&&prefs.on&&typeof layer!=='undefined'&&layer==='DREAM'&&!sightOn();
 function owns(){return o451.owned&&!disposed&&prefs.on&&typeof layer!=='undefined'&&layer==='STORY'&&!sightOn();}
 // R335 원형 어둠 캔버스에 먼 등불 자리 구멍(destination-out). 영웅 둘레(이미 밝음)는 건너뛴다.
 function glowHoles(g){if(!owns()||typeof project!=='function'||typeof player==='undefined'||!player)return 0;const U0=(typeof TILE==='number'?TILE:34)*(typeof zoom==='number'?zoom:1);let n=0;
@@ -377,7 +385,7 @@ function lights(){return o451.owned?o451.lights.map(l=>({x:l.x,y:l.y,r:l.r,k:l.k
 
 // ---- 설정 ----------------------------------------------------------------------------------------------------
 function save(){try{localStorage.setItem(KEY,JSON.stringify(prefs));}catch(_){}}
-function set(p={}){for(const k in DEFAULTS)if(typeof p[k]==='boolean')prefs[k]=p[k];save();if(!prefs.on){o451.owned=false;if(U)U.r451On.value=0;}return{...prefs};}
+function set(p={}){for(const k in DEFAULTS)if(typeof p[k]==='boolean')prefs[k]=p[k];save();if(!prefs.on){o451.owned=o451.guest=false;if(U)U.r451On.value=0;}return{...prefs};}
 function settingsSection(){const panel=typeof document!=='undefined'&&document.getElementById('panel');if(!panel?.querySelector('#settingsClose')||document.getElementById('localLightR451'))return;
  const s=document.createElement('section');s.id='localLightR451';
  s.innerHTML='<h3>국지 조명 (R451)</h3><p class="small muted">등불·촛불·전구 둘레만 바닥과 벽이 실제로 밝아지고, 빛은 벽에 막힙니다. 끄면 예전 빛으로 돌아갑니다. 화면 표현만 바꿉니다.</p>'+
@@ -386,7 +394,7 @@ function settingsSection(){const panel=typeof document!=='undefined'&&document.g
 if(typeof showSettings==='function'){const base=showSettings;showSettings=function(...a){const r=base.apply(this,a);try{if(!disposed)settingsSection();}catch(e){fail(e);}return r;};}
 
 function dispose(){disposed=true;if(timer)clearInterval(timer);o451.owned=false;if(U)U.r451On.value=0;try{o451.tex?.dispose?.();}catch(_){}o451.tex=null;o451.data=null;o451.B=null;o451.grid=null;o451.layout=null;}
-window.__STORYWORLD_LOCAL_LIGHT_R451__=Object.freeze({revision:REV,storageKey:KEY,types:TYPE,ambient:AMB,ambientIn:AMB_IN,ambientCave:AMB_CAVE,prefs:()=>({...prefs}),set,owns,lightAt,/* R3770 */stage:v=>{o451.stage=v||null;},lights,glowHoles,glowEdge,classify,ambientFor,night:id=>nightOf(id),dispose,
+window.__STORYWORLD_LOCAL_LIGHT_R451__=Object.freeze({revision:REV,storageKey:KEY,types:TYPE,ambient:AMB,ambientIn:AMB_IN,ambientCave:AMB_CAVE,prefs:()=>({...prefs}),set,owns:()=>owns()||hosting(),lightAt,/* R3770 */stage:v=>{o451.stage=v||null;},ready:v=>{o451.ready=!!v;},lights,glowHoles,glowEdge,classify,ambientFor,night:id=>nightOf(id),dispose,
  pure:Object.freeze({wallBox,grid,seen,bell,shoulder,shoulderHue,bakeAcc,bakeDelta,lightContrib,markTiles,lightKey,posHash,sceneSig,floorOwned,litRow,eligible,drawnProp,patchMaterial:patch,LMAX,KNEE,SHOULDER,TILE,FIRE_OK:[...FIRE_OK],REACH,GLOW_SCALE,GLOW_FAM}),
  inspect:()=>({revision:REV,prefs:{...prefs},owned:o451.owned,stats:{...stats},lastError,family:lightCache?.fam||null,indoor:lightCache?.indoor??null,place:lightCache?.place||null,ambient:o451.amb,
   lights:o451.lights.map(l=>({x:+l.x.toFixed(2),y:+l.y.toFixed(2),type:l.type,src:l.src,id:l.id})),grid:o451.grid?{W:o451.grid.W,H:o451.grid.H,S:o451.grid.S}:null,
