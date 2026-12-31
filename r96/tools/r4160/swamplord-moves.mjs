@@ -27,7 +27,7 @@ riseS:{like:'atk2S',meta:M,seg:[
 /* 솟구쳐 찍기: 늪에 무릎을 꿇고 가라앉았다가 솟구쳐 온몸으로 찍는다. 칼이 진흙에 박혀 애써 뽑는다 */
 crushS:{like:'atk2S',gnd:'atk2S',meta:MC,seg:[
  {set:S1,v:'S',keys:[k(0,[I,0]),k(.2,['form1S',.3],{mv:[0,-.10]})]},
- {set:K,v:'K',keys:[k(.2333,['form1S',.8],{mv:[0,.06]}),k(.5,['form1S',1.4],{mv:[0,-.02]}),k(.9333,['form1S',1.4],{mv:[0,-.05],rot:{chest:-6}}),k(1.0,['form1S',1.4],{mv:[0,-.06],rot:{chest:-8}})]},
+ {set:K,v:'K',keys:[k(.2333,['form1S',.8],{mv:[0,.06],rot:{chest:8,head:22}}),k(.5,['form1S',.8],{hand:[-.32,-.62],mv:[0,-.08],rot:{chest:10,head:24}}),k(.9333,['form1S',.8],{hand:[-.36,-.60],mv:[0,-.10],rot:{chest:6,head:30}}),k(1.0,['form1S',.8],{hand:[-.38,-.59],mv:[0,-.10],rot:{chest:4,head:32}})]},
  {set:S2,v:'SR',keys:[k(1.0333,['atk2S',.5],{hand:[-.72,.55],blade:-150,mv:[0,-.20]}),k(1.4,['atk2S',.7],{hand:[-.40,1.10],blade:-186,mv:[-.02,.42],rot:{thR:14,shR:-26,thL:16,shL:-20}}),k(1.5667,['atk2S',.7],{hand:[-.34,1.13],blade:-194,mv:[-.03,.50],rot:{chest:4,thR:18,shR:-32,thL:20,shL:-26}}),k(1.6,['atk2S',.7],{hand:[.05,1.10],blade:-228,mv:[.06,.36],rot:{thR:12,shR:-20,thL:14,shL:-16},e:'in'})]},
  {set:S4,v:'SG',keys:[k(1.6333,['atk2S',.8],{off:[.50,-.46],hand:[.95,.80],blade:-272,mv:[.03,.14],e:'lin'}),k(1.7,['atk2S',.8667],{hand:[.80,-.48],blade:-375,mv:[0,-.03],e:'lin'}),k(1.8,['atk2S',1.1],{hand:[.76,-.46],blade:-386,mv:[0,-.08]}),k(2.15,['atk2S',1.1],{hand:[.74,-.44],blade:-384,mv:[-.05,.0],rot:{chest:7}}),k(2.3,['atk2S',1.1],{hand:[.76,-.46],blade:-386,mv:[0,-.07]}),k(2.6,['atk2S',1.1],{hand:[.73,-.42],blade:-383,mv:[-.06,.02],rot:{chest:9}}),k(3.0,['atk2S',1.3])]},
  {set:S1,v:'S',keys:[k(3.0333,['atk2S',1.47]),k(3.4,[I,0])]}]},
