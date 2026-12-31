@@ -7,7 +7,7 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');const {modules,RT,ROOT}=require('../r1590/stage.cjs');
 /** 이름표: {동작:{hand: 그림으로 확인한 치는 손, cock·fwd: 그 동작만의 예외}} */
-const FIX={upper56:{atk2S:{hand:'R'}},sealedCore:{atk1S:{hand:'L',cock:-.1/* 땅 가까이 낮게 웅크려 모은다 */}},rian:{atk1S:{hand:'R',fwd:.1/* 책 든 손은 앞에 들고 있다 */},atk1F:{hand:'L'}},spiritJangMinjae:{atk2S:{hand:'R'}},spiritGoSeojin:{atk2S:{hand:'R'}},spiritSera:{atk2S:{hand:'R'}},spiritOfficer:{atk2S:{hand:'R'}},spiritDoctorPastor:{atk1S:{hand:'R'}},mammonBoy:{atk1S:{hand:'L'}},hierarch:{atk1F:{hand:'L'}},spiritJiyeon:{atk1S:{hand:'R'},atk2S:{hand:'R'}}};
+const FIX={upper56:{atk2S:{hand:'R'}},sealedCore:{atk1S:{hand:'L',cock:-.1/* 땅 가까이 낮게 웅크려 모은다 */}},rian:{atk1S:{hand:'R',fwd:.1/* 책 든 손은 앞에 들고 있다 */},atk1F:{hand:'L'}},spiritJangMinjae:{atk2S:{hand:'R'}},spiritGoSeojin:{atk2S:{hand:'R'}},spiritSera:{atk2S:{hand:'R'}},spiritOfficer:{atk2S:{hand:'R'}},spiritDoctorPastor:{atk1S:{hand:'R'}},mammonBoy:{atk1S:{hand:'L'}},hierarch:{atk1F:{hand:'L'}},spiritJiyeon:{atk1S:{hand:'R',fwd:.1},atk2S:{hand:'R',fwd:.15/* 접시 든 손은 늘 앞에 내밀고, 국자 든 손을 위에서 아래로 내리친다 */}}};
 const SWORD={warmanager:['atk1S'],restharvest:['atk2S']};
 const CS=path.join(ROOT,'r96/client-source'),W0={};W0.window=W0;for(const p of 'abcde')vm.runInNewContext(fs.readFileSync(path.join(CS,`boss3d-kinds-${p}.js`),'utf8'),W0);
 const K=Object.assign({},...W0.__STORYWORLD_BOSS3D_KINDS__),src=fs.readFileSync(path.join(CS,'boss3d-atelier-r1590.js'),'utf8');
