@@ -139,10 +139,10 @@ function leave(){const f=S?.later,r=S?.room;S=null;slow.left=0;jolt.x=jolt.y=jol
 
 // ── 카메라·흔들림·소리 ──
 let shakeA=0,paper=0,raw=null,shown=null;const cam={z:1,x:0,y:0};
-const shake=a=>{if(!calm()&&G(()=>settings.shake!==false,true))shakeA=Math.max(shakeA,a);};
+const shake=a=>{if(!calm()&&G(()=>settings.shake!==false,true))shakeA=Math.max(shakeA,a*(window.__STORYWORLD_FEEL_TUNER_R4310__?.k('shake')??1));};
 /* 한 대의 반동: 때린 쪽으로 튀었다가 .3초 안에 제자리로 오는 용수철(칸) */
 const jolt={x:0,y:0,vx:0,vy:0},JW=30,JZ=.55;
-function nudge(dx,dy,a){if(calm()||G(()=>settings.shake===false,false))return;const f=G(()=>+window.__STORYWORLD_FEEL_R1421__.shake(),1),v=a*(f>=0&&f<=1?f:1)*JW/.52;jolt.vx=jolt.vx*.3+dx*v;jolt.vy=jolt.vy*.3+dy*v;}
+function nudge(dx,dy,a){if(calm()||G(()=>settings.shake===false,false))return;const f=G(()=>+window.__STORYWORLD_FEEL_R1421__.shake(),1),v=a*(f>=0&&f<=3?f:1)*JW/.52;jolt.vx=jolt.vx*.3+dx*v;jolt.vy=jolt.vy*.3+dy*v;}
 function joltStep(dt){if(!jolt.x&&!jolt.y&&!jolt.vx&&!jolt.vy)return;for(let n=Math.max(1,Math.ceil(dt/.005)),h=dt/n;n>0;n--){jolt.vx+=(-JW*JW*jolt.x-2*JZ*JW*jolt.vx)*h;jolt.vy+=(-JW*JW*jolt.y-2*JZ*JW*jolt.vy)*h;jolt.x+=jolt.vx*h;jolt.y+=jolt.vy*h;}
  const d=Math.hypot(jolt.x,jolt.y),M=RULE.blow.max;if(d>M){jolt.x*=M/d;jolt.y*=M/d;}if(d<5e-4&&Math.hypot(jolt.vx,jolt.vy)<.02)jolt.x=jolt.y=jolt.vx=jolt.vy=0;}
 /* 등장·전환·처치 동안 눈이 갈 곳과 배율. 싸우는 동안은 손대지 않는다(R2130 일기토 카메라) */
