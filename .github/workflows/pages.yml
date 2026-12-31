@@ -1558,6 +1558,7 @@ jobs:
           node r96/qa/r1677/r1677-play-check.cjs
           node r96/qa/r1698/r1698-cpu-check.cjs
           node r96/qa/r1698/r1698-play-check.cjs
+          printf '%s\n' 51 71 | xargs -P2 -L1 node r96/qa/r4015/r4015-lines-play-check.cjs
           node r96/qa/r1682/r1682-play-check.cjs
           node r96/qa/r1684/r1684-play-check.cjs
           node r96/qa/r1685/r1685-play-check.cjs
@@ -1672,6 +1673,7 @@ jobs:
           node r96/qa/r3104/r3104-lauren-r-cpu-check.cjs
           # R4010 기억사수 새 얼굴(두 눈, 두건과 머리카락, 목, 나머지 몸 그대로, 출처 표기)
           node r96/qa/r4010/r4010-gunner-face-cpu-check.cjs
+          node r96/qa/r4011/r4011-gunner-eyes-cpu-check.cjs
           echo slayer ego lauren neon persona seoha michaela hunter gunner rest | tr ' ' '\n' | xargs -P 4 -I{} node r96/qa/r2581/r2581-foot-ink-cpu-check.cjs {}
           echo slayer ego lauren neon persona seoha michaela hunter gunner hwando game | tr ' ' '\n' | xargs -P 4 -I{} node r96/qa/r2582/r2582-gaze-cpu-check.cjs {}
           node r96/qa/r2579/r2579-hwando-body-cpu-check.cjs
@@ -2776,6 +2778,8 @@ jobs:
           node r96/qa/r3616/r3616-cpu-check.cjs
           node r96/qa/r3617/r3617-cpu-check.cjs
           node r96/qa/r3618/r3618-cpu-check.cjs
+          node r96/qa/r4015/r4015-cpu-check.cjs
+          python3 r96/qa/r4015/r4015-fire-check.py
       - name: R1740 서로 거의 같던 이야기 지역마다 다른 지도(CPU)
         run: |
           node r96/qa/r1740/r1740-plans-cpu-check.cjs
@@ -2897,6 +2901,8 @@ jobs:
           node r96/qa/r3959/r3959-cpu-check.cjs
           node r96/qa/r3957/r3957-cpu-check.cjs
           node r96/qa/r3956/r3956-cpu-check.cjs
+          node r96/qa/r4120/r4120-cpu-check.cjs
+          node r96/qa/r4126/r4126-cpu-check.cjs
           node r96/qa/r3952/r3952-cpu-check.cjs
           python3 r96/qa/r3952/r3952-paint-check.py
           python3 r96/qa/r3952/r3953-paint-check.py
@@ -2905,6 +2911,7 @@ jobs:
           node r96/qa/r3790/r3790-cpu-check.cjs
           node r96/qa/r3910/r3910-cpu-check.cjs
           node r96/qa/r3791/r3791-cpu-check.cjs
+          node r96/qa/r4035/r4035-cpu-check.cjs
           node r96/qa/r3272/r3272-cpu-check.cjs
           python3 r96/qa/r3272/sheet-check.py
           node r96/qa/r3273/r3273-cpu-check.cjs
