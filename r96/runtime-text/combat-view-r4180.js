@@ -104,7 +104,7 @@ ${B} #navCompassR100::before{content:"";position:absolute;z-index:-1;left:-34px;
 ${B} #navCompassR100 .pin{display:none!important}
 ${B} #navCompassR100 .needle::before{left:-15px!important;top:-9px!important;width:37px;height:18px;border:0!important;background:linear-gradient(90deg,#8a5a24,#e2b457 45%,#fff0c4);clip-path:polygon(100% 50%,62% 24%,30% 4%,38% 34%,0 43%,22% 52%,2% 62%,39% 66%,33% 97%,64% 74%);filter:none!important}
 ${B} #navCompassR100 .needle::after{display:none!important}
-${B} #navCompassR100 .label{font-size:14px!important;color:#f7e9c8!important;text-shadow:0 0 3px #000,0 1px 5px #000!important}
+${B} #navCompassR100 .label{text-wrap:balance;color:#f7e9c8!important;text-shadow:0 0 3px #000,0 1px 5px #000!important}
 ${B} #navCompassR100 .dist{color:#e0c88f!important;text-shadow:0 0 3px #000!important}
 ${B} #navCompassR100 .guideR101{transition:opacity .3s ease;text-shadow:0 0 3px #000!important}
 ${B}.r420-combat #navCompassR100:not(:hover):not(.guideOn) .guideR101{opacity:0;transition:none}
