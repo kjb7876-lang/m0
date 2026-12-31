@@ -92,7 +92,7 @@ function step(){try{
  if(!enabled(false)){if(phase!=='idle')toIdle();return;}
  const started=!!g('started'),p=g('player');
  if(!started||!p){if(phase!=='idle')toIdle();return;}
- const hp=fin(p.hp,1),dead=hp<=0,visible=!dead&&!g('loading')&&!g('modal')&&!g('storyScene');
+ const hp=fin(p.hp,1),dead=hp<=0,visible=!dead&&!g('loading')&&!g('modal')&&!g('storyScene')&&!window.__STORYWORLD_DEATH_RETRY_R3958__?.rising?.()/* 그 자리에서 다시 일어날 때는 첫 장면이 다 그려진 뒤에 뜬다 */;
  if(phase==='idle'){if(dead){if(enabled(true))start('close');}return;}
  if(phase==='shut'){cur=0;if(visible)start('open');return;}
  const u=now()-t0,D=durations();
