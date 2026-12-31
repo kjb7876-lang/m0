@@ -46,6 +46,15 @@ for(const [nm,o] of [['끔',{ls:{'storyworld.r4050.actorLight':'off'}}],['R451 �
 {const w=make();const a=w.api;vm.runInContext(src,w.sb);eq(w.win.__STORYWORLD_ACTOR_LIGHT_R4050__,a,'한 번만');w.tick();eq(w.gl.render(w.scene,{}),7,'render 값');}
 // ⑦ 셰이더 문맥이 바뀌어 끼울 자리가 없으면 원래 글로 둔다(검은 화면 방지)
 {const w=make(),m=MAT.hwando();w.scene.children.push(group('r1305-x',m));w.tick();const s={uniforms:{},vertexShader:'void main(){}',fragmentShader:'void main(){}'};m.onBeforeCompile(s);eq(s.fragmentShader,'void main(){}','끼울 자리가 없으면 그대로');eq(s.vertexShader,'void main(){}','꼭짓점 글도 그대로');}
+// 어두운 몹의 밝은 면은 어느 자리에서도 원래의 90% 아래로 가라앉지 않는다(심사 8.34: 영웅 곁 거미의 밝은 5% 가 122 → 85 로 줄어 바닥에 묻혔다). 셰이더 글의 밝기 셈을 그대로 돌려 본다
+{const w=make(),m=MAT.mob();w.scene.children.push(group('r1410-mob3d:s',m));w.tick();const F=compile(m,'mob').fragmentShader,a=F.indexOf('float g=clamp('),b=F.indexOf(';',F.indexOf('c*=max(',a))+1,txt=F.slice(a,b);ok(a>0&&b>a,'밝기 셈을 찾음');
+ const js=txt.replace(/\/\*[\s\S]*?\*\//g,'').replace(/float g=/,'let g=').replace(/r4050K\.y/g,'.85').replace(/r4050P\.y/g,'y').replace(/dot\(c,Y\)/g,'c0').replace(/c\*=max\(/,'return max(');
+ const gain=new Function('l','la','lb','key','y','c0','self','clamp','mix','smoothstep','max','min',js),cl=(v,p,q)=>Math.min(q,Math.max(p,v)),sm=(p,q,v)=>{const t=cl((v-p)/(q-p),0,1);return t*t*(3-2*t);},G=(...q)=>gain(...q,cl,(p,q2,t)=>p+(q2-p)*t,sm,Math.max,Math.min);
+ const top=v=>{v.sort((p,q)=>q-p);const k=Math.max(1,Math.round(v.length*.05));return v.slice(0,k).reduce((p,q)=>p+q,0)/k;},K=[-.48,.66,.58];
+ // 공 모양 몸을 전투 시야에서 본 앞면. dark: 까만 거미(밝은 줄무늬가 조금), 아니면 중간 밝기 나방
+ const read=(dark,l,la,lb,tall)=>{const A=[],B=[],lit=[],shade=[];for(let i=-14;i<=14;i++)for(let j=-14;j<=14;j++){const x=i/14.5,z=j/14.5,r=x*x+z*z;if(r>1)continue;const nz=Math.sqrt(1-r),key=x*K[0]+z*K[1]+nz*K[2],y=tall*(.5+z*.45),h=((i*7+j*13)%11+11)%11,c=dark?(h===0?.42:h<3?.2:.07):.3+.03*h,g=G(l,la,lb,key,y,c,1);A.push(c);B.push(c*g);if(key>.6)lit.push(g);if(key<-.05)shade.push(g);}const mean=v=>v.reduce((p,q)=>p+q,0)/v.length;return [top(B)/top(A),lit.length&&shade.length?mean(lit)/mean(shade):9];};
+ for(const dark of [true,false])for(const tall of [.6,1.5])for(const [l,la,lb,q] of [[.12,.12,.12,'깜깜한 구석'],[.35,.2,.5,'등불을 등짐'],[.35,.5,.2,'등불을 봄'],[.9,.9,.9,'밝은 곳'],[0,0,0,'빛 없음']]){const [t]=read(dark,l,la,lb,tall);ok(t>=.90,(dark?'까만 몹':'중간 몹')+' 키 '+tall+' '+q+' 의 밝은 5% '+t.toFixed(2)+' ≥ .90');ok(t<=1.4,'하얗게 뜨지도 않음 '+q+' '+t.toFixed(2));}
+ const [,dv]=read(false,.5,.6,.4,1.5);ok(dv>=1.2,'그래도 볕 쪽과 그늘 쪽의 덩어리는 남음 '+dv.toFixed(2));}
 // ⑧ 연결: 사본·태그 순서·CI·공개 검사 목록
 // 어두운 몸(까만 거미)은 그늘에서 더 까매지지 않는다: 전투 시야에서는 윤곽이 먼저다(사용자 2026-12-31 "응 그방향으로 하고")
 {const w=make(),P=w.api.pure,Q=P.RULE,low=P.low;ok(typeof low==='function','몸 밝기마다 다른 바닥');if(low){for(const [l,lo,hi] of [[0,.88,1],[.03,.88,1],[.08,.82,1],[.5,Q.low,Q.low],[1,Q.low,Q.low]]){const v=low(l);ok(v>=lo-1e-9&&v<=hi+1e-9,'밝기 '+l+' 의 바닥 '+v);}

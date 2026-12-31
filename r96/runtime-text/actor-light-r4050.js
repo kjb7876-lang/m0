@@ -8,9 +8,9 @@
 //  판정·피해·AI·저장·원본 자산은 바꾸지 않는다. 끄기: localStorage['storyworld.r4050.actorLight']='off'.
 (()=>{'use strict';
 if(window.__STORYWORLD_ACTOR_LIGHT_R4050__)return;
-const REV='R4050-actor-light-5',KEY='storyworld.r4050.actorLight';
-// reach: 면이 보는 쪽으로 몇 칸 떨어진 바닥의 빛을 읽나. hue: 물드는 정도. dark·bright: 밝기 폭. side: 큰 명암. rim: 가장자리 빛. foot·head: 발치와 머리의 밝기. sky: 어깨와 머리 윗선에 걸리는 옅은 하늘빛(까만 몸도 윤곽이 읽히게). lamp: 영웅이 들고 다니는 빛의 몫(곁에 선 몹의 영웅 쪽 면이 따뜻해진다). low·high: 명암을 모두 곱한 값의 바닥과 천장. hero: 영웅의 바닥(영웅은 어느 방에서도 먼저 읽혀야 한다). dim·ink: 몸이 본디 까만 곳의 바닥(까만 거미는 그늘에서 더 까매지면 바닥에 묻혀 윤곽을 잃는다. 큰 명암은 밝은 면에만 깊게). form: 몹만, 왼쪽 위 볕의 그늘 쪽과 볕 쪽(몹은 원화를 스스로 비춰 온몸의 결이 같은 밝기라 덩어리가 안 읽혔다. 영웅은 제 그늘이 이미 있다)
-const RULE=Object.freeze({reach:1.15,hue:.7,dark:.86,bright:1.12,side:.85,rim:1,foot:.74,head:1.16,sky:.20,lamp:.6,low:.62,high:1.38,dim:.94,hero:.90,ink:Object.freeze([.06,.45]),form:Object.freeze([.66,1.16])});
+const REV='R4050-actor-light-6',KEY='storyworld.r4050.actorLight';
+// reach: 면이 보는 쪽으로 몇 칸 떨어진 바닥의 빛을 읽나. hue: 물드는 정도. dark·bright: 밝기 폭. side: 큰 명암. rim: 가장자리 빛. foot·head: 발치와 머리의 밝기. sky: 어깨와 머리 윗선에 걸리는 옅은 하늘빛(까만 몸도 윤곽이 읽히게). lamp: 영웅이 들고 다니는 빛의 몫(곁에 선 몹의 영웅 쪽 면이 따뜻해진다). low·high: 명암을 모두 곱한 값의 바닥과 천장. lit: 몹의 볕 쪽 면의 바닥(어두운 몹은 등의 밝은 결로만 바닥과 갈라진다. 거기까지 가라앉히면 영웅 곁의 거미가 묻혔다. 그늘은 반대쪽 면에만). hero: 영웅의 바닥(영웅은 어느 방에서도 먼저 읽혀야 한다). dim·ink: 몸이 본디 까만 곳의 바닥(까만 거미는 그늘에서 더 까매지면 바닥에 묻혀 윤곽을 잃는다. 큰 명암은 밝은 면에만 깊게). form: 몹만, 왼쪽 위 볕의 그늘 쪽과 볕 쪽(몹은 원화를 스스로 비춰 온몸의 결이 같은 밝기라 덩어리가 안 읽혔다. 영웅은 제 그늘이 이미 있다)
+const RULE=Object.freeze({reach:1.15,hue:.7,dark:.86,bright:1.12,side:.85,rim:1,foot:.74,head:1.16,sky:.20,lamp:.6,low:.72,lit:.96,high:1.38,dim:.94,hero:.90,ink:Object.freeze([.06,.45]),form:Object.freeze([.66,1.16])});
 let on=true;try{on=localStorage.getItem(KEY)!=='off';}catch(_){}
 const stats={patched:0,scans:0,errors:0};let lastError=null;const fail=e=>{stats.errors++;lastError=String(e?.message||e).slice(0,200);};
 const three=()=>{const r=window.__STORYWORLD_PHASE1__?.controller?.state?.three;return r?.renderer&&r.scene&&r.T?r:null;};
@@ -45,7 +45,7 @@ vec3 r4050Lit(vec3 c,vec3 n,float self){if(r451On<.5||r4050K.w<=0.)return r4052H
  c*=mix(vec3(1.),clamp(e/max(l,.001),.45,1.6),r4050K.x*(1.15-.40*smoothstep(-.15,.65,key)));/* 그림의 볕(왼쪽 위)을 보는 면은 제 빛깔을 더 지키고, 그늘 쪽 면에 방의 빛깔이 깊이 스민다 */
  float g=clamp(mix(1.,l,.35),${f(RULE.dark)},${f(RULE.bright)}),d=min(r4050K.y,1.);
  g*=mix(1.,mix(${f(RULE.foot)},${f(RULE.head)},smoothstep(.05,1.35,r4050P.y))*mix(1.,mix(${f(RULE.form[0])},${f(RULE.form[1])},smoothstep(-.45,.75,key)),self),d);/* 머리와 어깨가 먼저 읽히고 발치로 갈수록 가라앉는다 */
- g*=1.+r4050K.y*clamp((la-lb)/(l+.12)*1.6,-.7,.8);c*=max(clamp(g,${f(RULE.low)},${f(RULE.high)}),max(${f(RULE.hero)}*(1.-self),mix(${f(RULE.dim)},${f(RULE.low)},smoothstep(${f(RULE.ink[0])},${f(RULE.ink[1])},dot(c,Y)))));
+ g*=1.+r4050K.y*clamp((la-lb)/(l+.12)*1.6,-.7,.8);c*=max(clamp(g,${f(RULE.low)},${f(RULE.high)}),max(${f(RULE.hero)}*(1.-self),max(self*mix(${f(RULE.low)},${f(RULE.lit)},smoothstep(-.10,.45,key)),mix(${f(RULE.dim)},${f(RULE.low)},smoothstep(${f(RULE.ink[0])},${f(RULE.ink[1])},dot(c,Y))))));
  float q=1.-clamp(abs(n.z),0.,1.);q*=q;c+=a/max(max(a.r,max(a.g,a.b)),.001)*(r4050K.z*q*smoothstep(.10,.90,la)*smoothstep(-.02,.30,la-lb*.8))*(1.-.6*max(c.r,max(c.g,c.b)));
  c+=e/max(l,.001)*(${f(RULE.sky)}*r4050K.z*q*smoothstep(.05,.70,w.y));
  c=r4052Hit(c,n);

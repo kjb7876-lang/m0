@@ -9,7 +9,7 @@
 if(typeof window==='undefined'||window.__STORYWORLD_STRIKE_LIGHT_R4052__)return;
 const REV='R4052-strike-light-1',KEY='storyworld.r4052.strike';
 // len·long: 보통 한 방과 센 한 방의 길이(초). plain·heavy·killed: 세기. rest·soft: 이 안에 다시 치면 이만큼만. out: 몹 가운데에서 영웅 쪽으로. up: 닿은 높이. r: 닿는 거리(칸). floor: 바닥 몫. color: 달궈진 쇠의 옅은 빛
-const RULE=Object.freeze({len:.15,long:.25,plain:.70,heavy:.92,killed:1,rest:.45,soft:.6,out:.45,up:.85,r:3.3,floor:1.9,y:.012,color:Object.freeze([1,.86,.64])});
+const RULE=Object.freeze({len:.15,long:.25,plain:.70,heavy:.92,killed:1,rest:.45,soft:.6,out:.45,up:.85,r:3.3,floor:1.3,y:.012,color:Object.freeze([1,.86,.64])});
 const fin=v=>typeof v==='number'&&Number.isFinite(v),clamp=(v,a,b)=>v<a?a:v>b?b:v,G=(f,d)=>{try{const v=f();return v===undefined?d:v;}catch(_){return d;}};
 let on=G(()=>localStorage.getItem(KEY),null)!=='off',lit=null,lastAt=NaN,lastIn=null,shown=false,panel=null;
 const stats={hits:0,lights:0,errors:0};let lastError=null;const fail=e=>{stats.errors++;lastError=String(e?.stack||e).slice(0,240);};
