@@ -75,5 +75,21 @@
 | `assets/r3770/warmap.webp` | 1024×1024 | `ground.py warmap`(직접 제작) | 두 가지 목표 바닥 | 적용 |
 | `assets/r3770/order.webp` | 1024×1024 | `ground.py order`(직접 제작) | 질서의 방벽 바닥 | 적용 |
 | `assets/r3770/sixfold.webp` | 1024×1024 | `ground.py sixfold`(직접 제작) | 하나의 뜻 바닥 | 적용 |
+| `assets/r3770/quilt.webp` | 1024×1024 | `ground.py quilt`(직접 제작) | 봉합부인 바닥 결 | 적용 |
+| `assets/r3770/nightile.webp` | 1024×1024 | `ground.py nightile`(직접 제작) | 순찰자 바닥 결 | 적용 |
+| `assets/r3770/mat.webp` | 1024×1024 | `ground.py mat`(직접 제작) | 검은 고리 바닥 결 | 적용 |
+| `assets/r3770/onyx.webp` | 1024×1024 | `ground.py onyx`(직접 제작) | 강재헌 13층 바닥 결 | 적용 |
+| `assets/r3770/wetcrete.webp` | 1024×1024 | `ground.py wetcrete`(직접 제작) | 강재헌 16층 바닥 결 | 적용 |
+| `assets/r3770/setts.webp` | 1024×1024 | `ground.py setts`(직접 제작) | 불을 놓은 거리 바닥 결 | 적용 |
+| `assets/r3770/halves.webp` | 1024×1024 | `ground.py halves`(직접 제작) | 절반의 통제실 바닥 결 | 적용 |
+| `assets/r3770/archive.webp` | 1024×1024 | `ground.py archive`(직접 제작) | 멈춘 기록의 뒤끝 바닥 결 | 적용 |
+| `assets/r3770/banquet.webp` | 1024×1024 | `ground.py banquet`(직접 제작) | 손님 자리가 하나뿐인 식탁 바닥 결 | 적용 |
+| `assets/r3770/feast.webp` | 1024×1024 | `ground.py feast`(직접 제작) | 박수가 멎지 않는 만찬 바닥 결 | 적용 |
+| `assets/r3770/folded.webp` | 1024×1024 | `ground.py folded`(직접 제작) | 거꾸로 매달린 관람석 바닥 결 | 적용 |
+| `assets/r3770/gilt.webp` | 1024×1024 | `ground.py gilt`(직접 제작) | 서명란이 빈 금고 바닥 결 | 적용 |
+| `assets/r3770/railway.webp` | 1024×1024 | `ground.py railway`(직접 제작) | 빛을 먼저 끊는 승전식 바닥 결 | 적용 |
+| `assets/r3770/blueprint.webp` | 1024×1024 | `ground.py blueprint`(직접 제작) | 여섯 서명을 묶은 손 바닥 결 | 적용 |
+| `assets/r3770/lastpage.webp` | 1024×1024 | `ground.py lastpage`(직접 제작) | 베어야 할 획 하나 바닥 결 | 적용 |
+| `assets/r3770/breach.webp` | 1024×1024 | `ground.py breach`(직접 제작) | 손끝에 매달린 문 바닥 결 | 적용 |
 
 밖에서 받은 그림이나 다른 게임의 자산은 쓰지 않았다. 해시는 `r96/runtime-manifest.json` 에 있다.
