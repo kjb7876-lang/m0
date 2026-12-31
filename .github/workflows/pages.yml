@@ -1841,6 +1841,8 @@ jobs:
           BOSS=messenger node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
           BOSS=balrog node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
           node r96/qa/r4160/chain-cpu-check.cjs
+          node r96/qa/r4160/cast-hand-cpu-check.cjs
+          node r96/qa/r4160/hand-launch-cpu-check.cjs
           node r96/qa/r4160/root-arm-cpu-check.cjs
           node r96/qa/r4160/back-strike-cpu-check.cjs
           node r96/qa/r4160/ghost-slow-cpu-check.cjs
