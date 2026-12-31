@@ -4,7 +4,7 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),{spawnSync}=require('node:child_process');const {stage,RT}=require('../r1590/stage.cjs'),{K}=require('./hands-cpu-check.cjs');
 /** 표의 지역. 옛 줄(타락천사 기사·발록)은 hands 표에 지역이 없어 여기 적는다 */
-const ZONE={fallenKnight:'last301',balrog:'dist06',violetangel:'dist01'};
+const ZONE={fallenKnight:'last301',balrog:'dist06',violetangel:'dist01',swamplord:'dist02'};
 async function one(kid){const Q={zone:ZONE[kid],...K[kid]};const S=await stage({kid,room:{id:[].concat(Q.zone||'last301')[0],layer:'STORY',enemies:[],...(Q.room?{samongR103:{}}:{})},storage:{'storyworld.r1396.mob3d':'on'}}),e=S.boss({name:K[kid].name});await S.ready(e);const L=S.live(),A=L.A;if(!L.sm)throw Error('띠가 없음');
  const g=L.sm.mesh,P=g.geometry.attributes,bad=[];let seen=0,rest=0;for(const c in A.clips){A.cur=A.clips[c];for(let t=0;t<A.cur.dur;t+=1/30){A.t=t;L.sm.update(1/30,true);if(!g.visible)continue;if(/^atk/.test(c))seen++;else if(/^idle/.test(c)&&!(Math.max(...P.aA.array)<.004))rest++;/* 셰이더는 .004 보다 옅으면 그리지 않는다. NaN 은 보인 것으로 센다 */if([P.position,P.aA].some(a=>a.array.some(v=>!Number.isFinite(v)))){bad.push(c);P.position.array.fill(0);P.aA.array.fill(0);break;}}}return {bad,seen,rest};}
 if(process.env.KID)one(process.env.KID).then(r=>{console.log('\n#'+JSON.stringify(r));process.exit(0);},x=>{console.log('\n#'+JSON.stringify({err:x.message}));process.exit(0);});
