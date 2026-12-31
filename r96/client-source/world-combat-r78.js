@@ -91,7 +91,13 @@
   const finish=()=>{if(room!==r||!controlled(r))return;s.doorStoryDone=true;s.phase='boss';r.finalizing=false;r.sceneCheckpoint=null;nativeOpen(r.exploration.bossDoorId);saveGame(false);};
   playScenes(nextScenes(regionById[zone],'pre').filter(v=>!readScenes.has(v.key)),finish);if(r.sceneCheckpoint)r.sceneCheckpoint.worldMazeR81Action='boss-door';return true;
  }
- function beginBoss(){const s=state();if(!s||s.phase!=='boss')return;const rows=room.enemies.filter(e=>major(e)&&alive(e)&&e.spawnState==='hidden');if(rows.length){room.engaged=false;summon3(rows,'boss');}settle();}
+ /* R4433: 이야기에서 앞의 보스가 쓰러진 뒤 다음 보스가 드러나는 지역은 한 명씩(천사의 가면: 웃는 가면이 깨지면 가면 벗은 루시퍼). 앞 보스의 마지막 장면이 끝나야 다음이 나온다. 저장·문·끝맺음은 그대로 */
+ const IN_TURN=Object.freeze({ep1a11:Object.freeze(['mb-ep1a11','a11-boss'])});
+ function turnOf(rows){const T=IN_TURN[room.id];if(!T||rows.length<1)return rows;const all=T.map(id=>room.enemies.find(e=>e.nativeId===id&&!e.r61Clone));if(all.some(e=>e&&alive(e)&&e.spawnState!=='hidden'))return [];
+  const next=all.find(e=>e&&rows.includes(e));if(!next)return rows;
+  if(next!==all[0]){const q=window.__STORYWORLD_BOSS_SCENES_R2951__?.inspect?.();if(room.r4433Fell===undefined)room.r4433Fell=time;const t=time-room.r4433Fell;if(t<2||t<8&&q?.mode==='dead'&&!q.done)return [];}
+  return [next];}
+ function beginBoss(){const s=state();if(!s||s.phase!=='boss')return;const rows=turnOf(room.enemies.filter(e=>major(e)&&alive(e)&&e.spawnState==='hidden'));if(rows.length){room.engaged=false;summon3(rows,'boss');}settle();}
  function showExitStory(){const r=room,s=state();if(!s||!['exit','exitStory'].includes(s.phase))return false;s.phase='exitStory';r.engaged=false;r.finalizing=false;
   const finish=()=>{if(room!==r||!controlled(r))return;s.phase='done';s.exitStoryDone=true;r.finalizing=false;r.sceneCheckpoint=null;nativeOpen('door-2');completeRegion(zone);saveGame(false);};
   playScenes(nextScenes(regionById[zone],'post').filter(v=>!readScenes.has(v.key)),finish);if(r.sceneCheckpoint)r.sceneCheckpoint.worldMazeR81Action='exit-door';return true;

@@ -79,6 +79,12 @@ const CORE=Object.freeze({
  sweep:Object.freeze({windup:1,active:.18,recovery:1.2,k:1.75,from:0,to:2.3,lock:.25,step:.9,near:1.2,w:2.6,shape:Object.freeze({shape:'arc',range:1.35,radius:.22,angle:1.35})}),
  twin:Object.freeze({windup:.85,active:.14,recovery:1.3,again:.55,k:1.1,from:0,to:2.3,lock:.2,step:.8,near:1.05,w:2.6,shape:Object.freeze({shape:'capsule',range:1.05,radius:.4,angle:.3}),shape2:Object.freeze({shape:'capsule',range:.55,radius:.65,angle:.3})}),
  crush:Object.freeze({windup:1.5,active:.14,recovery:2,k:2.9,from:0,to:3.6,lock:.42,step:2.3,near:1,w:1.8,shape:Object.freeze({shape:'capsule',range:.55,radius:.95,angle:.5})})});
+/* 초천사의 웃는 가면(R4432): 여섯 팔의 칼로 내려찍기(chop)·넓게 후리기(sweep)·찌르고 내려찍기(twin)·날개로 몸을 감쌌다 솟구쳐 떨어지기(crush) */
+const MASK=Object.freeze({
+ chop:Object.freeze({windup:.7,active:.14,recovery:.9,k:1.25,from:0,to:2.4,lock:.2,step:.8,near:1.3,w:3.2,shape:Object.freeze({shape:'capsule',range:1.45,radius:.42,angle:.3})}),
+ sweep:Object.freeze({windup:1,active:.18,recovery:1.15,k:1.6,from:0,to:2.4,lock:.25,step:.8,near:1.3,w:2.6,shape:Object.freeze({shape:'arc',range:1.45,radius:.22,angle:1.35})}),
+ twin:Object.freeze({windup:.8,active:.14,recovery:1.2,again:.55,k:1,from:0,to:2.5,lock:.2,step:.7,near:1.3,w:2.6,shape:Object.freeze({shape:'capsule',range:1.7,radius:.38,angle:.3}),shape2:Object.freeze({shape:'capsule',range:1.45,radius:.45,angle:.3})}),
+ crush:Object.freeze({windup:1.5,active:.14,recovery:2,k:2.6,from:0,to:3.8,lock:.42,step:1.9,near:1.2,w:1.8,shape:Object.freeze({shape:'capsule',range:1.6,radius:.65,angle:.5})})});
 /* 보스마다 한 줄. stage 'first' = R2460 무대, 'scenes' = R2951 장면 · sound 닿는 소리(없으면 칼 소리) · slam 빗나가면 땅을 치는 동작 · rage 광폭화(R205)한 뒤 받는 피해에 더 곱함 · look 이 보스만 다르게 올려다보기(보통, 안내가 떠 있을 때) · tough 난이도마다 받는 피해에 곱함(없으면 RULE.tough) */
 const BOSSES=Object.freeze({
  'dist00-boss':Object.freeze({stage:'first',moves:MOVES,sound:'r4131Blow_wood',slam:'crush,sweep',/* 광폭화 재생을 천천히 베는 사람도 이기게(R4109) */rage:1.5}),
@@ -91,7 +97,8 @@ const BOSSES=Object.freeze({
  /* 둘을 이어 싸우므로(R4117) 하나하나는 짧게 */'mb-ep1a08':Object.freeze({stage:'scenes',moves:WARD,sound:'',slam:'chop,crush',tough:Object.freeze({easy:2,normal:1.85,hard:1.5,hell:1.5})}),
  'ep1a08:maze-chief-r1':Object.freeze({stage:'scenes',moves:SURGEON,sound:'',slam:'crush',/* 이야기 끝 보스라 광폭화(R205)한다. 발록과 같은 까닭 */rage:2,tough:Object.freeze({easy:2.2,normal:2.1,hard:1.7,hell:1.7})})/* 감독과 이름표(nativeId)가 같아 제 id 로 */,
  'ep1a09|mb-ep1a10':Object.freeze({stage:'scenes',moves:NEEDLE,sound:'',slam:'chop,crush',tough:Object.freeze({easy:1.6,normal:1.45,hard:1.2,hell:1.2})})/* 다음 지역의 폐허핵과 이름표가 같아 지역까지 */,
- 'ep1a10|mb-ep1a10':Object.freeze({stage:'scenes',moves:CORE,sound:'',slam:'chop,crush',tough:Object.freeze({easy:1.6,normal:1.45,hard:1.2,hell:1.2})})});
+ 'ep1a10|mb-ep1a10':Object.freeze({stage:'scenes',moves:CORE,sound:'',slam:'chop,crush',tough:Object.freeze({easy:1.6,normal:1.45,hard:1.2,hell:1.2})}),
+ /* 뒤이어 루시퍼와 싸우므로(R4433) 짧게 */'mb-ep1a11':Object.freeze({stage:'scenes',moves:MASK,sound:'',slam:'crush',tough:Object.freeze({easy:2,normal:1.85,hard:1.5,hell:1.5})})});
 /* 다음 동작: 거리에 맞는 것 가운데 방금 쓴 것은 덜, 두 번 이어 쓴 것은 고르지 않는다. 멀면 내려찍기가 잦다 */
 function choose(d,last,r,M=MOVES){const rows=Object.entries(M).filter(([k,m])=>d>=m.from&&d<=m.to&&!(last[0]===k&&last[1]===k)).map(([k,m])=>[k,m.w*(last[0]===k?RULE.again:1)*(last[0]!==k&&last[1]!==k?1.5:1)*(k==='crush'&&d>2.6?3:1)]);
  let sum=rows.reduce((s,q)=>s+q[1],0),u=r*sum;for(const[k,w]of rows)if((u-=w)<=0)return k;return rows.at(-1)?.[0]||null;}
