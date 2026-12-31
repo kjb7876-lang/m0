@@ -8,9 +8,9 @@
 //  판정·피해·AI·저장·원본 자산은 바꾸지 않는다. 끄기: localStorage['storyworld.r4050.actorLight']='off'.
 (()=>{'use strict';
 if(window.__STORYWORLD_ACTOR_LIGHT_R4050__)return;
-const REV='R4050-actor-light-1',KEY='storyworld.r4050.actorLight';
-// reach: 면이 보는 쪽으로 몇 칸 떨어진 바닥의 빛을 읽나. hue: 물드는 정도. dark·bright: 밝기 폭. side: 큰 명암. rim: 가장자리 빛. foot·head: 발치와 머리의 밝기. sky: 어깨와 머리 윗선에 걸리는 옅은 하늘빛(까만 몸도 윤곽이 읽히게). lamp: 영웅이 들고 다니는 빛의 몫(곁에 선 몹의 영웅 쪽 면이 따뜻해진다). low·high: 명암을 모두 곱한 값의 바닥과 천장. form: 몹만, 왼쪽 위 볕의 그늘 쪽과 볕 쪽(몹은 원화를 스스로 비춰 온몸의 결이 같은 밝기라 덩어리가 안 읽혔다. 영웅은 제 그늘이 이미 있다)
-const RULE=Object.freeze({reach:1.15,hue:.7,dark:.86,bright:1.12,side:.85,rim:1,foot:.74,head:1.16,sky:.20,lamp:.6,low:.50,high:1.38,form:Object.freeze([.66,1.16])});
+const REV='R4050-actor-light-2',KEY='storyworld.r4050.actorLight';
+// reach: 면이 보는 쪽으로 몇 칸 떨어진 바닥의 빛을 읽나. hue: 물드는 정도. dark·bright: 밝기 폭. side: 큰 명암. rim: 가장자리 빛. foot·head: 발치와 머리의 밝기. sky: 어깨와 머리 윗선에 걸리는 옅은 하늘빛(까만 몸도 윤곽이 읽히게). lamp: 영웅이 들고 다니는 빛의 몫(곁에 선 몹의 영웅 쪽 면이 따뜻해진다). low·high: 명암을 모두 곱한 값의 바닥과 천장. dim·ink: 몸이 본디 까만 곳의 바닥(까만 거미는 그늘에서 더 까매지면 바닥에 묻혀 윤곽을 잃는다. 큰 명암은 밝은 면에만 깊게). form: 몹만, 왼쪽 위 볕의 그늘 쪽과 볕 쪽(몹은 원화를 스스로 비춰 온몸의 결이 같은 밝기라 덩어리가 안 읽혔다. 영웅은 제 그늘이 이미 있다)
+const RULE=Object.freeze({reach:1.15,hue:.7,dark:.86,bright:1.12,side:.85,rim:1,foot:.74,head:1.16,sky:.20,lamp:.6,low:.62,high:1.38,dim:.94,ink:Object.freeze([.06,.45]),form:Object.freeze([.66,1.16])});
 let on=true;try{on=localStorage.getItem(KEY)!=='off';}catch(_){}
 const stats={patched:0,scans:0,errors:0};let lastError=null;const fail=e=>{stats.errors++;lastError=String(e?.message||e).slice(0,200);};
 const three=()=>{const r=window.__STORYWORLD_PHASE1__?.controller?.state?.three;return r?.renderer&&r.scene&&r.T?r:null;};
@@ -23,19 +23,24 @@ function values(T){if(shared||broken)return shared;const P=window.__STORYWORLD_L
  return shared;}
 const strength=()=>shared?.r4050K.value.set(on?RULE.hue:0,on?RULE.side:0,on?RULE.rim:0,on?1:0);
 
+// 몸의 본디 밝기마다 그늘이 얼마나 깊어질 수 있나(셰이더의 식과 같다)
+const low=l=>{const [a,b]=RULE.ink,t=Math.min(1,Math.max(0,((Number(l)||0)-a)/(b-a)));return RULE.dim+(RULE.low-RULE.dim)*t*t*(3-2*t);};
+
 // ---- 셰이더 ----
 const f=v=>Number(v).toFixed(3),lmax=()=>Number(window.__STORYWORLD_LOCAL_LIGHT_R451__?.pure?.LMAX)||2;
-const HEAD=()=>`uniform float r451On,r451StageK;uniform sampler2D r451Map,r451Stage;uniform vec4 r451Box,r451StageBox,r451StageDim,r451Hero,r4050K;uniform vec3 r451Amb,r451HeroC;varying vec3 r4050P;
+// 빛 그림은 부드러워서, 몸 가운데의 빛은 꼭짓점에서 읽어 넘기고 점마다는 '보는 쪽' 한 번만 읽는다. 등진 쪽은 둘로 어림한다
+const AT=()=>`uniform float r451On,r451StageK;uniform sampler2D r451Map,r451Stage;uniform vec4 r451Box,r451StageBox,r451StageDim,r451Hero,r4050K;uniform vec3 r451Amb,r451HeroC;varying vec3 r4050P,r4050C;
 vec3 r4050At(vec2 q){vec3 l=vec3(0.);vec2 u=(q-r451Box.xy)*r451Box.zw;if(u.x>0.&&u.y>0.&&u.x<1.&&u.y<1.){vec4 s=texture2D(r451Map,u);if(s.a>.004)l=s.rgb/s.a*${f(lmax())};}
  if(r451StageK>0.){vec2 v=(q-r451StageBox.xy)*r451StageBox.zw,a=abs(v-.5);vec3 s=texture2D(r451Stage,v).rgb;l=l*mix(1.,.72,r451StageK)+s*s*(r451StageDim.w*r451StageK*(1.-smoothstep(.44,.5,max(a.x,a.y))));}
  return l+r451HeroC*(r451Hero.w*${f(RULE.lamp)}*(1.-smoothstep(0.,1.,length(q-r451Hero.xy)/max(r451Hero.z,.1))));}
-vec3 r4050Lit(vec3 c,vec3 n,float self){if(r451On<.5||r4050K.w<=0.)return c;const vec3 Y=vec3(.2126,.7152,.0722);
- vec3 w=(vec4(n,0.)*viewMatrix).xyz;vec2 h=w.xz*${f(RULE.reach)};vec3 a=r4050At(r4050P.xz+h),b=r4050At(r4050P.xz-h),e=r451Amb*mix(vec3(1.),r451StageDim.rgb,r451StageK)+(a+b)*.5;
+`;
+const HEAD=()=>AT()+`vec3 r4050Lit(vec3 c,vec3 n,float self){if(r451On<.5||r4050K.w<=0.)return c;const vec3 Y=vec3(.2126,.7152,.0722);
+ vec3 w=(vec4(n,0.)*viewMatrix).xyz;vec2 h=w.xz*${f(RULE.reach)};vec3 a=r4050At(r4050P.xz+h),b=max(r4050C*2.-a,0.),e=r451Amb*mix(vec3(1.),r451StageDim.rgb,r451StageK)+(a+b)*.5;
  float l=dot(e,Y),la=dot(a,Y),lb=dot(b,Y),key=dot(n,vec3(-.48,.66,.58));
  c*=mix(vec3(1.),clamp(e/max(l,.001),.45,1.6),r4050K.x*(1.15-.40*smoothstep(-.15,.65,key)));/* 그림의 볕(왼쪽 위)을 보는 면은 제 빛깔을 더 지키고, 그늘 쪽 면에 방의 빛깔이 깊이 스민다 */
  float g=clamp(mix(1.,l,.35),${f(RULE.dark)},${f(RULE.bright)}),d=min(r4050K.y,1.);
  g*=mix(1.,mix(${f(RULE.foot)},${f(RULE.head)},smoothstep(.05,1.35,r4050P.y))*mix(1.,mix(${f(RULE.form[0])},${f(RULE.form[1])},smoothstep(-.45,.75,key)),self),d);/* 머리와 어깨가 먼저 읽히고 발치로 갈수록 가라앉는다 */
- g*=1.+r4050K.y*clamp((la-lb)/(l+.12)*1.6,-.7,.8);c*=clamp(g,${f(RULE.low)},${f(RULE.high)});
+ g*=1.+r4050K.y*clamp((la-lb)/(l+.12)*1.6,-.7,.8);c*=max(clamp(g,${f(RULE.low)},${f(RULE.high)}),mix(${f(RULE.dim)},${f(RULE.low)},smoothstep(${f(RULE.ink[0])},${f(RULE.ink[1])},dot(c,Y))));
  float q=1.-clamp(abs(n.z),0.,1.);q*=q;c+=a/max(max(a.r,max(a.g,a.b)),.001)*(r4050K.z*q*smoothstep(.10,.90,la)*smoothstep(-.02,.30,la-lb*.8))*(1.-.6*max(c.r,max(c.g,c.b)));
  c+=e/max(l,.001)*(${f(RULE.sky)}*r4050K.z*q*smoothstep(.05,.70,w.y));
  return c;}
@@ -45,7 +50,7 @@ const SOFT=/\n c=min\(c,\.8\d\)\+/,TAIL='#include <premultiplied_alpha_fragment>
 function plant(s,glow){const v=s.vertexShader,g=s.fragmentShader;if(g.includes('r4050Lit(')||!v.includes(VERT))return false;let out=null;
  if(SOFT.test(g))out=g.replace(SOFT,m=>'\n c=r4050Lit(c,n,0.);'+m);
  else if(g.includes('#include <normal_fragment_begin>')&&g.includes(TAIL))out=g.replace(TAIL,()=>(glow?'{vec3 r4050B=gl_FragColor.rgb,r4050E=totalEmissiveRadiance;gl_FragColor.rgb=clamp(mix(r4050Lit(r4050B,normal,1.),r4050B,smoothstep(.03,.30,max(r4050E.r,max(r4050E.g,r4050E.b)))),0.,1.);}\n':'gl_FragColor.rgb=clamp(r4050Lit(gl_FragColor.rgb,normal,1.),0.,1.);\n')+TAIL);
- if(!out)return false;s.vertexShader='varying vec3 r4050P;\n'+v.replace(VERT,()=>VERT+'\nr4050P=(modelMatrix*vec4(transformed,1.)).xyz;');s.fragmentShader=HEAD()+out;return true;}
+ if(!out)return false;s.vertexShader=v.replace('void main(',()=>AT()+'void main(').replace(VERT,()=>VERT+'\nr4050P=(modelMatrix*vec4(transformed,1.)).xyz;r4050C=r451On>.5&&r4050K.w>0.?r4050At(r4050P.xz):vec3(0.);');s.fragmentShader=HEAD()+out;return true;}
 
 // ---- 재질 찾기 ----
 const TAG='|r4050',glows=m=>!!m.emissiveMap&&m.emissiveMap!==m.map,/* 눈·균열·유리처럼 스스로 빛나는 그림이 따로 있는 몹 */done=new WeakSet();
@@ -64,5 +69,5 @@ function wrap(){try{const r=three(),gl=r?.renderer;if(!gl||gl.r4050===MARK||type
  gl.render=function(scene,...a){if(on&&scene===three()?.scene)try{look(three());}catch(e){fail(e);}return base.call(this,scene,...a);};gl.r4050=MARK;}catch(e){fail(e);}}
 wrap();setInterval(wrap,500);
 function set(v){on=!!v;try{localStorage.setItem(KEY,on?'on':'off');}catch(_){}strength();return on;}
-window.__STORYWORLD_ACTOR_LIGHT_R4050__=Object.freeze({revision:REV,on:()=>on,set,pure:Object.freeze({RULE,plant,kindOf,/* 재 볼 때만 */values:()=>shared}),inspect:()=>({revision:REV,on,ready:!!shared,broken,stats:{...stats},lastError,GPUVerified:false})});
+window.__STORYWORLD_ACTOR_LIGHT_R4050__=Object.freeze({revision:REV,on:()=>on,set,pure:Object.freeze({RULE,low,plant,kindOf,/* 재 볼 때만 */values:()=>shared}),inspect:()=>({revision:REV,on,ready:!!shared,broken,stats:{...stats},lastError,GPUVerified:false})});
 })();

@@ -47,5 +47,11 @@ for(const [nm,o] of [['끔',{ls:{'storyworld.r4050.actorLight':'off'}}],['R451 �
 // ⑦ 셰이더 문맥이 바뀌어 끼울 자리가 없으면 원래 글로 둔다(검은 화면 방지)
 {const w=make(),m=MAT.hwando();w.scene.children.push(group('r1305-x',m));w.tick();const s={uniforms:{},vertexShader:'void main(){}',fragmentShader:'void main(){}'};m.onBeforeCompile(s);eq(s.fragmentShader,'void main(){}','끼울 자리가 없으면 그대로');eq(s.vertexShader,'void main(){}','꼭짓점 글도 그대로');}
 // ⑧ 연결: 사본·태그 순서·CI·공개 검사 목록
+// 어두운 몸(까만 거미)은 그늘에서 더 까매지지 않는다: 전투 시야에서는 윤곽이 먼저다(사용자 2026-12-31 "응 그방향으로 하고")
+{const w=make(),P=w.api.pure,Q=P.RULE,low=P.low;ok(typeof low==='function','몸 밝기마다 다른 바닥');if(low){for(const [l,lo,hi] of [[0,.88,1],[.03,.88,1],[.08,.82,1],[.5,Q.low,Q.low],[1,Q.low,Q.low]]){const v=low(l);ok(v>=lo-1e-9&&v<=hi+1e-9,'밝기 '+l+' 의 바닥 '+v);}
+  let last=9;for(let l=0;l<=1.0001;l+=.01){const v=low(l);ok(v<=last+1e-9&&v>=Q.low-1e-9&&v<=1,'밝을수록 그늘이 깊어짐 '+l.toFixed(2));last=v;}for(const bad of [NaN,-1,9])ok(low(bad)>=Q.low&&low(bad)<=1,'이상한 값 '+bad);}
+ const m=MAT.mob();w.scene.children.push(group('r1410-mob3d:x',m));w.tick();const g=compile(m,'mob');ok(/smoothstep\([\d.]+,[\d.]+,dot\(c,Y\)\)/.test(g.fragmentShader),'셰이더가 몸 밝기를 봄');
+ // 값싼 빛 읽기: 점마다 한 번(보는 쪽), 가운데 빛은 꼭짓점에서
+ const F=g.fragmentShader,at=F.slice(F.indexOf('vec3 r4050Lit(')),reads=count(at.slice(0,at.indexOf('return c;}')),'r4050At(');eq(reads,1,'점마다 빛 그림 읽기 한 번');ok(/r4050C=[^;]*r4050At\(r4050P\.xz\)/.test(g.vertexShader),'가운데 빛은 꼭짓점에서 읽음');ok(g.fragmentShader.includes('varying vec3 r4050P,r4050C;')&&g.vertexShader.includes('varying vec3 r4050P,r4050C;'),'두 셰이더가 같은 값을 넘김');}
 {const F='actor-light-r4050.js',h=rd('runtime-text/index.html'),ROOT=path.join(R,'..'),tag=f=>h.indexOf('<script src="./'+f+'"></script>');ok(fs.existsSync(path.join(R,'runtime-text',F))&&rd('runtime-text/'+F)===src,'원본 = 사본');ok(tag(F)>0&&tag(F)>tag('mob-ink-half-r3585.js')&&tag(F)>tag('mob-3d-hf-r1410.js'),'태그 순서');ok(fs.readFileSync(path.join(ROOT,'.github/workflows/pages.yml'),'utf8').includes('node r96/qa/r4050/r4050-cpu-check.cjs'),'CI 줄');ok(fs.readFileSync(path.join(ROOT,'scripts/verify-r96-public.py'),'utf8').includes(F),'공개 검사 목록');}
 console.log(`R4050 cpu-check ${fail?'FAIL':'OK'} ${n-fail}/${n}`);process.exit(fail?1:0);

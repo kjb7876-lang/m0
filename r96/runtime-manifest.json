@@ -19,8 +19,8 @@
     },
     {
       "path": "actor-light-r4050.js",
-      "bytes": 9192,
-      "sha256": "e12ce553b285f800adc4506ce1d0184519a1da4cfb23a877dd93b2930cb91b0d"
+      "bytes": 10015,
+      "sha256": "4364b85c1d4594090df2b89f706daa413cf5c3e26c199c7103f0855a821ae606"
     },
     {
       "path": "actor-tone-r453.js",
@@ -108754,7 +108754,7 @@
     }
   ],
   "fileCount": 21750,
-  "totalBytes": 3136787068,
+  "totalBytes": 3136787891,
   "webHTMLSha256": "4977783421b87c2660b07a18e37725ca3d9aaf94548b1c812eabf8b13d5108fc",
   "largest": [
     {
