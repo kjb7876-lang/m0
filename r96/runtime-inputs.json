@@ -20926,13 +20926,23 @@
     "assets/r3770/wall.webp",
     "assets/r3618/scene18.webp",
     "samong-scene-swap-r3618.js",
+    "assets/r3770/asphalt.webp",
+    "assets/r3770/carpet.webp",
     "assets/r3770/cobble.webp",
     "assets/r3770/cog.webp",
     "assets/r3770/epitaph.webp",
+    "assets/r3770/jangpan.webp",
     "assets/r3770/marble.webp",
+    "assets/r3770/order.webp",
+    "assets/r3770/roof.webp",
+    "assets/r3770/sixfold.webp",
+    "assets/r3770/skies.webp",
     "assets/r3770/taiji.webp",
+    "assets/r3770/tank.webp",
     "assets/r3770/twin.webp",
-    "assets/r3770/vortex.webp"
+    "assets/r3770/vortex.webp",
+    "assets/r3770/warmap.webp",
+    "assets/r3770/webskin.webp"
   ],
   "mediaPaths": [
     "assets/final42-r88/effects/081/atlas.png",
@@ -22007,5 +22017,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "fc0f46e7e67695cb62386bc05c5e8ec692adbc7029cbf0c605cf7168e39eda80"
+  "runtimeManifestSHA256": "538ae7c5e6befd162e0f0b7391090794ae9fee739f412156dec7e44bc6fb1f71"
 }

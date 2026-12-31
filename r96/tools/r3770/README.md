@@ -65,5 +65,15 @@
 | `assets/r3770/twin.webp` | 1024×1024 | `ground.py twin`(직접 제작) | 의존 신호 포식자 바닥 | 적용 |
 | `assets/r3770/cobble.webp` | 1024×1024 | `ground.py cobble`(직접 제작) | 코어 운반 집행자 바닥 | 적용 |
 | `assets/r3770/taiji.webp` | 1024×1024 | `ground.py taiji`(직접 제작) | 악몽왕 바닥 | 적용 |
+| `assets/r3770/asphalt.webp` | 1024×1024 | `ground.py asphalt`(직접 제작) | 역주행 목격자 바닥 | 적용 |
+| `assets/r3770/carpet.webp` | 1024×1024 | `ground.py carpet`(직접 제작) | 야간 감사관 바닥 | 적용 |
+| `assets/r3770/jangpan.webp` | 1024×1024 | `ground.py jangpan`(직접 제작) | 진술 봉쇄 인과핵 바닥 | 적용 |
+| `assets/r3770/roof.webp` | 1024×1024 | `ground.py roof`(직접 제작) | 파란불 집행체 바닥 | 적용 |
+| `assets/r3770/webskin.webp` | 1024×1024 | `ground.py webskin`(직접 제작) | 묶인 악몽 바닥 | 적용 |
+| `assets/r3770/tank.webp` | 1024×1024 | `ground.py tank`(직접 제작) | 지워지는 이름 바닥 | 적용 |
+| `assets/r3770/skies.webp` | 1024×1024 | `ground.py skies`(직접 제작) | 두 하늘 바닥 | 적용 |
+| `assets/r3770/warmap.webp` | 1024×1024 | `ground.py warmap`(직접 제작) | 두 가지 목표 바닥 | 적용 |
+| `assets/r3770/order.webp` | 1024×1024 | `ground.py order`(직접 제작) | 질서의 방벽 바닥 | 적용 |
+| `assets/r3770/sixfold.webp` | 1024×1024 | `ground.py sixfold`(직접 제작) | 하나의 뜻 바닥 | 적용 |
 
 밖에서 받은 그림이나 다른 게임의 자산은 쓰지 않았다. 해시는 `r96/runtime-manifest.json` 에 있다.
