@@ -37548,6 +37548,11 @@
       "sha256": "102883e7ec7304f400abd50b7e59b8ef3f0c1aa53ed8f7ffe3d2c8856f2bb79d"
     },
     {
+      "path": "assets/r1600/CREDITS.md",
+      "bytes": 775,
+      "sha256": "b37b80ea4e9d165e8f432623e274ecf81a101597e8b81f2951b03b888e14ebca"
+    },
+    {
       "path": "assets/r1600/ego-3d.glb",
       "bytes": 1522280,
       "sha256": "49e49c45207e4146a8332777935620d2b590322fb64fab7d19fcdf92a8fc51e9"
@@ -37559,8 +37564,8 @@
     },
     {
       "path": "assets/r1600/gunner-3d.glb",
-      "bytes": 1340496,
-      "sha256": "0d74babbde9d8fdba5988ffb6f3c18ba7b5a24a93907e55c50aaafb555301fb9"
+      "bytes": 1429244,
+      "sha256": "843ccf06f2606e7fcdc06e94aea1c42ff9ba55c472709dccec7f7b9b49a2d059"
     },
     {
       "path": "assets/r1600/gunner-flash.webp",
@@ -48594,8 +48599,8 @@
     },
     {
       "path": "assets/r2740/gunner-lod.bin",
-      "bytes": 40200,
-      "sha256": "e0cc47e627860af675d9e08b2d2e4dacfa06beeba5e9f8dbf81a6d4607dcc844"
+      "bytes": 39872,
+      "sha256": "ed92e7fa7698846aec7cb6826bef294c9d6a1570110dae21612c5199ff3cde80"
     },
     {
       "path": "assets/r2740/hunter-lod.bin",
@@ -105084,8 +105089,8 @@
     },
     {
       "path": "death-retry-r3958.js",
-      "bytes": 8441,
-      "sha256": "db60451a455d3db9c9893a0f50cef8f41ba661e2136da166d6e2141d7acb7592"
+      "bytes": 8643,
+      "sha256": "2a78b475abb3b0acaf03868a4f4ef6e2de6f670e7c344aae903596da227e95a4"
     },
     {
       "path": "decode-ahead-r1714.js",
@@ -105214,8 +105219,8 @@
     },
     {
       "path": "dream-press-r1677.js",
-      "bytes": 22273,
-      "sha256": "17be0cf79a2c7e2a19687d97a87c6aac81ed041eaa5f7118842cba2b9413078b"
+      "bytes": 23556,
+      "sha256": "01d4ef26687713875ebf7ae410954e6cac7fc2112787c9c1b29990830ddff4b8"
     },
     {
       "path": "dream-score-r1677-data.js",
@@ -106414,8 +106419,8 @@
     },
     {
       "path": "map-node-r1674.js",
-      "bytes": 29298,
-      "sha256": "33df687899ddaab2ce79e63a74cabedfcfdff5c9ac917ed3cf36b763b20b0d40"
+      "bytes": 29677,
+      "sha256": "1f6096b185a6675ab86e16d928376dca4035659f02310f5df97bc3c37898a68a"
     },
     {
       "path": "maps-palace-slum-r317.js",
@@ -108883,8 +108888,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 21776,
-  "totalBytes": 3138428092,
+  "fileCount": 21777,
+  "totalBytes": 3138519151,
   "webHTMLSha256": "8123e665e0d874474e476835bd9fb10104bbe3bbaf888addd4c22ddec36f1ce1",
   "largest": [
     {
