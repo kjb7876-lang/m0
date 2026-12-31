@@ -3,6 +3,7 @@
 //  "from":{동작:{src:다른 동작,bones:[…],only:"rotation"}}   그 뼈의 길을 다른 동작에서 가져온다
 //  "keys":{동작:{뼈:[[때,도,(in|out|lin)],…]}}  그 때부터 그 때까지 각도를 적는다("=" 은 본디 각도, "+20" 은 본디에서 더한 각도). in 은 점점 빠르게
 //  "mix":{동작:{keep:[뼈…],seg:[[동작,[[때,본디 때],…]],…]}}  토막마다 다른 동작의 다른 때에서 자세를 가져온다(당김 그림과 닿음 그림의 차례를 바꿀 때). keep 은 제자리
+//  "layer":{그림 번호:{뼈:앞으로 m}}   그 그림에서 그 뼈의 조각을 몸보다 앞에 그린다(손이 몸 앞으로 지나갈 때)
 //  "reach":{동작:{R:[[때,x,y,(ease),(팔꿈치 1|-1),(손 각도)],…],L:… 또는 '뼈,뼈,뼈':…}}  가슴에서 본 손 자리(키의 몇 배)로 어깨와 팔꿈치를 푼다. x 자리에 "=" 은 본디 자세
 //  "push":{동작:{뼈:배}}  그 뼈가 첫 자세에서 옮겨 간 거리를 몇 배로 한다(몸을 더 깊이 싣기)
 //  "cut"·"extra":{동작:값}  그림이 바뀌는 칸, 그 밖의 표
@@ -34,6 +35,8 @@ for(const c of names){const D=Math.max(...AN[c].listChannels().map(h=>{const t=h
  for(const q of touch){const {h,k}=A[q];let V=A[q].V;
   if(k==='rotation')V=V.map((q,i,W)=>i&&q.reduce((x,y,j)=>x+y*W[i-1][j],0)<0?(W[i]=q.map(x=>-x)):q);/* 네 값의 부호를 앞 키와 맞춘다 */
   set.push([c,h,T,V]);}}
+/* 그리는 앞뒤: 그 그림의 팔을 몸보다 앞으로 옮긴다(점의 z 가 곧 차례라 생김새는 그대로) */
+for(const [q,L] of Object.entries(S.layer||{}))for(const n of R.listNodes()){const sk=n.getSkin(),me=n.getMesh();if(!sk||!me)continue;const J=sk.listJoints().map(j=>j.getName()),k=sk.getInverseBindMatrices().getElement(0,[])[10];for(const p of me.listPrimitives()){const g=x=>p.getAttribute(x),po=g('POSITION'),st=g('TEXCOORD_1'),jo=g('JOINTS_0'),we=g('WEIGHTS_0');for(let i=0;i<po.getCount();i++){if(Math.round(st.getElement(i,[])[0]*32)!==+q)continue;const w=we.getElement(i,[]),b=J[jo.getElement(i,[])[w.indexOf(Math.max(...w))]],d=L[b];if(!d)continue;const v=po.getElement(i,[]);v[2]+=d/k;po.setElement(i,v);}}}
 const TI={};for(const [c,h,T,V] of set){const rot=V[0].length===4,s=a.createAnimationSampler().setInput(TI[c]??=a.createAccessor().setType('SCALAR').setArray(new Float32Array(T)).setBuffer(buf)).setOutput(a.createAccessor().setType(rot?'VEC4':'VEC3').setNormalized(rot).setArray(rot?Int16Array.from(V.flat(),x=>Math.round(x*32767)):Float32Array.from(V.flat())).setBuffer(buf)).setInterpolation('LINEAR');AN[c].addSampler(s);h.setSampler(s);}
 for(const [c,v] of Object.entries(S.vis||{}))CL[c].vis=v;
 for(const [c,v] of Object.entries(S.cut||{}))CL[c].cut=v;

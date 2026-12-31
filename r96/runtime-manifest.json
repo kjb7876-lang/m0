@@ -36934,8 +36934,8 @@
     },
     {
       "path": "assets/r1590/ep1b01-spirit-doctor-pastor.glb",
-      "bytes": 585296,
-      "sha256": "d9e667f90859d79f8ab5abae4bc7596d8304ab27cca973e6ea9d9ed16eb585f6"
+      "bytes": 574548,
+      "sha256": "2a35ca4cf65554e77b977a74beefc2373be75f9a1fba3a54fb3950455cbab4e0"
     },
     {
       "path": "assets/r1590/ep1b02-boss-sloth-man.glb",
@@ -37029,13 +37029,13 @@
     },
     {
       "path": "assets/r1590/ep1b08-boss-hotel-chairman.glb",
-      "bytes": 778464,
-      "sha256": "5399b0e14378441797165fe023c74a1902410d2c329327d4c4bcc3f71719af33"
+      "bytes": 801836,
+      "sha256": "583e6249d732ee05f1020cd7f4313453e8b625bb4e91eb7723bbba8c43e9fd93"
     },
     {
       "path": "assets/r1590/ep1b08-boss-kang-jaeheon.glb",
-      "bytes": 672128,
-      "sha256": "2198c1c223bc74831be10067986cf2b6720a882ca3585ba27655a0007733dafa"
+      "bytes": 672144,
+      "sha256": "d6bd626d4c453d6a5e931d095a2a394351ea9d22deff2a2006ba36c0ed8df160"
     },
     {
       "path": "assets/r1590/ep1b09-boss-compute-core.glb",
@@ -37279,8 +37279,8 @@
     },
     {
       "path": "assets/r1590/samong-ra-spirit-dogyeom.glb",
-      "bytes": 589600,
-      "sha256": "6acc35bb1f1d9ec97df82f49983d22a8307a22659a6548d1572219bd11159b4a"
+      "bytes": 580440,
+      "sha256": "f295d5e2a758e4330500da406a2a1911192d2bcbb2afa7fb8cfeadf807192135"
     },
     {
       "path": "assets/r1590/samong-rc-boss-judge.glb",
@@ -37339,18 +37339,18 @@
     },
     {
       "path": "assets/r1590/samong-s03-spirit-baek-jaein.glb",
-      "bytes": 600628,
-      "sha256": "1e742a19f4b608936c4ab8f9afe0fd2754c817cab494846f680dd056fb7cbed2"
+      "bytes": 591984,
+      "sha256": "0c2c9efd78181f649b6733e27512cf9d341a3ebbbac49f8c3efd3e541e06c8b9"
     },
     {
       "path": "assets/r1590/samong-s03-spirit-baek-taegang.glb",
-      "bytes": 578868,
-      "sha256": "e92f504d778c747454e54363754b2242687521cbdc6bddcc8ec00c6fbd745e04"
+      "bytes": 570124,
+      "sha256": "d0470d7990146343e1c2594ea7721d84dde4913c1fb06826044b243774440516"
     },
     {
       "path": "assets/r1590/samong-s03-spirit-han-siwoo.glb",
-      "bytes": 599548,
-      "sha256": "6b405453c8feecb4d6d1fe7f334f853043bf2915581fe161943f6f793db6e4d2"
+      "bytes": 590748,
+      "sha256": "db82da0803c4d31b903d4099092f46eb18fef28c5bc2574b79e429f78f19d8f2"
     },
     {
       "path": "assets/r1590/samong-s03-spirit-seo-muncheol.glb",
@@ -37364,8 +37364,8 @@
     },
     {
       "path": "assets/r1590/samong-s04-spirit-arin.glb",
-      "bytes": 621532,
-      "sha256": "8682fe2aa0c38c5da19402fc8026c41c7646af851e3d0e5a2bb13380c45ffa44"
+      "bytes": 614368,
+      "sha256": "950f308db1b4039cc3b50df4f5afadce154dafa6680d1157942225f4df746b05"
     },
     {
       "path": "assets/r1590/samong-s04-spirit-doyun.glb",
@@ -37429,8 +37429,8 @@
     },
     {
       "path": "assets/r1590/samong-s04-spirit-taegyeong.glb",
-      "bytes": 568768,
-      "sha256": "8e9b5311c18897bee5411ed25374cc614f80db21701592fe9e6d7e1365fea125"
+      "bytes": 560952,
+      "sha256": "25518f18af65e139fc1ef0fbafce2487b3594a91dceaf8960c04d4a6907ee81d"
     },
     {
       "path": "assets/r1590/samong-s05-spirit-jihyeon.glb",
@@ -37544,8 +37544,8 @@
     },
     {
       "path": "assets/r1590/u205-boss-reversal-admin.glb",
-      "bytes": 701964,
-      "sha256": "4d6221801357c233c53193b800c0eb6a020fee68556845b1a335f1319cff8cc9"
+      "bytes": 701576,
+      "sha256": "ed0b003d41efe4fcbba7822e4d0cd5261fd536a031b1b3008371a9175f5150f4"
     },
     {
       "path": "assets/r1590/u206-boss-migration-core.glb",
@@ -109259,7 +109259,7 @@
     }
   ],
   "fileCount": 21851,
-  "totalBytes": 3142166711,
+  "totalBytes": 3142128635,
   "webHTMLSha256": "10270ea793e14954d22839752113015e2ee50b72328163e8aeeac1bcea2b0049",
   "largest": [
     {

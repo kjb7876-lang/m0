@@ -4,6 +4,7 @@
 //  far   앞으로 뻗기: 닿을 때 손이 옆으로만 뻗지 않고 화면 위쪽(영웅 쪽)으로 간다
 //  in    모아 치기: 닿을 때 두 손이 양옆으로 벌어지지 않고 앞으로 모인다
 //  drop  머리 위로 든 짐: 닿을 때 이미 내려와 있다
+//  front 앞모습에서 두 팔은 몸보다 앞에 그려진다(내려친 손이 몸 뒤로 사라지지 않는다)
 //  node back-strike-cpu-check.cjs     DIR=폴더(이름표.glb 로 잰다)
 'use strict';
 const fs=require('node:fs'),path=require('node:path');const {modules,RT}=require('../r1590/stage.cjs'),{K}=require('./hands-cpu-check.cjs');
@@ -11,9 +12,9 @@ const RULE={goblinchief:{atk1B:{low:'R'},atk2B:{low:'R'}},kitchenOverseer:{atk1B
  // R4168: 당김에서 치켜들고, 닿을 때는 내려와 있다. from 은 당김 끝의 가장 낮은 높이, near 는 치지 않는 손이 옆으로 뻗는 한도
  ...Object.fromEntries(['thornWarden','sealedCore','rooftopcustodian','controller','wrongwaywitness','mammonBoy','hotelChairman','deepsurgeon'].map(k=>[k,{}])),
  ...Object.fromEntries(['memcensor','execcore','nightAuditor'].map(k=>[k,{atk1B:{low:'R'},atk2B:{low:'R'}}])),
- ...Object.fromEntries(['spiritHanSiwoo','spiritBaekTaegang','spiritBaekJaein','spiritDogyeom','spiritDoctorPastor','spiritArin','spiritTaegyeong'].map(k=>[k,Object.fromEntries(['F','B'].flatMap(v=>[['atk1'+v,{low:'R',near:{L:.27}}],['atk2'+v,{low:'RL'}]]))])),
- storyteller:{atk1B:{low:['hnR'],from:.1}},whiteguest:{atk1B:{low:'R'},atk2B:{low:'RL'}},mammonAdult:{atk1B:{low:'R'},atk2B:{low:'R'}},warmanager:{atk1B:{low:'R',from:.12},atk2B:{low:'R'}},gateframe:{atk2B:{low:'R'}},reversal:{atk2B:{low:'R',from:.17}},blueexecutor:{atk1B:{low:'R'}},nightmareking:{atk1B:{low:'R'}},cultseal:{atk1B:{low:'R'}},gate04:{atk1B:{low:'R'}},
- spiritRyuChan:{atk1B:{low:'R',from:.12},atk2B:{low:'R'}},messenger:{atk1B:{low:'wpn'},atk2B:{low:'wpn'}},cyborgChairman:{atk2B:{low:['h1','h2'],from:.18,to:.12}},kangjaeheon:{atk1B:{low:'R',from:-1,to:.04},atk2B:{low:'RL',from:-1,to:.04}}};
+ ...Object.fromEntries(['spiritHanSiwoo','spiritBaekTaegang','spiritBaekJaein','spiritDogyeom','spiritDoctorPastor','spiritArin','spiritTaegyeong'].map(k=>[k,Object.fromEntries(['F','B'].flatMap(v=>[['atk1'+v,{low:'R',near:{L:v==='B'?.18:.27},...(v==='F'?{front:1}:{})}],['atk2'+v,{low:'RL'}]]))])),
+ storyteller:{atk1B:{low:['hnR'],from:.1}},whiteguest:{atk1B:{low:'R'},atk2B:{low:'RL'}},mammonAdult:{atk1B:{low:'R'},atk2B:{low:'R'}},warmanager:{atk1B:{low:'R',from:.12},atk2B:{low:'R'}},gateframe:{atk2B:{low:'R'}},reversal:{atk1B:{low:'R',from:.17},atk2B:{low:'R',from:.17}},blueexecutor:{atk1B:{low:'R'}},nightmareking:{atk1B:{low:'R'}},cultseal:{atk1B:{low:'R'}},gate04:{atk1B:{low:'R'}},
+ spiritRyuChan:{atk1B:{low:'R',from:.12},atk2B:{low:'R'}},messenger:{atk1B:{low:'wpn'},atk2B:{low:'wpn'}},cyborgChairman:{atk2B:{low:['h1','h2'],from:.18,to:.12}},kangjaeheon:{atk1B:{low:'R'},atk2B:{low:'RL'}}};
 for(const [k,o] of Object.entries({thornWarden:['R','RL'],sealedCore:['R','RL'],rooftopcustodian:['RL'],controller:[0,'RL'],wrongwaywitness:['L','RL'],mammonBoy:['L','RL'],hotelChairman:['R','RL'],deepsurgeon:['R','R']}))o.forEach((q,i)=>{if(q)RULE[k][`atk${i+1}B`]={low:q,...(k==='deepsurgeon'?{from:.1}:k==='controller'?{from:.17}:{})};});
 (async()=>{const {T,GLTFLoader,MeshoptDecoder}=await modules();let n=0,bad=0;const ok=(v,t,x)=>{n++;if(!v){bad++;console.log('✗',t,x);}};
 for(const [id,R] of Object.entries(RULE)){const p=process.env.DIR&&path.join(process.env.DIR,id+'.glb'),b=fs.readFileSync(p&&fs.existsSync(p)?p:path.join(RT,K[id].glb)),L=new GLTFLoader();L.setMeshoptDecoder(MeshoptDecoder);const g=await L.parseAsync(b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength),'');
@@ -27,5 +28,6 @@ for(const [id,R] of Object.entries(RULE)){const p=process.env.DIR&&path.join(pro
   for(const [q,v] of Object.entries(r.near||{}))ok(Math.abs(h[q].x)<=v,`${t}: 치지 않는 손이 옆으로 뻗음(${q})`,f(h[q].x));
   if(r.far){ok(h[r.far].y>=r.up,t+': 닿을 때 영웅 쪽(위)으로 가지 않음',f(h[r.far].y));ok(Math.abs(h[r.far].x)<=r.side,t+': 닿을 때 옆으로만 뻗음',f(h[r.far].x));}
   if(r.in)ok(Math.abs(h.R.x-h.L.x)<=r.in,t+': 닿을 때 두 팔을 벌림',f(Math.abs(h.R.x-h.L.x)));
+  if(r.front){const vis=m.vis.filter(v=>v[0]<=m.hit+1e-6).pop()[1],v=new T.Vector3();let arm=9,body=-9;for(const q of M){const {uv1:U,position:P,skinIndex:J,skinWeight:W}=q.geometry.attributes;for(let i=0;i<P.count;i++){if(!vis.includes(Math.round(U.getX(i)*32)))continue;let j=0;for(let e=1;e<4;e++)if(W.getComponent(i,e)>W.getComponent(i,j))j=e;v.fromBufferAttribute(P,i);if(/^(arm|fore|hand)[RL]$/.test(q.skeleton.bones[J.getComponent(i,j)].name))arm=Math.min(arm,v.z);else body=Math.max(body,v.z);}}ok(arm>=body,t+': 팔이 몸 뒤에 그려짐',[arm,body]);}
   if(r.drop){let y=-9;for(let q=m.snap-.05;q<m.hit;q+=.03)y=Math.max(y,top(q));ok(top(m.hit)<y*(1-r.drop),t+': 닿을 때 아직 머리 위에 있음',f(top(m.hit)/y));}}}
 console.log(`R4167 앞뒤로 치기: ${n-bad}/${n}`+(bad?' 실패 '+bad:' 모두 통과'));process.exit(bad?1:0);})();
