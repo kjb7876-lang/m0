@@ -1168,7 +1168,9 @@ try{for(const k of Object.values(KINDS))if(!k.opt)for(const z of zones(k))key()?
 (function loop(){inst();if(!on())hideAll();requestAnimationFrame(loop);})();
 /** 2D·3D 단추(R1780)의 안내말에 쓰는 셈. loads 가 loaded+failed 보다 많으면 '불러오는 중': 모델을 받는 중이거나, 다 받았지만 하던 공격이 끝나기를 기다리는 중 */
 function tally(){const o={loads:0,loaded:[],failed:[],shown:0};for(const id in live){const L=live[id];if(L.echo||!here(id)||L.state==='idle'&&!L.tries)continue;o.loads++;if(L.state==='failed')o.failed.push(id);else if(L.state==='ready'&&(L.quad?.visible||!(clock()-L.held<500))){o.loaded.push(id);if(L.quad?.visible)o.shown++;}}return o;}
-window.__STORYWORLD_BOSS3D_R1590__=Object.freeze({revision:REV,on,quakeAt,heatAt,shows,kinds:Object.freeze(Object.fromEntries(Object.entries(KINDS).map(([k,v])=>[k,v.glb]))),warp,pump:inst,live:id=>live[id]||null,
+/** R4031 이 적의 새 3D: 'on' 보임 · 'load' 모델 오는 중 · 'wait' 맡았는데 안 보임 · 'no' 안 맡음(약한 기기·멈춤 때문에 2D 로 내린 것, 읽기 실패 포함) */
+function body3d(e){const k=kindOf(e),s=k&&seat(k,e);if(!s||!(guestOf(e)||wanted(k)&&here(k))||said()<=0&&(weak()||flat[s]!=null)||live[s]?.state==='failed')return 'no';return shows(e)?'on':live[s]?.state==='ready'?'wait':'load';}
+window.__STORYWORLD_BOSS3D_R1590__=Object.freeze({revision:REV,on,quakeAt,heatAt,shows,body3d,kinds:Object.freeze(Object.fromEntries(Object.entries(KINDS).map(([k,v])=>[k,v.glb]))),warp,pump:inst,live:id=>live[id]||null,
  /** 이 지역의 이 보스를 맡는 새 모델 파일(탑이 다음 층 것을 미리 받을 때). 없으면 null */glbFor:(name,zone)=>KINDS[find(name,zone)]?.glb||null,/** 손님(R2861) */invite,prepare,
  /** 완전 3D 탑(tower-boss3d-r2490.js)이 같은 몸·같은 동작을 자기 장면에 세울 때 쓰는 손잡이. find 는 glbFor 와 같은 규칙으로 표의 이름표를 찾는다 */rig:Object.freeze({ready:()=>!!T,kind:id=>KINDS[id]||null,find,modules,dress,stageOf,warm,frame,free}),
  /** 맞은 몸 밀기(R2654): shove(적, dx, dz, 세기 0~2, 굳는 초 0~.15) → 받았으면 true. dx·dz 는 맞은 힘이 향하는 게임 좌표 쪽. 굳었다가 그쪽으로 젖혀지며 밀리고 제자리로 온다. 그 한 대의 자동 밀림(hits)은 이것이 대신한다 */shove:shove9,
