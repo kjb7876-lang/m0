@@ -104994,8 +104994,8 @@
     },
     {
       "path": "disaster-r330.js",
-      "bytes": 141169,
-      "sha256": "d7d1cabe0e807298d77ee1949dea3b85da65ed1bb910875af7636adae5eac289"
+      "bytes": 142090,
+      "sha256": "4edd63d1e8d1ee0d6fe7625c0af8e9fe3c90d73762bf37108f1f16954f68ca8a"
     },
     {
       "path": "dist/phase1.js",
@@ -106084,8 +106084,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 6638674,
-      "sha256": "d980aee3f67c7df86bf1e0bbd25c45f4f6c1f1affd9e5cdd5a125ea3bcf00cd0"
+      "bytes": 6638718,
+      "sha256": "d59e4ae09e27b7896745fc9bee7db40d31b842cf7cfd3a8791abdcf164bb2323"
     },
     {
       "path": "ink-chars-r1090.js",
@@ -107924,8 +107924,8 @@
     },
     {
       "path": "skill-sig-r2401.js",
-      "bytes": 13757,
-      "sha256": "9656e024d84ae115419e7a79ad594a493c07a8a5126ca5498c1f364a5baafc31"
+      "bytes": 14305,
+      "sha256": "b8af9f891df084dd244a2ef5d99395d2411d9d607bd509379d81149b663237d9"
     },
     {
       "path": "skill-style-r972.js",
@@ -107959,8 +107959,8 @@
     },
     {
       "path": "slayer-blood-passive-r947.js",
-      "bytes": 30969,
-      "sha256": "cf31875692c351ed9ebee2a96dd7da23484ffb43bd3d518e0d01cb32018cb369"
+      "bytes": 32033,
+      "sha256": "3a6e9b1532107e57a30f4573412de80707db2163d89d88f6d3b4daea0bd24c02"
     },
     {
       "path": "slayer-blood-r425.js",
@@ -107996,6 +107996,11 @@
       "path": "sloth-throw-r1258.js",
       "bytes": 9575,
       "sha256": "f5e2ab8245feb8aeb3b0d919b3b093a0d2ccb8817cc7daa19f86835ab2913a15"
+    },
+    {
+      "path": "solid-fx-r4035.js",
+      "bytes": 23814,
+      "sha256": "3bd580a716b49fecf3b3ea7561d31cba99491e745e87dab04b0434051da0e398"
     },
     {
       "path": "spec-probe-r1434.js",
@@ -108728,9 +108733,9 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 21745,
-  "totalBytes": 3135467499,
-  "webHTMLSha256": "d980aee3f67c7df86bf1e0bbd25c45f4f6c1f1affd9e5cdd5a125ea3bcf00cd0",
+  "fileCount": 21746,
+  "totalBytes": 3135493890,
+  "webHTMLSha256": "d59e4ae09e27b7896745fc9bee7db40d31b842cf7cfd3a8791abdcf164bb2323",
   "largest": [
     {
       "path": "index.html",
