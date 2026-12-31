@@ -37548,6 +37548,11 @@
       "sha256": "102883e7ec7304f400abd50b7e59b8ef3f0c1aa53ed8f7ffe3d2c8856f2bb79d"
     },
     {
+      "path": "assets/r1600/CREDITS.md",
+      "bytes": 775,
+      "sha256": "b37b80ea4e9d165e8f432623e274ecf81a101597e8b81f2951b03b888e14ebca"
+    },
+    {
       "path": "assets/r1600/ego-3d.glb",
       "bytes": 1522280,
       "sha256": "49e49c45207e4146a8332777935620d2b590322fb64fab7d19fcdf92a8fc51e9"
@@ -37559,8 +37564,8 @@
     },
     {
       "path": "assets/r1600/gunner-3d.glb",
-      "bytes": 1340496,
-      "sha256": "0d74babbde9d8fdba5988ffb6f3c18ba7b5a24a93907e55c50aaafb555301fb9"
+      "bytes": 1429244,
+      "sha256": "843ccf06f2606e7fcdc06e94aea1c42ff9ba55c472709dccec7f7b9b49a2d059"
     },
     {
       "path": "assets/r1600/gunner-flash.webp",
@@ -48594,8 +48599,8 @@
     },
     {
       "path": "assets/r2740/gunner-lod.bin",
-      "bytes": 40200,
-      "sha256": "e0cc47e627860af675d9e08b2d2e4dacfa06beeba5e9f8dbf81a6d4607dcc844"
+      "bytes": 39872,
+      "sha256": "ed92e7fa7698846aec7cb6826bef294c9d6a1570110dae21612c5199ff3cde80"
     },
     {
       "path": "assets/r2740/hunter-lod.bin",
@@ -108743,8 +108748,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 21748,
-  "totalBytes": 3136768086,
+  "fileCount": 21749,
+  "totalBytes": 3136857281,
   "webHTMLSha256": "4e12b49e2bd9a2339481840976704055f3f2f43018a255d2b7d8f645c06065a3",
   "largest": [
     {
