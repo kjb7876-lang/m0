@@ -97,11 +97,15 @@ const SKIN=[CUT+' .r1244slash{display:none!important}','html.r3910-on #r1033Cuti
  /* 그어지는 순간의 칼금은 영웅 색으로 달아올랐다가 벌어지면서 눈 그림만 남는다 */
  CUT+' .r1244slit::after{content:"";position:absolute;inset:0;opacity:0;background:linear-gradient(180deg,transparent 4%,var(--k) 40%,#fff 48%,#fff 52%,var(--k) 60%,transparent 96%);-webkit-mask-image:linear-gradient(90deg,transparent,#000 16%,#000 84%,transparent);mask-image:linear-gradient(90deg,transparent,#000 16%,#000 84%,transparent);mix-blend-mode:screen}',
  ...[['awake','r3912SlitA','1.6s'],['passive','r3912SlitP','1.1s']].flatMap(([m,k,d])=>[`${CUT}${FULL}${m}"][data-lite="0"] .r1244slit{animation:${k} ${d} cubic-bezier(.2,.9,.2,1) forwards}`,`${CUT}${FULL}${m}"][data-lite="0"] .r1244slit::after{animation:${k}Hot ${d} linear forwards}`]),
+ /* 환도는 눈 그림이 거의 검어 회색 빛이 관처럼 두꺼워 보임 → 가운데 날만 */
+ CUT+'[data-form="hwando"] .r1244slit::after{background:linear-gradient(180deg,transparent 36%,color-mix(in srgb,var(--k) 38%,transparent) 46%,#fff 49.2%,#fff 50.8%,color-mix(in srgb,var(--k) 38%,transparent) 54%,transparent 64%)}',
+ /* 그어지는 동안은 칼금 전체가 밝고, 벌어지면서 가운데 날로 가늘어진다 */
+ '@keyframes r3912SlitABlade{0%,9%{transform:scaleY(8)}11%,100%{transform:scaleY(1)}}','@keyframes r3912SlitPBlade{0%,12%{transform:scaleY(8)}14%,100%{transform:scaleY(1)}}',...[['awake','r3912SlitA','1.6s'],['passive','r3912SlitP','1.1s']].map(([m,k,d])=>`${CUT}${FULL}${m}"][data-form="hwando"][data-lite="0"] .r1244slit::after{animation:${k}Hot ${d} linear forwards,${k}Blade ${d} linear forwards}`),
  /* 위아래 띠: 뒤의 글자가 비치던 색 띠 → 거의 검은 띠. 임팩트 그림은 띠 안쪽에만 */
  CUT+'[data-mode="awake"] .r1244bar{z-index:2;background:color-mix(in srgb,var(--i) 40%,#030204)}','@keyframes r3912Bar{0%{opacity:0;transform:scaleY(0)}8%,88%{opacity:1;transform:scaleY(1)}100%{opacity:0;transform:scaleY(0)}}',
  `${CUT}${FULL}awake"] .r1244bar{animation:r3912Bar 1.6s cubic-bezier(.2,.9,.2,1) forwards}`,
  '@keyframes r3912PlateR{0%,9%{opacity:0;transform:translateX(5vw)}22%{opacity:1;transform:translateX(0)}84%{opacity:1;transform:translateX(-1.2vw)}100%{opacity:0;transform:translateX(-2.4vw)}}',
- RIGHT.map(f=>`${CUT}[data-mode="awake"][data-form="${f}"] .r1244plate`).join(',')+'{left:auto;right:6vw;animation-name:r3912PlateR}'].join('\n');
+ RIGHT.map(f=>`${CUT}[data-mode="awake"][data-form="${f}"] .r1244plate`).join(',')+'{left:auto;right:6vw;animation-name:r3912PlateR}',CUT+'[data-mode="awake"][data-form="gunner"] .r1244plate{right:2.4vw}'].join('\n');
 let skin=null;function wear(){try{if(!skin){skin=document.createElement('style');skin.id='r3912Skin';skin.textContent=SKIN;document.head.appendChild(skin);}const c=root().classList;if(vis())c.add('r3910-skin');else c.remove('r3910-skin');}catch(e){fail(e);}}
 // ---- ③ 그림: 도형 대신 시트 ----
 const path=(k,f=form())=>DIR+k+'-'+f+'.webp',asked=new Map();

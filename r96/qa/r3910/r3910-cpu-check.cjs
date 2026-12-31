@@ -206,6 +206,12 @@ attempt('겉도는 그림 빼기',()=>{const css=s=>s.sb.document.head.children.
  const T={};for(const m of rd(path.join(SRC,'cinema-cutin-r1244.js')).matchAll(/^ (\w+):\{eye:.*?tilt:(-?\d+)/gm))T[m[1]]=+m[2];
  ok('각성 글이 눈 그림에 얹히지 않음: 기울기 음수 형상만 오른쪽',Object.keys(T).length===10&&Object.entries(T).every(([f,t])=>(t<0)===/right:/.test(rule(c,`html.r3910-skin #r1244Cine[data-mode="awake"][data-form="${f}"] .r1244plate`))),JSON.stringify(T));
 });
+// 심사 권고: 환도의 회색 빛은 눈이 벌어지기 시작하면 바로 가는 날이 됨(벌어지는 동안 관처럼 두꺼우면 안 됨), 기억사수 글은 더 오른쪽
+attempt('환도 칼날·기억사수 글',()=>{const t=rd(path.join(SRC,'samong-awake-r3910.js'));
+ for(const k of ['A','P']){const o=JSON.parse(new RegExp(`slitKf\\('r3912Slit${k}',(\\[[^\\]]+\\])`).exec(t)[1]),b=new RegExp(`r3912Slit${k}Blade\\{0%,(\\d+)%\\{transform:scaleY\\((\\d+)\\)\\}(\\d+)%,100%\\{transform:scaleY\\(1\\)`).exec(t);
+  ok(`${k}: 그어지는 동안 굵고 벌어지기 시작하면 가는 날`,!!b&&+b[1]>=o[0]&&+b[2]>=6&&+b[3]<=o[1]+1&&+b[3]<o[2]);}
+ ok('기억사수 글은 다른 형상보다 오른쪽',+/data-form="gunner"\] \.r1244plate\{right:([\d.]+)vw/.exec(t)[1]<6);
+});
 // 소환된 슬레이어의 갈라지는 땅(R108 fissure)이 여러 겹 더해져 각성 화면을 하얗게 덮던 것(EGO 각성 촬영에서 확인)
 attempt('갈라진 땅의 하얀 덩어리',()=>{const eden=rd(path.join(SRC,'fx-eden-r108.js')),src=/PRE\.fissure=([\s\S]*?return true;\});/.exec(eden)?.[1]||/PRE\.fissure=([\s\S]*?\n return true;\});?/.exec(eden)[1].replace(/;$/,'');
  const run=live=>{const L=[],ctxs={window:{__STORYWORLD_SAMONG_AWAKE_R3910__:live==null?undefined:{live:()=>live}},ready:()=>true,NEED:{},heroOf:()=>({}),tierK:()=>1,screenAngle:a=>a,rnd:()=>.5,P:(x,y)=>({x,y}),smooth:v=>Math.max(0,Math.min(1,v)),S(){},lowFx:()=>false,reduced:()=>false,clipU:(n,v,x,y,h,o)=>{L.push(o.alpha);return true;},Math};
