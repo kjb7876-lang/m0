@@ -13,10 +13,10 @@ const REV='R4093-boss-duel-1',KEY='storyworld.r4093.duel';
 const G=(f,d)=>{try{const v=f();return v===undefined?d:v;}catch(_){return d;}},hyp=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),turn=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a));
 /* windup 예고 · active 닿는 동안 · recovery 빈틈 · again 둘째 타 · k 피해 배수 · from/to 고를 수 있는 거리 · lock 닿기 몇 초 전에 겨냥을 멈추나 · step 내딛는 거리 */
 const MOVES=Object.freeze({
- chop:Object.freeze({windup:.58,active:.14,recovery:.75,k:1.4,from:0,to:2.5,lock:.2,step:.45,w:3.6,shape:Object.freeze({shape:'arc',range:2.15,radius:.22,angle:.62})}),
- sweep:Object.freeze({windup:.91,active:.18,recovery:1.1,k:2.05,from:0,to:2.9,lock:.25,step:.35,w:2.4,shape:Object.freeze({shape:'arc',range:2.6,radius:.22,angle:1.3})}),
- twin:Object.freeze({windup:.73,active:.14,recovery:1.2,again:.55,k:1.2,from:0,to:2.7,lock:.18,step:.5,w:2.2,shape:Object.freeze({shape:'arc',range:2.25,radius:.22,angle:.75})}),
- crush:Object.freeze({windup:1.42,active:.16,recovery:1.9,k:3.3,from:0,to:4.4,lock:.42,step:1.1,w:1.6,shape:Object.freeze({shape:'capsule',range:2.7,radius:.72,angle:.5})})});
+ chop:Object.freeze({windup:.58,active:.14,recovery:.75,k:1.33,from:0,to:2.5,lock:.2,step:.45,w:3.6,shape:Object.freeze({shape:'arc',range:2.15,radius:.22,angle:.62})}),
+ sweep:Object.freeze({windup:.91,active:.18,recovery:1.1,k:1.95,from:0,to:2.9,lock:.25,step:.35,w:2.4,shape:Object.freeze({shape:'arc',range:2.6,radius:.22,angle:1.3})}),
+ twin:Object.freeze({windup:.73,active:.14,recovery:1.2,again:.55,k:1.14,from:0,to:2.7,lock:.18,step:.5,w:2.2,shape:Object.freeze({shape:'arc',range:2.25,radius:.22,angle:.75})}),
+ crush:Object.freeze({windup:1.42,active:.16,recovery:1.9,k:3.1,from:0,to:4.4,lock:.42,step:1.1,w:1.6,shape:Object.freeze({shape:'capsule',range:2.7,radius:.72,angle:.5})})});
 const RULE=Object.freeze({rest:Object.freeze([.28,.58]),after:Object.freeze([.9,1.2,.75]),stagger:1.2,near:2.1,close:1.85,back:.95,/* 카메라: 둘 사이로 기우는 몫, 위로 올리는 몫(칸), 가장 큰 기울기, 따라가는 때(초) */look:Object.freeze({pair:.4,up:.38,max:1.9,tau:.4}),turn:5.5,roots:Object.freeze([4,5]),rootRoom:1.9,quiet:1.2,again:.45,shut:.32,/* 난이도마다 버티는 힘(받는 피해에 곱함). 쉬움은 그대로 */tough:Object.freeze({easy:1,normal:.48,hard:.4,hell:.4})});
 /* 다음 동작: 거리에 맞는 것 가운데 방금 쓴 것은 덜, 두 번 이어 쓴 것은 고르지 않는다. 멀면 내려찍기가 잦다 */
 function choose(d,last,r){const rows=Object.entries(MOVES).filter(([k,m])=>d>=m.from&&d<=m.to&&!(last[0]===k&&last[1]===k)).map(([k,m])=>[k,m.w*(last[0]===k?RULE.again:1)*(last[0]!==k&&last[1]!==k?1.5:1)*(k==='crush'&&d>2.6?3:1)]);
@@ -85,8 +85,8 @@ function install(){if(installed||typeof tickEnemies!=='function')return installe
   try{e.phaseAge=0;think(e,dt);}catch(q){fail(q);}return r;},b);}
  if(typeof hitEnemy==='function'){const b=hitEnemy;hitEnemy=like(function(e,v,...a){let k=1;try{if(S&&e===S.e&&v>0&&e.hp>0&&scene()){const o=opened(e);k=(o?1:RULE.shut)*(RULE.tough[G(()=>room.difficultyR63,'normal')]??RULE.tough.normal);o?stats.deep++:stats.shallow++;}}catch(x){fail(x);}return b.call(this,e,v*k,...a);},b);}
  /* 가시 박힘은 .5초마다 체력 .1%쯤인데 큰 한 대와 똑같이 맞는 소리·흔들림·움찔이 나서, 정작 맞은 순간이 묻혔다. 체력은 그대로 깎는다 */
- if(typeof hurt==='function'){const b=hurt;hurt=like(function(v,src,...a){if(!(on&&S&&src?.r87ThornDot))return b.call(this,v,src,...a);const sh=G(()=>shake,0),snd=sound,p=G(()=>player,null),an=p?.hurtAnim;sound=function(k,...q){return k==='hurt'?undefined:snd.call(this,k,...q);};
-  try{return b.call(this,v,src,...a);}finally{sound=snd;G(()=>{shake=sh;});if(p&&p.hp>0)p.hurtAnim=an;}},b);}
+ if(typeof hurt==='function'){const b=hurt;hurt=like(function(v,src,...a){if(!(on&&S&&src?.r87ThornDot))return b.call(this,v,src,...a);const sh=G(()=>shake,0),snd=sound,p=G(()=>player,null),an=p?.hurtAnim,gd=p?.guard,pr=p?.parry;/* 가시는 막기·받아치기로 세지 않는다: 누른 순간 겹치면 받아치기를 먹고 문지기가 공짜로 휘청였다 */if(p){p.guard=false;p.parry=0;}sound=function(k,...q){return k==='hurt'?undefined:snd.call(this,k,...q);};
+  try{return b.call(this,v,src,...a);}finally{sound=snd;if(p&&p.hp>0){p.guard=gd;p.parry=pr;}G(()=>{shake=sh;});if(p&&p.hp>0)p.hurtAnim=an;}},b);}
  if(typeof drawEnemy==='function'){const b=drawEnemy;drawEnemy=like(function(e,...a){const C=S&&e===S.e&&on&&e.hp>0?G(()=>ctx.commands,null):null,n=C?.length||0,r=b.call(this,e,...a);if(C)try{tidy(C,n);}catch(x){fail(x);}return r;},b);}
  if(typeof drawEffect==='function'){const b=drawEffect;drawEffect=like(function(f,...a){if(S&&f?.type==='sigil'&&clicked(f))return;return b.call(this,f,...a);},b);}
  return true;}
