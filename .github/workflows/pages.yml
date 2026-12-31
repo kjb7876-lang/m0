@@ -2882,6 +2882,7 @@ jobs:
           node r96/qa/r4050/r4050-cpu-check.cjs
           node r96/qa/r4050/r4051-cpu-check.cjs
           node r96/qa/r4050/r4052-cpu-check.cjs
+          node r96/qa/r4050/r4053-cpu-check.cjs
           node r96/qa/r3770/r3770-cpu-check.cjs
           node r96/qa/r3740/r3740-cpu-check.cjs
           node r96/qa/r3740/r3740-zones-check.cjs
