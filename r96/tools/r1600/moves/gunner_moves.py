@@ -14,18 +14,18 @@ ER=(.75,-.55,-.35);EL=(.45,-.85,-.10)
 _n=lambda f:1/max(f(np.linspace(0,.5,2001)))
 _rc=lambda t:np.where(t>0,np.exp(-np.maximum(t,0)/.060)-np.exp(-np.maximum(t,0)/.008),0.)
 _cl=lambda t:np.where(t>0,np.exp(-np.maximum(t,0)/.062)*np.sin(2*np.pi*np.maximum(t,0)/.34),0.)
-_bd=lambda t:np.where(t>0,np.exp(-np.maximum(t,0)/.120)-np.exp(-np.maximum(t,0)/.028),0.)
+_bd=lambda t,k=.120:np.where(t>0,np.exp(-np.maximum(t,0)/k)-np.exp(-np.maximum(t,0)/.028),0.)
 N_=[_n(f) for f in(_rc,_cl,_bd)]
 class Gun(Rifle):
     """kicks: list of (t, strength, side). strength 1 = one round from the shoulder"""
-    kicks=();shake=();BACK=.052;CLIMB=8.5;ROCK=5.5;GIVE=.022;TURN=1.;ROLL=-.6;WAIT=.005        # WAIT: the frame that shows the shot is still the aimed pose
+    kicks=();shake=();BACK=.052;CLIMB=8.5;ROCK=5.5;GIVE=.022;TURN=1.;ROLL=-.6;HOLD=.120;WAIT=.005        # WAIT: the frame that shows the shot is still the aimed pose
     def kick(s,t):
         a=np.zeros(4)
         for k in s.kicks:
-            t0,p=k[:2];sd=k[2] if len(k)>2 else 1.
+            t0,p=k[:2];sd=k[2] if len(k)>2 else 1.;b=k[3] if len(k)>3 else 1.        # b: how much of the blow the body itself takes (the heavy round throws him with its own keys)
             for d in((0,-s.T,s.T) if s.cyc else (0,)):
                 u=t-t0-d-s.WAIT
-                if u>0:a+=p*np.array([_rc(u)*N_[0],_cl(u)*N_[1],_bd(u)*N_[2],_cl(u)*N_[1]*sd])
+                if u>0:a+=p*np.array([_rc(u)*N_[0],_cl(u)*N_[1],b*_bd(u,s.HOLD)*_n(lambda f:_bd(f,s.HOLD)),_cl(u)*N_[1]*sd])
         return a
     def _c(s,k,t,d):
         v=np.array(super()._c(k,t,d),float)
@@ -82,8 +82,8 @@ def chain():
     """six rounds and two echoes, in step with the game: every third press fires once more .15 s later.
     a seventh, outside the round, is a double from the plain stance: it opens the fight when the count says double, so that he never drops into a crouch out of nowhere.
     standing shot, a gliding step into the second, a low double | the heavy one that drives him back with the muzzle to the sky, a side step with the rifle canted, a double that walks him back"""
-    m=newg(T*7,cyc=True);m.smooth=False;m.BACK=.053;m.CLIMB=8.8;m.ROCK=6.2;m.GIVE=.025;m.lead.update(pel=.016,pr=.018,sp=.008,hd=0.);K=K_(m,dict(AIM,pel=(0,-.056,.014)));h=HIT
-    m.kicks=[(h,1.),(T+h,1.1),(2*T+h,.95),(2*T+h+.15,1.05),(3*T+h,1.80,-1.),(4*T+h,1.05,.4),(5*T+h,.95),(5*T+h+.15,1.2,-.6),(6*T+h,1.),(6*T+h+.15,1.2,.5)]
+    m=newg(T*7,cyc=True);m.smooth=False;m.BACK=.055;m.CLIMB=10.5;m.ROCK=17.;m.GIVE=.130;m.TURN=1.7;m.HOLD=.07;m.lead.update(pel=.016,pr=.018,sp=.008,hd=0.);K=K_(m,dict(AIM,pel=(0,-.056,.014)));h=HIT
+    m.kicks=[(h,1.),(T+h,1.1),(2*T+h,.95),(2*T+h+.15,.95),(3*T+h,1.4,-1.,.36),(4*T+h,1.05,.4),(5*T+h,.95),(5*T+h+.15,1.,-.6),(6*T+h,1.),(6*T+h+.15,1.2,.5)]
     H4,U4=(.335,78,40),(.350,94,26)
     K(0);K(h);K(.20,pel=(0,-.068,.004),sp=(-9,5,-1))
     K(.34,pel=(.012,-.105,.095),pr=(-30,7,2),sp=(-6,9,0),hd=(-3,9,-13),bw=(2,3.5,3))

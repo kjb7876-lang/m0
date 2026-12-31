@@ -298,9 +298,21 @@ function size35(e,cmds,st0){if(!u35||!e||e.persona||e.disabled)return;const D=en
  const h=ownH(e,cmds,st0,false,null,!!D),q=BK.get(e);if(q)q.h=h;const k=D&&s&&s.ref?(q?q.k:1)||1:bossK(e,h);if(!(k>1.001))return;const G=project(e.x,e.y);if(!G)return;const grow=p=>[G.x+(p[0]-G.x)*k,G.y+(p[1]-G.y)*k];
  for(let i=st0;i<cmds.length;i++){const c=cmds[i];if(!c||c.r1435B||c.owner?.kind!=='enemy'||!Array.isArray(c.points))continue;c.points=c.points.map(grow);moveClips(c,grow);c.r1435B=k;
   if(c.r1377Vis>0){c.r1377Vis*=k;if(Array.isArray(c.r1377Foot))c.r1377Foot=[G.x+(c.r1377Foot[0]-G.x)*k,G.y+(c.r1377Foot[1]-G.y)*k];}}}
+/* R4031(사용자 12-31 "필요할 때만 받기"): 3D 몸(R1410·R1590)이 서는 몹은 2D 명령이 자리·키를 재는 데만 쓰이고 화면에는 안 그려진다 → 서 있는 시트 한 장만 받는다.
+   3D 가 꺼졌거나 그 몹의 3D 가 없으면 바로, 모델이 10초 넘게 안 오거나 몸이 4초 넘게 안 보이면(마릿수 한도) 그때 나머지를 모두 받아 예전대로 그린다. 끄기: localStorage storyworld.r4031.lite=off */
+let lite31=true;try{lite31=localStorage.getItem('storyworld.r4031.lite')!=='off';}catch(_){}
+const standKey=D=>D.sheets?.idle_side?'idle_side':D.full?(D.sheets?.[(D.neutral||{}).k||'walk_side']?(D.neutral||{}).k||'walk_side':D.sheets?.atk_side?'atk_side':null):null;
+const M10=()=>window.__STORYWORLD_MOB3D_R1410__,B90=()=>window.__STORYWORLD_BOSS3D_R1590__;
+/** 이 몹의 3D: 'on' 보임 · 'load' 모델 오는 중 · 'wait' 모델은 있는데 안 보임 · 'new' 아직 안 고름 · 'no' 없음 */
+function body31(e){try{const m=M10();if(!lite31||m?.host3d?.()!==true)return 'no';const a=m.body3d(e),b=B90()?.body3d?.(e)||'no';for(const k of ['on','load','wait','new'])if(a===k||b===k)return k;}catch(_){}return 'no';}
+const lane31=()=>{try{return lite31&&M10()?.lane?.()===true;}catch(_){return false;}};
+const LIMIT31={load:10,wait:4,new:1.5};
+function light(e,s,D,t,drawn){if(s.pre===1||!standKey(D))return false;const b=body31(e);if(b==='no')return false;const dt=Math.max(0,Math.min(.1,t-(s.t31??t)));s.t31=t;s.gone31=b==='on'?0:(s.gone31||0)+(drawn?dt:0)/* 화면 밖이라 그리지 않는 동안은 세지 않는다 */;return !(s.gone31>LIMIT31[b]);}
+const loadSheet=(D,S)=>{img(S.path);if(D.phaseDark)img(D.phaseDark+String(S.path).slice(String(S.path).lastIndexOf('/')+1));};
+function sheetsFor(D,lite){const k=lite?standKey(D):null;return k?[D.sheets[k]]:Object.values(D.sheets||{});}
 function post(e,cmds,st0){const D=entry(e);if(!D)return;stats.posts++;const s=stOf(e),t=T();track(e,s);
- /* 처음 본 몹이면 시트를 모두 미리 불러 둔다(첫 위 공격이 엔진 그림으로 새지 않게) */if(!s.pre){s.pre=1;for(const S of Object.values(D.sheets||{})){img(S.path);if(D.phaseDark)img(D.phaseDark+String(S.path).slice(String(S.path).lastIndexOf('/')+1));}}
- const c=bodyCmd(cmds,st0);if(!c)return;
+ /* 처음 본 몹이면 시트를 모두 미리 불러 둔다(첫 위 공격이 엔진 그림으로 새지 않게) */const c=bodyCmd(cmds,st0),lite=light(e,s,D,t,!!c);if(lite?!s.pre:s.pre!==1){if(!lite&&s.pre===2)stats.filled31=(stats.filled31||0)+1;s.pre=lite?2:1;s.was31||=lite;for(const S of sheetsFor(D,lite))loadSheet(D,S);}
+ if(!c)return;
  if(!(e.hp>0)){/* R1736 흐려지는 동안은 마지막 자세·좌우 그대로 */if(s.fin&&s.ref&&place(e,s,D,c,...s.fin,cmds,st0))stats.falling=(stats.falling||0)+1;return;}
  // 엔진이 e.attack 없이 공격 그림만 바꾸는 몹(표 atkArt) — 그 그림이 보이는 동안을 한 번의 공격으로 읽는다
  const src=srcOf(c),aa=Array.isArray(D.atkArt)&&D.atkArt.some(b=>src.includes(b));if(aa&&!s.artAtk)s.artT0=t;s.artAtk=aa;
@@ -322,6 +334,8 @@ function post(e,cmds,st0){const D=entry(e);if(!D)return;stats.posts++;const s=st
  /* R1395 전면 재설계 몹(표 full=1): 새 시트에 대기·피격(또는 그 방향)이 없으면 옛 엔진 원화 대신 같은 배우 새 시트의 중립 칸(표 neutral, 기본 walk_side 0칸)을
     같은 몸 키·발 줄로 — Dots QA "필수 6장만이면 대기·첫 피격에 이전 원화가 선택됨". 좌우는 R444 얼굴 방향(공격 중이면 휘두르는 쪽) */
  if(!S&&D.full){const N=D.neutral||{k:'walk_side',f:0},NS=D.sheets[N.k]||D.sheets.atk_side;if(NS){S=NS;f=Math.max(0,Math.min(NS.n-1,N.f|0));sg=a&&s.adir==='side'?s.asg:faceSg(e,D,s.ref.flip);k=(k||'idle_side').split('_')[0]+'_n';}}
+ /* R4031: 서 있는 시트만 받은 몹은 무엇을 하든 그 칸으로(3D 몸의 자리와 키). 나머지를 막 받기 시작한 몹도 그 시트가 올 때까지는 서 있는 그림 */
+ if(lite||s.was31&&S&&!img(S.path)){const q=standKey(D);S=D.sheets[q];f=q==='idle_side'?Math.floor(t*(S.fps||6))%S.n:Math.max(0,Math.min(S.n-1,(D.neutral?.f)|0));sg=a&&s.adir==='side'?s.asg:!a&&s.move>.5&&s.dir==='side'?s.sideSg:faceSg(e,D,s.ref.flip);if(lite)stats.lite31=(stats.lite31||0)+1;}
  /* 대기 시트가 없는 보스가 서 있는데 엔진이 대기 그림이 아닌 그림(패턴 연출 그림 — 분노의 귀 p2 연기 손 같은 다른 형체)을 몸으로 그리면 마지막 대기 그림 유지(R1377b QA) */
  const odd=!D.anyRef&&!a&&!hurt&&k==='idle_side'&&!idleOf(D,c);
  if(!S){if((odd||blocked(D,c))&&holdIdle(e,s,c,cmds,st0,k.split('_')[0],a)){last={id:e.nativeId,k,hold:true};return;}const fit=!idleOf(D,c)&&fitEngine(e,s,c);last={id:e.nativeId,why:'no-sheet',k,fit};return;}
@@ -351,7 +365,7 @@ function wants(e){return !!entry(e);}
 let warmRoom=null,warmRoster=null;stats.warmed=0;
 function warm(){try{if(!prefs.on||typeof room!=='object'||!room)return;const ros=room.survivalR600?.roster||null;if(room===warmRoom&&ros===warmRoster)return;warmRoom=room;warmRoster=ros;
  const L=[...(room.enemies||[])];if(ros)for(const k of ['normal','mid','boss','finaleBoss']){const v=ros[k];if(Array.isArray(v))L.push(...v);else if(v)L.push(v);}
- const seen=new Set();const warmD=D=>{if(!D)return;for(const S of Object.values(D.sheets||{})){const p=S&&S.path;if(!p||seen.has(p))continue;seen.add(p);img(p);if(D.phaseDark)img(D.phaseDark+String(p).slice(String(p).lastIndexOf('/')+1));stats.warmed++;}};
+ const seen=new Set();const lite=lane31(),warmD=D=>{if(!D)return;for(const S of sheetsFor(D,lite)){const p=S&&S.path;if(!p||seen.has(p))continue;seen.add(p);img(p);if(D.phaseDark)img(D.phaseDark+String(p).slice(String(p).lastIndexOf('/')+1));stats.warmed++;}};
  const DD=DATA(),zz=room.id?String(room.id):'';
  for(const e of L){if(!e||typeof e!=='object')continue;warmD(entry({...e,hp:Math.max(1,+e.hp||1)}));
   /* R1504: 명단 중간보스('중간보스 · 쓰러진 수호병')는 명단 nativeId(dist03-s1)로는 일반 몹 표가 잡히지만 실제로 나올 땐 증원 id(dist03-s1-w1-r1)라 이름 표(중간보스 시트)로 간다 → 이름 표도 함께 미리 받는다(처음 나올 때 옛 그림 1~3프레임) */
@@ -359,7 +373,7 @@ function warm(){try{if(!prefs.on||typeof room!=='object'||!room)return;const ros
 /* R1504d: 일기토(무한생존 포탈 보스전) 문이 열릴 때·들어갈 때 그 보스의 시트를 미리 받는다 — 방이 바뀐 뒤에야 받기 시작해 등장 직후 1.5초 동안 보스가 투명해지던 것을 줄인다.
    보스 방(host 지역)은 아직 room 이 아니라 entry() 를 못 쓰므로 표를 id@지역·이름으로 직접 찾는다. */
 function warmDuel(id,name,zone){try{const D=DATA(),seen=new Set(),zs=[zone,room&&room.id].filter(Boolean).map(String),nm=String(name||'').replace(/^중간보스\s*·\s*/,'');let n=0;
- const put=R=>{if(!R)return;for(const S of Object.values(R.sheets||{})){const p=S&&S.path;if(!p||seen.has(p))continue;seen.add(p);img(p);if(R.phaseDark)img(R.phaseDark+String(p).slice(String(p).lastIndexOf('/')+1));n++;}};
+ const lite=lane31(),put=R=>{if(!R)return;for(const S of sheetsFor(R,lite)){const p=S&&S.path;if(!p||seen.has(p))continue;seen.add(p);img(p);if(R.phaseDark)img(R.phaseDark+String(p).slice(String(p).lastIndexOf('/')+1));n++;}};
  for(const z of zs){put(D[String(id)+'@'+z]);if(nm)put(byName(D,z,nm));}put(D[String(id)]);if(nm)put(named1452(D,nm));
  /* R2171: 사몽 단계(sm1006:) 보스의 전용 표는 열쇠가 '@samongboss:' 라 아래 훑기에서 빠져, 문이 열려도 받지 않고 처음 나올 때 옛 그림이 보였다 → entry() 와 같은 차례로 찾는다.
     이름은 똑같을 때만 — 서로 포함되기만 해도 받던 것은 '총지배인'이 맘몬 둘, '미카엘라'가 악성 사념체, '파란불'이 역주행 목격자 시트까지 받게 했다 */
@@ -387,7 +401,7 @@ function tight(path,c){const im=c&&img(path);if(!im)return c||null;const k=path+
   for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(d[(y*n+x)*4+3]>16){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;}
   if(x1>x0&&y1>y0){const X=Math.max(0,(x0-1)*c.w/n),Y=Math.max(0,(y0-1)*c.h/n);o={x:c.x+X,y:c.y+Y,w:Math.min(c.w,(x1+2)*c.w/n)-X,h:Math.min(c.h,(y1+2)*c.h/n)-Y};}}catch(_){}
  TIGHT.set(k,o);return o;}
-window.__STORYWORLD_MOB_DIR_ART_R1377__=Object.freeze({rev:REV,standCells,portrait,tight,wants,warmDuel,entryOf:e=>{try{return entry(e);}catch(_){return null;}},deathSheet:e=>{try{return deathOf(entry(e));}catch(_){return null;}},/* R1435b: 표 없는 보스·아직 키를 재는 일반 몹도 맨 바깥 감싸기(R974)가 post 를 부르게 */wants35:e=>{try{return want35(e);}catch(_){return false;}},full:e=>{try{const D=entry(e);return !!(D&&D.full);}catch(_){return false;}},lookOf:id=>{try{return lookOf(id);}catch(_){return null;}},engineLook:id=>{try{return engineLook(id);}catch(_){return null;}},post:(e,cm,st0)=>{try{post(e,cm,st0);blankHost(e,cm,st0);post35(e,cm,st0);dropEngineBody(e,cm,st0);}catch(err){stats.errors++;lastError=String(err?.message||err).slice(0,160);}},
+window.__STORYWORLD_MOB_DIR_ART_R1377__=Object.freeze({rev:REV,/** R4031 이 몹이 지금 받는 시트가 서 있는 것뿐이면 그 이름 */onlySheet:D=>lane31()?standKey(D):null,standCells,portrait,tight,wants,warmDuel,entryOf:e=>{try{return entry(e);}catch(_){return null;}},deathSheet:e=>{try{return deathOf(entry(e));}catch(_){return null;}},/* R1435b: 표 없는 보스·아직 키를 재는 일반 몹도 맨 바깥 감싸기(R974)가 post 를 부르게 */wants35:e=>{try{return want35(e);}catch(_){return false;}},full:e=>{try{const D=entry(e);return !!(D&&D.full);}catch(_){return false;}},lookOf:id=>{try{return lookOf(id);}catch(_){return null;}},engineLook:id=>{try{return engineLook(id);}catch(_){return null;}},post:(e,cm,st0)=>{try{post(e,cm,st0);blankHost(e,cm,st0);post35(e,cm,st0);dropEngineBody(e,cm,st0);}catch(err){stats.errors++;lastError=String(err?.message||err).slice(0,160);}},
  inspect:()=>({rev:REV,r1435:{on:u35,types:TYPE.size,...s35},installed:!!window.__STORYWORLD_MOVE_DIR_R974__,enemies:Object.keys(DATA()).length,prefs:{...prefs},stats:{...stats},last,lastError}),
  /* R2657: 이 보스의 크기 배율이 정해졌나(그 지역 일반 몹 키와 보스 키를 다 쟀나). 새 3D 가 그때까지 제 키로 버틴다 */sized35:e=>{try{return !u35||!!(NB.get(e)?.done&&BK.get(e)?.k>0);}catch(_){return true;}},set(p={}){if(typeof p.on==='boolean')prefs.on=p.on;if(typeof p.uniform==='boolean'){u35=p.uniform;try{localStorage.setItem(KEY35,JSON.stringify({on:u35}));}catch(_){}}try{localStorage.setItem(KEY,JSON.stringify(prefs));}catch(_){}return {...prefs};}});
 })();
