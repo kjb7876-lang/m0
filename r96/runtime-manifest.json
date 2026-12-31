@@ -104954,8 +104954,8 @@
     },
     {
       "path": "death-retry-r3958.js",
-      "bytes": 8441,
-      "sha256": "db60451a455d3db9c9893a0f50cef8f41ba661e2136da166d6e2141d7acb7592"
+      "bytes": 8643,
+      "sha256": "2a78b475abb3b0acaf03868a4f4ef6e2de6f670e7c344aae903596da227e95a4"
     },
     {
       "path": "decode-ahead-r1714.js",
@@ -108749,7 +108749,7 @@
     }
   ],
   "fileCount": 21749,
-  "totalBytes": 3136858821,
+  "totalBytes": 3136859023,
   "webHTMLSha256": "4e12b49e2bd9a2339481840976704055f3f2f43018a255d2b7d8f645c06065a3",
   "largest": [
     {
