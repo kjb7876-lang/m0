@@ -30,7 +30,7 @@ const BOSSES=Object.freeze({dist04:Object.freeze({src:'assets/r3770/dist04.webp'
   posts:k=>k.things.filter(q=>(q.kind==='face'||q.kind==='hand'&&q.i%2===0)).map(q=>({x:q.x,y:q.y,i:q.kind==='face'?q.i:4+q.i/2,on:clamp(q.rise*1.25)}))}),
  /* 무너진 성의 핏빛 수호로 추격자: 일곱 기둥 밑의 불이 진짜 빛과 그림자를 만들고, 깨진 돌 틈으로 핏빛이 흐른다 */
  dist03:Object.freeze({keep:true,lift:.5,/* 붉은 보스 뒤의 붉은 불은 이만큼만 밝다 */veil:.42,floor:'assets/r3770/slab.webp',fx:'assets/r3770/fx-blood.webp',groove:0,flick:true,
-  dim:Object.freeze({before:[.33,.25,.25],fight:[.47,.37,.36],turn:[.38,.28,.28],last:[.29,.21,.22]}),moon:Object.freeze({c:[.46,.38,.37],d:[.62,-.78],len:3.8,pool:[5.5,11]}),
+  dim:Object.freeze({before:[.26,.27,.30],fight:[.375,.395,.44],turn:[.30,.305,.34],last:[.23,.23,.26]}),moon:Object.freeze({c:[.38,.40,.45],d:[.62,-.78],len:3.8,pool:[5.5,11]}),
   soul:[1.10,.24,.14],crest:[1.10,.46,.18],blow:[1.18,.72,.46],hit:[1.10,.84,.58],bits:['ash','stone'],
   posts:k=>{const a=k.strands.filter(q=>q.i>=0&&q.i<7&&(q.kind==='chain'||q.kind==='stub'||q.kind==='ghost'));return a.map(q=>({x:q.p[0][0],y:q.p[0][2],i:q.i,on:q.kind==='ghost'?q.to>0?1:0:q.kind==='stub'?.7:q.grow>.6?.5:0}));}}),
  /* R3772 일곱 기둥의 숨이 끊긴 전령: 일곱 불자리가 그대로 일곱 등이 된다. 처치하면 하나씩 꺼지고 그때마다 그 자리가 어두워진다 */
