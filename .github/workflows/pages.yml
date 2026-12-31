@@ -2902,6 +2902,7 @@ jobs:
           node r96/qa/r3790/r3790-cpu-check.cjs
           node r96/qa/r3910/r3910-cpu-check.cjs
           node r96/qa/r3791/r3791-cpu-check.cjs
+          node r96/qa/r4035/r4035-cpu-check.cjs
           node r96/qa/r3272/r3272-cpu-check.cjs
           python3 r96/qa/r3272/sheet-check.py
           node r96/qa/r3273/r3273-cpu-check.cjs
