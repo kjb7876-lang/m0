@@ -173,7 +173,7 @@ function cell(id,k,fr,x,y,size,alpha,flip){const S=SHEET[k],im=sheetImg(k);if(!i
 /* R4035: 입체 십자검이 꽂힌 자리의 피 튐 — 꽂힘 시트에서 칼 없는 아래쪽(.76~1)만 몸 뒤 땅에 깐다 */
 function splash(fr,x,y,size,alpha){const S=SHEET.stab,im=sheetImg('stab'),c=.76;if(!im||budget<=0||!(alpha>0))return false;budget--;drawCalls++;fr=clamp(Math.floor(fr),0,S.frames-1);
  scoped('sword-splash',()=>{ctx.save();try{ctx.globalCompositeOperation='source-over';ctx.globalAlpha*=clamp(alpha,0,1);ctx.translate(x,y);ctx.drawImage(im,(fr%S.cols)*S.cell,(Math.floor(fr/S.cols)+c)*S.cell,S.cell,S.cell*(1-c),-size*S.px,size*(c-S.py),size,size*(1-c));}catch(e){fail(e);}finally{ctx.restore();}});return true;}
-const blade=(w,t,h)=>{try{return window.__STORYWORLD_SOLID_FX_R4035__?.sword(w.x,w.y,clamp((t-w.t0)/(w.at-w.t0),0,1),w.landed?t-w.at:-1,h*1.55*[1,1.1,.97][w.i%3],w.i)===true;}catch(e){fail(e);return false;}};
+const blade=(w,t,h)=>{try{return window.__STORYWORLD_SOLID_FX_R4035__?.sword(w.x,w.y,clamp((t-w.t0)/(w.at-w.t0),0,1),w.landed?t-w.at:-1,h*1.32*[1,1.1,.97][w.i%3],w.i)===true;}catch(e){fail(e);return false;}};
 const scr=(x,y,lift=.4)=>{const q=project(x,y);return {x:q.x,y:q.y-H()*lift};};
 // 혈격자 레이저 한 줄(R985): A→B 로 눕힌 Dots SB-03 줄기 + 양 끝 SB-03b 끝조각(왼쪽은 좌우 뒤집음 — 레이저라 뒤집어도 됨, 십자가 아님).
 // 덮어 그리기(더하기면 분홍·흰빛으로 바래 피가 아니라 빛으로 읽힘). 끝조각 끝이 정확히 A·B 에 오도록 줄기를 안쪽으로 줄인다(벽에서 끊긴 줄이 벽을 넘지 않게). 시트 2장만 재사용, 새 캔버스 없음.
