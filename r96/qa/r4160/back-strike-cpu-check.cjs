@@ -7,16 +7,24 @@
 //  node back-strike-cpu-check.cjs     DIR=폴더(이름표.glb 로 잰다)
 'use strict';
 const fs=require('node:fs'),path=require('node:path');const {modules,RT}=require('../r1590/stage.cjs'),{K}=require('./hands-cpu-check.cjs');
-const RULE={goblinchief:{atk1B:{low:'R'},atk2B:{low:'R'}},kitchenOverseer:{atk1B:{low:'R'},atk2B:{low:'R'}},stabilizer:{atk1B:{low:'R'},atk2B:{low:'R'}},slothMan:{atk1B:{drop:.12}},syringewraith:{atk1B:{far:'R',up:.15,side:.12},atk2B:{far:'R',up:.14,side:.12}},fallencomrade:{atk2B:{far:'R',up:.03,side:.3}},beelzebub:{atk2B:{far:'R',up:.12,side:.3}},leviathan:{atk1F:{in:.24},atk2F:{in:.24},atk1B:{in:.24},atk2B:{in:.24}},crackedEcho:{atk2B:{in:.15}}};
+const RULE={goblinchief:{atk1B:{low:'R'},atk2B:{low:'R'}},kitchenOverseer:{atk1B:{low:'R'},atk2B:{low:'R'}},stabilizer:{atk1B:{low:'R'},atk2B:{low:'R'}},slothMan:{atk1B:{drop:.12}},syringewraith:{atk1B:{far:'R',up:.15,side:.12},atk2B:{far:'R',up:.14,side:.12}},fallencomrade:{atk2B:{far:'R',up:.03,side:.3}},beelzebub:{atk2B:{far:'R',up:.12,side:.3}},leviathan:{atk1F:{in:.24},atk2F:{in:.24},atk1B:{in:.24},atk2B:{in:.24}},crackedEcho:{atk2B:{in:.15}},
+ // R4168: 당김에서 치켜들고, 닿을 때는 내려와 있다. from 은 당김 끝의 가장 낮은 높이, near 는 치지 않는 손이 옆으로 뻗는 한도
+ ...Object.fromEntries(['thornWarden','sealedCore','rooftopcustodian','controller','wrongwaywitness','mammonBoy','hotelChairman','deepsurgeon'].map(k=>[k,{}])),
+ ...Object.fromEntries(['memcensor','execcore','nightAuditor'].map(k=>[k,{atk1B:{low:'R'},atk2B:{low:'R'}}])),
+ ...Object.fromEntries(['spiritHanSiwoo','spiritBaekTaegang','spiritBaekJaein','spiritDogyeom','spiritDoctorPastor','spiritArin'].map(k=>[k,Object.fromEntries(['F','B'].flatMap(v=>[['atk1'+v,{low:'R',near:{L:.27}}],['atk2'+v,{low:'RL'}]]))])),
+ whiteguest:{atk1B:{low:'R'},atk2B:{low:'RL'}},mammonAdult:{atk1B:{low:'R'},atk2B:{low:'R'}},warmanager:{atk1B:{low:'R',from:.12},atk2B:{low:'R'}},gateframe:{atk2B:{low:'R'}},reversal:{atk2B:{low:'R',from:.17}},blueexecutor:{atk1B:{low:'R'}},nightmareking:{atk1B:{low:'R'}},cultseal:{atk1B:{low:'R'}},gate04:{atk1B:{low:'R'}},
+ spiritRyuChan:{atk1B:{low:'R',from:.12},atk2B:{low:'R'}},messenger:{atk1B:{low:'wpn'},atk2B:{low:'wpn'}},cyborgChairman:{atk2B:{low:['h1','h2'],from:.18,to:.12}},kangjaeheon:{atk1B:{low:'R',from:-1,to:.04},atk2B:{low:'RL',from:-1,to:.04}}};
+for(const [k,o] of Object.entries({thornWarden:['R','RL'],sealedCore:['R','RL'],rooftopcustodian:['RL'],controller:[0,'RL'],wrongwaywitness:['L','RL'],mammonBoy:['L','RL'],hotelChairman:['R','RL'],deepsurgeon:['R','R']}))o.forEach((q,i)=>{if(q)RULE[k][`atk${i+1}B`]={low:q,...(k==='deepsurgeon'?{from:.1}:k==='controller'?{from:.17}:{})};});
 (async()=>{const {T,GLTFLoader,MeshoptDecoder}=await modules();let n=0,bad=0;const ok=(v,t,x)=>{n++;if(!v){bad++;console.log('✗',t,x);}};
 for(const [id,R] of Object.entries(RULE)){const p=process.env.DIR&&path.join(process.env.DIR,id+'.glb'),b=fs.readFileSync(p&&fs.existsSync(p)?p:path.join(RT,K[id].glb)),L=new GLTFLoader();L.setMeshoptDecoder(MeshoptDecoder);const g=await L.parseAsync(b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength),'');
  const B={},M=[];let X=null;g.scene.traverse(o=>{if(o.isBone)B[o.name]=o;if(o.isSkinnedMesh)M.push(o);if(o.userData?.clips)X=o.userData;});const mx=new T.AnimationMixer(g.scene);let H=0;
  for(const [c,r] of Object.entries(R)){const m=X.clips[c];mx.stopAllAction();mx.clipAction(g.animations.find(a=>a.name===c)).play();
-  const at=t=>{mx.setTime(t);g.scene.updateMatrixWorld(true);const w=q=>new T.Vector3().setFromMatrixPosition(B[q].matrixWorld),k=w('chest');if(!H)H=Math.max(.5,w('head').y+1);return {R:w('handR').sub(k).divideScalar(H),L:w('handL').sub(k).divideScalar(H)};};
+  const at=t=>{mx.setTime(t);g.scene.updateMatrixWorld(true);const w=q=>new T.Vector3().setFromMatrixPosition(B[q].matrixWorld),k=w('chest');if(!H)H=Math.max(.5,(B.head?w('head').y:k.y+.4)+1);const z=q=>B[q]&&w(q).sub(k).divideScalar(H);return {R:z('handR'),L:z('handL'),wpn:z('wpn'),h1:z('h1'),h2:z('h2')};};
   /** 지금 보이는 그림의 꼭대기 높이 */
   const top=t=>{at(t);const vis=m.vis.filter(v=>v[0]<=t+1e-6).pop()[1],v=new T.Vector3();let y=-9;for(const q of M){const U=q.geometry.attributes.uv1,P=q.geometry.attributes.position;for(let i=0;i<P.count;i+=3){if(U&&!vis.includes(Math.round(U.getX(i)*32)))continue;q.getVertexPosition(i,v).applyMatrix4(q.matrixWorld);y=Math.max(y,v.y);}}return y;};
   const h=at(m.hit),s=at(m.snap-.01),t=`${K[id].name} ${c}`,f=v=>+v.toFixed(2);
-  if(r.low){ok(s[r.low].y>.2,t+': 당김 끝에 치켜들지 않음',f(s[r.low].y));ok(h[r.low].y<.08,t+': 닿을 때 치켜든 채 멈춤',f(h[r.low].y));}
+  for(const q of Array.isArray(r.low)?r.low:r.low==='wpn'?['wpn']:r.low||''){ok(s[q].y>(r.from??.2),`${t}: 당김 끝에 치켜들지 않음(${q})`,f(s[q].y));ok(h[q].y<(r.to??.08),`${t}: 닿을 때 치켜든 채 멈춤(${q})`,f(h[q].y));}
+  for(const [q,v] of Object.entries(r.near||{}))ok(Math.abs(h[q].x)<=v,`${t}: 치지 않는 손이 옆으로 뻗음(${q})`,f(h[q].x));
   if(r.far){ok(h[r.far].y>=r.up,t+': 닿을 때 영웅 쪽(위)으로 가지 않음',f(h[r.far].y));ok(Math.abs(h[r.far].x)<=r.side,t+': 닿을 때 옆으로만 뻗음',f(h[r.far].x));}
   if(r.in)ok(Math.abs(h.R.x-h.L.x)<=r.in,t+': 닿을 때 두 팔을 벌림',f(Math.abs(h.R.x-h.L.x)));
   if(r.drop){let y=-9;for(let q=m.snap-.05;q<m.hit;q+=.03)y=Math.max(y,top(q));ok(top(m.hit)<y*(1-r.drop),t+': 닿을 때 아직 머리 위에 있음',f(top(m.hit)/y));}}}

@@ -36849,8 +36849,8 @@
     },
     {
       "path": "assets/r1590/cult06-boss-machine-trial-executor-core.glb",
-      "bytes": 1195960,
-      "sha256": "90536b0c17267a5f4f8f6f6b77c269469ac5e20830317df10ac6e7b49002fc8f"
+      "bytes": 1222620,
+      "sha256": "c0975a33d3ce78d0f37e03d5630abb61f1cf3fa79c90d24216a69c224c7ad474"
     },
     {
       "path": "assets/r1590/dist00-boss-rootkeeper.glb",
@@ -36879,8 +36879,8 @@
     },
     {
       "path": "assets/r1590/dist05-boss-messenger.glb",
-      "bytes": 1600300,
-      "sha256": "76bd332bfefd59dfca535f532d6432474c2eef385398088ba2986eb74137608e"
+      "bytes": 1691996,
+      "sha256": "a99c414e4fa48aa8239b7fedd939b72ab14eaeff848c8e2d576bb89af4733b40"
     },
     {
       "path": "assets/r1590/dist06-boss-balrog.glb",
@@ -36894,8 +36894,8 @@
     },
     {
       "path": "assets/r1590/ep1a08-boss-deep-surgeon.glb",
-      "bytes": 1520956,
-      "sha256": "2db1ff5beb732670ac3b791f044a4e9fe68951559aedc4defe716678bc0bb74b"
+      "bytes": 1584524,
+      "sha256": "e1c0f8c51a217017016e182d8f917e8febe3315201b5b47dde554d0135addaea"
     },
     {
       "path": "assets/r1590/ep1a08-boss-stabilizer.glb",
@@ -36934,8 +36934,8 @@
     },
     {
       "path": "assets/r1590/ep1b01-spirit-doctor-pastor.glb",
-      "bytes": 557672,
-      "sha256": "c56ecb41f09e62b7c57213050bd9f403f8ba3e366f145698667f79e2e692fc05"
+      "bytes": 585296,
+      "sha256": "d9e667f90859d79f8ab5abae4bc7596d8304ab27cca973e6ea9d9ed16eb585f6"
     },
     {
       "path": "assets/r1590/ep1b02-boss-sloth-man.glb",
@@ -36994,23 +36994,23 @@
     },
     {
       "path": "assets/r1590/ep1b06-boss-mammon.glb",
-      "bytes": 849440,
-      "sha256": "9b8882783945c7d49825b5306ded7365171d65957b7ace93215b30e80237f425"
+      "bytes": 880896,
+      "sha256": "bd04330f83d8848e456eeef42e26835816730117c25b19f1052c2a934a55313d"
     },
     {
       "path": "assets/r1590/ep1b06-boss-white-guest.glb",
-      "bytes": 753312,
-      "sha256": "007d84f023f7d2500b5f9fcb76c8216908e89fe9f593f09435517da77db7ea76"
+      "bytes": 813988,
+      "sha256": "5efb68694477ef3b9d6fda6ef8c43ac15ce0482f51280bf1278b12d304ddb359"
     },
     {
       "path": "assets/r1590/ep1b06b-boss-mammon-boy.glb",
-      "bytes": 714460,
-      "sha256": "49d1e7f2e5022c745fa3296c456680cc2c306ab3e3ee47ebe69a780c29608d93"
+      "bytes": 743672,
+      "sha256": "7590022bfb0e2f2e5f3fff0c4e345424778210e76d474cd7ebc4a59fef2063ce"
     },
     {
       "path": "assets/r1590/ep1b06b-boss-thorn-warden.glb",
-      "bytes": 1413272,
-      "sha256": "bf424c9afbe9f7a8e3d4078e1fa37bfeb92d63d68668b6915f5577a2df7adf74"
+      "bytes": 1434188,
+      "sha256": "fb77a6bca744fd60122b3c96df80d7161f9fde719711f11cb9440b2c6a02a3a6"
     },
     {
       "path": "assets/r1590/ep1b07-boss-flame-knight.glb",
@@ -37029,13 +37029,13 @@
     },
     {
       "path": "assets/r1590/ep1b08-boss-hotel-chairman.glb",
-      "bytes": 752680,
-      "sha256": "e25395cf17104b486581ba160ea6660a9601b076e6b76cb19031afce20d1f898"
+      "bytes": 778464,
+      "sha256": "5399b0e14378441797165fe023c74a1902410d2c329327d4c4bcc3f71719af33"
     },
     {
       "path": "assets/r1590/ep1b08-boss-kang-jaeheon.glb",
-      "bytes": 644456,
-      "sha256": "96ee47bac3585f78d43300904812e40d35753e3ca4f1acda102bf8c416604f01"
+      "bytes": 672128,
+      "sha256": "2198c1c223bc74831be10067986cf2b6720a882ca3585ba27655a0007733dafa"
     },
     {
       "path": "assets/r1590/ep1b09-boss-compute-core.glb",
@@ -37044,8 +37044,8 @@
     },
     {
       "path": "assets/r1590/ep1b09-boss-cyborg-chairman.glb",
-      "bytes": 821600,
-      "sha256": "147039a0a70d43118232f2493e84b9249f21142568e95870ff9ec3c5b321a02b"
+      "bytes": 845324,
+      "sha256": "3782fa5b18e7cf133587e66b4e2683c635744aecedddfbfb2fc39934ecced8dc"
     },
     {
       "path": "assets/r1590/hando01-boss-signal-devourer.glb",
@@ -37064,8 +37064,8 @@
     },
     {
       "path": "assets/r1590/hando03-boss-nightmare-king.glb",
-      "bytes": 1542548,
-      "sha256": "876e3c8ff15f8b1039b5189907a85488a8a0f13a6545c63ed2116dfb0db049b0"
+      "bytes": 1545124,
+      "sha256": "9af726f6fad17c3fa219a064fcea13f96618728e190b1a275af60d600e2b3b45"
     },
     {
       "path": "assets/r1590/hando03-boss-phantom-replica.glb",
@@ -37139,8 +37139,8 @@
     },
     {
       "path": "assets/r1590/kair07-boss-gate04.glb",
-      "bytes": 1222180,
-      "sha256": "64c788a9b9fb33c2f376071ee9ec26824f4865e008099c67d57f8117af5b5d99"
+      "bytes": 1254452,
+      "sha256": "0f6b5c0490752e6cc5874e56b501863ae757d5223352f1c9265de43b64f13088"
     },
     {
       "path": "assets/r1590/kair07-boss-gate53.glb",
@@ -37194,8 +37194,8 @@
     },
     {
       "path": "assets/r1590/last302-boss-cult-seal.glb",
-      "bytes": 888684,
-      "sha256": "6c04b10eaa9cd78633702c495c7468c894d08b985c7459a7a3e89c3f008e59d9"
+      "bytes": 877620,
+      "sha256": "14905b66976e22b7e27dc2630bdd3023528fa4265a89aea7b8d705ed0e5866df"
     },
     {
       "path": "assets/r1590/last302-puppet-mist.glb",
@@ -37214,8 +37214,8 @@
     },
     {
       "path": "assets/r1590/murder01-boss-wrong-way-witness.glb",
-      "bytes": 863032,
-      "sha256": "c7374e7386f8247d753b2bec814d27be794c72b5f085dc24b40628d14cb02c71"
+      "bytes": 890392,
+      "sha256": "8ee1f98332f17f08f7a404ce7fe1722377c0d90bedde6ed733c95a03206af573"
     },
     {
       "path": "assets/r1590/murder01-spirit-yun-haram.glb",
@@ -37224,8 +37224,8 @@
     },
     {
       "path": "assets/r1590/murder02-boss-night-auditor.glb",
-      "bytes": 685316,
-      "sha256": "b89ec85b41300469db1974d8f8952cc8c2b4d61fa6fcc3d5edcc357aff8f4a1a"
+      "bytes": 713100,
+      "sha256": "62c585322c4da247877db30a177d84c2ed0f0a4666cb7a9bf62d0ac3e0a00ef8"
     },
     {
       "path": "assets/r1590/murder02-spirit-jang-minjae.glb",
@@ -37239,13 +37239,13 @@
     },
     {
       "path": "assets/r1590/murder03-boss-blue-executor.glb",
-      "bytes": 694972,
-      "sha256": "afd643ebeb845ecb024ae53b5e109d22dbe10f9ab4ae93a75ced556af99b007b"
+      "bytes": 725744,
+      "sha256": "fb4d2351768f53b4fe33017c84b04b9a8c51b35d6e21d1ab9681b9d3b6e1c849"
     },
     {
       "path": "assets/r1590/murder03-boss-rooftop-custodian.glb",
-      "bytes": 1437192,
-      "sha256": "1df2c9d86342160689fc2556299146babef551cf93752f7073e59a5a46dfb2c3"
+      "bytes": 1477728,
+      "sha256": "078f5037f6e5d61c98a0d131ba360c3e44e32a4b78e89f88127562bf775cef25"
     },
     {
       "path": "assets/r1590/murder03-spirit-han-ikyung.glb",
@@ -37254,8 +37254,8 @@
     },
     {
       "path": "assets/r1590/murder04-boss-sealed-core.glb",
-      "bytes": 1208260,
-      "sha256": "122d4203370c2e41b9326d8313e34099f902de2417ac4bfa496f2a469b76bc11"
+      "bytes": 1236580,
+      "sha256": "3dfb12546889841de60277defd5722d009ffbb1b6774321d0f93e446bba0dabe"
     },
     {
       "path": "assets/r1590/murder04-spirit-go-seojin.glb",
@@ -37279,8 +37279,8 @@
     },
     {
       "path": "assets/r1590/samong-ra-spirit-dogyeom.glb",
-      "bytes": 563352,
-      "sha256": "6200120d926dde615c130e9502ca43186df2da00e23a2ea6a6f3943b91832f3f"
+      "bytes": 589600,
+      "sha256": "6acc35bb1f1d9ec97df82f49983d22a8307a22659a6548d1572219bd11159b4a"
     },
     {
       "path": "assets/r1590/samong-rc-boss-judge.glb",
@@ -37339,18 +37339,18 @@
     },
     {
       "path": "assets/r1590/samong-s03-spirit-baek-jaein.glb",
-      "bytes": 574128,
-      "sha256": "09f5c04ae6f6fab7984518204f72f2334b60be77ecb5de88a1b86386ad03697e"
+      "bytes": 600628,
+      "sha256": "1e742a19f4b608936c4ab8f9afe0fd2754c817cab494846f680dd056fb7cbed2"
     },
     {
       "path": "assets/r1590/samong-s03-spirit-baek-taegang.glb",
-      "bytes": 552588,
-      "sha256": "64ee5cb324c93140b002c930e3d8ec7203e7381435a35a4a0ff3553c29a9812e"
+      "bytes": 578868,
+      "sha256": "e92f504d778c747454e54363754b2242687521cbdc6bddcc8ec00c6fbd745e04"
     },
     {
       "path": "assets/r1590/samong-s03-spirit-han-siwoo.glb",
-      "bytes": 573668,
-      "sha256": "45b1c75869e832f787260fb4626b0b57298af356cb465455a36e3137d4d96a53"
+      "bytes": 599548,
+      "sha256": "6b405453c8feecb4d6d1fe7f334f853043bf2915581fe161943f6f793db6e4d2"
     },
     {
       "path": "assets/r1590/samong-s03-spirit-seo-muncheol.glb",
@@ -37364,8 +37364,8 @@
     },
     {
       "path": "assets/r1590/samong-s04-spirit-arin.glb",
-      "bytes": 597548,
-      "sha256": "eea1f6a8aa9232e6a93e8fef65cce671dd1f450a6c3d641dbbbc03a456ca2ff1"
+      "bytes": 621532,
+      "sha256": "8682fe2aa0c38c5da19402fc8026c41c7646af851e3d0e5a2bb13380c45ffa44"
     },
     {
       "path": "assets/r1590/samong-s04-spirit-doyun.glb",
@@ -37399,8 +37399,8 @@
     },
     {
       "path": "assets/r1590/samong-s04-spirit-jiyeon.glb",
-      "bytes": 819904,
-      "sha256": "a86aa54cf170449dbef781b3485d9d187d08d75e1e6145323a3f063ae5b93117"
+      "bytes": 728048,
+      "sha256": "1909e8d370ad119b76498f56692625c21c4d629c225f4f31480f632ffa22f989"
     },
     {
       "path": "assets/r1590/samong-s04-spirit-minjae.glb",
@@ -37409,8 +37409,8 @@
     },
     {
       "path": "assets/r1590/samong-s04-spirit-ryu-chan.glb",
-      "bytes": 661708,
-      "sha256": "bf5e3da5a66502e9d50c6bd0b7ca63c6400099ea94bb3a9ffe70c32304c44864"
+      "bytes": 685604,
+      "sha256": "17fb0d7be581c848830b16ec72245081e81838020939d14a433af8089821476b"
     },
     {
       "path": "assets/r1590/samong-s04-spirit-seongho.glb",
@@ -37514,8 +37514,8 @@
     },
     {
       "path": "assets/r1590/u201-boss-war-manager.glb",
-      "bytes": 969504,
-      "sha256": "1799e73a78816f059248f8cd8167d6e5d04d6a1e31e9409a2eea19d06263e97d"
+      "bytes": 998172,
+      "sha256": "69be092fc43fcb4f1cf1347b2de224d6f64322fc9eab2006d2cbec69fe07ebcf"
     },
     {
       "path": "assets/r1590/u202-boss-mercy-corrector.glb",
@@ -37529,23 +37529,23 @@
     },
     {
       "path": "assets/r1590/u203-boss-controller.glb",
-      "bytes": 996688,
-      "sha256": "958331b480066038b6638497142cb16b431908df359df1fb3c0681d46ff2330a"
+      "bytes": 1003100,
+      "sha256": "dea9d6b0a47446cdfd3c5cba85af81a543c7d8f60605f42bcdc5974af90160e3"
     },
     {
       "path": "assets/r1590/u203-boss-gate-frame.glb",
-      "bytes": 1105016,
-      "sha256": "281d1b094422e66e2f028a070ac2dc3bc77959616667d8192957fa43584584c3"
+      "bytes": 1133212,
+      "sha256": "54e61d0010a9dfe5fc1963cab581bba6bb8cd3a8687e1e0656f50b22e8e16e6f"
     },
     {
       "path": "assets/r1590/u204-boss-memory-censor.glb",
-      "bytes": 953792,
-      "sha256": "57fc896161e73b417ef751dbf9810c46c51671b123c16538bd86cf8172d5716e"
+      "bytes": 981172,
+      "sha256": "8b45235ee7e66b48d83f371aa6a65881a8ac110eedba1184e10b907f7633045d"
     },
     {
       "path": "assets/r1590/u205-boss-reversal-admin.glb",
-      "bytes": 675704,
-      "sha256": "f228812c5ab1bdae81f6e696e411cdd63ca9e5b30eee6be87222d587c7ed3c2d"
+      "bytes": 701964,
+      "sha256": "4d6221801357c233c53193b800c0eb6a020fee68556845b1a335f1319cff8cc9"
     },
     {
       "path": "assets/r1590/u206-boss-migration-core.glb",
@@ -109259,7 +109259,7 @@
     }
   ],
   "fileCount": 21851,
-  "totalBytes": 3141268776,
+  "totalBytes": 3142054168,
   "webHTMLSha256": "10270ea793e14954d22839752113015e2ee50b72328163e8aeeac1bcea2b0049",
   "largest": [
     {
