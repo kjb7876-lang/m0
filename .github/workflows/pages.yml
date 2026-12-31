@@ -2909,6 +2909,9 @@ jobs:
           node r96/qa/r2400/r2413-cpu-check.cjs
           node r96/qa/r3790/r3790-cpu-check.cjs
           node r96/qa/r3910/r3910-cpu-check.cjs
+          node r96/qa/r4230/r4230-cpu-check.cjs
+          node r96/qa/r4230/r4231-cpu-check.cjs
+          node r96/qa/r4230/r4232-cpu-check.cjs
           node r96/qa/r3791/r3791-cpu-check.cjs
           node r96/qa/r4035/r4035-cpu-check.cjs
           node r96/qa/r3272/r3272-cpu-check.cjs
