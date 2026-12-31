@@ -1103,8 +1103,15 @@ function explorationPath(layout,from,to,radius,isBlocked,isClear){
  const push=(k,g)=>{const row={k,g,f:g+h(k),order:order++};heap.push(row);let i=heap.length-1;while(i){const p=(i-1)>>1;if(heap[p].f<row.f||heap[p].f===row.f&&heap[p].order<row.order)break;heap[i]=heap[p];i=p;}heap[i]=row;};
  const pop=()=>{const row=heap[0],last=heap.pop();if(heap.length){heap[0]=last;let i=0;while(true){let j=i*2+1;if(j>=heap.length)break;if(j+1<heap.length&&(heap[j+1].f<heap[j].f||heap[j+1].f===heap[j].f&&heap[j+1].order<heap[j].order))j++;if(heap[i].f<heap[j].f||heap[i].f===heap[j].f&&heap[i].order<heap[j].order)break;[heap[i],heap[j]]=[heap[j],heap[i]];i=j;}}return row;};
  push(start,0);let limit=width*(Math.ceil(bounds[3])-minY+1);
- while(heap.length&&limit--){const row=pop(),k=row.k;if(closed.has(k)||row.g!==score.get(k))continue;if(k===end){let cur=k,out=[{x:to.x,y:to.y}];while(cur!==start&&previous.has(cur)){out.unshift(center(cur));cur=previous.get(cur);}if(out.length&&!isClear(from,out[0],radius))return[];const smooth=[];let anchor=from;for(let i=0;i<out.length;){let j=i;while(j+1<out.length&&isClear(anchor,out[j+1],radius))j++;smooth.push(out[j]);anchor=out[j];i=j+1;}return smooth;}
-  closed.add(k);const x=k%width+minX,y=Math.floor(k/width)+minY;for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]){const a=x+dx,b=y+dy,j=index(a,b);if(a<bounds[0]||b<bounds[1]||a>=bounds[2]||b>=bounds[3]||closed.has(j)||isBlocked(a+.5,b+.5,radius))continue;if(dx&&dy&&(isBlocked(a+.5,y+.5,radius)||isBlocked(x+.5,b+.5,radius)))continue;const fromPoint=k===start?from:center(k),toPoint=center(j);if(!isClear(fromPoint,toPoint,radius)||j===end&&!isClear(toPoint,to,radius))continue;const g=row.g+Math.hypot(dx,dy);if(g<(score.get(j)??Infinity)){score.set(j,g);previous.set(j,k);push(j,g);}}
+ /* R4220: a goal behind a shut door used to make the search walk the whole map before giving up. The same steps are followed backwards from the
+  * goal, one cell per step of the search: when that side runs out of cells no way can exist. Once the two sides touch it stops. */
+ let back=start===end?null:[end],backAt=0,turns=0;const backSeen=new Set(back);if(back&&!isClear(center(end),to,radius))return[];
+ const shutIn=()=>{if(backAt>=back.length)return true;const j=back[backAt++],a=j%width+minX,b=Math.floor(j/width)+minY,at=center(j);
+  for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]){const x=a-dx,y=b-dy,k=index(x,y);if(k!==start&&(x<bounds[0]||y<bounds[1]||x>=bounds[2]||y>=bounds[3])||backSeen.has(k)||k!==start&&isBlocked(x+.5,y+.5,radius))continue;
+   if(dx&&dy&&(isBlocked(a+.5,y+.5,radius)||isBlocked(x+.5,b+.5,radius))||!isClear(k===start?from:center(k),at,radius))continue;if(score.has(k)){back=null;return false;}backSeen.add(k);back.push(k);}
+  return false;};
+ while(heap.length&&limit--){const row=pop(),k=row.k;if(closed.has(k)||row.g!==score.get(k))continue;if(back&&++turns>12&&shutIn())return[];if(k===end){let cur=k,out=[{x:to.x,y:to.y}];while(cur!==start&&previous.has(cur)){out.unshift(center(cur));cur=previous.get(cur);}if(out.length&&!isClear(from,out[0],radius))return[];const smooth=[];let anchor=from;for(let i=0;i<out.length;){let j=i;while(j+1<out.length&&isClear(anchor,out[j+1],radius))j++;smooth.push(out[j]);anchor=out[j];i=j+1;}return smooth;}
+  closed.add(k);const x=k%width+minX,y=Math.floor(k/width)+minY;for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]){const a=x+dx,b=y+dy,j=index(a,b);if(a<bounds[0]||b<bounds[1]||a>=bounds[2]||b>=bounds[3]||closed.has(j)||isBlocked(a+.5,b+.5,radius))continue;if(dx&&dy&&(isBlocked(a+.5,y+.5,radius)||isBlocked(x+.5,b+.5,radius)))continue;const g=row.g+Math.hypot(dx,dy);/* R4220: a step that would not shorten the way is dropped before the walls are asked, same path */if(!(g<(score.get(j)??Infinity)))continue;const fromPoint=k===start?from:center(k),toPoint=center(j);if(!isClear(fromPoint,toPoint,radius)||j===end&&!isClear(toPoint,to,radius))continue;{score.set(j,g);previous.set(j,k);push(j,g);}}
  }return[];
 }
 
@@ -1725,10 +1732,35 @@ function boundingSphereR1703(T,g){
 function skinSphereR2094(T){
   const P=T.SkinnedMesh?.prototype,base=P?.computeBoundingSphere;if(!base||base.r2094)return;
   const {applyBoneTransform,getVertexPosition}=P,v=new T.Vector3(),part=new T.Vector3(),sum=new T.Vector3(),at=new T.Vector4(),weight=new T.Vector4();
+  // R4220: how a plain vertex attribute is laid out, or null when it is not one of Three's own kinds.
+  const DENORM_R4220=new Map([[Float32Array,0],[Uint32Array,4294967295],[Uint16Array,65535],[Uint8Array,255],[Uint8ClampedArray,255],[Int32Array,-2147483647],[Int16Array,-32767],[Int8Array,-127]]);
+  function readerR4220(T,a,size){
+    const data=a.isInterleavedBufferAttribute?a.data:null,array=data?data.array:a.array,proto=data?T.InterleavedBufferAttribute.prototype:T.BufferAttribute.prototype;
+    if(!array||a.itemSize!==size||a.getX!==proto.getX||a.getY!==proto.getY||a.getZ!==proto.getZ||a.getW!==proto.getW||!DENORM_R4220.has(array.constructor))return null;
+    return {array,stride:data?data.stride:size,at:data?a.offset:0,by:a.normalized?DENORM_R4220.get(array.constructor):0};
+  }
+  const affineR4220=m=>{const e=m.elements;return e[3]===0&&e[7]===0&&e[11]===0&&e[15]===1;};
+  // Three's vertex steps (denormalize, bind, four weighted bones, unbind, Sphere.expandByPoint) in the same order, so every digit agrees.
+  function sphereR4220(sphere,count,P,J,W,matrices,B,U){
+    const pa=P.array,ja=J.array,wa=W.array,pd=Math.abs(P.by),wd=Math.abs(W.by),pn=P.by<0,wn=W.by<0;let cx=0,cy=0,cz=0,r=-1;
+    for(let i=0,p=P.at,j=J.at,w=W.at;i<count;i++,p+=P.stride,j+=J.stride,w+=W.stride){
+      let x=pa[p],y=pa[p+1],z=pa[p+2];if(pd){x/=pd;y/=pd;z/=pd;if(pn){x=Math.max(x,-1);y=Math.max(y,-1);z=Math.max(z,-1);}}
+      const bx=B[0]*x+B[4]*y+B[8]*z+B[12],by=B[1]*x+B[5]*y+B[9]*z+B[13],bz=B[2]*x+B[6]*y+B[10]*z+B[14];let sx=0,sy=0,sz=0;
+      for(let k=0;k<4;k++){let q=wa[w+k];if(wd){q/=wd;if(wn)q=Math.max(q,-1);}if(q===0)continue;const e=matrices[ja[j+k]].elements;
+        sx+=(e[0]*bx+e[4]*by+e[8]*bz+e[12])*q;sy+=(e[1]*bx+e[5]*by+e[9]*bz+e[13])*q;sz+=(e[2]*bx+e[6]*by+e[10]*bz+e[14])*q;}
+      x=U[0]*sx+U[4]*sy+U[8]*sz+U[12];y=U[1]*sx+U[5]*sy+U[9]*sz+U[13];z=U[2]*sx+U[6]*sy+U[10]*sz+U[14];
+      if(r<0){cx=x;cy=y;cz=z;r=0;continue;}
+      const dx=x-cx,dy=y-cy,dz=z-cz,far=dx*dx+dy*dy+dz*dz;if(far>r*r){const l=Math.sqrt(far),d=(l-r)*.5,s=d/l;cx+=dx*s;cy+=dy*s;cz+=dz*s;r+=d;}
+    }
+    if(r>=0){sphere.center.set(cx,cy,cz);sphere.radius=r;}
+  }
   P.computeBoundingSphere=function(){
     const g=this.geometry,position=g.getAttribute('position'),index=g.getAttribute('skinIndex'),weights=g.getAttribute('skinWeight'),{bones,boneInverses}=this.skeleton||{};
     if(!position||!index||!weights||!bones||this.applyBoneTransform!==applyBoneTransform||this.getVertexPosition!==getVertexPosition)return base.call(this);
     const matrices=bones.map((bone,i)=>new T.Matrix4().multiplyMatrices(bone.matrixWorld,boneInverses[i])),sphere=this.boundingSphere??=new T.Sphere(),mesh=T.Mesh.prototype;sphere.makeEmpty();
+    // R4220: the same steps on plain numbers. Any attribute or morph this does not know keeps the loop below.
+    const P0=!(g.morphAttributes?.position&&this.morphTargetInfluences)&&readerR4220(T,position,3),J0=P0&&readerR4220(T,index,4),W0=J0&&readerR4220(T,weights,4);
+    if(W0&&!index.normalized&&affineR4220(this.bindMatrix)&&affineR4220(this.bindMatrixInverse)&&matrices.every(affineR4220)){sphereR4220(sphere,position.count,P0,J0,W0,matrices,this.bindMatrix.elements,this.bindMatrixInverse.elements);return;}
     for(let i=0;i<position.count;i++){
       mesh.getVertexPosition.call(this,i,v);v.applyMatrix4(this.bindMatrix);sum.set(0,0,0);at.fromBufferAttribute(index,i);weight.fromBufferAttribute(weights,i);
       for(let k=0;k<4;k++){const w=weight.getComponent(k);if(w!==0)sum.addScaledVector(part.copy(v).applyMatrix4(matrices[at.getComponent(k)]),w);}
