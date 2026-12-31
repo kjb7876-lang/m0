@@ -1,0 +1,51 @@
+FAIL hell: 이전 맵을 깨고 돌아가면 난이도를 다시 고른다 [{"open":false,"mapId":null,"layer":null,"selected":null,"confirmed":null,"cancelled":false,"transitions":0},"dist03","hell"]
+FAIL hell: 고르기 전에는 하던 난이도가 골라져 있다 {"open":false,"mapId":null,"layer":null,"selected":null,"confirmed":null,"cancelled":false,"transitions":0}
+FAIL hell: 취소하면 제자리이고 난이도도 그대로 ["dist03","hell"]
+FAIL hell → easy: 고른 난이도로 들어간다 ["dist03","hell","hell"]
+FAIL hell → easy: 적 42 모두 처음부터 easy 인 것과 체력이 같다 [[["dist03:dist03-s1",694,0.332],[4166,1.9919999999999998]],[["dist03:dist03-c1",694,0.332],[4166,1.9919999999999998]],[["dist03:dist03-g1",694,0.332],[4166,1.9919999999999998]],[["dist03:dist03-sp1",694,0.332],[4166,1.9919999999999998]]]
+FAIL hard: 이전 맵을 깨고 돌아가면 난이도를 다시 고른다 [{"open":false,"mapId":null,"layer":null,"selected":null,"confirmed":null,"cancelled":false,"transitions":0},"dist03","hard"]
+FAIL hard: 고르기 전에는 하던 난이도가 골라져 있다 {"open":false,"mapId":null,"layer":null,"selected":null,"confirmed":null,"cancelled":false,"transitions":0}
+FAIL hard: 취소하면 제자리이고 난이도도 그대로 ["dist03","hard"]
+FAIL hard → normal: 고른 난이도로 들어간다 ["dist03","hard","hard"]
+FAIL hard → normal: 적 42 모두 처음부터 normal 인 것과 체력이 같다 [[["dist03:dist03-s1",868,0.415],[1389,0.664]],[["dist03:dist03-c1",868,0.415],[1389,0.664]],[["dist03:dist03-g1",868,0.415],[1389,0.664]],[["dist03:dist03-sp1",868,0.415],[1389,0.664]]]
+PASS 헬을 다시 고르면 헬 그대로
+PASS 두 맵 앞까지 돌아간다
+PASS 이미 깬 맵으로 나갈 때는 묻지 않는다
+FAIL 길잡이(follow): 묻지 않고 normal 로 들어간다 ["dist03",false,"hell"]
+FAIL 길잡이(easy): 묻지 않고 easy 로 들어간다 ["dist03",false,"hell"]
+PASS 다시 하기 안쪽 오류 없음
+R4355 play stuck 4/16 통과
+FAIL hell: 도중에 그만두고 돌아갈 때도 난이도를 고른다 [{"open":false,"mapId":null,"layer":null,"selected":null,"confirmed":null,"cancelled":false,"transitions":0},"dist03","hell"]
+FAIL hell: 취소하면 하던 다시 하기가 이어진다 ["dist03",{"revision":"R3355-memory-replay-1","live":null,"from":null,"tier":null,"target":"dist02","stats":{"asked":0,"started":1,"cleared":0,"left":1,"restored":0,"refused":0,"errors":0},"lastError":null}]
+FAIL hell: 고른 난이도로 돌아온다 ["dist03","hell"]
+PASS hell: 저장에 다시 하기 흔적이 없다
+FAIL hard: 도중에 그만두고 돌아갈 때도 난이도를 고른다 [{"open":false,"mapId":null,"layer":null,"selected":null,"confirmed":null,"cancelled":false,"transitions":0},"dist03","hard"]
+FAIL hard: 취소하면 하던 다시 하기가 이어진다 ["dist03",{"revision":"R3355-memory-replay-1","live":null,"from":null,"tier":null,"target":"dist02","stats":{"asked":0,"started":2,"cleared":0,"left":2,"restored":0,"refused":0,"errors":0},"lastError":null}]
+FAIL hard: 고른 난이도로 돌아온다 ["dist03","hard"]
+PASS hard: 저장에 다시 하기 흔적이 없다
+R4355 play leave 2/8 통과
+PASS hell: 새로 켜도 이어진다
+PASS hell: 껐다 켜도 돌아갈 때 난이도를 고른다
+PASS hell: 껐다 켠 뒤 고른 난이도로 들어간다
+PASS hell: 바꾼 난이도로 저장된다
+PASS hell: 맵 안에서 껐다 켜면 하던 난이도
+FAIL hell: 맵 안에서 바꾸면 적도 함께 바뀐다 ["normal",[["dist03:dist03-s1",868,0.415],["dist03:dist03-c1",868,0.415],["dist03:dist03-g1",868,0.415]]]
+PASS hard: 새로 켜도 이어진다
+PASS hard: 껐다 켜도 돌아갈 때 난이도를 고른다
+PASS hard: 껐다 켠 뒤 고른 난이도로 들어간다
+PASS hard: 바꾼 난이도로 저장된다
+PASS hard: 맵 안에서 껐다 켜면 하던 난이도
+FAIL hard: 맵 안에서 바꾸면 적도 함께 바뀐다 ["normal",[["dist03:dist03-s1",868,0.415],["dist03:dist03-c1",868,0.415],["dist03:dist03-g1",868,0.415]]]
+R4355 play save 10/12 통과
+FAIL easy: '이지' 이라고 적는다 null
+FAIL normal: '노말' 이라고 적는다 null
+FAIL hard: '하드' 이라고 적는다 null
+FAIL hell: '헬' 이라고 적는다 null
+FAIL 바꾸면 표시도 바로 바뀐다 null
+FAIL 표시를 누르면 이 맵의 난이도를 고른다 {"open":false,"mapId":"dist03","layer":"STORY","selected":"easy","confirmed":"easy","cancelled":false,"transitions":1}
+FAIL 방에 적힌 값이 비면 저장된 선택을 읽는다 null
+FAIL 쉼터에서는 숨는다 ["hub",null]
+FAIL 무한생존 방에는 적지 않는다(따로 보여 준다) null
+FAIL 다시 이야기면 적는다 null
+FAIL 안쪽 오류 없음 {}
+R4355 play label 0/11 통과

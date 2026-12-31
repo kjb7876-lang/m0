@@ -232,7 +232,7 @@ const shotArt=()=>window.__STORYWORLD_MOB_SHOT_R2700__;
 function launch(e,s,kind,now){const k=s.boss?BOSS.scale:1,u=s.boss?scaled(kind):TUNE[kind],p=P(),dmg=(Number(e.damage)||0)*u.dmg*(s.boss?bossK(s.kinds):1),a=s.aim.a,src={x:e.x,y:e.y,owner:e.id,r1210:kind};
  const variant=!s.boss&&villageCast(e,kind);stats.fires[variant||kind]++;const base={kind,owner:e.id,scale:k,u,ox:e.x,oy:e.y,a,t0:now,dmg,src,hue:s.boss?0:hueOf(nameOf(e)),/* R2700: 몹마다 던지는 물건 */sig:shotArt()?.pick(e,kind,s.boss)||null};
  if(variant)return launchResident(base,variant,s.aim);
- if(kind==='laser'){const x={...base,len:u.len,life:u.life};live.push(x);if(laserHits(e.x,e.y,a,u.len,p.x,p.y,u.width)){x.struck=true;hurtP(dmg,src);stats.hits.laser++;}}
+ if(kind==='laser'){const x={...base,len:u.len,d:Math.hypot(s.aim.x-e.x,s.aim.y-e.y)||u.len,life:u.life};live.push(x);if(laserHits(e.x,e.y,a,u.len,p.x,p.y,u.width)){x.struck=true;hurtP(dmg,src);stats.hits.laser++;}}
  else if(kind==='sonic')live.push({...base,life:u.reach/u.speed,hit:false});
  else if(kind==='fear'){/* 시선: 쏘는 순간 부채꼴(겨눈 쪽 ±half, reach 안)에 있으면 맞음 */const d=Math.hypot(p.x-e.x,p.y-e.y),hit=d<=u.reach&&angDiff(Math.atan2(p.y-e.y,p.x-e.x),a)<=u.half&&sees(e);
   live.push({...base,life:u.life,hit,px:p.x,py:p.y});if(hit){hurtP(dmg,src);stats.hits.fear++;}}
@@ -414,11 +414,12 @@ function groundTell(c,e,kind,g,aim,k){const pr=G('project'),ah=AH(),u=k>1?scaled
  if(kind!=='shadow'&&kind!=='bomb'&&kind!=='radiation')return;
  const d=Math.min(Math.hypot(aim.x-e.x,aim.y-e.y),k>1?BOSS.max:u.max),tx=e.x+Math.cos(aim.a)*d,ty=e.y+Math.sin(aim.a)*d,t=pr(tx,ty),R=TUNE[kind].radius*k*unit()*ISO;
  low(c,tx,ty,()=>kind==='shadow'?cell(SH.handWarn,8,f,t.x,t.y,R*2.6,R*1.3,.45+.25*g):strip(kind==='bomb'?SH.bombWarn:SH.greenWarn,8,256,f,t.x,t.y,R*2/.68,.45+.25*g,R/.68));}
-function drawTele(c,e,kind,u01,aim,k=1){stats.tele++;const pr=G('project'),ah=AH(),q=pr(e.x,e.y),chest={x:q.x,y:q.y-ah*.45},g=Math.max(0,Math.min(1,u01)),now=T();
+/* R4176: 손끝(f)에서 나간 빛줄기가 겨눈 자리(m)를 지나게 끝을 정한다. 손끝과 겨눈 자리가 화면에서 겹치면 엉뚱한 쪽으로 꺾이므로 본디 쏜 쪽(o 에서 t)에서 .55 라디안까지만 튼다 */const thru=(o,f,m,t)=>{const g=Math.atan2(t.y-o.y,t.x-o.x),l=Math.hypot(t.x-f.x,t.y-f.y),b=Math.atan2(m.y-f.y,m.x-f.x)-g,d=g+Math.max(-.55,Math.min(.55,Math.atan2(Math.sin(b),Math.cos(b))));return {x:f.x+Math.cos(d)*l,y:f.y+Math.sin(d)*l};};
+function drawTele(c,e,kind,u01,aim,k=1){stats.tele++;const pr=G('project'),ah=AH(),q=pr(e.x,e.y),hd=window.__STORYWORLD_STRIKE_HAND_R4200__?.of?.(e),/* R4200: 치는 손끝 */chest=hd?{x:q.x+hd.x,y:q.y+hd.y}:{x:q.x,y:q.y-ah*.45},g=Math.max(0,Math.min(1,u01)),now=T();
  const variant=villageCast(e,kind);if(variant)return residentTell(c,variant,e,aim,g,ah);
  /* R2700: 고유 물건이 있는 몹은 손에서 그 물건이 자란다. 땅에서 솟는 공격과 보스의 예고는 시트만 깔고 코드로 그린 선·원은 쓰지 않는다 */
  const art=shotArt(),sig=art?.pick(e,kind,k>1);if(sig&&art.tele(c,e,kind,g,aim,k,sig)){if(kind==='shadow'||kind==='tentacle'||k>1)groundTell(c,e,kind,g,aim,k);return;}
- if(kind==='laser'){const L=TUNE.laser.len*k,end=pr(e.x+Math.cos(aim.a)*L,e.y+Math.sin(aim.a)*L),to={x:end.x,y:end.y-ah*.35};
+ if(kind==='laser'){const L=TUNE.laser.len*k,end=pr(e.x+Math.cos(aim.a)*L,e.y+Math.sin(aim.a)*L),mid=pr(aim.x,aim.y),to=thru({x:q.x,y:q.y-ah*.35},chest,{x:mid.x,y:mid.y-ah*.35},{x:end.x,y:end.y-ah*.35});
   /* Dots MR-04 조준선(6칸 반복) + MR-01 총구 충전(8칸, 겨누기 진행에 맞춰) */
   /* 조준선 시트는 칸(32px) 안 선이 가늘어 수묵 필터 아래 묻힌다 → 먹 밑선 + 시트 두 겹 */
   line(c,chest,to,(2+2*g)*k,COL.ink,.3+.3*g);if(band(SH.laserAim,6,Math.floor(now*14),chest,to,Math.max(10,ah*.3)*k,.6+.4*g))band(SH.laserAim,6,Math.floor(now*14)+3,chest,to,Math.max(6,ah*.16)*k,.5+.5*g);else line(c,chest,to,1.5,COL.laser,.3+.5*g);
@@ -436,6 +437,7 @@ function drawTele(c,e,kind,u01,aim,k=1){stats.tele++;const pr=G('project'),ah=AH
  else if(kind==='bomb'){/* 떨어질 자리: 먹 테 + 보라 테, 음파 고리 시트를 거꾸로 돌려 조여드는 고리 */const u=TUNE.bomb,d=Math.min(Math.hypot(aim.x-e.x,aim.y-e.y),k>1?BOSS.max:u.max),tx=e.x+Math.cos(aim.a)*d,ty=e.y+Math.sin(aim.a)*d,t=pr(tx,ty),R=u.radius*k*unit()*ISO;
   /* Dots 먹 고리가 감겨 닫히는 8칸(시트 원 지름 ≈ 칸의 0.68) *//* 먹 테는 늘 깐다(밝은 바닥에서도 읽히게) */low(c,tx,ty,()=>{ell(c,t,R,R*.5,COL.ink,.6,false,4);ell(c,t,R,R*.5,COL.bomb,.35+.4*g,false,1.5);strip(SH.bombWarn,8,256,Math.floor(g*7.99),t.x,t.y,R*2/.68,.75+.25*g,R/.68);});ell(c,{x:chest.x,y:chest.y},ah*.08*k,ah*.08*k,COL.bomb,.4+.5*g,true);}
  else{const t=pr(aim.x,aim.y),R=TUNE.radiation.radius*k*unit()*ISO;/* Dots 녹색으로 차오르는 원 8칸 */low(c,aim.x,aim.y,()=>{ell(c,t,R,R*.5,COL.ink,.6,false,4);ell(c,t,R,R*.5,COL.rad,.35+.4*g,false,1.5);strip(SH.greenWarn,8,256,Math.floor(g*7.99),t.x,t.y,R*2/.68,.7+.3*g,R/.68);});grid(SH.mist,Math.floor(g*23.99),chest.x,chest.y,ah*(.4+.3*g)*k,ah*(.4+.3*g)*k,.5+.5*g);}}
+/* R4176: 쏜 뒤 잠깐은 맺혔던 손끝에서 이어져 나간다(판정 자리는 그대로) */const NOLEAD={x:0,y:0,s:1},lead=(x,age,base,stay)=>window.__STORYWORLD_STRIKE_HAND_R4200__?.lead?.(x,x.owner,age,base,stay)||NOLEAD;
 function drawLive(c,now){const pr=G('project'),ah=AH(),U=unit();
  for(const x of live){const age=now-x.t0,K=x.scale||1;stats.drawn[x.kind]=(stats.drawn[x.kind]||0)+1;
   if(x.kind==='herb'||x.kind==='echo'){
@@ -444,7 +446,7 @@ function drawLive(c,now){const pr=G('project'),ah=AH(),U=unit();
   }
   if(x.sig&&shotArt()?.live(c,x,age,now))continue;
   /* R1370b: 암흑 구체는 보라가 정체성 → 몹 색조 돌리기를 ±12° 로 줄임(±35° 면 파랗게 보임) */const hv=x.kind==='dark'&&x.hue?Math.max(-12,Math.min(12,x.hue)):x.hue,tint=hv?'hue-rotate('+hv+'deg)':'';if(tint){c.save();try{c.filter=tint;}catch(_){}}try{
-  if(x.kind==='laser'){const k=Math.max(0,1-age/x.life),o=pr(x.ox,x.oy),e=pr(x.ox+Math.cos(x.a)*x.len,x.oy+Math.sin(x.a)*x.len),from={x:o.x,y:o.y-ah*.45},to={x:e.x,y:e.y-ah*.35},bh=Math.max(16,ah*.5)*K;
+  if(x.kind==='laser'){const k=Math.max(0,1-age/x.life),o=pr(x.ox,x.oy),h=lead(x,age,-ah*.45,true),e=pr(x.ox+Math.cos(x.a)*x.len,x.oy+Math.sin(x.a)*x.len),from={x:o.x+h.x,y:o.y-ah*.45+h.y},mid=pr(x.ox+Math.cos(x.a)*x.d,x.oy+Math.sin(x.a)*x.d),to=thru({x:o.x,y:o.y-ah*.35},from,{x:mid.x,y:mid.y-ah*.35},{x:e.x,y:e.y-ah*.35}),bh=Math.max(16,ah*.5)*K;
    /* Dots MR-02 몸통(8칸 반복, 먹 번짐 테두리 포함) */
    if(!band(SH.laserBody,8,Math.floor(age*24),from,to,bh,.5+.5*k))line(c,from,to,3,COL.laser,k);
    const fr=Math.min(7,Math.floor(age/x.life*8)),fs=ah*.8*K;
@@ -455,25 +457,25 @@ function drawLive(c,now){const pr=G('project'),ah=AH(),U=unit();
   else if(x.kind==='fear'){const u=x.u,v=Math.min(1,age/u.life),o=pr(x.ox,x.oy);halo(c,o.x,o.y-ah*1.25,ah*.5*K,ah*.3*K,1-v);cell(SH.gaze,12,6+Math.floor(v*5.99),o.x,o.y-ah*1.25,ah*1.1*K,ah*1.1*K,1-v*.3);
    arcs(c,{x:x.ox,y:x.oy},x.a,u.reach*(.4+.6*v),u.half,COL.ink,.35*(1-v),5*K);arcs(c,{x:x.ox,y:x.oy},x.a,u.reach*(.4+.6*v),u.half,COL.ghost,.5*(1-v),2*K);
    if(x.hit){const P0=P(),q=pr(P0.x,P0.y);halo(c,q.x,q.y-ah*1.15,ah*.35,ah*.3,1);cell(SH.fearMark,8,Math.floor(age*12)%8,q.x,q.y-ah*1.15,ah*.55,ah*.55,.9);}}
-  else if(x.kind==='fire'){const u=x.u;if(!x.end){const fl=age*u.speed,q=pr(x.ox+Math.cos(x.a)*fl,x.oy+Math.sin(x.a)*fl);/* 시트 불덩이는 오른쪽으로 날아가는 그림 → R1370: 좌우 반전 대신 화면 진행 방향으로 돌림(위·아래·대각선도 맞게) */
-    rcell(SH.fireball,8,Math.floor(age*16)%8,q.x,q.y-ah*.45,U*2.6*K,U*1.95*K,1,scrAng(x.a,x.ox,x.oy));}
+  else if(x.kind==='fire'){const u=x.u;if(!x.end){const fl=age*u.speed,q=pr(x.ox+Math.cos(x.a)*fl,x.oy+Math.sin(x.a)*fl),h=lead(x,age,-ah*.45);/* 시트 불덩이는 오른쪽으로 날아가는 그림 → R1370: 좌우 반전 대신 화면 진행 방향으로 돌림(위·아래·대각선도 맞게) */
+    rcell(SH.fireball,8,Math.floor(age*16)%8,q.x+h.x,q.y-ah*.45+h.y,U*2.6*K,U*1.95*K,1,scrAng(x.a,x.ox,x.oy));}
    else{const pa=now-x.end.t,q=pr(x.end.x,x.end.y);cell(SH.crimson,12,Math.min(11,Math.floor(pa/u.impact*12)),q.x,q.y+U*.3*K,U*2.6*K,U*2.6*K,1,true);}}
   else if(x.kind==='mhit'){/* 근접 불 몹 타격 자국(R248 선·불꽃 도형 대신) */const v=Math.min(1,age/x.life),q=pr(x.tx,x.ty);cell(SH.crimson,12,Math.min(11,Math.floor(v*12)),q.x,q.y+ah*.15,ah*1.5,ah*1.5,1,true);}
-  else if(x.kind==='dark'){const u=x.u;if(!x.end){const fl=age*u.speed,q=pr(x.ox+Math.cos(x.a)*fl,x.oy+Math.sin(x.a)*fl);const ang=scrAng(x.a,x.ox,x.oy),f=Math.floor(age*16)%8;/* R1370: 진행 방향으로 돌림, 밑 타원(도형) 뺌 */if(!pcell(SH.orbHQ,12,Math.floor(age*24)%12,q.x,q.y-ah*.45,U*1.7*K,U*1.7*K,1,ang,154,128,256,256)&&!rcell(SH.darkOrb,8,f,q.x,q.y-ah*.45,U*1.4*K,U*1.4*K,1,ang))rcell(SH.darkOrbR1214,8,f,q.x,q.y-ah*.45,U*1.4*K,U*1.4*K,1,ang);}
+  else if(x.kind==='dark'){const u=x.u;if(!x.end){const fl=age*u.speed,q=pr(x.ox+Math.cos(x.a)*fl,x.oy+Math.sin(x.a)*fl),h=lead(x,age,-ah*.45);q.x+=h.x;q.y+=h.y;const ang=scrAng(x.a,x.ox,x.oy),f=Math.floor(age*16)%8;/* R1370: 진행 방향으로 돌림, 밑 타원(도형) 뺌 */if(!pcell(SH.orbHQ,12,Math.floor(age*24)%12,q.x,q.y-ah*.45,U*1.7*K,U*1.7*K,1,ang,154,128,256,256)&&!rcell(SH.darkOrb,8,f,q.x,q.y-ah*.45,U*1.4*K,U*1.4*K,1,ang))rcell(SH.darkOrbR1214,8,f,q.x,q.y-ah*.45,U*1.4*K,U*1.4*K,1,ang);}
    else{const pa=now-x.end.t,q=pr(x.end.x,x.end.y),f=Math.min(7,Math.floor(pa/u.impact*8));if(!cell(SH.orbHitHQ,10,Math.min(9,Math.floor(pa/u.impact*10)),q.x,q.y-ah*.4,U*1.9*K,U*1.9*K,1)&&!cell(SH.darkHit,8,f,q.x,q.y-ah*.4,U*1.6*K,U*1.6*K,1))cell(SH.darkHitR1214,8,f,q.x,q.y-ah*.4,U*1.6*K,U*1.6*K,1);}}
   else if(x.kind==='shadow'){const u=x.u,q=pr(x.tx,x.ty),R=u.radius*U*ISO;low(c,x.tx,x.ty,()=>cell(SH.handWarn,8,7,q.x,q.y,R*2.6,R*1.3,age<u.delay?1:Math.max(0,1-(age-u.delay)/u.rise)));
    if(age>=u.delay){const pa=age-u.delay;cell(SH.handRise,12,Math.min(11,Math.floor(pa/u.rise*12)),q.x,q.y+R*.15,R*2.4,R*2.4*256/192,1,true);}}
   else if(x.kind==='tentacle'){const u=x.u,o=pr(x.ox,x.oy),e2=pr(x.ox+Math.cos(x.a)*u.len,x.oy+Math.sin(x.a)*u.len);low(c,x.ox+Math.cos(x.a)*u.len/2,x.oy+Math.sin(x.a)*u.len/2,()=>band(SH.fissure,8,7,o,e2,Math.max(10,ah*.32)*K,age<u.delay?1:Math.max(0,1-(age-u.delay)/u.rise)));
    if(age>=u.delay){const pa=age-u.delay,f=Math.min(9,Math.floor(pa/u.rise*10));for(let j=1;j<=4;j++){const t=j/4.4,w=pr(x.ox+Math.cos(x.a)*u.len*t,x.oy+Math.sin(x.a)*u.len*t);cell(SH.inkRise,10,Math.max(0,f-(j-1)),w.x,w.y,ah*.6*K,ah*.6*K*256/192,1,true);}}}
   else if(x.kind==='bomb'){const u=x.u;
-   if(age<u.flight){/* 던진 통: 먹 몸 + 깜박이는 보라 심지, 포물선 */const v=age/u.flight,wx=x.ox+(x.tx-x.ox)*v,wy=x.oy+(x.ty-x.oy)*v,q=pr(wx,wy),lift=ah*(.45+1.3*v*(1-v)*2),blink=(Math.floor(age*14)%2)?1:.45;
-    if(!strip(SH.orb,8,96,Math.floor(age*16)%8,q.x,q.y-lift,U*.75*K,1)){ell(c,{x:q.x,y:q.y-lift},U*.2*K,U*.16*K,COL.ink,.7,true);ell(c,{x:q.x,y:q.y-lift-U*.1*K},U*.07*K,U*.07*K,COL.bomb,blink,true);}low(c,wx,wy,()=>ell(c,q,6*K,3*K,COL.ink,.3,true));
+   if(age<u.flight){/* 던진 통: 먹 몸 + 깜박이는 보라 심지, 포물선 */const v=age/u.flight,wx=x.ox+(x.tx-x.ox)*v,wy=x.oy+(x.ty-x.oy)*v,q=pr(wx,wy),h=lead(x,age,-ah*.45),lift=ah*(.45+1.3*v*(1-v)*2)-h.y,qx=q.x+h.x,blink=(Math.floor(age*14)%2)?1:.45;
+    if(!strip(SH.orb,8,96,Math.floor(age*16)%8,qx,q.y-lift,U*.75*K,1)){ell(c,{x:qx,y:q.y-lift},U*.2*K,U*.16*K,COL.ink,.7,true);ell(c,{x:qx,y:q.y-lift-U*.1*K},U*.07*K,U*.07*K,COL.bomb,blink,true);}low(c,wx,wy,()=>ell(c,q,6*K,3*K,COL.ink,.3,true));
     const t=pr(x.tx,x.ty),R=u.radius*U*ISO;low(c,x.tx,x.ty,()=>{if(!strip(SH.bombWarn,8,256,7,t.x,t.y,R*2/.68,.8,R/.68))ell(c,t,R,R*.5,COL.ink,.45,false,3);ell(c,t,R*(1-v*.6),R*.5*(1-v*.6),COL.bomb,.5,false,1.5);});}
    else{const pa=age-u.flight,q=pr(x.tx,x.ty),R=u.radius*U*ISO,f=Math.floor(pa/u.blast*24);
     grid(SH.blast,Math.min(23,f),q.x,q.y-R*1.05,R*2.6,R*2.6,1);/* R3273: 시트를 못 받았을 때의 연보라 원 도형은 다리를 물들여 뺌(아래 먹 튐이 남고, 시트는 img 가 다시 부른다) */
     /* Dots 먹 흩어짐 12칸 — 터짐 위에 땅바닥 먹물 */low(c,x.tx,x.ty,()=>strip(SH.inkBurst,12,256,Math.min(11,Math.floor(pa/u.blast*12)),q.x,q.y,R*2.4,.9,R*1.4));}}
   else{const u=x.u;
-   if(age<u.flight){const v=age/u.flight,wx=x.ox+(x.tx-x.ox)*v,wy=x.oy+(x.ty-x.oy)*v,q=pr(wx,wy),lift=ah*(.45+1.1*v*(1-v)*2);grid(SH.mist,Math.floor(age*20),q.x,q.y-lift,U*1.1*K,U*1.1*K,.6);if(!strip(SH.capsule,8,96,Math.floor(age*16)%8,q.x,q.y-lift,U*.8*K,1)){ell(c,{x:q.x,y:q.y-lift},U*.22*K,U*.22*K,COL.ink,.55,true);ell(c,{x:q.x,y:q.y-lift},U*.1*K,U*.1*K,COL.rad,.9,true);}low(c,wx,wy,()=>ell(c,q,5*K,2.5*K,COL.ink,.3,true));}
+   if(age<u.flight){const v=age/u.flight,wx=x.ox+(x.tx-x.ox)*v,wy=x.oy+(x.ty-x.oy)*v,q=pr(wx,wy),h=lead(x,age,-ah*.45),lift=ah*(.45+1.1*v*(1-v)*2)-h.y,qx=q.x+h.x;grid(SH.mist,Math.floor(age*20),qx,q.y-lift,U*1.1*K,U*1.1*K,.6);if(!strip(SH.capsule,8,96,Math.floor(age*16)%8,qx,q.y-lift,U*.8*K,1)){ell(c,{x:qx,y:q.y-lift},U*.22*K,U*.22*K,COL.ink,.55,true);ell(c,{x:qx,y:q.y-lift},U*.1*K,U*.1*K,COL.rad,.9,true);}low(c,wx,wy,()=>ell(c,q,5*K,2.5*K,COL.ink,.3,true));}
    else{const pa=age-u.flight,k=Math.min(1,pa/.2)*Math.min(1,(u.pool-pa)/.4),q=pr(x.tx,x.ty),R=u.radius*U*ISO;
     /* R3273: 김도 땅 주인으로(허벅지를 가로지르지 않게) */low(c,x.tx,x.ty,()=>{grid(SH.pool,Math.floor(pa*12.5),q.x,q.y,R*2.3,R*1.25,.85*k);grid(SH.mist,Math.floor(pa*12.5)+7,q.x,q.y-R*.35,R*1.4,R*1.2,.55*k);});}}
   }finally{if(tint)c.restore();}}}
@@ -506,7 +508,7 @@ const DEN=G('drawEnemy');if(typeof DEN==='function'){const base=DEN;try{Function
 try{(window.__STORYWORLD_ENEMY_CLOCKS_R75__??=[]).push((e,shift)=>{const s=e?.r1210;if(s)shift(s,['t0','next']);for(const x of live)if(x.owner===e.id)shift(x,['t0']);});}catch(err){fail(err);}
 function set(v){prefs={...prefs,...(v&&typeof v==='object'?v:{on:v!==false})};try{localStorage.setItem(KEY,JSON.stringify(prefs));}catch(_){}if(!prefs.on){live=[];for(const e of G('room')?.enemies||[])if(e?.r1210)e.r1210.mode=null;}return {...prefs};}
 window.__STORYWORLD_DYS_RANGED_R1210__=Object.freeze({revision:REV,set,prepareHealth,kindFor,eligible,bossEligible,mapKinds,scaled,bossScale:BOSS.scale,boss:BOSS,laserHits,waveHits,poolHits,bossK,hueOf,unit,tune:TUNE,names:NAMES,maxLive:MAXLIVE,firstDelay:FIRST,
- /* 장면 확인용: 영웅 앞에 그 종류 공격을 하나 띄운다(피해 없음) */demo:(kind,dx=3,dy=-1,name)=>{try{syncRoom();const p=P();if(!TUNE[kind]||!p)return false;const u=TUNE[kind],ox=p.x+dx,oy=p.y+dy,a=Math.atan2(p.y-oy,p.x-ox),now=T();live.push({kind,owner:'demo',scale:1,u,ox,oy,a,t0:now,dmg:0,src:{r1210:kind},hue:0,sig:name?shotArt()?.sigFor(name)||null:null,len:u.len,tx:p.x,ty:p.y,life:(u.flight||u.delay||.3)+(u.pool||u.blast||u.rise||u.impact||u.life||.5)+1,hit:false,ticks:0,lastTick:-9,end:null,px:p.x,py:p.y});arm();return true;}catch(err){fail(err);return false;}},
+ /* 장면 확인용: 영웅 앞에 그 종류 공격을 하나 띄운다(피해 없음) */demo:(kind,dx=3,dy=-1,name)=>{try{syncRoom();const p=P();if(!TUNE[kind]||!p)return false;const u=TUNE[kind],ox=p.x+dx,oy=p.y+dy,a=Math.atan2(p.y-oy,p.x-ox),now=T();live.push({kind,owner:'demo',scale:1,u,ox,oy,a,t0:now,dmg:0,src:{r1210:kind},hue:0,sig:name?shotArt()?.sigFor(name)||null:null,len:u.len,d:Math.hypot(dx,dy),tx:p.x,ty:p.y,life:(u.flight||u.delay||.3)+(u.pool||u.blast||u.rise||u.impact||u.life||.5)+1,hit:false,ticks:0,lastTick:-9,end:null,px:p.x,py:p.y});arm();return true;}catch(err){fail(err);return false;}},
  roleFor,effRole,lean:LEAN,melee:MELEE,keep:KEEP,rangedCd:RANGED_CD,
  /* R1227: R248 근접 타격 도형(선·불꽃) 대신 Dots 불 시트 타격 자국 — 불 계열 근접 몹만. 처리했으면 true(R248 은 자기 도형을 안 그림) */
  contactFx:(e,tx,ty)=>{try{if(!prefs.on||!e||fixedFoe(e)||kindFor(nameOf(e))!=='fire'||effRole(e)!=='melee')return false;if(live.filter(x=>x.kind==='mhit').length>=6)return false;

@@ -6301,7 +6301,7 @@ const STORY_PXF_DATA=Object.freeze([{"key":"claw-magic","path":"assets/pxf-baked
  const stopBase=stopEffects;stopEffects=function(){generation++;for(const v of [...tails])quench(v);const voices=sfxLive.splice(0);stopBase();sfxLive.push(...voices);for(const v of voices)release(v,.015);sfxCooldown.clear();};
  sound=async function(kind,allowModal=false){const spotR4121=window.__STORYWORLD_SOUND_SPACE_R4120__?.take?.(kind)||null,coopGainR62=window.__STORYWORLD_COOP_SIM_R62__?.soundGain?.()??1;const token=generation,key=layerKey();if(!audioUnlocked&&audioResumePending)await audioResumePending;if(token!==generation||key!==layerKey()){stats.mutedWhileLoading++;return;}if(audioContext?.state&&audioContext.state!=='running')return;if(!settings.sound||settings.volume<=0||!audioUnlocked||!audioContext||document.hidden||modal&&!allowModal)return;
   if(kind==='attack'&&player?.hero==='hwando'&&soundProfiles.rc141TreeWeapon5?.length)kind='rc141TreeWeapon5';else if(kind==='awake'&&player?.hero==='seoha'&&soundProfiles.rc141TimeAwakening5?.length)kind='rc141TimeAwakening5';
-  const baseKind=aliases[kind]||kind,coolKey=/^r412[34]/.test(kind)?kind:baseKind/* R4124: 보스 소리와 발소리는 저마다 제 간격 */,profiles=soundProfiles[kind]||[];if(!profiles.length)return;const index=soundSerial[baseKind]=(soundSerial[baseKind]||0)+1;const now=performance.now()/1000,minGap=baseKind==='enemyHit'?Math.max(.08,Math.min(.28,finite(HEROES[player?.hero]?.interval,.4)*.45)):baseKind==='attack'?.20:baseKind==='hurt'?.30:baseKind==='awake'?1.8:kind==='swHeal'?.85:kind.startsWith('swEnemy')?.8:kind.startsWith('r713_')?.12:.38;if(now<(sfxCooldown.get(coolKey)||0)){audioStats.throttled++;stats.throttled++;return;}sfxCooldown.set(coolKey,now+minGap);
+  const baseKind=aliases[kind]||kind,coolKey=/^r412[348]|^r4131/.test(kind)?kind:baseKind/* R4124·R4128: 보스 소리·발소리·예고음은 저마다 제 간격 */,profiles=soundProfiles[kind]||[];if(!profiles.length)return;const index=soundSerial[baseKind]=(soundSerial[baseKind]||0)+1;const now=performance.now()/1000,minGap=baseKind==='enemyHit'?Math.max(.08,Math.min(.28,finite(HEROES[player?.hero]?.interval,.4)*.45)):baseKind==='attack'?.20:baseKind==='hurt'?.30:baseKind==='awake'?1.8:kind==='swHeal'?.85:kind.startsWith('swEnemy')?.8:kind.startsWith('r713_')?.12:.38;if(now<(sfxCooldown.get(coolKey)||0)){audioStats.throttled++;stats.throttled++;return;}sfxCooldown.set(coolKey,now+minGap);
   const row=profiles[(index-1)%profiles.length],at=time,transport=audioContext,raw=await audioBuffer(row.path);if(!raw||transport!==audioContext||!audioUnlocked||transport.state!=='running'||token!==generation||document.hidden||!settings.sound||settings.volume<=0||modal&&!allowModal||key!==layerKey()||time-at>.6){stats.mutedWhileLoading++;return;}
   const mix713=window.__STORYWORLD_SFX_MIX_R993__;
   const priority=(mix713?.enabled?.()?mix713.category(kind)?.inPrio:null)??{awake:10,hurt:9,parry:8,dodge:7,blink:7,special:6,boss:8,attack:4,enemyHit:2}[baseKind]??4,live=sfxLive.filter(v=>!v.stopping);
@@ -13667,6 +13667,7 @@ function worldArtR74(profile){
 <script src="./world-environment-r81.js"></script>
 <script src="./world-presentation-r81.js"></script>
 <script src="./dream-camera-r1245.js"></script>
+<script src="./frame-room-r4090.js"></script>
 <script src="./portal-interaction-r83.js"></script>
 <script src="./effect-presentation-r83.js"></script>
 <script src="./world-doors-r83.js"></script>
@@ -13700,6 +13701,7 @@ function worldArtR74(profile){
 <script src="./polish-r100-data.js"></script>
 <script src="./polish-r100.js"></script>
 <script src="./polish-r101.js"></script>
+<script src="./hurt-edge-r4091.js"></script>
 <script src="./hero-fx-r102.js"></script><script src="./fx-d2s-r106.js"></script>
 <script src="./props-r102.js"></script>
 <script src="./story-canon-r106-data.js"></script><script src="./age15-text-r2121-data.js"></script><script src="./age15-text-r1054.js"></script><script src="./story-canon-r106.js"></script><script src="./fx-sprites-r106.js"></script>
@@ -13888,7 +13890,10 @@ function worldArtR74(profile){
 <script src="./hero-halo-r2406.js"></script>
 <script src="./mob-hit-r2402.js"></script>
 <script src="./strike-focus-r3790.js"></script>
+<script src="./feel-tuner-r4310.js"></script>
 <script src="./samong-awake-r3910.js"></script>
+<script src="./power-flow-r4230.js"></script>
+<script src="./poise-r4231.js"></script>
 <script src="./shard-art-r3791.js"></script>
 <script src="./solid-fx-r4035.js"></script>
 <script src="./step-clock-r1563.js"></script>
@@ -13937,6 +13942,8 @@ function worldArtR74(profile){
 <script src="./survival-guide-r1498.js"></script>
 <script src="./boss-life-r1484.js"></script>
 <script src="./mob-motion-r2550.js"></script>
+<script src="./mob-strike-hand-r4200.js"></script>
+<script src="./mob-bold-r4201.js"></script>
 <script src="./boss-rig-r1488.js"></script>
 <script src="./cinema-travel-cut-r1490.js"></script>
 <script src="./finale-fx-r1002.js"></script>
@@ -14219,6 +14226,7 @@ function worldArtR74(profile){
 <script src="./actor-light-r4050.js"></script>
 <script src="./hero-shadow-r4051.js"></script>
 <script src="./strike-light-r4052.js"></script>
+<script src="./body-tone-r4053.js"></script>
 <script src="./plain-words-r3950.js"></script>
 <script src="./drop-beat-r3951.js"></script>
 <script src="./panel-words-r3954.js"></script>
@@ -14226,6 +14234,7 @@ function worldArtR74(profile){
 <script src="./reward-bell-r3956.js"></script>
 <script src="./sound-space-r4120.js"></script>
 <script src="./mob-cry-r4127.js"></script>
+<script src="./strike-weight-r4128.js"></script>
 <script src="./death-retry-r3958.js"></script>
 <script src="./envy-glass-r1343.js"></script>
 <script src="./dots-fx-r1359.js"></script>
@@ -14272,11 +14281,14 @@ function worldArtR74(profile){
 <script src="./boss-skill-window-r3422.js"></script>
 <script src="./ui-one-shape-r3570.js"></script>
 <script src="./combat-view-r4180.js"></script>
+<script src="./map-tier-r4355.js"></script>
 <script src="./hero-shade-r1617.js"></script>
 <script src="./hero-blink-r2573.js"></script>
 <script src="./hwando-ink-band-r2576.js"></script>
 <script src="./michaela-wand-ink-r2577.js"></script>
 <script src="./hand-ink-r2908.js"></script>
+<script src="./blade-core-r4036.js"></script>
+<script src="./hero-clear-r4037.js"></script>
 <script src="./hero-foot-r2581.js"></script>
 <script src="./hero-petal-r2583.js"></script>
 <script src="./hero-hurt-r2586.js"></script>
@@ -14285,6 +14297,7 @@ function worldArtR74(profile){
 <script src="./boss-gimmick-data-r1640.js"></script>
 <script src="./gimmick-must-r2510.js"></script>
 <script src="./boss-gimmick-r1640.js"></script>
+<script src="./boss-duel-r4093.js"></script>
 <script src="./boss-stage-r1641.js"></script>
 <script src="./hit-number-r1693.js"></script>
 <script src="./combat-pace-r2360.js"></script>

@@ -1,0 +1,2 @@
+{"swap":[{"clips":"[SB]$|^(?!.*F$)","from":1,"to":7,"view":"FA","base":["castF",1.0],"ref":["idleS",0]},
+ {"clips":"F$","from":5,"to":7,"view":"FA","base":["castF",1.0],"ref":["idleF",0]}]}
