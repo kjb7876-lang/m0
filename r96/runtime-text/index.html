@@ -1199,7 +1199,7 @@ function mobReplayR2090(C,e,M,at){const x=at[0]-M.at[0],y=at[1]-M.at[1],wx=e.x-M
 //  3D 몸은 이 명령에서 자리·투명도·차례만 읽고 2D 그림은 버린다(R1410 consume). 그런데도 장면마다 덧씌우기 60여 겹으로 2D 그림을 새로 모았고, 카메라 확대가 바뀌는 동안은 번갈아 모으기(R2090)도 꺼졌다.
 //  → 모은 명령을 들고 있다가 몹이 움직인 만큼·카메라가 확대된 만큼 옮겨 싣는다. 체력·방향·상태·공격·맞음·확대 폭이 바뀌면 그 장면에 새로 모으고, 아무 일 없어도 every 장면마다 한 번은 새로 모은다.
 //  2D 로 보이는 몹·보스·중간보스·죽는 몹·크기를 재는 중인 몹은 예전 길 그대로다. 끄기: __STORYWORLD_MOB_SOLID_R4070__.set(false)
-const mobSolidR4070={on:true,every:4,zoom:.04,hold:.13/* 느린 기기에서도 이 시간(초)보다 오래된 명령은 안 쓴다 */,seq:0,drawn:0,reused:0,refused:0},solidMemosR4070=new WeakMap();
+const mobSolidR4070={on:true,every:4,zoom:.04,hold:.13/* 느린 기기에서도 이 시간(초)보다 오래된 명령은 안 쓴다 */,rest:.2/* 맞거나 공격한 뒤 기운 몸이 제자리로 돌아오는 시간(약 .12초): 그동안은 새로 모은다 */,seq:0,drawn:0,reused:0,refused:0},solidMemosR4070=new WeakMap(),solidBusyR4070=new WeakMap();
 try{mobSolidR4070.on=localStorage.getItem('storyworld.r4070.solid')!=='off';}catch(_){}
 window.__STORYWORLD_MOB_SOLID_R4070__=Object.freeze({revision:'R4070-mob-solid-1',set(v){mobSolidR4070.on=v!==false;try{localStorage.setItem('storyworld.r4070.solid',mobSolidR4070.on?'on':'off');}catch(_){}return mobSolidR4070.on;},inspect:()=>({...mobSolidR4070})});
 function mobCloneR4070(list){const pts=a=>a.map(q=>[q[0],q[1]]),paths=a=>a.map(p=>({points:pts(p.points),closed:p.closed}));
@@ -1216,15 +1216,16 @@ const mobGaugesR4070=()=>[window.__STORYWORLD_HIT_CENTER_R259__,window.__STORYWO
 function mobFollowR4070(e,M,q){const s=zoom/M.zoom;for(const [g,v,o] of M.boxes)g.follow(v,o,M.q.x,M.q.y,q.x,q.y,s);if(M.tall>0)e.rc146BodyHeight=M.tall*s;}
 function mobThereR4070(e,x,y,f){const x0=e.x,y0=e.y;e.x=x;e.y=y;try{return f(e);}finally{e.x=x0;e.y=y0;}}
 // 싣거나 새로 모았으면 true, 이 길로 다룰 몹이 아니면 false
-function drawMobSolidR4070(e,T,C){const S=mobSolidR4070;if(!S.on||!mobQuietR4070(e)||window.__STORYWORLD_MOB3D_R1410__?.solid?.(e)!==true||mobUnseenR4070(e)){if(S.on)solidMemosR4070.delete(e);return false;}
+function drawMobSolidR4070(e,T,C){const S=mobSolidR4070;if(!S.on)return false;if(!mobQuietR4070(e))solidBusyR4070.set(e,time);const busy=time-solidBusyR4070.get(e);
+ if(busy>=0&&busy<S.rest||window.__STORYWORLD_MOB3D_R1410__?.solid?.(e)!==true||mobUnseenR4070(e)){solidMemosR4070.delete(e);return false;}
  let M=solidMemosR4070.get(e);if(!M)solidMemosR4070.set(e,M={left:S.seq++%S.every,frame:-1,commands:null});
  // 그릴 자리는 흔들림 줄이기(R1234)를 거친 자리다. 걷는지 재기(R1439)·걸음 박자와 발먼지(R101)·보는 쪽(R444)도 그리기 안에서 장면마다 자라던 값이라 옮겨 싣는 장면에도 똑같이 부른다
  const [x,y]=window.__STORYWORLD_POS_STEADY_R1234__?.at?.(e)??[e.x,e.y],q=project(x,y),at=C.point(q.x,q.y),m=C.matrix,side=mobThereR4070(e,x,y,mobSideR2090);
- if(M.commands&&M.left>0&&M.frame===T.frame-1&&time-M.time<=S.hold&&time>=M.time&&Math.abs(zoom/M.zoom-1)<=S.zoom&&M.dpr===C.dpr&&M.w===W&&M.h===H&&M.room===room&&M.side===side&&M.aim===(e.id===target)&&M.m.every((v,i)=>v===m[i])&&Math.hypot(x-M.x,y-M.y)<T.jump&&MOB_LOOK_R2090.every((k,i)=>M.look[i]===e[k])&&C.commands.length+M.commands.length<=C.maxCommands){mobMoveR4070(C,M,at,x,y);mobFollowR4070(e,M,q);e.direction=M.face;mobThereR4070(e,x,y,e=>{if(M.pace)window.__STORYWORLD_POLISH_R101__.motion(e);window.__STORYWORLD_MOVE_SWAY_R1439__?.mark?.(e);});M.frame=T.frame;M.left--;S.reused++;return true;}
+ if(M.commands&&M.left>0&&M.frame===T.frame-1&&time-M.time<=S.hold&&time>=M.time&&Math.abs(zoom/M.zoom-1)<=S.zoom&&M.dpr===C.dpr&&M.w===W&&M.h===H&&M.room===room&&M.side===side&&M.aim===(e.id===target)&&M.m.every((v,i)=>v===m[i])&&Math.hypot(x-M.x,y-M.y)<T.jump&&MOB_LOOK_R2090.every((k,i)=>M.look[i]===e[k])&&C.commands.length+M.commands.length<=C.maxCommands){mobMoveR4070(C,M,at,x,y);mobFollowR4070(e,M,q);e.direction=M.face;mobThereR4070(e,x,y,e=>{if(M.pace)window.__STORYWORLD_POLISH_R101__?.motion?.(e);window.__STORYWORLD_MOVE_SWAY_R1439__?.mark?.(e);});M.frame=T.frame;M.left--;S.reused++;return true;}
  const from=C.commands.length,look=MOB_LOOK_R2090.map(k=>e[k]);/* 그리기가 direction 을 고쳐 쓰므로 그리기 전 값을 적는다 */const G=mobGaugesR4070(),was=G.map(g=>g?.boxOf?.(e));drawEnemy(e);S.drawn++;M.left=M.commands||M.left<=0?S.every-1:M.left;/* 처음 한 번은 몹마다 다른 만큼만 쉬어 새로 모으는 장면이 고르게 나뉜다 */
  M.commands=C.commands.length>=from?mobCopyR2090(C,from):null;if(!M.commands){S.refused++;return true;}if(!M.commands.length){M.commands=null;return true;}
  M.boxes=[];G.forEach((g,i)=>{const v=g?.boxOf?.(e);if(v&&v!==was[i]&&g.follow)M.boxes.push([g,v,{...v}]);});M.q=q;M.tall=e.rc146BodyHeight;M.time=time;
- M.frame=T.frame;M.x=x;M.y=y;M.at=at;M.zoom=zoom;M.dpr=C.dpr;M.w=W;M.h=H;M.room=room;M.side=side;M.m=m.slice(0,4);M.look=look;M.aim=e.id===target;M.pace=window.__STORYWORLD_POLISH_R101__?.stepped?.(e)===true;M.face=e.direction;return true;}
+ M.frame=T.frame;M.x=x;M.y=y;M.at=at;M.zoom=zoom;M.dpr=C.dpr;M.w=W;M.h=H;M.room=room;M.side=side;M.m=m.slice(0,4);M.look=look;M.aim=e.id===target;M.pace=window.__STORYWORLD_MOB_GAIT_R613__?.paced?.(e)===true;M.face=e.direction;return true;}
 function drawMobTurnR2090(e){const T=mobTurnsR2090,C=ctx;if(!T.on||!Array.isArray(C.commands)||typeof C.copyPaths!=='function'||C.clips.length){drawEnemy(e);return;}if(drawMobSolidR4070(e,T,C))return;if(!mobCalmR2090(e)){drawEnemy(e);return;}
  let M=mobMemosR2090.get(e);if(!M)mobMemosR2090.set(e,M={turn:T.seq++%2,frame:-1,commands:null});
  const q=project(e.x,e.y),at=C.point(q.x,q.y),m=C.matrix,side=mobSideR2090(e);

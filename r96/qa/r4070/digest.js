@@ -1,11 +1,12 @@
 // twin.mjs 가 게임 안에 심는 기록기(검사 전용, 게임에는 안 실림)
-()=>{if(window.__twin)return;const T=window.__twin={ev:{공격:0,맞음:0,죽음:0,이펙트:0,화살:0,확대바뀜:0},hud:0};
+()=>{if(window.__twin)return;const T=window.__twin={ev:{공격:0,맞음:0,죽음:0,사라짐:0,이펙트:0,화살:0,확대바뀜:0},hud:0};
  // three 의 이름표(generateUUID)는 게임과 같은 난수를 쓴다. 그리는 물건 수가 달라지는 것은 판정과 상관없으므로 따로 뗀다
  const game=Math.random;let u=1;T.rnd=0;Error.stackTraceLimit=3;Math.random=function(){if((new Error().stack||'').includes('generateUUID')){u=u*16807%2147483647;return u/2147483647;}T.rnd++;return game();};
  const f=(v,n=4)=>typeof v==='number'&&Number.isFinite(v)?+v.toFixed(n):v==null?'':typeof v==='object'?'{}':String(v);const was={};let z0=0;
  const row=()=>{const out=[];
   for(const e of room?.enemies||[]){const a=e.attack,w=was[e.id]||{};if(a&&!w.a)T.ev.공격++;if(w.hp!==undefined&&e.hp<w.hp){T.ev.맞음++;if(e.hp<=0&&w.hp>0)T.ev.죽음++;}was[e.id]={a:!!a,hp:e.hp};
    out.push(['몹',e.id,f(e.x),f(e.y),f(e.hp,2),e.state,e.direction,e.moving?1:0,a?f(a.elapsed)+':'+f(a.angle):'-',f(e.deadAt),f(e.hitTimer),f(e.rangedWindup),e.phase??'',e.spawnState??''].join(','));}
+  {const on=new Set((room?.enemies||[]).map(e=>String(e.id)));for(const id in was)if(!on.has(id)){if(was[id].hp>0)T.ev.사라짐++;delete was[id];}}
   const p=player;out.push(['영웅',f(p.x),f(p.y),f(p.hp,1),p.level,f(p.xp,1),f(p.samong),f(p.samongCD),JSON.stringify(p.cooldowns||p.cd||0),p.direction??'',p.kills??''].join(','));
   out.push('화살 '+projectiles.length+':'+projectiles.map(b=>f(b.x,3)+','+f(b.y,3)).join(';'));out.push('장판 '+hazards.length+':'+hazards.map(h=>f(h.x,3)+','+f(h.y,3)+','+f(h.age??h.time,3)).join(';'));
   const by={};for(const e of effects){by[e.type]=(by[e.type]||0)+1;}out.push('이펙트 '+effects.length+':'+Object.keys(by).sort().map(k=>k+by[k]).join(',')+':'+f(effects.reduce((s,e)=>s+(e.x||0)+(e.y||0)*3+(e.age||0),0),3));T.ev.이펙트=Math.max(T.ev.이펙트,effects.length);T.ev.화살=Math.max(T.ev.화살,projectiles.length);
