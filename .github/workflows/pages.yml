@@ -1680,6 +1680,13 @@ jobs:
           node r96/qa/r3100/r3100-first-arrow-cpu-check.cjs
           node r96/qa/r3101/r3101-release-wrist-cpu-check.cjs
           node r96/qa/r3104/r3104-lauren-r-cpu-check.cjs
+          node r96/qa/r4152/r4152-lauren-third-cut-cpu-check.cjs
+          node r96/qa/r4158/r4158-neon-body-cpu-check.cjs
+          node r96/qa/r4158/r4159-three-heroes-body-cpu-check.cjs
+          node r96/qa/r4393/r4393-hunter-volley-cpu-check.cjs
+          node r96/qa/r4394/r4394-hunter-shots-cpu-check.cjs
+          node r96/qa/r4153/r4153-face-after-back-off-cpu-check.cjs
+          node r96/qa/r4154/r4154-slayer-e-cut-cpu-check.cjs
           # R4010 기억사수 새 얼굴(두 눈, 두건과 머리카락, 목, 나머지 몸 그대로, 출처 표기)
           node r96/qa/r4010/r4010-gunner-face-cpu-check.cjs
           # R4140~R4142 전투 화면 크기에서 보이는 온몸 동작(기억사수 반동, 헌터 당김과 놓음, 크게 맞았을 때 비틀거림)
