@@ -1194,6 +1194,7 @@ jobs:
           node r96/qa/r1632/r1632-cpu-check.cjs
           node r96/qa/r1631/r1631-retry-check.cjs
           node r96/qa/r1633/r1633-cpu-check.cjs
+          node r96/qa/r4370/r4370-cpu-check.cjs
           node r96/qa/r1634/r1634-cpu-check.cjs
           node r96/qa/r1636/r1636-cpu-check.cjs
           node r96/qa/r1637/r1637-cpu-check.cjs
