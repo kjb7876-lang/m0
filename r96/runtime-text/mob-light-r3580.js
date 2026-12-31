@@ -12,7 +12,7 @@
 //  판정·피해·박자는 그대로. 끄기: localStorage storyworld.r3580.light='off'. 미검증: 실제 그래픽카드·휴대폰·자연 플레이.
 (()=>{'use strict';
 if(typeof window==='undefined'||window.__STORYWORLD_MOB_LIGHT_R3580__)return;
-const REV='R4058-mob-light-3',FORM='storyworld.r4058.form',KEY='storyworld.r3580.light',PACE='__STORYWORLD_WALK_PACE_R2380__',LIFE='__STORYWORLD_BOSS_LIFE_R1484__';
+const REV='R4060-mob-light-4',FORM='storyworld.r4058.form',KEY='storyworld.r3580.light',PACE='__STORYWORLD_WALK_PACE_R2380__',LIFE='__STORYWORLD_BOSS_LIFE_R1484__';
 const C=Object.freeze({LEAD:.45,MANY:4,FAR:9,BIG:1.9,STEP:.06,WARN:5,MUL:.3,ADD:.26,WIDE:1.5,THIN:.6});
 const WHITE=[1,1,.96],WARM=[1,.76,.32],TINT=[1,.74,.5],EMBER=[.95,.24,.1];
 const fin=v=>typeof v==='number'&&Number.isFinite(v),clamp=(v,a,b)=>v<a?a:v>b?b:v,G=(f,d)=>{try{const v=f();return v===undefined?d:v;}catch(_){return d;}};
@@ -37,14 +37,16 @@ gl_FragColor.rgb=mix(gl_FragColor.rgb,min(gl_FragColor.rgb,.7+.3*(1.-exp((.7-max
 }
 `;
 // ---- 재질: 처음 볼 때 자리만 심고(값은 '그대로'), 밝은 짝은 값만 다르다 ----
+/* R4060: 맞은 흰빛이 밝은 몸에서 넘치지 않게 하는 셈은 타격 빛(R4052)이 준다. 없으면 옛 그림 */
+const flashRoom=()=>G(()=>window.__STORYWORLD_STRIKE_LIGHT_R4052__.room,null),ZERO={value:0},NEAR='float r4060Q=1.;\n#ifdef USE_MAP\nif(r4060W>0.)r4060Q=pow(clamp(dot(texture2D(map,vMapUv).rgb,vec3(.3,.59,.11))/max(.01,dot(texture2D(map,vMapUv,3.).rgb,vec3(.3,.59,.11))),.2,3.),-.5);\n#endif\n';
 let plain=null,even=null;const planted=new WeakSet(),pairs=new WeakMap();
 const isInk=o=>!!o.userData&&Object.keys(o.userData).some(k=>/Ink$/.test(k)&&o.userData[k]===true),list=m=>Array.isArray(m)?m:[m];
 function plant(T,m){if(!m||planted.has(m)||m.userData?.r3580||typeof m.clone!=='function')return;planted.add(m);plain||={value:new T.Vector4(0,0,0,1)};even||={value:new T.Vector3(1,1,1)};
- const hook=m.onBeforeCompile,own=Object.prototype.hasOwnProperty.call(m,'customProgramCacheKey')?m.customProgramCacheKey:null,base=own?null:String(hook);
- m.userData.r3580=true;m.onBeforeCompile=function(s,...a){hook?.call(this,s,...a);s.uniforms.r3580L=plain;s.uniforms.r3584T=even;s.uniforms.r4058K=form;const f=s.fragmentShader,k=f.lastIndexOf('}');s.fragmentShader='uniform vec4 r3580L;uniform vec3 r3584T;uniform float r4058K;\n'+f.slice(0,k)+'gl_FragColor.rgb=gl_FragColor.rgb*r3584T*r3580L.w+r3580L.rgb;\n'+SHAPE(f.includes('#include <normal_fragment_begin>'))+f.slice(k);};
- m.customProgramCacheKey=function(){return (own?own.call(m):base)+'|r3580';};m.needsUpdate=true;stats.planted++;}
+ const hook=m.onBeforeCompile,own=Object.prototype.hasOwnProperty.call(m,'customProgramCacheKey')?m.customProgramCacheKey:null,base=own?null:String(hook),Q=flashRoom();
+ m.userData.r3580=true;m.onBeforeCompile=function(s,...a){hook?.call(this,s,...a);s.uniforms.r3580L=plain;s.uniforms.r3584T=even;s.uniforms.r4058K=form;if(Q)s.uniforms.r4060W=ZERO;const f=s.fragmentShader,k=f.lastIndexOf('}');s.fragmentShader='uniform vec4 r3580L;uniform vec3 r3584T;uniform float r4058K;\n'+(Q?'uniform float r4060W;\n'+Q.glsl+'\n':'')+f.slice(0,k)+(Q?'vec3 r4060B=gl_FragColor.rgb;\n':'')+'gl_FragColor.rgb=gl_FragColor.rgb*r3584T*r3580L.w+r3580L.rgb;\n'+SHAPE(f.includes('#include <normal_fragment_begin>'))+(Q?NEAR+'gl_FragColor.rgb=r4060Room(r4060B,gl_FragColor.rgb,r4060W,r4060Q,r3580L.w);\n':'')+f.slice(k);};
+ m.customProgramCacheKey=function(){return (own?own.call(m):base)+(Q?'|r3580r':'|r3580');};m.needsUpdate=true;stats.planted++;}
 function pair(m,L){let P=pairs.get(m);if(!P){P=new Map();pairs.set(m,P);m.addEventListener?.('dispose',()=>{for(const q of P.values()){q.c.dispose();variants--;}P.clear();pairs.delete(m);});}
- let q=P.get(L.key);if(!q){const c=m.clone(),T=three().T,u={value:new T.Vector4(L.add[0],L.add[1],L.add[2],L.mul)},tint=L.tint?{value:new T.Vector3(...L.tint)}:even;c.onBeforeCompile=function(s,...a){m.onBeforeCompile.call(this,s,...a);s.uniforms.r3580L=u;s.uniforms.r3584T=tint;};c.customProgramCacheKey=()=>m.customProgramCacheKey();q={c,v:m.version};P.set(L.key,q);variants++;}
+ let q=P.get(L.key);if(!q){const c=m.clone(),T=three().T,u={value:new T.Vector4(L.add[0],L.add[1],L.add[2],L.mul)},tint=L.tint?{value:new T.Vector3(...L.tint)}:even;c.onBeforeCompile=function(s,...a){m.onBeforeCompile.call(this,s,...a);s.uniforms.r3580L=u;s.uniforms.r3584T=tint;if(s.uniforms.r4060W&&L.n==='whites')s.uniforms.r4060W=flashRoom().uniform;};c.customProgramCacheKey=()=>m.customProgramCacheKey();q={c,v:m.version};P.set(L.key,q);variants++;}
  const c=q.c;if(q.v!==m.version){q.v=m.version;c.needsUpdate=true;}
  c.opacity=m.opacity;c.transparent=m.transparent;c.depthWrite=m.depthWrite;c.visible=m.visible;if(m.emissiveIntensity!==undefined)c.emissiveIntensity=m.emissiveIntensity;return c;}
 
