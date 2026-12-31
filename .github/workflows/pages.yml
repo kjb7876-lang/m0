@@ -1024,6 +1024,7 @@ jobs:
           node r96/qa/r3460/place-check.cjs
           node r96/qa/r3480/r3480-cpu-check.cjs
           node r96/qa/r3490/r3490-cpu-check.cjs
+          node r96/qa/r4031/r4031-cpu-check.cjs
           node r96/qa/r3491/r3491-cpu-check.cjs
           node r96/qa/r3451/r3451-theme-check.cjs
           node r96/qa/r2291/r2291-3d-cpu-check.cjs
@@ -1679,10 +1680,23 @@ jobs:
           node r96/qa/r4154/r4154-slayer-e-cut-cpu-check.cjs
           # R4010 기억사수 새 얼굴(두 눈, 두건과 머리카락, 목, 나머지 몸 그대로, 출처 표기)
           node r96/qa/r4010/r4010-gunner-face-cpu-check.cjs
+          # R4140~R4142 전투 화면 크기에서 보이는 온몸 동작(기억사수 반동, 헌터 당김과 놓음, 크게 맞았을 때 비틀거림)
+          node r96/qa/r4140/r4140-gun-kick-cpu-check.cjs
+          node r96/qa/r4141/r4141-hunter-body-cpu-check.cjs
+          node r96/qa/r4142/r4142-heavy-stagger-cpu-check.cjs
           node r96/qa/r4011/r4011-gunner-eyes-cpu-check.cjs
           echo slayer ego lauren neon persona seoha michaela hunter gunner rest | tr ' ' '\n' | xargs -P 4 -I{} node r96/qa/r2581/r2581-foot-ink-cpu-check.cjs {}
           echo slayer ego lauren neon persona seoha michaela hunter gunner hwando game | tr ' ' '\n' | xargs -P 4 -I{} node r96/qa/r2582/r2582-gaze-cpu-check.cjs {}
           node r96/qa/r2579/r2579-hwando-body-cpu-check.cjs
+          # R4143·R4144 환도의 이어 베기: 벤 뒤 온몸에 실리는 무게, 전투 화면에서 보이는 칼 자국
+          node r96/qa/r4143/r4143-hwando-body-cpu-check.cjs
+          HWANDO_BODY=r1583 node r96/qa/r4144/r4144-hwando-stroke-cpu-check.cjs
+          printf '%s\n' A B C D E F G | xargs -P4 -I{} node r96/qa/r4145/r4145-hwando-defence-cpu-check.cjs {}
+          printf '%s\n' A B C D | xargs -P4 -I{} node r96/qa/r4146/r4146-hwando-openers-cpu-check.cjs {}
+          HWANDO_BODY=r1583 node r96/qa/r4147/r4147-hwando-skill-stroke-cpu-check.cjs
+          printf '%s\n' q w e r | xargs -P4 -I{} env HWANDO_BODY=r1583 node r96/qa/r4149/r4149-hwando-skill-body-cpu-check.cjs {}
+          printf '%s\n' A B C | xargs -P4 -I{} node r96/qa/r4150/r4150-hwando-force-order-cpu-check.cjs {}
+          node r96/qa/r4151/r4151-hwando-hit-freeze-cpu-check.cjs
           node r96/qa/r2575/r2575-stop-now-cpu-check.cjs
           node r96/qa/r2571/r2571-ink-band-cpu-check.cjs
           node r96/qa/r2571/r2571-hwando-hurt-cpu-check.cjs
@@ -1818,6 +1832,17 @@ jobs:
           node r96/qa/r3380/body-sense-cpu-check.cjs
           node r96/qa/r3600/feet-cpu-check.cjs
           node r96/qa/r3601/all-spirits-3d-cpu-check.cjs
+          node r96/qa/r4160/hands-cpu-check.cjs
+          node r96/qa/r4160/reel-cpu-check.cjs
+          node r96/qa/r4160/clip-time-cpu-check.cjs
+          node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
+          node r96/qa/r4160/chain-cpu-check.cjs
+          node r96/qa/r4160/root-arm-cpu-check.cjs
+          node r96/qa/r4160/back-strike-cpu-check.cjs
+          node r96/qa/r4160/ghost-slow-cpu-check.cjs
+          node r96/qa/r4160/trail-finite-cpu-check.cjs
+          node r96/qa/r4094/r4094-cpu-check.cjs
+          node r96/qa/r4094/crop-fit-cpu-check.cjs
           node r96/qa/r3159/leave-in-light-cpu-check.cjs
           node r96/qa/r2657/first-size-cpu-check.cjs
           # R3220~R3234 기믹을 풀면 보스가 무너진 것이 한눈에 보인다, 스토리텔러와 순찰자의 제 큰 동작
@@ -2838,6 +2863,7 @@ jobs:
           pids=(); for i in 1 2 3; do node r96/qa/r3420/r3420-play-check.cjs skills $i/3 & pids+=($!); done; for p in "${pids[@]}"; do wait "$p"; done
           node r96/qa/r3440/r3440-cpu-check.cjs
           node r96/qa/r3570/r3570-cpu-check.cjs
+          node r96/qa/r4180/r4180-cpu-check.cjs
       - name: R1740 큰 방 볼거리와 바닥 선 CPU 검사
         run: node r96/qa/r1740/r1740-sights-cpu-check.cjs
       - name: R1740 넓은 방에서도 올가미 대형이 조여 온다(CPU)
@@ -2892,6 +2918,8 @@ jobs:
           node r96/qa/r4050/r4050-cpu-check.cjs
           node r96/qa/r4050/r4051-cpu-check.cjs
           node r96/qa/r4050/r4052-cpu-check.cjs
+          node r96/qa/r4050/r4053-cpu-check.cjs
+          node r96/qa/r4050/r4054-cpu-check.cjs
           node r96/qa/r3770/r3770-cpu-check.cjs
           node r96/qa/r3740/r3740-cpu-check.cjs
           node r96/qa/r3740/r3740-zones-check.cjs
@@ -2907,6 +2935,7 @@ jobs:
           node r96/qa/r3956/r3956-cpu-check.cjs
           node r96/qa/r4120/r4120-cpu-check.cjs
           node r96/qa/r4126/r4126-cpu-check.cjs
+          node r96/qa/r4128/r4128-cpu-check.cjs
           node r96/qa/r3952/r3952-cpu-check.cjs
           python3 r96/qa/r3952/r3952-paint-check.py
           python3 r96/qa/r3952/r3953-paint-check.py
@@ -2934,6 +2963,7 @@ jobs:
           node r96/qa/r1700/r2088-small-costs-cpu-check.cjs
           node r96/qa/r1700/r2089-rewrap-cpu-check.cjs
           node r96/qa/r1700/r2090-mob-turns-cpu-check.cjs
+          node r96/qa/r4070/r4070-mob-solid-cpu-check.cjs
           node r96/qa/r2097/r2097-cpu-check.cjs
           node r96/qa/r1700/r2091-split-draw-cpu-check.cjs
           node r96/qa/r1700/r2092-split-plan-cpu-check.cjs

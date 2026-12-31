@@ -1,0 +1,16 @@
+// R4142 크게 맞으면(최대 생명의 약 8% 넘게 잃으면) 한 발 크게 비틀거리며 물러섰다 돌아온다 — 계산 회귀(Node, 그래픽 없음). 조작은 막지 않는다
+//  고치기 전: 세게 맞아도 골반이 3~5픽셀, 뒷발이 7픽셀만 움직여 보통으로 맞은 것과 눈으로 갈리지 않았다(전투 화면 1m 에 39픽셀).
+//  ① 크게 맞으면 골반·머리·발이 눈에 띄게 밀린다 ② 보통으로 맞은 것보다 뚜렷이 크다 ③ 보통·작은 맞기(k 1.1 아래)는 예전 크기 그대로 ④ .85초 안에 제자리 ⑤ 맞자마자 누른 공격은 제때 제자리에 닿고 달리기도 바로 나간다 ⑥ 관절이 튀지 않고 발이 땅을 뚫지 않는다
+const S=require('../r1610/sim.cjs'),{hypot,max,min,abs,round}=Math,IDS=process.argv[2]?process.argv[2].split(','):['slayer','seoha','neon','michaela','lauren','hunter','persona','ego','gunner'];let n=0,fail=0;const ok=(c,m,x)=>{n++;if(!c)fail++;console.log((c?'ok  ':'FAIL')+' '+m+(x===undefined?'':' '+JSON.stringify(x)));};
+const T0=.5,hit=(dx,dz,k,t=T0)=>[t,{hurt:{id:7,dx,dz,k}}],J=k=>S.JN.indexOf(k)*3,run=(id,M,ev,T,fps=60)=>S.play(id,M,ev,T,fps),r1=v=>+v.toFixed(1);
+function look(id,M,dx,dz,k,fps=60){const A=run(id,M,[hit(dx,dz,k)],2,fps),B=run(id,M,[],2,fps),o={pel:0,head:0,foot:0,late:0,when:0};A.forEach((a,i)=>{const b=B[i],t=a.t-T0;if(t<-1e-6)return;const go=j=>((a.p[j]-b.p[j])*dx+(a.p[j+2]-b.p[j+2])*dz)*100;const p=go(J('Pelvis')),h=go(J('Head'));if(p>o.pel){o.pel=p;o.when=t;}o.head=max(o.head,h);for(const f of[0,1])o.foot=max(o.foot,((a.foot[f][0]-b.foot[f][0])*dx+(a.foot[f][2]-b.foot[f][2])*dz)*100);const far=max(...['Pelvis','Head'].map(q=>hypot(...[0,1,2].map(z=>a.p[J(q)+z]-b.p[J(q)+z]))),...[0,1].map(f=>hypot(a.foot[f][0]-b.foot[f][0],a.foot[f][2]-b.foot[f][2])));if(far>.04)o.late=t;});return o;}
+const DIR=[['앞',0,-1],['옆',1,0],['뒤',0,1]];
+for(const id of IDS){const M=S.load(id),cd=S.interval(id),L=S.lead(id),big=DIR.map(([,x,z])=>look(id,M,x,z,1.35)),mid=DIR.map(([,x,z])=>look(id,M,x,z,1)),m11=DIR.map(([,x,z])=>look(id,M,x,z,1.1));
+ ok(big.every(o=>o.pel>=15&&o.head>=34)&&big.filter(o=>o.foot>=24).length>=2,id+' ① 크게 맞으면 골반 15cm·머리 34cm·뒷발 24cm 넘게 밀림',big.map(o=>[r1(o.pel),r1(o.head),r1(o.foot)]));
+ ok(big.every((o,i)=>o.pel>=mid[i].pel*1.6),id+' ② 보통으로 맞은 것의 1.6배 넘게',big.map((o,i)=>+(o.pel/mid[i].pel).toFixed(2)));
+ ok(m11.every((o,i)=>abs(o.pel/mid[i].pel-1.1)<.05),id+' ③ k 1.1 까지는 예전처럼 비례해서만',m11.map((o,i)=>+(o.pel/mid[i].pel).toFixed(3)));
+ ok(big.every(o=>o.late<=.85&&o.when<=.2),id+' ④ .2초 안에 가장 멀리, .85초 안에 제자리',big.map(o=>[+o.when.toFixed(2),+o.late.toFixed(2)]));
+ {const at=T0+.05,A=run(id,M,[hit(0,-1,1.35),[at,{attack:{id:9,lead:L,cd}}]],1.6),B=run(id,M,[[at,{attack:{id:9,lead:L,cd}}]],1.6),i=A.findIndex(a=>a.t>=at+max(L,.012)-1e-6),d=max(...['Weapon_Socket_L','Weapon_Socket_R'].map(q=>100*hypot(...[0,1,2].map(z=>A[i].p[J(q)+z]-B[i].p[J(q)+z]))));
+  const G=run(id,M,[hit(0,-1,1.35),[at,{moving:true,vel:[0,1]}]],1.6),Z=run(id,M,[[at,{moving:true,vel:[0,1]}]],1.6),k=G.findIndex(a=>a.t>=T0+.5),e=100*max(...['Pelvis','Head'].map(q=>hypot(...[0,1,2].map(z=>G[k].p[J(q)+z]-Z[k].p[J(q)+z]))));ok(A[i].st.startsWith('attack')&&d<=(L<.05?26:14)&&G.find(a=>a.t>=at+.05).st.startsWith('run')&&e<=5,id+' ⑤ 맞자마자 누른 공격과 달리기는 그대로 나감 [닿는 순간 손 cm, .5초 뒤 남은 자세 cm]',[r1(d),r1(e)]);}
+ {let w=0,floor=9,q='';for(const fps of[24,60,144])for(const [ko,x,z] of DIR){const A=run(id,M,[hit(x,z,1.35)],1.8,fps),t=S.turn(A,fps,S.QN,T0);if(t.v>w){w=t.v;q=ko+' '+t.j+' '+fps;}for(const a of A)for(const f of a.foot)floor=min(floor,f[1]);}ok(w<=34&&floor>-.015,id+' ⑥ 한 장면에 관절 34도 안, 발은 땅 위',[r1(w),q,r1(floor*100)]);}}
+console.log(`\n${n-fail}/${n}`);process.exit(fail?1:0);

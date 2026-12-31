@@ -27,16 +27,18 @@ function busy(e){const st=String(e.state||'');return !!e.attack||st==='attack'||
 function srcOf(k){return String(k.sourcePath||k.image?.src||k.path||'');}
 function bodyOf(cm,st0){let best=null,ba=0;for(let i=st0;i<cm.length;i++){const k=cm[i];if(!k||k.kind!=='image'||!Array.isArray(k.points)||k.points.length<4)continue;if(FX.test(srcOf(k)))continue;const P=k.points,ar=Math.abs((P[1][0]-P[0][0])*(P[3][1]-P[0][1]));if(ar>ba){ba=ar;best=k;}}return best;}
 function wants(e){return prefs.on&&!!e&&!e.hero&&typeof e==='object';}
-function post(e,cm,st0){
- if(!prefs.on||!e||!Array.isArray(cm)||!(st0>=0))return;stats.posts++;
- const t=T();let s=S.get(e);if(!s){s={key:null,same:0,t,x:e.x,y:e.y,amp:0,ph:Math.random()*Math.PI,aMin:9,aMax:-9,kMin:9,kMax:-9};S.set(e,s);stats.enemies++;}
+// 걷는 중인지만 잰다(3D 몸이 e.r1439Moving 을 읽는다). R4070: 2D 명령을 옮겨 싣는 장면에도 index.html 이 mark 로 부른다.
+function mark(e){const t=T();let s=S.get(e);if(!s){s={key:null,same:0,t,x:e.x,y:e.y,amp:0,ph:Math.random()*Math.PI,aMin:9,aMax:-9,kMin:9,kMax:-9};S.set(e,s);stats.enemies++;}
  const dt=Math.max(0,Math.min(.1,t-s.t)),moved=Math.hypot((+e.x||0)-s.x,(+e.y||0)-s.y);s.t=t;s.x=+e.x||0;s.y=+e.y||0;
  const step=window.__STORYWORLD_COMBAT_FLOW_R425__?.ownStep?.(e);
  const speed=step&&t>=step.t&&t-step.t<.12?step.sp:moved/dt;
  const moving=dt>0&&moved<2&&speed>SPEED&&!busy(e);
  // 3D 몹 오버레이(R1312~R1410)는 e.moving·moveDX 와 state!=='idle' 로 걷기 클립을 고른다 — 실제로 움직이는데 상태가 idle 로 남는 몹(쫓기 AI 덧씌우기)이
  // 3D 대기 클립으로 미끄러지지 않게 표시를 남긴다(멈춘 뒤 .15초까지 유지해 한 프레임 끊김에 클립이 튀지 않게).
- if(moving)s.mvT=t;e.r1439Moving=moving||(t-(s.mvT??-9)<.15&&!busy(e));
+ if(moving)s.mvT=t;e.r1439Moving=moving||(t-(s.mvT??-9)<.15&&!busy(e));return {s,t,dt,speed,moving};}
+function post(e,cm,st0){
+ if(!prefs.on||!e||!Array.isArray(cm)||!(st0>=0))return;stats.posts++;
+ const {s,t,dt,speed,moving}=mark(e);
  const body=bodyOf(cm,st0);if(!body){s.amp=0;e.r1439Sway=0;return;}
  const key=srcOf(body).replace(/^.*\/m0\//,'')+'#'+(body.sourceRect||[]).map(Math.round).join(',');
  const B=body.points,bh=Math.abs(B[3][1]-B[0][1]),asp=bh>0?Math.abs(B[1][0]-B[0][0])/bh:0,skw=bh>0?(B[0][0]-B[3][0])/bh:0;
@@ -56,7 +58,7 @@ function post(e,cm,st0){
   k.points=k.points.map(p=>{const dy=p[1]-fy;const q=[fx+(p[0]-fx)*sx-sk*dy,fy+dy*sy-bob];for(let j=2;j<p.length;j++)q.push(p[j]);return q;});k.r1439=1;}
  e.r1439Sway=+a.toFixed(3);stats.swayDraws++;
 }
-window.__STORYWORLD_MOVE_SWAY_R1439__=Object.freeze({rev:REV,wants,post,
+window.__STORYWORLD_MOVE_SWAY_R1439__=Object.freeze({rev:REV,wants,post,mark:e=>{if(wants(e))mark(e);},
  inspect:()=>({rev:REV,prefs:{...prefs},stats:{...stats},lastError}),
  set(p={}){if(typeof p.on==='boolean')prefs.on=p.on;try{localStorage.setItem(KEY,JSON.stringify(prefs));}catch(_){}return {...prefs};}});
 })();

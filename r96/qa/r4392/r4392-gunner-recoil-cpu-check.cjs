@@ -1,5 +1,5 @@
 // R4392 기억사수: 소총의 반동을 온몸으로 받는가. 전투 화면 크기(1080p, 1m 에 39픽셀)로 잰다. 계산 회귀(Node, 그래픽 없음)
-//  고치기 전(fail-first.txt): 센 넷째 발 말고는 쏘고 나서 머리가 3~5픽셀, 몸이 3~7도만 움직여, 불빛만 번쩍이고 몸은 서 있는 것처럼 보였다.
+//  고치기 전(fail-first.txt = R4140 판): 센 넷째 발 말고는 쏘고 나서 몸이 6~10도, 머리가 8~10픽셀 움직여 0.5초마다 이어 쏘면 아직 약했고, 골반이 가장 빠른 장면은 1/60초에 9cm 넘게 튀었다.
 //  ① 보통 발도 몸이 뒤로 밀린다 ② 힘은 어깨 → 골반 차례 ③ 다음 발 전에 다시 총에 몸을 싣는다 ④ 쏘는 순간의 총구 자리와 방향은 예전 그대로(was.json) ⑤ 한 장면에 튀지 않는다 ⑥ 센 넷째 발이 여전히 가장 세다 ⑦ 총구가 위로 튄다
 //  쓰기: node r96/qa/r4392/r4392-gunner-recoil-cpu-check.cjs   (예전 동작은 MOTION=<폴더>, 표 적기는 --record)
 const fs=require('fs'),path=require('path'),S=require('../r1610/sim.cjs'),{max,min,hypot,atan2,acos,PI,round}=Math,PX=39,D=180/PI,J=k=>S.JN.indexOf(k)*3,L=S.lead('gunner'),WAS=path.join(__dirname,'was.json');let n=0,bad=0;

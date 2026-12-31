@@ -85,7 +85,7 @@ def chain():
     a seventh, outside the round, is a double from the plain stance: it opens the fight when the count says double, so that he never drops into a crouch out of nowhere.
     standing shot, a gliding step into the second, a low double | the heavy one that drives him back with the muzzle to the sky, a side step with the rifle canted, a double that walks him back"""
     m=newg(T*7,cyc=True);m.smooth=False;m.BACK=.060;m.CLIMB=13.5;m.ROCK=24.;m.GIVE=.160;m.TIP=6.5;m.SINK=.035;m.lead.update(pel=.016,pr=.018,sp=.008,hd=0.);K=K_(m,dict(AIM,pel=(0,-.056,.014)));h=HIT
-    m.kicks=[(h,1.,1.,1.5,.76,1.7),(T+h,1.05,1.,1.12,.75),(2*T+h,1.,1.,1.16,.92),(2*T+h+.15,1.05),(3*T+h,.95,-1.,.62,.15),(4*T+h,1.05,.4,1.,.85),(5*T+h,1.,1.,1.12,.88),(5*T+h+.15,1.2,-.6),(6*T+h,1.),(6*T+h+.15,1.2,.5)]
+    m.kicks=[(h,1.,.96,1.5,.66,1.7),(T+h,1.05,1.,1.12,.75),(2*T+h,1.,1.,1.16,.88),(2*T+h+.15,1.05),(3*T+h,.95,-1.,.95,.41),(4*T+h,1.05,.4,1.,.85),(5*T+h,1.,1.,1.12,.85),(5*T+h+.15,1.2,-.6),(6*T+h,1.),(6*T+h+.15,1.2,.5)]
     H4,U4=(.335,78,40),(.350,94,26)
     K(0);K(h);K(.20,pel=(0,-.068,.004),sp=(-9,5,-1))
     K(.34,pel=(.012,-.130,.145),pr=(-30,7,2),sp=(-6,9,0),hd=(-3,9,-13),bw=(2,3.5,3))

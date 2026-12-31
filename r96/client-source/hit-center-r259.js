@@ -59,6 +59,7 @@ if(typeof drawEnemy==='function'){const base=drawEnemy;drawEnemy=function(e,...a
    else if(q.length===4&&img){const W=img.naturalWidth||img.width,H=img.naturalHeight||img.height,h=Math.abs(q[3]*T.d);if(h>bh&&W&&H){bh=h;best={img,sx:0,sy:0,sw:W,sh:H,dx:q[0],dy:q[1],dw:q[2],dh:q[3],T};}}}}catch(_){}
   return prev.call(this,img,...q);};
  try{return base.apply(this,[e,...a]);}finally{bodyRecorder=priorRecorder;if(own)c.drawImage=prev;else delete c.drawImage;if(best)try{record(e,best,T0);}catch(err){fail(err);}}};}
+/* R4070: 2D 명령을 옮겨 싣는 장면에는 그릴 때 잰 자리도 몸과 함께 옮긴다(안 옮기면 적중 그림이 몸이 있던 자리에 뜬다). v = 그릴 때 잰 칸, o = 그 사본, (ax,ay)→(bx,by) 로 옮기고 s 배 */const boxOf=e=>VC.get(e)||null,follow=(v,o,ax,ay,bx,by,s)=>{v.cx=bx+(o.cx-ax)*s;v.cy=by+(o.cy-ay)*s;v.top=by+(o.top-ay)*s;v.bottom=by+(o.bottom-ay)*s;v.h=o.h*s;v.w=o.w*s;v.t=now();};
 function centreOf(e){if(!on||!e)return null;const v=VC.get(e);if(!v||now()-v.t>.6)return null;return v;}
 const anyCentre=e=>{const v=centreOf(e);if(v)return v;try{return window.__STORYWORLD_PLAY_R115__?.centreOf?.(e)||null;}catch(_){return null;}};// 이 측정이 없으면 R115 측정
 function enemyAt(x,y){try{for(const e of (typeof room==='object'&&room?.enemies)||[])if(e&&e.hp>0&&Math.abs(e.x-x)<NEAR&&Math.abs(e.y-y)<NEAR)return e;}catch(_){}return null;}
@@ -81,5 +82,5 @@ if(typeof drawEffect==='function'){const base=drawEffect;drawEffect=function(f,.
 // 기술 끝점: 발밑(tx,ty)을 겨눈 점 → 그 적 그림 가운데. lift 는 그 효과가 원래 쓰던 높이(px, 발 위).
 function aim(x,y,lift=0){const q=typeof project==='function'?project(x,y):{x:0,y:0};try{const e=on&&enemyAt(x,y),v=e&&anyCentre(e);if(v){stats.aimed++;return {x:v.cx,y:v.cy+lift};}}catch(err){fail(err);}return q;}
 function set(v){on=v!==false;try{localStorage.setItem(KEY,JSON.stringify({on}));}catch(_){}return on;}
-window.__STORYWORLD_HIT_CENTER_R259__=Object.freeze({revision:REV,set,centreOf,aim,enemyAt,bodyDrawn:(e,img,q,T)=>{if(on&&T)bodyRecorder?.(e,img,q,T);},inspect:()=>({revision:REV,on,stats:{...stats},lastError})});
+window.__STORYWORLD_HIT_CENTER_R259__=Object.freeze({revision:REV,set,centreOf,boxOf,follow,aim,enemyAt,bodyDrawn:(e,img,q,T)=>{if(on&&T)bodyRecorder?.(e,img,q,T);},inspect:()=>({revision:REV,on,stats:{...stats},lastError})});
 })();
