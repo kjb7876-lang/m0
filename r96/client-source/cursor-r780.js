@@ -131,15 +131,16 @@ if(GC&&!off){
 // ── 그리기 ────────────────────────────────────────────────────
 function iso(c,q,rx,ry,a0=0,a1=Math.PI*2){c.beginPath();c.ellipse(q.x,q.y,rx,ry,0,a0,a1);}
 function strokeTwice(c,color,w,alpha){c.globalAlpha=alpha;c.lineWidth=w+2.4;c.strokeStyle='#0c0807';c.stroke();c.lineWidth=w;c.strokeStyle=color;c.stroke();}
+/* 둘만의 보스 싸움(R4093)에서는 하나뿐인 적의 발밑에 고리를 두르지 않는다: 보스의 발과 영웅을 덮는다 */
 function drawMarker(c,m,P,tile){const k=m.age/m.life,a=Math.max(0,1-k),T=(typeof time!=='undefined'?time:undefined)||0;
- if(m.kind==='attack'){const e=m.targetId!=null?((typeof room!=='undefined'?room:undefined)?.enemies||[]).find(x=>x.id===m.targetId):null;if(e&&e.hp>0){m.x=e.x;m.y=e.y;}const q=P(m.x,m.y),r=tile*(m.big?1.1:.62)*(1.25-.35*Math.min(1,k*2));
+ if(m.kind==='attack'){const e=m.targetId!=null?((typeof room!=='undefined'?room:undefined)?.enemies||[]).find(x=>x.id===m.targetId):null;if(e&&W0.__STORYWORLD_BOSS_DUEL_R4093__?.owns?.(e))return;if(e&&e.hp>0){m.x=e.x;m.y=e.y;}const q=P(m.x,m.y),r=tile*(m.big?1.1:.62)*(1.25-.35*Math.min(1,k*2));
   iso(c,q,r,r*.5);strokeTwice(c,'#ff5a4a',2,a);for(let i=0;i<3;i++){const ang=T*2.4+i*Math.PI*2/3,cx=Math.cos(ang),sy=Math.sin(ang);c.beginPath();c.moveTo(q.x+cx*r*1.25,q.y+sy*r*.62);c.lineTo(q.x+cx*r*.8,q.y+sy*r*.4);strokeTwice(c,'#ffb09a',1.4,a);}return;}
  const q=P(m.x,m.y);
  if(m.kind==='move'){const r=tile*(.62-.4*k);iso(c,q,r,r*.5);strokeTwice(c,'#f0c45a',1.8,a);for(let i=0;i<3;i++){const ang=-Math.PI/2+i*Math.PI*2/3,cx=Math.cos(ang),sy=Math.sin(ang);c.beginPath();c.moveTo(q.x+cx*(r+7),q.y+sy*(r+7)*.5);c.lineTo(q.x+cx*(r+1),q.y+sy*(r+1)*.5);strokeTwice(c,'#fff0c0',1.3,a);}
   iso(c,q,2.2,1.3);c.globalAlpha=a;c.fillStyle='#fff3c4';c.fill();return;}
  if(m.kind==='blocked'){const r=tile*.42,j=Math.sin(m.age*60)*2*(1-k);c.save();c.translate(j,0);for(let i=0;i<4;i++){iso(c,q,r,r*.5,i*Math.PI/2+.25,i*Math.PI/2+1.25);strokeTwice(c,'#d8434b',1.8,a);}c.restore();return;}
  if(m.kind==='aim'){const r=tile*(.3+.5*k);iso(c,q,r,r*.5);strokeTwice(c,'#8fd8d4',1.6,a);}}
-function drawHover(c,h,P,tile){const t=h.target;if(!t||!Number.isFinite(t.x))return;const T=(typeof time!=='undefined'?time:undefined)||0,q=P(t.x,t.y),pulse=.75+.25*Math.sin(T*6);
+function drawHover(c,h,P,tile){const t=h.target;if(!t||!Number.isFinite(t.x)||h.kind==='attack'&&W0.__STORYWORLD_BOSS_DUEL_R4093__?.owns?.(t))return;const T=(typeof time!=='undefined'?time:undefined)||0,q=P(t.x,t.y),pulse=.75+.25*Math.sin(T*6);
  if(h.kind==='attack'){const ah=(typeof actorHeight==='function'?actorHeight():66),r=ah*(t.boss?.62:.36);iso(c,q,r,r*.5);strokeTwice(c,'#e0303c',1.8,.85*pulse);iso(c,q,r*.8,r*.4,Math.PI*.1,Math.PI*.9);strokeTwice(c,'#ff8a70',1,.6*pulse);return;}
  const ah=(typeof actorHeight==='function'?actorHeight():66),r=ah*(h.kind==='pickup'?.2:.34);iso(c,q,r,r*.5);strokeTwice(c,h.kind==='pickup'?'#9fe3d6':'#f0c45a',1.5,.8*pulse);}
 function draw(dt){if(!overlay||!octx)return;const want=markers.length>0||(hover&&hover.target&&hover.kind!=='move'&&hover.kind!=='blocked'&&hover.kind!=='ui'&&hover.kind!=='aim');

@@ -49,7 +49,7 @@ const quiet=()=>G(()=>!started||!!modal||!!loading||document.hidden||!settings.s
 function typeOf(e,ranged){if(major(e))return'doom';if(ranged)return'shot';const m=materialOf(e);return m==='metal'||m==='stone'?'blade':m==='shade'||m==='glass'?'shade':'beast';}
 /* 남은 시간에 들어가는 가장 긴 것 */
 const rise=left=>{for(let i=RISES.length-1;i>=0;i--)if(RISES[i]<=left+RULE.late)return i;return-1;};
-function say(kind,e){G(()=>window.__STORYWORLD_SOUND_SPACE_R4120__.at(e));G(()=>sound(kind)?.catch?.(()=>{}));}
+function say(kind,e){if(!G(()=>soundProfiles[kind].length,0))return;G(()=>window.__STORYWORLD_SOUND_SPACE_R4120__.at(e));G(()=>sound(kind)?.catch?.(()=>{}));}
 function room4(t){while(recent.length&&t-recent[0]>=RULE.window)recent.shift();return t-last>=RULE.gap&&recent.length<RULE.most;}
 function tell(e,s,left,ranged,near,t){if(s.told)return;if(s.pick===undefined){s.pick=rise(left);s.ok=s.pick>=0&&(major(e)||near<=RULE.few||left>=RULE.heavy);if(s.pick>=0&&!s.ok)stats.crowded++;}
  if(!s.ok||left>RISES[s.pick]+.004)return;if(left<RISES[s.pick]-RULE.late){s.pick=rise(left);if(s.pick<0){s.ok=false;return;}if(left>RISES[s.pick]+.004)return;}
