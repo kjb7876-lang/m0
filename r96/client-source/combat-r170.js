@@ -45,6 +45,8 @@ const samongRoom=()=>!!room?.samongR103;
 // R2680(사용자 2026-12-26 "조형물이 적으로나타나 공격하는거 없애주셈"): 본편과 사몽 구역에 조형물 적을 세우지 않고 그 자리를 지역의 일반 몹으로 채운다.
 //  사몽 F 구역(조각 깨기)의 조각만 문을 여는 물건으로 남고, 때리지도 불러내지도 않는다. 시스템의 거부권 문 앞 터렛도 서지 않는다.
 const noThings=()=>window.__STORYWORLD_MOB_RULES_R2680__?.noThings?.()===true;
+// R4015(사용자 2026-12-31 "기억석상은 이제 안나오게해 서사상필요없잖아"): 사몽 구역의 석상 적은 F 구역까지 하나도 서지 않는다. 빈자리는 그 방 몹, 문은 처치 수로 열린다.
+const noStatue=()=>window.__STORYWORLD_LEFT2D_R4015__?.noStatue?.()===true;
 function zoneMode(){try{const z=window.__STORYWORLD_SAMONG_ZONES_R115__?.zone?.(room.samongR103?.zone);return z?.mode||(z?.kind==='combat'?'C':z?.kind||'');}catch(_){return'';}}
 // R526(사용자 2026-11-10 "나오면 안되는 조형물"): 빈 기념비(기와지붕 게시판, blank_memorial)는 R272 에서 본편 어디에도 두지 않기로 한 그림인데, 조형물만 빼고 탑(적) 그림으로는 남아 있었다.
 //  → 그 그림이 뽑히던 지역(8곳)의 탑은 피의 제단으로 선다(실내 지역에 무너진 돌기둥을 세우지 않으려고 목록의 다음 석상으로 넘기지 않는다). 다른 지역은 그대로.
@@ -61,7 +63,7 @@ const SPECIAL=new Set(['ep1a08']);// 특수 병동(본편 미로 진행·집결 
 const canonTower=()=>{try{const P=window.__STORYWORLD_PROPS_R272__;return !P?.towerOk||P.towerOk(room)!==false;}catch(_){return true;}};
 // R1206(사용자 2026-11-19 "세뇌당한 기억의 조각은 각 맵당 1개체만 나오게, 빈자리는 그 맵 다른 몹으로 메꿔"): 사몽 구역의 조각은 많아야 1개.
 //  예전 수(F 6·B/D/G 2·H/C 1) 중 빠진 자리는 그 맵 잡몹(조각을 본뜬 몹과 같은 몹)으로 채운다. F 구역 문 조건(r173Need)은 실제로 선 수(1)를 따른다.
-function samongPlan(m){const old=m==='F'?6:m==='B'||m==='D'||m==='G'?2:m==='H'||m==='C'||m==='combat'?1:0;const towers=noThings()&&m!=='F'?0:Math.min(1,old);return{old,towers,fill:old-towers};}
+function samongPlan(m){const old=m==='F'?6:m==='B'||m==='D'||m==='G'?2:m==='H'||m==='C'||m==='combat'?1:0;const towers=noStatue()||noThings()&&m!=='F'?0:Math.min(1,old);return{old,towers,fill:old-towers};}
 function wanted(){if(!live()||!solo()||SPECIAL.has(room.id))return 0;if(!canonTower())return 0;if(samongRoom())return samongPlan(zoneMode()).towers;// R173: F(조각 깨기)는 6개 → R1206: 1개
  try{if(typeof safeRegion==='function'&&safeRegion())return 0;}catch(_){}return (room.enemies||[]).filter(e=>e.hp>0&&!major(e)).length>=20?1:0;}
 const okCell=(x,y)=>{try{return typeof blocked!=='function'||[[0,0],[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,-1],[1,-1],[-1,1]].every(([a,b])=>!blocked(x+a*.8,y+b*.8,.3,room));}catch(_){return true;}};
@@ -75,7 +77,7 @@ function nearSpot(){const key=String(room.id);if(spotKey!==key){spotKey=key;spot
 // R795: 본뜰 잡몹을 글자로 떠 둘 때 방 객체·자기 자신을 가리키는 필드는 뺀다 — R390 이 싸움에 든 몹에 e.r390Engaged = 방 객체를 적어 두는데,
 //  그대로 JSON.stringify 하면 순환 참조로 터져 조형물이 서지 않았고(방은 '이미 세움'으로 적혀 다시 시도도 안 함) 방 전체를 떠 넣을 뻔했다.
 function snapOf(e){const stack=[],R=typeof room==='object'?room:null;return JSON.stringify(e,function(k,v){if(k==='r390Engaged')return undefined;if(v&&typeof v==='object'){while(stack.length&&stack[stack.length-1]!==this)stack.pop();if(v===R||stack.includes(v))return undefined;stack.push(v);}return v;});}
-function place(){const quiet=noThings(),plan=prefs.towers?wanted():0,story=quiet&&!samongRoom(),want=story?0:plan,key=String(room.id)+':'+String(room.samongR103?.zone||''),x=room.samongR103;if(!want&&!(quiet&&(story?plan:prefs.towers&&solo()&&samongPlan(zoneMode()).fill))){placedKey=key;if(x&&x.r173PlacedKey!==key){x.r173PlacedKey=key;x.r173Need=0;}return;}if(placedKey===key)return;// 한 구역에 한 번만(깨진 탑이 다시 서지 않게)
+function place(){if(noStatue()&&samongRoom()&&towers().length)room.enemies=room.enemies.filter(e=>!e.r170Tower);const quiet=noThings()||noStatue()&&samongRoom(),plan=prefs.towers?wanted():0,story=quiet&&!samongRoom(),want=story?0:plan,key=String(room.id)+':'+String(room.samongR103?.zone||''),x=room.samongR103;if(!want&&!(quiet&&(story?plan:prefs.towers&&solo()&&samongPlan(zoneMode()).fill))){placedKey=key;if(x&&x.r173PlacedKey!==key){x.r173PlacedKey=key;x.r173Need=0;}return;}if(placedKey===key)return;// 한 구역에 한 번만(깨진 탑이 다시 서지 않게)
  if(x&&x.r173PlacedKey===key){placedKey=key;return;}// 같은 방 객체로 다시 들어와도 깨진 탑은 다시 서지 않는다
  const art=want?artFor():null;if(want&&!art)return;const donor=(room.enemies||[]).find(e=>e.hp>0&&!major(e)&&!e.r170Tower&&!e.samongSubR170/* R1735: 준보스를 본떠 탑이 준보스를 계속 불러내지 않게 */);if(!donor)return;placedKey=key;
  let atk=40;try{atk=Math.max(1,Number(attackPower())||40);if(player.samong>0)atk/=7*(window.__STORYWORLD_SAMONG_CAP_R3741__?.power?.()??1);else if(player.ego>0)atk/=1.55*(1+.07*Math.max(0,(player.egoStackR169||1)-1));}catch(_){}/* 잠깐 버프(사몽·EGO) 뺀 값 */const snap=snapOf(donor),taken=[];
