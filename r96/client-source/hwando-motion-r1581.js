@@ -105,6 +105,10 @@ const CUTS83={...CUTS,chop:{...CUTS.chop,W:{...CUTS.chop.W,hand:[-.06,.16,.30],g
 // 타격~멈춤에 칼날이 설 쪽(몸 기준 [왼쪽, 위, 앞]). R1347 은 칼날이 팔이나 보는 축에 가까우면 30도 벌리는데, 이 몸에서는 그 쪽이 달라져 내려베기가 제 무릎을, 찌르기가 적의 머리 위 옆을 가리킨다 → 공개된 게임(R1580 몸)에서 잰 칼날 쪽으로 못 박는다
 const HOLD83={down:[.65,-.74,.17],rise:[-.48,.81,.33],thrust:[-.10,-.10,.99],sweep:[.94,-.05,.33],chop:[-.08,-.79,.61],backsweep:[-.92,-.09,.39],lunge:[.06,-.10,.99],wrap:[-.70,-.68,.20]};
 for(const k in HOLD83)CUTS83[k]={...CUTS83[k],S:{...CUTS83[k].S,dir:HOLD83[k]}};
+// 온몸으로 베기(R4143): 전투 화면(1m = 39픽셀)에서 골반이 5~6픽셀뿐이라 팔만 휘두르는 것 같았다 → 움츠림은 더 뒤로(back), 타격은 더 낮고 앞으로(low·fwd), 골반은 손보다 early 초 먼저 떠난다.
+//  타격 멈춤(E+after)이 끝나면 굳어 서 있지 않고 몸무게가 한 번 더 실린다(sink·push m, 골반·가슴 숙임 lean °, len 초에 걸쳐). 몸이 벌써 빠른 베기는 덜(soft, 새 베기로 넘어갈 때 칼 쥔 손이 튄다)
+const DRIVE={up:.015,back:.03,low:.03,fwd:.02,early:.016,after:.035,len:.14,sink:.11,push:.10,lean:[7,11],soft:{lunge:.1,down:.4},calm:{wrap:.2}};
+for(const k in CUTS83){const h=DRIVE.soft[k]??1,g=DRIVE.calm[k]??1;CUTS83[k]={...CUTS83[k],drive:h,back:[0,-DRIVE.up*g,-DRIVE.back*g],deep:[0,DRIVE.low*h,DRIVE.fwd*h]};}// 기술 안에서 쓰는 베기는 제 빠르기로 도니 예전 그대로다(slash 의 own)
 // 칼 든 팔의 길: 손 자리(R1347 의 손 길에서 옮긴 양, 5mm 단위 다섯 매듭), 팔꿈치 방향(% 다섯 매듭), 칼날을 기울인 각(.1° 움츠림·타격). 손목 굽힘·비틀기가 사람 범위에 들도록 찾은 값
 const ARM={
  down:[[7,-6,29,2,-2,1,-7,6,-22,-10,2,-9,-27,-11,21],[-8,-101,6,-31,-89,-16,-63,-68,-14,-78,-51,41,37,-59,71],[-114,50,-22,9,41,60]],
@@ -209,7 +213,7 @@ function makeBody(rig){
  // 베고 난 자세에서 다음 베기의 움츠림 쪽으로 흘러가는 몫(다음 공격이 안 오면 겨눔으로 돌아온다) → 이어 칠 때 가운데 자세를 거치느라 되돌아가지 않는다
  // 다음 베기의 움츠림 칼날
  const nextUp=mv=>{const W=(MOVES[mv]||MOVES.down).W;return W.dir?qv(armAt(mv,0).tilt,unit(W.dir)):null;};
- function linger(G,next){const k=after&&next?(next.on?1:.5)*(1-smooth(.3,.62,since)):0;if(!(k>0))return G;const A=(MOVES[next.move]||MOVES.down).W,R=next.ready,M=armAt(next.move,0),to=add(R.at,M.o),d=qv(M.tilt,A.dir?unit(A.dir):R.dir),m=(a,b)=>lerp(a,b,k),t=(a,b)=>qm(qe(mul(ql(qm(b,qi(a))),k)),a);
+ function linger(G,next){const k=after&&next?(next.on?1:.5)*(1-smooth(.3,.62,since)):0;if(!(k>0))return G;const q=MOVES[next.move]||MOVES.down,A=q.back?{...q.W,pel:add(q.W.pel,q.back)}:q.W,R=next.ready,M=armAt(next.move,0),to=add(R.at,M.o),d=qv(M.tilt,A.dir?unit(A.dir):R.dir),m=(a,b)=>lerp(a,b,k),t=(a,b)=>qm(qe(mul(ql(qm(b,qi(a))),k)),a);
   const N={at:to,pole:M.e,dir:d,spine:unit(qv(M.tilt,R.spine)),free:1,hand:A.hand,grab:A.grab??0,pair:A.pair||0,pairL:M.l,poleL:A.grab?SHEATH_POLE:POLE_L};
   return {both:[G,N,k],pel:[G.pel[0],mix(G.pel[1],.86-A.pel[1],k),G.pel[2]-.03*k],qp:t(G.qp,turnA(A.p)),qc:t(G.qc,turnA(A.c)),qh:t(G.qh,turnA(A.h)),at:mul(slerpV(unit(G.at),unit(to),k),mix(len(G.at),len(to),k)),pole:slerpV(elbow(G),M.e,k),dir:slerpV(G.dir,d,k),spine:unit(m(G.spine,qv(M.tilt,R.spine)),G.spine),free:1,hand:m(G.hand,A.hand),grab:mix(1,A.grab??0,smooth(0,.7,k)),pair:(A.pair||0)*k,pairL:M.l,poleL:m(G.poleL,A.grab?SHEATH_POLE:POLE_L)};}
  // ── 달리기 ──
@@ -223,9 +227,9 @@ function makeBody(rig){
   return {pel:[LEG*cyc('px',m)*k,.86-.052-.012*k+LEG*.95*(cyc('py',m)-HIPS)*k,LEG*(cyc('pz',m)+.04)*k],qp:turn(1.5*o('pyaw')*k,ln*.45+pitch*.4,-.65*o('proll')*k),qc:turn(ch,ln+pitch,.8*o('side')*k-.5*o('croll')*k),qh:turn(0,ln*.22,.15*o('side')*k),
    at:qv(arm,HELD.at),pole:HELD.pole,dir:qv(qm(drag,arm),HELD.dir),spine:HELD.spine,free:1,...swing(ml,ln+pitch,k),grab:0};}
  // ── 베기 ── 움츠림 자세는 처음부터 목표(이음이 거기까지 데려간다) → 디딤·골반 → 허리 → 어깨 → 손 → 칼날 순서로 풀린다(뒤의 것이 앞의 것에 끌려온다)
- function slash(a){const q=MOVES[a.move]||MOVES.down,A=q.W,B=q.S,S0=a.start,E=a.strike,F0=Math.min(E,.262),ta=a.tau,go=(x0,x1,p,r)=>flow((ta-S0+x0+(q.early||0))/(F0-x1-S0+x0+(q.early||0)),p,r),up=flow((ta-S0+.045)/(F0-.004-S0+.045)),uh=go(.07,.012),uc=go(.062,.005),ul=go(.075,.003);
+ function slash(a,own=0){const q=MOVES[a.move]||MOVES.down,on=own&&q.drive!==undefined,A=on?{...q.W,pel:add(q.W.pel,q.back)}:q.W,B=on?{...q.S,pel:add(q.S.pel,q.deep)}:q.S,S0=a.start,E=a.strike,F0=Math.min(E,.262),ta=a.tau,go=(x0,x1,p,r)=>flow((ta-S0+x0+(q.early||0))/(F0-x1-S0+x0+(q.early||0)),p,r),eo=.045+(on?DRIVE.early:0),up=flow((ta-S0+eo)/(F0-.004-S0+eo)),sg=(on?q.drive:0)*smooth(E+DRIVE.after,E+DRIVE.after+DRIVE.len,ta),uh=go(.07,.012),uc=go(.062,.005),ul=go(.075,.003);
   const f=go(.07,.002,.3,.14),T=a.path(f),M=armAt(a.move,f),W0=A.dir?unit(A.dir):a.at(S0).dir,B0=S0>.195?S0+.008:S0,k=a.blade?smooth(B0-.015,B0+.017,ta):0,aim=a.blade&&B.dir?slerpV(a.blade,unit(B.dir),smooth(E-.003,E-.0005,ta)):a.blade;
-  return {pel:[mix(A.pel[0],B.pel[0],up),.86-mix(A.pel[1],B.pel[1],up),mix(A.pel[2],B.pel[2],up)],qp:turnA(lerp(A.p,B.p,uh)),qc:turnA(lerp(A.c,B.c,uc)),qh:turnA(lerp(A.h,B.h,uc)),
+  return {pel:[mix(A.pel[0],B.pel[0],up),.86-mix(A.pel[1],B.pel[1],up)-DRIVE.sink*sg,mix(A.pel[2],B.pel[2],up)+DRIVE.push*sg],qp:turnA(add(lerp(A.p,B.p,uh),[0,DRIVE.lean[0]*sg,0])),qc:turnA(add(lerp(A.c,B.c,uc),[0,DRIVE.lean[1]*sg,0])),qh:turnA(lerp(A.h,B.h,uc)),
    at:add(T.at,M.o),pole:M.e,dir:qv(M.tilt,k>0?slerpV(slerpV(W0,a.at(Math.max(ta,S0)).dir,smooth(S0-.01,S0+.01,ta)),aim,k):W0),spine:qv(M.tilt,a.spine(clamp(ta,S0+.006,E-.004))),free:0,hand:lerp(A.hand,B.hand,ul),grab:mix(A.grab??0,B.grab??0,ul),pair:mix(A.pair||0,B.pair||0,ul),pairL:M.l,poleL:lerp(A.grab?SHEATH_POLE:POLE_L,B.grab?SHEATH_POLE:B.pole||POLE_L,ul)};}
  // ── 기술(hwando-acts-r1585.js) ── act = {id, tau, keys, feet, yawAt, pace}. keys 는 때(t)마다의 온몸 자세(CUTS 와 같은 꼴 + 팔: at 어깨에서 본 칼자루, dir 칼날, spine 칼등, pole 팔꿈치). 사이는 에르미트 곡선으로 잇고,
  //  via 가 아닌 때에서는 멈췄다 간다. stow 1 = 칼이 칼집 축에 놓임(out = 입구에서 뽑힌 길이 m), loose 1 = 칼날 지키기(open)를 쉼,
@@ -439,7 +443,7 @@ function armsOf(T,pel,qp,qc,clear,dt){if(!T.both||!rig.fist||T.stow>0||T.plant>0
   if(fresh){const q=MOVES[a.move]||MOVES.down;cut={id:a.id,change:feet[q.lead].b[2]<feet[q.lead==='R'?'L':'R'].b[2]-.05,far:Math.hypot(...ahead(.3))>.12};if(mode==='attack'){lead=q.lead;for(const f of F()){f.win=null;f.go=false;if(f.m==='hop')f.m='free';}}}
   if(!a)cut=null;since+=dt;if(moving)phi=frac(phi+g.f*dt);
   if(mode==='stand')balance(dt,from!=='stand'||first||dt===0&&n.still);else brace=null;if(dt>0){watch(dt,n.calm);hurting(dt,n);}
-  const posed=()=>{const S=a?slash(a):actT(act);if(act&&act.pel)S.pel=[S.pel[0]+act.pel[0],S.pel[1]-act.pel[1],S.pel[2]+act.pel[2]];return S;};let T=mode==='run'?run(g,speed):a||act?posed():linger(stand(),n.next);
+  const posed=()=>{const S=a?slash(a,!act):actT(act);if(act&&act.pel)S.pel=[S.pel[0]+act.pel[0],S.pel[1]-act.pel[1],S.pel[2]+act.pel[2]];return S;};let T=mode==='run'?run(g,speed):a||act?posed():linger(stand(),n.next);
   if(mode==='run'&&(a||act)){const S=posed();T={...T,stow:S.stow,out:S.out,loose:S.loose,qc:qm(T.qp,qm(qi(S.qp),S.qc)),at:S.at,pole:S.pole,dir:S.dir,spine:S.spine,free:S.free,hand:S.hand,grab:S.grab,pair:S.pair,poleL:S.poleL};if(act&&act.low){T.palm=S.palm;T.pairL=S.pairL;T.pel=[T.pel[0],T.pel[1]-act.low,T.pel[2]];}/* 자세를 지키며 걷기(탑의 막기) */}
   // 이음: 차이를 지우며 새 동작으로(멈춤 동안은 차이도 멈춘다)
   const freeze=!!a&&a.tau>=a.strike-1e-4,di=freeze?0:dt,flowing=after&&(from==='attack'||since0<.4),chase=(MOVES[a?a.move:n.next?.move]||0).pace||16,fast=act?act.pace||22:from==='act'&&mode==='stand'?10:a?a.pace||(flowing?chase:22):mode==='run'?20:from==='attack'?chase:mode==='stand'&&since>.2?7:13;
