@@ -7,7 +7,7 @@
 //  끄기: localStorage storyworld.r4090.frame = 'off'
 (()=>{'use strict';
 if(window.__STORYWORLD_FRAME_ROOM_R4090__||typeof cameraTick!=='function')return;
-const REV='R4090-frame-room-1',KEY='storyworld.r4090.frame',MAXU=.18,MAXV=.15,MAXUP=.09,GAIN=5.8,STEP=7,BLUR=1,NX=24,NY=12,TOP=.08,LOW=.84,MID=.52;
+const REV='R4090-frame-room-1',KEY='storyworld.r4090.frame',MAXU=.18,MAXV=.15,MAXUP=.09,GAIN=16,DEAD=.0173,STEP=6.5,BLUR=1,NEARU=36,NEARV=36,EVEN=.96,NX=24,NY=12,TOP=.08,LOW=.84,MID=.52;
 const stats={ticks:0,shifted:0,nodes:0,errors:0};let lastError=null;const fail=e=>{stats.errors++;lastError=String(e?.message||e).slice(0,160);};
 let on=true;try{on=localStorage.getItem(KEY)!=='off';}catch(_){}
 const fin=Number.isFinite,soft=(v,m)=>m*Math.tanh(v/m),floors=new WeakMap();
@@ -15,10 +15,15 @@ function floor(L){let q=floors.get(L);if(q)return q;let x0=1e9,y0=1e9,x1=-1e9,y1
  const w=x1-x0+1,h=y1-y0+1,f=new Uint8Array(w*h);for(const[x,y]of L.floorCells)f[(y-y0)*w+x-x0]=1;q={x0,y0,w,h,f,maps:new Map()};floors.set(L,q);return q;}
 // 화면 칸마다 바닥인지 보고, 바닥이 몰린 쪽(화면 비율)을 돌려준다. 사방이 바닥이거나 아예 없으면 0
 function lean(q,cx,cy,U,V){let a=0,b=0;for(let j=0;j<NY;j++){const t=(LOW-TOP)*((j+.5)/NY-.5),v=(t+(TOP+LOW)/2-MID)*V;for(let i=0;i<NX;i++){const s=(i+.5)/NX-.5,u=s*U,x=Math.floor(cx+(u+v)/2)-q.x0,y=Math.floor(cy+(v-u)/2)-q.y0;if(x>=0&&y>=0&&x<q.w&&y<q.h&&q.f[y*q.w+x]){a+=s;b+=t;}}}stats.nodes++;return[a/(NX*NY),b/(NX*NY)];}
-// 일곱 칸 그물에서 한 번씩만 재고(이웃과 섞어 매끈하게) 사이는 이어 붙인다
-function node(q,m,i,j,U,V){const k=i*4096+j;let n=m.soft.get(k);if(n)return n;let a=0,b=0,s=0;for(let y=-1;y<2;y++)for(let x=-1;x<2;x++){const g=(x?BLUR:1)*(y?BLUR:1),r=(i+x)*4096+j+y;let p=m.raw.get(r);if(!p)m.raw.set(r,p=lean(q,(i+x)*STEP,(j+y)*STEP,U,V));a+=p[0]*g;b+=p[1]*g;s+=g;}
- n=[soft(a/s*GAIN,MAXU),soft(b/s*GAIN,b>0?MAXUP:MAXV)];m.soft.set(k,n);return n;}
-function offset(L,x,y,U,V){if(!L?.floorCells?.length||!fin(x+y+U+V)||!(U>0&&V>0))return{x:0,y:0};const q=floor(L),A=Math.round(U),B=Math.round(V),k=A*4096+B;let m=q.maps.get(k);if(!m){if(q.maps.size>7)q.maps.clear();q.maps.set(k,m={raw:new Map(),soft:new Map()});}
+// 벽이 화면 끝에만 걸린 자리는 0: 거기서는 카메라가 예전처럼 영웅을 그대로 따라간다(R82 의 약속: 걷는 동안 영웅을 앞지르지 않는다)
+const edge=v=>Math.abs(v)<=DEAD?0:v-DEAD*DEAD/v;
+// 벽이 가까운지는 화면 크기가 아니라 영웅 둘레 36×36칸에서 본다: 멀리 물러난 시야라고 먼 벽에 끌려가지 않는다
+// 6.5칸 그물에서 한 번씩만 재고(이웃과 섞어 매끈하게) 사이는 이어 붙인다
+function hard(q,m,i,j,U,V){const k=i*4096+j;let n=m.hard.get(k);if(n)return n;let a=0,b=0,s=0;for(let y=-1;y<2;y++)for(let x=-1;x<2;x++){const g=(x?BLUR:1)*(y?BLUR:1),r=(i+x)*4096+j+y;let p=m.raw.get(r);if(!p)m.raw.set(r,p=lean(q,(i+x)*STEP,(j+y)*STEP,Math.min(U,NEARU),Math.min(V,NEARV)));a+=p[0]*g;b+=p[1]*g;s+=g;}
+ n=[soft(edge(a/s)*GAIN,MAXU),soft(edge(b/s)*GAIN,b>0?MAXUP:MAXV)];m.hard.set(k,n);return n;}
+// 이웃 그물눈과의 차이를 한 걸음 폭 안으로 깎는다(0 인 자리는 0 그대로): 걷는 동안 카메라가 뒤로 밀리지 않는다
+function node(q,m,i,j,U,V){const k=i*4096+j;let n=m.soft.get(k);if(n)return n;n=[0,0];for(let c=0;c<2;c++){const L=EVEN*STEP/(c?V:U);let a=9,b=9;const h0=hard(q,m,i,j,U,V)[c];for(let y=-1;y<2;y++)for(let x=-1;x<2;x++){const h=hard(q,m,i+x,j+y,U,V)[c],d=L*(Math.abs(x)+Math.abs(y));a=Math.min(a,h<0?d/2:h+d);b=Math.min(b,h>0?d/2:d-h);}n[c]=h0>0?a:h0<0?-b:0;}m.soft.set(k,n);return n;}
+function offset(L,x,y,U,V){if(!L?.floorCells?.length||!fin(x+y+U+V)||!(U>0&&V>0))return{x:0,y:0};const q=floor(L),A=Math.round(U),B=Math.round(V),k=A*4096+B;let m=q.maps.get(k);if(!m){if(q.maps.size>7)q.maps.clear();q.maps.set(k,m={raw:new Map(),hard:new Map(),soft:new Map()});}
  const i=Math.floor(x/STEP),j=Math.floor(y/STEP),f=x/STEP-i,g=y/STEP-j,a=node(q,m,i,j,A,B),b=node(q,m,i+1,j,A,B),c=node(q,m,i,j+1,A,B),d=node(q,m,i+1,j+1,A,B),mix=n=>(a[n]*(1-f)+b[n]*f)*(1-g)+(c[n]*(1-f)+d[n]*f)*g,u=mix(0)*U,v=mix(1)*V;return{x:(u+v)/2,y:(v-u)/2};}
 const solo=()=>{const m=window.__STORYWORLD_COOP_SIM_R62__?.mode;return !m||m()==='off';};
 const eligible=()=>on&&layer==='STORY'&&!modal&&!loading&&!!room&&!!player&&!room.survivalR600&&!room.towerR1431&&!room.tower2dR1431&&!room.towerR193&&!!room.exploration?.floorCells?.length&&fin(player.x+player.y)&&zoom>0&&solo();
