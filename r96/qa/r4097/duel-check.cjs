@@ -2,7 +2,7 @@
  * 쓰는 법: require('./duel-check.cjs')({zone,id,keep,tips}) (tips = 보스 동작 스레드가 모델에서 잰, 내딛은 뒤 칼끝까지의 거리(칸). 두 번 치기는 [첫째,둘째]) · 진짜 엔진(빌드한 site)을 Node 에서 돌린다. 그림·손맛 검증은 아니다. */
 const {openGame}=require('../r1672/real-engine.cjs');let ok=0,bad=0;const T=(c,m)=>{c?ok++:bad++;console.log((c?'✓ ':'✗ ')+m);};
 const med=a=>[...a].sort((x,y)=>x-y)[a.length>>1],D='window.__STORYWORLD_BOSS_DUEL_R4093__',SC='window.__STORYWORLD_BOSS_SCENES_R2951__';
-module.exports=async({zone,id,keep,tips,extra})=>{try{
+module.exports=async({zone,id,key=id,keep,tips,extra})=>{try{
  const G=await openGame({seed:+process.env.SEED||7,cheat:true}),run=G.run;run("window.__STORYWORLD_BOSS_SCENES_R2951__.set(true)");await G.go(zone);
  run(`(()=>{auto=false;guide=false;player.level=1;const W=window.__STORYWORLD_WORLD_COMBAT_R78__,e=room.enemies.find(e=>e.id==='${id}'||e.nativeId==='${id}');window.__e=e;const ds=room.exploration.worldR74?.doors.find(d=>d.id===(room.exploration.bossDoorId||'door-0'));if(ds){player.x=ds.x+.5;player.y=ds.y+1.2;}room.enemies=[e];W.settle();interact();if(ds)W.beginBoss();if(e.spawnState!=='active'){e.spawnState='active';e.hp=e.maxHp;}let b=null;for(let i=0;i<24;i++){const a=Math.PI/4+(i%2?-1:1)*Math.ceil(i/2)*.262,x=e.x+Math.cos(a)*3,y=e.y+Math.sin(a)*3;if(!blocked(x,y,.4)){b=[x,y];break;}}player.x=b[0];player.y=b[1];player.nav=[];route=[];
   /* 다가서기: 벽 속으로는 못 들어간다(R4118: 넓은 병원 방에서 이 검사가 영웅을 벽에 밀어 넣어 보스가 못 봄). 막혔으면 보스 곁의 빈자리로 */window.__toward=(d,s)=>{const e=window.__e,x=player.x+(e.x-player.x)/d*s,y=player.y+(e.y-player.y)/d*s;if(!blocked(x,y,.3)){player.x=x;player.y=y;return;}for(let i=0;i<16;i++){const a=i*.393,X=e.x+Math.cos(a)*2,Y=e.y+Math.sin(a)*2;if(!blocked(X,Y,.35)){player.x=X;player.y=Y;player.nav=[];return;}}};
@@ -18,11 +18,11 @@ module.exports=async({zone,id,keep,tips,extra})=>{try{
  T(all>0&&own/all>=.7,'받는 피해의 70% 이상이 직접 공격(전에는 돌진까지 넣어 20% 안팎)');T(all<=45*8,'가만히 맞고만 있어도 문지기 싸움보다 더 아프지 않음(초당 8 이하)');
  T(!H.some(q=>q[1]>0&&/story-pattern|tornado|storm|r62/.test(q[2])),'덤으로 쏟아지던 무늬·회오리·폭풍이 쉼');
  T(run('window.__e.r61Action')==null&&run('room.enemies.length')===1,'분신을 부르지 않음');
- const B=run(`(()=>{const P=${D}.pure,b=P.BOSSES?.['${id}'];return b?Object.fromEntries(Object.keys(b.moves).map(k=>[k,P.beats(k,b.moves).hits[0]])):null})()`);T(B&&L.length&&L.every(q=>Math.abs(q.W-B[q.move])<.02),'동작마다 예고가 늘 같음');
+ const B=run(`(()=>{const P=${D}.pure,b=P.BOSSES?.['${key}'];return b?Object.fromEntries(Object.keys(b.moves).map(k=>[k,P.beats(k,b.moves).hits[0]])):null})()`);T(B&&L.length&&L.every(q=>Math.abs(q.W-B[q.move])<.02),'동작마다 예고가 늘 같음');
  // 맞는 거리는 보이는 칼끝까지(R4100): 두 번 치기의 둘째는 제 모양으로
- if(tips){const R=run(`(()=>{const M=${D}.pure.BOSSES['${id}']?.moves||{};return Object.fromEntries(Object.entries(M).map(([k,m])=>[k,m.again?[m.shape.range,(m.shape2||m.shape).range]:[m.shape.range]]))})()`),row=Object.entries(tips).map(([k,v])=>[k,[v].flat(),[...(R[k]||[])]]);
+ if(tips){const R=run(`(()=>{const M=${D}.pure.BOSSES['${key}']?.moves||{};return Object.fromEntries(Object.entries(M).map(([k,m])=>[k,m.again?[m.shape.range,(m.shape2||m.shape).range]:[m.shape.range]]))})()`),row=Object.entries(tips).map(([k,v])=>[k,[v].flat(),[...(R[k]||[])]]);
   T(row.every(([,v,r])=>r.length===v.length&&r.every((x,i)=>x<=v[i]+.051&&x>=v[i]-.15)),'맞는 거리가 보이는 칼끝과 같음 '+row.map(([k,v,r])=>k+' '+r+'/'+v).join(' '));
-  const S2=await(async()=>{run('window.__s2=[]');await play(30,()=>{run(`(()=>{const a=window.__e.attack;if(a?.r4093?.move==='twin')window.__s2[a.landed4093||0]=a.shape154.range+a.shape154.shape})()`);return !run('!!(window.__s2[0]&&window.__s2[1])');/* 두 번 치기의 끝자락에서 재기 시작해도 첫째·둘째를 모두 본 뒤에 끝낸다 */});return run('[...window.__s2]')})(),W=run(`(()=>{const m=${D}.pure.BOSSES['${id}']?.moves.twin,q=m&&(m.shape2||m.shape);return m?[m.shape.range+m.shape.shape,q.range+q.shape]:[]})()`);
+  const S2=await(async()=>{run('window.__s2=[]');await play(30,()=>{run(`(()=>{const a=window.__e.attack;if(a?.r4093?.move==='twin')window.__s2[a.landed4093||0]=a.shape154.range+a.shape154.shape})()`);return !run('!!(window.__s2[0]&&window.__s2[1])');/* 두 번 치기의 끝자락에서 재기 시작해도 첫째·둘째를 모두 본 뒤에 끝낸다 */});return run('[...window.__s2]')})(),W=run(`(()=>{const m=${D}.pure.BOSSES['${key}']?.moves.twin,q=m&&(m.shape2||m.shape);return m?[m.shape.range+m.shape.shape,q.range+q.shape]:[]})()`);
   T(W.length===2&&S2[0]===W[0]&&S2[1]===W[1],'두 번 치기의 둘째는 첫째가 닿은 뒤 제 모양을 씀 '+S2+' / '+W);await play(3);}
  // 그 보스의 장면 공격(R3051)은 남는다: 네댓 번 친 뒤 한 번
  T(run('window.__STORYWORLD_SCENE_ATTACKS_R3050__?.inspect().stats.started??-1')>=1||H.some(q=>q[2]==='r3050-scene')||run(`${D}.inspect().stats.roots`)>=2,keep+'의 차례가 돌아옴 '+run(`${D}.inspect().stats.roots`));
