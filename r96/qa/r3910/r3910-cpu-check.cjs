@@ -187,6 +187,45 @@ attempt('몸 붙들기',()=>{const vm=require('vm'),run=(over,{size=[60,80],dome
  for(const d of ['assets/r1027/barrier.webp','assets/r438/fx/hero-barrier.webp','assets/vfx/barrier-sigil.webp','assets/r1139/ego/shield.webp','assets/vfx/generated/v300/cross-seal.webp']){const got=run(d);ok('각성 순간 몸 자리에 몸 그림이 남음: '+d,got[0]===d&&got[1]==='assets/r143/walk/hunter/attack-l.webp',got.join(' / '));}
  ok('보호막이 없을 때는 예전 그대로 지금 몸으로 바꿈',run('x',{domes:false})[0]==='assets/r143/walk/hunter/attack-l.webp');
  const seed=[...rd(path.join(SRC,'hero-art-hold-r1264.js')).matchAll(/assets\/[\w\/.\-]+\.webp/g)].map(m=>m[0]),m=/const NOT_BODY=(\/.*\/i);/.exec(rd(path.join(SRC,'hero-art-hold-r1264.js')));ok('몸 그림 목록은 하나도 거르지 않음',!!m&&seed.length>50&&!seed.some(p=>eval(m[1]).test(p)),m?.[1]);});
+// ---- R3912(사용자 2026-12-31 "헌터 사몽각성때 멋없는 파이어볼그림나오는거 이런류 모든영웅사몽각성에서 삭제해줘 사몽각성씬은 간지나는것만 연출되도록해줘") ----
+//  파이어볼 = R1244 눈 컷이 열리기 직전 화면을 가로지르던 '베기' 시트(열 형상 모두). 같은 종류 둘: 각성 중 떠오르던 R1033 초상 띠, 영웅 노바 자리의 흐린 코드 십자(R343).
+attempt('겉도는 그림 빼기',()=>{const css=s=>s.sb.document.head.children.map(e=>e.textContent).join('\n'),rule=(c,sel)=>(c.split('}').find(r=>r.split('{')[0].split(',').some(x=>x.trim()===sel))||'').split('{')[1]||'';
+ const s=stage(),c=css(s),root=s.sb.document.documentElement.classList;
+ ok('각성 전에 이미 준비(첫 장면부터 안 보이게)',root.contains('r3910-skin')&&c.length>0);
+ ok('눈 컷의 날아가는 그림을 어느 형상·어느 컷에서도 안 그림',/display:none!important/.test(rule(c,'html.r3910-skin #r1244Cine .r1244slash')));
+ ok('각성 동안 떠오르는 초상 띠를 안 띄움(평소 패시브는 그대로)',/display:none!important/.test(rule(c,'html.r3910-on #r1033Cutin'))&&!/r3910-skin[^{]*#r1033Cutin/.test(c));
+ const kf=n=>{const i=c.indexOf('@keyframes '+n+'{');if(i<0)return'';let d=0,j=c.indexOf('{',i);const a=j;for(;j<c.length;j++){if(c[j]==='{')d++;if(c[j]==='}'&&!--d)break;}return c.slice(a+1,j);};
+ for(const [mode,name,dur] of [['awake','r3912SlitA',1.6],['passive','r3912SlitP',1.1]]){const r=rule(c,`html.r3910-skin #r1244Cine.on[data-mode="${mode}"][data-lite="0"] .r1244slit`),k=kf(name);
+  ok(`${mode}: 빈자리 없이 켜지는 첫 장면부터 칼금이 그어짐`,r.includes(name)&&new RegExp('\\b'+String(dur).replace('.','\\.')+'s').test(r)&&/^0%\{[^}]*scaleY\(\.0[1-9]/.test(k),k.slice(0,120));
+  const full=+(k.match(/(\d+)%\{[^}]*scaleY\(1\)/)||[])[1];ok(`${mode}: .4초 안에 눈이 다 열림`,full>0&&full/100*dur<=.4,full);
+  ok(`${mode}: 끝나면 확실히 닫힘`,/100%\{[^}]*scaleY\(0\)[^}]*visibility:hidden/.test(k));}
+ const gone=+(kf('r3912SlitA').match(/(\d+)%\{[^}]*scaleY\(\.02\)/)||[])[1];ok('눈이 닫히는 때와 물결이 솟는 때가 맞물림(±.1초)',Math.abs(gone/100*1.6-s.A.RULES.hit)<=.1,gone);
+ const off=stage({store:{'storyworld.r3910.awake':'{"on":false}'}});ok('끄면 예전 컷 그대로',!off.sb.document.documentElement.classList.contains('r3910-skin'));
+ const flip=stage();flip.A.set(false);const a=flip.sb.document.documentElement.classList.contains('r3910-skin');flip.A.set(true);ok('설정을 껐다 켜면 바로 따라감',!a&&flip.sb.document.documentElement.classList.contains('r3910-skin'));
+ // 글: 왼쪽이 내려온 컷(기울기 음수)은 글이 눈 그림 위에 얹혔다 → 올라간 쪽(오른쪽) 아래로
+ const T={};for(const m of rd(path.join(SRC,'cinema-cutin-r1244.js')).matchAll(/^ (\w+):\{eye:.*?tilt:(-?\d+)/gm))T[m[1]]=+m[2];
+ ok('각성 글이 눈 그림에 얹히지 않음: 기울기 음수 형상만 오른쪽',Object.keys(T).length===10&&Object.entries(T).every(([f,t])=>(t<0)===/right:/.test(rule(c,`html.r3910-skin #r1244Cine[data-mode="awake"][data-form="${f}"] .r1244plate`))),JSON.stringify(T));
+});
+// 소환된 슬레이어의 갈라지는 땅(R108 fissure)이 여러 겹 더해져 각성 화면을 하얗게 덮던 것(EGO 각성 촬영에서 확인)
+attempt('갈라진 땅의 하얀 덩어리',()=>{const eden=rd(path.join(SRC,'fx-eden-r108.js')),src=/PRE\.fissure=([\s\S]*?return true;\});/.exec(eden)?.[1]||/PRE\.fissure=([\s\S]*?\n return true;\});?/.exec(eden)[1].replace(/;$/,'');
+ const run=live=>{const L=[],ctxs={window:{__STORYWORLD_SAMONG_AWAKE_R3910__:live==null?undefined:{live:()=>live}},ready:()=>true,NEED:{},heroOf:()=>({}),tierK:()=>1,screenAngle:a=>a,rnd:()=>.5,P:(x,y)=>({x,y}),smooth:v=>Math.max(0,Math.min(1,v)),S(){},lowFx:()=>false,reduced:()=>false,clipU:(n,v,x,y,h,o)=>{L.push(o.alpha);return true;},Math};
+  const f=vm.runInNewContext('('+src+')',ctxs);const r=f({n:9,step:.075,t:.7,a:0,x:0,y:0,seed:1},.4,80);return{r,sum:L.reduce((a,b)=>a+b,0),max:Math.max(...L),n:L.length};};
+ const off=run(false),none=run(null),on=run(true);
+ ok('각성이 아니면 예전 그대로',off.r===true&&off.sum>9&&off.sum===none.sum);
+ ok('각성 중에는 더해지는 밝기가 절반 아래',on.r===true&&on.sum<off.sum*.5&&on.max<=.5);
+ ok('각성 중에도 갈라진 땅은 보임',on.n>=9&&on.max>=.3);
+});
+attempt('노바 십자',()=>{const eden=rd(path.join(SRC,'fx-eden-r108.js')),d2s=rd(path.join(SRC,'fx-d2s-r106.js'));
+ for(const hero of ['hunter','neon','hwando']){const s=stage({hero});s.run("player.pending=false;awaken('seven')");s.sb.__wall=3;s.ops.length=0;
+  ok(`${hero}: 각성 중 노바는 그 영웅의 물결 고리 시트로`,s.A.nova({hero,x:5,y:5},.2,80)===true&&s.ops.filter(o=>o[0]==='drawImage').length===1&&s.ops.every(o=>!['fill','stroke','arc'].includes(o[0])));
+  s.ops.length=0;ok(`${hero}: 고리가 끝난 뒤·잘못된 때에도 십자로 돌아가지 않고 그림도 없음`,[.9,5,NaN,-1].every(t=>s.A.nova({hero,x:5,y:5},t,80)===true)&&!s.ops.some(o=>o[0]==='drawImage'));
+  ok(`${hero}: 남의 노바는 건드리지 않음`,s.A.nova({hero:hero==='neon'?'seoha':'neon',x:5,y:5},.2,80)===false);
+  s.run('player.samong=0');ok(`${hero}: 각성이 아니면 예전 그대로`,s.A.nova({hero,x:5,y:5},.2,80)===false);}
+ const n=stage({noart:true});n.run("player.pending=false;awaken('seven')");ok('시트가 아직 안 왔으면 예전 그림으로',n.A.nova({hero:'hwando',x:5,y:5},.2,80)===false);
+ ok('노바 그리기가 먼저 물어봄',/PRE\.nova=[\s\S]{0,900}SAMONG_AWAKE_R3910__\?\.nova\?\.\(e,T,h\*k\)/.test(eden));
+ ok('EGO 진입 고리(십자·성광)는 각성이 켜지면 물러남',/e\.kind==='egoRing'\)\{if\(window\.__STORYWORLD_SAMONG_AWAKE_R3910__\?\.live\?\.\(\)\)return;/.test(eden));
+ const v=stage();ok('live: 각성 중에만 참',v.A.live()===false&&(v.run("player.pending=false;awaken('seven')"),v.A.live()===true)&&(v.run('player.samong=0'),v.A.live()===false));
+});
 // ---- 연결 ----
 attempt('연결',()=>{const W=path.join(R,'..');for(const [n,f,re] of [['스크립트 태그','r96/runtime-text/index.html',/<script src="\.\/samong-awake-r3910\.js"><\/script>/],['공개판 확인 목록','scripts/verify-r96-public.py',/samong-awake-r3910\.js/],['CI 검사 줄','.github/workflows/pages.yml',/qa\/r3910\/r3910-cpu-check\.cjs/],['배포 목록','r96/runtime-inputs.json',/samong-awake-r3910\.js/],['그림 목록','r96/runtime-manifest.json',/r3910\/aura-persona\.webp/]])ok('연결 '+n,re.test(rd(path.join(W,f))));
  ok('배포본과 원본이 같음',rd(path.join(SRC,FILE))!==''&&rd(path.join(SRC,FILE))===rd(path.join(R,'runtime-text',FILE)));});
