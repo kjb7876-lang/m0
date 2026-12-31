@@ -68,11 +68,13 @@ function want0(s,g,P,now){
  s.dir=k;stats.hold++;s.mode='hold';return null;}
 // R4270(사용자 2026-12-31 "환도영웅이 갑자기 한바퀴돌고 뒷쪽보다가도 하고"): 등 뒤의 적을 베고 다시 걸을 때 두 번 다 '가까운 쪽'으로 돌면
 //  170도 + 170도로 한 바퀴를 돌았다. 방금 크게 돈 쪽으로 또 크게 돌아야 하면 왔던 쪽으로 되돌아 돈다(조금 더 멀어도). 도는 쪽은 볼 곳이 바뀔 때 한 번만 정한다.
-const WIND_SEC=1.2,WIND_BIG=2.3,WIND_MAX=4.6,WIND_GOAL=.8,WIND_STEP=2.6;
+const WIND_SEC=1.2,WIND_BIG=2.3,WIND_MAX=4.6,WIND_GOAL=.8,WIND_STEP=2.6,WIND_FAR=2.8;
 // 지난 WIND_SEC 초에 dir 쪽으로 이어 돈 각
 function wound(s,dir){let m=Infinity;for(const [,c] of s.turns)m=Math.min(m,c*dir);return s.cum*dir-m;}
-function around(s,now){const d=wrap(s.target-s.yaw);if(!s.turns){s.turns=[];s.cum=0;}
- if(!(Math.abs(wrap(s.target-s.wayTo))<=WIND_GOAL)){s.wayTo=s.target;const w=Math.sign(d);s.way=now-(s.atkAt??-1e9)<=WIND_SEC/* 방금 벤 때만. 그냥 달리며 방향을 바꿀 때 멀리 돌면 다리가 비틀린다(r1583) */&&Math.abs(d)>WIND_BIG&&Math.abs(d)+wound(s,w)>Math.max(WIND_MAX,2*Math.PI-Math.abs(d)+wound(s,-w))?-w:0;if(s.way)stats.unwound=(stats.unwound||0)+1;}/* 볼 곳이 바뀔 때 한 번만 정한다 */
+/* 멀리 돌 때는 보통 돌 때의 가장 빠른 빠르기보다 천천히: 칼 쥔 손목이 따라올 수 있게(r1587) */
+function reach(s){const d=around(s);return s.way?Math.max(-WIND_FAR,Math.min(WIND_FAR,d)):d;}
+function around(s){const d=wrap(s.target-s.yaw);if(!s.turns){s.turns=[];s.cum=0;}
+ if(!(Math.abs(wrap(s.target-s.wayTo))<=WIND_GOAL)){s.wayTo=s.target;const w=Math.sign(d);const cut=s.mode==='hit'||s.wayMode==='hit'&&s.mode==='move';s.wayMode=s.mode;s.way=cut/* 적 쪽으로 돌거나 베던 몸이 다시 걷기 시작할 때만. 걷다가 방향만 바꿀 때 멀리 돌면 다리가 한 장면에 뒤집힌다(r1583 달리기, r1587 자동 플레이) */&&Math.abs(d)>WIND_BIG&&Math.abs(d)+wound(s,w)>Math.max(WIND_MAX,2*Math.PI-Math.abs(d)+wound(s,-w))?-w:0;if(s.way)stats.unwound=(stats.unwound||0)+1;}/* 볼 곳이 바뀔 때 한 번만 정한다 */
  if(s.way&&d*s.way>0)s.way=0;
  return s.way?d+s.way*2*Math.PI:d;}
 function step(scene){
@@ -81,7 +83,7 @@ function step(scene){
  if(!s){s={yaw:g.rotation.y,t:now,pos:null,dir:null,atkAt:null,target:g.rotation.y,mode:'init'};states.set(g,s);}
  if(now!==s.t||s.first!==true){const dt=Math.max(0,Math.min(.1,now-s.t));s.t=now;s.first=true;stats.frames++;
   const w=want(s,g,P,now);if(w!==null)s.target=w;
-  const mv=Math.max(-WIND_STEP,Math.min(WIND_STEP,around(s,now)*Math.min(1,dt*RATE)));/* 한 장면에 반 바퀴를 넘게 뛰면 거꾸로 돈 것으로 보인다 */s.yaw=wrap(s.yaw+mv);s.cum+=mv;s.turns.push([now,s.cum]);while(s.turns[0][0]<now-WIND_SEC||s.turns[0][0]>now)s.turns.shift();}
+  const mv=Math.max(-WIND_STEP,Math.min(WIND_STEP,reach(s)*Math.min(1,dt*RATE)));/* 한 장면에 반 바퀴를 넘게 뛰면 거꾸로 돈 것으로 보인다 */s.yaw=wrap(s.yaw+mv);s.cum+=mv;s.turns.push([now,s.cum]);while(s.turns[0][0]<now-WIND_SEC||s.turns[0][0]>now)s.turns.shift();}
  if(g.rotation.y!==s.yaw){g.rotation.y=s.yaw;g.updateMatrixWorld(true);}
  last={hero:g.name,yaw:+s.yaw.toFixed(3),target:+s.target.toFixed(3),mode:s.mode,aim:s.aim??null};}
 let hooked=null;
