@@ -79,5 +79,22 @@ t('실행본과 원본이 같다',()=>src.length>0&&['gatekeeper-fx-r4038.js','b
 t('index 에 R4037 바로 뒤로 실린다',()=>/hero-clear-r4037\.js"><\/script>\s*<script src="\.\/gatekeeper-fx-r4038\.js"><\/script>/.test(read('runtime-text/index.html')));
 t('공개판 대조 목록에 있다',()=>/gatekeeper-fx-r4038\.js/.test(read('../scripts/verify-r96-public.py')));
 t('두 번 치기 둘째의 돌은 한 번만 놓이고 끝나면 멎는다',()=>{const W=world();run(W);const a=n=>mv('twin',1.36,{committed:true,landed4093:n});W.__e.attack=a(1);run(W);if(W.__log.rubble.length)return 'early';W.__e.attack=a(2);run(W);const n=W.__log.rubble.length;W.time+=9;W.__log.rubble.length=0;run(W);return n>=1&&n<=2&&W.__log.rubble.length===0;});
+// ⑦ 실제 입력으로 찍은 영상에서 나온 셋(R4090 스레드)
+const ink=(n,more={})=>({kind:'image',key:'k'+n,sourcePath:SW,owner:{kind:'effect',id:'e'+n,r350:true,r1034Ink:true},...more});
+t('기본 베기의 먹 자국(R1034)도 .2초 안에 사라진다',()=>P.sift([ink(1)],.05).length===1&&P.sift([ink(1)],.2).length===0);
+t('새로 베면 앞 먹 자국은 바로 사라진다(가장 새것 하나만)',()=>{const L=P.sift([ink(1),ink(2),ink(3)],.05);return L.length===1&&L[0].key==='k3';});
+t('월섬 회천(W)의 십자 먹은 그대로 둔다',()=>{const L=[ink(1,{r1034Main:true}),ink(2)];return P.sift(L,9,true).length===2;});
+t('먹 자국이 아닌 같은 갈래 그림은 그대로',()=>{const L=[{kind:'image',key:'a',sourcePath:SW,owner:{kind:'effect',id:'x'}}];return P.sift(L,9)===L;});
+t('W 를 쓰는 동안을 스스로 알아챈다',()=>{const W=world();const M=[{k:'w'}];W.__STORYWORLD_HWANDO_INK_TRACE_R1034__={inspect:()=>({marks:M})};run(W);const Y=W.__STORYWORLD_GATEKEEPER_FX_R4038__;const a=Y.sift([ink(1)]).length;M[0]={k:'atk'};W.time+=1;run(W);return a===1&&Y.sift([ink(1)]).length===0;});
+t('손이 아직 올라가는 동안에는 궤적을 시작하지 않는다',()=>P.fall([1,1.4,1.9].map(h=>({h:[0,h,0]})))===-1);
+t('궤적은 손이 가장 높던 자리부터',()=>P.fall([1,1.6,2.4,2.1,1.2].map(h=>({h:[0,h,0]})))===2);
+t('처음부터 내려오면 처음부터, 빈 목록과 하나짜리는 시작하지 않는다',()=>P.fall([2,1.5,1].map(h=>({h:[0,h,0]})))===0&&P.fall([])===-1&&P.fall([{h:[0,1,0]}])===-1);
+t('이어 베기 둘째부터는 붉은 그림을 훨씬 옅게',()=>[2,3,4,6,7].every(n=>P.veil(0,false,n)>=.8)&&P.veil(0,false,1)<=.55);
+t('다섯째 깊은 칼은 크게 보인다',()=>P.veil(0,false,5)<=.55&&P.veil(0,false,10)<=.55&&P.veil(.2,false,5)>=.85);
+t('한 동작에서 연달아 나온 획은 한 칼로 센다',()=>P.chain({n:1,at:1},1.1).n===1&&P.chain({n:1,at:1},1.3).n===2);
+const pts=j=>[{j:j-1,t:0},{j,t:0}];
+t('출혈·독처럼 베지 않아도 줄어드는 체력은 새 칼로 보지 않는다',()=>{const W=world();let j=1;W.__STORYWORLD_HWANDO_INK_BAND_R2576__={pts:()=>pts(j)};run(W);const last=()=>W.__log.foe[W.__log.foe.length-1].k;W.time+=.1;W.__e.hp-=9;run(W);const hit=last();W.time+=1;W.__e.hp-=9;run(W);return hit<=.56&&last()>=.85;});
+t('맞은 칼의 차례로 옅기를 고른다(둘째는 옅게, 다섯째는 크게)',()=>{const W=world();let j=1;W.__STORYWORLD_HWANDO_INK_BAND_R2576__={pts:()=>pts(j)};const L=[];for(let i=0;i<5;i++){run(W);W.time+=.1;W.__e.hp-=9;run(W);L.push(W.__log.foe[W.__log.foe.length-1].k);W.time+=.5;j++;}return L[0]<=.56&&L.slice(1,4).every(k=>k>=.8)&&L[4]<=.56||L;});
+t('무대(R2460)가 센 칼 수를 쓴다: 첫 칼과 깊은 칼만 크게, 나머지는 옅게',()=>{const W=world(),st={cutsIn:7,deep:1};W.__STORYWORLD_FIRST_BOSS_R2460__={inspect:()=>({mode:'fight',stats:st})};run(W);const last=()=>W.__log.foe[W.__log.foe.length-1].k,L=[last()];for(let i=1;i<=5;i++){W.time+=.5;st.cutsIn++;if(i===4)st.deep++;run(W);L.push(last());}W.__e.hp-=5;W.time+=.3;run(W);L.push(last());return L[0]>=.85&&L[1]<=.56&&L[2]>=.8&&L[3]>=.8&&L[4]<=.56&&L[5]>=.8&&L[6]>=.85||L;});
 t('CI 가 이 검사를 돌린다',()=>/r4038-cpu-check\.cjs/.test(read('../.github/workflows/pages.yml')));
 console.log(`R4038 CPU ${ok}/${ok+bad}`);process.exit(bad?1:0);

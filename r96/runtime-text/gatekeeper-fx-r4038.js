@@ -8,41 +8,47 @@
 (()=>{'use strict';
 if(typeof window==='undefined'||window.__STORYWORLD_GATEKEEPER_FX_R4038__)return;const Q=window.__STORYWORLD_HERO_SHADE_R1617__?.kit;if(!Q)return;
 const REV='R4038-gatekeeper-fx-1',KEY='storyworld.r4038.fx',{G,clamp}=Q,{hypot,min,max,sin,cos,floor}=Math,fin=Number.isFinite;
-const CFG=Object.freeze({veil:Object.freeze({hit:.55,full:.92,from:.03,to:.12}),core:Object.freeze({tell:.22,open:.9}),grow:Object.freeze({step:.11,top:5,open:.12,link:1.5}),band:.18,
+const CFG=Object.freeze({veil:Object.freeze({link:.82,hit:.15,full:.92,from:.03,to:.12}),core:Object.freeze({tell:.22,open:.9}),grow:Object.freeze({step:.11,top:5,open:.12,link:1.5,one:.16}),band:.18,
  arm:Object.freeze({sweep:.12,crush:.13,early:.025,gone:.2,life:.17}),stone:Object.freeze({life:1.5,twin:Object.freeze([[1.75,.1,.52],[2.05,-.34,.36]]),at:Object.freeze([[1.6,0,.95],[2.2,.36,.72],[2.1,-.42,.62]])}),spark:.18,
  /* 문지기 몸: 화면에 보이는 키와 반폭(칸) */body:Object.freeze({tall:2.75,wide:1.08})});
 const step=(a,b,v)=>{v=clamp((v-a)/(b-a),0,1);return v*v*(3-2*v);};
-// 몸 위에서 덜어 내는 몫(0 그대로 ~ 1 모두). age = 마지막으로 벤 뒤 초
-const veil=(age,tell)=>{const V=CFG.veil;return tell||!(age>=0)?V.full:V.hit+(V.full-V.hit)*step(V.from,V.to,age);};
+// 몸 위에서 덜어 내는 몫(0 그대로 ~ 1 모두). age = 마지막으로 벤 뒤 초, n = 이어 벤 차례(첫 칼과 다섯째 깊은 칼만 크게 보인다)
+const veil=(age,tell,n=1)=>{const V=CFG.veil,h=n>1&&n%5?V.link:V.hit;return tell||!(age>=0)?V.full:h+(V.full-h)*step(V.from,V.to,age);};
 const coreOver=tell=>tell?CFG.core.tell:CFG.core.open;
 const grow=(n,open)=>{const g=CFG.grow;return 1+g.step*(clamp(fin(n)?floor(n):1,1,g.top)-1)+(open?g.open:0);};
-const chain=(c,now)=>({n:c.n>0&&now-c.at<=CFG.grow.link&&now>=c.at?c.n+1:1,at:now});
-const sweepArt=c=>c?.kind==='image'&&c.owner?.kind==='scene'&&/hwando-ink-sweep/.test(c.sourcePath||'');
+// 이어 벤 차례. 한 동작에서 잇달아 나온 획(.16초 안)은 한 칼이다
+const chain=(c,now)=>c.n>0&&now>=c.at&&now-c.at<CFG.grow.one?c:({n:c.n>0&&now-c.at<=CFG.grow.link&&now>=c.at?c.n+1:1,at:now});
+// 환도의 먹 휩쓸기(R945)와 벤 자리의 먹 자국(R1034, 1초 남던 것). 월섬 회천(W)의 십자 먹은 cross 로 지킨다
+const sweepArt=(c,cross)=>c?.kind==='image'&&(c.owner?.kind==='scene'||!cross&&c.owner?.r1034Ink===true)&&/hwando-ink-sweep/.test(c.sourcePath||'');
 // 문지기가 칠 때마다 팔의 띠와 같은 자리에 겹치던 것(R98 주황 불꽃·R163 땅 솟음 시트·R438 충격파)과, 입체 돌을 덮던 네모난 흙 그림(R1682 slam). 위험 예고(hazard)와 땅의 금(R240)은 그대로 둔다
 const NOISE=/^r98:|^r163:pvfx-earth-rupture|^r438:enemy:/,SOIL=/^r1682:slam:/,noise=c=>c?.kind==='image'&&typeof c.owner?.id==='string'&&(c.owner.kind==='effect'?NOISE:c.owner.kind==='prop'?SOIL:null)?.test(c.owner.id)===true;
-function sift(L,age){let last=-1,n=0,x=0;for(let i=0;i<L.length;i++)if(sweepArt(L[i])){n++;last=i;}else if(noise(L[i]))x++;if(!x&&(!n||n===1&&age<CFG.band))return L;const keep=age<CFG.band?last:-1;return L.filter((c,i)=>i===keep||!sweepArt(c)&&!noise(c));}
+function sift(L,age,cross=false){let last=-1,n=0,x=0;for(let i=0;i<L.length;i++)if(sweepArt(L[i],cross)){n++;last=i;}else if(noise(L[i]))x++;if(!x&&(!n||n===1&&age<CFG.band))return L;const keep=age<CFG.band?last:-1;return L.filter((c,i)=>i===keep||!sweepArt(c,cross)&&!noise(c));}
 // 앞 획의 점을 늙힌다(R2576 이 다음 그리기에서 지운다). 한 획이 꺾여 나뉜 것은 j 의 소수로 온다
 function stale(P){if(P.length<2)return;const j=floor(P[P.length-1].j);for(const q of P)if(floor(q.j)!==j)q.t=-1e9;}
 // 지금 공격의 뿌리 팔: note = 자리를 적을 때, show = 보일 때
 function arm(a){const r=a?.r4093,w=CFG.arm[r?.move];if(!r||!fin(r.windup)||typeof w!=='number'||r.move!=='sweep'&&r.move!=='crush')return null;const t=a.elapsed-r.windup;return t>=-w-1e-9&&t<CFG.arm.gone-1e-9?{t,note:t<=.05,show:t>=-CFG.arm.early}:null;}
 const trek=S=>{let l=0;for(let i=1;i<S.length;i++)l+=hypot(...S[i].h.map((v,c)=>v-S[i-1].h[c]));return l;},busier=(A,B)=>trek(B)>trek(A)?1:0;
+// 궤적을 시작할 자리: 손이 가장 높던 때(등 뒤에서 들어 올리는 길은 그리지 않는다). 아직 올라가는 중이면 -1
+function fall(L){let k=0;for(let i=1;i<L.length;i++)if(L[i].h[1]>=L[k].h[1]-1e-6)k=i;return L.length>1&&k<L.length-1?k:-1;}
 const edge=(f,h)=>({a:f.map((v,c)=>v+(h[c]-v)*.45),b:f.map((v,c)=>v+(h[c]-v)*1.55)});
 function stones(e,a){const m=a?.r4093?.move,two=m==='twin'&&a.landed4093>=2;if(m!=='crush'&&!two)return[];const c=cos(a.angle),s=sin(a.angle),k=+String(a.id||'').split(':')[1]||0;return CFG.stone[two?'twin':'at'].map(([d,x,r],i)=>({x:e.x+c*d-s*x,y:e.y+s*d+c*x,r,seed:k*3+i+1}));}
 const spark=t=>t>=0&&t<CFG.spark?Math.pow(1-t/CFG.spark,1.6):0;
 
 let on=G(()=>localStorage.getItem(KEY),null)!=='off',S=null,X=null,lastError=null;const stats={frames:0,cuts:0,arms:0,slams:0,sparks:0,errors:0},fail=e=>{stats.errors++;lastError=String(e?.stack||e).slice(0,300);};
 const now=()=>G(()=>time,NaN),W=window,solid=()=>W.__STORYWORLD_SOLID_FX_R4035__,clear=v=>G(()=>W.__STORYWORLD_HERO_CLEAR_R4037__.foe(v));
-const boss=()=>{const D=W.__STORYWORLD_BOSS_DUEL_R4093__,i=D&&G(()=>D.inspect(),null);if(!i?.on)return null;const m=G(()=>W.__STORYWORLD_FIRST_BOSS_R2460__.inspect().mode,'');if(!m||m==='sleep')return null;const e=G(()=>(room.enemies||[]).find(q=>q&&q.boss&&(q.nativeId==='dist00-boss'||q.id==='dist00-boss')),null);return e&&e.hp>0?{e,open:!!i.open}:null;};
+const boss=()=>{const D=W.__STORYWORLD_BOSS_DUEL_R4093__,i=D&&G(()=>D.inspect(),null);if(!i?.on)return null;const F=G(()=>W.__STORYWORLD_FIRST_BOSS_R2460__.inspect(),null),m=F?.mode||'';if(!m||m==='sleep')return null;const e=G(()=>(room.enemies||[]).find(q=>q&&q.boss&&(q.nativeId==='dist00-boss'||q.id==='dist00-boss')),null);return e&&e.hp>0?{e,open:!!i.open,st:fin(F.stats?.cutsIn)?F.stats:null}:null;};
 function rest(){if(!S)return;S=null;clear(null);if(X){X.trail.clear();X.fire.visible=false;}}
-function watch(){const b=on?boss():null;if(!b){rest();return null;}const t=now(),e=b.e;if(!S||S.e!==e)S={e,hp:e.hp,cut:-9,j:null,chain:{n:0,at:-9},atk:null,arms:[[],[]],slam:null,parry:-9,seen:e.r4093?.at};S.t=t;S.open=b.open;
+function watch(){const b=on?boss():null;if(!b){rest();return null;}const t=now(),e=b.e;if(!S||S.e!==e)S={e,hp:e.hp,cut:-9,j:null,chain:{n:0,at:-9},hit:{n:0,at:-9},fresh:false,blow:-9,big:false,atk:null,arms:[[],[]],slam:null,parry:-9,seen:e.r4093?.at};S.t=t;S.open=b.open;
  // 벤 때: 새 획이 나왔거나 문지기의 체력이 줄었을 때
- const P=G(()=>W.__STORYWORLD_HWANDO_INK_BAND_R2576__.pts(),null);if(P?.length){const j=floor(P[P.length-1].j);if(j!==S.j){S.j=j;S.cut=t;S.chain=chain(S.chain,t);stats.cuts++;}stale(P);}
- if(e.hp<S.hp)S.cut=max(S.cut,t);S.hp=e.hp;if(t-S.chain.at>CFG.grow.link||t<S.chain.at)S.chain={n:0,at:-9};
+ const P=G(()=>W.__STORYWORLD_HWANDO_INK_BAND_R2576__.pts(),null);if(P?.length){const j=floor(P[P.length-1].j);if(j!==S.j){S.j=j;S.cut=t;const c=chain(S.chain,t);if(c!==S.chain){S.chain=c;S.fresh=true;stats.cuts++;}}stale(P);}
+ /* 무대(R2460)가 센 칼과 깊은 칼. 그 값이 없는 판에서는 획 하나에 처음 줄어든 체력(출혈·화상은 칼이 아니다) */
+ const land=(d)=>{S.blow=t;S.hit=chain(S.hit,t);S.big=d===undefined?S.hit.n===1||S.hit.n%5===0:d||S.hit.n===1;},q=b.st;
+ if(q){if(S.in!==undefined&&q.cutsIn>S.in)land(q.deep>S.deep);S.in=q.cutsIn;S.deep=q.deep||0;}else if(e.hp<S.hp&&S.fresh&&t-S.chain.at<.45){S.fresh=false;land();}S.hp=e.hp;if(t-S.chain.at>CFG.grow.link||t<S.chain.at)S.chain={n:0,at:-9};
  const a=e.attack?.r4093?e.attack:null;S.tell=!!a&&a.elapsed<a.r4093.windup;if(a&&S.atk!==a.id){S.atk=a.id;S.arms=[[],[]];S.pick=-1;S.fed=0;S.slam=S.slam&&t-S.slam.at<CFG.stone.life?S.slam:null;}
  if(a&&a.committed&&(a.r4093.move==='crush'&&a.elapsed>=a.r4093.windup||a.r4093.move==='twin'&&a.landed4093>=2)&&S.slam?.id!==a.id){S.slam={id:a.id,at:t,list:stones(e,a)};stats.slams++;}
  if(S.slam){const s=t-S.slam.at;if(s>=0&&s<CFG.stone.life)for(const q of S.slam.list)solid()?.rubble?.(q.x,q.y,s,CFG.stone.life,q.r,q.seed);else S.slam=null;}
  const p=e.r4093;if(p&&fin(p.at)&&p.at!==S.seen){S.seen=p.at;S.parry=p.at;stats.sparks++;}
- clear({x:e.x,y:e.y,tall:CFG.body.tall,wide:CFG.body.wide,k:veil(t-S.cut,S.tell)});stats.frames++;return S;}
+ S.over=veil(t-S.blow,S.tell,S.big?1:2);clear({x:e.x,y:e.y,tall:CFG.body.tall,wide:CFG.body.wide,k:S.over});S.cross=G(()=>W.__STORYWORLD_HWANDO_INK_TRACE_R1034__.inspect().marks.some(m=>m.k==='w'),false);stats.frames++;return S;}
 // ── 화면에 놓는 것: 뿌리 팔의 띠와 쇠불꽃 ──
 const TRAIL=Object.freeze({dark:[.05,.03,.03],main:[.50,.30,.22],hot:[1,.93,.80],a:.85,life:.17,bend:1,ink:Object.freeze({r0:0,r1:1,ink:[.10,.028,.022],edge:[.93,.84,.70],life:.17,wash:.22,thrust:.2,round:.010,fold:-.6})});
 const LINES=24,SV=`attribute vec4 aK;attribute vec2 aC;uniform vec3 uO;uniform float uT,uS;uniform vec2 uR;varying vec2 vC;varying float vH;
@@ -65,10 +71,10 @@ const spot=(e,n)=>{const p=G(()=>W.__STORYWORLD_BOSS3D_R1590__.at(e,n),null);ret
 function warm(r){if(X.warm||!X.trail.inked())return;X.warm=1;const s=new r.T.Scene(),p=X.trail.mesh.parent;for(const m of[X.trail.mesh,X.fire]){s.add(m);m.visible=true;}G(()=>r.renderer.compileAsync?r.renderer.compileAsync(s,r.camera).catch(()=>{}):r.renderer.compile(s,r.camera));for(const m of[X.trail.mesh,X.fire]){m.visible=false;p.add(m);}}
 function show(scene){const r=Q.host();if(!r?.T||!r.camera)return;if(!X||X.r!==r){X=build(r);if(!X)return;}if(X.box.parent!==scene)scene.add(X.box);warm(r);const e=S.e,t=S.t,a=e.attack?.r4093?e.attack:null,q=arm(a);
  if(q?.note&&S.noted!==t){S.noted=t;['R','L'].forEach((k,i)=>{const f=spot(e,'fore'+k),h=spot(e,'hand'+k);if(f&&h)S.arms[i].push({f,h,t});});}
- if(q?.show&&X.trail.inked()){if(S.pick<0||S.pick===undefined){S.pick=busier(S.arms[0],S.arms[1]);S.fed=0;X.trail.clear();X.trail.seed();stats.arms++;}const L=S.arms[S.pick];for(;S.fed<L.length;S.fed++){const p=L[S.fed],d=edge(p.f,p.h);X.trail.push(d.a,d.b,p.t,1,0,.05,stats.arms);}X.trail.draw(t,CFG.arm.life);}else if(X.trail.mesh.visible)X.trail.clear();
+ if(q?.show&&X.trail.inked()){if(!(S.pick>=0)){const b=busier(S.arms[0],S.arms[1]),k=a.r4093.move==='crush'?fall(S.arms[b]):0;if(k>=0){S.pick=b;S.fed=k;X.trail.clear();X.trail.seed();stats.arms++;}}const L=S.arms[S.pick]||[];for(;S.fed<L.length;S.fed++){const p=L[S.fed],d=edge(p.f,p.h);X.trail.push(d.a,d.b,p.t,1,0,.05,stats.arms);}X.trail.draw(t,CFG.arm.life);}else if(X.trail.mesh.visible)X.trail.clear();
  const k=spark(t-S.parry),m=X.fire;if(m.visible=k>0){const u=m.material.uniforms,h=spot(e,'handR'),p=G(()=>player,null);if(p){u.uO.value.set(p.x+(e.x-p.x)*.45,h?clamp(h[1],.95,1.45):1.2,p.y+(e.y-p.y)*.45);G(()=>{const z=r.renderer.getDrawingBufferSize(u.uR.value);return z;});}u.uT.value=(t-S.parry)/CFG.spark;u.uA.value=min(1,k*1.25);u.uS.value=1.1;}}
 Q.each(scene=>{if(stats.errors>=5)return;try{if(watch())show(scene);}catch(e){fail(e);G(rest);}});
 const core=()=>S?{grow:grow(S.chain.n||1,S.open),foe:{x:S.e.x,y:S.e.y,tall:CFG.body.tall,wide:CFG.body.wide*.5,k:coreOver(S.tell)}}:null;
-W.__STORYWORLD_GATEKEEPER_FX_R4038__=Object.freeze({revision:REV,CFG,pure:Object.freeze({veil,coreOver,grow,chain,sift,stale,arm,busier,edge,stones,spark}),core,sift:L=>S?sift(L,S.t-S.cut):L,
- set:v=>{on=v!==false;G(()=>localStorage.setItem(KEY,on?'on':'off'));if(!on)rest();return on;},inspect:()=>({revision:REV,on,live:!!S,tell:!!S?.tell,chain:S?.chain.n||0,stats:{...stats},lastError})});
+W.__STORYWORLD_GATEKEEPER_FX_R4038__=Object.freeze({revision:REV,CFG,pure:Object.freeze({veil,coreOver,grow,chain,sift,stale,arm,busier,fall,edge,stones,spark}),core,sift:L=>S?sift(L,S.t-S.cut,S.cross):L,
+ set:v=>{on=v!==false;G(()=>localStorage.setItem(KEY,on?'on':'off'));if(!on)rest();return on;},inspect:()=>({revision:REV,on,live:!!S,tell:!!S?.tell,chain:S?.chain.n||0,hit:S?.hit.n||0,over:S?.over??0,stats:{...stats},lastError})});
 })();
