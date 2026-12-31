@@ -108,7 +108,7 @@ function plate(e){if(e.hp<=0||e.deadRecorded||e.visible===false||e.disabled===tr
  const y=q.y-body-(Number(e.visualLiftPx)||0)-Math.max(10,14*z);
  ctx.save();ctx.font='700 '+Math.round(Math.max(10,Math.min(14,11*z)))+'px "Nanum Myeongjo","SWFace","Noto Serif KR",Batang,serif';ctx.textAlign='center';ctx.shadowColor='#000';ctx.shadowBlur=4;ctx.fillStyle='#e9c46a';const full=window.__STORYWORLD_MOB_ROSTER_R2291__?.label(e)??e.name,nm=window.__STORYWORLD_WORDS_R3950__?.mob(full)??full;ctx.fillText(nm,q.x,y);const w=Number(ctx.measureText?.(nm)?.width)||nm.length*11;ctx.restore();if(PLATES.size>60)PLATES.clear();PLATES.set(e.id,{x:q.x,y,w,t:time});}
 window.__STORYWORLD_MOB_SQUADS_R373__=Object.freeze({revision:REV,KEY,SQUAD,MIN,MUL,SIZE,SUFFIX,species,organize,
- plates:()=>[...PLATES].filter(([,q])=>Math.abs(time-q.t)<.02).map(([id,q])=>({id,...q})),
+ plates:()=>[...PLATES].filter(([,q])=>Math.abs(time-q.t)<.12/* 고른 적의 흰 이름은 금빛 이름표보다 먼저 그려져 앞 장면의 자리를 본다. .02초면 1초 50장 아래에서 같은 이름이 두 번 떴다(R4240) */).map(([id,q])=>({id,...q})),
  set(p){prefs={...prefs,...p};try{localStorage.setItem(KEY,JSON.stringify(prefs));}catch(_){}return{...prefs};},
  inspect:()=>{let rows=[];try{rows=(typeof room!=='undefined'&&room?.enemies||[]).filter(e=>e.squadR373).map(e=>({id:e.id,squad:e.squadR373,leader:!!e.squadLeaderR373,name:e.name,x:Math.round(e.x*10)/10,y:Math.round(e.y*10)/10,hp:Math.round(e.hp),maxHp:Math.round(e.maxHp),damage:Math.round((e.damage||0)*100)/100}));}catch(_){}
   return{revision:REV,prefs:{...prefs},stats:{...stats},lastError,room:rows};}});

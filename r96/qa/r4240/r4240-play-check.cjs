@@ -64,6 +64,20 @@ let n=0,bad=0;const ok=(name,p,d)=>{n++;if(!p)bad++;console.log((p?'ok   ':'FAIL
   ok(tag+': 가까이 선 둘의 몸이 3할 넘게 겹치는 시간은 셋에 하나를 넘지 않는다',lapN>60&&lap/lapN<=.34,+(lap/lapN).toFixed(2));
   ok(tag+': 영웅 앞을 가리는 시간은 여덟에 하나를 넘지 않는다',veilN>60&&veil/veilN<=.125,+(veil/veilN).toFixed(2));}
 
+ /* 벽 앞에 붙어 선 영웅에게도 둘이 한 줄로 겹쳐 들어오지 않는다: 문 앞 북쪽 벽(재촬영 12초의 자리) */
+ for(const spot of [[0,0],[2.5,-2.5],[0,-4],[8.3,1.6],[7,-1],[5,-3]]){await rally('dist02');run(`{const g=room.exploration.worldWardR81.gatherAnchor;for(let k=1;k>0;k-=.1){const x=g.x+${spot[0]}*k,y=g.y+${spot[1]}*k;if(!blocked(x,y,.3,room)){player.x=x;player.y=y;break;}}}`);await step(.2);run('for(const e of __up())__kill(e)');const born=new Map();let clash=0;
+  await step(16,()=>{still();run('player.hp=player.maxHp||player.hp;{const L=__up(),near=L.filter(e=>Math.hypot(e.x-player.x,e.y-player.y)<4.6);if(near.length&&near.length===L.length&&(L.length>1||near[0].wardChampionR81))for(const e of near)__kill(e);}');const L=run("__up().map(e=>({id:e.id,x:e.x,y:e.y,d:Math.hypot(e.x-player.x,e.y-player.y)}))"),far=L.filter(e=>e.d>4);for(const e of L)born.set(e.id,1);for(let i=0;i<far.length;i++)for(let j=i+1;j<far.length;j++)if(Math.abs((far[i].x-far[i].y)-(far[j].x-far[j].y))<1.2&&Math.abs((far[i].x+far[i].y)-(far[j].x+far[j].y))<2.6)clash++;});
+  ok('걸어 들어오는 둘이 겹쳐 오지 않는다 '+spot.join(),born.size>=4&&clash<=6,{본적:born.size,겹친장면:clash});}
+ /* 재촬영 11~14초: 같은 쪽에서 들어온 둘 가운데 앞선 몹이 멈춰 주문을 외면, 뒤에 온 몹이 비켜 지나간다 */
+ await rally('dist02');run('window.__two=null;for(const e of __up())if(!e.wardChampionR81)__kill(e)');let placed=0,passed=0,laps=0;
+ await step(14,()=>{still();run('player.hp=player.maxHp||player.hp;for(const e of __up())if((e.wardChampionR81||e.r1206Fill)&&!window.__two)__kill(e)');
+  const v=run(`(()=>{const L=__up().filter(e=>!e.wardChampionR81);if(!window.__two){if(L.length<2)return null;const D=e=>Math.hypot(e.x-player.x,e.y-player.y),[a,b]=L.sort((u,v)=>D(u)-D(v)),/* b 는 방금 걸어 들어선 쪽 */ok=k=>{for(let i=0;i<24;i++){const f=k+i*Math.PI/12,c=Math.cos(f),s=Math.sin(f);let g=true;for(let d=1;d<=9.5;d+=.5)for(const w of[-1.3,0,1.3])if(blocked(player.x+c*d-s*w,player.y+s*d+c*w,.3,room))g=false;if(g)return[c,s];}return null;},f=ok(Math.PI);if(!f)return'좁음';if(b.r1206Fill||D(b)<8)return null;window.__two={a,b,x:player.x+f[0]*5,y:player.y+f[1]*5};b.x=player.x+f[0]*9;b.y=player.y+f[1]*9;b.nav=[];}
+   const{a,b,x,y}=window.__two;a.x=x;a.y=y;a.attack=null;const w=(a.x-a.y)-(b.x-b.y),v=(a.x+a.y)-(b.x+b.y);return{lap:Math.abs(w)<1&&Math.abs(v)<1.6,d:Math.hypot(b.x-player.x,b.y-player.y)};})()`);
+  if(v?.d){placed++;laps+=v.lap;if(v.d<4.6)passed=1;}});
+ ok('멈춰 선 몹을 뒤에 온 몹이 뚫고 지나가지 않는다',placed>60&&passed===1&&laps<=4,{잰장면:placed,지나감:passed,겹친장면:laps});
+ /* 느린 컴퓨터(1초 30장)에서도 금빛 이름표가 달린 우두머리에 흰 이름을 또 쓰지 않는다 */
+ await rally('dist02');const pl=run(`(()=>{const e=room.enemies.find(o=>o.hp>0&&o.squadLeaderR373),s=e.spawnState;e.spawnState='active';cam.x=player.x;cam.y=player.y;e.x=player.x+1;e.y=player.y;const has=()=>__STORYWORLD_MOB_SQUADS_R373__.plates().some(q=>q.id===e.id);drawEnemy(e);const a=has();time+=1/30;const b=has();time+=1;const c=has();time-=1+1/30;e.spawnState=s;return[a,b,c];})()`);ok('이름표는 다음 장면까지 기억하고 1초 뒤엔 잊는다',pl[0]&&pl[1]&&!pl[2],pl);
+
  // ⑤ 다른 지역은 그대로
  await rally('dist04');const o=run('({up:__up().length,all:__all().length,cap:__STORYWORLD_SUMMONS_R61__.capacity(room).free,plan:__STORYWORLD_RALLY_WAVES_R905__.inspect().plan?.sizes})');ok('시험 지역이 아니면(dist04) 예전 묶음 그대로',o.up===o.plan?.[0]&&o.cap===6&&o.plan?.length===5&&S()?.planOf(run('room'))===null,o);
  ok('도는 동안 오류 0',S()&&S().inspect().stats.errors===0&&run('__STORYWORLD_RALLY_WAVES_R905__.inspect().stats.errors')===0,S()&&S().inspect());
