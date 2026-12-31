@@ -1,0 +1,33 @@
+FAIL 파일이 있다 
+FAIL 사본 같음 
+FAIL 스크립트 태그 하나 [0,1]
+FAIL 공개판 기대 목록 
+FAIL CI 검사 줄 
+ok   원래 쓰러짐 창 단추
+ok   귀환은 enterRegion 을 한 번 부른다
+FAIL 번지는 동안에는 칠하지 않는다 ["ink",null]
+ok   끝난 뒤 다시 잰다
+FAIL 검은 단추의 밝은 글씨는 그대로 ["ink",null]
+ok   검은 바탕의 검은 글씨는 한지색으로
+ok   다시 재기는 몇 번에서 멈춘다
+실패 5/12
+FAIL 쓰러짐 창 앞의 싸움 자막은 거둔다 ["1","0"]
+FAIL 같은 자리에서 일어날 때 지역 이름을 띄우지 않는다 [1,0]
+FAIL 다른 지역으로 갈 때는 예전처럼 띄운다 [2,1]
+실패 58/61
+FAIL 아홉 칸 밖의 쉬는 적은 괜찮다 [1,20]
+FAIL 벽 너머 여섯 칸은 괜찮다 [1,20]
+FAIL 쫓아오던 적에게서는 더 멀리 떨어진 자리 [20,8]
+실패 63/66
+/home/user/m0/r96/qa/r3958/r3958-cpu-check.cjs:74
+{const w=makeWorld();w.tick();eye(w,'shut');die(w);const p=w.api.retry();ok(w.api.rising()===true&&w.W.cls.has('r3958rise'),'일어나는 동안 창과 가림막을 감춘다');await p;ok(w.api.rising(),'가림막이 걷힐 때까지 눈을 감고 있다');
+                                                                                  ^
+
+TypeError: w.api.rising is not a function
+    at /home/user/m0/r96/qa/r3958/r3958-cpu-check.cjs:74:83
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+
+Node.js v22.24.0
+FAIL 옅어지는 여행 그림도 감춘다 
+FAIL 감추는 것은 불러오는 창뿐(메뉴는 보인다) 
+실패 78/80
