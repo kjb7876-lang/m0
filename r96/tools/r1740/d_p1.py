@@ -205,13 +205,14 @@ def rise(name,seed):
     for i in range(26):
         q,a=rs.uniform(.42,.90),rs.uniform(0,6.28);c_=F(q*math.cos(a)*.95,q*math.sin(a)*.82);s_=rs.uniform(.018,.055);P=[(c_[0]+s_*rs.uniform(.7,1.1)*math.cos(b),c_[1]+s_*rs.uniform(.7,1.1)*math.sin(b)) for b in np.linspace(0,6.28,8)[:-1]];p.fill([(z+.010,w+.014) for z,w in P],INK,.6);p.fill(P,(0x6d6354,0x5a5044,0x7f8784)[i%3]);p.fill(big([(z-.006,w-.008) for z,w in P],.5,c_),(0x8a7f6c,0x756a5a,0x9aa29e)[i%3],.8)
     p.save(name,.95,84)
-def crestg():
-    """흙에 묻혀 있던 동료들의 문장: 깨진 돌판에 새긴 수호자의 문장에 달빛이 고인다"""
+def crestg(dim=False):
+    """흙에 묻혀 있던 동료들의 문장: 깨진 돌판에 새긴 수호자의 문장에 달빛이 고인다. dim(R4113) = 문장을 돌보다 어둡게 새긴 판(싸움터 한가운데용: 달빛 색 창이 세로 막대로 보였다)"""
     p=Pad(seed=372);rs=np.random.RandomState(5);x,y,r,t,R=rad(p,372);A=np.linspace(0,6.2832,40,endpoint=False);Q=[pol(.93*rs.uniform(.965,1.0),a) for a in A];p.fill(Q,INK,.95);p.fill(big(Q,.975),0x66757a);p.fill(big(Q,.955),0x4f5e63);n=R(4,0);f=R(80,2,2);p.c=(p.c*(.78+.30*n+.20*f)[...,None]).astype(np.float32);p.ring(.80,.012,0x8fa6ac,.9)
     for i in range(36):a=i*math.pi/18;p.line([pol(.83,a),pol(.88 if i%3 else .905,a)],.012,0x8fa6ac,.85)
-    crest(p,.70,0xbfe2ea,0x1b2428)
+    crest(p,.70,*((0x39474c,0x2a363b) if dim else (0xbfe2ea,0x1b2428)))
+    if dim:p.ring(.70,.0805,0x1b2428);p.ring(.70,.0434,0xbfe2ea)
     for i in range(5):a=i*1.26+.4;P,b=crack(rs,*pol(.10,a),a,8,.115,.30);crk(p,P,.026,0x12181a,None,.95)
-    m=np.clip((R(2.2,7)-.58)/.06,0,1)*np.clip((r-.45)/.2,0,1);p.c=(p.c*(1-m[...,None])+rgb(0x3f4a38)*(.6+.8*R(60,9,2)[...,None])*m[...,None]).astype(np.float32);p.wear(.14,.20,9,0);p.save('p1-crest',.95)
+    m=np.clip((R(2.2,7)-.58)/.06,0,1)*np.clip((r-.45)/.2,0,1);p.c=(p.c*(1-m[...,None])+rgb(0x3f4a38)*(.6+.8*R(60,9,2)[...,None])*m[...,None]).astype(np.float32);p.wear(.14,.20,9,0);p.save('p1-crest-dim' if dim else 'p1-crest',.95)
 # ── dist03 무너진 성
 def summon():
     """소환진에 남겨진 그림자: 자리를 옮겨도 사람의 그림자 하나가 그대로 남아 있다"""
@@ -340,6 +341,6 @@ def petals():
 def sap(name,seed):
     """배어 나와 굳은 호박빛 나무진: 가장자리는 짙은 갈색, 속은 맑은 금빛, 위쪽에 하늘 한 줄"""
     p=Pad(N=512,seed=seed);x,y,r,t,R=rad(p,seed);n,n2=R(2.6,0),R(9,2,4);d=r+(n-.5)*.66+(n2-.5)*.08;m=np.clip((.62-d)/.035,0,1);h_=np.clip((.62-d)/.18,0,1);u,v=(x-y)*.7071,(x+y)*.7071;gl=np.clip(1-np.abs(d-.50)/.045,0,1)*np.clip(-v*1.4-u*.5+.35,0,1);c=rgb(0x5a3418)+(rgb(0xb07a34)-rgb(0x5a3418))*np.clip(h_*(.55+.7*n),0,1)[...,None];c=c+(rgb(0xffeabc)-c)*(gl*.80)[...,None];p.c=c.astype(np.float32);p.a=(m*.80).astype(np.float32);p.save(name,.95,84)
-ALL=dict(webbare=lambda:web(False),world=world,mask=mask,jmark=jmark,winla=lambda:winl('p1-winl-a',(0x7fa8ff,0x9f8cff,0x6fd0f0,0xc8d6ff)),winlb=lambda:winl('p1-winl-b',(0xffc060,0xff9a58,0xffe090,0xe8806a)),feather=feather,words=words,vial=vial,moon=moon,seal=seal,sila=lambda:sil('p1-sil-a',322,0),silb=lambda:sil('p1-sil-b',323,1),rootc=rootc,embrace=embrace,rx=rx,after=after,dual=dual,vortex=vortex,rifta=lambda:rift('p1-rift-a',352),riftb=lambda:rift('p1-rift-b',356),seven=seven,risea=lambda:rise('p1-rise-a',371),riseb=lambda:rise('p1-rise-b',375),crestg=crestg,summon=summon,shade=shade,ashda=lambda:ashd('p1-ashd-a',383),ashdb=lambda:ashd('p1-ashd-b',386),north=north,skya=lambda:sky('p1-sky-a',392),skyb=lambda:sky('p1-sky-b',396),facea=lambda:sky('p1-face',393,1),web=web,silka=lambda:silk('p1-silk-a',402),silkb=lambda:silk('p1-silk-b',403),bones=bones,tree=tree,petals=petals,sapa=lambda:sap('p1-sap-a',413),sapb=lambda:sap('p1-sap-b',415))
+ALL=dict(webbare=lambda:web(False),world=world,mask=mask,jmark=jmark,winla=lambda:winl('p1-winl-a',(0x7fa8ff,0x9f8cff,0x6fd0f0,0xc8d6ff)),winlb=lambda:winl('p1-winl-b',(0xffc060,0xff9a58,0xffe090,0xe8806a)),feather=feather,words=words,vial=vial,moon=moon,seal=seal,sila=lambda:sil('p1-sil-a',322,0),silb=lambda:sil('p1-sil-b',323,1),rootc=rootc,embrace=embrace,rx=rx,after=after,dual=dual,vortex=vortex,rifta=lambda:rift('p1-rift-a',352),riftb=lambda:rift('p1-rift-b',356),seven=seven,risea=lambda:rise('p1-rise-a',371),riseb=lambda:rise('p1-rise-b',375),crestg=crestg,crestdim=lambda:crestg(True),summon=summon,shade=shade,ashda=lambda:ashd('p1-ashd-a',383),ashdb=lambda:ashd('p1-ashd-b',386),north=north,skya=lambda:sky('p1-sky-a',392),skyb=lambda:sky('p1-sky-b',396),facea=lambda:sky('p1-face',393,1),web=web,silka=lambda:silk('p1-silk-a',402),silkb=lambda:silk('p1-silk-b',403),bones=bones,tree=tree,petals=petals,sapa=lambda:sap('p1-sap-a',413),sapb=lambda:sap('p1-sap-b',415))
 if __name__=='__main__':
     for n in(sys.argv[1:] or ALL):ALL[n]()

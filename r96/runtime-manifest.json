@@ -43603,6 +43603,11 @@
       "sha256": "fb59a05e3e5a3e2e9fff607314d4ce4892b47a72927f11fcf76bfcc4fcabecdc"
     },
     {
+      "path": "assets/r1740/decal/p1-crest-dim.webp",
+      "bytes": 196128,
+      "sha256": "fad13d53046ecd7f4cda85413e0846e3bfd8d5a7047842ee7e9d9cdc2e5092d8"
+    },
+    {
       "path": "assets/r1740/decal/p1-crest.webp",
       "bytes": 204192,
       "sha256": "99dabf8aea109a1ba3f2e2a605bf81e0c7488619a0272affa13d9d7b47d9824d"
@@ -109294,8 +109299,8 @@
     },
     {
       "path": "story-set-r1740-p1.js",
-      "bytes": 219580,
-      "sha256": "6e1e400feb2b784c98e042d223c5abf94ad2c8d5cf2b91c59ef6b0bb37c4dbc4"
+      "bytes": 219588,
+      "sha256": "761ab191c8da65afd6df2dddb65682589cfffaec94f79c231d7f274e5f802396"
     },
     {
       "path": "story-set-r1740-p2.js",
@@ -109913,8 +109918,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 21982,
-  "totalBytes": 3143930615,
+  "fileCount": 21983,
+  "totalBytes": 3144126751,
   "webHTMLSha256": "65a64ecc68d6328af1b0d372f35ab46cda33d58ac16ccefd7ac0f35283a629d7",
   "largest": [
     {
