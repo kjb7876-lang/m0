@@ -35,8 +35,8 @@ class Watch{
    if(this.hold('w'+e.id,e.wall&&d<12,t,2))this.hit('mob-in-wall',t,e.name,undefined,{...at,...pos});
    const S=this.st['a'+e.id],still=S&&hyp(e.x-S.x,e.y-S.y)<.4,quiet=e.awake&&e.los&&!e.atk&&!e.hit&&!e.knock&&d<6&&p.hp>0;
    if(!quiet||S&&!still)delete this.st['a'+e.id];if(quiet){const s=this.st['a'+e.id]??={t,x:e.x,y:e.y};if(e.plain&&t-s.t>=12){this.hit('mob-idle',t,e.name,undefined,{...at,...pos});delete this.st['a'+e.id];}}
-   if(o&&!e.big&&!e.los&&e.hp<o.hp){this.tp=(this.tp||0)+(o.hp-e.hp)/e.max;if(this.tp>=3){this.hit('through-wall',t,'보통 몹','벽·문 너머로 보통 몹 세 마리 몫을 때림',{...at,...pos});this.tp=0;}}
-   if(e.big){if(o&&o.hp!==undefined&&!e.los&&e.hp<o.hp){const k='tw'+e.id;this.tw??={};this.tw[k]=(this.tw[k]||0)+o.hp-e.hp;if(this.tw[k]>=.25*e.max){this.hit('through-wall',t,e.name,undefined,{...at,...pos});this.tw[k]=0;}}const b=this.st['b'+e.id]??={t,hp:e.hp,n:f.dealt};if(e.hp<b.hp-1e-9||e.hp>b.hp||d>9)this.st['b'+e.id]={t,hp:e.hp,n:f.dealt};else if(t-b.t>=30&&f.dealt-b.n>=8){this.hit('boss-immune',t,e.name,undefined,{...at,...pos});delete this.st['b'+e.id];}
+   if(o&&!e.big&&(e.shut??!e.los)&&e.hp<o.hp){this.tp=(this.tp||0)+(o.hp-e.hp)/e.max;if(this.tp>=3){this.hit('through-wall',t,'보통 몹','벽·문 너머로 보통 몹 세 마리 몫을 때림',{...at,...pos});this.tp=0;}}
+   if(e.big){if(o&&o.hp!==undefined&&(e.shut??!e.los)&&e.hp<o.hp){const k='tw'+e.id;this.tw??={};this.tw[k]=(this.tw[k]||0)+o.hp-e.hp;if(this.tw[k]>=.25*e.max){this.hit('through-wall',t,e.name,undefined,{...at,...pos});this.tw[k]=0;}}const b=this.st['b'+e.id]??={t,hp:e.hp,n:f.dealt};if(e.hp<b.hp-1e-9||e.hp>b.hp||d>9)this.st['b'+e.id]={t,hp:e.hp,n:f.dealt};else if(t-b.t>=30&&f.dealt-b.n>=8){this.hit('boss-immune',t,e.name,undefined,{...at,...pos});delete this.st['b'+e.id];}
     if(this.hold('i'+e.id,!e.atk&&d<6&&e.awake&&p.hp>0,t,20))this.hit('boss-idle',t,e.name,undefined,{...at,...pos});}}
   if(this.atkS>=10&&this.cut+this.commit>=10&&this.cut>this.commit)this.hit('mob-pinned',t,'몹','적 공격 '+(this.cut+this.commit)+'번 가운데 '+this.cut+'번이 끊김');
   this.last=f;}
