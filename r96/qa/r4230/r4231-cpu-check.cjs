@@ -28,6 +28,9 @@ try{
  for(const [k,o] of [['보스',{boss:true}],['중간보스',{midboss:true}]]){const c=world('hell');R(c,`var E=mk(${JSON.stringify(o)});for(let i=0;i<9;i++)hitEnemy(E,1,{})`);ok(k+'는 건드리지 않는다',R(c,'__STORYWORLD_POISE_R4231__.push(E)')===1);}
  {const c=world('hell',{layer:'DREAM'});R(c,'var E=mk();for(let i=0;i<9;i++)hitEnemy(E,1,{})');ok('사몽은 그대로',R(c,'__STORYWORLD_POISE_R4231__.push(E)')===1);}
  {const c=world('hell',{extra:',survivalR600:true'});R(c,'var E=mk();for(let i=0;i<9;i++)hitEnemy(E,1,{})');ok('무한생존은 그대로',R(c,'__STORYWORLD_POISE_R4231__.push(E)')===1);}
+ /* r2440 boss 검사 실패의 까닭(12-31): 보스 곁의 분신·부하가 안 밀리고 버티면 보스가 걸을 자리를 잃고 되돌아선다 */
+ for(const [k,o] of [['보스',"boss:true"],['중간보스',"midboss:true"]]){const c=world('hell'),P='__STORYWORLD_POISE_R4231__';R(c,`var E=mk(),B=mk({${o},x:3,y:0});for(let i=0;i<9;i++)hitEnemy(E,1,{})`);ok(k+' 곁의 부하는 전처럼 밀린다',R(c,`${P}.push(E)`)===1);
+  R(c,'B.x=40');ok(k+'가 멀면 버틴다',R(c,`${P}.push(E)`)<1);R(c,'B.x=3;B.hp=0');ok('쓰러진 '+k+' 곁에서는 버틴다',R(c,`${P}.push(E)`)<1);R(c,"B.hp=9;B.spawnState='hidden'");ok('아직 숨은 '+k+' 곁에서는 버틴다',R(c,`${P}.push(E)`)<1);}
 }catch(e){bad.push(String(e.message));console.log('실패(멈춤): '+e.message);}
 ok('밀어내는 두 곳이 버팀을 묻는다',/POISE_R4231/.test(C('play-r113.js'))&&/POISE_R4231/.test(C('hit-impact-r1553.js')));
 {const Q=path.join(__dirname,'../..'),rd=f=>{try{return fs.readFileSync(path.join(Q,f),'utf8');}catch(_){return '';}};ok('빌드에 이어져 있다',!!SRC&&rd('runtime-text/poise-r4231.js')===SRC&&rd('runtime-text/index.html').includes('<script src="./poise-r4231.js"></script>')&&rd('../scripts/verify-r96-public.py').includes('poise-r4231.js')&&rd('../.github/workflows/pages.yml').includes('r4231-cpu-check.cjs'));}

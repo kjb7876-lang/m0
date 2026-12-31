@@ -17,7 +17,9 @@ const S=new WeakMap(),of=e=>{let s=S.get(e);if(!s)S.set(e,s={n:0,at:-99,until:-9
 /* R3740 이 끊으려는 순간에 묻는다. m = 그 몹의 기록(sum 짧은 사이 잃은 체력, last 마지막으로 끊긴 때), u = 준비가 지난 몫 0~1 */
 function holds(e,m,u){const z=tierOf(e);if(!z)return false;const t=T(),since=t-m.last,skill=G(()=>player.skillAnim>0||player.ultimateAnim>0,false);
  const hold=since>=0&&since<z.again||m.sum<e.maxHp*z.share||u>=(skill?z.skill:z.gate);stats[hold?'held':'cut']++;return hold;}
-function push(e){const z=tierOf(e),s=z&&S.get(e),t=T();return s&&t<s.until&&s.until-t<=z.hold?z.push:1;}
+/* 싸우는 보스 곁(8칸)의 분신·부하는 전처럼 밀린다: 버티고 서 있으면 보스가 걸을 자리를 잃고 자꾸 되돌아선다(r2440 boss 분당 8.8 → 15.1) */
+const nearBoss=e=>G(()=>room.enemies.some(o=>o!==e&&(o.boss||o.midboss)&&o.hp>0&&(!o.spawnState||o.spawnState==='active')&&Math.hypot(o.x-e.x,o.y-e.y)<8),false);
+function push(e){const z=tierOf(e),s=z&&S.get(e),t=T();return s&&t<s.until&&s.until-t<=z.hold&&!nearBoss(e)?z.push:1;}
 if(typeof hitEnemy==='function'){const b=hitEnemy,w=function(e,...a){const r=b.call(this,e,...a);try{const z=e&&e.hp>0&&r!==false?tierOf(e):null;if(z){const s=of(e),t=T();if(t-s.at>RUN||t<s.at)s.n=0;s.at=t;if(++s.n>=z.after){if(!(t<s.until))stats.braced++;s.until=t+z.hold;}}}catch(x){fail(x);}return r;};for(const k of Object.keys(b))try{w[k]=b[k];}catch(_){}hitEnemy=w;}
 window.__STORYWORLD_POISE_R4231__=fz({revision:REV,TIER,holds,push,set:v=>{prefs.on=typeof v==='boolean'?v:v?.on!==false;try{localStorage.setItem(KEY,JSON.stringify(prefs));}catch(_){}return{...prefs};},inspect:()=>({revision:REV,prefs:{...prefs},stats:{...stats},lastError})});
 })();
