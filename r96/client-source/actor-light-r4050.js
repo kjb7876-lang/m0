@@ -8,7 +8,7 @@
 //  판정·피해·AI·저장·원본 자산은 바꾸지 않는다. 끄기: localStorage['storyworld.r4050.actorLight']='off'.
 (()=>{'use strict';
 if(window.__STORYWORLD_ACTOR_LIGHT_R4050__)return;
-const REV='R4050-actor-light-6',KEY='storyworld.r4050.actorLight';
+const REV='R4050-actor-light-7',KEY='storyworld.r4050.actorLight';
 // reach: 면이 보는 쪽으로 몇 칸 떨어진 바닥의 빛을 읽나. hue: 물드는 정도. dark·bright: 밝기 폭. side: 큰 명암. rim: 가장자리 빛. foot·head: 발치와 머리의 밝기. sky: 어깨와 머리 윗선에 걸리는 옅은 하늘빛(까만 몸도 윤곽이 읽히게). lamp: 영웅이 들고 다니는 빛의 몫(곁에 선 몹의 영웅 쪽 면이 따뜻해진다). low·high: 명암을 모두 곱한 값의 바닥과 천장. lit: 몹의 볕 쪽 면의 바닥(어두운 몹은 등의 밝은 결로만 바닥과 갈라진다. 거기까지 가라앉히면 영웅 곁의 거미가 묻혔다. 그늘은 반대쪽 면에만). hero: 영웅의 바닥(영웅은 어느 방에서도 먼저 읽혀야 한다). dim·ink: 몸이 본디 까만 곳의 바닥(까만 거미는 그늘에서 더 까매지면 바닥에 묻혀 윤곽을 잃는다. 큰 명암은 밝은 면에만 깊게). form: 몹만, 왼쪽 위 볕의 그늘 쪽과 볕 쪽(몹은 원화를 스스로 비춰 온몸의 결이 같은 밝기라 덩어리가 안 읽혔다. 영웅은 제 그늘이 이미 있다)
 const RULE=Object.freeze({reach:1.15,hue:.7,dark:.86,bright:1.12,side:.85,rim:1,foot:.74,head:1.16,sky:.20,lamp:.6,low:.72,lit:.96,high:1.38,dim:.94,hero:.90,ink:Object.freeze([.06,.45]),form:Object.freeze([.66,1.16])});
 let on=true;try{on=localStorage.getItem(KEY)!=='off';}catch(_){}
@@ -38,7 +38,7 @@ vec3 r4050At(vec2 q){vec3 l=vec3(0.);vec2 u=(q-r451Box.xy)*r451Box.zw;if(u.x>0.&
 const HEAD=per=>AT()+(per?'':'varying vec3 r4050A;\n')+`// 타격 빛(R4052): 닿은 자리에서 퍼지는 점 하나. 그쪽을 보는 면이 밝아지고 가장자리가 먼저 탄다. w=0 이면 아무 일도 안 한다
 vec3 r4052Hit(vec3 c,vec3 n){if(r4052P.w<=0.)return c;vec3 s=r4052P.xyz-r4050P;float d=length(s),f=max(1.-d/r4052P.w,0.);if(f<=0.)return c;
  float k=max(dot((vec4(n,0.)*viewMatrix).xyz,s/max(d,.001))*.72+.28,0.),q=1.-clamp(abs(n.z),0.,1.);
- return c+r4052C*(f*f*(3.-2.*f)*k)*(c*2.6+.12+.42*q*q)*(1.-.55*max(c.r,max(c.g,c.b)));}
+ vec3 v=r4052C*(f*f*(3.-2.*f)*k)*(c*2.6+.12+.42*q*q);float h=max(.80-max(c.r,max(c.g,c.b)),0.);return c+v*(h/(h+max(v.r,max(v.g,v.b))+.001));/* 어두운 곳은 확 밝히고 이미 밝은 곳은 더 태우지 않는다 */}
 vec3 r4050Lit(vec3 c,vec3 n,float self){if(r451On<.5||r4050K.w<=0.)return r4052Hit(c,n);const vec3 Y=vec3(.2126,.7152,.0722);
  vec3 w=(vec4(n,0.)*viewMatrix).xyz;${per?`vec2 h=w.xz*${f(RULE.reach)};`:''}vec3 a=${per?'r4050At(r4050P.xz+h)':'gl_FrontFacing?r4050A:max(r4050C*2.-r4050A,0.)'},b=max(r4050C*2.-a,0.),e=r451Amb*mix(vec3(1.),r451StageDim.rgb,r451StageK)+(a+b)*.5;
  float l=dot(e,Y),la=dot(a,Y),lb=dot(b,Y),key=dot(n,vec3(-.48,.66,.58));
