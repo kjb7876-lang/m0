@@ -1,5 +1,5 @@
 // R4035 전후 짝 찍기: 같은 순간·같은 난수로 입체를 끄고(-0) 켠(-1) 장면을 찍는다. 헤드리스 소프트웨어 렌더링이다(실제 GPU·휴대폰·자연 플레이 확인이 아님).
-//  node pair.mjs <ice,sword,rock> <출력 폴더>     환경값: SIZE=1280,720 REGION=dist00 AT=0.1,0.3(찍을 때, 초) CROWD=5 INIT='{}' SW_URL
+//  node pair.mjs <ice,sword,rock> <출력 폴더>     환경값: SIZE=1280,720 REGION=dist00 AT=0.1,0.3(찍을 때, 초) CROWD=5 MOVE=0,0(자리 옮기기, 칸) INIT='{}' SW_URL
 //  PERF=40 이면 그림 대신 같은 순간을 끔·켬 번갈아 40번씩 그려 시간을 잰다.  SERVE=4790 이면 브라우저를 켜 둔 채 POST 로 받은 코드를 돌린다(모양 다듬기용).
 //  덧씌우기 .js 는 저장소 원본에서 먼저 읽는다.
 import {createRequire} from 'node:module';import fs from 'node:fs';import path from 'node:path';import http from 'node:http';import {fileURLToPath} from 'node:url';
@@ -15,12 +15,12 @@ const skip=()=>p.evaluate(()=>{for(let i=0;i<160&&storyScene;i++)advanceScene();
 await skip();await p.evaluate(()=>window.__STORYWORLD_CHEAT777__.activate('777'));await p.waitForFunction(()=>!loading,null,{timeout:120000});await skip();
 await p.evaluate(z=>{if(room?.id!==z)enterRegion(z,null,{layer:'STORY',restore:true});},REGION);await p.waitForFunction(z=>!loading&&room?.id===z,REGION,{timeout:150000});await skip();lg('지역',REGION);
 await p.evaluate(()=>{try{window.__STORYWORLD_PERF_R97__.setAdaptive(false);}catch(_){}});await p.waitForFunction(()=>{const c=document.getElementById('r1138Curtain');return !c||getComputedStyle(c).display==='none'||+getComputedStyle(c).opacity<.02;},null,{timeout:60000,polling:300}).catch(()=>{});
-await p.evaluate(n=>{window.requestAnimationFrame=()=>0;let clk=performance.now();const c0=clk,d0=Date.now();performance.now=()=>clk;Date.now=()=>d0+clk-c0;
- const F=window.__F={home:[player.x,player.y],L:room.enemies.filter(e=>e.hp>0&&!e.boss&&!e.midboss).slice(0,n),off:[[1.7,-1.0],[2.4,.6],[-1.9,1.2],[.8,2.1],[-.9,-1.9],[3.2,-1.6],[3.1,2.2],[-2.8,-.7]],hold:false,
+await p.evaluate(([n,mx,my])=>{window.requestAnimationFrame=()=>0;let clk=performance.now();const c0=clk,d0=Date.now();performance.now=()=>clk;Date.now=()=>d0+clk-c0;
+ const F=window.__F={home:[player.x+mx,player.y+my],L:room.enemies.filter(e=>e.hp>0&&!e.boss&&!e.midboss).slice(0,n),off:[[1.7,-1.0],[2.4,.6],[-1.9,1.2],[.8,2.1],[-.9,-1.9],[3.2,-1.6],[3.1,2.2],[-2.8,-.7]],hold:false,
   step(k){for(let i=0;i<k;i++){clk+=1000/60;if(modal)closePanel(true);for(const o of room.enemies){o.speed=0;o.attack=null;o.damage=0;o.rangedWindup=0;o.cd=9;o.attackCD=9;const j=F.L.indexOf(o);if(j>=0){o.x=F.home[0]+F.off[j][0];o.y=F.home[1]+F.off[j][1];o.visible=true;o.spawnState='active';o.hp=o.maxHp=1e7;}else if(o.x<5000)o.x+=9999;}
    player.hp=Math.max(player.hp,777);player.mp=9999;auto=false;try{guide=false;}catch(_){}tick(1/60);cam.x+=(player.x-cam.x)*.2;cam.y+=(player.y-cam.y)*.2;}},
   shot(){draw();draw();return window.__STORYWORLD_PHASE1__.controller.state.three.renderer.domElement.toDataURL('image/jpeg',.93);}};
- F.rand=Math.random;F.seed=s=>{Math.random=()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296;};};},+(E.CROWD||5));
+ F.rand=Math.random;F.seed=s=>{Math.random=()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296;};};},[+(E.CROWD||5),...(E.MOVE||'0,0').split(',').map(Number)]);
 let cur='';async function hero(h){if(cur===h)return;await p.evaluate(async h=>{try{await ensureImages(heroPaths(h));}catch(_){}player.hero=h;refreshIcons?.();},h);for(let k=0;k<80;k++){const s=await p.evaluate(h=>{__F.step(2);draw();const i=window.__STORYWORLD_HWANDO3D_R1302__.inspect();return i.hero===h&&i.shown;},h);if(s&&k>8)break;await p.waitForTimeout(200);}cur=h;}
 async function start(sc,on){await hero(HERO[sc]);if(sc==='rock')for(let i=0;i<40;i++){const q=await p.evaluate(()=>{const D=window.__STORYWORLD_DISASTER_R330__;D.prep('rockfall');__F.step(2);draw();return D.inspect().paint?.queue||0;});if(!q)break;}
  for(let i=0;i<4;i++){await p.evaluate(()=>{__F.step(4);draw();});await p.waitForTimeout(120);}

@@ -22,9 +22,9 @@ const hop=[0,0];function toss(h0,vy,t){const t1=(vy+sqrt(vy*vy+2*G*h0))/G;if(t<=
 // put(도형, 재질, x, 높이, y, 너비, 키, 두께, 돌림, 씨, 사라짐 0~1, 진하기)
 // ── 서하 R: 얼음 기둥 ── 둘레에 무리 지어 솟는다. 뒤(화면 위)는 크고 앞은 낮다.
 const ICE=Object.freeze({grow:.15,span:.15,crack:1.425,end:1.9});
-const plans=new Map(),ice1=(x,y,h,q,front,main)=>Object.freeze({x,y,h,w:h*(.80+.34*rnd(q+4))*(main?.92:1.08),lean:main?.03+.10*rnd(q+3):.08+.18*rnd(q+3),dir:Math.atan2(y,x)+(rnd(q+5)-.5)*.9,yaw:rnd(q+6)*TAU,late:.01+.07*rnd(q+7)+(main?0:.025),front,seed:floor(rnd(q+8)*97),parts:h>1.1?4:3});
+const plans=new Map(),ice1=(x,y,h,q,front,main)=>Object.freeze({x,y,h,w:h*(.86+.34*rnd(q+4))*(main?.92:1.14),lean:main?.03+.10*rnd(q+3):.08+.18*rnd(q+3),dir:Math.atan2(y,x)+(rnd(q+5)-.5)*.9,yaw:rnd(q+6)*TAU,late:.01+.07*rnd(q+7)+(main?0:.025),front,seed:floor(rnd(q+8)*97),parts:h>1.1?4:3});
 function icePlan(seed,low){const k=(seed|0)%64+(low?1000:0);let L=plans.get(k);if(L)return L;L=[];const s=(seed|0)%64*17+3,groups=low?8:9;let n=0;
- for(let g=0;g<groups;g++){const a=(g+.5+(rnd(s+g*3.1)-.5)*.7)/groups*TAU,r=.64+.24*rnd(s+g*5.7),front=clamp((cos(a)+sin(a))/Math.SQRT2*.5+.5)/* 0 뒤 1 앞 */,tall=min(mix(1.78,.74,sm(.08,.82,front))*mix(.78,1.08,rnd(s+g*7.9)),front>.8?.74:9),m=low?1+(g&1):2+(rnd(s+g*2.3)>.4?1:0);
+ for(let g=0;g<groups;g++){const a=(g+.5+(rnd(s+g*3.1)-.5)*.7)/groups*TAU,r=.64+.24*rnd(s+g*5.7),front=clamp((cos(a)+sin(a))/Math.SQRT2*.5+.5)/* 0 뒤 1 앞 */,tall=min(mix(2.12,.74,sm(.10,.80,front))*mix(.74,1.10,rnd(s+g*7.9)),front>.8?.74:9),m=low?1+(g&1):2+(rnd(s+g*2.3)>.4?1:0);
   for(let i=0;i<m;i++){const q=s+g*31+i*11.3,main=i===0,b=a+(main?0:(i%2?1:-1)*(.17+.12*rnd(q))),rr=r+(main?0:(rnd(q+1)-.5)*.26),h=main?tall:tall*mix(.42,.70,rnd(q+2));
    L.push(ice1(cos(b)*rr,sin(b)*rr,h,q,front,main));n++;}}
  for(let i=0;i<(low?7:15);i++){/* 바닥 안쪽에 흩어진 낮은 떨기 */const q=s+900+i*13.7,a=(i+rnd(q)*.9)*2.39996,r=.30+.52*rnd(q+1),f=clamp((cos(a)+sin(a))/Math.SQRT2*.5+.5);L.push(ice1(cos(a)*r,sin(a)*r,min(mix(1.0,.76,f)*(.78+.40*rnd(q+2)),.74),q,f,false));}
@@ -56,7 +56,7 @@ function shape(faces,center){/* 면의 keep[i]=0 이면 i 번째 변에는 먹�
  return {P,N,E,S,tris:P.length/9};}
 const inked=(f,...k)=>{f.keep=k;return f;};
 function crystalShape(){/* 한 뿌리에서 갈라져 나온 뾰족한 갈래 넷 */const all={P:[],N:[],E:[],S:[],tris:0};
- for(const [bx,bz,tx,ty,tz,r,n,tw] of[[0,0,.05,1,.03,.150,5,.3],[.10,-.03,.44,.60,-.14,.105,4,.9],[-.09,.05,-.36,.70,.16,.110,4,.2],[.02,.11,.13,.42,.44,.095,4,1.2]]){const ax=t=>[mix(bx,tx,t),ty*t,mix(bz,tz,t)],ring=(t,k)=>Array.from({length:n},(_,i)=>{const a=i/n*TAU+tw,q=k*(1+.20*((i*2)%3-1)),c=ax(t);return[c[0]+cos(a)*q,c[1]+(t>0?.05*ty*((i*3)%4/2-.75):0),c[2]+sin(a)*q];}),A=ring(0,r*.84),B=ring(.24,r),tip=ax(1),F=[];
+ for(const [bx,bz,tx,ty,tz,r,n,tw] of[[0,0,.06,1,.03,.205,5,.3],[.13,-.04,.50,.62,-.17,.150,4,.9],[-.12,.06,-.42,.74,.18,.155,4,.2],[.03,.14,.16,.46,.50,.140,4,1.2]]){const ax=t=>[mix(bx,tx,t),ty*t,mix(bz,tz,t)],ring=(t,k)=>Array.from({length:n},(_,i)=>{const a=i/n*TAU+tw,q=k*(1+.20*((i*2)%3-1)),c=ax(t);return[c[0]+cos(a)*q,c[1]+(t>0?.05*ty*((i*3)%4/2-.75):0),c[2]+sin(a)*q];}),A=ring(0,r*.84),B=ring(.24,r),tip=ax(1),F=[];
   for(let i=0;i<n;i++){const j=(i+1)%n;F.push(inked([A[i],B[i],B[j]],1,0,0),inked([A[i],B[j],A[j]],0,1,0),inked([B[i],tip,B[j]],1,1,0));}const q=shape(F,p=>ax(clamp(p[1]/ty)*.97+.005));for(const k of['P','N','E','S'])all[k].push(...q[k]);all.tris+=q.tris;}return all;}
 function chunkShape(){/* 여러 평면으로 깎은 돌: 면마다 큰 네모를 다른 평면들로 잘라 낸다(모서리가 진짜 모서리뿐) */const C=12,pl=Array.from({length:C},(_,i)=>{const z=1-2*(i+.5)/C,a=i*2.399963+.5*rnd(i*5.1),r=sqrt(1-z*z);return[r*cos(a),z,r*sin(a),.66+.34*rnd(i*3.3+5)];}),F=[],dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
  for(const p of pl){const u0=abs(p[1])<.9?[0,1,0]:[1,0,0],cx=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],n=v=>{const l=hypot(...v);return v.map(c=>c/l);},u=n(cx(u0,p)),v=cx(p,u);let f=[[-3,-3],[3,-3],[3,3],[-3,3]].map(([a,b])=>[0,1,2].map(i=>p[i]*p[3]+u[i]*a+v[i]*b));
@@ -78,8 +78,8 @@ void main(){float mat=vI.x,seed=vI.y;if(vY<-.004)discard;vec3 sp=mat>.5&&mat<1.5
  if(vI.z>0.&&d<vI.z*1.08-.04)discard;float burn=vI.z>0.?1.-smoothstep(0.,.10,d-(vI.z*1.08-.04)):0.;
  vec3 L=normalize(vec3(-.14,.75,.636)),V=normalize(vec3(.61,.50,.61));vec3 N=normalize(vN);float lam=dot(N,L)+(n2-.5)*.22;float k=smoothstep(-.12,.10,lam)*.5+smoothstep(.46,.64,lam)*.5;
  vec3 e=vE/max(fwidth(vE),vec3(1e-5));float ed=1.-smoothstep(.55,1.45,min(e.x,min(e.y,e.z)));vec3 c,ink;
- if(mat<.5){ink=vec3(.12,.29,.34);vec3 lo=vec3(.33,.57,.63),mi=vec3(.58,.83,.86),hi=vec3(.92,.99,.98);c=k<.5?mix(lo,mi,k*2.):mix(mi,hi,k*2.-1.);c=mix(c*vec3(.74,.84,.95),c,smoothstep(.0,.45,vP.y));
-  /* 속의 금과 갇힌 빛 */float cr=abs(ns(vec3(vP.xz*2.4,vP.y*6.)+seed)-.5);c=mix(c,vec3(.93,.99,1.),(1.-smoothstep(.0,.05,cr))*.55);c+=vec3(.05,.10,.14)*smoothstep(.55,1.,vP.y)*(1.-k);float g=pow(max(0.,dot(reflect(-L,N),V)),14.);c=mix(c,vec3(1.),g*.75);c=mix(c,vec3(.92,.97,1.),(1.-smoothstep(.0,.16,vP.y+(n1-.5)*.16))*.55);c=mix(c,vec3(1.),burn*.8);ed*=.5;}
+ if(mat<.5){ink=vec3(.085,.235,.30);vec3 lo=vec3(.33,.57,.63),mi=vec3(.58,.83,.86),hi=vec3(.92,.99,.98);c=k<.5?mix(lo,mi,k*2.):mix(mi,hi,k*2.-1.);c=mix(c*vec3(.74,.84,.95),c,smoothstep(.0,.45,vP.y));
+  /* 속의 금과 갇힌 빛 */float cr=abs(ns(vec3(vP.xz*2.4,vP.y*6.)+seed)-.5);c=mix(c,vec3(.93,.99,1.),(1.-smoothstep(.0,.05,cr))*.55);c+=vec3(.05,.10,.14)*smoothstep(.55,1.,vP.y)*(1.-k);float g=pow(max(0.,dot(reflect(-L,N),V)),14.);c=mix(c,vec3(1.),g*.75);c=mix(c,vec3(.92,.97,1.),(1.-smoothstep(.0,.16,vP.y+(n1-.5)*.16))*.55);c=mix(c,vec3(1.),burn*.8);ed*=.72;}
  else if(mat<1.5){ink=vec3(.10,.02,.035);bool hilt=vP.y>.768;vec3 lo=vec3(.24,.22,.27),mi=vec3(.60,.60,.66),hi=vec3(.97,.98,1.);if(hilt){lo=vec3(.13,.02,.04);mi=vec3(.44,.045,.09);hi=vec3(.80,.27,.29);}
   c=k<.5?mix(lo,mi,k*2.):mix(mi,hi,k*2.-1.);float g=pow(max(0.,dot(reflect(-L,N),V)),10.);c=mix(c,vec3(1.),g*(hilt?.35:.7));if(hilt)c*=.62+.62*n1;
   /* 칼날을 타고 흐르는 피: 위에서 내려와 가운데 홈으로 모인다 */float run=ns(vec3(vP.x*30.,vP.y*3.4+uT*.9,seed))+.50*smoothstep(.22,.78,vP.y)-.16;float bl=hilt?.45*n1:smoothstep(.44,.56,run);vec3 bc=mix(vec3(.30,.008,.035),vec3(.72,.065,.12),k*.75+.25*n2);c=mix(c,bc,bl*.88);c+=vec3(1.,.55,.5)*g*bl*.35;c=mix(c,vec3(.92,.12,.18),burn);}
