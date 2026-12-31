@@ -47,7 +47,7 @@ const ACTS={
    {to:2.05,pace:12,keys:keys([1.69,{pel:[0,.10,.16],p:[-18,2,-3],c:[-42,2,-8],h:[-6,0,-2],...ARMS.rise,hand:[.24,-.36,-.16]}],[2.05,GUARD])}],
   feet:[...[0,1,2,3,4,5,6].map(i=>i%2?{k:'L',t0:.20+.14*i,t1:.32+.14*i,x:.17,z:-.10,yaw:32,h:.05}:{k:'R',t0:.20+.14*i,t1:.32+.14*i,x:-.13,z:.30,yaw:0,h:.05}),{k:'L',t0:1.18,t1:1.29,x:.18,z:-.22,yaw:42,h:.04},{k:'R',t0:1.39,t1:1.50,x:-.10,z:.60,yaw:0,h:.05},{k:'L',t0:1.48,t1:1.58,x:.17,z:-.20,yaw:36,h:.02},{k:'L',t0:1.72,t1:1.83,x:.20,z:-.11,yaw:38,h:.03},{k:'R',t0:1.82,t1:1.96,x:-.12,z:.28,yaw:-3,h:.03}]},
  // 점멸: 나타나며 낮게 주저앉아 칼 든 팔을 옆으로 뻗고 미끄러지다가, 앞발로 버텨 선다
- f:{lock:.16,len:.50,gap:.62,slide:[0,.74,.32],phases:[{to:.50,pace:38,keys:keys([0,{pel:[.01,.206,-.04],p:[-12,12,2],c:[-26,20,4],h:[4,4,-3],at:[-.33,-.308,.267],dir:[-.83,-.14,.85],spine:[.28,.955,.08],pole:[-.7,-.82,0],hand:[.30,-.30,.26],poleL:[.8,-.4,-.4],grab:0}],[.09,{pel:[.01,.22,-.07],c:[-22,12,3],h:[8,2,-2]}],[.24,{pel:[0,.134,-.02],p:[2,4,1],c:[-6,8,1],h:[2,4,0],at:[-.16,-.363,.268],dir:[-.42,.35,.84],spine:[.2,.98,0],pole:[-.6,-.7,-.3],hand:[.20,-.32,.16],grab:.4},1],[.50,GUARD])}],
+ f:{lock:.16,len:.50,gap:.62,slide:[0,.74,.32],phases:[{to:.50,pace:38,keys:keys([0,{pel:[.01,.206,-.04],p:[-12,12,2],c:[-26,20,4],h:[4,4,-3],at:[-.33,-.308,.267],dir:[-.83,-.14,.85],spine:[.28,.955,.08],pole:[-.7,-.82,0],hand:[.19,-.35,.10],poleL:[.8,-.4,-.4],grab:0}],[.09,{pel:[.01,.22,-.07],c:[-22,12,3],h:[8,2,-2]}],[.24,{pel:[0,.134,-.02],p:[2,4,1],c:[-6,8,1],h:[2,4,0],at:[-.16,-.363,.268],dir:[-.42,.35,.84],spine:[.2,.98,0],pole:[-.6,-.7,-.3],hand:[.20,-.32,.16],grab:.4},1],[.50,GUARD])}],
   feet:[{k:'L',t0:.01,t1:.088,x:.09,z:.29,yaw:11,h:.02},{k:'R',t0:.008,t1:.099,x:-.163,z:-.254,yaw:-46,h:.02},{k:'R',t0:.225,t1:.335,x:-.13,z:.24,yaw:-3,h:.05},{k:'L',t0:.365,t1:.475,x:.20,z:-.11,yaw:38,h:.04}]},
  // 막기: 칼을 가로로 들어 왼손바닥으로 칼등을 받친다. 막는 동안 그대로 버틴다
  d:{lock:0,len:9,stand:true/* 발은 선 자세처럼: 몸이 제자리로 물러나는 동안 붙박여 있으면 다리가 늘어나 골반이 11cm 끌려 내려갔다 */,phases:[{to:9,pace:34,keys:keys([0,{pel:[0,.13,-.05],p:[4,4,0],c:[2,8,0],h:[0,6,0],at:[-.14,.02,.27],dir:[.95,.10,.28],spine:[.28,0,-.96],pole:[-.8,-.5,0],grab:0,pair:1,palm:.46,loose:.4}],[.30,{pel:[0,.12,-.04]}],[9,{}])}],
@@ -140,8 +140,8 @@ function update(){const p=G(()=>player,null),now=clock();if(!p||!fin(now))return
  if(p.moving&&act)act.run=true;
  const o=act&&FIRST[act.name];if(o)cue={p,move:o,hold:act.name==='d',from:act.name==='d'?(old&&old.guard?old.held:now)/* 막은 채 이어 벨 때마다 같은 칼이 나오지 않게 막기를 켠 때로 본다 */:act.at,at:now};
  was={p,now,x:p.x,y:p.y,hp:p.hp,guard:!!p.guard,held:p.guard?old&&old.guard?old.held:now:null/* 막기를 켠 때 */};return p;}
-// ── 첫 칼(R4146) ── 비켜서 낮게 쥔 칼은 그대로 옆으로 쓸고, 받아쳐 머리 위에 남은 칼은 내려치고, 가로로 받친 칼은 되돌려 쓴다. 그 자세가 끝난 지 .3초 안이고, 그 뒤로 아직 한 번도 안 벴을 때만
-const FIRST={f:'sweep',p:'chop',b:'backsweep',n:'backsweep',d:'backsweep'};let cue=null;
+// ── 첫 칼(R4146) ── 비켜서 낮게 쥔 칼은 돌아서며 그대로 올려 베고(옆으로 쓸면 낮은 획이 몹 뒤에 가려 안 보였다), 받아쳐 머리 위에 남은 칼은 내려치고, 가로로 받친 칼은 되돌려 쓴다. 그 자세가 끝난 지 .3초 안이고, 그 뒤로 아직 한 번도 안 벴을 때만
+const FIRST={f:'rise',p:'chop',b:'backsweep',n:'backsweep',d:'backsweep'};let cue=null;
 const opener=(now,last)=>{const t=now+extra;return on&&cue&&cue.p===G(()=>player,null)&&!(cue.hold&&cue.p.guard)/* 막기를 켠 채(자동 막기) 베면 예전 차례대로 */&&t-cue.at<=.3&&t>=cue.at-1e-6&&!(fin(last)&&last+extra>=cue.from-1e-6)?cue.move:null;};
 // 미끄러지는 동안 그려지는 몸이 게임 자리에서 벗어난 만큼(모델 m, 세계 x·z)
 const slip=now=>{if(!slide)return null;const u=clamp((now-slide.at)/slide.T,0,1),k=(1-u)*(1-u)*(1+.6*u)*slide.k;return [slide.x[0]*k,slide.x[1]*k];},drift=()=>slide?slip(was.now):null;
