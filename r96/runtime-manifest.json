@@ -36874,8 +36874,8 @@
     },
     {
       "path": "assets/r1590/dist04-boss-fallen-comrade.glb",
-      "bytes": 1128256,
-      "sha256": "571e70bfa3c868b977014f3a87b2c6ab8178a15f154c0578c79657e7e719976a"
+      "bytes": 1126384,
+      "sha256": "a73a3b73cf3e279821753173f1baef5afb0b108a333227c20b34265302528ff7"
     },
     {
       "path": "assets/r1590/dist05-boss-messenger.glb",
@@ -36954,8 +36954,8 @@
     },
     {
       "path": "assets/r1590/ep1b03-boss-leviathan.glb",
-      "bytes": 690696,
-      "sha256": "9bb1157408cdc563683ac442ccfd12b039a550b0fe2005bfcc9a84dd88084aa9"
+      "bytes": 690824,
+      "sha256": "f0ec7db776d84bc633cdb4b1a4c5971c8ed2bba839d3494094c53ab2d1960a0b"
     },
     {
       "path": "assets/r1590/ep1b04-boss-beelzebub.glb",
@@ -109259,7 +109259,7 @@
     }
   ],
   "fileCount": 21851,
-  "totalBytes": 3141182564,
+  "totalBytes": 3141180820,
   "webHTMLSha256": "10270ea793e14954d22839752113015e2ee50b72328163e8aeeac1bcea2b0049",
   "largest": [
     {
