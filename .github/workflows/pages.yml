@@ -1818,6 +1818,7 @@ jobs:
           node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
           node r96/qa/r4160/chain-cpu-check.cjs
           node r96/qa/r4160/root-arm-cpu-check.cjs
+          node r96/qa/r4160/back-strike-cpu-check.cjs
           node r96/qa/r3159/leave-in-light-cpu-check.cjs
           node r96/qa/r2657/first-size-cpu-check.cjs
           # R3220~R3234 기믹을 풀면 보스가 무너진 것이 한눈에 보인다, 스토리텔러와 순찰자의 제 큰 동작

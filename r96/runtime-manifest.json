@@ -36874,8 +36874,8 @@
     },
     {
       "path": "assets/r1590/dist04-boss-fallen-comrade.glb",
-      "bytes": 1308452,
-      "sha256": "05a905e10a31e028c0f841e533f2e5dd04227f2386c8692cb73d0ea1934361b5"
+      "bytes": 1128556,
+      "sha256": "f9c74a4633afc933158aacdbd5b6813a38c8dab469faccfd6c49e464e0307821"
     },
     {
       "path": "assets/r1590/dist05-boss-messenger.glb",
@@ -36899,13 +36899,13 @@
     },
     {
       "path": "assets/r1590/ep1a08-boss-stabilizer.glb",
-      "bytes": 632968,
-      "sha256": "29cbe6ce249d464ea56bb45a94e51f34403c9cdaf7cde5489ef654bc663f10a3"
+      "bytes": 620672,
+      "sha256": "403af5cdd3eb1f8b2133d46adffa0a53ba97276cc4d3fe2967566d4c026bbb26"
     },
     {
       "path": "assets/r1590/ep1a09-boss-syringe-wraith.glb",
-      "bytes": 1414232,
-      "sha256": "ad43a283da0a31d3b85434dcb5bdafbf1830069ccad6c421b63e05fb7ac639ce"
+      "bytes": 1266212,
+      "sha256": "b348e0be2ddc2be842fb3c5eb79eeaf1aa96eea128b3c3fcd652c60f26c44fde"
     },
     {
       "path": "assets/r1590/ep1a10-boss-ruin-core.glb",
@@ -36939,8 +36939,8 @@
     },
     {
       "path": "assets/r1590/ep1b02-boss-sloth-man.glb",
-      "bytes": 1027356,
-      "sha256": "9e2913173f7db131b034d63a731018b6416fe9f0f0e47708d1e106c3f48e4495"
+      "bytes": 910476,
+      "sha256": "4c3c363b096026e8f3c342761e4fff37aec32dc34268b9defd71f5a5b4c0ca59"
     },
     {
       "path": "assets/r1590/ep1b02-boss-sloth-shell.glb",
@@ -36949,23 +36949,23 @@
     },
     {
       "path": "assets/r1590/ep1b03-boss-cracked-echo.glb",
-      "bytes": 1186484,
-      "sha256": "f983473443dcfd33a1dd7d70727eea3b6f7691a8348ec0023c0dda9e63d842d1"
+      "bytes": 1103636,
+      "sha256": "3be3c286359da1991c9cdc527ca6101efd952ece29d1c1e984ff9bd9b0024a72"
     },
     {
       "path": "assets/r1590/ep1b03-boss-leviathan.glb",
-      "bytes": 702572,
-      "sha256": "2dde3f3f5eb105410b55bcb9ea066f51c14466b1d188fd8f6da5eda406cfffa0"
+      "bytes": 690696,
+      "sha256": "9bb1157408cdc563683ac442ccfd12b039a550b0fe2005bfcc9a84dd88084aa9"
     },
     {
       "path": "assets/r1590/ep1b04-boss-beelzebub.glb",
-      "bytes": 1287092,
-      "sha256": "c5aed72ad72a1723c6f65b6006857322d64af4bfd37fb1040e0490c2e0781eea"
+      "bytes": 1288168,
+      "sha256": "cc463c435ee9647c4ece484ec69b525e0fc60d9cdefc1c2915ecb95a298cb4d9"
     },
     {
       "path": "assets/r1590/ep1b04-boss-kitchen-overseer.glb",
-      "bytes": 601672,
-      "sha256": "8da39dbe344ccc0c3d8956a0f0231c1cc086677d9e201f294ee52bd6bfcc5743"
+      "bytes": 583668,
+      "sha256": "637b613a98a089c4d89762a434fb45b860a92a8df5d2931198a27020de853a5a"
     },
     {
       "path": "assets/r1590/ep1b05-boss-seoyun.glb",
@@ -37209,8 +37209,8 @@
     },
     {
       "path": "assets/r1590/last305-goblin-chieftain.glb",
-      "bytes": 1041124,
-      "sha256": "84106caf8eb3e3176d5c9f6e587895c77a19eb6e775bbd1fe59110e1bac2e539"
+      "bytes": 1030004,
+      "sha256": "ecd0be8fbf055887e1a770dbbfd931f6ad530381f0d55fb94ddc9ed7f5feb214"
     },
     {
       "path": "assets/r1590/murder01-boss-wrong-way-witness.glb",
@@ -37399,8 +37399,8 @@
     },
     {
       "path": "assets/r1590/samong-s04-spirit-jiyeon.glb",
-      "bytes": 814264,
-      "sha256": "446d7526e7781843ba3c706c15a0d072cb781e4e18ba5209fd757f3597ef7156"
+      "bytes": 819904,
+      "sha256": "a86aa54cf170449dbef781b3485d9d187d08d75e1e6145323a3f063ae5b93117"
     },
     {
       "path": "assets/r1590/samong-s04-spirit-minjae.glb",
@@ -37419,8 +37419,8 @@
     },
     {
       "path": "assets/r1590/samong-s04-spirit-sera.glb",
-      "bytes": 873824,
-      "sha256": "66a3c59909933c64abf8ca905da2f9c96f6875fc0309703d4df1b2e6e750ec41"
+      "bytes": 877312,
+      "sha256": "568b9579d4be6d9e00424c4def570a25e3c3014986155af05b315496f98e117d"
     },
     {
       "path": "assets/r1590/samong-s04-spirit-sua.glb",
@@ -109259,7 +109259,7 @@
     }
   ],
   "fileCount": 21851,
-  "totalBytes": 3141837703,
+  "totalBytes": 3141266967,
   "webHTMLSha256": "10270ea793e14954d22839752113015e2ee50b72328163e8aeeac1bcea2b0049",
   "largest": [
     {
