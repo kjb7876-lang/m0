@@ -60,6 +60,7 @@ function record(e,best,T0){const{img,sx,sy,sw,sh,dx,dy,dw,dh,T}=best;const b=opa
  const DM=m=>m instanceof DOMMatrix?m:new DOMMatrix([finite(m.a,1),finite(m.b),finite(m.c),finite(m.d,1),finite(m.e),finite(m.f)]),M=DM(T0).inverse().multiply(DM(T)),pts=[[b.x0,b.y0],[b.x1,b.y0],[b.x0,b.y1],[b.x1,b.y1]].map(([u,v])=>M.transformPoint(new DOMPoint(dx+dw*u,dy+dh*v)));
  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const p of pts){x0=Math.min(x0,p.x);x1=Math.max(x1,p.x);y0=Math.min(y0,p.y);y1=Math.max(y1,p.y);}
  if(!(y1-y0>4))return;VC.set(e,{cx:(x0+x1)/2,cy:(y0+y1)/2,top:y0,bottom:y1,h:y1-y0,w:x1-x0,t:now()});stats.measured++;}
+/* R4070: 2D 명령을 옮겨 싣는 장면에는 그릴 때 잰 자리도 몸과 함께 옮긴다(안 옮기면 적중 그림이 몸이 있던 자리에 뜬다). v = 그릴 때 잰 칸, o = 그 사본, (ax,ay)→(bx,by) 로 옮기고 s 배 */const boxOf=e=>VC.get(e)||null,follow=(v,o,ax,ay,bx,by,s)=>{v.cx=bx+(o.cx-ax)*s;v.cy=by+(o.cy-ay)*s;v.top=by+(o.top-ay)*s;v.bottom=by+(o.bottom-ay)*s;v.h=o.h*s;v.w=o.w*s;v.t=now();};
 function centreOf(e){if(!prefs.centre||!e)return null;const v=VC.get(e);if(!v||now()-v.t>.6)return null;stats.centred++;return v;}
 // 적 발밑(x,y)에서 z 높이(px)를 겨눈 점 → 그 적 그림의 밑에서 같은 비율 높이. 영웅 키 기준 z를 적 그림 키로 바꾼다.
 function place(x,y,z){if(!prefs.centre||!live())return null;for(const e of room.enemies||[]){if(Math.abs(e.x-x)>.12||Math.abs(e.y-y)>.12)continue;const v=centreOf(e);if(!v)return null;return{x:v.cx,y:v.bottom-v.h*clamp(z/H(),0,1.1)};}return null;}
@@ -213,6 +214,6 @@ function install(){installCentre();installLight();installBook();
  if(typeof guideStep==='function'){const gs=guideStep;guideStep=function(...a){if(prefs.assist&&now()<assist.until)return;return gs.apply(this,a);};}
  if(typeof draw==='function'){const db=draw;draw=function(...a){try{if(live()){wallsTick();guardWallShapes();}}catch(e){fail(e);}return db.apply(this,a);};}}
 try{install();}catch(e){fail(e);}
-window.__STORYWORLD_PLAY_R115__=Object.freeze({revision:REV,prefs:()=>({...prefs}),set,centreOf,place,sinkOf,clusters:()=>live()?clusters():[],buildBook,wallFit,
+window.__STORYWORLD_PLAY_R115__=Object.freeze({revision:REV,prefs:()=>({...prefs}),set,centreOf,boxOf,follow,place,sinkOf,clusters:()=>live()?clusters():[],buildBook,wallFit,
  inspect:()=>({revision:REV,prefs:{...prefs},stats:{...stats},failures,lastError})});
 })();

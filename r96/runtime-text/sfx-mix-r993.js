@@ -18,7 +18,7 @@
 (()=>{'use strict';
  if(window.__STORYWORLD_SFX_MIX_R993__)return;
  let on=true;try{on=localStorage.getItem('storyworld.r993.sfx')!=='0';}catch(_){}
- const REV='R993-sfx-mix-1',BUS=.78,PEAK_MAX=.6,TRIM_MIN=-12,TRIM_MAX=18,DUCK_DB=-6,DUCK_HOLD=.25;
+ const REV='R993-sfx-mix-1',BUS=.78,PEAK_MAX=.6,TRIM_MIN=-12,TRIM_MAX=18,DUCK_DB=-6,DUCK_HOLD=.25,TELL_DB=-5,TELL_HOLD=.8;/* R4129: 적의 예고음이 나는 동안은 영웅의 휘두름·기술도 조금 물러난다 */
  const fin=(v,d=0)=>Number.isFinite(v)?v:d,clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
  // [범주, 쓰임, 종류 이름 규칙, 목표(dB, 실효 음량 = 조절된 버퍼 K 가중 순간 최대 + 20log10(줄 배율×역할 배율×버스)), 속도 흔들기, 음량 흔들기 dB, 재생 중 우선순위, 등급]
  const SPEC=[
@@ -35,6 +35,9 @@
   ['보스','hit',/^(r788BHit_|r789MHit_|r967Hit_)/,-42,.04,1,3,'mid'],
   ['보스','die',/^(r788BDie_|r789MDie_|r967Die_)/,-36.5,.02,.5,8,'impact'],
   ['보스','atk',/^(r788BAtk_|r789MAtk_|r967Atk_|r761Boss|boss$)/,-38.5,.025,.8,7,'impact'],
+  ['적예고','tell',/^r4128Tell_/,-35,.008,.3,7,'impact'],['적예고','swing',/^r4128Swing_/,-40,.05,1,4,'mid'],// R4129 때리는 순간에 맞춘 소리라 길이를 흔들지 않는다
+  ['보스','blow',/^r4131Blow_/,-37.5,.03,.8,7,'impact'],['적피격','tap',/^r4131Tap$/,-44,.05,1,1,'mid'],// R4131 보스 팔이 닿는 둔한 소리, 잇달아 벤 둘째 칼
+  ['적피격','big',/^r785(HitBig_|Kill$)/,-38,.04,1,4,'mid'],// R4128 센 한 방·쓰러뜨리는 한 방
   ['적피격','hit',/^(enemyHit$|r785)/,-41,.05,1.2,2,'mid'],
   ['투사체','shot',/^(swEnemy|r546EnemyShot$)/,-43,.05,1.2,2,'mid'],
   ['타격','atk',/^(attack$|rc141TreeWeapon5$|sw(Metal|Heavy|Ranged|Lightning|Holy|Space)$|r546Atk_|r787Atk_|r542Bow$)/,-38,.035,1,5,'high'],
@@ -103,20 +106,20 @@
  const live=()=>{try{return typeof sfxLive!=='undefined'&&Array.isArray(sfxLive)?sfxLive.filter(v=>v&&!v.stopping):[];}catch(_){return [];}};
  // A sound starting just after an impact shares the rest of its duck
  // window. Store the deadline on the context, never across audio restarts.
- const quietUntil=new WeakMap();
- function soften(v,now,end,fresh){
+ const quietUntil=new WeakMap(),tellUntil=new WeakMap();
+ function soften(v,now,end,fresh,tell){
   const c=category(v.kind);
-  if(!v.r993?.trim||!c||(c.cls!=='low'&&c.cls!=='mid'))return;
+  if(!v.r993?.trim||!c||(c.cls!=='low'&&c.cls!=='mid'&&!(tell&&c.cls==='high'))||c.cat==='적예고')return;
   try{
-   const g=v.r993.trim.gain,base=v.r993.lin,low=base*Math.pow(10,DUCK_DB/20);
+   const g=v.r993.trim.gain,base=v.r993.lin,low=base*Math.pow(10,(c.cls==='high'?TELL_DB:DUCK_DB)/20);
    g.cancelScheduledValues(now);g.setValueAtTime(fresh?low:g.value,now);
    if(!fresh)g.linearRampToValueAtTime(low,now+.02);
    g.setValueAtTime(low,end);g.linearRampToValueAtTime(base,end+.25);stats.ducked++;
   }catch(_){stats.errors++;}
  }
  function duck(now,except){
-  const end=now+DUCK_HOLD;quietUntil.set(except.source.context,end);
-  for(const v of live())if(v!==except)soften(v,now,end,false);
+  const ac=except.source.context,tell=category(except.kind)?.sub==='tell',end=Math.max(tell?0:quietUntil.get(ac)||0,now+(tell?Math.min(TELL_HOLD,except.source.buffer.duration):DUCK_HOLD));quietUntil.set(ac,Math.max(end,quietUntil.get(ac)||0));if(tell)tellUntil.set(ac,end);
+  for(const v of live())if(v!==except)soften(v,now,end,false,tell);
  }
  function onStart(src){try{if(!on)return;const list=typeof sfxLive!=='undefined'&&Array.isArray(sfxLive)?sfxLive:null;if(!list)return;let v=null;for(let i=list.length-1;i>=0&&i>=list.length-6;i--)if(list[i]&&list[i].source===src){v=list[i];break;}
   if(!v||v.r993)return;const c=category(v.kind);v.r993={cat:c?c.cat:null};if(!c||!src.buffer)return;stats.started++;
@@ -128,6 +131,7 @@
   if(Number.isFinite(c.prio)&&v.priority!==c.prio){v.priority=c.prio;stats.demoted++;if(c.cat==='타격'){const id=v;try{setTimeout(()=>{if(id&&!id.stopping)id.priority=Math.min(id.priority,HERO_TAIL_PRIO);},HERO_TAIL*1000);}catch(_){}}}
   try{const PX=window.__STORYWORLD_SFX_PUNCH_R1026__;if(PX&&PX.enabled())PX.onVoice(v,src,c,now,{row:rowGainOf(v.kind),role:roleGainOf(v.kind),peakDb:m.peakDb,master:typeof masterGain!=='undefined'?masterGain:null});}catch(_){stats.errors++;}// R1026 덧보정·EQ·사망 꼬리
   if(c.cls==='impact')duck(now,v);
+  else if(now<tellUntil.get(ac))soften(v,now,tellUntil.get(ac),true,true);
   else if(now<quietUntil.get(ac))soften(v,now,quietUntil.get(ac),true);
   log({kind:'start',kindName:v.kind,cat:c.cat,sub:c.sub,lufs:m.lufs==null?null:Math.round(m.lufs*10)/10,trimDb:t,gainDb:Math.round(vr.gainDb*100)/100,rate:Math.round(src.playbackRate?.value*10000)/10000,priority:v.priority,at:now});}catch(_){stats.errors++;}}
  const state=admitState();let entering=false;
