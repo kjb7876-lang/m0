@@ -51,7 +51,7 @@ function start(el,text){const R=R381();if(!R||typeof R.has!=='function'||typeof 
   if(!h){next();return;}stats.played++;cur=h;try{if(list[i])R.preload?.(list[i]);}catch(_){}};
  hold(el,true);next();return true;}
 // ---- 단추 ----
-const label=()=>on?'🔇 음성 앞으로 끄기':'🔊 음성 켜기';
+const label=()=>on?'음성 앞으로 끄기':'음성 켜기';
 function sync(){try{const d=doc();if(!d)return;for(const b of d.querySelectorAll('.r1223btn')){b.textContent=label();b.setAttribute('aria-pressed',on?'false':'true');}
  const c=d.getElementById('r1223Chk');if(c)c.checked=on;}catch(e){fail(e);}}
 function set(v){on=!!v;stats.toggles++;try{localStorage.setItem(KEY,JSON.stringify({on}));}catch(_){}

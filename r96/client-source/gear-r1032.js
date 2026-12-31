@@ -26,21 +26,22 @@ const HERO_IDS=['hwando','seoha','neon','michaela','lauren','hunter','slayer','g
 const FORM_IDS=Object.freeze([['ego','__STORYWORLD_EGO_SOVEREIGN_R1046__'],['persona','__STORYWORLD_PERSONA_HERO_R1113__']]);
 const FORM_NAME=Object.freeze({ego:'EGO',persona:'페르소나'});
 const N='assets/heroes/normalized/';
-// 무기: 이름 · 모양 · 근거 · 그림(그 영웅 정면 그림에서 무기 부분 자르기, 512 기준 [x,y,w,h])
+// R4180: src(정본·자료 근거)는 개발용이라 창에 쓰지 않는다. 창에는 모양과 from(플레이어에게 보이는 한 줄)만.
+// 무기: 이름 · 모양 · 근거(src) · 그림(그 영웅 정면 그림에서 무기 부분 자르기, 512 기준 [x,y,w,h])
 const WEAPONS=Object.freeze({
- hwando:{name:'환도',shape:'휜 외날 칼',from:'정본 — 주인공이 쥔 칼의 이름',img:N+'actions-consistent/hwando-guard-front.webp',box:[230,150,170,170]},
- seoha:{name:'최초명령 시계반',shape:'손에 띄운 푸른 시계 원반',from:'정본 윤서하의 세계(최초명령의 세계·카이로노미콘) + 그림',img:N+'directions/seoha-front.webp',box:[255,175,90,90]},
- neon:{name:'과충전 회로창',shape:'초록 회로가 흐르는 창',from:'게임 영웅 자료(자원 과충전·특수기 회로 폭주) — 정본에 이름 없음',img:N+'directions/neon-front.webp',box:[150,190,240,240]},
- michaela:{name:'성흔 십자 처방봉',shape:'똑바른 십자가 새겨진 처방봉 한 쌍',from:'정본 미카엘라(정신과 의사) + 게임 자원 성흔',img:N+'directions/michaela-front.webp',box:[165,135,190,140]},
- lauren:{name:'쌍둥이 기사창',shape:'보랏빛 긴 창',from:'정본 "창기사·창술사 형상 … 라우렌 쌍둥이 기사"',img:N+'directions/lauren-front.webp',box:[176,48,90,190]},
- hunter:{name:'표적 추적 장궁',shape:'붉은 장궁',from:'게임 영웅 자료(자원 표적·특수기 추적 일제사격) — 정본에 이름 없음',img:N+'directions/hunter-front.webp',box:[260,250,110,130]},
- slayer:{name:'처형 대검',shape:'붉은 날의 대검',from:'게임 영웅 자료(자원 처형 의지·특수기 종결 강타) — 정본에 이름 없음',img:N+'actions-consistent/slayer-guard-front.webp',box:[95,250,190,230]},
- ego:{name:'EGO의 붉은 칼',shape:'붉은 빛이 흐르는 외날 칼',from:'게임 영웅 그림(EGO 초상의 칼) — 정본에 이름 없음',img:'assets/r1046/ego-portrait.webp',box:[56,318,220,190]},
- persona:{name:'언주빛 구슬',shape:'손에 띄운 언주빛 구슬',from:'게임 영웅 자료(페르소나 공격 = 언주색 구슬 빛) — 정본에 이름 없음',img:'assets/rc133/art/awake-0.png',box:[52,128,108,108]},
- gunner:{name:'기억탄 소총',shape:'청록 기억탄을 쏘는 소총',from:'정본 "내 소총의 기억탄은 청록색이었다"',img:'assets/hero_direction337/gunner/s.webp',box:[200,170,140,320]}});
+ hwando:{name:'환도',shape:'휜 외날 칼',src:'정본 — 주인공이 쥔 칼의 이름',img:N+'actions-consistent/hwando-guard-front.webp',box:[230,150,170,170]},
+ seoha:{name:'최초명령 시계반',shape:'손에 띄운 푸른 시계 원반',src:'정본 윤서하의 세계(최초명령의 세계·카이로노미콘) + 그림',img:N+'directions/seoha-front.webp',box:[255,175,90,90]},
+ neon:{name:'과충전 회로창',shape:'초록 회로가 흐르는 창',src:'게임 영웅 자료(자원 과충전·특수기 회로 폭주) — 정본에 이름 없음',img:N+'directions/neon-front.webp',box:[150,190,240,240]},
+ michaela:{name:'성흔 십자 처방봉',shape:'똑바른 십자가 새겨진 처방봉 한 쌍',src:'정본 미카엘라(정신과 의사) + 게임 자원 성흔',img:N+'directions/michaela-front.webp',box:[165,135,190,140]},
+ lauren:{name:'쌍둥이 기사창',shape:'보랏빛 긴 창',src:'정본 "창기사·창술사 형상 … 라우렌 쌍둥이 기사"',img:N+'directions/lauren-front.webp',box:[176,48,90,190]},
+ hunter:{name:'표적 추적 장궁',shape:'붉은 장궁',src:'게임 영웅 자료(자원 표적·특수기 추적 일제사격) — 정본에 이름 없음',img:N+'directions/hunter-front.webp',box:[260,250,110,130]},
+ slayer:{name:'처형 대검',shape:'붉은 날의 대검',src:'게임 영웅 자료(자원 처형 의지·특수기 종결 강타) — 정본에 이름 없음',img:N+'actions-consistent/slayer-guard-front.webp',box:[95,250,190,230]},
+ ego:{name:'EGO의 붉은 칼',shape:'붉은 빛이 흐르는 외날 칼',src:'게임 영웅 그림(EGO 초상의 칼) — 정본에 이름 없음',img:'assets/r1046/ego-portrait.webp',box:[56,318,220,190]},
+ persona:{name:'언주빛 구슬',shape:'손에 띄운 언주빛 구슬',src:'게임 영웅 자료(페르소나 공격 = 언주색 구슬 빛) — 정본에 이름 없음',img:'assets/rc133/art/awake-0.png',box:[52,128,108,108]},
+ gunner:{name:'기억탄 소총',shape:'청록 기억탄을 쏘는 소총',from:'“내 소총의 기억탄은 청록색이었다.”',src:'정본',img:'assets/hero_direction337/gunner/s.webp',box:[200,170,140,320]}});
 const ITEMS=Object.freeze({
- seal:{name:'J의 인장',story:'ep1a11',storyName:'천사의 가면과 의목사 후보생',svLv:2,from:'정본 ep1a11 "손바닥에는 선을 향한 J의 인장이 떠올랐고"'},
- rose:{name:'장미 인장',story:'last305',storyName:'고블린 두목과 장미 인장',svLv:4,from:'정본 last305 "피리로 늑대를 조종하는 고블린 두목 … 그가 남긴 장미 인장"'},
+ seal:{name:'J의 인장',story:'ep1a11',storyName:'천사의 가면과 의목사 후보생',svLv:2,from:'손바닥에 떠오른, 선을 향한 J의 인장입니다.',src:'정본 ep1a11 "손바닥에는 선을 향한 J의 인장이 떠올랐고"'},
+ rose:{name:'장미 인장',story:'last305',storyName:'고블린 두목과 장미 인장',svLv:4,from:'피리로 늑대를 조종하던 고블린 두목이 남긴 장미 인장입니다.',src:'정본 last305 "피리로 늑대를 조종하는 고블린 두목 … 그가 남긴 장미 인장"'},
  weapon:{name:'고유무기'}});
 // ── 순수 규칙 ──
 const lvOf=v=>{v=Math.floor(+v);return Number.isFinite(v)?Math.max(0,Math.min(MAX,v)):0;};
@@ -130,7 +131,7 @@ function effText(item,l){const e=effects(item==='seal'?{seal:l}:item==='rose'?{r
 function card(item){const h=weaponId(),W=WEAPONS[h],own=has(item),lv=item==='weapon'?st.weapon[h]:st[item],c=cost(lv+1),it=ITEMS[item];
  const icon=item==='seal'?sealSvg():item==='rose'?roseSvg():'<canvas class="r1032w" width="72" height="72" data-r1032w="'+h+'" aria-label="'+esc(W.shape)+'"></canvas>';
  const name=item==='weapon'?W.name+' <small>('+esc(FORM_NAME[h]||G(()=>HEROES[h].name,h))+' 고유무기)</small>':esc(it.name);
- const how=item==='weapon'?esc(W.shape)+' · '+esc(W.from):own?esc(it.from):'아직 없음 — 스토리 「'+esc(it.storyName)+'」에서 얻음 · 무한생존은 생존 레벨 '+it.svLv;
+ const how=item==='weapon'?esc(W.shape)+(W.from?'. '+esc(W.from):''):own?esc(it.from):'아직 없습니다. 이야기 「'+esc(it.storyName)+'」에서 얻습니다. 무한생존에서는 생존 레벨 '+it.svLv+'에 얻습니다.';
  const can=own&&Number.isFinite(c)&&st.frags+1e-9>=c;
  return '<div class="r1032card'+(own?'':' locked')+'"><div class="ic">'+icon+'</div><div class="tx"><b>'+name+'</b> <span class="lv">'+lv+' / '+MAX+'단계</span><div class="small">'+how+'</div>'
   +'<div class="eff">지금: '+(own?effText(item,lv):'효과 없음')+'</div>'+(Number.isFinite(c)?'<div class="eff nx">다음: '+effText(item,lv+1)+'</div>':'<div class="eff nx">최대 단계</div>')
@@ -140,7 +141,7 @@ function bookHtml(){const b=G(()=>window.__STORYWORLD_PLAY_R169__.book(),[])||[]
  h+='<div class="r1032book">';for(const [k,L] of groups)h+='<div><b>'+esc(k)+'</b> <span class="small">'+L.map(n=>esc(n.title)).join(' · ')+'</span></div>';
  return h+'</div><button type="button" id="r1032Book">쪽지 모음 펼치기(글 읽기)</button>';}
 function gearHtml(){return '<button id="r1032Close" class="close">닫기</button><div class="eyebrow">고유 장비 · I</div><h2>고유 장비와 기억 조각</h2>'
- +'<p class="small">꿈의 조각 <b>'+Math.floor(st.frags)+'</b> · 사몽·사몽역행 층과 무한생존에서 몹·보스·지역 완료로 얻습니다(난이도·뒤 지역일수록 많이). n단계 강화 비용 = '+BASE+' × n²</p>'
+ +'<p class="small">꿈의 조각 <b>'+Math.floor(st.frags)+'</b> · 사몽·사몽역행 층과 무한생존에서 적을 쓰러뜨리거나 지역을 마치면 얻습니다. 어려운 난이도와 뒤쪽 지역일수록 많이 나오고, 단계가 오를수록 강화에 더 많이 듭니다.</p>'
  +(survival()?'<button type="button" id="r1032Place">영웅 배치 열기 (B)</button>':'')
  +'<div class="r1032cards">'+card('seal')+card('rose')+card('weapon')+'</div>'+bookHtml();}
 function passiveHtml(){const h=heroId(),H=G(()=>HEROES[h],{})||{},U=window.__STORYWORLD_PASSIVE_UNLOCK_R1025__,names=G(()=>U.names(),{})||{},rows=G(()=>U.table()[h],[])||[],rank=G(()=>window.__STORYWORLD_PASSIVE_GROWTH_R971__.rank(),0);
