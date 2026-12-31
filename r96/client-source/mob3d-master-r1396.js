@@ -247,7 +247,7 @@ const survival3d=()=>mode==='on'&&survival();
 const liveCap=n=>survival3d()?Math.max(n,60):n;// 무한생존 물결 상한(R1507 PC 60·저사양 28)만큼 — 한 화면에 2D 와 3D 가 섞이지 않게
 // R1783: 오버레이는 새 몹마다 30장면쯤 지나야 2D 그림에서 몸 크기를 재어, 계속 새로 나오는 무한생존에서는 그때마다 잠깐 작게 보였다 → 같은 종류(정예·중간보스는 따로)가 이미 잰 크기를 바로 쓴다.
 const SIZE=new Map();
-function bodySize(tag,i,e){const u=i?.targetU;if(!survival3d())return u;const k=tag+':'+i.kind+(/· 짙은 형상/.test(String(e?.name||''))?':e':'')+(/출현 둥지/.test(String(e?.name||''))?':n':'')+(e?.midboss?':m':'')+(window.__STORYWORLD_SURVIVAL_FEW_R4250__?.scale(e)>1?':'+e.r4250.rank:'');if(Number.isFinite(u)){SIZE.set(k,u);return u;}return SIZE.has(k)?SIZE.get(k):NaN;}
+function bodySize(tag,i,e){const u=i?.targetU;if(!survival3d())return u;const k=tag+':'+i.kind+(/· 짙은 형상/.test(String(e?.name||''))?':e':'')+(/출현 둥지/.test(String(e?.name||''))?':n':'')+(e?.midboss?':m':'');if(Number.isFinite(u)){SIZE.set(k,u);return u;}return SIZE.has(k)?SIZE.get(k):NaN;}
 // 먹선 껍질(몸을 살짝 부풀린 뒷면)은 화면에서 작을 때 살을 뚫고 나와 검은 점무늬가 된다(재 나방 날개·보라검천사) → 무한생존과 탑 쿼터뷰에서 130px 보다 작으면 끈다. 그리기 호출도 준다.
 const SHELLS=new WeakMap();
 const inTowerQuarter=()=>{try{return room?.towerR1431===true&&window.__STORYWORLD_TOWER_FULL3D_R1487__?.state?.().active!==true;}catch(_){return false;}};
@@ -255,7 +255,8 @@ function trimInk(i){let L=SHELLS.get(i);if(!L){L=[];i.g?.traverse?.(o=>{if(/-ink
  const show=!(survival3d()||inTowerQuarter())||Number(i.target)>=130;const lv=i.leanR3458||0;/* R3458 몹이 많을 때 먼 몹은 흰 테(1)·먹선까지(2) 뺀다 */for(const o of L){const v=show&&!(lv&&o.userData?.r1410Ink&&(lv>1||o.userData.r1410Slot>0));if(o.visible!==v)o.visible=v;}}
 // 몸통이 가늘고 다리가 넓은 모델은 폭이 같아도 2D 보다 작아 보인다
 const GROW={'r1329:eggkeeper':1.3};
-const grow=(tag,i)=>survival3d()&&Number.isFinite(i?.targetU)?GROW[tag+':'+i.kind]||1:1;
+const few=(tag,i)=>{const F=tag!=='r1410'/* 제가 직접 곱한다 */&&window.__STORYWORLD_SURVIVAL_FEW_R4250__;return F&&F.on()?F.scale(room.enemies.find(e=>String(e.id)===String(i.id))):1;};
+const grow=(tag,i)=>survival3d()&&Number.isFinite(i?.targetU)?(GROW[tag+':'+i.kind]||1)*few(tag,i):1;
 // 오버레이가 몸을 세우기 직전에 묻는다. false = 아직 크기를 못 쟀으니 이번 장면은 2D 그대로(못 재는 그림이면 60장면 뒤 3D)
 const BLIND=new Set();// 60장면 동안 못 잰 종류 — 새로 나올 때마다 다시 기다리지 않는다
 // R1651: 오버레이는 옛 그림 이름으로만 2D 키를 재서, 새 그림(R1377 표)을 가진 보스·몹은 처음 30장면쯤 기본 키(60px)로 작게 섰다가 갑자기 커졌다.

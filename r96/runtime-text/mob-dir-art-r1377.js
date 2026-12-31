@@ -240,7 +240,7 @@ function place(e,s,D,c,S,f,sg,cmds,st0){let im=img(S.path);if(!im){stats.waiting
  if(![kk,x0,y0,w].every(Number.isFinite)||kk<=0)return false;
  for(let i=cmds.length-1;i>=st0;i--){const k=cmds[i];if(k!==c&&k?.kind==='image'&&k.r620Ghost&&k.owner?.kind==='enemy')cmds.splice(i,1);}
  c.points=[[x0,y0],[x0+sg*w,y0],[x0+sg*w,y0+w],[x0,y0+w]];c.image=im;c.sourcePath=ip;c.imageSize=[cell*S.n,cell];c.sourceRect=[f*cell,0,cell,cell];c.r1377=true;dropClips(c);
- /* 뒤 단계(R1229 발록 크기 고정)가 이 칸을 몸으로 알아보고 한 배율로 맞추게 몸 키·발 자리를 남긴다 */c.r1377Vis=vis;c.r1377Foot=[cx,foot];c.r1435B=bk;c.r1435H=w;
+ /* 뒤 단계(R1229 발록 크기 고정)가 이 칸을 몸으로 알아보고 한 배율로 맞추게 몸 키·발 자리를 남긴다 */c.r1377Vis=vis;c.r1377Foot=[cx,foot];c.r1435B=few35(e)>1?0:bk;/* R4250: 키를 잰 뒤 size35 가 키운다 */c.r1435H=w;
  /* R1416: 죽음 연출(R462)이 이 칸을 그대로 쓰게 지금 그린 새 그림 칸을 남긴다(발 기준점·몸 키·좌우 포함) */try{keepLook(e,ip,[f*cell,0,cell,cell],[D.cx,fr>0&&fr<=cell?fr:D.foot],(S.vis||D.vis)/sk,vis,sg<0,c,cell,e.r2291&&window.__STORYWORLD_MOB_ROSTER_R2291__?.active(e)?null:deathOf(D));}catch(_){}
  stats.swapped++;return true;}
 // R1416(사용자 2026-12-02 "몹들죽을때예전몹그림안나오게"): 몹마다 마지막으로 그린 새 그림 칸. R462 재 소멸이 이걸 먼저 쓴다(옛 엔진 그림·옛 Dots 죽음 시트 대신).
@@ -282,7 +282,7 @@ function ownH(e,cmds,st0,normal,key,tab){let q=NB.get(e);if(!q)NB.set(e,q={L:[],
 function bossK(e,hU){if(!u35||!e)return 1;const K=e.boss?BOSS_K:e.midboss?MID_K:0;if(!K)return 1;const src=e.r61Clone&&sourceOf(e);if(src&&BK.get(src)?.k>0)return BK.get(src).k;const t=T();let b=BK.get(e);if(!b)BK.set(e,b={k:0,t,seen:t});if(t<b.seen)b.seen=t;
  let N=zoneN();if(N>0&&hU>0&&Math.abs(N/hU-1)<.012&&!ZN.get(zid())?.m.size)N=0;/* 이번에 잰 몹이 없는데 적어 둔 값이 이 보스의 키와 똑같으면, 예전에 제 분신을 재서 적은 값이다 */if(b.L){duel.t=t;duel.z=zid();}if(!b.L&&!(N>0)||!(hU>0)){b.t=t;return b.k||1;}const tg=b.L||Math.max(1,Math.min(BOSS_MAX,K*N/hU));if(!b.L&&t-b.seen>=.6&&NB.get(e)?.done&&inFight(e))b.L=tg;
  if(!b.k)b.k=t-b.seen<.25?tg:1;if(t-b.seen<.25)b.k=tg;/* 처음 0.25초는 재는 값이 모이는 대로 바로 맞춘다(그 뒤로는 천천히) */else if(Math.abs(tg/b.k-1)>.004){const dt=Math.max(0,Math.min(.1,t-b.t));b.k+=(tg-b.k)*Math.min(1,dt*6);}b.t=t;s35.boss=(s35.boss||0)+1;return b.k;}
-const few35=e=>e?.r4250?+window.__STORYWORLD_SURVIVAL_FEW_R4250__?.scale(e)||1:1;/* R4250 무한생존 시험판의 강한 몹은 조금 크게 */
+const few35=e=>e?.r4250&&!window.__STORYWORLD_MOB_DIM_R1385__?.survival3d?.()/* 3D 로 보일 때는 3D 쪽이 키운다. 둘 다 키우면 두 번 커진다 */?+window.__STORYWORLD_SURVIVAL_FEW_R4250__?.scale(e)||1:1;/* R4250 무한생존 시험판의 강한 몹은 조금 크게 */
 function want35(e){if(!u35||!e||e.persona||e.disabled)return false;if(e.r4250&&few35(e)>1)return true;if(e.boss||e.midboss)return true;if(!(e.hp>0)||e.r170Tower)return false;const q=NB.get(e);return !(q&&q.done);}
 /* R2275: 표 없는 보스·중간보스(첫 동료의 악마잔영·숨이 끊긴 전령의 그림자)는 엔진 그림을 위 1.3~1.6배로 키워 그리는데, 엔진 죽음은 명목 키로 그려 죽는 순간 몸이 작아졌다
    → 마지막으로 화면에 그린 칸(그림·칸·발 자리·높이·좌우)을 남긴다. R462 가 엔진 죽음 몸을 이 값으로 맞춘다. lookOf(새 그림)와는 따로라 재 소멸·R92 고르기는 그대로 */
