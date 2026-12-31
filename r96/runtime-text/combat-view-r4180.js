@@ -67,6 +67,7 @@ ${B} footer :is(#manualBonusR274,.cv80off){visibility:hidden!important;opacity:0
 /* ── 상태 한 줄 ── */
 #cv80States{display:none}
 ${B} #cv80States{position:absolute;left:50%;bottom:calc(100% + 7px);transform:translateX(-50%);display:flex;gap:7px;align-items:flex-end;height:43px;pointer-events:none;z-index:4}
+${B} #cv80States.lift{bottom:calc(100% + 28px)}/* EGO 단추 위의 '피해 ×2.7'(#r4230Ego)이 떠 있으면 그 위로 */
 ${B}:is(.r376cine,.x2069card,.r3335Win) #cv80States{visibility:hidden}
 ${B} #cv80States .c{position:relative;width:30px;height:43px;flex:0 0 30px;--e:#d8b06a}
 ${B} #cv80States .c.bad{--e:#e2553f}
@@ -91,7 +92,7 @@ ${B} #r177Doc{right:calc(122px*var(--cf))!important}
 ${B}.r420-focus #noticeShelfR63R2{zoom:var(--cf);bottom:172px!important;height:28px!important;transform:none!important}
 ${B} #noticeShelfR63R2 :is(#hint,#toast,#fatal){font-size:13.5px!important;line-height:20px!important;padding:2px 34px!important}
 ${B} #x2071{zoom:var(--cf);bottom:calc(var(--x2071b,0px)/var(--cf) + 44px)!important}
-${B} #r450Beat{font:700 calc(12.6px*var(--cv))/1.55 ${SER}!important;bottom:max(25vh,calc(214px*var(--cf)),var(--cvTip,0px))!important;max-width:min(62vw,calc(600px*var(--cv)))!important;color:#f3ead8!important}
+${B} #r450Beat{font:700 calc(12.6px*var(--cv))/1.55 ${SER}!important;bottom:max(25vh,calc(214px*var(--cf)))!important;max-width:min(62vw,calc(600px*var(--cv)))!important;color:#f3ead8!important}
 ${B}:not(.r376cine):not(.r600On) #r1141Narr.pc{left:auto!important;right:calc(12px*var(--cv))!important;width:calc(250px*var(--cv))!important;bottom:calc(118px*var(--cf))!important}
 ${B} #r1141Narr.pc .n{font-size:calc(11px*var(--cv))!important}${B} #r1141Narr.pc .t{font-size:calc(12.5px*var(--cv))!important}${B} #r1141Narr.pc.music .t{font-size:calc(11.5px*var(--cv))!important}
 ${B} #r1141Narr.pc .w{border-radius:1px!important;box-shadow:none!important;background:linear-gradient(90deg,rgba(9,8,9,0),rgba(9,8,9,.74) 14%,rgba(9,8,9,.82))!important;padding-left:calc(26px*var(--cv))!important}
@@ -110,7 +111,7 @@ ${H} #panel.r1770 :is(.info>p,.info>p b){font-size:calc(11.6px*var(--cv))!import
 ${H}.r2293.r1085Ink.r1086Hanji :is(#r1487Card,#r1487Hud .r87-panel){zoom:var(--cw)!important}
 `;
 // 기기를 가리지 않는 것: 창 위로, 다음 지역 그림이 걷히는 동안 그 위로 비치던 싸움 자막
-const ALL='html.cv80 body.r3335Win #r450Beat,html.cv80.cv80veil #r450Beat{opacity:0!important;visibility:hidden!important;transition:none!important}';
+const ALL='html.cv80 body.r3335Win #r450Beat,html.cv80.cv80veil #r450Beat{opacity:0!important;visibility:hidden!important;transition:none!important}html.cv80 body #r450Beat.cv80up'+N+'{bottom:min(var(--cvTip,25vh),72vh)!important;transform:translateX(-50%)!important}';
 const pc=()=>innerWidth>=1000&&!D.body?.classList.contains('mobile-live-r63')&&!G(()=>matchMedia('(pointer:coarse)').matches,false);
 const flag=(e,c,v)=>{if(e&&e.classList.contains(c)!==!!v)e.classList.toggle(c,!!v);};
 let shape='';
@@ -121,7 +122,7 @@ function fit(){const h=D.documentElement,on=want&&pc();if(want&&!$('cv80Css')){c
 const cells=new Map();let said=null;
 function paintArt(i,a){const s=i.style;if(a.src){const g=$(a.src)?.querySelector('img');s.setProperty('--a',g?`url("${g.currentSrc||g.src}")`:'none');i.dataset.src=g?g.src:'';return;}
  s.setProperty('--a','url("./assets/r1153/status-icons.webp")');s.setProperty('--as','900% 100%');s.setProperty('--ap',(a.n*12.5)+'% 50%');s.setProperty('--af',a.hue||'none');}
-function line(){const bar=D.querySelector('footer .hotbar');if(!bar)return;let box=$('cv80States');if(!box){box=D.createElement('div');box.id='cv80States';box.setAttribute('role','list');box.setAttribute('aria-label','지금 걸린 상태');}if(box.parentNode!==bar)bar.appendChild(box);
+function line(){const bar=D.querySelector('footer .hotbar');if(!bar)return;let box=$('cv80States');if(!box){box=D.createElement('div');box.id='cv80States';box.setAttribute('role','list');box.setAttribute('aria-label','지금 걸린 상태');}if(box.parentNode!==bar)bar.appendChild(box);{const e=$('r4230Ego');flag(box,'lift',!!e&&e.style.display!=='none');}
  const live=G(()=>started&&player&&player.hp>0,false),hand=$('manualBonusR274'),now=performance.now();
  const rows=live?rowsOf(G(()=>W.__STORYWORLD9__.statuses(),[]),hand&&hand.style.display!=='none'?hand.textContent:''):[];
  const left=new Set(cells.keys());let before=null;
@@ -147,8 +148,8 @@ if(typeof drawEnemy==='function'){const base=drawEnemy;drawEnemy=function(e,...a
 /* 처음 배우는 안내(#x2071 '베기')와 싸움 자막이 같은 자리에 떠서 두 글이 포개졌다 → 안내가 떠 있으면 자막이 그 위로 올라선다. 안내가 먼저 걷혀도 그 문장이 끝날 때까지는 내려오지 않는다 */
 let tipUp=0;function clearTip(){const b=$('r450Beat'),t=$('x2071');if(!b)return;const seen=+b.style.opacity>0;
  if(t&&t.classList.contains('on')){const r=t.getBoundingClientRect();if(r.height)tipUp=Math.max(seen?tipUp:0,Math.round(W.innerHeight-r.top+8));}else if(!seen)tipUp=0;
- const v=tipUp?tipUp+'px':'';if(b.style.getPropertyValue('--cvTip')!==v)v?b.style.setProperty('--cvTip',v):b.style.removeProperty('--cvTip');}
-function step(){try{fit();if(want)flag(D.documentElement,'cv80veil',!!D.querySelector('.r2066fade,#r1138Curtain'));if(active){line();bossName();clearTip();}}catch(e){fail(e);}}
+ const v=tipUp?tipUp+'px':'';if(b.style.getPropertyValue('--cvTip')!==v)v?b.style.setProperty('--cvTip',v):b.style.removeProperty('--cvTip');flag(b,'cv80up',!!v);}
+function step(){try{fit();if(want)flag(D.documentElement,'cv80veil',!!D.querySelector('.r2066fade,#r1138Curtain'));if(want)clearTip();if(active){line();bossName();}}catch(e){fail(e);}}
 W.addEventListener?.('resize',()=>{try{fit();}catch(e){fail(e);}});
 step();setInterval(step,200);
 function set(v){want=v!==false;G(()=>want?localStorage.removeItem(KEY):localStorage.setItem(KEY,'off'));fit();if(active)step();else if(!want)$('bossTitle')?.classList.remove('cv80ink');return want;}
