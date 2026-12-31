@@ -1,0 +1,33 @@
+FAIL A1 몹 고유 죽는 소리가 안쪽까지 닿는다 []
+FAIL A2 몹 고유 맞는 소리가 안쪽까지 닿는다 []
+FAIL A3 0.1초에 20번 몰려도 죽는 소리는 1~2번만(간격 .07초 그대로) 0
+FAIL A4 적중음은 .12초에 3번까지(두 번 세면 1~2번) 1
+ok   A5 영웅 타격음은 한 번 부르면 한 번
+FAIL A6 안쪽에서 오류가 난 뒤에도 다음 소리는 정상
+FAIL B1 고유 소리가 있는 몹은 고유 소리만 []
+FAIL B2 우두머리도 같은 계열 []
+FAIL B3 고유 소리가 없는 몹은 예전 죽는 소리 []
+FAIL B4 고유 소리를 끄면 예전 죽는 소리로 돌아간다 []
+ok   B5 보스는 보스 죽는 소리 ["r788BDie_root"]
+FAIL C 실행 오류: sound-space-r4120.js 없음
+FAIL D 실행 오류: sound-space-r4120.js 없음
+FAIL E 실행 오류: sound-space-r4120.js 없음
+FAIL F 실행 오류: sound-space-r4120.js 없음
+FAIL G 실행 오류: sound-space-r4120.js 없음
+FAIL H 실행 오류: sound-space-r4120.js 없음
+FAIL I1 새 소리 파일 여덟 이상 0
+FAIL I4 새 소리 합계 400KB 미만 0
+FAIL J1 runtime-text 사본
+FAIL J2 스크립트 줄(소리 겹 뒤, combat-r118 앞)
+FAIL J3 공개판 확인 목록
+FAIL J4 CI 줄
+FAIL J5 runtime-manifest
+FAIL J6 엔진 재생 겹이 자리와 이음을 묻는다
+FAIL J7 크레딧
+R4120 cpu: 2/26
+FAIL A7 영웅 소리로 꽉 찬 순간에도 보스가 쓰러지는 소리는 난다
+FAIL A8 걷히는 소리가 남아 있어도 난다
+FAIL A9 영웅이 맞는 소리도 난다
+R4120 cpu: 102/105
+FAIL K2 곡이 바뀌는 동안 크기가 1dB 넘게 꺼지지 않는다 -3.01
+FAIL H10 중간보스도 고유 소리 + 무너지는 소리 한 번, 몹 소리는 없음 ["r541Death","r789MDie_comradeecho"]

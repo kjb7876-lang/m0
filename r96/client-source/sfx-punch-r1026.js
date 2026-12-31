@@ -81,7 +81,7 @@ let prev=src;const made=[];try{src.disconnect();}catch(_){}
    const R=v.r993,trim=R&&R.trim;if(!src||!src.context||!trim||!trim.gain)return;const ac=src.context;
    let add=extraDb(c)-eqCompDb(ln);if(ln==='death'&&S.boost>0){add+=S.boost;S.boost=0;stats.boosted++;}
    let lin=fin(R.lin,trim.gain.value)*Math.pow(10,add/20);
-   if(Number.isFinite(info&&info.peakDb)){const pk=Math.pow(10,info.peakDb/20)*fin(info.row,1)*fin(info.role,.3)*lin;if(pk>PEAK_MAX){lin*=PEAK_MAX/pk;stats.peakGuarded++;}}
+   if(Number.isFinite(info&&info.peakDb)){const pk=Math.pow(10,info.peakDb/20)*fin(info.row,1)*fin(info.role,.3)*lin;const cap=window.__STORYWORLD_SOUND_SPACE_R4120__?.enabled?.()?.27:PEAK_MAX;/* R4120 이 효과음 전체를 올린 만큼 꼭대기는 낮게 막는다 */if(pk>cap){lin*=cap/pk;stats.peakGuarded++;}}
    if(!(lin>0)||!Number.isFinite(lin))return;trim.gain.value=lin;R.lin=lin;R.r1026Db=add;
    const nodes=eqChain(ac,ln==='death'?EQ.death:EQ.hit,src,trim);
    if(ln==='death'){if(src.playbackRate)src.playbackRate.value=clamp(Math.min(1,fin(src.playbackRate.value,1)*TAIL.rate),.9,1);
