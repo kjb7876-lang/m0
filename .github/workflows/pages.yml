@@ -2896,6 +2896,8 @@ jobs:
           node r96/qa/r3959/r3959-cpu-check.cjs
           node r96/qa/r3957/r3957-cpu-check.cjs
           node r96/qa/r3956/r3956-cpu-check.cjs
+          node r96/qa/r4120/r4120-cpu-check.cjs
+          node r96/qa/r4126/r4126-cpu-check.cjs
           node r96/qa/r3952/r3952-cpu-check.cjs
           python3 r96/qa/r3952/r3952-paint-check.py
           python3 r96/qa/r3952/r3953-paint-check.py
