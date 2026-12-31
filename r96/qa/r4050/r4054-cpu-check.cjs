@@ -29,13 +29,30 @@ const take=(out,e,t=10)=>{const w=make({out}),r=vm.runInContext('hurt',w.sb)(9,e
  for(const s of [undefined,null,{},{owner:'none'},'x']){const w=make({out:'parried'});vm.runInContext('hurt',w.sb)(9,s);w.draw(10);ok(kOf(last(w))>0&&last(w).slice(0,4).every(Number.isFinite),'상대를 몰라도 영웅 자리에 '+JSON.stringify(s));eq(w.api.inspect().stats.errors,0,'오류 없음');}}
 // ② 문지기가 때린 순간: 큰 한 방(sweep·crush)은 작은 것(chop·twin)보다 세고 바닥이 더 밝다. 받아치기보다는 약하다
 {const v=m=>{const w=take('hit',boss(m));return[kOf(last(w)),flo(w)];},[c,cf]=v('chop'),[tw]=v('twin'),[s,sf]=v('sweep'),[k,kf]=v('crush');ok(c>0&&tw>0,'작은 것도 켜짐');ok(s>c&&k>=s,'큰 것이 셈 '+[c,s,k].map(q=>q.toFixed(2)));ok(sf/s>cf/c*1.1&&kf/k>cf/c*1.1,'큰 것은 바닥 몫이 더 큼');const p=take('parried',boss('chop'));ok(kOf(last(p))>k,'받아치기가 가장 셈');ok(kf<=1.25&&flo(p)<=1.25,'바닥이 하얗게 타지 않음 '+kf.toFixed(2)+' '+flo(p).toFixed(2));
+ /* R4055: 넷의 크기가 달라 보이게. 쓸기는 짧은 내려치기보다 넓게, 온몸 내려찍기가 가장 넓게. 몸이 읽는 거리와 바닥 그림의 넓이가 같다 */
+ {const R=m=>{const w=take('hit',boss(m));return[last(w)[3],w.pool().scale.v[0]];},[rc,pc]=R('chop'),[rt]=R('twin'),[rs,ps]=R('sweep'),[rk,pk]=R('crush');ok(rs>=rc*1.12&&rs>=rt*1.12,'쓸기가 내려치기보다 넓음 '+[rc,rt,rs,rk]);ok(rk>rs&&rk<=4.4,'내려찍기가 가장 넓음 '+rk);ok(pc===rc&&ps===rs&&pk===rk,'바닥도 같은 넓이');ok(sf<=1.25&&sf>=cf*1.6,'쓸기 바닥은 또렷하되 하얗지 않음 '+[cf,sf].map(q=>q.toFixed(2)));}
  const b=take('blocked',boss('crush'));ok(kOf(last(b))>0,'막아도 닿은 빛');}
+/* R4055: 문지기의 가시 박힘(.5초마다 체력 조금)은 주인이 문지기라 예고 중에도 '문지기가 때린 빛'을 켰다. 문지기 몸이 직접 친 것만 켠다 */
+{for(const m of ['chop','twin','sweep','crush'])for(const s of [{owner:'g',kind:'r87',r87ThornDot:true},{owner:'g',kind:'field'},{enemyId:'g'},{sourceId:'g'}])for(const o of ['hit','blocked']){const w=make({out:o});w.sb.room.enemies=[boss(m)];vm.runInContext('hurt',w.sb)(1.5,s);w.draw(10);ok(!w.lamp.some(a=>kOf(a)>0)&&!w.pool()?.visible,'몸이 직접 친 것이 아니면 안 켜짐 '+m+' '+o+' '+JSON.stringify(s));}
+ const w=make({out:'parried'});w.sb.room.enemies=[boss('chop')];vm.runInContext('hurt',w.sb)(1.5,{owner:'g',r87ThornDot:true});w.draw(10);ok(!w.lamp.some(a=>kOf(a)>0),'가시 박힘은 받아친 빛도 아님');}
 // ③ 켜지지 말아야 할 때: 안 닿음, 이름표가 없는 공격(다른 보스·몹은 그대로), 모르는 이름, 예고
 {for(const o of ['ignored','invulnerable','missed',null,false]){const w=take(o,boss('crush'));ok(!w.lamp.some(a=>kOf(a)>0),'안 닿음 '+o);}
  for(const e of [boss(null),boss('toString'),boss('nope'),{id:'m',x:1,y:0,hp:3},boss('chop',{x:NaN})]){const w=take('hit',e);ok(!w.lamp.some(a=>kOf(a)>0),'그대로 두는 공격');eq(w.api.inspect().stats.errors,0,'오류 없음');}
  {const w=make();w.sb.room.enemies=[boss('crush')];for(let t=10;t<11.5;t+=.05)w.draw(t);ok(!w.lamp.some(a=>kOf(a)>0),'예고 동안에는 안 켜짐');}
  for(const o of [{level:0},{ls:{'storyworld.r4052.strike':'off'}}]){const w=make({...o,out:'parried'});eq(vm.runInContext('hurt',w.sb)(9,boss('chop')),'parried','꺼도 원래 값');w.draw(10);ok(!w.lamp.some(a=>kOf(a)>0),'번쩍임 0·끔');}
  const x=make();x.sb.boom=true;let threw=false;try{vm.runInContext('hurt',x.sb)(1,boss('chop'));}catch(_){threw=true;}ok(threw,'원래 길의 오류를 삼키지 않음');eq(make({noHurt:true}).api.inspect().stats.errors,0,'hurt 가 없어도 멈추지 않음');}
+// R4056: 이름표가 없는 다른 보스·중간보스도 무기나 몸으로 직접 친 순간에는 켜진다. 크기는 영웅이 읽은 예고의 길이로 셋(짧음 < 넓음 < 온몸). 일반 몹·장판·탄·독·장면 공격은 그대로
+{const B=(w,o={},a={})=>({id:'b',x:2,y:0,hp:900,midboss:true,combatProfile:{spriteRect:{height:2},attackShape:{windup:w}},attack:{id:'k',elapsed:w,...a},...o}),lit=(e,s=e,out='hit')=>{const w=make({out});w.sb.room.enemies=[e];vm.runInContext('hurt',w.sb)(9,s);w.draw(10);eq(w.api.inspect().stats.errors,0,'오류 없음');return w;},K=w=>[kOf(last(w)),last(w)?.[3]||0];
+ const [s,sr]=K(lit(B(.64))),[m,mr]=K(lit(B(1.02))),[l,lr]=K(lit(B(1.42)));ok(s>0&&m>s&&l>m,'예고가 길수록 셈 '+[s,m,l]);ok(mr>sr&&lr>mr,'넓기도 '+[sr,mr,lr]);
+ for(const [q,want] of [[.89,s],[.9,m],[1.29,m],[1.3,l],[9,l],[.05,s]])near(K(lit(B(q)))[0],want,'경계 '+q);
+ near(K(lit(B(.64,{},{castWindup150:1.4})))[0],l,'실제 예고(castWindup150)가 먼저');near(K(lit(B(.64,{},{shape154:{windup:1.02}})))[0],m,'그다음 그 공격의 모양');
+ for(const o of [{midboss:false,boss:true},{midboss:false,miniBoss:true}])ok(K(lit(B(.64,o)))[0]>0,'보스 표시 '+JSON.stringify(o));
+ {const e=B(1.02);near(K(lit(e,{id:'k',owner:'b',ownerId:'b',attack:e.attack}))[0],m,'무기가 닿았다고 알리는 길(병원)');}
+ const none=(w,t)=>ok(!w.lamp.some(a=>kOf(a)>0),t);none(lit(B(.64,{midboss:false})),'일반 몹');for(const q of [0,-1,NaN,Infinity,undefined,null,'x'])none(lit(B(q)),'예고를 모르면 안 켬 '+q);none(lit(B(.64,{attack:null})),'공격 중이 아님');none(lit(B(.64,{hp:0})),'이미 쓰러짐');
+ for(const q of [{owner:'b',type:'field'},{r1346:1,r3050:'x',source:'b',enemy:'b'},{owner:'b',r87ThornDot:true},{owner:'b',attack:{id:'old'}},{owner:'b',type:'status',periodic:true}])none(lit(B(1.4),q),'직접 친 것이 아님 '+JSON.stringify(q));for(const o of ['ignored','invulnerable','missed'])none(lit(B(1.4),undefined,o),'안 닿음 '+o);
+ /* 보스 무대(R3770)는 이미 밝다(영웅 둘레 상한 175): 하얗게 보태지 않고 옅고 더 붉게. 자는 무대와 문지기 이름표는 그대로 */
+ {const go=(e,stage)=>{const w=make({out:'hit',stage});w.sb.room.enemies=[e];vm.runInContext('hurt',w.sb)(9,e);w.draw(10);return last(w);},Y=a=>a[4][0]*.2126+a[4][1]*.7152+a[4][2]*.0722,warm=a=>a[4][0]/a[4][2],n=go(B(.64)),st=go(B(.64),{active:true,mode:'fight'}),z=go(B(.64),{active:true,mode:'sleep'});ok(Y(st)<=Y(n)*.68&&Y(st)>=Y(n)*.45,'무대에서는 옅게 '+(Y(st)/Y(n)).toFixed(2));ok(warm(st)>warm(n)*1.2,'더 붉게');near(Y(z),Y(n),'자는 무대는 그대로');near(Y(go(boss('chop'),{active:true,mode:'fight'})),Y(go(boss('chop'))),'이름표는 그대로');}
+ const t=boss('chop');t.attack.castWindup150=1.4;near(K(lit(t))[0],s,'이름표가 있으면 이름표가 먼저');ok(kOf(last(lit(B(1.4),undefined,'parried')))>l,'받아치기가 가장 셈');}
 // ④ 빗나간 내려찍기도 땅에 닿는 순간 바닥을 비춘다(R4093 이 닿는 순간 부른다)
 {const w=make();eq(w.api.slam(3,1,'crush'),true,'땅을 침');w.draw(10);const a=last(w);near(a[0],3,'그 자리');near(a[1],1,'그 자리 y');ok(flo(w)>0,'바닥 빛');for(const q of [[NaN,1,'crush'],[1,1,'nope'],[1,1],[1,undefined,'sweep'],[1,1,'constructor']])eq(make().api.slam(...q),false,'이상한 값 '+q);
  const z=make({out:'parried'});vm.runInContext('hurt',z.sb)(9,boss('crush'));z.api.slam(3,1,'crush');z.draw(10);ok(last(z)[0]<2,'받아치기 빛을 덮지 않음');}

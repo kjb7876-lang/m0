@@ -21192,8 +21192,11 @@
     "hurt-edge-r4091.js",
     "mob-bold-r4201.js",
     "mob-strike-hand-r4200.js",
-    "assets/r1740/decal/p1-web-bare.webp",
-    "assets/r1740/decal/p1-crest-dim.webp"
+    "blade-core-r4036.js",
+    "feel-tuner-r4310.js",
+    "hero-clear-r4037.js",
+    "assets/r1740/decal/p1-crest-dim.webp",
+    "assets/r1740/decal/p1-web-bare.webp"
   ],
   "mediaPaths": [
     "assets/final42-r88/effects/081/atlas.png",
@@ -22268,5 +22271,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "816f1ed3cbd827d5494442532bc72ae9717053d7658b4f591e6e99e658f81773"
+  "runtimeManifestSHA256": "e3cc02aa3067b19ee2cb1bec4bb3269d767e10619f904081f9afd356be0ac317"
 }
