@@ -83774,8 +83774,8 @@
     },
     {
       "path": "assets/r3930/dreamRest.webp",
-      "bytes": 160402,
-      "sha256": "91875657b3c1aa59ed8479484ad3eac2de4c320a9d88c4d8fc5dd675349aaf86"
+      "bytes": 165584,
+      "sha256": "c5f4ff906d496238e2f33aa4c7a71349e7874d3238834b33de48aa2475be2bce"
     },
     {
       "path": "assets/r3930/ep1a08.webp",
@@ -84199,8 +84199,8 @@
     },
     {
       "path": "assets/r3930/sz115-RG-11.webp",
-      "bytes": 111486,
-      "sha256": "c8f4e24e041a2a0bbac79bebd33badc64798ad3cfccb9929b640810a9025e264"
+      "bytes": 126022,
+      "sha256": "cce7817ce6a69395a8be8cfb3a220e58c37be716ca79013c64487704d4e6aa5a"
     },
     {
       "path": "assets/r3930/sz115-RG-2.webp",
@@ -84364,8 +84364,8 @@
     },
     {
       "path": "assets/r3930/sz115-S04-13.webp",
-      "bytes": 191170,
-      "sha256": "aa7729b480dcac0cf9233080667ebf3f3e40c9f4483f5ed83bebcfda6a62bd59"
+      "bytes": 184896,
+      "sha256": "ad047255e8e54f0c9457a76ecbc40a5a7f5131e1a6a51831cf7307079d1afb7d"
     },
     {
       "path": "assets/r3930/sz115-S04-14.webp",
@@ -84434,8 +84434,8 @@
     },
     {
       "path": "assets/r3930/sz115-S05-5.webp",
-      "bytes": 151326,
-      "sha256": "b7fdacff7576e0dafe501c3f870a3890e4a8ea6e02eb247606f55f46a87dc188"
+      "bytes": 153620,
+      "sha256": "f7a683a2fcc491899606b4c639211c002def1144445135b2e6a053153921bc86"
     },
     {
       "path": "assets/r3930/sz115-S05-6.webp",
@@ -84886,6 +84886,141 @@
       "path": "assets/r4000/strokes.webp",
       "bytes": 150822,
       "sha256": "6670aed474a43c28125ed8dd3f27a638cd9eece8c9e4a17ef031cc47dd40c815"
+    },
+    {
+      "path": "assets/r4015/fire-red.webp",
+      "bytes": 470830,
+      "sha256": "d55a7fbf555307b207e77750dd56d283079739dcef19ef2e1f5cca007657c0d1"
+    },
+    {
+      "path": "assets/r4015/fire-violet.webp",
+      "bytes": 348832,
+      "sha256": "a586cb90b64b812afe637da7bcd838c6f3ca5aba84b0e39e8e13f0ac1de51a63"
+    },
+    {
+      "path": "assets/r4015/michaela-strings.webp",
+      "bytes": 202688,
+      "sha256": "2c0c78325ae370d13b84ca5ed58b762d49eaf64e2abaea52e2a3aa488ef32d53"
+    },
+    {
+      "path": "assets/r4015/orgel-0.webp",
+      "bytes": 24456,
+      "sha256": "8419410a78cf9b1f63b7fb451c1bde9dbe0d19401e124471821415f15b3b080c"
+    },
+    {
+      "path": "assets/r4015/orgel-1.webp",
+      "bytes": 24436,
+      "sha256": "df6f664129373af6d0110ab43503d82ea95ac8582e2f22a6a87b861e5f6c5523"
+    },
+    {
+      "path": "assets/r4015/orgel-10.webp",
+      "bytes": 24276,
+      "sha256": "4eb56ebe4f73ae93ddfcb7b350696abb95d1c1d49f29a6a4d87368247bc18fd9"
+    },
+    {
+      "path": "assets/r4015/orgel-11.webp",
+      "bytes": 24044,
+      "sha256": "4c4282b4699b5e26db44798b6d8cd8fd06dce0e62a1e56e695ddc689f6c87c31"
+    },
+    {
+      "path": "assets/r4015/orgel-12.webp",
+      "bytes": 23928,
+      "sha256": "050180230cbd46fe4256eda4354d8726bcb131eeb7608b8b77b9921bef8f8bbb"
+    },
+    {
+      "path": "assets/r4015/orgel-13.webp",
+      "bytes": 24236,
+      "sha256": "95f4f123d830614072707d54cae47df79e09703900dae8c856d7e26a1a91a01d"
+    },
+    {
+      "path": "assets/r4015/orgel-14.webp",
+      "bytes": 24398,
+      "sha256": "298c92d79ff0ed442f715f298b430bfdb1b9f2ce32735df0f82b4a504d1a2b31"
+    },
+    {
+      "path": "assets/r4015/orgel-15.webp",
+      "bytes": 24288,
+      "sha256": "e526b0ffb0dd2724ab97fd37b83ed90a66fa850e1b0a4617f1e1d8c5a9bc7db9"
+    },
+    {
+      "path": "assets/r4015/orgel-2.webp",
+      "bytes": 24152,
+      "sha256": "38aa87fe18ed1f57505fa9b2e897f4a0772907394f62913dc0e9cf24a3c901dc"
+    },
+    {
+      "path": "assets/r4015/orgel-3.webp",
+      "bytes": 23934,
+      "sha256": "7c2a414b2e3b0f81f4420c451aa5838f3c02350fa5f2139383f8011ada7b9235"
+    },
+    {
+      "path": "assets/r4015/orgel-4.webp",
+      "bytes": 24016,
+      "sha256": "7a8e4b9a5ff33dba975b5e7f7053e0dde8315d1670506806cef77d5f419fa19d"
+    },
+    {
+      "path": "assets/r4015/orgel-5.webp",
+      "bytes": 24150,
+      "sha256": "8742e0b466d380f861a96d44c27586408e3ab2c540526947fa7e3d65da8c5d3e"
+    },
+    {
+      "path": "assets/r4015/orgel-6.webp",
+      "bytes": 24166,
+      "sha256": "4d7ef183cf1fff60c2283ff74d7c3e15f22e8d92d6a521a3a1e1532466c2f86e"
+    },
+    {
+      "path": "assets/r4015/orgel-7.webp",
+      "bytes": 24230,
+      "sha256": "4cab9055c08bef67bfa01c2ebc295463668e6f0167f2e17b3fd51b972f7235d3"
+    },
+    {
+      "path": "assets/r4015/orgel-8.webp",
+      "bytes": 24246,
+      "sha256": "b8de367c7882fe79e2e3b03011376b444b1add4242e1f9c0ee86bbefb376ce96"
+    },
+    {
+      "path": "assets/r4015/orgel-9.webp",
+      "bytes": 24344,
+      "sha256": "c792c0b6367e8fe4e857d7ca4ca03546239a48125643eec95ce21bdd2c977254"
+    },
+    {
+      "path": "assets/r4015/table-0.webp",
+      "bytes": 21246,
+      "sha256": "d34d534ebb0c307d15d47a9a37df1d6ce05d805547625d8b308183a93995c77b"
+    },
+    {
+      "path": "assets/r4015/table-1.webp",
+      "bytes": 21226,
+      "sha256": "5e8f42b670bf65ec124e48540103a0d70d47bf08c81a9f627ffa92365e543d2f"
+    },
+    {
+      "path": "assets/r4015/table-2.webp",
+      "bytes": 21196,
+      "sha256": "492f42b37be564de661abd4c8feabc46b18bd789f5acb8fafff56efa9598b729"
+    },
+    {
+      "path": "assets/r4015/table-3.webp",
+      "bytes": 21200,
+      "sha256": "f9b67bffde8310503a96790f695e8e2842de0fd81960f35be02d8518ee1df178"
+    },
+    {
+      "path": "assets/r4015/table-4.webp",
+      "bytes": 21246,
+      "sha256": "d465be41293ad2f8521d0a96699c9d013c7850080af88bebce4ed1184346b76a"
+    },
+    {
+      "path": "assets/r4015/table-5.webp",
+      "bytes": 21182,
+      "sha256": "185b0683e8cb073b0e9c18eafe65e0ed34e198f2904dbfe40db81d877d856a64"
+    },
+    {
+      "path": "assets/r4015/table-6.webp",
+      "bytes": 21156,
+      "sha256": "b1dc2277cb3f8350c221415c4f86020773a57a6beaab2452fa4c2bba5d5c9cea"
+    },
+    {
+      "path": "assets/r4015/table-7.webp",
+      "bytes": 21452,
+      "sha256": "a9192240ce878928331c9c61eeed58a47fb11a756939d13a999e1fbd4613af21"
     },
     {
       "path": "assets/r406/lights/lantern-bulb-hang.png",
@@ -105169,8 +105304,8 @@
     },
     {
       "path": "combat-r170.js",
-      "bytes": 63959,
-      "sha256": "5fbb7d0df77baab1ab79fb64462d37155a1136806314bd92fe4f6244ed23cbed"
+      "bytes": 64398,
+      "sha256": "d0ae5dd29b9dd7de5a82c8db04ad6c0128cea61438e5957d4b37fb56acca3d50"
     },
     {
       "path": "combat-r98.js",
@@ -105429,8 +105564,8 @@
     },
     {
       "path": "dream-press-r1677.js",
-      "bytes": 22273,
-      "sha256": "17be0cf79a2c7e2a19687d97a87c6aac81ed041eaa5f7118842cba2b9413078b"
+      "bytes": 23556,
+      "sha256": "01d4ef26687713875ebf7ae410954e6cac7fc2112787c9c1b29990830ddff4b8"
     },
     {
       "path": "dream-score-r1677-data.js",
@@ -106454,8 +106589,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 6641453,
-      "sha256": "17dcf4eeb6d5121c48fcbf39b80d640a8b04dd615d53eb343b728a7c4e7be0f6"
+      "bytes": 6641495,
+      "sha256": "10270ea793e14954d22839752113015e2ee50b72328163e8aeeac1bcea2b0049"
     },
     {
       "path": "ink-chars-r1090.js",
@@ -106531,6 +106666,11 @@
       "path": "lauren-gravity-r561.js",
       "bytes": 17294,
       "sha256": "3e9e572b85b9f7bdeeaa8597462127688a6e22f0d394b7ab9c9aec16f228fa7f"
+    },
+    {
+      "path": "left2d-r4015.js",
+      "bytes": 12431,
+      "sha256": "46018bba8eba28bf68bca1f8af9b2f9662fda43b0f580164339b5e29f90eebfc"
     },
     {
       "path": "light-atmos-r300.js",
@@ -106629,8 +106769,8 @@
     },
     {
       "path": "map-node-r1674.js",
-      "bytes": 29298,
-      "sha256": "33df687899ddaab2ce79e63a74cabedfcfdff5c9ac917ed3cf36b763b20b0d40"
+      "bytes": 29677,
+      "sha256": "1f6096b185a6675ab86e16d928376dca4035659f02310f5df97bc3c37898a68a"
     },
     {
       "path": "maps-palace-slum-r317.js",
@@ -106674,8 +106814,8 @@
     },
     {
       "path": "michaela-heart-r948.js",
-      "bytes": 42328,
-      "sha256": "1776a3046ff0e40debd6aea71406ea9259d862e2d6d926f1c1bad513cab70e18"
+      "bytes": 42707,
+      "sha256": "0d16f7e24a5e619817d978129fa1cbc4ed6c1487e5f8f1fd473d19092e73d09b"
     },
     {
       "path": "michaela-hitfx-r1235.js",
@@ -107269,8 +107409,8 @@
     },
     {
       "path": "music-box-r378.js",
-      "bytes": 21002,
-      "sha256": "c1b53cdabb427eac9e0c15c7792ab850572eb5e27a7d66946c78dee00996c6b5"
+      "bytes": 21341,
+      "sha256": "92afb93a1109bf6472f22df41d7f2a85b03284f1f33893ab98a820ed217a14c3"
     },
     {
       "path": "narration-r1037.js",
@@ -107924,8 +108064,8 @@
     },
     {
       "path": "samong-r161.js",
-      "bytes": 24824,
-      "sha256": "5fbce19fe82808206505fa9b7929bd72f66d45d51f2aba5b78532caf81775888"
+      "bytes": 24973,
+      "sha256": "eb480363f7f3c7c85fa3546f9f005fd891443d17afa740bd9f8c57e3f25b83bb"
     },
     {
       "path": "samong-rooms-r511.js",
@@ -107954,8 +108094,8 @@
     },
     {
       "path": "samong-set-r1620.js",
-      "bytes": 42441,
-      "sha256": "83bfba2967a1a0436548f77abd7c87a1e32bbf56e03215cd31ac28eb42471a01"
+      "bytes": 42824,
+      "sha256": "d3b6d3060893923a0a0e6a1431532dcc031b35ca6b148d3e9a8cc58f5757ef6f"
     },
     {
       "path": "samong-set-r1621-rg.js",
@@ -108114,8 +108254,8 @@
     },
     {
       "path": "samong-zones-r115.js",
-      "bytes": 51954,
-      "sha256": "66f88ccda6ce663570fd0ef61ae3e73b3ccfb65b5ae2390a67a0aa3d6b981c38"
+      "bytes": 52166,
+      "sha256": "91b602c51baaa4668efdd7f1e946f0a0d9f41a8b8bddfd0f14f51986f74a6fe8"
     },
     {
       "path": "save-file-r2660.js",
@@ -108554,8 +108694,8 @@
     },
     {
       "path": "story-set-r1740.js",
-      "bytes": 61313,
-      "sha256": "f1013820672195b07b7c18fb3c32217c66283af9b48c630b75552bcee1668286"
+      "bytes": 61378,
+      "sha256": "9a2a43eee0b7ea0db98b7e7ac1391aa16e96667dc680c5bb76c67c9c9cd021e3"
     },
     {
       "path": "story-tone-r1671.js",
@@ -109118,9 +109258,9 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 21823,
-  "totalBytes": 3140009176,
-  "webHTMLSha256": "17dcf4eeb6d5121c48fcbf39b80d640a8b04dd615d53eb343b728a7c4e7be0f6",
+  "fileCount": 21851,
+  "totalBytes": 3141620569,
+  "webHTMLSha256": "10270ea793e14954d22839752113015e2ee50b72328163e8aeeac1bcea2b0049",
   "largest": [
     {
       "path": "index.html",
