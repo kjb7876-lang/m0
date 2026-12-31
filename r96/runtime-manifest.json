@@ -104919,8 +104919,8 @@
     },
     {
       "path": "blade-core-r4036.js",
-      "bytes": 11081,
-      "sha256": "9a00882640ddeba106b0bda16875dc40473f1d40c232dc19e007f5d2a00ab421"
+      "bytes": 11311,
+      "sha256": "5fff90559c040912976fecf38df19ba29f702b6514f70299a59ec3b14f90e944"
     },
     {
       "path": "blink-camera-r1236.js",
@@ -106613,6 +106613,11 @@
       "sha256": "4f780404aae439e2d258eae49e1007b4fd195ac6880ddde2492e8af7cd771bb7"
     },
     {
+      "path": "gatekeeper-fx-r4038.js",
+      "bytes": 19686,
+      "sha256": "f814753bad85b61cb3bcc337f08f6eb5b4a46b30430e3a8302b3cba35c55421c"
+    },
+    {
       "path": "gear-r1032.js",
       "bytes": 28410,
       "sha256": "9b1ebaac6dbd05e139d6c6ce85eea9970710672c5f3bb92f07b39a758cc899c1"
@@ -107239,8 +107244,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 6648411,
-      "sha256": "f9ecae1684d9615bc946f1a7b63769d67aab10db46107981570719ad04988e42"
+      "bytes": 6648460,
+      "sha256": "276e73d89016423442572861d1c22486adf6f7b1cc20cb1c03014c24159dc162"
     },
     {
       "path": "ink-chars-r1090.js",
@@ -109923,9 +109928,9 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 21984,
-  "totalBytes": 3143311262,
-  "webHTMLSha256": "f9ecae1684d9615bc946f1a7b63769d67aab10db46107981570719ad04988e42",
+  "fileCount": 21985,
+  "totalBytes": 3143331227,
+  "webHTMLSha256": "276e73d89016423442572861d1c22486adf6f7b1cc20cb1c03014c24159dc162",
   "largest": [
     {
       "path": "index.html",
