@@ -1,14 +1,14 @@
 // R4036 환도 칼 심지 — 기본 베기의 칼끝이 지나간 길 한가운데에, 화면에서 가장 밝은 좁은 줄 하나를 긋는다.
 //  · 까닭(12-31 첫 1~2시간 점수표, 기술 이펙트 48/100): 칼 궤적이 옅은 회색 반달뿐이라 바닥과 섞였다. 같은 자로 잰 화면의 가장 밝은 곳이 우리 148, 하데스 248.
 //  · 자리와 때는 R2576 먹 띠가 이미 적어 둔 점(칼 안쪽 a, 칼끝 b, 때 t, 획 j, 찌르기 k)을 그대로 읽는다 → 칼과 어긋날 수 없고, 기본 베기 밖(걷기·막기·기술·EGO)에서는 점이 없어 저절로 쉰다.
-//  · 가운데는 흰빛, 둘레는 환도의 달빛 푸른색. 더하기로만 섞어 뒤의 몸과 바닥을 지우지 않고, 영웅 몸 앞에서는 절반 아래로 옅다(R1369 의 뜻).
+//  · 가운데는 흰빛, 둘레는 환도의 달빛 푸른색. 더하기로만 섞어 뒤의 몸과 바닥을 지우지 않고, 투명도 규칙(R1369)대로 가장 셀 때 .6, 영웅 몸 앞에서는 그 3할이다.
 //  · 칼이 닿은 뒤 .1초 안에 꼬리부터 사라진다. 닿은 뒤 몸과 바닥을 비추는 빛은 R4052 몫이라 여기서는 아무것도 비추지 않는다.
 //  판정·피해·시간·입력은 읽기만 한다. 그리기 한 번, 난수 없음. 끄기: localStorage['storyworld.r4036.core']='off'
 (()=>{'use strict';
 if(typeof window==='undefined'||window.__STORYWORLD_BLADE_CORE_R4036__)return;const Q=window.__STORYWORLD_HERO_SHADE_R1617__?.kit;if(!Q)return;
 const REV='R4036-blade-core-1',KEY='storyworld.r4036.core',{hypot,min,max,sin,PI}=Math,{clamp,G,host,clock,actor}=Q;
 // at: 칼 안쪽(0)에서 칼끝(1) 사이 어디에 긋나. half: 빛무리까지의 반폭(모델 m). core: 그 가운데 흰 심지의 몫. life: 한 자리가 남는 시간(초). body: 영웅 몸 앞에서의 세기
-const CFG=Object.freeze({at:.93,half:.104,core:.36,life:.11,hot:Object.freeze([1,1,1]),rim:Object.freeze([.06,.46,1]),a:.92,halo:2.1,body:.40,point:.16,soft:9,reach:.10,bend:.62/* cos 52도 */,sub:4,most:48});
+const CFG=Object.freeze({at:.93,half:.104,core:.36,life:.11,hot:Object.freeze([1,1,1]),rim:Object.freeze([.06,.46,1]),a:.60,halo:2.1,body:.30,point:.16,soft:9,reach:.10,bend:.62/* cos 52도 */,sub:4,most:48});
 let on=G(()=>localStorage.getItem(KEY),null)!=='off',L=null;const stats={frames:0,built:0,errors:0};let lastError=null;const fail=e=>{stats.errors++;lastError=String(e&&e.stack||e).slice(0,300);};
 // 점 → 줄. 돌려줌: 획마다 [{p:자리, v:세기(0~1), w:폭 비율(0~1)}…] (옛 자리 → 지금 칼끝)
 function strokes(pts,now,C=CFG){const out=[];let i=0;while(i<pts.length){let j=i;while(j+1<pts.length&&pts[j+1].j===pts[i].j&&!pts[j+1].k===!pts[i].k)j++;

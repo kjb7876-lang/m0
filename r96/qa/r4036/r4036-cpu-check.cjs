@@ -1,6 +1,6 @@
 // R4036 환도 칼 심지 완료 조건 — 기본 베기의 칼끝 길 한가운데에 화면에서 가장 밝은 좁은 줄 하나. 계산 회귀(Node, 그래픽 없음)
 //  ① 여덟 동작 모두 닿는 순간에 보인다(60·30·20장면) ② 칼날이 실제로 지난 자리다 ③ 좁다 ④ 닿은 뒤 .1초 안에 사라진다 ⑤ 서 있기·달리기·막기·기술·끔·EGO·쓰러짐에는 없다
-//  ⑥ 어느 바닥에서나 가운데 밝기 235 이상, 둘레는 또렷한 푸른빛 ⑦ 더하기로만 섞고 영웅 몸 앞에서는 옅다 ⑧ 순간이동은 잇지 않는다 ⑨ 그리기 하나, 게임 값은 읽기만, 난수 없음 ⑩ 등록
+//  ⑥ 투명도 규칙(R1369) 안에서 어느 바닥보다 140 이상 밝다, 둘레는 또렷한 푸른빛 ⑦ 더하기로만 섞고 영웅 몸 앞에서는 옅다 ⑧ 순간이동은 잇지 않는다 ⑨ 그리기 하나, 게임 값은 읽기만, 난수 없음 ⑩ 등록
 //  진짜 뼈대·칼·동작(R1580 무대)과 진짜 먹 띠(R2576)를 쓴다. 실제 화면은 pair.mjs 로 본다.   node r4036-cpu-check.cjs
 'use strict';
 process.env.HWANDO_BODY='r1583';const fs=require('fs'),path=require('path'),vm=require('vm'),{SRC}=require('../r1580/stage.cjs'),{film,cast,sub,add,mul,len,dot}=require('../r1585/eye.cjs');
@@ -32,9 +32,11 @@ const blade=(a,b)=>{const o=[];for(let k=0;k<=24;k++){const f=k/24,g=add(mul(a.J
  {const {L,rows}=await take(.8,once,60,{each:(S,L)=>{if(S.W.time>100.05&&S.W.time<100.1){L.api()?.set(false);L.api()?.set(true);}}});ok(top(rows.map(r=>r.area))>.012,'껐다 켜면 바로 돌아온다');}
  // ⑥⑦ 빛깔: 재어 둔 싸움터 바닥(풀밭·황토 돌·어두운 성·보랏빛 돌)에 더했을 때
  {const {L}=await take(.1,()=>({foe}),60),P=L.api()?.pure,Y=c=>.2126*c[0]+.7152*c[1]+.0722*c[2],G={풀밭:[92,104,62],돌:[110,92,78],성:[58,38,32],보라:[74,52,84],어둠:[14,12,14]},on=(b,d)=>b.map((v,i)=>min(255,v+P.add(d)[i]));
-  ok(!!P&&Object.values(G).every(b=>Y(on(b,0))>=235),'어느 바닥에서나 심지 한가운데 밝기 235 이상(하데스 248, 전에는 148)',P&&Object.fromEntries(Object.entries(G).map(([k,b])=>[k,round(Y(on(b,0)))])));
+  // 12-31 심사: 사용자가 11-27 에 승인한 투명도 규칙(R1369: 적중 순간 .6, 몸 위 .3)이 먼저다. 처음에 스스로 정한 '어느 바닥에서나 235 이상'은 이 규칙과 함께 이룰 수 없어(어두운 바닥에서는 .6 이 더하는 153 이 끝) 규칙을 지키는 조건으로 바꿨다
+  const K=/const CAP=\{body:([.\d]+),hitPeak:([.\d]+)/.exec(src('fx-alpha-rules-r1369.js')||'')||[],Q=L.api()?.CFG;ok(+K[1]>0&&+K[2]>0&&!!Q&&Q.a<=+K[2]&&Q.body<=+K[1]&&max(...P.add(0))<=255*K[2]+.01,'투명도 규칙 안: 적중 순간 몫과 몸 앞 몫 [규칙, 심지]',[K.slice(1).map(Number),Q&&[Q.a,Q.body]]);
+  ok(!!P&&Object.values(G).every(b=>Y(on(b,0))>=min(240,Y(b)+140))&&Y(on(G.풀밭,0))>=235&&Y(on(G.돌,0))>=235,'어느 바닥에서나 바닥보다 140 이상 밝고, 낮의 풀밭과 돌에서는 235 이상(하데스 248, 전에는 148)',P&&Object.fromEntries(Object.entries(G).map(([k,b])=>[k,round(Y(on(b,0)))])));
   ok(!!P&&Object.values(G).every(b=>{const c=on(b,.45),z=b[2]-b[0];return c[2]-c[0]>=z+60&&c[2]>c[1];}),'둘레는 바닥보다 뚜렷이 푸르다',P&&P.add(.45).map(round));ok(!!P&&Y(P.add(.999))<3,'가장자리는 0 으로 스러진다(테두리가 안 생김)');
-  const C=L.api()?.CFG;ok(!!C&&C.body<=.45&&C.core*C.half*2<=.11,'몸 앞에서는 절반 아래, 흰 심지는 .11m 아래',C&&[C.body,r3(C.core*C.half*2)]);}
+  const C=L.api()?.CFG;ok(!!C&&C.body<=.3&&C.core*C.half*2<=.11,'몸 앞에서는 3할 아래, 흰 심지는 .11m 아래',C&&[C.body,r3(C.core*C.half*2)]);}
  {const {rows,S,L}=await take(.8,once,60),m=L.mesh();ok(!!m&&m.material.blending===S.T.AdditiveBlending&&m.material.transparent&&!m.material.depthWrite,'더하기로만 섞고 깊이를 남기지 않는다');let c=0;S.scene.traverse(x=>{if(/^r4036/.test(x.name)&&x.isMesh)c++;});ok(c===1&&m.geometry.attributes.position.count<=384&&m.frustumCulled===false&&m.userData.r1055Skip===true&&m.userData.r451===true,'그리기 하나, 꼭짓점 384 이하, 수묵·방 빛 겹이 건드리지 않음',[c,m?.geometry.attributes.position.count]);
   ok(m&&!m.visible&&rows.at(-1).area===0,'칼이 쉬면 그리기도 쉰다');}
  {const lv=async v=>{const {L}=await take(.5,once,60,{each:S=>{S.W.__STORYWORLD_HIT_TRANSLUCENT_R1271__={level:()=>v};}});return L.mesh()?.material.uniforms.uA.value;},a=await lv(.333),b=await lv(.666);ok(a>0&&b>0&&Math.abs(a/b-.5)<.02,'설정의 타격 이펙트 투명도를 따른다',[a,b]);}
