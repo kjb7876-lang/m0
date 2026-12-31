@@ -1,0 +1,17 @@
+// R4290 브라우저 안에서 도는 자: 봇을 한 장면씩 움직이며 영웅·몹의 3D 몸이 보는 방향을 적는다. 느린 PC 처럼 장면 간격을 들쭉날쭉하게 한다(R4270: 고른 간격에서는 떨림이 덜 드러난다).
+(()=>{'use strict';const raf=window.requestAnimationFrame.bind(window),W=a=>Math.atan2(Math.sin(a),Math.cos(a)),three=()=>window.__STORYWORLD_PHASE1__.controller.state.three;const Q=[];window.requestAnimationFrame=f=>{if(window.__yawHeld){Q.push(f);return 0;}return raf(f);};
+function hold(on){window.__yawHeld=on;if(!on)for(const f of Q.splice(0))raf(f);}
+function dry(){const R=three().renderer,o=R.render,own=Object.prototype.hasOwnProperty.call(R,'render');R.render=function(s,c){s.updateMatrixWorld?.();s.onBeforeRender?.(R,s,c,null);s.onAfterRender?.(R,s,c,null);};try{cameraTick(.1);draw();}finally{if(own)R.render=o;else delete R.render;}}
+let bg=null,bone=null,off=NaN,hero=[],mobs=new Map(),i=0;const PAT=[1,1,2,1,1,3,1,2];
+function heroYaw(){const g=three().scene.children.find(o=>o.visible&&/^r1305-[a-z]+-3d-shared$/.test(o.name||''));if(!g)return null;if(bg!==g){bg=g;bone=null;off=NaN;g.traverse(o=>{if(!bone&&o.isBone&&/hip|pelvis/i.test(o.name))bone=o;});}
+ g.updateMatrixWorld(true);const m=bone?.matrixWorld.elements,h=m?Math.atan2(m[8],m[10]):g.rotation.y;if(!Number.isFinite(off))off=W(h-g.rotation.y);return W(h-off);}
+function each(put){try{for(const i of window.__STORYWORLD_MOB3D_R1410__.inspect().instances)if(i.visible&&i.yaw!=null)put(String(i.id),i.yaw,i.kind);}catch(_){}
+ try{const A=window.__STORYWORLD_BOSS3D_R1590__;for(const k in A.kinds)for(const x of ['','~1','~2']){const L=A.live(k+x);if(L?.quad?.visible&&L.eid)put(String(L.eid),L.yaw,'r1590:'+k);}}catch(_){}}
+let keep=null;
+window.YAW={ready:()=>heroYaw()!=null,wait(on){if(on){if(!keep){keep=tick;tick=()=>{};}hold(false);}else{hold(true);if(keep){tick=keep;keep=null;}}},
+ start(s){hold(true);let q=(Math.imul(s.seed,2654435761)^0x4290)>>>0;Math.random=()=>{q=(Math.imul(q,1664525)+1013904223)>>>0;return q/4294967296;};BOT.start(s);},
+ run(sec){const S=BOT.state(),t0=S.t;let r=[1];while(S.t-t0<sec){for(let j=PAT[i++%PAT.length];j--;){r=BOT.step(1/30);if(r[0]<=0||r[2])return r;}dry();const t=S.t,h=heroYaw();if(h!=null&&!S.held.has('?'))hero.push([t,h]);each((id,y,k)=>{const e=room.enemies.find(e=>String(e.id)===id);if(!e||!(e.hp>0)||Math.hypot(e.x-player.x,e.y-player.y)>8)return;const key=id;let m=mobs.get(key);if(!m||t-m.S.at(-1)[0]>.3)mobs.set(key+(m?'@'+t:''),m={k,S:[]}),mobs.set(key,m);m.S.push([+t.toFixed(3),+y.toFixed(3)]);});}return r;},
+ // 곁의 적 가운데 3D 몸이 아직 안 뜬 이름(그림을 받을 시간을 주려고 묻는다)
+ lack(){dry();const has=new Set();each(id=>has.add(id));return [...new Set(room.enemies.filter(e=>e.hp>0&&(e.spawnState===undefined||e.spawnState==='active')&&Math.hypot(e.x-player.x,e.y-player.y)<9&&!has.has(String(e.id))).map(e=>e.name))];},
+ peek:()=>{let a;try{a=window.__STORYWORLD_MOB3D_R1410__.inspect();}catch(e){a=String(e);}const A=window.__STORYWORLD_BOSS3D_R1590__;return JSON.stringify({on:a.on,act:a.active,A:A&&Object.keys(A).join(),Ai:(()=>{try{const i=A.inspect();delete i.kinds;return JSON.stringify(i).slice(0,900)}catch(e){return String(e)}})(),tier:(()=>{try{return window.__STORYWORLD_MOBILE_TIER_R1023__.inspect()}catch(e){return null}})(),kids:three().scene.children.filter(o=>o.visible).map(o=>o.name).slice(0,30),inst:a.instances?.slice(0,5),keys:Object.keys(a),st:a.stats,foes:room.enemies.filter(e=>e.hp>0&&Math.hypot(e.x-player.x,e.y-player.y)<9).map(e=>e.name)}).slice(0,2500);},
+ out:()=>({hero,mobs:[...new Set(mobs.values())]})};})();

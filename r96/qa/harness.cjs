@@ -1,6 +1,6 @@
 'use strict';
 const fs=require('fs'),path=require('path'),vm=require('vm');
-const site=path.resolve(__dirname,'../hospital-three-pc/site');
+const site=path.resolve(process.env.SW_SITE||path.join(__dirname,'../hospital-three-pc/site'));/* SW_SITE = 다른 빌드로 견줄 때(R4290) */
 function createHarness(options={}){
 const html=fs.readFileSync(path.join(site,'index.html'),'utf8');
 const scripts=[...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/g)];
