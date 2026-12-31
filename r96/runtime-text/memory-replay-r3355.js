@@ -47,6 +47,11 @@ async function begin(id,tier=tierOf(id)){
  L.room=room;const n=sweep(stash);stats.started++;toast('이전 맵의 기억 · '+title(id)+' · '+TIER[tier]+'\n처음부터 다시 이어집니다.'+(n?' 두고 온 포인트 +'+n:''),4);saveGame(false);return true;}
 async function leave(){const L=cur();if(!L||!free())return false;const to=L.from;return await enterRegion(to,null,{layer:L0,fastTravelR63:true,difficultyR63:tierOf(to)})===true;}
 
+/* R4355(사용자 2026-12-31 "헬로 하다가 어려워서 이전 맵을 깨고 다시 갔는데 헬로 고정되어 있어서 진행이 어려운"): 이야기에서 지금 깰 차례인, 아직 못 깬 맵인가 */
+const unbeaten=id=>real(()=>{const r=regionById[id];return !!r?.records?.length&&!r.safe&&progress[L0][id]!==true&&firstPending(L0)?.id===id;});
+/* 그만두고 못 깬 맵으로 돌아갈 때도 난이도를 고른다. 취소하면 하던 다시 하기가 이어진다 */
+function back(){const L=cur();if(!L||!free())return false;return unbeaten(L.from)?window.__STORYWORLD_PROGRESSION_R71__.openDifficulty(L.from,null,{layer:L0,fastTravelR63:true}):leave();}
+
 // ── 묻는 창 ──
 const TIER={easy:'이지',normal:'노말',hard:'하드',hell:'헬'};
 function ask(id){stats.asked++;
@@ -66,8 +71,8 @@ const travelBase=travel;travel=function(d,...a){
  return travelBase.call(this,d,...a);};
 const enterBase=enterRegion;enterRegion=async function(id,from=null,o={}){
  const L=cur();if(o?.memoryR3355||!L?.progress||o?.restore&&id===L.id||id===L.id&&(o?.layer||layer)===L0){
-  /* 다시 깬 맵에서 앞으로 나갈 때는 두고 온 맵이다: 난이도를 다시 묻지 않는다 */
-  if(o?.r72Portal==='next'&&room&&again.has(room)&&visited.has(keyOf(id))&&!o.fastTravelR63)o={...o,fastTravelR63:true};
+  /* 다시 깬 맵에서 앞으로 나갈 때: 이미 깬 맵이면 그냥 걸어가고, 아직 못 깬 맵이면 처음처럼 난이도를 고른다(R4355) */
+  if(o?.r72Portal==='next'&&room&&again.has(room)&&visited.has(keyOf(id))&&!o.fastTravelR63&&!unbeaten(id))o={...o,fastTravelR63:true};
   return enterBase.call(this,id,from,o);}
  const old=end();let ok=false;try{ok=await enterBase.call(this,id,from,o);return ok;}finally{if(ok!==true&&zone===old.id&&room===old.room)resume(old);else stats.left++;}};
 const completeBase=completeRegion;completeRegion=function(id,...a){
@@ -103,7 +108,7 @@ const worldBase=showWorld;showWorld=function(...a){return real(()=>worldBase.app
 const menuBase=showMenu;showMenu=function(...a){const r=menuBase.apply(this,a);try{const box=$('panel')?.querySelector('.actions');if(box&&started&&!storyScene&&story()){
   const add=(id,text,fn)=>{if($(id)?.isConnected&&$('panel').contains?.($(id)))return;const b=document.createElement('button');b.id=id;b.type='button';b.textContent=text;b.onclick=fn;box.appendChild(b);};
   const stop=()=>{toast('전투가 끝난 뒤에 갈 수 있습니다.',2);return false;};
-  const t=target();if(cur())add('memoryLeaveR3355',LOST.has(cur().id)?'다시 하기 그만두기':'그만두기(보상 없음)',async()=>{if(!free())return stop();closePanel(true);return leave();});
+  const t=target();if(cur())add('memoryLeaveR3355',LOST.has(cur().id)?'다시 하기 그만두기':'그만두기(보상 없음)',async()=>{if(!free())return stop();closePanel(true);return back();});
   else if(t)add('memoryBackR3355','이전 맵의 기억으로',()=>free()?ask(t):stop());}}catch(e){fail(e);}return r;};
 /* 문 이름표: 다시 할 수 있는 맵이면 '이전 맵의 기억' */
 if(typeof drawExits==='function'){const base=drawExits;drawExits=function(...a){const t=G(target,null);if(!t||t==='cult04')return base.apply(this,a);const c=ctx,own=Object.prototype.hasOwnProperty.call(c,'fillText'),ft=c.fillText;/* 문 앞에 서면 영웅의 체력 줄과 겹쳐 이 문의 두 줄만 조금 내린다 */let mx=null;c.fillText=function(t,x,y,...r){const s=String(t),n=s.replace(/^이전 시작점 · /,'이전 맵의 기억 · ');if(n!==s)mx=x;else if(x===mx&&/ · 이동$/.test(s)&&G(()=>matchMedia('(pointer:coarse)').matches,false))return;/* 휴대폰은 화면 단추가 같은 말을 한다(EGO 표시와도 겹쳤다) */return ft.call(this,n,x,x===mx?y+16:y,...r);};try{return base.apply(this,a);}finally{if(own)c.fillText=ft;else delete c.fillText;}};}

@@ -21191,7 +21191,15 @@
     "frame-room-r4090.js",
     "hurt-edge-r4091.js",
     "mob-bold-r4201.js",
-    "mob-strike-hand-r4200.js"
+    "mob-strike-hand-r4200.js",
+    "blade-core-r4036.js",
+    "feel-tuner-r4310.js",
+    "hero-clear-r4037.js",
+    "assets/r2700/fireball.webp",
+    "assets/r2700/h_fire.webp",
+    "map-tier-r4355.js",
+    "poise-r4231.js",
+    "power-flow-r4230.js"
   ],
   "mediaPaths": [
     "assets/final42-r88/effects/081/atlas.png",
@@ -22266,5 +22274,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "a711cd292c4146cfbc6ed3dac622a4acb65e1f2a90cda75f2cda49d1e9756a5f"
+  "runtimeManifestSHA256": "743d196ff53b94292ff8bbb1f07f402da8b38878b4fea8fd14eca16e071a2194"
 }
