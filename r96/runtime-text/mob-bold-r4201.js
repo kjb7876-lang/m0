@@ -19,12 +19,12 @@ const fly={aim:{back:.18,down:-.09,lean:12,twist:10,head:-4,tip:20,plant:false},
 /* 몹마다: aim·land·end·hit 를 덮어쓴다. false 면 그 자리는 원래 동작 그대로 */
 const TABLE={};
 const each=(names,q)=>names.split(',').forEach(n=>TABLE[n]=q);
-const SWORD={aim:{back:.12,twist:30,lean:9},end:{back:-.11,down:.05,lean:-13,twist:-26,arm:[-.12,.06,1,.6],blade:[-.10,.02,1,.7]},hit:{arm:[.8,.1,.5,.4],blade:[.6,.55,.6,.5]}},STAFF={aim:{arm:[.35,.80,.25,.8],still:true},hit:{arm:[.6,.1,.75,.35],still:true},end:{arm:[-.1,-.3,.9,.3],still:true}};
+const /* 칼을 쥔 손은 몸 바깥 옆으로 빼고 날은 허리 옆으로 지나 적을 향한다(몸을 뚫지 않게) */SWORD={aim:{back:.12,twist:26,lean:9,arm:[.80,-.45,-.40,.9],blade:[.12,.03,1,.95]},end:{back:-.11,down:.05,lean:-13,twist:-26,arm:[-.12,.06,1,.6],blade:[-.10,.02,1,.7]},hit:{arm:[.8,.1,.5,.4],blade:[.6,.55,.6,.5]}},STAFF={aim:{arm:[.35,.80,.25,.8],still:true},hit:{arm:[.6,.1,.75,.35],still:true},end:{arm:[-.1,-.3,.9,.3],still:true}};
 each('erosionSentry,webBoundGuard,homeSexton,bucklerComrade,stitchedHerald,pilgrimDemon,pillarCaster,coatRestrainer,corridorScream,lampAngel,vialCarrier,fallenGuard',{});
 each('pursuerAngel,namelessComrade,marketSuspect',SWORD);each('homeBrazier,bogMage',STAFF);
 const low=(k,q)=>{const t={...TABLE[k]};for(const n in q)t[n]=t[n]===false?false:{...(t[n]||{}),...q[n]};TABLE[k]=t;};
-/* 옷자락·날이 땅에 닿아 있는 몹은 덜 낮춘다 */low('homeBrazier',{aim:{down:-.01},hit:{down:-.01,arm:null},end:{down:0},land:{down:0}});low('homeSexton',{aim:{down:-.02},hit:{down:0}});low('pillarCaster',{aim:{back:.13,down:.05,lean:20,tip:6,twist:6,arm:[.85,.62,-.30,.9]}});low('bogMage',{aim:{down:-.04},hit:{down:-.10},end:{down:-.02}});
-each('sentryAngel',{aim:{arm:[...COCK,.6],blade:[.1,.12,1,.95],back:.13},end:{arm:[-.10,-.05,1,.45],blade:[-.10,-.05,1,.6],back:-.10,lean:-8},hit:STAFF.hit});
+/* 옷자락·날이 땅에 닿아 있는 몹은 덜 낮춘다 */low('homeBrazier',{aim:{down:-.01},hit:{down:-.01,arm:null},end:{down:0},land:{down:0}});low('coatRestrainer',{aim:{back:.03,down:0},hit:{back:.08,down:.01}});low('homeSexton',{aim:{down:-.02},hit:{down:0}});low('pillarCaster',{aim:{back:.13,down:.05,lean:20,tip:6,twist:6,arm:[.85,.62,-.30,.9]}});low('bogMage',{aim:{down:-.04},hit:{down:-.10},end:{down:-.02}});
+each('sentryAngel',{aim:{arm:[.95,-.10,-.28,.85],blade:[.10,.05,1,.95],back:.13,twist:14},land:{arm:[.9,-.1,.5,.8],blade:[-.1,0,1,1]},end:{arm:[.8,-.05,.7,.8],blade:[-.1,-.05,1,1],back:-.10,lean:-8},hit:STAFF.hit});
 each('rootTracker,swampTracker,ramDemon',{aim:false,end:{arm:null,twist:-26,lean:0,down:0,back:-.07}});low('swampTracker',{end:{twist:-14,back:-.04},land:{lean:-5,down:0}});each('rootRetainer,pillarGargoyle,infectedMedic,drugCraver,memoryCarrier',{aim:false});
 each('ashMoth,swampSpirit,circleAngel,clothWatcher,prideMask,glassWraith2,denialRemnant,ruinCore,refusalMask,superegoEroded',{fly:true});
 /* 얼굴이 곧 몸인 가면은 하늘을 보지 않게 조금만 젖힌다 */TABLE.refusalMask={fly:true,aim:{tip:4,lean:0,head:0,twist:14,back:.22,down:-.10},hit:{tip:6,lean:4,head:4,twist:24,back:.24,down:-.12},land:{tip:-3,lean:0},end:{tip:-2,lean:0}};
@@ -48,7 +48,7 @@ function add(R,T,P,w,H,side,both,lag=w){if(!P||!(Math.abs(w)>1e-4))return;const 
   b.copy(at(o)).addScaledVector(c,k).applyMatrix4(o.parent.matrixWorld.clone().invert());o.position.copy(b);o.updateWorldMatrix(false,true);}}
  const n=R.spine.length||1;for(const o of R.spine){rot(o,Y,ts*(P.twist||0)*w/n);rot(o,X,-(P.lean||0)*w/n);}
  if(!R.spine.length&&R.hips){rot(R.hips,Y,ts*(P.twist||0)*w*.5);rot(R.hips,X,-(P.lean||0)*w*.5);}
- rot(R.head,X,-(P.head||0)*lag);
+ rot(R.head,X,-(P.head||0)*lag);if(R.arm.R[0])rot(R.head,Y,-ts*(P.twist||0)*w*.5);/* 사람 몸: 몸을 비틀어도 얼굴은 적을 본다(네발·거미는 몸을 트는 것이 곧 공격) */
  const swing=(s,v)=>{const [u,h]=R.arm[s];if(!v||!u||!h)return;const k=sx(s),was=P.still&&h.getWorldQuaternion(new T.Quaternion());aim(u,at(h).sub(at(u)),new T.Vector3(v[0]*k,v[1],v[2]),v[3]*w);if(was){h.parent.getWorldQuaternion(p);h.quaternion.copy(p.invert()).multiply(was);h.updateWorldMatrix(false,true);}};
  const point=()=>{const B=P.blade,h=R.arm[S][1],g=R.tip;if(!B||!h||!g)return;const e=a.fromArray(g.local).applyMatrix4(R.by[g.bone].matrixWorld).clone().sub(at(h));if(e.length()<H*.12)return;aim(h,e,new T.Vector3(B[0]*sx(S),B[1],B[2]),B[3]*w);};
  if(both){swing('L',P.arm);swing('R',P.arm);}else{swing(S,P.arm);swing(S==='L'?'R':'L',P.off);point();}
