@@ -43,3 +43,9 @@
 | medieval_wood | Poly Haven (https://polyhaven.com/a/medieval_wood) | CC0-1.0 | diff 66a36635dc3f2db6, 747,216, nor 90b0ce551282d558, 827,061 |
 | rosewood_veneer1 | Poly Haven (https://polyhaven.com/a/rosewood_veneer1) | CC0-1.0 | diff b4d36340d33b5bc8, 836,142, nor d5a37dd3cfeb5575, 327,517 |
 | rust_coarse_01 | Poly Haven (https://polyhaven.com/a/rust_coarse_01) | CC0-1.0 | diff 369f69eb86a7dcc4, 845,196, nor 08ae69576b453b09, 763,053 |
+
+## R4010 기억사수 얼굴 바탕 모양 (toyxyz, CC BY 4.0)
+
+- 바탕: Anime Character AI Guide by toyxyz (https://github.com/toyxyz/Anime-Character-AI-Guide) 의 Face_Lab 얼굴 모양. 모델·안내서는 CC BY 4.0(https://creativecommons.org/licenses/by/4.0/), 도구 코드는 MIT.
+- 변경: 원화의 눈·코·입·턱 자리에 맞추고, 아래 얼굴·코·입술·눈두덩을 새로 깎고 세모를 줄였습니다. 피부·눈 그림과 머리카락, 목은 새로 만들었습니다.
+- 게임 파일: `r96/runtime-text/assets/r1600/gunner-3d.glb`(게임과 함께 나가는 표기는 같은 폴더의 `CREDITS.md`).
