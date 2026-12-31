@@ -37550,7 +37550,7 @@
     {
       "path": "assets/r1600/CREDITS.md",
       "bytes": 775,
-      "sha256": "b37b80ea4e9d165e8f432623e274ecf81a101597e8b81f2951b03b888e14ebca"
+      "sha256": "a82058da19539443ba8d24deaeb3452d8a8653d8b931927abc047e6dfbf80388"
     },
     {
       "path": "assets/r1600/ego-3d.glb",
@@ -37564,8 +37564,8 @@
     },
     {
       "path": "assets/r1600/gunner-3d.glb",
-      "bytes": 1429244,
-      "sha256": "843ccf06f2606e7fcdc06e94aea1c42ff9ba55c472709dccec7f7b9b49a2d059"
+      "bytes": 1430784,
+      "sha256": "eb06e9d784ae27b0cb5aff705493fb10b65569844f0b557992846be2cf2f6478"
     },
     {
       "path": "assets/r1600/gunner-flash.webp",
@@ -108834,7 +108834,7 @@
     }
   ],
   "fileCount": 21766,
-  "totalBytes": 3139501990,
+  "totalBytes": 3139503530,
   "webHTMLSha256": "13a5daa6db6d3fbb87e674969eccee7675ca6e470aed05897c35527455749c6c",
   "largest": [
     {
