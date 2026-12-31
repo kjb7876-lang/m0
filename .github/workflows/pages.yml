@@ -1811,6 +1811,7 @@ jobs:
           node r96/qa/r3600/feet-cpu-check.cjs
           node r96/qa/r3601/all-spirits-3d-cpu-check.cjs
           node r96/qa/r4160/hands-cpu-check.cjs
+          node r96/qa/r4160/reel-cpu-check.cjs
           node r96/qa/r3159/leave-in-light-cpu-check.cjs
           node r96/qa/r2657/first-size-cpu-check.cjs
           # R3220~R3234 기믹을 풀면 보스가 무너진 것이 한눈에 보인다, 스토리텔러와 순찰자의 제 큰 동작
