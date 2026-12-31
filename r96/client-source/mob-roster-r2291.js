@@ -108,7 +108,7 @@ function keep(path,tint,row,image){const key=path+'@r2291-'+tint;stats.baked++;/
 const phone=()=>{try{return !!window.matchMedia?.('(pointer:coarse)')?.matches;}catch(_){return false;}};
 /** 몹이 자리에 설 때: 그 몹의 색 입힌 시트를 줄 세운다 */
 function ahead(q){if(!q||phone()||JOBS.has(q.as+'@'+q.tint))return;const D=artOf(q.as);if(!D)return;JOBS.set(q.as+'@'+q.tint,1);
- for(const k of ['idle_side','walk_side','walk_down','walk_up','hit_side',...Object.keys(D.sheets)]){const path=D.sheets[k]?.path;if(!path)continue;const key=path+'@r2291-'+q.tint;if(!JOBS.has(key)&&!PAINT.has(key))JOBS.set(key,{path,tint:q.tint,where:typeof room==='object'?room:null,waits:0});}
+ const only=window.__STORYWORLD_MOB_DIR_ART_R1377__?.onlySheet?.(D);/* R4031 3D 몹은 서 있는 시트만 받는다 */for(const k of only?[only]:['idle_side','walk_side','walk_down','walk_up','hit_side',...Object.keys(D.sheets)]){const path=D.sheets[k]?.path;if(!path)continue;const key=path+'@r2291-'+q.tint;if(!JOBS.has(key)&&!PAINT.has(key))JOBS.set(key,{path,tint:q.tint,where:typeof room==='object'?room:null,waits:0});}
  if(!aheadOn){aheadOn=true;setTimeout(work,16);}}
 function work(){let again=false;try{const now=()=>performance.now(),t0=now(),A=decoder(),here=typeof room==='object'?room:null;if(madeWhere!==here){madeWhere=here;madeHere=0;}/* 지역마다 AHEAD_MAX 장까지: 옛 지역 것은 keep 이 오래된 것부터 버린다 */
   for(const [key,j] of [...JOBS]){if(j===1)continue;if(PAINT.has(key)||j.where!==here||madeHere>=AHEAD_MAX){JOBS.delete(key);continue;}
