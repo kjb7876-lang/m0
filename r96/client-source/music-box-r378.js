@@ -15,10 +15,10 @@
 (()=>{'use strict';
 if(window.__STORYWORLD_MUSIC_BOX_R378__)return;
 const REV='R378-music-box-1',KEY='storyworld.r378.orgel',ZONE='dreamRest',INDEX='assets/r308/bgm/index.json';
-const RANGE=1.7,OBJ_GUARD=2.4,FADE=.8,FRAME=.16,HEIGHT=60,ORGEL_Y=.76/*상자 가운데 높이(그림 바닥에서 비율)*/;
+const RANGE=1.7,OBJ_GUARD=2.4,FADE=.8,NEW=window.__STORYWORLD_LEFT2D_R4015__?.table?.()||null,NEW_BOX=window.__STORYWORLD_LEFT2D_R4015__?.tower?.()||null/* R4015: 입체 모형을 구운 새 그림(없거나 꺼져 있으면 옛 그림) */,FRAME=NEW?.step||.16,HEIGHT=NEW?.height||60,ORGEL_Y=NEW?.boxAt||.76/*상자 가운데 높이(그림 바닥에서 비율)*/;
 // 세상 그림: 쉼터 탁자(R105 Drive prop-table) 위에 오르골을 올린 8장. 창 그림: 오르골만 크게 8장(작은 화면에서도 발레리나가 보이게).
-const FRAMES=[0,1,2,3,4,5,6,7].map(i=>'assets/r378/table-orgel-'+i+'.webp');
-const CLOSE=[0,1,2,3,4,5,6,7].map(i=>'assets/r378/orgel-'+i+'.webp');
+const FRAMES=NEW?.frames||[0,1,2,3,4,5,6,7].map(i=>'assets/r378/table-orgel-'+i+'.webp');
+const CLOSE=NEW_BOX?.frames||[0,1,2,3,4,5,6,7].map(i=>'assets/r378/orgel-'+i+'.webp');
 let on=true;try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&s.on===false)on=false;}catch(_){}
 const stats={frames:0,placed:0,opens:0,closes:0,plays:0,pauses:0,nexts:0,prevs:0,picks:0,autoClose:0,muted:0,interacts:0,passed:0,errors:0,blocked:0};let lastError=null;
 const fail=e=>{stats.errors++;lastError=String(e?.stack||e?.message||e).slice(0,240);};
@@ -90,7 +90,7 @@ function step(){const t=now(),dt=Math.min(.25,Math.max(0,t-state.clock));state.c
   if(state.v>0)state.v=Math.max(0,state.v-k);
   else{if(!el.paused)el.pause();if(state.g<1)state.g=Math.min(1,state.g+k);}}
  if(document.hidden&&!el.paused)el.pause();
- if(panel){const img=panel.querySelector('.doll img'),src=state.want&&state.v>0?CLOSE[Math.floor((t-state.openedAt)/FRAME)%CLOSE.length]:CLOSE[0];if(img&&img.getAttribute('src')!==src)img.setAttribute('src',src);}
+ if(panel){const img=panel.querySelector('.doll img'),src=state.want&&state.v>0?CLOSE[Math.floor((t-state.openedAt)/(NEW_BOX?.step||FRAME))%CLOSE.length]:CLOSE[0];if(img&&img.getAttribute('src')!==src)img.setAttribute('src',src);}
  const s=G(()=>settings,{bgm:0}),tr=idx?.tracks?.[state.track];el.volume=Math.max(0,Math.min(1,(s.bgm||0)*(tr?.gain??.6)*state.v));}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&!el.paused)el.pause();});
 
@@ -153,7 +153,7 @@ try{if(typeof drawProp==='function'){const base=drawProp;drawProp=function(p,...
    const q=project(p.x,p.y),u=project(p.x+1,p.y),cell=Math.max(8,Math.hypot(u.x-q.x,u.y-q.y)),z=typeof zoom==='number'?zoom:1,lit=state.open?1:.42;
    const breathe=state.open?.82+.18*Math.sin(t*1.25):1;
    ctx.save();try{ctx.globalCompositeOperation='lighter';
-    for(const[rr,col,al]of[[1.8,'255,176,96',.07],[1.45,'255,160,180',.07],[1.2,'255,206,140',.09]]){ctx.globalAlpha=al*lit*breathe;ctx.fillStyle='rgb('+col+')';ctx.beginPath();ctx.ellipse(q.x,q.y-HEIGHT*z*ORGEL_Y,cell*rr*.62,cell*rr*.36,0,0,Math.PI*2);ctx.fill();}
+    for(const[rr,col,al]of[[1.8,'255,176,96',.07],[1.45,'255,160,180',.07],[1.2,'255,206,140',.09]]){ctx.globalAlpha=al*lit*breathe;ctx.fillStyle='rgb('+col+')';ctx.beginPath();ctx.ellipse(q.x+HEIGHT*z*(NEW?.boxX||0),q.y-HEIGHT*z*ORGEL_Y,cell*rr*.62*(NEW?.glow||1),cell*rr*.36*(NEW?.glow||1),0,0,Math.PI*2);ctx.fill();}
    }finally{ctx.restore();}
    const res=base.call(this,p,...rest);
    const near=!state.open&&nearOrgel();

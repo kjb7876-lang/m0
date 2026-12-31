@@ -65,7 +65,7 @@ function play(k){try{if(typeof sound==='function')sound(k);}catch(_){}}
 function shakeBy(v){try{if(typeof shake==='number')shake=Math.max(shake,v);}catch(_){}}
 function deal(e,v,kind){if(!e||hiddenActor(e)||!canHit(e)||!(v>0))return false;inner++;try{const r=hitEnemy(e,v*M1207(HERO),{kind:'r948-'+kind,friendly:true,owner:'hero',sourceHero:HERO,r948:true});if(r!==false)stats.hits++;return r;}catch(err){fail(err);return false;}finally{inner--;}}
 function stateOf(o){let s=owners.get(o);if(!s){s={lastRoll:-1e9,readyAt:-1e9};owners.set(o,s);ownerCount++;}return s;}
-function preload(){if(preloaded)return;preloaded=true;try{if(typeof addImage==='function'&&typeof readyImage==='function')for(const p of [...ORGEL,FLY,HIT,BURST,M03,M04,M07,M10,M10A,M10B,M05])if(!readyImage(p))addImage(p);}catch(err){fail(err);}}
+function preload(){if(preloaded)return;preloaded=true;try{if(typeof addImage==='function'&&typeof readyImage==='function')for(const p of [...(tower3d()?.frames||ORGEL),FLY,HIT,BURST,M03,M04,M07,M10,M10A,M10B,M05])if(!readyImage(p))addImage(p);}catch(err){fail(err);}}
 // ---- 홀림(엔진 moveActor, 벽 존중) ----------------------------------------------------------------
 function charm(e,o){if(major(e)||hiddenActor(e))return;if(charms.some(c=>c.e===e))return;stats.charmed++;e.cd=Math.max(Number(e.cd)||0,CHARM_CD);
  charms.push({e,o:{x:o.x,y:o.y},left:CHARM_DIST,v:CHARM_DIST/CHARM_T,until:T()+CHARM_T+.05});}
@@ -229,7 +229,9 @@ function drawCloud(x,t){const {z,T1,AH}=scale(),u=t-x.t0,q=project(x.x,x.y),a=Ma
    const br=1+.07*Math.sin(t*2.2+i),px=q.x+hx*S*.5*br,py=cy+hy*S*.5*br+S*.04,r=AH*(.26+.06*Math.sin(t*1.7+i*1.3));
    ctx.save();try{ctx.globalAlpha*=a*.55;ctx.fillStyle=`rgba(${i%3?PINK:PINK_HOT},.6)`;ctx.beginPath();ctx.arc(px,py,r,0,Math.PI*2);ctx.fill();}finally{ctx.restore();}glow(px,py,r*1.7,i%3?PINK:PINK_HOT,a*.7);}
   glow(q.x,cy,S*.45,ROSE,a*.5);});}
-function orgelFrame(t,x){return ORGEL[Math.floor((t-x.t0)/.12)%8];}
+// R4015(사용자 2026-12-31 "오르골탑 3d화"): 입체 모형을 구운 새 칸. 없거나 꺼져 있으면 옛 그림
+const tower3d=()=>window.__STORYWORLD_LEFT2D_R4015__?.tower?.()||null;
+function orgelFrame(t,x){const N=tower3d();return N?N.frames[Math.floor(Math.max(0,t-x.t0)/N.step)%N.frames.length]:ORGEL[Math.floor((t-x.t0)/.12)%8];}
 function drawTower(x,t){const {z,T1,AH}=scale(),u=t-x.t0,q=project(x.x,x.y),pop=u<.35?1+.18*Math.sin(u/.35*Math.PI):1,grow=Math.min(1,u/.2),a=u>TOWER_LIFE-.5?Math.max(0,(TOWER_LIFE-u)/.5):1,h=AH*1.6*pop*grow,id='r948:tower:'+x.t0.toFixed(2);
  // R988 MH-10a 등장(0.64초) → MH-10 받침 빛 반복 → MH-10b 퇴장(마지막 0.64초). 고리 윗줄은 오르골 뒤, 아랫줄(앞 테·보석)은 오르골 앞.
  const ap=u<AURA_IN?{p:M10A,f:fIdx(u,8),a:1}:u>TOWER_LIFE-AURA_IN?{p:M10B,f:fIdx(u-(TOWER_LIFE-AURA_IN),8),a:1}:{p:M10,f:Math.floor(Math.max(0,u-AURA_IN)*SFPS)%24,a},A0=AURA[ap.p],ak=AH*1.9/A0.w;
@@ -238,11 +240,11 @@ function drawTower(x,t){const {z,T1,AH}=scale(),u=t-x.t0,q=project(x.x,x.y),pop=
  else sc({id:id+':ring',kind:'effect',pxfSide:'hero',x:x.x,y:x.y,groundAligned:true},()=>{ring(q,AH*.85,ROSE,Math.max(1.5,3*z),a*.8);ring(q,AH*.62,SILVER,Math.max(1,1.5*z),a*.6);
   for(let i=0;i<4;i++){const an=t*.9+i*Math.PI/2;paintNote(q.x+Math.cos(an)*AH*.74,q.y+Math.sin(an)*AH*.37,AH*.22,a*.7,false);}});
  sc({id:id+':box',kind:'effect',pxfSide:'hero',x:x.x,y:x.y+.02},()=>{glow(q.x,q.y-h*.55,h*.75,PINK,a*.55);ctx.save();try{ctx.globalAlpha*=a;ctx.globalCompositeOperation='source-over';
-  const p=orgelFrame(t,x);let done=false;try{const row=typeof readyImage==='function'?readyImage(p):null;
+  const p=orgelFrame(t,x),top=q.y-h*(tower3d()?.foot||1)/* 새 그림은 상자 바닥 한가운데가 자리 */;let done=false;try{const row=typeof readyImage==='function'?readyImage(p):null;
    // 엔진 sprite 는 화면 설정(픽셀 형태·톤)을 거쳐 작고 흐리게 나와서, 오르골 그림은 원본을 바로 그린다(발 = 상자 바닥 중앙).
-   if(row&&row.image){const b=row.crop||{w:row.image.naturalWidth||262,h:row.image.naturalHeight||360},w=h*b.w/b.h;if(b.x!=null)ctx.drawImage(row.image,b.x,b.y,b.w,b.h,q.x-w/2,q.y-h,w,h);else ctx.drawImage(row.image,q.x-w/2,q.y-h,w,h);
+   if(row&&row.image){const b=row.crop||{w:row.image.naturalWidth||262,h:row.image.naturalHeight||360},w=h*b.w/b.h;if(b.x!=null)ctx.drawImage(row.image,b.x,b.y,b.w,b.h,q.x-w/2,top,w,h);else ctx.drawImage(row.image,q.x-w/2,top,w,h);
     // 어두운 맵에서 묻히지 않게 같은 그림을 'lighter' 로 옅게 한 번 더(따뜻한 쉼터 빛 = 안전 신호)
-    const pv=ctx.globalCompositeOperation;ctx.globalCompositeOperation='lighter';ctx.globalAlpha*=.14;if(b.x!=null)ctx.drawImage(row.image,b.x,b.y,b.w,b.h,q.x-w/2,q.y-h,w,h);else ctx.drawImage(row.image,q.x-w/2,q.y-h,w,h);ctx.globalCompositeOperation=pv;done=true;}
+    const pv=ctx.globalCompositeOperation;ctx.globalCompositeOperation='lighter';ctx.globalAlpha*=.14;if(b.x!=null)ctx.drawImage(row.image,b.x,b.y,b.w,b.h,q.x-w/2,top,w,h);else ctx.drawImage(row.image,q.x-w/2,top,w,h);ctx.globalCompositeOperation=pv;done=true;}
    else if(typeof addImage==='function')addImage(p);}catch(err){fail(err);}
   if(!done){const w=h*.73,bh=h*.42;ctx.fillStyle=`rgba(${ROSE_DK},.97)`;ctx.fillRect(q.x-w/2,q.y-bh,w,bh);ctx.fillStyle=`rgba(${ROSE},.95)`;ctx.fillRect(q.x-w/2+2*z,q.y-bh+2*z,w-4*z,bh*.45);
    ctx.strokeStyle=`rgba(${SILVER},.9)`;ctx.lineWidth=Math.max(1,1.5*z);ctx.beginPath();ctx.moveTo(q.x-w/2,q.y-bh);ctx.lineTo(q.x-w/2+w*.08,q.y-h);ctx.lineTo(q.x+w/2-w*.08,q.y-h);ctx.lineTo(q.x+w/2,q.y-bh);ctx.stroke();

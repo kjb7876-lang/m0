@@ -159,11 +159,11 @@ function camera(base,self,args,dt){if(raw!==null&&G(()=>zoom===shown,false))zoom
  joltStep(dt);const X=cam.x+sx+jolt.x,Y=cam.y+sy+jolt.y;let r;if(p&&(X||Y)){const a=p.x,b=p.y;p.x=a+X;p.y=b+Y;try{r=base.apply(self,args);}finally{p.x=a;p.y=b;}}else r=base.apply(self,args);
  if(cam.z!==1&&G(()=>zoom>0,false)){raw=zoom;zoom=shown=raw*cam.z;}return r;}
 /* 심장 소리: 게임이 이미 연 소리 장치가 있을 때만 */
-function thump(v){try{const s=settings;if(!s.sound||!(+s.volume>0))return;const A=typeof audioContext!=='undefined'?audioContext:null;if(!A||A.state!=='running')return;const t=A.currentTime;
+function thump(v){if(window.__STORYWORLD_SOUND_SPACE_R4120__?.stage?.('heart',v))return;try{const s=settings;if(!s.sound||!(+s.volume>0))return;const A=typeof audioContext!=='undefined'?audioContext:null;if(!A||A.state!=='running')return;const t=A.currentTime;
  for(const[d,k]of[[0,1],[.17,.62]]){const o=A.createOscillator(),g=A.createGain();o.type='sine';o.frequency.setValueAtTime(68,t+d);o.frequency.exponentialRampToValueAtTime(34,t+d+.22);g.gain.setValueAtTime(.0001,t+d);g.gain.exponentialRampToValueAtTime(clamp(+s.volume)*.5*v*k,t+d+.015);g.gain.exponentialRampToValueAtTime(.0001,t+d+.34);o.connect(g).connect(A.destination);o.start(t+d);o.stop(t+d+.4);}}catch(_){}}
 
 /* 뿌리가 땅을 가르는 소리: 낮게 거른 잡음 한 번 */
-let grit=null;function rumble(v,d=.7){try{const s=settings;if(!s.sound||!(+s.volume>0))return;const A=typeof audioContext!=='undefined'?audioContext:null;if(!A||A.state!=='running')return;if(!grit||grit.sampleRate!==A.sampleRate){grit=A.createBuffer(1,A.sampleRate,A.sampleRate);const q=grit.getChannelData(0);let l=0;for(let i=0;i<q.length;i++){l+=((Math.random()*2-1)-l)*.22;q[i]=l*(Math.random()<.02?2.4:1);}}
+let grit=null;function rumble(v,d=.7){if(window.__STORYWORLD_SOUND_SPACE_R4120__?.stage?.('rumble',v,d))return;try{const s=settings;if(!s.sound||!(+s.volume>0))return;const A=typeof audioContext!=='undefined'?audioContext:null;if(!A||A.state!=='running')return;if(!grit||grit.sampleRate!==A.sampleRate){grit=A.createBuffer(1,A.sampleRate,A.sampleRate);const q=grit.getChannelData(0);let l=0;for(let i=0;i<q.length;i++){l+=((Math.random()*2-1)-l)*.22;q[i]=l*(Math.random()<.02?2.4:1);}}
  const t=A.currentTime,n=A.createBufferSource(),f=A.createBiquadFilter(),g=A.createGain();n.buffer=grit;f.type='lowpass';f.frequency.setValueAtTime(900,t);f.frequency.exponentialRampToValueAtTime(140,t+d);g.gain.setValueAtTime(clamp(+s.volume)*.55*v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);n.connect(f).connect(g).connect(A.destination);n.start(t,Math.random()*.2,d);}catch(_){}}
 
 // ── 무대 배치 ── 단위는 바닥 칸, 높이 1 = 한 칸. 화면 위쪽(뒤)은 x+y 가 작은 쪽
