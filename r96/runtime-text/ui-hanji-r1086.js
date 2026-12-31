@@ -106,16 +106,21 @@ function backLum(el,panel,memo){const chain=[];let e=el,out=PAPER_L;
 const hasText=el=>{const ns=el.childNodes||[];for(let i=0;i<ns.length;i++){const n=ns[i];if(n.nodeType===3&&/\S/.test(n.nodeValue||''))return true;}return false;};
 /* R3570: 눈에 보이는 글자색은 color 가 아니라 채움색이다(둘이 다르면 흰 글씨로 굳었다) */
 const seen=el=>{const c=getComputedStyle(el);return rgb(c.webkitTextFillColor)||rgb(c.color);};
-let lastScan=0,pending=false;
-function scan(){pending=false;try{const root=document.documentElement;if(!root||!root.classList.contains(CLS))return;const panel=document.getElementById('panel');if(!panel||!panel.querySelectorAll)return;
+let lastScan=0,pending=false,waits=0;
+/* R3958: 바탕색이 번지는 동안(단추 .15초) 재면 아직 비치는 바탕을 보고 검은 단추 위 밝은 글씨를 먹색으로 굳혔다(쓰러짐 창의 '쉼터로 돌아가기'가 안 보임) → 그 칸은 다 번진 뒤 잰다 */
+function fading(){const m=new Set();try{for(const a of document.getAnimations?.()||[])if(a.playState==='running'&&/background|color|fill/.test(a.transitionProperty||'')&&a.effect?.target)m.add(a.effect.target);}catch(_){}return m;}
+const under=(el,panel,m)=>{for(let e=el;e;e=e.parentElement){if(m.has(e))return true;if(e===panel)break;}return false;};
+function scan(again){pending=false;if(again!==true)waits=0;try{const root=document.documentElement;if(!root||!root.classList.contains(CLS))return;const panel=document.getElementById('panel');if(!panel||!panel.querySelectorAll)return;
   if(panel.getClientRects&&!panel.getClientRects().length)return;
-  const all=panel.querySelectorAll('*'),memo=new Map(),n=Math.min(all.length,3000);stats.scans++;lastScan=Date.now();
+  const all=panel.querySelectorAll('*'),memo=new Map(),n=Math.min(all.length,3000),mid=fading();let left=false;stats.scans++;lastScan=Date.now();
   for(let i=0;i<n;i++){const el=all[i];if(!el||!el.getAttribute)continue;const tag=el.tagName;if(tag==='IMG'||tag==='CANVAS'||tag==='SVG'||tag==='svg'||tag==='INPUT'||tag==='SELECT'||tag==='TEXTAREA'||tag==='OPTION')continue;
     const had=el.getAttribute(ATTR);if(!had&&!hasText(el))continue;
+    if(mid.size&&under(el,panel,mid)){left=true;continue;}
     const back=backLum(el,panel,memo),want=back<.3?'paper':'ink';
     if(had){if(had!==want){const fg=seen(el);if(fg&&ratio(lum(fg),back)<4.5)el.setAttribute(ATTR,want);}continue;}
     const fg=seen(el);if(!fg)continue;
-    if(ratio(lum(fg),back)<4.5){el.setAttribute(ATTR,want);stats.fixed++;}}}catch(e){fail(e);}}
+    if(ratio(lum(fg),back)<4.5){el.setAttribute(ATTR,want);stats.fixed++;}}
+  if(left&&waits++<8)setTimeout(()=>scan(true),120);}catch(e){fail(e);}}
 // 창 내용이 바뀌면 그리기 전에 바로 한 번, 잇달아 바뀌면 0.15초에 한 번만
 function request(){try{if(Date.now()-lastScan>150){scan();return;}if(pending)return;pending=true;setTimeout(scan,160);}catch(e){fail(e);}}
 function apply(){try{const root=document.documentElement;if(!root)return;const want=on&&root.classList.contains(BASE);
