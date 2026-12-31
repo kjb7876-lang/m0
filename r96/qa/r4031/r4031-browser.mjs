@@ -1,0 +1,21 @@
+// R4031 화면 확인: 같은 판에서 "한 장만 받기" 켬/끔을 견준다. 받은 2D 몹 그림, 3D 몸의 키, 그래픽이 끊긴 뒤 2D 로 이어지는지.
+//  SW_URL=…/m0/ LITE=on|off D3=1|0 ZONES=dist00,u204 LOSE=1 BOSS=1 SAMONG=1 NOGLB=1 SHOT=앞이름 node r4031-browser.mjs
+import {createRequire} from 'node:module';const {chromium}=createRequire(import.meta.url)('playwright');
+const E=process.env,U=E.SW_URL,Z=(E.ZONES||'dist00').split(','),lite=E.LITE||'on',d3=E.D3!=='0';
+const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});const c=await b.newContext({viewport:{width:640,height:360}});
+await c.addInitScript(([l,d])=>{try{localStorage.setItem('storyworld.r4031.lite',l);localStorage.setItem('storyworld.r1396.mob3d',d?'on':'off');if(!d)localStorage.setItem('storyworld.r3490.pick2d','on');}catch(_){}},[lite,d3]);
+const p=await c.newPage();if(E.NOGLB)await p.route(/\.glb/,r=>r.abort());const errs=[];let got=new Map();p.on('pageerror',e=>errs.push(String(e.message).slice(0,140)));p.on('response',r=>{const q=new URL(r.url()).pathname;if(/\.webp$/.test(q))got.set(q.replace('/m0/',''),+(r.headers()['content-length']||0));});
+await p.goto(U+'?mob3d96='+(d3?1:0),{timeout:120000});const skip=()=>p.evaluate(()=>{for(let i=0;i<200&&storyScene;i++)advanceScene();if(modal&&!storyScene)closePanel(true);});
+await p.locator('#campaignNew54').click({timeout:120000});await p.locator('#slotConfirmR73').click();await p.waitForFunction(()=>started&&!loading,null,{timeout:120000});await skip();
+await p.evaluate(()=>window.__STORYWORLD_CHEAT777__.activate('777'));await p.waitForFunction(()=>!loading,null,{timeout:120000});
+const state=()=>p.evaluate(()=>{const A=__STORYWORLD_MOB_DIR_ART_R1377__,M=__STORYWORLD_MOB3D_R1410__,B=__STORYWORLD_BOSS3D_R1590__,I=M.inspect(),s=A.inspect().stats,sheets=new Set();for(const e of room.enemies){const D=A.entryOf(e);for(const S of Object.values(D?.sheets||{}))sheets.add(S.path);}
+ const n={};for(const e of room.enemies){if(!(e.hp>0))continue;const k=M.body3d?.(e)+'/'+B.body3d?.(e);n[k]=(n[k]||0)+1;}
+ return {three:!!__STORYWORLD_PHASE1__?.controller?.state?.three,mobs:room.enemies.length,n,sheets:[...sheets],lite:s.lite31|0,filled:s.filled31|0,err:A.inspect().lastError||'',size:Object.fromEntries(I.instances.filter(i=>i.targetU).map(i=>[i.id,[i.kind,i.targetU,i.cell]])),shown:I.shown,failed:I.failed,boss:Object.fromEntries(Object.entries(B.inspect().live).filter(([,v])=>v.visible).map(([k,v])=>[k,+(+v.target).toFixed(1)]))};});
+for(const z of Z){got=new Map();if(E.SAMONG)await p.evaluate(z=>{__STORYWORLD_SAMONG_R103__.goZone(z);},z);else await p.evaluate(async z=>{await window.__STORYWORLD_CHEAT777__.go(z,'STORY');const P=window.__STORYWORLD_PROGRESSION_R71__;if(P&&P.difficultyState().open){P.selectDifficulty('normal');await P.confirmDifficulty();}},z);await p.waitForTimeout(E.SAMONG?6000:500);await p.waitForFunction(()=>!loading,null,{timeout:90000});await skip();
+ await p.evaluate(B=>{window.__t0=time;window.__iv&&clearInterval(window.__iv);window.__k=0;window.__boss=B;window.__iv=setInterval(()=>{for(let k=0;k<200&&storyScene;k++)advanceScene();player.maxHp=player.hp=1e9;const L=room.enemies.filter(e=>e.hp>0),e=(window.__boss&&L.find(e=>e.boss))||L[(window.__k++*5)%Math.max(1,L.length)];if(e&&window.__boss&&e.boss){if(window.__k<3){e.x=player.x-1.6;e.y=player.y;}e.awake=true;}else if(e){player.x=e.x+1.6;player.y=e.y;e.awake=true;}},2500);},!!E.BOSS);
+ await p.waitForTimeout(+(E.SEC||20)*1000);const S=await state(),mob=new Set(S.sheets);let n=0,B=0,all=0;for(const [q,l] of got){all+=l;if(mob.has(q)){n++;B+=l;}}const sheets=S.sheets.length;delete S.sheets;
+ console.log(JSON.stringify({z,lite,d3,sheets,gotSheets:n,sheetMB:+(B/1e6).toFixed(2),webpMB:+(all/1e6).toFixed(1),...S,errs:errs.length}));
+ if(E.SHOT)await p.screenshot({path:E.SHOT+'-'+z+'.png'});
+ if(E.LOSE){await p.evaluate(()=>{clearInterval(window.__iv);const g=document.getElementById('phase1-webgl');(g.getContext('webgl2')||g.getContext('webgl')).getExtension('WEBGL_lose_context').loseContext();});
+  for(const w of [700,2500,6000]){await p.waitForTimeout(w);const q=await state();delete q.sheets;delete q.size;console.log('끊긴 뒤',w,JSON.stringify(q));if(E.SHOT)await p.screenshot({path:E.SHOT+'-lost'+w+'.png'});}}}
+console.log('오류',JSON.stringify([...new Set(errs)].slice(0,4)));await b.close();
