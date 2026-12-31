@@ -20960,6 +20960,22 @@
     "assets/mob3d/r3853-late-footsteps.glb",
     "death-retry-r3958.js",
     "assets/r1600/CREDITS.md",
+    "assets/r3770/archive.webp",
+    "assets/r3770/banquet.webp",
+    "assets/r3770/blueprint.webp",
+    "assets/r3770/breach.webp",
+    "assets/r3770/feast.webp",
+    "assets/r3770/folded.webp",
+    "assets/r3770/gilt.webp",
+    "assets/r3770/halves.webp",
+    "assets/r3770/lastpage.webp",
+    "assets/r3770/mat.webp",
+    "assets/r3770/nightile.webp",
+    "assets/r3770/onyx.webp",
+    "assets/r3770/quilt.webp",
+    "assets/r3770/railway.webp",
+    "assets/r3770/setts.webp",
+    "assets/r3770/wetcrete.webp",
     "frame-room-r4090.js"
   ],
   "mediaPaths": [
@@ -22035,5 +22051,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "56527d9c93df157590b1113aa68ec081f1c54ece8fc6cb85a31de4a5f7f1341d"
+  "runtimeManifestSHA256": "9df40cd93b3f873c44e0bfc3903766779847728bef3fd4e99288a2ea90398d28"
 }
