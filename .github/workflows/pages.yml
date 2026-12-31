@@ -1671,6 +1671,8 @@ jobs:
           node r96/qa/r3100/r3100-first-arrow-cpu-check.cjs
           node r96/qa/r3101/r3101-release-wrist-cpu-check.cjs
           node r96/qa/r3104/r3104-lauren-r-cpu-check.cjs
+          node r96/qa/r4152/r4152-lauren-third-cut-cpu-check.cjs
+          node r96/qa/r4153/r4153-face-after-back-off-cpu-check.cjs
           # R4010 기억사수 새 얼굴(두 눈, 두건과 머리카락, 목, 나머지 몸 그대로, 출처 표기)
           node r96/qa/r4010/r4010-gunner-face-cpu-check.cjs
           node r96/qa/r4011/r4011-gunner-eyes-cpu-check.cjs

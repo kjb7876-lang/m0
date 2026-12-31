@@ -37600,7 +37600,7 @@
     {
       "path": "assets/r1600/lauren-motion.bin",
       "bytes": 238608,
-      "sha256": "33ca206b2081f02deb404f834804b67678b6ebb3fc3503da8e0319158a6ed820"
+      "sha256": "a4cb47c9facb502c24cbd10a0bdacb5d940a258b947cd33010903c66e37442ea"
     },
     {
       "path": "assets/r1600/michaela-3d.glb",
@@ -106199,8 +106199,8 @@
     },
     {
       "path": "hero-motion-r1600.js",
-      "bytes": 42790,
-      "sha256": "6c75dc0fa0604a67dba6b9b2beb57b4ed83d8f33cc29303515ed987efeb52d09"
+      "bytes": 43452,
+      "sha256": "9e77267c360d4202177b6eadc06968088ff78c04c6493f01193e20b584455192"
     },
     {
       "path": "hero-motion-r895.js",
@@ -109259,7 +109259,7 @@
     }
   ],
   "fileCount": 21851,
-  "totalBytes": 3141620569,
+  "totalBytes": 3141621231,
   "webHTMLSha256": "10270ea793e14954d22839752113015e2ee50b72328163e8aeeac1bcea2b0049",
   "largest": [
     {
