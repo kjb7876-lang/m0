@@ -1679,6 +1679,8 @@ jobs:
           node r96/qa/r4143/r4143-hwando-body-cpu-check.cjs
           HWANDO_BODY=r1583 node r96/qa/r4144/r4144-hwando-stroke-cpu-check.cjs
           printf '%s\n' A B C D E F G | xargs -P4 -I{} node r96/qa/r4145/r4145-hwando-defence-cpu-check.cjs {}
+          printf '%s\n' A B C D | xargs -P4 -I{} node r96/qa/r4146/r4146-hwando-openers-cpu-check.cjs {}
+          HWANDO_BODY=r1583 node r96/qa/r4147/r4147-hwando-skill-stroke-cpu-check.cjs
           node r96/qa/r2575/r2575-stop-now-cpu-check.cjs
           node r96/qa/r2571/r2571-ink-band-cpu-check.cjs
           node r96/qa/r2571/r2571-hwando-hurt-cpu-check.cjs

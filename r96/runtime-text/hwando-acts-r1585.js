@@ -138,7 +138,11 @@ function update(){const p=G(()=>player,null),now=clock();if(!p||!fin(now))return
  if(act&&act.name==='e'&&act.A===ACTS.e&&act.row&&now-act.at<.32){const r=record(p,act.at-extra)?.row;if(r&&r!==act.row){act.row=null;const b=r.target&&r.origin?prey(r.origin,r.target):null;if(b){act.A=act.face!==null&&Math.abs(wrap(Math.atan2(b.x-p.x,b.y-p.y)-act.face))<PI/4?ACTS.e7s:ACTS.e7;act.boss=b;}}}
  if(slide){if(p.moving)slide.k*=Math.exp(-(slide.run?22:12)*dt);if(now-slide.at>slide.T||slide.k<.01)slide=null;}
  if(p.moving&&act)act.run=true;
+ const o=act&&FIRST[act.name];if(o)cue={p,move:o,hold:act.name==='d',from:act.name==='d'?(old&&old.guard?old.held:now)/* 막은 채 이어 벨 때마다 같은 칼이 나오지 않게 막기를 켠 때로 본다 */:act.at,at:now};
  was={p,now,x:p.x,y:p.y,hp:p.hp,guard:!!p.guard,held:p.guard?old&&old.guard?old.held:now:null/* 막기를 켠 때 */};return p;}
+// ── 첫 칼(R4146) ── 비켜서 낮게 쥔 칼은 그대로 옆으로 쓸고, 받아쳐 머리 위에 남은 칼은 내려치고, 가로로 받친 칼은 되돌려 쓴다. 그 자세가 끝난 지 .3초 안이고, 그 뒤로 아직 한 번도 안 벴을 때만
+const FIRST={f:'sweep',p:'chop',b:'backsweep',n:'backsweep',d:'backsweep'};let cue=null;
+const opener=(now,last)=>{const t=now+extra;return on&&cue&&cue.p===G(()=>player,null)&&!(cue.hold&&cue.p.guard)/* 막기를 켠 채(자동 막기) 베면 예전 차례대로 */&&t-cue.at<=.3&&t>=cue.at-1e-6&&!(fin(last)&&last+extra>=cue.from-1e-6)?cue.move:null;};
 // 미끄러지는 동안 그려지는 몸이 게임 자리에서 벗어난 만큼(모델 m, 세계 x·z)
 const slip=now=>{if(!slide)return null;const u=clamp((now-slide.at)/slide.T,0,1),k=(1-u)*(1-u)*(1+.6*u)*slide.k;return [slide.x[0]*k,slide.x[1]*k];},drift=()=>slide?slip(was.now):null;
 // 마디 고르기 → 베기나 자세
@@ -157,5 +161,5 @@ function current(x){try{const p=update();if(!p)return null;if(!act){if(rest&&(re
   act.aim=x.base+more-view-(act.run||act.face===null&&!act.boss||act.stay?0:spin(t));return {id:act.id,tau:t,extra:more,yawAt:act.run?null:A.yaw?spin:act.boss?turned:null,feet:A.feet,base:A.base,stand:!!A.stand,hurt:!!A.hurt,gap:A.gap,...pick(A,t,act.id)};}catch(e){fail(e);act=null;return null;}}
 // 지금 기술의 n 번째 베기(1부터)에서 칼끝이 지나는 길. 영웅 자리에서 게임 칸 [x, y, 높이] 다섯. 3D 몸이 그 기술을 그리고 있지 않으면 null(그리는 쪽은 예전 그림으로)
 function path(n){try{if(!on||!act||!fin(act.aim)||!was||!(Math.abs(clock()-was.now)<.25))return null;const L=PATHS[act.name],q=L&&(act.run?L.run:L.still)[n-1];if(!q)return null;const s=Math.sin(act.aim)*CELL,c=Math.cos(act.aim)*CELL;return q.map(([a,h,b])=>[a*s-b*c,a*c+b*s,h*CELL]);}catch(e){fail(e);return null;}}
-window.__STORYWORLD_HWANDO_ACTS_R1585__=Object.freeze({revision:REV,current,clock,path,/* R4145 */react:(p,kind,yaw)=>{if(!on||!ACTS[kind])return false;blow={p,kind,yaw};return true;},drift:()=>{try{return on&&update()?drift():null;}catch(e){fail(e);return null;}},/* 달리다 뛴 것인가: 그러면 다리는 게임 빠르기로 그냥 달린다 */gliding:()=>!!(on&&slide&&slide.run),on:()=>on,get falls(){return on;},set:v=>{on=!!v;G(()=>localStorage.setItem(KEY,on?'on':'off'));act=slide=rest=null;return on;},pure:Object.freeze({sense,memory,pick,curve,ACTS,keys,ARMS,CHOPPED,GUARD}),inspect:()=>({revision:REV,on,...stats,act:act&&{id:act.id,name:act.name,at:act.at,face:act.face},lastError})});
+window.__STORYWORLD_HWANDO_ACTS_R1585__=Object.freeze({revision:REV,current,clock,path,opener,/* R4145 */react:(p,kind,yaw)=>{if(!on||!ACTS[kind])return false;blow={p,kind,yaw};return true;},drift:()=>{try{return on&&update()?drift():null;}catch(e){fail(e);return null;}},/* 달리다 뛴 것인가: 그러면 다리는 게임 빠르기로 그냥 달린다 */gliding:()=>!!(on&&slide&&slide.run),on:()=>on,get falls(){return on;},set:v=>{on=!!v;G(()=>localStorage.setItem(KEY,on?'on':'off'));act=slide=rest=null;return on;},pure:Object.freeze({sense,memory,pick,curve,ACTS,keys,ARMS,CHOPPED,GUARD}),inspect:()=>({revision:REV,on,...stats,act:act&&{id:act.id,name:act.name,at:act.at,face:act.face},lastError})});
 })();
