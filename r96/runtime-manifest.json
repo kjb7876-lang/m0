@@ -104979,8 +104979,8 @@
     },
     {
       "path": "boss-identity-r1346.js",
-      "bytes": 33010,
-      "sha256": "e30b1bda3965e8b4787aacf56cdff76448645e9eb2f49dc8eef2c283f411c856"
+      "bytes": 33208,
+      "sha256": "a73b5144816001841dedc89249e7679939e14bbc5c183e8a8640dea8321738dc"
     },
     {
       "path": "boss-impact-r2950.js",
@@ -105044,8 +105044,8 @@
     },
     {
       "path": "boss-scene-attacks-r3050.js",
-      "bytes": 22640,
-      "sha256": "21874713ddfb7d2b3552ed35b893076bf90e84d492a7d99b5c461932a7890252"
+      "bytes": 22775,
+      "sha256": "3a5ff719144be102607fcc7d59d72d41a6bb1d8685d4790823d738711aa285db"
     },
     {
       "path": "boss-scene-attacks-r3051.js",
@@ -109344,8 +109344,8 @@
     },
     {
       "path": "strike-weight-r4128.js",
-      "bytes": 12991,
-      "sha256": "80f4f727b8dff8d4b58dc1fcf60369461a80028440f28482fc2f5904a3c73409"
+      "bytes": 14448,
+      "sha256": "913ba621d6558f3013e6cc26ff013dcdb711a168875c8ff801f0b08d2e8f5fbc"
     },
     {
       "path": "summon-follow-r1224.js",
@@ -109884,7 +109884,7 @@
     }
   ],
   "fileCount": 21976,
-  "totalBytes": 3143555321,
+  "totalBytes": 3143557111,
   "webHTMLSha256": "5170304454ea300c4895f34063f4fca7d352f519e1c2f68a10ba08dd1cff61af",
   "largest": [
     {

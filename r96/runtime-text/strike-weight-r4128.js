@@ -5,14 +5,15 @@
  *  수: 예고는 .45초 넘게 띄우고 3초에 넷까지. 가까운 적이 넷을 넘으면 큰 공격(.7초 이상)만.
  *  회복: 틱마다 조금씩 차오를 때 1초 남짓마다 울리던 회복음을 최대 체력의 8% 가 모이거나(2초에 한 번까지) 6초가 지날 때만. 한 번에 크게 회복하면 바로.
  *  R4131(타격 순간을 재던 작업의 부탁): 싸우는 동안에는 한 번에 크게 찰 때만 회복음. 간격에 걸려 소리가 없던 둘째 칼에 짧은 소리 r4131Tap. 보스 팔이 닿는 둔한 소리 r4131Blow_<wood|flesh|metal|stone> 는 부르는 쪽이 쓴다.
+ *  R4132: 보스 고유 기술(R1346)·장면 공격(R3050)은 e.attack 을 쓰지 않아 예고음이 없었다 → 그쪽이 시전하는 순간 cast(보스, 닿기까지 남은 초들, {scene}) 를 부른다. 예고음의 꼭대기가 첫 번째로 닿는 때에 오고, 제 소리가 없는 고유 기술은 닿는 소리(셋까지)도 낸다.
  * 판정·속도·체력·서사 음성은 그대로. 끄기: localStorage storyworld.r4128.weight='off'. 귀로 듣는 검증은 하지 못했다.
  * Canonical source; copied to runtime-text by scripts/sync-r99.py. */
 (()=>{'use strict';
 if(typeof window==='undefined'||window.__STORYWORLD_STRIKE_WEIGHT_R4128__)return;
 let on=true;try{on=localStorage.getItem('storyworld.r4128.weight')!=='off';}catch(_){}
-const G=(f,d)=>{try{const v=f();return v===undefined?d:v;}catch(_){return d;}},stats={layered:0,taps:0,plain:0,tells:0,swings:0,crowded:0,heals:0,healsHeld:0,errors:0};let lastError=null;const fail=e=>{stats.errors++;lastError=String(e&&e.message||e).slice(0,200);};
+const G=(f,d)=>{try{const v=f();return v===undefined?d:v;}catch(_){return d;}},stats={layered:0,taps:0,lands:0,plain:0,tells:0,swings:0,crowded:0,heals:0,healsHeld:0,errors:0};let lastError=null;const fail=e=>{stats.errors++;lastError=String(e&&e.message||e).slice(0,200);};
 const fin=Number.isFinite,DIR='assets/r4128/sfx/',MATS=['flesh','metal','stone','wood','glass','shade'],TYPES=['blade','beast','shade','doom','shot'],RISES=Object.freeze([.4,.7,1.1,1.6]);
-const RULE=Object.freeze({near:9,shot:14,few:4,heavy:.7,gap:.45,window:3,most:4,late:.035,body:Object.freeze({l:1.1,h:1.7}),cache:40,heal:.08,healGap:2,healWait:6,fight:3,tap:.07,tapGap:.16});
+const RULE=Object.freeze({near:9,shot:14,few:4,heavy:.7,gap:.45,window:3,most:4,late:.035,body:Object.freeze({l:1.1,h:1.7}),cache:40,heal:.08,healGap:2,healWait:6,fight:3,tap:.07,tapGap:.16,land:.3,lands:3});
 
 // ── 재질 ── 보스는 타격 그림(R2950)과 같은 표
 const BOSS={ember:'stone',bark:'wood'},RE=[['glass',/유리|거울|결정|약병|립스틱|웃는 가면/],['stone',/가고일|석상|조각상|기둥(?!\s?(주문사|화염술사))|돌(?!격)/],
@@ -62,6 +63,15 @@ function scan(){const list=G(()=>room.enemies,null);if(!Array.isArray(list)||qui
    else if(s.told&&!s.swung){s.swung=true;if(left>-.1){stats.swings++;say('r4128Swing_'+(major(e)||W>=RULE.heavy?'h':'l'),e);}}}
   else if(r&&!a){tell(e,s,r,true,near,t);s.left=r;}}}
 
+const casts=[];
+function cast(e,leads,o){if(!on||!e||typeof e!=='object'||!Array.isArray(leads))return;const t=G(()=>time,0),at=[];for(const v of leads.filter(v=>fin(v)&&v>=0&&v<30).sort((a,b)=>a-b))if(!at.length||t+v-at[at.length-1]>=RULE.land)at.push(t+v);
+ if(!at.length)return;const i=casts.findIndex(c=>c.e===e);if(i>=0)casts.splice(i,1);casts.push({e,at:at.slice(0,o?.scene?1:RULE.lands),first:at[0],scene:!!o?.scene,s:{left:0},from:t});if(casts.length>6)casts.shift();}
+const THUD={flesh:'flesh',metal:'metal',wood:'wood'};
+function castStep(){if(!casts.length)return;const t=G(()=>time,0),list=G(()=>room.enemies,null);if(quiet())return;
+ for(let i=casts.length-1;i>=0;i--){const c=casts[i];if(t<c.from-.01||!Array.isArray(list)||!list.includes(c.e)||!plain(c.e)){casts.splice(i,1);continue;}
+  const left=c.first-t;if(left>0)tell(c.e,c.s,left,false,0,t);while(c.at.length&&t>=c.at[0]-.001){const late=t-c.at.shift();if(!c.scene&&late<.1){stats.lands++;say('r4131Blow_'+(THUD[materialOf(c.e)]||'stone'),c.e);}}
+  if(!c.at.length&&left<=0)casts.splice(i,1);}}
+
 // ── 회복음 ── 지난번 울린 뒤로 차오른 양을 모은다
 let hpSeen=null,healed=0,jump=0,healAt=-1e9;
 function track(){const h=G(()=>player.hp,null);if(fin(h)){if(hpSeen!==null&&h>hpSeen)healed+=jump=h-hpSeen;hpSeen=h;}}
@@ -84,7 +94,7 @@ if(on){apply();
  const go=()=>{
   if(typeof audioBuffer==='function'){const b=audioBuffer;audioBuffer=function(path){if(cur&&typeof path==='string'&&RANG.test(path)){const e=cur;rangAt=G(()=>time,0);if(!bodied&&HIT.test(path))try{bodied=true;return strike(q=>b.call(this,q),path,e);}catch(err){fail(err);}}return b.apply(this,arguments);};}
   if(typeof sound==='function'){const b=sound;sound=function(kind){if(kind==='swHeal'){let ok=true;try{ok=healOk();}catch(err){fail(err);}if(!ok)return Promise.resolve();}return b.apply(this,arguments);};}
-  if(typeof tick==='function'){const b=tick;tick=function(dt){const r=b.apply(this,arguments);try{track();scan();warm();}catch(err){fail(err);}return r;};}apply();};
+  if(typeof tick==='function'){const b=tick;tick=function(dt){const r=b.apply(this,arguments);try{track();scan();castStep();warm();}catch(err){fail(err);}return r;};}apply();};
  if(document.readyState==='complete')go();else addEventListener('load',go,{once:true});}
-window.__STORYWORLD_STRIKE_WEIGHT_R4128__=Object.freeze({enabled:()=>on,apply,pure:Object.freeze({materialOf,typeOf,rise,layer,RULE,RISES}),inspect:()=>({on,cached:mixed.size,stats:{...stats},lastError,directListeningVerified:false})});
+window.__STORYWORLD_STRIKE_WEIGHT_R4128__=Object.freeze({enabled:()=>on,apply,cast,pure:Object.freeze({materialOf,typeOf,rise,layer,RULE,RISES}),inspect:()=>({on,cached:mixed.size,stats:{...stats},lastError,directListeningVerified:false})});
 })();

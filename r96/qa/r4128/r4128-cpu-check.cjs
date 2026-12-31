@@ -82,6 +82,22 @@ T('R',()=>{const w=world(),e=mob('뿌리의 문지기',2,0,{hp:9e9});w.room.enem
  const M=world();vm.runInContext(src('sfx-mix-r993.js'),M);const c=k=>M.__STORYWORLD_SFX_MIX_R993__.category(k);for(const m of['wood','flesh','metal','stone']){const k='r4131Blow_'+m;ok(M.soundProfiles[k]?.length===2&&c(k)?.prio>=7&&c(k)?.cat==='보스','R9 보스가 치는 둔한 소리: '+k,c(k)?.target);for(const i of[1,2]){const f=F[`blow-${m}-${i}`];ok(!!f&&f.lowShare150<=.08&&f.body150to400>=.5&&f.harshShare2to5k<=.05,'R10 칼 소리와 헷갈리지 않게 낮고 둔하다: '+m+i,f&&[f.lowShare150,f.body150to400,f.harshShare2to5k]);}}
  ok(c('r4131Tap')?.target<c('r785Hit_hwando').target&&M.soundProfiles.r4131Tap?.length>=2,'R11 둘째 칼 소리는 첫 칼보다 작다',c('r4131Tap')?.target);ok(/\^r4131/.test(html),'R12 둘째 칼 소리는 첫 칼의 간격에 막히지 않는다');});
 
+// ── 보스 고유 기술의 예고(R4132) ──
+T('Z',()=>{const boss=()=>mob('지옥문 파수악마 우두머리',4,0,{boss:true,hp:9e9}),run=(leads,o,q={})=>{const w=world(),e=boss();w.room.enemies=[e,...(q.more||[])];w.go(.2);w.heard.length=0;const t0=w.time;w.A.cast?.(e,leads,o);if(q.after)q.after(w,e);w.go(q.s||4);return{w,e,H:w.heard.map(([t,k])=>[+(t-(t0-100)).toFixed(3),k])};},of=(H,re)=>H.filter(x=>re.test(x[1])),TL=/^r4128Tell_doom_(\d)/,LAND=/^r4131Blow_/,RS=[.4,.7,1.1,1.6];
+ let {H}=run([.85]);const t=of(H,TL);ok(t.length===1,'Z1 고유 기술에 예고음이 한 번 난다',H);ok(t.length===1&&Math.abs(t[0][0]+RS[TL.exec(t[0][1])[1]-1]-.85)<=.04,'Z2 예고음의 꼭대기가 닿는 순간에 온다',t);
+ const l=of(H,LAND);ok(l.length===1&&Math.abs(l[0][0]-.85)<=.04,'Z3 닿는 순간에 둔한 소리가 난다',l);
+ H=run([.9,1.3],{scene:true}).H;ok(of(H,TL).length===1&&of(H,LAND).length===0,'Z4 제 소리가 있는 장면 공격에는 예고음만',H);
+ H=run(Array.from({length:27},(_,i)=>.8+i*.05)).H;const m=of(H,LAND);ok(of(H,TL).length===1&&m.length>=2&&m.length<=3&&m.every((x,i)=>!i||x[0]-m[i-1][0]>=.29),'Z5 스물일곱 곳에 솟아도 닿는 소리는 셋까지, .3초 넘게 띄운다',m);
+ H=run([.85],undefined,{after:(w,e)=>{w.go(.5);e.hp=0;}}).H;ok(of(H,LAND).length===0,'Z6 보스가 쓰러지면 닿는 소리는 나지 않는다',H);
+ H=run([.85],undefined,{after:(w)=>{w.go(.05);w.room={id:'dist01',enemies:[]};}}).H;ok(H.length===0,'Z7 다른 방으로 넘어가면 나지 않는다',H);
+ H=run([.05]).H;ok(of(H,TL).length===0&&of(H,LAND).length===1,'Z8 피할 틈이 없으면 예고 없이 닿는 소리만',H);
+ let threw=null;try{for(const b of[[],null,undefined,[NaN],['x'],[-1],[Infinity]])run(b,undefined,{s:.5});const w=world();w.A.cast(null,[.8]);w.A.cast({},[.8]);w.go(1);}catch(e){threw=String(e);}ok(threw===null,'Z9 빈 값이나 이상한 값에도 멈추지 않는다',threw);
+ H=run([NaN,.8,-2,.8]).H;ok(of(H,TL).length===1&&of(H,LAND).length===1,'Z10 이상한 값만 버리고 나머지는 낸다',H);
+ {const w=world({'storyworld.r4128.weight':'off'}),e=boss();w.room.enemies=[e];w.A?.cast?.(e,[.85]);w.go(2);ok(w.heard.length===0,'Z11 끄면 나지 않는다',w.heard);}
+ {const w=world(),e=boss();w.room.enemies=[e];w.go(.2);w.heard.length=0;for(let i=0;i<40;i++)w.A.cast?.(e,[.85]);w.go(3);ok(w.heard.filter(h=>TL.test(h[1])).length<=4,'Z12 잇달아 불러도 3초에 넷까지',w.heard.length);}
+ ok(/STRIKE_WEIGHT_R4128__\?\.cast\?\./.test(src('boss-identity-r1346.js')),'Z13 고유 기술(R1346)이 부른다');ok(/STRIKE_WEIGHT_R4128__\?\.cast\?\./.test(src('boss-scene-attacks-r3050.js')),'Z14 장면 공격(R3050)이 부른다');
+ {const w=world(),e=boss();w.room.enemies=[e];w.hazards=[];w.effects=[];const seenCast=[];const g=w.__STORYWORLD_STRIKE_WEIGHT_R4128__;w.__STORYWORLD_STRIKE_WEIGHT_R4128__={...g,cast:(...a)=>{seenCast.push(a);}};w.drawEffect=()=>{};w.hurt=()=>true;w.blocked=()=>false;try{vm.runInContext(src('boss-identity-r1346.js'),w,{filename:'r1346'});const I=w.__STORYWORLD_BOSS_IDENTITY_R1346__;e.damage=20;const bad=[],lead={};for(const k of['dist00-boss','l305-boss','kair-great-03','l303-boss']){e.nativeId=k;seenCast.length=0;I.cast(e);const a=seenCast[0];if(!I.spec(e)?.sig||seenCast.length!==1||a[0]!==e||!(a[1].length>0)||!a[1].every(v=>v>=.2&&v<4))bad.push(k);else lead[k]=[a[1].length,+Math.min(...a[1]).toFixed(2)];}ok(bad.length===0,'Z15 실제 고유 기술 코드가 닿는 때를 넘긴다(네 가지 모양)',[bad,lead]);}catch(err){ok(false,'Z15 '+String(err.stack).slice(0,200));}}});
+
 // ── 실제 파일 이름으로(R4131): 앞의 검사는 옛 이름(r785/sfx/hit-hwando-1)만 써서, 지금 칼 영웅이 내는 r1476 소리에 몸통이 안 붙는 것을 못 잡았다 ──
 T('V',async()=>{const L=d=>fs.readdirSync(path.join(ROOT,'r96/runtime-text/assets',d,'sfx')).filter(f=>/^(rain-)?(bow)?hit(big)?-/.test(f)).map(f=>`assets/${d}/sfx/${f}`);
  const table=world();for(const n of['combat-sfx-r785.js','rain-hit-r1276.js','hero-sfx-r1476.js'])try{vm.runInContext(src(n),table);}catch(_){}try{table.setupAudio();}catch(_){}
