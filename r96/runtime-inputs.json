@@ -20976,7 +20976,7 @@
     "assets/r3770/railway.webp",
     "assets/r3770/setts.webp",
     "assets/r3770/wetcrete.webp",
-    "combat-view-r4180.js",
+    "solid-fx-r4035.js",
     "assets/r4180/index.json",
     "assets/r4180/map/cult01.webp",
     "assets/r4180/map/cult02.webp",
@@ -21041,7 +21041,8 @@
     "assets/r4180/map/u204.webp",
     "assets/r4180/map/u205.webp",
     "assets/r4180/map/u206.webp",
-    "assets/r4180/map/village.webp"
+    "assets/r4180/map/village.webp",
+    "combat-view-r4180.js"
   ],
   "mediaPaths": [
     "assets/final42-r88/effects/081/atlas.png",
@@ -22116,5 +22117,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "2696291d663af08323c5736241870996f944357b4ab70f745f5764cc29b4d4b6"
+  "runtimeManifestSHA256": "279cc27a2471aff1db2e73ed2c2e1575186a46980fae408911a43582c1eb3693"
 }
