@@ -38,9 +38,12 @@ vec3 r4050At(vec2 q){vec3 l=vec3(0.);vec2 u=(q-r451Box.xy)*r451Box.zw;if(u.x>0.&
 const HEAD=per=>AT()+(per?'':'varying vec3 r4050A;\n')+`// 타격 빛(R4052): 닿은 자리에서 퍼지는 점 하나. 그쪽을 보는 면이 밝아지고 가장자리가 먼저 탄다. w=0 이면 아무 일도 안 한다
 vec3 r4052Hit(vec3 c,vec3 n){if(r4052P.w<=0.)return c;vec3 s=r4052P.xyz-r4050P;float d=length(s),f=max(1.-d/r4052P.w,0.);if(f<=0.)return c;
  float k=max(dot((vec4(n,0.)*viewMatrix).xyz,s/max(d,.001))*.72+.28,0.),q=1.-clamp(abs(n.z),0.,1.);
- vec3 v=r4052C*(f*f*(3.-2.*f)*k)*(c*2.6+.12+.42*q*q);float h=max(.80-max(c.r,max(c.g,c.b)),0.);return c+v*(h/(h+max(v.r,max(v.g,v.b))+.001));/* 어두운 곳은 확 밝히고 이미 밝은 곳은 더 태우지 않는다 */}
+ vec3 v=r4052C*(f*f*(3.-2.*f)*k)*(c*2.6+.12+.42*q*q);float h=max(.77-max(c.r,max(c.g,c.b)),0.);return c+v*(h/(h+max(v.r,max(v.g,v.b))+.001));/* 어두운 곳은 확 밝히고 이미 밝은 곳은 더 태우지 않는다 */}
 // 몸 빛깔 지키기(R4053): 화면 전체에 색만 덮는 겹이 몸에서 할 일을 미리 거꾸로 해 둔다. 밝기는 그대로. 몹은 절반 남짓만(영웅이 먼저 읽히게)
 vec3 r4053Un(vec3 c,float self){float a=r4053K.w*mix(1.,.62,self),y=dot(c,vec3(.3,.59,.11));return clamp(y+((c-y)-a*r4053K.rgb*min(1.,min(y*r4053M.x,(1.-y)*r4053M.y)))/(1.-a),0.,1.);}
+// 서늘한 윗선은 어두운 몸에만: 이미 밝은 곳에 얹으면 하얗게 뜬다
+float r4053Sky(float m,float h){return mix(1.,clamp((.78-m)*2.2,0.,1.),h);}
+float r4053Calm(float y,float h,float self){return 1.-.22*h*self*smoothstep(.42,.70,y);}
 vec3 r4050Lit(vec3 c,vec3 n,float self){if(r451On<.5||r4050K.w<=0.)return r4052Hit(c,n);const vec3 Y=vec3(.2126,.7152,.0722);
  vec3 w=(vec4(n,0.)*viewMatrix).xyz;${per?`vec2 h=w.xz*${f(RULE.reach)};`:''}vec3 a=${per?'r4050At(r4050P.xz+h)':'gl_FrontFacing?r4050A:max(r4050C*2.-r4050A,0.)'},b=max(r4050C*2.-a,0.),e=r451Amb*mix(vec3(1.),r451StageDim.rgb,r451StageK)+(a+b)*.5;
  float l=dot(e,Y),la=dot(a,Y),lb=dot(b,Y),key=dot(n,vec3(-.48,.66,.58));
@@ -49,10 +52,10 @@ vec3 r4050Lit(vec3 c,vec3 n,float self){if(r451On<.5||r4050K.w<=0.)return r4052H
  g*=mix(1.,mix(${f(RULE.foot)},${f(RULE.head)},smoothstep(.05,1.35,r4050P.y))*mix(1.,mix(${f(RULE.form[0])},${f(RULE.form[1])},smoothstep(-.45,.75,key)),self),d);/* 머리와 어깨가 먼저 읽히고 발치로 갈수록 가라앉는다 */
  g*=1.+r4050K.y*clamp((la-lb)/(l+.12)*1.6,-.7,.8);c*=max(clamp(g,${f(RULE.low)},${f(RULE.high)}),max(${f(RULE.hero)}*(1.-self),max(self*mix(${f(RULE.low)},${f(RULE.lit)},smoothstep(-.10,.45,key)),mix(${f(RULE.dim)},${f(RULE.low)},smoothstep(${f(RULE.ink[0])},${f(RULE.ink[1])},dot(c,Y))))));
  float q=1.-clamp(abs(n.z),0.,1.);q*=q;c+=a/max(max(a.r,max(a.g,a.b)),.001)*(r4050K.z*q*smoothstep(.10,.90,la)*smoothstep(-.02,.30,la-lb*.8))*(1.-.6*max(c.r,max(c.g,c.b)));
- float h=r4053K.w>0.?clamp((r4053K.x-r4053K.z)*2.4,0.,1.):0.;/* 따뜻한 공기가 덮인 방일수록 1: 그늘 쪽 면은 서늘하게 식고 윗선에는 서늘한 하늘빛이 걸려, 몸이 불빛 바닥과 갈라진다(R4053) */
+ float h=r4053K.w>0.?clamp((r4053K.x-r4053K.z)*2.4,0.,1.)*smoothstep(-.02,.30,(e.r-e.b)/max(l,.001)):0.;/* 따뜻한 공기가 덮인 방에서 따뜻한 빛이 닿는 몸일수록 1(보랏빛·푸른빛이 닿으면 0): 그늘 쪽 면은 서늘하게 식고 윗선에는 서늘한 하늘빛이 걸려, 몸이 불빛 바닥과 갈라진다(R4053) */
  c=mix(c,dot(c,Y)*${v3(RULE.cool)},h*mix(${f(RULE.fillHero)},${f(RULE.fillMob)},self)*(1.-.75*smoothstep(-.05,.85,key)));
- c+=mix(e/max(l,.001),${v3(RULE.cool)},.9*h)*(mix(${f(RULE.sky)},mix(${f(RULE.skyHero)},${f(RULE.skyMob)},self),h)*r4050K.z*mix(q,sqrt(q),.5*h)*smoothstep(mix(.05,-.05,h),.65,w.y));
- c=r4052Hit(c,n);
+ c+=mix(e/max(l,.001),${v3(RULE.cool)},.9*h)*(mix(${f(RULE.sky)},mix(${f(RULE.skyHero)},${f(RULE.skyMob)},self),h)*r4050K.z*mix(q,sqrt(q),.5*h)*smoothstep(mix(.05,-.05,h),.65,w.y)*r4053Sky(max(c.r,max(c.g,c.b)),h));
+ c=r4052Hit(c,n);c*=r4053Calm(dot(c,Y),h,self);
  return c;}
 `;
 // 끼울 자리: 영웅은 밝은 끝을 누르기 바로 앞(제 눈·보석 빛 뒤), 몹은 색 다듬기까지 끝난 뒤
