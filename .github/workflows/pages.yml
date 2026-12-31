@@ -1024,6 +1024,7 @@ jobs:
           node r96/qa/r3460/place-check.cjs
           node r96/qa/r3480/r3480-cpu-check.cjs
           node r96/qa/r3490/r3490-cpu-check.cjs
+          node r96/qa/r4031/r4031-cpu-check.cjs
           node r96/qa/r3491/r3491-cpu-check.cjs
           node r96/qa/r3451/r3451-theme-check.cjs
           node r96/qa/r2291/r2291-3d-cpu-check.cjs
@@ -2833,6 +2834,7 @@ jobs:
           pids=(); for i in 1 2 3; do node r96/qa/r3420/r3420-play-check.cjs skills $i/3 & pids+=($!); done; for p in "${pids[@]}"; do wait "$p"; done
           node r96/qa/r3440/r3440-cpu-check.cjs
           node r96/qa/r3570/r3570-cpu-check.cjs
+          node r96/qa/r4180/r4180-cpu-check.cjs
       - name: R1740 큰 방 볼거리와 바닥 선 CPU 검사
         run: node r96/qa/r1740/r1740-sights-cpu-check.cjs
       - name: R1740 넓은 방에서도 올가미 대형이 조여 온다(CPU)
@@ -2929,6 +2931,7 @@ jobs:
           node r96/qa/r1700/r2088-small-costs-cpu-check.cjs
           node r96/qa/r1700/r2089-rewrap-cpu-check.cjs
           node r96/qa/r1700/r2090-mob-turns-cpu-check.cjs
+          node r96/qa/r4070/r4070-mob-solid-cpu-check.cjs
           node r96/qa/r2097/r2097-cpu-check.cjs
           node r96/qa/r1700/r2091-split-draw-cpu-check.cjs
           node r96/qa/r1700/r2092-split-plan-cpu-check.cjs
