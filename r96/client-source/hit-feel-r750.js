@@ -71,7 +71,7 @@ function addKick(e,killed){if(!prefs.on||!prefs.kick||reduced()||!solo())return;
  const t=nowMs();if(current(t)>=amp)return;kick.t0=t;kick.amp=amp;kick.dx=dx;kick.dy=dy;stats.kicks++;}
 function layers(){const out=[];if(typeof document==='undefined'||!document.getElementById)return out;for(const id of LAYERS){const el=document.getElementById(id);if(el&&el.style)out.push(el);}return out;}
 // R1421: 설정 창 '화면 반동 세기'(0~100%, 기본 100%) — feel-input-r1421.js 가 없거나 값이 이상하면 1.
-function shakeScale(){try{const v=window.__STORYWORLD_FEEL_R1421__?.shake?.();return typeof v==='number'&&Number.isFinite(v)?Math.max(0,Math.min(1,v)):1;}catch(_){return 1;}}
+function shakeScale(){try{const v=window.__STORYWORLD_FEEL_R1421__?.shake?.();return typeof v==='number'&&Number.isFinite(v)?Math.max(0,Math.min(3,v))/* 1을 넘는 것은 R4310 조절판에서만 */:1;}catch(_){return 1;}}
 function applyKick(){let s='';try{const idle=!(typeof started==='undefined'||started)||(typeof modal!=='undefined'&&modal)||(typeof loading!=='undefined'&&loading);
   const k=idle||!prefs.kick||reduced()?0:current(nowMs())*shakeScale();if(k>.05)s=(kick.dx*k).toFixed(2)+'px '+(kick.dy*k).toFixed(2)+'px';else{if(idle)kick.amp=0;if(!kick.applied)return;}}catch(e){fail(e);}
  for(const el of layers())el.style.translate=s;kick.applied=!!s;}

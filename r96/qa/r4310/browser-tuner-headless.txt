@@ -1,0 +1,11 @@
+63s PASS 공격 속도 막대를 오른쪽 끝까지 끌면 150% {"stop":100,"shake":100,"speed":150,"push":100}
+66s PASS 실제로 더 자주 친다(1.35~1.65배) {"r0":50,"r1":73}
+67s PASS 막대를 놓으면 키보드가 게임으로 돌아간다 "BODY"
+70s PASS 처음 값으로: 모두 100%, 간격도 원래 값 {"v":{"stop":100,"shake":100,"speed":100,"push":100},"i":0.48}
+77s PASS 멈칫 300%: 같은 5초에 게임 시간이 덜 흐른다 {"base":{"swings":12,"game":5,"push":0.821,"cam":1.67,"interval":0.48},"slow":{"swings":11,"game":3.9,"push":0.785,"cam":0,"interval":0.48}}
+81s PASS 원래와 비교하는 동안에는 원래 게임 시간 {"swings":14,"game":5,"push":0.947,"cam":0,"interval":0.48}
+97s PASS 흔들림·밀려남 300%가 화면과 몹 자리에 나온다 {"base":{"swings":12,"game":5,"push":0.821,"cam":1.67,"interval":0.48},"big":{"swings":13,"game":5,"push":1.155,"cam":5.05,"interval":0.48}}
+104s PASS 값 복사: 붙여 넣을 글이 담긴다 "손맛 값: 멈칫 100%, 화면 흔들림 300%, 공격 속도 100%, 밀려남 300% (환도)"
+108s PASS 접으면 작은 단추만 남는다 {"x":14,"y":262,"width":56,"height":36}
+108s PASS 오류 없음 {"i":{"revision":"R4310-feel-tuner-1","installed":true,"raw":false,"values":{"stop":100,"shake":300,"speed":100,"push":300},"left":0,"stats":{"holds":12,"errors":0},"lastError":null},"errs":[]}
+R4310 browser 10/10
