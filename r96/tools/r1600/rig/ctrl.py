@@ -69,6 +69,7 @@ class Ctrl:
             hold=W is not None and q.get('hold'+k,1)
             free=q.get('h'+k)
             if hold: at=G+W[:,1]*((s.w['gR'] if k=='R' else s.w['gL'])*sc - s.w['gR']*sc + q.get('sl'+k,0.))     # sl: the hand slides along the shaft
+            if hold and q.get('at'+k) is not None:at=np.array(q['at'+k],float)      # the hand closes round something else than the shaft (a bowstring)
             # clavicle follows the reach
             tgt=at if hold else np.array(free['p'],float)
             u=ch.T@(tgt-S0);ul=np.linalg.norm(u);u=u/ul;x_in=-u[0]*sg   # >0 = reaching across the body
@@ -80,7 +81,7 @@ class Ctrl:
             if hold:
                 wp=at-U(at-S)*.09
                 for _ in range(5):
-                    e,w_,dn,p=s.two_bone(S,wp,s.L['ua'+k],s.L['fa'+k],pole,sw=q.get('sw'+k,0.));a_=U(e-S);f_=U(w_-e);nn=np.cross(a_,f_);nn=U(nn) if np.linalg.norm(nn)>.02 else U(np.cross(p,dn));H,wp=grip_hand(k,at,W,fr(f_,nn)@rel)
+                    e,w_,dn,p=s.two_bone(S,wp,s.L['ua'+k],s.L['fa'+k],pole,sw=q.get('sw'+k,0.));a_=U(e-S);f_=U(w_-e);nn=np.cross(a_,f_);nn=U(nn) if np.linalg.norm(nn)>.02 else U(np.cross(p,dn));H,wp=grip_hand(k,at,q.get('W'+k,W),fr(f_,nn)@rel)
             else:
                 wp=np.array(free['p'],float);H=None
             e,w_,dn,p=s.two_bone(S,wp,s.L['ua'+k],s.L['fa'+k],pole,sw=q.get('sw'+k,0.));a=U(e-S);f=U(w_-e);nrm=np.cross(a,f);nrm=U(nrm) if np.linalg.norm(nrm)>.02 else U(np.cross(p,dn))
@@ -104,7 +105,10 @@ class Ctrl:
             piv=ball if pit>=0 else heel;ap=np.array([fx,lift,fz])+Fy@(piv-base)+Ff@(ank-piv)
             if q.get('a'+k) is not None:ap=np.array(q['a'+k],float)
             hipj=P[ix['Pelvis']]+pel@(s.p('Thigh_'+k)-s.p('Pelvis'));ko=q.get('k'+k,8.)
-            kd=rot((0,1,0),(fyaw*.65+q['pr'][0]*.35)+sg*ko)@np.array([0,0.12,1.]);kn,an,dn,p=s.two_bone(hipj,ap,s.L['th'+k],s.L['sh'+k],kd,soft=.992)
+            kd=rot((0,1,0),(fyaw*.65+q['pr'][0]*.35)+sg*ko)@np.array([0,0.12,1.]);kp=float(np.ravel(q.get('kp',0.))[0])      # kp 1: the knees point where the hips face (a body on the ground), not where the feet do
+            if kp:kd=kd*(1-kp)+pel@rot((0,1,0),sg*ko)@np.array([0,0,1.])*kp
+            if q.get('kd'+k) is not None:kd=np.array(q['kd'+k],float)      # the way to the knee is known
+            kn,an,dn,p=s.two_bone(hipj,ap,s.L['th'+k],s.L['sh'+k],kd,soft=.992)
             a=U(kn-hipj);f=U(an-kn);x=np.cross(f,a);x=U(x) if np.linalg.norm(x)>.03 else U(np.cross(dn,p));Th=fr(a,x);Sh=fr(f,x)
             # rest offset: legs stand slightly turned out in the bind pose; keep the shell orientation by matching the hinge
             put('Thigh_'+k,Th,hipj);put('Shin_'+k,Sh,kn);put('Knee_'+k,hinge_mid(Th,Sh,r.R[ix['Thigh_'+k]],r.R[ix['Shin_'+k]]),kn)

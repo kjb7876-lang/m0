@@ -60,6 +60,6 @@ function install(){try{if(typeof drawEnemy!=='function')return false;if(drawEnem
 // 뒤에 실린 오버레이가 감싸도 맨 바깥에 오도록 처음 몇 프레임만 다시 확인(최대 4번 — 상한 없는 재감싸기 금지)
 let checks=0;function pump(){checks++;if(drawEnemy&&!drawEnemy.__r1234&&stats.wraps<4)install();if(checks<120&&typeof requestAnimationFrame==='function')requestAnimationFrame(pump);}
 install();if(typeof requestAnimationFrame==='function')requestAnimationFrame(pump);
-window.__STORYWORLD_POS_STEADY_R1234__=Object.freeze({revision:REV,install,steady,
+window.__STORYWORLD_POS_STEADY_R1234__=Object.freeze({/* R4070: 그릴 자리만 셈한다(그리기 감싸개와 같은 값, 같은 순간에 여러 번 불러도 같다) */at:e=>on()&&!skip(e)&&fin(e.x)&&fin(e.y)?steady(stateOf(e),T(),e.x,e.y,e.hitTimer>0||e.knockTimer>0):[e.x,e.y],revision:REV,install,steady,
  inspect:()=>({revision:REV,on:on(),installed:typeof drawEnemy==='function'&&!!drawEnemy.__r1234,stats:{...stats},lastError})});
 })();
