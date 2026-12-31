@@ -105778,6 +105778,11 @@
       "sha256": "3916ae17113a585438f097e12a5a6de90f50c1e6c033f29e164d045a8dae9f0f"
     },
     {
+      "path": "hero-shadow-r4051.js",
+      "bytes": 9696,
+      "sha256": "d1efe94c94f6e520f3a12462014510a4135c2c370c8efab992ed1bd3e30999b6"
+    },
+    {
       "path": "hero-skills-r269.js",
       "bytes": 8371,
       "sha256": "94737bcf72686e17be53286fc10834921e899eb4c49a5bfba20b7ce137d0129b"
@@ -106104,8 +106109,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 6638768,
-      "sha256": "4acceabecf9454e8e63ab4b50d2300afa40133b349c90d61c79039bd611c05d3"
+      "bytes": 6638815,
+      "sha256": "4977783421b87c2660b07a18e37725ca3d9aaf94548b1c812eabf8b13d5108fc"
     },
     {
       "path": "ink-chars-r1090.js",
@@ -108748,9 +108753,9 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 21749,
-  "totalBytes": 3136777325,
-  "webHTMLSha256": "4acceabecf9454e8e63ab4b50d2300afa40133b349c90d61c79039bd611c05d3",
+  "fileCount": 21750,
+  "totalBytes": 3136787068,
+  "webHTMLSha256": "4977783421b87c2660b07a18e37725ca3d9aaf94548b1c812eabf8b13d5108fc",
   "largest": [
     {
       "path": "index.html",
