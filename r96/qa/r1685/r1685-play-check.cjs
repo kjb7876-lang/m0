@@ -40,7 +40,7 @@ const ZONES=['dist03','dist01','ep1b01','murder04','u204','kair06','cult05','las
   await step(8,()=>{const L=run(`${FOE}.map(e=>[window.__STORYWORLD_DUEL_R1685__.state(e),!!e.attack&&!e.attack.committed])`);for(const [s,a] of L)if(s==='open'){open++;if(a)struck++;}});run('window.__undo()');
   ok('⑥ 흘려진 공격 뒤에는 몸이 무너지고, 그동안 새로 치지 못한다',open>5&&struck===0&&run('window.__STORYWORLD_DUEL_R1685__.inspect().stats.opens')>before,{open,struck});
   /* 끄면 예전처럼 몰려온다(이 검사가 정말 재는지) */
-  run('window.__STORYWORLD_DUEL_R1685__.set({on:false})');await enter('dist03');await step(1);const off=await watch(12);ok('⑦ 끄면 예전처럼 셋 넘게 한꺼번에 친다',off.peak>3,off);run('window.__STORYWORLD_DUEL_R1685__.set({on:true})');
+  /* R4241: 몹이 셋까지만 서면 넷이 함께 칠 수 없다 → 이 대조만 몹을 줄이는 둘(R3740·R4240)을 끄고 새 방에서 잰다(⑨ 와 같은 방식) */run('window.__STORYWORLD_SMALL_FIGHTS_R4240__?.set({on:false});window.__STORYWORLD_MOB_DENSITY_R3740__?.set({on:false});world={}');run('window.__STORYWORLD_DUEL_R1685__.set({on:false})');await enter('dist03');await step(1);const off=await watch(12);ok('⑦ 끄면 예전처럼 셋 넘게 한꺼번에 친다',off.peak>3,off);run('window.__STORYWORLD_SMALL_FIGHTS_R4240__?.set({on:true});window.__STORYWORLD_MOB_DENSITY_R3740__?.set({on:true});world={}');run('window.__STORYWORLD_DUEL_R1685__.set({on:true})');
   /* 몰려오는 싸움은 그대로 */
   const S=run("Object.keys(window.__STORYWORLD_DREAM_SCORE_R1677__?.zones||window.__STORYWORLD_DREAM_SCORE_R1677__?.ZONES||{})");await run("Promise.resolve(__STORYWORLD_CHEAT777__.go('dist03','DREAM'))");g.skip();await step(4);const dream=run('({d:!!room.samongR103,a:window.__STORYWORLD_DUEL_R1685__.inspect().active})');ok('⑧ 사몽에서는 쉰다(몰려오는 싸움 그대로)',dream.a===false,{dream,n:S.length});
   const I=D().inspect();ok('오류 없음',I.stats.errors===0&&!I.lastError,I);}
