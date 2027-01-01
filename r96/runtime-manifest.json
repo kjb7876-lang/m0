@@ -37209,8 +37209,8 @@
     },
     {
       "path": "assets/r1590/last305-goblin-chieftain.glb",
-      "bytes": 1030004,
-      "sha256": "ecd0be8fbf055887e1a770dbbfd931f6ad530381f0d55fb94ddc9ed7f5feb214"
+      "bytes": 1054668,
+      "sha256": "bf8e95feca827889eec0d998d3e9560c851e8b95f47cab18e6ddb0175717ff36"
     },
     {
       "path": "assets/r1590/murder01-boss-wrong-way-witness.glb",
@@ -106059,13 +106059,13 @@
     },
     {
       "path": "boss3d-atelier-r1590.js",
-      "bytes": 410937,
-      "sha256": "bc403fe14737ffeb6b0aa08226cf2fe163631db2eb08b675d52e30871b3de148"
+      "bytes": 415910,
+      "sha256": "160f20dd8dbcec9c7f72f75d33a3b3faf750ff2b601b326e59b08c8f810a5b90"
     },
     {
       "path": "boss3d-beat-r2655.js",
-      "bytes": 27578,
-      "sha256": "2858f7cea67aba326e3009ad7e4ee5080996aef4bfa20a529427906f1e2b9394"
+      "bytes": 27475,
+      "sha256": "18f73f28f4b0174808e9ba39777cc65c30d99272fcf5df3dcf5c278efbc4638f"
     },
     {
       "path": "boss3d-kinds-a.js",
@@ -106079,8 +106079,8 @@
     },
     {
       "path": "boss3d-kinds-c.js",
-      "bytes": 11806,
-      "sha256": "a0bc96b643c426e03ecb1acef8165094334f7920d2ca0690e0ccfb3dfa549702"
+      "bytes": 11843,
+      "sha256": "935f15a8513dd116ac1ec5e0a7be01f411852e21a756548fdca9b88e9cad7c7c"
     },
     {
       "path": "boss3d-kinds-d.js",
@@ -110774,7 +110774,7 @@
     }
   ],
   "fileCount": 22154,
-  "totalBytes": 3145269516,
+  "totalBytes": 3145299087,
   "webHTMLSha256": "0fcc0542d30993e9abf66ea282af88e908380549028078d13db2771696676a77",
   "largest": [
     {
