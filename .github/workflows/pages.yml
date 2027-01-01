@@ -3075,6 +3075,8 @@ jobs:
           node r96/qa/r4484/r4495-cpu-check.cjs kair03
           for b in hando01 hando02 hando03m hando03; do node r96/qa/r4484/r4504-cpu-check.cjs $b; done
           node r96/qa/r4484/r4506-turn-cpu-check.cjs
+          for b in murder01 murder02 murder04 murder03m murder03; do node r96/qa/r4484/r4508-cpu-check.cjs $b; done
+          node r96/qa/r4484/r4511-turn-cpu-check.cjs
           node r96/qa/r4096/r4096-cpu-check.cjs
           node r96/qa/r4091/r4091-cpu-check.cjs
           node r96/qa/r4092/r4092-cpu-check.cjs

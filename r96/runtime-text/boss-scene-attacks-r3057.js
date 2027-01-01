@@ -18,7 +18,7 @@ const TABLE={
  murder04:[{name:'맞닫히는 현관',brand:2,run:()=>shut({lend:'leaf',s:3.2,solid:true,pull:()=>clank(.9),hit:{fire:4,bits:[['grit',8,4.6,.26]],sound:()=>{clank(1.7);thump(1);}}})},
   {name:'말을 묶는 먹줄',run:()=>snare({row:'bar',n:4,w:.36,w1:.1,rep:.3,fan:.62,high:4.6,flow:.5,pull:()=>noise(.11,.4,500,180),hit:{fire:3,bits:[['blot',9,4,.24]],sound:()=>noise(.16,.34,900,200)}})}],
  murder03:[{name:'되감기는 고리',run:()=>noose({row:'road',w:.62,rep:.2,pull:()=>rumble(.7,.8),hit:{fire:6,bits:[['grit',7,4.4,.24]],sound:()=>clank(1.4)}})},
-  {name:'되풀이되는 역주행',k:.8,brand:2,run:()=>rush({lend:'car',cells:['car','car','car'],n:3,solo:true,spread:.6,gap:.44,R:3.4,s:2.6,pass:2.6,trail:'link',wide:.34,glow:.3,tint:[1.05,1.08,1.2],puff:'drop',pull:()=>noise(.13,.5,300,1000,'bandpass'),hit:{bits:[['drop',6,4.6,.24]],sound:()=>noise(.16,.36,2800,700)}})}]};
+  {name:'되풀이되는 역주행',/* R4512 집행체의 것 */main:true,k:.8,brand:2,run:()=>rush({lend:'car',cells:['car','car','car'],n:3,solo:true,spread:.6,gap:.44,R:3.4,s:2.6,pass:2.6,trail:'link',wide:.34,glow:.3,tint:[1.05,1.08,1.2],puff:'drop',pull:()=>noise(.13,.5,300,1000,'bandpass'),hit:{bits:[['drop',6,4.6,.24]],sound:()=>noise(.16,.36,2800,700)}})}]};
 for(const z of Object.keys(TABLE))N.add(z,TABLE[z]);
 window.__STORYWORLD_SCENE_ATTACKS_R3057__=Object.freeze({revision:'R3057',pure:Object.freeze({TABLE})});
 })();

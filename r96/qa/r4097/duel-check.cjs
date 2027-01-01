@@ -13,7 +13,7 @@ module.exports=async({zone,id,key=id,keep,tips,extra,pre,cutAt=.9})=>{try{
  T(run(`${SC}.inspect().mode`)==='intro'&&run('!window.__e.attack'),'등장 장면 동안에는 치지 않음 '+run(`${SC}.inspect().mode`));
  for(let i=0;i<12&&run(`${SC}.inspect().mode`)!=='fight';i++)await play(1);run('window.__log=[];window.__hurts=[]');await play(45);
  const L=run('JSON.parse(JSON.stringify(window.__log))'),H=run('window.__hurts.map(q=>[...q])'),sum=f=>H.filter(f).reduce((s,q)=>s+q[1],0),all=sum(()=>1),own=sum(q=>q[2]==='boss'),gaps=L.slice(1).map((q,i)=>q.t-L[i].t);
- console.log('  공격',L.length,'간격',med(gaps)?.toFixed(2),'가장 긴',Math.max(...gaps).toFixed(2),'피해',all.toFixed(0),'직접',own.toFixed(0),[...new Set(H.filter(q=>q[1]>0).map(q=>q[2]))].join(','));
+ if(process.env.LOG)console.log(L.map((q,i)=>q.move+'@'+q.t.toFixed(1)).join(' '),'|',H.filter(q=>q[1]>0).map(q=>[q[0].toFixed(1),q[1].toFixed(0),q[2]].join(':')).join(' '));console.log('  공격',L.length,'간격',med(gaps)?.toFixed(2),'가장 긴',Math.max(...gaps).toFixed(2),'피해',all.toFixed(0),'직접',own.toFixed(0),[...new Set(H.filter(q=>q[1]>0).map(q=>q[2]))].join(','));
  T(L.length>=11&&L.length<=22,'45초에 직접 치는 것이 11~22번');T(med(gaps)>=2&&med(gaps)<=3.7,'치는 간격 가운데값 2.0~3.7초');T(L.length&&L.every(q=>q.move)&&new Set(L.map(q=>q.move)).size===4,'네 동작이 모두 나옴');
  T(all>0&&own/all>=.7,'받는 피해의 70% 이상이 직접 공격(전에는 돌진까지 넣어 20% 안팎)');T(all<=45*8,'가만히 맞고만 있어도 문지기 싸움보다 더 아프지 않음(초당 8 이하)');
  T(!H.some(q=>q[1]>0&&/story-pattern|tornado|storm|r62/.test(q[2])),'덤으로 쏟아지던 무늬·회오리·폭풍이 쉼');

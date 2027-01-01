@@ -1,13 +1,13 @@
 /* R2963 7부 파란불 네 보스의 등장·국면 전환·처치 장면. 틀은 R2951, 자잘한 손은 R2956·R2961 것을 쓰고 방만 더한다.
  *  역주행 목격자: 젖은 횡단보도에 파란불이 켜지고, 전조등을 켠 은회색 차가 국면마다 한 발씩 다가온다. 끝에는 차가 코앞에서 멎고 흩날리던 교정지가 눈송이처럼 내려앉아 번진다
- *  야간 감사관: 같은 영상을 되감는 필름과 하나씩 켜지는 감시 화면. 절반의 화면에는 떨어지던 자리만 비어 있다. 끝에는 필름이 끊기고 지워졌던 출입 기록이 돌아온다
+ *  공실장부 당직감사: 같은 영상을 되감는 필름과 하나씩 켜지는 감시 화면. 절반의 화면에는 떨어지던 자리만 비어 있다. 끝에는 필름이 끊기고 지워졌던 출입 기록이 돌아온다
  *  진술 봉쇄 인과핵: 네 사람의 진술서가 한 장씩 검은 줄로 덮인다. 끝에는 줄이 벗겨지고 네 장이 책상 위에 한데 모인다
  *  파란불 집행체: 옥상을 두른 도로의 고리가 세 단계로 조여 온다. 네 사람의 이름은 하나도 베지 않는다. 되감는 연결선 셋만 끊으면 고리가 열리고 안개가 걷힌다
  * 15세에 맞춰 떨어지는 사람도 쓰러진 사람도 그리지 않는다. 비어 있는 자리만 보인다.
  * 규칙은 R2951 과 같다: 그림과 카메라뿐, 피해·체력·판정·기믹·키를 바꾸지 않는다. 끄기도 함께(storyworld.r2951.scenes). 그림은 qa/r2963/stage-sheets.py. */
 (()=>{'use strict';
 const F=window.__STORYWORLD_BOSS_SCENES_R2951__,U=window.__STORYWORLD_BOSS_SCENES_R2956__?.kit,M=window.__STORYWORLD_BOSS_SCENES_R2961__?.kit;if(!F?.add||!F.kit||!U||!M)return;const Q=F.kit,{row,leave}=U,{lay,hoop,near,wares,glint,gone,warm,fade,slack}=M,{V,clamp,mix,ease,TAU,strands,things,strand,pluck,cut,thing,spray,around,free,of,on1,foot,chime,clank,thump,noise,rumble,whoosh,shake,low}=Q;
-const DIM=[.5,.52,.6],LIT=[1.25,1.25,1.25];
+const DIM=[.5,.52,.6],LIT=[1.25,1.25,1.25],/* R4508 싸우는 동안의 신호 */BLUE=[.95,1.28,1.36],RED=[1.7,.42,.36];
 /* 종잇장: 제자리에서 천천히 떠돈다 */
 const drift=(me,q,x,y,h,i,k=1)=>{const t=me.beat*(.7+.09*(i%3))+i*1.9;q.x=x+.28*k*Math.sin(t);q.y=y+.28*k*Math.cos(t*.8);q.h=h+.16*k*Math.sin(t*1.3);q.rot=.22*k*Math.sin(t*.9+i);};
 
@@ -22,9 +22,9 @@ const ACTS={
   /* 바퀴 자국: 차가 밀려온 만큼 뒤로 길어진다 */
   mark(i){const[x,y]=around(1.32+.1*(i-1),this.dist+.5),[u,v]=around(1.32+.05*(i-1),7.6);return[V(x,.03,y),V(mix(x,u,.33)+.12*i,.03,mix(y,v,.33)),V(mix(x,u,.67)-.1*i,.03,mix(y,v,.67)),V(u,.03,v)];},
   sheet(i,o={}){const a=(i%2?1:-1)*(.38+.42*(i>>1)),[x,y]=around(a,3.2+.5*(i%3)),h=1.7+.55*(i%3);return thing({x,y,h,cell:i%3===1?Q.S.D.C.wet:Q.S.D.C.page,s:.8,in:.5,kind:'paper',i,move:q=>{if(Q.S)drift(this,q,x,y,h,i);},...o});},
-  set(){this.beat=0;this.dist=this.want=6;this.on=false;const{C}=Q.S.D;for(const s of[-1,1]){const[x,y]=free(s*.72,4.9);thing({x,y,cell:C.signal,s:3.3,base:true,rise:1,flip:s<0,front:0,tint:[...DIM],kind:'signal',i:(s+1)/2,move:(q,dt)=>{if(!Q.S||q.off)return;warm(q,this.on?LIT:DIM,near(dt,5));}});}
+  set(){this.beat=0;this.dist=this.want=6;this.on=false;const{C}=Q.S.D;for(const s of[-1,1]){const[x,y]=free(s*.72,4.9);thing({x,y,cell:C.signal,s:3.3,base:true,rise:1,flip:s<0,front:0,tint:[...DIM],kind:'signal',i:(s+1)/2,move:(q,dt)=>{if(!Q.S||q.off)return;const b=Q.S.mode==='fight'?Q.S.blue4508:undefined;warm(q,b===undefined?this.on?LIT:DIM:b===1?BLUE:b?DIM:RED,near(dt,b===undefined?5:9));}});}
    const[x,y]=this.spot();thing({x,y,cell:C.car,s:3.7,base:true,rise:1,flip:true,front:0,tint:[.8,.82,.9],kind:'car',move:(q,dt)=>{if(!Q.S||q.held)return;this.dist+=(this.want-this.dist)*near(dt,3.2);const[u,v]=this.spot();q.x=u;q.y=v;q.h=this.on?.02*Math.abs(Math.sin(this.beat*21)):0;}});wares([[-1.62,C.stop,3.4,5.2],[-2.35,C.fence,2.3,5],[2.35,C.fence,2.3,5.1],[2.9,C.cones,1.3,4.6],[-.12,C.pole,5,5.9]],[.74,.77,.86]);const[u,v]=free(-.95,3.6);thing({x:u,y:v,cell:C.umbrella,s:1.15,base:true,rise:1,front:0,tint:[.86,.88,.98],kind:'umbrella'});Q.S.want=2.4;Q.S.open=2.4;},
-  tick(dt){this.beat+=dt;for(const s of of(strands,'lamp'))if(!gone(s)){const p=this.lamp(s.i);if(p)lay(s,p);}for(const s of of(strands,'skid'))if(!gone(s))lay(s,this.mark(s.i));Q.S.litTo=this.on?1:.08;},
+  tick(dt){this.beat+=dt;for(const s of of(strands,'lamp'))if(!gone(s)){const p=this.lamp(s.i);if(p)lay(s,p);}for(const s of of(strands,'skid'))if(!gone(s))lay(s,this.mark(s.i));Q.S.litTo=this.on?Q.S.blue4508===0&&Q.S.mode==='fight'?.2:1:.08;},
   light(o={}){for(let i=0;i<2;i++){const p=this.lamp(i);if(p)strand({p,row:Q.S.D.K.beam,w:.22,w1:.95,rep:.0001,sway:0,speed:4,a:.34,add:.6,front:0,kind:'lamp',i,...o});}},
   skid(i,o={}){return strand({p:this.mark(i),row:Q.S.D.K.skid,w:.62,rep:.35,sway:0,speed:3,a:.85,front:0,kind:'skid',i,...o});},
   blue(){this.on=true;for(const q of of(things,'signal'))glint(q.x,2.7,q.y,5);chime(6,.9);},
@@ -37,14 +37,14 @@ const ACTS={
    /* 교정지가 눈송이처럼 내려앉고, 닿은 자리마다 먹이 번진다 */row(things,'paper').forEach((q,n)=>on1(1.2+n*.17,()=>{const t0=Q.S.t,x=q.x,y=q.y,h=q.h,r=q.rot;q.move=v=>{if(!Q.S)return;const t=Q.S.t-t0,k=clamp(t/1.5),w=1-k;v.x=x+.4*Math.sin(t*3+n)*w;v.y=y-.4*Math.sin(t*3+n)*w;v.h=mix(h,.12,k);v.rot=r*w+.3*Math.sin(t*2.6)*w;v.flat=1-.5*ease(k);if(k>=1&&v.cell!==C.wet){v.cell=C.wet;spray(v.x,.1,v.y,C.drop,1,1.2,{s:.12});}};}));on1(2.5,()=>{Q.S.goTo=1;});
    /* 마지막으로 신호가 꺼진다 */on1(3.7,()=>{this.on=false;chime(1,.8);});}},
 
- /* 야간 감사관: 되감기는 감시 영상 */
+ /* 공실장부 당직감사: 되감기는 감시 영상 */
  murder02:{
   on:[2,4,6],dir:1,
   loop(i){const e=Q.S.e;return hoop(e.x,e.y,2.1+.5*i,this.dir*this.spin*(.6+.08*i)+i*2.1,TAU/2.6,.5+.5*i,2+.55*i);},
   tape(i,o={}){return strand({p:this.loop(i),row:Q.S.D.K.tape,w:.5,rep:.13,flow:.9*this.dir,sway:0,speed:2.4,a:.95,kind:'tape',i,...o});},
   place(i){const a=(i%2?1:-1)*(.3+.4*(i>>1));return[...around(a,4.5),2.5+.5*(i%3===2?1:i>>1&1)];},
   wake(i,o={}){const q=of(things,'screen').find(v=>v.i===i);if(!q)return;q.on=true;glint(q.x,q.h,q.y,4);chime(2+i,.5);},
-  set(){this.beat=0;this.spin=0;this.dir=1;const{C}=Q.S.D;wares([[-1.02,C.desk,3.6,5.3],[1.02,C.watch,3.4,5.3],[-1.9,C.panel,2.9,4.9],[1.85,C.alarm,1.9,4.7],[2.55,C.debris,2,4.7],[-2.65,C.debris,2,4.8]],[.76,.8,.88]);const[u,v]=around(0,5);thing({x:u,y:v,cell:C.sign,s:2.2,base:true,rise:1,front:0,tint:[.6,.66,.7],kind:'sign'});for(let i=0;i<6;i++){const[x,y,h]=this.place(i);thing({x,y,h,cell:i%2?C.void:C.screen,s:1.15,front:0,flip:i%2===1,tint:[.2,.22,.27],kind:'screen',i,move:(q,dt)=>{if(!Q.S)return;q.h=h+.06*Math.sin(this.beat*1.2+i);warm(q,q.on?[1.12+.12*Math.sin(this.beat*3+i),1.18,1.2]:[.2,.22,.27],near(dt,5));}});}Q.S.want=2.4;Q.S.open=2.4;},
+  set(){this.beat=0;this.spin=0;this.dir=1;const{C}=Q.S.D;wares([[-1.02,C.desk,3.6,5.3],[1.02,C.watch,3.4,5.3],[-1.9,C.panel,2.9,4.9],[1.85,C.alarm,1.9,4.7],[2.55,C.debris,2,4.7],[-2.65,C.debris,2,4.8]],[.76,.8,.88]);const[u,v]=around(0,5);thing({x:u,y:v,cell:C.sign,s:2.2,base:true,rise:1,front:0,tint:[.6,.66,.7],kind:'sign'});for(let i=0;i<6;i++){const[x,y,h]=this.place(i);thing({x,y,h,cell:i%2?C.void:C.screen,s:1.15,front:0,flip:i%2===1,tint:[.2,.22,.27],kind:'screen',i,move:(q,dt)=>{if(!Q.S)return;q.h=h+.06*Math.sin(this.beat*1.2+i);/* R4509 모습을 지운 동안에는 돌아올 쪽 하나만 켜진다 */const b=Q.S.mode==='fight'?Q.S.blot4509:undefined;if(b!==undefined){warm(q,b===i?[2.1,2.15,2]:[.18,.2,.24],near(dt,8));q.s=(q.s0??=q.s)*(b===i?1.25:1);return;}if(q.s0)q.s=q.s0;warm(q,q.on?[1.12+.12*Math.sin(this.beat*3+i),1.18,1.2]:[.2,.22,.27],near(dt,5));}});}Q.S.want=2.4;Q.S.open=2.4;},
   tick(dt){this.beat+=dt;this.spin+=dt*(Q.S.mode==='dead'?.25:1);for(const s of of(strands,'tape'))if(!gone(s)){lay(s,this.loop(s.i));s.flow=.9*this.dir;}Q.S.litTo=clamp(of(things,'screen').filter(q=>q.on).length/6+.08);},
   ready(){const n=Q.S.stage;for(let i=0;i<this.on[n];i++)this.wake(i);for(let i=0;i<=n;i++)this.tape(i,{grow:1});Q.S.want=6.8;},
   intro(sn){Q.S.want=6.8;rumble(.7,1.8);for(let i=0;i<2;i++)on1(.45+i*.5,()=>this.wake(i));on1(sn-1,()=>{this.tape(0);noise(.09,.9,1800,3200,'bandpass');});},
@@ -83,17 +83,18 @@ const ACTS={
   on_(a){const p=hoop(Q.S.e.x,Q.S.e.y,this.r,a,.02,this.low,this.high);return p[0];},
   node(i){return this.on_(this.turnA*.0+[2.36,.27,4.45][i]+.05*Math.sin(this.beat+i));},
   link(i){const q=row(things,'node').find(v=>v.i===i),e=Q.S.e;if(!q)return null;const t=.12*Math.sin(this.beat*2.4+i*2);return slack(V(q.x,q.h,q.y),V(e.x,1.9,e.y),.35,t);},
-  tie(i,o={}){const p=this.link(i),q=row(things,'node').find(v=>v.i===i);if(!p)return;q.on=true;q.cell=Q.S.D.C.blue;glint(q.x,q.h,q.y,5);chime(3+2*i,.7);return strand({p,row:Q.S.D.K.link,w:.2,rep:.3,flow:1.8,sway:0,speed:2.8,a:.95,add:.2,kind:'link',i,...o});},
+  /* R4511: 되감는 연결선은 집행체의 것. 앞서 같은 옥상을 쓰는 옥상 인과보관인 때는 도로의 고리와 신호뿐 */early(){return Q.S.e?.nativeId===Q.S.D.also;},
+  tie(i,o={}){if(of(strands,'link').some(s=>s.i===i&&!gone(s)))return;const p=this.link(i),q=row(things,'node').find(v=>v.i===i);if(!p)return;q.on=true;q.cell=Q.S.D.C.blue;glint(q.x,q.h,q.y,5);chime(3+2*i,.7);return strand({p,row:Q.S.D.K.link,w:.2,rep:.3,flow:1.8,sway:0,speed:2.8,a:.95,add:.2,kind:'link',i,...o});},
   set(){this.beat=0;this.turnA=0;this.r=this.rTo=4.7;this.low=.25;this.high=3;this.speed=.12;const{C,K}=Q.S.D;for(let i=0;i<this.N;i++)strand({p:this.seg(i),row:K.road,w:.62,rep:.24,grow:1,sway:0,front:0,a:.95,kind:'road',i});for(let i=0;i<3;i++){const p=this.node(i);thing({x:p[0],h:p[1]+.5,y:p[2],cell:C.red,s:1.15,front:0,tint:[.9,.9,.95],kind:'node',i,move:q=>{if(!Q.S||q.off)return;const w=this.node(i);q.x=w[0];q.h=w[1]+.5;q.y=w[2];q.rot=.05*Math.sin(this.beat*1.4+i);}});}
    /* 고리를 끝없이 도는 차 한 대 */const c=this.on_(1.2);thing({x:c[0],h:c[1]+.35,y:c[2],cell:C.car,s:1.35,front:0,tint:[.95,.97,1.05],kind:'car',move:(q,dt)=>{if(!Q.S||q.held)return;this.ride=(this.ride??1.2)+dt*(Q.S.mode==='sleep'?.35:.75+.2*Q.S.stage);const a=this.ride,w=this.on_(a),z=this.on_(a+.06);q.x=w[0];q.h=w[1]+.35;q.y=w[2];q.flip=(z[0]-w[0])-(z[2]-w[2])<0?-1:1;}});this.ride=1.2;
    /* 네 사람의 기록. 끝까지 하나도 베지 않는다 */for(let i=0;i<4;i++){const a=[-.66,-.22,.22,.66][i],[x,y]=around(a,5.2),h=1.35+(i%3?.25:0);thing({x,y,h,cell:C.name,s:.95,front:0,tint:[.72,.76,.86],kind:'name',i,move:(q,dt)=>{if(!Q.S||q.held)return;drift(this,q,x,y,h,i,.35);}});}
    wares([[-1.35,C.shed,3.5,5.5],[1.4,C.tank,3.2,5.4],[-2.2,C.laundry,2.7,5],[2.2,C.vent,1.7,4.8],[2.85,C.umbrella,1.1,4.4]],[.72,.78,.86]);for(let i=0;i<3;i++){const[x,y]=around((i-1)*1.5,4.4);strand({p:[V(x-1.6,.35,y+1.6),V(x-.5,.55,y+.5),V(x+.5,.3,y-.5),V(x+1.6,.5,y-1.6)],row:K.mist,w:1.1,rep:.12,grow:1,flow:.12,sway:.05,a:.5,front:0,kind:'mist',i});}Q.S.want=2.4;Q.S.open=2.4;},
-  tick(dt){this.beat+=dt;this.turnA+=dt*this.speed;this.r+=(this.rTo-this.r)*near(dt,2.6);for(const s of of(strands,'road'))if(!gone(s)&&!s.loose)lay(s,this.seg(s.i));for(const s of of(strands,'link'))if(!gone(s)){const p=this.link(s.i);if(p)lay(s,p);}Q.S.litTo=clamp(of(strands,'link').filter(s=>!gone(s)).length/3+.08);},
-  ready(){const n=Q.S.stage;this.r=this.rTo=this.wide[n];this.speed=.35+.15*n;for(let i=0;i<=n;i++)this.tie(i,{grow:1});Q.S.want=6.8;},
-  intro(sn){Q.S.want=6.8;this.speed=.35;rumble(1,2.2);on1(.5,()=>{for(const s of of(strands,'road'))pluck(s,.12);noise(.1,1.2,240,700,'bandpass');});on1(sn-1,()=>{this.rTo=this.wide[0];});on1(sn-.45,()=>this.tie(0));},
+  tick(dt){this.beat+=dt;this.turnA+=dt*this.speed;/* R4512 싸우는 동안 남은 연결선만큼, 이음매에서는 고리가 밝아진다 */if(Q.S.mode==='fight'&&!this.early()&&Q.S.ring4512!==undefined){for(let i=0;i<3;i++){const s=of(strands,'link').find(s=>s.i===i&&!gone(s));if(i<Q.S.ring4512){if(!s)this.tie(i);}else if(s){const m=Q.bez(s.p,.5),q=row(things,'node').find(v=>v.i===i);glint(m[0],m[1],m[2],7,.26);s.kind='r4512-cut';cut(s,.5,.7);if(q)q.cell=Q.S.D.C.red;}}for(const s of of(strands,'road'))if(!gone(s))s.add=(s.add||0)+((Q.S.seam4512?.75:0)-(s.add||0))*near(dt,12);}this.r+=(this.rTo-this.r)*near(dt,2.6);for(const s of of(strands,'road'))if(!gone(s)&&!s.loose)lay(s,this.seg(s.i));for(const s of of(strands,'link'))if(!gone(s)){const p=this.link(s.i);if(p)lay(s,p);}Q.S.litTo=clamp(of(strands,'link').filter(s=>!gone(s)).length/3+.08);},
+  ready(){const n=Q.S.stage;this.r=this.rTo=this.wide[n];this.speed=.35+.15*n;if(!this.early())for(let i=0;i<=n;i++)this.tie(i,{grow:1});Q.S.want=6.8;},
+  intro(sn){Q.S.want=6.8;this.speed=.35;rumble(1,2.2);on1(.5,()=>{for(const s of of(strands,'road'))pluck(s,.12);noise(.1,1.2,240,700,'bandpass');});on1(sn-1,()=>{this.rTo=this.wide[0];});if(!this.early())on1(sn-.45,()=>this.tie(0));},
   snap(){const e=Q.S.e;for(const s of of(strands,'road'))pluck(s,.14);glint(e.x,1.9,e.y,11,.25);spray(e.x,.3,e.y,Q.S.D.C.grit,low()?4:10,5,{s:.24});clank(1.4);thump(1.2);},
-  turn(n){const e=Q.S.e;on1(.3,()=>{this.rTo=this.wide[n];this.speed=.35+.15*n;clank(1.5);shake(.3);for(const s of of(strands,'road'))pluck(s,.12);});on1(.75,()=>this.tie(n));spray(e.x,.3,e.y,Q.S.D.C.grit,9,4.6,{s:.24});rumble(1.2,1.4);},
-  dead(){const{C}=Q.S.D;
+  turn(n){const e=Q.S.e;on1(.3,()=>{this.rTo=this.wide[n];this.speed=.35+.15*n;clank(1.5);shake(.3);for(const s of of(strands,'road'))pluck(s,.12);});if(!this.early())on1(.75,()=>this.tie(n));spray(e.x,.3,e.y,Q.S.D.C.grit,9,4.6,{s:.24});rumble(1.2,1.4);},
+  dead(){const{C}=Q.S.D;if(this.early()){on1(.6,()=>{Q.S.dieTo=1;const e=Q.S.e;glint(e.x,1.2,e.y,9,.26);spray(e.x,.8,e.y,C.grit,low()?4:9,4,{s:.24});clank(1.2);chime(1,.7);});for(const s of of(strands,'road'))pluck(s,.1);return;}
    /* 되감는 연결선만 하나씩 끊는다. 신호가 붉은불로 돌아선다 */row(strands,'link').forEach((s,n)=>on1(.4+n*.45,()=>{const m=Q.bez(s.p,.5),q=row(things,'node').find(v=>v.i===s.i);glint(m[0],m[1],m[2],7,.26);cut(s,.5,.7);clank(1.2);chime(6-2*n,.8);this.speed*=.45;if(q)q.cell=C.red;}));
    /* 차가 멎고 고리가 앞쪽부터 열려 가라앉는다 */on1(1.75,()=>{Q.S.dieTo=1;this.speed=0;const q=of(things,'car')[0];if(q){q.held=true;q.move=null;leave(q,1);q.out=.9;}});row(strands,'road').forEach((s,n)=>on1(1.95+n*.16,()=>{s.loose=true;s.vib=.1;fade(s,.8);const m=Q.bez(s.p,.5);spray(m[0],m[1],m[2],C.grit,low()?1:2,2.2,{s:.2});thump(.35);}));row(things,'node').forEach((q,n)=>on1(2.3+n*.2,()=>{q.off=true;q.move=null;q.g=3;q.vh=.6;q.spin=n%2?1.6:-1.6;leave(q,.9);q.out=.5;}));
    /* 안개가 걷히고 옥상 바닥이 드러난다. 네 장의 기록은 그대로 남아 밝아진다 */on1(2.9,()=>{Q.S.goTo=1;for(const s of of(strands,'mist'))fade(s,1.2);row(things,'name').forEach((q,n)=>on1(n*.18,()=>{glint(q.x,q.h,q.y,3);chime(4+n,.6);q.held=true;q.move=(o,dt)=>{warm(o,[1.25,1.22,1.12],near(dt,2.5));o.rot*=1-near(dt,2);};}));});}}};
@@ -125,7 +126,7 @@ const SCENES={
  murder01:[{id:'mb-murder01',name:'파란불',K:{blue:0,skid:1,beam:2,dusk:3},C:{car:0,signal:1,umbrella:2,page:3,stop:4,pole:5,fence:6,cones:7,wet:8,spark:9,drop:10,glass:11},tint:[.03,.042,.06],ground:'crosswalk',seat:SEAT,dead:5.8,tall:.9,far:.88},[.45,.92,.95]],
  murder02:[{id:'mb-murder02',name:'비어 있는 화면',K:{tape:0,smoke:1,beam:2,exit:3},C:{watch:0,desk:1,sign:2,screen:3,void:4,panel:5,alarm:6,key:7,record:8,spark:9,debris:10,grit:11},tint:[.032,.04,.05],ground:'burntlobby',seat:SEAT,dead:5.7,tall:.9,far:.88},[.5,.88,.95]],
  murder04:[{id:'murder04-mid',name:'덮인 진술',K:{bar:0,pen:1,beam:2,dark:3},C:{door:0,desk:1,sheet:2,black:3,sink:4,mail:5,shelf:6,bike:7,pole:8,spark:9,blot:10,grit:11},tint:[.045,.038,.05],ground:'ledger',seat:SEAT,dead:5.7,tall:.9,far:.88},[.72,.6,.85]],
- murder03:[{id:'blue-executor',name:'순환의 고리',K:{road:0,link:1,beam:2,mist:3},C:{car:0,red:1,blue:2,shed:3,tank:4,laundry:5,umbrella:6,name:7,vent:8,spark:9,drop:10,grit:11},tint:[.028,.042,.055],ground:'rooftop',seat:SEAT,dead:5.8,tall:1.1,far:.86},[.45,.92,.95]]};
+ murder03:[{id:'blue-executor',also:'mb-murder03',name:'순환의 고리',K:{road:0,link:1,beam:2,mist:3},C:{car:0,red:1,blue:2,shed:3,tank:4,laundry:5,umbrella:6,name:7,vent:8,spark:9,drop:10,grit:11},tint:[.028,.042,.055],ground:'rooftop',seat:SEAT,dead:5.8,tall:1.1,far:.86},[.45,.92,.95]]};
 for(const z of Object.keys(SCENES)){const[D,wave]=SCENES[z];D.src='assets/r2963/'+z+'.webp';F.add(z,D,ACTS[z],GROUND[D.ground],wave);}
 window.__STORYWORLD_BOSS_SCENES_R2963__=Object.freeze({revision:'R2963',zones:Object.keys(SCENES)});
 })();

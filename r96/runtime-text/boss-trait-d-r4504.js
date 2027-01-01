@@ -44,5 +44,5 @@ B.add('grabbed',R.grabbed,S=>{const P=R.grabbed,C=calling(S,P.name),v={held:P.n,
   taken(d,open){if(!v.held)return P.deep;if(!open)return P.thin**v.held;v.dealt+=d;if(v.dealt>=S.e.maxHp*P.cut)lose();return null;},lazy:()=>v.empty>T(),hollow:()=>v.empty>T()||C.up(),busy:()=>v.empty>T()||C.up(),parried:lose,leave(){v.held=P.n;v.dealt=v.empty=v.back=0;C.drop();sweepUp('r4507-power');},inspect:()=>({held:v.held,empty:v.empty>T(),grabs:stats.grabs||0})};});
 
 B.who({'mb-hando01':'cling','mb-hando02':'keepgate','mb-hando03':'mimic','h103-boss':'grabbed'});
-window.__STORYWORLD_BOSS_TRAIT_D_R4504__=Object.freeze({revision:'R4504',RULE:R});
+window.__STORYWORLD_BOSS_TRAIT_D_R4504__=Object.freeze({revision:'R4504',RULE:R,/* 7부·8부가 함께 쓰는 작은 손 */hand:Object.freeze({lay,gone,mix,arc,near,glint,up,clock,burst,sweepUp,flag,alive,halo,calling})});
 })();
