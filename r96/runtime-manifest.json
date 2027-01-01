@@ -105699,8 +105699,8 @@
     },
     {
       "path": "battle-beats-r450.js",
-      "bytes": 13055,
-      "sha256": "7acd823c3e1c557eb1e4096fd60bccdb053253ef566a9f25193a8bdc5248b03e"
+      "bytes": 13821,
+      "sha256": "5680b78365d0894d3db92c481a7ff8c8f10dcfb4c710842443c39f252cbff3e4"
     },
     {
       "path": "betrayal-video-r368.js",
@@ -106789,8 +106789,8 @@
     },
     {
       "path": "combat-view-r4180.js",
-      "bytes": 22589,
-      "sha256": "4b7b1bde961973f2e8d9444920a84a3749197512ea2013b4a33b649bb894f729"
+      "bytes": 29294,
+      "sha256": "9e902cbcab153f54a305977094543baf6e1c551fc839933970933eeec81ed19e"
     },
     {
       "path": "coop-relay-r1109.js",
@@ -107261,6 +107261,11 @@
       "path": "face-3d-r1314.js",
       "bytes": 10461,
       "sha256": "5a23d00e13bf36da1fdc7e8d4e32b1fd20469bd0b49213c3168ddd5004624a86"
+    },
+    {
+      "path": "fall-reason-r4585.js",
+      "bytes": 12656,
+      "sha256": "f5967af0a7ea0359e19d8fecad28200aa3315b6bb310ba81ebb4e9e3d2133d32"
     },
     {
       "path": "feel-input-r1421.js",
@@ -107829,8 +107834,8 @@
     },
     {
       "path": "hit-number-r1693.js",
-      "bytes": 14835,
-      "sha256": "8ac4dabeda4a5a792c798cd21ab65cb9ded3bd71e3e96c67004f27f06fdfbd86"
+      "bytes": 15962,
+      "sha256": "1f0a79a688bfa8046d3f793ad8130314a954d81a1ce7aeb953ea3a629c80d850"
     },
     {
       "path": "hit-splash-r1561b.js",
@@ -107914,8 +107919,8 @@
     },
     {
       "path": "hud-craft-r2300.js",
-      "bytes": 28822,
-      "sha256": "d48da8c2cdfbfa0be4ea62493419a0c22131df3419b45485f78529e4944335e5"
+      "bytes": 29451,
+      "sha256": "e3570859c2973f2becc889d27d9d241d218505bbbeb61872eac32de6e752cc35"
     },
     {
       "path": "hud-menu-r339.js",
@@ -108059,8 +108064,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 6649476,
-      "sha256": "aefdfc0f024034c438a14ee0e3dfffaef9ddf71e976d0e54d72bffbe05dcedad"
+      "bytes": 6649523,
+      "sha256": "1521fa557ff78636a626aabdb785dd131a46e2082dc63d820996e64514968e12"
     },
     {
       "path": "ink-chars-r1090.js",
@@ -110783,9 +110788,9 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 22156,
-  "totalBytes": 3145349997,
-  "webHTMLSha256": "aefdfc0f024034c438a14ee0e3dfffaef9ddf71e976d0e54d72bffbe05dcedad",
+  "fileCount": 22157,
+  "totalBytes": 3145371927,
+  "webHTMLSha256": "1521fa557ff78636a626aabdb785dd131a46e2082dc63d820996e64514968e12",
   "largest": [
     {
       "path": "index.html",
