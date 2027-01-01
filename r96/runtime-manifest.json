@@ -37024,8 +37024,8 @@
     },
     {
       "path": "assets/r1590/ep1b08-boss-corpse-bodyguard.glb",
-      "bytes": 790396,
-      "sha256": "4e5e4131d1bcf7a8f669ce13699dea0938e38ed194905bec5d5d8a4163dafc23"
+      "bytes": 808344,
+      "sha256": "0ec82d24ebdf86741e88ff3edf06f6e6b84b710df7ae85caedc963e64f8c3417"
     },
     {
       "path": "assets/r1590/ep1b08-boss-hotel-chairman.glb",
@@ -105269,13 +105269,13 @@
     },
     {
       "path": "boss3d-atelier-r1590.js",
-      "bytes": 347718,
-      "sha256": "22f0cf8fff03eb3e67e8f5bd09c8228b2bbb14b01481de2a84e90d0571ff727c"
+      "bytes": 352741,
+      "sha256": "0f7fdc30c4a6c312008ec39f8a798de0647ad6f14c1bc319ec75fa25f51e41e4"
     },
     {
       "path": "boss3d-beat-r2655.js",
-      "bytes": 28570,
-      "sha256": "34dd422c8ef4d9ec40e9e52425a8b5aea9d64a0c3fafdeb50432c282e35f4c68"
+      "bytes": 28426,
+      "sha256": "e22f6798b1c3d09277f97440aa01b1d4c1d4855fbf26f624cba419b47f7b3bb3"
     },
     {
       "path": "boss3d-kinds-a.js",
@@ -105284,8 +105284,8 @@
     },
     {
       "path": "boss3d-kinds-b.js",
-      "bytes": 9435,
-      "sha256": "30242ce9d478cefd13a21a1d47cddc970cbd705a3d590a4f6a406f149e161bc0"
+      "bytes": 9444,
+      "sha256": "52dfac7c0de81b689f88856d1e07b47eb08c1c786018d5b09ac6cf3e53d1112a"
     },
     {
       "path": "boss3d-kinds-c.js",
@@ -109964,7 +109964,7 @@
     }
   ],
   "fileCount": 21992,
-  "totalBytes": 3143963315,
+  "totalBytes": 3143986151,
   "webHTMLSha256": "74cf386aec44061836eb3fd185853614c58bcb3876b797c0626969fb282c0d75",
   "largest": [
     {
