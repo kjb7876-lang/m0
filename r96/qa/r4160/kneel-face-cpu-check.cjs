@@ -4,7 +4,7 @@
 //  node kneel-face-cpu-check.cjs     ONLY=이름표,이름표     PROBE=1 이면 재기만 한다
 'use strict';
 const {stage}=require('../r1590/stage.cjs');
-const WHO={crackedEcho:['ep1b03','금이 간 비교잔영'],leviathan:['ep1b03','호텔 부매니저 · 레비아탄'],slothMan:['ep1b02','나태에 잠식된 남자']};
+const WHO={crackedEcho:['ep1b03','금이 간 비교잔영'],leviathan:['ep1b03','호텔 부매니저 · 레비아탄'],kitchenOverseer:['ep1b04','폐기주방 감독'],slothMan:['ep1b02','나태에 잠식된 남자']};
 const MAX=.55,only=process.env.ONLY?.split(',');
 (async()=>{let n=0,bad=0;
 for(const [kid,[zone,name]] of Object.entries(WHO)){if(only&&!only.includes(kid))continue;
