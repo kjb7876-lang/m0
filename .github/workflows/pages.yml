@@ -1507,6 +1507,93 @@ jobs:
           node r96/qa/r1819/r1819-play-check.cjs
           node r96/qa/r2340/r2340-cpu-check.cjs
           node r96/qa/r2340/r2340-play-check.cjs
+      - name: Verify R1714 soon-needed pictures are decoded off the main thread
+        run: |
+          node r96/qa/r1700/r1714-decode-ahead-cpu-check.cjs
+          node r96/qa/r2096/r2096-cpu-check.cjs
+          node r96/qa/r2055/r2055-cpu-check.cjs
+          node r96/qa/r2056/r2056-cpu-check.cjs
+          node r96/qa/r2057/r2057-cpu-check.cjs
+          node r96/qa/r2058/r2058-cpu-check.cjs
+          node r96/qa/r1979/r1979-cpu-check.cjs
+          node r96/qa/r1981/r1981-cpu-check.cjs
+          node r96/qa/r1982/r1982-cpu-check.cjs
+          node r96/qa/r2782/r2782-cpu-check.cjs
+          node r96/qa/r2780/r2780-cpu-check.cjs
+          node r96/qa/r2781/r2781-cpu-check.cjs
+          node r96/qa/r3580/r3580-cpu-check.cjs
+          node r96/qa/r3580/r3581-cpu-check.cjs
+          node r96/qa/r4095/r4095-cpu-check.cjs
+          node r96/qa/r3580/r3582-cpu-check.cjs
+          node r96/qa/r3580/r3583-cpu-check.cjs
+          node r96/qa/r3585/r3585-cpu-check.cjs
+          node r96/qa/r4050/r4050-cpu-check.cjs
+          node r96/qa/r4050/r4051-cpu-check.cjs
+          node r96/qa/r4050/r4052-cpu-check.cjs
+          node r96/qa/r4050/r4053-cpu-check.cjs
+          node r96/qa/r4050/r4054-cpu-check.cjs
+          node r96/qa/r4050/r4058-cpu-check.cjs
+          node r96/qa/r4050/r4059-cpu-check.cjs
+          node r96/qa/r4050/r4060-cpu-check.cjs
+          node r96/qa/r4050/r4061-cpu-check.cjs
+          node r96/qa/r3770/r3770-cpu-check.cjs
+          node r96/qa/r3740/r3740-cpu-check.cjs
+          node r96/qa/r3740/r3740-zones-check.cjs
+          node r96/qa/r3740/r3740-fight-check.cjs
+          node r96/qa/r3740/r3740-burn-check.cjs
+          node r96/qa/r4240/r4240-play-check.cjs
+          node r96/qa/r4240/r4241-road-check.cjs
+          node r96/qa/r3950/r3950-cpu-check.cjs
+          node r96/qa/r3951/r3951-cpu-check.cjs
+          node r96/qa/r3954/r3954-cpu-check.cjs
+          node r96/qa/r3955/r3955-cpu-check.cjs
+          node r96/qa/r3958/r3958-cpu-check.cjs
+          node r96/qa/r4090/r4090-cpu-check.cjs
+          node r96/qa/r4093/r4093-cpu-check.cjs
+          node r96/qa/r4097/r4097-cpu-check.cjs
+          node r96/qa/r4439/r4439-cpu-check.cjs
+          node r96/qa/r4098/r4098-cpu-check.cjs
+          node r96/qa/r4100/r4100-cpu-check.cjs
+          node r96/qa/r4102/r4102-cpu-check.cjs
+          node r96/qa/r4103/r4103-cpu-check.cjs
+          node r96/qa/r4104/r4104-cpu-check.cjs
+          node r96/qa/r4105/r4105-cpu-check.cjs
+          node r96/qa/r4107/r4107-cpu-check.cjs
+          node r96/qa/r4108/r4108-cpu-check.cjs
+          node r96/qa/r4109/r4109-cpu-check.cjs
+          node r96/qa/r4110/r4110-cpu-check.cjs
+          node r96/qa/r4111/r4111-cpu-check.cjs
+          node r96/qa/r4112/r4112-cpu-check.cjs
+          node r96/qa/r4113/r4113-cpu-check.cjs
+          node r96/qa/r4091/r4091-cpu-check.cjs
+          node r96/qa/r4092/r4092-cpu-check.cjs
+          node r96/qa/r3959/r3959-cpu-check.cjs
+          node r96/qa/r3957/r3957-cpu-check.cjs
+          node r96/qa/r3956/r3956-cpu-check.cjs
+          node r96/qa/r4120/r4120-cpu-check.cjs
+          node r96/qa/r4126/r4126-cpu-check.cjs
+          node r96/qa/r4134/r4134-cpu-check.cjs
+          node r96/qa/r4128/r4128-cpu-check.cjs
+          node r96/qa/r4133/r4133-cpu-check.cjs
+          node r96/qa/r3952/r3952-cpu-check.cjs
+          python3 r96/qa/r3952/r3952-paint-check.py
+          python3 r96/qa/r3952/r3953-paint-check.py
+          node r96/qa/r3952/r3953-hp-check.cjs
+          node r96/qa/r2400/r2413-cpu-check.cjs
+          node r96/qa/r3790/r3790-cpu-check.cjs
+          node r96/qa/r4310/r4310-cpu-check.cjs
+          node r96/qa/r3910/r3910-cpu-check.cjs
+          node r96/qa/r4230/r4230-cpu-check.cjs
+          node r96/qa/r4230/r4231-cpu-check.cjs
+          node r96/qa/r4230/r4232-cpu-check.cjs
+          node r96/qa/r4230/r4233-cpu-check.cjs
+          node r96/qa/r3791/r3791-cpu-check.cjs
+          node r96/qa/r4035/r4035-cpu-check.cjs
+          node r96/qa/r3272/r3272-cpu-check.cjs
+          python3 r96/qa/r3272/sheet-check.py
+          node r96/qa/r3273/r3273-cpu-check.cjs
+          python3 r96/qa/r3273/sheet-check.py
+          python3 r96/qa/r3274/sheet-check.py
       - name: Revalidate every release byte after all tests
         env:
           R96_RELEASE_BYTES_ONLY: '1'
@@ -1769,6 +1856,33 @@ jobs:
           printf '%s\n' r1589-r-lines r1589-cut-seen r1589-planted-sword 'r1589-acts 칼집' 'r1589-acts 감기' r1589-tower 'r1589-arc 60' 'r1589-arc 30' 'r1589-arc 20' 'r1589-arc 그밖' r1589-ink | HWANDO_BODY=r1583 xargs -P 4 -I{} sh -c 'set -- {}; node r96/qa/r1589/$1-cpu-check.cjs $2'
           # R2572 칼 궤적 겹이 장면마다 화면 크기를 다시 재지 않는가
           node r96/qa/r2572/r2572-arc-view-cpu-check.cjs
+      - name: R1740 지역마다 제 문(CPU)
+        run: |
+          node r96/qa/r1740/r1740-doors-cpu-check.cjs
+          node r96/qa/r1740/r1740-teeth-cpu-check.cjs
+          node r96/qa/r1741/r1741-cpu-check.cjs
+          node r96/qa/r1741/r1741-play-check.cjs
+          node r96/qa/r2954/r2954-play-check.cjs
+          node r96/qa/r2954/r2954-play-check.cjs gate
+          node r96/qa/r2954/r2954-play-check.cjs plain
+          node r96/qa/r3355/r3355-play-check.cjs
+          node r96/qa/r3355/r3355-play-check.cjs odd
+          node r96/qa/r3355/r3355-play-check.cjs tier
+          node r96/qa/r3355/r3355-play-check.cjs save
+          node r96/qa/r4355/r4355-play-check.cjs
+          node r96/qa/r3400/r3400-cpu-check.cjs
+          node r96/qa/r3400/r3400-play-check.cjs
+          node r96/qa/r1741/r1741-veil-cpu-check.cjs
+          node r96/qa/r1743/r1743-ward-boss-rooms-cpu-check.cjs
+          node r96/qa/r1743/r1743-device-rally-check.cjs
+          node r96/qa/r1746/r1746-hidden-cpu-check.cjs
+          node r96/qa/r1747/r1747-front-cpu-check.cjs
+          node r96/qa/r2760/r2760-cpu-check.cjs
+          node r96/qa/r2760/r2760-chests-cpu-check.cjs
+          node r96/qa/r2760/r2760-seats-cpu-check.cjs
+          node r96/qa/r2760/r2760-survival-cpu-check.cjs
+          node r96/qa/r2761/r2761-cpu-check.cjs
+          node r96/qa/r1748/r1748-small-flaws-cpu-check.cjs
       - name: Revalidate every release byte after all tests
         env:
           R96_RELEASE_BYTES_ONLY: '1'
@@ -1857,45 +1971,13 @@ jobs:
           BOSS=messenger node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
           BOSS=balrog node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
           BOSS=stabilizer node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
-          BOSS=deepsurgeon node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
-          BOSS=syringewraith node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
-          BOSS=ruincore node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
-          BOSS=smilingmask node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
-          BOSS=lucifer node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
-          BOSS=gate72 node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
-          BOSS=slothShell node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
-          BOSS=slothMan node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
-          node r96/qa/r4160/pack-kneel-cpu-check.cjs
-          BOSS=crackedEcho node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
-          BOSS=leviathan node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
-          BOSS=kitchenOverseer node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
-          BOSS=beelzebub node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
-          BOSS=stageDirector node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
-          BOSS=seoyun node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
-          BOSS=ledgerWatcher node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
-          BOSS=mammonAdult node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
-          BOSS=thornWarden node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
-          BOSS=mammonBoy node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
-          BOSS=flameKnight node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
-          BOSS=wrathEar node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
-          BOSS=corpseBodyguard node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
-          BOSS=hotelChairman node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
-          BOSS=computeCore node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
-          BOSS=cyborgChairman node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
-          node r96/qa/r4160/ring-cpu-check.cjs
-          node r96/qa/r4160/kneel-face-cpu-check.cjs
-          node r96/qa/r4160/arm-swing-cpu-check.cjs
-          node r96/qa/r4160/real-reach-cpu-check.cjs
           node r96/qa/r4160/chain-cpu-check.cjs
-          node r96/qa/r4160/back-flicker-cpu-check.cjs
           node r96/qa/r4160/cast-hand-cpu-check.cjs
           node r96/qa/r4160/hand-launch-cpu-check.cjs
           node r96/qa/r4160/root-arm-cpu-check.cjs
           node r96/qa/r4160/back-strike-cpu-check.cjs
           node r96/qa/r4160/ghost-slow-cpu-check.cjs
           node r96/qa/r4160/trail-finite-cpu-check.cjs
-          node r96/qa/r4531/parry-flow-cpu-check.cjs
-          node r96/qa/r4531/stand-link-cpu-check.cjs
           node r96/qa/r4094/r4094-cpu-check.cjs
           node r96/qa/r4094/crop-fit-cpu-check.cjs
           node r96/qa/r3159/leave-in-light-cpu-check.cjs
@@ -2884,33 +2966,6 @@ jobs:
         run: node r96/qa/r1740/r1740-wall-aspect-cpu-check.cjs
       - name: R1740 카이로노미콘 새 바닥·벽이 옛 회로 벽에 덮이지 않는다(CPU)
         run: node r96/qa/r1740/r1740-kairo-walls-cpu-check.cjs
-      - name: R1740 지역마다 제 문(CPU)
-        run: |
-          node r96/qa/r1740/r1740-doors-cpu-check.cjs
-          node r96/qa/r1740/r1740-teeth-cpu-check.cjs
-          node r96/qa/r1741/r1741-cpu-check.cjs
-          node r96/qa/r1741/r1741-play-check.cjs
-          node r96/qa/r2954/r2954-play-check.cjs
-          node r96/qa/r2954/r2954-play-check.cjs gate
-          node r96/qa/r2954/r2954-play-check.cjs plain
-          node r96/qa/r3355/r3355-play-check.cjs
-          node r96/qa/r3355/r3355-play-check.cjs odd
-          node r96/qa/r3355/r3355-play-check.cjs tier
-          node r96/qa/r3355/r3355-play-check.cjs save
-          node r96/qa/r4355/r4355-play-check.cjs
-          node r96/qa/r3400/r3400-cpu-check.cjs
-          node r96/qa/r3400/r3400-play-check.cjs
-          node r96/qa/r1741/r1741-veil-cpu-check.cjs
-          node r96/qa/r1743/r1743-ward-boss-rooms-cpu-check.cjs
-          node r96/qa/r1743/r1743-device-rally-check.cjs
-          node r96/qa/r1746/r1746-hidden-cpu-check.cjs
-          node r96/qa/r1747/r1747-front-cpu-check.cjs
-          node r96/qa/r2760/r2760-cpu-check.cjs
-          node r96/qa/r2760/r2760-chests-cpu-check.cjs
-          node r96/qa/r2760/r2760-seats-cpu-check.cjs
-          node r96/qa/r2760/r2760-survival-cpu-check.cjs
-          node r96/qa/r2761/r2761-cpu-check.cjs
-          node r96/qa/r1748/r1748-small-flaws-cpu-check.cjs
       - name: R3420 헬 보스 스킬 — 드랍·보관 777·장착 7·칭호·발동(CPU)
         run: |
           node r96/qa/r3420/r3420-cpu-check.cjs
@@ -2953,175 +3008,6 @@ jobs:
         run: node r96/qa/r1700/r1712-wall-trim-cpu-check.cjs
       - name: Verify R1713 shaders are not built twice or thrown away
         run: node r96/qa/r1700/r1713-shader-reuse-cpu-check.cjs
-      - name: Verify R1714 soon-needed pictures are decoded off the main thread
-        run: |
-          node r96/qa/r1700/r1714-decode-ahead-cpu-check.cjs
-          node r96/qa/r2096/r2096-cpu-check.cjs
-          node r96/qa/r2055/r2055-cpu-check.cjs
-          node r96/qa/r2056/r2056-cpu-check.cjs
-          node r96/qa/r2057/r2057-cpu-check.cjs
-          node r96/qa/r2058/r2058-cpu-check.cjs
-          node r96/qa/r1979/r1979-cpu-check.cjs
-          node r96/qa/r1981/r1981-cpu-check.cjs
-          node r96/qa/r1982/r1982-cpu-check.cjs
-          node r96/qa/r2782/r2782-cpu-check.cjs
-          node r96/qa/r2780/r2780-cpu-check.cjs
-          node r96/qa/r2781/r2781-cpu-check.cjs
-          node r96/qa/r3580/r3580-cpu-check.cjs
-          node r96/qa/r3580/r3581-cpu-check.cjs
-          node r96/qa/r4095/r4095-cpu-check.cjs
-          node r96/qa/r3580/r3582-cpu-check.cjs
-          node r96/qa/r3580/r3583-cpu-check.cjs
-          node r96/qa/r3585/r3585-cpu-check.cjs
-          node r96/qa/r4050/r4050-cpu-check.cjs
-          node r96/qa/r4050/r4051-cpu-check.cjs
-          node r96/qa/r4050/r4052-cpu-check.cjs
-          node r96/qa/r4050/r4053-cpu-check.cjs
-          node r96/qa/r4050/r4054-cpu-check.cjs
-          node r96/qa/r4050/r4058-cpu-check.cjs
-          node r96/qa/r4050/r4059-cpu-check.cjs
-          node r96/qa/r4050/r4060-cpu-check.cjs
-          node r96/qa/r4050/r4061-cpu-check.cjs
-          node r96/qa/r3770/r3770-cpu-check.cjs
-          node r96/qa/r3740/r3740-cpu-check.cjs
-          node r96/qa/r3740/r3740-zones-check.cjs
-          node r96/qa/r3740/r3740-fight-check.cjs
-          node r96/qa/r3740/r3740-burn-check.cjs
-          node r96/qa/r4240/r4240-play-check.cjs
-          node r96/qa/r4240/r4241-road-check.cjs
-          node r96/qa/r3950/r3950-cpu-check.cjs
-          node r96/qa/r3951/r3951-cpu-check.cjs
-          node r96/qa/r3954/r3954-cpu-check.cjs
-          node r96/qa/r3955/r3955-cpu-check.cjs
-          node r96/qa/r3958/r3958-cpu-check.cjs
-          node r96/qa/r4090/r4090-cpu-check.cjs
-          node r96/qa/r4093/r4093-cpu-check.cjs
-          node r96/qa/r4097/r4097-cpu-check.cjs
-          node r96/qa/r4439/r4439-cpu-check.cjs
-          node r96/qa/r4098/r4098-cpu-check.cjs
-          node r96/qa/r4100/r4100-cpu-check.cjs
-          node r96/qa/r4102/r4102-cpu-check.cjs
-          node r96/qa/r4103/r4103-cpu-check.cjs
-          node r96/qa/r4104/r4104-cpu-check.cjs
-          node r96/qa/r4105/r4105-cpu-check.cjs
-          node r96/qa/r4107/r4107-cpu-check.cjs
-          node r96/qa/r4108/r4108-cpu-check.cjs
-          node r96/qa/r4109/r4109-cpu-check.cjs
-          node r96/qa/r4110/r4110-cpu-check.cjs
-          node r96/qa/r4111/r4111-cpu-check.cjs
-          node r96/qa/r4112/r4112-cpu-check.cjs
-          node r96/qa/r4113/r4113-cpu-check.cjs
-          node r96/qa/r4114/r4114-cpu-check.cjs
-          node r96/qa/r4115/r4115-cpu-check.cjs
-          node r96/qa/r4116/r4116-cpu-check.cjs
-          node r96/qa/r4117/r4117-cpu-check.cjs
-          node r96/qa/r4117/ci-pack-check.cjs
-          node r96/qa/r4118/r4118-cpu-check.cjs
-          node r96/qa/r4119/r4119-cpu-check.cjs
-          node r96/qa/r4430/r4430-cpu-check.cjs
-          node r96/qa/r4432/r4432-cpu-check.cjs
-          node r96/qa/r4433/r4433-cpu-check.cjs
-          node r96/qa/r4434/r4434-cpu-check.cjs
-          node r96/qa/r4435/r4435-cpu-check.cjs
-          node r96/qa/r4436/r4436-cpu-check.cjs
-          node r96/qa/r4438/r4438-cpu-check.cjs
-          node r96/qa/r4439/r4439-cpu-check.cjs
-          node r96/qa/r4437/r4437-cpu-check.cjs
-          node r96/qa/r4440/r4440-cpu-check.cjs
-          node r96/qa/r4440/r4440-turn-cpu-check.cjs
-          node r96/qa/r4441/r4441-cpu-check.cjs
-          node r96/qa/r4442/r4442-cpu-check.cjs
-          node r96/qa/r4443/r4443-cpu-check.cjs
-          node r96/qa/r4443/r4443-turn-cpu-check.cjs
-          node r96/qa/r4444/r4444-cpu-check.cjs
-          node r96/qa/r4445/r4445-cpu-check.cjs
-          node r96/qa/r4446/r4446-cpu-check.cjs
-          node r96/qa/r4447/r4447-turn-cpu-check.cjs
-          node r96/qa/r4448/r4448-cpu-check.cjs
-          node r96/qa/r4480/r4480-cpu-check.cjs
-          node r96/qa/r4482/r4482-play-check.cjs
-          node r96/qa/r4483/r4483-cpu-check.cjs
-          node r96/qa/r4483/r4483-lash-check.cjs
-          node r96/qa/r4449/r4449-cpu-check.cjs
-          node r96/qa/r4449/r4449-swell-cpu-check.cjs
-          node r96/qa/r4450/r4450-cpu-check.cjs
-          node r96/qa/r4450/r4450-turn-cpu-check.cjs
-          node r96/qa/r4450/r4451-cpu-check.cjs
-          node r96/qa/r4452/r4452-cpu-check.cjs
-          node r96/qa/r4452/r4453-cpu-check.cjs mb
-          node r96/qa/r4452/r4453-cpu-check.cjs boss
-          node r96/qa/r4452/r4453-turn-cpu-check.cjs
-          node r96/qa/r4452/r4454-cpu-check.cjs mb
-          node r96/qa/r4452/r4454-cpu-check.cjs boss
-          node r96/qa/r4452/r4454-turn-cpu-check.cjs
-          node r96/qa/r4455/r4455-cpu-check.cjs mb
-          node r96/qa/r4455/r4455-cpu-check.cjs boss
-          node r96/qa/r4455/r4455-turn-cpu-check.cjs
-          node r96/qa/r4455/r4457-cpu-check.cjs mb
-          node r96/qa/r4455/r4457-cpu-check.cjs boss
-          node r96/qa/r4455/r4457-turn-cpu-check.cjs
-          node r96/qa/r4455/r4459-cpu-check.cjs mb
-          node r96/qa/r4455/r4459-cpu-check.cjs boss
-          node r96/qa/r4455/r4459-turn-cpu-check.cjs
-          node r96/qa/r4484/r4484-cpu-check.cjs u201
-          node r96/qa/r4484/r4484-cpu-check.cjs u202
-          node r96/qa/r4484/r4484-cpu-check.cjs u204
-          node r96/qa/r4484/r4484-cpu-check.cjs u205
-          node r96/qa/r4484/r4484-cpu-check.cjs u206
-          node r96/qa/r4484/r4484-cpu-check.cjs u203mid
-          node r96/qa/r4484/r4484-cpu-check.cjs u203
-          node r96/qa/r4484/r4490-turn-cpu-check.cjs
-          node r96/qa/r4484/r4491-cpu-check.cjs last305
-          node r96/qa/r4484/r4491-cpu-check.cjs last301
-          node r96/qa/r4484/r4491-cpu-check.cjs last302
-          node r96/qa/r4484/r4491-cpu-check.cjs last303
-          node r96/qa/r4484/r4495-cpu-check.cjs kair04
-          node r96/qa/r4484/r4495-cpu-check.cjs kair05
-          node r96/qa/r4484/r4495-cpu-check.cjs kair06
-          node r96/qa/r4484/r4495-cpu-check.cjs kair07
-          node r96/qa/r4484/r4495-cpu-check.cjs kair08
-          node r96/qa/r4484/r4495-cpu-check.cjs kair09
-          node r96/qa/r4484/r4495-cpu-check.cjs kair10
-          node r96/qa/r4484/r4495-cpu-check.cjs kair02
-          node r96/qa/r4484/r4495-cpu-check.cjs kair03
-          for b in hando01 hando02 hando03m hando03; do node r96/qa/r4484/r4504-cpu-check.cjs $b; done
-          node r96/qa/r4484/r4506-turn-cpu-check.cjs
-          for b in murder01 murder02 murder04 murder03m murder03; do node r96/qa/r4484/r4508-cpu-check.cjs $b; done
-          node r96/qa/r4484/r4511-turn-cpu-check.cjs
-          for b in cult01 cult02 cult05 cult06 cult03m; do node r96/qa/r4484/r4513-cpu-check.cjs $b; done
-          for b in cult03 cult04m cult04 cult04f; do node r96/qa/r4484/r4513-cpu-check.cjs $b; done
-          node r96/qa/r4484/r4518-turn-cpu-check.cjs
-          node r96/qa/r4484/r4520-turn-cpu-check.cjs
-          node r96/qa/r4096/r4096-cpu-check.cjs
-          node r96/qa/r4091/r4091-cpu-check.cjs
-          node r96/qa/r4092/r4092-cpu-check.cjs
-          node r96/qa/r3959/r3959-cpu-check.cjs
-          node r96/qa/r3957/r3957-cpu-check.cjs
-          node r96/qa/r3956/r3956-cpu-check.cjs
-          node r96/qa/r4120/r4120-cpu-check.cjs
-          node r96/qa/r4126/r4126-cpu-check.cjs
-          node r96/qa/r4134/r4134-cpu-check.cjs
-          node r96/qa/r4128/r4128-cpu-check.cjs
-          node r96/qa/r4133/r4133-cpu-check.cjs
-          node r96/qa/r3952/r3952-cpu-check.cjs
-          python3 r96/qa/r3952/r3952-paint-check.py
-          python3 r96/qa/r3952/r3953-paint-check.py
-          node r96/qa/r3952/r3953-hp-check.cjs
-          node r96/qa/r2400/r2413-cpu-check.cjs
-          node r96/qa/r3790/r3790-cpu-check.cjs
-          node r96/qa/r4310/r4310-cpu-check.cjs
-          node r96/qa/r3910/r3910-cpu-check.cjs
-          node r96/qa/r4230/r4230-cpu-check.cjs
-          node r96/qa/r4230/r4231-cpu-check.cjs
-          node r96/qa/r4230/r4232-cpu-check.cjs
-          node r96/qa/r4230/r4233-cpu-check.cjs
-          node r96/qa/r3791/r3791-cpu-check.cjs
-          node r96/qa/r4035/r4035-cpu-check.cjs
-          node r96/qa/r3272/r3272-cpu-check.cjs
-          python3 r96/qa/r3272/sheet-check.py
-          node r96/qa/r3273/r3273-cpu-check.cjs
-          python3 r96/qa/r3273/sheet-check.py
-          python3 r96/qa/r3274/sheet-check.py
       - name: Verify R1715 effect overlap trimming gives the same picture with less work
         run: node r96/qa/r1700/r1715-overlap-pass-cpu-check.cjs
       - name: Verify R1716 per-draw lookups are not repeated
@@ -3185,9 +3071,165 @@ jobs:
         env:
           R96_RELEASE_BYTES_ONLY: '1'
         run: python scripts/verify-r96-release.py
+  verify-cpu-4:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          show-progress: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Restore hash-verified runtime and exact inherited QA inputs
+        run: |
+          python -m pip install Pillow==11.3.0 pyoxipng==9.1.1
+          python scripts/build-r96.py
+          python scripts/prepare-r96-ci.py
+          python r96/scripts/prepare-handoff-baselines.py
+      - name: Check R4160-R4579 boss duels (own moves, traits, trials, phase fury, scene attacks, 3D moves) in the real engine, three at a time
+        run: |
+          bash scripts/run-checks-parallel.sh 3 <<'CHECKS'
+          BOSS=deepsurgeon node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
+          BOSS=syringewraith node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
+          BOSS=ruincore node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
+          BOSS=smilingmask node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
+          BOSS=lucifer node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
+          BOSS=gate72 node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
+          BOSS=slothShell node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
+          BOSS=slothMan node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
+          node r96/qa/r4160/pack-kneel-cpu-check.cjs
+          BOSS=crackedEcho node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
+          BOSS=leviathan node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
+          BOSS=kitchenOverseer node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
+          BOSS=beelzebub node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
+          BOSS=stageDirector node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
+          BOSS=seoyun node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
+          BOSS=ledgerWatcher node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
+          BOSS=mammonAdult node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
+          BOSS=thornWarden node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
+          BOSS=mammonBoy node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
+          BOSS=flameKnight node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
+          BOSS=wrathEar node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
+          BOSS=corpseBodyguard node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
+          BOSS=hotelChairman node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
+          BOSS=computeCore node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
+          BOSS=cyborgChairman node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
+          node r96/qa/r4160/ring-cpu-check.cjs
+          node r96/qa/r4160/kneel-face-cpu-check.cjs
+          node r96/qa/r4160/arm-swing-cpu-check.cjs
+          node r96/qa/r4160/real-reach-cpu-check.cjs
+          node r96/qa/r4160/back-flicker-cpu-check.cjs
+          node r96/qa/r4531/parry-flow-cpu-check.cjs
+          node r96/qa/r4531/stand-link-cpu-check.cjs
+          node r96/qa/r4114/r4114-cpu-check.cjs
+          node r96/qa/r4115/r4115-cpu-check.cjs
+          node r96/qa/r4116/r4116-cpu-check.cjs
+          node r96/qa/r4117/r4117-cpu-check.cjs
+          node r96/qa/r4117/ci-pack-check.cjs
+          node r96/qa/r4118/r4118-cpu-check.cjs
+          node r96/qa/r4119/r4119-cpu-check.cjs
+          node r96/qa/r4430/r4430-cpu-check.cjs
+          node r96/qa/r4432/r4432-cpu-check.cjs
+          node r96/qa/r4433/r4433-cpu-check.cjs
+          node r96/qa/r4434/r4434-cpu-check.cjs
+          node r96/qa/r4435/r4435-cpu-check.cjs
+          node r96/qa/r4436/r4436-cpu-check.cjs
+          node r96/qa/r4438/r4438-cpu-check.cjs
+          node r96/qa/r4437/r4437-cpu-check.cjs
+          node r96/qa/r4440/r4440-cpu-check.cjs
+          node r96/qa/r4440/r4440-turn-cpu-check.cjs
+          node r96/qa/r4441/r4441-cpu-check.cjs
+          node r96/qa/r4442/r4442-cpu-check.cjs
+          node r96/qa/r4443/r4443-cpu-check.cjs
+          node r96/qa/r4443/r4443-turn-cpu-check.cjs
+          node r96/qa/r4444/r4444-cpu-check.cjs
+          node r96/qa/r4445/r4445-cpu-check.cjs
+          node r96/qa/r4446/r4446-cpu-check.cjs
+          node r96/qa/r4447/r4447-turn-cpu-check.cjs
+          node r96/qa/r4448/r4448-cpu-check.cjs
+          node r96/qa/r4480/r4480-cpu-check.cjs
+          node r96/qa/r4482/r4482-play-check.cjs
+          node r96/qa/r4483/r4483-cpu-check.cjs
+          node r96/qa/r4483/r4483-lash-check.cjs
+          node r96/qa/r4449/r4449-cpu-check.cjs
+          node r96/qa/r4449/r4449-swell-cpu-check.cjs
+          node r96/qa/r4450/r4450-cpu-check.cjs
+          node r96/qa/r4450/r4450-turn-cpu-check.cjs
+          node r96/qa/r4450/r4451-cpu-check.cjs
+          node r96/qa/r4452/r4452-cpu-check.cjs
+          node r96/qa/r4452/r4453-cpu-check.cjs mb
+          node r96/qa/r4452/r4453-cpu-check.cjs boss
+          node r96/qa/r4452/r4453-turn-cpu-check.cjs
+          node r96/qa/r4452/r4454-cpu-check.cjs mb
+          node r96/qa/r4452/r4454-cpu-check.cjs boss
+          node r96/qa/r4452/r4454-turn-cpu-check.cjs
+          node r96/qa/r4455/r4455-cpu-check.cjs mb
+          node r96/qa/r4455/r4455-cpu-check.cjs boss
+          node r96/qa/r4455/r4455-turn-cpu-check.cjs
+          node r96/qa/r4455/r4457-cpu-check.cjs mb
+          node r96/qa/r4455/r4457-cpu-check.cjs boss
+          node r96/qa/r4455/r4457-turn-cpu-check.cjs
+          node r96/qa/r4455/r4459-cpu-check.cjs mb
+          node r96/qa/r4455/r4459-cpu-check.cjs boss
+          node r96/qa/r4455/r4459-turn-cpu-check.cjs
+          node r96/qa/r4484/r4484-cpu-check.cjs u201
+          node r96/qa/r4484/r4484-cpu-check.cjs u202
+          node r96/qa/r4484/r4484-cpu-check.cjs u204
+          node r96/qa/r4484/r4484-cpu-check.cjs u205
+          node r96/qa/r4484/r4484-cpu-check.cjs u206
+          node r96/qa/r4484/r4484-cpu-check.cjs u203mid
+          node r96/qa/r4484/r4484-cpu-check.cjs u203
+          node r96/qa/r4484/r4490-turn-cpu-check.cjs
+          node r96/qa/r4484/r4491-cpu-check.cjs last305
+          node r96/qa/r4484/r4491-cpu-check.cjs last301
+          node r96/qa/r4484/r4491-cpu-check.cjs last302
+          node r96/qa/r4484/r4491-cpu-check.cjs last303
+          node r96/qa/r4484/r4495-cpu-check.cjs kair04
+          node r96/qa/r4484/r4495-cpu-check.cjs kair05
+          node r96/qa/r4484/r4495-cpu-check.cjs kair06
+          node r96/qa/r4484/r4495-cpu-check.cjs kair07
+          node r96/qa/r4484/r4495-cpu-check.cjs kair08
+          node r96/qa/r4484/r4495-cpu-check.cjs kair09
+          node r96/qa/r4484/r4495-cpu-check.cjs kair10
+          node r96/qa/r4484/r4495-cpu-check.cjs kair02
+          node r96/qa/r4484/r4495-cpu-check.cjs kair03
+          node r96/qa/r4484/r4504-cpu-check.cjs hando01
+          node r96/qa/r4484/r4504-cpu-check.cjs hando02
+          node r96/qa/r4484/r4504-cpu-check.cjs hando03m
+          node r96/qa/r4484/r4504-cpu-check.cjs hando03
+          node r96/qa/r4484/r4506-turn-cpu-check.cjs
+          node r96/qa/r4484/r4508-cpu-check.cjs murder01
+          node r96/qa/r4484/r4508-cpu-check.cjs murder02
+          node r96/qa/r4484/r4508-cpu-check.cjs murder04
+          node r96/qa/r4484/r4508-cpu-check.cjs murder03m
+          node r96/qa/r4484/r4508-cpu-check.cjs murder03
+          node r96/qa/r4484/r4511-turn-cpu-check.cjs
+          node r96/qa/r4484/r4513-cpu-check.cjs cult01
+          node r96/qa/r4484/r4513-cpu-check.cjs cult02
+          node r96/qa/r4484/r4513-cpu-check.cjs cult05
+          node r96/qa/r4484/r4513-cpu-check.cjs cult06
+          node r96/qa/r4484/r4513-cpu-check.cjs cult03m
+          node r96/qa/r4484/r4513-cpu-check.cjs cult03
+          node r96/qa/r4484/r4513-cpu-check.cjs cult04m
+          node r96/qa/r4484/r4513-cpu-check.cjs cult04
+          node r96/qa/r4484/r4513-cpu-check.cjs cult04f
+          node r96/qa/r4484/r4518-turn-cpu-check.cjs
+          node r96/qa/r4484/r4520-turn-cpu-check.cjs
+          node r96/qa/r4096/r4096-cpu-check.cjs
+          node r96/qa/r4522/r4522-cpu-check.cjs
+          node r96/qa/r4522/r4523-cpu-check.cjs
+          node r96/qa/r4522/r4525-cpu-check.cjs
+          node r96/qa/r4522/r4527-cpu-check.cjs
+          node r96/qa/r4522/r4528-cpu-check.cjs
+          CHECKS
   deploy:
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
-    needs: [verify, verify-cpu, verify-cpu-2, verify-cpu-3, verify-summon]
+    needs: [verify, verify-cpu, verify-cpu-2, verify-cpu-3, verify-cpu-4, verify-summon]
     runs-on: ubuntu-22.04
     timeout-minutes: 45
     permissions:
