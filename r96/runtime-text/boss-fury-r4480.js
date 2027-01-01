@@ -18,8 +18,10 @@ const TONE=Object.freeze({'dist00-boss':'amber','mb-dist01':'violet','mb-dist02'
  'mb-ep1b02':'dust','b02-boss':'bile','mb-ep1b03':'frost','b03-boss':'teal','mb-ep1b04':'amber','b04-boss':'bile','mb-ep1b05':'rose','b05-boss':'rose','mb-ep1b06':'gold','b06-boss':'gold','mb-ep1b06b':'frost','b06b-boss':'frost','mb-ep1b07':'fire','b07-boss':'fire','mb-ep1b08':'signal','b08-boss':'blood','mb-ep1b09':'signal','b09-boss':'signal',
  'u201-mid':'amber','u202-mid':'white','u204-mid':'signal','u205-mid':'violet','u206-mid':'teal','u203-mid':'amber','u203-boss':'blood','l305-boss':'moss','l301-boss':'violet','mb-last302-v31231':'blood','l303-boss':'violet',
  'mb-kair01-v31231':'sand','mb-kair04-v31231':'dust','kair-great-01':'sand','kair-great-02':'moss','kair-great-04':'frost','kair-great-05':'signal','mb-kair09-v31231':'soul','kair-great-06':'sand','kair-great-03':'gold','k103-boss':'sand',
- 'mb-hando01':'rose','mb-hando02':'amber','mb-hando03':'soul','h103-boss':'violet','mb-murder01':'signal','mb-murder02':'dust','murder04-mid':'teal','mb-murder03':'dust','blue-executor':'signal','c101-mid':'gold','c102-boss':'rose','c105-mid':'venom','c106-mid':'gold','c103-mid':'gold','c103-boss':'white','c104-mid':'blood','c104-boss':'violet'});
-const toneOf=e=>C[TONE[e?.nativeId]||TONE[e?.id]||TONE[String(e?.id||'').split(':').pop()]||'blood'];
+ 'mb-hando01':'rose','mb-hando02':'amber','mb-hando03':'soul','h103-boss':'violet','mb-murder01':'signal','mb-murder02':'dust','murder04-mid':'teal','mb-murder03':'dust','blue-executor':'signal','c101-mid':'gold','c102-boss':'rose','c105-mid':'venom','c106-mid':'gold','c103-mid':'gold','c103-boss':'white','c104-mid':'blood','c104-boss':'violet',
+ /* 사몽(R4591): 몸을 빌린 본편 보스의 빛깔이 아니라 제 이야기의 빛깔 */'sz115-S01-5':'blood','sz115-S02-8':'teal','sz115-S03-7':'rose','sz115-S04-11':'signal','sz115-S04-14':'amber','sz115-S05-6':'fire','sz115-S06-5':'blood','sz115-S06-23':'signal','sz115-S07-3':'gold','sz115-RB-6':'white','sz115-RC-3':'frost','sz115-RC-6':'gold','sz115-RE-3':'sand','sz115-RF-1':'soul','sz115-RG-3':'rose','sz115-M-1':'white'});
+const dreamKey=e=>G(()=>{if(room.layer!=='DREAM')return null;const W=window.__STORYWORLD_DREAM_BOSS_R2966__;return W.boss(room)===e?W.key():null;},null);
+const toneOf=e=>C[TONE[dreamKey(e)]||TONE[e?.nativeId]||TONE[e?.id]||TONE[String(e?.id||'').split(':').pop()]||'blood'];
 
 // ── 국면 ──
 const book=new WeakMap();
