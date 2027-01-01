@@ -1708,6 +1708,7 @@ jobs:
           printf '%s\n' q w e r | xargs -P4 -I{} env HWANDO_BODY=r1583 node r96/qa/r4149/r4149-hwando-skill-body-cpu-check.cjs {}
           printf '%s\n' A B C | xargs -P4 -I{} node r96/qa/r4150/r4150-hwando-force-order-cpu-check.cjs {}
           node r96/qa/r4151/r4151-hwando-hit-freeze-cpu-check.cjs
+          node r96/qa/r4157/r4157-hwando-finisher-body-cpu-check.cjs
           node r96/qa/r2575/r2575-stop-now-cpu-check.cjs
           node r96/qa/r2571/r2571-ink-band-cpu-check.cjs
           node r96/qa/r2571/r2571-hwando-hurt-cpu-check.cjs
@@ -2951,6 +2952,7 @@ jobs:
           node r96/qa/r3740/r3740-zones-check.cjs
           node r96/qa/r3740/r3740-fight-check.cjs
           node r96/qa/r3740/r3740-burn-check.cjs
+          node r96/qa/r4240/r4240-play-check.cjs
           node r96/qa/r3950/r3950-cpu-check.cjs
           node r96/qa/r3951/r3951-cpu-check.cjs
           node r96/qa/r3954/r3954-cpu-check.cjs
@@ -3000,6 +3002,7 @@ jobs:
           node r96/qa/r4230/r4230-cpu-check.cjs
           node r96/qa/r4230/r4231-cpu-check.cjs
           node r96/qa/r4230/r4232-cpu-check.cjs
+          node r96/qa/r4230/r4233-cpu-check.cjs
           node r96/qa/r3791/r3791-cpu-check.cjs
           node r96/qa/r4035/r4035-cpu-check.cjs
           node r96/qa/r3272/r3272-cpu-check.cjs

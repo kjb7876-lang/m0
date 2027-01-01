@@ -160,7 +160,7 @@ function goal(){if(!on)return null;try{const r=room;if(!r||r.layer==='DREAM')ret
  const t=performance.now(),k=r.id+ph;if(k===goalKey&&t-goalAt<200)return goalText;goalKey=k;goalAt=t;/* 목표 글은 장면마다 고쳐 쓰이므로 0.2초에 한 번만 센다 */
  const o={left:0,quest:'',next:'',gate:false,key:G(()=>KR291.i,'C')};
  if(ph==='route')o.tool=G(()=>{const g=W.__STORYWORLD_NAV_GOAL_R103__();return g&&g.kind==='objective'&&g.owner?String(g.label||''):'';},'')||'';
- if(ph==='rally')o.left=r.enemies.filter(e=>e&&e.hp>0&&!e.boss&&!e.hero&&!e.ally).length;
+ if(ph==='rally')o.left=r.enemies.filter(e=>e&&e.hp>0&&!e.boss&&!e.hero&&!e.ally).length-G(()=>W.__STORYWORLD_SMALL_FIGHTS_R4240__.spares(r),0);/* R4240: 나서지 않고 함께 빠지는 몹은 세지 않는다 */
  // 이 지역의 부탁(R840)과 문을 막는 조건(R1060·R1093)은 원래 스크립트가 정한 대로 읽기만 한다
  const Q=W.__STORYWORLD_QUEST_R840__,q=G(()=>Q.inspect(),null),d=q&&q.zone===r.id?G(()=>Q.def(r.id),null):null;
  if(d&&q.visible){const talk=(d.npc&&d.npc.name||'인물')+'에게 말 걸기',work=(d.quest&&d.quest.hud||'')+(d.quest&&d.quest.type==='kill'?' '+(q.kills|0)+'/'+(q.need|0):''),step=q.state==='new'?talk:q.state==='on'?work:q.state==='drop'?'떨어진 단서 줍기':'';

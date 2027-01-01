@@ -21203,7 +21203,8 @@
     "assets/r1740/decal/p1-crest-dim.webp",
     "assets/r1740/decal/p1-web-bare.webp",
     "gatekeeper-fx-r4038.js",
-    "hwando-finisher-r4096.js"
+    "hwando-finisher-r4096.js",
+    "small-fights-r4240.js"
   ],
   "mediaPaths": [
     "assets/final42-r88/effects/081/atlas.png",
@@ -22278,5 +22279,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "fdaf5cdbfe03949eca5fb34759e5ddbf28e42b69ea48112c280a257af1d44506"
+  "runtimeManifestSHA256": "25970081b4d6076970efe4f04425f3a6de507f96eaf76b76b45a3e3c2defc5eb"
 }
