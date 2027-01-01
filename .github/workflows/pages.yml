@@ -1847,6 +1847,7 @@ jobs:
           BOSS=syringewraith node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
           BOSS=ruincore node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
           BOSS=smilingmask node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
+          BOSS=lucifer node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
           node r96/qa/r4160/chain-cpu-check.cjs
           node r96/qa/r4160/cast-hand-cpu-check.cjs
           node r96/qa/r4160/hand-launch-cpu-check.cjs
