@@ -1025,7 +1025,7 @@ function paint(L,r,filter,alpha,dt=0,dead=false){if(L.card){const c=clock(),gd=M
  const c=L.cam;c.left=-W/2;c.right=W/2;c.top=W/2;c.bottom=-W/2;c.near=.1;c.far=40;c.quaternion.copy(CV.q2);c.position.set(0,0,20).applyQuaternion(CV.q2).add(CV.p);c.updateProjectionMatrix();c.updateMatrixWorld(true);
  const u=q.material.uniforms;u.uPx.value.set(mr/px,1/px);u.uBx.value.set(...(KINDS[L.id].tight?crop9(L.e9,KINDS[L.id].tight,L.bx,CROP9,px*(R.getPixelRatio()||1)):[0,0,1,1]));u.uEdge.value.y=.055*L.scale/39.9;filterOf(filter,u.uF.value);hueOf(filter,u.uHue.value);u.uA.value=alpha;light(L,u);lamp9(L,u,W,dt);u.uGlow.value.w=glowOf(L.eid)*(L.act?.mv?.45:1)/* 자세로 읽히는 공격은 갑옷 결이 보이게 옅게(R4166) */;emit(L,u,Math.max(4,Math.min(30,.36*L.scale*px/W)),dt);
  if(u.uDp){const m9=MID*L.scale;u.uDp.value.set(W,deepOf(L),m9*(Math.cos(eye)-Math.cos(el)),(L.hv||0)+m9);u.uDq.value.set(Math.sin(eye),Math.cos(eye),Math.sin(el),Math.cos(el));u.uDr.value=1/(cam.far-cam.near);hero9(L,u,q,W,el);}
- see9(L,q,W,mr,dead,dt);
+ see9(L,q,W,mr,dead,dt);/* R4480 국면이 오른 보스의 오라와 몸빛 */window.__STORYWORLD_BOSS_FURY_R4480__?.paint?.(L,{T,r,alpha:dead?0:alpha,W,mr});
  shoot(L,R);q.material.depthTest=deepOf(L)!==null||order9(L,r,cam,W,dt);if(L.gh)L.gh.material.depthTest=q.material.depthTest;
  if(q.parent!==r.scene){q.removeFromParent();r.scene.add(q);}q.visible=true;if(L.sh)shade9(L,r,W,MID*L.scale,eye,mr,alpha);
  if(L.ov){const o=L.ov;o.visible=!!L.side;if(o.visible){o.position.copy(q.position);o.quaternion.copy(q.quaternion);o.scale.copy(q.scale);o.renderOrder=q.renderOrder+.01;if(o.parent!==r.scene){o.removeFromParent();r.scene.add(o);}}}

@@ -1,0 +1,90 @@
+/* R4480 보스가 분노한다 — 사용자 2027-01-01 "페이즈 달라지면 색변화도 일어나게해 보스쪽에 오라같은걸 넣던지 해서 보스가 분노한 느낌이 확실히 나면서 페이즈 변화한게 눈에띄게",
+ *  "사슬등은 사슬들이 플레이어에게 길게날아가플레이어를 묶는공격을 하던지", "최소 2페이즈화", "모든모드에 적용하는거알지?"
+ *  ① 국면: 장면이 쥔 보스는 그 장면의 국면(65%·30%, 사몽은 진술), 그 밖의 모든 모드에서는 체력으로. 한 번 오른 국면은 내려가지 않는다.
+ *  ② 오라: 몸을 찍은 그림(R1590 의 그림판)의 윤곽에서 불길이 피어오른다. 자세를 바꾸면 불길도 따라 바뀐다. 몸 뒤에 그려 몸을 덮지 않고, 영웅 둘레에서는 옅어진다.
+ *     색은 그 보스의 이야기에서(뿌리 = 수액의 붉은 호박빛, 물밑 = 독의 초록 …). 몸빛도 같은 쪽으로 물들고 가장자리에 빛이 든다. 국면이 바뀌는 순간 한 번 크게 터진다.
+ *     옛 광폭화 오라(R1357 시트)는 이 오라가 서는 보스에서는 쉰다.
+ *  ③ 묶기: bind(초, {by}) — 영웅이 제자리에 묶인다. 막기·받아치기·기술은 쓸 수 있고, 순간 이동(블링크)하면 풀린다.
+ * 피해·체력은 안 건드린다. 끄기: localStorage 'storyworld.r4480.fury'='off' */
+(()=>{'use strict';
+if(typeof window==='undefined'||window.__STORYWORLD_BOSS_FURY_R4480__)return;
+const KEY='storyworld.r4480.fury',G=(f,d)=>{try{const v=f();return v===undefined?d:v;}catch(_){return d;}},T=()=>G(()=>time,0),SC=()=>window.__STORYWORLD_BOSS_SCENES_R2951__;
+let on=G(()=>localStorage.getItem(KEY),null)!=='off',lastError=null,installed=false;const stats={turns:0,painted:0,binds:0,freed:0,errors:0},fail=e=>{stats.errors++;lastError=String(e?.stack||e).slice(0,300);};
+const clamp=(v,a=0,b=1)=>v<a?a:v>b?b:v,mix=(a,b,k)=>a+(b-a)*k;
+const RULE=Object.freeze({turn:Object.freeze([.65,.3]),/* 국면마다 오라의 세기 */level:Object.freeze([0,.72,1]),rise:.55,burst:.9,/* 몸빛이 물드는 몫, 가장자리 빛 */dye:.62,rim:.16,/* 그림판보다 얼마나 넓게 */wide:1.5,rage:Object.freeze([.35,.6])});const RAGE=[.62,.05,.02],BODY=[1,.46,.36];
+/* 이야기에서 고른 빛깔 [밝은 속, 깊은 겉]. 0~1 */
+const C=Object.freeze({blood:[[1,.34,.2],[.42,.02,.04]],amber:[[1,.58,.2],[.44,.1,.02]],fire:[[1,.66,.24],[.62,.08,.02]],venom:[[.62,1,.42],[.04,.3,.16]],teal:[[.46,1,.86],[.01,.26,.3]],soul:[[.62,.86,1],[.05,.16,.46]],violet:[[.86,.56,1],[.24,.04,.46]],gold:[[1,.86,.46],[.5,.24,.02]],bile:[[.92,.9,.36],[.3,.24,.02]],rose:[[1,.42,.6],[.5,.02,.16]],frost:[[.82,.96,1],[.12,.3,.5]],dust:[[.9,.76,.56],[.28,.2,.12]],signal:[[.5,.72,1],[.03,.08,.4]],white:[[1,.96,.88],[.42,.36,.34]],sand:[[1,.8,.44],[.34,.2,.06]],moss:[[.8,1,.56],[.16,.28,.06]]});
+const TONE=Object.freeze({'dist00-boss':'amber','mb-dist01':'violet','mb-dist02':'venom','mb-dist03':'blood','mb-dist04':'soul','mb-dist05':'fire','dist06-boss':'fire','mb-ep1a08':'teal','maze-chief-r1':'blood','mb-ep1a10':'rose','mb-ep1a11':'gold','a11-boss':'white','mb-ep1b01':'soul',
+ 'mb-ep1b02':'dust','b02-boss':'bile','mb-ep1b03':'frost','b03-boss':'teal','mb-ep1b04':'amber','b04-boss':'bile','mb-ep1b05':'rose','b05-boss':'rose','mb-ep1b06':'gold','b06-boss':'gold','mb-ep1b06b':'frost','b06b-boss':'frost','mb-ep1b07':'fire','b07-boss':'fire','mb-ep1b08':'signal','b08-boss':'blood','mb-ep1b09':'signal','b09-boss':'signal',
+ 'u201-mid':'amber','u202-mid':'white','u204-mid':'signal','u205-mid':'violet','u206-mid':'teal','u203-mid':'amber','u203-boss':'blood','l305-boss':'moss','l301-boss':'violet','mb-last302-v31231':'blood','l303-boss':'violet',
+ 'mb-kair01-v31231':'sand','mb-kair04-v31231':'sand','kair-great-01':'sand','kair-great-02':'moss','kair-great-04':'frost','kair-great-05':'signal','mb-kair09-v31231':'soul','kair-great-06':'sand','kair-great-03':'gold','k103-boss':'sand',
+ 'mb-hando01':'rose','mb-hando02':'amber','mb-hando03':'soul','h103-boss':'violet','mb-murder01':'signal','mb-murder02':'dust','murder04-mid':'teal','mb-murder03':'dust','blue-executor':'signal','c101-mid':'gold','c102-boss':'signal','c105-mid':'venom','c106-mid':'gold','c103-mid':'gold','c103-boss':'white','c104-mid':'blood','c104-boss':'violet'});
+const toneOf=e=>C[TONE[e?.nativeId]||TONE[e?.id]||TONE[String(e?.id||'').split(':').pop()]||'blood'];
+
+// ── 국면 ──
+const book=new WeakMap();
+const big=e=>!!(e&&(e.boss||e.midboss||e.persona||e.trial)&&!e.r61Clone&&!e.r945Clone&&!e.r61Summoned);
+const byHp=f=>f<=RULE.turn[1]?2:f<=RULE.turn[0]?1:0;
+function of(e){if(!on||!big(e))return null;let b=book.get(e);const t=T();if(!b){b={e,stage:0,k:0,at:-99,t};book.set(e,b);}
+ if(b.t>t+1)b.t=t;const dt=clamp(t-b.t,0,.1);b.t=t;const live=e.hp>0&&!e.deadRecorded;
+ if(live){const q=G(()=>SC().owns(e)?SC().inspect():null,null),n=q&&q.mode!=='sleep'?q.stage|0:byHp(e.hp/Math.max(1,+e.maxHp||1));
+  /* 다시 찬 체력(다시 도전·이어 하기)으로 처음이 되면 가라앉는다 */if(n>b.stage){b.stage=n;b.at=t;stats.turns++;}else if(e.hp>=e.maxHp*.985&&n===0)b.stage=0;}
+ const want=live?RULE.level[b.stage]:0;b.k+=clamp(want-b.k,-dt/.35,dt/RULE.rise);b.pop=Math.exp(-Math.max(0,t-b.at)/RULE.burst*2.6)*(t>=b.at?1:0);return b;}
+const stage=e=>of(e)?.stage||0,shows=e=>{const b=of(e);return !!b&&b.k>.01&&t3(e);};
+
+// ── 오라와 몸빛: R1590 이 보스 그림판을 놓을 때마다 부른다 ──
+let T3=null,noise=null;const aura=new Map(),seen=new WeakMap(),t3=e=>T()-(seen.get(e)??-9)<.3;
+/* 이음매 없는 결: 겹친 값 잡음. 한 번만 만든다 */
+function grain(){if(noise)return noise;const N=128,d=new Uint8Array(N*N*4);let s=0x4480;const r=()=>{s=Math.imul(s^s>>>15,1|s)+0x6D2B79F5|0;return((s^s>>>14)>>>0)/4294967296;};
+ const layer=(n)=>{const g=Array.from({length:n*n},r);return(x,y)=>{x*=n;y*=n;const i=Math.floor(x),j=Math.floor(y),u=x-i,v=y-j,a=u*u*(3-2*u),b=v*v*(3-2*v),q=(p,o)=>g[((p%n)+n)%n+(((o%n)+n)%n)*n];return mix(mix(q(i,j),q(i+1,j),a),mix(q(i,j+1),q(i+1,j+1),a),b);};};
+ const A=[4,8,16,32].map(layer),B=[6,12,24,48].map(layer),w=[.5,.27,.15,.08];for(let y=0;y<N;y++)for(let x=0;x<N;x++){const o=(x+y*N)*4,f=L=>L.reduce((t,g,i)=>t+g(x/N,y/N)*w[i],0);d[o]=clamp((f(A)-.2)/.6)*255;d[o+1]=clamp((f(B)-.2)/.6)*255;d[o+2]=r()*255;d[o+3]=255;}
+ noise=new T3.DataTexture(d,N,N,T3.RGBAFormat);noise.wrapS=noise.wrapT=T3.RepeatWrapping;noise.minFilter=noise.magFilter=T3.LinearFilter;noise.needsUpdate=true;return noise;}
+const VS='varying vec2 vU;void main(){vU=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}';
+const FS=`varying vec2 vU;uniform sampler2D tM,tN;uniform float uT,uK,uP,uS,uA;uniform vec3 uC,uD;uniform vec4 uH;
+float A(vec2 p,float l){vec2 e=step(vec2(0.),p)*step(p,vec2(1.));return e.x*e.y*textureLod(tM,p,l).a;}
+float R(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
+void main(){vec2 b=(vU-.5)*uS+.5,q=b*vec2(3.6,1.05);
+float n=texture2D(tN,q*.55+vec2(0.,-uT*.3)).r,m=texture2D(tN,q*1.25+vec2(.31,-uT*.74)).g,g=n*.45+m*.55,H=.42*(.45+.55*uK+.9*uP);
+// 몸의 윤곽에서 위로 피어오른다: 아래쪽 어딘가에 몸이 있으면 그만큼 탄다. 높이 오를수록 가늘어지고 크게 일렁인다
+float f=0.,w=(n-.5)*.26;for(int i=0;i<TAPS;i++){float t=(float(i)+.5)/float(TAPS);vec2 p=b-vec2(w*t+(m-.5)*.08*t,H*t*(.35+1.1*m));f=max(f,A(p,1.+2.2*t)*(1.-t));}
+float near=A(b,4.2);f=max(f,near*(.36+.5*uP));
+// 혀처럼 갈라진 불길: 결이 옅은 자리는 아주 비고, 밝은 심은 몸에 붙은 데만
+float v=f*1.5-(1.-g)*(.98-.4*f),d=smoothstep(-.02,.26,v),hot=smoothstep(.26,.7,v)*smoothstep(.3,.8,f);
+float smoke=smoothstep(.04,.6,f*1.2-(1.-n)*.3)*.6;
+vec3 c=mix(uD*.16,uD*1.55,d);c=mix(c,mix(uD*1.7,uC,.62),hot);c+=uC*hot*hot*(.22+.5*uP);
+float al=max(smoke,d*.95);
+// 튀어 오르는 불티
+vec2 k=b*vec2(24.,15.)+vec2(sin(b.y*9.+uT)*.5,-uT*3.1),o=floor(k);float r=R(o),l=length((fract(k)-vec2(.3+.4*R(o+7.),.5))*vec2(1.,1.5)),z=step(.86,r)*smoothstep(.16,.04,l)*smoothstep(.02,.2,max(A(b-vec2(0.,.12),5.),A(b-vec2(0.,.26),5.)));
+c=mix(c,uC*1.35,z);al=max(al,z);
+vec2 x=abs(vU-.5);al*=uK*uA*(1.-smoothstep(.4,.5,max(x.x,x.y)));
+float e=length((b-uH.xy)/uH.zw);al*=mix(.08,1.,smoothstep(.55,1.2,e));   // 영웅 둘레
+if(al<.004)discard;gl_FragColor=vec4(c*al,al*(1.-.5*max(hot,z)));}`;
+function make(L){const low=G(()=>settings.lowFx===true,false),mt=new T3.ShaderMaterial({vertexShader:VS,fragmentShader:FS,defines:{TAPS:low?6:12},uniforms:{tM:{value:null},tN:{value:grain()},uT:{value:0},uK:{value:0},uP:{value:0},uS:{value:RULE.wide},uA:{value:1},uC:{value:new T3.Vector3()},uD:{value:new T3.Vector3()},uH:{value:new T3.Vector4(9,9,1,1)}},transparent:true,depthTest:false,depthWrite:false,side:T3.DoubleSide,blending:T3.CustomBlending,blendSrc:T3.OneFactor,blendDst:T3.OneMinusSrcAlphaFactor,blendEquation:T3.AddEquation,toneMapped:false});
+ const M=new T3.Mesh(new T3.PlaneGeometry(1,1),mt);M.name='r4480-fury';M.frustumCulled=false;M.layers.mask=L.quad.layers.mask;M.userData.r1055Skip=true;M.userData.r451=true;M.visible=false;return M;}
+const foe=id=>G(()=>room.enemies.find(e=>String(e.id)===id),null);
+/* L = R1590 의 몸, o = {T(three), r(렌더러), alpha, dead, W(그림판 폭), mr} */
+function paint(L,o){const old=aura.get(L);try{T3=T3||o.T;const e=foe(L.eid),b=e&&!/~g$/.test(L.id)?of(e):null;if(b)seen.set(e,T());if(!b||b.k<.01||!(o.alpha>0)){if(old)old.visible=false;return;}
+  const q=L.quad,u=q.material.uniforms,[hot,deep]=toneOf(e),calm=G(()=>settings.reducedMotion===true,false),beat=calm?0:.5+.5*Math.sin(T()*(b.stage>1?7.5:5)),k=b.k*(.9+.1*beat);
+  /* 몸빛: 이야기의 빛깔에 핏빛을 섞는다. 마지막 국면일수록 붉다 */const w=clamp(k*RULE.dye+b.pop*.3),r9=b.stage>1?.72:.45,bd=hot.map((q,i)=>mix(q/Math.max(...hot),BODY[i],r9));u.uTone.value.set(u.uTone.value.x*mix(1,bd[0]*1.14,w),u.uTone.value.y*mix(1,bd[1],w),u.uTone.value.z*mix(1,bd[2],w));
+  {const r=RULE.rim*k*(.75+.25*beat)+b.pop*.5;u.uRim.value.set(hot[0],hot[1],hot[2],Math.max(u.uRim.value.w,r));}
+  const M=old||make(L);if(!old)aura.set(L,M);const v=M.material.uniforms;M.position.copy(q.position);M.quaternion.copy(q.quaternion);M.scale.copy(q.scale).multiplyScalar(RULE.wide);M.scale.z=1;M.renderOrder=q.renderOrder-.02;
+  v.tM.value=L.rt.texture;v.uT.value=calm?0:T()%512;v.uK.value=k;v.uP.value=b.pop;v.uA.value=o.alpha*.9;v.uC.value.set(...hot);/* 겉불은 국면이 오를수록 핏빛에 가까워진다: 빛깔은 보스마다 달라도 성난 것은 한눈에 */const a=b.stage>1?RULE.rage[1]:RULE.rage[0];v.uD.value.set(...deep.map((q,i)=>mix(q,RAGE[i],a)));
+  const p=G(()=>player,null);if(p&&p.hp>0){const a=new T3.Vector3(p.x,L.h+.95,p.y).sub(q.position),x=new T3.Vector3(1,0,0).applyQuaternion(q.quaternion),y=new T3.Vector3(0,1,0).applyQuaternion(q.quaternion);v.uH.value.set(a.dot(x)/(o.W*o.mr)+.5,a.dot(y)/o.W+.5,.85/o.W,1.15/o.W);}else v.uH.value.set(9,9,1,1);
+  if(M.parent!==o.r.scene){M.removeFromParent();o.r.scene.add(M);}M.visible=true;stats.painted++;}catch(x){fail(x);if(old)old.visible=false;}}
+/* 그 몸을 이번 장면에 안 그렸으면 오라도 숨긴다 */
+function rest(){for(const[L,M]of aura){if(!L.quad?.visible||L.quad.parent!==M.parent){M.visible=false;}if(!L.quad||!L.rt){M.removeFromParent();M.material.dispose();M.geometry.dispose();aura.delete(L);}}}
+
+// ── 묶기 ──
+let B=null;
+function bind(sec,o={}){const p=G(()=>player,null);if(!on||!p||!(p.hp>0)||p.invincible>0&&!o.force)return false;B={to:T()+sec,x:p.x,y:p.y,by:o.by||null,onEnd:o.onEnd||null,p};stats.binds++;return true;}
+function loose(how){const b=B;B=null;if(!b)return;if(how==='blink')stats.freed++;G(()=>b.onEnd?.(how));}
+const bound=()=>!!B&&B.to>T();
+function install(){if(installed||typeof tick!=='function')return installed;installed=true;const base=tick;
+ tick=function(dt,...a){if(on)try{for(const e of room?.enemies||[])if(big(e))of(e);}catch(_){}const b=B,p=G(()=>player,null),x=p?.x,y=p?.y,r=base.call(this,dt,...a);if(b&&b===B){try{const q=G(()=>player,null);
+   if(q!==b.p||!(q.hp>0)||b.by&&!(b.by.hp>0))loose('over');else if(T()>=b.to)loose('time');else if(Math.hypot(q.x-x,q.y-y)>.75||q.dashAnim>0&&Math.hypot(q.x-x,q.y-y)>.2)loose('blink');
+   else{/* 보스가 끌어당기는 만큼(b.x·b.y 를 옮김)만 움직인다 */if(!G(()=>blocked(b.x,b.y,.3),false)){q.x=b.x;q.y=b.y;}else{b.x=q.x=x;b.y=q.y=y;}q.moving=false;}}catch(e){fail(e);B=null;}}return r;};for(const k of Object.keys(base))try{tick[k]=base[k];}catch(_){}
+ return true;}
+const set=v=>{on=!!v;G(()=>localStorage.setItem(KEY,on?'on':'off'));if(!on){B=null;for(const M of aura.values())M.visible=false;}return on;};
+if(typeof document!=='undefined'&&document.readyState==='complete')install();else if(typeof addEventListener==='function')addEventListener('load',()=>{try{install();}catch(e){fail(e);}},{once:true});
+window.__STORYWORLD_BOSS_FURY_R4480__=Object.freeze({revision:'R4480',RULE,TONE,colors:C,of,stage,shows,paint,rest,bind,bound,loose,bond:()=>B,meshes:()=>[...aura.values()],set,install,inspect:()=>({on,installed,auras:[...aura.values()].filter(m=>m.visible).length,bound:bound(),...stats,lastError})});
+})();

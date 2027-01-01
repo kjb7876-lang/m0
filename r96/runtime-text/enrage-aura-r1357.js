@@ -46,7 +46,7 @@ function balrogH(e){try{const M=window.__STORYWORLD_MOTION_FX_R1229__;if(!M?.isB
 function geo(cx,foot,h){const s=h*K_BODY/FLAME_H,x0=cx-PX*s,y0=foot-PY*s,w=CELL*s;return {s,x0,y0,w,pts:[[x0,y0],[x0+w,y0],[x0+w,y0+w],[x0,y0+w]]};}
 function fallbackFoot(e){const q=project(e.x,e.y);stats.fallbackH++;return {x:q.x,foot:q.y,h:heroH()*1.4,tpl:null};}
 if(typeof drawEnemy==='function'){const base=drawEnemy;drawEnemy=function(e,...a){
- let use=false;try{use=covers(e)&&r205On()&&typeof project==='function';}catch(err){fail(err);}
+ let use=false;try{use=covers(e)&&r205On()&&typeof project==='function';/* 3D 몸에는 R4480 의 오라가 선다: 두 겹으로 겹치지 않게 쉰다 */if(use&&window.__STORYWORLD_BOSS_FURY_R4480__?.shows?.(e))use=false;}catch(err){fail(err);}
  if(!use)return base.apply(this,arguments);
  const C=typeof ctx==='object'&&ctx?ctx:null,cs=C&&Array.isArray(C.commands)?C.commands:null,st=cs?cs.length:0,im=img(SHEET),fr=frameAt(T());
  if(!cs){/* 기록기 없음: 몸 앞에 직접 */try{const b=fallbackFoot(e),bh=balrogH(e),g=geo(b.x,b.foot,bh||b.h);C.save();C.globalAlpha=ALPHA;C.drawImage(im,fr*CELL,0,CELL,CELL,g.x0,g.y0,g.w,g.w);C.globalAlpha=ALPHA2;C.drawImage(im,fr*CELL,0,CELL,CELL,g.x0,g.y0,g.w,g.w);C.restore();stats.direct++;}catch(err){fail(err);}

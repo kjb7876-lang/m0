@@ -101,9 +101,9 @@ function bite(){const q=of(things,'fox')[0];if(!q)return null;const e=A.e,p=P(),
 const MOVES={u202:[{name:'감싸 쥐는 손',run:clap},{name:'내리누르는 손',run:press}],ep1b06b:[{name:'그림자 채찍',run:lash},{name:'맘몬의 입',run:bite}]};
 /* 다른 장면의 공격을 더한다(R3051~). 이미 있는 자리는 덮지 않는다 */const add=(z,list)=>{if(MOVES[z]||!list?.length)return false;MOVES[z]=list;return true;};
 /* R4443: main = 그 무대의 주인만 쓰는 공격. 앞서 무대를 빌려 쓰는 보스(also)는 나머지로 */const guest=e=>!!Q.S.D.also&&e.nativeId===Q.S.D.also;
-const next=e=>{const L=ready(e)&&MOVES[Q.S.z]?.filter(q=>!q.main||!guest(e));return L?.length?L[(turns.get(e)||0)%L.length]:null;};
+/* R4481: 둘째 국면부터 둘레의 줄이 날아와 묶는 공격이 끼어든다 */const next=e=>{const x=ready(e)&&window.__STORYWORLD_BOSS_LASH_R4481__?.move?.(e,Q.S,turns.get(e)||0);if(x)return x;const L=ready(e)&&MOVES[Q.S.z]?.filter(q=>!q.main||!guest(e));return L?.length?L[(turns.get(e)||0)%L.length]:null;};
 const seen=e=>{const p=P();return!!p&&Math.hypot(p.x-e.x,p.y-e.y)<=RULE.reach&&G(()=>clearLine(e,p),true)!==false;};
-function begin(e,m,key){const n=turns.get(e)||0;A={id:++serial,name:m.name,e,S:Q.S,key,n,t:0,last:T(),power:Math.max(1,+e.damage||20),k:m.k??1,brand:m.brand>1?Math.floor(n/2)%m.brand===0:m.brand!==false,dealt:0,hits:[],back:[],mine:[],run:null,v:[0,0],p0:null};
+function begin(e,m,key,soft=1){const n=turns.get(e)||0;A={id:++serial,name:m.name,e,S:Q.S,key,n,t:0,last:T(),power:Math.max(1,+e.damage||20),k:(m.k??1)*soft,brand:m.brand>1?Math.floor(n/2)%m.brand===0:m.brand!==false,dealt:0,hits:[],back:[],mine:[],run:null,v:[0,0],p0:null};
  const run=G(()=>m.run(),null);
  if(!run){finish();return false;}
  A.run=run;turns.set(e,n+1);G(()=>window.__STORYWORLD_STRIKE_WEIGHT_R4128__?.cast?.(e,A.hits.map(h=>h.t),{scene:true}));/* R4132: 첫 타격에 맞춘 예고음 */
@@ -111,7 +111,7 @@ function begin(e,m,key){const n=turns.get(e)||0;A={id:++serial,name:m.name,e,S:Q
  if(A.hits.length&&!low())A.tell=clamp(Math.min(...A.hits.map(h=>h.t)),.8,1.2);
  /* 몸의 시전 동작(보스 3D 는 이 시각부터 .55초 뒤에 내지른다)을 첫 타격에 맞춘다 */if(A.hits.length)e.r1346CastT=T()+Math.max(0,Math.min(...A.hits.map(h=>h.t))-.55);return true;}
 /* 고유 스킬 차례가 오면 R1346 이 묻는다. 참이면 이 공격이 그 차례를 대신한다 */
-function take(e,key){if(A||!MOVES[Q.S?.z]||!ready(e)||!seen(e))return false;try{if(!begin(e,next(e),key))return false;}catch(x){fail(x);finish();return false;}stats.casts++;return true;}
+/* soft = 부르는 쪽이 세기를 낮춘다(R4480: 자주 나오는 만큼 한 대는 가볍게) */function take(e,key,soft=1){if(A||!MOVES[Q.S?.z]||!ready(e)||!seen(e))return false;try{if(!begin(e,next(e),key,soft))return false;}catch(x){fail(x);finish();return false;}stats.casts++;return true;}
 const title=e=>A?null:seen(e)?next(e)?.name||null:null;
 /* 이미 제 판정을 가진 고유 스킬(R1239 같은 것)에 장면의 물건만 함께 움직인다. 여기서는 때리지 않는다 */
 function join(e,name,run){if(!ready(e))return false;if(A)finish();try{const ok=begin(e,{name,run},String(e.nativeId||''));if(ok)stats.sins++;return ok;}catch(x){fail(x);finish();return false;}}
