@@ -152,7 +152,7 @@ const BOSSES=Object.freeze({
  /* 뒤이어 레비아탄과 싸우므로 짧게 */'mb-ep1b03':Object.freeze({stage:'scenes',moves:ECHO,sound:'',slam:'crush',tough:Object.freeze({easy:1.75,normal:1.55,hard:1.45,hell:1.45})}),
  'b03-boss':Object.freeze({stage:'scenes',moves:ENVY,sound:'',slam:'crush',/* 이야기 끝 보스라 광폭화(R205)한다 */rage:2,tough:Object.freeze({easy:1.3,normal:1.05,hard:1,hell:1})}),
  /* 뒤이어 베엘제붑과 싸우므로 짧게 */'mb-ep1b04':Object.freeze({stage:'scenes',moves:COOK,sound:'',slam:'chop,crush',tough:Object.freeze({easy:1.75,normal:1.55,hard:1.45,hell:1.45})}),
- 'b04-boss':Object.freeze({stage:'scenes',moves:GLUT,sound:'',slam:'chop,crush',/* 이야기 끝 보스라 광폭화(R205)한다 */rage:2,tough:Object.freeze({easy:1.3,normal:1.05,hard:1,hell:1})}),
+ 'b04-boss':Object.freeze({stage:'scenes',moves:GLUT,sound:'',slam:'chop,crush',/* 이야기 끝 보스라 광폭화(R205)한다 */rage:2,tough:Object.freeze({easy:.9,normal:.88,hard:.85,hell:.85})}),
  'mb-ep1b01':Object.freeze({stage:'scenes',moves:GATE72,sound:'',slam:'crush',tough:Object.freeze({easy:1.6,normal:1.45,hard:1.45,hell:1.45})}),
  'a11-boss':Object.freeze({stage:'scenes',moves:LUCIFER,sound:'',slam:'crush',/* 이야기 끝 보스라 광폭화(R205)한다. 발록과 같은 까닭 */rage:2,tough:Object.freeze({easy:1.45,normal:1.25,hard:1.05,hell:1.05})})});
 /* 다음 동작: 거리에 맞는 것 가운데 방금 쓴 것은 덜, 두 번 이어 쓴 것은 고르지 않는다. 멀면 내려찍기가 잦다 */
