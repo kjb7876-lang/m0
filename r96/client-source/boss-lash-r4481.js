@@ -37,7 +37,7 @@ function run(name){const A=now(),e=A.e,k=K()[name],p0=P(),[draw,snap]=SOUND[NAME
   const g=held?ease(span(t,caught,caught+.1)):0;wrap.forEach((s,i)=>{if(!s)return;s.a=g;if(g)lay(s,ring(h.x,h.y,.52+i*.34,.34-.03*i+.02*Math.sin(t*40+i),(i%2?-1:1)*.07,.06));});}};}
 /* R3050 이 다음 장식 공격을 고를 때 묻는다. n = 지금까지 쓴 장식 공격 수 */
 const cache=new Map();
-function move(e,S,n){if(!on||!F()?.inspect?.().on||!S||(S.stage|0)<RULE.from||!G(()=>window.__STORYWORLD_BOSS_DUEL_R4093__.owns(e),false))return null;if(n-(turn.get(e)??-99)<RULE.every)return null;const r=rowOf();if(!r)return null;if(!cache.has(r))cache.set(r,Object.freeze({name:NAMES[r][0],brand:false,run:()=>run(r)}));return cache.get(r);}
+function move(e,S,n){if(!on||!F()?.inspect?.().on||!S||(S.stage|0)<RULE.from)return null;if(n-(turn.get(e)??-99)<RULE.every)return null;const r=rowOf();if(!r)return null;if(!cache.has(r))cache.set(r,Object.freeze({name:NAMES[r][0],brand:false,run:()=>run(r)}));return cache.get(r);}
 const set=v=>{on=!!v;G(()=>localStorage.setItem(KEY,on?'on':'off'));return on;};
 window.__STORYWORLD_BOSS_LASH_R4481__=Object.freeze({revision:'R4481',RULE,NAMES,move,rowOf,set,inspect:()=>({on,row:rowOf(),bonds})});
 })();

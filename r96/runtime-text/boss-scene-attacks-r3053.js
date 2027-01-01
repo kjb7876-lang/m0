@@ -11,10 +11,14 @@ const HIT=1.1,BLOW=.35;
 
 /* 달려들기: 곁에 서 있던 것들이 자리를 잡고 몸을 낮췄다가, 영웅이 서 있던 자리를 꿰뚫고 지나간다. 다 지나가면 제 볼일을 보러 간다
  * per = 한 번에 함께 달려드는 수, leap = 뛰어오르는 높이, line = 보스 쪽에서 한 줄로, jerk = 뚝뚝 끊기는 걸음 */
-function rush(o){const A=now(),e=A.e,p=P(),n=o.n??3,per=o.per??1,gap=o.gap??.36,R0=o.R??3,DASH=o.dash??.2,PASS=o.pass??1.7,waves=Math.ceil(n/per),END=HIT+(waves-1)*gap,here=of(things,o.lend).filter(q=>q.life===Infinity),L=[],M=[];
- for(let w=0;w<waves;w++){const at=HIT+w*gap,m=aimer(at-DASH-.06,w===1?.2:0);m.at=at;M.push(m);hits(at,BLOW,h=>Math.hypot(h.x-m.x,h.y-m.y)<(o.r??.84));}
+/* R4483 둘째 국면(분노 R4480)의 병사·소환수: 하나씩 덤비던 것이 둘을 더 불러 사방에서 한꺼번에 덮친다 — 사용자 2027-01-01 "병사들이나 소환수같은것들은 그거에맞는 일시공격을".
+   맞는 때는 한 번뿐이므로 나뉘어 있던 힘을 한 번에 싣는다(한 번 시전의 상한은 그대로) */
+const raged=e=>{try{const F=window.__STORYWORLD_BOSS_FURY_R4480__;return !!F?.inspect().on&&F.stage(e)>=1;}catch(_){return false;}};
+const horde=o=>{const n0=o.n??3,n=Math.max(4,Math.min(low()?4:6,n0+2));return{...o,n,per:n,horde:true,R:(o.R??3)+.25,line:false,blow:BLOW*Math.min(2,Math.ceil(n0/(o.per??1))*.75)};};
+function rush(o){const A=now(),e=A.e,p=P();if(raged(e))o=horde(o);const n=o.n??3,per=o.per??1,gap=o.gap??.36,R0=o.R??3,DASH=o.dash??.2,PASS=o.pass??1.7,waves=Math.ceil(n/per),END=HIT+(waves-1)*gap,here=of(things,o.lend).filter(q=>q.life===Infinity),L=[],M=[];
+ for(let w=0;w<waves;w++){const at=HIT+w*gap,m=aimer(at-DASH-.06,w===1?.2:0);m.at=at;M.push(m);hits(at,o.blow??BLOW,h=>Math.hypot(h.x-m.x,h.y-m.y)<(o.r??.84));}
  here.sort(per>1?(a,b)=>a.i-b.i:(a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y));
- for(let i=0;i<n;i++)L.push(here.length>=n?here[i]:own(thing({x:e.x,y:e.y,cell:C()[o.cells[0]],s:o.s??2.4,base:true,rise:1,in:.2,out:.2,tint:o.tint,kind:'r3053-run',i})));if(L.some(q=>!q))return null;
+ for(let i=0;i<n;i++)L.push(here.length>=n||o.horde&&here[i]?here[i]:own(thing({x:e.x,y:e.y,cell:o.cells==='own'?here[i%Math.max(1,here.length)]?.cell:C()[o.cells[0]],s:o.s??2.4,base:true,rise:1,in:.2,out:.2,tint:o.tint,kind:'r3053-run',i})));if(L.some(q=>!q))return null;
  const toBoss=Math.atan2(e.y-p.y,e.x-p.x);/* spread = 한 덩어리로 겹치지 않게 벌려 서는 각도. 서 있던 차례는 지킨다 */const mid=Math.atan2(L.reduce((v,q)=>v+q.y,0)/n-p.y,L.reduce((v,q)=>v+q.x,0)/n-p.x),turnOf=q=>{const a=Math.atan2(q.y-p.y,q.x-p.x)-mid;return Math.atan2(Math.sin(a),Math.cos(a));},order=L.map((_,i)=>i).sort((a,b)=>turnOf(L[a])-turnOf(L[b])),rank=L.map((_,i)=>order.indexOf(i));
  L.forEach((q,i)=>{const w=per>1?i%waves:i,m=M[w],at=m.at,go=at-DASH,b=o.line?toBoss+(i-(n-1)/2)*.1:per>1?i/n*TAU+.35:o.spread?mid+(rank[i]-(n-1)/2)*o.spread:Math.atan2(q.y-p.y,q.x-p.x),D=R0+.5,c=Math.cos(b),s=Math.sin(b),bite=o.bite??0,face=side(-c,-s)<0?-1:1,late=o.line?i*.42:0;let cut=false,step=i*.4,px=q.x,py=q.y;
   /* 빌려 간 사이에도 제 자리는 계속 움직인다: 본을 하나 떠 두었다가 그 자리로 돌아간다 */const home={...q};A.back.push(()=>{if(q.move===home.move)Object.assign(q,{...home,tint:q.tint});});

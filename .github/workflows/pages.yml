@@ -3001,6 +3001,8 @@ jobs:
           node r96/qa/r4448/r4448-cpu-check.cjs
           node r96/qa/r4480/r4480-cpu-check.cjs
           node r96/qa/r4482/r4482-play-check.cjs
+          node r96/qa/r4483/r4483-cpu-check.cjs
+          node r96/qa/r4483/r4483-lash-check.cjs
           node r96/qa/r4096/r4096-cpu-check.cjs
           node r96/qa/r4091/r4091-cpu-check.cjs
           node r96/qa/r4092/r4092-cpu-check.cjs
