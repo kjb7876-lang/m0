@@ -3258,6 +3258,28 @@ jobs:
           node r96/qa/r4522/r4522-limb-check.cjs ep1b02 b02-boss '무너지는 쓰레기 산'
           node r96/qa/r4522/r4522-limb-check.cjs ep1b02 b02-boss '쏟아지는 살림'
           node r96/qa/r4522/r4522-limb-check.cjs ep1b02 b02-boss '휘감는 비닐'
+          node r96/qa/r4522/r4522-limb-check.cjs sz115-S02-8 - '열쇠 꾸러미'
+          node r96/qa/r4522/r4522-limb-check.cjs sz115-S04-14 - '한 사람만 남는 의자'
+          node r96/qa/r4522/r4522-limb-check.cjs sz115-S05-6 - '찍어 누르는 인장'
+          node r96/qa/r4522/r4522-limb-check.cjs sz115-S05-6 - '찢긴 호외'
+          node r96/qa/r4522/r4522-limb-check.cjs sz115-S06-5 - '휘두르는 크레인'
+          node r96/qa/r4522/r4522-limb-check.cjs sz115-S06-5 - '내리꽂는 부유 포구'
+          node r96/qa/r4522/r4522-limb-check.cjs sz115-S06-23 - '목덜미를 죄는 선'
+          node r96/qa/r4522/r4522-limb-check.cjs sz115-S07-3 - '더 깨끗한 얼굴들'
+          node r96/qa/r4522/r4522-limb-check.cjs sz115-RB-6 - '돌며 좁혀 오는 중식도'
+          node r96/qa/r4522/r4522-limb-check.cjs sz115-RB-6 - '튀어 오른 계급장'
+          node r96/qa/r4522/r4522-limb-check.cjs sz115-RC-3 - '내리치는 의사봉'
+          node r96/qa/r4522/r4522-limb-check.cjs sz115-RE-3 - '떨어지는 조명 지지대'
+          node r96/qa/r4522/r4522-limb-check.cjs sz115-RF-1 - '낚아채는 바늘'
+          node r96/qa/r4522/r4522-limb-check.cjs sz115-RF-1 - '되감기는 핏빛 서명'
+          node r96/qa/r4522/r4522-limb-check.cjs sz115-M-1 - '훑고 가는 시계 분침'
+          node r96/qa/r4522/r4522-limb-check.cjs cult05 - '차례를 잃은 기억'
+          node r96/qa/r4522/r4522-limb-check.cjs kair06 - '흔들리는 진자'
+          node r96/qa/r4522/r4522-limb-check.cjs murder02 - '빈자리를 비추는 화면'
+          node r96/qa/r4522/r4522-limb-check.cjs last303 - '잠을 빼앗는 시선'
+          node r96/qa/r4522/r4522-limb-check.cjs ep1b05 - '둘러선 웃는 가면'
+          node r96/qa/r4591/r4591-cpu-check.cjs
+          node r96/qa/r4607/r4607-cpu-check.cjs
           CHECKS
   deploy:
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'

@@ -44,7 +44,7 @@ const TABLE={
   {name:'성벽을 넘는 바다',k:.9,brand:false,run:()=>wave({row:'brine',lip:['brine','beam'],lipW:[2.1,.16],h:2.5,thick:1.9,rows:4,w:1.9,foam:'drop',pull:()=>noise(.18,1,800,140)})}],
  last302:[{name:'손목을 감는 실',k:.8,run:()=>snare({row:'thread',n:7,w:.075,w1:.075,rep:.9,fan:.44,high:5.8,pull:()=>chime(7,.6),hit:{fire:4,bits:[['scrap',8,3.8,.26,1]],sound:()=>noise(.12,.16,5200,2400,'highpass')}})},
   {name:'끌려온 주민',k:.7,brand:2,run:()=>rush({lend:'puppet',cells:['limp','elbow','reach'],n:3,gap:.42,R:2.9,s:2.45,jerk:true,pass:.9,dash:.18,pull:()=>noise(.06,.14,3800,2600,'highpass'),hit:{fire:0,bits:[['scrap',8,3.6,.3,1],['ash',4,3,.24,1]],sound:()=>noise(.12,.3,1600,300)}})}],
- last303:[{name:'잠을 빼앗는 시선',run:()=>stare({lend:'eye',n:8,s:1.35,h:1.3,bit:'ash',leaf:true,pull:()=>rumble(.6,.7),hit:{fire:6,bits:[['ash',9,3.6,.3,1]],sound:()=>noise(.2,.5,420,80)}})},
+ last303:[{name:'잠을 빼앗는 시선',run:()=>stare({lend:'eye',n:8,s:1.35,h:1.3,arm:'cable',over:'command',aw:.52,aw1:.2,bit:'ash',leaf:true,pull:()=>rumble(.6,.7),hit:{fire:6,bits:[['ash',9,3.6,.3,1]],sound:()=>noise(.2,.5,420,80)}})},
   {name:'겹겹의 잔상',brand:false,run:()=>rush({lend:'ghost',cells:['ghost','ghost','reach'],n:3,gap:.4,R:2.5,s:2.7,line:true,pass:2.1,tint:[.9,.86,1.1],pull:()=>noise(.12,.6,360,110),hit:{fire:3,bits:[['ash',7,3.6,.32,1]],sound:()=>thump(.8)}})}]};
 for(const z of Object.keys(TABLE))N.add(z,TABLE[z]);
 window.__STORYWORLD_SCENE_ATTACKS_R3053__=Object.freeze({revision:'R3053',pure:Object.freeze({TABLE}),kit:Object.freeze({rush,stare})});
