@@ -133,12 +133,12 @@ const TABLE={
  ep1b05:[{name:'인형을 부리는 손',main:true,run:()=>pinch({lend:'hand',line:'thread',s:3.6,pull:()=>chime(3,.6),hit:{bits:[['petal',8,3.8,.24,1],['china',4,4.4,.2]],sound:()=>clank(.7)}})},
   {name:'둘러선 웃는 가면',run:()=>wheel({lend:'mask',n:7,s:1.45,h:1.3,bit:'petal',leaf:true,pull:()=>chime(1,.7),hit:{bits:[['china',7,4.4,.22],['petal',6,3.2,.26,1]],sound:()=>chime(8)}})}],
  ep1b06:[{name:'지폐의 올가미',run:()=>noose({row:'bills',w:.62,rep:.2,pull:paper,hit:{bits:[['fan',5,3.4,.4,1]],sound:()=>noise(.14,.35,3400,800)}})},
-  {name:'어느 쪽이든 그의 것',main:true,called:true,k:.9,brand:false,run:()=>bait({safe:2.1,r:7.5})},
+  {name:'양쪽 모두 그의 것',main:true,called:true,k:.9,brand:false,run:()=>bait({safe:2.1,r:7.5})},
   {name:'떨어지는 금화',run:()=>plunge({lend:'coin',n:4,gap:.26,s:1.5,high:4.8,sink:.42,r:.82,pull:()=>chime(9,.7),hit:{v:.9,shake:.3,fire:8,sound:()=>{chime(6);clank(.8);}}})}],
  /* R4455: 곰·늑대·용은 분노의 귀가 국면마다 하나씩 부른다 */ep1b07:[{name:'무너지는 들보',run:()=>plunge({cell:'beams',n:4,gap:.3,s:1.9,high:5,sink:.36,pull:()=>noise(.1,.7,900,240),hit:{v:1,shake:.36,fire:9,bits:[['char',7,4.4,.26],['ash',5,2.8,.28,1]],sound:()=>clank(.7)}})},
   {name:'번지는 불길',run:()=>march({row:'flame',n:7,tall:2.9,bit:'spark',pull:()=>noise(.14,.9,1500,320),hit:{fire:6,bits:[['char',4,4,.24]],sound:()=>noise(.16,.35,1100,200)}})},
   {name:'덮치는 곰',main:true,called:true,k:1.15,brand:false,run:()=>pounce({lend:'beast',row:'flame',pull:()=>{noise(.24,.8,300,80);rumble(.8,.7);},hit:{fire:14,bits:[['char',10,5,.3],['ash',6,3,.3,1]]}})},
-  {name:'흩어진 늑대',main:true,called:true,k:.8,brand:false,run:()=>pack({lend:'beast',cell:'wolf',pull:()=>noise(.18,.7,900,180),hit:{fire:5,bits:[['char',3,3.8,.22]],sound:()=>clank(.5)}})},
+  {name:'달려드는 늑대',main:true,called:true,k:.8,brand:false,run:()=>pack({lend:'beast',cell:'wolf',pull:()=>noise(.18,.7,900,180),hit:{fire:5,bits:[['char',3,3.8,.22]],sound:()=>clank(.5)}})},
   {name:'용의 숨',main:true,called:true,k:.95,brand:false,run:()=>breath({lend:'beast',cell:'dragon',row:'flame',pull:()=>{noise(.26,1,340,90);rumble(.8,.8);}})}],
  ep1b08:[{name:'일곱 갈래 신호',k:.5,brand:false,run:()=>rake({row:'signal',signal:true,n:7,bit:'spark',glow:.36,pull:()=>noise(.1,.7,1800,420),crack:()=>noise(.18,.3,2600,300)})},
   {name:'웃는 화면',main:true,k:.5,run:()=>plunge({lend:'pane',n:3,gap:.34,s:1.9,high:4.6,sink:.4,pull:()=>noise(.06,.4,4800,2200,'highpass'),hit:{fire:6,bits:[['glass',8,4.8,.24]],sound:glass}})}],
@@ -152,7 +152,7 @@ const TABLE={
   {name:'거꾸로 흐르는 힘',k:.8,run:()=>stab({lend:'stream',tip:0,n:4,gap:.27,w:.24,w1:.5,tall:3.6,pull:()=>chime(4,.7),hit:{fire:8,bits:[['dust',3,3,.28,1]],sound:()=>noise(.14,.3,2200,400)}})}],
  u206:[{name:'후려치는 테이프',k:.35,brand:2,run:()=>W.sweep({row:'tape',w:.66,w1:.74,rep:.2,flow:-1.2,bit:'glass',pull:()=>noise(.08,.6,3000,1200),crack:()=>noise(.16,.25,3600,600)})},
   {name:'떨어지는 그릇',k:.35,brand:false,run:()=>plunge({lend:'vessel',n:3,gap:.36,s:2.4,high:4.6,sink:.42,r:.92,pull:()=>clank(.8),hit:{v:1.2,shake:.42,fire:8,bits:[['glass',8,4.8,.24]],sound:()=>clank(1.6)}})}],
- u203:[{name:'닫히는 문짝',guest:true,run:()=>shut({lend:'r4489-door',s:2.5,solid:true,pull:()=>clank(.8),hit:{fire:7,bits:[['chip',7,4.4,.26]],sound:()=>clank(1.6)}})},
+ u203:[{name:'닫히는 철문',guest:true,run:()=>shut({lend:'r4489-door',s:2.5,solid:true,pull:()=>clank(.8),hit:{fire:7,bits:[['chip',7,4.4,.26]],sound:()=>clank(1.6)}})},
   {name:'맞물리는 철판',main:true,run:()=>shut({lend:'plate',s:2.4,solid:true,pull:()=>clank(.9),hit:{fire:9,bits:[['chip',9,4.8,.28]],sound:()=>clank(1.9)}})},
   {name:'갑옷을 묶던 사슬',main:true,brand:false,run:()=>stab({lend:'chain',n:4,gap:.27,w:.44,w1:.44,tall:4,pull:()=>clank(.7),hit:{fire:5,bits:[['chip',5,4.4,.24]],sound:()=>clank(1.2)}})}]};
 

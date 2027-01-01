@@ -17,7 +17,7 @@ const MB={zone:'ep1b07',id:'mb-ep1b07',keep:'호텔 화재 장면 공격',tips:{
  /* 받아치기 */await wait(20,()=>st().hot>=2);let par=null;await play(40,()=>{hold();run(`(()=>{const a=window.__e.attack;player.guard=false;if(a?.r4093&&!a.committed){const l=a.castWindup150-a.elapsed;if(l<.1&&l>0){player.guard=true;player.parry=.25;}}})()`);if(run(D+'.inspect().stagger')>.8){par=st();return false;}return true;});run('player.guard=false');T(par&&par.hot===0,'받아치면 식음 '+(par&&par.hot));
  T(st().errors===0,'오류 없음 '+st().lastError);}};
 const BOSS={zone:'ep1b07',id:'b07-boss',keep:'호텔 화재 장면 공격',tips:{chop:2.41,sweep:1.87,twin:[2.37,2.38],crush:2.3},extra:async({run,play,T,G})=>{
- const st=()=>JSON.parse(run(`JSON.stringify(${R}.inspect())`)),NAMES=['덮치는 곰','흩어진 늑대','용의 숨'],hpOf=[.97,.55,.2];T(st().trait==='shift','고유 특성 변신 '+st().trait);
+ const st=()=>JSON.parse(run(`JSON.stringify(${R}.inspect())`)),NAMES=['덮치는 곰','달려드는 늑대','용의 숨'],hpOf=[.97,.55,.2];T(st().trait==='shift','고유 특성 변신 '+st().trait);
  const look=()=>run(SC+".kit.things.filter(q=>q.kind==='beast').length"),stage=()=>run(SC+'.kit.S.stage'),now=()=>{const s=run(`(()=>{const A=${N}.kit.now();return A&&A.e===window.__e?JSON.stringify({name:A.name,t:A.t,at:Math.min(...A.hits.map(h=>h.t)),to:Math.max(...A.hits.map(h=>h.t)),n:A.hits.length}):''})()`);return s?JSON.parse(s):null;};
  /* 짐승 하나를 보는 틀: spot(t) 이 영웅 자리를 정한다 */
  const cast=async(name,hp,spot)=>{let on=null,out={hit:0,tell:0,n:0,strike:0,open:0,dur:0},tail=0;run('window.__hurts=[]');await G.step(80,()=>{run(`window.__e.hp=window.__e.maxHp*${hp};player.hp=maxHP();player.invincible=0;player.guard=false`);const A=now();

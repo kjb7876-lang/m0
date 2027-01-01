@@ -15,7 +15,7 @@ const MB={zone:'ep1b06',id:'mb-ep1b06',keep:'금고 장면 공격',tips:{chop:1.
  let par=null;await play(40,()=>{hold();run(`(()=>{const a=window.__e.attack;player.guard=false;if(a?.r4093&&!a.committed){const l=a.castWindup150-a.elapsed;if(l<.1&&l>0){player.guard=true;player.parry=.25;}}})()`);if(run(D+'.inspect().stagger')>.8){par=st().toll;return false;}return true;});run('player.guard=false');T(par===0,'받아치면 모두 쏟아짐 '+par);
  T(st().errors===0,'오류 없음 '+st().lastError);}};
 const BOSS={zone:'ep1b06',id:'b06-boss',keep:'금고 장면 공격',tips:{chop:2.21,sweep:2.42,twin:[2.25,2.44],crush:2.18},extra:async({run,play,T,G})=>{
- const st=()=>JSON.parse(run(`JSON.stringify(${R}.inspect())`)),hold=()=>run('window.__e.hp=window.__e.maxHp*.97'),NAME='어느 쪽이든 그의 것',kit=f=>run(`(()=>{const A=${N}.kit.now();return A?.name==='${NAME}'?(${f})(A):null})()`);T(st().trait==='bait','고유 특성 속임 동전 '+st().trait);
+ const st=()=>JSON.parse(run(`JSON.stringify(${R}.inspect())`)),hold=()=>run('window.__e.hp=window.__e.maxHp*.97'),NAME='양쪽 모두 그의 것',kit=f=>run(`(()=>{const A=${N}.kit.now();return A?.name==='${NAME}'?(${f})(A):null})()`);T(st().trait==='bait','고유 특성 속임 동전 '+st().trait);
  /* 한 번의 속임수를 보는 틀: 영웅을 보스에서 [a 각, d 칸]에 세워 두고 시작부터 끝까지 */
  const cast=async(off,d)=>{let on=false,hurt0=0,base=null,out={t:0,hit:0,left:0,right:0,back:true,move:0,strike:0,open:0,tell:0};run('window.__hurts=[]');
   await G.step(60,()=>{hold();run('player.hp=maxHP();player.invincible=0');const A=kit('A=>({t:A.t,at:Math.min(...A.hits.map(h=>h.t)),x:A.e.x,y:A.e.y})');

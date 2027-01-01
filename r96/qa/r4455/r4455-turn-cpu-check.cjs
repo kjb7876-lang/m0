@@ -10,7 +10,7 @@ const {openGame}=require('../r1672/real-engine.cjs');let ok=0,bad=0;const T=(c,m
  const watch=async(sec,stop)=>G.step(sec,()=>{god();/* 맘몬의 장막 장면(R568)은 화면을 그려야 흐르므로 Node 에서는 건너뛰기를 누른다 */run('window.__STORYWORLD_BOSS_CINEMATIC_R568__?.skip()');const a=act();most=Math.max(most,a.length);for(const k of a)if(!order.includes(k))order.push(k);return stop?.(a)?false:true;});
  await watch(8);T(order.join()===MB&&most===1,'먼저 기사 혼자 나옴 '+order);for(let i=0;i<10&&mode()!=='fight';i++)await watch(1);
  const cnt=(L,...k)=>run(SC+".look()."+L+".filter(s=>"+JSON.stringify(k)+".includes(s.kind)).length"),names=new Set();
- await G.step(45,()=>{god();run('window.__b[0].hp=window.__b[0].maxHp');const t=run(TT+'.title(window.__b[0])');if(t)names.add(t);return true;});T(names.size>=1&&!names.has('덮치는 곰')&&!names.has('흩어진 늑대')&&!names.has('용의 숨'),'곰과 늑대와 용은 분노의 귀의 것이라 기사는 안 씀 '+[...names]);
+ await G.step(45,()=>{god();run('window.__b[0].hp=window.__b[0].maxHp');const t=run(TT+'.title(window.__b[0])');if(t)names.add(t);return true;});T(names.size>=1&&!names.has('덮치는 곰')&&!names.has('달려드는 늑대')&&!names.has('용의 숨'),'곰과 늑대와 용은 분노의 귀의 것이라 기사는 안 씀 '+[...names]);
  T(cnt('things','beast')===0&&cnt('strands','coil')===0&&cnt('strands','fire')===8,'기사 때는 짐승이 없고 불길 여덟만 '+cnt('strands','fire'));
  kill(`e.nativeId==='${MB}'`);T(ph()==='boss','기사가 무너져도 아직 끝나지 않음 '+ph());await watch(16,a=>a.includes(B));T(order.join()===[MB,B].join()&&most===1,'그다음 분노의 귀 혼자 나옴 '+order+' 함께 '+most);
  for(let i=0;i<12&&mode()!=='fight';i++)await watch(1);T(run(`${SC}.owns(room.enemies.find(e=>e.nativeId==='${B}'))`)===true,'무대가 분노의 귀를 쥠 '+mode());
