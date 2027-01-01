@@ -105,7 +105,7 @@ const TABLE={
   {name:'형상들의 해일',brand:false,run:()=>wave({row:'water',riders:['one','other','one'],s:2,h:1.9,thick:1.35,rows:4,w:1.8,foam:'drop',tint:[.74,1.02,1.1],pull:()=>noise(.18,1,700,120)})}],
  ep1b02:[{name:'휘감는 비닐',run:()=>snare({row:'vinyl',n:3,w:.8,w1:.95,rep:.14,fan:.9,high:4.6,pull:paper,hit:{bits:[['note',4,3.4,.34,1],['dust',6,3.4,.26,1]],sound:()=>noise(.14,.4,3000,700)}})},
   {name:'무너지는 쓰레기 산',brand:false,run:()=>wave({row:'dust',riders:['bag','pile','bag'],s:1.9,h:.9,thick:.7,rows:3,flow:.6,foam:'splinter',tint:[.62,.6,.6],pull:()=>rumble(.7,.9)})}],
- ep1b03:[{name:'목을 노리는 뱀',k:.85,run:()=>fang({cell:'serpent',row:'snake',s:1.8,pull:()=>noise(.1,.7,5200,2400,'highpass'),hit:{bits:[['ash',5,3.4,.26,1],['glass',3,4,.2]],sound:()=>clank(.7)}})},
+ ep1b03:[{name:'목을 노리는 뱀',main:true,k:.85,run:()=>fang({cell:'serpent',row:'snake',s:1.8,pull:()=>noise(.1,.7,5200,2400,'highpass'),hit:{bits:[['ash',5,3.4,.26,1],['glass',3,4,.2]],sound:()=>clank(.7)}})},
   {name:'깨져 나온 거울',k:.85,brand:false,run:()=>volley({lend:'pane',n:5,gap:.2,s:1.05,axis:.5,pull:()=>chime(7,.7),hit:{bits:[['glass',6,4.6,.22]],sound:glass}})}],
  ep1b04:[{name:'날뛰는 부엌',brand:false,run:()=>volley({lend:'tool',n:5,gap:.22,s:1.35,axis:0,pull:()=>clank(.7),hit:{bits:[['chip',5,4.4,.22]],sound:()=>clank(1.2)}})},
   {name:'삼키려는 위장',run:()=>arc({row:'gut',from:roots('gut',v=>V(v[0],.1,v[2])),n:3,gap:.32,w:.86,w1:.5,rep:.16,flow:.5,tall:3.5,pull:wet,hit:{bits:[['bit',4,3.6,.28],['ash',4,3.4,.26,1]],sound:()=>noise(.2,.35,420,90)}})}],

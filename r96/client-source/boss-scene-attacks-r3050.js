@@ -100,7 +100,8 @@ function bite(){const q=of(things,'fox')[0];if(!q)return null;const e=A.e,p=P(),
 
 const MOVES={u202:[{name:'감싸 쥐는 손',run:clap},{name:'내리누르는 손',run:press}],ep1b06b:[{name:'그림자 채찍',run:lash},{name:'맘몬의 입',run:bite}]};
 /* 다른 장면의 공격을 더한다(R3051~). 이미 있는 자리는 덮지 않는다 */const add=(z,list)=>{if(MOVES[z]||!list?.length)return false;MOVES[z]=list;return true;};
-const next=e=>{const L=ready(e)&&MOVES[Q.S.z];return L?L[(turns.get(e)||0)%L.length]:null;};
+/* R4443: main = 그 무대의 주인만 쓰는 공격. 앞서 무대를 빌려 쓰는 보스(also)는 나머지로 */const guest=e=>!!Q.S.D.also&&e.nativeId===Q.S.D.also;
+const next=e=>{const L=ready(e)&&MOVES[Q.S.z]?.filter(q=>!q.main||!guest(e));return L?.length?L[(turns.get(e)||0)%L.length]:null;};
 const seen=e=>{const p=P();return!!p&&Math.hypot(p.x-e.x,p.y-e.y)<=RULE.reach&&G(()=>clearLine(e,p),true)!==false;};
 function begin(e,m,key){const n=turns.get(e)||0;A={id:++serial,name:m.name,e,S:Q.S,key,n,t:0,last:T(),power:Math.max(1,+e.damage||20),k:m.k??1,brand:m.brand>1?Math.floor(n/2)%m.brand===0:m.brand!==false,dealt:0,hits:[],back:[],mine:[],run:null,v:[0,0],p0:null};
  const run=G(()=>m.run(),null);
