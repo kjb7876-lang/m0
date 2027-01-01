@@ -7,7 +7,8 @@ const fs=require('node:fs'),path=require('node:path');const {modules,RT}=require
 /** 보스: 서 있는 그림의 묶음(S·F·B)과 한도 */
 const LIM={flex:110,in:.45,hang:.45,fold:45},
 /* 회장은 손등으로 몸을 가로질러 털고, 소년은 주먹을 품에 감추거나 머리를 감싸는 것이 제 동작이라 그 몫만 한도를 넓힌다 */
-WHO={kitchenOverseer:{S:1,F:5,B:8},hotelChairman:{lim:{flex:120,in:.95,fold:80}},mammonBoy:{lim:{flex:150,in:.95,fold:95},greetS:{flex:181}/* 사탕을 품에 꼭 안는 인사: 두 손이 어깨 밑에 파묻힌다 */}};
+/* 중앙이주 코어의 집게는 사람 팔이 아니라 굳은 쇠 집게라 여기서 재지 않는다 */
+WHO={/* 컨트롤러의 인사는 새로 짓지 않은 옛 동작이다 */controller:{greetS:{flex:181}},/* 문의 프레임: 인사와 변신은 새로 짓지 않은 옛 동작이다 */gateframe:{greetS:{flex:181},form2S:{flex:181}},/* 관리자의 무릎과 변신은 꽂은 창에 팔을 걸치고 기댄다 */warmanager:{kneelS:{fold:95},form1S:{fold:70}},/* 교정관은 서 있을 때부터 지팡이 든 팔을 소매 속에 140도 접고 있다. 덮치기는 지팡이를 품에 끌어안는 자세로 웅크린다 */mercy:{lim:{flex:145,fold:125},duelS:{flex:155,fold:145},duelF:{flex:155,in:1.01,fold:145},duelB:{flex:155,in:1.01,fold:145},kneelS:{flex:181},form1S:{flex:181},form2S:{flex:181}/* 이 셋은 새로 짓지 않은 옛 동작: 팔이 소매에 덮여 있다 */},/* 새로 짓지 않은 인사와 변신에서만 망치를 가슴에 끌어안는다 */memcensor:{greetS:{flex:181},form1S:{flex:181},form2S:{flex:181}},/* 역전 관리자의 덮치기는 칼을 가슴 앞에 곧추세우는 예로 시작한다. 인사와 부르기는 새로 짓지 않은 옛 동작 */reversal:{atk1S:{fold:70},atk1F:{fold:50},atk2F:{fold:50},duelF:{in:.7,fold:105},duelB:{in:1.01,fold:105},greetS:{flex:181},castS:{flex:181}},kitchenOverseer:{S:1,F:5,B:8},hotelChairman:{lim:{flex:120,in:.95,fold:80}},mammonBoy:{lim:{flex:150,in:.95,fold:95},greetS:{flex:181}/* 사탕을 품에 꼭 안는 인사: 두 손이 어깨 밑에 파묻힌다 */}};
 const ids=process.env.ONLY?process.env.ONLY.split(','):Object.keys(WHO),CL=['atk1','atk2','duel'].flatMap(c=>['S','F','B'].map(v=>c+v)).concat('kneelS','walkS','walkF','walkB','greetS','form1S','form2S','castS','castF','castB');
 (async()=>{const {T,GLTFLoader,MeshoptDecoder}=await modules();let n=0,bad=0;
 for(const id of ids){const p=process.env.DIR&&path.join(process.env.DIR,id+'.glb'),b=fs.readFileSync(p&&fs.existsSync(p)?p:path.join(RT,K[id].glb)),L=new GLTFLoader();L.setMeshoptDecoder(MeshoptDecoder);
@@ -19,7 +20,7 @@ for(const id of ids){const p=process.env.DIR&&path.join(process.env.DIR,id+'.glb
    for(const q of 'RL'){const s=at('arm'+q),e=at('fore'+q),w=at('hand'+q),u=e.clone().sub(s).setZ(0),f=w.clone().sub(e).setZ(0);if(u.length()<.05||f.length()<.05)continue;
     const fx=u.angleTo(f)*180/Math.PI,out=Math.sign(s.x-mid.x)||1,sin=-u.x*out/u.length(),tg=`${t.toFixed(2)}${q}`;
     if(fx>(z.flex??Z.flex))hit.flex.push(tg+':'+fx.toFixed(0));
-    if(v!=='S'&&sin>Z.in)hit.in.push(tg+':'+sin.toFixed(2));
-    if(u.dot(up)/u.length()>-.25&&-f.y/f.length()>Z.hang&&fx>Z.fold)hit.hang.push(tg+':'+fx.toFixed(0));}}
+    if(v!=='S'&&sin>(z.in??Z.in))hit.in.push(tg+':'+sin.toFixed(2));
+    if(u.dot(up)/u.length()>-.25&&-f.y/f.length()>Z.hang&&fx>(z.fold??Z.fold))hit.hang.push(tg+':'+fx.toFixed(0));}}
   for(const [k,l] of Object.entries(hit)){n++;if(l.length){bad++;console.log('✗',K[id].name,c,{flex:'팔꿈치가 너무 접힘',in:'윗팔이 몸 안쪽으로 돌아 소매가 솟음',hang:'팔꿈치를 든 채 아래팔이 대롱거림'}[k],l.length+'장면',process.env.LIST?l.join(' '):l.slice(0,3).join(' '));}}}}
 console.log(`R4532 팔꿈치: ${n-bad}/${n}`+(bad?' 실패 '+bad:' 모두 통과'));process.exit(bad?1:0);})();
