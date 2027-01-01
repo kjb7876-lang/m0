@@ -5,6 +5,7 @@
  *  gaze  시선 · 레비아탄: 보던 곳만 본다. 옆으로 돌면 늦게 따라오고, 보지 않는 쪽은 깊이 베인다. 정본 "내가 움직여도 그녀의 시선은 옮겨 오지 않았다".
  *  metro 메트로놈 · 폐기주방 감독(R4449): 정해진 조리 순서(내려치기·휘두르기·두 번 치기)를 같은 박으로 셋 치고, 넷째 박은 늘 비어 있다. 박마다 쇠 두드리는 소리. 정본에 이름이 없는 중간보스라 그 지역의 글(모양이 조금만 흐트러져도 버려짐)에서.
  *  feast 탐식 · 베엘제붑(R4449): 칠 때마다 둘레의 음식을 하나 삼켜 부풀고 그만큼 굼떠진다. 셋을 삼키면 위장이 한꺼번에 토해 내고, 홀쭉해져 오래 빈다. 정본 "주방은 거대한 위장으로 변했다".
+ *  spot  조명 · 심장빛 무대감독(R4450): 무대 등 둘이 비추는 자리만 본다. 불빛은 영웅보다 느리게 따라오고, 예고가 시작되면 거의 멈춘다. 불빛 밖의 영웅은 치지 못하고 깊이 베인다. 정본에 이름이 없는 중간보스라 그 지역의 글(붉은 조명 아래 끝없는 무대)에서.
  * boss-duel-r4093.js 가 묻는다: of(key) → 싸움 하나의 특성 { tick 쉬는 동안(참이면 이번 장면은 특성이 쥔다) · shape 이번 동작의 때 · after 다음까지 쉬는 때 · taken 받는 피해 · aim 겨눌 각 · turn 몸 돌리는 빠르기 · lazy 지금 빈틈인가 · hollow 아무것도 못 치는 때 · busy 이어 치는 중인가 · pick 다음 동작 · parried · leave }.
  * 피해·체력은 안 건드린다. 끄기: localStorage 'storyworld.r4448.trait'='off' */
 (()=>{'use strict';
@@ -20,7 +21,9 @@ const RULE=Object.freeze({
  /* order 늘 같은 차례 · cut 첫째·둘째 뒤에 남기는 빈틈과 quick 사이(국면이 오르면 pace 배) · empty 넷째 박에 더 비는 때 */
  metro:Object.freeze({order:['chop','sweep','twin'],cut:.5,quick:.3,pace:[1,.75,.6],empty:.9}),
  /* max 몇까지 삼키나 · grow 하나에 커지는 몫 · drag 하나에 길어지는 빈틈(초) · spew 토하는 때 · thin 토한 뒤 비는 때 · small 홀쭉한 몸 */
- feast:Object.freeze({max:3,hunger:.6,grow:.07,drag:.16,spew:1.9,thin:1.7,small:.93})});
+ feast:Object.freeze({max:3,hunger:.6,grow:.07,drag:.16,spew:1.9,thin:1.7,small:.93}),
+ /* pace 불빛이 따라오는 빠르기(초당 칸, 국면마다) · wind 예고하는 동안 · find 묶인 영웅을 찾을 때 · r 불빛의 반지름 · deep 불빛 밖에서 벤 몫 */
+ spot:Object.freeze({pace:[1.5,2,2.5],wind:.35,find:16,r:1.35,deep:2.7})});
 
 const TRAITS={
  pile(S,C){const v={n:0,chain:0,slackTo:0,dealt:0},P=RULE.pile,slack=()=>v.slackTo-T();
@@ -52,6 +55,17 @@ const TRAITS={
    after(rest){const q=P.pace[S.stage]??1;if(S.last[0]==='crush')v.round=0;if(S.last[0]!==P.order[v.i])return rest;v.i=(v.i+1)%3;if(!v.i)v.round++;if(v.i){stats.beats++;return T()+P.quick*q;}return rest;},
    taken:()=>null,busy:()=>v.i>0,parried(){v.i=0;},leave(){v.i=0;},inspect:()=>({beat:v.i})};},
 
+ spot(S){const P=RULE.spot,v={x:G(()=>player.x,S.e.x),y:G(()=>player.y,S.e.y),t:T()},off=()=>G(()=>Math.hypot(player.x-v.x,player.y-v.y),0),lit=()=>off()<=P.r,speed=()=>P.pace[S.stage]??P.pace[0],busy=()=>!!S.atk&&S.e.attack===S.atk.a;
+  /* 불빛은 게임 시간으로 움직인다. 누가 언제 물어도 같은 자리 */const go=()=>{const t=T(),dt=Math.max(0,Math.min(.1,t-v.t));v.t=t;if(!dt||!(S.e.hp>0))return;const d=off(),/* 둘레의 줄에 묶인 영웅은 불빛이 곧장 찾아간다 */s=(G(()=>window.__STORYWORLD_BOSS_FURY_R4480__.bond()?.by===S.e,false)?P.find:busy()?P.wind:speed())*dt;if(d>.02){const k=Math.min(1,s/d);v.x+=(player.x-v.x)*k;v.y+=(player.y-v.y)*k;}};
+  /* 보이는 것: 객석 쪽 무대 등 둘, 그 자리로 뻗는 불빛, 바닥의 붉은 불빛(R2956 stage 의 uSpot) */const show=()=>{const Q=kit();if(!Q)return;const C=Q.S.D.C,c=Q.seat();Q.S.spot=[v.x-c.x,v.y-c.y];if(Q.things.some(q=>q.kind==='r4450-lamp'))return;
+   for(const i of[0,1]){const[x,y]=Q.free(i?2.35:-2.35,4.7),L=Q.thing({x,y,cell:C.lamp,s:2.3,base:true,rise:1,in:.4,tint:[1,.9,.88],kind:'r4450-lamp',i});if(!L)continue;
+    const pts=()=>[0,1,2,3].map(k=>Q.V(x+(v.x-x)*k/3,2-1.96*k/3,y+(v.y-y)*k/3)),b=Q.strand({p:pts(),row:Q.S.D.K.beam,w:.14,w1:1.25,grow:1,rep:.1,a:0,add:.75,sway:0,flow:.04,veil:1,kind:'r4450-beam',i});
+    L.move=()=>{go();if(!b)return;const w=pts();for(let k=0;k<4;k++)for(let j=0;j<3;j++)b.p[k][j]=w[k][j];b.a+=((kit()?(lit()?.42:.26):0)-b.a)*.14;const M=kit();if(M){const z=M.seat();M.S.spot=[v.x-z.x,v.y-z.y];}};}};
+  return{kind:'spot',v,
+   tick(){go();show();if(lit())return false;/* 불빛 밖은 보이지 않는다: 비추는 자리를 본 채 기다린다 */S.e.state='idle';S.e.moving=false;S.e.direction=facing(v.x-S.e.x,v.y-S.e.y);return true;},
+   aim:()=>(go(),Math.atan2(v.y-.15-S.e.y,v.x-S.e.x)),turn:1.4,shape:(k,m)=>m,after:r=>r,taken:()=>(go(),lit()?null:P.deep),parried(){},
+   leave(){const Q=kit();if(Q){Q.S.spot=null;for(const q of Q.things)if(q.kind==='r4450-lamp'&&q.life===Infinity){q.life=q.age+.4;q.out=.4;}for(const q of Q.strands)if(q.kind==='r4450-beam'&&q.life===Infinity)q.life=q.age+.3;}v.x=G(()=>player.x,v.x);v.y=G(()=>player.y,v.y);v.t=T();},inspect:()=>(go(),{light:[v.x,v.y],lit:lit(),speed:speed()})};},
+
  feast(S){const P=RULE.feast,v={n:0,spewTo:0,thinTo:0,size:1,t:T()},thin=()=>v.spewTo>T()?0:Math.max(0,v.thinTo-T());
   /* 삼키는 음식은 그 장면의 것(고기·접시). 입으로 빨려 들어간다 */const eat=()=>{const Q=kit();if(!Q)return;const C=Q.S.D.C;for(let i=0;i<3;i++){const a=Math.random()*6.28,r=2.2+Math.random()*.9;Q.thing({x:S.e.x+Math.cos(a)*r,y:S.e.y+Math.sin(a)*r,h:.5,cell:[C.food,C.plate,C.meat][i],s:i===2?.5:.62,rot:0,spin:(i-1)*5,in:.08,life:.62,out:.1,kind:'r4449-eat',i,move:(q,dt)=>{const k=1-Math.exp(-dt*(3+q.age*16));q.x+=(S.e.x-q.x)*k;q.y+=(S.e.y-q.y)*k;q.h+=(1.5-q.h)*k;}});}G(()=>Q.noise(.14,.5,520,120));};
   return{kind:'feast',chains:true,v,
@@ -62,7 +76,7 @@ const TRAITS={
    /* 장식 공격이 시작되면 */spewed(){if(!v.full)return;v.full=false;v.n=0;stats.spews++;v.spewTo=T()+P.spew;v.thinTo=v.spewTo+P.thin;S.rest=Math.max(S.rest,v.thinTo+.2);},
    taken:()=>null,lazy:()=>thin()>0,hollow:()=>v.thinTo>T(),busy:()=>false,parried(){},leave(){v.n=0;v.full=false;v.spewTo=v.thinTo=0;},inspect:()=>({fed:v.n,thin:thin()})};}};
 /* 보스 이름표 → 특성 */
-const WHO=Object.freeze({'b02-boss':'pile','b03-boss':'gaze','mb-ep1b04':'metro','b04-boss':'feast'});
+const WHO=Object.freeze({'b02-boss':'pile','b03-boss':'gaze','mb-ep1b04':'metro','b04-boss':'feast','mb-ep1b05':'spot'});
 function of(S,key){now=null;if(!on)return null;const k=WHO[key];if(!k)return null;try{const t=TRAITS[k](S);now={e:S.e,t};return t;}catch(e){fail(e);return null;}}
 const set=v=>{on=!!v;G(()=>localStorage.setItem(KEY,on?'on':'off'));if(!on)now=null;return on;};
 window.__STORYWORLD_BOSS_TRAIT_R4448__=Object.freeze({revision:'R4448',RULE,WHO,of,set,fail,/* 지금 몸의 크기(없으면 1) */swell:e=>on&&now?.e===e&&now.t.size&&e.hp>0?G(()=>now.t.size(),1):1,inspect:()=>({on,trait:now?.t.kind||null,...stats,...(now?.t.inspect()||{}),lastError})});

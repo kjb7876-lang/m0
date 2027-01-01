@@ -110,6 +110,7 @@ const ACTS={
  /* 붉은 하이힐: 등에서 이어진 실 */
  ep1b05:{
   N:9,lift:0,liftTo:0,
+  /* R4450: 정본 [17 · ep1b05] 실과 그 실을 쥔 손은 서윤의 것. 앞서 같은 무대를 쓰는 무대감독 때는 막과 웃는 객석과 조명만 */early(){return Q.S.e?.nativeId===Q.S.D.also;},
   hand(){const e=Q.S.e;return[e.x-1.15,3.75+this.lift+Math.sin(this.beat*1.1)*.07,e.y-1.15];},
   line(i){const e=Q.S.e,[x,h,y]=this.hand(),t=i/(this.N-1)-.5,f=Math.round((t+.5)*3)/3-.5,ux=.7071;return[V(x+f*1.15*ux+.05,h-1.15+Math.abs(f)*.2,y-f*1.15*ux+.05),V(x+(f*.7+t*.5)*ux+.2,mix(h,2.2,.62),y-(f*.7+t*.5)*ux+.2),V(e.x-.36+t*1.15*ux,2.35-Math.abs(t)*.3,e.y-.36-t*1.15*ux),V(e.x-.2+t*.72*ux,1.75-Math.abs(t)*.7,e.y-.2-t*.72*ux)];},
   thread(i,o={}){return strand({p:this.line(i),row:Q.S.D.K.thread,w:.13,rep:.7,sway:0,speed:4.6,add:.12,kind:'thread',i,front:0,...o});},
@@ -119,8 +120,8 @@ const ACTS={
   set(){this.beat=0;this.sad=0;this.openIt=false;this.lift=this.liftTo=5.5;for(let i=0;i<2;i++)this.drape(i);Q.S.want=2.1;Q.S.open=2.1;},
   tick(dt){this.beat+=dt;this.lift+=(this.liftTo-this.lift)*(1-Math.exp(-dt*3.4));for(const q of of(things,'hand')){const p=this.hand();q.x=p[0];q.h=p[1];q.y=p[2];}for(const s of of(strands,'thread')){const w=this.line(s.i);for(let k=0;k<4;k++)for(let j=0;j<3;j++)s.p[k][j]=w[k][j];}},
   grab(){const p=this.hand();return thing({x:p[0],y:p[2],h:p[1],cell:Q.S.D.C.hand,s:3.1,in:.2,front:0,tint:[.92,.84,.84],move:()=>{},kind:'hand'});},
-  ready(){this.openIt=true;this.lift=this.liftTo=0;this.grab();for(let i=0;i<this.N;i++)this.thread(i,{grow:1});for(let i=0;i<8;i++)this.mask(i);Q.S.want=6.6;Q.S.lit=Q.S.litTo=1;},
-  intro(sn){Q.S.want=6.6;on1(.1,()=>{this.openIt=true;whoosh(.9);Q.S.litTo=1;clank(.7);});[3,4,2,5,1,6,0,7].forEach((i,n)=>on1(.35+n*.1,()=>{this.mask(i);chime(1+(n>>1),.4);}));on1(.55,()=>{this.grab();this.liftTo=0;rumble(.7,1);});[4,3,5,2,6,1,7,0,8].forEach((i,n)=>on1(1.05+n*(sn-1.15)/this.N,()=>{this.thread(i);noise(.03,.15,5200,2400,'highpass');}));},
+  ready(){this.openIt=true;this.lift=this.liftTo=0;if(!this.early()){this.grab();for(let i=0;i<this.N;i++)this.thread(i,{grow:1});}for(let i=0;i<8;i++)this.mask(i);Q.S.want=6.6;Q.S.lit=Q.S.litTo=1;},
+  intro(sn){Q.S.want=6.6;on1(.1,()=>{this.openIt=true;whoosh(.9);Q.S.litTo=1;clank(.7);});[3,4,2,5,1,6,0,7].forEach((i,n)=>on1(.35+n*.1,()=>{this.mask(i);chime(1+(n>>1),.4);}));if(this.early())return;on1(.55,()=>{this.grab();this.liftTo=0;rumble(.7,1);});[4,3,5,2,6,1,7,0,8].forEach((i,n)=>on1(1.05+n*(sn-1.15)/this.N,()=>{this.thread(i);noise(.03,.15,5200,2400,'highpass');}));},
   snap(){const e=Q.S.e,{C}=Q.S.D;this.lift=.7;for(const s of of(strands,'thread'))pluck(s,.05);spray(e.x,1.4,e.y,C.petal,16,4.6,{leaf:true,s:.36});spray(e.x,.4,e.y,C.spark,14,5.2,{s:.22,add:.6,flat:.6});for(const q of of(things,'mask')){q.spin=rnd(2,-2);on1(Q.S.t+.35,()=>{q.spin=0;q.rot=(q.i%2?1:-1)*.12;});}},
   turn(n){const e=Q.S.e,{C}=Q.S.D;this.liftTo=.95;on1(.45,()=>{this.liftTo=-.12*n;});for(const s of of(strands,'thread')){pluck(s,.07);s.w+=.02;}this.sad=n;/* 누구도 먼저 웃음을 거두지 못한다 */row(things,'mask').forEach((q,i)=>on1(.25+i*.06,()=>{const w=this.mask(q.i,{in:.12});if(w)w.age=0;q.life=q.age+.12;q.out=.12;chime(6-(i>>1),.5);}));spray(e.x,1.5,e.y,C.petal,10,4,{leaf:true,s:.34});clank(1);},
   dead(){const{C}=Q.S.D,e=Q.S.e;spray(e.x,1.4,e.y,C.petal,14,3.8,{leaf:true,s:.36});
@@ -154,7 +155,7 @@ vec4 scene(vec2 p,float d,float a){float open=smoothstep(uOpen,uOpen-1.2,d+fb(p*
  if(uGo>0.){float in2=smoothstep(uGo*4.2,uGo*4.2-3.,d);vec2 g=abs(fract(p*1.25)-.5);float ln=smoothstep(.465,.49,max(g.x,g.y)),ck=mod(floor(p.x*1.25)+floor(p.y*1.25),2.);o=over(o,mix(vec3(.8,.76,.68),vec3(.95,.92,.85),ck),in2*.4);o=over(o,vec3(.4,.36,.32),ln*in2*.35);o=over(o,vec3(1.,.84,.52),smoothstep(3.2,.2,d)*.34*uGo);}return o;}`,
  /* 붉은 조명이 켜진 무대 마루. uLit = 붉은 불, uGo = 흰 불빛 하나 */
  stage:`vec4 scene(vec2 p,float d,float a){float open=smoothstep(uOpen,uOpen-.9,d)*(1.-uDie);vec2 q=vec2(d*cos(a),d*sin(a));float pl=q.y*1.5,id=floor(pl),f=fract(pl),off=h1(vec2(id,3.))*4.,jn=smoothstep(.03,.0,abs(fract((q.x+off)*.28)-.5)-.0),gp=smoothstep(.06,.0,min(f,1.-f)),gr=ns(vec2(q.x*1.2+id*9.,pl*7.));vec4 o=vec4(.075,.014,.02,open*.72);o=over(o,mix(vec3(.2,.035,.045),vec3(.38,.08,.08),h1(vec2(id,floor((q.x+off)*.28+.5)))),open*.5);o=over(o,vec3(.5,.13,.11),smoothstep(.6,.85,gr)*open*.24);o=over(o,vec3(.015,.0,.005),max(gp,jn)*open*.8);
- float sp=smoothstep(3.1,2.6,d+(ns(vec2(a*4.,1.))-.5)*.05),so=smoothstep(4.6,2.4,d);o=over(o,vec3(.95,.14,.2),so*.2*uLit*open);o=over(o,vec3(1.,.4,.38),sp*(.24+.05*sin(uT*1.7)+.2*uFlash)*uLit*open);o=over(o,vec3(1.,.72,.66),smoothstep(.1,.02,abs(d-2.86))*.45*uLit*open);
+ /* R4450: 무대감독의 조명은 한 사람을 따라다니는 작은 불빛 */float ds=mix(d,length(p-uSpot.xy)*2.05,uSpot.z); float sp=smoothstep(3.1,2.6,ds+(ns(vec2(a*4.,1.))-.5)*.05),so=smoothstep(4.6,2.4,ds);o=over(o,vec3(.95,.14,.2),so*.2*uLit*open);o=over(o,vec3(1.,.4,.38),sp*(.24+.05*sin(uT*1.7)+.2*uFlash)*uLit*open);o=over(o,vec3(1.,.72,.66),smoothstep(.1,.02,abs(ds-2.86))*.45*uLit*open);
  for(int i=0;i<9;i++){float b=3.1416+(float(i)-4.)*.2;vec2 c=vec2(cos(b),sin(b))*5.1;float k=length(q-c);o=over(o,vec3(1.,.62,.42),smoothstep(.13,.06,k)*uLit*open);o=over(o,vec3(1.,.3,.22),smoothstep(1.,.05,k)*.26*uLit*open);}
  if(uGo>0.){float w=smoothstep(2.1,1.75,d),h=smoothstep(3.6,1.4,d);o=over(o,vec3(.03,.026,.034),smoothstep(6.,2.,d)*.4*uGo);o=over(o,vec3(.8,.84,.92),h*.12*uGo);o=over(o,vec3(.96,.96,.93),w*.44*uGo);o=over(o,vec3(.2,.19,.2),w*gp*.4*uGo);}return o;}`};
 const SEAT={sea:{x:16.4,y:13},house:{x:16.2,y:13.4},white:{x:16,y:12.8},stage:{x:16,y:13}};
@@ -163,7 +164,7 @@ const SCENES={
  ep1b02:[{id:'b02-boss',also:'mb-ep1b02',name:'쓰레기 산',K:{vinyl:0,dust:1,beam:2,string:3},C:{pile:0,bag:1,fridge:2,sofa:3,bed:4,tv:5,window:6,note:7,vial:8,splinter:9,spark:10,dust:11},tint:[.045,.035,.025],ground:'squalor',seat:SEAT.house,dead:5,tall:.6,far:.96,dim:.46},[1,.8,.5]],
  ep1b03:[{id:'b03-boss',also:'mb-ep1b03',src:'assets/r4446/ep1b03.webp'/* R4446: 뱀만 어깨의 청록 뱀 빛깔로 */,name:'목을 감은 뱀',K:{snake:0,crack:1,beam:2,venom:3},C:{serpent:0,mirror:1,photo:2,glasses:3,shards:4,glass:5,spark:6,ash:7,note:8,knife:9,feather:10},tint:[.03,.05,.05],ground:'lens',seat:SEAT.white,dead:4.9,tall:.5},[.7,.96,.94]],
  ep1b04:[{id:'b04-boss',also:'mb-ep1b04',name:'위장이 된 주방',K:{gut:0,bile:1,beam:2,grease:3},C:{meat:0,knife:1,pan:2,food:3,plate:4,bin:5,love:6,photo:7,cart:8,chip:9,spark:10,ash:11,bit:9},tint:[.055,.02,.02],ground:'gut',seat:SEAT.white,dead:4.9,tall:.5,far:.98},[1,.62,.46]],
- ep1b05:[{id:'b05-boss',name:'등에 이어진 실',K:{thread:0,cloth:1,beam:2,glow:3},C:{hand:0,smile:1,tear:2,left:3,right:4,lamp:5,heel:6,seats:7,petal:8,china:9,spark:10,feather:11},tint:[.06,.012,.022],ground:'stage',seat:SEAT.stage,dead:5,tall:1.1,far:.94,dim:.4},[1,.36,.4]]};
+ ep1b05:[{id:'b05-boss',also:'mb-ep1b05',name:'등에 이어진 실',K:{thread:0,cloth:1,beam:2,glow:3},C:{hand:0,smile:1,tear:2,left:3,right:4,lamp:5,heel:6,seats:7,petal:8,china:9,spark:10,feather:11},tint:[.06,.012,.022],ground:'stage',seat:SEAT.stage,dead:5,tall:1.1,far:.94,dim:.4},[1,.36,.4]]};
 for(const z of Object.keys(SCENES)){const[D,wave]=SCENES[z];D.src=D.src||'assets/r2956/'+z+'.webp';F.add(z,D,ACTS[z],GROUND[D.ground],wave);}
 window.__STORYWORLD_BOSS_SCENES_R2956__=Object.freeze({revision:'R2956',zones:Object.keys(SCENES),kit:Object.freeze({row,leave,glide,drop,land})});
 })();

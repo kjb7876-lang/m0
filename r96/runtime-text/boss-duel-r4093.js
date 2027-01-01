@@ -134,6 +134,12 @@ const GLUT=Object.freeze({
  sweep:Object.freeze({windup:1.05,active:.18,recovery:1.25,k:1.7,from:0,to:2.5,lock:.25,step:.7,near:1.2,w:2.6,shape:Object.freeze({shape:'arc',range:1.77,radius:.26,angle:1.35})}),
  twin:Object.freeze({windup:.85,active:.14,recovery:1.35,again:.55,k:1.05,from:0,to:2.6,lock:.2,step:.6,near:1.25,w:3.4,shape:Object.freeze({shape:'capsule',range:1.83,radius:.46,angle:.3}),shape2:Object.freeze({shape:'capsule',range:1.97,radius:.48,angle:.3})}),
  crush:Object.freeze({windup:1.5,active:.14,recovery:2,k:2.8,from:0,to:4.2,lock:.42,step:1.6,near:1.5,w:1.8,shape:Object.freeze({shape:'capsule',range:2.34,radius:.8,angle:.5})})});
+/* 심장빛 무대감독(R4450, 몸 #2227): 사슬에 매단 두 심장등. 머리 위로 던져 올렸다 내리치기(chop)·휘돌려 쓸기(sweep)·가리키고 던진 뒤 내리치기(twin)·막처럼 떨어지기(crush) */
+const HEART=Object.freeze({
+ chop:Object.freeze({windup:.75,active:.14,recovery:1,k:1.1,from:0,to:2.5,lock:.2,step:.8,near:1.2,w:3.2,shape:Object.freeze({shape:'capsule',range:1.88,radius:.44,angle:.3})}),
+ sweep:Object.freeze({windup:1.05,active:.18,recovery:1.25,k:1.35,from:0,to:2.6,lock:.25,step:.75,near:1.25,w:2.6,shape:Object.freeze({shape:'arc',range:1.86,radius:.22,angle:1.35})}),
+ twin:Object.freeze({windup:.85,active:.14,recovery:1.35,again:.55,k:.9,from:0,to:2.7,lock:.2,step:.65,near:1.4,w:2.6,shape:Object.freeze({shape:'capsule',range:1.99,radius:.38,angle:.3}),shape2:Object.freeze({shape:'capsule',range:2.04,radius:.42,angle:.3})}),
+ crush:Object.freeze({windup:1.5,active:.14,recovery:2,k:2.3,from:0,to:3.9,lock:.42,step:1.7,near:1.3,w:1.8,shape:Object.freeze({shape:'capsule',range:2.21,radius:.72,angle:.5})})});
 const BOSSES=Object.freeze({
  'dist00-boss':Object.freeze({stage:'first',moves:MOVES,sound:'r4131Blow_wood',slam:'crush,sweep',/* 광폭화 재생을 천천히 베는 사람도 이기게(R4109) */rage:1.5}),
  'mb-dist01':Object.freeze({stage:'scenes',moves:VIOLET,sound:'',slam:'crush',/* 이 지역의 체력 배율(R179·R118)이 문지기보다 두 배 넘게 단단해 더 버티게 하지 않는다. 하드는 자동 전투로 예전의 1.9배가 되어 줄임(R4439) */tough:Object.freeze({easy:1,normal:1,hard:1.2,hell:1.2})}),
@@ -152,6 +158,7 @@ const BOSSES=Object.freeze({
  /* 뒤이어 레비아탄과 싸우므로 짧게 */'mb-ep1b03':Object.freeze({stage:'scenes',moves:ECHO,sound:'',slam:'crush',tough:Object.freeze({easy:1.75,normal:1.55,hard:1.45,hell:1.45})}),
  'b03-boss':Object.freeze({stage:'scenes',moves:ENVY,sound:'',slam:'crush',/* 이야기 끝 보스라 광폭화(R205)한다 */rage:2,tough:Object.freeze({easy:1.3,normal:1.05,hard:1,hell:1})}),
  /* 뒤이어 베엘제붑과 싸우므로 짧게 */'mb-ep1b04':Object.freeze({stage:'scenes',moves:COOK,sound:'',slam:'chop,crush',tough:Object.freeze({easy:1.75,normal:1.55,hard:1.45,hell:1.45})}),
+ /* 뒤이어 서윤과 싸우므로 짧게 */'mb-ep1b05':Object.freeze({stage:'scenes',moves:HEART,sound:'',slam:'chop,crush',tough:Object.freeze({easy:1.4,normal:1.2,hard:1.1,hell:1.1})}),
  'b04-boss':Object.freeze({stage:'scenes',moves:GLUT,sound:'',slam:'chop,crush',/* 이야기 끝 보스라 광폭화(R205)한다 */rage:2,tough:Object.freeze({easy:.9,normal:.88,hard:.85,hell:.85})}),
  'mb-ep1b01':Object.freeze({stage:'scenes',moves:GATE72,sound:'',slam:'crush',tough:Object.freeze({easy:1.6,normal:1.45,hard:1.45,hell:1.45})}),
  'a11-boss':Object.freeze({stage:'scenes',moves:LUCIFER,sound:'',slam:'crush',/* 이야기 끝 보스라 광폭화(R205)한다. 발록과 같은 까닭 */rage:2,tough:Object.freeze({easy:1.45,normal:1.25,hard:1.05,hell:1.05})})});
