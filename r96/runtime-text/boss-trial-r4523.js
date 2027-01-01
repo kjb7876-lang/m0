@@ -11,7 +11,7 @@ const B=window.__STORYWORLD_BOSS_TRAIT_R4448__,H=window.__STORYWORLD_BOSS_TRAIT_
 const KEY='storyworld.r4523.trial',{T,G,hyp,pose,still}=B.kit,{gone,mix,near}=H,TAU=Math.PI*2,on=G(()=>localStorage.getItem(KEY),null)!=='off';
 const stats={eyes:0,safe:0,struck:0,chains:0,packs:0,fled:0,breaks:0,expired:0,bites:0,errors:0};let lastError=null;const fail=e=>{stats.errors++;lastError=String(e?.stack||e).slice(0,300);};
 const RULE=Object.freeze({
- /* first 국면이 오른 뒤 처음까지, every 그다음부터(초) */first:4,every:[0,26,20],
+ /* first 국면이 오른 뒤 처음까지, every 그다음부터(초) */first:4,every:[0,26,20],/* 부술 것(R1640)이 이만큼 그대로면 기다리지 않는다 */patience:14,
  /* cell 한 칸 · tell 첫째·둘째 예고 · k 맞았을 때의 세기 · ring 공명하는 때, deep 그동안의 몫 · open 둘 다 버텼을 때 비는 때 · far 이보다 멀면 시작하지 않는다 */
  eyes:Object.freeze({cell:1.9,tell:[1.3,1],k:1.5,ring:2,deep:1.6,open:1.8,far:3.6}),
  /* from·to 원의 반지름 · close 조이는 때 · long 모두 · need 국면마다 늑대 수 · gap 한 마리로 치는 사이 · open 깨졌을 때, breath 끝까지 못 깼을 때 · bite 무는 사이, k 세기 */
@@ -70,13 +70,14 @@ function pack(S){const P=RULE.pack,v={on:false,t0:0,cx:0,cy:0,r:P.from,left:0,ne
 
 let live=null;
 const WHO={'l303-boss':eyes,'l305-boss':pack};
-/* 특성이 없으면 빈 특성 위에 얹는다 */const BARE=Object.freeze({tick:()=>false,every(){},shape:(k,m)=>m,after:r=>r,taken:()=>null,parried(){},leave(){},inspect:()=>({})});
-function wrap(S,key,base){const make=WHO[key]||WHO[String(key).split('|')[0]];if(!on||!make||S.D.stage==='bare')return base;const t=base||BARE,X=make(S),v={next:0,stage:0},ask=(k,d)=>{const r=typeof t[k]==='function'?t[k]():undefined;return r??d;};
+/* 특성이 없으면 빈 특성 위에 얹는다 *//* 얼린 것을 본으로 삼으면 같은 이름의 함수를 얹을 수 없어 시험이 통째로 빠진다 */const bare=()=>({tick:()=>false,every(){},shape:(k,m)=>m,after:r=>r,taken:()=>null,parried(){},leave(){},inspect:()=>({})});
+function wrap(S,key,base){const make=WHO[key]||WHO[String(key).split('|')[0]];if(!on||!make||S.D.stage==='bare')return base;const t=base||bare(),X=make(S),v={next:0,stage:0},ask=(k,d)=>{const r=typeof t[k]==='function'?t[k]():undefined;return r??d;};
  const safe=(f,d)=>{try{return f();}catch(e){fail(e);try{X.end();}catch(_){}return d;}};
+ /* 부술 것을 부수는 동안에는 둘이 겹치지 않는다. 그래도 그것을 오래 내버려 두는 사람에게까지 시험이 안 나오지는 않게 */const crowd=()=>{const a=G(()=>window.__STORYWORLD_BOSS_GIMMICK_R1640__.peek(),null);if(!a){v.act=null;return false;}if(a!==v.act){v.act=a;v.actAt=T();}return T()-v.actAt<RULE.patience;};
  const W=Object.create(t);W.trial=X;live=X;
  W.every=()=>{t.every?.();const Q=stage(S);if(!Q){if(X.look().on)X.end();return;}safe(()=>X.every(Q));};
  W.tick=dt=>{if(X.holds()){still(S);safe(()=>X.held?.());return true;}if(t.tick(dt))return true;const Q=stage(S);if(!Q||!(S.stage>0))return false;if(v.stage!==S.stage){v.stage=S.stage;v.next=Math.max(v.next,T()+RULE.first);}
-  if(X.look().on||T()<v.next||S.combo>0||ask('busy',false)||ask('hollow',false)||ask('lazy',false)||T()<S.stagger||N0()?.now?.()||G(()=>window.__STORYWORLD_BOSS_FURY_R4480__.bond(),null)||Q.S.call4453||G(()=>window.__STORYWORLD_BOSS_GIMMICK_R1640__.peek(),null)/* 부술 것을 부수는 동안에는 둘이 겹치지 않는다 */||!X.ready(Q))return false;
+  if(X.look().on||T()<v.next||S.combo>0||ask('busy',false)||ask('hollow',false)||ask('lazy',false)||T()<S.stagger||N0()?.now?.()||G(()=>window.__STORYWORLD_BOSS_FURY_R4480__.bond(),null)||Q.S.call4453||crowd()||!X.ready(Q))return false;
   if(!safe(()=>X.begin(Q),false)){v.next=T()+2;return false;}v.next=T()+RULE.every[S.stage];/* 시험을 치르는 동안에는 둘레의 장식이 쉰다 */S.rootAt=Math.max(S.rootAt,2);S.propAt=T()+3;if(X.holds())still(S);return X.holds();};
  W.lazy=()=>X.lazy()||ask('lazy',false);W.hollow=()=>X.hollow()||ask('hollow',false);W.busy=()=>X.busy()||ask('busy',false);
  W.taken=(d,o)=>{const z=t.taken(d,o);safe(()=>X.hit(1));const k=X.deep();return k?Math.max(z||1,k):z;};
