@@ -3,8 +3,7 @@
 //  시계를 1/30초씩 직접 넘겨 느린 기계에서도 게임 시간대로 본다. FALLBACK=1 이면 새 모델을 막아 옛 모델로 이어지는지 본다.
 import {createRequire} from 'node:module';import fs from 'node:fs';import path from 'node:path';import {fileURLToPath} from 'node:url';
 let chromium;try{({chromium}=createRequire(import.meta.url)('playwright'));}catch(_){({chromium}=createRequire('/opt/node-tools/node_modules/')('playwright'));}
-const HERE=path.dirname(fileURLToPath(import.meta.url)),URL0=process.env.SW_URL||'http://127.0.0.1:4410/m0/',OUT=process.env.OUT||'',FB=!!process.env.FALLBACK,LIST=JSON.parse(fs.readFileSync(HERE+'/floors.json','utf8'));
-const want=process.env.FLOORS||'1',floors=LIST.filter(x=>want==='all'||want.split(',').includes(String(x.f)));
+const HERE=path.dirname(fileURLToPath(import.meta.url)),URL0=process.env.SW_URL||'http://127.0.0.1:4410/m0/',OUT=process.env.OUT||'',FB=!!process.env.FALLBACK,want=process.env.FLOORS||'1';
 let fail=0,n=0;const ok=(m,c,x)=>{n++;if(!c)fail++;if(!c||process.env.VERBOSE)console.log(c?'PASS':'FAIL',m,x===undefined?'':JSON.stringify(x).slice(0,500));};
 const b=await chromium.launch({args:['--disable-dev-shm-usage']}),p=await(await b.newContext({viewport:{width:800,height:450}})).newPage(),errs=[];p.on('pageerror',e=>errs.push(String(e).slice(0,300)));
 if(FB)await p.route('**/assets/r1590/*boss*',r=>r.abort());
@@ -24,6 +23,7 @@ const paint=v=>p.evaluate(v=>{window.__paint=v;},v);
 const shot=async(f,k)=>{if(!OUT)return;await paint(true);await run(1,{ms:.01});fs.mkdirSync(OUT,{recursive:true});await p.screenshot({path:`${OUT}/${String(f).padStart(2,'0')}-${k}.jpg`,type:'jpeg',quality:86});await paint(false);};
 const errNow=()=>p.evaluate(()=>{const a=window.__STORYWORLD_TOWER_FULL3D_R1487__.inspect(),b=window.__STORYWORLD_TOWER_BOSS3D_R2490__.inspect();return {tower:a.stats.errors,boss:b.stats.errors,last:a.lastError||b.lastError};});
 
+const LIST=await p.evaluate(()=>window.__STORYWORLD_TOWER_R1431__.roster().map((x,i)=>({f:i+1,key:x.key,name:x.name}))),floors=LIST.filter(x=>want==='all'||want.split(',').includes(String(x.f)));
 for(const x of floors){try{
  await p.evaluate(f=>window.__STORYWORLD_TOWER_R1431__.enter({floor:f}),x.f);await p.waitForFunction(()=>{const s=window.__STORYWORLD_TOWER_FULL3D_R1487__.state();return s.active&&s.phase==='fight';},null,{timeout:200000});
  await hold(true);await paint(false);await qa('heroInvuln',false);await p.evaluate(()=>{window.__T=window.__STORYWORLD_TOWER_DUEL_R4607__;});

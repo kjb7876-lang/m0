@@ -11,14 +11,14 @@ if(typeof window==='undefined'||window.__STORYWORLD_BOSS_FURY_R4480__)return;
 const KEY='storyworld.r4480.fury',G=(f,d)=>{try{const v=f();return v===undefined?d:v;}catch(_){return d;}},T=()=>G(()=>time,0),SC=()=>window.__STORYWORLD_BOSS_SCENES_R2951__;
 let on=G(()=>localStorage.getItem(KEY),null)!=='off',lastError=null,installed=false;const stats={turns:0,painted:0,binds:0,freed:0,errors:0},fail=e=>{stats.errors++;lastError=String(e?.stack||e).slice(0,300);};
 const clamp=(v,a=0,b=1)=>v<a?a:v>b?b:v,mix=(a,b,k)=>a+(b-a)*k;
-const RULE=Object.freeze({turn:Object.freeze([.65,.3]),/* 국면마다 오라의 세기 */level:Object.freeze([0,.72,1]),rise:.55,burst:.9,/* 몸빛이 물드는 몫, 가장자리 빛 */dye:.62,rim:.16,/* 그림판보다 얼마나 넓게 */wide:1.5,rage:Object.freeze([.35,.6])});const RAGE=[.62,.05,.02],BODY=[1,.46,.36];
+const RULE=Object.freeze({turn:Object.freeze([.65,.3]),/* 국면마다 오라의 세기 */level:Object.freeze([0,.72,1]),rise:.55,burst:.9,/* 몸빛이 물드는 몫, 가장자리 빛 */dye:.36,rim:.3,/* 그림판보다 얼마나 넓게 */wide:1.5,slim:Object.freeze([.11,9]),rage:Object.freeze([.35,.6])});const RAGE=[.62,.05,.02],BODY=[1,.46,.36];
 /* 이야기에서 고른 빛깔 [밝은 속, 깊은 겉]. 0~1 */
-const C=Object.freeze({blood:[[1,.34,.2],[.42,.02,.04]],amber:[[1,.58,.2],[.44,.1,.02]],fire:[[1,.66,.24],[.62,.08,.02]],venom:[[.62,1,.42],[.04,.3,.16]],teal:[[.46,1,.86],[.01,.26,.3]],soul:[[.62,.86,1],[.05,.16,.46]],violet:[[.86,.56,1],[.24,.04,.46]],gold:[[1,.86,.46],[.5,.24,.02]],bile:[[.92,.9,.36],[.3,.24,.02]],rose:[[1,.42,.6],[.5,.02,.16]],frost:[[.82,.96,1],[.12,.3,.5]],dust:[[.9,.76,.56],[.28,.2,.12]],signal:[[.5,.72,1],[.03,.08,.4]],white:[[1,.96,.88],[.42,.36,.34]],sand:[[1,.8,.44],[.34,.2,.06]],moss:[[.8,1,.56],[.16,.28,.06]]});
+const C=Object.freeze({blood:[[1,.34,.2],[.42,.02,.04]],amber:[[1,.58,.2],[.44,.1,.02]],fire:[[1,.66,.24],[.62,.08,.02]],venom:[[.62,1,.42],[.04,.3,.16]],teal:[[.46,1,.86],[.01,.26,.3]],soul:[[.62,.86,1],[.05,.16,.46]],violet:[[.86,.56,1],[.24,.04,.46]],gold:[[1,.86,.46],[.5,.24,.02]],bile:[[.92,.9,.36],[.3,.24,.02]],rose:[[1,.42,.6],[.5,.02,.16]],frost:[[.82,.96,1],[.12,.3,.5]],dust:[[.9,.76,.56],[.28,.2,.12]],signal:[[.5,.72,1],[.03,.08,.4]],white:[[1,.96,.88],[.42,.36,.34]],/* 흰 옷의 백이온: 흰 불은 옷과 섞인다 → 봉인이 타들어 가는 검은 보라와 붉은 심 */vow:[[1,.44,.5],[.2,.02,.26]],sand:[[1,.8,.44],[.34,.2,.06]],moss:[[.8,1,.56],[.16,.28,.06]]});
 const TONE=Object.freeze({'dist00-boss':'amber','mb-dist01':'violet','mb-dist02':'venom','mb-dist03':'blood','mb-dist04':'soul','mb-dist05':'fire','dist06-boss':'fire','mb-ep1a08':'teal','maze-chief-r1':'blood','mb-ep1a10':'rose','mb-ep1a11':'gold','a11-boss':'white','mb-ep1b01':'soul',
  'mb-ep1b02':'dust','b02-boss':'bile','mb-ep1b03':'frost','b03-boss':'teal','mb-ep1b04':'amber','b04-boss':'bile','mb-ep1b05':'rose','b05-boss':'rose','mb-ep1b06':'gold','b06-boss':'gold','mb-ep1b06b':'frost','b06b-boss':'frost','mb-ep1b07':'fire','b07-boss':'fire','mb-ep1b08':'signal','b08-boss':'blood','mb-ep1b09':'signal','b09-boss':'signal',
  'u201-mid':'amber','u202-mid':'white','u204-mid':'signal','u205-mid':'violet','u206-mid':'teal','u203-mid':'amber','u203-boss':'blood','l305-boss':'moss','l301-boss':'violet','mb-last302-v31231':'blood','l303-boss':'violet',
  'mb-kair01-v31231':'sand','mb-kair04-v31231':'dust','kair-great-01':'sand','kair-great-02':'moss','kair-great-04':'frost','kair-great-05':'signal','mb-kair09-v31231':'soul','kair-great-06':'sand','kair-great-03':'gold','k103-boss':'sand',
- 'mb-hando01':'rose','mb-hando02':'amber','mb-hando03':'soul','h103-boss':'violet','mb-murder01':'signal','mb-murder02':'dust','murder04-mid':'teal','mb-murder03':'dust','blue-executor':'signal','c101-mid':'gold','c102-boss':'rose','c105-mid':'venom','c106-mid':'gold','c103-mid':'gold','c103-boss':'white','c104-mid':'blood','c104-boss':'violet',
+ 'mb-hando01':'rose','mb-hando02':'amber','mb-hando03':'soul','h103-boss':'violet','mb-murder01':'signal','mb-murder02':'dust','murder04-mid':'teal','mb-murder03':'dust','blue-executor':'signal','c101-mid':'gold','c102-boss':'rose','c105-mid':'venom','c106-mid':'gold','c103-mid':'gold','c103-boss':'vow','c104-mid':'blood','c104-boss':'signal'/* 보랏빛 방에 묻히지 않게, 그의 의지를 잇는 푸른 줄의 빛깔 */,
  /* 사몽(R4591): 몸을 빌린 본편 보스의 빛깔이 아니라 제 이야기의 빛깔 */'sz115-S01-5':'blood','sz115-S02-8':'teal','sz115-S03-7':'rose','sz115-S04-11':'signal','sz115-S04-14':'amber','sz115-S05-6':'fire','sz115-S06-5':'blood','sz115-S06-23':'signal','sz115-S07-3':'gold','sz115-RB-6':'white','sz115-RC-3':'frost','sz115-RC-6':'gold','sz115-RE-3':'sand','sz115-RF-1':'soul','sz115-RG-3':'rose','sz115-M-1':'white'});
 const dreamKey=e=>G(()=>{if(room.layer!=='DREAM')return null;const W=window.__STORYWORLD_DREAM_BOSS_R2966__;return W.boss(room)===e?W.key():null;},null);
 const toneOf=e=>C[TONE[dreamKey(e)]||TONE[e?.nativeId]||TONE[e?.id]||TONE[String(e?.id||'').split(':').pop()]||'blood'];
@@ -46,15 +46,16 @@ const FS=`varying vec2 vU;uniform sampler2D tM,tN;uniform float uT,uK,uP,uS,uA,u
 float A(vec2 p,float l){vec2 e=step(vec2(0.),p)*step(p,vec2(1.));return e.x*e.y*textureLod(tM,p,l+uL).a;}
 float R(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
 void main(){vec2 b=(vU-.5)*uS+.5,q=b*vec2(3.6,1.05);
-float n=texture2D(tN,q*.55+vec2(0.,-uT*.3)).r,m=texture2D(tN,q*1.25+vec2(.31,-uT*.74)).g,g=n*.45+m*.55,H=.42*(.45+.55*uK+.9*uP);
+float n=texture2D(tN,q*.55+vec2(0.,-uT*.3)).r,m=texture2D(tN,q*1.25+vec2(.31,-uT*.74)).g,g=n*.45+m*.55,H=.52*(.45+.55*uK+.9*uP);
 // 몸의 윤곽에서 위로 피어오른다: 아래쪽 어딘가에 몸이 있으면 그만큼 탄다. 높이 오를수록 가늘어지고 크게 일렁인다
-float f=0.,w=(n-.5)*.26*uG;for(int i=0;i<TAPS;i++){float t=(float(i)+.5)/float(TAPS);vec2 p=b-vec2(w*t+(m-.5)*.08*t*uG,H*t*(.35+1.1*m));f=max(f,A(p,1.+2.2*t)*(1.-t));}
-float near=A(b,4.2);f=max(f,near*(.36+.5*uP))*uF;
+/* 납작 엎드린 몸은 표본 사이로 빠져 불길이 톱니로 찢긴다: 표본 간격만큼 흐린 그림에서 읽는다 */
+float f=0.,J=.1+.8*R(gl_FragCoord.xy*.37),w=(n-.5)*.26*uG,G9=log2(float(textureSize(tM,0).y)*H*(.35+1.1*m)/float(TAPS))+1.-uL;for(int i=0;i<TAPS;i++){float t=(float(i)+J)/float(TAPS);vec2 p=b-vec2(w*t+(m-.5)*.08*t*uG,H*t*(.35+1.1*m));f=max(f,A(p,max(1.+2.2*t,G9))*(1.-t));}
+float near=A(b,4.2);f=max(f,near*(.36+.5*uP))*uF;/* 몸 바로 뒤와 날개 사이는 비운다: 판때기처럼 보이지 않게 */float in9=smoothstep(.42,.86,A(b,5.4))*(1.-.7*uP);
 // 혀처럼 갈라진 불길: 결이 옅은 자리는 아주 비고, 밝은 심은 몸에 붙은 데만
-float v=f*1.5-(1.-g)*(.98-.4*f),d=smoothstep(-.02,.26,v),hot=smoothstep(.26,.7,v)*smoothstep(.3,.8,f);
+float v=f*1.72-(1.-g)*(1.3-.4*f)-.36*in9,d=smoothstep(-.02,.26,v),hot=smoothstep(.26,.7,v)*smoothstep(.3,.8,f)*smoothstep(.4,.68,g)*(1.-.5*in9);/* 심은 결을 따라 가늘게: 넓은 면이 한 빛깔로 눕지 않게 */
 float smoke=smoothstep(.04,.6,f*1.2-(1.-n)*.3)*.6;
 vec3 c=mix(uD*.16,uD*1.55,d);c=mix(c,mix(uD*1.7,uC,.62),hot);c+=uC*hot*hot*(.22+.5*uP);
-float al=max(smoke,d*.95);
+float al=max(smoke,d*.95)*(1.-.45*in9);
 // 튀어 오르는 불티
 vec2 k=b*vec2(24.,15.)+vec2(sin(b.y*9.+uT)*.5,-uT*3.1),o=floor(k);float r=R(o),l=length((fract(k)-vec2(.3+.4*R(o+7.),.5))*vec2(1.,1.5)),z=step(.86,r)*smoothstep(.16,.04,l)*smoothstep(.02,.2,max(A(b-vec2(0.,.12),5.),A(b-vec2(0.,.26),5.)));
 c=mix(c,uC*1.35,z);al=max(al,z);
@@ -64,21 +65,28 @@ if(al<.004)discard;gl_FragColor=vec4(c*al,al*(1.-.5*max(hot,z)));}`;
 function make(L){const low=G(()=>settings.lowFx===true,false),mt=new T3.ShaderMaterial({vertexShader:VS,fragmentShader:FS,defines:{TAPS:low?6:12},uniforms:{tM:{value:null},tN:{value:grain()},uT:{value:0},uL:{value:0},uG:{value:1},uF:{value:1},uK:{value:0},uP:{value:0},uS:{value:RULE.wide},uA:{value:1},uC:{value:new T3.Vector3()},uD:{value:new T3.Vector3()},uH:{value:new T3.Vector4(9,9,1,1)}},transparent:true,depthTest:false,depthWrite:false,side:T3.DoubleSide,blending:T3.CustomBlending,blendSrc:T3.OneFactor,blendDst:T3.OneMinusSrcAlphaFactor,blendEquation:T3.AddEquation,toneMapped:false});
  const M=new T3.Mesh(new T3.PlaneGeometry(1,1),mt);M.name='r4480-fury';M.frustumCulled=false;M.layers.mask=L.quad.layers.mask;M.userData.r1055Skip=true;M.userData.r451=true;M.visible=false;return M;}
 const foe=id=>G(()=>room.enemies.find(e=>String(e.id)===id),null);
+/* 몸빛(심사 2027-01-01 "얼굴과 옷을 덮는다"): 셰이더가 밝은 자리와 얼굴을 비켜 물들인다. 눈에 띄는 일은 오라와 가장자리 빛이 맡는다 */
+const bodyDye=(hot,stage)=>{const top=Math.max(...hot),r=stage>1?.72:.45;return hot.map((c,i)=>mix(c/top,BODY[i],r)*(i?1:1.14));};
+let V3=null;const faceOf=L=>G(()=>{const b=L.A.bones.head,c=L.cam,W=c.right-c.left;if(!b||!(W>0))return null;V3=V3||new T3.Vector3();V3.setFromMatrixPosition(b.matrixWorld).project(c);const s=L.scale||1;return[V3.x*.5+.5,V3.y*.5+.5+.06*s/W,.2*s/W,.25*s/W];},null);
+/* R4609 마른 몸은 흐린 그림에서 옅어져 불길이 스러진다(교주): 뼈가 모인 폭을 재어 그만큼 돋운다. 몸마다 1초에 한 번 */
+const slim=sd=>clamp(1+(RULE.slim[0]-sd)*RULE.slim[1],1,1.75);
+function lean(L){const t=T(),o=L.r4609;if(o&&Math.abs(t-o.t)<1)return o.k;let k=o?.k??1;G(()=>{const c=L.cam,B=Object.values(L.A.bones),W=c.right-c.left;if(!(W>0)||B.length<4)return;V3=V3||new T3.Vector3();let n=0,a=0,b=0;for(const q of B){V3.setFromMatrixPosition(q.matrixWorld).project(c);if(!Number.isFinite(V3.x))continue;n++;a+=V3.x;b+=V3.x*V3.x;}if(n<4)return;const sd=Math.sqrt(Math.max(0,b/n-a*a/(n*n)))/2;stats.sd=sd;k=slim(sd);});L.r4609={t,k};return k;}
+function dye(L,u,hot,stage,w){if(!u.uDye)return;u.uDye.value.set(...bodyDye(hot,stage),w);const f=faceOf(L);if(f&&f.every(Number.isFinite))u.uFc.value.set(...f);else u.uFc.value.set(9,9,1,1);}
 /* L = R1590 의 몸, o = {T(three), r(렌더러), alpha, dead, W(그림판 폭), mr} */
-function paint(L,o){const old=aura.get(L);try{T3=T3||o.T;const e=foe(L.eid),b=e&&!/~g$/.test(L.id)?of(e):null;if(b)seen.set(e,T());/* R4449 삼킬수록 부푸는 몸: 발을 그대로 두고 카드째 키운다 */if(e&&!/~g$/.test(L.id)&&o.alpha>0){const z=G(()=>window.__STORYWORLD_BOSS_TRAIT_R4448__.swell(e),1);if(z>0&&z!==1&&Number.isFinite(z)){const q=L.quad,f=q.position;q.scale.x*=z;q.scale.y*=z;f.set(L.x+(f.x-L.x)*z,(L.h||0)+(f.y-(L.h||0))*z,L.y+(f.z-L.y)*z);stats.swelled=(stats.swelled||0)+1;}}if(!b||b.k<.01||!(o.alpha>0)){if(old)old.visible=false;return;}
+function paint(L,o){const old=aura.get(L);try{T3=T3||o.T;const e=foe(L.eid),b=e&&!/~g$/.test(L.id)?of(e):null;if(b)seen.set(e,T());/* R4449 삼킬수록 부푸는 몸: 발을 그대로 두고 카드째 키운다 */if(e&&!/~g$/.test(L.id)&&o.alpha>0){const z=G(()=>window.__STORYWORLD_BOSS_TRAIT_R4448__.swell(e),1);if(z>0&&z!==1&&Number.isFinite(z)){const q=L.quad,f=q.position;q.scale.x*=z;q.scale.y*=z;f.set(L.x+(f.x-L.x)*z,(L.h||0)+(f.y-(L.h||0))*z,L.y+(f.z-L.y)*z);stats.swelled=(stats.swelled||0)+1;}}if(!b||b.k<.01||!(o.alpha>0)){if(old)old.visible=false;if(L.quad.material.uniforms.uDye)L.quad.material.uniforms.uDye.value.w=0;return;}
   const q=L.quad,u=q.material.uniforms,[hot,deep]=toneOf(e),calm=G(()=>settings.reducedMotion===true,false),beat=calm?0:.5+.5*Math.sin(T()*(b.stage>1?7.5:5)),k=b.k*(.9+.1*beat);
-  /* 몸빛: 이야기의 빛깔에 핏빛을 섞는다. 마지막 국면일수록 붉다 */const w=clamp(k*RULE.dye+b.pop*.3),r9=b.stage>1?.72:.45,bd=hot.map((q,i)=>mix(q/Math.max(...hot),BODY[i],r9));u.uTone.value.set(u.uTone.value.x*mix(1,bd[0]*1.14,w),u.uTone.value.y*mix(1,bd[1],w),u.uTone.value.z*mix(1,bd[2],w));
+  /* 몸빛: 이야기의 빛깔에 핏빛을 섞는다. 마지막 국면일수록 붉다 */dye(L,u,hot,b.stage,clamp(k*RULE.dye+b.pop*.3));
   {const r=RULE.rim*k*(.75+.25*beat)+b.pop*.5;u.uRim.value.set(hot[0],hot[1],hot[2],Math.max(u.uRim.value.w,r));}
   const M=old||make(L);if(!old)aura.set(L,M);const v=M.material.uniforms;M.position.copy(q.position);M.quaternion.copy(q.quaternion);M.scale.copy(q.scale).multiplyScalar(RULE.wide);M.scale.z=1;M.renderOrder=q.renderOrder-.02;
-  v.tM.value=L.rt.texture;v.uT.value=calm?0:T()%512;v.uK.value=k;v.uP.value=b.pop;v.uA.value=o.alpha*.9;v.uC.value.set(...hot);/* 겉불은 국면이 오를수록 핏빛에 가까워진다: 빛깔은 보스마다 달라도 성난 것은 한눈에 */const a=b.stage>1?RULE.rage[1]:RULE.rage[0];v.uD.value.set(...deep.map((q,i)=>mix(q,RAGE[i],a)));
+  v.tM.value=L.rt.texture;v.uT.value=calm?0:T()%512;v.uK.value=k;v.uP.value=b.pop;v.uA.value=o.alpha*.9;v.uF.value=lean(L);v.uC.value.set(...hot);/* 겉불은 국면이 오를수록 핏빛에 가까워진다: 빛깔은 보스마다 달라도 성난 것은 한눈에 */const a=b.stage>1?RULE.rage[1]:RULE.rage[0];v.uD.value.set(...deep.map((q,i)=>mix(q,RAGE[i],a)));
   const p=G(()=>player,null);if(p&&p.hp>0){const a=new T3.Vector3(p.x,L.h+.95,p.y).sub(q.position),x=new T3.Vector3(1,0,0).applyQuaternion(q.quaternion),y=new T3.Vector3(0,1,0).applyQuaternion(q.quaternion);v.uH.value.set(a.dot(x)/(o.W*o.mr)+.5,a.dot(y)/o.W+.5,.85/o.W,1.15/o.W);}else v.uH.value.set(9,9,1,1);
   if(M.parent!==o.r.scene){M.removeFromParent();o.r.scene.add(M);}M.visible=true;stats.painted++;}catch(x){fail(x);if(old)old.visible=false;}}
 /* R4607 무한의 탑 완전 3D: 게임이 멈춰 있어 국면도 시계도 탑이 준다. g = {colors,k,pop,stage,t} 또는 null. 깊이를 재서 앞에 선 영웅을 덮지 않는다 */
-function wear(T,L,root,g){const old=aura.get(L);try{if(!on||!g||!(g.k>.01)||!L.quad||!L.rt){if(old)old.visible=false;return false;}T3=T3||T;const q=L.quad,[hot,deep]=g.colors,calm=G(()=>settings.reducedMotion===true,false),beat=calm?0:.5+.5*Math.sin(g.t*(g.stage>1?7.5:5)),k=g.k*(.9+.1*beat),M=old||make(L),v=M.material.uniforms,a=g.stage>1?RULE.rage[1]:RULE.rage[0];if(!old)aura.set(L,M);
+function wear(T,L,root,g){const old=aura.get(L);try{if(!on||!g||!(g.k>.01)||!L.quad||!L.rt){if(old)old.visible=false;if(L.quad?.material?.uniforms?.uDye)L.quad.material.uniforms.uDye.value.w=0;return false;}T3=T3||T;const q=L.quad,[hot,deep]=g.colors,calm=G(()=>settings.reducedMotion===true,false),beat=calm?0:.5+.5*Math.sin(g.t*(g.stage>1?7.5:5)),k=g.k*(.9+.1*beat),M=old||make(L),v=M.material.uniforms,a=g.stage>1?RULE.rage[1]:RULE.rage[0];if(!old)aura.set(L,M);
   M.material.depthTest=true;M.layers.set(0);M.position.copy(q.position);M.quaternion.copy(q.quaternion);M.scale.copy(q.scale).multiplyScalar(RULE.wide);M.scale.z=1;M.renderOrder=.48;
   v.tM.value=L.rt.texture;v.uT.value=calm?0:g.t%512;v.uK.value=k;v.uP.value=g.pop;v.uA.value=.9;v.uC.value.set(...hot);v.uD.value.set(...deep.map((c,i)=>mix(c,RAGE[i],a)));v.uH.value.set(9,9,1,1);
   v.uL.value=clamp(Math.log2((L.rt.width||256)/300),0,2.5);v.uG.value=2.3;v.uF.value=.74;
-  /* 몸빛 */const u=q.material.uniforms,w=clamp(k*RULE.dye+g.pop*.3),top=Math.max(...hot),bd=hot.map((c,i)=>mix(c/top,BODY[i],g.stage>1?.72:.45));u.uTone.value.set(u.uTone.value.x*mix(1,bd[0]*1.14,w),u.uTone.value.y*mix(1,bd[1],w),u.uTone.value.z*mix(1,bd[2],w));u.uRim.value.set(hot[0],hot[1],hot[2],Math.max(.1,RULE.rim*k*(.75+.25*beat)+g.pop*.5));
+  /* 몸빛 */const u=q.material.uniforms;dye(L,u,hot,g.stage,clamp(k*RULE.dye+g.pop*.3));u.uRim.value.set(hot[0],hot[1],hot[2],Math.max(.1,RULE.rim*k*(.75+.25*beat)+g.pop*.5));
   if(M.parent!==root){M.removeFromParent();root.add(M);}M.visible=true;stats.worn=(stats.worn||0)+1;return true;}catch(x){fail(x);if(old)old.visible=false;return false;}}
 /* 그 몸을 이번 장면에 안 그렸으면 오라도 숨긴다 */
 function rest(){for(const[L,M]of aura){if(!L.quad?.visible||L.quad.parent!==M.parent){M.visible=false;}if(!L.quad||!L.rt){M.removeFromParent();M.material.dispose();M.geometry.dispose();aura.delete(L);}}}
@@ -95,5 +103,5 @@ function install(){if(installed||typeof tick!=='function')return installed;insta
  return true;}
 const set=v=>{on=!!v;G(()=>localStorage.setItem(KEY,on?'on':'off'));if(!on){B=null;for(const M of aura.values())M.visible=false;}return on;};
 if(typeof document!=='undefined'&&document.readyState==='complete')install();else if(typeof addEventListener==='function')addEventListener('load',()=>{try{install();}catch(e){fail(e);}},{once:true});
-window.__STORYWORLD_BOSS_FURY_R4480__=Object.freeze({revision:'R4480',RULE,TONE,colors:C,of,stage,shows,paint,wear,rest,bind,bound,loose,bond:()=>B,meshes:()=>[...aura.values()],set,install,inspect:()=>({on,installed,auras:[...aura.values()].filter(m=>m.visible).length,bound:bound(),...stats,lastError})});
+window.__STORYWORLD_BOSS_FURY_R4480__=Object.freeze({revision:'R4480',RULE,TONE,colors:C,pure:Object.freeze({bodyDye,slim}),of,stage,shows,paint,wear,rest,bind,bound,loose,bond:()=>B,meshes:()=>[...aura.values()],set,install,inspect:()=>({on,installed,auras:[...aura.values()].filter(m=>m.visible).length,bound:bound(),...stats,lastError})});
 })();

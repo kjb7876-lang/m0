@@ -120,7 +120,8 @@ const BATCHES=fz([fz(['r1410:violetAngel','r1410:firstComradeShade','r1410:twB08
  /* R1492b 11~20층 */fz(['r1343:leviathan','r1330:kitchenOverseer','r1315:glutton','r1330:stageDirector','r1322c:seoyun','r1330:ledgerWatcher','r1330:mammon','r1410:twB12','r1410:twB06','r1410:flameKnight']),
  /* R1492c 21~30층 */fz(['r1322c:hotelChairman', 'r1410:computeCore', 'r1410:twB13', 'r1410:twB14', 'r1322:core', 'r1322:gateFrame', 'r1410:twB01', 'r1410:fallenKnight', 'r1410:twB15', 'r1410:restHarvester']),
  /* R1492d 31~40층 */fz(['r1410:twB02', 'r1410:greatGatekeeper02', 'r1410:greatGatekeeper04', 'r1410:greatGatekeeper05', 'r1410:oblivionGravekeeper', 'r1410:twB03', 'r1410:twB04', 'r1410:twB17', 'r1410:twB05', 'r1410:twB19']),
- /* R1492e 41~50층 */fz(['r1410:ledgerAuditor', 'r1410:twB20', 'r1410:twB21', 'r1410:blueExecutor', 'r1410:networkChorus', 'r1322c:cultivationManager', 'r1410:execCore', 'r1410:hanLian', 'r1410:baekion', 'r1410:cultLeader'])]);
+ /* R1492e 41~50층 */fz(['r1410:ledgerAuditor', 'r1410:twB20', 'r1410:twB21', 'r1410:blueExecutor', 'r1410:networkChorus', 'r1322c:cultivationManager', 'r1410:execCore', 'r1410:hanLian', 'r1410:baekion', 'r1410:cultLeader']),
+ /* R4607 뒤에 더해진 층: 명단에는 있는데 묶음에 없어 쿼터뷰로만 열리던 셋(심사 2027-01-01) */fz(['r1330:corpseBodyguard','r1410:handoDevourer','r1410:handoReplica'])]);
 const BATCH_SET=new Set(BATCHES.flat());
 const inBatch=k=>BATCH_SET.has(String(k||''));
 // 보스 GLB: 몹/보스 3D 오버레이가 내보내는 kinds 표(키 'rNNNN:종류' → window.__STORYWORLD_MOB3D_RNNNN__ 또는 __STORYWORLD_BOSS3D_RNNNN__). 발록은 v4 고정.
@@ -556,7 +557,7 @@ async function ensureScene(r){const want={r,room:G(()=>room,null),hero:G(()=>her
 /* R4607: 보스의 새 싸움. 자리·판정·피해·그림을 넘긴다. 피해는 늘 hurtHero·hurtBoss 를 거친다 */
 const DU=()=>window.__STORYWORLD_TOWER_DUEL_R4607__;
 function mountDuel(T,scene){return G(()=>DU().mount({T,scene,key:R.bossKey,boss:()=>R.B,hero:()=>R.H,aim:turn,hurt:f=>hurtHero(f),hurtBoss:f=>hurtBoss(f,.08,true,null),
- posts:(R.boxes||[]).filter(b=>/^P01/.test(b.name)).map(b=>({x:(b.min[0]+b.max[0])/2,z:(b.min[1]+b.max[1])/2,y:4.3})),
+ posts:(R.boxes||[]).filter(b=>/^P01/.test(b.name)).map(b=>({x:(b.min[0]+b.max[0])/2,z:(b.min[1]+b.max[1])/2,y:4.3,r:Math.min(b.max[0]-b.min[0],b.max[1]-b.min[1])/2})),
  move:(x,z)=>{const B=R.B,p=slide(B,{x,z},SIZE.bossR*B.scale,R.boxes,[{x:R.H.x,z:R.H.z,r:SIZE.heroR}]);B.x=p.x;B.z=p.z;},drag:(x,z)=>{const p=slide(R.H,{x,z},SIZE.heroR,R.boxes,[]);R.H.x=p.x;R.H.z=p.z;},
  seen:p=>{const c=R.cam&&R.cam.position;if(!c)return true;const fx=-Math.sin(R.look.yaw),fz2=-Math.cos(R.look.yaw),dx=p.x-c.x,dz=p.z-c.z,d=Math.hypot(dx,dz)||1;return (dx*fx+dz*fz2)/d>.62&&d>4;},
  act:(c,s)=>{play(R.boss3d,c,{once:true,restart:true,speed:MO().strike(R.boss3d,c,s)||1});MO().ev(R.boss3d,c==='attack2'?'slam':'swing',{t:R.t,wind:s});},

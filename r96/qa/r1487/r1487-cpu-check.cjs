@@ -203,7 +203,8 @@ ok(P.BATCHES.length>=3&&["r1322c:hotelChairman", "r1410:computeCore", "r1410:twB
 // R1492d 넷째 묶음(31~40층)
 ok(P.BATCHES.length>=4&&["r1410:twB02", "r1410:greatGatekeeper02", "r1410:greatGatekeeper04", "r1410:greatGatekeeper05", "r1410:oblivionGravekeeper", "r1410:twB03", "r1410:twB04", "r1410:twB17", "r1410:twB05", "r1410:twB19"].every(k=>P.inBatch(k)),'넷째 묶음 31~40층 10종');
 // R1492e 다섯째 묶음(41~50층) — 탑 명단 50종 모두
-ok(P.BATCHES.length>=5&&["r1410:ledgerAuditor", "r1410:twB20", "r1410:twB21", "r1410:blueExecutor", "r1410:networkChorus", "r1322c:cultivationManager", "r1410:execCore", "r1410:hanLian", "r1410:baekion", "r1410:cultLeader"].every(k=>P.inBatch(k))&&P.BATCHES.flat().length===50,'다섯째 묶음 41~50층 10종·모두 50종');
+ok(P.BATCHES.length>=5&&["r1410:ledgerAuditor", "r1410:twB20", "r1410:twB21", "r1410:blueExecutor", "r1410:networkChorus", "r1322c:cultivationManager", "r1410:execCore", "r1410:hanLian", "r1410:baekion", "r1410:cultLeader"].every(k=>P.inBatch(k))&&P.BATCHES[4].length===10,'다섯째 묶음 41~50층 10종');
+ok(new Set(P.BATCHES.flat()).size===53&&P.BATCHES.flat().length===53&&['r1330:corpseBodyguard','r1410:handoDevourer','r1410:handoReplica'].every(k=>P.inBatch(k)),'뒤에 명단에 든 셋까지 모두 53종이 완전 3D 로 열림');
 ok(/모든 탑 보스|1~50층/.test(P.REASON.boss),'꺼짐 이유 문구 갱신(모두 켜짐)');
 // R1492f 7분야 심사(#1433 7.76·#1434 7.74) 손질: 보스가 영웅 뒤 일직선에 가려짐·어두운 보스가 배경에 묻힘
 //  ① 보스 시작 자리 옆으로 비키기 bossStart(hero,boss) — 영웅→원래 보스 줄에서 옆으로 1~1.5 m, 거리 거의 그대로, 방 안
