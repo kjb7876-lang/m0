@@ -36959,8 +36959,8 @@
     },
     {
       "path": "assets/r1590/ep1b04-boss-beelzebub.glb",
-      "bytes": 1298504,
-      "sha256": "7cbcbcd56d09bd62aba603512a08ffbd4359643ba1c8d49930a285d8851cd421"
+      "bytes": 1299128,
+      "sha256": "7172256a5389fcacf48327273870d2ce059db6d7f4c34180ecb44680d05c1ede"
     },
     {
       "path": "assets/r1590/ep1b04-boss-kitchen-overseer.glb",
@@ -37024,13 +37024,13 @@
     },
     {
       "path": "assets/r1590/ep1b08-boss-corpse-bodyguard.glb",
-      "bytes": 805860,
-      "sha256": "9bfd87cf72008dbd87f24716c09bb809f5221fbe94bd4af64a90b994bf701555"
+      "bytes": 805712,
+      "sha256": "3e0f56572c110b0c5acea9aac5ed27626ce08965578b31fc3789f37153201675"
     },
     {
       "path": "assets/r1590/ep1b08-boss-hotel-chairman.glb",
-      "bytes": 803888,
-      "sha256": "a8659a26b1dba16e3e2981e6c893969a4ba42c02cc608a8ab37524da14b55fc0"
+      "bytes": 802804,
+      "sha256": "cf37c0e7cbfd89de112f24ad4ee0188ad07fdb3f17657a0165e455e6d1d8a5ef"
     },
     {
       "path": "assets/r1590/ep1b08-boss-kang-jaeheon.glb",
@@ -37039,8 +37039,8 @@
     },
     {
       "path": "assets/r1590/ep1b09-boss-compute-core.glb",
-      "bytes": 569320,
-      "sha256": "96dcfcd0f3ede887220221f8927407487c16c44e08397a2439885faa6c165868"
+      "bytes": 571196,
+      "sha256": "d882f98a73c1a99d50a371353294e59b97364ffba60b3c20c5d94cd0e40102ae"
     },
     {
       "path": "assets/r1590/ep1b09-boss-cyborg-chairman.glb",
@@ -37074,8 +37074,8 @@
     },
     {
       "path": "assets/r1590/kair01-first-command-core.glb",
-      "bytes": 1062508,
-      "sha256": "156205d90b5a6e3e1b497c5866a0e3ec23f01ab2f7c9c2cdb719c8ace381998e"
+      "bytes": 1062800,
+      "sha256": "8716e58b16576991f8693884805e7630e22e78c698a424b392efc2224963d0bc"
     },
     {
       "path": "assets/r1590/kair02-arbelia-tampered.glb",
@@ -37139,8 +37139,8 @@
     },
     {
       "path": "assets/r1590/kair07-boss-gate04.glb",
-      "bytes": 1241800,
-      "sha256": "5bf3b4761d0f7fbbaa8a2fd19c6101e9d6b20c2fbeb341f85113212314fa2e6d"
+      "bytes": 1242152,
+      "sha256": "528dd48d1bebdc6393641a2894297a67f7f5ee62bff64cc078234f0844c03801"
     },
     {
       "path": "assets/r1590/kair07-boss-gate53.glb",
@@ -37534,8 +37534,8 @@
     },
     {
       "path": "assets/r1590/u203-boss-gate-frame.glb",
-      "bytes": 1123112,
-      "sha256": "941be734ce14543c1e8f5264f73bac17b38787e74efe8c8e55c3712722c087fd"
+      "bytes": 1114540,
+      "sha256": "952f7394f060d190d3dd4c530a649165b95837fc442cae34cf47f6e8fc1ec10c"
     },
     {
       "path": "assets/r1590/u204-boss-memory-censor.glb",
@@ -106059,13 +106059,13 @@
     },
     {
       "path": "boss3d-atelier-r1590.js",
-      "bytes": 455428,
-      "sha256": "186f8faf5cb6b60aeab881d2851236a70c3e7fe3040950815c6b07256d34129b"
+      "bytes": 455462,
+      "sha256": "dd637f1e0749b988a4e19e99bfab9ba51b8d0f432ecda47a774adfe04b151115"
     },
     {
       "path": "boss3d-beat-r2655.js",
-      "bytes": 26755,
-      "sha256": "fd8a666d8208a8afe51d5399c379da4e390fc2176d3e5b7670506106de22fc39"
+      "bytes": 26539,
+      "sha256": "579d16801a5dfd807924aa595927ee8e2b1ba3a70a5cbda190525fba53402765"
     },
     {
       "path": "boss3d-kinds-a.js",
@@ -110789,7 +110789,7 @@
     }
   ],
   "fileCount": 22157,
-  "totalBytes": 3145351659,
+  "totalBytes": 3145344817,
   "webHTMLSha256": "1521fa557ff78636a626aabdb785dd131a46e2082dc63d820996e64514968e12",
   "largest": [
     {
