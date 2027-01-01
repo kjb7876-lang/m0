@@ -86,13 +86,13 @@ jobs:
         env:
           STORYWORLD_QA_LABEL: ci-current
         run: node r96/qa/r95/run-full-suite.cjs
-      - name: Require complete fresh 741-check evidence and immutable source
+      - name: Require complete fresh 743-check evidence and immutable source
         run: |
           python - <<'PY'
           import json
           r=json.load(open('r96/qa/r95/ci-current/suite.json'))
           assert r['passed'] and r['fullSuite'] and r['groups']==58 and r['passedGroups']==58
-          assert r['passedChecks']==r['totalChecks']==742 and r['sourceUnchangedDuringRun']
+          assert r['passedChecks']==r['totalChecks']==743 and r['sourceUnchangedDuringRun']
           PY
       - name: Revalidate every release byte after all tests
         run: python scripts/verify-r96-release.py
