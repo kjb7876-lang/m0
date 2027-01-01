@@ -116,6 +116,12 @@ const ECHO=Object.freeze({
  sweep:Object.freeze({windup:1.05,active:.18,recovery:1.25,k:1.45,from:0,to:2.3,lock:.25,step:.95,near:1.15,w:2.6,shape:Object.freeze({shape:'arc',range:1.32,radius:.22,angle:1.35})}),
  twin:Object.freeze({windup:.85,active:.14,recovery:1.35,again:.55,k:.92,from:0,to:2.5,lock:.2,step:.85,near:1.2,w:2.6,shape:Object.freeze({shape:'capsule',range:1.48,radius:.4,angle:.3}),shape2:Object.freeze({shape:'capsule',range:1.35,radius:.46,angle:.3})}),
  crush:Object.freeze({windup:1.5,active:.14,recovery:2,k:2.4,from:0,to:3.7,lock:.42,step:2,near:1.1,w:1.8,shape:Object.freeze({shape:'capsule',range:1.35,radius:.75,angle:.5})})});
+/* 레비아탄(R4445): 어깨에 감긴 긴 뱀이 대신 문다. 내리꽂기(chop)·뱀을 휘둘러 휩쓸기(sweep)·물고 내리꽂기(twin)·뱀째 덮치기(crush). 바짝 붙으면 뱀 머리가 영웅을 넘어가므로 한 걸음 떨어진 데서 멈춘다 */
+const ENVY=Object.freeze({
+ chop:Object.freeze({windup:.75,active:.14,recovery:1,k:1.15,from:0,to:2.9,lock:.2,step:.6,near:1.67,w:3.2,shape:Object.freeze({shape:'capsule',range:2.1,radius:.42,angle:.3})}),
+ sweep:Object.freeze({windup:1.05,active:.18,recovery:1.25,k:1.45,from:0,to:3,lock:.25,step:.5,near:1.8,w:2.6,shape:Object.freeze({shape:'arc',range:2.5,radius:.22,angle:1.35})}),
+ twin:Object.freeze({windup:.85,active:.14,recovery:1.35,again:.55,k:.92,from:0,to:2.9,lock:.2,step:.5,near:1.67,w:2.6,shape:Object.freeze({shape:'capsule',range:2.15,radius:.38,angle:.3}),shape2:Object.freeze({shape:'capsule',range:2.1,radius:.42,angle:.3})}),
+ crush:Object.freeze({windup:1.5,active:.14,recovery:2,k:2.4,from:0,to:4,lock:.42,step:1.5,near:1.62,w:1.8,shape:Object.freeze({shape:'capsule',range:1.88,radius:.7,angle:.5})})});
 const BOSSES=Object.freeze({
  'dist00-boss':Object.freeze({stage:'first',moves:MOVES,sound:'r4131Blow_wood',slam:'crush,sweep',/* 광폭화 재생을 천천히 베는 사람도 이기게(R4109) */rage:1.5}),
  'mb-dist01':Object.freeze({stage:'scenes',moves:VIOLET,sound:'',slam:'crush',/* 이 지역의 체력 배율(R179·R118)이 문지기보다 두 배 넘게 단단해 더 버티게 하지 않는다. 하드는 자동 전투로 예전의 1.9배가 되어 줄임(R4439) */tough:Object.freeze({easy:1,normal:1,hard:1.2,hell:1.2})}),
@@ -132,6 +138,7 @@ const BOSSES=Object.freeze({
  /* 뒤이어 나태에 잠식된 남자와 싸우므로 짧게 */'mb-ep1b02':Object.freeze({stage:'scenes',moves:SHELL,sound:'',slam:'chop,crush',tough:Object.freeze({easy:1.75,normal:1.55,hard:1.45,hell:1.45})}),
  'b02-boss':Object.freeze({stage:'scenes',moves:SLOTH,sound:'',slam:'crush',/* 이야기 끝 보스라 광폭화(R205)한다 */rage:2,tough:Object.freeze({easy:1.3,normal:1.05,hard:1,hell:1})}),
  /* 뒤이어 레비아탄과 싸우므로 짧게 */'mb-ep1b03':Object.freeze({stage:'scenes',moves:ECHO,sound:'',slam:'crush',tough:Object.freeze({easy:1.75,normal:1.55,hard:1.45,hell:1.45})}),
+ 'b03-boss':Object.freeze({stage:'scenes',moves:ENVY,sound:'',slam:'crush',/* 이야기 끝 보스라 광폭화(R205)한다 */rage:2,tough:Object.freeze({easy:1.3,normal:1.05,hard:1,hell:1})}),
  'mb-ep1b01':Object.freeze({stage:'scenes',moves:GATE72,sound:'',slam:'crush',tough:Object.freeze({easy:1.6,normal:1.45,hard:1.45,hell:1.45})}),
  'a11-boss':Object.freeze({stage:'scenes',moves:LUCIFER,sound:'',slam:'crush',/* 이야기 끝 보스라 광폭화(R205)한다. 발록과 같은 까닭 */rage:2,tough:Object.freeze({easy:1.45,normal:1.25,hard:1.05,hell:1.05})})});
 /* 다음 동작: 거리에 맞는 것 가운데 방금 쓴 것은 덜, 두 번 이어 쓴 것은 고르지 않는다. 멀면 내려찍기가 잦다 */
