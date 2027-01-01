@@ -36,18 +36,20 @@ const ACTS={
 
  /* 주사실: 성수라고 믿은 작은 약병 */
  ep1a09:{
-  N:7,hug:0,hugTo:0,
+  N:7,hug:0,hugTo:0,sink:0,pale:0,/* R4436: 둘만의 싸움에서 몸을 따라 내려앉는 만큼, 옅어지는 만큼 */
   /* 천사의 날개: 보스 등에서 돋아 위에서 아래로 깃이 펼쳐진다. hug 가 클수록 앞으로 모여 영웅을 끌어안는다 */
-  wire(side,i,h=0){const e=Q.S.e,p=Q.hero()||e,t=i/(this.N-1),ux=.7071*side,L=Math.hypot(p.x-e.x,p.y-e.y)||1,fx=(p.x-e.x)/L,fy=(p.y-e.y)/L,at=(o,H,f=0)=>V(e.x-.3+ux*o+fx*f,H,e.y-.3-ux*o+fy*f);
+  wire(side,i,h=0){const e=Q.S.e,p=Q.hero()||e,t=i/(this.N-1),ux=.7071*side,L=Math.hypot(p.x-e.x,p.y-e.y)||1,fx=(p.x-e.x)/L,fy=(p.y-e.y)/L,d=this.sink*.8,at=(o,H,f=0)=>V(e.x-.3+ux*o+fx*f,Math.max(.12,H-d),e.y-.3-ux*o+fy*f);
    if(i<0)return[at(.15,1.7),at(.7,2.7),at(1.2,3.5,.3*h),at(1.75,3.75,.8*h)];/* 날개의 팔 */
    const u=1-t*.86,ax=.15+1.6*u,ay=1.7+2.05*Math.sqrt(u),th=mix(1.12,-.95,Math.pow(t,.85)),l=mix(2.7,1.45,t),c=Math.cos(th)*(1-.62*h),q=Math.sin(th)-.75*h,f=1.9*h*(1-t*.3);
    return[at(ax,ay,.5*h*u),at(ax+c*l*.35,ay+q*l*.35+.24,f*.25),at(ax+c*l*.74,ay+q*l*.74+.2,f*.7),at(ax+c*l,Math.max(.12,ay+q*l),f)];},
   wing(side,i,o={}){return strand({p:this.wire(side,i,this.hug),row:Q.S.D.K.warm,w:i<0?.4:.5-i*.02,w1:i<0?.56:.1,speed:2.8,rep:i<0?.3:.24,sway:.012,kind:i<0?'arm':'wing',i:side>0?i:-i-1,side,n:i,...o});},
   both(i,o){for(const k of[-1,1]){const s=this.wing(k,i,o);if(s){s.side=k;s.n=i;}}},
-  vial(){const c=seat(),q=thing({x:c.x-.5,y:c.y-.5,h:.4,cell:Q.S.D.C.vial,s:1,in:.4,kind:'vial',front:0});if(q)q.move=(o,dt)=>{const e=Q.S?.e;if(!e)return;const k=1-Math.exp(-dt*2.4);o.h+=(this.lift+Math.sin(o.age*1.6)*.09-o.h)*k;o.x+=(e.x-.35-o.x)*k;o.y+=(e.y-.35-o.y)*k;};return q;},
+  vial(){const c=seat(),q=thing({x:c.x-.5,y:c.y-.5,h:.4,cell:Q.S.D.C.vial,s:1,in:.4,kind:'vial',front:0});if(q)q.move=(o,dt)=>{const e=Q.S?.e;if(!e)return;const k=1-Math.exp(-dt*2.4);o.h+=(this.lift-this.sink*.8+Math.sin(o.age*1.6)*.09-o.h)*k;o.x+=(e.x-.35-o.x)*k;o.y+=(e.y-.35-o.y)*k;};return q;},
   chest(i,o={}){const a=[-1.95,-1.2,1.2,1.95][i],[x,y]=free(a,5.2);return thing({x,y,cell:Q.S.D.C.drawer,s:1.3,h:.45,tint:[.86,.88,.84],flip:i>1,kind:'drawer',i,...o});},
-  set(){this.hug=this.hugTo=0;this.lift=1.1;this.vial();for(let i=0;i<4;i++)this.chest(i);Q.S.want=1.2;Q.S.open=1.2;},
-  tick(dt){this.hug+=(this.hugTo-this.hug)*(1-Math.exp(-dt*2.6));for(const s of[...of(strands,'arm'),...of(strands,'wing')]){const w=this.wire(s.side,s.n,this.hug);for(let k=0;k<4;k++)for(let j=0;j<3;j++)s.p[k][j]=w[k][j];}},
+  set(){this.hug=this.hugTo=this.sink=this.pale=0;this.lift=1.1;this.vial();for(let i=0;i<4;i++)this.chest(i);Q.S.want=1.2;Q.S.open=1.2;},
+  tick(dt){this.hug+=(this.hugTo-this.hug)*(1-Math.exp(-dt*2.6));
+   /* R4436: 무릎 꿇은 빈틈에는 날개와 약병도 몸을 따라 내려앉고, 칠 때와 빈틈에는 옅어져 몸이 읽힌다 */let I=null;try{const D=window.__STORYWORLD_BOSS_DUEL_R4093__;I=D?.owns?.(Q.S.e)?D.inspect():null;}catch(_){}this.sink+=((I?.open?1:0)-this.sink)*(1-Math.exp(-dt*6));this.pale+=((I?.open||I?.move?1:0)-this.pale)*(1-Math.exp(-dt*5));if(!I&&this.pale<.01&&this.sink<.01)this.pale=this.sink=0;
+   for(const s of[...of(strands,'arm'),...of(strands,'wing')]){s.a=1-.5*this.pale;const w=this.wire(s.side,s.n,this.hug);for(let k=0;k<4;k++)for(let j=0;j<3;j++)s.p[k][j]=w[k][j];}},
   ready(){this.lift=4;for(let i=this.N-1;i>=-1;i--)this.both(i,{grow:1});Q.S.lit=Q.S.litTo=.4;Q.S.want=6.2;},
   intro(sn){Q.S.want=6.2;Q.S.litTo=1;this.lift=1.9;whoosh(.6);on1(.2,()=>this.both(-1));for(let i=0;i<this.N;i++)on1(.35+i*(sn-1.05)/this.N,()=>{this.both(i);chime(i+1,.7);});on1(sn-.75,()=>{this.hugTo=.85;this.lift=4;whoosh(.9);});},
   snap(){const{C}=Q.S.D,e=Q.S.e;this.hugTo=0;Q.S.litTo=.4;for(const s of of(strands,'wing')){pluck(s,.08);kick(s,rnd(3,-3),3,rnd(3,-3));}spray(e.x,2,e.y,C.leaf,18,4.8,{leaf:true,s:.42});spray(e.x,1.2,e.y,C.spark,16,5,{s:.22,add:.6,flat:.6});for(const q of of(things,'drawer')){spray(q.x,.6,q.y,C.paper,2,3,{leaf:true,s:.34});spray(q.x,.5,q.y,C.glass,2,3.4,{s:.2});}chime(8);noise(.1,.5,6400,1000,'highpass');},
