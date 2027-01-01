@@ -3198,6 +3198,7 @@ jobs:
           node r96/qa/r4484/r4484-cpu-check.cjs u203mid
           node r96/qa/r4484/r4484-cpu-check.cjs u203
           node r96/qa/r4484/r4490-turn-cpu-check.cjs
+          node r96/qa/r4608/r4608-cpu-check.cjs
           node r96/qa/r4484/r4491-cpu-check.cjs last305
           node r96/qa/r4484/r4491-cpu-check.cjs last301
           node r96/qa/r4484/r4491-cpu-check.cjs last302
