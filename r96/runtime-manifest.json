@@ -36939,8 +36939,8 @@
     },
     {
       "path": "assets/r1590/ep1b02-boss-sloth-man.glb",
-      "bytes": 889964,
-      "sha256": "63936f239684089c4da7cddd2c8748a61be76a21e544910f476a157ab3d935a4"
+      "bytes": 890472,
+      "sha256": "b26c5dc7394aa3326d0bf1f454fa82b92fb3e744b7c3728d65c9dd7db1ac39ef"
     },
     {
       "path": "assets/r1590/ep1b02-boss-sloth-shell.glb",
@@ -109964,7 +109964,7 @@
     }
   ],
   "fileCount": 21992,
-  "totalBytes": 3143866336,
+  "totalBytes": 3143866844,
   "webHTMLSha256": "74cf386aec44061836eb3fd185853614c58bcb3876b797c0626969fb282c0d75",
   "largest": [
     {
