@@ -1,0 +1,19 @@
+// R4428: 받아치기를 맞고 무너진 동안(kneelS 1.0~3.6초) 얼굴이 1.1칸쯤 앞에 선 영웅의 얼굴을 덮지 않는지 잰다(Node, GPU 없음)
+//  비교잔영이 앞으로 엎어지며 가면이 영웅의 머리 자리에 정확히 겹쳐, 1초 동안 영웅의 얼굴과 어깨가 안 보였다.
+//  얼굴 끝 = 그때 보이는 그림에서 머리 뼈에 붙은 꼭짓점 가운데 가장 앞(상대 쪽). 몸 가운데에서 .55칸을 넘지 않아야 한다
+//  node kneel-face-cpu-check.cjs     ONLY=이름표,이름표     PROBE=1 이면 재기만 한다
+'use strict';
+const {stage}=require('../r1590/stage.cjs');
+const WHO={crackedEcho:['ep1b03','금이 간 비교잔영'],slothMan:['ep1b02','나태에 잠식된 남자']};
+const MAX=.55,only=process.env.ONLY?.split(',');
+(async()=>{let n=0,bad=0;
+for(const [kid,[zone,name]] of Object.entries(WHO)){if(only&&!only.includes(kid))continue;
+ const S=await stage({kid,room:{id:zone,layer:'STORY',enemies:[]},storage:{'storyworld.r1396.mob3d':'on'}}),e=S.boss({name});await S.ready(e);const L=S.live(),T=S.T,A=L.A,o=new T.Vector3(),c=new T.Vector3();S.draw(1/60,e);
+ let M=null;L.scene.traverse(q=>{if(q.isSkinnedMesh&&(!M||q.geometry.attributes.position.count>M.geometry.attributes.position.count))M=q;});
+ const g=M.geometry.attributes,hb=M.skeleton.bones.findIndex(b=>b.name==='head'),I=[];
+ for(let i=0;i<g.position.count;i++){let b=0,w=-1;for(let j=0;j<4;j++){const z=g.skinWeight.getComponent(i,j);if(z>w){w=z;b=g.skinIndex.getComponent(i,j);}}if(b===hb)I.push(i);}
+ const C=A.clips.kneelS;let worst=-9,when=0,seen=0;
+ for(let t=1;t<=3.6;t+=.1){A.cur=C;A.off=null;A.update(0,{t});L.scene.updateMatrixWorld(true);M.skeleton.update();const R=A.bones.root.matrixWorld,q=R.clone().invert(),s=c.setFromMatrixColumn(R,0).length();
+  for(const i of I){const set=Math.round(g.uv1.getX(i)*32);if(set&&!(A.vis?.[set]>.01))continue;seen++;M.getVertexPosition(i,o).applyMatrix4(M.matrixWorld).applyMatrix4(q);if(o.x*s>worst){worst=o.x*s;when=t;}}}
+ n++;const ok=seen>0&&worst<=MAX;if(!ok&&!process.env.PROBE)bad++;console.log((ok?'ok  ':'FAIL')+` ${name}: 무너졌을 때 얼굴 끝이 몸 가운데에서 ${worst.toFixed(2)}칸(${when.toFixed(1)}초, 한도 ${MAX})`);}
+console.log(`R4428 무너질 때의 얼굴: ${n-bad}/${n}`+(bad?' 실패 '+bad:' 모두 통과'));process.exit(bad?1:0);})();
