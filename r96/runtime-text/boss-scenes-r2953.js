@@ -138,7 +138,7 @@ const SCENES={
  ep1a08:[{id:'mb-ep1a08',name:'두 얼굴의 복도',K:{cable:0,cloth:1,beam:2,strap:3},C:{tube:0,dead:1,red:2,gray:3,iv:4,masked:5,staff:6,monitor:7,paper:8,glass:9,spark:10},tint:[.03,.05,.05],ground:'ward',seat:SEAT.ward,dead:4.8},[.6,.95,.86]],
  ep1a09:[{id:'mb-ep1a10',name:'성수라 믿은 것',K:{tube:0,warm:1,beam:2,dark:3},C:{vial:0,drawer:1,leaf:2,paper:3,glass:4,spark:5,cabinet:6,feather:7,amber:8},tint:[.05,.035,.015],ground:'grace',seat:SEAT.room,dead:4.8,dim:.36,tall:.75,far:.96},[1,.78,.36]],
  ep1a10:[{id:'mb-ep1a10',name:'나를 속이던 말',K:{lie:0,soul:1,beam:2,crack:3},C:{me:0,me2:1,me3:2,pile:3,shard:4,paper:5,spark:6,feather:7,black:8},tint:[.02,.03,.06],ground:'moon',seat:SEAT.room,dead:4.9},[.55,.7,1]],
- ep1a11:[{id:'a11-boss',also:'mb-ep1a11',name:'갈라진 가면',K:{plume:0,crack:1,beam:2,dark:3},C:{mask:0,face:1,halo:5,sword:6,window:7,white:8,black:9,shard:10,spark:11},tint:[.045,.03,.05],ground:'visage',seat:SEAT.mask,dead:5.9,tall:1.1,far:.94,dim:.36},[1,.42,.26]]};
+ ep1a11:[{id:'a11-boss',name:'갈라진 가면',K:{plume:0,crack:1,beam:2,dark:3},C:{mask:0,face:1,halo:5,sword:6,window:7,white:8,black:9,shard:10,spark:11},tint:[.045,.03,.05],ground:'visage',seat:SEAT.mask,dead:5.9,tall:1.1,far:.94,dim:.36},[1,.42,.26]]};
 for(const z of Object.keys(SCENES)){const[D,wave]=SCENES[z];D.src='assets/r2953/'+z+'.webp';F.add(z,D,ACTS[z],GROUND[D.ground],wave);}
 window.__STORYWORLD_BOSS_SCENES_R2953__=Object.freeze({revision:'R2953',zones:Object.keys(SCENES)});
 })();

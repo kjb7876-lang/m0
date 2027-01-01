@@ -136,11 +136,7 @@
  function beginBoss(){
   const s=state();if(!s||s.phase!=='boss')return false;
   const bosses=room.enemies.filter(e=>bossRoomActor(e)&&living(e)&&e.spawnState==='hidden');if(!bosses.length)return false;
-  /* R4117: 감독과 집도의가 한꺼번에 덤비던 것을 한 명씩. 앞 보스가 쓰러지고 그 마지막 장면이 끝나야 다음이 나온다(저장·문·끝맺음은 그대로) */
-  if(room.enemies.some(e=>bossRoomActor(e)&&living(e)&&e.spawnState!=='hidden'))return false;
-  const last=room.enemies.find(e=>bossRoomActor(e)&&!living(e))||(room.enemies.filter(bossRoomActor).length<2?{}:null);
-  if(last){const C=window.__STORYWORLD_BOSS_SCENES_R2951__,q=C?.inspect?.();if(room.r4117Fell===undefined)room.r4117Fell=time;const t=time-room.r4117Fell;if(t<2||t<8&&q?.mode==='dead'&&!q.done)return false;}
-  room.engaged=false;return summon3(bosses.slice(0,1),'boss');
+  room.engaged=false;return summon3(bosses,'boss');
  }
  function finishDoorStory(r){
   if(room!==r||!hospital(room))return;
