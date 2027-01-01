@@ -7,7 +7,7 @@ const fs=require('node:fs'),path=require('node:path');const {modules,RT}=require
 /** 보스: 서 있는 그림의 묶음(S·F·B)과 한도 */
 const LIM={flex:110,in:.45,hang:.45,fold:45},
 /* 회장은 손등으로 몸을 가로질러 털고, 소년은 주먹을 품에 감추거나 머리를 감싸는 것이 제 동작이라 그 몫만 한도를 넓힌다 */
-WHO={kitchenOverseer:{S:1,F:5,B:8},hotelChairman:{lim:{flex:120,in:.95,fold:80}},mammonBoy:{lim:{flex:150,in:.95,fold:95},greetS:{flex:181}/* 사탕을 품에 꼭 안는 인사: 두 손이 어깨 밑에 파묻힌다 */}};
+WHO={/* 관리자의 등모습은 비스듬한 뒤라 가까운 팔이 몸을 넘어 상대 쪽으로 간다. 무릎과 변신은 꽂은 창에 팔을 걸치고 기댄다 */warmanager:{...Object.fromEntries(['atk1B','atk2B','duelB','walkB','castB'].map(c=>[c,{in:2}])),kneelS:{fold:95},form1S:{fold:70}},kitchenOverseer:{S:1,F:5,B:8},hotelChairman:{lim:{flex:120,in:.95,fold:80}},mammonBoy:{lim:{flex:150,in:.95,fold:95},greetS:{flex:181}/* 사탕을 품에 꼭 안는 인사: 두 손이 어깨 밑에 파묻힌다 */}};
 const ids=process.env.ONLY?process.env.ONLY.split(','):Object.keys(WHO),CL=['atk1','atk2','duel'].flatMap(c=>['S','F','B'].map(v=>c+v)).concat('kneelS','walkS','walkF','walkB','greetS','form1S','form2S','castS','castF','castB');
 (async()=>{const {T,GLTFLoader,MeshoptDecoder}=await modules();let n=0,bad=0;
 for(const id of ids){const p=process.env.DIR&&path.join(process.env.DIR,id+'.glb'),b=fs.readFileSync(p&&fs.existsSync(p)?p:path.join(RT,K[id].glb)),L=new GLTFLoader();L.setMeshoptDecoder(MeshoptDecoder);
@@ -19,7 +19,7 @@ for(const id of ids){const p=process.env.DIR&&path.join(process.env.DIR,id+'.glb
    for(const q of 'RL'){const s=at('arm'+q),e=at('fore'+q),w=at('hand'+q),u=e.clone().sub(s).setZ(0),f=w.clone().sub(e).setZ(0);if(u.length()<.05||f.length()<.05)continue;
     const fx=u.angleTo(f)*180/Math.PI,out=Math.sign(s.x-mid.x)||1,sin=-u.x*out/u.length(),tg=`${t.toFixed(2)}${q}`;
     if(fx>(z.flex??Z.flex))hit.flex.push(tg+':'+fx.toFixed(0));
-    if(v!=='S'&&sin>Z.in)hit.in.push(tg+':'+sin.toFixed(2));
-    if(u.dot(up)/u.length()>-.25&&-f.y/f.length()>Z.hang&&fx>Z.fold)hit.hang.push(tg+':'+fx.toFixed(0));}}
+    if(v!=='S'&&sin>(z.in??Z.in))hit.in.push(tg+':'+sin.toFixed(2));
+    if(u.dot(up)/u.length()>-.25&&-f.y/f.length()>Z.hang&&fx>(z.fold??Z.fold))hit.hang.push(tg+':'+fx.toFixed(0));}}
   for(const [k,l] of Object.entries(hit)){n++;if(l.length){bad++;console.log('✗',K[id].name,c,{flex:'팔꿈치가 너무 접힘',in:'윗팔이 몸 안쪽으로 돌아 소매가 솟음',hang:'팔꿈치를 든 채 아래팔이 대롱거림'}[k],l.length+'장면',process.env.LIST?l.join(' '):l.slice(0,3).join(' '));}}}}
 console.log(`R4532 팔꿈치: ${n-bad}/${n}`+(bad?' 실패 '+bad:' 모두 통과'));process.exit(bad?1:0);})();
