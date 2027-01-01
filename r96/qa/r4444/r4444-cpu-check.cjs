@@ -9,5 +9,8 @@ const {openGame}=require('../r1672/real-engine.cjs');let ok=0,bad=0;const T=(c,m
  T(lift(name,[414,520,866,540])===0,'이야기 글이 이름보다 아래에 있으면 그대로');T(lift(name,[414,400,866,420])===0,'이야기 글이 이름보다 위에 있으면 그대로');
  T(lift(name,null)===0&&lift(name,[0,0,0,0])===0,'이야기 글이 없으면 그대로');
  T(lift([76,400,900,540],CAP)<=90,'아주 큰 이름도 보스를 덮을 만큼은 올리지 않음(90px 까지) '+lift([76,400,900,540],CAP));
+ // 이야기 글이 놓이는 칸은 둘이다: 보스 장면의 가운데 글(#r450Beat)과 평소의 이야기 상자. 처음에는 뒤의 것만 봐서 화면에서는 안 올라갔다(브라우저에서 확인)
+ const said=(beat,narr,op='1')=>run(`(()=>{const f=${SC}.pure.said;if(!f)return 'none';const E=(t,w)=>t===null?null:{textContent:t,w},B=E(${JSON.stringify(beat)},'beat'),N=E(${JSON.stringify(narr)},'narr');return f({querySelector:q=>q==='#r450Beat'?B:/r1141Narr/.test(q)?N:null,createRange:()=>({selectNodeContents(e){this.e=e;},getBoundingClientRect(){return{w:this.e.w};}})},e=>({opacity:e===B?'${op}':'1',display:'block',visibility:'visible'}))?.w??null})()`);
+ T(said('그리고 이내',null)==='beat','보스 장면의 가운데 글을 봄 '+said('그리고 이내',null));T(said('','평소 글')==='narr','가운데 글이 비었으면 평소 상자를 봄 '+said('','평소 글'));T(said('사라진 글','평소 글','0')==='narr','가운데 글이 안 보이면 평소 상자를 봄');T(said(null,null)===null,'둘 다 없으면 없음 '+said(null,null));
  T(run(SC+'.inspect().stats.errors??0')===0,'오류 없음');
 }catch(e){T(false,'오류 '+(e.stack||e).toString().slice(0,600));}console.log(`${ok}/${ok+bad}`);process.exit(bad?1:0);})();
