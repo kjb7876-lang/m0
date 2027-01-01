@@ -89,7 +89,7 @@ const ACTS={
   mound(i,o={}){const a=[-1.42,-.02,1.42][i],[x,y]=free(a,i===1?4.6:4.3);return thing({x,y,cell:Q.S.D.C.meat,s:i===1?2.7:2.1,base:true,rise:0,riseTo:1,speed:1.5,flip:i===2,tint:[.92,.82,.8],kind:'meat',i,...o});},
   /* 마구 던져진 식칼과 프라이팬이 머리 위를 돈다 */
   tool(i,o={}){const{C}=Q.S.D,q=thing({x:0,y:0,h:.6,cell:i%2?C.pan:C.knife,s:i%2?1.05:.95,rot:i*1.1,spin:(i%2?1:-1)*(1.1+i*.12),in:.2,kind:'tool',i,...o});if(!q)return null;const p=this.orbit(i);q.x=p[0];q.y=p[2];q.move=(v,dt)=>{if(!Q.S)return;const w=this.orbit(v.i),k=1-Math.exp(-dt*3.2);v.x+=(w[0]-v.x)*k;v.h+=(w[1]-v.h)*k;v.y+=(w[2]-v.y)*k;};return q;},
-  orbit(i){const e=Q.S.e,b=this.beat*.55+i/6*TAU,r=2.35;return[e.x+Math.cos(b)*r-.35,3.55+Math.sin(this.beat*.8+i*2)*.22,e.y+Math.sin(b)*r-.35];},
+  orbit(i){const e=Q.S.e,b=this.beat*.55+i/6*TAU,r=2.35;/* R4447: 몸 앞쪽을 지날 때는 그만큼 더 높이. 화면에서 낮아져 얼굴을 가로질렀다 */const up=Math.max(0,Math.cos(b)+Math.sin(b))*r*.41;return[e.x+Math.cos(b)*r-.35,3.55+up+Math.sin(this.beat*.8+i*2)*.22,e.y+Math.sin(b)*r-.35];},
   dish(i){const[x,y]=around(rnd(TAU),rnd(1.8,.9));return thing({x,y,h:.8,cell:i%3?Q.S.D.C.plate:Q.S.D.C.food,s:.62,rot:rnd(.6,-.6),vh:rnd(5.4,3.6),vx:rnd(1.8,-1.8),vy:rnd(1.8,-1.8),g:10,spin:rnd(5,-5),life:9,kind:'dish',i});},
   /* R4447: 정본 [16 · ep1b04] "주방은 거대한 위장으로 변했다" = 베엘제붑의 일. 앞서 같은 무대를 쓰는 폐기주방 감독 때는 아직 주방이다: 흰 타일에 잔반통과 수레, 머리 위를 도는 칼과 팬만 */kitchen(){return Q.S.e?.nativeId===Q.S.D.also;},
   tile(){Q.S.want=0;Q.S.goTo=1;},
