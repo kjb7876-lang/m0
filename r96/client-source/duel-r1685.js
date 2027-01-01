@@ -61,7 +61,7 @@ const starved=(x,t)=>x[1].role==='wait'&&t-Math.max(x[1].last,x[1].from??t)>STAR
 function assign(st,t){const h=hero(),P=pressOf(st,t);if(!h||P.spell){for(const e of st.r.enemies){const s=S.get(e);if(s)s.role=null;}return;}
  const L=[];for(const e of st.r.enemies){if(!melee(e)||P.asleep.has(e.squadR373)||hyp(e,h)>NEAR||t<(+e.graceUntil||0)){const s=S.get(e);if(s&&!((e.attack||e.rangedWindup>0)&&s.role==='lead'))s.role=null;continue;}
   const s=rec(e);if(e.hp<s.hp-1e-6)s.hurtAt=t;s.hp=e.hp;s.blade=G(()=>window.__STORYWORLD_MOB_RULES_R2680__.meleeOnly(e),false);const d=hyp(e,h);s.near=d<=CLOSE&&t-s.last>1.4?(s.near||t):0;/* 방금 물러난 적은 아직 가까워도 다가선 것이 아니다 */L.push([e,s,d]);}
- st.n=L.length;const max=leadsOf(st.r.difficultyR63,P.rally);if(L.length<=max){for(const[,s]of L)if(s.role!=='lead'){lead(s,t);s.eyed=true;}else if(s.left<=0)s.left=s.full=turnsOf(s);return;}
+ st.n=L.length;const few=G(()=>window.__STORYWORLD_SMALL_FIGHTS_R4240__.leads(st.r),0),max=few||leadsOf(st.r.difficultyR63,P.rally);/* R4240 소규모 지역: 하나가 겨루는 동안 다른 하나는 비켜 서서 기다린다(하드·헬은 둘) */if(L.length<=max){for(const[,s]of L)if(s.role!=='lead'){lead(s,t);s.eyed=true;}else if(s.left<=0)s.left=s.full=turnsOf(s);return;}
  let on=L.filter(x=>x[1].role==='lead');for(const x of L)if(!x[1].role){drop(x[1],x[1].last);x[1].from=t;}
  for(const x of on){const[e,s]=x;if(e.attack||e.rangedWindup>0||s.open>t)continue;if(s.left<=0||t-s.since>STALE+(!running()&&x[2]<1.7&&s.left>=s.full?.9:0)/* R2680: 멎은 영웅의 코앞(1.7칸)까지 왔는데 아직 한 번도 치지 못한 적은 .9초 더 기다려 준다. 전에는 영웅에게 밀려나 늦게 닿은 적이 막 치려는 순간 차례를 잃었다 */){const r=STYLES[s.style].rest;drop(s,t);st.nextAt=Math.max(st.nextAt,t+r*.4);stats.swaps++;}}
  on=on.filter(x=>x[1].role==='lead');

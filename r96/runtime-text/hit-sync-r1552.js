@@ -9,11 +9,12 @@
 //   · 닿기 전에 걷기·회피·스킬로 넘어가면 그 자리에서 바로 때린다(피해를 잃지 않게). 스킬이 자리를 옮기거나 때리기 '전에' 먼저 때려 순서와 표적이 예전과 같다(SW-0027 A→T 겹침). 방·영웅이 바뀌거나 쓰러지면 버린다.
 //   · (R1572) 확률로 나온 군무가 자리를 옮기기 전, 또는 영웅의 다른 피해(출혈·먹빛 등)가 겨눈 적을 죽이기 전, 겨눈 적이 사거리 밖으로 물러나기 직전에도 먼저 때린다. 군무가 도는 중에 누르면 기다리지 않는다.
 //   · (R2061) EGO 도 칼 .25초: EGO 는 hero='hwando' 에 형상 표시(R1046)로 서고 3D 몸 이름은 'ego' 라 '환도 몸이 안 보인다'고 읽혀 누른 0초에 때렸다.
+//   · (R3586) 점멸 자세가 남은 채(누르기 전 .26초 안에 점멸) 베도 닿는 순간까지 기다린다. 예전엔 '바쁨'으로 읽어 피해만 누른 0초에 들어가고 칼은 .25초 뒤에 닿았다. 누른 뒤 새로 점멸하면 그대로 먼저 때린다.
 //  맡지 않는 것: 헌터(R1364 가 놓는 순간에 맞춤)·기억사수(총을 든 채 겨눈 자세라 누른 즉시가 맞음)·2D 영웅·분신·배치 영웅·협동·관측자 EGO(R151 변신).
 //  끄기: localStorage['storyworld.r1552.hitSync']='{"on":false}'. 점검: window.__STORYWORLD_HIT_SYNC_R1552__.inspect()
 (()=>{'use strict';
 if(typeof window==='undefined'||window.__STORYWORLD_HIT_SYNC_R1552__)return;
-const REV='R1552-hit-sync-4',KEY='storyworld.r1552.hitSync';
+const REV='R1552-hit-sync-5',KEY='storyworld.r1552.hitSync';
 const SWORD=.25,CAST=.16,CD_PART=.6,MIN_LEAD=.04,ANIM=.24;
 const LEAD=Object.freeze({hwando:SWORD,ego:SWORD,slayer:SWORD,neon:CAST,lauren:CAST,seoha:CAST,michaela:CAST,persona:CAST});
 let prefs={on:true};try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(typeof s?.on==='boolean')prefs.on=s.on;}catch(_){}
@@ -38,34 +39,37 @@ const shown=hero=>G(()=>{const i=window.__STORYWORLD_HWANDO3D_R1302__.inspect();
 const dancing=p=>G(()=>window.__STORYWORLD_DANCES_R74__.moving(p),false)===true;
 const RISE=.06;/* R1574: 제자리에서 앞질러 때릴 때 자세 값을 한 장면(최대 .05초)보다 조금 더 올린다 → R895 가 공격 시작을 '맞은 순간'으로 읽어 R1302 잔상이 빠지지 않는다. 걷기·회피·스킬·군무로 끊긴 때는 그대로 */
 const KILL_MARGIN=3;/* 안쪽 덧씌우기가 피해를 키울 수 있어 넉넉히 본다 */
-const busy=p=>!!p.guard||p.skillAnim>0||p.ultimateAnim>0||p.dashAnim>0;
+const E=1e-6,val=v=>+v||0;
+const busy=p=>!!p.guard||p.ultimateAnim>0||p.skillAnim>0&&!(p.skillAnim<=val(p.dashAnim)+E);/* R3586: 점멸은 기술 자세(.18)를 점멸 자세(.26)와 함께 올리고 늘 그보다 짧다 → 그 남은 자세는 바쁨이 아니다. 기술·기술 돌진은 기술 자세가 더 길다 */
+const cut=(c,p)=>!!p.guard||p.ultimateAnim>0||val(p.skillAnim)>c.skill+E||val(p.dashAnim)>c.dash+E;/* 누른 뒤 새로 시작한 막기·필살·기술·점멸(값이 오름)만 끊긴 것이다. 남은 자세는 줄기만 한다 */
 // 엔진 basicAttack 과 같은 규칙으로 고른 표적 방향(상태는 쓰지 않음)
 function aim(force){const p=player,h=HEROES[p.hero],melee=h.melee||h.type==='blade'||h.type==='heavy';
- let e=null;if(melee){const c=liveEnemies().filter(v=>distance(v,p)<=h.range&&clearLine(p,v));e=c.find(v=>v.id===target)||c.sort((a,b)=>distance(a,p)-distance(b,p))[0]||null;}else e=nearestEnemy(h.range)||null;
+ let e=null;if(melee){const c=liveEnemies().filter(v=>distance(v,p)<=h.range&&clearLine(p,v));e=c.find(v=>v.id===target)||c.find(v=>v===G(()=>window.__STORYWORLD_TARGET_HOLD_R1295__.foe(),null))/* R4270 이어 베는 적 */||c.sort((a,b)=>distance(a,p)-distance(b,p))[0]||null;}else e=nearestEnemy(h.range)||null;
  if(!e&&!force)return null;const angle=e?Math.atan2(e.y-p.y,e.x-p.x):storyAim22();return fin(angle)?{e,angle}:null;}
 function begin(self,args){const p=player,key=heroKey(p);
  if(!prefs.on||!LEAD[key]||!mine()||!started||modal||loading||!(p.hp>0)||p.attackCD>0||p.moving||busy(p)||dancing(p)||!shown(key)||G(()=>window.__STORYWORLD_EGO151__.inspect().state.active,false))return false;
  const a=aim(args[0]===true);if(!a)return false;
  const L=leadFor(key,cds[key]??HEROES[p.hero].interval);if(!L)return false;
- pend={p,room,thread:p.threadDanceAtR63,hero:p.hero,key,at:now(),due:now()+L,lead:L,hp:p.hp,self,args,angle:a.angle,e:a.e,d:a.e?distance(a.e,p):0};
+ pend={p,room,thread:p.threadDanceAtR63,hero:p.hero,key,skill:val(p.skillAnim),dash:val(p.dashAnim),at:now(),due:now()+L,lead:L,hp:p.hp,self,args,angle:a.angle,e:a.e,d:a.e?distance(a.e,p):0};
  last={hero:key,at:pend.at,lead:L,angle:a.angle,target:a.e};
  if(typeof facing==='function')p.direction=facing(Math.cos(a.angle),Math.sin(a.angle));
  p.attackAnim=ANIM;p.attackCD=L+.05;stats.started++;return true;}
 function release(early){const c=pend;pend=null;if(!c)return;const p=player,combo=p.combo,moving=p.moving,anim=p.attackAnim;
  p.attackCD=0;p.moving=false;depth++;
  try{current.apply(c.self,[true]);}catch(e){fail(e);}finally{depth--;p.moving=moving;}
- if(p.combo!==combo||p.attackCD>0){const cd=p.attackCD;if(cd>0){cds[c.key]=cd;p.attackCD=restOf(cd,now()-c.at);}p.attackAnim=Math.max(+anim||0,early?(p.moving||busy(p)||dancing(p)?0:Math.min(ANIM,Math.max(.12,(+anim||0)+RISE))):.12);stats.released++;if(early)stats.early++;if(last)last.hitAt=now();}
+ if(p.combo!==combo||p.attackCD>0){const cd=p.attackCD;if(cd>0){cds[c.key]=cd;p.attackCD=restOf(cd,now()-c.at);}p.attackAnim=Math.max(+anim||0,early?(p.moving||cut(c,p)||dancing(p)?0:Math.min(ANIM,Math.max(.12,(+anim||0)+RISE))):.12);stats.released++;if(early)stats.early++;if(last)last.hitAt=now();}
  else stats.rejected++;}
 // 겨눈 적이 다음 틱에 사거리를 벗어날 참인가(물러나거나 밀리는 적)
 function leaving(c,p){const e=c.e;if(!e||!(e.hp>0))return false;const d=distance(e,p),v=d-(c.d??d);c.d=d;return v>1e-6&&d+v>=HEROES[p.hero].range;}
 function step(){const c=pend;if(!c)return;const p=G(()=>player,null),t=now();
  if(!p||!same(c,p)||room!==c.room||!(p.hp>0)||loading||t<c.at-1e-6){pend=null;stats.dropped++;return;}
  if(modal)return;
- if(p.moving||busy(p)||leaving(c,p)){release(true);return;}
+ if(p.moving||cut(c,p)||leaving(c,p)){release(true);return;}
+ c.skill=val(p.skillAnim);c.dash=val(p.dashAnim);
  if(t>=c.due-1e-6)release(false);}
 // 스킬·회피로 넘어간 첫 틱의 맨 앞, 또는 스킬의 첫 피해 직전에 밀린 한 방을 먼저 넣는다
 const kills=(c,e,v)=>!!e&&e===c.e&&e.hp>0&&fin(v)&&v*KILL_MARGIN>=e.hp;
-function flush(e,v){const c=pend;if(!c||modal||loading)return;const p=G(()=>player,null);if(same(c,p)&&room===c.room&&p.hp>0&&(busy(p)||dancing(p)||p.threadDanceAtR63!==c.thread||kills(c,e,v)))release(true);}/* 필살검무(T)는 누른 순간 시각만 적고 자세·피해는 다음 틱이라 따로 본다 */
+function flush(e,v){const c=pend;if(!c||modal||loading)return;const p=G(()=>player,null);if(same(c,p)&&room===c.room&&p.hp>0&&(cut(c,p)||dancing(p)||p.threadDanceAtR63!==c.thread||kills(c,e,v)))release(true);}/* 필살검무(T)는 누른 순간 시각만 적고 자세·피해는 다음 틱이라 따로 본다 */
 let current=null,installed=false;
 function install(){if(installed||typeof basicAttack!=='function'||typeof tick!=='function')return installed;installed=true;
  current=basicAttack;const base=basicAttack,w=function(...args){if(depth)return base.apply(this,args);

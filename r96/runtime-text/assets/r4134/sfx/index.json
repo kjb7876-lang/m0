@@ -1,0 +1,5332 @@
+{
+ "revision": "R4134",
+ "generator": "scripts/build-sfx-r4134.py",
+ "note": "OpenGameArt CC0 녹음을 겹치고 다듬음. 귀로 듣는 검증은 하지 못함.",
+ "checked": "2027-01-01",
+ "files": [
+  {
+   "kind": "swHeal",
+   "path": "assets/r4134/sfx/heal-1.ogg",
+   "use": "따뜻하게 차오름",
+   "bytes": 7317,
+   "sha256": "8a68b88bdc2ca71938b97d615f66e5678ba7e85b08194466e54bc576b94b2cf5",
+   "before": 0.772,
+   "tone": 0.432,
+   "dur": 1.1,
+   "onsetMs": 22.7,
+   "peakDb": -10.6,
+   "riseMs": 617.8,
+   "low150": 0.0,
+   "harsh": 0.027,
+   "violations": [],
+   "clipped": 0,
+   "endDb": -55.7,
+   "sources": [
+    {
+     "file": "Cure7.wav",
+     "sha256": "8ebf0e0db10a53656cc8e7d64491cf86c53598482a1b0e1418fe2b6d26401336",
+     "pack": "Cure Magic",
+     "author": "Someoneman",
+     "page": "https://opengameart.org/content/cure-magic",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "book_03.ogg",
+     "sha256": "f72e4af8172ae98eaa350892072120e79eb87f91448b99aeaaf1febe070fbb2e",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "Cure4.wav",
+     "sha256": "1b641ad61151b3c56a69a50eecccb849da4c0113f9180f114fcf4acb733132eb",
+     "pack": "Cure Magic",
+     "author": "Someoneman",
+     "page": "https://opengameart.org/content/cure-magic",
+     "license": "CC0-1.0"
+    }
+   ]
+  },
+  {
+   "kind": "swHeal",
+   "path": "assets/r4134/sfx/heal-2.ogg",
+   "use": "따뜻하게 차오름",
+   "bytes": 7294,
+   "sha256": "30a8328afe65332a917b7ef7a3a0bdd8aae29dcb2f28f844c5e97f48504f497e",
+   "before": 0.772,
+   "tone": 0.425,
+   "dur": 1.1,
+   "onsetMs": 12.9,
+   "peakDb": -11.1,
+   "riseMs": 192.2,
+   "low150": 0.0,
+   "harsh": 0.019,
+   "violations": [],
+   "clipped": 0,
+   "endDb": -61.5,
+   "sources": [
+    {
+     "file": "Cure1.wav",
+     "sha256": "bd8851cb9c9dcb3910bc3754a672a51108e9eb55300d617875dc899bdc7dbad0",
+     "pack": "Cure Magic",
+     "author": "Someoneman",
+     "page": "https://opengameart.org/content/cure-magic",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "book_04.ogg",
+     "sha256": "0696632485ed31406f22e97dd38e7f46826739c0ad792878969a44a6e38a260f",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "Cure6.wav",
+     "sha256": "3e911fb26ce2fdfd98104ec08bf8a0f97175d4c08ba9eed991a2f5b67a187724",
+     "pack": "Cure Magic",
+     "author": "Someoneman",
+     "page": "https://opengameart.org/content/cure-magic",
+     "license": "CC0-1.0"
+    }
+   ]
+  },
+  {
+   "kind": "r546Upgrade",
+   "path": "assets/r4134/sfx/upgrade-1.ogg",
+   "use": "강화",
+   "bytes": 6924,
+   "sha256": "69da263329673388d3d20ee855bdcc22f727549e16babfaa1cffaf92aed60b58",
+   "before": 0.904,
+   "tone": 0.406,
+   "dur": 0.971,
+   "onsetMs": 16.3,
+   "peakDb": -11.0,
+   "riseMs": 159.5,
+   "low150": 0.0,
+   "harsh": 0.132,
+   "violations": [],
+   "clipped": 0,
+   "endDb": -91.7,
+   "sources": [
+    {
+     "file": "item_gem_04.ogg",
+     "sha256": "e12eb95d0458675c2692831454ed09c7a680de966e7c705ce67a7e12560aa73a",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "item_coins_04.ogg",
+     "sha256": "122b633be3e61f35363b28e7ca5f11257d9d7f2759547ba1441cf541a3e5792b",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "Cure4.wav",
+     "sha256": "1b641ad61151b3c56a69a50eecccb849da4c0113f9180f114fcf4acb733132eb",
+     "pack": "Cure Magic",
+     "author": "Someoneman",
+     "page": "https://opengameart.org/content/cure-magic",
+     "license": "CC0-1.0"
+    }
+   ]
+  },
+  {
+   "kind": "r546Fall",
+   "path": "assets/r4134/sfx/fall-1.ogg",
+   "use": "영웅이 쓰러짐",
+   "bytes": 6194,
+   "sha256": "f7d553035e0dd13a2a0fc6ed8feaed239563fea7f7d085535851226c5b60412e",
+   "before": 0.662,
+   "tone": 0.19,
+   "dur": 0.797,
+   "onsetMs": 13.7,
+   "peakDb": -11.2,
+   "riseMs": 326.2,
+   "low150": 0.0,
+   "harsh": 0.036,
+   "violations": [],
+   "clipped": 0,
+   "endDb": -67.8,
+   "sources": [
+    {
+     "file": "wood_falling_04.ogg",
+     "sha256": "c0e6c75ce6eac3cd7a05008dff45e65dcd313d7d6706585de06d1948c01f3cf6",
+     "pack": "100 CC0 metal and wood SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/100-cc0-metal-and-wood-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "book_02.ogg",
+     "sha256": "a3f87cfd37a452231a05ceebf746ae2459849c2e20f7b244e4a9b7dbc1d9e76b",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "wood_slam_02.ogg",
+     "sha256": "73606869502682f640ebc0ab330c66801650a58a363f90c93c7882cd1abb587f",
+     "pack": "100 CC0 metal and wood SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/100-cc0-metal-and-wood-sfx",
+     "license": "CC0-1.0"
+    }
+   ]
+  },
+  {
+   "kind": "r541Door",
+   "path": "assets/r4134/sfx/door-1.ogg",
+   "use": "나무 문",
+   "bytes": 7586,
+   "sha256": "c7c85246e3512219619d4e12e8ec3fd53ac350f9c0f71d0ca65176e7bb1d5e68",
+   "before": 0.608,
+   "tone": 0.344,
+   "dur": 1.15,
+   "onsetMs": 64.0,
+   "peakDb": -11.1,
+   "riseMs": 56.5,
+   "low150": 0.0,
+   "harsh": 0.033,
+   "violations": [],
+   "clipped": 0,
+   "endDb": -88.5,
+   "sources": [
+    {
+     "file": "door_open_01.ogg",
+     "sha256": "58455b99af8f62b10559607435de0f72b9c798ebe085f49101df3c3d9ec043c7",
+     "pack": "100 CC0 metal and wood SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/100-cc0-metal-and-wood-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "wood_squeak_01.ogg",
+     "sha256": "c6c90e02993b2e044937f344351b417aeff6841aa4cd683f208d85ececf23392",
+     "pack": "100 CC0 metal and wood SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/100-cc0-metal-and-wood-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "wood_slam_02.ogg",
+     "sha256": "73606869502682f640ebc0ab330c66801650a58a363f90c93c7882cd1abb587f",
+     "pack": "100 CC0 metal and wood SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/100-cc0-metal-and-wood-sfx",
+     "license": "CC0-1.0"
+    }
+   ]
+  },
+  {
+   "kind": "r972_echo",
+   "path": "assets/r4134/sfx/echo-1.ogg",
+   "use": "시계 톱니와 작은 울림",
+   "bytes": 5050,
+   "sha256": "e8e828a8f3875ba7fe557795e0c48dde6d30a865f7e20a274519c97528bd36c6",
+   "before": 0.885,
+   "tone": 0.294,
+   "dur": 0.337,
+   "onsetMs": 42.1,
+   "peakDb": -10.9,
+   "riseMs": 61.5,
+   "low150": 0.0,
+   "harsh": 0.064,
+   "violations": [],
+   "clipped": 0,
+   "endDb": -80.2,
+   "sources": [
+    {
+     "file": "lock_03.ogg",
+     "sha256": "5fdb74f95dc42dfd06eb89c548c2ab6a3c008a3c9ce3badcdb0e51409e0a4f44",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "item_gem_03.ogg",
+     "sha256": "7b29674b7c8fb0069814623d86fa56a3f370eedcde73d5ce1ecc7339be3a3cba",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    }
+   ]
+  },
+  {
+   "kind": "r972_echo",
+   "path": "assets/r4134/sfx/echo-2.ogg",
+   "use": "시계 톱니와 작은 울림",
+   "bytes": 4655,
+   "sha256": "58e8eb8b80c143b83aa1d2c486f4cffd4d6b1184f7b339fae34b58a2c9fbd8a9",
+   "before": 0.885,
+   "tone": 0.213,
+   "dur": 0.337,
+   "onsetMs": 25.0,
+   "peakDb": -11.0,
+   "riseMs": 20.1,
+   "low150": 0.0,
+   "harsh": 0.136,
+   "violations": [],
+   "clipped": 0,
+   "endDb": -106.6,
+   "sources": [
+    {
+     "file": "lock_01.ogg",
+     "sha256": "e828ad2a936e34a0212f3309c5ac706c0ded412b9b383a87f10bcfa1d1445271",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "item_gem_02.ogg",
+     "sha256": "a5f4b0b3ae0e272765619289ef6709513e0dfa0785d7559e8a223176a8bcf181",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    }
+   ]
+  },
+  {
+   "kind": "r544Hit_spirit",
+   "path": "assets/r4134/sfx/hit-spirit-1.ogg",
+   "use": "혼령이 흩어짐",
+   "bytes": 4656,
+   "sha256": "a9922902eb349dbfc82b9184c92197a965b188b8e8449c867d86316aab3f3d87",
+   "before": 0.829,
+   "tone": 0.333,
+   "dur": 0.321,
+   "onsetMs": 7.4,
+   "peakDb": -11.0,
+   "riseMs": 27.5,
+   "low150": 0.0,
+   "harsh": 0.281,
+   "violations": [],
+   "clipped": 0,
+   "endDb": -99.2,
+   "sources": [
+    {
+     "file": "spell_02.ogg",
+     "sha256": "bf9c48b76921e56aa266172d969a2c08215d6ce0ffae7c3584f23fa05d3f8bd4",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "breath.ogg",
+     "sha256": "d6ecfd092c261059701fe81581957ce6e67c1737978449bbd98ec6d4f30abb7f",
+     "pack": "80 CC0 creature SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-creature-sfx",
+     "license": "CC0-1.0"
+    }
+   ]
+  },
+  {
+   "kind": "r4131Blow_wood",
+   "path": "assets/r4134/sfx/blow-wood-1.ogg",
+   "use": "굵은 나무가 내리침",
+   "bytes": 5329,
+   "sha256": "43c744596a1c406d1c07fa31281d89699feea3fb93380c838c971826d253aa33",
+   "before": 0.97,
+   "tone": 0.306,
+   "dur": 0.497,
+   "onsetMs": 11.2,
+   "peakDb": -10.8,
+   "riseMs": 9.2,
+   "low150": 0.0,
+   "harsh": 0.099,
+   "violations": [],
+   "clipped": 0,
+   "endDb": -72.4,
+   "sources": [
+    {
+     "file": "wood_slam_02.ogg",
+     "sha256": "73606869502682f640ebc0ab330c66801650a58a363f90c93c7882cd1abb587f",
+     "pack": "100 CC0 metal and wood SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/100-cc0-metal-and-wood-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "wood_breaking_02.ogg",
+     "sha256": "042e97ceaa551dd3fcccba0e9bdf1e8145133ac4d2ee0b0cbcd0ee698b7cb229",
+     "pack": "100 CC0 metal and wood SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/100-cc0-metal-and-wood-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "wood_falling_03.ogg",
+     "sha256": "e844780ce472459cf1ee90e0cf8f49f05a0e0be5566ada20db42523f67fd0233",
+     "pack": "100 CC0 metal and wood SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/100-cc0-metal-and-wood-sfx",
+     "license": "CC0-1.0"
+    }
+   ]
+  },
+  {
+   "kind": "r4131Blow_wood",
+   "path": "assets/r4134/sfx/blow-wood-2.ogg",
+   "use": "굵은 나무가 내리침",
+   "bytes": 5285,
+   "sha256": "2d1b3156b367cc15eef7d1c722f81c08a828a8ac3d5986349d53945eec845858",
+   "before": 0.97,
+   "tone": 0.222,
+   "dur": 0.497,
+   "onsetMs": 8.0,
+   "peakDb": -11.0,
+   "riseMs": 10.7,
+   "low150": 0.0,
+   "harsh": 0.034,
+   "violations": [],
+   "clipped": 0,
+   "endDb": -63.6,
+   "sources": [
+    {
+     "file": "wood_slam_03.ogg",
+     "sha256": "fe61f296255b041c3bad6bbde0c7cf1325965b252d03833fe35deebaa7a1bd76",
+     "pack": "100 CC0 metal and wood SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/100-cc0-metal-and-wood-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "wood_cracking_02.ogg",
+     "sha256": "128a798ebb92958c9bee5a71c420c3f61f59c241ecaca75f0bbde780bb086abd",
+     "pack": "100 CC0 metal and wood SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/100-cc0-metal-and-wood-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "wood_falling_05.ogg",
+     "sha256": "b3ed00cd0113912a28b65f56488ecf66002ab7f3dba68a675eca81684f9b10d5",
+     "pack": "100 CC0 metal and wood SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/100-cc0-metal-and-wood-sfx",
+     "license": "CC0-1.0"
+    }
+   ]
+  },
+  {
+   "kind": "r4131Blow_metal",
+   "path": "assets/r4134/sfx/blow-metal-1.ogg",
+   "use": "무거운 쇠가 내리침",
+   "bytes": 5191,
+   "sha256": "272c43745e482732d8f2b63c322b5ca3b297cfbbcbe5672799c6955de4b0faa3",
+   "before": 0.914,
+   "tone": 0.182,
+   "dur": 0.497,
+   "onsetMs": 9.9,
+   "peakDb": -11.0,
+   "riseMs": 24.0,
+   "low150": 0.0,
+   "harsh": 0.038,
+   "violations": [],
+   "clipped": 0,
+   "endDb": -96.3,
+   "sources": [
+    {
+     "file": "metal_sheet_02.ogg",
+     "sha256": "152604697b4a7e36f7b0644bb4ffc9fbb96831c2387313e9e14c732068420606",
+     "pack": "100 CC0 metal and wood SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/100-cc0-metal-and-wood-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "wood_slam_02.ogg",
+     "sha256": "73606869502682f640ebc0ab330c66801650a58a363f90c93c7882cd1abb587f",
+     "pack": "100 CC0 metal and wood SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/100-cc0-metal-and-wood-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "metal_hit_01.ogg",
+     "sha256": "f5fd185fce454947c1d91ce6757e219c4d7c6c139d4aa9d419cd7a79c7f6df3b",
+     "pack": "100 CC0 metal and wood SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/100-cc0-metal-and-wood-sfx",
+     "license": "CC0-1.0"
+    }
+   ]
+  },
+  {
+   "kind": "r4131Blow_metal",
+   "path": "assets/r4134/sfx/blow-metal-2.ogg",
+   "use": "무거운 쇠가 내리침",
+   "bytes": 5273,
+   "sha256": "0c730a22022f41e7c89d7c75b9469931cffcde8110bf0714dcba3a4c910764f9",
+   "before": 0.914,
+   "tone": 0.219,
+   "dur": 0.497,
+   "onsetMs": 6.0,
+   "peakDb": -10.8,
+   "riseMs": 9.2,
+   "low150": 0.0,
+   "harsh": 0.03,
+   "violations": [],
+   "clipped": 0,
+   "endDb": -70.7,
+   "sources": [
+    {
+     "file": "metal_sheet_03.ogg",
+     "sha256": "f7938996a1271dcd4e54e0b3fcbbbaa9960ec93dcc745dd4d0dbd7d300b0a9bc",
+     "pack": "100 CC0 metal and wood SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/100-cc0-metal-and-wood-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "wood_slam_03.ogg",
+     "sha256": "fe61f296255b041c3bad6bbde0c7cf1325965b252d03833fe35deebaa7a1bd76",
+     "pack": "100 CC0 metal and wood SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/100-cc0-metal-and-wood-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "metal_sheet_01.ogg",
+     "sha256": "114002a50404928b5e257d1d188d1da5f197c251868ef37182e9aba15bca7a72",
+     "pack": "100 CC0 metal and wood SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/100-cc0-metal-and-wood-sfx",
+     "license": "CC0-1.0"
+    }
+   ]
+  },
+  {
+   "kind": "r4131Blow_stone",
+   "path": "assets/r4134/sfx/blow-stone-1.ogg",
+   "use": "돌덩이가 내리침",
+   "bytes": 5086,
+   "sha256": "de2b588c3aab9d026f616aaf0bfddf57b9a1ff4aa9aafced5939151b5ae91983",
+   "before": 0.849,
+   "tone": 0.151,
+   "dur": 0.521,
+   "onsetMs": 13.6,
+   "peakDb": -11.4,
+   "riseMs": 5.4,
+   "low150": 0.0,
+   "harsh": 0.026,
+   "violations": [],
+   "clipped": 0,
+   "endDb": -127.8,
+   "sources": [
+    {
+     "file": "stones_01.ogg",
+     "sha256": "d11ce95031c2c36ae2a00979620fa95a7a3f5c6d6f2ac86962ed292aa556be8d",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "wood_slam_02.ogg",
+     "sha256": "73606869502682f640ebc0ab330c66801650a58a363f90c93c7882cd1abb587f",
+     "pack": "100 CC0 metal and wood SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/100-cc0-metal-and-wood-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "item_stone_03.ogg",
+     "sha256": "91bc96742252fedcfed2b664f03336c33f6ffbc2039ba6fcaada32b9bb758da6",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    }
+   ]
+  },
+  {
+   "kind": "r4131Blow_stone",
+   "path": "assets/r4134/sfx/blow-stone-2.ogg",
+   "use": "돌덩이가 내리침",
+   "bytes": 5191,
+   "sha256": "765088a370be8e2379458250ee8fb766c172ac454a2ee35edf17224dfec65605",
+   "before": 0.849,
+   "tone": 0.151,
+   "dur": 0.497,
+   "onsetMs": 8.0,
+   "peakDb": -11.1,
+   "riseMs": 9.1,
+   "low150": 0.0,
+   "harsh": 0.036,
+   "violations": [],
+   "clipped": 0,
+   "endDb": -100.7,
+   "sources": [
+    {
+     "file": "stones_04.ogg",
+     "sha256": "66f1cef820f66d86414d481b37a48a7b7ea11f4a5d7358372ebcfb506af0e652",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "wood_slam_03.ogg",
+     "sha256": "fe61f296255b041c3bad6bbde0c7cf1325965b252d03833fe35deebaa7a1bd76",
+     "pack": "100 CC0 metal and wood SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/100-cc0-metal-and-wood-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "item_stone_02.ogg",
+     "sha256": "bc9d36c83f44415b16411878f460a5005bea1ede42259daeb179f59d82a754b5",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    }
+   ]
+  },
+  {
+   "kind": "r787Sk_slayer_w",
+   "path": "assets/r4134/sfx/sk-slayer-w-1.ogg",
+   "use": "피의 희생",
+   "bytes": 5660,
+   "sha256": "70b7e0f61fe2aff55bb454e0d7fd0649084898aed53ab6c19cf246e6e6c83114",
+   "before": 0.885,
+   "tone": 0.12,
+   "dur": 0.617,
+   "onsetMs": 18.0,
+   "peakDb": -11.2,
+   "riseMs": 11.1,
+   "low150": 0.0,
+   "harsh": 0.118,
+   "violations": [],
+   "clipped": 0,
+   "endDb": -59.4,
+   "sources": [
+    {
+     "file": "sword.5.ogg",
+     "sha256": "135d1b26aad8d2f2205e56c14cd0162755a883e9419d6fd955cb978126a77452",
+     "pack": "20 Sword Sound Effects",
+     "author": "StarNinjas",
+     "page": "https://opengameart.org/content/20-sword-sound-effects-attacks-and-clashes",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "creature_slime_01.ogg",
+     "sha256": "746d6ef073abfadd43fe184c50c6a2528350d4f566f2c0f54cd51ff0eb665118",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "spell_fire_06.ogg",
+     "sha256": "66fa753e8033d08f3837d6ef1706b0450297db68c0d4b21782a03fd9ae960d63",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    }
+   ]
+  },
+  {
+   "kind": "r787Sk_slayer_w",
+   "path": "assets/r4134/sfx/sk-slayer-w-2.ogg",
+   "use": "피의 희생",
+   "bytes": 5696,
+   "sha256": "99c5adf70dd32620711c0c52056675b0e8c870fe6981e8206d7e4f19dac3cc2c",
+   "before": 0.885,
+   "tone": 0.193,
+   "dur": 0.617,
+   "onsetMs": 18.0,
+   "peakDb": -10.8,
+   "riseMs": 10.5,
+   "low150": 0.0,
+   "harsh": 0.12,
+   "violations": [],
+   "clipped": 0,
+   "endDb": -56.7,
+   "sources": [
+    {
+     "file": "sword.5.ogg",
+     "sha256": "135d1b26aad8d2f2205e56c14cd0162755a883e9419d6fd955cb978126a77452",
+     "pack": "20 Sword Sound Effects",
+     "author": "StarNinjas",
+     "page": "https://opengameart.org/content/20-sword-sound-effects-attacks-and-clashes",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "creature_slime_03.ogg",
+     "sha256": "0edd014144dbce5ff0386647c25e0c206ae3b382a16683240ab188bd926da8eb",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "spell_fire_06.ogg",
+     "sha256": "66fa753e8033d08f3837d6ef1706b0450297db68c0d4b21782a03fd9ae960d63",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    }
+   ]
+  },
+  {
+   "kind": "r787Sk_slayer_w",
+   "path": "assets/r4134/sfx/sk-slayer-w-3.ogg",
+   "use": "피의 희생",
+   "bytes": 5685,
+   "sha256": "b6b0228ef5cb8008e9fba2e237f64fd97a61418449e65b189d81b666e6bfc345",
+   "before": 0.885,
+   "tone": 0.166,
+   "dur": 0.617,
+   "onsetMs": 20.3,
+   "peakDb": -10.9,
+   "riseMs": 13.9,
+   "low150": 0.0,
+   "harsh": 0.077,
+   "violations": [],
+   "clipped": 0,
+   "endDb": -55.7,
+   "sources": [
+    {
+     "file": "sword.5.ogg",
+     "sha256": "135d1b26aad8d2f2205e56c14cd0162755a883e9419d6fd955cb978126a77452",
+     "pack": "20 Sword Sound Effects",
+     "author": "StarNinjas",
+     "page": "https://opengameart.org/content/20-sword-sound-effects-attacks-and-clashes",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "creature_slime_04.ogg",
+     "sha256": "720c15c73a7fae29a02a9cd3cb5b9940ae8213e4b50f8deb0c531796289290d9",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "spell_fire_06.ogg",
+     "sha256": "66fa753e8033d08f3837d6ef1706b0450297db68c0d4b21782a03fd9ae960d63",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    }
+   ]
+  },
+  {
+   "kind": "r787Sk_gunner_w",
+   "path": "assets/r4134/sfx/sk-gunner-w-1.ogg",
+   "use": "상태 정화",
+   "bytes": 6576,
+   "sha256": "06bedeff00e44362caecb1f81cfc18a776e2511ea9558e731dcd4e944d004f9b",
+   "before": 0.677,
+   "tone": 0.151,
+   "dur": 0.971,
+   "onsetMs": 21.0,
+   "peakDb": -11.6,
+   "riseMs": 16.9,
+   "low150": 0.0,
+   "harsh": 0.227,
+   "violations": [],
+   "clipped": 0,
+   "endDb": -96.1,
+   "sources": [
+    {
+     "file": "lock_01.ogg",
+     "sha256": "e828ad2a936e34a0212f3309c5ac706c0ded412b9b383a87f10bcfa1d1445271",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "book_03.ogg",
+     "sha256": "f72e4af8172ae98eaa350892072120e79eb87f91448b99aeaaf1febe070fbb2e",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "Cure4.wav",
+     "sha256": "1b641ad61151b3c56a69a50eecccb849da4c0113f9180f114fcf4acb733132eb",
+     "pack": "Cure Magic",
+     "author": "Someoneman",
+     "page": "https://opengameart.org/content/cure-magic",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "metal_open_01.ogg",
+     "sha256": "b68844e779fd0d4234bd2511d91db1c72cbf10fa9bc0bbd49f3be6bdb311eb6d",
+     "pack": "100 CC0 metal and wood SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/100-cc0-metal-and-wood-sfx",
+     "license": "CC0-1.0"
+    }
+   ]
+  },
+  {
+   "kind": "r787Sk_gunner_w",
+   "path": "assets/r4134/sfx/sk-gunner-w-2.ogg",
+   "use": "상태 정화",
+   "bytes": 6700,
+   "sha256": "a54558f294dd7a02c4b7a2577a9201075c50590747dfb1566c9eac0688e1aa98",
+   "before": 0.677,
+   "tone": 0.148,
+   "dur": 0.947,
+   "onsetMs": 10.5,
+   "peakDb": -11.6,
+   "riseMs": 0.8,
+   "low150": 0.0,
+   "harsh": 0.226,
+   "violations": [],
+   "clipped": 0,
+   "endDb": -73.6,
+   "sources": [
+    {
+     "file": "lock_02.ogg",
+     "sha256": "e183464a4e28c1764c70e980465faaf6ea8c33c8ea4a2b636a3ae2c58e8740f5",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "book_03.ogg",
+     "sha256": "f72e4af8172ae98eaa350892072120e79eb87f91448b99aeaaf1febe070fbb2e",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "Cure4.wav",
+     "sha256": "1b641ad61151b3c56a69a50eecccb849da4c0113f9180f114fcf4acb733132eb",
+     "pack": "Cure Magic",
+     "author": "Someoneman",
+     "page": "https://opengameart.org/content/cure-magic",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "metal_open_01.ogg",
+     "sha256": "b68844e779fd0d4234bd2511d91db1c72cbf10fa9bc0bbd49f3be6bdb311eb6d",
+     "pack": "100 CC0 metal and wood SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/100-cc0-metal-and-wood-sfx",
+     "license": "CC0-1.0"
+    }
+   ]
+  },
+  {
+   "kind": "r787Sk_gunner_w",
+   "path": "assets/r4134/sfx/sk-gunner-w-3.ogg",
+   "use": "상태 정화",
+   "bytes": 6578,
+   "sha256": "cc95dd92e177ee75e4a0907532eb1d15d444eec850059a8033f2584705e4e2f2",
+   "before": 0.677,
+   "tone": 0.157,
+   "dur": 0.947,
+   "onsetMs": 51.3,
+   "peakDb": -11.0,
+   "riseMs": 67.8,
+   "low150": 0.0,
+   "harsh": 0.16,
+   "violations": [],
+   "clipped": 0,
+   "endDb": -61.7,
+   "sources": [
+    {
+     "file": "lock_03.ogg",
+     "sha256": "5fdb74f95dc42dfd06eb89c548c2ab6a3c008a3c9ce3badcdb0e51409e0a4f44",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "book_03.ogg",
+     "sha256": "f72e4af8172ae98eaa350892072120e79eb87f91448b99aeaaf1febe070fbb2e",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "Cure4.wav",
+     "sha256": "1b641ad61151b3c56a69a50eecccb849da4c0113f9180f114fcf4acb733132eb",
+     "pack": "Cure Magic",
+     "author": "Someoneman",
+     "page": "https://opengameart.org/content/cure-magic",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "metal_open_01.ogg",
+     "sha256": "b68844e779fd0d4234bd2511d91db1c72cbf10fa9bc0bbd49f3be6bdb311eb6d",
+     "pack": "100 CC0 metal and wood SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/100-cc0-metal-and-wood-sfx",
+     "license": "CC0-1.0"
+    }
+   ]
+  },
+  {
+   "kind": "r787Sk_lauren_r",
+   "path": "assets/r4134/sfx/sk-lauren-r-1.ogg",
+   "use": "진명 심판",
+   "bytes": 6799,
+   "sha256": "f4d7db762763bf63dd8ff385b6d92413e0e8bec53b580843fd0e2c9c6300fac5",
+   "before": 0.849,
+   "tone": 0.194,
+   "dur": 0.997,
+   "onsetMs": 73.8,
+   "peakDb": -11.6,
+   "riseMs": 212.3,
+   "low150": 0.0,
+   "harsh": 0.098,
+   "violations": [],
+   "clipped": 0,
+   "endDb": -61.2,
+   "sources": [
+    {
+     "file": "book_04.ogg",
+     "sha256": "0696632485ed31406f22e97dd38e7f46826739c0ad792878969a44a6e38a260f",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "sword_clash.3.ogg",
+     "sha256": "6c588bc79b7e4fe202e3b65fa849954d684d2d2342f6ad04813540854c421663",
+     "pack": "20 Sword Sound Effects",
+     "author": "StarNinjas",
+     "page": "https://opengameart.org/content/20-sword-sound-effects-attacks-and-clashes",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "spell_fire_05.ogg",
+     "sha256": "18025b21a4ecb3b41acc0dccb0697a8930262109ea198ff8c5ef0853d3ed1cfa",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "chain_03.ogg",
+     "sha256": "ae2247dc68aa85bca15d87355353b5858441644b6a65172e9659f4d0819b42d6",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    }
+   ]
+  },
+  {
+   "kind": "r787Sk_lauren_r",
+   "path": "assets/r4134/sfx/sk-lauren-r-2.ogg",
+   "use": "진명 심판",
+   "bytes": 6781,
+   "sha256": "aaf4c24a1daf4662bbb96233bb7fc47cec5cda68c5b63d8521f2cfc456e20d61",
+   "before": 0.849,
+   "tone": 0.182,
+   "dur": 0.997,
+   "onsetMs": 80.4,
+   "peakDb": -11.2,
+   "riseMs": 206.1,
+   "low150": 0.0,
+   "harsh": 0.136,
+   "violations": [],
+   "clipped": 0,
+   "endDb": -59.3,
+   "sources": [
+    {
+     "file": "book_04.ogg",
+     "sha256": "0696632485ed31406f22e97dd38e7f46826739c0ad792878969a44a6e38a260f",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "sword_clash.6.ogg",
+     "sha256": "4c7643dbcd813eb614a56451652987d37ba587fac3309303aa0ab9a27d3a7e71",
+     "pack": "20 Sword Sound Effects",
+     "author": "StarNinjas",
+     "page": "https://opengameart.org/content/20-sword-sound-effects-attacks-and-clashes",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "spell_fire_05.ogg",
+     "sha256": "18025b21a4ecb3b41acc0dccb0697a8930262109ea198ff8c5ef0853d3ed1cfa",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "chain_03.ogg",
+     "sha256": "ae2247dc68aa85bca15d87355353b5858441644b6a65172e9659f4d0819b42d6",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    }
+   ]
+  },
+  {
+   "kind": "r787Sk_lauren_r",
+   "path": "assets/r4134/sfx/sk-lauren-r-3.ogg",
+   "use": "진명 심판",
+   "bytes": 6793,
+   "sha256": "4d75b8dd5742eff1e0df6d5c542b769f5555631f6cf0ddbcafd37ed2e7ca8d27",
+   "before": 0.849,
+   "tone": 0.165,
+   "dur": 0.997,
+   "onsetMs": 66.9,
+   "peakDb": -11.2,
+   "riseMs": 202.3,
+   "low150": 0.0,
+   "harsh": 0.107,
+   "violations": [],
+   "clipped": 0,
+   "endDb": -60.0,
+   "sources": [
+    {
+     "file": "book_04.ogg",
+     "sha256": "0696632485ed31406f22e97dd38e7f46826739c0ad792878969a44a6e38a260f",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "sword_clash.7.ogg",
+     "sha256": "6763e519e7b31250a78f514d2b8b4f4e73a3bb105c980844ea687d698364b80c",
+     "pack": "20 Sword Sound Effects",
+     "author": "StarNinjas",
+     "page": "https://opengameart.org/content/20-sword-sound-effects-attacks-and-clashes",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "spell_fire_05.ogg",
+     "sha256": "18025b21a4ecb3b41acc0dccb0697a8930262109ea198ff8c5ef0853d3ed1cfa",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "chain_03.ogg",
+     "sha256": "ae2247dc68aa85bca15d87355353b5858441644b6a65172e9659f4d0819b42d6",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    }
+   ]
+  },
+  {
+   "kind": "r787Sk_seoha_r",
+   "path": "assets/r4134/sfx/sk-seoha-r-1.ogg",
+   "use": "최초명령 해방",
+   "bytes": 6707,
+   "sha256": "dc2d5485168aa2206a8019ec3a1d61b0613576a240105fd9b0bcddba8979564d",
+   "before": 0.825,
+   "tone": 0.244,
+   "dur": 0.971,
+   "onsetMs": 17.6,
+   "peakDb": -11.0,
+   "riseMs": 335.7,
+   "low150": 0.0,
+   "harsh": 0.063,
+   "violations": [],
+   "clipped": 0,
+   "endDb": -96.3,
+   "sources": [
+    {
+     "file": "sword.1.ogg",
+     "sha256": "4a3e80705619cbd7500682ab51004011ddf67e14ccf1818ceb9e5b539fe42b75",
+     "pack": "20 Sword Sound Effects",
+     "author": "StarNinjas",
+     "page": "https://opengameart.org/content/20-sword-sound-effects-attacks-and-clashes",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "book_02.ogg",
+     "sha256": "a3f87cfd37a452231a05ceebf746ae2459849c2e20f7b244e4a9b7dbc1d9e76b",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "Cure5.wav",
+     "sha256": "5bfcd63b0b3ff6b638b2d4242717085229e23f4bc0e2135ef23321143e35a401",
+     "pack": "Cure Magic",
+     "author": "Someoneman",
+     "page": "https://opengameart.org/content/cure-magic",
+     "license": "CC0-1.0"
+    }
+   ]
+  },
+  {
+   "kind": "r787Sk_seoha_r",
+   "path": "assets/r4134/sfx/sk-seoha-r-2.ogg",
+   "use": "최초명령 해방",
+   "bytes": 6828,
+   "sha256": "df180ef0f1d9042d7c386ef1a431356130d9251cfd02ad0e321886d48ca6c8bb",
+   "before": 0.825,
+   "tone": 0.252,
+   "dur": 0.947,
+   "onsetMs": 17.8,
+   "peakDb": -11.2,
+   "riseMs": 330.9,
+   "low150": 0.0,
+   "harsh": 0.151,
+   "violations": [],
+   "clipped": 0,
+   "endDb": -67.2,
+   "sources": [
+    {
+     "file": "sword.7.ogg",
+     "sha256": "66f2a2e63182fa14470a63fc4a862ff77fa861f69a6a41d8e9874c9853c2d9dd",
+     "pack": "20 Sword Sound Effects",
+     "author": "StarNinjas",
+     "page": "https://opengameart.org/content/20-sword-sound-effects-attacks-and-clashes",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "book_02.ogg",
+     "sha256": "a3f87cfd37a452231a05ceebf746ae2459849c2e20f7b244e4a9b7dbc1d9e76b",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "Cure5.wav",
+     "sha256": "5bfcd63b0b3ff6b638b2d4242717085229e23f4bc0e2135ef23321143e35a401",
+     "pack": "Cure Magic",
+     "author": "Someoneman",
+     "page": "https://opengameart.org/content/cure-magic",
+     "license": "CC0-1.0"
+    }
+   ]
+  },
+  {
+   "kind": "r787Sk_seoha_r",
+   "path": "assets/r4134/sfx/sk-seoha-r-3.ogg",
+   "use": "최초명령 해방",
+   "bytes": 6719,
+   "sha256": "f6b8889fc5745228ad3f5e46c4daded85bcab1d3a354f8d01b414923355add0f",
+   "before": 0.825,
+   "tone": 0.185,
+   "dur": 0.947,
+   "onsetMs": 14.6,
+   "peakDb": -11.2,
+   "riseMs": 365.5,
+   "low150": 0.0,
+   "harsh": 0.203,
+   "violations": [],
+   "clipped": 0,
+   "endDb": -51.0,
+   "sources": [
+    {
+     "file": "sword.9.ogg",
+     "sha256": "11d11e060c3172cf0573620e9c6f57855eca017c7ab4a995a1aa276f176eb4b7",
+     "pack": "20 Sword Sound Effects",
+     "author": "StarNinjas",
+     "page": "https://opengameart.org/content/20-sword-sound-effects-attacks-and-clashes",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "book_02.ogg",
+     "sha256": "a3f87cfd37a452231a05ceebf746ae2459849c2e20f7b244e4a9b7dbc1d9e76b",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "Cure5.wav",
+     "sha256": "5bfcd63b0b3ff6b638b2d4242717085229e23f4bc0e2135ef23321143e35a401",
+     "pack": "Cure Magic",
+     "author": "Someoneman",
+     "page": "https://opengameart.org/content/cure-magic",
+     "license": "CC0-1.0"
+    }
+   ]
+  },
+  {
+   "kind": "r546Atk_ego",
+   "path": "assets/r4134/sfx/ego-atk-1.ogg",
+   "use": "붓질과 칼바람",
+   "bytes": 4854,
+   "sha256": "c3e93603c226f2e7ebd9d9f090288a223501721b9a3311b263b717a48d736318",
+   "before": 0.802,
+   "tone": 0.422,
+   "dur": 0.417,
+   "onsetMs": 6.1,
+   "peakDb": -11.5,
+   "riseMs": 77.8,
+   "low150": 0.0,
+   "harsh": 0.313,
+   "violations": [],
+   "clipped": 0,
+   "endDb": -74.8,
+   "sources": [
+    {
+     "file": "blade_02.ogg",
+     "sha256": "c770afec8f62f14d3d082d5437c5cec28e2751d393df645ddd938eabc2588abd",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "book_01.ogg",
+     "sha256": "39b2d652dc8de9d4100ae8a1d23364077fff39bf1c90009b0c0d72af8c47d0d4",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    }
+   ]
+  },
+  {
+   "kind": "r546Atk_ego",
+   "path": "assets/r4134/sfx/ego-atk-2.ogg",
+   "use": "붓질과 칼바람",
+   "bytes": 5009,
+   "sha256": "c9addc1d102e6b69bf838c5fc613e8ec7678b201fce66de02c067bb2dcee95ad",
+   "before": 0.802,
+   "tone": 0.323,
+   "dur": 0.417,
+   "onsetMs": 10.3,
+   "peakDb": -11.0,
+   "riseMs": 26.2,
+   "low150": 0.0,
+   "harsh": 0.193,
+   "violations": [],
+   "clipped": 0,
+   "endDb": -66.0,
+   "sources": [
+    {
+     "file": "blade_03.ogg",
+     "sha256": "2cd9e6926f4602a4350e703eeae4df520053e290f358ab692632d651ad368a7c",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "book_03.ogg",
+     "sha256": "f72e4af8172ae98eaa350892072120e79eb87f91448b99aeaaf1febe070fbb2e",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    }
+   ]
+  },
+  {
+   "kind": "r546Sp_ego_q",
+   "path": "assets/r4134/sfx/ego-q-1.ogg",
+   "use": "큰 붓질과 칼 울림",
+   "bytes": 6871,
+   "sha256": "d086cffd9c88dc1d1e64afeb57fe0cd4e78e87b685d57f9d94a9722c0ad085cc",
+   "before": 0.87,
+   "tone": 0.2,
+   "dur": 0.997,
+   "onsetMs": 23.4,
+   "peakDb": -11.3,
+   "riseMs": 263.0,
+   "low150": 0.0,
+   "harsh": 0.106,
+   "violations": [],
+   "clipped": 0,
+   "endDb": -65.6,
+   "sources": [
+    {
+     "file": "sword.10.ogg",
+     "sha256": "530bf3daac9e21ba7f8414291820bc8c26f3522ecbda8f00e6454b1cef74cd07",
+     "pack": "20 Sword Sound Effects",
+     "author": "StarNinjas",
+     "page": "https://opengameart.org/content/20-sword-sound-effects-attacks-and-clashes",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "book_04.ogg",
+     "sha256": "0696632485ed31406f22e97dd38e7f46826739c0ad792878969a44a6e38a260f",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "Cure7.wav",
+     "sha256": "8ebf0e0db10a53656cc8e7d64491cf86c53598482a1b0e1418fe2b6d26401336",
+     "pack": "Cure Magic",
+     "author": "Someoneman",
+     "page": "https://opengameart.org/content/cure-magic",
+     "license": "CC0-1.0"
+    }
+   ]
+  },
+  {
+   "kind": "r546Sp_ego_w",
+   "path": "assets/r4134/sfx/ego-w-1.ogg",
+   "use": "세 번 붓질",
+   "bytes": 6223,
+   "sha256": "8c01c5d61aae61d1223f80b4a6f5bd24861d18a512ebb35a62b7275ae3fdde52",
+   "before": 0.898,
+   "tone": 0.18,
+   "dur": 0.797,
+   "onsetMs": 12.2,
+   "peakDb": -11.3,
+   "riseMs": 5.4,
+   "low150": 0.0,
+   "harsh": 0.204,
+   "violations": [],
+   "clipped": 0,
+   "endDb": -74.9,
+   "sources": [
+    {
+     "file": "blade_01.ogg",
+     "sha256": "caf7a7cb9b25cda4bd487c1d12d18b74a34bb18c816fd67277cf3c8d7ef32a3a",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "blade_02.ogg",
+     "sha256": "c770afec8f62f14d3d082d5437c5cec28e2751d393df645ddd938eabc2588abd",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "blade_03.ogg",
+     "sha256": "2cd9e6926f4602a4350e703eeae4df520053e290f358ab692632d651ad368a7c",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "book_01.ogg",
+     "sha256": "39b2d652dc8de9d4100ae8a1d23364077fff39bf1c90009b0c0d72af8c47d0d4",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "item_gem_04.ogg",
+     "sha256": "e12eb95d0458675c2692831454ed09c7a680de966e7c705ce67a7e12560aa73a",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    }
+   ]
+  },
+  {
+   "kind": "r546Sp_ego_e",
+   "path": "assets/r4134/sfx/ego-e-1.ogg",
+   "use": "빨려든 바람과 별빛",
+   "bytes": 6848,
+   "sha256": "27e4e6250ec02b0081264287669053d9341e0d21b6c9af2aaf71b9e5220f0830",
+   "before": 0.888,
+   "tone": 0.192,
+   "dur": 0.997,
+   "onsetMs": 189.4,
+   "peakDb": -11.0,
+   "riseMs": 516.6,
+   "low150": 0.0,
+   "harsh": 0.229,
+   "violations": [],
+   "clipped": 0,
+   "endDb": -63.4,
+   "sources": [
+    {
+     "file": "book_03.ogg",
+     "sha256": "f72e4af8172ae98eaa350892072120e79eb87f91448b99aeaaf1febe070fbb2e",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "item_gem_04.ogg",
+     "sha256": "e12eb95d0458675c2692831454ed09c7a680de966e7c705ce67a7e12560aa73a",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "Cure5.wav",
+     "sha256": "5bfcd63b0b3ff6b638b2d4242717085229e23f4bc0e2135ef23321143e35a401",
+     "pack": "Cure Magic",
+     "author": "Someoneman",
+     "page": "https://opengameart.org/content/cure-magic",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "spell_02.ogg",
+     "sha256": "bf9c48b76921e56aa266172d969a2c08215d6ce0ffae7c3584f23fa05d3f8bd4",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    }
+   ]
+  },
+  {
+   "kind": "r546Sp_ego_r",
+   "path": "assets/r4134/sfx/ego-r-1.ogg",
+   "use": "환수검",
+   "bytes": 7287,
+   "sha256": "1bbff6ef16af461b16ed5a07523f14969580bab1e84bcdc4b57355f629f44f2d",
+   "before": 0.728,
+   "tone": 0.335,
+   "dur": 1.15,
+   "onsetMs": 20.6,
+   "peakDb": -11.2,
+   "riseMs": 285.4,
+   "low150": 0.0,
+   "harsh": 0.181,
+   "violations": [],
+   "clipped": 0,
+   "endDb": -67.7,
+   "sources": [
+    {
+     "file": "sword.5.ogg",
+     "sha256": "135d1b26aad8d2f2205e56c14cd0162755a883e9419d6fd955cb978126a77452",
+     "pack": "20 Sword Sound Effects",
+     "author": "StarNinjas",
+     "page": "https://opengameart.org/content/20-sword-sound-effects-attacks-and-clashes",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "book_04.ogg",
+     "sha256": "0696632485ed31406f22e97dd38e7f46826739c0ad792878969a44a6e38a260f",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "metal_sheet_03.ogg",
+     "sha256": "f7938996a1271dcd4e54e0b3fcbbbaa9960ec93dcc745dd4d0dbd7d300b0a9bc",
+     "pack": "100 CC0 metal and wood SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/100-cc0-metal-and-wood-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "sword.9.ogg",
+     "sha256": "11d11e060c3172cf0573620e9c6f57855eca017c7ab4a995a1aa276f176eb4b7",
+     "pack": "20 Sword Sound Effects",
+     "author": "StarNinjas",
+     "page": "https://opengameart.org/content/20-sword-sound-effects-attacks-and-clashes",
+     "license": "CC0-1.0"
+    }
+   ]
+  },
+  {
+   "kind": "r546Sp_ego_moon",
+   "path": "assets/r4134/sfx/ego-moon-1.ogg",
+   "use": "먹방울과 달빛",
+   "bytes": 6512,
+   "sha256": "88f06ea2d1e5ce95afc79e7408962f9df33e232d1a61bb23523a3bc12e982074",
+   "before": 0.881,
+   "tone": 0.168,
+   "dur": 0.922,
+   "onsetMs": 19.8,
+   "peakDb": -10.9,
+   "riseMs": 83.7,
+   "low150": 0.0,
+   "harsh": 0.083,
+   "violations": [],
+   "clipped": 0,
+   "endDb": -102.8,
+   "sources": [
+    {
+     "file": "creature_slime_04.ogg",
+     "sha256": "720c15c73a7fae29a02a9cd3cb5b9940ae8213e4b50f8deb0c531796289290d9",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "item_gem_03.ogg",
+     "sha256": "7b29674b7c8fb0069814623d86fa56a3f370eedcde73d5ce1ecc7339be3a3cba",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "sword.10.ogg",
+     "sha256": "530bf3daac9e21ba7f8414291820bc8c26f3522ecbda8f00e6454b1cef74cd07",
+     "pack": "20 Sword Sound Effects",
+     "author": "StarNinjas",
+     "page": "https://opengameart.org/content/20-sword-sound-effects-attacks-and-clashes",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "Cure2.wav",
+     "sha256": "1cb6c518d8280af4eba1a341bbb8072fb88c601b9021272c745c37afeeac5935",
+     "pack": "Cure Magic",
+     "author": "Someoneman",
+     "page": "https://opengameart.org/content/cure-magic",
+     "license": "CC0-1.0"
+    }
+   ]
+  },
+  {
+   "kind": "r546Sp_ego_violet",
+   "path": "assets/r4134/sfx/ego-violet-1.ogg",
+   "use": "합쳐져 꿰뚫음",
+   "bytes": 6434,
+   "sha256": "4f6b285e5f9b0c0817041ccb251e29a2ef9777fbb60f0c8b7926c26bf5fa7cef",
+   "before": 0.653,
+   "tone": 0.266,
+   "dur": 1.1,
+   "onsetMs": 60.5,
+   "peakDb": -11.2,
+   "riseMs": 701.7,
+   "low150": 0.0,
+   "harsh": 0.027,
+   "violations": [],
+   "clipped": 0,
+   "endDb": -75.6,
+   "sources": [
+    {
+     "file": "sword.9.ogg",
+     "sha256": "11d11e060c3172cf0573620e9c6f57855eca017c7ab4a995a1aa276f176eb4b7",
+     "pack": "20 Sword Sound Effects",
+     "author": "StarNinjas",
+     "page": "https://opengameart.org/content/20-sword-sound-effects-attacks-and-clashes",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "sword_clash.8.ogg",
+     "sha256": "1466349e10779cfede4538657031bd87f3757d6cf5139cfad6552fa859007172",
+     "pack": "20 Sword Sound Effects",
+     "author": "StarNinjas",
+     "page": "https://opengameart.org/content/20-sword-sound-effects-attacks-and-clashes",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "spell_02.ogg",
+     "sha256": "bf9c48b76921e56aa266172d969a2c08215d6ce0ffae7c3584f23fa05d3f8bd4",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "book_02.ogg",
+     "sha256": "a3f87cfd37a452231a05ceebf746ae2459849c2e20f7b244e4a9b7dbc1d9e76b",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    }
+   ]
+  },
+  {
+   "kind": "r546Sp_ego_clones",
+   "path": "assets/r4134/sfx/ego-clones-1.ogg",
+   "use": "일곱 번 붓질",
+   "bytes": 6797,
+   "sha256": "a98970845163e01ebcb0b4e79bdb108bc242c987882193dc271b287efe66b3d7",
+   "before": 0.78,
+   "tone": 0.184,
+   "dur": 0.997,
+   "onsetMs": 12.1,
+   "peakDb": -11.5,
+   "riseMs": 2.7,
+   "low150": 0.0,
+   "harsh": 0.308,
+   "violations": [],
+   "clipped": 0,
+   "endDb": -82.2,
+   "sources": [
+    {
+     "file": "blade_01.ogg",
+     "sha256": "caf7a7cb9b25cda4bd487c1d12d18b74a34bb18c816fd67277cf3c8d7ef32a3a",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "blade_02.ogg",
+     "sha256": "c770afec8f62f14d3d082d5437c5cec28e2751d393df645ddd938eabc2588abd",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "blade_03.ogg",
+     "sha256": "2cd9e6926f4602a4350e703eeae4df520053e290f358ab692632d651ad368a7c",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "sword_clash.3.ogg",
+     "sha256": "6c588bc79b7e4fe202e3b65fa849954d684d2d2342f6ad04813540854c421663",
+     "pack": "20 Sword Sound Effects",
+     "author": "StarNinjas",
+     "page": "https://opengameart.org/content/20-sword-sound-effects-attacks-and-clashes",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "book_01.ogg",
+     "sha256": "39b2d652dc8de9d4100ae8a1d23364077fff39bf1c90009b0c0d72af8c47d0d4",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    }
+   ]
+  },
+  {
+   "kind": "r546Sp_ego_trio",
+   "path": "assets/r4134/sfx/ego-trio-1.ogg",
+   "use": "셋이 차례로 나섬",
+   "bytes": 6839,
+   "sha256": "b99fd1d69f07b1fe055ff2f08e23c40d44e4027b65b2b3d5eab04c8a095b1625",
+   "before": 0.857,
+   "tone": 0.19,
+   "dur": 0.997,
+   "onsetMs": 9.0,
+   "peakDb": -11.1,
+   "riseMs": 324.9,
+   "low150": 0.0,
+   "harsh": 0.185,
+   "violations": [],
+   "clipped": 0,
+   "endDb": -56.0,
+   "sources": [
+    {
+     "file": "item_gem_01.ogg",
+     "sha256": "8a5d2964febb0c69cc4df2ee5257d173f2cae6960d9534df0001dbf356f27028",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "item_gem_04.ogg",
+     "sha256": "e12eb95d0458675c2692831454ed09c7a680de966e7c705ce67a7e12560aa73a",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "item_gem_03.ogg",
+     "sha256": "7b29674b7c8fb0069814623d86fa56a3f370eedcde73d5ce1ecc7339be3a3cba",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "book_03.ogg",
+     "sha256": "f72e4af8172ae98eaa350892072120e79eb87f91448b99aeaaf1febe070fbb2e",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "sword.7.ogg",
+     "sha256": "66f2a2e63182fa14470a63fc4a862ff77fa861f69a6a41d8e9874c9853c2d9dd",
+     "pack": "20 Sword Sound Effects",
+     "author": "StarNinjas",
+     "page": "https://opengameart.org/content/20-sword-sound-effects-attacks-and-clashes",
+     "license": "CC0-1.0"
+    }
+   ]
+  },
+  {
+   "kind": "r546Sp_ego_trioHit",
+   "path": "assets/r4134/sfx/ego-triohit-1.ogg",
+   "use": "세 겹 베기",
+   "bytes": 6503,
+   "sha256": "dcd067fb256cf5e062d313e6e489c4ee5bd1ce0bd1697c0cd1f0c65ef57fefea",
+   "before": 0.953,
+   "tone": 0.229,
+   "dur": 0.897,
+   "onsetMs": 32.4,
+   "peakDb": -10.9,
+   "riseMs": 148.8,
+   "low150": 0.0,
+   "harsh": 0.225,
+   "violations": [],
+   "clipped": 0,
+   "endDb": -92.1,
+   "sources": [
+    {
+     "file": "sword_clash.6.ogg",
+     "sha256": "4c7643dbcd813eb614a56451652987d37ba587fac3309303aa0ab9a27d3a7e71",
+     "pack": "20 Sword Sound Effects",
+     "author": "StarNinjas",
+     "page": "https://opengameart.org/content/20-sword-sound-effects-attacks-and-clashes",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "blade_02.ogg",
+     "sha256": "c770afec8f62f14d3d082d5437c5cec28e2751d393df645ddd938eabc2588abd",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "blade_03.ogg",
+     "sha256": "2cd9e6926f4602a4350e703eeae4df520053e290f358ab692632d651ad368a7c",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "stones_02.ogg",
+     "sha256": "57dc6b85ee986e68ddc4b7fb2b41cc1c885151677d32439fdb299492a3103a65",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    }
+   ]
+  },
+  {
+   "kind": "r546Sp_ego_star",
+   "path": "assets/r4134/sfx/ego-star-1.ogg",
+   "use": "별이 솟음",
+   "bytes": 6717,
+   "sha256": "354277aef8ab2f3ecdb71faa738ecf2d8754d0107f9ed60092e3ab64a4f70242",
+   "before": 0.902,
+   "tone": 0.21,
+   "dur": 0.971,
+   "onsetMs": 14.9,
+   "peakDb": -11.1,
+   "riseMs": 58.3,
+   "low150": 0.0,
+   "harsh": 0.199,
+   "violations": [],
+   "clipped": 0,
+   "endDb": -91.6,
+   "sources": [
+    {
+     "file": "spell_02.ogg",
+     "sha256": "bf9c48b76921e56aa266172d969a2c08215d6ce0ffae7c3584f23fa05d3f8bd4",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "item_gem_04.ogg",
+     "sha256": "e12eb95d0458675c2692831454ed09c7a680de966e7c705ce67a7e12560aa73a",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "sword.10.ogg",
+     "sha256": "530bf3daac9e21ba7f8414291820bc8c26f3522ecbda8f00e6454b1cef74cd07",
+     "pack": "20 Sword Sound Effects",
+     "author": "StarNinjas",
+     "page": "https://opengameart.org/content/20-sword-sound-effects-attacks-and-clashes",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "Cure6.wav",
+     "sha256": "3e911fb26ce2fdfd98104ec08bf8a0f97175d4c08ba9eed991a2f5b67a187724",
+     "pack": "Cure Magic",
+     "author": "Someoneman",
+     "page": "https://opengameart.org/content/cure-magic",
+     "license": "CC0-1.0"
+    }
+   ]
+  },
+  {
+   "kind": "r546Sp_ego_abyss",
+   "path": "assets/r4134/sfx/ego-abyss-1.ogg",
+   "use": "끌려들어 울림",
+   "bytes": 6779,
+   "sha256": "f0dd83a05f6da87a816b42ec39e7909d9fa907b8938821d590e54e66a81f0870",
+   "before": 0.804,
+   "tone": 0.162,
+   "dur": 0.997,
+   "onsetMs": 96.0,
+   "peakDb": -10.9,
+   "riseMs": 164.1,
+   "low150": 0.0,
+   "harsh": 0.021,
+   "violations": [],
+   "clipped": 0,
+   "endDb": -62.2,
+   "sources": [
+    {
+     "file": "spell_fire_04.ogg",
+     "sha256": "64d653cd0cc6eb71bb45a1dfbba29eaa769ed5b663cce275082d6971e4f2ca8e",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "metal_sheet_06.ogg",
+     "sha256": "d420000a04be527a1cbd6ddf9f9d4a77e7929c8941364b2dc575c1254204a8c2",
+     "pack": "100 CC0 metal and wood SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/100-cc0-metal-and-wood-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "sword.9.ogg",
+     "sha256": "11d11e060c3172cf0573620e9c6f57855eca017c7ab4a995a1aa276f176eb4b7",
+     "pack": "20 Sword Sound Effects",
+     "author": "StarNinjas",
+     "page": "https://opengameart.org/content/20-sword-sound-effects-attacks-and-clashes",
+     "license": "CC0-1.0"
+    }
+   ]
+  },
+  {
+   "kind": "r546Sp_ego_repulse",
+   "path": "assets/r4134/sfx/ego-repulse-1.ogg",
+   "use": "터져 퍼짐",
+   "bytes": 6421,
+   "sha256": "405dc295354976ddd217c8dc699f445d35efbc43a2e49442d0723e921b31e589",
+   "before": 0.767,
+   "tone": 0.151,
+   "dur": 0.847,
+   "onsetMs": 11.9,
+   "peakDb": -11.2,
+   "riseMs": 104.5,
+   "low150": 0.0,
+   "harsh": 0.093,
+   "violations": [],
+   "clipped": 0,
+   "endDb": -67.6,
+   "sources": [
+    {
+     "file": "spell_01.ogg",
+     "sha256": "09821a53c418c5eeeac4fa25bada9d245e822fed302eeeae9ae4151522a45ae5",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "stones_03.ogg",
+     "sha256": "b86d143d7ef4974c2b97fda9e5d1861482646eec754e15935eeb3680ea0d71da",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "book_02.ogg",
+     "sha256": "a3f87cfd37a452231a05ceebf746ae2459849c2e20f7b244e4a9b7dbc1d9e76b",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "sword_clash.9.ogg",
+     "sha256": "aabd55ad99a1d171b50d741923077488a1021460fab35adf4fb7f36def49adc0",
+     "pack": "20 Sword Sound Effects",
+     "author": "StarNinjas",
+     "page": "https://opengameart.org/content/20-sword-sound-effects-attacks-and-clashes",
+     "license": "CC0-1.0"
+    }
+   ]
+  },
+  {
+   "kind": "r972_egoSlash",
+   "path": "assets/r4134/sfx/ego-slash-1.ogg",
+   "use": "짧은 붓질",
+   "bytes": 4461,
+   "sha256": "69050b7e04aa14453dc9a0f2615bdc5012a17f89dcb6c45a1854f32c9a7ca6b1",
+   "before": 0.758,
+   "tone": 0.293,
+   "dur": 0.237,
+   "onsetMs": 11.3,
+   "peakDb": -11.6,
+   "riseMs": 4.5,
+   "low150": 0.0,
+   "harsh": 0.0,
+   "violations": [],
+   "clipped": 0,
+   "endDb": -69.2,
+   "sources": [
+    {
+     "file": "blade_01.ogg",
+     "sha256": "caf7a7cb9b25cda4bd487c1d12d18b74a34bb18c816fd67277cf3c8d7ef32a3a",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "book_01.ogg",
+     "sha256": "39b2d652dc8de9d4100ae8a1d23364077fff39bf1c90009b0c0d72af8c47d0d4",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    }
+   ]
+  },
+  {
+   "kind": "r972_egoSlash",
+   "path": "assets/r4134/sfx/ego-slash-2.ogg",
+   "use": "짧은 붓질",
+   "bytes": 4487,
+   "sha256": "64aabdfb1a071bdebc4ac907050a30016efd55cdf6d717a6a9a5e2dcb9290542",
+   "before": 0.758,
+   "tone": 0.229,
+   "dur": 0.237,
+   "onsetMs": 12.8,
+   "peakDb": -11.6,
+   "riseMs": 1.4,
+   "low150": 0.0,
+   "harsh": 0.0,
+   "violations": [],
+   "clipped": 0,
+   "endDb": -48.9,
+   "sources": [
+    {
+     "file": "blade_01.ogg",
+     "sha256": "caf7a7cb9b25cda4bd487c1d12d18b74a34bb18c816fd67277cf3c8d7ef32a3a",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "book_04.ogg",
+     "sha256": "0696632485ed31406f22e97dd38e7f46826739c0ad792878969a44a6e38a260f",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    }
+   ]
+  },
+  {
+   "kind": "r972_egoSlashEnd",
+   "path": "assets/r4134/sfx/ego-slashend-1.ogg",
+   "use": "마지막 붓질",
+   "bytes": 5766,
+   "sha256": "fce70420d715deb11ec174a4b0c0067f71748eb58829ed0e1302beb86b55caf7",
+   "before": 0.955,
+   "tone": 0.361,
+   "dur": 0.617,
+   "onsetMs": 8.5,
+   "peakDb": -11.2,
+   "riseMs": 10.8,
+   "low150": 0.0,
+   "harsh": 0.28,
+   "violations": [],
+   "clipped": 0,
+   "endDb": -60.3,
+   "sources": [
+    {
+     "file": "sword.7.ogg",
+     "sha256": "66f2a2e63182fa14470a63fc4a862ff77fa861f69a6a41d8e9874c9853c2d9dd",
+     "pack": "20 Sword Sound Effects",
+     "author": "StarNinjas",
+     "page": "https://opengameart.org/content/20-sword-sound-effects-attacks-and-clashes",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "sword_clash.7.ogg",
+     "sha256": "6763e519e7b31250a78f514d2b8b4f4e73a3bb105c980844ea687d698364b80c",
+     "pack": "20 Sword Sound Effects",
+     "author": "StarNinjas",
+     "page": "https://opengameart.org/content/20-sword-sound-effects-attacks-and-clashes",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "book_01.ogg",
+     "sha256": "39b2d652dc8de9d4100ae8a1d23364077fff39bf1c90009b0c0d72af8c47d0d4",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    }
+   ]
+  },
+  {
+   "kind": "r546Atk_persona",
+   "path": "assets/r4134/sfx/per-atk-1.ogg",
+   "use": "숨결과 불씨",
+   "bytes": 5050,
+   "sha256": "c1fbc1495ec066d59b37354413c5213d179250b2b054749e9263d15ce18384d1",
+   "before": 0.754,
+   "tone": 0.137,
+   "dur": 0.417,
+   "onsetMs": 14.0,
+   "peakDb": -10.9,
+   "riseMs": 108.8,
+   "low150": 0.0,
+   "harsh": 0.068,
+   "violations": [],
+   "clipped": 0,
+   "endDb": -51.6,
+   "sources": [
+    {
+     "file": "spell_fire_06.ogg",
+     "sha256": "66fa753e8033d08f3837d6ef1706b0450297db68c0d4b21782a03fd9ae960d63",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "spit_02.ogg",
+     "sha256": "aa65f01311e914d2861f1992a4e59f431c03edcf020e09961e422728562a2657",
+     "pack": "80 CC0 creature SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-creature-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "creature_misc_07.ogg",
+     "sha256": "2b3ba62c004befe88418ef3286bceea9c6a59257fa6b75e7a010c2d4717141d6",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    }
+   ]
+  },
+  {
+   "kind": "r546Atk_persona",
+   "path": "assets/r4134/sfx/per-atk-2.ogg",
+   "use": "숨결과 불씨",
+   "bytes": 5067,
+   "sha256": "abe86f4ae2e72f89a1ee93f6420965c5f7d22d743c5dd19b6b2e6ce4c93626fc",
+   "before": 0.754,
+   "tone": 0.172,
+   "dur": 0.417,
+   "onsetMs": 7.8,
+   "peakDb": -11.0,
+   "riseMs": 47.5,
+   "low150": 0.0,
+   "harsh": 0.077,
+   "violations": [],
+   "clipped": 0,
+   "endDb": -55.8,
+   "sources": [
+    {
+     "file": "spell_fire_03.ogg",
+     "sha256": "2e4edee4ff8d7898198f1ab5213e086965e14a665cb947d53759505e28ddd3e4",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "spit_01.ogg",
+     "sha256": "11185484afda924711008f5e565d0baa5ebb271457c028b7e19b9ed487f8c6bd",
+     "pack": "80 CC0 creature SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-creature-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "creature_misc_08.ogg",
+     "sha256": "86dfb9bb5bf12a1af301ad6ad76ef35e29401240a7f93e37ccfd811770438c4c",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    }
+   ]
+  },
+  {
+   "kind": "r546Sp_persona_q",
+   "path": "assets/r4134/sfx/per-q-1.ogg",
+   "use": "거꾸로 부풀어 덮침",
+   "bytes": 7006,
+   "sha256": "b8ff8a97427c80e9a57c55856590c2860afc5f4f21ef3ae0657afc8535ad9733",
+   "before": 0.854,
+   "tone": 0.264,
+   "dur": 1.05,
+   "onsetMs": 251.9,
+   "peakDb": -11.1,
+   "riseMs": 340.6,
+   "low150": 0.0,
+   "harsh": 0.076,
+   "violations": [],
+   "clipped": 0,
+   "endDb": -57.1,
+   "sources": [
+    {
+     "file": "scream_02.ogg",
+     "sha256": "73aedfbcc7e5b3004507d5a79e95ae53954026036bf8d6f65aa0a4ca298dd372",
+     "pack": "80 CC0 creature SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-creature-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "spell_fire_06.ogg",
+     "sha256": "66fa753e8033d08f3837d6ef1706b0450297db68c0d4b21782a03fd9ae960d63",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "creature_hurt_02.ogg",
+     "sha256": "a4ea983e62ace874754c51d78239bd8b6532227119bd511c38fa827b2ccbca70",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "book_03.ogg",
+     "sha256": "f72e4af8172ae98eaa350892072120e79eb87f91448b99aeaaf1febe070fbb2e",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    }
+   ]
+  },
+  {
+   "kind": "r546Sp_persona_w",
+   "path": "assets/r4134/sfx/per-w-1.ogg",
+   "use": "악의가 갈라짐",
+   "bytes": 6672,
+   "sha256": "0d0a49559a75cb75e213b9448dc40406e8c11512f8e72fc7f32ce04b88115bd2",
+   "before": 0.714,
+   "tone": 0.143,
+   "dur": 0.897,
+   "onsetMs": 35.1,
+   "peakDb": -11.6,
+   "riseMs": 93.3,
+   "low150": 0.0,
+   "harsh": 0.104,
+   "violations": [],
+   "clipped": 0,
+   "endDb": -77.7,
+   "sources": [
+    {
+     "file": "bug_02.ogg",
+     "sha256": "7993707dcb082c4f9f297bec44f8aa276988d848f4cf10ea6046c1c45daee518",
+     "pack": "80 CC0 creature SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-creature-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "bug_03.ogg",
+     "sha256": "947dad474b93a2786455b1772184f79f4881cf8bf212353638a42f662c808b7b",
+     "pack": "80 CC0 creature SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-creature-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "spell_01.ogg",
+     "sha256": "09821a53c418c5eeeac4fa25bada9d245e822fed302eeeae9ae4151522a45ae5",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    }
+   ]
+  },
+  {
+   "kind": "r546Sp_persona_e",
+   "path": "assets/r4134/sfx/per-e-1.ogg",
+   "use": "일식",
+   "bytes": 7133,
+   "sha256": "fd3769dbaee37ea43daa9aa5de134c9d86e010d4f50f88c0f2c1fce82ce5b8fc",
+   "before": 0.975,
+   "tone": 0.187,
+   "dur": 1.05,
+   "onsetMs": 186.8,
+   "peakDb": -11.1,
+   "riseMs": 577.2,
+   "low150": 0.0,
+   "harsh": 0.038,
+   "violations": [],
+   "clipped": 0,
+   "endDb": -64.8,
+   "sources": [
+    {
+     "file": "spell_fire_03.ogg",
+     "sha256": "2e4edee4ff8d7898198f1ab5213e086965e14a665cb947d53759505e28ddd3e4",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "stones_03.ogg",
+     "sha256": "b86d143d7ef4974c2b97fda9e5d1861482646eec754e15935eeb3680ea0d71da",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "wood_slam_02.ogg",
+     "sha256": "73606869502682f640ebc0ab330c66801650a58a363f90c93c7882cd1abb587f",
+     "pack": "100 CC0 metal and wood SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/100-cc0-metal-and-wood-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "roar_03.ogg",
+     "sha256": "983396c808eb658ed3bd223ffaf9ea7f756dba7bc45ecc3fde117083026a4556",
+     "pack": "80 CC0 creature SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-creature-sfx",
+     "license": "CC0-1.0"
+    }
+   ]
+  },
+  {
+   "kind": "r546Sp_persona_r",
+   "path": "assets/r4134/sfx/per-r-1.ogg",
+   "use": "악의의 관통",
+   "bytes": 7411,
+   "sha256": "9adec9e57c0e723236b7a53430a6a2b2f2c290af47077489cd6ab086fc29a12a",
+   "before": 0.796,
+   "tone": 0.208,
+   "dur": 1.15,
+   "onsetMs": 18.3,
+   "peakDb": -11.0,
+   "riseMs": 20.5,
+   "low150": 0.0,
+   "harsh": 0.053,
+   "violations": [],
+   "clipped": 0,
+   "endDb": -69.1,
+   "sources": [
+    {
+     "file": "sword_clash.2.ogg",
+     "sha256": "e09f222b70d53f2967514d076e2ae50c21526ac640fe4919965f964af043da1a",
+     "pack": "20 Sword Sound Effects",
+     "author": "StarNinjas",
+     "page": "https://opengameart.org/content/20-sword-sound-effects-attacks-and-clashes",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "scream_01.ogg",
+     "sha256": "54da7bba4c4272b0b77dc3fe26a91d0a26d9280797fecb8197d716b47745eb85",
+     "pack": "80 CC0 creature SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-creature-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "spell_fire_05.ogg",
+     "sha256": "18025b21a4ecb3b41acc0dccb0697a8930262109ea198ff8c5ef0853d3ed1cfa",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "chain_03.ogg",
+     "sha256": "ae2247dc68aa85bca15d87355353b5858441644b6a65172e9659f4d0819b42d6",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    }
+   ]
+  },
+  {
+   "kind": "r546Sp_persona_repulse",
+   "path": "assets/r4134/sfx/per-repulse-1.ogg",
+   "use": "어두운 터짐",
+   "bytes": 6277,
+   "sha256": "e52dfa468066597944e1496126cf3c1d836fe4309656356d383eccfaabb9a5fc",
+   "before": 0.66,
+   "tone": 0.135,
+   "dur": 0.797,
+   "onsetMs": 14.6,
+   "peakDb": -10.9,
+   "riseMs": 234.3,
+   "low150": 0.0,
+   "harsh": 0.088,
+   "violations": [],
+   "clipped": 0,
+   "endDb": -77.6,
+   "sources": [
+    {
+     "file": "spell_01.ogg",
+     "sha256": "09821a53c418c5eeeac4fa25bada9d245e822fed302eeeae9ae4151522a45ae5",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "roar_03.ogg",
+     "sha256": "983396c808eb658ed3bd223ffaf9ea7f756dba7bc45ecc3fde117083026a4556",
+     "pack": "80 CC0 creature SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-creature-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "stones_02.ogg",
+     "sha256": "57dc6b85ee986e68ddc4b7fb2b41cc1c885151677d32439fdb299492a3103a65",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    }
+   ]
+  },
+  {
+   "kind": "r546Sp_persona_star",
+   "path": "assets/r4134/sfx/per-star-1.ogg",
+   "use": "낮게 쓸림",
+   "bytes": 6684,
+   "sha256": "3ca486812683e4d5e28f0fce4bfa140727cf2a323df484bf301865675dbaca84",
+   "before": 0.772,
+   "tone": 0.161,
+   "dur": 0.971,
+   "onsetMs": 65.7,
+   "peakDb": -11.2,
+   "riseMs": 296.9,
+   "low150": 0.0,
+   "harsh": 0.028,
+   "violations": [],
+   "clipped": 0,
+   "endDb": -85.7,
+   "sources": [
+    {
+     "file": "spell_fire_04.ogg",
+     "sha256": "64d653cd0cc6eb71bb45a1dfbba29eaa769ed5b663cce275082d6971e4f2ca8e",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "metal_falling_01.ogg",
+     "sha256": "84f68de4298918630f328087486619e4b80892f7655724f9d391af730b37cea0",
+     "pack": "100 CC0 metal and wood SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/100-cc0-metal-and-wood-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "breath.ogg",
+     "sha256": "d6ecfd092c261059701fe81581957ce6e67c1737978449bbd98ec6d4f30abb7f",
+     "pack": "80 CC0 creature SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-creature-sfx",
+     "license": "CC0-1.0"
+    }
+   ]
+  },
+  {
+   "kind": "r546Sp_persona_abyss",
+   "path": "assets/r4134/sfx/per-abyss-1.ogg",
+   "use": "깊은 으르렁",
+   "bytes": 6978,
+   "sha256": "b5ac3a15e2efe82c815861fca82e5e390af81d3b4d3963f2f45fc72bc5df374d",
+   "before": 0.653,
+   "tone": 0.134,
+   "dur": 1.05,
+   "onsetMs": 157.2,
+   "peakDb": -11.5,
+   "riseMs": 444.4,
+   "low150": 0.0,
+   "harsh": 0.094,
+   "violations": [],
+   "clipped": 0,
+   "endDb": -66.2,
+   "sources": [
+    {
+     "file": "book_03.ogg",
+     "sha256": "f72e4af8172ae98eaa350892072120e79eb87f91448b99aeaaf1febe070fbb2e",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "roar_03.ogg",
+     "sha256": "983396c808eb658ed3bd223ffaf9ea7f756dba7bc45ecc3fde117083026a4556",
+     "pack": "80 CC0 creature SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-creature-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "spell_fire_06.ogg",
+     "sha256": "66fa753e8033d08f3837d6ef1706b0450297db68c0d4b21782a03fd9ae960d63",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "monster_02.ogg",
+     "sha256": "2f590aec7086b2327a141ec71d5e8b8e83524a30e6b9baf3be2784f4adb153b3",
+     "pack": "80 CC0 creature SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-creature-sfx",
+     "license": "CC0-1.0"
+    }
+   ]
+  },
+  {
+   "kind": "r546Sp_persona_violetCharge",
+   "path": "assets/r4134/sfx/per-violet-charge-1.ogg",
+   "use": "조여 오름",
+   "bytes": 6860,
+   "sha256": "c188e1a5c48ec3ee8fa7ba422412e53f4b741db989f1428beedb20d7d226409e",
+   "before": 0.603,
+   "tone": 0.145,
+   "dur": 1.1,
+   "onsetMs": 274.9,
+   "peakDb": -11.4,
+   "riseMs": 724.3,
+   "low150": 0.0,
+   "harsh": 0.1,
+   "violations": [],
+   "clipped": 0,
+   "endDb": -170.4,
+   "sources": [
+    {
+     "file": "spell_fire_03.ogg",
+     "sha256": "2e4edee4ff8d7898198f1ab5213e086965e14a665cb947d53759505e28ddd3e4",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "alien_05.ogg",
+     "sha256": "7f6414bd745b244af6f24f7bd2d58b0d7cd1c670ea389e122a750bc588ce7134",
+     "pack": "80 CC0 creature SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-creature-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "chain_03.ogg",
+     "sha256": "ae2247dc68aa85bca15d87355353b5858441644b6a65172e9659f4d0819b42d6",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    }
+   ]
+  },
+  {
+   "kind": "r546Sp_persona_violetFire",
+   "path": "assets/r4134/sfx/per-violet-fire-1.ogg",
+   "use": "꿰뚫는 불",
+   "bytes": 7384,
+   "sha256": "12ff5d8363a99650938cad8522df2ab7bd16bc1052fe116851f039b6fbc78e6c",
+   "before": 0.716,
+   "tone": 0.108,
+   "dur": 1.15,
+   "onsetMs": 14.6,
+   "peakDb": -11.0,
+   "riseMs": 56.7,
+   "low150": 0.0,
+   "harsh": 0.1,
+   "violations": [],
+   "clipped": 0,
+   "endDb": -77.5,
+   "sources": [
+    {
+     "file": "spell_01.ogg",
+     "sha256": "09821a53c418c5eeeac4fa25bada9d245e822fed302eeeae9ae4151522a45ae5",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "spell_fire_06.ogg",
+     "sha256": "66fa753e8033d08f3837d6ef1706b0450297db68c0d4b21782a03fd9ae960d63",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "monster_02.ogg",
+     "sha256": "2f590aec7086b2327a141ec71d5e8b8e83524a30e6b9baf3be2784f4adb153b3",
+     "pack": "80 CC0 creature SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-creature-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "sword_clash.8.ogg",
+     "sha256": "1466349e10779cfede4538657031bd87f3757d6cf5139cfad6552fa859007172",
+     "pack": "20 Sword Sound Effects",
+     "author": "StarNinjas",
+     "page": "https://opengameart.org/content/20-sword-sound-effects-attacks-and-clashes",
+     "license": "CC0-1.0"
+    }
+   ]
+  },
+  {
+   "kind": "r546Sp_persona_meteor",
+   "path": "assets/r4134/sfx/per-meteor-1.ogg",
+   "use": "떨어져 부딪침",
+   "bytes": 7078,
+   "sha256": "bd35cfc7c6fbfe843b23ec8a0ff3552a58002de93bb14abf7a7b915db07dd2a7",
+   "before": 0.532,
+   "tone": 0.122,
+   "dur": 1.1,
+   "onsetMs": 288.3,
+   "peakDb": -10.9,
+   "riseMs": 583.9,
+   "low150": 0.0,
+   "harsh": 0.041,
+   "violations": [],
+   "clipped": 0,
+   "endDb": -61.6,
+   "sources": [
+    {
+     "file": "spell_fire_01.ogg",
+     "sha256": "02fa3a2c6e79e868e546802f45127c5cdda69aba6d5a24ac997ea66f81a816cb",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "stones_03.ogg",
+     "sha256": "b86d143d7ef4974c2b97fda9e5d1861482646eec754e15935eeb3680ea0d71da",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "wood_slam_03.ogg",
+     "sha256": "fe61f296255b041c3bad6bbde0c7cf1325965b252d03833fe35deebaa7a1bd76",
+     "pack": "100 CC0 metal and wood SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/100-cc0-metal-and-wood-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "spell_fire_06.ogg",
+     "sha256": "66fa753e8033d08f3837d6ef1706b0450297db68c0d4b21782a03fd9ae960d63",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    }
+   ]
+  },
+  {
+   "kind": "r972_perGravity",
+   "path": "assets/r4134/sfx/per-gravity-1.ogg",
+   "use": "짓누르는 박동",
+   "bytes": 4583,
+   "sha256": "bf5a8431c3c8814ae600a57aaf830c1f4a685b2fce682736abc529a6333fe417",
+   "before": 0.812,
+   "tone": 0.353,
+   "dur": 0.283,
+   "onsetMs": 13.1,
+   "peakDb": -11.3,
+   "riseMs": 2.2,
+   "low150": 0.0,
+   "harsh": 0.135,
+   "violations": [],
+   "clipped": 0,
+   "endDb": -106.3,
+   "sources": [
+    {
+     "file": "spit_03.ogg",
+     "sha256": "dcc68b992278e58fc51776b23b4cf04a28f7d660c58fd5514b35cb3f0936277c",
+     "pack": "80 CC0 creature SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-creature-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "item_stone_02.ogg",
+     "sha256": "bc9d36c83f44415b16411878f460a5005bea1ede42259daeb179f59d82a754b5",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    }
+   ]
+  },
+  {
+   "kind": "r972_perGravity",
+   "path": "assets/r4134/sfx/per-gravity-2.ogg",
+   "use": "짓누르는 박동",
+   "bytes": 4532,
+   "sha256": "7e0e3a574a203c6610ab303a6acfd0686634c5bde892bfbe68038d302ef34b3a",
+   "before": 0.812,
+   "tone": 0.402,
+   "dur": 0.257,
+   "onsetMs": 5.6,
+   "peakDb": -10.8,
+   "riseMs": 11.9,
+   "low150": 0.0,
+   "harsh": 0.203,
+   "violations": [],
+   "clipped": 0,
+   "endDb": -64.7,
+   "sources": [
+    {
+     "file": "spit_01.ogg",
+     "sha256": "11185484afda924711008f5e565d0baa5ebb271457c028b7e19b9ed487f8c6bd",
+     "pack": "80 CC0 creature SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-creature-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "item_stone_04.ogg",
+     "sha256": "bfd2516d62b68f9c0fa02ad2924065b4d7dadbb2fba04e229da774df75ea45b6",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    }
+   ]
+  },
+  {
+   "kind": "r788BAtk_baekion",
+   "path": "assets/r4134/sfx/atk-baekion-1.ogg",
+   "use": "수술칼",
+   "bytes": 6066,
+   "sha256": "923db5a577db819af5be2f82203881ba274bf844aff28f3a0059b36151b08307",
+   "before": 0.875,
+   "tone": 0.217,
+   "dur": 0.771,
+   "onsetMs": 13.5,
+   "peakDb": -11.0,
+   "riseMs": 413.9,
+   "low150": 0.0,
+   "harsh": 0.252,
+   "violations": [],
+   "clipped": 0,
+   "endDb": -115.1,
+   "sources": [
+    {
+     "file": "tools_05.ogg",
+     "sha256": "32e51e074cfbf11c1bef75ad827ffd07be6215ced153d6a7eda7954703c193ce",
+     "pack": "100 CC0 metal and wood SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/100-cc0-metal-and-wood-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "blade_02.ogg",
+     "sha256": "c770afec8f62f14d3d082d5437c5cec28e2751d393df645ddd938eabc2588abd",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "chain_02.ogg",
+     "sha256": "dd3b753e54fd4e6ed94c36231d1950fafd681ff4a93462cfa3980099a6454ecb",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    }
+   ]
+  },
+  {
+   "kind": "r788BAtk_baekion",
+   "path": "assets/r4134/sfx/atk-baekion-2.ogg",
+   "use": "수술칼",
+   "bytes": 6061,
+   "sha256": "85917355d2a0076b986f1f06cf1843d11c72372c6f563aaab0ec24caba61c165",
+   "before": 0.875,
+   "tone": 0.223,
+   "dur": 0.771,
+   "onsetMs": 18.3,
+   "peakDb": -10.9,
+   "riseMs": 77.8,
+   "low150": 0.0,
+   "harsh": 0.14,
+   "violations": [],
+   "clipped": 0,
+   "endDb": -115.8,
+   "sources": [
+    {
+     "file": "tools_08.ogg",
+     "sha256": "7b12fb3f6e7eb4207e76809cc8b875bbd9161b1b340a3f13349023ed127e109d",
+     "pack": "100 CC0 metal and wood SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/100-cc0-metal-and-wood-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "blade_03.ogg",
+     "sha256": "2cd9e6926f4602a4350e703eeae4df520053e290f358ab692632d651ad368a7c",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "chain_01.ogg",
+     "sha256": "d376caf0f61384b1d2e0b447f64f06be56d0ee0622ba70dd01cfdd78b3a10687",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    }
+   ]
+  },
+  {
+   "kind": "r788BHit_baekion",
+   "path": "assets/r4134/sfx/hit-baekion-1.ogg",
+   "use": "신음과 수술칼",
+   "bytes": 5129,
+   "sha256": "837dcf7914dc4606640490992da34ab27ae32807f93b5b779ee64528dd871537",
+   "before": 0.902,
+   "tone": 0.203,
+   "dur": 0.447,
+   "onsetMs": 8.6,
+   "peakDb": -11.3,
+   "riseMs": 5.9,
+   "low150": 0.0,
+   "harsh": 0.063,
+   "violations": [],
+   "clipped": 0,
+   "endDb": -73.3,
+   "sources": [
+    {
+     "file": "cough_01.ogg",
+     "sha256": "ab4335a796373e46114e56ea9b8f2d5e3592d7f6e76c22c8b29b3aa985e8831c",
+     "pack": "80 CC0 creature SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-creature-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "tools_11.ogg",
+     "sha256": "04a8867b10ef3b694891cd3260747e7970de4eb0dea8db32f7935f24f44482a0",
+     "pack": "100 CC0 metal and wood SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/100-cc0-metal-and-wood-sfx",
+     "license": "CC0-1.0"
+    }
+   ]
+  },
+  {
+   "kind": "r788BHit_baekion",
+   "path": "assets/r4134/sfx/hit-baekion-2.ogg",
+   "use": "신음과 수술칼",
+   "bytes": 5148,
+   "sha256": "100687b8dd22b8e8797ab05a758172f3179c93ab85514e33f14ab2fb5533223a",
+   "before": 0.902,
+   "tone": 0.366,
+   "dur": 0.447,
+   "onsetMs": 8.2,
+   "peakDb": -10.9,
+   "riseMs": 18.2,
+   "low150": 0.0,
+   "harsh": 0.103,
+   "violations": [],
+   "clipped": 0,
+   "endDb": -61.3,
+   "sources": [
+    {
+     "file": "cough_02.ogg",
+     "sha256": "df56e706c69183587dbf6750bf4d5df528051456cd4a838bb1171d5dbb29fcc9",
+     "pack": "80 CC0 creature SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-creature-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "tools_06.ogg",
+     "sha256": "a8ca49d4c86d295c983312b8859d4620db4fdf198142f3e6defe71db615c1acd",
+     "pack": "100 CC0 metal and wood SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/100-cc0-metal-and-wood-sfx",
+     "license": "CC0-1.0"
+    }
+   ]
+  },
+  {
+   "kind": "r788BHit_baekion",
+   "path": "assets/r4134/sfx/hit-baekion-3.ogg",
+   "use": "신음과 수술칼",
+   "bytes": 5086,
+   "sha256": "f7882c7ffb07efff392d8a9c69372caaa8a4530cd037373edeca4750fd296d68",
+   "before": 0.902,
+   "tone": 0.236,
+   "dur": 0.447,
+   "onsetMs": 16.4,
+   "peakDb": -10.8,
+   "riseMs": 13.2,
+   "low150": 0.0,
+   "harsh": 0.033,
+   "violations": [],
+   "clipped": 0,
+   "endDb": -68.2,
+   "sources": [
+    {
+     "file": "cough_03.ogg",
+     "sha256": "1c307cd83cbda1f6860ed496e41ac27f105be801f168a22e6e359d3f9e563bb5",
+     "pack": "80 CC0 creature SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-creature-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "tools_10.ogg",
+     "sha256": "0ed377175537e140950a7656012d991910135925c8f2df93d6ed60819e51eedd",
+     "pack": "100 CC0 metal and wood SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/100-cc0-metal-and-wood-sfx",
+     "license": "CC0-1.0"
+    }
+   ]
+  },
+  {
+   "kind": "r788BAtk_gate06",
+   "path": "assets/r4134/sfx/atk-gate06-1.ogg",
+   "use": "돌문이 밀려옴",
+   "bytes": 6125,
+   "sha256": "6abca386d649cc4691d676d300e29499b8632243dd4380553904fc7381ab57b9",
+   "before": 0.801,
+   "tone": 0.153,
+   "dur": 0.747,
+   "onsetMs": 13.3,
+   "peakDb": -11.3,
+   "riseMs": 3.4,
+   "low150": 0.0,
+   "harsh": 0.03,
+   "violations": [],
+   "clipped": 0,
+   "endDb": -74.8,
+   "sources": [
+    {
+     "file": "stones_02.ogg",
+     "sha256": "57dc6b85ee986e68ddc4b7fb2b41cc1c885151677d32439fdb299492a3103a65",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "metal_sheet_06.ogg",
+     "sha256": "d420000a04be527a1cbd6ddf9f9d4a77e7929c8941364b2dc575c1254204a8c2",
+     "pack": "100 CC0 metal and wood SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/100-cc0-metal-and-wood-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "wood_slam_02.ogg",
+     "sha256": "73606869502682f640ebc0ab330c66801650a58a363f90c93c7882cd1abb587f",
+     "pack": "100 CC0 metal and wood SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/100-cc0-metal-and-wood-sfx",
+     "license": "CC0-1.0"
+    }
+   ]
+  },
+  {
+   "kind": "r788BAtk_gate06",
+   "path": "assets/r4134/sfx/atk-gate06-2.ogg",
+   "use": "돌문이 밀려옴",
+   "bytes": 6229,
+   "sha256": "d63d3a401aa4d78568f793ce27ac85b4e625898a2728e601ea22af711bf2c995",
+   "before": 0.801,
+   "tone": 0.207,
+   "dur": 0.747,
+   "onsetMs": 14.1,
+   "peakDb": -11.0,
+   "riseMs": 5.9,
+   "low150": 0.0,
+   "harsh": 0.024,
+   "violations": [],
+   "clipped": 0,
+   "endDb": -78.3,
+   "sources": [
+    {
+     "file": "stones_01.ogg",
+     "sha256": "d11ce95031c2c36ae2a00979620fa95a7a3f5c6d6f2ac86962ed292aa556be8d",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "metal_sheet_03.ogg",
+     "sha256": "f7938996a1271dcd4e54e0b3fcbbbaa9960ec93dcc745dd4d0dbd7d300b0a9bc",
+     "pack": "100 CC0 metal and wood SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/100-cc0-metal-and-wood-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "wood_slam_03.ogg",
+     "sha256": "fe61f296255b041c3bad6bbde0c7cf1325965b252d03833fe35deebaa7a1bd76",
+     "pack": "100 CC0 metal and wood SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/100-cc0-metal-and-wood-sfx",
+     "license": "CC0-1.0"
+    }
+   ]
+  },
+  {
+   "kind": "r788BHit_gate06",
+   "path": "assets/r4134/sfx/hit-gate06-1.ogg",
+   "use": "돌과 쇠",
+   "bytes": 5082,
+   "sha256": "fe7cd41891170960a23b2edaba8a8a1960de08db5637335ea26b2faf8fd51151",
+   "before": 0.897,
+   "tone": 0.228,
+   "dur": 0.447,
+   "onsetMs": 11.2,
+   "peakDb": -11.0,
+   "riseMs": 4.6,
+   "low150": 0.0,
+   "harsh": 0.117,
+   "violations": [],
+   "clipped": 0,
+   "endDb": -85.5,
+   "sources": [
+    {
+     "file": "item_stone_02.ogg",
+     "sha256": "bc9d36c83f44415b16411878f460a5005bea1ede42259daeb179f59d82a754b5",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "metal_sheet_01.ogg",
+     "sha256": "114002a50404928b5e257d1d188d1da5f197c251868ef37182e9aba15bca7a72",
+     "pack": "100 CC0 metal and wood SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/100-cc0-metal-and-wood-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "wood_hit_02.ogg",
+     "sha256": "533144d0633e756d91a7ee6d3a1f00bed81ad85d221232c5e4812e4fd7b14177",
+     "pack": "100 CC0 metal and wood SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/100-cc0-metal-and-wood-sfx",
+     "license": "CC0-1.0"
+    }
+   ]
+  },
+  {
+   "kind": "r788BHit_gate06",
+   "path": "assets/r4134/sfx/hit-gate06-2.ogg",
+   "use": "돌과 쇠",
+   "bytes": 5308,
+   "sha256": "56a8e4f2f5aae2eb867b60c30f7a354fd647d4b81f3278cf2cc5553ed4eb0291",
+   "before": 0.897,
+   "tone": 0.185,
+   "dur": 0.447,
+   "onsetMs": 10.6,
+   "peakDb": -11.1,
+   "riseMs": 237.4,
+   "low150": 0.0,
+   "harsh": 0.196,
+   "violations": [],
+   "clipped": 0,
+   "endDb": -74.9,
+   "sources": [
+    {
+     "file": "item_stone_03.ogg",
+     "sha256": "91bc96742252fedcfed2b664f03336c33f6ffbc2039ba6fcaada32b9bb758da6",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "metal_sheet_02.ogg",
+     "sha256": "152604697b4a7e36f7b0644bb4ffc9fbb96831c2387313e9e14c732068420606",
+     "pack": "100 CC0 metal and wood SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/100-cc0-metal-and-wood-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "wood_hit_02.ogg",
+     "sha256": "533144d0633e756d91a7ee6d3a1f00bed81ad85d221232c5e4812e4fd7b14177",
+     "pack": "100 CC0 metal and wood SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/100-cc0-metal-and-wood-sfx",
+     "license": "CC0-1.0"
+    }
+   ]
+  },
+  {
+   "kind": "r788BHit_gate06",
+   "path": "assets/r4134/sfx/hit-gate06-3.ogg",
+   "use": "돌과 쇠",
+   "bytes": 5139,
+   "sha256": "710018bc2056ef2cffc0c868a17044bc9ea47522826a25ee07981b736c9f271a",
+   "before": 0.897,
+   "tone": 0.241,
+   "dur": 0.447,
+   "onsetMs": 11.6,
+   "peakDb": -11.1,
+   "riseMs": 4.7,
+   "low150": 0.0,
+   "harsh": 0.319,
+   "violations": [],
+   "clipped": 0,
+   "endDb": -85.9,
+   "sources": [
+    {
+     "file": "item_stone_04.ogg",
+     "sha256": "bfd2516d62b68f9c0fa02ad2924065b4d7dadbb2fba04e229da774df75ea45b6",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "metal_sheet_04.ogg",
+     "sha256": "4c3a2db2940ce846d745fea57407dd8644e60dc15ecc203dee2d02713ebb2fd4",
+     "pack": "100 CC0 metal and wood SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/100-cc0-metal-and-wood-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "wood_hit_02.ogg",
+     "sha256": "533144d0633e756d91a7ee6d3a1f00bed81ad85d221232c5e4812e4fd7b14177",
+     "pack": "100 CC0 metal and wood SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/100-cc0-metal-and-wood-sfx",
+     "license": "CC0-1.0"
+    }
+   ]
+  },
+  {
+   "kind": "r788BAtk_siren",
+   "path": "assets/r4134/sfx/atk-siren-1.ogg",
+   "use": "물속의 비명",
+   "bytes": 6050,
+   "sha256": "a7511662305d697f9417dc5ecd5c523065c82791f2dbe58b788b96e9c518e80e",
+   "before": 0.884,
+   "tone": 0.2,
+   "dur": 0.747,
+   "onsetMs": 13.2,
+   "peakDb": -11.1,
+   "riseMs": 36.1,
+   "low150": 0.0,
+   "harsh": 0.044,
+   "violations": [],
+   "clipped": 0,
+   "endDb": -59.0,
+   "sources": [
+    {
+     "file": "scream_02.ogg",
+     "sha256": "73aedfbcc7e5b3004507d5a79e95ae53954026036bf8d6f65aa0a4ca298dd372",
+     "pack": "80 CC0 creature SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-creature-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "creature_slime_04.ogg",
+     "sha256": "720c15c73a7fae29a02a9cd3cb5b9940ae8213e4b50f8deb0c531796289290d9",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "burble_02.ogg",
+     "sha256": "7cc51b6cf28a5d0ac13f34e54cb18ebb8d2b66aa144281d321d0af826f56a85b",
+     "pack": "80 CC0 creature SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-creature-sfx",
+     "license": "CC0-1.0"
+    }
+   ]
+  },
+  {
+   "kind": "r788BAtk_siren",
+   "path": "assets/r4134/sfx/atk-siren-2.ogg",
+   "use": "물속의 비명",
+   "bytes": 6027,
+   "sha256": "27fd84e2957b9806e04eb9214d0196fbd5362f8e71b1e760c693727231a78d29",
+   "before": 0.884,
+   "tone": 0.214,
+   "dur": 0.747,
+   "onsetMs": 10.7,
+   "peakDb": -10.9,
+   "riseMs": 160.1,
+   "low150": 0.0,
+   "harsh": 0.016,
+   "violations": [],
+   "clipped": 0,
+   "endDb": -57.9,
+   "sources": [
+    {
+     "file": "scream_01.ogg",
+     "sha256": "54da7bba4c4272b0b77dc3fe26a91d0a26d9280797fecb8197d716b47745eb85",
+     "pack": "80 CC0 creature SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-creature-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "creature_slime_03.ogg",
+     "sha256": "0edd014144dbce5ff0386647c25e0c206ae3b382a16683240ab188bd926da8eb",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "burble_01.ogg",
+     "sha256": "f4c27a1839ef9e82d29e1bb175c0ebf73c65b6839b2914108d0c219fc1f42445",
+     "pack": "80 CC0 creature SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-creature-sfx",
+     "license": "CC0-1.0"
+    }
+   ]
+  },
+  {
+   "kind": "r788BHit_siren",
+   "path": "assets/r4134/sfx/hit-siren-1.ogg",
+   "use": "물속의 신음",
+   "bytes": 5047,
+   "sha256": "20e6965bb5557c654c988c18160cd6878d32beaa77b69356a2cd31e295cf57cb",
+   "before": 0.646,
+   "tone": 0.144,
+   "dur": 0.447,
+   "onsetMs": 9.0,
+   "peakDb": -11.4,
+   "riseMs": 24.4,
+   "low150": 0.0,
+   "harsh": 0.04,
+   "violations": [],
+   "clipped": 0,
+   "endDb": -60.2,
+   "sources": [
+    {
+     "file": "hurt_01.ogg",
+     "sha256": "619f9f2b4bc6cb013b4a62d0ef515a11e4be3a73c9d78c7c12ec5669b166d2cd",
+     "pack": "80 CC0 creature SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-creature-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "creature_slime_01.ogg",
+     "sha256": "746d6ef073abfadd43fe184c50c6a2528350d4f566f2c0f54cd51ff0eb665118",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    }
+   ]
+  },
+  {
+   "kind": "r788BHit_siren",
+   "path": "assets/r4134/sfx/hit-siren-2.ogg",
+   "use": "물속의 신음",
+   "bytes": 5093,
+   "sha256": "e9ae3cf299f0dc999258d4b44aeeacdabdd18e642a4594222732c5aa7d87ea22",
+   "before": 0.646,
+   "tone": 0.167,
+   "dur": 0.447,
+   "onsetMs": 11.2,
+   "peakDb": -11.0,
+   "riseMs": 12.3,
+   "low150": 0.0,
+   "harsh": 0.032,
+   "violations": [],
+   "clipped": 0,
+   "endDb": -74.5,
+   "sources": [
+    {
+     "file": "scream_02.ogg",
+     "sha256": "73aedfbcc7e5b3004507d5a79e95ae53954026036bf8d6f65aa0a4ca298dd372",
+     "pack": "80 CC0 creature SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-creature-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "creature_slime_03.ogg",
+     "sha256": "0edd014144dbce5ff0386647c25e0c206ae3b382a16683240ab188bd926da8eb",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    }
+   ]
+  },
+  {
+   "kind": "r788BHit_siren",
+   "path": "assets/r4134/sfx/hit-siren-3.ogg",
+   "use": "물속의 신음",
+   "bytes": 5069,
+   "sha256": "9b14d024d02fb80996dd7c5a6c825f443a1d079b510043212bc12f9b9ff5f92a",
+   "before": 0.646,
+   "tone": 0.149,
+   "dur": 0.447,
+   "onsetMs": 14.0,
+   "peakDb": -11.0,
+   "riseMs": 30.6,
+   "low150": 0.0,
+   "harsh": 0.095,
+   "violations": [],
+   "clipped": 0,
+   "endDb": -73.7,
+   "sources": [
+    {
+     "file": "hurt_01.ogg",
+     "sha256": "619f9f2b4bc6cb013b4a62d0ef515a11e4be3a73c9d78c7c12ec5669b166d2cd",
+     "pack": "80 CC0 creature SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-creature-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "creature_slime_04.ogg",
+     "sha256": "720c15c73a7fae29a02a9cd3cb5b9940ae8213e4b50f8deb0c531796289290d9",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    }
+   ]
+  },
+  {
+   "kind": "r788BDie_lucifer",
+   "path": "assets/r4134/sfx/die-lucifer-1.ogg",
+   "use": "날개와 유리가 부서짐",
+   "bytes": 7254,
+   "sha256": "7d875540b1c94e27d4981c80d3bd95bfaa796a34bb919547b818587b2b6fc6ea",
+   "before": 0.857,
+   "tone": 0.174,
+   "dur": 1.1,
+   "onsetMs": 16.6,
+   "peakDb": -11.2,
+   "riseMs": 34.6,
+   "low150": 0.0,
+   "harsh": 0.055,
+   "violations": [],
+   "clipped": 0,
+   "endDb": -66.7,
+   "sources": [
+    {
+     "file": "sword_clash.3.ogg",
+     "sha256": "6c588bc79b7e4fe202e3b65fa849954d684d2d2342f6ad04813540854c421663",
+     "pack": "20 Sword Sound Effects",
+     "author": "StarNinjas",
+     "page": "https://opengameart.org/content/20-sword-sound-effects-attacks-and-clashes",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "scream_01.ogg",
+     "sha256": "54da7bba4c4272b0b77dc3fe26a91d0a26d9280797fecb8197d716b47745eb85",
+     "pack": "80 CC0 creature SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-creature-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "item_gem_04.ogg",
+     "sha256": "e12eb95d0458675c2692831454ed09c7a680de966e7c705ce67a7e12560aa73a",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "book_02.ogg",
+     "sha256": "a3f87cfd37a452231a05ceebf746ae2459849c2e20f7b244e4a9b7dbc1d9e76b",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    }
+   ]
+  },
+  {
+   "kind": "r788BDie_lucifer",
+   "path": "assets/r4134/sfx/die-lucifer-2.ogg",
+   "use": "날개와 유리가 부서짐",
+   "bytes": 7077,
+   "sha256": "0cf853275f9599bfa4b9a6c4c7c79f8e07b34a38c6a46d0c833cc347a1390ae8",
+   "before": 0.857,
+   "tone": 0.207,
+   "dur": 1.1,
+   "onsetMs": 34.5,
+   "peakDb": -11.5,
+   "riseMs": 578.7,
+   "low150": 0.0,
+   "harsh": 0.105,
+   "violations": [],
+   "clipped": 0,
+   "endDb": -71.8,
+   "sources": [
+    {
+     "file": "sword_clash.6.ogg",
+     "sha256": "4c7643dbcd813eb614a56451652987d37ba587fac3309303aa0ab9a27d3a7e71",
+     "pack": "20 Sword Sound Effects",
+     "author": "StarNinjas",
+     "page": "https://opengameart.org/content/20-sword-sound-effects-attacks-and-clashes",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "scream_02.ogg",
+     "sha256": "73aedfbcc7e5b3004507d5a79e95ae53954026036bf8d6f65aa0a4ca298dd372",
+     "pack": "80 CC0 creature SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-creature-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "item_gem_03.ogg",
+     "sha256": "7b29674b7c8fb0069814623d86fa56a3f370eedcde73d5ce1ecc7339be3a3cba",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "book_04.ogg",
+     "sha256": "0696632485ed31406f22e97dd38e7f46826739c0ad792878969a44a6e38a260f",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    }
+   ]
+  },
+  {
+   "kind": "r788BHit_bluelight",
+   "path": "assets/r4134/sfx/hit-bluelight-1.ogg",
+   "use": "불빛이 흔들림",
+   "bytes": 5050,
+   "sha256": "b4ad678d057b21a01b6a8629d3fdf8ca50598c81649b6ffba934189dc0dad914",
+   "before": 0.813,
+   "tone": 0.234,
+   "dur": 0.447,
+   "onsetMs": 15.1,
+   "peakDb": -10.7,
+   "riseMs": 9.7,
+   "low150": 0.0,
+   "harsh": 0.306,
+   "violations": [],
+   "clipped": 0,
+   "endDb": -81.0,
+   "sources": [
+    {
+     "file": "spell_02.ogg",
+     "sha256": "bf9c48b76921e56aa266172d969a2c08215d6ce0ffae7c3584f23fa05d3f8bd4",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "item_stone_04.ogg",
+     "sha256": "bfd2516d62b68f9c0fa02ad2924065b4d7dadbb2fba04e229da774df75ea45b6",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "breath.ogg",
+     "sha256": "d6ecfd092c261059701fe81581957ce6e67c1737978449bbd98ec6d4f30abb7f",
+     "pack": "80 CC0 creature SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-creature-sfx",
+     "license": "CC0-1.0"
+    }
+   ]
+  },
+  {
+   "kind": "r788BHit_bluelight",
+   "path": "assets/r4134/sfx/hit-bluelight-2.ogg",
+   "use": "불빛이 흔들림",
+   "bytes": 5061,
+   "sha256": "2b080e1020db57bdf8ffcee3d9644b08888f600531e72198a86ba1e88fb9fb4f",
+   "before": 0.813,
+   "tone": 0.239,
+   "dur": 0.447,
+   "onsetMs": 14.4,
+   "peakDb": -11.1,
+   "riseMs": 8.3,
+   "low150": 0.0,
+   "harsh": 0.228,
+   "violations": [],
+   "clipped": 0,
+   "endDb": -80.3,
+   "sources": [
+    {
+     "file": "spell_02.ogg",
+     "sha256": "bf9c48b76921e56aa266172d969a2c08215d6ce0ffae7c3584f23fa05d3f8bd4",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "item_stone_02.ogg",
+     "sha256": "bc9d36c83f44415b16411878f460a5005bea1ede42259daeb179f59d82a754b5",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "breath.ogg",
+     "sha256": "d6ecfd092c261059701fe81581957ce6e67c1737978449bbd98ec6d4f30abb7f",
+     "pack": "80 CC0 creature SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-creature-sfx",
+     "license": "CC0-1.0"
+    }
+   ]
+  },
+  {
+   "kind": "r788BHit_bluelight",
+   "path": "assets/r4134/sfx/hit-bluelight-3.ogg",
+   "use": "불빛이 흔들림",
+   "bytes": 5150,
+   "sha256": "6fd3ea60ded03ccf97078e7c17e9ff50b4c928649a624e8aa6dcd54b09ad0027",
+   "before": 0.813,
+   "tone": 0.213,
+   "dur": 0.472,
+   "onsetMs": 15.5,
+   "peakDb": -11.2,
+   "riseMs": 7.5,
+   "low150": 0.0,
+   "harsh": 0.232,
+   "violations": [],
+   "clipped": 0,
+   "endDb": -120.4,
+   "sources": [
+    {
+     "file": "spell_02.ogg",
+     "sha256": "bf9c48b76921e56aa266172d969a2c08215d6ce0ffae7c3584f23fa05d3f8bd4",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "metal_spring_01.ogg",
+     "sha256": "bc7d84bf0353ef884c62dc0a9ef29e05864d452ac8509a40e125fb9d7507f98f",
+     "pack": "100 CC0 metal and wood SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/100-cc0-metal-and-wood-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "breath.ogg",
+     "sha256": "d6ecfd092c261059701fe81581957ce6e67c1737978449bbd98ec6d4f30abb7f",
+     "pack": "80 CC0 creature SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-creature-sfx",
+     "license": "CC0-1.0"
+    }
+   ]
+  },
+  {
+   "kind": "r789MAtk_mercypriest",
+   "path": "assets/r4134/sfx/atk-mercypriest-1.ogg",
+   "use": "거울이 번뜩임",
+   "bytes": 5798,
+   "sha256": "00284215836de9edc73fce7cae85e1408666c189d49fbcda4cb06a231097a14c",
+   "before": 0.746,
+   "tone": 0.226,
+   "dur": 0.597,
+   "onsetMs": 11.6,
+   "peakDb": -10.9,
+   "riseMs": 201.3,
+   "low150": 0.0,
+   "harsh": 0.303,
+   "violations": [],
+   "clipped": 0,
+   "endDb": -54.9,
+   "sources": [
+    {
+     "file": "item_gem_04.ogg",
+     "sha256": "e12eb95d0458675c2692831454ed09c7a680de966e7c705ce67a7e12560aa73a",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "spell_02.ogg",
+     "sha256": "bf9c48b76921e56aa266172d969a2c08215d6ce0ffae7c3584f23fa05d3f8bd4",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "blade_02.ogg",
+     "sha256": "c770afec8f62f14d3d082d5437c5cec28e2751d393df645ddd938eabc2588abd",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    }
+   ]
+  },
+  {
+   "kind": "r789MAtk_mercypriest",
+   "path": "assets/r4134/sfx/atk-mercypriest-2.ogg",
+   "use": "거울이 번뜩임",
+   "bytes": 5631,
+   "sha256": "1fa939a20746cdb6be259b64904a073667f69b0f8ef43a018ee2d920d244d6de",
+   "before": 0.746,
+   "tone": 0.233,
+   "dur": 0.597,
+   "onsetMs": 11.9,
+   "peakDb": -11.0,
+   "riseMs": 2.5,
+   "low150": 0.0,
+   "harsh": 0.195,
+   "violations": [],
+   "clipped": 0,
+   "endDb": -65.3,
+   "sources": [
+    {
+     "file": "item_gem_03.ogg",
+     "sha256": "7b29674b7c8fb0069814623d86fa56a3f370eedcde73d5ce1ecc7339be3a3cba",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "spell_02.ogg",
+     "sha256": "bf9c48b76921e56aa266172d969a2c08215d6ce0ffae7c3584f23fa05d3f8bd4",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "blade_03.ogg",
+     "sha256": "2cd9e6926f4602a4350e703eeae4df520053e290f358ab692632d651ad368a7c",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    }
+   ]
+  },
+  {
+   "kind": "r789MHit_mercypriest",
+   "path": "assets/r4134/sfx/hit-mercypriest-1.ogg",
+   "use": "거울에 금이 감",
+   "bytes": 5138,
+   "sha256": "63e1897eed84d9fe86f6b196d1116a9ba7c5afb515b4db36d15aaaa2c6f01ea5",
+   "before": 0.969,
+   "tone": 0.414,
+   "dur": 0.447,
+   "onsetMs": 11.9,
+   "peakDb": -11.0,
+   "riseMs": 18.1,
+   "low150": 0.0,
+   "harsh": 0.094,
+   "violations": [],
+   "clipped": 0,
+   "endDb": -102.9,
+   "sources": [
+    {
+     "file": "item_gem_02.ogg",
+     "sha256": "a5f4b0b3ae0e272765619289ef6709513e0dfa0785d7559e8a223176a8bcf181",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "cough_01.ogg",
+     "sha256": "ab4335a796373e46114e56ea9b8f2d5e3592d7f6e76c22c8b29b3aa985e8831c",
+     "pack": "80 CC0 creature SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-creature-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "stones_04.ogg",
+     "sha256": "66f1cef820f66d86414d481b37a48a7b7ea11f4a5d7358372ebcfb506af0e652",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    }
+   ]
+  },
+  {
+   "kind": "r789MHit_mercypriest",
+   "path": "assets/r4134/sfx/hit-mercypriest-2.ogg",
+   "use": "거울에 금이 감",
+   "bytes": 4986,
+   "sha256": "37f210282c7b0fce82cde8c58954c61e7deb59e731739f9a18abedf8649e0401",
+   "before": 0.969,
+   "tone": 0.222,
+   "dur": 0.447,
+   "onsetMs": 10.1,
+   "peakDb": -10.9,
+   "riseMs": 5.1,
+   "low150": 0.0,
+   "harsh": 0.099,
+   "violations": [],
+   "clipped": 0,
+   "endDb": -153.6,
+   "sources": [
+    {
+     "file": "item_gem_03.ogg",
+     "sha256": "7b29674b7c8fb0069814623d86fa56a3f370eedcde73d5ce1ecc7339be3a3cba",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "cough_02.ogg",
+     "sha256": "df56e706c69183587dbf6750bf4d5df528051456cd4a838bb1171d5dbb29fcc9",
+     "pack": "80 CC0 creature SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-creature-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "stones_04.ogg",
+     "sha256": "66f1cef820f66d86414d481b37a48a7b7ea11f4a5d7358372ebcfb506af0e652",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    }
+   ]
+  },
+  {
+   "kind": "r789MHit_mercypriest",
+   "path": "assets/r4134/sfx/hit-mercypriest-3.ogg",
+   "use": "거울에 금이 감",
+   "bytes": 4909,
+   "sha256": "ded14f4b635da9c3ccc602a5d1c5b49c13f413771f6c56e8fae36d6a78131771",
+   "before": 0.969,
+   "tone": 0.236,
+   "dur": 0.447,
+   "onsetMs": 10.9,
+   "peakDb": -11.6,
+   "riseMs": 18.9,
+   "low150": 0.0,
+   "harsh": 0.224,
+   "violations": [],
+   "clipped": 0,
+   "endDb": -94.4,
+   "sources": [
+    {
+     "file": "item_gem_04.ogg",
+     "sha256": "e12eb95d0458675c2692831454ed09c7a680de966e7c705ce67a7e12560aa73a",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "cough_03.ogg",
+     "sha256": "1c307cd83cbda1f6860ed496e41ac27f105be801f168a22e6e359d3f9e563bb5",
+     "pack": "80 CC0 creature SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-creature-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "stones_04.ogg",
+     "sha256": "66f1cef820f66d86414d481b37a48a7b7ea11f4a5d7358372ebcfb506af0e652",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    }
+   ]
+  },
+  {
+   "kind": "r789MDie_mercypriest",
+   "path": "assets/r4134/sfx/die-mercypriest-1.ogg",
+   "use": "거울이 깨져 쏟아짐",
+   "bytes": 6258,
+   "sha256": "6826a8095f0e0125debdb73e806095fa998455f37f3e7100047793dfe9a256eb",
+   "before": 0.845,
+   "tone": 0.251,
+   "dur": 1.05,
+   "onsetMs": 11.1,
+   "peakDb": -11.1,
+   "riseMs": 1.4,
+   "low150": 0.0,
+   "harsh": 0.053,
+   "violations": [],
+   "clipped": 0,
+   "endDb": -91.0,
+   "sources": [
+    {
+     "file": "stones_01.ogg",
+     "sha256": "d11ce95031c2c36ae2a00979620fa95a7a3f5c6d6f2ac86962ed292aa556be8d",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "item_gem_04.ogg",
+     "sha256": "e12eb95d0458675c2692831454ed09c7a680de966e7c705ce67a7e12560aa73a",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "hurt_01.ogg",
+     "sha256": "619f9f2b4bc6cb013b4a62d0ef515a11e4be3a73c9d78c7c12ec5669b166d2cd",
+     "pack": "80 CC0 creature SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-creature-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "stones_03.ogg",
+     "sha256": "b86d143d7ef4974c2b97fda9e5d1861482646eec754e15935eeb3680ea0d71da",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    }
+   ]
+  },
+  {
+   "kind": "r789MDie_mercypriest",
+   "path": "assets/r4134/sfx/die-mercypriest-2.ogg",
+   "use": "거울이 깨져 쏟아짐",
+   "bytes": 7510,
+   "sha256": "cdbc1c9bd679ab91a01dd8445581392f8b89407c90d7c3cb610c24a8924b8020",
+   "before": 0.845,
+   "tone": 0.138,
+   "dur": 1.05,
+   "onsetMs": 10.6,
+   "peakDb": -10.7,
+   "riseMs": 1.3,
+   "low150": 0.0,
+   "harsh": 0.08,
+   "violations": [],
+   "clipped": 0,
+   "endDb": -79.2,
+   "sources": [
+    {
+     "file": "stones_02.ogg",
+     "sha256": "57dc6b85ee986e68ddc4b7fb2b41cc1c885151677d32439fdb299492a3103a65",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "item_gem_02.ogg",
+     "sha256": "a5f4b0b3ae0e272765619289ef6709513e0dfa0785d7559e8a223176a8bcf181",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "scream_02.ogg",
+     "sha256": "73aedfbcc7e5b3004507d5a79e95ae53954026036bf8d6f65aa0a4ca298dd372",
+     "pack": "80 CC0 creature SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-creature-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "stones_03.ogg",
+     "sha256": "b86d143d7ef4974c2b97fda9e5d1861482646eec754e15935eeb3680ea0d71da",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    }
+   ]
+  },
+  {
+   "kind": "r789MAtk_slothshell",
+   "path": "assets/r4134/sfx/atk-slothshell-1.ogg",
+   "use": "껍데기와 신음",
+   "bytes": 5597,
+   "sha256": "8a26b9c37bebb636a4c9b6a8c31de93fb595085f0e7af996a814b39a70bd233e",
+   "before": 0.889,
+   "tone": 0.424,
+   "dur": 0.771,
+   "onsetMs": 12.4,
+   "peakDb": -11.3,
+   "riseMs": 31.4,
+   "low150": 0.0,
+   "harsh": 0.082,
+   "violations": [],
+   "clipped": 0,
+   "endDb": -127.5,
+   "sources": [
+    {
+     "file": "wood_cracking_02.ogg",
+     "sha256": "128a798ebb92958c9bee5a71c420c3f61f59c241ecaca75f0bbde780bb086abd",
+     "pack": "100 CC0 metal and wood SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/100-cc0-metal-and-wood-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "grunt_04.ogg",
+     "sha256": "4fbc2b361ce055a3b94d43489108582313dd999e5761d4e69d59c9c7abcec295",
+     "pack": "80 CC0 creature SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-creature-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "item_stone_03.ogg",
+     "sha256": "91bc96742252fedcfed2b664f03336c33f6ffbc2039ba6fcaada32b9bb758da6",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    }
+   ]
+  },
+  {
+   "kind": "r789MAtk_slothshell",
+   "path": "assets/r4134/sfx/atk-slothshell-2.ogg",
+   "use": "껍데기와 신음",
+   "bytes": 6040,
+   "sha256": "420567950e896e79c662b7b7c1421fb444d5145b32a03afb858efe621c96cbeb",
+   "before": 0.889,
+   "tone": 0.325,
+   "dur": 0.771,
+   "onsetMs": 12.1,
+   "peakDb": -11.5,
+   "riseMs": 3.3,
+   "low150": 0.0,
+   "harsh": 0.084,
+   "violations": [],
+   "clipped": 0,
+   "endDb": -132.0,
+   "sources": [
+    {
+     "file": "wood_cracking_04.ogg",
+     "sha256": "9ac6d1ab3bce4a872bbde85fc1dc73f8243c1cfed95b0d135f3632be8b632e38",
+     "pack": "100 CC0 metal and wood SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/100-cc0-metal-and-wood-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "grunt_04.ogg",
+     "sha256": "4fbc2b361ce055a3b94d43489108582313dd999e5761d4e69d59c9c7abcec295",
+     "pack": "80 CC0 creature SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-creature-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "item_stone_02.ogg",
+     "sha256": "bc9d36c83f44415b16411878f460a5005bea1ede42259daeb179f59d82a754b5",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    }
+   ]
+  },
+  {
+   "kind": "r954Die_mistheart",
+   "path": "assets/r4134/sfx/die-mistheart-1.ogg",
+   "use": "안개 심장이 꺼짐",
+   "bytes": 6469,
+   "sha256": "70a88e0cec70ed64300d56661aeb5c49258b904088354b648b874f78520e7e6e",
+   "before": 0.74,
+   "tone": 0.119,
+   "dur": 0.922,
+   "onsetMs": 33.6,
+   "peakDb": -10.6,
+   "riseMs": 149.3,
+   "low150": 0.0,
+   "harsh": 0.09,
+   "violations": [],
+   "clipped": 0,
+   "endDb": -94.2,
+   "sources": [
+    {
+     "file": "spell_fire_06.ogg",
+     "sha256": "66fa753e8033d08f3837d6ef1706b0450297db68c0d4b21782a03fd9ae960d63",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "creature_slime_01.ogg",
+     "sha256": "746d6ef073abfadd43fe184c50c6a2528350d4f566f2c0f54cd51ff0eb665118",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "breath.ogg",
+     "sha256": "d6ecfd092c261059701fe81581957ce6e67c1737978449bbd98ec6d4f30abb7f",
+     "pack": "80 CC0 creature SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-creature-sfx",
+     "license": "CC0-1.0"
+    }
+   ]
+  },
+  {
+   "kind": "r954Die_mistheart",
+   "path": "assets/r4134/sfx/die-mistheart-2.ogg",
+   "use": "안개 심장이 꺼짐",
+   "bytes": 6495,
+   "sha256": "22b153aa9be70fec780386b0cf1a848b2cf392238d7af54d9a341fd8bc22261f",
+   "before": 0.74,
+   "tone": 0.132,
+   "dur": 0.922,
+   "onsetMs": 15.5,
+   "peakDb": -10.7,
+   "riseMs": 124.7,
+   "low150": 0.0,
+   "harsh": 0.07,
+   "violations": [],
+   "clipped": 0,
+   "endDb": -90.7,
+   "sources": [
+    {
+     "file": "spell_fire_06.ogg",
+     "sha256": "66fa753e8033d08f3837d6ef1706b0450297db68c0d4b21782a03fd9ae960d63",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "creature_slime_03.ogg",
+     "sha256": "0edd014144dbce5ff0386647c25e0c206ae3b382a16683240ab188bd926da8eb",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "breath.ogg",
+     "sha256": "d6ecfd092c261059701fe81581957ce6e67c1737978449bbd98ec6d4f30abb7f",
+     "pack": "80 CC0 creature SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-creature-sfx",
+     "license": "CC0-1.0"
+    }
+   ]
+  },
+  {
+   "kind": "r954Die_mistheart",
+   "path": "assets/r4134/sfx/die-mistheart-3.ogg",
+   "use": "안개 심장이 꺼짐",
+   "bytes": 6470,
+   "sha256": "6d2809cab534be1faa659f241bb1a407ead5afdde2a9abb42ab062ccc173e59d",
+   "before": 0.74,
+   "tone": 0.108,
+   "dur": 0.922,
+   "onsetMs": 20.8,
+   "peakDb": -10.8,
+   "riseMs": 133.8,
+   "low150": 0.0,
+   "harsh": 0.092,
+   "violations": [],
+   "clipped": 0,
+   "endDb": -94.0,
+   "sources": [
+    {
+     "file": "spell_fire_06.ogg",
+     "sha256": "66fa753e8033d08f3837d6ef1706b0450297db68c0d4b21782a03fd9ae960d63",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "creature_slime_04.ogg",
+     "sha256": "720c15c73a7fae29a02a9cd3cb5b9940ae8213e4b50f8deb0c531796289290d9",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "breath.ogg",
+     "sha256": "d6ecfd092c261059701fe81581957ce6e67c1737978449bbd98ec6d4f30abb7f",
+     "pack": "80 CC0 creature SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-creature-sfx",
+     "license": "CC0-1.0"
+    }
+   ]
+  },
+  {
+   "kind": "r955Atk_brainwave",
+   "path": "assets/r4134/sfx/atk-brainwave-1.ogg",
+   "use": "지직거리는 신호",
+   "bytes": 6223,
+   "sha256": "07f7f60cb0ad9fba6de9b91cf2ef447b22b174d21c03511575d0ba8e1332dba9",
+   "before": 0.855,
+   "tone": 0.148,
+   "dur": 0.797,
+   "onsetMs": 21.0,
+   "peakDb": -10.8,
+   "riseMs": 111.0,
+   "low150": 0.0,
+   "harsh": 0.08,
+   "violations": [],
+   "clipped": 0,
+   "endDb": -86.7,
+   "sources": [
+    {
+     "file": "bug_02.ogg",
+     "sha256": "7993707dcb082c4f9f297bec44f8aa276988d848f4cf10ea6046c1c45daee518",
+     "pack": "80 CC0 creature SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-creature-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "spell_02.ogg",
+     "sha256": "bf9c48b76921e56aa266172d969a2c08215d6ce0ffae7c3584f23fa05d3f8bd4",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "alien_05.ogg",
+     "sha256": "7f6414bd745b244af6f24f7bd2d58b0d7cd1c670ea389e122a750bc588ce7134",
+     "pack": "80 CC0 creature SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-creature-sfx",
+     "license": "CC0-1.0"
+    }
+   ]
+  },
+  {
+   "kind": "r955Atk_brainwave",
+   "path": "assets/r4134/sfx/atk-brainwave-2.ogg",
+   "use": "지직거리는 신호",
+   "bytes": 6188,
+   "sha256": "b52ae1033a519dab3c025e8596b5e784614b5837451743ac09f16a1cd6f8b1ea",
+   "before": 0.855,
+   "tone": 0.151,
+   "dur": 0.797,
+   "onsetMs": 18.1,
+   "peakDb": -10.8,
+   "riseMs": 43.4,
+   "low150": 0.0,
+   "harsh": 0.232,
+   "violations": [],
+   "clipped": 0,
+   "endDb": -74.0,
+   "sources": [
+    {
+     "file": "bug_03.ogg",
+     "sha256": "947dad474b93a2786455b1772184f79f4881cf8bf212353638a42f662c808b7b",
+     "pack": "80 CC0 creature SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-creature-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "spell_02.ogg",
+     "sha256": "bf9c48b76921e56aa266172d969a2c08215d6ce0ffae7c3584f23fa05d3f8bd4",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "alien_05.ogg",
+     "sha256": "7f6414bd745b244af6f24f7bd2d58b0d7cd1c670ea389e122a750bc588ce7134",
+     "pack": "80 CC0 creature SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-creature-sfx",
+     "license": "CC0-1.0"
+    }
+   ]
+  },
+  {
+   "kind": "r955Atk_brainwave",
+   "path": "assets/r4134/sfx/atk-brainwave-3.ogg",
+   "use": "지직거리는 신호",
+   "bytes": 6134,
+   "sha256": "9cd51bc3720adac1899f7f0b636f493b6413524dbedce42f006b0f09870a44a5",
+   "before": 0.855,
+   "tone": 0.18,
+   "dur": 0.797,
+   "onsetMs": 19.3,
+   "peakDb": -11.6,
+   "riseMs": 83.2,
+   "low150": 0.0,
+   "harsh": 0.138,
+   "violations": [],
+   "clipped": 0,
+   "endDb": -74.7,
+   "sources": [
+    {
+     "file": "creature_misc_07.ogg",
+     "sha256": "2b3ba62c004befe88418ef3286bceea9c6a59257fa6b75e7a010c2d4717141d6",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "spell_02.ogg",
+     "sha256": "bf9c48b76921e56aa266172d969a2c08215d6ce0ffae7c3584f23fa05d3f8bd4",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "alien_05.ogg",
+     "sha256": "7f6414bd745b244af6f24f7bd2d58b0d7cd1c670ea389e122a750bc588ce7134",
+     "pack": "80 CC0 creature SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-creature-sfx",
+     "license": "CC0-1.0"
+    }
+   ]
+  },
+  {
+   "kind": "r955Die_brainwave",
+   "path": "assets/r4134/sfx/die-brainwave-1.ogg",
+   "use": "신호가 끊어짐",
+   "bytes": 5985,
+   "sha256": "88cc090278858af91c263238548f792e78ea16629c93e5cf1eba4c9ac5f67156",
+   "before": 0.82,
+   "tone": 0.192,
+   "dur": 0.717,
+   "onsetMs": 15.0,
+   "peakDb": -11.1,
+   "riseMs": 47.2,
+   "low150": 0.0,
+   "harsh": 0.293,
+   "violations": [],
+   "clipped": 0,
+   "endDb": -72.0,
+   "sources": [
+    {
+     "file": "bug_03.ogg",
+     "sha256": "947dad474b93a2786455b1772184f79f4881cf8bf212353638a42f662c808b7b",
+     "pack": "80 CC0 creature SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-creature-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "metal_spring_01.ogg",
+     "sha256": "bc7d84bf0353ef884c62dc0a9ef29e05864d452ac8509a40e125fb9d7507f98f",
+     "pack": "100 CC0 metal and wood SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/100-cc0-metal-and-wood-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "spell_02.ogg",
+     "sha256": "bf9c48b76921e56aa266172d969a2c08215d6ce0ffae7c3584f23fa05d3f8bd4",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    }
+   ]
+  },
+  {
+   "kind": "r955Die_brainwave",
+   "path": "assets/r4134/sfx/die-brainwave-2.ogg",
+   "use": "신호가 끊어짐",
+   "bytes": 5987,
+   "sha256": "ddc5058a6624628819d65fd01c7263d4683e9a5f5852c5292d161cbcd6f76617",
+   "before": 0.82,
+   "tone": 0.136,
+   "dur": 0.717,
+   "onsetMs": 14.6,
+   "peakDb": -11.0,
+   "riseMs": 120.7,
+   "low150": 0.0,
+   "harsh": 0.108,
+   "violations": [],
+   "clipped": 0,
+   "endDb": -72.5,
+   "sources": [
+    {
+     "file": "bug_02.ogg",
+     "sha256": "7993707dcb082c4f9f297bec44f8aa276988d848f4cf10ea6046c1c45daee518",
+     "pack": "80 CC0 creature SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-creature-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "metal_spring_01.ogg",
+     "sha256": "bc7d84bf0353ef884c62dc0a9ef29e05864d452ac8509a40e125fb9d7507f98f",
+     "pack": "100 CC0 metal and wood SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/100-cc0-metal-and-wood-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "spell_02.ogg",
+     "sha256": "bf9c48b76921e56aa266172d969a2c08215d6ce0ffae7c3584f23fa05d3f8bd4",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    }
+   ]
+  },
+  {
+   "kind": "r955Die_brainwave",
+   "path": "assets/r4134/sfx/die-brainwave-3.ogg",
+   "use": "신호가 끊어짐",
+   "bytes": 6015,
+   "sha256": "90ac3e052e422ed9ff3bac3bf4e96961c3920cdc4d564d95bceb01f480ab0b53",
+   "before": 0.82,
+   "tone": 0.182,
+   "dur": 0.717,
+   "onsetMs": 15.1,
+   "peakDb": -11.5,
+   "riseMs": 57.1,
+   "low150": 0.0,
+   "harsh": 0.158,
+   "violations": [],
+   "clipped": 0,
+   "endDb": -69.5,
+   "sources": [
+    {
+     "file": "creature_misc_08.ogg",
+     "sha256": "86dfb9bb5bf12a1af301ad6ad76ef35e29401240a7f93e37ccfd811770438c4c",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "metal_spring_01.ogg",
+     "sha256": "bc7d84bf0353ef884c62dc0a9ef29e05864d452ac8509a40e125fb9d7507f98f",
+     "pack": "100 CC0 metal and wood SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/100-cc0-metal-and-wood-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "spell_02.ogg",
+     "sha256": "bf9c48b76921e56aa266172d969a2c08215d6ce0ffae7c3584f23fa05d3f8bd4",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    }
+   ]
+  },
+  {
+   "kind": "r955Atk_crystal",
+   "path": "assets/r4134/sfx/atk-crystal-1.ogg",
+   "use": "결정이 튐",
+   "bytes": 5812,
+   "sha256": "9f98254093e11a8d694fa0d8e76327b830b94ed0d9c3f9aeb7da58b7cf59d431",
+   "before": 0.83,
+   "tone": 0.378,
+   "dur": 0.922,
+   "onsetMs": 13.3,
+   "peakDb": -11.4,
+   "riseMs": 48.3,
+   "low150": 0.0,
+   "harsh": 0.207,
+   "violations": [],
+   "clipped": 0,
+   "endDb": -125.7,
+   "sources": [
+    {
+     "file": "item_gem_04.ogg",
+     "sha256": "e12eb95d0458675c2692831454ed09c7a680de966e7c705ce67a7e12560aa73a",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "stones_04.ogg",
+     "sha256": "66f1cef820f66d86414d481b37a48a7b7ea11f4a5d7358372ebcfb506af0e652",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "spell_02.ogg",
+     "sha256": "bf9c48b76921e56aa266172d969a2c08215d6ce0ffae7c3584f23fa05d3f8bd4",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    }
+   ]
+  },
+  {
+   "kind": "r955Atk_crystal",
+   "path": "assets/r4134/sfx/atk-crystal-2.ogg",
+   "use": "결정이 튐",
+   "bytes": 6480,
+   "sha256": "ac6bc2d0a0900d55f4c2827a2e35783779257f547e9d8b962f56d68575953501",
+   "before": 0.83,
+   "tone": 0.23,
+   "dur": 0.897,
+   "onsetMs": 13.0,
+   "peakDb": -11.0,
+   "riseMs": 31.5,
+   "low150": 0.0,
+   "harsh": 0.155,
+   "violations": [],
+   "clipped": 0,
+   "endDb": -96.5,
+   "sources": [
+    {
+     "file": "item_gem_03.ogg",
+     "sha256": "7b29674b7c8fb0069814623d86fa56a3f370eedcde73d5ce1ecc7339be3a3cba",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "stones_04.ogg",
+     "sha256": "66f1cef820f66d86414d481b37a48a7b7ea11f4a5d7358372ebcfb506af0e652",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "spell_02.ogg",
+     "sha256": "bf9c48b76921e56aa266172d969a2c08215d6ce0ffae7c3584f23fa05d3f8bd4",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    }
+   ]
+  },
+  {
+   "kind": "r955Atk_crystal",
+   "path": "assets/r4134/sfx/atk-crystal-3.ogg",
+   "use": "결정이 튐",
+   "bytes": 6540,
+   "sha256": "87d244bc288a3c5110d413a8d80624fcf9a5c638b139d7256ff7b2911a1c7ae8",
+   "before": 0.83,
+   "tone": 0.214,
+   "dur": 0.897,
+   "onsetMs": 13.7,
+   "peakDb": -11.5,
+   "riseMs": 15.4,
+   "low150": 0.0,
+   "harsh": 0.123,
+   "violations": [],
+   "clipped": 0,
+   "endDb": -94.2,
+   "sources": [
+    {
+     "file": "item_gem_02.ogg",
+     "sha256": "a5f4b0b3ae0e272765619289ef6709513e0dfa0785d7559e8a223176a8bcf181",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "stones_04.ogg",
+     "sha256": "66f1cef820f66d86414d481b37a48a7b7ea11f4a5d7358372ebcfb506af0e652",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "spell_02.ogg",
+     "sha256": "bf9c48b76921e56aa266172d969a2c08215d6ce0ffae7c3584f23fa05d3f8bd4",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    }
+   ]
+  },
+  {
+   "kind": "r955Hit_crystal",
+   "path": "assets/r4134/sfx/hit-crystal-1.ogg",
+   "use": "결정에 금이 감",
+   "bytes": 4922,
+   "sha256": "a0f2ade2acac5c6b936e61ca11ea9dfd0103aefaa8a53d84e8c2f9d9af4663b5",
+   "before": 0.898,
+   "tone": 0.204,
+   "dur": 0.397,
+   "onsetMs": 12.0,
+   "peakDb": -11.0,
+   "riseMs": 2.2,
+   "low150": 0.0,
+   "harsh": 0.1,
+   "violations": [],
+   "clipped": 0,
+   "endDb": -114.6,
+   "sources": [
+    {
+     "file": "item_gem_02.ogg",
+     "sha256": "a5f4b0b3ae0e272765619289ef6709513e0dfa0785d7559e8a223176a8bcf181",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "stones_04.ogg",
+     "sha256": "66f1cef820f66d86414d481b37a48a7b7ea11f4a5d7358372ebcfb506af0e652",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    }
+   ]
+  },
+  {
+   "kind": "r955Hit_crystal",
+   "path": "assets/r4134/sfx/hit-crystal-2.ogg",
+   "use": "결정에 금이 감",
+   "bytes": 4949,
+   "sha256": "6db7701a68eaffcec562416318fbf1cb205e7d8e11978c0c6d04daf2ce77917b",
+   "before": 0.898,
+   "tone": 0.159,
+   "dur": 0.422,
+   "onsetMs": 11.6,
+   "peakDb": -11.1,
+   "riseMs": 1.2,
+   "low150": 0.0,
+   "harsh": 0.042,
+   "violations": [],
+   "clipped": 0,
+   "endDb": -125.2,
+   "sources": [
+    {
+     "file": "item_gem_03.ogg",
+     "sha256": "7b29674b7c8fb0069814623d86fa56a3f370eedcde73d5ce1ecc7339be3a3cba",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "stones_01.ogg",
+     "sha256": "d11ce95031c2c36ae2a00979620fa95a7a3f5c6d6f2ac86962ed292aa556be8d",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    }
+   ]
+  },
+  {
+   "kind": "r955Hit_crystal",
+   "path": "assets/r4134/sfx/hit-crystal-3.ogg",
+   "use": "결정에 금이 감",
+   "bytes": 5095,
+   "sha256": "54174eac98273e4f0a0f11e2994b38c46a1116b56c27b2ca89cbb64d89ae13e9",
+   "before": 0.898,
+   "tone": 0.37,
+   "dur": 0.422,
+   "onsetMs": 10.6,
+   "peakDb": -11.0,
+   "riseMs": 2.5,
+   "low150": 0.0,
+   "harsh": 0.171,
+   "violations": [],
+   "clipped": 0,
+   "endDb": -122.8,
+   "sources": [
+    {
+     "file": "item_gem_01.ogg",
+     "sha256": "8a5d2964febb0c69cc4df2ee5257d173f2cae6960d9534df0001dbf356f27028",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "item_stone_02.ogg",
+     "sha256": "bc9d36c83f44415b16411878f460a5005bea1ede42259daeb179f59d82a754b5",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    }
+   ]
+  },
+  {
+   "kind": "r955Die_excision",
+   "path": "assets/r4134/sfx/die-excision-1.ogg",
+   "use": "끊어짐",
+   "bytes": 5311,
+   "sha256": "1c96db5d3b6acc91b5dc02f7ef75650d397c302657bdef11b2327b3f602fb83c",
+   "before": 0.745,
+   "tone": 0.148,
+   "dur": 0.497,
+   "onsetMs": 12.0,
+   "peakDb": -11.0,
+   "riseMs": 1.5,
+   "low150": 0.0,
+   "harsh": 0.176,
+   "violations": [],
+   "clipped": 0,
+   "endDb": -79.0,
+   "sources": [
+    {
+     "file": "tools_11.ogg",
+     "sha256": "04a8867b10ef3b694891cd3260747e7970de4eb0dea8db32f7935f24f44482a0",
+     "pack": "100 CC0 metal and wood SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/100-cc0-metal-and-wood-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "blade_01.ogg",
+     "sha256": "caf7a7cb9b25cda4bd487c1d12d18b74a34bb18c816fd67277cf3c8d7ef32a3a",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "spit_03.ogg",
+     "sha256": "dcc68b992278e58fc51776b23b4cf04a28f7d660c58fd5514b35cb3f0936277c",
+     "pack": "80 CC0 creature SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-creature-sfx",
+     "license": "CC0-1.0"
+    }
+   ]
+  },
+  {
+   "kind": "r955Die_excision",
+   "path": "assets/r4134/sfx/die-excision-2.ogg",
+   "use": "끊어짐",
+   "bytes": 5213,
+   "sha256": "50e18aaec4a739fa605bfd77ff0484dff6669ee8db209576cbbc04842330bfbc",
+   "before": 0.745,
+   "tone": 0.223,
+   "dur": 0.497,
+   "onsetMs": 12.9,
+   "peakDb": -11.3,
+   "riseMs": 57.0,
+   "low150": 0.0,
+   "harsh": 0.155,
+   "violations": [],
+   "clipped": 0,
+   "endDb": -64.1,
+   "sources": [
+    {
+     "file": "tools_10.ogg",
+     "sha256": "0ed377175537e140950a7656012d991910135925c8f2df93d6ed60819e51eedd",
+     "pack": "100 CC0 metal and wood SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/100-cc0-metal-and-wood-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "blade_02.ogg",
+     "sha256": "c770afec8f62f14d3d082d5437c5cec28e2751d393df645ddd938eabc2588abd",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "spit_03.ogg",
+     "sha256": "dcc68b992278e58fc51776b23b4cf04a28f7d660c58fd5514b35cb3f0936277c",
+     "pack": "80 CC0 creature SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-creature-sfx",
+     "license": "CC0-1.0"
+    }
+   ]
+  },
+  {
+   "kind": "r955Die_excision",
+   "path": "assets/r4134/sfx/die-excision-3.ogg",
+   "use": "끊어짐",
+   "bytes": 5327,
+   "sha256": "4220091013ecf0c710352bf51012ee9e347c70b2ec74cb8eddf81cb6c046e0c9",
+   "before": 0.745,
+   "tone": 0.262,
+   "dur": 0.497,
+   "onsetMs": 12.0,
+   "peakDb": -10.9,
+   "riseMs": 30.4,
+   "low150": 0.0,
+   "harsh": 0.214,
+   "violations": [],
+   "clipped": 0,
+   "endDb": -60.0,
+   "sources": [
+    {
+     "file": "tools_06.ogg",
+     "sha256": "a8ca49d4c86d295c983312b8859d4620db4fdf198142f3e6defe71db615c1acd",
+     "pack": "100 CC0 metal and wood SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/100-cc0-metal-and-wood-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "blade_03.ogg",
+     "sha256": "2cd9e6926f4602a4350e703eeae4df520053e290f358ab692632d651ad368a7c",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "spit_03.ogg",
+     "sha256": "dcc68b992278e58fc51776b23b4cf04a28f7d660c58fd5514b35cb3f0936277c",
+     "pack": "80 CC0 creature SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-creature-sfx",
+     "license": "CC0-1.0"
+    }
+   ]
+  },
+  {
+   "kind": "r955Hit_memoryorb",
+   "path": "assets/r4134/sfx/hit-memoryorb-1.ogg",
+   "use": "봉인구에 닿음",
+   "bytes": 4942,
+   "sha256": "c388ff312bca62ab526ec7ab6eb70b2de521286c77c74e704d6891608313ff4a",
+   "before": 0.985,
+   "tone": 0.179,
+   "dur": 0.422,
+   "onsetMs": 11.9,
+   "peakDb": -11.2,
+   "riseMs": 1.1,
+   "low150": 0.0,
+   "harsh": 0.128,
+   "violations": [],
+   "clipped": 0,
+   "endDb": -127.0,
+   "sources": [
+    {
+     "file": "lock_03.ogg",
+     "sha256": "5fdb74f95dc42dfd06eb89c548c2ab6a3c008a3c9ce3badcdb0e51409e0a4f44",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "item_gem_02.ogg",
+     "sha256": "a5f4b0b3ae0e272765619289ef6709513e0dfa0785d7559e8a223176a8bcf181",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "spell_02.ogg",
+     "sha256": "bf9c48b76921e56aa266172d969a2c08215d6ce0ffae7c3584f23fa05d3f8bd4",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    }
+   ]
+  },
+  {
+   "kind": "r955Hit_memoryorb",
+   "path": "assets/r4134/sfx/hit-memoryorb-2.ogg",
+   "use": "봉인구에 닿음",
+   "bytes": 4842,
+   "sha256": "3d2682aece09bf3f03aa811e5582d29fe767da3a983127c8579a627ca3fe9bc3",
+   "before": 0.985,
+   "tone": 0.18,
+   "dur": 0.397,
+   "onsetMs": 11.7,
+   "peakDb": -10.9,
+   "riseMs": 20.1,
+   "low150": 0.0,
+   "harsh": 0.124,
+   "violations": [],
+   "clipped": 0,
+   "endDb": -107.1,
+   "sources": [
+    {
+     "file": "lock_01.ogg",
+     "sha256": "e828ad2a936e34a0212f3309c5ac706c0ded412b9b383a87f10bcfa1d1445271",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "item_gem_03.ogg",
+     "sha256": "7b29674b7c8fb0069814623d86fa56a3f370eedcde73d5ce1ecc7339be3a3cba",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "spell_02.ogg",
+     "sha256": "bf9c48b76921e56aa266172d969a2c08215d6ce0ffae7c3584f23fa05d3f8bd4",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    }
+   ]
+  },
+  {
+   "kind": "r955Hit_memoryorb",
+   "path": "assets/r4134/sfx/hit-memoryorb-3.ogg",
+   "use": "봉인구에 닿음",
+   "bytes": 4802,
+   "sha256": "30a023d5a272c0b737a1df94026b2dc3f2551de824f40ad0c4b47696dba3a3f1",
+   "before": 0.985,
+   "tone": 0.163,
+   "dur": 0.422,
+   "onsetMs": 12.0,
+   "peakDb": -11.0,
+   "riseMs": 7.0,
+   "low150": 0.0,
+   "harsh": 0.179,
+   "violations": [],
+   "clipped": 0,
+   "endDb": -129.8,
+   "sources": [
+    {
+     "file": "lock_02.ogg",
+     "sha256": "e183464a4e28c1764c70e980465faaf6ea8c33c8ea4a2b636a3ae2c58e8740f5",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "item_gem_04.ogg",
+     "sha256": "e12eb95d0458675c2692831454ed09c7a680de966e7c705ce67a7e12560aa73a",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "spell_02.ogg",
+     "sha256": "bf9c48b76921e56aa266172d969a2c08215d6ce0ffae7c3584f23fa05d3f8bd4",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    }
+   ]
+  },
+  {
+   "kind": "r955Die_memoryorb",
+   "path": "assets/r4134/sfx/die-memoryorb-1.ogg",
+   "use": "봉인구가 깨짐",
+   "bytes": 6833,
+   "sha256": "5d8c6acf250fe7513fc68b96123134acbee9e5ebf44184e01594367c5c042d2c",
+   "before": 0.918,
+   "tone": 0.148,
+   "dur": 0.997,
+   "onsetMs": 12.0,
+   "peakDb": -11.3,
+   "riseMs": 1.6,
+   "low150": 0.0,
+   "harsh": 0.14,
+   "violations": [],
+   "clipped": 0,
+   "endDb": -81.0,
+   "sources": [
+    {
+     "file": "stones_01.ogg",
+     "sha256": "d11ce95031c2c36ae2a00979620fa95a7a3f5c6d6f2ac86962ed292aa556be8d",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "spell_02.ogg",
+     "sha256": "bf9c48b76921e56aa266172d969a2c08215d6ce0ffae7c3584f23fa05d3f8bd4",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "book_02.ogg",
+     "sha256": "a3f87cfd37a452231a05ceebf746ae2459849c2e20f7b244e4a9b7dbc1d9e76b",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "item_gem_04.ogg",
+     "sha256": "e12eb95d0458675c2692831454ed09c7a680de966e7c705ce67a7e12560aa73a",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    }
+   ]
+  },
+  {
+   "kind": "r955Die_memoryorb",
+   "path": "assets/r4134/sfx/die-memoryorb-2.ogg",
+   "use": "봉인구가 깨짐",
+   "bytes": 6931,
+   "sha256": "8d7f04bc088c51a71b43b41befc417955c58708e4d51f384f5edda7737cb57b9",
+   "before": 0.918,
+   "tone": 0.135,
+   "dur": 0.997,
+   "onsetMs": 11.6,
+   "peakDb": -10.9,
+   "riseMs": 161.4,
+   "low150": 0.0,
+   "harsh": 0.154,
+   "violations": [],
+   "clipped": 0,
+   "endDb": -84.4,
+   "sources": [
+    {
+     "file": "stones_02.ogg",
+     "sha256": "57dc6b85ee986e68ddc4b7fb2b41cc1c885151677d32439fdb299492a3103a65",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "spell_02.ogg",
+     "sha256": "bf9c48b76921e56aa266172d969a2c08215d6ce0ffae7c3584f23fa05d3f8bd4",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "book_02.ogg",
+     "sha256": "a3f87cfd37a452231a05ceebf746ae2459849c2e20f7b244e4a9b7dbc1d9e76b",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "item_gem_04.ogg",
+     "sha256": "e12eb95d0458675c2692831454ed09c7a680de966e7c705ce67a7e12560aa73a",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    }
+   ]
+  },
+  {
+   "kind": "r955Die_memoryorb",
+   "path": "assets/r4134/sfx/die-memoryorb-3.ogg",
+   "use": "봉인구가 깨짐",
+   "bytes": 6173,
+   "sha256": "1b848d124198500a8a0f843baa30bd379c03a7bb4f3a77f26234207d71ec15cc",
+   "before": 0.918,
+   "tone": 0.239,
+   "dur": 0.997,
+   "onsetMs": 12.3,
+   "peakDb": -10.9,
+   "riseMs": 32.1,
+   "low150": 0.0,
+   "harsh": 0.116,
+   "violations": [],
+   "clipped": 0,
+   "endDb": -96.8,
+   "sources": [
+    {
+     "file": "stones_04.ogg",
+     "sha256": "66f1cef820f66d86414d481b37a48a7b7ea11f4a5d7358372ebcfb506af0e652",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "spell_02.ogg",
+     "sha256": "bf9c48b76921e56aa266172d969a2c08215d6ce0ffae7c3584f23fa05d3f8bd4",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "book_02.ogg",
+     "sha256": "a3f87cfd37a452231a05ceebf746ae2459849c2e20f7b244e4a9b7dbc1d9e76b",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "item_gem_04.ogg",
+     "sha256": "e12eb95d0458675c2692831454ed09c7a680de966e7c705ce67a7e12560aa73a",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    }
+   ]
+  },
+  {
+   "kind": "r955Die_trainwave",
+   "path": "assets/r4134/sfx/die-trainwave-1.ogg",
+   "use": "파동이 꺼짐",
+   "bytes": 6665,
+   "sha256": "f76d82e1d286b724548eaa76f220967d70c6aec536d00025c17f75d13475e8e8",
+   "before": 0.882,
+   "tone": 0.132,
+   "dur": 0.947,
+   "onsetMs": 24.9,
+   "peakDb": -11.7,
+   "riseMs": 64.1,
+   "low150": 0.0,
+   "harsh": 0.125,
+   "violations": [],
+   "clipped": 0,
+   "endDb": -62.0,
+   "sources": [
+    {
+     "file": "spell_02.ogg",
+     "sha256": "bf9c48b76921e56aa266172d969a2c08215d6ce0ffae7c3584f23fa05d3f8bd4",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "metal_falling_01.ogg",
+     "sha256": "84f68de4298918630f328087486619e4b80892f7655724f9d391af730b37cea0",
+     "pack": "100 CC0 metal and wood SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/100-cc0-metal-and-wood-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "spell_fire_06.ogg",
+     "sha256": "66fa753e8033d08f3837d6ef1706b0450297db68c0d4b21782a03fd9ae960d63",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    }
+   ]
+  },
+  {
+   "kind": "r955Die_trainwave",
+   "path": "assets/r4134/sfx/die-trainwave-2.ogg",
+   "use": "파동이 꺼짐",
+   "bytes": 6612,
+   "sha256": "08b2dc5c94da0ba48f62ff9a62b4bae522690334ae0b48f746f848c200f8b92a",
+   "before": 0.882,
+   "tone": 0.132,
+   "dur": 0.947,
+   "onsetMs": 22.5,
+   "peakDb": -11.1,
+   "riseMs": 58.3,
+   "low150": 0.0,
+   "harsh": 0.096,
+   "violations": [],
+   "clipped": 0,
+   "endDb": -69.1,
+   "sources": [
+    {
+     "file": "spell_02.ogg",
+     "sha256": "bf9c48b76921e56aa266172d969a2c08215d6ce0ffae7c3584f23fa05d3f8bd4",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "metal_sheet_06.ogg",
+     "sha256": "d420000a04be527a1cbd6ddf9f9d4a77e7929c8941364b2dc575c1254204a8c2",
+     "pack": "100 CC0 metal and wood SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/100-cc0-metal-and-wood-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "spell_fire_06.ogg",
+     "sha256": "66fa753e8033d08f3837d6ef1706b0450297db68c0d4b21782a03fd9ae960d63",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    }
+   ]
+  },
+  {
+   "kind": "r955Die_trainwave",
+   "path": "assets/r4134/sfx/die-trainwave-3.ogg",
+   "use": "파동이 꺼짐",
+   "bytes": 6623,
+   "sha256": "cf357c3ab8fa4279212af5494912b611455a51f424120737878de6c2378bcb37",
+   "before": 0.882,
+   "tone": 0.183,
+   "dur": 0.971,
+   "onsetMs": 26.0,
+   "peakDb": -10.6,
+   "riseMs": 64.7,
+   "low150": 0.0,
+   "harsh": 0.107,
+   "violations": [],
+   "clipped": 0,
+   "endDb": -97.7,
+   "sources": [
+    {
+     "file": "spell_02.ogg",
+     "sha256": "bf9c48b76921e56aa266172d969a2c08215d6ce0ffae7c3584f23fa05d3f8bd4",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "metal_sheet_03.ogg",
+     "sha256": "f7938996a1271dcd4e54e0b3fcbbbaa9960ec93dcc745dd4d0dbd7d300b0a9bc",
+     "pack": "100 CC0 metal and wood SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/100-cc0-metal-and-wood-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "spell_fire_06.ogg",
+     "sha256": "66fa753e8033d08f3837d6ef1706b0450297db68c0d4b21782a03fd9ae960d63",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    }
+   ]
+  },
+  {
+   "kind": "r955Hit_drone",
+   "path": "assets/r4134/sfx/hit-drone-1.ogg",
+   "use": "드론 껍데기",
+   "bytes": 5006,
+   "sha256": "0b87919a49fc10fd2a917e47348e5abc409f5d69b9a89562b59613971c8beeb8",
+   "before": 0.948,
+   "tone": 0.366,
+   "dur": 0.422,
+   "onsetMs": 14.8,
+   "peakDb": -11.0,
+   "riseMs": 2.7,
+   "low150": 0.0,
+   "harsh": 0.308,
+   "violations": [],
+   "clipped": 0,
+   "endDb": -124.1,
+   "sources": [
+    {
+     "file": "metal_hit_05.ogg",
+     "sha256": "04e4d0926afd4bcd7d451884e0a74cea7c9661f56e211aeb8a4ee07bbccf4715",
+     "pack": "100 CC0 metal and wood SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/100-cc0-metal-and-wood-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "tools_07.ogg",
+     "sha256": "bd0b8f1b7438bf1a2e69cfda7e760ba98ca8dbe37195a1fc8e922fadfc291138",
+     "pack": "100 CC0 metal and wood SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/100-cc0-metal-and-wood-sfx",
+     "license": "CC0-1.0"
+    }
+   ]
+  },
+  {
+   "kind": "r955Hit_drone",
+   "path": "assets/r4134/sfx/hit-drone-2.ogg",
+   "use": "드론 껍데기",
+   "bytes": 4918,
+   "sha256": "f967ea5e5d6ef963347e7578f395531773c5996a8a5b9c83f640c4a241e735c3",
+   "before": 0.948,
+   "tone": 0.214,
+   "dur": 0.397,
+   "onsetMs": 12.1,
+   "peakDb": -10.8,
+   "riseMs": 16.5,
+   "low150": 0.0,
+   "harsh": 0.047,
+   "violations": [],
+   "clipped": 0,
+   "endDb": -100.9,
+   "sources": [
+    {
+     "file": "metal_hit_01.ogg",
+     "sha256": "f5fd185fce454947c1d91ce6757e219c4d7c6c139d4aa9d419cd7a79c7f6df3b",
+     "pack": "100 CC0 metal and wood SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/100-cc0-metal-and-wood-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "tools_11.ogg",
+     "sha256": "04a8867b10ef3b694891cd3260747e7970de4eb0dea8db32f7935f24f44482a0",
+     "pack": "100 CC0 metal and wood SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/100-cc0-metal-and-wood-sfx",
+     "license": "CC0-1.0"
+    }
+   ]
+  },
+  {
+   "kind": "r955Hit_drone",
+   "path": "assets/r4134/sfx/hit-drone-3.ogg",
+   "use": "드론 껍데기",
+   "bytes": 4981,
+   "sha256": "0f1357a036fba2f72b0a9d9c37b0481e85c97277edb90b8c60f177983118585f",
+   "before": 0.948,
+   "tone": 0.323,
+   "dur": 0.422,
+   "onsetMs": 15.1,
+   "peakDb": -11.1,
+   "riseMs": 4.3,
+   "low150": 0.0,
+   "harsh": 0.054,
+   "violations": [],
+   "clipped": 0,
+   "endDb": -120.9,
+   "sources": [
+    {
+     "file": "metal_hit_02.ogg",
+     "sha256": "9074c0828727bd00834cabcaaf5b8cbff2cfad7b45676b95d86c0919e444f8b1",
+     "pack": "100 CC0 metal and wood SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/100-cc0-metal-and-wood-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "tools_08.ogg",
+     "sha256": "7b12fb3f6e7eb4207e76809cc8b875bbd9161b1b340a3f13349023ed127e109d",
+     "pack": "100 CC0 metal and wood SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/100-cc0-metal-and-wood-sfx",
+     "license": "CC0-1.0"
+    }
+   ]
+  },
+  {
+   "kind": "r955Hit_orderly",
+   "path": "assets/r4134/sfx/hit-orderly-1.ogg",
+   "use": "흰 옷과 신음",
+   "bytes": 4793,
+   "sha256": "7518e68d1a2ee5a2a722f9243970e0fdc30273f2a37d37a00ee2ffed04cd0f66",
+   "before": 0.877,
+   "tone": 0.29,
+   "dur": 0.397,
+   "onsetMs": 6.3,
+   "peakDb": -11.0,
+   "riseMs": 1.4,
+   "low150": 0.0,
+   "harsh": 0.095,
+   "violations": [],
+   "clipped": 0,
+   "endDb": -75.3,
+   "sources": [
+    {
+     "file": "cough_01.ogg",
+     "sha256": "ab4335a796373e46114e56ea9b8f2d5e3592d7f6e76c22c8b29b3aa985e8831c",
+     "pack": "80 CC0 creature SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-creature-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "book_01.ogg",
+     "sha256": "39b2d652dc8de9d4100ae8a1d23364077fff39bf1c90009b0c0d72af8c47d0d4",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "wood_hit_02.ogg",
+     "sha256": "533144d0633e756d91a7ee6d3a1f00bed81ad85d221232c5e4812e4fd7b14177",
+     "pack": "100 CC0 metal and wood SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/100-cc0-metal-and-wood-sfx",
+     "license": "CC0-1.0"
+    }
+   ]
+  },
+  {
+   "kind": "r955Hit_orderly",
+   "path": "assets/r4134/sfx/hit-orderly-2.ogg",
+   "use": "흰 옷과 신음",
+   "bytes": 4798,
+   "sha256": "d2d1dcfb328a6265d3af3e988878dfec81d2242023e90f89b7f41702ec58bcae",
+   "before": 0.877,
+   "tone": 0.164,
+   "dur": 0.397,
+   "onsetMs": 6.1,
+   "peakDb": -11.1,
+   "riseMs": 0.8,
+   "low150": 0.0,
+   "harsh": 0.102,
+   "violations": [],
+   "clipped": 0,
+   "endDb": -72.6,
+   "sources": [
+    {
+     "file": "cough_02.ogg",
+     "sha256": "df56e706c69183587dbf6750bf4d5df528051456cd4a838bb1171d5dbb29fcc9",
+     "pack": "80 CC0 creature SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-creature-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "book_01.ogg",
+     "sha256": "39b2d652dc8de9d4100ae8a1d23364077fff39bf1c90009b0c0d72af8c47d0d4",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "wood_hit_02.ogg",
+     "sha256": "533144d0633e756d91a7ee6d3a1f00bed81ad85d221232c5e4812e4fd7b14177",
+     "pack": "100 CC0 metal and wood SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/100-cc0-metal-and-wood-sfx",
+     "license": "CC0-1.0"
+    }
+   ]
+  },
+  {
+   "kind": "r955Hit_orderly",
+   "path": "assets/r4134/sfx/hit-orderly-3.ogg",
+   "use": "흰 옷과 신음",
+   "bytes": 4795,
+   "sha256": "847076df95e2c3fae709e0d434d129befddfdef77b818d9d0bb4494025c03d4f",
+   "before": 0.877,
+   "tone": 0.186,
+   "dur": 0.397,
+   "onsetMs": 6.3,
+   "peakDb": -10.8,
+   "riseMs": 1.2,
+   "low150": 0.0,
+   "harsh": 0.093,
+   "violations": [],
+   "clipped": 0,
+   "endDb": -102.8,
+   "sources": [
+    {
+     "file": "cough_03.ogg",
+     "sha256": "1c307cd83cbda1f6860ed496e41ac27f105be801f168a22e6e359d3f9e563bb5",
+     "pack": "80 CC0 creature SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-creature-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "book_01.ogg",
+     "sha256": "39b2d652dc8de9d4100ae8a1d23364077fff39bf1c90009b0c0d72af8c47d0d4",
+     "pack": "80 CC0 RPG SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+     "license": "CC0-1.0"
+    },
+    {
+     "file": "wood_hit_02.ogg",
+     "sha256": "533144d0633e756d91a7ee6d3a1f00bed81ad85d221232c5e4812e4fd7b14177",
+     "pack": "100 CC0 metal and wood SFX",
+     "author": "rubberduck",
+     "page": "https://opengameart.org/content/100-cc0-metal-and-wood-sfx",
+     "license": "CC0-1.0"
+    }
+   ]
+  }
+ ]
+}

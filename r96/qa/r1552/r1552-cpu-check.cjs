@@ -61,6 +61,23 @@ T('맞지 않는 경우',()=>{const x=world();x.E.attack();ok('사거리 안에 
 for(const [n,o] of [['2D 영웅',{shown:false}],['협동',{coop:true}],['끄기',{store:{'storyworld.r1552.hitSync':'{"on":false}'}}]])T(n,()=>{const x=world(o);x.E.mk('a',1.5,0);x.E.attack();ok(n+' 은 예전처럼 누른 순간',x.sync&&hits(x).length===1&&hits(x)[0].t===0);});
 T('다른 몸',()=>{const x=world();x.E.mk('a',1.5,0);x.run(.05);const me=x.E.player;x.E.player={...me,r720Ally:true};x.E.attack();ok('배치 영웅 몸이 때리면 바로',hits(x).length===1);x.E.player={...me};x.E.attack();ok('분신(다른 몸)이 때리면 바로',hits(x).length===2);x.E.player=me;});
 T('순수',()=>{const p=world().sync.pure;ok('클립 접기: 처음·끝·정점',near(p.warpTime(0,.667),0)&&near(p.warpTime(.667,.667),.667)&&near(p.warpTime(.55*.667,.667),.32*.667));let m=-1,mono=true;for(let i=0;i<=50;i++){const v=p.warpTime(i/50,1);if(v<m)mono=false;m=v;}ok('클립 접기: 순서가 뒤집히지 않는다',mono);ok('이상한 값도 안전',p.leadFor('hwando',NaN)===.25&&p.leadFor('nobody',1)===0&&p.leadFor('hwando',.05)===0&&p.restOf(NaN,1)>0&&p.restOf(.4,9)===.02);});
+// ── R3586: 점멸 직후 벤 칼 — 누르기 전에 시작된 점멸의 남은 자세(dashAnim)는 '끊긴 것'이 아니다 ──
+for(const [h,t] of Object.entries(WANT))for(const left of [.26,.18,.01])T(h+' 점멸 뒤',()=>{const x=world({hero:h});x.E.mk('a',1.5,0);x.E.player.dashAnim=left;x.E.attack();
+ ok(h+` 점멸 뒤(${left}초 남음): 누른 순간엔 피해가 없고 자세만 선다`,hits(x).length===0&&x.E.player.attackAnim>.2&&x.sync.pending(),hits(x));x.run(.4);const H=hits(x);
+ ok(h+` 점멸 뒤(${left}초 남음): 칼이 닿는 ${t}초에 한 번 맞는다`,H.length===1&&near(H[0].t,t,.018)&&x.sync.inspect().stats.early===0,H.map(q=>q.t));});
+// 엔진 점멸은 기술 자세(skillAnim .18)와 점멸 자세(dashAnim .26)를 함께 올린다 → 누른 때가 점멸 0초·.05초·.1초·.17초 뒤여도 같다
+for(const [h,t] of Object.entries(WANT))for(const ago of [0,.05,.1,.17])T(h+' 진짜 점멸 뒤',()=>{const x=world({hero:h});x.E.mk('a',1.5,0);Object.assign(x.E.player,{skillAnim:.18-ago,dashAnim:.26-ago});x.E.attack();const n=hits(x).length;x.run(.4);const H=hits(x);
+ ok(h+` 점멸하고 ${ago}초 뒤 누르면 ${t}초에 한 번 맞는다`,n===0&&H.length===1&&near(H[0].t,t,.018)&&x.sync.inspect().stats.early===0,H.map(q=>q.t));});
+T('기술 돌진',()=>{for(const [sk,da] of [[.28,.18],[.21,.18],[.16,.13],[.6,.26]]){const x=world();x.E.mk('a',1.5,0);Object.assign(x.E.player,{skillAnim:sk,dashAnim:da});x.E.attack();ok(`회귀: 기술로 돌진하는 중(${sk}/${da})에 누르면 예전처럼 누른 순간`,hits(x).length===1&&hits(x)[0].t===0);}});
+T('점멸 뒤 누르고 기술',()=>{for(const v of [.2,.6]){const x=world();x.E.mk('a',1.5,0);Object.assign(x.E.player,{skillAnim:.18,dashAnim:.26});x.E.attack();x.run(.05);const t=x.E.time;x.E.player.skillAnim=v;x.E.tick(1/60);ok(`점멸 자세가 남은 채 누른 뒤 기술(${v})을 쓰면 바로 먼저 때린다`,hits(x).length===1&&hits(x)[0].t===t,hits(x));}});
+T('점멸 뒤 새 점멸',()=>{const x=world();x.E.mk('a',1.5,0);x.E.mk('b',9,0);x.E.player.dashAnim=.1;x.E.attack();x.run(.05);const t=x.E.time;x.E.player.dashAnim=.26;x.E.jump=9;x.E.tick(1/60);const h=hits(x);ok('누른 뒤 새로 점멸하면 자리를 옮기기 전에 바로 때린다',h.length===1&&h[0].id==='a'&&h[0].t===t,h.map(q=>[q.id,q.t,t]));});
+T('막 점멸하고 또 점멸',()=>{const x=world();x.E.mk('a',1.5,0);x.E.player.dashAnim=.26;x.E.attack();x.E.tick(1/60);const t=x.E.time;x.E.player.dashAnim=.26;x.E.tick(1/60);ok('경계: 한 장면 뒤 같은 길이로 또 점멸해도 새 점멸로 읽는다',hits(x).length===1&&hits(x)[0].t===t,hits(x));});
+T('점멸 없이 누른 뒤 점멸',()=>{const x=world();x.E.mk('a',1.5,0);x.E.attack();x.run(.05);const t=x.E.time;x.E.player.dashAnim=.26;x.E.tick(1/60);ok('회귀: 보통 공격 뒤 점멸하면 예전처럼 바로 때린다',hits(x).length===1&&hits(x)[0].t===t,hits(x));});
+T('점멸 뒤 다른 끊김',()=>{for(const [n,f] of [['걷기',p=>{p.moving=true;}],['스킬',p=>{p.skillAnim=.6;}],['막기',p=>{p.guard=true;}],['필살',p=>{p.ultimateAnim=.6;}]]){const x=world();x.E.mk('a',1.5,0);x.E.player.dashAnim=.26;x.E.attack();x.run(.05);f(x.E.player);x.run(1/60);ok('점멸 뒤 벤 칼도 '+n+'로 끊기면 바로 맞는다',hits(x).length===1&&hits(x)[0].t<.08,hits(x));}
+ for(const [n,f] of [['스킬',p=>{p.skillAnim=.3;}],['막기',p=>{p.guard=true;}],['필살',p=>{p.ultimateAnim=.3;}]]){const x=world();x.E.mk('a',1.5,0);x.E.player.dashAnim=.1;f(x.E.player);x.E.attack();ok('회귀: '+n+' 중에 누르면 예전처럼 누른 순간',hits(x).length===1&&hits(x)[0].t===0);}});
+T('점멸 간격',()=>{const base=world({files:[]}),x=world();for(const q of [base,x]){q.E.mk('a',1.5,0);let n=0;q.run(6.01,E=>{if(n++%60===0)E.player.dashAnim=.26;E.attack();});}
+ const a=hits(base),b=hits(x);ok('점멸을 섞어 이어 때려도 6초 동안 맞은 횟수와 피해가 같다(±1)',Math.abs(a.length-b.length)<=1&&b.every(q=>q.v===10),[a.length,b.length]);});
+T('점멸 뒤 물러나는 적',()=>{const x=world();const e=x.E.mk('a',3,0);x.E.player.dashAnim=.26;x.E.attack();x.run(.02);x.w.walk=-3;x.run(.2);ok('점멸 뒤에도 사거리를 벗어나는 적은 놓치지 않고 먼저 때린다',hits(x).length===1&&hits(x)[0].t<.25,hits(x));ok('그때 자세도 이어진다(끊긴 자세로 두지 않는다)',x.E.log.length>0&&e.hp<1e4);});
 ok('슬레이어 남향 2D 준비가 닿는 순간을 또 늦추지 않는다',/HIT_SYNC_R1552__\?\.releasing/.test(C('slayer-r351.js')));
 // ── R1553 ──
 const hitOne=(x,e)=>x.E.hit(e,10,{friendly:true});
