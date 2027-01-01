@@ -6,29 +6,47 @@
 //  · 직전 빛: 닿기 .45초 앞부터 몸 그림 자체가 차츰 밝아지고 닿으면 꺼진다. 바닥 표시·테두리·붉은색 없음. 영웅에게 가까운 넷만.
 //    R3584: 흰 깃털·흰 천은 밝히기만 하면 하얗게 넘쳐 맞은 흰빛과 헷갈렸다 → 원래 몸빛의 초록·푸른 몫을 함께 눌러(TINT) 밝은 몸도 호박색으로 간다. 푸른빛을 빼는 셈은 어두운 돌 몸이 레몬색이 되어 버렸다. 몸이 클수록(1.5배부터) 조금 옅게, 아무리 커도 .6.
 //  · 우두머리·중간 우두머리: 원래 약속(R1564b)의 불씨빛 그대로.
+//    R4058: 온몸에 같은 양을 더하면 털·천·뼈의 결이 금색 한 덩어리로 뭉개졌다 → 더하는 빛의 양은 그대로 두고 놓이는 자리만 바꾼다: 둘레보다 어두운 골에는 거의 안 얹고 마루에는 더, 왼쪽 위에서 내려오는 빛처럼 윗면은 더, 아랫면은 덜. 아주 밝은 곳은 넘치기 전에 둥글게 눕힌다.
+//      맞은 흰빛·우두머리 불씨빛은 그대로. 끄기: localStorage storyworld.r4058.form='off'
 //  재질은 그리는 동안만 '밝은 짝'으로 바꾸고 바로 되돌린다. 짝은 몹이 아니라 재질·밝기 단마다 하나라 떼로 나와도 수가 묶이고, 셰이더는 같은 것을 쓴다.
 //  판정·피해·박자는 그대로. 끄기: localStorage storyworld.r3580.light='off'. 미검증: 실제 그래픽카드·휴대폰·자연 플레이.
 (()=>{'use strict';
 if(typeof window==='undefined'||window.__STORYWORLD_MOB_LIGHT_R3580__)return;
-const REV='R3584-mob-light-2',KEY='storyworld.r3580.light',PACE='__STORYWORLD_WALK_PACE_R2380__',LIFE='__STORYWORLD_BOSS_LIFE_R1484__';
+const REV='R4060-mob-light-4',FORM='storyworld.r4058.form',KEY='storyworld.r3580.light',PACE='__STORYWORLD_WALK_PACE_R2380__',LIFE='__STORYWORLD_BOSS_LIFE_R1484__';
 const C=Object.freeze({LEAD:.45,MANY:4,FAR:9,BIG:1.9,STEP:.06,WARN:5,MUL:.3,ADD:.26,WIDE:1.5,THIN:.6});
 const WHITE=[1,1,.96],WARM=[1,.76,.32],TINT=[1,.74,.5],EMBER=[.95,.24,.1];
 const fin=v=>typeof v==='number'&&Number.isFinite(v),clamp=(v,a,b)=>v<a?a:v>b?b:v,G=(f,d)=>{try{const v=f();return v===undefined?d:v;}catch(_){return d;}};
-let on=G(()=>localStorage.getItem(KEY),null)!=='off';
+let on=G(()=>localStorage.getItem(KEY),null)!=='off';const form={value:G(()=>localStorage.getItem(FORM),null)==='off'?0:1};
 const stats={planted:0,whites:0,warns:0,embers:0,errors:0};let lastError=null,variants=0;const fail=e=>{stats.errors++;lastError=String(e?.stack||e).slice(0,300);};
 const three=()=>G(()=>window.__STORYWORLD_PHASE1__.controller.state.three,null),now=()=>G(()=>fin(time)?time:0,0);
 const IMPACT=()=>window.__STORYWORLD_HIT_IMPACT_R1553__,level=()=>{const v=G(()=>window.__STORYWORLD_FEEL_R1421__.flash(),1);return fin(v)?clamp(v,0,1):1;};
 const size=e=>(+e.combatProfile?.spriteRect?.height||1)*(+e.defScale||1),chief=e=>!!(e.boss||e.midboss||e.miniBoss),large=e=>chief(e)||size(e)>C.BIG;
 
+/** R4058: 때리기 직전 빛의 몫(몸빛을 누르는 r3584T 의 푸른 몫에서 읽는다. 다른 빛은 0)만큼만 듣는다.
+ *  C = 표면 그림의 이 점 밝기 ÷ 둘레 밝기(같은 그림의 흐린 단계). 골은 1 보다 작고 마루는 크다. 검은 갑옷도 제 둘레와 견주므로 알림이 약해지지 않는다. 그림·법선이 없는 재질은 1 과 가운데 값 */
+const SHAPE=nrm=>`float r4058F=clamp((1.-r3584T.z)*2.,0.,1.)*r4058K;
+if(r4058F>0.){
+float r4058C=1.;
+#ifdef USE_MAP
+r4058C=dot(texture2D(map,vMapUv).rgb,vec3(.3,.59,.11))/max(.01,dot(texture2D(map,vMapUv,3.).rgb,vec3(.3,.59,.11)));
+#endif
+float r4058H=${nrm?'clamp(.5+.5*dot(normal,vec3(-.331,.743,.582)),0.,1.)':'.727'};
+float r4058R=${nrm?'1.-abs(normal.z)':'.34'};
+gl_FragColor.rgb+=r3580L.rgb*((.12+1.6*r4058H*r4058H)*mix(.05,2.,smoothstep(.1,1.8,r4058C))+.55*r4058R*r4058R-1.)*r4058F;
+gl_FragColor.rgb=mix(gl_FragColor.rgb,min(gl_FragColor.rgb,.7+.3*(1.-exp((.7-max(gl_FragColor.rgb,vec3(.7)))/.3))),r4058F);
+}
+`;
 // ---- 재질: 처음 볼 때 자리만 심고(값은 '그대로'), 밝은 짝은 값만 다르다 ----
+/* R4060: 맞은 흰빛이 밝은 몸에서 넘치지 않게 하는 셈은 타격 빛(R4052)이 준다. 없으면 옛 그림 */
+const flashRoom=()=>G(()=>window.__STORYWORLD_STRIKE_LIGHT_R4052__.room,null),ZERO={value:0},NEAR='float r4060Q=1.;\n#ifdef USE_MAP\nif(r4060W>0.)r4060Q=pow(clamp(dot(texture2D(map,vMapUv).rgb,vec3(.3,.59,.11))/max(.01,dot(texture2D(map,vMapUv,3.).rgb,vec3(.3,.59,.11))),.2,3.),-.5);\n#endif\n';
 let plain=null,even=null;const planted=new WeakSet(),pairs=new WeakMap();
 const isInk=o=>!!o.userData&&Object.keys(o.userData).some(k=>/Ink$/.test(k)&&o.userData[k]===true),list=m=>Array.isArray(m)?m:[m];
 function plant(T,m){if(!m||planted.has(m)||m.userData?.r3580||typeof m.clone!=='function')return;planted.add(m);plain||={value:new T.Vector4(0,0,0,1)};even||={value:new T.Vector3(1,1,1)};
- const hook=m.onBeforeCompile,own=Object.prototype.hasOwnProperty.call(m,'customProgramCacheKey')?m.customProgramCacheKey:null,base=own?null:String(hook);
- m.userData.r3580=true;m.onBeforeCompile=function(s,...a){hook?.call(this,s,...a);s.uniforms.r3580L=plain;s.uniforms.r3584T=even;const f=s.fragmentShader,k=f.lastIndexOf('}');s.fragmentShader='uniform vec4 r3580L;uniform vec3 r3584T;\n'+f.slice(0,k)+'gl_FragColor.rgb=gl_FragColor.rgb*r3584T*r3580L.w+r3580L.rgb;\n'+f.slice(k);};
- m.customProgramCacheKey=function(){return (own?own.call(m):base)+'|r3580';};m.needsUpdate=true;stats.planted++;}
+ const hook=m.onBeforeCompile,own=Object.prototype.hasOwnProperty.call(m,'customProgramCacheKey')?m.customProgramCacheKey:null,base=own?null:String(hook),Q=flashRoom();
+ m.userData.r3580=true;m.onBeforeCompile=function(s,...a){hook?.call(this,s,...a);s.uniforms.r3580L=plain;s.uniforms.r3584T=even;s.uniforms.r4058K=form;if(Q)s.uniforms.r4060W=ZERO;const f=s.fragmentShader,k=f.lastIndexOf('}');s.fragmentShader='uniform vec4 r3580L;uniform vec3 r3584T;uniform float r4058K;\n'+(Q?'uniform float r4060W;\n'+Q.glsl+'\n':'')+f.slice(0,k)+(Q?'vec3 r4060B=gl_FragColor.rgb;\n':'')+'gl_FragColor.rgb=gl_FragColor.rgb*r3584T*r3580L.w+r3580L.rgb;\n'+SHAPE(f.includes('#include <normal_fragment_begin>'))+(Q?NEAR+'gl_FragColor.rgb=r4060Room(r4060B,gl_FragColor.rgb,r4060W,r4060Q,r3580L.w);\n':'')+f.slice(k);};
+ m.customProgramCacheKey=function(){return (own?own.call(m):base)+(Q?'|r3580r':'|r3580');};m.needsUpdate=true;stats.planted++;}
 function pair(m,L){let P=pairs.get(m);if(!P){P=new Map();pairs.set(m,P);m.addEventListener?.('dispose',()=>{for(const q of P.values()){q.c.dispose();variants--;}P.clear();pairs.delete(m);});}
- let q=P.get(L.key);if(!q){const c=m.clone(),T=three().T,u={value:new T.Vector4(L.add[0],L.add[1],L.add[2],L.mul)},tint=L.tint?{value:new T.Vector3(...L.tint)}:even;c.onBeforeCompile=function(s,...a){m.onBeforeCompile.call(this,s,...a);s.uniforms.r3580L=u;s.uniforms.r3584T=tint;};c.customProgramCacheKey=()=>m.customProgramCacheKey();q={c,v:m.version};P.set(L.key,q);variants++;}
+ let q=P.get(L.key);if(!q){const c=m.clone(),T=three().T,u={value:new T.Vector4(L.add[0],L.add[1],L.add[2],L.mul)},tint=L.tint?{value:new T.Vector3(...L.tint)}:even;c.onBeforeCompile=function(s,...a){m.onBeforeCompile.call(this,s,...a);s.uniforms.r3580L=u;s.uniforms.r3584T=tint;if(s.uniforms.r4060W&&L.n==='whites')s.uniforms.r4060W=flashRoom().uniform;};c.customProgramCacheKey=()=>m.customProgramCacheKey();q={c,v:m.version};P.set(L.key,q);variants++;}
  const c=q.c;if(q.v!==m.version){q.v=m.version;c.needsUpdate=true;}
  c.opacity=m.opacity;c.transparent=m.transparent;c.depthWrite=m.depthWrite;c.visible=m.visible;if(m.emissiveIntensity!==undefined)c.emissiveIntensity=m.emissiveIntensity;return c;}
 
@@ -66,5 +84,5 @@ if(typeof A0?.flinch==='function'&&typeof B0?.apply==='function'){
  window[PACE]=Object.freeze({...A0,flinch(i,...a){if(on&&i?.g&&i.actions&&!seen.has(i))try{first(i);}catch(e){fail(e);}return A0.flinch(i,...a);}});
  window[LIFE]=Object.freeze({...B0,apply(i,e,dead,t){const r=B0.apply(i,e,dead,t);if(on&&i?.g&&i.actions)try{if(e&&!dead&&e.hp>0){let q=live.get(i);if(!q)live.set(i,q={e,t:0});q.e=e;q.t=now();gone.delete(i);wrapGL();}else{const q=live.get(i);if(q){live.delete(i);gone.set(i,{t:now(),big:large(q.e)});}}}catch(q){fail(q);}return r;}});}
 function set(v){on=!!v;try{localStorage.setItem(KEY,on?'on':'off');}catch(_){}if(!on){live.clear();gone.clear();}return on;}
-window.__STORYWORLD_MOB_LIGHT_R3580__=Object.freeze({revision:REV,C,set,on:()=>on,pure:Object.freeze({left,warnAt}),inspect:()=>({on,live:live.size,variants,plan:plan.map(([i,L])=>[i.id,L.key]),stats:{...stats},lastError})});
+window.__STORYWORLD_MOB_LIGHT_R3580__=Object.freeze({revision:REV,C,set,on:()=>on,form(v){form.value=v?1:0;try{localStorage.setItem(FORM,v?'on':'off');}catch(_){}return !!v;},pure:Object.freeze({left,warnAt}),inspect:()=>({on,live:live.size,variants,plan:plan.map(([i,L])=>[i.id,L.key]),stats:{...stats},lastError})});
 })();
