@@ -63,7 +63,7 @@ function make(L){const low=G(()=>settings.lowFx===true,false),mt=new T3.ShaderMa
  const M=new T3.Mesh(new T3.PlaneGeometry(1,1),mt);M.name='r4480-fury';M.frustumCulled=false;M.layers.mask=L.quad.layers.mask;M.userData.r1055Skip=true;M.userData.r451=true;M.visible=false;return M;}
 const foe=id=>G(()=>room.enemies.find(e=>String(e.id)===id),null);
 /* L = R1590 의 몸, o = {T(three), r(렌더러), alpha, dead, W(그림판 폭), mr} */
-function paint(L,o){const old=aura.get(L);try{T3=T3||o.T;const e=foe(L.eid),b=e&&!/~g$/.test(L.id)?of(e):null;if(b)seen.set(e,T());if(!b||b.k<.01||!(o.alpha>0)){if(old)old.visible=false;return;}
+function paint(L,o){const old=aura.get(L);try{T3=T3||o.T;const e=foe(L.eid),b=e&&!/~g$/.test(L.id)?of(e):null;if(b)seen.set(e,T());/* R4449 삼킬수록 부푸는 몸: 발을 그대로 두고 카드째 키운다 */if(e&&!/~g$/.test(L.id)&&o.alpha>0){const z=G(()=>window.__STORYWORLD_BOSS_TRAIT_R4448__.swell(e),1);if(z>0&&z!==1&&Number.isFinite(z)){const q=L.quad,f=q.position;q.scale.x*=z;q.scale.y*=z;f.set(L.x+(f.x-L.x)*z,(L.h||0)+(f.y-(L.h||0))*z,L.y+(f.z-L.y)*z);stats.swelled=(stats.swelled||0)+1;}}if(!b||b.k<.01||!(o.alpha>0)){if(old)old.visible=false;return;}
   const q=L.quad,u=q.material.uniforms,[hot,deep]=toneOf(e),calm=G(()=>settings.reducedMotion===true,false),beat=calm?0:.5+.5*Math.sin(T()*(b.stage>1?7.5:5)),k=b.k*(.9+.1*beat);
   /* 몸빛: 이야기의 빛깔에 핏빛을 섞는다. 마지막 국면일수록 붉다 */const w=clamp(k*RULE.dye+b.pop*.3),r9=b.stage>1?.72:.45,bd=hot.map((q,i)=>mix(q/Math.max(...hot),BODY[i],r9));u.uTone.value.set(u.uTone.value.x*mix(1,bd[0]*1.14,w),u.uTone.value.y*mix(1,bd[1],w),u.uTone.value.z*mix(1,bd[2],w));
   {const r=RULE.rim*k*(.75+.25*beat)+b.pop*.5;u.uRim.value.set(hot[0],hot[1],hot[2],Math.max(u.uRim.value.w,r));}
