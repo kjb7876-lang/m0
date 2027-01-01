@@ -37114,8 +37114,8 @@
     },
     {
       "path": "assets/r1590/kair04-rest-harvester.glb",
-      "bytes": 1209404,
-      "sha256": "65eb74df28c83aa84d6463595e9a5cc8c1f65ba6b719df83bf9be3fde9c38914"
+      "bytes": 1209204,
+      "sha256": "2308dfe4c25236e229c0048ceee7e0b8fb9cfbf5087ef76294b8b05e0d56de5b"
     },
     {
       "path": "assets/r1590/kair05-boss-gate01.glb",
@@ -110774,7 +110774,7 @@
     }
   ],
   "fileCount": 22154,
-  "totalBytes": 3145264512,
+  "totalBytes": 3145264312,
   "webHTMLSha256": "0fcc0542d30993e9abf66ea282af88e908380549028078d13db2771696676a77",
   "largest": [
     {
