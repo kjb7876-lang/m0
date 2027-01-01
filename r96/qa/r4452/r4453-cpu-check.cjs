@@ -4,7 +4,7 @@
  *  맘몬 = 속임 동전: 왼쪽과 오른쪽에 동전 길을 띄워 고르게 하지만 둘 다 쏟아진다. 안전한 곳은 그의 바로 앞이고, 거기서 버티면 그가 빈다. 정본 "어느 쪽이든 고를 수 있는 듯했지만, 결과는 언제나 그에게 유리하도록"·"수백 개의 동전이 모두 같은 뒷면".
  * 쓰는 법: node r4453-cpu-check.cjs [mb|boss] */
 const D='window.__STORYWORLD_BOSS_DUEL_R4093__',R='window.__STORYWORLD_BOSS_TRAIT_R4448__',SC='window.__STORYWORLD_BOSS_SCENES_R2951__',N='window.__STORYWORLD_SCENE_ATTACKS_R3050__';
-const MB={zone:'ep1b06',id:'mb-ep1b06',keep:'금고 장면 공격',tips:{chop:1.9,sweep:1.9,twin:[1.9,2],crush:2.2},extra:async({run,play,T})=>{
+const MB={zone:'ep1b06',id:'mb-ep1b06',keep:'금고 장면 공격',tips:{chop:1.97,sweep:2.25,twin:[2.42,2.05],crush:2.44},extra:async({run,play,T})=>{
  T(/장부감시자/.test(run('window.__e.name')),'장부감시자로 잰 것 '+run('window.__e.name'));const st=()=>JSON.parse(run(`JSON.stringify(${R}.inspect())`)),hold=()=>run('window.__e.hp=window.__e.maxHp*.97'),coins=()=>run(SC+".kit.things.filter(q=>q.kind==='r4453-toll').length");T(st().trait==='toll','고유 특성 거둠 '+st().trait);
  const cut=(v=40)=>run(`(()=>{const e=window.__e;e.hp=e.maxHp*.9;const h=e.hp;hitEnemy(e,${v},{});return h-e.hp})()`);
  /* 모두 비워 두고 빈 방패의 얕은 정도를 잰다 */run(R+'.live().v.n=0');let base=0;await play(8,()=>{hold();if(st().toll===0&&run('(()=>{const a=window.__e.attack;return !!a?.r4093&&a.elapsed>.2&&a.elapsed<.5})()'))base=cut();return !base;});
@@ -14,7 +14,7 @@ const MB={zone:'ep1b06',id:'mb-ep1b06',keep:'금고 장면 공격',tips:{chop:1.
  /* 빈틈에 세게 베면 하나 떨어진다 */let was=st().toll,low=was;await play(12,()=>{hold();if(run(D+'.inspect().open')){cut(run('window.__e.maxHp')*.04);low=st().toll;return false;}return true;});T(low===was-1,'빈틈에 베면 하나가 떨어짐 '+was+'→'+low);
  let par=null;await play(40,()=>{hold();run(`(()=>{const a=window.__e.attack;player.guard=false;if(a?.r4093&&!a.committed){const l=a.castWindup150-a.elapsed;if(l<.1&&l>0){player.guard=true;player.parry=.25;}}})()`);if(run(D+'.inspect().stagger')>.8){par=st().toll;return false;}return true;});run('player.guard=false');T(par===0,'받아치면 모두 쏟아짐 '+par);
  T(st().errors===0,'오류 없음 '+st().lastError);}};
-const BOSS={zone:'ep1b06',id:'b06-boss',keep:'금고 장면 공격',tips:{chop:1.7,sweep:1.8,twin:[1.8,1.8],crush:2.1},extra:async({run,play,T,G})=>{
+const BOSS={zone:'ep1b06',id:'b06-boss',keep:'금고 장면 공격',tips:{chop:2.21,sweep:2.42,twin:[2.25,2.44],crush:2.18},extra:async({run,play,T,G})=>{
  const st=()=>JSON.parse(run(`JSON.stringify(${R}.inspect())`)),hold=()=>run('window.__e.hp=window.__e.maxHp*.97'),NAME='어느 쪽이든 그의 것',kit=f=>run(`(()=>{const A=${N}.kit.now();return A?.name==='${NAME}'?(${f})(A):null})()`);T(st().trait==='bait','고유 특성 속임 동전 '+st().trait);
  /* 한 번의 속임수를 보는 틀: 영웅을 보스에서 [a 각, d 칸]에 세워 두고 시작부터 끝까지 */
  const cast=async(off,d)=>{let on=false,hurt0=0,base=null,out={t:0,hit:0,left:0,right:0,back:true,move:0,strike:0,open:0,tell:0};run('window.__hurts=[]');

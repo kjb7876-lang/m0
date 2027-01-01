@@ -5,7 +5,7 @@
  * 쓰는 법: node r4454-cpu-check.cjs [mb|boss] */
 const D='window.__STORYWORLD_BOSS_DUEL_R4093__',R='window.__STORYWORLD_BOSS_TRAIT_R4448__',SC='window.__STORYWORLD_BOSS_SCENES_R2951__';
 const cutter=run=>(v=40)=>run(`(()=>{const e=window.__e;e.hp=e.maxHp*.9;const h=e.hp;hitEnemy(e,${v},{});return h-e.hp})()`),shut=run=>run('(()=>{const a=window.__e.attack;return !!a?.r4093&&a.elapsed>.2&&a.elapsed<.5})()');
-const MB={zone:'ep1b06b',id:'mb-ep1b06b',keep:'겨울숲 장면 공격',tips:{chop:1.9,sweep:1.9,twin:[1.9,2],crush:2.2},extra:async({run,play,T})=>{
+const MB={zone:'ep1b06b',id:'mb-ep1b06b',keep:'겨울숲 장면 공격',tips:{chop:2.05,sweep:2,twin:[2,2.17],crush:2.17},extra:async({run,play,T})=>{
  const st=()=>JSON.parse(run(`JSON.stringify(${R}.inspect())`)),hold=()=>run('window.__e.hp=window.__e.maxHp*.97'),ice=()=>run(SC+".kit.things.filter(q=>q.kind==='r4454-crust').length"),cut=cutter(run);T(st().trait==='crust','고유 특성 껍데기 '+st().trait);
  const wait=async(sec,f)=>play(sec,()=>{hold();return !f();});await wait(20,()=>st().crust===3);await play(.5,()=>{hold();return true;});T(st().crust===3&&ice()===3,'얼음 셋을 두름 '+st().crust+' '+ice());
  let a=0;await wait(12,()=>{if(shut(run)&&st().crust===3)a=cut();return a;});
@@ -15,7 +15,7 @@ const MB={zone:'ep1b06b',id:'mb-ep1b06b',keep:'겨울숲 장면 공격',tips:{ch
  let back=false;await wait(14,()=>{back=st().crust===3;return back;});T(back,'얼마 뒤 다시 언다');
  let par=null;await play(40,()=>{hold();run(`(()=>{const a=window.__e.attack;player.guard=false;if(a?.r4093&&!a.committed){const l=a.castWindup150-a.elapsed;if(l<.1&&l>0){player.guard=true;player.parry=.25;}}})()`);if(run(D+'.inspect().stagger')>.8){par=st();return false;}return true;});run('player.guard=false');T(par&&par.crust===0&&par.bare>0,'받아치면 한꺼번에 깨짐 '+JSON.stringify(par&&[par.crust,par.bare]));
  T(st().errors===0,'오류 없음 '+st().lastError);}};
-const BOSS={zone:'ep1b06b',id:'b06b-boss',keep:'눈보라 장면 공격',tips:{chop:1.6,sweep:1.7,twin:[1.6,1.7],crush:2},extra:async({run,play,T,G})=>{
+const BOSS={zone:'ep1b06b',id:'b06b-boss',keep:'눈보라 장면 공격',tips:{chop:2.42,sweep:2.68,twin:[2.41,2.43],crush:2.42},extra:async({run,play,T,G})=>{
  const st=()=>JSON.parse(run(`JSON.stringify(${R}.inspect())`)),hold=()=>run('window.__e.hp=window.__e.maxHp*.97;player.hp=maxHP()'),dist=()=>run('Math.hypot(window.__e.x-player.x,window.__e.y-player.y)');T(st().trait==='repay','고유 특성 되받음 '+st().trait);
  const look=()=>run(SC+'.kit.S.repay||0');
  /* 쉬지 않고 몰아침: 초당 네 번 */let curl=0,far=0,at=null,hurtIn=0,strike=0,tell=0,lift=0,t0=0,jump=0,p0=null;run('window.__hurts=[]');

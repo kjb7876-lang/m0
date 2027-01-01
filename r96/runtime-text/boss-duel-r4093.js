@@ -146,30 +146,66 @@ const HEEL=Object.freeze({
  sweep:Object.freeze({windup:1.05,active:.18,recovery:1.25,k:1.35,from:0,to:2.6,lock:.25,step:.75,near:1.25,w:2.6,shape:Object.freeze({shape:'arc',range:1.92,radius:.22,angle:1.35})}),
  twin:Object.freeze({windup:.85,active:.14,recovery:1.35,again:.55,k:.9,from:0,to:2.7,lock:.2,step:.65,near:1.4,w:2.6,shape:Object.freeze({shape:'capsule',range:1.95,radius:.38,angle:.3}),shape2:Object.freeze({shape:'capsule',range:1.8,radius:.42,angle:.3})}),
  crush:Object.freeze({windup:1.5,active:.14,recovery:2,k:2.3,from:0,to:3.9,lock:.42,step:1.7,near:1.15,w:1.8,shape:Object.freeze({shape:'capsule',range:1.85,radius:.72,angle:.5})})});
-/* 금고 장부감시자(R4453): 장부 내려찍기(chop)·추를 끌었다 쓸어 올리기(sweep)·금고문 밀치기 다음 장부(twin)·몸을 잠갔다 뛰어올라 추 내리꽂기(crush). 닿는 거리는 새 몸을 받기 전 어림값 */
+/* 금고 장부감시자(R4453): 장부 내려찍기(chop)·추를 끌었다 쓸어 올리기(sweep)·금고문 밀치기 다음 장부(twin)·몸을 잠갔다 뛰어올라 추 내리꽂기(crush). 닿는 거리는 몸 #2230 을 게임 키로 잰 값 */
 const VAULT=Object.freeze({
- chop:Object.freeze({windup:.75,active:.14,recovery:1,k:1.2,from:0,to:2.5,lock:.2,step:.8,near:1.2,w:3.2,shape:Object.freeze({shape:'capsule',range:1.86,radius:.44,angle:.3})}),
- sweep:Object.freeze({windup:1.05,active:.18,recovery:1.25,k:1.45,from:0,to:2.6,lock:.25,step:.75,near:1.25,w:2.6,shape:Object.freeze({shape:'arc',range:1.86,radius:.22,angle:1.35})}),
- twin:Object.freeze({windup:.85,active:.14,recovery:1.35,again:.55,k:0.95,from:0,to:2.7,lock:.2,step:.65,near:1.4,w:2.6,shape:Object.freeze({shape:'capsule',range:1.86,radius:.38,angle:.3}),shape2:Object.freeze({shape:'capsule',range:1.96,radius:.42,angle:.3})}),
- crush:Object.freeze({windup:1.5,active:.14,recovery:2,k:2.4,from:0,to:3.9,lock:.42,step:1.7,near:1.3,w:1.8,shape:Object.freeze({shape:'capsule',range:2.16,radius:.72,angle:.5})})});
-/* 맘몬(R4453): 손끝으로 지폐 날 내려긋기(chop)·지폐 부채로 쓸기(sweep)·동전 튕기고 긋기(twin)·여우처럼 뛰어 덮치기(crush). 닿는 거리는 새 몸을 받기 전 어림값 */
+ chop:Object.freeze({windup:.75,active:.14,recovery:1,k:1.2,from:0,to:2.5,lock:.2,step:.8,near:1.2,w:3.2,shape:Object.freeze({shape:'capsule',range:1.93,radius:.44,angle:.3})}),
+ sweep:Object.freeze({windup:1.05,active:.18,recovery:1.25,k:1.45,from:0,to:2.6,lock:.25,step:.75,near:1.25,w:2.6,shape:Object.freeze({shape:'arc',range:2.21,radius:.22,angle:1.35})}),
+ twin:Object.freeze({windup:.85,active:.14,recovery:1.35,again:.55,k:0.95,from:0,to:2.7,lock:.2,step:.65,near:1.4,w:2.6,shape:Object.freeze({shape:'capsule',range:2.38,radius:.38,angle:.3}),shape2:Object.freeze({shape:'capsule',range:2.01,radius:.42,angle:.3})}),
+ crush:Object.freeze({windup:1.5,active:.14,recovery:2,k:2.4,from:0,to:3.9,lock:.42,step:1.7,near:1.3,w:1.8,shape:Object.freeze({shape:'capsule',range:2.4,radius:.72,angle:.5})})});
+/* 맘몬(R4453): 손끝으로 지폐 날 내려긋기(chop)·지폐 부채로 쓸기(sweep)·동전 튕기고 긋기(twin)·여우처럼 뛰어 덮치기(crush). 닿는 거리는 몸 #2231 을 게임 키로 잰 값 */
 const TRICK=Object.freeze({
- chop:Object.freeze({windup:.75,active:.14,recovery:1,k:1.1,from:0,to:2.5,lock:.2,step:.8,near:1.1,w:3.2,shape:Object.freeze({shape:'capsule',range:1.66,radius:.44,angle:.3})}),
- sweep:Object.freeze({windup:1.05,active:.18,recovery:1.25,k:1.35,from:0,to:2.6,lock:.25,step:.75,near:1.2,w:2.6,shape:Object.freeze({shape:'arc',range:1.76,radius:.22,angle:1.35})}),
- twin:Object.freeze({windup:.85,active:.14,recovery:1.35,again:.55,k:0.9,from:0,to:2.7,lock:.2,step:.65,near:1.3,w:2.6,shape:Object.freeze({shape:'capsule',range:1.76,radius:.38,angle:.3}),shape2:Object.freeze({shape:'capsule',range:1.76,radius:.42,angle:.3})}),
- crush:Object.freeze({windup:1.5,active:.14,recovery:2,k:2.3,from:0,to:3.9,lock:.42,step:1.7,near:1.25,w:1.8,shape:Object.freeze({shape:'capsule',range:2.06,radius:.72,angle:.5})})});
-/* 겨울숲 파수(R4454). 닿는 거리는 새 몸을 받기 전 어림값 */
+ chop:Object.freeze({windup:.75,active:.14,recovery:1,k:1.1,from:0,to:2.5,lock:.2,step:.8,near:1.1,w:3.2,shape:Object.freeze({shape:'capsule',range:2.17,radius:.44,angle:.3})}),
+ sweep:Object.freeze({windup:1.05,active:.18,recovery:1.25,k:1.35,from:0,to:2.6,lock:.25,step:.75,near:1.2,w:2.6,shape:Object.freeze({shape:'arc',range:2.38,radius:.22,angle:1.35})}),
+ twin:Object.freeze({windup:.85,active:.14,recovery:1.35,again:.55,k:0.9,from:0,to:2.7,lock:.2,step:.65,near:1.3,w:2.6,shape:Object.freeze({shape:'capsule',range:2.21,radius:.38,angle:.3}),shape2:Object.freeze({shape:'capsule',range:2.4,radius:.42,angle:.3})}),
+ crush:Object.freeze({windup:1.5,active:.14,recovery:2,k:2.3,from:0,to:3.9,lock:.42,step:1.7,near:1.25,w:1.8,shape:Object.freeze({shape:'capsule',range:2.14,radius:.72,angle:.5})})});
+/* 겨울숲 파수(R4454). 닿는 거리 = 새 몸(R4466)으로 잰 값 */
 const THORN=Object.freeze({
- chop:Object.freeze({windup:.75,active:.14,recovery:1,k:1.2,from:0,to:2.5,lock:.2,step:.8,near:1.2,w:3.2,shape:Object.freeze({shape:'capsule',range:1.86,radius:.44,angle:.3})}),
- sweep:Object.freeze({windup:1.05,active:.18,recovery:1.25,k:1.45,from:0,to:2.6,lock:.25,step:.75,near:1.25,w:2.6,shape:Object.freeze({shape:'arc',range:1.86,radius:.22,angle:1.35})}),
- twin:Object.freeze({windup:.85,active:.14,recovery:1.35,again:.55,k:0.95,from:0,to:2.7,lock:.2,step:.65,near:1.4,w:2.6,shape:Object.freeze({shape:'capsule',range:1.86,radius:.38,angle:.3}),shape2:Object.freeze({shape:'capsule',range:1.96,radius:.42,angle:.3})}),
- crush:Object.freeze({windup:1.5,active:.14,recovery:2,k:2.4,from:0,to:3.9,lock:.42,step:1.7,near:1.3,w:1.8,shape:Object.freeze({shape:'capsule',range:2.16,radius:.72,angle:.5})})});
-/* 소년 맘몬(R4454). 닿는 거리는 새 몸을 받기 전 어림값 */
+ chop:Object.freeze({windup:.75,active:.14,recovery:1,k:1.2,from:0,to:2.5,lock:.2,step:.8,near:1.2,w:3.2,shape:Object.freeze({shape:'capsule',range:2.01,radius:.44,angle:.3})}),
+ sweep:Object.freeze({windup:1.05,active:.18,recovery:1.25,k:1.45,from:0,to:2.6,lock:.25,step:.75,near:1.25,w:2.6,shape:Object.freeze({shape:'arc',range:1.96,radius:.22,angle:1.35})}),
+ twin:Object.freeze({windup:.85,active:.14,recovery:1.35,again:.55,k:0.95,from:0,to:2.7,lock:.2,step:.65,near:1.4,w:2.6,shape:Object.freeze({shape:'capsule',range:1.96,radius:.38,angle:.3}),shape2:Object.freeze({shape:'capsule',range:2.13,radius:.42,angle:.3})}),
+ crush:Object.freeze({windup:1.5,active:.14,recovery:2,k:2.4,from:0,to:3.9,lock:.42,step:1.7,near:1.3,w:1.8,shape:Object.freeze({shape:'capsule',range:2.13,radius:.72,angle:.5})})});
+/* 소년 맘몬(R4454). 닿는 거리 = 새 몸(R4467)으로 잰 값 */
 const BOY=Object.freeze({
- chop:Object.freeze({windup:.75,active:.14,recovery:1,k:1.05,from:0,to:2.5,lock:.2,step:.8,near:1,w:3.2,shape:Object.freeze({shape:'capsule',range:1.56,radius:.44,angle:.3})}),
- sweep:Object.freeze({windup:1.05,active:.18,recovery:1.25,k:1.3,from:0,to:2.6,lock:.25,step:.75,near:1.1,w:2.6,shape:Object.freeze({shape:'arc',range:1.66,radius:.22,angle:1.35})}),
- twin:Object.freeze({windup:.85,active:.14,recovery:1.35,again:.55,k:0.85,from:0,to:2.7,lock:.2,step:.65,near:1.1,w:2.6,shape:Object.freeze({shape:'capsule',range:1.56,radius:.38,angle:.3}),shape2:Object.freeze({shape:'capsule',range:1.66,radius:.42,angle:.3})}),
- crush:Object.freeze({windup:1.5,active:.14,recovery:2,k:2.2,from:0,to:3.9,lock:.42,step:1.7,near:1.15,w:1.8,shape:Object.freeze({shape:'capsule',range:1.96,radius:.72,angle:.5})})});
+ chop:Object.freeze({windup:.75,active:.14,recovery:1,k:1.05,from:0,to:2.5,lock:.2,step:.8,near:1.5,w:3.2,shape:Object.freeze({shape:'capsule',range:2.38,radius:.44,angle:.3})}),
+ sweep:Object.freeze({windup:1.05,active:.18,recovery:1.25,k:1.3,from:0,to:2.6,lock:.25,step:.75,near:1.7,w:2.6,shape:Object.freeze({shape:'arc',range:2.64,radius:.22,angle:1.35})}),
+ twin:Object.freeze({windup:.85,active:.14,recovery:1.35,again:.55,k:0.85,from:0,to:2.7,lock:.2,step:.65,near:1.5,w:2.6,shape:Object.freeze({shape:'capsule',range:2.37,radius:.38,angle:.3}),shape2:Object.freeze({shape:'capsule',range:2.39,radius:.42,angle:.3})}),
+ crush:Object.freeze({windup:1.5,active:.14,recovery:2,k:2.2,from:0,to:3.9,lock:.42,step:1.7,near:1.5,w:1.8,shape:Object.freeze({shape:'capsule',range:2.38,radius:.72,angle:.5})})});
+/* 호텔 화염기사(R4455): 불붙은 큰 칼. 닿는 거리는 새 몸을 받기 전 어림값 */
+const FORGE=Object.freeze({
+ chop:Object.freeze({windup:.75,active:.14,recovery:1,k:1.05,from:0,to:2.5,lock:.2,step:.8,near:1.25,w:3.2,shape:Object.freeze({shape:'capsule',range:2.06,radius:.44,angle:.3})}),
+ sweep:Object.freeze({windup:1.05,active:.18,recovery:1.25,k:1.3,from:0,to:2.6,lock:.25,step:.75,near:1.25,w:2.6,shape:Object.freeze({shape:'arc',range:2.16,radius:.22,angle:1.35})}),
+ twin:Object.freeze({windup:.85,active:.14,recovery:1.35,again:.55,k:.82,from:0,to:2.7,lock:.2,step:.65,near:1.4,w:2.6,shape:Object.freeze({shape:'capsule',range:2.06,radius:.38,angle:.3}),shape2:Object.freeze({shape:'capsule',range:2.16,radius:.42,angle:.3})}),
+ crush:Object.freeze({windup:1.5,active:.14,recovery:2,k:2.15,from:0,to:3.9,lock:.42,step:1.7,near:1.3,w:1.8,shape:Object.freeze({shape:'capsule',range:2.36,radius:.72,angle:.5})})});
+/* 분노의 귀(R4455): 불을 지른 청소부의 몸. 닿는 거리는 새 몸을 받기 전 어림값 */
+const JANITOR=Object.freeze({
+ chop:Object.freeze({windup:.75,active:.14,recovery:1,k:1.1,from:0,to:2.5,lock:.2,step:.8,near:1.2,w:3.2,shape:Object.freeze({shape:'capsule',range:1.86,radius:.44,angle:.3})}),
+ sweep:Object.freeze({windup:1.05,active:.18,recovery:1.25,k:1.35,from:0,to:2.6,lock:.25,step:.75,near:1.25,w:2.6,shape:Object.freeze({shape:'arc',range:1.96,radius:.22,angle:1.35})}),
+ twin:Object.freeze({windup:.85,active:.14,recovery:1.35,again:.55,k:0.9,from:0,to:2.7,lock:.2,step:.65,near:1.4,w:2.6,shape:Object.freeze({shape:'capsule',range:1.86,radius:.38,angle:.3}),shape2:Object.freeze({shape:'capsule',range:1.96,radius:.42,angle:.3})}),
+ crush:Object.freeze({windup:1.5,active:.14,recovery:2,k:2.3,from:0,to:3.9,lock:.42,step:1.7,near:1.3,w:1.8,shape:Object.freeze({shape:'capsule',range:2.16,radius:.72,angle:.5})})});
+/* 흑마법사의 시체경호체(R4457): 전극에 매달린 몸. 닿는 거리는 새 몸을 받기 전 어림값 */
+const PUPPET=Object.freeze({
+ chop:Object.freeze({windup:.75,active:.14,recovery:1,k:1.15,from:0,to:2.5,lock:.2,step:.8,near:1.2,w:3.2,shape:Object.freeze({shape:'capsule',range:1.86,radius:.44,angle:.3})}),
+ sweep:Object.freeze({windup:1.05,active:.18,recovery:1.25,k:1.4,from:0,to:2.6,lock:.25,step:.75,near:1.25,w:2.6,shape:Object.freeze({shape:'arc',range:1.96,radius:.22,angle:1.35})}),
+ twin:Object.freeze({windup:.85,active:.14,recovery:1.35,again:.55,k:0.9,from:0,to:2.7,lock:.2,step:.65,near:1.4,w:2.6,shape:Object.freeze({shape:'capsule',range:1.86,radius:.38,angle:.3}),shape2:Object.freeze({shape:'capsule',range:1.96,radius:.42,angle:.3})}),
+ crush:Object.freeze({windup:1.5,active:.14,recovery:2,k:2.3,from:0,to:3.9,lock:.42,step:1.7,near:1.3,w:1.8,shape:Object.freeze({shape:'capsule',range:2.16,radius:.72,angle:.5})})});
+/* 그룹 회장(R4457): 손가락만 까딱이는 사람. 닿는 거리는 새 몸을 받기 전 어림값 */
+const CHAIR=Object.freeze({
+ chop:Object.freeze({windup:.75,active:.14,recovery:1,k:1.1,from:0,to:2.5,lock:.2,step:.8,near:1.15,w:3.2,shape:Object.freeze({shape:'capsule',range:1.76,radius:.44,angle:.3})}),
+ sweep:Object.freeze({windup:1.05,active:.18,recovery:1.25,k:1.35,from:0,to:2.6,lock:.25,step:.75,near:1.25,w:2.6,shape:Object.freeze({shape:'arc',range:1.86,radius:.22,angle:1.35})}),
+ twin:Object.freeze({windup:.85,active:.14,recovery:1.35,again:.55,k:0.9,from:0,to:2.7,lock:.2,step:.65,near:1.3,w:2.6,shape:Object.freeze({shape:'capsule',range:1.76,radius:.38,angle:.3}),shape2:Object.freeze({shape:'capsule',range:1.86,radius:.42,angle:.3})}),
+ crush:Object.freeze({windup:1.5,active:.14,recovery:2,k:2.3,from:0,to:3.9,lock:.42,step:1.7,near:1.25,w:1.8,shape:Object.freeze({shape:'capsule',range:2.06,radius:.72,angle:.5})})});
+/* 생체부트로더 연산핵(R4459): 케이블 팔. 닿는 거리는 새 몸을 받기 전 어림값 */
+const BOOT=Object.freeze({
+ chop:Object.freeze({windup:.75,active:.14,recovery:1,k:1.1,from:0,to:2.5,lock:.2,step:.8,near:1.2,w:3.2,shape:Object.freeze({shape:'capsule',range:1.76,radius:.44,angle:.3})}),
+ sweep:Object.freeze({windup:1.05,active:.18,recovery:1.25,k:1.35,from:0,to:2.6,lock:.25,step:.75,near:1.25,w:2.6,shape:Object.freeze({shape:'arc',range:1.86,radius:.22,angle:1.35})}),
+ twin:Object.freeze({windup:.85,active:.14,recovery:1.35,again:.55,k:0.9,from:0,to:2.7,lock:.2,step:.65,near:1.3,w:2.6,shape:Object.freeze({shape:'capsule',range:1.76,radius:.38,angle:.3}),shape2:Object.freeze({shape:'capsule',range:1.86,radius:.42,angle:.3})}),
+ crush:Object.freeze({windup:1.5,active:.14,recovery:2,k:2.3,from:0,to:3.9,lock:.42,step:1.7,near:1.25,w:1.8,shape:Object.freeze({shape:'capsule',range:2.06,radius:.72,angle:.5})})});
+/* 사이보그 회장(R4459). 닿는 거리는 새 몸을 받기 전 어림값 */
+const CYBORG=Object.freeze({
+ chop:Object.freeze({windup:.75,active:.14,recovery:1,k:1.1,from:0,to:2.5,lock:.2,step:.8,near:1.2,w:3.2,shape:Object.freeze({shape:'capsule',range:1.96,radius:.44,angle:.3})}),
+ sweep:Object.freeze({windup:1.05,active:.18,recovery:1.25,k:1.35,from:0,to:2.6,lock:.25,step:.75,near:1.25,w:2.6,shape:Object.freeze({shape:'arc',range:2.06,radius:.22,angle:1.35})}),
+ twin:Object.freeze({windup:.85,active:.14,recovery:1.35,again:.55,k:0.9,from:0,to:2.7,lock:.2,step:.65,near:1.4,w:2.6,shape:Object.freeze({shape:'capsule',range:1.96,radius:.38,angle:.3}),shape2:Object.freeze({shape:'capsule',range:2.06,radius:.42,angle:.3})}),
+ crush:Object.freeze({windup:1.5,active:.14,recovery:2,k:2.3,from:0,to:3.9,lock:.42,step:1.7,near:1.3,w:1.8,shape:Object.freeze({shape:'capsule',range:2.26,radius:.72,angle:.5})})});
 const BOSSES=Object.freeze({
  'dist00-boss':Object.freeze({stage:'first',moves:MOVES,sound:'r4131Blow_wood',slam:'crush,sweep',/* 광폭화 재생을 천천히 베는 사람도 이기게(R4109) */rage:1.5}),
  'mb-dist01':Object.freeze({stage:'scenes',moves:VIOLET,sound:'',slam:'crush',/* 이 지역의 체력 배율(R179·R118)이 문지기보다 두 배 넘게 단단해 더 버티게 하지 않는다. 하드는 자동 전투로 예전의 1.9배가 되어 줄임(R4439) */tough:Object.freeze({easy:1,normal:1,hard:1.2,hell:1.2})}),
@@ -194,6 +230,12 @@ const BOSSES=Object.freeze({
  'b06-boss':Object.freeze({stage:'scenes',moves:TRICK,sound:'',slam:'crush',/* 이야기 끝 보스라 광폭화(R205)한다 */rage:2,tough:Object.freeze({easy:1,normal:1,hard:.95,hell:.95})}),
  /* 뒤이어 소년 맘몬과 싸우므로 짧게 */'mb-ep1b06b':Object.freeze({stage:'scenes',moves:THORN,sound:'',slam:'chop,crush',tough:Object.freeze({easy:1.4,normal:1.2,hard:1.1,hell:1.1})}),
  'b06b-boss':Object.freeze({stage:'scenes',moves:BOY,sound:'',slam:'crush',/* 이야기 끝 보스라 광폭화(R205)한다 */rage:2,tough:Object.freeze({easy:1,normal:1,hard:.95,hell:.95})}),
+ /* 뒤이어 분노의 귀와 싸우므로 짧게 */'mb-ep1b07':Object.freeze({stage:'scenes',moves:FORGE,sound:'',slam:'chop,crush',tough:Object.freeze({easy:1.4,normal:1.2,hard:1.1,hell:1.1})}),
+ 'b07-boss':Object.freeze({stage:'scenes',moves:JANITOR,sound:'',slam:'crush',/* 이야기 끝 보스라 광폭화(R205)한다 */rage:2,tough:Object.freeze({easy:1,normal:1,hard:.95,hell:.95})}),
+ /* 뒤이어 회장과 싸우므로 짧게 */'mb-ep1b08':Object.freeze({stage:'scenes',moves:PUPPET,sound:'',slam:'chop,crush',tough:Object.freeze({easy:1.4,normal:1.2,hard:1.1,hell:1.1})}),
+ 'b08-boss':Object.freeze({stage:'scenes',moves:CHAIR,sound:'',slam:'crush',/* 이야기 끝 보스라 광폭화(R205)한다 */rage:2,tough:Object.freeze({easy:1,normal:1,hard:.95,hell:.95})}),
+ /* 뒤이어 사이보그 회장과 싸우므로 짧게 */'mb-ep1b09':Object.freeze({stage:'scenes',moves:BOOT,sound:'',slam:'chop,crush',tough:Object.freeze({easy:1.4,normal:1.2,hard:1.1,hell:1.1})}),
+ 'b09-boss':Object.freeze({stage:'scenes',moves:CYBORG,sound:'',slam:'crush',/* 이야기 끝 보스라 광폭화(R205)한다 */rage:2,tough:Object.freeze({easy:1,normal:1,hard:.95,hell:.95})}),
  'b04-boss':Object.freeze({stage:'scenes',moves:GLUT,sound:'',slam:'chop,crush',/* 이야기 끝 보스라 광폭화(R205)한다 */rage:2,tough:Object.freeze({easy:.9,normal:.88,hard:.85,hell:.85})}),
  'mb-ep1b01':Object.freeze({stage:'scenes',moves:GATE72,sound:'',slam:'crush',tough:Object.freeze({easy:1.6,normal:1.45,hard:1.45,hell:1.45})}),
  'a11-boss':Object.freeze({stage:'scenes',moves:LUCIFER,sound:'',slam:'crush',/* 이야기 끝 보스라 광폭화(R205)한다. 발록과 같은 까닭 */rage:2,tough:Object.freeze({easy:1.45,normal:1.25,hard:1.05,hell:1.05})})});
@@ -285,8 +327,8 @@ function install(){if(installed||typeof tickEnemies!=='function')return installe
  {const b=tickEnemies;tickEnemies=like(function(dt,...a){let s=null;try{s=scene();if(s)hush(s.e);else if(S&&(S.room!==G(()=>room,null)||!(S.e.hp>0)))S=null;}catch(e){fail(e);}
   if(!s||!s.free){if(S&&s&&s.mode!=='fight')ask(t=>t.leave());if(S&&S.atk&&s){S.atk=null;if(s.e.attack?.r4093)s.e.attack=null;}return b.call(this,dt,...a);}
   /* 문지기 한 명만 원래 머리를 재우고 이 파일이 움직인다 */const e=s.e,g=e.graceUntil,at=e.attack,x=e.x,y=e.y;e.graceUntil=T()+1;let r;try{r=b.call(this,dt,...a);}finally{e.graceUntil=g;if(e.attack!==at)e.attack=at;}
-  try{e.phaseAge=0;asTarget(e,()=>think(e,dt));}catch(q){fail(q);}return r;},b);}
- if(typeof hitEnemy==='function'){const b=hitEnemy;hitEnemy=like(function(e,v,...a){let k=1;try{if(S&&e===S.e&&S.D.stage!=='bare'&&v>0&&e.hp>0&&scene()){const o=opened(e);const Q=S.D.tough||RULE.tough;k=(o?1:RULE.shut)*(Q[G(()=>room.difficultyR63,'normal')]??Q.normal)*(e.r205Enraged&&S.D.rage||1);/* 보지 않는 쪽(R4448 시선): 빈틈이 아니어도 깊다 */const z=ask(t=>t.taken(v*k,o),null);if(z&&!o)k*=z;k*=pace(e);o?stats.deep++:stats.shallow++;}}catch(x){fail(x);}return b.call(this,e,v*k,...a);},b);}
+  try{e.phaseAge=0;asTarget(e,()=>think(e,dt));/* 치는 동안에도 틱마다(R4457) */ask(q=>q.every?.());}catch(q){fail(q);}return r;},b);}
+ if(typeof hitEnemy==='function'){const b=hitEnemy;hitEnemy=like(function(e,v,...a){let k=1;try{if(S&&e===S.e&&S.D.stage!=='bare'&&v>0&&e.hp>0&&scene()){const o=opened(e);const Q=S.D.tough||RULE.tough;k=(o?1:RULE.shut)*(Q[G(()=>room.difficultyR63,'normal')]??Q.normal)*(e.r205Enraged&&S.D.rage||1);/* 보지 않는 쪽(R4448 시선): 빈틈이 아니어도 깊다 */const z=ask(t=>t.taken(v*k,o),null);if(z&&(!o||ask(t=>t.always,false)))k*=z;k*=pace(e);o?stats.deep++:stats.shallow++;}}catch(x){fail(x);}return b.call(this,e,v*k,...a);},b);}
  /* 가시 박힘은 .5초마다 체력 .1%쯤인데 큰 한 대와 똑같이 맞는 소리·흔들림·움찔이 나서, 정작 맞은 순간이 묻혔다. 체력은 그대로 깎는다 */
  if(typeof hurt==='function'){const b=hurt;hurt=like(function(v,src,...a){if(!(on&&S&&src?.r87ThornDot))return b.call(this,v,src,...a);const sh=G(()=>shake,0),snd=sound,p=G(()=>player,null),an=p?.hurtAnim,gd=p?.guard,pr=p?.parry;/* 가시는 받아치기로 세지 않는다: 누른 순간 겹치면 받아치기를 먹고 문지기가 공짜로 휘청였다. 막기는 그대로 둔다(끄면 막은 사람이 네 배 더 아프다) */if(p)p.parry=0;sound=function(k,...q){return k==='hurt'?undefined:snd.call(this,k,...q);};
   try{return b.call(this,v,src,...a);}finally{sound=snd;if(p&&p.hp>0){p.guard=gd;p.parry=pr;}G(()=>{shake=sh;});if(p&&p.hp>0)p.hurtAnim=an;}},b);}
