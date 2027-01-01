@@ -36949,8 +36949,8 @@
     },
     {
       "path": "assets/r1590/ep1b03-boss-cracked-echo.glb",
-      "bytes": 1156372,
-      "sha256": "126c039f73b31df6ff77c0b8e27814eda9c7608b61be50680578ad7512234502"
+      "bytes": 1157608,
+      "sha256": "e46a79366d2fe8f3923137ed2db86f6c53e5515b594a0984d74e04526bbe2f3a"
     },
     {
       "path": "assets/r1590/ep1b03-boss-leviathan.glb",
@@ -109964,7 +109964,7 @@
     }
   ],
   "fileCount": 21992,
-  "totalBytes": 3143922658,
+  "totalBytes": 3143923894,
   "webHTMLSha256": "74cf386aec44061836eb3fd185853614c58bcb3876b797c0626969fb282c0d75",
   "largest": [
     {
