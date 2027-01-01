@@ -7,15 +7,20 @@
  *  feast 탐식 · 베엘제붑(R4449): 칠 때마다 둘레의 음식을 하나 삼켜 부풀고 그만큼 굼떠진다. 셋을 삼키면 위장이 한꺼번에 토해 내고, 홀쭉해져 오래 빈다. 정본 "주방은 거대한 위장으로 변했다".
  *  spot  조명 · 심장빛 무대감독(R4450): 무대 등 둘이 비추는 자리만 본다. 불빛은 영웅보다 느리게 따라오고, 예고가 시작되면 거의 멈춘다. 불빛 밖의 영웅은 치지 못하고 깊이 베인다. 정본에 이름이 없는 중간보스라 그 지역의 글(붉은 조명 아래 끝없는 무대)에서.
  *  tug   밀당 · 붉은 하이힐의 서윤(R4451): 두어 번 치면 등에 이어진 실이 뒤로 멀리 끌어간다. 거기서 팽팽해진 실이 확 당겨 영웅에게 날려 보내고(덮치기), 그 뒤 느슨해져 오래 빈다. 정본 "그녀를 멀리 밀어냈다가 사랑을 내세워 다시 불렀고".
- *  toll  거둠 · 금고 장부감시자(R4453): 맞힐 때마다(그리고 세 번 칠 때마다) 금화를 거두어 제 앞에 둘러 세운다. 셋까지, 그만큼 얕게 베인다. 빈틈에 세게 베면 하나씩, 받아치면 모두 쏟아진다. 정본 "모든 사람에게 가격이 있다고 믿었다".
+ *  toll  거둠 · 금고 장부감시자(R4453): 맞힐 때마다(그리고 세 번 칠 때마다) 금화를 거두어 머리 위에 줄지어 띄운다. 셋까지, 그만큼 얕게 베인다. 빈틈에 세게 베면 하나씩, 받아치면 모두 쏟아진다. 정본 "모든 사람에게 가격이 있다고 믿었다".
  *  bait  속임 동전 · 맘몬(R4453): 몇 번 치면 양쪽에 동전 길을 띄워 고르게 하지만 둘 다 쏟아진다(장면 공격 '어느 쪽이든 그의 것', R3052). 안전한 곳은 그의 바로 앞이고, 거기서 버티면 그가 오래 빈다. 정본 "어느 쪽이든 고를 수 있는 듯했지만, 결과는 언제나 그에게 유리하도록".
+ *  crust 껍데기 · 겨울숲 파수(R4454): 얼음 셋을 두른 동안 빈틈 밖에서는 거의 안 베인다. 빈틈에 베면 하나씩, 받아치면 한꺼번에 깨진다. 맨몸인 동안에는 빈틈 밖에서도 깊고, 얼마 뒤 몸을 웅크려 다시 언다. 정본에 이름이 없는 중간보스라 그 지역의 글(눈보라 치는 숲)에서.
+ *  repay 되받음 · 소년 맘몬(R4454): 쉬지 않고 몰아치면 웅크렸다가 눈보라로 밀어낸다(아프지 않다). 손을 멈추고 기다리면 붙든 손이 풀려 오래 빈다. 정본 "어머니를 붙든 작은 손은 좀처럼 떨어지지 않았다".
  * boss-duel-r4093.js 가 묻는다: of(key) → 싸움 하나의 특성 { tick 쉬는 동안(참이면 이번 장면은 특성이 쥔다) · shape 이번 동작의 때 · after 다음까지 쉬는 때 · taken 받는 피해 · aim 겨눌 각 · turn 몸 돌리는 빠르기 · lazy 지금 빈틈인가 · hollow 아무것도 못 치는 때 · busy 이어 치는 중인가 · pick 다음 동작 · parried · leave }.
  * 피해·체력은 안 건드린다. 끄기: localStorage 'storyworld.r4448.trait'='off' */
 (()=>{'use strict';
 if(typeof window==='undefined'||window.__STORYWORLD_BOSS_TRAIT_R4448__)return;
 const KEY='storyworld.r4448.trait',G=(f,d)=>{try{const v=f();return v===undefined?d:v;}catch(_){return d;}},T=()=>G(()=>time,0);
-let on=G(()=>localStorage.getItem(KEY),null)!=='off',lastError=null,now=null;const stats={tolls:0,baits:0,seen:0,tugs:0,beats:0,eaten:0,spews:0,postponed:0,bursts:0,knocked:0,errors:0},fail=e=>{stats.errors++;lastError=String(e?.stack||e).slice(0,300);};
-const arc=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a)),kit=()=>{const Q=window.__STORYWORLD_BOSS_SCENES_R2951__?.kit;return Q?.S&&Q.S.e===now?.e?Q:null;};
+let on=G(()=>localStorage.getItem(KEY),null)!=='off',lastError=null,now=null;const stats={shells:0,repaid:0,loosed:0,tolls:0,baits:0,seen:0,tugs:0,beats:0,eaten:0,spews:0,postponed:0,bursts:0,knocked:0,errors:0},fail=e=>{stats.errors++;lastError=String(e?.stack||e).slice(0,300);};
+const hyp=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),arc=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a)),kit=()=>{const Q=window.__STORYWORLD_BOSS_SCENES_R2951__?.kit;return Q?.S&&Q.S.e===now?.e?Q:null;};
+/* 미는 방향: 보스는 보스방 가운데에서 5칸 밖으로 못 나간다(R431). 그 너머로 밀면 둘이 못 만나므로, 밀려날 자리가 너무 멀거나 막혔으면 조금씩 옆으로 휜다 */
+function within(e,x,y,far){const c=G(()=>window.__STORYWORLD_BOSS_ARENA_R431__.arena(e),null);if(!c)return[x,y];const a=Math.atan2(y,x);let best=[x,y],low=1e9;
+ for(let i=0;i<=8;i++)for(const s of i?[1,-1]:[1]){const q=a+s*i*Math.PI/12,X=Math.cos(q),Y=Math.sin(q),px=player.x+X*far,py=player.y+Y*far,d=Math.hypot(px-c.x,py-c.y),over=Math.max(0,d-5.6)+(G(()=>blocked(px,py,.27),false)?1:0);if(over<=0)return[X,Y];if(over<low-.01){low=over;best=[X,Y];}}return best;}
 const RULE=Object.freeze({
  /* max 몇까지 쌓나 · lazy 미루는 때(초) · odds 친 뒤에 미룰 몫 · quick 이어 칠 때 사이 · cut 이어 칠 때 남기는 빈틈 · tired 마지막 뒤에 더 비는 때 · knock 하나를 떨어뜨리는 피해(최대 체력의 몫) */
  pile:Object.freeze({max:2,lazy:1.7,odds:.62,quick:.12,cut:.3,tired:.9,knock:.018}),
@@ -32,7 +37,11 @@ const RULE=Object.freeze({
  /* max 몇까지 두르나 · every 안 맞혀도 몇 번 치면 하나 · thin 하나마다 얕아지는 몫 · knock 하나를 떨어뜨리는 피해(최대 체력의 몫) */
  toll:Object.freeze({max:3,every:3,thin:.77,knock:.018}),
  /* every 몇 번 치면 동전을 띄우나(국면마다) · safe 이 안은 안 맞는다 · open 속지 않으면 비는 때 */
- bait:Object.freeze({name:'어느 쪽이든 그의 것',every:[3,3,2],safe:2.1,open:1.6})});
+ bait:Object.freeze({name:'어느 쪽이든 그의 것',every:[3,3,2],safe:2.1,open:1.6}),
+ /* n 두르는 수 · thin 둘렀을 때, deep 맨몸일 때 빈틈 밖의 몫 · knock 하나를 깨는 피해(최대 체력의 몫) · bare 맨몸인 때 · grow 다시 어는 때 */
+ crust:Object.freeze({n:3,thin:.5,deep:1.35,knock:.012,bare:7,grow:.9}),
+ /* heat 몇 번 잇달아 베이면 웅크리나(국면마다) · cool 초마다 식는 몫 · tell 웅크린 때, push 밀어내는 때 · far 밀려나는 거리 · rest 다음까지 · wait 손을 멈추고 기다리는 때, open 풀리는 때 */
+ repay:Object.freeze({heat:[7,6,6],cool:1.1,tell:.8,push:.45,far:2.6,rest:6,wait:2.4,open:2.1})});
 
 const TRAITS={
  pile(S,C){const v={n:0,chain:0,slackTo:0,dealt:0},P=RULE.pile,slack=()=>v.slackTo-T();
@@ -87,9 +96,9 @@ const TRAITS={
    inspect:()=>(show(),{n:v.n,away:!!v.away,pull:v.pull})};},
 
  toll(S){const P=RULE.toll,v={n:0,since:0,dealt:0};
-  /* 금화는 그 장면의 것. 보스와 영웅 사이에 방패처럼 선다 */const at=i=>{const e=S.e,a=Math.atan2(player.y-e.y,player.x-e.x)+(i-(v.n-1)/2)*.62;return[e.x+Math.cos(a)*.95,e.y+Math.sin(a)*.95,1.15+Math.sin(T()*2.3+i*2)*.07];};
+  /* 금화는 그 장면의 것. 둘 사이에 세우면 몸에 가려 몇 개인지 안 보여서, 머리 위에 저울추처럼 줄지어 뜬다 */const at=i=>{const e=S.e,o=(i-(v.n-1)/2)*.8,m=v.n>2&&i===1?.22:0;return[e.x+o*.71,e.y-o*.71,3.45+m+Math.sin(T()*2.3+i*2)*.06];};
   const show=from=>{const Q=kit();if(!Q)return;const C=Q.S.D.C,L=Q.things.filter(q=>q.kind==='r4453-toll');while(L.length>v.n){const q=L.pop(),a=Math.atan2(q.y-S.e.y,q.x-S.e.x);q.kind='r4453-spilt';q.move=null;q.front=null;q.g=11;q.vh=3.2;q.vx=Math.cos(a)*1.6;q.vy=Math.sin(a)*1.6;q.spin=7;q.life=q.age+.8;q.out=.3;}
-   if(L.length<v.n){G(()=>Q.chime(5+v.n,.6));}for(let i=L.length;i<v.n;i++){const p=from||[S.e.x,S.e.y,2.6];Q.thing({x:p[0],y:p[1],h:p[2],cell:C.coin,s:.85,in:.1,kind:'r4453-toll',i,move:(q,dt)=>{if(!kit())return;const w=at(i),k=1-Math.exp(-dt*6);q.x+=(w[0]-q.x)*k;q.y+=(w[1]-q.y)*k;q.h+=(w[2]-q.h)*k;q.flat=.72+.28*Math.cos(T()*3+i);}});}};
+   if(L.length<v.n){G(()=>Q.chime(5+v.n,.6));}for(let i=L.length;i<v.n;i++){const p=from||[S.e.x,S.e.y,2.6];Q.thing({x:p[0],y:p[1],h:p[2],cell:C.coin,s:.78,in:.1,front:1,tint:[1.45,1.3,1.02],kind:'r4453-toll',i,move:(q,dt)=>{if(!kit())return;const w=at(i),k=1-Math.exp(-dt*6);q.x+=(w[0]-q.x)*k;q.y+=(w[1]-q.y)*k;q.h+=(w[2]-q.h)*k;q.flat=.72+.28*Math.cos(T()*3+i);}});}};
   const take=from=>{v.since=0;v.dealt=0;if(v.n>=P.max)return;v.n++;stats.tolls++;show(from);},drop=()=>{v.n=0;v.since=0;v.dealt=0;show();};
   return{kind:'toll',v,tick:()=>false,shape:(k,m)=>m,after(r){if(++v.since>P.every)take(null);return r;},landed(){take([player.x,player.y,1.1]);},
    taken(d,open){if(!v.n)return null;if(!open)return P.thin**v.n;v.dealt+=d;if(v.dealt>=S.e.maxHp*P.knock){v.dealt=0;v.n--;stats.knocked++;show();}return null;},
@@ -102,6 +111,26 @@ const TRAITS={
    spewed(){const A=v.want?mine():null;if(!A)return;v.want=false;v.dealt=0;v.until=T()+Math.max(...A.hits.map(h=>h.t))+.12;S.rest=v.until+.2;stats.baits++;},
    taken:()=>null,lazy:()=>v.openTo>T(),hollow:()=>v.until>0||v.openTo>T(),busy:()=>v.until>0||v.openTo>T(),parried(){},leave(){v.n=0;v.want=false;v.until=v.openTo=0;const Q=kit();if(Q)Q.S.call4453=null;},inspect:()=>({bait:v.until>0,fooled:v.openTo>T()})};},
 
+ crust(S){const P=RULE.crust,v={n:P.n,bareTo:0,growTo:0,dealt:0};
+  /* 몸에 돋은 얼음. 등과 양 어깨에서 비스듬히 선다 */const at=i=>{const e=S.e,o=(i-1)*.62;return[e.x+o*.71-.1,e.y-o*.71-.1,1.5+(i===1?.75:.1)];};
+  const show=()=>{const Q=kit();if(!Q)return;const C=Q.S.D.C,L=Q.things.filter(q=>q.kind==='r4454-crust');let broke=0;while(L.length>v.n){const q=L.pop();q.kind='r4454-shard';q.move=null;q.g=11;q.vh=2.6;q.vx=(q.x-S.e.x)*3+.4;q.vy=(q.y-S.e.y)*3+.4;q.spin=6;q.life=q.age+.7;q.out=.25;broke++;Q.spray(q.x,q.h,q.y,C.ice,5,4.2,{s:.22});}
+   if(broke)G(()=>{Q.chime(9,.8);Q.noise(.14,.3,5200,1600,'highpass');});for(let i=L.length;i<v.n;i++){const p=at(i);Q.thing({x:p[0],y:p[1],h:p[2],cell:C.ice,s:1.05,rot:(i-1)*.5,in:.35,front:1,tint:[1.1,1.2,1.3],kind:'r4454-crust',i,move:q=>{if(!kit())return;const w=at(i);q.x=w[0];q.y=w[1];q.h=w[2];}});}};
+  const bare=()=>{v.n=0;v.dealt=0;v.bareTo=T()+P.bare;stats.shells++;show();};
+  return{kind:'crust',v,tick(){const t=T();if(v.growTo>0){if(t<v.growTo){S.e.state='idle';S.e.moving=false;return true;}v.growTo=0;v.n=P.n;v.dealt=0;show();}else if(!v.n&&t>=v.bareTo){v.growTo=t+P.grow;S.rest=Math.max(S.rest,v.growTo+.2);G(()=>kit()?.noise(.1,.9,2400,700));return true;}else if(v.n)show();return false;},
+   shape:(k,m)=>m,after:r=>r,taken(d,open){if(!v.n)return open?null:P.deep;if(!open)return P.thin;v.dealt+=d;if(v.dealt>=S.e.maxHp*P.knock&&!(v.cool>T())){v.dealt=0;v.cool=T()+.5;if(v.n>1){v.n--;show();}else bare();}return null;},
+   busy:()=>v.growTo>0,hollow:()=>v.growTo>0,parried(){if(v.n)bare();},leave(){v.growTo=0;const Q=kit();if(Q&&S.e.hp<=0){v.n=0;show();}},inspect:()=>({crust:v.n,bare:v.n?0:Math.max(0,v.bareTo-T())})};},
+
+ repay(S){const P=RULE.repay,v={heat:0,t:T(),last:T(),curl:0,pushed:0,loose:0,next:0,calm:0,dir:[1,0],z:0},
+  /* 둘레의 눈보라와 그림자(R2957 ep1b06b)가 읽는 값: 1 조여듦, -1 가라앉음 */show=dt=>{const w=v.curl?1:v.loose>T()?-1:0;v.z+=(w-v.z)*(1-Math.exp(-dt*7));const Q=kit();if(Q)Q.S.repay=v.z;};
+  return{kind:'repay',v,tick(){const t=T(),dt=Math.max(0,Math.min(.1,t-v.t)),e=S.e;v.t=t;v.heat=Math.max(0,v.heat-P.cool*dt);show(dt);const still=()=>{S.ended=t;e.state='idle';e.moving=false;return true;};
+    if(v.loose>t)return still();
+    if(v.curl){const a=t-v.curl;if(a>=P.tell){if(!v.pushed){v.pushed=t;const d=hyp(e,player)||1;v.dir=within(e,(player.x-e.x)/d,(player.y-e.y)/d,P.far);G(()=>{const Q=kit(),C=Q.S.D.C;Q.spray(e.x,.5,e.y,C.flake,16,7,{s:.26,leaf:true});Q.spray(e.x,.4,e.y,C.ice,7,6,{s:.22});Q.whoosh(1.5);Q.rumble(.6,.6);});}
+      /* 아프지 않게 밀어낸다: 처음에 세고 점점 약해진다 */const k=(a-P.tell)/P.push;if(k<1&&player.hp>0)moveActor(player,v.dir[0]*P.far*2*(1-k)*dt/P.push,v.dir[1]*P.far*2*(1-k)*dt/P.push,.27);if(k>=1.15){v.curl=0;v.pushed=0;v.heat=0;v.next=t+P.rest;S.rest=t+.5;stats.repaid++;}}return still();}
+    if(!S.atk){if(v.heat>=(P.heat[S.stage]??6)&&t>=v.next){v.curl=t;G(()=>kit()?.noise(.16,P.tell,300,1500));return still();}
+     if(v.struck&&t-v.last>=P.wait&&hyp(e,player)<4.5&&t>=v.calm){/* 베다가 손을 멈춘 사람에게만 */v.struck=false;v.loose=t+P.open;v.calm=t+P.open+P.rest;S.rest=v.loose+.3;stats.loosed++;G(()=>kit()?.chime(2,.7));return still();}}return false;},
+   shape:(k,m)=>m,after:r=>r,taken(){const t=T();if(!(t-v.last<.11)&&!v.curl&&!(v.loose>t))v.heat++;v.last=t;v.struck=true;return null;},
+   lazy:()=>v.loose>T(),hollow:()=>!!v.curl||v.loose>T(),busy:()=>!!v.curl||v.loose>T(),parried(){v.heat=0;},leave(){v.heat=v.curl=v.pushed=v.loose=0;v.last=T();const Q=kit();if(Q)Q.S.repay=0;},inspect:()=>({curl:!!v.curl,loose:v.loose>T(),heat:v.heat})};},
+
  feast(S){const P=RULE.feast,v={n:0,spewTo:0,thinTo:0,size:1,t:T()},thin=()=>v.spewTo>T()?0:Math.max(0,v.thinTo-T());
   /* 삼키는 음식은 그 장면의 것(고기·접시). 입으로 빨려 들어간다 */const eat=()=>{const Q=kit();if(!Q)return;const C=Q.S.D.C;for(let i=0;i<3;i++){const a=Math.random()*6.28,r=2.2+Math.random()*.9;Q.thing({x:S.e.x+Math.cos(a)*r,y:S.e.y+Math.sin(a)*r,h:.5,cell:[C.food,C.plate,C.meat][i],s:i===2?.5:.62,rot:0,spin:(i-1)*5,in:.08,life:.62,out:.1,kind:'r4449-eat',i,move:(q,dt)=>{const k=1-Math.exp(-dt*(3+q.age*16));q.x+=(S.e.x-q.x)*k;q.y+=(S.e.y-q.y)*k;q.h+=(1.5-q.h)*k;}});}G(()=>Q.noise(.14,.5,520,120));};
   return{kind:'feast',chains:true,v,
@@ -112,7 +141,7 @@ const TRAITS={
    /* 장식 공격이 시작되면 */spewed(){if(!v.full)return;v.full=false;v.n=0;stats.spews++;v.spewTo=T()+P.spew;v.thinTo=v.spewTo+P.thin;S.rest=Math.max(S.rest,v.thinTo+.2);},
    taken:()=>null,lazy:()=>thin()>0,hollow:()=>v.thinTo>T(),busy:()=>false,parried(){},leave(){v.n=0;v.full=false;v.spewTo=v.thinTo=0;},inspect:()=>({fed:v.n,thin:thin()})};}};
 /* 보스 이름표 → 특성 */
-const WHO=Object.freeze({'b02-boss':'pile','b03-boss':'gaze','mb-ep1b04':'metro','b04-boss':'feast','mb-ep1b05':'spot','b05-boss':'tug','mb-ep1b06':'toll','b06-boss':'bait'});
+const WHO=Object.freeze({'b02-boss':'pile','b03-boss':'gaze','mb-ep1b04':'metro','b04-boss':'feast','mb-ep1b05':'spot','b05-boss':'tug','mb-ep1b06':'toll','b06-boss':'bait','mb-ep1b06b':'crust','b06b-boss':'repay'});
 function of(S,key){now=null;if(!on)return null;const k=WHO[key];if(!k)return null;try{const t=TRAITS[k](S);now={e:S.e,t};return t;}catch(e){fail(e);return null;}}
 const set=v=>{on=!!v;G(()=>localStorage.setItem(KEY,on?'on':'off'));if(!on)now=null;return on;};
 window.__STORYWORLD_BOSS_TRAIT_R4448__=Object.freeze({revision:'R4448',RULE,WHO,of,set,fail,live:()=>now?.t||null,/* 지금 몸의 크기(없으면 1) */swell:e=>on&&now?.e===e&&now.t.size&&e.hp>0?G(()=>now.t.size(),1):1,inspect:()=>({on,trait:now?.t.kind||null,...stats,...(now?.t.inspect()||{}),lastError})});

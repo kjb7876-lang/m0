@@ -158,6 +158,18 @@ const TRICK=Object.freeze({
  sweep:Object.freeze({windup:1.05,active:.18,recovery:1.25,k:1.35,from:0,to:2.6,lock:.25,step:.75,near:1.2,w:2.6,shape:Object.freeze({shape:'arc',range:1.76,radius:.22,angle:1.35})}),
  twin:Object.freeze({windup:.85,active:.14,recovery:1.35,again:.55,k:0.9,from:0,to:2.7,lock:.2,step:.65,near:1.3,w:2.6,shape:Object.freeze({shape:'capsule',range:1.76,radius:.38,angle:.3}),shape2:Object.freeze({shape:'capsule',range:1.76,radius:.42,angle:.3})}),
  crush:Object.freeze({windup:1.5,active:.14,recovery:2,k:2.3,from:0,to:3.9,lock:.42,step:1.7,near:1.25,w:1.8,shape:Object.freeze({shape:'capsule',range:2.06,radius:.72,angle:.5})})});
+/* 겨울숲 파수(R4454). 닿는 거리는 새 몸을 받기 전 어림값 */
+const THORN=Object.freeze({
+ chop:Object.freeze({windup:.75,active:.14,recovery:1,k:1.2,from:0,to:2.5,lock:.2,step:.8,near:1.2,w:3.2,shape:Object.freeze({shape:'capsule',range:1.86,radius:.44,angle:.3})}),
+ sweep:Object.freeze({windup:1.05,active:.18,recovery:1.25,k:1.45,from:0,to:2.6,lock:.25,step:.75,near:1.25,w:2.6,shape:Object.freeze({shape:'arc',range:1.86,radius:.22,angle:1.35})}),
+ twin:Object.freeze({windup:.85,active:.14,recovery:1.35,again:.55,k:0.95,from:0,to:2.7,lock:.2,step:.65,near:1.4,w:2.6,shape:Object.freeze({shape:'capsule',range:1.86,radius:.38,angle:.3}),shape2:Object.freeze({shape:'capsule',range:1.96,radius:.42,angle:.3})}),
+ crush:Object.freeze({windup:1.5,active:.14,recovery:2,k:2.4,from:0,to:3.9,lock:.42,step:1.7,near:1.3,w:1.8,shape:Object.freeze({shape:'capsule',range:2.16,radius:.72,angle:.5})})});
+/* 소년 맘몬(R4454). 닿는 거리는 새 몸을 받기 전 어림값 */
+const BOY=Object.freeze({
+ chop:Object.freeze({windup:.75,active:.14,recovery:1,k:1.05,from:0,to:2.5,lock:.2,step:.8,near:1,w:3.2,shape:Object.freeze({shape:'capsule',range:1.56,radius:.44,angle:.3})}),
+ sweep:Object.freeze({windup:1.05,active:.18,recovery:1.25,k:1.3,from:0,to:2.6,lock:.25,step:.75,near:1.1,w:2.6,shape:Object.freeze({shape:'arc',range:1.66,radius:.22,angle:1.35})}),
+ twin:Object.freeze({windup:.85,active:.14,recovery:1.35,again:.55,k:0.85,from:0,to:2.7,lock:.2,step:.65,near:1.1,w:2.6,shape:Object.freeze({shape:'capsule',range:1.56,radius:.38,angle:.3}),shape2:Object.freeze({shape:'capsule',range:1.66,radius:.42,angle:.3})}),
+ crush:Object.freeze({windup:1.5,active:.14,recovery:2,k:2.2,from:0,to:3.9,lock:.42,step:1.7,near:1.15,w:1.8,shape:Object.freeze({shape:'capsule',range:1.96,radius:.72,angle:.5})})});
 const BOSSES=Object.freeze({
  'dist00-boss':Object.freeze({stage:'first',moves:MOVES,sound:'r4131Blow_wood',slam:'crush,sweep',/* 광폭화 재생을 천천히 베는 사람도 이기게(R4109) */rage:1.5}),
  'mb-dist01':Object.freeze({stage:'scenes',moves:VIOLET,sound:'',slam:'crush',/* 이 지역의 체력 배율(R179·R118)이 문지기보다 두 배 넘게 단단해 더 버티게 하지 않는다. 하드는 자동 전투로 예전의 1.9배가 되어 줄임(R4439) */tough:Object.freeze({easy:1,normal:1,hard:1.2,hell:1.2})}),
@@ -180,6 +192,8 @@ const BOSSES=Object.freeze({
  'b05-boss':Object.freeze({stage:'scenes',moves:HEEL,sound:'',slam:'crush',/* 이야기 끝 보스라 광폭화(R205)한다 */rage:2,tough:Object.freeze({easy:1,normal:1,hard:.95,hell:.95})}),
  /* 뒤이어 맘몬과 싸우므로 짧게 */'mb-ep1b06':Object.freeze({stage:'scenes',moves:VAULT,sound:'',slam:'chop,crush',tough:Object.freeze({easy:1.4,normal:1.2,hard:1.1,hell:1.1})}),
  'b06-boss':Object.freeze({stage:'scenes',moves:TRICK,sound:'',slam:'crush',/* 이야기 끝 보스라 광폭화(R205)한다 */rage:2,tough:Object.freeze({easy:1,normal:1,hard:.95,hell:.95})}),
+ /* 뒤이어 소년 맘몬과 싸우므로 짧게 */'mb-ep1b06b':Object.freeze({stage:'scenes',moves:THORN,sound:'',slam:'chop,crush',tough:Object.freeze({easy:1.4,normal:1.2,hard:1.1,hell:1.1})}),
+ 'b06b-boss':Object.freeze({stage:'scenes',moves:BOY,sound:'',slam:'crush',/* 이야기 끝 보스라 광폭화(R205)한다 */rage:2,tough:Object.freeze({easy:1,normal:1,hard:.95,hell:.95})}),
  'b04-boss':Object.freeze({stage:'scenes',moves:GLUT,sound:'',slam:'chop,crush',/* 이야기 끝 보스라 광폭화(R205)한다 */rage:2,tough:Object.freeze({easy:.9,normal:.88,hard:.85,hell:.85})}),
  'mb-ep1b01':Object.freeze({stage:'scenes',moves:GATE72,sound:'',slam:'crush',tough:Object.freeze({easy:1.6,normal:1.45,hard:1.45,hell:1.45})}),
  'a11-boss':Object.freeze({stage:'scenes',moves:LUCIFER,sound:'',slam:'crush',/* 이야기 끝 보스라 광폭화(R205)한다. 발록과 같은 까닭 */rage:2,tough:Object.freeze({easy:1.45,normal:1.25,hard:1.05,hell:1.05})})});

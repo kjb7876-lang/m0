@@ -22,10 +22,10 @@ function fang(o){const A=now(),e=boss(),n=o.n??2,gap=o.gap??.56,m=[];for(let i=0
   m.forEach((v,i)=>{if(!shutAt[i]&&t>=HIT+i*gap-.12&&!v.hiss){v.hiss=true;whoosh(1.1);}if(!shutAt[i]&&t>=HIT+i*gap){shutAt[i]=true;crash(v.x,v.y,{h:.7,v:.9,shake:.34,...o.hit});}});}};}
 /* 속임 동전(R4453 맘몬): 왼쪽과 오른쪽에 동전 길을 띄운다. 돌던 동전이 모두 같은 뒷면을 보이고, 어느 쪽을 골라도 한꺼번에 쏟아진다. 비는 곳은 그의 바로 앞뿐 */
 function bait(o){const A=now(),e=boss(),at=1.6,L=[],n=low()?7:11;
- for(const s of[-1,1])for(let i=0;i<n;i++){const u=i/(n-1),d=o.safe+.45+u*3.6,w=((i*7)%5-2)*.42*(.5+u),x=e.x+s*SX*d+SX*w,y=e.y-s*SX*d+SX*w,h=3.1+((i*3)%4)*.28,q=own(thing({x:e.x,y:e.y,h:1.3,cell:C().coin,s:1.05,in:.08,kind:'r4453-bait',i,front:null}));if(q)L.push({q,x,y,h,i,at:.05+u*.45});}
+ for(const s of[-1,1])for(let i=0;i<n;i++){const u=i/(n-1),d=o.safe+.4+u*4.3,w=(i%2?1:-1)*(.5+.3*u)+((i*7)%5-2)*.07/* 두 줄로 벌어지며 멀어지는 길 */,x=e.x+s*SX*d+SX*w,y=e.y-s*SX*d+SX*w,h=2.7+u*.7+((i*3)%4)*.1,z=.74+((i*5)%4)*.07,q=own(thing({x:e.x,y:e.y,h:1.3,cell:C().coin,s:z,in:.08,kind:'r4453-bait',i,front:null}));if(q)L.push({q,x,y,h,i,u,z,at:.05+u*.45});}
  hits(at,.9,h=>{const d=Math.hypot(h.x-e.x,h.y-e.y);return d>o.safe&&d<o.r;});let down=false;
- return{len:at+.7,sound:[[0,()=>chime(4,.8)],[.3,()=>chime(7,.8)],[1.05,()=>clank(.7)],[1.3,()=>whoosh(1.2)]],tick(){const t=A.t;for(const v of L){const up=ease(span(t,v.at,v.at+.4)),fall=cube(span(t,1.34,at)),q=v.q;q.x=mix(e.x,v.x,up);q.y=mix(e.y,v.y,up);q.h=mix(mix(1.3,v.h,up)+Math.sin(Math.PI*up)*.7+Math.sin(t*5+v.i)*.06,.22,fall);
-   /* 1초에 일제히 멎으며 같은 뒷면 */const stop=span(t,.95,1.1),c=Math.cos(t*9+v.i*1.7);q.cell=stop>=1||c<0?C().back:C().coin;q.flat=mix(Math.max(.16,Math.abs(c)),1,stop);q.s=1.05+.22*stop*(1-fall);if(t>at+.15)q.a=1-span(t,at+.25,at+.65);}
+ return{len:at+.7,sound:[[0,()=>chime(4,.8)],[.3,()=>chime(7,.8)],[1.05,()=>clank(.7)],[1.3,()=>whoosh(1.2)]],tick(){const t=A.t;for(const v of L){const up=ease(span(t,v.at,v.at+.4)),fall=cube(span(t,1.24+.1*v.u,at-.08+.1*v.u)),lie=span(t,at-.02+.1*v.u,at+.08+.1*v.u)/* 바닥에 눕는다 */,q=v.q;q.x=mix(e.x,v.x,up);q.y=mix(e.y,v.y,up);q.h=mix(mix(1.3,v.h,up)+Math.sin(Math.PI*up)*.7+Math.sin(t*5+v.i)*.06,.36,fall);
+   /* 1초에 일제히 멎으며 같은 뒷면 */const stop=span(t,.95,1.1),c=Math.cos(t*9+v.i*1.7);q.cell=stop>=1||c<0?C().back:C().coin;q.flat=mix(mix(Math.max(.16,Math.abs(c)),1,stop),.46,lie);q.rot=((v.i*3)%5-2)*.16*stop;q.s=v.z*(1+.2*stop*(1-fall));if(t>at+.15)q.a=1-span(t,at+.25,at+.65);}
   if(!down&&t>=at){down=true;for(const v of L)spray(v.x,.15,v.y,C().spark,low()?1:2,3,{s:.18,add:.6,flat:.6});/* 길 사이사이로도 쏟아진다 */for(let i=0;i<(low()?6:14);i++){const a=rnd(TAU),d=rnd(6,o.safe+.5);spray(e.x+Math.cos(a)*d,.2,e.y+Math.sin(a)*d,i%2?C().back:C().coin,1,3.4,{s:.3,flat:.7});}clank(1.5);thump(1);impact(.5);}}};}
 /* 움켜쥐기: 실을 부리던 손이 머리 위로 건너와 벌렸다가 내려 쥐고 흔든다. 이어진 실도 따라온다 */
 function pinch(o){const A=now(),q=of(things,o.lend)[0];if(!q)return null;const m=aimer(.84),lines=of(strands,o.line),old={front:q.front,s:q.s,rot:q.rot};let shut_=false;A.back.push(()=>Object.assign(q,old));
@@ -144,5 +144,7 @@ function turn(e,name,next){const o=e&&OWN[Q.S?.z];if(!o||o[0]!==name||Q.S.e!==e|
  if(T()>=next&&!e.attack&&N.take(e,String(e.nativeId||''))){s.n++;s.last=T()+o[1]*(name==='나태의 던지기'&&e.hp<e.maxHp*.5?.77:1);G(()=>window.__STORYWORLD_BOSS_SKILL_MIX_R1465__?.note?.('unique',e,'r1346-signature',T()));return{name:null,next:s.last};}
  return{name:mine,next};}
 for(const z of Object.keys(TABLE))N.add(z,TABLE[z]);
+/* R4454: 그림자와 여우 입은 소년 맘몬의 것이다. 앞서 같은 눈밭을 쓰는 겨울숲 파수는 얼음으로 친다 */N.pure.MOVES.ep1b06b.push({name:'얼음 가시의 행진',guest:true,k:.8,run:()=>march({row:'gale',cell:'ice',group:true,bit:'ice',n:6,tall:2.3,pull:()=>noise(.12,.8,2600,600),hit:{bits:[['ice',4,4.4,.24],['flake',3,3,.22,1]],sound:()=>noise(.12,.25,4200,900)}})},
+ {name:'떨어지는 고드름',guest:true,k:.8,run:()=>plunge({cell:'ice',n:4,gap:.28,s:1.5,high:5,rot:Math.PI,tint:[1.1,1.2,1.3],r:.82,pull:()=>chime(9,.6),hit:{v:.9,shake:.3,bits:[['ice',6,4.6,.24],['flake',4,3,.22,1]],sound:()=>{chime(8);noise(.12,.25,4800,1400,'highpass');}}})});
 window.__STORYWORLD_SCENE_ATTACKS_R3052__=Object.freeze({revision:'R3052',pure:Object.freeze({TABLE,OWN}),turn,kit:Object.freeze({fang,pinch,rake,stab,noose,pounce})});
 })();
