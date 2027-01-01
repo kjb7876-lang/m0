@@ -11112,27 +11112,29 @@ window.__STORYWORLD_GENERATED_ASSETS_R62__={"assets/auras-r62/ego-halo.webp":"1f
   for(const e of r.enemies)if(living(e)){
    all++;if(e.r61Summoned||e.hospitalSummonR53)regional++;if(e.r61Clone)clones++;
   }
+  /* R4241 소규모 전투의 한도(summons)는 졸개에게만 건다. 보스의 분신은 기믹이라 예전 한도(any) 그대로 나온다 */
+  const any=Math.max(0,Math.min(limits.activeRegional-regional,limits.activeCombat-all)),few=globalThis.__STORYWORLD_SMALL_FIGHTS_R4240__?.planOf(r)?.summons??limits.activeRegional;
   const gate=cloneGate(r),remaining=owner?Math.max(0,perPhase-gate.counts[clonePhase(owner)]):Infinity;
-  return {free:Math.max(0,Math.min(limits.activeRegional-regional,limits.activeCombat-all)),
+  return {any,free:Math.max(0,Math.min(any,few-regional)),
    cloneFree:owner&&time<gate.next?0:Math.max(0,Math.min(remaining,limits.activeClones-clones))};
  }
  /* R2175: 소환 예고·등장 잔상도 지금 그 적의 그림으로 */
  function look2175(e){try{const p=window.__STORYWORLD_MOB_DIR_ART_R1377__?.portrait?.(e);return p?.frame&&readyImage(p.path)?.image?p.frame:null;}catch(_){return null;}}
- function plan(e){const cap=capacity(room,e),s=state(e),remaining=Math.min(cap.free,limits.lifetimePerOwner-s.used),out=[];
-  if(remaining<=0)return out;
+ function plan(e){const cap=capacity(room,e),s=state(e),life=limits.lifetimePerOwner-s.used,remaining=Math.min(cap.free,life),out=[];
+  if(Math.min(cap.any,life)<=0)return out;
   const kinds=[];if(cap.cloneFree>0)kinds.push('clone');for(let i=kinds.length;i<Math.min(3,remaining);i++)kinds.push('minion');
   for(const kind of kinds){const id=room.id+':r61-summon:'+(++serial),unit=makeUnit(e,kind,id);if(!unit)continue;const p=position(unit,e,out.length,out.map(o=>o.point));if(p)out.push({kind,unit,point:p,frame:look2175(unit)||frameFor(unit)});}
   return out;
  }
  function spawnWave(e,rows,r){
   if(r!==room||!enabled(e))return false;
-  const s=state(e),cap=capacity(r,e);let free=Math.min(cap.free,limits.lifetimePerOwner-s.used),cloneFree=cap.cloneFree,made=0;
-  for(const row of rows){if(free<=0)break;if(row.kind==='clone'&&cloneFree<=0)continue;if(!frameFor(row.unit)){metrics.refused++;continue;}
+  const s=state(e),cap=capacity(r,e);let any=Math.min(cap.any,limits.lifetimePerOwner-s.used),free=Math.min(cap.free,any),cloneFree=cap.cloneFree,made=0;
+  for(const row of rows){if(any<=0)break;if(row.kind==='clone'?cloneFree<=0:free<=0)continue;if(!frameFor(row.unit)){metrics.refused++;continue;}
    const unit=row.unit,p=safePoint(unit,row.point,r)?row.point:position(unit,e,made,[],r);if(!p){metrics.refused++;continue;}
    Object.assign(unit,{x:p.x,y:p.y,homeX:p.x,homeY:p.y,graceUntil:time+.72,cd:1.05,nav:[],navAt:-Infinity,stuck:0});
    if(row.kind==='clone'){unit.maxHp=unit.hp=e.maxHp*limits.cloneRatio;unit.damage=e.damage;cloneFree=0;
     const gate=cloneGate(r);gate.next=time+cloneGap;gate.counts[clonePhase(e)]++;}
-   r.enemies.push(unit);free--;made++;s.used++;metrics[row.kind==='clone'?'clones':'minions']++;
+   r.enemies.push(unit);any--;free--;made++;s.used++;metrics[row.kind==='clone'?'clones':'minions']++;
    fx('summonEmergeR61',p.x,p.y,{life:.72,r61Room:r,r61Unit:unit,r61Frame:row.frame,r61SummonVisual:true});
    note({kind:'spawn',owner:e.id,id:unit.id,nativeId:unit.nativeId,role:row.kind,x:p.x,y:p.y,maxHp:unit.maxHp,ownerMaxHp:e.maxHp,damage:unit.damage,ownerDamage:e.damage});
   }
@@ -11184,7 +11186,7 @@ window.__STORYWORLD_GENERATED_ASSETS_R62__={"assets/auras-r62/ego-halo.webp":"1f
   for(const r of new Set([...Object.values(world||{}),room].filter(Boolean))){const old=raw?.summonsR61?.rooms?.[saveKeyFor(r)];if(old?.version!==1||!r.engaged||r.cleared||r.finalizing)continue;
    cloneGates.delete(r);const s=roomState(r);for(const [id,v]of Object.entries(old.owners||{}).slice(0,12))if(r.enemies.some(e=>e.id===id&&major(e)))s.owners[id]={used:clamp(Math.floor(v?.used)||0,0,limits.lifetimePerOwner),waves:clamp(Math.floor(v?.waves)||0,0,limits.lifetimePerOwner),nextAt:time+clamp(Number(v?.nextIn)||0,1,limits.cooldown)};
    for(const row of (Array.isArray(old.units)?old.units:[]).slice(0,limits.activeRegional)){if(!row||typeof row.id!=='string'||!row.id.startsWith(r.id+':r61-summon:')||!['clone','minion'].includes(row.kind)||!(row.hp>0)||!finite(row.maxHp)||row.maxHp<=0||r.enemies.some(e=>e.id===row.id))continue;
-    const owner=r.enemies.find(e=>e.id===row.owner&&major(e)&&living(e));if(!owner)continue;const cap=capacity(r);if(!cap.free||row.kind==='clone'&&!cap.cloneFree)continue;
+    const owner=r.enemies.find(e=>e.id===row.owner&&major(e)&&living(e));if(!owner)continue;const cap=capacity(r);if(row.kind==='clone'?!cap.any||!cap.cloneFree:!cap.free)continue;
     const e=makeUnit(owner,row.kind,row.id,r);if(!e)continue;const p=safePoint(e,row,r)?row:position(e,owner,0,[],r);if(!p)continue;Object.assign(e,{x:p.x,y:p.y,homeX:p.x,homeY:p.y,hp:clamp(row.hp/row.maxHp,0,1)*e.maxHp,cd:clamp(Number(row.cd)||0,.65,20),graceUntil:time+.75});if(row.kind==='clone'){
      e.damage=owner.damage;
      const gate=cloneGate(r);gate.counts[clonePhase(owner)]++;gate.next=time+cloneGap;
@@ -14250,6 +14252,7 @@ function worldArtR74(profile){
 <script src="./mob-rules-r2680.js"></script>
 <script src="./terrain-nav-r3300.js"></script>
 <script src="./mob-density-r3740.js"></script>
+<script src="./small-fights-r4240.js"></script>
 <script src="./mob-shots-r2700.js"></script>
 <script src="./persona-basic-r3270.js"></script>
 <script src="./props-declutter-r1366.js"></script>

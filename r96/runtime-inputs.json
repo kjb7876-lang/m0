@@ -21202,7 +21202,8 @@
     "power-flow-r4230.js",
     "assets/r1740/decal/p1-crest-dim.webp",
     "assets/r1740/decal/p1-web-bare.webp",
-    "gatekeeper-fx-r4038.js"
+    "gatekeeper-fx-r4038.js",
+    "small-fights-r4240.js"
   ],
   "mediaPaths": [
     "assets/final42-r88/effects/081/atlas.png",
@@ -22277,5 +22278,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "f206ae80d05be9a53a523e66efddcdbad63bb508ac19cf6b08cadddf7372bf2f"
+  "runtimeManifestSHA256": "cc6c66c72507a70614f6c414cb8d378fb658b0855dc4e1b6e35e586aeb68d29a"
 }
