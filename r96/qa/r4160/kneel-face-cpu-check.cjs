@@ -4,7 +4,7 @@
 //  node kneel-face-cpu-check.cjs     ONLY=이름표,이름표     PROBE=1 이면 재기만 한다
 'use strict';
 const {stage}=require('../r1590/stage.cjs');
-const WHO={crackedEcho:['ep1b03','금이 간 비교잔영'],leviathan:['ep1b03','호텔 부매니저 · 레비아탄'],kitchenOverseer:['ep1b04','폐기주방 감독'],beelzebub:['ep1b04','최고급 호텔의 총주방장 · 탐식의 귀 베엘제붑'],stageDirector:['ep1b05','심장빛 무대감독'],seoyun:['ep1b05','붉은 하이힐의 서윤'],ledgerWatcher:['ep1b06','금고 장부감시자'],slothMan:['ep1b02','나태에 잠식된 남자']};
+const WHO={crackedEcho:['ep1b03','금이 간 비교잔영'],leviathan:['ep1b03','호텔 부매니저 · 레비아탄'],kitchenOverseer:['ep1b04','폐기주방 감독'],beelzebub:['ep1b04','최고급 호텔의 총주방장 · 탐식의 귀 베엘제붑'],stageDirector:['ep1b05','심장빛 무대감독'],seoyun:['ep1b05','붉은 하이힐의 서윤'],ledgerWatcher:['ep1b06','금고 장부감시자'],mammonAdult:['ep1b06','회장에게 고용된 총지배인 · 맘몬'],slothMan:['ep1b02','나태에 잠식된 남자']};
 const MAX=.55,only=process.env.ONLY?.split(',');
 (async()=>{let n=0,bad=0;
 for(const [kid,[zone,name]] of Object.entries(WHO)){if(only&&!only.includes(kid))continue;
