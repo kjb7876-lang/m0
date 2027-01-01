@@ -23,7 +23,8 @@ async function one(zone,id){console.log('── '+zone+' '+id);const G=await ope
  // ── 첫 국면은 하나씩
  const h0=home();if(!QK){const s0=await watch(40);T(s0.seen.length>=2&&s0.seen.every(a=>!a.with.size),'첫 국면에는 하나씩 나와 배울 수 있음 '+s0.seen.length);}
  // ── 둘째 국면부터 여럿이 함께
- await at(.5);await quiet();const s1=await watch(QK?50:70),lash=run(`window.__STORYWORLD_BOSS_LASH_R4481__?.NAME||''`),free=s1.seen.filter(a=>!/묶/.test(a.name));
+ await at(.5);await quiet();const p0=run(`${D}.inspect().stats.props||0`),s1=await watch(QK?50:70),lash=run(`window.__STORYWORLD_BOSS_LASH_R4481__?.NAME||''`),free=s1.seen.filter(a=>!/묶/.test(a.name));
+ /* 회귀(2027-01-01): 공격을 부른 뒤 오류로 끊겨, 장식은 나오는데 보스는 부른 줄 몰랐다 */{const n=run(`${D}.inspect().stats.props||0`)-p0;T(n>=(QK?2:3),'장식을 부른 일이 보스에게 전해짐 '+n+'번');}
  const chord=[];for(const a of s1.seen)if(a.with.size&&!chord.some(c=>c.has(a.id)))chord.push(new Set([a.id,...a.with]));
  console.log('  둘째 국면 70초:',s1.seen.map(a=>a.name+(a.with.size?'+':'')).join(', '));
  T(chord.length>=(QK?1:3),'둘째 국면에서는 장식 공격이 짝을 지어 나옴 '+chord.length+'번');
@@ -41,7 +42,7 @@ async function one(zone,id){console.log('── '+zone+' '+id);const G=await ope
  // ── 빌려 쓴 물건은 제자리로
  run('window.__hp=.2');await quiet();await G.step(3,()=>run('window.__keep()'));await quiet();const h1=home(),odd=[];for(const[k,L]of Object.entries(h0))if(h1[k]&&h1[k].length===L.length){const s=v=>v.map(q=>q.map(x=>(+x).toFixed(2)).join('/')).sort().join(' ');if(s(L)!==s(h1[k]))odd.push(k);}console.log('  모습이 달라진 장식(국면에 따라 바뀌는 것 포함):',odd.join(',')||'없음');T(run(`${SC}.kit.things.concat(${SC}.kit.strands).every(q=>!q.lent)`),'빌려 간 장식을 모두 돌려줌');
  // ── 큰 것이 떨어지면 방 안의 장식이 그 자리에서부터 차례로 들썩인다
- {/* 재는 동안 그가 또 내리치면 두 떨림이 섞이므로, 그때만 다시 잰다 */let j,near,far;const busy=()=>run(`JSON.stringify([${N}.inspect().stats.casts,window.__STORYWORLD_BOSS_DUEL_R4093__.inspect().stats?.moves||0])`),top=L=>L.indexOf(Math.max(...L));for(let k=0;k<6;k++){await quiet();const b0=busy();near=[];far=[];j=run(`(()=>{const K=${SC}.kit;if(!K.jolt)return null;const e=window.__e;return[K.jolt(e.x,e.y,1),K.jolted(e.x+2,e.y)];})()`);if(j)await G.step(1.6,()=>{run('window.__keep()');const q=run(`(()=>{const K=${SC}.kit,e=window.__e;return[K.jolted(e.x+2,e.y),K.jolted(e.x+6,e.y),K.jolted(e.x+12,e.y)];})()`);near.push(q[0]);far.push(q[1]);j.out=Math.max(j.out||0,q[2]);return true;});if(!j||busy()===b0)break;}
+ {/* 재는 동안 그가 또 내리치면 두 떨림이 섞이므로, 그때만 다시 잰다 */let j,near,far;const busy=()=>run(`JSON.stringify([${N}.inspect().stats.casts,window.__STORYWORLD_BOSS_DUEL_R4093__.inspect().stats?.moves||0])`),top=L=>L.indexOf(Math.max(...L));for(let k=0;k<10;k++){await quiet();/* 이미 시작한 몸 공격이 재는 도중에 내리꽂히지 않게 끝나기를 기다린다 */for(let i=0;i<60&&run('!!window.__e.attack||window.__crew().length>0');i++)await G.step(.05,()=>run('window.__keep()'));const b0=busy();near=[];far=[];j=run(`(()=>{const K=${SC}.kit;if(!K.jolt)return null;const e=window.__e;return[K.jolt(e.x,e.y,1),K.jolted(e.x+2,e.y)];})()`);if(j)await G.step(1.6,()=>{run('window.__keep()');const q=run(`(()=>{const K=${SC}.kit,e=window.__e;return[K.jolted(e.x+2,e.y),K.jolted(e.x+6,e.y),K.jolted(e.x+12,e.y)];})()`);near.push(q[0]);far.push(q[1]);j.out=Math.max(j.out||0,q[2]);return true;});if(!j||busy()===b0)break;}
   T(!!j&&Math.max(...near)>.4&&Math.max(...far)>.12&&Math.max(...near)>Math.max(...far)&&top(far)>top(near)&&j.out===0,'떨림이 가까운 데서 먼 데로 번지고 멀수록 작음 '+(j?[Math.max(...near).toFixed(2),Math.max(...far).toFixed(2),top(near),top(far)]:'없음'));T(!!j&&near.at(-1)===0&&far.at(-1)===0,'떨림은 곧 가라앉음');}
  T(run(`${N}.inspect().stats.errors`)===0&&run(`${SC}.inspect().stats?.errors||0`)===0,'오류 없음 '+run(`${N}.inspect().lastError`));
 }
