@@ -51,7 +51,7 @@ window.__STORYWORLD_BOSS3D_BEAT_R2655__=Object.freeze({
  'hando01-spirit-rauren-twin':{atk1S:[468,718,734,755,786,786,841],atk2S:[450,716,734,758,786,810,841],castF:[351,876,883,900,934,954,966]},
  'hando02-boss-core-carrier':{castS:[570,845,862,888,936,954,964]},
  'hando03-boss-nightmare-king':{atk1B:[333,367,399,736,785,808,842]},
- 'hando03-boss-phantom-replica':{atk2B:[767,800,803,811,824,841,854]},
+ 'hando03-boss-phantom-replica':{castB:[198,231,259,339,906,942,962]},
  'kair01-first-command-core':{castB:[415,856,866,881,925,925,962],castF:[406,856,866,881,925,925,962],castS:[523,840,848,869,888,925,961]},
  'kair02-arbelia-tampered':{castS:[415,848,868,893,925,937,963]},
  'kair02-boss-upper-gatekeeper-59':{atk1B:[417,733,738,751,785,806,841],atk2B:[683,700,711,739,779,821,847],atk2S:[750,750,758,776,802,826,848]},
