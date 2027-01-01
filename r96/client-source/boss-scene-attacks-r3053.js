@@ -15,7 +15,7 @@ const HIT=1.1,BLOW=.35;
    맞는 때는 한 번뿐이므로 나뉘어 있던 힘을 한 번에 싣는다(한 번 시전의 상한은 그대로) */
 const raged=e=>{try{const F=window.__STORYWORLD_BOSS_FURY_R4480__;return !!F?.inspect().on&&F.stage(e)>=1;}catch(_){return false;}};
 const horde=o=>{const n0=o.n??3,n=Math.max(4,Math.min(low()?4:6,n0+2));return{...o,n,per:n,horde:true,R:(o.R??3)+.25,line:false,blow:BLOW*Math.min(2,Math.ceil(n0/(o.per??1))*.75)};};
-function rush(o){const A=now(),e=A.e,p=P();if(raged(e))o=horde(o);const n=o.n??3,per=o.per??1,gap=o.gap??.36,R0=o.R??3,DASH=o.dash??.2,PASS=o.pass??1.7,waves=Math.ceil(n/per),END=HIT+(waves-1)*gap,here=of(things,o.lend).filter(q=>q.life===Infinity),L=[],M=[];
+function rush(o){const A=now(),e=A.e,p=P();if(raged(e)&&!o.beat)o=horde(o);const n=o.n??3,per=o.per??1,gap=o.gap??.36,R0=o.R??3,DASH=o.dash??.2,PASS=o.pass??1.7,waves=Math.ceil(n/per),END=HIT+(waves-1)*gap,here=of(things,o.lend).filter(q=>q.life===Infinity),L=[],M=[];
  for(let w=0;w<waves;w++){const at=HIT+w*gap,m=aimer(at-DASH-.06,w===1?.2:0);m.at=at;M.push(m);hits(at,o.blow??BLOW,h=>Math.hypot(h.x-m.x,h.y-m.y)<(o.r??.84));}
  here.sort(per>1?(a,b)=>a.i-b.i:(a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y));
  for(let i=0;i<n;i++)L.push(here.length>=n||o.horde&&here[i]?here[i]:own(thing({x:e.x,y:e.y,cell:o.cells==='own'?here[i%Math.max(1,here.length)]?.cell:C()[o.cells[0]],s:o.s??2.4,base:true,rise:1,in:.2,out:.2,tint:o.tint,kind:'r3053-run',i})));if(L.some(q=>!q))return null;
@@ -38,7 +38,8 @@ function stare(o){const A=now(),r=wheel(o);if(!r)return null;const L=of(things,o
 const flute=(...L)=>()=>L.forEach(v=>chime(v,.8));
 const TABLE={
  last305:[{name:'늑대 몰이',run:()=>rush({lend:'wolf',cells:['walkA','leap','leap'],walk:['walkA','walkB'],n:4,gap:.3,R:3.1,s:2.55,leap:1.25,puff:'leaf',lit:[1.06,1.06,.94],spread:.62,bite:.13,pull:flute(5,8),hit:{fire:2,bits:[['leaf',7,3.6,.28,1]],sound:()=>noise(.16,.22,700,180)}})},
-  {name:'솟구치는 말뚝',brand:false,run:()=>march({row:'mist',cell:'stake',group:true,stand:1.25,n:7,tall:3.1,tint:[1.12,1.02,.92],bit:'leaf',pull:flute(1,3),hit:{fire:0,bits:[['leaf',12,4.6,.42,1]],sound:()=>clank(.7)}})}],
+  {name:'솟구치는 말뚝',brand:false,run:()=>march({row:'mist',cell:'stake',group:true,stand:1.25,n:7,tall:3.1,tint:[1.12,1.02,.92],bit:'leaf',pull:flute(1,3),hit:{fire:0,bits:[['leaf',12,4.6,.42,1]],sound:()=>clank(.7)}})},
+  /* R4491 피리 세 소리에 한 마리씩, 같은 박으로 */{name:'피리 박자',called:true,k:.8,brand:false,run:()=>rush({beat:true,lend:'wolf',cells:['walkA','leap','leap'],walk:['walkA','walkB'],n:3,gap:.6,R:3.1,s:2.65,leap:1.25,puff:'leaf',lit:[1.2,1.2,1.02],spread:.8,bite:.12,hit:{fire:2,bits:[['leaf',7,3.6,.28,1]],sound:()=>{chime(6,.8);noise(.16,.22,700,180);}}})}],
  last301:[{name:'여섯 줄기의 검격',k:.9,run:()=>rush({lend:'form',cells:['form','raise','lunge'],n:6,per:3,gap:.52,R:2.9,s:2.9,dash:.16,pass:2,trail:'slash',wide:.58,glow:.5,lit:[1.6,1.6,1.65],tint:[1.35,1.3,1.7],pull:()=>clank(.7),hit:{fire:9,bits:[['feather',5,3.6,.42,1],['stone',4,4.6,.24]],sound:()=>clank(1.7)}})},
   {name:'성벽을 넘는 바다',k:.9,brand:false,run:()=>wave({row:'brine',lip:['brine','beam'],lipW:[2.1,.16],h:2.5,thick:1.9,rows:4,w:1.9,foam:'drop',pull:()=>noise(.18,1,800,140)})}],
  last302:[{name:'손목을 감는 실',k:.8,run:()=>snare({row:'thread',n:7,w:.075,w1:.075,rep:.9,fan:.44,high:5.8,pull:()=>chime(7,.6),hit:{fire:4,bits:[['scrap',8,3.8,.26,1]],sound:()=>noise(.12,.16,5200,2400,'highpass')}})},

@@ -5,7 +5,7 @@
  * 쓰는 법: node r4455-cpu-check.cjs [mb|boss] */
 const D='window.__STORYWORLD_BOSS_DUEL_R4093__',R='window.__STORYWORLD_BOSS_TRAIT_R4448__',SC='window.__STORYWORLD_BOSS_SCENES_R2951__',N='window.__STORYWORLD_SCENE_ATTACKS_R3050__';
 const cutter=run=>v=>run(`(()=>{const e=window.__e;e.hp=e.maxHp*.9;const h=e.hp;hitEnemy(e,${v},{});return h-e.hp})()`);
-const MB={zone:'ep1b07',id:'mb-ep1b07',keep:'호텔 화재 장면 공격',tips:{chop:2.1,sweep:2.2,twin:[2.1,2.2],crush:2.4},extra:async({run,play,T,G})=>{
+const MB={zone:'ep1b07',id:'mb-ep1b07',keep:'호텔 화재 장면 공격',tips:{chop:2.27,sweep:1.87,twin:[2.09,2.22],crush:1.81},extra:async({run,play,T,G})=>{
  const st=()=>JSON.parse(run(`JSON.stringify(${R}.inspect())`)),hold=()=>run('window.__e.hp=window.__e.maxHp*.97'),cut=cutter(run),fire=()=>run(SC+".kit.strands.filter(q=>q.kind==='r4455-heat').length"),dist=()=>run('Math.hypot(window.__e.x-player.x,window.__e.y-player.y)');T(st().trait==='temper','고유 특성 달아오름 '+st().trait);
  const wait=async(sec,f)=>play(sec,()=>{hold();return !f();}),put=d=>run(`(()=>{const e=window.__e;for(let i=0;i<16;i++){const a=i*Math.PI/8,x=e.x+Math.cos(a)*${d},y=e.y+Math.sin(a)*${d};if(!blocked(x,y,.3)){player.x=x;player.y=y;player.nav=[];route=[];return;}}})()`);
  /* 달아오르는 차례와 세기 */const rows={};let seen=[];await wait(40,()=>{const s=st();if(!s.planted&&!s.flaring&&!seen.includes(s.hot)){seen.push(s.hot);}const a=run('window.__e.attack?.r4093?JSON.stringify([window.__e.attack.id,window.__e.attack.r4093.recovery,window.__e.attack.r4093.move]):""');if(a){const q=JSON.parse(a);(rows[q[2]]??={})[s.hot]=q[1];}return s.planted;});
@@ -16,7 +16,7 @@ const MB={zone:'ep1b07',id:'mb-ep1b07',keep:'호텔 화재 장면 공격',tips:{
  /* 넉넉히 베면 안 터진다 */await wait(40,()=>st().planted);const b0=st().blasts||0;let n=0;run('window.__hurts=[]');await G.step(8,()=>{put(1.3);run('player.hp=maxHP();player.invincible=0');const s=st();if(s.planted&&n<3)n++,cut(run('window.__e.maxHp')*.012);return s.planted||s.flaring;});T((st().blasts||0)===b0&&blast()===0&&st().cooled>=1,'식을 만큼 베면 터지지 않음 '+n);
  /* 받아치기 */await wait(20,()=>st().hot>=2);let par=null;await play(40,()=>{hold();run(`(()=>{const a=window.__e.attack;player.guard=false;if(a?.r4093&&!a.committed){const l=a.castWindup150-a.elapsed;if(l<.1&&l>0){player.guard=true;player.parry=.25;}}})()`);if(run(D+'.inspect().stagger')>.8){par=st();return false;}return true;});run('player.guard=false');T(par&&par.hot===0,'받아치면 식음 '+(par&&par.hot));
  T(st().errors===0,'오류 없음 '+st().lastError);}};
-const BOSS={zone:'ep1b07',id:'b07-boss',keep:'호텔 화재 장면 공격',tips:{chop:1.9,sweep:2,twin:[1.9,2],crush:2.2},extra:async({run,play,T,G})=>{
+const BOSS={zone:'ep1b07',id:'b07-boss',keep:'호텔 화재 장면 공격',tips:{chop:2.41,sweep:1.87,twin:[2.37,2.38],crush:2.3},extra:async({run,play,T,G})=>{
  const st=()=>JSON.parse(run(`JSON.stringify(${R}.inspect())`)),NAMES=['덮치는 곰','흩어진 늑대','용의 숨'],hpOf=[.97,.55,.2];T(st().trait==='shift','고유 특성 변신 '+st().trait);
  const look=()=>run(SC+".kit.things.filter(q=>q.kind==='beast').length"),stage=()=>run(SC+'.kit.S.stage'),now=()=>{const s=run(`(()=>{const A=${N}.kit.now();return A&&A.e===window.__e?JSON.stringify({name:A.name,t:A.t,at:Math.min(...A.hits.map(h=>h.t)),to:Math.max(...A.hits.map(h=>h.t)),n:A.hits.length}):''})()`);return s?JSON.parse(s):null;};
  /* 짐승 하나를 보는 틀: spot(t) 이 영웅 자리를 정한다 */

@@ -25,7 +25,7 @@ const ACTS={
    q.move=(v,dt)=>{if(!Q.S)return;const w=this.beat*.55+i*1.9,a=b+Math.sin(w)*.2,g=v.gone?8.4:this.ring+(i%3)*.22;v.R+=clamp(g-v.R,-dt*2.6,dt*(v.gone?2.5:1.6));const p=around(v.gone?v.at:a,v.R),dx=(p[0]-v.x)-(p[1]-v.y),far=Math.hypot(p[0]-v.x,p[1]-v.y);if(!v.gone)v.at=a;if(Math.abs(dx)>1e-4&&far>dt*.12)v.flip=dx<0?-1:1;v.x=p[0];v.y=p[1];v.step=(v.step||i*.5)+Math.max(far*2.6,dt*.9);v.cell=v.step%1<.5?Q.S.D.C.walkA:Q.S.D.C.walkB;v.h=Math.abs(Math.sin(v.step*TAU))*.05;};return q;},
   fence(i,o={}){const[x,y]=around([-.5,.5,0][i],5.6);return thing({x,y,cell:Q.S.D.C.palisade,s:2.5,base:true,rise:0,riseTo:1,speed:2.6,front:0,flip:i===1,tint:[.8,.76,.66],kind:'fence',i,...o});},
   set(){this.beat=0;this.ring=4.9;const{C}=Q.S.D;wares([[-1.02,C.tent,3.1,5.6],[1.02,C.tent,2.8,5.6],[-1.62,C.banner,2.4,5.3],[1.62,C.banner,2.2,5.3],[2.35,C.throne,1.9,5]],[.84,.82,.74]);Q.S.want=2.4;Q.S.open=2.4;},
-  tick(dt){this.beat+=dt;for(const s of of(strands,'tune')){const[p,t]=this.ripple(s.i);lay(s,p);s.a=.85*clamp(t*6)*clamp((1-t)*2.6);}Q.S.litTo=Q.S.mode==='dead'&&Q.S.t>.5?0:1;},
+  tick(dt){this.beat+=dt;/* R4491 피리를 부는 동안 소리의 물결이 굵고 빨라진다 */const B=Q.S.tune4491?1:0;this.beat+=dt*B*.9;for(const s of of(strands,'tune')){const[p,t]=this.ripple(s.i);lay(s,p);if(B||s.loud){s.w+=((B?.56:.34)-s.w)*near(dt,7);s.loud=!!B;}s.a=.85*clamp(t*6)*clamp((1-t)*2.6);}Q.S.litTo=Q.S.mode==='dead'&&Q.S.t>.5?0:1;},
   ready(){this.ring=4.9-.5*Q.S.stage;for(let i=0;i<4+2*Q.S.stage;i++)this.wolf(i,{r:this.ring});for(let k=0;k<3;k++)this.tune(k,{grow:1});for(let i=0;i<Math.min(3,Q.S.stage*2);i++)this.fence(i,{rise:1});Q.S.want=6.8;},
   intro(sn){Q.S.want=6.8;Q.S.litTo=1;/* 소리가 먼저, 짐승은 그다음 */[0,3,5,2].forEach((n,k)=>on1(.15+k*.3,()=>{chime(n,.9);noise(.04,.45,1500,900,'bandpass');}));for(let k=0;k<3;k++)on1(.3+k*.3,()=>this.tune(k));for(let i=0;i<4;i++)on1(.6+i*.2,()=>{const q=this.wolf(i);if(q)spray(q.x,.25,q.y,Q.S.D.C.leaf,4,2,{leaf:true,s:.26});});on1(sn-.4,()=>rumble(.7,.8));},
   howl(){for(const s of of(strands,'tune')){s.w=.46;kick(s,0,3,0);}[4,7,5].forEach((n,k)=>on1(Q.S.t+k*.13,()=>chime(n,1)));noise(.12,.7,500,1100,'bandpass');},
@@ -45,7 +45,7 @@ const ACTS={
   /* 여섯이 에워싸는 가운데: 겨룰 때는 기사, 이야기대로 질 때는 영웅 */lost(){return Q.S.room?.r75Falling===true&&!window.__STORYWORLD_BOSS_ROOMS_R3080__?.kind();},mid(){return this.lost()&&Q.hero()||Q.S.e;},
   /* 질 때는 화면 안쪽 반원에서 다가서고, 벤 뒤에는 영웅을 지나쳐 선다 */
   place(i){if(this.lost()){const e=this.mid(),b=-Math.PI*.75+(i-2.5)*.62,r=this.past?.has(i)?-1.25:2.7;return[e.x+Math.cos(b)*r,e.y+Math.sin(b)*r,b];}const e=this.mid(),b=i/6*TAU+Math.PI*.25+.52+this.beat*.1;return[e.x+Math.cos(b)*this.wide,e.y+Math.sin(b)*this.wide,b];},
-  form(i,o={}){const e=Q.S.e,{C}=Q.S.D,q=thing({x:e.x,y:e.y,cell:[C.form,C.lunge,C.raise][i%3],s:2.75,base:true,rise:1,in:.3,a:.6,tint:[.86,.82,1.12],kind:'form',i,...o});if(q)q.move=(v,dt)=>{if(!Q.S)return;const p=this.place(i),k=near(dt,this.past?.has(i)?20:4.5);v.x+=(p[0]-v.x)*k;v.y+=(p[1]-v.y)*k;const c=this.mid();v.flip=-right(p[0]-c.x,p[1]-c.y);/* 앞을 가리는 형상은 옅게 */const f=clamp((p[0]+p[1]-c.x-c.y)/3);v.a+=((this.lost()?.92:mix(.62,.26,f))-v.a)*near(dt,5);v.h=.05+Math.sin(this.beat*1.7+i*1.1)*.05;};return q;},
+  form(i,o={}){const e=Q.S.e,{C}=Q.S.D,q=thing({x:e.x,y:e.y,cell:[C.form,C.lunge,C.raise][i%3],s:2.75,base:true,rise:1,in:.3,a:.6,tint:[.86,.82,1.12],kind:'form',i,...o});if(q)q.tint=[...q.tint];if(q)q.move=(v,dt)=>{if(!Q.S)return;const p=this.place(i),k=near(dt,this.past?.has(i)?20:4.5);v.x+=(p[0]-v.x)*k;v.y+=(p[1]-v.y)*k;const c=this.mid();v.flip=-right(p[0]-c.x,p[1]-c.y);/* 앞을 가리는 형상은 옅게 */const f=clamp((p[0]+p[1]-c.x-c.y)/3);/* R4492 기사가 읽어 낸 만큼 형상이 하나씩 밝아진다 */const lit=!this.lost()&&i<Math.round((Q.S.read4492||0)*6);if(lit||v.lit){const g=near(dt,14);[1.25,1.02,1.75].forEach((w,j)=>{v.tint[j]+=((lit?w:[.86,.82,1.12][j])-v.tint[j])*g;});v.lit=lit;}v.a+=((this.lost()?.92:lit?.85:mix(.62,.26,f))-v.a)*near(dt,5);v.h=.05+Math.sin(this.beat*1.7+i*1.1)*.05;};return q;},
   split(){if(this.six)return;this.six=true;const e=Q.S.e;for(let i=0;i<6;i++)on1(Q.S.t+i*.07,()=>{this.form(i);whoosh(1);});for(let i=0;i<6;i++)spray(e.x,1.4,e.y,Q.S.D.C.feather,2,4.4,{leaf:true,s:.42});clank(1);noise(.16,.7,1800,260);shake(.3);},
   /* 성벽 너머에서 넘실거리는 바다 */
   swell(k){const L=[-1.35,1.35].map(a=>around(a,5.9+k*.3)),m=[-.5,.5].map((a,j)=>[...around(a,6.6+k*.3),Math.sin(this.beat*1.1+k*2+j*1.7)*.22]),h=this.tide+.45*k;return[V(L[0][0],h*.6,L[0][1]),V(m[0][0],h+m[0][2],m[0][1]),V(m[1][0],h+m[1][2],m[1][1]),V(L[1][0],h*.6,L[1][1])];},
@@ -93,7 +93,7 @@ const ACTS={
  /* 불면귀: 검은 안개가 모이고 눈이 뜬다 */
  last303:{
   spots:[[-.34,3.5],[.34,3.5],[-.86,3],[.86,3],[-1.36,2.35],[1.36,2.35],[-.62,4.5],[.62,4.5]],
-  awake(){return[3,5,8][Q.S.stage];},
+  /* R4494 안 맞고 넘길 때마다 눈이 감긴다 */awake(){return Math.round([3,5,8][Q.S.stage]*(1-(Q.S.lids4494||0)));},
   /* 앉은 사람들에게서 흘러나와 보스에게 모인다 */
   drift(k){const e=Q.S.e,a=[-1.5,1.5,-.45,.45][k],[x,y]=around(a,4.7),w=Math.sin(this.beat*.9+k*1.8)*.5;return[V(x,.8,y),V(mix(x,e.x,.35)+w,1.7+.4*Math.sin(this.beat*.7+k),mix(y,e.y,.35)-w),V(mix(x,e.x,.72)-w*.8,1.3+.3*w,mix(y,e.y,.72)+w*.8),V(e.x+(k%2?.25:-.25),1.35,e.y-(k%2?.25:-.25))];},
   fog(k,o={}){return strand({p:this.drift(k),row:Q.S.D.K.fog,w:.5,w1:.8,rep:.2,flow:.7,sway:.02,speed:1.6,a:.85,kind:'fog',i:k,...o});},
