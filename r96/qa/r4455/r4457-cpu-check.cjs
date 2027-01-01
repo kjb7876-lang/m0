@@ -5,7 +5,7 @@
  * 쓰는 법: node r4457-cpu-check.cjs [mb|boss] */
 const D='window.__STORYWORLD_BOSS_DUEL_R4093__',R='window.__STORYWORLD_BOSS_TRAIT_R4448__',SC='window.__STORYWORLD_BOSS_SCENES_R2951__';
 const PARRY=`(()=>{const a=window.__e.attack;player.guard=false;if(a?.r4093&&!a.committed){const l=a.castWindup150-a.elapsed;if(l<.1&&l>0){player.guard=true;player.parry=.25;}}})()`;
-const MB={zone:'ep1b08',id:'mb-ep1b08',keep:'일곱 갈래 장면 공격',tips:{chop:1.9,sweep:2,twin:[1.9,2],crush:2.2},extra:async({run,play,T,G})=>{
+const MB={zone:'ep1b08',id:'mb-ep1b08',keep:'일곱 갈래 장면 공격',tips:{chop:1.88,sweep:1.82,twin:[2.15,1.82],crush:1.7},extra:async({run,play,T,G})=>{
  const st=()=>JSON.parse(run(`JSON.stringify(${R}.inspect())`)),hold=()=>run('window.__e.hp=window.__e.maxHp*.97'),cut=v=>run(`hitEnemy(window.__e,window.__e.maxHp*${v},{})`),line=()=>run(`(()=>{const L=${SC}.kit.strands.filter(q=>q.kind==='cable');return L.reduce((s,q)=>s+q.p[1][1],0)/L.length})()`);T(st().trait==='puppet','고유 특성 되풀이 '+st().trait);
  await play(4,()=>{hold();return true;});T(!st().fallen,'가만두면 쓰러지지 않음');T(run(SC+".kit.strands.filter(q=>q.kind==='cable').length")===7&&run(SC+".kit.things.filter(q=>q.kind==='pane').length")===0,'일곱 갈래 신호만 있고 회장의 얼굴은 없음');
  const h0=line();let n=0;await G.step(20,()=>{run('player.hp=maxHP()');hold();if(n++%6===0)cut(.01);return !st().fallen;});T(st().fallen,'넉넉히 베면 쓰러짐');
@@ -14,7 +14,7 @@ const MB={zone:'ep1b08',id:'mb-ep1b08',keep:'일곱 갈래 장면 공격',tips:{
  T(after&&after[1]<.5,'일어서자마자 침 '+JSON.stringify(after));T(st().raised>=1,'다시 일어남');
  const d0=st();let par=0;await play(60,()=>{hold();run(PARRY);if(run(D+'.inspect().stagger')>.8&&par>=0){par++;return !st().fallen&&par<400;}return !st().fallen;});run('player.guard=false');T(st().fallen||st().falls>d0.falls,'받아치기만 해도 쓰러뜨릴 수 있음 '+st().falls);
  T(st().errors===0,'오류 없음 '+st().lastError);}};
-const BOSS={zone:'ep1b08',id:'b08-boss',keep:'일곱 갈래 장면 공격',tips:{chop:1.8,sweep:1.9,twin:[1.8,1.9],crush:2.1},extra:async({run,play,T,G})=>{
+const BOSS={zone:'ep1b08',id:'b08-boss',keep:'일곱 갈래 장면 공격',tips:{chop:2.41,sweep:1.84,twin:[2.03,2.31],crush:2.04},extra:async({run,play,T,G})=>{
  const st=()=>JSON.parse(run(`JSON.stringify(${R}.inspect())`)),hold=()=>run('window.__e.hp=window.__e.maxHp*.97'),held=()=>run(SC+".kit.things.filter(q=>q.kind==='r4457-held').length"),left=()=>JSON.parse(run(`(()=>{const o={q:+player.specialCD||0};for(const k of ['w','e','r'])o[k]=Math.max(0,(+player.storyWER?.ready?.[player.hero+':'+k]||0)-time);return JSON.stringify(o)})()`)),locked=()=>Object.values(left()).filter(v=>v>.3&&v<300).length;T(st().trait==='seize','고유 특성 거둠 '+st().trait);
  const ready=()=>run("player.specialCD=0;player.storyWER=player.storyWER||{ready:{},buffs:{}};for(const k of ['w','e','r'])player.storyWER.ready[player.hero+':'+k]=0");
  /* 네 기술을 다 배운 영웅 */run("player.level=30;for(const k of 'QWER')window.__STORYWORLD_PROGRESSION_R62__.state(player).ranks['skill'+k+'R663']=1");

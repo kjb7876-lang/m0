@@ -184,16 +184,16 @@ const JANITOR=Object.freeze({
  crush:Object.freeze({windup:1.5,active:.14,recovery:2,k:2.3,from:0,to:3.9,lock:.42,step:1.7,near:1.3,w:1.8,shape:Object.freeze({shape:'capsule',range:2.26,radius:.72,angle:.5})})});
 /* 흑마법사의 시체경호체(R4457): 전극에 매달린 몸. 닿는 거리는 새 몸을 받기 전 어림값 */
 const PUPPET=Object.freeze({
- chop:Object.freeze({windup:.75,active:.14,recovery:1,k:1.15,from:0,to:2.5,lock:.2,step:.8,near:1.2,w:3.2,shape:Object.freeze({shape:'capsule',range:1.86,radius:.44,angle:.3})}),
- sweep:Object.freeze({windup:1.05,active:.18,recovery:1.25,k:1.4,from:0,to:2.6,lock:.25,step:.75,near:1.25,w:2.6,shape:Object.freeze({shape:'arc',range:1.96,radius:.22,angle:1.35})}),
- twin:Object.freeze({windup:.85,active:.14,recovery:1.35,again:.55,k:0.9,from:0,to:2.7,lock:.2,step:.65,near:1.4,w:2.6,shape:Object.freeze({shape:'capsule',range:1.86,radius:.38,angle:.3}),shape2:Object.freeze({shape:'capsule',range:1.96,radius:.42,angle:.3})}),
- crush:Object.freeze({windup:1.5,active:.14,recovery:2,k:2.3,from:0,to:3.9,lock:.42,step:1.7,near:1.3,w:1.8,shape:Object.freeze({shape:'capsule',range:2.16,radius:.72,angle:.5})})});
+ chop:Object.freeze({windup:.75,active:.14,recovery:1,k:1.15,from:0,to:2.5,lock:.2,step:.8,near:1.2,w:3.2,shape:Object.freeze({shape:'capsule',range:1.84,radius:.44,angle:.3})}),
+ sweep:Object.freeze({windup:1.05,active:.18,recovery:1.25,k:1.4,from:0,to:2.6,lock:.25,step:.75,near:1.25,w:2.6,shape:Object.freeze({shape:'arc',range:1.78,radius:.22,angle:1.35})}),
+ twin:Object.freeze({windup:.85,active:.14,recovery:1.35,again:.55,k:0.9,from:0,to:2.7,lock:.2,step:.65,near:1.4,w:2.6,shape:Object.freeze({shape:'capsule',range:2.11,radius:.38,angle:.3}),shape2:Object.freeze({shape:'capsule',range:1.78,radius:.42,angle:.3})}),
+ crush:Object.freeze({windup:1.5,active:.14,recovery:2,k:2.3,from:0,to:3.9,lock:.42,step:1.7,near:1.3,w:1.8,shape:Object.freeze({shape:'capsule',range:1.66,radius:.72,angle:.5})})});
 /* 그룹 회장(R4457): 손가락만 까딱이는 사람. 닿는 거리는 새 몸을 받기 전 어림값 */
 const CHAIR=Object.freeze({
- chop:Object.freeze({windup:.75,active:.14,recovery:1,k:1.1,from:0,to:2.5,lock:.2,step:.8,near:1.15,w:3.2,shape:Object.freeze({shape:'capsule',range:1.76,radius:.44,angle:.3})}),
- sweep:Object.freeze({windup:1.05,active:.18,recovery:1.25,k:1.35,from:0,to:2.6,lock:.25,step:.75,near:1.25,w:2.6,shape:Object.freeze({shape:'arc',range:1.86,radius:.22,angle:1.35})}),
- twin:Object.freeze({windup:.85,active:.14,recovery:1.35,again:.55,k:0.9,from:0,to:2.7,lock:.2,step:.65,near:1.3,w:2.6,shape:Object.freeze({shape:'capsule',range:1.76,radius:.38,angle:.3}),shape2:Object.freeze({shape:'capsule',range:1.86,radius:.42,angle:.3})}),
- crush:Object.freeze({windup:1.5,active:.14,recovery:2,k:2.3,from:0,to:3.9,lock:.42,step:1.7,near:1.25,w:1.8,shape:Object.freeze({shape:'capsule',range:2.06,radius:.72,angle:.5})})});
+ chop:Object.freeze({windup:.75,active:.14,recovery:1,k:1.1,from:0,to:2.5,lock:.2,step:.8,near:1.15,w:3.2,shape:Object.freeze({shape:'capsule',range:2.37,radius:.44,angle:.3})}),
+ sweep:Object.freeze({windup:1.05,active:.18,recovery:1.25,k:1.35,from:0,to:2.6,lock:.25,step:.75,near:1.25,w:2.6,shape:Object.freeze({shape:'arc',range:1.8,radius:.22,angle:1.35})}),
+ twin:Object.freeze({windup:.85,active:.14,recovery:1.35,again:.55,k:0.9,from:0,to:2.7,lock:.2,step:.65,near:1.3,w:2.6,shape:Object.freeze({shape:'capsule',range:1.99,radius:.38,angle:.3}),shape2:Object.freeze({shape:'capsule',range:2.27,radius:.42,angle:.3})}),
+ crush:Object.freeze({windup:1.5,active:.14,recovery:2,k:2.3,from:0,to:3.9,lock:.42,step:1.7,near:1.25,w:1.8,shape:Object.freeze({shape:'capsule',range:2,radius:.72,angle:.5})})});
 /* 생체부트로더 연산핵(R4459): 케이블 팔. 닿는 거리는 새 몸을 받기 전 어림값 */
 const BOOT=Object.freeze({
  chop:Object.freeze({windup:.75,active:.14,recovery:1,k:1.1,from:0,to:2.5,lock:.2,step:.8,near:1.2,w:3.2,shape:Object.freeze({shape:'capsule',range:1.76,radius:.44,angle:.3})}),
