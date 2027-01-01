@@ -7,7 +7,7 @@ const fs=require('node:fs'),path=require('node:path');const {modules,RT}=require
 /** 보스: 서 있는 그림의 묶음(S·F·B)과 한도 */
 const LIM={flex:110,in:.45,hang:.45,fold:45},
 /* 회장은 손등으로 몸을 가로질러 털고, 소년은 주먹을 품에 감추거나 머리를 감싸는 것이 제 동작이라 그 몫만 한도를 넓힌다 */
-WHO={/* 관리자의 등모습은 비스듬한 뒤라 가까운 팔이 몸을 넘어 상대 쪽으로 간다. 무릎과 변신은 꽂은 창에 팔을 걸치고 기댄다 */warmanager:{...Object.fromEntries(['atk1B','atk2B','duelB','walkB','castB'].map(c=>[c,{in:2}])),kneelS:{fold:95},form1S:{fold:70}},kitchenOverseer:{S:1,F:5,B:8},hotelChairman:{lim:{flex:120,in:.95,fold:80}},mammonBoy:{lim:{flex:150,in:.95,fold:95},greetS:{flex:181}/* 사탕을 품에 꼭 안는 인사: 두 손이 어깨 밑에 파묻힌다 */}};
+WHO={/* 관리자의 무릎과 변신은 꽂은 창에 팔을 걸치고 기댄다 */warmanager:{kneelS:{fold:95},form1S:{fold:70}},kitchenOverseer:{S:1,F:5,B:8},hotelChairman:{lim:{flex:120,in:.95,fold:80}},mammonBoy:{lim:{flex:150,in:.95,fold:95},greetS:{flex:181}/* 사탕을 품에 꼭 안는 인사: 두 손이 어깨 밑에 파묻힌다 */}};
 const ids=process.env.ONLY?process.env.ONLY.split(','):Object.keys(WHO),CL=['atk1','atk2','duel'].flatMap(c=>['S','F','B'].map(v=>c+v)).concat('kneelS','walkS','walkF','walkB','greetS','form1S','form2S','castS','castF','castB');
 (async()=>{const {T,GLTFLoader,MeshoptDecoder}=await modules();let n=0,bad=0;
 for(const id of ids){const p=process.env.DIR&&path.join(process.env.DIR,id+'.glb'),b=fs.readFileSync(p&&fs.existsSync(p)?p:path.join(RT,K[id].glb)),L=new GLTFLoader();L.setMeshoptDecoder(MeshoptDecoder);
