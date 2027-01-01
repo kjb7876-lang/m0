@@ -1,0 +1,20 @@
+// R4581 강화 창·경계의 제단·지역 창 — 정적·순수 검사
+'use strict';const fs=require('fs'),path=require('path'),vm=require('vm');const R=path.resolve(__dirname,'../..'),rd=f=>fs.readFileSync(path.join(R,f),'utf8');
+let bad=0,n=0;const ok=(k,v,d)=>{n++;if(!v)bad++;console.log((v?'PASS ':'FAIL ')+k+(d===undefined?'':' — '+JSON.stringify(d).slice(0,300)));};
+const src=rd('client-source/windows-r4581.js'),idx=rd('runtime-text/index.html');
+ok('runtime-text 사본이 원본과 같음',src===rd('runtime-text/windows-r4581.js'));
+ok('index.html 에 한 번, R4580 뒤',(idx.match(/<script src="\.\/windows-r4581\.js"><\/script>/g)||[]).length===1&&idx.indexOf('thread-window-r4580.js')<idx.indexOf('windows-r4581.js'));
+ok('무한히 도는 움직임·body:has 없음',!/infinite|body:has|@keyframes/.test(src));ok('패널 전체를 안쪽까지 지켜보지 않음',!/subtree/.test(src));
+const mk=off=>{const D={readyState:'loading',addEventListener(){},getElementById:()=>null,documentElement:{classList:{contains:()=>false}}},w={};const c=vm.createContext({window:w,document:D,localStorage:{getItem:()=>off?'off':null,setItem(){},removeItem(){}},console,performance,setTimeout,requestAnimationFrame(){}});vm.runInContext(src,c);return w.__STORYWORLD_WINDOWS_R4581__;};
+const A=mk(false);ok('켜짐이 기본, 저장된 끄기를 따름',A.inspect().on===true&&mk(true).inspect().on===false);
+const {plain,state,josa}=A.pure,S=(a,b,c,d)=>{const r=state(a,b,c,d);return [r.t,r.can,r.n].join();};
+ok('점수: 딱 맞으면 올릴 수 있고 하나 모자라면 못 올림',S('끝없는 의지 1단계 / ∞','강화 비용 4점',false,4)==='4점,true,1'&&S('끝없는 의지 1단계 / ∞','강화 비용 4점',true,3)==='4점,false,1'&&S('끝없는 의지 1단계 / ∞','강화 비용 4점',false,3)==='4점,false,1');
+ok('끝까지 오른 것: 최대, 하나뿐인 것: 보유',S('선명한 의지 8 / 8','강화 비용 1점',true,40)==='최대,false,8'&&S('실검무 · 십자 은선 1단계 / 1','강화 비용 1점 · 한 번만 구매',true,40)==='보유,false,1'&&S('선명한 의지 7 / 8','강화 비용 1점',false,1)==='1점,true,7');
+ok('잠긴 까닭: 레벨·사몽·보스',S('특수 패시브 1 · 묵월 0단계 / 7','레벨 77 해금 (지금 레벨 34).강화 비용 1점',true,40).startsWith('레벨 77,false')&&S('W · 월섬 회천 0단계 / 7','사몽 루트를 시작하면 열립니다. 강화 비용 1점',true,40).startsWith('사몽,false')&&S('고유 기술 숙련 5 / 6','위력이 오릅니다. 탑·동쪽 보스 3명 처치 뒤 열립니다. 강화 비용 1점',true,40).startsWith('보스 3,false'));
+ok('잠긴 줄이 점수가 모자라도 잠긴 까닭이 먼저',S('특수 패시브 1 · 묵월 0단계 / 7','레벨 77 해금 (지금 레벨 34).강화 비용 1점',true,0).startsWith('레벨 77'));
+ok('글이 비어도 멈추지 않음',S('','',true,NaN)==='잠김,false,0'&&S(null,null,false,0)==='올리기,true,0'&&plain(null,null)==='');
+ok('설명을 문장으로',plain('범위 ×1.10 → ×1.19.')==='범위가 1.10배에서 1.19배로 넓어집니다.'&&plain('단계마다 위력 +1%.')==='단계마다 위력이 1% 오릅니다.'&&plain('받는 피해 6% 감소.')==='받는 피해가 6% 줄어듭니다.'&&plain('십자 문양이 열립니다. (1점)')==='십자 문양이 열립니다.'&&plain('공격 간격이 2.8% 짧아집니다. (지금 0%)')==='공격 간격이 2.8% 짧아집니다.');
+ok('이미 오른 값은 지우지 않음',plain('공격 간격이 8.0% 짧아집니다. (지금 5.4%)')==='공격 간격이 8.0% 짧아집니다. (지금 5.4%)'&&plain('공격 간격이 8.0% 짧아집니다. (지금 10%)').endsWith('(지금 10%)'));
+ok('조사',josa('위력','이','가')==='위력이'&&josa('피해','이','가')==='피해가'&&josa('EGO','이','가')==='EGO가');
+ok('새 글에 줄표·느낌표 없음',![...src.replace(/\/\/.*$/gm,'').replace(/\/\*[\s\S]*?\*\//g,'').matchAll(/'([^'\n]*[가-힣][^'\n]*)'/g)].some(m=>!/[=(){}]/.test(m[1])&&/—|–|!/.test(m[1])));
+console.log(`R4581 cpu: ${n-bad}/${n} ${bad?'FAIL':'PASS'}`);process.exit(bad?1:0);

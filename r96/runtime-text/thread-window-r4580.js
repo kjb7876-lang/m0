@@ -36,7 +36,7 @@ const css=()=>[
  R(' .gold-design','position:relative;display:flex;flex-direction:column;min-width:0;min-height:0;margin:0;padding:0;background:none;border:0;box-shadow:none;border-radius:0;transform:none'),
  R(' .gold-design canvas',`display:block;width:100%;height:auto;aspect-ratio:10/7;border:1px solid ${INK2};border-radius:${HAND};background:#171310`),
  R(' .gold-design.eq canvas',`border-color:${SEAL};outline:1.5px solid ${SEAL}`),
- R(' .gold-design .tag',`position:absolute;left:8px;top:8px;padding:1px 9px 2px;font-size:13.5px;font-weight:700;line-height:1.5;color:#fbf3e0;background:${SEAL};border-radius:1px`),
+ R(' .gold-design .tag',`position:absolute;left:0;top:0;margin:0;padding:0 8px 1px;font-size:13.5px;font-weight:700;line-height:1.5;color:#fbf3e0;background:${SEAL};border-radius:3px 0 5px 0`),
  R(' .gold-design .nm','display:flex;align-items:baseline;gap:8px;min-width:0;margin:9px 0 8px'),
  R(' .gold-design .nm strong','flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:16px;line-height:1.35'),R(' .gold-design .nm small',`flex:0 0 auto;margin-left:auto;font-size:13.5px;color:${MUTE}`),
  R(' .gold-design .actions','display:flex;flex-wrap:wrap;align-items:center;gap:0 2px;margin:0'),
@@ -66,13 +66,13 @@ const css=()=>[
  R(' .swb[aria-checked=true]::before',`border-color:${INK};background:radial-gradient(circle 7px at calc(100% - 11px) 50%,${LIGHT} 94%,#0000),${INK2}`),
  R(' .use .plain,.more .plain,.old button',`min-height:38px;min-width:0;margin:0;padding:4px 14px;font-size:14.5px;color:${INK};background:#f7f0df73;border:1px solid ${LINE};border-radius:${HAND};box-shadow:none`),
  R(' .keys',`display:flex;flex-wrap:wrap;gap:4px 20px;margin:0;font-size:14.5px;color:${INK2}`),R(' .keys kbd',`display:inline-block;margin-right:6px;padding:0 7px 1px;font:700 13.5px/1.5 "Nanum Myeongjo",serif;color:${INK};background:#f7f0df99;border:1px solid ${LINE};border-radius:3px`),
- '@media (pointer:coarse){'+R(' .keyrow','display:none')+'}',
+ '@media (pointer:coarse){'+R(' .use .sw.keyrow','display:none')+'}',
  // 규칙: 접어 둠
  R(' details',`margin:0;padding:0;border:0;background:none`),R(' details summary',`display:inline-flex;align-items:center;min-height:40px;position:relative;padding:0 32px 0 0;font-size:15px;font-weight:700;color:${INK2};background:none;border:0;cursor:pointer`),
  R(' details ul','columns:2;column-gap:44px;margin:4px 0 8px;padding:0 0 0 1.1em'),R(' details li','margin:0 0 7px;font-size:14.5px;line-height:1.6;break-inside:avoid;word-break:keep-all'),
  R(' .old>div','display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:10px 0'),
  // 낮은 창·휴대폰
- '@media (max-width:900px){'+R(' .cards','grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 14px')+R(' .ups','gap:0 26px')+R(' .up','grid-template-columns:5.6em minmax(0,1fr) 60px;gap:0 8px')+R(' .up .lv','grid-column:1;font-size:13.5px')+R(' .up .v,.up button','grid-row:1/span 2')+R(' .up .v','grid-column:2;align-self:center')+R(' .up button','grid-column:3;width:60px')+'}',
+ '@media (max-width:900px){'+R(' .cards','grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 14px')+R(' .ups','gap:0 26px')+R(' .up','grid-template-columns:5.6em minmax(0,1fr) 60px;gap:0 8px')+R(' .up','align-content:start')+R(' .up .lv','grid-column:1;font-size:13.5px')+R(' .up .v,.up button','grid-row:1/span 2')+R(' .up .v','grid-column:2;align-self:center')+R(' .up button','grid-column:3;width:60px')+'}',
  '@media (max-width:760px){'+R(' .cards','grid-template-columns:repeat(2,minmax(0,1fr))')+R(' .ups','grid-template-columns:minmax(0,1fr)')+R(' .lead','flex-direction:column;align-items:stretch;min-height:0')+R(' .lead .say','flex:0 1 auto')+R(' .use .sw>.q','flex:1 1 100%')+R(' details ul','columns:1')+R(' .hd','flex-wrap:wrap')+R(' .use .sw','gap:2px 22px')+'}',
  '@media (pointer:coarse){'+R(' nav button,.gold-design .actions button[data-gold-op=equip],.gold-design .actions button:not([data-gold-op=equip]),.up button,.use label,.swb,details summary,.use .plain,.more .plain,.old button','min-height:44px')+R(' nav button','min-width:56px')+'}'
 ].join('\n');
