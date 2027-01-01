@@ -1899,7 +1899,7 @@ function drive(L,e,dead,t,dt){const A=L.A,K=KINDS[L.id],C=A.clips;if(L.X.card?.f
  const walk=L.pose==='walk'?L.mt>.02:L.mt>.06;
  if(walk){if(L.pose!=='walk'){L.pose='walk';A.play('walk',{blend:.28,t:L.foot?.56*.98:0});L.foot=!L.foot;}A.speed=(backs9(L,e)?-1:1)*Math.max(.45,Math.min(2.6,L.v/(L.scale*C.walk.m.speed*(KINDS[L.id].pace||1))))/* pace: 디딘 발이 앞으로 밀리지 않게 잰 값. 2.6(R2380, 전에는 1.9): 쫓는 걸음 2.4칸/초까지 발이 따라간다 */;}
  else{const turning=Math.abs(L.yerr||0)>.42||L.pose==='turn'&&Math.abs(L.yerr||0)>.10;const n=turning?'turn':'idle';if(L.pose!==n){L.pose=n;A.play(n,{blend:n==='turn'?.12:.34});}A.speed=n==='turn'?1.15:1+.14*(L.rg||0);/* 화난 뒤에는 숨이 가쁘다 */}
- tired9(L,e,t,dt,walk);const sw9=sway9(L,t,dt,!walk&&L.pose==='idle');A.update(dt);if(sw9)A.extra=null;/* 이 장면에만 얹는다 */}
+ tired9(L,e,t,dt,walk);const ex9=A.extra?{...A.extra}:null,sw9=sway9(L,t,dt,!walk&&L.pose==='idle');A.update(dt);if(sw9)A.extra=ex9;/* 이 장면에만 얹고, 지친 몸의 몫은 남긴다 */}
 /** R2360: 멈춰 선 동안에는 이미 터진 동작의 긴 되돌림을 접고 바로 지친 자세로 넘어간다(걷기 시작할 때 접는 것과 같은 .34초 뒤). 아직 안 터졌거나 엔진의 공격이 살아 있으면 그대로 둔다 */
 function rest9(L,e,t){const a=L.act;if(a&&!a.mv/* 박자를 정해 준 공격은 제 빈틈을 끝까지 */&&e.r2360Open>t&&!e.attack&&!(Number(e.rangedWindup)>0)&&a.el>a.W+.34){L.doneSrc=a.src;L.act=null;}}
 /** R2360: 큰 기술을 쓰고 멈춰 선 동안(e.r2360Open 까지) 지친 몸. 어깨와 고개를 떨구고 숨을 몰아쉰다. 끝나기 .35초 전부터 몸을 세워 다시 움직인다고 알린다. 서 있을 때만 얹으므로 공격·걷기·맞음·무릎 꿇기가 늘 이긴다 */
