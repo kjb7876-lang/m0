@@ -108064,8 +108064,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 6649480,
-      "sha256": "1e5604d2cfad81a960f0b44dc7c43a59afad0a552dc3380e1b9950ea711b093b"
+      "bytes": 6649523,
+      "sha256": "1521fa557ff78636a626aabdb785dd131a46e2082dc63d820996e64514968e12"
     },
     {
       "path": "ink-chars-r1090.js",
@@ -110394,8 +110394,8 @@
     },
     {
       "path": "thread-window-r4580.js",
-      "bytes": 23211,
-      "sha256": "40b13079b7154d9c0c9b78d43853cafb538c1f7870fcc701c40220e9c1fd9a3b"
+      "bytes": 23262,
+      "sha256": "3f34add2ed7045d93e277fd94791028a6c2f8843df4b24a7c036c9141313665b"
     },
     {
       "path": "threads-r243.js",
@@ -110713,6 +110713,11 @@
       "sha256": "b8229da105ab3b2a0dd301e7c0cd57cf3a37d25d0c72d44edb78a477965dbedb"
     },
     {
+      "path": "windows-r4581.js",
+      "bytes": 27959,
+      "sha256": "3268d434d8b0d7b3d354b7ce0c2e9bb02886cbb717d67ad57fdd953f0953a640"
+    },
+    {
       "path": "world-assets-r80-data.js",
       "bytes": 145274,
       "sha256": "b8513a412c67d23292e07fd79eb741b7c28973fa04068ccd56903cf505447958"
@@ -110783,9 +110788,9 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 22156,
-  "totalBytes": 3145344151,
-  "webHTMLSha256": "1e5604d2cfad81a960f0b44dc7c43a59afad0a552dc3380e1b9950ea711b093b",
+  "fileCount": 22157,
+  "totalBytes": 3145372204,
+  "webHTMLSha256": "1521fa557ff78636a626aabdb785dd131a46e2082dc63d820996e64514968e12",
   "largest": [
     {
       "path": "index.html",
