@@ -157,7 +157,7 @@ vec4 scene(vec2 p,float d,float a){float open=smoothstep(uOpen,uOpen-1.2,d+fb(p*
 const SEAT={sea:{x:16.4,y:13},house:{x:16.2,y:13.4},white:{x:16,y:12.8},stage:{x:16,y:13}};
 const SCENES={
  ep1b01:[{id:'mb-ep1b01',name:'검은 바다',K:{water:0,dark:1,beam:2,seal:3},C:{one:0,other:1,sealA:2,sealB:3,rock:4,drop:5,spark:6,gold:7,shard:8,feather:9},tint:[.01,.035,.05],ground:'sea',seat:SEAT.sea,dead:5,far:.96},[.5,.86,.9]],
- ep1b02:[{id:'b02-boss',name:'쓰레기 산',K:{vinyl:0,dust:1,beam:2,string:3},C:{pile:0,bag:1,fridge:2,sofa:3,bed:4,tv:5,window:6,note:7,vial:8,splinter:9,spark:10,dust:11},tint:[.045,.035,.025],ground:'squalor',seat:SEAT.house,dead:5,tall:.6,far:.96,dim:.46},[1,.8,.5]],
+ ep1b02:[{id:'b02-boss',also:'mb-ep1b02',name:'쓰레기 산',K:{vinyl:0,dust:1,beam:2,string:3},C:{pile:0,bag:1,fridge:2,sofa:3,bed:4,tv:5,window:6,note:7,vial:8,splinter:9,spark:10,dust:11},tint:[.045,.035,.025],ground:'squalor',seat:SEAT.house,dead:5,tall:.6,far:.96,dim:.46},[1,.8,.5]],
  ep1b03:[{id:'b03-boss',name:'목을 감은 뱀',K:{snake:0,crack:1,beam:2,venom:3},C:{serpent:0,mirror:1,photo:2,glasses:3,shards:4,glass:5,spark:6,ash:7,note:8,knife:9,feather:10},tint:[.03,.05,.05],ground:'lens',seat:SEAT.white,dead:4.9,tall:.5},[.7,.96,.94]],
  ep1b04:[{id:'b04-boss',name:'위장이 된 주방',K:{gut:0,bile:1,beam:2,grease:3},C:{meat:0,knife:1,pan:2,food:3,plate:4,bin:5,love:6,photo:7,cart:8,chip:9,spark:10,ash:11,bit:9},tint:[.055,.02,.02],ground:'gut',seat:SEAT.white,dead:4.9,tall:.5,far:.98},[1,.62,.46]],
  ep1b05:[{id:'b05-boss',name:'등에 이어진 실',K:{thread:0,cloth:1,beam:2,glow:3},C:{hand:0,smile:1,tear:2,left:3,right:4,lamp:5,heel:6,seats:7,petal:8,china:9,spark:10,feather:11},tint:[.06,.012,.022],ground:'stage',seat:SEAT.stage,dead:5,tall:1.1,far:.94,dim:.4},[1,.36,.4]]};

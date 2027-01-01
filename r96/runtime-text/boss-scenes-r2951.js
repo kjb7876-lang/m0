@@ -55,7 +55,7 @@ const bossIn=(r,id)=>{const L=(r?.enemies||[]).filter(e=>e&&!e.r945Clone&&!e.r61
 const B3=()=>window.__STORYWORLD_BOSS3D_R1590__,act3=(k,o)=>G(()=>B3().act(S.e,k,o),null)||null,form3=n=>G(()=>B3().form(S.e,n),null);
 
 // ── 진행 ──
-let S=null;const lasts=()=>S.D.dead||RULE.dead[S.z],/* 이야기가 정한 패배(R75)는 보스의 체력을 남긴 채 끝난다 */lost=()=>S.room?.r75Falling===true&&!roomKind()/* 이야기의 문·탑은 이 값을 늘 참으로 두어 그 패배를 끈다 */,/* 뒤 글을 놓아주는 때 */handAt=()=>S.cut??lasts()-RULE.rest;const clock={game:0,real:0,dt:0},slow={k:1,left:0};
+let S=null;const FORE=2.8,lasts=()=>S.fore?FORE:S.D.dead||RULE.dead[S.z],/* 이야기가 정한 패배(R75)는 보스의 체력을 남긴 채 끝난다 */lost=()=>S.room?.r75Falling===true&&!roomKind()/* 이야기의 문·탑은 이 값을 늘 참으로 두어 그 패배를 끈다 */,/* 뒤 글을 놓아주는 때 */handAt=()=>S.cut??lasts()-RULE.rest;const clock={game:0,real:0,dt:0},slow={k:1,left:0};
 function fresh(r,e,z){return{z,D:SCENES[z],room:r,e,dream:!!dream(),mode:'sleep',t:0,stage:0,holdTo:0,hx:e.x,hy:e.y,snap:RULE.snap,end:RULE.intro,snapped:false,acted:false,named:false,later:null,cut:null,pace:1,q:[],wave:[9,0],open:0,want:0,lit:0,litTo:0,go:0,goTo:0,die:0,dieTo:0,flash:0,dark:1,done:false,seen:seenOf(SEEN,z)};}
 function slowmo(k,sec){if(calm())return;slow.k=k;slow.left=sec;}
 function hold(sec){S.holdTo=Math.max(S.holdTo,T()+sec);S.hx=S.e.x;S.hy=S.e.y;S.e.r1640Quiet=Math.max(+S.e.r1640Quiet||0,S.holdTo+.4);}
@@ -68,7 +68,11 @@ function begin(){const e=S.e,f=e.hp/Math.max(1,+e.maxHp||1);S.stage=level(f);
  if(S.stage>0||f<.985){/* 이어 하기: 지나간 등장은 다시 보여 주지 않는다 */go('fight');S.snapped=true;ACTS[S.z].ready();form3(S.stage);return;}
  stats.intros++;go('intro');ACTS[S.z].intro(S.snap);S.t=calm()||S.seen?RULE.again:0;hold(RULE.intro-S.t);mark(SEEN,S.z);if(S.t<.01)thump(.8);}
 function turn(n){S.stage=n;stats.turns++;go('turn');hold(RULE.held);S.wave=[0,1.3];slowmo(.35,.45);shake(.5);form3(n);act3('form'+n);thump(1);ACTS[S.z].turn(n);}
-function die(){stats.deaths++;const again=seenOf(FELL,S.z);go('dead');S.holdTo=0;S.pace=again?RULE.brisk:1;mark(FELL,S.z);slowmo(.08,.22);shake(.7);thump(1);S.flash=1;ACTS[S.z].dead();}
+/* R4441: 뒤에 같은 무대를 쓸 보스가 아직 숨어 기다리면(감독 → 집도의, 웃는 가면 → 루시퍼) 이 지역 이야기의 마지막 장면은 아껴 두고 짧게 무너진다 */
+const waits=()=>!S.dream&&!roomKind()&&(S.room.enemies||[]).some(e=>e&&e!==S.e&&!e.r945Clone&&!e.r61Summoned&&!e.r61Clone&&e.hp>0&&!e.deadRecorded&&e.spawnState==='hidden'&&(e.id===S.D.id||e.nativeId===S.D.id));
+function crumble(){const e=S.e,C=S.D.C,bit=C.shard??C.glass??C.splinter??C.spark,leaf=C.paper??C.black??C.dust??C.leaf??bit;spray(e.x,1.6,e.y,bit,12,4.6,{s:.28});spray(e.x,1.2,e.y,leaf,12,3.6,{leaf:true,s:.38});
+ /* 무대 장치가 하나씩 힘을 잃고 걷힌다 */things.filter(q=>q.life===Infinity).forEach((q,i)=>{q.life=q.age+.7+Math.min(1.2,i*.07);q.out=.6;});strands.filter(q=>q.life===Infinity).forEach((q,i)=>{q.life=q.age+.6+Math.min(1.2,i*.05);});S.litTo=0;on1(.5,()=>rumble(.6,1));}
+function die(){stats.deaths++;S.fore=waits();if(S.fore){go('dead');S.holdTo=0;slowmo(.08,.22);shake(.7);thump(1);S.flash=1;crumble();return;}const again=seenOf(FELL,S.z);go('dead');S.holdTo=0;S.pace=again?RULE.brisk:1;mark(FELL,S.z);slowmo(.08,.22);shake(.7);thump(1);S.flash=1;ACTS[S.z].dead();}
 function tickStage(dt){const e=S.e;S.t+=dt*S.pace;
  if(S.mode!=='dead'&&(e.hp<=0||e.deadRecorded||lost())){if(S.mode==='sleep')ACTS[S.z].ready();die();return;}
  const f=e.hp/Math.max(1,+e.maxHp||1);
