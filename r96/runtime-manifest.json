@@ -37590,7 +37590,7 @@
     {
       "path": "assets/r1600/hunter-motion.bin",
       "bytes": 190852,
-      "sha256": "5504ecd2790828d562410870859c3bc8e75c2a793c2075c754d7e0bebe391ce6"
+      "sha256": "88d82d4d0de8b46cbc223b4be30989124729e41ac45ad3358f2a09c79fb72816"
     },
     {
       "path": "assets/r1600/lauren-3d.glb",
@@ -37600,7 +37600,7 @@
     {
       "path": "assets/r1600/lauren-motion.bin",
       "bytes": 238608,
-      "sha256": "33ca206b2081f02deb404f834804b67678b6ebb3fc3503da8e0319158a6ed820"
+      "sha256": "bb3d2a34ff2ed2abea941541b1c147d3469efdeeb561cbcef6433adfa0d7ce9a"
     },
     {
       "path": "assets/r1600/michaela-3d.glb",
@@ -37620,7 +37620,7 @@
     {
       "path": "assets/r1600/neon-motion.bin",
       "bytes": 209540,
-      "sha256": "e5d13cd3e88532aca6b9854d392befa7a40731840e143b22e4707434898a9393"
+      "sha256": "29951c8ceb0aa51211c5101129faf2ed19133ebeb9aa0f94d9fde015f083f9d1"
     },
     {
       "path": "assets/r1600/persona-3d.glb",
@@ -37630,7 +37630,7 @@
     {
       "path": "assets/r1600/persona-motion.bin",
       "bytes": 183668,
-      "sha256": "01292ebefee4cdfec5f8284e8ef4ea900486bcd8f31339ab355fecbc4cc27aef"
+      "sha256": "ce7f11a5df5c72f520187d80c25a7ef427c6109486c7b6bc12d0a63217599f60"
     },
     {
       "path": "assets/r1600/seoha-3d.glb",
@@ -37640,7 +37640,7 @@
     {
       "path": "assets/r1600/seoha-motion.bin",
       "bytes": 181776,
-      "sha256": "33641379da48f40141527582d869b8798a4f23a8d44a66d9b12a06a3482be955"
+      "sha256": "cd6b0076ce84cfe2f91dcb53fb34ea59ddded40bfb2561bec1c353839c01bcf0"
     },
     {
       "path": "assets/r1600/slayer-3d.glb",
@@ -37650,7 +37650,7 @@
     {
       "path": "assets/r1600/slayer-motion.bin",
       "bytes": 252100,
-      "sha256": "3cd06e08ce5b5ba09053500e44eba2030acfbf2cc19d374e1c2bc2f9f118c362"
+      "sha256": "2adc0c2f3ff38a137218116bb35559c2ab99013274175d27915622e4bbf4a597"
     },
     {
       "path": "assets/r1600/soul-flame.webp",
@@ -106864,13 +106864,13 @@
     },
     {
       "path": "hero-look-r1600.js",
-      "bytes": 89442,
-      "sha256": "e51f20115b6c7ad6519653906809c8ca95c8a1a3319a9a88b26327700b4d75c4"
+      "bytes": 89814,
+      "sha256": "4352c5fdfa7cf7e202b161528bd0156132d52e4fa938d3feda0f02ec91eed6b6"
     },
     {
       "path": "hero-motion-r1600.js",
-      "bytes": 42790,
-      "sha256": "6c75dc0fa0604a67dba6b9b2beb57b4ed83d8f33cc29303515ed987efeb52d09"
+      "bytes": 45725,
+      "sha256": "1af52b4b989fb25b56855498a556e4961f024a1c8ee3f78974d8146a7c487970"
     },
     {
       "path": "hero-motion-r895.js",
@@ -106904,8 +106904,8 @@
     },
     {
       "path": "hero-rig-r1600.js",
-      "bytes": 159099,
-      "sha256": "65c77d8896852075035402d822ad818be1d4330dfcdddc1e5edf0a6c929b1cdd"
+      "bytes": 163417,
+      "sha256": "90d851c44e6619e6bf59454bd6f94a9590e4496f04eec82e4b1271b665df242d"
     },
     {
       "path": "hero-row-r1106.js",
@@ -107044,8 +107044,8 @@
     },
     {
       "path": "hit-sync-r1552.js",
-      "bytes": 11190,
-      "sha256": "254a93ffb15c7964d60808e99182d51bff5c6e2bfa4eb40cc3cee2698957fed8"
+      "bytes": 12054,
+      "sha256": "7152cbda054098dc5d433c6d53f554ac6726ee152c1ad1f915c559c217390cd3"
     },
     {
       "path": "hit-translucent-r1271.js",
@@ -109964,7 +109964,7 @@
     }
   ],
   "fileCount": 21992,
-  "totalBytes": 3144016203,
+  "totalBytes": 3144024692,
   "webHTMLSha256": "74cf386aec44061836eb3fd185853614c58bcb3876b797c0626969fb282c0d75",
   "largest": [
     {
