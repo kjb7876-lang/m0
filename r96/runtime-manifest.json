@@ -107249,8 +107249,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 6648688,
-      "sha256": "1133421cef5145f519336289a79f23c5209f523c7c3bc783ac650099e5864b85"
+      "bytes": 6648956,
+      "sha256": "a10cfd69f51275c6a0fa5675f9673c558502c45bbc482d34cbb84aa2658cc2cb"
     },
     {
       "path": "ink-chars-r1090.js",
@@ -109954,8 +109954,8 @@
     }
   ],
   "fileCount": 21990,
-  "totalBytes": 3143411319,
-  "webHTMLSha256": "1133421cef5145f519336289a79f23c5209f523c7c3bc783ac650099e5864b85",
+  "totalBytes": 3143411587,
+  "webHTMLSha256": "a10cfd69f51275c6a0fa5675f9673c558502c45bbc482d34cbb84aa2658cc2cb",
   "largest": [
     {
       "path": "index.html",

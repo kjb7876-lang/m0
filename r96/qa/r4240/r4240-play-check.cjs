@@ -46,6 +46,7 @@ let n=0,bad=0;const ok=(name,p,d)=>{n++;if(!p)bad++;console.log((p?'ok   ':'FAIL
  // ④ 보스가 부르는 졸개
  const cap=run("(()=>{const C=__STORYWORLD_SUMMONS_R61__;return C.capacity(room).free;})()");ok('시험 지역에서는 보스 곁 졸개가 둘까지',cap===2,cap);
  const cap2=run("(()=>{const o=room.enemies;try{room.enemies=[...o,...[1,2].map(i=>({id:'t'+i,hp:1,maxHp:1,spawnState:'active',r61Summoned:{kind:'minion'}}))];return __STORYWORLD_SUMMONS_R61__.capacity(room).free;}finally{room.enemies=o;}})()");ok('둘이 서 있으면 더 부르지 않는다',cap2===0,cap2);
+  const cap3=run("(()=>{const o=room.enemies,b=o.find(e=>e.boss&&e.hp>0);try{room.enemies=[...o,{id:'t1',hp:1,maxHp:1,spawnState:'active',r61Summoned:{kind:'minion'}},{id:'t2',hp:1,maxHp:1,spawnState:'active',r61Clone:true,r61Summoned:{kind:'clone'}}];const c=__STORYWORLD_SUMMONS_R61__.capacity(room,b);return[c.free,c.any,c.cloneFree];}finally{room.enemies=o;}})()");ok('졸개 한도는 보스의 둘째 분신을 막지 않는다',cap3[0]===0&&cap3[1]>=1&&cap3[2]===1,cap3);
 
  // ⑥ 겹침·가림(12-31 심사 8.31): 한 판의 둘은 이름과 종류가 다르고, 다른 쪽에서 들어오고, 하나가 겨루는 동안 다른 하나는 비켜 선다
  for(const [diff,lead] of [['normal',1],['hard',2]]){await rally('dist02');run(`room.difficultyR63='${diff}'`);
