@@ -36894,8 +36894,8 @@
     },
     {
       "path": "assets/r1590/ep1a08-boss-deep-surgeon.glb",
-      "bytes": 1491148,
-      "sha256": "9875691c014c2c023ff308a4f94e9b3f4b73da4bac262f153cb62ccf6ce4bbcb"
+      "bytes": 1491144,
+      "sha256": "3b6fa6142eb213d0a51818db3b9ef714e50beec1a34b03f21f34a0272eeb4cec"
     },
     {
       "path": "assets/r1590/ep1a08-boss-stabilizer.glb",
@@ -36929,8 +36929,8 @@
     },
     {
       "path": "assets/r1590/ep1b01-boss-gate72.glb",
-      "bytes": 1084172,
-      "sha256": "85842956ccac07495eff789e2cf37f24de1910233e65e9546e226b5071a2e3b9"
+      "bytes": 1084764,
+      "sha256": "8ab1d0c83080afe32c87d256063c1e918e390d85211c925f7acda3fbc89c30de"
     },
     {
       "path": "assets/r1590/ep1b01-spirit-doctor-pastor.glb",
@@ -105269,8 +105269,8 @@
     },
     {
       "path": "boss3d-atelier-r1590.js",
-      "bytes": 291465,
-      "sha256": "9742368dad5084b53a5633d778a0180f52ec5a55ca889e7327723a0c54867626"
+      "bytes": 291810,
+      "sha256": "5cf32db5b7fbfa06bb0db8dad5dbdb60ef578851efba166060d64389536283a0"
     },
     {
       "path": "boss3d-beat-r2655.js",
@@ -109964,7 +109964,7 @@
     }
   ],
   "fileCount": 21992,
-  "totalBytes": 3143881932,
+  "totalBytes": 3143882865,
   "webHTMLSha256": "74cf386aec44061836eb3fd185853614c58bcb3876b797c0626969fb282c0d75",
   "largest": [
     {
