@@ -51,7 +51,7 @@ const ROOMS=()=>window.__STORYWORLD_BOSS_ROOMS_R3080__,roomKind=()=>G(()=>ROOMS(
 function here(){const r=R();return !!(on&&r&&G(()=>started,false)&&SCENES[at()]&&(r.layer==='STORY'||!!dream())&&!r.egoVisitId151&&solo()&&!cinema()
  &&(roomKind()||!r.survivalR600&&!G(()=>window.__STORYWORLD_SURVIVAL_R600__.active(),false)&&!G(()=>window.__STORYWORLD_TOWER_R1431__.here(),false)));}
 const alive=e=>!!e&&e.hp>0&&!e.deadRecorded&&(!e.spawnState||e.spawnState==='active');
-const bossIn=(r,id)=>{const L=(r?.enemies||[]).filter(e=>e&&!e.r945Clone&&!e.r61Summoned);const M=L.filter(e=>e.nativeId===id||e.id===id||SCENES[at()]?.id===id&&SCENES[at()].also===e.nativeId/* R4433: 같은 무대를 먼저 쓰는 앞 보스 */);/* R4117: 이름표가 같은 둘(병원의 감독과 집도의)은 지금 나와 있는 쪽 */return M.find(e=>e.hp>0&&!e.deadRecorded&&e.spawnState!=='hidden')||M[0]||roomKind()==='door'&&L.find(e=>e.r1430Duel&&!e.r61Clone)||null;};/* R3660: 이야기에서 둘이 함께 나오는 보스(한리안·백이온)는 문에 한 명만 선다 → 그 일기토 보스가 장면의 임자 */
+const bossIn=(r,id)=>{const L=(r?.enemies||[]).filter(e=>e&&!e.r945Clone&&!e.r61Summoned);const M=L.filter(e=>e.nativeId===id||e.id===id||SCENES[at()]?.id===id&&SCENES[at()].also===e.nativeId/* R4433: 같은 무대를 먼저 쓰는 앞 보스 */);/* R4117: 이름표가 같은 둘(병원의 감독과 집도의)은 지금 나와 있는 쪽 */return M.find(e=>e.hp>0&&!e.deadRecorded&&e.spawnState!=='hidden'&&e.spawnState!=='dead'/* 이미 쓰러진 앞 보스가 무대를 쥐고 있지 않게 */)||M[0]||roomKind()==='door'&&L.find(e=>e.r1430Duel&&!e.r61Clone)||null;};/* R3660: 이야기에서 둘이 함께 나오는 보스(한리안·백이온)는 문에 한 명만 선다 → 그 일기토 보스가 장면의 임자 */
 const B3=()=>window.__STORYWORLD_BOSS3D_R1590__,act3=(k,o)=>G(()=>B3().act(S.e,k,o),null)||null,form3=n=>G(()=>B3().form(S.e,n),null);
 
 // ── 진행 ──
