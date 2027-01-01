@@ -3276,11 +3276,11 @@ jobs:
           node r96/qa/r4522/r4522-limb-check.cjs sz115-RF-1 - '낚아채는 바늘'
           node r96/qa/r4522/r4522-limb-check.cjs sz115-RF-1 - '되감기는 핏빛 서명'
           node r96/qa/r4522/r4522-limb-check.cjs sz115-M-1 - '훑고 가는 시계 분침'
-          node r96/qa/r4522/r4522-limb-check.cjs cult05 - '차례를 잃은 기억'
-          node r96/qa/r4522/r4522-limb-check.cjs kair06 - '흔들리는 진자'
-          node r96/qa/r4522/r4522-limb-check.cjs murder02 - '빈자리를 비추는 화면'
-          node r96/qa/r4522/r4522-limb-check.cjs last303 - '잠을 빼앗는 시선'
-          node r96/qa/r4522/r4522-limb-check.cjs ep1b05 - '둘러선 웃는 가면'
+          node r96/qa/r4522/r4522-limb-check.cjs cult05 c105-mid '차례를 잃은 기억'
+          node r96/qa/r4522/r4522-limb-check.cjs kair06 kair-great-02 '흔들리는 진자'
+          node r96/qa/r4522/r4522-limb-check.cjs murder02 mb-murder02 '빈자리를 비추는 화면'
+          node r96/qa/r4522/r4522-limb-check.cjs last303 l303-boss '잠을 빼앗는 시선'
+          node r96/qa/r4522/r4522-limb-check.cjs ep1b05 b05-boss '둘러선 웃는 가면'
           node r96/qa/r4591/r4591-cpu-check.cjs
           node r96/qa/r4607/r4607-cpu-check.cjs
           CHECKS
