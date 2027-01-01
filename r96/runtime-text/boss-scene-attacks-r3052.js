@@ -108,7 +108,7 @@ const TABLE={
  ep1b03:[{name:'목을 노리는 뱀',main:true,k:.85,run:()=>fang({cell:'serpent',row:'snake',s:1.8,pull:()=>noise(.1,.7,5200,2400,'highpass'),hit:{bits:[['ash',5,3.4,.26,1],['glass',3,4,.2]],sound:()=>clank(.7)}})},
   {name:'깨져 나온 거울',k:.85,brand:false,run:()=>volley({lend:'pane',n:5,gap:.2,s:1.05,axis:.5,pull:()=>chime(7,.7),hit:{bits:[['glass',6,4.6,.22]],sound:glass}})}],
  ep1b04:[{name:'날뛰는 부엌',brand:false,run:()=>volley({lend:'tool',n:5,gap:.22,s:1.35,axis:0,pull:()=>clank(.7),hit:{bits:[['chip',5,4.4,.22]],sound:()=>clank(1.2)}})},
-  {name:'삼키려는 위장',run:()=>arc({row:'gut',from:roots('gut',v=>V(v[0],.1,v[2])),n:3,gap:.32,w:.86,w1:.5,rep:.16,flow:.5,tall:3.5,pull:wet,hit:{bits:[['bit',4,3.6,.28],['ash',4,3.4,.26,1]],sound:()=>noise(.2,.35,420,90)}})}],
+  {name:'삼키려는 위장',main:true,run:()=>arc({row:'gut',from:roots('gut',v=>V(v[0],.1,v[2])),n:3,gap:.32,w:.86,w1:.5,rep:.16,flow:.5,tall:3.5,pull:wet,hit:{bits:[['bit',4,3.6,.28],['ash',4,3.4,.26,1]],sound:()=>noise(.2,.35,420,90)}})}],
  ep1b05:[{name:'인형을 부리는 손',run:()=>pinch({lend:'hand',line:'thread',s:3.6,pull:()=>chime(3,.6),hit:{bits:[['petal',8,3.8,.24,1],['china',4,4.4,.2]],sound:()=>clank(.7)}})},
   {name:'둘러선 웃는 가면',run:()=>wheel({lend:'mask',n:7,s:1.45,h:1.3,bit:'petal',leaf:true,pull:()=>chime(1,.7),hit:{bits:[['china',7,4.4,.22],['petal',6,3.2,.26,1]],sound:()=>chime(8)}})}],
  ep1b06:[{name:'지폐의 올가미',run:()=>noose({row:'bills',w:.62,rep:.2,pull:paper,hit:{bits:[['fan',5,3.4,.4,1]],sound:()=>noise(.14,.35,3400,800)}})},
