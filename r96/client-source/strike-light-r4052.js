@@ -7,16 +7,22 @@
 //   · 층(R4054, 기준 싸움 박자표): 가벼운 칼 < 센 칼 < 마지막 한 방 < 받아치기. 상대의 공격은 보스가 직접 친 것만, 몸에 닿는 순간에 켠다. 예고 때는 켜지 않는다(예고는 몸이 말한다).
 //     다른 보스·중간보스는 이름표가 없어 예고의 길이로 셋 가운데 고른다(R4056): 읽을 시간이 길었던 공격일수록 센 빛.
 //     큰 한 방(sweep·crush)은 바닥을 더 밝힌다. 빗나가 땅을 친 순간은 부르는 쪽이 slam(x,y,이름) 으로 알린다.
+//   · 맞은 흰빛의 자리(R4060): 털이나 뼈가 밝은 몹은 온몸의 흰빛(R3580)이 넘쳐 결 없는 하얀 덩어리가 되고 앞에 선 영웅까지 묻혔다 → 밝은 점은 넘치기 전에 둥글게 눕힌다. 어두운 몸의 흰빛은 그대로.
+//     셰이더 글은 R3580 이 여기서 읽어 간다. 끄기: localStorage['storyworld.r4060.flash']='off'.
 //  꺼져 있을 때는 장면마다 비교 한 번뿐이다. 판정·피해·박자·저장·원본 자산은 그대로. 끄기: localStorage['storyworld.r4052.strike']='off'. 미검증: 실제 그래픽카드·휴대폰·자연 플레이.
 (()=>{'use strict';
 if(typeof window==='undefined'||window.__STORYWORLD_STRIKE_LIGHT_R4052__)return;
-const REV='R4052-strike-light-5',KEY='storyworld.r4052.strike';
+const REV='R4060-strike-light-6',KEY='storyworld.r4052.strike';
 // len·long: 보통 한 방과 센 한 방의 길이(초). plain·heavy·killed: 세기. rest·soft: 이 안에 다시 치면 이만큼만. out: 몹 가운데에서 영웅 쪽으로. up: 닿은 높이. r: 닿는 거리(칸). floor: 바닥 몫. color: 달궈진 쇠의 옅은 빛
 const RULE=Object.freeze({len:.15,long:.25,plain:.70,heavy:.92,killed:1,rest:.45,soft:.6,read:Object.freeze([.9,1.3]),lit:Object.freeze({k:.68,color:Object.freeze([1,.78,.5])}),out:.45,up:.85,r:3.3,floor:.95,dark:Object.freeze({stage:1.4,cave:1.15}),y:.012,color:Object.freeze([1,.86,.64]),
  parry:Object.freeze({k:1.2,len:.24,floor:.95,r:3.8,color:Object.freeze([1,.95,.84])}),
  move:Object.freeze({__proto__:null,chop:Object.freeze({k:.70,len:.16,floor:.95}),twin:Object.freeze({k:.70,len:.16,floor:.95}),sweep:Object.freeze({k:.92,len:.22,floor:1.25,r:3.8}),crush:Object.freeze({k:1,len:.25,floor:1.22,r:4.3})})});
 const fin=v=>typeof v==='number'&&Number.isFinite(v),clamp=(v,a,b)=>v<a?a:v>b?b:v,G=(f,d)=>{try{const v=f();return v===undefined?d:v;}catch(_){return d;}};
 let on=G(()=>localStorage.getItem(KEY),null)!=='off',lit=null,lastAt=NaN,lastIn=null,shown=false,panel=null;
+/** R4060: b 흰빛을 얹기 전의 몸, c 얹은 뒤, w 듣는 몫(흰빛에만 1), q 이 점 둘레의 밝기 ÷ 이 점의 밝기, m 흰빛의 곱.
+ *  흰빛은 둘레의 고른 밝기에 얹고(t) 그 위에 이 점의 결을 되살린다(÷q). 그러면 더하는 빛에 골이 메워지지 않는다. 그다음 화면 밝기 200(.785) 아래로 둥글게 눕힌다. 빛깔의 비율은 지키고, 원래 더 밝던 점은 원래 밝기까지 */
+const ROOM_KEY='storyworld.r4060.flash',ROOM=`vec3 r4060Room(vec3 b,vec3 c,float w,float q,float m){float l=dot(c,vec3(.3,.59,.11));float o=dot(b,vec3(.3,.59,.11));float t=l+o*(q-1.)*m;t=min(t,.6+.18*(1.-exp((.6-max(t,.6))/.18)))/q;t=max(o,min(t,.72+.064*(1.-exp((.72-max(t,.72))/.064))));return c*mix(1.,t/max(l,.0001),w);}`;
+const roomK={value:G(()=>localStorage.getItem(ROOM_KEY),null)==='off'?0:1},room4060=Object.freeze({glsl:ROOM,uniform:roomK,set(v){roomK.value=v?1:0;G(()=>localStorage.setItem(ROOM_KEY,v?'on':'off'));return !!v;}});
 const stats={hits:0,lights:0,errors:0};let lastError=null;const fail=e=>{stats.errors++;lastError=String(e?.stack||e).slice(0,240);};
 const three=()=>{const r=G(()=>window.__STORYWORLD_PHASE1__.controller.state.three,null);return r?.renderer&&r.scene&&r.T?r:null;};
 /** 닿은 뒤 t 초의 밝기 */
@@ -71,5 +77,5 @@ let joined=false;function join(){if(joined)return;const J=window.__STORYWORLD_HI
 /* R3790 이 load 때 같은 길을 감싼다 → 그 뒤에 이어 감싼다 */
 if(typeof document!=='undefined'&&document.readyState==='complete'){join();watch();}else if(typeof addEventListener==='function')addEventListener('load',()=>{try{join();watch();}catch(e){fail(e);}},{once:true});
 wrap();setInterval(wrap,500);
-window.__STORYWORLD_STRIKE_LIGHT_R4052__=Object.freeze({revision:REV,on:()=>on,set:v=>{on=!!v;G(()=>localStorage.setItem(KEY,on?'on':'off'));return on;},slam,pure:Object.freeze({RULE,at}),inspect:()=>({revision:REV,on,joined,lit:lit?{x:lit.x,y:lit.y,k:lit.k,t:lit.t}:null,stats:{...stats},lastError,GPUVerified:false})});
+window.__STORYWORLD_STRIKE_LIGHT_R4052__=Object.freeze({revision:REV,on:()=>on,set:v=>{on=!!v;G(()=>localStorage.setItem(KEY,on?'on':'off'));return on;},slam,room:room4060,pure:Object.freeze({RULE,at}),inspect:()=>({revision:REV,on,joined,lit:lit?{x:lit.x,y:lit.y,k:lit.k,t:lit.t}:null,stats:{...stats},lastError,GPUVerified:false})});
 })();
