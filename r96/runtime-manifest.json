@@ -36894,8 +36894,8 @@
     },
     {
       "path": "assets/r1590/ep1a08-boss-deep-surgeon.glb",
-      "bytes": 1491144,
-      "sha256": "3b6fa6142eb213d0a51818db3b9ef714e50beec1a34b03f21f34a0272eeb4cec"
+      "bytes": 1491080,
+      "sha256": "62033792133fdf447a26b9b9d3d92369586615cf3884bb8861a52e3f16f68fe4"
     },
     {
       "path": "assets/r1590/ep1a08-boss-stabilizer.glb",
@@ -36924,8 +36924,8 @@
     },
     {
       "path": "assets/r1590/ep1a11-boss-smiling-mask.glb",
-      "bytes": 1497392,
-      "sha256": "45a26c100202ba9dec7551c009771b2a76fa7962261ed2f15f0afd60faec3947"
+      "bytes": 1497432,
+      "sha256": "8bebef211fd139774c3ea23cd4bfdc93436e5e450da98ed23aebe1146d07e830"
     },
     {
       "path": "assets/r1590/ep1b01-boss-gate72.glb",
@@ -105284,8 +105284,8 @@
     },
     {
       "path": "boss3d-kinds-b.js",
-      "bytes": 8924,
-      "sha256": "6859ab6fc63b28ba60c5bcafb8458e56048c400a31c01416186aaa6956d3631e"
+      "bytes": 9897,
+      "sha256": "74815b37638fc5803e7a3d5d27aaa8426d510f20a9beef85bb107f03c14d36a6"
     },
     {
       "path": "boss3d-kinds-c.js",
@@ -109964,7 +109964,7 @@
     }
   ],
   "fileCount": 21992,
-  "totalBytes": 3143882865,
+  "totalBytes": 3143883814,
   "webHTMLSha256": "74cf386aec44061836eb3fd185853614c58bcb3876b797c0626969fb282c0d75",
   "largest": [
     {
