@@ -1864,6 +1864,7 @@ jobs:
           BOSS=mammonAdult node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
           BOSS=thornWarden node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
           BOSS=mammonBoy node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
+          BOSS=flameKnight node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
           node r96/qa/r4160/ring-cpu-check.cjs
           node r96/qa/r4160/kneel-face-cpu-check.cjs
           node r96/qa/r4160/arm-swing-cpu-check.cjs
