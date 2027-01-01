@@ -3,7 +3,7 @@
 const k=(t,p,o={})=>({t,p,...o});
 const I='idleS',S=[1],P=[2],F=[3,7,9],FP=[8,10],B=[4,5],BR=[4,6];
 const FT={0:[-7,-10,-15,-10],1:[-5,-11,-18,-17],2:[20,-15,-53,-25],3:[42,-17,-10,10],4:[45,-11,-54,28],5:[44,-52,-46],6:[80.7,-62.7,-18.2]}/* 무릎 꿇은 치마와 다리 */,bend=K=>Object.fromEntries(Object.entries(FT).map(([c,a])=>[c,K.map(([t,f])=>[t,...a.map(x=>+(x*f).toFixed(2))])]));
-const M={snap:.74,hit:.86},MC={...M,hit:1.7,snap:1.62,bend:bend([[0,0],[.23,0],[.27,.5],[.5,1],[1.5,1],[1.56,0],[1.66,0],[1.72,1],[2.9,1],[3.08,.3],[3.1,0],[3.5,0]])};
+const M={snap:.74,hit:.86};
 export const wings=/^w\d/,nat={};
 export const ends=['greetS','form1S','form2S','kneelS'];
 export const join={duelS:['jabS','crushS'],duelF:['jabF','crushF'],duelB:['jabB','crushB']};
@@ -17,10 +17,15 @@ const FL={w1Ra:-6,w2Ra:-35,w3Ra:-44,w1La:5,w2La:30,w3La:44};
 const GAP={w1La:46,w2La:-46,w3La:-12,w1Ra:-6,w2Ra:-8},LOW={w1La:-62,w2La:-46,w3La:-14,w1Ra:-26,w2Ra:-26,w3Ra:-20};
 const WRAP={w1Ra:26,w2Ra:16,w3Ra:4,w1La:-26,w2La:-16,w3La:-4};
 const OUT=[-56,-35,-62,-35,-58,-35],N3=['w1#a','w1#b','w2#a','w2#b','w3#a','w3#b'],half=(q,m)=>Object.fromEntries(N3.map((n,i)=>[n.replace('#',q),OUT[i]*m])),HR=half('R',1),HL=half('L',-1)/* 왼 날개(L)나 오른 날개(R) 셋만 편다 */;
-const MF={...M,hit:1.7,snap:1.62,bend:bend([[0,0],[1.66,0],[1.72,1],[2.9,1],[3.08,.3],[3.1,0],[3.5,0]])};
+/* 앞과 등에서는 그 그림 그대로 주저앉는다: 치마만 바닥에 둥글게 퍼지고(다리는 치마 속에 접힌다) 날개가 처진다. 고개를 들어 상대를 본다 */
+const SK={0:[-42,-6,4,6],1:[-24,-6,0,2],2:[0,0,0,0],3:[24,6,0,-2],4:[42,6,-4,-6]},skirt=K=>Object.fromEntries(Object.entries(SK).map(([c,a])=>[c,K.map(([t,f])=>[t,...a.map(x=>+(x*f).toFixed(2))])])),KF=[[0,0],[1.69,0],[1.8,.45],[2.0,1],[2.9,1],[3.08,.2],[3.1,0],[3.5,0]];
+const LEG=Object.fromEntries(['lgR0','lgL0'].map(b=>[b,KF.map(([t,f])=>[t,+(1-.62*f).toFixed(3)])]));
+const MF={...M,hit:1.7,snap:1.62,bend:skirt(KF)};
+const KS=[[0,0],[.23,0],[.27,.5],[.5,1],[1.1,1],[1.19,.2],[1.2,0],[1.94,0],[1.96,.5],[2.1,1],[2.9,1],[3.08,.2],[3.1,0],[3.5,0]],LEGS=Object.fromEntries(['lgR0','lgL0'].map(b=>[b,KS.map(([t,f])=>[t,t<1.5?1:+(1-.62*f).toFixed(3)])]));
+const MC={...M,hit:1.7,snap:1.62,grow:LEGS,bend:(()=>{const a=bend(KS),b=skirt(KS);return Object.fromEntries(Object.keys(a).map(c=>[c,a[c].map((q,n)=>q[0]<1.5?q:b[c]?.[n]??[q[0],...q.slice(1).map(()=>0)])]));})()};
+const DROOP={w1Ra:34,w1La:-34,w2Ra:24,w2La:-24,w3Ra:12,w3La:-12};
 /* 옆 그림(묶음 2)의 소매는 앞으로 뻗은 팔에 걸친 망토다. 팔을 접거나 머리 위로 들면 뒤집혀 허리가 드러난다 → 이 그림에서는 팔을 늘 앞으로 뻗어 둔다. 당김은 여섯 날개가 다 보이는 묶음 1 로 한다 */
 const FILL={w3Ra:32,w3La:30,w2Ra:14,w2La:14}/* 무릎 꿇은 그림의 허리 틈으로 바닥이 비친다 → 아래 날개를 내려 메운다 */;
-const KNEEL={set:P,v:'P',keys:[k(2.0333,['kneelS',1.0],{mv:[.10,.0],rot:FILL}),k(2.9,['kneelS',2.5],{mv:[.08,.0],rot:FILL}),k(3.0667,['atk1S',1.2],{mv:[.04,-.08]})]};
 /* 손바닥에서 나가는 해 무늬(suns)와 날리는 깃(shed). 새 동작(밀치기·솟구치기)과 휩쓸기에도 단다 */
 const sun=(t,b,s0,s1,mv,o={})=>({t,b,s0,s1,life:.34,a:.6,mv,fd:.65,...o}),HS={p:[.06,.1,0]},HF={p:[0,.2,.1],a:.36};
 const burst=t=>[{t,b:'halo',s0:.7,s1:2.9,life:.52,a:.62,z:-.3,stay:1},{t:t+.04,b:'halo',s0:.6,s1:2.2,life:.42,a:.62,r:.22,w:-.8,z:-.3,stay:1},{t:t+.12,b:'halo',s0:.6,s1:1.8,life:.36,a:.5,r:.4,w:.9,z:-.3,stay:1}];
@@ -34,7 +39,7 @@ export const suns={
  jabF:[sun(.84,'handR',.36,1.3,[0,-1.2],HF),sun(.89,'handR',.28,1.0,[0,-1.4],{...HF,r:.2,w:-.7})],
  crushF:burst(1.7),atk2B:halo(.8,.85),jabB:halo(.8,.8),crushB:burst(1.7)};
 const ALL=['w1Rb','w2Rb','w3Rb','w1Lb','w2Lb','w3Lb'];
-export const shed={jab:[[.8,5,ALL,-1,.8]],crush:[[1.56,8,ALL,0,1.2],[1.71,7,ALL,1,1.1]]};
+export const shed={jab:[[.8,5,ALL,-1,.8]],crush:[[1.18,8,ALL,0,1.2],[1.71,7,ALL,1,1.1]]};
 export default {
 /* 내리누르기: 손을 머리 위로 높이 들고 여섯 날개를 불꽃처럼 세운다. 가장 높은 예고 */
 atk1S:{like:'atk1S',meta:M,seg:[
@@ -54,10 +59,10 @@ jabS:{like:'atk1S',meta:M,seg:[
 /* 솟구쳐 누르기: 날개를 덮고 무릎 꿇어 웅크린다. 날개를 활짝 펴며 솟구쳐 온몸으로 내리누르고, 무릎 꿇은 채 오래 못 일어난다. 가장 낮은 예고 */
 crushS:{like:'atk1S',meta:MC,seg:[
  {set:S,v:'S',keys:[k(0,[I,0]),k(.2333,['castS',.3],{mv:[0,-.05]})]},
- {set:P,v:'P',keys:[k(.2667,['form1S',.55],{mv:[-.02,.05]}),k(.5,['kneelS',.8],{mv:[-.04,.0],rot:FILL}),k(1.0,['kneelS',1.0],{mv:[-.08,-.03],rot:{hips:-3,...FILL}}),k(1.5,['kneelS',1.0],{mv:[-.10,-.04],rot:{hips:-4,...FILL}})]},
- {set:S,v:'S',keys:[k(1.5333,['atk1S',.5],{hand:[-.44,.50],mv:[.0,.40],wing:['castS',.5],e:'lin'}),k(1.6,['atk1S',.6],{hand:[-.24,.78],mv:[.06,1.0],wing:['atk2S',.6],rot:{...FL},e:'lin'}),k(1.6333,['atk1S',.6],{hand:[-.20,.78],mv:[.12,.96],wing:['atk2S',.6],rot:{hips:-4,...FL},e:'lin'})]},
- {set:P,v:'P',keys:[k(1.6667,['atk1S',.8],{hand:[.70,.16],mv:[.18,.34],e:'lin'}),k(1.7,['kneelS',.7],{hand:[.66,-.20],mv:[.22,.0],e:'lin'}),k(1.8,['kneelS',1.0],{mv:[.22,.0],rot:FILL,e:'out'}),k(2.9,['kneelS',2.5],{mv:[.14,.0],rot:FILL}),k(3.0667,['atk1S',1.2],{mv:[.04,-.08]})]},
- {set:S,v:'S',keys:[k(3.1,['atk1S',1.45]),k(3.5,[I,0])]}]},
+ {set:P,v:'P',keys:[k(.2667,['form1S',.55],{mv:[-.02,.05]}),k(.5,['kneelS',.8],{mv:[-.04,.0],rot:FILL}),k(.9,['kneelS',1.0],{mv:[-.08,-.03],rot:{hips:-3,...FILL}}),k(1.0667,['kneelS',1.0],{mv:[-.10,-.05],rot:{hips:-4,...FILL}})]},
+ {set:S,v:'S',keys:[k(1.1,['castS',.45],{mv:[-.06,.0]}),k(1.2333,['atk1S',.5],{hand:[-.44,.50],mv:[-.04,.44],wing:['castS',.5],e:'lin'}),k(1.3667,['atk1S',.6],{hand:[-.25,.77],mv:[-.02,.87],e:'lin',wing:['atk2S',.6],rot:{...FL}}),k(1.5,['atk1S',.6],{hand:[-.23,.78],mv:[-.02,.95],wing:['atk2S',.6],rot:{hips:2,...FL}}),k(1.6,['atk1S',.6],{hand:[-.18,.77],mv:[.08,.82],wing:['atk2S',.6],rot:{hips:-4,...FL},e:'in'}),k(1.6333,['atk1S',.6],{hand:[-.06,.72],mv:[.12,.62],wing:['atk2S',.6],rot:{hips:-8,...FL},e:'lin'})]},
+ {set:P,v:'P',keys:[k(1.6667,['atk1S',.8],{hand:[.70,.16],mv:[.18,.34],e:'lin'}),k(1.7,['atk1S',.8667],{hand:[.66,-.22],mv:[.22,-.22],rot:{hips:-6},e:'lin'}),k(1.8,['atk1S',.95],{hand:[.62,-.30],mv:[.24,-.30],rot:{hips:-8},e:'out'}),k(1.9333,['atk1S',1.0],{hand:[.58,-.32],mv:[.22,-.34],rot:{hips:-8}})]},
+ /* 선 그림 그대로 주저앉아 얼굴과 어깨가 보인다 */{set:S,v:'S',keys:[k(1.9667,[I,0],{mv:[.16,-.40],rot:{hips:-4,...DROOP}}),k(2.1,[I,0],{mv:[.14,-.58],rot:{hips:-5,...DROOP}}),k(2.5,[I,.5],{mv:[.13,-.61],rot:{hips:-6,...DROOP}}),k(2.9,[I,0],{mv:[.12,-.58],rot:{hips:-5,...DROOP}}),k(3.1,['atk1S',1.45],{mv:[.04,-.14]}),k(3.5,[I,0])]}]},
 
 /* 앞모습: 상대는 화면 아래. 치는 순간 손바닥이 이쪽으로 뻗는 그림(묶음 8·10). 손은 grow 로 다가올수록 커진다 */
 atk1F:{like:'atk1F',meta:{...M,grow:GF},seg:[
@@ -73,11 +78,10 @@ jabF:{like:'atk1F',meta:{...M,grow:GJ},seg:[
  {set:FP,v:'FP',keys:[k(.8,['atk1F',.8],{hand:[-.26,.30],mv:[0,.0],e:'lin'}),k(.8667,['atk1F',.8667],{hand:[-.36,.08],mv:[-.02,-.20],e:'lin'}),k(1.0,['atk1F',.95],{hand:[-.37,.06],mv:[-.02,-.23],e:'out'}),k(1.1,['atk1F',1.1],{hand:[-.38,.22],mv:[0,-.08]})]},
  {set:F,v:'F',keys:[k(1.1333,['atk1F',.4],{hand:[-.46,.40],mv:[0,.0]}),k(1.4,['atk1F',.6],{hand:[-.28,.70],mv:[0,.10],wing:['atk2F',.6],rot:{...FL}})]}]},
 /* 앞과 등에서는 날개로 온몸을 덮고 가라앉는다 */
-crushF:{like:'atk1F',meta:{...MF,grow:GC},seg:[
- {set:F,v:'F',keys:[k(0,['idleF',0]),k(.2333,['castF',.3],{mv:[0,-.05]}),k(.5,['castF',.5],{hand:[-.12,-.02],mv:[0,-.18],rot:{chest:0,...WRAP}}),k(1.0,['castF',.5],{hand:[-.10,-.04],mv:[0,-.26],rot:{w1Ra:40,w1La:-40,w2Ra:20,w2La:-20,w3Ra:6,w3La:-6}}),k(1.5,['castF',.5],{hand:[-.10,-.04],mv:[0,-.28],rot:{w1Ra:42,w1La:-42,w2Ra:21,w2La:-21,w3Ra:6,w3La:-6}}),k(1.5667,['atk2F',.5],{hand:[-.40,.56],mv:[0,.60],e:'lin'}),k(1.6333,['atk2F',.6],{hand:[-.28,.70],mv:[0,.90],rot:{...FL},e:'lin'})]},
- {set:FP,v:'FP',keys:[k(1.6667,['atk1F',.8],{hand:[-.34,.44],mv:[0,.40],e:'lin'}),k(1.7,['atk1F',.8667],{hand:[-.20,-.02],mv:[-.02,-.18],e:'lin'}),k(1.8,['atk1F',.95],{hand:[-.18,-.07],mv:[-.03,-.24],e:'out'}),k(2.0,['atk1F',1.0],{hand:[-.18,-.06],mv:[-.03,-.22]})]},
- KNEEL,
- {set:F,v:'F',keys:[k(3.1,['atk1F',1.45]),k(3.5,['idleF',0])]}]},
+crushF:{like:'atk1F',meta:{...MF,grow:{...GC,...LEG}},seg:[
+ {set:F,v:'F',keys:[k(0,['idleF',0]),k(.2333,['castF',.3],{mv:[0,-.05]}),k(.5,['castF',.5],{hand:[-.12,-.02],mv:[0,-.18],rot:{chest:0,...WRAP}}),k(.9,['castF',.5],{hand:[-.10,-.04],mv:[0,-.26],rot:{w1Ra:40,w1La:-40,w2Ra:20,w2La:-20,w3Ra:6,w3La:-6}}),k(1.0667,['castF',.5],{hand:[-.10,-.04],mv:[0,-.28],rot:{w1Ra:42,w1La:-42,w2Ra:21,w2La:-21,w3Ra:6,w3La:-6}}),k(1.2333,['atk2F',.5],{hand:[-.40,.56],mv:[0,.30],e:'lin'}),k(1.3833,['atk2F',.6],{hand:[-.28,.70],mv:[0,.80],rot:{...FL},e:'lin'}),k(1.5,['atk2F',.6],{hand:[-.27,.71],mv:[0,.85],rot:{...FL}}),k(1.6,['atk2F',.6],{hand:[-.28,.70],mv:[0,.74],rot:{...FL},e:'in'}),k(1.6333,['atk2F',.6],{hand:[-.30,.64],mv:[0,.58],rot:{...FL},e:'lin'})]},
+ {set:FP,v:'FP',keys:[k(1.6667,['atk1F',.8],{hand:[-.34,.44],mv:[0,.40],e:'lin'}),k(1.7,['atk1F',.8667],{hand:[-.20,-.02],mv:[-.02,-.18],e:'lin'}),k(1.8,['atk1F',.95],{hand:[-.18,-.07],mv:[-.03,-.30],e:'out'}),k(2.0,['atk1F',1.0],{hand:[-.20,-.10],mv:[-.02,-.52],rot:{...DROOP}})]},
+ {set:F,v:'F',keys:[k(2.0333,['idleF',0],{hand:[-.30,-.34],off:[.30,-.34],mv:[0,-.56],rot:{neck:-3,head:-4,...DROOP}}),k(2.4,['idleF',.5],{hand:[-.30,-.35],off:[.30,-.35],mv:[0,-.59],rot:{neck:-3,head:-5,...DROOP}}),k(2.9,['idleF',0],{hand:[-.30,-.34],off:[.30,-.34],mv:[0,-.56],rot:{neck:-2,head:-3,...DROOP}}),k(3.1,['atk1F',1.45],{mv:[0,-.14]}),k(3.5,['idleF',0])]}]},
 
 /* 등모습: 상대는 오른쪽 위 가까이. 뒤에서 보면 오른손은 화면 오른쪽(L 뼈)이다 */
 atk1B:{like:'atk1B',meta:M,seg:[
@@ -91,9 +95,8 @@ atk2B:{like:'atk1B',meta:M,seg:[
 jabB:{like:'atk1B',meta:M,seg:[
  {set:B,v:'B',keys:[k(0,['idleB',0]),k(.2,['castB',.25]),k(.4,['castB',.45],{off:[.42,.02],mv:[-.06,-.02]}),k(.6,['castB',.5],{off:[.46,.16],mv:[-.10,-.05],rot:{chest:-3,...HR}}),k(.7333,['castB',.5],{off:[.47,.17],mv:[-.11,-.06],rot:{chest:-4,...HR}}),k(.7667,['castB',.5],{off:[.48,.20],mv:[-.05,-.04],e:'in'})]},
  {set:BR,v:'BR',keys:[k(.8,['atk1B',.8667],{off:[.48,.30],hand:[-.36,-.04],mv:[.03,-.28],rot:{...GAP},e:'lin'}),k(.8667,['atk1B',.8667],{off:[.61,.30],hand:[-.36,-.06],mv:[.16,-.20],rot:{hips:-4,...GAP},e:'lin'}),k(1.0,['atk1B',.95],{off:[.61,.30],hand:[-.36,-.06],mv:[.18,-.20],rot:{hips:-5,...GAP},e:'out'}),k(1.1,['atk1B',1.0],{off:[.55,.38],hand:[-.38,.0],mv:[.12,-.18],rot:{...GAP}}),k(1.4,['atk1B',.8667],{off:[.32,.56],hand:[-.44,.12],mv:[-.04,-.04],wing:['atk2B',.6],rot:{...FL}})]}]},
-crushB:{like:'atk1B',meta:MF,seg:[
- {set:B,v:'B',keys:[k(0,['idleB',0]),k(.2333,['castB',.3],{mv:[0,-.05]}),k(.5,['castB',.5],{mv:[0,-.18],rot:{...WRAP}}),k(1.0,['castB',.5],{mv:[0,-.26],rot:{w1Ra:40,w1La:-40,w2Ra:20,w2La:-20,w3Ra:6,w3La:-6}}),k(1.5,['castB',.5],{mv:[0,-.28],rot:{w1Ra:42,w1La:-42,w2Ra:21,w2La:-21,w3Ra:6,w3La:-6}})]},
- {set:BR,v:'BR',keys:[k(1.5333,['atk1B',.8],{off:[.40,.44],hand:[-.42,.10],mv:[0,.10],wing:['castB',.5],e:'lin'}),k(1.6,['atk1B',.8667],{off:[.32,.56],hand:[-.44,.12],mv:[.0,.60],wing:['atk2B',.6],rot:{...FL},e:'lin'}),k(1.6333,['atk1B',.8667],{off:[.38,.56],hand:[-.44,.10],mv:[.03,.58],wing:['atk2B',.6],rot:{...FL},e:'lin'}),k(1.6667,['atk1B',.8667],{off:[.57,.36],hand:[-.40,.0],mv:[.08,.10],rot:{...GAP},e:'lin'}),k(1.7,['atk1B',.8667],{off:[.58,.18],hand:[-.38,-.06],mv:[.11,-.40],rot:{hips:-4,...GAP},e:'lin'}),k(1.8,['atk1B',.95],{off:[.57,.12],hand:[-.38,-.08],mv:[.12,-.46],rot:{hips:-5,...GAP},e:'out'}),k(2.0,['atk1B',1.0],{off:[.56,.12],hand:[-.38,-.08],mv:[.11,-.44],rot:{hips:-5,...GAP}})]},
- KNEEL,
- {set:B,v:'B',keys:[k(3.1,['atk1B',1.45]),k(3.5,['idleB',0])]}]},
+crushB:{like:'atk1B',meta:{...MF,grow:LEG},seg:[
+ {set:B,v:'B',keys:[k(0,['idleB',0]),k(.2333,['castB',.3],{mv:[0,-.05]}),k(.5,['castB',.5],{mv:[0,-.18],rot:{...WRAP}}),k(.9,['castB',.5],{mv:[0,-.26],rot:{w1Ra:40,w1La:-40,w2Ra:20,w2La:-20,w3Ra:6,w3La:-6}}),k(1.0667,['castB',.5],{mv:[0,-.28],rot:{w1Ra:42,w1La:-42,w2Ra:21,w2La:-21,w3Ra:6,w3La:-6}})]},
+ {set:BR,v:'BR',keys:[k(1.1,['atk1B',.8],{off:[.40,.44],hand:[-.42,.10],mv:[0,-.12],wing:['castB',.5]}),k(1.3833,['atk1B',.8667],{off:[.32,.56],hand:[-.44,.12],mv:[.0,.58],wing:['atk2B',.6],rot:{...FL}}),k(1.5,['atk1B',.8667],{off:[.31,.57],hand:[-.44,.12],mv:[.0,.63],wing:['atk2B',.6],rot:{...FL}}),k(1.6,['atk1B',.8667],{off:[.34,.56],hand:[-.44,.11],mv:[.02,.54],wing:['atk2B',.6],rot:{...FL},e:'in'}),k(1.6333,['atk1B',.8667],{off:[.42,.54],hand:[-.44,.10],mv:[.04,.40],wing:['atk2B',.6],rot:{...FL},e:'lin'}),k(1.6667,['atk1B',.8667],{off:[.57,.36],hand:[-.40,.0],mv:[.08,.10],rot:{...GAP},e:'lin'}),k(1.7,['atk1B',.8667],{off:[.58,.18],hand:[-.38,-.06],mv:[.11,-.40],rot:{hips:-4,...GAP},e:'lin'}),k(1.8,['atk1B',.95],{off:[.57,.12],hand:[-.38,-.08],mv:[.12,-.46],rot:{hips:-5,...GAP},e:'out'}),k(2.0,['atk1B',1.0],{off:[.52,.02],hand:[-.38,-.08],mv:[.08,-.60],rot:{hips:-4,...DROOP}})]},
+ {set:B,v:'B',keys:[k(2.0333,['idleB',0],{hand:[-.30,-.34],off:[.30,-.34],mv:[.04,-.58],rot:{...DROOP}}),k(2.4,['idleB',.5],{hand:[-.30,-.35],off:[.30,-.35],mv:[.04,-.61],rot:{...DROOP}}),k(2.9,['idleB',0],{hand:[-.30,-.34],off:[.30,-.34],mv:[.03,-.58],rot:{...DROOP}}),k(3.1,['atk1B',1.45],{mv:[0,-.14]}),k(3.5,['idleB',0])]}]},
 };

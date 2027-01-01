@@ -36,22 +36,22 @@ crushS:{like:'atk1S',meta:MC,seg:[
 atk2F:{like:'atk2F',meta:M,seg:[
  {set:F,v:'F',keys:[k(0,['idleF',0]),k(.1667,['atk1F',.2])]},
  {set:FR,v:'FR',keys:[k(.2,['atk1F',.4]),k(.4,['atk1F',.6],{hand:[-.22,.56],blade:96,wing:['castF',.6]}),k(.6,['atk1F',.6],{hand:[-.18,.62],blade:108,wing:['castF',.6]}),k(.7333,['atk1F',.6],{hand:[-.17,.63],blade:112,wing:['castF',.6]}),k(.7667,['atk1F',.6],{hand:[-.20,.56],blade:84,wing:['castF',.6],e:'in'}),k(.8,['atk1F',.6],{hand:[-.28,.34],blade:40,wing:['castF',.6],e:'lin'})]},
- {set:FA,v:'FA',keys:[k(.8333,['atk1F',.8667],{hand:[-.16,.0],blade:-50,wing:['castF',.98],e:'lin'}),k(.8667,['atk2F',.8667],{hand:[-.06,-.24],blade:-76,wing:['castF',.98],e:'lin'}),k(.9667,['atk2F',.95],{hand:[-.05,-.30],blade:-86,e:'out'}),k(1.3,['atk2F',1.2],{hand:[-.06,-.30],blade:-86})]},
+ {set:FA,v:'FA',keys:[k(.8333,['castF',.98],{blade:-40,wing:['castF',.98],e:'lin'}),k(.8667,['atk2F',.8667],{wing:['castF',.98],e:'lin'}),k(.9667,['atk2F',1.0],{e:'out'}),k(1.3,['atk2F',1.2])]},
  {set:F,v:'F',keys:[k(1.3333,['atk2F',1.5]),k(1.8333,['idleF',0])]}]},
 atk1F:{like:'atk1F',meta:M,seg:[
  {set:F,v:'F',keys:[k(0,['idleF',0]),k(.3333,['idleF',0],{hand:[-.36,-.10],blade:-58}),k(.6,['idleF',0],{hand:[-.40,-.02],blade:-52,mv:[-.02,-.03],plant:1}),k(.7333,['idleF',0],{hand:[-.41,.0],blade:-50,mv:[-.03,-.03],plant:1}),k(.7667,['idleF',0],{hand:[-.34,-.06],blade:-60,e:'in'})]},
- {set:FA,v:'FA',keys:[k(.8,['atk1F',.8667],{hand:[-.18,-.12],blade:-74,e:'lin'}),k(.8667,['atk1F',.8667],{hand:[-.02,-.22],blade:-80,e:'lin'}),k(1.0,['atk1F',.95],{hand:[-.01,-.25],blade:-82,e:'out'}),k(1.3,['atk1F',1.2],{hand:[-.03,-.24],blade:-80})]},
+ {set:FA,v:'FA',keys:[k(.8,['castF',.98],{blade:-50,wing:['atk1F',.8667],e:'lin'}),k(.8667,['atk1F',.8667],{e:'lin'}),k(1.0,['atk1F',.95],{e:'out'}),k(1.3,['atk1F',1.2])]},
  {set:F,v:'F',keys:[k(1.3333,['atk1F',1.45]),k(1.8333,['idleF',0])]}]},
 sweepF:{like:'atk1F',meta:M,seg:[
  {set:F,v:'F',keys:[k(0,['idleF',0]),k(.1667,['atk2F',.2])]},
  {set:FO,v:'FO',keys:[k(.2,['atk2F',.4],{hand:[-.52,-.06],blade:-160}),k(.4,['atk2F',.6],{hand:[-.62,.04],blade:-176}),k(.6,['atk2F',.6],{hand:[-.64,.08],blade:-184}),k(.7333,['atk2F',.6],{hand:[-.65,.10],blade:-188,mv:[-.03,0]}),k(.7667,['atk2F',.6],{hand:[-.56,-.12],blade:-150,e:'in'})]},
- {set:FA,v:'FA',keys:[k(.8,['atk1F',.8667],{hand:[-.34,-.28],blade:-118,wing:['atk2F',.6],e:'lin'}),k(.8667,['atk1F',.8667],{hand:[.06,-.26],blade:-62,wing:['atk1F',.8667],e:'lin'}),k(.9333,['atk1F',.95],{hand:[.34,-.06],blade:-8,wing:['castF',.98],e:'out'}),k(1.1,['atk1F',1.0],{hand:[.40,.02],blade:8,wing:['atk1F',1.2]}),k(1.3,['atk1F',1.2],{hand:[.20,-.20],blade:-40})]},
+ {set:FA,v:'FA',keys:[k(.8,['atk2F',.8667],{blade:-112,wing:['atk2F',.6],e:'lin'}),k(.8667,['atk1F',.8667],{wing:['atk1F',.8667],e:'lin'}),k(.9333,['castF',.98],{wing:['castF',.98],e:'out'}),k(1.1,['castF',.98],{blade:-2,wing:['atk1F',1.2],mv:[.02,-.01]}),k(1.3,['atk1F',1.2])]},
  {set:F,v:'F',keys:[k(1.3333,['atk1F',1.45]),k(1.8333,['idleF',0])]}]},
 crushF:{like:'atk1F',meta:MC,seg:[
  {set:F,v:'F',keys:[k(0,['idleF',0]),k(.1667,['idleF',0],{mv:[0,-.06],plant:1})]},
  {set:SA,v:'SA',keys:[k(.2,['form1S',.45],{hand:[-.22,-.26],blade:-60}),k(.5,['form1S',.6],{hand:[-.42,-.12],blade:-150,wing:['castS',.98],mv:[-.04,-.16],plant:1}),k(1.0,['form1S',.6],{hand:[-.48,.0],blade:-186,wing:['castS',.98],mv:[-.08,-.20],plant:1}),k(1.5,['form1S',.6],{hand:[-.52,.04],blade:-194,wing:['castS',.98],mv:[-.13,-.24],plant:1,rot:{baA:10,baB:8,baC:-8}}),k(1.5333,['form1S',.6],{hand:[-.52,.04],blade:-194,wing:['castS',.98],mv:[-.13,-.24],plant:1,rot:{baA:10,baB:8,baC:-8}})]},
  {set:FR,v:'FR',keys:[k(1.5667,['atk1F',.6],{hand:[-.24,.40],blade:70,wing:['castF',.6],e:'lin'}),k(1.6333,['atk1F',.6],{hand:[-.28,.36],blade:40,wing:['castF',.6],e:'lin'})]},
- {set:FA,v:'FA',keys:[k(1.6667,['atk1F',.8667],{hand:[-.16,-.02],blade:-50,wing:['castF',.98],e:'lin'}),k(1.7,['atk2F',.8667],{hand:[-.04,-.28],blade:-82,mv:[0,-.06],plant:1,e:'lin'}),k(1.8,['atk2F',.95],{hand:[-.03,-.32],blade:-88,mv:[0,-.08],plant:1,e:'out'}),k(2.2667,['atk2F',1.2],{hand:[-.04,-.32],blade:-88,mv:[0,-.08],plant:1})]},
+ {set:FA,v:'FA',keys:[k(1.6667,['castF',.98],{blade:-40,wing:['castF',.98],e:'lin'}),k(1.7,['atk2F',.8667],{mv:[0,-.06],plant:1,e:'lin'}),k(1.8,['atk2F',1.0],{mv:[0,-.08],plant:1,e:'out'}),k(2.2667,['atk2F',1.2],{mv:[0,-.08],plant:1})]},
  {set:S,v:'S',keys:[k(2.3,['kneelS',1.4]),k(2.7,['kneelS',2.4]),k(3.0,['kneelS',3.12]),k(3.1667,['kneelS',3.4])]},
  {set:F,v:'F',keys:[k(3.2,['idleF',0],{mv:[0,-.08],plant:1}),k(3.5,['idleF',0])]}]},
 
@@ -70,8 +70,7 @@ sweepB:{like:'atk1B',meta:M,seg:[
  {set:B,v:'B',keys:[k(1.3333,['atk1B',1.45]),k(1.8333,['idleB',0])]}]},
 crushB:{like:'atk1B',meta:MC,seg:[
  {set:B,v:'B',keys:[k(0,['idleB',0]),k(.1667,['idleB',0],{mv:[0,-.05],plant:1})]},
- {set:SA,v:'SA',keys:[k(.2,['form1S',.45],{hand:[-.22,-.26],blade:-60}),k(.5,['form1S',.6],{hand:[-.42,-.12],off:[.02,-.36],blade:-150,wing:['castS',.98],mv:[-.04,-.16],plant:1}),k(1.0,['form1S',.6],{hand:[-.48,.0],off:[.0,-.36],blade:-186,wing:['castS',.98],mv:[-.08,-.20],plant:1}),k(1.5,['form1S',.6],{hand:[-.52,.04],off:[-.02,-.36],blade:-194,wing:['castS',.98],mv:[-.13,-.24],plant:1,rot:{baA:10,baB:8,baC:-8}}),k(1.5333,['form1S',.6],{hand:[-.52,.04],off:[-.02,-.36],blade:-194,wing:['castS',.98],mv:[-.13,-.24],plant:1,rot:{baA:10,baB:8,baC:-8}})]},
- {set:BR,v:'BR',keys:[k(1.5667,['atk1B',.6],{hand:[.36,.40],blade:86,wing:['castB',.6],e:'lin'}),k(1.6333,['atk1B',.8],{hand:[.42,.24],blade:66,wing:['castB',.6],mv:[.02,0],e:'lin'}),k(1.7,['atk1B',.8],{hand:[.44,-.02],blade:46,wing:['atk2B',.8667],mv:[.05,-.06],plant:1,e:'lin'}),k(1.8,['atk1B',.8],{hand:[.43,-.10],blade:36,wing:['atk2B',.8667],mv:[.06,-.07],plant:1,e:'out'}),k(2.2667,['atk1B',.8],{hand:[.42,-.12],blade:34,wing:['atk2B',.8667],mv:[.05,-.08],plant:1})]},
+ {set:SA,v:'SA',keys:[k(.2,['form1S',.45],{hand:[-.22,-.26],blade:-60}),k(.5,['form1S',.6],{hand:[-.42,-.12],off:[.02,-.36],blade:-150,wing:['castS',.98],mv:[-.04,-.16],plant:1}),k(1.0,['form1S',.6],{hand:[-.48,.0],off:[.0,-.36],blade:-186,wing:['castS',.98],mv:[-.08,-.20],plant:1}),k(1.5,['form1S',.6],{hand:[-.52,.04],off:[-.02,-.36],blade:-194,wing:['castS',.98],mv:[-.13,-.24],plant:1,rot:{baA:10,baB:8,baC:-8}}),k(1.5333,['form1S',.6],{hand:[-.52,.04],off:[-.02,-.36],blade:-194,wing:['castS',.98],mv:[-.13,-.24],plant:1,rot:{baA:10,baB:8,baC:-8}}),k(1.5667,['form2S',1.98],{hand:[-.34,.38],blade:-240,wing:['castS',.98],mv:[-.12,.0],e:'lin'}),k(1.6333,['form2S',1.98],{hand:[.20,.46],blade:-310,wing:['castS',.98],mv:[-.06,.10],e:'lin'}),k(1.6667,['atk2S',.8667],{hand:[.54,.12],el:1,blade:-364,wing:['castS',.98],mv:[-.03,.05],e:'lin'}),k(1.7,['atk2S',.8667],{hand:[.52,-.24],el:1,blade:-410,e:'lin'}),k(1.8,['atk2S',1.0],{hand:[.51,-.36],blade:-418,e:'out'}),k(2.2667,['atk2S',1.2],{hand:[.49,-.34],blade:-418})]},
  {set:S,v:'S',keys:[k(2.3,['kneelS',1.4]),k(2.7,['kneelS',2.4]),k(3.0,['kneelS',3.12]),k(3.1667,['kneelS',3.4])]},
  {set:B,v:'B',keys:[k(3.2,['idleB',0],{mv:[0,-.05],plant:1}),k(3.5,['idleB',0])]}]},
 };
