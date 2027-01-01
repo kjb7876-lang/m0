@@ -36929,8 +36929,8 @@
     },
     {
       "path": "assets/r1590/ep1b01-boss-gate72.glb",
-      "bytes": 1084172,
-      "sha256": "85842956ccac07495eff789e2cf37f24de1910233e65e9546e226b5071a2e3b9"
+      "bytes": 1084764,
+      "sha256": "8ab1d0c83080afe32c87d256063c1e918e390d85211c925f7acda3fbc89c30de"
     },
     {
       "path": "assets/r1590/ep1b01-spirit-doctor-pastor.glb",
@@ -109964,7 +109964,7 @@
     }
   ],
   "fileCount": 21992,
-  "totalBytes": 3143954506,
+  "totalBytes": 3143955098,
   "webHTMLSha256": "74cf386aec44061836eb3fd185853614c58bcb3876b797c0626969fb282c0d75",
   "largest": [
     {
