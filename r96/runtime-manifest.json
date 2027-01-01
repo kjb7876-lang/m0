@@ -110714,8 +110714,8 @@
     },
     {
       "path": "windows-r4581.js",
-      "bytes": 27959,
-      "sha256": "3268d434d8b0d7b3d354b7ce0c2e9bb02886cbb717d67ad57fdd953f0953a640"
+      "bytes": 39747,
+      "sha256": "88d2057c74c5ec5316f4bf9d4e0442e6c02d46e21b25a0584c9f8857143c93ff"
     },
     {
       "path": "world-assets-r80-data.js",
@@ -110789,7 +110789,7 @@
     }
   ],
   "fileCount": 22157,
-  "totalBytes": 3145372204,
+  "totalBytes": 3145383992,
   "webHTMLSha256": "1521fa557ff78636a626aabdb785dd131a46e2082dc63d820996e64514968e12",
   "largest": [
     {
