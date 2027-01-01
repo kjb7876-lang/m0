@@ -1548,6 +1548,8 @@ jobs:
           node r96/qa/r3954/r3954-cpu-check.cjs
           node r96/qa/r3955/r3955-cpu-check.cjs
           node r96/qa/r3958/r3958-cpu-check.cjs
+          node r96/qa/r4585/r4585-cpu-check.cjs
+          node r96/qa/r4585/r4585-play-check.cjs
           node r96/qa/r4090/r4090-cpu-check.cjs
           node r96/qa/r4093/r4093-cpu-check.cjs
           node r96/qa/r4097/r4097-cpu-check.cjs
@@ -3022,6 +3024,8 @@ jobs:
           node r96/qa/r3440/r3440-cpu-check.cjs
           node r96/qa/r3570/r3570-cpu-check.cjs
           node r96/qa/r4180/r4180-cpu-check.cjs
+          node r96/qa/r4580/r4580-cpu-check.cjs
+          node r96/qa/r4581/r4581-cpu-check.cjs
       - name: R1740 큰 방 볼거리와 바닥 선 CPU 검사
         run: node r96/qa/r1740/r1740-sights-cpu-check.cjs
       - name: R1740 넓은 방에서도 올가미 대형이 조여 온다(CPU)

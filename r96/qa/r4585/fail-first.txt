@@ -1,0 +1,9 @@
+FAIL 파일이 있다 
+FAIL 사본 같음 
+FAIL 스크립트 태그 하나 [0,1]
+FAIL 영화 모드(R1008) 뒤, 쓰러지는 그림(R151) 앞: 쓰러졌다가 일어선다 
+FAIL 공개판 기대 목록 
+FAIL CI 검사 줄 r4585-cpu-check 
+FAIL CI 검사 줄 r4585-play-check 
+FAIL 파일이 없어 나머지를 돌리지 못했다 
+{"check":"r4585-cpu","n":8,"bad":8}
