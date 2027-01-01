@@ -48,10 +48,10 @@ function free(r){plans.delete(r);for(const e of r?.enemies||[])if(waiting.has(e)
 /* 이어받을 몹이 다른 까닭으로 사라졌으면 남은 몹에게 넘긴다 */
 function relink(r){for(const e of r.enemies)if(spare.has(e)&&!up(spare.get(e))){const h=r.enemies.find(o=>up(o)&&!spare.has(o)&&!o.boss&&o!==e);if(h)spare.set(e,h);else{spare.delete(e);waiting.delete(e);if(e.spawnState==='hidden')e.spawnState='active';}}}
 function lively(r,dt){const z=planOf(r);if(!z||!(dt>0)||dt>1||G(()=>loading||modal,false))return;const ph=phaseOf(r);if(!(ph==='rally'&&plans.has(r)||ph==='boss'))return;
- for(const e of r.enemies)if(up(e)&&e.spawnState==='active'&&!e.boss&&!(e.attack)&&e.cd>.25)e.cd=Math.max(.25,e.cd-dt*(z.brisk-1));}
+ for(const e of r.enemies)if(up(e)&&e.spawnState==='active'&&!e.boss&&!e.r61Clone&&!(e.attack)&&e.cd>.25)e.cd=Math.max(.25,e.cd-dt*(z.brisk-1));}
 const biteOf=(r,z)=>(r.difficultyR63==='hard'||r.difficultyR63==='hell')?z.hard:z.bite;
 function biter(r,src){if(!src||typeof src!=='object')return null;if(r.enemies.includes(src))return src;const o=src.owner??src.attacker??src.enemy;if(o&&typeof o==='object')return o;const id=typeof o==='string'?o:src.ownerId??src.enemyId??src.id;return r.enemies.find(e=>e.id===id)||null;}
-if(typeof hurt==='function'){const base=hurt;hurt=function(v,src,...a){try{const r=G(()=>room,null),z=planOf(r);if(z&&Number.isFinite(v)&&v>0){const ph=phaseOf(r),e=ph==='rally'&&plans.has(r)||ph==='boss'?biter(r,src):null;if(e&&!e.boss){v*=biteOf(r,z);stats.bites++;}}}catch(err){fail(err);}return base.call(this,v,src,...a);};}
+if(typeof hurt==='function'){const base=hurt;hurt=function(v,src,...a){try{const r=G(()=>room,null),z=planOf(r);if(z&&Number.isFinite(v)&&v>0){const ph=phaseOf(r),e=ph==='rally'&&plans.has(r)||ph==='boss'?biter(r,src):null;if(e&&!e.boss&&!e.r61Clone/* 분신은 수를 줄이지 않았으니 세기도 그대로(R4241) */){v*=biteOf(r,z);stats.bites++;}}}catch(err){fail(err);}return base.call(this,v,src,...a);};}
 /* 멈춰 주문을 외는 앞선 몹을 뚫고 지나가지 않게 옆으로 비켜 걷는다. 돌려주는 값은 옆걸음의 세기(부호는 비키는 쪽) */
 function around(e,r,ux,uy,w){let k=0;for(const o of r.enemies){if(o===e||!up(o)||o.spawnState!=='active')continue;const dx=o.x-e.x,dy=o.y-e.y,d=Math.hypot(dx,dy);if(d>YIELD||d<1e-6||dx*ux+dy*uy<-.5*d)continue;const s=dy*ux-dx*uy;/* 앞선 몹이 왼쪽이면 오른쪽으로 */w.side??=s>0?-1:1;k=Math.max(k,2.2*(1-d/YIELD)+.5);}if(!k)w.side=undefined;return k*(w.side||0);}
 function stride(r,dt){const p=plans.get(r);if(!p||!p.walk.size||!(dt>0)||dt>1||G(()=>loading||modal,false))return;const t=T(),h=player;
