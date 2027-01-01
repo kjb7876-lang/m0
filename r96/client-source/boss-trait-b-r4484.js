@@ -40,9 +40,9 @@ const R=Object.freeze({
  sleepless:Object.freeze({n:[3,4,4],open:2.5,deep:1.2})});
 
 B.add('loop',R.loop,S=>{const P=R.loop,v={i:0,round:0,home:null,from:null,back:0,open:0,mark:0},pace=()=>P.pace[S.stage]??1,sign=k=>{const Q=kit();if(Q)Q.S.loop4484=k;};
- const echo=(x,y,i)=>{const Q=kit();if(!Q)return;Q.thing({x,y,cell:i%2?Q.S.D.C.left:Q.S.D.C.right,s:2.05,base:true,rise:1,in:.05,out:.45,life:.62,a:.7,front:0,tint:[1.35,1.05,.66],kind:'r4484-echo',i});};
+ const echo=(x,y,i)=>{const Q=kit();if(!Q)return;Q.thing({x,y,cell:i%2?Q.S.D.C.left:Q.S.D.C.right,s:2.05,base:true,rise:1,in:.05,out:.45,life:.85,a:.8,front:0,tint:[1.35,1.05,.66],kind:'r4484-echo',i});};
  return{chains:true,v,tick(){const t=T(),e=S.e;if(v.back){const k=(t-v.back)/P.back,w=ease(k),x=v.from[0]+(v.home[0]-v.from[0])*w,y=v.from[1]+(v.home[1]-v.from[1])*w,dx=x-e.x,dy=y-e.y,l=Math.hypot(dx,dy),r=l>.34?.34/l:1;
-   if(l>1e-4&&!G(()=>blocked(e.x+dx*r,e.y+dy*r,.3),false)){e.x+=dx*r;e.y+=dy*r;}if(w>=v.mark/4&&v.mark<4)echo(e.x-.25*v.mark%.5,e.y+.25*v.mark%.5,v.mark++);still(S);if(k<1||k<1.5&&l>.2)return true;v.back=0;v.open=t+P.open;S.rest=v.open+.2;sign(0);pose(e,'gap',.2,.06,P.open);G(()=>{const Q=kit();Q.thump(.8);Q.spray(e.x,.2,e.y,Q.S.D.C.mud,6,3,{s:.24});});return true;}
+   if(l>1e-4&&!G(()=>blocked(e.x+dx*r,e.y+dy*r,.3),false)){e.x+=dx*r;e.y+=dy*r;}if(w>=v.mark/4&&v.mark<4){/* 겹쳐 가리지 않게 부채처럼 벌어진 제 걸음들 */const a=Math.atan2(y-player.y,x-player.x)+(v.mark-1.5)*.95;echo(e.x+Math.cos(a)*1.05,e.y+Math.sin(a)*1.05,v.mark++);};still(S);if(k<1||k<1.5&&l>.2)return true;v.back=0;v.open=t+P.open;S.rest=v.open+.2;sign(0);pose(e,'gap',.2,.06,P.open);G(()=>{const Q=kit();Q.thump(.8);Q.spray(e.x,.2,e.y,Q.S.D.C.mud,6,3,{s:.24});});return true;}
    if(v.open>t){still(S);return true;}return false;},
   /* 두 벌마다 온몸으로 짓밟는다 */pick(d){if(v.i===0&&v.round>=2)return 'crush';const k=P.order[v.i];return d<=S.D.moves[k].to?k:null;},bound:()=>P.order[v.i],
   shape(k,m){if(k!==P.order[v.i])return m;if(v.i===0)v.home=[S.e.x,S.e.y];G(()=>kit().clank(.3+.2*v.i));return{...m,recovery:P.cut*pace()};},

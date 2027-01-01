@@ -8,7 +8,7 @@
 const F=window.__STORYWORLD_BOSS_SCENES_R2951__,U=window.__STORYWORLD_BOSS_SCENES_R2956__?.kit;if(!F?.kit||!U||window.__STORYWORLD_SCENE_ATTACKS_R3050__)return;
 const Q=F.kit,{row}=U,{V,clamp,mix,ease,rnd,strands,things,strand,pluck,thing,spray,of,clank,thump,noise,rumble,whoosh,shake,low}=Q;
 const KEY='storyworld.r3050.attacks',G=(f,d)=>{try{const v=f();return v===undefined?d:v;}catch(_){return d;}},T=()=>G(()=>time,0),P=()=>G(()=>player,null);
-let on=G(()=>localStorage.getItem(KEY),null)!=='off',installed=false,lastError=null;const stats={casts:0,sins:0,hits:0,dealt:0,breaks:0,errors:0},fail=e=>{stats.errors++;lastError=String(e?.stack||e).slice(0,300);};
+let on=G(()=>localStorage.getItem(KEY),null)!=='off',installed=false,lastError=null;const stats={casts:0,mates:0,sins:0,hits:0,dealt:0,breaks:0,errors:0},fail=e=>{stats.errors++;lastError=String(e?.stack||e).slice(0,300);};
 const RULE=Object.freeze({tell:.9,reach:9,cap:1.4}),SX=Math.SQRT1_2,REJECT=['ignored','invulnerable','parried'];
 const calm=()=>G(()=>settings.reducedMotion===true,false)||G(()=>matchMedia('(prefers-reduced-motion: reduce)').matches,false);
 const near=(k,r)=>1-Math.exp(-k*r),cube=k=>k*k*k,span=(t,a,b)=>clamp((t-a)/(b-a)),side=(x,y)=>(x-y)*SX/* 화면 오른쪽 */,deep=(x,y)=>(x+y)*SX;
@@ -17,14 +17,16 @@ const lay=(s,w)=>{for(let k=0;k<4;k++)for(let j=0;j<3;j++)s.p[k][j]=w[k][j];};
 const K=()=>Q.S.D.K,C=()=>Q.S.D.C;
 
 /* 지금 하는 공격 하나. t = 시작부터의 초 */
-let A=null,serial=0;const turns=new WeakMap();
+/* R4522 여럿이 함께: crew = 지금 함께 움직이는 공격들(맨 앞이 주인), A = 지금 말하고 있는 하나. 주인이 먼저 끝나면 다음이 주인이 된다 */let A=null,serial=0;const crew=[],turns=new WeakMap(),live=a=>crew.includes(a);
+/* 빌린 물건은 저를 빌린 공격의 시계로 움직인다 */const as=(a,f,v,dt,was)=>{if(!live(a))return;const keep=A;A=a;try{f(v,dt,was);}finally{A=keep;}};
+/* 이미 다른 공격이 쥔 물건은 또 빌리지 않는다(짝이 서지 않을 뿐, 주인은 그대로 간다) */const claim=(q,a=A)=>{if(q.lent&&q.lent!==a&&live(q.lent))throw Error('busy');q.lent=a;a.back.push(()=>{if(q.lent===a)q.lent=null;});};
 const ready=e=>!!(on&&installed&&Q.S&&Q.S.e===e&&Q.S.mode==='fight'&&!(Q.S.r3050BreakTo>T())&&e.hp>0&&F.owns(e)&&!calm());
 const hits=(t,k,test)=>A.hits.push({t,k,test,done:false});
 /* t 부터 until 까지 훑고 지나가는 것: 닿는 순간 한 번만 때린다 */const touch=(t,until,k,test)=>A.hits.push({t,until,k,test,done:false});
 /* 장면의 물건을 잠시 빌린다. 돌려주면 그 물건은 제 움직임으로 돌아간다 */
 const lend=(q,move)=>{
- const a=A,old={move:q.move,s:q.s,a:q.a,front:q.front,h:q.h,base:q.base,x:q.x,y:q.y,rot:q.rot,cell:q.cell};
- const mine=(v,dt)=>{if(A===a)move(v,dt);};
+ const a=A;claim(q);const old={move:q.move,s:q.s,a:q.a,front:q.front,h:q.h,base:q.base,x:q.x,y:q.y,rot:q.rot,cell:q.cell};
+ const mine=(v,dt)=>as(a,move,v,dt);
  q.move=mine;
  a.back.push(()=>{if(q.move===mine)Object.assign(q,old);});
  return q;
@@ -53,7 +55,7 @@ function strike(h){
  const d=a.power*h.k*a.k,hp=p.hp;
  if(a.dealt+d>a.power*RULE.cap+1e-9)return;
  const r=G(()=>hurt(d,{r1346:a.key,r3050:a.id,source:e,enemy:e,kind:a.brand?'r1346-signature':'r3050-scene'}),false);
- if(A!==a||Q.S!==a.S||a.S.mode!=='fight'||!(e.hp>0))return;
+ if(!live(a)||Q.S!==a.S||a.S.mode!=='fight'||!(e.hp>0))return;
  if(r==='parried'){deflect(a);return;}
  if(r===false||REJECT.includes(r))return;
  a.dealt+=d;stats.hits++;stats.dealt+=d;
@@ -101,21 +103,30 @@ function bite(){const q=of(things,'fox')[0];if(!q)return null;const e=A.e,p=P(),
 const MOVES={u202:[{name:'감싸 쥐는 손',run:clap},{name:'내리누르는 손',run:press}],ep1b06b:[{name:'그림자 채찍',main:true,run:lash},{name:'맘몬의 입',main:true,run:bite}]};
 /* 다른 장면의 공격을 더한다(R3051~). 이미 있는 자리는 덮지 않는다 */const add=(z,list)=>{if(MOVES[z]||!list?.length)return false;MOVES[z]=list;return true;};
 /* R4443: main = 그 무대의 주인만 쓰는 공격. 앞서 무대를 빌려 쓰는 보스(also)는 나머지로 */const guest=e=>!!Q.S.D.also&&e.nativeId===Q.S.D.also;
-/* R4481: 둘째 국면부터 둘레의 줄이 날아와 묶는 공격이 끼어든다 */const next=e=>{/* R4453: 고유 특성이 이름으로 부른 공격이 먼저 */const c=Q.S?.call4453,w=c&&ready(e)?MOVES[Q.S.z]?.find(q=>q.name===c):null;if(w)return w;const x=ready(e)&&window.__STORYWORLD_BOSS_LASH_R4481__?.move?.(e,Q.S,turns.get(e)||0);if(x)return x;const L=ready(e)&&MOVES[Q.S.z]?.filter(q=>(!q.main||!guest(e))&&(!q.guest||guest(e))/* 무대를 빌려 쓰는 보스만(R4454) */&&!q.called/* 부를 때만 나오는 공격 */);return L?.length?L[(turns.get(e)||0)%L.length]:null;};
+/* R4481: 둘째 국면부터 둘레의 줄이 날아와 묶는 공격이 끼어든다 */const next=e=>{/* R4453: 고유 특성이 이름으로 부른 공격이 먼저 */const c=Q.S?.call4453,w=c&&ready(e)?MOVES[Q.S.z]?.find(q=>q.name===c):null;if(w)return w;const x=ready(e)&&window.__STORYWORLD_BOSS_LASH_R4481__?.move?.(e,Q.S,turns.get(e)||0);if(x)return x;const L=ready(e)&&MOVES[Q.S.z]?.filter(q=>(!q.main||!guest(e))&&(!q.guest||guest(e))/* 무대를 빌려 쓰는 보스만(R4454) */&&!q.called/* 부를 때만 나오는 공격 */&&(!q.more||band));return L?.length?L[(turns.get(e)||0)%L.length]:null;};
 const seen=e=>{const p=P();return!!p&&Math.hypot(p.x-e.x,p.y-e.y)<=RULE.reach&&G(()=>clearLine(e,p),true)!==false;};
-function begin(e,m,key,soft=1){if(Q.S.call4453===m.name)Q.S.call4453=null;const n=turns.get(e)||0;A={id:++serial,name:m.name,e,S:Q.S,key,n,t:0,last:T(),power:Math.max(1,+e.damage||20),k:(m.k??1)*soft,brand:m.brand>1?Math.floor(n/2)%m.brand===0:m.brand!==false,dealt:0,hits:[],back:[],mine:[],run:null,v:[0,0],p0:null};
- const run=G(()=>m.run(),null);
- if(!run){finish();return false;}
- A.run=run;turns.set(e,n+1);G(()=>window.__STORYWORLD_STRIKE_WEIGHT_R4128__?.cast?.(e,A.hits.map(h=>h.t),{scene:true}));/* R4132: 첫 타격에 맞춘 예고음 */
+function begin(e,m,key,soft=1,mate=false){if(!mate&&Q.S.call4453===m.name)Q.S.call4453=null;const n=turns.get(e)||0,a=A={mate,first:0,rate:1,hold:0,id:++serial,name:m.name,e,S:Q.S,key,n,t:0,last:T(),power:Math.max(1,+e.damage||20),k:(m.k??1)*soft,brand:m.brand>1?Math.floor(n/2)%m.brand===0:m.brand!==false,dealt:0,hits:[],back:[],mine:[],run:null,v:[0,0],p0:null};crew.push(a);
+ let run=null;try{run=m.run();}catch(x){if(x?.message!=='busy')fail(x);}/* 조용히 삼키면 공격이 안 나오는 까닭을 모른다 */
+ if(!run){end(a);return false;}
+ A.run=run;if(mate)return true;turns.set(e,n+1);G(()=>window.__STORYWORLD_STRIKE_WEIGHT_R4128__?.cast?.(e,A.hits.map(h=>h.t),{scene:true}));/* R4132: 첫 타격에 맞춘 예고음 */
  // 무거운 화면 전체 효과 대신, R2951이 영웅과 보스 주변을 보존하는 기존 조명만 쓴다.
  if(A.hits.length&&!low())A.tell=clamp(Math.min(...A.hits.map(h=>h.t)),.8,1.2);
  /* 몸의 시전 동작(보스 3D 는 이 시각부터 .55초 뒤에 내지른다)을 첫 타격에 맞춘다 */if(A.hits.length)e.r1346CastT=T()+Math.max(0,Math.min(...A.hits.map(h=>h.t))-.55);return true;}
 /* 고유 스킬 차례가 오면 R1346 이 묻는다. 참이면 이 공격이 그 차례를 대신한다 */
-/* soft = 부르는 쪽이 세기를 낮춘다(R4480: 자주 나오는 만큼 한 대는 가볍게) */function take(e,key,soft=1){if(A||!MOVES[Q.S?.z]||!ready(e)||!seen(e))return false;try{if(!begin(e,next(e),key,soft))return false;}catch(x){fail(x);finish();return false;}stats.casts++;return true;}
+/* soft = 부르는 쪽이 세기를 낮춘다(R4480: 자주 나오는 만큼 한 대는 가볍게) */function take(e,key,soft=1){if(A||!MOVES[Q.S?.z]||!ready(e)||!seen(e))return false;try{const m=next(e),free=Q.S.call4453!==m?.name;if(!begin(e,m,key,soft))return false;if(free)G(()=>gather(e,m,key,soft));}catch(x){fail(x);finish();return false;}stats.casts++;return true;}
+/* 한 공격의 첫 타격 전까지는 짝의 시계를 늦춘다. 닿기 직전(TAIL)부터는 제 빠르기라 내리치는 맛과 피할 틈은 혼자 나올 때와 같다 */const BAND=Object.freeze({gap:.62,tail:.36,slow:.34,k:.7,most:[0,1,2]});
+/* 끄기: 옛날처럼 하나씩만 */const band=G(()=>localStorage.getItem('storyworld.r4522.band'),null)!=='off';
+const left=(a,t)=>{if(a.t>=a.first)return Math.max(0,t-a.t);return a.hold+(a.first-a.t)/a.rate+(t-a.first);},last=()=>{let v=0;for(const a of crew)for(const h of a.hits)if(!h.done)v=Math.max(v,left(a,h.until||h.t));return v;};
+/* 둘째 국면부터 그 무대의 다른 장식도 함께 일어난다. 앞의 것이 닿고 난 뒤에 닿도록 늦춰, 겹쳐 보여도 하나씩 피할 수 있다 */
+function gather(e,m,key,soft){const L=MOVES[Q.S.z]||[],i=L.indexOf(m),n=band?BAND.most[Q.S.stage]||0:0;if(!n||i<0||m.called||m.solo)return;const main=A;let got=0;
+ /* with = 먼저 부를 짝(함께 움직일 때 가장 잘 어울리는 것), 없으면 다음 차례 */const order=[...(m.with||[]).map(w=>L.find(q=>q.name===w)),...L.slice(i+1),...L.slice(0,i)];for(let j=0;j<order.length&&got<n;j++){const q=order[j];if(!q||order.indexOf(q)<j||q.called||q.solo||q.main&&guest(e)||q.guest&&!guest(e)||m.apart?.includes(q.name)||q.apart?.includes(m.name))continue;const at=last()+BAND.gap;
+  if(!begin(e,q,key,soft*BAND.k,true)){A=main;continue;}const a=A,f=a.hits.length?Math.min(...a.hits.map(h=>h.t)):0;A=main;if(!f){end(a);A=main;continue;}
+  const lead=Math.max(.1,f-BAND.tail),room=Math.max(lead,at-BAND.tail);a.first=lead;a.rate=Math.max(BAND.slow,Math.min(1,lead/room));a.hold=Math.max(0,room-lead/a.rate);got++;stats.mates++;stats.casts++;}}
 const title=e=>A?null:seen(e)?next(e)?.name||null:null;
 /* 이미 제 판정을 가진 고유 스킬(R1239 같은 것)에 장면의 물건만 함께 움직인다. 여기서는 때리지 않는다 */
 function join(e,name,run){if(!ready(e))return false;if(A)finish();try{const ok=begin(e,{name,run},String(e.nativeId||''));if(ok)stats.sins++;return ok;}catch(x){fail(x);finish();return false;}}
-function finish(){const a=A;if(!a)return;for(const f of a.back.reverse())G(f);for(const q of a.mine){for(const L of[strands,things]){const i=L.indexOf(q);if(i>=0)L.splice(i,1);}}A=null;}
+function finish(){while(crew.length)end(crew[0]);A=null;}
+function end(a){const i=crew.indexOf(a);if(i<0)return;A=a;for(const f of a.back.reverse())G(f);crew.splice(crew.indexOf(a),1);for(const q of a.mine){for(const L of[strands,things]){const i=L.indexOf(q);if(i>=0)L.splice(i,1);}}A=crew[0]||null;}
 
 // ── 불을 지른 남자 ── R1263 의 시전(자리와 시각)을 읽어 불짐승을 그 자리에 놓는다
 const FIRE=(x,y,h,o={})=>own(strand({p:[V(x,-.05,y),V(x,h*.35,y),V(x,h*.7,y),V(x,h,y)],row:K().flame,w:.8,w1:.2,speed:7,flow:1.9,rep:.3,add:.35,a:.9,sway:.06,kind:'r3050-fire',...o}));
@@ -141,13 +152,13 @@ function sinRun(c){const e=A.e,f=c.flags,hid=[...of(things,'beast'),...of(strand
 /* R1263 이 '분노의 변신'을 시작할 때 묻는다. 참이면 그쪽은 판정만 하고 그리지 않는다 */
 function sin(c){if(c?.k!=='wrath'||Q.S?.z!=='ep1b07'||!ready(c.boss))return false;if(A)finish();try{const ok=begin(c.boss,{name:'분노의 변신',run:()=>sinRun(c)},'b07-boss');if(ok){c.boss.r1346CastT=T();stats.sins++;}return ok;}catch(x){fail(x);finish();return false;}}
 
-function step(){
- if(!A)return;
- const a=A,S=Q.S,now=T(),p=P();
+function step(){for(let i=0;i<crew.length;){const a=crew[i];A=a;act(a);if(crew[i]===a)i++;}A=crew[0]||null;}
+function act(a){
+ const S=Q.S,now=T(),p=P();
  if(!on||S!==a.S||S.mode!=='fight'||!(a.e.hp>0)||!p||!(p.hp>0)||!F.owns(a.e)||now<a.last){finish();return;}
  const dt=clamp(now-a.last,0,.1),was=a.t;
  if(!dt)return;
- a.last=now;a.t+=dt;
+ a.last=now;if(a.hold>0){a.hold-=dt;return;}a.t+=a.t<a.first?Math.min(dt*a.rate,a.first-a.t+1e-6):dt;
  if(a.tell&&a.t<a.tell) {
   const weight=ease(a.t/.22)*(1-ease(span(a.t,a.tell-.2,a.tell)));
   S.dark=Math.min(S.dark,1-(.15+.025*S.stage)*weight);
@@ -167,15 +178,15 @@ function step(){
    if(!h.test(p))continue;
   }
   h.done=true;strike(h);
-  if(A!==a)return; // 패링·장면 교체로 거둔 공격의 다음 타격은 실행하지 않는다.
+  if(!live(a))return; // 패링·장면 교체로 거둔 공격의 다음 타격은 실행하지 않는다.
  }
- if(a.t>=a.run.len||a.run.over?.())finish();
+ if(a.t>=a.run.len||a.run.over?.())end(a);
 }
 function install(){if(installed||typeof tick!=='function')return installed;installed=true;const b=tick;tick=Object.assign(function(...a){const r=b.apply(this,a);try{step();}catch(e){fail(e);finish();}return r;},b);return true;}
 const set=v=>{on=typeof v==='object'?v?.on!==false:!!v;G(()=>localStorage.setItem(KEY,on?'on':'off'));if(!on)finish();return on;};
 if(typeof document!=='undefined'&&document.readyState==='complete')install();else if(typeof addEventListener==='function')addEventListener('load',()=>{try{install();}catch(e){fail(e);}},{once:true});
 window.__STORYWORLD_SCENE_ATTACKS_R3050__=Object.freeze({revision:'R3050',pure:Object.freeze({RULE,MOVES}),take,title,sin,install,set,add,join,
- kit:Object.freeze({now:()=>A,hits,touch,impact,lend,own,lay,blend,near,cube,span,side,deep,K,C,P,T,G}),
- inspect:()=>({revision:'R3050',on,installed,now:A?{id:A.id,name:A.name,t:A.t,hits:A.hits.map(h=>h.t)}:null,stats:{...stats},lastError}),
+ kit:Object.freeze({now:()=>A,crew:()=>crew,last,as,claim,hits,touch,impact,lend,own,lay,blend,near,cube,span,side,deep,K,C,P,T,G}),
+ inspect:()=>({revision:'R3050',on,installed,mates:crew.length,now:A?{id:A.id,name:A.name,t:A.t,hits:A.hits.map(h=>h.t)}:null,stats:{...stats},lastError}),
  /* 점검용: 이름으로 바로 쓰게 한다 */cast:name=>{const e=Q.S?.e,m=(MOVES[Q.S?.z]||[]).find(v=>v.name===name);if(!m||A||!ready(e))return false;const ok=begin(e,m,String(e.nativeId||''));if(ok)stats.casts++;return ok;}});
 })();

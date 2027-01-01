@@ -290,7 +290,8 @@ function hush(e){const t=T();callOff(e);e.r61BusyUntil=Math.max(+e.r61BusyUntil|
  if(!(S.rootTo>t))e.r1640Quiet=Math.max(+e.r1640Quiet||0,t+RULE.quiet);
  const st=G(()=>room.r61Summons.owners[e.id],null);if(st)st.nextAt=Math.max(+st.nextAt||0,t+6);
  if(Array.isArray(G(()=>hazards,null)))for(const h of hazards)if(h&&(h.r241Meteor||mine(h,e)&&(h.type==='story-pattern'||h.r62Field))&&h.age<h.warning&&!h.r4093){h.r4093=1;h.damage=0;h.life=0;}}
-function props(e,t){const N=window.__STORYWORLD_SCENE_ATTACKS_R3050__,name=G(()=>N.title(e),null);if(!name||!G(()=>N.take(e,String(e.nativeId||''),RULE.soft),false))return false;G(()=>window.__STORYWORLD_BOSS_STAGE_R1641__.announce(e,name,t+1));const last=G(()=>Math.max(...N.kit.now().hits.map(h=>h.until||h.t)),1.1);S.rest=t+(S.stage>0?Math.max(.6,last-.3):last+.35);stats.props++;ask(q=>q.spewed?.());return true;}
+const N0=()=>window.__STORYWORLD_SCENE_ATTACKS_R3050__;
+function props(e,t){const N=window.__STORYWORLD_SCENE_ATTACKS_R3050__,name=G(()=>N.title(e),null);if(!name||!G(()=>N.take(e,String(e.nativeId||''),RULE.soft),false))return false;G(()=>window.__STORYWORLD_BOSS_STAGE_R1641__.announce(e,name,t+1));/* R4522: 함께 오는 것까지 모두 닿은 때. 몸으로 치는 것이 그 위에 겹치지 않는다 */const last=G(()=>N.kit.last(),0)||1.1;S.rest=t+(S.stage>0?Math.max(.6,last+.3-Math.min(...Object.values(S.D.moves).map(m=>m.windup)))/* 장식이 마지막으로 닿기 전에 벌써 몸을 일으키고, 그 한 대는 .3초 뒤에 닿는다 */:last+.35);stats.props++;ask(q=>q.spewed?.());return true;}
 /* 둘째 국면부터: 몇 번에 한 번 쉬지 않고 이어 친다. 마지막 한 대 뒤에는 그만큼 더 빈다. 스스로 이어 치는 특성(R4448 쌓임)이 있으면 그쪽에 맡긴다 */
 const lateOf=()=>S.D.stage!=='first'&&!S.trait?.chains?RULE.late[S.stage]||null:null;
 function link(m){const L=lateOf();if(!L){S.combo=0;return m;}if(S.combo>0)S.combo--;else if(++S.since>=L.every){S.since=0;S.combo=L.combo-1;stats.combos++;}else return m;return S.combo>0?{...m,recovery:Math.min(m.recovery,RULE.link)}:{...m,recovery:m.recovery+RULE.spent};}
@@ -309,7 +310,7 @@ function advance(e,dt){const q=S.atk,a=e.attack,m=q.m;a.elapsed+=dt;e.state='att
  /* 붙어 있으면 물러서며 힘을 모은다 */if(q.n===0&&a.elapsed<m.windup*.55&&hyp(e,player)<RULE.close&&T()-(S.fwd??-9)>=RULE.hold)backstep(e,hyp(e,player),dt);
  /* 닿기 직전 .16초에 한 발 내딛는다. 영웅에게 파고들지 않는다 */
  if(left<=.16&&left>-dt&&q.stepped<m.step*(q.n+1)){const room4=Math.max(0,hyp(e,player)-(m.near||1.5)),s=Math.min(m.step*dt/.16,m.step*(q.n+1)-q.stepped,room4);if(s>0){const x=e.x,y=e.y;moveActor(e,Math.cos(a.angle)*s,Math.sin(a.angle)*s,e.combatProfile?.bodyBlock?.r||.52);q.stepped+=s;/* R4431: '공격 중 제자리'(R1268)가 이 걸음만은 되돌리지 않게 */a.step4093={t:T(),x:e.x-x,y:e.y-y};}}
- if(left<=1e-6){q.n++;a.committed=true;a.landed4093=q.n;/* R2460 이 땅 울림·흙을 타격마다 낸다 */q.stepped=Math.max(q.stepped,m.step*q.n);strike(e,q);if(!e.attack)return;/* 두 번 치기의 둘째가 제 모양을 갖는 보스(R4100): 첫째가 닿은 뒤 바닥 표시도 그 모양으로 */if(q.n===1&&m.shape2){a.shape154=Object.freeze({...a.shape154,...m.shape2});G(()=>{a.footprint154=meleeFootprint154(a);});}}
+ if(left<=1e-6){q.n++;a.committed=true;a.landed4093=q.n;/* R2460 이 땅 울림·흙을 타격마다 낸다 */q.stepped=Math.max(q.stepped,m.step*q.n);if(q.k==='crush')G(()=>window.__STORYWORLD_BOSS_SCENES_R2951__.kit.jolt(e.x,e.y,1.1));/* R4522: 온몸으로 내려찍으면 방 안의 것이 모두 들썩인다 */strike(e,q);if(!e.attack)return;/* 두 번 치기의 둘째가 제 모양을 갖는 보스(R4100): 첫째가 닿은 뒤 바닥 표시도 그 모양으로 */if(q.n===1&&m.shape2){a.shape154=Object.freeze({...a.shape154,...m.shape2});G(()=>{a.footprint154=meleeFootprint154(a);});}}
  e.meleeStageQuality=a.elapsed<q.b.hits[0]?'windup':a.elapsed<q.b.end-m.recovery?'strike':'recovery';
  if(a.elapsed>=q.b.end){e.attack=null;S.ended=T();S.atk=null;e.state='idle';e.meleeStageQuality='cooldown';const R=RULE.rest,k=(RULE.after[S.stage]??1)*(S.stage>0&&S.D.stage==='bare'?.65:1)/* 장식이 메워 줄 틈이 없는 모드에서는 둘째 국면의 쉼이 더 짧다(R4482) */;ask(t=>t.struck?.(a.angle));S.rest=T()+(R[0]+(R[1]-R[0])*S.rnd())*k;if(S.combo>0)S.rest=T();S.rest=ask(t=>t.after(S.rest),S.rest);S.rootAt--;}}
 function backstep(e,d,dt){S.back=T();const v=d>.05?{x:(e.x-player.x)/d,y:(e.y-player.y)/d}:{x:-.7,y:-.7},s=e.speed*RULE.back*dt,x=e.x,y=e.y;moveActor(e,v.x*s,v.y*s,e.combatProfile?.bodyBlock?.r||.52);e.moveDX=e.x-x;e.moveDY=e.y-y;e.moving=Math.hypot(e.moveDX,e.moveDY)>.001;}
@@ -319,7 +320,7 @@ function yieldTo(e,t){const L=bodyOf(e),g=L?.big;if(!g){S.big=null;return false;
 function summon(e,t){if(S.D.stage==='bare')return false;/* 검은 뿌리의 차례: 물러서서 부르고, 끝나면 다시 붙는다 */
  {const L=S.D.stage!=='first'&&RULE.late[S.stage]||null;if((S.rootAt<=0||L&&t-S.propAt>L.soon)&&(!(S.combo>0)&&!ask(q=>q.busy?.(),false)/* 이어 치는 도중에는 끼어들지 않는다 */||L&&t-S.ended>RULE.idle/* 닿지 못하는 자리로 피한 영웅은 둘레의 장식이 찾아간다 */)){const R=L?.roots||RULE.roots,w=L?.room||RULE.rootRoom;S.rootAt=R[S.rnd()<.5?0:1];S.propAt=t;stats.roots++;
   /* 둘레의 장식을 이 싸움이 직접 부른다(R4480). 예전에는 자리만 비켜 주고 고유 스킬의 시계(R1346)가 맞아떨어지기를 기다려 거의 안 나왔다. 둘째 국면부터는 장식이 닿자마자 몸이 이어 친다 */
-  if(S.D.stage!=='first'&&props(e,t))return true;
+  if(S.D.stage!=='first'&&props(e,t)){/* R4522: 여럿이 함께 왔으면 그 몫만큼 몸으로 더 치고 나서 다시 부른다. 늦어도 부르는 시계는 마지막 것이 닿은 뒤부터 */if(G(()=>N0().kit.crew().length,1)>1){S.rootAt++;S.propAt=S.rest;}return true;}
   S.rootTo=t+w;e.r1640Quiet=Math.min(+e.r1640Quiet||0,t);S.rest=t+w;return true;}}return false;}
 function think(e,dt){S.clock=(S.clock||0)+dt;const t=T(),d=hyp(e,player);e.moving=false;
  if(t<S.stagger){e.state='idle';return;}if(yieldTo(e,t)){e.state='idle';return;}if(e.r1640Open>t){e.attack=null;S.atk=null;S.rest=Math.max(S.rest,t+.3);return;}
