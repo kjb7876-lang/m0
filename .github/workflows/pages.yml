@@ -2951,6 +2951,7 @@ jobs:
           node r96/qa/r3740/r3740-zones-check.cjs
           node r96/qa/r3740/r3740-fight-check.cjs
           node r96/qa/r3740/r3740-burn-check.cjs
+          node r96/qa/r4240/r4240-play-check.cjs
           node r96/qa/r3950/r3950-cpu-check.cjs
           node r96/qa/r3951/r3951-cpu-check.cjs
           node r96/qa/r3954/r3954-cpu-check.cjs
