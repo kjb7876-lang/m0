@@ -5138,7 +5138,8 @@
     {
       "path": "qa/maze-integration.cjs",
       "bytes": 8819,
-      "sha256": "21f5fc982a1893952221957a299a7a5d01665becee0b8f143026c4ab9cade8f9"
+      "sha256": "21f5fc982a1893952221957a299a7a5d01665becee0b8f143026c4ab9cade8f9",
+      "tracked": true
     },
     {
       "path": "qa/maze-results.json",
