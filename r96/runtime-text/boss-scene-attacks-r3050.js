@@ -105,7 +105,7 @@ const seen=e=>{const p=P();return!!p&&Math.hypot(p.x-e.x,p.y-e.y)<=RULE.reach&&G
 function begin(e,m,key){const n=turns.get(e)||0;A={id:++serial,name:m.name,e,S:Q.S,key,n,t:0,last:T(),power:Math.max(1,+e.damage||20),k:m.k??1,brand:m.brand>1?Math.floor(n/2)%m.brand===0:m.brand!==false,dealt:0,hits:[],back:[],mine:[],run:null,v:[0,0],p0:null};
  const run=G(()=>m.run(),null);
  if(!run){finish();return false;}
- A.run=run;turns.set(e,n+1);
+ A.run=run;turns.set(e,n+1);G(()=>window.__STORYWORLD_STRIKE_WEIGHT_R4128__?.cast?.(e,A.hits.map(h=>h.t),{scene:true}));/* R4132: 첫 타격에 맞춘 예고음 */
  // 무거운 화면 전체 효과 대신, R2951이 영웅과 보스 주변을 보존하는 기존 조명만 쓴다.
  if(A.hits.length&&!low())A.tell=clamp(Math.min(...A.hits.map(h=>h.t)),.8,1.2);
  /* 몸의 시전 동작(보스 3D 는 이 시각부터 .55초 뒤에 내지른다)을 첫 타격에 맞춘다 */if(A.hits.length)e.r1346CastT=T()+Math.max(0,Math.min(...A.hits.map(h=>h.t))-.55);return true;}

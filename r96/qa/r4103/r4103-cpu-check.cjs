@@ -19,4 +19,4 @@ async function one(zone,id){const G=await openGame({seed:+process.env.SEED||7,ch
  for(const c of ['roar','kneel','stagger']){await play(6,()=>att());big(c);await play(4,()=>!att());await play(.05);T(att()&&cut(),c+' 가운데 공격이 시작되면 공격 동작이 먼저 보임');run('window.__L.big=null');}
  await play(6,()=>att());await play(4,()=>!att());await play(.3);big('roar');await play(.05);T(att()&&cut(),'예고 도중에 포효가 끼어들어도 공격 동작이 이어짐');run('window.__L.big=null');
  run('window.__STORYWORLD_BOSS3D_R1590__=undefined');{const a=n();await play(8);T(n()>a&&run(`${D}.inspect().stats.errors`)===0,'3D 가 없는 판에서도 그대로 싸움 '+run(`${D}.inspect().lastError`));}}
-(async()=>{await one('dist00','dist00-boss');console.log(`${ok}/${ok+bad}`);process.exit(bad?1:0);})().catch(e=>{console.log('✗ '+e.stack);process.exit(1);});
+(async()=>{await one('dist00','dist00-boss');await one('dist02','mb-dist02');console.log(`${ok}/${ok+bad}`);process.exit(bad?1:0);})().catch(e=>{console.log('✗ '+e.stack);process.exit(1);});

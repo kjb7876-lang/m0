@@ -16,8 +16,10 @@ function strokes(pts,now,C=CFG,ink=window.__STORYWORLD_HWANDO_INK_BAND_R2576__?.
   for(let n=0;n<S.length-1;n++){const A=P[n],B=P[n+1],Y=P[max(0,n-1)],Z=P[min(P.length-1,n+2)];for(let m=0;m<C.sub;m++){const f=m/C.sub;R.push({p:[0,1,2].map(c=>{const b=(B[c]-Y[c])*.5,d=(Z[c]-A[c])*.5,e=B[c]-A[c];return A[c]+f*(b+f*((3*e-2*b-d)+f*(b+d-2*e)));}),t:S[n].t+(S[n+1].t-S[n].t)*f,g:S[n].w+(S[n+1].w-S[n].w)*f});}}
   const z=S[S.length-1];R.push({p:P[P.length-1],t:z.t,g:z.w});cut(R,C);if(R.length<2)continue;if(!stab)round(R,C.soft);let len=0;R[0].l=0;for(let n=1;n<R.length;n++)R[n].l=len+=hypot(...R[n].p.map((v,c)=>v-R[n-1].p[c]));if(len<.05)continue;
   // 세기는 때로만 옅어진다: 새 자리는 환하고 꼬리는 어둡다. 폭은 초승달: 두 끝이 뾰족하다
-  out.push(R.map(r=>{const y=clamp(1-(now-r.t)/C.life,0,1),end=clamp((len-r.l)/C.point,0,1);return{p:r.p,v:y*(2-y)*clamp(r.g*1.6,0,1),w:(.18+.82*sin(PI*min(1,.16+.84*r.l/len)*.5))*(.22+.78*y)*end};}));}
+  const line=R.map(r=>{const y=clamp(1-(now-r.t)/C.life,0,1),end=clamp((len-r.l)/C.point,0,1);return{p:r.p,v:y*(2-y)*clamp(r.g*1.6,0,1),w:(.18+.82*sin(PI*min(1,.16+.84*r.l/len)*.5))*(.22+.78*y)*end};});line.len=len;out.push(line);}
  return out;}
+// 이어 벨 때 굵어지는 몫(R4038). 칼길이 짧으면 굵은 심지는 짧은 쐐기로 보인다 → 짧을 때는 굵히지 않는다
+const swell=(g,len)=>g>1?1+(g-1)*step(.5,1.2,len):1;
 // 칼은 닿고 나서 되튄다. 그 길까지 이으면 끝이 갈고리처럼 꺾인다 → 꺾인 자리에서 끊고 긴 쪽만 남긴다
 function cut(R,C){const gap=(a,b)=>hypot(...a.p.map((v,c)=>v-b.p[c])),at=[0];let last=0;for(let n=1;n<R.length-1;n++){let i=n,j=n,x=0;while(i>last&&x<C.reach)x+=gap(R[i],R[--i]);x=0;while(j<R.length-1&&x<C.reach)x+=gap(R[j],R[++j]);const a=gap(R[n],R[i]),b=gap(R[j],R[n]);if(a<.004||b<.004)continue;let d=0;for(let c=0;c<3;c++)d+=(R[n].p[c]-R[i].p[c])*(R[j].p[c]-R[n].p[c]);if(d/(a*b)<C.bend){at.push(n);last=n;}}
  at.push(R.length-1);if(at.length<3)return;let best=[0,0,-1];for(let q=1;q<at.length;q++){let l=0;for(let n=at[q-1]+1;n<=at[q];n++)l+=gap(R[n],R[n-1]);if(l>best[2])best=[at[q-1],at[q],l];}R.splice(best[1]+1);R.splice(0,best[0]);}
@@ -44,12 +46,12 @@ vec2 e=vB.zw-vB.xy,q=vP.xy/vP.z-vB.xy;float g=length(q-e*clamp(dot(q,e)/max(dot(
 const drop=()=>{if(!L)return;L.box.removeFromParent();L.geo.dispose();L.mesh.material.dispose();L=null;},hide=()=>{if(L)L.mesh.visible=false;};
 function tick(scene){if(!on||stats.errors>=3)return hide();const now=clock();if(now<skill)skill=-1;if(G(()=>window.__STORYWORLD_HWANDO_MOTION_R1581__.skillCut(),null))skill=now;const pts=window.__STORYWORLD_HWANDO_INK_BAND_R2576__?.pts?.()?.filter(q=>q.t>skill);if(!pts||pts.length<2)return hide();const r=host(),A=actor();if(!r||!Number.isFinite(now)||!A||A.id!=='hwando')return hide();
  const lines=strokes(pts,now);if(!lines.length)return hide();if(!L||L.g!==A.g){drop();L=build(r,A.g);if(!L)return;}if(L.box.parent!==scene)scene.add(L.box);
- const k=Math.abs(A.g.scale.y)||1,P=L.pos.array,D=L.dir.array,V=L.val.array,I=L.geo.index.array,cap=P.length/6;let n=0,q=0;
- for(const S of lines){const s0=n;for(let i=0;i<S.length&&n<cap;i++,n++){const a=S[max(0,i-1)].p,b=S[min(S.length-1,i+1)].p,l=hypot(b[0]-a[0],b[1]-a[1],b[2]-a[2])||1;for(let e=0;e<2;e++){const o=(n*2+e)*3;for(let c=0;c<3;c++){P[o+c]=S[i].p[c];D[o+c]=(b[c]-a[c])/l;}V[o]=e?1:-1;V[o+1]=S[i].v;V[o+2]=S[i].w;}}
+  const F=G(()=>window.__STORYWORLD_GATEKEEPER_FX_R4038__.core(),null);const k=Math.abs(A.g.scale.y)||1,P=L.pos.array,D=L.dir.array,V=L.val.array,I=L.geo.index.array,cap=P.length/6;let n=0,q=0;
+ for(const S of lines){const s0=n,fat=swell(F?.grow,S.len);for(let i=0;i<S.length&&n<cap;i++,n++){const a=S[max(0,i-1)].p,b=S[min(S.length-1,i+1)].p,l=hypot(b[0]-a[0],b[1]-a[1],b[2]-a[2])||1;for(let e=0;e<2;e++){const o=(n*2+e)*3;for(let c=0;c<3;c++){P[o+c]=S[i].p[c];D[o+c]=(b[c]-a[c])/l;}V[o]=e?1:-1;V[o+1]=S[i].v;V[o+2]=S[i].w*fat;}}
   for(let i=s0;i<n-1;i++){const a=i*2;I[q++]=a;I[q++]=a+1;I[q++]=a+2;I[q++]=a+1;I[q++]=a+3;I[q++]=a+2;}}
  L.geo.setDrawRange(0,q);L.pos.needsUpdate=L.dir.needsUpdate=L.val.needsUpdate=L.geo.index.needsUpdate=true;const U=L.mesh.material.uniforms,lv=+G(()=>window.__STORYWORLD_HIT_TRANSLUCENT_R1271__.level(),NaN);/* 설정 '타격 이펙트 투명도'를 따른다 */U.uA.value=CFG.a*(lv>=.05&&lv<=1?min(1,lv/.666):1);
- /* 첫 보스의 기준 싸움(R4038): 이어 벨수록 굵어지고, 문지기가 예고하는 동안에는 그 몸 위에서 옅다. 그 싸움이 아니면 null */const F=G(()=>window.__STORYWORLD_GATEKEEPER_FX_R4038__.core(),null);U.uW.value=CFG.half*(F?.grow||1);U.uFk.value.set(F?F.foe.k:1,F?F.foe.wide/k:.5);if(F){U.uF0.value.set(F.foe.x/k,.35/k,F.foe.y/k);U.uF1.value.set(F.foe.x/k,F.foe.tall*.85/k,F.foe.y/k);}
+ /* 첫 보스의 기준 싸움(R4038): 이어 벨수록 굵어지고, 문지기가 예고하는 동안에는 그 몸 위에서 옅다. 그 싸움이 아니면 null */U.uFk.value.set(F?F.foe.k:1,F?F.foe.wide/k:.5);if(F){U.uF0.value.set(F.foe.x/k,.35/k,F.foe.y/k);U.uF1.value.set(F.foe.x/k,F.foe.tall*.85/k,F.foe.y/k);}
  L.hips.getWorldPosition(L.v).multiplyScalar(1/k);U.uP0.value.set(L.v.x,A.g.position.y/k+.25,L.v.z);L.head.getWorldPosition(L.v).multiplyScalar(1/k);U.uP1.value.set(L.v.x,L.v.y+.10,L.v.z);L.box.scale.setScalar(k);L.box.updateMatrixWorld(true);L.mesh.visible=q>0;if(q)stats.frames++;}
 Q.each(s=>{try{tick(s);}catch(e){fail(e);hide();}});
-window.__STORYWORLD_BLADE_CORE_R4036__={revision:REV,CFG,pure:{strokes,add},set:v=>{on=!!v;G(()=>localStorage.setItem(KEY,on?'on':'off'));if(!on)hide();return on;},live:()=>!!L?.mesh.visible,inspect:()=>({revision:REV,on,live:!!L?.mesh.visible,...stats,lastError})};
+window.__STORYWORLD_BLADE_CORE_R4036__={revision:REV,CFG,pure:{strokes,add,swell},set:v=>{on=!!v;G(()=>localStorage.setItem(KEY,on?'on':'off'));if(!on)hide();return on;},live:()=>!!L?.mesh.visible,inspect:()=>({revision:REV,on,live:!!L?.mesh.visible,...stats,lastError})};
 })();
