@@ -21,7 +21,7 @@ const RULE=fz({turn:.5,near:3.3,far:5.6,roar:1.3,open:[2.3,2.1],take:fz({shut:.6
  lash:fz({first:4.5,every:[6.4,5],wind:1.15,fall:.16,lock:.28,back:.55,r:.95,tail:3,dmg:.09,step:.62,bind:.9,pull:2.4,hurt:.02}),hold:.5,echo:.52,drain:.02,parry:.9});
 /* 층마다: [무대 이름, 줄, 물건, 물건 크기(m), 차례, 버릇, 빛깔을 빌릴 본편 보스, 줄이 쥐는 자리와 물건의 먼 끝(그림 칸 안 x,y,x,y)] */
 const B=fz({
- 'r1410:violetAngel':['mb-dist01','soul','sword',1.7,'cstx','bind','mb-dist01',[.53,.1,.5,.9]],
+ 'r1410:violetAngel':['mb-dist01','soul','blade',1.9,'cstx','bind','mb-dist01',[.5,.14,.5,.94]]/* 첫 층: 바닥에 꽂힌 검 다발은 흩어진 막대로 읽힌다 → 검 한 자루 */,
  'r1410:firstComradeShade':['mb-dist04','chain','sword',1.7,'ctsx','echo','mb-dist04',[.53,.12,.5,.88]],
  'r1410:twB08':['mb-dist05','chain','lock',1.3,'sctx','bind','mb-dist05',[.5,.06,.5,.95]],
  'r1410:blackPillar':['dist06-boss','dark','boulder',1.6,'scsx','pull','dist06-boss',[.5,.08,.5,.9]],

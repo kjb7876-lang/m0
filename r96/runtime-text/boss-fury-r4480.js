@@ -43,13 +43,13 @@ function grain(){if(noise)return noise;const N=128,d=new Uint8Array(N*N*4);let s
  noise=new T3.DataTexture(d,N,N,T3.RGBAFormat);noise.wrapS=noise.wrapT=T3.RepeatWrapping;noise.minFilter=noise.magFilter=T3.LinearFilter;noise.needsUpdate=true;return noise;}
 const VS='varying vec2 vU;void main(){vU=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}';
 const FS=`varying vec2 vU;uniform sampler2D tM,tN;uniform float uT,uK,uP,uS,uA,uL,uG,uF;/* uL·uG = 크게 그린 그림판(탑)에서 결을 같은 크기로 흐리고 더 일렁이게 */uniform vec3 uC,uD;uniform vec4 uH;
-float A(vec2 p,float l){vec2 e=step(vec2(0.),p)*step(p,vec2(1.));return e.x*e.y*textureLod(tM,p,l+uL).a;}
+float A(vec2 p,float l){/* 그림판의 옆 끝에서 불길이 칼로 자른 듯 끊기지 않게 */vec2 e=step(vec2(0.),p)*step(p,vec2(1.));e.x*=smoothstep(0.,.07,min(p.x,1.-p.x));return e.x*e.y*textureLod(tM,p,l+uL).a;}
 float R(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
 void main(){vec2 b=(vU-.5)*uS+.5,q=b*vec2(3.6,1.05);
 float n=texture2D(tN,q*.55+vec2(0.,-uT*.3)).r,m=texture2D(tN,q*1.25+vec2(.31,-uT*.74)).g,g=n*.45+m*.55,H=.52*(.45+.55*uK+.9*uP);
 // 몸의 윤곽에서 위로 피어오른다: 아래쪽 어딘가에 몸이 있으면 그만큼 탄다. 높이 오를수록 가늘어지고 크게 일렁인다
 /* 납작 엎드린 몸은 표본 사이로 빠져 불길이 톱니로 찢긴다: 표본 간격만큼 흐린 그림에서 읽는다 */
-float f=0.,J=.1+.8*R(gl_FragCoord.xy*.37),w=(n-.5)*.26*uG,G9=log2(float(textureSize(tM,0).y)*H*(.35+1.1*m)/float(TAPS))+1.-uL;for(int i=0;i<TAPS;i++){float t=(float(i)+J)/float(TAPS);vec2 p=b-vec2(w*t+(m-.5)*.08*t*uG,H*t*(.35+1.1*m));f=max(f,A(p,max(1.+2.2*t,G9))*(1.-t));}
+float f=0.,J=.1+.8*R(gl_FragCoord.xy*.37),w=(n-.5)*.26*uG,G9=log2(float(textureSize(tM,0).y)*H*(.35+1.1*m)/float(TAPS))+1.-uL;for(int i=0;i<TAPS;i++){float t=(float(i)+J)/float(TAPS);/* 오를수록 몸의 한가운데로 모여 끝이 뾰족해진다 */vec2 p=b-vec2(w*t+(m-.5)*.08*t*uG-(b.x-.5)*.55*t,H*t*(.35+1.1*m));f=max(f,A(p,max(1.+2.2*t,G9))*(1.-t));}
 float near=A(b,4.2);f=max(f,near*(.36+.5*uP))*uF;/* 몸 바로 뒤와 날개 사이는 비운다: 판때기처럼 보이지 않게 */float in9=smoothstep(.42,.86,A(b,5.4))*(1.-.7*uP);
 // 혀처럼 갈라진 불길: 결이 옅은 자리는 아주 비고, 밝은 심은 몸에 붙은 데만
 float v=f*1.72-(1.-g)*(1.3-.4*f)-.36*in9,d=smoothstep(-.02,.26,v),hot=smoothstep(.26,.7,v)*smoothstep(.3,.8,f)*smoothstep(.4,.68,g)*(1.-.5*in9);/* 심은 결을 따라 가늘게: 넓은 면이 한 빛깔로 눕지 않게 */
