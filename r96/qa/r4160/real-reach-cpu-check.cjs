@@ -4,7 +4,7 @@
 //  node real-reach-cpu-check.cjs     ONLY=이름표,이름표     PROBE=1 이면 재기만 한다
 'use strict';
 const {stage}=require('../r1590/stage.cjs');
-const WHO={leviathan:['ep1b03','호텔 부매니저 · 레비아탄'],kitchenOverseer:['ep1b04','폐기주방 감독'],beelzebub:['ep1b04','최고급 호텔의 총주방장 · 탐식의 귀 베엘제붑'],stageDirector:['ep1b05','심장빛 무대감독'],seoyun:['ep1b05','붉은 하이힐의 서윤'],ledgerWatcher:['ep1b06','금고 장부감시자'],mammonAdult:['ep1b06','회장에게 고용된 총지배인 · 맘몬'],thornWarden:['ep1b06b','겨울숲 가시파수']};
+const WHO={leviathan:['ep1b03','호텔 부매니저 · 레비아탄'],kitchenOverseer:['ep1b04','폐기주방 감독'],beelzebub:['ep1b04','최고급 호텔의 총주방장 · 탐식의 귀 베엘제붑'],stageDirector:['ep1b05','심장빛 무대감독'],seoyun:['ep1b05','붉은 하이힐의 서윤'],ledgerWatcher:['ep1b06','금고 장부감시자'],mammonAdult:['ep1b06','회장에게 고용된 총지배인 · 맘몬'],thornWarden:['ep1b06b','겨울숲 가시파수'],mammonBoy:['ep1b06b','소년이 된 총지배인 · 맘몬']};
 const MOVES={chop:[.75,.14,1],sweep:[1.05,.18,1.25],twin:[.85,.14,1.35,.55],crush:[1.5,.14,2]},LIM={sweep:[1.8,2.85]},STD=[1.7,2.45],only=process.env.ONLY?.split(',');
 (async()=>{let n=0,bad=0;
 for(const [kid,[zone,name]] of Object.entries(WHO)){if(only&&!only.includes(kid))continue;
