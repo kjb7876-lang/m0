@@ -101,9 +101,9 @@ function bite(){const q=of(things,'fox')[0];if(!q)return null;const e=A.e,p=P(),
 const MOVES={u202:[{name:'감싸 쥐는 손',run:clap},{name:'내리누르는 손',run:press}],ep1b06b:[{name:'그림자 채찍',run:lash},{name:'맘몬의 입',run:bite}]};
 /* 다른 장면의 공격을 더한다(R3051~). 이미 있는 자리는 덮지 않는다 */const add=(z,list)=>{if(MOVES[z]||!list?.length)return false;MOVES[z]=list;return true;};
 /* R4443: main = 그 무대의 주인만 쓰는 공격. 앞서 무대를 빌려 쓰는 보스(also)는 나머지로 */const guest=e=>!!Q.S.D.also&&e.nativeId===Q.S.D.also;
-/* R4481: 둘째 국면부터 둘레의 줄이 날아와 묶는 공격이 끼어든다 */const next=e=>{const x=ready(e)&&window.__STORYWORLD_BOSS_LASH_R4481__?.move?.(e,Q.S,turns.get(e)||0);if(x)return x;const L=ready(e)&&MOVES[Q.S.z]?.filter(q=>!q.main||!guest(e));return L?.length?L[(turns.get(e)||0)%L.length]:null;};
+/* R4481: 둘째 국면부터 둘레의 줄이 날아와 묶는 공격이 끼어든다 */const next=e=>{/* R4453: 고유 특성이 이름으로 부른 공격이 먼저 */const c=Q.S?.call4453,w=c&&ready(e)?MOVES[Q.S.z]?.find(q=>q.name===c):null;if(w)return w;const x=ready(e)&&window.__STORYWORLD_BOSS_LASH_R4481__?.move?.(e,Q.S,turns.get(e)||0);if(x)return x;const L=ready(e)&&MOVES[Q.S.z]?.filter(q=>(!q.main||!guest(e))&&!q.called/* 부를 때만 나오는 공격 */);return L?.length?L[(turns.get(e)||0)%L.length]:null;};
 const seen=e=>{const p=P();return!!p&&Math.hypot(p.x-e.x,p.y-e.y)<=RULE.reach&&G(()=>clearLine(e,p),true)!==false;};
-function begin(e,m,key,soft=1){const n=turns.get(e)||0;A={id:++serial,name:m.name,e,S:Q.S,key,n,t:0,last:T(),power:Math.max(1,+e.damage||20),k:(m.k??1)*soft,brand:m.brand>1?Math.floor(n/2)%m.brand===0:m.brand!==false,dealt:0,hits:[],back:[],mine:[],run:null,v:[0,0],p0:null};
+function begin(e,m,key,soft=1){if(Q.S.call4453===m.name)Q.S.call4453=null;const n=turns.get(e)||0;A={id:++serial,name:m.name,e,S:Q.S,key,n,t:0,last:T(),power:Math.max(1,+e.damage||20),k:(m.k??1)*soft,brand:m.brand>1?Math.floor(n/2)%m.brand===0:m.brand!==false,dealt:0,hits:[],back:[],mine:[],run:null,v:[0,0],p0:null};
  const run=G(()=>m.run(),null);
  if(!run){finish();return false;}
  A.run=run;turns.set(e,n+1);G(()=>window.__STORYWORLD_STRIKE_WEIGHT_R4128__?.cast?.(e,A.hits.map(h=>h.t),{scene:true}));/* R4132: 첫 타격에 맞춘 예고음 */

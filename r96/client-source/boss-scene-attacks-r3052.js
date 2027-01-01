@@ -20,6 +20,13 @@ function fang(o){const A=now(),e=boss(),n=o.n??2,gap=o.gap??.56,m=[];for(let i=0
   if(neck[0])lay(neck[0],[b,[b[0]-d[0]*.5-d[1]*.5,b[1]+1,b[2]-d[1]*.5+d[0]*.5],mid.map((v,j)=>v-t1[j]),mid]);if(neck[1])lay(neck[1],[mid,mid.map((v,j)=>v+t1[j]),[H[0]-d[0]*.8,H[1]+.35+.3*k,H[2]-d[1]*.8],[H[0]-d[0]*.25,H[1],H[2]-d[1]*.25]]);
   const down=mix(.1-.5*coil,1,go*(1-back)),a=face(d[0],d[1],-down*.7),left=Math.cos(a)<0;head.x=H[0];head.h=H[1];head.y=H[2];head.flip=left?-1:1;head.rot=Math.atan2(Math.sin(left?a-Math.PI:a),Math.cos(left?a-Math.PI:a))+Math.sin(t*38)*.03*coil*(1-go);head.s=(o.s??1.7)*(1+.12*go);const fade=ease(span(t,0,.2))*(1-end);head.a=fade;for(const v of neck)if(v)v.a=fade;
   m.forEach((v,i)=>{if(!shutAt[i]&&t>=HIT+i*gap-.12&&!v.hiss){v.hiss=true;whoosh(1.1);}if(!shutAt[i]&&t>=HIT+i*gap){shutAt[i]=true;crash(v.x,v.y,{h:.7,v:.9,shake:.34,...o.hit});}});}};}
+/* 속임 동전(R4453 맘몬): 왼쪽과 오른쪽에 동전 길을 띄운다. 돌던 동전이 모두 같은 뒷면을 보이고, 어느 쪽을 골라도 한꺼번에 쏟아진다. 비는 곳은 그의 바로 앞뿐 */
+function bait(o){const A=now(),e=boss(),at=1.6,L=[],n=low()?7:11;
+ for(const s of[-1,1])for(let i=0;i<n;i++){const u=i/(n-1),d=o.safe+.45+u*3.6,w=((i*7)%5-2)*.42*(.5+u),x=e.x+s*SX*d+SX*w,y=e.y-s*SX*d+SX*w,h=3.1+((i*3)%4)*.28,q=own(thing({x:e.x,y:e.y,h:1.3,cell:C().coin,s:1.05,in:.08,kind:'r4453-bait',i,front:null}));if(q)L.push({q,x,y,h,i,at:.05+u*.45});}
+ hits(at,.9,h=>{const d=Math.hypot(h.x-e.x,h.y-e.y);return d>o.safe&&d<o.r;});let down=false;
+ return{len:at+.7,sound:[[0,()=>chime(4,.8)],[.3,()=>chime(7,.8)],[1.05,()=>clank(.7)],[1.3,()=>whoosh(1.2)]],tick(){const t=A.t;for(const v of L){const up=ease(span(t,v.at,v.at+.4)),fall=cube(span(t,1.34,at)),q=v.q;q.x=mix(e.x,v.x,up);q.y=mix(e.y,v.y,up);q.h=mix(mix(1.3,v.h,up)+Math.sin(Math.PI*up)*.7+Math.sin(t*5+v.i)*.06,.22,fall);
+   /* 1초에 일제히 멎으며 같은 뒷면 */const stop=span(t,.95,1.1),c=Math.cos(t*9+v.i*1.7);q.cell=stop>=1||c<0?C().back:C().coin;q.flat=mix(Math.max(.16,Math.abs(c)),1,stop);q.s=1.05+.22*stop*(1-fall);if(t>at+.15)q.a=1-span(t,at+.25,at+.65);}
+  if(!down&&t>=at){down=true;for(const v of L)spray(v.x,.15,v.y,C().spark,low()?1:2,3,{s:.18,add:.6,flat:.6});/* 길 사이사이로도 쏟아진다 */for(let i=0;i<(low()?6:14);i++){const a=rnd(TAU),d=rnd(6,o.safe+.5);spray(e.x+Math.cos(a)*d,.2,e.y+Math.sin(a)*d,i%2?C().back:C().coin,1,3.4,{s:.3,flat:.7});}clank(1.5);thump(1);impact(.5);}}};}
 /* 움켜쥐기: 실을 부리던 손이 머리 위로 건너와 벌렸다가 내려 쥐고 흔든다. 이어진 실도 따라온다 */
 function pinch(o){const A=now(),q=of(things,o.lend)[0];if(!q)return null;const m=aimer(.84),lines=of(strands,o.line),old={front:q.front,s:q.s,rot:q.rot};let shut_=false;A.back.push(()=>Object.assign(q,old));
  hits(HIT,BLOW,inside(m,.95));hits(HIT+.42,BLOW,inside(m,.8));
@@ -112,6 +119,7 @@ const TABLE={
  ep1b05:[{name:'인형을 부리는 손',main:true,run:()=>pinch({lend:'hand',line:'thread',s:3.6,pull:()=>chime(3,.6),hit:{bits:[['petal',8,3.8,.24,1],['china',4,4.4,.2]],sound:()=>clank(.7)}})},
   {name:'둘러선 웃는 가면',run:()=>wheel({lend:'mask',n:7,s:1.45,h:1.3,bit:'petal',leaf:true,pull:()=>chime(1,.7),hit:{bits:[['china',7,4.4,.22],['petal',6,3.2,.26,1]],sound:()=>chime(8)}})}],
  ep1b06:[{name:'지폐의 올가미',run:()=>noose({row:'bills',w:.62,rep:.2,pull:paper,hit:{bits:[['fan',5,3.4,.4,1]],sound:()=>noise(.14,.35,3400,800)}})},
+  {name:'어느 쪽이든 그의 것',main:true,called:true,k:.9,brand:false,run:()=>bait({safe:2.1,r:7.5})},
   {name:'떨어지는 금화',run:()=>plunge({lend:'coin',n:4,gap:.26,s:1.5,high:4.8,sink:.42,r:.82,pull:()=>chime(9,.7),hit:{v:.9,shake:.3,fire:8,sound:()=>{chime(6);clank(.8);}}})}],
  ep1b08:[{name:'일곱 갈래 신호',k:.5,brand:false,run:()=>rake({row:'signal',signal:true,n:7,bit:'spark',glow:.36,pull:()=>noise(.1,.7,1800,420),crack:()=>noise(.18,.3,2600,300)})},
   {name:'웃는 화면',k:.5,run:()=>plunge({lend:'pane',n:3,gap:.34,s:1.9,high:4.6,sink:.4,pull:()=>noise(.06,.4,4800,2200,'highpass'),hit:{fire:6,bits:[['glass',8,4.8,.24]],sound:glass}})}],

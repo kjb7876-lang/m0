@@ -7,7 +7,7 @@ if(!ONLY){let r=0;for(const k of ['surv','coop','off','other']){const q=spawnSyn
 (async()=>{const g=await openGame({seed:7,cheat:false,journey:false}),{run}=g;
  const wait=async p=>{let d=0,er=null;Promise.resolve(p).then(()=>d=1,e=>{d=1;er=e;});for(let i=0;i<6000&&!d;i++){g.pump(.05);await g.rest();}if(er)throw er;};
  if(ONLY==='off')run(`${D}.set(false)`);
- await wait(run(`${V}.start('hwando','normal')`));await wait(run(`${V}.qaGo(${V}.wings.S().ids.indexOf('${ONLY==='other'?'ep1b05':'ep1b02'}'))`));
+ await wait(run(`${V}.start('hwando','normal')`));await wait(run(`${V}.qaGo(${V}.wings.S().ids.${ONLY==='other'?"findIndex(z=>/^ep1b|^u2/.test(z)&&!Object.keys(window.__STORYWORLD_BOSS_DUEL_R4093__.pure.BOSSES).some(k=>k==='mb-'+z||k===z.replace('ep1','')+'-boss'))"/* 아직 표에 없는 첫 지역: 넓힐수록 뒤로 옮겨 간다 */:"indexOf('ep1b02')"})`));
  run(`${V}.skipNarration();${V}.qaBossIn()`);run(`window.__e=room.enemies.find(e=>e.r600Boss&&e.nativeId==='b02-boss')||room.enemies.find(e=>e.r600Boss);window.__row=(${D}.pure.BOSSES['b02-boss']||{}).moves`);
  T(run('!!window.__e&&window.__e.hp>0'),'무한생존에 보스가 나옴 '+run('window.__e?.name'));
  if(ONLY==='coop')run(`(()=>{const C=__STORYWORLD_COOP_SIM_R62__,p2={...player,id:'coop-b',coopIdR62:'b',x:player.x,y:player.y};window.__p2=p2;window.__who=[];const me=player;

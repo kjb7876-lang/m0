@@ -1,7 +1,7 @@
 'use strict';
 /* R4451 붉은 하이힐의 서윤(ep1b05)을 둘만의 싸움으로. 약속은 r4097/duel-check.cjs, 닿는 거리는 보스 동작 스레드가 게임 키로 잰 값.
  *  밀당: 두 번 치면 등의 실이 서윤을 뒤로 멀리 끌어갔다가(치지 못함) 확 당겨 영웅에게 날려 보낸다(덮치기). 그 뒤 실이 느슨해져 오래 빈다. 정본 "그녀를 멀리 밀어냈다가 사랑을 내세워 다시 불렀고". */
-const D='window.__STORYWORLD_BOSS_DUEL_R4093__',R='window.__STORYWORLD_BOSS_TRAIT_R4448__',SC='window.__STORYWORLD_BOSS_SCENES_R2951__',TIP={chop:1.9,sweep:1.9,twin:[1.9,2.0],crush:2.2};
+const D='window.__STORYWORLD_BOSS_DUEL_R4093__',R='window.__STORYWORLD_BOSS_TRAIT_R4448__',SC='window.__STORYWORLD_BOSS_SCENES_R2951__',TIP={chop:1.73,sweep:1.96,twin:[1.99,1.84],crush:1.89};
 require('../r4097/duel-check.cjs')({zone:'ep1b05',id:'b05-boss',keep:'무대 장면 공격',tips:TIP,extra:async({run,play,T})=>{
  T(/서윤/.test(run('window.__e.name')),'서윤으로 잰 것 '+run('window.__e.name'));const st=()=>JSON.parse(run(`JSON.stringify(${R}.inspect())`)),hold=()=>run('window.__e.hp=window.__e.maxHp*.97');T(st().trait==='tug','고유 특성 밀당 '+st().trait);
  const L=[];let stay=null,cur=null,far=0,away=0,hitAway=0,lift=0,sag=0,jump=0,pos=null,was='';const c0=st().tugs;
