@@ -157,7 +157,11 @@ function eligible(e){return !!(e&&!fixedFoe(e)&&effRole(e)==='ranged'&&e.hp>0&&e
 const bossLike=e=>!!(e&&(e.boss||e.midboss));
 // 그 맵(방)의 일반 몹 종류 — 죽은 몹도 센다(보스전 땐 몹이 다 죽어 있을 수 있음). 방마다 캐시.
 const mapCache=new WeakMap();
-function mapKinds(room){if(!room)return [];const c=mapCache.get(room);/* 이름이 바뀌어도(R200·R380) 다시 셈 */const n=(room.enemies||[]).map(e=>e&&!major(e)?norm(nameOf(e)):'').join('|');if(c&&c.n===n)return c.k;const set=new Set();for(const e of room.enemies||[]){if(!e||major(e))continue;const k=kindFor(nameOf(e));if(k)set.add(k);}const k=[...set];mapCache.set(room,{n,k});return k;}
+/* R4233: 엔진은 쓰러진 몹을 room.enemies 에서 뺀다. 하드·헬에서는 쓰러져 빠진 몹의 종류도 기억해 졸개를 다 잡은 뒤에도 보스가 그 맵의 원거리 공격을 쓴다. 쉬움·보통은 그대로 */
+const seenFoes=new WeakMap();
+function mapKinds(room){if(!room)return [];const c=mapCache.get(room),L=room.enemies||[];/* 이름이 바뀌어도(R200·R380) 다시 셈 */const n=L.map(e=>e&&!major(e)?norm(nameOf(e)):'').join('|');if(c&&c.n===n)return c.k;const set=new Set();let M=null;
+ if(room.difficultyR63==='hard'||room.difficultyR63==='hell'){M=seenFoes.get(room);if(!M)seenFoes.set(room,M=new Map());for(const [e,k] of M)if(!L.includes(e)){if(e.hp<=0)set.add(k);else M.delete(e);}}
+ for(const e of L){if(!e||major(e))continue;const k=kindFor(nameOf(e));if(k){set.add(k);M?.set(e,k);}else M?.delete(e);}const k=[...set];mapCache.set(room,{n,k});return k;}
 function bossEligible(e,room){return !!(e&&bossLike(e)&&e.hp>0&&e.spawnState==='active'&&!e.disabled&&!e.persona&&mapKinds(room).length);}
 // ---- 판정(순수) ----
 function laserHits(ox,oy,a,len,px,py,w){const dx=px-ox,dy=py-oy,c=Math.cos(a),s=Math.sin(a),t=dx*c+dy*s;if(t<0||t>len)return false;return Math.abs(-dx*s+dy*c)<=w;}

@@ -58,11 +58,11 @@ const BALROG=Object.freeze({
 /* 보스마다 한 줄. stage 'first' = R2460 무대, 'scenes' = R2951 장면 · sound 닿는 소리(없으면 칼 소리) · slam 빗나가면 땅을 치는 동작 · rage 광폭화(R205)한 뒤 받는 피해에 더 곱함 · look 이 보스만 다르게 올려다보기(보통, 안내가 떠 있을 때) · tough 난이도마다 받는 피해에 곱함(없으면 RULE.tough) */
 const BOSSES=Object.freeze({
  'dist00-boss':Object.freeze({stage:'first',moves:MOVES,sound:'r4131Blow_wood',slam:'crush,sweep',/* 광폭화 재생을 천천히 베는 사람도 이기게(R4109) */rage:1.5}),
- 'mb-dist01':Object.freeze({stage:'scenes',moves:VIOLET,sound:'',slam:'crush',/* 이 지역의 체력 배율(R179·R118)이 문지기보다 두 배 넘게 단단해 더 버티게 하지 않는다 */tough:Object.freeze({easy:1,normal:1,hard:.85,hell:.85})}),
+ 'mb-dist01':Object.freeze({stage:'scenes',moves:VIOLET,sound:'',slam:'crush',/* 이 지역의 체력 배율(R179·R118)이 문지기보다 두 배 넘게 단단해 더 버티게 하지 않는다. 하드는 자동 전투로 예전의 1.9배가 되어 줄임(R4439) */tough:Object.freeze({easy:1,normal:1,hard:1.2,hell:1.2})}),
  'mb-dist02':Object.freeze({stage:'scenes',moves:SWAMP,sound:'',slam:'chop,crush',/* 느린 큰 공격이 많아 칠 틈이 적다: 같은 봇으로 57초(안 그리고 잰 값) 걸리던 것을 줄임 */tough:Object.freeze({easy:1.35,normal:1.15,hard:.95,hell:.95})}),
  'mb-dist03':Object.freeze({stage:'scenes',moves:BLOOD,sound:'',slam:'crush',/* 같은 봇으로 예전 33초쯤, 1배면 55초쯤 → 1.4배쯤으로 */tough:Object.freeze({easy:1.35,normal:1.2,hard:1,hell:1})}),
  'mb-dist04':Object.freeze({stage:'scenes',moves:FALLEN,sound:'',slam:'',/* 같은 봇으로 예전 33초, 1배면 60초쯤 → 1.4배쯤으로 */tough:Object.freeze({easy:1.35,normal:1.25,hard:1,hell:1})}),
- 'mb-dist05':Object.freeze({stage:'scenes',moves:MESSENGER,sound:'',slam:'',/* 같은 봇으로 예전 51초, 1배면 98초 → 1.35배쯤으로 */tough:Object.freeze({easy:1.6,normal:1.45,hard:1.2,hell:1.2})}),
+ 'mb-dist05':Object.freeze({stage:'scenes',moves:MESSENGER,sound:'',slam:'',/* 같은 봇으로 예전 51초, 1배면 98초 → 1.35배쯤으로 */tough:Object.freeze({easy:1.6,normal:1.45,hard:1.45,hell:1.45})}),
  'dist06-boss':Object.freeze({stage:'scenes',moves:BALROG,sound:'',slam:'chop,crush',/* 이야기 끝 보스라 체력 30%부터 받는 피해가 1.66배 줄고 초당 .6% 아문다(광폭화 R205). 빈틈 밖 .32배까지 겹치면 재생이 피해를 다 메워 330초에도 안 끝났다(예전 72초) → 광폭화한 뒤에는 그만큼 더 깊이 베인다 */rage:1.5,/* 키가 훨씬 커서 위쪽에 서면 뿔과 머리가 체력 줄 뒤로 들어갔다 → 더 올려다본다(R4110): 보통, 기믹 안내가 떠 있을 때. grow = 보스가 .8칸보다 위면 멀어지는 만큼 여유를 더(.5칸까지), swift = 더 올려다볼 때만 따라가는 때(초): 물러서자마자 칼을 치켜들면 .8초쯤 머리가 안 보였다 */look:Object.freeze([Object.freeze({room:-.75,grow:.9,lift:3,top:3.9,swift:.11}),Object.freeze({room:-1.3,lift:3.2,top:4.5,swift:.11})]),tough:Object.freeze({easy:1.6,normal:1.4,hard:1.2,hell:1.2})})});
 /* 다음 동작: 거리에 맞는 것 가운데 방금 쓴 것은 덜, 두 번 이어 쓴 것은 고르지 않는다. 멀면 내려찍기가 잦다 */
 function choose(d,last,r,M=MOVES){const rows=Object.entries(M).filter(([k,m])=>d>=m.from&&d<=m.to&&!(last[0]===k&&last[1]===k)).map(([k,m])=>[k,m.w*(last[0]===k?RULE.again:1)*(last[0]!==k&&last[1]!==k?1.5:1)*(k==='crush'&&d>2.6?3:1)]);

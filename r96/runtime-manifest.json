@@ -19,8 +19,8 @@
     },
     {
       "path": "actor-light-r4050.js",
-      "bytes": 14473,
-      "sha256": "1d561aee56df14b5562bd4ae415839def787b316439880c089abdf14a0ffe457"
+      "bytes": 14989,
+      "sha256": "b5ad990343cfaed72ca9bf863ba6436c85a9af671d4d17cadf25a899770f1adf"
     },
     {
       "path": "actor-tone-r453.js",
@@ -104984,8 +104984,8 @@
     },
     {
       "path": "boss-duel-r4093.js",
-      "bytes": 28821,
-      "sha256": "b19e3b6090fe4fc78a855b8e4f46fe3c3eb6a32be35e9364d50291e91ae326c4"
+      "bytes": 28892,
+      "sha256": "95506f6cd5ba7729b11b5eed7bed41b6a1076d07239225e2dda044725d7c3c4a"
     },
     {
       "path": "boss-echo-look-r1218.js",
@@ -106254,8 +106254,8 @@
     },
     {
       "path": "dys-ranged-r1210.js",
-      "bytes": 65160,
-      "sha256": "45e86713af4c2b1a55bc5a2b09ae1a0e6605b4605b16eeca01395228b71a20fb"
+      "bytes": 65665,
+      "sha256": "6294d043ef8b57c56c6ed9f1509544f6cca155fec1d638132db345613cb3d6e7"
     },
     {
       "path": "edges-r188.js",
@@ -107224,8 +107224,8 @@
     },
     {
       "path": "hwando-motion-r1581.js",
-      "bytes": 129926,
-      "sha256": "7e6768e9c049927b57648631e8eb3e2a9905580d101d17acf799fb63fc029c80"
+      "bytes": 130859,
+      "sha256": "f9d073be88f02e1a7175e288feb9ffe8a4c3ee04c3fdfa83e6e93fe0b13bc3f0"
     },
     {
       "path": "hwando-r242.js",
@@ -107824,8 +107824,8 @@
     },
     {
       "path": "mob-light-r3580.js",
-      "bytes": 10194,
-      "sha256": "902ae50504af66e9839b86d9e2af4069d5554fcbcff5fb09c86d24a621c54732"
+      "bytes": 12732,
+      "sha256": "043eaed13a02f17839c26988a2f8dc966c7a3959d57c97e3b44c399bee838836"
     },
     {
       "path": "mob-lunge-r1064.js",
@@ -109424,8 +109424,8 @@
     },
     {
       "path": "strike-light-r4052.js",
-      "bytes": 11600,
-      "sha256": "11b046b42d5eb770d14296ca0446c59fcf6893b6bb1fbfb77c19f9868f230469"
+      "bytes": 12993,
+      "sha256": "b5c29cedc60987d0b7840b9ad18e070fd0bf30ad31b463ba3f0fd38508bd2445"
     },
     {
       "path": "strike-weight-r4128.js",
@@ -109969,7 +109969,7 @@
     }
   ],
   "fileCount": 21993,
-  "totalBytes": 3144040567,
+  "totalBytes": 3144046523,
   "webHTMLSha256": "c55f56cef9a91733571ebf5c399d6d894b247d5e2ffc7dbd6257d7695d778538",
   "largest": [
     {
