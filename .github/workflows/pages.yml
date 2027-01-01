@@ -3022,6 +3022,13 @@ jobs:
           node r96/qa/r1700/r2089-rewrap-cpu-check.cjs
           node r96/qa/r1700/r2090-mob-turns-cpu-check.cjs
           node r96/qa/r4070/r4070-mob-solid-cpu-check.cjs
+          node r96/qa/r4075/r4075-small-costs-cpu-check.cjs
+          node r96/qa/r4076/r4076-small-costs-2-cpu-check.cjs
+          node r96/qa/r4077/r4077-lag-detail-cpu-check.cjs
+          node r96/qa/r4078/r4078-black-frame-cpu-check.cjs
+          node r96/qa/r4079/r4079-lag-probe-cpu-check.cjs
+          node r96/qa/r4080/r4080-body-lod-cpu-check.cjs
+          node r96/qa/r4081/r4081-veil-cpu-check.cjs
           node r96/qa/r2097/r2097-cpu-check.cjs
           node r96/qa/r1700/r2091-split-draw-cpu-check.cjs
           node r96/qa/r1700/r2092-split-plan-cpu-check.cjs
