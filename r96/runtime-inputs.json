@@ -21200,6 +21200,9 @@
     "map-tier-r4355.js",
     "poise-r4231.js",
     "power-flow-r4230.js",
+    "assets/r1740/decal/p1-crest-dim.webp",
+    "assets/r1740/decal/p1-web-bare.webp",
+    "gatekeeper-fx-r4038.js",
     "small-fights-r4240.js"
   ],
   "mediaPaths": [
@@ -22275,5 +22278,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "5cf3bf95b994edc520000f228d468b64b83f15d15e344899ab6f42116613aa86"
+  "runtimeManifestSHA256": "1c702c70c5e13a22027f6cb2452f44d6bf817d0f2d7fb4bc02a891e460092adf"
 }

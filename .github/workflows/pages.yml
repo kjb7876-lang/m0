@@ -1642,6 +1642,8 @@ jobs:
           node r96/qa/r2576/r2576-hwando-ink-cpu-check.cjs
           node r96/qa/r4036/r4036-cpu-check.cjs
           node r96/qa/r4037/r4037-cpu-check.cjs
+          node r96/qa/r4038/r4038-cpu-check.cjs
+          node r96/qa/r4039/r4039-cpu-check.cjs
           node r96/qa/r2577/r2577-wand-ink-cpu-check.cjs
           # R2578·R2579 무기가 피해와 같은 순간에 닿는다(느린 화면, 빠른 공격 간격에서도)
           node r96/qa/r2578/r2578-land-on-hit-cpu-check.cjs
@@ -1668,6 +1670,8 @@ jobs:
           node r96/qa/r2910/r2910-persona-leather-cpu-check.cjs
           node r96/qa/r2911/r2911-hem-follow-cpu-check.cjs
           node r96/qa/r2912/r2912-tail-rise-cpu-check.cjs
+          echo slayer,seoha neon,michaela,lauren hunter,persona ego,gunner | tr ' ' '\n' | xargs -P 4 -I{} node r96/qa/r4156/r4156-hero-fend-cpu-check.cjs {}
+          echo slayer,ego michaela gunner neon,lauren | tr ' ' '\n' | xargs -P 4 -I{} node r96/qa/r4156/r4156-head-clear-cpu-check.cjs {}
           node r96/qa/r2913/r2913-seoha-front-cpu-check.cjs
           node r96/qa/r2914/r2914-slayer-front-cpu-check.cjs
           node r96/qa/r2915/r2915-face-to-camera-cpu-check.cjs
@@ -1678,6 +1682,13 @@ jobs:
           node r96/qa/r3100/r3100-first-arrow-cpu-check.cjs
           node r96/qa/r3101/r3101-release-wrist-cpu-check.cjs
           node r96/qa/r3104/r3104-lauren-r-cpu-check.cjs
+          node r96/qa/r4152/r4152-lauren-third-cut-cpu-check.cjs
+          node r96/qa/r4158/r4158-neon-body-cpu-check.cjs
+          node r96/qa/r4158/r4159-three-heroes-body-cpu-check.cjs
+          node r96/qa/r4393/r4393-hunter-volley-cpu-check.cjs
+          node r96/qa/r4394/r4394-hunter-shots-cpu-check.cjs
+          node r96/qa/r4153/r4153-face-after-back-off-cpu-check.cjs
+          node r96/qa/r4154/r4154-slayer-e-cut-cpu-check.cjs
           # R4010 기억사수 새 얼굴(두 눈, 두건과 머리카락, 목, 나머지 몸 그대로, 출처 표기)
           node r96/qa/r4010/r4010-gunner-face-cpu-check.cjs
           # R4140~R4142 전투 화면 크기에서 보이는 온몸 동작(기억사수 반동, 헌터 당김과 놓음, 크게 맞았을 때 비틀거림)
@@ -1842,6 +1853,7 @@ jobs:
           BOSS=fallencomrade node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
           BOSS=messenger node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
           BOSS=balrog node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
+          BOSS=stabilizer node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
           node r96/qa/r4160/chain-cpu-check.cjs
           node r96/qa/r4160/cast-hand-cpu-check.cjs
           node r96/qa/r4160/hand-launch-cpu-check.cjs
@@ -2945,7 +2957,20 @@ jobs:
           node r96/qa/r3958/r3958-cpu-check.cjs
           node r96/qa/r4090/r4090-cpu-check.cjs
           node r96/qa/r4093/r4093-cpu-check.cjs
+          node r96/qa/r4097/r4097-cpu-check.cjs
+          node r96/qa/r4098/r4098-cpu-check.cjs
+          node r96/qa/r4100/r4100-cpu-check.cjs
+          node r96/qa/r4102/r4102-cpu-check.cjs
           node r96/qa/r4103/r4103-cpu-check.cjs
+          node r96/qa/r4104/r4104-cpu-check.cjs
+          node r96/qa/r4105/r4105-cpu-check.cjs
+          node r96/qa/r4107/r4107-cpu-check.cjs
+          node r96/qa/r4108/r4108-cpu-check.cjs
+          node r96/qa/r4109/r4109-cpu-check.cjs
+          node r96/qa/r4110/r4110-cpu-check.cjs
+          node r96/qa/r4111/r4111-cpu-check.cjs
+          node r96/qa/r4112/r4112-cpu-check.cjs
+          node r96/qa/r4113/r4113-cpu-check.cjs
           node r96/qa/r4091/r4091-cpu-check.cjs
           node r96/qa/r4092/r4092-cpu-check.cjs
           node r96/qa/r3959/r3959-cpu-check.cjs
