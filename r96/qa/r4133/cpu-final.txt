@@ -1,0 +1,337 @@
+ok   blizzard: 소리가 난다
+ok   poison: 소리가 난다
+ok   bomb: 소리가 난다
+ok   flood: 소리가 난다
+ok   wisp: 소리가 난다
+ok   nuke: 소리가 난다
+ok   bloodrain: 소리가 난다
+ok   eclipse: 소리가 난다
+ok   filth: 소리가 난다
+ok   plague: 소리가 난다
+ok   confuse: 소리가 난다
+ok   mirage: 소리가 난다
+ok   dread: 소리가 난다
+ok   timeslip: 소리가 난다
+ok   overload: 소리가 난다
+ok   brand: 소리가 난다
+ok   volcano: 소리가 난다
+ok   tornado: 소리가 난다
+ok   storm: 소리가 난다
+ok   meteor: 소리가 난다
+ok   rockfall: 소리가 난다
+ok   quake: 소리가 난다
+ok   blizzard: 한 번에서 다섯 번, 제 소리로
+ok   blizzard: 소리의 가장 센 때가 실제로 닿는 때와 맞는다
+ok   blizzard: 소리끼리 .6초 넘게 떨어진다
+ok   blizzard: 육망성이 뜨는 동안 파일을 미리 받는다
+ok   blizzard: 보스가 쓰러지면 남은 소리가 나지 않는다
+ok   poison: 한 번에서 다섯 번, 제 소리로
+ok   poison: 소리의 가장 센 때가 실제로 닿는 때와 맞는다
+ok   poison: 소리끼리 .6초 넘게 떨어진다
+ok   poison: 육망성이 뜨는 동안 파일을 미리 받는다
+ok   poison: 보스가 쓰러지면 남은 소리가 나지 않는다
+ok   bomb: 한 번에서 다섯 번, 제 소리로
+ok   bomb: 소리의 가장 센 때가 실제로 닿는 때와 맞는다
+ok   bomb: 소리끼리 .6초 넘게 떨어진다
+ok   bomb: 육망성이 뜨는 동안 파일을 미리 받는다
+ok   bomb: 보스가 쓰러지면 남은 소리가 나지 않는다
+ok   flood: 한 번에서 다섯 번, 제 소리로
+ok   flood: 소리의 가장 센 때가 실제로 닿는 때와 맞는다
+ok   flood: 소리끼리 .6초 넘게 떨어진다
+ok   flood: 육망성이 뜨는 동안 파일을 미리 받는다
+ok   flood: 보스가 쓰러지면 남은 소리가 나지 않는다
+ok   wisp: 한 번에서 다섯 번, 제 소리로
+ok   wisp: 소리의 가장 센 때가 실제로 닿는 때와 맞는다
+ok   wisp: 소리끼리 .6초 넘게 떨어진다
+ok   wisp: 육망성이 뜨는 동안 파일을 미리 받는다
+ok   wisp: 보스가 쓰러지면 남은 소리가 나지 않는다
+ok   nuke: 한 번에서 다섯 번, 제 소리로
+ok   nuke: 소리의 가장 센 때가 실제로 닿는 때와 맞는다
+ok   nuke: 소리끼리 .6초 넘게 떨어진다
+ok   nuke: 육망성이 뜨는 동안 파일을 미리 받는다
+ok   nuke: 보스가 쓰러지면 남은 소리가 나지 않는다
+ok   bloodrain: 한 번에서 다섯 번, 제 소리로
+ok   bloodrain: 소리의 가장 센 때가 실제로 닿는 때와 맞는다
+ok   bloodrain: 소리끼리 .6초 넘게 떨어진다
+ok   bloodrain: 육망성이 뜨는 동안 파일을 미리 받는다
+ok   bloodrain: 보스가 쓰러지면 남은 소리가 나지 않는다
+ok   eclipse: 한 번에서 다섯 번, 제 소리로
+ok   eclipse: 소리의 가장 센 때가 실제로 닿는 때와 맞는다
+ok   eclipse: 소리끼리 .6초 넘게 떨어진다
+ok   eclipse: 육망성이 뜨는 동안 파일을 미리 받는다
+ok   eclipse: 보스가 쓰러지면 남은 소리가 나지 않는다
+ok   filth: 한 번에서 다섯 번, 제 소리로
+ok   filth: 소리의 가장 센 때가 실제로 닿는 때와 맞는다
+ok   filth: 소리끼리 .6초 넘게 떨어진다
+ok   filth: 육망성이 뜨는 동안 파일을 미리 받는다
+ok   filth: 보스가 쓰러지면 남은 소리가 나지 않는다
+ok   plague: 한 번에서 다섯 번, 제 소리로
+ok   plague: 소리의 가장 센 때가 실제로 닿는 때와 맞는다
+ok   plague: 소리끼리 .6초 넘게 떨어진다
+ok   plague: 육망성이 뜨는 동안 파일을 미리 받는다
+ok   plague: 보스가 쓰러지면 남은 소리가 나지 않는다
+ok   confuse: 한 번에서 다섯 번, 제 소리로
+ok   confuse: 소리의 가장 센 때가 실제로 닿는 때와 맞는다
+ok   confuse: 소리끼리 .6초 넘게 떨어진다
+ok   confuse: 육망성이 뜨는 동안 파일을 미리 받는다
+ok   confuse: 보스가 쓰러지면 남은 소리가 나지 않는다
+ok   mirage: 한 번에서 다섯 번, 제 소리로
+ok   mirage: 소리의 가장 센 때가 실제로 닿는 때와 맞는다
+ok   mirage: 소리끼리 .6초 넘게 떨어진다
+ok   mirage: 육망성이 뜨는 동안 파일을 미리 받는다
+ok   mirage: 보스가 쓰러지면 남은 소리가 나지 않는다
+ok   dread: 한 번에서 다섯 번, 제 소리로
+ok   dread: 소리의 가장 센 때가 실제로 닿는 때와 맞는다
+ok   dread: 소리끼리 .6초 넘게 떨어진다
+ok   dread: 육망성이 뜨는 동안 파일을 미리 받는다
+ok   dread: 보스가 쓰러지면 남은 소리가 나지 않는다
+ok   timeslip: 한 번에서 다섯 번, 제 소리로
+ok   timeslip: 소리의 가장 센 때가 실제로 닿는 때와 맞는다
+ok   timeslip: 소리끼리 .6초 넘게 떨어진다
+ok   timeslip: 육망성이 뜨는 동안 파일을 미리 받는다
+ok   timeslip: 보스가 쓰러지면 남은 소리가 나지 않는다
+ok   overload: 한 번에서 다섯 번, 제 소리로
+ok   overload: 소리의 가장 센 때가 실제로 닿는 때와 맞는다
+ok   overload: 소리끼리 .6초 넘게 떨어진다
+ok   overload: 육망성이 뜨는 동안 파일을 미리 받는다
+ok   overload: 보스가 쓰러지면 남은 소리가 나지 않는다
+ok   brand: 한 번에서 다섯 번, 제 소리로
+ok   brand: 소리의 가장 센 때가 실제로 닿는 때와 맞는다
+ok   brand: 소리끼리 .6초 넘게 떨어진다
+ok   brand: 육망성이 뜨는 동안 파일을 미리 받는다
+ok   brand: 보스가 쓰러지면 남은 소리가 나지 않는다
+ok   방을 옮기면 남은 소리도 나지 않는다
+ok   blizzard: 첫 한 방에 맞춘 예고음을 한 번 부탁한다
+ok   poison: 첫 한 방에 맞춘 예고음을 한 번 부탁한다
+ok   bomb: 첫 한 방에 맞춘 예고음을 한 번 부탁한다
+ok   flood: 첫 한 방에 맞춘 예고음을 한 번 부탁한다
+ok   wisp: 첫 한 방에 맞춘 예고음을 한 번 부탁한다
+ok   nuke: 소리 자체가 차오르므로 예고음을 겹치지 않는다
+ok   bloodrain: 첫 한 방에 맞춘 예고음을 한 번 부탁한다
+ok   eclipse: 소리 자체가 차오르므로 예고음을 겹치지 않는다
+ok   filth: 첫 한 방에 맞춘 예고음을 한 번 부탁한다
+ok   plague: 첫 한 방에 맞춘 예고음을 한 번 부탁한다
+ok   confuse: 첫 한 방에 맞춘 예고음을 한 번 부탁한다
+ok   mirage: 소리 자체가 차오르므로 예고음을 겹치지 않는다
+ok   dread: 첫 한 방에 맞춘 예고음을 한 번 부탁한다
+ok   timeslip: 첫 한 방에 맞춘 예고음을 한 번 부탁한다
+ok   overload: 첫 한 방에 맞춘 예고음을 한 번 부탁한다
+ok   brand: 소리 자체가 차오르므로 예고음을 겹치지 않는다
+ok   volcano: 첫 한 방에 맞춘 예고음을 한 번 부탁한다
+ok   tornado: 첫 한 방에 맞춘 예고음을 한 번 부탁한다
+ok   storm: 첫 한 방에 맞춘 예고음을 한 번 부탁한다
+ok   meteor: 첫 한 방에 맞춘 예고음을 한 번 부탁한다
+ok   rockfall: 첫 한 방에 맞춘 예고음을 한 번 부탁한다
+ok   quake: 첫 한 방에 맞춘 예고음을 한 번 부탁한다
+ok   절반 아래 둘째 물결도 소리가 난다
+ok   둘째 물결에는 예고음을 더하지 않는다
+ok   poison: 예고음은 재해를 부른 보스에게 붙는다
+ok   dread: 예고음은 재해를 부른 보스에게 붙는다
+ok   volcano: 이미 있던 소리는 그대로
+ok   tornado: 이미 있던 소리는 그대로
+ok   storm: 이미 있던 소리는 그대로
+ok   meteor: 이미 있던 소리는 그대로
+ok   rockfall: 이미 있던 소리는 그대로
+ok   quake: 이미 있던 소리는 그대로
+ok   blizzard: 끄면 예전처럼 조용하다
+ok   poison: 끄면 예전처럼 조용하다
+ok   bomb: 끄면 예전처럼 조용하다
+ok   flood: 끄면 예전처럼 조용하다
+ok   wisp: 끄면 예전처럼 조용하다
+ok   nuke: 끄면 예전처럼 조용하다
+ok   bloodrain: 끄면 예전처럼 조용하다
+ok   eclipse: 끄면 예전처럼 조용하다
+ok   filth: 끄면 예전처럼 조용하다
+ok   plague: 끄면 예전처럼 조용하다
+ok   confuse: 끄면 예전처럼 조용하다
+ok   mirage: 끄면 예전처럼 조용하다
+ok   dread: 끄면 예전처럼 조용하다
+ok   timeslip: 끄면 예전처럼 조용하다
+ok   overload: 끄면 예전처럼 조용하다
+ok   brand: 끄면 예전처럼 조용하다
+ok   blizzard: 소리 표에 있다
+ok   poison: 소리 표에 있다
+ok   bomb: 소리 표에 있다
+ok   flood: 소리 표에 있다
+ok   wisp: 소리 표에 있다
+ok   nuke: 소리 표에 있다
+ok   bloodrain: 소리 표에 있다
+ok   eclipse: 소리 표에 있다
+ok   filth: 소리 표에 있다
+ok   plague: 소리 표에 있다
+ok   confuse: 소리 표에 있다
+ok   mirage: 소리 표에 있다
+ok   dread: 소리 표에 있다
+ok   timeslip: 소리 표에 있다
+ok   overload: 소리 표에 있다
+ok   brand: 소리 표에 있다
+ok   엔진이 소리 표를 비워도 다시 채운다
+ok   모르는 재해에도 던지지 않는다
+ok   예고음 겹이 없어도 소리는 난다
+ok   거듭 나는 소리는 두 장 이상(똑같이 되풀이되지 않게)
+ok   assets/r4133/sfx/blizzard-1.ogg 내용 일치
+ok   assets/r4133/sfx/blizzard-1.ogg 대규칙 안(낮은 쿵, 날카로움, 삑, 넘침, 뚝 끊김 없음)
+ok   assets/r4133/sfx/blizzard-1.ogg 출처가 적혀 있다
+ok   assets/r4133/sfx/blizzard-2.ogg 내용 일치
+ok   assets/r4133/sfx/blizzard-2.ogg 대규칙 안(낮은 쿵, 날카로움, 삑, 넘침, 뚝 끊김 없음)
+ok   assets/r4133/sfx/blizzard-2.ogg 출처가 적혀 있다
+ok   assets/r4133/sfx/poison-1.ogg 내용 일치
+ok   assets/r4133/sfx/poison-1.ogg 대규칙 안(낮은 쿵, 날카로움, 삑, 넘침, 뚝 끊김 없음)
+ok   assets/r4133/sfx/poison-1.ogg 출처가 적혀 있다
+ok   assets/r4133/sfx/poison-2.ogg 내용 일치
+ok   assets/r4133/sfx/poison-2.ogg 대규칙 안(낮은 쿵, 날카로움, 삑, 넘침, 뚝 끊김 없음)
+ok   assets/r4133/sfx/poison-2.ogg 출처가 적혀 있다
+ok   assets/r4133/sfx/bomb-1.ogg 내용 일치
+ok   assets/r4133/sfx/bomb-1.ogg 대규칙 안(낮은 쿵, 날카로움, 삑, 넘침, 뚝 끊김 없음)
+ok   assets/r4133/sfx/bomb-1.ogg 출처가 적혀 있다
+ok   assets/r4133/sfx/bomb-2.ogg 내용 일치
+ok   assets/r4133/sfx/bomb-2.ogg 대규칙 안(낮은 쿵, 날카로움, 삑, 넘침, 뚝 끊김 없음)
+ok   assets/r4133/sfx/bomb-2.ogg 출처가 적혀 있다
+ok   assets/r4133/sfx/flood-1.ogg 내용 일치
+ok   assets/r4133/sfx/flood-1.ogg 대규칙 안(낮은 쿵, 날카로움, 삑, 넘침, 뚝 끊김 없음)
+ok   assets/r4133/sfx/flood-1.ogg 출처가 적혀 있다
+ok   assets/r4133/sfx/flood-2.ogg 내용 일치
+ok   assets/r4133/sfx/flood-2.ogg 대규칙 안(낮은 쿵, 날카로움, 삑, 넘침, 뚝 끊김 없음)
+ok   assets/r4133/sfx/flood-2.ogg 출처가 적혀 있다
+ok   assets/r4133/sfx/wisp-1.ogg 내용 일치
+ok   assets/r4133/sfx/wisp-1.ogg 대규칙 안(낮은 쿵, 날카로움, 삑, 넘침, 뚝 끊김 없음)
+ok   assets/r4133/sfx/wisp-1.ogg 출처가 적혀 있다
+ok   assets/r4133/sfx/wisp-2.ogg 내용 일치
+ok   assets/r4133/sfx/wisp-2.ogg 대규칙 안(낮은 쿵, 날카로움, 삑, 넘침, 뚝 끊김 없음)
+ok   assets/r4133/sfx/wisp-2.ogg 출처가 적혀 있다
+ok   assets/r4133/sfx/wisp-3.ogg 내용 일치
+ok   assets/r4133/sfx/wisp-3.ogg 대규칙 안(낮은 쿵, 날카로움, 삑, 넘침, 뚝 끊김 없음)
+ok   assets/r4133/sfx/wisp-3.ogg 출처가 적혀 있다
+ok   assets/r4133/sfx/nukeRise-1.ogg 내용 일치
+ok   assets/r4133/sfx/nukeRise-1.ogg 대규칙 안(낮은 쿵, 날카로움, 삑, 넘침, 뚝 끊김 없음)
+ok   assets/r4133/sfx/nukeRise-1.ogg 출처가 적혀 있다
+ok   assets/r4133/sfx/nuke-1.ogg 내용 일치
+ok   assets/r4133/sfx/nuke-1.ogg 대규칙 안(낮은 쿵, 날카로움, 삑, 넘침, 뚝 끊김 없음)
+ok   assets/r4133/sfx/nuke-1.ogg 출처가 적혀 있다
+ok   assets/r4133/sfx/bloodrain-1.ogg 내용 일치
+ok   assets/r4133/sfx/bloodrain-1.ogg 대규칙 안(낮은 쿵, 날카로움, 삑, 넘침, 뚝 끊김 없음)
+ok   assets/r4133/sfx/bloodrain-1.ogg 출처가 적혀 있다
+ok   assets/r4133/sfx/bloodrain-2.ogg 내용 일치
+ok   assets/r4133/sfx/bloodrain-2.ogg 대규칙 안(낮은 쿵, 날카로움, 삑, 넘침, 뚝 끊김 없음)
+ok   assets/r4133/sfx/bloodrain-2.ogg 출처가 적혀 있다
+ok   assets/r4133/sfx/bloodrain-3.ogg 내용 일치
+ok   assets/r4133/sfx/bloodrain-3.ogg 대규칙 안(낮은 쿵, 날카로움, 삑, 넘침, 뚝 끊김 없음)
+ok   assets/r4133/sfx/bloodrain-3.ogg 출처가 적혀 있다
+ok   assets/r4133/sfx/eclipse-1.ogg 내용 일치
+ok   assets/r4133/sfx/eclipse-1.ogg 대규칙 안(낮은 쿵, 날카로움, 삑, 넘침, 뚝 끊김 없음)
+ok   assets/r4133/sfx/eclipse-1.ogg 출처가 적혀 있다
+ok   assets/r4133/sfx/filth-1.ogg 내용 일치
+ok   assets/r4133/sfx/filth-1.ogg 대규칙 안(낮은 쿵, 날카로움, 삑, 넘침, 뚝 끊김 없음)
+ok   assets/r4133/sfx/filth-1.ogg 출처가 적혀 있다
+ok   assets/r4133/sfx/filth-2.ogg 내용 일치
+ok   assets/r4133/sfx/filth-2.ogg 대규칙 안(낮은 쿵, 날카로움, 삑, 넘침, 뚝 끊김 없음)
+ok   assets/r4133/sfx/filth-2.ogg 출처가 적혀 있다
+ok   assets/r4133/sfx/filth-3.ogg 내용 일치
+ok   assets/r4133/sfx/filth-3.ogg 대규칙 안(낮은 쿵, 날카로움, 삑, 넘침, 뚝 끊김 없음)
+ok   assets/r4133/sfx/filth-3.ogg 출처가 적혀 있다
+ok   assets/r4133/sfx/plague-1.ogg 내용 일치
+ok   assets/r4133/sfx/plague-1.ogg 대규칙 안(낮은 쿵, 날카로움, 삑, 넘침, 뚝 끊김 없음)
+ok   assets/r4133/sfx/plague-1.ogg 출처가 적혀 있다
+ok   assets/r4133/sfx/plague-2.ogg 내용 일치
+ok   assets/r4133/sfx/plague-2.ogg 대규칙 안(낮은 쿵, 날카로움, 삑, 넘침, 뚝 끊김 없음)
+ok   assets/r4133/sfx/plague-2.ogg 출처가 적혀 있다
+ok   assets/r4133/sfx/plague-3.ogg 내용 일치
+ok   assets/r4133/sfx/plague-3.ogg 대규칙 안(낮은 쿵, 날카로움, 삑, 넘침, 뚝 끊김 없음)
+ok   assets/r4133/sfx/plague-3.ogg 출처가 적혀 있다
+ok   assets/r4133/sfx/confuse-1.ogg 내용 일치
+ok   assets/r4133/sfx/confuse-1.ogg 대규칙 안(낮은 쿵, 날카로움, 삑, 넘침, 뚝 끊김 없음)
+ok   assets/r4133/sfx/confuse-1.ogg 출처가 적혀 있다
+ok   assets/r4133/sfx/confuse-2.ogg 내용 일치
+ok   assets/r4133/sfx/confuse-2.ogg 대규칙 안(낮은 쿵, 날카로움, 삑, 넘침, 뚝 끊김 없음)
+ok   assets/r4133/sfx/confuse-2.ogg 출처가 적혀 있다
+ok   assets/r4133/sfx/mirage-1.ogg 내용 일치
+ok   assets/r4133/sfx/mirage-1.ogg 대규칙 안(낮은 쿵, 날카로움, 삑, 넘침, 뚝 끊김 없음)
+ok   assets/r4133/sfx/mirage-1.ogg 출처가 적혀 있다
+ok   assets/r4133/sfx/mirage-2.ogg 내용 일치
+ok   assets/r4133/sfx/mirage-2.ogg 대규칙 안(낮은 쿵, 날카로움, 삑, 넘침, 뚝 끊김 없음)
+ok   assets/r4133/sfx/mirage-2.ogg 출처가 적혀 있다
+ok   assets/r4133/sfx/dread-1.ogg 내용 일치
+ok   assets/r4133/sfx/dread-1.ogg 대규칙 안(낮은 쿵, 날카로움, 삑, 넘침, 뚝 끊김 없음)
+ok   assets/r4133/sfx/dread-1.ogg 출처가 적혀 있다
+ok   assets/r4133/sfx/dread-2.ogg 내용 일치
+ok   assets/r4133/sfx/dread-2.ogg 대규칙 안(낮은 쿵, 날카로움, 삑, 넘침, 뚝 끊김 없음)
+ok   assets/r4133/sfx/dread-2.ogg 출처가 적혀 있다
+ok   assets/r4133/sfx/dreadBig-1.ogg 내용 일치
+ok   assets/r4133/sfx/dreadBig-1.ogg 대규칙 안(낮은 쿵, 날카로움, 삑, 넘침, 뚝 끊김 없음)
+ok   assets/r4133/sfx/dreadBig-1.ogg 출처가 적혀 있다
+ok   assets/r4133/sfx/timeslip-1.ogg 내용 일치
+ok   assets/r4133/sfx/timeslip-1.ogg 대규칙 안(낮은 쿵, 날카로움, 삑, 넘침, 뚝 끊김 없음)
+ok   assets/r4133/sfx/timeslip-1.ogg 출처가 적혀 있다
+ok   assets/r4133/sfx/timeslip-2.ogg 내용 일치
+ok   assets/r4133/sfx/timeslip-2.ogg 대규칙 안(낮은 쿵, 날카로움, 삑, 넘침, 뚝 끊김 없음)
+ok   assets/r4133/sfx/timeslip-2.ogg 출처가 적혀 있다
+ok   assets/r4133/sfx/overload-1.ogg 내용 일치
+ok   assets/r4133/sfx/overload-1.ogg 대규칙 안(낮은 쿵, 날카로움, 삑, 넘침, 뚝 끊김 없음)
+ok   assets/r4133/sfx/overload-1.ogg 출처가 적혀 있다
+ok   assets/r4133/sfx/overload-2.ogg 내용 일치
+ok   assets/r4133/sfx/overload-2.ogg 대규칙 안(낮은 쿵, 날카로움, 삑, 넘침, 뚝 끊김 없음)
+ok   assets/r4133/sfx/overload-2.ogg 출처가 적혀 있다
+ok   assets/r4133/sfx/brand-1.ogg 내용 일치
+ok   assets/r4133/sfx/brand-1.ogg 대규칙 안(낮은 쿵, 날카로움, 삑, 넘침, 뚝 끊김 없음)
+ok   assets/r4133/sfx/brand-1.ogg 출처가 적혀 있다
+ok   assets/r4133/sfx/brand-2.ogg 내용 일치
+ok   assets/r4133/sfx/brand-2.ogg 대규칙 안(낮은 쿵, 날카로움, 삑, 넘침, 뚝 끊김 없음)
+ok   assets/r4133/sfx/brand-2.ogg 출처가 적혀 있다
+ok   모두 합쳐 700KB 아래
+ok   같은 파일을 두 번 쓰지 않는다
+ok   blizzard: 재해 음량(보스 공격과 영웅 피격 아래)
+ok   poison: 재해 음량(보스 공격과 영웅 피격 아래)
+ok   bomb: 재해 음량(보스 공격과 영웅 피격 아래)
+ok   flood: 재해 음량(보스 공격과 영웅 피격 아래)
+ok   wisp: 재해 음량(보스 공격과 영웅 피격 아래)
+ok   nuke: 재해 음량(보스 공격과 영웅 피격 아래)
+ok   bloodrain: 재해 음량(보스 공격과 영웅 피격 아래)
+ok   eclipse: 재해 음량(보스 공격과 영웅 피격 아래)
+ok   filth: 재해 음량(보스 공격과 영웅 피격 아래)
+ok   plague: 재해 음량(보스 공격과 영웅 피격 아래)
+ok   confuse: 재해 음량(보스 공격과 영웅 피격 아래)
+ok   mirage: 재해 음량(보스 공격과 영웅 피격 아래)
+ok   dread: 재해 음량(보스 공격과 영웅 피격 아래)
+ok   timeslip: 재해 음량(보스 공격과 영웅 피격 아래)
+ok   overload: 재해 음량(보스 공격과 영웅 피격 아래)
+ok   brand: 재해 음량(보스 공격과 영웅 피격 아래)
+ok   r4133Blizzard: 붐벼도 들어온다(영웅 타격보다 위, 보스 공격과 영웅 피격보다 아래)
+ok   r4133Poison: 붐벼도 들어온다(영웅 타격보다 위, 보스 공격과 영웅 피격보다 아래)
+ok   r4133Bomb: 붐벼도 들어온다(영웅 타격보다 위, 보스 공격과 영웅 피격보다 아래)
+ok   r4133Flood: 붐벼도 들어온다(영웅 타격보다 위, 보스 공격과 영웅 피격보다 아래)
+ok   r4133Wisp: 붐벼도 들어온다(영웅 타격보다 위, 보스 공격과 영웅 피격보다 아래)
+ok   r4133Nuke: 붐벼도 들어온다(영웅 타격보다 위, 보스 공격과 영웅 피격보다 아래)
+ok   r4133Bloodrain: 붐벼도 들어온다(영웅 타격보다 위, 보스 공격과 영웅 피격보다 아래)
+ok   r4133Eclipse: 붐벼도 들어온다(영웅 타격보다 위, 보스 공격과 영웅 피격보다 아래)
+ok   r4133Filth: 붐벼도 들어온다(영웅 타격보다 위, 보스 공격과 영웅 피격보다 아래)
+ok   r4133Plague: 붐벼도 들어온다(영웅 타격보다 위, 보스 공격과 영웅 피격보다 아래)
+ok   r4133Confuse: 붐벼도 들어온다(영웅 타격보다 위, 보스 공격과 영웅 피격보다 아래)
+ok   r4133Mirage: 붐벼도 들어온다(영웅 타격보다 위, 보스 공격과 영웅 피격보다 아래)
+ok   r4133Dread: 붐벼도 들어온다(영웅 타격보다 위, 보스 공격과 영웅 피격보다 아래)
+ok   r4133Timeslip: 붐벼도 들어온다(영웅 타격보다 위, 보스 공격과 영웅 피격보다 아래)
+ok   r4133Overload: 붐벼도 들어온다(영웅 타격보다 위, 보스 공격과 영웅 피격보다 아래)
+ok   r4133Brand: 붐벼도 들어온다(영웅 타격보다 위, 보스 공격과 영웅 피격보다 아래)
+ok   r4133NukeRise: 붐벼도 들어온다(영웅 타격보다 위, 보스 공격과 영웅 피격보다 아래)
+ok   r4133DreadBig: 붐벼도 들어온다(영웅 타격보다 위, 보스 공격과 영웅 피격보다 아래)
+ok   r3290Volcano: 붐벼도 들어온다(영웅 타격보다 위, 보스 공격과 영웅 피격보다 아래)
+ok   r3295Quake: 붐벼도 들어온다(영웅 타격보다 위, 보스 공격과 영웅 피격보다 아래)
+ok   r4133Poison: 적중음이 몰려도 들이고, 적중음의 제한은 그대로다
+ok   r4133Nuke: 적중음이 몰려도 들이고, 적중음의 제한은 그대로다
+ok   r3290Volcano: 적중음이 몰려도 들이고, 적중음의 제한은 그대로다
+ok   심장의 마지막 큰 박동도 같은 줄
+ok   태그 한 번
+ok   disaster-sound-r4133.js 사본 같음
+ok   disaster-r330.js 사본 같음
+ok   sfx-mix-r993.js 사본 같음
+ok   공개판 확인 목록
+ok   CI 줄
+ok   배포 목록에 새 파일
+ok   네 자리가 꽉 차도 재해 소리가 나고 나머지 넷은 그대로 울린다
+ok   재해 자리는 둘까지
+ok   셋째 재해 소리는 가장 먼저 난 재해 소리의 자리를 받는다
+ok   중요한 소리가 들어와도 재해 소리는 밀려나지 않고, 모두 여섯을 넘지 않는다
+ok   재해 소리 둘이 울려도 나머지 네 자리는 모두 쓸 수 있다
+ok   나머지의 동시 네 소리 제한은 그대로다
+ok   몹 피격음의 붐빔 계산에 재해 소리를 넣지 않는다
+ok   소리를 끄면 재해 소리도 멈춘다
+R4133 CPU: 336/336 통과

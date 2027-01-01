@@ -6271,7 +6271,7 @@ const STORY_PXF_DATA=Object.freeze([{"key":"claw-magic","path":"assets/pxf-baked
 /* SFX-only conditioning/mix. Original audio bytes and narration retain
  * their original paths. BGM is controlled by its separate adapter. Original pitch/rate is unchanged. */
 (()=>{'use strict';
- const MAX=4,CACHE_BYTES=12*1024*1024,CACHE_ENTRIES=12,rate=1,busGain=.78,peakLimit=.84;
+ const ASIDE=/^r4133/,MAX=4,CACHE_BYTES=12*1024*1024,CACHE_ENTRIES=12,rate=1,busGain=.78,peakLimit=.84;
  const roles=Object.freeze({attack:{gain:.30,cutoff:3400,duration:.65},enemyHit:{gain:.17,cutoff:3000,duration:.45},hurt:{gain:.34,cutoff:2600,duration:.7},special:{gain:.30,cutoff:3800,duration:1.2},blink:{gain:.22,cutoff:3300,duration:.5},dodge:{gain:.22,cutoff:3300,duration:.5},parry:{gain:.25,cutoff:4400,duration:.65},ego:{gain:.24,cutoff:3600,duration:1.1},awake:{gain:.28,cutoff:4000,duration:1.5},clear:{gain:.23,cutoff:3600,duration:1.1},upgrade:{gain:.23,cutoff:3600,duration:1.0},boss:{gain:.32,cutoff:2500,duration:1.7}});
  const aliases={rc141TreeWeapon5:'attack',rc141TimeAwakening5:'awake',rc141KairoTick5:'ego',rc141ResonanceEnergy5:'ego'},roleDef=kind=>roles[aliases[kind]||kind]||roles.special;
  const cache=new Map(),onsets=new WeakMap(),audit=[],stats={conditioned:0,cacheHits:0,cacheBytes:0,evictions:0,played:0,throttled:0,stolen:0,mutedWhileLoading:0,activePeak:0,conditioningFallback:0,rungOut:0};let bus=null,busContext=null,generation=0,serial=0;
@@ -6304,9 +6304,9 @@ const STORY_PXF_DATA=Object.freeze([{"key":"claw-magic","path":"assets/pxf-baked
   const baseKind=aliases[kind]||kind,coolKey=/^r412[348]|^r4131/.test(kind)?kind:baseKind/* R4124·R4128: 보스 소리·발소리·예고음은 저마다 제 간격 */,profiles=soundProfiles[kind]||[];if(!profiles.length)return;const index=soundSerial[baseKind]=(soundSerial[baseKind]||0)+1;const now=performance.now()/1000,minGap=baseKind==='enemyHit'?Math.max(.08,Math.min(.28,finite(HEROES[player?.hero]?.interval,.4)*.45)):baseKind==='attack'?.20:baseKind==='hurt'?.30:baseKind==='awake'?1.8:kind==='swHeal'?.85:kind.startsWith('swEnemy')?.8:kind.startsWith('r713_')?.12:.38;if(now<(sfxCooldown.get(coolKey)||0)){audioStats.throttled++;stats.throttled++;return;}sfxCooldown.set(coolKey,now+minGap);
   const row=profiles[(index-1)%profiles.length],at=time,transport=audioContext,raw=await audioBuffer(row.path);if(!raw||transport!==audioContext||!audioUnlocked||transport.state!=='running'||token!==generation||document.hidden||!settings.sound||settings.volume<=0||modal&&!allowModal||key!==layerKey()||time-at>.6){stats.mutedWhileLoading++;return;}
   const mix713=window.__STORYWORLD_SFX_MIX_R993__;
-  const priority=(mix713?.enabled?.()?mix713.category(kind)?.inPrio:null)??{awake:10,hurt:9,parry:8,dodge:7,blink:7,special:6,boss:8,attack:4,enemyHit:2}[baseKind]??4,live=sfxLive.filter(v=>!v.stopping);
-  if(sfxLive.length>=MAX+(priority>=7?2:1)){audioStats.throttled++;stats.throttled++;return;}
-  if(live.length>=MAX){const low=live.reduce((a,b)=>a.priority<=b.priority?a:b);if(low.priority>priority||sfxLive.filter(v=>v.stopping).length>=(priority>=7?2:1)){audioStats.throttled++;stats.throttled++;return;}if(!ringOut(low))release(low);stats.stolen++;}
+  const priority=(mix713?.enabled?.()?mix713.category(kind)?.inPrio:null)??{awake:10,hurt:9,parry:8,dodge:7,blink:7,special:6,boss:8,attack:4,enemyHit:2}[baseKind]??4,aside=ASIDE.test(kind),seats=aside?2:MAX,pool=sfxLive.filter(v=>ASIDE.test(v.kind)===aside)/* R4133: 재해 소리는 네 자리 밖의 제 자리 둘을 쓴다(영웅 타격음을 밀어내지 않게) */,live=pool.filter(v=>!v.stopping);
+  if(pool.length>=seats+(priority>=7?2:1)){audioStats.throttled++;stats.throttled++;return;}
+  if(live.length>=seats){const low=live.reduce((a,b)=>a.priority<=b.priority?a:b);if(low.priority>priority||pool.filter(v=>v.stopping).length>=(priority>=7?2:1)){audioStats.throttled++;stats.throttled++;return;}if(!ringOut(low))release(low);stats.stolen++;}
   const def=roleDef(kind),buffer=condition(raw,kind),source=audioContext.createBufferSource(),gain=audioContext.createGain(),level=clamp(settings.volume,0,1)*coopGainR62*clamp(finite(row.gain,1),0,1)*def.gain,current=audioContext.currentTime;
   source.buffer=buffer;if(source.playbackRate)source.playbackRate.value=rate;const attackEnd=Math.min(.006,buffer.duration*.25),releaseStart=Math.max(attackEnd,buffer.duration-.035);gain.gain.setValueAtTime(0,current);gain.gain.linearRampToValueAtTime(level,current+attackEnd);gain.gain.setValueAtTime(level,current+releaseStart);gain.gain.linearRampToValueAtTime(0,current+buffer.duration);source.connect(gain);gain.connect(window.__STORYWORLD_SOUND_SPACE_R4120__?.join?.(gain,ensureBus(),kind,spotR4121,masterGain)||ensureBus());const playing={source,gain,priority,kind,stopping:false,id:++serial,level,at:current,rise:attackEnd};sfxLive.push(playing);source.onended=()=>{const i=sfxLive.indexOf(playing);if(i>=0)sfxLive.splice(i,1);try{source.disconnect();gain.disconnect();}catch(_){}};source.start(current);audioStats.played++;stats.played++;stats.activePeak=Math.max(stats.activePeak,sfxLive.filter(v=>!v.stopping).length);log({kind:'play',role:kind,path:row.path,level,busGain,rate,priority,id:playing.id,active:sfxLive.filter(v=>!v.stopping).length,at:time});
  };
@@ -14235,6 +14235,7 @@ function worldArtR74(profile){
 <script src="./sound-space-r4120.js"></script>
 <script src="./mob-cry-r4127.js"></script>
 <script src="./strike-weight-r4128.js"></script>
+<script src="./disaster-sound-r4133.js"></script>
 <script src="./death-retry-r3958.js"></script>
 <script src="./envy-glass-r1343.js"></script>
 <script src="./dots-fx-r1359.js"></script>

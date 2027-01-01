@@ -86048,6 +86048,191 @@
       "sha256": "281d7191bcd56888b5cc7f9a9f62c98e4eeb6555c85a438c4db92b1864d17f9d"
     },
     {
+      "path": "assets/r4133/sfx/blizzard-1.ogg",
+      "bytes": 7756,
+      "sha256": "4e1cb150045b1f459ba2220abb68590816481bbdbff851a3f7450c20c6b6b759"
+    },
+    {
+      "path": "assets/r4133/sfx/blizzard-2.ogg",
+      "bytes": 6981,
+      "sha256": "f10d27983a9a4174a90eae5b8883a9bbda6abeb633a92c801be27a22d40b8cbb"
+    },
+    {
+      "path": "assets/r4133/sfx/bloodrain-1.ogg",
+      "bytes": 6878,
+      "sha256": "0c120b2f1ea36a03e33c5a672633d7d7ff4195a125d3d0c96542d3c123108c5f"
+    },
+    {
+      "path": "assets/r4133/sfx/bloodrain-2.ogg",
+      "bytes": 6766,
+      "sha256": "7c686ca6b1c99744eb6a4e602a1b3d3509034f7c17aba41f010cec3796a9b5fb"
+    },
+    {
+      "path": "assets/r4133/sfx/bloodrain-3.ogg",
+      "bytes": 6797,
+      "sha256": "648edeb82e712a75c4249c837e54dc1c836b9500eb72fb86c9bfc44522be5967"
+    },
+    {
+      "path": "assets/r4133/sfx/bomb-1.ogg",
+      "bytes": 7054,
+      "sha256": "78f282d436289d9224ccc1f18f2fbc53ff947cb04e809129ce5e1ef6e0b2ab2b"
+    },
+    {
+      "path": "assets/r4133/sfx/bomb-2.ogg",
+      "bytes": 7084,
+      "sha256": "fa0751e8cd8cf0e60b746f387d775778afa7f256a2de0cca62798e80a3f88caf"
+    },
+    {
+      "path": "assets/r4133/sfx/brand-1.ogg",
+      "bytes": 7102,
+      "sha256": "41a7623c600160202681c8d73a4dead6b4eb383483d8f0c11a6cf78286b67304"
+    },
+    {
+      "path": "assets/r4133/sfx/brand-2.ogg",
+      "bytes": 7162,
+      "sha256": "776e7c8e7b8b26321acf60cf850343e2c90102bda8bb7fb6f9212738628be874"
+    },
+    {
+      "path": "assets/r4133/sfx/confuse-1.ogg",
+      "bytes": 6337,
+      "sha256": "f932b558a8af34027433a4451df57dc01172298fa37bc4f9a969b7c875eba04a"
+    },
+    {
+      "path": "assets/r4133/sfx/confuse-2.ogg",
+      "bytes": 6355,
+      "sha256": "9901d6a5ae50daa177684b30777c446ec66f82928381414ba5e3d4eaa91bc1b7"
+    },
+    {
+      "path": "assets/r4133/sfx/dread-1.ogg",
+      "bytes": 4707,
+      "sha256": "3c4b7efcdce6c40efae0ec0e5de5b70fa895d4776125cbb0df5b5757b440a0d1"
+    },
+    {
+      "path": "assets/r4133/sfx/dread-2.ogg",
+      "bytes": 4728,
+      "sha256": "1e602d633c862291c22b228eadb10f664510728027814968291b0b14c4658e67"
+    },
+    {
+      "path": "assets/r4133/sfx/dreadBig-1.ogg",
+      "bytes": 5681,
+      "sha256": "d63c9591086e8b77cc91c8bd39c57866a2c6ebeb4f8490c0fa3f018473ac51d4"
+    },
+    {
+      "path": "assets/r4133/sfx/eclipse-1.ogg",
+      "bytes": 7190,
+      "sha256": "3e8642a625b04ff55c08dfb79a2664f40ffc83c3c90d8b8c3cbfb5d6ff6eff42"
+    },
+    {
+      "path": "assets/r4133/sfx/filth-1.ogg",
+      "bytes": 5959,
+      "sha256": "9851032e6b17f14e9dc5048e5e2f5a4139e5b6a21ed7d957366e18cc96ec3874"
+    },
+    {
+      "path": "assets/r4133/sfx/filth-2.ogg",
+      "bytes": 5973,
+      "sha256": "db0838a5ded4853eaa9c9047eb2eb1ef6610229e0c3f0e5cf6b6c8dffe3fdd79"
+    },
+    {
+      "path": "assets/r4133/sfx/filth-3.ogg",
+      "bytes": 5980,
+      "sha256": "6d5c9ccb48bcc6c5039b57f1540881d9ba1e7e99bc91da34c5a47c0aa83eb939"
+    },
+    {
+      "path": "assets/r4133/sfx/flood-1.ogg",
+      "bytes": 6821,
+      "sha256": "fcc3fd7c237fe551970bee5026d0c24efaf16c9e86e0f6db319ad5295fd165e9"
+    },
+    {
+      "path": "assets/r4133/sfx/flood-2.ogg",
+      "bytes": 6822,
+      "sha256": "cc41a50ef30255a9f5efb3306d6c12ff6a750fd2a20cc336f6cb0aab304c5334"
+    },
+    {
+      "path": "assets/r4133/sfx/index.json",
+      "bytes": 28602,
+      "sha256": "0b3fb53e6910eb4cb4233e9b1172f7d83b9d77f3d0c4dce446e955928c7b80ea"
+    },
+    {
+      "path": "assets/r4133/sfx/mirage-1.ogg",
+      "bytes": 6977,
+      "sha256": "daf8669523caf51b40416ad9668d1e7304d2670986082061b98d2d7dd2abb2ea"
+    },
+    {
+      "path": "assets/r4133/sfx/mirage-2.ogg",
+      "bytes": 7141,
+      "sha256": "8cb4610cca2d5924cb63239fef3af8e47bf63166e0a11fdfbe4c63c2281cc6af"
+    },
+    {
+      "path": "assets/r4133/sfx/nuke-1.ogg",
+      "bytes": 6605,
+      "sha256": "9a7e96a0dd0f32a593519a80901facf2796bd10bc001ec69ccb79dfdad367244"
+    },
+    {
+      "path": "assets/r4133/sfx/nukeRise-1.ogg",
+      "bytes": 7189,
+      "sha256": "c87e2727d8414d03973963da229a71d9518a64b64c1ca15eeb7a17176954ab64"
+    },
+    {
+      "path": "assets/r4133/sfx/overload-1.ogg",
+      "bytes": 6124,
+      "sha256": "c125277fa3f717008b8414f04c8f600416594de07f49f323eb151cb77f2d944d"
+    },
+    {
+      "path": "assets/r4133/sfx/overload-2.ogg",
+      "bytes": 6045,
+      "sha256": "25f7a26351405b5a7c03aa61b253952862a7fd786d8e24bf1d4761d59ce5e5f7"
+    },
+    {
+      "path": "assets/r4133/sfx/plague-1.ogg",
+      "bytes": 5469,
+      "sha256": "e4e25d44502000616ba9aa5f2fdb6e0397dcf45386a4b9861778d7f8ace92474"
+    },
+    {
+      "path": "assets/r4133/sfx/plague-2.ogg",
+      "bytes": 5463,
+      "sha256": "3f5f71a7fcbd00341d43d7b89470e9a1b44982020a02816d7e49dbed17c26543"
+    },
+    {
+      "path": "assets/r4133/sfx/plague-3.ogg",
+      "bytes": 5454,
+      "sha256": "7b4b737990acbe4b9b5e3ca19576d89c6ee89c33ef6ee230b36132efdcd62b53"
+    },
+    {
+      "path": "assets/r4133/sfx/poison-1.ogg",
+      "bytes": 6854,
+      "sha256": "9b53e424f916c2e85894d3ef9da399b7c8c3daba469ee37019841ac7983906e5"
+    },
+    {
+      "path": "assets/r4133/sfx/poison-2.ogg",
+      "bytes": 6848,
+      "sha256": "c002662a161b57ab414243a7c95c6c7a5f08f1824a627535efb07ddf5745a116"
+    },
+    {
+      "path": "assets/r4133/sfx/timeslip-1.ogg",
+      "bytes": 7083,
+      "sha256": "e5105a266c96211df527d347eeb147646f136a1d38695b922509085fee39f830"
+    },
+    {
+      "path": "assets/r4133/sfx/timeslip-2.ogg",
+      "bytes": 7063,
+      "sha256": "b59feb563b460e6114c500f9084d603e8c070e8388cc4a0483623dafb8b4b784"
+    },
+    {
+      "path": "assets/r4133/sfx/wisp-1.ogg",
+      "bytes": 6419,
+      "sha256": "f611286a952ba97292d0fc6f86c28034b83dea3d9396e6f1ce0a67f1a45c53f6"
+    },
+    {
+      "path": "assets/r4133/sfx/wisp-2.ogg",
+      "bytes": 6396,
+      "sha256": "b52e0408b1a4d139df95e70f643563c94bd47547c40be8aafacdbb3dd2b82ef0"
+    },
+    {
+      "path": "assets/r4133/sfx/wisp-3.ogg",
+      "bytes": 6477,
+      "sha256": "5b77663d9a6e3b8e2797402877df4b658c619403604e9b3c92b5491516679ea4"
+    },
+    {
       "path": "assets/r414/buildings/black-workshop-ruin.webp",
       "bytes": 39582,
       "sha256": "3adfaef07882fec8fbc0f213d65c805e1413982df5ddb77d5b1d645c005ea65e"
@@ -106144,8 +106329,13 @@
     },
     {
       "path": "disaster-r330.js",
-      "bytes": 142448,
-      "sha256": "e431348cd50b5ea597137a2097200bcea0969dd2aaab14c015f26d610e02a8fa"
+      "bytes": 142574,
+      "sha256": "2122e8ac5656a805f5052d39dbffc615b3bf2bcdf1dcf5e9d1b50a2c37b5c0a9"
+    },
+    {
+      "path": "disaster-sound-r4133.js",
+      "bytes": 4695,
+      "sha256": "9f8250f88a9292974f033494668394580a2bce9e32e64724a253402b2dfb4a3f"
     },
     {
       "path": "dist/phase1.js",
@@ -107264,8 +107454,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 6648591,
-      "sha256": "74cf386aec44061836eb3fd185853614c58bcb3876b797c0626969fb282c0d75"
+      "bytes": 6648856,
+      "sha256": "8186ad5b890555da5eb1a9eb5e55e62ba646fd50f2408c8f13359c5883e364a1"
     },
     {
       "path": "ink-chars-r1090.js",
@@ -109054,8 +109244,8 @@
     },
     {
       "path": "sfx-mix-r993.js",
-      "bytes": 18698,
-      "sha256": "9f5d66c55502e064d69bc3dff78dafcc0ab0d1da087333d261a5cbfea8e5cee7"
+      "bytes": 19197,
+      "sha256": "852fabb50c014dd72cea01bd8171db43efc5b4731939eb8e636a35ef30728b3c"
     },
     {
       "path": "sfx-organic-r3295.js",
@@ -109963,9 +110153,9 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 21992,
-  "totalBytes": 3144011756,
-  "webHTMLSha256": "74cf386aec44061836eb3fd185853614c58bcb3876b797c0626969fb282c0d75",
+  "fileCount": 22030,
+  "totalBytes": 3144279683,
+  "webHTMLSha256": "8186ad5b890555da5eb1a9eb5e55e62ba646fd50f2408c8f13359c5883e364a1",
   "largest": [
     {
       "path": "index.html",
