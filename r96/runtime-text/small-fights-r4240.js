@@ -20,6 +20,7 @@ const stats={plans:0,resumed:0,came:0,placed:0,heirs:0,bites:0,errors:0};let las
 const G=(f,d)=>{try{const v=f();return v===undefined?d:v;}catch(_){return d;}},T=()=>G(()=>Number.isFinite(time)?time:0,0);
 const D=()=>window.__STORYWORLD_MOB_DENSITY_R3740__,made=new Map(),zoneOf=id=>{let z=made.get(id);if(!z)made.set(id,z=Object.freeze({...BASE,...(ZONES[id]||{})}));return z;},planOf=r=>on&&r&&D()?.planOf(r)?zoneOf(r.id):null;
 const phaseOf=r=>G(()=>window.__STORYWORLD_WORLD_COMBAT_R78__.state(r).phase,null);
+/* 끝 보스는 boss 가 아니라 midboss 로 적힌 지역이 많다. 문지기(wardChampionR81)만 가운데 방의 중간보스다 */const lord=e=>!!e.boss||!!e.midboss&&!e.wardChampionR81;
 const up=e=>!!e&&e.hp>0&&!e.deadRecorded&&e.spawnState!=='dead',hurtOf=e=>e.hp<e.maxHp,sid=(a,b)=>String(a.id)<String(b.id)?-1:1;
 const plans=new WeakMap(),waiting=new WeakSet(),spare=new WeakMap(),shine=new WeakMap();/* spare: 나서지 않는 몹 → 물려받을 몹 */
 /* 막 걸어 들어오는 적인가 0~1: 몸빛(R3580)이 읽어 어두운 바닥에서도 보이게 밝힌다. 곁에 닿으면 1초에 걸쳐 꺼진다 */
@@ -39,19 +40,19 @@ function begin(r,rows,z,lead){const {bouts,kept,rest,champs}=pick(rows.filter(e=
  for(const v of q){v.e.spawnState='hidden';v.e.attack=null;waiting.add(v.e);}
  rest.forEach((e,i)=>{const h=heirs[i%heirs.length];if(!h)return;e.spawnState='hidden';e.attack=null;waiting.add(e);spare.set(e,h);});
  const g=r.exploration?.worldWardR81?.gatherAnchor||r.enemies[0];plans.set(r,{z,q,bouts:bouts.length,c:{x:g.x,y:g.y},spot:null,k:0,next:0,asked:null,pair:0,walk:new Map(),from:null,turn:1,known:new WeakSet(r.enemies)});stats.plans++;}
-const ranks=r=>r.enemies.filter(e=>up(e)&&!waiting.has(e)&&e.spawnState==='active'&&!e.boss&&!(e.midboss&&!e.wardChampionR81)&&!e.r61Summoned&&!e.r61Clone);
+const ranks=r=>r.enemies.filter(e=>up(e)&&!waiting.has(e)&&e.spawnState==='active'&&!lord(e)&&!e.r61Summoned&&!e.r61Clone);
 function onRally(r,rows){const z=planOf(r);if(!z)return false;try{begin(r,rows,z,rows.length<=z.most?rows:[]);return true;}catch(e){fail(e);free(r);return false;}}
 /* 이어하기: 다친 적과 곁의 적 셋까지는 그대로 서 있고 나머지로 다시 판을 짠다 */
 function resume(r,rows){const z=planOf(r);if(!z)return false;try{const h=player,d=e=>Math.hypot(e.x-h.x,e.y-h.y),near=rows.filter(e=>e.spawnState==='active'&&(hurtOf(e)||d(e)<=9)).sort((a,b)=>hurtOf(b)-hurtOf(a)||d(a)-d(b)).slice(0,z.most);
  begin(r,rows,z,rows.length<=z.most?rows:near);stats.resumed++;return true;}catch(e){fail(e);free(r);return false;}}
 function free(r){plans.delete(r);for(const e of r?.enemies||[])if(waiting.has(e)){waiting.delete(e);spare.delete(e);if(up(e)&&e.spawnState==='hidden')e.spawnState='active';}}
 /* 이어받을 몹이 다른 까닭으로 사라졌으면 남은 몹에게 넘긴다 */
-function relink(r){for(const e of r.enemies)if(spare.has(e)&&!up(spare.get(e))){const h=r.enemies.find(o=>up(o)&&!spare.has(o)&&!o.boss&&o!==e);if(h)spare.set(e,h);else{spare.delete(e);waiting.delete(e);if(e.spawnState==='hidden')e.spawnState='active';}}}
+function relink(r){for(const e of r.enemies)if(spare.has(e)&&!up(spare.get(e))){const h=r.enemies.find(o=>up(o)&&!spare.has(o)&&!lord(o)&&o!==e);if(h)spare.set(e,h);else{spare.delete(e);waiting.delete(e);if(e.spawnState==='hidden')e.spawnState='active';}}}
 function lively(r,dt){const z=planOf(r);if(!z||!(dt>0)||dt>1||G(()=>loading||modal,false))return;const ph=phaseOf(r);if(!(ph==='rally'&&plans.has(r)||ph==='boss'))return;
- for(const e of r.enemies)if(up(e)&&e.spawnState==='active'&&!e.boss&&!e.r61Clone&&!(e.attack)&&e.cd>.25)e.cd=Math.max(.25,e.cd-dt*(z.brisk-1));}
+ for(const e of r.enemies)if(up(e)&&e.spawnState==='active'&&!lord(e)&&!e.r61Clone&&!(e.attack)&&e.cd>.25)e.cd=Math.max(.25,e.cd-dt*(z.brisk-1));}
 const biteOf=(r,z)=>(r.difficultyR63==='hard'||r.difficultyR63==='hell')?z.hard:z.bite;
 function biter(r,src){if(!src||typeof src!=='object')return null;if(r.enemies.includes(src))return src;const o=src.owner??src.attacker??src.enemy;if(o&&typeof o==='object')return o;const id=typeof o==='string'?o:src.ownerId??src.enemyId??src.id;return r.enemies.find(e=>e.id===id)||null;}
-if(typeof hurt==='function'){const base=hurt;hurt=function(v,src,...a){try{const r=G(()=>room,null),z=planOf(r);if(z&&Number.isFinite(v)&&v>0){const ph=phaseOf(r),e=ph==='rally'&&plans.has(r)||ph==='boss'?biter(r,src):null;if(e&&!e.boss&&!e.r61Clone/* 분신은 수를 줄이지 않았으니 세기도 그대로(R4241) */){v*=biteOf(r,z);stats.bites++;}}}catch(err){fail(err);}return base.call(this,v,src,...a);};}
+if(typeof hurt==='function'){const base=hurt;hurt=function(v,src,...a){try{const r=G(()=>room,null),z=planOf(r);if(z&&Number.isFinite(v)&&v>0){const ph=phaseOf(r),e=ph==='rally'&&plans.has(r)||ph==='boss'?biter(r,src):null;if(e&&!lord(e)&&!e.r61Clone/* 분신은 수를 줄이지 않았으니 세기도 그대로(R4241) */){v*=biteOf(r,z);stats.bites++;}}}catch(err){fail(err);}return base.call(this,v,src,...a);};}
 /* 멈춰 주문을 외는 앞선 몹을 뚫고 지나가지 않게 옆으로 비켜 걷는다. 돌려주는 값은 옆걸음의 세기(부호는 비키는 쪽) */
 function around(e,r,ux,uy,w){let k=0;for(const o of r.enemies){if(o===e||!up(o)||o.spawnState!=='active')continue;const dx=o.x-e.x,dy=o.y-e.y,d=Math.hypot(dx,dy);if(d>YIELD||d<1e-6||dx*ux+dy*uy<-.5*d)continue;const s=dy*ux-dx*uy;/* 앞선 몹이 왼쪽이면 오른쪽으로 */w.side??=s>0?-1:1;k=Math.max(k,2.2*(1-d/YIELD)+.5);}if(!k)w.side=undefined;return k*(w.side||0);}
 function stride(r,dt){const p=plans.get(r);if(!p||!p.walk.size||!(dt>0)||dt>1||G(()=>loading||modal,false))return;const t=T(),h=player;
