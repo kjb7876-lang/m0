@@ -30,7 +30,7 @@ const G=(f,d)=>{try{const v=f();return v===undefined?d:v;}catch(_){return d;}};
 const now=()=>G(()=>fin(time)?time:0,0),on=k=>prefs.on&&prefs[k];
 const solo=()=>{const m=G(()=>window.__STORYWORLD_COOP_SIM_R62__?.mode?.(),null);return !m||m==='off';};
 const reduced=()=>G(()=>!!settings.reducedMotion,false);
-const level=k=>{const v=G(()=>window.__STORYWORLD_FEEL_R1421__[k](),1);return fin(v)?clamp(v,0,1):1;};
+const level=k=>{const v=G(()=>window.__STORYWORLD_FEEL_R1421__[k](),1);return fin(v)?clamp(v,0,k==='shake'?3:1)/* 1을 넘는 흔들림은 R4310 조절판에서만 */:1;};
 // ── 순수 계산 ──
 const shakeAt=(age,px)=>age>=0&&age<RULE.shake?px*Math.cos(age/RULE.shake*Math.PI*5)*(1-age/RULE.shake):0;
 const recoilAt=age=>age>=0&&age<.16?RULE.recoilPx*Math.sin(Math.PI*Math.pow(age/.16,.5)):0;
@@ -78,8 +78,8 @@ function onHit(e,killed,source,dealt){const t=now(),p=player;stats.hits++;
  const s=S.get(e);if(s&&t>=s.at&&t-s.at<RULE.gap&&(s.heavy||!heavy))return;
  if(!aim)return;
  // 연타로 영웅 사거리 밖까지 밀려 때리던 적을 놓치지 않게: 사거리 끝 1칸 앞부터 밀림이 줄어 .4칸 앞에서 0
- const reach=G(()=>+HEROES[p.hero].range,3.15)||3.15,power=clamp((reach-Math.min(.4,reach*.127)-d)/Math.min(.6,reach*.19),0,1);/* R1815: 사거리가 짧은 칼 영웅은 같은 비율로 */
- S.set(e,{at:t,dx,dy,power,x:e.x,y:e.y,gone:0,room,heavy,stop:clamp((heavy||major(e)?RULE.stopHeavy:RULE.stop)*FEEL('stop'),.04,.08),push:(heavy?RULE.pushHeavy:RULE.push)*FEEL('push'),move:movable(e)&&!attacking(e),white:e.flash>0});live.add(e);}
+ const reach=G(()=>+HEROES[p.hero].range,3.15)||3.15,power=clamp((reach-Math.min(.4,reach*.127)-d)/Math.min(.6,reach*.19),0,1)*(window.__STORYWORLD_POISE_R4231__?.push(e)??1);/* R1815: 사거리가 짧은 칼 영웅은 같은 비율로 */
+ S.set(e,{at:t,dx,dy,power,x:e.x,y:e.y,gone:0,room,heavy,stop:clamp((heavy||major(e)?RULE.stopHeavy:RULE.stop)*FEEL('stop'),.04,.08),push:(heavy?RULE.pushHeavy:RULE.push)*FEEL('push')*(window.__STORYWORLD_FEEL_TUNER_R4310__?.k('push')??1),move:movable(e)&&!attacking(e),white:e.flash>0});live.add(e);}
 // 틱 뒤: 멈칫(자리 묶기) → 밀림
 function step(){const t=now();for(const e of [...live]){const s=S.get(e),age=s?t-s.at:9;if(!s||s.room!==room||!(e.hp>0)||age<0||age>s.stop+RULE.pushTime+.03){live.delete(e);continue;}
   if(!s.move||attacking(e))continue;

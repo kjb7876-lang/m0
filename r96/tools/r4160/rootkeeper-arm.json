@@ -1,0 +1,20 @@
+{"art":[
+ {"set":1,"to":"foreR","len":[-0.0425,-0.355],"from":{"set":3,"bone":"foreR","len":[-0.2,-0.83]},"k":1.15,"fat":1.45},
+ {"set":1,"to":"handR","len":[-0.1,-1],"from":{"set":3,"bone":"handR","len":[-0.1,-1]},"k":0.68},
+ {"set":1,"to":"foreL","len":[0.2075,-0.347],"from":{"set":1,"bone":"foreR","len":[-0.0425,-0.355]},"mirror":true},
+ {"set":1,"to":"handL","len":[0.3,-1],"from":{"set":1,"bone":"handR","len":[-0.1,-1]},"mirror":true},
+ {"set":[1,5,6],"to":"armL","len":[0.06,-0.42],"from":{"set":4,"bone":"armR","len":[-0.17,-0.39]},"mirror":true,"k":0.92,"fat":0.9},
+ {"set":4,"to":"foreR","len":[-0.04,-0.32],"from":{"set":3,"bone":"foreR","len":[-0.2,-0.83]},"k":1.2,"fat":1.5},
+ {"set":4,"to":"handR","len":[-0.1,-1],"from":{"set":3,"bone":"handR","len":[-0.1,-1]},"k":0.62},
+ {"set":[4,5,6],"to":"foreL","len":[0.16,-0.27],"from":{"set":4,"bone":"foreR","len":[-0.04,-0.32]},"mirror":true},
+ {"set":[4,5,6],"to":"handL","len":[0.3,-1],"from":{"set":4,"bone":"handR","len":[-0.1,-1]},"mirror":true},
+ {"set":4,"to":"armR","len":[-0.17,-0.39],"from":{"set":4,"bone":"armL","len":[0.06,-0.45]},"mirror":true},
+ {"set":4,"to":"armL","len":[0.06,-0.45],"from":{"set":4,"bone":"armR","len":[-0.17,-0.39]},"mirror":true},
+ {"set":5,"to":"foreR","len":[-0.03,-0.45],"from":{"set":1,"bone":"foreL","len":[0.2075,-0.347]},"k":1.1,"fat":1.2,"mirror":true},
+ {"set":6,"to":"foreR","len":[-0.0,-0.44],"from":{"set":1,"bone":"foreL","len":[0.2075,-0.347]},"k":1.1,"fat":1.2,"mirror":true},
+ {"set":[8,9],"to":"foreR","drop":true},
+ {"set":[8,9],"to":"handR","drop":true}],
+"pose":[
+ {"clips":"^(idle|walk|hit|atk1|atk2|cast|sweep)S$","set":1,"bone":"armR","deg":-10},
+ {"clips":"^(idle|walk|hit|atk1|atk2|cast|sweep)S$","set":1,"bone":"foreR","deg":-26},
+ {"clips":"^(idle|walk|hit|atk1|atk2|cast)F$","set":4,"bone":"foreR","deg":-12}]}

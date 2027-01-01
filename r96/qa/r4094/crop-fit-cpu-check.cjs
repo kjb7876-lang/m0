@@ -1,0 +1,21 @@
+// R4094: 그림판을 뻗은 쪽으로만 당겨 그릴 때(crop9) 몸의 어느 점도 잘리지 않는지 보스 전부의 모든 동작에서 잰다(Node, GPU 없음).
+//  게임은 칼끝·꼬리·뻗는 뼈(blade·tails·reach)만 보고 그릴 자리를 정한다. 몸은 다른 쪽으로도 나갈 수 있으니, 옛 네모 안에 있던 점이 새 자리 밖(먹선 여유 .06 포함)으로 나가면 실패.
+//  node crop-fit-cpu-check.cjs     ONLY=이름표,…     PART=0/4
+'use strict';
+const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');const {modules,RT,ROOT}=require('../r1590/stage.cjs');
+const EL=18*Math.PI/180,COS=Math.cos(EL),SIN=Math.sin(EL),STEP=.1,INK=.06,src=n=>fs.readFileSync(path.join(ROOT,'r96/client-source',n),'utf8');
+const W0={};W0.window=W0;for(const p of 'abcde')vm.runInNewContext(src(`boss3d-kinds-${p}.js`),W0);const K=Object.assign({},...W0.__STORYWORLD_BOSS3D_KINDS__),A=src('boss3d-atelier-r1590.js');
+const fn=n=>{const i=A.indexOf(`function ${n}(`);let d=0,k=A.indexOf('{',i);for(;k<A.length;k++){if(A[k]==='{')d++;if(A[k]==='}'&&--d===0)break;}return vm.runInNewContext(`(${A.slice(i,k+1)})`);},crop9=fn('crop9'),wideOf=fn('wideOf'),PAD=+/const CROP9=([\d.]+)/.exec(A)[1];
+const DIR=[];for(let x=-1;x<2;x++)for(let y=-1;y<2;y++)for(let z=-1;z<2;z++)if(x||y||z)DIR.push([x,y,z]);
+(async()=>{const {T,GLTFLoader,MeshoptDecoder}=await modules();let n=0,bad=0,ids=process.env.ONLY?process.env.ONLY.split(','):Object.keys(K);if(process.env.PART){const [a,b]=process.env.PART.split('/').map(Number);ids=ids.filter((_,i)=>i%b===a);}
+ for(const id of ids){const k=K[id];if(!k.tight)continue;const b=fs.readFileSync(path.join(RT,k.glb)),L=new GLTFLoader();L.setMeshoptDecoder(MeshoptDecoder);const g=await L.parseAsync(b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength),''),M=[];let X=null;g.scene.traverse(o=>{if(o.isSkinnedMesh)M.push(o);if(o.userData?.clips)X=o.userData;});g.scene.updateMatrixWorld(true);
+  const v=new T.Vector3(),mx=new T.AnimationMixer(g.scene),B={},pick=[];
+  for(const m of M){m.skeleton.bones.forEach(o=>B[o.name]=o);const P=m.geometry.attributes.position,S=m.geometry.attributes.uv1,J=m.geometry.attributes.skinIndex,G=new Map();for(let i=0;i<P.count;i++){const s=S?Math.round(S.getX(i)*32):0,key=s+'/'+J.getX(i);let q=G.get(key);if(!q)G.set(key,q={s,best:DIR.map(()=>[-1e9,0])});v.fromBufferAttribute(P,i);DIR.forEach((d,j)=>{const h=v.x*d[0]+v.y*d[1]+v.z*d[2];if(h>q.best[j][0])q.best[j]=[h,i];});}for(const q of G.values())for(const i of new Set(q.best.map(x=>x[1])))pick.push([m,q.s,i]);}
+  const ends=[...(X.blade&&B[X.blade.b]?[[X.blade.b,X.blade.q]]:[]),...Object.entries(X.tails||{}),...Object.entries(X.reach||{})].filter(q=>B[q[0]]),yaws=X.card?[0]:[0,1,2,3,4,5,6,7].map(i=>i*Math.PI/4);let worst=[0],cut=0,all=0;
+  for(const [c,q] of Object.entries(X.clips)){if(/m$/.test(c)&&X.clips[c.slice(0,-1)])continue;const cl=g.animations.find(a=>a.name===c);if(!cl)continue;mx.stopAllAction();mx.clipAction(cl).play();
+   for(let t=0;t<cl.duration-1e-3;t+=STEP){if(wideOf(k,c,t)>k.tight)continue;mx.setTime(t);g.scene.updateMatrixWorld(true);const on=q.vis&&new Set([0,...q.vis.filter(x=>x[0]<=t+1e-6).pop()[1]]),P=[];for(const [m,s,i] of pick){if(on&&!on.has(s))continue;m.getVertexPosition(i,v);v.applyMatrix4(m.matrixWorld);P.push([v.x,v.y-(k.mid||1.12),v.z]);}const E=ends.map(([j,p])=>{v.fromArray(p).applyMatrix4(B[j].matrixWorld);return [v.x,v.y-(k.mid||1.12),v.z];});
+    for(const w of yaws){const cs=Math.cos(w),sn=Math.sin(w),at=p=>[p[0]*cs-p[2]*sn,p[1]*COS-(p[0]*sn+p[2]*cs)*SIN],e=[0,0,0,0];let m=0;for(const p of E){const [x,y]=at(p);e[0]=Math.min(e[0],x);e[1]=Math.min(e[1],y);e[2]=Math.max(e[2],x);e[3]=Math.max(e[3],y);m=Math.max(m,Math.abs(x),Math.abs(y));}
+     const box=Math.max(k.tight,Math.min(k.box||5.6,2*(m+.34))),R=crop9(e,k.tight,box,PAD).map(u=>(u-.5)*box),h=box/2;let o=0;for(const p of P){const [x,y]=at(p);if(Math.abs(x)>h||Math.abs(y)>h)continue;/* 옛 네모 밖은 전부터 없던 자리 */if(R[0]>-h+1e-6)o=Math.max(o,R[0]-x+INK);if(R[1]>-h+1e-6)o=Math.max(o,R[1]-y+INK);if(R[2]<h-1e-6)o=Math.max(o,x-R[2]+INK);if(R[3]<h-1e-6)o=Math.max(o,y-R[3]+INK);}
+     all++;if(o>0){cut++;if(o>worst[0])worst=[o,c,t];}}}}
+  n++;if(cut){bad++;console.log(`FAIL ${id}: 잘리는 자세 ${cut}/${all}, 가장 심한 곳 ${worst[1]} ${worst[2].toFixed(1)}초 ${(worst[0]*100).toFixed(0)} cm`);}}
+ console.log(JSON.stringify({보스:n,fail:bad}));process.exit(bad?1:0);})();

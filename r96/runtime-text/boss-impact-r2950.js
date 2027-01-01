@@ -71,7 +71,7 @@ function clear(){pull=1;unzoom();blows=new WeakMap();due.clear();gashes[0]=gashe
 
 // ── 화면: 때린 쪽으로 튀었다가 .3초 안에 제자리로 오는 용수철(칸) ──
 let tall=0,lookAt=0;const jolt={x:0,y:0,vx:0,vy:0},JW=30,JZ=.55;
-function nudge(dx,dy,a){if(still())return;const f=G(()=>+window.__STORYWORLD_FEEL_R1421__.shake(),1),v=a*(f>=0&&f<=1?f:1)*JW/.52;jolt.vx=jolt.vx*.3+dx*v;jolt.vy=jolt.vy*.3+dy*v;}
+function nudge(dx,dy,a){if(still())return;const f=G(()=>+window.__STORYWORLD_FEEL_R1421__.shake(),1),v=a*(f>=0&&f<=3?f:1)*JW/.52;jolt.vx=jolt.vx*.3+dx*v;jolt.vy=jolt.vy*.3+dy*v;}
 function joltStep(dt){for(let n=Math.max(1,Math.ceil(dt/.005)),h=dt/n;n>0;n--){jolt.vx+=(-JW*JW*jolt.x-2*JZ*JW*jolt.vx)*h;jolt.vy+=(-JW*JW*jolt.y-2*JZ*JW*jolt.vy)*h;jolt.x+=jolt.vx*h;jolt.y+=jolt.vy*h;}
  const d=Math.hypot(jolt.x,jolt.y),M=RULE.max;if(d>M){jolt.x*=M/d;jolt.y*=M/d;}if(d<5e-4&&Math.hypot(jolt.vx,jolt.vy)<.02)jolt.x=jolt.y=jolt.vx=jolt.vy=0;}
 /* 가까운 화면: 앞 장면에 곱한 확대를 먼저 돌려놓고(다른 파일이 그 사이 바꿨으면 그 값이 새 바탕) 다시 곱한다 */

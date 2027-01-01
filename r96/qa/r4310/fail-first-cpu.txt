@@ -1,0 +1,99 @@
+ok   주소에 표시가 없으면 아무것도 감싸지 않고 이름도 남기지 않는다(비슷한 말·저장된 값이 있어도)
+FAIL 열면 창 이름이 생기고 처음 값은 모두 100%다  TypeError: Cannot read properties of undefined (reading 'values')
+    at /home/user/m0/r96/qa/r4310/r4310-cpu-check.cjs:17:79
+    at ok (/home/user/m0/r96/qa/r4310/r4310-cpu-check.cjs:4:47)
+    at Object.<anonymous> (/home/user/m0/r96/qa/r4310/r4310-cpu-check.
+ok   100%에서는 멈칫·속도·밀림·흔들림이 열지 않은 게임과 똑같다
+FAIL 멈칫 300%: 보통 한 대의 .05초가 .15초로 늘고, 그 뒤는 보통 속도  TypeError: Cannot read properties of undefined (reading 'set')
+    at at (/home/user/m0/r96/qa/r4310/r4310-cpu-check.cjs:20:41)
+    at /home/user/m0/r96/qa/r4310/r4310-cpu-check.cjs:21:71
+    at ok (/home/user/m0/r96/qa/r4310/r4310-cpu-check.cjs:4:47)
+    at O
+FAIL 멈칫 0%: .05초를 건너뛴다(게임 시간이 그만큼 앞선다)  TypeError: Cannot read properties of undefined (reading 'set')
+    at at (/home/user/m0/r96/qa/r4310/r4310-cpu-check.cjs:20:41)
+    at /home/user/m0/r96/qa/r4310/r4310-cpu-check.cjs:22:58
+    at ok (/home/user/m0/r96/qa/r4310/r4310-cpu-check.cjs:4:47)
+    at O
+FAIL 보스는 .07초를 바탕으로 늘어난다  TypeError: Cannot read properties of undefined (reading 'set')
+    at at (/home/user/m0/r96/qa/r4310/r4310-cpu-check.cjs:20:41)
+    at /home/user/m0/r96/qa/r4310/r4310-cpu-check.cjs:23:39
+    at ok (/home/user/m0/r96/qa/r4310/r4310-cpu-check.cjs:4:47)
+    at O
+FAIL 한 번에 여럿을 베어도, 촘촘히 이어 맞아도 멈칫이 쌓여 느려지지 않는다  TypeError: Cannot read properties of undefined (reading 'set')
+    at at (/home/user/m0/r96/qa/r4310/r4310-cpu-check.cjs:20:41)
+    at /home/user/m0/r96/qa/r4310/r4310-cpu-check.cjs:24:60
+    at ok (/home/user/m0/r96/qa/r4310/r4310-cpu-check.cjs:4:47)
+    at O
+FAIL 내가 휘두르지 않은 피해(지속 피해·소환수·적)는 멈칫을 부르지 않는다  TypeError: Cannot read properties of undefined (reading 'set')
+    at at (/home/user/m0/r96/qa/r4310/r4310-cpu-check.cjs:20:41)
+    at f (/home/user/m0/r96/qa/r4310/r4310-cpu-check.cjs:25:80)
+    at /home/user/m0/r96/qa/r4310/r4310-cpu-check.cjs:25:229
+    at 
+FAIL 느린 화면(초당 20장)에서도 늘어난 길이가 같다  TypeError: Cannot read properties of undefined (reading 'set')
+    at at (/home/user/m0/r96/qa/r4310/r4310-cpu-check.cjs:20:41)
+    at /home/user/m0/r96/qa/r4310/r4310-cpu-check.cjs:26:47
+    at ok (/home/user/m0/r96/qa/r4310/r4310-cpu-check.cjs:4:47)
+    at O
+FAIL 한 틱에 넘기는 시간은 .05초를 넘지 않는다  TypeError: Cannot read properties of undefined (reading 'set')
+    at /home/user/m0/r96/qa/r4310/r4310-cpu-check.cjs:27:88
+    at ok (/home/user/m0/r96/qa/r4310/r4310-cpu-check.cjs:4:47)
+    at Object.<anonymous> (/home/user/m0/r96/qa/r4310/r4310-cpu-check.cjs
+FAIL 공격 속도 150%면 같은 시간에 1.5배쯤, 70%면 .7배쯤 친다  TypeError: Cannot read properties of undefined (reading 'set')
+    at at (/home/user/m0/r96/qa/r4310/r4310-cpu-check.cjs:20:41)
+    at /home/user/m0/r96/qa/r4310/r4310-cpu-check.cjs:29:87
+    at ok (/home/user/m0/r96/qa/r4310/r4310-cpu-check.cjs:4:47)
+    at O
+FAIL 되돌리면 공격 간격이 정확히 원래 값이다(여러 번 바꿔도)  TypeError: Cannot read properties of undefined (reading 'set')
+    at at (/home/user/m0/r96/qa/r4310/r4310-cpu-check.cjs:20:41)
+    at /home/user/m0/r96/qa/r4310/r4310-cpu-check.cjs:30:52
+    at ok (/home/user/m0/r96/qa/r4310/r4310-cpu-check.cjs:4:47)
+    at O
+FAIL 밀려남 200%·0%가 몹이 밀린 거리에 그대로 나온다  TypeError: Cannot read properties of undefined (reading 'set')
+    at at (/home/user/m0/r96/qa/r4310/r4310-cpu-check.cjs:20:41)
+    at /home/user/m0/r96/qa/r4310/r4310-cpu-check.cjs:32:76
+    at ok (/home/user/m0/r96/qa/r4310/r4310-cpu-check.cjs:4:47)
+    at O
+FAIL 보스 몸 밀기(shove)의 세기만 바뀌고 굳는 시간·다른 이름은 그대로다  TypeError: Cannot read properties of undefined (reading 'set')
+    at /home/user/m0/r96/qa/r4310/r4310-cpu-check.cjs:33:241
+    at ok (/home/user/m0/r96/qa/r4310/r4310-cpu-check.cjs:4:47)
+    at Object.<anonymous> (/home/user/m0/r96/qa/r4310/r4310-cpu-check.cj
+FAIL 화면 흔들림 200%는 두 배, 50%는 절반, 0%는 없음  TypeError: Cannot read properties of undefined (reading 'set')
+    at at (/home/user/m0/r96/qa/r4310/r4310-cpu-check.cjs:20:41)
+    at /home/user/m0/r96/qa/r4310/r4310-cpu-check.cjs:34:79
+    at ok (/home/user/m0/r96/qa/r4310/r4310-cpu-check.cjs:4:47)
+    at O
+FAIL 게임 설정에서 끈 흔들림은 조절판이 되살리지 않는다  TypeError: Cannot read properties of undefined (reading 'set')
+    at at (/home/user/m0/r96/qa/r4310/r4310-cpu-check.cjs:20:41)
+    at /home/user/m0/r96/qa/r4310/r4310-cpu-check.cjs:35:55
+    at ok (/home/user/m0/r96/qa/r4310/r4310-cpu-check.cjs:4:47)
+    at O
+FAIL 이상한 값은 받지 않고 범위 밖은 끝 값으로 맞춘다  TypeError: Cannot read properties of undefined (reading 'set')
+    at /home/user/m0/r96/qa/r4310/r4310-cpu-check.cjs:37:58
+    at ok (/home/user/m0/r96/qa/r4310/r4310-cpu-check.cjs:4:47)
+    at Object.<anonymous> (/home/user/m0/r96/qa/r4310/r4310-cpu-check.cjs
+FAIL 바꾼 값은 다음에 열어도 남고, 깨진 저장값은 100%로 읽는다  TypeError: Cannot read properties of undefined (reading 'set')
+    at at (/home/user/m0/r96/qa/r4310/r4310-cpu-check.cjs:20:41)
+    at /home/user/m0/r96/qa/r4310/r4310-cpu-check.cjs:38:55
+    at ok (/home/user/m0/r96/qa/r4310/r4310-cpu-check.cjs:4:47)
+    at O
+FAIL 원래 값으로 견주는 동안에는 네 배율이 모두 1이고, 풀면 내 값이 돌아온다  TypeError: Cannot read properties of undefined (reading 'set')
+    at at (/home/user/m0/r96/qa/r4310/r4310-cpu-check.cjs:20:41)
+    at /home/user/m0/r96/qa/r4310/r4310-cpu-check.cjs:39:62
+    at ok (/home/user/m0/r96/qa/r4310/r4310-cpu-check.cjs:4:47)
+    at O
+FAIL 함께하기에서는 네 배율이 모두 쉰다  TypeError: Cannot read properties of undefined (reading 'set')
+    at at (/home/user/m0/r96/qa/r4310/r4310-cpu-check.cjs:20:41)
+    at /home/user/m0/r96/qa/r4310/r4310-cpu-check.cjs:40:39
+    at ok (/home/user/m0/r96/qa/r4310/r4310-cpu-check.cjs:4:47)
+    at O
+FAIL 복사하는 글에 네 값과 영웅·지역이 쉬운 말로 들어간다  TypeError: Cannot read properties of undefined (reading 'set')
+    at at (/home/user/m0/r96/qa/r4310/r4310-cpu-check.cjs:20:41)
+    at /home/user/m0/r96/qa/r4310/r4310-cpu-check.cjs:41:50
+    at ok (/home/user/m0/r96/qa/r4310/r4310-cpu-check.cjs:4:47)
+    at O
+FAIL 오류 없음  TypeError: Cannot read properties of undefined (reading 'set')
+    at at (/home/user/m0/r96/qa/r4310/r4310-cpu-check.cjs:20:41)
+    at /home/user/m0/r96/qa/r4310/r4310-cpu-check.cjs:42:25
+    at ok (/home/user/m0/r96/qa/r4310/r4310-cpu-check.cjs:4:47)
+    at O
+R4310 cpu 2/22
