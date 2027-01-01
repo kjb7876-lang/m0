@@ -110,6 +110,8 @@ for(const k in HOLD83)CUTS83[k]={...CUTS83[k],S:{...CUTS83[k].S,dir:HOLD83[k]}};
 // 힘의 차례(R4150): 골반 → 가슴 → 팔 → 칼끝. 실제 사람의 칼 휘두르기 15번(CMU 02_07~02_09)에서 손이 가장 빠른 때보다 골반은 133ms, 가슴은 33ms 먼저 가장 빨랐고, 우리 베기는 그보다 세 배 짧다 → 때만 그 비율로 나눈다(자세·칼길·닿는 때는 그대로).
 //  [떠나는 때(칼이 떠나기 전 초), 끝나는 때(닿기 전 초), 빨라지는 몫, 느려지는 몫]. 예전에는 셋이 한꺼번에 돌고 한꺼번에 섰다
 const FORCE={hip:[.100,.030,.45,.45],chest:[.070,.004,.4,.4],arm:[.07,.002,.45,.14],down:{chest:[.080,.002,.4,.4]}/* 첫 베기는 어깨가 가장 많이 돌아 머리가 한 장면에 13cm 넘게 갔다(r1581 K) → 조금 일찍 떠나 천천히 */,rise:{hip:[.108,.036,.45,.45],chest:[.080,.016,.4,.4]},backsweep:{hip:[.108,.036,.45,.45],chest:[.080,.016,.4,.4]},sweep:{hip:[.112,.040,.45,.45],chest:[.080,.022,.4,.4]}};
+// R4157 묵직한 마무리(R1552 의 swing().heavy, 시험판 R4096): 들 때 가슴을 젖히고 무게를 뒷발로 물렸다가, 닿으면 곧바로 온몸으로 눌러 그대로 버틴다. 신호가 없으면 아무것도 안 바뀐다
+const HEAVY={W:{pel:[0,-.035,-.06],p:[0,-7,0],c:[0,-15,0],h:[0,-3,0]},S:{pel:[0,.035,.03],p:[0,3,0],c:[0,5,0],h:[0,-4,0]},after:-.004,len:.085,rise:.17,hold:1.2};
 const DRIVE={up:.015,back:.03,low:.03,fwd:.02,early:.016,after:.035,len:.14,sink:.11,push:.10,lean:[7,11],soft:{lunge:.1,down:.4},calm:{wrap:.2}};
 for(const k in CUTS83){const h=DRIVE.soft[k]??1,g=DRIVE.calm[k]??1;CUTS83[k]={...CUTS83[k],drive:h,back:[0,-DRIVE.up*g,-DRIVE.back*g],deep:[0,DRIVE.low*h,DRIVE.fwd*h]};}// 기술 안에서 쓰는 베기는 제 빠르기로 도니 예전 그대로다(slash 의 own)
 // 칼 든 팔의 길: 손 자리(R1347 의 손 길에서 옮긴 양, 5mm 단위 다섯 매듭), 팔꿈치 방향(% 다섯 매듭), 칼날을 기울인 각(.1° 움츠림·타격). 손목 굽힘·비틀기가 사람 범위에 들도록 찾은 값
@@ -230,7 +232,8 @@ function makeBody(rig){
   return {pel:[LEG*cyc('px',m)*k,.86-.052-.012*k+LEG*.95*(cyc('py',m)-HIPS)*k,LEG*(cyc('pz',m)+.04)*k],qp:turn(1.5*o('pyaw')*k,ln*.45+pitch*.4,-.65*o('proll')*k),qc:turn(ch,ln+pitch,.8*o('side')*k-.5*o('croll')*k),qh:turn(0,ln*.22,.15*o('side')*k),
    at:qv(arm,HELD.at),pole:HELD.pole,dir:qv(qm(drag,arm),HELD.dir),spine:HELD.spine,free:1,...swing(ml,ln+pitch,k),grab:0};}
  // ── 베기 ── 움츠림 자세는 처음부터 목표(이음이 거기까지 데려간다) → 디딤·골반 → 허리 → 어깨 → 손 → 칼날 순서로 풀린다(뒤의 것이 앞의 것에 끌려온다)
- function slash(a,own=0){const q=MOVES[a.move]||MOVES.down,on=own&&q.drive!==undefined,A=on?{...q.W,pel:add(q.W.pel,q.back)}:q.W,B=on?{...q.S,pel:add(q.S.pel,q.deep)}:q.S,S0=a.start,E=a.strike,F0=Math.min(E,.262),ta=a.tau,go=(x0,x1,p,r)=>flow((ta-S0+x0+(q.early||0))/(F0-x1-S0+x0+(q.early||0)),p,r),eo=.045+(on?DRIVE.early:0),sg=(on?q.drive:0)*smooth(E+DRIVE.after,E+DRIVE.after+DRIVE.len,ta),Z=on&&{...FORCE,...FORCE[a.move]},up=flow((ta-S0+eo)/(F0-.004-S0+eo)),uh=Z?go(...Z.hip):go(.07,.012),uc=Z?go(...Z.chest):go(.062,.005),ul=go(.075,.003);
+ const heavyCut=(q,w)=>{const up=(a,b,m)=>({...a,...Object.fromEntries(Object.keys(b).map(k=>[k,add(a[k]||[0,0,0],mul(b[k],m))]))});return {...q,W:up(q.W,HEAVY.W,w),S:up(q.S,HEAVY.S,1)};};
+ function slash(a,own=0){const q0=MOVES[a.move]||MOVES.down,q=a.heavy?heavyCut(q0,a.heavy):q0,H0=a.heavy?HEAVY:DRIVE,on=own&&q.drive!==undefined,A=on?{...q.W,pel:add(q.W.pel,q.back)}:q.W,B=on?{...q.S,pel:add(q.S.pel,q.deep)}:q.S,S0=a.start,E=a.strike,F0=Math.min(E,.262),ta=a.tau,go=(x0,x1,p,r)=>flow((ta-S0+x0+(q.early||0))/(F0-x1-S0+x0+(q.early||0)),p,r),eo=.045+(on?DRIVE.early:0),sg=(on?q.drive:0)*smooth(E+H0.after,E+H0.after+H0.len,ta),Z=on&&{...FORCE,...FORCE[a.move]},up=flow((ta-S0+eo)/(F0-.004-S0+eo)),uh=Z?go(...Z.hip):go(.07,.012),uc=Z?go(...Z.chest):go(.062,.005),ul=go(.075,.003);
   const f=Z?go(...Z.arm):go(.07,.002,.3,.14),T=a.path(f),M=armAt(a.move,f),W0=A.dir?unit(A.dir):a.at(S0).dir,B0=S0>.195?S0+.008:S0,k=a.blade?smooth(B0-.015,B0+.017,ta):0,aim=a.blade&&B.dir?slerpV(a.blade,unit(B.dir),smooth(E-.003,E-.0005,ta)):a.blade;
   return {pel:[mix(A.pel[0],B.pel[0],up),.86-mix(A.pel[1],B.pel[1],up)-DRIVE.sink*sg,mix(A.pel[2],B.pel[2],up)+DRIVE.push*sg],qp:turnA(add(lerp(A.p,B.p,uh),[0,DRIVE.lean[0]*sg,0])),qc:turnA(add(lerp(A.c,B.c,uc),[0,DRIVE.lean[1]*sg,0])),qh:turnA(lerp(A.h,B.h,uc)),
    at:add(T.at,M.o),pole:M.e,dir:qv(M.tilt,k>0?slerpV(slerpV(W0,a.at(Math.max(ta,S0)).dir,smooth(S0-.01,S0+.01,ta)),aim,k):W0),spine:qv(M.tilt,a.spine(clamp(ta,S0+.006,E-.004))),free:0,hand:lerp(A.hand,B.hand,ul),grab:mix(A.grab??0,B.grab??0,ul),pair:mix(A.pair||0,B.pair||0,ul),pairL:M.l,poleL:lerp(A.grab?SHEATH_POLE:POLE_L,B.grab?SHEATH_POLE:B.pole||POLE_L,ul)};}
@@ -539,10 +542,11 @@ function tassel(M){if(!M||!M.cuffs||M.tassel?.parent)return M;const o=M.mount.ge
 const edgeBack=(at,s)=>{const e=.003;return mul(unit(sub(at(s+e).dir,at(s-e).dir),[0,-1,0]),-1);};
 // R1347 의 베기 빠르기(움직인 양 = x²(1.6−.6x))를 거꾸로: 움직인 양의 몫 f → 그 자세가 나오는 때
 const unease=f=>{let a=0,b=1;for(let i=0;i<18;i++){const x=(a+b)/2;if(x*x*(1.6-.6*x)<f)a=x;else b=x;}return f<=0?0:f>=1?1:(a+b)/2;};
+const heavyOf=(k,b)=>{if(!k||!b)return null;const w=G(()=>window.__STORYWORLD_HIT_SYNC_R1552__.swing(),null),h=w&&w.heavy;return h&&fin(h.rest)&&Math.abs(w.at-k.at)<.05?h:null;};
 function attackInfo(M){const C=combo();if(!C||!C.on())return null;const L=C.inspect().last?.hwando;if(!L||!L.move||!fin(L.t))return null;const P=C.pure,k=C.current('hwando'),i=P.MOVES.findIndex(m=>m.id===L.move),mv=P.MOVES[i];if(!mv)return null;
  const E=mv.strike*ATK,at=s=>P.sample('hwando',i,s/ATK),N=M.N,Q=o=>arr(o.quaternion);let bl=null;
  if(L.w>.98){let q=qm(Q(M.model),M.up);for(const b of [N.pel,N.chest,N.armR,N.foreR,M.mount.parent,M.mount])q=qm(q,Q(b));bl=unit(qv(q,[Math.sin(CURVE),Math.cos(CURVE),0]));}
- const S0=(mv.strike-P.CUT)*ATK;return {id:(k?k.at:'p')+':'+i,move:L.move,beat:L.beat||null,tau:L.t*ATK,start:S0,strike:E,stay:P.HOLD*ATK,at,path:f=>at(S0+(E-S0)*unease(f)),blade:bl,
+ const S0=(mv.strike-P.CUT)*ATK;const hv=heavyOf(k,L.beat);return {id:(k?k.at:'p')+':'+i,move:L.move,beat:L.beat||null,heavy:hv?Math.max(.001,smooth(0,HEAVY.rise,L.beat.age)):0,tau:L.t*ATK,start:S0,strike:E,stay:P.HOLD*ATK+(hv?hv.rest*HEAVY.hold:0),at,path:f=>at(S0+(E-S0)*unease(f)),blade:bl,
   spine:s=>edgeBack(at,s)};}
 // 이어 치면 나올 다음 동작과 그 움츠림 자세(R1347 은 1.6초 안에 이어 치면 다음 동작을 낸다)
 let ready=null;

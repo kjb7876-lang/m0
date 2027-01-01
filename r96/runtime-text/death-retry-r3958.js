@@ -15,7 +15,7 @@ const stats={offered:0,retried:0,entrance:0,errors:0};let lastError=null;const f
 let trail={room:null,at:[]},busy=false;
 const here=()=>G(()=>started&&player&&room&&room.id===zone&&room.layer===layer&&!regionById[zone]?.safe,false)===true&&!SKIP.has(zone)&&!room.egoVisitId151&&!room.survivalR600&&!room.samongR103
  &&G(()=>window.__STORYWORLD_COOP_SIM_R62__.mode(),'off')==='off'&&!G(()=>window.__STORYWORLD_SURVIVAL_R600__.active(),false)&&!G(()=>window.__STORYWORLD_TOWER_R1431__.here(),false)&&!G(()=>window.__STORYWORLD_EGO151__.inspect().isVisit===true,false)&&!G(()=>window.__STORYWORLD_CINEMA_MODE_R370__.prefs().on===true,false);
-const chasing=e=>G(()=>window.__STORYWORLD_MOB_RULES_R2680__.mode(e),null)==='chase'||G(()=>window.__STORYWORLD_PRESS_R1672__.squadOf(e).awake,false)===true;
+const chasing=e=>G(()=>window.__STORYWORLD_MOB_RULES_R2680__.mode(e),null)==='chase'||G(()=>window.__STORYWORLD_PRESS_R1672__.squadOf(e)?.awake,false)===true;
 const danger=p=>(room.enemies||[]).some(e=>{if(!(e.hp>0)||e.spawnState!==undefined&&e.spawnState!=='active')return false;const d=Math.hypot(e.x-p.x,e.y-p.y);return d<WALL||d<SIGHT&&G(()=>clearLine(e,p,room),true)!==false||d<GIVE&&chasing(e);});
 function mark(){try{if(loading||modal||storyScene||!here()||player.hp<=0||room.engaged||room.finalizing)return;if(trail.room!==room)trail={room,at:[]};const{x,y}=player,L=trail.at.at(-1);
  if(L&&Math.hypot(L.x-x,L.y-y)<STEP||danger({x,y})||blocked(x,y,.34,room))return;trail.at.push({x,y});if(trail.at.length>KEEP)trail.at.shift();}catch(e){fail(e);}}

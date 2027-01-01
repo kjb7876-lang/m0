@@ -6271,7 +6271,7 @@ const STORY_PXF_DATA=Object.freeze([{"key":"claw-magic","path":"assets/pxf-baked
 /* SFX-only conditioning/mix. Original audio bytes and narration retain
  * their original paths. BGM is controlled by its separate adapter. Original pitch/rate is unchanged. */
 (()=>{'use strict';
- const MAX=4,CACHE_BYTES=12*1024*1024,CACHE_ENTRIES=12,rate=1,busGain=.78,peakLimit=.84;
+ const ASIDE=/^r4133/,MAX=4,CACHE_BYTES=12*1024*1024,CACHE_ENTRIES=12,rate=1,busGain=.78,peakLimit=.84;
  const roles=Object.freeze({attack:{gain:.30,cutoff:3400,duration:.65},enemyHit:{gain:.17,cutoff:3000,duration:.45},hurt:{gain:.34,cutoff:2600,duration:.7},special:{gain:.30,cutoff:3800,duration:1.2},blink:{gain:.22,cutoff:3300,duration:.5},dodge:{gain:.22,cutoff:3300,duration:.5},parry:{gain:.25,cutoff:4400,duration:.65},ego:{gain:.24,cutoff:3600,duration:1.1},awake:{gain:.28,cutoff:4000,duration:1.5},clear:{gain:.23,cutoff:3600,duration:1.1},upgrade:{gain:.23,cutoff:3600,duration:1.0},boss:{gain:.32,cutoff:2500,duration:1.7}});
  const aliases={rc141TreeWeapon5:'attack',rc141TimeAwakening5:'awake',rc141KairoTick5:'ego',rc141ResonanceEnergy5:'ego'},roleDef=kind=>roles[aliases[kind]||kind]||roles.special;
  const cache=new Map(),onsets=new WeakMap(),audit=[],stats={conditioned:0,cacheHits:0,cacheBytes:0,evictions:0,played:0,throttled:0,stolen:0,mutedWhileLoading:0,activePeak:0,conditioningFallback:0,rungOut:0};let bus=null,busContext=null,generation=0,serial=0;
@@ -6304,9 +6304,9 @@ const STORY_PXF_DATA=Object.freeze([{"key":"claw-magic","path":"assets/pxf-baked
   const baseKind=aliases[kind]||kind,coolKey=/^r412[348]|^r4131/.test(kind)?kind:baseKind/* R4124·R4128: 보스 소리·발소리·예고음은 저마다 제 간격 */,profiles=soundProfiles[kind]||[];if(!profiles.length)return;const index=soundSerial[baseKind]=(soundSerial[baseKind]||0)+1;const now=performance.now()/1000,minGap=baseKind==='enemyHit'?Math.max(.08,Math.min(.28,finite(HEROES[player?.hero]?.interval,.4)*.45)):baseKind==='attack'?.20:baseKind==='hurt'?.30:baseKind==='awake'?1.8:kind==='swHeal'?.85:kind.startsWith('swEnemy')?.8:kind.startsWith('r713_')?.12:.38;if(now<(sfxCooldown.get(coolKey)||0)){audioStats.throttled++;stats.throttled++;return;}sfxCooldown.set(coolKey,now+minGap);
   const row=profiles[(index-1)%profiles.length],at=time,transport=audioContext,raw=await audioBuffer(row.path);if(!raw||transport!==audioContext||!audioUnlocked||transport.state!=='running'||token!==generation||document.hidden||!settings.sound||settings.volume<=0||modal&&!allowModal||key!==layerKey()||time-at>.6){stats.mutedWhileLoading++;return;}
   const mix713=window.__STORYWORLD_SFX_MIX_R993__;
-  const priority=(mix713?.enabled?.()?mix713.category(kind)?.inPrio:null)??{awake:10,hurt:9,parry:8,dodge:7,blink:7,special:6,boss:8,attack:4,enemyHit:2}[baseKind]??4,live=sfxLive.filter(v=>!v.stopping);
-  if(sfxLive.length>=MAX+(priority>=7?2:1)){audioStats.throttled++;stats.throttled++;return;}
-  if(live.length>=MAX){const low=live.reduce((a,b)=>a.priority<=b.priority?a:b);if(low.priority>priority||sfxLive.filter(v=>v.stopping).length>=(priority>=7?2:1)){audioStats.throttled++;stats.throttled++;return;}if(!ringOut(low))release(low);stats.stolen++;}
+  const priority=(mix713?.enabled?.()?mix713.category(kind)?.inPrio:null)??{awake:10,hurt:9,parry:8,dodge:7,blink:7,special:6,boss:8,attack:4,enemyHit:2}[baseKind]??4,aside=ASIDE.test(kind),seats=aside?2:MAX,pool=sfxLive.filter(v=>ASIDE.test(v.kind)===aside)/* R4133: 재해 소리는 네 자리 밖의 제 자리 둘을 쓴다(영웅 타격음을 밀어내지 않게) */,live=pool.filter(v=>!v.stopping);
+  if(pool.length>=seats+(priority>=7?2:1)){audioStats.throttled++;stats.throttled++;return;}
+  if(live.length>=seats){const low=live.reduce((a,b)=>a.priority<=b.priority?a:b);if(low.priority>priority||pool.filter(v=>v.stopping).length>=(priority>=7?2:1)){audioStats.throttled++;stats.throttled++;return;}if(!ringOut(low))release(low);stats.stolen++;}
   const def=roleDef(kind),buffer=condition(raw,kind),source=audioContext.createBufferSource(),gain=audioContext.createGain(),level=clamp(settings.volume,0,1)*coopGainR62*clamp(finite(row.gain,1),0,1)*def.gain,current=audioContext.currentTime;
   source.buffer=buffer;if(source.playbackRate)source.playbackRate.value=rate;const attackEnd=Math.min(.006,buffer.duration*.25),releaseStart=Math.max(attackEnd,buffer.duration-.035);gain.gain.setValueAtTime(0,current);gain.gain.linearRampToValueAtTime(level,current+attackEnd);gain.gain.setValueAtTime(level,current+releaseStart);gain.gain.linearRampToValueAtTime(0,current+buffer.duration);source.connect(gain);gain.connect(window.__STORYWORLD_SOUND_SPACE_R4120__?.join?.(gain,ensureBus(),kind,spotR4121,masterGain)||ensureBus());const playing={source,gain,priority,kind,stopping:false,id:++serial,level,at:current,rise:attackEnd};sfxLive.push(playing);source.onended=()=>{const i=sfxLive.indexOf(playing);if(i>=0)sfxLive.splice(i,1);try{source.disconnect();gain.disconnect();}catch(_){}};source.start(current);audioStats.played++;stats.played++;stats.activePeak=Math.max(stats.activePeak,sfxLive.filter(v=>!v.stopping).length);log({kind:'play',role:kind,path:row.path,level,busGain,rate,priority,id:playing.id,active:sfxLive.filter(v=>!v.stopping).length,at:time});
  };
@@ -10878,7 +10878,7 @@ window.__STORYWORLD_AILMENT_ASSETS_R61__={"assets/ailments-r61/dark.webp":"c20a7
  const enterBase=enterRegion;enterRegion=async function(id,...args){if(regionById[id])for(const path of allPaths)if(!regionById[id].paths.includes(path))regionById[id].paths.push(path);const beforeRoom=room,beforePlayer=player;let result;try{result=await enterBase.call(this,id,...args);}catch(error){if(beforeRoom!==room||beforePlayer!==player)clear('partial-region-entry');throw error;}if(result===true||beforeRoom!==room||beforePlayer!==player)clear('region-entry');return result;};
  for(const name of ['restoreSave','newGame']){const base=name==='restoreSave'?restoreSave:newGame;const fn=async function(...args){clear(name);return base.apply(this,args);};if(name==='restoreSave')restoreSave=fn;else newGame=fn;}
  const deathBase=showDeath;showDeath=function(...args){clear('death');return deathBase.apply(this,args);};
- window.__STORYWORLD_FIELDS_R61__=Object.freeze({defs,themeFor,pathFor,sourceFrame,motionReady,frameFor,clock,activeAction,beginMotion,prepare:throwAction,applyStatus,clear,statusRows:()=>statusValid()?[...statuses.values()].map(x=>({...x})):[],state,inspect:()=>({revision:'motion-owned-elemental-fields-r61',nativeHospitalPoisonUnmodified:true,nativeSweptShots:true,fieldBudget:'four admitted pulses maximum; one finite .72-owner-damage budget',activeFields:hazards.filter(h=>h.r61Field).length,activeShots:projectiles.filter(p=>p.r61Shot).length,metrics:{...metrics},events:[...events],browser:false,GPU:false})});
+ window.__STORYWORLD_FIELDS_R61__=Object.freeze({statusesR4075:()=>statuses,defs,themeFor,pathFor,sourceFrame,motionReady,frameFor,clock,activeAction,beginMotion,prepare:throwAction,applyStatus,clear,statusRows:()=>statusValid()?[...statuses.values()].map(x=>({...x})):[],state,inspect:()=>({revision:'motion-owned-elemental-fields-r61',nativeHospitalPoisonUnmodified:true,nativeSweptShots:true,fieldBudget:'four admitted pulses maximum; one finite .72-owner-damage budget',activeFields:hazards.filter(h=>h.r61Field).length,activeShots:projectiles.filter(p=>p.r61Shot).length,metrics:{...metrics},events:[...events],browser:false,GPU:false})});
 (window.__STORYWORLD_ENEMY_CLOCKS_R75__??=[]).push((e,shift)=>{const s=states.get(e);if(s)shift(s,['next']);});
 })();
 
@@ -11112,27 +11112,29 @@ window.__STORYWORLD_GENERATED_ASSETS_R62__={"assets/auras-r62/ego-halo.webp":"1f
   for(const e of r.enemies)if(living(e)){
    all++;if(e.r61Summoned||e.hospitalSummonR53)regional++;if(e.r61Clone)clones++;
   }
+  /* R4241 소규모 전투의 한도(summons)는 졸개에게만 건다. 보스의 분신은 기믹이라 예전 한도(any) 그대로 나온다 */
+  const any=Math.max(0,Math.min(limits.activeRegional-regional,limits.activeCombat-all)),few=globalThis.__STORYWORLD_SMALL_FIGHTS_R4240__?.planOf(r)?.summons??limits.activeRegional;
   const gate=cloneGate(r),remaining=owner?Math.max(0,perPhase-gate.counts[clonePhase(owner)]):Infinity;
-  return {free:Math.max(0,Math.min(limits.activeRegional-regional,limits.activeCombat-all)),
+  return {any,free:Math.max(0,Math.min(any,few-regional)),
    cloneFree:owner&&time<gate.next?0:Math.max(0,Math.min(remaining,limits.activeClones-clones))};
  }
  /* R2175: 소환 예고·등장 잔상도 지금 그 적의 그림으로 */
  function look2175(e){try{const p=window.__STORYWORLD_MOB_DIR_ART_R1377__?.portrait?.(e);return p?.frame&&readyImage(p.path)?.image?p.frame:null;}catch(_){return null;}}
- function plan(e){const cap=capacity(room,e),s=state(e),remaining=Math.min(cap.free,limits.lifetimePerOwner-s.used),out=[];
-  if(remaining<=0)return out;
+ function plan(e){const cap=capacity(room,e),s=state(e),life=limits.lifetimePerOwner-s.used,remaining=Math.min(cap.free,life),out=[];
+  if(Math.min(cap.any,life)<=0)return out;
   const kinds=[];if(cap.cloneFree>0)kinds.push('clone');for(let i=kinds.length;i<Math.min(3,remaining);i++)kinds.push('minion');
   for(const kind of kinds){const id=room.id+':r61-summon:'+(++serial),unit=makeUnit(e,kind,id);if(!unit)continue;const p=position(unit,e,out.length,out.map(o=>o.point));if(p)out.push({kind,unit,point:p,frame:look2175(unit)||frameFor(unit)});}
   return out;
  }
  function spawnWave(e,rows,r){
   if(r!==room||!enabled(e))return false;
-  const s=state(e),cap=capacity(r,e);let free=Math.min(cap.free,limits.lifetimePerOwner-s.used),cloneFree=cap.cloneFree,made=0;
-  for(const row of rows){if(free<=0)break;if(row.kind==='clone'&&cloneFree<=0)continue;if(!frameFor(row.unit)){metrics.refused++;continue;}
+  const s=state(e),cap=capacity(r,e);let any=Math.min(cap.any,limits.lifetimePerOwner-s.used),free=Math.min(cap.free,any),cloneFree=cap.cloneFree,made=0;
+  for(const row of rows){if(any<=0)break;if(row.kind==='clone'?cloneFree<=0:free<=0)continue;if(!frameFor(row.unit)){metrics.refused++;continue;}
    const unit=row.unit,p=safePoint(unit,row.point,r)?row.point:position(unit,e,made,[],r);if(!p){metrics.refused++;continue;}
    Object.assign(unit,{x:p.x,y:p.y,homeX:p.x,homeY:p.y,graceUntil:time+.72,cd:1.05,nav:[],navAt:-Infinity,stuck:0});
    if(row.kind==='clone'){unit.maxHp=unit.hp=e.maxHp*limits.cloneRatio;unit.damage=e.damage;cloneFree=0;
     const gate=cloneGate(r);gate.next=time+cloneGap;gate.counts[clonePhase(e)]++;}
-   r.enemies.push(unit);free--;made++;s.used++;metrics[row.kind==='clone'?'clones':'minions']++;
+   r.enemies.push(unit);any--;free--;made++;s.used++;metrics[row.kind==='clone'?'clones':'minions']++;
    fx('summonEmergeR61',p.x,p.y,{life:.72,r61Room:r,r61Unit:unit,r61Frame:row.frame,r61SummonVisual:true});
    note({kind:'spawn',owner:e.id,id:unit.id,nativeId:unit.nativeId,role:row.kind,x:p.x,y:p.y,maxHp:unit.maxHp,ownerMaxHp:e.maxHp,damage:unit.damage,ownerDamage:e.damage});
   }
@@ -11184,7 +11186,7 @@ window.__STORYWORLD_GENERATED_ASSETS_R62__={"assets/auras-r62/ego-halo.webp":"1f
   for(const r of new Set([...Object.values(world||{}),room].filter(Boolean))){const old=raw?.summonsR61?.rooms?.[saveKeyFor(r)];if(old?.version!==1||!r.engaged||r.cleared||r.finalizing)continue;
    cloneGates.delete(r);const s=roomState(r);for(const [id,v]of Object.entries(old.owners||{}).slice(0,12))if(r.enemies.some(e=>e.id===id&&major(e)))s.owners[id]={used:clamp(Math.floor(v?.used)||0,0,limits.lifetimePerOwner),waves:clamp(Math.floor(v?.waves)||0,0,limits.lifetimePerOwner),nextAt:time+clamp(Number(v?.nextIn)||0,1,limits.cooldown)};
    for(const row of (Array.isArray(old.units)?old.units:[]).slice(0,limits.activeRegional)){if(!row||typeof row.id!=='string'||!row.id.startsWith(r.id+':r61-summon:')||!['clone','minion'].includes(row.kind)||!(row.hp>0)||!finite(row.maxHp)||row.maxHp<=0||r.enemies.some(e=>e.id===row.id))continue;
-    const owner=r.enemies.find(e=>e.id===row.owner&&major(e)&&living(e));if(!owner)continue;const cap=capacity(r);if(!cap.free||row.kind==='clone'&&!cap.cloneFree)continue;
+    const owner=r.enemies.find(e=>e.id===row.owner&&major(e)&&living(e));if(!owner)continue;const cap=capacity(r);if(row.kind==='clone'?!cap.any||!cap.cloneFree:!cap.free)continue;
     const e=makeUnit(owner,row.kind,row.id,r);if(!e)continue;const p=safePoint(e,row,r)?row:position(e,owner,0,[],r);if(!p)continue;Object.assign(e,{x:p.x,y:p.y,homeX:p.x,homeY:p.y,hp:clamp(row.hp/row.maxHp,0,1)*e.maxHp,cd:clamp(Number(row.cd)||0,.65,20),graceUntil:time+.75});if(row.kind==='clone'){
      e.damage=owner.damage;
      const gate=cloneGate(r);gate.counts[clonePhase(owner)]++;gate.next=time+cloneGap;
@@ -12910,7 +12912,7 @@ function worldArtR74(profile){
  function atlasFrame(name,cell){const a=art.atlases[name],f=a.cells.find(v=>v.key===cell);return f?{path:a.path,assetFrame:{sourceRect:f.sourceRect,pivot:f.pivot,visibleHeight:f.visibleHeight,bakedFacing:'right'}}:null;}
  function box(d,x,y,r=0){return Math.abs(d.x-x)<d.width/2+r&&Math.abs(d.y-y)<d.depth/2+r;}
  const doors=r=>{if(solo()&&r?.id==='ep1a08'&&r.exploration?.hospitalDoorsB3){const k=key(r.id,r.layer);if(entries[k]!==1){if(!Object.hasOwn(entries,k)&&Object.keys(entries).length>=limit)throw Error('Hospital door entry capacity');entries[k]=1;generation++;}return r.exploration.hospitalDoorsB3;}return r?.exploration?.worldR74?.doors||[];},isOpen=(r,d)=>opened[key(r.id,r.layer)]?.includes(d.id)===true;
- const blockedBase=blocked;blocked=function(x,y,r=.27,where=room){if(solo()&&doors(where).some(d=>!isOpen(where,d)&&box(d,x,y,r)))return true;return blockedBase.apply(this,arguments);};
+ const blockedBase=blocked;blocked=function(x,y,r=.27,where=room){if(solo()&&doors(where).some(d=>box(d,x,y,r)&&!isOpen(where,d)))return true;return blockedBase.apply(this,arguments);};
  function target(d){return{kind:'door',id:d.id,label:isOpen(room,d)?'문 닫기':'문 열기',point:{x:d.x,y:d.y},reach:d.reach};}
  function canUse(t,p=player){const d=doors(room).find(v=>v.id===t.id);if(!solo()||!d||!p||p.hp<=0||Math.hypot(p.x-d.x,p.y-d.y)>d.reach||loading||storyScene)return false;const q={x:d.axis==='x'?d.x+(p.x<d.x?-1:1)*.9:d.x,y:d.axis==='y'?d.y+(p.y<d.y?-1:1)*.9:d.y};return!blocked(q.x,q.y,.29,room)&&clearPath3(p,q,.29,room);}
  function use(t){const d=doors(room).find(v=>v.id===t.id);if(!canUse(t))return false;const k=key(room.id,room.layer),ids=new Set(opened[k]||[]),close=ids.has(d.id);if(close&&[player,...room.enemies.filter(e=>e.hp>0&&e.spawnState==='active'),...(room.props||[]).filter(p=>p.r75NarrativeNPC||p.r75NPC||p.r75FortPerson)].some(p=>box(d,p.x,p.y,.6))){toast('문턱을 비운 뒤 닫아 주세요.');return false;}if(close)ids.delete(d.id);else ids.add(d.id);opened[k]=[...ids].slice(0,3);route=[];command=null;for(const e of room.enemies){e.nav=[];e.navAt=time-.6;}generation++;metrics.doorUses++;note('door',{id:d.id,open:!close});if(room?.exploration?.hospitalDoorsB3)window.__STORYWORLD_EXPLORATION__?.attach(room);saveGame(false);return true;}
@@ -14124,6 +14126,7 @@ function worldArtR74(profile){
 <script src="./hero-aim-r2340.js"></script>
 <script src="./map-node-r1674.js"></script>
 <script src="./shader-batch-r1534.js"></script>
+<script src="./body-lod-r4080.js"></script>
 <script src="./decode-ahead-r1714.js"></script>
 <script src="./samong-seats-r2760.js"></script>
 <script src="./samong-scene-props-r3617.js"></script>
@@ -14236,6 +14239,8 @@ function worldArtR74(profile){
 <script src="./sound-space-r4120.js"></script>
 <script src="./mob-cry-r4127.js"></script>
 <script src="./strike-weight-r4128.js"></script>
+<script src="./disaster-sound-r4133.js"></script>
+<script src="./oga-sfx-r4134.js"></script>
 <script src="./death-retry-r3958.js"></script>
 <script src="./envy-glass-r1343.js"></script>
 <script src="./dots-fx-r1359.js"></script>
@@ -14251,6 +14256,7 @@ function worldArtR74(profile){
 <script src="./mob-rules-r2680.js"></script>
 <script src="./terrain-nav-r3300.js"></script>
 <script src="./mob-density-r3740.js"></script>
+<script src="./small-fights-r4240.js"></script>
 <script src="./mob-shots-r2700.js"></script>
 <script src="./persona-basic-r3270.js"></script>
 <script src="./props-declutter-r1366.js"></script>

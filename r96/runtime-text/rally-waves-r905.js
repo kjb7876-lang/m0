@@ -65,6 +65,7 @@ const fieldLike=e=>alive(e)&&!e.boss&&!(e.midboss&&!e.wardChampionR81)&&!e.perso
 const W=()=>window.__STORYWORLD_WORLD_COMBAT_R78__;
 const cinema=()=>{try{return window.__STORYWORLD_CINEMA_RUN_R461__?.active?.()===true;}catch(_){return false;}};
 const applies=r=>{try{return on&&!!r&&!cinema()&&W()?.controlled?.(r)===true;}catch(_){return false;}};
+/* R4240 소규모 전투 지역은 묶음 대신 한 번에 셋까지만 세운다 */const small=()=>window.__STORYWORLD_SMALL_FIGHTS_R4240__;
 const hero=()=>typeof player==='object'&&player?player:{x:0,y:0};
 const isBlocked=(x,y,rad,r)=>{try{return typeof blocked==='function'&&blocked(x,y,rad,r)===true;}catch(_){return false;}};
 const radius=e=>Math.max(.2,Number(e?.combatProfile?.bodyBlock?.r)||Number(e?.radius)||.3);
@@ -81,10 +82,10 @@ function begin(r,built,lead){const waves=lead?[lead,...built.waves]:built.waves,
  const p={zone:r.id,style:st,waves,all:waves.flat(),next:1,lastAt:T(),lastSize:Math.max(1,waves[0].length),cap:Math.max(8,Math.ceil(total/2)),done:waves.length<2,checkAt:T()};
  for(let k=1;k<waves.length;k++)for(const e of waves[k])hold(e,k);waves[0].forEach(e=>{e.r905Wave=0;});plans.set(r,p);stats.plans++;return p;}
 // R78 rally() 가 살아 있는 필드 적을 모두 집결 자리에 놓은 바로 뒤에 부른다
-function onRally(r,rows,s){try{if(!applies(r)||plans.has(r)&&!plans.get(r).done)return false;const g=r.exploration?.worldWardR81;
+function onRally(r,rows,s){try{if(!applies(r)||plans.has(r)&&!plans.get(r).done)return false;if(small()?.onRally(r,(rows||[]).filter(alive))){plans.set(r,{done:true,waves:[rows],all:rows,next:1});return true;}const g=r.exploration?.worldWardR81;
   const built=plan(r.id,(rows||[]).filter(alive),{player:hero(),anchor:g?.gatherAnchor,route:s?.route});begin(r,built,null);return built.waves.length>1;}catch(e){fail(e);return false;}}
 // 불러오기 뒤: R78 이 필드 적을 전부 active 로 되돌린다 → 다친 적·영웅 곁(9칸) 적은 그대로(절반까지), 나머지만 다시 나눈다
-function resume(r){const rows=(r.enemies||[]).filter(e=>fieldLike(e)&&(e.spawnState==='active'||e.spawnState==='hidden')),p=hero(),d=e=>Math.hypot(e.x-p.x,e.y-p.y),cap=Math.max(8,Math.ceil(rows.length/2)),keep=rows.filter(e=>e.spawnState==='active'&&(d(e)<=9||e.hp<e.maxHp)).sort((x,y)=>((y.hp<y.maxHp)-(x.hp<x.maxHp))||d(x)-d(y)).slice(0,cap),rest=rows.filter(e=>!keep.includes(e));
+function resume(r){const rows=(r.enemies||[]).filter(e=>fieldLike(e)&&(e.spawnState==='active'||e.spawnState==='hidden'));if(small()?.resume(r,rows)){plans.set(r,{done:true,waves:[rows],all:rows,next:1});stats.resumed++;return;}const p=hero(),d=e=>Math.hypot(e.x-p.x,e.y-p.y),cap=Math.max(8,Math.ceil(rows.length/2)),keep=rows.filter(e=>e.spawnState==='active'&&(d(e)<=9||e.hp<e.maxHp)).sort((x,y)=>((y.hp<y.maxHp)-(x.hp<x.maxHp))||d(x)-d(y)).slice(0,cap),rest=rows.filter(e=>!keep.includes(e));
  const g=r.exploration?.worldWardR81,st=styleFor(r.id);if(rest.length<4){plans.set(r,{done:true,waves:[rows],all:rows,next:1});return;}
  const built=plan(r.id,rest,{player:p,anchor:g?.gatherAnchor,route:null},{max:Math.max(2,st.n-1)});begin(r,built,keep);stats.resumed++;}
 function phaseOf(r){try{return W()?.state?.(r)?.phase||null;}catch(_){return null;}}
@@ -99,7 +100,7 @@ function step(){if(typeof started!=='undefined'&&!started)return;if(typeof room!
  else if(dt>=gap&&a+(p.waves[p.next]||[]).filter(alive).length<=p.cap)release(r,p,'byTime');}
 if(typeof tick==='function'){const base=tick;tick=function(...a){const out=base.apply(this,a);try{step();}catch(e){fail(e);}return out;};}
 function set(v){on=v!==false;try{localStorage.setItem(KEY,JSON.stringify({on}));}catch(_){}if(!on){try{const r=typeof room==='object'?room:null,p=r&&plans.get(r);if(p&&!p.done)flush(r,p);}catch(e){fail(e);}}return on;}
-window.__STORYWORLD_RALLY_WAVES_R905__=Object.freeze({revision:REV,plan,styleFor,onRally,held:e=>heldSet.has(e),set,on:()=>on,zones:()=>Object.keys(TABLE),
+window.__STORYWORLD_RALLY_WAVES_R905__=Object.freeze({revision:REV,plan,styleFor,onRally,held:e=>heldSet.has(e)||small()?.held(e)===true,spot,set,on:()=>on,zones:()=>Object.keys(TABLE),
  inspect:()=>{const p=typeof room==='object'&&room?plans.get(room):null;return{revision:REV,on,cinema:cinema(),stats:{...stats},lastError,
   plan:p?{zone:p.zone,style:p.style&&{n:p.style.n,shape:p.style.shape,order:p.style.order,champ:p.style.champ,gap:p.style.gap,ratio:p.style.ratio},sizes:p.waves.map(w=>w.length),next:p.next,done:!!p.done,cap:p.cap,
    active:p.all.filter(e=>alive(e)&&!heldSet.has(e)).length,held:p.all.filter(e=>heldSet.has(e)&&alive(e)).length}:null};}});

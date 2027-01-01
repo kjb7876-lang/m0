@@ -1691,6 +1691,8 @@ jobs:
           node r96/qa/r4154/r4154-slayer-e-cut-cpu-check.cjs
           # R4010 기억사수 새 얼굴(두 눈, 두건과 머리카락, 목, 나머지 몸 그대로, 출처 표기)
           node r96/qa/r4010/r4010-gunner-face-cpu-check.cjs
+          node r96/qa/r4350/r4350-cpu-check.cjs
+          node r96/qa/r4350/r4350-mob-cpu-check.cjs
           # R4140~R4142 전투 화면 크기에서 보이는 온몸 동작(기억사수 반동, 헌터 당김과 놓음, 크게 맞았을 때 비틀거림)
           node r96/qa/r4140/r4140-gun-kick-cpu-check.cjs
           node r96/qa/r4141/r4141-hunter-body-cpu-check.cjs
@@ -1708,6 +1710,7 @@ jobs:
           printf '%s\n' q w e r | xargs -P4 -I{} env HWANDO_BODY=r1583 node r96/qa/r4149/r4149-hwando-skill-body-cpu-check.cjs {}
           printf '%s\n' A B C | xargs -P4 -I{} node r96/qa/r4150/r4150-hwando-force-order-cpu-check.cjs {}
           node r96/qa/r4151/r4151-hwando-hit-freeze-cpu-check.cjs
+          node r96/qa/r4157/r4157-hwando-finisher-body-cpu-check.cjs
           node r96/qa/r2575/r2575-stop-now-cpu-check.cjs
           node r96/qa/r2571/r2571-ink-band-cpu-check.cjs
           node r96/qa/r2571/r2571-hwando-hurt-cpu-check.cjs
@@ -1891,6 +1894,8 @@ jobs:
           node r96/qa/r4160/back-strike-cpu-check.cjs
           node r96/qa/r4160/ghost-slow-cpu-check.cjs
           node r96/qa/r4160/trail-finite-cpu-check.cjs
+          node r96/qa/r4531/parry-flow-cpu-check.cjs
+          node r96/qa/r4531/stand-link-cpu-check.cjs
           node r96/qa/r4094/r4094-cpu-check.cjs
           node r96/qa/r4094/crop-fit-cpu-check.cjs
           node r96/qa/r3159/leave-in-light-cpu-check.cjs
@@ -2976,11 +2981,14 @@ jobs:
           node r96/qa/r4050/r4058-cpu-check.cjs
           node r96/qa/r4050/r4059-cpu-check.cjs
           node r96/qa/r4050/r4060-cpu-check.cjs
+          node r96/qa/r4050/r4061-cpu-check.cjs
           node r96/qa/r3770/r3770-cpu-check.cjs
           node r96/qa/r3740/r3740-cpu-check.cjs
           node r96/qa/r3740/r3740-zones-check.cjs
           node r96/qa/r3740/r3740-fight-check.cjs
           node r96/qa/r3740/r3740-burn-check.cjs
+          node r96/qa/r4240/r4240-play-check.cjs
+          node r96/qa/r4240/r4241-road-check.cjs
           node r96/qa/r3950/r3950-cpu-check.cjs
           node r96/qa/r3951/r3951-cpu-check.cjs
           node r96/qa/r3954/r3954-cpu-check.cjs
@@ -2989,6 +2997,7 @@ jobs:
           node r96/qa/r4090/r4090-cpu-check.cjs
           node r96/qa/r4093/r4093-cpu-check.cjs
           node r96/qa/r4097/r4097-cpu-check.cjs
+          node r96/qa/r4439/r4439-cpu-check.cjs
           node r96/qa/r4098/r4098-cpu-check.cjs
           node r96/qa/r4100/r4100-cpu-check.cjs
           node r96/qa/r4102/r4102-cpu-check.cjs
@@ -3091,7 +3100,9 @@ jobs:
           node r96/qa/r3956/r3956-cpu-check.cjs
           node r96/qa/r4120/r4120-cpu-check.cjs
           node r96/qa/r4126/r4126-cpu-check.cjs
+          node r96/qa/r4134/r4134-cpu-check.cjs
           node r96/qa/r4128/r4128-cpu-check.cjs
+          node r96/qa/r4133/r4133-cpu-check.cjs
           node r96/qa/r3952/r3952-cpu-check.cjs
           python3 r96/qa/r3952/r3952-paint-check.py
           python3 r96/qa/r3952/r3953-paint-check.py
@@ -3103,6 +3114,7 @@ jobs:
           node r96/qa/r4230/r4230-cpu-check.cjs
           node r96/qa/r4230/r4231-cpu-check.cjs
           node r96/qa/r4230/r4232-cpu-check.cjs
+          node r96/qa/r4230/r4233-cpu-check.cjs
           node r96/qa/r3791/r3791-cpu-check.cjs
           node r96/qa/r4035/r4035-cpu-check.cjs
           node r96/qa/r3272/r3272-cpu-check.cjs
@@ -3124,6 +3136,13 @@ jobs:
           node r96/qa/r1700/r2089-rewrap-cpu-check.cjs
           node r96/qa/r1700/r2090-mob-turns-cpu-check.cjs
           node r96/qa/r4070/r4070-mob-solid-cpu-check.cjs
+          node r96/qa/r4075/r4075-small-costs-cpu-check.cjs
+          node r96/qa/r4076/r4076-small-costs-2-cpu-check.cjs
+          node r96/qa/r4077/r4077-lag-detail-cpu-check.cjs
+          node r96/qa/r4078/r4078-black-frame-cpu-check.cjs
+          node r96/qa/r4079/r4079-lag-probe-cpu-check.cjs
+          node r96/qa/r4080/r4080-body-lod-cpu-check.cjs
+          node r96/qa/r4081/r4081-veil-cpu-check.cjs
           node r96/qa/r2097/r2097-cpu-check.cjs
           node r96/qa/r1700/r2091-split-draw-cpu-check.cjs
           node r96/qa/r1700/r2092-split-plan-cpu-check.cjs

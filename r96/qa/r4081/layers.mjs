@@ -1,0 +1,16 @@
+// R4081 싸움 한 장면에서 화면 위에 겹쳐 합성되는 층을 모두 적는다: 크기, 섞는 방식, 그 안이 비었는지(다 투명한지). 어느 층이 헛일인지 고르려는 것.
+//  쓰기: SW_URL=… [VIEW=1920x1080] [STEP=1] [HERO=hwando] node layers.mjs <장면…>
+const E=process.env;const {open}=await import('../r1700/lib.mjs?layers');
+for(const scn of process.argv.slice(2)){const S=await open({NULLGL:'0',VIEW:E.VIEW||'1920x1080',HERO:E.HERO||'hwando',LS:JSON.stringify({'storyworld.r150.perf':JSON.stringify({lite:E.LITE||'auto'}),'storyworld.r1043.perf7':JSON.stringify({step:+(E.STEP||1),held:null})}),MOB3D:'on'}),{A}=S;try{
+ if(!scn.startsWith('survival'))await S.boot();await S.go(scn);await S.pilot();
+ await A(async()=>{clearInterval(window.__hold);await __vt.run(40,null,[],1);});
+ const cdp=S.p;let last=null;cdp.on('LayerTree.layerTreeDidChange',e=>{if(e.layers)last=e.layers;});await cdp.send('DOM.enable');await cdp.send('LayerTree.enable');
+ await A(async()=>{await __vt.run(3,null,[],1);});await new Promise(r=>setTimeout(r,1500));
+ const [W,H]=(E.VIEW||'1920x1080').split('x').map(Number),rows=[];
+ for(const l of last||[]){if(!l.drawsContent||l.invisible)continue;const f=Math.min(l.width,W)*Math.min(l.height,H)/(W*H);if(f<.04)continue;let n='?';
+  try{const {object}=await cdp.send('DOM.resolveNode',{backendNodeId:l.backendNodeId});const r=await cdp.send('Runtime.callFunctionOn',{objectId:object.objectId,returnByValue:true,functionDeclaration:`function(){const e=this.nodeType===1?this:this.parentElement;if(!e)return '#'+this.nodeName;const c=getComputedStyle(e),b=e.getBoundingClientRect();let empty='';if(e.tagName==='CANVAS'){try{const t=document.createElement('canvas');t.width=96;t.height=54;const x=t.getContext('2d');x.drawImage(e,0,0,96,54);const d=x.getImageData(0,0,96,54).data;let m=0,k=0;for(let i=3;i<d.length;i+=4){if(d[i]){k++;if(d[i]>m)m=d[i];}}empty=' 칠해진 칸 '+(k/51.84).toFixed(1)+'% 가장 진한 알파 '+m+' ('+e.width+'x'+e.height+')';}catch(q){empty=' 못 읽음 '+q.message.slice(0,40);}}
+   let op=1;for(let q=e;q;q=q.parentElement)op*=+getComputedStyle(q).opacity;return e.tagName.toLowerCase()+(e.id?'#'+e.id:'')+(e.className&&typeof e.className==='string'?'.'+e.className.trim().split(/\\s+/).join('.'):'')+' | 섞기 '+c.mixBlendMode+' 불투명 '+op.toFixed(2)+' 보임 '+c.visibility+(c.filter!=='none'?' 필터 '+c.filter:'')+(c.backdropFilter&&c.backdropFilter!=='none'?' 뒤흐림 '+c.backdropFilter:'')+(c.willChange!=='auto'?' will '+c.willChange:'')+(c.animationName!=='none'?' 움직임 '+c.animationName:'')+(e.id?'':' (부모 '+(e.parentElement?.id||e.parentElement?.className||'')+' 데이터 '+JSON.stringify(e.dataset).slice(0,60)+' 배경 '+(c.backgroundImage||'').slice(0,160)+' 색 '+c.backgroundColor+')')+' z '+c.zIndex+' 자리 '+[b.left,b.top,b.width,b.height].map(Math.round)+empty;}`});n=r.result.value;}catch(e){n='('+e.message.slice(0,60)+')';}
+  const why=await cdp.send('LayerTree.compositingReasons',{layerId:l.layerId}).catch(()=>({}));rows.push({f,n,w:l.width,h:l.height,why:(why.compositingReasonIds||why.compositingReasons||[]).join(',')});}
+ console.log('##',scn,'합성되는 층',(last||[]).filter(l=>l.drawsContent&&!l.invisible).length,'화면 넓이 합',rows.reduce((a,r)=>a+r.f,0).toFixed(1)+'장');
+ for(const r of rows)console.log((r.f*100).toFixed(0).padStart(4)+'% '+r.w+'x'+r.h+' '+r.n+'  ['+r.why.slice(0,120)+']');
+}catch(e){console.log('실패',scn,e.stack?.slice(0,500));}finally{await S.b.close();}}

@@ -53,20 +53,33 @@
   return host;}
  const part=n=>host?.querySelector('[data-d="'+n+'"]');
  const moodShade=()=>{try{const m=window.__STORYWORLD_MOOD_R123__?.inspect?.();return!!(m?.theme&&window.__STORYWORLD_MOOD_R123__.themes[m.theme]?.shade);}catch(_){return false;}};
- function applyLayer(){const T=tone(),ms=moodShade(),L=T?storyLight():null,k=prefs.tone+'|'+prefs.fog+'|'+lowFx()+'|'+reduced()+'|'+ms+'|'+!!T+(L?'|'+L.key:'');if(k===key)return;key=k;if(!ensureHost())return;host.style.display=T?'block':'none';if(!T)return;
+ /* R4081: 가벼운 화면(R150)에서는 횃불빛을 빛이 닿는 네모만 겹친다(보통 화면은 예전 그대로 화면 전체를 '부드러운 빛'으로 섞는다).
+    그늘을 조금 되돌리는 흰 겹(lift)의 몫은 곱하기 겹(vig)의 색에 합쳐 화면 크기 겹 하나를 없앤다. 부드러운 빛은 밝기마다 달라 곱하기로 똑같이는 못 만든다 → 가까운 값에 맞춘다. */
+ const liteR4081=()=>{try{return document.documentElement.classList.contains('swLiteR150');}catch(_){return false;}};
+ const LITE_UP=.0202/* 어두운~중간 밝기에 맞추되, 가장 밝은 흰 바닥이 이보다 더 밝아지지는 않게(255 가운데 5) */,LITE_RING=.55;/* 영웅 곁은 횃불 겹이 이미 '부드러운 빛'이라, 숨긴 흰 겹의 몫을 거기 실으면 예전과 더 같다(값은 옛 그림에 맞춰 고름) */
+ const softWhite=(x,w)=>x+w*((x<=.25?((16*x-12)*x+4)*x:Math.sqrt(x))-x);
+ function raise(css,w){return css.replace(/rgba\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)\s*\)/g,(all,r,g,b,a)=>{a=+a;if(!(a>0))return all;const C=[r,g,b].map(c=>{const K=1-a*(1-c/255);let n=0,d=0;for(let i=1;i<=10;i++){const x=i*.05;n+=x*softWhite(K*x,w);d+=x*x;}const to=Math.min(n/d,softWhite(K,w)+LITE_UP);return Math.round(clamp(1-(1-to)/a,0,1)*255);});return'rgba('+C.join(',')+','+a+')';});}
+ let boxed=false;function boxTorch(on){if(on===boxed)return;boxed=on;const e=part('torch').style;part('lift').style.display=on?'none':'block';torchCss=torchAtCss='';torchAt=0;
+  if(on){e.inset='auto';e.left=e.top='0';e.width=e.height='0';e.willChange='transform';}else{e.left=e.top=e.width=e.height='';e.inset='0';e.willChange=e.transform='';}e.background='none';}
+ function applyLayer(){const T=tone(),ms=moodShade(),L=T?storyLight():null,lite=liteR4081(),k=prefs.tone+'|'+prefs.fog+'|'+lowFx()+'|'+reduced()+'|'+ms+'|'+!!T+(L?'|'+L.key:'')+'|'+lite;if(k===key)return;key=k;if(!ensureHost())return;host.style.display=T?'block':'none';if(!T)return;
   // 사몽 구역 분위기(R123 mood)가 이미 화면을 어둡게 하면 겹쳐 너무 어두워지지 않게 절반만
   const sh=ms?T.shade*.5:T.shade;part('rust').style.background='rgba(130,40,20,'+(ms?T.rust*.6:T.rust).toFixed(3)+')';
   part('vig').style.background='radial-gradient(ellipse 80% 75% at 50% 48%,rgba(70,58,58,'+sh+') 0,rgba(70,58,58,'+sh+') 40%,rgba(60,8,6,'+T.vig+') 100%)';
   part('rust').style.mixBlendMode=L?'color':'soft-light';/* R1790: 부마다 다른 공기 색은 밝기를 그대로 두고 색만 입힌다(검정이 뜨지 않음) */
   if(L){const c=L.css(T,sh,ms);part('rust').style.background=c.rust;part('vig').style.background=c.vig;}else if(beatOn){beatOn=false;part('vig').style.opacity='';}
+  if(lite){part('vig').style.background=raise(L?L.css(T,sh,ms).vig:'radial-gradient(ellipse 80% 75% at 50% 48%,rgba(70,58,58,'+sh+') 0,rgba(70,58,58,'+sh+') 40%,rgba(60,8,6,'+T.vig+') 100%)',T.shade*(ms?.5:1)*.45);}boxTorch(lite);
   // R147: 안개는 배경 위치(background-position)를 움직이면 매 장면 화면을 다시 칠한다 → 안쪽 층을 transform 으로 옮겨 그래픽 카드가 합성만 하게.
   const f=part('fog'),fi=part('fogi')||f;if(prefs.fog&&!lowFx()){if(!fi.style.backgroundImage){const u=fogURL();if(u)fi.style.backgroundImage='url('+u+')';}f.style.opacity=String(T.fog/.09*.3);fi.style.animation=reduced()?'none':'darkR123Fog 90s linear infinite';}else{f.style.opacity='0';fi.style.animation='none';}}
- let beatOn=false,torchAt=0,torchCss='',embersClear=false,emberTick=0,moteWas=null;
+ let beatOn=false,torchAt=0,torchCss='',torchAtCss='',torchR=0,embersClear=false,emberTick=0,moteWas=null;
  function frame(){if(!host||host.style.display==='none')return;const T=tone();if(!T)return;const t=performance.now()/1000,dt=clamp(t-(lastT||t),0,.1);lastT=t;
   // 영웅 횃불빛: 흔들리는 따뜻한 원(가까운 곳을 오히려 밝게)
   const tc=part('torch');if(typeof project==='function'&&!busy()){const q=project(player.x,player.y),L=storyLight(),P=L?.torch(t),c1=P?.c1||'255,150,70',c2=P?.c2||'255,110,40',fl=P?P.f:reduced()?1:.85+.1*Math.sin(t*9.1)+.05*Math.sin(t*23.7),r=Math.max(140,U()*5.2)*fl,a=(T.torch*fl).toFixed(3);
    // R147: 화면 전체 크기 그라데이션을 매 장면 새로 칠하면 기기에서 화면 전체를 다시 그린다 — 흔들림은 초당 15번, 자리는 4px 단위로 바뀔 때만 칠한다.
-   if(t-torchAt>=1/15){torchAt=t;if(L){beatOn=true;const b=String(L.beat(t)),v=part('vig');if(v.style.opacity!==b)v.style.opacity=b;}/* 투명도만 바꿔 다시 칠하지 않는다 */const css='radial-gradient(circle '+(Math.round(r/4)*4)+'px at '+(Math.round(q.x/4)*4)+'px '+(Math.round((q.y-U()*.8)/4)*4)+'px,rgba('+c1+','+a+') 0,rgba('+c2+','+(a*.5).toFixed(3)+') 45%,rgba(0,0,0,0) 100%)';if(css!==torchCss){torchCss=css;tc.style.background=css;/* R1790: 겹이 제대로 섞이면 그늘은 짙고 횃불은 약해진다 → 같은 겹 안에서 횃불을 한 번 더, 그늘은 절반쯤 되돌린다(검정은 그대로) */const li=part('lift');if(li)li.style.background=css+',rgba(255,255,255,'+(T.shade*(moodShade()?.5:1)*.45).toFixed(3)+')';stats.torchPaints=(stats.torchPaints||0)+1;}}}else if(torchCss!=='none'){torchCss='none';tc.style.background='none';const li=part('lift');if(li)li.style.background='none';}
+   const R=Math.round(r/4)*4,X=Math.round(q.x/4)*4,Y=Math.round((q.y-U()*.8)/4)*4;if(t-torchAt>=1/15){torchAt=t;if(L){beatOn=true;const b=String(L.beat(t)),v=part('vig');if(v.style.opacity!==b)v.style.opacity=b;}/* 투명도만 바꿔 다시 칠하지 않는다 */const ring=(x,y,v)=>'radial-gradient(circle '+R+'px at '+x+'px '+y+'px,rgba('+c1+','+(+v).toFixed(3)+') 0,rgba('+c2+','+(v*.5).toFixed(3)+') 45%,rgba(0,0,0,0) 100%)',w=T.shade*(moodShade()?.5:1)*.45;
+    /* R1790: 겹이 제대로 섞이면 그늘은 짙고 횃불은 약해진다 → 같은 겹 안에서 횃불을 한 번 더, 그늘은 절반쯤 되돌린다(검정은 그대로) */
+    const css=boxed?ring(R,R,a)+','+ring(R,R,a)+',radial-gradient(circle '+R+'px at '+R+'px '+R+'px,rgba(255,255,255,'+(w*LITE_RING).toFixed(3)+') 0,rgba(255,255,255,'+(w*LITE_RING).toFixed(3)+') 50%,rgba(255,255,255,0) 100%)':ring(X,Y,a);
+    if(css!==torchCss){torchCss=css;tc.style.background=css;if(boxed){tc.style.width=tc.style.height=R*2+'px';torchR=R;}else{const li=part('lift');if(li)li.style.background=css+',rgba(255,255,255,'+w.toFixed(3)+')';}stats.torchPaints=(stats.torchPaints||0)+1;}}
+   if(boxed){const at='translate('+(X-torchR)+'px,'+(Y-torchR)+'px)';if(at!==torchAtCss){torchAtCss=at;tc.style.transform=at;}}/* 자리는 옮기기만 하고 다시 칠하지 않는다 */}else if(torchCss!=='none'){torchCss='none';tc.style.background='none';const li=part('lift');if(li)li.style.background='none';}
   // 불티
   // R147: 불티는 30번/초면 충분하고, 불티가 없으면 빈 캔버스를 매 장면 지우고 다시 올리지 않는다.
   const wantE=prefs.embers&&!lowFx()&&!busy()?T.embers:0;if(!wantE&&!embers.length){if(!embersClear){const g0=cv?.getContext?.('2d');if(g0){g0.setTransform(1,0,0,1,0,0);g0.clearRect(0,0,cv.width,cv.height);}embersClear=true;}return;}embersClear=false;if((emberTick=(emberTick+1)%2)===1)return;

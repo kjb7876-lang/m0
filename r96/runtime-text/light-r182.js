@@ -42,14 +42,22 @@ try{if(typeof showSettings==='function'){const base=showSettings;showSettings=fu
 addEventListener('keydown',e=>{try{if(e.repeat||e.ctrlKey||e.metaKey||e.altKey)return;if((e.key==='l'||e.key==='L'||e.code==='KeyL')&&!(e.target&&/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))&&typeof started!=='undefined'&&started&&!(typeof modal!=='undefined'&&modal))toggle();}catch(err){fail(err);}});
 // ---- 본편 손전등: 둘레 시야 위에 부채꼴 밖을 어둡게 ----
 let cv=null,dir={x:1,y:1};
+/* R4081(사용자 2026-12-31 "가만히있으면 60, 몹3,4마리전투나 보스전할때는 30"): 은은한 원형은 부드러운 그라데이션뿐이라 화면의 4분의 1 크기(넓이 16분의 1)로 칠해 늘려도 같은 그림이다.
+   전에는 장면마다 화면 크기로 네 번 덧칠했다. 그 위에 겹치던 영웅 불빛 원·가장자리 어둠(cinema-r114)도 이 한 장에 이어 그려 화면 크기 층을 셋에서 하나로 줄인다. */
+const VEIL=4,HUDS=['combat-hud-r51','r1153-status-hud'];let joined=false;
+const alone=()=>{try{return document.body?.classList?.contains('r2966Dream')===true;}catch(_){return false;}};/* 꿈 장면은 이 캔버스만 옅게 한다(boss-scenes-r2951) → 그동안은 따로 */
+function part(){if(!joined)return;joined=false;try{window.__STORYWORLD_CINEMA_R114__?.veil?.(null);}catch(e){fail(e);}}
+function join(g,w,h){try{const C=window.__STORYWORLD_CINEMA_R114__;if(!C?.veil||alone()){part();return;}joined=C.veil(g,w,h)===true;
+  /* 불빛 원은 늘 체력 판 위에 있었다 → 체력 판이 나중에 붙었으면 이 캔버스를 다시 위로 */
+  if(joined)for(const id of HUDS){const e=document.getElementById(id);if(e&&e.parentElement===cv.parentElement&&cv.compareDocumentPosition(e)&4){cv.parentElement.appendChild(cv);break;}}}catch(e){fail(e);}}
 function canvas(){if(cv?.isConnected)return cv;const st=document.getElementById('stage');if(!st)return null;cv=document.createElement('canvas');cv.id='r182Cone';cv.setAttribute('aria-hidden','true');cv.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3';st.appendChild(cv);return cv;}
-function hide(){if(cv&&cv.style.display!=='none'){cv.style.display='none';cv.width=0;cv.height=0;}}
+function hide(){part();if(cv&&cv.style.display!=='none'){cv.style.display='none';cv.width=0;cv.height=0;}}
 function want(){try{if(mode()==='full'||typeof started==='undefined'||!started||typeof player==='undefined'||!player||typeof room==='undefined'||!room)return false;if(typeof modal!=='undefined'&&modal)return false;if(mode()==='glow')return !(room.samongR103&&document.getElementById('r103Flashlight')?.style.display==='block');/* R335 은은한 원형은 시야 제한과 상관없이 그린다 */if(room.samongR103&&document.getElementById('r103Flashlight')?.style.display==='block')return false;/* 사몽 미로·어두운 구역은 samong-r103 이 그린다 — R187: 그 밖의 사몽 구역(전투·생존)은 여기서 부채꼴을 그린다(예전엔 손전등이 횃불과 똑같이 보임) */return settings?.flashlight58!==false&&window.__STORYWORLD_SIGHT24__?.enabled===true;}catch(_){return false;}}
 const blockedAt=(x,y)=>{try{return typeof blocked==='function'?blocked(x,y,.02,room):false;}catch(_){return false;}};
 function ray(ox,oy,a,max){const dx=Math.cos(a),dy=Math.sin(a);for(let t=.2;t<max;t+=.2)if(blockedAt(ox+dx*t,oy+dy*t))return t;return max;}
-function frame(){try{if(!want()){hide();return;}const c=canvas();if(!c)return;c.style.display='block';const b=c.parentElement.getBoundingClientRect(),dp=Math.min(2,devicePixelRatio||1);
-  if(c.width!==Math.round(b.width*dp)||c.height!==Math.round(b.height*dp)){c.width=Math.round(b.width*dp);c.height=Math.round(b.height*dp);}
-  const g=c.getContext('2d');g.setTransform(dp,0,0,dp,0,0);g.clearRect(0,0,b.width,b.height);
+function frame(){try{if(!want()){hide();return;}const c=canvas();if(!c)return;c.style.display='block';const b=c.parentElement.getBoundingClientRect(),dp=Math.min(2,devicePixelRatio||1),small=mode()==='glow',v=Math.max(1,Math.min(VEIL,Math.min(b.width,b.height)/144))/* 작은 화면에서는 덜 줄인다 */,cw=small?Math.ceil(b.width/v):Math.round(b.width*dp),ch=small?Math.ceil(b.height/v):Math.round(b.height*dp);
+  if(c.width!==cw||c.height!==ch){c.width=cw;c.height=ch;}if(!small)part();else if(!cw||!ch){part();return;}
+  const g=c.getContext('2d');if(small)g.setTransform(cw/b.width,0,0,ch/b.height,0,0);else g.setTransform(dp,0,0,dp,0,0);g.clearRect(0,0,b.width,b.height);
   if(mode()==='torch'){torch(g,b);return;}
   if(mode()==='glow'){glow(g,b);return;}
   const mv={x:player.moveVX150||0,y:player.moveVY150||0};if(Math.hypot(mv.x,mv.y)>.05){const l=Math.hypot(mv.x,mv.y);dir={x:mv.x/l,y:mv.y/l};}
@@ -70,7 +78,7 @@ function glow(g,b){const p=commandFocus()||player,o=project(p.x,p.y),U=(typeof T
  const gr=g.createRadialGradient(o.x,cy,0,o.x,cy,rx),k=GLOW_IN/GLOW_OUT;gr.addColorStop(0,'rgba(0,0,0,1)');gr.addColorStop(k,'rgba(0,0,0,1)');gr.addColorStop(k+(1-k)*.45,'rgba(0,0,0,.55)');gr.addColorStop(1,'rgba(0,0,0,0)');
  g.fillStyle=gr;g.save();g.translate(o.x,cy);g.scale(1,.62);g.translate(-o.x,-cy);/* 눌린 좌표계에서 화면 전체(0~H)를 덮도록 역변환한 사각형 — 위쪽 띠가 비지 않게(Codex 리뷰) */g.fillRect(0,cy-cy/.62,b.width,b.height/.62+2);g.restore();
  try{window.__STORYWORLD_LOCAL_LIGHT_R451__?.glowHoles?.(g);}catch(e){fail(e);}/* R451: 먼 등불은 원형 어둠 속에서도 보이게 */
- g.globalCompositeOperation='source-over';const w=g.createRadialGradient(o.x,cy,0,o.x,cy,GLOW_IN*U*1.3);w.addColorStop(0,'rgba(255,222,170,.06)');w.addColorStop(1,'rgba(255,222,170,0)');g.fillStyle=w;g.fillRect(0,0,b.width,b.height);stats.glowFrames=(stats.glowFrames||0)+1;}
+ g.globalCompositeOperation='source-over';const w=g.createRadialGradient(o.x,cy,0,o.x,cy,GLOW_IN*U*1.3);w.addColorStop(0,'rgba(255,222,170,.06)');w.addColorStop(1,'rgba(255,222,170,0)');g.fillStyle=w;g.fillRect(0,0,b.width,b.height);join(g,b.width,b.height);stats.glowFrames=(stats.glowFrames||0)+1;}
 /* R208 횃불: 사용자 2026-11-01 "횃불시야(스포트라이트)모드하면 플레이어 주변부만 원형으로 확실하게 잘보이게".
    R24 둘레 시야는 반지름이 화면만 해서(8~18칸) 원이 안 보였고, R100 이 시야 밖을 32~58% 밝기로만 낮춰 흐릿했다.
    → 화면 위에 어둠(86%)을 깔고 영웅 둘레 TORCH_R 칸 원(벽에 막히면 그 자리까지)만 뚫는다. 가장자리는 바깥 25%만 부드럽게. 따뜻한 불빛을 살짝. */
@@ -90,5 +98,5 @@ function torch(g,b){const o=project(player.x,player.y),U=(typeof TILE==='number'
 let applyAt=0;(function loop(t){try{if(!(t-applyAt<500)){applyAt=t||0;const m=mode(),w=m!=='full'&&m!=='glow';/* R335: glow 도 full 처럼 R24 시야를 끈다(모바일 기본 flashlight58=true 포함 — Codex 리뷰) */if(typeof settings!=='undefined'&&settings&&(settings.flashlight58!==false)!==w)apply();}frame();}catch(e){fail(e);}requestAnimationFrame(loop);})(0);
 const beam=()=>{const m=mode();return m==='torch'||m==='flashlight';};
 const boxMode=checked=>checked?'flashlight':'glow';
-window.__STORYWORLD_LIGHT_R182__=Object.freeze({revision:REV,MODES,mode,beam,choice:()=>prefs.mode,inMaze,mazeLight,set,toggle,apply,boxMode,inspect:()=>({revision:REV,prefs:{...prefs},stats:{...stats},lastError})});
+window.__STORYWORLD_LIGHT_R182__=Object.freeze({revision:REV,MODES,mode,beam,choice:()=>prefs.mode,inMaze,mazeLight,set,toggle,apply,boxMode,inspect:()=>({revision:REV,prefs:{...prefs},stats:{...stats},joined,lastError})});
 })();
