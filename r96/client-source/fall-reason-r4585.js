@@ -54,15 +54,21 @@ if(on&&typeof hurt==='function'){const base=hurt;hurt=function(d,s,...a){let b=n
 /* 일어선 안내를 다 읽기 전에 다른 알림이 덮지 않게 HOLD 동안은 뒤로 미뤘다가 마지막 것 하나를 보여 준다 */
 const HOLD=4300;let held=null;const say=on&&typeof toast==='function'?toast:null;
 if(say)toast=function(...a){if(held&&!held.mine){held.next=[this,a];return;}return say.apply(this,a);};
-function announce(text){if(!say)return;const h=held={next:null,mine:true};G(()=>toast(text,4.5));h.mine=false;setTimeout(()=>{if(held!==h)return;held=null;if(h.next)G(()=>say.apply(h.next[0],h.next[1]));},HOLD);}
+const lit=v=>G(()=>document.body.classList[v?'add':'remove']('r4585up'));/* 한 싸움에 한 번뿐인 소식이라 그동안 글을 밝게 */
+function announce(text){if(!say)return;const h=held={next:null,mine:true};lit(true);G(()=>toast(text,4.5));h.mine=false;setTimeout(()=>{if(held!==h)return;held=null;lit(false);if(h.next)G(()=>say.apply(h.next[0],h.next[1]));},HOLD);}
 let used=null;/* 이 싸움에서 이미 일어섰으면 그 자리 이름 */const key=()=>layer+':'+zone;
-function watch(){try{if(used===null||loading||!here()||key()!==used||room.engaged||room.finalizing||player.hp<=0)return;if(majors().every(e=>e.hp>=e.maxHp))used=null;}catch(e){fail(e);}}
+function watch(){/* 눈이 감기는 동안 시간이 멈춰 싸움 자막이 남는다(R3958 과 같은 까닭). 상처로 쓰러지면 hurt 를 안 거치므로 여기서 본다 */if(G(()=>player.hp<=0,false)&&here())G(()=>{document.getElementById('r450Beat').style.opacity='0';});
+ try{if(used===null||loading||!here()||key()!==used||room.engaged||room.finalizing||player.hp<=0)return;if(majors().every(e=>e.hp>=e.maxHp))used=null;}catch(e){fail(e);}}
 function rise(reason){const share=RULES.rise[room.difficultyR63],most=+maxHP();if(!share||used===key()||!(most>0))return false;
  used=key();player.hp=Math.max(1,Math.round(most*share));player.invincible=Math.max(+player.invincible||0,RULES.guard);player.invReason='피격 보호';blows=[];
  /* 남은 상처·낙인·재해가 일어서자마자 다시 쓰러뜨리지 않게 */G(()=>window.__STORYWORLD_HOSPITAL_WOUNDS_R53__.clear('rise'));G(()=>window.__STORYWORLD_BOSS_UNIQUE_R1358__.cleanse('rise'));G(()=>window.__STORYWORLD_DISASTER_R330__.clearStatus(player));stats.rises++;
- announce(`이번 한 번만 다시 일어섰습니다. ${reason.tip}`);return true;}
+ announce(`다시 일어섰습니다. 이 싸움에서는 한 번뿐입니다. ${reason.tip}`);return true;}
+const UP=[1,2,3,4,5,6,7,8].map(n=>`:not(#_${n})`).join('');/* 전투 화면 글 규칙(R4180 은 일곱)보다 세게 */
 /* 정본 문장(큰 붓글씨) 아래, 단추 위의 작은 명조 두 줄 */
 if(on)G(()=>{const s=document.createElement('style');s.id='styleR4585';s.textContent=`html body #panel #${ID}{margin:-6px auto 18px!important;max-width:460px!important;font:700 16px/1.55 var(--serif,'Nanum Myeongjo','Noto Serif KR',serif)!important;color:#3a2a22!important;text-align:center!important;word-break:keep-all}html body #panel #${ID} span{display:block;font-weight:400;font-size:15px;color:#4d3c31}
+html${UP} body.r4585up.r4585up.r4585up #noticeShelfR63R2{opacity:1!important}html${UP} body.r4585up.r4585up #noticeShelfR63R2 #toast{color:#ffdc98!important}
+/* PC 는 배우는 안내(R2071)가 떠 있으면 이 줄을 감춘다 → 일어선 소식 동안만 차례를 바꾼다 */html${UP} body.r4585up:not(.mobile-live-r63) #noticeShelfR63R2 #toast{opacity:1!important}html${UP} body.r4585up:not(.mobile-live-r63) #x2071{visibility:hidden!important}
+@media (min-height:481px){html${UP} body.r4585up.r4585up #noticeShelfR63R2 #toast{font-size:15.5px!important;font-weight:700!important}}
 @media (max-height:480px){html body #panel #${ID}{margin:-4px auto 8px!important;max-width:none!important;font-size:13.5px!important;line-height:1.4!important}html body #panel #${ID} span{display:inline;margin-left:.45em;font-size:13px}}`;(document.head||document.documentElement).appendChild(s);});
 function write(reason){const at=document.getElementById('reviveHome')&&document.querySelector('#panel h2+p');if(!at)return;let p=document.getElementById(ID);if(!p){p=document.createElement('p');p.id=ID;at.after(p);}
  p.textContent=reason.line+' ';const tip=document.createElement('span');tip.textContent=reason.tip;p.append(tip);stats.told++;}
