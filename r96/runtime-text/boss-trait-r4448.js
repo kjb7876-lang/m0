@@ -5,7 +5,7 @@
  *  gaze  시선 · 레비아탄: 보던 곳만 본다. 옆으로 돌면 늦게 따라오고, 보지 않는 쪽은 깊이 베인다. 정본 "내가 움직여도 그녀의 시선은 옮겨 오지 않았다".
  *  metro 메트로놈 · 폐기주방 감독(R4449): 정해진 조리 순서(내려치기·휘두르기·두 번 치기)를 같은 박으로 셋 치고, 넷째 박은 늘 비어 있다. 박마다 쇠 두드리는 소리. 정본에 이름이 없는 중간보스라 그 지역의 글(모양이 조금만 흐트러져도 버려짐)에서.
  *  feast 탐식 · 베엘제붑(R4449): 칠 때마다 둘레의 음식을 하나 삼켜 부풀고 그만큼 굼떠진다. 셋을 삼키면 위장이 한꺼번에 토해 내고, 홀쭉해져 오래 빈다. 정본 "주방은 거대한 위장으로 변했다".
- * boss-duel-r4093.js 가 묻는다: of(key) → 싸움 하나의 특성 { tick 쉬는 동안(참이면 이번 장면은 특성이 쥔다) · shape 이번 동작의 때 · after 다음까지 쉬는 때 · taken 받는 피해 · aim 겨눌 각 · turn 몸 돌리는 빠르기 · lazy 지금 빈틈인가 · busy 이어 치는 중인가 · pick 다음 동작 · parried · leave }.
+ * boss-duel-r4093.js 가 묻는다: of(key) → 싸움 하나의 특성 { tick 쉬는 동안(참이면 이번 장면은 특성이 쥔다) · shape 이번 동작의 때 · after 다음까지 쉬는 때 · taken 받는 피해 · aim 겨눌 각 · turn 몸 돌리는 빠르기 · lazy 지금 빈틈인가 · hollow 아무것도 못 치는 때 · busy 이어 치는 중인가 · pick 다음 동작 · parried · leave }.
  * 피해·체력은 안 건드린다. 끄기: localStorage 'storyworld.r4448.trait'='off' */
 (()=>{'use strict';
 if(typeof window==='undefined'||window.__STORYWORLD_BOSS_TRAIT_R4448__)return;
@@ -60,7 +60,7 @@ const TRAITS={
    shape(k,m){return v.n?{...m,recovery:m.recovery+P.drag*v.n}:m;},
    after(rest){if(v.thinTo>T())return rest;v.n++;stats.eaten++;eat();if(v.n<P.max)return T()+(rest-T())*P.hunger;/* 가득 참: 둘레의 위장이 토해 내고(이 싸움이 장식 공격을 부른다) 그 뒤 홀쭉해진다 */S.rootAt=0;v.full=true;return T()+.35;},
    /* 장식 공격이 시작되면 */spewed(){if(!v.full)return;v.full=false;v.n=0;stats.spews++;v.spewTo=T()+P.spew;v.thinTo=v.spewTo+P.thin;S.rest=Math.max(S.rest,v.thinTo+.2);},
-   taken:()=>null,lazy:()=>v.thinTo>T(),busy:()=>false,parried(){},leave(){v.n=0;v.full=false;v.spewTo=v.thinTo=0;},inspect:()=>({fed:v.n,thin:thin()})};}};
+   taken:()=>null,lazy:()=>thin()>0,hollow:()=>v.thinTo>T(),busy:()=>false,parried(){},leave(){v.n=0;v.full=false;v.spewTo=v.thinTo=0;},inspect:()=>({fed:v.n,thin:thin()})};}};
 /* 보스 이름표 → 특성 */
 const WHO=Object.freeze({'b02-boss':'pile','b03-boss':'gaze','mb-ep1b04':'metro','b04-boss':'feast'});
 function of(S,key){now=null;if(!on)return null;const k=WHO[key];if(!k)return null;try{const t=TRAITS[k](S);now={e:S.e,t};return t;}catch(e){fail(e);return null;}}

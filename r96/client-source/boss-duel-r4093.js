@@ -224,10 +224,10 @@ function summon(e,t){if(S.D.stage==='bare')return false;/* 검은 뿌리의 차�
 function think(e,dt){const t=T(),d=hyp(e,player);e.moving=false;
  if(t<S.stagger){e.state='idle';return;}if(yieldTo(e,t)){e.state='idle';return;}if(e.r1640Open>t){e.attack=null;S.atk=null;S.rest=Math.max(S.rest,t+.3);return;}
  if(S.atk&&e.attack===S.atk.a){advance(e,dt);return;}S.atk=null;if(e.attack)e.attack=null;
- /* 둘레의 줄이 영웅을 묶었다(R4481): 끌려오는 영웅을 가장 빠른 동작으로 친다. 닿는 순간까지 묶여 있어 막거나 받아쳐야 한다 */{const b=G(()=>window.__STORYWORLD_BOSS_FURY_R4480__.bond(),null);if(b&&b.by===e&&b!==S.bond){S.bond=b;/* 토하고 홀쭉해진 동안(R4449)에는 묶인 영웅도 못 친다 */if(!ask(q=>q.lazy?.(),false)){const k=/* 차례가 정해진 보스(R4449)는 묶인 영웅도 제 차례의 동작으로 */ask(q=>q.bound?.(),null)||Object.keys(S.D.moves).sort((a,c)=>S.D.moves[a].windup-S.D.moves[c].windup)[0];S.combo=0;S.since=0;begin(e,k);b.to=Math.max(b.to,Math.min(t+RULE.bond,t+S.atk.b.hits[0]+.04));stats.bonds++;return;}}}
+ /* 둘레의 줄이 영웅을 묶었다(R4481): 끌려오는 영웅을 가장 빠른 동작으로 친다. 닿는 순간까지 묶여 있어 막거나 받아쳐야 한다 */{const b=G(()=>window.__STORYWORLD_BOSS_FURY_R4480__.bond(),null);if(b&&b.by===e&&b!==S.bond){S.bond=b;/* 토하고 홀쭉해진 동안(R4449)에는 묶인 영웅도 못 친다 */if(!ask(q=>q.hollow?.(),false)){const k=/* 차례가 정해진 보스(R4449)는 묶인 영웅도 제 차례의 동작으로 */ask(q=>q.bound?.(),null)||Object.keys(S.D.moves).sort((a,c)=>S.D.moves[a].windup-S.D.moves[c].windup)[0];S.combo=0;S.since=0;begin(e,k);b.to=Math.max(b.to,Math.min(t+RULE.bond,t+S.atk.b.hits[0]+.04));stats.bonds++;return;}}}
  if(S.stage>0&&summon(e,t))return; if(ask(q=>q.tick(dt),false))return;
  if(summon(e,t))return;
- const see=clearLine(e,player);if(t>=S.rest&&see&&!ask(q=>q.lazy?.(),false)){const k=ask(q=>q.pick?.(d),null)||choose(d,S.last,S.rnd(),S.D.moves);if(k){begin(e,k);return;}}
+ const see=clearLine(e,player);if(t>=S.rest&&see&&!ask(q=>q.hollow?.(),false)){const k=ask(q=>q.pick?.(d),null)||choose(d,S.last,S.rnd(),S.D.moves);if(k){begin(e,k);return;}}
  if(!see||d>RULE.chase||d>RULE.near&&t-(S.back??-9)>=RULE.hold){S.fwd=t;moveAI3(e,{x:player.x,y:player.y},dt);}else if(d<RULE.close&&t-(S.fwd??-9)>=RULE.hold){/* 바짝 붙으면 한 발 물러서 거리를 되찾는다: 겹쳐 서면 누가 치는지 안 보인다 */backstep(e,d,dt);e.state=e.moving?'move':'idle';e.direction=facing(player.x-e.x,player.y-e.y);}
  else{e.state='idle';e.direction=facing(player.x-e.x,player.y-e.y);}}
 /* 둘이 함께 보이게: 문지기 쪽으로 조금, 머리가 체력 줄에 닿지 않게 위로 조금. 확대는 건드리지 않는다. R2460 의 카메라가 싸우는 동안 묻는다 */
