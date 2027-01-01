@@ -6,7 +6,7 @@
 if(typeof window==='undefined'||window.__STORYWORLD_BOSS_TRIAL_C_R4527__)return;
 const Z=window.__STORYWORLD_BOSS_TRIAL_R4523__;if(!Z?.add)return;const{T,G,stats,halt,gone,mix,near}=Z.kit,TAU=Math.PI*2;Object.assign(stats,{shells:0,peeled:0,burst:0,faded:0});
 const RULE=Object.freeze({layers:3,r:.92,h:1.15,
- 'c103-boss':Object.freeze({cell:'bit',plates:4,row:'order',tint:[1.5,1.2,.6]}),'u206-mid':Object.freeze({cell:null,plates:0,row:'tape',tint:[1,1,1]})});
+ /* 금빛은 기회의 빛이라, 막혀 있는 동안은 붉은 신경 줄과 검붉은 판으로 감싸고 벗겨질 때만 금빛으로 튄다 */'c103-boss':Object.freeze({cell:'bit',plates:4,row:'nerve',tint:[1.35,.42,.36]}),'u206-mid':Object.freeze({cell:null,plates:0,row:'tape',tint:[1,1,1]})});
 const spent=new WeakSet();/* 한 싸움에 한 번: 첫 국면으로 돌아오면 다시 */
 const GIM=()=>window.__STORYWORLD_BOSS_GIMMICK_R1640__;
 const shell=id=>S=>{const P=RULE[id],v={on:false,act:null,left:0,need:0,layers:[],t0:0,hit:-9};

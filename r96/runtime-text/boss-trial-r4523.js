@@ -8,7 +8,7 @@
 (()=>{'use strict';
 if(typeof window==='undefined'||window.__STORYWORLD_BOSS_TRIAL_R4523__)return;
 const B=window.__STORYWORLD_BOSS_TRAIT_R4448__,H=window.__STORYWORLD_BOSS_TRAIT_D_R4504__?.hand;if(!B?.kit||!H)return;
-const KEY='storyworld.r4523.trial',{T,G,hyp,pose,still}=B.kit,{gone,mix,near}=H,TAU=Math.PI*2,on=G(()=>localStorage.getItem(KEY),null)!=='off';
+const KEY='storyworld.r4523.trial',{T,G,hyp,pose,still}=B.kit,{gone,mix,near}=H,TAU=Math.PI*2;let on=G(()=>localStorage.getItem(KEY),null)!=='off';
 const stats={eyes:0,safe:0,struck:0,chains:0,packs:0,fled:0,breaks:0,expired:0,bites:0,errors:0};let lastError=null;const fail=e=>{stats.errors++;lastError=String(e?.stack||e).slice(0,300);};
 const RULE=Object.freeze({
  /* first 국면이 오른 뒤 처음까지, every 그다음부터(초) */first:4,every:[0,26,20],/* 부술 것(R1640)이 이만큼 그대로면 기다리지 않는다 */patience:14,
@@ -31,8 +31,9 @@ function eyes(S){const P=RULE.eyes,v={on:false,n:0,at:0,t0:0,cx:0,cy:0,safe:-1,s
  const begin=Q=>{v.cx=S.e.x;v.cy=S.e.y;let s=next(nearest());if(s<0)return false;v.safe=s;v.n=0;v.streak=0;v.on=true;v.at=T()+P.tell[0];v.t0=T();stats.eyes++;
   const{C:K}=Q.S.D;v.list=[];for(let i=0;i<9;i++){const[x,y]=C(i),q=Q.thing({x,y,h:.16,cell:K.shut,s:1.75,flat:.1,in:.22,out:.25,front:0,kind:'r4523-eye',i,a:.95,add:.1,tint:[1,1,1],move:o=>{if(S.e.hp<=0){if(v.on)end();return;}
     /* 누운 눈: 뜬 눈은 점점 크게 떠지고 닿기 직전 부르르 떤다. 감긴 눈은 고요히 금빛으로 숨 쉰다 */const t=T(),w=Math.max(0,Math.min(1,(t-v.t0)/Math.max(.1,v.at-v.t0))),k=Math.min(1,(t-(o.turn||v.t0))/.25);
-    if(o.calm){o.cell=K.shut;o.flat=mix(o.flat,.5,.25);o.h=.14;const g=.5+.5*Math.sin(t*5);o.tint[0]=1.9+.3*g;o.tint[1]=1.5+.25*g;o.tint[2]=.55;o.s=1.7+.08*g;o.rot=0;}
+    if(o.calm){o.cell=K.shut;o.flat=mix(o.flat,.5,.25);o.h=.14;const g=.5+.5*Math.sin(t*5);o.tint[0]=1.9+.3*g;o.tint[1]=1.5+.25*g;o.tint[2]=.55;o.s=1.95+.1*g;o.rot=0;}
     else{o.cell=w<.16&&k<1&&!v.n?K.shut:K.open;o.flat=mix(o.flat,.3+.34*w,.3);o.h=.16+.1*w;o.tint[0]=1.5+.9*w;o.tint[1]=.62-.3*w;o.tint[2]=.55-.25*w;o.s=1.6+.3*w;o.rot=w>.72?Math.sin(t*58+o.i)*.07:0;}}});if(q){q.calm=i===v.safe;q.tint=[1,1,1];}v.list.push(q);}
+  /* 감긴 눈은 얇은 금빛 줄이라 눈에 덜 띈다 → 금빛 불씨 일곱이 그 둘레를 천천히 돈다. 안에 서면 밝아진다 */for(let i=0;i<7;i++){const[x,y]=C(s),q=Q.thing({x,y,h:.1,cell:K.spark,s:.4,flat:.55,add:.75,a:0,in:.2,out:.15,front:0,tint:[1.9,1.45,.5],kind:'r4523-gold',i,move:(o,dt)=>{if(v.safe<0)return;const[X,Y]=C(v.safe),a=i/7*Math.PI*2+T()*.9,In=v.on&&cellOf(player.x,player.y)===v.safe,w=near(dt,11),R=P.cell*.42;o.x=mix(o.x,X+Math.cos(a)*R,w);o.y=mix(o.y,Y+Math.sin(a)*R,w);o.a=mix(o.a,In?1:.8,w);o.s=mix(o.s,(In?.62:.46)+.08*Math.sin(T()*6+i),w);}});if(q)v.list.push(q);}
   for(const s of Q.of(Q.strands,'fog'))Q.pluck(s,.16);Q.noise(.14,P.tell[0],190,70);Q.chime(2,.45);pose(S.e,'call',P.tell[0],.14,.6);return true;};
  /* 아홉 자리 한복판에서 바깥까지 한꺼번에 찢긴다 */const burst=Q=>{for(let i=0;i<9;i++){if(i===v.safe)continue;const[x,y]=C(i);Q.spray(x,.3,y,Q.S.D.C.ash,Q.low()?1:3,4.2,{leaf:true,s:.3});Q.spray(x,.5,y,Q.S.D.C.spark,Q.low()?1:2,4.6,{s:.22,add:.6,flat:.6});}
    for(let j=0;j<4;j++){const s=Q.strand({p:[0,1,2,3].map(()=>Q.V(v.cx,.3,v.cy)),row:Q.S.D.K.fog,w:.9,w1:.9,grow:1,life:.5,rep:.22,flow:1.6,sway:0,a:.9,kind:'r4523-wave',i:j});if(s)s.move4523={j,t:T(),x:v.cx,y:v.cy};}Q.jolt(v.cx,v.cy,1.3);Q.shake(.5);Q.thump(1.4);Q.noise(.24,.6,700,90);};
@@ -83,5 +84,5 @@ function wrap(S,key,base){const make=WHO[key]||WHO[String(key).split('|')[0]];if
  W.taken=(d,o)=>{const z=t.taken(d,o);safe(()=>X.hit(1));const k=X.deep();return k?Math.max(z||1,k):z;};
  W.parried=()=>{t.parried();safe(()=>X.hit(3));};W.leave=()=>{X.end();v.next=0;v.stage=0;t.leave();};W.inspect=()=>({...G(()=>t.inspect(),{}),trial:X.look()});
  return W;}
-window.__STORYWORLD_BOSS_TRIAL_R4523__=Object.freeze({revision:'R4523',on,/* 기믹(R1640)이 기다릴지 묻는다 */busy:()=>!!live?.look().on,pure:Object.freeze({RULE,who:()=>Object.keys(WHO)}),wrap,/* 다른 보스의 시험을 더하는 곳(R4525~) */add:(id,make)=>{if(!WHO[id])WHO[id]=make;},kit:Object.freeze({T,G,hyp,pose,stats,hard,wound,halt,free,gone,mix,near}),inspect:()=>({on,trial:live?.look()||null,stats:{...stats},lastError})});
+window.__STORYWORLD_BOSS_TRIAL_R4523__=Object.freeze({revision:'R4523',get on(){return on;},/* 점검용: 다음에 서는 보스부터 */set:v=>on=!!v,/* 기믹(R1640)이 기다릴지 묻는다 */busy:()=>!!live?.look().on,pure:Object.freeze({RULE,who:()=>Object.keys(WHO)}),wrap,/* 다른 보스의 시험을 더하는 곳(R4525~) */add:(id,make)=>{if(!WHO[id])WHO[id]=make;},kit:Object.freeze({T,G,hyp,pose,stats,hard,wound,halt,free,gone,mix,near}),inspect:()=>({on,trial:live?.look()||null,stats:{...stats},lastError})});
 })();
