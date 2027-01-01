@@ -1,4 +1,4 @@
-// R4240 소규모 전투 시험판(dist02) — 보스 앞 가운데 방에서 동시에 셋까지만 싸우고 나머지는 이어서 걸어 들어오는지, 보상 합계·저장·다른 지역이 그대로인지.
+// R4240 소규모 전투(늪지대 dist02 를 자세히, R4241 이 넓힌 지역은 여덟 곳) — 보스 앞 가운데 방에서 동시에 셋까지만 싸우고 나머지는 이어서 걸어 들어오는지, 보상 합계·저장·다른 지역이 그대로인지.
 //  빌드된 진짜 게임을 Node 안에서 돌린다. 그림·GPU·손맛 검증은 아니다.
 'use strict';const {openGame,hyp}=require('../r1672/real-engine.cjs');
 let n=0,bad=0;const ok=(name,p,d)=>{n++;if(!p)bad++;console.log((p?'ok   ':'FAIL ')+name+(d===undefined?'':' '+JSON.stringify(d).slice(0,500)));};
@@ -87,5 +87,8 @@ let n=0,bad=0;const ok=(name,p,d)=>{n++;if(!p)bad++;console.log((p?'ok   ':'FAIL
    const done=run('[...(room.defeatedActorIds||[])]');return{got,n:ids.length,champ:champ.length,peak,all:champ.every(id=>seen.has(id)),phase:run('__q.phase()'),xp:run('[player.level,Math.round(player.xp)].join()'),dead:[...ids,...h].filter(id=>!done.includes(id)).length};};
   const a=await pass(true),b=await pass(false);on(true);
   ok(z+': 셋까지만 서고, 중간보스가 다 나오고, 문이 열리고, 보상이 끈 판과 같다',a.got&&a.n>8&&a.champ>0&&a.peak<=3&&a.all&&a.phase==='door'&&b.phase==='door'&&a.xp===b.xp&&a.dead===0&&b.peak>3,{켬:a,끔:b});}
+ {/* ⑥-3 걸어 들어오는 동안만 몸빛 신호가 있다: 숨은 적·처음부터 선 적·다 들어온 적은 0 */on(true);await rally('dist04');const first=run('__up().map(e=>e.id)'),hi={};let bad0=0;const near={};
+  for(let i=0;i<900;i++){still();run('player.hp=maxHP()');for(const [id,v,d,s] of run("room.enemies.filter(e=>e.hp>0).map(e=>[e.id,__STORYWORLD_SMALL_FIGHTS_R4240__.entering(e),Math.hypot(e.x-player.x,e.y-player.y),e.spawnState])")){hi[id]=Math.max(hi[id]||0,v);if(v>0&&(s!=='active'||first.includes(id)))bad0++;if(d<2.5&&s==='active'&&v===0&&hi[id]>.9)near[id]=1;}if(i%90===60)run('{const e=__up()[0];if(e)__kill(e);}');await step(1/30);}
+  ok('걸어 들어오는 적만 밝아지고, 곁에 닿으면 꺼진다',Object.values(hi).filter(v=>v>.9).length>=2&&Object.keys(near).length>=1&&bad0===0,{밝음:Object.values(hi).filter(v=>v>.9).length,꺼짐:Object.keys(near).length,bad0});}
  ok('도는 동안 오류 0',S()&&S().inspect().stats.errors===0&&run('__STORYWORLD_RALLY_WAVES_R905__.inspect().stats.errors')===0,S()&&S().inspect());
  console.log(`R4240 play: ${n-bad}/${n}`);process.exit(bad?1:0);})().catch(e=>{console.error(e);process.exit(1);});

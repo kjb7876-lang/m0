@@ -44,7 +44,7 @@ function white(e,g){const I=IMPACT(),s=I?.state?.(e);if(!s?.white||!(e.flash>0))
 function ember(e,g){const v=(G(()=>window.__STORYWORLD_CLUTCH_R1564B__.glow(e),0)||0)*g;if(!(v>.01))return null;const k=Math.max(1,Math.round(v/.05));return {key:'e'+k,mul:1-k*.05,add:EMBER.map(c=>c*k*.05),n:'embers'};}
 function warm(v,g){const k=Math.round(v*C.WARN);if(!k)return null;const q=k/C.WARN*g,j=Math.round(q*20);return j?{key:'a'+j,mul:1+C.MUL*j/20,add:WARM.map(c=>c*C.ADD*j/20),tint:TINT.map(c=>1-(1-c)*j/20),n:'warns'}:null;}
 /* R4241: 소규모 전투에서 새로 걸어 들어오는 적은 어두운 바닥에 묻히지 않게 곁에 닿을 때까지 차게 밝다. 다섯 단뿐 */
-const COOL=[.055,.062,.07],RISE=.38;
+const COOL=[.036,.040,.044],RISE=.55;
 function arrival(e,g){const v=G(()=>window.__STORYWORLD_SMALL_FIGHTS_R4240__.entering(e),0)*g,k=Math.round(v*5);return k>0?{key:'n'+k,mul:1+RISE*k/5,add:COOL.map(c=>c*k/5),n:'arrivals'}:null;}
 const gone=new Map();/* 쓰러진 몸 → 쓰러진 때와 큰 몸인지 */const live=new Map();// 이번 장면에 선 입체 몹 → 적
 let plan=[],planAt=NaN;

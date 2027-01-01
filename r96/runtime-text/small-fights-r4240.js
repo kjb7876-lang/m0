@@ -1,18 +1,19 @@
-/* R4240 이야기는 작은 싸움으로 — 시험판은 늪지대(dist02) 한 곳
+/* R4240 이야기는 작은 싸움으로 — 늪지대(dist02) 시험판을 R4241 이 모든 이야기 지역으로 넓혔다(사용자 2026-12-31 "넓혀")
  * 사용자 2026-12-31 "몹이 일정수이상 늘어나면 심해지는거같아 렉이 확실히 1대1일기토가 스무스하게 연출되네", "1대 1 등 소규모 전투로 플레이하려면 …".
  *  재 보니 길 위의 싸움은 이미 두세 마리인데(R3740), 보스 앞 가운데 방(R78 집결)만 서른셋을 한꺼번에 모아 열두 마리 넘게 함께 섰다(R905 는 네 묶음).
  *   ① 가운데 방: 동시에 셋까지. 둘이 먼저 나서고, 하나 남거나 둘 다 지치면 그 판의 중간보스가 화면 밖에서 걸어 들어온다. 중간보스가 쓰러지거나 지치면 다음 판의 둘이 들어온다.
  *   ② 나서지 않는 몹은 지우지 않고 숨겨 두었다가, 이어받은 몹이 쓰러지는 순간 함께 빠진다. 경험치·공명·포인트 굴림은 그 몹이 물려받아(R3740) 합계가 같고, 중간에 저장해도 줄지 않는다.
- *   ③ 길 위의 둘째 무리도 모두 합쳐 셋을 넘지 않게 들어온다(R3740 이 most 를 읽는다). ④ 보스가 부르는 졸개는 둘까지(R61 이 summons 를 읽는다).
- *  이야기 모드 혼자 하기만. 무한생존·사몽·탑·함께하기와 표에 없는 지역은 그대로. 적이 줄어 덜 맞는 몫은 brisk·bite 로만 채우고, 몹의 체력과 난이도 배율은 건드리지 않는다.
+ *   ③ 길 위의 둘째 무리도 모두 합쳐 셋을 넘지 않게 들어온다(R3740 이 most 를 읽는다). 한 분대가 싸우는 동안 옆 분대는 지켜보다가 이어서 온다(R1672 가 읽는다, 맞으면 곧장). ④ 보스가 부르는 졸개는 둘까지(R61 이 summons 를 읽는다).
+ *  이야기 모드 혼자 하기만. 무한생존·사몽·탑·함께하기와 분대가 없는 지역(R3740 의 표에 없는 ep1a08·hando01·hando02)은 그대로. 적이 줄어 덜 맞는 몫은 brisk·bite 로만 채우고, 몹의 체력과 난이도 배율은 건드리지 않는다.
+ *  걸어 들어오는 적은 곁에 닿을 때까지 몸이 조금 밝다(R3580 이 entering 을 읽는다).
  *  끄기: localStorage storyworld.r4240.fights {"on":false}. 검사 qa/r4240. */
 (()=>{'use strict';
 if(typeof window==='undefined'||window.__STORYWORLD_SMALL_FIGHTS_R4240__)return;
-const REV='R4240-small-fights-1',KEY='storyworld.r4240.fights';
+const REV='R4241-small-fights-2',KEY='storyworld.r4240.fights';
 /* most 동시에 서는 수, keep 보통 몹 가운데 나서는 몫, tired 앞선 적의 체력이 이만큼 남으면 다음 적을 부른다(걸어오는 동안 빈 시간이 생기지 않게), summons 보스 곁 졸개의 수, brisk 여럿이 번갈아 치던 몫을 적은 수가 채우게 공격 사이의 쉼이 줄어드는 빠르기, bite 같은 까닭으로 가운데 방의 적과 보스 곁 졸개의 한 대가 매서운 정도(끝 보스는 그대로), hard 같은 값의 하드·헬 몫(R4232 의 하드 배수와 함께 재서 맞춤: 가장 큰 한 대가 체력의 열에 하나쯤) */
 const BASE=Object.freeze({most:3,keep:.2,tired:.8,summons:2,brisk:1.6,bite:1.6,hard:2}),
-/* 지역마다 다르게 둘 값만. keep 은 끈 판과 가운데 방에서 걸리는 시간이 비슷하도록 재서 맞춘다(qa/r4240/census.cjs) */
- ZONES=Object.freeze({}),GAP=.9,SIDE=2.1,WAIT=3.5,YIELD=2.8,
+/* 지역마다 다르게 둘 값만. 쉰여섯 지역을 끈 판과 견주어 재니(qa/r4240/census.cjs) keep 은 하나로도 가운데 방의 시간이 비슷했다 */
+ ZONES=Object.freeze({dist00:{bite:1.3,hard:1.6},dist01:{bite:1.3,hard:1.6}/* 처음 두 지역은 덜 매섭게(R3740 과 같은 까닭) */}),GAP=.9,SIDE=2.1,WAIT=3.5,YIELD=2.8,
 /* 들어오는 걸음: 영웅 곁 near 칸까지 초마다 speed 칸. 대열(R1685·R1672)이 멀찍이 세워 두는 동안에도 멈추지 않고 온다 */STRIDE=Object.freeze({speed:3.4,near:4.5,look:.4});
 let on=true;try{if(JSON.parse(localStorage.getItem(KEY)||'null')?.on===false)on=false;}catch(_){}
 const stats={plans:0,resumed:0,came:0,placed:0,heirs:0,bites:0,errors:0};let lastError=null;const fail=e=>{stats.errors++;lastError=String(e?.stack||e).slice(0,300);};
