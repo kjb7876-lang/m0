@@ -29,6 +29,7 @@ const V=process.env.MODE||'on',SEC=+process.env.SEC||12,K=p.keyboard,x=floors[0]
 await p.evaluate(v=>window.__STORYWORLD_TOWER_DUEL_R4607__.set(v==='on'),V);
 await p.evaluate(f=>window.__STORYWORLD_TOWER_R1431__.enter({floor:f}),x.f);await p.waitForFunction(()=>{const s=window.__STORYWORLD_TOWER_FULL3D_R1487__.state();return s.active&&s.phase==='fight';},null,{timeout:200000});
 await hold(true);await paint(false);await run(45);await qa('heroAt',0,6);await qa('bossAt',0,1.5);await qa('look',0,-.2);await qa('bossHp',+(process.env.HP||.56));await qa('heroHp',1);
+await K.press('5');await run(6);if(!(await p.evaluate(()=>window.__STORYWORLD_TOWER_FULL3D_R1487__.state().lockOn)))throw Error('보스 고정이 안 켜짐');
 let n2=0,up=false,cool=0,gap=0,side='ArrowLeft';const look=()=>p.evaluate(()=>{const s=window.__STORYWORLD_TOWER_FULL3D_R1487__.state(),q=window.__STORYWORLD_TOWER_DUEL_R4607__.inspect().now,S=[];if(q&&q.T!==undefined){if(q.move)S.push(q.strike-q.T);for(const r of q.ropes)if(r.st==='wind')S.push(r.left);}else if(s.boss&&s.boss.st==='wind')S.push(s.boss.t);return {s,q,near:Math.min(9,...S.filter(v=>v>=0))};});
 for(let i=0;i<SEC*30;i++){const L=await look(),h=L.s.hero,b=L.s.boss,d=Math.hypot(h.x-b.x,h.z-b.z);cool-=1/30;gap-=1/30;
  if(cool<=0&&L.near<.17){side=side==='ArrowLeft'?'ArrowRight':'ArrowLeft';await K.down(side);await run(1);await K.press('s');cool=1.15;await shotf();await run(1);await shotf();await K.up(side);i+=2;continue;}
