@@ -4,9 +4,9 @@ import {createRequire} from 'node:module';const req=createRequire(process.env.GT
 const [src,out]=process.argv.slice(2),io=new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({'meshopt.decoder':MeshoptDecoder,'meshopt.encoder':MeshoptEncoder}),a=await io.read(src),R=a.getRoot(),buf=R.listBuffers()[0],N=Object.fromEntries(R.listNodes().map(n=>[n.getName(),n])),D=Math.PI/180;
 /* [때, 등에 얹힌 몫, 각, 가슴에서 본 자리 x, y] : 그림이 등짐 진 옆모습인 동안만.
    kneelS 받아치기를 맞고 꿇음 · deathS/F/B 1초까지는 등에 얹힌 채 꿇고(등장 장면이 이 자세에서 거꾸로 일어선다) 그 뒤에 등짐이 떨어져 나가 쓰러짐 · form1S 몸을 세우는 순간 */
-const KN=[[.34,0,2,-.22,-.16],[.3667,1,2,-.22,-.16],[.6,1,-10,-.22,-.10],[.8,1,-26,-.21,-.03],[.94,1,-38,-.17,.02],[1.04,1,-42,-.15,-.01],[1.2,1,-36,-.18,.0],[3.5,1,-36,-.18,.0],[3.8,1,-24,-.21,-.05],[4.1333,1,-12,-.22,-.10],[4.1667,0,-12,-.22,-.10]];
-const DK=[[.40,0,2,-.21,-.15],[.4667,1,-1,-.21,-.14],[.7,1,-11,-.21,-.08],[.9,1,-16,-.20,-.04],[1.12,1,-18,-.21,-.04],[1.56,0,40,-.5,-.1]];
-const KS={kneelS:KN,deathS:DK,deathF:DK,deathB:DK,form1S:[[.3333,0,-14,-.20,-.14],[.3667,1,-20,-.22,-.10],[.5,1,-33,-.20,-.01],[1,1,-38,-.18,.01],[1.4,1,-40,-.18,.01],[1.5,1,-14,-.20,-.08],[1.5333,1,-8,-.18,-.11],[1.5667,1,0,-.17,-.14],[1.6333,0,0,-.17,-.14]]};
+const KN=[[.34,0,2,-.22,-.16],[.3667,1,1,-.17,-.15],[.6,1,-11,-.18,-.09],[.8,1,-26,-.19,-.03],[.94,1,-38,-.17,.02],[1.04,1,-42,-.15,-.01],[1.2,1,-36,-.18,.0],[3.5,1,-36,-.18,.0],[3.8,1,-24,-.21,-.05],[4.1333,1,-12,-.22,-.10],[4.1667,0,-12,-.22,-.10]];
+const DK=[[.40,0,2,-.21,-.15],[.4667,1,-2,-.17,-.14],[.7,1,-13,-.175,-.07],[.9,1,-17,-.18,-.04],[1.12,1,-19,-.185,-.04],[1.56,0,40,-.5,-.1]];
+const KS={kneelS:KN,deathS:DK,deathF:DK,deathB:DK,form1S:[[.3333,0,-14,-.20,-.14],[.3667,1,-20,-.19,-.09],[.5,1,-34,-.185,-.0],[1,1,-38,-.18,.01],[1.4,1,-40,-.17,.01],[1.5,1,-14,-.17,-.08],[1.5333,1,-8,-.18,-.11],[1.5667,1,0,-.17,-.14],[1.6333,0,0,-.17,-.14]]};
 const REST=Object.entries(N).map(([,n])=>[n,n.getTranslation(),n.getRotation()]);
 for(const [CN,K] of Object.entries(KS)){for(const [n,p,q] of REST){n.setTranslation(p);n.setRotation(q);}
 const m=R.listAnimations().find(x=>x.getName()===CN),CH={};for(const h of m.listChannels())CH[h.getTargetNode().getName()+'/'+h.getTargetPath()]=h.getSampler();
