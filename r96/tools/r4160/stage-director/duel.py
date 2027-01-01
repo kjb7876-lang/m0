@@ -37,8 +37,16 @@ def main(out):
     for n,(t,tr) in C.items():
         if n.startswith('crush') or 22 in X[n]['cut']:continue
         for k,(p,q) in tr.items():
-            if p is not None:p[23]=p[22]*.8+p[23]*.2
-            a,b_=q[22],q[23] if q[22]@q[23]>=0 else -q[23];z=a*.8+b_*.2;q[23]=z/np.linalg.norm(z)*(1 if q[24]@z>=0 else -1)
+            if p is not None:p[23]=p[22]*.86+p[23]*.14
+            a,b_=q[22],q[23] if q[22]@q[23]>=0 else -q[23];z=a*.86+b_*.14;q[23]=z/np.linalg.norm(z)*(1 if q[24]@z>=0 else -1)
+    # 앞모습: 머리 뒤의 무대 고리는 가슴이 아니라 머리를 따라간다(몸을 숙여 치면 고리만 위에 남아 머리와 떨어져 보였다)
+    qm=lambda a,b_:np.stack([a[:,3]*b_[:,0]+a[:,0]*b_[:,3]+a[:,1]*b_[:,2]-a[:,2]*b_[:,1],a[:,3]*b_[:,1]-a[:,0]*b_[:,2]+a[:,1]*b_[:,3]+a[:,2]*b_[:,0],a[:,3]*b_[:,2]+a[:,0]*b_[:,1]-a[:,1]*b_[:,0]+a[:,2]*b_[:,3],a[:,3]*b_[:,3]-a[:,0]*b_[:,0]-a[:,1]*b_[:,1]-a[:,2]*b_[:,2]],1)
+    def rv(q,v):u=q[:,:3];v=np.broadcast_to(v,u.shape);t_=2*np.cross(u,v);return v+q[:,3:]*t_+np.cross(u,t_)
+    off=lambda k:K.R.J[k]-K.R.J[K.R.P[k]]
+    for n,(t,tr) in C.items():
+        if not n.endswith('F') or 'frm' not in tr:continue
+        m_=len(t);g9_=lambda k:(tr[k][0] if k in tr and tr[k][0] is not None else np.tile(off(k),(m_,1)),tr[k][1] if k in tr else np.tile([0,0,0,1.],(m_,1)))
+        (pn,qn),(ph,qh),(pf,qf)=g9_('neck'),g9_('head'),g9_('frm');h=pn+rv(qn,ph);qt=qm(qn,qh);r0=off('frm')-off('neck')-off('head');w=h+rv(qt,r0);tr['frm']=(w+.4*(pf-off('frm')),qm(qt,qf))
     # 팔만 바꿔 끼우는 때도 잔상이 깔리게 이름을 번갈아 적는다
     for x in X.values():
         w=x['vis']

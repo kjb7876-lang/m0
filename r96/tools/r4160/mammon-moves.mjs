@@ -58,7 +58,7 @@ atk2B:{like:'atk2B',meta:{...M,grow:G(1.03,1.16)},seg:[
  {set:SA,v:'SA',keys:[...sh(CHOP,-.20,.08),k(1.3333,['atk2S',1.3],{mv:[-.18,.05],rot:{hips:-3}})]},
  {set:B,v:'B',keys:[k(1.3667,IB,{hand:[-.34,.0],mv:[0,-.05],plant:1}),k(1.8333,IB)]}]},
 atk1B:{like:'atk1B',meta:{...M,grow:G(1,1.12,.8667,1.2)},seg:[
- {set:B,v:'B',keys:[k(0,IB),k(.1,IB,{hand:[-.29,.22],mv:[0,-.03],plant:1}),k(.2,IB,{hand:[-.26,.30],mv:[-.02,-.03],rot:{hips:2},plant:1}),k(.4,IB,{hand:[-.30,.48],blade:105,mv:[-.11,-.05],rot:{hips:12,head:-6},plant:1}),k(.5,IB,{hand:[-.33,.525],blade:112,mv:[-.15,-.06],rot:{hips:16,head:-8},plant:1}),k(.6,IB,{hand:[-.335,.53],blade:114,mv:[-.16,-.062],rot:{hips:17,head:-8},plant:1}),k(.7333,IB,{hand:[-.336,.531],blade:115,mv:[-.162,-.062],rot:{hips:17.5,head:-8},plant:1}),k(.7667,IB,{hand:[-.24,.54],blade:96,mv:[-.05,-.05],rot:{hips:5},plant:1,e:'in'})]},
+ {set:B,v:'B',keys:[k(0,IB),k(.1,IB,{hand:[-.29,.22],mv:[0,-.03],plant:1}),k(.2,IB,{hand:[-.26,.30],mv:[-.02,-.03],rot:{hips:2},plant:1}),k(.4,IB,{hand:[-.30,.48],blade:105,mv:[-.11,-.05],rot:{hips:12,head:-6},plant:1}),k(.5,IB,{hand:[-.33,.525],blade:112,mv:[-.15,-.06],rot:{hips:16,head:-8},plant:1}),k(.6,IB,{hand:[-.335,.53],blade:114,mv:[-.16,-.062],rot:{hips:17,head:-8},plant:1}),k(.7333,IB,{hand:[-.336,.531],blade:115,mv:[-.162,-.062],rot:{hips:17.5,head:-8},plant:1}),k(.7667,IB,{hand:[-.26,.54],blade:100,mv:[-.09,-.053],rot:{hips:9},plant:1,e:'in'})]},
  {set:SA,v:'SA',keys:[...sh(FLICK,-.20,.08)]},
  {set:BA,v:'BA',keys:[k(1.1,['castB',1.0],{hand:[-.38,.36]}),k(1.3,['castB',1.1],{mv:[0,.01]}),k(1.48,['castB',1.1],{hand:[-.24,.70],mv:[-.02,.025],rot:{hips:3}}),k(1.5667,['castB',1.1],{hand:[-.34,.58]})]},
  {set:B,v:'B',keys:[k(1.6,['castB',1.62]),k(1.8333,IB)]}]},

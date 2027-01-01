@@ -36894,8 +36894,8 @@
     },
     {
       "path": "assets/r1590/ep1a08-boss-deep-surgeon.glb",
-      "bytes": 1491080,
-      "sha256": "62033792133fdf447a26b9b9d3d92369586615cf3884bb8861a52e3f16f68fe4"
+      "bytes": 1490788,
+      "sha256": "ce9d55400c04fda14acf38f5b2f8cb52c1e49b03568307f47a87fe8554854bc6"
     },
     {
       "path": "assets/r1590/ep1a08-boss-stabilizer.glb",
@@ -36959,23 +36959,23 @@
     },
     {
       "path": "assets/r1590/ep1b04-boss-beelzebub.glb",
-      "bytes": 1299596,
-      "sha256": "bc8384f64148f7ff2f826faba2fa5de958755c171d350abc97ef93483c3a5450"
+      "bytes": 1298652,
+      "sha256": "e149aa700221da7678a2b64300f2d450b1b56fdcc870d0ef7e115c1d03dd777c"
     },
     {
       "path": "assets/r1590/ep1b04-boss-kitchen-overseer.glb",
-      "bytes": 603436,
-      "sha256": "e0efc2ae420f5b89f9ba963d4fb8855b0ae23404f2153d3143842a8e6b1a56b3"
+      "bytes": 610988,
+      "sha256": "316f1f3c671a0a3537677d4df36fc448eb8737f1a85f51310802626ddc95f58c"
     },
     {
       "path": "assets/r1590/ep1b05-boss-seoyun.glb",
-      "bytes": 1095564,
-      "sha256": "263fc3774d71954c0a4078cf28349bd88f035d1955eb21f37733b575a0a3fd08"
+      "bytes": 1095788,
+      "sha256": "632e3e6cb36552b101834923aea8e10cc71445d87bea49260939967fa4597e61"
     },
     {
       "path": "assets/r1590/ep1b05-boss-stage-director.glb",
-      "bytes": 1445068,
-      "sha256": "ff7437f501b6037a5359f2ced56fd793a2ccbff750b03e30abf9f1ed0d100d5b"
+      "bytes": 1443544,
+      "sha256": "7ea05b4fddca7c4f530302711a7fb6d58c74fd1d59e839fa10da7d08660499ea"
     },
     {
       "path": "assets/r1590/ep1b05-spirit-seoyun.glb",
@@ -36989,13 +36989,13 @@
     },
     {
       "path": "assets/r1590/ep1b06-boss-ledger-watcher.glb",
-      "bytes": 1343880,
-      "sha256": "c114a72d9957881ae3614a043ae79e06d2500c4ce57619ec95b83536b3c87e92"
+      "bytes": 1344284,
+      "sha256": "98f15574b921af44e2dfb18b247cbd378763f16fa3d07457facf38ce1ebfb5e5"
     },
     {
       "path": "assets/r1590/ep1b06-boss-mammon.glb",
-      "bytes": 843500,
-      "sha256": "d84adccc3b73ff7e8ea0007f42436a83b0277fd0fa4364e928fd861c95b23427"
+      "bytes": 843496,
+      "sha256": "7e58cb64ec2d1cbc654de1bba0b39490482434c1f279845c5af27d2fe4dcc56a"
     },
     {
       "path": "assets/r1590/ep1b06-boss-white-guest.glb",
@@ -37004,8 +37004,8 @@
     },
     {
       "path": "assets/r1590/ep1b06b-boss-mammon-boy.glb",
-      "bytes": 706924,
-      "sha256": "47bc9688b2ff03d3092e318bae1952290e9570dacbf244eeb6f456fc0368762f"
+      "bytes": 706988,
+      "sha256": "30684e0e92497c312699fe6674debd9e12be28bb7d62f0bc5504cf5646752002"
     },
     {
       "path": "assets/r1590/ep1b06b-boss-thorn-warden.glb",
@@ -37019,18 +37019,18 @@
     },
     {
       "path": "assets/r1590/ep1b07-boss-wrath-ear.glb",
-      "bytes": 855876,
-      "sha256": "f4e72d64b866dd2aee4e2fd7a1d591d12b5e2091bd503ca5c3fd1d3191c80288"
+      "bytes": 855200,
+      "sha256": "e227d16c1ab4b1c1153a4c5fb6dc8b53c7796c7aab796f0630313700eabeb48c"
     },
     {
       "path": "assets/r1590/ep1b08-boss-corpse-bodyguard.glb",
-      "bytes": 808344,
-      "sha256": "0ec82d24ebdf86741e88ff3edf06f6e6b84b710df7ae85caedc963e64f8c3417"
+      "bytes": 805860,
+      "sha256": "9bfd87cf72008dbd87f24716c09bb809f5221fbe94bd4af64a90b994bf701555"
     },
     {
       "path": "assets/r1590/ep1b08-boss-hotel-chairman.glb",
-      "bytes": 802736,
-      "sha256": "f6a9707aae21a1f57ea97066e4819992d7bde6b9feccb8d74b9c35139bac0723"
+      "bytes": 803888,
+      "sha256": "a8659a26b1dba16e3e2981e6c893969a4ba42c02cc608a8ab37524da14b55fc0"
     },
     {
       "path": "assets/r1590/ep1b08-boss-kang-jaeheon.glb",
@@ -106059,8 +106059,8 @@
     },
     {
       "path": "boss3d-atelier-r1590.js",
-      "bytes": 376002,
-      "sha256": "671228225e6c7f242a88928c95bbacadd58f94f95bb7ac2b72eef4708b2637e1"
+      "bytes": 376426,
+      "sha256": "5e452e31c092430a10703929c7a2b69df9ade1f3500b6bd498e9ce962c1d0617"
     },
     {
       "path": "boss3d-beat-r2655.js",
@@ -110774,7 +110774,7 @@
     }
   ],
   "fileCount": 22154,
-  "totalBytes": 3145265824,
+  "totalBytes": 3145269720,
   "webHTMLSha256": "0fcc0542d30993e9abf66ea282af88e908380549028078d13db2771696676a77",
   "largest": [
     {

@@ -34,6 +34,22 @@ def main(out):
         for k,(p,q) in tr.items():
             if p is not None:p[23]=p[22]*.8+p[23]*.2
             a,b_=q[22],q[23] if q[22]@q[23]>=0 else -q[23];z=a*.8+b_*.2;q[23]=z/np.linalg.norm(z)*(1 if q[24]@z>=0 else -1)
+    # 앞모습: 내려친 가방이 부푼 치마 뒤로 묻히지 않게, 닿는 순간부터 거둘 때까지 가방 든 팔을 카메라 쪽으로 더 내민다
+    qv=lambda q,v:v+2*q[3]*np.cross(q[:3],v)+2*np.cross(q[:3],np.cross(q[:3],v));qm=lambda a,b_:np.array([*(a[3]*b_[:3]+b_[3]*a[:3]+np.cross(a[:3],b_[:3])),a[3]*b_[3]-a[:3]@b_[:3]])
+    for n,(a0,a1,a2_,a3_) in dict(atk2F=(.78,HIT,1.42,1.62),crushF=(1.60,1.70,2.85,3.1)).items():
+        if n not in C:continue
+        t,tr=C[n];P_=K.R.P;nm={k:k for k in tr}
+        for k,dz,dy in(('armL',.05,.03),('foreL',.08,.06),('handL',.11,.09)):
+            p,q=tr.get(k,(None,np.tile([0,0,0,1.],(len(t),1))));p=np.tile(K.R.J[k]-K.R.J[P_[k]],(len(t),1)) if p is None else p.copy()
+            for i,tt in enumerate(t):
+                w=float(np.interp(tt,[a0,a1,a2_,a3_],[0,1,1,0]))
+                if not w:continue
+                Q=np.array([0,0,0,1.]);g=P_[k];ch=[]
+                while g is not None and g!=-1 and g in K.R.J:ch.append(g);g=P_.get(g) if hasattr(P_,'get') else None
+                for g in ch[::-1]:
+                    if g in tr:Q=qm(Q,tr[g][1][i])
+                p[i]+=qv(np.array([*-Q[:3],Q[3]]),np.array([0,dy*w*(2.2 if n=='crushF' else 1),dz*w]))
+            tr[k]=(p,q)
     def join(J,A,B):
         if A not in C or B not in C:return
         (ta,ra),(tb,rb)=C.pop(A),C.pop(B);na,nb=len(ta),len(tb);tr={}
