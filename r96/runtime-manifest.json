@@ -109044,8 +109044,8 @@
     },
     {
       "path": "perf-r150.js",
-      "bytes": 21329,
-      "sha256": "a095b3cba8b1c2cd66a40c4013000221a7992f0cdbf59ec78ef656cecc5611ab"
+      "bytes": 21332,
+      "sha256": "dabe12168fa2d460a94debc3e97e7633c7bd1df047892a992a07385c67946933"
     },
     {
       "path": "perf-r154.js",
@@ -110774,7 +110774,7 @@
     }
   ],
   "fileCount": 22154,
-  "totalBytes": 3145298948,
+  "totalBytes": 3145298951,
   "webHTMLSha256": "0fcc0542d30993e9abf66ea282af88e908380549028078d13db2771696676a77",
   "largest": [
     {

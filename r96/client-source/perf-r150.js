@@ -69,7 +69,7 @@ const CUTS=[{key:'veil',name:'화면 위 어둠·빛 겹',on(){html().toggle('sw
  {key:'lod',name:'몸 면 줄이기',on(){window.__STORYWORLD_BODY_LOD_R4080__.pause(true);},off(){window.__STORYWORLD_BODY_LOD_R4080__.pause(false);}}];
 function hookSize(){const t=peek(()=>window.__STORYWORLD_PHASE1__.controller.state.three,null);if(!t||t.r4079||typeof t.render!=='function')return;t.r4079=true;const B=t.render;t.render=function(f,...a){if(probe?.cut?.half&&f?.viewport)f.viewport={...f.viewport,dpr:Math.min(f.viewport.dpr,f.settings?.lowFx?1:1.5)*.5};return B.call(this,f,...a);};}
 function cutOff(){const c=probe?.cut;if(!c)return;probe.cut=null;peek(()=>c.off?.());}
-function probeStart(){if(probe)return;css();found=null;probe={i:0,side:0,left:SKIP+SPAN,rows:[],pair:[null,null],bag:[],base:[],wait:true,cut:null,meter:prefs.meter};prefs.meter=true;peek(()=>window.__STORYWORLD_PERF_R97__.setAdaptive(false));say('렉 원인 찾기: 몹과 계속 싸워 주세요. 50초쯤 걸리고, 재는 동안 화면이 깜박여요.',5);meterText();}
+function probeStart(){if(probe)return;css();found=null;probe={i:0,side:0,left:SKIP+SPAN,rows:[],pair:[null,null],bag:[],base:[],wait:true,cut:null,meter:prefs.meter};prefs.meter=true;peek(()=>window.__STORYWORLD_PERF_R97__.setAdaptive(false));say('렉 원인 찾기: 몹과 계속 싸워 주세요. 50초쯤 걸리고, 재는 동안 화면이 깜박입니다.',5);meterText();}
 function probeStop(){if(!probe)return;cutOff();if(prefs.meter)prefs.meter=probe.meter;probe=null;peek(()=>window.__STORYWORLD_PERF_R97__.setAdaptive(true));if(!detailOn())cur=null;meterText();}
 // 장면 하나가 시작될 때: 싸우는 중이 아니면 뺀 것을 되돌리고 그 칸을 처음부터
 function probeFrame(play){if(!probe)return;const P=probe,want=CUTS[P.i%CUTS.length],now=play&&cur&&cur.kind!=='idle';if(!now){if(!play||++P.idle>45||P.wait){cutOff();P.left=SKIP+SPAN;P.bag=[];P.wait=true;}return;}
