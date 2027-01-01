@@ -50,11 +50,12 @@
   ['UI·보상','ui',/^(clear$|upgrade$|pickup$|r544Click$|r546(Clear|Upgrade|Open|Portal|Fall)$|r541Door$|r542Crush$|r1049LevelUp$)/,-40,.008,.3,6,'high'],
   ['발걸음','step',/^r1049Step$/,-50,.06,1.5,0,'low'],['발걸음','step',/^r4123Step_/,-46,.06,1.5,0,'low'],['경고','heart',/^r1049Heart$/,-44,0,.3,2,'mid'], // R1049 빈칸 3종(발걸음은 붐비면 먼저 빠짐)
   // R3290: 재해(영웅이 맞는 소리·보스 공격보다 아래), 늪 발소리
-  ['보스','disaster',/^(r3290(Volcano|Tornado|Storm)|r3295Quake)$/,-40,.03,.8,4,'mid'],['발걸음','water',/^r3290StepWater$/,-50,.06,1.5,0,'low'],
+  ['보스','disaster',/^(r3290(Volcano|Tornado|Storm)|r3295Quake)$/,-40,.03,.8,6,'mid'],['발걸음','water',/^r3290StepWater$/,-50,.06,1.5,0,'low'],
+  ['보스','disaster',/^r4133(Nuke|Bomb|Eclipse|DreadBig)$/,-38,.02,.5,6,'mid'],['보스','disaster',/^r4133NukeRise$/,-42,.01,.3,6,'mid'],['보스','disaster',/^r4133/,-38.5,.03,.8,6,'mid'],// R4133 소리가 없던 재해 16종. 때에 맞춘 소리라 흔들기는 작게
   ['환경','env',/^r543Thunder$/,-44,.04,1,1,'low']];
  const HERO_TAIL=.3,HERO_TAIL_PRIO=3,catCache=new Map();
  function category(kind){if(typeof kind!=='string'||!kind)return null;if(catCache.has(kind))return catCache.get(kind);let c=null;
-  for(const [cat,sub,re,target,rateVar,gainVar,prio,cls] of SPEC)if(re.test(kind)){c=Object.freeze({cat,sub,target,rateVar,gainVar,prio,cls,inPrio:kind.startsWith('r713_')||cls==='impact'||sub==='step'?prio:null/* R4120: 보스가 쓰러지는 소리·영웅이 맞는 소리는 들어올 때부터 제 순위로(예전에는 4 로 들어와 꽉 차면 빠졌다) */});break;}
+  for(const [cat,sub,re,target,rateVar,gainVar,prio,cls] of SPEC)if(re.test(kind)){c=Object.freeze({cat,sub,target,rateVar,gainVar,prio,cls,inPrio:kind.startsWith('r713_')||cls==='impact'||sub==='step'||sub==='disaster'?prio:null/* R4133: 재해도 꽉 찼을 때 영웅 타격에 밀리지 않게 제 순위로. R4120: 보스가 쓰러지는 소리·영웅이 맞는 소리는 들어올 때부터 제 순위로(예전에는 4 로 들어와 꽉 차면 빠졌다) */});break;}
   if(catCache.size<4000)catCache.set(kind,c);return c;}
  const targets=Object.freeze(Object.fromEntries(SPEC.map(s=>[s[0]+'/'+s[1],s[3]])));
  // ---- K 가중 순간 음량(BS.1770, 표본률마다 계수 계산). channels: Float32Array 배열.
@@ -82,7 +83,7 @@
  // ---- 들이기: 몹 층은 이미 붐빌 때 빼고, 탄환·적중음은 0.12초에 3번까지
  const admitState=()=>({low:[],mid:[],shot:-1e9});
  const kindOf=v=>v&&(v.kind||v.k)||null;
- function admit(state,kind,t,live){try{const c=category(kind);if(!state||!c||c.cls==='high'||c.cls==='impact')return true;t=fin(t,0);const L=Array.isArray(live)?live:[];
+ function admit(state,kind,t,live){try{const c=category(kind);if(!state||!c||c.cls==='high'||c.cls==='impact'||c.sub==='disaster')return true;t=fin(t,0);const L=Array.isArray(live)?live.filter(v=>!String(kindOf(v)||'').startsWith('r4133')/* 재해 소리는 제 자리를 따로 쓴다 */):[];
   {const PX=window.__STORYWORLD_SFX_PUNCH_R1026__;if(PX&&PX.enabled()){const o=PX.admit(c,t,L);if(o===true||o===false)return o;}}// R1026 사망·몹 피격 자체 길
   state.low=state.low.filter(x=>t-x<.06&&x<=t);state.mid=state.mid.filter(x=>t-x<.12&&x<=t);
   if(c.cls==='low'){const nLow=L.filter(v=>category(kindOf(v))?.cls==='low').length;if(L.length>=3||Math.max(nLow,state.low.length)>=2)return false;state.low.push(t);return true;}
