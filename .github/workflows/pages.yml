@@ -1860,6 +1860,7 @@ jobs:
           BOSS=beelzebub node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
           BOSS=stageDirector node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
           BOSS=seoyun node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
+          BOSS=ledgerWatcher node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
           node r96/qa/r4160/ring-cpu-check.cjs
           node r96/qa/r4160/kneel-face-cpu-check.cjs
           node r96/qa/r4160/arm-swing-cpu-check.cjs

@@ -1,0 +1,2 @@
+# 짓기: 동작 굽기 → 넣기 → 줄이기
+DX=${DX:-.36};TL=${TL:-16};unset NODE_OPTIONS;N=/tmp/n24/node_modules/node/bin/node;cd /tmp/w/lw;python3 duel.py d.json|tail -1 && $N inject.mjs base.glb d.json j0.glb && { [ -n "$DX" ] && $N /tmp/w/sm/tool/r4160/kneel-back.mjs j0.glb j.glb $DX $TL || cp j0.glb j.glb; } && TM=${TM:-.0015} REORD=1 VIS=1 QB=${QB:-12} PB=${PB:-11} $N /tmp/wt11/r96/tools/r3380/slim.mjs j.glb new.glb ${TOL:-.12}|tail -1; $N /tmp/w/sm/tool/r4160/rootx.mjs new.glb; ls -l new.glb
