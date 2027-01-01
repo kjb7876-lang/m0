@@ -1691,6 +1691,8 @@ jobs:
           node r96/qa/r4154/r4154-slayer-e-cut-cpu-check.cjs
           # R4010 기억사수 새 얼굴(두 눈, 두건과 머리카락, 목, 나머지 몸 그대로, 출처 표기)
           node r96/qa/r4010/r4010-gunner-face-cpu-check.cjs
+          node r96/qa/r4350/r4350-cpu-check.cjs
+          node r96/qa/r4350/r4350-mob-cpu-check.cjs
           # R4140~R4142 전투 화면 크기에서 보이는 온몸 동작(기억사수 반동, 헌터 당김과 놓음, 크게 맞았을 때 비틀거림)
           node r96/qa/r4140/r4140-gun-kick-cpu-check.cjs
           node r96/qa/r4141/r4141-hunter-body-cpu-check.cjs

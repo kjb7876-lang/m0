@@ -59,7 +59,7 @@ class Ctx{constructor(c){this.c=c;this.globalAlpha=1;this.globalCompositeOperati
  fillRect(){}}
 class Canvas{constructor(){this._w=0;this._h=0;this.px=new Uint8ClampedArray(0);}set width(v){this._w=v;this.px=new Uint8ClampedArray(this._w*this._h*4);}get width(){return this._w;}set height(v){this._h=v;this.px=new Uint8ClampedArray(this._w*this._h*4);}get height(){return this._h;}getContext(){return this.ctx||(this.ctx=new Ctx(this));}}
 const sprite=()=>{const c=new Canvas();c.width=40;c.height=50;for(let y=5;y<45;y++)for(let x=8;x<32;x++){const i=(y*40+x)*4;c.px[i]=200;c.px[i+1]=40;c.px[i+2]=40;c.px[i+3]=255;}return c;};
-const ctx={console,performance,setInterval:()=>0,document:{createElement:()=>new Canvas()},player:{hero:'slayer'},room:{enemies:[]}};ctx.window=ctx;ctx.localStorage={getItem:()=>null,setItem(){}};
+const ctx={console,performance,setInterval:()=>0,document:{createElement:()=>new Canvas()},player:{hero:'slayer'},room:{enemies:[]}};ctx.window=ctx;ctx.localStorage={getItem:k=>k==='storyworld.r4350.outline'?'on':null,setItem(){}};/* R4350 로 둘레선은 기본으로 안 그린다. 여기서는 되돌리기를 켜고 굽는 셈을 지킨다 */
 ctx.__STORYWORLD_PLAY_R111__={grayFilter:GF};vm.createContext(ctx);vm.runInContext(r409,ctx,{filename:'combat-read-r409.js'});const A=ctx.__STORYWORLD_COMBAT_READ_R409__;
 const cmd=(img,filter)=>({kind:'image',image:img,mutable:false,owner:{kind:'enemy',id:'enemy:1'},sourceRect:[0,0,40,50],points:[[0,0],[40,0],[40,50],[0,50]],order:1,style:{filter,globalAlpha:1}});
 const sp=sprite(),cg=cmd(sp,GF),cc=cmd(sp,'none'),cb=cmd(sp,GF+' brightness(0.8)');A.process([cg]);A.process([cc]);A.process([cb]);/* 장면당 굽기 예산(R441) — 장면 하나에 한 장씩 */
