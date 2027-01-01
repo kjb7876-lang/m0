@@ -206,7 +206,17 @@ const CYBORG=Object.freeze({
  sweep:Object.freeze({windup:1.05,active:.18,recovery:1.25,k:1.35,from:0,to:2.6,lock:.25,step:.75,near:1.25,w:2.6,shape:Object.freeze({shape:'arc',range:2.06,radius:.22,angle:1.35})}),
  twin:Object.freeze({windup:.85,active:.14,recovery:1.35,again:.55,k:0.9,from:0,to:2.7,lock:.2,step:.65,near:1.4,w:2.6,shape:Object.freeze({shape:'capsule',range:1.96,radius:.38,angle:.3}),shape2:Object.freeze({shape:'capsule',range:2.06,radius:.42,angle:.3})}),
  crush:Object.freeze({windup:1.5,active:.14,recovery:2,k:2.3,from:0,to:3.9,lock:.42,step:1.7,near:1.3,w:1.8,shape:Object.freeze({shape:'capsule',range:2.26,radius:.72,angle:.5})})});
+/* 네 동작의 표를 짧게(R4484): r 닿는 거리 [내려치기, 쓸기, 두 번 첫째·둘째, 덮치기], n 어디까지 다가서나, k 세기. 때는 모두 같다 */
+const four=(r,n=[1.2,1.25,1.4,1.3],k=[.92,1.12,.75,1.95])=>Object.freeze({
+ chop:Object.freeze({windup:.75,active:.14,recovery:1,k:k[0],from:0,to:2.5,lock:.2,step:.8,near:n[0],w:3.2,shape:Object.freeze({shape:'capsule',range:r[0],radius:.44,angle:.3})}),
+ sweep:Object.freeze({windup:1.05,active:.18,recovery:1.25,k:k[1],from:0,to:2.6,lock:.25,step:.75,near:n[1],w:2.6,shape:Object.freeze({shape:'arc',range:r[1],radius:.22,angle:1.35})}),
+ twin:Object.freeze({windup:.85,active:.14,recovery:1.35,again:.55,k:k[2],from:0,to:2.7,lock:.2,step:.65,near:n[2],w:2.6,shape:Object.freeze({shape:'capsule',range:r[2],radius:.38,angle:.3}),shape2:Object.freeze({shape:'capsule',range:r[3],radius:.42,angle:.3})}),
+ crush:Object.freeze({windup:1.5,active:.14,recovery:2,k:k[3],from:0,to:3.9,lock:.42,step:1.7,near:n[3],w:1.8,shape:Object.freeze({shape:'capsule',range:r[4],radius:.72,angle:.5})})});
+/* 이야기 끝 보스는 광폭화(R205)한다. 뒤이어 다른 보스와 싸우는 앞 보스는 짧게 */
+const last=(moves,slam='crush',o={})=>Object.freeze({stage:'scenes',moves,sound:'',slam,rage:2,tough:Object.freeze({easy:1,normal:1,hard:.95,hell:.95}),...o}),fore=(moves,slam='chop,crush',o={})=>Object.freeze({stage:'scenes',moves,sound:'',slam,tough:Object.freeze({easy:1.4,normal:1.2,hard:1.1,hell:1.1}),...o});
+const GUESS=[1.86,1.96,1.86,1.96,2.16];/* 새 몸을 받기 전 어림값 */
 const BOSSES=Object.freeze({
+ /* 3부(R4484) */'u201-mid':last(four(GUESS)),'u202-mid':last(four(GUESS)),'u204-mid':last(four(GUESS,undefined,[.88,1.06,.72,1.85])),'u205-mid':last(four(GUESS)),'u206-mid':last(four(GUESS)),'u203-mid':fore(four(GUESS,undefined,[.88,1.06,.72,1.85])),'u203-boss':last(four(GUESS)),
  'dist00-boss':Object.freeze({stage:'first',moves:MOVES,sound:'r4131Blow_wood',slam:'crush,sweep',/* 광폭화 재생을 천천히 베는 사람도 이기게(R4109) */rage:1.5}),
  'mb-dist01':Object.freeze({stage:'scenes',moves:VIOLET,sound:'',slam:'crush',/* 이 지역의 체력 배율(R179·R118)이 문지기보다 두 배 넘게 단단해 더 버티게 하지 않는다. 하드는 자동 전투로 예전의 1.9배가 되어 줄임(R4439) */tough:Object.freeze({easy:1,normal:1,hard:1.2,hell:1.2})}),
  'mb-dist02':Object.freeze({stage:'scenes',moves:SWAMP,sound:'',slam:'chop,crush',/* 느린 큰 공격이 많아 칠 틈이 적다: 같은 봇으로 57초(안 그리고 잰 값) 걸리던 것을 줄임 */tough:Object.freeze({easy:1.35,normal:1.15,hard:.95,hell:.95})}),

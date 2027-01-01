@@ -62,6 +62,7 @@ function slots(){const o={q:G(()=>+player.specialCD||0,0)+T()};for(const k of['w
 /* 기술마다 남은 대기(초) */
 function rest(){const o=slots(),t=T();for(const k in o)o[k]=Math.max(0,o[k]-t);return o;}
 
+const RULES={...RULE};
 const TRAITS={
  pile(S,C){const v={n:0,chain:0,slackTo:0,dealt:0},P=RULE.pile,slack=()=>v.slackTo-T();
   /* 미룬 만큼 더미에서 떠오르는 물건. 그림은 그 장면의 것(냉장고·소파·침대) */const show=()=>{const Q=kit();if(!Q)return;const L=Q.things.filter(q=>q.kind==='r4448-pile'),C=Q.S.D.C,want=v.n+v.chain;
@@ -178,7 +179,7 @@ const TRAITS={
 
  seize(S){const P=RULE.seize,v={held:[]};
   const show=()=>{const Q=kit();if(!Q)return;const L=Q.things.filter(q=>q.kind==='r4457-held');while(L.length>v.held.length){const q=L.pop();q.kind='r4457-freed';q.move=null;q.g=9;q.vh=2;q.spin=5;q.life=q.age+.6;q.out=.25;G(()=>Q.spray(q.x,q.h,q.y,Q.S.D.C.glass,4,3.4,{s:.18}));}
-   for(let i=L.length;i<v.held.length;i++){/* 그의 얼굴이 뜬 화면이 기술을 쥐고 영웅 머리 위를 맴돈다 */Q.thing({x:S.e.x,y:S.e.y,h:2.2,cell:Q.S.D.C.calm,s:.62,in:.08,front:1,kind:'r4457-held',i,move:(q,dt)=>{if(!kit())return;const k=1-Math.exp(-dt*7),o=(i-(v.held.length-1)/2)*.5;q.x+=(player.x+o*.71-q.x)*k;q.y+=(player.y-o*.71-q.y)*k;q.h+=(2.35+Math.sin(T()*3+i)*.06-q.h)*k;q.flat=1;}});}};
+   for(let i=L.length;i<v.held.length;i++){/* 그의 얼굴이 뜬 화면이 기술을 쥐고 영웅 머리 위를 맴돈다 */Q.thing({x:S.e.x,y:S.e.y,h:2.2,cell:Q.S.D.C.calm,s:.95,in:.08,front:1,tint:[1.35,1.45,1.5],kind:'r4457-held',i,move:(q,dt)=>{if(!kit())return;const k=1-Math.exp(-dt*7),/* 머리 위는 보스의 몸에 가려 어깨 옆에 */o=(i%2?-1:1)*1.05;q.x+=(player.x+o*.71-q.x)*k;q.y+=(player.y-o*.71-q.y)*k;q.h+=(1.45+Math.sin(T()*3+i)*.06-q.h)*k;q.flat=1;}});}};
   const free=all=>{const t=T();let n=0;v.held=v.held.filter(h=>{const same=G(()=>h.room===room&&h.hero===player.hero,false);if(!all&&h.until>t&&same)return true;if(h.hero===player.hero){/* 걸어 둔 만큼만 되돌린다 */if(h.k==='q')player.specialCD=Math.max(0,h.was-t);else{const R9=player.storyWER?.ready;if(R9)R9[h.hero+':'+h.k]=h.was;}n++;}return false;});
    /* 재사용 시간을 늘리는 다른 규칙(R663)이 잠긴 때를 다시 늘리지 않게 틱마다 제 때로 */for(const h of v.held){if(h.k==='q')player.specialCD=h.until-t;else player.storyWER.ready[h.hero+':'+h.k]=h.until;}if(n)stats.freed=(stats.freed||0)+n;show();};
   return{kind:'seize',v,tick:()=>false,every(){free(false);},shape:(k,m)=>m,after:r=>r,
@@ -186,7 +187,7 @@ const TRAITS={
    taken:()=>null,parried(){free(true);},leave(){free(true);},inspect:()=>({held:v.held.map(h=>h.k).join('')})};},
 
  boot(S){const P=RULE.boot,N=()=>window.__STORYWORLD_SCENE_ATTACKS_R3050__?.kit?.now?.(),v={n:0,t:T(),dealt:0,want:false,until:0,openTo:0},mine=()=>{const A=N();return A&&A.e===S.e&&A.name===P.name?A:null;};
-  /* 머리 위의 불러오기 막대 */const show=()=>{const Q=kit();if(!Q)return;const C=Q.S.D.C;let L=Q.things.filter(q=>q.kind==='r4459-bar');for(let i=L.length;i<P.n;i++){const at=()=>{const o=(i-(P.n-1)/2)*.27;return[S.e.x+o*.71,S.e.y-o*.71,2.95];},p=at(),q=Q.thing({x:p[0],y:p[1],h:p[2],cell:C.ice,s:.34,rot:0,in:.2,front:1,tint:[.3,.36,.42],kind:'r4459-bar',i,move:q=>{if(!kit())return;const w=at(),on=i<Math.floor(v.n+1e-6),hot=v.n>=P.n||v.until>0;q.x=w[0];q.y=w[1];q.h=w[2];q.rot=0;const g=hot?1.7+.5*Math.sin(T()*22):1.25;q.tint=on?[.75*g,1.25*g,1.35*g]:[.26,.31,.36];q.s=on?.38:.3;}});if(q)L.push(q);}};
+  /* 머리 위의 불러오기 막대 */const show=()=>{const Q=kit();if(!Q)return;const C=Q.S.D.C;let L=Q.things.filter(q=>q.kind==='r4459-bar');for(let i=L.length;i<P.n;i++){const at=()=>{const o=(i-(P.n-1)/2)*.36;return[S.e.x+o*.71,S.e.y-o*.71,2.95];},p=at(),q=Q.thing({x:p[0],y:p[1],h:p[2],cell:C.ice,s:.48,rot:0,in:.2,front:1,tint:[.3,.36,.42],kind:'r4459-bar',i,move:q=>{if(!kit())return;const w=at(),on=i<Math.floor(v.n+1e-6),hot=v.n>=P.n||v.until>0;q.x=w[0];q.y=w[1];q.h=w[2];q.rot=0;const g=hot?1.7+.5*Math.sin(T()*22):1.25;q.tint=on?[.75*g,1.25*g,1.35*g]:[.26,.31,.36];q.s=on?.54:.42;}});if(q)L.push(q);}};
   return{kind:'boot',v,tick(dt){const t=T();show();if(v.openTo>t){S.ended=t;S.e.state='idle';S.e.moving=false;v.t=t;return true;}if(v.until>0){S.ended=t;S.e.state='idle';S.e.moving=false;S.e.direction=facing(player.x-S.e.x,player.y-S.e.y);v.t=t;if(t>=v.until||!mine()){v.until=0;v.n=0;v.openTo=t+P.open;S.rest=v.openTo+.3;pose(S.e,'gap',.2,.06,P.open);}return true;}
     if(v.want){v.t=t;return false;}const was=Math.floor(v.n);v.n=Math.min(P.n,v.n+Math.max(0,Math.min(6,t-v.t))*P.n/(P.full[S.stage]??P.full[0]));v.t=t;if(Math.floor(v.n)>was)G(()=>kit().chime(Math.floor(v.n)-1,.35));if(v.n>=P.n){const Q=kit();if(Q){v.want=true;Q.S.call4453=P.name;S.rootAt=0;S.rest=Math.max(S.rest,t+.5);stats.boots=(stats.boots||0)+1;G(()=>Q.rumble(.7,.5));}else v.n=0;}return false;},
    shape:(k,m)=>m,after:r=>r,spewed(){const A=v.want?mine():null;if(!A)return;v.want=false;v.until=T()+Math.max(...A.hits.map(h=>h.t))+.1;S.rest=v.until+.2;pose(S.e,'call',Math.min(...A.hits.map(h=>h.t)),.14,.6);},
@@ -195,7 +196,7 @@ const TRAITS={
 
  learn(S){const P=RULE.learn,v={sum:{},known:null,other:0,key:'a',keyAt:-9,was:rest(),last:T(),link:false,cut:false,memAt:-9,self:false};
   const key=()=>T()-v.keyAt<1.4?v.key:'a',mem=(life,n=2)=>G(()=>{const Q=kit(),e=S.e,p=player;for(let i=0;i<n;i++)Q.strand({p:[Q.V(p.x-.1,1.1,p.y-.1),Q.V(p.x+(e.x-p.x)*.3+(i-1)*.6,1.8+i*.25,p.y+(e.y-p.y)*.3-(i-1)*.6),Q.V(p.x+(e.x-p.x)*.7+(i-1)*.5,1.9+i*.2,p.y+(e.y-p.y)*.7-(i-1)*.5),Q.V(e.x,1.35,e.y)],row:Q.S.D.K.memory,w:.34,rep:.24,flow:1.6,sway:.03,speed:5,add:.35,life,kind:'r4459-memory',i});});
-  /* 읽힌 기술: 그의 둘레에 내 움직임의 환영이 떠 있다 */const show=()=>{const Q=kit();if(!Q)return;const L=Q.things.filter(q=>q.kind==='r4459-copy');if(!v.known){for(const q of L){q.life=q.age+.2;q.kind='gone';}return;}if(L.length)return;const C=Q.S.D.C;Q.thing({x:S.e.x-.9,y:S.e.y-.9,cell:v.known==='a'?C.slash:C.raise,s:1.75,base:true,rise:1,in:.3,a:.72,front:0,tint:[.8,1.15,1.3],kind:'r4459-copy',i:0,move:(q,dt)=>{const k=1-Math.exp(-dt*6);q.x+=(S.e.x-.9-q.x)*k;q.y+=(S.e.y-.9-q.y)*k;}});};
+  /* 읽힌 기술: 그의 둘레에 내 움직임의 환영이 떠 있다 */const show=()=>{const Q=kit();if(!Q)return;const L=Q.things.filter(q=>q.kind==='r4459-copy');if(!v.known){for(const q of L){q.life=q.age+.2;q.kind='gone';}return;}if(L.length)return;const C=Q.S.D.C;/* 몸 뒤는 가려서 안 보인다 → 그의 오른쪽 곁 */Q.thing({x:S.e.x+.95,y:S.e.y-.95,cell:v.known==='a'?C.slash:C.raise,s:1.75,base:true,rise:1,in:.3,a:.72,front:0,tint:[.8,1.15,1.3],kind:'r4459-copy',i:0,move:(q,dt)=>{const k=1-Math.exp(-dt*6);q.x+=(S.e.x+.95-q.x)*k;q.y+=(S.e.y-.95-q.y)*k;}});};
   const forget=()=>{v.known=null;v.sum={};v.other=0;show();};
   const sense=()=>{const now9=rest();for(const k of['q','w','e','r'])if(now9[k]>v.was[k]+.4&&now9[k]<300){v.key=k;v.keyAt=T();}v.was=now9;};
   return{kind:'learn',always:true,v,every:sense,tick(dt){const t=T(),e=S.e,d=hyp(e,player);
@@ -215,8 +216,13 @@ const TRAITS={
    /* 장식 공격이 시작되면 */spewed(){if(!v.full)return;v.full=false;v.n=0;stats.spews++;v.spewTo=T()+P.spew;v.thinTo=v.spewTo+P.thin;S.rest=Math.max(S.rest,v.thinTo+.2);},
    taken:()=>null,lazy:()=>thin()>0,hollow:()=>v.thinTo>T(),busy:()=>false,parried(){},leave(){v.n=0;v.full=false;v.spewTo=v.thinTo=0;},inspect:()=>({fed:v.n,thin:thin()})};}};
 /* 보스 이름표 → 특성 */
-const WHO=Object.freeze({'b02-boss':'pile','b03-boss':'gaze','mb-ep1b04':'metro','b04-boss':'feast','mb-ep1b05':'spot','b05-boss':'tug','mb-ep1b06':'toll','b06-boss':'bait','mb-ep1b06b':'crust','b06b-boss':'repay','mb-ep1b07':'temper','b07-boss':'shift','mb-ep1b08':'puppet','b08-boss':'seize','mb-ep1b09':'boot','b09-boss':'learn'});
+const WHO={'b02-boss':'pile','b03-boss':'gaze','mb-ep1b04':'metro','b04-boss':'feast','mb-ep1b05':'spot','b05-boss':'tug','mb-ep1b06':'toll','b06-boss':'bait','mb-ep1b06b':'crust','b06b-boss':'repay','mb-ep1b07':'temper','b07-boss':'shift','mb-ep1b08':'puppet','b08-boss':'seize','mb-ep1b09':'boot','b09-boss':'learn'};
 function of(S,key){now=null;if(!on)return null;const k=WHO[key];if(!k)return null;try{const t=TRAITS[k](S);now={e:S.e,t};return t;}catch(e){fail(e);return null;}}
+/* 다른 파일이 특성을 더할 때 쓰는 손(R4484) */
+const N=()=>window.__STORYWORLD_SCENE_ATTACKS_R3050__?.kit?.now?.(),still=S=>{S.ended=T();S.e.state='idle';S.e.moving=false;S.e.direction=facing(player.x-S.e.x,player.y-S.e.y);};
+const call=(S,name)=>{const Q=kit();if(!Q)return false;Q.S.call4453=name;S.rootAt=0;return true;},mine=(S,name)=>{const A=N();return A&&A.e===S.e&&A.name===name?A:null;};
+/* 방금 벤 것이 어느 기술이었나 */const sensor=()=>{const v={key:'a',at:-9,was:rest()},sense=()=>{const n=rest();for(const k of['q','w','e','r'])if(n[k]>v.was[k]+.4&&n[k]<300){v.key=k;v.at=T();}v.was=n;};return{sense,key:()=>(sense(),T()-v.at<1.4?v.key:'a')};};
+const add=(kind,rule,make)=>{if(TRAITS[kind])return;RULES[kind]=rule;TRAITS[kind]=S=>{const t=make(S);t.kind=kind;return t;};},who=o=>{for(const k of Object.keys(o))WHO[k]??=o[k];};
 const set=v=>{on=!!v;G(()=>localStorage.setItem(KEY,on?'on':'off'));if(!on)now=null;return on;};
-window.__STORYWORLD_BOSS_TRAIT_R4448__=Object.freeze({revision:'R4448',RULE,WHO,of,set,fail,live:()=>now?.t||null,/* 지금 몸의 크기(없으면 1) */swell:e=>on&&now?.e===e&&now.t.size&&e.hp>0?G(()=>now.t.size(),1):1,inspect:()=>({on,trait:now?.t.kind||null,...stats,...(now?.t.inspect()||{}),lastError})});
+window.__STORYWORLD_BOSS_TRAIT_R4448__=Object.freeze({revision:'R4448',RULE:RULES,WHO,add,who,kit:{kit,T,G,hyp,pose,stats,still,call,mine,sensor,within},of,set,fail,live:()=>now?.t||null,/* 지금 몸의 크기(없으면 1) */swell:e=>on&&now?.e===e&&now.t.size&&e.hp>0?G(()=>now.t.size(),1):1,inspect:()=>({on,trait:now?.t.kind||null,...stats,...(now?.t.inspect()||{}),lastError})});
 })();

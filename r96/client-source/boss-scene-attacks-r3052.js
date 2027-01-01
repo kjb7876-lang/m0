@@ -152,8 +152,9 @@ const TABLE={
   {name:'거꾸로 흐르는 힘',k:.8,run:()=>stab({lend:'stream',tip:0,n:4,gap:.27,w:.24,w1:.5,tall:3.6,pull:()=>chime(4,.7),hit:{fire:8,bits:[['dust',3,3,.28,1]],sound:()=>noise(.14,.3,2200,400)}})}],
  u206:[{name:'후려치는 테이프',k:.35,brand:2,run:()=>W.sweep({row:'tape',w:.66,w1:.74,rep:.2,flow:-1.2,bit:'glass',pull:()=>noise(.08,.6,3000,1200),crack:()=>noise(.16,.25,3600,600)})},
   {name:'떨어지는 그릇',k:.35,brand:false,run:()=>plunge({lend:'vessel',n:3,gap:.36,s:2.4,high:4.6,sink:.42,r:.92,pull:()=>clank(.8),hit:{v:1.2,shake:.42,fire:8,bits:[['glass',8,4.8,.24]],sound:()=>clank(1.6)}})}],
- u203:[{name:'맞물리는 철판',run:()=>shut({lend:'plate',s:2.4,solid:true,pull:()=>clank(.9),hit:{fire:9,bits:[['chip',9,4.8,.28]],sound:()=>clank(1.9)}})},
-  {name:'갑옷을 묶던 사슬',brand:false,run:()=>stab({lend:'chain',n:4,gap:.27,w:.44,w1:.44,tall:4,pull:()=>clank(.7),hit:{fire:5,bits:[['chip',5,4.4,.24]],sound:()=>clank(1.2)}})}]};
+ u203:[{name:'닫히는 문짝',guest:true,run:()=>shut({lend:'r4489-door',s:2.5,solid:true,pull:()=>clank(.8),hit:{fire:7,bits:[['chip',7,4.4,.26]],sound:()=>clank(1.6)}})},
+  {name:'맞물리는 철판',main:true,run:()=>shut({lend:'plate',s:2.4,solid:true,pull:()=>clank(.9),hit:{fire:9,bits:[['chip',9,4.8,.28]],sound:()=>clank(1.9)}})},
+  {name:'갑옷을 묶던 사슬',main:true,brand:false,run:()=>stab({lend:'chain',n:4,gap:.27,w:.44,w1:.44,tall:4,pull:()=>clank(.7),hit:{fire:5,bits:[['chip',5,4.4,.24]],sound:()=>clank(1.2)}})}]};
 
 /* 제 고유 스킬 파일을 따로 가진 보스: [이름 줄에 뜨는 옛 이름, 한 차례의 간격(옛 재사용 시간 + 옛 시전에 걸리던 시간)] */
 const OWN={ep1b01:['제72문 그림자',18],ep1b02:['나태의 던지기',6.5],ep1b03:['질투의 유리 파편',14],ep1b04:['탐식의 만찬',17],ep1b05:['매혹의 빛',15.5],ep1b06:['탐욕의 장부',16],ep1b09:['현세·몽세 합치기',17]},turns=new WeakMap();
