@@ -15,7 +15,8 @@ async function fight(G,z,sec=50,before){const {run,go,step,warp}=G;run('room.eng
  gaps.sort((a,b)=>a-b);return{name:c.n,cut,clones,near:gaps.filter(g=>g<2).length/Math.max(1,gaps.length),mid:gaps[gaps.length>>1]||0,atk,batk,wall,jump,sec:t/30};}
 async function edge(G){const {run}=G;
  /* R4241(사용자 2026-12-31 '넓혀')이 보스 곁 졸개를 둘로 줄여 싸움의 흐름이 달라졌다. 아래 한 줄은 '예전' 모습과 견주는 대조라 그것도 끄고 잰다. 여섯 보스의 본 검사는 켠 채 그대로다 */run('window.__STORYWORLD_SMALL_FIGHTS_R4240__?.set({on:false})');
- {const s=await fight(G,'dist01',22,()=>run('__STORYWORLD_CLONE_SPACE_R3296__.set(false)'));ok(s.clones>0&&s.near>.5,`끄면 예전처럼 겹친다(이 검사가 겹침을 정말 잰다) ${(s.near*100).toFixed(0)}%`);}
+ /* 22초로는 분신을 부르기 전에 재기가 끝나는 난수가 있다(부르는 차례는 무대 공격과 섞인다). 본 검사와 같은 50초, 소환이 끊기면 난수를 바꾸는 같은 규칙으로 잰다. 기준 50%는 그대로다 */
+ {const off=g=>()=>g.run('__STORYWORLD_CLONE_SPACE_R3296__.set(false)');let s=await fight(G,'dist01',50,off(G));for(let k=1;k<=2&&s.clones<2&&s.cut>0;k++){const g=await openOld((+process.env.SEED||7)+100*k);g.run('window.__STORYWORLD_SMALL_FIGHTS_R4240__?.set({on:false})');s=await fight(g,'dist01',50,off(g));}ok(s.clones>0&&s.near>.5,`끄면 예전처럼 겹친다(이 검사가 겹침을 정말 잰다) ${(s.near*100).toFixed(0)}%`);}
  run('__STORYWORLD_CLONE_SPACE_R3296__.set(true)');run('window.__STORYWORLD_SMALL_FIGHTS_R4240__?.set({on:true})');
  const m0=run('__STORYWORLD_CLONE_SPACE_R3296__.inspect().stats.moved');run('for(const e of room.enemies)if(e.r61Clone){e.hp=0;e.spawnState="dead";}');run('player.hp=player.maxHp');await G.step(1.5,()=>run('player.hp=player.maxHp;for(const e of room.enemies)if(e.r61Clone)e.hp=0;'));
  ok(run('__STORYWORLD_CLONE_SPACE_R3296__.inspect().stats.moved')===m0,'분신이 없으면 본체를 건드리지 않는다');ok(run('__STORYWORLD_CLONE_SPACE_R3296__.inspect().stats.errors')===0,'오류 없음');}
