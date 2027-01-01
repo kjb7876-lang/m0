@@ -36949,13 +36949,13 @@
     },
     {
       "path": "assets/r1590/ep1b03-boss-cracked-echo.glb",
-      "bytes": 1156088,
-      "sha256": "9d78c2dbe0edcb970ac8b506087796fb7132d38e839563f673996d3ffe6fb0b5"
+      "bytes": 1157384,
+      "sha256": "44ae882d5747e914c8aa23f5129ac546f453749b9087ade672a909dd8b05e57f"
     },
     {
       "path": "assets/r1590/ep1b03-boss-leviathan.glb",
-      "bytes": 708880,
-      "sha256": "ac2b21795f8d523f06799ef02b4dc46ea02d96416eb91170f135b51a25baa1dd"
+      "bytes": 709020,
+      "sha256": "8fb369dd2ee6ca5227f87115124080076505785e40ada9b84f2a9deb4f13e742"
     },
     {
       "path": "assets/r1590/ep1b04-boss-beelzebub.glb",
@@ -105269,8 +105269,8 @@
     },
     {
       "path": "boss3d-atelier-r1590.js",
-      "bytes": 304165,
-      "sha256": "533cde4756570ab2435ba20fc5df4e8bcdc4e4a2d4e64f3a13e20d12eabea159"
+      "bytes": 304167,
+      "sha256": "80047a4dc8e8e2581c64fdb586a1f0f54500b2d4e5392152e92ea5873b69e66e"
     },
     {
       "path": "boss3d-beat-r2655.js",
@@ -109964,7 +109964,7 @@
     }
   ],
   "fileCount": 21992,
-  "totalBytes": 3143945571,
+  "totalBytes": 3143947009,
   "webHTMLSha256": "74cf386aec44061836eb3fd185853614c58bcb3876b797c0626969fb282c0d75",
   "largest": [
     {
