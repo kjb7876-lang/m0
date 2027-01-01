@@ -1,0 +1,12 @@
+// kneel-back.mjs 모델.glb 새모델.glb 뒤로(m) [젖힘(도)] [동작=kneelS] : 받아치기에 무너진 동안(kneelS) 몸을 뒤로 물리고 상체를 세워, 얼굴이 1.1칸 앞에 선 영웅을 덮지 않게 한다(R4428·R4429)
+//  자리와 각을 1/30초마다 다시 적는다. .35~.85초에 물러나고 3.75~4.2초에 돌아온다. poseclip 뒤, slim 앞
+import {createRequire} from 'node:module';const req=createRequire(process.env.GT||'/tmp/gt/x.js');const {NodeIO}=await import(req.resolve('@gltf-transform/core'));const {ALL_EXTENSIONS}=await import(req.resolve('@gltf-transform/extensions'));const {MeshoptDecoder,MeshoptEncoder}=await import(req.resolve('meshoptimizer'));await MeshoptDecoder.ready;await MeshoptEncoder.ready;
+const [src,out,dx,tilt='0',clip='kneelS']=process.argv.slice(2),io=new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({'meshopt.decoder':MeshoptDecoder,'meshopt.encoder':MeshoptEncoder}),a=await io.read(src),R=a.getRoot(),buf=R.listBuffers()[0];
+const ss=(t,p,q)=>{const u=Math.max(0,Math.min(1,(t-p)/(q-p)));return u*u*(3-2*u);},w=t=>ss(t,.35,.85)*(1-ss(t,3.75,4.2));
+const m=R.listAnimations().find(x=>x.getName()===clip),chans=m.listChannels(),end=Math.max(...chans.map(h=>h.getSampler().getInput().getArray().at(-1))),n=Math.round(end*30),T=Float32Array.from({length:n+1},(_,i)=>i/30);
+const lerp=(p,q,u)=>{const s=p.length===4&&p.reduce((x,y,i)=>x+y*q[i],0)<0?-1:1,v=p.map((x,i)=>x*(1-u)+s*q[i]*u);if(p.length!==4)return v;const l=Math.hypot(...v);return v.map(x=>x/l);};
+const redo=(bone,path,f)=>{const h=chans.find(c=>c.getTargetNode().getName()===bone&&c.getTargetPath()===path);if(!h)throw Error(clip+' '+bone+' '+path+' 길이 없다');const s=h.getSampler(),I=s.getInput().getArray(),o=s.getOutput(),at=t=>{let i=0;while(i<I.length-2&&t>=I[i+1]-1e-6)i++;return I.length<2?o.getElement(0,[]):lerp(o.getElement(i,[]),o.getElement(i+1,[]),Math.max(0,Math.min(1,(t-I[i])/(I[i+1]-I[i]))));},V=[...T].flatMap(t=>f(at(t),w(t)));
+ h.setSampler(a.createAnimationSampler().setInterpolation('LINEAR').setInput(a.createAccessor().setType('SCALAR').setArray(T).setBuffer(buf)).setOutput(a.createAccessor().setType(path==='rotation'?'VEC4':'VEC3').setArray(Float32Array.from(V)).setBuffer(buf)));m.addSampler(h.getSampler());};
+redo('hips','translation',(v,k)=>[v[0]-dx*k,v[1],v[2]]);
+if(+tilt)for(const [b,f] of [['spine',.4],['chest',.3],['head',.3]])redo(b,'rotation',(q,k)=>{const d=tilt*f*k*Math.PI/360,z=Math.sin(d),c=Math.cos(d);return [q[0]*c+q[1]*z,q[1]*c-q[0]*z,q[2]*c+q[3]*z,q[3]*c-q[2]*z];});
+await io.write(out,a);console.log(clip,'뒤로',dx,'젖힘',tilt);

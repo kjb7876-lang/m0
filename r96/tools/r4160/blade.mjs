@@ -1,0 +1,4 @@
+// blade.mjs 모델.glb 나갈.glb '{"cap":…,"uv":[…],"soft":{…}}'  휘두른 자국의 값만 고친다: 파일 머리의 JSON 만 바꾸므로 그림과 동작은 그대로다. 떨굴 깃이 없는 보스는 solo 를 켜야 그려진다
+import fs from 'node:fs';const [,,a,o,v]=process.argv,V=JSON.parse(v||'{}'),b=fs.readFileSync(a),n=b.readUInt32LE(12),j=JSON.parse(b.subarray(20,20+n));let hit=0;
+const walk=q=>{if(!q||typeof q!=='object')return;if(q.blade?.strands){const B=q.blade;B.solo=1;if(V.cap)B.cap=V.cap;if(V.since)B.since=1;if(V.uv)for(const s of B.strands)s.uv=V.uv;if(V.soft)B.soft={...B.soft,...V.soft};hit++;}for(const k in q)walk(q[k]);};walk([j.nodes,j.scenes]);
+let s=Buffer.from(JSON.stringify(j));if(s.length%4)s=Buffer.concat([s,Buffer.alloc(4-s.length%4,32)]);const h=Buffer.from(b.subarray(0,20)),O=Buffer.concat([h,s,b.subarray(20+n)]);O.writeUInt32LE(O.length,8);O.writeUInt32LE(s.length,12);fs.writeFileSync(o,O);console.log(o,hit,b.length,O.length);

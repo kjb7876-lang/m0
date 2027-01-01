@@ -1854,7 +1854,34 @@ jobs:
           BOSS=messenger node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
           BOSS=balrog node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
           BOSS=stabilizer node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
+          BOSS=deepsurgeon node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
+          BOSS=syringewraith node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
+          BOSS=ruincore node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
+          BOSS=smilingmask node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
+          BOSS=lucifer node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
+          BOSS=gate72 node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
+          BOSS=slothShell node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
+          BOSS=slothMan node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
+          node r96/qa/r4160/pack-kneel-cpu-check.cjs
+          BOSS=crackedEcho node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
+          BOSS=leviathan node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
+          BOSS=kitchenOverseer node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
+          BOSS=beelzebub node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
+          BOSS=stageDirector node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
+          BOSS=seoyun node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
+          BOSS=ledgerWatcher node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
+          BOSS=mammonAdult node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
+          BOSS=thornWarden node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
+          BOSS=mammonBoy node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
+          BOSS=flameKnight node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
+          BOSS=wrathEar node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
+          BOSS=corpseBodyguard node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
+          node r96/qa/r4160/ring-cpu-check.cjs
+          node r96/qa/r4160/kneel-face-cpu-check.cjs
+          node r96/qa/r4160/arm-swing-cpu-check.cjs
+          node r96/qa/r4160/real-reach-cpu-check.cjs
           node r96/qa/r4160/chain-cpu-check.cjs
+          node r96/qa/r4160/back-flicker-cpu-check.cjs
           node r96/qa/r4160/cast-hand-cpu-check.cjs
           node r96/qa/r4160/hand-launch-cpu-check.cjs
           node r96/qa/r4160/root-arm-cpu-check.cjs
