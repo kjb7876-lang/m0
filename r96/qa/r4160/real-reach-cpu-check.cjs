@@ -1,0 +1,19 @@
+// R4429: 게임에서 보이는 키(R2657 키 표)로 세웠을 때, 네 공격이 닿는 순간 무기 끝이 몸 가운데에서 몇 칸 나가는지 잰다(Node, GPU 없음)
+//  검사 무대의 기본 키는 2.6칸이라, 실제로 4.47칸인 레비아탄의 뱀이 영웅(1.67칸 앞)을 넘어 뒤쪽 바닥을 무는 것을 놓쳤다.
+//  내리찍기·두 번 치기·덮치기 1.7~2.45칸, 휩쓸기 1.8~2.85칸 (옆에서 본 그림)
+//  node real-reach-cpu-check.cjs     ONLY=이름표,이름표     PROBE=1 이면 재기만 한다
+'use strict';
+const {stage}=require('../r1590/stage.cjs');
+const WHO={leviathan:['ep1b03','호텔 부매니저 · 레비아탄']};
+const MOVES={chop:[.75,.14,1],sweep:[1.05,.18,1.25],twin:[.85,.14,1.35,.55],crush:[1.5,.14,2]},LIM={sweep:[1.8,2.85]},STD=[1.7,2.45],only=process.env.ONLY?.split(',');
+(async()=>{let n=0,bad=0;
+for(const [kid,[zone,name]] of Object.entries(WHO)){if(only&&!only.includes(kid))continue;
+ const S=await stage({kid,tall:true,room:{id:zone,layer:'STORY',enemies:[]},storage:{'storyworld.r1396.mob3d':'on'}}),e=S.boss({name});S.W.player.x=1.4;S.W.player.y=-1.4;await S.ready(e);const L=S.live(),A=L.A,o=new S.T.Vector3();for(let i=0;i<40;i++)S.draw(1/60,e);
+ let M=null;L.scene.traverse(q=>{if(q.isSkinnedMesh&&(!M||q.geometry.attributes.position.count>M.geometry.attributes.position.count))M=q;});const g=M.geometry.attributes;
+ const far=()=>{L.scene.updateMatrixWorld(true);M.skeleton.update();let b=-9;for(let i=0;i<g.position.count;i++){const set=g.uv1?Math.round(g.uv1.getX(i)*32):0;if(set&&!(A.vis?.[set]>.01))continue;M.getVertexPosition(i,o).applyMatrix4(M.matrixWorld);b=Math.max(b,((o.x-e.x)-(o.z-e.y))/Math.SQRT2);}return b;};
+ for(const [mv,[w,a,r,ag]] of Object.entries(MOVES)){const hits=ag?[w+a/2,w+a/2+ag]:[w+a/2],[lo,hi]=LIM[mv]||STD;
+  e.attack={id:'r4093:'+mv,elapsed:0,angle:-Math.PI/4,castWindup150:hits[0],shape154:{shape:'capsule',range:2,windup:hits[0],active:(ag||0)+a/2,recovery:r},r4093:{move:mv,windup:w,active:a,recovery:r,again:ag||0}};e.state='attack';
+  for(let el=0,k=0;k<hits.length;el+=1/60){e.attack.elapsed=el;S.draw(1/60,e);if(el<hits[k]-1/120)continue;const d=far(),ok=d>=lo&&d<=hi;n++;if(!ok)bad++;console.log((process.env.PROBE?'':ok?'ok   ':'FAIL ')+`${name} ${mv}${ag?k+1:''}: 닿는 순간 무기 끝이 몸 가운데에서 ${d.toFixed(2)}칸(${lo}~${hi})`);k++;}
+  e.attack=null;e.state='idle';for(let i=0;i<50;i++)S.draw(1/60,e);}
+}
+console.log(`R4429 게임 키로 잰 닿는 거리: ${n-bad}/${n}${bad?' 실패 '+bad:' 모두 통과'}`);process.exit(bad&&!process.env.PROBE?1:0);})().catch(e=>{console.error(e);process.exit(1);});

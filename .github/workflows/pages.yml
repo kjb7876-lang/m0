@@ -1858,6 +1858,7 @@ jobs:
           BOSS=leviathan node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
           node r96/qa/r4160/ring-cpu-check.cjs
           node r96/qa/r4160/kneel-face-cpu-check.cjs
+          node r96/qa/r4160/real-reach-cpu-check.cjs
           node r96/qa/r4160/chain-cpu-check.cjs
           node r96/qa/r4160/back-flicker-cpu-check.cjs
           node r96/qa/r4160/cast-hand-cpu-check.cjs
