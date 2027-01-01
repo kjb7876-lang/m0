@@ -11,8 +11,9 @@ async function fight(G,z,sec=50,before){const {run,go,step,warp}=G;run('room.eng
   for(const e of A){if(e!==A[0]){const a=!!e.attack||e.rangedWindup>0;if(a&&!seen.get(e))atk++;seen.set(e,a);}G.h.context.__e=e;if(run('blocked(__e.x,__e.y,.2,room)'))wall++;const p=last.get(e);if(p&&Math.hypot(e.x-p[0],e.y-p[1])>.45)jump++;last.set(e,[e.x,e.y]);}});
  gaps.sort((a,b)=>a-b);return{name:c.n,cut,clones,near:gaps.filter(g=>g<2).length/Math.max(1,gaps.length),mid:gaps[gaps.length>>1]||0,atk,batk,wall,jump,sec:t/30};}
 async function edge(G){const {run}=G;
+ /* R4241(사용자 2026-12-31 '넓혀')이 보스 곁 졸개를 둘로 줄여 싸움의 흐름이 달라졌다. 아래 한 줄은 '예전' 모습과 견주는 대조라 그것도 끄고 잰다. 여섯 보스의 본 검사는 켠 채 그대로다 */run('window.__STORYWORLD_SMALL_FIGHTS_R4240__?.set({on:false})');
  {const s=await fight(G,'dist01',22,()=>run('__STORYWORLD_CLONE_SPACE_R3296__.set(false)'));ok(s.clones>0&&s.near>.5,`끄면 예전처럼 겹친다(이 검사가 겹침을 정말 잰다) ${(s.near*100).toFixed(0)}%`);}
- run('__STORYWORLD_CLONE_SPACE_R3296__.set(true)');
+ run('__STORYWORLD_CLONE_SPACE_R3296__.set(true)');run('window.__STORYWORLD_SMALL_FIGHTS_R4240__?.set({on:true})');
  const m0=run('__STORYWORLD_CLONE_SPACE_R3296__.inspect().stats.moved');run('for(const e of room.enemies)if(e.r61Clone){e.hp=0;e.spawnState="dead";}');run('player.hp=player.maxHp');await G.step(1.5,()=>run('player.hp=player.maxHp;for(const e of room.enemies)if(e.r61Clone)e.hp=0;'));
  ok(run('__STORYWORLD_CLONE_SPACE_R3296__.inspect().stats.moved')===m0,'분신이 없으면 본체를 건드리지 않는다');ok(run('__STORYWORLD_CLONE_SPACE_R3296__.inspect().stats.errors')===0,'오류 없음');}
 // R4097(사용자 12-31 11:48Z '이 방향으로 넓히기')부터 앞쪽 보스는 둘만의 싸움이라 분신을 부르지 않는다(그것은 qa/r4097 이 본다). 분신이 나오는 옛 싸움으로 돌려 놓고 잰다. 보스 여섯과 기준은 그대로다

@@ -2947,12 +2947,14 @@ jobs:
           node r96/qa/r4050/r4058-cpu-check.cjs
           node r96/qa/r4050/r4059-cpu-check.cjs
           node r96/qa/r4050/r4060-cpu-check.cjs
+          node r96/qa/r4050/r4061-cpu-check.cjs
           node r96/qa/r3770/r3770-cpu-check.cjs
           node r96/qa/r3740/r3740-cpu-check.cjs
           node r96/qa/r3740/r3740-zones-check.cjs
           node r96/qa/r3740/r3740-fight-check.cjs
           node r96/qa/r3740/r3740-burn-check.cjs
           node r96/qa/r4240/r4240-play-check.cjs
+          node r96/qa/r4240/r4241-road-check.cjs
           node r96/qa/r3950/r3950-cpu-check.cjs
           node r96/qa/r3951/r3951-cpu-check.cjs
           node r96/qa/r3954/r3954-cpu-check.cjs
@@ -2982,7 +2984,9 @@ jobs:
           node r96/qa/r3956/r3956-cpu-check.cjs
           node r96/qa/r4120/r4120-cpu-check.cjs
           node r96/qa/r4126/r4126-cpu-check.cjs
+          node r96/qa/r4134/r4134-cpu-check.cjs
           node r96/qa/r4128/r4128-cpu-check.cjs
+          node r96/qa/r4133/r4133-cpu-check.cjs
           node r96/qa/r3952/r3952-cpu-check.cjs
           python3 r96/qa/r3952/r3952-paint-check.py
           python3 r96/qa/r3952/r3953-paint-check.py
