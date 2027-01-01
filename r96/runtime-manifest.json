@@ -36919,8 +36919,8 @@
     },
     {
       "path": "assets/r1590/ep1a11-boss-lucifer.glb",
-      "bytes": 1092280,
-      "sha256": "067d388eb062a1a45b6dfd9448e071abb9fb6ad6988bfef6e8b36f81db95b256"
+      "bytes": 1087748,
+      "sha256": "5da6f3a9e02571b8ef3fee9a36637f260052fe96954e28137ba9fd99e3d968e4"
     },
     {
       "path": "assets/r1590/ep1a11-boss-smiling-mask.glb",
@@ -109964,7 +109964,7 @@
     }
   ],
   "fileCount": 21992,
-  "totalBytes": 3143958232,
+  "totalBytes": 3143953700,
   "webHTMLSha256": "74cf386aec44061836eb3fd185853614c58bcb3876b797c0626969fb282c0d75",
   "largest": [
     {
