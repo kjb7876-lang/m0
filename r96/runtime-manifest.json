@@ -37044,8 +37044,8 @@
     },
     {
       "path": "assets/r1590/ep1b09-boss-cyborg-chairman.glb",
-      "bytes": 845324,
-      "sha256": "3782fa5b18e7cf133587e66b4e2683c635744aecedddfbfb2fc39934ecced8dc"
+      "bytes": 813968,
+      "sha256": "1dbcc1c82cee85d122ea5f8225861a9040b67a528c50b1369723817dd106f8a5"
     },
     {
       "path": "assets/r1590/hando01-boss-signal-devourer.glb",
@@ -105269,13 +105269,13 @@
     },
     {
       "path": "boss3d-atelier-r1590.js",
-      "bytes": 362413,
-      "sha256": "01a53f0675d37c29bafdc125cd2ec833cf9646a022ab6b51669b0cd488b64385"
+      "bytes": 367342,
+      "sha256": "38bd0d8e8b67d6944223aa7b22b02342c35b47435010251c7b9cdf37bc73658f"
     },
     {
       "path": "boss3d-beat-r2655.js",
-      "bytes": 28143,
-      "sha256": "78474dd952b9f39454d621fd36a065f9007ac653451da2418aa0e2bd3c1fcbe0"
+      "bytes": 27999,
+      "sha256": "bab25e550e190ca0af47e7078281010c50291136a6f16469896c5dc51161605c"
     },
     {
       "path": "boss3d-kinds-a.js",
@@ -105284,8 +105284,8 @@
     },
     {
       "path": "boss3d-kinds-b.js",
-      "bytes": 9462,
-      "sha256": "186ac99b2288315f0a06529846a49f92b6615c24970477243d5c0d915363afe6"
+      "bytes": 9471,
+      "sha256": "64d894e4e53a9b16efc868f4584439fab55817d694b9e91b84d33640d4292af6"
     },
     {
       "path": "boss3d-kinds-c.js",
@@ -109964,7 +109964,7 @@
     }
   ],
   "fileCount": 21992,
-  "totalBytes": 3143996758,
+  "totalBytes": 3143970196,
   "webHTMLSha256": "74cf386aec44061836eb3fd185853614c58bcb3876b797c0626969fb282c0d75",
   "largest": [
     {
