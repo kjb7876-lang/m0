@@ -60,8 +60,8 @@ const ACTS={
   /* 목을 감은 뱀의 몸이 바닥까지 흘러내려 한 바퀴 반 똬리를 튼다. 머리는 보스의 목에 있다 */
   path(u){const e=Q.S.e,b=-Math.PI*.75+u*TAU*1.42+this.sway*.16,r=mix(.75,2.75,Math.pow(u,.8))*this.grip+Math.sin(u*19-this.sway*2)*.07;return[e.x+Math.cos(b)*r,.26+.42*Math.pow(1-u,3),e.y+Math.sin(b)*r];},
   part(i){const n=this.N,a=i/n,b=(i+1)/n,d=.0001,P=u=>this.path(clamp(u)),L=(p,q,k)=>p.map((v,j)=>v+q[j]*k),D=u=>{const x=P(u+d),y=P(u-d),w=clamp(u+d)-clamp(u-d);return x.map((v,j)=>(v-y[j])/w);},k=(b-a)/3,p0=P(a),p3=P(b);return[p0,L(p0,D(a),k),L(p3,D(b),-k),p3];},
-  girth(u){return .07+.45*Math.pow(1-u,.62)*(u<.08?.75:1);},
-  body(i,o={}){return strand({p:this.part(i),row:Q.S.D.K.snake,w:this.girth(i/this.N),w1:this.girth((i+1)/this.N),rep:.42,sway:0,speed:5.4,kind:'snake',i,...o});},
+  /* R4446: 몸통이 도장처럼 잘려 시작하지 않게 가늘게 시작해 굵어진다 */girth(u){return(.07+.45*Math.pow(1-u,.62))*mix(.14,1,clamp(u*this.N));},
+  body(i,o={}){return strand({p:this.part(i),row:Q.S.D.K.snake,w:this.girth(i/this.N),w1:this.girth((i+1)/this.N),rep:.42,sway:0,speed:5.4,/* 바닥의 것이라 늘 발밑에: 영웅 곁에서 마디 하나만 흐려져 끊겨 보였다 */front:0,kind:'snake',i,...o});},
   pane(i,o={}){const a=(i-3.5)*.44+.02,[x,y]=around(a,4.2+(i%2)*.5);return thing({x,y,h:1.1+back(a)*.8+(i%3)*.34,cell:i%4===1?Q.S.D.C.knife:Q.S.D.C.glass,s:.62+(i%3)*.16,rot:a>0?2.6-a*.5:.5+a*.5,bob:.09,in:.25,kind:'pane',i,...o});},
   mirror(i){const[x,y]=free([-1.75,1.75][i],4.8);return thing({x,y,cell:Q.S.D.C.mirror,s:2.15,base:true,rise:0,riseTo:1,speed:2.6,flip:i,tint:[.9,.94,.95],kind:'mirror',i});},
   /* 사진 속 여자의 얼굴에는 칼자국이 겹쳐 있었다 */
@@ -159,9 +159,9 @@ const SEAT={sea:{x:16.4,y:13},house:{x:16.2,y:13.4},white:{x:16,y:12.8},stage:{x
 const SCENES={
  ep1b01:[{id:'mb-ep1b01',name:'검은 바다',K:{water:0,dark:1,beam:2,seal:3},C:{one:0,other:1,sealA:2,sealB:3,rock:4,drop:5,spark:6,gold:7,shard:8,feather:9},tint:[.01,.035,.05],ground:'sea',seat:SEAT.sea,dead:5,far:.96},[.5,.86,.9]],
  ep1b02:[{id:'b02-boss',also:'mb-ep1b02',name:'쓰레기 산',K:{vinyl:0,dust:1,beam:2,string:3},C:{pile:0,bag:1,fridge:2,sofa:3,bed:4,tv:5,window:6,note:7,vial:8,splinter:9,spark:10,dust:11},tint:[.045,.035,.025],ground:'squalor',seat:SEAT.house,dead:5,tall:.6,far:.96,dim:.46},[1,.8,.5]],
- ep1b03:[{id:'b03-boss',also:'mb-ep1b03',name:'목을 감은 뱀',K:{snake:0,crack:1,beam:2,venom:3},C:{serpent:0,mirror:1,photo:2,glasses:3,shards:4,glass:5,spark:6,ash:7,note:8,knife:9,feather:10},tint:[.03,.05,.05],ground:'lens',seat:SEAT.white,dead:4.9,tall:.5},[.7,.96,.94]],
+ ep1b03:[{id:'b03-boss',also:'mb-ep1b03',src:'assets/r4446/ep1b03.webp'/* R4446: 뱀만 어깨의 청록 뱀 빛깔로 */,name:'목을 감은 뱀',K:{snake:0,crack:1,beam:2,venom:3},C:{serpent:0,mirror:1,photo:2,glasses:3,shards:4,glass:5,spark:6,ash:7,note:8,knife:9,feather:10},tint:[.03,.05,.05],ground:'lens',seat:SEAT.white,dead:4.9,tall:.5},[.7,.96,.94]],
  ep1b04:[{id:'b04-boss',name:'위장이 된 주방',K:{gut:0,bile:1,beam:2,grease:3},C:{meat:0,knife:1,pan:2,food:3,plate:4,bin:5,love:6,photo:7,cart:8,chip:9,spark:10,ash:11,bit:9},tint:[.055,.02,.02],ground:'gut',seat:SEAT.white,dead:4.9,tall:.5,far:.98},[1,.62,.46]],
  ep1b05:[{id:'b05-boss',name:'등에 이어진 실',K:{thread:0,cloth:1,beam:2,glow:3},C:{hand:0,smile:1,tear:2,left:3,right:4,lamp:5,heel:6,seats:7,petal:8,china:9,spark:10,feather:11},tint:[.06,.012,.022],ground:'stage',seat:SEAT.stage,dead:5,tall:1.1,far:.94,dim:.4},[1,.36,.4]]};
-for(const z of Object.keys(SCENES)){const[D,wave]=SCENES[z];D.src='assets/r2956/'+z+'.webp';F.add(z,D,ACTS[z],GROUND[D.ground],wave);}
+for(const z of Object.keys(SCENES)){const[D,wave]=SCENES[z];D.src=D.src||'assets/r2956/'+z+'.webp';F.add(z,D,ACTS[z],GROUND[D.ground],wave);}
 window.__STORYWORLD_BOSS_SCENES_R2956__=Object.freeze({revision:'R2956',zones:Object.keys(SCENES),kit:Object.freeze({row,leave,glide,drop,land})});
 })();

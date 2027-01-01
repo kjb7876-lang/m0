@@ -86893,6 +86893,11 @@
       "sha256": "7335837597f04b56780fecb48ae6036ed908e4f816971574903e95d942772258"
     },
     {
+      "path": "assets/r4446/ep1b03.webp",
+      "bytes": 154788,
+      "sha256": "231c4bd16a5de2f37ab19da7ec00e8cd8547e2086bff60a8b529273ae89cae8f"
+    },
+    {
       "path": "assets/r445/slayer-walk-n-src/README-KO.txt",
       "bytes": 465,
       "sha256": "2c30f1233d760a09a47f64278cf6dae2a7d351f54a2d230cde7fdc34cf4a177a"
@@ -105154,8 +105159,8 @@
     },
     {
       "path": "boss-scenes-r2956.js",
-      "bytes": 35543,
-      "sha256": "34bf067eb33b4e7b4feb086c82580ec4ba1d81107b16b94e988c5e9f11d9a23e"
+      "bytes": 35849,
+      "sha256": "16dd60e6878a0ee3ed230df2bd65b75d33536d011211df5c88fbcba7e77b89fb"
     },
     {
       "path": "boss-scenes-r2957.js",
@@ -109968,8 +109973,8 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 21993,
-  "totalBytes": 3144050881,
+  "fileCount": 21994,
+  "totalBytes": 3144205975,
   "webHTMLSha256": "cab413b6c04da2cef90c58f0cad182c7eabbcabc44c95976d43f410a7af08844",
   "largest": [
     {
