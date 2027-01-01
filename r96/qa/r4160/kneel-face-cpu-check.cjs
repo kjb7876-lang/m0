@@ -4,13 +4,13 @@
 //  node kneel-face-cpu-check.cjs     ONLY=이름표,이름표     PROBE=1 이면 재기만 한다
 'use strict';
 const {stage}=require('../r1590/stage.cjs');
-const WHO={crackedEcho:['ep1b03','금이 간 비교잔영'],leviathan:['ep1b03','호텔 부매니저 · 레비아탄'],kitchenOverseer:['ep1b04','폐기주방 감독'],beelzebub:['ep1b04','최고급 호텔의 총주방장 · 탐식의 귀 베엘제붑'],stageDirector:['ep1b05','심장빛 무대감독'],seoyun:['ep1b05','붉은 하이힐의 서윤'],ledgerWatcher:['ep1b06','금고 장부감시자'],mammonAdult:['ep1b06','회장에게 고용된 총지배인 · 맘몬'],thornWarden:['ep1b06b','겨울숲 가시파수'],mammonBoy:['ep1b06b','소년이 된 총지배인 · 맘몬'],flameKnight:['ep1b07','호텔 화염기사'],wrathEar:['ep1b07','불을 지른 청소부 · 분노의 귀'],corpseBodyguard:['ep1b08','흑마법사의 시체경호체'],hotelChairman:['ep1b08','백색 정장의 호텔 그룹 회장'],slothMan:['ep1b02','나태에 잠식된 남자']};
+const WHO={crackedEcho:['ep1b03','금이 간 비교잔영'],leviathan:['ep1b03','호텔 부매니저 · 레비아탄'],kitchenOverseer:['ep1b04','폐기주방 감독'],beelzebub:['ep1b04','최고급 호텔의 총주방장 · 탐식의 귀 베엘제붑'],stageDirector:['ep1b05','심장빛 무대감독'],seoyun:['ep1b05','붉은 하이힐의 서윤'],ledgerWatcher:['ep1b06','금고 장부감시자'],mammonAdult:['ep1b06','회장에게 고용된 총지배인 · 맘몬'],thornWarden:['ep1b06b','겨울숲 가시파수'],mammonBoy:['ep1b06b','소년이 된 총지배인 · 맘몬'],flameKnight:['ep1b07','호텔 화염기사'],wrathEar:['ep1b07','불을 지른 청소부 · 분노의 귀'],corpseBodyguard:['ep1b08','흑마법사의 시체경호체'],hotelChairman:['ep1b08','백색 정장의 호텔 그룹 회장'],computeCore:['ep1b09','생체부트로더 연산핵','hips'/* 머리 없이 둥근 몸뿐이다 */],slothMan:['ep1b02','나태에 잠식된 남자']};
 const MAX=.55,only=process.env.ONLY?.split(',');
 (async()=>{let n=0,bad=0;
-for(const [kid,[zone,name]] of Object.entries(WHO)){if(only&&!only.includes(kid))continue;
+for(const [kid,[zone,name,face='head']] of Object.entries(WHO)){if(only&&!only.includes(kid))continue;
  const S=await stage({kid,room:{id:zone,layer:'STORY',enemies:[]},storage:{'storyworld.r1396.mob3d':'on'}}),e=S.boss({name});await S.ready(e);const L=S.live(),T=S.T,A=L.A,o=new T.Vector3(),c=new T.Vector3();S.draw(1/60,e);
  let M=null;L.scene.traverse(q=>{if(q.isSkinnedMesh&&(!M||q.geometry.attributes.position.count>M.geometry.attributes.position.count))M=q;});
- const g=M.geometry.attributes,hb=M.skeleton.bones.findIndex(b=>b.name==='head'),I=[];
+ const g=M.geometry.attributes,hb=M.skeleton.bones.findIndex(b=>b.name===face),I=[];
  for(let i=0;i<g.position.count;i++){let b=0,w=-1;for(let j=0;j<4;j++){const z=g.skinWeight.getComponent(i,j);if(z>w){w=z;b=g.skinIndex.getComponent(i,j);}}if(b===hb)I.push(i);}
  const C=A.clips.kneelS;let worst=-9,when=0,seen=0;
  for(let t=1;t<=3.6;t+=.1){A.cur=C;A.off=null;A.update(0,{t});L.scene.updateMatrixWorld(true);M.skeleton.update();const R=A.bones.root.matrixWorld,q=R.clone().invert(),s=c.setFromMatrixColumn(R,0).length();
