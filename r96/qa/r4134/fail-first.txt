@@ -1,0 +1,94 @@
+ok   바꿀 종류 67
+FAIL swHeal 새 파일 있음
+FAIL r4131Blow_wood 새 파일 있음
+FAIL r4131Blow_metal 새 파일 있음
+FAIL r4131Blow_stone 새 파일 있음
+FAIL r541Door 새 파일 있음
+FAIL r544Hit_spirit 새 파일 있음
+FAIL r546Fall 새 파일 있음
+FAIL r546Upgrade 새 파일 있음
+FAIL r972_echo 새 파일 있음
+FAIL r787Sk_gunner_w 새 파일 있음
+FAIL r787Sk_lauren_r 새 파일 있음
+FAIL r787Sk_seoha_r 새 파일 있음
+FAIL r787Sk_slayer_w 새 파일 있음
+FAIL r788BAtk_baekion 새 파일 있음
+FAIL r788BHit_baekion 새 파일 있음
+FAIL r788BAtk_gate06 새 파일 있음
+FAIL r788BHit_gate06 새 파일 있음
+FAIL r788BAtk_siren 새 파일 있음
+FAIL r788BHit_siren 새 파일 있음
+FAIL r788BDie_lucifer 새 파일 있음
+FAIL r788BHit_bluelight 새 파일 있음
+FAIL r789MAtk_mercypriest 새 파일 있음
+FAIL r789MHit_mercypriest 새 파일 있음
+FAIL r789MDie_mercypriest 새 파일 있음
+FAIL r789MAtk_slothshell 새 파일 있음
+FAIL r954Die_mistheart 새 파일 있음
+FAIL r955Atk_brainwave 새 파일 있음
+FAIL r955Die_brainwave 새 파일 있음
+FAIL r955Atk_crystal 새 파일 있음
+FAIL r955Hit_crystal 새 파일 있음
+FAIL r955Die_excision 새 파일 있음
+FAIL r955Hit_memoryorb 새 파일 있음
+FAIL r955Die_memoryorb 새 파일 있음
+FAIL r955Die_trainwave 새 파일 있음
+FAIL r955Hit_drone 새 파일 있음
+FAIL r955Hit_orderly 새 파일 있음
+FAIL r546Atk_ego 새 파일 있음
+FAIL r546Atk_persona 새 파일 있음
+FAIL r972_egoSlash 새 파일 있음
+FAIL r972_egoSlashEnd 새 파일 있음
+FAIL r972_perGravity 새 파일 있음
+FAIL r785Hit_ego 새 파일 있음
+FAIL r785HitBig_ego 새 파일 있음
+FAIL r785Hit_persona 새 파일 있음
+FAIL r785HitBig_persona 새 파일 있음
+FAIL r546Sp_ego_q 새 파일 있음
+FAIL r546Sp_ego_w 새 파일 있음
+FAIL r546Sp_ego_e 새 파일 있음
+FAIL r546Sp_ego_r 새 파일 있음
+FAIL r546Sp_ego_moon 새 파일 있음
+FAIL r546Sp_ego_violet 새 파일 있음
+FAIL r546Sp_ego_clones 새 파일 있음
+FAIL r546Sp_ego_trio 새 파일 있음
+FAIL r546Sp_ego_trioHit 새 파일 있음
+FAIL r546Sp_ego_star 새 파일 있음
+FAIL r546Sp_ego_abyss 새 파일 있음
+FAIL r546Sp_ego_repulse 새 파일 있음
+FAIL r546Sp_persona_q 새 파일 있음
+FAIL r546Sp_persona_w 새 파일 있음
+FAIL r546Sp_persona_e 새 파일 있음
+FAIL r546Sp_persona_r 새 파일 있음
+FAIL r546Sp_persona_repulse 새 파일 있음
+FAIL r546Sp_persona_star 새 파일 있음
+FAIL r546Sp_persona_abyss 새 파일 있음
+FAIL r546Sp_persona_violetCharge 새 파일 있음
+FAIL r546Sp_persona_violetFire 새 파일 있음
+FAIL r546Sp_persona_meteor 새 파일 있음
+FAIL 전체 크기 0
+ok   CREDITS 에 https://opengameart.org/content/100-cc0-metal-and-wood-sfx
+ok   CREDITS 에 https://opengameart.org/content/80-cc0-rpg-sfx
+FAIL CREDITS 에 https://opengameart.org/content/80-cc0-creature-sfx
+FAIL CREDITS 에 https://opengameart.org/content/20-sword-sound-effects-attacks-and-clashes
+FAIL CREDITS 에 https://opengameart.org/content/cure-magic
+FAIL 오버레이가 실림
+FAIL 모든 종류가 새 소리로
+ok   사용자가 준 적중음과 하울링은 그대로
+ok   표에 없는 종류는 그대로
+FAIL 공격 준비 목소리도 함께 바뀜
+ok   줄의 크기와 표지는 그대로
+FAIL 표의 경로가 목록과 같음
+ok   새 파일이 모두 등록됨
+ok   열쇠가 겹치지 않음
+FAIL 여러 번 불러도 같음
+FAIL 소리 준비를 다시 해도 새 소리
+FAIL 끄면 예전 소리
+FAIL 표가 아직 없어도 오류 없음
+FAIL 없거나 빈 종류는 만들지 않고 나머지만
+ok   사용자 파일 위에 쓰지 않음
+FAIL 태그가 소리 겹들 뒤
+FAIL 공개판 확인 목록
+FAIL CI 검사 줄
+FAIL 빌드 목록
+R4134 9/93
