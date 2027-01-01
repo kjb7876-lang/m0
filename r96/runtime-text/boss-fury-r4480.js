@@ -42,14 +42,14 @@ function grain(){if(noise)return noise;const N=128,d=new Uint8Array(N*N*4);let s
  const A=[4,8,16,32].map(layer),B=[6,12,24,48].map(layer),w=[.5,.27,.15,.08];for(let y=0;y<N;y++)for(let x=0;x<N;x++){const o=(x+y*N)*4,f=L=>L.reduce((t,g,i)=>t+g(x/N,y/N)*w[i],0);d[o]=clamp((f(A)-.2)/.6)*255;d[o+1]=clamp((f(B)-.2)/.6)*255;d[o+2]=r()*255;d[o+3]=255;}
  noise=new T3.DataTexture(d,N,N,T3.RGBAFormat);noise.wrapS=noise.wrapT=T3.RepeatWrapping;noise.minFilter=noise.magFilter=T3.LinearFilter;noise.needsUpdate=true;return noise;}
 const VS='varying vec2 vU;void main(){vU=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}';
-const FS=`varying vec2 vU;uniform sampler2D tM,tN;uniform float uT,uK,uP,uS,uA,uL,uG;/* uL·uG = 크게 그린 그림판(탑)에서 결을 같은 크기로 흐리고 더 일렁이게 */uniform vec3 uC,uD;uniform vec4 uH;
+const FS=`varying vec2 vU;uniform sampler2D tM,tN;uniform float uT,uK,uP,uS,uA,uL,uG,uF;/* uL·uG = 크게 그린 그림판(탑)에서 결을 같은 크기로 흐리고 더 일렁이게 */uniform vec3 uC,uD;uniform vec4 uH;
 float A(vec2 p,float l){vec2 e=step(vec2(0.),p)*step(p,vec2(1.));return e.x*e.y*textureLod(tM,p,l+uL).a;}
 float R(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
 void main(){vec2 b=(vU-.5)*uS+.5,q=b*vec2(3.6,1.05);
 float n=texture2D(tN,q*.55+vec2(0.,-uT*.3)).r,m=texture2D(tN,q*1.25+vec2(.31,-uT*.74)).g,g=n*.45+m*.55,H=.42*(.45+.55*uK+.9*uP);
 // 몸의 윤곽에서 위로 피어오른다: 아래쪽 어딘가에 몸이 있으면 그만큼 탄다. 높이 오를수록 가늘어지고 크게 일렁인다
 float f=0.,w=(n-.5)*.26*uG;for(int i=0;i<TAPS;i++){float t=(float(i)+.5)/float(TAPS);vec2 p=b-vec2(w*t+(m-.5)*.08*t*uG,H*t*(.35+1.1*m));f=max(f,A(p,1.+2.2*t)*(1.-t));}
-float near=A(b,4.2);f=max(f,near*(.36+.5*uP));
+float near=A(b,4.2);f=max(f,near*(.36+.5*uP))*uF;
 // 혀처럼 갈라진 불길: 결이 옅은 자리는 아주 비고, 밝은 심은 몸에 붙은 데만
 float v=f*1.5-(1.-g)*(.98-.4*f),d=smoothstep(-.02,.26,v),hot=smoothstep(.26,.7,v)*smoothstep(.3,.8,f);
 float smoke=smoothstep(.04,.6,f*1.2-(1.-n)*.3)*.6;
@@ -61,7 +61,7 @@ c=mix(c,uC*1.35,z);al=max(al,z);
 vec2 x=abs(vU-.5);al*=uK*uA*(1.-smoothstep(.4,.5,max(x.x,x.y)));
 float e=length((b-uH.xy)/uH.zw);al*=mix(.08,1.,smoothstep(.55,1.2,e));   // 영웅 둘레
 if(al<.004)discard;gl_FragColor=vec4(c*al,al*(1.-.5*max(hot,z)));}`;
-function make(L){const low=G(()=>settings.lowFx===true,false),mt=new T3.ShaderMaterial({vertexShader:VS,fragmentShader:FS,defines:{TAPS:low?6:12},uniforms:{tM:{value:null},tN:{value:grain()},uT:{value:0},uL:{value:0},uG:{value:1},uK:{value:0},uP:{value:0},uS:{value:RULE.wide},uA:{value:1},uC:{value:new T3.Vector3()},uD:{value:new T3.Vector3()},uH:{value:new T3.Vector4(9,9,1,1)}},transparent:true,depthTest:false,depthWrite:false,side:T3.DoubleSide,blending:T3.CustomBlending,blendSrc:T3.OneFactor,blendDst:T3.OneMinusSrcAlphaFactor,blendEquation:T3.AddEquation,toneMapped:false});
+function make(L){const low=G(()=>settings.lowFx===true,false),mt=new T3.ShaderMaterial({vertexShader:VS,fragmentShader:FS,defines:{TAPS:low?6:12},uniforms:{tM:{value:null},tN:{value:grain()},uT:{value:0},uL:{value:0},uG:{value:1},uF:{value:1},uK:{value:0},uP:{value:0},uS:{value:RULE.wide},uA:{value:1},uC:{value:new T3.Vector3()},uD:{value:new T3.Vector3()},uH:{value:new T3.Vector4(9,9,1,1)}},transparent:true,depthTest:false,depthWrite:false,side:T3.DoubleSide,blending:T3.CustomBlending,blendSrc:T3.OneFactor,blendDst:T3.OneMinusSrcAlphaFactor,blendEquation:T3.AddEquation,toneMapped:false});
  const M=new T3.Mesh(new T3.PlaneGeometry(1,1),mt);M.name='r4480-fury';M.frustumCulled=false;M.layers.mask=L.quad.layers.mask;M.userData.r1055Skip=true;M.userData.r451=true;M.visible=false;return M;}
 const foe=id=>G(()=>room.enemies.find(e=>String(e.id)===id),null);
 /* L = R1590 의 몸, o = {T(three), r(렌더러), alpha, dead, W(그림판 폭), mr} */
@@ -77,7 +77,7 @@ function paint(L,o){const old=aura.get(L);try{T3=T3||o.T;const e=foe(L.eid),b=e&
 function wear(T,L,root,g){const old=aura.get(L);try{if(!on||!g||!(g.k>.01)||!L.quad||!L.rt){if(old)old.visible=false;return false;}T3=T3||T;const q=L.quad,[hot,deep]=g.colors,calm=G(()=>settings.reducedMotion===true,false),beat=calm?0:.5+.5*Math.sin(g.t*(g.stage>1?7.5:5)),k=g.k*(.9+.1*beat),M=old||make(L),v=M.material.uniforms,a=g.stage>1?RULE.rage[1]:RULE.rage[0];if(!old)aura.set(L,M);
   M.material.depthTest=true;M.layers.set(0);M.position.copy(q.position);M.quaternion.copy(q.quaternion);M.scale.copy(q.scale).multiplyScalar(RULE.wide);M.scale.z=1;M.renderOrder=.48;
   v.tM.value=L.rt.texture;v.uT.value=calm?0:g.t%512;v.uK.value=k;v.uP.value=g.pop;v.uA.value=.9;v.uC.value.set(...hot);v.uD.value.set(...deep.map((c,i)=>mix(c,RAGE[i],a)));v.uH.value.set(9,9,1,1);
-  v.uL.value=clamp(Math.log2((L.rt.width||256)/300),0,2.5);v.uG.value=1.9;
+  v.uL.value=clamp(Math.log2((L.rt.width||256)/300),0,2.5);v.uG.value=2.3;v.uF.value=.74;
   /* 몸빛 */const u=q.material.uniforms,w=clamp(k*RULE.dye+g.pop*.3),top=Math.max(...hot),bd=hot.map((c,i)=>mix(c/top,BODY[i],g.stage>1?.72:.45));u.uTone.value.set(u.uTone.value.x*mix(1,bd[0]*1.14,w),u.uTone.value.y*mix(1,bd[1],w),u.uTone.value.z*mix(1,bd[2],w));u.uRim.value.set(hot[0],hot[1],hot[2],Math.max(.1,RULE.rim*k*(.75+.25*beat)+g.pop*.5));
   if(M.parent!==root){M.removeFromParent();root.add(M);}M.visible=true;stats.worn=(stats.worn||0)+1;return true;}catch(x){fail(x);if(old)old.visible=false;return false;}}
 /* 그 몸을 이번 장면에 안 그렸으면 오라도 숨긴다 */
