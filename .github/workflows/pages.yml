@@ -1854,6 +1854,8 @@ jobs:
           BOSS=slothShell node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
           BOSS=slothMan node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
           node r96/qa/r4160/pack-kneel-cpu-check.cjs
+          BOSS=crackedEcho node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
+          node r96/qa/r4160/ring-cpu-check.cjs
           node r96/qa/r4160/chain-cpu-check.cjs
           node r96/qa/r4160/back-flicker-cpu-check.cjs
           node r96/qa/r4160/cast-hand-cpu-check.cjs
