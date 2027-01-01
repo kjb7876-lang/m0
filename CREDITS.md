@@ -61,3 +61,16 @@
 | 80 CC0 RPG SFX | rubberduck | CC0-1.0 | https://opengameart.org/content/80-cc0-rpg-sfx | 돌 부스러기 |
 | 100 CC0 SFX #2 | rubberduck | CC0-1.0 | https://opengameart.org/content/100-cc0-sfx-2 | 천둥의 몸통 |
 | Thwack Sounds | Jordan Irwin (AntumDeluge) | CC0-1.0 | https://opengameart.org/content/thwack-sounds | 무거운 발걸음 |
+
+## R4134 효과음 (OpenGameArt CC0 녹음)
+
+- 확인: 2027-01-01. 묶음은 사용자가 OpenGameArt 에서 직접 받아 올렸습니다(사이트가 자동 접속을 막으므로 도구로 받지 않음). 금속·나무와 RPG 묶음의 라이선스는 2026-12-31 에 페이지에서 직접 읽었고, 나머지 셋은 검색에 잡힌 페이지 내용(CC0, 파일 이름)으로 확인했습니다.
+- 게임에는 원본을 싣지 않고, 겹치고 늘여 다듬은 새 파일만 `r96/runtime-text/assets/r4134/sfx/` 에 둡니다(파일마다 쓴 재료와 sha256 은 같은 폴더 `index.json`, 만드는 법 `scripts/build-sfx-r4134.py`).
+
+| 묶음 | 만든 이 | 라이선스 | 페이지 | 쓴 곳 |
+|---|---|---|---|---|
+| 100 CC0 metal and wood SFX | rubberduck | CC0-1.0 | https://opengameart.org/content/100-cc0-metal-and-wood-sfx | 보스 팔, 문, 드론 |
+| 80 CC0 RPG SFX | rubberduck | CC0-1.0 | https://opengameart.org/content/80-cc0-rpg-sfx | EGO·페르소나 기술, 결정, 거울 |
+| 80 CC0 creature SFX | rubberduck | CC0-1.0 | https://opengameart.org/content/80-cc0-creature-sfx | 보스·몹 신음, 페르소나 |
+| 20 Sword Sound Effects (Attacks and Clashes) | StarNinjas | CC0-1.0 | https://opengameart.org/content/20-sword-sound-effects-attacks-and-clashes | EGO·슬레이어·라우렌·서하 기술 |
+| Cure Magic | Someoneman | CC0-1.0 | https://opengameart.org/content/cure-magic | 회복, 강화, 정화 |

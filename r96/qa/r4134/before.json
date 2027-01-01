@@ -1,0 +1,246 @@
+{
+"swHeal": [
+"assets/r542/sfx/heal-1.ogg"
+],
+"r4131Blow_wood": [
+"assets/r4128/sfx/blow-wood-1.ogg",
+"assets/r4128/sfx/blow-wood-2.ogg"
+],
+"r4131Blow_metal": [
+"assets/r4128/sfx/blow-metal-1.ogg",
+"assets/r4128/sfx/blow-metal-2.ogg"
+],
+"r4131Blow_stone": [
+"assets/r4128/sfx/blow-stone-1.ogg",
+"assets/r4128/sfx/blow-stone-2.ogg"
+],
+"r541Door": [
+"assets/r541/sfx/door-1.ogg"
+],
+"r544Hit_spirit": [
+"assets/r4127/sfx/r544-hit-spirit.ogg"
+],
+"r546Fall": [
+"assets/r546/sfx/fall-1.ogg"
+],
+"r546Upgrade": [
+"assets/r546/sfx/upgrade-1.ogg"
+],
+"r972_echo": [
+"assets/r972/sfx/echo-1.ogg",
+"assets/r972/sfx/echo-2.ogg"
+],
+"r787Sk_gunner_w": [
+"assets/r787/sfx/sk-gunner-w-1.ogg",
+"assets/r787/sfx/sk-gunner-w-2.ogg",
+"assets/r787/sfx/sk-gunner-w-3.ogg"
+],
+"r787Sk_lauren_r": [
+"assets/r787/sfx/sk-lauren-r-1.ogg",
+"assets/r787/sfx/sk-lauren-r-2.ogg",
+"assets/r787/sfx/sk-lauren-r-3.ogg"
+],
+"r787Sk_seoha_r": [
+"assets/r787/sfx/sk-seoha-r-1.ogg",
+"assets/r787/sfx/sk-seoha-r-2.ogg",
+"assets/r787/sfx/sk-seoha-r-3.ogg"
+],
+"r787Sk_slayer_w": [
+"assets/r787/sfx/sk-slayer-w-1.ogg",
+"assets/r787/sfx/sk-slayer-w-2.ogg",
+"assets/r787/sfx/sk-slayer-w-3.ogg"
+],
+"r788BAtk_baekion": [
+"assets/r788/sfx/atk-baekion-1.ogg",
+"assets/r788/sfx/atk-baekion-2.ogg"
+],
+"r788BHit_baekion": [
+"assets/r788/sfx/hit-baekion-1.ogg",
+"assets/r788/sfx/hit-baekion-2.ogg",
+"assets/r788/sfx/hit-baekion-3.ogg"
+],
+"r788BAtk_gate06": [
+"assets/r788/sfx/atk-gate06-1.ogg",
+"assets/r788/sfx/atk-gate06-2.ogg"
+],
+"r788BHit_gate06": [
+"assets/r788/sfx/hit-gate06-1.ogg",
+"assets/r788/sfx/hit-gate06-2.ogg",
+"assets/r788/sfx/hit-gate06-3.ogg"
+],
+"r788BAtk_siren": [
+"assets/r788/sfx/atk-siren-1.ogg",
+"assets/r788/sfx/atk-siren-2.ogg"
+],
+"r788BHit_siren": [
+"assets/r788/sfx/hit-siren-1.ogg",
+"assets/r788/sfx/hit-siren-2.ogg",
+"assets/r788/sfx/hit-siren-3.ogg"
+],
+"r788BDie_lucifer": [
+"assets/r788/sfx/die-lucifer-1.ogg",
+"assets/r788/sfx/die-lucifer-2.ogg"
+],
+"r788BHit_bluelight": [
+"assets/r788/sfx/hit-bluelight-1.ogg",
+"assets/r788/sfx/hit-bluelight-2.ogg",
+"assets/r788/sfx/hit-bluelight-3.ogg"
+],
+"r789MAtk_mercypriest": [
+"assets/r789/sfx/atk-mercypriest-1.ogg",
+"assets/r789/sfx/atk-mercypriest-2.ogg"
+],
+"r789MHit_mercypriest": [
+"assets/r789/sfx/hit-mercypriest-1.ogg",
+"assets/r789/sfx/hit-mercypriest-2.ogg",
+"assets/r789/sfx/hit-mercypriest-3.ogg"
+],
+"r789MDie_mercypriest": [
+"assets/r789/sfx/die-mercypriest-1.ogg",
+"assets/r789/sfx/die-mercypriest-2.ogg"
+],
+"r789MAtk_slothshell": [
+"assets/r789/sfx/atk-slothshell-1.ogg",
+"assets/r789/sfx/atk-slothshell-2.ogg"
+],
+"r954Die_mistheart": [
+"assets/r954/sfx/die-mistheart-1.ogg",
+"assets/r954/sfx/die-mistheart-2.ogg",
+"assets/r954/sfx/die-mistheart-3.ogg"
+],
+"r955Atk_brainwave": [
+"assets/r1049/sfx/r955-atk-brainwave-1.ogg",
+"assets/r955/sfx/atk-brainwave-2.ogg",
+"assets/r1049/sfx/r955-atk-brainwave-3.ogg"
+],
+"r955Die_brainwave": [
+"assets/r1026/sfx/r955-die-brainwave-1.ogg",
+"assets/r955/sfx/die-brainwave-2.ogg",
+"assets/r1026/sfx/r955-die-brainwave-3.ogg"
+],
+"r955Atk_crystal": [
+"assets/r1049/sfx/r955-atk-crystal-1-L4.ogg",
+"assets/r1049/sfx/r955-atk-crystal-2-L4.ogg",
+"assets/r1049/sfx/r955-atk-crystal-3-L3.ogg"
+],
+"r955Hit_crystal": [
+"assets/r955/sfx/hit-crystal-1.ogg",
+"assets/r1049/sfx/r955-hit-crystal-2-L1.ogg",
+"assets/r955/sfx/hit-crystal-3.ogg"
+],
+"r955Die_excision": [
+"assets/r1049/sfx/r955-die-excision-1.ogg",
+"assets/r955/sfx/die-excision-2.ogg",
+"assets/r1049/sfx/r955-die-excision-3-L1.ogg"
+],
+"r955Hit_memoryorb": [
+"assets/r955/sfx/hit-memoryorb-1.ogg",
+"assets/r955/sfx/hit-memoryorb-2.ogg",
+"assets/r955/sfx/hit-memoryorb-3.ogg"
+],
+"r955Die_memoryorb": [
+"assets/r955/sfx/die-memoryorb-1.ogg",
+"assets/r955/sfx/die-memoryorb-2.ogg",
+"assets/r955/sfx/die-memoryorb-3.ogg"
+],
+"r955Die_trainwave": [
+"assets/r955/sfx/die-trainwave-1.ogg",
+"assets/r955/sfx/die-trainwave-2.ogg",
+"assets/r955/sfx/die-trainwave-3.ogg"
+],
+"r955Hit_drone": [
+"assets/r955/sfx/hit-drone-1.ogg",
+"assets/r1049/sfx/r955-hit-drone-2.ogg",
+"assets/r955/sfx/hit-drone-3.ogg"
+],
+"r955Hit_orderly": [
+"assets/r955/sfx/hit-orderly-1.ogg",
+"assets/r955/sfx/hit-orderly-2.ogg",
+"assets/r955/sfx/hit-orderly-3.ogg"
+],
+"r546Atk_ego": [
+"assets/r1155/sfx/ego-atk-1.ogg",
+"assets/r1155/sfx/ego-atk-2.ogg"
+],
+"r546Atk_persona": [
+"assets/r1155/sfx/per-atk-1.ogg",
+"assets/r1155/sfx/per-atk-2.ogg"
+],
+"r972_egoSlash": [
+"assets/r1155/sfx/ego-slash-1.ogg",
+"assets/r1155/sfx/ego-slash-2.ogg"
+],
+"r972_egoSlashEnd": [
+"assets/r1155/sfx/ego-slashend-1.ogg"
+],
+"r972_perGravity": [
+"assets/r1155/sfx/per-gravity-1.ogg",
+"assets/r1155/sfx/per-gravity-2.ogg"
+],
+"r546Sp_ego_q": [
+"assets/r1155/sfx/ego-q-1.ogg"
+],
+"r546Sp_ego_w": [
+"assets/r1155/sfx/ego-w-1.ogg"
+],
+"r546Sp_ego_e": [
+"assets/r1155/sfx/ego-e-1.ogg"
+],
+"r546Sp_ego_r": [
+"assets/r1155/sfx/ego-r-1.ogg"
+],
+"r546Sp_ego_moon": [
+"assets/r1155/sfx/ego-moon-1.ogg"
+],
+"r546Sp_ego_violet": [
+"assets/r1155/sfx/ego-violet-1.ogg"
+],
+"r546Sp_ego_clones": [
+"assets/r1155/sfx/ego-clones-1.ogg"
+],
+"r546Sp_ego_trio": [
+"assets/r1155/sfx/ego-trio-1.ogg"
+],
+"r546Sp_ego_trioHit": [
+"assets/r1155/sfx/ego-triohit-1.ogg"
+],
+"r546Sp_ego_star": [
+"assets/r1155/sfx/ego-star-1.ogg"
+],
+"r546Sp_ego_abyss": [
+"assets/r1155/sfx/ego-abyss-1.ogg"
+],
+"r546Sp_ego_repulse": [
+"assets/r1155/sfx/ego-repulse-1.ogg"
+],
+"r546Sp_persona_q": [
+"assets/r1155/sfx/per-q-1.ogg"
+],
+"r546Sp_persona_w": [
+"assets/r1155/sfx/per-w-1.ogg"
+],
+"r546Sp_persona_e": [
+"assets/r1155/sfx/per-e-1.ogg"
+],
+"r546Sp_persona_r": [
+"assets/r1155/sfx/per-r-1.ogg"
+],
+"r546Sp_persona_repulse": [
+"assets/r1155/sfx/per-repulse-1.ogg"
+],
+"r546Sp_persona_star": [
+"assets/r1155/sfx/per-star-1.ogg"
+],
+"r546Sp_persona_abyss": [
+"assets/r1155/sfx/per-abyss-1.ogg"
+],
+"r546Sp_persona_violetCharge": [
+"assets/r1155/sfx/per-violet-charge-1.ogg"
+],
+"r546Sp_persona_violetFire": [
+"assets/r1155/sfx/per-violet-fire-1.ogg"
+],
+"r546Sp_persona_meteor": [
+"assets/r1155/sfx/per-meteor-1.ogg"
+]
+}

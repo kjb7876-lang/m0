@@ -86048,6 +86048,606 @@
       "sha256": "281d7191bcd56888b5cc7f9a9f62c98e4eeb6555c85a438c4db92b1864d17f9d"
     },
     {
+      "path": "assets/r4134/sfx/atk-baekion-1.ogg",
+      "bytes": 6066,
+      "sha256": "923db5a577db819af5be2f82203881ba274bf844aff28f3a0059b36151b08307"
+    },
+    {
+      "path": "assets/r4134/sfx/atk-baekion-2.ogg",
+      "bytes": 6061,
+      "sha256": "85917355d2a0076b986f1f06cf1843d11c72372c6f563aaab0ec24caba61c165"
+    },
+    {
+      "path": "assets/r4134/sfx/atk-brainwave-1.ogg",
+      "bytes": 6223,
+      "sha256": "07f7f60cb0ad9fba6de9b91cf2ef447b22b174d21c03511575d0ba8e1332dba9"
+    },
+    {
+      "path": "assets/r4134/sfx/atk-brainwave-2.ogg",
+      "bytes": 6188,
+      "sha256": "b52ae1033a519dab3c025e8596b5e784614b5837451743ac09f16a1cd6f8b1ea"
+    },
+    {
+      "path": "assets/r4134/sfx/atk-brainwave-3.ogg",
+      "bytes": 6134,
+      "sha256": "9cd51bc3720adac1899f7f0b636f493b6413524dbedce42f006b0f09870a44a5"
+    },
+    {
+      "path": "assets/r4134/sfx/atk-crystal-1.ogg",
+      "bytes": 5812,
+      "sha256": "9f98254093e11a8d694fa0d8e76327b830b94ed0d9c3f9aeb7da58b7cf59d431"
+    },
+    {
+      "path": "assets/r4134/sfx/atk-crystal-2.ogg",
+      "bytes": 6480,
+      "sha256": "ac6bc2d0a0900d55f4c2827a2e35783779257f547e9d8b962f56d68575953501"
+    },
+    {
+      "path": "assets/r4134/sfx/atk-crystal-3.ogg",
+      "bytes": 6540,
+      "sha256": "87d244bc288a3c5110d413a8d80624fcf9a5c638b139d7256ff7b2911a1c7ae8"
+    },
+    {
+      "path": "assets/r4134/sfx/atk-gate06-1.ogg",
+      "bytes": 6125,
+      "sha256": "6abca386d649cc4691d676d300e29499b8632243dd4380553904fc7381ab57b9"
+    },
+    {
+      "path": "assets/r4134/sfx/atk-gate06-2.ogg",
+      "bytes": 6229,
+      "sha256": "d63d3a401aa4d78568f793ce27ac85b4e625898a2728e601ea22af711bf2c995"
+    },
+    {
+      "path": "assets/r4134/sfx/atk-mercypriest-1.ogg",
+      "bytes": 5798,
+      "sha256": "00284215836de9edc73fce7cae85e1408666c189d49fbcda4cb06a231097a14c"
+    },
+    {
+      "path": "assets/r4134/sfx/atk-mercypriest-2.ogg",
+      "bytes": 5631,
+      "sha256": "1fa939a20746cdb6be259b64904a073667f69b0f8ef43a018ee2d920d244d6de"
+    },
+    {
+      "path": "assets/r4134/sfx/atk-siren-1.ogg",
+      "bytes": 6050,
+      "sha256": "a7511662305d697f9417dc5ecd5c523065c82791f2dbe58b788b96e9c518e80e"
+    },
+    {
+      "path": "assets/r4134/sfx/atk-siren-2.ogg",
+      "bytes": 6027,
+      "sha256": "27fd84e2957b9806e04eb9214d0196fbd5362f8e71b1e760c693727231a78d29"
+    },
+    {
+      "path": "assets/r4134/sfx/atk-slothshell-1.ogg",
+      "bytes": 5597,
+      "sha256": "8a26b9c37bebb636a4c9b6a8c31de93fb595085f0e7af996a814b39a70bd233e"
+    },
+    {
+      "path": "assets/r4134/sfx/atk-slothshell-2.ogg",
+      "bytes": 6040,
+      "sha256": "420567950e896e79c662b7b7c1421fb444d5145b32a03afb858efe621c96cbeb"
+    },
+    {
+      "path": "assets/r4134/sfx/blow-metal-1.ogg",
+      "bytes": 5191,
+      "sha256": "272c43745e482732d8f2b63c322b5ca3b297cfbbcbe5672799c6955de4b0faa3"
+    },
+    {
+      "path": "assets/r4134/sfx/blow-metal-2.ogg",
+      "bytes": 5273,
+      "sha256": "0c730a22022f41e7c89d7c75b9469931cffcde8110bf0714dcba3a4c910764f9"
+    },
+    {
+      "path": "assets/r4134/sfx/blow-stone-1.ogg",
+      "bytes": 5086,
+      "sha256": "de2b588c3aab9d026f616aaf0bfddf57b9a1ff4aa9aafced5939151b5ae91983"
+    },
+    {
+      "path": "assets/r4134/sfx/blow-stone-2.ogg",
+      "bytes": 5191,
+      "sha256": "765088a370be8e2379458250ee8fb766c172ac454a2ee35edf17224dfec65605"
+    },
+    {
+      "path": "assets/r4134/sfx/blow-wood-1.ogg",
+      "bytes": 5329,
+      "sha256": "43c744596a1c406d1c07fa31281d89699feea3fb93380c838c971826d253aa33"
+    },
+    {
+      "path": "assets/r4134/sfx/blow-wood-2.ogg",
+      "bytes": 5285,
+      "sha256": "2d1b3156b367cc15eef7d1c722f81c08a828a8ac3d5986349d53945eec845858"
+    },
+    {
+      "path": "assets/r4134/sfx/die-brainwave-1.ogg",
+      "bytes": 5985,
+      "sha256": "88cc090278858af91c263238548f792e78ea16629c93e5cf1eba4c9ac5f67156"
+    },
+    {
+      "path": "assets/r4134/sfx/die-brainwave-2.ogg",
+      "bytes": 5987,
+      "sha256": "ddc5058a6624628819d65fd01c7263d4683e9a5f5852c5292d161cbcd6f76617"
+    },
+    {
+      "path": "assets/r4134/sfx/die-brainwave-3.ogg",
+      "bytes": 6015,
+      "sha256": "90ac3e052e422ed9ff3bac3bf4e96961c3920cdc4d564d95bceb01f480ab0b53"
+    },
+    {
+      "path": "assets/r4134/sfx/die-excision-1.ogg",
+      "bytes": 5311,
+      "sha256": "1c96db5d3b6acc91b5dc02f7ef75650d397c302657bdef11b2327b3f602fb83c"
+    },
+    {
+      "path": "assets/r4134/sfx/die-excision-2.ogg",
+      "bytes": 5213,
+      "sha256": "50e18aaec4a739fa605bfd77ff0484dff6669ee8db209576cbbc04842330bfbc"
+    },
+    {
+      "path": "assets/r4134/sfx/die-excision-3.ogg",
+      "bytes": 5327,
+      "sha256": "4220091013ecf0c710352bf51012ee9e347c70b2ec74cb8eddf81cb6c046e0c9"
+    },
+    {
+      "path": "assets/r4134/sfx/die-lucifer-1.ogg",
+      "bytes": 7254,
+      "sha256": "7d875540b1c94e27d4981c80d3bd95bfaa796a34bb919547b818587b2b6fc6ea"
+    },
+    {
+      "path": "assets/r4134/sfx/die-lucifer-2.ogg",
+      "bytes": 7077,
+      "sha256": "0cf853275f9599bfa4b9a6c4c7c79f8e07b34a38c6a46d0c833cc347a1390ae8"
+    },
+    {
+      "path": "assets/r4134/sfx/die-memoryorb-1.ogg",
+      "bytes": 6833,
+      "sha256": "5d8c6acf250fe7513fc68b96123134acbee9e5ebf44184e01594367c5c042d2c"
+    },
+    {
+      "path": "assets/r4134/sfx/die-memoryorb-2.ogg",
+      "bytes": 6931,
+      "sha256": "8d7f04bc088c51a71b43b41befc417955c58708e4d51f384f5edda7737cb57b9"
+    },
+    {
+      "path": "assets/r4134/sfx/die-memoryorb-3.ogg",
+      "bytes": 6173,
+      "sha256": "1b848d124198500a8a0f843baa30bd379c03a7bb4f3a77f26234207d71ec15cc"
+    },
+    {
+      "path": "assets/r4134/sfx/die-mercypriest-1.ogg",
+      "bytes": 6258,
+      "sha256": "6826a8095f0e0125debdb73e806095fa998455f37f3e7100047793dfe9a256eb"
+    },
+    {
+      "path": "assets/r4134/sfx/die-mercypriest-2.ogg",
+      "bytes": 7510,
+      "sha256": "cdbc1c9bd679ab91a01dd8445581392f8b89407c90d7c3cb610c24a8924b8020"
+    },
+    {
+      "path": "assets/r4134/sfx/die-mistheart-1.ogg",
+      "bytes": 6469,
+      "sha256": "70a88e0cec70ed64300d56661aeb5c49258b904088354b648b874f78520e7e6e"
+    },
+    {
+      "path": "assets/r4134/sfx/die-mistheart-2.ogg",
+      "bytes": 6495,
+      "sha256": "22b153aa9be70fec780386b0cf1a848b2cf392238d7af54d9a341fd8bc22261f"
+    },
+    {
+      "path": "assets/r4134/sfx/die-mistheart-3.ogg",
+      "bytes": 6470,
+      "sha256": "6d2809cab534be1faa659f241bb1a407ead5afdde2a9abb42ab062ccc173e59d"
+    },
+    {
+      "path": "assets/r4134/sfx/die-trainwave-1.ogg",
+      "bytes": 6665,
+      "sha256": "f76d82e1d286b724548eaa76f220967d70c6aec536d00025c17f75d13475e8e8"
+    },
+    {
+      "path": "assets/r4134/sfx/die-trainwave-2.ogg",
+      "bytes": 6612,
+      "sha256": "08b2dc5c94da0ba48f62ff9a62b4bae522690334ae0b48f746f848c200f8b92a"
+    },
+    {
+      "path": "assets/r4134/sfx/die-trainwave-3.ogg",
+      "bytes": 6623,
+      "sha256": "cf357c3ab8fa4279212af5494912b611455a51f424120737878de6c2378bcb37"
+    },
+    {
+      "path": "assets/r4134/sfx/door-1.ogg",
+      "bytes": 7586,
+      "sha256": "c7c85246e3512219619d4e12e8ec3fd53ac350f9c0f71d0ca65176e7bb1d5e68"
+    },
+    {
+      "path": "assets/r4134/sfx/echo-1.ogg",
+      "bytes": 5050,
+      "sha256": "e8e828a8f3875ba7fe557795e0c48dde6d30a865f7e20a274519c97528bd36c6"
+    },
+    {
+      "path": "assets/r4134/sfx/echo-2.ogg",
+      "bytes": 4655,
+      "sha256": "58e8eb8b80c143b83aa1d2c486f4cffd4d6b1184f7b339fae34b58a2c9fbd8a9"
+    },
+    {
+      "path": "assets/r4134/sfx/ego-abyss-1.ogg",
+      "bytes": 6779,
+      "sha256": "f0dd83a05f6da87a816b42ec39e7909d9fa907b8938821d590e54e66a81f0870"
+    },
+    {
+      "path": "assets/r4134/sfx/ego-atk-1.ogg",
+      "bytes": 4854,
+      "sha256": "c3e93603c226f2e7ebd9d9f090288a223501721b9a3311b263b717a48d736318"
+    },
+    {
+      "path": "assets/r4134/sfx/ego-atk-2.ogg",
+      "bytes": 5009,
+      "sha256": "c9addc1d102e6b69bf838c5fc613e8ec7678b201fce66de02c067bb2dcee95ad"
+    },
+    {
+      "path": "assets/r4134/sfx/ego-clones-1.ogg",
+      "bytes": 6797,
+      "sha256": "a98970845163e01ebcb0b4e79bdb108bc242c987882193dc271b287efe66b3d7"
+    },
+    {
+      "path": "assets/r4134/sfx/ego-e-1.ogg",
+      "bytes": 6848,
+      "sha256": "27e4e6250ec02b0081264287669053d9341e0d21b6c9af2aaf71b9e5220f0830"
+    },
+    {
+      "path": "assets/r4134/sfx/ego-moon-1.ogg",
+      "bytes": 6512,
+      "sha256": "88f06ea2d1e5ce95afc79e7408962f9df33e232d1a61bb23523a3bc12e982074"
+    },
+    {
+      "path": "assets/r4134/sfx/ego-q-1.ogg",
+      "bytes": 6871,
+      "sha256": "d086cffd9c88dc1d1e64afeb57fe0cd4e78e87b685d57f9d94a9722c0ad085cc"
+    },
+    {
+      "path": "assets/r4134/sfx/ego-r-1.ogg",
+      "bytes": 7287,
+      "sha256": "1bbff6ef16af461b16ed5a07523f14969580bab1e84bcdc4b57355f629f44f2d"
+    },
+    {
+      "path": "assets/r4134/sfx/ego-repulse-1.ogg",
+      "bytes": 6421,
+      "sha256": "405dc295354976ddd217c8dc699f445d35efbc43a2e49442d0723e921b31e589"
+    },
+    {
+      "path": "assets/r4134/sfx/ego-slash-1.ogg",
+      "bytes": 4461,
+      "sha256": "69050b7e04aa14453dc9a0f2615bdc5012a17f89dcb6c45a1854f32c9a7ca6b1"
+    },
+    {
+      "path": "assets/r4134/sfx/ego-slash-2.ogg",
+      "bytes": 4487,
+      "sha256": "64aabdfb1a071bdebc4ac907050a30016efd55cdf6d717a6a9a5e2dcb9290542"
+    },
+    {
+      "path": "assets/r4134/sfx/ego-slashend-1.ogg",
+      "bytes": 5766,
+      "sha256": "fce70420d715deb11ec174a4b0c0067f71748eb58829ed0e1302beb86b55caf7"
+    },
+    {
+      "path": "assets/r4134/sfx/ego-star-1.ogg",
+      "bytes": 6717,
+      "sha256": "354277aef8ab2f3ecdb71faa738ecf2d8754d0107f9ed60092e3ab64a4f70242"
+    },
+    {
+      "path": "assets/r4134/sfx/ego-trio-1.ogg",
+      "bytes": 6839,
+      "sha256": "b99fd1d69f07b1fe055ff2f08e23c40d44e4027b65b2b3d5eab04c8a095b1625"
+    },
+    {
+      "path": "assets/r4134/sfx/ego-triohit-1.ogg",
+      "bytes": 6503,
+      "sha256": "dcd067fb256cf5e062d313e6e489c4ee5bd1ce0bd1697c0cd1f0c65ef57fefea"
+    },
+    {
+      "path": "assets/r4134/sfx/ego-violet-1.ogg",
+      "bytes": 6434,
+      "sha256": "4f6b285e5f9b0c0817041ccb251e29a2ef9777fbb60f0c8b7926c26bf5fa7cef"
+    },
+    {
+      "path": "assets/r4134/sfx/ego-w-1.ogg",
+      "bytes": 6223,
+      "sha256": "8c01c5d61aae61d1223f80b4a6f5bd24861d18a512ebb35a62b7275ae3fdde52"
+    },
+    {
+      "path": "assets/r4134/sfx/fall-1.ogg",
+      "bytes": 6194,
+      "sha256": "f7d553035e0dd13a2a0fc6ed8feaed239563fea7f7d085535851226c5b60412e"
+    },
+    {
+      "path": "assets/r4134/sfx/heal-1.ogg",
+      "bytes": 7317,
+      "sha256": "8a68b88bdc2ca71938b97d615f66e5678ba7e85b08194466e54bc576b94b2cf5"
+    },
+    {
+      "path": "assets/r4134/sfx/heal-2.ogg",
+      "bytes": 7294,
+      "sha256": "30a8328afe65332a917b7ef7a3a0bdd8aae29dcb2f28f844c5e97f48504f497e"
+    },
+    {
+      "path": "assets/r4134/sfx/hit-baekion-1.ogg",
+      "bytes": 5129,
+      "sha256": "837dcf7914dc4606640490992da34ab27ae32807f93b5b779ee64528dd871537"
+    },
+    {
+      "path": "assets/r4134/sfx/hit-baekion-2.ogg",
+      "bytes": 5148,
+      "sha256": "100687b8dd22b8e8797ab05a758172f3179c93ab85514e33f14ab2fb5533223a"
+    },
+    {
+      "path": "assets/r4134/sfx/hit-baekion-3.ogg",
+      "bytes": 5086,
+      "sha256": "f7882c7ffb07efff392d8a9c69372caaa8a4530cd037373edeca4750fd296d68"
+    },
+    {
+      "path": "assets/r4134/sfx/hit-bluelight-1.ogg",
+      "bytes": 5050,
+      "sha256": "b4ad678d057b21a01b6a8629d3fdf8ca50598c81649b6ffba934189dc0dad914"
+    },
+    {
+      "path": "assets/r4134/sfx/hit-bluelight-2.ogg",
+      "bytes": 5061,
+      "sha256": "2b080e1020db57bdf8ffcee3d9644b08888f600531e72198a86ba1e88fb9fb4f"
+    },
+    {
+      "path": "assets/r4134/sfx/hit-bluelight-3.ogg",
+      "bytes": 5150,
+      "sha256": "6fd3ea60ded03ccf97078e7c17e9ff50b4c928649a624e8aa6dcd54b09ad0027"
+    },
+    {
+      "path": "assets/r4134/sfx/hit-crystal-1.ogg",
+      "bytes": 4922,
+      "sha256": "a0f2ade2acac5c6b936e61ca11ea9dfd0103aefaa8a53d84e8c2f9d9af4663b5"
+    },
+    {
+      "path": "assets/r4134/sfx/hit-crystal-2.ogg",
+      "bytes": 4949,
+      "sha256": "6db7701a68eaffcec562416318fbf1cb205e7d8e11978c0c6d04daf2ce77917b"
+    },
+    {
+      "path": "assets/r4134/sfx/hit-crystal-3.ogg",
+      "bytes": 5095,
+      "sha256": "54174eac98273e4f0a0f11e2994b38c46a1116b56c27b2ca89cbb64d89ae13e9"
+    },
+    {
+      "path": "assets/r4134/sfx/hit-drone-1.ogg",
+      "bytes": 5006,
+      "sha256": "0b87919a49fc10fd2a917e47348e5abc409f5d69b9a89562b59613971c8beeb8"
+    },
+    {
+      "path": "assets/r4134/sfx/hit-drone-2.ogg",
+      "bytes": 4918,
+      "sha256": "f967ea5e5d6ef963347e7578f395531773c5996a8a5b9c83f640c4a241e735c3"
+    },
+    {
+      "path": "assets/r4134/sfx/hit-drone-3.ogg",
+      "bytes": 4981,
+      "sha256": "0f1357a036fba2f72b0a9d9c37b0481e85c97277edb90b8c60f177983118585f"
+    },
+    {
+      "path": "assets/r4134/sfx/hit-gate06-1.ogg",
+      "bytes": 5082,
+      "sha256": "fe7cd41891170960a23b2edaba8a8a1960de08db5637335ea26b2faf8fd51151"
+    },
+    {
+      "path": "assets/r4134/sfx/hit-gate06-2.ogg",
+      "bytes": 5308,
+      "sha256": "56a8e4f2f5aae2eb867b60c30f7a354fd647d4b81f3278cf2cc5553ed4eb0291"
+    },
+    {
+      "path": "assets/r4134/sfx/hit-gate06-3.ogg",
+      "bytes": 5139,
+      "sha256": "710018bc2056ef2cffc0c868a17044bc9ea47522826a25ee07981b736c9f271a"
+    },
+    {
+      "path": "assets/r4134/sfx/hit-memoryorb-1.ogg",
+      "bytes": 4942,
+      "sha256": "c388ff312bca62ab526ec7ab6eb70b2de521286c77c74e704d6891608313ff4a"
+    },
+    {
+      "path": "assets/r4134/sfx/hit-memoryorb-2.ogg",
+      "bytes": 4842,
+      "sha256": "3d2682aece09bf3f03aa811e5582d29fe767da3a983127c8579a627ca3fe9bc3"
+    },
+    {
+      "path": "assets/r4134/sfx/hit-memoryorb-3.ogg",
+      "bytes": 4802,
+      "sha256": "30a023d5a272c0b737a1df94026b2dc3f2551de824f40ad0c4b47696dba3a3f1"
+    },
+    {
+      "path": "assets/r4134/sfx/hit-mercypriest-1.ogg",
+      "bytes": 5138,
+      "sha256": "63e1897eed84d9fe86f6b196d1116a9ba7c5afb515b4db36d15aaaa2c6f01ea5"
+    },
+    {
+      "path": "assets/r4134/sfx/hit-mercypriest-2.ogg",
+      "bytes": 4986,
+      "sha256": "37f210282c7b0fce82cde8c58954c61e7deb59e731739f9a18abedf8649e0401"
+    },
+    {
+      "path": "assets/r4134/sfx/hit-mercypriest-3.ogg",
+      "bytes": 4909,
+      "sha256": "ded14f4b635da9c3ccc602a5d1c5b49c13f413771f6c56e8fae36d6a78131771"
+    },
+    {
+      "path": "assets/r4134/sfx/hit-orderly-1.ogg",
+      "bytes": 4793,
+      "sha256": "7518e68d1a2ee5a2a722f9243970e0fdc30273f2a37d37a00ee2ffed04cd0f66"
+    },
+    {
+      "path": "assets/r4134/sfx/hit-orderly-2.ogg",
+      "bytes": 4798,
+      "sha256": "d2d1dcfb328a6265d3af3e988878dfec81d2242023e90f89b7f41702ec58bcae"
+    },
+    {
+      "path": "assets/r4134/sfx/hit-orderly-3.ogg",
+      "bytes": 4795,
+      "sha256": "847076df95e2c3fae709e0d434d129befddfdef77b818d9d0bb4494025c03d4f"
+    },
+    {
+      "path": "assets/r4134/sfx/hit-siren-1.ogg",
+      "bytes": 5047,
+      "sha256": "20e6965bb5557c654c988c18160cd6878d32beaa77b69356a2cd31e295cf57cb"
+    },
+    {
+      "path": "assets/r4134/sfx/hit-siren-2.ogg",
+      "bytes": 5093,
+      "sha256": "e9ae3cf299f0dc999258d4b44aeeacdabdd18e642a4594222732c5aa7d87ea22"
+    },
+    {
+      "path": "assets/r4134/sfx/hit-siren-3.ogg",
+      "bytes": 5069,
+      "sha256": "9b14d024d02fb80996dd7c5a6c825f443a1d079b510043212bc12f9b9ff5f92a"
+    },
+    {
+      "path": "assets/r4134/sfx/hit-spirit-1.ogg",
+      "bytes": 4656,
+      "sha256": "a9922902eb349dbfc82b9184c92197a965b188b8e8449c867d86316aab3f3d87"
+    },
+    {
+      "path": "assets/r4134/sfx/index.json",
+      "bytes": 157692,
+      "sha256": "c012df39622df212fe9abda2cbaee3fdd9aaa6864bfef8e361f30963bdf360ad"
+    },
+    {
+      "path": "assets/r4134/sfx/per-abyss-1.ogg",
+      "bytes": 6978,
+      "sha256": "b5ac3a15e2efe82c815861fca82e5e390af81d3b4d3963f2f45fc72bc5df374d"
+    },
+    {
+      "path": "assets/r4134/sfx/per-atk-1.ogg",
+      "bytes": 5050,
+      "sha256": "c1fbc1495ec066d59b37354413c5213d179250b2b054749e9263d15ce18384d1"
+    },
+    {
+      "path": "assets/r4134/sfx/per-atk-2.ogg",
+      "bytes": 5067,
+      "sha256": "abe86f4ae2e72f89a1ee93f6420965c5f7d22d743c5dd19b6b2e6ce4c93626fc"
+    },
+    {
+      "path": "assets/r4134/sfx/per-e-1.ogg",
+      "bytes": 7133,
+      "sha256": "fd3769dbaee37ea43daa9aa5de134c9d86e010d4f50f88c0f2c1fce82ce5b8fc"
+    },
+    {
+      "path": "assets/r4134/sfx/per-gravity-1.ogg",
+      "bytes": 4583,
+      "sha256": "bf5a8431c3c8814ae600a57aaf830c1f4a685b2fce682736abc529a6333fe417"
+    },
+    {
+      "path": "assets/r4134/sfx/per-gravity-2.ogg",
+      "bytes": 4532,
+      "sha256": "7e0e3a574a203c6610ab303a6acfd0686634c5bde892bfbe68038d302ef34b3a"
+    },
+    {
+      "path": "assets/r4134/sfx/per-meteor-1.ogg",
+      "bytes": 7078,
+      "sha256": "bd35cfc7c6fbfe843b23ec8a0ff3552a58002de93bb14abf7a7b915db07dd2a7"
+    },
+    {
+      "path": "assets/r4134/sfx/per-q-1.ogg",
+      "bytes": 7006,
+      "sha256": "b8ff8a97427c80e9a57c55856590c2860afc5f4f21ef3ae0657afc8535ad9733"
+    },
+    {
+      "path": "assets/r4134/sfx/per-r-1.ogg",
+      "bytes": 7411,
+      "sha256": "9adec9e57c0e723236b7a53430a6a2b2f2c290af47077489cd6ab086fc29a12a"
+    },
+    {
+      "path": "assets/r4134/sfx/per-repulse-1.ogg",
+      "bytes": 6277,
+      "sha256": "e52dfa468066597944e1496126cf3c1d836fe4309656356d383eccfaabb9a5fc"
+    },
+    {
+      "path": "assets/r4134/sfx/per-star-1.ogg",
+      "bytes": 6684,
+      "sha256": "3ca486812683e4d5e28f0fce4bfa140727cf2a323df484bf301865675dbaca84"
+    },
+    {
+      "path": "assets/r4134/sfx/per-violet-charge-1.ogg",
+      "bytes": 6860,
+      "sha256": "c188e1a5c48ec3ee8fa7ba422412e53f4b741db989f1428beedb20d7d226409e"
+    },
+    {
+      "path": "assets/r4134/sfx/per-violet-fire-1.ogg",
+      "bytes": 7384,
+      "sha256": "12ff5d8363a99650938cad8522df2ab7bd16bc1052fe116851f039b6fbc78e6c"
+    },
+    {
+      "path": "assets/r4134/sfx/per-w-1.ogg",
+      "bytes": 6672,
+      "sha256": "0d0a49559a75cb75e213b9448dc40406e8c11512f8e72fc7f32ce04b88115bd2"
+    },
+    {
+      "path": "assets/r4134/sfx/sk-gunner-w-1.ogg",
+      "bytes": 6576,
+      "sha256": "06bedeff00e44362caecb1f81cfc18a776e2511ea9558e731dcd4e944d004f9b"
+    },
+    {
+      "path": "assets/r4134/sfx/sk-gunner-w-2.ogg",
+      "bytes": 6700,
+      "sha256": "a54558f294dd7a02c4b7a2577a9201075c50590747dfb1566c9eac0688e1aa98"
+    },
+    {
+      "path": "assets/r4134/sfx/sk-gunner-w-3.ogg",
+      "bytes": 6578,
+      "sha256": "cc95dd92e177ee75e4a0907532eb1d15d444eec850059a8033f2584705e4e2f2"
+    },
+    {
+      "path": "assets/r4134/sfx/sk-lauren-r-1.ogg",
+      "bytes": 6799,
+      "sha256": "f4d7db762763bf63dd8ff385b6d92413e0e8bec53b580843fd0e2c9c6300fac5"
+    },
+    {
+      "path": "assets/r4134/sfx/sk-lauren-r-2.ogg",
+      "bytes": 6781,
+      "sha256": "aaf4c24a1daf4662bbb96233bb7fc47cec5cda68c5b63d8521f2cfc456e20d61"
+    },
+    {
+      "path": "assets/r4134/sfx/sk-lauren-r-3.ogg",
+      "bytes": 6793,
+      "sha256": "4d75b8dd5742eff1e0df6d5c542b769f5555631f6cf0ddbcafd37ed2e7ca8d27"
+    },
+    {
+      "path": "assets/r4134/sfx/sk-seoha-r-1.ogg",
+      "bytes": 6707,
+      "sha256": "dc2d5485168aa2206a8019ec3a1d61b0613576a240105fd9b0bcddba8979564d"
+    },
+    {
+      "path": "assets/r4134/sfx/sk-seoha-r-2.ogg",
+      "bytes": 6828,
+      "sha256": "df180ef0f1d9042d7c386ef1a431356130d9251cfd02ad0e321886d48ca6c8bb"
+    },
+    {
+      "path": "assets/r4134/sfx/sk-seoha-r-3.ogg",
+      "bytes": 6719,
+      "sha256": "f6b8889fc5745228ad3f5e46c4daded85bcab1d3a354f8d01b414923355add0f"
+    },
+    {
+      "path": "assets/r4134/sfx/sk-slayer-w-1.ogg",
+      "bytes": 5660,
+      "sha256": "70b7e0f61fe2aff55bb454e0d7fd0649084898aed53ab6c19cf246e6e6c83114"
+    },
+    {
+      "path": "assets/r4134/sfx/sk-slayer-w-2.ogg",
+      "bytes": 5696,
+      "sha256": "99c5adf70dd32620711c0c52056675b0e8c870fe6981e8206d7e4f19dac3cc2c"
+    },
+    {
+      "path": "assets/r4134/sfx/sk-slayer-w-3.ogg",
+      "bytes": 5685,
+      "sha256": "b6b0228ef5cb8008e9fba2e237f64fd97a61418449e65b189d81b666e6bfc345"
+    },
+    {
+      "path": "assets/r4134/sfx/upgrade-1.ogg",
+      "bytes": 6924,
+      "sha256": "69da263329673388d3d20ee855bdcc22f727549e16babfaa1cffaf92aed60b58"
+    },
+    {
       "path": "assets/r414/buildings/black-workshop-ruin.webp",
       "bytes": 39582,
       "sha256": "3adfaef07882fec8fbc0f213d65c805e1413982df5ddb77d5b1d645c005ea65e"
@@ -107264,8 +107864,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 6648591,
-      "sha256": "74cf386aec44061836eb3fd185853614c58bcb3876b797c0626969fb282c0d75"
+      "bytes": 6648634,
+      "sha256": "f93ca1843f1c7bfd6481fe23bf8ae10b6fb48123591d04f9f6987ff7e25a01f5"
     },
     {
       "path": "ink-chars-r1090.js",
@@ -108161,6 +108761,11 @@
       "path": "npc-r790.js",
       "bytes": 35270,
       "sha256": "4cfe11cf68c211797d7ae82e1f62acdfba219f308d70db907fe72aa2a094fdc2"
+    },
+    {
+      "path": "oga-sfx-r4134.js",
+      "bytes": 4910,
+      "sha256": "1c86c77d59fe790fdb2fceea4bd828e3e25c8c04c032f38db2c288fcf145d009"
     },
     {
       "path": "outcrops-r839.js",
@@ -109963,9 +110568,9 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 21992,
-  "totalBytes": 3144024692,
-  "webHTMLSha256": "74cf386aec44061836eb3fd185853614c58bcb3876b797c0626969fb282c0d75",
+  "fileCount": 22113,
+  "totalBytes": 3144892860,
+  "webHTMLSha256": "f93ca1843f1c7bfd6481fe23bf8ae10b6fb48123591d04f9f6987ff7e25a01f5",
   "largest": [
     {
       "path": "index.html",
