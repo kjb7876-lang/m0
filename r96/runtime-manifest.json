@@ -105284,8 +105284,8 @@
     },
     {
       "path": "boss3d-kinds-b.js",
-      "bytes": 8944,
-      "sha256": "bc98b7ae40a06f09ae70d16b62ba2bd874b616ae924d414ff1900f25fff3fc6b"
+      "bytes": 8971,
+      "sha256": "e935edfc34ddb42e69f124a472b2cf5cd8e70ef0dd9e2ed8f385e66b7cbad9da"
     },
     {
       "path": "boss3d-kinds-c.js",
@@ -109964,7 +109964,7 @@
     }
   ],
   "fileCount": 21992,
-  "totalBytes": 3143882621,
+  "totalBytes": 3143882648,
   "webHTMLSha256": "74cf386aec44061836eb3fd185853614c58bcb3876b797c0626969fb282c0d75",
   "largest": [
     {
