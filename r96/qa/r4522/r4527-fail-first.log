@@ -1,0 +1,11 @@
+── 벗겨지는 막(중앙이주 코어)
+✓ 첫 국면에는 막이 없음
+✗ 둘째 국면에서 부술 것이 나오면 막이 감쌈
+✗ 세 겹 undefined 조각 0
+✓ 막이 몸을 따라다님 -Infinity
+✗ 멈춤 TypeError: Cannot read properties of null (reading 'layers')
+    at /home/user/m0/r96/qa/r4522/r4527-cpu-check.cjs:17:148
+    at Object.step (/home/user/m0/r96/qa/r1672/real-engine.cjs:19:255)
+    at one (/home/user/m0/r96/qa/r4522/r4527-cpu-check.cjs:17:60)
+    at async /home/user/m0/r96/qa/r4522/r4527-cpu-check.cjs:20:119
+R4527 2/5

@@ -76,11 +76,11 @@ function wrap(S,key,base){const make=WHO[key]||WHO[String(key).split('|')[0]];if
  const W=Object.create(t);W.trial=X;live=X;
  W.every=()=>{t.every?.();const Q=stage(S);if(!Q){if(X.look().on)X.end();return;}safe(()=>X.every(Q));};
  W.tick=dt=>{if(X.holds()){still(S);safe(()=>X.held?.());return true;}if(t.tick(dt))return true;const Q=stage(S);if(!Q||!(S.stage>0))return false;if(v.stage!==S.stage){v.stage=S.stage;v.next=Math.max(v.next,T()+RULE.first);}
-  if(X.look().on||T()<v.next||S.combo>0||ask('busy',false)||ask('hollow',false)||ask('lazy',false)||T()<S.stagger||N0()?.now?.()||G(()=>window.__STORYWORLD_BOSS_FURY_R4480__.bond(),null)||Q.S.call4453||!X.ready(Q))return false;
+  if(X.look().on||T()<v.next||S.combo>0||ask('busy',false)||ask('hollow',false)||ask('lazy',false)||T()<S.stagger||N0()?.now?.()||G(()=>window.__STORYWORLD_BOSS_FURY_R4480__.bond(),null)||Q.S.call4453||G(()=>window.__STORYWORLD_BOSS_GIMMICK_R1640__.peek(),null)/* 부술 것을 부수는 동안에는 둘이 겹치지 않는다 */||!X.ready(Q))return false;
   if(!safe(()=>X.begin(Q),false)){v.next=T()+2;return false;}v.next=T()+RULE.every[S.stage];/* 시험을 치르는 동안에는 둘레의 장식이 쉰다 */S.rootAt=Math.max(S.rootAt,2);S.propAt=T()+3;if(X.holds())still(S);return X.holds();};
  W.lazy=()=>X.lazy()||ask('lazy',false);W.hollow=()=>X.hollow()||ask('hollow',false);W.busy=()=>X.busy()||ask('busy',false);
  W.taken=(d,o)=>{const z=t.taken(d,o);safe(()=>X.hit(1));const k=X.deep();return k?Math.max(z||1,k):z;};
  W.parried=()=>{t.parried();safe(()=>X.hit(3));};W.leave=()=>{X.end();v.next=0;v.stage=0;t.leave();};W.inspect=()=>({...G(()=>t.inspect(),{}),trial:X.look()});
  return W;}
-window.__STORYWORLD_BOSS_TRIAL_R4523__=Object.freeze({revision:'R4523',on,pure:Object.freeze({RULE,who:()=>Object.keys(WHO)}),wrap,/* 다른 보스의 시험을 더하는 곳(R4525~) */add:(id,make)=>{if(!WHO[id])WHO[id]=make;},kit:Object.freeze({T,G,hyp,pose,stats,hard,wound,halt,free,gone,mix,near}),inspect:()=>({on,trial:live?.look()||null,stats:{...stats},lastError})});
+window.__STORYWORLD_BOSS_TRIAL_R4523__=Object.freeze({revision:'R4523',on,/* 기믹(R1640)이 기다릴지 묻는다 */busy:()=>!!live?.look().on,pure:Object.freeze({RULE,who:()=>Object.keys(WHO)}),wrap,/* 다른 보스의 시험을 더하는 곳(R4525~) */add:(id,make)=>{if(!WHO[id])WHO[id]=make;},kit:Object.freeze({T,G,hyp,pose,stats,hard,wound,halt,free,gone,mix,near}),inspect:()=>({on,trial:live?.look()||null,stats:{...stats},lastError})});
 })();
