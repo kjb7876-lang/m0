@@ -37,7 +37,7 @@ ok('몇 곳을 지나왔는지 적음',await ev(()=>{const e=T81.vis('#r4582Lead
 {const P=await prim(),g=await ev(()=>{const e=T81.vis('#r4582Now')[0];return e?[T81.norm(e.innerText),e.querySelector('img')?.getAttribute('src')]:null;});ok('도드라진 단추는 하나, 가장 멀리 간 기억을 가리킴',P.length===1&&!!g&&/나태의 집/.test(g[0])&&/\/ep1b02/.test(g[1]),[P,g]);}
 {const q=await closeAt();ok('닫기가 오른쪽 위에 있음',!!q&&q.t==='닫기'&&q.top<90&&q.right<90,q);}
 ok('장부 말투가 없음(01 ·, 쪽지 모음 · 0)',await ev(()=>!/\d\d(-\d)? · |모음 · \d/.test(document.getElementById('panel').innerText)));
-const top=await ev(()=>{const q=document.getElementById('panel').getBoundingClientRect(),r=T81.vis('#panel [data-record]')[0].getBoundingClientRect();return [Math.round(r.top-q.top),Math.round(q.height)];});ok('첫 기억 줄이 첫 화면에 보임',top[0]<top[1]-(T?0:60)||PH==='ml'&&top[0]<top[1]*1.6,top);
+const top=await ev(()=>{const q=document.getElementById('panel').getBoundingClientRect(),r=T81.vis('#panel [data-record]')[0].getBoundingClientRect();return [Math.round(r.top-q.top),Math.round(q.height)];});ok('첫 기억 줄이 첫 화면에 보임',top[0]<top[1]-(PH==='ml'?30:T?0:60),top);
 await common('지나온 기억');
 const hole=()=>ev(()=>{const B=document.getElementById('r4582Book')?.getBoundingClientRect();if(!B)return 100;const rs=T81.vis('#r4582Book [data-record],#r4582Book h4').map(e=>e.getBoundingClientRect());let worst=0;for(let y=B.top;y<B.bottom-240;y+=20){const a=rs.filter(r=>r.bottom>y&&r.top<y+240).reduce((s,r)=>s+Math.max(0,Math.min(r.bottom,y+240)-Math.max(r.top,y))*r.width,0);worst=Math.max(worst,1-a/(240*B.width));}return Math.round(worst*100);});
 {const h=await hole();ok('빈 종이가 크게 남는 곳이 없음(45% 이하)',h<=45,h);}
