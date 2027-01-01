@@ -37019,8 +37019,8 @@
     },
     {
       "path": "assets/r1590/ep1b07-boss-wrath-ear.glb",
-      "bytes": 865260,
-      "sha256": "79dcebdbd63b7514bb3ec88790c5579b427ce8c2b20e81b9794eef2e32caaa3b"
+      "bytes": 855876,
+      "sha256": "f4e72d64b866dd2aee4e2fd7a1d591d12b5e2091bd503ca5c3fd1d3191c80288"
     },
     {
       "path": "assets/r1590/ep1b08-boss-corpse-bodyguard.glb",
@@ -105269,13 +105269,13 @@
     },
     {
       "path": "boss3d-atelier-r1590.js",
-      "bytes": 342583,
-      "sha256": "e02b9f397582d68160f290ef7def6e2a8a9ad126e6dd2157291137223f31f034"
+      "bytes": 347718,
+      "sha256": "22f0cf8fff03eb3e67e8f5bd09c8228b2bbb14b01481de2a84e90d0571ff727c"
     },
     {
       "path": "boss3d-beat-r2655.js",
-      "bytes": 28678,
-      "sha256": "93ffcc5852b5e7e49c47610eaa828a55804600b85c38a503eeae6c8b40b83245"
+      "bytes": 28570,
+      "sha256": "34dd422c8ef4d9ec40e9e52425a8b5aea9d64a0c3fafdeb50432c282e35f4c68"
     },
     {
       "path": "boss3d-kinds-a.js",
@@ -105284,8 +105284,8 @@
     },
     {
       "path": "boss3d-kinds-b.js",
-      "bytes": 9426,
-      "sha256": "7da54ac0c8f490700e6432c20c89cae0bfc1cfff88dfeb85315786c0a7244176"
+      "bytes": 9435,
+      "sha256": "30242ce9d478cefd13a21a1d47cddc970cbd705a3d590a4f6a406f149e161bc0"
     },
     {
       "path": "boss3d-kinds-c.js",
@@ -109964,7 +109964,7 @@
     }
   ],
   "fileCount": 21992,
-  "totalBytes": 3143967663,
+  "totalBytes": 3143963315,
   "webHTMLSha256": "74cf386aec44061836eb3fd185853614c58bcb3876b797c0626969fb282c0d75",
   "largest": [
     {
