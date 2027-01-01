@@ -1857,6 +1857,7 @@ jobs:
           BOSS=crackedEcho node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
           BOSS=leviathan node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
           BOSS=kitchenOverseer node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
+          BOSS=beelzebub node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
           node r96/qa/r4160/ring-cpu-check.cjs
           node r96/qa/r4160/kneel-face-cpu-check.cjs
           node r96/qa/r4160/arm-swing-cpu-check.cjs
