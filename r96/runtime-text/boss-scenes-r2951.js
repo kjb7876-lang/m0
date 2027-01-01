@@ -29,7 +29,7 @@ const SCENES={
  dist03:{id:'mb-dist03',name:'일곱 그림자',K:{chain:0,shade:1,beam:2,flame:3},C:{link:0,stone:1,ash:2,spark:3},tint:[.06,.02,.02],ground:'shade',count:{chain:7}},
  dist04:{id:'mb-dist04',name:'지워지지 않은 문양',K:{soul:0,chain:1,beam:2,flame:3},C:{sword:0,hand:1,grave:2,crest:3,ash:4,stone:5,spark:6,blade:7},tint:[.02,.035,.06],ground:'grave',cold:true,count:{sword:7}},
  dist05:{id:'mb-dist05',name:'차례로 붙는 불',K:{chain:0,flame:1,beam:2,soul:3},C:{lock:0,stone:1,spark:2,ash:3},tint:[.06,.025,.012],ground:'pillar',count:{pillar:7}},
- dist06:{id:'dist06-boss',name:'추락',K:{chain:0,flame:1,beam:2,dark:3},C:{web:0,swamp:1,grave:2,rune:3,arms:4,sword:5,stone:6,spark:7,ash:8},tint:[.07,.015,.02],ground:'fall',tall:1.15,far:.86,dim:.3,count:{chain:6,flame:5}}};
+ dist06:{id:'dist06-boss',name:'추락',K:{chain:0,flame:1,beam:2,dark:3},C:{web:0,swamp:1,grave:2,rune:3,arms:4,sword:5,stone:6,spark:7,ash:8,boulder:9},src:'assets/r4528/dist06.webp'/* R4528: 9번 칸에 떨어진 바위를 더한 시트(tools/r4528/boulder.py) */,tint:[.07,.015,.02],ground:'fall',tall:1.15,far:.86,dim:.3,count:{chain:6,flame:5}}};
 for(const z of Object.keys(SCENES))SCENES[z].src=SCENES[z].src||'assets/r2951/'+z+'.webp';
 
 // ── 켜고 끄기 ──
