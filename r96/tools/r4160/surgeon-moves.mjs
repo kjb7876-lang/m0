@@ -51,7 +51,7 @@ crushF:{like:'atk1F',meta:MC,seg:[
  {set:F,v:'F',keys:[k(0,['idleF',0]),k(.1667,['idleF',0],{mv:[0,-.06],plant:1})]},
  {set:SA,v:'SA',keys:[k(.2,['form1S',.45],{hand:[-.22,-.26],blade:-60}),k(.5,['form1S',.6],{hand:[-.42,-.12],blade:-150,wing:['castS',.98],mv:[-.05,-.18],plant:1,rot:{spine:2,baA:10,baC:-12}}),k(1.0,['form1S',.6],{hand:[-.48,.0],blade:-186,wing:['castS',.98],mv:[-.10,-.22],plant:1,rot:{spine:8,baA:12,baC:-14}}),k(1.5,['form1S',.6],{hand:[-.52,.04],blade:-194,wing:['castS',.98],mv:[-.16,-.24],plant:1,rot:{spine:12,baA:14,baB:8,baC:-16}}),k(1.5333,['form1S',.6],{hand:[-.52,.04],blade:-194,wing:['castS',.98],mv:[-.16,-.24],plant:1,rot:{spine:12,baA:14,baB:8,baC:-16}})]},
  {set:FR,v:'FR',keys:[k(1.5667,['atk1F',.6],{hand:[-.24,.40],blade:70,wing:['castF',.6],e:'lin'}),k(1.6333,['atk1F',.6],{hand:[-.28,.36],blade:40,wing:['castF',.6],e:'lin'})]},
- {set:FA,v:'FA',keys:[k(1.64,['atk2F',.8667],{mv:[0,.0],plant:1,e:'lin'}),k(1.6667,['atk2F',.8667],{mv:[0,-.03],plant:1,e:'lin'}),k(1.7,['atk2F',.8667],{mv:[0,-.06],plant:1,e:'lin'}),k(1.8,['atk2F',1.0],{mv:[0,-.08],plant:1,e:'out'}),k(2.2667,['atk2F',1.2],{mv:[0,-.08],plant:1})]},
+ {set:FA,v:'FA',keys:[/* 첫 장면부터 윗몸을 내려앉힌다: 편 채로 바뀌면 초당 30장에서 가슴받이와 앞치마 사이가 벌어진다 */k(1.64,['atk2F',1.0],{mv:[0,-.05],plant:1,e:'lin'}),k(1.6667,['atk2F',1.0],{mv:[0,-.06],plant:1,e:'lin'}),k(1.7,['atk2F',1.0],{mv:[0,-.07],plant:1,e:'lin'}),k(1.8,['atk2F',1.0],{mv:[0,-.08],plant:1,e:'out'}),k(2.2667,['atk2F',1.2],{mv:[0,-.08],plant:1})]},
  {set:S,v:'S',keys:[k(2.3,['kneelS',1.4]),k(2.7,['kneelS',2.4]),k(3.0,['kneelS',3.12]),k(3.1667,['kneelS',3.4])]},
  {set:F,v:'F',keys:[k(3.2,['idleF',0],{mv:[0,-.08],plant:1}),k(3.5,['idleF',0])]}]},
 

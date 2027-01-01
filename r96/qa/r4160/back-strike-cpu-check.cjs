@@ -9,7 +9,7 @@
 //  node back-strike-cpu-check.cjs     DIR=폴더(이름표.glb 로 잰다)
 'use strict';
 const fs=require('node:fs'),path=require('node:path');const {modules,RT}=require('../r1590/stage.cjs'),{K}=require('./hands-cpu-check.cjs');
-const RULE={goblinchief:{atk1B:{low:'R'},atk2B:{low:'R'}},kitchenOverseer:{atk1B:{low:'R'},atk2B:{low:'R'}},stabilizer:{atk1B:{low:'R'},atk2B:{low:'R'}},slothMan:{atk1B:{drop:.12}},syringewraith:{atk1B:{far:'R',up:.15,side:.12},atk2B:{far:'R',up:.14,side:.12}},fallencomrade:{atk2B:{far:'R',up:.03,side:.3}},beelzebub:{atk2B:{far:'R',up:.12,side:.3}},leviathan:{atk1F:{in:.24},atk2F:{in:.24},atk1B:{in:.24},atk2B:{in:.24}},crackedEcho:{atk2B:{in:.15}},
+const RULE={goblinchief:{atk1B:{low:'R'},atk2B:{low:'R'}},kitchenOverseer:{atk1B:{low:'R'},atk2B:{low:'R'}},stabilizer:{atk1B:{low:'R'},atk2B:{low:'R'}},slothMan:{atk1B:{drop:.12}},syringewraith:{atk1B:{far:'R',up:.15,side:.12},atk2B:{far:'R',up:.14,side:.12}},fallencomrade:{atk2B:{far:'R',up:.03,side:.3}},beelzebub:{atk2B:{far:'L',up:.12,side:.3}}/* R4466: 치는 순간 옆 그림을 빌려 팬을 쥔 손이 왼손 뼈가 됨(한도는 그대로) */,leviathan:{atk1F:{in:.24},atk2F:{in:.24},atk1B:{in:.24},atk2B:{in:.24}},crackedEcho:{atk2B:{in:.15}},
  // R4168: 당김에서 치켜들고, 닿을 때는 내려와 있다. from 은 당김 끝의 가장 낮은 높이, near 는 치지 않는 손이 옆으로 뻗는 한도
  ...Object.fromEntries(['thornWarden','sealedCore','rooftopcustodian','controller','wrongwaywitness','mammonBoy','hotelChairman','deepsurgeon'].map(k=>[k,{}])),
  ...Object.fromEntries(['memcensor','execcore','nightAuditor'].map(k=>[k,{atk1B:{low:'R'},atk2B:{low:'R'}}])),

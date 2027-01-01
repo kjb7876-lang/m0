@@ -27,8 +27,8 @@ def main(out):
     for n,(t,tr) in C.items():
         if n.startswith('crush') or 22 in X[n].get('cut',[]):continue
         for k,(p,q) in tr.items():
-            if p is not None:p[23]=p[22]*.8+p[23]*.2
-            a,b_=q[22],q[23] if q[22]@q[23]>=0 else -q[23];z=a*.8+b_*.2;q[23]=z/np.linalg.norm(z)*(1 if q[24]@z>=0 else -1)
+            if p is not None:p[23]=p[22]*.86+p[23]*.14
+            a,b_=q[22],q[23] if q[22]@q[23]>=0 else -q[23];z=a*.86+b_*.14;q[23]=z/np.linalg.norm(z)*(1 if q[24]@z>=0 else -1)
     for x in X.values():      # 그림이 바뀌는 때를 칸 안으로 조금 당겨, 새 자세가 옛 그림에 한 장면 비치지 않게
         for q in x['vis']:
             if round(q[0]*30)-1 in x.get('cut',[]):q[0]=round((round(q[0]*30)-.33)/30,4)
