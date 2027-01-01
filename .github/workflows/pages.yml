@@ -1999,6 +1999,7 @@ jobs:
           BOSS=warmanager node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
           BOSS=mercy node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
           BOSS=memcensor node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
+          BOSS=reversal node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
           node r96/qa/r4160/ring-cpu-check.cjs
           node r96/qa/r4160/kneel-face-cpu-check.cjs
           node r96/qa/r4160/arm-swing-cpu-check.cjs
