@@ -37164,8 +37164,8 @@
     },
     {
       "path": "assets/r1590/kair09-boss-oblivion-gravekeeper.glb",
-      "bytes": 1251640,
-      "sha256": "289ae45e56fc0c2b69f895d925c2253497a9c01fc5513e07268f2e29c81e7e3d"
+      "bytes": 1275256,
+      "sha256": "cf3df375b8f7ff85c0f730e3380453c037759d007414e5418f3d7b7124e97ae8"
     },
     {
       "path": "assets/r1590/kair09-boss-upper-gatekeeper-56.glb",
@@ -106059,18 +106059,18 @@
     },
     {
       "path": "boss3d-atelier-r1590.js",
-      "bytes": 450551,
-      "sha256": "d1d650f205b7cab6fcc880796d2826040a9144751ed2846909b58fa1d5e1ba5f"
+      "bytes": 455370,
+      "sha256": "b51218cfe0319cc3f92c6ef0bb9c2c9ac42570dd942aa272baeea5eeeb077ed7"
     },
     {
       "path": "boss3d-beat-r2655.js",
-      "bytes": 26827,
-      "sha256": "b42a9309870885cd1833c65771a66c84e071bb593c05a519f6f42ec0e9a87576"
+      "bytes": 26755,
+      "sha256": "fd8a666d8208a8afe51d5399c379da4e390fc2176d3e5b7670506106de22fc39"
     },
     {
       "path": "boss3d-kinds-a.js",
-      "bytes": 10994,
-      "sha256": "0d80b5f096e28c492d2444b18faabbd9e224954d2c0e5f1d47c7639a380b2fa3"
+      "bytes": 11003,
+      "sha256": "28e5dbdb3cbbdf011c977830b019f0807e3d253e2369700a2b8141b78e6741b6"
     },
     {
       "path": "boss3d-kinds-b.js",
@@ -110789,7 +110789,7 @@
     }
   ],
   "fileCount": 22157,
-  "totalBytes": 3145323501,
+  "totalBytes": 3145351873,
   "webHTMLSha256": "1521fa557ff78636a626aabdb785dd131a46e2082dc63d820996e64514968e12",
   "largest": [
     {
