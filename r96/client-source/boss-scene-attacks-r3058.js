@@ -20,7 +20,7 @@ const TABLE={
   {name:'차례를 잃은 기억',k:.8,brand:2,run:()=>wheel({lend:'shard',n:5,s:1.3,h:.85,bit:'glass',pull:()=>chime(4,.8),hit:{fire:4,bits:[['glass',8,4.6,.22]],sound:()=>chime(9,1)}})}],
  cult06:[{name:'탑에서 내리꽂는 회로',k:.54,brand:2,run:()=>arc({row:'circuit',under:true,from:tops,n:3,gap:.3,w:.8,w1:.62,rep:.1,flow:2.2,tall:4.4,pull:()=>noise(.1,.6,900,2600,'bandpass'),hit:{fire:7,bits:[['bit',6,4.4,.24]],sound:()=>noise(.18,.3,2600,300)}})},
   {name:'거꾸로 그은 작전선',k:.54,run:()=>rake({row:'circuit',n:5,gap:.6,w:.36,bit:'bit',glow:.5,pull:()=>chime(5,.7),crack:()=>noise(.16,.28,3000,500)})}],
- cult03:[{name:'쏟아지는 황금 판',k:.5,brand:2,run:()=>volley({lend:'board',under:true,beside:.3,n:5,gap:.21,s:1.5,axis:.5,stick:.4,lit:[1.35,1.26,1.05],pull:()=>chime(8,.7),hit:{fire:4,bits:[['gold',5,4.4,.22]],sound:()=>clank(1.2)}})},
+ cult03:[{name:'쏟아지는 황금 판',k:.5,brand:2,run:()=>volley({lend:'board',arm:'nerve',rim:'beam',aw:.8,aw1:.3,under:true,beside:.3,n:5,gap:.21,s:1.5,axis:.5,stick:.4,lit:[1.35,1.26,1.05],pull:()=>chime(8,.7),hit:{fire:4,bits:[['gold',5,4.4,.22]],sound:()=>clank(1.2)}})},
   {name:'닫히는 질서의 방벽',/* R4518 백이온의 것 */main:true,run:()=>shut({lend:'barrier',s:3.3,solid:true,pull:()=>clank(1),hit:{fire:9,bits:[['gold',10,4.8,.26]],sound:()=>{clank(1.9);thump(1);}}})}]};
 for(const z of Object.keys(TABLE))N.add(z,TABLE[z]);
 window.__STORYWORLD_SCENE_ATTACKS_R3058__=Object.freeze({revision:'R3058',pure:Object.freeze({TABLE})});
