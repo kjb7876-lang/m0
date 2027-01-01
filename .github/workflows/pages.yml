@@ -3036,6 +3036,15 @@ jobs:
           node r96/qa/r4484/r4491-cpu-check.cjs last301
           node r96/qa/r4484/r4491-cpu-check.cjs last302
           node r96/qa/r4484/r4491-cpu-check.cjs last303
+          node r96/qa/r4484/r4495-cpu-check.cjs kair04
+          node r96/qa/r4484/r4495-cpu-check.cjs kair05
+          node r96/qa/r4484/r4495-cpu-check.cjs kair06
+          node r96/qa/r4484/r4495-cpu-check.cjs kair07
+          node r96/qa/r4484/r4495-cpu-check.cjs kair08
+          node r96/qa/r4484/r4495-cpu-check.cjs kair09
+          node r96/qa/r4484/r4495-cpu-check.cjs kair10
+          node r96/qa/r4484/r4495-cpu-check.cjs kair02
+          node r96/qa/r4484/r4495-cpu-check.cjs kair03
           node r96/qa/r4096/r4096-cpu-check.cjs
           node r96/qa/r4091/r4091-cpu-check.cjs
           node r96/qa/r4092/r4092-cpu-check.cjs

@@ -218,6 +218,7 @@ const last=(moves,slam='crush',o={})=>Object.freeze({stage:'scenes',moves,sound:
 const GUESS=[1.86,1.96,1.86,1.96,2.16];/* 새 몸을 받기 전 어림값 */
 const BOSSES=Object.freeze({
  /* 4부(R4491). 불면귀는 잔상이 같은 자리를 한 번 더 치므로 한 대의 세기를 둘로 나눈다 */'l305-boss':last(four(GUESS,undefined,[.84,1.02,.7,1.8])),'l301-boss':last(four(GUESS,undefined,[.76,.92,.62,1.6])),'mb-last302-v31231':last(four(GUESS,undefined,[.72,.88,.6,1.55])),'l303-boss':last(echoed(four(GUESS,undefined,[.44,.53,.57,.9]))),
+ /* 5부(R4495) */'mb-kair04-v31231':last(four(GUESS,undefined,[.62,.75,.5,1.3])),'kair-great-01':last(four(GUESS,undefined,[.62,.75,.5,1.3])),'kair-great-02':last(four(GUESS,undefined,[.57,.69,.46,1.2])),'kair-great-04':last(four(GUESS,undefined,[.62,.75,.5,1.3])),'kair-great-05':last(four(GUESS,undefined,[.57,.69,.46,1.2])),'mb-kair09-v31231':last(four(GUESS,undefined,[.57,.69,.46,1.2])),'kair-great-06':last(four(GUESS,undefined,[.62,.75,.5,1.3])),'kair-great-03':last(four(GUESS,undefined,[.62,.75,.5,1.3])),'k103-boss':last(four(GUESS,undefined,[.62,.75,.5,1.3])),
  /* 3부(R4484) */'u201-mid':last(four(GUESS)),'u202-mid':last(four(GUESS)),'u204-mid':last(four(GUESS,undefined,[.88,1.06,.72,1.85])),'u205-mid':last(four(GUESS)),'u206-mid':last(four(GUESS)),'u203-mid':fore(four(GUESS,undefined,[.88,1.06,.72,1.85])),'u203-boss':last(four(GUESS)),
  'dist00-boss':Object.freeze({stage:'first',moves:MOVES,sound:'r4131Blow_wood',slam:'crush,sweep',/* 광폭화 재생을 천천히 베는 사람도 이기게(R4109) */rage:1.5}),
  'mb-dist01':Object.freeze({stage:'scenes',moves:VIOLET,sound:'',slam:'crush',/* 이 지역의 체력 배율(R179·R118)이 문지기보다 두 배 넘게 단단해 더 버티게 하지 않는다. 하드는 자동 전투로 예전의 1.9배가 되어 줄임(R4439) */tough:Object.freeze({easy:1,normal:1,hard:1.2,hell:1.2})}),
@@ -247,7 +248,7 @@ const BOSSES=Object.freeze({
  /* 뒤이어 회장과 싸우므로 짧게 */'mb-ep1b08':Object.freeze({stage:'scenes',moves:PUPPET,sound:'',slam:'chop,crush',tough:Object.freeze({easy:1.4,normal:1.2,hard:1.1,hell:1.1})}),
  'b08-boss':Object.freeze({stage:'scenes',moves:CHAIR,sound:'',slam:'crush',/* 이야기 끝 보스라 광폭화(R205)한다 */rage:2,tough:Object.freeze({easy:1,normal:1,hard:.95,hell:.95})}),
  /* 뒤이어 사이보그 회장과 싸우므로 짧게 */'mb-ep1b09':Object.freeze({stage:'scenes',moves:BOOT,sound:'',slam:'chop,crush',tough:Object.freeze({easy:1.4,normal:1.2,hard:1.1,hell:1.1})}),
- 'b09-boss':Object.freeze({stage:'scenes',moves:CYBORG,sound:'',slam:'crush',/* 이야기 끝 보스라 광폭화(R205)한다 */rage:2,tough:Object.freeze({easy:1,normal:1,hard:.95,hell:.95})}),
+ 'b09-boss':Object.freeze({stage:'scenes',moves:CYBORG,sound:'',slam:'crush',/* 이야기 끝 보스라 광폭화(R205)한다 */rage:2,tough:Object.freeze({easy:1,normal:1,hard:1.25,hell:1.25})}),
  'b04-boss':Object.freeze({stage:'scenes',moves:GLUT,sound:'',slam:'chop,crush',/* 이야기 끝 보스라 광폭화(R205)한다 */rage:2,tough:Object.freeze({easy:.9,normal:.88,hard:.85,hell:.85})}),
  'mb-ep1b01':Object.freeze({stage:'scenes',moves:GATE72,sound:'',slam:'crush',tough:Object.freeze({easy:1.6,normal:1.45,hard:1.45,hell:1.45})}),
  'a11-boss':Object.freeze({stage:'scenes',moves:LUCIFER,sound:'',slam:'crush',/* 이야기 끝 보스라 광폭화(R205)한다. 발록과 같은 까닭 */rage:2,tough:Object.freeze({easy:1.45,normal:1.25,hard:1.05,hell:1.05})})});
