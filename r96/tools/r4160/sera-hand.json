@@ -1,0 +1,2 @@
+{"coil":[{"clips":"^atk1S$","t":[0.2013,0.7863],"to":3,"view":"SA","a":["atk1S",1.2],"b":["atk1S",0.79],"add":{"hips":8,"armR":0,"foreR":32},"ease":0.36},
+ {"clips":"^atk2S$","t":[0.2413,0.7863],"to":3,"view":"SA","a":["atk1S",1.2],"b":["atk2S",0.79],"add":{"hips":12,"armR":22,"foreR":30},"ease":0.36}]}

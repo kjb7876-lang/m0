@@ -91,7 +91,7 @@ function shot(){const e=S.e,p=P(),C=seat();if(calm()||!p)return[1,0,0];const see
  if(S.mode==='intro'){const a=ease(S.t/.6),d=ease((S.t-S.end+.9)/.85),wide=S.snapped?ease((S.t-S.snap)/.2):0;const k=a*(1-d),tall=S.D.tall||0/* 키가 큰 보스는 머리가 띠에 잘린다 */;return[mix(1,mix(tall?1.18:1.42,tall?.98:1.08,wide),k),(mix(C.x,e.x,ease(S.t/1.2))-p.x)*.85*k-tall*k,(mix(C.y,e.y,ease(S.t/1.2))-p.y)*.85*k-tall*k];}
  if(S.mode==='turn')return see(ease(S.t/.22)*(1-ease((S.t-1.1)/.65)),S.t<.55?1.3:1.04,.6);
  if(S.mode==='dead'){const L=lasts(),k=ease(S.t/.2)*(1-ease((S.t-L+1)/.9));return see(k,S.t<.8?1.38:S.D.far||1.02,.7);}
- return[1,0,0];}
+ /* R4097: 둘만의 싸움에서는 둘 사이를 본다(확대는 그대로) */const q=S.mode==='fight'&&G(()=>window.__STORYWORLD_BOSS_DUEL_R4093__.owns(e)&&window.__STORYWORLD_BOSS_DUEL_R4093__.look(clock.dt||0),null)||[0,0];return[1,q[0],q[1]];}
 function camera(base,self,args,dt){if(raw!==null&&G(()=>zoom===shown,false))zoom=raw;raw=null;const p=P();let z=1,x=0,y=0;if(S&&p&&!busy()){[z,x,y]=shot();if(S.dream&&!calm()&&!(S.mode==='dead'&&S.done))z*=1.17;/* 사몽의 큰 방에서는 이야기 방의 대결(R2130)만큼 다가선다 */}
  const g=1-Math.exp(-dt/.09);cam.z+=(z-cam.z)*g;cam.x+=(x-cam.x)*g;cam.y+=(y-cam.y)*g;if(Math.abs(cam.z-1)<.002&&z===1)cam.z=1;if(Math.hypot(cam.x,cam.y)<.01&&!x&&!y)cam.x=cam.y=0;
  let sx=0,sy=0;if(shakeA>.01){const t=clock.real*47;sx=Math.sin(t)*shakeA*.16;sy=Math.sin(t*1.31+2)*shakeA*.16;shakeA*=Math.exp(-dt*6.5);}else shakeA=0;

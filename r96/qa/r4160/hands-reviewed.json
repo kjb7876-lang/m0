@@ -1,0 +1,70 @@
+{
+ "note": "2026-12-31 에 준비·당김·내침·닿음 네 장면을 그림으로 보고 같은 손으로 치는 것을 확인한 동작. 까닭 없이 더하지 말 것",
+ "clips": {
+  "stabilizer": [
+   "atk1S"
+  ],
+  "syringewraith": [
+   "atk1S"
+  ],
+  "gravekeeper": [
+   "atk2S"
+  ],
+  "spiritLastGuardian": [
+   "atk1S"
+  ],
+  "slothShell": [
+   "atk1S"
+  ],
+  "stageDirector": [
+   "atk1S"
+  ],
+  "thornWarden": [
+   "atk2S"
+  ],
+  "reversal": [
+   "atk2S"
+  ],
+  "bulmyeongwi": [
+   "atk1S"
+  ],
+  "gate53": [
+   "atk1S"
+  ],
+  "rian": [
+   "atk2S"
+  ],
+  "signaldevourer": [
+   "atk1S"
+  ],
+  "phantomreplica": [
+   "atk2S"
+  ],
+  "judge": [
+   "atk1S",
+   "atk2S"
+  ],
+  "spiritBaekTaegang": [
+   "atk1S"
+  ],
+  "spiritBaekJaein": [
+   "atk2S"
+  ],
+  "spiritTaegyeong": [
+   "atk1S"
+  ],
+  "spiritJisu": [
+   "atk1S",
+   "atk2S"
+  ],
+  "spiritDoyun": [
+   "atk1S"
+  ],
+  "spiritNaru": [
+   "atk1S"
+  ],
+  "bloodhunter": [
+   "atk2S"
+  ]
+ }
+}
