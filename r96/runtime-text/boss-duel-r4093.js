@@ -97,7 +97,7 @@ const BOSSES=Object.freeze({
  /* 둘을 이어 싸우므로(R4117) 하나하나는 짧게 */'mb-ep1a08':Object.freeze({stage:'scenes',moves:WARD,sound:'',slam:'chop,crush',tough:Object.freeze({easy:2,normal:1.85,hard:1.5,hell:1.5})}),
  'ep1a08:maze-chief-r1':Object.freeze({stage:'scenes',moves:SURGEON,sound:'',slam:'crush',/* 이야기 끝 보스라 광폭화(R205)한다. 발록과 같은 까닭 */rage:2,tough:Object.freeze({easy:2.2,normal:2.1,hard:1.7,hell:1.7})})/* 감독과 이름표(nativeId)가 같아 제 id 로 */,
  'ep1a09|mb-ep1a10':Object.freeze({stage:'scenes',moves:NEEDLE,sound:'',slam:'chop,crush',tough:Object.freeze({easy:1.6,normal:1.45,hard:1.2,hell:1.2})})/* 다음 지역의 폐허핵과 이름표가 같아 지역까지 */,
- 'ep1a10|mb-ep1a10':Object.freeze({stage:'scenes',moves:CORE,sound:'',slam:'chop,crush',tough:Object.freeze({easy:1.6,normal:1.45,hard:1.2,hell:1.2})}),
+ 'ep1a10|mb-ep1a10':Object.freeze({stage:'scenes',moves:CORE,sound:'',slam:'chop,crush',/* 같은 봇으로 예전 27초, 1.45배면 26초(품까지 파고들어 칠 틈이 많음) → 1.2배쯤으로 */tough:Object.freeze({easy:1.4,normal:1.25,hard:1.05,hell:1.05})}),
  /* 뒤이어 루시퍼와 싸우므로(R4433) 짧게 */'mb-ep1a11':Object.freeze({stage:'scenes',moves:MASK,sound:'',slam:'crush',tough:Object.freeze({easy:2,normal:1.85,hard:1.5,hell:1.5})})});
 /* 다음 동작: 거리에 맞는 것 가운데 방금 쓴 것은 덜, 두 번 이어 쓴 것은 고르지 않는다. 멀면 내려찍기가 잦다 */
 function choose(d,last,r,M=MOVES){const rows=Object.entries(M).filter(([k,m])=>d>=m.from&&d<=m.to&&!(last[0]===k&&last[1]===k)).map(([k,m])=>[k,m.w*(last[0]===k?RULE.again:1)*(last[0]!==k&&last[1]!==k?1.5:1)*(k==='crush'&&d>2.6?3:1)]);

@@ -63,16 +63,16 @@ const ACTS={
 
  /* 환자와 중독의 도시: 나를 속이던 말 */
  ep1a10:{
-  turnA:0,wide:2.5,wideTo:2.5,fast:.5,
+  turnA:0,wide:2.5,wideTo:2.5,fast:.5,lift:0,
   at:[-1.3,1.3,-.42],
   self(i,o={}){const a=this.at[i],[x,y]=free(a,5),{C}=Q.S.D;return thing({x,y,cell:[C.me,C.me2,C.me3][i],s:1.75,base:true,rise:0,riseTo:1,speed:1.6,tint:[[.78,.84,.95],[.82,.82,.95],[.9,.82,.86]][i],kind:'self',i,...o});},
   /* 보스를 도는 말의 고리: 발밑 하나, 머리 위 하나. 고리마다 네 토막 */
-  arc(k){const e=Q.S.e,top=k>3,c=k%4,d=TAU/4,b=(top?-1:1)*this.turnA+c*d,r=this.wide*(top?.72:1),q=.5523*r,h=top?3.5+.12*Math.sin(this.turnA+c):.42,P=(u)=>[e.x+Math.cos(u)*r,e.y+Math.sin(u)*r],[x0,y0]=P(b),[x3,y3]=P(b+d);const p=[V(x0,h,y0),V(x0-Math.sin(b)*q,h,y0+Math.cos(b)*q),V(x3+Math.sin(b+d)*q,h,y3-Math.cos(b+d)*q),V(x3,h,y3)];return p.reverse();},
+  arc(k){const e=Q.S.e,top=k>3,c=k%4,d=TAU/4,b=(top?-1:1)*this.turnA+c*d,l=this.lift,r=this.wide*(top?.72-.22*l:1),q=.5523*r,h=top?3.5+.85*l+.12*Math.sin(this.turnA+c):.42,P=(u)=>[e.x+Math.cos(u)*r,e.y+Math.sin(u)*r],[x0,y0]=P(b),[x3,y3]=P(b+d);const p=[V(x0,h,y0),V(x0-Math.sin(b)*q,h,y0+Math.cos(b)*q),V(x3+Math.sin(b+d)*q,h,y3-Math.cos(b+d)*q),V(x3,h,y3)];return p.reverse();},
   ring(k,o={}){return strand({p:this.arc(k),row:Q.S.D.K.lie,w:k>3?.3:.34,rep:.25,sway:0,speed:3,a:.92,kind:'ring',i:k,...o});},
   tell(i,o={}){const s=row(things,'self').find(q=>q.i===i),e=Q.S.e;if(!s)return null;return strand({p:[V(s.x,1.3,s.y),V(mix(s.x,e.x,.3),2.6+i*.3,mix(s.y,e.y,.3)),V(mix(s.x,e.x,.7),3.3,mix(s.y,e.y,.7)),V(e.x,2.3,e.y)],row:Q.S.D.K.lie,w:.27,w1:.12,rep:.3,flow:-.18,speed:2,sway:.12,kind:'lie',i,...o});},
   hung(i,o={}){const a=(i-3)*.52+.26,[x,y]=around(a,4.4+(i%2)*.7);return thing({x,y,h:1.6+back(a)*1.5+(i%3)*.3,cell:Q.S.D.C.shard,s:.5+(i%3)*.12,rot:i*1.3,spin:.25*(i%2?1:-1),bob:.1,in:.3,kind:'glass',i,...o});},
-  set(){this.turnA=0;this.wide=this.wideTo=2.5;this.fast=.5;const{C}=Q.S.D;[-1.85,1.8].forEach((a,i)=>{const[x,y]=free(a,4.6);thing({x,y,h:.35,cell:C.pile,s:1.1,flip:i,kind:'pile',i});});Q.S.want=2.2;Q.S.open=2.2;},
-  tick(dt){this.turnA=(this.turnA+dt*this.fast)%TAU;this.wide+=(this.wideTo-this.wide)*(1-Math.exp(-dt*5));for(const s of of(strands,'ring')){const w=this.arc(s.i);for(let k=0;k<4;k++)for(let j=0;j<3;j++)s.p[k][j]=w[k][j];}
+  set(){this.turnA=0;this.wide=this.wideTo=2.5;this.lift=0;this.fast=.5;const{C}=Q.S.D;[-1.85,1.8].forEach((a,i)=>{const[x,y]=free(a,4.6);thing({x,y,h:.35,cell:C.pile,s:1.1,flip:i,kind:'pile',i});});Q.S.want=2.2;Q.S.open=2.2;},
+  tick(dt){this.turnA=(this.turnA+dt*this.fast)%TAU;/* R4434: 둘만의 싸움에서는 머리 위 고리가 보스의 가슴과 얼굴을 가로지르지 않게 작게 떠오른다 */let up=0;try{up=window.__STORYWORLD_BOSS_DUEL_R4093__?.owns?.(Q.S.e)?1:0;}catch(_){}this.lift+=(up-this.lift)*(1-Math.exp(-dt*3));this.wide+=(this.wideTo-this.wide)*(1-Math.exp(-dt*5));for(const s of of(strands,'ring')){const w=this.arc(s.i);for(let k=0;k<4;k++)for(let j=0;j<3;j++)s.p[k][j]=w[k][j];}
    /* 거짓말의 띠는 힘을 잃고 바닥으로 내려앉는다 */for(const s of of(strands,'shed')){s.fall=(s.fall||0)+dt*7;for(const q of s.p)q[1]=Math.max(.05,q[1]-s.fall*dt);}},
   shed(s,t=1){s.kind='shed';s.life=s.age+t;const q=Q.bez(s.p,.5);spray(q[0],q[1],q[2],Q.S.D.C.paper,2,2,{leaf:true,s:.32});},
   ready(){for(let i=0;i<3;i++){this.self(i,{rise:1});}for(let k=0;k<8;k++)this.ring(k,{grow:1});for(let i=0;i<7;i++)this.hung(i);Q.S.want=6;},
