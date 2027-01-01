@@ -24,7 +24,8 @@ const classOf=r=>Math.ceil(r*50-1e-6)/50;
 // ── 격자 ── 4분의 1칸마다 막힘을 기억하고(0 모름, 1 빔, 2 막힘), 반 칸마다 마디를 둔다
 const STEP=2,DIRS=[[2,0,5],[-2,0,5],[0,2,5],[0,-2,5],[2,2,7],[2,-2,7],[-2,2,7],[-2,-2,7]];
 let store=null;
-const stateOf=r=>[G(()=>window.__STORYWORLD_WORLD_R74__.generation(),0),G(()=>window.__STORYWORLD_WORLD_COMBAT_R78__.state(r).phase,''),G(()=>window.__STORYWORLD_HOSPITAL_MAZE_PROGRESSION__.inspect().state.phase,''),r.engaged?1:0].join(':');
+/* R4076: 상태가 없는 곳(이야기 앞쪽·무한생존·사몽 모두)에서 .phase 를 읽어 예외를 던지고 삼키던 것 → ?. 예외 하나가 부른 줄을 모두 적느라 약 .1ms 이고 셈마다 두 번이었다. 답은 같다 */
+const stateOf=r=>[G(()=>window.__STORYWORLD_WORLD_R74__.generation(),0),G(()=>window.__STORYWORLD_WORLD_COMBAT_R78__.state(r)?.phase,''),G(()=>window.__STORYWORLD_HOSPITAL_MAZE_PROGRESSION__.inspect().state?.phase,''),r.engaged?1:0].join(':');
 function open(r){const L=r.exploration||null,t=T();if(store&&store.room===r&&store.layout===L){if(t!==store.keyAt){store.keyAt=t;const k=stateOf(r);if(k!==store.key){store.key=k;wipe();}}return store;}
  const b=L?.bounds,n=typeof N==='number'?N:30,x0=Math.floor(b?b[0]:0)*4,y0=Math.floor(b?b[1]:0)*4,w=Math.ceil(b?b[2]:n)*4-x0+1,h=Math.ceil(b?b[3]:n)*4-y0+1;
  return store=w>0&&h>0&&w*h<4e6?{room:r,layout:L,key:stateOf(r),keyAt:t,x0,y0,w,h,grids:new Map(),scan:0,wave:0}:{room:r,layout:L,key:'',keyAt:t,x0,y0,w:0,h:0,grids:new Map(),scan:0,wave:0};}

@@ -38,7 +38,7 @@
  function boxes(){return(typeof room!=='undefined'&&room?.props||[]).filter(eligible);}
  // a box whose points were already collected is not put back when the room is rebuilt
  function prune(){if(typeof room==='undefined'||!room?.props||room.r108CratesPruned===room.props)return;const next=room.props.filter(p=>!(eligible(p)&&done(p)));if(next.length!==room.props.length)room.props=next;room.r108CratesPruned=room.props;}
- function near(range){if(!player)return null;let best=null,bd=range;for(const p of boxes()){const d=Math.hypot(p.x-player.x,p.y-player.y);if(d<=bd){bd=d;best=p;}}return best;}
+ function near(range){if(!player)return null;let best=null,bd=range;for(const p of(typeof room!=='undefined'&&room?.props||[])){const d=Math.hypot(p.x-player.x,p.y-player.y);if(d<=bd&&eligible(p)){bd=d;best=p;}}return best;}/* R4075: 가까운 것만 상자인지 묻는다(고르는 것은 같다) */
  function breakBox(p,how){try{const box=idOf(p),n=amountOf(p),ids=orbIds(p),old=claimed(box),spots=scatterSpots(p,n),t0=typeof time==='number'?time:0;
    room.props=room.props.filter(q=>q!==p);
    if(!old)ids.forEach((id,k)=>{if(claimed(id))return;const to=spots[k];room.props.push({id:'r108orb:'+id,x:p.x,y:p.y,path:ORB_ART,height:30,solid:false,visible:true,autoTargetEligible6:false,

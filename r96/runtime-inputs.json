@@ -21363,6 +21363,8 @@
     "assets/r4134/sfx/upgrade-1.ogg",
     "disaster-sound-r4133.js",
     "oga-sfx-r4134.js",
+    "body-lod-r4080.js",
+    "vendor/meshoptimizer/meshopt_simplifier.module.js",
     "thread-window-r4580.js"
   ],
   "mediaPaths": [
@@ -22438,5 +22440,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "129e251b20d1d5ff1e7d07c9717f23804359000c4c77655c4c0511c77fa4fdc1"
+  "runtimeManifestSHA256": "05438f35e2217002aaa0cbb8f3463637ade5117036176d18e956e77caa7a4be2"
 }

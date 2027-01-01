@@ -15,6 +15,8 @@ const SWAP=Object.freeze([[/^((?:.*\/)?)assets\/r1302\/hwando-3d\.glb([?#].*)?$/
 const G=(f,d)=>{try{const v=f();return v===undefined?d:v;}catch(_){return d;}},fin=Number.isFinite,clamp=(v,a,b)=>v<a?a:v>b?b:v,smooth=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t);};
 const stats={routed:0,fellBack:0,hoodRetry:0,swordFellBack:0,again:0,dressed:0,limber:0,armed:0,outlines:0,smears:0,frames:0,errors:0};let lastError=null;const fail=e=>{stats.errors++;lastError=String(e&&e.stack||e).slice(0,300);};
 // 켬·끔은 새로고침 때 한 번 정한다(도중에 바꾸면 몸과 두건의 짝이 어긋난다)
+// R4350 둘레선(먹선)은 그리지 않는다(사용자 2026-12-31 "모두 빼기"). 되돌리기: localStorage storyworld.r4350.outline='on' 뒤 새로 고침
+const OUTLINE=G(()=>localStorage.getItem('storyworld.r4350.outline'),null)==='on';
 let active=G(()=>localStorage.getItem(KEY),null)!=='off';{const m=/[?&]body83=([01])\b/.exec(G(()=>location.search,'')||'');if(m)active=m[1]==='1';}
 active=active&&G(()=>window.__STORYWORLD_HWANDO_BODY_R1580__.on(),false)===true;
 
@@ -163,7 +165,7 @@ gl_FragColor=vec4(dec(uC),uA${blade?`*(1.-${LINE.faint.toFixed(2)}*vI83)`:''});
 #include <colorspace_fragment>
 }`});
  m.userData.r1305Ink=true;m.userData[PAINT]=true;const s=mesh.isSkinnedMesh?new T.SkinnedMesh(mesh.geometry,m):new T.Mesh(mesh.geometry,m);s.name=name;if(mesh.isSkinnedMesh){s.bind(mesh.skeleton,mesh.bindMatrix);s.bindMode=mesh.bindMode;}
- s.frustumCulled=false;s.castShadow=s.receiveShadow=false;s.position.copy(mesh.position);s.quaternion.copy(mesh.quaternion);s.scale.copy(mesh.scale);s.renderOrder=ORDER-1;s.layers.mask=mesh.layers.mask;mark(s);mesh.parent.add(s);stats.outlines++;return s;}
+ s.frustumCulled=false;s.castShadow=s.receiveShadow=false;s.position.copy(mesh.position);s.quaternion.copy(mesh.quaternion);s.scale.copy(mesh.scale);s.renderOrder=ORDER-1;s.layers.mask=mesh.layers.mask;mark(s);s.visible=OUTLINE;mesh.parent.add(s);stats.outlines++;return s;}
 
 // ── 보조 관절 ── 뼈 섞기는 두 뼈의 회전을 곧이곧대로 평균 낸다 → 위팔이 가슴에 대해 크게 들리거나 제 축으로 돌면 그 사이 천은 서로 다른 데를 보는 둘의 평균이 되어 끈처럼 졸아든다.
 //  사이에 조금씩만 돌아간 관절을 끼운다. 어깨: Lift(드는 몫의 반), Turn0(다 들고 안 비틂), Turn1·Turn2(비틀기 ⅓·⅔), 그다음이 위팔. 팔꿈치·무릎·엉덩이: Half(반만 굽음)
@@ -191,7 +193,7 @@ function dress(T,model,where){let k=looks.get(model);if(k)return k;let body=null
  for(const o of old){o.removeFromParent();o.material.dispose();}
  const L=LOOK[where],U=makeUniforms(T,L);k={T,model,where,L,U,body,src:body.material,mats:[],lines:[],sword:null,tip:null,smear:null,thin:false,rec:[],root:null,size:1,now:NaN,p:new T.Vector3(),q:new T.Vector3(),r:new T.Vector3(),s:new T.Vector3()};
  bendy(T,body.skeleton);wear(k,body,false);model.traverse(o=>{if(o.isMesh)mark(o);});looks.set(model,k);stats.dressed++;return k;}
-function wear(k,mesh,blade){const {T,U,L}=k,src=mesh.material,m=paint(T,src,U,blade);m.transparent=true;m.depthWrite=true;mesh.material=m;mesh.renderOrder=ORDER;mark(mesh);k.mats.push({m,src});const n=blade?'r1583-sword-ink':'r1305-ink-shell',line=outline(T,mesh,U,L.ink,blade?LINE.sword:LINE.body,n,blade);if(blade)line.onBeforeRender=()=>sheathe(k);/* 먹선이 칼보다 먼저 그려진다 */k.lines.push(line);}
+function wear(k,mesh,blade){const {T,U,L}=k,src=mesh.material,m=paint(T,src,U,blade);m.transparent=true;m.depthWrite=true;mesh.material=m;mesh.renderOrder=ORDER;mark(mesh);k.mats.push({m,src});const n=blade?'r1583-sword-ink':'r1305-ink-shell',line=outline(T,mesh,U,L.ink,blade?LINE.sword:LINE.body,n,blade);if(blade)line.onBeforeRender=mesh.onBeforeRender=()=>sheathe(k);/* 먹선이 칼보다 먼저 그려진다. 먹선을 안 그려도 칼 조각마다 제 차례에 읽는다 */k.lines.push(line);}
 // 받은 칼에서 날의 가운뎃줄(3차식)·반폭·반두께·칼끝 높이를 잰다. 모양이 다른 칼(예비 칼)이면 null → 벌리지 않는다
 function measure(P){const n=P.count,Y=[],X=[];let top=-9;for(let i=0;i<n;i++)top=Math.max(top,P.getY(i));if(!(top>.9&&top<1.2))return null;for(let i=0;i<n;i++){const y=P.getY(i);if(y>.12&&y<top-.05){Y.push(y);X.push(P.getX(i));}}if(Y.length<40)return null;
  const A=Array.from({length:4},()=>new Float64Array(5));for(let i=0;i<Y.length;i++){const p=[1,Y[i],Y[i]**2,Y[i]**3];for(let a=0;a<4;a++){for(let b=0;b<4;b++)A[a][b]+=p[a]*p[b];A[a][4]+=p[a]*X[i];}}
@@ -255,7 +257,7 @@ function pose(k){const now=k.now,R=k.rec,e=k.U.uEdge.value,cut=sheathe(k);if(!k.
 const alphaOf=k=>k.where==='tower'?k.body.material.opacity:k.src.opacity;
 // 장면마다: 투명도·먹선 굵기·땅 높이. px = 화면에 선 키
 function tend(k,now,root,w,h,px,ground,size){arm(k);outward(k.T,k.body.geometry);k.now=now;k.root=root;k.size=Math.max(1e-6,Math.abs(size)||1);const f=lineScale(px);k.U.uThin.value.w=k.thin?keenPx(px)/f:0;k.U.uFar.value=k.thin?farness(px*(G(()=>host().renderer.getPixelRatio(),1)||1)):0;k.U.uPx.value.set(2*f/Math.max(1,w),2*f/Math.max(1,h));k.U.uGap.value=lineGap(px)*k.size;k.U.uBody.value.x=ground;k.U.uBody.value.z=Math.max(1e-6,size);
- const a=alphaOf(k),tower=k.where==='tower';for(const {m,src} of k.mats){m.opacity=tower?a:src.opacity;m.depthWrite=m.opacity>=.98;}for(const s of k.lines){s.material.uniforms.uA.value=a;s.material.depthWrite=a>=.98;s.visible=a>.25;}stats.frames++;}
+ const a=alphaOf(k),tower=k.where==='tower';for(const {m,src} of k.mats){m.opacity=tower?a:src.opacity;m.depthWrite=m.opacity>=.98;}for(const s of k.lines){s.material.uniforms.uA.value=a;s.material.depthWrite=a>=.98;s.visible=OUTLINE&&a>.25;}stats.frames++;}
 
 // ── 본편 ──
 const NAME='r1305-hwando-3d-shared',TALL=1.75;let hooked=null,last=null;

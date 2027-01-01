@@ -9,15 +9,18 @@
  const sight=()=>window.__STORYWORLD_SIGHT24__?.enabled===true;
  const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
  const smooth=(a,b,n)=>{const t=clamp((n-a)/(b-a),0,1);return t*t*(3-2*t);};
+ /* R4075:lit */ // 장면마다 모든 조형물의 이름을 이어 붙여 찾던 것: 낱말은 한 칸 안에서만 맞으므로(찾는 말에 빈칸이 없다) 글자마다 한 번만 보고 기억한다. 1 등불, 2 꺼짐, 4 포탈
+ const LIT=new Map();function litOf(v){if(v==null)return 0;const s=typeof v==='string'?v:String(v);let b=LIT.get(s);if(b===undefined){b=(/portal|lamp|candle|torch|brazier|altar|shrine/i.test(s)?1:0)|(/extinguished/i.test(s)?2:0)|(/portal/i.test(s)?4:0);if(LIT.size>=4096)LIT.clear();LIT.set(s,b);}return b;}
+ /* R4075-end */
  const hash=s=>{let h=2166136261;for(const c of String(s)){h^=c.charCodeAt(0);h=Math.imul(h,16777619);}return h>>>0;};
  function family(f){const L=f.exploration;return L?.surface?.art?.r81Environment||L?.worldWardR81?.environment?.family||(f.zone==='ep1a08'?'clinical':null)||window.__STORYWORLD_ENVIRONMENT_R81__?.specs?.[f.zone]?.family||'regional';}
  function lightSources(frame){
   const found=new Map(),hero=frame.entities?.find(e=>e.hero),add=(p,path='')=>{
    if(!p||!Number.isFinite(p.x)||!Number.isFinite(p.y))return;
-   const label=[p.kind,p.type,p.id,p.path,p.bodyPath,path].join(' ');
-   if(!/portal|lamp|candle|torch|brazier|altar|shrine/i.test(label)||/extinguished/i.test(label))return;
+   const lit=litOf(p.kind)|litOf(p.type)|litOf(p.id)|litOf(p.path)|litOf(p.bodyPath)|litOf(path);
+   if(!(lit&1)||lit&2)return;
    const key=p.x.toFixed(3)+':'+p.y.toFixed(3);if(found.has(key))return;
-   found.set(key,{x:p.x,y:p.y,key,portal:/portal/i.test(label),phase:(hash(key)%6283)/1000,color:Array.isArray(p.color)?p.color:null});
+   found.set(key,{x:p.x,y:p.y,key,portal:!!(lit&4),phase:(hash(key)%6283)/1000,color:Array.isArray(p.color)?p.color:null});
   };
   for(const p of frame.props||[])add(p);
   for(const c of frame.commands||[]){const o=c.owner;if(o?.kind==='prop'||o?.kind==='portal'||/portal/i.test(o?.id||''))add(o,c.sourcePath||c.image?.src||c.image?.currentSrc||'');}

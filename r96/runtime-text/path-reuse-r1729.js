@@ -14,7 +14,7 @@ const REV='R1729-path-1',KEY='storyworld.r1729.path',TTL=.5,MAX=8;
 let on=true;try{if(JSON.parse(localStorage.getItem(KEY)||'null')?.on===false)on=false;}catch(_){}
 const stats={calls:0,reused:0,stored:0,broken:0,errors:0};let lastError=null;const fail=e=>{stats.errors++;lastError=String(e?.message||e).slice(0,160);};
 const get=(f,d)=>{try{const v=f();return v??d;}catch(_){return d;}};
-const stateOf=r=>[get(()=>window.__STORYWORLD_WORLD_R74__.generation(),0),get(()=>window.__STORYWORLD_WORLD_COMBAT_R78__.state(r).phase,''),get(()=>window.__STORYWORLD_HOSPITAL_MAZE_PROGRESSION__.inspect().state.phase,''),r.engaged?1:0].join(':');
+const stateOf=r=>[get(()=>window.__STORYWORLD_WORLD_R74__.generation(),0),get(()=>window.__STORYWORLD_WORLD_COMBAT_R78__.state(r)?.phase,''),get(()=>window.__STORYWORLD_HOSPITAL_MAZE_PROGRESSION__.inspect().state?.phase,''),r.engaged?1:0].join(':');
 let owner=null,layout=null,rows=[];/* 지금 방 하나만 기억한다 */
 const base=findPath;
 findPath=function(from,to,r,radius){

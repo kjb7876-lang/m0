@@ -23,7 +23,7 @@ class Ctx{constructor(c){this.c=c;this.globalAlpha=1;this.globalCompositeOperati
 class Canvas{constructor(){this._w=0;this._h=0;this.px=new Uint8ClampedArray(0);}set width(v){this._w=v;this.px=new Uint8ClampedArray(this._w*this._h*4);}get width(){return this._w;}set height(v){this._h=v;this.px=new Uint8ClampedArray(this._w*this._h*4);}get height(){return this._h;}getContext(){return this.ctx||(this.ctx=new Ctx(this));}}
 function sprite(w,h,paint){const c=new Canvas();c.width=w;c.height=h;for(let y=0;y<h;y++)for(let x=0;x<w;x++){const v=paint(x,y);if(v){const i=(y*w+x)*4;c.px[i]=v[0];c.px[i+1]=v[1];c.px[i+2]=v[2];c.px[i+3]=v[3];}}return c;}
 function mk(store={},hero='slayer'){const ctx={console,performance,setInterval:()=>0,
-  document:{createElement:()=>new Canvas()},player:{hero}};ctx.window=ctx;ctx.localStorage={getItem:k=>store[k]??null,setItem:(k,v)=>{store[k]=String(v);}};
+  document:{createElement:()=>new Canvas()},player:{hero}};ctx.window=ctx;/* R4350 로 둘레선은 기본으로 안 그린다. 여기서는 되돌리기를 켜고 굽는 셈을 지킨다 */ctx.localStorage={getItem:k=>store[k]??(k==='storyworld.r4350.outline'?'on':null),setItem:(k,v)=>{store[k]=String(v);}};
  ctx.window.__STORYWORLD_HERO_PALETTE_R302__={palette:{hwando:{main:[200,200,210],sub:[230,190,90]},slayer:{main:[190,30,40],sub:[226,232,242]}}};vm.createContext(ctx);vm.runInContext(src,ctx,{filename:F});return ctx;}
 const ctx=mk(),A=ctx.__STORYWORLD_COMBAT_READ_R409__;
 ok('api exposes distanceField and bakeRaw',typeof A.distanceField==='function'&&typeof A.bakeRaw==='function');

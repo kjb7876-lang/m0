@@ -5,6 +5,9 @@
  const A=window.StoryPhase1,placed=new WeakSet(),states=new WeakMap(),restorePositions=new WeakMap(),events=[],SPECIAL=new Set(['hando01','hando02','hando03','kair02','kair03','last301','cult04']);
  const metrics={rooms:0,ordinaryMoved:0,midbossMoved:0,bossMoved:0,unplaced:0,champions:0,rallies:0,restores:0};
  const mode=()=>window.__STORYWORLD_COOP_SIM_R62__?.mode?.()||'off',copy=x=>JSON.parse(JSON.stringify(x));
+ /* R4075:copy */ // 상태를 내줄 때마다 JSON 으로 두 번 바꾸던 것: 답(없는 값 빼기·NaN 은 null·-0 은 0)은 같고 훨씬 싸다. 싸움 중 한 장면에 열 번 넘게 불린다.
+ const light=v=>{if(v===null||typeof v!=='object')return typeof v==='number'?Number.isFinite(v)?v+0||0:null:v;if(typeof v.toJSON==='function')return JSON.parse(JSON.stringify(v));if(Array.isArray(v))return v.map(x=>x===undefined||typeof x==='function'||typeof x==='symbol'?null:light(x));const o={};for(const k of Object.keys(v)){const x=v[k];if(x!==undefined&&typeof x!=='function'&&typeof x!=='symbol')o[k]=light(x);}return o;};
+ /* R4075-end */
  const alive=e=>!!e&&e.hp>0&&!e.deadRecorded&&e.spawnState!=='dead',major=e=>!!e&&(e.boss||e.midboss)&&!e.wardChampionR81;
  const coreRadius=e=>Math.max(.2,Number(e?.combatProfile?.bodyBlock?.r)||Number(e?.radius)||.3);
  const eligible=r=>mode()==='off'&&r?.layer==='STORY'&&!!r.exploration?.worldWardR81&&!r.egoVisitId151;
@@ -101,7 +104,7 @@
  const finishBase=finishEncounter;finishEncounter=function(...a){if(controlled(room)&&state()){settle();return;}return finishBase.apply(this,a);};
  const killBase=killEnemy;killEnemy=function(...a){const result=killBase.apply(this,a);if(controlled(room)&&state())settle();return result;};
  const summonBase=summon3;summon3=function(rows,...a){if(controlled(room)&&state()&&state().phase!=='boss'&&rows?.some(major))return false;return summonBase.apply(this,[rows,...a]);};
- const blockedBase=blocked;blocked=function(x,y,r=.27,where=room){const s=state(where);if(controlled(where)&&s)for(const id of [where.exploration.bossDoorId,'door-2']){const d=door(id,where);if(d&&!phaseOpen(id,s,where)&&Math.abs(x-d.x)<d.width/2+r&&Math.abs(y-d.y)<d.depth/2+r)return true;}return blockedBase.apply(this,arguments);};
+ const blockedBase=blocked;blocked=function(x,y,r=.27,where=room){const s=state(where);if(controlled(where)&&s)for(const id of [where.exploration.bossDoorId,'door-2']){const d=door(id,where);if(d&&Math.abs(x-d.x)<d.width/2+r&&Math.abs(y-d.y)<d.depth/2+r&&!phaseOpen(id,s,where))return true;}return blockedBase.apply(this,arguments);};
  window.__STORYWORLD_WORLD_R74__=Object.freeze({...nativeDoors,
   isOpen(r,d){return controlled(r)&&state(r)&&!phaseOpen(d?.id,state(r),r)?false:nativeDoors.isOpen(r,d);},
   canUse(t,p=player,...a){if(controlled(room)&&state()&&[room.exploration.bossDoorId,'door-2'].includes(t?.id)&&!doorIntent)return !modal&&!loading&&p?.hp>0&&distance(p,door(t.id))<3.2;return nativeDoors.canUse(t,p,...a);},
@@ -145,5 +148,5 @@
     metrics.restores++;
    }}finally{restoring--;pending=prior;}if(result!==false)saveGame(false);return result;
  };
- window.__STORYWORLD_WORLD_COMBAT_R78__=Object.freeze({placeRoom,rally,settle,beginBoss,clean,state:r=>state(r)?copy(state(r)):null,controlled,championHealth,inspect:()=>({version:2,metrics:{...metrics},state:state()?copy(state()):null,exceptions:[...SPECIAL],events:[...events],scope:'solo story ward maze; canonical actor data plus explicitly tagged 2x/6x champions',browser:false,GPU:false})});
+ window.__STORYWORLD_WORLD_COMBAT_R78__=Object.freeze({placeRoom,rally,settle,beginBoss,clean,state:r=>state(r)?light(state(r)):null,controlled,championHealth,inspect:()=>({version:2,metrics:{...metrics},state:state()?copy(state()):null,exceptions:[...SPECIAL],events:[...events],scope:'solo story ward maze; canonical actor data plus explicitly tagged 2x/6x champions',browser:false,GPU:false})});
 })();

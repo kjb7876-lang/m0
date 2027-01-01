@@ -20,7 +20,7 @@ const samong=r=>!!(r?.exploration?.samongR103||r?.samongR103||r?.samongR115||r?.
 const zoneOf=r=>r?.exploration?.samongR115?.zone||r?.samongR115?.zone||r?.exploration?.samongR103?.zone||r?.samongR103?.zone||null;
 const keyOf=r=>samong(r)?zoneOf(r):(r?.id||null);
 //  본편 자료는 제 지형(planR1740) 위에서만 놓는다. any:true 는 지형을 바꾸지 않은 지역.
-const specOf=r=>{if(!prefs.on||!r?.exploration)return null;const k=keyOf(r),z=k?D.zone[k]:null;if(!z)return null;if(samong(r)||r.exploration.planR1740===k)return z;return z.any&&r.layer==='STORY'?z:null;};
+const specOf=r=>{if(!prefs.on||!r?.exploration)return null;const s=samong(r),k=s?zoneOf(r):(r.id||null),z=k?D.zone[k]:null;/* R4076: 막힘을 물을 때마다 불려서 사몽인지는 한 번만 본다(k = keyOf) */if(!z)return null;if(s||r.exploration.planR1740===k)return z;return z.any&&r.layer==='STORY'?z:null;};
 
 // ---- 숨길 것 ----------------------------------------------------------------------------------
 const FUNCTIONAL=/^(r1282chest|r103|r169|r162|r511|r1740)|chest|:door-|waypoint|marker|portal|shard|record|clue/;
