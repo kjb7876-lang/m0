@@ -118,10 +118,10 @@ const ECHO=Object.freeze({
  crush:Object.freeze({windup:1.5,active:.14,recovery:2,k:2.4,from:0,to:3.7,lock:.42,step:2,near:1.1,w:1.8,shape:Object.freeze({shape:'capsule',range:1.35,radius:.75,angle:.5})})});
 /* 레비아탄(R4445): 어깨에 감긴 긴 뱀이 대신 문다. 내리꽂기(chop)·뱀을 휘둘러 휩쓸기(sweep)·물고 내리꽂기(twin)·뱀째 덮치기(crush). 바짝 붙으면 뱀 머리가 영웅을 넘어가므로 한 걸음 떨어진 데서 멈춘다 */
 const ENVY=Object.freeze({
- chop:Object.freeze({windup:.75,active:.14,recovery:1,k:1.15,from:0,to:3,lock:.2,step:0.6,near:1.67,w:3.2,shape:Object.freeze({shape:'capsule',range:2.38,radius:.42,angle:.3})}),
- sweep:Object.freeze({windup:1.05,active:.18,recovery:1.25,k:1.45,from:0,to:3.2,lock:.25,step:0.5,near:1.8,w:2.6,shape:Object.freeze({shape:'arc',range:2.77,radius:.22,angle:1.35})}),
- twin:Object.freeze({windup:.85,active:.14,recovery:1.35,again:.55,k:.92,from:0,to:3,lock:.2,step:0.5,near:1.67,w:2.6,shape:Object.freeze({shape:'capsule',range:2.39,radius:.38,angle:.3}),shape2:Object.freeze({shape:'capsule',range:2.37,radius:.42,angle:.3})}),
- crush:Object.freeze({windup:1.5,active:.14,recovery:2,k:2.4,from:0,to:4.2,lock:.42,step:1.5,near:1.62,w:1.8,shape:Object.freeze({shape:'capsule',range:2.32,radius:.7,angle:.5})})});
+ chop:Object.freeze({windup:.75,active:.14,recovery:1,k:1.15,from:0,to:3,lock:.2,step:0.6,near:1.67,w:3.2,shape:Object.freeze({shape:'capsule',range:2.31,radius:.42,angle:.3})}),
+ sweep:Object.freeze({windup:1.05,active:.18,recovery:1.25,k:1.45,from:0,to:3.2,lock:.25,step:0.5,near:1.8,w:2.6,shape:Object.freeze({shape:'arc',range:2.79,radius:.22,angle:1.35})}),
+ twin:Object.freeze({windup:.85,active:.14,recovery:1.35,again:.55,k:.92,from:0,to:3,lock:.2,step:0.5,near:1.67,w:2.6,shape:Object.freeze({shape:'capsule',range:2.27,radius:.38,angle:.3}),shape2:Object.freeze({shape:'capsule',range:2.29,radius:.42,angle:.3})}),
+ crush:Object.freeze({windup:1.5,active:.14,recovery:2,k:2.4,from:0,to:4.2,lock:.42,step:1.5,near:1.62,w:1.8,shape:Object.freeze({shape:'capsule',range:2.38,radius:.7,angle:.5})})});
 /* 폐기주방 감독(R4449, 몸 #2225): 중식도와 국자를 든 주방장의 껍데기. 내려치기·휘두르기·두 번 치기·덮치기. 무기가 짧아 바짝 다가선다 */
 const COOK=Object.freeze({
  chop:Object.freeze({windup:.75,active:.14,recovery:1,k:1.1,from:0,to:2.5,lock:.2,step:.8,near:1.2,w:3.2,shape:Object.freeze({shape:'capsule',range:1.78,radius:.44,angle:.3})}),
@@ -142,10 +142,10 @@ const HEART=Object.freeze({
  crush:Object.freeze({windup:1.5,active:.14,recovery:2,k:2.3,from:0,to:3.9,lock:.42,step:1.7,near:1.3,w:1.8,shape:Object.freeze({shape:'capsule',range:2.21,radius:.72,angle:.5})})});
 /* 붉은 하이힐의 서윤(R4451, 몸 #2228): 구두 굽의 칼날로 내리찍기(chop)·돌려 차기(sweep)·실에 당겨졌다 풀리는 두 번 차기(twin)·온몸으로 날아 덮치기(crush). 닿는 거리는 몸 #2228 을 게임 키로 잰 값 */
 const HEEL=Object.freeze({
- chop:Object.freeze({windup:.75,active:.14,recovery:1,k:1.1,from:0,to:2.5,lock:.2,step:.8,near:1.1,w:3.2,shape:Object.freeze({shape:'capsule',range:1.69,radius:.44,angle:.3})}),
- sweep:Object.freeze({windup:1.05,active:.18,recovery:1.25,k:1.35,from:0,to:2.6,lock:.25,step:.75,near:1.25,w:2.6,shape:Object.freeze({shape:'arc',range:1.92,radius:.22,angle:1.35})}),
- twin:Object.freeze({windup:.85,active:.14,recovery:1.35,again:.55,k:.9,from:0,to:2.7,lock:.2,step:.65,near:1.4,w:2.6,shape:Object.freeze({shape:'capsule',range:1.95,radius:.38,angle:.3}),shape2:Object.freeze({shape:'capsule',range:1.8,radius:.42,angle:.3})}),
- crush:Object.freeze({windup:1.5,active:.14,recovery:2,k:2.3,from:0,to:3.9,lock:.42,step:1.7,near:1.15,w:1.8,shape:Object.freeze({shape:'capsule',range:1.85,radius:.72,angle:.5})})});
+ chop:Object.freeze({windup:.75,active:.14,recovery:1,k:1.1,from:0,to:2.5,lock:.2,step:.8,near:1.1,w:3.2,shape:Object.freeze({shape:'capsule',range:1.71,radius:.44,angle:.3})}),
+ sweep:Object.freeze({windup:1.05,active:.18,recovery:1.25,k:1.35,from:0,to:2.6,lock:.25,step:.75,near:1.25,w:2.6,shape:Object.freeze({shape:'arc',range:1.99,radius:.22,angle:1.35})}),
+ twin:Object.freeze({windup:.85,active:.14,recovery:1.35,again:.55,k:.9,from:0,to:2.7,lock:.2,step:.65,near:1.4,w:2.6,shape:Object.freeze({shape:'capsule',range:1.91,radius:.38,angle:.3}),shape2:Object.freeze({shape:'capsule',range:2.01,radius:.42,angle:.3})}),
+ crush:Object.freeze({windup:1.5,active:.14,recovery:2,k:2.3,from:0,to:3.9,lock:.42,step:1.7,near:1.15,w:1.8,shape:Object.freeze({shape:'capsule',range:1.9,radius:.72,angle:.5})})});
 /* 금고 장부감시자(R4453): 장부 내려찍기(chop)·추를 끌었다 쓸어 올리기(sweep)·금고문 밀치기 다음 장부(twin)·몸을 잠갔다 뛰어올라 추 내리꽂기(crush). 닿는 거리는 몸 #2230 을 게임 키로 잰 값 */
 const VAULT=Object.freeze({
  chop:Object.freeze({windup:.75,active:.14,recovery:1,k:1.2,from:0,to:2.5,lock:.2,step:.8,near:1.2,w:3.2,shape:Object.freeze({shape:'capsule',range:1.93,radius:.44,angle:.3})}),
@@ -219,7 +219,7 @@ const GUESS=[1.86,1.96,1.86,1.96,2.16];/* 새 몸을 받기 전 어림값 */
 /* 사몽의 보스 하나: f 가 네 동작 모두의 세기 */const dream=f=>last(four(GUESS,undefined,[.92,1.12,.75,1.95].map(k=>+(k*f).toFixed(3))));
 const BOSSES=Object.freeze({
  /* 4부(R4491). 불면귀는 잔상이 같은 자리를 한 번 더 치므로 한 대의 세기를 둘로 나눈다 */'l305-boss':last(four([2.27,2.26,2.25,2.21,2.31],undefined,[.84,1.02,.7,1.8])),'l301-boss':last(four(GUESS,undefined,[.76,.92,.62,1.6])),'mb-last302-v31231':last(four([1.94,1.86,2.16,1.87,1.87],undefined,[.72,.88,.6,1.55])),'l303-boss':last(echoed(four([2.16,2.12,2.28,2.09,2.06],undefined,[.44,.53,.57,.9]))),
- /* 5부(R4495) */'mb-kair04-v31231':last(four([2.38,2.42,2.37,2.32,2.4],undefined,[.62,.75,.5,1.3])),'kair-great-01':last(four(GUESS,undefined,[.62,.75,.5,1.3])),'kair-great-02':last(four(GUESS,undefined,[.57,.69,.46,1.2])),'kair-great-04':last(four(GUESS,undefined,[.62,.75,.5,1.3])),'kair-great-05':last(four(GUESS,undefined,[.57,.69,.46,1.2])),'mb-kair09-v31231':last(four(GUESS,undefined,[.57,.69,.46,1.2])),'kair-great-06':last(four(GUESS,undefined,[.62,.75,.5,1.3])),'kair-great-03':last(four(GUESS,undefined,[.62,.75,.5,1.3])),'k103-boss':last(four(GUESS,undefined,[.62,.75,.5,1.3])),
+ /* 5부(R4495) */'mb-kair04-v31231':last(four([2.38,2.42,2.37,2.32,2.4],undefined,[.62,.75,.5,1.3])),'kair-great-01':last(four([2.33,1.98,2.4,2.34,2.42],undefined,[.62,.75,.5,1.3])),'kair-great-02':last(four([2.38,2.22,2.12,2.31,2.19],undefined,[.57,.69,.46,1.2])),'kair-great-04':last(four([2.43,1.84,2.41,2.43,2.45],undefined,[.62,.75,.5,1.3])),'kair-great-05':last(four(GUESS,undefined,[.57,.69,.46,1.2])),'mb-kair09-v31231':last(four([2.15,1.84,2.13,2.08,1.8],undefined,[.57,.69,.46,1.2])),'kair-great-06':last(four(GUESS,undefined,[.62,.75,.5,1.3])),'kair-great-03':last(four(GUESS,undefined,[.62,.75,.5,1.3])),'k103-boss':last(four(GUESS,undefined,[.62,.75,.5,1.3])),
  /* 6부(R4504) */'mb-hando01':last(four(GUESS,undefined,[.43,.52,.35,.9])),'mb-hando02':last(four(GUESS,undefined,[.43,.52,.35,.9])),'mb-hando03':fore(four(GUESS,undefined,[.4,.48,.33,.84])),'h103-boss':last(four(GUESS,undefined,[.43,.52,.35,.9])),
  /* 8부(R4513) */'c101-mid':last(four(GUESS,undefined,[.31,.37,.25,.65])),'c102-boss':last(four(GUESS,undefined,[.31,.37,.25,.65])),'c105-mid':last(four(GUESS,undefined,[.34,.41,.28,.72])),'c106-mid':last(four(GUESS,undefined,[.31,.37,.25,.65])),'c103-boss':last(four(GUESS,undefined,[.29,.35,.24,.61])),'c104-boss':last(four(GUESS,undefined,[.32,.385,.26,.68])),'c103-mid':fore(four(GUESS,undefined,[.29,.35,.24,.61])),'c104-mid':fore(four(GUESS,undefined,[.32,.385,.26,.68])),
  /* 7부(R4508) */'mb-murder01':last(four(GUESS,undefined,[.38,.46,.31,.8])),'mb-murder02':last(four(GUESS,undefined,[.4,.48,.33,.84])),'murder04-mid':last(four(GUESS,undefined,[.36,.44,.3,.76])),'mb-murder03':fore(four(GUESS,undefined,[.35,.43,.3,.74])),'blue-executor':last(four(GUESS,undefined,[.32,.39,.27,.68])),
