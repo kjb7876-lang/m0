@@ -7,18 +7,19 @@
  * 바닥 예고는 없다. 끄기는 R3050 과 함께(storyworld.r3050.attacks). */
 (()=>{'use strict';
 const F=window.__STORYWORLD_BOSS_SCENES_R2951__,N=window.__STORYWORLD_SCENE_ATTACKS_R3050__,W=window.__STORYWORLD_SCENE_ATTACKS_R3051__?.kit,X=window.__STORYWORLD_SCENE_ATTACKS_R3052__?.kit;if(!F?.kit||!N?.kit||!W||!X||window.__STORYWORLD_SCENE_ATTACKS_R3054__)return;
-const Q=F.kit,{mix,ease,of,things,chime,clank,noise,rumble,whoosh}=Q,{now,hits,span,side,P}=N.kit,{snare,plunge,sweep,march,shut,aimer,borrow,crash}=W,{fang,rake,noose,stab}=X;
+const Q=F.kit,{mix,ease,of,things,chime,clank,noise,rumble,whoosh}=Q,{now,hits,span,side,P}=N.kit,{limb,snare,plunge,sweep,march,shut,aimer,borrow,crash}=W,{fang,rake,noose,stab}=X;
 const HIT=1.1,BLOW=.35,SX=Math.SQRT1_2,deep=(x,y)=>(x+y)*SX;
 
 /* 진자: 흔들리던 추가 매달린 자리째 영웅 머리 위로 옮겨 와 한쪽으로 높이 들렸다가, 서 있던 자리를 훑고 반대쪽으로 솟는다.
  * 좌우로만 지나가므로 앞이나 뒤로 비키면 된다. 둘째 추는 반대쪽에서 엇박자로 온다 */
 function swing(o){const A=now(),n=o.n??2,gap=o.gap??.46,LEN=o.len??5.2,TOP=LEN+.95,p=P(),list=of(things,o.lend).filter(q=>q.life===Infinity).sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y)).slice(0,n);if(list.length<n)return null;const T=[],first=side(list[0].x-p.x,list[0].y-p.y)<0?-1:1;
- list.forEach((q,i)=>{const at=HIT+i*gap,m=aimer(at-.32,i?.24:0),s=i%2?-first:first,home={...q},rod=q.rod,far=rod?.front;T.push(m);let done=false;
+ list.forEach((q,i)=>{const at=HIT+i*gap,m=aimer(at-.32,i?.24:0),s=i%2?-first:first,home={...q},rod=q.rod,far=rod?.front;T.push(m);let done=false;/* R4590 매단 자리는 천장에 박힌 채로 있다. 가는 줄이 팔뚝처럼 굵어져 길게 뻗으며 추를 휘두른다(추만 공중에서 따라다니지 않게) */const ends=limb?.on()&&rod?[rod.p[0],rod.p[3]].sort((a,b)=>b[1]-a[1]):null,root=ends&&[...ends[0]],L=root?limb.arm({aw:.7,aw1:.4,...o},i):null,thin=rod?.a;
   hits(at,BLOW,h=>Math.abs(side(h.x-m.x,h.y-m.y))<1.25&&Math.abs(deep(h.x-m.x,h.y-m.y))<(o.r??.68));
-  A.back.push(()=>{if(rod)rod.front=far;if(q.move===home.move)Object.assign(q,{...home,tint:q.tint});});
+  A.back.push(()=>{if(rod){rod.front=far;if(L?.[0])rod.a=thin;}if(q.move===home.move)Object.assign(q,{...home,tint:q.tint});});
   borrow(q,(v,dt,was)=>{const t=A.t;home.move?.(home,dt);const go=ease(span(t,i*.1,.6+i*.1)),pull=ease(span(t,at-.62,at-.3)),k=span(t,at-.27,at+.27),off=ease(span(t,at+.34,at+1)),g=go*(1-off),hold=1.02+.2*pull+Math.sin(t*46)*.012*pull,th=s*hold*Math.cos(k*Math.PI);
    /* 매달린 자리와 기울기를 섞고 추의 자리는 거기서 셈한다: 줄이 늘어나거나 끊겨 보이지 않는다 */
-   const h0=home.top||[was.x,TOP,was.y],top=[mix(h0[0],m.x,g),mix(h0[1],TOP,g),mix(h0[2],m.y,g)],a=mix(home.th??0,th,g),d=Math.sin(a)*LEN*SX;v.top=top;v.th=a;v.rot=a;v.x=top[0]+d;v.y=top[2]-d;v.h=top[1]-Math.cos(a)*LEN;v.s=mix(was.s,o.s??was.s,g);v.base=false;v.front=g>.5?null:was.front;if(rod)rod.front=v.front;
+   const h0=home.top||[was.x,TOP,was.y],top=[mix(h0[0],m.x,g),mix(h0[1],TOP,g),mix(h0[2],m.y,g)],a=mix(home.th??0,th,g),d=Math.sin(a)*LEN*SX;v.top=top;v.th=a;v.rot=a;v.x=top[0]+d;v.y=top[2]-d;v.h=top[1]-Math.cos(a)*LEN;if(L&&t>at+.3){const w=limb.aside([v.x,v.h,v.y],1.9*ease(span(t,at+.3,at+.4))*(1-span(t,at+.9,at+1)),-s);v.x=w[0];v.y=w[2];}v.s=mix(was.s,o.s??was.s,g);v.base=false;v.front=g>.5?null:was.front;if(rod)rod.front=v.front;
+   if(L?.[0]){rod.a=thin*(1-span(t,0,.15)*(1-span(t,at+.95,at+1.02)));limb.reach(L,root,[v.x-Math.sin(a)*v.s*.4*SX,v.h+Math.cos(a)*v.s*.4,v.y+Math.sin(a)*v.s*.4*SX],.1*g,.3*g*(1-span(t,at-.27,at)*(1-span(t,at,at+.27))),span(t,0,.15)*(1-span(t,at+.9,at+1.02)),s,1-span(t,at-.3,at-.16)*(1-span(t,at+.2,at+.5)));}
    if(!v.hiss&&t>=at-.27){v.hiss=true;whoosh(1.4);}},o.lit);q.hiss=false;
   m.done=()=>{if(done||A.t<at)return;done=true;crash(m.x,m.y,{v:.9,shake:.36,...o.hit});};});
  return{len:HIT+(n-1)*gap+1.05,sound:[[0,()=>o.pull?.()],[.5,()=>o.pull?.()]],tick(dt){for(const m of T){m.tick(dt);m.done();}}};}
