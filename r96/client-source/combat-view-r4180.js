@@ -78,6 +78,7 @@ ${B} footer :is(#manualBonusR274,.cv80off){visibility:hidden!important;opacity:0
 #cv80States{display:none}
 ${B} #cv80States{position:absolute;left:50%;bottom:calc(100% + 7px);transform:translateX(-50%);display:flex;gap:7px;align-items:flex-end;height:43px;pointer-events:none;z-index:4}
 ${B} #cv80States.lift{bottom:calc(100% + 28px)}/* EGO 단추 위의 '피해 ×2.7'(#r4230Ego)이 떠 있으면 그 위로 */
+${B} #r4230Ego{font-size:12.6px!important}/* 아래 띠 배율을 곱해 1080 에서 16픽셀 이상 */
 ${B}:is(.r376cine,.x2069card,.r3335Win) #cv80States{visibility:hidden}
 ${B} #cv80States .c{position:relative;width:30px;height:43px;flex:0 0 30px;--e:#d8b06a}
 ${B} #cv80States .c.bad{--e:#e2553f}

@@ -56,8 +56,8 @@ if(PHASE==='pc'){
  console.log('INFO 음악',JSON.stringify(await ev(()=>window.__mus)));
  // EGO 단추 위에 뜨는 '피해 ×2.7'(R4230, 아직 없으면 같은 모양으로 세워 본다)과 상태 줄이 겹치지 않고, 걷히면 제자리로 온다
  {const G=await ev(async()=>{const b=document.getElementById('egoBtn');let e=document.getElementById('r4230Ego'),made=!e;if(!e){e=document.createElement('span');e.id='r4230Ego';e.style.cssText='position:absolute;left:-14px;right:-14px;top:-17px;text-align:center;font:700 12px/1 serif;white-space:nowrap';e.textContent='피해 ×2.7';b.appendChild(e);}
-   const w=t=>new Promise(r=>setTimeout(r,t)),q=n=>{const r=n.getBoundingClientRect();return [r.left,r.top,r.right,r.bottom].map(Math.round);},row=document.getElementById('cv80States');e.style.display='';await w(500);const on={e:q(e),r:q(row)};e.style.display='none';await w(500);const off=q(row);if(made)e.remove();return {on,off};});
-  ok('EGO 단추 위의 피해 배율과 상태 줄이 겹치지 않고, 걷히면 내려온다',G.on.r[3]<=G.on.e[1]+1&&G.off[3]>G.on.r[3]+10,G);}
+   const w=t=>new Promise(r=>setTimeout(r,t)),q=n=>{const r=n.getBoundingClientRect();return [r.left,r.top,r.right,r.bottom].map(Math.round);},row=document.getElementById('cv80States');e.style.display='';await w(500);const on={e:q(e),r:q(row)};const F=window.__STORYWORLD_POWER_FLOW_R4230__;/* 진짜 글은 기세가 변할 때마다 스스로 다시 켜지므로, 손으로 감추지 말고 그 기능을 끄는 길로 걷는다 */if(F&&!made)F.set({show:false});else e.style.display='none';await w(700);const off=q(row),gone=e.style.display==='none';if(made)e.remove();else if(F)F.set({show:true});return {on,off,gone};});
+  ok('EGO 단추 위의 피해 배율과 상태 줄이 겹치지 않고, 걷히면 내려온다',G.on.r[3]<=G.on.e[1]+1&&G.off[3]>G.on.r[3]+10&&G.gone,G);}
  await ev(()=>{player.ego=0;player.storyStatus150=null;});await wait(900);let S2=await states()||[];for(let i=0;i<8&&S2.some(s=>/느린 걸음|EGO(?!×)/.test(s.name));i++){await wait(500);S2=await states()||[];}ok('끝난 상태는 줄에서 사라진다',!S2.some(s=>/느린 걸음|EGO(?!×)/.test(s.name)),S2);
  // 피해 숫자: 보스 얼굴·가슴(몸 가운데)을 덮지 않는다
  const N=await ev(async()=>{const e=__e,out=[];const body=()=>{const q=project(e.x,e.y),a=G4(e);return {x:q.x,h:a};};const G4=e=>{try{const c=__STORYWORLD_HIT_CENTER_R259__.centreOf(e);return project(e.x,e.y).y-c.top;}catch(_){return 0;}};
