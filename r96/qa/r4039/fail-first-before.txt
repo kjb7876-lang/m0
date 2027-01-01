@@ -1,0 +1,17 @@
+실패 mb-dist01: 싸우는 동안 그 몸 위를 비운다
+실패 mb-dist01: 예고 동안에도, 벤 뒤에도 비어 있다 Cannot read properties of null (reading 'k')
+실패 mb-dist02: 싸우는 동안 그 몸 위를 비운다
+실패 mb-dist02: 예고 동안에도, 벤 뒤에도 비어 있다 Cannot read properties of null (reading 'k')
+실패 mb-dist03: 싸우는 동안 그 몸 위를 비운다
+실패 mb-dist03: 예고 동안에도, 벤 뒤에도 비어 있다 Cannot read properties of null (reading 'k')
+실패 심지(R4036)가 옅어지는 자리도 그 보스의 몸이다 Cannot read properties of null (reading 'foe')
+실패 먹 자국은 벤 순간에만, 하나만 남는다
+실패 가슴의 흰 별도 벤 순간에만
+실패 먹과 공격 그림이 섞여 있으면 먹만 걷는다
+실패 받아치기 불꽃은 세 보스에서도 센다
+실패 벤 칼은 체력이 줄어든 것으로 안다(무대가 세지 않는 보스) Cannot read properties of null (reading 'k')
+실패 앞의 문지기 무대가 덜 꺼져 있어도 새 보스를 찾는다
+실패 같은 방에 빈 칸·죽은 몹이 섞여도 찾는다
+실패 보스가 바뀌면 몸 크기도 바뀐다 Cannot read properties of null (reading 'x')
+실패 게임에 싣는 벌과 원본이 같고, 자동 검사에 들어 있다
+R4039 CPU 13/29
