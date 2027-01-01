@@ -111,8 +111,8 @@ const ACTS={
  ep1b05:{
   N:9,lift:0,liftTo:0,
   /* R4450: 정본 [17 · ep1b05] 실과 그 실을 쥔 손은 서윤의 것. 앞서 같은 무대를 쓰는 무대감독 때는 막과 웃는 객석과 조명만 */early(){return Q.S.e?.nativeId===Q.S.D.also;},
-  hand(){const e=Q.S.e;return[e.x-1.15,3.75+this.lift+Math.sin(this.beat*1.1)*.07,e.y-1.15];},
-  line(i){const e=Q.S.e,[x,h,y]=this.hand(),t=i/(this.N-1)-.5,f=Math.round((t+.5)*3)/3-.5,ux=.7071;return[V(x+f*1.15*ux+.05,h-1.15+Math.abs(f)*.2,y-f*1.15*ux+.05),V(x+(f*.7+t*.5)*ux+.2,mix(h,2.2,.62),y-(f*.7+t*.5)*ux+.2),V(e.x-.36+t*1.15*ux,2.35-Math.abs(t)*.3,e.y-.36-t*1.15*ux),V(e.x-.2+t*.72*ux,1.75-Math.abs(t)*.7,e.y-.2-t*.72*ux)];},
+  /* R4451: 실이 뒤로 당기면 손이 물러나 치켜들고, 느슨하면 내려온다 */hand(){const e=Q.S.e,g=Q.S.tug||0;return[e.x-1.15-g*.5,3.75+this.lift+g*.45+Math.sin(this.beat*1.1)*.07,e.y-1.15-g*.5];},
+  line(i){const e=Q.S.e,[x,h,y]=this.hand(),t=i/(this.N-1)-.5,sg=Math.max(0,-(Q.S.tug||0))*.75,f=Math.round((t+.5)*3)/3-.5,ux=.7071;return[V(x+f*1.15*ux+.05,h-1.15+Math.abs(f)*.2,y-f*1.15*ux+.05),V(x+(f*.7+t*.5)*ux+.2,mix(h,2.2,.62)-sg,y-(f*.7+t*.5)*ux+.2),V(e.x-.36+t*1.15*ux,2.35-Math.abs(t)*.3-sg*.9,e.y-.36-t*1.15*ux),V(e.x-.2+t*.72*ux,1.75-Math.abs(t)*.7,e.y-.2-t*.72*ux)];},
   thread(i,o={}){return strand({p:this.line(i),row:Q.S.D.K.thread,w:.13,rep:.7,sway:0,speed:4.6,add:.12,kind:'thread',i,front:0,...o});},
   mask(i,o={}){const a=(i-3.5)*.42,[x,y]=around(a,4.9+(i%2)*.5);return thing({x,y,h:1.2+back(a)*.55+(i%2)*.7,cell:(i+this.sad)%4===1||this.sad>1&&i%2?Q.S.D.C.tear:Q.S.D.C.smile,s:.94,rot:(i%2?1:-1)*.07,bob:.07,in:.3,tint:[.86,.76,.78],kind:'mask',i,...o});},
   /* 막: 가운데서 양옆으로 열린다 */

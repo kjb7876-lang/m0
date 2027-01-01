@@ -6,12 +6,13 @@
  *  metro 메트로놈 · 폐기주방 감독(R4449): 정해진 조리 순서(내려치기·휘두르기·두 번 치기)를 같은 박으로 셋 치고, 넷째 박은 늘 비어 있다. 박마다 쇠 두드리는 소리. 정본에 이름이 없는 중간보스라 그 지역의 글(모양이 조금만 흐트러져도 버려짐)에서.
  *  feast 탐식 · 베엘제붑(R4449): 칠 때마다 둘레의 음식을 하나 삼켜 부풀고 그만큼 굼떠진다. 셋을 삼키면 위장이 한꺼번에 토해 내고, 홀쭉해져 오래 빈다. 정본 "주방은 거대한 위장으로 변했다".
  *  spot  조명 · 심장빛 무대감독(R4450): 무대 등 둘이 비추는 자리만 본다. 불빛은 영웅보다 느리게 따라오고, 예고가 시작되면 거의 멈춘다. 불빛 밖의 영웅은 치지 못하고 깊이 베인다. 정본에 이름이 없는 중간보스라 그 지역의 글(붉은 조명 아래 끝없는 무대)에서.
+ *  tug   밀당 · 붉은 하이힐의 서윤(R4451): 두어 번 치면 등에 이어진 실이 뒤로 멀리 끌어간다. 거기서 팽팽해진 실이 확 당겨 영웅에게 날려 보내고(덮치기), 그 뒤 느슨해져 오래 빈다. 정본 "그녀를 멀리 밀어냈다가 사랑을 내세워 다시 불렀고".
  * boss-duel-r4093.js 가 묻는다: of(key) → 싸움 하나의 특성 { tick 쉬는 동안(참이면 이번 장면은 특성이 쥔다) · shape 이번 동작의 때 · after 다음까지 쉬는 때 · taken 받는 피해 · aim 겨눌 각 · turn 몸 돌리는 빠르기 · lazy 지금 빈틈인가 · hollow 아무것도 못 치는 때 · busy 이어 치는 중인가 · pick 다음 동작 · parried · leave }.
  * 피해·체력은 안 건드린다. 끄기: localStorage 'storyworld.r4448.trait'='off' */
 (()=>{'use strict';
 if(typeof window==='undefined'||window.__STORYWORLD_BOSS_TRAIT_R4448__)return;
 const KEY='storyworld.r4448.trait',G=(f,d)=>{try{const v=f();return v===undefined?d:v;}catch(_){return d;}},T=()=>G(()=>time,0);
-let on=G(()=>localStorage.getItem(KEY),null)!=='off',lastError=null,now=null;const stats={beats:0,eaten:0,spews:0,postponed:0,bursts:0,knocked:0,errors:0},fail=e=>{stats.errors++;lastError=String(e?.stack||e).slice(0,300);};
+let on=G(()=>localStorage.getItem(KEY),null)!=='off',lastError=null,now=null;const stats={tugs:0,beats:0,eaten:0,spews:0,postponed:0,bursts:0,knocked:0,errors:0},fail=e=>{stats.errors++;lastError=String(e?.stack||e).slice(0,300);};
 const arc=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a)),kit=()=>{const Q=window.__STORYWORLD_BOSS_SCENES_R2951__?.kit;return Q?.S&&Q.S.e===now?.e?Q:null;};
 const RULE=Object.freeze({
  /* max 몇까지 쌓나 · lazy 미루는 때(초) · odds 친 뒤에 미룰 몫 · quick 이어 칠 때 사이 · cut 이어 칠 때 남기는 빈틈 · tired 마지막 뒤에 더 비는 때 · knock 하나를 떨어뜨리는 피해(최대 체력의 몫) */
@@ -23,7 +24,9 @@ const RULE=Object.freeze({
  /* max 몇까지 삼키나 · grow 하나에 커지는 몫 · drag 하나에 길어지는 빈틈(초) · spew 토하는 때 · thin 토한 뒤 비는 때 · small 홀쭉한 몸 */
  feast:Object.freeze({max:3,hunger:.6,grow:.07,drag:.16,spew:1.9,thin:1.7,small:.93}),
  /* pace 불빛이 따라오는 빠르기(초당 칸, 국면마다) · wind 예고하는 동안 · find 묶인 영웅을 찾을 때 · r 불빛의 반지름 · deep 불빛 밖에서 벤 몫 */
- spot:Object.freeze({pace:[1.5,2,2.5],wind:.35,find:16,r:1.35,deep:2.7})});
+ spot:Object.freeze({pace:[1.5,2,2.5],wind:.35,find:16,r:1.35,deep:2.7}),
+ /* every 몇 번 치면 끌려가나 · far 끌려가 서는 거리(칸) · out 끌려가는 때, hold 팽팽히 버티는 때 · quick 첫 치기 뒤 쉬는 몫 · step 당겨져 나아가는 거리 · slack 느슨해 더 비는 때 */
+ tug:Object.freeze({every:[3,2,1],far:4,out:.45,hold:.2,quick:.4,step:3.2,slack:.75})});
 
 const TRAITS={
  pile(S,C){const v={n:0,chain:0,slackTo:0,dealt:0},P=RULE.pile,slack=()=>v.slackTo-T();
@@ -63,8 +66,19 @@ const TRAITS={
     L.move=()=>{go();if(!b)return;const w=pts();for(let k=0;k<4;k++)for(let j=0;j<3;j++)b.p[k][j]=w[k][j];b.a+=((kit()?(lit()?.42:.26):0)-b.a)*.14;const M=kit();if(M){const z=M.seat();M.S.spot=[v.x-z.x,v.y-z.y];}};}};
   return{kind:'spot',v,
    tick(){go();show();if(lit())return false;/* 불빛 밖은 보이지 않는다: 비추는 자리를 본 채 기다린다 */S.e.state='idle';S.e.moving=false;S.e.direction=facing(v.x-S.e.x,v.y-S.e.y);return true;},
-   aim:()=>(go(),Math.atan2(v.y-.15-S.e.y,v.x-S.e.x)),turn:1.4,shape:(k,m)=>m,after:r=>r,taken:()=>(go(),lit()?null:P.deep),parried(){},
+   aim:()=>(go(),Math.atan2(v.y-.15-S.e.y,v.x-S.e.x)),seek(){return this.aim();},turn:1.4,shape:(k,m)=>m,after:r=>r,taken:()=>(go(),lit()?null:P.deep),parried(){},
    leave(){const Q=kit();if(Q){Q.S.spot=null;for(const q of Q.things)if(q.kind==='r4450-lamp'&&q.life===Infinity){q.life=q.age+.4;q.out=.4;}for(const q of Q.strands)if(q.kind==='r4450-beam'&&q.life===Infinity)q.life=q.age+.3;}v.x=G(()=>player.x,v.x);v.y=G(()=>player.y,v.y);v.t=T();},inspect:()=>(go(),{light:[v.x,v.y],lit:lit(),speed:speed()})};},
+
+ tug(S){const P=RULE.tug,v={n:0,away:0,pull:false,a:null,b:null,slack:0,z:0,t:T()},ease=k=>{k=Math.max(0,Math.min(1,k));return k*k*(3-2*k);};
+  /* 어디로 끌려가나: 영웅의 반대쪽으로 far 칸. 벽이 막으면 옆으로 비켜 찾는다 */const goal=()=>{const p=player,e=S.e,a0=Math.atan2(e.y-p.y,e.x-p.x);for(const f of[P.far,P.far-.6])for(const o of[0,.45,-.45,.9,-.9,1.4,-1.4]){const x=p.x+Math.cos(a0+o)*f,y=p.y+Math.sin(a0+o)*f;let ok=true;for(let k=1;k<=6&&ok;k++)ok=!G(()=>blocked(e.x+(x-e.x)*k/6,e.y+(y-e.y)*k/6,.5),true);if(ok)return[x,y];}return null;};
+  /* 실과 그 실을 쥔 손(R2956 ep1b05)이 읽는 값: 1 뒤로 당김, -1 느슨함 */const show=()=>{const Q=kit(),t=T(),dt=Math.max(0,Math.min(.1,t-v.t));v.t=t;if(v.pull&&S.atk?.n>0)v.slack=t+.5;const w=v.away?1:v.slack>t?-1:v.pull?.5:0;v.z+=(w-v.z)*(1-Math.exp(-dt*9));if(Q)Q.S.tug=v.z;},pluck=(a,n)=>{const Q=kit();if(Q)G(()=>{for(const s of Q.strands)if(s.kind==='thread')Q.pluck(s,a);Q.chime(n,.5);Q.noise(.12,.3,3200,700);});};
+  return{kind:'tug',chains:true,v,
+   tick(){show();if(!v.away)return false;const t=T(),e=S.e,k=(t-v.away)/P.out,w=ease(k),x=v.a[0]+(v.b[0]-v.a[0])*w,y=v.a[1]+(v.b[1]-v.a[1])*w;/* 한 번에 건너뛰지 않게 조금씩만 옮긴다 */const dx=x-e.x,dy=y-e.y,l=Math.hypot(dx,dy),r=l>.34?.34/l:1;if(l>1e-4&&!G(()=>blocked(e.x+dx*r,e.y+dy*r,.5),true)){e.x+=dx*r;e.y+=dy*r;}e.state='idle';e.moving=false;e.direction=facing(player.x-e.x,player.y-e.y);
+    if(t-v.away<P.out+P.hold)return true;v.away=0;v.pull=true;S.rest=t;pluck(.09,6);return false;},
+   pick:()=>v.pull?'crush':null,shape(k,m){show();return v.pull&&k==='crush'?{...m,step:P.step,recovery:m.recovery+P.slack}:m;},
+   after(rest){if(v.pull){v.pull=false;v.n=0;stats.tugs++;return rest;}if(++v.n<(P.every[S.stage]??2))return T()+(rest-T())*P.quick;const b=goal();if(!b){v.n=0;return rest;}v.a=[S.e.x,S.e.y];v.b=b;v.away=T();pluck(.07,2);return T()+P.out+P.hold+.1;},
+   /* 둘레의 줄이 영웅을 묶으면 끌려가던 것을 멈추고 친다 */bound(){v.away=0;v.pull=false;v.n=0;return null;},taken:()=>null,busy:()=>!!v.away||v.pull,parried(){v.n=0;v.away=0;v.pull=false;v.slack=T()+1.2;},leave(){v.n=0;v.away=0;v.pull=false;v.slack=0;const Q=kit();if(Q)Q.S.tug=0;},
+   inspect:()=>(show(),{n:v.n,away:!!v.away,pull:v.pull})};},
 
  feast(S){const P=RULE.feast,v={n:0,spewTo:0,thinTo:0,size:1,t:T()},thin=()=>v.spewTo>T()?0:Math.max(0,v.thinTo-T());
   /* 삼키는 음식은 그 장면의 것(고기·접시). 입으로 빨려 들어간다 */const eat=()=>{const Q=kit();if(!Q)return;const C=Q.S.D.C;for(let i=0;i<3;i++){const a=Math.random()*6.28,r=2.2+Math.random()*.9;Q.thing({x:S.e.x+Math.cos(a)*r,y:S.e.y+Math.sin(a)*r,h:.5,cell:[C.food,C.plate,C.meat][i],s:i===2?.5:.62,rot:0,spin:(i-1)*5,in:.08,life:.62,out:.1,kind:'r4449-eat',i,move:(q,dt)=>{const k=1-Math.exp(-dt*(3+q.age*16));q.x+=(S.e.x-q.x)*k;q.y+=(S.e.y-q.y)*k;q.h+=(1.5-q.h)*k;}});}G(()=>Q.noise(.14,.5,520,120));};
@@ -76,7 +90,7 @@ const TRAITS={
    /* 장식 공격이 시작되면 */spewed(){if(!v.full)return;v.full=false;v.n=0;stats.spews++;v.spewTo=T()+P.spew;v.thinTo=v.spewTo+P.thin;S.rest=Math.max(S.rest,v.thinTo+.2);},
    taken:()=>null,lazy:()=>thin()>0,hollow:()=>v.thinTo>T(),busy:()=>false,parried(){},leave(){v.n=0;v.full=false;v.spewTo=v.thinTo=0;},inspect:()=>({fed:v.n,thin:thin()})};}};
 /* 보스 이름표 → 특성 */
-const WHO=Object.freeze({'b02-boss':'pile','b03-boss':'gaze','mb-ep1b04':'metro','b04-boss':'feast','mb-ep1b05':'spot'});
+const WHO=Object.freeze({'b02-boss':'pile','b03-boss':'gaze','mb-ep1b04':'metro','b04-boss':'feast','mb-ep1b05':'spot','b05-boss':'tug'});
 function of(S,key){now=null;if(!on)return null;const k=WHO[key];if(!k)return null;try{const t=TRAITS[k](S);now={e:S.e,t};return t;}catch(e){fail(e);return null;}}
 const set=v=>{on=!!v;G(()=>localStorage.setItem(KEY,on?'on':'off'));if(!on)now=null;return on;};
 window.__STORYWORLD_BOSS_TRAIT_R4448__=Object.freeze({revision:'R4448',RULE,WHO,of,set,fail,/* 지금 몸의 크기(없으면 1) */swell:e=>on&&now?.e===e&&now.t.size&&e.hp>0?G(()=>now.t.size(),1):1,inspect:()=>({on,trait:now?.t.kind||null,...stats,...(now?.t.inspect()||{}),lastError})});
