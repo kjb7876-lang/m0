@@ -180,7 +180,7 @@
  const finishBase=finishEncounter;finishEncounter=function(...a){if(hospital(room)&&state()){settle();return;}return finishBase.apply(this,a);};
  const killBase=killEnemy;killEnemy=function(...a){const result=killBase.apply(this,a);if(hospital(room)&&state())settle();return result;};
  const blockedBase=blocked;blocked=function(x,y,r=.27,where=room){
-  const s=state(where);if(hospital(where)&&s){for(const id of ['door-0','door-2']){const d=door(id,where);if(d&&!doorPhaseOpen(id,s)&&Math.abs(x-d.x)<d.width/2+r&&Math.abs(y-d.y)<d.depth/2+r)return true;}}
+  const s=state(where);if(hospital(where)&&s){for(const id of ['door-0','door-2']){const d=door(id,where);if(d&&Math.abs(x-d.x)<d.width/2+r&&Math.abs(y-d.y)<d.depth/2+r&&!doorPhaseOpen(id,s))return true;}}
   return blockedBase.apply(this,arguments);
  };
  const nativeDoors=window.__STORYWORLD_WORLD_R74__;
@@ -275,5 +275,5 @@
    let ok=true;try{if(typeof findPath==='function'&&dd>1)ok=findPath(player,{x,y},room,.31).length>0;}catch(_){ok=false;}if(ok){best={x,y};bd=dd;}}
   const goal=best?{kind:'objective',id:'hospital-exit-r239',point:best,reach:1.2,label:s.phase==='done'?'주사실 문 · 다음 기억으로':'주사실 문 앞 '+(typeof KR291!=='undefined'&&KR291?KR291.i:'C')+' · 다음 기억으로'}:null;exitGoalCache={room,at:time,goal};return goal;}
  (function armExitGoal(n){try{const O=window.__STORYWORLD_OBJECTIVES_R75__;if(O&&!O.__r239){window.__STORYWORLD_OBJECTIVES_R75__=Object.freeze({...O,__r239:true,goal(...a){try{const g=exitGoal();if(g)return g;}catch(_){}return O.goal.apply(this,a);}});}}catch(_){}if(n<40&&typeof setTimeout==='function')setTimeout(()=>armExitGoal(n+1),250);})(0);
- window.__STORYWORLD_HOSPITAL_MAZE_PROGRESSION__=Object.freeze({revision:'hospital-maze-progression-r2',seed,clean,settle,inspect:()=>({state:state()?copy(state()):null,ordinary:room?.enemies?.filter(ordinary).map(e=>({id:e.id,elite:e.mazeEliteR2===true,route:e.mazeRouteR1,x:e.x,y:e.y,hp:e.hp,maxHp:e.maxHp}))||[],bosses:room?.enemies?.filter(e=>e.boss||e.midboss).map(e=>({id:e.id,hp:e.hp,maxHp:e.maxHp,spawnState:e.spawnState}))||[],events:[...events],browserVerified:false,GPUVerified:false,finalBossId:FINAL_ID})});
+ window.__STORYWORLD_HOSPITAL_MAZE_PROGRESSION__=Object.freeze({revision:'hospital-maze-progression-r2',seed,clean,settle,inspect:()=>({/* R4075: 길찾기가 장면마다 단계만 묻는다 → 몹 명단은 읽을 때 만든다 */get state(){return state()?copy(state()):null;},get ordinary(){return room?.enemies?.filter(ordinary).map(e=>({id:e.id,elite:e.mazeEliteR2===true,route:e.mazeRouteR1,x:e.x,y:e.y,hp:e.hp,maxHp:e.maxHp}))||[];},get bosses(){return room?.enemies?.filter(e=>e.boss||e.midboss).map(e=>({id:e.id,hp:e.hp,maxHp:e.maxHp,spawnState:e.spawnState}))||[];},get events(){return[...events];},browserVerified:false,GPUVerified:false,finalBossId:FINAL_ID})});
 })();

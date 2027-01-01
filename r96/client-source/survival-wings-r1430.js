@@ -366,7 +366,7 @@ function drawWing(p){const x=X;if(!x||x.room!==G(()=>room,null))return;const t=n
 function labelScope(p,fn){const c=G(()=>ctx,null);if(c&&typeof c.scope==='function')return c.scope({id:'r1430-label:'+p.r1430+':'+(p.r1430Side||''),kind:'r1430label',x:p.x,y:p.y,groundAligned:false,alive:false},fn);return fn();}
 
 // ── 안내(HUD 글·본진 상태 막대·포탈 방향) ──
-const titleNow=()=>{const S=X&&X.S;if(!S)return '';const sid=S.ids[S.i];return String(G(()=>window.__STORYWORLD_SURVIVAL_SAMONG_R1006__.stage(sid).title,null)||G(()=>regionById[sid].title,'')||'');};
+const titleNow=()=>{const S=X&&X.S;if(!S)return '';const sid=S.ids[S.i];return String(G(()=>window.__STORYWORLD_SURVIVAL_SAMONG_R1006__.stage(sid)?.title,null)||G(()=>regionById[sid]?.title,'')||'');};
 function hudText(){const x=X;if(!x)return '';if(x.duel){const sd=x.duel.side||'E';return '일기토 · '+x.duel.name+' · '+PORTAL_LOOK[sd].side.slice(0,1)+' 구역 '+(x.duel.idx+1)+' / '+(LISTS[sd]||EAST).length;}
  const w=x.w,up=x.nests.filter(n=>nestUp(n,w.done)).length,ph=Number.isFinite(x.regionAt)?'정화 완료':w.phase==='spawn'?'몰려오는 적':w.phase==='fight'?'남은 적 정리':'숨 고르기 '+Math.max(0,Math.ceil(w.rest))+'초';
  return '본진 방어 · '+titleNow()+' · 물결 '+w.n+(SG()?' '+SG().label(w.n):'')+' · '+ph+' · 둥지 '+up+'/4'+((()=>{const op=sidesNow(x).filter(k=>k.open);return op.length?' · '+(op.length>1?op.map(k=>(PORTAL_LOOK[k.side]||PORTAL_LOOK.E).side.slice(0,1)).join('·')+' 문 열림(~'+op[0].closesAt+')':(PORTAL_LOOK[op[0].side]||PORTAL_LOOK.E).side+' 문 열림(물결 '+op[0].closesAt+'까지)'):'';})());}/* R1508b: 열린 쪽을 모두 */

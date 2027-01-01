@@ -1186,9 +1186,10 @@ function interiorProps(rm,cfg){if(prefs.unify===false||!rm||!Array.isArray(rm.pr
 function dimRoofs(r){if(prefs.unify===false)return 0;let k=0;r.spatialRoot.traverse(o=>{if(!/roof/i.test(o.name||''))return;for(const m of Array.isArray(o.material)?o.material:[o.material]){if(m?.color&&!m.userData?.r219Dim){m.color.multiplyScalar(.45);m.userData.r219Dim=true;k++;}}});if(k)stats.roofDimmed=(stats.roofDimmed||0)+k;return k;}
 let dimTick=0;
 // 엔진이 매 프레임 visible 을 다시 켜는 메시가 있어(벽 가림·R188) 레이어를 비워 숨긴다(원래 레이어는 기억했다가 되돌린다).
-function hideNative(r){let n=0;r.spatialRoot.traverse(o=>{if(o===r.spatialRoot||o.userData?.r204||o.name==='r204-cave'||o.parent?.name==='r204-cave')return;
+/* R4075: 그리기마다(한 장면에 네 번 넘게) 모든 메시의 이름을 다시 보던 것 → 가리지 않아도 되는 이름은 기억해 두고, 이름·바다 틈·가장자리 설정이 바뀌면 다시 본다. 이미 가린 것은 바로 넘긴다 */
+function hideNative(r){let n=0;const how=(r.__r204?.roof?1:0)|(prefs.edge!==false?2:0);r.spatialRoot.traverse(o=>{if(o.r4075Name===o.name&&o.r4075How===how||o.userData?.r204Mask!=null)return;if(o===r.spatialRoot||o.userData?.r204||o.name==='r204-cave'||o.parent?.name==='r204-cave')return;
  const seaOpening=!!r.__r204?.roof&&/^regional-backdrop:last301:/.test(o.name||'');
- if((seaOpening||HIDE.test(o.name||'')||prefs.edge!==false&&o.name==='r100-hedge-top')&&o.userData.r204Mask==null){o.userData.r204Mask=o.layers.mask;o.layers.mask=0;n++;}});stats.hidden+=n;r.__r204Hidden=true;}
+ if((seaOpening||HIDE.test(o.name||'')||prefs.edge!==false&&o.name==='r100-hedge-top')&&o.userData.r204Mask==null){o.userData.r204Mask=o.layers.mask;o.layers.mask=0;n++;}else{o.r4075Name=o.name;o.r4075How=how;}});stats.hidden+=n;r.__r204Hidden=true;}
 function restoreNative(r){r.spatialRoot.traverse(o=>{if(o.userData?.r204Mask!=null){o.layers.mask=o.userData.r204Mask;delete o.userData.r204Mask;}});r.__r204Hidden=false;}
 function heroUniform(r,frame){const U=r.__r204U;if(!U)return;const h=frame.entities?.find(e=>e.hero);if(!h){U.r204Hero.value.w=0;return;}
  const v=new r.T.Vector3(h.x,.9,h.y).project(r.camera);U.r204Hero.value.set(v.x,v.y,v.z,1);const el=r.renderer.domElement;U.r204Aspect.value=el.width/Math.max(1,el.height);
@@ -1197,7 +1198,10 @@ function heroUniform(r,frame){const U=r.__r204U;if(!U)return;const h=frame.entit
 // R213(Codex #134): 풀 덤불·나무는 SpriteMaterial 이라 R24 시야 마스크(attachSight24 은 메시 재질만)를 받지 않아 시야 밖에서도 보였다.
 //  → 시야가 켜져 있으면 12장면마다 각 그림의 바닥 점이 보이는지(SIGHT24.pointVisible) 물어 안 보이면 레이어를 끈다(엔진이 visible 을 되살리므로 layers.mask 로).
 let sightTick=0;function spriteSight(st){try{const S=window.__STORYWORLD_SIGHT24__,on=!!S?.enabled;if(!st?.group)return;if(on&&(++sightTick%12))return;
- for(const g of st.group.children){if(g.name!=='r212-tufts'&&g.name!=='r204-trees')continue;for(const sp of g.children){const want=!on||S.pointVisible(sp.position.x,sp.position.z)?4:0;if(sp.layers.mask!==want)sp.layers.mask=want;}}}catch(e){fail(e);}}
+ /* R4076: 풀 덤불은 지역에 수백 개인데 보이는 것은 곁의 몇십 개다. 안 보이는 것은 가지(children)에서 떼어 두어, 화면마다 여러 번 도는 자리 계산·훑기가 건너뛰게 한다. 모두는 r4076All 이 안다(차례 그대로). 나무는 숲(R481)이 모두 봐야 해서 떼지 않는다 */
+ for(const g of st.group.children){if(g.name!=='r212-tufts'&&g.name!=='r204-trees')continue;const all=g.name==='r212-tufts'?g.r4076All||(g.r4076All=new Set()):null,near=[];if(all)for(const sp of g.children)all.add(sp);
+  for(const sp of all||g.children){if(all&&sp.parent!==g){all.delete(sp);continue;}const want=!on||S.pointVisible(sp.position.x,sp.position.z)?4:0;if(sp.layers.mask!==want)sp.layers.mask=want;if(want)near.push(sp);}
+  if(all&&(near.length!==g.children.length||near.some((sp,i)=>sp!==g.children[i])))g.children=near;}}catch(e){fail(e);}}
 // R412: 방에 들어온 뒤 R412 가 조형물을 벽에서 빼거나(보이는 발 자리) 등불을 솎거나 장식을 숨기면 발밑 그늘도 다시 깐다(그늘 판만 새로 — 지형은 그대로)
 function shadowKey(rm){let k=String(rm?.props?.length||0);try{const s=window.__STORYWORLD_PROPS_TIDY_R412__?.inspect?.().stats;if(s)k+=':'+s.unwalled+':'+s.hidden+':'+s.lampsRemoved;}catch(_){}return k;}
 function shadowSync(r,st,frame){try{const rm=roomOf(frame);if(!rm||!st?.group)return;const k=shadowKey(rm);if(st.shadowKey===k)return;st.shadowKey=k;

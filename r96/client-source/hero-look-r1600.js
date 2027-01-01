@@ -11,6 +11,8 @@
 const host=typeof window==='undefined'?globalThis:window;
 if(host.__STORYWORLD_HERO_LOOK_R1600__)return;
 const {min,max,hypot,exp,abs,PI}=Math,clamp=(v,a,b)=>v<a?a:v>b?b:v;
+// R4350 둘레선(먹선과 바깥 옅은 테)은 그리지 않는다(사용자 2026-12-31 "모두 빼기"). 먹선만 빼면 옅은 테가 흰 오려 붙인 자국처럼 남아 둘을 함께 뺐다. 되돌리기: localStorage storyworld.r4350.outline='on' 뒤 새로 고침
+const OUTLINE=(()=>{try{return host.localStorage.getItem('storyworld.r4350.outline')==='on';}catch(_){return false;}})();
 const HEROES=Object.freeze({
  slayer:Object.freeze({rim:[.99,.55,.50],ink:[.075,.028,.030],pale:[.80,.66,.56],glow:[1.25,.16,.12],edge:[1,.88,.78],cool:[.13,.17,.25],lit:[1.13,1.08,1.02],shade:[.60,.55,.62],lift:.30,sat:1.04,
   reach:[-.31,1.48],trail:Object.freeze({r0:.78,r1:1.46,dark:[.30,.01,.02],main:[.90,.06,.08],hot:[1,.82,.70],life:.13,a:.60,ink:Object.freeze({sheet:'assets/r3351/slash/slayer.webp',r0:.16,r1:1.50,ink:[.20,.0,.115],edge:[1.,.16,.12],life:.21,wash:.12/* 풀밭의 초록이 비쳐 올리브색이 되던 것: 먹에 검붉은 자줏빛을 섞고, 붉은 비침은 옅게 */})}),body:Object.freeze({parry:Object.freeze({out:28,yaw:0}),alive:Object.freeze({tip:1.48})/* 늘어뜨린 칼끝이 땅에 묻히지 않게(R2582) */,regrip:.115,twin:true/* 양날 대검: 반 바퀴 돌려 쥐어도 같은 칼(R2589) */,heavy:Object.freeze({w:11,z:.42,kick:.44,most:3.9,rest:.70,face:[.195,.03,.37]/* 세워 든 칼이 얼굴 앞에 오면 이만큼 비킨다 */})/* 대검의 무게: 꺾을 때 칼끝이 늦게 따라온다 */,coat:Object.freeze({hem:Object.freeze([48,45,42,39])})})}),
@@ -181,7 +183,7 @@ vec3 dec(vec3 c){return mix(pow((c+.055)/1.055,vec3(2.4)),c/12.92,vec3(lessThanE
 void main(){gl_FragColor=vec4(dec(uC),uA);
 #include <colorspace_fragment>
 }`});
- m.userData.r1305Ink=true;m.userData.r1600=true;const s=mesh.isSkinnedMesh?new T.SkinnedMesh(mesh.geometry,m):new T.Mesh(mesh.geometry,m);s.name=name;if(mesh.isSkinnedMesh){s.bind(mesh.skeleton,mesh.bindMatrix);s.bindMode=mesh.bindMode;}s.frustumCulled=false;s.castShadow=s.receiveShadow=false;s.position.copy(mesh.position);s.quaternion.copy(mesh.quaternion);s.scale.copy(mesh.scale);s.renderOrder=mesh.renderOrder+order;s.layers.mask=mesh.layers.mask;s.userData.r1055Skip=s.userData.r451=true;mesh.parent.add(s);return s;}
+ m.userData.r1305Ink=true;m.userData.r1600=true;const s=mesh.isSkinnedMesh?new T.SkinnedMesh(mesh.geometry,m):new T.Mesh(mesh.geometry,m);s.name=name;if(mesh.isSkinnedMesh){s.bind(mesh.skeleton,mesh.bindMatrix);s.bindMode=mesh.bindMode;}s.frustumCulled=false;s.castShadow=s.receiveShadow=false;s.position.copy(mesh.position);s.quaternion.copy(mesh.quaternion);s.scale.copy(mesh.scale);s.renderOrder=mesh.renderOrder+order;s.layers.mask=mesh.layers.mask;s.userData.r1055Skip=s.userData.r451=true;s.visible=OUTLINE;mesh.parent.add(s);return s;}
 // ── 칼 궤적 ── 칼날 안쪽·끝 두 점의 지난 자리를 이어 만든 띠(세계 좌표, 모델 크기 1)
 // 먹 칼바람(R1618): 게임에 있던 먹 초승달 그림(R2130)을 곧게 편 띠를, 칼이 쓸고 간 자리 전체에 깐다. 가로 = 지난 시간(왼쪽이 칼날), 세로 = 칼 안쪽에서 칼끝, 네 줄 = 마르는 차례
 //  R3351: 영웅마다 제 색과 재질로 뽑은 띠(ink.sheet, 512x256)가 있으면 그것을 색까지 그대로 입힌다. 자리와 마르는 차례는 같다. slashfx(MIT)로 만들었다(tools/r3350)
@@ -436,7 +438,7 @@ function mount(T,model,motionBuf,id,opt={}){const cfg=HEROES[id],RIG=host.__STOR
   // 먹선 두께(화면 픽셀 → 잘린 좌표). k 는 화면이 작을 때 줄이는 배율
   screen(w,h,k=1){U.uPx.value.set(2*k/w,2*k/h);},
   fade(a){const solid=a>=.98;veil(!solid&&a>.02);if(opt.over)for(const m of mats){m.opacity=a;m.depthWrite=solid;}if(shade)shade.mesh.material.uniforms.uA.value=a;
-   for(const s of shells){const m=s.material,t=!!opt.over||!solid;m.uniforms.uA.value=a;m.depthWrite=solid;if(m.transparent!==t){m.transparent=t;m.needsUpdate=true;}s.visible=a>.25;}if(armed)trail.mesh.material.uniforms.uA.value=cfg.trail.a*a;trail.fade?.(a);}};
+   for(const s of shells){const m=s.material,t=!!opt.over||!solid;m.uniforms.uA.value=a;m.depthWrite=solid;if(m.transparent!==t){m.transparent=t;m.needsUpdate=true;}s.visible=OUTLINE&&a>.25;}if(armed)trail.mesh.material.uniforms.uA.value=cfg.trail.a*a;trail.fade?.(a);}};
  if(cfg.tuck)tuckLegs(skins,cfg.tuck,()=>self.view);return self;}
 // ── 혼불 ── 어깨 옆 빛(R1302)은 흰 동그라미 그림에 고유색을 입힌 것이라, 열 영웅이 모두 납작한 색 점을 달고 다니는 것처럼 보였다(R1614)
 //  → 네모의 자리·색·시전 때 커지는 값은 R1302 가 적은 그대로 읽고, 그림만 열여섯 칸짜리 일렁이는 불꽃 시트로 갈아입힌다. 시트를 받기 전에는 예전 점 그대로다.

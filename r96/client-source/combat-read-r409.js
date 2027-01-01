@@ -48,7 +48,10 @@ function heroLook(){try{const D=window.__STORYWORLD_HERO_GROUND_R821__?.rim?.();
 // R1393(사용자 2026-11-28 "몹들에게 빨간선같은거 둘러있어서 특히 초반몹 뭔가 잘안보임 자연스럽게"): 적 테 색·두께는 enemy-rim-r1393 이 주면 그것을 쓴다
 //  (핏빛 바깥 테 → 붉은 기 없는 옅은 먹빛 그늘). 그 파일이 없거나 꺼지면 위 LOOK.enemy(예전 핏빛) 그대로. 캐시 열쇠에 모양 열쇠를 넣어 바꾸면 다시 굽는다.
 function enemyLook(){try{const D=window.__STORYWORLD_ENEMY_RIM_R1393__?.look?.();if(D&&D.outer&&D.inner)return D;}catch(_){}return null;}
-const lookOf=side=>(side==='hero'?heroLook():enemyLook())||LOOK[side];
+// R4350(사용자 2026-12-31 카드 "모두 빼기"·"몹·보스 모두 빼기"): 3D 가 뜨기 전에 잠깐 보이는 2D 그림도 둘레선 없이.
+//  굽기와 이름표(r409Outlined·r409:outline:…)는 그대로 두고 선 색만 비운다: 여러 3D 덧씌우기가 그 이름표로 몸 그림을 알아보고 크기를 잰다. 되돌리기 storyworld.r4350.outline='on'(3D 와 같은 키)
+const LINE4350=(()=>{try{return localStorage.getItem('storyworld.r4350.outline')==='on';}catch(_){return false;}})(),NONE='rgba(0,0,0,0)';
+const lookOf=side=>{const L=(side==='hero'?heroLook():enemyLook())||LOOK[side];return LINE4350?L:{...L,outer:NONE,inner:NONE};};
 const BUCKETS=[1,2,3,4,6,8,11,15,20];
 const bucket=v=>{for(const b of BUCKETS)if(v<=b)return b;return BUCKETS[BUCKETS.length-1];};
 const SCREEN_R=2.4;/* 화면에서 바깥 테 두께(px) — 1280×720 기준. 안쪽 선은 그 절반쯤 */
