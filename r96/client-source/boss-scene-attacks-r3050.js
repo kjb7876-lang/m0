@@ -103,9 +103,9 @@ function bite(){const q=of(things,'fox')[0];if(!q)return null;const e=A.e,p=P(),
 const MOVES={u202:[{name:'감싸 쥐는 손',run:clap},{name:'내리누르는 손',run:press}],ep1b06b:[{name:'그림자 채찍',main:true,run:lash},{name:'맘몬의 입',main:true,run:bite}]};
 /* 다른 장면의 공격을 더한다(R3051~). 이미 있는 자리는 덮지 않는다 */const add=(z,list)=>{if(MOVES[z]||!list?.length)return false;MOVES[z]=list;return true;};
 /* R4443: main = 그 무대의 주인만 쓰는 공격. 앞서 무대를 빌려 쓰는 보스(also)는 나머지로 */const guest=e=>!!Q.S.D.also&&e.nativeId===Q.S.D.also;
-/* R4481: 둘째 국면부터 둘레의 줄이 날아와 묶는 공격이 끼어든다 */const next=e=>{/* R4453: 고유 특성이 이름으로 부른 공격이 먼저 */const c=Q.S?.call4453,w=c&&ready(e)?MOVES[Q.S.z]?.find(q=>q.name===c):null;if(w)return w;const x=ready(e)&&window.__STORYWORLD_BOSS_LASH_R4481__?.move?.(e,Q.S,turns.get(e)||0);if(x)return x;const L=ready(e)&&MOVES[Q.S.z]?.filter(q=>(!q.main||!guest(e))&&(!q.guest||guest(e))/* 무대를 빌려 쓰는 보스만(R4454) */&&!q.called/* 부를 때만 나오는 공격 */&&(!q.more||band));return L?.length?L[(turns.get(e)||0)%L.length]:null;};
+const prior=new WeakMap();/* R4481: 둘째 국면부터 둘레의 줄이 날아와 묶는 공격이 끼어든다 */const next=e=>{/* R4453: 고유 특성이 이름으로 부른 공격이 먼저 */const c=Q.S?.call4453,w=c&&ready(e)?MOVES[Q.S.z]?.find(q=>q.name===c):null;if(w&&!(w.share&&!A&&prior.get(e)===w.name))return w;/* share = 부른 것도 두 번 잇지 않고 사이에 다른 장식이 한 번 나온다 */const x=ready(e)&&window.__STORYWORLD_BOSS_LASH_R4481__?.move?.(e,Q.S,turns.get(e)||0);if(x)return x;const L=ready(e)&&MOVES[Q.S.z]?.filter(q=>(!q.main||!guest(e))&&(!q.guest||guest(e))/* 무대를 빌려 쓰는 보스만(R4454) */&&!q.called/* 부를 때만 나오는 공격 */&&(!q.more||band));return L?.length?L[(turns.get(e)||0)%L.length]:null;};
 const seen=e=>{const p=P();return!!p&&Math.hypot(p.x-e.x,p.y-e.y)<=RULE.reach&&G(()=>clearLine(e,p),true)!==false;};
-function begin(e,m,key,soft=1,mate=false){if(!mate&&Q.S.call4453===m.name)Q.S.call4453=null;const n=turns.get(e)||0,a=A={mate,first:0,rate:1,hold:0,id:++serial,name:m.name,e,S:Q.S,key,n,t:0,last:T(),power:Math.max(1,+e.damage||20),k:(m.k??1)*soft,brand:m.brand>1?Math.floor(n/2)%m.brand===0:m.brand!==false,dealt:0,hits:[],back:[],mine:[],run:null,v:[0,0],p0:null};crew.push(a);
+function begin(e,m,key,soft=1,mate=false){if(!mate&&Q.S.call4453===m.name)Q.S.call4453=null;const n=turns.get(e)||0,a=A={mate,first:0,rise:0,rate:1,id:++serial,name:m.name,e,S:Q.S,key,n,t:0,last:T(),power:Math.max(1,+e.damage||20),k:(m.k??1)*soft,brand:m.brand>1?Math.floor(n/2)%m.brand===0:m.brand!==false,dealt:0,hits:[],back:[],mine:[],run:null,v:[0,0],p0:null};crew.push(a);
  let run=null;try{run=m.run();}catch(x){if(x?.message!=='busy')fail(x);}/* 조용히 삼키면 공격이 안 나오는 까닭을 모른다 */
  if(!run){end(a);return false;}
  A.run=run;if(mate)return true;turns.set(e,n+1);G(()=>window.__STORYWORLD_STRIKE_WEIGHT_R4128__?.cast?.(e,A.hits.map(h=>h.t),{scene:true}));/* R4132: 첫 타격에 맞춘 예고음 */
@@ -113,15 +113,15 @@ function begin(e,m,key,soft=1,mate=false){if(!mate&&Q.S.call4453===m.name)Q.S.ca
  if(A.hits.length&&!low())A.tell=clamp(Math.min(...A.hits.map(h=>h.t)),.8,1.2);
  /* 몸의 시전 동작(보스 3D 는 이 시각부터 .55초 뒤에 내지른다)을 첫 타격에 맞춘다 */if(A.hits.length)e.r1346CastT=T()+Math.max(0,Math.min(...A.hits.map(h=>h.t))-.55);return true;}
 /* 고유 스킬 차례가 오면 R1346 이 묻는다. 참이면 이 공격이 그 차례를 대신한다 */
-/* soft = 부르는 쪽이 세기를 낮춘다(R4480: 자주 나오는 만큼 한 대는 가볍게) */function take(e,key,soft=1){if(A||!MOVES[Q.S?.z]||!ready(e)||!seen(e))return false;try{const m=next(e),free=Q.S.call4453!==m?.name;if(!begin(e,m,key,soft))return false;if(free)G(()=>gather(e,m,key,soft));}catch(x){fail(x);finish();return false;}stats.casts++;return true;}
-/* 한 공격의 첫 타격 전까지는 짝의 시계를 늦춘다. 닿기 직전(TAIL)부터는 제 빠르기라 내리치는 맛과 피할 틈은 혼자 나올 때와 같다 */const BAND=Object.freeze({gap:.62,tail:.36,slow:.34,k:.7,most:[0,1,2]});
-/* 끄기: 옛날처럼 하나씩만 */const band=G(()=>localStorage.getItem('storyworld.r4522.band'),null)!=='off';
-const left=(a,t)=>{if(a.t>=a.first)return Math.max(0,t-a.t);return a.hold+(a.first-a.t)/a.rate+(t-a.first);},last=()=>{let v=0;for(const a of crew)for(const h of a.hits)if(!h.done)v=Math.max(v,left(a,h.until||h.t));return v;};
+/* soft = 부르는 쪽이 세기를 낮춘다(R4480: 자주 나오는 만큼 한 대는 가볍게) */function take(e,key,soft=1){if(A||!MOVES[Q.S?.z]||!ready(e)||!seen(e))return false;try{const m=next(e),free=!m?.called&&Q.S.call4453!==m?.name;if(!begin(e,m,key,soft))return false;if(free)G(()=>gather(e,m,key,soft));}catch(x){fail(x);finish();return false;}stats.casts++;prior.set(e,m.name);return true;}
+/* 한 공격의 첫 타격 전까지는 짝의 시계를 늦춘다. 닿기 직전(TAIL)부터는 제 빠르기라 내리치는 맛과 피할 틈은 혼자 나올 때와 같다 */const BAND=Object.freeze({gap:.62,tail:.36,rise:.55,k:.7,most:[0,1,2]});
+/* 끄기: 옛날처럼 하나씩만 */let band=G(()=>localStorage.getItem('storyworld.r4522.band'),null)!=='off';
+const left=(a,t)=>{if(a.t>=a.first)return Math.max(0,t-a.t);return Math.max(0,a.rise-a.t)+(a.first-Math.max(a.t,a.rise))/a.rate+(t-a.first);},last=()=>{let v=0;for(const a of crew)for(const h of a.hits)if(!h.done)v=Math.max(v,left(a,h.until||h.t));return v;};
 /* 둘째 국면부터 그 무대의 다른 장식도 함께 일어난다. 앞의 것이 닿고 난 뒤에 닿도록 늦춰, 겹쳐 보여도 하나씩 피할 수 있다 */
 function gather(e,m,key,soft){const L=MOVES[Q.S.z]||[],i=L.indexOf(m),n=band?BAND.most[Q.S.stage]||0:0;if(!n||i<0||m.called||m.solo)return;const main=A;let got=0;
  /* with = 먼저 부를 짝(함께 움직일 때 가장 잘 어울리는 것), 없으면 다음 차례 */const order=[...(m.with||[]).map(w=>L.find(q=>q.name===w)),...L.slice(i+1),...L.slice(0,i)];for(let j=0;j<order.length&&got<n;j++){const q=order[j];if(!q||order.indexOf(q)<j||q.called||q.solo||q.main&&guest(e)||q.guest&&!guest(e)||m.apart?.includes(q.name)||q.apart?.includes(m.name))continue;const at=last()+BAND.gap;
   if(!begin(e,q,key,soft*BAND.k,true)){A=main;continue;}const a=A,f=a.hits.length?Math.min(...a.hits.map(h=>h.t)):0;A=main;if(!f){end(a);A=main;continue;}
-  const lead=Math.max(.1,f-BAND.tail),room=Math.max(lead,at-BAND.tail);a.first=lead;a.rate=Math.max(BAND.slow,Math.min(1,lead/room));a.hold=Math.max(0,room-lead/a.rate);got++;stats.mates++;stats.casts++;}}
+  const lead=Math.max(.1,f-BAND.tail),room=Math.max(lead,at-BAND.tail);/* 먼저 제 빠르기로 떠올라(rise) 함께 움직이는 것이 보이고, 든 채로 아주 천천히 제 차례를 기다린다 */a.first=lead;a.rise=lead*BAND.rise;a.rate=Math.min(1,(lead-a.rise)/Math.max(.01,room-a.rise));got++;stats.mates++;stats.casts++;}}
 const title=e=>A?null:seen(e)?next(e)?.name||null:null;
 /* 이미 제 판정을 가진 고유 스킬(R1239 같은 것)에 장면의 물건만 함께 움직인다. 여기서는 때리지 않는다 */
 function join(e,name,run){if(!ready(e))return false;if(A)finish();try{const ok=begin(e,{name,run},String(e.nativeId||''));if(ok)stats.sins++;return ok;}catch(x){fail(x);finish();return false;}}
@@ -158,7 +158,7 @@ function act(a){
  if(!on||S!==a.S||S.mode!=='fight'||!(a.e.hp>0)||!p||!(p.hp>0)||!F.owns(a.e)||now<a.last){finish();return;}
  const dt=clamp(now-a.last,0,.1),was=a.t;
  if(!dt)return;
- a.last=now;if(a.hold>0){a.hold-=dt;return;}a.t+=a.t<a.first?Math.min(dt*a.rate,a.first-a.t+1e-6):dt;
+ a.last=now;/* u = 늦추지 않은 시계: 기다리는 동안에도 맴돌고 떤다 */a.u=(a.u||0)+dt;a.t+=a.t<a.rise?Math.min(dt,a.rise-a.t+1e-6):a.t<a.first?Math.min(dt*a.rate,a.first-a.t+1e-6):dt;
  if(a.tell&&a.t<a.tell) {
   const weight=ease(a.t/.22)*(1-ease(span(a.t,a.tell-.2,a.tell)));
   S.dark=Math.min(S.dark,1-(.15+.025*S.stage)*weight);
@@ -187,6 +187,6 @@ const set=v=>{on=typeof v==='object'?v?.on!==false:!!v;G(()=>localStorage.setIte
 if(typeof document!=='undefined'&&document.readyState==='complete')install();else if(typeof addEventListener==='function')addEventListener('load',()=>{try{install();}catch(e){fail(e);}},{once:true});
 window.__STORYWORLD_SCENE_ATTACKS_R3050__=Object.freeze({revision:'R3050',pure:Object.freeze({RULE,MOVES}),take,title,sin,install,set,add,join,
  kit:Object.freeze({now:()=>A,crew:()=>crew,last,as,claim,hits,touch,impact,lend,own,lay,blend,near,cube,span,side,deep,K,C,P,T,G}),
- inspect:()=>({revision:'R3050',on,installed,mates:crew.length,now:A?{id:A.id,name:A.name,t:A.t,hits:A.hits.map(h=>h.t)}:null,stats:{...stats},lastError}),
+ /* 점검용: 혼자 나올 때와 견준다 */band:v=>band=!!v,inspect:()=>({revision:'R3050',on,installed,mates:crew.length,now:A?{id:A.id,name:A.name,t:A.t,hits:A.hits.map(h=>h.t)}:null,stats:{...stats},lastError}),
  /* 점검용: 이름으로 바로 쓰게 한다 */cast:name=>{const e=Q.S?.e,m=(MOVES[Q.S?.z]||[]).find(v=>v.name===name);if(!m||A||!ready(e))return false;const ok=begin(e,m,String(e.nativeId||''));if(ok)stats.casts++;return ok;}});
 })();

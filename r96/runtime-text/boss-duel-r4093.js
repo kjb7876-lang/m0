@@ -269,7 +269,7 @@ const pure=Object.freeze({MOVES,BOSSES,RULE,choose,beats,tidy,callOff});
 let on=G(()=>localStorage.getItem(KEY),null)!=='off',installed=false,lastError=null,S=null,due=null;const stats={moves:{chop:0,sweep:0,twin:0,crush:0},hits:0,misses:0,parried:0,staggers:0,roots:0,props:0,combos:0,bonds:0,paced:0,deep:0,shallow:0,errors:0};
 const fail=e=>{stats.errors++;lastError=String(e?.stack||e).slice(0,300);},T=()=>G(()=>time,0),FB=()=>window.__STORYWORLD_FIRST_BOSS_R2460__,SC=()=>window.__STORYWORLD_BOSS_SCENES_R2951__;
 const seed=()=>{let s=0x4093;return()=>{s=Math.imul(s^s>>>15,1|s)+0x6D2B79F5|0;return((s^s>>>14)>>>0)/4294967296;};};/* 게임의 난수를 건드리지 않는다 */
-const fresh=(e,D,key)=>{const s={e,D,room,rnd:seed(),rest:T()+.6,last:[],count:0,rootAt:4,propAt:T(),ended:T(),since:0,combo:0,bond:null,atk:null,stagger:0,stage:0};/* 보스마다 하나뿐인 고유 특성(R4448). 없는 보스는 null */s.trait=G(()=>window.__STORYWORLD_BOSS_TRAIT_R4448__.of(s,key),null);return s;};
+const fresh=(e,D,key)=>{const s={e,D,room,rnd:seed(),rest:T()+.6,last:[],count:0,rootAt:4,propAt:T(),ended:T(),since:0,combo:0,bond:null,atk:null,stagger:0,stage:0};/* 보스마다 하나뿐인 고유 특성(R4448). 없는 보스는 null */s.trait=G(()=>window.__STORYWORLD_BOSS_TRAIT_R4448__.of(s,key),null);/* 그 보스의 시험(R4523)을 특성 위에 얹는다 */s.trait=G(()=>window.__STORYWORLD_BOSS_TRIAL_R4523__.wrap(s,key,s.trait),s.trait);return s;};
 const ask=(f,d)=>{const t=S?.trait;if(!t)return d;try{const v=f(t);return v??d;}catch(e){G(()=>window.__STORYWORLD_BOSS_TRAIT_R4448__.fail(e));return d;}};
 /* 지금 문지기와 싸우는 중인가. 등장·변신·번지는 뿌리·무릎 꿇은 동안에는 그 무대가 문지기를 쥔다 */
 /* R4482 보스 무대(R2951)가 서지 않는 모드: 무한생존과 함께하기. 둘레의 장식은 없고 몸으로 치는 네 동작, 고유 특성, 2페이즈만 쓴다. 이 모드들은 체력과 피해 상한을 따로 맞춰 두었으므로 보스가 받는 피해는 건드리지 않는다.

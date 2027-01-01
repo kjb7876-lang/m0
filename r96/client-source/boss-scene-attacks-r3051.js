@@ -44,7 +44,7 @@ function plunge(o){const A=now(),n=o.n??2,gap=o.gap??.42,list=o.lend?of(things,o
 function grab(o){const A=now(),n=o.n??4,m=aimer(.8),L=[],b=rnd(TAU);let shut=false,foam=0;
  for(let i=0;i<n;i++)L.push(own(thing({x:m.x,y:m.y,cell:C()[o.cells[i%o.cells.length]],s:o.s??1.5,base:true,rise:0,riseTo:0,speed:0,flip:i%2,tint:tone(o.tint),kind:'r3051-grab',i})));if(!L[0])return null;
  hits(HIT,BLOW,HIT_R(m,.92));
- return{len:HIT+.95,sound:[[0,()=>o.pull?.()],[.45,()=>o.pull?.()]],tick(dt){m.tick(dt);const t=A.t,k=cube(span(t,.9,HIT)),off=ease(span(t,HIT+.42,HIT+.9)),peek=.3*ease(span(t,.12,.6))+Math.sin(t*19)*.03;L.forEach((q,i)=>{if(!q)return;const a=b+i/n*TAU+t*.5*(1-k),r=mix(1.35,.5,k);q.x=m.x+Math.cos(a)*r;q.y=m.y+Math.sin(a)*r;q.rise=q.riseTo=mix(peek,1,k)*(1-off);q.flip=side(q.x-m.x,q.y-m.y)>0?-1:1;q.rot=(k>0?Math.sin(t*44+i)*.03*(1-off):0);});
+ return{len:HIT+.95,sound:[[0,()=>o.pull?.()],[.45,()=>o.pull?.()]],tick(dt){m.tick(dt);const t=A.t,k=cube(span(t,.9,HIT)),off=ease(span(t,HIT+.42,HIT+.9)),w=A.u||t,peek=(.3+(A.mate?.12+.1*Math.sin(w*5):0))*ease(span(t,.12,.6))+Math.sin(w*19)*.03;L.forEach((q,i)=>{if(!q)return;const a=b+i/n*TAU+(A.mate?w*1.1:t*.5)*(1-k),r=mix(1.35,.5,k);q.x=m.x+Math.cos(a)*r;q.y=m.y+Math.sin(a)*r;q.rise=q.riseTo=mix(peek,1,k)*(1-off);q.flip=side(q.x-m.x,q.y-m.y)>0?-1:1;q.rot=(k>0?Math.sin(t*44+i)*.03*(1-off):0);});
   if(t<HIT){foam-=dt;if(foam<=0){foam=low()?.2:.1;const a=rnd(TAU);spray(m.x+Math.cos(a)*1.1,.1,m.y+Math.sin(a)*1.1,C()[o.foam],2,2.6,{s:.15,flat:o.wet?1:.7});}}
   if(!shut&&t>=HIT){shut=true;crash(m.x,m.y,o.hit);}}};}
 /* 밀려오기: 보스 뒤에서 솟은 마루가 곧게 달려와 지나간다. 옆으로 비키면 된다 */

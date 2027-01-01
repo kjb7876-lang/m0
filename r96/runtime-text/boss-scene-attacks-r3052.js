@@ -111,7 +111,7 @@ function rake(o){
 /* 올가미: 몸을 감고 돌던 고리가 영웅에게 옮겨 와 돌면서 조여든다 */
 function noose(o){const A=now(),e=boss(),m=aimer(.82),n=o.rings??2,L=[];let shut_=false;for(let k=0;k<n*3;k++)L.push(own(strand({p:flat([e.x,1.5,e.y]),row:K()[o.row],w:o.w??.5,w1:o.w??.5,grow:1,rep:o.rep??.18,flow:(k%6>2?-1:1)*1.1,sway:0,kind:'r3052-noose',i:k})));
  hits(HIT,BLOW,inside(m,.92));
- return{len:HIT+.75,sound:[[0,()=>o.pull?.()],[.45,()=>o.pull?.()],[.86,()=>whoosh(1.1)]],tick(dt){m.tick(dt);const t=A.t,go=ease(span(t,.02,.6)),k=cube(span(t,.9,HIT)),off=span(t,HIT+.36,HIT+.7),x=mix(e.x,m.x,go),y=mix(e.y,m.y,go);L.forEach((s,i)=>{if(!s)return;const ring=Math.floor(i/3),g=ring%2?-1:1,r=mix(mix(1.5,2.5+ring*.22,go)+Math.sin(t*8+ring)*.07,.52,k)+off*.5,b=g*(t*2.6+k*2.4)+i%3*TAU/3,d=TAU/3*1.02,q=4/3*Math.tan(d/4)*r,h=mix(mix(1.6,.5+ring*1.35,go),.55+ring*.5,k),tilt=(.55-.4*k)*(ring%2?-1:1),X=u=>V(x+Math.cos(u)*r,Math.max(.1,h+Math.sin(u-.6)*tilt),y+Math.sin(u)*r),a=X(b),z=X(b+d);
+ return{len:HIT+.75,sound:[[0,()=>o.pull?.()],[.45,()=>o.pull?.()],[.86,()=>whoosh(1.1)]],tick(dt){m.tick(dt);const t=A.t,W=A.mate?A.u||t:t,go=ease(span(t,.02,.6)),k=cube(span(t,.9,HIT)),off=span(t,HIT+.36,HIT+.7),x=mix(e.x,m.x,go),y=mix(e.y,m.y,go);L.forEach((s,i)=>{if(!s)return;const ring=Math.floor(i/3),g=ring%2?-1:1,r=mix(mix(1.5,2.5+ring*.22,go)+Math.sin(W*8+ring)*.07,.52,k)+off*.5,b=g*(W*2.6+k*2.4)+i%3*TAU/3,d=TAU/3*1.02,q=4/3*Math.tan(d/4)*r,h=mix(mix(1.6,.5+ring*1.35,go),.55+ring*.5,k),tilt=(.55-.4*k)*(ring%2?-1:1),X=u=>V(x+Math.cos(u)*r,Math.max(.1,h+Math.sin(u-.6)*tilt),y+Math.sin(u)*r),a=X(b),z=X(b+d);
    lay(s,[a,[a[0]-Math.sin(b)*q,a[1]+(z[1]-a[1])*.33,a[2]+Math.cos(b)*q],[z[0]+Math.sin(b+d)*q,z[1]-(z[1]-a[1])*.33,z[2]-Math.cos(b+d)*q],z]);s.a=ease(span(t,0,.25))*(1-off);});if(!shut_&&t>=HIT){shut_=true;for(const s of L)pluck(s,.12);crash(m.x,m.y,{h:.9,...o.hit});}}};}
 /* 덮치기: 등 뒤에 선 거대한 것이 몸을 웅크렸다가 뛰어올라 내리덮는다. 국면이 깊어지면 두 번 */
 function pounce(o){const A=now(),q=of(things,o.lend)[0];if(!q)return null;const n=Q.S.stage>0?2:1,gap=.8,m=[];for(let i=0;i<n;i++){const at=HIT+i*gap;m.push(aimer(at-.34,i?.2:0));hits(at,BLOW,inside(m[i],.95));}const END=HIT+(n-1)*gap,B=.42;let spikes=0;
@@ -134,7 +134,7 @@ const TABLE={
  ep1b05:[{name:'인형을 부리는 손',main:true,run:()=>pinch({lend:'hand',line:'thread',s:3.6,pull:()=>chime(3,.6),hit:{bits:[['petal',8,3.8,.24,1],['china',4,4.4,.2]],sound:()=>clank(.7)}})},
   {name:'둘러선 웃는 가면',run:()=>wheel({lend:'mask',n:7,s:1.45,h:1.3,bit:'petal',leaf:true,pull:()=>chime(1,.7),hit:{bits:[['china',7,4.4,.22],['petal',6,3.2,.26,1]],sound:()=>chime(8)}})}],
  ep1b06:[{name:'지폐의 올가미',run:()=>noose({row:'bills',w:.62,rep:.2,pull:paper,hit:{bits:[['fan',5,3.4,.4,1]],sound:()=>noise(.14,.35,3400,800)}})},
-  {name:'양쪽 모두 그의 것',main:true,called:true,k:.9,brand:false,run:()=>bait({safe:2.1,r:7.5})},
+  {name:'양쪽 모두 그의 것',main:true,called:true,share:true,k:.9,brand:false,run:()=>bait({safe:2.1,r:7.5})},
   {name:'떨어지는 금화',run:()=>plunge({lend:'coin',n:4,gap:.26,s:1.5,high:4.8,sink:.42,r:.82,pull:()=>chime(9,.7),hit:{v:.9,shake:.3,fire:8,sound:()=>{chime(6);clank(.8);}}})}],
  /* R4455: 곰·늑대·용은 분노의 귀가 국면마다 하나씩 부른다 */ep1b07:[{name:'무너지는 들보',run:()=>plunge({cell:'beams',n:4,gap:.3,s:1.9,high:5,sink:.36,pull:()=>noise(.1,.7,900,240),hit:{v:1,shake:.36,fire:9,bits:[['char',7,4.4,.26],['ash',5,2.8,.28,1]],sound:()=>clank(.7)}})},
   {name:'번지는 불길',run:()=>march({row:'flame',n:7,tall:2.9,bit:'spark',pull:()=>noise(.14,.9,1500,320),hit:{fire:6,bits:[['char',4,4,.24]],sound:()=>noise(.16,.35,1100,200)}})},
@@ -165,6 +165,7 @@ function turn(e,name,next){const o=e&&OWN[Q.S?.z];if(!o||o[0]!==name||Q.S.e!==e|
  if(T()>=next&&!e.attack&&N.take(e,String(e.nativeId||''))){s.n++;s.last=T()+o[1]*(name==='나태의 던지기'&&e.hp<e.maxHp*.5?.77:1);G(()=>window.__STORYWORLD_BOSS_SKILL_MIX_R1465__?.note?.('unique',e,'r1346-signature',T()));return{name:null,next:s.last};}
  return{name:mine,next};}
 for(const z of Object.keys(TABLE))N.add(z,TABLE[z]);
+/* R4522: 두 손이 다 제 손이라 짝이 없었다. 손을 끌던 성벽의 쇠사슬이 사방에서 날아와 죄어든다 */N.pure.MOVES.u202.push({name:'죄어드는 쇠사슬',more:true,k:.7,run:()=>snare({row:'chain',n:low()?2:4,w:.34,w1:.34,rep:.42,fan:1,high:3,pull:()=>clank(1),hit:{bits:[['spark',7,4.6,.24]],sound:()=>clank(1.7)}})});
 /* R4454: 그림자와 여우 입은 소년 맘몬의 것이다. 앞서 같은 눈밭을 쓰는 겨울숲 파수는 얼음으로 친다 */N.pure.MOVES.ep1b06b.push({name:'얼음 가시의 행진',guest:true,k:.8,run:()=>march({row:'gale',cell:'ice',group:true,bit:'ice',n:6,tall:2.3,pull:()=>noise(.12,.8,2600,600),hit:{bits:[['ice',4,4.4,.24],['flake',3,3,.22,1]],sound:()=>noise(.12,.25,4200,900)}})},
  {name:'떨어지는 고드름',guest:true,k:.8,run:()=>plunge({cell:'ice',n:4,gap:.28,s:1.5,high:5,rot:Math.PI,tint:[1.1,1.2,1.3],r:.82,pull:()=>chime(9,.6),hit:{v:.9,shake:.3,bits:[['ice',6,4.6,.24],['flake',4,3,.22,1]],sound:()=>{chime(8);noise(.12,.25,4800,1400,'highpass');}}})});
 window.__STORYWORLD_SCENE_ATTACKS_R3052__=Object.freeze({revision:'R3052',pure:Object.freeze({TABLE,OWN}),turn,kit:Object.freeze({fang,pinch,rake,stab,noose,pounce})});
