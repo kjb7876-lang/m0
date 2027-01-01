@@ -8,9 +8,9 @@ const P=b=>N[b].getWorldMatrix().slice(12,14),sub=(p,q)=>[p[0]-q[0],p[1]-q[1]],l
 const TRS=R.listNodes().map(n=>[n,n.getTranslation(),n.getRotation(),n.getScale()]);
 for(const name of names.split(',')){const m=R.listAnimations().find(x=>x.getName()===name);if(!m)continue;const H=m.listChannels(),end=Math.max(...H.map(h=>h.getSampler().getInput().getArray().at(-1))),n=Math.round(end*30),v=name.at(-1);
  for(const [n0,t,r,s] of TRS){n0.setTranslation(t);n0.setRotation(r);n0.setScale(s);}
- for(let pass=0;pass<3;pass++){const fix={};for(const q of 'RL')fix[q]=[Array(n+1).fill(0),Array(n+1).fill(0)];let hit=0;
+ for(let pass=0;pass<8;pass++){const fix={};for(const q of 'RL')fix[q]=[Array(n+1).fill(0),Array(n+1).fill(0)];const pf={};let hit=0;
   for(let i=0;i<=n;i++){for(const h of H){const w=h.getTargetNode(),p=h.getTargetPath(),x=val(h,i/30);p==='rotation'?w.setRotation(x):p==='translation'?w.setTranslation(x):w.setScale(x);}
-   const up=sub(P('head'),P('chest')),ul=len(up),mid=P('chest');for(const q of 'RL'){const s=P('arm'+q),e=P('fore'+q),w=P('hand'+q),u=sub(e,s),f=sub(w,e);if(len(u)<.05||len(f)<.05)continue;const fx=wr(ang(f)-ang(u)),o=Math.sign(s[0]-mid[0])||1,sin=-u[0]*o/len(u);
+   const up=sub(P('head'),P('chest')),ul=len(up),mid=P('chest');for(const q of 'RL'){const s=P('arm'+q),e=P('fore'+q),w=P('hand'+q),u=sub(e,s),f=sub(w,e);if(len(u)<.05||len(f)<.05)continue;let fx=wr(ang(f)-ang(u));if(pf[q]!=null)fx=pf[q]+wr(fx-pf[q]);/* 팔이 접힌 채 180도를 넘어 뒤집혀도 같은 쪽으로 이어 센다 */pf[q]=fx;const o=Math.sign(s[0]-mid[0])||1,sin=-u[0]*o/len(u);
     let need=Math.max(0,Math.abs(fx)-FLEX);if((u[0]*up[0]+u[1]*up[1])/len(u)/ul>-.27&&-f[1]/len(f)>.42&&Math.abs(fx)>43)need=Math.max(need,Math.abs(fx)-42);if(need){fix[q][1][i]=-Math.sign(fx)*need;hit++;}
     if(v!=='S'&&sin>IN){const d=(Math.asin(Math.min(1,sin))-Math.asin(IN))*D+1;fix[q][0][i]=(u[1]<0?1:-1)*o*d;hit++;}}}
   if(!hit)break;console.log(name,pass,'고칠 장면',hit);

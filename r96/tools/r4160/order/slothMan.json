@@ -1,0 +1,1 @@
+{"atk1S": {"hx": 6, "cx": 6, "ha": 0.6, "ca": 0.5, "cu": 0.5}, "atk2S": {"hx": 6, "cx": 6, "ha": 0.6, "ca": 0.5}, "atk1F": {"hx": 6, "cx": 9, "ha": 0.6, "ca": 0.5}, "atk2F": {"hx": 6, "cx": 6, "ha": 0.6, "ca": 0.5}, "ends": ["atk1S", "atk2S", "atk1F", "atk2F", "atk1B", "atk2B", "castS", "castF", "castB"]}
