@@ -149,7 +149,9 @@ function reveal(st,q,back){const r=st.r,h=hero(),t=T(),rows=q.members.filter(e=>
    p=settle(r,h,h.x+Math.cos(f)*R,h.y+Math.sin(f)*R,rad,used,(x,y)=>{const d=Math.hypot(x-h.x,y-h.y);return d>=2.8&&d<=5.6&&(turn>75||((x-h.x)*u.x+(y-h.y)*u.y)>.4*d);});if(p)break;}
   show(e,t,p);const m=st.by.get(e);if(m){m.x=e.x;m.y=e.y;m.role=null;}used.push({x:e.x,y:e.y});if(h)look(e,h);
   if(p){stats.rears++;try{const P=window.__STORYWORLD_PIXELFX_R163__;if(P?.has?.('pvfx-void-implosion'))P.play('pvfx-void-implosion',e.x,e.y,{k:.55,tint:{a:[40,10,30],b:[150,90,170]}});}catch(_){}}});}
-function wake(st,q,why){if(q.awake)return;q.awake=true;q.wokeAt=T();q.seen=0;q.lost=0;q.grace=why==='hit'?RULES()?.RULE.grace||0:0;q.far=why==='chain'||why==='gate'||why==='lure';/* 다른 분대나 소리에 불려 멀리서 오는 분대는 한 번 가까이 올 때까지 놓침을 재지 않는다 */stats.woken++;if(why==='hit')stats.hits++;const h=hero();
+/* R4241 소규모 전투(R4240)가 도는 지역: 한 분대가 영웅 곁에서 싸우는 동안 다른 분대는 지켜보며 차례를 기다린다. 맞은 분대와 소리에 불린 분대는 기다리지 않는다 */
+function crowded(st,q,why){if(q.rally||why==='hit'||why==='lure')return false;const z=window.__STORYWORLD_SMALL_FIGHTS_R4240__?.planOf?.(st.r),h=z&&hero();if(!h)return false;let n=0;for(const o of st.squads)if(o!==q&&o.awake&&!o.rally)for(const e of o.members)if(alive(e)&&shown(e)&&hyp(e,h)<14)n++;return n>0&&n+q.members.filter(e=>alive(e)&&!e.r3740Late).length>z.most;}
+function wake(st,q,why){if(q.awake)return;if(crowded(st,q,why)){if(why==='gate'||why==='chain')q.due=why;stats.waited=(stats.waited||0)+1;return;}q.due=null;q.awake=true;q.wokeAt=T();q.seen=0;q.lost=0;q.grace=why==='hit'?RULES()?.RULE.grace||0:0;q.far=why==='chain'||why==='gate'||why==='lure';/* 다른 분대나 소리에 불려 멀리서 오는 분대는 한 번 가까이 올 때까지 놓침을 재지 않는다 */stats.woken++;if(why==='hit')stats.hits++;const h=hero();
  for(const e of q.members){const m=st.by.get(e);if(!m||!h)continue;m.th=Math.atan2(e.y-h.y,e.x-h.x);m.d0=hyp(e,h);}
  reveal(st,q,true);if(st.primed&&!q.rally){st.spell=begun({kind:'hold',way:st.primed,met:true,x:q.x,y:q.y,set:new Set(q.members)});st.primed=false;}
  if(st.z.order==='gate'&&!st.calm)for(const o of st.squads)if(!o.awake&&o.placed&&hyp(o,q)<=12)wake(st,o,'gate');}
@@ -203,6 +205,7 @@ function rouse(st,dt){const h=hero(),t=T();if(!h)return;let lead=null;
  for(const q of st.squads){if(q.rally||!q.placed)continue;let live=0,vis=0,dn=1e9,hit=false,close=null;
   for(const e of q.members){if(!alive(e))continue;live++;const p=q.hp.get(e);if(p!==undefined&&e.hp<p-1e-9)hit=true;/* 조금이라도 깎이면 맞은 것(R1687) */q.hp.set(e,e.hp);if(!shown(e))continue;vis++;const d=hyp(e,h);if(d<dn){dn=d;close=e;}}
   q.live=live;if(q.awake&&live&&RULES()?.sight?.()){leave(st,q,dt,h,dn,close,hit);continue;}if(q.awake||!live)continue;if(hit||!vis){wake(st,q,hit?'hit':'left');continue;}
+  if(q.due){wake(st,q,q.due);if(q.awake)continue;}
   if(st.calm&&dn>1.5){q.linger=0;continue;}
   if(dn>SIGHT){q.linger=0;continue;}
   const s={dn,dc:hyp(h,q),along:(h.x-q.x)*q.tx+(h.y-q.y)*q.ty,linger:q.linger+dt};if(!sees(close,h,st.r)){q.linger=0;continue;}q.linger=s.linger;/* R2680 보이면 대형과 상관없이 먼저 나선다(예전에는 반지·올가미가 2.5초를 서서 기다렸다) */if(RULES()?.sight?.()&&q.linger>=RULES().RULE.squad){wake(st,q,'near');continue;}if(wakes(q.form,st.z.order,st.z.opt,s))wake(st,q,'near');}

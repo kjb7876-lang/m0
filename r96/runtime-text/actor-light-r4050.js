@@ -8,7 +8,7 @@
 //  판정·피해·AI·저장·원본 자산은 바꾸지 않는다. 끄기: localStorage['storyworld.r4050.actorLight']='off'.
 (()=>{'use strict';
 if(window.__STORYWORLD_ACTOR_LIGHT_R4050__)return;
-const REV='R4050-actor-light-9',KEY='storyworld.r4050.actorLight';
+const REV='R4050-actor-light-10',KEY='storyworld.r4050.actorLight';
 // reach: 면이 보는 쪽으로 몇 칸 떨어진 바닥의 빛을 읽나. hue: 물드는 정도. dark·bright: 밝기 폭. side: 큰 명암. rim: 가장자리 빛. foot·head: 발치와 머리의 밝기. sky: 어깨와 머리 윗선에 걸리는 옅은 하늘빛(까만 몸도 윤곽이 읽히게). lamp: 영웅이 들고 다니는 빛의 몫(곁에 선 몹의 영웅 쪽 면이 따뜻해진다). low·high: 명암을 모두 곱한 값의 바닥과 천장. lit: 몹의 볕 쪽 면의 바닥(어두운 몹은 등의 밝은 결로만 바닥과 갈라진다. 거기까지 가라앉히면 영웅 곁의 거미가 묻혔다. 그늘은 반대쪽 면에만). hero: 영웅의 바닥(영웅은 어느 방에서도 먼저 읽혀야 한다). dim·ink: 몸이 본디 까만 곳의 바닥(까만 거미는 그늘에서 더 까매지면 바닥에 묻혀 윤곽을 잃는다. 큰 명암은 밝은 면에만 깊게). top: 불빛 방에서 몹의 볕 받는 윗면에 남기는 불빛의 몫(R4057, 다 서늘하면 바닥의 불과 따로 논다). form: 몹만, 왼쪽 위 볕의 그늘 쪽과 볕 쪽(몹은 원화를 스스로 비춰 온몸의 결이 같은 밝기라 덩어리가 안 읽혔다. 영웅은 제 그늘이 이미 있다)
 const RULE=Object.freeze({reach:1.15,hue:.7,dark:.86,bright:1.12,side:.85,rim:1,foot:.74,head:1.16,sky:.20,skyHero:.34,skyMob:.34,fillHero:.55,fillMob:.70,top:.5,cool:Object.freeze([.86,1.01,1.30]),lamp:.6,low:.72,lit:.96,high:1.38,dim:.94,hero:.90,ink:Object.freeze([.06,.45]),form:Object.freeze([.66,1.16])});
 let on=true;try{on=localStorage.getItem(KEY)!=='off';}catch(_){}
@@ -45,7 +45,9 @@ vec3 r4053Un(vec3 c,float self){float a=r4053K.w*mix(1.,.62,self),y=dot(c,vec3(.
 float r4053Sky(float m,float h){return mix(1.,clamp((.78-m)*2.2,0.,1.),h);}
 float r4053Calm(float y,float h,float self){return 1.-.22*h*self*smoothstep(.42,.70,y);}
 float r4057Top(float h,float self,float up,float key){return h*self*smoothstep(.10,.60,up)*smoothstep(.05,.55,key);}
-vec3 r4050Lit(vec3 c,vec3 n,float self){if(r451On<.5||r4050K.w<=0.)return r4052Hit(c,n);const vec3 Y=vec3(.2126,.7152,.0722);
+// 센 등불 바로 밑의 영웅(R4059): 푸른 형광등이 갈색 옷을 상쇄해 희게 뜬다. 자리의 빛이 셀수록 제 빛깔을 더 지키고 밝은 천만 눌러 둔다. 몹과 보통 빛에서는 아무 일도 안 한다
+vec3 r4059Own(vec3 o,vec3 c,float l,float self){float s=(1.-self)*smoothstep(.82,1.22,l),y=dot(c,vec3(.2126,.7152,.0722)),q=max(dot(o,vec3(.2126,.7152,.0722)),.001),t=y>.54?.54+(y-.54)*.42:y;return mix(c,mix(c,o*(y/q),.6)*(t/max(y,.001)),s);}
+vec3 r4050Lit(vec3 c,vec3 n,float self){if(r451On<.5||r4050K.w<=0.)return r4052Hit(c,n);const vec3 Y=vec3(.2126,.7152,.0722);vec3 o=c;
  vec3 w=(vec4(n,0.)*viewMatrix).xyz;${per?`vec2 h=w.xz*${f(RULE.reach)};`:''}vec3 a=${per?'r4050At(r4050P.xz+h)':'gl_FrontFacing?r4050A:max(r4050C*2.-r4050A,0.)'},b=max(r4050C*2.-a,0.),e=r451Amb*mix(vec3(1.),r451StageDim.rgb,r451StageK)+(a+b)*.5;
  float l=dot(e,Y),la=dot(a,Y),lb=dot(b,Y),key=dot(n,vec3(-.48,.66,.58));
  c*=mix(vec3(1.),clamp(e/max(l,.001),.45,1.6),r4050K.x*(1.15-.40*smoothstep(-.15,.65,key)));/* 그림의 볕(왼쪽 위)을 보는 면은 제 빛깔을 더 지키고, 그늘 쪽 면에 방의 빛깔이 깊이 스민다 */
@@ -57,6 +59,7 @@ vec3 r4050Lit(vec3 c,vec3 n,float self){if(r451On<.5||r4050K.w<=0.)return r4052H
  c=mix(c,dot(c,Y)*${v3(RULE.cool)},h*mix(${f(RULE.fillHero)},${f(RULE.fillMob)},self)*(1.-.75*smoothstep(-.05,.85,key)));
  c+=mix(e/max(l,.001),${v3(RULE.cool)},.9*h)*(mix(${f(RULE.sky)},mix(${f(RULE.skyHero)},${f(RULE.skyMob)},self),h)*r4050K.z*mix(q,sqrt(q),.5*h)*smoothstep(mix(.05,-.05,h),.65,w.y)*r4053Sky(max(c.r,max(c.g,c.b)),h));
  c=mix(c,dot(c,Y)*clamp(e/max(l,.001),.45,1.6),r4053M.z*r4057Top(h,self,w.y,key));
+ c=r4059Own(o,c,l,self);
  c=r4052Hit(c,n);c*=r4053Calm(dot(c,Y),h,self);
  return c;}
 `;

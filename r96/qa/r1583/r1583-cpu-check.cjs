@@ -182,7 +182,7 @@ if(run('H')){const {stage,FILES,SCALE}=require('../r1580/stage.cjs'),files=[];fo
    ok(L.length>0&&A.every(([n,f])=>n===1&&f>0&&f<=.3),'칼날 둘레 먹선은 얼굴 앞에서 온전하고 본편 크기에서는 3할 아래로 옅음',A);ok(L.length>0&&W.every(([n,f])=>n===1&&f>.5&&f<=1),'본편 크기에서 칼날 둘레 먹선이 더 굵어지지 않음',W);}}}
 // ── T 무한의 탑 완전 3D ── 탑은 영웅 재질의 투명도를 스스로 정한다(카메라가 바짝 붙으면 몸을 옅게). 그 줄을 탑 코드에서 그대로 떼어 와 돌린다
 if(run('T')){const {stage,FILES}=require('../r1580/stage.cjs'),files=[];for(const f of FILES){files.push(f);if(f===F80)files.push(F);}files.push('hwando-motion-r1581.js');
- const mk=async()=>{const S=await stage({files,lunge:true});S.pump();for(let i=0;i<20;i++)S.step(1/60,{},()=>{});return S;},S=await mk(),D=await mk(),A=S.W.__STORYWORLD_HWANDO_BODY_R1583__,home=A.look(),was=D.W.__STORYWORLD_HWANDO_BODY_R1583__.look(),T=S.T;
+ /* R4350(사용자 2026-12-31 "모두 빼기"): 둘레선은 기본으로 안 그린다. 여기서는 되돌리기를 켜고 예전처럼 흐려졌다 돌아오는지를 지키고, 안 그려지는 것은 qa/r4350 이 지킨다 */const mk=async()=>{const S=await stage({files,lunge:true,storage:{'storyworld.r4350.outline':'on'}});S.pump();for(let i=0;i<20;i++)S.step(1/60,{},()=>{});return S;},S=await mk(),D=await mk(),A=S.W.__STORYWORLD_HWANDO_BODY_R1583__,home=A.look(),was=D.W.__STORYWORLD_HWANDO_BODY_R1583__.look(),T=S.T;
  // 둘째 무대의 몸과 칼을 덧칠 벗겨 탑 영웅으로 쓴다
  D.model.traverse(o=>{const q=o.isMesh&&was.mats.find(q=>q.m===o.material);if(q)o.material=q.src;});for(const l of was.lines)l.removeFromParent();was.smear.removeFromParent();const blade=D.model.getObjectByName('r1313-hwando-weapon');blade.name='r1509-hwando-weapon';const grip=blade.parent;grip.remove(blade);
  S.W.__STORYWORLD_TOWER_HERO_R1509__={dress:()=>true,arm(){},frame:()=>true};S.pump();S.pump();const B=S.W.__STORYWORLD_TOWER_HERO_R1509__,a={inner:D.model,obj:new T.Group(),mixer:{time:0}};

@@ -227,8 +227,8 @@ function pick(e){const k=kindOf(e);if(!surge)return k;const n=e.r1468N=(e.r1468N
  if(n%2===0)return th[(n/2-1+hashOf(e))%th.length];/* R1476 테마 있는 보스: 자기 → 테마 → 짝 → 다음 테마 → 자기 … (같은 재해 연달아 없음) */
  if((n-1)/2%2===1){const sec=secAt(e,(n-3)/4);if(sec)return sec;}return k;}
 const LONG={volcano:6.4,nuke:5.5,eclipse:4.6,storm:4.6,bloodrain:5,quake:3.4,rockfall:3.6,filth:6,plague:5.5,confuse:3.6,mirage:3.4,dread:4.6,timeslip:4.4,overload:3.6,brand:5};
-/* R3290: 소리가 없던 재해에 소리(시전자가 쓰러지면 대기줄과 함께 취소) */
-function voice(k,t){for(const [d,s] of [...window.__STORYWORLD_SFX_R3290__?.cues?.(k)||[],...window.__STORYWORLD_SFX_R3295__?.cues?.(k)||[]])later(t+d,()=>{if(typeof sound==='function')Promise.resolve(sound(s)).catch(()=>{});});}
+/* R3290: 소리가 없던 재해에 소리(시전자가 쓰러지면 대기줄과 함께 취소). R4133: 나머지 16종과 첫 한 방의 예고음 */
+function voice(k,t){for(const [d,s] of [...window.__STORYWORLD_SFX_R3290__?.cues?.(k)||[],...window.__STORYWORLD_SFX_R3295__?.cues?.(k)||[],...window.__STORYWORLD_DISASTER_SOUND_R4133__?.cues?.(k,CUR?.e,t-T())||[]])later(t+d,()=>{if(typeof sound==='function')Promise.resolve(sound(s)).catch(()=>{});});}
 function cast(e,force){const k=force&&GO[force]?force:pick(e),t=T(),D=dmgBase(e);stats.casts++;stats.byKind[k]=(stats.byKind[k]||0)+1;prep(k);
  CUR={e,room};TGT=aimFor(e);try{push({k:'sigil',e,t0:t,life:SIGIL+.35,kind:k,sc:isBoss(e)?1.3:1});
  try{GO[k](e,t+SIGIL,D);voice(k,t+SIGIL);}catch(err){fail(err);}
