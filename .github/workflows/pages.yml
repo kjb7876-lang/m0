@@ -1882,6 +1882,8 @@ jobs:
           node r96/qa/r4160/back-strike-cpu-check.cjs
           node r96/qa/r4160/ghost-slow-cpu-check.cjs
           node r96/qa/r4160/trail-finite-cpu-check.cjs
+          node r96/qa/r4531/parry-flow-cpu-check.cjs
+          node r96/qa/r4531/stand-link-cpu-check.cjs
           node r96/qa/r4094/r4094-cpu-check.cjs
           node r96/qa/r4094/crop-fit-cpu-check.cjs
           node r96/qa/r3159/leave-in-light-cpu-check.cjs
