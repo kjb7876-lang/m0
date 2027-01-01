@@ -23,6 +23,8 @@ const steps=()=>touch()?['walk','gate','dodge']:['walk','gate','hit','guard','do
 const solo=()=>{const m=G(()=>W.__STORYWORLD_COOP_SIM_R62__?.mode?.(),null);return !m||m==='off';},cinema=()=>G(()=>W.__STORYWORLD_CINEMA_MODE_R370__.prefs().on===true,false);
 const story=()=>G(()=>layer,'')==='STORY'&&!G(()=>room.survivalR600||room.towerR193,false);
 const active=()=>on&&mem.on===1&&!mem.done&&solo()&&!cinema()&&story();
+/* R4099: 이야기 자막(R450)과 같은 자리에 겹쳐 둘 다 읽을 수 없었다 → 자막이 걷힐 때까지 안내도 늦추기도 쉰다 */
+const reading=()=>$('r450Beat')?.style?.opacity==='1';
 function learn(k){if(mem[k])return;mem[k]=1;if(steps().every(s=>mem[s]))mem.done=1;keep();run.tries=0;run.uses=0;run.slow=0;if(k==='hit')run.foeHp.clear();}
 function finish(){if(mem.done)return;mem.done=1;keep();}
 const run={hits:0,tries:0,uses:0,slow:0,last:null,foeHp:new Map(),attack:null,now:false,told:0,praise:null,until:0,room:null};
@@ -44,7 +46,7 @@ const near=()=>{const l=G(()=>liveEnemies(),[]).filter(e=>e.spawnState==='active
 const CLASS=new Set(['dist00','dist01','dist02']),waits=e=>G(()=>W.__STORYWORLD_DUEL_R1685__.state(e)==='wait',false);/* 차례를 기다리는 적(R1685)은 세지 않는다 */
 const wind=e=>e.attack&&!e.attack.committed?(e.attack.castWindup150??(e.attack.shape154||e.combatProfile?.attackShape)?.windup)-e.attack.elapsed:null;
 function gateNear(){const R=W.__STORYWORLD_ROUTES_R72__;return G(()=>(R.visibleDirections()||[]).some(d=>{const s=R.status(d);return s.open&&s.point&&hyp(s.point,player)<2.1;}),false);}
-function want(){if(!active()||G(()=>guide,false))return null;const z=G(()=>room.id,null);
+function want(){if(!active()||reading()||G(()=>guide,false))return null;const z=G(()=>room.id,null);
  if(z==='hub'){if(!mem.gate&&gateNear())return'gate';return mem.walk?null:'walk';}
  if(!CLASS.has(z))return null;
  const m=steps(),live=G(()=>liveEnemies(),[]).filter(e=>e.spawnState==='active'),close=near().filter(e=>!waits(e)),few=close.length>0&&close.length<=RULE.crowd,
@@ -58,6 +60,7 @@ function step(dt){if(!active()||!G(()=>started&&!modal&&!loading&&player.hp>0,fa
  if(!mem.walk){const p={x:player.x,y:player.y};if(run.last&&!G(()=>guide,false)){const d=hyp(p,run.last);if(d<1){run.walked=(run.walked||0)+d;if(run.walked>=RULE.walk)learn('walk');}}run.last=p;}
  if(!CLASS.has(room.id)){run.now=false;return dt;}
  if(spot)release();
+ if(reading()){run.now=false;return dt;}
  let foe=null,left=null;for(const e of near()){const w=wind(e);if(w!==null&&(left===null||w<left)){foe=e;left=w;}}
  const t=want();if((t==='guard'||t==='dodge')&&near().some(e=>e.boss))run.told+=dt;
  if(!mem.hit){const F=run.foeHp;for(const e of room.enemies)if(!F.has(e)&&e.hp>0&&e.spawnState==='active')F.set(e,e.hp);/* 쓰러진 적은 그 자리에서 목록에서 빠지므로 따로 들고 센다. 쓰러뜨려도 배운 것 */
@@ -102,7 +105,7 @@ function ensure(){if(box&&box.isConnected)return box;const s=$('stage');if(!s)re
 const busy=()=>G(()=>!!modal||!!loading||!!storyScene,false)||D.body.classList.contains('x2069card')||!!$('r1138Curtain')||!!D.querySelector('.r2066fade,#r309v,#r309,#r368v,#r369v,#r372v')||D.body.classList.contains('r376cine');
 const ringed=()=>[...D.querySelectorAll('button')].find(b=>b.textContent.trim()==='회피'&&b.getBoundingClientRect().width>0);
 let cur=null;
-function paint(){try{const n=performance.now(),pr=saying(n),k=busy()||!G(()=>started&&player.hp>0,false)?null:pr?'ok':want();if(!k&&!box)return;const e=ensure();if(!e)return;
+function paint(){try{const n=performance.now(),pr=saying(n),k=busy()||reading()||!G(()=>started&&player.hp>0,false)?null:pr?'ok':want();if(!k&&!box)return;const e=ensure();if(!e)return;
  const ring=k==='dodge'&&touch()?ringed():null;for(const b of D.querySelectorAll('.x2071ring'))if(b!==ring)b.classList.remove('x2071ring');if(ring)ring.classList.add('x2071ring');
  e.classList.toggle('on',!!k);e.classList.toggle('now',!!k&&!pr&&run.now);if(k&&k!==cur)stats.shown++;cur=k;if(!k)return;
  const t=pr?{k:[],b:pr.b,s:pr.s||''}:text(k),b=run.now&&!pr?'지금':t.b,g=[t.k.join(),b,t.s,!!pr].join('|');if(g===sig)return;sig=g;e.classList.toggle('ok',!!pr);

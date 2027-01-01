@@ -190,7 +190,7 @@ function start(e,s,now){const p=hero();if(!p)return;const id=idOf(e),st=state.ge
  for(const q of pts)C.rows.push({x:q.x,y:q.y,t0:now+q.d,hit:false,near:Math.hypot(q.x-e.x,q.y-e.y)<2});
  C.rows.sort((a,b)=>a.x+a.y-b.x-b.y);/* R1642: 뒤에 있는 것부터 그린다(판정은 저마다의 시각이라 순서와 무관) */
  lastSpots=pts.map(q=>[+(q.x-p.x).toFixed(1),+(q.y-p.y).toFixed(1),+q.d.toFixed(2)]);if(shape==='chase')lastSpots=[id,'chase',C.chase.left,C.chase.gap];
- lastShape=shape;C.staged=(()=>{try{return window.__STORYWORLD_FIRST_BOSS_R2460__?.sig?.(e,C.rows,lead)===true;}catch(_){return false;}})();/* R2460: 첫 보스 무대가 켜져 있으면 그림만 진짜 뿌리로 바꾼다(판정은 그대로) */casts.push(C);if(casts.length>6)casts.shift();stats.casts++;stats.bursts+=C.rows.length;try{MIX()?.note?.('unique',e,'r1346-signature',now);}catch(err){fail(err);}}
+ lastShape=shape;C.staged=(()=>{try{return window.__STORYWORLD_FIRST_BOSS_R2460__?.sig?.(e,C.rows,lead)===true;}catch(_){return false;}})();/* R2460: 첫 보스 무대가 켜져 있으면 그림만 진짜 뿌리로 바꾼다(판정은 그대로) */casts.push(C);if(casts.length>6)casts.shift();try{window.__STORYWORLD_STRIKE_WEIGHT_R4128__?.cast?.(e,C.chase?[lead]:C.rows.map(w=>w.t0-now+lead));}catch(err){fail(err);}/* R4132: 첫 번째로 닿는 때에 맞춘 예고음과 닿는 소리 */stats.casts++;stats.bursts+=C.rows.length;try{MIX()?.note?.('unique',e,'r1346-signature',now);}catch(err){fail(err);}}
 function hurtHero(C){const hf=G('hurt'),p=hero();if(typeof hf!=='function'||!p)return;if(C.dealt+C.dmg>C.cap+1e-9)return;let r;try{r=hf(C.dmg,{r1346:C.id,source:C.e,enemy:C.e,kind:'r1346-signature'});}catch(err){fail(err);return;}
  if(r==='ignored'||r==='invulnerable'||r==='parried'||r===false)return;C.dealt+=C.dmg;stats.hits++;}
 function step(){const now=T(),r=G('room'),p=hero();if(!prefs.on||!r||!p){casts=[];return;}

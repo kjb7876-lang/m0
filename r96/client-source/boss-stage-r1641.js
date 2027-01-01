@@ -104,7 +104,7 @@ function announce(e,name,at){if(!prefs.on||!name||!alive(e)||!allowed()||cinema(
 function cue(e,name,next){const q=+e?.r1640Quiet||0,n=q>T()?Math.max(next,q+RULE.lead):next;/* R3052: 이번 차례를 장면의 공격이 대신하면 그 이름과 때를 쓴다 */let m=null;try{m=window.__STORYWORLD_SCENE_ATTACKS_R3052__?.turn?.(e,name,n)||null;}catch(_){m=null;}if(m){if(m.name)announce(e,m.name,m.next);return m.next;}if(name)announce(e,name,n);return n;}
 /* 머리 위 글자와 줄 하나. u = 줄이 찬 정도 */
 /* 지금 그려진 몸 그림의 꼭대기까지 높이(px). 휘두를 때 키가 줄어도 글자가 따라 내려오지 않게 천천히 낮아진다 */
-function tall(e,q){const b=rec(e),t=T(),c=G(()=>window.__STORYWORLD_HIT_CENTER_R259__.centreOf(e),null),v=c&&Number.isFinite(c.top)?(q.y-c.top)/zoom:0,w=b.tall>0?b.tall-Math.max(0,t-b.tallT)*6:0;b.tallT=t;b.tall=Math.max(v,w)||TILE*4.4;return b.tall*zoom;}
+function tall(e,q){const b=rec(e),t=T(),c=G(()=>window.__STORYWORLD_HIT_CENTER_R259__.centreOf(e),null),p=G(()=>window.__STORYWORLD_BOSS3D_R1590__.at(e,'head'),null),h=p?(p.h-(p.floor||0)+.5)*TILE:0,/* R4102: 3D 몸은 숨은 2D 그림보다 클 수 있다 → 머리뼈에서 반 칸 위(뿔·고리)까지 */v=Math.max(c&&Number.isFinite(c.top)?(q.y-c.top)/zoom:0,h>0?h:0),w=b.tall>0?b.tall-Math.max(0,t-b.tallT)*6:0;b.tallT=t;b.tall=Math.max(v,w)||TILE*4.4;return b.tall*zoom;}
 /* R1656: 엔진 글자층(#phase1-labels)의 글자는 R2069 가 모두 11px 로 맞추고, ctx 로 그린 줄은 3D 장면 속에 들어가 벽·나무에 가리고 어두운 색보정까지 탔다 → 글자·먹 바탕·줄·금빛을 글자층 바로 아래의 요소 하나에 담는다. 엔진 글자는 비치지 않게(알파 0) 자리만 남겨 다른 글자가 계속 비켜 가게 하고, 글자층이 없으면(예비 2D 화면) 예전처럼 ctx 에 그린다 */
 const FACE='400 $px "SWInk","Nanum Brush Script","Nanum Myeongjo",serif',INKS={open:34,must:31,skill:26};let mat=null,matUsed=false,matFor=null;
 const MAT_CSS='#r1641Sign{position:absolute;left:0;top:0;width:0;height:0;z-index:1;pointer-events:none;visibility:hidden}#r1641Sign i{position:absolute;display:block}'
@@ -159,7 +159,7 @@ function install(){if(installed)return;installed=true;if(typeof drawEnemy==='fun
  {const base=drawEffect;drawEffect=like(function(q,...a){if(q===SENT){try{drawSign();yieldNums(0);}catch(e){fail(e);}return;}if(!tag||q?.type!=='text')return base.call(this,q,...a);const n=ctx.commands?.length||0,r=base.call(this,q,...a);try{yieldNums(n);}catch(e){fail(e);}return r;},base);}
  window.__STORYWORLD_BOSS_GIMMICK_R1640__?.on?.(q=>{if(q.type==='solve'&&!q.row.late&&!q.row.crowd)say(q.e,q.row,3);});}
 if(typeof tick==='function'){const base=tick;tick=like(function(dt,...a){let d=dt;try{d=slowed(dt);}catch(e){fail(e);slow=0;}const out=base.call(this,d,...a);try{if(!installed)install();if(prefs.on)step(dt>0?Math.min(dt,.1):0);}catch(e){fail(e);}return out;},base);}
-window.__STORYWORLD_BOSS_STAGE_R1641__=Object.freeze({signBox:()=>tag&&tag.t===T()?{x:tag.x,w:tag.w,top:tag.top,low:tag.low}:null,revision:REV,RULE,announce,cue,fit,place,
+window.__STORYWORLD_BOSS_STAGE_R1641__=Object.freeze({tall,signBox:()=>tag&&tag.t===T()?{x:tag.x,w:tag.w,top:tag.top,low:tag.low}:null,revision:REV,RULE,announce,cue,fit,place,
  set:v=>{prefs.on=typeof v==='boolean'?v:v?.on!==false;if(!prefs.on){endCut();sweep(0,true);sign=cap=wash=null;slow=0;if(edge)edge.style.opacity='0';}try{localStorage.setItem(KEY,JSON.stringify(prefs));}catch(_){}return {...prefs};},
  inspect:()=>({revision:REV,prefs:{...prefs},installed,cut:cut?{id:cut.id,name:cut.name,art:cut.pose?.path||null,back:!!cut.pose?.back,still:cut.still,side:cut.left?'left':'right',age:cut.age}:null,caption:cap?.text||null,label:sign&&T()<sign.until?{text:sign.text,at:sign.at}:null,slow,stats:{...stats},lastError})});
 })();
