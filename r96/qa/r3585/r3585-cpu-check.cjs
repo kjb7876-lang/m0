@@ -10,7 +10,8 @@ class Mat{constructor(o={}){this.userData={};this.opacity=1;this.version=0;Objec
 const MOBS=fs.readdirSync(path.join(R,'client-source')).filter(f=>/^mob-3d-(hf-r1410|r13\d\d[a-z]?)\.js$/.test(f)).map(f=>({f,line:/gl_FragColor\.rgb=clamp\(\(mix\(vec3\(r\w+Luma\)[^;\n]*;/.exec(rd('client-source/'+f))?.[0],luma:/float r\w+Luma=[^;\n]*;/.exec(rd('client-source/'+f))?.[0]})).filter(q=>q.line);
 const tone=q=>{const m=new Mat();m.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <colorspace_fragment>','#include <colorspace_fragment>\n'+q.luma+'\n'+q.line);};m.customProgramCacheKey=()=>'tone-'+q.f;return m;};
 const SH=()=>({uniforms:{},vertexShader:'void main() {\n}',fragmentShader:'void main() {\ngl_FragColor=vec4(1.);\n#include <colorspace_fragment>\n}'}),text=m=>{const s=SH();m.onBeforeCompile(s);return s.fragmentShader;};
-function make({ls={},light=false}={}){const win={},got=[];win.window=win;win.__STORYWORLD_BOSS_LIFE_R1484__={keep:3,apply:(...a)=>{got.push(a.length);return 9;}};win.__STORYWORLD_WALK_PACE_R2380__={flinch:()=>7};
+// R4350(사용자 2026-12-31 "몹·보스 모두 빼기"): 둘레선은 기본으로 안 그린다. 여기서는 되돌리기를 켜고 예전 절반을 지키고, 안 그려지는 것은 qa/r4350 이 지킨다
+function make({ls={},light=false}={}){if(ls!=='throw')ls={'storyworld.r4350.outline':'on',...ls};const win={},got=[];win.window=win;win.__STORYWORLD_BOSS_LIFE_R1484__={keep:3,apply:(...a)=>{got.push(a.length);return 9;}};win.__STORYWORLD_WALK_PACE_R2380__={flinch:()=>7};
  win.__STORYWORLD_PHASE1__={controller:{state:{three:{T:{Vector3:V,Vector4:V},scene:{},renderer:{render(){}}}}}};win.__STORYWORLD_HIT_IMPACT_R1553__={state:()=>null,inspect:()=>({prefs:{white:true}}),pure:{}};
  const sb={window:win,localStorage:{getItem:k=>{if(ls==='throw')throw Error('막힘');return ls[k]??null;},setItem(k,v){ls[k]=v;}},console,time:0,room:{},player:{x:0,y:0}};vm.createContext(sb);if(light)vm.runInContext(rd(LIGHT),sb);vm.runInContext(rd(FILE),sb);
  return {sb,win,got,api:win.__STORYWORLD_MOB_INK_R3585__,draw(i,e,dead=false,t=1){win.__STORYWORLD_WALK_PACE_R2380__.flinch(i,'idle',t);return win.__STORYWORLD_BOSS_LIFE_R1484__.apply(i,e,dead,t);}};}
@@ -38,7 +39,7 @@ for(const q of MOBS){if(/r1315/.test(q.f))continue;const w=make(),m=tone(q),was=
 {const w=make(),m=tone(MOBS[0]),s=shell({});w.draw(body([mesh(m),s]),E({boss:true}));ok(!text(m).includes('mix(clamp('),'끝 보스 몸');eq(s.material.opacity,1,'끝 보스 먹선');w.draw(body([mesh(m),s]),E({midboss:true}));eq(s.material.opacity,.5,'중간 보스');}
 // ⑤ 끄기, 저장소가 막힌 브라우저
 {const w=make({ls:{'storyworld.r3585.ink':'off'}}),m=tone(MOBS[0]),s=shell({});w.draw(body([mesh(m),s]),E());eq(s.material.opacity,1,'끄면 먹선 그대로');ok(!text(m).includes('mix(clamp('),'끄면 몸 그대로');}
-{const w=make({ls:'throw'}),s=shell({});w.draw(body([s]),E());eq(s.material.opacity,.5,'저장소가 막혀도 켜짐');}
+{const w=make({ls:'throw'}),s=shell({});w.draw(body([s]),E());eq(s.material.visible,false,'저장소가 막혀도 켜짐(둘레선은 R4350 대로 안 그림)');}
 // ⑥ 맞은 흰빛·예고 빛(R3580)과 함께: 두 식이 다 남고, 빛은 옅어진 몸 위에 더해짐
 {const w=make({light:true}),m=tone(MOBS[0]);w.draw(body([mesh(m)]),E());const s=text(m);ok(s.includes('mix(clamp(gl_FragColor.rgb*1.2')&&s.includes('r3580L.rgb;'),'둘 다 심김');ok(s.indexOf('r3580L.rgb;')>s.indexOf('mix(clamp('),'빛은 맨 뒤');ok(/r3580/.test(m.customProgramCacheKey())&&/r3585/.test(m.customProgramCacheKey()),'열쇠에 둘 다');}
 // ⑦ 이어 붙이기

@@ -1,0 +1,11 @@
+ok   아홉 영웅 ["slayer","seoha","neon","michaela","lauren","hunter","persona","gunner","ego"]
+FAIL 본편: 먹선과 옅은 테가 처음에도, 옅어졌다 돌아와도 안 그려짐 ["slayer","seoha","neon","michaela","lauren","hunter","persona","gunner","ego"]
+ok   본편: 몸은 그대로 보임 []
+FAIL 탑: 먹선과 옅은 테가 처음에도, 옅어졌다 돌아와도 안 그려짐 ["slayer","seoha","neon","michaela","lauren","hunter","persona","gunner","ego"]
+ok   탑: 몸은 그대로 보임 []
+ok   되돌리기를 켜면 아홉 영웅 모두 예전 둘레선 []
+FAIL 환도: 몸 먹선도, 늦게 붙은 칼의 먹선도 안 그려짐 [1,1,2,2,2]
+ok   환도 몸은 그대로 보임
+ok   되돌리기를 켜면 환도도 예전 둘레선 [1,1,2,2,2]
+FAIL 배포 검사 목록에 있음
+{"n":10,"fail":4}

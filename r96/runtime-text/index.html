@@ -10878,7 +10878,7 @@ window.__STORYWORLD_AILMENT_ASSETS_R61__={"assets/ailments-r61/dark.webp":"c20a7
  const enterBase=enterRegion;enterRegion=async function(id,...args){if(regionById[id])for(const path of allPaths)if(!regionById[id].paths.includes(path))regionById[id].paths.push(path);const beforeRoom=room,beforePlayer=player;let result;try{result=await enterBase.call(this,id,...args);}catch(error){if(beforeRoom!==room||beforePlayer!==player)clear('partial-region-entry');throw error;}if(result===true||beforeRoom!==room||beforePlayer!==player)clear('region-entry');return result;};
  for(const name of ['restoreSave','newGame']){const base=name==='restoreSave'?restoreSave:newGame;const fn=async function(...args){clear(name);return base.apply(this,args);};if(name==='restoreSave')restoreSave=fn;else newGame=fn;}
  const deathBase=showDeath;showDeath=function(...args){clear('death');return deathBase.apply(this,args);};
- window.__STORYWORLD_FIELDS_R61__=Object.freeze({defs,themeFor,pathFor,sourceFrame,motionReady,frameFor,clock,activeAction,beginMotion,prepare:throwAction,applyStatus,clear,statusRows:()=>statusValid()?[...statuses.values()].map(x=>({...x})):[],state,inspect:()=>({revision:'motion-owned-elemental-fields-r61',nativeHospitalPoisonUnmodified:true,nativeSweptShots:true,fieldBudget:'four admitted pulses maximum; one finite .72-owner-damage budget',activeFields:hazards.filter(h=>h.r61Field).length,activeShots:projectiles.filter(p=>p.r61Shot).length,metrics:{...metrics},events:[...events],browser:false,GPU:false})});
+ window.__STORYWORLD_FIELDS_R61__=Object.freeze({statusesR4075:()=>statuses,defs,themeFor,pathFor,sourceFrame,motionReady,frameFor,clock,activeAction,beginMotion,prepare:throwAction,applyStatus,clear,statusRows:()=>statusValid()?[...statuses.values()].map(x=>({...x})):[],state,inspect:()=>({revision:'motion-owned-elemental-fields-r61',nativeHospitalPoisonUnmodified:true,nativeSweptShots:true,fieldBudget:'four admitted pulses maximum; one finite .72-owner-damage budget',activeFields:hazards.filter(h=>h.r61Field).length,activeShots:projectiles.filter(p=>p.r61Shot).length,metrics:{...metrics},events:[...events],browser:false,GPU:false})});
 (window.__STORYWORLD_ENEMY_CLOCKS_R75__??=[]).push((e,shift)=>{const s=states.get(e);if(s)shift(s,['next']);});
 })();
 
@@ -12912,7 +12912,7 @@ function worldArtR74(profile){
  function atlasFrame(name,cell){const a=art.atlases[name],f=a.cells.find(v=>v.key===cell);return f?{path:a.path,assetFrame:{sourceRect:f.sourceRect,pivot:f.pivot,visibleHeight:f.visibleHeight,bakedFacing:'right'}}:null;}
  function box(d,x,y,r=0){return Math.abs(d.x-x)<d.width/2+r&&Math.abs(d.y-y)<d.depth/2+r;}
  const doors=r=>{if(solo()&&r?.id==='ep1a08'&&r.exploration?.hospitalDoorsB3){const k=key(r.id,r.layer);if(entries[k]!==1){if(!Object.hasOwn(entries,k)&&Object.keys(entries).length>=limit)throw Error('Hospital door entry capacity');entries[k]=1;generation++;}return r.exploration.hospitalDoorsB3;}return r?.exploration?.worldR74?.doors||[];},isOpen=(r,d)=>opened[key(r.id,r.layer)]?.includes(d.id)===true;
- const blockedBase=blocked;blocked=function(x,y,r=.27,where=room){if(solo()&&doors(where).some(d=>!isOpen(where,d)&&box(d,x,y,r)))return true;return blockedBase.apply(this,arguments);};
+ const blockedBase=blocked;blocked=function(x,y,r=.27,where=room){if(solo()&&doors(where).some(d=>box(d,x,y,r)&&!isOpen(where,d)))return true;return blockedBase.apply(this,arguments);};
  function target(d){return{kind:'door',id:d.id,label:isOpen(room,d)?'문 닫기':'문 열기',point:{x:d.x,y:d.y},reach:d.reach};}
  function canUse(t,p=player){const d=doors(room).find(v=>v.id===t.id);if(!solo()||!d||!p||p.hp<=0||Math.hypot(p.x-d.x,p.y-d.y)>d.reach||loading||storyScene)return false;const q={x:d.axis==='x'?d.x+(p.x<d.x?-1:1)*.9:d.x,y:d.axis==='y'?d.y+(p.y<d.y?-1:1)*.9:d.y};return!blocked(q.x,q.y,.29,room)&&clearPath3(p,q,.29,room);}
  function use(t){const d=doors(room).find(v=>v.id===t.id);if(!canUse(t))return false;const k=key(room.id,room.layer),ids=new Set(opened[k]||[]),close=ids.has(d.id);if(close&&[player,...room.enemies.filter(e=>e.hp>0&&e.spawnState==='active'),...(room.props||[]).filter(p=>p.r75NarrativeNPC||p.r75NPC||p.r75FortPerson)].some(p=>box(d,p.x,p.y,.6))){toast('문턱을 비운 뒤 닫아 주세요.');return false;}if(close)ids.delete(d.id);else ids.add(d.id);opened[k]=[...ids].slice(0,3);route=[];command=null;for(const e of room.enemies){e.nav=[];e.navAt=time-.6;}generation++;metrics.doorUses++;note('door',{id:d.id,open:!close});if(room?.exploration?.hospitalDoorsB3)window.__STORYWORLD_EXPLORATION__?.attach(room);saveGame(false);return true;}
@@ -14125,6 +14125,7 @@ function worldArtR74(profile){
 <script src="./hero-aim-r2340.js"></script>
 <script src="./map-node-r1674.js"></script>
 <script src="./shader-batch-r1534.js"></script>
+<script src="./body-lod-r4080.js"></script>
 <script src="./decode-ahead-r1714.js"></script>
 <script src="./samong-seats-r2760.js"></script>
 <script src="./samong-scene-props-r3617.js"></script>

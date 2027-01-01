@@ -102,7 +102,7 @@ const css=[
 let box=null,sig='';
 function ensure(){if(box&&box.isConnected)return box;const s=$('stage');if(!s)return null;if(!$('x2071Css')){const c=D.createElement('style');c.id='x2071Css';c.textContent=css;(D.head||D.documentElement).appendChild(c);}
  box=D.createElement('div');box.id='x2071';box.setAttribute('role','status');box.innerHTML='<span class="k"></span><b></b><small></small>';s.appendChild(box);sig='';return box;}
-const busy=()=>G(()=>!!modal||!!loading||!!storyScene,false)||D.body.classList.contains('x2069card')||!!$('r1138Curtain')||!!D.querySelector('.r2066fade,#r309v,#r309,#r368v,#r369v,#r372v')||D.body.classList.contains('r376cine');
+const busy=()=>G(()=>!!modal||!!loading||!!storyScene,false)||D.body.classList.contains('x2069card')||!!$('r1138Curtain')||D.getElementsByClassName('r2066fade').length>0||!!($('r309v')||$('r309')||$('r368v')||$('r369v')||$('r372v'))||D.body.classList.contains('r376cine');
 const ringed=()=>[...D.querySelectorAll('button')].find(b=>b.textContent.trim()==='회피'&&b.getBoundingClientRect().width>0);
 let cur=null;
 function paint(){try{const n=performance.now(),pr=saying(n),k=busy()||reading()||!G(()=>started&&player.hp>0,false)?null:pr?'ok':want();if(!k&&!box)return;const e=ensure();if(!e)return;

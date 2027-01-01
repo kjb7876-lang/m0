@@ -1,0 +1,1 @@
+처음 실행: TypeError: g.api.detail is not a function (기능이 없어 실패)

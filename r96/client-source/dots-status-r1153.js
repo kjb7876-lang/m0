@@ -74,8 +74,9 @@ function paintHud(c){if(!c)return 0;const t=T(),ic=prefs.status?image(P.icons):n
   c.save();try{c.globalCompositeOperation='source-over';list.forEach((st,i)=>{const x=x0+i*(s+gap),left=st.until-t;c.globalAlpha=left<1?.45+.55*Math.abs(Math.sin(t*10)):1;
    c.fillStyle='rgba(10,8,14,.55)';c.beginPath();c.arc(x+s/2,y0+s/2,s*.56,0,Math.PI*2);c.fill();c.drawImage(ic,ORDER.indexOf(st.key)*128,0,128,128,x,y0,s,s);n++;});}finally{c.restore();}}
  stats.icons+=n;return n+paintBrands(c);}
-function updateHud(){const cv=hudCanvas();if(!cv)return;const d=G(()=>dpr,1)||1,w=Math.max(1,Math.round(G(()=>W,innerWidth)*d)),h=Math.max(1,Math.round(G(()=>H,innerHeight)*d));if(cv.width!==w)cv.width=w;if(cv.height!==h)cv.height=h;
- const c=cv.getContext('2d');if(!c)return;c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,w,h);if(!cache.length&&!brandQ.size)return;c.setTransform(d,0,0,d,0,0);paintHud(c);}
+let blankR4081=false;/* R4081: 보여 줄 상태가 없으면 한 번만 지우고 판을 숨긴다(빈 화면 크기 층도 그래픽 카드가 장면마다 겹쳐 칠한다) */
+function updateHud(){const cv=hudCanvas();if(!cv)return;const none=!cache.length&&!brandQ.size;if(none&&blankR4081)return;if(blankR4081){blankR4081=false;cv.style.display='block';}const d=G(()=>dpr,1)||1,w=Math.max(1,Math.round(G(()=>W,innerWidth)*d)),h=Math.max(1,Math.round(G(()=>H,innerHeight)*d));if(cv.width!==w)cv.width=w;if(cv.height!==h)cv.height=h;
+ const c=cv.getContext('2d');if(!c)return;c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,w,h);if(none){blankR4081=true;cv.style.display='none';return;}c.setTransform(d,0,0,d,0,0);paintHud(c);}
 function drawAll(){if(typeof ctx==='undefined'||!ctx||typeof project!=='function'||!prefs.status)return;const t=T();for(const row of cache)try{drawActor(row,t);}catch(e){fail(e);}}
 
 // ---- ② 사몽 발현 문양 ----------------------------------------------------------------------------

@@ -1,0 +1,16 @@
+// R4077 '렉 원인 자세히'(PROBE=초 이면 R4079 '렉 원인 찾기'도 그 시간 안에서)를 진짜 브라우저 시계로 켜 보고, 표시 글과 화면을 찍는다. 쓰기: SW_URL=… OUT=폴더 node live.mjs [장면]
+import {createRequire} from 'node:module';import fs from 'node:fs';
+const {chromium}=createRequire(import.meta.url)('playwright');const E=process.env,OUT=E.OUT||'/tmp/r4077',scn=process.argv[2]||'dist00';fs.mkdirSync(OUT,{recursive:true});
+const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']}),p=await b.newPage({viewport:{width:+(E.W||1280),height:+(E.H||720)},deviceScaleFactor:1});const errs=[];p.on('pageerror',e=>errs.push(String(e).slice(0,200)));
+try{await p.addInitScript(LS=>{for(const [k,v] of Object.entries(LS))localStorage.setItem(k,v);},JSON.parse(E.LS||'{}'));/* 자동 시험 브라우저에서 꺼져 있는 것을 켤 때: LS='{"storyworld.r4080.lod":"on"}' */await p.addInitScript(()=>{localStorage.setItem('storyworld.r150.perf',JSON.stringify({lite:'off',meter:true,detail:true}));localStorage.setItem('storyworld.r1043.perf7',JSON.stringify({step:1,held:null}));});
+ await p.goto(E.SW_URL,{waitUntil:'domcontentloaded'});await p.waitForFunction(()=>typeof booted!=='undefined'&&booted,null,{timeout:90000});
+ const until=(c,t=90000)=>p.waitForFunction(c,null,{timeout:t}),skip=()=>p.evaluate(()=>{for(let i=0;i<200&&storyScene;i++)advanceScene();if(modal)closePanel(true);});
+ await until("document.querySelector('#campaignNew54')?.offsetParent");await p.evaluate(()=>document.querySelector('#campaignNew54').click());await until("started||document.querySelector('#slotConfirmR73')?.offsetParent");if(!await p.evaluate(()=>started))await p.evaluate(()=>document.querySelector('#slotConfirmR73').click());await until('started&&!loading');await skip();
+ await p.evaluate(z=>enterRegion(z,null,{layer:'STORY',restore:true}),scn);await until('!loading');await skip();await p.evaluate(()=>{setInterval(()=>{if(storyScene)for(let i=0;i<200&&storyScene;i++)advanceScene();else if(modal&&!loading)closePanel(true);player.hp=maxHP();player.invincible=1e9;},300);});
+ const say=async w=>console.log(w+'\n'+await p.evaluate(()=>document.getElementById('perfMeterR150')?.textContent));
+ await p.waitForTimeout(12000);await say('── 처음');
+ await p.evaluate(()=>{const L=room.enemies.filter(e=>e.hp>0&&!e.boss).slice(0,4);L.forEach((e,i)=>{e.x=player.x+1.5*Math.cos(i*1.6);e.y=player.y+1.5*Math.sin(i*1.6);e.spawnState='active';e.maxHp=e.hp=1e6;});auto=true;});
+ await p.waitForTimeout(15000);await say('── 싸움');console.log(await p.evaluate(()=>JSON.stringify(__STORYWORLD_PERF_R150__.inspect())));
+ if(E.PROBE){/* R4079 렉 원인 찾기 */await p.evaluate(()=>__STORYWORLD_PERF_R150__.probe({start:true}));const t=Date.now();let shot=0;while(Date.now()-t<(+E.PROBE)*1000&&await p.evaluate(()=>__STORYWORLD_PERF_R150__.probe().running)){await p.waitForTimeout(3000);if(!shot++)await p.screenshot({path:OUT+'/probe.png'});}
+  console.log('찾기',((Date.now()-t)/1000).toFixed(0)+'초',await p.evaluate(()=>JSON.stringify(__STORYWORLD_PERF_R150__.probe())));await p.waitForTimeout(2500);await say('── 결과');console.log('남은 것',await p.evaluate(()=>document.documentElement.className+' '+JSON.stringify(__STORYWORLD_SPLIT_DRAW_R2091__.inspect().mode)));}
+}finally{await p.screenshot({path:OUT+'/a.png'}).catch(()=>{});console.log('오류',errs.length,errs[0]||'');await b.close();}
