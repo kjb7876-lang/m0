@@ -36954,8 +36954,8 @@
     },
     {
       "path": "assets/r1590/ep1b03-boss-leviathan.glb",
-      "bytes": 708844,
-      "sha256": "933015b0b2a4f8d1de1c9d1ff01ced7a34d831f144ebb07069cca88ceeb12534"
+      "bytes": 708640,
+      "sha256": "12c0186ec5629ef40de2d58ae69878ce22b6f8d42149b36b4a45f380b1c71918"
     },
     {
       "path": "assets/r1590/ep1b04-boss-beelzebub.glb",
@@ -109964,7 +109964,7 @@
     }
   ],
   "fileCount": 21992,
-  "totalBytes": 3143944451,
+  "totalBytes": 3143944247,
   "webHTMLSha256": "74cf386aec44061836eb3fd185853614c58bcb3876b797c0626969fb282c0d75",
   "largest": [
     {
