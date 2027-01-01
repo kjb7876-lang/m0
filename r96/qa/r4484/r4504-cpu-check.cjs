@@ -1,0 +1,31 @@
+'use strict';
+/* R4504~R4507 6부 보스 넷을 둘만의 싸움으로. 약속은 r4097/duel-check.cjs. 닿는 거리는 새 몸을 받기 전 어림값.
+ *  의존 신호 포식자(hando01) = 의존: 대신 맞아 줄 때마다 신호가 굵어지고, 셋이 차면 목을 조른다. 스스로 피하거나 받아치면 가늘어지고, 다 끊기면 빈다. 정본 "내가 대신 움직일수록 그들이 직접 결정할 일은 줄어들었다"
+ *  코어 운반 집행자(hando02) = 지킴: 두 주인이 그의 부적을 하나씩 푼다. 영웅이 맞지 않고 곁에서 붙들어 두는 동안만 풀린다. 정본 "그들이 봉인을 여는 동안 나는 성문을 지켰다"
+ *  환수검 모조체(hando03 앞) = 흉내: 영웅이 방금 쓴 기술에 맞는 동작을 따라 한다. 따라 한 뒤에는 오래 빈다
+ *  EGO 강탈 악몽왕(hando03) = 강탈: 빼앗은 힘 셋을 둘렀다. 받아치거나 빈틈에 세게 베면 하나씩 되찾는다. 빈손이 되면 비고, 다시 움켜쥐러 온다(피하면 하나만 되찾는다). 정본 "함께 우두머리를 쓰러뜨렸다"
+ * 쓰는 법: node r4504-cpu-check.cjs hando01|hando02|hando03m|hando03 */
+const{D,R,SC,N,PARRY,lib,TIP,go}=require('./lib.cjs');
+const one=(zone,id,keep,extra,o={})=>({zone,id,keep:keep+' 장면 공격',tips:TIP,extra,...o});
+const openFor=async(q,L,key,sec=6)=>{let o=0,strike=0;await q.play(sec,()=>{L.hold();if(!L.st()[key])return false;if(L.open())o+=1/30;if(L.busy())strike++;return true;});return[o,strike];};
+/* 치는 순간에만 비켜 간 것으로 */const slip=run=>run(`(()=>{const a=window.__e.attack;player.hp=maxHP();if(a?.r4093&&a.elapsed>a.castWindup150-.2){player.invincible=Math.max(player.invincible||0,.3);player.invReason='블링크 회피';}})()`);
+const wide=(run,k)=>run(`${SC}.kit.strands.filter(q=>q.kind==='${k}'&&q.life===Infinity).reduce((s,q)=>Math.max(s,q.w),0)`);
+const B={
+hando01:one('hando01','mb-hando01','목을 조르는 의존',async q=>{const{run,play,T}=q,L=lib(q),{st,hold}=L;L.is('cling');await play(20,()=>{hold();slip(run);return st().fed>1;});await play(.5,()=>{hold();slip(run);return true;});const f0=st().fed,w0=wide(run,'signal');let seen=null;const g=st().chokes;await play(50,()=>{hold();run('player.hp=maxHP();player.invincible=0');return st().fed<f0+1&&st().chokes===g;});await play(.4,()=>{hold();return true;});T(st().fed>f0||st().chokes>g,'대신 맞아 주면 신호가 늘어남 '+f0+'→'+st().fed);T(wide(run,'signal')>w0+.03,'신호가 눈에 띄게 굵어짐 '+w0.toFixed(2)+'→'+wide(run,'signal').toFixed(2));
+ await play(50,()=>{hold();run('player.hp=maxHP();player.invincible=0');seen=L.now()||seen;return st().chokes===g;});await play(.5,()=>{seen=L.now()||seen;return true;});T(st().chokes>g&&seen==='목을 조르는 의존','셋이 차면 목을 조름 '+seen);
+ await play(60,()=>{hold();slip(run);return !st().cut;});T(st().cut,'스스로 거듭 피하면 신호가 끊김 '+st().fed);const[o,s]=await openFor(q,L,'cut');T(o>=1.5&&s===0,'끊긴 동안 빔 '+o.toFixed(2));await play(1,()=>{hold();return true;});T(st().fed>=1&&L.n('strands','signal')>=2,'다시 매달림 '+st().fed);L.end();}),
+hando02:one('hando02','mb-hando02','내리꽂는 성문 사슬',async q=>{const{run,play,T,G}=q,L=lib(q),{st,hold}=L;L.is('keepgate');T(st().seals<=3&&st().seals>=1&&L.n('things','r4505-charm')===st().seals,'그를 두른 부적 '+st().seals+' '+L.n('things','r4505-charm'));
+ const ward=()=>run('player.hp=maxHP();player.invincible=Math.max(player.invincible||0,.3);player.invReason="블링크 회피"');
+ /* 멀리 달아나 있으면 안 풀린다 */const w0=st().work,n0=st().seals;await G.step(3,()=>{hold();run('(()=>{const e=window.__e;for(const r of [5.2,4.6,4.2])for(let i=0;i<16;i++){const x=e.x+Math.cos(i*.39)*r,y=e.y+Math.sin(i*.39)*r;if(!blocked(x,y,.25)){player.x=x;player.y=y;player.hp=maxHP();player.invincible=.3;return;}}})()');return true;});T(st().seals===n0&&st().work<=w0+.01,'달아나 있으면 봉인이 안 풀림 '+w0.toFixed(2)+'→'+st().work.toFixed(2));
+ await play(12,()=>{hold();ward();return st().seals===n0&&!st().bare;});T(st().seals===n0-1||st().bare,'곁에서 붙들어 두면 두 주인이 하나씩 풂 '+n0+'→'+st().seals);
+ await play(10,()=>{hold();ward();return st().work<.5;});const k=st().work;await play(8,()=>{hold();run('player.hp=maxHP();player.invincible=0');return st().work>=k||st().work>.3;});T(st().work<k,'맞으면 풀던 손이 끊김 '+k.toFixed(2)+'→'+st().work.toFixed(2));
+ const thin=await L.atShut(()=>L.hit(.02));await play(60,()=>{hold();ward();return !st().bare;});T(st().bare,'셋을 다 풀면 맨몸 '+st().seals);let o=0;await play(3,()=>{hold();if(L.open())o+=1/30;else return o===0;return true;});T(o>=1.6,'그 순간 크게 빔 '+o.toFixed(2));let bare=null;await play(7,()=>{hold();if(!st().bare)return false;if(!L.shut())return true;bare=L.hit(.02);return false;});T(bare>thin*1.3,'맨몸은 더 깊이 베임 '+thin?.toFixed(4)+' '+bare?.toFixed(4));
+ await play(14,()=>{hold();return st().bare;});await play(.5,()=>{hold();return true;});T(st().seals===3&&L.n('things','r4505-charm')===3,'때가 지나면 다시 두름 '+st().seals);L.end();}),
+hando03m:one('hando03','mb-hando03','내리꽂는 속박',async q=>{const{run,play,T}=q,L=lib(q),{st,hold}=L;L.is('mimic');T(L.n('strands','mare')===0,'악몽의 똬리는 악몽왕의 것 '+L.n('strands','mare'));L.skills();
+ const after=async k=>{await play(20,()=>{hold();return L.busy();});L.unuse();await play(.2,()=>{hold();return true;});L.use(k);let m=null;await play(20,()=>{hold();m=st().copy&&run('window.__e.attack?.r4093?.move||null');return !m;});return m;};
+ const w=await after('w'),e=await after('e');T(w&&e&&w!==e,'방금 쓴 기술마다 따라 하는 동작이 다름 '+w+' '+e);await play(.1);const w2=await after('w');T(w2===w,'같은 기술에는 늘 같은 흉내 '+w2);T(L.n('strands','r4506-ghost')>=1||run(SC+".kit.strands.filter(q=>q.kind==='r4506-ghost').length")>=1,'흉내 내는 칼빛이 보임');
+ await play(5,()=>{hold();return L.busy()&&!st().spent;});let o=0;await play(5,()=>{hold();if(!st().spent)return o===0;if(L.open())o+=1/30;return true;});T(o>=1.1&&o<=2.4,'흉내가 끝난 뒤 빔 '+o.toFixed(2));L.end();}),
+hando03:one('hando03','h103-boss','코어를 움켜쥔 손',async q=>{const{run,play,T}=q,L=lib(q),{st,hold}=L;L.is('grabbed');const orbs=()=>L.n('things','r4507-power');T(st().held===3&&orbs()===3,'빼앗은 힘 셋을 두름 '+st().held+' '+orbs());const thin=await L.atShut(()=>L.hit(.02));T(await L.parry()&&st().held===2,'받아치면 하나를 되찾음 '+st().held);await play(.9,()=>{hold();return true;});T(orbs()===2,'보이는 힘도 둘 '+orbs());
+ await play(40,()=>{hold();if(L.open()&&!st().empty)L.cut(.03);return !st().empty;});T(st().empty&&st().held===0,'빈틈에 세게 베어 다 되찾으면 빈손 '+st().held);const[o,s]=await openFor(q,L,'empty');T(o>=1.8&&s===0,'빈손인 동안 빔 '+o.toFixed(2));let deep=null;await play(10,()=>{hold();if(st().held)return false;if(!L.shut())return true;deep=L.hit(.02);return false;});T(deep>thin*1.25,'빈손은 더 깊이 베임 '+thin?.toFixed(4)+' '+deep?.toFixed(4));
+ let seen=null;const g=st().grabs;await play(30,()=>{hold();run('player.hp=maxHP();player.invincible=.3;player.invReason="블링크 회피"');seen=L.now()||seen;return st().grabs===g;});T(st().grabs>g&&seen==='코어를 움켜쥔 손'&&st().held===1,'다시 움켜쥐러 오지만 피하면 하나뿐 '+seen+' '+st().held);L.end();})};
+go(B[process.argv[2]||'hando01']);
