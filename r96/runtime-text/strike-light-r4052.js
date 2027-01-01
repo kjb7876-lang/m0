@@ -14,9 +14,9 @@
 (()=>{'use strict';
 if(typeof window==='undefined'||window.__STORYWORLD_STRIKE_LIGHT_R4052__)return;
 const REV='R4061-strike-light-7',KEY='storyworld.r4052.strike';
-// wide: 무대 바닥에서는 높은 곳의 빛처럼 넓게 퍼뜨린다. 한가운데만 밝으면 영웅 둘레가 희게 뜬다(R4061).
+// wide: 무대 바닥에서는 높은 곳의 빛처럼 넓고 고르게(h 높이, r 넓이의 곱). 한가운데만 밝으면 영웅 둘레가 희게 뜬다. card: 그만큼 보스 몸은 조금 덜 밝힌다(흰 날개가 넘침, R4061).
 // len·long: 보통 한 방과 센 한 방의 길이(초). plain·heavy·killed: 세기. rest·soft: 이 안에 다시 치면 이만큼만. out: 몹 가운데에서 영웅 쪽으로. up: 닿은 높이. r: 닿는 거리(칸). floor: 바닥 몫. color: 달궈진 쇠의 옅은 빛
-const RULE=Object.freeze({len:.15,long:.25,plain:.70,heavy:.92,killed:1,rest:.45,soft:.6,read:Object.freeze([.9,1.3]),lit:Object.freeze({k:.68,color:Object.freeze([1,.78,.5])}),out:.45,up:.85,r:3.3,floor:.95,dark:Object.freeze({stage:1.4,cave:1.15,duel:.5}),wide:.48,y:.012,color:Object.freeze([1,.86,.64]),
+const RULE=Object.freeze({len:.15,long:.25,plain:.70,heavy:.92,killed:1,rest:.45,soft:.6,read:Object.freeze([.9,1.3]),lit:Object.freeze({k:.68,color:Object.freeze([1,.78,.5])}),out:.45,up:.85,r:3.3,floor:.95,dark:Object.freeze({stage:1.4,cave:1.15,duel:.43}),wide:Object.freeze({h:.9,r:1.5,card:1.1}),y:.012,color:Object.freeze([1,.86,.64]),
  parry:Object.freeze({k:1.2,len:.24,floor:.95,r:3.8,color:Object.freeze([1,.95,.84])}),
  move:Object.freeze({__proto__:null,chop:Object.freeze({k:.70,len:.16,floor:.95}),twin:Object.freeze({k:.70,len:.16,floor:.95}),sweep:Object.freeze({k:.92,len:.22,floor:1.25,r:3.8}),crush:Object.freeze({k:1,len:.25,floor:1.22,r:4.3})})});
 const fin=v=>typeof v==='number'&&Number.isFinite(v),clamp=(v,a,b)=>v<a?a:v>b?b:v,G=(f,d)=>{try{const v=f();return v===undefined?d:v;}catch(_){return d;}};
@@ -53,8 +53,8 @@ let guarded=false;function watch(){if(guarded||typeof hurt!=='function')return;g
 const CARD=Object.freeze({name:'r1590-boss3d-card',z:1.35,gain:1.75,near:1.4});
 function cards(r,v){for(const q of r.scene.children){if(q.name!==CARD.name||!q.visible)continue;const l=q.material?.uniforms?.uLamp?.value,c=q.material?.uniforms?.uLampC?.value;if(!l||!c)continue;
  const d=Math.hypot(q.position.x-lit.x,q.position.z-lit.y);if(!(d<lit.r*CARD.near))continue;
- const A=G(()=>project(lit.x,lit.y),null),B=G(()=>project(q.position.x,q.position.z),null);let x=A&&B?A.x-B.x:0,y=A&&B?(B.y-A.y)*.5+8:1;/* 살짝 위로: 턱 밑만 타면 얼굴이 뒤집혀 보인다 */const n=Math.hypot(x,y)||1,w=Math.min(1,v),C=lit.color||RULE.color;
- l.set(x/n,y/n,l.z+(CARD.z-l.z)*w,l.w);c.set(...C.map((k,i)=>{const o=[c.x,c.y,c.z][i];return o+(k*CARD.gain*Math.max(1,v)-o)*w;}),c.w);}}
+ const A=G(()=>project(lit.x,lit.y),null),B=G(()=>project(q.position.x,q.position.z),null);let x=A&&B?A.x-B.x:0,y=A&&B?(B.y-A.y)*.5+8:1;/* 살짝 위로: 턱 밑만 타면 얼굴이 뒤집혀 보인다 */const n=Math.hypot(x,y)||1,w=Math.min(1,v),C=lit.color||RULE.color,gain=lit.duel&&staged()?RULE.wide.card:CARD.gain;
+ l.set(x/n,y/n,l.z+(CARD.z-l.z)*w,l.w);c.set(...C.map((k,i)=>{const o=[c.x,c.y,c.z][i];return o+(k*gain*Math.max(1,v)-o)*w;}),c.w);}}
 // ---- 바닥: 아래 그림 × (1 + 빛) ----
 function build(T){const m=new T.ShaderMaterial({transparent:true,depthWrite:false,depthTest:true,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2,blending:T.CustomBlending,blendEquation:T.AddEquation,blendSrc:T.DstColorFactor,blendDst:T.OneFactor,blendSrcAlpha:T.ZeroFactor,blendDstAlpha:T.OneFactor,
   uniforms:{uC:{value:new T.Vector3(0,0,0)},uH:{value:.4}},vertexShader:'varying vec2 vP;void main(){vP=position.xz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
@@ -68,7 +68,7 @@ function dark(){lit=null;hide();}
 function step(r){if(!lit||!on){hide();return;}const v=lit.where===G(()=>room,null)?at(G(()=>time,NaN)-lit.t,lit.k,lit.len):0;if(!(v>0)){dark();return;}
  const C=(lit.color||RULE.color).map(c=>c*v);lamp(lit.x,lit.y,lit.up,lit.r,C);shown=true;cards(r,v);
  const up=staged();if(up&&!lit.duel){if(panel)panel.visible=false;return;}
- const own=r.scene.children.some(o=>o.name==='r2460-ground'&&o.visible);/* 문지기 무대는 제 바닥을 나중에 덮는다: 그 위, 뿌리 아래 */panel||=build(r.T);if(panel.parent!==r.scene)r.scene.add(panel);const U=panel.material.uniforms;U.uC.value.set(...C.map(c=>c*(lit.floor||RULE.floor)*(own?RULE.dark.stage:up?RULE.dark.duel:cave()?RULE.dark.cave:1)));U.uH.value=up&&!own?RULE.wide:lit.up/lit.r;const over=own||up;panel.layers.mask=over?1<<3:1<<2;panel.renderOrder=over?-88990:-12;panel.position.set(lit.x,over?.045+(up?G(()=>window.__STORYWORLD_BOSS_ROOMS_R3080__.lift(),0):0):RULE.y,lit.y);panel.scale.setScalar(lit.r);panel.visible=true;panel.updateMatrixWorld(true);}
+ const own=r.scene.children.some(o=>o.name==='r2460-ground'&&o.visible);/* 문지기 무대는 제 바닥을 나중에 덮는다: 그 위, 뿌리 아래 */panel||=build(r.T);if(panel.parent!==r.scene)r.scene.add(panel);const U=panel.material.uniforms;U.uC.value.set(...C.map(c=>c*(lit.floor||RULE.floor)*(own?RULE.dark.stage:up?RULE.dark.duel:cave()?RULE.dark.cave:1)));const wide=up&&!own;U.uH.value=wide?RULE.wide.h:lit.up/lit.r;const over=own||up;panel.layers.mask=over?1<<3:1<<2;panel.renderOrder=over?-88990:-12;panel.position.set(lit.x,over?.045+(up?G(()=>window.__STORYWORLD_BOSS_ROOMS_R3080__.lift(),0):0):RULE.y,lit.y);panel.scale.setScalar(wide?lit.r*RULE.wide.r:lit.r);panel.visible=true;panel.updateMatrixWorld(true);}
 /** 어두운 동굴인가. 빛 하나에 한 번만 묻는다 */
 function cave(){return lit.cave??=G(()=>window.__STORYWORLD_LOCAL_LIGHT_R451__.inspect().place,null)==='cave';}
 const MARK={};

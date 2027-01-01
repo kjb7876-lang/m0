@@ -28,7 +28,7 @@ const on=(e,o={})=>{const w=make({out:'hit',stage:ST,...o});w.sb.room.enemies=[e
 {const v=Object.fromEntries(MOVES.map(m=>{const w=on(boss(m));return[m,{f:flo(w),r:w.pool()?.scale.v[0]||0,k:kOf(last(w))}];}));
  for(const m of MOVES){ok(v[m].f>0,'무대 바닥이 켜짐 '+m);near(v[m].k,kOf(last(take('hit',boss(m)))),'몸 빛은 그대로 '+m);}
  ok(Math.min(v.sweep.f,v.crush.f)>=Math.max(v.chop.f,v.twin.f)*1.5,'큰 것이 또렷이 밝음 '+JSON.stringify(v));ok(v.crush.r>v.sweep.r&&v.sweep.r>v.chop.r,'넓이도 셋');ok(MOVES.every(m=>v[m].f<=.7)&&v.crush.f>=.4,'하얗게 타지 않되 보임 '+v.crush.f);
- /* 여섯 무대를 재 보니 한가운데만 밝으면 영웅 둘레가 희게 뜬다: 무대에서는 보통 바닥보다 옅고 넓게 */const H=w=>w.pool()?.material.uniforms.uH.value||0;ok(H(on(boss('crush')))>H(take('hit',boss('crush')))*1.5,'더 고르게 퍼짐');ok(flo(on(boss('crush')))<flo(take('hit',boss('crush'))),'더 옅음');}
+ /* 여섯 무대를 재 보니 한가운데만 밝으면 영웅 둘레가 희게 뜬다: 무대에서는 보통 바닥보다 옅고 넓게 */const H=w=>w.pool()?.material.uniforms.uH.value||0;ok(H(on(boss('crush')))>H(take('hit',boss('crush')))*1.5,'더 고르게 퍼짐');ok(on(boss('crush')).pool().scale.v[0]>=take('hit',boss('crush')).pool().scale.v[0]*1.4,'무대 바닥 넓게');ok(flo(on(boss('crush')))<flo(take('hit',boss('crush'))),'더 옅음');}
 // ② 그리는 자리: 무대 바닥(차례 -89010~-89000, 층 3) 바로 위, 몸과 이펙트 아래. 탑의 결투단에서는 들린 만큼 올라간다
 {const q=on(boss('crush')).pool();ok(!!q,'판');if(q){eq(q.layers.mask,8,'층 3');ok(q.renderOrder>-89000&&q.renderOrder<-80000,'무대 바닥 위, 나머지 아래 '+q.renderOrder);ok(q.position.v[1]>.03&&q.position.v[1]<.1,'무대 바닥보다 조금 위 '+q.position.v[1]);}
  const w=make({out:'hit',stage:ST});w.win.__STORYWORLD_BOSS_ROOMS_R3080__={lift:()=>.5};w.sb.room.enemies=[boss('crush')];vm.runInContext('hurt',w.sb)(9,w.sb.room.enemies[0]);w.draw(10);near(w.pool()?.position.v[1]??0,(q?.position.v[1]??9)+.5,'들린 단');}
