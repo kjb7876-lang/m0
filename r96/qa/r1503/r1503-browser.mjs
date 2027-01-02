@@ -61,7 +61,8 @@ await waitT(1.2);
 {await p.keyboard.down('ArrowRight');await waitT(.12);const L=await rec(()=>p.keyboard.press('s'),.4);await p.keyboard.up('ArrowRight');let m=0;for(const f of L)m=Math.max(m,tilt(f.wrapQ));ok('③ 움직이며 S 블링크 때 몸이 구름(래퍼 기울기 최대 ≥ 1.5 rad)',m>=1.5,{max:+m.toFixed(3),n:L.length});}
 await waitT(1);
 // ④ 피격
-{await qa('heroInvuln',false);const L=await rec(()=>qa('hurt',.03),.7);/* 환도(R1586)는 몸 묶음을 통째로 기울이지 않고 발을 딛은 채 상체가 받는다 → 묶음과 가슴 가운데 더 기운 쪽으로 잰다. 가슴은 맞기 직전부터 기운 각(반응이 없으면 여전히 0) */
+/* 기준 = 맞기 바로 앞 칸. 녹화를 켠 뒤 첫 칸이 그려지기 전에 맞으면 이미 젖혀진 칸이 기준이 되어, 제자리로 돌아온 몸이 .2 rad 넘게 기운 것으로 읽혔다(CI 1-2: at .35, end .225) → 한 칸이라도 그린 뒤에 때리고, 때린 시각 앞의 마지막 칸을 기준으로 삼는다 */
+{await qa('heroInvuln',false);let hitT=0;const L0=await rec(async()=>{hitT=await p.evaluate(async()=>{const W=window.__STORYWORLD_TOWER_FULL3D_R1487__;while(!window.__r1503rec.length)await new Promise(r=>requestAnimationFrame(r));const t=W.state().t;W.qa.hurt(.03);return t;});},.7),L=L0.slice(Math.max(0,L0.findLastIndex(f=>f.t<=hitT)));/* 환도(R1586)는 몸 묶음을 통째로 기울이지 않고 발을 딛은 채 상체가 받는다 → 묶음과 가슴 가운데 더 기운 쪽으로 잰다. 가슴은 맞기 직전부터 기운 각(반응이 없으면 여전히 0) */
  const up=([x,y,z,w])=>[2*(x*y+w*z),1-2*(x*x+z*z),2*(y*z-w*x)],u0=up(L[0].spineQ),lean=f=>Math.max(tilt(f.wrapQ),Math.acos(Math.max(-1,Math.min(1,up(f.spineQ).reduce((a,v,i)=>a+v*u0[i],0)))));let m=0,mt=0;for(const f of L){const a=lean(f);if(a>m){m=a;mt=f.t-L[0].t;}}const end=lean(L[L.length-1]);
  ok('④ 피격 때 몸(묶음이나 가슴) 젖힘(≥ .12 rad) 뒤 0.7초에 제자리(< .04)',m>=.12&&end<.04,{max:+m.toFixed(3),at:+mt.toFixed(2),end:+end.toFixed(3)});await qa('heroInvuln',true);}
 await waitT(.6);
