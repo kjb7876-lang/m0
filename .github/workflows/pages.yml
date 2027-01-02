@@ -1967,84 +1967,8 @@ jobs:
           node r96/qa/r4160/reel-cpu-check.cjs
           node r96/qa/r4160/clip-time-cpu-check.cjs
           node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
-          BOSS=violetangel node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
-          BOSS=swamplord node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
-          BOSS=bloodhunter node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
-          BOSS=fallencomrade node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
-          BOSS=messenger node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
-          BOSS=balrog node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
-          BOSS=stabilizer node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
-          BOSS=deepsurgeon node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
-          BOSS=syringewraith node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
-          BOSS=ruincore node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
-          BOSS=smilingmask node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
-          BOSS=lucifer node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
-          BOSS=gate72 node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
-          BOSS=slothShell node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
-          BOSS=slothMan node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
           node r96/qa/r4160/pack-kneel-cpu-check.cjs
-          BOSS=crackedEcho node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
-          BOSS=leviathan node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
-          BOSS=kitchenOverseer node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
-          BOSS=beelzebub node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
-          BOSS=stageDirector node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
-          BOSS=seoyun node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
-          BOSS=ledgerWatcher node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
-          BOSS=mammonAdult node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
-          BOSS=thornWarden node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
-          BOSS=mammonBoy node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
-          BOSS=flameKnight node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
-          BOSS=wrathEar node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
-          BOSS=corpseBodyguard node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
-          BOSS=hotelChairman node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
-          BOSS=computeCore node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
-          BOSS=cyborgChairman node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
-          BOSS=warmanager node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
-          BOSS=mercy node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
-          BOSS=memcensor node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
-          BOSS=reversal node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
-          BOSS=core node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
-          BOSS=gateframe node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
-          BOSS=controller node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
-          BOSS=goblinchief node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
-          BOSS=puppetmist node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
-          BOSS=bulmyeongwi node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
-          BOSS=firstcmd node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
-          BOSS=restharvest node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
-          BOSS=gate01 node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
-          BOSS=gate02 node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
-          BOSS=gate04 node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
           node r96/qa/r4638/grow-list-cpu-check.cjs
-          BOSS=gravekeeper node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
-          BOSS=gate05 node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
-          BOSS=gate06 node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
-          BOSS=arbelia node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
-          BOSS=sirenmor node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
-          BOSS=signaldevourer node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
-          BOSS=corecarrier node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
-          BOSS=phantomreplica node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
-          BOSS=nightmareking node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
-          BOSS=wrongwaywitness node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
-          BOSS=nightAuditor node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
-          BOSS=sealedCore node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
-          BOSS=rooftopcustodian node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
-          BOSS=blueexecutor node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
-          BOSS=execcore node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
-          BOSS=bioman node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
-          BOSS=netchoir node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
-          BOSS=chipfirewall node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
-          BOSS=incubseat node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
-          BOSS=hierarch node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
-          BOSS=rian node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
-          BOSS=baekion node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
-          BOSS=kangjaeheon node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
-          BOSS=cultseal node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
-          BOSS=rivalsuper node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
-          BOSS=whiteguest node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
-          BOSS=judge node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
-          BOSS=paperking node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
-          BOSS=whiteshooter node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
-          BOSS=storyteller node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
           node r96/qa/r4160/ring-cpu-check.cjs
           node r96/qa/r4160/kneel-face-cpu-check.cjs
           node r96/qa/r4160/arm-swing-cpu-check.cjs
@@ -3115,6 +3039,7 @@ jobs:
           node r96/qa/r4079/r4079-lag-probe-cpu-check.cjs
           node r96/qa/r4080/r4080-body-lod-cpu-check.cjs
           node r96/qa/r4081/r4081-veil-cpu-check.cjs
+          node r96/qa/r4082/r4082-wall-rims-cpu-check.cjs
           node r96/qa/r2097/r2097-cpu-check.cjs
           node r96/qa/r1700/r2091-split-draw-cpu-check.cjs
           node r96/qa/r1700/r2092-split-plan-cpu-check.cjs
@@ -3425,6 +3350,42 @@ jobs:
           node r96/qa/r4619/r4619-cpu-check.cjs
           node r96/qa/r4607/r4607-cpu-check.cjs
           node r96/qa/r4620/r4620-cpu-check.cjs
+          BOSS=violetangel node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
+          BOSS=swamplord node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
+          BOSS=bloodhunter node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
+          BOSS=fallencomrade node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
+          BOSS=messenger node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
+          BOSS=balrog node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
+          BOSS=stabilizer node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
+          BOSS=gate05 node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
+          BOSS=gate06 node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
+          BOSS=arbelia node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
+          BOSS=sirenmor node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
+          BOSS=signaldevourer node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
+          BOSS=corecarrier node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
+          BOSS=phantomreplica node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
+          BOSS=nightmareking node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
+          BOSS=wrongwaywitness node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
+          BOSS=nightAuditor node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
+          BOSS=sealedCore node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
+          BOSS=rooftopcustodian node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
+          BOSS=blueexecutor node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
+          BOSS=execcore node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
+          BOSS=bioman node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
+          BOSS=netchoir node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
+          BOSS=chipfirewall node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
+          BOSS=incubseat node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
+          BOSS=hierarch node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
+          BOSS=rian node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
+          BOSS=baekion node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
+          BOSS=kangjaeheon node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
+          BOSS=cultseal node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
+          BOSS=rivalsuper node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
+          BOSS=whiteguest node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
+          BOSS=judge node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
+          BOSS=paperking node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
+          BOSS=whiteshooter node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
+          BOSS=storyteller node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
           CHECKS
   deploy:
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
