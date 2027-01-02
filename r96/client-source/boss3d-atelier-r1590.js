@@ -2853,14 +2853,15 @@ const shot9=(e,t)=>{const rw=Number(e.rangedWindup)||0,s=e.r1210;return rw>0?rw:
 const actOf=e=>{const q=e.r2860Act;return q&&typeof time==='number'&&time<q.endAt?q:null;};
 /** 이름으로 고른 보스 후보. 몹 떼에서 장면마다 이름을 다시 자르지 않게 한 번만 셈한다. 숫자로만 갈리는 보스(상위수문장 49·50)가 있어 온이름을 먼저 본다 */
 const CAND=new Map(),cands=n=>{let c=CAND.get(n);if(!c){c=[];for(const k of new Set([full(n),base(n)]))c.push(...(BY[k]||[]));if(CAND.size>600)CAND.clear();CAND.set(n,c);}return c;};
-const kindOf=e=>{if(!e||!on())return null;const g9=guestOf(e);if(g9)return wanted(g9.kid)&&!weak()?g9.kid:null;for(const id of cands(e.name))if(here(id)&&wanted(id)&&(typeof KINDS[id].who!=='function'||KINDS[id].who(echo(e)?enemyById(String(e.r61Summon?.owner))||e:e)))return id;return null;};
+/** 본진의 보스는 나올 때 이름의 번호가 떨어진다(대수문장 05 → 대수문장). 그대로는 어느 몸인지 모르므로 지금 단계 명단의 이름으로 되찾는다(R4618) */const named=e=>{const L=cands(e.name);if(L.length||e.r600Boss!==true||echo(e))return L;const w=wave();return [w.boss,w.mid].filter(id=>id&&base(KINDS[id].name)===base(e.name));};
+const kindOf=e=>{if(!e||!on())return null;const g9=guestOf(e);if(g9)return wanted(g9.kid)&&!weak()?g9.kid:null;for(const id of named(e))if(here(id)&&wanted(id)&&(typeof KINDS[id].who!=='function'||KINDS[id].who(echo(e)?enemyById(String(e.r61Summon?.owner))||e:e)))return id;return null;};
 /** 이 적이 앉을(앉은) 자리: 본체는 종류 그대로, 분신은 제 자리나 빈자리(없으면 null: 셋째부터는 2D) */
 /** 여럿이 함께 선 본진(R4618): 셋부터 그림판을 덜 촘촘히 그린다. 둘까지와 다른 모드는 예전 그대로(2배). 하나가 쓰러질 때마다 그림판을 다시 만들지 않게, 늘 때는 바로 줄이고 되돌리는 것은 3초 이어질 때만 */
 let crowd=0,crowdT=0;const fine=()=>{let n=0;if(wave().all.size)for(const k in live)if(live[k].quad?.visible&&!k.endsWith('~g'))n++;if(n>=crowd||clock()>crowdT){if(n!==crowd)crowd=n;crowdT=clock()+3000;}return crowd>=5?1.25:crowd>=3?1.5:2;};
 /* 무한생존의 보스 여럿(R4618): 본체 자리는 먼저 잡은 하나의 것이고 나머지는 분신 자리에 선다. 한 번 앉은 자리는 끝까지 그 적의 것(하나가 쓰러져도 나머지의 몸이 튀지 않게) */
-const herd=e=>e.r600Boss===true&&!echo(e)&&wave().all.has(kidOf(e)),kidOf=e=>cands(e.name).find(id=>wave().all.has(id)),
+const herd=e=>e.r600Boss===true&&!echo(e)&&wave().all.has(kidOf(e)),kidOf=e=>named(e).find(id=>wave().all.has(id)),
  lead=(kid,e)=>{const id=String(e.id),M=live[kid];if(M?.eid===id)return true;for(const s of SEATS(kid))if(live[s]?.want===id)return false;if(M?.eid!=null&&(enemyById(M.eid)?.hp>0||M.quad?.visible))return false;
-  for(const q of room.enemies||[])if(q&&q.hp>0&&q.r600Boss===true&&!echo(q)&&cands(q.name).includes(kid)&&!SEATS(kid).some(s=>live[s]?.want===String(q.id)))return q===e||String(q.id)===id;return true;};
+  for(const q of room.enemies||[])if(q&&q.hp>0&&q.r600Boss===true&&!echo(q)&&named(q).includes(kid)&&!SEATS(kid).some(s=>live[s]?.want===String(q.id)))return q===e||String(q.id)===id;return true;};
 const seat=(kid,e)=>{if(guestOf(e))return kid+'~g';const many=herd(e);if(!echo(e)&&(!many||lead(kid,e)))return kid;const id=String(e.id);let free=null;for(const s of wave().all.has(kid)?SEATS(kid):SEATS(kid).slice(0,2)){const L=live[s];if(L?.want===id)return s;if(!free&&(!L||L.want==null||!enemyById(L.want)&&!L.quad?.visible))free=s;}return free;};
 const live={};// 종류 → {state, g, A, mat, ...}
 let T=null,host=null,mods=null;
@@ -3308,7 +3309,7 @@ function dims(){const D=window.__STORYWORLD_MOB_DIM_R1385__;if(!D||D.r1590)retur
 /** 「이야기의 문」이 열려 있으면 본진에 있는 동안 그 문의 보스를 미리 받아 둔다: 들어가자마자 등장 장면이 시작되므로 그때 받으면 앞부분이 2D 로 나온다. 1초에 한 번만 묻는다 */
 let nextDoor9=0;function nextDoor(){const t=clock();if(t>=nextDoor9-5000&&t<nextDoor9)return;nextDoor9=t+1000;try{const q=room.survivalR600;if(!q||q.duelR1430===true||!on()||weak())return;const w=window.__STORYWORLD_SURVIVAL_WINGS_R1430__,s=(w.state().sides||[]).find(v=>v?.side==='E'&&v.open),b=s&&w.pure.EAST[s.i],id=b&&find(b.name,b.id);if(id&&wanted(id))asked[id]=t+12000;}catch(_){}}
 /** 표에 near 가 있는 보스(R3601: 큰 보스와 한 방을 쓰는 사념체)는 방에 들어설 때가 아니라 곧 나올 때, 또는 이미 나와 있을 때 받는다: 들어서자마자 두 모델을 한꺼번에 받지 않게 */
-const due=id=>{const w=wave();if(w.mid===id&&w.boss&&w.boss!==id)/* 본진의 중간보스는 나왔을 때 받는다(R4618) */try{return (room.enemies||[]).some(e=>e&&e.hp>0&&cands(e.name).includes(id));}catch(_){return false;}const f=KINDS[id].near;if(typeof f!=='function')return true;try{return f(room)===true||(room.enemies||[]).some(e=>e&&e.hp>0&&cands(e.name).includes(id));}catch(_){return true;}};
+const due=id=>{const w=wave();if(w.mid===id&&w.boss&&w.boss!==id)/* 본진의 중간보스는 나왔을 때 받는다(R4618) */try{return (room.enemies||[]).some(e=>e&&e.hp>0&&named(e).includes(id));}catch(_){return false;}const f=KINDS[id].near;if(typeof f!=='function')return true;try{return f(room)===true||(room.enemies||[]).some(e=>e&&e.hp>0&&cands(e.name).includes(id));}catch(_){return true;}};
 function inst(){try{give9();nextDoor();dims();wrapBurn();const r=cur();if(!r)return;if(Object.prototype.hasOwnProperty.call(r,'render')&&!seenR.has(r)){seenR.add(r);r.render=wrapFn(r.render);}wrapCmds(r);if(host&&host!==r)for(const id in live)drop(id);host=r;T=r.T;
  for(const id in KINDS){if(!here(id)&&asked[id]>clock()){for(const s of SEATS(id))if(live[s])drop(s);if(live[id])live[id].seen=clock();if(wanted(id)&&!weak())load(id);}else if(here(id)){if(live[id])live[id].seen=clock();if(wanted(id)&&!weak()&&(live[id]||due(id)))load(id);}else{const L=live[id];if(!L)continue;for(const s of SEATS(id))if(live[s])drop(s);gone(L);if(clock()-L.seen>KEEP)drop(id);}}}catch(e){fail(e);}}
 // 2D·3D 단추(R1780)에 '이 방 보스는 3D 가 기본'이라고 한 번 알린다: 단추가 처음부터 3D 로 보이고 같은 보스의 예전 3D 가 쉰다

@@ -192,7 +192,8 @@ if(typeof toast==='function'){const base=toast;toast=function(t,...a){if(want&&G
 // R4181: 보스가 분신을 내면 같은 이름 두셋이 '· 분신'까지 달고 포개졌다 → 이름은 본체에만. 몸과 체력 줄은 그대로
 /* R4187: 위 띠에 이름이 크게 있는 보스는 머리 위 작은 이름을 쉰다(투구와 겹쳤다). 휴대폰은 그대로 */
 const named=e=>(e.boss||e.midboss)&&!D.body?.classList.contains('mobile-live-r63')&&(()=>{const w=$('bossbar'),t=$('bossTitle');return !!w&&!!t&&!w.classList.contains('hidden')&&t.textContent.includes(String(e.name));})();
-if(typeof drawEnemy==='function'){const base=drawEnemy;drawEnemy=function(e,...a){if(!want||!e||!(e.r61Clone||G(()=>named(e),false))||typeof ctx!=='object'||!ctx)return base.call(this,e,...a);
+/* 무한생존의 같은 보스 여럿(심사 권고 #2263): 이름은 영웅에게 가장 가까운 하나에만 */const far=e=>{if(e.r600Boss!==true)return false;const d=q=>Math.hypot(q.x-player.x,q.y-player.y),m=d(e),L=room.enemies;let past=false;for(const q of L){if(q===e){past=true;continue;}if(q.r600Boss!==true||!(q.hp>0)||q.r61Clone||q.name!==e.name)continue;const n=d(q);if(n<m||n===m&&!past)return true;}return false;};
+if(typeof drawEnemy==='function'){const base=drawEnemy;drawEnemy=function(e,...a){if(!want||!e||!(e.r61Clone||G(()=>named(e),false)||G(()=>far(e),false))||typeof ctx!=='object'||!ctx)return base.call(this,e,...a);
  const c=ctx,own=Object.prototype.hasOwnProperty.call(c,'fillText'),f=c.fillText,mute=String(e.name);c.fillText=function(t,...q){if(String(t)===mute)return;return f.call(this,t,...q);};try{return base.call(this,e,...a);}finally{if(own)c.fillText=f;else delete c.fillText;}};}
 /* 처음 배우는 안내(#x2071 '베기')와 싸움 자막이 같은 자리에 떠서 두 글이 포개졌다 → 안내가 떠 있으면 자막이 그 위로 올라선다. 안내가 먼저 걷혀도 그 문장이 끝날 때까지는 내려오지 않는다 */
 let tipUp=0;function clearTip(){const b=$('r450Beat'),t=$('x2071');if(!b)return;const seen=+b.style.opacity>0;
