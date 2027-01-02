@@ -19,6 +19,7 @@ const RULE={goblinchief:{atk1B:{low:'R'},atk2B:{low:'R'}},kitchenOverseer:{atk1B
  spiritRyuChan:{atk1B:{low:'R',from:.12},atk2B:{low:'R'}},messenger:{atk1B:{rise:'wpn'}/* R4174: 채어 올리기로 바뀜 */,atk2B:{low:'wpn'}},cyborgChairman:{atk2B:{low:['t1','t2'],tips:[['t1','h1',-.26,-.66,-.11],['t2','h2',.22,-.65,-.11]]}}/* R4473: 낫다리의 무릎이 아니라 실제로 내려찍는 낫 끝을 잰다(기준은 다른 보스와 같은 .2·.08) */,kangjaeheon:{atk1B:{low:'R',to:0},atk2B:{low:'RL',to:0}}};
 for(const [k,o] of Object.entries({thornWarden:['R','RL'],sealedCore:['R','RL'],rooftopcustodian:['RL'],controller:[0,'R']/* R4530: atk2 는 오른 낫만 머리 뒤로 끌어올려 그 낫으로 찍는다 */,wrongwaywitness:['L','RL'],mammonBoy:[0,'RL'],hotelChairman:['R','RL'],deepsurgeon:['R','R']}))o.forEach((q,i)=>{if(q)RULE[k][`atk${i+1}B`]={low:q,...(k==='wrongwaywitness'?{to:.02}:{}),...(k==='deepsurgeon'?{from:.1}:k==='controller'?{from:.17}:{})};});
 RULE.hotelChairman={atk1B:{rise:'R'},atk2B:{low:'R'}};/* R4471: atk1 은 허리춤에 당겼던 손바닥을 곧게 내지르는 동작, atk2 는 한 손을 뒷짐 진 채 오른손으로만 내려치는 동작으로 바뀜 */
+RULE.sealedCore.atk1B={low:'R',hit:'L'};/* R4555: 등에서 치켜든 오른쪽 집게가, 치는 순간 빌린 옆 그림에서는 왼손 뼈다(R4466 과 같은 일). 닿을 때는 그 집게를 잰다, 한도는 그대로 */
 RULE.nightmareking.atk1B={low:'L'};/* R4552: 치켜들어 먼저 할퀴는 손이 왼손으로 바뀜(한도는 그대로) */
 RULE.wrongwaywitness.atk2B={low:'L',to:.02};/* R4553: 문짝을 왼손 하나로 들어 내려친다. 오른손은 허리 옆에 둔다 */
 RULE.mammonBoy.atk1B={rise:'L'};/* R4467: 품에 감췄던 손이 튀어나오는 동작으로 바뀜(치켜들지 않는다) */
@@ -30,7 +31,7 @@ for(const [id,R] of Object.entries(RULE)){const p=process.env.DIR&&path.join(pro
   /** 지금 보이는 그림의 꼭대기 높이 */
   const top=t=>{at(t);const vis=m.vis.filter(v=>v[0]<=t+1e-6).pop()[1],v=new T.Vector3();let y=-9;for(const q of M){const U=q.geometry.attributes.uv1,P=q.geometry.attributes.position;for(let i=0;i<P.count;i+=3){if(U&&!vis.includes(Math.round(U.getX(i)*32)))continue;q.getVertexPosition(i,v).applyMatrix4(q.matrixWorld);y=Math.max(y,v.y);}}return y;};
   const h=at(m.hit),s=at(m.snap-.01),t=`${K[id].name} ${c}`,f=v=>+v.toFixed(2);
-  for(const q of Array.isArray(r.low)?r.low:r.low==='wpn'?['wpn']:r.low||''){ok(s[q].y>(r.from??.2),`${t}: 당김 끝에 치켜들지 않음(${q})`,f(s[q].y));ok(h[q].y<(r.to??.08),`${t}: 닿을 때 치켜든 채 멈춤(${q})`,f(h[q].y));}
+  for(const q of Array.isArray(r.low)?r.low:r.low==='wpn'?['wpn']:r.low||''){ok(s[q].y>(r.from??.2),`${t}: 당김 끝에 치켜들지 않음(${q})`,f(s[q].y));{const z=r.hit||q;ok(h[z].y<(r.to??.08),`${t}: 닿을 때 치켜든 채 멈춤(${z})`,f(h[z].y));}}
   for(const [q,v] of Object.entries(r.near||{}))ok(Math.abs(h[q].x)<=v,`${t}: 치지 않는 손이 옆으로 뻗음(${q})`,f(h[q].x));
   if(r.far){ok(h[r.far].y>=r.up,t+': 닿을 때 영웅 쪽(위)으로 가지 않음',f(h[r.far].y));ok(Math.abs(h[r.far].x)<=r.side,t+': 닿을 때 옆으로만 뻗음',f(h[r.far].x));}
   if(r.in)ok(Math.abs(h.R.x-h.L.x)<=r.in,t+': 닿을 때 두 팔을 벌림',f(Math.abs(h.R.x-h.L.x)));
