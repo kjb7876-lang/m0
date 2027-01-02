@@ -1,7 +1,7 @@
 // 새 3D 보스 검사 표 — 6~8부(68~83번). 칸의 뜻은 ../r1591-cpu-check.cjs 의 B 설명과 같다.
 'use strict';
 module.exports={
- spiritRaurenTwin:{name:'라우렌 두 주인 악성 사념체',back:138,gap:'kneel'/* R3601 */,zones:['hando01'],glb:'assets/r1590/hando01-spirit-rauren-twin.glb',sha:'bf31b890c906caa1a602734732ddef41ef090ffb5c7f52c1956aafd0e18350dd',max:1.1e6,art:'assets/r1462/sn03/walk_side6.webp',def:true,feet:false,melee:['atk1','atk2'],hold:3.8},
+ spiritRaurenTwin:{name:'라우렌 두 주인 악성 사념체',back:138,gap:'kneel'/* R3601 */,zones:['hando01'],glb:'assets/r1590/hando01-spirit-rauren-twin.glb',sha:'afe67a9a7ffa772883023fe21c2a9fd34f4d5185185ebc4c0e1d8f7444378587',max:1.1e6,art:'assets/r1462/sn03/walk_side6.webp',def:true,feet:false,melee:['atk1','atk2'],hold:3.8},
  spiritYunHaram:{name:'윤하람 악성 사념체',back:138,gap:'kneel'/* R3601 */,zones:['murder01'],glb:'assets/r1590/murder01-spirit-yun-haram.glb',sha:'cfa330a538af0dc291fc82b6496affe2382f0d3acadd5e6908a8688b313bf537',max:1.1e6,art:'assets/r1462/sn04/walk_side6.webp',def:true,feet:false,melee:['atk1','atk2'],hold:3.8},
  spiritJangMinjae:{name:'장민재 악성 사념체',back:138,gap:'kneel'/* R3601 */,zones:['murder02'],glb:'assets/r1590/murder02-spirit-jang-minjae.glb',sha:'1c3c7b1da99f197903079b5943461a3a14f626d3700715d69688197ea0cf9019',max:1.1e6,art:'assets/r1462/sn05/walk_side6.webp',def:true,feet:false,melee:['atk1','atk2'],hold:3.8},
  spiritLeeUsol:{name:'이우솔 악성 사념체',back:138,gap:'kneel'/* R3601 */,zones:['murder02'],glb:'assets/r1590/murder02-spirit-lee-usol.glb',sha:'22a9b234409d8f825379a68b4fcac71eb3207e1871d7aef2dd9f11505e56e7e7',max:1.1e6,art:'assets/r1462/sn17/walk_side6.webp',def:true,feet:false,melee:['atk1','atk2'],hold:3.8},

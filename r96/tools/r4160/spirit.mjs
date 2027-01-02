@@ -2,8 +2,15 @@
 //  spirit(모델.glb, 고침) : 고침 = {동작:{보기:(키 목록)=>키 목록}} 이나 {R:오른팔 몫, L:왼팔 몫, x:{동작:앞으로 더}}
 import fs from 'node:fs';import {make,join} from './duel.mjs';export {join};
 const meta=f=>{const b=fs.readFileSync(f),j=JSON.parse(b.slice(20,20+b.readUInt32LE(12)));return [...j.nodes,...j.scenes].find(n=>n.extras?.clips).extras.clips;};
+/* 앞에서 칠 때 다가오는 손은 커 보인다 */const FG=(k,G=1.3,both=0)=>{const h=k==='crush'?1.7:.8667,g=w=>[[0,1],[h-.12,1.05],[h,w],[h+.18,w],[h+.5,1]];return {handR:g(G),...(both||k==='crush'?{handL:g(G)}:{})};};
+const FRONT={
+ chop:[[0,0,1,0,1],[.1,4,1,-4,1],[.1667,24,1,-20,1],[.2,42,1,-34,1],[.4,106,.87,-92,.84],[.5,112,.85,-99,.81],[.7333,112,.85,-99,.81],[.7667,106,.88,-92,.85],[.8,84,1,-70,1],[.8333,34,1.05,-34,1],[.8667,-16,1.06,-6,1],[.9667,-26,1.06,-10,1],[1.1,-24,1.05,-10,1],[1.3333,-10,1,-5,1],[1.3667,-7,1,-4,1],[1.6,0,1,0,1]],
+ sweep:[[0,0,1,0,1],[.1,6,1,4,1],[.1667,18,1,10,.97],[.2,28,1,12,.94],[.4,56,1,18,.80],[.5,61,1,20,.78],[.7333,61,1,20,.78],[.7667,56,1,17,.82],[.8,42,1.03,10,.94],[.8333,14,1.05,-6,1],[.8667,-14,1.06,-22,1],[.9333,-28,1.05,-36,1],[1.1,-27,1.04,-34,1],[1.3333,-11,1,-14,1],[1.3667,-8,1,-10,1],[1.6,0,1,0,1]],
+ twin:[[0,0,1,0,1],[.1,4,1,2,.96],[.1667,24,1,6,.84],[.2,42,1,9,.78],[.4,110,.88,14,.66],[.5,117,.86,16,.64],[.7333,117,.86,16,.64],[.7667,108,.88,14,.68],[.8,82,1,12,.8],[.8333,34,1.05,10,.95],[.8667,-10,1.06,8,1],[.9667,-22,1.06,3,1],[1.0667,-10,1.03,-4,1],[1.1,8,1,-10,1],[1.2,52,1,-42,1],[1.35,102,.88,-90,.86],[1.5,112,.85,-99,.81],[1.6,100,.88,-88,.85],[1.6333,80,1,-70,.97],[1.7333,0,1,0,1]],
+ crush:[[0,0,1,0,1],[.1,6,.97,-6,.97],[.2,16,.92,-16,.92],[.4,27,.84,-27,.84],[.6,25,.86,-25,.86],[.9,28,.83,-28,.83],[1.0333,12,.9,-12,.9],[1.0667,2,1,-2,1],[1.2,46,1,-46,1],[1.3333,96,.94,-96,.94],[1.5,112,.90,-112,.90],[1.6333,106,.93,-106,.93],[1.6667,84,1,-84,1],[1.7,-8,1.06,8,1.06],[1.8333,-17,1.06,17,1.06],[1.9667,-16,1.06,16,1.06],[2.16,-18,1.06,18,1.06],[2.4,-15,1.05,15,1.05],[2.55,-17,1.05,17,1.05],[2.7,-9,1.02,9,1.02],[2.7333,-6,1,6,1],[3.05,0,1,0,1]]};
 export function spirit(glb,o={}){const X=meta(glb),pic=(c,t)=>{const v=X[c].vis.filter(q=>q[0]<=t+1e-6).at(-1);return {set:v[1],v:v[2],p:[c,t]};};
  const P={S:pic('idleS',0),SP:pic(...(o.SP||['atk1S',.6])),SA:pic(...(o.SA||['atk1S',.8667])),K:pic(...(o.K||['atk2S',.6])),H:pic(...(o.H||['castS',1.0])),F:pic('idleF',0),FP:pic('atk1F',.6),FA:pic('atk1F',.8667),B:pic('idleB',0),BP:pic('atk1B',.6),BA:pic('atk1B',.8667)};
+ if(o.front){P.FP=P.FA=P.F;P.BP=P.B;}
  const aR=o.R??1,aL=o.L??1,n=null,X9={chop:0,sweep:0,twin:0,crush:0,...o.x};
  /* q(때, 오른팔 더 돌림, 왼팔 더 돌림, x, y, 몸 기울기, 머리, 느낌) 팔은 도 또는 [도, 길이 몫] */
  const dd=(a,m)=>Array.isArray(a)?[a[0]*m,a[1]]:[a*m,1],q=(t,R=0,L=0,x=0,y=0,r=0,h=0,e='s')=>[t,n,n,n,x,y,r,h,e,{dh:dd(R,aR),dl:dd(L,aL)}];
@@ -34,23 +41,34 @@ export function spirit(glb,o={}){const X=meta(glb),pic=(c,t)=>{const v=X[c].vis.
   S:[['S',q(.1,-4,-4,.0,-.06,-4,2),q(.2,[14,.86],[12,.86],.02,-.16,-11,6),q(.4,[30,.70],[26,.70],.03,-.28,-21,20),q(.6,[28,.72],[24,.72],.03,-.27,-20,18),q(.9,[32,.68],[28,.68],.03,-.29,-22,21),q(1.0333,[12,.85],[10,.85],.0,-.12,-10,6,'l')],['K',q(1.0667,0,0,-.03,-.04,-3,2,'l'),q(1.2,8,6,-.05,.26,6,-3,'l'),q(1.3333,16,12,-.05,.48,12,-6,'l'),q(1.5,22,16,-.04,.60,16,-8,'o'),q(1.6333,20,14,.02,.56,13,-5,'i')],'!',['S',q(2.7333,-8,-6,.12,-.10,-11,3),q(3.05,0,0,.02,-.02,-2,0)]],
   F:[['F',q(.1,3,-3,0,-.06,0,3),q(.2,[-14,.84],[12,.84],0,-.16,0,8),q(.4,[-28,.66],[26,.66],0,-.30,0,18),q(.6,[-26,.68],[24,.68],0,-.29,0,16),q(.9,[-29,.65],[27,.65],0,-.31,0,19),q(1.0333,[-12,.84],[10,.84],0,-.12,0,8,'l')],['FP',q(1.0667,0,0,0,-.04,0,4,'l'),q(1.2,-20,18,0,.26,0,-2,'l'),q(1.3333,-40,36,0,.48,0,-5,'l'),q(1.5,-52,47,0,.60,0,-7,'o'),q(1.6333,-46,42,0,.56,0,-3,'i')],'!',['F',q(2.7333,3,-3,0,-.10,0,4),q(3.05,0,0,0,-.02)]],
   B:[['B',q(.1,-3,3,0,-.06,0,-3),q(.2,[14,.84],[-12,.84],0,-.16,0,-8),q(.4,[28,.66],[-26,.66],0,-.30,0,-18),q(.6,[26,.68],[-24,.68],0,-.29,0,-16),q(.9,[29,.65],[-27,.65],0,-.31,0,-19),q(1.0333,[12,.84],[-10,.84],0,-.12,0,-8,'l')],['BP',q(1.0667,0,0,0,-.04,0,-4,'l'),q(1.2,20,-18,0,.26,0,2,'l'),q(1.3333,40,-36,0,.48,0,5,'l'),q(1.5,52,-47,0,.60,0,7,'o'),q(1.6333,46,-42,0,.56,0,3,'i')],'!',['B',q(2.7333),q(3.05)]]}};
+ /* tw(R4645): 연타를 당길 때 선 그림을 쓴다(앞과 등의 당긴 그림이 한 장뿐이라 내려치기와 같아 보이는 사람) */if(o.tw)for(const v of 'FB')for(const g of A.twin[v])if(g[0]===v+'P')g[0]=v;
  /* 사람마다의 몫: 닿는 키(더 돌림 0)의 자세는 그대로, 당김과 지나감만 달라진다 */
  const st=o.st||{},mul=(k,[r,y,x,a,h],at)=>{k[4]*=Math.abs(k[0]-at)<.002?1:x;k[5]*=y;k[6]*=r;k[7]*=h;const e=k[9];e.dh=[e.dh[0]*a,e.dh[1]];e.dl=[e.dl[0]*a,e.dl[1]];};
  for(const m in A)for(const g of m.startsWith('strike')?Object.entries(A[m]).map(([n9,S9])=>[n9,S9]):Object.values(A[m]).map(S9=>[m,S9]))if(st[g[0]])for(const sg of g[1])if(Array.isArray(sg))for(const k of sg.slice(1))mul(k,st[g[0]],g[0]==='crush'?1.7:.8667);
  /* 당긴 그림의 엉덩이가 선 자리에서 지나치게 밀려 있으면(앞뒤 .24, 위아래 .16) 그만큼 되돌린다 */
- const ps=o.pos,lim=(d,m)=>Math.max(-m,Math.min(m,d))-d;if(ps)for(const m in A)if(!m.startsWith('strike'))for(const v in A[m])for(const sg of A[m][v])if(Array.isArray(sg)&&ps[sg[0]]){const b=ps[v],c=ps[sg[0]],dx=lim(c[0]-b[0],.24),dy=lim(c[1]-b[1],.16);for(const k of sg.slice(1)){k[4]+=dx;k[5]+=dy;}}
+ const ps=o.pos&&(o.front?{...o.pos,FP:o.pos.F,FA:o.pos.F,BP:o.pos.B}:o.pos),lim=(d,m)=>Math.max(-m,Math.min(m,d))-d;if(ps)for(const m in A)if(!m.startsWith('strike'))for(const v in A[m])for(const sg of A[m][v])if(Array.isArray(sg)&&ps[sg[0]]){const b=ps[v],c=ps[sg[0]],dx=lim(c[0]-b[0],.24),dy=lim(c[1]-b[1],.16);for(const k of sg.slice(1)){k[4]+=dx;k[5]+=dy;}}
  /* 뒤에서 보면 영웅은 오른쪽 위에 있다: 옆 그림을 빌리되 덜 나가고 조금 위로 가서, 몸이 영웅 옆을 지나쳐 가지 않게. low 는 치고 나서 다시 가라앉는 몫, xB 는 덜 나가는 거리 */
  A.strikeB=Object.fromEntries(Object.entries(A.strike).map(([m,S9])=>[m,S9.map(g=>[g[0],...g.slice(1).map(k=>{const u=Math.max(0,Math.min(1,(k[0]-(m==='crush'?1.7:.8667))/.1));const w=k[0]>=(m==='crush'?1.69:.86)?1:.5;return [...k.slice(0,4),k[4]-((o.xB||{})[m]??{sweep:.40}[m]??.28)*w,k[5]+.12*w*(1-(o.low||0)*u)-.11*u*(m==='crush'?.3:1),k[6]-4*u,...k.slice(7)];})])]));
- /* 사람마다의 덧몫: add = {'twinF':[오른팔, 왼팔, 기울기, 머리]} 를 당긴 자세에 더한다. crush 는 웅크린 자세, leap 은 떠오른 자세 */
- for(const c in o.add||{}){const g=A[c.slice(0,-1).replace('leap','crush')][c.at(-1)],[a=0,b=0,r=0,h=0]=o.add[c];g[c.startsWith('crush')?0:1].slice(1).forEach((k,i,K)=>{const u=i?i<K.length-1?1:.8:.35;if(c.startsWith('crush')&&i<2)return;const e=k[9];e.dh=[e.dh[0]+a*u,e.dh[1]];e.dl=[e.dl[0]+b*u,e.dl[1]];k[6]+=r*u;k[7]+=h*u;});}
+ /* 사람마다의 덧몫: add = {'twinF':[오른팔, 왼팔, 기울기, 머리, 위로]} 를 당긴 자세에 더한다. crush 는 웅크린 자세, leap 은 떠오른 자세 */
+ for(const c in o.add||{}){const g=A[c.slice(0,-1).replace('leap','crush')][c.at(-1)],[a=0,b=0,r=0,h=0,y=0]=o.add[c];g[c.startsWith('crush')?0:1].slice(1).forEach((k,i,K)=>{const u=i?i<K.length-1?1:.8:.35;if(c.startsWith('crush')&&i<2)return;const e=k[9];e.dh=[e.dh[0]+a*u,e.dh[1]];e.dl=[e.dl[0]+b*u,e.dl[1]];k[6]+=r*u;k[7]+=h*u;k[5]+=y*u;});}
+ /* 당긴 팔을 덜 돌리는 몫(R4645): am = {'chopF':[오른팔, 왼팔]}. 팔 그림에 머리나 옷이 이어져 있어 많이 돌리면 함께 끌려 늘어나는 사람만. crush 는 웅크린 자세, leap 은 떠오른 자세 */
+ for(const c in o.am||{}){const lp=c.startsWith('leap'),m=lp?'crush':c.slice(0,-1),[a,b=a]=o.am[c];A[m][c.at(-1)].forEach((g,i)=>{if(!Array.isArray(g)||m==='crush'&&(i>0)!==lp)return;for(const k of g.slice(1)){const e=k[9];e.dh=[e.dh[0]*a,1+(e.dh[1]-1)*a];e.dl=[e.dl[0]*b,1+(e.dl[1]-1)*b];}});}
  /* 닿는 자세의 덧몫: hit = {'twinB':[오른팔, 왼팔, 길이 몫 둘, 몸 기울기, 옆으로, 위로]} 를 더한다. out 이면 앞모습의 두 팔이 바깥 위에서 내려온다(치켜든 그림이 바깥으로 든 사람) */
  if(o.out)for(const m of ['chop','crush'])for(const g of A.strikeF[m])for(const k of g.slice(1))if(k[0]<(m==='crush'?1.69:.86)){const e=k[9];e.dh=[-e.dh[0],e.dh[1]];e.dl=[-e.dl[0],e.dl[1]];}
  for(const c in o.hit||{}){const [a=0,b=0,la=1,lb=1,roll=0,hx=0,hy=0]=o.hit[c];for(const g of A['strike'+c.at(-1).replace('S','')][c.slice(0,-1)])for(const k of g.slice(1)){const e=k[9];e.dh=[e.dh[0]+a,e.dh[1]*la];e.dl=[e.dl[0]+b,e.dl[1]*lb];k[6]+=roll;const w=k[0]>=(c[0]+c[1]==='cr'?1.69:.86)?1:.5;k[4]+=hx*w;k[5]+=hy*w;}}
  /* fix 이면 앞모습으로 치는 동안 오른팔을 그려진 자리에 둔다(펼친 우산이 팔을 따라 늘어나지 않게) */
  if(o.fix)for(const m in A.strikeF)for(const g of A.strikeF[m])for(const k of g.slice(1))k[9].dh=[0,1];
+ /* front(R4645): 팔 그림이 따로 달린 옛 사념체는 앞과 등에서 선 그림만 쓰고, 두 팔을 어깨에서 곧게 돌린다(당긴 그림의 팔은 팔꿈치 없이 휘고, 치는 그림은 어깨가 얼굴 옆으로 솟는다).
+    오른팔(화면 오른쪽)이 위에서 영웅 앞으로 떨어지고 왼팔은 뒤로 빠진다. 적은 값 = [때, 오른팔 각, 길이, 왼팔 각, 길이], 등은 거울 */
+ if(o.front)for(const [m,T] of Object.entries(FRONT)){const at=t=>{let i=0;while(i<T.length-2&&t>T[i+1][0])i++;const a=T[i],b=T[i+1],u=Math.max(0,Math.min(1,(t-a[0])/(b[0]-a[0])));return a.map((x,j)=>x+(b[j]-x)*u);};
+  for(const [L9,g] of [[A[m].F,1],[A[m].B,-1],[A.strikeF[m],1]])for(const sg of L9)if(Array.isArray(sg))for(const k of sg.slice(1)){const [,r,rl,l,ll]=at(Array.isArray(k[0])?k[0][0]:k[0]),z=o.front===1?1:o.front,e=k[9];e.dh=[r*g*(r>60?z:1),rl];e.dl=[l*g*(l<-60?z:1),ll];/* 든 팔은 팔꿈치가 바깥 아래에 */if(r>=42)e.el=g;if(l<=-46)e.elL=-g;}}
+ if(o.front)for(const k of A.strikeF.sweep[0].slice(1))if(k[0]>.9)k[5]-=k[0]<1.2?.05:.03;
+ if(o.front)for(const k of A.strikeF.chop[0].slice(1)){const d={.8:[5,0],.8333:[-3,0],.8667:[-13,-.04],.9667:[-17,-.06],1.1:[-16,-.06],1.3:[-8,-.03],1.3333:[-7,-.03]}[k[0]]||[0,0];k[6]+=d[0];k[4]+=d[1];}
+ /* 닿기 바로 앞 두세 장면에서 팔을 덜 돌리는 몫(R4645): sa = {'chopS':.4}. 등은 옆의 것을 함께 쓴다 */
+ for(const c in o.sa||{})for(const g of A[c.endsWith('F')?'strikeF':'strike'][c.slice(0,-1)])for(const k of g.slice(1))if(k[0]<(c.startsWith('crush')?1.69:.86)){const e=k[9],w=o.sa[c];e.dh=[e.dh[0]*w,1+(e.dh[1]-1)*w];e.dl=[e.dl[0]*w,1+(e.dl[1]-1)*w];}
  o.edit?.(A,q);
  /* 같은 그림이 이어지는 토막은 하나로 잇는다(옛 사념체는 그림이 적다) */
- const M=make(P,A,{w:o.w||1.10,wpn:'handR',more:k=>k==='twin'||k==='crush'?{handL:[[0,1],[(k==='twin'?.8667:1.7)-.12,1.03],[k==='twin'?.8667:1.7,1.10],[(k==='twin'?.8667:1.7)+.15,1.10],[(k==='twin'?.8667:1.7)+.5,1]]}:{}});
+ const M=make(P,A,{w:o.w||1.10,wpn:'handR',more:(k,v)=>v==='F'&&(o.front||o.gF)?FG(k,o.gF||1.3,!!o.gF):k==='twin'||k==='crush'?{handL:[[0,1],[(k==='twin'?.8667:1.7)-.12,1.03],[k==='twin'?.8667:1.7,1.10],[(k==='twin'?.8667:1.7)+.15,1.10],[(k==='twin'?.8667:1.7)+.5,1]]}:{}});
  /* 그림이 한 장뿐인 토막들은 잇는다: 그림이 바뀌지 않는데 자세만 한 장면에 튀지 않도록 */
  for(const c in M){const S=M[c].seg,o=[S[0]];for(const g of S.slice(1)){const a=o.at(-1);if(a.set===g.set||a.set.join()===g.set.join()&&a.v===g.v){const K=g.keys,t0=K[0].t,hit=K.some(k=>Math.abs(k.t-(c[0]==='c'?1.7:.8667))<.002);let K9=K;if(!hit){while(K9.length>2&&K9[0].t<t0+.16)K9=K9.slice(1);if(a.keys.length>2&&K9[0].t-a.keys.at(-1).t<.36)a.keys.pop();}else if(K9.length>2)K9=K9.slice(1);a.keys.push(...K9);}else o.push(g);}M[c].seg=o;}
  /* 무너짐: 제 선 그림 그대로 튕겨 젖혀졌다가 앞으로 꺾여 가라앉고, 숨만 쉬다 몸을 편다(누워 버리던 사념체가 많아 함께 다시 지었다).

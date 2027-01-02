@@ -2062,6 +2062,7 @@ jobs:
           node r96/qa/r4531/cloth-still-cpu-check.cjs
           node r96/qa/r4531/elbow-cpu-check.cjs
           node r96/qa/r4643/old-arms-cpu-check.cjs
+          node r96/qa/r4642/stretch-cpu-check.cjs
           node r96/qa/r4571/cloth-side-cpu-check.cjs
           node r96/qa/r4094/r4094-cpu-check.cjs
           node r96/qa/r4094/crop-fit-cpu-check.cjs
@@ -3267,6 +3268,7 @@ jobs:
           node r96/qa/r4531/cloth-still-cpu-check.cjs
           node r96/qa/r4531/elbow-cpu-check.cjs
           node r96/qa/r4643/old-arms-cpu-check.cjs
+          node r96/qa/r4642/stretch-cpu-check.cjs
           PART=0 node r96/qa/r4579/r4579-floor-cpu-check.cjs & P1=$!; PART=1 node r96/qa/r4579/r4579-floor-cpu-check.cjs & P2=$!; PART=2 node r96/qa/r4579/r4579-floor-cpu-check.cjs & P3=$!; PART=3 node r96/qa/r4579/r4579-floor-cpu-check.cjs; wait $P1; wait $P2; wait $P3
           node r96/qa/r4114/r4114-cpu-check.cjs
           node r96/qa/r4115/r4115-cpu-check.cjs

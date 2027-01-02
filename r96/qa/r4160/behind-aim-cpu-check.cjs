@@ -9,7 +9,7 @@ const dream=k=>SP[k]?.[2]?{samongR103:{zone:SP[k][2]}}:{},MOVES={chop:[.75,.14,1
  /* 첫 지휘자의 사슬은 영웅을 넘어 그 뒤까지 뻗는 긴 사슬이라 가운데가 더 멀다 */FAR={firstcmd:2.2},only=process.env.ONLY?.split(','),[pi,pn]=(process.env.PART||'0/1').split('/').map(Number),TABLE=!!process.env.TABLE;
 (async()=>{let n=0,bad=0,seen=0;const row=[];
 for(const [kid,[zone,name]] of Object.entries(WHO).filter(([k],i)=>only?only.includes(k):i%pn===pi)){
- const S=await stage({kid,tall:true,room:{id:zone,layer:'STORY',enemies:[],...dream(kid)},storage:{'storyworld.r1396.mob3d':'on',...(TABLE?{'storyworld.r4644.side':'off'}:{})}}),e=S.boss({name}),D=1.67/Math.SQRT2;S.W.player.x=e.x-D;S.W.player.y=e.y-D;await S.ready(e);
+ const S=await stage({kid,tall:true,room:{id:zone,layer:'STORY',enemies:[],...dream(kid)},storage:{'storyworld.r1396.mob3d':'on'}}),e=(S.W.__STORYWORLD_R4644_SIDE_OFF__=TABLE,S.boss({name})),D=1.67/Math.SQRT2;S.W.player.x=e.x-D;S.W.player.y=e.y-D;await S.ready(e);
  const L=S.live(),A=L.A,o=new S.T.Vector3();for(let i=0;i<60;i++)S.draw(1/60,e);
  let M=null;L.scene.traverse(q=>{if(q.isSkinnedMesh&&(!M||q.geometry.attributes.position.count>M.geometry.attributes.position.count))M=q;});const g=M.geometry.attributes;
  /* 손과 무기 뼈에 매인 점만. 그런 뼈가 없는 몸은 가장 멀리 뻗은 끝을 본다 */const own=M.skeleton.bones.map(b=>{for(let q=b;q;q=q.parent)if(/^(hand|wpn|sword|h1|h2|hn|ln|w1|w2|t1|t2)/.test(q.name))return q.name;return 0;}),V=[];
