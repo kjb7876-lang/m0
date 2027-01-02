@@ -2014,6 +2014,7 @@ jobs:
           BOSS=gate01 node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
           BOSS=gate02 node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
           BOSS=gate04 node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
+          node r96/qa/r4638/grow-list-cpu-check.cjs
           BOSS=gravekeeper node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
           BOSS=gate05 node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
           BOSS=gate06 node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
@@ -3220,6 +3221,7 @@ jobs:
           BOSS=gate02 node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
           BOSS=gate04 node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
           BOSS=gravekeeper node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
+          BOSS=grandmanager node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
           BOSS=upper60 node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
           BOSS=upper59 node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
           BOSS=upper58 node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
