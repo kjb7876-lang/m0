@@ -64,8 +64,6 @@ float e=length((b-uH.xy)/uH.zw);al*=mix(.08,1.,smoothstep(.55,1.2,e));   // 영�
 if(al<.004)discard;gl_FragColor=vec4(c*al,al*(1.-.5*max(hot,z)));}`;
 function make(L){const low=G(()=>settings.lowFx===true,false),mt=new T3.ShaderMaterial({vertexShader:VS,fragmentShader:FS,defines:{TAPS:low?6:12},uniforms:{tM:{value:null},tN:{value:grain()},uT:{value:0},uL:{value:0},uG:{value:1},uF:{value:1},uZ:{value:1},uK:{value:0},uP:{value:0},uS:{value:RULE.wide},uA:{value:1},uC:{value:new T3.Vector3()},uD:{value:new T3.Vector3()},uH:{value:new T3.Vector4(9,9,1,1)}},transparent:true,depthTest:false,depthWrite:false,side:T3.DoubleSide,blending:T3.CustomBlending,blendSrc:T3.OneFactor,blendDst:T3.OneMinusSrcAlphaFactor,blendEquation:T3.AddEquation,toneMapped:false});
  const M=new T3.Mesh(new T3.PlaneGeometry(1,1),mt);M.name='r4480-fury';M.frustumCulled=false;M.layers.mask=L.quad.layers.mask;M.userData.r1055Skip=true;M.userData.r451=true;M.visible=false;return M;}
-/* 무한생존에서 셋 넘게 함께 선 보스(심사 권고 #2263): 모두 타오르면 불길이 한 덩어리 벽이 되어 누가 치는지 안 보인다 → 싸움을 이끄는 하나만 온전히, 나머지는 절반. 몸빛과 가장자리 빛은 그대로라 분노는 모두에게서 보인다 */
-const share=(e,L,top)=>{if(e?.r600Boss!==true||e===top)return 1;let n=0;for(const q of L||[])if(q&&q.r600Boss===true&&q.hp>0&&!q.r61Clone)n++;return n>=3?.5:1;},leads=e=>G(()=>window.__STORYWORLD_BOSS_DUEL_R4093__.owns(e),false);
 const foe=id=>G(()=>room.enemies.find(e=>String(e.id)===id),null);
 /* 몸빛(심사 2027-01-01 "얼굴과 옷을 덮는다"): 셰이더가 밝은 자리와 얼굴을 비켜 물들인다. 눈에 띄는 일은 오라와 가장자리 빛이 맡는다 */
 /* R4614 그림판이 열 칸을 넘는 몸(검은 뿌리): 불길과 결이 몸과 함께 몇 배로 늘어나 곧게 선 막이 되지 않게 그만큼 줄인다. 열 칸까지는 1 */
@@ -85,7 +83,7 @@ function paint(L,o){const old=aura.get(L);try{T3=T3||o.T;const e=foe(L.eid),b=e&
   /* 몸빛: 이야기의 빛깔에 핏빛을 섞는다. 마지막 국면일수록 붉다 */const sp=SEEP[dreamKey(e)];dye(L,u,hot,b.stage,clamp(k*(sp?sp[0]:RULE.dye)+b.pop*.3));seep(u,hot,b.stage,sp?clamp(sp[1]*k*(.8+.2*beat)+b.pop*.4,0,1.4):0);
   {const r=RULE.rim*k*(.75+.25*beat)+b.pop*.5;u.uRim.value.set(hot[0],hot[1],hot[2],Math.max(u.uRim.value.w,r));}
   const M=old||make(L);if(!old)aura.set(L,M);const v=M.material.uniforms;M.position.copy(q.position);M.quaternion.copy(q.quaternion);M.scale.copy(q.scale).multiplyScalar(RULE.wide);M.scale.z=1;M.renderOrder=q.renderOrder-.02;
-  v.tM.value=L.rt.texture;v.uT.value=calm?0:T()%512;v.uZ.value=grand(o.W);v.uK.value=k;v.uP.value=b.pop;{const to=share(e,G(()=>room.enemies,[]),leads(e)?e:null),d=clamp(T()-(b.st??-9),0,.1);b.st=T();b.sh=b.sh===undefined?to:b.sh+clamp(to-b.sh,-d*1.6,d*1.6);}v.uA.value=o.alpha*.9*b.sh;v.uF.value=lean(L);v.uC.value.set(...hot);/* 겉불은 국면이 오를수록 핏빛에 가까워진다: 빛깔은 보스마다 달라도 성난 것은 한눈에 */const a=b.stage>1?RULE.rage[1]:RULE.rage[0];v.uD.value.set(...deep.map((q,i)=>mix(q,RAGE[i],a)));
+  v.tM.value=L.rt.texture;v.uT.value=calm?0:T()%512;v.uZ.value=grand(o.W);v.uK.value=k;v.uP.value=b.pop;v.uA.value=o.alpha*.9;v.uF.value=lean(L);v.uC.value.set(...hot);/* 겉불은 국면이 오를수록 핏빛에 가까워진다: 빛깔은 보스마다 달라도 성난 것은 한눈에 */const a=b.stage>1?RULE.rage[1]:RULE.rage[0];v.uD.value.set(...deep.map((q,i)=>mix(q,RAGE[i],a)));
   const p=G(()=>player,null);if(p&&p.hp>0){const a=new T3.Vector3(p.x,L.h+.95,p.y).sub(q.position),x=new T3.Vector3(1,0,0).applyQuaternion(q.quaternion),y=new T3.Vector3(0,1,0).applyQuaternion(q.quaternion);v.uH.value.set(a.dot(x)/(o.W*o.mr)+.5,a.dot(y)/o.W+.5,.85/o.W,1.15/o.W);}else v.uH.value.set(9,9,1,1);
   if(M.parent!==o.r.scene){M.removeFromParent();o.r.scene.add(M);}M.visible=true;stats.painted++;}catch(x){fail(x);if(old)old.visible=false;}}
 /* R4607 무한의 탑 완전 3D: 게임이 멈춰 있어 국면도 시계도 탑이 준다. g = {colors,k,pop,stage,t} 또는 null. 깊이를 재서 앞에 선 영웅을 덮지 않는다 */
@@ -110,5 +108,5 @@ function install(){if(installed||typeof tick!=='function')return installed;insta
  return true;}
 const set=v=>{on=!!v;G(()=>localStorage.setItem(KEY,on?'on':'off'));if(!on){B=null;for(const M of aura.values())M.visible=false;}return on;};
 if(typeof document!=='undefined'&&document.readyState==='complete')install();else if(typeof addEventListener==='function')addEventListener('load',()=>{try{install();}catch(e){fail(e);}},{once:true});
-window.__STORYWORLD_BOSS_FURY_R4480__=Object.freeze({revision:'R4480',RULE,TONE,colors:C,keyOf:dreamKey,pure:Object.freeze({bodyDye,slim,grand,share}),of,stage,shows,paint,wear,rest,bind,bound,loose,bond:()=>B,meshes:()=>[...aura.values()],set,install,inspect:()=>({on,installed,auras:[...aura.values()].filter(m=>m.visible).length,bound:bound(),...stats,lastError})});
+window.__STORYWORLD_BOSS_FURY_R4480__=Object.freeze({revision:'R4480',RULE,TONE,colors:C,keyOf:dreamKey,pure:Object.freeze({bodyDye,slim,grand}),of,stage,shows,paint,wear,rest,bind,bound,loose,bond:()=>B,meshes:()=>[...aura.values()],set,install,inspect:()=>({on,installed,auras:[...aura.values()].filter(m=>m.visible).length,bound:bound(),...stats,lastError})});
 })();

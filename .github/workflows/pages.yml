@@ -1978,12 +1978,15 @@ jobs:
           node r96/qa/r4160/hand-launch-cpu-check.cjs
           node r96/qa/r4160/root-arm-cpu-check.cjs
           node r96/qa/r4160/back-strike-cpu-check.cjs
+          node r96/qa/r4160/behind-aim-cpu-check.cjs
           node r96/qa/r4160/ghost-slow-cpu-check.cjs
           node r96/qa/r4160/trail-finite-cpu-check.cjs
           node r96/qa/r4531/parry-flow-cpu-check.cjs
           node r96/qa/r4531/stand-link-cpu-check.cjs
           node r96/qa/r4531/cloth-still-cpu-check.cjs
           node r96/qa/r4531/elbow-cpu-check.cjs
+          node r96/qa/r4643/old-arms-cpu-check.cjs
+          node r96/qa/r4642/stretch-cpu-check.cjs
           node r96/qa/r4571/cloth-side-cpu-check.cjs
           node r96/qa/r4094/r4094-cpu-check.cjs
           node r96/qa/r4094/crop-fit-cpu-check.cjs
@@ -3146,6 +3149,7 @@ jobs:
           BOSS=gate02 node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
           BOSS=gate04 node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
           BOSS=gravekeeper node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
+          node -p "Object.keys(require('./r96/qa/r4642/spirits.cjs')).join('\n')" | xargs -P4 -I{} env BOSS={} node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
           BOSS=blackpillar node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
           BOSS=firsttrumpet node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
           BOSS=seventhtrumpet node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
@@ -3188,6 +3192,8 @@ jobs:
           node r96/qa/r4531/stand-link-cpu-check.cjs
           node r96/qa/r4531/cloth-still-cpu-check.cjs
           node r96/qa/r4531/elbow-cpu-check.cjs
+          node r96/qa/r4643/old-arms-cpu-check.cjs
+          node r96/qa/r4642/stretch-cpu-check.cjs
           PART=0 node r96/qa/r4579/r4579-floor-cpu-check.cjs & P1=$!; PART=1 node r96/qa/r4579/r4579-floor-cpu-check.cjs & P2=$!; PART=2 node r96/qa/r4579/r4579-floor-cpu-check.cjs & P3=$!; PART=3 node r96/qa/r4579/r4579-floor-cpu-check.cjs; wait $P1; wait $P2; wait $P3
           node r96/qa/r4114/r4114-cpu-check.cjs
           node r96/qa/r4115/r4115-cpu-check.cjs

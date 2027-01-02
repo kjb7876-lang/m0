@@ -1,6 +1,6 @@
 'use strict';
 /* R4618 무한생존 본진의 보스도 새 3D 몸으로. 전에는 이야기의 문과 사몽 장 다섯만 새 몸이고 나머지 예순 단계 넘게 옛 그림이었다 → 네 공격 몸동작이 이 모드에서는 안 보였다.
- * stages.json 은 진짜 엔진에서 뽑은 단계 명단 [단계, 방, 보스, 중간보스, 실제로 나온 적의 이름]. 엔진은 나온 적의 이름에서 번호를 떼기도 한다(대수문장 05 → 대수문장). 단계 하나하나를 실제 모델 파일로 세워 본다(Node, GPU 없음). 그림 됨됨이·렉은 여기서 못 본다.
+ * stages.json 은 진짜 엔진에서 뽑은 단계 명단 [단계, 방, 보스, 중간보스]. 단계 하나하나를 실제 모델 파일로 세워 본다(Node, GPU 없음). 그림 됨됨이·렉은 여기서 못 본다.
  * 정상: 새 몸이 있는 단계의 보스는 모두 새 몸, 받는 모델은 하나. 경계: 여럿이 함께 나오면 저마다 제 몸(모델은 한 번만 받음), 하나가 쓰러져도 나머지 몸이 바뀌지 않음, 중간보스 모델은 그가 나올 때만.
  * 회귀: 2D 를 고른 사람, 느린 기기, 일반 몹, 서쪽·남쪽 문, 이야기 방, 분신 */
 const fs=require('node:fs'),{stage}=require('../r1590/stage.cjs'),STAGES=JSON.parse(fs.readFileSync(__dirname+'/stages.json','utf8'));
@@ -13,7 +13,7 @@ async function open(row,o={}){const[id,room,boss,mid]=row,S=await stage({kid:'ro
  let keys=[];for(let i=0;i<(o.frames||50);i++){keys=draw(S,L);await rest();}return{S,L,keys,got:Object.entries(S.log.got).map(([u,k])=>[u.replace(/^.*assets\//,''),k]),seats:L.map(e=>seatOf(S,e.id)),flat:L.map(e=>keys.includes('body:'+e.id)),err:S.api.inspect().stats.errors+(S.api.inspect().lastError||'')};}
 (async()=>{const only=process.argv.slice(2);
  /* 새 몸이 표에 있는가: 이름으로 */const src=['a','b','c','d','e'].map(x=>fs.readFileSync(__dirname+'/../../client-source/boss3d-kinds-'+x+'.js','utf8')).join('\n')+fs.readFileSync(__dirname+'/../../client-source/boss3d-atelier-r1590.js','utf8'),named=nm=>src.includes("name:'"+nm+"'");
- let bodies=0,samong=0;for(const row of STAGES){const[id,,boss,mid]=row,name=boss||mid;if(!name||only.length&&!only.includes(id)||!named(name))continue;const q=await open(row,{name:row[4]});bodies++;if(/^sm/.test(id))samong++;
+ let bodies=0,samong=0;for(const row of STAGES){const[id,,boss,mid]=row,name=boss||mid;if(!name||only.length&&!only.includes(id)||!named(name))continue;const q=await open(row);bodies++;if(/^sm/.test(id))samong++;
   ok(q.seats[0]&&!q.flat[0]&&q.err==='0'&&q.got.length===1&&q.got[0][1]===1,`${id} ${name}: 새 몸 하나만 받아 세움 ${q.seats[0]||''}`,[q.flat,q.got,q.err]);}
  if(!only.length||only[0]==="x"){if(only[0]!=="x")ok(bodies===68&&samong===15,`새 몸이 있는 단계 ${bodies}곳(사몽 ${samong}). 나머지 넷은 아직 새 몸이 없는 보스 셋과 미카엘라 결전`);
  /* 여럿 */const row=STAGES.find(r=>r[0]==='ep1b02');for(const k of[2,3,6]){const q=await open(row,{count:k,frames:70});ok(new Set(q.seats.filter(Boolean)).size===k&&!q.flat.some(Boolean),`보스 ${k}마리: 저마다 제 몸`,q.seats);ok(q.got.length===1&&q.got[0][1]===1&&q.err==='0',`보스 ${k}마리: 모델은 한 번만 받음`,[q.got,q.err]);}
