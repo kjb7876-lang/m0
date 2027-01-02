@@ -25,6 +25,7 @@ RULE.execcore.atk1B={rise:'R'};/* R4558: 가라앉혔던 망치를 아래에서 
 RULE.nightmareking.atk1B={low:'L'};/* R4552: 치켜들어 먼저 할퀴는 손이 왼손으로 바뀜(한도는 그대로) */
 RULE.wrongwaywitness.atk2B={low:'L',to:.02};/* R4553: 문짝을 왼손 하나로 들어 내려친다. 오른손은 허리 옆에 둔다 */
 RULE.mammonBoy.atk1B={rise:'L'};/* R4467: 품에 감췄던 손이 튀어나오는 동작으로 바뀜(치켜들지 않는다) */
+RULE.kangjaeheon={atk1B:{rise:'R'},atk2B:{low:'R',to:0}};/* R4566: atk1 은 가슴에 움켰던 두 손을 내지르는 동작, atk2 는 왼손으로 끌어당기며 오른손만 내리누르는 동작으로 바뀜(한도는 그대로) */
 (async()=>{const {T,GLTFLoader,MeshoptDecoder}=await modules();let n=0,bad=0;const ok=(v,t,x)=>{n++;if(!v){bad++;console.log('✗',t,x);}};
 for(const [id,R] of Object.entries(RULE)){const p=process.env.DIR&&path.join(process.env.DIR,id+'.glb'),b=fs.readFileSync(p&&fs.existsSync(p)?p:path.join(RT,K[id].glb)),L=new GLTFLoader();L.setMeshoptDecoder(MeshoptDecoder);const g=await L.parseAsync(b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength),'');
  const B={},M=[];let X=null;g.scene.traverse(o=>{if(o.isBone)B[o.name]=o;if(o.isSkinnedMesh)M.push(o);if(o.userData?.clips)X=o.userData;});const mx=new T.AnimationMixer(g.scene);let H=0;
