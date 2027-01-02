@@ -13,12 +13,14 @@
 //  꺼져 있을 때는 장면마다 비교 한 번뿐이다. 판정·피해·박자·저장·원본 자산은 그대로. 끄기: localStorage['storyworld.r4052.strike']='off'. 미검증: 실제 그래픽카드·휴대폰·자연 플레이.
 (()=>{'use strict';
 if(typeof window==='undefined'||window.__STORYWORLD_STRIKE_LIGHT_R4052__)return;
-const REV='R4061-strike-light-7',KEY='storyworld.r4052.strike';
+const REV='R4062-strike-light-8',KEY='storyworld.r4052.strike';
 // wide: 무대 바닥에서는 높은 곳의 빛처럼 넓고 고르게(h 높이, r 넓이의 곱). 한가운데만 밝으면 영웅 둘레가 희게 뜬다. card: 그만큼 보스 몸은 조금 덜 밝힌다(흰 날개가 넘침, R4061).
+// AT(R4062): 보스 무대마다 바닥 빛의 세기. 68곳을 국면마다 찍어 재서(qa/r4050/r4062-measured.json) 밝은 바닥은 영웅 둘레가 희게 뜨지 않게 낮추고 어두운 바닥은 보이게 올렸다. 새 무대는 여기 없으면 1.
 // len·long: 보통 한 방과 센 한 방의 길이(초). plain·heavy·killed: 세기. rest·soft: 이 안에 다시 치면 이만큼만. out: 몹 가운데에서 영웅 쪽으로. up: 닿은 높이. r: 닿는 거리(칸). floor: 바닥 몫. color: 달궈진 쇠의 옅은 빛
 const RULE=Object.freeze({len:.15,long:.25,plain:.70,heavy:.92,killed:1,rest:.45,soft:.6,read:Object.freeze([.9,1.3]),lit:Object.freeze({k:.68,color:Object.freeze([1,.78,.5])}),out:.45,up:.85,r:3.3,floor:.95,dark:Object.freeze({stage:1.4,cave:1.15,duel:.43}),wide:Object.freeze({h:.9,r:1.5,card:1.1}),y:.012,color:Object.freeze([1,.86,.64]),
  parry:Object.freeze({k:1.2,len:.24,floor:.95,r:3.8,color:Object.freeze([1,.95,.84])}),
  move:Object.freeze({__proto__:null,chop:Object.freeze({k:.70,len:.16,floor:.95}),twin:Object.freeze({k:.70,len:.16,floor:.95}),sweep:Object.freeze({k:.92,len:.22,floor:1.25,r:3.8}),crush:Object.freeze({k:1,len:.25,floor:1.22,r:4.3})})});
+const AT=Object.freeze({__proto__:null,cult01:1.7,cult02:1.6,cult03:1.7,cult04:1.5,cult05:1.1,cult06:1.6,dist01:.8,dist02:1.05,dist03:.9,dist04:.45,dist05:.15,ep1a08:.15,ep1a09:.2,ep1a10:.2,ep1a11:.15,ep1b01:1.7,ep1b02:.7,ep1b03:.85,ep1b04:1.15,ep1b05:1.2,ep1b06b:.75,ep1b07:1.45,ep1b08:1.45,ep1b09:.8,hando01:1.3,hando02:1.25,hando03:1.35,kair02:1.1,kair03:1.55,kair04:1.5,kair05:1.15,kair06:1.7,kair07:1.3,kair08:1.7,kair09:1.7,kair10:1.7,last301:1.7,last302:1.4,last303:1.7,last305:1.35,murder01:.8,murder02:1.7,murder03:1.05,murder04:1.7,'sz115-M-1':.95,'sz115-RB-6':.95,'sz115-RC-3':1.3,'sz115-RC-6':1.7,'sz115-RE-3':1.15,'sz115-RF-1':1.25,'sz115-RG-3':1.15,'sz115-S01-5':1.7,'sz115-S02-8':.9,'sz115-S04-11':1.5,'sz115-S04-14':.9,'sz115-S05-6':1.2,'sz115-S06-23':1.7,'sz115-S06-5':1.3,'sz115-S07-3':1.7,u201:1.05,u202:1.5,u203:1.7,u204:1.7,u205:1.3,u206:1.7});
 const fin=v=>typeof v==='number'&&Number.isFinite(v),clamp=(v,a,b)=>v<a?a:v>b?b:v,G=(f,d)=>{try{const v=f();return v===undefined?d:v;}catch(_){return d;}};
 let on=G(()=>localStorage.getItem(KEY),null)!=='off',lit=null,lastAt=NaN,lastIn=null,shown=false,panel=null;
 /** R4060: b 흰빛을 얹기 전의 몸, c 얹은 뒤, w 듣는 몫(흰빛에만 1), q 이 점 둘레의 밝기 ÷ 이 점의 밝기, m 흰빛의 곱.
@@ -40,7 +42,7 @@ function onHit(e,h){if(!on||h?.own!==true||!e||!fin(e.x)||!fin(e.y))return;stats
 function light(x,y,m,up){const t=G(()=>time,NaN),k=m.k*level(),where=G(()=>room,null);if(!on||!fin(x)||!fin(y)||!fin(t)||!(k>0))return false;if(lit&&lit.where===where&&t>=lit.t&&at(t-lit.t,lit.k,lit.len)>=k)return false;
  lit={t,k,len:m.len,where,x,y,up,r:m.r||RULE.r,floor:m.floor,color:m.color,duel:m.duel===true};stats.lights++;return true;}
 /** 보스 무대 빛(R3770)이 켜져 있나 */
-const staged=()=>{const q=G(()=>window.__STORYWORLD_BOSS_LIGHT_R3770__.inspect(),null);return q?.active===true&&q.mode!=='sleep';};
+const staged=()=>{const q=G(()=>window.__STORYWORLD_BOSS_LIGHT_R3770__.inspect(),null);return q?.active===true&&q.mode!=='sleep'&&(q.zone||true);};/* 무대의 이름, 없으면 false */
 const sourceOf=s=>!s||typeof s!=='object'?null:s.hp!==undefined?s:(G(()=>room.enemies,null)||[]).find(q=>q.id!==undefined&&(q.id===s.owner||q.id===s.enemyId||q.id===s.sourceId))||null;
 /** 보스가 직접 친 것의 크기(R4056). 이름표가 없으면 영웅이 읽은 예고의 길이로 고른다. 일반 몹과 예고를 모르는 공격은 켜지 않는다 */
 function moveOf(e){const a=e.attack,t=a?.r4093?.move;if(t!==undefined)return t;if(!a||!(e.hp>0)||!(e.boss||e.midboss||e.miniBoss))return null;const w=a.castWindup150??a.shape154?.windup??e.combatProfile?.attackShape?.windup;return !fin(w)||w<=0?null:w<RULE.read[0]?'chop':w<RULE.read[1]?'sweep':'crush';}
@@ -68,7 +70,7 @@ function dark(){lit=null;hide();}
 function step(r){if(!lit||!on){hide();return;}const v=lit.where===G(()=>room,null)?at(G(()=>time,NaN)-lit.t,lit.k,lit.len):0;if(!(v>0)){dark();return;}
  const C=(lit.color||RULE.color).map(c=>c*v);lamp(lit.x,lit.y,lit.up,lit.r,C);shown=true;cards(r,v);
  const up=staged();if(up&&!lit.duel){if(panel)panel.visible=false;return;}
- const own=r.scene.children.some(o=>o.name==='r2460-ground'&&o.visible);/* 문지기 무대는 제 바닥을 나중에 덮는다: 그 위, 뿌리 아래 */panel||=build(r.T);if(panel.parent!==r.scene)r.scene.add(panel);const U=panel.material.uniforms;U.uC.value.set(...C.map(c=>c*(lit.floor||RULE.floor)*(own?RULE.dark.stage:up?RULE.dark.duel:cave()?RULE.dark.cave:1)));const wide=up&&!own;U.uH.value=wide?RULE.wide.h:lit.up/lit.r;const over=own||up;panel.layers.mask=over?1<<3:1<<2;panel.renderOrder=over?-88990:-12;panel.position.set(lit.x,over?.045+(up?G(()=>window.__STORYWORLD_BOSS_ROOMS_R3080__.lift(),0):0):RULE.y,lit.y);panel.scale.setScalar(wide?lit.r*RULE.wide.r:lit.r);panel.visible=true;panel.updateMatrixWorld(true);}
+ const own=r.scene.children.some(o=>o.name==='r2460-ground'&&o.visible);/* 문지기 무대는 제 바닥을 나중에 덮는다: 그 위, 뿌리 아래 */panel||=build(r.T);if(panel.parent!==r.scene)r.scene.add(panel);const U=panel.material.uniforms;U.uC.value.set(...C.map(c=>c*(lit.floor||RULE.floor)*(own?RULE.dark.stage:up?RULE.dark.duel*(AT[up]??1):cave()?RULE.dark.cave:1)));const wide=up&&!own;U.uH.value=wide?RULE.wide.h:lit.up/lit.r;const over=own||up;panel.layers.mask=over?1<<3:1<<2;panel.renderOrder=over?-88990:-12;panel.position.set(lit.x,over?.045+(up?G(()=>window.__STORYWORLD_BOSS_ROOMS_R3080__.lift(),0):0):RULE.y,lit.y);panel.scale.setScalar(wide?lit.r*RULE.wide.r:lit.r);panel.visible=true;panel.updateMatrixWorld(true);}
 /** 어두운 동굴인가. 빛 하나에 한 번만 묻는다 */
 function cave(){return lit.cave??=G(()=>window.__STORYWORLD_LOCAL_LIGHT_R451__.inspect().place,null)==='cave';}
 const MARK={};
