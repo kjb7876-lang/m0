@@ -37049,8 +37049,8 @@
     },
     {
       "path": "assets/r1590/hando01-boss-signal-devourer.glb",
-      "bytes": 1361612,
-      "sha256": "b67d76a5c6f15d0ff894039e88f6e016e3ee9a3bfa8deaba355d84a6b437d817"
+      "bytes": 1362900,
+      "sha256": "44fe4e5a7e2df63b9c49217bee841abf8c5ced37797c8fb2461654766f71253a"
     },
     {
       "path": "assets/r1590/hando01-spirit-rauren-twin.glb",
@@ -37079,8 +37079,8 @@
     },
     {
       "path": "assets/r1590/kair02-arbelia-tampered.glb",
-      "bytes": 1222048,
-      "sha256": "aadcf4538a699e1fb7289b26da0fcf195cadaa5edf49a27978dbfd5a281c0afb"
+      "bytes": 1222620,
+      "sha256": "920040951b2dba840516bb909e63d7d92d04afcabef5f504aa83b5074d45ed51"
     },
     {
       "path": "assets/r1590/kair02-boss-upper-gatekeeper-59.glb",
@@ -37099,8 +37099,8 @@
     },
     {
       "path": "assets/r1590/kair03-siren-mor.glb",
-      "bytes": 797880,
-      "sha256": "17877c3e962f43a8aa4a35a015ec5b80adb728f7b44e31c31415abd148dd11d0"
+      "bytes": 797976,
+      "sha256": "e66ee466ebe9677b995d92db50b41bca18ebd296c9c40e8c39cbf90ae87c7dca"
     },
     {
       "path": "assets/r1590/kair04-boss-gate49.glb",
@@ -37154,8 +37154,8 @@
     },
     {
       "path": "assets/r1590/kair08-boss-gate05.glb",
-      "bytes": 1458332,
-      "sha256": "aa2a2acf53473d27f4827c762f44acb5f7a0f73b86afb20422fde4548a30a1eb"
+      "bytes": 1458244,
+      "sha256": "026620346727e2910d5830ccef1ba38acd8d419ceb8553a8f0cc375f7782e36f"
     },
     {
       "path": "assets/r1590/kair08-boss-upper-gatekeeper-55.glb",
@@ -37179,8 +37179,8 @@
     },
     {
       "path": "assets/r1590/kair10-boss-gate06.glb",
-      "bytes": 1217292,
-      "sha256": "92528670db820f396e6e4249907f2a381d1c3d1dd42cf1cb15f6af7ec042c2b5"
+      "bytes": 1216416,
+      "sha256": "3c0caad6c24a3433f430708c3b49c7ec54589bab63549a1271c62a3a9d0887b4"
     },
     {
       "path": "assets/r1590/kair10-boss-upper-gatekeeper-58.glb",
@@ -37284,8 +37284,8 @@
     },
     {
       "path": "assets/r1590/samong-rc-boss-judge.glb",
-      "bytes": 873868,
-      "sha256": "a10eb75ff2df4edabebf14bc003d73b00c87eb0f7f5e7c9b210cbc5ce520fdb9"
+      "bytes": 874020,
+      "sha256": "e0f7eb2b1f3d2cac86753af1e22f41aa233a94f1dd026fb0f006d0cff9cf90ba"
     },
     {
       "path": "assets/r1590/samong-rc-boss-paper-king.glb",
@@ -106145,7 +106145,7 @@
     {
       "path": "boss3d-atelier-r1590.js",
       "bytes": 597093,
-      "sha256": "6c8969eb8b41c3df0ed5404ec23f98d52e5d5891d13f76d656ad2097988a3e7d"
+      "sha256": "af96d22ec0fa1e60dca0d9c1fb497e7776d8d472a7565dc7c1161d7aed57cfba"
     },
     {
       "path": "boss3d-beat-r2655.js",
@@ -106154,8 +106154,8 @@
     },
     {
       "path": "boss3d-kinds-a.js",
-      "bytes": 11021,
-      "sha256": "f435c99bbd646a590cfaa740d317404572301dac425caed1d8e55f24f011fa6e"
+      "bytes": 11147,
+      "sha256": "7ca84709f0c75050ee4c9ab26ae5f8bc9a45b4c45b108e63ebbed96b2170fceb"
     },
     {
       "path": "boss3d-kinds-b.js",
@@ -106164,18 +106164,18 @@
     },
     {
       "path": "boss3d-kinds-c.js",
-      "bytes": 12058,
-      "sha256": "545ea71323cf7e1d8c8812bac4f3139f000369a814c8b7129c319e4dabb5dab8"
+      "bytes": 12262,
+      "sha256": "8571be3ed2260e503200c9d7bdd5326a81cb5e3ccaec29cdcb705af313f503d0"
     },
     {
       "path": "boss3d-kinds-d.js",
-      "bytes": 10955,
-      "sha256": "08b17375a83536c6892a72a9e70fd0b2f12474ba73c4e5c51966a4aaa3211204"
+      "bytes": 11136,
+      "sha256": "6397de07561c8feafb1cee1cfe02bc408a86de71dc7cf1fb884ea53933877517"
     },
     {
       "path": "boss3d-kinds-e.js",
-      "bytes": 32265,
-      "sha256": "11f39c2523dbb2d421e18dddfcab06811ae9b630eb07dce4e553f3f9c2fd0ca1"
+      "bytes": 32411,
+      "sha256": "5465d38c7923b3e1eb5df9ab13cb0459eb03e7a6113f44b2a2676cf15dbfd482"
     },
     {
       "path": "boss72-motion-r1342.js",
@@ -110884,7 +110884,7 @@
     }
   ],
   "fileCount": 22176,
-  "totalBytes": 3145929682,
+  "totalBytes": 3145931483,
   "webHTMLSha256": "261527817f88f20955b78740f4402df9894f0522c84ac6a5d14677f5d981c5ec",
   "largest": [
     {
