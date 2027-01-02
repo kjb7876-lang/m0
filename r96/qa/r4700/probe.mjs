@@ -46,7 +46,7 @@ const TOOL=()=>{const X=window.__EX,rest=ms=>new Promise(r=>X.R.st(r,ms)),DT=1/6
  K.reset=()=>{K.log=[];K.frames=[];prev=null;};
  /* 한 걸음: act(i,t) → tick → draw → 기록 */
  K.run=async(sec,act,cap)=>{const ac=X.ctx,N=Math.round(sec*60);if(!K.base){X.on();K.n=0;K.base=true;await new Promise(r=>{ac.__suspend(DT).then(()=>{K.n=1;r();});K.render=ac.startRendering();});}
-  let fail=null;for(let i=0;i<N;i++){K.at=K.n*DT;try{X.to(K.at*1000);if(modal)closePanel(true);if(storyScene)for(let j=0;j<160&&storyScene;j++)advanceScene();act(i,i*DT);tick(DT);draw();K.frames.push([T(),...(cap()||[])]);if(K.film&&K.n%2===0){const g=window.__STORYWORLD_PHASE1__.controller.state.three.renderer.domElement,c=K.cv||=Object.assign(document.createElement('canvas'),{width:400,height:226});c.getContext('2d').drawImage(g,0,0,400,226);K.film.push([T(),c.toDataURL('image/jpeg',.82)]);}}catch(e){fail=String(e.stack).slice(0,300);break;}
+  let fail=null;for(let i=0;i<N;i++){K.at=K.n*DT;try{X.to(K.at*1000);if(modal)closePanel(true);if(storyScene)for(let j=0;j<160&&storyScene;j++)advanceScene();act(i,i*DT);tick(DT);draw();K.frames.push([T(),...(cap()||[])]);if(K.film&&K.n%2===0){const g=window.__STORYWORLD_PHASE1__.controller.state.three.renderer.domElement,c=K.cv||=Object.assign(document.createElement('canvas'),{width:480,height:272});const w=g.width*.34,h=w*272/480;/* 영웅 둘레만 크게 */c.getContext('2d').drawImage(g,g.width*.5-w/2,g.height*.57-h/2,w,h,0,0,480,272);K.film.push([T(),c.toDataURL('image/jpeg',.82)]);}}catch(e){fail=String(e.stack).slice(0,300);break;}
    let z=0;for(let k=0;k<400;k++){await rest(0);if(X.busy>0){z=0;continue;}if(++z>=2)break;}
    await new Promise(r=>{ac.__suspend((K.n+1)*DT).then(()=>{K.n++;r();});ac.__resume();});}
   return fail;};

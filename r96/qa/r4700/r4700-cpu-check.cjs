@@ -32,6 +32,13 @@ T('H',async()=>{for(const lead of[.25,.216,.15]){const w=world();await w.go(.1);
  {const w=world();await w.go(.1);await settle();w.press(.25);await w.go(.22);w.S.pend=null;await w.go(.3);w.press(.25);await w.go(.4);ok(w.of(/^attack$/).length===2&&w.of(/^enemyHit$/).length===1,'H7 버려진 칼 다음의 칼도 제 소리가 난다',w.heard);}
  {const w=world({off:true});await w.go(.1);w.press(.25);await w.go(.4);const a=w.of(/^attack$/),h=w.of(/^enemyHit$/);ok(a.length===1&&a[0][0]===h[0][0],'H8 끄면 예전 그대로');}});
 
+/* 앞이 조용한 소리의 머리 건너뛰기: 만든 소리로 잰다 */
+T('C',async()=>{const head=(on,user)=>{const w=world({hero:'lauren'}),sr=8000;w.AudioBuffer=class{constructor(o){Object.assign(this,o);this.c=Array.from({length:o.numberOfChannels},()=>new Float32Array(o.length));}getChannelData(i){return this.c[i];}};
+  const d=Float32Array.from({length:sr*.4},(_,i)=>{const t=i/sr;return t<on?0:Math.sin(6.283*700*t)*Math.exp(-(t-on)*9);}),raw={numberOfChannels:1,length:d.length,sampleRate:sr,getChannelData:()=>d};w.soundProfiles.r546Atk_lauren=[{path:'lauren.ogg',...(user?{r1476:true}:{})}];const was=w.audioBuffer;return{w,raw,d,sr};};
+ {const {w,raw,d,sr}=head(.12);const keep=Float32Array.from(d);const cut=w.A.pure.trim(raw);ok(Math.abs((d.length-cut.length)/sr-.11)<=.006,'C1 .12초 조용한 머리에서 .01초만 남긴다',(d.length-cut.length)/sr);ok(w.A.pure.trim(raw)===cut&&w.A.pure.trim(cut)===cut,'C2 한 번만 자르고 같은 것을 돌려준다');ok(d.every((v,i)=>v===keep[i]),'C3 원본은 그대로');ok(w.A.pure.rise(cut)<=.02,'C4 자른 소리는 바로 선다',w.A.pure.rise(cut));ok(Math.abs(cut.getChannelData(0)[0])<1e-6,'C5 잘린 자리가 튀지 않는다');}
+ {const {w,raw}=head(.01);ok(w.A.pure.trim(raw)===raw,'C6 바로 들리는 소리는 그대로');}
+ for(const user of[false,true]){const {w}=head(.12,user);await w.go(.1);await settle();const b=await w.audioBuffer('lauren.ogg');ok(w.A.inspect().heads.includes('lauren.ogg')===!user,user?'C7 사용자가 준 소리는 건드리지 않는다':'C8 영웅 공격 소리에만 쓴다',w.A.inspect().heads);}});
+
 T('G',async()=>{const P=w=>w.soundProfiles;{const w=world({hero:'slayer'});const L=()=>[1,2].map(v=>({path:`assets/r1476/sfx/light-${v}.ogg`,r1476:true}));P(w).r546Atk_slayer=L();w.A.apply();await w.go(.1);await settle();w.press(.25);await w.go(.1);P(w).r546Atk_slayer=L();/* R1476 이 다시 써 넣어도 */await w.go(.4);w.sound('attack');ok(w.of(/^r4700Heavy$/).length===2&&w.of(/^attack$/).length===0&&P(w).r4700Heavy.every(r=>/heavy-/.test(r.path)),'G1 두 손 대검은 센 베기 소리(칼마다 한 번, 맞춤이 없을 때도)',w.heard);}
  {const w=world();await w.go(.1);await settle();w.press(.35);w.S.last.heavy={lead:.1};await w.go(.5);ok(w.of(/^r4700Heavy$/).length===1&&w.of(/^attack$/).length===0,'G2 환도의 마무리 내려치기는 센 베기 소리',w.heard);}});
 

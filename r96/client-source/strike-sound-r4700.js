@@ -13,8 +13,8 @@
 if(typeof window==='undefined'||window.__STORYWORLD_STRIKE_SOUND_R4700__)return;
 const REV='R4700-strike-sound-1',KEY='storyworld.r4700.strike';let on=true;try{on=localStorage.getItem(KEY)!=='off';}catch(_){}
 const G=(f,d)=>{try{const v=f();return v===undefined?d:v;}catch(_){return d;}},fin=Number.isFinite;
-const stats={early:0,muted:0,bow:0,swings:0,crowded:0,lands:0,misses:0,metal:0,thrown:0,learned:0,errors:0};let lastError=null;const fail=e=>{stats.errors++;lastError=String(e&&e.message||e).slice(0,200);};
-const RULE=Object.freeze({blade:.03/* 칼바람은 닿기 이만큼 앞에 선다 */,swing:.035,near:9,far:14,gap:.09,crowd:3,window:.5,heavy:.7,same:.09/* 닿는 때로 볼 폭 */,land:.1,least:.12/* 이보다 짧은 준비는 바람 소리를 낼 틈이 없다 */});
+const stats={early:0,muted:0,bow:0,swings:0,crowded:0,lands:0,misses:0,metal:0,thrown:0,trimmed:0,learned:0,errors:0};let lastError=null;const fail=e=>{stats.errors++;lastError=String(e&&e.message||e).slice(0,200);};
+const RULE=Object.freeze({blade:.03/* 칼바람은 닿기 이만큼 앞에 선다 */,swing:.035,near:9,far:14,gap:.09,crowd:3,window:.5,heavy:.7,same:.09/* 닿는 때로 볼 폭 */,land:.1,head:.03/* 이보다 길게 조용한 머리만 건너뛴다 */,least:.12/* 이보다 짧은 준비는 바람 소리를 낼 틈이 없다 */});
 const BLADE=new Set(['hwando','ego','slayer']),ATK=/^(attack$|r546Atk_|r787Atk_|r542Bow$|rc141TreeWeapon5$)/,METAL=/^sw(Metal|Heavy)$/;
 const T=()=>G(()=>fin(time)?time:0,0),SYNC=()=>window.__STORYWORLD_HIT_SYNC_R1552__,BOW=()=>window.__STORYWORLD_HUNTER_CYCLE_R1364__,WEIGHT=()=>window.__STORYWORLD_STRIKE_WEIGHT_R4128__;
 
@@ -23,7 +23,13 @@ const stand=new Map();
 function rise(b){const fs=b.sampleRate,w=Math.max(8,Math.round(fs*.005)),n=Math.min(Math.floor(b.length/w),Math.round(.6/.005));if(!(n>2&&fs>1000))return 0;const e=new Float32Array(n);let m=0;
  for(let c=0;c<b.numberOfChannels;c++){const a=b.getChannelData(c);for(let i=0;i<n;i++){let s=0;for(let j=i*w;j<(i+1)*w;j++){const v=a[j];if(v===v)s+=v*v;}e[i]+=s;}}
  for(let i=0;i<n;i++)if(e[i]>m)m=e[i];if(!(m>0))return 0;let i=0;while(e[i]<m*.36)i++;return i*w/fs;}
-function learn(kind){for(const r of G(()=>soundProfiles[kind],null)||[]){const p=r&&r.path;if(!p||stand.has(p))continue;stand.set(p,null);G(()=>Promise.resolve(audioBuffer(p)).then(b=>{if(b){stand.set(p,rise(b));stats.learned++;}else stand.delete(p);},()=>stand.delete(p)));}}
+function learn(kind){for(const r of G(()=>soundProfiles[kind],null)||[]){const p=r&&r.path;if(!p||stand.has(p))continue;stand.set(p,null);if(QUIET.test(kind)&&!r.r1476/* 사용자가 준 소리는 건드리지 않는다 */)heads.add(p);G(()=>Promise.resolve(audioBuffer(p)).then(b=>{if(b){stand.set(p,rise(b));stats.learned++;}else stand.delete(p);},()=>stand.delete(p)));}}
+/* 앞이 거의 들리지 않는 영웅 공격 소리(라우렌 .11~.13초, 윤서하 .10~.14초)는 들리기 .01초 앞에서 시작한다. 누르자마자 불러도 닿는 때를 넘기던 것. 파일은 그대로 두고 받은 소리의 머리만 건너뛴다 */
+const QUIET=/^(attack$|r546Atk_|r787Atk_)/,heads=new Set(),cuts=new WeakMap();
+function trim(b){if(!b||typeof b.getChannelData!=='function')return b;if(cuts.has(b))return cuts.get(b);let out=b;try{const fs=b.sampleRate,w=Math.max(8,Math.round(fs*.005)),n=Math.min(Math.floor(b.length/w),80);let m=0;const e=new Float32Array(n);
+ for(let c=0;c<b.numberOfChannels;c++){const a=b.getChannelData(c);for(let i=0;i<n;i++)for(let j=i*w;j<(i+1)*w;j++)e[i]+=a[j]*a[j];}for(const v of e)if(v>m)m=v;let i=0;while(i<n&&e[i]<m*.01)i++;
+ const cut=i*w-Math.round(fs*.01);if(m>0&&cut>fs*RULE.head&&typeof AudioBuffer==='function'){out=new AudioBuffer({length:b.length-cut,numberOfChannels:b.numberOfChannels,sampleRate:fs});const f=Math.round(fs*.004);for(let c=0;c<b.numberOfChannels;c++){const a=b.getChannelData(c),d=out.getChannelData(c);d.set(a.subarray(cut));for(let j=0;j<f;j++)d[j]*=j/f;}cuts.set(out,out);stats.trimmed++;}}catch(x){fail(x);out=b;}
+ cuts.set(b,out);return out;}
 /* 다음에 울릴 줄이 서는 때(초). 아직 못 쟀으면 fall */
 function riseOf(kind,fall){const rows=G(()=>soundProfiles[kind],null);if(!rows||!rows.length)return fall;const base=window.__STORYWORLD_SFX_COMFORT__?.aliases?.[kind]||kind,n=G(()=>soundSerial[base],0)||0,v=stand.get(rows[n%rows.length]?.path);return fin(v)?v:fall;}
 
@@ -85,11 +91,12 @@ function heard(kind){/* true = 이 소리는 내지 않는다 */
   if(G(()=>soundProfiles.r4700Metal.length,0)){say('r4700Metal');return true;}}
  return false;}
 function install(){
+ if(typeof audioBuffer==='function'){const b=audioBuffer;audioBuffer=function(path){const r=b.apply(this,arguments);return heads.has(path)&&r?Promise.resolve(r).then(trim):r;};}
  if(typeof sound==='function'){const b=sound;sound=function(kind,...a){if(!inner&&typeof kind==='string')try{if(heard(kind))return Promise.resolve();}catch(e){fail(e);}return b.call(this,kind,...a);};}
  if(typeof hurt==='function'){const b=hurt;hurt=function(v,src,...a){const r=b.call(this,v,src,...a);try{if(r!==undefined&&!MISS.has(r)||r===undefined&&v>0){const e=ownerOf(src),q=e&&e.attack;if(q&&real(q)&&plain(e)&&!src.r61Shot&&!G(()=>projectiles.includes(src),false)&&lands(e,q).some(W=>Math.abs(q.elapsed-W)<=.35))landed(e);}}catch(e){fail(e);}return r;};}
  if(typeof tick==='function'){const b=tick;tick=function(...a){const r=b.apply(this,a);try{const t=T();hero(t);foes(t);missed();}catch(e){fail(e);}return r;};for(const k of Object.keys(b))try{tick[k]=b[k];}catch(_){}}
  apply();learn('r4128Swing_l');learn('r4128Swing_h');}
 if(on){apply();if(typeof setupAudio==='function'){const b=setupAudio;setupAudio=function(){const r=b.apply(this,arguments);apply();stand.clear();hero.was=null;return r;};}
  const go=()=>{try{install();}catch(e){fail(e);}};if(document.readyState==='complete')go();else addEventListener('load',()=>setTimeout(go,0),{once:true});}
-window.__STORYWORLD_STRIKE_SOUND_R4700__=Object.freeze({revision:REV,owns:()=>on,apply,pure:Object.freeze({rise,RULE}),inspect:()=>({revision:REV,on,stats:{...stats},stand:Object.fromEntries(stand),lastError,directListeningVerified:false})});
+window.__STORYWORLD_STRIKE_SOUND_R4700__=Object.freeze({revision:REV,owns:()=>on,apply,pure:Object.freeze({rise,trim,RULE}),inspect:()=>({revision:REV,on,stats:{...stats},stand:Object.fromEntries(stand),heads:[...heads],lastError,directListeningVerified:false})});
 })();
