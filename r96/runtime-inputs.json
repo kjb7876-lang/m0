@@ -21203,6 +21203,23 @@
     "assets/r1740/decal/p1-crest-dim.webp",
     "assets/r1740/decal/p1-web-bare.webp",
     "gatekeeper-fx-r4038.js",
+    "hwando-finisher-r4096.js",
+    "assets/r4446/ep1b03.webp",
+    "body-lod-r4080.js",
+    "boss-fury-r4480.js",
+    "boss-lash-r4481.js",
+    "boss-trait-b-r4484.js",
+    "boss-trait-c-r4495.js",
+    "boss-trait-d-r4504.js",
+    "boss-trait-e-r4508.js",
+    "boss-trait-f-r4513.js",
+    "boss-trait-r4448.js",
+    "boss-trial-b-r4525.js",
+    "boss-trial-c-r4527.js",
+    "boss-trial-d-r4528.js",
+    "boss-trial-r4523.js",
+    "disaster-sound-r4133.js",
+    "oga-sfx-r4134.js",
     "small-fights-r4240.js",
     "assets/r4133/sfx/blizzard-1.ogg",
     "assets/r4133/sfx/blizzard-2.ogg",
@@ -21361,12 +21378,14 @@
     "assets/r4134/sfx/sk-slayer-w-2.ogg",
     "assets/r4134/sfx/sk-slayer-w-3.ogg",
     "assets/r4134/sfx/upgrade-1.ogg",
-    "disaster-sound-r4133.js",
-    "oga-sfx-r4134.js",
-    "body-lod-r4080.js",
     "vendor/meshoptimizer/meshopt_simplifier.module.js",
+    "assets/r4528/dist01.webp",
+    "assets/r4528/dist06.webp",
+    "boss-trait-g-r4591.js",
+    "boss-trait-h-r4599.js",
     "fall-reason-r4585.js",
     "thread-window-r4580.js",
+    "tower-duel-r4607.js",
     "windows-r4581.js"
   ],
   "mediaPaths": [
@@ -22442,5 +22461,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "3c2151713b3b032486acaafbd8f0b07c1fd7b0446937b3a2278a83b061b58a81"
+  "runtimeManifestSHA256": "7e5b01466f82672e03459ffac1d9ac6f925408cd8b7c83189b4f12bf72364e07"
 }

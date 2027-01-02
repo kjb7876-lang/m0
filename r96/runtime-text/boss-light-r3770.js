@@ -30,7 +30,7 @@ const BOSSES=Object.freeze({dist04:Object.freeze({src:'assets/r3770/dist04.webp'
   posts:k=>k.things.filter(q=>(q.kind==='face'||q.kind==='hand'&&q.i%2===0)).map(q=>({x:q.x,y:q.y,i:q.kind==='face'?q.i:4+q.i/2,on:clamp(q.rise*1.25)}))}),
  /* 무너진 성의 핏빛 수호로 추격자: 일곱 기둥 밑의 불이 진짜 빛과 그림자를 만들고, 깨진 돌 틈으로 핏빛이 흐른다 */
  dist03:Object.freeze({keep:true,lift:.5,/* 붉은 보스 뒤의 붉은 불은 이만큼만 밝다 */veil:.42,floor:'assets/r3770/slab.webp',fx:'assets/r3770/fx-blood.webp',groove:0,flick:true,
-  dim:Object.freeze({before:[.33,.25,.25],fight:[.47,.37,.36],turn:[.38,.28,.28],last:[.29,.21,.22]}),moon:Object.freeze({c:[.46,.38,.37],d:[.62,-.78],len:3.8,pool:[5.5,11]}),
+  dim:Object.freeze({before:[.26,.27,.30],fight:[.375,.395,.44],turn:[.30,.305,.34],last:[.23,.23,.26]}),moon:Object.freeze({c:[.38,.40,.45],d:[.62,-.78],len:3.8,pool:[5.5,11]}),
   soul:[1.10,.24,.14],crest:[1.10,.46,.18],blow:[1.18,.72,.46],hit:[1.10,.84,.58],bits:['ash','stone'],
   posts:k=>{const a=k.strands.filter(q=>q.i>=0&&q.i<7&&(q.kind==='chain'||q.kind==='stub'||q.kind==='ghost'));return a.map(q=>({x:q.p[0][0],y:q.p[0][2],i:q.i,on:q.kind==='ghost'?q.to>0?1:0:q.kind==='stub'?.7:q.grow>.6?.5:0}));}}),
  /* R3772 일곱 기둥의 숨이 끊긴 전령: 일곱 불자리가 그대로 일곱 등이 된다. 처치하면 하나씩 꺼지고 그때마다 그 자리가 어두워진다 */
@@ -416,7 +416,7 @@ function step(dt){const k=K(),s=k?.S,own=on&&!!s&&!!BOSSES[s.z]&&B().owns();if(!
  const L=Array(7).fill(0),posts=S.D.posts(k);for(const q of posts)if(q.i>=0&&q.i<7)L[q.i]=Math.max(L[q.i],q.on);for(let i=0;i<7;i++)S.lit[i]=L[i]>S.lit[i]?Math.min(L[i],S.lit[i]+dt*3.6):Math.max(L[i],S.lit[i]-dt*2.6);
  for(let i=S.flash.length-1;i>=0;i--)if((S.flash[i].age+=dt)>=RULE.flash)S.flash.splice(i,1);for(let i=fxs.length-1;i>=0;i--)if((fxs[i].t+=dt)>=fxs[i].f.dur)fxs.splice(i,1);
  if(S.D.thin)for(const q of k.strands)if(q.kind===S.D.thin&&q.to<=0){/* 키만 눌려 납작해지지 않게 폭과 짙기도 함께 줄인다 */q.r3770W??=[q.w,q.w1,q.a];const v=clamp(q.grow);q.w=q.r3770W[0]*(.25+.75*v);q.w1=q.r3770W[1]*v;q.a=q.r3770W[2]*Math.min(1,v*1.6);}
- if(S.D.mute)for(const[re,c]of S.D.mute){/* 옛 장면의 흰 형상·흰 불길이 영웅 둘레를 하얗게 덮는 보스만 위를 자른다. 형상은 빛깔로, 띠는 짙기로 */if(c.tint)for(const q of k.things)if(re.test(q.kind)&&q.tint.some((v,i)=>v>c.tint[i]))q.tint=q.tint.map((v,i)=>Math.min(v,c.tint[i]));if(c.a)for(const q of k.strands)if(re.test(q.kind)){q.a=Math.min(q.a,c.a);q.add=Math.min(q.add,c.add??1);}}
+ if(S.D.mute)for(const[re,c]of S.D.mute){/* 옛 장면의 흰 형상·흰 불길이 영웅 둘레를 하얗게 덮는 보스만 위를 자른다. 형상은 빛깔로, 띠는 짙기로 */if(c.tint)for(const q of k.things)if(!q.lit/* R4492 읽혀서 밝아진 형상은 둔다 */&&re.test(q.kind)&&q.tint.some((v,i)=>v>c.tint[i]))q.tint=q.tint.map((v,i)=>Math.min(v,c.tint[i]));if(c.a)for(const q of k.strands)if(re.test(q.kind)){q.a=Math.min(q.a,c.a);q.add=Math.min(q.add,c.add??1);}}
  beats(k,s);blows(k);wounds(k,s,dt);S.k=Math.min(1,S.k+dt*1.4);
  {/* 어둠 겹과 안개는 보스를 만난 뒤부터 쓰러짐이 끝날 때까지만 맡는다. 그 밖에는 지역의 것 그대로 */const up=s.mode!=='sleep'&&!(s.mode==='dead'&&(S.gone=(S.gone||0)+dt)>RULE.after);if(up!==S.up)veil(S.up=up);S.wake=up?Math.min(1,S.wake+dt*1.4):Math.max(0,S.wake-dt*1.4);}
  const p=G(()=>player,null)||s.e,C=k.seat(),q=S.view=describe({z:S.z,mode:s.mode,t:s.t,stage:s.stage,snapped:s.snapped,snap:s.snap,boss:{x:s.e.x,y:s.e.y,r:.6},hero:{x:p.x,y:p.y},swords:own7(posts),lit:S.lit,flash:S.flash,die:s.die,time:S.time,calm:calm(),low:low(),seat:[C.x,C.y]});

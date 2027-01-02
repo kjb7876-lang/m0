@@ -1,0 +1,13 @@
+── 감긴 눈 하나(불면귀)
+✗ 멈춤 Error: ENOENT: no such file or directory, open '/home/user/m0/r96/hospital-three-pc/site/boss-trial-r4523.js'
+    at Object.readFileSync (node:fs:440:20)
+    at createHarness (/home/user/m0/r96/qa/harness.cjs:28:232)
+    at openGame (/home/user/m0/r96/qa/r1672/real-engine.cjs:5:10)
+    at open (/home/user/m0/r96/qa/r4522/r4523-cpu-check.cjs:4:49)
+    at eyes (/home/user/m0/r96/qa/r4522/r4523-cpu-check.cjs:12:85)
+    at /home/user/m0/r96/qa/r4522/r4523-cpu-check.cjs:37:64
+    at Object.<anonymous> (/home/user/m0/r96/qa/r4522/r4523-cpu-check.cjs:37:215)
+    at Module._compile (node:internal/modules/cjs/loader:1781:14)
+    at Object..js (node:internal/modules/cjs/loader:1913:10)
+    at Module.load (node:internal/modules/cjs/loader:1505:32)
+R4523 0/1

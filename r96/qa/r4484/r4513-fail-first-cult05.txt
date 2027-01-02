@@ -1,0 +1,29 @@
+✓ 등장 장면 동안에는 치지 않음 intro
+  공격 11 간격 4.67 가장 긴 6.36 피해 656 직접 0 ?,r1346-signature,poison,r330-status,story-pattern,r3050-scene,plague
+✓ 45초에 직접 치는 것이 11~22번
+✗ 치는 간격 가운데값 2.0~3.7초
+✗ 네 동작이 모두 나옴
+✗ 받는 피해의 70% 이상이 직접 공격(전에는 돌진까지 넣어 20% 안팎)
+✗ 가만히 맞고만 있어도 문지기 싸움보다 더 아프지 않음(초당 8 이하)
+✗ 덤으로 쏟아지던 무늬·회오리·폭풍이 쉼
+✓ 분신을 부르지 않음
+✗ 동작마다 예고가 늘 같음
+✗ 맞는 거리가 보이는 칼끝과 같음 chop /1.9 sweep /2 twin /1.9,2 crush /2.2
+✗ 두 번 치기의 둘째는 첫째가 닿은 뒤 제 모양을 씀  / 
+✓ 차례를 잃은 기억 장면 공격의 차례가 돌아옴 0
+✗ 예고를 보고 비켜서면 맞지 않음 0
+✗ 치기 직전에 내딛는 걸음이 남음 0.00
+✗ 받아치면 자세가 무너짐
+✗ 같은 한 칼이 빈틈 밖에서는 얕음 NaN
+✗ 장면의 카메라가 둘 사이로 조금 기울고 확대는 그대로 0.00,0.00,-0.73,-0.73,1.00
+✓ 국면이 바뀌는 장면 동안 치던 것을 멈춤 true
+✗ 고유 특성 null
+✗ TypeError: Cannot read properties of undefined (reading 'length')
+    at /home/user/m0/r96/qa/r4484/r4513-cpu-check.cjs:29:186
+    at /home/user/m0/r96/qa/r4097/duel-check.cjs:11:200
+    at Object.step (/home/user/m0/r96/qa/r1672/real-engine.cjs:19:255)
+    at play (/home/user/m0/r96/qa/r4097/duel-check.cjs:11:168)
+    at got (/home/user/m0/r96/qa/r4484/r4513-cpu-check.cjs:29:139)
+    at /home/user/m0/r96/qa/r4484/r4513-cpu-check.cjs:30:16
+    at pick.extra (/home/user/m0/r96/qa/r4484/lib.cjs:15:167)
+    at async module.exports (/home/user/m0/r96/qa/r4097/duel-check.cjs:44:11)

@@ -111,11 +111,12 @@ const ACTS={
    wares([[-1.55,C.tiers,2.8,5],[1.55,C.egocol,3,4.9],[-2.2,C.chair,2.2,4.7],[2.2,C.harvester,2.6,4.8],[2.8,C.bundle,1.7,4.6]],[.76,.74,.8]);this.lit=false;Q.S.want=2.4;Q.S.open=2.4;},
   tick(dt){this.beat+=dt;for(const s of of(strands,'nerve'))if(!gone(s)){const p=this.path(s.i);if(p)lay(s,p);}Q.S.litTo=clamp(of(things,'barrier').filter(q=>!q.off).length/4+.06);},
   tie(o={}){for(let i=0;i<2;i++){const p=this.path(i);if(p)strand({p,row:Q.S.D.K.nerve,w:.32,w1:.4,rep:.3,flow:.9,sway:0,speed:2.6,kind:'nerve',i,...o});}},
-  ready(){this.lit=true;this.tie({grow:1});for(let i=0;i<this.ON[Q.S.stage];i++)this.wall(i,{rise:1});Q.S.want=6.8;},
-  intro(sn){Q.S.want=6.8;rumble(.8,2);on1(.4,()=>{this.tie();noise(.1,.8,300,900,'bandpass');});on1(1,()=>{this.lit=true;chime(6,.8);});for(let i=0;i<2;i++)on1(sn-.75+i*.3,()=>this.wall(i));},
+  /* R4517: 질서의 방벽은 백이온의 것. 앞서 같은 방을 지키는 한리안 때는 황금 판과 회로뿐 */early(){return Q.S.e?.nativeId===Q.S.D.also;},
+  ready(){this.lit=true;this.tie({grow:1});if(!this.early())for(let i=0;i<this.ON[Q.S.stage];i++)this.wall(i,{rise:1});Q.S.want=6.8;},
+  intro(sn){Q.S.want=6.8;rumble(.8,2);on1(.4,()=>{this.tie();noise(.1,.8,300,900,'bandpass');});on1(1,()=>{this.lit=true;chime(6,.8);});if(!this.early())for(let i=0;i<2;i++)on1(sn-.75+i*.3,()=>this.wall(i));},
   snap(){const e=Q.S.e;for(const s of of(strands,'nerve'))pluck(s,.14);for(const q of of(things,'board'))glint(q.x,q.h,q.y,low()?1:2);spray(e.x,.3,e.y,Q.S.D.C.gold,low()?4:10,4.9,{s:.24});clank(1.5);thump(1.2);},
-  turn(n){const e=Q.S.e;on1(.4,()=>{this.wall(n+1);shake(.25);});spray(e.x,.3,e.y,Q.S.D.C.gold,9,4.6,{s:.24});rumble(1.1,1.3);},
-  dead(){const{C,K}=Q.S.D;
+  turn(n){const e=Q.S.e;on1(.4,()=>{if(!this.early())this.wall(n+1);shake(.25);});spray(e.x,.3,e.y,Q.S.D.C.gold,9,4.6,{s:.24});rumble(1.1,1.3);},
+  dead(){const{C,K}=Q.S.D;if(this.early()){on1(.6,()=>{Q.S.dieTo=1;const e=Q.S.e;glint(e.x,1.2,e.y,9,.26);spray(e.x,.8,e.y,C.gold,low()?4:9,4,{s:.24});clank(1.2);chime(1,.7);});for(const q of of(things,'board'))glint(q.x,q.h,q.y,2);return;}
    /* 겹겹의 방벽이 앞에서부터 뚫린다 */row(things,'barrier').forEach((q,n)=>on1(.3+n*.3,()=>{q.off=true;q.move=null;spray(q.x,1.3,q.y,C.gold,low()?4:9,4.8,{s:.3});glint(q.x,1.6,q.y,5,.26);q.riseTo=0;q.speed=4;leave(q,.5);clank(1.3);shake(.16);}));row(things,'board').forEach((q,n)=>on1(.9+n*.12,()=>{q.held=true;drop(q,C.gold,low()?1:2,{up:.8,note:6-n*.5});}));
    /* 지키던 회로를 단숨에 벤다 */on1(1.85,()=>{Q.S.dieTo=1;for(const s of of(strands,'nerve'))cut(s,.4,.8);const q=of(things,'triad')[0];if(q){q.off=true;glint(q.x,1.4,q.y,12,.28);spray(q.x,1.2,q.y,C.bit,low()?4:9,4.4,{s:.24});q.riseTo=.6;q.speed=1.2;}clank(1.6);thump(1.3);});
    /* 그 뒤에서 문이 열리고 빛이 든다 */on1(2.6,()=>{Q.S.goTo=1;const q=of(things,'gate')[0];if(q){q.on=true;const[a,b]=around(0,4.9),[c,d]=around(0,1.4);strand({p:[V(a,1.7,b),V(mix(a,c,.33),1.1,mix(b,d,.33)),V(mix(a,c,.67),.5,mix(b,d,.67)),V(c,.06,d)],row:K.beam,w:.8,w1:1.8,rep:.0001,sway:0,speed:1.6,a:.4,add:.6,front:0,kind:'way'});}rumble(1,1.6);chime(8,.9);});}}};
@@ -147,7 +148,7 @@ const SCENES={
  cult02:[{id:'c102-boss',name:'지워지는 이름',K:{cable:0,vein:1,beam:2,smoke:3},C:{arm:0,tank:1,pump:2,flesh:3,board:4,plate:5,blank:6,bundle:7,cart:8,spark:9,drop:10,grit:11},tint:[.055,.034,.036],ground:'vat',seat:SEAT,dead:5.7,tall:1.1,far:.86},[.98,.62,.42]],
  cult05:[{id:'c105-mid',name:'두 하늘',K:{seam:0,thread:1,beam:2,mist:3},C:{day:0,night:1,wall:2,council:3,sword:4,meet:5,dusk:6,night_:7,sword_:8,spark:9,brick:10,glass:11},tint:[.04,.04,.055],ground:'twoskies',seat:SEAT,dead:5.8,tall:.9,far:.88},[.8,.88,1]],
  cult06:[{id:'c106-mid',name:'두 가지 목표',K:{circuit:0,line:1,beam:2,smoke:3},C:{ops:0,tower:1,cocoon:2,council:3,board:4,server:5,shelf:6,faces:7,chip:8,spark:9,bit:10,grit:11},tint:[.034,.04,.052],ground:'warmap',seat:SEAT,dead:5.7,tall:.9,far:.88},[.95,.4,.36]],
- cult03:[{id:'c103-boss',name:'질서의 방벽',K:{nerve:0,order:1,beam:2,smoke:3},C:{barrier:0,gate:1,tiers:2,triad:3,egocol:4,harvester:5,chair:6,board:7,bundle:8,spark:9,gold:10,bit:11},tint:[.045,.038,.045],ground:'order',seat:SEAT,dead:5.8,tall:1,far:.87},[1,.82,.46]]};
+ cult03:[{id:'c103-boss',also:'c103-mid',name:'질서의 방벽',K:{nerve:0,order:1,beam:2,smoke:3},C:{barrier:0,gate:1,tiers:2,triad:3,egocol:4,harvester:5,chair:6,board:7,bundle:8,spark:9,gold:10,bit:11},tint:[.045,.038,.045],ground:'order',seat:SEAT,dead:5.8,tall:1,far:.87},[1,.82,.46]]};
 for(const z of Object.keys(SCENES)){const[D,wave]=SCENES[z];D.src='assets/r2964/'+z+'.webp';F.add(z,D,ACTS[z],GROUND[D.ground],wave);}
 window.__STORYWORLD_BOSS_SCENES_R2964__=Object.freeze({revision:'R2964',zones:Object.keys(SCENES)});
 })();

@@ -1,0 +1,18 @@
+── 거두어 가는 모래(수확관)
+✓ 첫 국면에는 나오지 않음
+✗ 둘째 국면에서 모래가 그를 둘러싸고 돎
+✗ 파고든 뒤 비스듬히 비키면 안 맞고 그가 빔 undefined
+✗ 2초쯤 빔 undefined
+✗ 파고들기만 하면 네 갈래 낫에 맞음 undefined
+✗ 떨어져 서 있으면 모래에 맞음 undefined
+✗ 밖으로 달아나도 맞음 undefined
+✗ 예고는 언제나 같은 길이 ,,
+✗ 그려진 낫 넷이 맞는 자리 위에 놓임 
+✗ 멈춤 TypeError: Cannot read properties of null (reading 'on')
+    at /home/user/m0/r96/qa/r4522/r4528-cpu-check.cjs:24:20
+    at /home/user/m0/r96/qa/r4522/r4528-cpu-check.cjs:10:158
+    at Object.step (/home/user/m0/r96/qa/r1672/real-engine.cjs:19:255)
+    at until (/home/user/m0/r96/qa/r4522/r4528-cpu-check.cjs:10:94)
+    at close (/home/user/m0/r96/qa/r4522/r4528-cpu-check.cjs:24:8)
+    at async /home/user/m0/r96/qa/r4522/r4528-cpu-check.cjs:44:59
+R4528 1/10

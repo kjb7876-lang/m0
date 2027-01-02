@@ -74,6 +74,7 @@ function actor(T,L,K,G,R,look,free,o){const a={r2490:true,T,cur:null,acts:{},rim
   // 다 그린 판을 탑 장면의 규칙으로: 깊이를 재고, 먹선 굵기는 실제 화면 점으로, 빛은 이 방의 해(왼쪽 위)로
   const z=depthOf(cam.projectionMatrix.elements[10],cam.projectionMatrix.elements[14],d,D3);
   for(const q of [L.quad,L.gh])if(q){const m=q.material,w=m.uniforms;m.depthTest=true;q.layers.set(0);w.uHb.value.set(-9,-9,9,9);w.uHz.value.set(z,0,0);if(q===L.quad)w.uPx.value.multiplyScalar(un/S.u);w.uTone.value.set(...TONE);w.uRim.value.set(1,.93,.82,.10);w.uPap.value.w=.1;}
+  /* R4607 2국면의 오라 */{const q=window.__STORYWORLD_TOWER_DUEL_R4607__?.live?.(),F=window.__STORYWORLD_BOSS_FURY_R4480__;if(q&&F?.wear)F.wear(T,L,G,q.glow(S.dg?S.t-S.dg:0));S.dg=S.t;}
   L.quad.renderOrder=.5;if(L.gh)L.gh.renderOrder=.49;if(L.ov)L.ov.visible=false;if(L.sh){L.sh.layers.set(0);L.sh.renderOrder=-1;}
   now=a;stats.cpu=stats.cpu*.95+(performance.now()-t0)*.05;};
  const cam9=v=>{const q=R.camera;q.top=v/2;q.bottom=-v/2;q.left=-v/2;q.right=v/2;q.updateProjectionMatrix();};

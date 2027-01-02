@@ -23,7 +23,7 @@ const fail=e=>{stats.errors++;lastError=String(e?.stack||e).slice(0,240);};
 const G=(f,d)=>{try{const v=f();return v===undefined?d:v;}catch(_){return d;}},fin=v=>typeof v==='number'&&Number.isFinite(v),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),gap=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const T=()=>G(()=>fin(time)?time:0,0),DATA=()=>window.__STORYWORLD_BOSS_GIMMICK_DATA_R1640__,NAV=()=>window.__STORYWORLD_GIMMICK_NAV_R1670__,SYNC=()=>window.__STORYWORLD_HIT_SYNC_R1552__,MUST=()=>window.__STORYWORLD_GIMMICK_MUST_R2510__;
 const solo=()=>{const m=G(()=>window.__STORYWORLD_COOP_SIM_R62__.mode(),null);return !m||m==='off';},calm=()=>G(()=>settings.reducedMotion===true,false)||G(()=>matchMedia('(prefers-reduced-motion: reduce)').matches,false);
-const cinema=()=>G(()=>window.__STORYWORLD_CINEMA_MODE_R370__.prefs().on===true,false),waiting=()=>G(()=>!!(modal||loading||typeof storyScene!=='undefined'&&storyScene),false);
+const cinema=()=>G(()=>window.__STORYWORLD_CINEMA_MODE_R370__.prefs().on===true,false),waiting=()=>G(()=>!!(modal||loading||typeof storyScene!=='undefined'&&storyScene),false)||/* 보스의 시험(R4523)이 나온 동안에는 물건을 내지 않는다 */G(()=>window.__STORYWORLD_BOSS_TRIAL_R4523__.busy(),false)===true;
 const alive=e=>!!e&&e.hp>0&&!e.deadRecorded&&(!e.spawnState||e.spawnState==='active');
 function allowed(){const r=G(()=>room,null);return !!(prefs.on&&DATA()&&G(()=>started,false)&&r&&(r.layer==='STORY'||DATA().rowOf(r)?.dream)&&!r.egoVisitId151&&!r.survivalR600&&solo()&&!G(()=>window.__STORYWORLD_SURVIVAL_R600__.active(),false)&&!G(()=>window.__STORYWORLD_TOWER_R1431__.here(),false));}
 const heard=[];function emit(type,d){for(const f of heard)try{f({type,...d});}catch(e){fail(e);}}

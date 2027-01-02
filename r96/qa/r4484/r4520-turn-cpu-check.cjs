@@ -1,0 +1,22 @@
+/* R4520 코어 내전(cult04): 배양좌 → 교만의 사이보그 교주 → 다시 꿰매진 교주를 한꺼번에가 아니라 차례로. 약속은 r4447·r4450·r4454 와 같다. 진짜 엔진으로 보스 구역에 걸어 들어간 뒤를 본다. 그림 검증은 아니다. */
+const {openGame}=require('../r1672/real-engine.cjs');let ok=0,bad=0;const T=(c,m)=>{c?ok++:bad++;console.log((c?'✓ ':'✗ ')+m);};
+(async()=>{try{
+ const G=await openGame({seed:7,cheat:true}),run=G.run,SC='window.__STORYWORLD_BOSS_SCENES_R2951__',W='window.__STORYWORLD_WORLD_COMBAT_R78__',TT='window.__STORYWORLD_SCENE_ATTACKS_R3050__';run(SC+'.set(true)');
+ await G.go('cult04');G.skip();/* 777 은 지역을 깬 것으로 두어 사념체가 안 나온다 → 처음 온 사람처럼 */run("delete progress.STORY.cult04");run(`(()=>{auto=false;guide=false;window.__b=room.enemies.filter(e=>e.boss||e.midboss).sort((a,b)=>(a.boss?1:0)-(b.boss?1:0));window.__act=()=>room.enemies.filter(e=>(e.boss||e.midboss)&&!e.r61Clone&&e.spawnState!=='hidden'&&e.spawnState!=='dead'&&e.hp>0&&!e.deadRecorded).map(e=>e.nativeId);window.__STORYWORLD_QUEST_GATE_R1093__?.set({on:false});})()`);
+ const mode=()=>run(SC+'.inspect().mode'),act=()=>[...run('window.__act()')],god=()=>run('player.hp=maxHP()'),kill=s=>run(`(()=>{for(const e of [...room.enemies])if(e.hp>0&&(${s})){e.hp=0;killEnemy(e);}})()`);
+ const MB='c104-mid',B='c104-boss';T([...run('window.__b.map(e=>e.nativeId)')].join()===MB+','+B,'보스 구역의 둘 '+[...run('window.__b.map(e=>e.name)')]);
+ /* 이 지역은 엔진의 옛 차례(중간보스 → 이야기 보스)를 그대로 쓴다: 둘레의 적을 정리하고 제단을 만지면 중간보스, 다시 만지면 이야기 보스가 나온다 */const ph=()=>run('room.activeEncounter')||null,sweepAll=()=>{kill('!e.boss&&!e.midboss');run('player.nav=[];route=[];player.x=room.objective.x;player.y=room.objective.y+.8;room.engaged||interact()');G.skip();};for(let i=0;i<60&&!act().length;i++){sweepAll();await G.step(.5,god);}
+ T(ph()==='midboss','중간보스의 차례 '+ph());run('(()=>{const b=window.__b[0];player.x=b.x-1.8;player.y=b.y+1.2;player.nav=[];route=[];})()');let most=0;const order=[];
+ const watch=async(sec,stop)=>G.step(sec,()=>{god();/* 맘몬의 장막 장면(R568)은 화면을 그려야 흐르므로 Node 에서는 건너뛰기를 누른다 */run('window.__STORYWORLD_BOSS_CINEMATIC_R568__?.skip()');const a=act();most=Math.max(most,a.length);for(const k of a)if(!order.includes(k))order.push(k);return stop?.(a)?false:true;});
+ await watch(8);T(order.join()===MB&&most===1,'먼저 배양좌 혼자 나옴 '+order);for(let i=0;i<10&&mode()!=='fight';i++)await watch(1);
+ const cnt=(L,...k)=>run(SC+".look()."+L+".filter(s=>"+JSON.stringify(k)+".includes(s.kind)).length"),names=new Set();
+ await G.step(45,()=>{god();run('window.__b[0].hp=window.__b[0].maxHp');const t=run(TT+'.title(window.__b[0])');if(t)names.add(t);return true;});T(names.size>=1&&!names.has('한뜻으로 조여드는 힘'),'한뜻으로 조여드는 힘은 교주의 것이라 배양좌는 안 씀 '+[...names]);
+ T(cnt('strands','will')===0&&cnt('things','core')===1&&cnt('strands','r4519-skin')>=2,'배양좌 때는 코어와 배양막뿐, 뜻의 줄은 없음 '+cnt('strands','will')+' '+cnt('strands','r4519-skin'));
+ kill(`e.nativeId==='${MB}'`);T(run('room.cleared')!==true,'배양좌가 쓰러져도 아직 끝나지 않음');for(let i=0;i<40&&!act().includes(B);i++){sweepAll();await watch(.5);}await watch(16,a=>a.includes(B));T(order.join()===[MB,B].join()&&most===1,'그다음 교주 혼자 나옴 '+order+' 함께 '+most);
+ for(let i=0;i<12&&mode()!=='fight';i++)await watch(1);T(run(`${SC}.owns(room.enemies.find(e=>e.nativeId==='${B}'))`)===true,'무대가 교주를 쥠 '+mode());
+ T(cnt('strands','will')===2&&cnt('strands','r4519-skin')===0,'교주에게는 뜻의 줄 둘, 배양막은 없음 '+cnt('strands','will')+' '+cnt('strands','r4519-skin'));
+ kill(`e.nativeId==='${B}'`);const F="e.id==='cult04:final-boss'",has=()=>run(`room.enemies.some(e=>${F}&&e.hp>0&&e.spawnState!=='hidden')`);T(run('room.cleared')!==true,'교주가 쓰러져도 끝이 아님');for(let i=0;i<80&&!has();i++){/* 지배 연결 여섯을 하나씩 끊어야 다시 일어선다 */kill("!e.boss&&!e.midboss||e.id.startsWith('cult04:cosmic:')&&e.spawnState!=='hidden'");run("player.nav=[];route=[];player.x=room.objective.x;player.y=room.objective.y+.8;room.engaged||interact()");G.skip();await G.step(1,god);}
+ T(has(),'다시 꿰매진 교주가 일어섬');for(let i=0;i<14&&mode()!=='fight';i++)await watch(1);run(`(()=>{const e=room.enemies.find(e=>${F});if(e){player.x=e.x-1.8;player.y=e.y+1;}})()`);await watch(3);T(cnt('strands','will')===0&&cnt('strands','nerve')>=3,'이번에는 뜻의 줄 대신 꿰맨 신경선 '+cnt('strands','will')+' '+cnt('strands','nerve'));
+ kill(F);for(let i=0;i<20&&run('room.cleared')!==true;i++){G.skip();await G.step(1,god);}T(run('room.cleared')===true,'모두 쓰러지면 지역을 지킴');
+ T(run('JSON.stringify(window.__errs||[])')==='[]','오류 없음');
+}catch(e){T(false,'오류 '+(e.stack||e).toString().slice(0,600));}console.log(`${ok}/${ok+bad}`);process.exit(bad?1:0);})();

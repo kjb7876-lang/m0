@@ -1,0 +1,352 @@
+[
+{
+"f": 1,
+"zone": "dist01",
+"name": "보라검천사",
+"key": "r1410:violetAngel",
+"mid": true
+},
+{
+"f": 2,
+"zone": "dist04",
+"name": "첫 동료의 악마잔영",
+"key": "r1410:firstComradeShade",
+"mid": true
+},
+{
+"f": 3,
+"zone": "dist05",
+"name": "숨이 끊긴 전령의 그림자",
+"key": "r1410:twB08",
+"mid": true
+},
+{
+"f": 4,
+"zone": "dist06",
+"name": "소환진 검은기둥",
+"key": "r1410:blackPillar",
+"mid": true
+},
+{
+"f": 5,
+"zone": "dist06",
+"name": "발록 · 지옥의 문지기",
+"key": "r1338:balrog",
+"mid": false
+},
+{
+"f": 6,
+"zone": "ep1a11",
+"name": "초천사의 웃는 가면",
+"key": "r1410:twB11",
+"mid": true
+},
+{
+"f": 7,
+"zone": "ep1a11",
+"name": "루시퍼 · 가면 벗은 초천사",
+"key": "r1382:lucifer",
+"mid": false
+},
+{
+"f": 8,
+"zone": "ep1b01",
+"name": "교만의 잔향 · 제72문",
+"key": "r1410:gate72",
+"mid": true
+},
+{
+"f": 9,
+"zone": "ep1b02",
+"name": "나태의 껍데기 파수",
+"key": "r1330:slothSentinel",
+"mid": true
+},
+{
+"f": 10,
+"zone": "ep1b03",
+"name": "금이 간 비교잔영",
+"key": "r1330:crackedEcho",
+"mid": true
+},
+{
+"f": 11,
+"zone": "ep1b03",
+"name": "호텔 부매니저 · 레비아탄",
+"key": "r1343:leviathan",
+"mid": false
+},
+{
+"f": 12,
+"zone": "ep1b04",
+"name": "폐기주방 감독",
+"key": "r1330:kitchenOverseer",
+"mid": true
+},
+{
+"f": 13,
+"zone": "ep1b04",
+"name": "최고급 호텔의 총주방장 · 탐식의 귀 베엘제붑",
+"key": "r1315:glutton",
+"mid": false
+},
+{
+"f": 14,
+"zone": "ep1b05",
+"name": "심장빛 무대감독",
+"key": "r1330:stageDirector",
+"mid": true
+},
+{
+"f": 15,
+"zone": "ep1b05",
+"name": "붉은 하이힐의 서윤",
+"key": "r1322c:seoyun",
+"mid": false
+},
+{
+"f": 16,
+"zone": "ep1b06",
+"name": "금고 장부감시자",
+"key": "r1330:ledgerWatcher",
+"mid": true
+},
+{
+"f": 17,
+"zone": "ep1b06",
+"name": "회장에게 고용된 총지배인 · 맘몬",
+"key": "r1330:mammon",
+"mid": false
+},
+{
+"f": 18,
+"zone": "ep1b06b",
+"name": "겨울숲 가시파수",
+"key": "r1410:twB12",
+"mid": true
+},
+{
+"f": 19,
+"zone": "ep1b06b",
+"name": "소년이 된 총지배인 · 맘몬",
+"key": "r1410:twB06",
+"mid": false
+},
+{
+"f": 20,
+"zone": "ep1b07",
+"name": "호텔 화염기사",
+"key": "r1410:flameKnight",
+"mid": true
+},
+{
+"f": 21,
+"zone": "ep1b08",
+"name": "백색 정장의 호텔 그룹 회장",
+"key": "r1322c:hotelChairman",
+"mid": false
+},
+{
+"f": 22,
+"zone": "ep1b09",
+"name": "생체부트로더 연산핵",
+"key": "r1410:computeCore",
+"mid": true
+},
+{
+"f": 23,
+"zone": "u201",
+"name": "제4단계 전쟁관리자",
+"key": "r1410:twB13",
+"mid": true
+},
+{
+"f": 24,
+"zone": "u202",
+"name": "제8단계 자비 교정관",
+"key": "r1410:twB14",
+"mid": true
+},
+{
+"f": 25,
+"zone": "u206",
+"name": "제17단계 중앙이주 코어",
+"key": "r1322:core",
+"mid": true
+},
+{
+"f": 26,
+"zone": "u203",
+"name": "기억의 문 수호 프레임",
+"key": "r1322:gateFrame",
+"mid": true
+},
+{
+"f": 27,
+"zone": "last305",
+"name": "고블린 추장",
+"key": "r1410:twB01",
+"mid": false
+},
+{
+"f": 28,
+"zone": "last301",
+"name": "타락천사 기사",
+"key": "r1410:fallenKnight",
+"mid": false
+},
+{
+"f": 29,
+"zone": "kair01",
+"name": "최초명령 코어 오염체",
+"key": "r1410:twB15",
+"mid": true
+},
+{
+"f": 30,
+"zone": "kair04",
+"name": "휴식 수확관 · 과로의 수문장",
+"key": "r1410:restHarvester",
+"mid": true
+},
+{
+"f": 31,
+"zone": "kair05",
+"name": "대수문장 01",
+"key": "r1410:twB02",
+"mid": false
+},
+{
+"f": 32,
+"zone": "kair06",
+"name": "대수문장 02",
+"key": "r1410:greatGatekeeper02",
+"mid": false
+},
+{
+"f": 33,
+"zone": "kair07",
+"name": "대수문장 04",
+"key": "r1410:greatGatekeeper04",
+"mid": false
+},
+{
+"f": 34,
+"zone": "kair08",
+"name": "대수문장 05",
+"key": "r1410:greatGatekeeper05",
+"mid": true
+},
+{
+"f": 35,
+"zone": "kair09",
+"name": "망각 묘지기 · 삭제된 선택",
+"key": "r1410:oblivionGravekeeper",
+"mid": false
+},
+{
+"f": 36,
+"zone": "kair10",
+"name": "대수문장 06",
+"key": "r1410:twB03",
+"mid": false
+},
+{
+"f": 37,
+"zone": "kair02",
+"name": "아르벨리아를 묶은 변조 명령",
+"key": "r1410:twB04",
+"mid": false
+},
+{
+"f": 38,
+"zone": "hando02",
+"name": "코어 운반 집행자",
+"key": "r1410:twB17",
+"mid": true
+},
+{
+"f": 39,
+"zone": "hando03",
+"name": "EGO 강탈 악몽왕",
+"key": "r1410:twB05",
+"mid": false
+},
+{
+"f": 40,
+"zone": "murder01",
+"name": "파란불 역주행 목격자",
+"key": "r1410:twB19",
+"mid": true
+},
+{
+"f": 41,
+"zone": "murder02",
+"name": "공실장부 당직감사",
+"key": "r1410:ledgerAuditor",
+"mid": true
+},
+{
+"f": 42,
+"zone": "murder04",
+"name": "진술 봉쇄 인과핵",
+"key": "r1410:twB20",
+"mid": true
+},
+{
+"f": 43,
+"zone": "murder03",
+"name": "옥상 인과보관인",
+"key": "r1410:twB21",
+"mid": true
+},
+{
+"f": 44,
+"zone": "murder03",
+"name": "파란불",
+"key": "r1410:blueExecutor",
+"mid": false
+},
+{
+"f": 45,
+"zone": "cult02",
+"name": "네트워크 합창체",
+"key": "r1410:networkChorus",
+"mid": false
+},
+{
+"f": 46,
+"zone": "cult05",
+"name": "ID 생체조 관리자",
+"key": "r1322c:cultivationManager",
+"mid": true
+},
+{
+"f": 47,
+"zone": "cult06",
+"name": "기계재판 집행핵",
+"key": "r1410:execCore",
+"mid": true
+},
+{
+"f": 48,
+"zone": "cult03",
+"name": "이단의목사 한리안",
+"key": "r1410:hanLian",
+"mid": false
+},
+{
+"f": 49,
+"zone": "cult03",
+"name": "이단의목사 백이온",
+"key": "r1410:baekion",
+"mid": false
+},
+{
+"f": 50,
+"zone": "cult04",
+"name": "교만의 사이보그 교주",
+"key": "r1410:cultLeader",
+"mid": false
+}
+]

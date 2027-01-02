@@ -86,13 +86,13 @@ jobs:
         env:
           STORYWORLD_QA_LABEL: ci-current
         run: node r96/qa/r95/run-full-suite.cjs
-      - name: Require complete fresh 741-check evidence and immutable source
+      - name: Require complete fresh 743-check evidence and immutable source
         run: |
           python - <<'PY'
           import json
           r=json.load(open('r96/qa/r95/ci-current/suite.json'))
           assert r['passed'] and r['fullSuite'] and r['groups']==58 and r['passedGroups']==58
-          assert r['passedChecks']==r['totalChecks']==742 and r['sourceUnchangedDuringRun']
+          assert r['passedChecks']==r['totalChecks']==743 and r['sourceUnchangedDuringRun']
           PY
       - name: Revalidate every release byte after all tests
         run: python scripts/verify-r96-release.py
@@ -3076,9 +3076,237 @@ jobs:
         env:
           R96_RELEASE_BYTES_ONLY: '1'
         run: python scripts/verify-r96-release.py
+  verify-cpu-4:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          show-progress: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Restore hash-verified runtime and exact inherited QA inputs
+        run: |
+          python -m pip install Pillow==11.3.0 pyoxipng==9.1.1
+          python scripts/build-r96.py
+          python scripts/prepare-r96-ci.py
+          python r96/scripts/prepare-handoff-baselines.py
+      - name: Check R4160-R4579 boss duels (own moves, traits, trials, phase fury, scene attacks, 3D moves) in the real engine, three at a time
+        run: |
+          bash scripts/run-checks-parallel.sh 3 <<'CHECKS'
+          BOSS=deepsurgeon node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
+          BOSS=syringewraith node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
+          BOSS=ruincore node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
+          BOSS=smilingmask node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
+          BOSS=lucifer node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
+          BOSS=gate72 node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
+          BOSS=slothShell node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
+          BOSS=slothMan node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
+          node r96/qa/r4160/pack-kneel-cpu-check.cjs
+          BOSS=crackedEcho node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
+          BOSS=leviathan node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
+          BOSS=kitchenOverseer node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
+          BOSS=beelzebub node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
+          BOSS=stageDirector node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
+          BOSS=seoyun node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
+          BOSS=ledgerWatcher node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
+          BOSS=mammonAdult node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
+          BOSS=thornWarden node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
+          BOSS=mammonBoy node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
+          BOSS=flameKnight node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
+          BOSS=wrathEar node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
+          BOSS=corpseBodyguard node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
+          BOSS=hotelChairman node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
+          BOSS=computeCore node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
+          BOSS=cyborgChairman node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
+          BOSS=warmanager node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
+          BOSS=mercy node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
+          BOSS=memcensor node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
+          BOSS=reversal node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
+          BOSS=core node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
+          BOSS=gateframe node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
+          BOSS=controller node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
+          BOSS=goblinchief node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
+          BOSS=puppetmist node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
+          BOSS=bulmyeongwi node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
+          BOSS=firstcmd node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
+          BOSS=restharvest node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
+          BOSS=gate01 node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
+          BOSS=gate02 node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
+          BOSS=gate04 node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
+          BOSS=gravekeeper node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
+          node r96/qa/r4160/ring-cpu-check.cjs
+          node r96/qa/r4160/kneel-face-cpu-check.cjs
+          node r96/qa/r4160/arm-swing-cpu-check.cjs
+          node r96/qa/r4160/real-reach-cpu-check.cjs
+          node r96/qa/r4160/back-flicker-cpu-check.cjs
+          node r96/qa/r4531/parry-flow-cpu-check.cjs
+          node r96/qa/r4531/stand-link-cpu-check.cjs
+          node r96/qa/r4531/cloth-still-cpu-check.cjs
+          node r96/qa/r4531/elbow-cpu-check.cjs
+          node r96/qa/r4114/r4114-cpu-check.cjs
+          node r96/qa/r4115/r4115-cpu-check.cjs
+          node r96/qa/r4116/r4116-cpu-check.cjs
+          node r96/qa/r4117/r4117-cpu-check.cjs
+          node r96/qa/r4117/ci-pack-check.cjs
+          node r96/qa/r4118/r4118-cpu-check.cjs
+          node r96/qa/r4119/r4119-cpu-check.cjs
+          node r96/qa/r4430/r4430-cpu-check.cjs
+          node r96/qa/r4432/r4432-cpu-check.cjs
+          node r96/qa/r4433/r4433-cpu-check.cjs
+          node r96/qa/r4434/r4434-cpu-check.cjs
+          node r96/qa/r4435/r4435-cpu-check.cjs
+          node r96/qa/r4436/r4436-cpu-check.cjs
+          node r96/qa/r4438/r4438-cpu-check.cjs
+          node r96/qa/r4437/r4437-cpu-check.cjs
+          node r96/qa/r4440/r4440-cpu-check.cjs
+          node r96/qa/r4440/r4440-turn-cpu-check.cjs
+          node r96/qa/r4441/r4441-cpu-check.cjs
+          node r96/qa/r4442/r4442-cpu-check.cjs
+          node r96/qa/r4443/r4443-cpu-check.cjs
+          node r96/qa/r4443/r4443-turn-cpu-check.cjs
+          node r96/qa/r4444/r4444-cpu-check.cjs
+          node r96/qa/r4445/r4445-cpu-check.cjs
+          node r96/qa/r4446/r4446-cpu-check.cjs
+          node r96/qa/r4447/r4447-turn-cpu-check.cjs
+          node r96/qa/r4448/r4448-cpu-check.cjs
+          node r96/qa/r4480/r4480-cpu-check.cjs
+          node r96/qa/r4482/r4482-play-check.cjs
+          node r96/qa/r4483/r4483-cpu-check.cjs
+          node r96/qa/r4483/r4483-lash-check.cjs
+          node r96/qa/r4449/r4449-cpu-check.cjs
+          node r96/qa/r4449/r4449-swell-cpu-check.cjs
+          node r96/qa/r4450/r4450-cpu-check.cjs
+          node r96/qa/r4450/r4450-turn-cpu-check.cjs
+          node r96/qa/r4450/r4451-cpu-check.cjs
+          node r96/qa/r4452/r4452-cpu-check.cjs
+          node r96/qa/r4452/r4453-cpu-check.cjs mb
+          node r96/qa/r4452/r4453-cpu-check.cjs boss
+          node r96/qa/r4452/r4453-turn-cpu-check.cjs
+          node r96/qa/r4452/r4454-cpu-check.cjs mb
+          node r96/qa/r4452/r4454-cpu-check.cjs boss
+          node r96/qa/r4452/r4454-turn-cpu-check.cjs
+          node r96/qa/r4455/r4455-cpu-check.cjs mb
+          node r96/qa/r4455/r4455-cpu-check.cjs boss
+          node r96/qa/r4455/r4455-turn-cpu-check.cjs
+          node r96/qa/r4455/r4457-cpu-check.cjs mb
+          node r96/qa/r4455/r4457-cpu-check.cjs boss
+          node r96/qa/r4455/r4457-turn-cpu-check.cjs
+          node r96/qa/r4455/r4459-cpu-check.cjs mb
+          node r96/qa/r4455/r4459-cpu-check.cjs boss
+          node r96/qa/r4455/r4459-turn-cpu-check.cjs
+          node r96/qa/r4484/r4484-cpu-check.cjs u201
+          node r96/qa/r4484/r4484-cpu-check.cjs u202
+          node r96/qa/r4484/r4484-cpu-check.cjs u204
+          node r96/qa/r4484/r4484-cpu-check.cjs u205
+          node r96/qa/r4484/r4484-cpu-check.cjs u206
+          node r96/qa/r4484/r4484-cpu-check.cjs u203mid
+          node r96/qa/r4484/r4484-cpu-check.cjs u203
+          node r96/qa/r4484/r4490-turn-cpu-check.cjs
+          node r96/qa/r4608/r4608-cpu-check.cjs
+          node r96/qa/r4609/r4609-cpu-check.cjs
+          node r96/qa/r4484/r4491-cpu-check.cjs last305
+          node r96/qa/r4484/r4491-cpu-check.cjs last301
+          node r96/qa/r4484/r4491-cpu-check.cjs last302
+          node r96/qa/r4484/r4491-cpu-check.cjs last303
+          node r96/qa/r4484/r4495-cpu-check.cjs kair04
+          node r96/qa/r4484/r4495-cpu-check.cjs kair05
+          node r96/qa/r4484/r4495-cpu-check.cjs kair06
+          node r96/qa/r4484/r4495-cpu-check.cjs kair07
+          node r96/qa/r4484/r4495-cpu-check.cjs kair08
+          node r96/qa/r4484/r4495-cpu-check.cjs kair09
+          node r96/qa/r4484/r4495-cpu-check.cjs kair10
+          node r96/qa/r4484/r4495-cpu-check.cjs kair02
+          node r96/qa/r4484/r4495-cpu-check.cjs kair03
+          node r96/qa/r4484/r4504-cpu-check.cjs hando01
+          node r96/qa/r4484/r4504-cpu-check.cjs hando02
+          node r96/qa/r4484/r4504-cpu-check.cjs hando03m
+          node r96/qa/r4484/r4504-cpu-check.cjs hando03
+          node r96/qa/r4484/r4506-turn-cpu-check.cjs
+          node r96/qa/r4484/r4508-cpu-check.cjs murder01
+          node r96/qa/r4484/r4508-cpu-check.cjs murder02
+          node r96/qa/r4484/r4508-cpu-check.cjs murder04
+          node r96/qa/r4484/r4508-cpu-check.cjs murder03m
+          node r96/qa/r4484/r4508-cpu-check.cjs murder03
+          node r96/qa/r4484/r4511-turn-cpu-check.cjs
+          node r96/qa/r4484/r4513-cpu-check.cjs cult01
+          node r96/qa/r4484/r4513-cpu-check.cjs cult02
+          node r96/qa/r4484/r4513-cpu-check.cjs cult05
+          node r96/qa/r4484/r4513-cpu-check.cjs cult06
+          node r96/qa/r4484/r4513-cpu-check.cjs cult03m
+          node r96/qa/r4484/r4513-cpu-check.cjs cult03
+          node r96/qa/r4484/r4513-cpu-check.cjs cult04m
+          node r96/qa/r4484/r4513-cpu-check.cjs cult04
+          node r96/qa/r4484/r4513-cpu-check.cjs cult04f
+          node r96/qa/r4484/r4518-turn-cpu-check.cjs
+          node r96/qa/r4484/r4520-turn-cpu-check.cjs
+          node r96/qa/r4096/r4096-cpu-check.cjs
+          node r96/qa/r4522/r4522-cpu-check.cjs
+          node r96/qa/r4522/r4523-cpu-check.cjs
+          node r96/qa/r4522/r4525-cpu-check.cjs
+          node r96/qa/r4522/r4527-cpu-check.cjs
+          node r96/qa/r4522/r4528-cpu-check.cjs
+          node r96/qa/r4522/r4522-limb-check.cjs dist01 mb-dist01 '조여드는 거미줄'
+          node r96/qa/r4522/r4522-limb-check.cjs dist01 mb-dist01 '떨어지는 고치'
+          node r96/qa/r4522/r4522-limb-check.cjs dist04 mb-dist04 '동료의 칼'
+          node r96/qa/r4522/r4522-limb-check.cjs dist05 mb-dist05 '엇갈린 사슬'
+          node r96/qa/r4522/r4522-limb-check.cjs dist06 dist06-boss '떨어지는 바위'
+          node r96/qa/r4522/r4522-limb-check.cjs ep1a08 mb-ep1a08 '떨어지는 등'
+          node r96/qa/r4522/r4522-limb-check.cjs ep1a09 mb-ep1a10 '쏟아지는 약병'
+          node r96/qa/r4522/r4522-limb-check.cjs ep1a10 mb-ep1a10 '깨진 달빛'
+          node r96/qa/r4522/r4522-limb-check.cjs ep1b03 b03-boss '깨져 나온 거울'
+          node r96/qa/r4522/r4522-limb-check.cjs ep1b04 b04-boss '날뛰는 부엌'
+          node r96/qa/r4522/r4522-limb-check.cjs ep1b06 b06-boss '떨어지는 금화'
+          node r96/qa/r4522/r4522-limb-check.cjs ep1b07 b07-boss '무너지는 들보'
+          node r96/qa/r4522/r4522-limb-check.cjs ep1b08 b08-boss '웃는 화면'
+          node r96/qa/r4522/r4522-limb-check.cjs u201 u201-mid '쏟아지는 포탄'
+          node r96/qa/r4522/r4522-limb-check.cjs u204 u204-mid '지워진 얼굴들'
+          node r96/qa/r4522/r4522-limb-check.cjs u206 u206-mid '떨어지는 그릇'
+          node r96/qa/r4522/r4522-limb-check.cjs u202 u202-mid '죄어드는 쇠사슬'
+          node r96/qa/r4522/r4522-limb-check.cjs ep1b06b mb-ep1b06b '떨어지는 고드름'
+          node r96/qa/r4522/r4522-limb-check.cjs last302 mb-last302-v31231 '손목을 감는 실'
+          node r96/qa/r4522/r4522-limb-check.cjs kair05 kair-great-01 '짓누르는 명령'
+          node r96/qa/r4522/r4522-limb-check.cjs kair07 kair-great-04 '조여드는 명령선'
+          node r96/qa/r4522/r4522-limb-check.cjs kair09 mb-kair09-v31231 '날아드는 기억의 파편'
+          node r96/qa/r4522/r4522-limb-check.cjs kair02 kair-great-03 '떨어지는 기록'
+          node r96/qa/r4522/r4522-limb-check.cjs hando01 mb-hando01 '목을 조르는 의존'
+          node r96/qa/r4522/r4522-limb-check.cjs hando01 mb-hando01 '주인 없는 창'
+          node r96/qa/r4522/r4522-limb-check.cjs murder04 murder04-mid '말을 묶는 먹줄'
+          node r96/qa/r4522/r4522-limb-check.cjs cult03 c103-boss '쏟아지는 황금 판'
+          node r96/qa/r4522/r4522-limb-check.cjs ep1b02 b02-boss '무너지는 쓰레기 산'
+          node r96/qa/r4522/r4522-limb-check.cjs ep1b02 b02-boss '쏟아지는 살림'
+          node r96/qa/r4522/r4522-limb-check.cjs ep1b02 b02-boss '휘감는 비닐'
+          node r96/qa/r4522/r4522-limb-check.cjs sz115-S02-8 - '열쇠 꾸러미'
+          node r96/qa/r4522/r4522-limb-check.cjs sz115-S04-14 - '한 사람만 남는 의자'
+          node r96/qa/r4522/r4522-limb-check.cjs sz115-S05-6 - '찍어 누르는 인장'
+          node r96/qa/r4522/r4522-limb-check.cjs sz115-S05-6 - '찢긴 호외'
+          node r96/qa/r4522/r4522-limb-check.cjs sz115-S06-5 - '휘두르는 크레인'
+          node r96/qa/r4522/r4522-limb-check.cjs sz115-S06-5 - '내리꽂는 부유 포구'
+          node r96/qa/r4522/r4522-limb-check.cjs sz115-S06-23 - '목덜미를 죄는 선'
+          node r96/qa/r4522/r4522-limb-check.cjs sz115-S07-3 - '더 깨끗한 얼굴들'
+          node r96/qa/r4522/r4522-limb-check.cjs sz115-RB-6 - '돌며 좁혀 오는 중식도'
+          node r96/qa/r4522/r4522-limb-check.cjs sz115-RB-6 - '튀어 오른 계급장'
+          node r96/qa/r4522/r4522-limb-check.cjs sz115-RC-3 - '내리치는 의사봉'
+          node r96/qa/r4522/r4522-limb-check.cjs sz115-RE-3 - '떨어지는 조명 지지대'
+          node r96/qa/r4522/r4522-limb-check.cjs sz115-RF-1 - '낚아채는 바늘'
+          node r96/qa/r4522/r4522-limb-check.cjs sz115-RF-1 - '되감기는 핏빛 서명'
+          node r96/qa/r4522/r4522-limb-check.cjs sz115-M-1 - '훑고 가는 시계 분침'
+          node r96/qa/r4522/r4522-limb-check.cjs cult05 c105-mid '차례를 잃은 기억'
+          node r96/qa/r4522/r4522-limb-check.cjs kair06 kair-great-02 '흔들리는 진자'
+          node r96/qa/r4522/r4522-limb-check.cjs murder02 mb-murder02 '빈자리를 비추는 화면'
+          node r96/qa/r4522/r4522-limb-check.cjs last303 l303-boss '잠을 빼앗는 시선'
+          node r96/qa/r4522/r4522-limb-check.cjs ep1b05 b05-boss '둘러선 웃는 가면'
+          node r96/qa/r4591/r4591-cpu-check.cjs
+          node r96/qa/r4607/r4607-cpu-check.cjs
+          CHECKS
   deploy:
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
-    needs: [verify, verify-cpu, verify-cpu-2, verify-cpu-3, verify-summon]
+    needs: [verify, verify-cpu, verify-cpu-2, verify-cpu-3, verify-cpu-4, verify-summon]
     runs-on: ubuntu-22.04
     timeout-minutes: 45
     permissions:

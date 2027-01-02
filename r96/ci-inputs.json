@@ -5138,7 +5138,8 @@
     {
       "path": "qa/maze-integration.cjs",
       "bytes": 8819,
-      "sha256": "21f5fc982a1893952221957a299a7a5d01665becee0b8f143026c4ab9cade8f9"
+      "sha256": "21f5fc982a1893952221957a299a7a5d01665becee0b8f143026c4ab9cade8f9",
+      "tracked": true
     },
     {
       "path": "qa/maze-results.json",
@@ -6235,7 +6236,8 @@
     {
       "path": "qa/r86/progression-777-finale.cjs",
       "bytes": 10879,
-      "sha256": "89712c88a15d6aec623fb4ee2e042a7c1bd5e6d1da6e51f580c954b639714bac"
+      "sha256": "89712c88a15d6aec623fb4ee2e042a7c1bd5e6d1da6e51f580c954b639714bac",
+      "tracked": true
     },
     {
       "path": "qa/r86/progression-mid-finale-save.json",
