@@ -6,8 +6,8 @@
  *  옥상 인과보관인(murder03 앞) = 쌓임: 칠 때마다 영웅이 섰던 자리에 붉은 신호가 남고, 다 쌓이면 한꺼번에 울린다
  *  파란불 집행체(murder03) = 고리: 정해진 네 동작을 끝없이 되풀이한다. 끝과 처음을 잇는 이음매를 받아치거나 피하면 고리가 하나씩 끊긴다
  * 쓰는 법: node r4508-cpu-check.cjs murder01|murder02|murder04|murder03m|murder03 */
-const{D,R,SC,N,PARRY,lib,TIP,go}=require('./lib.cjs');
-const one=(zone,id,keep,extra,o={})=>({zone,id,keep:keep+' 장면 공격',tips:TIP,extra,...o});
+const{D,R,SC,N,PARRY,lib,TIPS,go}=require('./lib.cjs');
+const one=(zone,id,keep,extra,o={})=>({zone,id,keep:keep+' 장면 공격',tips:TIPS[id],extra,...o});
 const openFor=async(q,L,key,sec=6)=>{let o=0,strike=0;await q.play(sec,()=>{L.hold();if(!L.st()[key])return false;if(L.open())o+=1/30;if(L.busy())strike++;return true;});return[o,strike];};
 const ward=run=>run('player.hp=maxHP();player.invincible=Math.max(player.invincible||0,.3);player.invReason="블링크 회피"');
 /* 치는 순간에만 비켜 간 것으로 */const slip=run=>run(`(()=>{const a=window.__e.attack;player.hp=maxHP();if(a?.r4093&&a.elapsed>a.castWindup150-.2){player.invincible=Math.max(player.invincible||0,.3);player.invReason='블링크 회피';}})()`);

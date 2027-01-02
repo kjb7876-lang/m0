@@ -17,7 +17,7 @@ const B={
 // 부별 표(R1821): 보스 줄은 kinds/ 의 제 부 파일에 적는다. ONLY=이름표,… 로 몇 보스만 볼 수 있다
 for(const f of fs.readdirSync(path.join(__dirname,'kinds')).filter(f=>f.endsWith('.cjs')).sort())Object.assign(B,require(path.join(__dirname,'kinds',f)));
 const ALL={...B};/* 보스를 골라 볼 때도 같은 방에 사는 다른 보스는 알아야 한다 */const ONLY=(process.env.ONLY||'').split(',').filter(Boolean);if(ONLY.length)for(const k of Object.keys(B))if(!ONLY.includes(k))delete B[k];
-const plain=z=>({id:z,layer:'STORY',enemies:[]});/* dream: 사몽 방에서만 나오는 보스(표의 room 칸). 글자로 적으면 그 구역에서만. zones 에는 그 장이 빌린 지역 id 를 적는다 */
+const plain=z=>({id:z,layer:'STORY',enemies:[],samongR103:undefined});/* dream: 사몽 방에서만 나오는 보스(표의 room 칸). 글자로 적으면 그 구역에서만. zones 에는 그 장이 빌린 지역 id 를 적는다 */
 (async()=>{
  const src=[SRC,...KINDS].map(f=>fs.readFileSync(f,'utf8')).join('\n'),man=['runtime-inputs.json','runtime-manifest.json'].map(j=>fs.readFileSync(path.join(ROOT,'r96',j),'utf8')),ver=fs.readFileSync(path.join(ROOT,'scripts/verify-r96-public.py'),'utf8');
  ok(fs.readFileSync(path.join(ROOT,'.github/workflows/pages.yml'),'utf8').includes('qa/r1591/r1591-cpu-check.cjs'),'배포 검사 목록');ok(ver.includes("assets/r1590/"),'공개 확인 목록에 모델 자리');

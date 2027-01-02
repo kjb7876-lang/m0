@@ -20,6 +20,17 @@ const depthOf=(a,b,d,by)=>{const q=Math.max(.05,(fin(d)?d:.05)-(by||0));return c
 const STEP=1.25,step=(was,u)=>{if(!(fin(u)&&u>0))return was;if(was>0&&u>=was&&u<was*STEP*1.12)return was;const q=Math.pow(STEP,Math.floor(Math.log(u)/Math.log(STEP)+1e-9));return q;};
 /** 쓰러진 뒤 다음 층으로 넘어가는 때(초): 재가 다 흩어질 때까지. 재 없는 보스는 예전 그대로 3.2초 */
 const endAt=K=>clamp(K&&K.ash?K.ash[0]+K.ash[1]+.05:0,3.2,5.4);
+/* R4620(사용자 2027-01-01 "모든모드에 적용하는거알지?"): 탑의 보스도 본편의 네 공격으로 친다.
+   plan = 탑의 예고(s초)와 공격 표(m)를 본편의 박자로: 무기가 닿는 때가 탑이 피해를 주는 때와 같고, 다시 걷기 시작할 때(마무리의 82%) 몸도 마침 돌아와 있다 */
+const FOUR=Object.freeze({c:['chop',.14],s:['sweep',.18],t:['twin',.14],x:['crush',.14]});
+function plan(k,s,m){const f=Object.prototype.hasOwnProperty.call(FOUR,k)?FOUR[k]:null;if(!f||!fin(s)||!(s>.3)||!m)return null;const A=f[1],o={move:f[0],windup:s-A*.5,active:A,recovery:Math.max(.2,(m.rec-A*.5)/.82)};if(k==='t')o.gap=m.again;return o;}
+/** 네 공격의 시계: 탑의 예고 시계를 그대로 따라가고, 연타의 두 대는 한 동작으로 잇는다. act(e,이름,길이) = 큰 동작(무너짐·포효)을 부르는 손 */
+function clock(L,S,e,moves,act){const kid=String(L.id).split('#')[0];return {
+ four(k,s,m){if(k==='t2'){const q=S.atk;if(!q||!q.four||!(q.gap>0)||e.attack!==q.src)return false;q.n=1;return true;}
+  const p=plan(k,s,m);if(!p||!moves||!moves.make(kid,p))return false;S.cast=null;e.r61Action=null;const a=e.attack={elapsed:0,castWindup150:s,angle:0,r4093:p};S.atk={W:s,end:s+(p.gap||0),gap:p.gap||0,n:0,four:true,src:a};return true;},
+ tick(dt,B){const q=S.atk,a=e.attack;if(!q||!q.four||!a)return false;if(B.st==='wind'){a.elapsed=Math.max(a.elapsed,(q.n?q.end:q.W)-B.t);return true;}
+  const A=L.act,past=a.elapsed>=q.end-.05;S.atk=null;e.attack=null;if(A&&A.src===a){if(past)A.el=Math.max(A.el,q.end);else L.act=null;}return true;},
+ big(name,sec){if(!act||!fin(sec)||!(sec>0))return false;S.atk=S.cast=null;e.attack=e.r61Action=null;const r=act(e,name,name==='stagger'?{hold:sec,rise:.58,long:true}:{hold:sec});if(!r)return false;if(L.big)L.big.soft=true;return true;}};}
 /** 판의 앞뒤(R4616): 셰이더 D9 에 줄 값 넷 [깊이, 기준 높이, 그 아래 기울기, 그 위 기울기].
  *  몸은 보스가 선 자리에 곧게 선 면으로 재고(내려다볼 때 뒤에 선 영웅의 머리가 보스 위로 나오지 않게), 발밑보다 아래로 그려진 발끝·무기는 바닥을 따라 바닥 바로 앞에 둔다(그래야 앞에 선 영웅의 다리를 덮지 않는다).
  *  see = 세계 좌표 → {d 거리, y 화면 높이, z 깊이}, f = 카메라가 보는 쪽 */
@@ -27,7 +38,7 @@ const ROOM=.9,RISE=.02;
 function seat(a,b,see,f,boss,hero){const [x,y,z]=boss,g=hero&&hero.every(fin)?(x-hero[0])*f[0]+(z-hero[2])*f[2]:D3+ROOM,p=clamp(g-ROOM,.05,D3),d=see([x,y,z]).d,l=Math.hypot(f[0],f[2]),out=[depthOf(a,b,d,p),0,0,0];
  if(l<.05)return out;const at=(k,h)=>see([x-f[0]/l*k,y+RISE+(h||0),z-f[2]/l*k]),q=at(p/l),n=at(p/l+.5),t=at(p/l,1),s=(q.z-n.z)/(q.y-n.y);
  if(q.d>.3&&n.d>.1&&fin(s)&&s>0&&fin(q.y)){out[0]=clamp(q.z,0,1);out[1]=q.y;out[2]=s;const u=(q.z-t.z)/(t.y-q.y);if(t.d>.1&&t.y>q.y&&fin(u))out[3]=u;}return out;}
-const pure=Object.freeze({unspin,depthOf,seat,step,endAt,wrap});
+const pure=Object.freeze({unspin,depthOf,seat,step,endAt,wrap,plan,clock});
 const rig=()=>{try{return window.__STORYWORLD_BOSS3D_R1590__?.rig||null;}catch(_){return null;}};
 const auto=(()=>{try{return !!navigator.webdriver;}catch(_){return false;}})(),explicit=()=>{try{return !!window.__STORYWORLD_MOB3D_MASTER_R1396__?.explicit();}catch(_){return false;}};
 /** 탑은 2D·3D 단추와 상관없이 늘 3D. 자동 검사 브라우저는 정하지 않으면 예전 장면 그대로(R1590 과 같은 약속) */
@@ -58,11 +69,15 @@ function actor(T,L,K,G,R,look,free,o){const a={r2490:true,T,cur:null,acts:{},rim
   else if(key==='cast'){S.atk=null;e.attack=null;S.cast={W};e.r61Action={start:S.t,releaseAt:S.t+W,endAt:S.t+W+.1,angle:0};}
   else if(key==='hit'){drop();L.act=null;L.pose=null;L.stag=.6;}
   else if(key==='death')drop();}
+ const K4=clock(L,S,e,window.BOSS_MOVES_R4165,rig()?.act);rig()?.adopt?.(e,L);
+ /** R4620 본편의 네 공격(k = c·s·t·x, 연타 둘째 t2). 그 공격이 없는 몸이면 false */a.four=(k,s,m)=>{if(!K4.four(k,s,m))return false;a.cur=a.acts.attack;return true;};
+ /** 무너짐·포효. 못 하면 false */a.big=(n,s)=>{if(!K4.big(n,s))return false;a.cur=a.acts.hit;return true;};
  const drop=()=>{S.atk=S.cast=null;e.attack=e.r61Action=null;};
  const dur=n=>(C[n]||C.idle).dur;
  for(const [key,n] of [['idle','idle'],['walk','walk'],['attack',K.melee[0]],['attack2',K.melee[1]||K.melee[0]],['cast',K.cast],['hit','hit'],['death','death']]){const clip={name:n,duration:dur(n)},q={timeScale:1,enabled:true,clampWhenFinished:false,getClip:()=>clip,play(){start(key);return q;}};for(const f of ['reset','setLoop','setEffectiveWeight','crossFadeFrom','stop'])q[f]=()=>q;a.acts[key]=q;}
  a.mixer={update(dt){if(!(dt>0))return;S.t+=dt;const B=st();if(!B)return;
-   if(S.atk){if(B.st==='wind')e.attack.elapsed=Math.max(0,S.atk.W-B.t);else{/* 닿는 순간이 지났다: 나머지 동작은 끝까지 흘려 보낸다 */if(L.act&&L.act.src===e.attack)L.act.el=Math.max(L.act.el,S.atk.W);drop();}}
+   if(K4.tick(dt,B)){}
+   else if(S.atk){if(B.st==='wind')e.attack.elapsed=Math.max(0,S.atk.W-B.t);else{/* 닿는 순간이 지났다: 나머지 동작은 끝까지 흘려 보낸다 */if(L.act&&L.act.src===e.attack)L.act.el=Math.max(L.act.el,S.atk.W);drop();}}
    else if(S.cast&&S.t>=e.r61Action.endAt)drop();},stopAllAction(){},uncacheRoot(){free();}};
  /** 카메라가 자리를 잡은 뒤, 탑 장면을 그리기 바로 앞에 부른다. h = 화면 높이(css px) */
  a.draw=(cam,h)=>{const t0=performance.now(),B=st(),H=o.hero();if(!B||!cam)return;const gy=B.gy||0,s=B.scale||1,mid=o.h*.5*s;

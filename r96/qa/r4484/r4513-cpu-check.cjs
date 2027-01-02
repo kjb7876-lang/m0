@@ -10,8 +10,8 @@
  *  교만의 사이보그 교주(cult04) = 하나의 뜻: 깨운 힘을 하나씩 쥐고 친다(거울은 멈칫, 검은 되풀이, 해골은 무겁게). 받아치거나 빈틈에 베면 그 뜻의 줄이 끊긴다
  *  다시 꿰매진 교주 = 실밥: 신경선이 그를 붙들어 두는 동안에는 얕다. 한 가닥씩 끊기고, 다 끊기면 무너졌다가 다시 꿰매진다
  * 쓰는 법: node r4513-cpu-check.cjs cult01|cult02|cult05|cult06|cult03m|cult03|cult04m|cult04|cult04f */
-const{D,R,SC,N,PARRY,lib,TIP,go}=require('./lib.cjs');
-const one=(zone,id,keep,extra,o={})=>({zone,id,keep:keep+' 장면 공격',tips:TIP,extra,...o});
+const{D,R,SC,N,PARRY,lib,TIPS,go}=require('./lib.cjs');
+const one=(zone,id,keep,extra,o={})=>({zone,id,keep:keep+' 장면 공격',tips:TIPS[id],extra,...o});
 const openFor=async(q,L,key,sec=6)=>{let o=0,strike=0;await q.play(sec,()=>{L.hold();if(!L.st()[key])return false;if(L.open())o+=1/30;if(L.busy())strike++;return true;});return[o,strike];};
 const ward=run=>run('player.hp=maxHP();player.invincible=Math.max(player.invincible||0,.3);player.invReason="블링크 회피"');
 const bare=run=>run('player.hp=maxHP();player.invincible=0');

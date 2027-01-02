@@ -5,13 +5,13 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),{stage}=require('../r1590/stage.cjs');
 const SRC=fs.readFileSync(path.join(__dirname,'../../client-source/boss3d-atelier-r1590.js'),'utf8'),GATE=fs.readFileSync(path.join(__dirname,'../r4160/gatekeeper-moves-cpu-check.cjs'),'utf8');
-const KN=[...SRC.match(/const KN=\{(.*?)\};/)[1].matchAll(/(\w+):\[/g)].map(m=>m[1]),WHO={};for(const l of GATE.split('\n')){const m=l.match(/^(?:const WHO=\{| )(\w+):\{name:'([^']+)'/),r=l.match(/room:'([^']+)'/);if(m&&r)WHO[m[1]]=[r[1],m[2]];}
+const KN=[...SRC.match(/const KN=\{(.*?)\};/)[1].matchAll(/(\w+):\[/g)].map(m=>m[1]),WHO={};for(const l of GATE.split('\n')){const m=l.match(/^(?:const WHO=\{| )(\w+):\{name:'([^']+)'/),r=l.match(/room:'([^']+)'/);if(m&&r)WHO[m[1]]=[r[1],m[2],Object.fromEntries([...(l.match(/bones:\{([^}]*)\}/)?.[1]||'').matchAll(/(hips|head):'(\w+)'/g)].map(x=>[x[1],x[2]]))/* 골반·머리의 이름이 다른 몸(R4622) */];}
 const only=process.env.ONLY?.split(','),r3=v=>+v.toFixed(3),DIR={옆:[1,-1],앞:[1,1],등:[-1,-1]},SP={chop:[.75,.14,1],sweep:[1.05,.18,1.25],crush:[1.5,.14,2]};
 const CASES=[['옆','chop',1],['옆','sweep',0],['옆','crush',1],['앞','chop',1],['등','chop',1]];/* 1 = 빈틈(r1640Open)까지 열리는 받아치기 */
 let n=0,bad=0;const ok=(c,m,x)=>{n++;if(!c)bad++;if(!c||process.env.ALL)console.log((c?'ok  ':'FAIL')+' '+m+' '+JSON.stringify(x));};
-async function one(kid){const [zone,name]=WHO[kid];
+async function one(kid){const [zone,name,BN]=WHO[kid];
  for(const [dir,mv,open] of CASES){const S=await stage({kid,room:{id:zone,layer:'STORY',enemies:[]},storage:{'storyworld.r1396.mob3d':'on'}}),e=S.boss({name}),[a,b]=DIR[dir];S.W.settings={...(S.W.settings||{}),reducedMotion:false};S.W.player.x=e.x+a;S.W.player.y=e.y+b;if(!await S.ready(e))throw Error(kid+' 준비 안 됨');const L=S.live(),A=L.A,v=new S.T.Vector3(),yaw=Math.atan2(b,a);
-  const get=()=>{L.scene.updateMatrixWorld(true);const o={set:A.set+A.picAt?.(A.cur,A.t),mir:A.mirror,clip:A.cur.name,t:A.t};v.setFromMatrixPosition(A.bones.root.matrixWorld);const r=v.toArray();for(const k of ['head','hips','chest']){const B=A.bones[k];if(B){v.setFromMatrixPosition(B.matrixWorld);o[k]=v.toArray().map((x,i)=>x-r[i]);o['w'+k]=v.toArray();}}return o;};
+  const get=()=>{L.scene.updateMatrixWorld(true);const o={set:A.set+A.picAt?.(A.cur,A.t),mir:A.mirror,clip:A.cur.name,t:A.t};v.setFromMatrixPosition(A.bones.root.matrixWorld);const r=v.toArray();for(const k of ['head','hips','chest']){const B=A.bones[k]||!A.bones.hips&&!A.bones.head&&A.bones[BN[k]];if(B){v.setFromMatrixPosition(B.matrixWorld);o[k]=v.toArray().map((x,i)=>x-r[i]);o['w'+k]=v.toArray();}}return o;};
   const run=(m,f)=>{for(let i=0;i<m;i++){S.draw(1/60,e);f&&f(get());}};run(60);const rest=get(),H=rest.head?rest.head[1]:rest.hips[1]*1.8,top=rest.head?'head':'hips',[w,ac,rc]=SP[mv];
   e.attack={angle:yaw,elapsed:0,windup:w,castWindup150:w,duration:w+ac+rc,r4093:{move:mv,windup:w,active:ac,recovery:rc}};const c=w+ac*.5;let t=0;for(;t<c+.02;t+=1/60){e.attack.elapsed=t;S.draw(1/60,e);}
   const F=[get()],at=S.W.time;e.attack=null;e.state='idle';S.api.act(e,'stagger',{hold:1.2});if(open)e.r1640Open=at+1.8;const end=open?1.8:1.2;
