@@ -560,13 +560,13 @@ function mountDuel(T,scene){return G(()=>DU().mount({T,scene,key:R.bossKey,boss:
  posts:(R.boxes||[]).filter(b=>/^P01/.test(b.name)).map(b=>({x:(b.min[0]+b.max[0])/2,z:(b.min[1]+b.max[1])/2,y:4.3,r:Math.min(b.max[0]-b.min[0],b.max[1]-b.min[1])/2})),
  move:(x,z)=>{const B=R.B,p=slide(B,{x,z},SIZE.bossR*B.scale,R.boxes,[{x:R.H.x,z:R.H.z,r:SIZE.heroR}]);B.x=p.x;B.z=p.z;},drag:(x,z)=>{const p=slide(R.H,{x,z},SIZE.heroR,R.boxes,[]);R.H.x=p.x;R.H.z=p.z;},
  seen:p=>{const c=R.cam&&R.cam.position;if(!c)return true;const fx=-Math.sin(R.look.yaw),fz2=-Math.cos(R.look.yaw),dx=p.x-c.x,dz=p.z-c.z,d=Math.hypot(dx,dz)||1;return (dx*fx+dz*fz2)/d>.62&&d>4;},
- act:(c,s)=>{play(R.boss3d,c,{once:true,restart:true,speed:MO().strike(R.boss3d,c,s)||1});MO().ev(R.boss3d,c==='attack2'?'slam':'swing',{t:R.t,wind:s});},
+ act:(c,s,k,m)=>{/* R4620: 몸이 본편의 네 공격을 알면 그것으로, 아니면 옛 동작 */if(!R.boss3d?.four?.(k,s,m))play(R.boss3d,c,{once:true,restart:true,speed:MO().strike(R.boss3d,c,s)||1});MO().ev(R.boss3d,c==='attack2'?'slam':'swing',{t:R.t,wind:s});},
  ring:q=>{const B=R.B;if(q.follow)B.ring=spawnFx('E03',{use:'ground',x:B.x,z:B.z,follow:B,size:q.size,until:R.t+q.t+.05});else spawnFx('E03',{use:'ground',x:q.x,z:q.z,size:q.size,until:R.t+q.t});},
  land:(k,second,at)=>{const B=at||R.B,s=R.B.scale,fx=-Math.sin(B.yaw),fz2=-Math.cos(B.yaw),a=at?.5:1;if(k==='x'){spawnFx(HIT_FX.slamLand,{use:'ground',x:B.x,z:B.z,size:MOVE_R*2*s,alphaMul:a});spawnFx(HIT_FX.slamBurst,{use:'air',role:'hit',x:B.x+fx,y:.6,z:B.z+fz2,size:2.8,alphaMul:a});R.shake=Math.max(R.shake,.22);}
   else{spawnFx(HIT_FX.swing,{use:'shot',x:B.x+fx*1.9,y:1.4*s,z:B.z+fz2*1.9,size:(k==='c'?2.9:3.5)*s,vx:-Math.cos(B.yaw)*(second?-1:1),vz:Math.sin(B.yaw)*(second?-1:1),alphaMul:a});if(k==='c'){spawnFx(HIT_FX.slamLand,{use:'ground',x:B.x+fx*3,z:B.z+fz2*3,size:1.9,alphaMul:a});R.shake=Math.max(R.shake,.12);}}},
  boom:(x,z)=>{spawnFx(HIT_FX.slamLand,{use:'ground',x,z,size:2.1});R.shake=Math.max(R.shake,.1);},
- open:sec=>{const B=R.B;play(R.boss3d,'hit',{once:true,restart:true});spawnFx('E11',{use:'ground',x:B.x,z:B.z,follow:B,color:0xffcf6a,add:true,size:4.2,until:R.t+sec,loop:true});},
- turn:()=>{const B=R.B;play(R.boss3d,'cast',{once:true,restart:true});spawnFx('E11',{use:'ground',x:B.x,z:B.z,follow:B});R.shake=Math.max(R.shake,.24);R.hitstop=Math.max(R.hitstop,.08);},
+ open:sec=>{const B=R.B;if(!R.boss3d?.big?.('stagger',sec))play(R.boss3d,'hit',{once:true,restart:true});spawnFx('E11',{use:'ground',x:B.x,z:B.z,follow:B,color:0xffcf6a,add:true,size:4.2,until:R.t+sec,loop:true});},
+ turn:sec=>{const B=R.B;if(!R.boss3d?.big?.('roar',sec))play(R.boss3d,'cast',{once:true,restart:true});spawnFx('E11',{use:'ground',x:B.x,z:B.z,follow:B});R.shake=Math.max(R.shake,.24);R.hitstop=Math.max(R.hitstop,.08);},
  spark:n=>{const B=R.B,H=R.H,g=n!=='bind';spawnFx(HIT_FX.flash,{use:'air',add:true,flash:true,x:g?B.x:H.x,y:g?1.7:1,z:g?B.z:H.z,size:g?3:1.8,dur:FLASH.dur,grow:.35,color:n==='gold'?0xffcf6a:n==='heal'?0xff5040:undefined});}}),null)||null;}
 const MOVE_R=2;
 function mountSlayer(T,scene){const S0=SKILLS.melee.r,M=SLR();return G(()=>M.mount({T,scene,tex:u=>{const e=R.tex.get('s:'+u);return e&&e.tex||null;},low:()=>!!G(()=>settings.lowFx,false),calm:()=>!!G(()=>settings.reducedMotion,false),

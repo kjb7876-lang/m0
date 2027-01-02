@@ -86,7 +86,7 @@ function brain(r,api){
  const order=()=>D.stage?r.order+(r.order.endsWith('x')?'t':'x'):r.order;
  const face=(h,b)=>Math.atan2(-(h.x-b.x),-(h.z-b.z)),inArc=(b,yaw,range,arc,h)=>{const dx=h.x-b.x,dz=h.z-b.z,d=Math.hypot(dx,dz);return d-.4<=range&&(d<1e-6||Math.abs(wrap(Math.atan2(-dx,-dz)-yaw))<=arc*D2R/2);};
  function begin(k,o={}){const b=D.b,m=MOVES[k],slow=r.h==='hold'&&!o.echo&&D.nth%2===1?RULE.hold:0;D.mv=m;D.k=k;D.nth++;D.second=false;D.twice=!!o.twice;D.t=(m.wind+slow)*(b.enr?.92:1)*(o.twice?.7:1);D.total=D.t;D.sx=b.x;D.sz=b.z;D.locked=false;b.st='wind';b.pat=k==='x'?'slam':'swing';b.t=D.t;D.strike=D.T+D.t;stats.strikes++;
-  space();api.act(m.clip,D.t);if(k!=='x')api.ring({follow:true,size:3.6*b.scale,t:D.t});}
+  space();api.act(m.clip,D.t,k,m)/* R4620 공격 글자까지: 몸이 본편의 네 공격으로 친다 */;if(k!=='x')api.ring({follow:true,size:3.6*b.scale,t:D.t});}
  /* 줄이 닿을 때를 보스의 손과 떼어 놓는다: 아직 굳지 않은 줄만 늦춘다 */
  function space(){const T=[D.strike];if(D.k==='t')T.push(D.strike+MOVES.t.again);if(r.h==='echo')T.push(D.strike+RULE.echo);const wait=[];for(const q of ropes)if(q.st==='wind'){if(q.at-D.T<=RULE.lash.lock)T.push(q.at);else wait.push(q);}
   wait.sort((p,q)=>p.at-q.at||p.i-q.i);for(const q of wait){for(let n=0;n<9;n++){const t=T.find(t=>Math.abs(q.at-t)<RULE.gap-1e-6);if(t===undefined)break;q.at=t+RULE.gap;stats.pushed++;}T.push(q.at);}}
@@ -111,7 +111,7 @@ function brain(r,api){
   D.T+=dt;/* 묶인 영웅은 걷지 못하고, 구르면 풀린다 */
   if(D.bind>D.T){if(h.dash)D.bind=0;else{h.x=D.hx;h.z=D.hz;}}
   if(D.pull>0){const d=Math.hypot(h.x-b.x,h.z-b.z);if(h.dash||d<2.4)D.pull=0;else{const k=Math.min(d-2.3,RULE.lash.pull/.35*dt);api.drag((b.x-h.x)/d*k,(b.z-h.z)/d*k);D.pull-=dt;if(D.pull<=0&&!D.mv&&D.T>=D.open)begin('c');}}
-  if(!D.stage&&b.hp<RULE.turn){D.stage=1;D.turn=RULE.roar;D.mv=null;D.echo=null;D.i=0;D.open=0;b.st='rec';b.t=RULE.roar;stats.turns++;api.turn();}
+  if(!D.stage&&b.hp<RULE.turn){D.stage=1;D.turn=RULE.roar;D.mv=null;D.echo=null;D.i=0;D.open=0;b.st='rec';b.t=RULE.roar;stats.turns++;api.turn(RULE.roar);}
   lashes(dt);if(D.echo&&(D.echo.t-=dt)<=0)ghost();
   const dx=h.x-b.x,dz=h.z-b.z,dist=Math.hypot(dx,dz)||1e-6,to=face(h,b);
   if(D.turn>0){D.turn-=dt;b.yaw=api.aim(b.yaw,to,2*dt);b.t=D.turn;if(D.turn<=0){b.st='chase';D.wait=.25;D.lash=Math.min(D.lash,1);}return true;}
@@ -120,7 +120,7 @@ function brain(r,api){
    if(b.st==='wind'){D.t-=dt;b.t=Math.max(0,D.t);
     if(D.k==='x'){if(D.t>m.lock){b.yaw=api.aim(b.yaw,to,3*dt);const l=Math.min(Math.max(0,dist-.15),m.leap);D.tx=b.x+dx/dist*l;D.tz=b.z+dz/dist*l;D.sx=b.x;D.sz=b.z;}else{if(!D.locked){D.locked=true;api.ring({x:D.tx,z:D.tz,size:m.r*2,t:m.lock});}const k=ease(clamp(1-D.t/m.lock));api.move(D.sx+(D.tx-D.sx)*k-b.x,D.sz+(D.tz-D.sz)*k-b.z);}}
     else if(D.t>m.lock)b.yaw=api.aim(b.yaw,to,2.6*dt);else if(dist>2.2){const k=Math.min(dist-2.2,m.step/m.lock*dt);api.move(-Math.sin(b.yaw)*k,-Math.cos(b.yaw)*k);}
-    if(D.t<=0){land();if(!D.mv)return true;if(D.k==='t'&&!D.second){D.second=true;D.t=m.again;b.t=D.t;D.strike=D.T+D.t;stats.strikes++;api.act('attack2',D.t);return true;}
+    if(D.t<=0){land();if(!D.mv)return true;if(D.k==='t'&&!D.second){D.second=true;D.t=m.again;b.t=D.t;D.strike=D.T+D.t;stats.strikes++;api.act('attack2',D.t,'t2',m);return true;}
      if(D.k==='x'&&r.h==='leap'&&!D.twice){D.mv=null;begin('x',{twice:true});return true;}b.st='rec';D.t=m.rec*(b.enr?.8:D.stage?.88:1);if(D.echo)D.t=Math.max(D.t,RULE.echo+.25);b.t=D.t;}}
    else{D.t-=dt;b.t=Math.max(0,D.t);if(D.t<=0){D.mv=null;b.st='chase';if(D.i>=order().length){open(RULE.open[D.stage],'set');return true;}D.wait=.12;}}
    return true;}
@@ -175,8 +175,8 @@ function rig(T,scene,A,posts,r,hot=[1,.6,.35]){const NV=(COIL+1+SEG+1)*2,Q=ROPES
 /** 탑이 부른다. api = {T,scene,key,boss,hero,posts(기둥 [{x,y,z}]),hurt,hurtBoss,act,aim,move,drag,fx,shake,stop,msg} */
 function mount(o){if(!on)return null;const r=row(o.key),A=r&&art(r);if(!r||!A||!(o.posts||[]).length)return null;try{
  const posts=o.posts.slice(0,8),CC=G(()=>{const F=window.__STORYWORLD_BOSS_FURY_R4480__;return F.colors[F.TONE[r.tone]];},null),skin=rig(o.T,o.scene,A,posts,r,CC?CC[0]:undefined);let t=0,glow=null,pop=0,k=0,marks=[];const tell=(f,...a)=>{try{return f(...a);}catch(e){fail(e);}};
- const M=brain(r,{boss:o.boss,hero:o.hero,posts:()=>posts,seen:o.seen,aim:o.aim,move:o.move,drag:o.drag,hurt:o.hurt,act:(c,s)=>tell(o.act,c,s),ring:q=>tell(o.ring,q),sfx(){},
-  land:(mv,second,at)=>tell(o.land,mv,second,at),whip:q=>{tell(o.boom,q.tx,q.tz);},back:(q,f)=>{tell(o.hurtBoss,f);tell(o.spark,'gold');},open:(sec,why)=>tell(o.open,sec,why),turn:()=>{pop=1;tell(o.turn);},fx:n=>tell(o.spark,n)});
+ const M=brain(r,{boss:o.boss,hero:o.hero,posts:()=>posts,seen:o.seen,aim:o.aim,move:o.move,drag:o.drag,hurt:o.hurt,act:(c,s,k,m)=>tell(o.act,c,s,k,m),ring:q=>tell(o.ring,q),sfx(){},
+  land:(mv,second,at)=>tell(o.land,mv,second,at),whip:q=>{tell(o.boom,q.tx,q.tz);},back:(q,f)=>{tell(o.hurtBoss,f);tell(o.spark,'gold');},open:(sec,why)=>tell(o.open,sec,why),turn:sec=>{pop=1;tell(o.turn,sec);},fx:n=>tell(o.spark,n)});
  const C=CC;
  const me={row:r,step(dt){t+=dt;try{return M.step(dt);}catch(e){fail(e);return false;}},take:()=>G(()=>M.take(),1),soft:()=>G(()=>M.soft(),false),parried:()=>M.parried(),
   /* 몸 둘레의 오라: 탑의 몸(R2490)이 제 그림판을 놓은 뒤에 읽는다 */glow(dt){const L=M.look(),b=o.boss(),want=b&&!b.dead&&L?(L.stage?(b.enr?1:.72):0)*(L.open?.35:1):0;k+=clamp(want-k,-dt/.4,dt/.7);pop=Math.max(0,pop-dt/1.1);if(!C||k<.01)return null;glow=glow||{colors:C,k:0,pop:0,stage:1,t:0};glow.k=k;glow.pop=pop;glow.stage=b&&b.enr?2:1;glow.t=t;return glow;},
