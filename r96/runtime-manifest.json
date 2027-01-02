@@ -37294,8 +37294,8 @@
     },
     {
       "path": "assets/r1590/samong-rd-boss-first-trumpet.glb",
-      "bytes": 1368448,
-      "sha256": "3bd99e679368f7f54c41e1a3afefb582208fcda4b2b24b6ceff4dddcfbf4523c"
+      "bytes": 1368616,
+      "sha256": "3032735a0aa3a2589076ea034376b4895a5b172ca5a2e69f83148f4d1596893a"
     },
     {
       "path": "assets/r1590/samong-re-boss-white-shooter.glb",
@@ -110884,7 +110884,7 @@
     }
   ],
   "fileCount": 22176,
-  "totalBytes": 3146205721,
+  "totalBytes": 3146205889,
   "webHTMLSha256": "261527817f88f20955b78740f4402df9894f0522c84ac6a5d14677f5d981c5ec",
   "largest": [
     {
