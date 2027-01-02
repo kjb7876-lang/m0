@@ -60,7 +60,9 @@ function lands(e,a){const W=windup(e,a);if(W===null)return[];const again=a.r4093
 function swing(e,heavy,t){while(recent.length&&t-recent[0]>=RULE.window)recent.shift();if(recent.length&&t<recent[0])recent=[];if(!major(e)&&(recent.length>=RULE.crowd||recent.length&&t-recent[recent.length-1]<RULE.gap)){stats.crowded++;return;}recent.push(t);stats.swings++;say('r4128Swing_'+(heavy?'h':'l'),e);}
 function foes(t){const list=G(()=>room.enemies,null);if(!Array.isArray(list)||quiet())return;const p=player;
  for(const e of list){const a=e&&e.attack;if(!a||!real(a)||!plain(e))continue;const d=Math.hypot(e.x-p.x,e.y-p.y);if(d>(major(e)?RULE.far:RULE.near))continue;
-  let s=seen.get(e);if(!s||s.a!==a)seen.set(e,s={a,n:0,at:lands(e,a)});if(s.n>=s.at.length)continue;const W=s.at[s.n],heavy=major(e)||s.at[0]>=RULE.heavy,left=W-a.elapsed;
+  let s=seen.get(e);if(!s||s.a!==a)seen.set(e,s={a,n:0,at:lands(e,a),el:a.elapsed,t,rate:1});if(s.n>=s.at.length)continue;
+  /* 첫 보스의 막기 연습(R2071)처럼 치기 바로 앞에서 적의 시간만 느려질 때가 있다: 지금 흐르는 빠르기로 남은 때를 센다 */if(t>s.t){s.rate=Math.max(.05,Math.min(1.5,(a.elapsed-s.el)/(t-s.t)));s.el=a.elapsed;s.t=t;}
+  const W=s.at[s.n],heavy=major(e)||s.at[0]>=RULE.heavy,left=(W-a.elapsed)/(W>a.elapsed?s.rate:1);
   if(left>.7)continue;/* 아직 멀었다: 소리가 서는 때는 길어야 .6초 */if(left<-.02){s.n++;continue;}if(s.n===0&&W<RULE.least)continue;
   if(left<=riseOf('r4128Swing_'+(heavy?'h':'l'),heavy?.1:.07)+RULE.swing+.008){s.n++;swing(e,heavy,t);}}}
 /* 지금 막 때린 적: 닿는 때를 지나는 공격을 가진 가장 가까운 적 */
