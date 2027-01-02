@@ -1,7 +1,7 @@
 name: R4700 attack sound timing (headless measurement)
 on:
   push:
-    branches: ['claude/r4700-*']
+    branches: ['claude/r4700-heroes', 'claude/r4700-mobs', 'claude/r4700-film']
     paths:
       - 'r96/qa/r4700/**'
       - '.github/workflows/r4700-sound-timing.yml'
