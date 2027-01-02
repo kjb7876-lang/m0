@@ -36,11 +36,12 @@
   ['보스','die',/^(r788BDie_|r789MDie_|r967Die_)/,-36.5,.02,.5,8,'impact'],
   ['보스','atk',/^(r788BAtk_|r789MAtk_|r967Atk_|r761Boss|boss$)/,-38.5,.025,.8,7,'impact'],
   ['적예고','tell',/^r4128Tell_/,-35,.008,.3,7,'impact'],['적예고','swing',/^r4128Swing_/,-40,.05,1,4,'mid'],// R4129 때리는 순간에 맞춘 소리라 길이를 흔들지 않는다
+  ['일반몹','land',/^r4700Land_/,-41,.05,1,4,'mid'],['적예고','metal',/^r4700Metal$/,-42,.04,1,3,'mid'],// R4700 적의 공격이 영웅 몸에 닿는 소리, 영웅 소리와 간격을 나눠 쓰지 않는 쇳소리
   ['보스','blow',/^r4131Blow_/,-37.5,.03,.8,7,'impact'],['적피격','tap',/^r4131Tap$/,-44,.05,1,1,'mid'],// R4131 보스 팔이 닿는 둔한 소리, 잇달아 벤 둘째 칼
   ['적피격','big',/^r785(HitBig_|Kill$)/,-38,.04,1,4,'mid'],// R4128 센 한 방·쓰러뜨리는 한 방
   ['적피격','hit',/^(enemyHit$|r785)/,-41,.05,1.2,2,'mid'],
   ['투사체','shot',/^(swEnemy|r546EnemyShot$)/,-43,.05,1.2,2,'mid'],
-  ['타격','atk',/^(attack$|rc141TreeWeapon5$|sw(Metal|Heavy|Ranged|Lightning|Holy|Space)$|r546Atk_|r787Atk_|r542Bow$)/,-38,.035,1,5,'high'],
+  ['타격','atk',/^(attack$|rc141TreeWeapon5$|sw(Metal|Heavy|Ranged|Lightning|Holy|Space)$|r546Atk_|r787Atk_|r542Bow$|r4700Heavy$)/,-38,.035,1,5,'high'],
   ['스킬','tick',/^(r972_|r975Ilseom)/,-43,.05,1.2,3,'mid'],
   // 영물은 7초에 3발만 쏜다. 일반 피격음과 동시 발생해도 별도로 받고 재생 우선순위는 유지한다.
   ['스킬','tick',/^sw38_/,-43,.05,1.2,3,'high'],
