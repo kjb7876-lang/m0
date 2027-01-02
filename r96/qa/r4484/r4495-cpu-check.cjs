@@ -10,8 +10,8 @@
  *  아르벨리아(kair02) = 유예: 내려오던 칼이 허공에 멈춘다. 그때 베면 지시의 실이 끊긴다
  *  세이렌 모르(kair03) = 명령: 종이 치면 움직이지 말아야 한다. 바늘이 멎는 틈에 어기고 베면 명령이 깨진다. 정본 "명령이 바뀌는 짧은 틈을"
  * 쓰는 법: node r4495-cpu-check.cjs kair04|kair05|kair06|kair07|kair08|kair09|kair10|kair02|kair03 */
-const{D,R,SC,N,PARRY,lib,TIP,go}=require('./lib.cjs');
-const one=(zone,id,keep,extra,o={})=>({zone,id,keep:keep+' 장면 공격',tips:TIP,extra,...o});
+const{D,R,SC,N,PARRY,lib,TIPS,go}=require('./lib.cjs');
+const one=(zone,id,keep,extra,o={})=>({zone,id,keep:keep+' 장면 공격',tips:TIPS[id],extra,...o});
 const size=(run,k)=>run(`${SC}.kit.things.filter(q=>q.kind==='${k}'&&q.life===Infinity).reduce((s,q)=>Math.max(s,q.s),0)`),wide=(run,k)=>run(`${SC}.kit.strands.filter(q=>q.kind==='${k}'&&q.life===Infinity).reduce((s,q)=>Math.max(s,q.w),0)`);
 const openFor=async(q,L,key,sec=6)=>{let o=0,strike=0;await q.play(sec,()=>{L.hold();if(!L.st()[key])return false;if(L.open())o+=1/30;if(L.busy())strike++;return true;});return[o,strike];};
 const B={

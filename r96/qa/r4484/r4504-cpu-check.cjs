@@ -5,8 +5,8 @@
  *  환수검 모조체(hando03 앞) = 흉내: 영웅이 방금 쓴 기술에 맞는 동작을 따라 한다. 따라 한 뒤에는 오래 빈다
  *  EGO 강탈 악몽왕(hando03) = 강탈: 빼앗은 힘 셋을 둘렀다. 받아치거나 빈틈에 세게 베면 하나씩 되찾는다. 빈손이 되면 비고, 다시 움켜쥐러 온다(피하면 하나만 되찾는다). 정본 "함께 우두머리를 쓰러뜨렸다"
  * 쓰는 법: node r4504-cpu-check.cjs hando01|hando02|hando03m|hando03 */
-const{D,R,SC,N,PARRY,lib,TIP,go}=require('./lib.cjs');
-const one=(zone,id,keep,extra,o={})=>({zone,id,keep:keep+' 장면 공격',tips:TIP,extra,...o});
+const{D,R,SC,N,PARRY,lib,TIPS,go}=require('./lib.cjs');
+const one=(zone,id,keep,extra,o={})=>({zone,id,keep:keep+' 장면 공격',tips:TIPS[id],extra,...o});
 const openFor=async(q,L,key,sec=6)=>{let o=0,strike=0;await q.play(sec,()=>{L.hold();if(!L.st()[key])return false;if(L.open())o+=1/30;if(L.busy())strike++;return true;});return[o,strike];};
 /* 치는 순간에만 비켜 간 것으로 */const slip=run=>run(`(()=>{const a=window.__e.attack;player.hp=maxHP();if(a?.r4093&&a.elapsed>a.castWindup150-.2){player.invincible=Math.max(player.invincible||0,.3);player.invReason='블링크 회피';}})()`);
 const wide=(run,k)=>run(`${SC}.kit.strands.filter(q=>q.kind==='${k}'&&q.life===Infinity).reduce((s,q)=>Math.max(s,q.w),0)`);
