@@ -55,5 +55,12 @@ for(const [name,on,off] of [['창',g=>{g.sb.modal={};},g=>{g.sb.modal=null;}],['
 // ── 안 누르면 아무 일도 없다
 {const g=game({stored:{meter:true}});const r=g.T.renderer.render,q=g.T.render,t=g.sb.tick;g.go(300);ok(g.T.renderer.render===r&&g.T.render===q&&g.sb.tick===t&&!g.log.adapt.length&&!g.log.mode.length,'안 누르면 감싸지도 바꾸지도 않는다');ok(!/렉 원인/.test(g.text()),'표시도 그대로 '+g.text());}
 {const g=game();const before=g.sb.ticks;g.go(30);g.api.probe({start:true});const k=g.finish();ok(g.sb.ticks-before===30+k,'재는 동안 게임 셈은 하나도 빼지 않는다');}
+// ── R4082 어디서 쟀는지 함께 적고, 화면 글의 말투를 맞춘다
+{const g=game();g.sb.room.id='dist06';g.sb.regionById={dist06:{title:'검은 늪'}};g.go(30);g.api.probe({start:true});g.finish();const t=g.text();ok(/검은 늪 dist06 · 창 1536×864/.test(t),'결과에 지역 이름을 적는다 '+t);ok(/검은 늪 dist06/.test(g.sb.localStorage.s['storyworld.r4079.result']||''),'남겨 둔 결과에도 적는다');
+ g.sb.room={id:'samong:x',enemies:[]};g.go(200);ok(/검은 늪 dist06/.test(g.text())&&!/samong/.test(g.text()),'끝난 뒤 다른 곳으로 가도 잰 곳의 이름이 남는다 '+g.text());}
+{const g=game();g.sb.room.id='없는지역';g.go(30);g.api.probe({start:true});g.finish();ok(/\n 없는지역 · 창/.test(g.text())&&!/NaN|undefined|null/.test(g.text()),'이름표가 없으면 지역 번호만 적는다 '+g.text());}
+{const g=game();g.go(30);g.api.probe({start:true});g.finish();ok(/\n 창 1536×864/.test(g.text())&&!/undefined/.test(g.text()),'지역을 모르면 비운다 '+g.text());}
+{const g=game();g.sb.room.enemies=[];g.go(30);g.api.probe({start:true});g.go(200);ok(!/(?:어요|아요|재요|해요|돼요)/.test(g.text()),'기다리는 글의 말투가 섞이지 않는다 '+g.text());}
+ok(!/['>][^'<]*(?:어요|아요|재요|해요|돼요)[.' ]/.test(src.replace(/\/\/.*|\/\*[\s\S]*?\*\//g,'')),'느려서 껐다는 알림과 복사 단추도 같은 말투');
 ok(/data-r150-probe/.test(src)&&/렉 원인 찾기/.test(src)&&/data-r150-copy/.test(src),'설정에 단추와 결과 복사가 있다');
 console.log((bad?'R4079 실패 ':'R4079 통과 ')+(n-bad)+'/'+n);process.exit(bad?1:0);

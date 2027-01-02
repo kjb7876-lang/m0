@@ -25,7 +25,7 @@ function limbs(e,L){const B=window.__STORYWORLD_BOSS3D_R1590__;if(typeof B?.at!=
  for(const [m,n,r0,r1] of LIMBS){const a=pt(m),b=pt(n);if(!a||!b)continue;const k=Math.max(1,Math.min(6,Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/(u*.3))));for(let i=0;i<=k;i++){const t=i/k,x=a[0]+(b[0]-a[0])*t,y=a[1]+(b[1]-a[1])*t,r=(r0+(r1-r0)*t)*u;L.push([x-r,y-r,x+r,y+r]);}}}
 /** 이 적을 그리는 새 3D 몸이 영웅 자리에 낸 창(0~.8). 모르면 0 */
 let seat=null;function paneOf(e){const B=window.__STORYWORLD_BOSS3D_R1590__;if(typeof B?.live!=='function')return 0;const s=String(e.id),see=k=>{const L=B.live(k);if(!L||L.eid!==s||!L.quad?.visible)return null;seat=k;const n=L.quad.material?.uniforms?.uWn?.value;return fin(n)?clamp(n,0,.95):0;};
- const v=seat===null?null:see(seat);if(v!==null)return v;for(const k in B.kinds||{}){const n=see(k);if(n!==null)return n;}return 0;}
+ const M=typeof B.body==='function'?B.body(e):null,w=M?.quad?.visible?M.quad.material?.uniforms?.uWn?.value:null;/* 같은 보스가 여럿일 때(R4618) */if(fin(w))return clamp(w,0,.95);const v=seat===null?null:see(seat);if(v!==null)return v;for(const k in B.kinds||{}){const n=see(k);if(n!==null)return n;}return 0;}
 /** 창이 n 만큼 열렸을 때 합쳐서 w 가 되게 하는 몫 */
 const over=(w,n)=>n>0?Math.max(0,1-(1-w)/(1-n)):w;
 function measure(){rest=pane=0;const p=G(()=>player,null),r=G(()=>room,null),at0=window.__STORYWORLD_HIT_CENTER_R259__;if(!p||!(p.hp>0)||!Array.isArray(r?.enemies)||r.towerR1431===true||!at0||!G(()=>started,true))return 0;

@@ -214,7 +214,7 @@ function roof(r3,r){const c=r3.r100Cap,m=r3.hospitalRoofMeshR2;if(!m||!roofOf(r)
 function unroof(r3,z){if(z?.open?.length)for(const o of r3.spatialRoot?.children||[])if(/^r188-/.test(o.name||'')&&o.renderOrder>-30)o.renderOrder=-30;/* 맵 가장자리 어둠은 안뜰 바닥 그림보다 먼저 */const g=r3.hospitalRoofMeshR2?.geometry,ix=g?.index;if(!z?.open?.length||!ix||g.userData.r1740Open)return;g.userData.r1740Open=true;const p=g.attributes.position,L=z.open,keep=[];
  for(let i=0;i+2<ix.count;i+=3){const t=[ix.getX(i),ix.getX(i+1),ix.getX(i+2)];if(!L.some(([x0,y0,x1,y1])=>t.every(j=>{const x=p.getX(j),y=p.getZ(j);return x>=x0-.01&&x<=x1+.01&&y>=y0-.01&&y<=y1+.01;})))keep.push(...t);}
  if(keep.length<ix.count){g.setIndex(keep);stats.unroofed=(stats.unroofed||0)+(ix.count-keep.length)/3;}}
-if(C?.ensureHospitalRoofsR2){const base=C.ensureHospitalRoofsR2;C.ensureHospitalRoofsR2=function(...a){const out=base.apply(this,a);try{const r=now();if(r){const z=specOf(r),q=roofOf(r);unroof(this,q?.length?{open:[...(z?.open||[]),...q]}:z);}}catch(e){fail(e);}return out;};}
+if(C?.ensureHospitalRoofsR2){const base=C.ensureHospitalRoofsR2;C.ensureHospitalRoofsR2=function(...a){const out=base.apply(this,a);try{const r=now();if(r){const z=specOf(r),q=roofOf(r);unroof(this,q?.length?{open:[...(z?.open||[]),...q]}:z);roof(this,r);/* R4082: R98 이 방금 끈 띠를 그리기 직전(tone)이 아니라 여기서 바로 켠다 → 그 사이에 벽 목록을 읽는 R90 이 장면마다 테두리를 새로 짓지 않는다 */}}catch(e){fail(e);}return out;};}
 //  방마다 다른 벽 [그림, x0,y0,x1,y1]: 이 네모 안에 선 벽 토막의 네 옆면만 그 그림으로 입힌다(윗면·길·판정은 그대로).
 //   그림마다 바탕 벽 재질을 하나씩 떠서 쓰고, 영웅을 가려 비쳐 보이는 벽(엔진이 따로 뜬 재질)은 그림만 바꾼다.
 const SIDE=i=>i===0||i===1||i===4||i===5;
