@@ -9,10 +9,10 @@ const P={S:P1(1,'S',['idleS',0]),SA:P1(3,'SA',['atk1S',.8667]),SB:P1(1,'S',['atk
 const fan=(c,s,b)=>Object.fromEntries(Q.map((k,i)=>[k,+(c+(b?-1:1)*s*(i-2.5)/2.5).toFixed(1)])),all=d=>Object.fromEntries(Q.map(k=>[k,d]));
 /* q(때, c, s, [널을 옮길 자리], x, y, 골반, 머리, 느낌) */
 const mk=b=>(t,c,s,d=[0,0],x=0,y=0,r=0,h=0,e='s',o)=>[t,n,n,n,x,y,r,h,e,{aim:fan(c,s,b),mb:all(d),...o}],q=mk(0),z=mk(1);
-const kq=(t,c,s,d,x,y,r,h,e='ss')=>({t,p:P.SA.p,aim:fan(c,s),mb:all(d),mv:[x,y],rot:{hips:r,head:h},e}),kd=[-62,58,[.0,.05],-.52,-.22,-16,-20],ku=[-58,56,[.0,.05],-.51,-.19,-13,-13];
-const kneelS={like:'kneelS',meta:{solo:1,snap:.72,loopAt:[1.4,3.4],marks:{stagger:.08,drop:.8},quake:[[.8,.014]]},seg:[
+const kq=(t,c,s,d,x,y,r,h,e='ss')=>({t,p:P.SA.p,aim:fan(c,s),mb:all(d),mv:[x,y],rot:{hips:r,head:h},e}),kd=[-62,58,[.0,.05],-.56,-.32,-18,-20],ku=[-58,56,[.0,.05],-.55,-.28,-15,-13];
+const kneelS={like:'kneelS',meta:{solo:1,snap:.72,loopAt:[1.4,3.4],marks:{stagger:.08,knee:.44,drop:1.08},quake:[[.5,.008],[1.08,.016]]},seg:[
 {set:[1],v:'S',keys:[{t:0,p:P.S.p},{t:.1667,p:P.S.p,aim:fan(10,30),mv:[-.08,.01],rot:{hips:8,head:8},e:'out'},{t:.3667,p:P.S.p,aim:fan(-4,40),mv:[-.12,-.10],rot:{hips:0,head:-4},e:'ss'}]},
-{set:[3],v:'SA',keys:[kq(.4,-6,42,[0,0],-.36,.10,14,-4),kq(.6,-30,52,[0,.03],-.46,-.04,0,-12,'in'),kq(.8,...kd,'in'),kq(.95,...ku),kq(1.4,...kd),kq(2.4,...ku),kq(3.4,...kd),kq(3.6,-44,50,[0,.04],-.46,-.12,-6,-12),kq(3.9333,-10,40,[0,0],-.36,.04,8,-4)]},
+{set:[3],v:'SA',keys:[kq(.4,-6,42,[0,0],-.36,.10,14,-4),kq(.5333,-30,52,[0,.03],-.46,-.04,0,-12),kq(.9,-30,52,[0,.03],-.46,-.04,0,-12,'in'),kq(1.08,...kd,'in'),kq(1.2,...ku),kq(1.4,...kd),kq(2.4,...ku),kq(3.4,...kd),kq(3.6,-44,50,[0,.04],-.46,-.12,-6,-12),kq(3.9333,-10,40,[0,0],-.36,.04,8,-4)]},
 {set:[1],v:'S',keys:[{t:3.9667,p:P.S.p,aim:fan(-6,34),mv:[-.10,-.10],rot:{hips:-3,head:-4}},{t:4.5,p:P.S.p},{t:5,p:P.S.p}]}]};
 const four=make(P,{
 strike:{
