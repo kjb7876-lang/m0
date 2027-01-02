@@ -3219,6 +3219,23 @@ jobs:
           BOSS=gate02 node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
           BOSS=gate04 node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
           BOSS=gravekeeper node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
+          BOSS=blackloop node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
+          BOSS=cmdcraft node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
+          BOSS=cmdentity node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
+          BOSS=cmdwire node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
+          BOSS=coreroot node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
+          BOSS=fallenKnight node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
+          BOSS=hostess node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
+          BOSS=michaela node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
+          BOSS=patroller node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
+          BOSS=persona node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
+          BOSS=personaGunner node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
+          BOSS=personaHunter node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
+          BOSS=personaLauren node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
+          BOSS=personaMichaela node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
+          BOSS=personaNeon node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
+          BOSS=personaSeoha node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
+          BOSS=personaSlayer node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
           node r96/qa/r4160/ring-cpu-check.cjs
           node r96/qa/r4160/kneel-face-cpu-check.cjs
           node r96/qa/r4160/arm-swing-cpu-check.cjs
