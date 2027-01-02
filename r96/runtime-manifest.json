@@ -36844,8 +36844,8 @@
     },
     {
       "path": "assets/r1590/cult05-boss-id-bioculture-manager.glb",
-      "bytes": 922812,
-      "sha256": "4d32267cd639388ec7bddc2d505431fac67efd31b84b8e21bd3d7369c76978a3"
+      "bytes": 936272,
+      "sha256": "abf69432ef3cf893fa9d618b1d5b9105a28471bf08124e1b1ce5efa70939e94e"
     },
     {
       "path": "assets/r1590/cult06-boss-machine-trial-executor-core.glb",
@@ -106059,13 +106059,13 @@
     },
     {
       "path": "boss3d-atelier-r1590.js",
-      "bytes": 523811,
-      "sha256": "c15ed1996d433f228fb3ad496144ee658fc0955b8939e54a90550543e974dff7"
+      "bytes": 528570,
+      "sha256": "44b9735d0c84f271953bde9ac31a4b736c47567a23c80b3fe14662847b12226c"
     },
     {
       "path": "boss3d-beat-r2655.js",
-      "bytes": 24784,
-      "sha256": "4ee82d1d4deb4df344673d37bdd19892cab9cb4e8099e008fa209c9253ae536a"
+      "bytes": 24676,
+      "sha256": "7c0b30c2a6510ce93ba42e9fd9c98bf96e6f478a9ae2443a1513c1a1d42f0f6f"
     },
     {
       "path": "boss3d-kinds-a.js",
@@ -106084,8 +106084,8 @@
     },
     {
       "path": "boss3d-kinds-d.js",
-      "bytes": 10807,
-      "sha256": "04cb334e7c11bad251de8344f9e0ef7470afed584e719680c94ace7c9d4e5c65"
+      "bytes": 10832,
+      "sha256": "f0ace54615f217e6c486a04011fc7572463556ff1fac95443b115cb35147c0f3"
     },
     {
       "path": "boss3d-kinds-e.js",
@@ -110789,7 +110789,7 @@
     }
   ],
   "fileCount": 22157,
-  "totalBytes": 3145099907,
+  "totalBytes": 3145118043,
   "webHTMLSha256": "1521fa557ff78636a626aabdb785dd131a46e2082dc63d820996e64514968e12",
   "largest": [
     {
