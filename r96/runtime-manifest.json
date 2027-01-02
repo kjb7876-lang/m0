@@ -37214,8 +37214,8 @@
     },
     {
       "path": "assets/r1590/murder01-boss-wrong-way-witness.glb",
-      "bytes": 888764,
-      "sha256": "e64f3232e20c44f8b70d30446fab59a5138ea1bae769d3b67b23a321b86150a8"
+      "bytes": 888780,
+      "sha256": "d04b6ec1ba84b9782cddbc342db74479c8f9d61f78482f80f7af14e7f6d83d7d"
     },
     {
       "path": "assets/r1590/murder01-spirit-yun-haram.glb",
@@ -37224,8 +37224,8 @@
     },
     {
       "path": "assets/r1590/murder02-boss-night-auditor.glb",
-      "bytes": 713100,
-      "sha256": "62c585322c4da247877db30a177d84c2ed0f0a4666cb7a9bf62d0ac3e0a00ef8"
+      "bytes": 695896,
+      "sha256": "565912da2ae32d25f95ac66c5defa6d10016697ae0d73967086daf1a10a4053f"
     },
     {
       "path": "assets/r1590/murder02-spirit-jang-minjae.glb",
@@ -106059,13 +106059,13 @@
     },
     {
       "path": "boss3d-atelier-r1590.js",
-      "bytes": 499852,
-      "sha256": "9b4ff99f1eda940b1b0272c0a8f5d78b24005be7e34727fcbde4568b30f97ea7"
+      "bytes": 504734,
+      "sha256": "939ef3a395b686bbd5bc595d0d9fc21748543358bd63f85c155df9a63a9ebe4f"
     },
     {
       "path": "boss3d-beat-r2655.js",
-      "bytes": 25354,
-      "sha256": "e0eeaa219f6a9859cf37d4aadfec147478099a46074e778612456c6c7ff74b81"
+      "bytes": 25176,
+      "sha256": "11080ea1d7eff56ba1a54303f31e4e3f70279ad94991565c2fe1bfb4d14f5880"
     },
     {
       "path": "boss3d-kinds-a.js",
@@ -106084,8 +106084,8 @@
     },
     {
       "path": "boss3d-kinds-d.js",
-      "bytes": 10619,
-      "sha256": "d0e5a0c870646de4316401c90b32531befe8829579c45f008cae118b03615a9c"
+      "bytes": 10628,
+      "sha256": "00ba52919c3ef86bce647d5a3cac1d0b0a273c52ac482e793f66b48976911335"
     },
     {
       "path": "boss3d-kinds-e.js",
@@ -110789,7 +110789,7 @@
     }
   ],
   "fileCount": 22157,
-  "totalBytes": 3145176462,
+  "totalBytes": 3145163987,
   "webHTMLSha256": "1521fa557ff78636a626aabdb785dd131a46e2082dc63d820996e64514968e12",
   "largest": [
     {

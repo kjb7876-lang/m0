@@ -19,6 +19,8 @@ const RULE={goblinchief:{atk1B:{low:'R'},atk2B:{low:'R'}},kitchenOverseer:{atk1B
  spiritRyuChan:{atk1B:{low:'R',from:.12},atk2B:{low:'R'}},messenger:{atk1B:{rise:'wpn'}/* R4174: 채어 올리기로 바뀜 */,atk2B:{low:'wpn'}},cyborgChairman:{atk2B:{low:['t1','t2'],tips:[['t1','h1',-.26,-.66,-.11],['t2','h2',.22,-.65,-.11]]}}/* R4473: 낫다리의 무릎이 아니라 실제로 내려찍는 낫 끝을 잰다(기준은 다른 보스와 같은 .2·.08) */,kangjaeheon:{atk1B:{low:'R',to:0},atk2B:{low:'RL',to:0}}};
 for(const [k,o] of Object.entries({thornWarden:['R','RL'],sealedCore:['R','RL'],rooftopcustodian:['RL'],controller:[0,'R']/* R4530: atk2 는 오른 낫만 머리 뒤로 끌어올려 그 낫으로 찍는다 */,wrongwaywitness:['L','RL'],mammonBoy:[0,'RL'],hotelChairman:['R','RL'],deepsurgeon:['R','R']}))o.forEach((q,i)=>{if(q)RULE[k][`atk${i+1}B`]={low:q,...(k==='wrongwaywitness'?{to:.02}:{}),...(k==='deepsurgeon'?{from:.1}:k==='controller'?{from:.17}:{})};});
 RULE.hotelChairman={atk1B:{rise:'R'},atk2B:{low:'R'}};/* R4471: atk1 은 허리춤에 당겼던 손바닥을 곧게 내지르는 동작, atk2 는 한 손을 뒷짐 진 채 오른손으로만 내려치는 동작으로 바뀜 */
+RULE.nightmareking.atk1B={low:'L'};/* R4552: 치켜들어 먼저 할퀴는 손이 왼손으로 바뀜(한도는 그대로) */
+RULE.wrongwaywitness.atk2B={low:'L',to:.02};/* R4553: 문짝을 왼손 하나로 들어 내려친다. 오른손은 허리 옆에 둔다 */
 RULE.mammonBoy.atk1B={rise:'L'};/* R4467: 품에 감췄던 손이 튀어나오는 동작으로 바뀜(치켜들지 않는다) */
 (async()=>{const {T,GLTFLoader,MeshoptDecoder}=await modules();let n=0,bad=0;const ok=(v,t,x)=>{n++;if(!v){bad++;console.log('✗',t,x);}};
 for(const [id,R] of Object.entries(RULE)){const p=process.env.DIR&&path.join(process.env.DIR,id+'.glb'),b=fs.readFileSync(p&&fs.existsSync(p)?p:path.join(RT,K[id].glb)),L=new GLTFLoader();L.setMeshoptDecoder(MeshoptDecoder);const g=await L.parseAsync(b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength),'');
