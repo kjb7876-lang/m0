@@ -106,7 +106,7 @@ function wrapTick(){try{if(typeof tick!=='function'||tick===mine.tick)return fal
   // 공격 중 고정(워3: 공격 동작 동안 유닛은 제자리): 이 틱 동안 다른 규칙(R425 자리 잡기·R115 간격·몸 겹침 밀기)이 민 걸음은 되돌린다.
   //  영웅 타격 넉백(hitEnemy)은 그대로 두고, 그 자리에서 다시 고정한다. 공격이 이 틱에 끝난(발사) 몹도 이 틱 걸음은 되돌림.
   if(pins)try{const t=now();for(const [e,s] of pins){if(!(e.hp>0)||e.__r1268HitAt===t)continue;if(!fin(s.x)||!fin(s.y))continue;
-    if(Math.hypot(e.x-s.x,e.y-s.y)>1e-6){if(freed(e,s))continue;e.x=s.x;e.y=s.y;e.moving=false;e.moveDX=e.moveDY=0;stats.pinned++;}}}catch(e){fail(e);}
+    if(Math.hypot(e.x-s.x,e.y-s.y)>1e-6){if(freed(e,s))continue;/* R4431: 둘만의 보스 싸움(R4093)이 치기 직전에 내딛는 걸음은 남긴다(다른 규칙이 민 만큼만 되돌림) */const g=e.attack?.step4093,w=g&&g.t===t;e.x=s.x+(w?g.x:0);e.y=s.y+(w?g.y:0);e.moving=false;e.moveDX=e.moveDY=0;stats.pinned++;}}}catch(e){fail(e);}
   try{const p=P();walked=!!(p&&p.moving);if(walked){walkAt=now();walkP=p;}
    else if(p&&(midRoute(p)||end&&end.p===p&&(p.x!==end.x||p.y!==end.y)&&Math.hypot(end.q.x-p.x,end.q.y-p.y)<.1))p.moving=true;}catch(e){fail(e);}/* 그리는 쪽(걷기 동작)이 그 한 틱을 멈춤으로 읽지 않게. 쫓는 길의 끝점에 닿는 틱도 몸은 갔다(R1819) */
   try{if(cfg.on&&pendingAt>-9){const t=now(),p=P(),age=t-pendingAt;

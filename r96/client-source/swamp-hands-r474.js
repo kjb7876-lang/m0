@@ -32,7 +32,7 @@ function step(){
   if(!active.grabbed&&u>=WARN){active.grabbed=true;const hit=Math.hypot(player.x-active.x,player.y-active.y)<=REACH;active.hit=hit;
    if(hit){try{if(window.__STORYWORLD_FIELDS_R61__?.applyStatus?.('bind',e))stats.binds++;}catch(err){fail(err);}}else stats.dodged++;}
   if(u>=WARN+HOLD+SINK)active=null;return;}
- if(nextAt!=null)nextAt=window.__STORYWORLD_BOSS_STAGE_R1641__?.cue?.(e,null,nextAt)??nextAt;/* R1640: 기믹·빈틈 동안 쉰다 */
+ /* R4452: 둘만의 싸움(R4093)은 덤 공격을 늘 재워 두므로 쉬라는 때가 끝나지 않아 물속 손이 한 번도 안 올라왔다 → 그 싸움 중에는 보스가 무너져 있을 때만 쉰다 */const D=window.__STORYWORLD_BOSS_DUEL_R4093__;if(nextAt!=null&&D?.owns?.(e)){if(D.inspect().stagger>0)nextAt=Math.max(nextAt,t+.6);}else if(nextAt!=null)nextAt=window.__STORYWORLD_BOSS_STAGE_R1641__?.cue?.(e,null,nextAt)??nextAt;/* R1640: 기믹·빈틈 동안 쉰다 */
  if(nextAt!=null&&t>=nextAt){active={x:player.x,y:player.y,t0:t,grabbed:false,hit:false,seed:(stats.rises*7919)%360};nextAt=t+GAP;stats.rises++;}
 }
 function draw(){if(!active||typeof project!=='function'||typeof drawImage!=='function')return;

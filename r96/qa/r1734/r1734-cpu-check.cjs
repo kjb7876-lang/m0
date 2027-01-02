@@ -39,7 +39,9 @@ const near=(a,b,t)=>Math.abs(a-b)<=t;
    /* R2682: 이어할 때마다 공격력에 지역 배수가 또 곱해졌다(1.15~1.65배씩) → 두 번 이어해도 처음 만난 값 */ok(!!c&&near(c.dmg,b.dmg,.01),`${t}: 공격력이 이어짐 ${c?c.dmg.toFixed(1):'-'} (저장 ${b.dmg.toFixed(1)})`);{const again=h.save();await h.load(again);h.tk(10);const c2=h.majors().find(e=>e.nid===nid);ok(!!c2&&near(c2.dmg,b.dmg,.01)&&near(c2.max,b.max,b.max*.01),`${t}: 두 번 이어해도 공격력·최대 체력 그대로 ${c2?c2.dmg.toFixed(1)+' '+Math.round(c2.max):'-'}`);}ok(s1.engaged===true&&s1.active===s0.active,`${t}: 싸움 상태가 이어짐 ${JSON.stringify(s1)}`);
    h.tk(30);const d=h.majors().filter(e=>e.nid===nid);ok(d.length===1&&d[0].st==='active'&&near(d[0].hp/d[0].max,.37,.03),`${t}: 1초 뒤에도 하나뿐이고 체력 그대로 (${d.map(e=>e.st+' '+(e.hp/e.max).toFixed(2)).join(',')})`);
    if(first)ok(!h.majors().some(e=>e.nid===first),`${t}: 먼저 쓰러뜨린 ${first} 는 다시 안 나옴`);
-   if(w==='새 창'){h.kill(`e.nativeId===${JSON.stringify(nid)}`);const after=h.save();h.tk(20);ok(!h.majors().some(e=>/^r1462-/.test(e.nid)),`${t}: 쓰러뜨리면 사념체가 더 안 나옴`);if(s0.phase)ok(h.st().phase==='exit',`${t}: 출구 단계로 넘어감 ${h.st().phase}`);
+   if(w==='새 창'){h.kill(`e.nativeId===${JSON.stringify(nid)}`);const after=h.save();h.tk(20);ok(!h.majors().some(e=>/^r1462-/.test(e.nid)),`${t}: 쓰러뜨리면 사념체가 더 안 나옴`);/* 사용자 2027-01-01 '한 명씩, 검사도 고치기': 붉은 현장의 파란불은 제복이 찢긴 사내와 그 사념체가 쓰러진 뒤에 혼자 온다. 그가 살아 숨어 있는 동안은 출구가 안 열리고, 그까지 쓰러뜨려야 넘어감 */
+    if(z==='murder03'){const w0=h.majors();ok(w0.length===1&&w0[0].nid==='blue-executor'&&h.st().phase==='boss',`${t}: 남은 보스가 있는 동안 출구가 안 열림 ${JSON.stringify(w0.map(e=>e.nid+' '+e.st))} ${h.st().phase}`);ok(h.reach('blue-executor'),`${t}: 파란불이 제 차례에 혼자 나옴 ${h.majors().map(e=>e.nid+' '+e.st)}`);h.kill("e.nativeId==='blue-executor'");h.tk(20);}
+    if(s0.phase)ok(h.st().phase==='exit',`${t}: 출구 단계로 넘어감 ${h.st().phase}`);
     // 쓰러뜨린 뒤 저장본을 기억이 없는 창(다른 기기)에서 불러오기
     const g=await boot();await g.load(after);g.tk(20);ok(!g.majors().some(e=>/^r1462-/.test(e.nid)),`${z} 다른 기기: 쓰러뜨린 사념체가 되살아나지 않음 (${g.majors().map(e=>e.nid).join(',')})`);}
   }}

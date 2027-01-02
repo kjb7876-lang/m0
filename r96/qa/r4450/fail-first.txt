@@ -1,0 +1,41 @@
+✗ 등장 장면 동안에는 치지 않음 null
+  공격 10 간격 4.76 가장 긴 6.16 피해 289 직접 0 story-pattern,wisp,r1346-signature,?,confuse
+✗ 45초에 직접 치는 것이 11~22번
+✗ 치는 간격 가운데값 2.0~3.7초
+✗ 네 동작이 모두 나옴
+✗ 받는 피해의 70% 이상이 직접 공격(전에는 돌진까지 넣어 20% 안팎)
+✓ 가만히 맞고만 있어도 문지기 싸움보다 더 아프지 않음(초당 8 이하)
+✗ 덤으로 쏟아지던 무늬·회오리·폭풍이 쉼
+✓ 분신을 부르지 않음
+✗ 동작마다 예고가 늘 같음
+✗ 맞는 거리가 보이는 칼끝과 같음 chop /1.92 sweep /1.9 twin /2.03,2.08 crush /2.25
+✗ 두 번 치기의 둘째는 첫째가 닿은 뒤 제 모양을 씀  / 
+✗ 무대 장면 공격의 차례가 돌아옴 0
+✗ 예고를 보고 비켜서면 맞지 않음 0
+✗ 치기 직전에 내딛는 걸음이 남음 0.00
+✗ 받아치면 자세가 무너짐
+✗ 같은 한 칼이 빈틈 밖에서는 얕음 NaN
+✗ 장면의 카메라가 둘 사이로 조금 기울고 확대는 그대로 
+✗ 국면이 바뀌는 장면 동안 치던 것을 멈춤 false
+✓ 무대감독으로 잰 것 심장빛 무대감독
+✗ 고유 특성 조명 null
+✗ 가만히 서면 불빛이 영웅 위에 머묾 0.00
+✗ 불빛 안에서는 계속 침 0
+✗ 반대쪽으로 빠져나오면 .5~2.6초 동안 불빛 밖 
+✓ 불빛 밖의 영웅은 치지 않음 0
+✓ 불빛은 영웅보다 느림 초당 0.00칸
+✗ 불빛 밖에서 베면 깊음 44.4 → 44.4
+✗ 예고하는 동안 불빛은 겨눈 자리에 거의 머묾 undefined
+✗ fixture:1
+(()=>{const Q=window.__STORYWORLD_BOSS_SCENES_R2951__.kit,s=window.__STORYWORLD_BOSS_TRAIT_R4448__.inspect(),c=Q.seat(),B=Q.strands.filter(q=>q.kind==='r4450-beam');return JSON.stringify({lamp:Q.things.filter(q=>q.kind==='r4450-lamp').length,beam:B.map(q=>Math.hypot(q.p[3][0]-s.light[0],q.p[3][2]-s.light[1])),spot:Q.S.spot&&Math.hypot(Q.S.spot[0]+c.x-s.light[0],Q.S.spot[1]+c.y-s.light[1]),thread:Q.strands.filter(q=>q.kind==='thread').length+Q.things.filter(q=>q.kind==='hand').length,mask:Q.things.filter(q=>q.kind==='mask').length})})()
+                                                                                                                                                                                                                                                                                                                                ^
+
+TypeError: Cannot read properties of null (reading 'spot')
+    at fixture:1:321
+    at fixture:1:540
+    at Script.runInContext (node:vm:149:12)
+    at Object.runInContext (node:vm:301:6)
+    at Object.run (/home/user/m0/r96/qa/harness.cjs:27:45)
+    at run (/home/user/m0/r96/qa/r1672/real-engine.cjs:5:46)
+    at extra (/home/user/m0/r96/qa/r4450/r4450-cpu-check.cjs:20:24)
+    at async module.exports (/home/user/m0/r96/qa/r4097/duel-check.cjs:44:11)

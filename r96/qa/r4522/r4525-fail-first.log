@@ -1,0 +1,14 @@
+── 역주행(역주행 목격자)
+✓ 첫 국면에는 나오지 않음
+✗ 둘째 국면에서 신호등이 솟고 그가 노림
+✗ 노리는 때는 언제나 같은 길이 ,,,
+✗ 걸어서 신호등 뒤로 들어가면 금빛이 켜지고 그가 들이받음 null
+✗ 들이받으면 2.4초쯤 빔 undefined
+✗ 그냥 서 있으면 한 번만 치임 undefined
+✗ 신호등 앞에 서면 켜지지 않고 치임 null
+✗ 옆으로 비키면 지나가고 잠깐 숨을 고름 null
+✗ 무대 밖이나 벽 속으로 달려 나가지 않음 ,,,
+✗ 멈춤 TypeError: Cannot read properties of null (reading 'on')
+    at ram (/home/user/m0/r96/qa/r4522/r4525-cpu-check.cjs:24:68)
+    at async /home/user/m0/r96/qa/r4522/r4525-cpu-check.cjs:38:57
+R4525 1/10

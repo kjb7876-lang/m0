@@ -36,18 +36,20 @@ const ACTS={
 
  /* 주사실: 성수라고 믿은 작은 약병 */
  ep1a09:{
-  N:7,hug:0,hugTo:0,
+  N:7,hug:0,hugTo:0,sink:0,pale:0,/* R4436: 둘만의 싸움에서 몸을 따라 내려앉는 만큼, 옅어지는 만큼 */
   /* 천사의 날개: 보스 등에서 돋아 위에서 아래로 깃이 펼쳐진다. hug 가 클수록 앞으로 모여 영웅을 끌어안는다 */
-  wire(side,i,h=0){const e=Q.S.e,p=Q.hero()||e,t=i/(this.N-1),ux=.7071*side,L=Math.hypot(p.x-e.x,p.y-e.y)||1,fx=(p.x-e.x)/L,fy=(p.y-e.y)/L,at=(o,H,f=0)=>V(e.x-.3+ux*o+fx*f,H,e.y-.3-ux*o+fy*f);
+  wire(side,i,h=0){const e=Q.S.e,p=Q.hero()||e,t=i/(this.N-1),ux=.7071*side,L=Math.hypot(p.x-e.x,p.y-e.y)||1,fx=(p.x-e.x)/L,fy=(p.y-e.y)/L,d=this.sink*.8,at=(o,H,f=0)=>V(e.x-.3+ux*o+fx*f,Math.max(.12,H-d),e.y-.3-ux*o+fy*f);
    if(i<0)return[at(.15,1.7),at(.7,2.7),at(1.2,3.5,.3*h),at(1.75,3.75,.8*h)];/* 날개의 팔 */
    const u=1-t*.86,ax=.15+1.6*u,ay=1.7+2.05*Math.sqrt(u),th=mix(1.12,-.95,Math.pow(t,.85)),l=mix(2.7,1.45,t),c=Math.cos(th)*(1-.62*h),q=Math.sin(th)-.75*h,f=1.9*h*(1-t*.3);
    return[at(ax,ay,.5*h*u),at(ax+c*l*.35,ay+q*l*.35+.24,f*.25),at(ax+c*l*.74,ay+q*l*.74+.2,f*.7),at(ax+c*l,Math.max(.12,ay+q*l),f)];},
   wing(side,i,o={}){return strand({p:this.wire(side,i,this.hug),row:Q.S.D.K.warm,w:i<0?.4:.5-i*.02,w1:i<0?.56:.1,speed:2.8,rep:i<0?.3:.24,sway:.012,kind:i<0?'arm':'wing',i:side>0?i:-i-1,side,n:i,...o});},
   both(i,o){for(const k of[-1,1]){const s=this.wing(k,i,o);if(s){s.side=k;s.n=i;}}},
-  vial(){const c=seat(),q=thing({x:c.x-.5,y:c.y-.5,h:.4,cell:Q.S.D.C.vial,s:1,in:.4,kind:'vial',front:0});if(q)q.move=(o,dt)=>{const e=Q.S?.e;if(!e)return;const k=1-Math.exp(-dt*2.4);o.h+=(this.lift+Math.sin(o.age*1.6)*.09-o.h)*k;o.x+=(e.x-.35-o.x)*k;o.y+=(e.y-.35-o.y)*k;};return q;},
+  vial(){const c=seat(),q=thing({x:c.x-.5,y:c.y-.5,h:.4,cell:Q.S.D.C.vial,s:1,in:.4,kind:'vial',front:0});if(q)q.move=(o,dt)=>{const e=Q.S?.e;if(!e)return;const k=1-Math.exp(-dt*2.4);o.h+=(this.lift-this.sink*.8+Math.sin(o.age*1.6)*.09-o.h)*k;o.x+=(e.x-.35-o.x)*k;o.y+=(e.y-.35-o.y)*k;};return q;},
   chest(i,o={}){const a=[-1.95,-1.2,1.2,1.95][i],[x,y]=free(a,5.2);return thing({x,y,cell:Q.S.D.C.drawer,s:1.3,h:.45,tint:[.86,.88,.84],flip:i>1,kind:'drawer',i,...o});},
-  set(){this.hug=this.hugTo=0;this.lift=1.1;this.vial();for(let i=0;i<4;i++)this.chest(i);Q.S.want=1.2;Q.S.open=1.2;},
-  tick(dt){this.hug+=(this.hugTo-this.hug)*(1-Math.exp(-dt*2.6));for(const s of[...of(strands,'arm'),...of(strands,'wing')]){const w=this.wire(s.side,s.n,this.hug);for(let k=0;k<4;k++)for(let j=0;j<3;j++)s.p[k][j]=w[k][j];}},
+  set(){this.hug=this.hugTo=this.sink=this.pale=0;this.lift=1.1;this.vial();for(let i=0;i<4;i++)this.chest(i);Q.S.want=1.2;Q.S.open=1.2;},
+  tick(dt){this.hug+=(this.hugTo-this.hug)*(1-Math.exp(-dt*2.6));
+   /* R4436: 무릎 꿇은 빈틈에는 날개와 약병도 몸을 따라 내려앉고, 칠 때와 빈틈에는 옅어져 몸이 읽힌다 */let I=null;try{const D=window.__STORYWORLD_BOSS_DUEL_R4093__;I=D?.owns?.(Q.S.e)?D.inspect():null;}catch(_){}this.sink+=((I?.open?1:0)-this.sink)*(1-Math.exp(-dt*6));this.pale+=((I?.open||I?.move?1:0)-this.pale)*(1-Math.exp(-dt*5));if(!I&&this.pale<.01&&this.sink<.01)this.pale=this.sink=0;
+   for(const s of[...of(strands,'arm'),...of(strands,'wing')]){s.a=1-.5*this.pale;const w=this.wire(s.side,s.n,this.hug);for(let k=0;k<4;k++)for(let j=0;j<3;j++)s.p[k][j]=w[k][j];}},
   ready(){this.lift=4;for(let i=this.N-1;i>=-1;i--)this.both(i,{grow:1});Q.S.lit=Q.S.litTo=.4;Q.S.want=6.2;},
   intro(sn){Q.S.want=6.2;Q.S.litTo=1;this.lift=1.9;whoosh(.6);on1(.2,()=>this.both(-1));for(let i=0;i<this.N;i++)on1(.35+i*(sn-1.05)/this.N,()=>{this.both(i);chime(i+1,.7);});on1(sn-.75,()=>{this.hugTo=.85;this.lift=4;whoosh(.9);});},
   snap(){const{C}=Q.S.D,e=Q.S.e;this.hugTo=0;Q.S.litTo=.4;for(const s of of(strands,'wing')){pluck(s,.08);kick(s,rnd(3,-3),3,rnd(3,-3));}spray(e.x,2,e.y,C.leaf,18,4.8,{leaf:true,s:.42});spray(e.x,1.2,e.y,C.spark,16,5,{s:.22,add:.6,flat:.6});for(const q of of(things,'drawer')){spray(q.x,.6,q.y,C.paper,2,3,{leaf:true,s:.34});spray(q.x,.5,q.y,C.glass,2,3.4,{s:.2});}chime(8);noise(.1,.5,6400,1000,'highpass');},
@@ -63,16 +65,16 @@ const ACTS={
 
  /* 환자와 중독의 도시: 나를 속이던 말 */
  ep1a10:{
-  turnA:0,wide:2.5,wideTo:2.5,fast:.5,
+  turnA:0,wide:2.5,wideTo:2.5,fast:.5,lift:0,
   at:[-1.3,1.3,-.42],
   self(i,o={}){const a=this.at[i],[x,y]=free(a,5),{C}=Q.S.D;return thing({x,y,cell:[C.me,C.me2,C.me3][i],s:1.75,base:true,rise:0,riseTo:1,speed:1.6,tint:[[.78,.84,.95],[.82,.82,.95],[.9,.82,.86]][i],kind:'self',i,...o});},
   /* 보스를 도는 말의 고리: 발밑 하나, 머리 위 하나. 고리마다 네 토막 */
-  arc(k){const e=Q.S.e,top=k>3,c=k%4,d=TAU/4,b=(top?-1:1)*this.turnA+c*d,r=this.wide*(top?.72:1),q=.5523*r,h=top?3.5+.12*Math.sin(this.turnA+c):.42,P=(u)=>[e.x+Math.cos(u)*r,e.y+Math.sin(u)*r],[x0,y0]=P(b),[x3,y3]=P(b+d);const p=[V(x0,h,y0),V(x0-Math.sin(b)*q,h,y0+Math.cos(b)*q),V(x3+Math.sin(b+d)*q,h,y3-Math.cos(b+d)*q),V(x3,h,y3)];return p.reverse();},
+  arc(k){const e=Q.S.e,top=k>3,c=k%4,d=TAU/4,b=(top?-1:1)*this.turnA+c*d,l=this.lift,r=this.wide*(top?.72-.22*l:1),q=.5523*r,h=top?3.5+.85*l+.12*Math.sin(this.turnA+c):.42,P=(u)=>[e.x+Math.cos(u)*r,e.y+Math.sin(u)*r],[x0,y0]=P(b),[x3,y3]=P(b+d);const p=[V(x0,h,y0),V(x0-Math.sin(b)*q,h,y0+Math.cos(b)*q),V(x3+Math.sin(b+d)*q,h,y3-Math.cos(b+d)*q),V(x3,h,y3)];return p.reverse();},
   ring(k,o={}){return strand({p:this.arc(k),row:Q.S.D.K.lie,w:k>3?.3:.34,rep:.25,sway:0,speed:3,a:.92,kind:'ring',i:k,...o});},
   tell(i,o={}){const s=row(things,'self').find(q=>q.i===i),e=Q.S.e;if(!s)return null;return strand({p:[V(s.x,1.3,s.y),V(mix(s.x,e.x,.3),2.6+i*.3,mix(s.y,e.y,.3)),V(mix(s.x,e.x,.7),3.3,mix(s.y,e.y,.7)),V(e.x,2.3,e.y)],row:Q.S.D.K.lie,w:.27,w1:.12,rep:.3,flow:-.18,speed:2,sway:.12,kind:'lie',i,...o});},
   hung(i,o={}){const a=(i-3)*.52+.26,[x,y]=around(a,4.4+(i%2)*.7);return thing({x,y,h:1.6+back(a)*1.5+(i%3)*.3,cell:Q.S.D.C.shard,s:.5+(i%3)*.12,rot:i*1.3,spin:.25*(i%2?1:-1),bob:.1,in:.3,kind:'glass',i,...o});},
-  set(){this.turnA=0;this.wide=this.wideTo=2.5;this.fast=.5;const{C}=Q.S.D;[-1.85,1.8].forEach((a,i)=>{const[x,y]=free(a,4.6);thing({x,y,h:.35,cell:C.pile,s:1.1,flip:i,kind:'pile',i});});Q.S.want=2.2;Q.S.open=2.2;},
-  tick(dt){this.turnA=(this.turnA+dt*this.fast)%TAU;this.wide+=(this.wideTo-this.wide)*(1-Math.exp(-dt*5));for(const s of of(strands,'ring')){const w=this.arc(s.i);for(let k=0;k<4;k++)for(let j=0;j<3;j++)s.p[k][j]=w[k][j];}
+  set(){this.turnA=0;this.wide=this.wideTo=2.5;this.lift=0;this.fast=.5;const{C}=Q.S.D;[-1.85,1.8].forEach((a,i)=>{const[x,y]=free(a,4.6);thing({x,y,h:.35,cell:C.pile,s:1.1,flip:i,kind:'pile',i});});Q.S.want=2.2;Q.S.open=2.2;},
+  tick(dt){this.turnA=(this.turnA+dt*this.fast)%TAU;/* R4434: 둘만의 싸움에서는 머리 위 고리가 보스의 가슴과 얼굴을 가로지르지 않게 작게 떠오른다 */let up=0;try{up=window.__STORYWORLD_BOSS_DUEL_R4093__?.owns?.(Q.S.e)?1:0;}catch(_){}this.lift+=(up-this.lift)*(1-Math.exp(-dt*3));this.wide+=(this.wideTo-this.wide)*(1-Math.exp(-dt*5));for(const s of of(strands,'ring')){const w=this.arc(s.i);for(let k=0;k<4;k++)for(let j=0;j<3;j++)s.p[k][j]=w[k][j];}
    /* 거짓말의 띠는 힘을 잃고 바닥으로 내려앉는다 */for(const s of of(strands,'shed')){s.fall=(s.fall||0)+dt*7;for(const q of s.p)q[1]=Math.max(.05,q[1]-s.fall*dt);}},
   shed(s,t=1){s.kind='shed';s.life=s.age+t;const q=Q.bez(s.p,.5);spray(q[0],q[1],q[2],Q.S.D.C.paper,2,2,{leaf:true,s:.32});},
   ready(){for(let i=0;i<3;i++){this.self(i,{rise:1});}for(let k=0;k<8;k++)this.ring(k,{grow:1});for(let i=0;i<7;i++)this.hung(i);Q.S.want=6;},
@@ -90,7 +92,8 @@ const ACTS={
   at:i=>(i-3.5)*.43,
   face(i,o={}){const a=this.at(i),r=4.6+(i%2)*.8,[x,y]=around(a,r),h=2.1+back(a)*1.7+(i*5%3)*.42;return thing({x,y,h,cell:Q.S.D.C.face+(i*3+(i>3?1:0))%4,s:1.3+(i%3)*.18,rot:(i%2?1:-1)*.12,bob:.12,in:.3,kind:'face',i,...o});},
   /* 저마다 다른 얼굴이 하나의 입을 함께 쓴다 */tie(q,o={}){const e=Q.S.e;return strand({p:[V(q.x,q.h-.3,q.y),V(mix(q.x,e.x,.3),q.h-.9,mix(q.y,e.y,.3)),V(mix(q.x,e.x,.7),2.6,mix(q.y,e.y,.7)),V(e.x,2.4,e.y)],row:Q.S.D.K.dark,w:.24,w1:.1,speed:3.4,a:.85,rep:.2,flow:.5,sway:.1,kind:'tie',i:q.i,...o});},
-  halo(o={}){const e=Q.S.e,[bx,by]=[e.x-.7,e.y-.7],q=thing({x:bx,y:by,h:5.2,cell:Q.S.D.C.halo,s:2.6,in:.4,front:0,kind:'halo',...o});if(q)q.move=(v,dt)=>{const b=Q.S?.e;if(!b)return;const k=1-Math.exp(-dt*3);v.x+=(b.x-.7-v.x)*k;v.y+=(b.y-.7-v.y)*k;v.h+=(3.5+Math.sin(v.age*1.3)*.08-v.h)*k;};return q;},
+  halo(o={}){const e=Q.S.e,[bx,by]=[e.x-.7,e.y-.7],q=thing({x:bx,y:by,h:5.2,cell:Q.S.D.C.halo,s:2.6,in:.4,front:0,kind:'halo',...o});if(q)q.move=(v,dt)=>{const b=Q.S?.e;if(!b)return;const k=1-Math.exp(-dt*3);v.x+=(b.x-.7-v.x)*k;v.y+=(b.y-.7-v.y)*k;v.h+=(3.5+Math.sin(v.age*1.3)*.08-v.h)*k;
+   /* R4438: 둘만의 싸움이 시작되면 거둔다. 모델의 머리 고리와 둘로 보이고, 무릎 꿇으면 허공에 남았다 */if(!v.gone&&Q.S.mode!=='intro')try{v.gone=!!window.__STORYWORLD_BOSS_DUEL_R4093__?.owns?.(b);}catch(_){}if(v.gone)v.a=v.a<.01?0:v.a*Math.exp(-dt*6);};return q;},
   set(){Q.S.want=1.4;Q.S.open=1.4;fall(Q.S.D.C.white,6,{r:4.6});},
   ready(){for(let i=0;i<8;i++)this.face(i);this.halo();Q.S.want=6;},
   intro(sn){const{C}=Q.S.D;Q.S.want=5.4;/* 흰 깃이 내리다 검게 물든다 */fall(C.white,14,{over:.5,h:5});on1(.9,()=>{for(const q of of(things,'leaf'))if(q.cell===C.white&&Math.random()<.75)q.cell=C.black;noise(.07,.7,700,180);});this.halo();
@@ -101,8 +104,8 @@ const ACTS={
   sword(a,o={}){const[x,y]=free(a,4.8);return thing({x,y,cell:Q.S.D.C.sword,s:2.3,base:true,rise:0,riseTo:1,speed:8,flip:a>0,kind:'sword',i:a*10,...o});},
   turn(n){const{K,C}=Q.S.D,e=Q.S.e;Q.S.want=6+n*.4;/* 얼굴마다 다른 표정으로 */for(const q of of(things,'face')){q.cell=C.face+(q.cell-C.face+n)%4;q.rot=-q.rot;q.s*=1.1;this.tie(q,{speed:6,life:1.3,w:.3});chime(q.i,.4);}
    for(let i=0;i<4;i++){const a=(i/3-.5)*2.6+n*.15,[x,y]=around(a,5.8);strand({p:[V(e.x,.05,e.y),V(mix(e.x,x,.33)+rnd(.5,-.5),.05,mix(e.y,y,.33)+rnd(.5,-.5)),V(mix(e.x,x,.66),.05,mix(e.y,y,.66)),V(x,.05,y)],row:K.crack,w:.42,w1:.1,speed:6,rep:.2,sway:0,life:1.9,add:.3,kind:'rift',i});}
-   for(const a of n===1?[-1.1,1.1]:[-.5,.5])this.sword(a);spray(e.x,2.2,e.y,C.black,12,4.6,{leaf:true,s:.42});if(n>1)for(const q of of(things,'halo'))on1(.4,()=>{drop(q,C.shard,8,{up:2.4,note:0});});whoosh(1);},
-  dead(){const{K,C}=Q.S.D,e=Q.S.e;spray(e.x,2,e.y,C.black,18,4.4,{leaf:true,s:.44});spray(e.x,1.6,e.y,C.shard,10,4.6,{s:.3});for(const q of of(things,'halo'))drop(q,C.shard,8,{up:1.2,note:0});
+   for(const a of n===1?[-1.1,1.1]:[-.5,.5])this.sword(a);spray(e.x,2.2,e.y,C.black,12,4.6,{leaf:true,s:.42});if(n>1)for(const q of of(things,'halo'))if(!q.gone)on1(.4,()=>{drop(q,C.shard,8,{up:2.4,note:0});});whoosh(1);},
+  dead(){const{K,C}=Q.S.D,e=Q.S.e;spray(e.x,2,e.y,C.black,18,4.4,{leaf:true,s:.44});spray(e.x,1.6,e.y,C.shard,10,4.6,{s:.3});for(const q of of(things,'halo'))if(!q.gone)drop(q,C.shard,8,{up:1.2,note:0});
    /* 가면이 하나씩 떨어져 깨진다 */row(things,'face').forEach((q,i)=>on1(.35+i*.2,()=>drop(q,C.shard,5,{up:.6,note:8-i})));for(const q of of(things,'sword'))on1(1.6,()=>{q.riseTo=0;q.speed=1.4;leave(q,1.2);});on1(1.3,()=>{Q.S.dieTo=1;});
    /* 병원의 창문에 하나씩 불이 켜졌다 */for(let i=0;i<5;i++)on1(2.1+i*.32,()=>{const k=[2,1,3,0,4][i],a=(k-2)*.5,[x,y]=around(a,5.3);thing({x,y,h:2.5+back(a)*.8,cell:C.window,s:1.8,flip:k>2,in:.3,out:.7,life:RULE_END-Q.S.t,front:0,kind:'window',i:k});strand({p:[V(x,2.4+back(a)*.6,y),V(mix(x,seat().x,.2),1.5,mix(y,seat().y,.2)),V(mix(x,seat().x,.4),.7,mix(y,seat().y,.4)),V(mix(x,seat().x,.56),.02,mix(y,seat().y,.56))],row:K.beam,w:.7,w1:1.5,grow:1,a:.42,add:.95,sway:0,rep:.1,life:RULE_END-Q.S.t,front:0,kind:'glow',i:k});Q.S.litTo=i+1;chime(2+i,1);});
    /* 손바닥에는 선을 향한 J 의 인장이 */on1(3.7,()=>{Q.S.goTo=1;thump(.6);chime(8);const c=seat();beam(c.x,c.y,{life:1.9,w:1.2,w1:2});fall(C.white,12,{r:4.2,s:.36,over:.5});});}}};
@@ -135,7 +138,7 @@ const SCENES={
  ep1a08:[{id:'mb-ep1a08',name:'두 얼굴의 복도',K:{cable:0,cloth:1,beam:2,strap:3},C:{tube:0,dead:1,red:2,gray:3,iv:4,masked:5,staff:6,monitor:7,paper:8,glass:9,spark:10},tint:[.03,.05,.05],ground:'ward',seat:SEAT.ward,dead:4.8},[.6,.95,.86]],
  ep1a09:[{id:'mb-ep1a10',name:'성수라 믿은 것',K:{tube:0,warm:1,beam:2,dark:3},C:{vial:0,drawer:1,leaf:2,paper:3,glass:4,spark:5,cabinet:6,feather:7,amber:8},tint:[.05,.035,.015],ground:'grace',seat:SEAT.room,dead:4.8,dim:.36,tall:.75,far:.96},[1,.78,.36]],
  ep1a10:[{id:'mb-ep1a10',name:'나를 속이던 말',K:{lie:0,soul:1,beam:2,crack:3},C:{me:0,me2:1,me3:2,pile:3,shard:4,paper:5,spark:6,feather:7,black:8},tint:[.02,.03,.06],ground:'moon',seat:SEAT.room,dead:4.9},[.55,.7,1]],
- ep1a11:[{id:'a11-boss',name:'갈라진 가면',K:{plume:0,crack:1,beam:2,dark:3},C:{mask:0,face:1,halo:5,sword:6,window:7,white:8,black:9,shard:10,spark:11},tint:[.045,.03,.05],ground:'visage',seat:SEAT.mask,dead:5.9,tall:1.1,far:.94,dim:.36},[1,.42,.26]]};
+ ep1a11:[{id:'a11-boss',also:'mb-ep1a11',name:'갈라진 가면',K:{plume:0,crack:1,beam:2,dark:3},C:{mask:0,face:1,halo:5,sword:6,window:7,white:8,black:9,shard:10,spark:11},tint:[.045,.03,.05],ground:'visage',seat:SEAT.mask,dead:5.9,tall:1.1,far:.94,dim:.36},[1,.42,.26]]};
 for(const z of Object.keys(SCENES)){const[D,wave]=SCENES[z];D.src='assets/r2953/'+z+'.webp';F.add(z,D,ACTS[z],GROUND[D.ground],wave);}
 window.__STORYWORLD_BOSS_SCENES_R2953__=Object.freeze({revision:'R2953',zones:Object.keys(SCENES)});
 })();

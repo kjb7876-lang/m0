@@ -94,7 +94,13 @@
   const finish=()=>{if(room!==r||!controlled(r))return;s.doorStoryDone=true;s.phase='boss';r.finalizing=false;r.sceneCheckpoint=null;nativeOpen(r.exploration.bossDoorId);saveGame(false);};
   playScenes(nextScenes(regionById[zone],'pre').filter(v=>!readScenes.has(v.key)),finish);if(r.sceneCheckpoint)r.sceneCheckpoint.worldMazeR81Action='boss-door';return true;
  }
- function beginBoss(){const s=state();if(!s||s.phase!=='boss')return;const rows=room.enemies.filter(e=>major(e)&&alive(e)&&e.spawnState==='hidden');if(rows.length){room.engaged=false;summon3(rows,'boss');}settle();}
+ /* R4433: 이야기에서 앞의 보스가 쓰러진 뒤 다음 보스가 드러나는 지역은 한 명씩(천사의 가면: 웃는 가면이 깨지면 가면 벗은 루시퍼). 앞 보스의 마지막 장면이 끝나야 다음이 나온다. 저장·문·끝맺음은 그대로 */
+ const IN_TURN=Object.freeze({murder03:Object.freeze(['mb-murder03','blue-executor']),cult03:Object.freeze(['c103-mid','c103-boss']),ep1a11:Object.freeze(['mb-ep1a11','a11-boss']),ep1b02:Object.freeze(['mb-ep1b02','b02-boss']),ep1b03:Object.freeze(['mb-ep1b03','b03-boss']),ep1b04:Object.freeze(['mb-ep1b04','b04-boss']),ep1b05:Object.freeze(['mb-ep1b05','b05-boss']),ep1b06:Object.freeze(['mb-ep1b06','b06-boss']),ep1b06b:Object.freeze(['mb-ep1b06b','b06b-boss']),ep1b07:Object.freeze(['mb-ep1b07','b07-boss']),ep1b08:Object.freeze(['mb-ep1b08','b08-boss']),ep1b09:Object.freeze(['mb-ep1b09','b09-boss']),u203:Object.freeze(['u203-mid','u203-boss'])});
+ function turnOf(rows){const T=IN_TURN[room.id];if(!T||rows.length<1)return rows;const all=T.map(id=>room.enemies.find(e=>e.nativeId===id&&!e.r61Clone));if(all.some(e=>e&&alive(e)&&e.spawnState!=='hidden'))return [];
+  const next=all.find(e=>e&&rows.includes(e));if(!next)return rows;
+  if(next!==all[0]){/* R4450: 앞 보스가 쓰러진 자리에서 나오는 악성 사념체(R1462)도 제 차례에 혼자 */const M=e=>major(e)&&alive(e)&&!e.r61Clone&&!T.includes(e.nativeId);if(room.enemies.some(e=>M(e)&&e.spawnState!=='hidden'))return [];const q=window.__STORYWORLD_BOSS_SCENES_R2951__?.inspect?.();if(room.r4433Fell===undefined)room.r4433Fell=time;const t=time-room.r4433Fell;if(t<2||t<8&&q?.mode==='dead'&&!q.done)return [];const x=rows.find(M);if(x){room.r4433Fell=undefined;return [x];}}
+  return [next];}
+ function beginBoss(){const s=state();if(!s||s.phase!=='boss')return;const rows=turnOf(room.enemies.filter(e=>major(e)&&alive(e)&&e.spawnState==='hidden'));if(rows.length){room.engaged=false;summon3(rows,'boss');}settle();}
  function showExitStory(){const r=room,s=state();if(!s||!['exit','exitStory'].includes(s.phase))return false;s.phase='exitStory';r.engaged=false;r.finalizing=false;
   const finish=()=>{if(room!==r||!controlled(r))return;s.phase='done';s.exitStoryDone=true;r.finalizing=false;r.sceneCheckpoint=null;nativeOpen('door-2');completeRegion(zone);saveGame(false);};
   playScenes(nextScenes(regionById[zone],'post').filter(v=>!readScenes.has(v.key)),finish);if(r.sceneCheckpoint)r.sceneCheckpoint.worldMazeR81Action='exit-door';return true;
