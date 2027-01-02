@@ -37214,8 +37214,8 @@
     },
     {
       "path": "assets/r1590/murder01-boss-wrong-way-witness.glb",
-      "bytes": 888208,
-      "sha256": "32bb4ba27da0b90e22a80da4de07fb5b2c405b90c72f3125cc2fa77c495b2991"
+      "bytes": 887880,
+      "sha256": "75ccf93eddc70bf7999164199f5a240982ac2596ef9413e4776cad7a79e3ec2b"
     },
     {
       "path": "assets/r1590/murder01-spirit-yun-haram.glb",
@@ -106145,7 +106145,7 @@
     {
       "path": "boss3d-atelier-r1590.js",
       "bytes": 668222,
-      "sha256": "b8c9609be9c8c7df844d896b641968fa51b81be90b0a51a492fca97fb73dce2f"
+      "sha256": "f6f5e6243f99dd7e69a0f157e348e3a6f937fcc87945ea5441453d0ea333484d"
     },
     {
       "path": "boss3d-beat-r2655.js",
@@ -110884,7 +110884,7 @@
     }
   ],
   "fileCount": 22176,
-  "totalBytes": 3146008337,
+  "totalBytes": 3146008009,
   "webHTMLSha256": "261527817f88f20955b78740f4402df9894f0522c84ac6a5d14677f5d981c5ec",
   "largest": [
     {
