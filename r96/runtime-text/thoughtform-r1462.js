@@ -215,8 +215,8 @@ function smStep(r){const x=r&&r.samongR103;if(!x||!x.zone)return;const L=smList(
  else{const X=r.exploration?.samongR103?.exit;if(!X)return;const d=Math.hypot(p.x-X.x,p.y-X.y);if(d>10)return;const k=Math.min(4.5,Math.max(3.6,d*.5));for(const off of [0,.6,-.6,1.2,-1.2]){const a=Math.atan2(p.y-X.y,p.x-X.x)+off,q={x:X.x+Math.cos(a)*k,y:X.y+Math.sin(a)*k};if(smFloor(q)){at=q;break;}}}
  if(at)smSpawn(r,s,at);}
 // 미로에서 문을 걷어 둔 동안 사몽 HUD('문이 열렸습니다')를 상태에 맞게(QA 12-10: 길을 잘못 알 수 있음). 사몽 hud() 는 updateHUD 뒤에 돌므로 그 뒤에 덮는다.
-function smHud(){const r=G('room'),M=r&&r.r1462Sm;if(!M||M.down||!M.portals.length)return;const e=(r.enemies||[]).find(q=>q&&q.id===M.id);if(!e||!(e.hp>0)||e.deadRecorded)return;
- const t=(BY_NID.get(M.nid)?.name||'악성 사념체')+'를 쓰러뜨리면 끝의 문이 열립니다';const d=G('document');if(!d||typeof d.getElementById!=='function')return;for(const k of ['questText','questUnlock','hint']){const el=d.getElementById(k);if(el&&el.textContent!==t)el.textContent=t;}}
+function smHud(){const r=G('room'),M=r&&r.r1462Sm;if(!M||M.down)return;const dais=smList(M.zone)?.find(q=>q.nid===M.nid)?.samong==='dais';if(!dais&&!M.portals.length)return;const e=(r.enemies||[]).find(q=>q&&q.id===M.id);if(!e||!(e.hp>0)||e.deadRecorded)return;
+ const t=(BY_NID.get(M.nid)?.name||'악성 사념체')+(dais&&!M.portals.length?'를 쓰러뜨리면 대면이 시작됩니다':'를 쓰러뜨리면 끝의 문이 열립니다');const d=G('document');if(!d||typeof d.getElementById!=='function')return;for(const k of ['questText','questUnlock','hint',...(dais?['questInlineSummary']:[])]){const el=d.getElementById(k);if(el&&el.textContent!==t)el.textContent=t;}}
 // 보스바(QA 12-11): 이름은 R62 가 '깨어 있는 보스·중간보스'(사념체)로 쓰는데, 숫자(R66)·막대는 엔진이 room.engaged 일 때만 고쳐서 전투 시작 전 사몽 방에선 앞 싸움 보스 값이 남는다 → 이름이 사념체면 그 사념체 값으로.
 function barHud(){const d=G('document'),r=G('room');if(!d||typeof d.getElementById!=='function'||!r||!Array.isArray(r.enemies))return;const tt=d.getElementById('bossTitle'),t=tt&&String(tt.textContent||'');if(!t||!/악성 사념체/.test(t))return;
  const e=r.enemies.find(q=>q&&q.r1462&&q.hp>0&&!q.deadRecorded&&q.spawnState==='active'&&t.endsWith(q.name));if(!e)return;
