@@ -7,7 +7,7 @@
    끄기: localStorage 'storyworld.r2490.boss' = 'off' */
 (()=>{'use strict';
 if(typeof window==='undefined'||window.__STORYWORLD_TOWER_BOSS3D_R2490__)return;
-const REV='R2490-tower-boss3d-1',KEY='storyworld.r2490.boss',CAM_YAW=Math.PI/4,TAU=Math.PI*2,D3=.8,SHOW=1.14;// D3: 판의 깊이를 카메라 쪽으로 당기는 거리(m) — 발밑보다 아래로 그려진 발끝·무기가 바닥에 묻히지 않게(영웅은 늘 1.5 m 넘게 떨어져 있어 앞뒤가 바뀌지 않는다)
+const REV='R2490-tower-boss3d-1',KEY='storyworld.r2490.boss',CAM_YAW=Math.PI/4,TAU=Math.PI*2,D3=.8,SHOW=1.14;// D3: 판의 깊이를 카메라 쪽으로 당기는 거리(m) — 보스 몸의 두께만큼 기둥·벽보다 앞에. 영웅이 앞에 서면 그 몸(ROOM)은 남기고 당긴다
 // SHOW: 새 보스는 날개·뿔까지 넣은 키를 재므로 옛 모델과 같은 덩치로 보이게 키운다(판정 크기는 그대로).
 // TONE: 어두운 결투장의 등불빛. 이야기 방의 색 거르개를 거치지 않아 흰 옷이 떠 보이던 것
 const TONE=[.90,.855,.835];
@@ -31,7 +31,14 @@ function clock(L,S,e,moves,act){const kid=String(L.id).split('#')[0];return {
  tick(dt,B){const q=S.atk,a=e.attack;if(!q||!q.four||!a)return false;if(B.st==='wind'){a.elapsed=Math.max(a.elapsed,(q.n?q.end:q.W)-B.t);return true;}
   const A=L.act,past=a.elapsed>=q.end-.05;S.atk=null;e.attack=null;if(A&&A.src===a){if(past)A.el=Math.max(A.el,q.end);else L.act=null;}return true;},
  big(name,sec){if(!act||!fin(sec)||!(sec>0))return false;S.atk=S.cast=null;e.attack=e.r61Action=null;const r=act(e,name,name==='stagger'?{hold:sec,rise:.58,long:true}:{hold:sec});if(!r)return false;if(L.big)L.big.soft=true;return true;}};}
-const pure=Object.freeze({unspin,depthOf,step,endAt,wrap,plan,clock});
+/** 판의 앞뒤(R4616): 셰이더 D9 에 줄 값 넷 [깊이, 기준 높이, 그 아래 기울기, 그 위 기울기].
+ *  몸은 보스가 선 자리에 곧게 선 면으로 재고(내려다볼 때 뒤에 선 영웅의 머리가 보스 위로 나오지 않게), 발밑보다 아래로 그려진 발끝·무기는 바닥을 따라 바닥 바로 앞에 둔다(그래야 앞에 선 영웅의 다리를 덮지 않는다).
+ *  see = 세계 좌표 → {d 거리, y 화면 높이, z 깊이}, f = 카메라가 보는 쪽 */
+const ROOM=.9,RISE=.02;
+function seat(a,b,see,f,boss,hero){const [x,y,z]=boss,g=hero&&hero.every(fin)?(x-hero[0])*f[0]+(z-hero[2])*f[2]:D3+ROOM,p=clamp(g-ROOM,.05,D3),d=see([x,y,z]).d,l=Math.hypot(f[0],f[2]),out=[depthOf(a,b,d,p),0,0,0];
+ if(l<.05)return out;const at=(k,h)=>see([x-f[0]/l*k,y+RISE+(h||0),z-f[2]/l*k]),q=at(p/l),n=at(p/l+.5),t=at(p/l,1),s=(q.z-n.z)/(q.y-n.y);
+ if(q.d>.3&&n.d>.1&&fin(s)&&s>0&&fin(q.y)){out[0]=clamp(q.z,0,1);out[1]=q.y;out[2]=s;const u=(q.z-t.z)/(t.y-q.y);if(t.d>.1&&t.y>q.y&&fin(u))out[3]=u;}return out;}
+const pure=Object.freeze({unspin,depthOf,seat,step,endAt,wrap,plan,clock});
 const rig=()=>{try{return window.__STORYWORLD_BOSS3D_R1590__?.rig||null;}catch(_){return null;}};
 const auto=(()=>{try{return !!navigator.webdriver;}catch(_){return false;}})(),explicit=()=>{try{return !!window.__STORYWORLD_MOB3D_MASTER_R1396__?.explicit();}catch(_){return false;}};
 /** 탑은 2D·3D 단추와 상관없이 늘 3D. 자동 검사 브라우저는 정하지 않으면 예전 장면 그대로(R1590 과 같은 약속) */
@@ -87,14 +94,14 @@ function actor(T,L,K,G,R,look,free,o){const a={r2490:true,T,cur:null,acts:{},rim
   look(el);R.projection.height=1024;cam9(S.u*1024);L.target=o.h*1.03*SHOW*s;
   const eye=R.renderer.getRenderTarget();rig().frame(L,e,!!B.dead,S.t,R,S.x,S.z,gy,1,1,'');R.renderer.setRenderTarget(eye);
   // 다 그린 판을 탑 장면의 규칙으로: 깊이를 재고, 먹선 굵기는 실제 화면 점으로, 빛은 이 방의 해(왼쪽 위)로
-  const z=depthOf(cam.projectionMatrix.elements[10],cam.projectionMatrix.elements[14],d,D3);
-  for(const q of [L.quad,L.gh])if(q){const m=q.material,w=m.uniforms;m.depthTest=true;q.layers.set(0);w.uHb.value.set(-9,-9,9,9);w.uHz.value.set(z,0,0);if(q===L.quad)w.uPx.value.multiplyScalar(un/S.u);w.uTone.value.set(...TONE);w.uRim.value.set(1,.93,.82,.10);w.uPap.value.w=.1;}
+  const M=cam.projectionMatrix.elements,z=seat(M[10],M[14],p=>{V.set(...p).sub(cam.position);const d=V.dot(F);V.set(...p).project(cam);return {d,y:V.y,z:V.z*.5+.5};},[F.x,F.y,F.z],[B.x,gy,B.z],H?[H.x,gy,H.z]:null);
+  for(const q of [L.quad,L.gh])if(q){const m=q.material,w=m.uniforms;m.depthTest=true;q.layers.set(0);w.uHb.value.set(-9,-9,9,9);w.uHz.value.set(...z);if(q===L.quad)w.uPx.value.multiplyScalar(un/S.u);w.uTone.value.set(...TONE);w.uRim.value.set(1,.93,.82,.10);w.uPap.value.w=.1;}
   /* R4607 2국면의 오라 */{const q=window.__STORYWORLD_TOWER_DUEL_R4607__?.live?.(),F=window.__STORYWORLD_BOSS_FURY_R4480__;if(q&&F?.wear)F.wear(T,L,G,q.glow(S.dg?S.t-S.dg:0));S.dg=S.t;}
   L.quad.renderOrder=.5;if(L.gh)L.gh.renderOrder=.49;if(L.ov)L.ov.visible=false;if(L.sh){L.sh.layers.set(0);L.sh.renderOrder=-1;}
   now=a;stats.cpu=stats.cpu*.95+(performance.now()-t0)*.05;};
  const cam9=v=>{const q=R.camera;q.top=v/2;q.bottom=-v/2;q.left=-v/2;q.right=v/2;q.updateProjectionMatrix();};
  return a;}
 /** 검사용: 지금 서 있는 보스의 동작·판 */
-function inspect(){const L=now&&now.L,c=L&&L.A&&L.A.cur;return {revision:REV,on:on(),stats:{...stats},lastError,boss:L&&L.quad?{id:now.kind,glb:now.glb,style:L.card?'card':L.X.puppet?'puppet':'deep',pose:L.pose,clip:c&&c.name,t:c?+L.A.t.toFixed(4):null,hit:c&&c.m.hit||null,act:L.act?{el:+L.act.el.toFixed(4),W:+L.act.W.toFixed(4)}:null,yaw:L.yaw,v:+(L.v||0).toFixed(3),scale:+(L.scale||0).toFixed(3),rt:L.rt.width,visible:L.quad.visible,flash:L.fl||0,mirror:L.card?L.A.mirror:1}:null};}
+function inspect(){const L=now&&now.L,c=L&&L.A&&L.A.cur;return {revision:REV,on:on(),stats:{...stats},lastError,boss:L&&L.quad?{id:now.kind,glb:now.glb,style:L.card?'card':L.X.puppet?'puppet':'deep',pose:L.pose,clip:c&&c.name,t:c?+L.A.t.toFixed(4):null,hit:c&&c.m.hit||null,act:L.act?{el:+L.act.el.toFixed(4),W:+L.act.W.toFixed(4)}:null,yaw:L.yaw,v:+(L.v||0).toFixed(3),scale:+(L.scale||0).toFixed(3),rt:L.rt.width,visible:L.quad.visible,flash:L.fl||0,mirror:L.card?L.A.mirror:1,seat:L.quad.material.uniforms.uHz.value.toArray()}:null};}
 window.__STORYWORLD_TOWER_BOSS3D_R2490__=Object.freeze({revision:REV,pure,on,load,inspect});
 })();

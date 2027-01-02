@@ -106169,8 +106169,8 @@
     },
     {
       "path": "boss3d-kinds-d.js",
-      "bytes": 11093,
-      "sha256": "d64b418493c7ee3284230b081b34d5acbd4e8ca86efb007794cf53cf1d746c6b"
+      "bytes": 11114,
+      "sha256": "66748347d9a4638568576efeade33f742c5024843d5c2c7c55a7fb709554593e"
     },
     {
       "path": "boss3d-kinds-e.js",
@@ -110524,13 +110524,13 @@
     },
     {
       "path": "tower-boss3d-r2490.js",
-      "bytes": 13606,
-      "sha256": "af7d132e90cf1f6c968639215d0398adbf7935dd56d43beab86b5a14db246f9b"
+      "bytes": 14801,
+      "sha256": "8c2f1d62835a6ae1232a4528a360f27bdf9001b84fbb2663bb29f3c4e4bf0d25"
     },
     {
       "path": "tower-duel-r4607.js",
-      "bytes": 27843,
-      "sha256": "7969d67d3fb9348436ce9c671676c5e8525fbdcf1f3025c7aa8c677b158e81fb"
+      "bytes": 28651,
+      "sha256": "5c5211d5b543c849c1f41fc6e49a7f499872392ff519bf12180d06bbf1838c0a"
     },
     {
       "path": "tower-full3d-r1487.js",
@@ -110884,7 +110884,7 @@
     }
   ],
   "fileCount": 22176,
-  "totalBytes": 3146083649,
+  "totalBytes": 3146085673,
   "webHTMLSha256": "261527817f88f20955b78740f4402df9894f0522c84ac6a5d14677f5d981c5ec",
   "largest": [
     {
