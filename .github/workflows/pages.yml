@@ -2054,6 +2054,7 @@ jobs:
           node r96/qa/r4160/hand-launch-cpu-check.cjs
           node r96/qa/r4160/root-arm-cpu-check.cjs
           node r96/qa/r4160/back-strike-cpu-check.cjs
+          node r96/qa/r4160/behind-aim-cpu-check.cjs
           node r96/qa/r4160/ghost-slow-cpu-check.cjs
           node r96/qa/r4160/trail-finite-cpu-check.cjs
           node r96/qa/r4531/parry-flow-cpu-check.cjs
