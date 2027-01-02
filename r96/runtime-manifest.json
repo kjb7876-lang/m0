@@ -105799,8 +105799,8 @@
     },
     {
       "path": "boss-fury-r4480.js",
-      "bytes": 18417,
-      "sha256": "59ecfe30641d5ed311c4b163ee8137aca249788376393b75183a2d3f707c4834"
+      "bytes": 19371,
+      "sha256": "bfadef261ea37d1db1290c5e65dd93c174404d11481def17bb894c9097f68903"
     },
     {
       "path": "boss-fx-vis-r1192.js",
@@ -106144,8 +106144,8 @@
     },
     {
       "path": "boss3d-atelier-r1590.js",
-      "bytes": 687017,
-      "sha256": "8abf8e8436b8dca4937cee990f5e52ba62201530766e7a80c401419b9beb7670"
+      "bytes": 687733,
+      "sha256": "92b0a417076e3bf3aa2c1eff31c266b42175fe3b869a9b90a65c4161cb2eb987"
     },
     {
       "path": "boss3d-beat-r2655.js",
@@ -110884,7 +110884,7 @@
     }
   ],
   "fileCount": 22176,
-  "totalBytes": 3146080784,
+  "totalBytes": 3146082454,
   "webHTMLSha256": "261527817f88f20955b78740f4402df9894f0522c84ac6a5d14677f5d981c5ec",
   "largest": [
     {
