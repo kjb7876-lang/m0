@@ -2040,6 +2040,7 @@ jobs:
           BOSS=rivalsuper node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
           BOSS=whiteguest node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
           BOSS=judge node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
+          BOSS=paperking node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
           node r96/qa/r4160/ring-cpu-check.cjs
           node r96/qa/r4160/kneel-face-cpu-check.cjs
           node r96/qa/r4160/arm-swing-cpu-check.cjs
@@ -2056,6 +2057,7 @@ jobs:
           node r96/qa/r4531/stand-link-cpu-check.cjs
           node r96/qa/r4531/cloth-still-cpu-check.cjs
           node r96/qa/r4531/elbow-cpu-check.cjs
+          node r96/qa/r4571/cloth-side-cpu-check.cjs
           node r96/qa/r4094/r4094-cpu-check.cjs
           node r96/qa/r4094/crop-fit-cpu-check.cjs
           node r96/qa/r3159/leave-in-light-cpu-check.cjs
