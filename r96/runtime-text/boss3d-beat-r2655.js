@@ -49,7 +49,7 @@ window.__STORYWORLD_BOSS3D_BEAT_R2655__=Object.freeze({
  'hando03-boss-phantom-replica':{castB:[198,231,259,339,906,942,962]},
  'kair01-first-command-core':{castB:[415,856,866,881,925,925,962],castF:[406,856,866,881,925,925,962],castS:[523,840,848,869,888,925,961]},
  'kair02-arbelia-tampered':{castS:[415,848,868,893,925,937,963]},
- 'kair02-boss-upper-gatekeeper-60':{atk1F:[408,750,758,785,785,826,849],atk2S:[542,733,741,761,790,823,847],castS:[198,231,255,323,484,933,962]},
+ 'kair02-boss-upper-gatekeeper-60':{castS:[198,231,256,323,485,933,962]},
  'kair02-spirit-arbelia':{atk1S:[468,726,745,786,786,786,841],atk2B:[275,350,404,708,786,819,845],atk2F:[483,716,733,760,786,786,841],atk2S:[450,716,733,751,786,809,841],castS:[518,860,871,888,926,944,963]},
  'kair03-siren-mor':{castS:[398,865,872,887,925,944,963]},
  'kair04-rest-harvester':{castB:[848,865,874,894,925,925,961]},

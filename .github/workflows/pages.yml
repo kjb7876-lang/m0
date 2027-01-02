@@ -3219,6 +3219,7 @@ jobs:
           BOSS=gate02 node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
           BOSS=gate04 node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
           BOSS=gravekeeper node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
+          BOSS=upper60 node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
           BOSS=upper59 node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
           BOSS=upper58 node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
           BOSS=upper57 node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
