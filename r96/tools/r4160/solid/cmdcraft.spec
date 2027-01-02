@@ -1,0 +1,1 @@
+cmdcraft:{name:'적 지휘 기체',solid:true,bones:{handR:'haR',handL:'haL'},special:{call:{windup:1.36,active:.14,recovery:.6},gap:{windup:.2,active:.06,recovery:1.8}},room:'u201',spec:{chop:{windup:.75,active:.14,recovery:1.0},sweep:{windup:1.05,active:.18,recovery:1.25},twin:{windup:.85,active:.14,recovery:1.35},crush:{windup:1.5,active:.14,recovery:2.0}}}

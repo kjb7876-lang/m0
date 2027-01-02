@@ -68,6 +68,13 @@
   ],
   "bloodhunter": [
    "atk2S"
+  ],
+  "blueexecutor": [
+   "atk1S",
+   "atk2S"
+  ],
+  "nightmareking": [
+   "atk1S"
   ]
  }
 }

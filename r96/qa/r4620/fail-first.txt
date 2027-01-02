@@ -1,0 +1,15 @@
+✗ violetangel c 보통: 몸동작
+✗ violetangel c 늦춤: 몸동작
+✗ violetangel c 분노: 몸동작
+✗ violetangel c 되풀이: 몸동작
+✗ violetangel s 보통: 몸동작
+✗ violetangel s 늦춤: 몸동작
+✗ violetangel s 분노: 몸동작
+✗ violetangel s 되풀이: 몸동작
+✗ violetangel t 보통: 몸동작
+✗ violetangel t 늦춤: 몸동작
+✗ violetangel t 분노: 몸동작
+✗ violetangel t 되풀이: 몸동작
+✗ violetangel x 보통: 몸동작
+✗ violetangel x 늦춤: 몸동작
+R4620 탑 보스의 몸동작: 11/786 실패 775

@@ -10,7 +10,7 @@ async function samples(file){
  const g=await L.parseAsync(b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength),'');let m=null,X=null;g.scene.traverse(o=>{if(o.isSkinnedMesh)m=o;if(o.userData?.clips)X=o.userData;});
  const S=m.geometry.attributes.uv1,B=Object.fromEntries(m.skeleton.bones.map(o=>[o.name,o])),mx=new T.AnimationMixer(g.scene),v=new T.Vector3(),out=[];
  const ends=[...(X.blade&&B[X.blade.b]?[[X.blade.b,X.blade.q]]:[]),...Object.entries(X.tails||{}),...Object.entries(X.reach||{})].filter(q=>B[q[0]]);
- for(const [c,q] of Object.entries(X.clips)){const cl=g.animations.find(a=>a.name===c);mx.stopAllAction();mx.clipAction(cl).play();
+ for(const [c,q] of Object.entries(X.clips)){const cl=g.animations.find(a=>a.name===c);if(!cl&&q.of)continue;/* 쓸기·덮치기는 duelS 한 동작의 토막이라 이름표만 있다. 그 몸은 duelS 에서 잰다 */mx.stopAllAction();mx.clipAction(cl).play();
   for(let t=0;t<cl.duration-1e-3;t+=c.startsWith('atk')?.06:.12){mx.setTime(t);g.scene.updateMatrixWorld(true);const raw=[],on=new Set([0,...q.vis.filter(x=>x[0]<=t+1e-6).pop()[1]]),P=[];
    for(let i=0;i<S.count;i++){if(!on.has(Math.round(S.getX(i)*32)))continue;m.getVertexPosition(i,v);v.applyMatrix4(m.matrixWorld);P.push(v.x,v.y,v.z);raw.push(v.y);}
    const E=ends.map(([n,p])=>{v.fromArray(p).applyMatrix4(B[n].matrixWorld);return [v.x,v.y,v.z];});let hi=-9,lo=9,wd=0;for(let i=0;i<P.length;i+=3){const y=P[i+1]*COS-P[i+2]*SIN;hi=Math.max(hi,y);lo=Math.min(lo,y);wd=Math.max(wd,Math.abs(P[i]));}
