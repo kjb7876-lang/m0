@@ -83,16 +83,18 @@ function probeEnd(){const R=probe.rows,all=R.flatMap(r=>r.a);const rows=CUTS.map
    return{key:c.key,name:c.name,n:d.length,gap:m,err:d.length>1?Math.sqrt(d.reduce((a,b)=>a+(b-m)**2,0)/(d.length-1)/d.length):0,gpu:g.length?g.reduce((a,q)=>a+q[0]-q[1],0)/g.length:null};}).sort((a,b)=>b.gap-a.gap);
  found={gap:avg(all,x=>x.span),work:avg(all,x=>x.work),gpu:avg(all,gpuOf),foes:avg(all,x=>x.foes),rows};probeStop();found.text=foundText(found);try{localStorage.setItem(FOUND,found.text);}catch(_){}meterText();say('렉 원인 찾기 끝. 왼쪽 위 결과를 사진으로 찍거나 설정에서 복사해 주세요.',6);}
 function foundText(F){const f=v=>(Math.round(v*10)/10).toFixed(1),G=v=>v===null?'-':f(v);return'렉 원인 찾기 끝 · 지금 '+Math.round(1000/F.gap)+'장('+f(F.gap)+'ms, 주 계산 '+f(F.work)+', 그래픽 '+G(F.gpu)+') 몹 '+f(F.foes)
-  +F.rows.map(r=>'\n '+r.name+' 빼면 '+(r.gap>=0?'-':'+')+f(Math.abs(r.gap))+'ms(±'+f(r.err)+') '+Math.round(1000/Math.max(1,F.gap-r.gap))+'장'+(r.gpu===null?'':' · 그래픽 '+(r.gpu>=0?'-':'+')+f(Math.abs(r.gpu)))).join('')+'\n '+place();}
+  +F.rows.map(r=>'\n '+r.name+' 빼면 '+(r.gap>=0?'-':'+')+f(Math.abs(r.gap))+'ms(±'+f(r.err)+') '+Math.round(1000/Math.max(1,F.gap-r.gap))+'장'+(r.gpu===null?'':' · 그래픽 '+(r.gpu>=0?'-':'+')+f(Math.abs(r.gpu)))).join('')+'\n '+where()+place();}
+// R4082 어디서 쟀는지: 지역 이름 + 번호(같은 컴퓨터라도 지역마다 무거운 것이 다르다)
+const where=()=>{const id=peek(()=>room.id,'')||'',t=peek(()=>regionById[id].title,'')||'';return id||t?(t?t+(id?' ':''):'')+id+' · ':'';};
 const place=()=>'창 '+innerWidth+'×'+innerHeight+(window.devicePixelRatio>0?' 배율 '+Math.round(devicePixelRatio*100)/100:'')+(card?' · '+card:'');
-const probeText=()=>probe?'\n렉 원인 찾기 '+Math.floor((probe.i+probe.side/2)/(CUTS.length*ROUNDS)*100)+'%'+(probe.wait?' · 몹과 싸우면 이어서 재요':' · 계속 싸워 주세요'):found?'\n'+found.text:'';
+const probeText=()=>probe?'\n렉 원인 찾기 '+Math.floor((probe.i+probe.side/2)/(CUTS.length*ROUNDS)*100)+'%'+(probe.wait?' · 몹과 싸우면 이어서 잽니다':' · 계속 싸워 주세요'):found?'\n'+found.text:'';
 function loop(t){try{stats.frames++;const play=playing(),last0=last&&t-last<1000?last:0;if(play&&last&&t-last<1000){gaps.push(t-last);if(gaps.length>120)gaps.shift();stats.playFrames++;since+=t-last;}else if(!play){since=0;slowSince=0;gaps.length=0;}/* R159: 서사·창·로딩 동안 끊긴 시간을 '연속 느림'으로 세지 않는다 */
   last=t;if(probe&&!play){prev=null;probeFrame(false);}if(play&&ch&&!t0&&prefs.meter){t0=performance.now();try{openFrame(last0?t-last0:0);if(prev){prev.span=last0?t-last0:NaN;const q=prev;prev=null;probeFrameEnd(q);}probeFrame(true);}catch(e){cur=null;fail(e);}ch.port2.postMessage(0);}/* R157: 한 장면 시간은 성능 표시를 켰을 때만 잰다(자동 전환은 장면 간격만 쓴다) */
   if(since>=2000){since=0;check(t);}}catch(e){fail(e);}requestAnimationFrame(loop);}
 function q(a,p){if(!a.length)return null;const s=a.slice().sort((x,y)=>x-y);return s[Math.min(s.length-1,Math.floor((s.length-1)*p))];}
 function check(t){stats.checks++;stats.median=Math.round(q(gaps,.5)*10)/10;stats.p90=Math.round(q(gaps,.9)*10)/10;stats.work=works.length?Math.round(q(works,.5)*10)/10:null;
  if(stats.median>SLOW_MS){stats.slowChecks++;if(!slowSince)slowSince=t;}else slowSince=0;
- if(prefs.lite==='auto'&&!stats.autoOn&&!probe&&!automated&&slowSince&&t-slowSince>=NEED_MS-2000){stats.autoOn++;apply();say('화면이 느려서 꾸밈 효과 일부(안개·불티·노이즈·먼지)를 껐습니다. 설정 › 렉 줄이기에서 바꿀 수 있어요.');}
+ if(prefs.lite==='auto'&&!stats.autoOn&&!probe&&!automated&&slowSince&&t-slowSince>=NEED_MS-2000){stats.autoOn++;apply();say('화면이 느려서 꾸밈 효과 일부(안개·불티·노이즈·먼지)를 껐습니다. 설정 › 렉 줄이기에서 바꿀 수 있습니다.');}
  meterText();}
 let meter=null;function meterText(){try{if(!prefs.meter&&!probe&&!found){if(meter)meter.hidden=true;return;}if(!meter){css();meter=document.createElement('div');meter.id='perfMeterR150';meter.setAttribute('aria-hidden','true');document.body.appendChild(meter);}
  meter.hidden=false;const fps=stats.median?Math.round(1000/stats.median):'-';meter.textContent='장면/초 '+fps+' · 한 장면 '+(stats.work??'-')+'ms'+(stats.lite?' · 가벼운 화면':'')+(probe||found?'':detailText())+probeText();}catch(e){fail(e);}}
@@ -106,7 +108,7 @@ function settingsSection(){const host=document.getElementById('quickSettingsR114
  const g=host.querySelector(':scope>.r114-row');if(g)g.after(row);else host.appendChild(row);// R153: 그래픽 품질 바로 아래(휴대폰 간이설정에서도 접히지 않음)
  row.querySelectorAll('[data-r150-lite]').forEach(b=>b.onclick=()=>{prefs.lite=b.dataset.r150Lite;save();apply();row.querySelectorAll('[data-r150-lite]').forEach(x=>{const on=x===b;x.classList.toggle('active',on);x.setAttribute('aria-pressed',String(on));});});
  const b=row.querySelector('[data-r150-probe]'),k=row.querySelector('[data-r150-copy]');if(b)b.onclick=()=>{if(probe)probeStop();else probeStart();b.textContent=probe?'렉 원인 찾기 멈추기':'렉 원인 찾기(싸우면서 50초)';};
- if(k)k.onclick=()=>{const t=peek(()=>localStorage.getItem(FOUND),'')||'';Promise.resolve(peek(()=>navigator.clipboard.writeText(t),null)).then(()=>{k.textContent='복사했어요';},e=>{k.textContent='복사하지 못했어요. 왼쪽 위 결과를 사진으로 찍어 주세요';fail(e);});};
+ if(k)k.onclick=()=>{const t=peek(()=>localStorage.getItem(FOUND),'')||'';Promise.resolve(peek(()=>navigator.clipboard.writeText(t),null)).then(()=>{k.textContent='복사했습니다';},e=>{k.textContent='복사하지 못했습니다. 왼쪽 위 결과를 사진으로 찍어 주세요';fail(e);});};
  const m=row.querySelector('[data-r150-meter]');const d=row.querySelector('[data-r150-detail]');m.onchange=()=>{probeStop();prefs.meter=m.checked;if(m.checked)works.length=0;else{prefs.detail=false;found=null;if(d)d.checked=false;clearDetail();}save();meterText();};
  if(d)d.onchange=()=>{prefs.detail=d.checked;clearDetail();if(d.checked){prefs.meter=m.checked=true;works.length=0;}save();meterText();};/* R159: 다시 켜면 옛 측정값을 버린다 */}
 try{css();apply();requestAnimationFrame(loop);

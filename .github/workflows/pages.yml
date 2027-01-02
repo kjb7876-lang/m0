@@ -3115,6 +3115,7 @@ jobs:
           node r96/qa/r4079/r4079-lag-probe-cpu-check.cjs
           node r96/qa/r4080/r4080-body-lod-cpu-check.cjs
           node r96/qa/r4081/r4081-veil-cpu-check.cjs
+          node r96/qa/r4082/r4082-wall-rims-cpu-check.cjs
           node r96/qa/r2097/r2097-cpu-check.cjs
           node r96/qa/r1700/r2091-split-draw-cpu-check.cjs
           node r96/qa/r1700/r2092-split-plan-cpu-check.cjs
