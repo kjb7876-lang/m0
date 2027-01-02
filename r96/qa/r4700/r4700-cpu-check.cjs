@@ -36,10 +36,11 @@ T('G',async()=>{const P=w=>w.soundProfiles;{const w=world();P(w).r546Atk_slayer=
  {const w=world();await w.go(.1);await settle();w.press(.35);w.S.last.heavy={lead:.1};await w.go(.5);ok(w.of(/^r4700Heavy$/).length===1&&w.of(/^attack$/).length===0,'G2 환도의 마무리 내려치기는 센 베기 소리',w.heard);}});
 
 T('B',async()=>{const bow=(L)=>{const w=world({hero:'hunter'});w.__STORYWORLD_HUNTER_CYCLE_R1364__={on:()=>true,inspect:()=>({lead:w.L||null})};w.inTick=()=>{if(w.L&&w.time>=w.L.rel)w.L=null;};w.shoot=()=>{w.sound('attack');if(L)w.L={req:w.time,rel:w.time+L};};return w;};
- {const w=bow(.12);await w.go(.1);await settle();const t=w.time-100;w.shoot();await w.go(.4);const a=w.of(/^attack$/);ok(a.length===1&&Math.abs(a[0][0]-t-.12)<=.025,'B1 시위 소리는 화살이 떠나는 때에 난다',[a,+(t+.12).toFixed(3)]);}
- {const w=bow(0);await w.go(.1);await settle();const t=w.time-100;w.shoot();await w.go(.2);const a=w.of(/^attack$/);ok(a.length===1&&a[0][0]-t<=.02,'B2 바로 나는 화살(2D)은 바로 난다',a);}
- {const w=bow(.12);await w.go(.1);await settle();for(let i=0;i<5;i++){w.shoot();await w.go(.39);}ok(w.of(/^attack$/).length===5,'B3 이어 쏘면 발마다 한 번',w.of(/^attack$/).length);}
- {const w=bow(.12);await w.go(.1);await settle();w.shoot();await w.go(.03);w.room={enemies:[]};await w.go(.4);ok(w.of(/^attack$/).length===0,'B4 방이 바뀌면 버린다');}});
+ {const w=bow(.12);await w.go(.1);await settle();const t=w.time-100;w.shoot();await w.go(.4);const a=w.of(/^(attack|r542Bow)$/);ok(a.length===1&&Math.abs(a[0][0]-t-.12)<=.025,'B1 시위 소리는 화살이 떠나는 때에 난다',[a,+(t+.12).toFixed(3)]);}
+ {const w=bow(0);await w.go(.1);await settle();const t=w.time-100;w.shoot();await w.go(.2);const a=w.of(/^(attack|r542Bow)$/);ok(a.length===1&&a[0][0]-t<=.02,'B2 바로 나는 화살(2D)은 바로 난다',a);}
+ {const w=bow(.12);await w.go(.1);await settle();for(let i=0;i<5;i++){w.shoot();await w.go(.39);}ok(w.of(/^(attack|r542Bow)$/).length===5,'B3 이어 쏘면 발마다 한 번',w.of(/^(attack|r542Bow)$/).length);}
+ {const w=bow(.12);await w.go(.1);await settle();w.shoot();await w.go(.03);w.room={enemies:[]};await w.go(.4);ok(w.of(/^(attack|r542Bow)$/).length===0,'B4 방이 바뀌면 버린다');}
+ {const w=bow(.12);w.soundProfiles.r542Bow=[{path:'bow.ogg',r1476:true}];w.soundProfiles.r787Atk_hunter=[{path:'seoha.ogg'}];await w.go(.1);await settle();const t=w.time-100;w.shoot();await w.go(.4);const a=w.of(/^r542Bow$/);ok(a.length===1&&w.of(/^attack$/).length===0&&Math.abs(a[0][0]-t-.12)<=.025,'B5 사용자가 준 활 소리(R1476)가 평타에 난다',w.heard);}});
 
 T('E',async()=>{const one=async(W,q={},a={},res)=>{const w=world();await w.go(.1);await settle();const e=foe(q);w.room.enemies=[e];w.result=res;const t0=w.time-100;e.attack=atk(W,a);await w.go(W+.8);return{w,hit:t0+W,e};};
  for(const[W,q,r]of[[.56,{},.075],[1.1,{},.13],[.64,{boss:true},.13]]){const{w,hit}=await one(W,q),s=w.of(/^r4128Swing/);ok(s.length===1,'E1 휘두르는 바람이 한 번: '+W,w.heard);const d=s[0]&&hit-(s[0][0]+r);ok(d>=.005&&d<=.07,'E2 바람이 닿기 .005~.07초 앞에 선다: '+W,+(d||0).toFixed(3));

@@ -25,16 +25,18 @@ function rise(b){const fs=b.sampleRate,w=Math.max(8,Math.round(fs*.005)),n=Math.
  for(let i=0;i<n;i++)if(e[i]>m)m=e[i];if(!(m>0))return 0;let i=0;while(e[i]<m*.36)i++;return i*w/fs;}
 function learn(kind){for(const r of G(()=>soundProfiles[kind],null)||[]){const p=r&&r.path;if(!p||stand.has(p))continue;stand.set(p,null);G(()=>Promise.resolve(audioBuffer(p)).then(b=>{if(b){stand.set(p,rise(b));stats.learned++;}else stand.delete(p);},()=>stand.delete(p)));}}
 /* 다음에 울릴 줄이 서는 때(초). 아직 못 쟀으면 fall */
-function riseOf(kind,fall){const rows=G(()=>soundProfiles[kind],null);if(!rows||!rows.length)return fall;const base=G(()=>window.__STORYWORLD_SFX_COMFORT__.aliases[kind],null)||kind,n=G(()=>soundSerial[base],0)||0,v=stand.get(rows[n%rows.length]?.path);return fin(v)?v:fall;}
+function riseOf(kind,fall){const rows=G(()=>soundProfiles[kind],null);if(!rows||!rows.length)return fall;const base=window.__STORYWORLD_SFX_COMFORT__?.aliases?.[kind]||kind,n=G(()=>soundSerial[base],0)||0,v=stand.get(rows[n%rows.length]?.path);return fin(v)?v:fall;}
 
 // ── 영웅 ──
 let plan=null,bow=null,inner=false;
 const say=(k,e)=>{const was=inner;inner=true;try{if(e)G(()=>window.__STORYWORLD_SOUND_SPACE_R4120__.at(e));return G(()=>sound(k)?.catch?.(()=>{}));}finally{inner=was;}};
+/* 사용자가 준 활 소리(R1476)는 평타에 쓰라고 올린 것인데, 먼저 있던 R787 이 평타를 제 소리로 바꿔 가로채 한 번도 나지 않았다 */
+const bowKind=()=>G(()=>soundProfiles.r542Bow[0].r1476,false)?'r542Bow':G(()=>soundProfiles.r787Atk_hunter.length,0)?'r787Atk_hunter':G(()=>soundProfiles.r542Bow.length,0)?'r542Bow':'attack';
 const atkKind=key=>{const k='r546Atk_'+key;return G(()=>soundProfiles[k].length,0)?k:'attack';};
-function hero(t){const S=SYNC(),w=G(()=>S.swing(),null),k=G(()=>String(player.hero),'');
- if(w&&G(()=>S.pending(),false)){if(!plan||plan.at!==w.at)plan={at:w.at,due:w.at+w.lead,key:w.hero,kind:w.heavy&&w.hero==='hwando'&&G(()=>soundProfiles.r4700Heavy.length,0)?'r4700Heavy':atkKind(w.hero),done:false,muted:false};
+function hero(t){const S=SYNC(),w=G(()=>S?.swing?.(),null),k=G(()=>String(player.hero),'');
+ if(w&&G(()=>S?.pending?.(),false)){if(!plan||plan.at!==w.at)plan={at:w.at,due:w.at+w.lead,key:w.hero,kind:w.heavy&&w.hero==='hwando'&&G(()=>soundProfiles.r4700Heavy.length,0)?'r4700Heavy':atkKind(w.hero),done:false,muted:false};
   if(!plan.done){const r=riseOf(plan.kind,.03),at=plan.due-r-(BLADE.has(plan.key)?RULE.blade:0);if(t>=at-.008){plan.done=true;stats.early++;say(plan.kind==='r4700Heavy'?plan.kind:'attack');}}}
- if(bow){const L=G(()=>BOW().inspect().lead,null);/* 부른 공격이 다 끝난 지금은 화살을 들고 있는지 알 수 있다 */if(bow.due===null)bow.due=L&&!L.skill&&L.rel>bow.from?L.rel:-1e9;if(bow.room!==G(()=>room,null)||t<bow.from-.01)bow=null;else if(t>=bow.due-riseOf(bow.kind,0)-.008||!L){bow=null;stats.bow++;say('attack');}}
+ if(bow){const L=G(()=>BOW().inspect().lead,null);/* 부른 공격이 다 끝난 지금은 화살을 들고 있는지 알 수 있다 */if(bow.due===null)bow.due=L&&!L.skill&&L.rel>bow.from?L.rel:-1e9;if(bow.room!==G(()=>room,null)||t<bow.from-.01)bow=null;else if(t>=bow.due-riseOf(bow.kind,0)-.008||!L){const q=bow.kind;bow=null;stats.bow++;say(q==='r542Bow'?q:'attack');}}
  if(k!==hero.was){hero.was=k;learn(atkKind(k));learn('r546Atk_ego');learn('r546Atk_persona');learn('r787Atk_hunter');learn('r542Bow');learn('r4700Heavy');}}
 /* 엔진이 닿는 순간에 부르는 공격 소리: 벌써 냈으면 한 번만 거른다 */
 const spent=()=>plan&&plan.done&&!plan.muted&&G(()=>SYNC().releasing(),false)===true&&G(()=>SYNC().swing().at,null)===plan.at;
@@ -51,7 +53,7 @@ function swing(e,heavy,t){while(recent.length&&t-recent[0]>=RULE.window)recent.s
 function foes(t){const list=G(()=>room.enemies,null);if(!Array.isArray(list)||quiet())return;const p=player;
  for(const e of list){const a=e&&e.attack;if(!a||!real(a)||!plain(e))continue;const d=Math.hypot(e.x-p.x,e.y-p.y);if(d>(major(e)?RULE.far:RULE.near))continue;
   let s=seen.get(e);if(!s||s.a!==a)seen.set(e,s={a,n:0,at:lands(e,a)});if(s.n>=s.at.length)continue;const W=s.at[s.n],heavy=major(e)||s.at[0]>=RULE.heavy,left=W-a.elapsed;
-  if(left<-.02){s.n++;continue;}if(s.n===0&&W<RULE.least)continue;
+  if(left>.7)continue;/* 아직 멀었다: 소리가 서는 때는 길어야 .6초 */if(left<-.02){s.n++;continue;}if(s.n===0&&W<RULE.least)continue;
   if(left<=riseOf('r4128Swing_'+(heavy?'h':'l'),heavy?.1:.07)+RULE.swing+.008){s.n++;swing(e,heavy,t);}}}
 /* 지금 막 때린 적: 닿는 때를 지나는 공격을 가진 가장 가까운 적 */
 function striker(){const list=G(()=>room.enemies,null);if(!Array.isArray(list))return null;const p=player;let best=null,bd=1e9;for(const e of list){const a=e&&e.attack;if(!real(a)||!plain(e)||!lands(e,a).some(W=>Math.abs(a.elapsed-W)<=RULE.same))continue;const d=Math.hypot(e.x-p.x,e.y-p.y);if(d<bd){bd=d;best=e;}}return best;}
@@ -70,10 +72,10 @@ const MATS=['flesh','metal','stone','wood','glass','shade'],DIR='assets/r4128/sf
 function apply(){if(!on||typeof soundProfiles==='undefined'||!soundProfiles)return;try{for(const m of MATS)soundProfiles['r4700Land_'+m]=[1,2].map(v=>({key:`r4700-land-${m}-${v}`,path:`${DIR}body-${m}-l${v}.ogg`,gain:.6,r541:true}));
   /* 사용자가 준 센 베기 소리(R1476): 두 손 대검인 슬레이어의 평타와 환도의 마무리 내려치기(R4096)에. 예전에는 슬레이어도 가벼운 칼 소리를 냈다 */const big=[1,2].map(v=>({key:`r4700-heavy-${v}`,path:`assets/r1476/sfx/heavy-${v}.ogg`,gain:.72,r541:true,r1476:true}));soundProfiles.r4700Heavy=big;if(soundProfiles.r546Atk_slayer?.every(q=>/r1476\/sfx\/light-/.test(q.path)))soundProfiles.r546Atk_slayer=big.map(q=>({...q}));
   if(soundProfiles.swMetal?.length)soundProfiles.r4700Metal=soundProfiles.swMetal.map(r=>({...r}));
-  const C=G(()=>window.__STORYWORLD_SFX_COMFORT__.aliases,null);if(C)for(const m of MATS)delete C['r4700Land_'+m];if(C)C.r4700Heavy='attack';}catch(e){fail(e);}}
+  const C=G(()=>window.__STORYWORLD_SFX_COMFORT__.aliases,null);if(C)for(const m of MATS)delete C['r4700Land_'+m];if(C){C.r4700Heavy='attack';C.r542Bow='attack';}}catch(e){fail(e);}}
 function heard(kind){/* true = 이 소리는 내지 않는다 */
  if(ATK.test(kind)){if(spent()){plan.muted=true;stats.muted++;return true;}
-  if(G(()=>player.hero,'')==='hunter'&&!bow&&G(()=>BOW().on(),false)){bow={from:T(),due:null,room:G(()=>room,null),kind:G(()=>soundProfiles.r542Bow.length,0)?'r542Bow':'attack'};return true;}
+  if(G(()=>player.hero,'')==='hunter'&&!bow&&G(()=>BOW().on(),false)){bow={from:T(),due:null,room:G(()=>room,null),kind:bowKind()};return true;}
   return false;}
  if(METAL.test(kind)){const e=striker();if(e){strikeNow={e,t:T()};stats.metal++;return true;}
   const list=G(()=>room.enemies,null)||[];if(list.some(e=>e&&(e.rangedWindup>0||e.lastAttackKind==='ranged')&&plain(e))){stats.thrown++;say('r4128Swing_l');return true;}
