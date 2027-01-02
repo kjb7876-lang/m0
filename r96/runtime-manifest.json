@@ -37029,8 +37029,8 @@
     },
     {
       "path": "assets/r1590/ep1b08-boss-hotel-chairman.glb",
-      "bytes": 802804,
-      "sha256": "cf37c0e7cbfd89de112f24ad4ee0188ad07fdb3f17657a0165e455e6d1d8a5ef"
+      "bytes": 802624,
+      "sha256": "b30bc1d07b11409b22573e7173b059f2334b4ca331d6b72379024f5f7dfbaa09"
     },
     {
       "path": "assets/r1590/ep1b08-boss-kang-jaeheon.glb",
@@ -37074,8 +37074,8 @@
     },
     {
       "path": "assets/r1590/kair01-first-command-core.glb",
-      "bytes": 1062800,
-      "sha256": "8716e58b16576991f8693884805e7630e22e78c698a424b392efc2224963d0bc"
+      "bytes": 1062888,
+      "sha256": "c87854499d1d2e8d029214db81f58d4534637994fdddadd0d87bcf18415db2e4"
     },
     {
       "path": "assets/r1590/kair02-arbelia-tampered.glb",
@@ -37199,8 +37199,8 @@
     },
     {
       "path": "assets/r1590/last302-puppet-mist.glb",
-      "bytes": 957544,
-      "sha256": "e0615435b4c24d267efa8de659ea7fc3f2e1ba60260da219cee4dc44690fd8be"
+      "bytes": 957376,
+      "sha256": "42d43c698baf274873ee4171f3e5624545856c7631a0551ee690cca26017fea1"
     },
     {
       "path": "assets/r1590/last303-bulmyeongwi.glb",
@@ -106064,8 +106064,8 @@
     },
     {
       "path": "boss3d-beat-r2655.js",
-      "bytes": 25462,
-      "sha256": "5d79e049377e24bfbf991fc1ba7ccd89660a398517a635626e607d5337ec55bf"
+      "bytes": 25498,
+      "sha256": "8bbabfe87d5551d85560d6e2b51f1aad2ead5fee3f4ff04d0d57c1782e037b48"
     },
     {
       "path": "boss3d-kinds-a.js",
@@ -110789,7 +110789,7 @@
     }
   ],
   "fileCount": 22157,
-  "totalBytes": 3145169131,
+  "totalBytes": 3145168907,
   "webHTMLSha256": "1521fa557ff78636a626aabdb785dd131a46e2082dc63d820996e64514968e12",
   "largest": [
     {
