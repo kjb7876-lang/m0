@@ -17,12 +17,14 @@ def hero(d):
     for r in d['runs']:
         log,fr=r['log'],r['frames'];plays=[(t,x) for t,k,x in log if k=='play']
         shots=[t for t,k,x in log if k=='shot' and x['f']];hits=[t for t,k,x in log if k=='hit' and x['e']]
-        press=[t for t,k,x in log if k=='press']
+        press=[t for t,k,x in log if k=='press'];direct=[t for t,k,x in log if k=='direct'];calls=[t for t,k,x in log if k=='call' and x=='attack'];rel=[x for t,k,x in log if k=='rel']
+        press=[p for p in press if p not in direct] or press  # 확률 기술 따위로 바로 친 것은 따로 센다
         atk=[(t+x['d']+x['peak'],t,x) for t,x in plays if ATK.match(x['k'])];imp=[(t+x['d']+x['peak'],t,x) for t,x in plays if HIT.match(x['k'])]
         rows=[]
         for i,p in enumerate(press):
             e=press[i+1] if i+1<len(press) else p+.6
-            go=[t for t in (shots or hits) if p-1e-6<=t<e];v=[(f[1],f[0]) for f in fr if p<=f[0]<min(e,p+.5)]
+            # 닿는(떠나는) 때 = 엔진이 공격 소리를 부른 마지막 때(맞춤이 피해와 함께 부른다). 헌터는 화살이 놓이는 때
+            go=[t for t in rel if p-1e-6<=t<e] or [t for t in calls if p-1e-6<=t<e-1e-6][-1:] or [p];v=[(f[1],f[0]) for f in fr if p<=f[0]<min(e,p+.5)]
             a=[q for q in atk if p-1e-6<=q[1]<e+.02];h=[q for q in imp if p<=q[1]<e+.3];hh=[t for t in hits if p<=t<e+.5]
             top=max(v) if v else (0,None)
             rows.append(dict(p=p,go=go[0]-p if go else None,v=top[1]-p if top[1] and top[0]>0 else None,a=a[0][0]-p if a else None,n=len(a),a0=a[0][1]-p if a else None,hit=hh[0] if hh else None,imp=(h[0][0]-hh[0]) if h and hh else None,k=a[0][2]['k'] if a else '-'))

@@ -62,10 +62,10 @@ if(MODE==='hero')for(const hero of LIST.split(',')){const {cx,p}=await open();tr
   const foe=x=>x.hp>0&&!x.boss&&!x.midboss,e=room.enemies.find(x=>foe(x)&&x.r1231?.lean==='melee')??room.enemies.find(foe);K.e=e;room.enemies=[e];const far=/hunter|gunner|michaela|seoha|lauren/.test(h)?3.4:1.5;let away=0;
   const hold=()=>{e.hp=e.maxHp=1e8;e.damage=0;e.speed=0;e.attack=null;e.rangedWindup=0;e.cd=9;player.hp=player.maxHp;player.mp=player.maxMp;player.moving=false;route.length=0;auto=false;guide=false;
    if(away){e.x=player.x+40;e.y=player.y;return;}if(hold.at&&clearLine(player,{x:player.x+hold.at[0],y:player.y+hold.at[1]})){e.x=player.x+hold.at[0];e.y=player.y+hold.at[1];return;}for(const d of [[far,0],[0,far],[-far,0],[0,-far]])if(!blocked(player.x+d[0],player.y+d[1],.3)){hold.at=d;e.x=player.x+d[0];e.y=player.y+d[1];if(clearLine(player,e))break;}};
-  const cap=()=>{K.g=K.g&&K.g.parent?K.g:K.find(new RegExp('^r1305-.*-3d-model$'));const q=K.pose(K.g),s=window.__STORYWORLD_HIT_SYNC_R1552__.swing();return [q?.[0]??-1,q?.[1]??'',s?+s.at.toFixed(3):0,+time.toFixed(3)];};
+  const cap=()=>{K.g=K.g&&K.g.parent?K.g:K.find(new RegExp('^r1305-.*-3d-model$'));const q=K.pose(K.g),s=window.__STORYWORLD_HIT_SYNC_R1552__.swing();try{const L=window.__STORYWORLD_HUNTER_CYCLE_R1364__.inspect().lead;if(L&&L.rel!==K.rel){K.rel=L.rel;K.put('rel',+(L.rel-time+K.at).toFixed(3));}}catch(_){}return [q?.[0]??-1,q?.[1]??'',s?+s.at.toFixed(3):0,+time.toFixed(3)];};
   K.install();const res=[];const go=async(tag,sec,act)=>{const f=await K.run(sec,(i,t)=>{hold();act(i,t);},cap);res.push(K.take({tag,f}));};
   await go('warm',1,()=>{player.attackCD=9;});player.attackCD=0;
-  if(window.__FILM)K.film=[];await go('chain',4.5,()=>{if(player.attackCD<=0){target=e.id;const t=time;basicAttack(true);K.put('press',+(t).toFixed(3));}});
+  if(window.__FILM)K.film=[];await go('chain',4.5,()=>{if(player.attackCD<=0){target=e.id;const t=time;const was=[player.skillAnim,player.ultimateAnim,player.dashAnim,+!!player.guard].map(v=>+(+v||0).toFixed(3)),seen=window.__STORYWORLD_HWANDO3D_R1302__.inspect();basicAttack(true);K.put('press',+(t).toFixed(3));if(!window.__STORYWORLD_HIT_SYNC_R1552__.pending())K.put('direct',[...was,String(seen.shown),seen.hero]);}});
   if(K.film)return {hero:h,film:[K.film,await K.finish()],names:K.names(),runs:res};
   away=1;await go('miss',2.5,()=>{if(player.attackCD<=0){basicAttack(true);K.put('press',+time.toFixed(3));}});away=0;
   await go('rest',1,()=>{player.attackCD=9;});player.attackCD=0;
