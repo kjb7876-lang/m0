@@ -48,7 +48,7 @@ const chief=e=>!!e&&!e.r61Clone&&!e.r61Summoned&&(!!(e.boss||e.midboss||e.miniBo
 // ── 한 대 ──
 let blows=new WeakMap(),due=new Map(),home=null,face=null,mat=null,size=0,high=0,hurtAt=-9,slamAt=-9,owed=0,camAt=-9;const slow={left:0,k:1},clock={game:0,dt:0};
 /* 이 보스를 그리는 새 3D 몸(없으면 null): 큰 동작 중인지와 몸키를 읽는다 */
-function bodyOf(e){const B=B3();return G(()=>{for(const k in B.kinds){const L=B.live(k);if(L&&L.eid===String(e.id))return{big:!!L.big,fit:+B.rig.kind(k)?.fit||0};}return null;},null);}
+function bodyOf(e){const B=B3();return G(()=>{/* 같은 보스가 여럿일 때(R4618) */const M=B.body?.(e);if(M)return{big:!!M.big,fit:+B.rig.kind(M.id)?.fit||0};for(const k in B.kinds){const L=B.live(k);if(L&&L.eid===String(e.id))return{big:!!L.big,fit:+B.rig.kind(k)?.fit||0};}return null;},null);}
 const away=(e,p)=>{const x=e.x-p.x,y=e.y-p.y,d=Math.hypot(x,y);return d>1e-6?[x/d,y/d]:[Math.SQRT1_2,Math.SQRT1_2];};
 const slowmo=(k,s)=>{if(slow.left<s){slow.k=k;slow.left=s;}};
 function struck(e){const t=T(),p=P(),C=RULE;if(!p)return;let F=blows.get(e);if(!F)blows.set(e,F={at:-9,deepAt:-9,n:0});if(t-F.at<C.gap&&t>=F.at)return;F.n=t-F.at<=C.link&&t>=F.at?F.n+1:1;F.at=t;stats.cuts++;
