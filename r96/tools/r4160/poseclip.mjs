@@ -41,7 +41,7 @@ const TUBE=MOD.tube;let TV='S';const TB={};function tube(o,sd,to){const L=TUBE[s
  if(cap){let a=q.a[0]-B.d[0]+r;a=Math.atan2(Math.sin(a),Math.cos(a))*.92;const u=B.c[0],x=u[0]-S[0],y=u[1]-S[1],C=Math.cos(a),E9=Math.sin(a);o[cap+'/translation']=[S[0]+C*x-E9*y,S[1]+E9*x+C*y,u[2]];o[cap+'/rotation']=spin(B.c[1],a/DG);}}
 /* 보는 사람 쪽으로 뻗어 짧게 그려진 팔(R4635): MOD.stub = {R:[그림…],L:[그림…],turn:몫} 이면 그 그림에서는 팔꿈치를 펴지 않는다. 그려진 팔을 turn 몫만큼만 돌리고 아래팔과 손을 그 길로 늘여 옮긴다(펴면 소매가 어깨 위로 솟고 손이 떨어져 보인다) */
 let SET9=[];const stubOn=sd=>MOD.stub?.[sd]?.some(x=>SET9.includes(x));
-function stub(o,[A,F,H],to){put(o);const s=at(A),h=at(H),f=at(F),wrp=x=>Math.atan2(Math.sin(x),Math.cos(x)),d=wrp(Math.atan2(to[1]-s[1],to[0]-s[0])-Math.atan2(h[1]-s[1],h[0]-s[0]));
+function stub(o,[A,F,H],to){put(o);const s=at(A),h=at(H);if(!MOD.stub.turn)return;/* turn 0: 그린 그대로 둔다(R4638) */const f=at(F),wrp=x=>Math.atan2(Math.sin(x),Math.cos(x)),d=wrp(Math.atan2(to[1]-s[1],to[0]-s[0])-Math.atan2(h[1]-s[1],h[0]-s[0]));
  o[A+'/rotation']=spin(o[A+'/rotation'],d*(MOD.stub.turn??.5)/DG);put(o);const set=(b,v)=>{const M=W(N[b].getParentNode().getName()),k=M[0]*M[0]+M[1]*M[1],x=v[0]-M[12],y=v[1]-M[13],t=o[b+'/translation']||rest[b].translation;o[b+'/translation']=[(M[0]*x+M[1]*y)/k,(M[4]*x+M[5]*y)/k,t[2]];put(o);};
  const u=Math.min(1,Math.hypot(f[0]-s[0],f[1]-s[1])/Math.max(.05,Math.hypot(h[0]-s[0],h[1]-s[1])));set(F,[s[0]+(to[0]-s[0])*u,s[1]+(to[1]-s[1])*u]);set(H,to);}
 function arm(o,sd,to){if(TUBE)return tube(o,sd,to);if(stubOn(sd))return stub(o,RIG[sd],to);/* 어깨와 팔꿈치를 풀어 손을 그 자리에. flex = 팔꿈치를 가장 많이 접는 도(R4476): 손이 어깨에 너무 가까우면 그만큼 밀어낸다 */limb(o,RIG[sd],to,MOD.flex);}
