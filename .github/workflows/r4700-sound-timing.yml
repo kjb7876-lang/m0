@@ -17,8 +17,9 @@ jobs:
       fail-fast: false
       max-parallel: 8
       matrix:
-        part: [hero-a, hero-b, hero-c, hero-d, mob-a, mob-b]
-        mode: ['off', 'on']
+        # 가지 이름 끝이 heroes 면 영웅만, mobs 면 적만, film 이면 영상만 만든다
+        part: ${{ fromJSON(endsWith(github.ref, 'heroes') && '["hero-a","hero-b","hero-c","hero-d"]' || endsWith(github.ref, 'mobs') && '["mob-a","mob-b"]' || endsWith(github.ref, 'film') && '["film-a","film-b"]' || '["hero-a","hero-b","hero-c","hero-d","mob-a","mob-b"]') }}
+        mode: ${{ fromJSON(endsWith(github.ref, 'film') && '["both"]' || '["off","on"]') }}
     runs-on: ubuntu-22.04
     timeout-minutes: 45
     steps:
@@ -52,6 +53,7 @@ jobs:
           sleep 2
           O="$RUNNER_TEMP/r4700/${{ matrix.part }}-${{ matrix.mode }}"
           export INIT='{"storyworld.r4700.strike":"${{ matrix.mode }}"}'
+          case "${{ matrix.part }}" in film-*) command -v ffmpeg >/dev/null || sudo apt-get install -y -q ffmpeg;; esac
           . r96/qa/r4700/parts.sh
           run "${{ matrix.part }}" "$O" 2>&1 | tee "$O.txt"
       - name: Keep evidence

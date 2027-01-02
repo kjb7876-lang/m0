@@ -46,29 +46,32 @@ const TOOL=()=>{const X=window.__EX,rest=ms=>new Promise(r=>X.R.st(r,ms)),DT=1/6
  K.reset=()=>{K.log=[];K.frames=[];prev=null;};
  /* 한 걸음: act(i,t) → tick → draw → 기록 */
  K.run=async(sec,act,cap)=>{const ac=X.ctx,N=Math.round(sec*60);if(!K.base){X.on();K.n=0;K.base=true;await new Promise(r=>{ac.__suspend(DT).then(()=>{K.n=1;r();});K.render=ac.startRendering();});}
-  let fail=null;for(let i=0;i<N;i++){K.at=K.n*DT;try{X.to(K.at*1000);if(modal)closePanel(true);if(storyScene)for(let j=0;j<160&&storyScene;j++)advanceScene();act(i,i*DT);tick(DT);draw();K.frames.push([T(),...(cap()||[])]);}catch(e){fail=String(e.stack).slice(0,300);break;}
+  let fail=null;for(let i=0;i<N;i++){K.at=K.n*DT;try{X.to(K.at*1000);if(modal)closePanel(true);if(storyScene)for(let j=0;j<160&&storyScene;j++)advanceScene();act(i,i*DT);tick(DT);draw();K.frames.push([T(),...(cap()||[])]);if(K.film&&K.n%2===0){const g=window.__STORYWORLD_PHASE1__.controller.state.three.renderer.domElement,c=K.cv||=Object.assign(document.createElement('canvas'),{width:400,height:226});c.getContext('2d').drawImage(g,0,0,400,226);K.film.push([T(),c.toDataURL('image/jpeg',.82)]);}}catch(e){fail=String(e.stack).slice(0,300);break;}
    let z=0;for(let k=0;k<400;k++){await rest(0);if(X.busy>0){z=0;continue;}if(++z>=2)break;}
    await new Promise(r=>{ac.__suspend((K.n+1)*DT).then(()=>{K.n++;r();});ac.__resume();});}
   return fail;};
+ /* 남은 소리까지 다 그려 받는다 */K.finish=async()=>{X.ctx.__resume();const b=await K.render,o=[];for(let c=0;c<2;c++){const u=new Uint8Array(b.getChannelData(c).buffer.slice(0));let t='';for(let i=0;i<u.length;i+=32768)t+=String.fromCharCode.apply(null,u.subarray(i,i+32768));o.push(btoa(t));}return o;};
  K.take=x=>{const r={...x,log:K.log,frames:K.frames};K.reset();return r;};};
 const out=[];const save=()=>fs.writeFileSync(OUT,JSON.stringify(out));
 /* 결과물 저장소에 못 닿는 곳에서도 읽게 기록에 눌러 적는다: R4700DATA <번호> <조각> */let part=0;const tolog=o=>{if(process.env.LOG_DATA!=='1')return;const z=zlib.gzipSync(JSON.stringify(o),{level:9}).toString('base64');part++;for(let i=0;i<z.length;i+=12000)console.log('R4700DATA',part,z.slice(i,i+12000));};
 if(MODE==='hero')for(const hero of LIST.split(',')){const {cx,p}=await open();try{await go(p,process.env.ZONE||'last302');
  await p.evaluate(async h=>{player.hero=h;refreshIcons?.();player.hp=player.maxHp=99999;window.__STORYWORLD_HWANDO3D_R1302__.set(true);window.__STORYWORLD_CHEAT777__?.deactivate?.();try{await unlockAudio();}catch(_){}},hero);
  await p.waitForFunction(h=>{if(modal)closePanel(true);const i=window.__STORYWORLD_HWANDO3D_R1302__.inspect();return i.shown&&i.hero===h;},hero,{timeout:120000,polling:200}).catch(()=>lg(hero,'3D 안 보임'));await p.waitForTimeout(6000);
- await p.evaluate(TOOL);const r=await p.evaluate(async h=>{const K=window.__K,X=window.__EX;window.requestAnimationFrame=()=>0;await new Promise(r=>X.R.st(r,300));let sd=7;Math.random=()=>{sd=(sd+0x6D2B79F5)>>>0;let t=sd;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return ((t^t>>>14)>>>0)/4294967296;};
+ await p.evaluate(TOOL);await p.evaluate(v=>{window.__FILM=v;},process.env.FILM==='1');const r=await p.evaluate(async h=>{const K=window.__K,X=window.__EX;window.requestAnimationFrame=()=>0;await new Promise(r=>X.R.st(r,300));let sd=7;Math.random=()=>{sd=(sd+0x6D2B79F5)>>>0;let t=sd;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return ((t^t>>>14)>>>0)/4294967296;};
   const foe=x=>x.hp>0&&!x.boss&&!x.midboss,e=room.enemies.find(x=>foe(x)&&x.r1231?.lean==='melee')??room.enemies.find(foe);K.e=e;room.enemies=[e];const far=/hunter|gunner|michaela|seoha|lauren/.test(h)?3.4:1.5;let away=0;
   const hold=()=>{e.hp=e.maxHp=1e8;e.damage=0;e.speed=0;e.attack=null;e.rangedWindup=0;e.cd=9;player.hp=player.maxHp;player.mp=player.maxMp;player.moving=false;route.length=0;auto=false;guide=false;
    if(away){e.x=player.x+40;e.y=player.y;return;}if(hold.at&&clearLine(player,{x:player.x+hold.at[0],y:player.y+hold.at[1]})){e.x=player.x+hold.at[0];e.y=player.y+hold.at[1];return;}for(const d of [[far,0],[0,far],[-far,0],[0,-far]])if(!blocked(player.x+d[0],player.y+d[1],.3)){hold.at=d;e.x=player.x+d[0];e.y=player.y+d[1];if(clearLine(player,e))break;}};
   const cap=()=>{K.g=K.g&&K.g.parent?K.g:K.find(new RegExp('^r1305-.*-3d-model$'));const q=K.pose(K.g),s=window.__STORYWORLD_HIT_SYNC_R1552__.swing();return [q?.[0]??-1,q?.[1]??'',s?+s.at.toFixed(3):0,+time.toFixed(3)];};
   K.install();const res=[];const go=async(tag,sec,act)=>{const f=await K.run(sec,(i,t)=>{hold();act(i,t);},cap);res.push(K.take({tag,f}));};
-  await go('warm',1,()=>{player.attackCD=9;});
-  await go('chain',4.5,()=>{if(player.attackCD<=0){target=e.id;const t=time;basicAttack(true);K.put('press',+(t).toFixed(3));}});
+  await go('warm',1,()=>{player.attackCD=9;});player.attackCD=0;
+  if(window.__FILM)K.film=[];await go('chain',4.5,()=>{if(player.attackCD<=0){target=e.id;const t=time;basicAttack(true);K.put('press',+(t).toFixed(3));}});
+  if(K.film)return {hero:h,film:[K.film,await K.finish()],names:K.names(),runs:res};
   away=1;await go('miss',2.5,()=>{if(player.attackCD<=0){basicAttack(true);K.put('press',+time.toFixed(3));}});away=0;
   await go('rest',1,()=>{player.attackCD=9;});player.attackCD=0;
   {const b0=basicAttack;let cut=0;await go('fast',3,()=>{if(player.attackCD>.02&&cut!==player.combo&&!window.__STORYWORLD_HIT_SYNC_R1552__.pending()){cut=player.combo;player.attackCD*=.55;}if(player.attackCD<=0){target=e.id;b0(true);K.put('press',+time.toFixed(3));}});}
   for(const s of ['q','w','e','r'])await go('skill-'+s,2.6,i=>{player.attackCD=9;if(i===6){player.specialCD=0;if(player.storyWER?.ready)for(const k in player.storyWER.ready)player.storyWER.ready[k]=0;K.put('cast',s);try{s==='q'?special():window.__STORYWORLD_WER__.cast(s);}catch(x){K.put('err',String(x).slice(0,120));}}});
   return {hero:h,names:K.names(),runs:res,sync:window.__STORYWORLD_HIT_SYNC_R1552__.inspect()};},hero);
+ if(r.film){const d=`${OUT}.${hero}`;fs.mkdirSync(d,{recursive:true});r.film[0].forEach(([t,u],i)=>fs.writeFileSync(`${d}/${String(i).padStart(4,'0')}.jpg`,Buffer.from(u.split(',')[1],'base64')));['L','R'].forEach((c,i)=>fs.writeFileSync(`${d}/${c}.f32`,Buffer.from(r.film[1][i],'base64')));fs.writeFileSync(`${d}/at.txt`,String(r.film[0][0][0]));delete r.film;}
  r.errs=p.errs;out.push(r);save();tolog(r);lg(hero,r.names.slice(0,4).join(' '),r.runs.map(x=>x.tag+':'+x.frames.length+(x.f?' '+x.f:'')).join(' | '),p.errs.slice(0,2));}catch(x){lg('실패',hero,String(x).slice(0,400));out.push({hero,fail:String(x).slice(0,400)});save();}await cx.close();}
 else for(const zone of LIST.split(',')){const {cx,p}=await open();try{await go(p,zone);await p.evaluate(async h=>{player.hero=h;refreshIcons?.();window.__STORYWORLD_CHEAT777__?.deactivate?.();try{await unlockAudio();}catch(_){}},'hwando');await p.waitForTimeout(3000);await p.evaluate(TOOL);
  const L=await p.evaluate(async max=>{window.requestAnimationFrame=()=>0;const K=window.__K,X=window.__EX;await new Promise(r=>X.R.st(r,300));let sd=7;Math.random=()=>{sd=(sd+0x6D2B79F5)>>>0;let t=sd;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return ((t^t>>>14)>>>0)/4294967296;};

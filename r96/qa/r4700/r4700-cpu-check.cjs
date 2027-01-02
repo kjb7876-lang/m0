@@ -11,7 +11,7 @@ const buf=(rise,sr=8000,len=.5)=>{const d=Float32Array.from({length:Math.round(l
 const RISES={'hw.ogg':.03,'seoha.ogg':.13,'swing-l1.ogg':.075,'swing-h1.ogg':.13,'bow.ogg':.005};
 function world(o={}){const load=[],timers=[];const W={console,Math,Number,JSON,Object,Array,Map,Set,WeakMap,WeakSet,Float32Array,Promise,String,Boolean,Error,isFinite,queueMicrotask,localStorage:{getItem:k=>k==='storyworld.r4700.strike'&&o.off?'off':null,setItem(){}},document:{readyState:'loading',hidden:false},
   setTimeout:f=>{timers.push(f);return 1;},addEventListener:(k,f)=>{if(k==='load')load.push(f);},time:100,started:true,modal:null,loading:false,room:{enemies:[]},projectiles:[],player:{x:0,y:0,hp:100,hero:o.hero||'hwando'},settings:{sound:true},soundSerial:{},setupAudio(){},heard:[],
-  soundProfiles:{attack:[{path:'hw.ogg'}],r546Atk_hwando:[{path:'hw.ogg'}],r546Atk_seoha:[{path:'seoha.ogg'}],r542Bow:[{path:'bow.ogg'}],r4128Swing_l:[{path:'swing-l1.ogg'}],r4128Swing_h:[{path:'swing-h1.ogg'}],swMetal:[{path:'m.ogg'}]}};
+  soundProfiles:{attack:[{path:'hw.ogg'}],r546Atk_hwando:[{path:'hw.ogg'}],r546Atk_seoha:[{path:'seoha.ogg'}],r542Bow:[{path:'bow.ogg'}],r4128Swing_l:[{path:'swing-l1.ogg'}],r4128Swing_h:[{path:'swing-h1.ogg'}],...Object.fromEntries(['flesh','metal','wood','stone'].map(m=>['r4131Blow_'+m,[{path:'b.ogg'}]])),swMetal:[{path:'m.ogg'}]}};
  W.audioBuffer=async p=>buf(RISES[p]??.01);W.sound=k=>{W.heard.push([+(W.time-100).toFixed(3),k]);return Promise.resolve();};
  W.hurt=(v,s)=>W.result??'hit';
  const S=W.S={pend:null,last:null,rel:false};W.__STORYWORLD_HIT_SYNC_R1552__={pending:()=>!!S.pend,releasing:()=>S.rel,swing:()=>S.last&&{...S.last}};
@@ -46,6 +46,7 @@ T('E',async()=>{const one=async(W,q={},a={},res)=>{const w=world();await w.go(.1
   ok(w.of(/^swMetal$/).length===0,'E3 영웅의 쇳소리를 빌려 쓰지 않는다: '+W);const l=w.of(/^r4700Land_|^r4131Blow_/);ok(l.length===1&&Math.abs(l[0][0]-hit)<=.02,'E4 맞으면 닿는 때에 몸의 소리가 난다: '+W,l);}
  {const{w}=await one(.6,{far:true});ok(w.of(/Land_|Blow_|swMetal/).length===0&&w.of(/^r4128Swing/).length===1,'E5 빗나가면 바람 소리만 난다',w.heard);}
  for(const r of['parried','invulnerable','missed','ignored','blocked']){const{w}=await one(.6,{},{},r);ok(w.of(/Land_|Blow_/).length===0,'E6 막거나 피하면 닿는 소리가 없다: '+r);}
+ {const v=(await one(1.1,{boss:true,far:true},{r4093:{move:'crush'}})).w;ok(v.of(/^r4131Blow_stone$/).length===1,'E5b 보스의 내려찍기가 빗나가면 땅을 친다',v.heard);const u=(await one(1.1,{boss:true,far:true},{r4093:{move:'sweep'}})).w;ok(u.of(/Blow_|Land_/).length===0,'E5c 휘두른 것이 빗나가면 바람뿐',u.heard);}
  {const{w}=await one(.6,{mat:'stone'});ok(w.of(/^r4700Land_stone$/).length===1,'E7 몸의 재질을 따른다');const v=(await one(.6,{boss:true,mat:'wood'})).w;ok(v.of(/^r4131Blow_wood$/).length===1,'E8 보스는 둔한 타격');}
  {const{w,hit}=await one(.8,{boss:true},{r4093:{again:.5},at:[.8,1.3]}),s=w.of(/^r4128Swing/);ok(s.length===2&&Math.abs(s[1][0]-s[0][0]-.5)<=.02,'E9 두 번 치는 보스는 바람도 두 번',s);void hit;}
  {const w=world();await w.go(.1);await settle();const e=foe();w.room.enemies=[e];e.attack=atk(.6);await w.go(.3);e.attack=null;await w.go(1);ok(w.heard.length===0,'E10 끊긴 공격은 조용하다',w.heard);}

@@ -57,8 +57,13 @@ function foes(t){const list=G(()=>room.enemies,null);if(!Array.isArray(list)||qu
 function striker(){const list=G(()=>room.enemies,null);if(!Array.isArray(list))return null;const p=player;let best=null,bd=1e9;for(const e of list){const a=e&&e.attack;if(!real(a)||!plain(e)||!lands(e,a).some(W=>Math.abs(a.elapsed-W)<=RULE.same))continue;const d=Math.hypot(e.x-p.x,e.y-p.y);if(d<bd){bd=d;best=e;}}return best;}
 const MISS=new Set(['ignored','invulnerable','parried','missed','blocked',false]);/* melee-hitfx-r1340 과 같은 셈 */
 const ownerOf=s=>{if(!s||typeof s!=='object')return null;const list=G(()=>room.enemies,null)||[];if(list.includes(s))return s;const id=s.owner??s.ownerId;return id===undefined?null:list.find(e=>e&&e.id===id)||null;};
+const body=k=>G(()=>soundProfiles[k].length,0)?k:'r4700Metal';/* 그 재질의 소리가 없는 판에서도 조용해지지 않게 */
 let landAt=-1e9;
-function landed(e){const t=T();if(t<landAt)landAt=-1e9;if(t-landAt<RULE.land)return;landAt=t;stats.lands++;const m=G(()=>WEIGHT().pure.materialOf(e),'flesh');say(major(e)?'r4131Blow_'+(m==='flesh'||m==='metal'||m==='wood'?m:'stone'):'r4700Land_'+m,e);}
+function landed(e){const t=T();if(t<landAt)landAt=-1e9;if(strikeNow&&strikeNow.e===e)strikeNow=null;if(t-landAt<RULE.land)return;landAt=t;stats.lands++;const m=G(()=>WEIGHT().pure.materialOf(e),'flesh');say(body(major(e)?'r4131Blow_'+(m==='flesh'||m==='metal'||m==='wood'?m:'stone'):'r4700Land_'+m),e);}
+
+/* 보스가 내려찍은 것이 빗나가면 땅을 친다. 그 밖의 헛침은 바람 소리뿐 */
+const SLAM=/^(crush|chop|slam|stomp)/;
+function missed(){const s=strikeNow;if(!s)return;strikeNow=null;stats.misses++;const a=s.e.attack;if(major(s.e)&&s.e.hp>0&&SLAM.test(String(a?.r4093?.move||'')))say(body('r4131Blow_stone'),s.e);}
 
 // ── 잇기 ──
 const MATS=['flesh','metal','stone','wood','glass','shade'],DIR='assets/r4128/sfx/';
@@ -77,7 +82,7 @@ function heard(kind){/* true = 이 소리는 내지 않는다 */
 function install(){
  if(typeof sound==='function'){const b=sound;sound=function(kind,...a){if(!inner&&typeof kind==='string')try{if(heard(kind))return Promise.resolve();}catch(e){fail(e);}return b.call(this,kind,...a);};}
  if(typeof hurt==='function'){const b=hurt;hurt=function(v,src,...a){const r=b.call(this,v,src,...a);try{if(r!==undefined&&!MISS.has(r)||r===undefined&&v>0){const e=ownerOf(src),q=e&&e.attack;if(q&&real(q)&&plain(e)&&!src.r61Shot&&!G(()=>projectiles.includes(src),false)&&lands(e,q).some(W=>Math.abs(q.elapsed-W)<=.35))landed(e);}}catch(e){fail(e);}return r;};}
- if(typeof tick==='function'){const b=tick;tick=function(...a){const r=b.apply(this,a);try{const t=T();hero(t);foes(t);}catch(e){fail(e);}return r;};for(const k of Object.keys(b))try{tick[k]=b[k];}catch(_){}}
+ if(typeof tick==='function'){const b=tick;tick=function(...a){const r=b.apply(this,a);try{const t=T();hero(t);foes(t);missed();}catch(e){fail(e);}return r;};for(const k of Object.keys(b))try{tick[k]=b[k];}catch(_){}}
  apply();learn('r4128Swing_l');learn('r4128Swing_h');}
 if(on){apply();if(typeof setupAudio==='function'){const b=setupAudio;setupAudio=function(){const r=b.apply(this,arguments);apply();stand.clear();hero.was=null;return r;};}
  const go=()=>{try{install();}catch(e){fail(e);}};if(document.readyState==='complete')go();else addEventListener('load',()=>setTimeout(go,0),{once:true});}

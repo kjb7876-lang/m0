@@ -4,6 +4,8 @@ run(){ P=r96/qa/r4700/probe.mjs; case "$1" in
  hero-b) LEN=60 timeout 2400 node $P hero hunter,gunner "$2.json";;
  hero-c) LEN=60 timeout 2400 node $P hero neon,lauren "$2.json";;
  hero-d) LEN=60 timeout 2400 node $P hero michaela,seoha "$2.json";;
+ film-a) timeout 2400 bash r96/qa/r4700/film.sh hwando,slayer "$2";;
+ film-b) timeout 2400 bash r96/qa/r4700/film.sh hunter,seoha "$2";;
  mob-a) timeout 2400 node $P mob dist00,dist02,last302 "$2.json";;
  mob-b) timeout 2400 node $P mob ep1a08,ep1b03,cult01 "$2.json";;
 esac; }
