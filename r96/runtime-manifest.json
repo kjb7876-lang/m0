@@ -36869,8 +36869,8 @@
     },
     {
       "path": "assets/r1590/dist03-boss-bloodhunter.glb",
-      "bytes": 1400112,
-      "sha256": "81cc7083dc04291b428623049d57206748413eba0a5b0ec613b71ae61452794e"
+      "bytes": 1408780,
+      "sha256": "0f192371c456eb76b8b26039e508e30d639ca7907632e049ce63f21ad4eddd2e"
     },
     {
       "path": "assets/r1590/dist04-boss-fallen-comrade.glb",
@@ -36919,8 +36919,8 @@
     },
     {
       "path": "assets/r1590/ep1a11-boss-lucifer.glb",
-      "bytes": 1087764,
-      "sha256": "4b3f060b617a919f2d0d2d70d42d4c3d77b3d6783cb8d9a8a184a84ce143f351"
+      "bytes": 1094520,
+      "sha256": "8c51df0885d8e4e849f0ecf226304a89b5c75ce822da76e6ca537765092c7b0e"
     },
     {
       "path": "assets/r1590/ep1a11-boss-smiling-mask.glb",
@@ -110884,7 +110884,7 @@
     }
   ],
   "fileCount": 22176,
-  "totalBytes": 3144673394,
+  "totalBytes": 3144688814,
   "webHTMLSha256": "261527817f88f20955b78740f4402df9894f0522c84ac6a5d14677f5d981c5ec",
   "largest": [
     {
