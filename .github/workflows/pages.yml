@@ -3409,6 +3409,8 @@ jobs:
           node r96/qa/r4522/r4522-limb-check.cjs last303 l303-boss '잠을 빼앗는 시선'
           node r96/qa/r4522/r4522-limb-check.cjs ep1b05 b05-boss '둘러선 웃는 가면'
           node r96/qa/r4591/r4591-cpu-check.cjs
+          node r96/qa/r4613/r4613-cpu-check.cjs
+          node r96/qa/r4613/r4614-cpu-check.cjs
           node r96/qa/r4607/r4607-cpu-check.cjs
           node r96/qa/r4620/r4620-cpu-check.cjs
           CHECKS
