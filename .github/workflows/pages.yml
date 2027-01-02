@@ -3146,6 +3146,7 @@ jobs:
           BOSS=gate02 node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
           BOSS=gate04 node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
           BOSS=gravekeeper node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
+          node -p "Object.keys(require('./r96/qa/r4642/spirits.cjs')).join('\n')" | xargs -P4 -I{} env BOSS={} node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
           BOSS=blackpillar node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
           BOSS=firsttrumpet node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
           BOSS=seventhtrumpet node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
@@ -3346,6 +3347,7 @@ jobs:
           node r96/qa/r4613/r4614-cpu-check.cjs
           node r96/qa/r4617/r4617-cpu-check.cjs
           node r96/qa/r4618/r4618-cpu-check.cjs
+          node r96/qa/r4619/r4619-cpu-check.cjs
           node r96/qa/r4607/r4607-cpu-check.cjs
           node r96/qa/r4620/r4620-cpu-check.cjs
           BOSS=violetangel node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs

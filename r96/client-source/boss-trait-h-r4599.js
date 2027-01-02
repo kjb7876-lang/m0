@@ -27,6 +27,8 @@ const R=Object.freeze({
  /* every · life 획이 서 있는 때 · near 끊는 거리 */
  strokes:Object.freeze({name:'허공을 가르는 붉은 획',every:Object.freeze([3,3,2]),at:Object.freeze([-1.5,-.1,1.3]),r:2.8,life:5.5,near:.8,thick:.62,thin:.2,open:2.3}),
  /* spin 한 바퀴(초, 국면마다) · len 바늘 · from·to 그늘(바늘 뒤, 라디안) · far 이 안에서만 · hold 문 하나 · n 이만큼 돌려주면 · late 이만큼 못 돌려주면 분침이 훑는다 */
+ /* quick 기술이 끝나고 이어 치기까지 · late 이만큼 지나면 잊는다 */
+ grudge:Object.freeze({quick:.06,late:1.4}),
  minute:Object.freeze({name:'훑고 가는 시계 분침',spin:Object.freeze([11,10,9]),len:2.7,from:.12,to:1.35,far:3.1,hold:1.9,n:3,late:16,open:2.8})});
 
 B.add('purer',R.purer,S=>{const P=R.purer,v={mask:0,dealt:0,wake:0,last:T(),hit:false},bare=()=>v.mask===2;
@@ -88,5 +90,17 @@ B.add('minute',R.minute,S=>{const P=R.minute,dt=clock(),v={a:0,in:0,doors:0,last
   leave(){v.in=v.doors=0;v.last=T();for(const k of['r4606-hand','r4606-point','r4606-shade','r4606-door'])sweepUp(k);},look:()=>({hand:v.a,doors:v.doors,returned:stats.returned||0})});});
 
 B.who({'sz115-S07-3':'purer','sz115-RB-6':'medal','sz115-RC-3':'sides','sz115-RC-6':'sign','sz115-RE-3':'march','sz115-RF-1':'portrait','sz115-RG-3':'strokes','sz115-M-1':'minute'});
+/* 악성 사념체 서른여덟(R4619): 못다 한 말이 먼저 나오고 몸이 뒤따른다. 저마다의 고유 기술(R1462)을 펼치는 동안에는 서 있고, 그 끝에서 기술의 모양을 잇는 동작으로 곧장 친다.
+ * 위에서 떨어지거나 겨누는 것 → 내려치기, 훑거나 끌어당기는 것 → 휩쓸기, 잇따라 오는 것 → 두 번 치기, 무너지고 터지는 것 → 덮치기. 무대가 없는 싸움이라 이 기술이 곧 그의 장식이다 */
+const THEN=Object.freeze({'r1462-sn01':'chop','r1462-sn02':'chop','r1462-sn03':'sweep','r1462-sn04':'twin','r1462-sn05':'sweep','r1462-sn06':'crush','r1462-sn07':'crush','r1462-sn08':'crush',
+ 'r1462-sn09':'twin','r1462-sn10':'chop','r1462-sn11':'sweep','r1462-sn12':'chop','r1462-sn13':'twin','r1462-sn14':'crush','r1462-sn15':'twin','r1462-sn16':'crush',
+ 'r1462-sn17':'crush','r1462-sn18':'sweep','r1462-sn19':'twin','r1462-sn20':'chop','r1462-sn21':'sweep','r1462-sn22':'chop','r1462-sn23':'crush','r1462-sn24':'sweep',
+ 'r1463-ts01':'chop','r1463-ts02':'twin','r1463-ts03':'crush','r1463-ts04':'sweep','r1463-ts05':'chop','r1463-ts06':'sweep','r1463-ts07':'crush','r1463-ts08':'sweep',
+ 'r1463-ts09':'chop','r1463-ts10':'twin','r1463-ts11':'twin','r1463-ts12':'crush','r1463-ts13':'sweep','r1463-ts14':'twin'});
+B.add('grudge',R.grudge,S=>{const P=R.grudge,k=THEN[S.key],v={on:false,until:0};
+ return{kind:'grudge',v,tick(){if(S.e.r1462Cast){v.on=true;S.e.state='idle';S.e.moving=false;S.e.direction=facing(player.x-S.e.x,player.y-S.e.y);return true;}if(v.on){v.on=false;v.until=T()+P.late;S.rest=T()+P.quick;up('grudges');}return false;},
+  /* 물러난 영웅에게는 닿는 거리까지 다가가 친다. 너무 멀어지면 잊는다 */pick(d){if(!(v.until>T()))return null;if(d>S.D.moves[k].to)return null;v.until=0;return k;},hollow:()=>v.until>T()&&hyp(S.e,player)>S.D.moves[k].to,
+  shape:(n,m)=>m,after:r=>r,taken:()=>null,lazy:()=>false,busy:()=>false,parried(){v.until=0;},leave(){v.on=false;v.until=0;},inspect:()=>({grudge:v.until>T()})};});
+B.who(Object.fromEntries(Object.keys(THEN).map(k=>[k,'grudge'])));
 window.__STORYWORLD_BOSS_TRAIT_H_R4599__=Object.freeze({revision:'R4599',RULE:R});
 })();
