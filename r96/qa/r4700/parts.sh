@@ -1,7 +1,9 @@
 # 부분마다 잴 것. 부분 이름 → probe.mjs 인자
 run(){ P=r96/qa/r4700/probe.mjs; case "$1" in
- hero-a) LEN=60 timeout 2400 node $P hero hwando,slayer,hunter,gunner "$2.json";;
- hero-b) LEN=60 timeout 2400 node $P hero neon,lauren,michaela,seoha "$2.json";;
+ hero-a) LEN=60 timeout 2400 node $P hero hwando,slayer "$2.json";;
+ hero-b) LEN=60 timeout 2400 node $P hero hunter,gunner "$2.json";;
+ hero-c) LEN=60 timeout 2400 node $P hero neon,lauren "$2.json";;
+ hero-d) LEN=60 timeout 2400 node $P hero michaela,seoha "$2.json";;
  mob-a) timeout 2400 node $P mob dist00,dist02,last302 "$2.json";;
  mob-b) timeout 2400 node $P mob ep1a08,ep1b03,cult01 "$2.json";;
 esac; }

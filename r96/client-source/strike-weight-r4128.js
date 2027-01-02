@@ -60,7 +60,7 @@ function scan(){const list=G(()=>room.enemies,null);if(!Array.isArray(list)||qui
   if(near<0){near=0;for(const o of list)if(plain(o)&&Math.hypot(o.x-p.x,o.y-p.y)<=RULE.near)near++;}
   const id=a&&a.id!==undefined?a.id:'r';let s=seen.get(e);if(!s||s.id!==id||id==='r'&&r>s.left+.05)seen.set(e,s={id,left:0});
   if(a&&!a.r286Fake&&!a.storyWorldPose5&&fin(a.elapsed)){const W=a.castWindup150??(a.shape154||e.combatProfile?.attackShape)?.windup;if(!fin(W))continue;const left=W-a.elapsed;if(left>0)tell(e,s,left,false,near,t);
-   else if(s.told&&!s.swung){s.swung=true;if(left>-.1){stats.swings++;say('r4128Swing_'+(major(e)||W>=RULE.heavy?'h':'l'),e);}}}
+   else if(s.told&&!s.swung){s.swung=true;if(left>-.1&&!window.__STORYWORLD_STRIKE_SOUND_R4700__?.owns()/* R4700 이 닿기 전에 미리 낸다 */){stats.swings++;say('r4128Swing_'+(major(e)||W>=RULE.heavy?'h':'l'),e);}}}
   else if(r&&!a){tell(e,s,r,true,near,t);s.left=r;}}}
 
 const casts=[];

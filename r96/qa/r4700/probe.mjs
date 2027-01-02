@@ -3,12 +3,12 @@
 //  node probe.mjs mob <지역,지역,…> <out.json>      지역마다 서로 다른 적 하나씩: 저절로 하는 공격(맞는 거리·피한 거리)
 //  소리 장치는 OfflineAudioContext, 시계·타이머도 1/60초씩 같이 민다(rec-exact.mjs 와 같은 방식) → 몇 번을 돌려도 같은 때가 나온다.
 //  동작은 그릴 때마다 뼈 자리를 읽어 몸 기준으로 가장 빠른 끝(손·무기·입·꼬리)의 빠르기를 적는다. 귀로 듣는 검증이 아니다.
-import {createRequire} from 'node:module';import fs from 'node:fs';
+import {createRequire} from 'node:module';import fs from 'node:fs';import zlib from 'node:zlib';
 const {chromium}=createRequire(import.meta.url)('playwright');
 const [,,MODE,LIST,OUT]=process.argv,URL0=process.env.SW_URL||'http://127.0.0.1:4410/m0/',t0=Date.now(),lg=(...m)=>console.log(((Date.now()-t0)/1000).toFixed(0)+'s',...m);
 const LEN=+(process.env.LEN||260);
 const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
-async function open(){const cx=await b.newContext({viewport:{width:480,height:270}});
+async function open(){const cx=await b.newContext({viewport:{width:+(process.env.VW||400),height:+(process.env.VH||225)}});
 await cx.addInitScript(({ls,len})=>{for(const [k,v] of Object.entries(ls))localStorage.setItem(k,v);
  const R={st:setTimeout.bind(window),ct:clearTimeout.bind(window),pn:performance.now.bind(performance),dn:Date.now};const q=new Map();let id=1e6,V=null;
  const X=window.__EX={R,on(){const p=R.pn();V={p,d:R.dn(),t:0};for(const j of q.values())j.at=j.every?p+j.every:Math.max(p,j.at);},now:()=>V?V.p+V.t:R.pn(),to(t){const end=V.p+t;for(let i=0;i<5000;i++){let n=null;for(const j of q.values())if(j.at<=end&&(!n||j.at<n.at))n=j;if(!n)break;V.t=Math.max(V.t,n.at-V.p);if(n.every)n.at+=n.every;else q.delete(n.id);try{n.f(...n.a);}catch(_){}}V.t=t;},busy:0};
@@ -52,6 +52,7 @@ const TOOL=()=>{const X=window.__EX,rest=ms=>new Promise(r=>X.R.st(r,ms)),DT=1/6
   return fail;};
  K.take=x=>{const r={...x,log:K.log,frames:K.frames};K.reset();return r;};};
 const out=[];const save=()=>fs.writeFileSync(OUT,JSON.stringify(out));
+/* 결과물 저장소에 못 닿는 곳에서도 읽게 기록에 눌러 적는다: R4700DATA <번호> <조각> */let part=0;const tolog=o=>{if(process.env.LOG_DATA!=='1')return;const z=zlib.gzipSync(JSON.stringify(o),{level:9}).toString('base64');part++;for(let i=0;i<z.length;i+=12000)console.log('R4700DATA',part,z.slice(i,i+12000));};
 if(MODE==='hero')for(const hero of LIST.split(',')){const {cx,p}=await open();try{await go(p,process.env.ZONE||'last302');
  await p.evaluate(async h=>{player.hero=h;refreshIcons?.();player.hp=player.maxHp=99999;window.__STORYWORLD_HWANDO3D_R1302__.set(true);window.__STORYWORLD_CHEAT777__?.deactivate?.();try{await unlockAudio();}catch(_){}},hero);
  await p.waitForFunction(h=>{if(modal)closePanel(true);const i=window.__STORYWORLD_HWANDO3D_R1302__.inspect();return i.shown&&i.hero===h;},hero,{timeout:120000,polling:200}).catch(()=>lg(hero,'3D 안 보임'));await p.waitForTimeout(6000);
@@ -68,17 +69,17 @@ if(MODE==='hero')for(const hero of LIST.split(',')){const {cx,p}=await open();tr
   {const b0=basicAttack;let cut=0;await go('fast',3,()=>{if(player.attackCD>.02&&cut!==player.combo&&!window.__STORYWORLD_HIT_SYNC_R1552__.pending()){cut=player.combo;player.attackCD*=.55;}if(player.attackCD<=0){target=e.id;b0(true);K.put('press',+time.toFixed(3));}});}
   for(const s of ['q','w','e','r'])await go('skill-'+s,2.6,i=>{player.attackCD=9;if(i===6){player.specialCD=0;if(player.storyWER?.ready)for(const k in player.storyWER.ready)player.storyWER.ready[k]=0;K.put('cast',s);try{s==='q'?special():window.__STORYWORLD_WER__.cast(s);}catch(x){K.put('err',String(x).slice(0,120));}}});
   return {hero:h,names:K.names(),runs:res,sync:window.__STORYWORLD_HIT_SYNC_R1552__.inspect()};},hero);
- r.errs=p.errs;out.push(r);save();lg(hero,r.names.slice(0,4).join(' '),r.runs.map(x=>x.tag+':'+x.frames.length+(x.f?' '+x.f:'')).join(' | '),p.errs.slice(0,2));}catch(x){lg('실패',hero,String(x).slice(0,400));out.push({hero,fail:String(x).slice(0,400)});save();}await cx.close();}
+ r.errs=p.errs;out.push(r);save();tolog(r);lg(hero,r.names.slice(0,4).join(' '),r.runs.map(x=>x.tag+':'+x.frames.length+(x.f?' '+x.f:'')).join(' | '),p.errs.slice(0,2));}catch(x){lg('실패',hero,String(x).slice(0,400));out.push({hero,fail:String(x).slice(0,400)});save();}await cx.close();}
 else for(const zone of LIST.split(',')){const {cx,p}=await open();try{await go(p,zone);await p.evaluate(async h=>{player.hero=h;refreshIcons?.();window.__STORYWORLD_CHEAT777__?.deactivate?.();try{await unlockAudio();}catch(_){}},'hwando');await p.waitForTimeout(3000);await p.evaluate(TOOL);
  const L=await p.evaluate(async max=>{window.requestAnimationFrame=()=>0;const K=window.__K,X=window.__EX;await new Promise(r=>X.R.st(r,300));let sd=7;Math.random=()=>{sd=(sd+0x6D2B79F5)>>>0;let t=sd;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return ((t^t>>>14)>>>0)/4294967296;};
   K.all=[...room.enemies];K.home=[player.x,player.y];const N={},L=[];for(const e of room.enemies){const n=String(e.name).replace(/\s+우두머리$/,'').replace(/\s*\d+$/,'').replace(/( 추격대| 후속 증원| 증원)+$/,'');if(N[n]||!(e.hp>0))continue;N[n]=1;L.push([n,e.id,!!e.boss,!!e.midboss]);}K.install();K.noGL();return L.slice(0,max);},+(process.env.MAX||14));
- const rows=[];for(const [name,id,boss,mid] of L){const r=await p.evaluate(async({id,boss,sec})=>{const K=window.__K,X=window.__EX,e=K.all.find(q=>q.id===id);K.e=e;room.enemies=[e];room.engaged=true;projectiles.length=0;hazards.length=0;delayed.length=0;[player.x,player.y]=K.home;
-   e.spawnState='active';e.visible=true;let spot=[1.3,0];for(const d of [[1.3,0],[0,1.3],[-1.3,0],[0,-1.3]])if(!blocked(player.x+d[0],player.y+d[1],.3)){spot=d;break;}e.x=player.x+spot[0]*(boss?2:1);e.y=player.y+spot[1]*(boss?2:1);e.cd=.4;
-   let n=0,last=null,dodge=false,home=K.home;const cap=()=>{K.g=K.find(new RegExp('mob3d:'+String(e.id).replace(/[^\w가-힣-]/g,'.')+'$'))||K.find(/^r1590-boss3d:/);const q=K.pose(K.g),a=e.attack,s=a?(a.castWindup150??(a.shape154||e.combatProfile?.attackShape)?.windup):null;return [q?.[0]??-1,q?.[1]??'',a?+(+a.elapsed||0).toFixed(3):-1,s!=null?+(+s).toFixed(3):-1,a?.committed||a?.struckQuality?1:0,+(+e.rangedWindup||0).toFixed(3),+time.toFixed(3)];};
-   const f=await K.run(sec,()=>{e.hp=e.maxHp;player.hp=player.maxHp;player.invincible=0;player.guard=false;player.attackCD=9;auto=false;guide=false;route.length=0;
+ const rows=[];for(const [name,id,boss,mid] of L){const r=await p.evaluate(async({id,boss,sec})=>{const K=window.__K,X=window.__EX,e=K.all.find(q=>q.id===id);K.e=e;for(const o of K.all){if(o.away4700){o.x-=5000;o.away4700=false;}}for(const o of K.all)if(o!==e&&o.hp>0){o.x+=5000;o.away4700=true;o.attack=null;o.rangedWindup=0;}projectiles.length=0;hazards.length=0;delayed.length=0;const H0=[e.x,e.y];if(!boss)room.engaged=room.engaged||false;else room.engaged=true;
+   e.spawnState='active';e.visible=true;let spot=[-1.3,0];for(const d of [[1.3,0],[0,1.3],[-1.3,0],[0,-1.3]])if(!blocked(H0[0]+d[0],H0[1]+d[1],.3)&&clearLine(e,{x:H0[0]+d[0],y:H0[1]+d[1]})){spot=d.map(v=>-v);break;}const gap=boss?2:1;player.x=H0[0]-spot[0]*gap;player.y=H0[1]-spot[1]*gap;const me=[player.x,player.y];e.cd=.4;
+   let n=0,last=null,dodge=false,home=me;const cap=()=>{K.g=K.find(new RegExp('mob3d:'+String(e.id).replace(/[^\w가-힣-]/g,'.')+'$'))||K.find(/^r1590-boss3d:/);const q=K.pose(K.g),a=e.attack,s=a?(a.castWindup150??(a.shape154||e.combatProfile?.attackShape)?.windup):null;return [q?.[0]??-1,q?.[1]??'',a?+(+a.elapsed||0).toFixed(3):-1,s!=null?+(+s).toFixed(3):-1,a?.committed||a?.struckQuality?1:0,+(+e.rangedWindup||0).toFixed(3),+time.toFixed(3)];};
+   const f=await K.run(sec,()=>{for(const o of room.enemies)if(o.away4700){o.attack=null;o.rangedWindup=0;}if(!dodge&&Math.hypot(e.x-player.x,e.y-player.y)>(boss?6:3.2)){e.x=H0[0];e.y=H0[1];}e.hp=e.maxHp;player.hp=player.maxHp;player.invincible=0;player.guard=false;player.attackCD=9;auto=false;guide=false;route.length=0;
      const aid=e.attack?(e.attack.id??'a'):e.rangedWindup>0?'r':null;if(aid!==null&&aid!==last){n++;K.put('atk',{id:aid,n});}last=aid;
      /* 셋째 공격부터 번갈아: 때리기 직전에 비켜선다(헛친 소리) */const a=e.attack,w=a?(a.castWindup150??(a.shape154||e.combatProfile?.attackShape)?.windup):0;if(a&&n>=3&&n%2===1&&w&&a.elapsed>w-.12&&a.elapsed<w){player.x=home[0]-spot[0]*4;player.y=home[1]-spot[1]*4;if(!dodge)K.put('dodge',n);dodge=true;}else if(!a&&dodge){[player.x,player.y]=home;dodge=false;}
     },cap);return K.take({f,model:K.g?.name||'',ai:e.ai||e.type||''});},{id,boss,sec:boss?+(process.env.BSEC||22):+(process.env.MSEC||14)});
-  rows.push({name,boss,mid,...r});lg(zone,name,boss?'보스':mid?'중간보스':'',r.model,r.ai,'공격',r.log.filter(l=>l[1]==='atk').length,'소리',r.log.filter(l=>l[1]==='play').length,r.f||'');}
+  rows.push({name,boss,mid,...r});tolog({zone,name,boss,mid,...r});lg(zone,name,boss?'보스':mid?'중간보스':'',r.model,r.ai,'공격',r.log.filter(l=>l[1]==='atk').length,'소리',r.log.filter(l=>l[1]==='play').length,r.f||'');}
  out.push({zone,rows,errs:p.errs});save();}catch(x){lg('실패',zone,String(x).slice(0,400));out.push({zone,fail:String(x).slice(0,400)});save();}await cx.close();}
 await b.close();lg('끝');
