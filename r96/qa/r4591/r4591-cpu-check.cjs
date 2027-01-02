@@ -63,5 +63,5 @@ for(const z of want){tag=z;const kind=WHO[z],nEr=st().errors;G.h.context.__z=z;a
  T(run(`!!${D}.pure.BOSSES['${z}']&&${D}.inspect().key`)===z,'제 이름의 표로 싸움 '+run(D+'.inspect().key'));const t=st().trait;T(t===kind,'제 특성 '+t);T(run(`window.__STORYWORLD_BOSS_FURY_R4480__.TONE['${z}']!==undefined`),'제 빛깔의 오라');
  if(t===kind){await play(.5);await M[kind]();}T(st().errors===nEr&&run(D+'.inspect().stats.errors')===0,'오류 없음 '+st().lastError+' '+run(D+'.inspect().lastError'));}
 /* 본편은 그대로 */
-if(process.argv.length<3||process.env.MAIN){tag='본편';const P=JSON.parse(run(`JSON.stringify(${R}.WHO)`));T(P['b08-boss']==='seize'&&P['c106-mid']==='scale'&&P['kair-great-03']!=='minute','본편 보스의 특성은 그대로');T(run(`Object.keys(${D}.pure.BOSSES).filter(k=>k.startsWith('sz115-')).length`)===16,'사몽 표 열여섯');}
+if(process.argv.length<3||process.env.MAIN){tag='본편';const P=JSON.parse(run(`JSON.stringify(${R}.WHO)`));T(P['b08-boss']==='seize'&&P['c106-mid']==='scale'&&P['kair-great-03']!=='minute','본편 보스의 특성은 그대로');T(run(`Object.keys(${D}.pure.BOSSES).filter(k=>k.startsWith('sz115-')).length`)===19,'사몽 표 열아홉(대면방 열여섯 + 구역의 첫 상대 셋, R4613)');}
 console.log(`R4591 사몽 고유 싸움 ${ok}/${ok+bad}`);process.exit(bad?1:0);}catch(e){console.log('✗ '+tag+' '+(e?.stack||e));process.exit(1);}})();
