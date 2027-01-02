@@ -50,7 +50,7 @@ function zone(z){const L=world(z).X.pure.TABLE[z];
 const only=process.argv.slice(2).filter(v=>v!=='fin');
 if(only.length){for(const z of only)zone(z);console.log(`#${n-bad}/${n}`);process.exit(bad?1:0);}
 const w0=world('cult04'),T=w0.X?.pure?.TABLE;ok(code.length>0&&!w0.c.broken&&!!T,'새 파일이 오류 없이 실린다',w0.c.broken);if(!T){console.log(`R3059 ${n-bad}/${n}`);process.exit(1);}
-const all=Object.values(T).flat(),M=w0.N.pure.MOVES;ok(ZONES.every(z=>T[z]?.length===2&&M[z]===T[z]),'교주가 두 가지를 쓴다',Object.keys(M));ok(new Set(Object.values(M).flat().map(m=>m.name)).size===Object.values(M).flat().length,'공격 이름이 모두 다르다');ok(Object.keys(M).filter(k=>k!=='ep1b07').length===ZONES.length+49,'먼저 만든 마흔아홉 보스의 공격이 그대로 있다',Object.keys(M).length);
+const all=Object.values(T).flat(),M=w0.N.pure.MOVES;ok(ZONES.every(z=>T[z]?.length===2&&M[z]===T[z]),'교주가 두 가지를 쓴다',Object.keys(M));ok(new Set(Object.values(M).flat().map(m=>m.name)).size===Object.values(M).flat().length,'공격 이름이 모두 다르다');ok(Object.keys(M).length===ZONES.length+49+1/* 분노의 귀(ep1b07) */&&M.ep1b07?.length>0,'먼저 만든 마흔아홉 보스의 공격이 그대로 있다',Object.keys(M).length);
 {const ways=ZONES.map(z=>T[z].map(m=>(String(m.run).match(/=>(\w+)\(/)||[])[1]).join('+'));ok(new Set(ways).size===ways.length,'보스마다 때리는 방법의 짝이 다르다',ways);}
 {const ways=Object.values(M).map(L=>L.map(m=>(String(m.run).match(/=>(?:W\.)?(\w+)\(/)||[])[1]).join('+')),mine=ZONES.map(z=>ways[Object.keys(M).indexOf(z)]);ok(mine.every(v=>ways.filter(u=>u===v).length===1),'앞 보스들과도 때리는 방법의 짝이 겹치지 않는다',mine);}
 {const w=world('cult04');calm(w,290);w.N.cast('한뜻으로 조여드는 힘');const near=new Set();w.run(3.2,()=>{for(const q of w.look().things)if(q.kind==='power'&&Math.hypot(q.x-w.e.x,q.y-w.e.y)<1.6)near.add(q.i);});ok(near.size===6,'첫 모습: 장면의 여섯 힘이 직접 좁혀 온다',near.size);

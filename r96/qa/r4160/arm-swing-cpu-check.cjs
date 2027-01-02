@@ -2,7 +2,7 @@
 //  ① 굽은 팔꿈치가 반대쪽으로 뒤집히지 않음(1/30초에 50도 넘게 쪽이 바뀌면 실패) ② 느린 동안 팔·손이 1/60초에 40도 넘게 돌지 않음
 //  휘두르는 순간(snap-.04 ~ hit+.04)과 그림을 갈아 끼우는 앞뒤 .05초는 빼고 잰다. GLB=길 이면 그 모델을 잰다.
 const path=require('path'),fs=require('fs'),{modules}=require('../r1590/stage.cjs');
-const WHO={kitchenOverseer:'ep1b04-boss-kitchen-overseer',beelzebub:'ep1b04-boss-beelzebub'},C=['atk1','atk2','duel'].flatMap(c=>['S','F','B'].map(v=>c+v)).concat('kneelS'),ARM=['armR','foreR','handR','armL','foreL','handL'];
+const WHO={bulmyeongwi:'last303-bulmyeongwi',kitchenOverseer:'ep1b04-boss-kitchen-overseer',beelzebub:'ep1b04-boss-beelzebub'},C=['atk1','atk2','duel'].flatMap(c=>['S','F','B'].map(v=>c+v)).concat('kneelS'),ARM=['armR','foreR','handR','armL','foreL','handL'];
 (async()=>{const {T,GLTFLoader,MeshoptDecoder}=await modules();let n=0,bad=0;const ok=(c,m,x)=>{n++;if(!c){bad++;console.log('FAIL',m,x);}},w9=d=>((d+180)%360+360)%360-180;
 for(const k of process.env.KID?[process.env.KID]:Object.keys(WHO)){const b=fs.readFileSync(process.env.GLB||path.join(__dirname,'../../runtime-text/assets/r1590',WHO[k]+'.glb')),L=new GLTFLoader();L.setMeshoptDecoder(MeshoptDecoder);const g=await L.parseAsync(b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength),'');let X=null;g.scene.traverse(o=>{if(o.userData?.clips)X=o.userData;});const mx=new T.AnimationMixer(g.scene),N=n=>g.scene.getObjectByName(n),q=new T.Quaternion(),v=new T.Vector3(),P=n=>new T.Vector3().setFromMatrixPosition(N(n).matrixWorld);
  for(const c of C){const a=g.animations.find(x=>x.name===c);if(!a){ok(false,`${k} ${c}: 동작이 있음`,'');continue;}mx.stopAllAction();mx.clipAction(a).play();
