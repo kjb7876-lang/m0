@@ -20,6 +20,7 @@ const RULE={goblinchief:{atk1B:{low:'R'},atk2B:{low:'R'}},kitchenOverseer:{atk1B
 for(const [k,o] of Object.entries({thornWarden:['R','RL'],sealedCore:['R','RL'],rooftopcustodian:['RL'],controller:[0,'R']/* R4530: atk2 는 오른 낫만 머리 뒤로 끌어올려 그 낫으로 찍는다 */,wrongwaywitness:['L','RL'],mammonBoy:[0,'RL'],hotelChairman:['R','RL'],deepsurgeon:['R','R']}))o.forEach((q,i)=>{if(q)RULE[k][`atk${i+1}B`]={low:q,...(k==='wrongwaywitness'?{to:.02}:{}),...(k==='deepsurgeon'?{from:.1}:k==='controller'?{from:.17}:{})};});
 RULE.hotelChairman={atk1B:{rise:'R'},atk2B:{low:'R'}};/* R4471: atk1 은 허리춤에 당겼던 손바닥을 곧게 내지르는 동작, atk2 는 한 손을 뒷짐 진 채 오른손으로만 내려치는 동작으로 바뀜 */
 RULE.sealedCore.atk1B={low:'R',hit:'L'};/* R4555: 등에서 치켜든 오른쪽 집게가, 치는 순간 빌린 옆 그림에서는 왼손 뼈다(R4466 과 같은 일). 닿을 때는 그 집게를 잰다, 한도는 그대로 */
+RULE.blueexecutor.atk1B={low:'R',hit:'L'};/* R4557: 신호봉을 두 손으로 내지른다. 닿을 때 앞장서는 손은 왼손이라 그 손을 잰다, 한도는 그대로 */
 RULE.nightmareking.atk1B={low:'L'};/* R4552: 치켜들어 먼저 할퀴는 손이 왼손으로 바뀜(한도는 그대로) */
 RULE.wrongwaywitness.atk2B={low:'L',to:.02};/* R4553: 문짝을 왼손 하나로 들어 내려친다. 오른손은 허리 옆에 둔다 */
 RULE.mammonBoy.atk1B={rise:'L'};/* R4467: 품에 감췄던 손이 튀어나오는 동작으로 바뀜(치켜들지 않는다) */
