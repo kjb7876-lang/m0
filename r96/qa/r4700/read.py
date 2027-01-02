@@ -34,6 +34,7 @@ def heroes(ds,tag):
         if 'hero' not in d:continue
         if 'runs' not in d:print(d['hero'],'실패',d.get('fail'));continue
         o=hero(d)
+        if d.get('level'):print(d['hero'],'섞인 소리 꼭대기',d['level']['peak'],'깨진 표본',d['level']['over'],'크기',d['level']['rms'],'dB')
         for t in ('chain','miss','fast'):
             if t not in o:continue
             R=o[t][0]

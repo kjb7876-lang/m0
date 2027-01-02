@@ -51,6 +51,7 @@ const TOOL=()=>{const X=window.__EX,rest=ms=>new Promise(r=>X.R.st(r,ms)),DT=1/6
    await new Promise(r=>{ac.__suspend((K.n+1)*DT).then(()=>{K.n++;r();});ac.__resume();});}
   return fail;};
  /* 남은 소리까지 다 그려 받는다 */K.finish=async()=>{X.ctx.__resume();const b=await K.render,o=[];for(let c=0;c<2;c++){const u=new Uint8Array(b.getChannelData(c).buffer.slice(0));let t='';for(let i=0;i<u.length;i+=32768)t+=String.fromCharCode.apply(null,u.subarray(i,i+32768));o.push(btoa(t));}return o;};
+ /* 섞인 결과의 꼭대기(1 을 넘으면 깨진다)와 크기(dB) */K.level=async()=>{X.ctx.__resume();const b=await K.render;let m=0,over=0,s=0,n=0;const T=Math.floor(K.at*b.sampleRate);for(let c=0;c<2;c++){const u=b.getChannelData(c);for(let i=0;i<T;i++){const v=Math.abs(u[i]);if(v>m)m=v;if(v>=.999)over++;s+=v*v;n++;}}return {peak:+m.toFixed(3),over,rms:+(10*Math.log10(s/n+1e-12)).toFixed(1)};};
  K.take=x=>{const r={...x,log:K.log,frames:K.frames};K.reset();return r;};};
 const out=[];const save=()=>fs.writeFileSync(OUT,JSON.stringify(out));
 /* 결과물 저장소에 못 닿는 곳에서도 읽게 기록에 눌러 적는다: R4700DATA <번호> <조각> */let part=0;const tolog=o=>{if(process.env.LOG_DATA!=='1')return;const z=zlib.gzipSync(JSON.stringify(o),{level:9}).toString('base64');part++;for(let i=0;i<z.length;i+=12000)console.log('R4700DATA',part,z.slice(i,i+12000));};
@@ -70,7 +71,8 @@ if(MODE==='hero')for(const hero of LIST.split(',')){const {cx,p}=await open();tr
   await go('rest',1,()=>{player.attackCD=9;});player.attackCD=0;
   {const b0=basicAttack;let cut=0;await go('fast',3,()=>{if(player.attackCD>.02&&cut!==player.combo&&!window.__STORYWORLD_HIT_SYNC_R1552__.pending()){cut=player.combo;player.attackCD*=.55;}if(player.attackCD<=0){target=e.id;b0(true);K.put('press',+time.toFixed(3));}});}
   for(const s of ['q','w','e','r'])await go('skill-'+s,2.6,i=>{player.attackCD=9;if(i===6){player.specialCD=0;if(player.storyWER?.ready)for(const k in player.storyWER.ready)player.storyWER.ready[k]=0;K.put('cast',s);try{s==='q'?special():window.__STORYWORLD_WER__.cast(s);}catch(x){K.put('err',String(x).slice(0,120));}}});
-  return {hero:h,names:K.names(),runs:res,sync:window.__STORYWORLD_HIT_SYNC_R1552__.inspect()};},hero);
+  const au=await K.level();
+  return {hero:h,names:K.names(),runs:res,level:au,sync:window.__STORYWORLD_HIT_SYNC_R1552__.inspect()};},hero);
  if(r.film){const d=`${OUT}.${hero}`;fs.mkdirSync(d,{recursive:true});r.film[0].forEach(([t,u],i)=>fs.writeFileSync(`${d}/${String(i).padStart(4,'0')}.jpg`,Buffer.from(u.split(',')[1],'base64')));['L','R'].forEach((c,i)=>fs.writeFileSync(`${d}/${c}.f32`,Buffer.from(r.film[1][i],'base64')));fs.writeFileSync(`${d}/at.txt`,String(r.film[0][0][0]));delete r.film;}
  r.errs=p.errs;out.push(r);save();tolog(r);lg(hero,r.names.slice(0,4).join(' '),r.runs.map(x=>x.tag+':'+x.frames.length+(x.f?' '+x.f:'')).join(' | '),p.errs.slice(0,2));}catch(x){lg('실패',hero,String(x).slice(0,400));out.push({hero,fail:String(x).slice(0,400)});save();}await cx.close();}
 else for(const zone of LIST.split(',')){const {cx,p}=await open();try{await go(p,zone);await p.evaluate(async h=>{player.hero=h;refreshIcons?.();window.__STORYWORLD_CHEAT777__?.deactivate?.();try{await unlockAudio();}catch(_){}},'hwando');await p.waitForTimeout(3000);await p.evaluate(TOOL);

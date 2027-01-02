@@ -32,9 +32,11 @@ let plan=null,bow=null,inner=false;
 const say=(k,e)=>{const was=inner;inner=true;try{if(e)G(()=>window.__STORYWORLD_SOUND_SPACE_R4120__.at(e));return G(()=>sound(k)?.catch?.(()=>{}));}finally{inner=was;}};
 /* 사용자가 준 활 소리(R1476)는 평타에 쓰라고 올린 것인데, 먼저 있던 R787 이 평타를 제 소리로 바꿔 가로채 한 번도 나지 않았다 */
 const bowKind=()=>G(()=>soundProfiles.r542Bow[0].r1476,false)?'r542Bow':G(()=>soundProfiles.r787Atk_hunter.length,0)?'r787Atk_hunter':G(()=>soundProfiles.r542Bow.length,0)?'r542Bow':'attack';
-const atkKind=key=>{const k='r546Atk_'+key;return G(()=>soundProfiles[k].length,0)?k:'attack';};
+/* 슬레이어의 줄은 R1476 이 수시로 다시 써 넣으므로 줄을 바꾸지 않고 부를 때 이름을 바꾼다 */
+const big=()=>G(()=>soundProfiles.r4700Heavy.length,0)>0,great=()=>big()&&G(()=>soundProfiles.r546Atk_slayer.every(q=>/r1476\/sfx\/light-/.test(q.path)),false);
+const atkKind=key=>{if(key==='slayer'&&great())return 'r4700Heavy';const k='r546Atk_'+key;return G(()=>soundProfiles[k].length,0)?k:'attack';};
 function hero(t){const S=SYNC(),w=G(()=>S?.swing?.(),null),k=G(()=>String(player.hero),'');
- if(w&&G(()=>S?.pending?.(),false)){if(!plan||plan.at!==w.at)plan={at:w.at,due:w.at+w.lead,key:w.hero,kind:w.heavy&&w.hero==='hwando'&&G(()=>soundProfiles.r4700Heavy.length,0)?'r4700Heavy':atkKind(w.hero),done:false,muted:false};
+ if(w&&G(()=>S?.pending?.(),false)){if(!plan||plan.at!==w.at)plan={at:w.at,due:w.at+w.lead,key:w.hero,kind:w.heavy&&w.hero==='hwando'&&big()?'r4700Heavy':atkKind(w.hero),done:false,muted:false};
   if(!plan.done){const r=riseOf(plan.kind,.03),at=plan.due-r-(BLADE.has(plan.key)?RULE.blade:0);if(t>=at-.008){plan.done=true;stats.early++;say(plan.kind==='r4700Heavy'?plan.kind:'attack');}}}
  if(bow){const L=G(()=>BOW().inspect().lead,null);/* 부른 공격이 다 끝난 지금은 화살을 들고 있는지 알 수 있다 */if(bow.due===null)bow.due=L&&!L.skill&&L.rel>bow.from?L.rel:-1e9;if(bow.room!==G(()=>room,null)||t<bow.from-.01)bow=null;else if(t>=bow.due-riseOf(bow.kind,0)-.008||!L){const q=bow.kind;bow=null;stats.bow++;say(q==='r542Bow'?q:'attack');}}
  if(k!==hero.was){hero.was=k;learn(atkKind(k));learn('r546Atk_ego');learn('r546Atk_persona');learn('r787Atk_hunter');learn('r542Bow');learn('r4700Heavy');}}
@@ -70,11 +72,12 @@ function missed(){const s=strikeNow;if(!s)return;strikeNow=null;stats.misses++;c
 // ── 잇기 ──
 const MATS=['flesh','metal','stone','wood','glass','shade'],DIR='assets/r4128/sfx/';
 function apply(){if(!on||typeof soundProfiles==='undefined'||!soundProfiles)return;try{for(const m of MATS)soundProfiles['r4700Land_'+m]=[1,2].map(v=>({key:`r4700-land-${m}-${v}`,path:`${DIR}body-${m}-l${v}.ogg`,gain:.6,r541:true}));
-  /* 사용자가 준 센 베기 소리(R1476): 두 손 대검인 슬레이어의 평타와 환도의 마무리 내려치기(R4096)에. 예전에는 슬레이어도 가벼운 칼 소리를 냈다 */const big=[1,2].map(v=>({key:`r4700-heavy-${v}`,path:`assets/r1476/sfx/heavy-${v}.ogg`,gain:.72,r541:true,r1476:true}));soundProfiles.r4700Heavy=big;if(soundProfiles.r546Atk_slayer?.every(q=>/r1476\/sfx\/light-/.test(q.path)))soundProfiles.r546Atk_slayer=big.map(q=>({...q}));
+  /* 사용자가 준 센 베기 소리(R1476): 두 손 대검인 슬레이어의 평타와 환도의 마무리 내려치기(R4096)에. 예전에는 슬레이어도 가벼운 칼 소리를 냈다 */const big=[1,2].map(v=>({key:`r4700-heavy-${v}`,path:`assets/r1476/sfx/heavy-${v}.ogg`,gain:.72,r541:true,r1476:true}));soundProfiles.r4700Heavy=big;
   if(soundProfiles.swMetal?.length)soundProfiles.r4700Metal=soundProfiles.swMetal.map(r=>({...r}));
   const C=G(()=>window.__STORYWORLD_SFX_COMFORT__.aliases,null);if(C)for(const m of MATS)delete C['r4700Land_'+m];if(C){C.r4700Heavy='attack';C.r542Bow='attack';}}catch(e){fail(e);}}
 function heard(kind){/* true = 이 소리는 내지 않는다 */
  if(ATK.test(kind)){if(spent()){plan.muted=true;stats.muted++;return true;}
+  if(kind!=='r4700Heavy'&&G(()=>player.hero,'')==='slayer'&&great()){say('r4700Heavy');return true;}
   if(G(()=>player.hero,'')==='hunter'&&!bow&&G(()=>BOW().on(),false)){bow={from:T(),due:null,room:G(()=>room,null),kind:bowKind()};return true;}
   return false;}
  if(METAL.test(kind)){const e=striker();if(e){strikeNow={e,t:T()};stats.metal++;return true;}
