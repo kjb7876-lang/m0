@@ -76,7 +76,7 @@ function die(){stats.deaths++;S.fore=waits();if(S.fore){go('dead');S.holdTo=0;sl
 function tickStage(dt){const e=S.e;S.t+=dt*S.pace;
  if(S.mode!=='dead'&&(e.hp<=0||e.deadRecorded||lost())){if(S.mode==='sleep')ACTS[S.z].ready();die();return;}
  const f=e.hp/Math.max(1,+e.maxHp||1);
- if(S.mode==='sleep'){const p=P();if(alive(e)&&p&&!busy()&&Math.hypot(e.x-p.x,e.y-p.y)<RULE.see)begin();return;}
+ if(S.mode==='sleep'){const p=P();if(alive(e)&&p&&!busy()&&!(e.r4619Wait>time)/* 앞을 막아선 사념체가 쓰러질 때까지(R4619) */&&Math.hypot(e.x-p.x,e.y-p.y)<RULE.see)begin();return;}
  if(S.mode==='intro'){if(!S.acted&&S.t>=S.snap-1.2){S.acted=true;const a=act3('intro');if(a?.marks?.snap>0){const d=S.t+a.marks.snap-S.snap;if(d>0){for(const c of S.q)if(c.t>=S.snap-.02)c.t+=d;S.snap+=d;S.end+=d;}hold(S.end-S.t);}}
   cue();if(!S.snapped&&S.t>=S.snap){S.snapped=true;S.wave=[0,1.6];S.flash=.7;shake(.8);thump(1);rumble(.9,1);slowmo(.3,.26);ACTS[S.z].snap();nameCard();}if(S.t>=S.end)go('fight');return;}
  cue();if(S.mode==='turn'&&S.t>=RULE.turnT)go('fight');

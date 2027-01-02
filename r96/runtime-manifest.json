@@ -105789,8 +105789,8 @@
     },
     {
       "path": "boss-duel-r4093.js",
-      "bytes": 77942,
-      "sha256": "799c06dcc4398ebe95e980a02cd5b630063ad5349f0d736b5bc25ad0c6e51e0d"
+      "bytes": 81107,
+      "sha256": "3cd920fe75f4737ea346805b4e1e73499317c51644e34c1a3387e070a6693047"
     },
     {
       "path": "boss-echo-look-r1218.js",
@@ -105799,8 +105799,8 @@
     },
     {
       "path": "boss-fury-r4480.js",
-      "bytes": 20311,
-      "sha256": "fbf0821fef42b99c103fadb1a6bc95fd58109547601d60105a6cb568ae1e03ff"
+      "bytes": 21171,
+      "sha256": "607650e79b8c9126e55532f42ce933b3e467975696f2d6de56f59d18c0e75292"
     },
     {
       "path": "boss-fx-vis-r1192.js",
@@ -105959,8 +105959,8 @@
     },
     {
       "path": "boss-scenes-r2951.js",
-      "bytes": 74568,
-      "sha256": "8268fa0763bd0426026f8b5c55a8d234d3fe0dbb1f4f5f20aeaaac0fe8396677"
+      "bytes": 74651,
+      "sha256": "449dca983bf08e13833a2a5cdffc077f290a96cebaf3461f53c656aea02e6c26"
     },
     {
       "path": "boss-scenes-r2953.js",
@@ -106109,8 +106109,8 @@
     },
     {
       "path": "boss-trait-h-r4599.js",
-      "bytes": 18901,
-      "sha256": "1536ea175b83db994a7b45e87b0a950c25d3c08444c0bc558898100a3dee1f25"
+      "bytes": 21163,
+      "sha256": "7acd0a373117bf1b7bbe8e4f3d60fbfc7e5aad280611bac1fad0dd639ece1efe"
     },
     {
       "path": "boss-trait-r4448.js",
@@ -110469,8 +110469,8 @@
     },
     {
       "path": "thoughtform-r1462.js",
-      "bytes": 50286,
-      "sha256": "49df2787900c53ab9996250b13ac708bf16a91775a92e3313409feb69e650cec"
+      "bytes": 50815,
+      "sha256": "4ae68adebcc1963e6e81374dafeb031dee1d2ab430d36504fa176e19b158d47f"
     },
     {
       "path": "thoughtform-tower-r1463.js",
@@ -110884,7 +110884,7 @@
     }
   ],
   "fileCount": 22176,
-  "totalBytes": 3144674913,
+  "totalBytes": 3144681812,
   "webHTMLSha256": "261527817f88f20955b78740f4402df9894f0522c84ac6a5d14677f5d981c5ec",
   "largest": [
     {

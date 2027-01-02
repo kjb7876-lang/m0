@@ -15,7 +15,7 @@
 //  끄기: localStorage['storyworld.r1462.thoughtform']='{"on":false}'. 점검: window.__STORYWORLD_THOUGHTFORM_R1462__.inspect()
 (()=>{'use strict';
 if(window.__STORYWORLD_THOUGHTFORM_R1462__)return;
-const REV='R1462-thoughtform-13',KEY='storyworld.r1462.thoughtform';
+const REV='R1462-thoughtform-14',KEY='storyworld.r1462.thoughtform';
 let prefs={on:true};try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&typeof s.on==='boolean')prefs.on=s.on;}catch(_){}
 const stats={rooms:0,spawned:0,casts:0,hits:0,fxDrawn:0,errors:0};let lastError=null,lastDraw=null;
 const fail=e=>{stats.errors++;lastError=String(e?.message||e).slice(0,200);};
@@ -200,6 +200,7 @@ function smSpawn(r,s,at){const SM=window.__STORYWORLD_SAMONG_R103__,x=r.samongR1
  r.r1462Sm={nid:s.nid,id:e.id,zone:s.zone,portals:[]};stats.spawned++;stats.rooms++;try{image(s.dir+s.skill.fx+'.webp');}catch(_){}try{const ts=G('toast');if(typeof ts==='function')ts(s.name,3);}catch(_){}return e;}
 function smStep(r){const x=r&&r.samongR103;if(!x||!x.zone)return;const L=smList(String(x.zone));if(!L)return;const M=r.r1462Sm;
  if(M){const mi=Math.max(0,L.findIndex(q=>q.nid===M.nid)),dk=smKey(L[mi],mi);const e=(r.enemies||[]).find(q=>q&&q.id===M.id),alive=!!e&&e.hp>0&&!e.deadRecorded&&e.spawnState!=='dead';
+  /* R4619 단상 앞에서 막아선 사념체(기억사수)가 있는 동안 대면 보스는 단상에서 기다린다: 한 명씩 */if(alive&&L[mi].samong==='dais')for(const b of r.enemies||[])if(b&&b.boss&&b!==e&&b.hp>0){const t=T();b.r4619Wait=t+.5;b.graceUntil=Math.max(Number(b.graceUntil)||0,t+.5);}
   if(alive){if(Array.isArray(r.props))for(const p of r.props.filter(p=>p&&p.samongR103==='portal')){M.portals.push(p);r.props.splice(r.props.indexOf(p),1);if(!M.told){M.told=1;try{const ts=G('toast');if(typeof ts==='function')ts((BY_NID.get(M.nid)?.name||'악성 사념체')+'가 끝의 문을 막고 있습니다 · 쓰러뜨리면 문이 열립니다.',3.5);}catch(_){}}}}
   else if(!M.down){M.down=1;defeated[dk]=1;saveDef();if(M.portals.length&&Array.isArray(r.props))r.props.push(M.portals[M.portals.length-1]);M.portals=[];
    /* R1463f: 다음 차례가 있으면 곧바로 영웅 둘레에(그 사이 문으로 빠져나가지 않게 같은 순간) */const nx=L[mi+1],p=hero();if(nx&&prefs.on&&!defeated[smKey(nx,mi+1)]&&p){const at=smRing(r,p);if(at)smSpawn(r,nx,at);}}return;}
@@ -247,7 +248,7 @@ function step(){const now=T(),r=G('room'),p=hero();if(!prefs.on||!r||!p||G('load
   if(!awake(e,r)){st.next=0;continue;}
   const d=Math.hypot(p.x-e.x,p.y-e.y);if(d>k.range){if(st.next)st.next=Math.max(st.next,now+1.5);continue;}
   if(!st.next){st.next=now+k.first;continue;}
-  if(now>=st.next&&!e.r1462Cast&&!casts.some(C=>C.e===e)){st.next=now+k.cd;start(e,s,now,p);}}
+  /* R4619 둘만의 싸움: 치는 몸에 기술을 겹치지 않고 한 대가 끝난 틈에 펼친다. 성날수록 잦다 */const du=window.__STORYWORLD_BOSS_DUEL_R4093__;if(du?.holds?.(e))continue;if(now>=st.next&&!e.r1462Cast&&!casts.some(C=>C.e===e)){st.next=now+k.cd*(du?.haste?.(e)??1);start(e,s,now,p);}}
  if(casts.length)arm();}
 // ── 그리기(효과 목록 표지 하나로 effects 그리기 순서를 탄다 — R1346 과 같은 방식) ──
 const asked=new Map();
