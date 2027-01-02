@@ -36834,8 +36834,8 @@
     },
     {
       "path": "assets/r1590/cult04-boss-antichrist-incubation-seat.glb",
-      "bytes": 1146244,
-      "sha256": "501e24631f3051ba7f2c2dcc0adb88d03496c908638258e78e2f4b59db03e999"
+      "bytes": 1145104,
+      "sha256": "261b5c8543b441904c1f0dd1c64d78772a8fd7a81576812b3c1c1a056c5a6a8c"
     },
     {
       "path": "assets/r1590/cult04-boss-pride-cyborg-hierarch.glb",
@@ -106059,13 +106059,13 @@
     },
     {
       "path": "boss3d-atelier-r1590.js",
-      "bytes": 538207,
-      "sha256": "300030804581b4c354c39d844690cc2baf7ea371e95341fb10036a5e7103dc08"
+      "bytes": 542975,
+      "sha256": "5abe410a42a7e3938f15b6742ba0340d5aaa2e9619e7fdaa5ea4c6d8fb27ef1c"
     },
     {
       "path": "boss3d-beat-r2655.js",
-      "bytes": 24428,
-      "sha256": "c7418ad12f233be7278b8e16bca3ae35c748dba0ce95404d4971d75c4b7a74c8"
+      "bytes": 24275,
+      "sha256": "e9ce942a776b6fecdbd35b6d1c108b2add382c0e15026f7b704c02cf6a5b5691"
     },
     {
       "path": "boss3d-kinds-a.js",
@@ -106084,8 +106084,8 @@
     },
     {
       "path": "boss3d-kinds-d.js",
-      "bytes": 10911,
-      "sha256": "7618454792563bb0d6b0212acf63d3009b0343d3cbd986852199a0b47c33950e"
+      "bytes": 10928,
+      "sha256": "be1c0d829d1d78ba99ee946b9b278f656f9296d37c7ff37add39db92065fef23"
     },
     {
       "path": "boss3d-kinds-e.js",
@@ -110789,7 +110789,7 @@
     }
   ],
   "fileCount": 22157,
-  "totalBytes": 3145085287,
+  "totalBytes": 3145088779,
   "webHTMLSha256": "1521fa557ff78636a626aabdb785dd131a46e2082dc63d820996e64514968e12",
   "largest": [
     {
