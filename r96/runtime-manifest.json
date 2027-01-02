@@ -36824,8 +36824,8 @@
     },
     {
       "path": "assets/r1590/cult03-boss-heretic-pastor-baekion.glb",
-      "bytes": 720692,
-      "sha256": "797ae1f8044c1bed305b64c949599019e086883e2445d49dc91f519fe7745bc4"
+      "bytes": 686060,
+      "sha256": "d8a0ec0e597541f94dcc8d203f2bd96305769b5700a2924c55e04c3d39f6b57b"
     },
     {
       "path": "assets/r1590/cult03-boss-heretic-pastor-rian.glb",
@@ -106059,13 +106059,13 @@
     },
     {
       "path": "boss3d-atelier-r1590.js",
-      "bytes": 552564,
-      "sha256": "a07b44659ff6ad1a073757de2219f0b8dc186edbc55899b11084ade468ad2d97"
+      "bytes": 557370,
+      "sha256": "4de9900c31508d4170b8f8dbcb8b45d4c08f6637c7286eeaeac190a4a9d35a35"
     },
     {
       "path": "boss3d-beat-r2655.js",
-      "bytes": 24059,
-      "sha256": "de37bd9a5fb121f0d27c370e3ac7c6ce2759e772e0c4296264fc82d19e1bf69e"
+      "bytes": 23802,
+      "sha256": "1b4a50e10708bccec419fad256e0d3e323bfae942e6ab9eeccd2be7f031103ff"
     },
     {
       "path": "boss3d-kinds-a.js",
@@ -106084,8 +106084,8 @@
     },
     {
       "path": "boss3d-kinds-d.js",
-      "bytes": 10946,
-      "sha256": "c7b55586c11ce75672238062a0389c312b03151effe41006487482eb060c465a"
+      "bytes": 10955,
+      "sha256": "08b17375a83536c6892a72a9e70fd0b2f12474ba73c4e5c51966a4aaa3211204"
     },
     {
       "path": "boss3d-kinds-e.js",
@@ -110789,7 +110789,7 @@
     }
   ],
   "fileCount": 22157,
-  "totalBytes": 3145129690,
+  "totalBytes": 3145099616,
   "webHTMLSha256": "1521fa557ff78636a626aabdb785dd131a46e2082dc63d820996e64514968e12",
   "largest": [
     {

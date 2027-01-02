@@ -2034,6 +2034,7 @@ jobs:
           BOSS=incubseat node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
           BOSS=hierarch node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
           BOSS=rian node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
+          BOSS=baekion node r96/qa/r4160/gatekeeper-moves-cpu-check.cjs
           node r96/qa/r4160/ring-cpu-check.cjs
           node r96/qa/r4160/kneel-face-cpu-check.cjs
           node r96/qa/r4160/arm-swing-cpu-check.cjs
