@@ -37034,8 +37034,8 @@
     },
     {
       "path": "assets/r1590/ep1b08-boss-kang-jaeheon.glb",
-      "bytes": 729540,
-      "sha256": "4f42c10dd37384fb41a6fde384d1e3f4c8c9a9ab5d6c4967dfed80030f549c3b"
+      "bytes": 729032,
+      "sha256": "4094cfd2ea19f4e95b48113ec7cb1eb0790bdd4c8366fecc442bc160854af9ce"
     },
     {
       "path": "assets/r1590/ep1b09-boss-compute-core.glb",
@@ -110884,7 +110884,7 @@
     }
   ],
   "fileCount": 22176,
-  "totalBytes": 3146085605,
+  "totalBytes": 3146085097,
   "webHTMLSha256": "261527817f88f20955b78740f4402df9894f0522c84ac6a5d14677f5d981c5ec",
   "largest": [
     {
