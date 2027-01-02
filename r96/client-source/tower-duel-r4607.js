@@ -135,7 +135,8 @@ function brain(r,api){
  function parried(){if(!D)return;D.parry=true;if(D.mv&&D.b.st==='wind'&&D.t<=0)open(RULE.parry,'parry');}
  return {step,take,soft,parried,reset(){D=null;for(const q of ropes){q.st='rest';q.t=0;}},ropes,look:()=>D?{stage:D.stage,move:D.k,left:D.t,open:D.T<D.open,i:D.i,order:order(),T:D.T,strike:D.strike,bound:D.bind>D.T,echo:!!D.echo,ghost:D.echo?D.echo.t:null,turn:D.turn>0,hold:D.nth,h:r.h,tx:D.tx,tz:D.tz}:null};}
 
-// ── 줄과 물건: 삼각형 한 묶음, 그리기 한 번 ──
+// ── 줄과 물건: 삼각형 한 묶음, 그리기 두 번(보스 뒤의 것 → 보스 → 보스 앞의 것, R4616). 보스 판은 반투명이라 깊이를 안 적으므로, 한 번에 나중에 그리면 뒤 기둥의 줄이 보스 몸 위로 나온다 ──
+const BACK=.5;/* 보스보다 이만큼(m) 넘게 뒤에 있어야 뒤의 것: 보스를 때리는 물건은 앞에 보인다 */
 const SEG=26,ROPES=4,COIL=26,CUFF=2;
 /* 줄 하나 = 기둥을 감은 고리(COIL) + 뻗은 줄(SEG), 그 끝이 물건의 손잡이(r.grip)를 쥔다. 손잡이 위로 줄이 한 번 더 감긴다(CUFF). glow = 줄이 나오는 기둥의 불빛 */
 function rig(T,scene,A,posts,r,hot=[1,.6,.35]){const NV=(COIL+1+SEG+1)*2,Q=ROPES*NV,n=Q+ROPES*(2+CUFF)*4,pos=new Float32Array(n*3),uv=new Float32Array(n*2),col=new Float32Array(n*4),idx=[],quad=a=>idx.push(a,a+1,a+2,a+1,a+3,a+2);
@@ -145,15 +146,16 @@ function rig(T,scene,A,posts,r,hot=[1,.6,.35]){const NV=(COIL+1+SEG+1)*2,Q=ROPES
  for(let q=0;q<ROPES;q++){uv.set([1,-2,-1,-2,1,-4,-1,-4],at(q,0)*2);uv.set([cu+.246,cv+.246,cu+.004,cv+.246,cu+.246,cv+.004,cu+.004,cv+.004],at(q,1)*2);for(let k=0;k<CUFF;k++)uv.set([.02,v0,.1,v0,.02,v1,.1,v1],at(q,2+k)*2);}
  const g=new T.BufferGeometry();for(const[k,a,w]of[['position',pos,3],['uv',uv,2],['color',col,4]]){const t=new T.BufferAttribute(a,w);t.setUsage(T.DynamicDrawUsage);g.setAttribute(k,t);}g.setIndex(idx);
  const tex=new T.TextureLoader().load(A.src);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=4;
- const m=new T.ShaderMaterial({uniforms:{uMap:{value:tex},uHot:{value:new T.Vector3(...hot)}},vertexShader:'attribute vec4 color;varying vec2 vU;varying vec4 vC;void main(){vU=uv;vC=color;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}',
-  fragmentShader:'uniform sampler2D uMap;uniform vec3 uHot;varying vec2 vU;varying vec4 vC;void main(){float cover;if(vU.y<-1.5){/* 기둥의 불빛: 더하기만 한다 */float d=length(vec2(vU.x,vU.y+3.));float k=pow(max(0.,1.-d),2.2)*vC.a;gl_FragColor=vec4(mix(uHot,vec3(1.,.2,.1),vC.r*.7),k);cover=0.;}else{vec4 t=texture2D(uMap,vec2(fract(vU.x),vU.y));if(t.a*vC.a<.03)discard;/* 붉은빛 = 위험, 금빛 = 되돌린 것: 제 빛깔 위에 얹는다 */float l=max(t.r,max(t.g,t.b));gl_FragColor=vec4(t.rgb*mix(vec3(.72),vec3(.55)+vC.rgb*.85,max(vC.r,vC.g))+vC.rgb*(.05+.5*l*l),t.a*vC.a);cover=gl_FragColor.a;}\n#include <colorspace_fragment>\ngl_FragColor=vec4(gl_FragColor.rgb*gl_FragColor.a,cover);}',
+ const cut={value:new T.Vector3(0,0,-1)},mat=side=>new T.ShaderMaterial({uniforms:{uMap:{value:tex},uHot:{value:new T.Vector3(...hot)},uCut:cut,uSide:{value:side}},vertexShader:'attribute vec4 color;uniform vec3 uCut;varying vec2 vU;varying vec4 vC;varying float vK;void main(){vU=uv;vC=color;vK=dot(position.xz,uCut.xy)-uCut.z;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}',
+  fragmentShader:'uniform sampler2D uMap;uniform vec3 uHot;uniform float uSide;varying vec2 vU;varying vec4 vC;varying float vK;void main(){if(vK*uSide<0.)discard;float cover;if(vU.y<-1.5){/* 기둥의 불빛: 더하기만 한다 */float d=length(vec2(vU.x,vU.y+3.));float k=pow(max(0.,1.-d),2.2)*vC.a;gl_FragColor=vec4(mix(uHot,vec3(1.,.2,.1),vC.r*.7),k);cover=0.;}else{vec4 t=texture2D(uMap,vec2(fract(vU.x),vU.y));if(t.a*vC.a<.03)discard;/* 붉은빛 = 위험, 금빛 = 되돌린 것: 제 빛깔 위에 얹는다 */float l=max(t.r,max(t.g,t.b));gl_FragColor=vec4(t.rgb*mix(vec3(.72),vec3(.55)+vC.rgb*.85,max(vC.r,vC.g))+vC.rgb*(.05+.5*l*l),t.a*vC.a);cover=gl_FragColor.a;}\n#include <colorspace_fragment>\ngl_FragColor=vec4(gl_FragColor.rgb*gl_FragColor.a,cover);}',
   transparent:true,depthWrite:false,side:T.DoubleSide,fog:false,blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneMinusSrcAlphaFactor,blendEquation:T.AddEquation});
- const M=new T.Mesh(g,m);M.name='r4607-ropes';M.frustumCulled=false;M.renderOrder=.6;scene.add(M);
+ const m=mat(1),m2=mat(-1),M=new T.Mesh(g,m),N=new T.Mesh(g,m2);M.name='r4607-ropes';N.name='r4607-ropes-back';M.frustumCulled=N.frustumCulled=false;M.renderOrder=.6;N.renderOrder=.4;M.add(N);scene.add(M);
  const p=[new T.Vector3(),new T.Vector3(),new T.Vector3(),new T.Vector3()],a=new T.Vector3(),b=new T.Vector3(),e=new T.Vector3(),w=new T.Vector3(),last=new T.Vector3(),tip=Array.from({length:ROPES},()=>new T.Vector3()),seen=Array(ROPES).fill(false),ang=Array(ROPES).fill(null);
  const[gu,gv,hu,hv]=r.grip,gx=(gu-.5)*2,gy=(.5-gv)*2,lay=Math.atan2((.5-hv)*2-gy,(hu-.5)*2-gx);/* 그림 안에서 손잡이 → 먼 끝의 각 */
  const bez=(o,t)=>{const u=1-t,c0=u*u*u,c1=3*u*u*t,c2=3*u*t*t,c3=t*t*t;return o.set(p[0].x*c0+p[1].x*c1+p[2].x*c2+p[3].x*c3,p[0].y*c0+p[1].y*c1+p[2].y*c2+p[3].y*c3,p[0].z*c0+p[1].z*c1+p[2].z*c2+p[3].z*c3);};
  /* L = 머리의 줄 셋, 넷째는 가만히 걸린 줄 */
- function draw(cam,L,t,D,boss,fade){const H=RULE.lash,eye=cam.position,E=cam.matrixWorld.elements,RX=E[0],RY=E[1],RZ=E[2],UX=E[4],UY=E[5],UZ=E[6];
+ function draw(cam,L,t,D,boss,fade){const H=RULE.lash,eye=cam.position,E=cam.matrixWorld.elements,RX=E[0],RY=E[1],RZ=E[2],UX=E[4],UY=E[5],UZ=E[6],bl=Math.hypot(E[8],E[10])||1;
+  if(boss){const bx=E[8]/bl,bz=E[10]/bl;cut.value.set(bx,bz,boss.x*bx+boss.z*bz-BACK);}else cut.value.set(0,0,-1);N.visible=!!boss;
   for(let q=0;q<ROPES;q++){const s=L[q]||{st:'rest',i:q,t:9},post=posts[(s.st==='rest'?(seen[q]&&s.from!=null?s.from:q):s.from)%posts.length],home=t*1.1+q*1.9,out=Math.hypot(post.x,post.z)||1,ix=-post.x/out,iz=-post.z/out,fat=(post.r||.45)+.07;
    let x=post.x+ix*1.5+Math.sin(home)*.25,y=2.5+Math.sin(home*.8)*.18,z=post.z+iz*1.5+Math.cos(home)*.25,red=0,gold=0,thick=.17,quick=.12;
    if(s.st==='wind'){seen[q]=true;const left=s.at-D.T,k=clamp(1-left/H.wind),dx=s.tx-post.x,dz=s.tz-post.z,d=Math.hypot(dx,dz)||1,nx=dx/d,nz=dz/d;if(left>H.fall){/* 쥔 물건을 뒤로 높이 쳐든다 */const r0=mix(1.5,Math.max(1.2,d*.58),ease(k));x=post.x+nx*r0-nz*Math.sin(t*7+q)*.16;z=post.z+nz*r0+nx*Math.sin(t*7+q)*.16;y=mix(2.5,3.9,ease(clamp(k*1.25)));red=.25+.75*k;thick=.2;}else{const f=clamp(1-left/H.fall);x=mix(post.x+nx*d*.58,s.tx,f);z=mix(post.z+nz*d*.58,s.tz,f);y=mix(3.9,1,f*f);red=1;thick=.26;quick=1;}}
@@ -170,7 +172,7 @@ function rig(T,scene,A,posts,r,hot=[1,.6,.35]){const NV=(COIL+1+SEG+1)*2,Q=ROPES
    /* 손잡이를 감은 줄: 물건의 축을 가로질러 두 번 */const ca=Math.cos(ang[q]),sa=Math.sin(ang[q]);for(let k=0;k<CUFF;k++){const C=at(q,2+k),al=(k-.15)*thick*.82,hw=thick*(k?.7:.82),ht=thick*.46,tw=.2*(k?-1:1);for(let j=0;j<4;j++){const X=(j%2?1:-1)*hw,Y=(j<2?1:-1)*ht,l=al+Y+X*tw;spot(C,j,ca*l-sa*X,sa*l+ca*X);}paint(C,red*.95+gold,red*.12+gold*.76,red*.08+gold*.18,fp);}
    /* 기둥의 불빛 */const F=at(q,0);e.copy(eye).sub(p[0]).normalize();const fx=p[0].x+e.x*.35,fy=p[0].y-.15+e.y*.35,fz2=p[0].z+e.z*.35,gs=1.25+.55*busy;for(let j=0;j<4;j++){const X=(j%2?-1:1)*gs,Y=(j<2?1:-1)*gs,o=(F+j)*3;pos[o]=fx+RX*X+UX*Y;pos[o+1]=fy+RY*X+UY*Y;pos[o+2]=fz2+RZ*X+UZ*Y;}paint(F,red,0,0,fade*(.3+.6*busy));}
   draw.warm=true;g.attributes.position.needsUpdate=g.attributes.uv.needsUpdate=g.attributes.color.needsUpdate=true;}
- return{mesh:M,draw,tip,at,NV,COIL,SEG,free(){M.removeFromParent();g.dispose();m.dispose();tex.dispose();}};}
+ return{mesh:M,draw,tip,at,NV,COIL,SEG,free(){M.removeFromParent();g.dispose();m.dispose();m2.dispose();tex.dispose();}};}
 
 /** 탑이 부른다. api = {T,scene,key,boss,hero,posts(기둥 [{x,y,z}]),hurt,hurtBoss,act,aim,move,drag,fx,shake,stop,msg} */
 function mount(o){if(!on)return null;const r=row(o.key),A=r&&art(r);if(!r||!A||!(o.posts||[]).length)return null;try{
