@@ -108154,8 +108154,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 6650282,
-      "sha256": "261527817f88f20955b78740f4402df9894f0522c84ac6a5d14677f5d981c5ec"
+      "bytes": 6650328,
+      "sha256": "e287c1ff8b2b84cb167f186fdfa815d5ec0ce6c7e7e736bfb100bf00850409d9"
     },
     {
       "path": "ink-chars-r1090.js",
@@ -109139,8 +109139,8 @@
     },
     {
       "path": "perf-r150.js",
-      "bytes": 21610,
-      "sha256": "185f9d619c5ca531970a0b09b6c086864e9502ee0aea1fa369c597c57523cda9"
+      "bytes": 23182,
+      "sha256": "6e9c97aa3187ee1fba2d99dc3ab25ae335112bb344d4455fcd325a3e5ec036b4"
     },
     {
       "path": "perf-r154.js",
@@ -110628,6 +110628,11 @@
       "sha256": "df58bff306fc71e83eb6664e3029e747d74b283e7712d24ab31b723cb30b7369"
     },
     {
+      "path": "veil-final-r4083.js",
+      "bytes": 26458,
+      "sha256": "ac7d11cc64274742e31819fac144cdfe223c559d36117aa88a2185612101f6cf"
+    },
+    {
       "path": "vendor/meshoptimizer/meshopt_simplifier.module.js",
       "bytes": 68865,
       "sha256": "f62213c0dfa8ed5918a7926b2bb2c6a8662f0c369208a8c9f145d1d36b3efb0c"
@@ -110883,9 +110888,9 @@
       "sha256": "3cc490b5cb60048ed203d3ec43e42fda2f792a76975aea905eac035dcd4ed881"
     }
   ],
-  "fileCount": 22176,
-  "totalBytes": 3146214747,
-  "webHTMLSha256": "261527817f88f20955b78740f4402df9894f0522c84ac6a5d14677f5d981c5ec",
+  "fileCount": 22177,
+  "totalBytes": 3146242823,
+  "webHTMLSha256": "e287c1ff8b2b84cb167f186fdfa815d5ec0ce6c7e7e736bfb100bf00850409d9",
   "largest": [
     {
       "path": "index.html",

@@ -1,0 +1,8 @@
+// R4083 여러 지역에서 화면 위 겹이 모두 읽히는지(못 읽으면 예전 방식으로 돌아가므로 이득이 없다). 지역마다 시험으로 켜 몇 장면 그리고 까닭·겹·필터 단계 수를 적는다. 화면 색은 보지 않는다(same.mjs).
+//  쓰기: SW_URL=… [LITE=on] [ALL=1 이면 이야기 지역 모두] node census.mjs 지역…
+import {chromium,boot,skip} from '../r444/lib.mjs';const E=process.env,b=await chromium.launch({args:['--disable-dev-shm-usage']}),{p}=await boot(b,{vp:{width:480,height:270},init:{'storyworld.r2091.split':'on'}});p.setDefaultTimeout(60000);
+const L=E.ALL?await p.evaluate(()=>Object.keys(regionById)):process.argv.slice(2);if(E.LITE)await p.evaluate(()=>__STORYWORLD_PERF_R150__.set({lite:'on'}));const bad=[],kinds={};let good=0;const t0=Date.now();
+for(const z of L){if(Date.now()-t0>+(E.MS||100000)){console.log('시간이 다 됨: '+z+' 앞까지');break;}try{await p.evaluate(z=>{if(room?.id!==z)enterRegion(z,null,{layer:'STORY',restore:true});},z);await p.waitForFunction(z=>!loading&&room?.id===z,z,{timeout:20000});await skip(p);await p.waitForTimeout(500);
+ const r=await p.evaluate(async()=>{const V=__STORYWORLD_VEIL_R4083__;V.trial(true);for(let i=0;i<14&&!V.on();i++)await new Promise(r=>requestAnimationFrame(r));const I=V.inspect();V.trial(false);return{on:I.on,why:I.why,filter:I.filter,steps:I.steps,layers:I.layers,dark:I.dark,err:I.lastError,mix:I.layers?.map(x=>x.replace(/ [\d.]+$/,'')).join(' ')+' 단계'+I.steps+(I.dark<1?' 묶음':'')};});
+ kinds[r.mix]=(kinds[r.mix]||0)+1;if(r.on)good++;else bad.push(z+' '+r.why+' '+r.filter);if(!E.ALL)console.log(z,JSON.stringify(r).slice(0,420));}catch(e){bad.push(z+' 못 들어감 '+String(e).slice(0,80));}}
+console.log('읽힘',good,'못 읽음',bad.length,bad.slice(0,30).join('\n'),JSON.stringify(kinds,null,1));await b.close();

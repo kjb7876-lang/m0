@@ -21386,7 +21386,8 @@
     "fall-reason-r4585.js",
     "thread-window-r4580.js",
     "tower-duel-r4607.js",
-    "windows-r4581.js"
+    "windows-r4581.js",
+    "veil-final-r4083.js"
   ],
   "mediaPaths": [
     "assets/final42-r88/effects/081/atlas.png",
@@ -22461,5 +22462,5 @@
     }
   ],
   "archiveSHA256": "0f396c304d27d42d394058f92efc348ed4d8f0c51179ed3a032ae60773fd28a9",
-  "runtimeManifestSHA256": "e94243cf2d2237fcbdd7b3f49362a56553ebee2e5393b9823c2748097e22e678"
+  "runtimeManifestSHA256": "b86828a02d08e6d29812a21530a247e82fb9b22ef1587fdd8f8a581b0c51c5ef"
 }
