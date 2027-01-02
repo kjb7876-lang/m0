@@ -36824,8 +36824,8 @@
     },
     {
       "path": "assets/r1590/cult03-boss-heretic-pastor-baekion.glb",
-      "bytes": 687024,
-      "sha256": "18e508bc1944b1efae7fd95e6995ecc7311324a15c0fda5d0a10d51cdc1af924"
+      "bytes": 687064,
+      "sha256": "0479fcde86026ca3c8c79f9b2144acc72927d22eb09be8f189eab3c7fbe7e53d"
     },
     {
       "path": "assets/r1590/cult03-boss-heretic-pastor-rian.glb",
@@ -110884,7 +110884,7 @@
     }
   ],
   "fileCount": 22176,
-  "totalBytes": 3146085097,
+  "totalBytes": 3146085137,
   "webHTMLSha256": "261527817f88f20955b78740f4402df9894f0522c84ac6a5d14677f5d981c5ec",
   "largest": [
     {
