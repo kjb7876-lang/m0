@@ -33,6 +33,10 @@ function trim(b){if(!b||typeof b.getChannelData!=='function')return b;if(cuts.ha
 /* 다음에 울릴 줄이 서는 때(초). 아직 못 쟀으면 fall */
 function riseOf(kind,fall){const rows=G(()=>soundProfiles[kind],null);if(!rows||!rows.length)return fall;const base=window.__STORYWORLD_SFX_COMFORT__?.aliases?.[kind]||kind,n=G(()=>soundSerial[base],0)||0,v=stand.get(rows[n%rows.length]?.path);return fin(v)?v:fall;}
 
+// ── 게임 시간의 흐름 ── 막기 연습(R2071)·맞는 순간의 늦춤은 게임 시간을 .18배까지 늦추지만 소리는 제 속도로 난다. 소리 장치의 시계와 견줘, 두 장면 이어 느릴 때만 늦춰진 것으로 본다(한 번 멈칫한 장면은 세지 않는다)
+let flow=1,slowN=0,pt=NaN,pc=NaN;
+function pace(t){const c=G(()=>audioContext.currentTime,NaN);if(!fin(c))return;const d=c-pc,g=t-pt;if(d>=.004||!(d>=0)){if(d>0&&d<.5&&g>=0){const q=g/d;slowN=q<.6?slowN+1:0;flow=slowN>=2?Math.max(.05,q):1;}else{slowN=0;flow=1;}pt=t;pc=c;}}
+
 // ── 영웅 ──
 let plan=null,bow=null,inner=false;
 const say=(k,e)=>{const was=inner;inner=true;try{if(e)G(()=>window.__STORYWORLD_SOUND_SPACE_R4120__.at(e));return G(()=>sound(k)?.catch?.(()=>{}));}finally{inner=was;}};
@@ -43,8 +47,8 @@ const big=()=>G(()=>soundProfiles.r4700Heavy.length,0)>0,great=()=>big()&&G(()=>
 const atkKind=key=>{if(key==='slayer'&&great())return 'r4700Heavy';const k='r546Atk_'+key;return G(()=>soundProfiles[k].length,0)?k:'attack';};
 function hero(t){const S=SYNC(),w=G(()=>S?.swing?.(),null),k=G(()=>String(player.hero),'');
  if(w&&G(()=>S?.pending?.(),false)){if(!plan||plan.at!==w.at)plan={at:w.at,due:w.at+w.lead,key:w.hero,kind:w.heavy&&w.hero==='hwando'&&big()?'r4700Heavy':atkKind(w.hero),done:false,muted:false};
-  if(!plan.done){const r=riseOf(plan.kind,.03),at=plan.due-r-(BLADE.has(plan.key)?RULE.blade:0);if(t>=at-.008){plan.done=true;stats.early++;say(plan.kind==='r4700Heavy'?plan.kind:'attack');}}}
- if(bow){const L=G(()=>BOW().inspect().lead,null);/* 부른 공격이 다 끝난 지금은 화살을 들고 있는지 알 수 있다 */if(bow.due===null)bow.due=L&&!L.skill&&L.rel>bow.from?L.rel:-1e9;if(bow.room!==G(()=>room,null)||t<bow.from-.01)bow=null;else if(t>=bow.due-riseOf(bow.kind,0)-.008||!L){const q=bow.kind;bow=null;stats.bow++;say(q==='r542Bow'?q:'attack');}}
+  if(!plan.done){const r=riseOf(plan.kind,.03),at=plan.due-(r+(BLADE.has(plan.key)?RULE.blade:0))*flow;if(t>=at-.008){plan.done=true;stats.early++;say(plan.kind==='r4700Heavy'?plan.kind:'attack');}}}
+ if(bow){const L=G(()=>BOW().inspect().lead,null);/* 부른 공격이 다 끝난 지금은 화살을 들고 있는지 알 수 있다 */if(bow.due===null)bow.due=L&&!L.skill&&L.rel>bow.from?L.rel:-1e9;if(bow.room!==G(()=>room,null)||t<bow.from-.01)bow=null;else if(t>=bow.due-riseOf(bow.kind,0)*flow-.008||!L){const q=bow.kind;bow=null;stats.bow++;say(q==='r542Bow'?q:'attack');}}
  if(k!==hero.was){hero.was=k;learn(atkKind(k));learn('r546Atk_ego');learn('r546Atk_persona');learn('r787Atk_hunter');learn('r542Bow');learn('r4700Heavy');}}
 /* 엔진이 닿는 순간에 부르는 공격 소리: 벌써 냈으면 한 번만 거른다 */
 const spent=()=>plan&&plan.done&&!plan.muted&&G(()=>SYNC().releasing(),false)===true&&G(()=>SYNC().swing().at,null)===plan.at;
@@ -61,8 +65,8 @@ function swing(e,heavy,t){while(recent.length&&t-recent[0]>=RULE.window)recent.s
 function foes(t){const list=G(()=>room.enemies,null);if(!Array.isArray(list)||quiet())return;const p=player;
  for(const e of list){const a=e&&e.attack;if(!a||!real(a)||!plain(e))continue;const d=Math.hypot(e.x-p.x,e.y-p.y);if(d>(major(e)?RULE.far:RULE.near))continue;
   let s=seen.get(e);if(!s||s.a!==a)seen.set(e,s={a,n:0,at:lands(e,a),el:a.elapsed,t,rate:1});if(s.n>=s.at.length)continue;
-  /* 첫 보스의 막기 연습(R2071)처럼 치기 바로 앞에서 적의 시간만 느려질 때가 있다: 지금 흐르는 빠르기로 남은 때를 센다 */if(t>s.t){s.rate=Math.max(.05,Math.min(1.5,(a.elapsed-s.el)/(t-s.t)));s.el=a.elapsed;s.t=t;}
-  const W=s.at[s.n],heavy=major(e)||s.at[0]>=RULE.heavy,left=(W-a.elapsed)/(W>a.elapsed?s.rate:1);
+  /* 첫 보스의 막기 연습(R2071)처럼 치기 바로 앞에서 적의 시간만 느려져도: 지금 흐르는 빠르기로 남은 때를 센다 */if(t>s.t){s.rate=Math.max(.05,Math.min(1.5,(a.elapsed-s.el)/(t-s.t)));s.el=a.elapsed;s.t=t;}
+  const W=s.at[s.n],heavy=major(e)||s.at[0]>=RULE.heavy,left=(W-a.elapsed)/(W>a.elapsed?s.rate*flow:1);
   if(left>.7)continue;/* 아직 멀었다: 소리가 서는 때는 길어야 .6초 */if(left<-.02){s.n++;continue;}if(s.n===0&&W<RULE.least)continue;
   if(left<=riseOf('r4128Swing_'+(heavy?'h':'l'),heavy?.1:.07)+RULE.swing+.008){s.n++;swing(e,heavy,t);}}}
 /* 지금 막 때린 적: 닿는 때를 지나는 공격을 가진 가장 가까운 적 */
@@ -96,7 +100,7 @@ function install(){
  if(typeof audioBuffer==='function'){const b=audioBuffer;audioBuffer=function(path){const r=b.apply(this,arguments);return heads.has(path)&&r?Promise.resolve(r).then(trim):r;};}
  if(typeof sound==='function'){const b=sound;sound=function(kind,...a){if(!inner&&typeof kind==='string')try{if(heard(kind))return Promise.resolve();}catch(e){fail(e);}return b.call(this,kind,...a);};}
  if(typeof hurt==='function'){const b=hurt;hurt=function(v,src,...a){const r=b.call(this,v,src,...a);try{if(r!==undefined&&!MISS.has(r)||r===undefined&&v>0){const e=ownerOf(src),q=e&&e.attack;if(q&&real(q)&&plain(e)&&!src.r61Shot&&!G(()=>projectiles.includes(src),false)&&lands(e,q).some(W=>Math.abs(q.elapsed-W)<=.35))landed(e);}}catch(e){fail(e);}return r;};}
- if(typeof tick==='function'){const b=tick;tick=function(...a){const r=b.apply(this,a);try{const t=T();hero(t);foes(t);missed();}catch(e){fail(e);}return r;};for(const k of Object.keys(b))try{tick[k]=b[k];}catch(_){}}
+ if(typeof tick==='function'){const b=tick;tick=function(...a){const r=b.apply(this,a);try{const t=T();pace(t);hero(t);foes(t);missed();}catch(e){fail(e);}return r;};for(const k of Object.keys(b))try{tick[k]=b[k];}catch(_){}}
  apply();learn('r4128Swing_l');learn('r4128Swing_h');}
 if(on){apply();if(typeof setupAudio==='function'){const b=setupAudio;setupAudio=function(){const r=b.apply(this,arguments);apply();stand.clear();hero.was=null;return r;};}
  const go=()=>{try{install();}catch(e){fail(e);}};if(document.readyState==='complete')go();else addEventListener('load',()=>setTimeout(go,0),{once:true});}

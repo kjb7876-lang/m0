@@ -8,6 +8,16 @@ def load(path):
         m=re.search(r'R4700DATA (\d+) (\S+)',l)
         if m:parts.setdefault(int(m[1]),[]).append(m[2])
     return [json.loads(zlib.decompress(base64.b64decode(''.join(p)),31)) for p in parts.values()]
+def strikes(fr):
+    """적의 공격마다 [닿는 때, 준비]. 막기 연습처럼 적의 시간만 느려질 때가 있어 지난 시간이 준비를 넘는 장면을 찾는다"""
+    out=[];prev=None;got=False
+    for f in fr:
+        t,el,W=f[0],f[3],f[4]
+        if el<0:prev=None;got=False;continue
+        if prev is not None and el<prev-1e-3:got=False
+        if W>0 and el>=W-1e-6 and not got:out.append([t-min(el-W,1/60),W]);got=True
+        prev=el
+    return out
 ms=lambda v:'-' if v is None else f'{round(v*1000):+d}'
 med=lambda a:st.median(a) if a else None
 ATK=re.compile(r'^(attack$|r546Atk_|r787Atk_|r542Bow$|rc141Tree|r4700Heavy$)')
@@ -57,11 +67,7 @@ def mobs(ds,tag):
             if 'fail' in d:print('실패',d)
             continue
         fr=d['frames'];log=d['log'];A=[]
-        prev=None
-        for f in fr:
-            t,v,w,el,W=f[0],f[1],f[2],f[3],f[4]
-            if el>=0 and W>0 and (prev is None or el<prev-1e-3 or prev<0):A.append(dict(t=t-el,W=W))
-            prev=el if el>=0 else None
+        A=[dict(t=T-W,W=W) for T,W in strikes(fr)]
         dodges=[t for t,k,x in log if k=='dodge'];plays=[(t,x) for t,k,x in log if k=='play']
         res=[]
         for a in A:
@@ -80,11 +86,7 @@ def brief(ds):
     C={};
     for d in ds:
         if 'frames' not in d:continue
-        fr=d['frames'];log=d['log'];A=[];prev=None
-        for f in fr:
-            t,el,W=f[0],f[3],f[4]
-            if el>=0 and W>0 and (prev is None or el<prev-1e-3 or prev<0):A.append([t-el+W,W])
-            prev=el if el>=0 else None
+        fr=d['frames'];log=d['log'];A=strikes(fr)
         end=fr[-1][0];pl=[(t+x['d']+x['peak'],t,x['k']) for t,k,x in log if k=='play'];call=[(t,x) for t,k,x in log if k=='call'];H=[t for t,k,x in log if k=='hurt' and x['r'] in('hit','revived','undefined')]
         c=C.setdefault('보스' if d['boss'] or d['mid'] else '몹',dict(kinds=set(),n=0,hit=0,sw=[],land=[],metal=0,metalmiss=0,noland=0,quiet=0))
         for T,W in A:
